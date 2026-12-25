@@ -3,7 +3,7 @@
 // Les animaux ont un squelette : la marche, la tête qui se tourne vers la jeep, la queue, les oreilles sont jouées ici, os par os.
 import * as THREE from './lib/three-gltf.min.js';
 import { MILIEUX, ANIMAUX } from './donnees.js';
-import { cherche, repos } from './chargeur.js';
+import { cherche, repos, petiteImage } from './chargeur.js';
 
 export { THREE };
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
@@ -562,10 +562,8 @@ export async function construitSuite(suivi) {
 // Un portrait : l'animal seul, de trois quarts, sur le fond de son milieu. Il sert aux réponses en images et à l'album.
 function portraits(id, cote = 220) {
   const r = M.rendu, sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 200), sortie = {};
-  const tr = r.getPixelRatio(), sz = r.getSize(new THREE.Vector2());
-  r.setPixelRatio(1); r.setSize(cote, cote, false); r.shadowMap.enabled = false;
+  r.shadowMap.enabled = false;
   sc.add(new THREE.HemisphereLight(0xffffff, 0xb0a080, 1.9)); const l = new THREE.DirectionalLight(0xffffff, 2.2); l.position.set(-3, 8, 6); sc.add(l);
-  const k2 = document.createElement('canvas'); k2.width = k2.height = cote; const x2 = k2.getContext('2d');
   for (const b of [M.betes[id]]) {
     const parent = b.g.parent, p0 = b.g.position.clone(), r0 = b.g.rotation.y, vu = b.g.visible, os = b.noms.map(n => b.os[n].o.quaternion.clone());
     b.g.visible = true;
@@ -576,13 +574,11 @@ function portraits(id, cote = 220) {
     const R = Math.max(d.y * .56, Math.hypot(d.x, d.z) * .42) / Math.tan(THREE.MathUtils.degToRad(15));
     cam.position.set(c.x + R * .62, c.y + R * .22, c.z + R * .76); cam.lookAt(c); cam.far = R * 4; cam.updateProjectionMatrix();
     sc.background = new THREE.Color(MILIEUX[b.def.milieu].coul).lerp(new THREE.Color(0xffffff), .62);
-    r.render(sc, cam);
-    x2.drawImage(r.domElement, 0, 0, cote, cote);
-    sortie[b.id] = k2.toDataURL('image/jpeg', .82);
+    sortie[b.id] = petiteImage(r, cote, cote, () => r.render(sc, cam), 'image/jpeg', .82);
     parent.add(b.g); b.g.position.copy(p0); b.g.rotation.y = r0; b.g.visible = vu; b.noms.forEach((n, i) => b.os[n].o.quaternion.copy(os[i]));
   }
-  r.setPixelRatio(tr); r.setSize(sz.x, sz.y, false); r.shadowMap.enabled = M.niveau < 2;
-  if (tourne) r.render(M.scene, M.cam);                        // la toile vient de changer de taille : on remet le paysage avant qu'elle ne se montre
+  r.shadowMap.enabled = M.niveau < 2;
+  if (tourne) r.render(M.scene, M.cam);                        // le portrait est resté dans un coin de la toile : on remet le paysage avant qu'elle ne se montre
   return sortie;
 }
 // La photo : ce que l'on voit autour de l'animal, au moment du clic.

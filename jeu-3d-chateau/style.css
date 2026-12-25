@@ -67,7 +67,7 @@ h2 { font-size: clamp(1.7em, 6vmin, 3.2em); font-weight: 800; line-height: 1; co
 .age[data-age="7"] b { color: var(--bleu); }
 .age span { font-size: 1.1em; line-height: 1.15; margin-top: .2em; }
 .age:hover, .age:focus-visible { transform: translateY(-.2em); }
-.age:active { transform: translateY(.25em); box-shadow: 0 .15em 0 #d9c7a4; }
+.age.appuye, .age:active { transform: translateY(.25em); box-shadow: 0 .15em 0 #d9c7a4; }
 .gros { display: inline-flex; align-items: center; justify-content: center; min-height: max(3em, 44px); padding: .3em 1.6em; border-radius: 1.8em; font-size: 1.4em; font-weight: 800;
   background: var(--or); color: var(--encre); text-decoration: none; box-shadow: 0 .28em 0 #b9861f, 0 .7em 1.2em rgba(0, 0, 0, .28); }
 .gros:active { transform: translateY(.2em); box-shadow: 0 .08em 0 #b9861f; }

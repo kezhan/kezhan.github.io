@@ -6,7 +6,7 @@
  * missions.js. Repère : 1 unité = 1 m, x vers la droite, y vers le haut, z vers l'enfant. L'école est au centre. */
 import * as T from './moteur/three.min.js';
 import { matiereTout, cielReflets, preparer } from './matieres.js';
-import { cherche } from './chargeur.js';
+import { cherche, petiteImage, ajuste } from './chargeur.js';
 
 export const TAU = Math.PI * 2;
 export const mel = (a, b, t) => a + (b - a) * t;
@@ -117,13 +117,20 @@ export function creerMonde(toile, opt = {}) {
   }
   const H = new Float32Array(NX * NZ), H0 = new Float32Array(NX * NZ), DUR = new Float32Array(NX * NZ);     // hauteur, hauteur de départ, terre tassée (0 à 1)
   let geoSol = null, sale = null, salir = false;
+  /* ce qui ne change jamais d'une mission à l'autre (relief, herbe, taches de couleur) : calculé une fois, au premier terrain */
+  let FIXE = null;
+  function fixe() {
+    if (FIXE) return FIXE; const n = NX * NZ, f = {relief: new Float64Array(n), herbe: new Float64Array(n), clair: new Float64Array(n), vert: new Float64Array(n), b1: new Float64Array(n), b2: new Float64Array(n), b3: new Float64Array(n), b4: new Float64Array(n)};
+    for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const k = j * NX + i, x = X0 + i * PAS, z = Z0 + j * PAS; f.relief[k] = relief(x, z); f.herbe[k] = pelouse(x, z); f.clair[k] = bruit(x * 0.5 + 9, z * 0.5); f.vert[k] = bruit(x * 0.4, z * 0.4); f.b1[k] = bruit(x * 0.55, z * 0.55); f.b2[k] = bruit(x * 1.7, z * 1.7); f.b3[k] = bruit(x * 0.7, z * 0.7); f.b4[k] = bruit(x * 0.8 + 3, z * 0.8); }
+    return FIXE = f;
+  }
   const ind = (i, j) => j * NX + i;
   function teinteSol(k, x, z, out) {
-    const prof = H0[k] - H[k], g = pelouse(x, z);
-    out.copy(TERRE).lerp(CLAIRE, bruit(x * 0.5 + 9, z * 0.5) * 0.75);
+    const F = fixe(), prof = H0[k] - H[k], g = F.herbe[k];
+    out.copy(TERRE).lerp(CLAIRE, F.clair[k] * 0.75);
     out.lerp(FOND, lisse(0.02, 0.8, prof) * 0.75); if (prof < -0.02) out.lerp(FOND, lisse(0.02, 0.5, -prof) * 0.45);
     out.lerp(TASSE, DUR[k] * 0.85);
-    if (g > 0) { _c.copy(HERBE2).lerp(HERBE1, bruit(x * 0.4, z * 0.4)); out.lerp(_c, g * (1 - lisse(0.05, 0.2, Math.abs(prof)))); }
+    if (g > 0) { _c.copy(HERBE2).lerp(HERBE1, F.vert[k]); out.lerp(_c, g * (1 - lisse(0.05, 0.2, Math.abs(prof)))); }
     return out;
   }
   const _t = new T.Color();
@@ -158,15 +165,16 @@ export function creerMonde(toile, opt = {}) {
     verser(x, z, r, q) { sol.modifier(x - r, x + r, z - r, z + r, (a, b, h, k) => { const d = Math.hypot(a - x, b - z) / r; if (d >= 1) return h; DUR[k] = 0; return h + q * Math.pow(1 - d, 1.2) * (0.85 + 0.3 * h2(b, a)); }); },
     /* le terrain de départ d'une mission */
     remettre(genre) {
+      const F = fixe();
       for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
-        const k = ind(i, j), x = X0 + i * PAS, z = Z0 + j * PAS; H0[k] = relief(x, z); DUR[k] = 0; let h = H0[k];
+        const k = ind(i, j), x = X0 + i * PAS, z = Z0 + j * PAS; H0[k] = F.relief[k]; DUR[k] = 0; let h = H0[k];
         const bord = lisse(0, 2.5, Math.min(x - X0, X1 - x, z - Z0, Z1 - z));
         const plat = lisse(1.2, 0, Math.max(Math.abs(x) - 7.4, Math.abs(z) - 4.9));        // la plateforme de l'école
-        const bosse = ((bruit(x * 0.55, z * 0.55) - 0.4) * 0.42 + (bruit(x * 1.7, z * 1.7) - 0.5) * 0.16) * bord;
+        const bosse = ((F.b1[k] - 0.4) * 0.42 + (F.b2[k] - 0.5) * 0.16) * bord;
         if (genre === 'brut') h += bosse * lisse(-15, -9, -Math.abs(x)) * 0.8;
-        else if (genre === 'nu') h += (bruit(x * 0.7, z * 0.7) - 0.5) * 0.05 * bord;
-        else if (genre === 'bosses') h += plat * (0.1 + Math.max(0, bruit(x * 0.8 + 3, z * 0.8) - 0.25) * 0.75);
-        else if (genre === 'plat' || genre === 'fini') { DUR[k] = plat; h += (bruit(x * 0.7, z * 0.7) - 0.5) * 0.05 * bord * (1 - plat); }
+        else if (genre === 'nu') h += (F.b3[k] - 0.5) * 0.05 * bord;
+        else if (genre === 'bosses') h += plat * (0.1 + Math.max(0, F.b4[k] - 0.25) * 0.75);
+        else if (genre === 'plat' || genre === 'fini') { DUR[k] = plat; h += (F.b3[k] - 0.5) * 0.05 * bord * (1 - plat); }
         if (genre === 'fini') DUR[k] = Math.max(plat, lisse(1, 0, Math.max(Math.abs(x) - 13, Math.abs(z - 4) - 10)) * 0.9);
         H[k] = h;
       }
@@ -348,7 +356,7 @@ export function creerMonde(toile, opt = {}) {
 
   /* ================================================================ RENDU ET QUALITÉ */
   function taille() {
-    largeur = toile.clientWidth || innerWidth; haut = toile.clientHeight || innerHeight; rendu.setPixelRatio(ratio); rendu.setSize(largeur, haut, false); camera.aspect = largeur / haut; camera.updateProjectionMatrix();
+    largeur = toile.clientWidth || innerWidth; haut = toile.clientHeight || innerHeight; ajuste(rendu, largeur, haut, ratio); camera.aspect = largeur / haut; camera.updateProjectionMatrix();
     const px = haut * ratio / (2 * Math.tan(camera.fov * Math.PI / 360)); poudre.m.uniforms.px.value = papiers.m.uniforms.px.value = px; reposCam = 0;
   }
   const suivis = new Set();         // les objets qui s'animent tout seuls (engins, personnages) : maj(dt)
@@ -389,9 +397,9 @@ export function creerMonde(toile, opt = {}) {
   function portraits(liste) {
     const sc = new T.Scene(), res = {}; sc.environment = reflets; sc.environmentIntensity = 0.6; sc.background = new T.Color(0xa9d8ee); sc.add(new T.HemisphereLight(0xe6f2ff, 0xd8a868, 1)); const l = new T.DirectionalLight(0xffe2b4, 3); l.position.set(-3, 6, 5); sc.add(l);
     const s = new T.Mesh(new T.CircleGeometry(60, 40), new T.MeshStandardMaterial({color: 0xd9a565, roughness: 1})); s.rotation.x = -Math.PI / 2; sc.add(s);
-    const cm = new T.PerspectiveCamera(26, 4 / 3, 0.1, 300), ctr = new T.Vector3(), tl = new T.Vector3(), om = rendu.shadowMap.enabled; rendu.shadowMap.enabled = false; rendu.setPixelRatio(1); rendu.setSize(320, 240, false);
-    for (const [nom, o, vue = [0.8, 0.42, 1], zoom = 1, dy = 0] of liste) { sc.add(o); o.updateMatrixWorld(true); boite.setFromObject(o); boite.getCenter(ctr); const r = boite.getSize(tl).length() / 2; ctr.y += dy * r; cm.position.copy(ctr).add(tl.set(...vue).normalize().multiplyScalar(r * 4 / zoom)); cm.position.y = Math.max(cm.position.y, 0.3); cm.lookAt(ctr); rendu.render(sc, cm); res[nom] = toile.toDataURL('image/jpeg', 0.86); sc.remove(o); }
-    rendu.shadowMap.enabled = om; taille(); return res;
+    const cm = new T.PerspectiveCamera(26, 4 / 3, 0.1, 300), ctr = new T.Vector3(), tl = new T.Vector3(), om = rendu.shadowMap.enabled; rendu.shadowMap.enabled = false;
+    for (const [nom, o, vue = [0.8, 0.42, 1], zoom = 1, dy = 0] of liste) { sc.add(o); o.updateMatrixWorld(true); boite.setFromObject(o); boite.getCenter(ctr); const r = boite.getSize(tl).length() / 2; ctr.y += dy * r; cm.position.copy(ctr).add(tl.set(...vue).normalize().multiplyScalar(r * 4 / zoom)); cm.position.y = Math.max(cm.position.y, 0.3); cm.lookAt(ctr); res[nom] = petiteImage(rendu, 320, 240, () => rendu.render(sc, cm)); sc.remove(o); }
+    rendu.shadowMap.enabled = om; return res;
   }
 
   const POIDS = {entree: {ecole: 113, engins: 116, objets: 217}, suite: {engins: 285, objets: 106}};

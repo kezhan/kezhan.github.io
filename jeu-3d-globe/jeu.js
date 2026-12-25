@@ -7,6 +7,7 @@
  * Rien n'est envoyé nulle part.
  */
 import { creerMonde, webglPossible, ecart } from './monde.js';
+import { apresAppui } from './chargeur.js';
 import { PAYS, FLEUVES } from './terre.js';
 import { MISSIONS, LIEUX, NOMS_PAYS, ENCLAVES, NOMS_FLEUVES, ANIMAUX, ouVit, AFRIQUE, AMNORD } from './donnees.js';
 
@@ -564,7 +565,7 @@ function brancher() {
     else if ((e.key === ' ' || e.key === 'Enter') && e.target === document.body) { const v = monde.vue; toucher(monde.viser(v.cx, v.cy), v.cx, v.cy); e.preventDefault(); }   // toucher le milieu du globe
   });
 
-  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => demarrer(+b.dataset.age)));
+  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { audio(); apresAppui(b, () => demarrer(+b.dataset.age), !garde.muet); }));
   $('redire').onclick = () => { audio(); dire(aRedire, true); };
   $('bPasseport').onclick = ouvrirPasseport;
   $('qRedire').onclick = $('tRedire').onclick = () => { audio(); dire(aRedire, true); }; $('pRedire').onclick = () => { audio(); dire($('pLecture').textContent, true); };

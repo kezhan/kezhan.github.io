@@ -4,6 +4,7 @@
 // Une mission est une suite d'étapes : monter un squelette (puis il reprend vie), toucher un animal,
 // choisir une réponse, placer sur la frise, fouiller au pinceau.
 import * as THREE from './lib/three-gltf.min.js';
+import { cherche, repos, petiteImage } from './chargeur.js';
 import { ANIMAUX, PERIODES, SALLES, MISSIONS, groupes } from './donnees.js';
 
 const $ = id => document.getElementById(id);
@@ -271,8 +272,7 @@ function etincelles(n, centre, etendue, grosseur = .5, monte = 1, couleur = [1, 
 
 // ------------------------------------------------------------------ chargement
 const chargeur = new THREE.GLTFLoader();
-const charge1 = nom => new Promise((ok, non) => chargeur.load('modeles/' + nom + '.glb', ok, undefined, non));
-const charge = nom => charge1(nom).catch(() => attends(1500).then(() => charge1(nom)));     // un second essai si le réseau a hoqueté
+const charge = async (nom, partie) => chargeur.parseAsync(await cherche('modeles/' + nom + '.' + partie + '.glb.gz'), '');
 /** Les modèles sont rangés en nombres courts (outils/alleger.py) : on remet les positions en mètres. */
 function deplie(racine) {
   racine.traverse(o => {
@@ -347,11 +347,14 @@ async function demarre() {
   regleQualite(); taille(); fabriqueCiel(); fabriqueEtincelles();
   let faits = 0;
   const avance = sur => g => { $('jauge').style.width = (++faits / sur * 100) + '%'; return g; };
-  const [dec, rex] = await Promise.all([charge('decor').then(avance(2)), charge('trex').then(avance(2))]);
+  const [dec, rex] = await Promise.all([charge('decor', 'entree').then(avance(2)), charge('trex', 'entree').then(avance(2))]);
   installeDecor(dec); installeAnimal('trex', rex);
   const autres = Object.keys(ANIMAUX).filter(id => id !== 'trex');
   faits = 0; $('jauge').style.width = '0%';
-  tous = Promise.all(autres.map(id => charge(id).then(avance(autres.length)).then(g => installeAnimal(id, g)))).then(() => { tousPrets = true; });
+  tous = Promise.all(autres.map(id => charge(id, 'suite').then(avance(autres.length)))).then(async L => {
+    for (const [i, id] of autres.entries()) { await repos(); installeAnimal(id, L[i]); }      // un à la fois : le doigt reste servi
+    tousPrets = true;
+  });
   tous.catch(() => {});
   window.addEventListener('resize', () => { taille(); if (recadre) recadre(); placeCam(); });
   document.addEventListener('visibilitychange', () => { document.hidden ? pause() : reprise(); });
@@ -386,10 +389,9 @@ function vignette(id) {
   const c = new THREE.OrthographicCamera(-lx, lx, ly, -ly, -100, 200);
   const centre = new V3(a.cx, vol ? .15 : Math.max(a.H * .5, ly * .8 - (ly - a.H) * .3), 0);
   c.position.copy(centre).add(vol ? new V3(.5, .9, .8) : new V3(.35, .12, 1)); c.lookAt(centre);
-  rendu.setPixelRatio(1); rendu.setSize(w, h, false); rendu.shadowMap.enabled = false;
-  rendu.render(s, c);
-  const url = toile.toDataURL('image/jpeg', .85);
-  rendu.shadowMap.enabled = true; rendu.setPixelRatio(qualite.pr); taille();
+  rendu.shadowMap.enabled = false;
+  const url = petiteImage(rendu, w, h, () => rendu.render(s, c), 'image/jpeg', .85);
+  rendu.shadowMap.enabled = true;
   reserve.add(a.racine);
   if (tourne) { placeCam(); rendu.render(scene, cam); }       // la toile ne doit pas rester sur la vignette, même une image
   return url;
@@ -1285,7 +1287,7 @@ function panne() {
   for (const id of ['accueil', 'plan', 'jeu', 'fin']) $(id).hidden = true;
   document.body.dataset.ecran = 'charge'; $('charge').hidden = false; $('versPlan').hidden = $('num').hidden = $('redire').hidden = true;
   $('chargeTxt').textContent = typo('Oh ! Le musée n’a pas pu ouvrir. Vérifie la connexion, puis touche le bouton.');
-  $('recharge').hidden = false;
+  $('recharge').hidden = false; $('recharge').onclick = () => location.reload();
 }
 if (rendu) demarre().catch(err => { console.warn(err); panne(); });
 else sansGL();

@@ -62,7 +62,7 @@ h1 span, .panneau h2 span { color: var(--or); }
   background: var(--papier); color: var(--encre); box-shadow: 0 7px 0 rgba(6, 40, 80, .5), 0 14px 30px rgba(0, 20, 50, .35);
   display: flex; flex-direction: column; align-items: center; transition: transform .14s; }
 .age:hover, .age:focus-visible { transform: translateY(-4px) scale(1.03); }
-.age:active { transform: scale(.96); }
+.age.appuye, .age:active { transform: scale(.96); }
 .age img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: calc(var(--u) * 1.2); background: #2aa7d6; }
 .age b { font-size: calc(var(--u) * 2.6); font-weight: 800; line-height: 1.1; margin-top: .15em; }
 .age .quoi { font-size: calc(var(--u) * 1.2); font-weight: 500; }

@@ -2,7 +2,7 @@
 // Le monde en 3D est dans monde.js, ce qu'on apprend dans donnees.js.
 // Une mission est une suite d'étapes ; chaque type d'étape a sa petite fonction (touche, perso, choix, pont…).
 import { M, THREE, V3, calme, creeRendu, construis, image as imageMonde, taille, posePont, poseHerse, soir, habille, brille, eteins, vise, ecran, regleQualite } from './monde.js';
-import { cherche, repos } from './chargeur.js';
+import { cherche, repos, petiteImage, apresAppui } from './chargeur.js';
 import { NOMS, GENS, VUES, MISSIONS } from './donnees.js';
 
 const $ = id => document.getElementById(id);
@@ -240,11 +240,8 @@ function vignette(objets, o = {}) {
   const d = r / Math.tan(THREE.MathUtils.degToRad(13)) * (o.marge || 1.12);
   camV.aspect = w / h; camV.near = d / 50; camV.far = d * 4; camV.updateProjectionMatrix();
   camV.position.set(c.x + d * Math.cos(el) * Math.sin(az), c.y + d * Math.sin(el), c.z + d * Math.cos(el) * Math.cos(az)); camV.lookAt(c);
-  const R = M.rendu, pr = R.getPixelRatio();
-  R.setPixelRatio(1); R.setSize(w, h, false);
-  R.render(sv, camV);
-  const url = R.domElement.toDataURL('image/jpeg', .86);
-  sv.remove(g); R.setPixelRatio(pr); taille();
+  const url = petiteImage(M.rendu, w, h, () => M.rendu.render(sv, camV));
+  sv.remove(g); if (etat.ecran !== 'charge') M.rendu.render(M.scene, M.cam);      // on remet le château avant que la toile ne se montre
   return url;
 }
 function imageDe(spec) {      // ['donjon', …] : des pièces du château ; '@nom' : un habitant ; '#nom' : un objet ; '%nom' : un vieux château
@@ -923,7 +920,7 @@ function branche() {
   toile.addEventListener('wheel', e => { e.preventDefault(); vue.b.dist = borne(vue.b.dist * Math.exp(e.deltaY * .0012), vue.base * .45, vue.base * 1.7); vue.touche = performance.now(); }, { passive: false });
   toile.addEventListener('contextmenu', e => e.preventDefault());
 
-  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { Son.pret(); Son.toc(); etat.age = +b.dataset.age; ouvre(plan); }));
+  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { Son.pret(); Son.toc(); etat.age = +b.dataset.age; apresAppui(b, () => ouvre(plan), Son.actif); }));
   $('changerAge').addEventListener('click', () => { Son.toc(); accueil(); });
   $('versPlan').addEventListener('click', () => { Son.toc(); plan(); });
   $('finPlan').addEventListener('click', () => { Son.toc(); plan(); });

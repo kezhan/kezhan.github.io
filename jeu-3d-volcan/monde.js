@@ -4,6 +4,7 @@
 // ajoute la lave animée, les particules (lave, fumée, cendres, vapeur), la caméra qu'on tourne du doigt et le
 // toucher (quel objet y a-t-il sous le doigt ?). Le jeu (jeu.js) pilote tout par l'objet M.
 import * as THREE from './lib/three-gltf.min.js';
+import { cherche as telecharge, repos } from './chargeur.js';
 
 const V3 = THREE.Vector3, Coul = THREE.Color;
 export const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -216,7 +217,7 @@ function camVers(nom, duree = 1.1, plus = {}) {
 }
 
 // ------------------------------------------------------------------ chargement et montage
-const charge = nom => new Promise((ok, non) => new THREE.GLTFLoader().load('modeles/' + nom + '.glb', g => ok(g.scene), undefined, non));
+const charge = async (nom, partie, avance) => (await new THREE.GLTFLoader().parseAsync(await telecharge('modeles/' + nom + '.' + partie + '.glb.gz', avance), '')).scene;
 function touchable(o, nom, clip = false, proxy = false) { o.userData.nom = nom; o.userData.clip = clip; o.userData.proxy = proxy; touchables.push(o); return o; }
 function ombres(o, jette, recoit) { o.traverse(m => { if (m.isMesh) { m.castShadow = jette; m.receiveShadow = recoit; } }); }
 // une grosse cible invisible ; rayon : sa demi-largeur dans le monde (elle grossit si elle fait moins de 60 px à l'écran)
@@ -286,7 +287,28 @@ function monteAnimaux(an) {
   });
 }
 
-function monteTerre(g) {
+/* le bruit des nuages : ses valeurs aux nœuds de la grille se répètent, on les garde */
+function bruitGarde(g) {
+  const t = new Map(), n = (i, j) => { const k = (i + 512) * 1024 + j; let v = t.get(k); if (v === undefined) t.set(k, v = bruit2(i, j, g)); return v; };
+  return (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (n(i, j) * (1 - a) + n(i + 1, j) * a) * (1 - b) + (n(i, j + 1) * (1 - a) + n(i + 1, j + 1) * a) * b; };
+}
+/** Les nuages de la Terre, dessinés bande par bande : le doigt reste servi. */
+async function dessineNuages() {
+  const w = 512, h = 256, im = new ImageData(w, h), B = [0, 1, 2, 3].map(bruitGarde);
+  for (let y = 0; y < h; y++) {
+    if (y % 32 === 0) await repos();
+    for (let x = 0; x < w; x++) {
+      const lat = (y / h - .5) * Math.PI, u = x / w * 12, v = y / h * 6;
+      let f = 0, amp = .5, fr = 1;
+      for (let o = 0; o < 4; o++) { const per = 12 * fr, xx = u * fr; f += amp * (B[o](xx % per, v * fr * 1.6) * (1 - x / w) + B[o]((xx % per) - per, v * fr * 1.6) * (x / w)); amp *= .5; fr *= 2; }   // se referme d'un bord à l'autre
+      const bandes = .1 * Math.cos(lat * 6) + .08;
+      const a = Math.max(0, Math.min(1, (f + bandes - .6) * 6)) * Math.cos(lat) ** .5;
+      im.data.set([255, 255, 255, a * 225], (y * w + x) * 4);
+    }
+  }
+  return im;
+}
+function monteTerre(g, nuages) {
   const o = n => g.getObjectByName(n);
   G.terre = new THREE.Group(); G.globe = new THREE.Group(); G.quartier = new THREE.Group();
   G.globe.scale.setScalar(R_TERRE); G.terre.add(G.globe); G.globe.add(g, G.quartier);
@@ -312,18 +334,7 @@ function monteTerre(g) {
   }));
   G.terre.add(halo); halo.scale.setScalar(R_TERRE);
   // les nuages : une fine couche blanche ; le quart qu'on retire emporte les siens
-  const carteNuages = dessin(512, 256, (g, w, h) => {
-    const im = g.createImageData(w, h);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const lat = (y / h - .5) * Math.PI, u = x / w * 12, v = y / h * 6;
-      let f = 0, amp = .5, fr = 1;
-      for (let o = 0; o < 4; o++) { const per = 12 * fr, xx = u * fr; f += amp * (bruitLisse(xx % per, v * fr * 1.6, o) * (1 - x / w) + bruitLisse((xx % per) - per, v * fr * 1.6, o) * (x / w)); amp *= .5; fr *= 2; }   // se referme d'un bord à l'autre
-      const bandes = .1 * Math.cos(lat * 6) + .08;
-      const a = Math.max(0, Math.min(1, (f + bandes - .6) * 6)) * Math.cos(lat) ** .5;
-      im.data.set([255, 255, 255, a * 225], (y * w + x) * 4);
-    }
-    g.putImageData(im, 0, 0);
-  }, true);
+  const carteNuages = dessin(512, 256, c => c.putImageData(nuages, 0, 0), true);
   const mNuages = () => new THREE.MeshStandardMaterial({ map: carteNuages, transparent: true, depthWrite: false, roughness: 1 });
   O.nuages = new THREE.Mesh(new THREE.SphereGeometry(1.013, 48, 28, Math.PI * .75, Math.PI * 1.5), mNuages()); O.nuages.renderOrder = 3;
   const nq = new THREE.Mesh(new THREE.SphereGeometry(1.013, 16, 28, Math.PI * .25, Math.PI * .5), mNuages()); nq.renderOrder = 3;
@@ -786,8 +797,7 @@ void main(){
   appoint = new THREE.DirectionalLight(0x9ec6ff, .5); appoint.position.set(-8, 5, -6); scene.add(appoint);
   matieres();
   feu = new Nuage(420, true); fumee = new Nuage(520, false); scene.add(fumee.pts, feu.pts);
-  const ile = new THREE.GLTFLoader().loadAsync('modeles/ile.glb', e => { if (e.total) progres(Math.min(1, e.loaded / e.total)); });
-  monteIle((await ile).scene);
+  monteIle(await charge('ile', 'entree', progres));
   G.interieur.visible = false; G.animaux.visible = false;
   gestes(); addEventListener('resize', taille);
   qualite(QUALITES.includes(Q.get('q')) ? Q.get('q') : 'haut');
@@ -795,9 +805,10 @@ void main(){
   marche(true); progres(0);
   // l'île suffit à l'entrée ; les autres décors arrivent pendant que l'enfant choisit son âge
   const noms = ['animaux', 'terre', 'roches', 'plaques']; let n = 0;
-  M.reste = Promise.all(noms.map(x => charge(x).then(s => { progres(++n / noms.length); return s; }))).then(m => {
-    monteAnimaux(m[0]); monteTerre(m[1]); monteRoches(m[2]); montePlaques(m[3]);
-    for (const x of ['terre', 'roches', 'plaques']) G[x].visible = false;
+  M.reste = Promise.all(noms.map(x => charge(x, 'suite').then(s => { progres(++n / noms.length); return s; }))).then(async m => {
+    const nuages = await dessineNuages();
+    // un décor à la fois, pour ne pas retarder le doigt ; chacun reste caché jusqu'à ce qu'on le demande
+    for (const [i, f, nom] of [[0, monteAnimaux], [1, monteTerre, 'terre'], [2, monteRoches, 'roches'], [3, montePlaques, 'plaques']]) { await repos(); f(m[i], nuages); if (nom) G[nom].visible = false; }
     if (M.qualite !== 'haut') qualite(M.qualite);          // les matières neuves suivent l'allègement déjà fait
     M.complet = true; E.sale = 3;
   });

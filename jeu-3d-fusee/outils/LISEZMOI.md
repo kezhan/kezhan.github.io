@@ -140,3 +140,11 @@ l'alunissage 2 m/s, plus que dans la réalité, et un peu plus encore à partir 
 `lunaire.glb` est agrandi 1,9 fois dans le jeu (`GROS` dans `missions.js`) : il se voit de haut et fait à peu
 près quatre fois la taille de l'astronaute, comme un vrai module d'environ 7 m ; les distances des scènes d'orbite sont resserrées pour l'image ;
 seule la scène « Cap sur la Lune » est à l'échelle (tailles et distance).
+
+## Ce que le jeu télécharge
+
+Le jeu ne lit pas les `.glb` : il lit les `modeles/*.glb.gz`, plus légers, qui en sont tirés sans rien changer aux formes. `entree` (le pas de tir et la fusée) est ce que montre le premier écran, `suite` arrive pendant que l'enfant choisit son âge (partage écrit dans `modeles/partage.json`).
+Après chaque export de Blender (et après `alleger-glb.js`), depuis la racine du site :
+
+    node outils-jeux/partager-glb.js jeu-3d-fusee
+    node outils-jeux/partager-glb.js --verifier      # tous.js le lance aussi

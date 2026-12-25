@@ -11,6 +11,7 @@
  * Le décor (grue, arbres, personnages, objets) vient de modeles/decor.glb, modélisé par outils/decor_blender.py.
  */
 import * as T from './lib/three.min.js';
+import { cherche } from './chargeur.js';
 
 export const COULEURS = [0xe2483c, 0xf7be28, 0x3a86e8, 0x3cb06e, 0xf48cb0, 0x8c64dc];
 export const PALETTE = COULEURS.map(c => '#' + c.toString(16).padStart(6, '0'));
@@ -180,10 +181,10 @@ export function creerMonde(canvas, options) {
     unies.forEach(m => { o.remove(m); m.geometry.dispose(); }); const fondu = new T.Mesh(geo, matUnies[r]); fondu.name = o.name + '_uni'; o.add(fondu); return o;
   }
   M.charger = () => new Promise(fini => {
-    new T.GLTFLoader().load('modeles/decor.glb', g => {
+    cherche('modeles/decor.suite.glb.gz').then(b => new T.GLTFLoader().parseAsync(b, '')).then(g => {
       try { g.scene.children.slice().forEach(o => { gabarits[o.name] = alleger(o); }); planter(); M.decorCharge = true; } catch (e) { M.decorCharge = false; }
       fini(M.decorCharge);
-    }, undefined, () => { M.decorCharge = false; fini(false); });
+    }, () => { M.decorCharge = false; fini(false); });
   });
 
   /* ───────── la ville ───────── */

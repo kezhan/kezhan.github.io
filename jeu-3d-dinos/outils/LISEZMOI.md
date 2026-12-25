@@ -61,3 +61,11 @@ Le jeu accepte `?age=4&m=5` (aller droit à une mission), `?tout` (tout ouvrir),
 WebGL), `?q=0` à `?q=4` (qualité fixe : 0 = la meilleure ; sans ce paramètre elle s'adapte toute seule à l'appareil) et
 `?vite` (sans temps de lecture). `window.__jeu` donne l'état, le nombre d'images par seconde (`ips`), le rendu, la
 qualité en cours et la place des pièces à l'écran.
+
+## Ce que le jeu télécharge
+
+Le jeu ne lit pas les `.glb` : il lit les `modeles/*.glb.gz`, plus légers, qui en sont tirés sans rien changer aux formes. `entree` (le décor et le tyrannosaure) est ce que montre le premier écran, `suite` arrive pendant que l'enfant choisit son âge (partage écrit dans `modeles/partage.json`).
+Après chaque export de Blender (et après `alleger-glb.js`), depuis la racine du site :
+
+    node outils-jeux/partager-glb.js jeu-3d-dinos
+    node outils-jeux/partager-glb.js --verifier      # tous.js le lance aussi

@@ -8,6 +8,18 @@
 <meta name="description" content="Un musée en 3D : remonte les grands squelettes os par os, puis regarde les dinosaures reprendre vie dans leur paysage. Pour les 4 ans et les 7 ans.">
 <meta name="theme-color" content="#2b2a3a">
 <link rel="preload" href="lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+  // La 3D est-elle possible ? Si oui, on demande tout de suite ce que montre le premier écran ; sinon on ne télécharge rien pour rien.
+  (function () {
+    var ok = false;
+    try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+    if (/[?&]sansgl=1/.test(location.search)) ok = false;
+    window.MUSEE_GL = ok; if (!ok) return;
+    [['modulepreload', 'lib/three-gltf.min.js'], ['modulepreload', 'jeu.js'], ['preload', 'modeles/decor.entree.glb.gz'], ['preload', 'modeles/trex.entree.glb.gz']].forEach(function (x) {
+      var l = document.createElement('link'); l.rel = x[0]; if (x[0] === 'preload') { l.as = 'fetch'; l.crossOrigin = 'anonymous'; } l.href = x[1]; document.head.appendChild(l);
+    });
+  })();
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-ecran="charge">
@@ -99,11 +111,7 @@
 <script>
   // Sans WebGL 2, pas de musée : on le dit gentiment, avec le chemin du retour.
   (function () {
-    var ok = false;
-    try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
-    if (/[?&]sansgl=1/.test(location.search)) ok = false;
-    window.MUSEE_GL = ok;
-    if (!ok) {
+    if (!window.MUSEE_GL) {
       document.body.setAttribute('data-ecran', 'sansgl');
       document.getElementById('charge').hidden = true;
       document.getElementById('sansgl').hidden = false;
