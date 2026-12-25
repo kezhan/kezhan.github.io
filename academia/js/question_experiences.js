@@ -4,6 +4,9 @@
      ombre     déplacer le soleil pour obtenir l'ombre demandée ;
      eau       régler la température : glace, eau liquide, vapeur ;
      circuit   fermer un circuit avec des objets qui laissent passer le courant ;
+     flotte    prévoir ce qui flotte et ce qui coule, puis tout lâcher dans l'eau ;
+     chaine    qui mange qui : ranger une chaîne alimentaire ;
+     lune      placer la Lune autour de la Terre pour voir la Lune demandée ;
      podium    ranger des amis d'après des indices ;
      suite     continuer une suite, plusieurs éléments à la fois (la question du moteur, sans changement).
    Une expérience remplace parfois la question tirée, sur la même notion (experiencePour). Elle porte aussi une question à boutons complète :
@@ -30,9 +33,20 @@ const EXPERIENCES = {
       explication: "L'eau gèle à 0 degré et bout à 100 degrés. Entre les deux, elle est liquide.", indice: {glace: "L'eau gèle à 0 degré.", liquide: "La glace fond au-dessus de 0 degré.", vapeur: "L'eau bout à 100 degrés."}[v]};
   },
   sc_matiere(){
+    if (Math.random() < .5) {
+      const h = shuffle(FLOTTE).slice(0, 2), b = shuffle(COULE).slice(0, 2), l = shuffle([...h, ...b]);
+      return {exp: {type: "flotte", l, texte: "Flotte ou coule ? Prévois, puis lâche tout dans l'eau !"}, niveau: 2, question: "Lequel flotte sur l'eau ?", reponse: h[0], distracteurs: b, legendes: Object.fromEntries(l.map(o => [o, NOMS_EAU[o]])),
+        explication: `${majuscule(NOMS_EAU[h[0]])} et ${NOMS_EAU[h[1]]} flottent. ${majuscule(NOMS_EAU[b[0]])} et ${NOMS_EAU[b[1]]} coulent : c'est du métal.`, indice: "Un objet plein en métal coule."};
+    }
     const oui = shuffle([...CONDUIT]).slice(0, 2), non = shuffle([...ISOLE]).slice(0, 3);
     return {exp: {type: "circuit", objets: shuffle([...oui, ...non]), texte: "Allume la lampe !"}, niveau: 2, question: "Quel objet laisse passer le courant ?", reponse: oui[0], distracteurs: non, legendes: Object.fromEntries([...oui, ...non].map(o => [o, NOMS_CIRCUIT[o]])),
       explication: "Les métaux laissent passer le courant. Le tissu, le papier, le carton et le caoutchouc l'arrêtent. Attention : on ne touche jamais à une prise !", indice: "Cherche ce qui est en métal."};
+  },
+  sc_milieux: () => chaineAlimentaire(), sc_vivant: () => chaineAlimentaire(),
+  sc_espace(){
+    const v = auHasard(["nouvelle", "pleine", "demi", "croissant"]), T = {nouvelle: ["la nouvelle Lune", "entre la Terre et le Soleil"], pleine: ["la pleine Lune", "de l'autre côté de la Terre, loin du Soleil"], demi: ["une demi-Lune", "sur le côté de la Terre"], croissant: ["un croissant de Lune", "presque entre la Terre et le Soleil"]};
+    return {exp: {type: "lune", v, texte: v === "nouvelle" ? "Fais disparaître la Lune : la nouvelle Lune !" : `Fais apparaître ${T[v][0]} !`}, niveau: 3, question: `Où est la Lune quand on voit ${T[v][0]} ?`, reponse: T[v][1], distracteurs: Object.keys(T).filter(k => k !== v).map(k => T[k][1]).slice(0, 3),
+      explication: "Le Soleil éclaire toujours une moitié de la Lune. Selon sa place autour de la Terre, on en voit un morceau plus ou moins grand.", indice: "On ne voit que le côté éclairé par le Soleil."};
   },
   lo_deduction(p){
     const n = p.age >= 9 ? 4 : 3, [plus, moins] = auHasard([["rapide", "lent"], ["grand", "petit"], ["lourd", "léger"]]), l = shuffle([..."🐱🐶🐰🐻🦊🐸🐼"]).slice(0, n), nom = o => NOMS_PODIUM[o];
@@ -40,6 +54,13 @@ const EXPERIENCES = {
     return {exp: {type: "podium", l, plus, texte: indices}, niveau: n - 1, question: `${indices} Qui est le plus ${plus} ?`, reponse: l[0], distracteurs: l.slice(1), explication: `Du plus ${plus} au plus ${moins} : ${l.map(nom).join(", ")}.`, indice: "Prends un indice à la fois, et place les amis deux par deux."};
   }
 };
+const FLOTTE = ["🍎", "⚽", "🧊", "🦆"], COULE = ["🔑", "🥄", "📎", "⚓"], NOMS_EAU = {"🍎": "la pomme", "⚽": "le ballon", "🧊": "le glaçon", "🦆": "le canard", "🔑": "la clé", "🥄": "la cuillère", "📎": "le trombone", "⚓": "l'ancre"};
+const CHAINES_ALIM = [[["🌿", "la feuille"], ["🐛", "la chenille"], ["🐦", "l'oiseau"], ["🦊", "le renard"]], [["🌾", "le blé"], ["🐭", "la souris"], ["🦉", "la chouette"]], [["🌿", "l'herbe"], ["🐰", "le lapin"], ["🦊", "le renard"]], [["🌿", "la salade"], ["🐌", "l'escargot"], ["🐸", "la grenouille"], ["🐍", "le serpent"]], [["🦐", "la crevette"], ["🐟", "le poisson"], ["🦈", "le requin"]]];
+function chaineAlimentaire(){
+  const l = auHasard(CHAINES_ALIM), i = 1 + Math.floor(Math.random() * (l.length - 1)), autres = CHAINES_ALIM.flat().map(x => x[0]).filter(x => !l.some(y => y[0] === x));
+  return {exp: {type: "chaine", l, texte: "Qui mange qui ? Range la chaîne !"}, niveau: 2, question: `Qui mange ${l[i - 1][1]} ?`, reponse: l[i][0], distracteurs: shuffle([...new Set(autres)].filter(x => /🌿|🌾|🦐|🐌/.test(x))).slice(0, 2), legendes: Object.fromEntries(CHAINES_ALIM.flat()),
+    explication: l.slice(1).map((x, k) => `${majuscule(x[1])} mange ${l[k][1]}`).join(". ") + ".", indice: "Commence par celui qui ne mange personne ici."};
+}
 const CONDUIT = ["📎", "🔑", "🥄"], ISOLE = ["📦", "🎈", "🧦", "🧸", "📄"];
 const NOMS_CIRCUIT = {"📎": "le trombone", "🔑": "la clé", "🥄": "la cuillère", "📦": "le carton", "🎈": "le ballon", "🧦": "la chaussette", "🧸": "la peluche", "📄": "le papier"};
 const NOMS_PODIUM = {"🐱": "le chat", "🐶": "le chien", "🐰": "le lapin", "🐻": "l'ours", "🦊": "le renard", "🐸": "le crapaud", "🐼": "le panda"};
@@ -159,4 +180,32 @@ function gSuite(J){
   return {consigne: "Continue la suite, puis lance !", valeur: () => T.lire().join(" "), juste: v => v === apres.join(" "), cible: () => T.place, boule: () => nombres ? apres.join(" ") : apres[0], montrer: T.montrer, bonne: () => nombres ? `La suite, c'est ${apres.join(", ")}.` : "Regarde comment la suite continue.",
     indice: () => nombres ? `De ${vus[0]} à ${vus[1]}, on ${d > 0 ? "ajoute" : "enlève"} ${Math.abs(d)}. Fais pareil à chaque fois !` : "Reprends la suite depuis le début : qu'est-ce qui revient ?", bravo: () => nombres ? `Oui, de ${Math.abs(d)} en ${Math.abs(d)} !` : ""};
 }
-const GESTES_PLUS = {levier: gLevier, balance: gBalance, ombre: gOmbre, eau: gEau, circuit: gCircuit, podium: gPodium, suite: gSuite};
+/* ---------- flotte ou coule ---------- */
+function gFlotte(J){
+  const {l} = J.q.exp, s = el("div", "g-bassin"), choix = l.map(() => null); s.append(el("div", "g-eau-bleue"));
+  const boutons = l.map((o, i) => { const c = el("div", "g-flotteur"), im = el("span"), n = el("small"), d = el("div", "g-choix"); im.textContent = o; iconiser(im); n.textContent = NOMS_EAU[o];
+    const b = [["▲ flotte", true], ["▼ coule", false]].map(([t, v]) => { const x = el("button", "g-plus mini"); x.textContent = t; x.setAttribute("aria-label", `${NOMS_EAU[o]} : ${t.slice(2)}`); x.onclick = () => { J.touche(); choix[i] = v; ton([v ? 523 : 262], .08); maj(); }; d.append(x); return x; }); c.append(im, n, d); s.append(c); return {c, b}; });
+  const maj = () => { boutons.forEach(({c, b}, i) => { c.classList.remove("haut", "bas"); b[0].classList.toggle("choisi", choix[i] === true); b[1].classList.toggle("choisi", choix[i] === false); }); J.pret(!choix.includes(null)); }, lacher = () => boutons.forEach(({c}, i) => c.classList.add(FLOTTE.includes(l[i]) ? "haut" : "bas")), faux = () => l.findIndex((o, i) => choix[i] !== FLOTTE.includes(o));
+  J.zone.append(s); J.bas.append(J.lancer); maj();
+  return {consigne: "Pour chaque objet, choisis : flotte ou coule ?", valeur: () => choix.join(" "), juste: () => faux() < 0, essayer: lacher, cible: () => J.zone, boule: () => l.find(o => !FLOTTE.includes(o)), bonne: () => "Regarde qui flotte et qui coule.", montrer: () => { l.forEach((o, i) => { choix[i] = FLOTTE.includes(o); }); maj(); lacher(); },
+    indice: () => { const o = l[faux()]; return `Surprise : ${NOMS_EAU[o]} ${FLOTTE.includes(o) ? "flotte" : "coule"} ! Corrige, puis relance.`; }, bravo: () => J.q.explication};
+}
+/* ---------- la chaîne alimentaire ---------- */
+function gChaine(J){
+  const {l} = J.q.exp, bon = l.map(x => x[0]), C = casesOrdre(J, shuffle(bon).map(v => ({v, dom: texteDom(v)})), l.length, {entre: Array(l.length - 1).fill("➜"), classe: "images"}), nom = v => l.find(x => x[0] === v)[1];
+  return {consigne: "La flèche veut dire « est mangé par ».", valeur: C.lire, juste: v => premierFaux(v, bon) < 0, cible: () => C.rang, boule: () => bon[bon.length - 1], montrer: () => C.mettre(bon), bonne: () => "Voici la chaîne :",
+    indice: v => { const i = premierFaux(v, bon); return i ? `${majuscule(nom(bon[i - 1]))} n'est pas mangé${/^la /.test(nom(bon[i - 1])) ? "e" : ""} par ${nom(v[i])}. Change la suite !` : `La chaîne ne commence pas par ${nom(v[0])}. ${J.q.indice}`; }, bravo: () => J.q.explication};
+}
+/* ---------- la Lune autour de la Terre ---------- */
+function gLune(J){
+  const but = J.q.exp.v, s = el("div", "g-orbite"), cx = 330, cy = 100, R = 74, phase = k => ["nouvelle", "croissant", "demi", "gibbeuse", "pleine", "gibbeuse", "demi", "croissant"][k];
+  s.innerHTML = svgScene(700, 200, `<rect width="700" height="200" rx="16" fill="#14304A"/><circle cx="14" cy="100" r="62" fill="#FFD23F"/><path d="M96 60h70M96 100h90M96 140h70" stroke="#FFE99A" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 12"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#7C97A8" stroke-width="3" stroke-dasharray="6 8"/><circle cx="${cx}" cy="${cy}" r="28" fill="#3E8FE0"/><path d="M${cx - 14} ${cy - 12}q12-10 20 0t-6 14q-14 2-14-14zM${cx + 2} ${cy + 10}q10-4 12 4t-10 8z" fill="#5FCB8A"/><g class="astre"><circle r="15" fill="#5B6B7A"/><path d="M0-15a15 15 0 0 0 0 30z" fill="#FFF6D6"/></g><g transform="translate(580 92)"><circle r="56" fill="#33506B"/><path class="face" fill="#FFF6D6"/><text class="t blanc qui" y="6"></text><text class="t blanc" y="92">vue de la Terre</text></g>`);
+  const astre = s.querySelector(".astre"), face = s.querySelector(".face"), qui = s.querySelector(".qui"), angle = k => Math.PI + k * Math.PI / 4;   // 0 : du côté du Soleil, puis dans le sens de la vraie Lune
+  const cacher = () => { face.setAttribute("d", ""); qui.textContent = "?"; }, voir = k => { const c = Math.cos(k * Math.PI / 4), r = 56, d = k <= 4 ? 1 : 0; qui.textContent = ""; face.setAttribute("d", k ? `M0-${r}A${r} ${r} 0 0 ${d} 0 ${r}A${Math.abs(c) * r} ${r} 0 0 ${(c > 0) === (d === 1) ? 0 : 1} 0-${r}z` : ""); };
+  const C = curseur(J, s, {min: 0, max: 7, v: but === "demi" ? 4 : 2, nom: "La Lune autour de la Terre", moins: "↺ reculer", plus: "avancer ↻", lire: (x, y) => ((Math.round((Math.atan2(-(y * 200 - cy), x * 700 - cx) - Math.PI) / (Math.PI / 4)) % 8) + 8) % 8, maj: k => { astre.setAttribute("transform", `translate(${cx + Math.cos(angle(k)) * R} ${cy - Math.sin(angle(k)) * R})`); cacher(); }});
+  const [m, p] = J.bas.querySelectorAll(".pas"); m.textContent = "◀ la Lune"; p.textContent = "la Lune ▶"; m.onclick = () => tourner(7); p.onclick = () => tourner(1); const tourner = d => { J.touche(); C.poser((C.v + d) % 8); ton([400], .05); J.pret(true); };
+  return {consigne: "Fais tourner la Lune, puis lance pour la voir depuis la Terre !", valeur: () => C.v, juste: k => phase(k) === but, essayer: voir, cible: () => J.zone, boule: () => ({nouvelle: "🌑", pleine: "🌕", demi: "🌓", croissant: "🌙"})[but], bonne: () => `La Lune devait être ${J.q.reponse}.`,
+    indice: k => `Ici, on voit ${{nouvelle: "le côté sombre", croissant: "un croissant", demi: "une demi-Lune", gibbeuse: "une Lune presque pleine", pleine: "la pleine Lune"}[phase(k)]}. ${{pleine: "Éloigne la Lune du Soleil !", nouvelle: "Mets la Lune du côté du Soleil !", demi: "Cherche à mi-chemin !", croissant: "Reste près du Soleil, un peu de côté !"}[but]}`,
+    bravo: () => ({nouvelle: "Son côté éclairé nous tourne le dos : c'est la nouvelle Lune !", pleine: "On voit tout son côté éclairé : c'est la pleine Lune !", demi: "On voit la moitié de son côté éclairé !", croissant: "On ne voit qu'un petit bord éclairé !"})[but], montrer: () => { const k = {nouvelle: 0, pleine: 4, demi: 2, croissant: 1}[but]; C.poser(k); voir(k); }};
+}
+const GESTES_PLUS = {flotte: gFlotte, chaine: gChaine, lune: gLune, levier: gLevier, balance: gBalance, ombre: gOmbre, eau: gEau, circuit: gCircuit, podium: gPodium, suite: gSuite};

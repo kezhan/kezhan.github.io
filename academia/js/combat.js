@@ -163,7 +163,7 @@ async function lancerCombat(regionId, boss, vue0 = null){
       break;
     }
     // the chief's third time: the last blow is its great challenge (js/question_chefs.js), nothing to choose
-    const epreuve = boss && !petit && o.pv <= o.coup ? epreuveDuChef(region) : null;
+    const epreuve = boss && o.pv <= o.coup ? epreuveDuChef(region) : null;
     if (epreuve && !epreuveDite) { epreuveDite = true; await messageCombat(`👑 Dernier temps : l'épreuve ${/^le /.test(region.chef) ? "du " + region.chef.slice(3) : "de " + region.chef} !`, 1700, 5000); if (abandon()) return; }
     const choix = epreuve ? {action: "massive"} : await choisirAttaque(panneau, c, {boss, premier: tours++ === 0, brillante: o.brillante && !petit});
     if (abandon()) return;
@@ -199,10 +199,10 @@ async function lancerCombat(regionId, boss, vue0 = null){
         await vue.tenir("charge", {petit});   // the child charges it
         if (abandon()) return;
         await vue.ultime(A[2]);
-        await frapper(boss ? petit ? 3 : Math.max(1, Math.min(3, Math.round(o.pv / o.coup) - 1)) : o.coups, "critique", true);   // never past the chief's challenge
+        await frapper(boss ? Math.max(1, Math.min(3, Math.round(o.pv / o.coup) - 1)) : o.coups, "critique", true);   // never past the chief's challenge
         bilan.xp += 25;
         gagner(2, vue.ou("lui"));
-      } else if (justes) await frapper(boss && !petit ? Math.max(1, Math.min(justes, Math.round(o.pv / o.coup) - 1)) : justes);
+      } else if (justes) await frapper(boss ? Math.max(1, Math.min(justes, Math.round(o.pv / o.coup) - 1)) : justes);
       else await vue.rate();
     } else {
       const q = epreuve || experiencePour(await tirage(choix.action), choix.action);

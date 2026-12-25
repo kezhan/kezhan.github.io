@@ -10,10 +10,11 @@ La réponse est l'attaque : l'enfant la fabrique, et elle vole jusqu'à l'Ombre 
 - [x] Langues : écrire le mot entendu avec son article, ranger les mots d'une phrase
 - [x] Une première erreur donne un indice et un deuxième essai ; la notion revient plus tard
 - [x] Sciences et logique : levier, balance, soleil et ombre, températures de l'eau, circuit, classement par déduction, suites à continuer (`academia/js/question_experiences.js`)
-- [ ] D'autres expériences : flotte ou coule, la chaîne alimentaire, les phases de la Lune, les planètes à placer
+- [x] D'autres expériences : flotte ou coule, la chaîne alimentaire, les phases de la Lune, les planètes à placer
 - [x] Le bouclier : renvoyer les affirmations fausses (calculs, mots, phrases) ou estimer un résultat (`academia/js/question_parades.js`)
 - [x] Les six chefs : un combat en trois temps, qui finit par une épreuve propre à chaque maison (`academia/js/question_chefs.js`)
-- [ ] Une épreuve du chef pour les moins de 6 ans (ils gardent le combat d'avant), et une deuxième épreuve par chef pour varier
+- [x] Une épreuve du chef pour les moins de 6 ans, sans rien à lire
+- [ ] Une deuxième épreuve par chef pour varier
 - [x] Le combo : une chaîne de trois questions d'une même famille, où chaque réponse aide la suivante (`academia/js/combo_famille.js`)
 
 ## 1. Combats d'Académia (demandé le 25 décembre)

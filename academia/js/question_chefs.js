@@ -1,4 +1,4 @@
-/* Académia : l'épreuve du chef, le troisième temps de son combat (js/combat.js, dès 6 ans). Le premier temps montre ce que l'on sait (les
+/* Académia : l'épreuve du chef, le troisième temps de son combat (js/combat.js, plus simple jusqu'à 5 ans : epreuvePetit). Le premier temps montre ce que l'on sait (les
    erreurs gardées reviennent d'abord), au deuxième le chef se fâche, et le dernier coup est cette épreuve, une grande idée de sa maison :
      cible     le Vizir : fabriquer un nombre avec d'autres nombres et des opérations ;
      commande  le Roi et l'Esprit : écouter plusieurs mots à la suite, et ranger leurs images dans l'ordre ;
@@ -28,15 +28,28 @@ const EPREUVES = {
 const ecrireCalcul = (l, ops) => `${l[0]} ${ops[0]} ${l[1]} ${ops[1]} ${l[2]}`;
 // des mots déjà rencontrés dans cette langue (les animaux sinon), chacun avec sa voix et son image
 function commande(p, matiere, debut){
-  const ns = notionsDe(matiere), vus = ns.filter(n => ((p.maitrise[n.id] || {}).ok || 0) >= 1), n = p.age >= 9 ? 4 : 3, images = new Set();
+  const ns = notionsDe(matiere), vus = ns.filter(n => ((p.maitrise[n.id] || {}).ok || 0) >= 1), n = p.age >= 9 ? 4 : p.age >= 6 ? 3 : 2, images = new Set();
   const faire = l => plusieurs(n, () => { const x = affirmation(pick(l, 1)[0]); if (!x || !x.vraie || images.has(x.vraie) || !(x.dire[1] === "lb" ? couvertLb(x.t) : aSaVoix(...x.dire))) return null; images.add(x.vraie); return {mot: x.t, image: x.vraie, lang: x.dire[1]}; }, x => x.mot, 90);
   const l = (vus.length ? faire(vus) : null) || (images.clear(), faire(ns.filter(x => /_animaux$/.test(x.id)))); if (!l) return null; let autre = null; const base = vus.length ? vus : ns.filter(x => /_animaux$/.test(x.id));
   for (let k = 0; k < 40 && !autre; k++) { const x = affirmation(pick(base, 1)[0]); if (x && x.vraie && !images.has(x.vraie)) autre = x.vraie; }
   return {type: "commande", l, autre, langue: l[0].lang, texte: `${debut} : écoute, et sers-la dans l'ordre !`, explication: l.map(x => `${x.mot} ${x.image}`).join(", ") + "."};
 }
 function epreuveDuChef(region){
-  const f = EPREUVES[region.id], p = P(); if (TEST || !f || !p || p.age < 6) return null; const exp = f(p);
+  const f = EPREUVES[region.id], p = P(); if (TEST || !f || !p) return null; if (p.age < 6 && !LANGUES_ETRANGERES.includes(region.matiere)) return epreuvePetit(region); const exp = f(p);
   return exp && {genere: true, defi: true, epreuve: true, matiere: region.matiere, notion: "", mecaniques: ["massive"], langue: "fr", visuel: "", question: exp.texte, dire: exp.texte, reponse: "", distracteurs: [], explication: exp.explication, exp};
+}
+
+// jusqu'à 5 ans, rien à lire : donner des cubes, continuer une suite, ranger du plus petit au plus grand
+const GRANDIR = [["🥚", "🐣", "🐔"], ["🌰", "🌱", "🌳"], ["🐛", "🦋"], ["👶", "👧", "👵"]];
+function epreuvePetit(region){
+  const base = {genere: true, defi: true, epreuve: true, matiere: region.matiere, mecaniques: ["massive"], langue: "fr", visuel: "", distracteurs: [], notion: ""};
+  if (region.id === "dojo") { const n = hasardEntre(4, 9), t = `Le Vizir veut ${n} cubes. Donne-lui ${n} cubes !`; return {...base, question: t, dire: t, reponse: String(n), explication: `Voilà ${n} cubes.`}; }
+  if (region.id === "jardin") { const [a, b, c] = shuffle([..."🔴🔵🟢🟡"]), s = Math.random() < .5 ? [a, b, a, b, a] : [a, b, c, a, b, c, a]; return {...base, notion: "lo_suites", question: "Continue la suite du Gardien !", dire: "Continue la suite du Gardien !", visuel: [...s, "❓"].join(" "), reponse: b, explication: "La suite recommence toujours pareil."}; }
+  const l = pick(GRANDIR, 1)[0], t = "Range du plus jeune au plus grand !"; return {...base, question: t, dire: t, reponse: "", explication: "En grandissant, tout change !", exp: {type: "grandir", l, texte: t}};
+}
+function gGrandir(J){
+  const {l} = J.q.exp, C = casesOrdre(J, shuffle([...l]).map(v => ({v, dom: texteDom(v)})), l.length, {entre: Array(l.length - 1).fill("➜"), classe: "images"});
+  return {consigne: "Qui vient en premier ?", valeur: C.lire, juste: v => premierFaux(v, l) < 0, cible: () => C.rang, boule: () => l[l.length - 1], montrer: () => C.mettre(l), bonne: () => "Voilà le bon ordre !", indice: () => "Presque ! Cherche d'abord le plus petit, le bébé.", bravo: () => "Bravo, il a bien grandi !"};
 }
 
 // des cases à remplir dans l'ordre avec des tuiles ; toucher une case la vide. items : [{v, dom()}] ; entre : ce qui s'écrit entre les cases
@@ -82,4 +95,4 @@ function gCode(J){
   return {essais: 7, consigne: "Essaie trois couleurs. Le Gardien te dira combien sont bien placées !", valeur: C.lire, juste: v => premierFaux(v, code) < 0, cible: () => C.rang, boule: () => code.join(""), montrer: () => C.mettre(code), bonne: () => "Voici le code :", bravo: () => "Code trouvé : quel raisonnement !",
     indice: v => { const [b, m] = bilan(v), l = el("span", "g-essai"), t = el("span"), r = el("b"); t.textContent = v.join(""); iconiser(t); r.textContent = `${b} ✔ ${m} ↔`; l.append(t, r); journal.append(l); J.ajuster(); const h = s.length - 3 && b + m === 3 ? " Ce sont les bonnes couleurs : change l'ordre !" : ""; return `${b} bien placée${b > 1 ? "s" : ""}, ${m} mal placée${m > 1 ? "s" : ""}.${h}`; }};
 }
-Object.assign(GESTES_PLUS, {cible: gCible, commande: gCommande, semaine: gSemaine, planetes: gPlanetes, code: gCode});
+Object.assign(GESTES_PLUS, {grandir: gGrandir, cible: gCible, commande: gCommande, semaine: gSemaine, planetes: gPlanetes, code: gCode});
