@@ -53,4 +53,4 @@ Trois créatures menées jusqu'au bout d'abord (Léiwchen, Bärli, Plumix), vues
 - [x] 25 décembre : le chinois dans L'école des langues, avec un dragon à quatre formes puis légendaire ; des évolutions pour les quatre amis
 
 ## Questions pour l'auteur
-- Les 30 sons chinois de synthèse (`jeu-langues/outils/voix_zh/`) : connais-tu quelqu'un qui parle chinois pour les réécouter ? Conseil : les garder en attendant, ils sont compréhensibles, et ne remplacer que ceux qui sonnent faux.
+- Les 30 sons chinois de synthèse (`jeu-langues/outils/voix_zh/`) : connais-tu quelqu'un qui parle chinois pour les réécouter ? Conseil : les garder en attendant, une reconnaissance vocale les comprend (aucune oreille humaine ne les a vérifiés), et ne remplacer que ceux qui sonnent faux.

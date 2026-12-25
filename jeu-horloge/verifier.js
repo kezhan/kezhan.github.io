@@ -100,6 +100,30 @@ function heure(m, ou, age) {
   verif(Object.keys(vues).length >= 10, age + ' ans : trop peu de journées différentes');
 });
 
+/* Les grands calculs (grands.js) : 3 000 journées ; chaque réponse est recalculée à partir de la phrase que l'enfant lit. */
+var G = require('./grands.js'), vuesG = {};
+function mn(t) { var m = /^(\d+) h (\d\d)$/.exec(t); return m ? +m[1] * 60 + +m[2] : NaN; }
+function du(t) { var m = /^(?:(\d+) heures?)?(?: ?(\d+)(?: minutes)?)?$/.exec(t); return m ? (+m[1] || 0) * 60 + (+m[2] || 0) : NaN; }
+var H = '(\\d+ h \\d\\d)', DU = '(\\d+ heures?(?: \\d+)?|\\d+ minutes)', PARTS = { 'un quart': 15, 'un tiers': 20, 'une demi': 30, 'deux tiers': 40, 'trois quarts': 45, 'un douzième': 5, 'un sixième': 10 };
+var REFAIRE = [
+  ['prêt à ' + H + '. Il cuit ' + DU, function (x) { return mn(x[1]) - du(x[2]); }], ['commence à ' + H + ' et dure ' + DU, function (x) { return mn(x[1]) + du(x[2]); }],
+  ['Il est ' + H + '. Les lutins vont faire (\\d+) .*, à (\\d+) minutes', function (x) { return mn(x[1]) + x[2] * x[3]; }], ['arriver à ' + H + '.*Il a (\\d+) minutes de retard', function (x) { return mn(x[1]) + +x[2]; }],
+  ['Départ en luge à ' + H + '.*montée prend (\\d+) .*pause (\\d+) .*descente (\\d+) ', function (x) { return mn(x[1]) + +x[2] + +x[3] + +x[4]; }], ['à ' + H + ', après ' + DU, function (x) { return mn(x[1]) - du(x[2]); }],
+  ['Il est ' + H + '.*dans (.+?)(?: d’heure|-heure)', function (x) { return mn(x[1]) + PARTS[x[2]]; }], ['il est ' + H + '.*on a ' + DU + ' (de retard|d’avance)', function (x) { return mn(x[1]) + (x[3] === 'de retard' ? 1 : -1) * du(x[2]); }],
+  ['commencé à ' + H + '.*arrive ' + DU, function (x) { return mn(x[1]) + du(x[2]); }], ['reste (\\d+) villages, à (\\d+) minutes', function (x) { return -x[1] * x[2]; }]
+];
+for (var k = 0; k < 3000; k++) {
+  var lg = G.tirer(Math.random, J.enMots, 'aiguille'); verif(lg.length === 10, 'grands : dix missions');
+  lg.forEach(function (m, i) {
+    var ou = 'grands ' + (i + 1); ['titre', 'consigne', 'astuce', 'bravo', 'badge'].forEach(function (c) { texte(m[c], ou + ' ' + c); }); auVillage(m.ic, m.cible, ou);
+    var x = new RegExp(REFAIRE[i][0]).exec(m.titre); verif(!!x && (REFAIRE[i][1](x) - m.cible) % 1440 === 0, ou + ' : « ' + m.titre + ' » ne donne pas ' + J.enMots(m.cible));
+    verif(m.cible % 5 === 0 && m.depart % 5 === 0 && (m.cible - m.depart) % 720 !== 0, ou + ' : horloge impossible ou déjà juste'); verif(!i || m.cible > lg[i - 1].cible, ou + ' : la journée recule');
+    verif(heures(m.bravo)[0] === m.cible % 720, ou + ' : la phrase de fin se trompe d’heure'); verif(new RegExp('(cela fait|arrive à) ' + G.heure(m.cible) + '\\.').test(m.bravo), ou + ' : le calcul montré ne finit pas sur la réponse : ' + m.bravo);
+    vuesG[m.titre] = 1;
+  });
+}
+verif(Object.keys(vuesG).length > 300, 'grands : trop peu de missions différentes');
+
 soucis.forEach(function (s) { console.log('  ECHEC ' + s); });
 console.log(soucis.length ? soucis.length + ' erreur(s) sur ' + n + ' contrôles.' : 'Tout est bon : ' + n + ' contrôles.');
 process.exit(soucis.length ? 1 : 0);

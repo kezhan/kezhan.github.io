@@ -563,6 +563,12 @@ function dire(txt) {
 /* ───────────────────────── l'état du jeu ───────────────────────── */
 
 var T = 610, decal = 0, pTraineau = null, sale = false;
+/* Le niveau suit l'enfant (voir « le niveau » dans joueurs/joueurs.js) : la porte des plus grands mène aux grands calculs (grands.js) dès qu'ils sont à sa portée.
+ * Une petite baisse ne les referme pas ; sans joueur, ils s'ouvrent à la fin d'une journée. */
+var JR = window.Joueurs, grand = false;
+function cran() { try { return JR && JR.difficulte && JR.difficulte() || 0; } catch (e) { return 0; } }
+function grands() { return cran() >= (grand ? 8.2 : 8.8); }
+function juge(ok) { try { if (JR && JR.resultat && cran()) JR.resultat(ok); } catch (e) { /* le jeu marche sans */ } }
 var age = 4, missions = M4, idx = 0, essais = 0, rang = 0, phase = 'titre', occupe = false, minuteries = [];
 var pas = function () { return age === 4 ? 60 : 5; };
 
@@ -616,7 +622,7 @@ function secteur(depart, min) {
   el.secteur.classList.add('vu');
 }
 /* une espace insécable avant « ! », « ? », « : » : la ponctuation ne part jamais seule à la ligne suivante */
-var typo = function (t) { return t.replace(/ ([!?:;])/g, '\u00a0$1'); };
+var typo = function (t) { return t.replace(/ ([!?:;])/g, '\u00a0$1').replace(/(\d) h (?=\d|m)/g, '$1\u00a0h\u00a0'); };
 function aider(html) { var a = $('#aide'); a.innerHTML = typo(html); a.hidden = false; dire(html); }
 
 /* ───────────────────────── déroulement ───────────────────────── */
@@ -647,9 +653,9 @@ function titre() {
   salir();
 }
 
-function commencer(a) {
+function commencer(a, force) {
   toutArreter(); audio(); choisirVoix();
-  age = a; missions = tirer(a === 4 ? M4 : M7); idx = 0;
+  age = a; grand = a !== 4 && (force === true || grands()); missions = grand ? HorlogeGrands.tirer(Math.random, enMots, ROUGE) : tirer(a === 4 ? M4 : M7); idx = 0;
   T = mod(T + decal, 1440); decal = 0;
   $$('#guirlande i').forEach(function (b) { b.className = ''; });
   ecran('jeu');
@@ -671,7 +677,7 @@ function mission() {
     do { ordreMel.sort(function () { return Math.random() - .5; }); } while (ordreMel[0] === m.cartes[0]);
     im.innerHTML = ordreMel.map(function (k) { return '<button type="button" class="tuile" data-k="' + k + '" aria-label="' + MOMENTS[k].nom + '">' + icone(k) + '</button>'; }).join('');
   } else {
-    im.innerHTML = icone(m.ic) + '<div class="badge' + (m.long ? ' long' : '') + '">' + m.badge + '</div>';
+    im.innerHTML = icone(m.ic) + '<div class="badge' + (m.long ? ' long' : '') + '">' + typo(m.badge) + '</div>';
     el.zone.setAttribute('aria-valuetext', enMots(T));
   }
   dire(phrase(m.titre, m.consigne));
@@ -693,7 +699,7 @@ function choisirCarte(b) {
     dire(MOMENTS[k].nom);
     allerA(MOMENTS[k].t, function () { if (rang === m.cartes.length) reussir(); }, 1800);
   } else {
-    essais++; sons.oups();
+    essais++; sons.oups(); if (essais === 1) juge(false);
     void b.offsetWidth; b.classList.add('faux');
     var bon = $('.tuile[data-k="' + m.cartes[rang] + '"]'); bon.classList.add('indice');
     aider(rang === 0 ? 'Pas encore ! Regarde l’image qui brille : c’est par là que la journée commence.' : 'Pas encore ! Regarde l’image qui brille : elle vient juste avant.');
@@ -706,7 +712,7 @@ function verifier() {
   audio();
   T = Math.round(T / pas()) * pas(); salir();
   if (mod(T - m.cible, 720) === 0) return reussir();
-  essais++; sons.oups();
+  essais++; sons.oups(); if (essais === 1) juge(false);
   el.cadreHorloge.classList.remove('non'); void el.cadreHorloge.getBoundingClientRect(); el.cadreHorloge.classList.add('non');
   cacherAides();
   var n = mod(Math.floor(m.cible / 60), 12) || 12, cm = mod(m.cible, 60);
@@ -731,7 +737,7 @@ function verifier() {
 var BRAVOS = ['Bravo !', 'Super !', 'Magnifique !', 'Parfait !', 'Quel as de l’horloge !'];
 function reussir() {
   var m = missions[idx];
-  phase = 'succes'; cacherAides();
+  phase = 'succes'; cacherAides(); if (!essais) juge(true);
   sons.ding(); if (m.evt === 'train') plusTard(sons.sifflet, 700);
   el.clocheHaut.classList.remove('sonne'); void el.clocheHaut.getBoundingClientRect(); el.clocheHaut.classList.add('sonne');
   eclats();
@@ -745,14 +751,14 @@ function reussir() {
   $('#carte').classList.add('bravo');
   $('#titre').textContent = typo(bravo); $('#consigne').textContent = typo(m.bravo);
   dire(bravo + ' ' + m.bravo);
-  plusTard(function () { idx++; if (idx < missions.length) mission(); else finale(); }, 3600);
+  plusTard(function () { idx++; if (idx < missions.length) mission(); else finale(); }, m.grand ? 6500 : 3600);
 }
 
 function finale() {
   ecran('fin'); document.body.dataset.type = '';
   memo.fini[age]++; noter();
   var adresse = paquet(), lien = $('#paquet');
-  lien.hidden = !adresse; if (adresse) lien.href = adresse;
+  $('#grands').hidden = age === 4 || grand; lien.hidden = !adresse; if (adresse) lien.href = adresse;
   $('#final .sur').textContent = NOEL ? 'Minuit sonne !' : 'L’horloge est réparée';
   $('#final h2').textContent = NOEL ? 'Joyeux Noël\u00a0!' : 'Minuit pile\u00a0!';
   var feter = function () {
@@ -865,7 +871,8 @@ function brancher() {
     audio(); var a = $('#aide');
     dire(a.hidden ? phrase($('#titre').textContent, $('#consigne').textContent) : a.textContent);
   });
-  $('#rejouer').addEventListener('click', function () { arreterFeu(); el.cadeaux.classList.remove('fete'); pTraineau = null; commencer(age); });
+  $('#rejouer').addEventListener('click', function () { arreterFeu(); el.cadeaux.classList.remove('fete'); pTraineau = null; commencer(age, grand); });
+  $('#grands').addEventListener('click', function () { arreterFeu(); el.cadeaux.classList.remove('fete'); pTraineau = null; commencer(7, true); });
   $('#changer').addEventListener('click', titre);
   $('#maison').addEventListener('click', titre);
   $('#son').addEventListener('click', function () {

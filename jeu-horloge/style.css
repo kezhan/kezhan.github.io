@@ -150,7 +150,7 @@ h2 { color: var(--or); }
 .age .dessin { display: block; height: clamp(54px, 13vh, 96px); }
 .age .dessin svg { height: 100%; width: auto; display: block; overflow: visible; }
 .age b { font: 800 clamp(26px, 5vh, 38px)/1 "Baloo 2", sans-serif; color: var(--rouge); }
-.age .quoi { font: 700 clamp(13px, 2.2vh, 16px)/1.15 "Baloo 2", sans-serif; text-align: center; }
+.age .quoi { margin-top: 5px; font: 700 clamp(13px, 2.2vh, 16px)/1.15 "Baloo 2", sans-serif; text-align: center; }
 .choix { display: flex; flex-wrap: wrap; gap: 10px; }
 .choix button, .choix a { padding: 12px 22px; border: 0; border-radius: 999px; font: 800 19px/1.1 "Baloo 2", sans-serif; text-decoration: none;
   background: var(--papier); color: var(--encre); box-shadow: 0 5px 0 #d9c7a3; }
