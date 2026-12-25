@@ -53,6 +53,9 @@ p, h1, h2 { margin: 0; }
 #son[aria-pressed="true"] .ondes { display: none; }
 #barre a:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
 
+#series { position: fixed; left: calc(10px + env(safe-area-inset-left, 0px)); top: 62px; z-index: 25; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+body:not([data-ecran="jeu"]) #series, body[data-mode="libre"] #series { display: none; }
+#series button { min-height: 44px; padding: 0 14px; border-radius: 22px; background: rgba(13, 21, 56, .86); color: var(--creme); font-weight: 700; font-size: 15px; border: 2px solid rgba(255, 210, 77, .55); white-space: nowrap; }
 /* ---------- la guirlande des dix défis ---------- */
 #guirlande { position: fixed; top: 0; left: var(--col); right: 12px; height: 50px; z-index: 20; display: flex; justify-content: space-around; padding: 0 3%; }
 body:not([data-ecran="jeu"]) #guirlande, body[data-mode="libre"] #guirlande { display: none; }
@@ -196,6 +199,9 @@ body[data-mode="libre"] #coup-de-pouce { display: none; }
 /* l'interrupteur, les objets */
 .levier { transform: rotate(-36deg); transition: transform .16s cubic-bezier(.3, 1.6, .5, 1); }
 .ferme .levier { transform: none; }
+.aiguille { transform-origin: 0 0; transform: rotate(49deg); transition: transform .16s cubic-bezier(.3, 1.6, .5, 1); }
+.ferme .aiguille { transform: rotate(-49deg); }
+.t-vv { cursor: pointer; }
 .metal { fill: #dfe5f2; stroke: #dfe5f2; }
 .trait-metal { fill: none; stroke: #dfe5f2; stroke-width: 6; stroke-linecap: round; }
 
@@ -251,6 +257,7 @@ body[data-mode="libre"] #coup-de-pouce { display: none; }
 .gros svg { width: 26px; height: 26px; fill: none; stroke: #0b2a2f; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes appel { to { transform: scale(1.06); } }
 .rep { background: var(--encre); color: var(--creme); box-shadow: 0 5px 0 #05091f; max-width: 30%; text-align: left; }
+.rep.mot { font-size: clamp(15px, 2.2vh, 18px); padding: 6px 14px; max-width: 22%; }
 .rep i { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--corail); }
 .rep.allumee i { background: var(--corail); box-shadow: 0 0 10px 2px var(--corail); }
 .gros:active, .rep:active { transform: translateY(4px); box-shadow: none; animation: none; }
@@ -287,6 +294,7 @@ body:not([data-ecran="accueil"]) #accueil { display: none; }
   /* les boutons gardent 44 px : la barre passe sur deux lignes dans la marge du jardin */
   #barre { flex-wrap: wrap; gap: 6px; max-width: calc(var(--col) - 14px); }
   #barre a { font-size: 14px; padding: 0 10px; }
+  #series { top: 108px; }
   .voile { padding-left: calc(var(--col) + 4px); }
   #guirlande { height: 44px; }
   .lampion { height: 44px; } .lampion::before { top: 4px; } .lampion::after { top: 10px; width: 20px; height: 23px; left: calc(50% - 10px); }
@@ -321,6 +329,7 @@ body:not([data-ecran="accueil"]) #accueil { display: none; }
   #decor, #calques { height: 30vh; }
   body { background: var(--plan); }
   body[data-ecran="accueil"] #decor, body[data-ecran="final"] #decor, body[data-ecran="accueil"] #calques, body[data-ecran="final"] #calques { height: 100%; }
+  #series { left: auto; right: 8px; top: 8px; align-items: flex-end; }
   #guirlande { top: calc(24vh - 50px); left: 8px; right: 8px; padding: 0; }
   #jeu { top: 24vh; right: 8px; bottom: calc(8px + var(--bas)); }
   #fiche { flex-wrap: wrap; }
@@ -341,7 +350,7 @@ body:not([data-ecran="accueil"]) #accueil { display: none; }
   #bandeau p { flex: 1 1 100%; }
   #bandeau .etoiles { display: none; }
   .gros, .rep { padding: 4px 12px; min-height: 50px; }
-  .rep { max-width: none; flex: 1 1 0; }
+  .rep, .rep.mot { max-width: none; flex: 1 1 0; padding: 4px 8px; }
   .age { width: calc(50% - 8px); padding: 8px 8px 12px; }
 }
 /* téléphones debout : dix lampions de 44 px ne tiennent pas sur une ligne, la guirlande fait deux rangs de cinq */

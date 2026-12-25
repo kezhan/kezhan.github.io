@@ -1,6 +1,6 @@
 // Joue vraiment au jeu, comme un enfant, dans Chromium (Playwright) : node jeu-circuits/outils/jouer.js
 // Le script lance son propre petit serveur sur un port libre, puis :
-//   - joue les dix défis des deux âges, aux cinq tailles d'écran, au doigt (événements tactiles), en suivant les coups de pouce
+//   - joue les dix défis des trois séries (--serie=9 : une seule), aux cinq tailles d'écran, au doigt (événements tactiles), en suivant les coups de pouce
 //     après avoir fait des bêtises (touches au hasard, touches très rapides, doigt qui glisse, mauvais objets) ;
 //   - à chaque écran : aucune erreur JavaScript, cibles tactiles d'au moins 44 px, rien qui déborde ni ne sort de l'écran ;
 //   - rejoue les cas difficiles : mémoire interdite ou pleine, ../cartes/paquet.js absent, pas de synthèse vocale,
@@ -209,6 +209,7 @@ async function resout(j, ou) {
   for (;;) {
     e = await etat(j);
     if (e.bandeau || e.ecran !== 'jeu') return gestes;
+    if (/essayons toutes les positions/.test(e.consigne)) { await attendre(200); continue; }      // le jeu montre que la règle est bonne
     if (gestes > 80) { echec(ou, 'pas résolu après 80 gestes guidés'); return gestes; }
     await souffle(j);
     await j.page.evaluate(function () { document.querySelector('#coup-de-pouce').click(); });
@@ -238,11 +239,12 @@ async function resout(j, ou) {
   }
 }
 async function entre(j, age) {
-  await tapeSur(j, age === 'libre' ? '#libre' : '.age[data-age="' + age + '"]');
+  await tapeSur(j, age === 'libre' ? '#libre' : '.age[data-age="' + (age === '4' ? 4 : 7) + '"]');
   if (await j.page.evaluate(function () { return !document.querySelector('#prise').hidden; })) {
     await controle(j, j.nom + ' prise'); await capture(j, 'prise');
     await tapeSur(j, '#compris');
   }
+  if (age === '9') await tapeSur(j, '#plusDifficile');
   await j.page.waitForSelector('#jeu:not([hidden])');
 }
 // un âge entier, du défi 1 à l'écran final
@@ -261,7 +263,7 @@ async function partieEntiere(j, age, opt) {
     if (!opt.sage) await betises(j, n * 7 + (age === '4' ? 3 : 11) + j.w);
     await controle(j, ou + ' (en jeu)');
     await resout(j, ou);
-    await j.page.waitForFunction(function () { var b = document.querySelector('#bandeau'); return !b.hidden && (b.querySelector('#suite') || b.querySelector('.rep')); }, null, { timeout: 6000 }).catch(function () {});
+    await j.page.waitForFunction(function () { var b = document.querySelector('#bandeau'); return !b.hidden && (b.querySelector('#suite') || b.querySelector('.rep')); }, null, { timeout: 12000 }).catch(function () {});
     e = await etat(j);
     if (e.bandeau === 'question') {
       await attendre(500); await controle(j, ou + ' (question)'); await capture(j, age + '-' + (n + 1) + '-c-question');
@@ -290,9 +292,10 @@ async function partieEntiere(j, age, opt) {
 /* ------------------------------------------------------------------ les scénarios */
 async function tourComplet(nav, t) {
   var nom = t[0] + '×' + t[1];
-  console.log('— ' + nom + ' : les deux âges en entier, au doigt —');
-  for (var a = 0; a < 2; a++) {
-    var age = a ? '7' : '4', j = await ouvre(nav, t[0], t[1], { nom: nom });
+  console.log('— ' + nom + ' : les séries en entier, au doigt —');
+  for (var a = 0; a < 3; a++) {
+    var age = '479'.charAt(a); if (ARGS.serie && ARGS.serie !== age) continue;
+    var j = await ouvre(nav, t[0], t[1], { nom: nom, memoire: a === 2 ? { 'circuits-atelier': '{"fait":{"7":10}}' } : null });
     if (!a) { await controle(j, nom + ' accueil'); await capture(j, 'accueil'); }
     var ok = await partieEntiere(j, age, { aide: !!ARGS.captures });
     if (ok && !a) {

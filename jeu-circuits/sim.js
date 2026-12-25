@@ -16,21 +16,24 @@
     cle: { nom: 'la clé', court: 'clé', conduit: true, dit: 'La clé est en métal : le courant passe !' },
     cuillere: { nom: 'la cuillère', court: 'cuillère', conduit: true, dit: 'La cuillère est en métal : le courant passe !' },
     piece: { nom: 'la pièce de monnaie', court: 'pièce', conduit: true, dit: 'La pièce de monnaie est en métal : le courant passe !' },
+    crayon: { nom: 'la mine de crayon', court: 'crayon', conduit: true, r: 10, dit: 'La mine de crayon est en graphite : le courant passe, mais elle le freine.' },
     gomme: { nom: 'la gomme', court: 'gomme', conduit: false, dit: 'La gomme est isolante : elle arrête le courant.' },
     ficelle: { nom: 'la ficelle', court: 'ficelle', conduit: false, dit: 'La ficelle est isolante : elle arrête le courant.' },
     bouchon: { nom: 'le bouchon', court: 'bouchon', conduit: false, dit: 'Le bouchon en liège est isolant : il arrête le courant.' }
   };
 
-  function portsCanon(p) { return p.t === 'fil' ? FORMES[p.f] : [3, 1]; }   // pièces à deux bornes : ouest (−) et est (+)
+  function portsCanon(p) { return p.t === 'fil' ? FORMES[p.f] : p.t === 'vv' ? [3, 0, 2] : [3, 1]; }   // pièces à deux bornes : ouest (−) et est (+)
   function ports(p) { return portsCanon(p).map(function (k) { return (k + p.r) % 4; }); }
-  function memesPorts(a, b) { return ports(a).sort().join() === ports(b).sort().join(); }
+  // une pile retournée relie les mêmes bords, mais ce n'est pas la même chose
+  function memesPorts(a, b) { return (a.t !== 'pile' || b.t !== 'pile' || a.r === b.r) && ports(a).sort().join() === ports(b).sort().join(); }
 
   // résistance d'une moitié de pièce, ou 0 si le courant ne peut pas la traverser
   function demiResistance(p) {
     if (p.t === 'fil') return R_FIL;
     if (p.t === 'amp') return p.retire ? 0 : R_AMP / 2;
     if (p.t === 'inter') return p.ferme ? R_FIL : 0;
-    if (p.t === 'objet') return OBJETS[p.quoi] && OBJETS[p.quoi].conduit ? R_FIL : 0;
+    if (p.t === 'vv') return R_FIL;
+    if (p.t === 'objet') return !OBJETS[p.quoi] || !OBJETS[p.quoi].conduit ? 0 : OBJETS[p.quoi].r / 2 || R_FIL;
     return 0;
   }
 
@@ -74,9 +77,9 @@
       var r = demiResistance(p);
       if (!r) return;
       var c = noeud('c' + i);
-      ports(p).forEach(function (s) { branches.push({ i: i, cote: s, a: bord(x, y, s), b: c, g: 1 / r }); });
+      ports(p).forEach(function (s, k) { if (p.t === 'vv' && k === (p.ferme ? 2 : 1)) return; branches.push({ i: i, cote: s, a: bord(x, y, s), b: c, g: 1 / r }); });
     });
-    var res = { cases: cases.map(function (p) { return p ? { i: [0, 0, 0, 0], p: 0, I: 0 } : null; }), court: false, courant: false };
+    var res = { cases: cases.map(function (p) { return p ? { i: [0, 0, 0, 0], p: 0, I: 0 } : null; }), court: false, courant: false, w: w, h: h };
     if (!n) return res;
     var G = [], b = [], k;
     for (k = 0; k < n; k++) { G.push(new Float64Array(n)); G[k][k] = FUITE; b.push(0); }
@@ -105,18 +108,55 @@
   function ampoules(cases) { var l = []; cases.forEach(function (p, i) { if (p && p.t === 'amp') l.push(i); }); return l; }
 
   // but : {} = toutes les ampoules allumées ; { fort: true } = toutes bien brillantes ; { seules: [1] } = celles-là et pas les autres
+  //       { niveaux: [[mini, maxi]…] } = la luminosité de chacune ; { logique: [règle…] } = une règle par ampoule, dans toutes les positions des boutons
   function gagne(but, res, cases) {
     but = but || {};
+    if (but.logique) return logique(but.logique, res.w, res.h, cases);
     if (res.court) return false;
     var amps = ampoules(cases);
     if (!amps.length) return false;
     return amps.every(function (i, k) {
       var p = cases[i].retire ? 0 : res.cases[i].p;
+      if (but.niveaux) return p >= but.niveaux[k][0] && p <= but.niveaux[k][1];
       if (but.seules) return but.seules.indexOf(k) >= 0 ? p >= ALLUMEE : p < ETEINTE;
       return p >= (but.fort ? FORTE : ALLUMEE);
     });
   }
 
-  return { V: V, I_NOM: I_NOM, ALLUMEE: ALLUMEE, FORTE: FORTE, ETEINTE: ETEINTE, FORMES: FORMES, OBJETS: OBJETS,
+  function boutons(cases) { var l = []; cases.forEach(function (p, i) { if (p && (p.t === 'inter' || p.t === 'vv')) l.push(i); }); return l; }
+  function permutations(n) {
+    if (!n) return [[]];
+    var l = [];
+    permutations(n - 1).forEach(function (q) { for (var k = 0; k < n; k++) l.push(q.slice(0, k).concat(n - 1, q.slice(k))); });
+    return l;
+  }
+  // on essaie les 2^n positions des boutons, puis on cherche une façon de les nommer a, b, c qui respecte toutes les règles.
+  // Un va-et-vient n'a pas de position « fermée » : ses deux positions peuvent jouer l'un ou l'autre rôle.
+  function logique(regles, w, h, cases) {
+    var bs = boutons(cases), n = bs.length, table = [], m, k;
+    if (n !== Math.max.apply(null, regles.map(function (f) { return f.length; })) || ampoules(cases).length !== regles.length) return false;
+    for (m = 0; m < 1 << n; m++) {
+      var c = cases.map(function (p) { var q = {}; if (!p) return null; for (var x in p) q[x] = p[x]; return q; });
+      bs.forEach(function (i, j) { c[i].ferme = !!(m >> j & 1); });
+      var r = simuler(w, h, c);
+      if (r.court) return false;
+      var ligne = ampoules(c).map(function (i) { var p = r.cases[i].p; return p >= ALLUMEE ? 1 : p < ETEINTE ? 0 : 2; });
+      if (ligne.indexOf(2) >= 0) return false;
+      table.push(ligne);
+    }
+    var noms = permutations(n);
+    for (k = 0; k < 1 << n; k++) {
+      if (bs.some(function (i, j) { return k >> j & 1 && cases[i].t !== 'vv'; })) continue;
+      if (noms.some(function (nom) {
+        return table.every(function (ligne, m) {
+          var v = nom.map(function (j) { return !!((m ^ k) >> j & 1); });
+          return regles.every(function (f, a) { return +!!f.apply(null, v) === ligne[a]; });
+        });
+      })) return true;
+    }
+    return false;
+  }
+
+  return { boutons: boutons, V: V, I_NOM: I_NOM, ALLUMEE: ALLUMEE, FORTE: FORTE, ETEINTE: ETEINTE, FORMES: FORMES, OBJETS: OBJETS,
     portsCanon: portsCanon, ports: ports, memesPorts: memesPorts, simuler: simuler, ampoules: ampoules, gagne: gagne };
 });

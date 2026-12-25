@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>L’atelier des guirlandes</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un jeu pour découvrir les circuits électriques à 4 et 7 ans : pose des fils, des piles, des ampoules et des interrupteurs, et regarde le courant illuminer le jardin.">
+<meta name="description" content="Un jeu pour découvrir les circuits électriques : pose des fils, des piles, des ampoules et des interrupteurs, et regarde le courant illuminer le jardin.">
 <meta name="theme-color" content="#101a44">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,6 +27,10 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg>
   </button>
 </nav>
+<div id="series">
+  <button type="button" id="plusFacile" hidden>Plus facile</button>
+  <button type="button" id="plusDifficile" hidden>Plus difficile</button>
+</div>
 
 <div id="guirlande" role="group" aria-label="Les dix défis"></div>
 
@@ -106,7 +110,7 @@
       <div class="choix">
         <button type="button" id="rejouer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.3-5.2M4 4v4.5h4.5"/></svg>Rejouer</button>
         <button type="button" id="vers-libre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6-9.5 9.5H4.5v-6L14 4zM12 6l6 6"/></svg>Atelier libre</button>
-        <button type="button" id="changer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9"/></svg>Changer d’âge</button>
+        <button type="button" id="changer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9"/></svg>Accueil</button>
         <a href="../jeux/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Retour aux jeux</a>
       </div>
     </div>
@@ -118,6 +122,7 @@
 <script src="../cartes/paquet.js"></script>
 <script src="sim.js"></script>
 <script src="defis.js"></script>
+<script src="grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

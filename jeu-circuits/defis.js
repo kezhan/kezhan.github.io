@@ -151,13 +151,13 @@
       plus: ['O0:gomme', 'O0:bouchon'] }
   ];
 
-  var TYPES = { P: 'pile', A: 'amp', S: 'inter', O: 'objet' };
+  var TYPES = { P: 'pile', A: 'amp', S: 'inter', O: 'objet', V: 'vv' };
 
   function piece(s) {                       // « L2 », « P0 », « S1 », « O0:cle »
     var c = s.charAt(0), r = +s.charAt(1) || 0;
     if (TYPES[c]) {
       var p = { t: TYPES[c], r: r };
-      if (c === 'S') p.ferme = false;
+      if (c === 'S' || c === 'V') p.ferme = false;
       if (c === 'O') p.quoi = s.split(':')[1];
       return p;
     }
@@ -167,7 +167,7 @@
 
   // la même case vue dans une glace (gauche et droite échangées) : seuls les coudes, les trois branches et les piles changent de sens
   function reflet(mot) {
-    return mot.replace(/([A-Z])(\d)/, function (_, c, r) { return c + (c === 'L' ? 3 - r : c === 'T' || c === 'P' ? (6 - r) % 4 : r); })
+    return mot.replace(/([A-Z])(\d)/, function (_, c, r) { return c + (c === 'L' ? 3 - r : c === 'T' || c === 'P' || c === 'V' ? (6 - r) % 4 : r); })
       .replace(/\*(\d)/, function (_, r) { var c = mot.replace('[', '').charAt(0); return '*' + (c === 'L' ? 3 - r : c === 'T' || c === 'P' ? (6 - r) % 4 : r); });
   }
 
@@ -220,5 +220,14 @@
     return d;
   }
 
-  return { '4': PETITS, '7': GRANDS, lire: lire, varie: varie, reflet: reflet, piece: piece, copie: copie };
+  // le changement dont parle une question : une ampoule dévissée ou une pile retournée ; rend la case touchée (rappeler pour remettre)
+  function change(cases, c) {
+    var pile = c.retourne !== undefined, l = [];
+    cases.forEach(function (p, i) { if (p && p.t === (pile ? 'pile' : 'amp')) l.push(i); });
+    var i = l[pile ? c.retourne : c.devisse], p = cases[i];
+    if (pile) p.r = (p.r + 2) % 4; else p.retire = !p.retire;
+    return i;
+  }
+
+  return { change: change, '4': PETITS, '7': GRANDS, lire: lire, varie: varie, reflet: reflet, piece: piece, copie: copie };
 });

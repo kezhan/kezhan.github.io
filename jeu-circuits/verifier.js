@@ -5,12 +5,37 @@
 // déjà gagnée, aucune ne change le court-circuit de départ, le tiroir garde les mêmes pièces.
 // Le jeu joué pour de vrai dans un navigateur, c'est outils/jouer.js.
 'use strict';
-var Sim = require('./sim.js'), Defis = require('./defis.js');
+var Sim = require('./sim.js'), Defis = require('./grands.js');
 var erreurs = 0;
 
 function copie(l) { return l.map(function (p) { return p ? Defis.copie(p) : null; }); }
 
-['4', '7'].forEach(function (age) {
+// les défis « logiques » : toutes les façons de garnir les trous avec le tiroir, chaque pièce dans tous les sens. Une façon est bonne
+// si l'un des sens gagne ; les pièces d'une même sorte ne comptent qu'une fois. Les fils tournants du plan sont bien placés.
+function arrangements(d, but) {
+  var trous = [], vus = {}, tous = 0, bons = 0;
+  d.fentes.forEach(function (f, i) { if (f) trous.push(i); });
+  function sorte(p) { return p.t + (p.f || '') + (p.quoi || ''); }
+  function sens(c, k) {
+    if (k === trous.length) return Sim.gagne(but, Sim.simuler(d.w, d.h, c), c);
+    var p = c[trous[k]]; if (!p) return sens(c, k + 1);
+    for (var r = 0; r < (p.t === 'inter' || p.f === 'I' ? 2 : 4); r++) { p.r = r; if (sens(c, k + 1)) return true; }
+    return false;
+  }
+  (function pose(k, reste, choix) {
+    if (k === trous.length) {
+      var cle = choix.map(function (p) { return p ? sorte(p) : '.'; }).join(); if (vus[cle]) return; vus[cle] = 1;
+      var c = copie(d.solution); trous.forEach(function (i, n) { c[i] = choix[n] ? Defis.copie(choix[n]) : null; });
+      tous++; if (sens(c, 0)) bons++;
+      return;
+    }
+    reste.forEach(function (p, n) { pose(k + 1, reste.filter(function (_, m) { return m !== n; }), choix.concat(p)); });
+    if (reste.length < trous.length - k || d.solution[trous[k]] === null) pose(k + 1, reste, choix.concat(null));
+  })(0, d.tiroir, []);
+  return { tous: tous, bons: bons };
+}
+
+['4', '7', '9'].forEach(function (age) {
   var liste = Defis[age];
   console.log('\n— ' + age + ' ans : ' + liste.length + ' défis —');
   liste.forEach(function (defi, n) {
@@ -33,7 +58,7 @@ function copie(l) { return l.map(function (p) { return p ? Defis.copie(p) : null
     // puis toutes les rotations des pièces tournantes et toutes les positions des interrupteurs
     var base = copie(d.depart), libres = [], inters = [];
     d.solution.forEach(function (p, i) {
-      if (d.fentes[i] && p) { base[i] = Defis.copie(p); if (age === '7' && p.t === 'fil') libres.push(i); }
+      if (d.fentes[i] && p) { base[i] = Defis.copie(p); if (age !== '4' && p.t === 'fil') libres.push(i); }
       if (d.tourne[i]) libres.push(i);
       if (p && p.t === 'inter') inters.push(i);
     });
@@ -59,7 +84,14 @@ function copie(l) { return l.map(function (p) { return p ? Defis.copie(p) : null
     });
 
     var note = '';
-    if (defi.question) {
+    if (defi.question && defi.question.choix) {      // le rapport mesuré par la simulation ne doit convenir qu'à un choix, le bon
+      var qc = defi.question, t3 = copie(d.solution), k0 = Sim.ampoules(t3)[qc.regarde], avant = joue(t3).cases[k0].p;
+      Defis.change(t3, qc.change);
+      var rap = joue(t3).cases[k0].p / avant, vrais = qc.choix.map(function (c, k) { return rap >= c[1] && rap <= c[2] ? k : -1; }).filter(function (k) { return k >= 0; });
+      if (vrais.length !== 1 || vrais[0] !== qc.bonne) soucis.push('la question ne correspond pas à la simulation (rapport ' + rap.toFixed(2) + ')');
+      Defis.change(t3, qc.change); if (Math.abs(joue(t3).cases[k0].p - avant) > 1e-9) soucis.push('la question ne remet pas tout en place');
+      note = ' ; question : × ' + rap.toFixed(2);
+    } else if (defi.question) {
       var q = defi.question, t2 = copie(d.solution), amps = Sim.ampoules(t2);
       t2[amps[q.devisse]].retire = true;
       var r = joue(t2), autres = amps.filter(function (_, a) { return a !== q.devisse; });
@@ -68,6 +100,7 @@ function copie(l) { return l.map(function (p) { return p ? Defis.copie(p) : null
       if (restent === eteintes || restent !== q.reste) soucis.push('la question ne correspond pas à la simulation');
       note = ' ; question : les autres ' + (restent ? 'restent allumées' : 's’éteignent');
     }
+    if (defi.but && defi.but.logique) { var ar = arrangements(d, defi.but); note += ' ; ' + ar.bons + '/' + ar.tous + ' façons de garnir les trous'; if (!ar.bons || ar.bons / ar.tous > 1 / 3) soucis.push('trous trop faciles ou impossibles à garnir'); }
     var lum = Sim.ampoules(d.solution).map(function (i) { return Math.round(joue(d.solution).cases[i].p * 100) + ' %'; }).join(', ');
     return { soucis: soucis, gagnants: gagnants, total: total, texte: d.w + '×' + d.h + ', ' + gagnants + '/' + total + ' combinaisons gagnantes, ampoules à ' + lum + note };
    });
@@ -93,7 +126,7 @@ function copie(l) { return l.map(function (p) { return p ? Defis.copie(p) : null
    if (nbVus < 2) soucis.push('une seule variante');
    // on ne doit pas gagner en tournant tout au hasard : passé les défis qui présentent un geste (un seul fil, un seul bouton,
    // une seule pièce à poser), il faut au plus une combinaison gagnante sur huit
-   var chance = lignes[0].gagnants / lignes[0].total, decouverte = { '4': [1, 3, 4, 6, 9], '7': [3, 4] }[age].indexOf(n + 1) >= 0;
+   var chance = lignes[0].gagnants / lignes[0].total, decouverte = { '4': [1, 3, 4, 6, 9], '7': [3, 4], '9': [4] }[age].indexOf(n + 1) >= 0 || !!(defi.but && defi.but.logique);      // (la logique a son propre contrôle)
    if (!decouverte && chance > 1 / 8) soucis.push('trop facile au hasard : ' + lignes[0].gagnants + ' combinaisons gagnantes sur ' + lignes[0].total);
    if (soucis.length) erreurs++;
    console.log((soucis.length ? '✗ ' : '✓ ') + (n + 1) + '. ' + defi.titre + ' — ' + lignes[0].texte + ' ; ' + nbVus + ' départs différents' + (soucis.length ? '\n    → ' + soucis.join(' ; ') : ''));
@@ -120,8 +153,8 @@ attend('deux piles tête-bêche : aucun courant', contre.p[0] < 1e-6);
 function lumDepart(plan) { var d = grille(plan), r = Sim.simuler(d.w, d.h, d.depart); return { r: r, p: Sim.ampoules(d.depart).map(function (i) { return r.cases[i].p; }) }; }
 Object.keys(Sim.OBJETS).forEach(function (quoi) {
   var o = Sim.OBJETS[quoi], l = lum(['L1 A0 I1 L2', 'L0 O0:' + quoi + ' P0 L3']);
-  attend(o.nom + ' dans la boucle : ' + (o.conduit ? 'le courant passe, ampoule à 100 %' : 'aucun courant') + ' — « ' + o.dit + ' »',
-    (o.conduit ? Math.abs(l.p[0] - 1) < 0.01 : l.p[0] < 1e-6 && !l.r.courant) && /isolant/.test(o.dit) !== o.conduit && /métal/.test(o.dit) === o.conduit);
+  attend(o.nom + ' dans la boucle : ' + (o.conduit ? 'le courant passe, ampoule à ' + (o.r ? 50 : 100) + ' %' : 'aucun courant') + ' — « ' + o.dit + ' »',
+    (o.conduit ? Math.abs(l.p[0] - (o.r ? 0.5 : 1)) < 0.01 : l.p[0] < 1e-6 && !l.r.courant) && /isolant/.test(o.dit) !== o.conduit && (o.r ? /freine/ : /métal/).test(o.dit) === o.conduit);
 });
 var inter = ['L1 A0 I1 L2', 'L0 S0 P0 L3'];
 attend('interrupteur ouvert : aucun courant ; fermé : ampoule à 100 %', lumDepart(inter).p[0] < 1e-6 && Math.abs(lum(inter).p[0] - 1) < 0.01);
