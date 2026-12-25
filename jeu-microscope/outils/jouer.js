@@ -158,7 +158,7 @@ async function manche(p, ou, fauter, vues) {
     var suite = e.suite.slice(); if (fauter) { var t = suite[0]; suite[0] = suite[1]; suite[1] = t; }
     for (var tour = 0; tour < 2; tour++) {
       for (var i = 0; i < suite.length; i++) if (await p.locator('#scene .reserve .etape[data-v="' + suite[i] + '"]').count()) { await toucher(p, '#scene .reserve .etape[data-v="' + suite[i] + '"]', ou); await pause(40); }
-      if (e.age === 7) { await inspecter(p, ou + ' (rangé)'); await toucher(p, '#verifier', ou); }
+      if (e.age > 4) { await inspecter(p, ou + ' (rangé)'); await toucher(p, '#verifier', ou); }
       if (!fauter || tour) break;
       await pause(e.age === 4 ? 900 : 300); await ligneAide(p, ou);
       await attendre(p, function (x) { return !x.verrou; }, 4000, ou, 'les cartes fausses ne reviennent pas'); await pause(100); suite = e.suite.slice();
@@ -187,12 +187,15 @@ async function mission(p, age, i, ou, capture, vues) {
   await pause(500); await inspecter(p, ou + ' (fin)');
   return n;
 }
+// la troisième série s'ouvre quand toutes les missions de la deuxième sont réussies
+function SEPT() { if (localStorage.getItem('microscope-magique-1')) return; var f = {}; ['instrument', 'lame', 'point', 'cellule', 'mare', 'yaourt', 'moisi', 'familles', 'cristaux', 'echelle', 'calculs', 'voyage7'].forEach(function (m) { f[m] = 1; }); localStorage.setItem('microscope-magique-1', JSON.stringify({ son: true, faits: { 4: {}, 7: f } })); }
 async function parcours(nav, w, h, age, calme) {
-  var ou0 = age + ' ans ' + w + '×' + h + (calme ? ' (mouvement réduit)' : ''), p = await ouvrir(nav, { w: w, h: h, calme: calme }), vues = {};
+  var ou0 = age + ' ans ' + w + '×' + h + (calme ? ' (mouvement réduit)' : ''), p = await ouvrir(nav, { w: w, h: h, calme: calme, avant: age === 9 ? SEPT : null }), vues = {};
   function cap(nom) { return dossier ? p.screenshot({ path: path.join(dossier, w + 'x' + h + '-' + age + '-' + nom + '.png') }) : Promise.resolve(); }
   try {
     await inspecter(p, ou0 + ' accueil'); if (age === 4) { await pause(calme ? 100 : 2500); await cap('accueil'); }
-    await pause(400); await toucher(p, '.age[data-age="' + age + '"]', ou0); await pause(300);
+    await pause(400); await toucher(p, '.age[data-age="' + (age === 9 ? 7 : age) + '"]', ou0); await pause(300);
+    if (age === 9) { await pause(400); await inspecter(p, ou0 + ' carte 7'); await cap('carte7'); await toucher(p, '#plusDifficile', ou0); await pause(300); }
     await inspecter(p, ou0 + ' carte'); await cap('carte');
     var nbm = await p.locator('#missions .tuile').count();
     for (var i = 0; i < nbm; i++) {
@@ -207,7 +210,7 @@ async function parcours(nav, w, h, age, calme) {
     var mem = await p.evaluate(function () { return JSON.parse(localStorage.getItem('microscope-magique-1')); });
     if (Object.keys(mem.faits[age]).length !== nbm) souci(ou0 + ' : sauvegarde incomplète');
     // rechargement : tout est gardé ; rejouer une mission ne redonne pas de paquet
-    await p.reload(); await pause(500); await toucher(p, '.age[data-age="' + age + '"]', ou0); await pause(200);
+    await p.reload(); await pause(500); await toucher(p, '.age[data-age="' + (age === 9 ? 7 : age) + '"]', ou0); await pause(400); if (age === 9) { await toucher(p, '#plusDifficile', ou0); await pause(300); }
     if (await p.locator('#missions .tuile.faite').count() !== nbm) souci(ou0 + ' : étoiles perdues au rechargement');
     await mission(p, age, 0, ou0 + ' (rejouée)');
     if (await p.locator('#paquet').isVisible()) souci(ou0 + ' : un second paquet pour la même mission');
@@ -355,7 +358,8 @@ async function mesure(nav) {
   if (args.indexOf('--mesure') >= 0) { await mesure(nav); await nav.close(); return; }
   if (dossier) fs.mkdirSync(dossier, { recursive: true });
   var file = [], LIBRES = +process.env.JEU_ENSEMBLE || Math.max(2, require('os').cpus().length);
-  if (args.indexOf('--sans-parcours') < 0) { TAILLES.forEach(function (t) { file.push([t[0], t[1], 4], [t[0], t[1], 7]); }); if (args.indexOf('--calme') >= 0) file = []; if (args.indexOf('--calme') >= 0 || !uneTaille && args.indexOf('--vite') < 0) file.push([1180, 820, 4, true], [1180, 820, 7, true]); }
+  if (args.indexOf('--sans-parcours') < 0) { TAILLES.forEach(function (t) { file.push([t[0], t[1], 4], [t[0], t[1], 7], [t[0], t[1], 9]); }); if (args.indexOf('--calme') >= 0) file = []; if (args.indexOf('--calme') >= 0 || !uneTaille && args.indexOf('--vite') < 0) file.push([1180, 820, 4, true], [1180, 820, 7, true]); }
+  var serie = args.indexOf('--serie') >= 0 ? +args[args.indexOf('--serie') + 1] : 0; if (serie) file = file.filter(function (x) { return x[2] === serie; });   // --serie 9 : seulement cette série
   async function ouvrier() { var n, x, mien = await require('playwright').chromium.launch(); while ((x = file.shift())) { n = await parcours(mien, x[0], x[1], x[2], x[3]); console.log(x[2] + ' ans, ' + x[0] + '×' + x[1] + (x[3] ? ', mouvement réduit' : '') + ' : ' + n + ' consignes différentes jouées'); } await mien.close(); }
   var tous = []; for (var o = 0; o < Math.min(LIBRES, file.length); o++) tous.push(ouvrier());
   if (args.indexOf('--sans-epreuves') < 0) tous.push(epreuves(nav));

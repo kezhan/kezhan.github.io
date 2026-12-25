@@ -82,7 +82,7 @@
     }
     function pas(sens) { if (jeu.calme()) { avancer(sens * 0.9); s.redessine(); } else if (sens > 0) reste = Math.max(reste, 0) + 0.45; }
     var oc = s.oc, panneau = el('panneau'), larg = el('largeur', '<span>Largeur de la vue</span><b></b>', 'p'), plus = el('gros plonger', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v15M5 12l7 7 7-7"/></svg><span>Plonger</span>', 'button'), questions = null;
-    plus.type = 'button'; if (jeu.age === 7 || libre) panneau.appendChild(larg); panneau.appendChild(plus);
+    plus.type = 'button'; if (jeu.age > 4 || libre) panneau.appendChild(larg); panneau.appendChild(plus);
     coupe.push(tenir(plus, function () { if (jeu.calme()) { pas(1); return; } tient = 1; reste = 0.3; }, function () { tient = 0; }, function () { pas(1); }));
     if (libre) {
       var moins = el('gros clair remonter', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V6M5 12l7-7 7 7"/></svg><span>Remonter</span>', 'button'); moins.type = 'button'; panneau.appendChild(moins);

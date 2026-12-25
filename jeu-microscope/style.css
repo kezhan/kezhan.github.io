@@ -329,3 +329,11 @@ body[data-age="4"] #consigne { font-size: clamp(20px, 3.5vh, 31px); }
 /* onglet caché, longue pause, ou mouvement réduit : plus rien ne bouge */
 body.repos *, body.cache * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ───────── passer d'une série à l'autre, sous la carte des missions ───────── */
+#series { flex: none; display: flex; justify-content: center; gap: 12px; padding: 0 0 8px; }
+#series button { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 4px 18px; font-size: 18px; }
+#series button[hidden] { display: none; }
+#series svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-width: 900px) and (min-height: 560px) { body[data-serie="9"] #missions, body[data-serie="4"] #missions { --c: 5; } }
+@media (max-width: 600px), (max-height: 480px) { #missions { order: 2; } #series { padding: 0; } }   /* sur un téléphone, la liste défile : les deux boutons restent en haut */

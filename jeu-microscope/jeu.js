@@ -6,18 +6,18 @@
   var ACTIVES = { loupe: 1, plongee: 1, suivre: 1, nettete: 1, vivier: 1, microscope: 1, lame: 1, planche: 1, echelle: 1 };
   function $(s) { return document.querySelector(s); }
   // jamais de « ? », « ! » ou « : » seul en début de ligne : l'espace qui les précède devient insécable
-  function typo(s) { return String(s).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=(?:mm|cm|m|fois|000|ans)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/× (\d)/g, '×\u00a0$1'); }
+  function typo(s) { return String(s).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=(?:mm|cm|m|fois|000|ans|µm|nm|%)(?![a-zà-ÿ]))/g, '$1\u00a0').replace(/× (\d)/g, '×\u00a0$1'); }
   function nomDe(v) { return NOMS[String(v).replace(/^vue:/, '')]; }
   function tous(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   var CALME = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /* ───────────── mémoire ───────────── */
-  var CLE = 'microscope-magique-1', mem = { son: true, faits: { 4: {}, 7: {} } };
+  var CLE = 'microscope-magique-1', mem = { son: true, faits: { 4: {}, 7: {}, 9: {} } };
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
     // une sauvegarde abîmée (autre chose qu'un objet par âge) ne doit pas bloquer la fin d'une mission
     var bon = function (o) { return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; };
-    if (lu && typeof lu === 'object' && lu.faits) { mem.son = lu.son !== false; mem.faits[4] = bon(lu.faits[4]); mem.faits[7] = bon(lu.faits[7]); }
+    if (lu && typeof lu === 'object' && lu.faits) { mem.son = lu.son !== false; mem.faits[4] = bon(lu.faits[4]); mem.faits[7] = bon(lu.faits[7]); mem.faits[9] = bon(lu.faits[9]); }
   } catch (e) { /* pas de mémoire : on joue quand même */ }
   function noter() { try { localStorage.setItem(CLE, JSON.stringify(mem)); } catch (e) { /* tant pis */ } }
 
@@ -53,7 +53,7 @@
     if (!mem.son || !window.speechSynthesis || !texte) return;
     try {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(texte.replace(/× /g, 'fois ').replace(/(\d) mm\b/g, '$1 millimètres').replace(/(\d) cm\b/g, '$1 centimètres'));
+      var u = new SpeechSynthesisUtterance(texte.replace(/× /g, 'fois ').replace(/(\d) µm(?![a-z])/g, '$1 micromètres').replace(/(\d) nm\b/g, '$1 nanomètres').replace(/(\d) mm\b/g, '$1 millimètres').replace(/(\d) cm\b/g, '$1 centimètres'));
       u.lang = 'fr-FR'; u.rate = 0.92; if (voix) u.voice = voix;
       speechSynthesis.speak(u);
     } catch (e) { /* pas de voix : le texte reste à l'écran */ }
@@ -69,7 +69,7 @@
     etat.ecran = nom; etat.depuis = performance.now(); document.body.dataset.ecran = nom;
     ['accueil', 'carte', 'jeu', 'fin'].forEach(function (s) { $('#' + s).hidden = s !== nom; });
     $('#maison').hidden = nom === 'accueil';
-    $('#maison').setAttribute('aria-label', nom === 'carte' ? 'Revenir au choix de l’âge' : 'Revenir aux missions');
+    $('#maison').setAttribute('aria-label', nom === 'carte' ? 'Revenir à l’accueil' : 'Revenir aux missions');
     $('#progres').hidden = nom !== 'jeu'; $('#redire').hidden = nom !== 'jeu' && nom !== 'carte';
   }
   /* ───────────── accueil et carte des missions ───────────── */
@@ -78,15 +78,31 @@
     $('#vitrine').innerHTML = ''; etat.scene = SC.accueil($('#vitrine'), calme);
   }
   function nbFaits(age) { return MI[age].filter(function (m) { return mem.faits[age][m.id]; }).length; }
+  /* trois séries, et le niveau qui suit l'enfant (joueurs.js) */
+  var SERIES = [4, 7, 9], JR = window.Joueurs, ouvertes = {};
+  var NIVEAUX = { 4: [3, 3.3, 3.6, 3.9, 4.2, 4.5, 4.8, 5.1, 5.4, 5.7], 7: [6, 6.3, 6.5, 6.8, 7, 7.3, 7.5, 7.8, 8, 8.3, 8.5, 8.7], 9: [8.8, 9.3, 9.8, 10.3, 10.8, 11.3, 11.8, 12.3, 12.8, 13.3] };
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (x) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function finie(a) { return nbFaits(a) >= MI[a].length; }
+  function choisirPorte(p) { return p === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && nbFaits(9) > 0) ? 9 : p; }
+  function dAvance(a) {   // les missions ouvertes d'avance à un enfant qui les sait sans doute
+    if (!joueur()) return 0; var porte = a === 4 ? 4 : 7;
+    if (document.documentElement.getAttribute('data-palier') === String(porte)) ouvertes[porte] = JR.avance(porte === 4 ? NIVEAUX[4] : NIVEAUX[7].concat(NIVEAUX[9]));
+    return Math.max(0, Math.min(MI[a].length - 1, (ouvertes[porte] || 0) - (a === 9 ? NIVEAUX[7].length : 0)));
+  }
+  function majSeries() {
+    var i = SERIES.indexOf(etat.age); $('#plusFacile').hidden = i < 1;
+    $('#plusDifficile').hidden = i > 1 || i === 1 && !(finie(7) || nbFaits(9) > 0 || cran() >= 8.8);
+  }
   function carte(age) {
     toutArreter();
-    etat.age = age; etat.mission = null; document.body.dataset.age = age;
-    var faits = nbFaits(age), liste = MI[age];
+    etat.age = age; etat.mission = null; document.body.dataset.age = age === 4 ? 4 : 7; document.body.dataset.serie = age;
+    var faits = nbFaits(age), liste = MI[age], loin = Math.max(faits, dAvance(age)); majSeries();
     $('#carteTitre').textContent = typo(faits === liste.length ? 'Tu es un as du microscope !' : 'Les missions du microscope');
     etat.dit = faits === liste.length ? 'Tu as gagné toutes les étoiles. Tu peux rejouer la mission que tu veux.' : (age === 4 ? 'Choisis une mission.' : 'Chaque mission réussie te donne une étoile. Il en faut ' + liste.length + ' !');
     $('#carteTexte').textContent = typo(etat.dit);
     $('#missions').innerHTML = liste.map(function (m, i) {
-      var fait = !!mem.faits[age][m.id], ouvert = i <= faits;
+      var fait = !!mem.faits[age][m.id], ouvert = i <= loin;
       return '<li><button type="button" class="tuile' + (fait ? ' faite' : '') + (i === faits ? ' prochaine' : '') + '" data-i="' + i + '"' + (ouvert ? '' : ' disabled') + ' aria-label="Mission ' + (i + 1) + ' : ' + m.titre
         + (fait ? ', réussie' : ouvert ? '' : ', pas encore ouverte') + '"><i class="num">' + (i + 1) + '</i>' + SC.image(m.icone, 'ic') + '<span>' + typo(m.titre) + '</span>' + (fait ? D.svg('etoile', 'medaille') : ouvert ? '' : D.svg('cadenas', 'verrou')) + '</button></li>';
     }).join('');
@@ -101,7 +117,7 @@
   function lancer(i) {
     toutArreter();
     var m = MI[etat.age][i];
-    etat.mission = m; etat.indice = i; etat.file = preparer(m); etat.acquis = 0; etat.tour = null;
+    etat.mission = m; etat.indice = i; etat.file = preparer(m); etat.acquis = 0; etat.fautes = 0; etat.tour = null;
     $('#scene').innerHTML = ''; $('#scene').dataset.tri = '';
     $('#progres').innerHTML = new Array(m.but + 1).join('<li>' + D.svg('etoile') + '</li>');
     $('#progres').setAttribute('aria-label', 'Réussites du premier coup : 0 sur ' + m.but);
@@ -148,6 +164,7 @@
     var t = etat.tour, propre = !etat.rate, m = etat.mission;
     if (etat.verrou) return;
     etat.verrou = true; etat.quand = performance.now();
+    if (!propre) etat.fautes++;
     if (propre) { etat.acquis++; son.bon(); majProgres(true); if (el) eclats(el); } else { etat.file.push(etat.source); son.pose(); }
     var texte = t.fait + (propre ? '' : (etat.age === 4 ? ' On la refera tout à l’heure.' : ' Cette question reviendra : tu pourras gagner son étoile.'));
     bulle(null, texte, propre ? 'bon' : 'astuce');
@@ -281,7 +298,7 @@
     if (!faux.length) { sc.classList.add('fini'); return reussi(cases[cases.length - 1]); }
     var k = t.suite.length - faux.length, i0 = cases.map(function (c, i) { var e = c.querySelector('.etape'); return e.dataset.v === t.suite[i]; }).indexOf(false);
     var nom = function (v) { return '« ' + legende(t, v) + ' »'; };
-    var texte = (etat.age === 7 && t.suite.length > 3 ? (k ? (k === 1 ? 'Une carte est à sa place. ' : k + ' cartes sont à leur place. ') : 'Ce n’est pas encore ça. ') : '')
+    var texte = (etat.age > 4 && t.suite.length > 3 ? (k ? (k === 1 ? 'Une carte est à sa place. ' : k + ' cartes sont à leur place. ') : 'Ce n’est pas encore ça. ') : '')
       + (i0 === 0 ? 'Tout commence par ' + nom(t.suite[0]) + '.' : 'Après ' + nom(t.suite[i0 - 1]) + ', vient ' + nom(t.suite[i0]) + '.');
     etat.verrou = true;
     faux.forEach(secoue); erreur(null, texte);
@@ -296,9 +313,10 @@
   /* ───────────── mission gagnée ───────────── */
   function gagner() {
     var age = etat.age, m = etat.mission, deja = !!mem.faits[age][m.id], liste = MI[age], adresse = '';
+    if (!deja && joueur()) JR.resultat(etat.fautes <= 2);
     mem.faits[age][m.id] = 1; noter();
     // un paquet de cartes par étape réussie, une seule fois (la raison le garantit aussi du côté de l'album)
-    if (!deja) { try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(String(age), 'microscope-' + age + '-' + m.id) || ''; } catch (e) { adresse = ''; } }
+    if (!deja) { try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(age === 4 ? '4' : '7', 'microscope-' + age + '-' + m.id) || ''; } catch (e) { adresse = ''; } }
     var faits = nbFaits(age), tout = faits === liste.length, apres = etat.indice + 1 < liste.length;
     toutArreter(); montrer('fin');
     $('#finDessin').innerHTML = '<div class="rayons2"></div>' + SC.image(m.icone) + D.svg('etoile', 'medaille'); SC.peindreVues($('#finDessin'));
@@ -346,7 +364,8 @@
   majSon(); actif();
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
 
-  tous('.age').forEach(function (b) { b.addEventListener('click', function () { son.clic(); carte(+b.dataset.age); }); });
+  tous('.age').forEach(function (b) { b.addEventListener('click', function () { son.clic(); carte(choisirPorte(+b.dataset.age)); }); });
+  [['#plusFacile', -1], ['#plusDifficile', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(etat.age) + x[1]]; if (s) { son.clic(); carte(s); $('#carte').scrollTop = 0; } }); });
   $('#missions').addEventListener('click', function (e) { var b = e.target.closest('.tuile'); if (b && !b.disabled) { son.clic(); lancer(+b.dataset.i); } });
   $('#libre').addEventListener('click', function () { son.clic(); plongeeLibre(); });
   $('#maison').addEventListener('click', function () { son.clic(); if (etat.ecran === 'carte') accueil(); else carte(etat.age); });

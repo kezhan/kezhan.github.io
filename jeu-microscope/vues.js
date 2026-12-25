@@ -587,6 +587,6 @@
   }
 
   function peindre(c, id, R, t) { if (!V[id]) return; c.save(); if (!ENTIER[id]) c.scale(R, R); c.lineCap = c.lineJoin = 'round'; V[id](c, t || 0, R); c.restore(); }
-  var api = { peindre: peindre, preparer: preparer, bete: bete, monde: monde, lame: lame, planche: planche, flous: flous, spirogyre: spirogyre, fondClair: fondClair, poussieres: poussieres, flocon: flocon, existe: function (id) { return Object.prototype.hasOwnProperty.call(V, id); }, betes: Object.keys(B), PEUPLE: PEUPLE, liste: Object.keys(V) };
+  var api = { peindre: peindre, preparer: preparer, bete: bete, monde: monde, lame: lame, planche: planche, flous: flous, spirogyre: spirogyre, fondClair: fondClair, poussieres: poussieres, flocon: flocon, existe: function (id) { return Object.prototype.hasOwnProperty.call(V, id); }, betes: Object.keys(B), PEUPLE: PEUPLE, liste: Object.keys(V), V: V, outils: { h: h, trace: trace, rond: rond, ov: ov, trait: trait, ligne: ligne, rad: rad, noyau: noyau } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.Vues = api;
 })(typeof window !== 'undefined' ? window : this);

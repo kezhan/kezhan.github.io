@@ -2,7 +2,7 @@
 // et aucune « mauvaise » réponse qui serait vraie d'après les tables de faits ci-dessous, écrites une seconde fois,
 // indépendamment des missions. Sort avec le code 1 au moindre souci.
 'use strict';
-var D = require('./dessins.js'), V = require('./vues.js'), M = require('./missions.js');
+var D = require('./dessins.js'), V = require('./vues-grands.js'), M = require('./grands.js');
 var soucis = 0, vues = 0;
 function veut(ok, ou, quoi) { if (!ok) { soucis++; console.log('  ECHEC ' + ou + ' : ' + quoi); } return ok; }
 function distincts(l) { return l.every(function (x, i) { return l.indexOf(x) === i; }); }
@@ -88,16 +88,43 @@ var REGLES = {
     var g = GRAD.filter(function (x) { return x > t.taille; }).pop(), NOM = { 1e6: '1 m', 1e5: '10 cm', 1e4: '1 cm', 1e3: '1 mm', 1e2: '0,1 mm', 10: '0,01 mm', 1: '0,001 mm' }; veut(t.fait.indexOf('moins que ' + NOM[g]) > 0 && t.fait.indexOf('plus que ' + NOM[g / 10]) > 0, ou, 'l’explication ne cite pas les bonnes graduations');
   }
 };
-[4, 7].forEach(function (age) {
-  veut(M[age].length >= 8, age + ' ans', 'moins de 8 missions'); veut(distincts(M[age].map(function (m) { return m.id; })), age + ' ans', 'deux missions de même nom');
+/* ───────── la troisième série : chaque réponse écrite une seconde fois, chaque calcul refait ───────── */
+var VRAI9 = { 'Que transportent': 'L’oxygène', 'Que fait ce globule': 'Il avale des bactéries', 'Tu t’es égratigné': 'Les plaquettes', 'Pourquoi le sang': 'À cause de l’hémoglobine', 'Un globule rouge vit': 'Le corps le remplace', 'Le plus long neurone': 'Environ 1 mètre', 'Comment appelle-t-on des cellules': 'Un tissu', 'De quoi est fait un organe': 'De tissus, faits de cellules',
+  'Pourquoi la cellule copie': 'Pour que chaque cellule ait un lot complet', 'Ton corps grandit': 'Elles deviennent plus nombreuses', 'Quand tu te coupes': 'Des cellules se divisent et comblent la coupure', 'Que manque-t-il': 'Un noyau', 'Un virus peut-il': 'Non, il lui faut une cellule', 'Un rhume est': 'Non, il n’agit que sur les bactéries', 'À quoi sert un vaccin': 'À entraîner les défenses du corps', 'Pourquoi se laver': 'Le savon décolle la graisse et les microbes',
+  'Où se trouve l’ADN': 'Surtout dans le noyau', 'Déroulé, l’ADN': 'Environ 2 mètres', 'D’où vient l’ADN': 'Une moitié de chacun de ses deux parents de naissance', 'Avec la lumière': 'Du sucre et de l’oxygène', 'Dans quelle partie': 'Dans les chloroplastes', 'Il fait très chaud': 'Elle les ferme pour garder son eau', 'Une salade': 'L’eau entre dans les vacuoles et les gonfle', 'Les racines sont': 'Non, il n’y a pas de lumière', 'La nuit, sans': 'Elle respire, comme nous',
+  '« La levure travaille': 'Seulement la température', 'Un pot de pâte': 'À comparer : c’est le témoin', 'Pot tiède': 'La levure travaille mieux au tiède', 'Sur la lame, tu vois': 'Une bulle d’air', 'Pourquoi ajoute-t-on': 'Pour mieux voir le noyau',
+  'Laquelle de ces vues montre du sang': 'vue:sang', 'Laquelle de ces cellules transmet': 'vue:neurone', 'Lesquelles se raccourcissent': 'vue:muscle', 'Par où une feuille': 'vue:stomate', 'On a trouvé un échantillon': 'vue:bacterie' };
+var CALCUL9 = [
+  [/^La vue mesure (\d+) µm de large. (\d+) cellules/, function (l, n) { return l / n + ' µm'; }], [/grossie (\d+) fois, .* mesure (\d+) mm/, function (g, mm) { return mm * 1000 / g + ' µm'; }], [/^Convertis (\d+),(\d+) mm/, function () { return null; }],
+  [/^À × (\d+), la vue mesure (\d+) µm de large. On passe à × (\d+)/, function (a, l, b) { return l * a / b + ' µm'; }], [/^Oculaire × (\d+) et objectif × (\d+)/, function (a, b) { return a * b + ' fois'; }], [/globule rouge mesure (\d+) µm.* pour faire (\d+) mm/, function (a, b) { return String(b * 1000 / a); }],
+  [/après (\d+) divisions/, function (n) { var x = 1; while (n--) x += x; return String(x); }], [/toutes les (\d+) minutes. Au départ, il y en a (\d+). Combien après (\d+) heure/, function (m, n, k) { for (var t = 0; t < k * 60; t += m) n *= 2; return String(n); }], [/on compte (\d+) % de lettres A/, function (p) { return p + ' %'; }] ];
+function choix9(t, ou) {
+  var tous = [t.bon].concat(t.faux), k, c, r; veut(distincts(tous) && t.faux.length >= 1, ou, 'réponses en double : ' + tous.join(' / ')); if (t.sujet) veut(existe(t.sujet), ou, 'dessin inconnu : ' + t.sujet);
+  if (!t.mots) veut(tous.every(existe) && tous.length === 4, ou, 'vue inconnue');
+  if ((c = /en face de ([ATCG]+) \?$/.exec(t.texte))) { var P = ['AT', 'TA', 'CG', 'GC'], juste = function (x) { return x.length === c[1].length && x.split('').every(function (y, i) { return P.indexOf(c[1][i] + y) >= 0; }); }; veut(juste(t.bon) && !t.faux.some(juste) && t.faux.length === 3, ou, 'brin d’ADN'); return; }
+  for (k = 0; k < CALCUL9.length; k++) if ((c = CALCUL9[k][0].exec(t.texte))) { r = k === 2 ? Math.round(parseFloat(c[1] + '.' + c[2]) * 1000) + ' µm' : CALCUL9[k][1].apply(null, c.slice(1).map(Number)); veut(t.bon === r && t.faux.indexOf(r) < 0 && t.faux.length === 3, ou, 'le calcul donne ' + r + ', on lit ' + tous.join(' / ')); veut(tous.every(function (x) { return !/,|NaN/.test(x) || t.faux.indexOf(x) >= 0; }), ou, 'nombre bizarre'); return; }
+  for (c in VRAI9) if (t.texte.indexOf(c) === 0) { veut(t.bon === VRAI9[c], ou, 'réponse inattendue : ' + t.bon); return; }
+  veut(false, ou, 'question inconnue du vérificateur : ' + t.texte);
+}
+var PLANTES = ['oignon', 'elodee', 'cellules', 'stomate'], ANIMAUX = ['joue', 'sang', 'neurone', 'muscle'], NM = { nm: 1, 'µm': 1e3, mm: 1e6 };
+function regle9(t, ou, m) {
+  if (t.type === 'choix') return choix9(t, ou);
+  if (t.type === 'tri' && m.id === 'deuxmondes') { veut((t.bon === 'plante' ? PLANTES : ANIMAUX).indexOf(nu(t.id)) >= 0 && existe(t.id), ou, nu(t.id) + ' : ' + t.bon); return; }
+  if (t.type === 'tri') { var p = /\(([\d,]+) (µm|mm)/.exec(t.mot), l = parseFloat(p[1].replace(',', '.')) * NM[p[2]]; veut(t.bon === (l > 1e5 ? 'oeil' : l > 200 ? 'optique' : 'electronique') && existe(t.id), ou, t.mot + ' : ' + t.bon); return; }
+  veut(t.type === 'ordre' && t.suite.length >= 3 && distincts(t.suite) && t.suite.every(existe), ou, 'suite');
+  if (/divise/.test(t.texte)) { veut(t.suite.join() === 'vue:mitose1,vue:mitose2,vue:mitose3,vue:mitose4', ou, 'ordre de la division'); return; }
+  var v = t.suite.map(function (x) { var q = / : (\d+) (nm|µm|mm)$/.exec(t.legendes[x]); return q ? q[1] * NM[q[2]] : NaN; }); veut(v.every(function (x, i) { return !i || x > v[i - 1]; }), ou, 'tailles : ' + v.join(' '));
+}
+[4, 7, 9].forEach(function (age) {
+  veut(M[age].length >= 8, 'série ' + age, 'moins de 8 missions'); veut(distincts(M[age].map(function (m) { return m.id; })), 'série ' + age, 'deux missions de même nom');
   M[age].forEach(function (m) {
-    var ou0 = age + ' ans, ' + m.id; veut(existe(m.icone), ou0, 'icône inconnue'); veut(/[.!]$/.test(m.bilan), ou0, 'bilan sans point'); (m.bacs || []).forEach(function (b) { veut(existe(b.icone), ou0, 'icône de bac inconnue'); });
+    var ou0 = 'série ' + age + ', ' + m.id; veut(existe(m.icone), ou0, 'icône inconnue'); veut(/[.!]$/.test(m.bilan), ou0, 'bilan sans point'); (m.bacs || []).forEach(function (b) { veut(existe(b.icone), ou0, 'icône de bac inconnue'); });
     for (var tour = 0; tour < 40; tour++) {
       var l = m.manches(); veut(l.length >= m.but, ou0, 'moins de manches que d’étoiles');
       l.forEach(function (s, i) {
         var t = s.gen ? s.gen() : s, ou = ou0 + ' n° ' + (i + 1); vues++; veut(!!t.texte && t.texte.length > 5, ou, 'sans consigne'); veut(!!t.fait && /[.!]$/.test(t.fait), ou, 'explication absente ou sans point');
-        veut(!/'|  | ,|\.\.\.|undefined/.test(t.texte + t.fait + m.bilan), ou, 'typographie : ' + t.texte + ' / ' + t.fait); veut(age === 7 || t.fait.length < 90, ou, 'explication trop longue pour 4 ans');
-        REGLES[t.type](t, ou, m);
+        veut(!/'|  | ,|\.\.\.|undefined/.test(t.texte + t.fait + m.bilan), ou, 'typographie : ' + t.texte + ' / ' + t.fait); veut(age > 4 || t.fait.length < 90, ou, 'explication trop longue pour 4 ans');
+        if (age === 9) regle9(t, ou, m); else REGLES[t.type](t, ou, m);
       });
     }
   });
