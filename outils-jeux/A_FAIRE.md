@@ -20,7 +20,7 @@ La réponse est l'attaque : l'enfant la fabrique, et elle vole jusqu'à l'Ombre 
 ## 1. Combats d'Académia (demandé le 25 décembre)
 - [x] Un geste animé par attaque : élan, coup, impact, retour, avec un effet propre à l'élément
 - [x] De temps en temps, l'enfant contrôle le geste : viser, toucher au bon moment, tracer une forme, charger l'énergie. Jamais bloquant, toujours possible sans
-- [ ] Vérifier la fluidité sur téléphone et tablette, et le mouvement réduit
+- [x] Fluidité et mouvement réduit des combats, mesurés en simulation (en 3D, un appareil lent redessine les créatures une image sur deux). À confirmer sur une vraie tablette
 
 ## 2. Créatures d'Académia (demandé le 25 décembre)
 Trois créatures menées jusqu'au bout d'abord (Léiwchen, Bärli, Plumix), vues sur téléphone, puis les autres par petits lots. Le jeu reste fluide.
