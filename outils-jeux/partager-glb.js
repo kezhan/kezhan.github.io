@@ -1,14 +1,14 @@
 // Prépare les modèles 3D tels que le jeu les télécharge : coupés en parties (« entree » d'abord, « suite » pendant que l'enfant
 // joue) et compressés, sans rien changer aux formes, aux couleurs ni aux noms.
 //   node outils-jeux/partager-glb.js jeu-3d-egypte jeu-3d-chateau      écrit modeles/NOM.PARTIE.glb.gz et la copie de chargeur.js
-//   node outils-jeux/partager-glb.js --verifier                        contrôle tous les jeux qui ont un modeles/partage.json (code 1 si l'un n'est pas à jour)
+//   node outils-jeux/partager-glb.js --verifier                        contrôle tous les jeux qui ont un modeles/partage.json ou un chargeur.js (code 1 si l'un n'est pas à jour) ; tous.js le lance aussi
 // Les .glb restent la source : ce sont eux que Blender écrit et que les contrôles lisent. À refaire après chaque export et après
 // alleger-glb.js. Le partage s'écrit dans modeles/partage.json : { "entree": { "decor": ["palmier", "sphinx"], "vivants": "tout" }, "suite": "reste" }
 // (les noms sont ceux des objets à la racine du modèle ; « reste » prend tout ce qui n'a pas été nommé avant).
 'use strict';
 var fs = require('fs'), path = require('path'), zlib = require('zlib'), RACINE = path.join(__dirname, '..'), args = process.argv.slice(2), controle = args.indexOf('--verifier') >= 0;
 var jeux = args.filter(function (a) { return a[0] !== '-'; }).map(function (a) { return a.replace(/\/$/, ''); });
-if (!jeux.length) jeux = fs.readdirSync(RACINE).filter(function (d) { return fs.existsSync(path.join(RACINE, d, 'modeles/partage.json')); });
+if (!jeux.length) jeux = fs.readdirSync(RACINE).filter(function (d) { return fs.existsSync(path.join(RACINE, d, 'modeles/partage.json')) || fs.existsSync(path.join(RACINE, d, 'chargeur.js')); });
 
 function lire(b) {
   if (b.toString('latin1', 0, 4) !== 'glTF') throw new Error('pas un .glb');
@@ -31,9 +31,9 @@ function extraire(b, noms) {
 }
 var mauvais = 0;
 jeux.forEach(function (jeu) {
-  var d = path.join(RACINE, jeu, 'modeles'), partage = JSON.parse(fs.readFileSync(path.join(d, 'partage.json'), 'utf8')), sources = {}, libres = {}, voulus = {}, bilan = {};
+  var d = path.join(RACINE, jeu, 'modeles'), sans = !fs.existsSync(path.join(d, 'partage.json')), partage = sans ? {} : JSON.parse(fs.readFileSync(path.join(d, 'partage.json'), 'utf8')), sources = {}, libres = {}, voulus = {}, bilan = {};
   function faute(t) { mauvais++; console.log('  ✗ ' + jeu + ' : ' + t); }
-  fs.readdirSync(d).filter(function (f) { return /\.glb$/.test(f); }).forEach(function (f) { var n = f.slice(0, -4), b = fs.readFileSync(path.join(d, f)), j = lire(b).j; sources[n] = b; libres[n] = j.scenes[j.scene || 0].nodes.map(function (i) { return j.nodes[i].name; }); if (new Set(libres[n]).size !== libres[n].length) libres[n].double = true; });
+  if (!sans) fs.readdirSync(d).filter(function (f) { return /\.glb$/.test(f); }).forEach(function (f) { var n = f.slice(0, -4), b = fs.readFileSync(path.join(d, f)), j = lire(b).j; sources[n] = b; libres[n] = j.scenes[j.scene || 0].nodes.map(function (i) { return j.nodes[i].name; }); if (new Set(libres[n]).size !== libres[n].length) libres[n].double = true; });
   Object.keys(partage).forEach(function (partie) {
     var p = partage[partie]; if (p === 'reste') { p = {}; Object.keys(libres).forEach(function (n) { if (libres[n].length) p[n] = 'tout'; }); }
     Object.keys(p).forEach(function (n) {
@@ -47,7 +47,7 @@ jeux.forEach(function (jeu) {
     });
   });
   Object.keys(libres).forEach(function (n) { if (libres[n].length) faute(n + ' : oubliés, ' + libres[n].join(', ')); });
-  fs.readdirSync(d).filter(function (f) { return /\.glb\.gz$/.test(f) && !voulus[f]; }).forEach(function (f) { if (controle) faute(f + ' est de trop'); else fs.unlinkSync(path.join(d, f)); });
+  if (!sans) fs.readdirSync(d).filter(function (f) { return /\.glb\.gz$/.test(f) && !voulus[f]; }).forEach(function (f) { if (controle) faute(f + ' est de trop'); else fs.unlinkSync(path.join(d, f)); });
   var c = fs.readFileSync(path.join(__dirname, 'chargeur-3d.js')), cc = path.join(RACINE, jeu, 'chargeur.js'); if (!controle) fs.writeFileSync(cc, c); else if (!fs.existsSync(cc) || !fs.readFileSync(cc).equals(c)) faute('chargeur.js diffère de outils-jeux/chargeur-3d.js');
   console.log(jeu + ' : ' + Object.keys(bilan).map(function (p) { return p + ' ' + Math.round(bilan[p][0] / 1024) + ' → ' + Math.round(bilan[p][1] / 1024) + ' ko'; }).join(', '));
 });

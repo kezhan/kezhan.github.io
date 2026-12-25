@@ -11,6 +11,44 @@ export async function repos() {
   do await dodo(attend() ? 0 : 40); while (!attend() && (performance.now() - debut < 160 || performance.now() - touche < 400));
 }
 
+let voixPrete = false;
+/** Montre d'abord l'appui sur le bouton, puis fait le travail une fois l'image affichée. */
+export function apresAppui(bouton, f, voix = false) {
+  if (bouton.classList.contains('appuye')) return;          // un doigt qui tape deux fois ne compte qu'une fois
+  // voix = le son est mis. Sur iPad, elle n'a le droit de parler que si elle a commencé pendant l'appui : un mot vide, une seule fois
+  if (voix && !voixPrete && window.speechSynthesis) { voixPrete = true; try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'fr-FR'; speechSynthesis.speak(u); } catch (e) { /* tant pis */ } }
+  bouton.classList.add('appuye'); let fait = false; const va = () => { if (fait) return; fait = true; bouton.classList.remove('appuye'); f(); };
+  requestAnimationFrame(() => setTimeout(va, 0)); setTimeout(va, 250);      // onglet caché : pas d'image, on y va quand même
+}
+
+/** Donne à la toile sa taille et sa finesse, sans refaire sa mémoire quand rien ne change (three.js la referait à chaque appel). */
+export function ajuste(rendu, l, h, finesse = rendu.getPixelRatio()) {
+  const t = { set(x, y) { this.x = x; this.y = y; return this; } };
+  if (rendu.getPixelRatio() !== finesse) rendu.setPixelRatio(finesse);
+  rendu.getSize(t); if (t.x !== l || t.y !== h) rendu.setSize(l, h, false);
+}
+
+let coin = null;
+/** Une petite image de l × h points, prise dans un coin de la toile. On ne change pas la taille de la toile : ce serait
+    refaire toute sa mémoire à chaque image, et le doigt attendrait. Au jeu de redessiner sa scène ensuite. */
+export function petiteImage(rendu, l, h, dessine, type = 'image/jpeg', qualite = .86) {
+  const t = rendu.domElement, pr = rendu.getPixelRatio(), taille = { set(x, y) { this.x = x; this.y = y; return this; } }; rendu.getSize(taille);
+  if (t.width < l || t.height < h) {                        // toile trop petite : on l'agrandit le temps de l'image
+    rendu.setPixelRatio(1); rendu.setSize(l, h, false); dessine(); const u = t.toDataURL(type, qualite);
+    rendu.setPixelRatio(pr); rendu.setSize(taille.x, taille.y, false); return u;
+  }
+  if (!coin) coin = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  coin.canvas.width = l; coin.canvas.height = h;
+  rendu.setViewport(0, 0, l / pr, h / pr); rendu.setScissor(0, 0, l / pr, h / pr); rendu.setScissorTest(true);
+  dessine();
+  // on ne relit que ce coin : copier la toile entière prendrait dix fois plus de temps
+  const gl = rendu.getContext(), px = new Uint8Array(l * h * 4), im = coin.createImageData(l, h); gl.readPixels(0, 0, l, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  for (let j = 0; j < h; j++) im.data.set(px.subarray((h - 1 - j) * l * 4, (h - j) * l * 4), j * l * 4);
+  for (let k = 3; k < px.length; k += 4) { const a = im.data[k]; if (a && a < 255) for (let q = 1; q < 4; q++) im.data[k - q] = Math.min(255, im.data[k - q] * 255 / a); }
+  coin.putImageData(im, 0, 0);
+  rendu.setScissorTest(false); rendu.setViewport(0, 0, taille.x, taille.y); return coin.canvas.toDataURL(type, qualite);
+}
+
 /** Rend les octets du modèle. avance(k) suit l'arrivée, de 0 à 1. Trois essais, puis l'erreur remonte au jeu. */
 export async function cherche(url, avance) {
   for (let essai = 0; ; essai++) {
