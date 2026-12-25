@@ -155,3 +155,33 @@ def matty3():
     C.yeux(.085, 1.19, .043, .052, ('#1d3f9e', '#2f9bf0', '#a8fff0'), penche=11, coin=.3, regard=.35, lourd=.48, peau='#8ccaff')
     C.bouche(1.107, .026, .5, .5, forme='museau', trait=.0038, z=.765, prof=.05)
     return C
+from creatures_leiwchen import Cordon
+def matty4():
+    """Dodécamat, le gardien des formes : le poil de neige, des cristaux du violet au blanc cerclés d'or, deux ailes de cristal, et les cinq solides réguliers ; le dodécaèdre d'or flotte sur sa tête"""
+    C = matty3(); C.taille = 1.42; C.garde = .19; neige = hexa('#fdfcff')
+    def poil(c):                                # le bleu clair devient neige, le bleu profond devient violet
+        def f(p): x = couleur(c, p); y = np.clip((x @ np.array([.3, .59, .11]) - .34) / .3, 0, 1)[..., None]; return hexa('#5a48c8') * (1 - y) * .6 + x * (1 - y) * .4 + (neige * .82 + x * .18) * y
+        return f
+    for z in C.chair: z.c = poil(z.c)
+    G = [hexa(c) for c in ('#3b1f9e', '#5b4fe0', '#5aa8ff', '#a8f4ff', '#ffffff')]
+    def prisme(c):
+        def f(p): x = couleur(c, p); t = np.clip((x @ np.array([.3, .59, .11]) - .12) / .8, 0, .9999) * 4; i = t.astype(int); k = (t - i)[..., None]; g = np.stack(G); return g[i] * (1 - k) + g[i + 1] * k
+        return f
+    C.facettes = [x for x in C.facettes if not str(x.os).startswith('orbite')]
+    for x in C.facettes: x.c = [prisme(c) for c in x.c] if isinstance(x.c, (list, tuple)) else prisme(x.c); x.bord = '#ffd97a' if x.os in ('torse', 'cou') else x.bord
+    for s, n in S2:                             # les ailes : deux éventails de grands cristaux plats
+        A = 'aile' + n; C.os(A, (s * .17, .78, .02), 'torse')
+        for i, (a, l, r) in enumerate(((82, .5, .062), (60, .66, .072), (38, .7, .074), (16, .6, .068), (-6, .44, .058))):
+            t = np.radians(a); d = U_((s * np.cos(t) * .95, np.sin(t), -.42)); o = V(s * .16, .76, .0) + d * .06 + V(0, 0, -.022 * i)
+            x = cristal(o, d, l, r, ('#6a4fe8', '#7fc4ff', '#f6fdff'), A, 6, .45, '#ffffff', .52, .4); x.bord = '#ffd97a'; C.facettes.append(x)
+            if i < 4: t = np.radians(a - 11); d = U_((s * np.cos(t) * .95, np.sin(t), -.3)); x = cristal(V(s * .17, .76, .03 - .02 * i), d, l * .52, r * .72, ('#b9a4ff', '#ffd9f4', '#ffffff'), A, 6, .45, '#ffffff', .52, .4); C.facettes.append(x)
+    # derrière la tête, un cadre d'or à douze côtés : autant que le dodécaèdre a de faces
+    q = np.radians(np.arange(12) * 30 + 15); P = V(0, 1.24, .2) + .3 * (np.cos(q)[:, None] * V(1, 0, 0) + np.sin(q)[:, None] * U_((0, 1, -.15)))
+    for k in range(12): C.lueurs.append(Cordon([P[k], P[(k + 1) % 12]], .0115, ('#ffd24a', '#fff0a8'), 'tete')); C.facettes.append(solide('octaedre', tuple(P[k]), .026, ('#ffffff', '#d8fbff', '#ffe9a0'), 'tete', '#ffd97a'))
+    # le dodécaèdre d'or, au-dessus du front
+    C.facettes.append(solide('dodecaedre', (0, 1.47, .4), .088, ('#ffc53d', '#ffd766', '#ffb32e', '#ffe89a'), 'tete', '#fffbe0', (12, 20, 0)))
+    # les cinq solides réguliers font la ronde
+    for i, (g, t, cs) in enumerate((('tetraedre', .1, ('#ff7a6b', '#ff9a8c', '#f0584a')), ('cube', .088, ('#57c96b', '#7fe08f', '#3da952')), ('octaedre', .082, ('#a98bff', '#c7b2ff', '#8c66f0')), ('dodecaedre', .09, ('#ffc53d', '#ffe08a', '#ffae1c')), ('icosaedre', .09, ('#3fc0ff', '#8fe0ff', '#1f98e0')))):
+        a = i * 2 * np.pi / 5 + .5; o = next(p for m, p, _ in C._os if m == f'orbite{i + 1}'); C.facettes.append(solide(g, tuple(o), t, cs, f'orbite{i + 1}'))
+    C.yeux(.085, 1.19, .043, .052, ('#3b1f9e', '#7a5cff', '#ffd97a'), penche=11, coin=.3, regard=.35, lourd=.48, peau='#d9ddff')
+    return C

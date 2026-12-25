@@ -151,6 +151,7 @@ def cristal(o, d, l, r, cs, os, n=6, pointe=.35, bord='#ffffff', tour=0., plat=1
     P = an(0, r * .72) + an(l * (1 - pointe), r) + [o + d * l]; cc = [hexa(c) for c in cs]; c = lambda p: (lambda t: cc[0] * (1 - t) + cc[-1] * t)(np.clip(((p - o) @ d) / l, 0, 1)[..., None]); return Facettes(enveloppe(P), c, os, o + d * l * .5, bord, .14)
 def solide(genre, o, r, cs, os, bord='#ffffff', deg=(20, 30, 0)):
     g = (1 + 5 ** .5) / 2; P = {'cube': [(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)], 'octaedre': [(0, 0, s * 1.25) for s in (-1, 1)] + [(s, 0, 0) for s in (-1, 1)] + [(0, s, 0) for s in (-1, 1)], 'tetraedre': [(1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1)],
+        'dodecaedre': [(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)] + [q for a in (-g, g) for b in (-1 / g, 1 / g) for q in ((0, b, a), (b, a, 0), (a, 0, b))],
         'icosaedre': [q for a in (-1, 1) for b in (-g, g) for q in ((0, a, b), (a, b, 0), (b, 0, a))]}[genre]
     P = np.array(P, float); P = P / L(P).max() * r
     for ax, d in zip('xyz', deg): P = tourne(P, ax, d)

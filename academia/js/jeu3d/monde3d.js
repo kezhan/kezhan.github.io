@@ -132,7 +132,7 @@ class Vivant {     // a character: it goes where its drawing goes, and turns tow
   constructor(o, cle, creer){
     this.o = o; this.cle = cle; this.g = new THREE.Group(); this.cap = {bas: 0, haut: Math.PI, gauche: -Math.PI / 2, droite: Math.PI / 2}[o.dir] || 0; this.vise = this.cap; this.p = null; this.porte = null; this.mvt = 0;
     this.attente = new Dessin(o); this.g2 = this.attente.g;      // its drawing, until its model is there (or if it never comes)
-    creer(cle).then(m => { if (this.mort || !m) return; this.m = teinter(m, o.hd); marquer(m.objet, o); this.famille = (/^([a-z]+)[123]$/.exec(cle) || [])[1]; this.habiller(); ombrer(m.objet, false); this.g.add(m.objet); this.g2.visible = false; }, () => {});
+    creer(cle).then(m => { if (this.mort || !m) return; this.m = teinter(m, o.hd); marquer(m.objet, o); this.famille = (/^([a-z]+)[1-4]$/.exec(cle) || [])[1]; this.habiller(); ombrer(m.objet, false); this.g.add(m.objet); this.g2.visible = false; }, () => {});
   }
   // what the child bought for it, changed at the shop or not
   habiller(){ const id = this.famille && HABITS ? accessoirePorte(this.famille) : null; if (id !== this.porte) { this.porte = id; HABITS.habiller(this.m, this.cle, id); } }

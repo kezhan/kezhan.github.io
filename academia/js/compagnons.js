@@ -1,9 +1,9 @@
 /* Académia : les familles de compagnons (une par matière, trois stades, noms du document de conception)
    et les régions du village. Leurs dessins : assets/hd/creatures ; on libère un compagnon d'une Ombre. */
 const FAMILLES = {
-  matty:    {matiere: "maths", noms: ["Matty", "Calculor", "Titan-Maths"], element: "géométrie",
+  matty:    {matiere: "maths", noms: ["Matty", "Calculor", "Titan-Maths", "Dodécamat"], element: "géométrie",
              couleurs: ["#4FA3F7", "#2C6FC9", "#C9E8FF"], attaques: ["Coup de cube", "Pluie de nombres", "Tempête fractale"],
-             nouvelles: ["Bras géométriques", "Colosse d'énergie"],
+             nouvelles: ["Bras géométriques", "Colosse d'énergie", "Ronde des solides"],
              desc: "Un petit golem cubique, joyeux et malin."},
   plumix:   {matiere: "anglais", noms: ["Plumix", "Plumator", "Plumo-Céleste", "Plumoon"], element: "vent",
              couleurs: ["#9B6BF2", "#6A3FC4", "#FFD45C"], attaques: ["Bourrasque", "Plumes filantes", "Vol céleste"],
@@ -46,7 +46,8 @@ function attaquesDe(c, st = stade(c)){
 }
 // ce que veut dire le nom d'une forme : dit à l'évolution et dans sa fiche (js/evolution.js, js/equipe.js)
 const NOMS_DITS = {leiwchen4: "Sonneléiw, c'est le lion du soleil, en luxembourgeois.",
-  plumix4: "Dans Plumoon, il y a « moon » : la lune, en anglais."};
+  plumix4: "Dans Plumoon, il y a « moon » : la lune, en anglais.",
+  matty4: "Dans Dodécamat, il y a « dodéca » : douze ! Le dodécaèdre a douze faces."};
 const pvMax = c => 24 + 4 * c.niveau;
 const force = c => 6 + c.niveau;
 // XP needed to go from level n to n+1: quick at first, slower later
