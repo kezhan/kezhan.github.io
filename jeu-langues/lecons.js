@@ -2,7 +2,7 @@
 // Chaque mot est rangé dans une boîte de 0 à 6 : juste, il monte et revient plus tard ; faux, il redescend et revient demain.
 (function (r) {
   'use strict';
-  if (typeof module !== 'undefined' && module.exports) require('./vraies.js');
+  if (typeof module !== 'undefined' && module.exports) { require('./vraies.js'); require('./histoires.js'); }
   var D = typeof module !== 'undefined' && module.exports ? require('./donnees.js') : r.Cours, M = D.MOTS, L = {};
   var DELAI = [0, 1, 2, 4, 8, 16, 30], LETTRES = 'ABCDEFGHIJ', ABSTRAITS = { salut: 1, parler: 1, jours: 1 };
   L.LANGUES = { lb: { nom: 'luxembourgeois', titre: 'Lëtzebuergesch', salut: 'Moien !', code: 'lb-LU', ami: 'leiwchen' }, de: { nom: 'allemand', titre: 'Deutsch', salut: 'Hallo !', code: 'de-DE', ami: 'barli' }, en: { nom: 'anglais', titre: 'English', salut: 'Hello !', code: 'en-GB', ami: 'plumix' }, zh: { nom: 'chinois', titre: '中文', salut: '你好！', code: 'zh-CN', ami: 'long' } };
@@ -102,6 +102,17 @@
   var lecon = L.lecon; L.lecon = function (l, c, p, d, mots, dus, h) {
     var s = lecon(l, c, p, d, mots, dus, h), v = l === 'lb' && !c.verbe && c.genre !== 'phrases' ? melange(L.vraiesDe(L.contenu(c, p), d), h).slice(0, d < 6.5 ? 1 : 2).map(function (x) { return L.vraie(x, d, h); }) : [];
     if (v.length) s.splice.apply(s, [s.length && s[s.length - 1].t === 'parle' ? s.length - 1 : s.length, 0].concat(v)); return s;
+  };
+  // ---- les petites histoires (histoires.js) : on l'écoute image par image, on reconnaît ses phrases, puis on répond à des questions
+  L.histoires = function (l) { return (D.HISTOIRES || {})[l] || []; };
+  L.pages = function (l, H) { return H.ph.map(function (x) { var i = x.indexOf(' '); return i < 0 ? { id: x, e: D.PHRASES[x].e } : { id: x.slice(0, i), e: x.slice(i + 1) }; }); };
+  L.histoire = function (l, H, d, h) {
+    var P = L.pages(l, H), s = P.map(function (p, i) { return { t: 'page', id: p.id, e: p.e, n: i + 1, sur: P.length, cache: d >= 8 }; });
+    melange(P, h).slice(0, d < 6.5 ? 3 : 2).forEach(function (p) { s.push({ t: 'scenes', id: p.id, e: p.e, choix: melange([p].concat(melange(P.filter(function (x) { return x !== p; }), h).slice(0, d < 5 ? 1 : 2)), h), bon: p.id }); });
+    melange(H.q, h).slice(0, d < 5 ? 2 : d < 8 ? 3 : 4).forEach(function (q) { s.push({ t: 'compris', q: q[0], choix: melange([q[1]].concat(melange(q.slice(2), h).slice(0, d < 5 ? 1 : 2)), h), bon: q[1] }); });
+    // les plus avancés réécrivent une phrase de l'histoire
+    if (d >= 7 && l !== 'lb') s.push(L.questionPhrase(P[Math.floor(h() * P.length)].id, l, d, h));
+    return s;
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = L; else r.Lecons = L;
 })(typeof window !== 'undefined' ? window : globalThis);

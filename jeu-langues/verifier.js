@@ -24,6 +24,13 @@ Object.keys(VR).forEach(function (v) {
   if (/\d/.test(p[2])) ok(c && { '+': +c[1] + +c[3], '−': c[1] - c[3], '×': c[1] * c[3], '÷': c[1] / c[3] }[c[2]] === +c[4], 'calcul : ' + p[2]); else ok(/^[A-ZÀÉÊ].*[.!?]$/.test(p[2]), 'français : ' + p[2]);
 });
 fs.readdirSync(path.join(__dirname, 'audio/lod')).forEach(function (f) { ok(VR[f.slice(0, -4)], 'son en trop : ' + f); });
+// ---- les petites histoires : des phrases qui existent et qui sonnent, des images toutes différentes, une seule bonne réponse
+LG.forEach(function (l) { ok(L.histoires(l).length >= 8, 'histoires ' + l); L.histoires(l).forEach(function (H) {
+  var P = L.pages(l, H), ou = l + ' ' + H.id; ok(P.length >= 4 && H.q.length >= 3, 'histoire courte ' + ou); ok(new Set(P.map(function (p) { return p.e; })).size === P.length, 'deux images pareilles : ' + ou);
+  P.forEach(function (p) { ok(l === 'lb' ? VR[p.id] : D.PHRASES[p.id], 'phrase inconnue ' + ou + p.id); ok(la('audio/' + (l === 'lb' ? 'lod' : l) + '/' + p.id + '.mp3'), 'son ' + ou + p.id); });
+  H.q.forEach(function (q) { ok(q.length === 4 && /\?$/.test(q[0]) && new Set(q).size === 4 && q.slice(1).every(function (x) { return / /.test(x); }), 'question ' + ou + q[0]); });
+  [3, 5, 7, 9, 12].forEach(function (d) { L.histoire(l, H, d, h).forEach(function (q) { if (!q.choix) return; var c = q.choix.map(function (x) { return x.id || x; }); ok(c.length === (d < 5 ? 2 : 3) && new Set(c).size === c.length && c.indexOf(q.bon) >= 0, 'choix ' + ou + ' ' + c); }); });
+}); });
 // ---- des leçons de tous les niveaux, avec toutes les boîtes : toujours une seule bonne réponse, jamais deux fois le même son ou la même image
 var vus = {};
 LG.forEach(function (l) { D.CHAPITRES.forEach(function (c) { L.parties(c).forEach(function (p) { [3, 4.5, 5.5, 6.5, 8, 9.5, 12].forEach(function (d) { [0, 1, 3, 6].forEach(function (b) {

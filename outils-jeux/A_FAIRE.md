@@ -34,7 +34,7 @@ Trois créatures menées jusqu'au bout d'abord (Léiwchen, Bärli, Plumix), vues
 
 ## 3. L'école des langues
 - [x] 25 décembre : 114 vraies phrases de lod.lu, dites par ses voix (`jeu-langues/outils/phrases_lod.json`, puis `phrases_lod.js`) : reconnaître un mot, comprendre la phrase, entendre un calcul ; une leçon « De vraies phrases » sur le chemin
-- [ ] Ajouter de petites histoires à écouter, puis des questions
+- [x] 25 décembre : petites histoires à écouter, puis des questions (`jeu-langues/histoires.js`) : 8 pour le luxembourgeois avec les vraies phrases de lod.lu, 8 pour l'allemand, l'anglais et le chinois avec les phrases du cours
 - [ ] Les amis en 3D, avec leurs mouvements, dans la leçon et l'évolution
 - [ ] Faire réécouter les 30 sons chinois de synthèse par quelqu'un qui parle chinois
 
