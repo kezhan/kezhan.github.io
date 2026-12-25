@@ -149,14 +149,16 @@ export async function creerCreature(cle){
   const A = {}, B = {}, regard = new THREE.Vector2();
   // une valeur de la pose : elle glisse vers sa cible, jamais d'à-coup
   const va = (n, v) => { B[n] = v; if (!(n in A)) A[n] = v; };
-  function jouer(g){
+  let coup = {style: "", duree: DUREE.attaque, lance: .5};      // l'attaque : la manière de la famille, sa durée, quand elle porte (js/jeu/gestes_combat.js)
+  function jouer(g, A){
+    if (g === "attaque") coup = {style: "", duree: DUREE.attaque, lance: .5, ...A};
     if (g !== "marche" && g !== "parle" && g !== "fatigue" && g !== "console" && !DUREE[g]) g = "repos";
     if (g === geste && !DUREE[g]) return;
     fond = g === "console" || g === "joie" && geste === "console" ? "console" : "repos"; geste = g; tg = 0; calme = calme3D();
   }
   function temps(dt){
     dt = Math.min(dt, .05); t += dt; tg += dt; clin -= dt; tic -= dt; regardT -= dt; horloge.value = performance.now() / 1000;
-    if (DUREE[geste] && tg >= DUREE[geste]){ geste = fond; tg = 0; }      // la joie d'une créature consolée la laisse consolée
+    if (DUREE[geste] && tg >= (geste === "attaque" ? coup.duree : DUREE[geste])){ geste = fond; tg = 0; }      // la joie d'une créature consolée la laisse consolée
     if (clin < -.17) clin = Math.random() < .18 ? .12 : 1.8 + Math.random() * 3.6;
     if (tic < -.35){ tic = 1.5 + Math.random() * 4; cote = -cote; }
     if (regardT < 0){ regardT = .8 + Math.random() * 2.6; regard.set(geste === "repos" ? (Math.random() - .5) * .26 : 0, (Math.random() - .5) * .1); }
@@ -182,8 +184,18 @@ export async function creerCreature(cle){
     } else if (geste === "touche"){
       const v = tg / DUREE.touche, f = (1 - v) * (1 - v); z = -s(Math.min(1, v * 1.5) * PI) * .12 * k; ec = 1 - f * .12 * k; B.tangage = -.14 * (1 - v) * k; B.roulis = s(tg * 40) * .06 * f * k; B.tx = .2 * (1 - v); B.ty = s(tg * 34) * .12 * f; P.avG = P.avD = [-.25 * f, .1]; P.arG = P.arD = [-.2 * f, .1];
       haut = 1; bas = .3; bouche = "ronde"; B.q = -.25; B.or = -.4; ampQ = 0;
+    } else if (geste === "attaque" && coup.style){
+      // la préparation monte jusqu'au coup, le coup retombe : chaque famille a la sienne, os par os
+      const v = tg / coup.duree, l = coup.lance, p = v < l ? s(v / l * PI / 2) : 0, f = v < l ? 0 : Math.max(0, 1 - (v - l) / (1 - l) * 1.5), bat = s(tg * 26), pattes = (av, ar) => { P.avG = P.avD = av; P.arG = P.arD = ar; };
+      haut = p * .3; bouche = f > .1 ? "ouverte" : "fermee"; B.q = .4; B.ty = 0; B.or = -.35 * p + .2 * f; w = 12;
+      if (coup.style === "lance"){ const g = Math.max(0, s(v * PI * 3)); B.tangage = (-.42 * p + .14 * f) * k; P.avG = [-1.45 * g * k, .8 * g]; P.avD = [-1.45 * (1 - g) * p * k, .8 * (1 - g) * p]; P.arG = P.arD = [.1 * p, .25 * p]; B.tx = -.1 * p + .16 * f; }
+      else if (coup.style === "vol"){ B.aile = 1.1; w = v < l ? 24 : 15; pattes([.45, .8], [.6, .5]); B.tangage = (-.25 * p + .3 * f) * k; B.tx = -.22 * p + .1 * f; ampQ = .35 * k; }
+      else if (coup.style === "pietine"){ B.tangage = (-.5 * p + .22 * f) * k; pattes([-1.25 * p - .1 * f, .95 * p], [.12 * p, .3 * p + .25 * f]); B.tx = -.15 * p + .24 * f; ec = 1 - .07 * f * k; B.roulis = bat * .04 * f * k; }
+      else if (coup.style === "rugit"){ B.tx = -.42 * p + .16 * f; B.tangage = (-.16 * p + .08 * f) * k; B.tz = bat * .07 * f * k; ec = 1 + (.07 * p) * k; pattes([-.2 * p - .55 * f, .2 * f], [.2 * f, .1]); B.q = .75; ampQ = .5 * k; B.or = .25 * p; haut = f * .5; }
+      else if (coup.style === "rue"){ const g = s(tg * 17); P.avG = [g * .8 * p - .9 * f, .5 * p]; P.avD = [-g * .8 * p - .9 * f, .5 * p]; P.arG = [-g * .7 * p + 1.25 * f, .4 * p]; P.arD = [g * .7 * p + 1.25 * f, .4 * p]; B.tangage = (-.22 * p + .34 * f) * k; B.tx = -.12 * p; }
+      else { pattes([-.55 * p - .3 * f, .15], [.5 * p + .3 * f, .1]); P.avG = [.4 * p, .2]; B.q = .85; ampQ = .7 * k; w = 20; B.tz = s(tg * 13) * .16 * k; B.aile = .6; B.h = f; }
     } else if (geste === "attaque"){
-      const v = tg / DUREE.attaque, a = v < .3 ? -s(v / .3 * PI / 2) : v < .5 ? -1 + (v - .3) / .2 * 2 : 1 - (v - .5) / .5, h = v > .3 && v < .7 ? s((v - .3) / .4 * PI) : 0;
+      const v = tg / coup.duree, a = v < .3 ? -s(v / .3 * PI / 2) : v < .5 ? -1 + (v - .3) / .2 * 2 : 1 - (v - .5) / .5, h = v > .3 && v < .7 ? s((v - .3) / .4 * PI) : 0;
       z = (a < 0 ? a * .1 : a * .34) * k; y = h * .14 * k - (a < 0 ? -a * .02 : 0); ec = a < 0 ? 1 + a * .08 * k : 1; B.tangage = (a < 0 ? -a * .16 : -h * .2) * k; B.tx = a < 0 ? -.12 : .1; B.ty = 0;
       P.avG = P.avD = a < 0 ? [-.12, .3] : [-1.05 * h, .35 * h]; P.arG = P.arD = a < 0 ? [-.15, .3] : [.75 * h, .1]; haut = .22; B.q = .35; w = 14; B.or = -.3; B.aile = .6; bouche = a > 0 ? "ouverte" : "fermee";
     } else if (geste === "fatigue"){

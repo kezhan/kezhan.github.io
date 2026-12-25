@@ -33,7 +33,7 @@ async function lancerCombat(regionId, boss, vue0 = null){
   c.charge = Math.min(COMBO_PLEIN, c.charge || 0);
   const bilan = {region: regionId, boss, gagne: false, fuite: false, xp: 0, bonnes: 0, total: 0, revanches: 0, defis: 0, etincelles: 0,
     espece: o.espece, nom: o.nom, brillante: o.brillante};
-  let toursOmbre = 0, tours = 0, phase2 = false, superDit = false, apresErreur = false, revancheDite = false, glisseDite = false;
+  let toursOmbre = 0, tours = 0, phase2 = false, superDit = false, apresErreur = false, revancheDite = false, glisseDite = false, coupsPortes = 0, coupsRecus = 0;
   montrer("combat");
   const moi = ++combatEnCours, abandon = () => moi !== combatEnCours;
   if (typeof jouerAmbiance === "function") jouerAmbiance(boss ? "boss" : "combat");
@@ -122,11 +122,11 @@ async function lancerCombat(regionId, boss, vue0 = null){
   };
   const sup = superEfficace(c, region);
   // the companion's blow: n right answers' worth (never more than what is left)
-  const frapper = async (n, type = "", ultime = false) => {
+  const frapper = async (n, type = "", ultime = false, elan = null) => {
     const d = Math.min(o.pv, n * o.coup), crit = type === "critique";
     sfx.coup(); if (crit) sfx.critique();
     if (typeof jouerSon === "function") jouerSon(crit ? "critique" : "coup");
-    await vue.frappe({degats: d, type, ultime});
+    await vue.frappe({degats: d, type, ultime, elan});
     o.pv -= d; vue.maj();
     if (crit) bilan.xp += 4;
     if (sup) bilan.xp += 3;
@@ -188,6 +188,8 @@ async function lancerCombat(regionId, boss, vue0 = null){
       }
       cacher();
       if (justes === 3) {                  // the ultimate attack: a fatal blow for an Ombre, three right answers for a boss
+        await vue.tenir("charge", {petit});   // the child charges it
+        if (abandon()) return;
         await vue.ultime(A[2]);
         await frapper(boss ? 3 : o.coups, "critique", true); bilan.xp += 25;
         gagner(2, vue.ou("lui"));
@@ -215,7 +217,14 @@ async function lancerCombat(regionId, boss, vue0 = null){
         if (glisse) {
           await vue.glisse();
           if (!glisseDite) { glisseDite = true; await messageCombat(`⚡ ${A[0]} glisse sur elle : choisis 💥 ${A[1]} !`, 1800, 4500); }
-        } else await frapper(1, crit ? "critique" : choix.action === "massive" || q.defi ? "fort" : "");
+        } else {
+          // from time to time (the second blow, then one in three), the child holds the move: a fine one is a stronger
+          // show and one étincelle more, never a shorter fight
+          const tenu = coupsPortes++ % 3 === 1 ? await vue.tenir("frappe", {petit}) : {note: 0};
+          if (abandon()) return;
+          if (tenu.note === 3) gagner(1, vue.ou("moi"));
+          await frapper(1, crit ? "critique" : choix.action === "massive" || q.defi || tenu.note > 1 ? "fort" : "", false, tenu.elan);
+        }
       } else await vue.rate();             // a mistake: the right answer was shown, the attack misses
     }
     if (abandon()) return;
@@ -231,6 +240,11 @@ async function lancerCombat(regionId, boss, vue0 = null){
       const depuis = r.juste ? ouJuste() : null;
       cacher(); noter(q, r.juste); charger(r.juste);
       if (r.juste) { bilan.bonnes++; bilan.xp += 4; gagner(ETINCELLES_JUSTE, depuis); sfx.bouclier(); await vue.esquive(); continue; }
+    }
+    if (coupsRecus++ % 2 === 0) {          // every other blow, the companion can jump over it
+      const saut = await vue.tenir("saute", {petit});
+      if (abandon()) return;
+      if (saut.note === 3) { sfx.bouclier(); await vue.esquive(); continue; }
     }
     sfx.coup(); if (typeof jouerSon === "function") jouerSon("coup");
     await vue.coupOmbre(o.force);

@@ -20,13 +20,15 @@ function spectacle(S, vue, c, o, region){
       if (o.boss) { bandeauBoss(o, region); if (typeof jouerSon === "function") jouerSon("rencontre"); }   // the chief lands
       await fini;
     },
-    async frappe({degats, type = "", ultime = false}){
+    tenir: (genre, options) => tenirGeste(S, genre, c, options),   // js/jeu/gestes_combat.js: the child holds the move
+    async frappe({degats, type = "", ultime = false, elan = null}){
       const s = S(); if (!s) return;
       const fort = type === "fort" || type === "critique" || ultime;
-      const vol = anim("moi", "attaque");
-      const duree = s.attaqueFamille(c.famille, fort, ultime);   // the spray flies to the Ombre
-      await (calme() ? vol : wait(Math.max(170, duree - 60)));
+      const G = s.geste("moi", c.famille, fort, elan), vol = G.fin;   // js/jeu/gestes_combat.js: the family's own move
+      if (!elan) setTimeout(() => { if (S() === s) s.attaqueFamille(c.famille, fort, ultime); }, TEST ? 0 : G.lance);   // its spray flies to the Ombre
+      await (calme() ? vol : wait(G.choc));
       if (!S()) return;
+      if (fort || elan) s.serrer(ultime ? 1.8 : 1);
       s.effet("lui", type === "critique" ? "critique" : fort ? "coup_fort" : "coup", ultime ? 1.3 : 1);
       s.texte("lui", "−" + degats, type === "critique" ? "#FFD45C" : "#FFFFFF", type === "critique" ? 1.3 : fort ? 1.15 : 1);
       if (type === "critique" && !calme()) etincellesCanvas(s, "lui");
@@ -63,14 +65,18 @@ function spectacle(S, vue, c, o, region){
     },
     async coupOmbre(n){
       const s = S(); if (!s) return;
-      await anim("lui", "attaque");
+      const G = s.geste("lui", "ombre");
+      await (calme() ? G.fin : wait(G.choc));
       if (!S()) return;
       s.effet("moi", "recu"); s.texte("moi", "−" + n);
       await anim("moi", "touche");
     },
     async esquive(){
       const s = S(); if (!s) return;
+      s.geste("lui", "ombre"); await wait(calme() ? 0 : 330);   // it dives, the companion is already in the air
+      if (!S()) return;
       s.effet("moi", "esquive"); s.texte("moi", "Esquivé !", "#BDF2CF", .8);
+      if (!calme()) anim("moi", "saut");
       await wait(700);
     },
     async phase2(){ $("etatLui").classList.add("fache"); const s = S(); if (s) await s.phase2(); },

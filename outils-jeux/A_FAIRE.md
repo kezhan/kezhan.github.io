@@ -3,17 +3,19 @@
 Une séance prend la première ligne non cochée, la finit, la vérifie, la publie, la coche. Une seule à la fois.
 Pause et reprise : la session de coordination, ou l'auteur du site, le dit ; en pause, on ne commence rien.
 
-## 1. Créatures d'Académia (demandé le 25 décembre)
+## 1. Combats d'Académia (demandé le 25 décembre)
+- [x] Un geste animé par attaque : élan, coup, impact, retour, avec un effet propre à l'élément
+- [x] De temps en temps, l'enfant contrôle le geste : viser, toucher au bon moment, tracer une forme, charger l'énergie. Jamais bloquant, toujours possible sans
+- [ ] Vérifier la fluidité sur téléphone et tablette, et le mouvement réduit
+
+## 2. Créatures d'Académia (demandé le 25 décembre)
+Trois créatures menées jusqu'au bout d'abord (Léiwchen, Bärli, Plumix), vues sur téléphone, puis les autres par petits lots. Le jeu reste fluide.
+
 - [ ] Matière plus fine : poils, plumes, écailles, pierre, avec du relief et des reflets, sur les 18 compagnons (`outils3d/creatures*.py`, `js/jeu3d/creatures3d.js`)
 - [ ] Petits mouvements vivants au repos : respiration, clignements, oreilles, queue, regard qui suit, reniflement, étirement ; propres à chaque famille
 - [ ] Mêmes détails pour les Ombres et les six chefs
 - [ ] Le dragon chinois (`creatures_long.py`) comme septième compagnon d'Académia, avec ses quatre formes
 - [ ] Une quatrième forme pour les six autres familles
-
-## 2. Combats d'Académia (demandé le 25 décembre)
-- [ ] Un geste animé par attaque : élan, coup, impact, retour, avec un effet propre à l'élément
-- [ ] De temps en temps, l'enfant contrôle le geste : viser, toucher au bon moment, tracer une forme, charger l'énergie. Jamais bloquant, toujours possible sans
-- [ ] Vérifier la fluidité sur téléphone et tablette, et le mouvement réduit
 
 ## 3. L'école des langues
 - [ ] Vraies phrases enregistrées de lod.lu pour le luxembourgeois (courtes, choisies et traduites une à une)
@@ -26,3 +28,10 @@ Pause et reprise : la session de coordination, ou l'auteur du site, le dit ; en 
 - [ ] Plus de petits films animés d'explication
 - [ ] Une place sur l'île en 3D pour L'école des langues
 - [ ] Vers l'application : polices rangées dans le site, voix du système (`univers/APPLICATION.md`)
+
+## Fait
+- [x] 25 décembre : combats d'Académia, un geste animé par famille en deux forces (2D et 3D), et quatre moments tenus par l'enfant (guider, tendre, charger, sauter)
+- [x] 25 décembre : le chinois dans L'école des langues, avec un dragon à quatre formes puis légendaire ; des évolutions pour les quatre amis
+
+## Questions pour l'auteur
+(aucune)

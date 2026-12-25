@@ -56,7 +56,7 @@ class SceneCombat extends Phaser.Scene {
   // there yet (slow network) is waited for, the creature stays invisible meanwhile (js/jeu/sprites_hd.js, quandAtlas)
   creature(cle, vue, p, hauteur, largeur){
     const s = this.add.sprite(p.x, p.y + p.ry * .35, "__DEFAULT").setOrigin(.5, 1).setDepth(5);
-    s.base = 1; s.hd = cle; s.vue = vue;
+    s.base = 1; s.hd = cle; s.tour = 0; s.vue = vue;
     const ombre = this.add.graphics().setDepth(4);
     quandAtlas(this, cle, () => {
       if (!s.active) return;
@@ -109,6 +109,7 @@ class SceneCombat extends Phaser.Scene {
         T({x: b.x + 6 * r, duration: 50, yoyo: true, repeat: 3});
       }
       else if (nom === "esquive") T({x: b.x + 70 * r * (cible === "lui" ? 1 : -1), duration: 150, yoyo: true, hold: 120, ease: "Quad.easeOut"});
+      else if (nom === "saut") T({y: b.y - s.displayHeight * .75, x: b.x - 26 * r, duration: 260, yoyo: true, hold: 60, ease: "Quad.easeOut"});
       else if (nom === "joie") T({y: b.y - 28 * r, duration: 200, yoyo: true, repeat: 1, ease: "Quad.easeOut"});
       else if (nom === "ko" && cible === "lui") {   // the Ombre is consoled: it smiles, sparkles and floats away
         if (s.souffle) s.souffle.stop();
