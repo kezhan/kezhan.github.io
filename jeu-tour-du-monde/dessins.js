@@ -217,6 +217,44 @@ window.DESSINS = (() => {
       <rect x="6" y="22" width="88" height="60" rx="6" fill="none" stroke="#2f6fd0" stroke-width="5" stroke-dasharray="9 9" stroke-dashoffset="9"/>
       <rect x="68" y="30" width="18" height="22" rx="2" fill="#2f9e6e"/><path d="${etoile(77, 41, 6, 2.6, 5)}" fill="#f6c85f"/>
       <path d="M50 74c-10-7-14-12-14-17a7 7 0 0 1 14-3 7 7 0 0 1 14 3c0 5-4 10-14 17z" fill="#d8443a"/>`),
+    // le grand tour (grands.js)
+    chaussure: svg(`
+      <path d="M12 20h76v60H12z" fill="#7fb6ff"/><path d="M50 20v60M12 46h76" stroke="#fff" stroke-width="5"/><path d="M8 80h84v9H8z" fill="#8a5a2b"/>
+      <path d="M34 42h22v18c4 6 22 5 22 14v7H34z" fill="#d8443a"/><path d="M32 38h26v9H32z" fill="#fff"/><path d="M34 76h44v6H34z" fill="#7a2a22"/>
+      <rect x="38" y="24" width="13" height="16" rx="2" fill="#f6c85f"/><path d="M44.5 24v14M38 31h13" stroke="#2f9e6e" stroke-width="3"/>`),
+    tajine: svg(`
+      <path d="M50 16c6 0 7 7 3 10 4 14 14 26 29 34H18c15-8 25-20 29-34-4-3-3-10 3-10z" fill="#e2783b"/><path d="M27 54c8-5 14-10 18-17M73 54c-8-5-14-10-18-17" stroke="#ffe0b8" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M12 60h76c0 14-14 22-38 22S12 74 12 60z" fill="#c25a26"/><path d="M22 68l6 6 6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6" stroke="#ffe0b8" stroke-width="3" fill="none" stroke-linejoin="round"/>`),
+    bol: svg(`
+      <path d="M18 50c4-22 60-22 64 0z" fill="#e8582c"/><g fill="#ffd9a0"><circle cx="36" cy="42" r="3"/><circle cx="50" cy="37" r="3"/><circle cx="63" cy="43" r="3"/><circle cx="44" cy="46" r="3"/><circle cx="57" cy="47" r="3"/></g><path d="M47 33c-2-8 4-12 10-12 0 7-4 11-10 12z" fill="#2f9e6e"/>
+      <path d="M12 50h76c0 20-15 34-38 34S12 70 12 50z" fill="#2f86d1"/><path d="M17 61h66" stroke="#fff" stroke-width="4" stroke-dasharray="7 6"/>`),
+    litchi: svg(`
+      <path d="M50 12c-4 10-14 18-18 30M50 12c4 10 14 18 18 30M50 12v40" stroke="#7a5410" stroke-width="4" fill="none"/><path d="M50 14c10-10 26-8 32 2-12 6-24 6-32-2z" fill="#2f9e6e"/>
+      <circle cx="31" cy="54" r="17" fill="#d8443a"/><circle cx="69" cy="54" r="17" fill="#e2566a"/><circle cx="50" cy="72" r="17" fill="#c9304a"/>
+      <g fill="#fff" opacity=".45"><circle cx="26" cy="48" r="2.5"/><circle cx="35" cy="47" r="2.5"/><circle cx="64" cy="48" r="2.5"/><circle cx="73" cy="47" r="2.5"/><circle cx="45" cy="66" r="2.5"/><circle cx="54" cy="66" r="2.5"/><circle cx="50" cy="75" r="2.5"/></g>`),
+    fleurs: svg(`
+      <path d="M20 20c0 40 12 62 30 62s30-22 30-62" stroke="#2f9e6e" stroke-width="4" fill="none"/>
+      <g fill="#f6931f"><circle cx="20" cy="22" r="9"/><circle cx="23" cy="42" r="9"/><circle cx="31" cy="61" r="9"/><circle cx="69" cy="61" r="9"/><circle cx="77" cy="42" r="9"/><circle cx="80" cy="22" r="9"/></g><circle cx="50" cy="78" r="14" fill="#ffd23f"/><circle cx="50" cy="78" r="6" fill="#d8443a"/>
+      <g fill="#ffd23f"><circle cx="20" cy="22" r="4"/><circle cx="23" cy="42" r="4"/><circle cx="31" cy="61" r="4"/><circle cx="69" cy="61" r="4"/><circle cx="77" cy="42" r="4"/><circle cx="80" cy="22" r="4"/></g>`),
+    soupe: svg(`
+      <path d="M36 28c-6-7 6-9 0-17M50 28c-6-7 6-9 0-17M64 28c-6-7 6-9 0-17" stroke="#b9bcc8" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="46" rx="38" ry="12" fill="#ffe9b8"/>
+      <g fill="#fff" stroke="#d9c9a0" stroke-width="2"><ellipse cx="36" cy="44" rx="8" ry="4"/><ellipse cx="54" cy="42" rx="8" ry="4"/><ellipse cx="64" cy="49" rx="8" ry="4"/><ellipse cx="46" cy="51" rx="8" ry="4"/></g>
+      <path d="M12 46c0 26 16 38 38 38s38-12 38-38c-4 8-20 12-38 12s-34-4-38-12z" fill="#3a3f63"/><path d="M36 84h28v6H36z" fill="#2a2e4c"/>`),
+    lune: svg(`
+      <path d="M60 14a32 32 0 1 0 20 46 27 27 0 0 1-20-46z" fill="#ffe08a"/><path d="M10 88c8-14 20-14 28-4 8-16 30-16 36 0 6-6 14-4 18 4z" fill="#2f9e6e"/>
+      <path d="${etoile(80, 24, 7, 3, 5)}" fill="#fff"/><path d="${etoile(20, 24, 5, 2.2, 5)}" fill="#fff"/><path d="${etoile(68, 42, 5, 2.2, 5)}" fill="#fff"/>`),
+    fleur: svg(`
+      <path d="M50 92V54M50 78c-12-2-20-8-24-18 12 0 20 6 24 18zM50 82c12-2 20-8 24-18-12 0-20 6-24 18z" fill="#2f9e6e" stroke="#2f7a50" stroke-width="3"/>
+      <g stroke="#d8443a" stroke-width="4" stroke-linecap="round"><path d="M50 54V14M50 54L32 18M50 54L68 18M50 54L18 30M50 54L82 30M50 54L12 46M50 54L88 46"/></g>
+      <g fill="#ffd23f"><circle cx="50" cy="13" r="4"/><circle cx="31" cy="17" r="4"/><circle cx="69" cy="17" r="4"/><circle cx="17" cy="29" r="4"/><circle cx="83" cy="29" r="4"/><circle cx="12" cy="46" r="4"/><circle cx="88" cy="46" r="4"/></g>`),
+    bonhomme: svg(`
+      <path d="M38 62l-6 28h14l4-20 4 20h14l-6-28z" fill="#2f86d1"/><path d="M34 40h32l4 28H30z" fill="#d8443a"/><path d="M34 42L14 58M66 42l20 16" stroke="#d8443a" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="50" cy="28" r="14" fill="#ffe0b8"/><path d="M30 20h40L62 6H38z" fill="#7a5410"/><circle cx="45" cy="27" r="2.5" fill="#1d2340"/><circle cx="55" cy="27" r="2.5" fill="#1d2340"/><path d="M44 34q6 5 12 0" stroke="#1d2340" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M50 42v24" stroke="#ffd23f" stroke-width="4" stroke-dasharray="4 5"/>`),
+    boule: svg(`
+      <path d="M50 6v84" stroke="#b9bcc8" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="44" r="25" fill="#7fe3ff"/><path d="M27 36l23-14 23 14M27 52l23 14 23-14M26 44h48M50 20v48M36 24v40M64 24v40" stroke="#fff" stroke-width="2.5" fill="none"/>
+      <path d="${etoile(16, 22, 7, 3, 5)}" fill="#ffd23f"/><path d="${etoile(84, 22, 7, 3, 5)}" fill="#ff8fd0"/><path d="${etoile(18, 70, 6, 2.6, 5)}" fill="#ff8fd0"/><path d="${etoile(82, 70, 6, 2.6, 5)}" fill="#ffd23f"/>`),
+    etoile: svg(`
+      <path d="M12 10h76v80H12z" fill="#33418a" stroke="#8a5a2b" stroke-width="6"/><circle cx="50" cy="50" r="30" fill="#ffb35c" opacity=".4"/><path d="${etoile(50, 50, 31, 13, 5)}" fill="#ff8a2a"/><path d="${etoile(50, 50, 17, 7, 5)}" fill="#ffd98a"/>`),
     sapin: svg(`
       <rect x="44" y="80" width="12" height="14" fill="#8a5a2b"/>
       <path d="M50 14l22 28H60l18 22H64l18 20H18l18-20H22l18-22H28z" fill="#2f9e6e"/>
