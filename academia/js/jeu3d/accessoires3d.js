@@ -193,7 +193,7 @@ const TETE = {
 
 /* ---------- la peau d'un modèle, mesurée une fois ---------- */
 const mesures = {};
-function peauDe(creature){ let m = null, y = null, l = null; creature.objet.traverse(o => { if (o.isSkinnedMesh && !o.userData.accessoire){ if (!m) m = o; else l = o; } if (o.isMesh && !y && o.geometry.attributes.oeilUv && !o.isSkinnedMesh && o.material.userData.u) y = o; }); return {m, y, l}; }
+function peauDe(creature){ let m = null, y = null, l = null; creature.objet.traverse(o => { if (o.isSkinnedMesh && !o.userData.accessoire && o.name !== "poil"){ if (!m) m = o; else l = o; } if (o.isMesh && !y && o.geometry.attributes.oeilUv && !o.isSkinnedMesh && o.material.userData.u) y = o; }); return {m, y, l}; }
 function mesurer(creature, cle){
   if (mesures[cle]) return mesures[cle];
   const {m, y, l} = peauDe(creature), noms = m.skeleton.bones.map(b => b.name), os = {}, S = [];

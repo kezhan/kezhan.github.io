@@ -15,6 +15,7 @@
    choses, son habitant, ses hautes herbes et le chemin du retour (js/jeu/quartier_village.js), tenu entier à l'écran. */
 const PAS_MS = 170;
 
+const PAS_4 = [[0, 1], [1, 0], [0, -1], [-1, 0]], PAS_8 = [...PAS_4, [1, 1], [1, -1], [-1, 1], [-1, -1]];
 class Monde extends Phaser.Scene {
   constructor(){ super("monde"); }
   // the high-definition drawings this village needs: hero, villagers, companion, every Ombre, the effects
@@ -118,6 +119,7 @@ class Monde extends Phaser.Scene {
     this.cameras.main.setZoom(z * RATIO);
   }
   toucher(ptr){
+    this.tenu = false; this.doigtSur = null;
     // what each touch did, for the game journal (js/journal.js): « rien » is a drawing the child did not understand
     const note = (q, plus) => { if (typeof noterJournal === "function") noterJournal("village", {x: Math.floor(ptr.worldX / CASE), y: Math.floor(ptr.worldY / CASE), q, l: this.lieu, ...plus}); };   // l: village or ile
     if (dialogueFermable()) fermerDialogue(true);   // the last line of a dialogue: the touch closes it and goes on
@@ -201,9 +203,9 @@ class Monde extends Phaser.Scene {
         while (vu.get(k)) { ch.unshift(k.split(",").map(Number)); k = vu.get(k); }
         return ch;
       }
-      for (const [da, db] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) {
+      for (const [da, db] of this.enBiais() ? PAS_8 : PAS_4) {
         const na = a + da, nb = b + db, k2 = cle(na, nb);
-        if (!vu.has(k2) && this.libre(na, nb)) { vu.set(k2, cle(a, b)); file.push([na, nb]); }
+        if (!vu.has(k2) && this.libre(na, nb) && (!da || !db || this.libre(na, b) && this.libre(a, nb))) { vu.set(k2, cle(a, b)); file.push([na, nb]); }
       }
     }
     return null;
@@ -230,6 +232,25 @@ class Monde extends Phaser.Scene {
     }
     if (!this.enMarche) this.pas();
   }
+  // in volume (js/jeu3d/monde3d.js) the hero also walks slantwise, never cutting a corner
+  enBiais(){ return typeof VUE === "object" && VUE.en3d(); }
+  // the finger stays on the ground: the hero follows it, tile by tile (a door is not opened, nobody is spoken to, on the way)
+  suivreDoigt(wx, wy){
+    if (this.occupe()) return;
+    const x = Math.floor(wx / CASE), y = Math.floor(wy / CASE), k = x + "," + y; this.tenu = true;
+    if (k === this.doigtSur && (this.enMarche || this.dist({x, y}) < 1)) return;
+    const ch = this.chercher(x, y); if (!ch) return;
+    if (this.ombreVisee) { this.ombreVisee.fige = false; this.ombreVisee = null; }
+    this.doigtSur = k; this.jardin.vise = false; this.place.vise = null; this.marchand.vise = false; this.passage.vise = false; this.chantiers.vise = null;
+    this.pnjVise = null; this.chemin = ch; if (ch.length && !this.enMarche) this.pas();
+  }
+  // the arrows held (keyboard, or the pad drawn on the screen in 3D): the next tile that way; along a wall, it slides
+  tuileTenue(){
+    const t = this.touches, b = k => t && t[k].isDown ? 1 : 0, v = window.PAVE_DIR || [b("right") - b("left"), b("down") - b("up")], c = this.case; let [dx, dy] = v;
+    if (!dx && !dy) return null; if (!this.enBiais() && dx && dy) dy = 0;
+    const ok = (a, o) => (a || o) && this.libre(c.x + a, c.y + o) && (!a || !o || this.libre(c.x + a, c.y) && this.libre(c.x, c.y + o));
+    const d = [[dx, dy], [dx, 0], [0, dy]].find(([a, o]) => ok(a, o)); return d ? [c.x + d[0], c.y + d[1]] : null;
+  }
   marquer(x, y){ effetHD(this, "toucher", x * CASE + 8, y * CASE + 8, CASE, profondeur(y, 9)); }   // every touch gets an answer
   pas(){
     const suiv = this.chemin.shift();
@@ -241,14 +262,14 @@ class Monde extends Phaser.Scene {
     if (typeof jouerSon === "function") jouerSon("pas");
     this.traces.unshift({...this.case}); this.traces.length = 3;
     this.case = {x, y};
-    this.tweens.add({targets: this.heros, x: x * CASE + 8, y: y * CASE + this.heros.dy, duration: TEST ? 1 : PAS_MS, onComplete: () => this.apresPas()});
+    this.tweens.add({targets: this.heros, x: x * CASE + 8, y: y * CASE + this.heros.dy, duration: TEST ? 1 : PAS_MS * (dx && dy ? 1.35 : 1), onComplete: () => this.apresPas()});
     this.heros.setDepth(profondeur(y, 6));
     if (this.compagnon) {   // the companion walks into the hero's previous tile
       this.vie.arreterSaut();
       const k = this.compagnon, t = this.traces[0], cdx = t.x * CASE + 8 - k.x, cdy = t.y * CASE + k.dy - k.y;
       const d = Math.abs(cdx) > Math.abs(cdy) ? (cdx > 0 ? "droite" : "gauche") : (cdy > 0 ? "bas" : "haut");
       if (cdx || cdy) marcherCreature(k, d, PAS_MS);
-      this.tweens.add({targets: k, x: t.x * CASE + 8, y: t.y * CASE + k.dy, duration: TEST ? 1 : PAS_MS});
+      this.tweens.add({targets: k, x: t.x * CASE + 8, y: t.y * CASE + k.dy, duration: TEST ? 1 : PAS_MS * (dx && dy ? 1.35 : 1)});
       this.compagnon.setDepth(profondeur(t.y, 4));
       secouerHerbeHD(this, t.x, t.y);
     }
@@ -264,7 +285,8 @@ class Monde extends Phaser.Scene {
     const frolee = this.ombres.pres(x, y);
     if (frolee) this.ombres.coucou(frolee);
     const porte = this.carte.portes.find(p => p.x === x && p.y === y);
-    if (porte && !this.chemin.length) { this.enMarche = false; this.arreter(); return this.devantPorte(porte.region); }
+    if (porte && !this.chemin.length && !this.tenu) { this.enMarche = false; this.arreter(); return this.devantPorte(porte.region); }
+    if (!this.chemin.length && !this.tenu && !this.occupe()) { const s = this.tuileTenue(); if (s) this.chemin = [s]; }   // an arrow still held: no stop between two tiles
     this.pas();
   }
   arreter(){ reposHumain(this.heros, this.dir); if (this.compagnon) reposCreature(this.compagnon); }
@@ -282,8 +304,10 @@ class Monde extends Phaser.Scene {
     this.portes.update(time); this.guide.update(time); this.histoire.update(time);
     this.cameraDialogue.update();   // the hero above an open dialogue box (js/jeu/camera_dialogue.js)
     if (this.enMarche || this.occupe() || !this.touches) return;
-    const t = this.touches, d = t.left.isDown ? [-1, 0] : t.right.isDown ? [1, 0] : t.up.isDown ? [0, -1] : t.down.isDown ? [0, 1] : null;
-    if (d && this.libre(this.case.x + d[0], this.case.y + d[1])) { this.guide.toucher(); this.chemin = [[this.case.x + d[0], this.case.y + d[1]]]; this.pas(); }
+    const s = this.tuileTenue(); if (s) { this.guide.toucher(); this.tenu = false; this.pnjVise = null; this.chemin = [s]; this.pas(); }
+    else if (window.PAVE_DIR) {   // a wall that way: the hero turns toward it, so the arrow always answers
+      const [a, b] = window.PAVE_DIR, dir = a > 0 ? "droite" : a < 0 ? "gauche" : b > 0 ? "bas" : "haut"; if (dir !== this.dir) { this.dir = dir; reposHumain(this.heros, dir); }
+    }
   }
   parler(n){
     this.vie.parler(n.s);

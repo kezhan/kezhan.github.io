@@ -605,6 +605,12 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:4px solid #1C
 #btnVue[hidden]{display:none}
 #btnVue.attend{animation:vueAttend .8s ease-in-out infinite alternate}
 @keyframes vueAttend{to{opacity:.35}}
+/* les flèches de la vue 3D (js/jeu3d/monde3d.js) : une seule rondelle, le doigt y tourne sans se lever */
+#pave3d{position:absolute; z-index:2; left:max(18px, env(safe-area-inset-left)); bottom:max(18px, env(safe-area-inset-bottom)); width:clamp(136px, 21vmin, 184px); aspect-ratio:1; border-radius:50%;
+  background:rgba(255,255,255,.62); box-shadow:0 4px 0 rgba(29,22,64,.18), inset 0 0 0 4px rgba(255,255,255,.75); touch-action:none; cursor:pointer; -webkit-user-select:none; user-select:none}
+#pave3d[hidden]{display:none} body:has(.bulle-village:not([hidden])) #pave3d{bottom:148px}      /* au-dessus d'un mot dit en passant */
+#pave3d i{position:absolute; width:36%; height:36%; display:grid; place-items:center; border-radius:50%; pointer-events:none} #pave3d svg{width:86%; height:86%; fill:var(--encre)}
+#pave3d .haut{left:32%; top:2%} #pave3d .bas{left:32%; bottom:2%} #pave3d .gauche{left:2%; top:32%} #pave3d .droite{right:2%; top:32%} #pave3d .tient{background:#ffd45c}
 #toile3d{position:absolute; inset:0; width:100%; height:100%; touch-action:none; visibility:hidden}
 #toile3d[hidden]{display:none}
 

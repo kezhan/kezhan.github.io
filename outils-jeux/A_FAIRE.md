@@ -30,6 +30,8 @@ Trois créatures menées jusqu'au bout d'abord (Léiwchen, Bärli, Plumix), vues
 - [ ] Vers l'application : polices rangées dans le site, voix du système (`univers/APPLICATION.md`)
 
 ## Fait
+- [x] 25 décembre : la vue 3D sur tablette, le héros va où l'on touche même si le doigt glisse, suit le doigt posé, et des flèches restent à l'écran
+- [x] 25 décembre : en 3D, poils, écailles et petits gestes de vie pour toutes les créatures
 - [x] 25 décembre : combats d'Académia, un geste animé par famille en deux forces (2D et 3D), et quatre moments tenus par l'enfant (guider, tendre, charger, sauter)
 - [x] 25 décembre : le chinois dans L'école des langues, avec un dragon à quatre formes puis légendaire ; des évolutions pour les quatre amis
 

@@ -5,7 +5,7 @@
    2. Une pièce connue du décor devient son modèle (decor3d.js) ; un personnage ou une créature, le sien (humains3d.js,
       creatures3d.js) ; tout le reste (étoiles, flèches, cadenas, lettres) reste un dessin debout, face à nous.
    3. Toute l'équipe suit le héros, en file : le compagnon choisi d'abord, les autres derrière lui, sur ses pas.
-   4. Un doigt qui touche marche ou parle, comme en 2D (Monde.toucher reçoit le même point) ; un doigt qui glisse tourne la vue ;
+   4. Un doigt qui touche marche ou parle, comme en 2D (Monde.toucher reçoit le même point) ; un doigt qui reste posé, le héros le suit ; deux doigts tournent la vue ; des flèches en bas à gauche ;
       deux doigts ou la molette rapprochent.
    Mesures : 1 unité = une case ; x de la carte vers la droite, z de la carte vers le bas (vers nous). */
 import {THREE, calme3D, matiere, teinter} from "./commun3d.js";
@@ -127,7 +127,7 @@ class Piece {      // a piece of the scenery, in volume
 }
 function marquer(g, o){ g.traverse(x => { if (x.isMesh) x.userData.o = o; }); }
 // ce qui brille ou laisse passer le jour (maillages « lueur » et « clair ») ne fait pas d'ombre
-function ombrer(g, recoit = true){ g.traverse(x => { if (x.isMesh) { x.castShadow = !/^(lueur|clair)/.test(x.name); x.receiveShadow = recoit; } }); }
+function ombrer(g, recoit = true){ g.traverse(x => { if (x.isMesh) { x.castShadow = !/^(lueur|clair|poil)/.test(x.name); x.receiveShadow = recoit; } }); }
 class Vivant {     // a character: it goes where its drawing goes, and turns toward where it walks
   constructor(o, cle, creer){
     this.o = o; this.cle = cle; this.g = new THREE.Group(); this.cap = {bas: 0, haut: Math.PI, gauche: -Math.PI / 2, droite: Math.PI / 2}[o.dir] || 0; this.vise = this.cap; this.p = null; this.porte = null; this.mvt = 0;
@@ -263,19 +263,80 @@ function toucher(cx, cy){
   } else if (s) { wx = s.x * U; wy = s.z * U; } else return;
   M.scene.guide.toucher(); M.scene.toucher({worldX: wx, worldY: wy, upElement: JEU.canvas});
 }
+/* Un toucher : le héros y va, même si le doigt a un peu bougé. Un doigt qui reste posé ou qui se promène : le héros le suit. Deux doigts qui bougent
+   (ou le bouton droit de la souris) : la vue tourne et s'approche. Une paume posée ne gêne pas : c'est le dernier doigt arrivé qui compte. */
+const TAPE = 34, TENIR = 380; let suivi = null;
 function gestes(t){
-  const doigts = new Map(); let glisse = false, ecart = 0;
-  const loin = () => { const [a, b] = [...doigts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
-  t.addEventListener("pointerdown", e => { t.setPointerCapture(e.pointerId); doigts.set(e.pointerId, {x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY}); if (doigts.size === 1) glisse = false; else { glisse = true; ecart = loin(); } });
+  const doigts = new Map(); let vue = false, ecart = 0;
+  const loin = () => { const [a, b] = [...doigts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); }, bouge = d => Math.hypot(d.x - d.x0, d.y - d.y0);
+  const tourner = (dx, dy) => { M.lacet = Math.min(.9, Math.max(-.9, M.lacet - dx * .005)); M.tangage = Math.min(1.05, Math.max(.42, M.tangage + dy * .003)); };
+  t.addEventListener("pointerdown", e => {
+    if (e.isPrimary) doigts.clear();      // un premier doigt : aucun autre n'est posé, même si l'on n'a pas vu partir le dernier
+    try { t.setPointerCapture(e.pointerId); } catch (_) { /* déjà levé */ }
+    const d = {x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), droit: e.button === 2}; doigts.set(e.pointerId, d);
+    if (doigts.size === 1) vue = false; else ecart = loin(); suivi = d.droit ? null : d;
+  });
   t.addEventListener("pointermove", e => {
     const d = doigts.get(e.pointerId); if (!d || !M) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY;
-    if (doigts.size > 1) { const n = loin(); if (ecart > 0) M.zoom = Math.min(1.5, Math.max(.55, M.zoom * ecart / n)); ecart = n; return; }
-    if (!glisse && Math.hypot(d.x - d.x0, d.y - d.y0) < 14) return; glisse = true;
-    M.lacet = Math.min(.9, Math.max(-.9, M.lacet - dx * .005)); M.tangage = Math.min(1.05, Math.max(.42, M.tangage + dy * .003));
+    if (d.droit) { vue = true; return tourner(dx, dy); }
+    if (doigts.size === 2 && !vue && [...doigts.values()].every(q => bouge(q) > 12)) { vue = true; suivi = null; ecart = loin(); M.scene.tenu = false; return; }
+    if (vue && doigts.size > 1) { const n = loin(); if (ecart > 0) M.zoom = Math.min(1.5, Math.max(.55, M.zoom * ecart / n)); ecart = n; tourner(dx * .5, dy * .5); }
   });
-  const leve = e => { const d = doigts.get(e.pointerId); doigts.delete(e.pointerId); if (d && !glisse && e.type === "pointerup") toucher(e.clientX, e.clientY); };
-  t.addEventListener("pointerup", leve); t.addEventListener("pointercancel", leve);
+  const leve = e => {
+    const d = doigts.get(e.pointerId); if (!d) return; doigts.delete(e.pointerId); const sien = suivi === d; if (sien) suivi = null;
+    if (vue || d.droit || !sien) { if (!doigts.size) vue = false; return; }
+    if (e.type !== "pointerup") { if (M) M.scene.tenu = false; return; }
+    if (d.suit) { if (M) finSuivi(d); } else toucher(d.x0, d.y0);
+  };
+  for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) t.addEventListener(n, leve);
+  t.addEventListener("contextmenu", e => e.preventDefault());
   t.addEventListener("wheel", e => { e.preventDefault(); if (M) M.zoom = Math.min(1.5, Math.max(.55, M.zoom * (1 + e.deltaY * .001))); }, {passive: false});
+}
+// le point du sol sous le doigt, en unités du jeu
+function solSous(d){ rayon.setFromCamera(new THREE.Vector2(d.x / innerWidth * 2 - 1, 1 - d.y / innerHeight * 2), M.cam); const s = rayon.ray.intersectPlane(SOL, V()); return s && [s.x * U, s.z * U]; }
+function tenir(){
+  const d = suivi; if (!d || !M) return; const loinDe = Math.hypot(d.x - d.x0, d.y - d.y0);
+  if (!d.suit && loinDe < TAPE && performance.now() - d.t < TENIR) return;
+  if (!d.suit) { d.suit = true; M.scene.guide.toucher(); if (typeof dialogueOuvert === "function" && dialogueOuvert()) { d.suit = false; suivi = null; return; } }
+  const s = solSous(d); if (s) M.scene.suivreDoigt(s[0], s[1]);
+}
+// le doigt se lève : resté sur place, c'était un long toucher (une maison, un habitant) ; sinon le héros finit son chemin
+function finSuivi(d){ M.scene.tenu = false; M.scene.doigtSur = null; if (Math.hypot(d.x - d.x0, d.y - d.y0) < TAPE) toucher(d.x0, d.y0); }
+
+/* ---------- les flèches, en bas à gauche : on pose le doigt dessus, on le fait tourner, le héros marche ---------- */
+let pave = null; window.PAVE_DIR = null;
+function faireBouton(){
+  pave = document.createElement("div"); pave.id = "pave3d"; pave.hidden = true; pave.setAttribute("role", "group"); pave.setAttribute("aria-label", "Flèches pour marcher");
+  pave.innerHTML = [["haut", 0], ["droite", 90], ["bas", 180], ["gauche", 270]].map(([n, a]) => `<i class="${n}"><svg viewBox="0 0 40 40" style="transform:rotate(${a}deg)" aria-hidden="true"><path d="M20 8 33 26a2.500 2.500 0 0 1-2 4H9a2.500 2.500 0 0 1-2-4z"/></svg></i>`).join("");
+  const lire = e => {
+    const r = pave.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, n = Math.hypot(x, y); if (n < r.width * .09) return montrer3(null);
+    // la direction de l'écran, ramenée à celle du village quand la vue est tournée
+    montrer3(Math.round(Math.atan2(y, x) / (Math.PI / 4)));
+  };
+  const montrer3 = k => { const a = k === null ? 0 : k * Math.PI / 4, dx = k === null ? 0 : Math.round(Math.cos(a)), dy = k === null ? 0 : Math.round(Math.sin(a)); for (const [n, o] of [["haut", dy < 0], ["bas", dy > 0], ["gauche", dx < 0], ["droite", dx > 0]]) pave.querySelector("." + n).classList.toggle("tient", o); pave.angle = k === null ? null : a; };
+  const lacher = () => { pave.angle = null; pave.style.bottom = ""; window.PAVE_DIR = null; pave.querySelectorAll(".tient").forEach(i => i.classList.remove("tient")); };
+  pave.addEventListener("pointerdown", e => { e.preventDefault(); try { pave.setPointerCapture(e.pointerId); } catch (_) { /* déjà levé */ } pave.doigt = e.pointerId; pave.style.bottom = getComputedStyle(pave).bottom;      /* elle ne bouge plus sous le doigt */ if (M) M.scene.tenu = false; lire(e); });
+  pave.addEventListener("pointermove", e => { if (pave.doigt === e.pointerId) lire(e); });
+  for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) pave.addEventListener(n, e => { if (pave.doigt === e.pointerId) { pave.doigt = null; lacher(); } });
+  pave.addEventListener("contextmenu", e => e.preventDefault());
+  document.getElementById("jeu").append(pave); return pave;
+}
+function fleches(actif){
+  const p = pave || faireBouton(), cache = !actif || typeof dialogueOuvert === "function" && dialogueOuvert(); if (p.hidden !== cache) { p.hidden = cache; if (cache) { p.angle = null; window.PAVE_DIR = null; } }
+  if (p.angle == null || cache) { window.PAVE_DIR = null; return; }
+  const a = p.angle - (M ? M.salle ? M.lacet * .35 : M.lacet : 0), k = Math.round(a / (Math.PI / 4)) * Math.PI / 4; window.PAVE_DIR = [Math.round(Math.cos(k)), Math.round(Math.sin(k))];
+}
+// un anneau au sol, là où le héros va
+let but = null;
+function marquerBut(t){
+  if (!but) { but = new THREE.Group(); const m = (c, o) => new THREE.MeshBasicMaterial({color: c, transparent: true, opacity: o, depthWrite: false}), a = new THREE.Mesh(new THREE.RingGeometry(.3, .42, 40), m("#ffffff", .95)), b = new THREE.Mesh(new THREE.CircleGeometry(.3, 40), m("#ffd45c", .55)); for (const x of [a, b]) { x.rotation.x = -Math.PI / 2; x.renderOrder = 3; but.add(x); } }
+  const c = M.scene.chemin, z = c && c.length ? c[c.length - 1] : null; if (z) but.vise = z; else if (!M.scene.enMarche) but.vise = null;
+  if (but.parent !== M.s) M.s.add(but); but.visible = !!but.vise && !window.PAVE_DIR; if (but.visible) { but.position.set(but.vise[0] + .5, .035, but.vise[1] + .5); but.scale.setScalar(1 + Math.sin(t * .008) * .12); }
+}
+// la première fois, le jeu dit comment marcher
+function expliquer(){
+  try { if (localStorage.getItem("academia.marche3d")) return; localStorage.setItem("academia.marche3d", "1"); } catch (e) { return; }
+  const t = "Pose ton doigt : ton héros te suit ! Tu peux aussi toucher les flèches."; if (typeof toast === "function") toast(t, 6000); if (typeof apresRedit === "function") apresRedit(() => dire(t));
 }
 
 /* ---------- the loop: only while the village is on screen ---------- */
@@ -285,16 +346,16 @@ function tour(t){
   const fc = COMBAT && JEU.scene.getScene("combat"); if (voulue && fc && fc.sys.isActive() && fc.pret && fc.lui && fc.lui.active) try { COMBAT.combat(fc, dt); } catch (e) { console.warn(e); COMBAT = null; }
   const sc = JEU.scene.getScene("monde"), actif = voulue && sc && sc.sys.isActive() && sc.heros && ecranCourant === "monde";
   R.domElement.style.visibility = actif && M && M.scene.naissance === M.ne ? "visible" : "hidden";
-  if (!actif) return;
+  if (!actif) { fleches(false); suivi = null; return; }
   if (!M || M.ne !== sc.naissance) {
     if (!enCours) { demonter(); const ne = sc.naissance; enCours = monter(sc).then(m => { if (m) { m.ne = ne; sc.cameras.main.setVisible(false); } }).catch(e => { console.error(e); document.dispatchEvent(new CustomEvent("vue3d-perdue")); }).finally(() => { enCours = null; }); }
     return;
   }
   if (document.hidden) return;
-  tailler(); suivre(dt); cadrer(dt); if (!M.pret) { M.pret = true; document.dispatchEvent(new CustomEvent("vue3d-prete")); } R.render(M.s, M.cam);
+  tenir(); fleches(true); marquerBut(t); tailler(); suivre(dt); cadrer(dt); if (!M.pret) { M.pret = true; if (!M.salle) setTimeout(() => { if (voulue && M && !M.salle && ecranCourant === "monde" && !document.querySelector(".bulle-village:not([hidden])") && !dialogueOuvert()) expliquer(); }, 1500); document.dispatchEvent(new CustomEvent("vue3d-prete")); } R.render(M.s, M.cam);
   // too slow for this tablet: fewer pixels, then no cast shadows
-  if (++images > 20 && reel < 500) { lents = reel > 42 ? lents + 1 : Math.max(0, lents - 1); if (lents > 45) { lents = 0; images = 0; if (qualite > 0) qualite--; else if (R.shadowMap.enabled) { R.shadowMap.enabled = false; M.s.traverse(x => { if (x.material) x.material.needsUpdate = true; }); } } }
+  if (++images > 20 && reel < 500) { lents = reel > 42 ? lents + 1 : Math.max(0, lents - 1); if (lents > 45) { lents = 0; images = 0; if (qualite > 0) window.POIL_MAX = [5, 8][--qualite]; else if (R.shadowMap.enabled) { R.shadowMap.enabled = false; M.s.traverse(x => { if (x.material) x.material.needsUpdate = true; }); } } }
 }
 export function allumer(){ voulue = true; rendu(); R.domElement.hidden = false; if (!boucle) { avant = performance.now(); boucle = requestAnimationFrame(tour); } }
-export function eteindre(){ voulue = false; cancelAnimationFrame(boucle); boucle = 0; const s = M && M.scene; demonter(); if (R) R.domElement.hidden = true; const sc = JEU.scene.getScene("monde"); if (sc && sc.cameras && sc.cameras.main) sc.cameras.main.setVisible(true); void s; }
+export function eteindre(){ voulue = false; fleches(false); cancelAnimationFrame(boucle); boucle = 0; const s = M && M.scene; demonter(); if (R) R.domElement.hidden = true; const sc = JEU.scene.getScene("monde"); if (sc && sc.cameras && sc.cameras.main) sc.cameras.main.setVisible(true); void s; }
 export const etat = () => ({R, M, qualite});

@@ -4,6 +4,7 @@
    décrits dans le modèle), des parties lumineuses qui palpitent, et des yeux peints par la carte graphique : iris, reflets, paupières.
    Géométries et matières de la peau sont partagées ; seuls le squelette et les yeux sont propres à chaque créature. */
 import {THREE, charger, calme3D} from "./commun3d.js";
+import {poser, doser} from "./pelage3d.js";
 const CHEFS3D = ["vizir", "roi", "dragon", "esprit", "gardien", "maitre"];
 // toutes les créatures prévues ; tant que le modèle d'une clé n'est pas là, creerCreature rend null et le jeu garde le dessin
 export const CREATURES3D = [...["matty", "plumix", "barli", "leiwchen", "cavalin", "poussik"].flatMap(f => [f + 1, f + 2, f + 3]), "long1", "long2", "long3", "long4", "neantik", "ombre", "grisouille", "brumichon", "ronchonnet", ...CHEFS3D];
@@ -107,14 +108,14 @@ function preparer(cle, scene){
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .5 / e * p.infos.taille, 0), 1.3 / e * p.infos.taille);
     p.pieces[o.name] = {g, e};
   }
-  peauSousOeil(p);
+  peauSousOeil(p); poser(p, cle, horloge, typeof QUALITE !== "undefined" && QUALITE !== "hd" ? 8 : 16);
   return prets[cle] = p;
 }
 
 export async function creerCreature(cle){
   if (!CREATURES3D.includes(cle)) return null;
   const modele = await charger("creature_" + cle).catch(() => null); if (!modele) return null;
-  const {infos, pieces} = preparer(cle, modele.scene), hauteur = hauteurDe(cle);
+  const {infos, pieces, peau: fine, poil} = preparer(cle, modele.scene), hauteur = hauteurDe(cle);
   const objet = new THREE.Group(), axe = new THREE.Group(), O = {}, base = {};
   objet.name = "creature_" + cle; axe.scale.setScalar(hauteur / infos.taille); objet.add(axe);
   // le squelette
@@ -126,10 +127,11 @@ export async function creerCreature(cle){
   }
   const squelette = new THREE.Skeleton(os, inverses), ou = n => infos.os.find(x => x.nom === n).p;
   for (const n of ["peau", "lueur"]) if (pieces[n]){
-    const m = new THREE.SkinnedMesh(pieces[n].g, n === "peau" ? peau : lueur);
+    const m = new THREE.SkinnedMesh(pieces[n].g, n === "peau" ? fine || peau : lueur);
     m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .5 * infos.taille, 0), 1.3 * infos.taille);
     m.castShadow = m.receiveShadow = n === "peau"; corps.add(m); m.bind(squelette, new THREE.Matrix4().makeScale(pieces[n].e, pieces[n].e, pieces[n].e));
   }
+  if (poil){ const m = new THREE.SkinnedMesh(poil.g, poil.m); m.name = "poil"; doser(m, poil, hauteur); m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, .5 * infos.taille, 0), 1.3 * infos.taille); m.receiveShadow = true; corps.add(m); m.bind(squelette, new THREE.Matrix4().makeScale(poil.e, poil.e, poil.e)); }
   const fixe = (n, porteur, mat) => {
     if (!pieces[n]) return null;
     const m = new THREE.Mesh(pieces[n].g, mat), p = ou(porteur); m.scale.setScalar(pieces[n].e); m.position.set(-p[0], -p[1], -p[2]); O[porteur].add(m); return m;
@@ -142,10 +144,14 @@ export async function creerCreature(cle){
   // l'humeur (0 le chagrin ou la grogne du repos, 1 consolé) : sourcils qui se détendent, larmes qui sèchent, bras qui s'ouvrent ; tout est décrit dans le modèle
   const sourcils = Object.entries(infos.sourcils || {}).map(([n, v]) => ({b: O[n], p: base[n], d: v.d, r: v.r})), larmes = os.filter(b => /^larme\d/.test(b.name)).map(b => ({b, f: (infos.larmes || {})[b.name] || [0, 0, 0]})), bras = Object.entries(infos.bras || {}).map(([n, q]) => ({b: O[n], q: new THREE.Quaternion(...q)}));
   const retenue = infos.retenue === undefined ? 1 : infos.retenue, qt = new THREE.Quaternion(), qc = new THREE.Quaternion(), q1 = new THREE.Quaternion(), faces = new Set(infos.faces || []), unite = new THREE.Quaternion(); let vue = false;
-  if (faces.size) corps.traverse(m => { if (m.isSkinnedMesh) m.onBeforeRender = (r, sc, cam) => { cam.getWorldQuaternion(qc); vue = true; }; });      // les chiffres se tournent vers la caméra
+  if (faces.size) corps.traverse(m => { if (m.isSkinnedMesh && m.name !== "poil") m.onBeforeRender = (r, sc, cam) => { cam.getWorldQuaternion(qc); vue = true; }; });      // les chiffres se tournent vers la caméra
   const plis = Object.assign({av: [-1.3, -.12], ar: [-1.05, 1.35], pied: 1}, infos.couchee);      // les pattes de la créature couchée
   const centre = infos.orbite, k0 = orbites.map(b => { const p = ou(b.name); return {r: Math.hypot(p[0] - centre[0], p[2] - centre[2]), a: Math.atan2(p[0] - centre[0], p[2] - centre[2]), y: p[1]}; });
   let t = Math.random() * 9, tg = 0, geste = "repos", clin = 1 + Math.random() * 3, calme = calme3D(), tic = 2, cote = 1, vy = 0, y0 = 0, mou = 0, mouV = 0, regardT = 0, fermeture = 0, fond = "repos";
+  // la vie au repos : de temps en temps, un petit geste à soi. Durée en secondes, et qui le fait
+  const VIE = {renifle: 1.5, ebroue: 1.1, etire: 2.4, gratte: 1.7, baille: 2, patte: 1.6, tourne: 2.2, ailes: 1.3, queue: 1.8}, quatre = O.arG && O.avG && !bras.length;
+  const actes = ["renifle", "tourne", "baille", ...quatre ? ["ebroue", "etire", "gratte", "patte"] : [], ...O.aileG ? ["ailes", "ailes"] : [], ...queue.length ? ["queue"] : []];
+  let acte = "", ta = 0, prochain = 3.5 + Math.random() * 4, sens = 1;
   const A = {}, B = {}, regard = new THREE.Vector2();
   // une valeur de la pose : elle glisse vers sa cible, jamais d'à-coup
   const va = (n, v) => { B[n] = v; if (!(n in A)) A[n] = v; };
@@ -166,6 +172,22 @@ export async function creerCreature(cle){
     let y = 0, z = 0, ec = 1, ry = 0, w = 3, ampQ = .22 * k, haut = 0, bas = 0, bouche = "fermee";
     va("tangage", 0); va("roulis", 0); va("couche", 0); va("torse", 0); va("tx", s(t * 1.1) * .03 * k); va("ty", s(t * .47) * .16 * k); va("tz", s(t * .73) * .05 * k); va("cx", 0); va("q", .1 + s(t * .9) * .05); va("or", 0); va("aile", 0); va("h", 0); va("bal", 0);
     const P = {avG: [0, 0], avD: [0, 0], arG: [0, 0], arD: [0, 0]};
+    // les petits gestes du repos : jamais pendant un autre geste, jamais pour qui préfère moins de mouvement
+    if (geste !== "repos" || calme) { acte = ""; prochain = Math.max(prochain, 1.5); }
+    else if (acte) { ta += dt; if (ta >= VIE[acte]) { acte = ""; prochain = 2.5 + Math.random() * 5; } }
+    else if ((prochain -= dt) < 0) { acte = actes[Math.floor(Math.random() * actes.length)]; ta = 0; sens = Math.random() < .5 ? 1 : -1; }
+    if (acte){
+      const v = ta / VIE[acte], m = Math.min(1, v * 5, (1 - v) * 5), e = m * m * (3 - 2 * m);      // e : le geste s'installe, puis s'en va
+      if (acte === "renifle"){ B.cx = .2 * e; B.tx = (.16 + s(ta * 22) * .035) * e; B.ty = s(ta * 3) * .3 * e; B.or = .25 * e; B.torse = .05 * e; }
+      else if (acte === "ebroue"){ const f = s(ta * 34) * e * (1 - v * .6); B.roulis = f * .09; B.tz = -f * .2; B.ty = f * .16; B.tx = .1 * e; B.or = -.2 * e + f * .3; B.aile = .35 * e; haut = e * .85; ampQ = .22 + .5 * e; w = 3 + 13 * e; }
+      else if (acte === "etire"){ B.tangage = .3 * e; B.torse = .06 * e; B.cx = -.18 * e; B.tx = -.24 * e; P.avG = P.avD = [-.62 * e, -.12 * e]; P.arG = P.arD = [.16 * e, 0]; y = -.035 * e; B.q = .1 + .7 * e; haut = e * .7; B.aile = .5 * e; }
+      else if (acte === "gratte"){ const g = s(ta * 30) * e; P[sens > 0 ? "arG" : "arD"] = [-1 * e + g * .22, .55 * e + g * .3]; B.tz = -sens * .3 * e; B.ty = -sens * .28 * e; B.tx = .1 * e; B.roulis = sens * .05 * e; bas = e * .93; }
+      else if (acte === "baille"){ B.tx = -.3 * e; B.cx = -.06 * e; haut = e; bouche = e > .5 ? "ouverte" : "fermee"; ec = 1 + .025 * e; B.or = -.4 * e; }
+      else if (acte === "patte"){ const n = sens > 0 ? "avG" : "avD"; P[n] = [(-.95 + s(ta * 9) * .16) * e, (.75 + s(ta * 9 + 1) * .25) * e]; B.tz = sens * .12 * e; B.roulis = -sens * .035 * e; B.tx = .06 * e; }
+      else if (acte === "tourne"){ B.ty = sens * .62 * s(Math.min(1, v * 1.15) * PI); B.tz = -sens * .1 * e; B.or = .3 * e; regard.x = sens * .12 * e; }
+      else if (acte === "ailes"){ B.aile = .9 * e; w = 3 + 15 * e; ampQ = .1; B.tx = -.08 * e; ec = 1 + .03 * e; y = .02 * e * Math.abs(s(ta * 12)); }
+      else if (acte === "queue"){ ampQ = .22 + .5 * e; w = 3 + 9 * e; B.q = .1 + .45 * e; B.torse = s(ta * 9) * .03 * e; B.tz = s(ta * 4.5) * .08 * e; bas = e * .4; bouche = bouches.sourire ? "sourire" : "fermee"; }
+    }
     if (geste === "marche"){
       // au pas trotté : les pattes avancent en diagonale, le genou plie quand le pied revient vers l'avant
       w = 11; const f = tg * w, pas = (n, d, a, p) => { P[n] = [s(f + d) * a, Math.max(0, -c(f + d)) * p]; };
@@ -207,7 +229,7 @@ export async function creerCreature(cle){
     for (const n in B) A[n] += (B[n] - A[n]) * g;
     // un ressort : oreilles, mèches et queue suivent le mouvement avec retard
     vy = dt > 0 ? (y - y0) / dt : 0; y0 = y; mouV += (-(mou * 160) - mouV * 13 - (vy - (temps.v || 0)) * 26) * dt; temps.v = vy; mou = Math.max(-.6, Math.min(.6, mou + mouV * dt));
-    const resp = 1 + s(t * 2.3) * .013 * k;
+    const resp = 1 + (s(t * 2.3) + .25 * s(t * 4.6 + .6)) * .02 * k;
     corps.position.set(0, (y - A.couche * Math.max(0, infos.ventre - .015)), z); corps.rotation.set(0, ry, A.roulis); corps.scale.set(1 / Math.sqrt(ec), ec, 1 / Math.sqrt(ec));
     O.torse.rotation.set(A.tangage + A.torse, 0, A.bal); O.torse.scale.set(resp, resp, 1);
     if (O.cou) O.cou.rotation.set(A.cx - A.tangage * .55, A.ty * .35, 0);
@@ -229,5 +251,5 @@ export async function creerCreature(cle){
     for (const n in bouches) if (bouches[n]) bouches[n].visible = n === bouche;
   }
   temps(0);
-  return {objet, hauteur, temps, jouer, geste: () => geste};
+  return {objet, hauteur, temps, jouer, geste: () => geste, vie: n => { if (VIE[n]) { acte = n; ta = 0; sens = 1; } }};
 }
