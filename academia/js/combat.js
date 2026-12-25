@@ -200,7 +200,7 @@ async function lancerCombat(regionId, boss, vue0 = null){
       } else if (justes) await frapper(justes);
       else await vue.rate();
     } else {
-      const q = await tirage(choix.action);
+      const q = experiencePour(await tirage(choix.action), choix.action);
       if (abandon()) return;
       if (!q) { toast("Pas de question pour cette matière pour l'instant"); return retourMonde(); }   // not a defeat
       const A = attaquesDe(c);

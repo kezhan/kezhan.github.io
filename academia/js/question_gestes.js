@@ -4,7 +4,8 @@
      droite    faire sauter le compagnon sur la droite des nombres, depuis le premier terme (additions, soustractions) ;
      fraction  couper une barre d'énergie en parts égales et en remplir ;
      mot       écrire le mot étranger entendu, lettre par lettre, avec son article en allemand ;
-     phrase    remettre dans l'ordre les mots de la phrase étrangère qui répond à la situation.
+     phrase    remettre dans l'ordre les mots de la phrase étrangère qui répond à la situation ;
+     et les expériences des sciences et de la logique (js/question_experiences.js).
    La question reste celle du moteur (js/adaptatif.js) : même notion, même niveau, même révision. Un premier essai manqué donne un indice et un
    deuxième essai ; la notion n'est notée réussie qu'au premier. Le combo et le bouclier gardent les boutons, rapides. */
 const GESTES_SANS = /^(comparer|ranger|nombres_|doubles|fractions_comparer)/;      // ici, c'est le choix qui est la notion
@@ -22,8 +23,10 @@ function motAEcrire(q){
 // le geste qui convient à cette question, ou null (les boutons)
 function gestePour(q, action){
   const p = P(); if (TEST || !p || !q || estForme(q) || estVraiFaux(q) || GESTES_SANS.test(q.notion || "")) return null;
+  if (q.exp) return q.exp.type;      // une expérience (js/question_experiences.js)
   const r = String(q.reponse), petit = p.age <= 5; let g = null;
-  if (/^[1-9]\d{0,2}$/.test(r) && q.matiere === "maths") { const c = calculDroite(q), n = +r, touches = [...r].reduce((s, x) => s + +x, 0); g = petit ? n <= 10 ? "nombre" : null : c && alterneGeste % 2 ? "droite" : touches <= 20 ? "nombre" : c ? "droite" : null; }
+  if (suiteAContinuer(q)) g = "suite";
+  else if (/^[1-9]\d{0,2}$/.test(r) && q.matiere === "maths") { const c = calculDroite(q), n = +r, touches = [...r].reduce((s, x) => s + +x, 0); g = petit ? n <= 10 ? "nombre" : null : c && alterneGeste % 2 ? "droite" : touches <= 20 ? "nombre" : c ? "droite" : null; }
   else if (/^[1-9]\/([2-9]|1[0-2])$/.test(r) && q.matiere === "maths") g = "fraction";
   else if (/_phrases$/.test(q.notion || "") && /^\S+( \S+){1,6}$/.test(r) && p.age >= 7) g = "phrase";
   else if (p.age >= 7 && (q.langue || "fr") !== "fr" && ((p.maitrise[q.notion] || {}).ok || 0) >= 2 && motAEcrire(q)) g = "mot";
@@ -44,11 +47,11 @@ function poserGeste(panneau, q, geste, {titre = ""} = {}){
     ligne.append(ecoute, enonce); haut.append(tete, ligne);
     const zone = el("div", "g-zone"), aide = el("p", "g-aide"), bas = el("div", "g-bas"), lancer = el("button", "moyen vert g-lancer");
     lancer.append(iconeDom("fusee"), " Lancer !"); aide.setAttribute("aria-live", "polite"); boite.append(haut);
-    const vis = !M && dessinVisuel(q); if (vis) boite.append(vis);
+    const vis = !M && geste !== "suite" && dessinVisuel(q); if (vis) boite.append(vis);
     boite.append(zone, aide, bas); panneau.innerHTML = ""; panneau.classList.remove("cache", "choix", "haute"); panneau.scrollTop = 0; panneau.append(boite);
     let essai = 1, fini = false, touche = false;
     const J = {q, zone, bas, lancer, petit, M, dit: t => { if (petit) dire(t); }, pret: ok => { lancer.disabled = !ok; }, aide: t => { aide.textContent = affiche(t); }, touche: () => { if (!touche) { touche = true; taire(); } }};
-    const jeu = {nombre: gNombre, droite: gDroite, fraction: gFraction, mot: gMot, phrase: gPhrase}[geste](J);
+    const jeu = {nombre: gNombre, droite: gDroite, fraction: gFraction, mot: gMot, phrase: gPhrase, ...GESTES_PLUS}[geste](J);
     lancer.disabled = true; if (!lancer.isConnected) bas.append(lancer);
     J.aide(jeu.consigne);
     const lire = () => { touche = false; suiteDeVoix(M ? [() => dire("Écoute, et écris le mot !"), () => malgreSilence(dire(M.entier, M.lang, {lent: true}))] : [() => dire(enonceGeste(q) === q.question ? q.dire || q.question : enonceGeste(q), lang), ...(gestesDits[geste] ? [] : [() => dire(jeu.consigne)])]).then(() => { gestesDits[geste] = true; }); };
@@ -58,21 +61,21 @@ function poserGeste(panneau, q, geste, {titre = ""} = {}){
     const tenir = () => { if (!boite.isConnected) return removeEventListener("resize", tenir); if (vis && typeof ajusterFiguresQ === "function") ajusterFiguresQ(panneau); if (panneau.scrollHeight > panneau.clientHeight + 1) panneau.classList.add("haute"); };
     J.ajuster = tenir; tenir(); addEventListener("resize", tenir); setTimeout(tenir, 350);
     lancer.onclick = () => {
-      if (fini || lancer.disabled) return; const v = jeu.valeur(), juste = jeu.juste(v), ms = Date.now() - t0;
+      if (fini || lancer.disabled) return; const v = jeu.valeur(), juste = jeu.juste(v), ms = Date.now() - t0; if (jeu.essayer) jeu.essayer(v, juste);
       if (typeof noterJournal === "function") noterJournal("question", {id: q.id || null, n: q.notion || null, m: q.matiere || null, niv: q.niveau || null, j: juste, r: String(v).slice(0, 40), ms, g: geste, e: essai});
       if (juste) {
         fini = true; erreurAvant = false; sfx.juste(); boite.classList.add("gagne"); lancer.disabled = true;
         const [x, y] = centre(jeu.cible ? jeu.cible() : zone);
         jaillir(x, y, {pieces: ["etincelle", "etoile_p", "etincelle_p"], n: 12, angle: [0, 360], gravite: 240, vitesse: [130, 260], taille: [14, 26], duree: [600, 900]});
-        const plus = jeu.bravo && jeu.bravo(v); if (plus) J.aide(plus);
+        const plus = jeu.bravo && jeu.bravo(v); J.aide(plus || "Bravo !");
         if (M) redire([() => dire(M.entier, M.lang)]); else if (geste === "phrase") redire([() => dire(q.reponse, q.oreille || langueDe(q))]); else if (plus) redire([() => dire(plus)]); else if (/=\s*\?$/.test(q.question)) redire([() => dire(String(q.reponse) + " !")]); else taire();
-        return setTimeout(() => fin({juste: true, ms, essai, geste, depuis: [x, y], boule: jeu.boule ? jeu.boule(v) : String(v)}), plus ? 1500 : 650);
+        return setTimeout(() => fin({juste: true, ms, essai, geste, depuis: [x, y], boule: jeu.boule ? jeu.boule(v) : String(v)}), q.exp ? 2300 : plus ? 1500 : 650);
       }
       sfx.faux(); zone.classList.remove("non"); void zone.offsetWidth; zone.classList.add("non");
       if (essai === 1) { essai = 2; const t = jeu.indice(v); J.aide(t); direMixte(t, q); return; }
       // deux essais : la réponse se montre, avec son explication
       fini = true; erreurAvant = true; lancer.remove(); boite.classList.add("corrige"); jeu.montrer(); zone.inert = true;
-      const t = el("div", "explication"), b = el("b"), bonne = `La bonne réponse est ${M || geste === "phrase" ? `« ${M ? M.entier : q.reponse} »` : q.reponse}.`; b.textContent = typo(bonne); t.append(b);
+      const t = el("div", "explication"), b = el("b"), bonne = jeu.bonne ? jeu.bonne() : `La bonne réponse est ${M || geste === "phrase" ? `« ${M ? M.entier : q.reponse} »` : q.reponse}.`; b.textContent = typo(bonne); t.append(b);
       if (q.explication) { const l = el("p"); l.textContent = typo(q.explication); t.append(l); }
       const ok = el("button", "moyen vert", "J'ai compris"); ok.append(iconeDom("pouce")); ok.onclick = () => { son("bouton"); taire(); fin({juste: false, ms, essai: 2, geste}); };
       aide.replaceWith(t); bas.replaceChildren(ok); tenir(); ok.scrollIntoView({block: "nearest"}); direMixte(bonne + (q.explication ? " " + q.explication : ""), {...q, langue: M ? M.lang : geste === "phrase" ? langueDe(q) : lang});
@@ -81,7 +84,7 @@ function poserGeste(panneau, q, geste, {titre = ""} = {}){
 }
 const gestesDits = {};
 // « Où reste-t-il sept huitièmes de la pizza ? » se choisit ; ici, on les fabrique
-const enonceGeste = q => String(q.question).replace(/^Où reste-t-il (.+) de la pizza \?$/, "Fabrique $1 !");
+const enonceGeste = q => q.exp && q.exp.type === "ombre" ? {courte: "Fais une ombre toute courte !", gauche: "Fais une longue ombre vers la gauche !", droite: "Fais une longue ombre vers la droite !"}[q.exp.v] : q.exp && q.exp.type === "levier" ? "Soulève le rocher !" : q.exp && q.exp.texte ? q.exp.texte : String(q.question).replace(/^Où reste-t-il (.+) de la pizza \?$/, "Fabrique $1 !");
 const langueDe = q => q.oreille || {anglais: "en", allemand: "de", luxembourgeois: "lb"}[q.matiere] || "fr";
 const pluriel = (n, m) => `${n} ${m}${n > 1 ? "s" : ""}`;
 
@@ -161,14 +164,15 @@ function gFraction(J){
 }
 
 /* ---------- écrire un mot, ranger une phrase ---------- */
+const valTuile = b => b.dataset.v || b.textContent;      // une tuile habillée d'une image garde sa valeur
 const melangees = l => { const r = [...l]; for (let k = 0; k < 6; k++) { for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } if (r.slice(0, l.length).join("") !== l.join("")) break; } return r; };
 // des tuiles qui montent dans la ligne, une à une ; toucher une tuile posée la reprend
 function tuiles(J, justes, enPlus, apres){
   const place = el("div", "g-ligne"), choix = el("div", "g-tuiles"), pose = [];
   const t = melangees([...justes, ...enPlus]).map(x => { const b = el("button", "g-tuile"); b.textContent = x; b.onclick = () => { J.touche(); const i = pose.indexOf(b); if (i >= 0) { pose.splice(i, 1); choix.append(b); ton([260], .08); } else { if (pose.length >= justes.length) return; pose.push(b); place.append(b); ton([392 * Math.pow(1.06, pose.length)], .09); } maj(); }; choix.append(b); return b; });
   const maj = () => { place.style.setProperty("--reste", justes.length - pose.length); place.querySelectorAll(".g-trou").forEach(x => x.remove()); for (let i = pose.length; i < justes.length; i++) place.append(el("span", "g-trou")); apres(pose.length === justes.length); };
-  return {place, choix, maj, lire: () => pose.map(b => b.textContent), bons: () => { let i = 0; while (i < pose.length && pose[i].textContent === justes[i]) i++; return i; },
-    montrer: () => { pose.length = 0; for (const x of justes) { const b = t.find(z => z.textContent === x && !pose.includes(z)); pose.push(b); place.append(b); } t.filter(z => !pose.includes(z)).forEach(z => z.remove()); maj(); }};
+  return {place, choix, maj, lire: () => pose.map(valTuile), bons: () => { let i = 0; while (i < pose.length && valTuile(pose[i]) === justes[i]) i++; return i; },
+    montrer: () => { pose.length = 0; for (const x of justes) { const b = t.find(z => valTuile(z) === x && !pose.includes(z)); pose.push(b); place.append(b); } t.filter(z => !pose.includes(z)).forEach(z => z.remove()); maj(); }};
 }
 function gMot(J){
   const {article, mot, lang} = J.M, L = [...mot], genre = lang === "de" && ARTICLES_DE.includes(article.toLowerCase()), image = el("div", "g-image"), c = contenuReponse(J.q.reponse, J.q, false); image.append(c.contenu); let art = genre ? null : article;

@@ -9,7 +9,8 @@ La réponse est l'attaque : l'enfant la fabrique, et elle vole jusqu'à l'Ombre 
 - [x] Maths : composer un nombre (cubes, dizaines, centaines), sauter sur la droite des nombres, couper et remplir des fractions
 - [x] Langues : écrire le mot entendu avec son article, ranger les mots d'une phrase
 - [x] Une première erreur donne un indice et un deuxième essai ; la notion revient plus tard
-- [ ] Sciences et logique : leurs propres gestes (circuit à fermer, balance à équilibrer, suite à continuer)
+- [x] Sciences et logique : levier, balance, soleil et ombre, températures de l'eau, circuit, classement par déduction, suites à continuer (`academia/js/question_experiences.js`)
+- [ ] D'autres expériences : flotte ou coule, la chaîne alimentaire, les phases de la Lune, les planètes à placer
 - [ ] Le bouclier : une parade qui apprend aussi (encadrer, estimer)
 - [ ] Les six chefs : un combat en trois temps, chacun autour d'une grande idée de sa maison
 - [ ] Le combo : enchaîner trois réponses d'une même famille (table, conjugaison, mots d'un thème)
