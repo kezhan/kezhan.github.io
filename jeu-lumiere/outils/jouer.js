@@ -12,7 +12,7 @@
 //     --perf [fichier.json]         mesure aussi la fluidité (processeur ralenti 4 fois, médiane de 3 passes)
 //     --perf-seule [fichier.json]   rien que la fluidité ; à lancer sous « flock /tmp/claude-perf.lock » sur une machine partagée
 //
-// Ce qui est joué : les dix défis des deux âges (4 et 7 ans), à chaque taille, jusqu'à l'écran de fin, en glissant les
+// Ce qui est joué : les dix défis des trois séries (--serie 9 : une seule), à chaque taille, jusqu'à l'écran de fin, en glissant les
 // poignées du canvas (lampe, miroirs, Terre, Soleil, prisme, Lune) et en touchant les réponses ; à chaque défi une
 // mauvaise réponse d'abord, pour voir l'aide. Puis les bêtises d'un enfant et les pannes : touchers au hasard, double
 // toucher, deux doigts, toucher annulé, sauvegarde abîmée, localStorage interdit, pas de voix, paquet.js absent (404),
@@ -217,7 +217,10 @@ async function deuxRates(j, e, o, nomEtape) {
   await pause(340); await taperSur(j, '#compris'); await pause(80);
 }
 
+// une question posée par le jeu (troisième série) : une erreur, puis la bonne réponse
+async function repondre(j, e, o) { await mauvaisPuisBon(j, e, e.defi.etapes[e.etape].quiz, o, 'q' + (e.etape + 1)); }
 var JOUEURS = {
+  couleurs: async function (j, e, o) { await mauvaisPuisBon(j, e, e.lire.juste, o, 'e' + (e.etape + 1)); },
   theatre: async function (j, e, o) {
     var juste = (e.lire && e.lire.juste) || e.defi.objet;
     await mauvaisPuisBon(j, e, juste, o, 'e1');
@@ -240,7 +243,7 @@ var JOUEURS = {
       for (p = l.plage[0]; p <= l.plage[1]; p += 0.25) {
         q = d.mesure ? l.pos.lampe - Math.round((l.pos.lampe - p) / d.cm) * d.cm : p;
         pos = { lampe: d.bouge === 'lampe' ? q : l.pos.lampe, pose: d.bouge === 'lampe' ? l.pos.pose : q };
-        if (window.Defis.regles.piece(d, a.etape, pos).gagne) bons.push(q);
+        if (window.Defis.regles.piece(d, a.etape, pos).gagne && (q >= l.plage[0] && q <= l.plage[1])) bons.push(q);
       }
       if (!bons.length) return null;
       var but = bons[Math.floor(bons.length / 2)], ici = d.bouge === 'lampe' ? l.pos.lampe : l.pos.pose, v0 = l.vers(ici), v1 = l.vers(but);
@@ -268,7 +271,7 @@ var JOUEURS = {
       await glisser(j, pts, { pas: 14 });
       await pause(80);
       x = await lire(j); if (x.fini) return;
-      if (x.age === '7') {                 // le réglage fin, demi-degré par demi-degré
+      if (x.age !== '4') {                 // le réglage fin, demi-degré par demi-degré
         var reste = ((sol - x.lire.miroirs[k].a + 90) % 180 + 180) % 180 - 90, n = Math.round(reste / 0.5), i;
         for (i = 0; i < Math.min(40, Math.abs(n)); i++) { await taperSur(j, '.fin[data-pousse="' + (n > 0 ? 1 : -1) + '"]'); await pause(25); }
       }
@@ -287,7 +290,7 @@ var JOUEURS = {
     await deuxRates(j, e, o, 'e' + (e.etape + 1));
     var pts = await j.page.evaluate(function (a) {
       var s = window.Phare.scene(), l = s.lire(), D = window.Defis, bons = [], h, k, out = [];
-      for (h = D.SOLEIL.heures[0]; h <= D.SOLEIL.heures[1]; h += 0.02) if (D.regles.soleil(a.defi, a.etape, h).gagne) bons.push(h);
+      for (h = D.heures(a.defi, a.etape)[0]; h <= D.heures(a.defi, a.etape)[1]; h += 0.02) if (D.regles.soleil(a.defi, a.etape, h).gagne) bons.push(h);
       if (!bons.length) return null;
       // la plage gagnante la plus proche de l'heure actuelle
       var plages = [[bons[0]]]; for (k = 1; k < bons.length; k++) { if (bons[k] - bons[k - 1] > 0.05) plages.push([]); plages[plages.length - 1].push(bons[k]); }
@@ -356,7 +359,7 @@ async function jouerDefi(j, o) {
     await fermerAide(j);
     e = await lire(j);
     var avant = e.etape;
-    await JOUEURS[type](j, e, o);
+    await (e.defi.etapes && e.defi.etapes[e.etape].quiz ? repondre : JOUEURS[type])(j, e, o);
     e = await attendre(j, function (x) { return x.fini || x.attente || (type === 'matiere' && x.num === n); }, 2500, 'le défi ' + (n + 1) + ' (' + type + ', ' + e.age + ' ans) étape ' + (avant + 1) + ' n’est pas réussi par le bon geste');
     if (!e.fini && !e.attente && type !== 'matiere') break;
   }
@@ -370,12 +373,14 @@ async function jouerDefi(j, o) {
 /* ───────────────────────────── le parcours complet d'un âge ───────────────────────────── */
 async function parcours(nav, base, w, h, age, extra) {
   extra = extra || {};
+  if (age === '9' && !extra.avant) extra = Object.assign({ avant: function (v) { try { if (!localStorage.getItem('phare-lumiere')) localStorage.setItem('phare-lumiere', v); } catch (x) { /* rien */ } }, avantArg: '{"fait":{"7":10}}' }, extra);
   var j = await ouvrir(nav, base, Object.assign({ w: w, h: h }, extra)), o = { textes: extra.textes, aides: extra.aides }, n, e;
   j.nom = (extra.nom ? extra.nom + '-' : '') + w + 'x' + h + '-' + age + 'ans';
   await capture(j, 'accueil'); await controle(j, 'accueil');
-  await taperSur(j, '.age[data-age="' + age + '"]'); await pause(250);
+  await taperSur(j, '.age[data-age="' + (age === '4' ? '4' : '7') + '"]'); await pause(250);
+  if (age === '9') { await pause(300); await taperSur(j, '#plusDifficile'); await pause(300); }
   e = await lire(j);
-  ok(e.ecran === 'jeu' && e.num === 0, j.nom + ' : le jeu ne commence pas au premier défi');
+  ok(e.ecran === 'jeu' && e.age === age && e.num === 0, j.nom + ' : le jeu ne commence pas au premier défi');
   if (age === '4' && !extra.sansVoix && !extra.muet) ok(e.dit > 0, j.nom + ' : la consigne n’est pas dite à voix haute à 4 ans');
   for (n = 0; n < 10; n++) {
     e = await lire(j);
@@ -392,14 +397,14 @@ async function parcours(nav, base, w, h, age, extra) {
     var f = await j.page.evaluate(function () { var p = document.querySelector('#paquet'); return { paquet: !p.hidden, adresse: p.getAttribute('href') || '', mot: document.querySelector('#mot-fin').textContent, garde: (function () { try { return localStorage.getItem('phare-lumiere'); } catch (x) { return 'interdit'; } })() }; });
     if (extra.sansPaquet || extra.interdit) ok(!f.paquet, j.nom + ' : un paquet est annoncé alors qu’il ne peut pas être donné');
     else ok(f.paquet && /cartes\/index\.html\?age=/.test(f.adresse), j.nom + ' : pas de paquet de cartes à la fin (' + f.adresse + ')');
-    if (!extra.interdit) ok(/"fait":\{[^}]*"\d":10/.test(f.garde || ''), j.nom + ' : la progression n’est pas gardée (' + f.garde + ')');
+    if (!extra.interdit) ok(new RegExp('"fait":\\{[^}]*"' + age + '":10').test(f.garde || ''), j.nom + ' : la progression n’est pas gardée (' + f.garde + ')');
     if (extra.muet && !extra.sansVoix) ok((await lire(j)).dit === 0, j.nom + ' : le jeu parle alors que le son est coupé');
     // rejouer, puis revenir à l'accueil : la progression est affichée
     await pause(450);
     await taperSur(j, '#rejouer'); await pause(250);
     e = await lire(j); ok(e.ecran === 'jeu' && e.num === 0 && !e.fini, j.nom + ' : « Rejouer » ne relance pas le premier défi');
     await taperSur(j, '#maison'); await pause(200);
-    var acc = await j.page.evaluate(function (a) { return { ecran: document.body.getAttribute('data-ecran'), fait: document.querySelector('[data-fait="' + a + '"]').textContent }; }, age);
+    var acc = await j.page.evaluate(function (a) { return { ecran: document.body.getAttribute('data-ecran'), fait: document.querySelector('[data-fait="' + (a === '4' ? '4' : '7') + '"]').textContent }; }, age);
     ok(acc.ecran === 'accueil' && /réussis/.test(acc.fait), j.nom + ' : l’accueil n’affiche pas la réussite (« ' + acc.fait + ' »)');
     await capture(j, 'accueil-apres'); await controle(j, 'accueil après la fin');
   }
@@ -655,7 +660,7 @@ async function fluidite(nav, base) {
     if (!PERF_SEULE) {
       if (!option('betises')) {
         var taches = [];
-        TAILLES.forEach(function (t, i) { ['4', '7'].forEach(function (age) { taches.push(function () { dit('— parcours ' + t[0] + '×' + t[1] + ', ' + age + ' ans —'); return parcours(nav, base, t[0], t[1], age, i === 0 ? { textes: textes, aides: aides } : {}); }); }); });
+        TAILLES.forEach(function (t, i) { ['4', '7', '9'].forEach(function (age) { if (option('serie') && option('serie') !== age) return; taches.push(function () { dit('— parcours ' + t[0] + '×' + t[1] + ', ' + age + ' ans —'); return parcours(nav, base, t[0], t[1], age, i === 0 ? { textes: textes, aides: aides } : {}); }); }); });
         // trois parcours à la fois
         var suivant = 0;
         await Promise.all([0, 1, 2].map(async function () { while (suivant < taches.length) { var f = taches[suivant++]; try { await f(); } catch (x) { ok(false, 'parcours interrompu : ' + x.message.split('\n')[0]); } } }));

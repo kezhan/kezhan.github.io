@@ -98,6 +98,12 @@ h1 span { display: block; color: var(--or); text-shadow: 0 4px 0 rgba(7, 10, 34,
   box-shadow: 0 3px 0 #05091f; transition: transform .12s; }
 .outils button:active, #coup-de-pouce:active { transform: translateY(3px); box-shadow: none; }
 .outils svg { width: 26px; height: 26px; fill: var(--creme); stroke: var(--creme); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#series { flex: none; display: flex; gap: 8px; }
+#series button { height: 48px; min-width: 48px; padding: 0 12px; border-radius: 24px; background: #f0dfb8; color: var(--encre); font-weight: 700; font-size: 16px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 3px 0 #cdb684; }
+#series button:active { transform: translateY(3px); box-shadow: none; }
+#series button[hidden] { display: none; }
+#series svg { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--encre); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 1100px) { #series span { display: none; } #series button { padding: 0; } }
 #coup-de-pouce { background: var(--or); box-shadow: 0 3px 0 #c99a1c; }
 #coup-de-pouce svg { fill: none; stroke: var(--encre); }
 #refaire svg { fill: none; }
@@ -115,6 +121,10 @@ h1 span { display: block; color: var(--or); text-shadow: 0 4px 0 rgba(7, 10, 34,
 .rep:active { transform: translateY(4px); box-shadow: none; }
 .rep.on { background: var(--or); box-shadow: 0 5px 0 #c99a1c; }
 .rep .pastille { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(20, 26, 69, .4); }
+.rep.mot { min-width: 88px; padding: 6px 18px; gap: 10px; font-size: clamp(16px, 2.4vh, 20px); line-height: 1.15; max-width: 320px; }
+.taches { display: inline-flex; }
+.taches i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(20, 26, 69, .5); }
+.taches i + i { margin-left: -6px; }
 .rep.image { flex-direction: column; gap: 0; padding: 6px 12px 4px; min-width: 108px; }
 .rep.image svg, .rep.image canvas { width: 76px; height: 76px; display: block; }
 .rep.image span { font-size: 15px; font-weight: 700; line-height: 1.1; }
@@ -194,6 +204,11 @@ body[data-age="4"] .rep.image svg, body[data-age="4"] .rep.image canvas { width:
   .gros { min-height: 48px; padding: 4px 16px; }
   .age b { font-size: 26px; }
   .age .quoi { font-size: 14px; }
+  #series { margin-left: auto; } #series + .outils { margin-left: 0; }
+  #series button { height: 44px; min-width: 44px; }
+  #choix { gap: 6px; }
+  #choix:has(.mot) { width: 100%; }
+  .rep.mot { flex: 1 1 0; max-width: 170px; min-width: 60px; padding: 4px 6px; font-size: 15px; flex-wrap: wrap; justify-content: center; gap: 2px 6px; }
 }
 /* ---------- téléphone couché : les trois outils montent dans la barre du haut, à droite ---------- */
 @media (max-height: 480px) and (orientation: landscape) {
@@ -212,6 +227,8 @@ body[data-age="4"] .rep.image svg, body[data-age="4"] .rep.image canvas { width:
   .rep { min-height: 46px; padding: 2px 14px; }
   .rep.image, body[data-age="4"] .rep.image { flex-direction: row; gap: 6px; padding: 2px 10px; }
   .rep.image svg, .rep.image canvas, body[data-age="4"] .rep.image svg, body[data-age="4"] .rep.image canvas { width: 42px; height: 42px; }
+  .rep.mot { font-size: 15px; padding: 2px 12px; }
+  #series button { height: 44px; min-width: 44px; }
   .fin { min-height: 44px; }
   .gros { min-height: 44px; padding: 2px 16px; }
   #bandeau { padding: 4px 8px 4px 10px; }

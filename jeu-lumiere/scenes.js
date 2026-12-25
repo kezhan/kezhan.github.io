@@ -222,16 +222,16 @@
       part(ae, '120,214,255', 'i'); part(as, '255,160,205', 'r');
     }
     return {
-      reglable: env.age === '7',
+      reglable: env.age !== '4',
       dessine: function (c, vue) {
         fond(c, vue, memoire, 'banc', function (o) { table(o, vue); murs(o, defi.murs); });
-        mir.forEach(function (m, k) { if (!env.fini) tournable(c, m.x, m.y, m.l / 2 + 16, k === sel && env.actif); });
+        mir.forEach(function (m, k) { if (!env.fini && !env.quiz) tournable(c, m.x, m.y, m.l / 2 + 16, k === sel && env.actif); });
         rayon(c, res.points.map(function (p) { return [p.x, p.y]; }), '255,206,110', 1);
         var bout = res.points[res.points.length - 1];
         if (!res.cible) halo(c, bout.x, bout.y, 26, '255,214,130', 0.5);
         mir.forEach(function (m, k) { dessineMiroir(c, m, k === sel && env.actif); });
         if (fantome >= 0) dessineMiroir(c, { x: mir[fantome].x, y: mir[fantome].y, l: mir[fantome].l, a: defi.solution[fantome] }, false, true);
-        res.reflets.forEach(function (f, k) { if (env.age === '7' || k === 0) angles(c, vue, f, env.age === '7'); });
+        res.reflets.forEach(function (f, k) { if (env.age !== '4' || k === 0) angles(c, vue, f, env.age !== '4'); });
         torche(c, defi.lampe.x, defi.lampe.y, defi.lampe.a);
         plumeEtLanterne(c, defi.cible, res.cible ? 1 : 0, cote, vue);
       },
@@ -385,7 +385,7 @@
         var pl = plage(), a = Sol([0, pl[0]]), b = Sol([0, pl[1]]), actif = env.actif || guide;
         c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = 12; c.lineCap = 'round'; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
         c.strokeStyle = actif ? '#ffd76a' : 'rgba(255,215,106,.55)'; c.lineWidth = 4; c.setLineDash([2, 12]); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.setLineDash([]);
-        if (!env.fini) {
+        if (!env.fini && !env.quiz) {
           c.fillStyle = '#ffd76a'; var d = Math.atan2(b[1] - a[1], b[0] - a[0]);
           if (!guide || guide > 0) fleche(c, a[0] - Math.cos(d) * 14, a[1] - Math.sin(d) * 14, d + Math.PI, guide > 0 ? 15 : 9);
           if (!guide || guide < 0) fleche(c, b[0] + Math.cos(d) * 14, b[1] + Math.sin(d) * 14, d, guide < 0 ? 15 : 9);
@@ -568,7 +568,7 @@
         c.fillStyle = g; c.fillRect(CX - R, CY - R, R, 2 * R);
         c.restore();
         c.strokeStyle = 'rgba(160,205,255,.5)'; c.lineWidth = 3; disque(c, CX, CY, R); c.stroke();
-        if (!env.fini) tournable(c, CX, CY, R + 62, env.actif || guide);
+        if (!env.fini && !env.quiz) tournable(c, CX, CY, R + 62, env.actif || guide);
         // la maison de Plume, posée sur la Terre
         c.save(); c.translate(CX + Math.cos(a * RAD) * (R - 4), CY + Math.sin(a * RAD) * (R - 4)); c.rotate((a + 90) * RAD);
         var mur = mel('#f3dcb4', '#3a3b68', nuit * 0.85), toit = mel('#d9614f', '#4a2a4c', nuit * 0.8);
@@ -607,9 +607,19 @@
     function P(E, N, U) { return [CX + (-E * CO + N * SI) * G, CY + (E * SI + N * CO) * 0.5 * G - (U || 0) * G]; }
     function calc() { r = D.regles.soleil(defi, question ? 0 : etape, h); }
     calc();
-    function astre(hh) { var s = L.soleil(hh, D.LAT, 0); return P(s.E * RS, s.N * RS, s.U * RS); }
+    function astre(hh) { var s = L.soleil(hh, D.LAT, D.decl(defi, etape)); return P(s.E * RS, s.N * RS, s.U * RS); }
     var cielBas = {}, cielHaut = {};
     function ciel2(o, vue, a, b, d) { var g = o.createLinearGradient(0, vue.y0, 0, vue.y1); g.addColorStop(0, a); g.addColorStop(0.72, b); g.addColorStop(1, d); o.fillStyle = g; o.fillRect(vue.x0 - 2, vue.y0 - 2, vue.x1 - vue.x0 + 4, vue.y1 - vue.y0 + 4); }
+    var TOUR = [72, 44];
+    function tour(c, vue) {                    // une petite tour de pierre au toit pointu (pas à l'échelle : ses mesures sont dites dans la question)
+      var b = P(TOUR[0], TOUR[1]), H = defi.tour * G, k;
+      c.fillStyle = '#0a0e28'; rrect(c, b[0] - 20, b[1] - H * 0.8 - 2, 40, H * 0.8 + 5, 4); c.fill();
+      var g = c.createLinearGradient(b[0] - 18, 0, b[0] + 18, 0); g.addColorStop(0, '#f1e4c6'); g.addColorStop(1, '#b59c74'); c.fillStyle = g; c.fillRect(b[0] - 17, b[1] - H * 0.8, 34, H * 0.8);
+      c.strokeStyle = 'rgba(90,70,50,.45)'; c.lineWidth = 1.5; for (k = 1; k < 6; k++) { c.beginPath(); c.moveTo(b[0] - 17, b[1] - H * 0.13 * k); c.lineTo(b[0] + 17, b[1] - H * 0.13 * k); c.stroke(); }
+      c.fillStyle = '#4a3a55'; rrect(c, b[0] - 5, b[1] - H * 0.62, 10, 18, 5); c.fill(); rrect(c, b[0] - 6, b[1] - 20, 12, 20, 6); c.fill();
+      c.fillStyle = '#c8553d'; c.strokeStyle = '#0a0e28'; c.lineWidth = 2.5; c.lineJoin = 'round'; chemin(c, [[b[0] - 24, b[1] - H * 0.78], [b[0], b[1] - H - 12], [b[0] + 24, b[1] - H * 0.78]], true); c.fill(); c.stroke();
+      texte(c, vue, 'tour', b[0], b[1] + 18, { t: 17, c: '#fff4dc', fond: 'rgba(9,12,36,.6)' });
+    }
     function jardin(c) { c.beginPath(); for (var k = 0; k < 72; k++) { var q = P(Math.cos(k * 5 * RAD) * 152, Math.sin(k * 5 * RAD) * 152); if (k) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); } c.closePath(); }
     return {
       dessine: function (c, vue) {
@@ -619,13 +629,14 @@
         if (t > 0) fond(c, vue, cielHaut, 'haut', function (o) { ciel2(o, vue, '#2f86dc', '#a9dcff', '#cfeeff'); }, t);
         // la course apparente du Soleil, de l'est (à gauche quand on regarde vers le sud) à l'ouest
         c.save(); c.setLineDash([3, 11]); c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 3.5; c.beginPath();
-        for (k = 0; k <= 60; k++) { q = astre(6 + k * 0.2); if (k) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }
+        var course = D.decl(defi, etape) < 0 ? D.heures(defi, etape) : [6, 18];
+        for (k = 0; k <= 60; k++) { q = astre(course[0] + k * (course[1] - course[0]) / 60); if (k) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); }
         c.stroke(); c.restore();
         var sp = astre(h);
         halo(c, sp[0], sp[1], 150, '255,244,190', 0.55);
         c.fillStyle = mel('#ffb35a', '#fff6c8', t); disque(c, sp[0], sp[1], 30); c.fill();
         c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 3; disque(c, sp[0], sp[1], 30); c.stroke();
-        if (!env.fini && !question) { c.fillStyle = 'rgba(255,255,255,.95)'; var a1 = astre(h - 0.5), a2 = astre(h + 0.5), d = Math.atan2(a2[1] - a1[1], a2[0] - a1[0]); fleche(c, sp[0] + Math.cos(d) * 48, sp[1] + Math.sin(d) * 48, d, guide ? 14 : 9); fleche(c, sp[0] - Math.cos(d) * 48, sp[1] - Math.sin(d) * 48, d + Math.PI, guide ? 14 : 9); }
+        if (!env.fini && !env.quiz && !question) { c.fillStyle = 'rgba(255,255,255,.95)'; var a1 = astre(h - 0.5), a2 = astre(h + 0.5), d = Math.atan2(a2[1] - a1[1], a2[0] - a1[0]); fleche(c, sp[0] + Math.cos(d) * 48, sp[1] + Math.sin(d) * 48, d, guide ? 14 : 9); fleche(c, sp[0] - Math.cos(d) * 48, sp[1] - Math.sin(d) * 48, d + Math.PI, guide ? 14 : 9); }
         // le jardin rond
         c.fillStyle = 'rgba(30,60,50,.35)'; c.save(); c.translate(0, 14); jardin(c); c.fill(); c.restore();
         c.fillStyle = mel('#3f7d5c', '#6cc27e', t); jardin(c); c.fill();
@@ -646,6 +657,10 @@
           var bout = P(r.ombre.E, r.ombre.N), pied = P(0, 0), n = Math.hypot(bout[0] - pied[0], bout[1] - pied[1]) || 1, nx = -(bout[1] - pied[1]) / n * 5, ny = (bout[0] - pied[0]) / n * 5;
           c.fillStyle = 'rgba(16,30,40,.5)'; chemin(c, [[pied[0] + nx, pied[1] + ny], [bout[0] + nx * 0.8, bout[1] + ny * 0.8], [bout[0] - nx * 0.8, bout[1] - ny * 0.8], [pied[0] - nx, pied[1] - ny]], true); c.fill();
           disque(c, bout[0], bout[1], 4); c.fill();
+          if (defi.tour) {                     // l'ombre de la tour : même direction, même rapport
+            var tk = defi.tour / (defi.baton || D.SOLEIL.baton), t0 = [P(TOUR[0] - 9, TOUR[1]), P(TOUR[0] + 9, TOUR[1])], t1 = [P(TOUR[0] + 5 + r.ombre.E * tk, TOUR[1] + r.ombre.N * tk), P(TOUR[0] - 5 + r.ombre.E * tk, TOUR[1] + r.ombre.N * tk)];
+            c.fillStyle = 'rgba(16,30,40,.5)'; chemin(c, [t0[0], t0[1], t1[0], t1[1]], true); c.fill();
+          }
         }
         c.restore();
         if (defi.mode === 'cadran') {          // le style : une plaque triangulaire, penchée vers le pôle céleste
@@ -654,24 +669,27 @@
           c.fillStyle = '#c9a548'; chemin(c, [O, B, T], true); c.fill();
           c.strokeStyle = '#f3d88a'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(O[0], O[1]); c.lineTo(T[0], T[1]); c.stroke();
         } else {
-          var b0 = P(0, 0), b1 = P(0, 0, D.SOLEIL.baton);
+          var b0 = P(0, 0), b1 = P(0, 0, defi.baton || D.SOLEIL.baton);
           c.lineCap = 'round'; c.strokeStyle = '#0a0e28'; c.lineWidth = 15; c.beginPath(); c.moveTo(b0[0], b0[1]); c.lineTo(b1[0], b1[1]); c.stroke();
           c.strokeStyle = '#b9794a'; c.lineWidth = 10; c.beginPath(); c.moveTo(b0[0], b0[1]); c.lineTo(b1[0], b1[1]); c.stroke();
           c.strokeStyle = '#e2b48a'; c.lineWidth = 3; c.beginPath(); c.moveTo(b0[0] - 2, b0[1] - 4); c.lineTo(b1[0] - 2, b1[1] + 3); c.stroke();
-          texte(c, vue, 'ombre = ' + r.rapport.toFixed(1).replace('.', ',') + ' × le bâton', vue.x1 - 20, 34, { t: 19, al: 'right', c: '#231b3a', fond: r.gagne && defi.etapes[etape].but === 'fois' ? '#7ef0c4' : '#fff4dc' });
+          if (defi.tour) tour(c, vue);
+          texte(c, vue, defi.tour ? 'ombre du bâton : ' + r.rapport.toFixed(1).replace('.', ',') + ' m' : 'ombre = ' + r.rapport.toFixed(1).replace('.', ',') + ' × le bâton', vue.x1 - 20, 34, { t: 19, al: 'right', c: '#231b3a', fond: r.gagne && defi.etapes[etape].but === 'fois' ? '#7ef0c4' : '#fff4dc' });
         }
-        if (env.fini || question) { var hh = Math.floor(h + 1e-6), mm = Math.round((h - hh) * 60); texte(c, vue, env.fini ? 'heure solaire : ' + hh + ' h' + (mm ? ' ' + (mm < 10 ? '0' : '') + mm : '') : 'Quelle heure est-il ?', vue.x0 + 20, 34, { t: 19, al: 'left', c: '#231b3a', fond: '#fff4dc' }); }
+        var ici = defi.etapes[etape].date; if (ici) texte(c, vue, ici, vue.x0 + 20, 34, { t: 19, al: 'left', c: '#231b3a', fond: '#ffe7a6' });
+        else if (env.fini || question) { var hh = Math.floor(h + 1e-6), mm = Math.round((h - hh) * 60); texte(c, vue, env.fini ? 'heure solaire : ' + hh + ' h' + (mm ? ' ' + (mm < 10 ? '0' : '') + mm : '') : 'Quelle heure est-il ?', vue.x0 + 20, 34, { t: 19, al: 'left', c: '#231b3a', fond: '#fff4dc' }); }
       },
       poignees: function () { if (question) return []; var q = astre(h); return [{ id: 'soleil', x: q[0], y: q[1], r: 56 }]; },
       prise: function () { guide = false; },
       glisse: function (id, x, y) {
         var best = h, dm = Infinity, hh, q, d;
-        for (hh = D.SOLEIL.heures[0]; hh <= D.SOLEIL.heures[1] + 1e-9; hh += 0.02) { q = astre(hh); d = (q[0] - x) * (q[0] - x) + (q[1] - y) * (q[1] - y); if (d < dm) { dm = d; best = hh; } }
+        var bornes = D.heures(defi, etape);
+        for (hh = bornes[0]; hh <= bornes[1] + 1e-9; hh += 0.02) { q = astre(hh); d = (q[0] - x) * (q[0] - x) + (q[1] - y) * (q[1] - y); if (d < dm) { dm = d; best = hh; } }
         h = best; calc();
       },
       lache: function () {},
-      pousse: function (sens) { h = borne(h + sens * 0.05, D.SOLEIL.heures[0], D.SOLEIL.heures[1]); guide = false; calc(); },
-      etape: function (n) { etape = n; var e = defi.etapes[n]; question = e.question !== undefined; if (question) h = e.question; calc(); },
+      pousse: function (sens) { h = borne(h + sens * 0.05, D.heures(defi, etape)[0], D.heures(defi, etape)[1]); guide = false; calc(); },
+      etape: function (n) { etape = n; var e = defi.etapes[n]; question = e.question !== undefined; if (question) h = e.question; else if (e.depart) h = e.depart; calc(); },
       choix: function () { return question ? { genre: 'nombres', liste: defi.etapes[etape].choix.map(function (v) { return { v: v, nom: v + ' h' }; }) } : null; },
       repond: function (v) { return v === defi.etapes[etape].question ? { ok: true } : { ok: false, texte: defi.aides.lecture }; },
       etat: function () { return { gagne: !question && r.gagne, aide: defi.mode === 'cadran' ? (question ? 'lecture' : 'cadran') : defi.etapes[etape].but }; },
@@ -691,6 +709,12 @@
   }
   S.prisme = function (defi, env) {
     var a = defi.prisme.a, decal = 0, etape = 0, memoire = {}, sp, fins = [], guide = false, k;
+    var renvoi = defi.mode === 'renvoi';
+    function dansCible(pts) {                  // le trait s'arrête à la lanterne quand il l'atteint
+      if (!renvoi || pts.length < 2) return pts;
+      var p = pts[pts.length - 2], q = pts[pts.length - 1], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, dx = (q[0] - p[0]) / l, dy = (q[1] - p[1]) / l, cx = defi.cible.x - p[0], cy = defi.cible.y - p[1], t = cx * dx + cy * dy;
+      return t > 0 && Math.abs(cx * dy - cy * dx) <= defi.cible.r ? pts.slice(0, -1).concat([[p[0] + dx * t, p[1] + dy * t]]) : pts;
+    }
     var NM = []; for (k = 0; k <= 26; k++) NM.push(680 - k * (270 / 26));
     function sc() { return { lampe: defi.lampe, prisme: { x: defi.prisme.x, y: defi.prisme.y, c: defi.prisme.c, a: a }, ecran: defi.ecran }; }
     function calc() { sp = D.regles.prisme(defi, a); fins = NM.map(function (nm) { return L.tracerPrisme(sc(), nm); }); }
@@ -700,13 +724,13 @@
       dessine: function (c, vue) {
         var E = defi.ecran;
         fond(c, vue, memoire, 'prisme', function (o) {
-          table(o, vue);
+          table(o, vue); if (renvoi) return;
           o.fillStyle = 'rgba(0,0,0,.35)'; chemin(o, [[E.x + 5, E.y1 + 8], [E.x + 51, E.y1 - 10], [E.x + 51, E.y2 - 10], [E.x + 5, E.y2 + 8]], true); o.fill();
           o.fillStyle = '#eef1fb'; chemin(o, [[E.x, E.y1], [E.x + 46, E.y1 - 18], [E.x + 46, E.y2 - 18], [E.x, E.y2]], true); o.fill();
           o.fillStyle = '#c9cfe6'; o.fillRect(E.x - 5, E.y1, 6, E.y2 - E.y1);
           o.fillStyle = '#3d4580'; rrect(o, E.x - 10, E.y2 - 2, 70, 14, 6); o.fill();
         });
-        texte(c, vue, 'écran', E.x + 24, E.y1 - 34, { t: 18, fond: 'rgba(9,12,36,.7)' });
+        if (!renvoi) texte(c, vue, 'écran', E.x + 24, E.y1 - 34, { t: 18, fond: 'rgba(9,12,36,.7)' });
         // le chemin que suivrait la lumière sans le prisme
         var d = [Math.cos(defi.lampe.a * RAD), Math.sin(defi.lampe.a * RAD)];
         c.save(); c.setLineDash([4, 10]); c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 2; c.lineCap = 'round'; c.beginPath(); c.moveTo(defi.lampe.x, defi.lampe.y); c.lineTo(defi.lampe.x + d[0] * 1100, defi.lampe.y + d[1] * 1100); c.stroke(); c.restore();
@@ -715,7 +739,7 @@
         c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.lineJoin = 'round';
         fins.forEach(function (f, i) {
           if (f.points.length < 3) return;
-          var col = couleurNm(NM[i]), pts = f.points.slice(1).map(function (p) { return [p.x, p.y]; });
+          var col = couleurNm(NM[i]), pts = dansCible(f.points.slice(1).map(function (p) { return [p.x, p.y]; }));
           if (i % 2 === 0 && !vue.vite) { c.strokeStyle = 'rgba(' + col + ',.07)'; c.lineWidth = 11; chemin(c, pts); c.stroke(); }   // la lueur, une couleur sur deux, et pas pendant qu'on tourne
           c.strokeStyle = 'rgba(' + col + ',.3)'; c.lineWidth = 2.4; chemin(c, pts); c.stroke();
           if (f.ecran >= 0) { c.strokeStyle = 'rgba(' + col + ',.9)'; c.lineWidth = 4; c.lineCap = 'butt'; c.beginPath(); c.moveTo(E.x + 2, f.y); c.lineTo(E.x + 44, f.y - 17); c.stroke(); c.lineCap = 'round'; }
@@ -729,11 +753,12 @@
         c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 4; c.lineCap = 'round'; c.beginPath();
         c.moveTo(v[0][0] + (v[1][0] - v[0][0]) * 0.18 + (defi.prisme.x - v[0][0]) * 0.12, v[0][1] + (v[1][1] - v[0][1]) * 0.18 + (defi.prisme.y - v[0][1]) * 0.12);
         c.lineTo(v[0][0] + (v[1][0] - v[0][0]) * 0.55 + (defi.prisme.x - v[0][0]) * 0.12, v[0][1] + (v[1][1] - v[0][1]) * 0.55 + (defi.prisme.y - v[0][1]) * 0.12); c.stroke();
-        if (!env.fini && etape === 0) tournable(c, defi.prisme.x, defi.prisme.y, defi.prisme.c * 0.72, env.actif || guide);
+        if (!env.fini && !env.quiz && etape === 0) tournable(c, defi.prisme.x, defi.prisme.y, defi.prisme.c * 0.72, env.actif || guide);
         // les trois noms ne doivent pas se chevaucher, même quand l'arc-en-ciel est étroit
-        var pasNom = Math.max(17, 11.5 / vue.ech) * 1.55, yNom = sp.ok ? [sp.rayons[0].y - 12, sp.rayons[3].y - 12, sp.rayons[6].y - 12] : [];
-        if (sp.ok) { var haut = yNom[0] < yNom[2] ? 0 : 2; yNom[haut] = Math.min(yNom[haut], yNom[1] - pasNom); yNom[2 - haut] = Math.max(yNom[2 - haut], yNom[1] + pasNom); }
-        if (sp.ok) [0, 3, 6].forEach(function (i, k) { texte(c, vue, L.COULEURS[i].nom, E.x + 60, yNom[k], { t: 17, al: 'left', c: ['#ff7b72', '#7be495', '#c3a6ff'][k], fond: 'rgba(9,12,36,.85)' }); });   // teintes éclaircies : lisibles sur le fond sombre
+        var pasNom = Math.max(17, 11.5 / vue.ech) * 1.55, yNom = sp.ok && !renvoi ? [sp.rayons[0].y - 12, sp.rayons[3].y - 12, sp.rayons[6].y - 12] : [];
+        if (sp.ok && !renvoi) { var haut = yNom[0] < yNom[2] ? 0 : 2; yNom[haut] = Math.min(yNom[haut], yNom[1] - pasNom); yNom[2 - haut] = Math.max(yNom[2 - haut], yNom[1] + pasNom); }
+        if (renvoi) plumeEtLanterne(c, defi.cible, sp.ok ? 1 : 0, 1, vue);
+        if (sp.ok && !renvoi) [0, 3, 6].forEach(function (i, k) { texte(c, vue, L.COULEURS[i].nom, E.x + 60, yNom[k], { t: 17, al: 'left', c: ['#ff7b72', '#7be495', '#c3a6ff'][k], fond: 'rgba(9,12,36,.85)' }); });   // teintes éclaircies : lisibles sur le fond sombre
         torche(c, defi.lampe.x, defi.lampe.y, defi.lampe.a);
         texte(c, vue, 'lumière blanche', defi.lampe.x + 20, defi.lampe.y + 62, { t: 17, al: 'left', fond: 'rgba(9,12,36,.7)' });
       },
@@ -743,9 +768,9 @@
       lache: function () {},
       pousse: function (sens) { a = ((a + sens * 0.5) % 360 + 360) % 360; guide = false; calc(); },
       etape: function (n) { etape = n; },
-      choix: function () { return etape ? { genre: 'couleurs', liste: defi.etapes[1].choix.map(function (v) { return { v: v, nom: v }; }) } : null; },
+      choix: function () { return etape && !renvoi ? { genre: 'couleurs', liste: defi.etapes[1].choix.map(function (v) { return { v: v, nom: v }; }) } : null; },
       repond: function (v) { return v === defi.etapes[1].question ? { ok: true } : { ok: false, texte: defi.aides[v] }; },
-      etat: function () { return { gagne: etape === 0 && sp.gagne, aide: fins[13].totales ? 'totale' : 'ecran' }; },
+      etat: function () { return { gagne: etape === 0 && sp.gagne, aide: fins[13].totales ? 'totale' : renvoi ? 'lanterne' : 'ecran' }; },
       montre: function () { guide = true; return true; }, cache: function () { guide = false; },
       lire: function () { return { a: a, x: defi.prisme.x, y: defi.prisme.y, solution: defi.solution }; }
     };
@@ -787,12 +812,18 @@
         // l'endroit à trouver n'est pas montré ; seule la ligne de visée Terre-Lune est tracée
         c.save(); c.setLineDash([6, 8]); c.strokeStyle = 'rgba(126,240,196,.7)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(TX, TY); c.lineTo(q[0], q[1]); c.stroke(); c.restore();
         if (guide) { c.save(); c.setLineDash([7, 7]); c.strokeStyle = '#ffd76a'; c.lineWidth = 3.5; disque(c, bq[0], bq[1], 34); c.stroke(); c.restore(); }
+        if (defi.eclipse) {                    // les ombres de la Terre et de la Lune, du côté opposé au Soleil
+          c.fillStyle = 'rgba(0,0,0,.62)'; chemin(c, [[TX, TY - 43], [vue.x1 > 700 ? 700 : vue.x1, TY - 30], [700, TY + 30], [TX, TY + 43]], true); c.fill();
+          c.fillStyle = 'rgba(0,0,0,.5)'; chemin(c, [[q[0], q[1] - 24], [q[0] + 165, q[1] - 4], [q[0] + 165, q[1] + 4], [q[0], q[1] + 24]], true); c.fill();
+          c.save(); c.setLineDash([5, 7]); c.strokeStyle = 'rgba(255,170,120,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(TX, TY - 43); c.lineTo(700, TY - 30); c.moveTo(TX, TY + 43); c.lineTo(700, TY + 30); c.stroke(); c.restore();
+        }
+        var rougie = defi.eclipse && L.ecartAngle(e, 180) <= 12, cachee = defi.eclipse && L.ecartAngle(e, 0) <= 12;
         halo(c, TX, TY, 80, '110,170,255', 0.3);
         moitie(c, TX, TY, 44, '#3d8fe0', '#12305e');
         c.save(); disque(c, TX, TY, 44); c.clip(); c.fillStyle = 'rgba(96,190,120,.9)'; ovale(c, TX - 16, TY - 12, 15, 10, 0.5); c.fill(); ovale(c, TX - 8, TY + 20, 12, 8, -0.4); c.fill(); c.fillStyle = 'rgba(40,80,70,.9)'; ovale(c, TX + 20, TY + 2, 12, 16, 0.2); c.fill(); c.restore();
         texte(c, vue, 'Terre', TX, TY + 66, { t: 17, fond: 'rgba(9,12,36,.7)' });
-        if (!env.fini) { c.fillStyle = env.actif || guide ? '#ffd76a' : 'rgba(255,244,220,.55)'; var t = (180 - e) * RAD; fleche(c, q[0] + Math.cos(t + Math.PI / 2) * 40, q[1] + Math.sin(t + Math.PI / 2) * 40, t + Math.PI / 2, 8); fleche(c, q[0] - Math.cos(t + Math.PI / 2) * 40, q[1] - Math.sin(t + Math.PI / 2) * 40, t - Math.PI / 2, 8); }
-        moitie(c, q[0], q[1], 25, '#f6efd4', '#2a2f5c');
+        if (!env.fini && !env.quiz) { c.fillStyle = env.actif || guide ? '#ffd76a' : 'rgba(255,244,220,.55)'; var t = (180 - e) * RAD; fleche(c, q[0] + Math.cos(t + Math.PI / 2) * 40, q[1] + Math.sin(t + Math.PI / 2) * 40, t + Math.PI / 2, 8); fleche(c, q[0] - Math.cos(t + Math.PI / 2) * 40, q[1] - Math.sin(t + Math.PI / 2) * 40, t - Math.PI / 2, 8); }
+        moitie(c, q[0], q[1], 25, rougie ? '#b5452f' : '#f6efd4', rougie ? '#6b2418' : '#2a2f5c');
         c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 2; disque(c, q[0], q[1], 25); c.stroke();
         // la moitié de la Lune tournée vers la Terre
         var vers = Math.atan2(TY - q[1], TX - q[0]);
@@ -803,10 +834,14 @@
         c.fillStyle = 'rgba(9,12,36,.82)'; rrect(c, X - 138, 96, 276, 420, 26); c.fill();
         c.strokeStyle = 'rgba(126,240,196,.6)'; c.lineWidth = 3; rrect(c, X - 138, 96, 276, 420, 26); c.stroke();
         texte(c, vue, 'Vue depuis la Terre', X, 130, { t: 20, c: '#7ef0c4' });
-        disqueLune(c, X, 268, 96, ph.e);
-        texte(c, vue, ph.nom, X, 396, { t: ph.nom.length > 18 ? 17 : 21, c: '#fff4dc', gras: 800 });
-        if (vue.ech > 0.5) texte(c, vue, Math.round(ph.fraction * 100) + ' % du disque éclairé', X, 428, { t: 16, c: 'rgba(255,244,220,.75)', gras: 500 });
-        texte(c, vue, 'À trouver : ' + L.lune(but).nom, X, 478, { t: 17, c: '#231b3a', fond: D.regles.lune(but, e).gagne ? '#7ef0c4' : '#ffd76a' });
+        var nom = rougie ? 'éclipse de Lune' : cachee ? 'éclipse de Soleil' : ph.nom;
+        if (cachee) {                          // la couronne du Soleil autour du disque noir de la Lune
+          halo(c, X, 268, 150, '255,240,200', 0.9); c.fillStyle = '#fff6d8'; disque(c, X, 268, 84); c.fill(); c.fillStyle = '#070a1c'; disque(c, X, 268, 80); c.fill();
+        } else disqueLune(c, X, 268, 96, ph.e);
+        if (rougie) { c.fillStyle = 'rgba(150,40,20,.72)'; disque(c, X, 268, 96); c.fill(); }
+        texte(c, vue, nom, X, 396, { t: nom.length > 18 ? 17 : 21, c: '#fff4dc', gras: 800 });
+        if (vue.ech > 0.5 && !rougie && !cachee) texte(c, vue, Math.round(ph.fraction * 100) + ' % du disque éclairé', X, 428, { t: 16, c: 'rgba(255,244,220,.75)', gras: 500 });
+        texte(c, vue, 'À trouver : ' + (defi.etapes[etape].nom || L.lune(but).nom), X, 478, { t: 17, c: '#231b3a', fond: D.regles.lune(but, e).gagne ? '#7ef0c4' : '#ffd76a' });
         texte(c, vue, 'Tailles et distances ne sont pas à l’échelle.', TX + 30, 578, { t: 14, c: 'rgba(255,244,220,.5)', gras: 500 });
       },
       poignees: function () { var q = place(e); return [{ id: 'lune', x: q[0], y: q[1], r: 56 }]; },
@@ -818,6 +853,83 @@
       etat: function () { return { gagne: D.regles.lune(defi.etapes[etape].but, e).gagne, aide: String(defi.etapes[etape].but) }; },
       montre: function () { guide = true; return true; }, cache: function () { guide = false; },
       lire: function () { return { e: e, vers: place }; }
+    };
+  };
+
+  /* ================================================================== mélanger des lumières, enlever des couleurs */
+  S.couleurs = function (defi, env) {
+    var etape = 0, memoire = {}, mis = null, T = D.COULEURS.teintes, TR = { rouge: 1, vert: 2, bleu: 4 };
+    function et() { return defi.etapes[etape]; }
+    function nomme(v) { return v.split('+').join(' + '); }
+    function liste() { return mis ? mis.split('+') : []; }
+    function but(c, vue) {
+      if (!et().but || et().quiz) return;
+      texte(c, vue, 'À obtenir : ' + et().but, 500, 40, { t: 21, c: '#231b3a', fond: '#ffe7a6' });
+      c.fillStyle = T[et().but]; c.strokeStyle = '#0a0e28'; c.lineWidth = 3; disque(c, 660, 40, 17); c.fill(); c.stroke();
+    }
+    function lampes(c, vue) {
+      var L3 = [['rouge', 405, 215, 160, 480], ['vert', 595, 215, 840, 480], ['bleu', 500, 372, 500, 548]], on = liste();
+      c.save(); c.globalCompositeOperation = 'lighter';
+      L3.forEach(function (l) {
+        if (on.indexOf(l[0]) < 0) return;
+        c.fillStyle = l[0] === 'rouge' ? '#ff0000' : l[0] === 'vert' ? '#00ff00' : '#0000ff'; disque(c, l[1], l[2], 132); c.fill();
+      });
+      c.restore();
+      L3.forEach(function (l) {
+        var allume = on.indexOf(l[0]) >= 0, a = Math.atan2(l[2] - l[4], l[1] - l[3]);
+        if (!allume) { c.save(); c.setLineDash([8, 9]); c.strokeStyle = T[l[0]]; c.globalAlpha = 0.5; c.lineWidth = 3; disque(c, l[1], l[2], 132); c.stroke(); c.restore(); }
+        else { c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.16; c.fillStyle = T[l[0]]; chemin(c, [[l[3], l[4]], [l[1] - Math.sin(a) * 132, l[2] + Math.cos(a) * 132], [l[1] + Math.sin(a) * 132, l[2] - Math.cos(a) * 132]], true); c.fill(); c.restore(); }
+        torche(c, l[3], l[4], a / RAD);
+        c.fillStyle = allume ? T[l[0]] : '#39406f'; ovale(c, l[3], l[4], 5, 18, a); c.fill();
+        texte(c, vue, l[0], l[3] + (l[0] === 'bleu' ? 80 : l[3] < 500 ? -30 : 30), l[4] + (l[0] === 'bleu' ? 8 : -62), { t: 19, c: T[l[0]], fond: 'rgba(9,12,36,.85)' });
+      });
+      if (on.length > 1) {
+        var m = D.regles.couleurs('lampes', on).nom, o = on.length === 3 ? [500, 268] : on.indexOf('bleu') < 0 ? [500, 190] : on[0] === 'rouge' ? [430, 312] : [570, 312];
+        texte(c, vue, m, o[0], o[1], { t: 23, c: '#231b3a', gras: 800, fond: 'rgba(255,255,255,.88)' });
+      }
+    }
+    function filtres(c, vue) {
+      var on = liste(), r = D.regles.couleurs('filtres', on), X = [170, 400, 620, 850], k;
+      c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'butt';
+      ['rouge', 'vert', 'bleu'].forEach(function (n, i) {
+        var y = 250 + i * 50;
+        for (k = 0; k < 3; k++) if (r.etapes[Math.min(k, on.length)] & TR[n]) {
+          [[34, 0.12], [16, 0.4], [7, 1]].forEach(function (w) { c.globalAlpha = w[1]; c.strokeStyle = T[n]; c.lineWidth = w[0]; c.beginPath(); c.moveTo(X[k], y); c.lineTo(X[k + 1], y); c.stroke(); });
+        }
+      });
+      c.restore();
+      for (k = 0; k < 2; k++) {
+        var x = X[k + 1], f = on[k];
+        c.fillStyle = 'rgba(0,0,0,.35)'; rrect(c, x - 18, 178, 44, 262, 10); c.fill();
+        c.fillStyle = f ? T[f] : 'rgba(255,255,255,.06)'; c.globalAlpha = f ? 0.62 : 1; rrect(c, x - 18, 170, 36, 262, 10); c.fill(); c.globalAlpha = 1;
+        c.strokeStyle = f ? '#fff4dc' : 'rgba(255,244,220,.4)'; c.lineWidth = 3; if (!f) c.setLineDash([8, 8]); rrect(c, x - 18, 170, 36, 262, 10); c.stroke(); c.setLineDash([]);
+        texte(c, vue, f ? 'filtre ' + f : 'filtre ' + (k + 1), x, 458, { t: 19, c: f ? T[f] : '#fff4dc', fond: 'rgba(9,12,36,.85)' });
+      }
+      ['rouge', 'vert', 'bleu'].forEach(function (n, i) { if (!on.length) return; for (k = 1; k < 3; k++) if ((r.etapes[k - 1] & TR[n]) && !(r.etapes[k] & TR[n])) { var y = 250 + i * 50; c.strokeStyle = '#0a0e28'; c.lineWidth = 9; c.lineCap = 'round'; croix(c, X[k], y); c.strokeStyle = '#fff'; c.lineWidth = 4; croix(c, X[k], y); } });
+      torche(c, 170, 300, 0); c.fillStyle = '#fffbe3'; rrect(c, 160, 226, 14, 148, 7); c.fill();
+      texte(c, vue, 'lumière blanche', 130, 408, { t: 18, fond: 'rgba(9,12,36,.85)' });
+      c.fillStyle = 'rgba(0,0,0,.35)'; rrect(c, 856, 178, 60, 256, 8); c.fill();
+      c.fillStyle = on.length ? T[r.nom] : '#8d93b5'; c.strokeStyle = '#fff4dc'; c.lineWidth = 5; rrect(c, 850, 170, 60, 256, 8); c.fill(); c.stroke();
+      if (on.length && r.rang) halo(c, 880, 300, 170, [r.rang & 1 ? 255 : 40, r.rang & 2 ? 255 : 40, r.rang & 4 ? 255 : 40].join(','), 0.35);
+      texte(c, vue, on.length ? r.nom : '?', 880, 458, { t: 21, gras: 800, c: '#231b3a', fond: '#fff4dc' });
+    }
+    function croix(c, x, y) { c.beginPath(); c.moveTo(x - 10, y - 10); c.lineTo(x + 10, y + 10); c.moveTo(x + 10, y - 10); c.lineTo(x - 10, y + 10); c.stroke(); }
+    return {
+      dessine: function (c, vue) {
+        fond(c, vue, memoire, 'couleurs', function (o) { table(o, vue); });
+        (defi.mode === 'lampes' ? lampes : filtres)(c, vue); but(c, vue);
+      },
+      poignees: function () { return []; }, prise: function () {}, glisse: function () {}, lache: function () {},
+      etape: function (n) { etape = n; mis = null; },
+      choix: function () { return et().quiz ? null : { genre: 'melanges', liste: et().paires.map(function (v) { return { v: v, nom: nomme(v) }; }) }; },
+      repond: function (v) {
+        mis = v; var r = D.regles.couleurs(defi.mode, v.split('+'));
+        if (r.nom === et().but) return { ok: true };
+        return { ok: false, texte: defi.mode === 'lampes' ? 'Regarde : ' + nomme(v) + ', cela fait du ' + r.nom + '. On cherche du ' + et().but + '.' : 'Regarde les trois traits : avec ' + nomme(v) + ', il reste le ' + r.nom + '. On cherche le ' + et().but + '.' };
+      },
+      reussi: function () { if (et().montre) mis = et().montre; },
+      etat: function () { return { gagne: false, aide: 'defaut' }; },
+      lire: function () { return { mis: mis, juste: et().paires ? et().paires.filter(function (v) { return D.regles.couleurs(defi.mode, v.split('+')).nom === et().but; })[0] : '' }; }
     };
   };
 

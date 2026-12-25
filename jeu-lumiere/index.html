@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le phare et les ombres</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un laboratoire de lumière pour les enfants de 4 et 7 ans&nbsp;: ombres qui grandissent, miroirs à tourner, jour et nuit, matières transparentes ou opaques, prisme et arc-en-ciel, cadran solaire et phases de la Lune.">
+<meta name="description" content="Un laboratoire de lumière pour les enfants&nbsp;: ombres qui grandissent, miroirs à tourner, jour et nuit, matières transparentes ou opaques, prisme et arc-en-ciel, cadran solaire et phases de la Lune.">
 <meta name="theme-color" content="#0b1030">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -95,6 +95,10 @@
         <p id="titre"></p>
         <p id="consigne"></p>
       </div>
+      <div id="series">
+        <button type="button" id="plusFacile" aria-label="Plus facile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg><span>Plus facile</span></button>
+        <button type="button" id="plusDifficile" aria-label="Plus difficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg><span>Plus difficile</span></button>
+      </div>
       <div class="outils">
         <button type="button" id="redire" aria-label="Écouter la consigne">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>
@@ -126,7 +130,7 @@
       </a>
       <div class="choix-fin">
         <button type="button" id="rejouer">Rejouer</button>
-        <button type="button" id="changer">Changer d’âge</button>
+        <button type="button" id="changer">Accueil</button>
         <a href="../jeux/">Retour aux jeux</a>
       </div>
     </div>
@@ -138,6 +142,7 @@
 <script src="../cartes/paquet.js"></script>
 <script src="lumiere.js"></script>
 <script src="defis.js"></script>
+<script src="grands.js"></script>
 <script src="scenes.js"></script>
 <script src="jeu.js"></script>
 </body>

@@ -7,7 +7,7 @@
 //   tirages : chaque défi est un modèle dont D.tirer fait une partie (objet, étoile, heure, question, angles de départ, table
 //             retournée…) ; 150 tirages de chacun sont rejoués : faisables, pas gagnés d'avance, textes complets, et variés.
 'use strict';
-var L = require('./lumiere.js'), D = require('./defis.js');
+var L = require('./lumiere.js'), D = require('./defis.js'); require('./grands.js');
 var erreurs = 0;
 var muet = false;                        // pendant les tirages, seuls les problèmes sont écrits
 function note(ok, texte) { if (!ok || !muet) console.log((ok ? '  ✓ ' : '  ✗ ') + texte); if (!ok) erreurs++; }
@@ -106,6 +106,64 @@ function proche(a, b, e) { return Math.abs(a - b) <= (e || 1e-6); }
     }
   });
 });
+
+/* ------------------------------------------------------------------ la troisième série : chaque réponse est recalculée ici, sans grands.js */
+console.log('\n— troisième série : ' + D['9'].length + ' défis, 200 tirages de chacun —');
+(function () {
+  var TR = { rouge: 'R', vert: 'V', bleu: 'B', jaune: 'RV', magenta: 'RB', cyan: 'VB', blanc: 'RVB', noir: '' };
+  function melange(l) { return ['R', 'V', 'B'].filter(function (x) { return l.some(function (c) { return TR[c].indexOf(x) >= 0; }); }).join(''); }
+  function filtre(l) { return ['R', 'V', 'B'].filter(function (x) { return l.every(function (c) { return TR[c].indexOf(x) >= 0; }); }).join(''); }
+  function n(x) { return +String(x).replace(',', '.').replace(/[^\d.]/g, ''); }
+  function lit(re, t) { var m = re.exec(t); return m ? n(m[1]) : NaN; }
+  D['9'].forEach(function (modele, num) {
+    var vus = {}, pb = {}, k, t, places = {};
+    function faux(q) { pb[q] = (pb[q] || 0) + 1; }
+    for (k = 0; k < 200; k++) {
+      t = D.tirer(modele, graine(k * 13 + 5 + num * 1000));
+      var e = t.etapes || [], avant = t.dire, textes = [t.titre, t.dire, t.bravo].concat(Object.keys(t.aides).map(function (c) { return t.aides[c]; }));
+      e.forEach(function (x, i) {
+        if (i < e.length - 1 && (!x.bravo || !x.dire)) faux('étape ' + (i + 1) + ' sans texte');
+        textes.push(x.bravo || '', x.dire || '');
+        if (x.quiz) {
+          if (x.choix.length !== 3 || x.choix.indexOf(x.quiz) < 0 || x.choix.filter(function (c, j) { return x.choix.indexOf(c) !== j; }).length) faux('question ' + (i + 1) + ' : choix ' + x.choix);
+          x.choix.forEach(function (c) { if (c !== x.quiz && !(x.aides[c] && x.aides[c].length > 40)) faux('question ' + (i + 1) + ' : pas d’aide pour ' + c); if (c !== x.quiz) textes.push(x.aides[c]); });
+          places[i + ':' + x.choix.indexOf(x.quiz)] = 1;
+        }
+        if (x.paires) { var bons = x.paires.filter(function (p) { return (t.mode === 'lampes' ? melange : filtre)(p.split('+')) === TR[x.but]; }); if (bons.length !== 1 || x.paires.length !== 3) faux('étape ' + (i + 1) + ' : ' + bons.length + ' mélange(s) pour ' + x.but); if (D.regles.couleurs(t.mode, bons[0].split('+')).nom !== x.but) faux('règle des couleurs'); }
+      });
+      if (/\{\w+\}|undefined|NaN/.test(textes.join(' '))) faux('texte incomplet');
+      if (/[a-zà-ÿ]'[a-zà-ÿ]/i.test(textes.join(' '))) faux('apostrophe droite');
+      if (num === 0 && n(e[1].quiz) !== 2 * lit(/angle i de (\d+)/, e[0].dire)) faux('angle total');
+      if (num === 2) [0, 1].forEach(function (i) {
+        var d = n(e[2 * i].quiz), o = lit(/ombre (?:de|mesure) (\d+) cm/, e[2 * i].dire); if (!proche(10 * 45 / d, o)) faux('ombre calculée');
+        var lieu = { lampe: t.lampe, pose: t.lampe - d * t.cm }; if (!D.regles.piece(t, 2 * i + 1, lieu).gagne || D.regles.piece(t, 1, { lampe: t.lampe, pose: t.pose }).gagne) faux('vérification du calcul');
+        if (lieu.pose < D.PIECE.mesure[0] - 1e-6 || lieu.pose > D.PIECE.mesure[1] + 1e-6) faux('disque hors du rail');
+      });
+      if (t.type === 'soleil') e.forEach(function (x, i) {
+        if (x.quiz) return;
+        var bornes = D.heures(t, i), h, ok = 0; for (h = bornes[0]; h <= bornes[1]; h += 0.01) if (D.regles.soleil(t, i, h).gagne) ok++;
+        if (ok < 6) faux('étape ' + (i + 1) + ' : ' + ok + ' instants gagnants'); if (D.regles.soleil(t, i, x.depart || t.depart).gagne) faux('étape ' + (i + 1) + ' gagnée d’avance');
+        if (x.depart && (x.depart < bornes[0] || x.depart > bornes[1])) faux('départ avant le lever');
+      });
+      if (num === 5) { var f = lit(/mesure ([\d,]+) m\.$/, t.dire), om = lit(/tour mesure ([\d,]+) m/, e[0].dire), ar = lit(/arbre mesure ([\d,]+) m/, e[1].dire); if (!proche(n(e[1].quiz) * f, om) || !proche(ar * f, n(e[2].quiz)) || f !== e[0].fois) faux('proportion'); }
+      if (num === 7) { var hc = e[0].but, m2 = lit(/Il est (\d+) h/, e[1].dire); if (n(e[1].quiz) !== hc + 2 || n(e[2].quiz) !== m2 - 1) faux('heure de la montre'); }
+      if (num === 6) e.forEach(function (x, i) { if (!x.quiz && (!D.regles.lune(x.but, x.but).gagne || D.regles.lune(x.but, i ? e[i - 1].but : t.depart).gagne)) faux('éclipse ' + i); });
+      if (t.mode === 'renvoi') { if (D.regles.prisme(t, t.prisme.a).gagne || D.regles.prisme(t, t.prisme.a - 12).gagne || D.regles.prisme(t, t.prisme.a + 12).gagne || ![-2, 0, 2].every(function (x) { return D.regles.prisme(t, t.solution + x).gagne; })) faux('prisme'); }
+      if (t.type === 'banc') {
+        var s0 = D.regles.banc(t, t.solution); if (!s0.gagne || s0.reflets.length !== t.miroirs.length || D.regles.banc(t).gagne) faux('solution des miroirs');
+        t.miroirs.forEach(function (m, i) { [-0.25, 0.25].forEach(function (x) { var a = t.solution.slice(); a[i] += x; if (!D.regles.banc(t, a).gagne) faux('miroir ' + (i + 1) + ' trop fin'); }); });
+      }
+      vus[JSON.stringify([t.dire, t.depart, t.prisme, t.miroirs, e.map(function (x) { return [x.but, x.quiz, x.choix, x.paires, x.dire]; })])] = 1;
+    }
+    if (modele.type === 'banc') modele.miroirs.forEach(function (x, sans) {   // aucun réglage ne gagne quand il manque un miroir
+      var ms = modele.miroirs.filter(function (m, i) { return i !== sans; }), pas = ms.length > 2 ? 2 : 0.5, N = 180 / pas, q, i, g = 0;
+      for (i = 0; i < Math.pow(N, ms.length); i++) { q = i; if (L.tracer({ lampe: modele.lampe, murs: modele.murs, cible: modele.cible, miroirs: ms.map(function (m) { var a = (q % N) * pas; q = Math.floor(q / N); return { x: m.x, y: m.y, l: m.l, a: a }; }) }).cible) g++; }
+      if (g) faux(g + ' raccourcis sans le miroir ' + (sans + 1));
+    });
+    note(!Object.keys(pb).length && Object.keys(vus).length >= 3, (num + 1) + '. ' + modele.titre + ' (' + modele.type + ') : ' + Object.keys(vus).length + ' parties différentes' + Object.keys(pb).map(function (c) { return ' ; ' + c + ' (' + pb[c] + ')'; }).join(''));
+  });
+  note(D['9'].length === 10 && D['9'].filter(function (d) { return /soleil|prisme|lune/i.test(d.type) && !/jamais/.test(d.bravo) && d.type !== 'prisme'; }).length === 0, 'chaque défi sur le Soleil rappelle de ne pas le regarder');
+})();
 
 console.log('\n— textes et aides —');
 Object.keys(D.FORMES).forEach(function (k) {   // l'indice d'une ombre explique sans dire le nom

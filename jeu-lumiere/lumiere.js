@@ -194,6 +194,17 @@
     return { rayons: rs, ok: ok, etale: ok ? Math.abs(rs[6].y - rs[0].y) : 0 };
   }
 
+  // le prisme employé comme miroir : les sept couleurs rebondissent une fois dans le verre et arrivent dans la cible
+  function renvoi(sc, cible) {
+    var tot = 0, rs = COULEURS.map(function (c) { return tracerPrisme({ lampe: sc.lampe, prisme: sc.prisme, ecran: null }, c.nm); });
+    var ok = rs.every(function (r) {
+      var n = r.points.length; if (r.totales) tot++; if (n < 3 || r.totales !== 1 || r.refractions !== 2) return false;
+      var p = r.points[n - 2], q = r.points[n - 1], l = Math.hypot(q.x - p.x, q.y - p.y), dx = (q.x - p.x) / l, dy = (q.y - p.y) / l, cx = cible.x - p.x, cy = cible.y - p.y;
+      return cx * dx + cy * dy > 0 && Math.abs(cx * dy - cy * dx) <= cible.r * 0.9;
+    });
+    return { rayons: rs, ok: ok, totales: tot, etale: 0 };
+  }
+
   /* ---------------------------------------------------------------- Lune */
   // e : angle Soleil-Terre-Lune en degrés (0 : la Lune est du côté du Soleil ; il grandit dans le sens de l'orbite).
   // fraction : part du disque lunaire vue éclairée depuis la Terre = (1 - cos e) / 2.
@@ -209,5 +220,5 @@
 
   return { W: W, H: H, RAD: RAD, bouts: bouts, cotes: cotes, tracer: tracer, ombre: ombre, decoupe: decoupe, etendue: etendue, MATIERES: MATIERES, traverse: traverse,
     eclairement: eclairement, soleil: soleil, ombreBaton: ombreBaton, ombreStyle: ombreStyle, ligneHoraire: ligneHoraire,
-    COULEURS: COULEURS, indice: indice, sommets: sommets, tracerPrisme: tracerPrisme, spectre: spectre, lune: lune, PHASES: PHASES, ecartAngle: ecartAngle };
+    COULEURS: COULEURS, indice: indice, sommets: sommets, tracerPrisme: tracerPrisme, spectre: spectre, renvoi: renvoi, lune: lune, PHASES: PHASES, ecartAngle: ecartAngle };
 });

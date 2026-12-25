@@ -9,12 +9,32 @@
   var CALME = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var CLE = 'phare-lumiere';
 
-  var memo = { muet: false, fait: { '4': 0, '7': 0 } };
+  /* le niveau suit l'enfant (joueurs/joueurs.js) : un niveau par défi ; sans joueur choisi, chaque porte garde sa série */
+  var SERIES = ['4', '7', '9'], JR = window.Joueurs, ouvertes = {}, fautes = 0;
+  var NIVEAUX = { '4': [3, 3.3, 3.6, 3.9, 4.2, 4.5, 4.8, 5.1, 5.4, 5.7], '7': [6, 6.3, 6.6, 6.9, 7.2, 7.5, 7.8, 8.1, 8.4, 8.7], '9': [8.8, 9.3, 9.8, 10.3, 10.8, 11.2, 11.7, 12.2, 12.7, 13.3] };
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (x) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function finie(a) { return memo.fait[a] >= D[a].length; }
+  function choisirPorte(p) { return p === '7' && joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && memo.fait['9'] > 0) ? '9' : p; }
+  function dAvance(a) {
+    if (!joueur()) return 0;
+    var porte = a === '4' ? '4' : '7';
+    if (document.documentElement.getAttribute('data-palier') === porte) ouvertes[porte] = JR.avance(porte === '4' ? NIVEAUX['4'] : NIVEAUX['7'].concat(NIVEAUX['9']));
+    return Math.max(0, Math.min(9, (ouvertes[porte] || 0) - (a === '9' ? 10 : 0)));
+  }
+  function ouverts() { return finie(age) ? 9 : Math.max(memo.fait[age], dAvance(age)); }      // le dernier défi que l'on peut choisir
+  function majSeries() {
+    var i = SERIES.indexOf(age);
+    $('#plusFacile').hidden = i < 1;
+    $('#plusDifficile').hidden = i > 1 || i === 1 && !(finie('7') || memo.fait['9'] > 0 || cran() >= 8.8);
+  }
+
+  var memo = { muet: false, fait: { '4': 0, '7': 0, '9': 0 } };
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
     if (lu && typeof lu === 'object') {
       memo.muet = lu.muet === true;
-      ['4', '7'].forEach(function (a) {      // une sauvegarde abîmée ne doit jamais donner un défi qui n'existe pas
+      SERIES.forEach(function (a) {      // une sauvegarde abîmée ne doit jamais donner un défi qui n'existe pas
         var n = lu.fait && typeof lu.fait === 'object' ? Math.floor(Number(lu.fait[a])) : 0;
         memo.fait[a] = n >= 0 && n <= D[a].length ? n : n > D[a].length && isFinite(n) ? D[a].length : 0;
       });
@@ -130,7 +150,7 @@
   function versEcran(x, y) { var r = toile.getBoundingClientRect(); return { x: r.left + vue.ox + x * vue.ech, y: r.top + vue.oy + y * vue.ech }; }
 
   toile.addEventListener('pointerdown', function (ev) {
-    if (!scene || env.fini || attente || prise) return;
+    if (!scene || env.fini || env.quiz || attente || prise) return;
     var p = versLogique(ev), mieux = null, dm = Infinity;
     scene.poignees().forEach(function (q) {
       var d = Math.hypot(q.x - p.x, q.y - p.y);
@@ -161,7 +181,7 @@
   toile.addEventListener('pointerup', lacher);
   toile.addEventListener('pointercancel', lacher);
   toile.addEventListener('keydown', function (ev) {
-    if (!scene || env.fini || attente || !scene.pousse) return;
+    if (!scene || env.fini || env.quiz || attente || !scene.pousse) return;
     var sens = ev.key === 'ArrowLeft' || ev.key === 'ArrowDown' ? -1 : ev.key === 'ArrowRight' || ev.key === 'ArrowUp' ? 1 : 0;
     if (ev.key === 'Tab' && scene.suivant && !ev.shiftKey && scene.poignees().length > 1) { scene.suivant(); env.actif = true; demande(); return; }
     if (!sens) return;
@@ -194,7 +214,7 @@
     if (age === '4') dire(texte);
   }
   function verifie(lache) {
-    if (env.fini || attente) return;
+    if (env.fini || env.quiz || attente) return;
     var st = scene.etat();
     if (st.gagne) {
       if (lache) { clearTimeout(tGagne); tGagne = 0; reussite(); }
@@ -205,12 +225,12 @@
     if (!lache) return;
     rates++;
     // une aide qui explique arrive toute seule après deux essais, puis de temps en temps ; jamais de punition
-    if (rates === 2 || (rates > 2 && rates % 4 === 2)) aide(defi.aides && defi.aides[st.aide], rates > 2);
+    if (rates === 2 || (rates > 2 && rates % 4 === 2)) { fautes++; aide(defi.aides && defi.aides[st.aide], rates > 2); }
   }
   function reussite() {
     lachePrise();
     env.actif = false; clearTimeout(tCache); if (scene.cache) scene.cache();
-    var etapes = defi.etapes;
+    var etapes = defi.etapes; if (scene.reussi) scene.reussi();
     if (etapes && etape < etapes.length - 1) {
       attente = true; son('etape'); bandeau('etape', etapes[etape].bravo, 'Continuer');
       if (age === '4') dire(etapes[etape].bravo + ' Touche le bouton pour continuer.');
@@ -221,6 +241,7 @@
     son('bravo');
     eclats(r.left + r.width / 2, r.top + r.height * 0.45, 40, true);
     plusTard(function () { eclats(r.left + r.width * 0.3, r.top + r.height * 0.4, 24, true); eclats(r.left + r.width * 0.7, r.top + r.height * 0.4, 24, true); }, 260);
+    if (joueur() && num >= memo.fait[age]) JR.resultat(fautes < 2);      // un défi déjà réussi ne compte pas deux fois
     if (memo.fait[age] < num + 1) { memo.fait[age] = num + 1; garde(); }
     majFil(num); construitChoix();
     bandeau('bravo', defi.bravo, dernier ? 'Voir le phare' : 'Défi suivant');
@@ -233,7 +254,7 @@
     if (env.fini) { if (num === D[age].length - 1) final(); else charge(num + 1); return; }
     // étape suivante du même défi
     attente = false; etape++; rates = 0; bd.hidden = true; verrouille();
-    if (scene.etape) scene.etape(etape);
+    env.quiz = !!quiz(); if (scene.etape) scene.etape(etape);
     message(defi.etapes[etape - 1].dire); construitChoix(); demande();
     if (age === '4') dire(defi.etapes[etape - 1].dire);
   });
@@ -247,18 +268,21 @@
     });
     return '<svg viewBox="0 0 ' + (b.z1 - b.z0 + 2 * m).toFixed(0) + ' ' + (b.y1 - b.y0 + 2 * m).toFixed(0) + '" aria-hidden="true">' + s + '</svg>';
   }
+  function quiz() { var e = defi && defi.etapes && defi.etapes[etape]; return e && e.quiz ? e : null; }
   var TEINTES = { rouge: '#ff3b30', vert: '#3ad15a', violet: '#9a4dff' };
   function construitChoix() {
-    var c = scene && !env.fini && scene.choix ? scene.choix() : null, h = '';
+    var q = quiz(), c = scene && !env.fini ? q ? { genre: 'mots', liste: q.choix.map(function (v) { return { v: v, nom: v }; }) } : scene.choix ? scene.choix() : null : null, h = '';
     if (c) {
       c.liste.forEach(function (o) {
         var nom = o.nom.charAt(0).toUpperCase() + o.nom.slice(1);
         if (c.genre === 'formes') h += '<button type="button" class="rep image" data-v="' + o.v + '" aria-label="' + nom + '">' + svgForme(o.v) + '<span>' + nom + '</span></button>';
         else if (c.genre === 'matieres') h += '<button type="button" class="rep image' + (o.on ? ' on' : '') + '" data-v="' + o.v + '" aria-label="' + nom + '"><canvas width="184" height="184" data-matiere="' + o.v + '"></canvas><span>' + nom + '</span></button>';
         else if (c.genre === 'couleurs') h += '<button type="button" class="rep" data-v="' + o.v + '"><span class="pastille" style="background:' + TEINTES[o.v] + '"></span>' + nom + '</button>';
+        else if (c.genre === 'melanges') h += '<button type="button" class="rep mot" data-v="' + o.v + '"><span class="taches">' + o.v.split('+').map(function (x) { return '<i style="background:' + D.COULEURS.teintes[x] + '"></i>'; }).join('') + '</span>' + nom + '</button>';
+        else if (c.genre === 'mots') h += '<button type="button" class="rep mot" data-v="' + o.v + '">' + typo(nom) + '</button>';
         else h += '<button type="button" class="rep" data-v="' + o.v + '">' + nom + '</button>';
       });
-    } else if (scene && !env.fini && scene.reglable && scene.pousse && age === '7') {
+    } else if (scene && !env.fini && scene.reglable && scene.pousse && age !== '4') {
       h = '<button type="button" class="fin" data-pousse="-1" aria-label="Réglage fin, dans un sens"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
         '<span class="geste">réglage fin</span>' +
         '<button type="button" class="fin" data-pousse="1" aria-label="Réglage fin, dans l’autre sens"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>';
@@ -279,11 +303,11 @@
     if (b.hasAttribute('data-pousse')) { fermeAide(); env.actif = true; scene.pousse(+b.getAttribute('data-pousse')); son('tic'); demande(); verifie(false); return; }
     var v = b.getAttribute('data-v'); if (/^\d+$/.test(v)) v = +v;
     fermeAide();
-    var r = scene.repond(v);
+    var q = quiz(), r = q ? v === q.quiz ? { ok: true } : { ok: false, texte: q.aides[v] } : scene.repond(v);
     demande();
     if (r.ok && r.encore) { son('oui'); message(r.texte, 'oui'); construitChoix(); plusTard(function () { if (!env.fini) message(consigne()); }, 2600); return; }
     if (r.ok) { reussite(); return; }
-    son('hum'); rates++; construitChoix();
+    son('hum'); rates++; fautes++; construitChoix();
     bandeau('aide', r.texte, 'D’accord'); if (age === '4') dire(r.texte);
   });
 
@@ -311,39 +335,39 @@
   function majFil(pop) {
     $$('.pas', fil).forEach(function (b, k) {
       b.classList.toggle('on', k < memo.fait[age]); b.classList.toggle('ici', k === num);
-      b.disabled = k > memo.fait[age];
+      b.disabled = k > ouverts();
       if (k === pop) { b.classList.add('pop'); setTimeout(function () { b.classList.remove('pop'); }, 800); }
     });
   }
   fil.addEventListener('click', function (ev) { var b = ev.target.closest('.pas'); if (b && !b.disabled) charge(+b.getAttribute('data-n')); });
   function charge(n) {
     toutArreter(); grains = []; verrouille();
-    num = n; etape = 0; rates = 0; attente = false; lachePrise();
+    num = n; etape = 0; rates = 0; fautes = 0; attente = false; lachePrise();
     defi = D.tirer(D[age][n]);                // une partie n'est jamais tout à fait la même
-    env = { age: age, actif: false, fini: false };
+    env = { age: age, actif: false, fini: false, quiz: !!quiz() };
     scene = S[defi.type](defi, env);
     $('#num').textContent = age === '4' ? String(n + 1) : 'Défi ' + (n + 1) + '/' + D[age].length;
     $('#titre').textContent = typo(defi.titre); message(defi.dire);
     toile.setAttribute('aria-label', defi.titre + '. ' + defi.dire + ' Flèches du clavier pour régler.');
     bd.hidden = true;
-    ecran('jeu'); construitChoix(); majFil(-1);
+    ecran('jeu'); construitChoix(); majFil(-1); majSeries();
     taille(); demande();
     if (age === '4') dire(consigneDite());
   }
   function commence(a) {
     age = a; document.body.setAttribute('data-age', a);
     construitFil();
-    charge(memo.fait[a] >= D[a].length ? 0 : memo.fait[a]);
+    charge(finie(a) ? 0 : ouverts());
   }
   var tFeux = [];
   function final() {
     toutArreter(); verrouille(600);
     ecran('final'); son('fin');
     $('#mot-fin').textContent = typo(age === '4' ? 'Tu sais faire grandir les ombres, tourner le miroir et faire le jour et la nuit. Plume te dit merci !' :
-      'Réflexion, ombres, cadran solaire, prisme et phases de la Lune : tu connais les secrets de la lumière.');
+      age === '9' ? 'Périscope, filtres, saisons, éclipses et fibre optique : tu raisonnes comme dans un vrai laboratoire.' : 'Réflexion, ombres, cadran solaire, prisme et phases de la Lune : tu connais les secrets de la lumière.');
     var adresse = '', j = new Date(), jour = j.getFullYear() + '-' + ('0' + (j.getMonth() + 1)).slice(-2) + '-' + ('0' + j.getDate()).slice(-2);
     // un paquet de Cartes des sciences par âge et par jour : la raison empêche d'en regagner en boucle
-    try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(age, 'lumiere-' + age + '-' + jour) || ''; } catch (x) { adresse = ''; }
+    try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(age === '4' ? '4' : '7', 'lumiere-' + age + '-' + jour) || ''; } catch (x) { adresse = ''; }
     var lien = $('#paquet'); lien.hidden = !adresse; if (adresse) lien.href = adresse;
     dessineFin();
     tFeux.forEach(clearTimeout); tFeux = [];
@@ -358,7 +382,7 @@
   }
   function majAccueil() {
     ['4', '7'].forEach(function (a) {
-      var n = memo.fait[a], t = D[a].length;
+      var b = choisirPorte(a), n = memo.fait[b], t = D[b].length;
       $('[data-fait="' + a + '"]').textContent = typo(n >= t ? 'Tous les défis sont réussis !' : n ? n + ' défi' + (n > 1 ? 's' : '') + ' sur ' + t : '');
     });
   }
@@ -400,7 +424,8 @@
   }
 
   /* ------------------------------------------------------------------ boutons et démarrage */
-  $$('.age').forEach(function (b) { b.addEventListener('click', function () { audio(); commence(b.getAttribute('data-age')); }); });
+  $$('.age').forEach(function (b) { b.addEventListener('click', function () { audio(); commence(choisirPorte(b.getAttribute('data-age'))); }); });
+  [['#plusFacile', -1], ['#plusDifficile', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(age) + x[1]]; if (s) { audio(); commence(s); } }); });
   $('#maison').addEventListener('click', accueil);
   $('#rejouer').addEventListener('click', function () { charge(0); });
   $('#changer').addEventListener('click', accueil);
@@ -409,6 +434,8 @@
   $('#coup-de-pouce').addEventListener('click', function () {
     if (!scene || env.fini || attente) return;
     audio();
+    fautes++;
+    if (quiz()) { var qz = quiz(), faux = qz.choix.filter(function (v) { return v !== qz.quiz; }); aide(qz.aides[faux[0]], false); return; }
     var st = scene.etat(), t = (scene.indice && scene.indice()) || (defi.aides && defi.aides[st.aide]);
     aide(t, true);
   });

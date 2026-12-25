@@ -165,6 +165,13 @@
   D.PIECE = { lampe: [215, 450], objet: [60, 330], mesure: [49, 353] };
   D.MATIERE = { lampe: { x: 130, y: 300 }, panneau: { x: 470, y1: 215, y2: 385 }, cible: { x: 800, y: 300 } };
   D.SOLEIL = { heures: [6.7, 17.3], baton: 60, style: 78 };
+  // déclinaison du Soleil à une étape (0 : équinoxe) et heures où il est assez haut pour jouer
+  D.decl = function (defi, etape) { var e = defi.etapes[etape]; return e && e.decl || 0; };
+  D.heures = function (defi, etape) {
+    var a = D.SOLEIL.heures[0], b = D.SOLEIL.heures[1], d = D.decl(defi, etape);
+    if (d < 0) { while (Lum.soleil(a, D.LAT, d).U < 0.08) a += 0.1; b = 24 - a; }
+    return [a, b];
+  };
   D.regles = {
     banc: function (defi, angles) {
       var sc = { lampe: defi.lampe, murs: defi.murs, cible: defi.cible, miroirs: defi.miroirs.map(function (m, k) { return { x: m.x, y: m.y, l: m.l, a: angles ? angles[k] : m.a }; }) };
@@ -185,9 +192,9 @@
     // a : angle de la maison sur la Terre vue de dessus ; le Soleil est à gauche (180°)
     terre: function (but, a) { var e = Lum.eclairement(a, 180); return { e: e, gagne: but === 'nuit' ? e < -0.3 : e > 0.3 }; },
     soleil: function (defi, etape, h) {
-      var s = Lum.soleil(h, D.LAT, 0), but = defi.etapes[etape].but, r = { s: s };
+      var s = Lum.soleil(h, D.LAT, D.decl(defi, etape)), but = defi.etapes[etape].but, r = { s: s };
       if (defi.mode === 'baton') {
-        r.ombre = Lum.ombreBaton(D.SOLEIL.baton, s); r.rapport = r.ombre.longueur / D.SOLEIL.baton;
+        r.ombre = Lum.ombreBaton(defi.baton || D.SOLEIL.baton, s); r.rapport = r.ombre.longueur / (defi.baton || D.SOLEIL.baton);
         var fois = defi.etapes[etape].fois || 2;
         r.gagne = but === 'courte' ? Math.abs(h - 12) <= 0.3 : Math.abs(r.rapport - fois) <= 0.05 * fois;
       } else {
@@ -197,6 +204,7 @@
       return r;
     },
     prisme: function (defi, a) {
+      if (defi.mode === 'renvoi') { var v = Lum.renvoi({ lampe: defi.lampe, prisme: { x: defi.prisme.x, y: defi.prisme.y, c: defi.prisme.c, a: a } }, defi.cible); v.gagne = v.ok; return v; }
       var r = Lum.spectre({ lampe: defi.lampe, prisme: { x: defi.prisme.x, y: defi.prisme.y, c: defi.prisme.c, a: a }, ecran: defi.ecran });
       r.gagne = r.ok && r.etale >= 14; return r;
     },
@@ -224,7 +232,9 @@
       d.objet = pris(d.objets, alea);
       var f = FORMES[d.objet]; mots.le = f.nom; mots.Le = maj(f.nom); mots.du = f.du; mots.lui = f.lui;
     }
-    if (d.type === 'theatre') d.choix = melange(d.choix, alea);
+    if (modele.preparer) modele.preparer(d, mots, alea);
+    if (modele.preparer && d.type !== 'banc') { /* la troisième série tire elle-même ses nombres */ }
+    else if (d.type === 'theatre') d.choix = melange(d.choix, alea);
     else if (d.type === 'piece' && d.agrandi) {
       // l'étoile est posée à la hauteur de l'ombre agrandie k fois (la lampe est à 50 de haut)
       d.etoile = Math.round(50 + (Lum.etendue(silhouette(d.objet)).y1 - 50) * pris(d.agrandi, alea));
@@ -269,7 +279,7 @@
     function ecrit(t) { return typeof t === 'string' ? t.replace(/\{(\w+)\}/g, function (x, c) { return mots[c] !== undefined ? mots[c] : x; }) : t; }
     d.titre = ecrit(d.titre); d.dire = ecrit(d.dire); d.bravo = ecrit(d.bravo);
     if (d.aides) for (k in d.aides) d.aides[k] = ecrit(d.aides[k]);
-    (d.etapes || []).forEach(function (e) { e.bravo = ecrit(e.bravo); e.dire = ecrit(e.dire); });
+    (d.etapes || []).forEach(function (e) { e.bravo = ecrit(e.bravo); e.dire = ecrit(e.dire); for (var c in e.aides || {}) e.aides[c] = ecrit(e.aides[c]); });
     return d;
   };
   return D;
