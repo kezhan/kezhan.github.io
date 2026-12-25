@@ -14,7 +14,7 @@
   var CLE = 'hasard-v1';
 
   /* ───────── ce qu'on retient (dans ce navigateur seulement) ───────── */
-  var memo = { fait: { 4: [], 7: [] }, paquets: {}, muet: false };
+  var memo = { fait: { 4: [], 7: [], 9: [] }, paquets: {}, muet: false };
   function connus(t, age) {
     var vus = {};
     return (Array.isArray(t) ? t : []).filter(function (id) { var bon = !vus[id] && F.ACT[age].some(function (a) { return a.id === id; }); vus[id] = 1; return bon; });
@@ -22,7 +22,7 @@
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || '{}');
     if (lu && typeof lu === 'object') {
-      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connus(lu.fait[4], 4); memo.fait[7] = connus(lu.fait[7], 7); }
+      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connus(lu.fait[4], 4); memo.fait[7] = connus(lu.fait[7], 7); memo.fait[9] = connus(lu.fait[9], 9); }
       if (lu.paquets && typeof lu.paquets === 'object' && !Array.isArray(lu.paquets)) memo.paquets = lu.paquets;
       memo.muet = !!lu.muet;
     }
@@ -97,6 +97,28 @@
   function verifier(txt) { return '<button type="button" class="btn or" data-a="ok" data-i="">' + ic(D.SIGNE.coche) + '<span>' + (txt || 'Vérifier') + '</span></button>'; }
   function nomLot(o) { var L = F.LOTS[o.f], fem = o.f === 'balle' || o.f === 'etoile'; return F.cap(L.un) + ' ' + (fem ? F.COUL[o.c].f : F.COUL[o.c].m) + (o.t === 'grand' ? (fem ? ', grande' : ', grand') : o.t === 'petit' ? (fem ? ', petite' : ', petit') : ''); }
 
+  /* ───────── le niveau du joueur (voir « le niveau » dans joueurs/joueurs.js) ─────────
+   * Trois allées, 4, 7 et 9. La dernière s'ouvre derrière la porte des plus grands, dès qu'elle est à la portée du joueur ou que l'allée 7 est finie ;
+   * les stands faciles pour lui sont ouverts d'avance. Sans joueur, « Plus difficile » apparaît une fois l'allée 7 finie. */
+  var JR = window.Joueurs, SERIES = [4, 7, 9], ouvertes = {};
+  var NIVEAUX = { 4: [3, 3.3, 3.6, 4, 4.6, 4.9, 5.2, 5.6], 7: [6, 6.4, 6.8, 7, 7.3, 7.6, 7.9, 8.2, 8.4, 8.6], 9: [8.8, 9.8, 10.4, 11, 11.5, 12.1, 12.7, 13.3] };
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function finie(s) { return memo.fait[s].length === F.ACT[s].length; }
+  function choisirPorte(p) { return p === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && memo.fait[9].length) ? 9 : p; }
+  function dAvance() {
+    if (!joueur()) return 0;
+    var porte = age === 4 ? 4 : 7;
+    if (document.documentElement.getAttribute('data-palier') === String(porte)) ouvertes[porte] = JR.avance(porte === 4 ? NIVEAUX[4] : NIVEAUX[7].concat(NIVEAUX[9]));
+    return Math.max(0, Math.min(NIVEAUX[age].length - 1, (ouvertes[porte] || 0) - (age === 9 ? NIVEAUX[7].length : 0)));
+  }
+  function propose() { var a = dAvance(), k, i; for (k = 0; k < acts.length; k++) { i = (a + k) % acts.length; if (!estFait(acts[i])) return i; } return -1; }      // le premier stand à faire, à partir de ceux qui conviennent au joueur
+  function juge(bien) { if (joueur() && !estFait(jeu.act)) JR.resultat(bien); }      // une question, un seul avis ; jamais dans un stand déjà gagné
+  function majSeries() {
+    var i = SERIES.indexOf(age); $('#plusFacile').hidden = i < 1 || (i === 1 && !joueur());
+    $('#plusDifficile').hidden = i > 1 || (i === 1 ? !(finie(7) || memo.fait[9].length || cran() >= 8.8) : !joueur() || !(finie(4) || cran() >= 6));
+  }
+
   /* ───────── écrans ───────── */
   var age = 4, acts = F.ACT[4];
   var scene = $('#scene'), bas = $('#bas'), texte = $('#texte'), zoneJeu = $('#jeu');
@@ -108,24 +130,23 @@
     $('#ou').hidden = nom !== 'jeu';
   }
   function estFait(a) { return memo.fait[age].indexOf(a.id) >= 0; }
-  function ouvert(i) { return TOUT || i === 0 || estFait(acts[i]) || estFait(acts[i - 1]); }
+  function ouvert(i) { return TOUT || i <= dAvance() || estFait(acts[i]) || estFait(acts[i - 1]); }
 
   function accueil() {
     toutArreter(); jeu.d = null;
-    [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + F.ACT[a].length; });
+    [4, 7].forEach(function (a) { var b = choisirPorte(a); $('#age' + a + ' .ou').textContent = memo.fait[b].length + ' / ' + F.ACT[b].length; });
     montrer('accueil');
   }
   var hors = '';                                       // ce qui se dit en dehors d'une manche : la carte, la fête
   function direHors(t) { hors = t; dire(t); }
   function choisirAge(a) {
-    age = a; acts = F.ACT[a]; document.body.dataset.age = a;
+    age = a; acts = F.ACT[a]; document.body.dataset.age = a === 4 ? 4 : 7; document.body.dataset.serie = a;
     carte(null, true);
     direHors(memo.fait[age].length ? (a === 4 ? hors : 'Choisis un stand.') : 'Bienvenue à la fête foraine ! Touche le premier stand.');
   }
   function carte(nouveau, muet) {
     toutArreter(); jeu.d = null;
-    var prochain = -1;
-    acts.forEach(function (a, i) { if (prochain < 0 && !estFait(a)) prochain = i; });
+    var prochain = propose(); majSeries();
     $('#stands').innerHTML = acts.map(function (a, i) {
       var fait = estFait(a), etat = fait ? 'fait' : i === prochain ? 'prochain' : ouvert(i) ? 'libre' : 'ferme';
       return '<button type="button" class="stand ' + etat + (nouveau === a.id ? ' nouveau' : '') + '" data-i="' + i + '"' + (etat === 'ferme' ? ' disabled' : '') +
@@ -201,13 +222,13 @@
   }
   function gagne(mot) {
     if (jeu.bloque === 'fin') return;
-    jeu.bloque = 'fin'; lacherTout();
+    jeu.bloque = 'fin'; lacherTout(); if (!jeu.essais) juge(true);
     var b = bravo(mot);
     var p = $('#pts i.ici'); if (p) { p.className = 'ok'; pop(p); }
     avance(1500 + (mot ? F.voix(b).length * 52 : 0));
   }
   function oups(aide, doux) {
-    if (!doux) { jeu.essais++; sons.oups(); secoue(scene); humeur('triste'); plusTard(function () { if (jeu.bloque !== 'fin') humeur(''); }, 1400); }
+    if (!doux) { jeu.essais++; if (jeu.essais === 1) juge(false); sons.oups(); secoue(scene); humeur('triste'); plusTard(function () { if (jeu.bloque !== 'fin') humeur(''); }, 1400); }
     if (aide) { ecrire(aide, 'aide'); dire(aide); }
   }
   function juger() { var r = F.juge(jeu.d, jeu.S); if (r.ok) gagne(r.mot); else oups(r.aide); return r; }
@@ -331,6 +352,8 @@
       return s + '</div>';
     },
     arbre: function (sc) { var a = D.arbre(sc.theme, sc.A, sc.B, 'points'); return '<div class="arbrevue seul">' + ic(a.svg, '0 0 ' + a.w + ' ' + a.h) + '</div>'; },
+    notes: function (sc) { return '<div class="notes">' + sc.notes.map(function (v, i) { return '<span class="note9"><em>' + (i + 1) + '</em><b>' + (v === null ? '?' : v) + '</b></span>'; }).join('') + '</div>'; },
+    choix: function (sc) { return '<div class="choix9">' + sc.rangs.map(function (x) { return '<div class="rang9">' + x.cs.map(function (c) { return '<span>' + ic(D.lot(x.f, c)) + '</span>'; }).join('') + '</div>'; }).join('') + '</div>'; },
     tickets: function (sc) {
       return '<div class="niveler fixe">' + sc.tours.map(function (k, j) { return '<div class="tourk"><div class="pile">' + pileTickets(k) + '</div><b class="nb">' + k + '</b><span class="qui">' + ic(D.visage(sc.enfants[j])) + '<em>' + F.ENFANTS[sc.enfants[j]].nom + '</em></span></div>'; }).join('') + '</div>';
     }
@@ -419,6 +442,7 @@
         var r = F.juge(d, S);
         if (!r.ok) { oups(r.aide); return; }
         if (!d.exp) { gagne(r.mot); return; }
+        if (!jeu.essais) juge(true);
         S.phase = 'exp'; S.C = { n: 0, par: {} }; S.vu = null;
         bravo(r.mot + ' ' + d.invite, age === 4 ? ' Quand tu as fini, touche la flèche.' : '');
         var p = $('#pts i.ici'); if (p) pop(p);
@@ -681,18 +705,18 @@
   /* ───────── la fête à la fin d'une activité ───────── */
   function feter() {
     toutArreter();
-    var a = jeu.act, deja = estFait(a), paquet = '', offert = false, nb, total = acts.length, raison, suivant = -1;
+    var a = jeu.act, deja = estFait(a), paquet = '', offert = false, nb, total = acts.length, raison, suivant;
     if (!deja) memo.fait[age].push(a.id);
     nb = memo.fait[age].length;
     // toutes les trois activités terminées : un paquet de cartes, une seule fois par palier et par âge
     raison = 'hasard-' + age + '-' + Math.floor(nb / 3);
     if (!deja && nb % 3 === 0 && !memo.paquets[raison]) {
       var demande = false;
-      try { if (window.Paquet && window.Paquet.donner) { paquet = window.Paquet.donner(String(age), raison) || ''; demande = true; } } catch (e) { paquet = ''; }
+      try { if (window.Paquet && window.Paquet.donner) { paquet = window.Paquet.donner(age === 4 ? '4' : '7', raison) || ''; demande = true; } } catch (e) { paquet = ''; }
       memo.paquets[raison] = demande ? 1 : 0; offert = true;
     }
     noter();
-    acts.forEach(function (x, i) { if (suivant < 0 && !estFait(x)) suivant = i; });
+    suivant = propose();
     var tout = nb === total;
     $('#fete').innerHTML = '<div class="carton"><div class="chef">' + ic(D.pomponGrand('joie'), '0 0 120 130') + '</div><div class="etoiles" aria-hidden="true">' + [1, 2, 3].map(function () { return '<i>' + ic(D.lot('etoile', 'jaune')) + '</i>'; }).join('') + '</div>' +
       '<h2>' + (tout && !deja ? 'Toute la fête est gagnée !'.replace(' !', '\u00a0!') : 'Bravo\u00a0!') + '</h2><p>' + (tout && !deja ? 'Tu sais trier, compter et apprivoiser le hasard.' : 'Stand réussi\u00a0: ' + F.html(a.nom.replace(/ \?$/, '')) + '.') + '</p>' +
@@ -711,7 +735,8 @@
 
   /* ───────── les boutons de toujours ───────── */
   $('#age4').addEventListener('click', function () { audio(); choisirAge(4); });
-  $('#age7').addEventListener('click', function () { audio(); choisirAge(7); });
+  [['#plusFacile', -1], ['#plusDifficile', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(age) + x[1]]; if (s) { audio(); sons.tic(); choisirAge(s); } }); });
+  $('#age7').addEventListener('click', function () { audio(); choisirAge(choisirPorte(7)); });
   $('#stands').addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('.stand'); if (!b || b.disabled) return;
     audio(); lancer(+b.getAttribute('data-i'));

@@ -67,7 +67,7 @@
   function html(t) {
     return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/\*([^*]+)\*/g, '<b>$1</b>');
   }
-  function voix(t) { return String(t).replace(/\*/g, '').replace(/−/g, ' moins ').replace(/ \+ /g, ' plus ').replace(/ = /g, ' égale ').replace(/\u00a0/g, ' ').replace(/(^|[^\d,])1 (?=(part|boule|face|façon|fois|victoire|voix)(?![a-zà-ÿ]))/g, '$1une '); }
+  function voix(t) { return String(t).replace(/\*/g, '').replace(/−/g, ' moins ').replace(/(\d) ×/g, '$1 fois').replace(/(\d) ÷/g, '$1 divisé par').replace(/(\d+)\/(\d+)/g, '$1 sur $2').replace(/ \+ /g, ' plus ').replace(/ = /g, ' égale ').replace(/\u00a0/g, ' ').replace(/(^|[^\d,])1 (?=(part|boule|face|façon|fois|victoire|voix)(?![a-zà-ÿ]))/g, '$1une '); }
 
   /* ───────── le raisonnement : ce que contient un sac, une roue ───────── */
   function classe3(t, c) { var k = compte(t, c); return k === t.length ? 'sur' : k === 0 ? 'impossible' : 'peutetre'; }
@@ -354,6 +354,7 @@
   }
   function jugeFabrique(d, S) {
     var cl = classe4(S.b, d.c), k = compte(S.b, d.c), C = COUL[d.c];
+    if (d.k && S.b.length === d.taille) return k === d.k ? { ok: true, mot: k + ' boule' + s(k) + ' ' + C.f + s(k) + ' sur ' + d.taille + ', c’est ' + 100 * k / d.taille + ' %.' } : { ok: false, aide: k + ' boule' + s(k) + ' ' + C.f + s(k) + ' sur ' + d.taille + ', c’est ' + 100 * k / d.taille + ' %. Il faut ' + 100 * d.k / d.taille + ' %.' };
     if (S.b.length !== d.taille) return { ok: false, aide: 'Il faut ' + d.taille + ' boules dans le sac. Il y en a ' + S.b.length + '.' };
     if (cl === d.but) return { ok: true, mot: cl === 'certain' ? 'Que des boules ' + C.f + 's : c’est certain.' : cl === 'impossible' ? 'Aucune boule ' + C.f + ' : c’est impossible.' :
       k + ' boule' + s(k) + ' ' + C.f + s(k) + ' sur ' + d.taille + ', ' + (cl === 'probable' ? 'plus' : 'moins') + ' de la moitié : c’est ' + MOTS4[cl] + '.' };
@@ -618,7 +619,7 @@
       case 'graphe': S.h = d.nb.map(function (v) { return v / d.unite; }); break;
       case 'qcm': S.rep = d.bon; break;
       case 'fabrique':
-        m = d.but === 'certain' ? d.taille : d.but === 'impossible' ? 0 : d.but === 'probable' ? d.taille - 2 : 2;
+        m = d.k ? d.k : d.but === 'certain' ? d.taille : d.but === 'impossible' ? 0 : d.but === 'probable' ? d.taille - 2 : 2;
         for (i = 0; i < d.taille; i++) S.b.push(i < m ? d.c : d.couleurs.filter(function (c) { return c !== d.c; })[0]);
         break;
       case 'grille': casesDe(d.somme).forEach(function (k) { S.sel[k] = 1; }); break;
@@ -645,6 +646,7 @@
       case 'fabrique':
         autre().b.pop(); t.push(init(d));
         k = d.couleurs.filter(function (c) { return c !== d.c; })[0];
+        if (d.k) { [0, d.k - 1, d.k + 1, d.taille].forEach(function (m) { S = init(d); for (i = 0; i < d.taille; i++) S.b.push(i < m ? d.c : k); t.push(S); }); break; }
         ['certain', 'impossible', 'probable', 'peu', 'moitie'].forEach(function (cl) {
           if (cl === d.but) return;
           var m = cl === 'certain' ? d.taille : cl === 'impossible' ? 0 : cl === 'probable' ? d.taille - 1 : cl === 'peu' ? 1 : d.taille / 2;
@@ -673,6 +675,10 @@
   function proche(a, b, n) { return Math.abs(a - b) <= Math.max(2, 1.2 * Math.sqrt(n)); }
   function bilan(d, C) {
     var K = d.raison.kind, n = C.n, par = function (k) { return C.par[k] || 0; }, c, k, v, t, m, tete, fois = ' fois sur ' + n;
+    if (d.prevu) {                                          // grands.js : ce qu'on attendait, ce qui est sorti
+      k = d.prevu.cles.reduce(function (x, y) { return x + par(y); }, 0); m = n * d.prevu.num / d.prevu.den; t = d.prevu.nom + ' : ' + k + fois + '. On en attendait à peu près ' + Math.round(m) + '. ';
+      return t + (Math.abs(k - m) <= Math.max(1, 1.2 * Math.sqrt(m * (1 - m / n))) ? 'C’est proche !' : 'Le hasard fait des surprises : plus on recommence, plus on s’approche de la probabilité.');
+    }
     if (K === 'evt3' || K === 'evt4') {
       c = d.raison.c; k = par(c); v = K === 'evt3' ? classe3(d.raison.issues, c) : classe4(d.raison.issues, c); t = cap(COUL[c].m) + ' : ' + k + fois + '. ';
       if (v === 'sur' || v === 'certain') return t + 'Toujours, comme prévu !';
@@ -710,6 +716,7 @@
   }
 
   var H = {
+    outils: { pris: pris, entre: entre, melange: melange, zeros: zeros, qcm: qcm, urne: urne },      // pour grands.js
     ACT: ACT, defis: defis, init: init, juge: juge, resoudre: resoudre, faux: faux, tirer: tirer, bilan: bilan, html: html, voix: voix, alea: alea,
     COUL: COUL, LOTS: LOTS, OBJETS: OBJETS, CATS: CATS, ENFANTS: ENFANTS, ITEMS: ITEMS, NOMBRES: NOMBRES, MOTS4: MOTS4,
     boiteDe: boiteDe, aideTri: aideTri, aPecher: aPecher, aideTours: aideTours, aideSuite: aideSuite, nomItem: nomItem, casesDe: casesDe, facons: facons,

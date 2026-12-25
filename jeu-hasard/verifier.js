@@ -11,7 +11,7 @@
 // Code de sortie 1 au moindre défaut.
 'use strict';
 var fs = require('fs'), path = require('path');
-var F = require('./donnees.js'), D = require('./dessins.js');
+var F = require('./grands.js'), D = require('./dessins.js');
 var GRAINES = +(process.argv[2] || 400);
 var defauts = [], faits = 0;
 function ok(vrai, quoi) { faits++; if (!vrai && defauts.length < 60) defauts.push(quoi); return vrai; }
@@ -50,6 +50,30 @@ function attendu(d) {
       else { t = []; for (i = 1; i <= 6; i++) for (j = 1; j <= 6; j++) t.push(i + j === sc.A.somme ? 'A' : i + j === sc.B.somme ? 'B' : ''); }
       na = compte(t, 'A'); nb = compte(t, 'B');
       return { v: na === nb ? 'pareil' : na > nb ? 'A' : 'B', lie: egal(t, r.issues) && na > 0 && nb > 0 && (sc.quoi !== 'de' || sc.A.faces.every(function (f) { return sc.B.faces.indexOf(f) < 0; })) };
+    // ── troisième allée : chaque probabilité est recomptée sur ce que l'on voit, et l'on cherche la réponse qui a cette valeur ──
+    case 'chance': t = (sc.boules || sc.parts); k = t.filter(function (c) { return (r.c.indexOf(c) >= 0) !== !!r.sauf; }).length; return valeur(d, k, t.length, prevu(d, k, t.length) && k > 0 && k < t.length);
+    case 'chance-de': k = [1, 2, 3, 4, 5, 6].filter(DE[r.dit]).length; return valeur(d, k, 6, prevu(d, k, 6));
+    case 'attendu': t = (sc.boules || sc.parts); k = compte(t, r.c); return { v: r.N * k / t.length, lie: prevu(d, k, t.length) && d.dit.indexOf('*' + r.N + ' fois*') > 0 };
+    case 'attendu-de': k = [1, 2, 3, 4, 5, 6].filter(DE[r.dit]).length; return { v: r.N * k / 6, lie: prevu(d, k, 6) && d.dit.indexOf('*' + r.N + ' fois*') > 0 };
+    case 'attendu-des': return { v: r.N * SOMMES[r.somme] / 36, lie: prevu(d, SOMMES[r.somme], 36) && d.dit.indexOf('fera-t-elle ' + r.somme + ' ') > 0 };
+    case 'des36': k = 0; for (i = 1; i <= 6; i++) for (j = 1; j <= 6; j++) k += { somme: i + j === r.v, double: i === j, min: i + j >= r.v, max: i + j <= r.v, un: i === r.v || j === r.v, impairs: (i * j) % 2 === 1, pareille: (i + j) % 2 === 0 }[r.ev] ? 1 : 0; return valeur(d, k, 36, !d.prevu || prevu(d, k, 36));
+    case 'notes':
+      t = sc.notes.slice(); n = t.length;
+      if (r.q === 'manque') { k = n * r.m - somme(t.slice(0, -1)); return { v: k, lie: t[n - 1] === null && k >= 1 && d.dit.indexOf('*' + r.m + '*') > 0 }; }
+      t.sort(function (x, y) { return x - y; }); return { v: r.q === 'moyenne' ? somme(t) / n : r.q === 'etendue' ? t[n - 1] - t[0] : (t[Math.floor((n - 1) / 2)] + t[Math.ceil((n - 1) / 2)]) / 2 };
+    case 'denombre':
+      m = sc.rangs.map(function (x) { return x.cs; }); k = {}; if (m.some(function (x) { return new Set(x).size !== x.length; })) return { v: null, lie: false };
+      if (r.q === 'produit' || r.q === 'code') m[0].forEach(function (a) { m[1].forEach(function (b) { m[2].forEach(function (c) { k[a + b + c] = 1; }); }); });
+      else if (r.q === 'ordre') (function f(p) { if (p.length === m[0].length) k[p.join()] = 1; else m[0].forEach(function (x) { if (p.indexOf(x) < 0) f(p.concat(x)); }); })([]);
+      else m[0].forEach(function (a) { m[0].forEach(function (b) { if (a !== b) k[r.q === 'paires' ? [a, b].sort().join() : a + b] = 1; }); });
+      return { v: Object.keys(k).length };
+    case 'suite':      // tous les tirages possibles, un par un
+      t = sc.boules || sc.parts; n = 0; k = 0;
+      if (r.q === 'memoire') return valeur(d, compte(t, r.c), t.length, true);
+      t.forEach(function (x, a) { t.forEach(function (y, b) {
+        if (a === b && r.q !== 'deuxRemise') return;
+        if (r.q === 'garde' || r.q === 'gardeAutre') { if (x === r.c) { n++; if (y === (r.q === 'garde' ? r.c : r.autre)) k++; } } else { n++; if (x === r.c && y === r.c) k++; } }); });
+      return valeur(d, k, n, /remet/.test(d.dit) === (r.q === 'deuxRemise'));
     case 'lire-combien': return { v: sc.nb[r.i] };
     case 'lire-diff': return { v: sc.nb[r.i] - sc.nb[r.j], lie: sc.nb[r.i] > sc.nb[r.j] };
     case 'lire-total': return { v: somme(sc.nb) };
@@ -72,6 +96,17 @@ function attendu(d) {
   }
   return null;
 }
+
+var DE = { 'un nombre pair': function (f) { return f % 2 === 0; }, 'un nombre impair': function (f) { return f % 2; }, 'plus de 4': function (f) { return f > 4; }, 'au moins 3': function (f) { return f >= 3; }, 'au plus 5': function (f) { return f <= 5; }, 'un multiple de 3': function (f) { return f % 3 === 0; }, 'moins de 3': function (f) { return f < 3; },
+  'un 6': function (f) { return f === 6; }, 'un 1': function (f) { return f === 1; }, '5 ou 6': function (f) { return f > 4; } };
+function part(v) { var p = String(v).split('/'); return p[0] / p[1]; }
+// l'option qui vaut k sur n, et aucune autre ; ce qui est écrit (fraction, pour cent, nombre à virgule) vaut bien sa valeur
+function valeur(d, k, n, lie) {
+  var bons = d.options.filter(function (o) { return Math.abs(part(o.v) - k / n) < 1e-9; });
+  var ecrits = d.options.every(function (o) { var t = o.t.replace(',', '.'), x = / %$/.test(t) ? parseFloat(t) / 100 : t.indexOf('/') > 0 ? part(t) : +t; return Math.abs(x - part(o.v)) < 1e-9; });
+  return { v: bons.length ? bons[0].v : null, unique: bons.length === 1, lie: lie !== false && ecrits };
+}
+function prevu(d, k, n) { var p = chances(d.exp), s = d.prevu.cles.reduce(function (x, c) { return x + (p[c] || 0); }, 0); return Math.abs(s - k / n) < 1e-9 && Math.abs(d.prevu.num / d.prevu.den - k / n) < 1e-9; }
 
 /* ───────── les dessins dont un défi a besoin existent ───────── */
 function dessinable(d, ou) {
@@ -96,6 +131,7 @@ function dessinable(d, ou) {
   if (sc.cats) sc.cats.forEach(cat);
   if (sc.sorte === 'table') { sc.lignes.forEach(enfant); sc.cols.forEach(cat); }
   if (sc.sorte === 'arbre') sc.A.concat(sc.B).forEach(item);
+  if (sc.sorte === 'choix') sc.rangs.forEach(function (x) { x.cs.forEach(couleur); ok(D.lot(x.f, x.cs[0]).length > 20, ou + ' : lot inconnu ' + x.f); });
   if (sc.sorte === 'tickets') sc.enfants.forEach(enfant);
   (d.options || []).forEach(function (o) { if (o.coul) couleur(o.coul); if (o.cat) cat(o.cat); if (o.enfant) enfant(o.enfant); if (o.ic) ok(D.SIGNE[o.ic], ou + ' : signe inconnu ' + o.ic); });
 }
@@ -168,7 +204,7 @@ function forme(d, ou, age) {
     if (d.scene.sorte === 'tickets') ok(Math.max.apply(null, d.scene.tours) <= 9, ou + ' : pile trop haute');
     if (d.exp) { texte(d.invite, 'invite'); experience(d, ou); }
   } else if (d.type === 'fabrique') {
-    ok(d.taille % 2 === 0 && d.taille <= 8 && d.couleurs.indexOf(d.c) >= 0 && d.couleurs.length >= 2 && F.MOTS4[d.but], ou + ' : sac à préparer');
+    ok(d.taille % 2 === 0 && d.taille <= 10 && d.couleurs.indexOf(d.c) >= 0 && d.couleurs.length >= 2 && (F.MOTS4[d.but] || d.k > 0 && d.k < d.taille && d.dit.indexOf('*' + 100 * d.k / d.taille + ' %*') > 0), ou + ' : sac à préparer');
   } else if (d.type === 'grille') {
     t = []; for (i = 1; i <= 6; i++) for (k = 1; k <= 6; k++) if (i + k === d.somme) t.push(i + '-' + k);
     ok(egal(t, F.casesDe(d.somme)) && t.length === SOMMES[d.somme] && t.length >= 2, ou + ' : cases de la somme ' + d.somme); texte(d.mot, 'mot');
@@ -228,10 +264,10 @@ function experience(d, ou) {
 
 /* ───────── tout passer en revue ───────── */
 var nDefis = 0, variete = {};
-[4, 7].forEach(function (age) {
+[4, 7, 9].forEach(function (age) {
   var acts = F.ACT[age];
   // ce qui dépasse le programme est annoncé « Défi », et tous les défis sont à la fin
-  ok(acts.map(function (a) { return /^Défi/.test(a.nom) ? 'd' : '.'; }).join('') === (age === 4 ? '........' : '......dddd'), age + ' ans : les défis à la fin');
+  ok(acts.map(function (a) { return /^Défi/.test(a.nom) ? 'd' : '.'; }).join('') === (age === 7 ? '......dddd' : '........'), age + ' ans : les défis à la fin');
   ok(acts.length >= 8 && new Set(acts.map(function (a) { return a.id; })).size === acts.length, age + ' ans : activités');
   acts.forEach(function (a) {
     ok(typeof a.nom === 'string' && a.nom.length > 4 && a.nom.length <= 28, a.id + ' : nom');
@@ -271,7 +307,7 @@ ok(F.html('a < b ? *oui* !') === 'a &lt; b\u00a0? <b>oui</b>\u00a0!' && /^3 +moi
 
 // les fichiers de la page
 var ici = __dirname, page = fs.readFileSync(path.join(ici, 'index.html'), 'utf8');
-['style.css', 'donnees.js', 'dessins.js', 'jeu.js'].forEach(function (f) { ok(fs.existsSync(path.join(ici, f)) && page.indexOf(f) > 0, 'fichier ' + f); });
+['style.css', 'donnees.js', 'grands.js', 'dessins.js', 'jeu.js'].forEach(function (f) { ok(fs.existsSync(path.join(ici, f)) && page.indexOf(f) > 0, 'fichier ' + f); });
 ok(page.indexOf('../cartes/paquet.js') > 0 && page.indexOf('href="../jeux/"') > 0 && page.indexOf('Baloo+2') > 0 && /<html lang="fr">/.test(page), 'la page suit les conventions du site');
 ['accueil', 'carte', 'jeu', 'fete', 'scene', 'bas', 'texte', 'tete', 'stands', 'age4', 'age7', 'son', 'redire', 'maison', 'pts', 'titre', 'compte'].forEach(function (id) { ok(page.indexOf('id="' + id + '"') > 0, 'élément #' + id); });
 var css = fs.readFileSync(path.join(ici, 'style.css'), 'utf8'), js = fs.readFileSync(path.join(ici, 'jeu.js'), 'utf8');
