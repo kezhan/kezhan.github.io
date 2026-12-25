@@ -60,19 +60,19 @@ const il_faut = (c, m) => { if (!c) throw new Error(m); };
         if (/[^\s\u00a0(«’“]'|'/.test(t)) pb.push(ou + ' : apostrophe droite « ' + t + ' »');
         if (/"|\.\.\./.test(t)) pb.push(ou + ' : guillemets droits ou trois points « ' + t + ' »');
         if (/\d °C|\d g\b/.test(t)) pb.push(ou + ' : espace sécable entre un nombre et son unité « ' + t + ' »'); };
-      [4, 7].forEach(a => window.EXPERIENCES[a].forEach(e => {
-        const ou = a + ' ans/' + e.id; if (vus[a + e.id]) pb.push(ou + ' : identifiant en double'); vus[a + e.id] = 1;
+      [4, 7, 9].forEach(a => window.EXPERIENCES[a].forEach(e => {
+        const ou = 'série ' + a + '/' + e.id; if (vus[a + e.id]) pb.push(ou + ' : identifiant en double'); vus[a + e.id] = 1;
         texte(e.titre, ou + '/titre'); texte(e.carnet, ou + '/carnet'); if (!S[e.sim]) pb.push(ou + ' : simulation inconnue');
-        if (a === 7 && !e.conclusion) pb.push(ou + ' : pas de conclusion'); if (e.essais.length < 1) pb.push(ou + ' : aucun essai');
+        if (a !== 4 && !e.conclusion) pb.push(ou + ' : pas de conclusion'); if (e.essais.length < 1) pb.push(ou + ' : aucun essai');
         const n = e.libre === 1 ? e.essais.length : e.libre || 0;
         e.essais.forEach((x, i) => (x.ou || [x]).forEach(es => { const o2 = ou + '/essai ' + (i + 1);
           texte(es.q, o2 + '/q'); texte(es.faire, o2 + '/faire'); texte(es.pourquoi, o2 + '/pourquoi'); if (es.sim && !S[es.sim]) pb.push(o2 + ' : simulation inconnue');
           if (es.pourquoi.length < 25) pb.push(o2 + ' : explication trop courte');
           if (i < n && /^(Et |Maintenant|Cette fois|Encore)/.test(es.q.replace(/\u00a0/g, ' '))) pb.push(o2 + ' : ordre libre, mais la question dépend de la précédente');
-          ['objet', 'a', 'b'].forEach(k => { if (es.o[k] && /bassin|aimant|balance|toucher/.test(es.sim || e.sim) && !O[es.o[k]]) pb.push(o2 + ' : objet inconnu ' + es.o[k]); });
+          ['objet', 'a', 'b'].forEach(k => { if (es.o[k] && !es.o.cube && /bassin|aimant|balance|toucher/.test(es.sim || e.sim) && !O[es.o[k]]) pb.push(o2 + ' : objet inconnu ' + es.o[k]); });
           if (es.choix) { if (es.choix.length < 2 || es.choix.length > 3) pb.push(o2 + ' : 2 ou 3 choix attendus'); es.choix.forEach(c => texte(c[1], o2 + '/choix')); if (a === 4 && es.choix.some(c => !c[2])) pb.push(o2 + ' : à 4 ans, chaque choix a son image'); }
           // ce que la simulation répondra doit être l'un des choix proposés
-          const s = S[es.sim || e.sim](), obj = O[es.o.objet]; let r = null;
+          const s = S[es.sim || e.sim](), obj = es.o.cube ? S.bloc(es.o) : O[es.o.objet]; let r = null;
           if ((es.sim || e.sim) === 'bassin') r = obj.rho < 1 ? 'flotte' : 'coule'; else if ((es.sim || e.sim) === 'aimant') r = obj.fer ? 'oui' : 'non'; else if ((es.sim || e.sim) === 'toucher') r = obj.chaud ? 'chaud' : 'froid'; else if ((es.sim || e.sim) === 'balance') r = O[es.o.a].m > O[es.o.b].m ? es.o.a : es.o.b;
           if (r && es.choix && !es.choix.some(c => c[0] === r)) pb.push(o2 + ' : le résultat « ' + r + ' » n’est pas parmi les choix'); void s; }));
         if (e.conclusion) { texte(e.conclusion.q, ou + '/conclusion'); const c = e.conclusion.choix; if (c.length !== 3 || c.filter(x => x[1]).length !== 1 || !c[0][1]) pb.push(ou + ' : conclusion = 3 phrases dont une seule juste (la première dans les données)');

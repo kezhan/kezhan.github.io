@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Le labo des petits savants : joue TOUT le jeu comme un enfant, avec de vrais événements tactiles (CDP Input.dispatchTouchEvent),
-// aux deux âges et aux cinq tailles d'écran, et vérifie les invariants à chaque écran. Sort en code 1 au premier souci.
+// aux trois séries et aux cinq tailles d'écran, et vérifie les invariants à chaque écran. Sort en code 1 au premier souci.
 //
 //   node jeu-matiere/outils/jouer.js http://127.0.0.1:8205/ /tmp/captures
 //   options : --tailles=1180x820,390x844   --ages=4,7   --paralleles=2   --sans-captures   --verbeux
@@ -16,7 +16,7 @@ const args = process.argv.slice(2), opt = {};
 const libres = args.filter(a => { const m = /^--([a-z-]+)(?:=(.*))?$/.exec(a); if (m) opt[m[1]] = m[2] === undefined ? true : m[2]; return !m; });
 const BASE = (libres[0] || 'http://127.0.0.1:8205/').replace(/\/?$/, '/'), DOSSIER = libres[1] || path.join(require('os').tmpdir(), 'jeu-matiere-captures');
 const TAILLES = (opt.tailles || '1180x820,820x1180,1024x768,844x390,390x844').split(',').map(t => t.split('x').map(Number));
-const AGES = (opt.ages || '4,7').split(',').map(Number), PARALLELES = +(opt.paralleles || 2), CAPTURES = !opt['sans-captures'];
+const AGES = (opt.ages || '4,7,9').split(',').map(Number), PARALLELES = +(opt.paralleles || 2), CAPTURES = !opt['sans-captures'];
 const pause = ms => new Promise(r => setTimeout(r, ms));
 class Souci extends Error {}
 
@@ -113,7 +113,12 @@ async function partie(nav, larg, haut, age) {
     await page.goto(BASE + 'jeu-matiere/', { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.__labo && document.querySelector('#pipoA svg'));
     await pause(400); await controle('accueil', true);
-    await toucherEl('.age[data-age="' + age + '"]'); await pause(500);
+    if (age === 9) { // la troisième série s'ouvre quand la deuxième est finie
+      await page.evaluate(() => { const f = {}; EXPERIENCES[7].forEach(e => { f[e.id] = 1; }); localStorage.setItem('labo-matiere', JSON.stringify({ faits: { 7: f } })); });
+      await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => window.__labo && document.querySelector('#pipoA svg')); await pause(400);
+    }
+    await toucherEl('.age[data-age="' + (age === 9 ? 7 : age) + '"]'); await pause(500);
+    if (age === 9) { await controle('menu-7-fini', true); await toucherEl('#plusDifficile'); await pause(500); }
     const EXP = await page.evaluate(a => window.EXPERIENCES[a].map(e => ({ id: e.id, titre: e.titre, essais: e.essais.length, juste: e.conclusion ? e.conclusion.choix.filter(c => c[1])[0][0] : null })), age);
     await controle('menu', true);
     for (let i = 0; i < EXP.length; i++) {

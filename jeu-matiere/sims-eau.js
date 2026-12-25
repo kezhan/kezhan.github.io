@@ -61,12 +61,21 @@ function bac(g, B, eau, dedans) {
   g.restore();
   D.verre(g, B.x, B.y, B.w, B.h);
 }
+// un bloc de la troisième série : sa masse (g), son volume (mL), et le liquide du bac (en g pour 1 mL ; l'eau : 1)
+function bloc(o) {
+  var c = o.cube, t = Math.round(18 * Math.cbrt(c.v)), w = o.oeuf ? 72 : t, h = o.oeuf ? 88 : t;
+  return { w: w, h: h, rho: c.m / c.v / (o.liq || 1), d: function (g) {
+    if (o.oeuf) { D.ell(g, 0, 0, w / 2, h / 2); D.pf(g, c.c); D.reflet(g, -12, -18, 8, 13, 0.4); } else { D.rr(g, -w / 2, -h / 2, w, h, Math.min(12, w / 5)); D.pf(g, c.c); D.reflet(g, -w * 0.24, -h * 0.28, w * 0.14, h * 0.07, 0); }
+    var s = c.m + ' g, ' + c.v + ' mL', y = -h / 2 - 30; D.rr(g, -100, y - 21, 200, 42, 10); D.pf(g, '#fffaf0', 3); D.texte(g, s, 0, y + 2, 29); if (w > 60 && c.nom) D.texte(g, c.nom, 0, 4, w > 100 ? 40 : 22);
+  } };
+}
+S.bloc = bloc;
 function pose(g, q) { g.save(); g.translate(q.x, q.y); if (q.rot) g.rotate(q.rot); q.o.d(g); g.restore(); }
 
 /* ───────── flotte ou coule ───────── */
 S.bassin = function () {
   var s = S.base('labo'), B = { x: 350, y: 150, w: 590, h: 370 }, SURF = 265, FOND = B.y + B.h - 8, HX = 175;
-  var eau = new Eau(B.x + 5, B.x + B.w - 5, SURF), ps = new Parts(), objs = [], cur = null, pris = null, dx = 0, dy = 0;
+  var eau = new Eau(B.x + 5, B.x + B.w - 5, SURF), ps = new Parts(), objs = [], cur = null, pris = null, dx = 0, dy = 0, liquide = null;
   function libre(q, x) { // dans l'eau, on ne s'empile pas
     var fl = q.o.rho < 1, n = 0, x0, ok;
     x = x0 = borne(x, B.x + q.o.w / 2 + 14, B.x + B.w - q.o.w / 2 - 14);
@@ -80,7 +89,8 @@ S.bassin = function () {
   function entre(q, v) { q.et = 'eau'; q.t = 0; q.xc = q.x; q.xc = libre(q, q.x); eau.plouf(q.x, 120 + Math.min(700, v) * 0.7 + q.o.w); ps.eclabousse(q.x, SURF, 10, 200 + v * 0.35); L.son('plouf'); q.vy = v * 0.25; }
   s.essai = function (o) {
     objs = objs.filter(function (q) { return q.et === 'eau' || q.et === 'pose'; });
-    cur = { o: O[o.objet], x: HX, y: T - O[o.objet].h / 2, vy: 0, et: 'table', rot: 0, t: 0, xc: HX }; objs.push(cur); pris = null; s.fini = false; s.resultat = null;
+    if (o.vide) objs = []; liquide = o.eau ? o : null; var ob = o.cube ? bloc(o) : O[o.objet];
+    cur = { o: ob, x: HX, y: T - ob.h / 2, vy: 0, et: 'table', rot: 0, t: 0, xc: HX }; objs.push(cur); pris = null; s.fini = false; s.resultat = null;
   };
   s.maj = function (dt) {
     var actif = eau.actif; eau.maj(dt);
@@ -108,7 +118,8 @@ S.bassin = function () {
     return actif;
   };
   s.dessine = function (g) {
-    bac(g, B, eau, function () { objs.forEach(function (q) { if (q.et === 'eau' || q.et === 'pose') pose(g, q); }); ps.dessine(g, true); });
+    bac(g, B, eau, function () { if (liquide) { eau.chemin(g, B.y + B.h); g.fillStyle = liquide.teinte; g.fill(); } objs.forEach(function (q) { if (q.et === 'eau' || q.et === 'pose') pose(g, q); }); ps.dessine(g, true); });
+    if (cur && cur.o.w && liquide) { D.rr(g, B.x + B.w - 244, B.y - 62, 240, 46, 10); D.pf(g, '#fffaf0', 4); D.texte(g, liquide.eau, B.x + B.w - 124, B.y - 38, 29); }
     objs.forEach(function (q) { if (q.et !== 'eau' && q.et !== 'pose') pose(g, q); });
     ps.dessine(g, false);
   };

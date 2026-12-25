@@ -8,10 +8,10 @@ L.calme = CALME.matches;
 (CALME.addEventListener ? CALME.addEventListener.bind(CALME, 'change') : CALME.addListener.bind(CALME))(function () { L.calme = CALME.matches; });
 
 /* ───────────── ce qui est gardé dans le navigateur (rien ne sort de l'appareil) ───────────── */
-var CLE = 'labo-matiere', mem = { son: true, faits: { 4: {}, 7: {} } };
+var CLE = 'labo-matiere', mem = { son: true, faits: { 4: {}, 7: {}, 9: {} } };
 try {
   var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
-  if (lu && typeof lu === 'object') { if (lu.son === false) mem.son = false; [4, 7].forEach(function (a) { if (lu.faits && lu.faits[a] && typeof lu.faits[a] === 'object') EXP[a].forEach(function (e) { if (lu.faits[a][e.id]) mem.faits[a][e.id] = 1; }); }); }
+  if (lu && typeof lu === 'object') { if (lu.son === false) mem.son = false; [4, 7, 9].forEach(function (a) { if (lu.faits && lu.faits[a] && typeof lu.faits[a] === 'object') EXP[a].forEach(function (e) { if (lu.faits[a][e.id]) mem.faits[a][e.id] = 1; }); }); }
 } catch (e) { /* navigation privée : on joue sans mémoire */ }
 function noter() { try { localStorage.setItem(CLE, JSON.stringify(mem)); } catch (e) { /* tant pis */ } }
 
@@ -102,9 +102,27 @@ function montrer(ecran) {
   $('#maison').hidden = ecran === 'accueil'; $('#progres').hidden = ecran !== 'jeu'; $('#redire').hidden = ecran !== 'jeu' && !(ecran === 'menu' && age === 4); $('#carnetB').hidden = ecran === 'accueil';
   if (ecran !== 'jeu') { sim = null; simNom = ''; phase = ''; doigt = null; tenu = false; }
 }
+/* ───────────── trois séries, et le niveau qui suit l'enfant ───────────── */
+var SERIES = [4, 7, 9], JR = window.Joueurs, ouvertes = {}, fautes = 0;
+var NIVEAUX = { 4: [3, 3.3, 3.6, 3.9, 4.1, 4.4, 4.7, 4.9, 5.2, 5.5, 5.7], 7: [6, 6.3, 6.6, 6.9, 7.1, 7.4, 7.7, 7.9, 8.2, 8.5, 8.7], 9: [8.8, 9.3, 9.8, 10.3, 10.8, 11.2, 11.7, 12.2, 12.7, 13.3] };
+function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (x) { return null; } }
+function cran() { return joueur() ? JR.difficulte() : 0; }
+function combien(a) { return EXP[a].filter(function (e) { return mem.faits[a][e.id]; }).length; }
+function finie(a) { return combien(a) === EXP[a].length; }
+function choisirPorte(p) { return p === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && combien(9) > 0) ? 9 : p; }
+function dAvance(a) { // les expériences déjà ouvertes à un enfant qui les sait sans doute
+  if (!joueur()) return 0; var porte = a === 4 ? '4' : '7';
+  if (document.documentElement.getAttribute('data-palier') === porte) ouvertes[porte] = JR.avance(porte === '4' ? NIVEAUX[4] : NIVEAUX[7].concat(NIVEAUX[9]));
+  var n = ouvertes[porte] || 0; return a === 9 ? Math.max(0, n - NIVEAUX[7].length) : Math.min(n, NIVEAUX[a].length - 1);
+}
+function majSeries() {
+  var i = SERIES.indexOf(age); $('#plusFacile').hidden = i < 1;
+  $('#plusDifficile').hidden = i > 1 || i === 1 && !(finie(7) || combien(9) > 0 || cran() >= 8.8);
+}
+function entrer(a) { age = a; exps = EXP[a]; document.body.dataset.age = a === 4 ? 4 : 7; allerMenu(); }
 function fait(e) { return !!mem.faits[age][e.id]; }
 function nbFaits() { return exps.filter(fait).length; }
-function ouverte(i) { if (age === 4) return true; var premier = 0; while (premier < exps.length && fait(exps[premier])) premier++; return i <= premier + 1 || fait(exps[i]); }
+function ouverte(i) { if (age === 4) return true; var premier = 0; while (premier < exps.length && fait(exps[premier])) premier++; return i <= Math.max(premier + 1, dAvance(age)) || fait(exps[i]); }
 
 function icone(k, t) { // un petit canvas avec le pictogramme k
   var c = document.createElement('canvas'), r = Math.min(2, window.devicePixelRatio || 1), px = Math.round(t * r), cle = k + '@' + px, m = modeles[cle]; c.width = c.height = px; c.style.width = c.style.height = t + 'px'; c.setAttribute('aria-hidden', 'true');
@@ -115,14 +133,14 @@ var modeles = {};
 function allerMenu() {
   toutArreter(); montrer('menu'); geler();
   $('#menuTitre').textContent = age === 4 ? 'Choisis une expérience' : 'Tes expériences';
-  $('#compte').textContent = nbFaits() + ' / ' + exps.length;
+  $('#compte').textContent = nbFaits() + ' / ' + exps.length; majSeries();
   var ul = $('#liste'); ul.innerHTML = '';
   var prochaine = -1; exps.forEach(function (e, i) { if (prochaine < 0 && !fait(e)) prochaine = i; });
   exps.forEach(function (e, i) {
     var li = document.createElement('li'), b = document.createElement('button'), ok = ouverte(i);
     b.type = 'button'; b.className = 'exp' + (fait(e) ? ' fait' : '') + (ok ? '' : ' verrou') + (i === prochaine ? ' ici' : ''); b.dataset.i = i; b.disabled = !ok;
     b.setAttribute('aria-label', 'Expérience ' + (i + 1) + '\u00a0: ' + e.titre + (fait(e) ? ' (réussie)' : ok ? '' : ' (pas encore ouverte)'));
-    var n = document.createElement('i'); n.textContent = i + 1; b.appendChild(n); b.appendChild(icone(e.icone, Math.min(window.innerWidth, window.innerHeight) >= 700 ? (age === 7 && window.innerWidth > window.innerHeight ? 104 : 120) : window.innerWidth > 900 && window.innerHeight > 620 ? 104 : 76));
+    var n = document.createElement('i'); n.textContent = i + 1; b.appendChild(n); b.appendChild(icone(e.icone, Math.min(window.innerWidth, window.innerHeight) >= 700 ? (age !== 4 && window.innerWidth > window.innerHeight ? 104 : 120) : window.innerWidth > 900 && window.innerHeight > 620 ? 104 : 76));
     var s = document.createElement('span'); s.textContent = e.titre; b.appendChild(s);
     if (fait(e)) b.insertAdjacentHTML('beforeend', '<svg class="tampon" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><path d="M11 21l6 6 12-13"/></svg>');
     else if (!ok) b.insertAdjacentHTML('beforeend', '<svg class="cadenas" viewBox="0 0 40 40" aria-hidden="true"><path d="M13 19v-5a7 7 0 0 1 14 0v5"/><rect x="9" y="19" width="22" height="16" rx="4"/></svg>');
@@ -131,7 +149,7 @@ function allerMenu() {
   if (age === 4) { texteBulle = prochaine < 0 ? 'Tu as tout essayé ! Choisis une expérience pour recommencer.' : 'Touche l’expérience entourée de jaune.'; dire(texteBulle); }
 }
 function ouvrirCarnet() {
-  var ul = $('#pages'); ul.innerHTML = ''; $('#carnetAge').textContent = 'Carnet de laboratoire · ' + age + ' ans · ' + nbFaits() + ' / ' + exps.length;
+  var ul = $('#pages'); ul.innerHTML = ''; $('#carnetAge').textContent = 'Carnet de laboratoire · ' + nbFaits() + ' / ' + exps.length;
   exps.forEach(function (e, i) {
     var li = document.createElement('li'); li.className = fait(e) ? 'ecrite' : 'vide'; li.appendChild(icone(fait(e) ? e.icone : 'x', 64));
     var d = document.createElement('div'); d.innerHTML = '<b></b><p></p>'; d.firstChild.textContent = (i + 1) + '. ' + e.titre; d.lastChild.textContent = fait(e) ? e.carnet : 'Page blanche\u00a0: fais l’expérience pour la remplir.';
@@ -247,7 +265,7 @@ function tirer(e) {
   return l.map(function (x) { if (!x.o || x.o.cache !== 'hasard') return x; var y = Object.create(x); y.o = { mode: x.o.mode, cache: nb++ ? c2 : c1 }; return y; });
 }
 function ouvrir(i) {
-  toutArreter(); iExp = i; exp = exps[i]; essais = tirer(exp); iE = 0; sim = null; simNom = ''; montrer('jeu');
+  toutArreter(); iExp = i; exp = exps[i]; essais = tirer(exp); iE = 0; fautes = 0; sim = null; simNom = ''; montrer('jeu');
   $('#titreExp').textContent = exp.titre; $('#etapes').hidden = age === 4; $('#etapes').lastElementChild.hidden = !exp.conclusion;
   tailler(); lancerEssai();
 }
@@ -278,6 +296,7 @@ function prevoir(r) {
 function expliquer() {
   if (phase !== 'attente') return; phase = 'expliquer';
   var juste = prevu === null ? null : prevu === sim.resultat;
+  if (juste === false && age === 9) fautes++; // dans la troisième série, on peut calculer avant de répondre
   var debut = juste === null ? 'Bravo ! ' : juste ? (age === 4 ? 'Bien vu ! ' : 'Bien prévu ! ') : (age === 4 ? 'Surprise ! ' : 'Surprise ! C’est l’expérience qui décide. ');
   [].forEach.call($('#choix').children, function (b) { b.classList.toggle('vrai', b.dataset.r === sim.resultat); });
   $('#panneau').dataset.humeur = juste === false ? 'surprise' : 'joie'; L.son(juste === false ? 'ding' : 'bravo');
@@ -302,12 +321,12 @@ function conclure() {
 function conclureAvec(b) {
   if (phase !== 'conclure') return; var ch = exp.conclusion.choix[+b.dataset.c];
   if (ch[1]) { phase = 'conclu'; b.classList.add('vrai'); [].forEach.call($('#choix').children, function (x) { x.disabled = true; }); $('#panneau').dataset.humeur = 'joie'; L.son('bravo'); bulle('Exactement ! ' + exp.carnet, false); iE++; majProgres(); $('#suite').hidden = false; cale(); $('#suite').focus({ preventScroll: true }); }
-  else { b.disabled = true; b.classList.add('ecarte'); $('#panneau').dataset.humeur = 'surprise'; L.son('ding'); bulle('Pas tout à fait. ' + ch[2] + ' Relis les autres phrases.', false); }
+  else { fautes++; b.disabled = true; b.classList.add('ecarte'); $('#panneau').dataset.humeur = 'surprise'; L.son('ding'); bulle('Pas tout à fait. ' + ch[2] + ' Relis les autres phrases.', false); }
   geler(250);
 }
 function terminer() {
   phase = 'fin'; desarmerAide(); geler(650); var neuf = !fait(exp), adresse = '';
-  if (neuf) { mem.faits[age][exp.id] = 1; noter(); try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(String(age), 'matiere-' + age + '-' + exp.id) || ''; } catch (e) { adresse = ''; } }
+  if (neuf) { if (joueur()) JR.resultat(fautes < 2); mem.faits[age][exp.id] = 1; noter(); try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(age === 4 ? '4' : '7', 'matiere-' + age + '-' + exp.id) || ''; } catch (e) { adresse = ''; } }
   var tout = nbFaits() === exps.length, suivante = -1;
   for (var k = 1; k <= exps.length && suivante < 0; k++) { var j = (iExp + k) % exps.length; if (!fait(exps[j]) && ouverte(j)) suivante = j; }
   $('#bravoSur').textContent = tout ? 'Carnet complet\u00a0!' : 'Expérience réussie\u00a0!';
@@ -349,7 +368,8 @@ function heros() {
 function majSon() { var b = $('#son'); b.setAttribute('aria-pressed', String(!mem.son)); b.setAttribute('aria-label', mem.son ? 'Couper le son' : 'Remettre le son'); }
 function demarrer() {
   $('#pipoA').innerHTML = pipo(); $('#pipo').innerHTML = pipo(); $('#pipoB').innerHTML = pipo(); majSon(); heros();
-  [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { if (!pret()) return; audio(); L.son('clic'); age = +b.dataset.age; exps = EXP[age]; document.body.dataset.age = age; allerMenu(); }); });
+  [].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { if (!pret()) return; audio(); L.son('clic'); entrer(choisirPorte(+b.dataset.age)); }); });
+  [['#plusFacile', -1], ['#plusDifficile', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(age) + x[1]]; if (!s || !pret()) return; audio(); L.son('clic'); entrer(s); }); });
   $('#liste').addEventListener('click', function (e) { var b = e.target.closest('button.exp'); if (b && !b.disabled && pret()) { audio(); L.son('clic'); ouvrir(+b.dataset.i); } });
   $('#choix').addEventListener('click', function (e) { var b = e.target.closest('button.choix'); if (!b || b.disabled || !pret()) return; audio(); if (b.dataset.c !== undefined) conclureAvec(b); else prevoir(b.dataset.r); });
   $('#suite').addEventListener('click', suite);
