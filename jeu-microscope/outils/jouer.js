@@ -359,7 +359,7 @@ async function mesure(nav) {
   if (dossier) fs.mkdirSync(dossier, { recursive: true });
   var file = [], LIBRES = +process.env.JEU_ENSEMBLE || Math.max(2, require('os').cpus().length);
   if (args.indexOf('--sans-parcours') < 0) { TAILLES.forEach(function (t) { file.push([t[0], t[1], 4], [t[0], t[1], 7], [t[0], t[1], 9]); }); if (args.indexOf('--calme') >= 0) file = []; if (args.indexOf('--calme') >= 0 || !uneTaille && args.indexOf('--vite') < 0) file.push([1180, 820, 4, true], [1180, 820, 7, true]); }
-  var serie = args.indexOf('--serie') >= 0 ? +args[args.indexOf('--serie') + 1] : 0; if (serie) file = file.filter(function (x) { return x[2] === serie; });   // --serie 9 : seulement cette série
+  var serie = +(args.filter(function (a) { return /^--serie=/.test(a); })[0] || '').slice(8) || 0; if (serie) file = file.filter(function (x) { return x[2] === serie; });   // --serie=9 : seulement cette série
   async function ouvrier() { var n, x, mien = await require('playwright').chromium.launch(); while ((x = file.shift())) { n = await parcours(mien, x[0], x[1], x[2], x[3]); console.log(x[2] + ' ans, ' + x[0] + '×' + x[1] + (x[3] ? ', mouvement réduit' : '') + ' : ' + n + ' consignes différentes jouées'); } await mien.close(); }
   var tous = []; for (var o = 0; o < Math.min(LIBRES, file.length); o++) tous.push(ouvrier());
   if (args.indexOf('--sans-epreuves') < 0) tous.push(epreuves(nav));
