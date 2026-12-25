@@ -4,7 +4,7 @@
   'use strict';
   var D = window.Cours, L = window.Lecons, M = D.MOTS, CLE = 'ecole-langues-v1', $ = function (id) { return document.getElementById(id); };
   var etat = { v: 1, lecons: { lb: {}, de: {}, en: {}, zh: {} }, mots: { lb: {}, de: {}, en: {}, zh: {} }, niveau: 7 }, lang = 'lb', S = null, tour = 0;
-  try { var lu = JSON.parse(localStorage.getItem(CLE) || 'null'); if (lu && lu.v === 1) L.TOUTES.forEach(function (l) { etat.lecons[l] = propre(lu.lecons && lu.lecons[l], function (x) { return x >= 1 && x <= 3; }); etat.mots[l] = propre(lu.mots && lu.mots[l], function (x) { return Array.isArray(x) && x[0] >= 0 && x[0] <= 6 && isFinite(x[1]); }); }); if (lu && lu.niveau >= 3 && lu.niveau <= 14) etat.niveau = lu.niveau; } catch (e) { /* partie abîmée : on recommence */ }
+  try { var lu = JSON.parse(localStorage.getItem(CLE) || 'null'); if (lu && lu.v === 1) L.TOUTES.forEach(function (l) { etat.lecons[l] = propre(lu.lecons && lu.lecons[l], function (x) { return x >= 1 && x <= 3; }); etat.mots[l] = propre(lu.mots && lu.mots[l], function (x) { return Array.isArray(x) && x[0] >= 0 && x[0] <= 6 && isFinite(x[1]); }); }); if (lu && lu.niveau >= 3 && lu.niveau <= 14) etat.niveau = lu.niveau; if (lu && lu.dessin) etat.dessin = 1; } catch (e) { /* partie abîmée : on recommence */ }
   function propre(o, ok) { var r = {}; if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { if (ok(o[k])) r[k] = o[k]; }); return r; }
   function garde() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { /* sans mémoire, on joue quand même */ } }
   function jour() { var d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5); }
@@ -19,8 +19,8 @@
   function tais() { var f = fin; fin = null; try { son.pause(); } catch (e) { /* rien ne jouait */ } if (window.speechSynthesis) speechSynthesis.cancel(); if (f) f(false); }
   function joue(l, id, lent) {
     return new Promise(function (ok) {
-      var fini = false, t; function bout(x) { if (fini) return; fini = true; clearTimeout(t); if (fin === bout) fin = null; ok(x !== false); }
-      tais(); if (document.hidden) return ok(false); fin = bout; son.src = 'audio/' + (V[id] ? 'lod' : l) + '/' + id + '.mp3'; son.playbackRate = lent ? .7 : 1; son.onended = function () { bout(true); }; son.onerror = function () { bout(false); };
+      var fini = false, t; function bout(x) { if (fini) return; fini = true; clearTimeout(t); if (fin === bout) fin = null; gesteAmi('repos'); ok(x !== false); }
+      tais(); if (document.hidden) return ok(false); fin = bout; gesteAmi('parle'); son.src = 'audio/' + (V[id] ? 'lod' : l) + '/' + id + '.mp3'; son.playbackRate = lent ? .7 : 1; son.onended = function () { bout(true); }; son.onerror = function () { bout(false); };
       t = setTimeout(function () { bout(false); }, V[id] ? 14000 : 9000); var p = son.play(); if (p) p.catch(function () { bout(false); });
     });
   }
@@ -43,6 +43,15 @@
 
   /* ---------- les dessins ---------- */
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  // l'ami en volume (ami3d.js) : téléchargé à la première leçon, posé sur son dessin ; sans lui, le dessin suffit
+  var A3 = null, A3v = null;
+  function volume() { if (etat.dessin) return Promise.resolve(null); return A3v || (A3v = import('./ami3d.js').then(function (m) { return A3 = m.possible() ? m : null; }, function () { A3v = null; return null; })); }
+  function enVolume(hote, l, n, or, g) { if (hote) volume().then(function (a) { if (a && !etat.dessin && hote.isConnected) a.montre(hote, L.LANGUES[l].ami + n, or).then(function (ok) { if (ok && g) a.geste(g); }); }); }
+  function gesteAmi(g) { if (A3 && !etat.dessin) A3.geste(g); }
+  function poseAmi(pose) {
+    var s = stade(lang), H = $('ami'); if (A3 && !etat.dessin && A3.la(H, L.LANGUES[lang].ami + s.forme)) { if (pose) A3.geste(pose); return; }
+    H.classList.remove('en3d'); H.innerHTML = ami(lang, pose); enVolume(H, lang, s.forme, s.legende, pose);
+  }
   function image(id) {
     var e = M[id].e, x; if (/^#[0-9A-F]{6}$/i.test(e)) return '<svg class="tache" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8c16-6 32 6 34 22 12 8 14 26 3 36-2 18-22 28-37 20-16 8-36-3-37-21C1 54 4 36 17 29 19 14 34 3 50 8z" fill="' + e + '" stroke="#26314f" stroke-opacity=".35" stroke-width="3"/><ellipse cx="38" cy="30" rx="12" ry="7" fill="#fff" opacity=".45" transform="rotate(-25 38 30)"/></svg>';
     if (e[0] === '#') return '<b class="chiffre">' + e.slice(1) + '</b>';
@@ -111,7 +120,7 @@
   var T = {};
   function montre() {
     if (S.i >= S.liste.length) return arrivee(); tais(); arreteMicro(); tour++; var q = S.q = S.liste[S.i]; S.faute = false; S.verrou = false; S.pris = []; $('avance').firstElementChild.style.width = 100 * S.i / S.liste.length + '%';
-    $('mot').innerHTML = ''; $('mot').className = ''; $('suite').hidden = true; $('ami').innerHTML = ami(lang); $('zone').className = 'z-' + q.t; $('zone').innerHTML = T[q.t](q); $('zone').scrollTop = 0; dire(q, true);
+    $('mot').innerHTML = ''; $('mot').className = ''; $('suite').hidden = true; poseAmi(); $('zone').className = 'z-' + q.t; $('zone').innerHTML = T[q.t](q); $('zone').scrollTop = 0; dire(q, true);
   }
   function choixImages(q) { return '<div class="choix images n' + q.choix.length + '">' + q.choix.map(function (x) { return '<button type="button" class="rep" data-v="' + x + '" aria-label="' + esc(M[x].fr) + '">' + image(x) + (L.abstrait(x) ? '<small>' + esc(M[x].fr) + '</small>' : '') + '</button>'; }).join('') + '</div>'; }
   function choixMots(q, fr) { return '<div class="choix mots">' + q.choix.map(function (x) { return '<button type="button" class="rep" data-v="' + x + '">' + (fr ? esc(M[x].fr) : mot(x)) + '</button>'; }).join('') + '</div>'; }
@@ -187,12 +196,12 @@
     if (S.faute || S.compte === S.i) return; S.compte = S.i; S.total++; if (juste) S.justes++; resultat(juste); if (q.id && M[q.id]) { if (S.mots[q.id] === undefined) S.mots[q.id] = true; if (!juste) S.mots[q.id] = false; }
   }
   async function gagne(q) {
-    var t = ++tour; compte(q, true); S.verrou = true; note(true); $('ami').innerHTML = ami(lang, 'joie'); $('ami').classList.remove('saute', 'penche'); void $('ami').offsetWidth; $('ami').classList.add('saute'); $('mot').className = 'bravo'; $('mot').innerHTML = (S.faute ? 'Voilà&nbsp;! ' : 'Bravo&nbsp;! ') + reponse(q); $('mot').scrollIntoView && $('pied').scrollIntoView({ block: 'nearest' });
+    var t = ++tour; compte(q, true); S.verrou = true; note(true); poseAmi('joie'); $('ami').classList.remove('saute', 'penche'); void $('ami').offsetWidth; $('ami').classList.add('saute'); $('mot').className = 'bravo'; $('mot').innerHTML = (S.faute ? 'Voilà&nbsp;! ' : 'Bravo&nbsp;! ') + reponse(q); $('mot').scrollIntoView && $('pied').scrollIntoView({ block: 'nearest' });
     await attends(420); if (t !== tour) return; if (q.id && M[q.id]) await joue(lang, q.id); else if (q.id && sonne(q.id)) await joue(lang, q.id); else if (q.t === 'compris' && petit()) await dis(q.bon.slice(q.bon.indexOf(' ') + 1)); else await attends(900); if (t !== tour) return; await attends(V[q.id] ? 1500 : q.t === 'phrase' || q.t === 'verbe' ? 900 : 550); if (t === tour && S && S.q === q) avance();
   }
   async function rate(q, texte, bon) {
     var t = ++tour; compte(q, false); if (!S.faute) { S.faute = true; if (S.liste.length < S.premiers + 4 && q.t !== 'verbe') S.liste.push(Object.assign({}, q, q.choix ? { choix: L.melange(q.choix, h) } : {}, { encore: 1 })); }
-    note(false); $('ami').classList.remove('saute', 'penche'); void $('ami').offsetWidth; $('ami').classList.add('penche'); $('mot').className = 'aide'; $('mot').innerHTML = texte; $('pied').scrollIntoView({ block: 'nearest' }); if (bon) bon.classList.add('indice');
+    note(false); $('ami').classList.remove('saute', 'penche'); void $('ami').offsetWidth; $('ami').classList.add('penche'); gesteAmi('cherche'); $('mot').className = 'aide'; $('mot').innerHTML = texte; $('pied').scrollIntoView({ block: 'nearest' }); if (bon) bon.classList.add('indice');
     await attends(500); if (t !== tour) return; if (petit() && /image$/.test(q.t)) { await dis('Ça, c’est ' + M[bon.dataset.autre || q.id].fr + '. Écoute encore.'); if (t !== tour) return; } if (q.t === 'compris' && petit()) await dis('Regarde, la réponse s’éclaire.'); if (q.t !== 'phrase' && sonne(q.id) || q.id && M[q.id] && q.t !== 'mot' && q.t !== 'traduire') await joue(lang, q.id);
   }
   function choisit(b) {
@@ -235,18 +244,18 @@
     $('fin').innerHTML = '<div class="diplome"><span class="grand">' + ami(lang, 'joie') + '</span><h2>' + (grandit ? 'Ton ami a évolué&nbsp;!' : n === 3 ? 'Magnifique&nbsp;!' : n === 2 ? 'Très bien&nbsp;!' : 'Bien travaillé&nbsp;!') + '</h2>' + etoiles(n) + (appris.length ? '<div class="appris">' + appris.slice(0, 12).map(function (x) { return '<button type="button" class="dit' + (s.mots[x] ? '' : ' revoir') + '" data-id="' + x + '" data-l="' + lang + '">' + image(x) + mot(x) + '</button>'; }).join('') + '</div>' : '') +
       (appris.some(function (x) { return !s.mots[x]; }) ? '<p class="petit">Les mots en orange reviendront demain dans « Réviser ».</p>' : '') + (c && c.astuce && !petit() ? '<p class="astuce">' + esc(c.astuce[lang]) + '</p>' : '') + (adresse ? '<a class="cadeau" href="' + adresse + '">🎁 <b>Un paquet de cartes pour toi&nbsp;!</b></a>' : '') +
       '<div class="boutons">' + (suiv ? '<button type="button" class="gros" data-p="' + suiv + '" data-ch="' + c.id + '">' + (suiv === 'Z' ? 'Le défi' : 'Leçon suivante') + '</button>' : '') + '<button type="button" class="gros' + (suiv ? ' clair' : '') + '" id="versCarte">Mon chemin</button>' + (s.conte ? '<button type="button" class="gros clair" id="versHistoires">Une autre histoire</button>' : '') + '</div></div>';
-    S = null; note(true); if (grandit) return evolue(lang, avant); if (petit()) dis(s.conte ? 'Bravo ! Tu as compris l’histoire.' : 'Bravo ! Tu as appris de nouveaux mots.');
+    S = null; note(true); if (grandit) return evolue(lang, avant); enVolume($('fin').querySelector('.grand'), lang, stade(lang).forme, stade(lang).legende, 'joie'); if (petit()) dis(s.conte ? 'Bravo ! Tu as compris l’histoire.' : 'Bravo ! Tu as appris de nouveaux mots.');
   }
 
   /* ---------- les évolutions : l'enfant donne l'énergie en touchant son ami, puis l'ami change de forme ---------- */
   function evolue(l, avant) {
     var F = L.FORMES[l], s = stade(l), n = 0, b = $('evolution'), t = null, touche; if (avant < 1) avant = 1; var vieux = Math.min(avant, F.length), or = s.legende && s.forme === vieux;
-    b.innerHTML = '<div class="scene-evo"><i class="rayons"></i><i class="halo"></i><button type="button" class="oeuf" aria-label="Donner de l’énergie à ' + F[vieux - 1][1] + '">' + forme(l, vieux) + '</button><div class="energie"><i></i></div><p>' + F[vieux - 1][1] + ' brille&nbsp;! Touche-le pour lui donner de l’énergie.</p></div>'; b.hidden = false; b.className = 'e0'; b.querySelector('.oeuf').focus({ preventScroll: true });
+    b.innerHTML = '<div class="scene-evo"><i class="rayons"></i><i class="halo"></i><button type="button" class="oeuf" aria-label="Donner de l’énergie à ' + F[vieux - 1][1] + '">' + forme(l, vieux) + '</button><div class="energie"><i></i></div><p>' + F[vieux - 1][1] + ' brille&nbsp;! Touche-le pour lui donner de l’énergie.</p></div>'; b.hidden = false; b.className = 'e0'; b.querySelector('.oeuf').focus({ preventScroll: true }); enVolume(b.querySelector('.oeuf'), l, vieux); volume().then(function (a) { if (a) a.prepare(L.LANGUES[l].ami + s.forme); });
     if (petit()) dis('Oh ! ' + F[vieux - 1][1] + ' brille ! Touche-le vite !');
     var jauge = b.querySelector('.energie'); touche = b.querySelector('.oeuf').onclick = function () {
-      if (n >= 6 || b.hidden || !b.contains(jauge)) return clearTimeout(t); n++; b.className = 'e' + n; b.querySelector('.energie i').style.width = n / 6 * 100 + '%'; bip(330 * Math.pow(2, n / 6)); var o = b.querySelector('.oeuf'); o.classList.remove('coup'); void o.offsetWidth; o.classList.add('coup'); clearTimeout(t); if (n < 6) { t = setTimeout(touche, 6000); return; }
+      if (n >= 6 || b.hidden || !b.contains(jauge)) return clearTimeout(t); n++; b.className = 'e' + n; b.querySelector('.energie i').style.width = n / 6 * 100 + '%'; bip(330 * Math.pow(2, n / 6)); gesteAmi('joie'); var o = b.querySelector('.oeuf'); o.classList.remove('coup'); void o.offsetWidth; o.classList.add('coup'); clearTimeout(t); if (n < 6) { t = setTimeout(touche, 6000); return; }
       tais(); setTimeout(function () {
-        b.className = 'eclat'; [523, 659, 784, 1047].forEach(function (f, i) { setTimeout(function () { bip(f); }, i * 120); }); o.outerHTML = '<div class="oeuf neuf">' + forme(l, s.forme, 'joie', s.legende) + '</div>';
+        b.className = 'eclat'; [523, 659, 784, 1047].forEach(function (f, i) { setTimeout(function () { bip(f); }, i * 120); }); o.outerHTML = '<div class="oeuf neuf">' + forme(l, s.forme, 'joie', s.legende) + '</div>'; enVolume(b.querySelector('.oeuf'), l, s.forme, s.legende, 'attaque');
         for (var i = 0, e = ''; i < 18; i++) e += '<i class="etincelle" style="--a:' + i * 20 + 'deg;--d:' + (i % 3) * .08 + 's"></i>'; b.querySelector('.scene-evo').insertAdjacentHTML('beforeend', e);
         b.querySelector('.energie').remove(); b.querySelector('p').innerHTML = '<b>' + (or ? F[vieux - 1][1] + ' devient légendaire&nbsp;!' : F[vieux - 1][1] + ' évolue en ' + F[s.forme - 1][1] + '&nbsp;!') + '</b>' + (F[s.forme - 1][2] && !or ? '<br><span lang="zh-CN">' + F[s.forme - 1][2] + '</span>' : ''); b.querySelector('.scene-evo').insertAdjacentHTML('beforeend', '<button type="button" class="gros" id="finEvolution">Génial&nbsp;!</button>'); $('finEvolution').focus({ preventScroll: true });
         if (petit()) dis('Bravo ! ' + (or ? F[vieux - 1][1] + ' devient légendaire !' : 'Voici ' + F[s.forme - 1][1] + ' !'));
@@ -258,12 +267,13 @@
   // toutes les formes de l'ami : celles qui viennent restent dans l'ombre
   function album() {
     var F = L.FORMES[lang], s = stade(lang), n = F.length;
-    $('feuille').innerHTML = '<div class="carton" role="dialog" aria-modal="true" aria-label="Les évolutions"><button type="button" class="ferme" aria-label="Fermer">×</button><h2>Les évolutions de ' + F[0][1] + '</h2><div class="formes">' + F.map(function (f, i) { var ok = i < s.forme; return '<div class="' + (ok ? 'ok' : 'ombre') + (i === s.forme - 1 && !s.legende ? ' ici' : '') + '">' + forme(lang, i + 1) + '<b>' + (ok ? f[1] : '?') + '</b>' + (ok && f[2] ? '<small lang="zh-CN">' + f[2] + '</small>' : '') + '</div>'; }).join('') + '<div class="' + (s.legende ? 'ok ici' : 'ombre') + '">' + forme(lang, n, 'joie', s.legende) + '<b>' + (s.legende ? 'Légendaire' : '?') + '</b></div></div>' + (s.reste ? '<p class="astuce">Encore <b>' + s.reste + (s.reste > 1 ? ' chapitres' : ' chapitre') + '</b> à finir avant la prochaine évolution.</p>' : '<p class="astuce">Toutes les évolutions sont là. Bravo&nbsp;!</p>') + '</div>'; $('feuille').hidden = false; $('feuille').querySelector('.ferme').focus({ preventScroll: true });
+    $('feuille').innerHTML = '<div class="carton" role="dialog" aria-modal="true" aria-label="Les évolutions"><button type="button" class="ferme" aria-label="Fermer">×</button><h2>Les évolutions de ' + F[0][1] + '</h2><div class="formes">' + F.map(function (f, i) { var ok = i < s.forme; return '<div class="' + (ok ? 'ok' : 'ombre') + (i === s.forme - 1 && !s.legende ? ' ici' : '') + '">' + forme(lang, i + 1) + '<b>' + (ok ? f[1] : '?') + '</b>' + (ok && f[2] ? '<small lang="zh-CN">' + f[2] + '</small>' : '') + '</div>'; }).join('') + '<div class="' + (s.legende ? 'ok ici' : 'ombre') + '">' + forme(lang, n, 'joie', s.legende) + '<b>' + (s.legende ? 'Légendaire' : '?') + '</b></div></div>' + (s.reste ? '<p class="astuce">Encore <b>' + s.reste + (s.reste > 1 ? ' chapitres' : ' chapitre') + '</b> à finir avant la prochaine évolution.</p>' : '<p class="astuce">Toutes les évolutions sont là. Bravo&nbsp;!</p>') + (window.WebGL2RenderingContext ? '<button type="button" class="gros clair" id="vue3d">' + (etat.dessin ? 'Voir mon ami en 3D' : 'Voir mon ami en dessin') + '</button>' : '') + '</div>'; $('feuille').hidden = false; $('feuille').querySelector('.ferme').focus({ preventScroll: true });
     if (petit()) dis(s.reste ? 'Apprends encore, et ton ami va évoluer !' : 'Bravo ! Toutes les évolutions sont là !');
   }
 
   /* ---------- les gestes ---------- */
   document.addEventListener('click', function (e) {
+    if (S && $('ami').contains(e.target)) return gesteAmi('joie');
     var b = e.target.closest('button'), c, q = S && S.q; if (b && b.classList.contains('oeuf')) return; if (!b) { if (e.target === $('feuille')) $('feuille').hidden = true; return; }
     if (b.classList.contains('porte')) { lang = b.dataset.lang; joue(lang, 'hello'); var l = lang; b.classList.add('ouvre'); setTimeout(function () { if (document.body.dataset.ecran === 'accueil' && l === lang) { var f = fin; fin = null; carteSansCouper(f); } }, 650); return; }
     if (b.id === 'maison') { var x = document.body.dataset.ecran; return x === 'carte' ? accueil() : carte(); }
@@ -272,7 +282,8 @@
     if (b.dataset.h) return conte(b.dataset.h); if (b.classList.contains('voile')) { b.outerHTML = esc(francais(q.id)); return; }
     if (b.id === 'versHistoires') { carte(); return histoires(); } if (b.id === 'ouvrirHistoires') return histoires();
     if (b.classList.contains('lecon')) return lecon(L.chapitre($('feuille').dataset.ch), b.dataset.p);
-    if (b.id === 'evolutions') return album(); if (b.id === 'finEvolution') { $('evolution').hidden = true; $('evolution').innerHTML = ''; return; }
+    if (b.id === 'evolutions') return album(); if (b.id === 'finEvolution') { $('evolution').hidden = true; $('evolution').innerHTML = ''; enVolume($('fin').querySelector('.grand'), lang, stade(lang).forme, stade(lang).legende, 'joie'); return; }
+    if (b.id === 'vue3d') { if (etat.dessin) delete etat.dessin; else { etat.dessin = 1; if (A3) A3.cache(); } garde(); return album(); }
     if (b.id === 'reviser') return reviser(); if (b.id === 'ecouterVraies') return ecouter(); if (b.id === 'ouvrirCarnet') return carnet(); if (b.id === 'versCarte') return carte();
     if (b.dataset.p && b.dataset.ch) return lecon(L.chapitre(b.dataset.ch), b.dataset.p);
     if (b.classList.contains('dit')) { tour++; if (S && S.q.t === 'carte') S.dit = true; return joue(b.dataset.l, b.dataset.id); }

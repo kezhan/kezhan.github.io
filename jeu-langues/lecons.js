@@ -8,7 +8,7 @@
   L.LANGUES = { lb: { nom: 'luxembourgeois', titre: 'Lëtzebuergesch', salut: 'Moien !', code: 'lb-LU', ami: 'leiwchen' }, de: { nom: 'allemand', titre: 'Deutsch', salut: 'Hallo !', code: 'de-DE', ami: 'barli' }, en: { nom: 'anglais', titre: 'English', salut: 'Hello !', code: 'en-GB', ami: 'plumix' }, zh: { nom: 'chinois', titre: '中文', salut: '你好！', code: 'zh-CN', ami: 'long' } };
   L.TOUTES = ['lb', 'de', 'en', 'zh'];
   // les amis évoluent avec les chapitres finis ; après la dernière forme, ils deviennent légendaires
-  L.FORMES = { lb: [[0, 'Léiwchen'], [3, 'Léiwor'], [9, 'Melusino']], de: [[0, 'Bärli'], [3, 'Bärfurst'], [9, 'Kaiserbär']], en: [[0, 'Plumix'], [3, 'Plumator'], [9, 'Plumo-Céleste']], zh: [[0, 'Xiaolong', '小龙, le petit dragon'], [2, 'Yulong', '玉龙, le dragon de jade'], [6, 'Feilong', '飞龙, le dragon qui vole'], [11, 'Tianlong', '天龙, le dragon du ciel']] };
+  L.FORMES = { lb: [[0, 'Léiwchen'], [3, 'Léiwor'], [9, 'Melusino'], [13, 'Sonneléiw']], de: [[0, 'Bärli'], [3, 'Bärfurst'], [9, 'Kaiserbär'], [13, 'Sternbär']], en: [[0, 'Plumix'], [3, 'Plumator'], [9, 'Plumo-Céleste'], [13, 'Plumoon']], zh: [[0, 'Xiaolong', '小龙, le petit dragon'], [2, 'Yulong', '玉龙, le dragon de jade'], [6, 'Feilong', '飞龙, le dragon qui vole'], [11, 'Tianlong', '天龙, le dragon du ciel']] };
   L.LEGENDE = 16;
   L.stade = function (l, faits) {
     var n = D.CHAPITRES.filter(function (c) { return L.fini(c, faits); }).length, F = L.FORMES[l], f = F.filter(function (x) { return n >= x[0]; }).length, or = n >= L.LEGENDE, apres = or ? 0 : f < F.length ? F[f][0] : L.LEGENDE;

@@ -35,7 +35,7 @@ Trois créatures menées jusqu'au bout d'abord (Léiwchen, Bärli, Plumix), vues
 ## 3. L'école des langues
 - [x] 25 décembre : 114 vraies phrases de lod.lu, dites par ses voix (`jeu-langues/outils/phrases_lod.json`, puis `phrases_lod.js`) : reconnaître un mot, comprendre la phrase, entendre un calcul ; une leçon « De vraies phrases » sur le chemin
 - [x] 25 décembre : petites histoires à écouter, puis des questions (`jeu-langues/histoires.js`) : 8 pour le luxembourgeois avec les vraies phrases de lod.lu, 8 pour l'allemand, l'anglais et le chinois avec les phrases du cours
-- [ ] Les amis en 3D, avec leurs mouvements, dans la leçon et l'évolution
+- [x] 25 décembre : les amis en 3D dans la leçon, à la fin et dans l'évolution (`jeu-langues/ami3d.js`, modèles d'Académia) : ils parlent, sautent de joie, cherchent ; une quatrième forme à treize chapitres ; un bouton pour revenir au dessin. Fluidité à confirmer sur une vraie tablette
 - [ ] Faire réécouter les 30 sons chinois de synthèse par quelqu'un qui parle chinois
 
 ## 4. Les autres jeux
@@ -53,4 +53,4 @@ Trois créatures menées jusqu'au bout d'abord (Léiwchen, Bärli, Plumix), vues
 - [x] 25 décembre : le chinois dans L'école des langues, avec un dragon à quatre formes puis légendaire ; des évolutions pour les quatre amis
 
 ## Questions pour l'auteur
-(aucune)
+- Les 30 sons chinois de synthèse (`jeu-langues/outils/voix_zh/`) : connais-tu quelqu'un qui parle chinois pour les réécouter ? Conseil : les garder en attendant, ils sont compréhensibles, et ne remplacer que ceux qui sonnent faux.
