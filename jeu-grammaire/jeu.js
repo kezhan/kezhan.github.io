@@ -10,13 +10,13 @@
   /* ───────────── mémoire ───────────── */
   // On ne reprend de la sauvegarde que ce qui a la bonne forme (son coupé, 1 à 3 étoiles par numéro connu) : une sauvegarde abîmée
   // ou d'une autre version ne peut ni bloquer le jeu ni ouvrir des numéros par erreur.
-  var mem = { son: true, faits: { 4: {}, 7: {} } };
+  var mem = { son: true, faits: { 4: {}, 7: {}, 9: {} } };
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
     if (lu && typeof lu === 'object') {
       if (lu.son === false) mem.son = false;
-      if (lu.age === 4 || lu.age === 7) mem.age = lu.age;
-      [4, 7].forEach(function (a) {
+      if (lu.age === 4 || lu.age === 7 || lu.age === 9) mem.age = lu.age;
+      [4, 7, 9].forEach(function (a) {
         var f = lu.faits && lu.faits[a];
         if (f && typeof f === 'object') D.MISSIONS[a].forEach(function (m) { if (f[m.id] === 1 || f[m.id] === 2 || f[m.id] === 3) mem.faits[a][m.id] = f[m.id]; });
       });
@@ -121,13 +121,39 @@
   })();
   function gerbeSur(el, n) { if (!el) return; var r = el.getBoundingClientRect(); fete.gerbe(r.left + r.width / 2, r.top + r.height / 2, n || 26); }
 
+  /* ───────────── le niveau du joueur (voir « le niveau » dans joueurs/joueurs.js) ─────────────
+   * Trois programmes, 4, 7 et 9. Le dernier s'ouvre derrière la porte des plus grands, dès qu'il est à la portée du joueur ou que le programme 7 est fini ;
+   * les numéros faciles pour lui sont ouverts d'avance. Sans joueur, le bouton « Plus difficile » apparaît une fois le programme 7 fini. */
+  var JR = window.Joueurs, SERIES = [4, 7, 9];
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function jeune() { var j = joueur(); return !!j && +j.age < 6; }       // un bon niveau, mais pas encore l'âge de lire : tout est dit
+  function finie(s) { return D.MISSIONS[s].every(function (m) { return mem.faits[s][m.id]; }); }
+  function commencee(s) { return Object.keys(mem.faits[s]).length > 0; }
+  function grands() { return finie(7) || commencee(9) || cran() >= 8.8; }
+  function choisirPorte(p) { return p === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && commencee(9)) ? 9 : p; }
+  var NIVEAUX = { 4: [3.8, 4.4, 4.5, 4.6, 4.7, 4.9, 5.2, 5.6, 5.8], 7: [6, 6.6, 6.8, 7, 7.3, 7.5, 7.7, 7.9, 8.1, 8.4, 8.6], 9: [8.8, 9.1, 9.9, 10.3, 10.7, 11.4, 12, 12.4, 12.8, 13.2, 13.6] }, ouvertes = {};
+  function avance() {
+    if (!joueur()) return 0;
+    var porte = etat.age === 4 ? 4 : 7;
+    if (document.documentElement.getAttribute('data-palier') === String(porte)) ouvertes[porte] = JR.avance(porte === 4 ? NIVEAUX[4] : NIVEAUX[7].concat(NIVEAUX[9]));
+    return Math.max(0, Math.min(NIVEAUX[etat.age].length - 1, (ouvertes[porte] || 0) - (etat.age === 9 ? NIVEAUX[7].length : 0)));
+  }
+  // le numéro proposé : le premier à faire à partir de ceux qui conviennent au joueur ; -1 quand tout est réussi
+  function propose() { var l = D.MISSIONS[etat.age], a = avance(), k, i; for (k = 0; k < l.length; k++) { i = (a + k) % l.length; if (!mem.faits[etat.age][l[i].id]) return i; } return -1; }
+  function majSeries() {
+    var i = SERIES.indexOf(etat.age);
+    $('#plusFacile').hidden = i < 1 || (i === 1 && !joueur()); $('#plusDifficile').hidden = i > 1 || (i === 1 ? !grands() : !joueur() || !(finie(4) || cran() >= 6));
+  }
+  function choisirSerie(s) { etat.age = s; mem.age = s; noter(); }
+
   /* ───────────── état ───────────── */
   var etat = { ecran: 'accueil', age: 0, im: 0, mission: null, file: [], k: 0, q: null, rate: false, verrou: false, premiers: 0, erreurs: 0, resultats: [] };
 
   function montrer(ecran) {
     toutArreter(); fete.stop(); patience(350);
     etat.ecran = ecran; document.body.dataset.ecran = ecran;
-    if (etat.age) document.body.dataset.age = etat.age;
+    if (etat.age) { document.body.dataset.age = etat.age === 4 ? 4 : 7; document.body.dataset.serie = etat.age; }
     ['accueil', 'programme', 'piste'].forEach(function (e) { $('#' + e).hidden = e !== ecran; });
     $('#bravo').hidden = true;
     $('#maison').hidden = ecran !== 'piste';
@@ -157,28 +183,28 @@
 
   /* ───────────── le programme ───────────── */
   // ouvert si le précédent est réussi, ou s'il l'est déjà lui-même : un numéro gagné ne se referme jamais
-  function ouvert(i) { var m = D.MISSIONS[etat.age], f = mem.faits[etat.age]; return i === 0 || !!f[m[i].id] || !!f[m[i - 1].id]; }
+  function ouvert(i) { var m = D.MISSIONS[etat.age], f = mem.faits[etat.age]; return i <= avance() || !!f[m[i].id] || !!f[m[i - 1].id]; }
   function etoiles(n) { var s = ''; for (var i = 0; i < 3; i++) s += G.etoile(i < n ? 'et pleine' : 'et'); return s; }
   function programme(parle) {
-    var age = etat.age, liste = D.MISSIONS[age], faits = mem.faits[age], prochain = -1;
+    var age = etat.age, liste = D.MISSIONS[age], faits = mem.faits[age], prochain = propose();
     montrer('programme');
-    document.title = 'Le cirque des mots, ' + age + ' ans';
+    document.title = 'Le cirque des mots, le programme';
+    majSeries(); $('#titreProgramme').textContent = age === 9 ? 'Le grand programme' : 'Le programme';
     $('#capucineProgramme').innerHTML = G.renarde();
-    $('#affiches').className = 'a' + age;
+    $('#affiches').className = age === 4 ? 'a4' : 'a7';
     $('#affiches').innerHTML = liste.map(function (m, i) {
       var ok = ouvert(i), n = faits[m.id] || 0;
-      if (ok && !n && prochain < 0) prochain = i;
       return '<li><button type="button" class="affiche' + (n ? ' faite' : '') + (i === prochain ? ' prochaine' : '') + (m.id === 'spectacle' ? ' finale' : '') + '" data-i="' + i + '"' + (ok ? '' : ' disabled') +
         ' aria-label="Numéro ' + (i + 1) + ' : ' + h(m.titre) + (ok ? (n ? ', réussi' : '') : ', pas encore ouvert') + '">' +
         '<span class="num">' + (i + 1) + '</span><span class="vignette">' + icone(m.icone) + '</span><span class="nom">' + h(m.titre) + '</span>' +
-        (m.sous && age === 7 ? '<span class="sous">' + h(m.sous) + '</span>' : '') +
+        (m.sous && age !== 4 ? '<span class="sous">' + h(m.sous) + '</span>' : '') +
         (ok ? '<span class="etoiles">' + etoiles(n) + '</span>' : '<span class="ferme">' + G.cadenas + '</span>') + '</button></li>';
     }).join('');
     var tout = liste.every(function (m) { return faits[m.id]; });
     var texte = tout ? 'Tu as réussi tous les numéros ! Rejoue celui que tu veux.' : age === 4 ? 'Choisis un numéro !' : 'Voici le programme. Pour réussir un numéro, il faut 6 bonnes réponses du premier coup sur 8.';
     $('#bulleProgramme').textContent = typo(texte);
     dernierDit = texte;
-    if (parle && age === 4) dire(texte);
+    if (parle && (age === 4 || jeune())) dire(texte);
   }
 
   /* ───────────── une mission ───────────── */
@@ -242,15 +268,16 @@
     var opts = q.options.map(function (o, i) { return htmlOption(q, o, i); }).join('');
     rep.innerHTML = q.forme === 'tuiles' ? (q.support.img ? '<span class="medaillon">' + G.img(q.support.img) + '</span>' : '') + '<p class="bande">' + opts + '</p>' : opts;
     rep.classList.remove('entre'); void rep.offsetWidth; rep.classList.add('entre');
-    if (etat.age === 4) plusTard(function () { dire(q.dire || q.consigne); }, 250); else dernierDit = q.consigne;
+    if (etat.age === 4 || jeune()) plusTard(function () { dire(q.dire || q.consigne); }, 250); else dernierDit = q.consigne;
   }
 
   function fini() { var r = etat.regle; return etat.resultats.length >= r.total || (r.court && etat.premiers >= r.objectif); }
 
   // ce que la question fait travailler (joueurs/francais.js) : une seule déclaration par question, juste seulement si elle est réussie du premier coup
-  var SAVOIRS = { unune: 'genre', quelun: 'genre', lela: 'genre', quelle: 'genre', lelales: 'genre', plusieurs: 'nombre', familles: 'familles', intrus: 'familles', contraires: 'contraires', rimes: 'rimes', signe: 'ponctuation', virgule: 'ponctuation', majuscule: 'ponctuation', nature: 'nature', verbe: 'verbe', sujet: 'sujet', feminin: 'feminin', pluriel: 'pluriel', determinant: 'accordsv', accord: 'accord', present: 'present', etreavoir: 'etreavoir', temps: 'temps' };
+  var SAVOIRS = { unune: 'genre', quelun: 'genre', lela: 'genre', quelle: 'genre', lelales: 'genre', plusieurs: 'nombre', familles: 'familles', intrus: 'familles', contraires: 'contraires', rimes: 'rimes', signe: 'ponctuation', virgule: 'ponctuation', majuscule: 'ponctuation', nature: 'nature', verbe: 'verbe', sujet: 'sujet', feminin: 'feminin', pluriel: 'pluriel', determinant: 'accordsv', accord: 'accord', present: 'present', etreavoir: 'etreavoir', temps: 'temps' , participe: 'ppetre', fonction: 'complement', psimple: 'psimple', si: 'condit', passif: 'passif', relatif: 'relatifs', subjonctif: 'subj', codavant: 'ppavoir' };
+  var HOMO = { a: 'homo1', est: 'homo1', son: 'homo1', mes: 'homo2' };
   function declarer(q, juste) {
-    var it = q.item, s = SAVOIRS[it.k] === 'genre' && it.n === 3 ? 'nombre' : SAVOIRS[it.k]; if (s && window.Francais) Francais.dit(s, juste, Date.now() - etat.debut, 'cirque ' + JSON.stringify(it), q.options.length);
+    var it = q.item, s = SAVOIRS[it.k] === 'genre' && it.n === 3 ? 'nombre' : it.k === 'homophone' ? HOMO[it.c] || 'homo3' : it.k === 'futimp' ? it.t : it.k === 'participe' && it.aux === 'avoir' ? 'pcompose' : it.k === 'fonction' && it.c === 'S' ? 'sujet' : it.k === 'si' && it.c === 'f' ? 'futur' : SAVOIRS[it.k]; if (s && window.Francais) Francais.dit(s, juste, Date.now() - etat.debut, 'cirque ' + JSON.stringify(it), q.options.length);
   }
   function repondre(b) {
     var q = etat.q, i = +b.dataset.i;
@@ -262,7 +289,7 @@
       var a = $('#aide'); a.className = 'truc'; a.innerHTML = '<b>Le truc de Capucine</b>' + h(q.options[i].aide || q.aide); a.hidden = false;
       $('#bulle').classList.add('longue');
       $('#capucine').className = 'capucine explique';
-      if (etat.age === 4) dire(q.options[i].aide || q.aide, true);
+      if (etat.age === 4 || jeune()) dire(q.options[i].aide || q.aide, true);
       return;
     }
     etat.verrou = true;
@@ -277,7 +304,7 @@
     var a2 = $('#aide');
     if (premier) { a2.className = 'bien'; a2.innerHTML = '<b>' + (etat.age === 4 ? 'Bravo !' : 'Exact !') + '</b>' + h(q.bilan); a2.hidden = false; }
     else { a2.className = 'truc vu'; }
-    if (etat.age === 4) dire((premier ? 'Bravo ! ' : 'Oui ! ') + q.bilan + (premier ? '' : ' Touche le bouton pour continuer.'), true);
+    if (etat.age === 4 || jeune()) dire((premier ? 'Bravo ! ' : 'Oui ! ') + q.bilan + (premier ? '' : ' Touche le bouton pour continuer.'), true);
     var suite = function () { if (fini()) finMission(); else poser(); };
     if (premier) plusTard(suite, etat.age === 4 ? 2100 : 1500);
     else { var c = $('#continuer'); c.hidden = false; c.onclick = function () { if (c.hidden) return; c.hidden = true; son.clic(); taire(); suite(); }; plusTard(function () { c.focus({ preventScroll: true }); }, 50); }
@@ -292,11 +319,11 @@
       var deja = mem.faits[age][m.id] || 0, toutAvant = liste.every(function (x) { return mem.faits[age][x.id]; });
       mem.faits[age][m.id] = Math.max(deja, n); noter();
       // un paquet de cartes par étape réussie, une seule fois (la raison fait foi)
-      try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(String(age), 'cirque-mots-' + age + '-' + m.id) || ''; } catch (e) { adresse = ''; }
+      try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(age === 4 ? '4' : '7', 'cirque-mots-' + age + '-' + m.id) || ''; } catch (e) { adresse = ''; }
       var tout = liste.every(function (x) { return mem.faits[age][x.id]; }), dernier = tout && !toutAvant;
       $('#bravoTitre').textContent = dernier ? 'Quel spectacle !' : n === 3 ? 'Parfait !' : 'Bravo !';
       texte = dernier ? 'Tu as réussi tous les numéros du cirque des mots. Capucine te tire son chapeau !'
-        : age === 7 ? etat.premiers + ' bonnes réponses du premier coup sur ' + r.total + ' : le numéro « ' + m.titre + ' » est réussi !'
+        : age !== 4 ? etat.premiers + ' bonnes réponses du premier coup sur ' + r.total + ' : le numéro « ' + m.titre + ' » est réussi !'
         : 'Tu as gagné ' + r.objectif + ' étoiles : le numéro « ' + m.titre + ' » est réussi !';
       if (dernier) son.fanfare(); else son.bravo();
       plusTard(function () { fete.gerbe(innerWidth * 0.3, innerHeight * 0.62, dernier ? 70 : 40); fete.gerbe(innerWidth * 0.7, innerHeight * 0.62, dernier ? 70 : 40); }, 200);
@@ -304,7 +331,7 @@
       $('#bravoTitre').textContent = 'Presque !';
       rates[age + m.id] = true;
       var cible = D.REGLES[age].objectif - 1, pl = etat.premiers > 1 ? 's' : '';
-      texte = age === 7 ? etat.premiers + ' bonne' + pl + ' réponse' + pl + ' du premier coup sur ' + r.total + '. Cette fois, il en faudra ' + cible + ' : on le répète encore une fois ?'
+      texte = age !== 4 ? etat.premiers + ' bonne' + pl + ' réponse' + pl + ' du premier coup sur ' + r.total + '. Cette fois, il en faudra ' + cible + ' : on le répète encore une fois ?'
         : (etat.premiers ? 'Tu as déjà ' + etat.premiers + ' étoile' + pl + ' !' : 'Les étoiles arrivent !') + ' Cette fois, il en faudra ' + cible + '. On rejoue ?';
       son.presque();
     }
@@ -322,18 +349,19 @@
     $('#bravo').className = gagne ? 'gagne' : 'presque';
     (suivant ? $('#suivant') : $('#rejouer')).focus({ preventScroll: true });
     var tout = texte + ' À retenir : ' + m.retenir + (adresse ? ' Tu gagnes un paquet de cartes !' : '');
-    if (age === 4) dire(tout + (suivant ? ' Touche le gros bouton pour continuer.' : gagne ? '' : ' Touche le gros bouton pour recommencer.')); else dernierDit = tout;
+    if (age === 4 || jeune()) dire(tout + (suivant ? ' Touche le gros bouton pour continuer.' : gagne ? '' : ' Touche le gros bouton pour recommencer.')); else dernierDit = tout;
   }
 
   /* ───────────── branchements ───────────── */
   function brancher() {
     document.querySelectorAll('.age').forEach(function (b) {
-      b.addEventListener('click', function () { if (tropTot() || etat.ecran !== 'accueil') return; etat.age = +b.dataset.age; mem.age = etat.age; noter(); son.clic(); programme(true); });
+      b.addEventListener('click', function () { if (tropTot() || etat.ecran !== 'accueil') return; choisirSerie(choisirPorte(+b.dataset.age)); son.clic(); programme(true); });
     });
     $('#affiches').addEventListener('click', function (e) { var b = e.target.closest('.affiche'); if (b && !b.disabled && !tropTot() && etat.ecran === 'programme') { son.clic(); lancer(+b.dataset.i); } });
     $('#reponses').addEventListener('click', function (e) { var b = e.target.closest('button[data-i]'); if (b) repondre(b); });
     $('#heros').addEventListener('click', function () { if (etat.ecran !== 'accueil') return; son.clic(); animerAccueil(); });
     $('#changer').addEventListener('click', function () { if (tropTot() || etat.ecran !== 'programme') return; son.clic(); accueil(); });
+    [['#plusFacile', -1], ['#plusDifficile', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(etat.age) + x[1]]; if (tropTot() || etat.ecran !== 'programme' || !s) return; choisirSerie(s); son.clic(); programme(true); }); });
     $('#maison').addEventListener('click', function () { if (etat.ecran !== 'piste') return; son.clic(); programme(false); });
     // les boutons du carton de fin : un seul toucher compte (le carton se ferme aussitôt)
     function fin(f) { return function () { if (tropTot() || $('#bravo').hidden) return; son.clic(); f(); }; }

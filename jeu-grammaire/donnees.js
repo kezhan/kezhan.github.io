@@ -525,8 +525,9 @@
   ];
   M7.push(spectacle(7, M7.slice(), 'Tu sais reconnaître les mots, les accorder et conjuguer au présent.'));
 
+  var EN_PLUS = {};      // les exercices du troisième programme (grands.js)
   function question(it, rng) {
-    var q = (Q4[it.k] || Q7[it.k])(it, rng || Math.random);
+    var q = (Q4[it.k] || Q7[it.k] || EN_PLUS[it.k])(it, rng || Math.random);
     q.item = it; q.forme = q.forme || 'choix';
     return q;
   }
@@ -536,7 +537,7 @@
   var REGLES = { 4: { objectif: 5, total: 6, lot: 6, court: true }, 7: { objectif: 6, total: 8, lot: 8 } };
 
   var api = {
-    MISSIONS: { 4: M4, 7: M7 }, REGLES: REGLES, question: question, melange: melange,
+    MISSIONS: { 4: M4, 7: M7 }, REGLES: REGLES, question: question, melange: melange, mission: mission, spectacle: spectacle, Q: EN_PLUS,
     NOMS: NOMS, CONTRAIRES: CONTRAIRES, PHRASES: PHRASES, LUES: LUES, SUJETS: SUJETS, SUJETS_EA: SUJETS_EA, VERBES_ER: VERBES_ER, PLURIELS: PLURIELS, ACCORDS_SV: ACCORDS_SV, FEMININS: FEMININS, GN: GN, TEMPS: TEMPS,
     FINS_DE_PHRASE: FINS_DE_PHRASE, LISTES: LISTES, BIEN_ECRITES: BIEN_ECRITES, IMG_NOM: IMG_NOM, IMG_SUITE: IMG_SUITE, IMG_PHRASE: IMG_PHRASE
   };
