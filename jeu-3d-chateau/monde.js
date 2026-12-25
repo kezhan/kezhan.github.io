@@ -3,7 +3,7 @@
 // la fumée, les nuages. Le jeu (jeu.js) pilote ce monde ; il ne sait rien de three.js en dehors de ce fichier.
 // Repère : x vers l'est, y vers le haut, z vers le sud (la porte du château regarde +z).
 import * as THREE from './lib/three-gltf.min.js';
-import { cherche } from './chargeur.js';
+import { cherche, ajuste } from './chargeur.js';
 
 export { THREE };
 export const V3 = THREE.Vector3;
@@ -379,7 +379,7 @@ export function regleQualite(n) {
 }
 export function taille() {
   const w = window.innerWidth, h = window.innerHeight;
-  M.rendu.setSize(w, h, false); M.cam.aspect = w / h;
+  ajuste(M.rendu, w, h); M.cam.aspect = w / h;
   M.cam.fov = w < h ? 46 : 34;            // écran debout : on ouvre l'angle pour garder le château entier
   M.cam.updateProjectionMatrix();
 }
