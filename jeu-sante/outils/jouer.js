@@ -43,7 +43,7 @@ async function lire(p) {
     var sc = document.getElementById('scene'), ici = -1;
     Array.prototype.forEach.call(document.querySelectorAll('#progres li'), function (li, k) { if (/\bici\b/.test(li.className)) ici = k; });
     return {
-      ecran: document.body.dataset.ecran, age: document.body.dataset.age || '', bravo: vu('#bravo'), continuer: vu('#continuer'),
+      ecran: document.body.dataset.ecran, age: document.body.dataset.serie || '', bravo: vu('#bravo'), continuer: vu('#continuer'),
       type: (sc.className.match(/t-(\w+)/) || [])[1] || '', manche: ici,
       etapes: Array.prototype.map.call(document.querySelectorAll('#progres li'), function (li) { return li.className.replace(/\s*ici\s*/, '').trim(); }),
       consigne: vu('#consigne') ? document.getElementById('consigne').textContent : '', aide: vu('#aide') ? document.getElementById('aide').textContent : '',
@@ -147,7 +147,7 @@ async function capture(p, dossier, nom) { if (dossier) await p.screenshot({ path
 
 /* ───────────── savoir jouer chaque manche ───────────── */
 async function donnees(p, mi, i) {
-  return p.evaluate(function (q) { var a = document.body.dataset.age, M = window.Missions.M[a][q.mi]; return { n: M.manches.length, manche: q.i >= 0 ? M.manches[q.i] : null, titre: M.titre, id: M.id, retenir: M.retenir, total: window.Missions.M[a].length }; }, { mi: mi, i: i });
+  return p.evaluate(function (q) { var a = document.body.dataset.serie, M = window.Missions.M[a][q.mi]; return { n: M.manches.length, manche: q.i >= 0 ? M.manches[q.i] : null, titre: M.titre, id: M.id, retenir: M.retenir, total: window.Missions.M[a].length }; }, { mi: mi, i: i });
 }
 // frotter les taches qui restent, du bout du doigt
 async function frotter(p, ou, o) {
@@ -320,18 +320,21 @@ async function jouerMission(p, mi, o) {
 }
 
 /* ───────────── un parcours complet : un âge, une taille ───────────── */
+// la troisième série s'ouvre quand les huit missions de la deuxième sont réussies
+var SEPT = JSON.stringify({ son: true, age: '', 7: { faits: ['mains', 'dents', 'dodo', 'bouger', 'manger', 'soleil', 'bobos', 'secours'] } });
 async function parcours(nav, taille, age, o) {
   var nom = taille.w + 'x' + taille.h, prefixe = nom + '-' + age + 'ans', t0 = Date.now(), vus = {};
-  var p = await ouvrir(nav, { w: taille.w, h: taille.h });
+  var p = await ouvrir(nav, { w: taille.w, h: taille.h, stockage: age === '9' ? { 'sante-progres': SEPT } : null });
   await p.waitForTimeout(300);
   await controler(p, nom + ' accueil');
   await capture(p, o.dossier, nom + '-accueil');
-  await toucher(p, '.age[data-age="' + age + '"]', nom + ' accueil');
+  await toucher(p, '.age[data-age="' + (age === '9' ? '7' : age) + '"]', nom + ' accueil');
   await attendre(p, function (x) { return x.ecran === 'carte'; }, 2000, 'la carte des missions ne s’ouvre pas', nom);
+  if (age === '9') { await p.waitForTimeout(500); await controler(p, prefixe + ' carte 7 finie'); await capture(p, o.dossier, prefixe + '-carte7'); await toucher(p, '#plusDifficile', prefixe); }
   await p.waitForTimeout(300);
   await controler(p, prefixe + ' carte');
   await capture(p, o.dossier, prefixe + '-carte');
-  var total = await p.evaluate(function () { return window.Missions.M[document.body.dataset.age].length; });
+  var total = await p.evaluate(function () { return window.Missions.M[document.body.dataset.serie].length; });
   var fermees = await p.evaluate(function () { return document.querySelectorAll('.mission:disabled').length; });
   if (fermees !== total - 1) souci(prefixe + ' : ' + fermees + ' missions fermées au départ (attendu ' + (total - 1) + ')');
   for (var mi = 0; mi < total; mi++) {
@@ -702,7 +705,7 @@ async function hasard(nav) {
   var p = await ouvrir(nav, {});
   var r = await p.evaluate(function () {
     var o = [];
-    ['4', '7'].forEach(function (age) { window.Missions.M[age].forEach(function (M, mi) { M.manches.forEach(function (m, i) { if (m.t === 'choix') o.push({ ou: age + ' ans mission ' + (mi + 1) + ' étape ' + (i + 1), n: m.options.length, montre: m.montre || 0 }); }); }); });
+    ['4', '7', '9'].forEach(function (age) { window.Missions.M[age].forEach(function (M, mi) { M.manches.forEach(function (m, i) { if (m.t === 'choix') o.push({ ou: age + ' ans mission ' + (mi + 1) + ' étape ' + (i + 1), n: m.options.length, montre: m.montre || 0 }); }); }); });
     return o;
   });
   // on compte ce qui est réellement affiché, sur la première manche à choix des 4 ans
@@ -722,7 +725,8 @@ async function principal() {
       console.log('Parcours complets (toutes les manches, une erreur volontaire par manche) :');
       var tailles = vite ? TAILLES.slice(0, 1) : TAILLES, une = args.filter(function (a) { return a.indexOf('--taille=') === 0; })[0];
       if (une) tailles = TAILLES.filter(function (x) { return x.w + 'x' + x.h === une.slice(9); });
-      for (var t = 0; t < tailles.length; t++) for (var a = 0; a < 2; a++) await parcours(nav, tailles[t], a ? '7' : '4', { dossier: dossier, captures: dossier ? (t === 0 || tailles[t].w === 390 ? 'tout' : 'types') : '' });
+      var serie = (args.filter(function (a) { return a.indexOf('--serie=') === 0; })[0] || '').slice(8), series = serie ? [serie] : ['4', '7', '9'];   // --serie=9 : seulement cette série
+      for (var t = 0; t < tailles.length; t++) for (var a = 0; a < series.length; a++) await parcours(nav, tailles[t], series[a], { dossier: dossier, captures: dossier ? (t === 0 || tailles[t].w === 390 ? 'tout' : 'types') : '' });
     }
     if (args.indexOf('--sans-epreuves') < 0) {
       console.log('Épreuves :');

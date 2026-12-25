@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Les petits docteurs</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Prendre soin de son corps avec l’ourson docteur Miel : se laver les mains, se brosser les dents, bien dormir, bien manger, se protéger du soleil, et les premiers gestes quand on se fait mal. Un jeu pour les 4 et 7 ans.">
+<meta name="description" content="Prendre soin de son corps avec l’ourson docteur Miel : se laver les mains, se brosser les dents, bien dormir, bien manger, se protéger du soleil, et les premiers gestes quand on se fait mal. Des premiers gestes jusqu’à la digestion, au sommeil et aux secours, en trois séries de missions.">
 <meta name="theme-color" content="#e6f6f1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,7 +51,11 @@
         <h2 id="carteTitre">Choisis ta mission</h2>
         <p id="carteTexte"></p>
       </div>
-      <button type="button" id="changer">Changer d’âge</button>
+      <div id="series">
+        <button type="button" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg>Plus facile</button>
+        <button type="button" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg>Plus difficile</button>
+        <button type="button" id="changer">Accueil</button>
+      </div>
     </header>
     <ol id="missions"></ol>
   </section>
@@ -88,7 +92,9 @@
 
 <script src="../cartes/paquet.js"></script>
 <script src="dessins.js"></script>
+<script src="dessins-grands.js"></script>
 <script src="missions.js"></script>
+<script src="grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

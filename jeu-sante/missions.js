@@ -554,15 +554,16 @@
   // La typographie française, posée une fois pour toutes sur tous les textes : une espace insécable avant ? ! : ; et »,
   // après «, et entre un nombre et son unité (« 10 h », « 2 minutes »), pour qu'aucun signe ne se retrouve seul en début de ligne.
   function typo(s) {
-    return String(s).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (h|heures?|minutes?|min|secondes?|ans|mois|fois|morceaux|grammes|mètres)(?![a-zà-ÿ])/g, '$1\u00a0$2');
+    return String(s).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (%|°C|mars|g|battements|malades|cycles|h|heures?|minutes?|min|secondes?|ans|mois|fois|morceaux|grammes|mètres)(?![a-zà-ÿ])/g, '$1\u00a0$2');
   }
-  (function partout(o) {
+  function partout(o) {
     Object.keys(o).forEach(function (k) {
       if (typeof o[k] === 'string') { if (/^(txt|dire|savoir|aide|mot|titre|retenir|gros)$/.test(k)) o[k] = typo(o[k]); } else if (o[k] && typeof o[k] === 'object') partout(o[k]);
     });
-  })({ M: M, A: ALIMENTS, C: CASES, N: NOMS_FAM, B: [BON, VRAI, TOUCHER, JOURS, FAMILLES] });
+  }
+  partout({ M: M, A: ALIMENTS, C: CASES, N: NOMS_FAM, B: [BON, VRAI, TOUCHER, JOURS, FAMILLES] });
   Object.keys(NOMS_FAM).forEach(function (k) { NOMS_FAM[k] = typo(NOMS_FAM[k]); });
 
-  var api = { M: M, ALIMENTS: ALIMENTS, CASES: CASES, NOMS_FAM: NOMS_FAM, typo: typo };
+  var api = { M: M, ALIMENTS: ALIMENTS, CASES: CASES, NOMS_FAM: NOMS_FAM, typo: typo, partout: partout };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.Missions = api;
 })(this);

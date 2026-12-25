@@ -9,14 +9,14 @@
   var CLE = 'sante-progres';
 
   /* ───────────── ce qu'on garde ───────────── */
-  var mem = { son: true, age: '', 4: { faits: [] }, 7: { faits: [] } };
+  var mem = { son: true, age: '', 4: { faits: [] }, 7: { faits: [] }, 9: { faits: [] } };
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
     // on ne garde de la sauvegarde que ce qu'on reconnaît : une sauvegarde abîmée ne casse rien
     if (lu && typeof lu === 'object') {
       mem.son = lu.son !== false && lu.son !== 0;
-      mem.age = lu.age === '4' || lu.age === '7' ? lu.age : '';
-      ['4', '7'].forEach(function (a) {
+      mem.age = lu.age === '4' || lu.age === '7' || lu.age === '9' ? lu.age : '';
+      ['4', '7', '9'].forEach(function (a) {
         var f = lu[a] && lu[a].faits, connus = M[a].map(function (m) { return m.id; });
         if (Array.isArray(f)) mem[a].faits = connus.filter(function (id) { return f.indexOf(id) >= 0; });
       });
@@ -173,18 +173,34 @@
 
   function accueil() {
     toutArreter(); montrer('accueil');
-    document.body.removeAttribute('data-age');
+    document.body.removeAttribute('data-age'); document.body.removeAttribute('data-serie');
   }
   function choisirAge(age) {
     etat.age = age; mem.age = age; noter();
-    document.body.dataset.age = age;
+    document.body.dataset.age = age === '4' ? '4' : '7'; document.body.dataset.serie = age;
     carte();
   }
 
   /* ───────────── la carte des missions ───────────── */
-  function ouverte(k) { var f = mem[etat.age].faits, l = M[etat.age]; return k === 0 || f.indexOf(l[k].id) >= 0 || f.indexOf(l[k - 1].id) >= 0; }
+  /* trois séries, et le niveau qui suit l'enfant (joueurs.js) */
+  var SERIES = ['4', '7', '9'], JR = window.Joueurs, avances = {}, loin = 0;
+  var NIVEAUX = { '4': [3, 3.4, 3.8, 4.2, 4.6, 5, 5.4, 5.7], '7': [6, 6.4, 6.8, 7.2, 7.6, 8, 8.4, 8.7], '9': [8.8, 9.4, 10, 10.6, 11.2, 11.8, 12.5, 13.3] };
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (x) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function finie(a) { return mem[a].faits.length >= M[a].length; }
+  function choisirPorte(p) { return p === '7' && joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && mem['9'].faits.length > 0) ? '9' : p; }
+  function dAvance(a) {   // les missions ouvertes d'avance à un enfant qui les sait sans doute
+    if (!joueur()) return 0; var porte = a === '4' ? '4' : '7';
+    if (document.documentElement.getAttribute('data-palier') === porte) avances[porte] = JR.avance(porte === '4' ? NIVEAUX['4'] : NIVEAUX['7'].concat(NIVEAUX['9']));
+    return Math.max(0, Math.min(7, (avances[porte] || 0) - (a === '9' ? 8 : 0)));
+  }
+  function majSeries() {
+    var i = SERIES.indexOf(etat.age); loin = dAvance(etat.age); $('#plusFacile').hidden = i < 1;
+    $('#plusDifficile').hidden = i > 1 || i === 1 && !(finie('7') || mem['9'].faits.length > 0 || cran() >= 8.8);
+  }
+  function ouverte(k) { var f = mem[etat.age].faits, l = M[etat.age]; return k <= loin || f.indexOf(l[k].id) >= 0 || f.indexOf(l[k - 1].id) >= 0; }
   function carte() {
-    toutArreter(); montrer('carte');
+    toutArreter(); montrer('carte'); majSeries();
     var l = M[etat.age], f = mem[etat.age].faits, n = l.filter(function (m) { return f.indexOf(m.id) >= 0; }).length, premier = -1;
     $('#missions').innerHTML = l.map(function (m, k) {
       var fait = f.indexOf(m.id) >= 0, ok = ouverte(k);
@@ -203,8 +219,9 @@
   /* ───────────── une mission ───────────── */
   function lancer(k) {
     toutArreter();
-    etat.mi = k; etat.statut = {};
+    etat.mi = k; etat.statut = {}; etat.fautes = 0;
     var m = M[etat.age][k];
+    m.manches.forEach(function (x) { if (x.var) { var v = x.var[Math.floor(Math.random() * x.var.length)]; Object.keys(v).forEach(function (q) { x[q] = v[q]; }); } });   // une version tirée au sort
     etat.file = m.manches.map(function (_, i) { return i; });
     montrer('jeu');
     $('#ours').innerHTML = D.ours();
@@ -237,6 +254,7 @@
   }
   // une erreur : le docteur explique, et la manche reviendra à la fin de la mission
   function erreur(texte) {
+    if (etat.propre) etat.fautes++;
     etat.propre = false;
     texte = T(texte);
     var a = $('#aide'); a.textContent = texte; a.hidden = false;
@@ -274,10 +292,10 @@
   }
   function finMission() {
     var age = etat.age, l = M[age], m = l[etat.mi], f = mem[age].faits;
-    if (f.indexOf(m.id) < 0) f.push(m.id);
+    if (f.indexOf(m.id) < 0) { if (joueur()) JR.resultat(etat.fautes <= 1); f.push(m.id); }
     noter();
     var adresse = '';
-    try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(age, 'sante-' + age + '-' + m.id) || ''; } catch (e) { adresse = ''; }
+    try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(age === '4' ? '4' : '7', 'sante-' + age + '-' + m.id) || ''; } catch (e) { adresse = ''; }
     var tout = l.every(function (x) { return f.indexOf(x.id) >= 0; }), suite = etat.mi + 1 < l.length;
     $('#medaille').innerHTML = D.ico(m.ico) + '<span>' + D.ico('etoile') + '</span>';
     $('#medaille').style.setProperty('--t', m.teinte);
@@ -557,7 +575,8 @@
   function brancher() {
     $('#heros').innerHTML = '<div class="rond">' + D.ours() + ['savon', 'dent', 'pomme', 'soleil', 'pansement', 'lune', 'verre', 'ballon'].map(function (n, k) { return '<span class="sat s' + k + '">' + D.ico(n) + '</span>'; }).join('') + '</div>';
     $('#carteOurs').innerHTML = D.ours();
-    document.querySelectorAll('.age').forEach(function (b) { b.addEventListener('click', function () { son.clic(); choisirAge(b.dataset.age); }); });
+    document.querySelectorAll('.age').forEach(function (b) { b.addEventListener('click', function () { son.clic(); choisirAge(choisirPorte(b.dataset.age)); }); });
+    [['#plusFacile', -1], ['#plusDifficile', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(etat.age) + x[1]]; if (s) { son.clic(); choisirAge(s); $('#carte').scrollTop = 0; } }); });
     $('#missions').addEventListener('click', function (e) { var b = e.target.closest('.mission'); if (b && !b.disabled) { son.clic(); lancer(+b.dataset.k); } });
     $('#changer').addEventListener('click', function () { son.clic(); accueil(); });
     $('#maison').addEventListener('click', function () { son.clic(); carte(); });
