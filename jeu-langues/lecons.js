@@ -2,6 +2,7 @@
 // Chaque mot est rangé dans une boîte de 0 à 6 : juste, il monte et revient plus tard ; faux, il redescend et revient demain.
 (function (r) {
   'use strict';
+  if (typeof module !== 'undefined' && module.exports) require('./vraies.js');
   var D = typeof module !== 'undefined' && module.exports ? require('./donnees.js') : r.Cours, M = D.MOTS, L = {};
   var DELAI = [0, 1, 2, 4, 8, 16, 30], LETTRES = 'ABCDEFGHIJ', ABSTRAITS = { salut: 1, parler: 1, jours: 1 };
   L.LANGUES = { lb: { nom: 'luxembourgeois', titre: 'Lëtzebuergesch', salut: 'Moien !', code: 'lb-LU', ami: 'leiwchen' }, de: { nom: 'allemand', titre: 'Deutsch', salut: 'Hallo !', code: 'de-DE', ami: 'barli' }, en: { nom: 'anglais', titre: 'English', salut: 'Hello !', code: 'en-GB', ami: 'plumix' }, zh: { nom: 'chinois', titre: '中文', salut: '你好！', code: 'zh-CN', ami: 'long' } };
@@ -83,5 +84,24 @@
   L.dus = function (mots, jour) { return Object.keys(mots).filter(function (x) { return M[x] && mots[x][1] <= jour; }).sort(function (a, b) { return mots[a][1] - mots[b][1] || mots[a][0] - mots[b][0]; }); };
   L.range = function (mots, id, juste, jour, sait) { var b = mots[id] ? mots[id][0] : 0; b = juste ? Math.min(6, Math.max(b + 1, sait ? 3 : 0)) : Math.max(0, b - 1); mots[id] = [b, jour + (juste ? DELAI[b] : 1)]; };
   L.etoiles = function (justes, total) { var x = total ? justes / total : 1; return x >= .9 ? 3 : x >= .7 ? 2 : 1; };
+  // ---- les vraies phrases de lod.lu (vraies.js), dites en entier par ses voix : en luxembourgeois seulement
+  var V = D.VRAIES || {}, SES = {}; Object.keys(V).forEach(function (v) { (SES[V[v][0]] = SES[V[v][0]] || []).push(v); });
+  L.calcul = function (v) { return /=/.test(V[v][2]); };
+  L.vraiesDe = function (mots, d) { return [].concat.apply([], mots.map(function (m) { return SES[m] || []; })).filter(function (v) { return d >= 6.5 || !L.calcul(v) && !L.abstrait(V[v][0]); }); };
+  function dedans(m, t) { return t.toLowerCase().indexOf(L.nu(m, 'lb').toLowerCase()) >= 0 || (' ' + t.toLowerCase().replace(/[’',.!?]/g, ' ')).indexOf(' ' + L.nu(m, 'lb').toLowerCase().slice(0, 4)) >= 0; }
+  L.vraie = function (v, d, h) {
+    var p = V[v], m = p[0], c;
+    // petit : quel mot de la phrase as-tu reconnu ? les autres images ne sont jamais dans la phrase. Plus grand : que veut dire la phrase ?
+    if (d < 6.5) return { t: 'vraieimage', id: v, m: m, choix: melange([m].concat(voisins(m, 'lb', 9, h).filter(function (x) { return !dedans(x, p[1]); }).slice(0, d < 5 ? 1 : 2)), h), bon: m };
+    c = melange(Object.keys(V).filter(function (x) { return x !== v && L.calcul(x) === L.calcul(v) && V[x][0] !== m && V[x][2] !== p[2]; }), h);
+    if (!L.calcul(v)) c.sort(function (a, b) { return Math.abs(V[a][2].length - p[2].length) - Math.abs(V[b][2].length - p[2].length); }), c = melange(c.slice(0, 12), h);
+    return { t: 'vraie', id: v, choix: melange([v].concat(c.slice(0, 2)), h), bon: v, cache: d >= 9 };
+  };
+  // toute une leçon de vraies phrases, avec les mots déjà appris
+  L.ecoutes = function (mots, d, h) { return melange(L.vraiesDe(Object.keys(mots), d), h).slice(0, d < 6.5 ? 5 : 8).map(function (v) { return L.vraie(v, d, h); }); };
+  var lecon = L.lecon; L.lecon = function (l, c, p, d, mots, dus, h) {
+    var s = lecon(l, c, p, d, mots, dus, h), v = l === 'lb' && !c.verbe && c.genre !== 'phrases' ? melange(L.vraiesDe(L.contenu(c, p), d), h).slice(0, d < 6.5 ? 1 : 2).map(function (x) { return L.vraie(x, d, h); }) : [];
+    if (v.length) s.splice.apply(s, [s.length && s[s.length - 1].t === 'parle' ? s.length - 1 : s.length, 0].concat(v)); return s;
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = L; else r.Lecons = L;
 })(typeof window !== 'undefined' ? window : globalThis);

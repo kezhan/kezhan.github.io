@@ -12,7 +12,7 @@
   function niveau() { var d = window.Joueurs && Joueurs.difficulte ? Joueurs.difficulte() : null; return d || etat.niveau; }
   function resultat(juste) { if (window.Joueurs && Joueurs.difficulte && Joueurs.difficulte()) Joueurs.resultat(juste); else etat.niveau = Math.max(3, Math.min(14, etat.niveau + (juste ? .08 : -.24))); }
   function petit() { return niveau() < 6; }
-  var h = Math.random;
+  var h = Math.random, V = D.VRAIES || {};
 
   /* ---------- les voix ---------- */
   var son = new Audio(), fin = null, etrangeres = {}; son.preload = 'auto'; try { son.preservesPitch = true; } catch (e) { /* vieux navigateur */ }
@@ -20,8 +20,8 @@
   function joue(l, id, lent) {
     return new Promise(function (ok) {
       var fini = false, t; function bout(x) { if (fini) return; fini = true; clearTimeout(t); if (fin === bout) fin = null; ok(x !== false); }
-      tais(); if (document.hidden) return ok(false); fin = bout; son.src = 'audio/' + l + '/' + id + '.mp3'; son.playbackRate = lent ? .7 : 1; son.onended = function () { bout(true); }; son.onerror = function () { bout(false); };
-      t = setTimeout(function () { bout(false); }, 9000); var p = son.play(); if (p) p.catch(function () { bout(false); });
+      tais(); if (document.hidden) return ok(false); fin = bout; son.src = 'audio/' + (V[id] ? 'lod' : l) + '/' + id + '.mp3'; son.playbackRate = lent ? .7 : 1; son.onended = function () { bout(true); }; son.onerror = function () { bout(false); };
+      t = setTimeout(function () { bout(false); }, V[id] ? 14000 : 9000); var p = son.play(); if (p) p.catch(function () { bout(false); });
     });
   }
   function voixDe(code) { var v = []; try { v = speechSynthesis.getVoices() || []; } catch (e) { /* pas de voix */ } return v.filter(function (x) { return x.lang.replace('_', '-').toLowerCase() === code.toLowerCase(); })[0] || v.filter(function (x) { return x.lang.slice(0, 2).toLowerCase() === code.slice(0, 2); })[0]; }
@@ -80,7 +80,7 @@
   function carte() {
     S = null; ecran('carte'); var f = etat.lecons[lang], d = niveau(), vus = L.visibles(d, function (id) { var c = L.chapitre(id); return L.parties(c).some(function (p) { return f[id + p]; }); }), ici = vus.filter(function (c) { return !L.fini(c, f); })[0], dus = L.dus(etat.mots[lang], jour());
     $('titre').innerHTML = drapeau(lang) + ' <span lang="' + lang + '">' + L.LANGUES[lang].titre + '</span>';
-    $('outils').innerHTML = '<button type="button" class="hote" id="evolutions" aria-label="Les évolutions de ' + stade(lang).nom + '">' + ami(lang, 'joie') + '<span class="rang">' + [1, 2, 3, 4, 5].slice(0, L.FORMES[lang].length + 1).map(function (i) { return '<i class="' + (i <= stade(lang).rang ? 'oui' : '') + '"></i>'; }).join('') + '</span></button><button type="button" id="reviser" class="gros"' + (dus.length < 3 ? ' hidden' : '') + '>Réviser <b>' + Math.min(dus.length, 10) + ' mots</b></button><button type="button" id="ouvrirCarnet" class="gros clair"' + (Object.keys(etat.mots[lang]).length ? '' : ' hidden') + '>Mon carnet</button>' + (lang === 'zh' && !petit() ? '<a class="gros clair" href="../jeu-chinois/">Tracer au pinceau</a>' : '');
+    $('outils').innerHTML = '<button type="button" class="hote" id="evolutions" aria-label="Les évolutions de ' + stade(lang).nom + '">' + ami(lang, 'joie') + '<span class="rang">' + [1, 2, 3, 4, 5].slice(0, L.FORMES[lang].length + 1).map(function (i) { return '<i class="' + (i <= stade(lang).rang ? 'oui' : '') + '"></i>'; }).join('') + '</span></button><button type="button" id="reviser" class="gros"' + (dus.length < 3 ? ' hidden' : '') + '>Réviser <b>' + Math.min(dus.length, 10) + ' mots</b></button>' + (lang === 'lb' && L.vraiesDe(Object.keys(etat.mots.lb), d).length > 4 ? '<button type="button" id="ecouterVraies" class="gros clair">' + parleur() + ' De vraies phrases</button>' : '') + '<button type="button" id="ouvrirCarnet" class="gros clair"' + (Object.keys(etat.mots[lang]).length ? '' : ' hidden') + '>Mon carnet</button>' + (lang === 'zh' && !petit() ? '<a class="gros clair" href="../jeu-chinois/">Tracer au pinceau</a>' : '');
     $('chemin').innerHTML = vus.map(function (c, i) { var ps = L.parties(c), n = ps.filter(function (p) { return f[c.id + p]; }).length, ok = L.fini(c, f); return '<button type="button" class="etape' + (ok ? ' faite' : '') + (c === ici ? ' ici' : '') + '" data-ch="' + c.id + '"><span class="vignette">' + c.e + '</span><b>' + esc(c.nom) + '</b><span class="barrette" aria-label="' + n + ' sur ' + ps.length + '">' + ps.map(function (p) { return '<i class="' + (f[c.id + p] ? 'oui' : '') + (p === 'Z' ? ' defi' : '') + '"></i>'; }).join('') + '</span>' + (ok ? '<em aria-hidden="true">✓</em>' : '') + '</button>'; }).join('');
     var b = $('chemin').querySelector('.ici'); if (b && b.getBoundingClientRect().bottom > innerHeight) window.scrollTo(0, b.offsetTop - innerHeight / 2);
     if (petit()) consigneCarte();
@@ -105,6 +105,7 @@
     var dus = L.dus(etat.mots[lang], jour()).filter(function (x) { return L.duChapitre(x) !== c.id; });
     commence({ c: c, p: p, titre: c.nom, liste: L.lecon(lang, c, p, niveau(), etat.mots[lang], dus, h) });
   }
+  function ecouter() { commence({ c: null, p: '', titre: 'De vraies phrases', liste: L.ecoutes(etat.mots.lb, niveau(), h) }); }
   function reviser() { var dus = L.dus(etat.mots[lang], jour()); if (dus.length) commence({ c: null, p: '', titre: 'Je révise', liste: L.revision(lang, dus, niveau(), etat.mots[lang], h) }); }
   function commence(s) { S = s; S.i = 0; S.justes = 0; S.total = 0; S.mots = {}; S.premiers = S.liste.length; ecran('jeu'); $('titre').textContent = s.titre; montre(); }
   var T = {};
@@ -128,6 +129,11 @@
   T.article = function (q) { return consigne('Quel petit mot va devant&nbsp;?') + '<div class="modele">' + image(q.id) + '</div><p class="cible"><span class="trou">…</span> <span lang="' + lang + '">' + esc(L.nu(q.id, lang)) + '</span></p><div class="choix mots petits">' + q.choix.map(function (x) { return '<button type="button" class="rep" lang="' + lang + '" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div>'; };
   T.ton = function (q) { return consigne('Écoute bien la mélodie. Laquelle entends-tu&nbsp;?') + '<p class="cible"><span lang="zh-CN">' + esc(M[q.id].zh) + '</span></p>' + gros() + '<div class="choix mots petits tons">' + q.choix.map(function (x) { return '<button type="button" class="rep" lang="zh-CN" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div>'; };
   T.lettres = function (q) { return consigne(q.dicte ? 'Écris le mot que tu entends' : 'Écris le mot&nbsp;: <b>' + esc(M[q.id].fr) + '</b>') + (q.dicte ? '' : '<div class="modele">' + image(q.id) + '</div>') + gros() + '<div class="ligne lettres" lang="' + lang + '">' + q.mot.split('').map(function () { return '<span></span>'; }).join('') + '</div>' + tuiles(q); };
+  // de vraies phrases de lod.lu : l'enfant y reconnaît un mot, puis comprend le tout
+  function vraie(v) { return '<b lang="lb">' + esc(V[v][1]) + '</b>'; }
+  function ecoutesVraie() { return '<div class="ecoutes">' + gros('Écouter') + '<button type="button" class="ecoute lent" data-lent="1">' + parleur() + '<span>Doucement</span></button></div>'; }
+  T.vraieimage = function (q) { return consigne('Une vraie phrase&nbsp;! Quel mot reconnais‑tu&nbsp;?') + gros() + choixImages(q); };
+  T.vraie = function (q) { return consigne(L.calcul(q.id) ? 'Quel calcul entends-tu&nbsp;?' : 'Écoute la phrase. Que veut-elle dire&nbsp;?') + '<p class="cible phrase">' + (q.cache ? '<span class="trou">…</span>' : vraie(q.id)) + '</p>' + ecoutesVraie() + '<div class="choix mots ' + (L.calcul(q.id) ? 'petits calculs' : 'longs') + '">' + q.choix.map(function (x) { return '<button type="button" class="rep" data-v="' + x + '">' + esc(V[x][2]) + '</button>'; }).join('') + '</div>'; };
   function tuiles(q) { return '<div class="tuiles" lang="' + lang + '">' + q.tuiles.map(function (x, i) { return '<button type="button" class="tuile" data-i="' + i + '">' + etiquette(x, q) + '</button>'; }).join('') + '</div><button type="button" class="efface" hidden>Effacer</button>'; }
   T.modele = function (q) { var p = D.PHRASES[q.id]; return '<div class="fiche"><div class="im scene">' + scene(p) + '</div><div class="droite"><p class="cible phrase" lang="' + lang + '">' + phraseSonnee(p) + '</p><p class="sens">' + esc(p.fr) + '</p>' + (phraseSonne(p) ? '<div class="ecoutes">' + gros('Écouter') + '<button type="button" class="ecoute lent" data-lent="1">' + parleur() + '<span>Doucement</span></button></div>' : /dit-mot/.test(phraseSonnee(p)) ? '<p class="petit">Touche les mots soulignés pour les entendre.</p>' : '') + '</div></div>'; };
   // une phrase luxembourgeoise n'a pas d'enregistrement entier : ses mots qui en ont un se touchent
@@ -153,30 +159,31 @@
       await joue(lang, q.id); if (!ok()) return; if (arrive) { await attends(600); if (ok()) await joue(lang, q.id, true); }
     } else if (q.t === 'parle') { suite(); if (p && arrive) { await dis('À toi ! Écoute, puis dis-le bien fort.'); if (!ok()) return; } await joue(lang, q.id); }
     else if (q.t === 'ton' || q.t === 'image' || q.t === 'ecoute' || q.t === 'sens' || q.t === 'lettres' && q.dicte) { if (p && arrive && !S.dit) { S.dit = true; await dis('Écoute, et touche la bonne image.'); if (!ok()) return; } await joue(lang, q.id); }
+    else if (q.t === 'vraie') await joue('lb', q.id); else if (q.t === 'vraieimage') { if (arrive && p) { await dis('Écoute la phrase, et touche l’image du mot que tu reconnais.'); if (!ok()) return; } await joue('lb', q.id); }
     else if (q.t === 'modele') { suite(); if (phraseSonne(D.PHRASES[q.id])) await joue(lang, q.id); } else if (q.t === 'phrase') { if (q.ecoute) await joue(lang, q.id); else if (!arrive) await dis(D.PHRASES[q.id].fr); }
     else if (q.t === 'tableau') suite(); else if (q.t === 'mot' || q.t === 'traduire' || q.t === 'lettres' || q.t === 'article') { if (!arrive || niveau() < 7) await dis(M[q.id].fr); } else if (q.t === 'verbe' && !arrive) await dis(L.chapitre(q.verbe).verbe.fr[q.k]);
   }
   function suite(ms) { var q = S.q, b = $('suite'); b.textContent = 'Continuer'; if (!ms) b.hidden = false; else setTimeout(function () { if (S && S.q === q) b.hidden = false; }, ms); }
   function avance() { if (!S) return; S.i++; montre(); }
 
-  function reponse(q) { return q.id && M[q.id] ? '<b>' + mot(q.id) + '</b>&nbsp;: ' + esc(M[q.id].fr) : q.t === 'phrase' ? '<b lang="' + lang + '">' + phraseEcrite(D.PHRASES[q.id]) + '</b>' : lang === 'zh' ? '<b>' + hanzi(L.chapitre(q.verbe).verbe.zh[q.k].split('|').slice(0, 2).join(''), L.chapitre(q.verbe).verbe.zh[q.k].split('|')[2]) + '</b>&nbsp;: ' + L.chapitre(q.verbe).verbe.fr[q.k] : '<b lang="' + lang + '">' + esc(L.chapitre(q.verbe).verbe[lang][q.k].replace('|', ' ')) + '</b>&nbsp;: ' + L.chapitre(q.verbe).verbe.fr[q.k]; }
+  function reponse(q) { return V[q.id] ? vraie(q.id) + '<br>' + esc(V[q.id][2]) : q.id && M[q.id] ? '<b>' + mot(q.id) + '</b>&nbsp;: ' + esc(M[q.id].fr) : q.t === 'phrase' ? '<b lang="' + lang + '">' + phraseEcrite(D.PHRASES[q.id]) + '</b>' : lang === 'zh' ? '<b>' + hanzi(L.chapitre(q.verbe).verbe.zh[q.k].split('|').slice(0, 2).join(''), L.chapitre(q.verbe).verbe.zh[q.k].split('|')[2]) + '</b>&nbsp;: ' + L.chapitre(q.verbe).verbe.fr[q.k] : '<b lang="' + lang + '">' + esc(L.chapitre(q.verbe).verbe[lang][q.k].replace('|', ' ')) + '</b>&nbsp;: ' + L.chapitre(q.verbe).verbe.fr[q.k]; }
   function compte(q, juste) {      // une seule fois par question : c'est la première réponse qui compte
     if (S.faute || S.compte === S.i) return; S.compte = S.i; S.total++; if (juste) S.justes++; resultat(juste); if (q.id && M[q.id]) { if (S.mots[q.id] === undefined) S.mots[q.id] = true; if (!juste) S.mots[q.id] = false; }
   }
   async function gagne(q) {
     var t = ++tour; compte(q, true); S.verrou = true; note(true); $('ami').innerHTML = ami(lang, 'joie'); $('ami').classList.remove('saute', 'penche'); void $('ami').offsetWidth; $('ami').classList.add('saute'); $('mot').className = 'bravo'; $('mot').innerHTML = (S.faute ? 'Voilà&nbsp;! ' : 'Bravo&nbsp;! ') + reponse(q); $('mot').scrollIntoView && $('pied').scrollIntoView({ block: 'nearest' });
-    await attends(420); if (t !== tour) return; if (q.id && M[q.id]) await joue(lang, q.id); else if (q.t === 'phrase' && phraseSonne(D.PHRASES[q.id])) await joue(lang, q.id); else await attends(900); if (t !== tour) return; await attends(q.t === 'phrase' || q.t === 'verbe' ? 900 : 550); if (t === tour && S && S.q === q) avance();
+    await attends(420); if (t !== tour) return; if (q.id && M[q.id]) await joue(lang, q.id); else if (V[q.id] || q.t === 'phrase' && phraseSonne(D.PHRASES[q.id])) await joue(lang, q.id); else await attends(900); if (t !== tour) return; await attends(V[q.id] ? 1500 : q.t === 'phrase' || q.t === 'verbe' ? 900 : 550); if (t === tour && S && S.q === q) avance();
   }
   async function rate(q, texte, bon) {
     var t = ++tour; compte(q, false); if (!S.faute) { S.faute = true; if (S.liste.length < S.premiers + 4 && q.t !== 'verbe') S.liste.push(Object.assign({}, q, q.choix ? { choix: L.melange(q.choix, h) } : {}, { encore: 1 })); }
     note(false); $('ami').classList.remove('saute', 'penche'); void $('ami').offsetWidth; $('ami').classList.add('penche'); $('mot').className = 'aide'; $('mot').innerHTML = texte; $('pied').scrollIntoView({ block: 'nearest' }); if (bon) bon.classList.add('indice');
-    await attends(500); if (t !== tour) return; if (petit() && q.t === 'image') { await dis('Ça, c’est ' + M[bon.dataset.autre || q.id].fr + '. Écoute encore.'); if (t !== tour) return; } if (q.id && M[q.id] && q.t !== 'mot' && q.t !== 'traduire') await joue(lang, q.id);
+    await attends(500); if (t !== tour) return; if (petit() && /image$/.test(q.t)) { await dis('Ça, c’est ' + M[bon.dataset.autre || q.id].fr + '. Écoute encore.'); if (t !== tour) return; } if (V[q.id] || q.id && M[q.id] && q.t !== 'mot' && q.t !== 'traduire') await joue(lang, q.id);
   }
   function choisit(b) {
     var q = S.q, v = b.dataset.v, bon; if (S.verrou || b.disabled) return; bon = $('zone').querySelector('.rep[data-v="' + q.bon + '"]');
     if (v === q.bon) { b.classList.add('juste'); if (q.t === 'article') $('zone').querySelector('.trou').textContent = v; if (q.t === 'verbe') $('zone').querySelector('.trou').textContent = v; return gagne(q); }
     b.disabled = true; b.classList.add('faux'); bon.dataset.autre = M[v] ? v : '';
-    rate(q, q.t === 'ton' ? 'Réécoute&nbsp;: ' + reponse(q) + '. La voix suit le petit trait.' : q.t === 'article' ? 'On dit ' + reponse(q) + '. ' + (lang === 'lb' && v !== 'd’' && q.bon !== 'd’' ? 'On écrit « den » devant une voyelle et devant n, d, t, z, h. Sinon « de ».' : lang === 'en' ? 'On écrit « an » devant une voyelle.' : 'Retiens-les ensemble !') : q.t === 'verbe' ? 'On dit ' + reponse(q) + '.' : q.t === 'sens' ? 'Regarde&nbsp;: ' + reponse(q) + '.' : 'Ça, c’est <b>' + mot(v) + '</b>&nbsp;: ' + esc(M[v].fr) + '. Le bon s’éclaire.', bon);
+    rate(q, q.t === 'vraie' ? 'Réécoute.<br>' + reponse(q) : q.t === 'ton' ? 'Réécoute&nbsp;: ' + reponse(q) + '. La voix suit le petit trait.' : q.t === 'article' ? 'On dit ' + reponse(q) + '. ' + (lang === 'lb' && v !== 'd’' && q.bon !== 'd’' ? 'On écrit « den » devant une voyelle et devant n, d, t, z, h. Sinon « de ».' : lang === 'en' ? 'On écrit « an » devant une voyelle.' : 'Retiens-les ensemble !') : q.t === 'verbe' ? 'On dit ' + reponse(q) + '.' : q.t === 'sens' ? 'Regarde&nbsp;: ' + reponse(q) + '.' : 'Ça, c’est <b>' + mot(v) + '</b>&nbsp;: ' + esc(M[v].fr) + '. Le bon s’éclaire.', bon);
   }
   function pose(b) {
     var q = S.q, l = $('zone').querySelector('.ligne'), dit, n; if (S.verrou || b.disabled) return; b.disabled = true; S.pris.push(+b.dataset.i); dit = S.pris.map(function (i) { return q.tuiles[i]; }); n = q.t === 'lettres' ? q.mot.length : q.mots.length;
@@ -248,7 +255,7 @@
     if (b.classList.contains('ferme')) { $('feuille').hidden = true; return; }
     if (b.classList.contains('lecon')) return lecon(L.chapitre($('feuille').dataset.ch), b.dataset.p);
     if (b.id === 'evolutions') return album(); if (b.id === 'finEvolution') { $('evolution').hidden = true; $('evolution').innerHTML = ''; return; }
-    if (b.id === 'reviser') return reviser(); if (b.id === 'ouvrirCarnet') return carnet(); if (b.id === 'versCarte') return carte();
+    if (b.id === 'reviser') return reviser(); if (b.id === 'ecouterVraies') return ecouter(); if (b.id === 'ouvrirCarnet') return carnet(); if (b.id === 'versCarte') return carte();
     if (b.dataset.p && b.dataset.ch) return lecon(L.chapitre(b.dataset.ch), b.dataset.p);
     if (b.classList.contains('dit')) { tour++; if (S && S.q.t === 'carte') S.dit = true; return joue(b.dataset.l, b.dataset.id); }
     if (b.dataset.mot) { tour++; return joue('lb', b.dataset.mot); }
