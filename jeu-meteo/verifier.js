@@ -1,7 +1,7 @@
 // node verifier.js : relit missions.js et vérifie que chaque manche est jouable, dans TOUTES ses variantes (une bonne réponse parmi
 // les choix, une aide qui explique pour chaque mauvaise réponse, quelque chose à retenir à la fin). Sort avec un code d'erreur au moindre écart.
 'use strict';
-var M = require('./missions.js'), erreurs = 0, formes = 0;
+var M = require('./grands.js'), erreurs = 0, formes = 0;
 function dire(ok, texte) { if (!ok) { erreurs++; console.log(' RATÉ ' + texte); } }
 function sansDouble(t) { return t.every(function (x, i) { return t.indexOf(x) === i; }); }
 // tous les textes : apostrophes courbes, pas de points de suspension tapés, pas d'espace double, une majuscule et une ponctuation finale
@@ -13,7 +13,7 @@ function texte(s, ou) {
   dire(/[.!?…»)]$/.test(s), ou + ' : pas de ponctuation finale dans « ' + s + ' »');
 }
 function formesDe(m) { return m.var ? m.var.map(function (v) { var x = {}, c; for (c in m) if (c !== 'var') x[c] = m[c]; for (c in v) x[c] = v[c]; return x; }) : [m]; }
-[4, 7].forEach(function (age) {
+[4, 7, 9].forEach(function (age) {
   dire(M[age].length === 8, age + ' ans : 8 missions (la sauvegarde et les paquets de cartes en dépendent)');
   M[age].forEach(function (mi, i) {
     dire(mi.id && mi.titre && mi.icone && mi.manches.length >= 3, age + ' ans, mission ' + (i + 1) + ' : identifiant, titre, icône et au moins 3 manches');
@@ -43,7 +43,8 @@ function formesDe(m) { return m.var ? m.var.map(function (v) { var x = {}, c; fo
         }
         if (m.type === 'peins') dire(M.ARC.length === 7 && sansDouble(M.ARC.map(function (c) { return c[0]; })) && M.ARC.every(function (c) { return /^(le |l’)/.test(c[1]) && /^#[0-9a-f]{6}$/.test(c[2]); }) && m.sc && m.sc.arc === 1, ou + ' : sept couleurs et un arc dans le ciel');
         if (m.type === 'cycle') dire(Array.isArray(M[m.etapes || 'CYCLE']), ou + ' : liste d’étapes inconnue');
-        if (m.calc) {            // une lecture de graphique : la réponse se retrouve par le calcul
+        if (m.calc && age === 9) calculer(m, ou);
+        if (m.calc && age !== 9) {            // une lecture de graphique : la réponse se retrouve par le calcul
           var v = m.tab.v, c = m.calc.split(':'), a, attendu, uniq = function (x) { return v.filter(function (y) { return y === x; }).length === 1; }, liste = function (test) { return M.JOURS.filter(function (j, i) { return test(v[i]); }).join(' et '); };
           dire(Array.isArray(v) && v.length === 7 && (m.tab.k === 'barres' ? v.every(function (x) { return x >= 0 && x <= 20 && x % 2 === 0; }) : m.tab.k === 'courbe' && v.every(function (x) { return x >= -6 && x <= 8 && x % 1 === 0; })), ou + ' : sept valeurs lisibles sur le graphique');
           if (c[0] === 'min') { a = Math.min.apply(null, v); dire(uniq(a), ou + ' : deux jours ex æquo'); attendu = M.JOURS[v.indexOf(a)]; }
@@ -63,12 +64,12 @@ function formesDe(m) { return m.var ? m.var.map(function (v) { var x = {}, c; fo
         if (m.tab && m.tab.k === 'thermo') dire(m.tab.v >= -20 && m.tab.v <= 40, ou + ' : température hors du thermomètre');
         if (m.tab && m.tab.k === 'thermo' && m.type === 'choix' && /°C$/.test(m.bon)) dire(m.bon === (m.tab.v < 0 ? '−' + (-m.tab.v) : m.tab.v) + ' °C', ou + ' : le thermomètre montre ' + m.tab.v + ' et la bonne réponse est ' + m.bon);
         if (m.tab && m.tab.k === 'pluvio' && m.type === 'choix' && / mm$/.test(m.bon)) dire(m.bon === m.tab.mm + ' mm' && m.tab.mm <= 50, ou + ' : le pluviomètre montre ' + m.tab.mm + ' et la bonne réponse est ' + m.bon);
-        if (m.tab && m.tab.k === 'compte') dire(m.bon === (m.tab.sec / 3) + ' km', ou + ' : ' + m.tab.sec + ' secondes et ' + m.bon);
+        if (m.tab && m.tab.k === 'compte' && !m.calc) dire(m.bon === (m.tab.sec / 3) + ' km', ou + ' : ' + m.tab.sec + ' secondes et ' + m.bon);
         if (m.tab && m.tab.k === 'jours') m.tab.jours.forEach(function (j) { dire(j[1] > 0 && j[1] <= 50 && j[1] % 5 === 0, ou + ' : ' + j[0] + ' ' + j[1] + ' mm illisible sur la jauge'); });
       });
     });
   });
-  console.log(age + ' ans : ' + M[age].length + ' missions, ' + M[age].reduce(function (n, mi) { return n + mi.manches.length; }, 0) + ' manches');
+  console.log(age + ' : ' + M[age].length + ' missions, ' + M[age].reduce(function (n, mi) { return n + mi.manches.length; }, 0) + ' manches');
 });
 dire(M.CYCLE.length === 5 && M.CYCLE4.length === 3, 'le cycle de l’eau a cinq étapes à 7 ans, trois gestes à 4 ans');
 [['CYCLE', 'cycle'], ['CYCLE4', 'pluie à fabriquer']].forEach(function (c) {
@@ -82,5 +83,33 @@ dire(M.CYCLE.length === 5 && M.CYCLE4.length === 3, 'le cycle de l’eau a cinq 
 Object.keys(M.DU).forEach(function (o) { dire(/^(du |de la |de l’)/.test(M.DU[o]), 'bulletin : « ' + M.DU[o] + ' »'); });
 Object.keys(M.LA).forEach(function (z) { dire(/^(au |à l’)/.test(M.LA[z]), 'bulletin : « ' + M.LA[z] + ' »'); });
 Object.keys(M.OPT).forEach(function (o) { dire(!/'/.test(M.OPT[o]), 'étiquette « ' + o + ' »'); });
+
+// la troisième série : chaque réponse est recalculée ici
+function calculer(m, ou) {
+  var c = m.calc.split(':'), a = c.slice(1).map(Number), v = m.tab && m.tab.v, n = function (x) { return (x < 0 ? '−' + (-x) : String(x)).replace('.', ','); }, r = null, t = Array.isArray(v) ? v : [], som = t.reduce(function (x, y) { return x + y; }, 0), MAX = { 0: 5, 10: 9, 20: 17, 30: 30 }, ISO = { A: { 34: 1030, 64: 1025, 94: 1020, 124: 1015 }, D: { 24: 990, 44: 995, 64: 1000, 84: 1005, 104: 1010 } };
+  var lisse = function (s) { return String(s).replace(/[\u00a0\u202f]/g, ' '); };
+  switch (c[0]) {
+    case 'baroLu': r = v + ' hPa'; dire(v % 5 === 0, ou + ' : l’aiguille tombe entre deux traits'); break;
+    case 'baro': r = v < m.tab.avant ? 'Le temps va se gâter' : 'Le temps va s’améliorer'; break;
+    case 'iso': r = ISO[m.tab.villes[0][1]][m.tab.villes[0][2]] + ' hPa'; break;
+    case 'kmh': r = a[0] * 3600 / 1000 + ' km/h'; break;
+    case 'froid': r = n(Math.round(13.12 + 0.6215 * Number(c[1].replace('−', '-')) - 11.37 * Math.pow(+c[2], 0.16) + 0.3965 * Number(c[1].replace('−', '-')) * Math.pow(+c[2], 0.16))) + ' °C'; break;      // la formule officielle du refroidissement éolien
+    case 'hum': r = a[1] / MAX[a[0]] * 100 + ' %'; break;
+    case 'cond': r = a[0] - MAX[a[1]] + ' g'; dire(m.tab.g <= MAX[m.tab.t], ou + ' : plus de vapeur que l’air ne peut en contenir'); break;
+    case 'alt': r = n(a[0] - 6 * a[1]) + ' °C'; break;
+    case 'lim': r = a[0] / 6 + ' 000 m'; break;
+    case 'moy': r = n(som / 7) + ' °C'; break;
+    case 'ampli': r = Math.max.apply(null, t) - Math.min.apply(null, t) + ' degrés'; break;
+    case 'tot': r = som + ' mm'; break;
+    case 'norm': r = t[a[0]] - a[1] + ' degrés'; break;
+    case 'duree': r = a[0] / a[1] + ' heures'; break;
+    case 'son': r = String(a[0] * 340).replace(/(\d)(\d{3})$/, '$1 $2') + ' m'; break;
+    case 'proba': dire(m.bon.indexOf(m.tab.n + ' fois sur 10') >= 0 && m.q.indexOf(m.tab.n * 10) >= 0, ou + ' : la probabilité ne correspond pas au dessin'); return;
+    default: dire(false, ou + ' : calcul inconnu ' + c[0]); return;
+  }
+  if (m.tab && m.tab.k === 'courbe') dire(t.length === 7 && t.every(function (x) { return x % 1 === 0 && x >= -6 && x <= 8; }), ou + ' : courbe hors du cadre');
+  if (m.type === 'regle') { dire(n(m.cible) + ' °C' === r, ou + ' : on trouve ' + r + ', la cible est ' + m.cible); return; }
+  dire(lisse(m.bon) === lisse(r), ou + ' : on trouve « ' + r + ' », la bonne réponse est « ' + m.bon + ' »');
+}
 console.log(formes + ' formes de manches relues. ' + (erreurs ? erreurs + ' problème(s)' : 'Tout est jouable.'));
 process.exit(erreurs ? 1 : 0);

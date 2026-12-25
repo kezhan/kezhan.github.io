@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // node jeu-meteo/outils/jouer.js [options]
-// Joue vraiment à « La station météo » dans Chromium (Playwright), avec de vrais touchers : les 8 missions des deux âges,
+// Joue vraiment à « La station météo » dans Chromium (Playwright), avec de vrais touchers : les 8 missions des trois séries,
 // jusqu'au bout, aux 6 tailles d'écran ; une erreur exprès à chaque manche (l'aide doit expliquer) ; puis les bêtises
 // d'un enfant (taper partout, double toucher, deux doigts, retour, rechargement) et les pannes (sauvegarde abîmée,
 // localStorage interdit, pas de paquet.js, pas de voix, son coupé, animations réduites).
@@ -12,6 +12,7 @@
 //   --polices dossier              dossier contenant baloo.css et ses .woff2 (sinon la police de secours du système)
 //   --vite                         une seule taille (1180x820)
 //   --taille 390x844               seulement cette taille
+//   --serie 9                      seulement cette série (4, 7 ou 9)
 //   --souris                       joue à la souris (clics et glisser-déposer) au lieu du doigt
 //   --sans-scenes                  seulement les parcours complets
 //   --scenes [mot]                 seulement les bêtises et les pannes (celles dont le nom contient ce mot)
@@ -353,6 +354,7 @@ async function jouerManche(page, age, i, k, ou, o) {
   ok(!!e, ou, '« Continuer » ne fait pas avancer');
 }
 
+var SEPT = JSON.stringify({ son: true, 7: { faits: [0, 1, 2, 3, 4, 5, 6, 7], etoiles: {} } });
 /* ───────── un parcours complet : les 8 missions d'un âge, de l'accueil à la dernière fête ───────── */
 async function parcours(nav, base, age, taille, o) {
   o = o || {};
@@ -360,7 +362,9 @@ async function parcours(nav, base, age, taille, o) {
   var page = await ouvrir(nav, base, { taille: taille, calme: o.calme });
   try {
     await verifier(page, ou0 + ' accueil'); await photo(page, pre + '-0-accueil');
-    await toucher(page, '.age[data-age="' + age + '"]', ou0);
+    if (age === '9') { await page.evaluate(function (m) { localStorage.setItem('meteo-progres', m); }, SEPT); await page.reload(); await attendre(700); }      // la troisième série s'ouvre quand la deuxième est finie
+    await toucher(page, '.age[data-age="' + (age === '9' ? '7' : age) + '"]', ou0);
+    if (age === '9') { await jusqua(page, function (s) { return s.ecran === 'carte'; }, 3000); await attendre(600); await verifier(page, ou0 + ' carte 7 finie'); await photo(page, pre + '-0-carte7'); await toucher(page, '#plusDifficile', ou0); }
     var e = await jusqua(page, function (s) { return s.ecran === 'carte'; }, 3000); if (!ok(!!e, ou0, 'la carte des missions ne s’ouvre pas')) return;
     await attendre(600); await verifier(page, ou0 + ' carte'); await photo(page, pre + '-0-carte');
     var nb = await page.evaluate(function (a) { return window.METEO[a].map(function (m) { return m.manches.length; }); }, age), i, k;
@@ -730,10 +734,10 @@ async function fluidite(nav, base, fichier) {
       if (!option('scenes')) {
         console.log('Parcours complets (' + TAILLES.map(function (t) { return t.join('x'); }).join(', ') + '), une erreur exprès à chaque manche');
         var taches = [];
-        TAILLES.forEach(function (t) { ['4', '7'].forEach(function (age) { taches.push(function () { console.log('  · ' + age + ' ans ' + t.join('x')); return parcours(nav, base, age, t); }); }); });
+        TAILLES.forEach(function (t) { (option('serie') ? [String(option('serie'))] : ['4', '7', '9']).forEach(function (age) { taches.push(function () { console.log('  · ' + age + ' ans ' + t.join('x')); return parcours(nav, base, age, t); }); }); });
         // sans erreur aussi (trois étoiles) et en animations réduites, sur une tablette
-        taches.push(function () { console.log('  · 7 ans sans erreur, animations réduites'); return parcours(nav, base, '7', TAILLES[0], { calme: true, erreurs: false }); });
-        taches.push(function () { console.log('  · 4 ans sans erreur, animations réduites'); return parcours(nav, base, '4', TAILLES[0], { calme: true, erreurs: false }); });
+        if (!option('serie')) taches.push(function () { console.log('  · 7 ans sans erreur, animations réduites'); return parcours(nav, base, '7', TAILLES[0], { calme: true, erreurs: false }); });
+        if (!option('serie')) taches.push(function () { console.log('  · 4 ans sans erreur, animations réduites'); return parcours(nav, base, '4', TAILLES[0], { calme: true, erreurs: false }); });
         var enCours = [], LARGEUR = 3;     // trois parcours à la fois
         for (var i = 0; i < taches.length; i++) { (function (p) { enCours.push(p); p.then(function () { enCours.splice(enCours.indexOf(p), 1); }); })(taches[i]()); if (enCours.length >= LARGEUR) await Promise.race(enCours); }
         await Promise.all(enCours);

@@ -443,3 +443,9 @@ body[data-type="cycle"] #bulle { bottom: auto; top: calc(var(--ch) + 10px + var(
   .manche { transform: rotate(68deg); } [data-temps="vent"] .manche, [data-temps="orage"] .manche { transform: rotate(0deg); }
   [data-temps="vent"] .giro, [data-temps="orage"] .giro { transform: rotate(180deg); }
 }
+
+/* les trois séries, sous la liste des missions */
+#series button { display: inline-flex; align-items: center; gap: 8px; }
+#series button[hidden] { display: none; }
+#series svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 480px) { #series { gap: 7px; flex-wrap: nowrap; } #series button { padding: 6px 12px; font-size: .95rem; white-space: nowrap; } #series svg { display: none; } }

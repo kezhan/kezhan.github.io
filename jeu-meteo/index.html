@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La station météo</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un jeu de météo pour les 4 et 7 ans : faire la pluie et le beau temps, habiller Lou, lire le thermomètre, la girouette et le pluviomètre, faire tourner le cycle de l’eau et présenter le bulletin.">
+<meta name="description" content="Un jeu de météo : faire la pluie et le beau temps, habiller Lou, lire le thermomètre, la girouette et le pluviomètre, faire tourner le cycle de l’eau et présenter le bulletin.">
 <meta name="theme-color" content="#7fd0f5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,7 +45,11 @@
   <section id="carte" class="panneau" hidden>
     <h2>Les missions</h2>
     <ol id="missions"></ol>
-    <div class="choix"><button type="button" id="changer">Changer d’âge</button></div>
+    <div class="choix" id="series">
+      <button type="button" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg>Plus facile</button>
+      <button type="button" id="changer">Accueil</button>
+      <button type="button" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg>Plus difficile</button>
+    </div>
   </section>
 
   <div id="tableau" hidden></div>
@@ -72,7 +76,9 @@
 
 <script src="../cartes/paquet.js"></script>
 <script src="missions.js"></script>
+<script src="grands.js"></script>
 <script src="dessin.js"></script>
+<script src="dessin-grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

@@ -11,11 +11,11 @@
 
   /* ───────── mémoire ───────── */
   // Une sauvegarde abîmée (texte illisible, valeurs absurdes) ne doit ni bloquer le jeu ni se propager : on ne reprend que ce qui a du sens.
-  var memo = { son: true, 4: { faits: [], etoiles: {} }, 7: { faits: [], etoiles: {} } };
+  var memo = { son: true, 4: { faits: [], etoiles: {} }, 7: { faits: [], etoiles: {} }, 9: { faits: [], etoiles: {} } };
   function relire(lu) {
     if (!lu || typeof lu !== 'object') return;
     if (lu.son === false) memo.son = false;
-    ['4', '7'].forEach(function (a) {
+    ['4', '7', '9'].forEach(function (a) {
       var p = lu[a], nb = M[a].length, n;
       if (!p || typeof p !== 'object') return;
       if (Array.isArray(p.faits)) p.faits.forEach(function (i) { if (typeof i === 'number' && i % 1 === 0 && i >= 0 && i < nb && memo[a].faits.indexOf(i) < 0) memo[a].faits.push(i); });
@@ -33,6 +33,23 @@
   var sourd = 0;
   function patience(ms) { sourd = Date.now() + ms; }
   function tropTot() { return Date.now() < sourd; }
+
+  /* ───────── trois séries, et le niveau qui suit l'enfant (joueurs.js) ───────── */
+  var SERIES = ['4', '7', '9'], JR = window.Joueurs, ouvertes = {};
+  var NIVEAUX = { '4': [3, 3.4, 3.8, 4.2, 4.6, 5, 5.4, 5.7], '7': [6, 6.4, 6.8, 7.2, 7.6, 8, 8.4, 8.7], '9': [8.8, 9.4, 10, 10.6, 11.2, 11.8, 12.5, 13.3] };
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (x) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function finie(a) { return memo[a].faits.length >= M[a].length; }
+  function choisirPorte(p) { return p === '7' && joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && memo['9'].faits.length > 0) ? '9' : p; }
+  function dAvance(a) {      // les missions déjà ouvertes à un enfant qui les sait sans doute
+    if (!joueur()) return 0; var porte = a === '4' ? '4' : '7';
+    if (document.documentElement.getAttribute('data-palier') === porte) ouvertes[porte] = JR.avance(porte === '4' ? NIVEAUX['4'] : NIVEAUX['7'].concat(NIVEAUX['9']));
+    return Math.max(0, Math.min(7, (ouvertes[porte] || 0) - (a === '9' ? 8 : 0)));
+  }
+  function majSeries() {
+    var i = SERIES.indexOf(age); $('plusFacile').hidden = i < 1;
+    $('plusDifficile').hidden = i > 1 || i === 1 && !(finie('7') || memo['9'].faits.length > 0 || cran() >= 8.8);
+  }
 
   /* ───────── le hasard : d'une partie à l'autre, ni les mêmes mesures ni les réponses à la même place ───────── */
   function melanger(t) { t = t.slice(); for (var i = t.length - 1, j, x; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); x = t[i]; t[i] = t[j]; t[j] = x; } return t; }
@@ -241,13 +258,14 @@
   function versAccueil() { oublier(); taire(); poser({ t: 'soleil', s: 'ete' }, true); ecran('accueil'); patience(350); M.enCours = null; }
   function versCarte() {
     oublier(); taire(); poser({ t: 'soleil', s: 'printemps' }, true); M.enCours = null;
-    var ol = $('missions'), faits = memo[age].faits, prochain = 0; while (faits.indexOf(prochain) >= 0) prochain++;
+    var ol = $('missions'), faits = memo[age].faits, prochain = dAvance(age), loin; while (faits.indexOf(prochain) >= 0) prochain++; if (prochain >= M[age].length) { prochain = 0; while (faits.indexOf(prochain) >= 0) prochain++; }
+    loin = Math.max(prochain, dAvance(age)); majSeries();
     ol.innerHTML = '';
     M[age].forEach(function (mi, i) {
       var li = el('li'), b = el('button', faits.indexOf(i) >= 0 ? 'fait' : i === prochain ? 'ici' : ''), n = memo[age].etoiles[i] || 0;
-      b.type = 'button'; b.disabled = i > prochain; b.setAttribute('data-m', i);
-      b.setAttribute('aria-label', 'Mission ' + (i + 1) + ' : ' + mi.titre + (i > prochain ? ' (à débloquer)' : faits.indexOf(i) >= 0 ? ' (réussie)' : ''));
-      b.innerHTML = '<span class="no">' + (i + 1) + '</span>' + D.ic(mi.icone) + '<b>' + mi.titre + '</b><span class="et" aria-hidden="true">' + (faits.indexOf(i) >= 0 ? '★★★'.slice(0, n || 1) + '<i>' + '★★★'.slice(n || 1) + '</i>' : i > prochain ? '<span class="cadenas"></span>' : '') + '</span>';
+      b.type = 'button'; b.disabled = i > loin; b.setAttribute('data-m', i);
+      b.setAttribute('aria-label', 'Mission ' + (i + 1) + ' : ' + mi.titre + (i > loin ? ' (à débloquer)' : faits.indexOf(i) >= 0 ? ' (réussie)' : ''));
+      b.innerHTML = '<span class="no">' + (i + 1) + '</span>' + D.ic(mi.icone) + '<b>' + mi.titre + '</b><span class="et" aria-hidden="true">' + (faits.indexOf(i) >= 0 ? '★★★'.slice(0, n || 1) + '<i>' + '★★★'.slice(n || 1) + '</i>' : i > loin ? '<span class="cadenas"></span>' : '') + '</span>';
       b.addEventListener('click', function () { if (tropTot()) return; son.clic(); lancer(i); });
       li.appendChild(b); ol.appendChild(li);
     });
@@ -611,15 +629,15 @@
   /* ───────── fin de mission ───────── */
   function finMission() {
     var faits = memo[age].faits, n = age === '4' || erreurs === 0 ? 3 : erreurs <= 2 ? 2 : 1, dernier = iM === M[age].length - 1, etape = iM < 4 ? 0 : 1, adresse = '', complet = true, i;
-    if (faits.indexOf(iM) < 0) faits.push(iM);
+    if (faits.indexOf(iM) < 0) { if (joueur()) JR.resultat(erreurs <= 2); faits.push(iM); }
     memo[age].etoiles[iM] = Math.max(memo[age].etoiles[iM] || 0, n); garder();
     for (i = etape * 4; i < etape * 4 + 4; i++) if (faits.indexOf(i) < 0) complet = false;
     // Un paquet de cartes par étape (quatre missions) réussie, une seule fois : paquet.js retient la raison.
-    if (complet && (iM === 3 || iM === 7)) { try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(age, 'meteo-' + age + '-etape-' + (etape + 1)) || ''; } catch (e) { adresse = ''; } }
+    if (complet && (iM === 3 || iM === 7)) { try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(age === '4' ? '4' : '7', 'meteo-' + age + '-etape-' + (etape + 1)) || ''; } catch (e) { adresse = ''; } }
     $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
     $('bravo').setAttribute('data-n', n);
     $('bravoTitre').textContent = typo(dernier ? 'Tu es chef de la station !' : 'Mission réussie !');
-    var t = dernier ? (age === '4' ? 'Soleil, pluie, neige, vent, orage et saisons : tu connais tout le ciel.' : 'Instruments, nuages, cycle de l’eau, saisons et bulletin : tu sais lire le ciel.')
+    var t = dernier ? (age === '4' ? 'Soleil, pluie, neige, vent, orage et saisons : tu connais tout le ciel.' : age === '9' ? 'Pression, vent, humidité, altitude, fronts et climats : tu raisonnes comme les météorologues.' : 'Instruments, nuages, cycle de l’eau, saisons et bulletin : tu sais lire le ciel.')
       : '« ' + mission.titre + ' »' + (n === 3 && age !== '4' ? ', sans aucune erreur !' : ' : bien joué !');
     $('bravoTexte').textContent = typo(t); $('suivant').hidden = dernier;
     tableau(null); ranger();
@@ -640,8 +658,10 @@
   $('versCarte').addEventListener('click', function () { if (tropTot()) return; son.clic(); versCarte(); });
   $('suivant').addEventListener('click', function () { if (tropTot()) return; son.clic(); if (iM + 1 < M[age].length) lancer(iM + 1); else versCarte(); });
   Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) {
-    b.addEventListener('click', function () { if (tropTot()) return; age = b.getAttribute('data-age'); document.body.setAttribute('data-age', age); son.reveil(); son.clic(); versCarte(); });
+    b.addEventListener('click', function () { if (tropTot()) return; son.reveil(); son.clic(); entrer(choisirPorte(b.getAttribute('data-age'))); });
   });
+  function entrer(a) { age = a; document.body.setAttribute('data-age', a === '4' ? '4' : '7'); versCarte(); }
+  [['plusFacile', -1], ['plusDifficile', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(age) + x[1]]; if (!s || tropTot()) return; son.clic(); entrer(s); }); });
   document.querySelector('[data-v="4"]').innerHTML = '<svg viewBox="-120 -340 280 350" class="p-parapluie p-bottes p-cire" aria-hidden="true">' + D.lou() + '</svg>';
   document.querySelector('[data-v="7"]').innerHTML = D.ic('thermo') + D.ic('girouette') + D.ic('pluvio');
   window.addEventListener('pagehide', taire);
