@@ -78,10 +78,10 @@
     (function prepare() { var fini = false, n = setTimeout(function () { if (!fini && (s.R ? (libre || monde === 'feuille') && V.preparer(s.R) : true)) prepare(); }, 160); coupe.push(function () { fini = true; clearTimeout(n); }); })();   // les étages lourds de la feuille, peints d'avance, un par un
     function avancer(d) {
       champ = borne(champ * Math.exp(-d), libre ? 40 : but, libre ? t.max : t.de); if (panneau) maj();
-      if (!libre && !arrive && champ <= but * 1.001) { arrive = true; v = tient = reste = 0; plus.disabled = true; plus.classList.add('fini'); if (questions) { questions.hidden = false; plus.hidden = true; } oc.classList.add('cherche'); jeu.son.arrive(); }
+      if (!libre && !arrive && champ <= but * 1.001) { arrive = true; v = tient = reste = 0; plus.disabled = true; plus.classList.add('fini'); if (questions) { questions.hidden = false; plus.hidden = true; montrees = performance.now(); } oc.classList.add('cherche'); jeu.son.arrive(); }
     }
     function pas(sens) { if (jeu.calme()) { avancer(sens * 0.9); s.redessine(); } else if (sens > 0) reste = Math.max(reste, 0) + 0.45; }
-    var oc = s.oc, panneau = el('panneau'), larg = el('largeur', '<span>Largeur de la vue</span><b></b>', 'p'), plus = el('gros plonger', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v15M5 12l7 7 7-7"/></svg><span>Plonger</span>', 'button'), questions = null;
+    var oc = s.oc, panneau = el('panneau'), larg = el('largeur', '<span>Largeur de la vue</span><b></b>', 'p'), plus = el('gros plonger', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v15M5 12l7 7 7-7"/></svg><span>Plonger</span>', 'button'), questions = null, montrees = 0;
     plus.type = 'button'; if (jeu.age > 4 || libre) panneau.appendChild(larg); panneau.appendChild(plus);
     coupe.push(tenir(plus, function () { if (jeu.calme()) { pas(1); return; } tient = 1; reste = 0.3; }, function () { tient = 0; }, function () { pas(1); }));
     if (libre) {
@@ -91,7 +91,7 @@
       autre.addEventListener('click', function () { monde = monde === 'mare' ? 'feuille' : 'mare'; t.max = monde === 'mare' ? 1200000 : 300000; champ = t.max; v = reste = 0; jeu.son.clic(); maj(); s.redessine(); });
     }
     if (t.bon) { questions = el('reponses'); questions.hidden = true; questions.innerHTML = M.melange([t.bon].concat(t.faux)).map(function (r) { return '<button type="button" class="carte" data-v="' + r + '"><span>' + r.replace(/ (mm|cm)/g, '\u00a0$1') + '</span></button>'; }).join(''); panneau.appendChild(questions);
-      questions.addEventListener('click', function (e) { var b = e.target.closest('.carte'); if (!b || b.disabled || jeu.verrou()) return; if (b.dataset.v === t.bon) { b.classList.add('bon'); jeu.reussi(b); } else { b.disabled = true; b.classList.add('non'); jeu.erreur(b, t.fait); } }); }
+      questions.addEventListener('click', function (e) { var b = e.target.closest('.carte'); if (!b || b.disabled || jeu.verrou() || performance.now() - montrees < 400) return; /* les réponses surgissent sous le doigt qui plongeait : cet appui-là ne compte pas */ if (b.dataset.v === t.bon) { b.classList.add('bon'); jeu.reussi(b); } else { b.disabled = true; b.classList.add('non'); jeu.erreur(b, t.fait); } }); }
     hote.appendChild(panneau);
     var dite = '';
     function maj() { var b = larg.querySelector('b'); b.textContent = mesure(champ); if (libre) { autre.querySelector('span').textContent = monde === 'mare' ? 'Voir la feuille' : 'Voir la mare'; var l = M.LIBRE[monde].filter(function (x) { return champ > x[0]; })[0]; if (l && l[1] !== dite) { dite = l[1]; jeu.consigne(dite); } } }

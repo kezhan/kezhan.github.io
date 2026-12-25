@@ -97,7 +97,7 @@ var JOUER = {
     var b = await p.locator('.plonger').boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2, n = 0;
     if (p.calme) while (!(e = await etat(p)).scene.arrive && n++ < 40) { await taper(p, [x, y]); await pause(30); }
     else { await p.mouse.move(x, y); await p.mouse.down(); e = await attendre(p, function (s) { return s.scene && s.scene.arrive; }, 15000, ou, 'la plongée n’arrive pas'); await p.mouse.up(); }
-    await pause(150); await inspecter(p, ou + ' (arrivée)'); e = await etat(p);
+    await pause(450); await inspecter(p, ou + " (arrivée)"); e = await etat(p);
     var rep = await p.locator('.reponses .carte').count(), rate = false;
     if (rep) { if (fauter) { await toucher(p, '.reponses .carte:not([data-v="' + e.bon + '"])', ou); await pause(500); await ligneAide(p, ou); rate = true; } await toucher(p, '.reponses .carte[data-v="' + e.bon + '"]', ou); return rate; }
     if (!e.scene.cible) { souci(ou + ' : la cible n’est pas visible'); throw new Error('cible'); }
