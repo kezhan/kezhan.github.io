@@ -9,12 +9,26 @@ export function retire(o) { if (!o) return; if (o.parent) o.parent.remove(o); o.
 
 // ------------------------------------------------------------------ les photos des objets, pour les boutons
 const photos = {};
-export function vignette(nom, o = {}) {                   // rend l'adresse d'une petite image du modèle (fond transparent)
-  const cle = nom + (o.az || ''); if (photos[cle]) return photos[cle];
-  const T = 192, R = M.rendu, proto = M.proto[nom]; if (!proto) return '';
+function sceneDePhoto(proto, o) {                         // la petite scène d'une photo, et son appareil
   const s = new THREE.Scene(), g = proto.clone(), b = new THREE.Box3().setFromObject(g), c = b.getCenter(new V3()), d = b.getSize(new V3()).length() / 2; s.add(g);
   s.add(new THREE.HemisphereLight(0xffffff, 0xcaa070, 2.1)); const l = new THREE.DirectionalLight(0xfff0d0, 2.6); l.position.set(-2, 4, 4); s.add(l);
   const cam = new THREE.PerspectiveCamera(26, 1, d * .05, d * 20), az = o.az ?? .5, el = o.el ?? .28, D = d / Math.sin(.22) * .93; cam.position.set(c.x + D * Math.cos(el) * Math.sin(az), c.y + D * Math.sin(el), c.z + D * Math.cos(el) * Math.cos(az)); cam.lookAt(c);
+  return [s, cam];
+}
+/** Prépare une photo sans bloquer : les shaders d'abord, puis un essai minuscule que la carte graphique dessine à son
+ *  rythme (on ne le relit pas). La vraie photo ne fait plus attendre le doigt. */
+export async function chauffe(nom) {
+  const R = M.rendu, proto = M.proto[nom]; if (!proto || photos[nom]) return;
+  const [s, cam] = sceneDePhoto(proto, {}), cib = new THREE.WebGLRenderTarget(8, 8, { samples: 4 });
+  const dans = f => { const av = R.getRenderTarget(), ombre = R.shadowMap.enabled; R.shadowMap.enabled = false; R.setRenderTarget(cib); try { return f(); } finally { R.setRenderTarget(av); R.shadowMap.enabled = ombre; } };
+  const avant = R.info.programs.length; dans(() => R.compile(s, cam)); if (R.info.programs.length === avant) { cib.dispose(); return; }      // rien de neuf à préparer
+  await new Promise(ok => setTimeout(ok, 400));      // le temps que la carte les compile de son côté
+  dans(() => R.render(s, cam)); cib.dispose();
+}
+export function vignette(nom, o = {}) {                   // rend l'adresse d'une petite image du modèle (fond transparent)
+  const cle = nom + (o.az || ''); if (photos[cle]) return photos[cle];
+  const T = 192, R = M.rendu, proto = M.proto[nom]; if (!proto) return '';
+  const [s, cam] = sceneDePhoto(proto, o);
   const cib = new THREE.WebGLRenderTarget(T, T, { samples: 4 }), av = R.getRenderTarget(), ombre = R.shadowMap.enabled, fond = new THREE.Color(), al = R.getClearAlpha(); R.getClearColor(fond);
   R.shadowMap.enabled = false; R.setRenderTarget(cib); R.setClearColor(0x000000, 0); R.clear(); R.render(s, cam);
   const px = new Uint8Array(T * T * 4); R.readRenderTargetPixels(cib, 0, 0, T, T, px); R.setRenderTarget(av); R.shadowMap.enabled = ombre; R.setClearColor(fond, al); cib.dispose();
