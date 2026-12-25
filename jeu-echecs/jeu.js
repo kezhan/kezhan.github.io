@@ -3,20 +3,20 @@
 // Les règles viennent de moteur.js, les défis de defis.js, les dessins de pieces.js. La progression est gardée dans localStorage.
 (function () {
   'use strict';
-  var E = window.Echecs, D = window.Defis, P = window.Pieces;
+  var E = window.Echecs, D = window.Defis, P = window.Pieces, T = window.Tactique;
   function $(id) { return document.getElementById(id); }
-  var CLE = 'echecs-royaume';
+  var CLE = 'echecs-royaume', SERIES = [4, 7, 9];
   // la sauvegarde est relue champ par champ : un fichier abîmé ou d'une autre version ne casse rien, on garde ce qui est lisible
   function relire(lu) {
-    var m = { son: true, fait: { 4: {}, 7: {} }, etapes: {}, niveau: 1 };
+    var m = { son: true, fait: { 4: {}, 7: {}, 9: {} }, etapes: {}, niveau: 1 };
     if (!lu || typeof lu !== 'object' || Array.isArray(lu)) return m;
     m.son = lu.son !== false && lu.son !== 0;
-    [4, 7].forEach(function (a) {
+    SERIES.forEach(function (a) {
       var f = lu.fait && lu.fait[a];
       if (f && typeof f === 'object') for (var i = 0; i < D[a].length; i++) if (f[i]) m.fait[a][i] = 1;
       D.etapes[a].forEach(function (_, k) { if (lu.etapes && typeof lu.etapes === 'object' && lu.etapes[a + '-' + k]) m.etapes[a + '-' + k] = 1; });
     });
-    if (lu.niveau === 2 || lu.niveau === 3) m.niveau = lu.niveau;
+    if (lu.niveau === 2 || lu.niveau === 3 || lu.niveau === 4) m.niveau = lu.niveau;
     return m;
   }
   var memo = relire(null);
@@ -93,14 +93,35 @@
   // à 4 ans on ne lit pas : le chemin et l'accueil disent aussi quoi toucher (pas avant le premier toucher : le navigateur le refuse)
   var pret = false, texteCarton = '';
   function texteEcran() {
-    if (document.body.dataset.ecran === 'accueil') return 'Le royaume des échecs ! Tu as quatre ans ? Touche l’image avec la tour et le roi. Tu as sept ans ? Touche l’image avec le cheval.';
-    var i = 0; while (i < D[age].length && memo.fait[age][i]) i++;
-    return i < D[age].length ? 'Voici le chemin du royaume. Touche le rond qui bouge : c’est le défi ' + (i + 1) + ' !' : 'Tous les défis sont réussis ! Touche celui que tu veux refaire.';
+    if (document.body.dataset.ecran === 'accueil') return 'Le royaume des échecs ! Touche une image pour entrer : la tour et le roi pour commencer, le cheval pour les plus grands.';
+    var i = propose();
+    return i >= 0 ? 'Voici le chemin du royaume. Touche le rond qui bouge : c’est le défi ' + (i + 1) + ' !' : 'Tous les défis sont réussis ! Touche celui que tu veux refaire.';
   }
-  function ouvert(i) { return i === 0 || memo.fait[age][i] || memo.fait[age][i - 1]; }
+  // le niveau du joueur (voir « le niveau » dans joueurs/joueurs.js) : trois royaumes, 4, 7 et 9. Le dernier s'ouvre derrière la porte des plus grands,
+  // dès qu'il est à la portée du joueur ou que le royaume 7 est fini ; les défis faciles pour lui sont ouverts d'avance.
+  var JR = window.Joueurs, ouverts = {};
+  var NIVEAUX_DEFIS = { 4: [3, 3.2, 3.4, 3.6, 3.9, 4.1, 4.3, 4.5, 4.8, 5.1, 5.3, 5.6], 7: [6, 6.1, 6.3, 6.5, 6.6, 6.8, 7, 7.2, 7.4, 7.5, 7.7, 7.9, 8, 8.1, 8.3, 8.4, 8.6], 9: [8.8, 9.1, 9.4, 9.8, 10.1, 10.5, 10.8, 11.1, 11.4, 11.8, 12.2, 12.5, 12.8, 13.1, 13.5] };
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function finie(a) { return D[a].every(function (_, i) { return memo.fait[a][i]; }); }
+  function commencee(a) { return Object.keys(memo.fait[a]).length > 0; }
+  function choisirPorte(p) { return p === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && commencee(9)) ? 9 : p; }
+  function dAvance() {
+    if (!joueur()) return 0;
+    var a = +age, porte = a === 4 ? 4 : 7;
+    if (document.documentElement.getAttribute('data-palier') === String(porte)) ouverts[porte] = JR.avance(porte === 4 ? NIVEAUX_DEFIS[4] : NIVEAUX_DEFIS[7].concat(NIVEAUX_DEFIS[9]));
+    return Math.max(0, Math.min(NIVEAUX_DEFIS[a].length - 1, (ouverts[porte] || 0) - (a === 9 ? NIVEAUX_DEFIS[7].length : 0)));
+  }
+  function propose() { var a = dAvance(), n = D[age].length, k, i; for (k = 0; k < n; k++) { i = (a + k) % n; if (!memo.fait[age][i]) return i; } return -1; }
+  // un avis par manche, à la fin : juste si elle est réussie sans erreur ni indice (dans un défi où la pièce joue seule, une maladresse est permise)
+  function juger() { if (J && !J.jugee && !memo.fait[age][J.i] && joueur()) { J.jugee = true; JR.resultat(!J.indices && J.erreurs < (J.defi.type === 'solo' ? 2 : 1)); } }
+  function majSeries() {
+    var i = SERIES.indexOf(+age); $('plusFacile').hidden = i < 1;
+    $('plusDifficile').hidden = i > 1 || i === 1 && !(finie(7) || commencee(9) || cran() >= 8.8);
+  }
+  function ouvert(i) { return i <= dAvance() || memo.fait[age][i] || memo.fait[age][i - 1]; }
   function dessinerCarte() {
-    var prochain = -1;
-    D[age].forEach(function (_, i) { if (prochain < 0 && !memo.fait[age][i]) prochain = i; });
+    var prochain = propose(); majSeries();
     $('etapes').innerHTML = D.etapes[age].map(function (e, k) {
       var pas = '', finie = true;
       for (var i = e.de; i <= e.a; i++) {
@@ -124,7 +145,7 @@
     sinon();
   }
   function afficher(e) {   // montre l'écran d'une entrée de l'historique, sans y toucher
-    if (e && (e.age === '4' || e.age === '7') && (e.ecran === 'carte' || e.ecran === 'jeu')) {
+    if (e && (e.age === '4' || e.age === '7' || e.age === '9') && (e.ecran === 'carte' || e.ecran === 'jeu')) {
       age = e.age; document.body.dataset.age = age;
       if (e.ecran === 'jeu' && D[age][e.i] && ouvert(e.i)) { lancer(e.i); return; }
       dessinerCarte(); montrer('carte'); return;
@@ -141,15 +162,17 @@
     $('titre').textContent = insecable(titre); $('texte').textContent = insecable(texte);
     var b = $('bulle'); b.className = ''; if (classe) { void b.offsetWidth; b.className = classe; }
   }
+  function libre() { return J.defi.type === 'partie' || J.defi.type === 'finale'; }   // on joue vraiment contre les noirs
+  function typeCoup() { return J.defi.type === 'mat2' && J.m.temps ? 'mat' : J.defi.type; }
   function consigne() {   // { titre, texte (affiché), voix (lu) }
     var d = J.defi;
     if (d.type === 'trouve') { var n = D.NOMS[J.m.cible]; return { titre: d.titre, texte: 'Où est ' + n + ' ?', voix: 'Touche ' + n + '.' }; }
     if (age === '4') { var ph = d.dit.split('. '); return { titre: d.titre, texte: ph[ph.length - 1], voix: d.dit }; }
-    var t = D.texte(d, J.depart); return { titre: d.titre, texte: t, voix: t };
+    var t = (J.m && J.m.texte) || D.texte(d, J.depart); return { titre: d.titre, texte: t, voix: t };
   }
   function redire(avecVoix, suite) {
     var c = consigne();
-    if (J.defi.type === 'partie') c.texte = etatPartie();
+    if (libre()) c.texte = J.defi.type === 'finale' && !J.histo.length ? c.texte : etatPartie();
     parler(c.titre, c.texte);
     if (avecVoix) dire(c.voix, suite);
   }
@@ -237,6 +260,7 @@
     if (d.type === 'solo' && d.but === 'captures') h += '<span>Pions à capturer\u00a0: ' + J.s.sq.filter(function (p) { return p && p.c === 'b'; }).length + '</span>';
     if (d.max) h += '<span class="jauge' + (J.coups >= d.max - 1 ? ' limite' : '') + '">Coups\u00a0: ' + J.coups + '\u00a0/\u00a0' + d.max + '</span>';
     if (d.type === 'danger') h += '<span class="jauge">Trouvées\u00a0: ' + J.trouves.length + '\u00a0/\u00a0' + J.cibles.length + '</span>';
+    if (d.type === 'mat2') h += '<span class="jauge">Coup\u00a0: ' + (J.m.temps ? 2 : 1) + '\u00a0/\u00a02</span>';
     if (d.type === 'partie') {
       var pris = { w: [], b: [] }, restants = {}; J.s.sq.forEach(function (p) { if (p) restants[p.id] = 1; });
       J.debut.sq.forEach(function (p) { if (p && !restants[p.id]) pris[p.c].push(p); });
@@ -263,8 +287,9 @@
     if (comment) noter({ ecran: 'jeu', age: age, i: i }, comment === 'suite');
     $('mascotte').innerHTML = J.defi.piece ? P.svg(J.defi.piece, 'w') : P.ETOILE;
     var partie = J.defi.type === 'partie';
-    $('niveaux').hidden = !partie; $('annuler').hidden = !partie;
-    $('recommencer').querySelector('.mot').textContent = partie ? 'Rejouer' : 'Recommencer';
+    if (partie && memo.niveau < (J.defi.mini || 1)) memo.niveau = J.defi.mini; if (partie && !J.defi.mini && memo.niveau > 3) memo.niveau = 3;
+    $('niveaux').hidden = !partie; $('annuler').hidden = !libre();
+    $('recommencer').querySelector('.mot').textContent = libre() ? 'Rejouer' : 'Recommencer';
     majNiveaux();
     chargerManche(true);
   }
@@ -273,14 +298,14 @@
     var d = J.defi;
     J.m = J.manches[J.manche];
     J.sel = -1; J.coups = 0; J.erreurs = 0; J.indices = 0; J.bloque = false; J.dernier = null; J.fini = false; J.histo = []; J.rep = {};
-    J.sourd = 0; J.agite = 0; J.pense = null; J.conseil = false; J.montre = null;
+    J.m.temps = 0; J.jugee = false; J.sourd = 0; J.agite = 0; J.pense = null; J.conseil = false; J.montre = null;
     $('cartes').hidden = d.type !== 'trouve'; $('cadre').hidden = d.type === 'trouve';
     $('indice').hidden = false;
     majNum();
     if (d.type === 'trouve') { J.s = null; dessinerCartes(); $('compteurs').innerHTML = ''; redire(avecVoix || age === '4', suite); return; }
     J.s = D.depuis(d, J.m); J.depart = J.debut = J.s; J.reste = J.s.etoiles.slice();
     if (d.type === 'danger') { J.cibles = D.enDanger(J.s); J.trouves = []; } else J.trouves = null;
-    if (d.type === 'partie') noterPosition();   // la position de départ compte dans les répétitions
+    if (libre()) noterPosition();   // la position de départ compte dans les répétitions
     dessinerPlateau(); majCases(); majCompteurs();
     redire(age === '4' && avecVoix !== false, suite);
     // s'il n'y a qu'une pièce à jouer, elle est déjà choisie : les cases possibles se voient tout de suite
@@ -291,7 +316,7 @@
   // ---------- un enfant qui tape partout ne doit pas gagner ----------
   // Après une erreur expliquée, le plateau reste sourd un instant (le temps de lire ou d'écouter). Trois touchers pendant
   // ce temps-là, c'est du tapotage : « Doucement ! », et la manche repart de zéro. (Pas dans la vraie partie.)
-  function assourdir(ms) { if (J.defi.type !== 'partie') J.sourd = Date.now() + (ms || (age === '4' ? 1200 : 900)); }
+  function assourdir(ms) { if (!libre()) J.sourd = Date.now() + (ms || (age === '4' ? 1200 : 900)); }
   function sourd() {
     if (!J.sourd || Date.now() >= J.sourd) return false;
     if (++J.agite >= 3) doucement();
@@ -319,7 +344,7 @@
     var m = J.m, t = b.dataset.t;
     Array.prototype.forEach.call($('cartes').children, function (x) { x.classList.remove('appel', 'non'); });
     if (t === m.cible) {
-      b.classList.add('oui'); son.bon(); J.bloque = true;
+      b.classList.add('oui'); son.bon(); J.bloque = true; juger();
       var nom = D.NOMS[t]; parler(J.defi.titre, 'Oui, c’est ' + nom + ' !', 'bien'); dire('Oui ! C’est ' + nom + '.');
       plusTard(mancheSuivante, 1500);
     } else {
@@ -471,16 +496,18 @@
     var d = J.defi;
     effacerCalque();
     if (d.type === 'solo') return coupSolo(m);
-    if (d.type === 'partie') return coupPartie(m);
-    var verdict = D.juger(d.type, J.s, m), avant = poser(m);
+    if (libre()) return coupPartie(m);
+    var genre = typeCoup(), verdict = D.juger(genre, J.s, m, J.m), figure = genre === 'tactique' ? T.figure(J.s, m) : null, avant = poser(m);
+    if (verdict.ok && genre === 'mat2') { repondreMat(m); return; }
     if (verdict.ok) {
-      var texte = d.type === 'gratuit' ? 'Bien vu : personne ne protégeait cette pièce.' :
+      if (figure && figure.nom !== 'prise') figure.cibles.forEach(function (c, i) { if (i < 3) fleche(figure.par, c, true); });
+      var texte = genre === 'tactique' ? bravoFigure(figure, m, avant) : genre === 'special' ? special(m, true) || 'Bien joué !' : d.type === 'gratuit' ? 'Bien vu : personne ne protégeait cette pièce.' :
         d.type === 'echec' ? 'Échec au roi !' :
-        d.type === 'mat' ? 'Échec et mat ! Le roi noir ne peut plus se sauver.' :
+        genre === 'mat' ? 'Échec et mat ! Le roi noir ne peut plus se sauver.' :
         verdict.comment === 'fuite' ? 'Bien joué : ton roi s’est enfui.' : verdict.comment === 'capture' ? 'Bien joué : tu as capturé l’attaquant.' : 'Bien joué : ta pièce fait barrage.';
-      if (d.type === 'mat' || d.type === 'echec') son.echec();
+      if (genre === 'mat' || d.type === 'echec') son.echec();
       animer(m.a, 'joie');
-      mancheReussie(texte);
+      mancheReussie(texte, genre === 'tactique' ? 3400 : genre === 'special' ? 2600 : 0);
       return;
     }
     // pas le bon coup : on montre pourquoi, puis la pièce revient
@@ -490,7 +517,10 @@
     else if (verdict.raison === 'protegee') {
       fleche(verdict.par[0], m.a); anneau(verdict.par[0]);
       explication = 'Attention : cette pièce est protégée. ' + maj(D.NOMS[J.s.sq[verdict.par[0]].t]) + ' te capturerait juste après.';
-    } else if (verdict.raison === 'pasechec') explication = (d.type === 'mat' ? 'Pour un mat, il faut d’abord un échec. ' : 'Ce n’est pas un échec. ') + 'De là, ' + D.NOMS[m.promo || m.t] + ' n’attaque pas le roi noir. ' + D.REGLES[m.promo || m.t];
+    } else if (verdict.raison === 'special') explication = J.i ? 'Ce coup est permis, mais ce n’est pas la prise en passant. Ton pion avance d’une case en diagonale, derrière le pion noir qui vient de passer.' : 'Ce coup est permis, mais ce n’est pas le bon roque. Choisis ton roi, puis touche la case deux cases plus loin, du côté demandé.';
+    else if (verdict.raison === 'tactique') explication = pourquoiPas(avant, m);
+    else if (verdict.raison === 'mat2') explication = pasMatEnDeux();
+    else if (verdict.raison === 'pasechec') explication = (genre === 'mat' ? 'Pour un mat, il faut d’abord un échec. ' : 'Ce n’est pas un échec. ') + 'De là, ' + D.NOMS[m.promo || m.t] + ' n’attaque pas le roi noir. ' + D.REGLES[m.promo || m.t];
     else {
       var r = verdict.reponses, fuite = r.filter(function (c) { return c.t === 'K'; }), autre = r.filter(function (c) { return c.t !== 'K'; })[0];
       fuite.forEach(function (c) { caseEl(c.a).classList.add('fuite'); });
@@ -501,7 +531,38 @@
     plusTard(function () {
       J.s = avant; J.dernier = null; J.bloque = false; majPieces(); majCases(); effacerCalque();
       if (J.erreurs >= 3 && !J.indices) montrerIndice();
-    }, verdict.raison === 'pasechec' ? 4200 : 3000);
+    }, verdict.raison === 'pasechec' || verdict.raison === 'tactique' || verdict.raison === 'mat2' ? 4200 : 3000);
+  }
+
+  // ---------- les figures du troisième royaume ----------
+  function avecNoir(t) { return { K: 'le roi noir', Q: 'la dame noire', R: 'la tour noire', B: 'le fou noir', N: 'le cavalier noir', P: 'le pion noir' }[t]; }
+  function points(n) { return n + (n > 1 ? ' points' : ' point'); }
+  function bravoFigure(f, m, avant) {
+    var t = J.defi.theme, c = f && f.cibles.map(function (i) { return avecNoir(J.s.sq[i].t); });
+    if (t === 'prise' || !f) return 'Bien compté ! ' + maj(avecNoir((avant.sq[m.a] || { t: 'P' }).t)) + ' valait ' + points(T.V[(avant.sq[m.a] || { t: 'P' }).t]) + ', et les noirs ne peuvent pas te reprendre autant.';
+    if (t === 'fourchette') return 'Fourchette ! ' + maj(D.TON[m.t]) + ' attaque ' + c.slice(0, 2).join(' et ') + ' en même temps.';
+    if (t === 'clouage') return 'Clouage ! ' + maj(c[0]) + ' ne peut plus bouger sans laisser prendre ' + c[1] + '.';
+    if (t === 'enfilade') return 'Enfilade ! ' + maj(c[0]) + ' doit s’écarter, et tu prendras ' + c[1] + '.';
+    return 'À la découverte ! ' + maj(D.TON[m.t]) + ' s’en va, et ' + D.TON[J.s.sq[f.par].t] + ' attaque ' + c[0] + '.';
+  }
+  function pourquoiPas(avant, m) {      // J.s : la position après le coup essayé ; on montre la meilleure réponse des noirs
+    var r = T.reponse(J.s, 0), c = r.coup, gain = r.reste - T.bilan(avant); if (!c) return 'Ce n’est pas le coup cherché ici.';
+    fleche(c.de, c.a);
+    if (c.a === m.a) return maj(avecNoir(c.t)) + ' capture ' + D.TON[m.t] + ' juste après.' + (gain < 0 ? ' Tu perds au change.' : ' Il y a mieux.');
+    if (c.prise) return 'Les noirs répondent en capturant ' + D.TON[(J.s.sq[c.a] || { t: 'P' }).t] + '. Cherche un coup plus fort.';
+    return gain >= 1 ? 'Ce coup rapporte un peu, mais un autre rapporte plus. Cherche encore !' : 'Ce coup ne gagne rien : les noirs ont le temps de se sauver. Cherche une menace plus forte.';
+  }
+  function pasMatEnDeux() {      // la réponse des noirs après laquelle il n'y a plus de mat
+    var l = E.coups(J.s).filter(function (c) { return !T.peutMater(E.jouer(J.s, c)).length; }), c = l.filter(function (x) { return x.t === 'K'; })[0] || l[0];
+    if (!c) return 'Les noirs n’ont plus aucun coup, et leur roi n’est pas en échec : ce serait un pat, partie nulle !';
+    fleche(c.de, c.a); return 'Les noirs répondraient ainsi, et tu ne pourrais plus faire mat au coup suivant. Cherche un coup qui ne laisse aucune sortie.';
+  }
+  function repondreMat(m) {
+    J.bloque = true; son.bon(); animer(m.a, 'joie'); parler(J.defi.titre, 'Bien vu ! Les noirs répondent…', 'bien');
+    plusTard(function () {
+      var r = E.coups(J.s); poser(r[Math.floor(Math.random() * r.length)]); J.m.temps = 1; J.bloque = false; J.conseil = false; majCompteurs();
+      parler(J.defi.titre, 'Et maintenant, échec et mat !');
+    }, 1500);
   }
   function maj(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 
@@ -555,16 +616,17 @@
   }
 
   // ---------- la partie contre l'adversaire ----------
-  var NIVEAUX = { 1: 'Le page', 2: 'L’écuyer', 3: 'Le chevalier' };
-  function majNiveaux() { Array.prototype.forEach.call($('niveaux').children, function (b) { b.setAttribute('aria-pressed', String(+b.dataset.niveau === memo.niveau)); }); }
+  var NIVEAUX = { 1: 'Le page', 2: 'L’écuyer', 3: 'Le chevalier', 4: 'La grande maîtresse' };
+  function penser(niveau, hasard) { return niveau > 3 ? T.penser(J.s, hasard) : E.penser(J.s, niveau, hasard); }
+  function majNiveaux() { if (J) Array.prototype.forEach.call($('niveaux').children, function (b) { var n = +b.dataset.niveau, mini = J.defi.mini || 1; b.hidden = n < mini || n > 3 && mini < 2; }); Array.prototype.forEach.call($('niveaux').children, function (b) { b.setAttribute('aria-pressed', String(+b.dataset.niveau === memo.niveau)); }); }
   $('niveaux').addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b) return;
     memo.niveau = +b.dataset.niveau; garder(); majNiveaux(); son.touche();
     if (J && J.defi.type === 'partie' && !J.fini && J.s.tour === 'w') parler(J.defi.titre, NIVEAUX[memo.niveau] + ' joue les noirs. À toi !');
   });
   function etatPartie() {
-    if (!J.histo.length && J.s.tour === 'w') return 'Tu joues les blancs contre ' + NIVEAUX[memo.niveau].toLowerCase() + '. Choisis sa force, puis joue ton premier coup !';
-    if (J.s.tour === 'b') return 'L’adversaire réfléchit…';
+    if (J.defi.type === 'partie' && !J.histo.length && J.s.tour === 'w') return 'Tu joues les blancs contre ' + NIVEAUX[memo.niveau].toLowerCase() + '. Choisis sa force, puis joue ton premier coup !';
+    if (J.s.tour === 'b') return J.defi.type === 'finale' ? 'Le roi noir cherche une sortie…' : 'L’adversaire réfléchit…';
     return E.enEchec(J.s, 'w') ? 'Échec ! Ton roi est attaqué : sauve-le.' : 'À toi de jouer !';
   }
   function finPartie() {
@@ -575,7 +637,10 @@
     var gagne = st === 'mat' && J.s.tour === 'b', perdu = st === 'mat' && J.s.tour === 'w';
     if (gagne || perdu) son.echec();
     plusTard(function () {
-      if (gagne) reussi('Échec et mat !', 'Tu as gagné la partie contre ' + NIVEAUX[memo.niveau].toLowerCase() + '. Le royaume est fier de toi !');
+      if (J.defi.type === 'finale') {
+        if (gagne) { juger(); reussi('Échec et mat !', 'Tu as enfermé le roi noir en ' + (J.histo.length) + ' coups.'); }
+        else { J.erreurs++; carton(st === 'pat' ? 'Pat !' : 'Partie nulle…', st === 'pat' ? 'Le roi noir n’est pas en échec, mais il ne peut plus bouger : personne ne gagne. Laisse-lui toujours une case.' : st === 'nulle' ? 'Le roi noir a pris ta dernière pièce : il n’y a plus de quoi faire mat.' : 'La partie tourne en rond : personne ne gagne. Demande un indice quand tu ne sais plus avancer.', true, null, J.defi.retiens); }
+      } else if (gagne) reussi('Échec et mat !', 'Tu as gagné la partie contre ' + NIVEAUX[memo.niveau].toLowerCase() + '. Le royaume est fier de toi !');
       else if (perdu) carton('Échec et mat…', 'Cette fois, ton roi est pris au piège. Chaque partie rend plus fort : tu prends ta revanche ?', true, null,
         'Avant chaque coup, regarde ce que l’adversaire vient de jouer : quelle pièce attaque-t-il ? Ton roi est-il à l’abri ?');
       else reussi('Match nul !', st === 'pat' ? 'C’est un pat : le joueur qui doit jouer n’a plus aucun coup permis, mais son roi n’est pas en échec. Personne ne gagne.' :
@@ -609,7 +674,7 @@
     if (finPartie()) return;
     J.bloque = true; parler(J.defi.titre, (special(m, true) ? special(m, true) + ' ' : '') + etatPartie());
     plusTard(function () {
-      reflechir(E.penser(J.s, memo.niveau), function (pensee) {
+      reflechir(J.defi.type === 'finale' ? { avancer: function () { this.coup = T.fuir(J.s); return true; } } : penser(memo.niveau), function (pensee) {
         var r = pensee.coup;
         poser(r); noterPosition(); majCompteurs();
         if (finPartie()) return;
@@ -620,7 +685,7 @@
     }, 650);
   }
   $('annuler').addEventListener('click', function () {
-    if (!J || J.defi.type !== 'partie' || J.bloque || !J.histo.length) return;
+    if (!J || !libre() || J.bloque || !J.histo.length) return;
     var h = J.histo.pop(); J.s = h.s; J.dernier = h.dernier; J.rep = h.rep; J.sel = -1; J.pense = null;
     effacerCalque(); majPieces(); majCases(); majCompteurs(); son.pose(); parler(J.defi.titre, 'D’accord, on reprend ce coup. À toi !');
   });
@@ -658,15 +723,16 @@
     if (d.type === 'solo') reflechir(D.chercheur(d, J.s, J.reste, 60000), function (r) {
       if (r.chemin) montre(r.chemin[0]); else if (J.s === pos && !J.bloque) aideTexte('D’ici, le chemin est trop long. Appuie sur Recommencer.', true);
     });
-    else if (d.type === 'partie') { if (J.s.tour === 'w') reflechir(E.penser(J.s, 3, function () { return 0; }), function (r) { montre(r.coup); }); }
-    else montre(E.coups(J.s).filter(function (c) { return D.juger(d.type, J.s, c).ok; })[0]);
+    else if (d.type === 'finale') montre(T.chasser(J.s, J.rep));
+    else if (d.type === 'partie') { if (J.s.tour === 'w') reflechir(penser(d.mini ? 4 : 3, function () { return 0; }), function (r) { montre(r.coup); }); }
+    else montre(E.coups(J.s).filter(function (c) { return D.juger(typeCoup(), J.s, c, J.m).ok; })[0]);
   }
   $('indice').addEventListener('click', function () { audio(); montrerIndice(true); });
   $('recommencer').addEventListener('click', function () { if (!J || tropTot()) return; audio(); $('voile').hidden = true; chargerManche(false); son.pose(); });
 
   // ---------- réussir ----------
   function mancheReussie(texte, delai) {
-    J.bloque = true; son.bon();
+    J.bloque = true; son.bon(); juger();
     parler(J.defi.titre, texte, 'bien');
     plusTard(mancheSuivante, delai || 1700);
   }
@@ -683,14 +749,14 @@
   var FELICITE = ['Bravo !', 'Super !', 'Magnifique !', 'Bien joué !', 'Formidable !'];
   function reussi(titre, texte) {
     var i = J.i, d = J.defi, dernier = i === D[age].length - 1, adresse = '';
-    J.fini = true;
+    J.fini = true; if (d.type === 'solo') juger();
     memo.fait[age][i] = 1;
     // une étape entière réussie : un paquet de cartes, une seule fois
     D.etapes[age].forEach(function (e, k) {
       if (i < e.de || i > e.a || memo.etapes[age + '-' + k]) return;
       for (var j = e.de; j <= e.a; j++) if (!memo.fait[age][j]) return;
       memo.etapes[age + '-' + k] = 1;
-      try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(age, 'echecs-' + age + '-etape-' + (k + 1)) || ''; } catch (err) { adresse = ''; }
+      try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(age === '4' ? '4' : '7', 'echecs-' + age + '-etape-' + (k + 1)) || ''; } catch (err) { adresse = ''; }
     });
     garder();
     if (!titre) {
@@ -700,6 +766,9 @@
         d.type === 'solo' && d.but === 'promotion' ? 'Ton pion a traversé tout le plateau : il est promu !' :
         d.type === 'solo' ? 'Tout est capturé en ' + J.coups + ' coups.' :
         d.type === 'mat' ? 'Échec et mat en un seul coup !' :
+        d.type === 'mat2' ? 'Échec et mat en deux coups, sans laisser une seule sortie !' :
+        d.type === 'special' ? 'Tu connais un coup spécial de plus.' :
+        d.type === 'tactique' ? 'Trois positions, trois fois le coup le plus fort !' :
         d.type === 'danger' ? 'Tu sais voir quand une pièce est en danger.' :
         d.type === 'gratuit' ? 'Tu sais reconnaître une pièce protégée.' :
         d.type === 'echec' ? 'Tu sais mettre le roi en échec.' : 'Tu sais sauver ton roi de trois façons.';
@@ -734,12 +803,13 @@
   $('redire').addEventListener('click', function () { 
     audio();
     var bulle = $('texte').textContent;
-    dire(!J ? texteEcran() : !$('voile').hidden ? texteCarton : !$('promo').hidden ? 'Choisis ce que devient ton pion.' : J.defi.type === 'partie' || J.bloque ? bulle : consigne().voix + ($('bulle').className ? ' ' + bulle : ''));
+    dire(!J ? texteEcran() : !$('voile').hidden ? texteCarton : !$('promo').hidden ? 'Choisis ce que devient ton pion.' : libre() || J.bloque ? bulle : consigne().voix + ($('bulle').className ? ' ' + bulle : ''));
   });
   $('maison').addEventListener('click', function () { allerCarte(); });
   $('changer').addEventListener('click', function () { if (!tropTot()) reculer('carte', function () { montrer('accueil'); }); });
   $('etapes').addEventListener('click', function (ev) { var b = ev.target.closest('.pas'); if (b && !b.disabled && !tropTot()) { audio(); lancer(+b.dataset.defi, 'entre'); } });
-  Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { if (tropTot()) return; audio(); son.touche(); choisirAge(b.dataset.age); }); });
+  Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { if (tropTot()) return; audio(); son.touche(); choisirAge(choisirPorte(+b.dataset.age)); }); });
+  [['plusFacile', -1], ['plusDifficile', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(+age) + x[1]]; if (!s || tropTot()) return; audio(); son.touche(); age = String(s); document.body.dataset.age = age; dessinerCarte(); montrer('carte'); noter({ ecran: 'carte', age: age }, true); }); });
   document.querySelector('[data-portrait="4"]').innerHTML = P.svg('R', 'w') + P.svg('K', 'w') + P.svg('B', 'w');
   document.querySelector('[data-portrait="7"]').innerHTML = P.svg('N', 'w') + P.svg('Q', 'b') + P.svg('P', 'w');
   window.addEventListener('pagehide', taire);
@@ -755,5 +825,5 @@
   // pour les essais automatiques : lire l'état du jeu sans rien changer
   window.RoyaumeEchecs = { etat: function () { return J; }, age: function () { return age; }, memo: function () { return memo; },
     // poser une position (notation FEN) pendant la grande partie, pour essayer une fin de partie précise
-    position: function (fen) { if (!J || J.defi.type !== 'partie') return; chargerManche(false); J.s = J.depart = J.debut = E.depuisFEN(fen); dessinerPlateau(); majCases(); majCompteurs(); redire(false); } };
+    position: function (fen) { if (!J || !libre()) return; chargerManche(false); J.s = J.depart = J.debut = E.depuisFEN(fen); dessinerPlateau(); majCases(); majCompteurs(); redire(false); } };
 })();

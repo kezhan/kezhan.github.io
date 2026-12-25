@@ -1,7 +1,7 @@
 // node verifier.js : teste le moteur (nombres de coups connus) puis vérifie que chaque défi est résoluble, et que les
 // mauvaises réponses existent bien (sinon le défi n'apprend rien). Sort avec un code d'erreur au moindre écart.
 'use strict';
-var E = require('./moteur.js'), D = require('./defis.js');
+var E = require('./moteur.js'), D = require('./grands.js'), T = require('./tactique.js'), P = require('./problemes.js');
 var erreurs = 0;
 function dire(ok, texte) { if (!ok) erreurs++; console.log((ok ? '  ok  ' : ' RATÉ ') + texte); }
 function nom(s, i) { return 'abcdefgh'.charAt(i % s.w) + (s.h - Math.floor(i / s.w)); }
@@ -141,6 +141,40 @@ console.log('=== moteur : nombre de positions (perft) ===');
     });
   });
 });
+
+console.log('\n=== le troisième royaume ===');
+(function () {
+  function coupsDe(s, l) { return l.map(function (c) { return E.coups(s, c[0]).filter(function (m) { return m.a === c[1]; })[0]; }); }
+  function saine(s) { var kw = E.roi(s, 'w'), kb = E.roi(s, 'b'), n = { w: 0, b: 0, pw: 0, pb: 0, k: 0 }; s.sq.forEach(function (p, i) { if (!p) return; n[p.c]++; if (p.t === 'P') { n['p' + p.c]++; if (i < 8 || i > 55) n.k = 9; } if (p.t === 'K') n.k++; });
+    return n.k === 2 && n.w <= 16 && n.b <= 16 && n.pw <= 8 && n.pb <= 8 && Math.max(Math.abs(kw % 8 - kb % 8), Math.abs((kw >> 3) - (kb >> 3))) > 1 && !E.enEchec(s, 'b'); }
+  var i = 0, couverts = {}; D.etapes[9].forEach(function (e) { for (var k = e.de; k <= e.a; k++) couverts[k] = (couverts[k] || 0) + 1; });
+  dire(D[9].every(function (d, k) { return couverts[k] === 1 && d.retiens.length > 20 && (d.texte || d.manches[0].texte).length > 20; }), D[9].length + ' défis, chacun dans une étape et une seule, avec sa consigne et sa phrase à retenir');
+  D[9].forEach(function (d) {
+    i++; var titre = 'défi ' + i + ' (' + d.titre + ')', rates = [];
+    if (d.type === 'special') { d.manches.forEach(function (m, k) { m.positions.forEach(function (l) {
+      var x = D.lire(l), s = E.depuisFEN(x.fen), c = coupsDe(s, x.coups), genre = i === 1 ? 'roque' : 'ep', tous = E.coups(s).filter(function (z) { return z[genre]; });
+      var bon = saine(s) && !E.enEchec(s, 'w') && c.every(function (z) { return z && z[genre]; }); if (i === 1) bon = bon && (k === 0 ? c[0].roque === 'K' : k === 1 ? c[0].roque === 'Q' : tous.length === 1); else bon = bon && tous.length === c.length;
+      if (!bon) rates.push(l); }); }); dire(!rates.length, titre + ' : positions possibles, le coup spécial est permis' + rates.join(' | ')); return; }
+    if (d.type === 'finale') { var pire = 0, lent = 0, vue = function (p) { var c = E.cle(p); vues[c] = (vues[c] || 0) + 1; return vues[c] >= 3 ? 'répétition' : ''; }; for (var n = 0; n < 25; n++) {
+      var s = E.depuisFEN(T.finale(d.pieces, Math.random)), vues = {}, coups = 0, st = ''; while (!st && coups < 50) { s = E.jouer(s, T.chasser(s, vues)); coups++; st = E.statut(s) || vue(s); if (!st) { s = E.jouer(s, T.fuir(s)); st = E.statut(s) || vue(s); } }
+      if (st !== 'mat') rates.push(st || 'trop long'); pire = Math.max(pire, coups); lent += coups; } dire(!rates.length, titre + ' : en suivant les indices, mat à chaque fois (25 finales, ' + (lent / 25).toFixed(1) + ' coups en moyenne, ' + pire + ' au plus) ' + rates.join()); return; }
+    if (!d.pool) return;
+    var l = P[d.pool]; dire(l.length >= d.fois * 8 && new Set(l).size === l.length, titre + ' : ' + l.length + ' positions différentes');
+    l.forEach(function (ligne) { [0, 1].forEach(function (r) {
+      var x = D.lire(ligne); if (r) x = D.retourner(x); var s = E.depuisFEN(x.fen), m = coupsDe(s, x.coups)[0], tous = E.coups(s), mats = T.peutMater(s), bon = saine(s) && !E.enEchec(s, 'w') && !!m && x.coups.length === 1;
+      if (bon && d.type === 'mat') bon = mats.length === 1 && mats[0].de === m.de && mats[0].a === m.a;
+      else if (bon && d.type === 'mat2') bon = !mats.length && tous.every(function (c) { return T.mateEnDeux(s, c) === (c === m || c.de === m.de && c.a === m.a); });
+      else if (bon) bon = r ? T.figure(s, m) === null === (d.theme === 'prise') && T.gain(s, m, 2) >= 2 : T.seulBon(d.theme, s, m);
+      if (!bon) rates.push(ligne);
+    }); });
+    dire(!rates.length, titre + ' : chaque position a un seul bon coup, et c’est bien celui de la leçon ' + rates.slice(0, 3).join(' | '));
+    var c = {}; for (n = 0; n < 200; n++) c[D.tirer(d)[0].fen] = 1; dire(Object.keys(c).length >= 12, titre + ' : ' + Object.keys(c).length + ' premières positions au tirage');
+  });
+  // la grande maîtresse est plus forte que le chevalier
+  var points = 0; for (var g = 0; g < 4; g++) { var s = E.depuisFEN(E.DEPART), n = 0, st = '', elle = g % 2 ? 'b' : 'w'; while (!(st = E.statut(s)) && n++ < 160) { var r; if (s.tour === elle) { r = T.penser(s); r.avancer(0); } else { r = E.penser(s, 3); r.avancer(0); } s = E.jouer(s, r.coup); }
+    points += st === 'mat' ? (s.tour === elle ? 0 : 1) : (T.bilan(s) * (s.tour === elle ? 1 : -1) > 2 ? 0.8 : 0.5); }
+  dire(points > 2, 'la grande maîtresse contre le chevalier : ' + points + ' points sur 4 parties');
+})();
 
 console.log(erreurs ? '\n' + erreurs + ' PROBLÈME(S)' : '\nTout est bon.');
 process.exit(erreurs ? 1 : 0);

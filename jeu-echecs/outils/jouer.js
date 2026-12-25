@@ -24,6 +24,7 @@ var RACINE = path.resolve(option('racine') || path.join(__dirname, '..', '..'));
 var SCENE = option('scene'), CAPTURES = option('captures'), VITE = !!option('vite');
 var SEUL = !!option('perf-seule'), PERF = !!option('perf') || SEUL;
 var TAILLES = [[1180, 820], [820, 1180], [1024, 768], [844, 390], [390, 844]];
+var AGE = +option('age') || 0;
 var MIN = 44, CLE = 'echecs-royaume';
 
 var echecs = [], faits = 0;
@@ -100,12 +101,14 @@ function situation(page, o) {
     } else if (d.type === 'solo') {
       var sol = D.resoudre(d, J.s, J.reste, 400000), max = J.max || d.max;
       if (!sol || (max && J.coups + sol.length > max)) r.recommencer = true; else r.coup = { de: sol[0].de, a: sol[0].a };
+    } else if (d.type === 'finale') {
+      if (J.s.tour === 'w') { var z = window.Tactique.chasser(J.s, J.rep); r.coup = { de: z.de, a: z.a }; }
     } else if (d.type === 'partie') {
       if (J.s.tour === 'w') { var c = E.choisir(J.s, o && o.faible ? 1 : 3, function () { return 0; }); r.coup = { de: c.de, a: c.a, promo: c.promo }; }
     } else {
-      var tous = E.coups(J.s), bons = tous.filter(function (c) { return D.juger(d.type, J.s, c).ok; });
+      var tous = E.coups(J.s), T = window.Tactique, genre = d.type === 'mat2' && m.temps ? 'mat' : d.type, bons = tous.filter(function (c) { return D.juger(genre, J.s, c, m).ok; });
       r.coup = { de: bons[0].de, a: bons[0].a };
-      var faux = tous.filter(function (c) { return !D.juger(d.type, J.s, c).ok; })[0];
+      var faux = tous.filter(function (c) { return !D.juger(genre, J.s, c, m).ok; })[0]; r.cle = d.type + J.manche + (m.temps || 0);
       if (faux) r.faux = { de: faux.de, a: faux.a };
     }
     // un coup interdit, pour voir l'aide : une case où la pièce choisie ne peut pas aller
@@ -138,7 +141,7 @@ function attendreLibre(page, ms) {      // le jeu attend un geste (ou montre un 
     var J = window.RoyaumeEchecs.etat();
     if (!J) return true;
     if (!document.getElementById('voile').hidden || !document.getElementById('promo').hidden) return true;
-    return !J.bloque && !J.fini && (!J.s || J.defi.type !== 'partie' || J.s.tour === 'w');
+    return !J.bloque && !J.fini && (!J.s || J.defi.type !== 'partie' && J.defi.type !== 'finale' || J.s.tour === 'w');
   }, null, { timeout: ms || 15000 });
 }
 // joue le défi ouvert jusqu'au carton « bravo ». chaque(x, quand) : pour mesurer et photographier. o.erreur : une erreur exprès par manche.
@@ -155,6 +158,7 @@ async function jouerDefi(j, o) {
     if (x.promo) { await toucher(j, '#promoChoix button' + (o.promo ? '[aria-label="' + o.promo + '"]' : '')); await pause(page, 60); continue; }
     if (x.bloque || x.fini) { await pause(page, 60); continue; }
     var cle = x.type + ':' + x.manche;
+    if (o.erreur && x.faux && /^(tactique|special|mat2)/.test(x.cle) && !vu['f' + x.cle]) { vu['f' + x.cle] = 1; await jouerCoup(j, x.faux, x.sel); await pause(page, 300); if (o.chaque) await o.chaque(x, 'aide'); await pause(page, 3900); continue; }
     if (o.chaque && !vu[cle]) { vu[cle] = 1; await o.chaque(x, 'debut'); }
     if (o.erreur && !vu['e' + cle]) {
       vu['e' + cle] = 1;
@@ -253,9 +257,11 @@ async function parcours(nav, base, taille, o) {
   var page = j.page;
   await pause(page, 600);
   await controler(j, nomT + ' accueil');
-  for (var a = 0; a < 2; a++) {
-    var age = a ? 7 : 4;
-    await toucher(j, '.age[data-age="' + age + '"]');
+  for (var a = 0; a < 3; a++) {
+    var age = [4, 7, 9][a]; if (AGE && AGE !== age) continue;
+    if (AGE === 9) await page.evaluate(function () { var m = { son: true, fait: { 4: {}, 7: {}, 9: {} }, etapes: {}, niveau: 1 }; window.Defis[7].forEach(function (_, i) { m.fait[7][i] = 1; }); window.RoyaumeEchecs.memo().fait[7] = m.fait[7]; });
+    await toucher(j, '.age[data-age="' + Math.min(age, 7) + '"]');
+    if (age === 9) { await pause(page, 500); await toucher(j, '#plusDifficile'); await page.waitForFunction(function () { return document.body.dataset.age === '9'; }); }
     await page.waitForFunction(function () { return document.body.dataset.ecran === 'carte'; });
     await pause(page, 600);
     await controler(j, nomT + ' ' + age + 'ans carte vide');
@@ -282,7 +288,8 @@ async function parcours(nav, base, taille, o) {
     await pause(page, 600);
     await controler(j, nomT + ' ' + age + 'ans carte pleine');
     var etapes = await page.evaluate(function (a) { return window.Defis.etapes[a].length; }, age);
-    var alb = await page.evaluate(function (a) { return JSON.parse(localStorage.getItem('cartes-album-' + a) || '{}'); }, age);
+    var alb = await page.evaluate(function (a) { return JSON.parse(localStorage.getItem('cartes-album-' + Math.min(a, 7)) || '{}'); }, age);
+    if (age === 9 && !AGE) etapes += await page.evaluate(function () { return window.Defis.etapes[7].length; });
     ok(alb.paquets === etapes, nomT + ' ' + age + ' ans : un paquet de cartes par étape dans l’album (' + alb.paquets + ' / ' + etapes + ')');
     ok(await page.locator('.pas.fait').count() === n, nomT + ' ' + age + ' ans : tous les défis sont cochés sur le chemin');
     await toucher(j, '#changer');
@@ -308,7 +315,7 @@ async function ouvrirDefi(j, age, i) {      // par l'écran : l'âge, puis le ro
   await page.waitForFunction(function (i) { var J = window.RoyaumeEchecs.etat(); return J && J.i === i; }, i);
   await pause(page, 400);
 }
-var TOUT = { son: true, fait: { 4: tousFaits(12), 7: tousFaits(17) }, etapes: {}, niveau: 1 };
+var TOUT = { son: true, fait: { 4: tousFaits(12), 7: tousFaits(17), 9: tousFaits(15) }, etapes: {}, niveau: 1 };
 function graine(g) { return function () { g = (g * 1103515245 + 12345) & 0x7fffffff; return g / 0x7fffffff; }; }
 
 var SCENES = [];
@@ -417,7 +424,7 @@ scene('deux doigts', async function (nav, base) {
     var x = await jouerDefi(j); await pause(page, 300);
     var m = await memoLu(page);
     ok(x.bravo && m && m.fait && m.fait[4] && m.fait[4][0] === 1, 'sauvegarde abîmée (' + c[0] + ') : le défi 1 se joue et se note');
-    ok(m && typeof m.son === 'boolean' && [1, 2, 3].indexOf(m.niveau) >= 0 && m.etapes && typeof m.etapes === 'object' && !Array.isArray(m.fait[4]) && m.fait[7] && typeof m.fait[7] === 'object',
+    ok(m && typeof m.son === 'boolean' && [1, 2, 3, 4].indexOf(m.niveau) >= 0 && m.etapes && typeof m.etapes === 'object' && !Array.isArray(m.fait[4]) && m.fait[7] && typeof m.fait[7] === 'object',
       'sauvegarde abîmée (' + c[0] + ') : la sauvegarde est remise d’aplomb : ' + JSON.stringify(m).slice(0, 120));
     await toucher(j, '#versCarte'); await pause(page, 200);
     await ouvrirDefi(j, 7, 0);

@@ -325,3 +325,9 @@ body[data-age="4"] #bulle span { font-size: 1.25rem; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* le chemin : le titre et les boutons « plus facile », « plus difficile » sur la même ligne */
+.tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 14px; margin-bottom: 10px; } .tete h2 { margin: 0; }
+.tete button { min-height: 44px; padding: 0 16px; border-radius: 22px; background: #fff; border: 3px solid var(--encre); font-weight: 800; font-size: 1rem; }
+body[data-age="9"] #etapes { gap: 7px; } body[data-age="9"] .etape { padding-top: 4px; padding-bottom: 5px; } body[data-age="9"] #carte .choix { margin-top: 8px; } body[data-age="9"] #carte .choix button { min-height: 46px; }
+@media (max-width: 500px) { body[data-age="9"] .pas { width: 44px; height: 44px; font-size: 1.15rem; } body[data-age="9"] .etape { flex-wrap: nowrap; gap: 8px; } body[data-age="9"] .etape h3 { flex: 1 1 0; width: auto; min-width: 0; font-size: 1.05rem; } body[data-age="9"] .etape ol { flex: none; width: auto; gap: 6px; } }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le royaume des échecs</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Apprendre les échecs pièce par pièce, pour les 4 et 7 ans : la tour, le fou, le roi, le cavalier, le pion, l’échec, le mat en un coup, et une vraie partie pour finir.">
+<meta name="description" content="Apprendre les échecs pièce par pièce, du premier pas de la tour jusqu’aux fourchettes, aux mats en deux coups et aux finales, avec de vraies parties.">
 <meta name="theme-color" content="#bfe3f5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,9 +58,9 @@
   </section>
 
   <section id="carte" class="panneau" hidden>
-    <h2>Le chemin du royaume</h2>
+    <div class="tete"><h2>Le chemin du royaume</h2><button type="button" id="plusFacile" hidden>Plus facile</button><button type="button" id="plusDifficile" hidden>Plus difficile</button></div>
     <ol id="etapes"></ol>
-    <div class="choix"><button type="button" id="changer">Changer d’âge</button></div>
+    <div class="choix"><button type="button" id="changer">Accueil</button></div>
   </section>
 
   <section id="jeu" hidden>
@@ -78,6 +78,7 @@
         <button type="button" data-niveau="1">Page<small>facile</small></button>
         <button type="button" data-niveau="2">Écuyer<small>moyen</small></button>
         <button type="button" data-niveau="3">Chevalier<small>fort</small></button>
+        <button type="button" data-niveau="4" hidden>Maîtresse<small>très forte</small></button>
       </div>
       <div id="actions">
         <button type="button" id="indice" aria-label="Un indice"><span class="pic">?</span><span class="mot">Indice</span></button>
@@ -115,6 +116,9 @@
 <script src="../cartes/paquet.js"></script>
 <script src="moteur.js"></script>
 <script src="defis.js"></script>
+<script src="tactique.js"></script>
+<script src="problemes.js"></script>
+<script src="grands.js"></script>
 <script src="pieces.js"></script>
 <script src="jeu.js"></script>
 </body>
