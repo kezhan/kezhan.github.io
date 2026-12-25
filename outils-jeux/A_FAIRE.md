@@ -29,7 +29,7 @@ Trois créatures menées jusqu'au bout d'abord (Léiwchen, Bärli, Plumix), vues
 - [x] Petits mouvements vivants au repos : respiration, clignements, oreilles, queue, regard qui suit, reniflement, étirement ; propres à chaque famille
 - [x] Mêmes détails pour les Ombres et les six chefs ; le Roi, le Vizir, l'Esprit, le Gardien et Néantik ont chacun leur matière (`MATIERES` dans `js/jeu3d/pelage3d.js`)
 - [x] Le dragon chinois (`creatures_long.py`) comme septième compagnon d'Académia, avec ses quatre formes
-- [ ] Une quatrième forme pour les six autres familles (faites : Sonneléiw, Plumoon, Dodécamat, Sternbär ; restent cavalin, poussik). Recette : `creatures_<famille>.py` part de la 3e forme, puis `dessins.js`, noms et attaque dans `js/compagnons.js`, places dans `accessoires3d.js`
+- [x] 25 décembre : une quatrième forme (niveau 45) pour les six autres familles : Dodécamat, Plumoon, Sternbär, Sonneléiw, Pégastral, Saisonor ; chacune apprend un mot ou une notion en évoluant
 - [ ] Ensuite, refaire tous les dessins 2D à poil : le poil 3D ne laisse plus passer le fond
 
 ## 3. L'école des langues

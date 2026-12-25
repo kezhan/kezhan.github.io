@@ -21,9 +21,9 @@ const FAMILLES = {
              couleurs: ["#F4EBD9", "#2B2B3A", "#C9A227"], attaques: ["Saut en L", "Tour de garde", "Échec et mat"],
              nouvelles: ["Fourchette", "Grand roque", "Mat du berger"],
              desc: "Un petit poney-pion, rapide et espiègle."},
-  poussik:  {matiere: "sciences", noms: ["Poussik", "Floradrag", "Sylvanor"], element: "nature",
+  poussik:  {matiere: "sciences", noms: ["Poussik", "Floradrag", "Sylvanor", "Saisonor"], element: "nature",
              couleurs: ["#5CCB6B", "#2F8F45", "#FF8FB8"], attaques: ["Graine éclair", "Souffle de feuilles", "Forêt éternelle"],
-             nouvelles: ["Feuilles lumineuses", "Racines géantes"],
+             nouvelles: ["Feuilles lumineuses", "Racines géantes", "Ronde des saisons"],
              desc: "Une pousse sautillante qui deviendra dragon des bois."},
   // il n'habite aucune maison : son œuf éclot quand l'équipe compte trois amis (js/dragon.js), et il a quatre formes
   long:     {matiere: null, noms: ["Xiaolong", "Yulong", "Feilong", "Tianlong"], element: "eau",
@@ -49,7 +49,8 @@ const NOMS_DITS = {leiwchen4: "Sonneléiw, c'est le lion du soleil, en luxembour
   plumix4: "Dans Plumoon, il y a « moon » : la lune, en anglais.",
   matty4: "Dans Dodécamat, il y a « dodéca » : douze ! Le dodécaèdre a douze faces.",
   barli4: "Dans Sternbär, il y a « Stern » : l'étoile, en allemand. Il porte la Grande Ourse !",
-  cavalin4: "Dans Pégastral, il y a Pégase, le cheval ailé des anciens Grecs."};
+  cavalin4: "Dans Pégastral, il y a Pégase, le cheval ailé des anciens Grecs.",
+  poussik4: "Saisonor porte les quatre saisons : les fleurs du printemps, les feuilles de l'été, le roux de l'automne et la neige de l'hiver."};
 const pvMax = c => 24 + 4 * c.niveau;
 const force = c => 6 + c.niveau;
 // XP needed to go from level n to n+1: quick at first, slower later
