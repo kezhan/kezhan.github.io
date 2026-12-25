@@ -310,6 +310,8 @@ h2 { margin: 4px 0 6px; font-size: clamp(20px, 3vw, 30px); color: var(--nuit); l
   .grille.lecon { gap: 6px; } .grille.lecon .carte { min-height: 44px; padding: 1px 28px 1px 10px; border-width: 2px; border-radius: 12px; box-shadow: 0 3px 0 rgba(58, 47, 82, .25); }
   .grille.lecon b { font-size: 16px; } .grille.lecon span { font-size: 14px; line-height: 1.15; }
 }
+/* téléphone couché : le diplôme tient sans défiler, même avec une phrase de plus après des erreurs */
+@media (orientation: landscape) and (max-height: 400px) { #fin { padding: 3px 12px calc(3px + var(--bas)); } .diplome { padding: 5px 18px 6px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .stim .hp::before { display: none; }
