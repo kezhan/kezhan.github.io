@@ -12,6 +12,7 @@ var TAILLES = [[1180, 820], [820, 1180], [1024, 768], [844, 390], [390, 844]];
 var args = process.argv.slice(2), dossier = args.filter(function (a) { return a[0] !== '-'; })[0] || '';
 var uneTaille = (args.filter(function (a) { return /^--taille=/.test(a); })[0] || '').slice(9);
 if (uneTaille) TAILLES = [uneTaille.split('x').map(Number)]; else if (args.indexOf('--vite') >= 0) TAILLES = [TAILLES[0]];
+var AGES = (args.filter(function (a) { return /^--age=/.test(a); })[0] || '--age=4,7,9').slice(6).split(',').map(Number);   // --age=9 : la troisième série seulement
 var soucis = [];
 function souci(t) { if (soucis.indexOf(t) < 0) { soucis.push(t); console.error('  !! ' + t); } }
 function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -104,9 +105,15 @@ async function tour(p, ou, fauter, vues) {
     if (fauter) { suite[0] = 1; suite[1] = 0; }
     for (var essai = 0; essai < 2; essai++) {
       for (k = 0; k < suite.length; k++) { if (await p.locator('#reponses .tas .carte[data-carte="' + suite[k] + '"]').count()) { await toucher(p, '#reponses .tas .carte[data-carte="' + suite[k] + '"]', ou); await pause(60); } }
-      if (e.age === 7) { await pause(100); await inspecter(p, ou + ' (cartes posées)'); await toucher(p, '#verifier', ou); } else await pause(1100);
+      if (e.age !== 4) { await pause(100); await inspecter(p, ou + ' (cartes posées)'); await toucher(p, '#verifier', ou); } else await pause(1100);
       if (!fauter || essai) break;
       await aideLue('un mauvais ordre'); suite = suite.slice().sort();
+    }
+  } else if (e.type === 'tri') {
+    for (var q = 0; q < 12 && !(await etat(p)).fini; q++) {
+      var bon = await p.locator('#reponses').getAttribute('data-bon');
+      if (!q && fauter) { await toucher(p, '.bac:not([data-bac="' + bon + '"])', ou); await aideLue('un mauvais bac'); }
+      await toucher(p, '.bac[data-bac="' + bon + '"]', ou); await pause(150); if (q < 9) await inspecter(p, ou + ' (carte rangée)');
     }
   } else if (e.type === 'calcul') {
     async function taper(nombre) { var c = String(nombre); for (var j = 0; j < c.length; j++) await toucher(p, '.touche[data-touche="' + c[j] + '"]', ou); await toucher(p, '.touche.ok', ou); }
@@ -124,7 +131,7 @@ async function mission(p, age, i, ou, capture, vues) {
   await toucher(p, '#missions .pin:nth-child(' + (i + 1) + ')', ou);
   var e, n = 0;
   do {
-    if (n === 1 && capture) { await pause(500); await capture('jeu'); }
+    if (capture && (n === 1 || args.indexOf('--tout') >= 0)) { await pause(500); await capture('jeu' + (n === 1 ? '' : n)); }
     e = await tour(p, ou, n === 0, vues); n++;
     if (n > 30) { souci(ou + ' : mission sans fin'); throw new Error('sans fin'); }
   } while (e.ecran !== 'bravo');
@@ -132,11 +139,14 @@ async function mission(p, age, i, ou, capture, vues) {
   return n;
 }
 async function parcours(nav, w, h, age) {
-  var ou0 = age + ' ans ' + w + '×' + h, p = await ouvrir(nav, { w: w, h: h }), vues = {};
+  var ou0 = age + ' ans ' + w + '×' + h, vues = {}, porte = age === 4 ? 4 : 7;
+  // la troisième série s'ouvre quand la deuxième est finie
+  var p = await ouvrir(nav, { w: w, h: h, avant: age === 9 ? function () { if (!localStorage.getItem('metiers-progres')) localStorage.setItem('metiers-progres', JSON.stringify({ son: true, 4: { faits: [] }, 7: { faits: ['mots1', 'pain', 'calcul1', 'lettre', 'depend1', 'mots2', 'maison', 'calcul2', 'depend2', 'defi7'] } })); } : null });
+  async function porter() { await toucher(p, '.age[data-age="' + porte + '"]', ou0); await pause(300); if (age === 9) { await inspecter(p, ou0 + ' série 7 finie'); await toucher(p, '#plusDifficile', ou0); await pause(300); } }
   function cap(nom) { return dossier ? p.screenshot({ path: path.join(dossier, w + 'x' + h + '-' + age + '-' + nom + '.png') }) : Promise.resolve(); }
   try {
     await inspecter(p, ou0 + ' accueil'); if (age === 4) await cap('accueil');
-    await toucher(p, '.age[data-age="' + age + '"]', ou0); await pause(300);
+    await porter();
     await inspecter(p, ou0 + ' ville'); await cap('ville');
     var nbm = await p.locator('#missions .pin').count();
     for (var i = 0; i < nbm; i++) {
@@ -149,7 +159,7 @@ async function parcours(nav, w, h, age) {
     await cap('ville-finie');
     var mem = await p.evaluate(function () { return JSON.parse(localStorage.getItem('metiers-progres')); });
     if (mem[age].faits.length !== nbm) souci(ou0 + ' : sauvegarde incomplète');
-    await p.reload(); await pause(200); await toucher(p, '.age[data-age="' + age + '"]', ou0); await pause(200);
+    await p.reload(); await pause(200); await porter();
     if (await p.locator('#missions .pin.fait').count() !== nbm) souci(ou0 + ' : étoiles perdues au rechargement');
     await mission(p, age, 0, ou0 + ' (rejouée)');
     if (await p.locator('#paquet').isVisible()) souci(ou0 + ' : un second paquet pour la même mission');
@@ -290,8 +300,8 @@ async function mesure(nav) {
   var nav = await require('playwright').chromium.launch();
   if (args.indexOf('--mesure') >= 0) { await mesure(nav); await nav.close(); return; }
   if (dossier) fs.mkdirSync(dossier, { recursive: true });
-  for (var t = 0; t < (args.indexOf('--sans-parcours') >= 0 ? 0 : TAILLES.length); t++) for (var age = 4; age <= 7; age += 3) {
-    var n = await parcours(nav, TAILLES[t][0], TAILLES[t][1], age);
+  for (var t = 0; t < (args.indexOf('--sans-parcours') >= 0 ? 0 : TAILLES.length); t++) for (var ia = 0; ia < AGES.length; ia++) {
+    var age = AGES[ia], n = await parcours(nav, TAILLES[t][0], TAILLES[t][1], age);
     console.log(age + ' ans, ' + TAILLES[t].join('×') + ' : ' + n + ' consignes différentes jouées');
   }
   if (args.indexOf('--sans-epreuves') < 0) await epreuves(nav);

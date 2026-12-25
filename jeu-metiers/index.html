@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La ville des métiers</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Une petite ville où l’on découvre les métiers : qui fait quoi, avec quel outil, et qui a besoin de qui. Un jeu pour les 4 et 7 ans.">
+<meta name="description" content="Une petite ville où l’on découvre les métiers : qui fait quoi, avec quel outil, et qui a besoin de qui. Des premiers outils jusqu’aux engrenages, aux circuits et aux comptes, en trois séries de missions.">
 <meta name="theme-color" content="#9fdcff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,7 +45,9 @@
   <section id="ville" hidden>
     <div id="carte">
       <div id="plan" aria-hidden="true"></div>
-      <p id="panneau"><b id="panneauTitre">Choisis une mission</b><span id="compte"></span></p>
+      <p id="panneau"><b id="panneauTitre">Choisis une mission</b><span id="compte"></span>
+        <button type="button" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg>Plus facile</button>
+        <button type="button" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg>Plus difficile</button></p>
       <div id="missions"></div>
     </div>
     <p id="mot" role="status" hidden></p>
@@ -85,7 +87,9 @@
 
 <script src="../cartes/paquet.js"></script>
 <script src="dessin.js"></script>
+<script src="dessins-grands.js"></script>
 <script src="donnees.js"></script>
+<script src="grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

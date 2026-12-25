@@ -164,7 +164,12 @@
       }), bravo: t.bravo };
     }
     if (t.t === 'ordre') return { type: 'ordre', consigne: t.consigne, etapes: t.etapes, bravo: t.bravo };
-    if (t.t === 'calcul') { p = qui(t.qui); return { type: 'calcul', qui: p, scene: p.art, etiquette: p.prenom + ', ' + p.nom, consigne: t.texte, calc: t.calc, rep: t.rep, aides: t.aides, bravo: t.bravo }; }
+    if (t.t === 'calcul') { p = t.qui ? qui(t.qui) : null; return { type: 'calcul', qui: p, scene: t.scene || p.art, etiquette: t.etiquette || p.prenom + ', ' + p.nom, consigne: t.texte, calc: t.calc, rep: t.rep, aides: t.aides, bravo: t.bravo }; }
+    if (t.t === 'tri') {     // chaque carte dans son bac : deux de chaque, puis deux au hasard
+      var garde = [], reste = [];
+      t.bacs.forEach(function (b) { var l = melange(t.cartes.filter(function (c) { return c.bac === b.id; })); garde = garde.concat(l.slice(0, 2)); reste = reste.concat(l.slice(2)); });
+      return { type: 'tri', consigne: t.consigne, scene: t.cartes[0].art, bacs: t.bacs, cartes: melange(garde.concat(melange(reste).slice(0, 2))), bravo: t.bravo };
+    }
     return null;
   }
 
@@ -180,12 +185,12 @@
     for (k in t) c[k] = t[k];
     if (t.t === 'outil' || t.t === 'lieu' || t.t === 'vocab') c.qui = unAutre(t.qui);
     if (t.t === 'qui' && !t.bravo) { c.bon = unAutre(t.bon); c.autres = t.autres.map(unAutre); }
-    if (t.t === 'calcul' && t.gen) { g = t.gen(); for (k in g) c[k] = g[k]; }
+    if (t.gen) { g = t.gen(); for (k in g) c[k] = g[k]; }
     return c;
   }
   function partie(m) {
     var libres = [], places = [], tours = m.tours.slice();
-    m.tours.forEach(function (t, i) { if (t.t !== 'ordre' && t.t !== 'qcm') { libres.push(t); places.push(i); } });
+    m.tours.forEach(function (t, i) { if (t.t !== 'ordre' && t.t !== 'qcm' && t.t !== 'tri') { libres.push(t); places.push(i); } });
     libres = melange(libres); places.forEach(function (i, k) { tours[i] = libres[k]; });
     return tours.map(variante);
   }

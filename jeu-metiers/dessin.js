@@ -301,6 +301,7 @@
     var m = String(spec).split(':'), t = m[0], k = m[1];
     if (t === 'o') return O[k] ? { vb: '0 0 100 100', s: O[k] } : null;
     if (t === 'l') return L[k] ? { vb: '0 0 200 170', s: L[k] } : null;
+    if (t === 'f') return api.figure ? api.figure(m.slice(1)) : null;   // dessins-grands.js
     if (t === 'v') return V[k] ? { vb: '0 0 160 120', s: V[k] } : null;
     if (t === 'h') return H[k] ? { vb: '0 0 100 100', s: H[k] } : null;
     if (t === 'p') { var p = gens && gens[k] && gens[k][m[2]]; return p && TENUE[k] ? { vb: '-4 -6 128 196', s: perso(k, p) } : null; }
@@ -309,7 +310,7 @@
   function art(spec, gens, cls) { var c = contenu(spec, gens); return c ? svg(c.vb, c.s, (cls || '') + ' art-' + String(spec).charAt(0)) : ''; }
 
   var api = {
-    art: art, existe: function (spec, gens) { return !!contenu(spec, gens); }, svg: svg, perso: perso, ville: ville, heros: heros, PLAN: PLAN,
+    art: art, existe: function (spec, gens) { return !!contenu(spec, gens); }, svg: svg, perso: perso, ville: ville, heros: heros, PLAN: PLAN, V: V,
     outils: Object.keys(O), lieux: Object.keys(L), vignettes: Object.keys(V), habits: Object.keys(H), tenues: Object.keys(TENUE)
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.Dessin = api;

@@ -209,6 +209,12 @@ h2 { font-size: clamp(30px, 5.6vh, 52px); }
 .boutons #redireBravo { width: 54px; padding: 0; background: var(--soleil); } #redireBravo svg { width: 28px; height: 28px; stroke: var(--encre); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 #fete { position: fixed; inset: 0; z-index: 40; pointer-events: none; width: 100%; height: 100%; }
 
+/* changer de série, et le tri en bacs */
+#panneau button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 3px solid var(--encre); border-radius: 999px; background: var(--soleil); color: var(--encre); font: 800 16px/1 "Baloo 2", sans-serif; white-space: nowrap; }
+#panneau button[hidden] { display: none; } #panneau button:active { transform: translateY(2px); }
+#panneau button svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.compteur { flex: none; align-self: center; font: 800 20px/1 "Baloo 2", sans-serif; opacity: .75; }
+
 /* ───────── écrans étroits : téléphone ───────── */
 @media (max-width: 760px), (max-height: 560px) {
   body { overflow: auto; }
@@ -224,7 +230,7 @@ h2 { font-size: clamp(30px, 5.6vh, 52px); }
   #carte { width: 100%; aspect-ratio: auto; }
   #plan { position: relative; height: min(62.7vw, 62vh); min-height: 180px; overflow: hidden; padding-top: 0; border-bottom: 4px solid var(--encre); }
   #plan svg { height: 100%; }
-  #panneau { position: static; transform: none; margin: 12px auto 0; width: max-content; max-width: 94%; white-space: normal; }
+  #panneau { position: static; transform: none; margin: 12px auto 0; width: max-content; max-width: 94%; white-space: normal; flex-wrap: wrap; justify-content: center; gap: 6px 12px; }
   #missions { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px 12px; }
   .pin { position: static; transform: none; grid-template-columns: auto 1fr; align-items: center; justify-items: start; gap: 8px; padding: 8px; border: 3px solid var(--encre); border-radius: 22px; background: var(--creme); box-shadow: 0 5px 0 var(--encre); text-align: left; }
   .pin b { width: 50px; box-shadow: none; } .pin span { width: auto; max-width: none; border: 0; padding: 0; background: none; text-align: left; font-size: 16px; }
@@ -294,6 +300,23 @@ h2 { font-size: clamp(30px, 5.6vh, 52px); }
 /* tablette couchée ou petit écran bas : on garde tout dans la hauteur */
 @media (min-width: 761px) and (min-height: 561px) and (max-height: 620px) {
   #pied { min-height: 60px; } #suivant { height: 50px; } .option { padding: 6px; }
+}
+
+/* troisième série : boutons au-dessus de la carte, onze missions sur un téléphone, et de grands schémas */
+#panneau { z-index: 3; }
+.age b, .age i { line-height: 1.1; }
+#zone.schema { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+#zone.schema #scene { background: #f3eefc; }
+@media (max-width: 599px) {
+  body[data-serie="9"] #plan { height: 25vh; min-height: 130px; }
+  body[data-serie="9"] #missions { gap: 8px; padding: 10px 10px; } body[data-serie="9"] .pin { padding: 5px 7px; } body[data-serie="9"] .pin b { width: 42px; } body[data-serie="9"] .pin span { font-size: 15px; }
+  #zone.schema #scene { height: 30vh; } #zone.schema.calcul #scene { height: 22vh; min-height: 140px; padding: 5px; } #zone.schema.calcul #etiquette { display: none; } #zone.schema.calcul .touche { height: 52px; } #zone.schema.calcul .ecran { height: 56px; }
+  #reponses.ordre.n4 .place, #reponses.ordre.n4 .carte { flex-basis: calc(50% - 6px); height: 122px; }
+}
+@media (orientation: portrait) and (min-width: 761px) { body[data-serie="9"] #missions { grid-auto-rows: 72px; gap: 12px 16px; } body[data-serie="9"] .pin b { width: 50px; } body[data-serie="9"] .pin span { font-size: 20px; } }
+@media (max-height: 560px) and (min-width: 600px) {
+  #zone.schema { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  #reponses.mots.n3, #reponses.tri { grid-template-columns: 1fr; }
 }
 
 /* on ne s'agite pas pour rien : tout se fige quand l'onglet est caché ou que personne ne touche l'écran depuis un moment */

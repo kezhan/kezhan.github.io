@@ -2,7 +2,7 @@
 // a son aide ; que chaque dessin demandé existe ; que les calculs tombent juste ; et que chaque métier montre une femme et un homme.
 // Sort avec le code 1 si quelque chose ne passe pas.
 'use strict';
-var D = require('./donnees.js'), A = require('./dessin.js');
+var D = require('./grands.js'), A = require('./dessins-grands.js');
 var soucis = 0;
 function dit(ok, texte) { if (!ok) soucis++; console.log((ok ? '  ok    ' : '  ECHEC ') + texte); }
 function dessin(spec) { return A.existe(spec, D.GENS); }
@@ -51,23 +51,30 @@ function verifierTour(brut, age) {
     if (!uniques(t.etapes.map(function (e) { return e.mot; })) || !uniques(t.etapes.map(function (e) { return e.art; }))) pb.push('deux étapes identiques : l’ordre ne serait pas unique');
     t.etapes.forEach(function (e) { if (!e.car) pb.push('pas d’aide pour « ' + e.mot + ' »'); if (!dessin(e.art)) pb.push('dessin manquant ' + e.art); });
     if (age === 4 && t.etapes.length > 3) pb.push('trop d’étapes à 4 ans');
+  } else if (t.type === 'tri') {
+    if (t.cartes.length < 6 || t.cartes.length > 8) pb.push(t.cartes.length + ' cartes');
+    t.bacs.forEach(function (b) { if (t.cartes.filter(function (c) { return c.bac === b.id; }).length < 2) pb.push('bac presque vide : ' + b.nom); });
+    if (!uniques(brut.cartes.map(function (c) { return c.mot; }))) pb.push('deux cartes identiques');
+    brut.cartes.forEach(function (c) { if (!c.car) pb.push('pas d’aide pour ' + c.mot); if (!dessin(c.art)) pb.push('dessin manquant ' + c.art); if (!t.bacs.some(function (b) { return b.id === c.bac; })) pb.push('bac inconnu ' + c.bac); });
   } else if (t.type === 'calcul') {
+    if (!dessin(t.scene)) pb.push('dessin manquant ' + t.scene);
     var v = calculer(t.calc);
     if (v !== t.rep) pb.push(t.calc + ' = ' + v + ', pas ' + t.rep);
-    if (!(Number.isInteger(t.rep) && t.rep >= 0 && t.rep <= 999)) pb.push('réponse impossible à taper');
+    if (!(Number.isInteger(t.rep) && t.rep >= 0 && t.rep <= 9999)) pb.push('réponse impossible à taper');
     if (!t.aides || t.aides.length < 2) pb.push('pas assez d’aides');
     else if (t.aides[t.aides.length - 1].indexOf('Tape ' + t.rep + '.') < 0) pb.push('la dernière aide ne mène pas à la réponse');
     // tous les nombres de l'énoncé servent au calcul, et aucun ne manque
     var enonce = (t.consigne.match(/\d+/g) || []).map(Number).sort().join(','), calc = (t.calc.match(/\d+/g) || []).map(Number).sort().join(',');
-    if (brut.calc !== '3*(8/4)' && brut.calc !== '7+2*7' && enonce !== calc) pb.push('les nombres de l’énoncé (' + enonce + ') ne sont pas ceux du calcul (' + calc + ')');
+    if (age !== 9 && brut.calc !== '3*(8/4)' && brut.calc !== '7+2*7' && enonce !== calc) pb.push('les nombres de l’énoncé (' + enonce + ') ne sont pas ceux du calcul (' + calc + ')');
     if (age === 4) pb.push('un calcul à 4 ans');
+    if (age === 9 && !brut.libre) { var dits = (t.consigne.match(/\d+/g) || []).map(Number), sus = [1, 2, 60, 100].concat(dits); (t.calc.match(/\d+/g) || []).map(Number).forEach(function (x) { if (sus.indexOf(x) < 0) pb.push('le nombre ' + x + ' n’est pas dans l’énoncé'); }); }
   }
   return pb;
 }
 
-[4, 7].forEach(function (age) {
+[4, 7, 9].forEach(function (age) {
   var L = D[age];
-  console.log(age + ' ans : ' + L.length + ' missions');
+  console.log('série ' + age + ' : ' + L.length + ' missions');
   dit(L.length >= 8, 'au moins 8 missions');
   dit(uniques(L.map(function (m) { return m.id; })) && uniques(L.map(function (m) { return m.lieu; })), 'chaque mission a son nom et sa maison dans la ville');
   L.forEach(function (m, i) {
@@ -78,13 +85,17 @@ function verifierTour(brut, age) {
     for (var r = 0; r < 150; r++) {
       var P = D.partie(m);
       if (P.length !== m.tours.length) pb.push('une partie perd des tours');
-      m.tours.forEach(function (t, j) { if ((t.t === 'ordre' || t.t === 'qcm') && P[j].t !== t.t) pb.push('une suite à ranger a changé de place'); });
+      m.tours.forEach(function (t, j) { if ((t.t === 'ordre' || t.t === 'qcm' || t.t === 'tri') && P[j].t !== t.t) pb.push('une suite à ranger a changé de place'); });
       P.forEach(function (t) { verifierTour(t, age).forEach(function (p) { if (pb.indexOf('variante : ' + p) < 0) pb.push('variante : ' + p); }); });
     }
     vus = JSON.parse(sauve);
     dit(!pb.length, (i + 1) + '. ' + m.titre + ' : ' + m.tours.length + ' tour' + (m.tours.length > 1 ? 's' : '') + ', ' + m.tours.map(function (t) { return t.t; }).filter(function (x, k, a) { return a.indexOf(x) === k; }).join(' + ') + (pb.length ? ' → ' + pb.join(' ; ') : ''));
   });
 });
+
+// la tournée : le tour annoncé le plus court l'est vraiment, et il est seul
+for (var z = 0; z < 60; z++) D[9].filter(function (m) { return m.id === 'tournee'; })[0].tours.filter(function (t) { return t.gen && t.t === 'qcm'; }).forEach(function (t) {
+  var g = t.gen(), b = D.boucles(g.scene.split(':').slice(2).map(Number)); if (!(b[0].km < b[1].km && g.options[0].mot === b[0].nom)) dit(false, 'tournée ambiguë ' + g.scene); });
 
 console.log('Autant de femmes que d’hommes');
 var F = 0, H = 0;
