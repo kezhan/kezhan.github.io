@@ -1,0 +1,23 @@
+/* Les points du piano (points.js) : le carnet de l'accueil, le total et les étoiles des niveaux, le gain à la fin d'une chanson. */
+.carnet { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; padding: 10px 16px; border-radius: 20px; background: #fff; }
+.carnet .signe { font-size: 40px; line-height: 1; }
+.carnet .mots { flex: 1; min-width: 0; }
+.carnet b { font-size: 22px; line-height: 1.2; }
+.carnet p { margin: 0 0 6px; font-size: 16px; font-weight: 600; line-height: 1.25; }
+.carnet strong { font-size: 28px; white-space: nowrap; }
+.carnet a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; border-radius: 999px; background: #f6c85f; color: #1d2340; font-size: 16px; font-weight: 800; text-align: center; text-decoration: none; }
+.carnet .jauge { display: block; position: static; width: auto; margin: 0; height: 10px; border-radius: 5px; background: #dfe3ef; overflow: hidden; }
+.carnet .jauge i { display: block; height: 100%; border-radius: 5px; background: #f2b01e; }
+.appris { padding: 0 10px; border-radius: 999px; background: #1d7a46; color: #fff; font-size: 14px; font-weight: 800; line-height: 1.5; }
+@media (max-width: 620px) { .carnet { flex-wrap: wrap; } .carnet .mots { flex-basis: 60%; } .carnet a { flex: 1; justify-content: center; } }
+
+.haut { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.total { padding: 4px 12px; border-radius: 999px; background: #fff; font-size: 18px; font-weight: 800; white-space: nowrap; }
+.en-jeu .haut .total { display: none; }
+.acquis { margin-left: auto; color: #f2b01e; font-style: normal; white-space: nowrap; }
+.niveau[aria-pressed="true"] .acquis { color: #1d2340; }
+
+.bravo .gain { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 20px; font-weight: 800; }
+.bravo .gain strong { padding: 2px 22px; border-radius: 999px; background: #f6c85f; color: #1d2340; font-size: 30px; line-height: 1.4; animation: etoile .5s .7s backwards cubic-bezier(.2, 1.6, .4, 1); }
+@media (max-height: 480px) { .bravo .gain { font-size: 16px; } .bravo .gain strong { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { .bravo .gain strong { animation: none; } }

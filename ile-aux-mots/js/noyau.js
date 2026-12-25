@@ -319,8 +319,13 @@ function endSession(completed){
 }
 // a game played well (60 % of its stars) drops a card pack in the child's album of the science cards: ../cartes/paquet.js
 // does it when the site carries that game (alone, the island plays without it), and the end screen links to the album
-document.head.appendChild(document.createElement("script")).src = "../cartes/paquet.js";
-const cardPack = g => window.Paquet && g.total && g.stars >= g.total * 0.6 ? window.Paquet.donner(g.kid === "p4" ? "4" : "7") : "";
+// the same success gives points to the character who plays, shared by every game of the site: ../joueurs/joueurs.js
+["../joueurs/joueurs.js", "../cartes/paquet.js"].forEach(src => { document.head.appendChild(document.createElement("script")).src = src; });
+const cardPack = g => {
+  if (!g.total || g.stars < g.total * 0.6) return "";
+  if (window.Joueurs && window.Joueurs.points) window.Joueurs.points(20, "L'Île aux Mots");
+  return window.Paquet ? window.Paquet.donner(g.kid === "p4" ? "4" : "7") : "";
+};
 const fmtTime = s => s < 60 ? `${s} s` : s < 3600 ? `${Math.round(s/60)} min` : `${Math.floor(s/3600)} h ${Math.round((s%3600)/60)} min`;
 let lastLaunch = null;
 function finish(){

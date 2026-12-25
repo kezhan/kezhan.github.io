@@ -65,6 +65,26 @@ kilomètres de Bordeaux) ; la Seine « naît en Bourgogne » (à Source-Seine, e
 premier point du tracé est en Bourgogne-Franche-Comté) ; la Loire naît dans le Massif central (au mont Gerbier de Jonc) ;
 les Vosges séparent la Lorraine de l'Alsace.
 
+## Les étapes « grands » et les premiers pas (`grands.js`, `petits.js`)
+
+- **Rhin, Marne, Saône, Allier, Dordogne, Durance, Tarn** (`donnees-grands.js`) : `ne_10m_rivers_lake_centerlines` et
+  `ne_10m_rivers_europe`, même projection et même simplification que le reste. Pour les refaire :
+  `node outils/preparer-grands.js <dossier des geojson>`. Le vérificateur contrôle que chaque affluent rejoint son fleuve.
+- **Chefs-lieux** : les treize chefs-lieux de région depuis 2016.
+- **Distances** : calculées entre les villes de la carte (grand cercle), arrondies ; le trait de l'échelle vaut 200 km.
+- **Altitudes** arrondies à la centaine : mont Blanc 4 800 m (4 806), Vignemale 3 300 (3 298), puy de Sancy 1 900 (1 886),
+  crêt de la Neige 1 700 (1 720), Grand Ballon 1 400 (1 424). « 6 °C de moins pour 1 000 m » est la baisse moyenne enseignée.
+  La coupe d'ouest en est est un dessin : les hauteurs sont exagérées.
+- **Climats** : normales 1991-2020 arrondies (dizaine ou centaine de millimètres). Brest 7 et 17 °C, 1 230 mm ; Strasbourg 3 et
+  21 °C, 636 mm ; Nice 10 et 24 °C, 791 mm ; Chamonix −2 et 17 °C, environ 1 280 mm. Valeurs lues sur des sites qui reprennent
+  les relevés (Infoclimat, climate-zone, nicetrotter, climatsetvoyages), pas dans les fiches de Météo-France elles-mêmes.
+- **Population et superficie des régions** : Insee, populations 2022, arrondies (Île-de-France 12 millions, Nouvelle-Aquitaine
+  6 113 384, Bretagne 3 422 845, Corse 351 276). Les superficies sont recoupées par le vérificateur avec la carte.
+- **Heures** : écart avec le temps universel, sans heure d'été outre-mer : Guadeloupe et Martinique −4, Guyane −3, Mayotte +3,
+  La Réunion +4 ; Paris +1 l'hiver, +2 l'été.
+
+`outils/preuves-grands.js`, appelé par `verifier.js`, refait chaque calcul et cherche une seconde bonne réponse à chaque question.
+
 ## Typographie
 
 Les textes de `missions.js` s'écrivent avec des espaces ordinaires ; la fonction `typo` y met une espace insécable avant

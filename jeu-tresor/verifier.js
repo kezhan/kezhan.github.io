@@ -2,7 +2,7 @@
 // Les cartes sont tirées au sort : pour chaque étape, on rejoue les 300 premières séries et on résout chaque carte
 // avec un solveur écrit ici, à part. Il faut que la carte soit jouable et qu'elle n'ait qu'une seule bonne réponse.
 'use strict';
-var D = require('./donnees.js'), C = require('./cartes.js'), X;
+var D = require('./donnees.js'), C = require('./cartes.js'), G = require('./grands.js'), X;
 X = require('./dessins.js').TRESOR_DESSINS;
 var SERIES = 300, erreurs = 0, total = 0, tirages = 0;
 if (D.temp.length !== 4 || !D.temp.every(function (t) { return /\S+ [!…]? ?\S+ \S+/.test(t) && /[.]$/.test(t); })) { erreurs++; console.log('  FAUX chaud ou froid : à 4 ans, chaque température doit dire où est le trésor'); }
@@ -172,6 +172,122 @@ var CONTROLES = {
   }
 };
 
+// ---------- 3 ans ----------
+CONTROLES.pres = function (e) {
+  function d(a, b) { return Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])); }
+  if ([e.depart, e.pres, e.loin].some(function (c) { return !dans(c, e.w, e.h); })) return 'hors de la plage';
+  return d(e.depart, e.pres) === 1 && d(e.depart, e.loin) >= 3 && (e.mot === 'pres' || e.mot === 'loin') ? '' : 'la différence entre près et loin ne saute pas aux yeux';
+};
+// ---------- 9 à 12 ans : chaque réponse est recalculée ici, sans les fonctions de grands.js ----------
+function nombre(t) { return Number(String(t).replace(/[\u202f\u00a0 ]/g, '').replace(',', '.').replace('−', '-').match(/-?[\d.]+/)[0]); }
+function metres(t) { return nombre(t) * (/km$/.test(t) ? 1000 : 1); }
+function rayon(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+function qcm(e, n, juste) {   // n réponses différentes, une seule juste, une explication à chaque erreur
+  if (e.choix.length !== n || !uniques(e.choix.map(function (c) { return c.t; }))) return 'réponses en double ou en trop : ' + e.choix.map(function (c) { return c.t; }).join(' | ');
+  var bons = e.choix.map(function (c, i) { return juste(c.t, i) ? i : -1; }).filter(function (i) { return i >= 0; });
+  if (bons.length !== 1 || bons[0] !== e.reponse) return 'bonne réponse : ' + bons.join(',') + ', annoncée : ' + e.reponse;
+  if (!e.choix.every(function (c, i) { return i === e.reponse ? !c.aide : /^[A-ZÀÇÉÊ0-9].{15,150}[.!?]$/.test(c.aide); })) return 'aide absente, trop longue ou mal écrite : ' + JSON.stringify(e.choix);
+  return /^.{15,130}[.!]$/.test(e.pourquoi) ? '' : 'explication finale absente ou trop longue : ' + e.pourquoi;
+}
+// un huitième de tour, recalculé avec le sinus et le cosinus
+function huit(i) { var a = i * Math.PI / 4; return [Math.round(Math.sin(a)), Math.round(-Math.cos(a))]; }
+CONTROLES.vents = function (e) {
+  var c = e.depart, ch = [c], i, fin;
+  e.legs.forEach(function (j) { var v = huit(j.d), n; for (n = 0; n < j.n; n++) { c = [c[0] + v[0], c[1] + v[1]]; ch.push(c); } });
+  fin = ch[ch.length - 1];
+  if (e.legs.length !== e.jambes || !e.legs.every(function (j) { return j.n >= 1 && j.n <= e.max; })) return 'ordres de marche inattendus';
+  if (!ch.every(function (p) { return dans(p, e.w, e.h); }) || !uniques(ch.map(k))) return 'le trajet sort ou se recoupe';
+  if (JSON.stringify(ch) !== JSON.stringify(e.chemin) || k(fin) !== k(e.arrivee)) return 'arrivée fausse';
+  if (e.quart ? e.legs.some(function (j) { return j.d % 2; }) : !e.legs.some(function (j) { return j.d % 2; })) return e.quart ? 'une diagonale trop tôt' : 'aucune diagonale';
+  for (i = 1; i < e.legs.length; i++) if ((e.legs[i].d - e.legs[i - 1].d + 8) % 4 === 0) return 'deux ordres sur la même ligne';
+  return symsDistincts(e) && !e.syms.some(function (s) { return k([s.x, s.y]) === k(e.depart) || k([s.x, s.y]) === k(fin); }) ? '' : 'décor mal posé';
+};
+CONTROLES.cap = function (e) {
+  var a = e.retour ? e.arrivee : e.depart, b = e.retour ? e.depart : e.arrivee, angle = (Math.round(Math.atan2(b[0] - a[0], a[1] - b[1]) * 180 / Math.PI) + 360) % 360;
+  if (!e.chemin.every(function (c) { return dans(c, e.w, e.h); }) || k(e.chemin[0]) !== k(e.depart) || k(e.chemin[e.n]) !== k(e.arrivee)) return 'chemin faux';
+  if (e.pourquoi.indexOf(angle + '°.') < 0) return 'l’explication donne un autre cap';
+  return qcm(e, 4, function (t) { return nombre(t) === angle; });
+};
+CONTROLES.regle = function (e) {
+  if (e.mode === 'detail') return qcm(e, 3, function (t) { return nombre(t.split('/')[1]) === Math.min.apply(null, e.denos); });
+  if (e.cm < 3 || e.zero + e.cm > 11 || e.a === e.b || (e.decale ? e.zero < 1 : e.zero !== 0)) return 'règle mal posée';
+  if (e.mode === 'fraction') return qcm(e, 4, function (t) { return Math.abs(metres(t) - e.cm * e.deno / 100) < 0.001; });
+  if (e.mode === 'carte') return e.km !== e.cm * e.unite ? 'distance fausse' : qcm(e, 4, function (t) { return nombre(t) * e.unite === e.km; });
+  return qcm(e, 4, function (t) { return nombre(t) === e.cm * e.unite; });
+};
+CONTROLES.cercles = function (e) {
+  var bons = [], pb = '', tout = e.points.concat(e.lieux.map(function (l) { return l.p; })), i, j;
+  if (e.lieux.length !== (e.mode === 'trois' ? 3 : 2) || e.points.length !== 4 || !uniques(e.lieux.map(function (l) { return l.s; }))) return 'lieux ou points manquants';
+  e.points.forEach(function (p, n) {
+    var faux = [];
+    e.lieux.forEach(function (l, m) {
+      var d = rayon(p, l.p) - l.r;
+      if (e.mode === 'moins') { if (Math.abs(d) < 0.35) pb = 'un point est trop près du bord d’un cercle'; if (m ? d < 0 : d > 0) faux.push(m); }
+      else { if (Math.abs(d) > 0.03 && Math.abs(d) < 0.5) pb = 'un point est presque sur un cercle'; if (Math.abs(d) > 0.03) faux.push(m); }
+    });
+    if (!faux.length) bons.push(n); if ((faux.length ? faux[0] : -1) !== e.fautifs[n]) pb = 'l’aide accuse le mauvais indice';
+  });
+  if (e.mode === 'trois' && e.points.filter(function (p) { return e.lieux.slice(0, 2).every(function (l) { return Math.abs(rayon(p, l.p) - l.r) <= 0.03; }); }).length !== 2) pb = pb || 'les deux premiers cercles suffisent';
+  for (i = 0; i < tout.length; i++) { if (tout[i][0] < 0.5 || tout[i][1] < 0.5 || tout[i][0] > e.W - 0.5 || tout[i][1] > e.H - 0.5) pb = 'un point sort de la carte'; for (j = i + 1; j < tout.length; j++) if (rayon(tout[i], tout[j]) < 1) pb = 'deux points se touchent'; }
+  return pb || (bons.length === 1 && bons[0] === e.reponse ? '' : 'points possibles : ' + bons.join(',') + ', annoncé : ' + e.reponse);
+};
+CONTROLES.niveaux = function (e) {
+  var L = e.lignes.map(function (l) { return { x: l.x, y: l.y, a: l.r || l.rx, b: l.r || l.ry, h: l.h }; }), i, t, p, long, haut, pb = '';
+  function dedans(l, q) { return Math.pow((q[0] - l.x) / l.a, 2) + Math.pow((q[1] - l.y) / l.b, 2); }
+  function emboite(gr, pt) { for (t = 0; t < 72; t++) { p = [pt.x + pt.a * Math.cos(t * Math.PI / 36), pt.y + pt.b * Math.sin(t * Math.PI / 36)]; if (dedans(gr, p) > 0.97) pb = 'deux lignes se touchent'; } }
+  if (e.mode === 'profil') {
+    if (e.deux) L.forEach(function (l, n) { if (l.h) emboite(L[l.h === 1 ? 0 : n - 1], l); }); else for (i = 1; i < L.length; i++) emboite(L[i - 1], L[i]);
+    if (pb) return pb;
+    // la hauteur vraie sous le trait rouge, point par point, comparée à celle de chaque profil proposé
+    return qcm(e, 3, function (_, n) {
+      var c = e.choix[n].coupe, x, y, j, vraie, bon = true;
+      for (x = 3; x <= 97; x += 0.5) {
+        vraie = 0; L.forEach(function (l) { if (dedans(l, [x, 30]) < 1) vraie = Math.max(vraie, l.h); });
+        if (dedans(L[0], [x, 30]) >= 1) continue;
+        for (j = 1; j < c.length && c[j][0] < x; j++); y = c[j - 1][1] + (c[j][1] - c[j - 1][1]) * (x - c[j - 1][0]) / ((c[j][0] - c[j - 1][0]) || 1);
+        if (y < vraie - 0.001 || y > vraie + 1.001) bon = false;
+      }
+      return bon;
+    });
+  }
+  for (i = 1; i < L.length; i++) emboite(L[i - 1], L[i]);
+  if (pb) return pb;
+  if (e.mode === 'pente') {
+    long = e.departs.map(function (q) { if (Math.abs(dedans(L[0], q) - 1) > 0.01) pb = 'un sentier ne part pas du rivage'; return rayon(q, e.sommet); });
+    t = long.slice().sort(function (a, b) { return a - b; }); if (t[1] / t[0] < 1.25 || t[2] / t[1] < 1.25) return 'deux pentes se ressemblent trop';
+    return pb || qcm(e, 3, function (_, n) { return long[n] === (e.douce ? t[2] : t[0]); });
+  }
+  haut = 0; t = false; L.forEach(function (l, n) { var d = Math.sqrt(dedans(l, e.point)); if (Math.abs(d - 1) < 0.02) t = n; else if (d < 1) haut = n; });
+  if (e.entre) return t !== false ? 'la croix touche une ligne' : qcm(e, 3, function (x) { var m = x.match(/\d+/g).map(Number); return m[0] === haut * e.ecart && m[1] === (haut + 1) * e.ecart; });
+  return t === false ? 'la croix n’est sur aucune ligne' : e.etiquettes.indexOf(t) >= 0 ? 'la réponse est écrite sur la carte' : qcm(e, 4, function (x) { return nombre(x) === t * e.ecart; });
+};
+CONTROLES.repere = function (e) {
+  var x = e.cible[0], y = e.cible[1], u = e.unite, m;
+  if (!x || !y || Math.abs(x) > e.w / 2 || Math.abs(y) > e.h / 2 || Math.abs(x) === Math.abs(y) || (!e.geo && x > 0 && y > 0)) return 'point hors du repère, sur un axe ou trop facile';
+  function lu(t) {
+    if (e.geo) { m = t.match(/^(\d+)° ([NS]), (\d+)° ([EO])$/); return m && [m[3] / u * (m[4] === 'E' ? 1 : -1), m[1] / u * (m[2] === 'N' ? 1 : -1)]; }
+    m = t.match(/^\(([−\d]+) ; ([−\d]+)\)$/); return m && [nombre(m[1]), nombre(m[2])];
+  }
+  if (!lu(e.nom) || k(lu(e.nom)) !== k([x, y])) return 'position mal écrite : ' + e.nom;
+  return e.mode === 'lis' ? qcm(e, 4, function (t) { return k(lu(t)) === k([x, y]); }) : '';
+};
+CONTROLES.indices = function (e) {
+  var S = e.syms.map(function (s) { return [s.x, s.y]; }), noms = e.syms.map(function (s) { return D.symboles[s.s]; }), ok, bons;
+  if (!symsDistincts(e) || !uniques(e.points.concat(S).map(k)) || e.points.length !== 5) return 'cachettes mal posées';
+  // on relit chaque indice tel qu'il est écrit
+  function va(t, p) {
+    var m = t.match(/^plus (au nord|au sud|à l’est|à l’ouest) que (.+)$/), a, b;
+    if (m) { a = S[noms.findIndex(function (n) { return n.le === m[2]; })]; return { 'au nord': p[1] < a[1], 'au sud': p[1] > a[1], 'à l’est': p[0] > a[0], 'à l’ouest': p[0] < a[0] }[m[1]]; }
+    m = t.match(/^plus près (.+) que (.+)$/); a = S[noms.findIndex(function (n) { return n.du === m[1]; })]; b = S[noms.findIndex(function (n) { return n.du === m[2]; })];
+    if (Math.abs(rayon(p, a) - rayon(p, b)) < 0.7) throw new Error('distances trop proches');
+    return rayon(p, a) < rayon(p, b);
+  }
+  try { ok = e.points.map(function (p) { return e.ind.map(function (i) { return va(i.t, p); }); }); } catch (x) { return x.message; }
+  bons = ok.map(function (o, i) { return o.every(Boolean) ? i : -1; }).filter(function (i) { return i >= 0; });
+  if (e.ind.length !== 3 || bons.length !== 1 || bons[0] !== e.reponse) return 'cachettes possibles : ' + bons.join(',');
+  return [0, 1, 2].every(function (n) { return ok.filter(function (o) { return o.every(function (v, i) { return v || i === n; }); }).length > 1; }) ? '' : 'un indice ne sert à rien';
+};
+
 // ---------- les données elles-mêmes ----------
 console.log('Les mots et les dessins');
 dire(Object.keys(D.symboles).sort().join() === C.SYMS.slice().sort().join() && X.symboles.slice().sort().join() === C.SYMS.slice().sort().join(), 'chaque symbole a un nom et un dessin');
@@ -184,8 +300,11 @@ dire(Object.keys(CONTROLES).sort().join() === C.sortes.slice().sort().join(), 'c
 Object.keys(D.missions).forEach(function (age) {
   var M = D.missions[age], tresors = M.map(function (q) { return q.tresor; });
   console.log('\n' + age + ' ans : ' + M.length + ' missions');
-  dire(M.length === 10 && uniques(tresors) && tresors.every(function (t) { return D.tresors[t]; }) && tresors[9] === 'coffre', 'dix missions, dix trésors différents, le grand coffre à la fin');
-  dire(M.map(function (q) { return q.memo; }).sort().join('') === '0123456789', 'une place de sauvegarde par mission');
+  var combien = age === '3' ? 6 : 10;
+  dire(M.length === combien && uniques(tresors) && tresors.every(function (t) { return D.tresors[t]; }) && tresors[combien - 1] === 'coffre', combien + ' missions, ' + combien + ' trésors différents, le grand coffre à la fin');
+  dire(M.map(function (q) { return q.memo; }).sort().join('') === '0123456789'.slice(0, combien), 'une place de sauvegarde par mission');
+  if (age === '3') dire(M.every(function (q) { return q.etapes.length <= 3 && q.etapes.every(function (d) { return d.type === 'ou' ? d.autres.length === 1 : d.type === 'plan' ? d.n === 2 : d.type === 'fleches' ? d.n === 1 && d.w * d.h === 3 : d.type === 'pres' || d.type === 'laby' && d.w * d.h <= 6; }); }), 'à trois ans : trois étapes au plus, deux réponses');
+  else dire(D.ages[age].length === combien && D.ages[age].every(function (a, i, t) { return a >= 3 && a <= 12 && (!i || a >= t[i - 1]); }), 'la table des âges monte, une valeur par mission');
   // la montée : dans une même sorte de carte, les flèches s'allongent et les choix restent à la portée de l'âge ; ce qui dépasse l'âge est un « Défi » en fin de voyage
   if (age === '4') (function () {
     var n = 0, bon = true;
@@ -204,7 +323,7 @@ Object.keys(D.missions).forEach(function (age) {
         pb = c(e); tirages++; vues[JSON.stringify(e)] = 1;
         if (pb) pb = 'série ' + s + ' : ' + pb;
       }
-      if (!pb && def.type !== 'range' && Object.keys(vues).length < (def.type === 'ou' ? 2 : def.type === 'noeuds' ? 12 : 20)) pb = 'les cartes ne changent pas assez d’une série à l’autre (' + Object.keys(vues).length + ')';
+      if (!pb && def.type !== 'range' && Object.keys(vues).length < (def.type === 'ou' || def.milieu ? 2 : def.type === 'pres' ? 4 : def.w === 2 ? 4 : def.type === 'laby' && age === '3' ? 6 : def.mode === 'profil' || def.type === 'noeuds' || def.type === 'repere' ? 12 : 20)) pb = 'les cartes ne changent pas assez d’une série à l’autre (' + Object.keys(vues).length + ')';
       dire(!pb, (i + 1) + '.' + (j + 1) + ' ' + q.titre + ' [' + def.type + (def.mode ? ' ' + def.mode : '') + ']', pb);
     });
   });

@@ -181,8 +181,14 @@
   D.warm = function () { return r(0, 0, 100, 100, 14, '#fbd08a') + mini({ habit: '#f2b63c', chapeau: 'paille', bras: 'repos', cheveux: '#6b4526' }, 0, 14, 0.56) + gouttes([[8, 30], [52, 26]], '#5aa6d6') + thermo(78, 44, '#d8392b'); };
   D.bewoelkt = function () { return vue('#b9c6d0', '#86a872', nuage(-2, 4, 0.8, '#e6ebef') + nuage(40, 12, 0.85, '#97a6b4') + nuage(8, 30, 0.75, '#aab8c4') + nuage(56, 40, 0.6, '#d5dde3')); };
 
+  function horloge(h, m) {               // le cadran de la grand-place, avec ses douze nombres
+    var s = c(50, 50, 48, '#7a4a29') + c(50, 50, 42.5, '#fffdf6'), i, a; for (i = 0; i < 60; i++) { a = i * Math.PI / 30; if (i % 5) s += c((50 + 40 * Math.sin(a)).toFixed(1), (50 - 40 * Math.cos(a)).toFixed(1), 0.6, '#8b7f6d'); }
+    for (i = 1; i <= 12; i++) { a = i * Math.PI / 6; s += '<text x="' + (50 + 34 * Math.sin(a)).toFixed(1) + '" y="' + (53.4 - 34 * Math.cos(a)).toFixed(1) + '" text-anchor="middle" font-family="\'Baloo 2\',system-ui,sans-serif" font-weight="800" font-size="10" fill="' + N + '">' + i + '</text>'; }
+    return s + g('rotate(' + (h % 12 * 30 + m / 2) + ' 50 50)', l('M50 54V32', '#c8452f', 5)) + g('rotate(' + m * 6 + ' 50 50)', l('M50 56V19', '#2464ad', 3)) + c(50, 50, 4, N);
+  }
   function dessin(id) {
     var A = racine.Allemand, m = A && A.MOTS[id];
+    var t = /^h(\d+)_(\d+)$/.exec(id); if (t) return horloge(+t[1], +t[2]);
     if (m && m.couleur) return toupie(m.hex); if (m && m.n) return m.n <= 10 ? nombre(m.n) : ''; return D[id] ? D[id]() : '';
   }
   function svg(s, vb, cls) { return '<svg viewBox="' + (vb || '0 0 100 100') + '" aria-hidden="true"' + (cls ? ' class="' + cls + '"' : '') + '>' + s + '</svg>'; }

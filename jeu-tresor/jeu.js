@@ -11,6 +11,17 @@
   // ---------- mémoire locale ----------
   var CLE = 'jeu-tresor', memo = { muet: false, fait: { '4': [], '7': [] }, serie: { '4': 0, '7': 0 } };
   try { var lu = JSON.parse(localStorage.getItem(CLE) || 'null'); if (lu && lu.fait && lu.serie) memo = lu; } catch (e) { /* pas de mémoire : on joue quand même */ }
+  // Quatre paliers : « 4 » et « 7 », les deux portes de l'accueil ; « 3 » pour les tout-petits et « 9 » pour les plus grands, d'après le joueur choisi
+  // (joueurs/joueurs.js). Sans joueur, rien ne change : les deux portes, et leurs dix îles.
+  var JR = window.Joueurs;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function commence(p) { return (memo.fait[p] || []).some(Boolean) || !!memo.serie[p]; }
+  function grandes() { return !!joueur() && (cran() >= 8.8 || commence('9') || D.missions['7'].every(function (q) { return (memo.fait['7'] || [])[q.memo]; })); }
+  function palier(porte) { return porte === '4' && joueur() && cran() < 4 ? '3' : porte === '7' && grandes() ? '9' : porte; }
+  function porte(p) { return p === '3' ? '4' : p === '9' ? '7' : p; }
+  // les îles déjà trop faciles pour ce joueur : il peut y aller, mais le voyage commence après elles
+  function avance() { return joueur() && D.ages[etat.age] ? JR.avance(D.ages[etat.age]) : 0; }
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* rien */ } }
 
   var etat = { age: null, i: 0, e: 0, touche: null, fin: [], adresse: '', dit: '' };
@@ -63,7 +74,7 @@
     if (memo.muet || document.hidden || !window.speechSynthesis || !t) return;
     try { if (!ensuite) speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) { /* pas de voix */ }
   }
-  function petit() { return etat.age === '4'; }
+  function petit() { return etat.age === '4' || etat.age === '3'; }
   function dire(t, ensuite) { if (petit()) parler(t, ensuite); }   // les encouragements à voix haute : pour celui qui ne lit pas encore
 
   // ---------- confettis ----------
@@ -95,11 +106,11 @@
     nettoyer(); corps.dataset.ecran = nom; document.documentElement.dataset.ecran = nom;
     ['accueil', 'tableau', 'mission', 'fin'].forEach(function (id) { $('#' + id).hidden = id !== nom; });
     $('#maison').hidden = nom === 'accueil';
-    $('#maison').setAttribute('aria-label', nom === 'tableau' ? 'Revenir au choix de l’âge' : 'Revenir à la carte des îles');
+    $('#maison').setAttribute('aria-label', nom === 'tableau' ? joueur() ? 'Revenir à l’accueil' : 'Revenir au choix de l’âge' : 'Revenir à la carte des îles');
   }
   function liste() { return D.missions[etat.age]; }
   function faits() { return memo.fait[etat.age] || (memo.fait[etat.age] = []); }
-  function prochaine() { var f = faits(), i; for (i = 0; i < liste().length; i++) if (!f[liste()[i].memo]) return i; return -1; }
+  function prochaine() { var f = faits(), i; for (i = avance(); i < liste().length; i++) if (!f[liste()[i].memo]) return i; return -1; }
   // rejouer une île déjà gagnée donne une autre carte : on compte les fois (absent des anciennes sauvegardes : zéro)
   function fois() { var f = memo.fois || (memo.fois = {}); return f[etat.age] || (f[etat.age] = []); }
   function tirage() { return (memo.serie[etat.age] || 0) + 1009 * (fois()[liste()[etat.i].memo] || 0); }
@@ -109,7 +120,7 @@
     liste().forEach(function (q, i) { var li = el('li', (f[q.memo] ? 'ok' : '') + (i === ici ? ' ici' : '')); li.setAttribute('aria-label', 'Île ' + (i + 1) + (f[q.memo] ? ' : trésor trouvé' : '')); o.appendChild(li); });
   }
   function choisirAge(a) {
-    etat.age = a; corps.dataset.age = a;
+    etat.age = a; corps.dataset.age = porte(a); corps.dataset.palier = a;
     if (prochaine() < 0) nouvelleSerie();   // tout était trouvé : de nouvelles cartes
     garder(); tableau();
   }
@@ -125,6 +136,7 @@
       li.appendChild(b); o.appendChild(li);
       t.setAttribute('aria-label', f[q.memo] ? D.tresors[q.tresor] : 'trésor encore caché'); b2.appendChild(t);
     });
+    var autre = $('#autresIles'); autre.hidden = !(etat.age === '9' || etat.age === '7' && grandes()); autre.textContent = etat.age === '9' ? 'Premières îles' : 'Grandes îles';
     sillage(); apres(700, sillage);
     etat.carte = p < 0 ? 'Tu as trouvé tous les trésors ! Touche une île pour y retourner.' : 'Touche le rond rouge qui bouge : c’est l’île numéro ' + (p + 1) + '.';
     dire(etat.carte);
@@ -168,7 +180,7 @@
     nettoyer(true);   // le bravo de l'étape d'avant se termine, puis vient la consigne
     var q = liste()[etat.i], pas = $('#pas'), j, def;
     def = C.fabriquer(q.etapes[etat.e], C.alea(C.graine(Number(etat.age), etat.i, etat.e, tirage())));
-    etat.def = def; $('#trouve').hidden = true;
+    etat.def = def; etat.faute = false; $('#trouve').hidden = true;
     $('#numero').textContent = 'ÎLE N° ' + (etat.i + 1); $('#titre').textContent = q.titre;
     pas.innerHTML = ''; if (q.etapes.length > 1) for (j = 0; j < q.etapes.length; j++) pas.appendChild(el('i', j < etat.e ? 'f' : j === etat.e ? 'ici' : ''));
     zone.innerHTML = ''; zone.className = 't-' + def.type + (def.mode ? ' m-' + def.mode : '');
@@ -177,17 +189,18 @@
   }
   // chaque carte prend toute la place libre : on mesure, puis on donne sa taille à une case
   function ajuster() {
-    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 10, max = (petit() ? 13.5 : 10.5) * rem;
+    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 10, max = (etat.age === '3' ? 19 : petit() ? 13.5 : 10.5) * rem;
     [].forEach.call(zone.querySelectorAll('.zoneCarte:not(.mini)'), function (z) {
       var k = z.firstChild, L, H;
       k.style.display = 'none'; L = z.clientWidth; H = z.clientHeight; k.style.display = '';
       k.style.setProperty('--c', Math.max(20, Math.floor(Math.min(L / Number(z.dataset.cols), H / Number(z.dataset.rows), max))) + 'px');
     });
   }
-  function rate(elm) { son.faux(); humeur('doute'); if (elm) { elm.classList.remove('non'); void elm.offsetWidth; elm.classList.add('non'); } }
+  function rate(elm) { etat.faute = true; son.faux(); humeur('doute'); if (elm) { elm.classList.remove('non'); void elm.offsetWidth; elm.classList.add('non'); } }
   function reussi() {
     var q = liste()[etat.i];
     humeur('content');
+    if (joueur() && !faits()[q.memo] && q.etapes[etat.e].type !== 'chaud') JR.resultat(!etat.faute);   // une île déjà gagnée ne compte plus ; « chaud ou froid » se joue au hasard
     if (etat.e < q.etapes.length - 1) { confettis(26, 0.5, 0.45); etat.e++; etat.def = null; apres(500, etape); return; }
     nettoyer(true);
     var f = faits(), neuf = !f[q.memo], chute = q.chute; f[q.memo] = 1; fois()[q.memo] = (fois()[q.memo] || 0) + 1; garder();
@@ -204,16 +217,17 @@
   // ---------- la fin d'une série ----------
   function fin() {
     ecran('fin'); fil(-1);
-    var a = etat.age, j = new Date(), jour = j.getFullYear() + '-' + ('0' + (j.getMonth() + 1)).slice(-2) + '-' + ('0' + j.getDate()).slice(-2), m = $('#tresors'), lien = $('#paquet');
-    $('#grade').textContent = a === '4' ? 'Mousse des sables' : 'Capitaine des cartes';
-    $('#bravo').textContent = a === '4' ? 'Sur, sous, devant, derrière, à gauche, à droite : tu sais toujours où chercher !' : 'Quadrillage, boussole, légende, échelle : aucune carte ne te résiste !';
+    var p = etat.age, a = porte(p), j = new Date(), jour = j.getFullYear() + '-' + ('0' + (j.getMonth() + 1)).slice(-2) + '-' + ('0' + j.getDate()).slice(-2), m = $('#tresors'), lien = $('#paquet');
+    $('#grade').textContent = a === '4' ? 'Mousse des sables' : p === '9' ? 'Cartographe en chef' : 'Capitaine des cartes';
+    $('#sousTitre').textContent = 'Les ' + (p === '3' ? 'six' : 'dix') + ' îles sont explorées !';
+    $('#bravo').textContent = p === '3' ? 'Sur, sous, près, loin : tu sais où chercher !' : p === '9' ? 'Échelle, courbes de niveau, cap, latitude et longitude : tu lis les vraies cartes !' : a === '4' ? 'Sur, sous, devant, derrière, à gauche, à droite : tu sais toujours où chercher !' : 'Quadrillage, boussole, légende, échelle : aucune carte ne te résiste !';
     m.innerHTML = ''; liste().forEach(function (q, i) { var s = el('i', '', X.tresor(q.tresor)); s.style.setProperty('--i', i); m.appendChild(s); });
     // un paquet de cartes par âge et par jour : rejouer la série le même jour n'en redonne pas
     etat.adresse = '';
-    try { if (window.Paquet && typeof window.Paquet.donner === 'function') etat.adresse = window.Paquet.donner(a, 'jeu-tresor-' + a + '-' + jour) || ''; } catch (e) { etat.adresse = ''; }
+    try { if (window.Paquet && typeof window.Paquet.donner === 'function') etat.adresse = window.Paquet.donner(a, 'jeu-tresor-' + p + '-' + jour) || ''; } catch (e) { etat.adresse = ''; }
     lien.hidden = !etat.adresse; if (etat.adresse) lien.href = etat.adresse;
     son.fanfare(); confettis(120); apres(900, function () { confettis(90); }); apres(1900, function () { confettis(60, 0.75, 0.6); });
-    etat.finale = a === '4' ? 'Bravo ! Tu as trouvé les dix trésors. Te voilà mousse des sables ! ' + (etat.adresse ? 'Touche le bouton jaune pour ouvrir ton paquet de cartes.' : 'Touche « Nouvelles cartes » pour rejouer.') : 'Bravo ! Te voilà capitaine des cartes.';
+    etat.finale = a === '4' ? 'Bravo ! Tu as trouvé les ' + (p === '3' ? 'six' : 'dix') + ' trésors. Te voilà mousse des sables ! ' + (etat.adresse ? 'Touche le bouton jaune pour ouvrir ton paquet de cartes.' : 'Touche « Nouvelles cartes » pour rejouer.') : p === '9' ? 'Bravo ! Te voilà cartographe en chef.' : 'Bravo ! Te voilà capitaine des cartes.';
     apres(1200, function () { parler(etat.finale); });
   }
 
@@ -222,7 +236,7 @@
   // =====================================================================================
   function grille(o) {
     var w = o.w, h = o.h, zc = el('div', 'zoneCarte' + (o.mini ? ' mini' : '')), carte = el('div', 'carte ' + (o.cls || '')), plateau = el('div', 'plateauC'),
-      G = { el: zc, plateau: plateau, cases: {} }, x, y, bordH = o.haut || o.bas ? 0.62 : 0, bordV = o.gauche ? 0.62 : 0, marge = o.nord == null ? 0.2 : 1.1;
+      G = { el: zc, plateau: plateau, cases: {} }, x, y, bordH = o.haut || o.bas ? 0.62 : 0, bordV = o.gauche ? o.large || 0.62 : 0, marge = o.nord == null ? 0.2 : 1.1;
     zc.dataset.cols = w + bordV + marge; zc.dataset.rows = h + bordH + marge;
     carte.style.setProperty('--w', w); carte.style.setProperty('--h', h);
     function etiquettes(t, cls) { var d = el('div', 'etq ' + cls); d.setAttribute('aria-hidden', 'true'); t.forEach(function (s) { d.appendChild(el('span', '', s)); }); G[cls] = d; carte.appendChild(d); }
@@ -345,10 +359,23 @@
     z.appendChild(sc);
   };
 
+  // ---------- près ou loin (3 ans) ----------
+  MODULES.pres = function (def, z, api) {
+    var bon = def[def.mot], autre = def[def.mot === 'pres' ? 'loin' : 'pres'], DIT = { pres: 'tout près de Lison', loin: 'loin de Lison' }, fini = false, G;
+    consigne('Touche le coffre qui est <b>' + DIT[def.mot] + '</b>.');
+    G = grille({ w: def.w, h: def.h, cls: 'sable', nom: function (x, y) { return pareil([x, y], def.pres) ? 'Coffre près de Lison' : pareil([x, y], def.loin) ? 'Coffre loin de Lison' : 'Du sable'; }, surCase: function (x, y, c) {
+      if (fini) return;
+      if (pareil([x, y], bon)) { fini = true; c.classList.remove('halo'); c.querySelector('.objet').innerHTML = X.coffre(true); son.ouvre(); dire('Oui ! Ce coffre est ' + DIT[def.mot] + '.'); apres(2200, api.ok); return; }
+      if (!pareil([x, y], autre)) { son.tap(); dire('Là, il y a du sable. Touche un coffre.'); return; }
+      api.erreur(c); dire('Ce coffre est ' + DIT[def.mot === 'pres' ? 'loin' : 'pres'] + '. Touche celui qui brille.'); G.case(bon).classList.add('halo');
+    } });
+    G.pose(def.pres, X.coffre(false)); G.pose(def.loin, X.coffre(false)); G.case(def.depart).classList.add('depart'); G.pion(def.depart); z.appendChild(G.el);
+  };
+
   // ---------- suivre un chemin de flèches ----------
   MODULES.fleches = function (def, z, api) {
     var NOMS = { N: 'vers le haut', E: 'vers la droite', S: 'vers le bas', O: 'vers la gauche' }, bande = el('div', 'bande'), pos = 0, fautes = 0, fini = false, ici = def.depart.slice(), G;
-    consigne('Regarde la flèche rouge, puis touche la case où elle emmène Lison.');
+    consigne(def.milieu ? 'Regarde la flèche rouge. Où emmène-t-elle Lison ? Touche la case.' : 'Regarde la flèche rouge, puis touche la case où elle emmène Lison.');
     def.dirs.forEach(function (d, i) { var s = el('span', 'fl', X.fleche(d)); s.style.setProperty('--i', i); bande.appendChild(s); });
     bande.setAttribute('role', 'img'); bande.setAttribute('aria-label', 'Les flèches : ' + def.dirs.map(function (d) { return NOMS[d]; }).join(', '));
     function viser() { [].forEach.call(bande.children, function (s, i) { s.classList.toggle('ici', i === pos); s.classList.toggle('fait', i < pos); }); }
@@ -372,7 +399,7 @@
   // ---------- du dessin vu de face au plan vu d'en haut ----------
   MODULES.plan = function (def, z, api) {
     var O = D.objets[def.cible], K = cadre(z, 'Vu de face'), camp = el('div', 'camp n' + def.objets.length), fini = false, fautes = 0, bs = {};
-    consigne('Voici ' + O.le + '. Touche-' + (O.f ? 'la' : 'le') + ' sur le plan du camp, où tout est dessiné vu d’en haut.');
+    consigne(etat.age === '3' ? 'Voici ' + O.le + '. Cherche-' + (O.f ? 'la' : 'le') + ', vu' + (O.f ? 'e' : '') + ' d’en haut.' : 'Voici ' + O.le + '. Touche-' + (O.f ? 'la' : 'le') + ' sur le plan du camp, où tout est dessiné vu d’en haut.');
     K.outil.appendChild(el('div', 'vueFace', X.objet(def.cible, 'face')));
     K.travail.appendChild(el('h3', 'titrePlan', 'Le plan, vu d’en haut'));
     def.objets.forEach(function (o, i) {
@@ -387,8 +414,8 @@
           dire('Oui ! C’est ' + O.le + ', vu' + (O.f ? 'e' : '') + ' d’en haut.'); apres(2200, api.ok);
         } else {
           // l'aide : le dessin de face de ce qu'on a touché s'affiche dans le coin, pour comparer
-          fautes++; api.erreur(b); dire('Ça, c’est ' + D.objets[o].le + ', vu d’en haut. Cherche ' + O.le + '.' + (fautes >= 2 ? ' Touche le dessin qui brille.' : ''));
-          apres(450, function () { b.appendChild(el('span', 'deFace', X.objet(o, 'face'))); b.disabled = true; b.classList.add('vu'); if (fautes >= 2) bs[def.cible].classList.add('halo'); });
+          fautes++; api.erreur(b); dire('Ça, c’est ' + D.objets[o].le + ', vu d’en haut. Cherche ' + O.le + '.' + (fautes >= 2 || def.objets.length === 2 ? ' Touche le dessin qui brille.' : ''));
+          apres(450, function () { b.appendChild(el('span', 'deFace', X.objet(o, 'face'))); b.disabled = true; b.classList.add('vu'); if (fautes >= 2 || def.objets.length === 2) bs[def.cible].classList.add('halo'); });
         }
       });
       bs[o] = b; camp.appendChild(b);
@@ -399,12 +426,12 @@
   // ---------- le labyrinthe ----------
   MODULES.laby = function (def, z, api) {
     var w = def.w, h = def.h, ici = def.depart.slice(), fini = false, chocs = 0, G, murs = '', x, y;
-    consigne('Guide Lison jusqu’au coffre : glisse ton doigt dans les couloirs, ou touche les cases une par une.');
+    consigne(etat.age === '3' ? 'Emmène Lison jusqu’au coffre, avec ton doigt.' : 'Guide Lison jusqu’au coffre : glisse ton doigt dans les couloirs, ou touche les cases une par une.');
     function ouvert(c, k) { return def.ouv[c[1] * w + c[0]] & (1 << k); }
     function avancer(k, n) {
       var v = C.VEC[C.CARD[k]], bouge = false, suiv;
       while (n-- > 0 && ouvert(ici, k)) { suiv = [ici[0] + v[0], ici[1] + v[1]]; G.ligne([ici, suiv], 'fait'); ici = suiv; bouge = true; if (pareil(ici, def.tresor)) break; }
-      if (!bouge) { chocs++; son.mur(); G.pionEl.classList.remove('non'); void G.pionEl.offsetWidth; G.pionEl.classList.add('non'); if (chocs === 3 || chocs === 7) { aide(); dire('Suis les points jaunes.'); } else if (chocs < 3) dire('Il y a un mur. Cherche un autre passage.'); return; }
+      if (!bouge) { chocs++; son.mur(); G.pionEl.classList.remove('non'); void G.pionEl.offsetWidth; G.pionEl.classList.add('non'); if (chocs === 3 || chocs === 7) { etat.faute = true; aide(); dire('Suis les points jaunes.'); } else if (chocs < 3) dire('Il y a un mur. Cherche un autre passage.'); return; }
       G.pion(ici); son.pas(chocs);
       if (pareil(ici, def.tresor)) { fini = true; G.efface('aide'); apres(300, function () { G.case(ici).querySelector('.objet').innerHTML = X.coffre(true); son.ouvre(); dire('Bravo ! Lison a trouvé le coffre.'); }); apres(2200, api.ok); }
     }
@@ -785,13 +812,19 @@
     K.outil.appendChild(haut); K.outil.appendChild(ol); K.travail.appendChild(G.el); viser();
   };
 
+  // les grandes îles ont leur propre fichier (grands-jeu.js) : on leur prête les outils communs
+  window.TRESOR_MODULES(MODULES, { el: el, apres: apres, consigne: consigne, pareil: pareil, son: son, audio: audio, ajuster: ajuster, cadre: cadre, boutons: boutons, aideT: aideT, grille: grille, ile: ile, promener: promener });
+
   // ---------- mise en route ----------
   $('#decor').innerHTML = X.decor();
   ['#guideAccueil', '#guideBulle', '#guideFin'].forEach(function (s) { $(s).innerHTML = X.perroquet(); });
   $('#lisonAccueil').innerHTML = X.lison();
   $('[data-icone="4"]').innerHTML = X.scene('table', 'sur', 'crabe');
   $('[data-icone="7"]').innerHTML = X.rose(0);
-  [].forEach.call(document.querySelectorAll('.badge'), function (b) { b.addEventListener('click', function () { audio(); son.bon(); choisirAge(b.dataset.age); }); });
+  [].forEach.call(document.querySelectorAll('.badge'), function (b) { b.addEventListener('click', function () { audio(); son.bon(); choisirAge(palier(b.dataset.age)); }); });
+  if (cran() >= 8.8) $('.badge[data-age="7"] .quoi').textContent = 'Échelle, altitude, cap, latitude et longitude';
+  $('#autresIles').addEventListener('click', function () { audio(); son.tap(); choisirAge(etat.age === '9' ? '7' : '9'); });
+  if (joueur()) $('#changer').textContent = 'Retour à l’accueil';
   $('#maison').addEventListener('click', function () { son.tap(); if (corps.dataset.ecran === 'tableau') ecran('accueil'); else tableau(); });
   $('#suite').addEventListener('click', suivant);
   $('#redire').addEventListener('click', function () { audio(); parler(etat.dit); });

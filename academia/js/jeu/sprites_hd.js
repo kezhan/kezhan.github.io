@@ -3,6 +3,8 @@
    Créatures : dessin de face qui sautille, se balance et se retourne vers où il va ; au repos, il respire.
    Un dessin pas encore arrivé (réseau lent) : le personnage attend, invisible, et le prend dès qu'il arrive. */
 const HAUTEUR_HUMAIN = 26, HAUTEUR_CREATURE = 17;
+// a companion grows as it evolves (« plumix1 », « plumix2 », « plumix3 »)
+const hauteurCreature = cle => HAUTEUR_CREATURE + ({1: 2, 2: 5, 3: 8}[(/^[a-z]+([123])$/.exec(cle) || [])[1]] || 1);
 // a tall hat makes a taller drawing: the same body as the others under it (js/jeu/fetes_village.js)
 const HAUTEURS_HUMAINS = {kleeschen: 34, houseker: 30};
 
@@ -62,7 +64,7 @@ function reposHumain(s, dir){
   s.stop(); s.setFlipX(dir === "gauche"); s.setFrame(poseDe(dir)); s.setAngle(0);
 }
 
-function spriteCreature(scene, cle, x, y, hauteur = HAUTEUR_CREATURE){
+function spriteCreature(scene, cle, x, y, hauteur = hauteurCreature(cle)){
   const s = scene.add.sprite(0, 0, "__DEFAULT").setOrigin(.5, 1);
   s.base = 1; s.dy = 15; s.hd = cle;
   quandAtlas(scene, cle, () => {
@@ -115,7 +117,7 @@ function halo(scene, s, couleur, ampleur = 1.1, alpha = .55){
     const vu = s.visible && dessine(s), h = s.displayHeight;
     if (vu && (contour.texture !== s.texture || contour.frame.name !== s.frame.name)) contour.setTexture(s.texture.key, s.frame.name).setTintFill(couleur);
     contour.setPosition(s.x, s.y + h * (ampleur - 1) / 2).setScale(s.scaleX * ampleur, s.scaleY * ampleur).setFlipX(s.flipX).setAngle(s.angle)
-      .setDepth(s.depth - .2).setVisible(vu).setAlpha(alpha * s.alpha * pouls.v);
+      .setDepth(s.depth - .2).setVisible(vu && !s.en3d).setAlpha(alpha * s.alpha * pouls.v);
     if (brume) {
       const t = Math.max(s.displayWidth, h) * 1.7;
       brume.setPosition(s.x, s.y - h * .5).setDisplaySize(t, t).setDepth(s.depth - .3).setVisible(vu).setAlpha(alpha * .6 * s.alpha * pouls.v);

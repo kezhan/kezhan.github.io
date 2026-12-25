@@ -1,0 +1,80 @@
+<!doctype html><meta charset="utf-8"><title>Les dessins 2D des créatures, tirés de leurs modèles 3D</title><body style="margin:0;background:#9ec7e8"><script type="module">
+/* Appelé par outils3d/dessins.js. window.dessiner(cle) rend {cadre:{w,h}, poses:{nom: PNG en base64}, ancres}. */
+import {THREE} from "../js/jeu3d/commun3d.js";
+import {creerCreature} from "../js/jeu3d/creatures3d.js";
+import {habiller, ACCESSOIRES3D} from "../js/jeu3d/accessoires3d.js";
+performance.now = () => 1000;      // la même lueur à chaque image
+const T = 1280, FOV = 14, rad = Math.PI / 180;
+const r = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true}); r.setPixelRatio(1); r.setSize(T, T, false); r.setClearColor(0, 0); r.toneMapping = THREE.NoToneMapping;
+const S = new THREE.Scene(), soleil = new THREE.DirectionalLight("#fff1d6", 2.5), dos = new THREE.DirectionalLight("#bcd4ff", 1.2); soleil.position.set(-3, 6, 5); dos.position.set(3, 4, -5);
+S.add(soleil, dos, new THREE.HemisphereLight("#eef6ff", "#a9b7a0", 1.7));
+const cam = new THREE.PerspectiveCamera(FOV, 1, .1, 80), TRAIT = "#3a2c58";
+const COMP = /^(matty|plumix|barli|leiwchen|cavalin|poussik)\d$/;
+// pose : [geste, secondes après son début, angle du corps, angle de la tête vers nous]
+const POSES = {face: ["repos", 1, .55, 1], dos: ["repos", 1, Math.PI - .5, 0], joie: ["joie", .42, .5, 1], touche: ["touche", .16, .55, 1], fatigue: ["fatigue", 1.6, .6, .5], vaincu: ["console", 1.2, .55, 1]};
+const HAUT = {1: 448, 2: 480, 3: 512}, CHEFS = ["vizir", "roi", "dragon", "esprit", "gardien", "maitre"];
+function rendre(c, pose, comp, cle, accs){
+  const [g, quand, a0, tete] = POSES[pose], angle = comp ? a0 : a0 * .45;      // les Ombres et les chefs nous font presque face
+  c.jouer(g); let t = 0; while (t < quand) { c.temps(1 / 60); t += 1 / 60; }
+  c.objet.rotation.y = angle; const cou = c.objet.getObjectByName("cou"), te = c.objet.getObjectByName("tete");
+  if (tete) { if (cou) cou.rotation.y -= angle * .4 * tete; if (te) te.rotation.y -= angle * (cou ? .5 : .85) * tete; }
+  // le jeu fait sauter le dessin lui-même : les pieds restent au sol
+  if (g === "joie") { const q = c.objet.children[0].children[0]; q.position.y = 0; }
+  S.add(c.objet); const H = c.hauteur * 2.6, d = H / 2 / Math.tan(FOV / 2 * rad); cam.position.set(0, c.hauteur * .5 + d * .13, d); cam.lookAt(0, c.hauteur * .5, 0); cam.updateMatrixWorld();
+  const photo = () => { r.render(S, cam); const k = document.createElement("canvas"); k.width = k.height = T; const x = k.getContext("2d", {willReadFrequently: true}); x.drawImage(r.domElement, 0, 0); return [k, x]; };
+  const [k, x] = photo(), portes = {};
+  if (accs) {      // ce que l'accessoire change à l'image : lui seul, avec ce qui passe devant lui
+    const nu = x.getImageData(0, 0, T, T).data;
+    for (const id of ACCESSOIRES3D) {
+      const oter = habiller(c, cle, id); c.objet.updateMatrixWorld(true); const [k2, x2] = photo(), im = x2.getImageData(0, 0, T, T), d = im.data;
+      for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - nu[i]) + Math.abs(d[i + 1] - nu[i + 1]) + Math.abs(d[i + 2] - nu[i + 2]) + Math.abs(d[i + 3] - nu[i + 3]) < 6) d[i + 3] = 0;
+      x2.putImageData(im, 0, 0); portes[id] = k2; oter();
+    }
+  }
+  S.remove(c.objet);
+  const a = x.getImageData(0, 0, T, T).data; let x0 = T, x1 = 0, y0 = T, y1 = 0;
+  for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) if (a[(j * T + i) * 4 + 3] > 40) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+  const v = new THREE.Vector3(0, 0, 0).project(cam), tv = te ? te.getWorldPosition(new THREE.Vector3()).project(cam) : v;
+  if (g === "joie") { const m = Math.round((1 - v.y) / 2 * T) - y1; if (m > 0) { const k2 = document.createElement("canvas"); k2.width = k2.height = T; k2.getContext("2d").drawImage(k, 0, m); return {k: k2, x0, x1, y0: y0 + m, y1: y1 + m, portes, dy: m, sol: (1 - v.y) / 2 * T, tete: [(tv.x + 1) / 2 * T, (1 - tv.y) / 2 * T + m]}; } }
+  return {k, x0, x1, y0, y1, portes, dy: 0, sol: (1 - v.y) / 2 * T, tete: [(tv.x + 1) / 2 * T, (1 - tv.y) / 2 * T]};
+}
+const chemin = (x, d, plein, ep = 0) => { const p = new Path2D(d); x.lineJoin = "round"; if (ep) { x.lineWidth = ep; x.strokeStyle = TRAIT; x.stroke(p); } x.fillStyle = plein; x.fill(p); };
+function signe(x, s, X, Y, k){
+  x.save(); x.translate(X, Y); x.scale(k, k);
+  if (s === "coeur") chemin(x, "M0 8 C-14 -2 -9 -13 0 -6 C9 -13 14 -2 0 8Z", "#ff6f97", 3.4);
+  if (s === "goutte") { chemin(x, "M0 -11 C5 -3 7 1 7 4 A7 7 0 0 1 -7 4 C-7 1 -5 -3 0 -11Z", "#8fd0ff", 3.4); x.fillStyle = "#fff"; x.beginPath(); x.arc(-2.4, 4, 1.8, 0, 7); x.fill(); }
+  if (s === "etoile") chemin(x, "M0 -10 L2.6 -2.6 L10 0 L2.6 2.6 L0 10 L-2.6 2.6 L-10 0 L-2.6 -2.6Z", "#ffd45c", 3);
+  if (s === "z") chemin(x, "M-6 -7 H6 V-3.4 L-1 3.6 H6 V7 H-6.6 V3.4 L.6 -3.6 H-6Z", "#e9e2ff", 3.4);
+  x.restore();
+}
+window.dessiner = async (cle, accs) => {
+  let g = 7; Math.random = () => (g = g * 16807 % 2147483647) / 2147483647;
+  const c = await creerCreature(cle); if (!c) return null;
+  const comp = COMP.test(cle), noms = comp ? ["face", "dos", "joie", "touche", "fatigue"] : ["face", "touche", "vaincu"], h = comp ? HAUT[cle.slice(-1)] : CHEFS.includes(cle) ? 560 : 420;
+  const v = {}; for (const n of noms) v[n] = rendre(c, n, comp, cle, accs && comp);
+  // une seule échelle pour toutes les poses : la plus haute touche le haut, la plus large tient en 1,2 fois la hauteur
+  const l = Object.values(v), bord = 7, sol = Math.max(...l.map(q => Math.min(q.y1, q.sol + 60))), mh = Math.max(...l.map(q => sol - q.y0)), demi = Math.max(...l.map(q => Math.max(T / 2 - q.x0, q.x1 - T / 2)));
+  const large = Math.min(...l.map(q => q.x0)), larg2 = Math.max(...l.map(q => q.x1)), lw = larg2 - large, e = Math.min((h - 2 * bord) / mh, (1.2 * h - 2 * bord) / lw), w = Math.round(Math.max(h * .55, lw * e + 2 * bord));
+  const milieu = (large + larg2) / 2, poses = {}, portes = {}, marge = Math.round(h * .3);
+  const contour = (x, f, w, h, ep) => { const o = document.createElement("canvas"); o.width = w; o.height = h; const z = o.getContext("2d"); z.drawImage(f, 0, 0); z.globalCompositeOperation = "source-in"; z.fillStyle = TRAIT; z.fillRect(0, 0, w, h); for (let i = 0; i < 24; i++) x.drawImage(o, Math.cos(i * Math.PI / 12) * ep, Math.sin(i * Math.PI / 12) * ep); x.drawImage(f, 0, 0); };
+  if (accs && comp) {
+    const W = w + 2 * marge, H = h + 2 * marge, toile = () => { const k = document.createElement("canvas"); k.width = W; k.height = H; const x = k.getContext("2d"); x.imageSmoothingQuality = "high"; return [k, x]; };
+    for (const n of noms) for (const id in v[n].portes) { const [f, y] = toile(), [k, x] = toile(), q = v[n]; y.setTransform(e, 0, 0, e, marge + w / 2 - milieu * e, marge + h - bord - (sol - q.dy) * e); y.drawImage(q.portes[id], 0, 0); contour(x, f, W, H, h / 260); portes[id + "_" + n] = k.toDataURL("image/png").split(",")[1]; }
+    return {w, h, marge, portes};
+  }
+  for (const n of noms) {
+    const q = v[n], k = document.createElement("canvas"); k.width = w; k.height = h; const x = k.getContext("2d"); x.imageSmoothingQuality = "high";
+    const f = document.createElement("canvas"); f.width = w; f.height = h; const y = f.getContext("2d"); y.imageSmoothingQuality = "high";
+    y.setTransform(e, 0, 0, e, w / 2 - milieu * e, h - bord - sol * e); y.drawImage(q.k, 0, 0); y.setTransform(1, 0, 0, 1, 0, 0);
+    contour(x, f, w, h, h / 190);      // le contour : la silhouette, foncée, posée tout autour
+    const u = h / 448, tx = q.tete[0] * e + w / 2 - milieu * e, ty = q.tete[1] * e + h - bord - sol * e, place = (dx, dy) => [Math.max(24 * u, Math.min(w - 24 * u, tx + dx * u)), Math.max(26 * u, ty + dy * u)], zz = i => { const [a, b] = place(150, -172); return [a - (2 - i) * 34 * u, Math.max(26 * u, b) + (2 - i) * 38 * u]; };
+    if (n === "vaincu") signe(x, "coeur", ...place(-120, -70), 2.3 * u);
+    if (n === "touche") signe(x, "goutte", ...place(105, -60), 2 * u);
+    if (n === "joie") { signe(x, "etoile", ...place(-125, -60), 2 * u); signe(x, "etoile", ...place(120, -85), 1.5 * u); }
+    if (n === "fatigue") { signe(x, "z", ...zz(0), 1.6 * u); signe(x, "z", ...zz(1), 2.1 * u); signe(x, "z", ...zz(2), 2.7 * u); }
+    poses[n] = k.toDataURL("image/png").split(",")[1];
+  }
+  return {w, h, poses};
+};
+window.pret = 1;
+</script>

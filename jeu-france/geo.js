@@ -29,8 +29,10 @@
 
   var RAYON_POINT = 85, RAYON_FLEUVE = 32, RAYON_PETIT = 40, PETITS = { 'pays:lux': 1, 'pays:and': 1, 'region:idf': 1 };
 
-  function creer(D, R) {
+  // rivieres (facultatif) : le Rhin et les affluents des étapes « grands »
+  function creer(D, R, rivieres) {
     var P = D.proj, index = {};
+    (rivieres || []).forEach(function (r) { index['fleuve:' + r.id] = r; });
     function X(lon) { return (lon - P.ouest) * P.cos * P.k; }
     function Y(lat) { return (P.nord - lat) * P.k; }
     D.regions.forEach(function (r) { index['region:' + r.id] = r; });
@@ -87,7 +89,7 @@
     function centre(id) {
       var o = index[id]; if (!o) return null;
       if (o.centre) return [o.centre[0], o.centre[1]];
-      if (o.pts) return surLigne(o.pts, o.id === 'rhone' ? 0.7 : 0.5);
+      if (o.pts) return surLigne(o.pts, { rhone: 0.7, rhin: 0.45 }[o.id] || 0.5);
       return [o.x, o.y];
     }
     function cap(de, vers) {           // l'angle de la route, en degrés depuis le nord, dans le sens des aiguilles

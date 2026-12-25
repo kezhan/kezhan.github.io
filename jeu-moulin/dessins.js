@@ -121,6 +121,8 @@
 
   // Ce qui sort du four : une viennoiserie par sac de mots.
   var PAINS = {
+    galette: c(50, 52, 42, '#e8ad4c') + c(50, 52, 34, '#f3c46a') + t('M26 40q24-18 48 0M20 54q30-20 60 0M24 68q26-18 52 0', ' stroke="#b9791a" stroke-width="3"') + p('M34 30 30 10l11 9 9-13 9 13 11-9-4 20q-16 6-32 0Z', '#ffd93b') + c(50, 23, 3, '#e5503f', N),
+    gaufre: g('rotate(-10 50 50)', r(14, 14, 72, 72, 12, '#e9b25a') + [23, 43, 63].map(function (x) { return [23, 43, 63].map(function (y) { return r(x, y, 14, 14, 3, '#c98a34', FIN); }).join(''); }).join('')) + p('M40 30c10-14 30-4 26 8-3 9-18 10-24 4s-7-6-2-12Z', '#fff'),
     baguette: g('rotate(-32 50 50)', r(2, 38, 96, 24, 12, '#e0a050') + t('M22 42l9 16M38 42l9 16M54 42l9 16M70 42l9 16', ' stroke="#fbe3b0" stroke-width="4"')),
     croissant: p('M8 64C12 36 33 22 50 22s38 14 42 42c-10-7-17-7-23-3-4-9-11-13-19-13s-15 4-19 13c-6-4-13-4-23 3Z', '#e9a94a') + t('M33 29l7 21M50 22v26M67 29l-7 21M18 43l14 14M82 43 68 57', ' stroke="#b9791a" stroke-width="2.4"'),
     brioche: p('M17 56h66l-8 32H25Z', '#d9903c') + t('M30 60l3 26M43 60l1 28M57 60l-1 28M70 60l-3 26', FIN) + e(50, 48, 34, 20, '#e9b25a') + c(50, 26, 13, '#e9b25a') + t('M30 42q6-6 12-6', ' stroke="#fbe3b0"'),

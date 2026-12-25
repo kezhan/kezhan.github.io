@@ -19,3 +19,11 @@ Le jeu n'a besoin d'aucun de ces fichiers pour tourner.
 
 ## Adresse
 `?age=4|7`, `&m=1..9`, `&tout` (missions ouvertes), `&beau` (qualité fixe), `&q=mini` (image allégée).
+
+## Ce que le jeu télécharge
+
+Le jeu ne lit pas les `.glb` : il lit les `modeles/*.glb.gz`, plus légers, qui en sont tirés sans rien changer aux formes. `entree` est ce que montre le premier écran, `suite` arrive pendant que l'enfant choisit son âge (partage écrit dans `modeles/partage.json`).
+Après chaque export de Blender (et après `alleger-glb.js`), depuis la racine du site :
+
+    node outils-jeux/partager-glb.js jeu-3d-chantier
+    node outils-jeux/partager-glb.js --verifier

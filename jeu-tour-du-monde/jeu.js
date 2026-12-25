@@ -111,6 +111,10 @@
   };
   const GENRES = { noel: 'Noël', autre: 'Une autre grande fête', nature: 'Au bout du monde' };
 
+  // grands.js : le grand tour (série 9) et les premiers pas (série 3) ; absent, le jeu garde ses deux voyages d'origine
+  const G = window.GRANDS || { VOYAGE3: [], VOYAGE9: [], FIGURES: {}, NIVEAUX: { 4: [], 7: [] } };
+  const VOYAGES = { 3: G.VOYAGE3, 4: VOYAGE4, 7: VOYAGE7, 9: G.VOYAGE9 };
+
   /* ======================= Géométrie ======================= */
   const vec = (lat, lon) => { const c = Math.cos(lat * D); return [c * Math.cos(lon * D), c * Math.sin(lon * D), Math.sin(lat * D)]; };
   const geo = v => ({ lat: Math.asin(Math.max(-1, Math.min(1, v[2]))) / D, lon: Math.atan2(v[1], v[0]) / D });
@@ -428,6 +432,7 @@
       const q = projeter(0, vue.lam - 24);
       if (q.z > 0.3) { ctx.font = `800 ${Math.max(12, Math.min(17, R * 0.045))}px "Baloo 2", sans-serif`; ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.textAlign = 'center'; ctx.fillText('équateur', q.x, q.y - 6); }
     }
+    if (etat.q && etat.q.x && etat.q.x.grille) quadriller(R);
     // la route déjà parcourue, en pointillés d'or
     if (trajets.length) {
       ctx.beginPath();
@@ -454,6 +459,20 @@
     placerCalque();
   }
 
+  /* ----- le quadrillage de l'étape « Latitude et longitude » : une ligne tous les 10 degrés, chiffrée ----- */
+  const DIZAINES = { p: [], m: [] }; for (let a = -80; a <= 80; a += 10) DIZAINES.p.push([a, Array.from({ length: 73 }, (_, i) => vec(a, i * 5))]); for (let o = -170; o <= 180; o += 10) DIZAINES.m.push([o, Array.from({ length: 35 }, (_, i) => vec(-85 + i * 5, o))]);
+  function quadriller(R) {
+    const tous = DIZAINES.p.concat(DIZAINES.m), gros = Math.max(12, Math.min(16, R * 0.05)), pas = R > 260 ? 10 : R > 200 ? 20 : 30;
+    ctx.beginPath(); tous.forEach(([a, l]) => { if (a % 30) ligne(l); }); ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.beginPath(); tous.forEach(([a, l]) => { if (!(a % 30)) ligne(l); }); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.beginPath(); ligne(DIZAINES.p[8][1]); ligne(DIZAINES.m[17][1]); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.font = `800 ${gros}px "Baloo 2", sans-serif`; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(16,30,80,.85)'; ctx.fillStyle = '#fff';
+    const ecrit = (t, q) => { if (q.z < 0.25) return; ctx.strokeText(t, q.x, q.y + gros * 0.35); ctx.fillText(t, q.x, q.y + gros * 0.35); };
+    const lam = Math.round((vue.lam - 45) / 10) * 10 + 5, phi = -15;       // les latitudes en colonne à gauche, les longitudes en rangée sous l'équateur
+    DIZAINES.p.forEach(([a]) => { if (!(a % pas)) ecrit(Math.abs(a) + '°' + (a > 0 ? ' N' : a < 0 ? ' S' : ''), projeter(a, lam)); });
+    DIZAINES.m.forEach(([o]) => { if (!(o % pas)) ecrit(Math.abs(o) + '°' + (o > 0 && o < 180 ? ' E' : o < 0 ? ' O' : ''), projeter(phi, o)); });
+  }
+
   /* ----- les noms sur la carte (7 ans) : tous les pays assez grands à l'écran, sauf celui qu'on cherche ; les océans, sauf quand on en cherche un ----- */
   const largeurs = new Map(), vignettes = new Map();
   // un nom déjà écrit est gardé en image : le recoller coûte bien moins cher que de le retracer à chaque image du globe
@@ -474,7 +493,7 @@
     return v;
   }
   function ecrireNoms(R) {
-    const q = etat.q, cache = q && q.type === 'pays' && !etat.occupe ? q.s.pays : null, pris = [], POLICE = '"Baloo 2", system-ui, sans-serif';
+    const q = etat.q, cache = q && q.type === 'pays' && !etat.occupe && !etat.lu && !(q.x && q.x.grille) ? q.c.pays : null, pris = [], POLICE = '"Baloo 2", system-ui, sans-serif';
     const libre = (x, y, l, hh) => { for (const b of pris) if (x - l < b[1] && x + l > b[0] && y - hh < b[3] && y + hh > b[2]) return false; pris.push([x - l, x + l, y - hh, y + hh]); return true; };
     // le ballon, la bulle et l'étiquette passent avant les noms
     const veh = projeter(etat.pos.lat, etat.pos.lon); if (veh.z > 0) pris.push([veh.x - 34, veh.x + 34, veh.y - 80, veh.y + 12]);
@@ -670,47 +689,106 @@
   let dernierDit = '';
 
   /* ======================= L'état et la sauvegarde ======================= */
-  const etat = { age: null, veh: 'ballon', pos: { ...DEPART }, questions: [], iq: 0, q: null, erreurs: 0, nbIndices: 1, occupe: false, faits: 0 };
+  const etat = { serie: null, timbres: new Set(), montre: false, age: null, veh: 'ballon', pos: { ...DEPART }, questions: [], iq: 0, q: null, erreurs: 0, nbIndices: 1, occupe: false, faits: 0 };
   let ecran = 'accueil';
   let partie = 0;                // change à chaque départ et à chaque retour à l'accueil : une réponse encore en vol ne continue pas dans la partie suivante
   const CLE = 'noel-autour-du-monde';
   const lire = () => { try { const o = JSON.parse(localStorage.getItem(CLE)); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } };
   const ecrire = o => { try { localStorage.setItem(CLE, JSON.stringify({ ...lire(), ...o })); } catch (e) { /* navigation privée : on joue sans mémoire */ } };
-  const voyage = () => etat.age === 4 ? VOYAGE4 : VOYAGE7;
+  const voyage = () => VOYAGES[etat.serie || etat.age || 7];
+
+  /* ----- le bon départ : le voyage et l'étape suivent le niveau du joueur (joueurs/joueurs.js) ; sans joueur, rien ne change -----
+   * Quatre voyages : 3 (premiers pas), 4, 7, et 9 (le grand tour). L'accueil n'a que deux portes, 4 et 7 : etat.age garde la présentation (4 ou 7), etat.serie le voyage. */
+  const J = window.Joueurs && window.Joueurs.difficulte && window.Joueurs.avance && window.Joueurs.resultat ? window.Joueurs : null;
+  const niveau = () => { try { return J ? J.difficulte() : null; } catch (e) { return null; } };
+  const joueur = () => { try { return J && J.actif ? J.actif() : null; } catch (e) { return null; } };
+  const neLitPas = () => { const j = joueur(); return !!j && (J.age ? J.age(j) : +j.age) < 6; };
+  let demandee = null;           // le voyage demandé avec le petit bouton de l'accueil
+  // le grand tour s'ouvre à 8,8 ; une fois commencé, une petite baisse ne le referme pas
+  const grandOuvert = (d, s) => d >= 8.8 || !!s.fini7 || !!s.v9 && d >= 8;
+  function serieDe(porte) {
+    const d = niveau(), s = lire(); if (d === null || !G.VOYAGE9.length) return porte;
+    if (demandee && (demandee < 5) === (porte === 4)) return demandee;
+    return porte === 4 ? (d < 4 && !s.fini3 ? 3 : 4) : (grandOuvert(d, s) ? 9 : 7);
+  }
+  // l'autre voyage de la même porte ; le grand tour ne se propose qu'à un niveau qui le demande
+  const autreSerie = serie => { const d = niveau(); if (d === null || !G.VOYAGE9.length) return 0; return serie === 7 ? (grandOuvert(d, lire()) || lire().v9 ? 9 : 0) : { 3: 4, 4: 3, 9: 7 }[serie] || 0; };
+  // combien d'étapes sont ouvertes d'avance. Les deux voyages d'une même porte vont dans une seule liste : Joueurs.avance() n'a qu'une mémoire par porte
+  function avance(serie) {
+    if (niveau() === null || !G.VOYAGE9.length) return 0;
+    const n3 = G.VOYAGE3.map(s => s.niveau), n9 = G.VOYAGE9.map(s => s.niveau), avant = serie === 4 ? n3.length : serie === 9 ? G.NIVEAUX[7].length : 0;
+    try { return Math.max(0, Math.min(VOYAGES[serie].length - 1, J.avance(serie < 5 ? n3.concat(G.NIVEAUX[4]) : G.NIVEAUX[7].concat(n9)) - avant)); } catch (e) { return 0; }
+  }
+  // une question réussie se dit au moteur une seule fois, et seulement si son étape n'avait jamais été finie
+  function compter(q) {
+    if (!J || !q || q.compte || q.etape >= voyage().length) return; q.compte = true;
+    const s = lire(); if (s['fini' + etat.serie] || (s['v' + etat.serie] || {})[voyage()[q.etape].id]) return;
+    try { J.resultat(etat.erreurs === 0 && !etat.montre); } catch (e) { /* le niveau ne doit jamais gêner le jeu */ }
+  }
 
   /* ======================= Le déroulé ======================= */
   function construireQuestions() {
     const qs = [];
-    voyage().forEach((s, i) => {
+    if (etat.serie === 9) voyage().forEach((s, i) => { tirer(s, i).forEach(x => qs.push(enQuestion(x, i, s))); qs.push({ type: 'pays', etape: i, s, c: s, enigme: true, x: { t: s.enigme, aide: '' } }); });
+    else voyage().forEach((s, i) => {
+      if (etat.serie === 3) qs.push({ type: 'paire', etape: i, s });
       if (etat.age === 4) qs.push({ type: 'animal', etape: i, s });
-      else { (s.avant || []).forEach(([type, code]) => qs.push({ type, code, etape: i, s })); qs.push({ type: 'pays', etape: i, s }); }
+      else { (s.avant || []).forEach(([type, code]) => qs.push({ type, code, etape: i, s })); qs.push({ type: 'pays', etape: i, s, c: s }); }
     });
     if (etat.age === 4) qs.push({ type: 'maison', etape: voyage().length });
     else qs.push({ type: 'ocean', code: 'ATL', etape: voyage().length, retour: true });
     return qs;
   }
 
-  function demarrer(age, reprendre = true) {
+  /* ----- le grand tour : les questions d'une étape ----- */
+  const melanger = l => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  function tirer(s, i) {
+    if (!s.tire) { const l = melanger(s.questions).slice(0, 3); if (s.defi) for (const e of melanger(G.VOYAGE9.slice(0, i)).slice(0, s.defi)) l.push(melanger(e.questions)[0]); return l; }
+    return Object.keys(s.tire).reduce((l, lot) => l.concat(melanger(s.questions.filter(q => q.lot === lot)).slice(0, s.tire[lot])), []);
+  }
+  function enQuestion(x, etape, s) {
+    const q = { type: x.type, x, etape, s };
+    if (x.type === 'lieu') {
+      q.type = x.pays ? 'pays' : x.continent ? 'continent' : 'ocean'; q.code = x.continent || x.ocean;
+      if (x.pays) { const l = geo(PAYS.find(p => p.nom === x.pays && p.taille).v), le = avecArticle(x.pays); q.c = { pays: x.pays, le, sont: le.startsWith('les '), lat: x.point ? x.point[0] : l.lat, lon: x.point ? x.point[1] : l.lon }; }
+    }
+    return q;
+  }
+  // une figure : un tableau ou des barres, écrits dans grands.js
+  function figure(f) {
+    if (!f) return '';
+    if (f.type === 'barres') { const m = Math.max(...f.lignes.map(l => l[1])); return `<b>${f.titre}</b><div class="barres">${f.lignes.map(l => `<span>${l[0]}</span><i><u style="width:${(100 * l[1] / m).toFixed(1)}%"></u></i><em>${nombre(l[1])}</em>`).join('')}</div>`; }
+    return `<b>${f.titre}</b><table><tr>${f.tete.map(t => `<th>${t}</th>`).join('')}</tr>${f.lignes.map(l => `<tr>${l.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</table>`;
+  }
+  const nombre = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+  const figureDite = f => !f ? '' : f.titre + '. ' + f.lignes.map(l => l[0] + ' : ' + l.slice(1).map((c, i) => (f.tete && f.tete.length > 2 ? f.tete[i + 1] + ', ' : '') + c).join(' ; ')).join('. ') + '.';
+  const choixDits = q => q.choix ? ' ' + (q.x.type === 'suite' ? q.choix.join(', ') : q.choix.join(', ou ')) + '.' : '';
+
+  function demarrer(serie, reprendre = true) {
+    const age = serie < 5 ? 4 : 7; etat.serie = serie; document.body.dataset.serie = serie;
     partie++; elVeh.classList.remove('vole'); sensVeh = 1; carteEnCours = null; $('#voile-carte').hidden = true;
+    const deja = lire(); if (!deja['v' + serie] && deja['p' + serie] > 0) ecrire({ ['v' + serie]: Object.fromEntries(voyage().slice(0, +deja['p' + serie]).map(s => [s.id, 1])) });      // une partie d'avant cette mémoire : ses étapes finies comptent
     etat.age = age; document.body.dataset.age = age; document.body.dataset.ecran = ecran = 'jeu';
     $('#accueil').hidden = true; $('#final').hidden = true; arreterFeux();
-    const sauve = lire(); etat.faits = reprendre ? Math.max(0, Math.min(Math.floor(+sauve['p' + age]) || 0, voyage().length)) : 0;      // une mémoire abîmée repart du début
-    if (!reprendre) ecrire({ ['p' + age]: 0 });
+    const sauve = lire(); etat.faits = reprendre ? Math.max(0, Math.min(Math.floor(+sauve['p' + serie]) || 0, voyage().length)) : 0;      // une mémoire abîmée repart du début
+    const t = sauve['t' + serie]; etat.timbres = new Set(!reprendre ? [] : Array.isArray(t) ? t.filter(i => Number.isInteger(i) && i >= 0 && i < voyage().length) : Array.from({ length: etat.faits }, (_, i) => i));
+    if (reprendre && !sauve['fini' + serie]) etat.faits = Math.max(etat.faits, avance(serie));
+    if (!reprendre) ecrire({ ['p' + serie]: 0, ['t' + serie]: [] });
     etat.questions = construireQuestions();
     etat.iq = etat.questions.findIndex(q => q.etape >= etat.faits);
     trajets.length = 0; visites.clear(); surligne = null; cible = null; bulle = etiq = null;
     let p = { ...DEPART };
-    voyage().slice(0, etat.faits).forEach(s => { const b = { lat: s.lat, lon: s.lon }; trajets.push({ a: p, b, t: 1 }); p = b; if (s.pays) visites.add(s.pays); });
+    voyage().filter((_, i) => etat.timbres.has(i)).forEach(s => { const b = { lat: s.lat, lon: s.lon }; trajets.push({ a: p, b, t: 1 }); p = b; if (s.pays) visites.add(s.pays); });
     etat.pos = { ...p };
     // les pastilles d'animaux (4 ans)
     elPastilles.innerHTML = ''; pastilles.length = 0;
-    if (age === 4) VOYAGE4.forEach((s, i) => ajouterPastille(s.animal, s.lat, s.lon, s.fond, s.le, () => toucherAnimal(i), i < etat.faits));
+    if (serie === 4) VOYAGE4.forEach((s, i) => ajouterPastille(s.animal, s.lat, s.lon, s.fond, s.le, () => toucherAnimal(s, pastilles[i]), etat.timbres.has(i)));
     $('#zoom').hidden = age !== 7;
     elVeh.hidden = false; $('#vehicule-dessin').innerHTML = vehicules[etat.veh];
     $('#progres').innerHTML = Array.from({ length: voyage().length + 1 }, () => '<li></li>').join('');
     majAlbum();
     poserQuestion(true);
-    requestAnimationFrame(() => { mesurer(); vue.zoom = 1; tourner(etat.pos.lat * 0.8, etat.pos.lon, etat.q && etat.q.type === 'pays' ? 1.5 : 1, 900).then(() => { if (etat.faits === 0 && ecran === 'jeu') $('#geste').hidden = false; }); });
+    requestAnimationFrame(() => { mesurer(); vue.zoom = 1; tourner(etat.pos.lat * 0.8, etat.pos.lon, etat.q && etat.q.type === 'pays' ? 1.5 : 1, 900).then(() => { if (etat.faits === 0 && ecran === 'jeu' && serie !== 3 && !['mots', 'suite'].includes((etat.q || {}).type)) $('#geste').hidden = false; }); });
   }
   function ajouterPastille(dessin, lat, lon, fond, nom, action, vu) {
     const b = document.createElement('button');
@@ -721,23 +799,36 @@
 
   function majProgres() {
     const lis = $('#progres').children, e = etat.q ? etat.q.etape : etat.faits;
-    for (let i = 0; i < lis.length; i++) { lis[i].classList.toggle('fait', i < etat.faits); lis[i].classList.toggle('ici', i === e && i >= etat.faits); }
+    for (let i = 0; i < lis.length; i++) { lis[i].classList.toggle('fait', etat.timbres.has(i)); lis[i].classList.toggle('ici', i === e && !etat.timbres.has(i)); }
   }
 
   function poserQuestion(premiere) {
     const q = etat.q = etat.questions[etat.iq];
-    etat.erreurs = 0; etat.nbIndices = 1; cible = null; surligne = null; sale = true;
+    etat.erreurs = 0; etat.montre = false; etat.lu = false; etat.nbIndices = 1; bulle = null; cible = null; surligne = null; sale = true;
     pastilles.forEach(p => p.el.classList.remove('cible'));
     majProgres();
     const total = voyage().length;
     $('#etape').textContent = q.etape < total ? `Étape ${q.etape + 1} sur ${total}` : 'Le retour';
     const vig = $('#vignette'); let consigne, parle;
-    if (q.type === 'animal') {
+    if (etat.serie === 9 && q.etape < total) $('#etape').textContent = `${q.etape + 1}. ${q.s.titre}`;
+    const enMots = q.type === 'mots' || q.type === 'suite'; document.body.dataset.q = enMots ? 'mots' : q.type === 'paire' ? 'paire' : 'globe';
+    const fig = q.x && G.FIGURES[q.x.fig]; $('#figure').hidden = !fig; $('#figure').innerHTML = figure(fig);
+    q.choix = enMots ? melanger(q.x.c) : null; q.rang = 0; dessinerChoix(q);
+    if (etat.serie === 3) placerDuo(q);
+    if (q.x) {
+      vig.innerHTML = q.enigme ? divers.boussole : q.type === 'ocean' ? divers.vague : divers.globe;
+      consigne = q.x.t; parle = (q.enigme ? 'Pays mystère. ' : '') + q.x.t + (neLitPas() ? ' ' + figureDite(fig) + choixDits(q) : '');
+      if (q.type === 'pays' && vue.zoom < 1.3 && !premiere && !q.x.grille) tourner(vue.phi, vue.lam, 1.4, 600);
+      else if (vue.zoom > 1.05 && q.type !== 'pays') tourner(vue.phi, vue.lam, 1, 500);
+      if (q.x.grille) tourner(q.x.point && q.type === 'pays' ? 10 * Math.sign(q.x.point[0]) : 0, 0, 1, 900);
+    } else if (q.type === 'paire') {
+      vig.innerHTML = ''; consigne = parle = q.s.paire.t;
+    } else if (q.type === 'animal') {
       vig.innerHTML = `<div class="pastille-fixe" style="--fond:${q.s.fond}">${animaux[q.s.animal]}</div>`;
       consigne = `Trouve <em>${q.s.le}</em>&nbsp;!`;
-      parle = (premiere && etat.faits === 0 ? 'Fais tourner le globe avec ton doigt. ' : '') + `Trouve ${q.s.le} !`;
+      parle = (premiere && etat.faits === 0 && etat.serie !== 3 ? 'Fais tourner le globe avec ton doigt. ' : '') + `Trouve ${q.s.le} !`;
     } else if (q.type === 'maison') {
-      if (!pastilles.some(p => p.dessin === 'maison')) ajouterPastille('maison', DEPART.lat, DEPART.lon, '#ffe9b8', 'la maison', toucherMaison, false);
+      if (etat.serie !== 3 && !pastilles.some(p => p.dessin === 'maison')) ajouterPastille('maison', DEPART.lat, DEPART.lon, '#ffe9b8', 'la maison', toucherMaison, false);
       vig.innerHTML = `<div class="pastille-fixe" style="--fond:#ffe9b8">${animaux.maison}</div>`;
       consigne = 'On rentre ! Trouve <em>la maison</em>.'; parle = 'Quel grand voyage ! Maintenant, on rentre. Trouve la maison !';
     } else if (q.type === 'continent') {
@@ -760,7 +851,49 @@
     dire(parle);
   }
 
+  /* ----- les réponses à toucher dans le carnet : quatre mots (grand tour) ou deux images (premiers pas) ----- */
+  function dessinerChoix(q) {
+    const z = $('#reponses'); z.hidden = q.type !== 'paire' && !q.choix; z.innerHTML = ''; if (z.hidden) return;
+    z.className = 'reponses' + (q.type === 'paire' ? ' images' : '');
+    const ajouter = (html, nom, juste) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = html; b.dataset.nom = nom; b.setAttribute('aria-label', nom); b.onclick = () => repondre(b, juste); z.appendChild(b); };
+    if (q.type === 'paire') for (const n of melanger([q.s.animal, q.s.paire.autre])) ajouter(animaux[n], LE[n], () => n === q.s.animal);
+    else for (const m of q.choix) ajouter(`<span>${m}</span>`, m, () => m === q.x.c[q.rang]);
+  }
+  const LE = Object.fromEntries(VOYAGE4.map(s => [s.animal, s.le]));
+  async function repondre(b, juste) {
+    const q = etat.q; if (etat.occupe || !q || etat.lu || b.disabled) return; audio();
+    if (!juste()) {
+      etat.erreurs++; sons.presque(); b.classList.remove('non'); void b.offsetWidth; b.classList.add('non');
+      if (q.type === 'paire') { dire(`Ça, c'est ${b.dataset.nom}. ${q.s.paire.t}`); montrerChoix(q); return; }
+      if (q.type === 'mots') b.disabled = true;
+      etat.nbIndices = 2; majIndices(); dire('Pas encore. ' + q.x.aide); return;
+    }
+    if (q.type === 'suite') {
+      q.rang++; b.classList.remove('cible'); b.classList.add('pris'); b.dataset.n = q.rang; b.disabled = true; sons.clic(); if (q.rang < q.x.c.length) { if (etat.montre) montrerChoix(q); return; }
+    } else b.classList.add('bon');
+    if (q.type === 'paire') {
+      etat.occupe = true; sons.bon(); compter(q); dire('Oui ! ' + b.dataset.nom + ' !'); const moi = partie;
+      await attendre(reduit ? 400 : 1500); if (moi !== partie) return; etat.iq++; etat.occupe = false; return poserQuestion();
+    }
+    expliquer(q);
+  }
+  function montrerChoix(q) { const bon = q.type === 'paire' ? LE[q.s.animal] : q.x.c[q.rang]; [...$('#reponses').children].forEach(b => b.classList.toggle('cible', b.dataset.nom === bon)); }
+  // question réussie, dans le grand tour : l'explication reste affichée jusqu'à « Suivant »
+  function expliquer(q) {
+    compter(q); etat.lu = true; bulle = null; cible = null; sons.bon(); etat.nbIndices = 2; $('#reponses').classList.add('fini'); majIndices(); dire('Bravo ! ' + q.x.aide);
+  }
+  function suivant() { surligne = null; etiq = null; etat.lu = false; etat.occupe = false; etat.iq++; try { speechSynthesis.cancel(); } catch (e) { /* rien */ } poserQuestion(); }
+  // premiers pas : deux pastilles seulement, et le globe se tourne tout seul pour qu'on les voie toutes les deux
+  function placerDuo(q) {
+    elPastilles.innerHTML = ''; pastilles.length = 0; if (q.type === 'paire') { tourner(q.s.lat * 0.6, q.s.lon, 1, 900); return; }
+    const maison = q.type === 'maison', s = maison ? null : q.s, b = VOYAGE4.find(x => x.animal === (maison ? 'renne' : s.avec)), ici = maison ? DEPART : s;
+    if (maison) ajouterPastille('maison', DEPART.lat, DEPART.lon, '#ffe9b8', 'la maison', toucherMaison, false); else { const p = ajouterPastille(s.animal, s.lat, s.lon, s.fond, s.le, () => toucherAnimal(s, p), false); }
+    const p2 = ajouterPastille(b.animal, b.lat, b.lon, b.fond, b.le, () => toucherAnimal(b, p2), false);
+    const m = geo(slerp(vec(ici.lat, ici.lon), vec(b.lat, b.lon), 0.5)); tourner(m.lat, m.lon, 1, 900);
+  }
+
   function indicesDe(q) {
+    if (q.x) return q.x.aide ? [q.x.aide] : [`La boussole dit : cap <b>${vent(cap(etat.pos, q.c))[1]}</b>.`];
     if (q.type === 'pays') {
       const v = vent(cap(etat.pos, q.s));
       return [`La boussole dit : cap <b>${v[1]}</b>.`, ...q.s.indices];
@@ -770,28 +903,29 @@
     return [];
   }
   function majIndices() {
-    const q = etat.q, liste = indicesDe(q), ul = $('#indices');
-    const n = q.type === 'pays' ? Math.min(liste.length, etat.nbIndices + 1) : Math.min(liste.length, etat.nbIndices - 1);
-    ul.innerHTML = liste.slice(0, n).map((t, i) => `<li data-n="${q.type === 'pays' && i === 0 ? '➤' : (q.type === 'pays' ? i : i + 1)}"${q.type === 'pays' && q.s.saison === i - 1 ? ' class="saison"' : ''}><span>${t}</span></li>`).join('');
-    if (q.type === 'pays') { const a = ul.parentElement.querySelector('.aiguille'); if (a) a.style.transform = `rotate(${cap(etat.pos, q.s).toFixed(0)}deg)`; }
+    const q = etat.q, liste = indicesDe(q), ul = $('#indices'), libre = q.type === 'pays' && !q.x;
+    const n = libre ? Math.min(liste.length, etat.nbIndices + 1) : Math.min(liste.length, etat.nbIndices - 1);
+    ul.innerHTML = liste.slice(0, n).map((t, i) => `<li data-n="${q.x ? (etat.lu ? '✓' : q.enigme ? '➤' : '!') : libre && i === 0 ? '➤' : (libre ? i : i + 1)}"${libre && q.s.saison === i - 1 ? ' class="saison"' : ''}><span>${t}</span></li>`).join('');
+    if (q.type === 'pays') { const a = ul.parentElement.querySelector('.aiguille'); if (a) a.style.transform = `rotate(${cap(etat.pos, q.c).toFixed(0)}deg)`; }
     const reste = n < liste.length, quatre = etat.age === 4;
-    $('#txt-aide').textContent = quatre || !reste ? 'Montre-moi' : 'Un indice';
-    $('#btn-aide').dataset.mode = quatre || !reste ? 'montrer' : 'indice';
+    $('#txt-aide').textContent = etat.lu ? 'Suivant' : quatre || !reste ? 'Montre-moi' : 'Un indice'; $('#ico-aide').hidden = etat.lu;
+    $('#btn-aide').dataset.mode = etat.lu ? 'suivant' : quatre || !reste ? 'montrer' : 'indice';
   }
 
   const lieuCible = q => q.type === 'continent' ? { lat: CONTINENTS[q.code].ref[0], lon: CONTINENTS[q.code].ref[1] }
     : q.type === 'ocean' ? { lat: OCEANS[q.code].ref[0], lon: OCEANS[q.code].ref[1] }
-    : q.type === 'maison' ? DEPART : { lat: q.s.lat, lon: q.s.lon };
+    : q.type === 'maison' ? DEPART : q.type === 'pays' ? { lat: q.c.lat, lon: q.c.lon } : { lat: q.s.lat, lon: q.s.lon };
 
   // l'aide visuelle : le globe tourne vers la bonne réponse et elle s'illumine
   function montrer() {
-    const q = etat.q, l = lieuCible(q); bulle = null;     // le globe s'en va : la bulle de l'erreur sortirait de l'écran avec lui
+    const q = etat.q; etat.montre = true; if (q.type === 'paire' || q.choix) return montrerChoix(q);
+    const l = lieuCible(q); bulle = null;     // le globe s'en va : la bulle de l'erreur sortirait de l'écran avec lui
     if (q.type === 'animal' || q.type === 'maison') {
       cible = { ...l, halo: true };
       const p = pastilles.find(x => x.dessin === (q.type === 'maison' ? 'maison' : q.s.animal)); if (p) p.el.classList.add('cible');
       tourner(l.lat * 0.85, l.lon, vue.zoom, 1300);
     } else if (q.type === 'pays') {
-      surligne = { pays: new Set([q.s.pays]), depuis: performance.now() }; cible = { ...l, halo: false };
+      surligne = { pays: new Set([q.c.pays]), depuis: performance.now() }; cible = { ...l, halo: false };
       tourner(l.lat, l.lon, Math.max(vue.zoom, 1.7), 1300);
     } else if (q.type === 'continent') {
       surligne = { cont: q.code, depuis: performance.now() }; cible = { ...l, halo: false };
@@ -803,16 +937,17 @@
     sale = true;
   }
   $('#btn-aide').onclick = () => {
+    if (etat.lu) { sons.clic(); return suivant(); }
     if (etat.occupe || !etat.q) return; sons.clic();
-    if ($('#btn-aide').dataset.mode === 'indice') { etat.nbIndices++; majIndices(); const l = indicesDe(etat.q); dire(l[Math.min(l.length - 1, etat.q.type === 'pays' ? etat.nbIndices : etat.nbIndices - 2)]); }
+    if ($('#btn-aide').dataset.mode === 'indice') { if (etat.q.x && etat.q.x.aide) etat.montre = true; etat.nbIndices++; majIndices(); const l = indicesDe(etat.q); dire(l[Math.min(l.length - 1, etat.q.type === 'pays' && !etat.q.x ? etat.nbIndices : etat.nbIndices - 2)]); }
     else montrer();
   };
-  $('#btn-dire').onclick = () => { audio(); const s = muet; muet = false; dire($('#consigne').innerHTML + ' ' + [...$('#indices').children].map(li => li.textContent).join(' ')); muet = s; };
+  $('#btn-dire').onclick = () => { audio(); const s = muet; muet = false; dire($('#consigne').innerHTML + ' ' + (etat.q && etat.q.x ? figureDite(G.FIGURES[etat.q.x.fig]) + choixDits(etat.q) + ' ' : '') + [...$('#indices').children].map(li => li.textContent).join(' ')); muet = s; };
 
   /* ----- 4 ans : on touche les pastilles ----- */
-  async function toucherAnimal(i) {
+  async function toucherAnimal(s, p) {
     const q = etat.q; if (etat.occupe || !q) return;
-    audio(); const s = VOYAGE4[i], p = pastilles[i];
+    audio();
     if (q.type !== 'animal' || q.s !== s) {
       const voulu = q.type === 'maison' ? 'la maison' : q.s.le;
       sons.presque(); p.el.classList.remove('non'); void p.el.offsetWidth; p.el.classList.add('non');
@@ -822,7 +957,7 @@
       setTimeout(() => { if (etat.q === q && !etat.occupe) montrer(); }, reduit ? 300 : 1500);
       return;
     }
-    etat.occupe = true; $('#geste').hidden = true; cible = null; p.el.classList.remove('cible');
+    etat.occupe = true; compter(q); $('#geste').hidden = true; cible = null; p.el.classList.remove('cible');
     const moi = partie;
     sons.bon(); dire('Oui ! ' + s.le + ' !');
     await attendre(reduit ? 200 : 600); if (moi !== partie) return;
@@ -841,7 +976,8 @@
 
   /* ----- 7 ans : on touche la carte ----- */
   function toucherGlobe(px, py) {
-    const q = etat.q; if (etat.occupe || !q || ecran !== 'jeu') return;
+    const q = etat.q; if (etat.occupe || etat.lu || !q || ecran !== 'jeu') return;
+    if (q.choix || q.type === 'paire') return;            // la réponse est dans le carnet
     audio(); repere();
     const g = ecranVersGeo(px, py); if (!g) return;
     if (q.type === 'animal' || q.type === 'maison') {     // à 4 ans la carte ne juge pas : elle rappelle seulement quoi chercher
@@ -853,24 +989,30 @@
     let ok = false, ici = '';
     if (centre.pays) ici = q.type === 'continent' ? CONTINENTS[continentDe(centre.pays, centre.lon)].le : avecArticle(centre.pays.nom);
     else { const o = oceansEn(g.lat, g.lon); ici = o.length ? OCEANS[o[0]].le : 'une mer'; }
-    if (q.type === 'pays') ok = lieux.some(l => l.pays && l.pays.nom === q.s.pays);
+    if (q.type === 'pays') ok = lieux.some(l => l.pays && l.pays.nom === q.c.pays);
     else if (q.type === 'continent') ok = centre.pays ? continentDe(centre.pays, centre.lon) === q.code : lieux.filter(l => l.pays && continentDe(l.pays, l.lon) === q.code).length >= 3;
     else ok = !centre.pays && oceansEn(g.lat, g.lon).includes(q.code);
     if (ok) return reussir(q, g);
     // pas encore : on dit où l'on est, dans quelle direction chercher, et l'indice suivant arrive
     etat.erreurs++; sons.presque();
     if (centre.pays) { eclair = { pays: centre.pays, depuis: performance.now() }; sale = true; }
-    const l = lieuCible(q), nomCible = q.type === 'pays' ? q.s.le : q.type === 'continent' ? CONTINENTS[q.code].le : OCEANS[q.code].le;
+    const l = lieuCible(q), nomCible = q.type === 'pays' ? q.c.le : q.type === 'continent' ? CONTINENTS[q.code].le : OCEANS[q.code].le;
     const pres = angle(vec(g.lat, g.lon), vec(l.lat, l.lon)) < (q.type === 'pays' ? 9 : 0) * D;
-    const sens = vent(cap(g, l))[1], Nom = nomCible[0].toUpperCase() + nomCible.slice(1), verbe = q.type === 'pays' && q.s.sont ? 'sont' : 'est';
-    const phrase = `${pres ? 'Tu y es presque ! ' : ''}Ici, ${ici.startsWith('les ') ? 'ce sont' : "c'est"} <b>${ici}</b>. ${Nom} ${verbe} ${pres ? 'juste ' : 'plus '}${sens}.`;
+    const sens = vent(cap(g, l))[1], Nom = nomCible[0].toUpperCase() + nomCible.slice(1), verbe = q.type === 'pays' && q.c.sont ? 'sont' : 'est';
+    const phrase = `${pres ? 'Tu y es presque ! ' : ''}Ici, ${ici.startsWith('les ') ? 'ce sont' : "c'est"} <b>${ici}</b>. ${q.x ? `Cherche ${pres ? 'juste à côté, ' : 'plus '}${sens}.` : `${Nom} ${verbe} ${pres ? 'juste ' : 'plus '}${sens}.`}`;      // le grand tour ne dit pas le nom : c'est lui qu'on cherche
     montrerBulle(phrase, g.lat, g.lon, 5200); dire(phrase);
-    const liste = indicesDe(q), max = q.type === 'pays' ? liste.length - 1 : liste.length + 1;
+    const liste = indicesDe(q), max = q.type === 'pays' && !q.x ? liste.length - 1 : liste.length + 1;
     if (etat.nbIndices < max) { etat.nbIndices++; majIndices(); }
     else setTimeout(() => { if (etat.q === q && !etat.occupe) montrer(); }, reduit ? 300 : 1400);
   }
   async function reussir(q, g) {
-    etat.occupe = true; $('#geste').hidden = true; cible = null; bulle = null; sons.bon();
+    if (q.x && !q.enigme) {                              // une question du grand tour : on ne part pas encore
+      if (q.type === 'pays') { surligne = { pays: new Set([q.c.pays]), depuis: performance.now() }; montrerEtiquette(q.c.pays, q.c.lat, q.c.lon, 5000); }
+      else if (q.type === 'continent') { surligne = { cont: q.code, depuis: performance.now() }; montrerEtiquette(CONTINENTS[q.code].nom, CONTINENTS[q.code].ref[0], CONTINENTS[q.code].ref[1], 5000); }
+      else montrerEtiquette(OCEANS[q.code].nom, g.lat, g.lon, 5000);
+      $('#geste').hidden = true; return expliquer(q);
+    }
+    compter(q); etat.occupe = true; $('#geste').hidden = true; cible = null; bulle = null; sons.bon();
     const moi = partie;
     if (q.type === 'pays') {
       surligne = { pays: new Set([q.s.pays]), depuis: performance.now() };
@@ -917,7 +1059,7 @@
     $('#carte-ok').textContent = revoir ? 'Fermer' : "Dans l'album !";
     $('#voile-carte').hidden = false; $('#carte-ok').focus({ preventScroll: true });
     if (!revoir) { sons.tampon(); }
-    dire(`${s.pays || s.lieu}. ${s.recit}` + (etat.age === 4 && !revoir && etat.faits === 0 ? ' Touche le bouton rouge pour coller le timbre dans ton album.' : ''));
+    dire(`${s.pays || s.lieu}. ${s.recit}` + (etat.age === 4 && !revoir && etat.timbres.size === 0 ? ' Touche le bouton rouge pour coller le timbre dans ton album.' : ''));
   }
   const boutonCarte = () => etat.age !== 4 || !carteEnCours ? '' : carteEnCours.revoir ? ' Touche le bouton rouge pour fermer.' : ' Touche le bouton rouge pour coller le timbre dans ton album.';   // à 4 ans on ne lit pas le bouton
   $('#carte-dire').onclick = () => { const m = muet; muet = false; dire(`${$('#carte-titre').textContent}. ${$('#carte-fete').textContent}. ${$('#carte-recit').textContent}${boutonCarte()}`); muet = m; };
@@ -935,48 +1077,53 @@
       setTimeout(() => f.remove(), 850);
     }
     $('#voile-carte').hidden = true; sons.tampon();
-    etat.faits++; ecrire({ ['p' + etat.age]: etat.faits });
+    const fini = etat.q ? etat.q.etape : etat.faits; etat.timbres.add(fini); if (fini >= etat.faits) etat.faits = fini + 1;
+    ecrire({ ['p' + etat.serie]: etat.faits, ['t' + etat.serie]: [...etat.timbres], ['v' + etat.serie]: { ...lire()['v' + etat.serie], [voyage()[fini].id]: 1 } });
     setTimeout(() => { majAlbum(); const b = $('#btn-album'); b.classList.remove('saute'); void b.offsetWidth; b.classList.add('saute'); }, reduit ? 0 : 700);
-    etat.iq++; etat.occupe = false; poserQuestion();
+    etat.iq = etat.questions.findIndex(q => q.etape >= etat.faits); etat.occupe = false; poserQuestion();
   };
   function majAlbum() {
-    $('#compte-album').textContent = etat.faits;
-    $('#album-timbres').innerHTML = voyage().map((s, i) => i < etat.faits
+    $('#compte-album').textContent = etat.timbres.size;
+    $('#album-timbres').innerHTML = voyage().map((s, i) => etat.timbres.has(i)
       ? `<li><button type="button" data-i="${i}" aria-label="Revoir ${s.pays || s.lieu}">${timbre(s)}</button>${s.pays || s.lieu}<small>${s.nomObjet}</small></li>`
+      : i < etat.faits ? `<li><button type="button" class="vide" data-aller="${i}" aria-label="Aller à l'étape ${i + 1}">?</button><small>${s.titre || `Étape ${i + 1}`}</small></li>`      // une étape sautée au départ : on peut y aller
       : `<li><span class="vide">?</span><small>Étape ${i + 1}</small></li>`).join('');
   }
-  $('#album-timbres').onclick = ev => { const b = ev.target.closest('button[data-i]'); if (!b) return; $('#voile-album').hidden = true; ouvrirCarte(voyage()[+b.dataset.i], 'album'); };
-  const ditAlbum = () => 'Voici ton album. ' + (etat.faits ? (etat.faits > 1 ? `Tu as ${etat.faits} timbres. Touche un timbre pour le revoir.` : 'Tu as un timbre. Touche-le pour le revoir.') : 'Il est encore vide.') + ' Pour fermer, touche la croix.';
+  $('#album-timbres').onclick = ev => { const v = ev.target.closest('button[data-aller]'); if (v) return allerA(+v.dataset.aller); const b = ev.target.closest('button[data-i]'); if (!b) return; $('#voile-album').hidden = true; ouvrirCarte(voyage()[+b.dataset.i], 'album'); };
+  function allerA(i) { if (etat.occupe && !etat.lu) return; $('#voile-album').hidden = true; etat.occupe = false; surligne = null; etiq = null; etat.iq = etat.questions.findIndex(q => q.etape === i); poserQuestion(); }
+  const ditAlbum = () => 'Voici ton album. ' + (etat.timbres.size ? (etat.timbres.size > 1 ? `Tu as ${etat.timbres.size} timbres. Touche un timbre pour le revoir.` : 'Tu as un timbre. Touche-le pour le revoir.') : 'Il est encore vide.') + ' Pour fermer, touche la croix.';
   const fermerAlbum = () => { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } $('#voile-album').hidden = true; };
-  $('#btn-album').onclick = () => { if (ecran !== 'jeu') return; sons.clic(); majAlbum(); $('#voile-album').hidden = false; $('#album-fermer').focus({ preventScroll: true }); if (etat.age === 4) dire(ditAlbum()); };
+  $('#btn-album').onclick = () => { if (ecran !== 'jeu') return; sons.clic(); majAlbum(); $('#voile-album').hidden = false; $('#album-fermer').focus({ preventScroll: true }); if (etat.age === 4 || neLitPas()) dire(ditAlbum()); };
   $('#album-dire').onclick = () => { const m = muet; muet = false; dire(ditAlbum()); muet = m; };
   $('#album-fermer').onclick = fermerAlbum;
   $('#voile-album').onclick = ev => { if (ev.target === ev.currentTarget) fermerAlbum(); };
-  $('#album-recommencer').onclick = () => { $('#voile-album').hidden = true; etat.occupe = false; demarrer(etat.age, false); };
+  $('#album-recommencer').onclick = () => { $('#voile-album').hidden = true; etat.occupe = false; demarrer(etat.serie, false); };
   $('#album-accueil').onclick = () => { $('#voile-album').hidden = true; versAccueil(); };
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { if (!$('#voile-album').hidden) fermerAlbum(); else if (carteEnCours && carteEnCours.revoir) $('#carte-ok').click(); } });
 
   /* ======================= La fin du voyage ======================= */
   function finDuVoyage() {
-    const v = voyage(); let km = 0, p = DEPART;
+    const v = voyage().filter((_, i) => etat.timbres.has(i)); let km = 0, p = DEPART;
     [...v, DEPART].forEach(s => { km += angle(vec(p.lat, p.lon), vec(s.lat, s.lon)) * 6371; p = s; });
     const milliers = Math.round(km / 1000);
     ecran = 'final'; document.body.dataset.ecran = 'final'; etat.occupe = false; etat.q = null;
-    ecrire({ ['p' + etat.age]: 0, ['fini' + etat.age]: true });
+    ecrire({ ['p' + etat.serie]: 0, ['t' + etat.serie]: [], ['fini' + etat.serie]: true });
     $('#final-chiffres').innerHTML = etat.age === 4
       ? `<b>${v.length}</b> animaux retrouvés · <b>${v.length}</b> timbres · environ <b>${milliers} 000</b> kilomètres`
+      : etat.serie === 9 ? `<b>${v.length}</b> pays mystères · environ <b>${milliers} 000</b> kilomètres`
       : `<b>${v.length}</b> pays · <b>6</b> continents · <b>3</b> océans · environ <b>${milliers} 000</b> kilomètres`;
     const retour = { teinte: '#d9f5c9', objet: 'sapin' };
     $('#final-timbres').innerHTML = [...v, retour].map((s, i) => `<li style="--d:${(0.5 + i * 0.16).toFixed(2)}s">${timbre(s)}${s.pays || s.lieu || 'La maison'}</li>`).join('');
     const mot = etat.age === 4
-      ? "Bravo ! Tu as fait le tour de la Terre. Partout, les enfants font la fête : parfois dans la neige, parfois au soleil. Pas toujours la même fête, pas toujours le même jour. Et c'est ça qui est beau !"
+      ? etat.serie === 3 ? 'Bravo ! Tu as trouvé tous les animaux. Quel beau voyage !' : "Bravo ! Tu as fait le tour de la Terre. Partout, les enfants font la fête : parfois dans la neige, parfois au soleil. Pas toujours la même fête, pas toujours le même jour. Et c'est ça qui est beau !"
+      : etat.serie === 9 ? "Tu as fait le grand tour ! Tu sais garder un cap, lire un tableau, calculer une distance, une densité ou une heure à l'autre bout du monde. Et tu as vu que chaque peuple a sa façon de fêter la fin de l'année."
       : "Tu as fait le tour de la Terre ! Noël en hiver ou en été, Genna, Diwali, l'Aïd, le Nouvel An chinois ou japonais… et ailleurs encore Hanoukka, la fête juive des lumières. Chaque famille a ses fêtes, ses dates et ses lumières : toutes comptent autant.";
     $('#final-mot').textContent = mot;
     $('#guirlande').innerHTML = Array.from({ length: 16 }, (_, i) => `<i style="--c:${['#ff5f5f', '#ffd23f', '#3ddbb4', '#7fb6ff', '#ff8fd0'][i % 5]};--d:${(i % 4) * 0.4}s;--y:${[20, 14, 8, 14][i % 4]}px"></i>`).join('');
     $('#final-veh').innerHTML = vehicules[etat.veh]; $('#final-maison').innerHTML = animaux.maison;
     // un paquet de Cartes des sciences pour un voyage terminé : un par âge et par jour, pas plus (la raison empêche d'en regagner en boucle)
     let adresse = '';
-    try { const j = new Date(), jour = [j.getFullYear(), j.getMonth() + 1, j.getDate()].join('-'); adresse = window.Paquet ? window.Paquet.donner(String(etat.age), `tour-du-monde-${etat.age}-${jour}`) : ''; } catch (e) { /* pas de cartes : le voyage se fête quand même */ }
+    try { const j = new Date(), jour = [j.getFullYear(), j.getMonth() + 1, j.getDate()].join('-'); adresse = window.Paquet ? window.Paquet.donner(String(etat.age), `tour-du-monde-${etat.serie}-${jour}`) : ''; } catch (e) { /* pas de cartes : le voyage se fête quand même */ }
     $('#final-paquet').hidden = !adresse; if (adresse) $('#final-paquet').href = adresse;
     $('#final').hidden = false; $('#final-rejouer').focus({ preventScroll: true });
     sons.fete(); lancerFeux(); setTimeout(() => { if (ecran === 'final') dire(mot + boutonFinal()); }, 5200);
@@ -988,8 +1135,8 @@
   function versAccueil() {
     try { speechSynthesis.cancel(); } catch (e) { /* rien */ }
     partie++; elVeh.classList.remove('vole'); sensVeh = 1; carteEnCours = null; $('#voile-carte').hidden = true;
-    arreterFeux(); ecran = 'accueil'; document.body.dataset.ecran = 'accueil'; delete document.body.dataset.age;
-    etat.age = null; etat.q = null; etat.occupe = false;
+    arreterFeux(); ecran = 'accueil'; document.body.dataset.ecran = 'accueil'; delete document.body.dataset.age; delete document.body.dataset.serie; delete document.body.dataset.q;
+    etat.age = etat.serie = null; etat.q = null; etat.occupe = etat.lu = false;
     $('#final').hidden = true; $('#accueil').hidden = false; elVeh.hidden = true; elPastilles.innerHTML = ''; pastilles.length = 0;
     trajets.length = 0; visites.clear(); surligne = null; cible = null; bulle = etiq = null; $('#geste').hidden = true; $('#zoom').hidden = true;
     vue.zoom = 1; majAccueil(); requestAnimationFrame(mesurer);
@@ -1063,6 +1210,7 @@
 
   /* ======================= L'accueil ======================= */
   let ageChoisi = null;
+  const NOMS_VOYAGES = { 3: 'Mes premiers animaux', 4: 'Les animaux du monde', 7: 'Les pays et les océans', 9: 'Le grand tour du monde' };
   function majAccueil() {
     const s = lire();
     document.querySelectorAll('.choix-age').forEach(b => {
@@ -1070,12 +1218,15 @@
     });
     document.querySelectorAll('.veh').forEach(b => b.setAttribute('aria-pressed', b.dataset.veh === etat.veh));
     const bp = $('#btn-partir'); bp.disabled = !ageChoisi;
-    bp.textContent = !ageChoisi ? 'Choisis ton voyage' : (s['p' + ageChoisi] > 0 ? 'Continuer le voyage' : 'Décoller !');
+    bp.textContent = !ageChoisi ? 'Choisis ton voyage' : (s['p' + serieDe(ageChoisi)] > 0 ? 'Continuer le voyage' : 'Décoller !');
+    const autre = ageChoisi ? autreSerie(serieDe(ageChoisi)) : 0, ba = $('#autre-voyage'); ba.hidden = !autre; ba.textContent = autre > serieDe(ageChoisi || 7) ? 'Le voyage suivant' : "Le voyage d'avant"; ba.dataset.serie = autre;
+    if (niveau() !== null) document.querySelectorAll('.choix-age').forEach(b => { b.querySelector('span:last-child').textContent = NOMS_VOYAGES[serieDe(+b.dataset.age)]; });
   }
   $('#choix-4').innerHTML = animaux.manchot; $('#choix-7').innerHTML = divers.globe;
   document.querySelectorAll('.veh').forEach(b => { b.innerHTML = vehicules[b.dataset.veh]; b.onclick = () => { audio(); sons.clic(); etat.veh = b.dataset.veh; ecrire({ veh: etat.veh }); majAccueil(); }; });
   document.querySelectorAll('.choix-age').forEach(b => { b.onclick = () => { audio(); sons.clic(); ageChoisi = +b.dataset.age; majAccueil(); dire(b.querySelector('span:last-child').textContent + (ageChoisi === 4 ? '. Touche le bouton rouge pour partir !' : '')); }; });
-  $('#btn-partir').onclick = () => { if (!ageChoisi) return; audio(); sons.bon(); demarrer(ageChoisi); };
+  $('#btn-partir').onclick = () => { if (!ageChoisi) return; audio(); sons.bon(); demarrer(serieDe(ageChoisi)); };
+  $('#autre-voyage').onclick = () => { audio(); sons.clic(); demandee = +$('#autre-voyage').dataset.serie; majAccueil(); dire(NOMS_VOYAGES[demandee]); };
   const majSon = () => { $('#btn-son').innerHTML = muet ? divers.muet : divers.hautParleur; $('#btn-son').setAttribute('aria-pressed', muet); $('#btn-son').setAttribute('aria-label', muet ? 'Remettre le son' : 'Couper le son'); };
   $('#btn-son').onclick = () => { muet = !muet; ecrire({ muet }); if (muet) { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } } else { audio(); sons.clic(); } majSon(); };
   $('#ico-album').innerHTML = divers.album; $('#ico-aide').innerHTML = divers.aide; $('#fleche').innerHTML = divers.fleche;
@@ -1088,7 +1239,8 @@
   function verifier() {
     const soucis = [];
     VOYAGE7.forEach(s => { const p = paysEn(s.lat, s.lon); if (!p || p.nom !== s.pays) soucis.push(`${s.pays} → ${p ? p.nom : 'mer'}`); });
-    VOYAGE4.forEach(s => { const p = paysEn(s.lat, s.lon); if ((p ? p.nom : null) !== s.dans) soucis.push(`${s.id} → ${p ? p.nom : 'mer'}`); });
+    G.VOYAGE9.forEach(s => { const p = paysEn(s.lat, s.lon); if (!p || p.nom !== s.pays) soucis.push(`${s.id} → ${p ? p.nom : 'mer'}`); });
+    VOYAGE4.concat(G.VOYAGE3).forEach(s => { const p = paysEn(s.lat, s.lon); if ((p ? p.nom : null) !== s.dans) soucis.push(`${s.id} → ${p ? p.nom : 'mer'}`); });
     const f = paysEn(DEPART.lat, DEPART.lon); if (!f || f.nom !== 'France') soucis.push('départ');
     if (soucis.length) console.error('Positions à corriger :', soucis.join(' ; '));
     return soucis;
@@ -1106,5 +1258,5 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { vignettes.clear(); largeurs.clear(); sale = true; });
 
   // pour les essais automatiques (aucun effet sur le jeu)
-  window.__jeu = { etat, vue, forcer: () => { sale = true; }, relief, projeter: (lat, lon) => { repere(); return projeter(lat, lon); }, verifier, cap, vent, paysEn, oceansEn, VOYAGE4, VOYAGE7, DEPART, lieuCible, avecArticle, PAYS, dernier: () => dernierDit };
+  window.__jeu = { toutes: () => { etat.questions = G.VOYAGE9.flatMap((v, i) => v.questions.map(x => enQuestion(x, i, v)).concat({ type: 'pays', etape: i, s: v, c: v, enigme: true, x: { t: v.enigme, aide: '' } })); return etat.questions.length; }, poser: i => { etat.iq = i; etat.occupe = etat.lu = false; poserQuestion(); }, indicer: () => { etat.nbIndices = 2; majIndices(); }, finir: () => { etat.lu = true; etat.nbIndices = 2; majIndices(); }, etat, vue, forcer: () => { sale = true; }, relief, projeter: (lat, lon) => { repere(); return projeter(lat, lon); }, verifier, cap, vent, paysEn, oceansEn, VOYAGE4, VOYAGE7, VOYAGES, LE, tourner, DEPART, lieuCible, avecArticle, PAYS, dernier: () => dernierDit };
 })();

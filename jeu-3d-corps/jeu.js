@@ -6,6 +6,7 @@
 import * as THREE from './lib/three-gltf.min.js';
 import { CIBLES, COUCHES, MISSIONS, IMAGES } from './donnees.js';
 import { REPERES } from './modeles/reperes.js';
+import { cherche, repos } from './chargeur.js';
 
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -184,34 +185,54 @@ function etincelles(n, centre, etendue, taille = .03, couleur = [1, .85, .45], e
 }
 
 // ------------------------------------------------------------------ chargement et construction
-function charge(nom) {
-  return new Promise((ok, non) => new THREE.GLTFLoader().load('modeles/' + nom + '.glb', g => ok(g.scene), undefined, non));
+// les modèles sont coupés en deux parties par outils-jeux/partager-glb.js : ce que montre l'accueil, puis le reste ; poids en ko, pour la jauge
+async function charge(partie, poids, avance) {
+  const f = {}, noms = Object.keys(poids), tot = noms.reduce((s, n) => s + poids[n], 0), l = new THREE.GLTFLoader();
+  return Promise.all(noms.map(async n => (await l.parseAsync(await cherche('modeles/' + n + '.' + partie + '.glb.gz', k => { f[n] = k; avance(noms.reduce((s, q) => s + (f[q] || 0) * poids[q], 0) / tot); }), '')).scene));
 }
-async function demarre() {
-  const jauge = k => { $('jauge').style.width = Math.round(k * 100) + '%'; };
-  jauge(.08);
-  let part = .08;
-  const pese = (nom, k) => charge(nom).then(g => { jauge(part += k); return g; });
-  const [corps, bras, objets] = await Promise.all([pese('corps', .47), pese('bras', .15), pese('objets', .2)]);
-  fabriqueEffets();
-  // --- le corps
+const jauge = k => { $('jauge').style.width = Math.round(k * 100) + '%'; };
+function metCorps(corps, visible) {
   for (const o of [...corps.children]) {
     if (!o.isMesh) continue;
-    N[o.name] = o;
+    N[o.name] = o; o.visible = visible;
     if (o.name === 'peau') { o.material = mat.peau; o.renderOrder = 6; }
     else if (o.name === 'cheveux') { o.material = mat.cheveux; o.renderOrder = 7; }
     else { o.material = mat.base.clone(); if (/^os_/.test(o.name)) o.material.roughness = .62; }
     mondes.corps.add(o);
   }
-  N.langue.visible = false;
-  for (const id in CIBLES) prepareCible(id);
-  for (const k in REPERES) if (Array.isArray(REPERES[k]) && Array.isArray(REPERES[k][0])) chemins[k] = fabriqueChemin(REPERES[k]);
-  // --- les objets
-  for (const o of [...objets.children]) if (o.isMesh) { OBJ[o.name] = o; o.material = mat.base; }
+}
+function metObjets(objets) { for (const o of [...objets.children]) if (o.isMesh) { OBJ[o.name] = o; o.material = mat.base; } }
+async function demarre() {
+  jauge(.08);
+  const [corps, objets] = await charge('entree', { corps: 607, objets: 81 }, k => jauge(.08 + k * .85));
+  fabriqueEffets();
+  // --- le corps : la peau et les organes
+  metCorps(corps, true);
+  // --- le sous-marin
+  metObjets(objets);
   for (const n of ['sm_coque', 'sm_pilote', 'sm_phare', 'sm_helice', 'sm_verre']) sm.add(OBJ[n]);
   OBJ.sm_verre.material = mat.verreSM; OBJ.sm_verre.renderOrder = 8; OBJ.sm_phare.material = mat.phare; helice = OBJ.sm_helice;
   const lueur = new THREE.Sprite(new THREE.SpriteMaterial({ map: etoile.material.map, color: 0xfff2a0, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending }));
   lueur.position.set(0, -.1, .62); lueur.scale.setScalar(.7); sm.add(lueur);
+  taille();
+  branche();
+  window.addEventListener('resize', () => { taille(); reveil(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else reveil(); });
+  window.addEventListener('pagehide', tais);
+  chargeSuite();
+  const a = +Q.get('age');
+  if (a === 4 || a === 7) { etat.age = a; document.body.dataset.age = a; ouvre(() => { if (Q.has('m')) joue(borne(+Q.get('m') - 1, 0, MISSIONS[a].length - 1)); else plan(); }); }
+  else accueil();
+}
+/** Les os, les vaisseaux, le bras, les microbes : ils arrivent pendant que l'enfant choisit son âge. */
+async function construisSuite() {
+  const [corps, bras, objets] = await charge('suite', { corps: 263, bras: 76, objets: 107 }, k => jauge(k * .8));
+  metCorps(corps, false);
+  auRepos();
+  for (const id in CIBLES) prepareCible(id);
+  for (const k in REPERES) if (Array.isArray(REPERES[k]) && Array.isArray(REPERES[k][0])) chemins[k] = fabriqueChemin(REPERES[k]);
+  // --- les objets
+  metObjets(objets);
   OBJ.bouchee.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, emissive: 0x552200, depthTest: false, transparent: true });
   OBJ.bouchee.renderOrder = 12; OBJ.bouchee.scale.setScalar(.034); OBJ.bouchee.visible = false; mondes.corps.add(OBJ.bouchee);
   // l'air : quelques bulles bleues qui se suivent
@@ -232,17 +253,28 @@ async function demarre() {
   B.att = { biceps: REPERES.bras.biceps.map(v3), triceps: REPERES.bras.triceps.map(v3) };
   poseBras(.25); B.L0 = { biceps: B.m.biceps.scale.z, triceps: B.m.triceps.scale.z }; poseBras(.25);
   cadreBras();
-  fabriqueTunnel();
-  taille();
-  await vignettes(); jauge(1);
-  branche();
-  window.addEventListener('resize', () => { taille(); reveil(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else reveil(); });
-  window.addEventListener('pagehide', tais);
-  const a = +Q.get('age');
-  if (a === 4 || a === 7) { etat.age = a; document.body.dataset.age = a; if (Q.has('m')) joue(borne(+Q.get('m') - 1, 0, MISSIONS[a].length - 1)); else plan(); }
-  else accueil();
+  await repos(); fabriqueTunnel();
+  await vignettes();
+  complet = true;
 }
+let suite = null, complet = false;
+function chargeSuite() { jauge(0); suite = construisSuite(); suite.catch(() => {}); }
+function rate(e, encore) {                              // un fichier n'est pas arrivé, même en insistant : un message et un bouton
+  console.error(e); $('chargeTxt').textContent = 'Oh, le voyage n’a pas pu se charger. Vérifie la connexion, puis touche le bouton.';
+  document.querySelector('.jauge').hidden = true; $('recharger').hidden = false; $('recharger').onclick = encore;
+}
+/** Ouvre un écran qui a besoin de tout le corps : s'il en manque encore, la jauge revient le temps qu'il arrive. */
+async function ouvre(f) {
+  if (!complet) {
+    montre('charge');
+    try { await suite; } catch (e) {
+      rate(e, () => { $('chargeTxt').textContent = 'Le sous-marin se prépare…'; document.querySelector('.jauge').hidden = false; $('recharger').hidden = true; chargeSuite(); ouvre(f); }); return;
+    }
+  }
+  f();
+}
+// le cœur bat et les poumons respirent déjà à l'accueil : on les remet au repos pour les mesurer ou les photographier
+function auRepos() { for (const n of ['coeur', 'poumon_g', 'poumon_d']) N[n].scale.setScalar(1); }
 
 function fabriqueChemin(pts) {
   const P = pts.map(v3), L = [0];
@@ -674,7 +706,7 @@ function branche() {
   $('redire').onclick = () => { if (dernierDit) dire(dernierDit, true); };
   $('versPlan').onclick = () => { Son.toc(); plan(); };
   $('changerAge').onclick = () => { Son.toc(); accueil(); };
-  document.querySelectorAll('.age').forEach(b => b.onclick = () => { Son.pret(); Son.toc(); etat.age = +b.dataset.age; document.body.dataset.age = etat.age; plan(); });
+  document.querySelectorAll('.age').forEach(b => b.onclick = () => { Son.pret(); Son.toc(); etat.age = +b.dataset.age; document.body.dataset.age = etat.age; ouvre(plan); });
 }
 
 // ------------------------------------------------------------------ l'interface
@@ -1121,8 +1153,10 @@ async function vignettes() {
     estomac: [N.estomac, N.grele, N.gros], globule: [OBJ.globule_rouge], blanc: [OBJ.globule_blanc], oeil: [N.oeil_g], sousmarin: [sm], muscle: [brasV]
   };
   const angles = { globule: [.5, .9], sousmarin: [-.7, .3], muscle: [-1.3, .15], oeil: [.25, .1], crane: [.5, .1], cerveau: [.6, .25], pomme: [.4, .25] };
-  rendu.setPixelRatio(1); rendu.setSize(160, 160, false);
+  let faits = 0; const k2 = document.createElement('canvas'); k2.width = k2.height = 160; const x2 = k2.getContext('2d');
   for (const k in quoi) {
+    await repos();                                    // une à la fois : le doigt reste servi
+    auRepos();
     const g = new THREE.Group();
     for (const o of quoi[k]) { const c = o.clone(true); c.visible = true; c.traverse(x => { x.visible = x.name ? !/^peau/.test(x.name) : true; }); if (o === sm) { c.position.set(0, 0, 0); c.rotation.set(0, 0, 0); c.scale.setScalar(1); } g.add(c); }
     sc.add(g);
@@ -1130,11 +1164,13 @@ async function vignettes() {
     const [az, el] = angles[k] || [.3, .12], d = r / Math.sin(12 * Math.PI / 180) * .9;
     c2.position.set(ctr.x + d * Math.sin(az) * Math.cos(el), ctr.y + d * Math.sin(el), ctr.z + d * Math.cos(az) * Math.cos(el)); c2.lookAt(ctr);
     c2.near = d / 20; c2.far = d * 3; c2.updateProjectionMatrix();
-    rendu.setClearColor(0x000000, 0); rendu.clear(); rendu.render(sc, c2);
-    IMG[k] = toile.toDataURL('image/png');
-    sc.remove(g);
+    // dans un coin de la toile, sans changer sa taille : le doigt n'attend pas ; puis on remet le corps avant qu'elle ne se montre
+    const pr = rendu.getPixelRatio(), T = 160 / pr;
+    rendu.setViewport(0, 0, T, T); rendu.setScissor(0, 0, T, T); rendu.setScissorTest(true); rendu.setClearColor(0x000000, 0); rendu.clear(); rendu.render(sc, c2);
+    x2.clearRect(0, 0, 160, 160); x2.drawImage(toile, 0, toile.height - 160, 160, 160, 0, 0, 160, 160); IMG[k] = k2.toDataURL('image/png');
+    rendu.setScissorTest(false); rendu.setViewport(0, 0, innerWidth, innerHeight); if (etat.ecran === 'accueil') rendu.render(scene, cam);
+    sc.remove(g); jauge(.8 + ++faits / Object.keys(quoi).length * .2);
   }
-  taille();
 }
 
 // ------------------------------------------------------------------ pour les essais (outils/LISEZMOI.md)
@@ -1176,4 +1212,4 @@ window.__jeu = {
   versEcran(x, y) { return ecran(new V3(x, y, zT(T.QSM))); }
 };
 
-demarre().catch(e => { console.error(e); $('chargeTxt').textContent = 'Oh, le voyage n’a pas pu se charger. Recharge la page pour réessayer.'; });
+demarre().catch(e => rate(e, () => location.reload()));
