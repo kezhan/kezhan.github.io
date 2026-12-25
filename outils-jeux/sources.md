@@ -718,3 +718,11 @@ Tous ces repères viennent d’extraits de recherche ; aucun de ces textes n’a
 |---|---|---|---|---|
 | Écouter la musique et en parler | 12 ans, cycle 3 : dire et défendre son avis sur une musique (fm) | non vérifié | non vérifié | extrait |
 | Le rythme et les notes | non vérifié | non vérifié | non vérifié | — |
+
+## jeu-langues
+
+Mots et sons repris d'Académia et de L'Île aux Mots, déjà en ligne là-bas : enregistrements luxembourgeois de [lod.lu](https://lod.lu) (CC0), voix enregistrées pour l'allemand et l'anglais. Un mot sans son dans les trois langues n'entre pas dans le cours. `node jeu-langues/verifier.js` contrôle la règle du n, les articles et les phrases.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Phrases luxembourgeoises : écrites, jamais dites en entier (leurs mots se touchent) | choix | pas d'enregistrement de phrase entière | — |
