@@ -21,13 +21,13 @@
   var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ───────────── ce que le navigateur garde ───────────── */
-  var CLE = 'atelier-formes', memo = { son: true, 4: { etoiles: [] }, 7: { etoiles: [] } };
+  var CLE = 'atelier-formes', memo = { son: true, 4: { etoiles: [] }, 7: { etoiles: [] }, 9: { etoiles: [] } }, SERIES = [4, 7, 9];
   // une sauvegarde abîmée ne casse rien : on n'en garde que ce qui a la bonne forme
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
     if (lu && typeof lu === 'object') {
       memo.son = lu.son !== false;
-      ['4', '7'].forEach(function (a) {
+      ['4', '7', '9'].forEach(function (a) {
         var e = lu[a] && lu[a].etoiles;
         if (Array.isArray(e)) memo[a].etoiles = D[a].map(function (d, i) { return e[i] === 1 || e[i] === 2 || e[i] === 3 ? e[i] : 0; });
       });
@@ -35,9 +35,30 @@
   } catch (e) {}
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) {} }
   function note3(age, n) { return memo[age].etoiles[D[age][n].memo] || 0; }     // les étoiles du défi n (la sauvegarde garde la place d'origine)
+  // le niveau du joueur (voir « le niveau » dans joueurs/joueurs.js) : trois établis, 4, 7 et 9. Le dernier s'ouvre derrière la porte des plus grands,
+  // dès qu'il est à la portée du joueur ou que l'établi 7 est fini ; les défis faciles pour lui sont ouverts d'avance.
+  var JR = window.Joueurs, ouvertes = {};
+  var NIVEAUX = { 4: [3, 3.2, 3.4, 3.6, 3.9, 4.1, 4.3, 4.6, 4.9, 5.1, 5.4, 5.7], 7: [6, 6.1, 6.2, 6.4, 6.5, 6.6, 6.7, 6.8, 6.9, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 8, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.7], 9: [8.8, 9.1, 9.3, 9.6, 9.9, 10.2, 10.5, 10.8, 11.1, 11.4, 11.7, 12, 12.4, 12.8, 13.3] };
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function finie(a) { return D[a].every(function (_, n) { return note3(a, n); }); }
+  function commencee(a) { return memo[a].etoiles.some(Boolean); }
+  function choisirPorte(p) { return p === '7' && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && commencee(9)) ? '9' : p; }
+  function dAvance(age) {
+    if (!joueur()) return 0;
+    var a = +age, porte = a === 4 ? 4 : 7;
+    if (document.documentElement.getAttribute('data-palier') === String(porte)) ouvertes[porte] = JR.avance(porte === 4 ? NIVEAUX[4] : NIVEAUX[7].concat(NIVEAUX[9]));
+    return Math.max(0, Math.min(NIVEAUX[a].length - 1, (ouvertes[porte] || 0) - (a === 9 ? NIVEAUX[7].length : 0)));
+  }
+  function propose(age) { var a = dAvance(age), N = D[age].length, k, n; for (k = 0; k < N; k++) { n = (a + k) % N; if (!note3(age, n)) return n; } return -1; }
+  function avis(bien) { if (joueur() && !E.deja) JR.resultat(bien); }      // jamais dans un défi déjà réussi
+  function majSeries() {
+    var i = SERIES.indexOf(+E.age); $('plusFacile').hidden = i < 1;
+    $('plusDifficile').hidden = i > 1 || i === 1 && !(finie(7) || commencee(9) || cran() >= 8.8);
+  }
   function prochain(age) { var n = 0; while (n < D[age].length && note3(age, n)) n++; return Math.min(n, D[age].length - 1); }   // le premier défi pas encore réussi
   // jusqu'où c'est ouvert : autant de défis que de réussites, pour qu'une ancienne partie ne perde rien
-  function ouvert(age) { return Math.min(Math.max(prochain(age), memo[age].etoiles.filter(Boolean).length), D[age].length - 1); }
+  function ouvert(age) { return Math.min(Math.max(prochain(age), dAvance(age), memo[age].etoiles.filter(Boolean).length), D[age].length - 1); }
 
   /* ───────────── les sons (WebAudio) et la voix ───────────── */
   var ac = null;
@@ -111,7 +132,7 @@
     $('plan').hidden = ecran === 'accueil' || ecran === 'carte';
     $('consigne').hidden = $('num').hidden = ecran !== 'jeu';
     $('redire').hidden = !window.speechSynthesis;
-    E.dit = ecran === 'accueil' ? 'L’atelier des formes. Tu as quatre ans ? Touche le bonhomme. Tu as sept ans ? Touche le renard.' : '';     // ce que redit le bouton pour réécouter, hors des défis
+    E.dit = ecran === 'accueil' ? 'L’atelier des formes. Touche une image pour entrer : le bonhomme pour commencer, le renard pour les plus grands.' : '';     // ce que redit le bouton pour réécouter, hors des défis
     $('pieces').className = '';
     heros.marche(ecran === 'accueil');
   }
@@ -551,13 +572,14 @@
   function reussi(phrase) {
     var age = E.age, n = E.n, d = E.defi, etoiles = E.erreurs + E.aides === 0 ? 3 : (E.erreurs + E.aides <= 3 ? 2 : 1);
     var avant = note3(age, n);
+    if (!d.quiz) avis(E.erreurs + E.aides === 0);
     memo[age].etoiles[d.memo] = Math.max(avant, etoiles); garder();
     son.bravo();
     // une étape entière réussie : un paquet de cartes, une seule fois par étape
     var par = D.PAR_ETAPE[age], etape = Math.floor(n / par), finie = true, adresse = '';
     for (var i = etape * par; i < (etape + 1) * par; i++) if (!note3(age, i)) finie = false;
     if (finie && n === (etape + 1) * par - 1) {
-      try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(age, 'atelier-formes-' + age + '-etape-' + (etape + 1)) || ''; } catch (e) { adresse = ''; }
+      try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(age === '4' ? '4' : '7', 'atelier-formes-' + age + '-etape-' + (etape + 1)) || ''; } catch (e) { adresse = ''; }
     }
     plusTard(function () {
       var b = $('bravo'), dernier = n === D[age].length - 1;
@@ -605,7 +627,7 @@
   function lancer(n) {
     toutArreter();
     var age = E.age, d = D[age][n];
-    E.n = n; E.defi = d; E.erreurs = E.aides = E.suite = 0; E.bloque = false; E.fini = false; E.choisie = null; E.montree = null; E.q = 0; E.pieces = []; E.slots = []; E.pret = false;
+    E.n = n; E.defi = d; E.deja = !!note3(age, n); E.erreurs = E.aides = E.suite = 0; E.bloque = false; E.fini = false; E.choisie = null; E.montree = null; E.q = 0; E.pieces = []; E.slots = []; E.pret = false;
     d.quiz = !/^(puzzle|tangram|pavage)$/.test(d.type);
     d.guide = d.type === 'puzzle';
     d.pas = age === '4' || d.type === 'pavage' ? 2 : 1;
@@ -690,23 +712,24 @@
             expliquerLent(false, function () { plusTard(suivante, 700); });
           } else {
             E.erreurs++; E.bloque = true; b.disabled = true; b.classList.add('essaye'); son.doux();
-            message('Pas tout à fait. Comptons ensemble !');
+            message(E.defi.type === 'question' ? 'Pas tout à fait. Cherchons ensemble !' : 'Pas tout à fait. Comptons ensemble !');
             plusTard(function () { expliquerLent(true, function () { message(phraseFin); E.bloque = false; var bb = r.querySelector('[data-v="' + bonne + '"]'); if (bb) bb.classList.add('appel'); }); }, 600);
           }
         });
       });
       etat.indice = function () {
-        if (E.bloque || astuce(ASTUCES[E.etape.quoi || E.defi.type] + ' Redemande un indice pour compter ensemble.')) return;
-        E.aides++; E.bloque = true; son.aide(); message('Comptons ensemble !');
+        if (E.bloque || astuce((E.etape.astuce || ASTUCES[E.etape.quoi || E.defi.type]) + (E.defi.type === 'question' ? ' Redemande un indice pour chercher ensemble.' : ' Redemande un indice pour compter ensemble.'))) return;
+        E.aides++; E.bloque = true; son.aide(); message(E.defi.type === 'question' ? 'Cherchons ensemble !' : 'Comptons ensemble !');
         expliquerLent(true, function () { message(phraseFin); E.bloque = false; var bb = r.querySelector('[data-v="' + bonne + '"]'); if (bb) bb.classList.add('appel'); });
       };
     }
     function suivante() {
+      avis(E.erreurs + E.aides === etat.avant);
       E.q++; E.bloque = false;
       if (E.q >= (E.defi.etapes || E.defi.figures).length) {
         E.fini = true; pips(); fete(window.innerWidth / 2, window.innerHeight / 2);
         reussi({ compte: 'Tu sais compter les côtés et les sommets.', angles: 'Tu reconnais l’angle droit, même penché.', mesure: 'Tu sais mesurer sur le quadrillage.',
-          triangles: 'Aucun triangle ne t’échappe.', reproduire: 'Ta figure est la copie exacte du modèle.' }[E.defi.type]);
+          triangles: 'Aucun triangle ne t’échappe.', reproduire: E.defi.miroir ? 'Ton reflet est parfait.' : 'Ta figure est la copie exacte du modèle.', question: 'Quatre questions, quatre réponses. Quel bel ouvrage !' }[E.defi.type]);
         return;
       }
       etape();
@@ -726,6 +749,30 @@
       });
       $('question').textContent = typo(cotes ? 'Combien de côtés a cette figure ?' : 'Combien de sommets (de coins) a cette figure ?');
       reponses(M.choix(n, 3), n, function (lent, apres) { compter(els, lent, false, apres); }, cotes ? 'Cette figure a ' + n + ' côtés.' : 'Cette figure a ' + n + ' sommets.');
+    }
+
+    // les questions de grands.js : un dessin fait de quelques genres de traits, et l'explication montrée pas à pas
+    function dessiner(l, parent, cache) {
+      return l.map(function (x) {
+        var g = x[0], c = function (k) { return (k || '') + (cache ? ' compteur' : ''); }, a = function (r, t) { return [r * Math.cos(t * Math.PI / 180), -r * Math.sin(t * Math.PI / 180)]; };
+        if (g === 'poly') return svg('polygon', { points: poly(x[1]), 'class': c(x[2]) }, parent);
+        if (g === 'trait') return svg('line', { x1: x[1] * K, y1: x[2] * K, x2: x[3] * K, y2: x[4] * K, 'class': c('t9 ' + x[5]) }, parent);
+        if (g === 'point') return svg('circle', { cx: x[1] * K, cy: x[2] * K, r: 11, 'class': c('point') }, parent);
+        if (g === 'rond') return svg('circle', { cx: x[1] * K, cy: x[2] * K, r: x[3] * K, 'class': c(x[4] === 'vif' ? 't9 vif' : x[4]) }, parent);
+        if (g === 'arc') { var p = a(x[3], x[4]), q = a(x[3], x[5]); return svg('path', { d: 'M' + (x[1] + p[0]) * K + ' ' + (x[2] + p[1]) * K + 'A' + x[3] * K + ' ' + x[3] * K + ' 0 ' + (Math.abs(x[5] - x[4]) > 180 ? 1 : 0) + ' ' + (x[5] > x[4] ? 0 : 1) + ' ' + (x[1] + q[0]) * K + ' ' + (x[2] + q[1]) * K, 'class': c('t9 vif') }, parent); }
+        return texte(x[1], x[2], x[3], parent, c('nombre ' + (x[4] || '')));
+      });
+    }
+    function question(e) {
+      boiteVue(0, 0, 6, 5, 0.35);
+      dessiner(e.dessin, fig, false);
+      var pas = e.etapes.map(function (s) { return dessiner(s.d || [], fig, true); });
+      ecrire($('question'), e.question);
+      reponses(e.choix, e.bonne, function (lent, apres) {
+        if (!lent) { pas.forEach(function (l) { l.forEach(function (x) { x.classList.add('vu'); }); }); plusTard(apres, 1500); return; }
+        pas.forEach(function (l, i) { plusTard(function () { l.forEach(function (x) { x.classList.add('vu'); }); son.compte(i); ecrire($('message'), e.etapes[i].t); }, 250 + i * 1900); });
+        plusTard(apres, 250 + pas.length * 1900);
+      }, e.fin);
     }
 
     function mesure(e) {
@@ -822,15 +869,21 @@
 
     function reproduire(e) {
       var W = e.taille[0] - 1, H = e.taille[1] - 1, cote = window.innerWidth - 2 * Z.planche.x > (window.innerHeight - Z.haut - Z.bas) * 0.95,       /* côte à côte si le cadre est plus large que haut, l'un sous l'autre sinon */ ox = cote ? W + 1.6 : 0, oy = cote ? 0 : H + 1.5;
-      var modele = M.pas(e.segs), faits = etat.faits || {}, choisi = null, depart = null, traits = svg('g', {}, null), fantome = svg('g', {}, null);
+      // le miroir : la moitié à tracer est le reflet du modèle, à côté ou en dessous selon la place
+      var but = !E.defi.miroir ? e.segs : e.segs.map(function (s) { return cote ? [W - s[0], s[1], W - s[2], s[3]] : [s[0], H - s[1], s[2], H - s[3]]; });
+      if (E.defi.miroir && etat.sens !== cote) { etat.sens = cote; etat.faits = null; }
+      E.but = { taille: e.taille, segs: but };
+      var modele = M.pas(but), faits = etat.faits || {}, choisi = null, depart = null, traits = svg('g', {}, null), fantome = svg('g', {}, null);
       etat.faits = faits;
       boiteVue(0, 0, W + ox, H + oy, 0.72);
-      [[0, 0, 'Le modèle'], [ox, oy, 'Ta figure']].forEach(function (o, k) {
+      [[0, 0, 'Le modèle'], [ox, oy, E.defi.miroir ? 'Le reflet' : 'Ta figure']].forEach(function (o, k) {
         svg('rect', { x: (o[0] - 0.5) * K, y: (o[1] - 0.5) * K, width: (W + 1) * K, height: (H + 1) * K, rx: 26, 'class': k ? 'ardoise a-toi' : 'ardoise' }, fig);
         texte(o[0] + W / 2, o[1] - 0.62, o[2], fig, 'legende');
         for (var y = 0; y <= H; y++) for (var x = 0; x <= W; x++) svg('circle', { cx: (o[0] + x) * K, cy: (o[1] + y) * K, r: 7, 'class': 'clou' }, fig);
       });
-      Object.keys(modele).forEach(function (k) { var s = modele[k]; svg('line', { x1: s[0] * K, y1: s[1] * K, x2: s[2] * K, y2: s[3] * K, 'class': 'baguette' }, fig); });
+      if (E.defi.miroir) svg('line', cote ? { x1: (W + 0.8) * K, x2: (W + 0.8) * K, y1: -0.4 * K, y2: (H + 0.4) * K, 'class': 't9 miroir' } : { y1: (H + 0.62) * K, y2: (H + 0.62) * K, x1: -0.4 * K, x2: (W + 0.4) * K, 'class': 't9 miroir' }, fig);
+      var montre = M.pas(e.segs);
+      Object.keys(montre).forEach(function (k) { var s = montre[k]; svg('line', { x1: s[0] * K, y1: s[1] * K, x2: s[2] * K, y2: s[3] * K, 'class': 'baguette' }, fig); });
       fig.appendChild(fantome); fig.appendChild(traits);
       function redessine() {
         vider(traits);
@@ -852,7 +905,7 @@
         E.erreurs++; E.suite++; son.doux();
         var f = svg('line', { x1: (ox + a[0]) * K, y1: (oy + a[1]) * K, x2: (ox + b[0]) * K, y2: (oy + b[1]) * K, 'class': 'baguette faux' }, fantome);
         plusTard(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 900);
-        message('Ce trait n’est pas sur le modèle. Compte les points : pars du même point et arrive au même point.');
+        message(E.defi.miroir ? 'Ce trait n’est pas dans le reflet. Compte les points jusqu’au miroir : il en faut autant de l’autre côté.' : 'Ce trait n’est pas sur le modèle. Compte les points : pars du même point et arrive au même point.');
         if (E.suite >= 2) { E.suite = 0; plusTard(function () { etat.indice(true); }, 950); }
         return false;
       }
@@ -869,15 +922,15 @@
         c.addEventListener('pointerup', function () { if (depart && (depart[0] !== x || depart[1] !== y) && !E.bloque && choisi && choisi[0] === depart[0] && choisi[1] === depart[1]) { tracer(depart, [x, y]); choisi = [x, y]; redessine(); } depart = null; });
         c.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); touche(); } });
       })(x, y);
-      $('question').textContent = typo('Reproduis le modèle : touche un point, puis un autre, pour tracer un trait.');
+      $('question').textContent = typo(E.defi.miroir ? 'Trace le reflet : touche un point, puis un autre, pour tracer un trait.' : 'Reproduis le modèle : touche un point, puis un autre, pour tracer un trait.');
       vider($('reponses')); redessine();
       etat.indice = function (auto) {
         var reste = Object.keys(modele).filter(function (k) { return !faits[k]; });
         if (!reste.length || (E.bloque && !auto)) return;
-        if (!auto && astuce('Choisis un trait du modèle. Compte les points depuis le bord pour trouver où il commence, puis où il finit.')) return;
+        if (!auto && astuce(E.defi.miroir ? 'Prends un sommet du modèle, compte les points jusqu’au miroir, puis compte-en autant de l’autre côté.' : 'Choisis un trait du modèle. Compte les points depuis le bord pour trouver où il commence, puis où il finit.')) return;
         if (!auto) E.aides++;
         var s = modele[reste[0]]; son.aide(); faits[reste[0]] = 1; choisi = [s[2], s[3]];
-        message('Un coup de main : regarde le trait qui vient d’apparaître. Sur le modèle, compte les points pour trouver où il commence et où il finit.');
+        message(E.defi.miroir ? 'Un coup de main : ce trait est le reflet d’un trait du modèle. Il est à la même distance du miroir.' : 'Un coup de main : regarde le trait qui vient d’apparaître. Sur le modèle, compte les points pour trouver où il commence et où il finit.');
         redessine(); traits.lastChild && traits.querySelectorAll('line').forEach(function (l, i, tous) { if (i === tous.length - 1) l.classList.add('aide'); });
         if (fini()) { E.bloque = true; choisi = null; redessine(); etat.faits = null; plusTard(suivante, 1400); }
       };
@@ -885,8 +938,10 @@
 
     // D'une partie à l'autre, les questions changent : une variante tirée au sort, puis la figure vue dans un miroir.
     function tirer(d) {
+      var dejaVues = [];
       var hasard = function () { return Math.random() < 0.5; };
       return (d.etapes || d.figures).map(function (e) {
+        if (d.type === 'question') { var x, n = 0; do { x = D.QUESTIONS[e.id](Math.random); } while (dejaVues.indexOf(JSON.stringify(x.donnee)) >= 0 && n++ < 30); dejaVues.push(JSON.stringify(x.donnee)); return x; }
         if (e.parmi) e = e.parmi[Math.floor(Math.random() * e.parmi.length)];
         var h = hasard(), v = hasard(), o = {}, k;
         var pts = function (p) { return p.map(function (q) { return [h ? 6 - q[0] : q[0], v ? 5 - q[1] : q[1]]; }); };
@@ -908,9 +963,10 @@
       });
     }
     function etape() {
-      var d = E.defi, e = E.etape = etat.liste[E.q]; vider(fig); message(''); E.suite = 0; etat.astuce = false; pips();
+      var d = E.defi, e = E.etape = etat.liste[E.q]; vider(fig); message(''); E.suite = 0; etat.astuce = false; etat.avant = E.erreurs + E.aides; pips();
       $('quiz').setAttribute('data-type', d.type);
-      if (d.type === 'compte') compte(e);
+      if (d.type === 'question') question(e);
+      else if (d.type === 'compte') compte(e);
       else if (d.type === 'mesure') mesure(e);
       else if (d.type === 'triangles') triangles(e);
       else if (d.type === 'angles') angles(e);
@@ -939,23 +995,25 @@
         if (sl.rond) { a.cx = sl.c[0]; a.cy = sl.c[1]; a.r = sl.rond; svg('circle', a, g); } else { a.points = sl.pts.map(function (p) { return p.join(','); }).join(' '); svg('polygon', a, g); }
       });
     } else {
-      var dessins = { compte: 'M24 6 42 20 35 41H13L6 20z', angles: 'M9 8v31h31M9 27h12v12', mesure: 'M8 8h32v32H8zM8 24h32M24 8v32', triangles: 'M24 7 43 40H5zM24 7v33', reproduire: 'M10 38 24 10l14 28' };
-      svg('path', { d: dessins[d.type], fill: d.type === 'compte' ? COUL.jaune : 'none', stroke: '#4a2c10', 'stroke-width': 3.2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, s);
+      var dessins = { miroir: 'M24 4v40M18 12 6 20v14l12 4zM30 12l12 8v14l-12 4z', compte: 'M24 6 42 20 35 41H13L6 20z', angles: 'M9 8v31h31M9 27h12v12', mesure: 'M8 8h32v32H8zM8 24h32M24 8v32', triangles: 'M24 7 43 40H5zM24 7v33', reproduire: 'M10 38 24 10l14 28',
+        tour: 'M7 11h34v26H7zM7 5h34M46 11v26', aire: 'M7 9h34v30H7zM7 19h34M7 29h34M18 9v30M30 9v30', rapporteur: 'M5 36a19 19 0 0 1 38 0zM24 36 36 15', triangle: 'M5 39h38L17 8zM12 39a8 8 0 0 0-3-8', solide: 'M7 17h24v24H7zM7 17l10-9h24L31 17M41 8v24l-10 9', cubes: 'M24 5l11 6v13l-11 6-11-6V11zM13 11l11 6 11-6M24 17v13M13 24L5 29v9l10 6 9-5M35 24l8 5v9l-10 6-9-5', airetriangle: 'M5 40h38L18 8zM18 8v32', airecoude: 'M7 7h15v15h19v19H7zM22 22v19', patron: 'M4 18h40v11H4zM14 7h10v33H14zM34 18v11', volume: 'M5 19h26v22H5zM5 19l12-11h26L31 19M43 8v21L31 41M18 19v22M5 30h26', quadrilatere: 'M10 10l28 4 5 24-37 3zM10 10l33 28', agrandir: 'M5 29h13v11H5zM22 8h21v32H22z', cercle: 'M24 5a19 19 0 1 0 .1 0zM24 24h19', pythagore: 'M9 6v34h33zM9 32h8v8' };
+      svg('path', { d: dessins[d.miroir ? 'miroir' : d.id || d.type], fill: d.type === 'compte' ? COUL.jaune : 'none', stroke: '#4a2c10', 'stroke-width': 3.2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, s);
       if (d.type === 'reproduire') [[10, 38], [24, 10], [38, 38], [10, 10], [38, 10], [24, 38]].forEach(function (p) { svg('circle', { cx: p[0], cy: p[1], r: 3.2, fill: '#4a2c10' }, s); });
     }
     return s;
   }
   function carte() {
     toutArreter(); E.defi = null;
-    var age = E.age, zone = $('etapes'), par = D.PAR_ETAPE[age], ou = memo[age].etoiles.filter(Boolean).length >= D[age].length ? D[age].length : ouvert(age), ici0 = ou >= D[age].length ? ou : prochain(age);
-    vider(zone);
+    var age = E.age, zone = $('etapes'), par = D.PAR_ETAPE[age], ou = memo[age].etoiles.filter(Boolean).length >= D[age].length ? D[age].length : ouvert(age), ici0 = ou >= D[age].length ? ou : propose(age);
+    majSeries();
+    document.body.setAttribute('data-serie', age); vider(zone);
     D.ETAPES[age].forEach(function (nom, e) {
       var bloc = div('etape', zone), h = document.createElement('h3'), ol = document.createElement('ol');
       h.textContent = 'Étape ' + (e + 1) + ' · ' + nom; bloc.appendChild(h); bloc.appendChild(ol);
       D[age].slice(e * par, (e + 1) * par).forEach(function (d, k) {
         var n = e * par + k, li = document.createElement('li'), b = document.createElement('button'), et = note3(age, n);
         b.type = 'button'; b.setAttribute('data-n', n);
-        b.className = et ? 'fait' : (n === ici0 ? 'ici' : '');
+        b.className = n === ici0 && !et ? 'ici' : et ? 'fait' : '';
         b.disabled = n > ou && !et;
         b.setAttribute('aria-label', 'Défi ' + (n + 1) + (d.titre ? ', ' + d.titre : '') + (et ? ', ' + et + ' étoile' + (et > 1 ? 's' : '') : (b.disabled ? ', pas encore ouvert' : '')));
         b.appendChild(vignette(d, age));
@@ -1011,7 +1069,8 @@
   }
 
   /* ───────────── les boutons ───────────── */
-  document.querySelectorAll('.age').forEach(function (b) { b.addEventListener('click', function () { E.age = b.getAttribute('data-age'); memo.age = E.age; garder(); son.clic(); carte(); }); });
+  document.querySelectorAll('.age').forEach(function (b) { b.addEventListener('click', function () { E.age = choisirPorte(b.getAttribute('data-age')); memo.age = E.age; garder(); son.clic(); carte(); }); });
+  [['plusFacile', -1], ['plusDifficile', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(+E.age) + x[1]]; if (!s || performance.now() - carteNee < 450) return; son.clic(); E.age = String(s); carte(); }); });
   $('changer').addEventListener('click', function () { son.clic(); toutArreter(); document.body.removeAttribute('data-age'); montrer('accueil'); });
   $('plan').addEventListener('click', function () { son.clic(); carte(); });
   $('finCarte').addEventListener('click', function () { son.clic(); carte(); });
@@ -1032,7 +1091,7 @@
     son.clic();
     if (E.n >= D[E.age].length - 1) {
       toutArreter(); montrer('fin');
-      var finTexte = E.age === '4' ? 'Tu connais le rond, le carré, le triangle et le rectangle, et tu sais construire avec !' : 'Tangrams, pavages, angles droits, aires et périmètres : les formes n’ont plus de secret pour toi.';
+      var finTexte = E.age === '4' ? 'Tu connais le rond, le carré, le triangle et le rectangle, et tu sais construire avec !' : E.age === '9' ? 'Angles, aires, volumes, patrons et cercles : te voilà maître artisan de la géométrie.' : 'Tangrams, pavages, angles droits, aires et périmètres : les formes n’ont plus de secret pour toi.';
       var gagnees = memo[E.age].etoiles.reduce(function (x, y) { return x + (y || 0); }, 0);
       ecrire($('finTexte'), finTexte + ' Tu as gagné ' + gagnees + ' étoiles sur ' + 3 * D[E.age].length + '.');
       son.fanfare(); fete(window.innerWidth / 2, window.innerHeight / 2);

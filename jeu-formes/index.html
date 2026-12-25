@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>L’atelier des formes</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un atelier de puzzles en bois pour les 4 et 7 ans : encastrer le rond, le carré, le triangle et le rectangle, construire des figures, puis résoudre de vrais tangrams, paver, mesurer et compter sur le quadrillage.">
+<meta name="description" content="Un atelier de puzzles en bois : encastrer le rond, le carré, le triangle et le rectangle, construire des figures, puis résoudre de vrais tangrams, paver, mesurer, plier des patrons et calculer des aires et des volumes.">
 <meta name="theme-color" content="#f1dfbf">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,9 +63,9 @@
   </section>
 
   <section id="carte" class="panneau" hidden>
-    <h2>Les défis de l’atelier</h2>
+    <div class="tete"><h2>Les défis de l’atelier</h2><button type="button" id="plusFacile" hidden>Plus facile</button><button type="button" id="plusDifficile" hidden>Plus difficile</button></div>
     <div id="etapes"></div>
-    <div class="choix"><button type="button" id="changer">Changer d’âge</button></div>
+    <div class="choix"><button type="button" id="changer">Accueil</button></div>
   </section>
 
   <section id="jeu" hidden>
@@ -119,6 +119,7 @@
 <script src="solutions.js"></script>
 <script src="mesures.js"></script>
 <script src="defis.js"></script>
+<script src="grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

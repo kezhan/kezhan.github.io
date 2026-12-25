@@ -9,7 +9,7 @@ const fs = require('fs');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : (process.argv[i + 1] && !/^--/.test(process.argv[i + 1]) ? process.argv[i + 1] : true); };
 const URL0 = arg('url', 'http://localhost:8123/jeu-formes/');
 const TAILLES = String(arg('tailles', '1180x820,820x1180,1024x768,844x390,390x844')).split(',').map(t => t.split('x').map(Number));
-const AGES = String(arg('ages', '4,7')).split(',');
+const AGES = String(arg('ages', '4,7,9')).split(',');
 const CAPT = arg('captures', '');
 const ERREURS = !!arg('erreurs', false);
 const SEUL = arg('seul', '');          // --seul 7:21 : ne joue que le défi 21 des 7 ans
@@ -147,10 +147,10 @@ async function jouerTaille(nav, [w, h]) {
     for (let q = 0; q < n; q++) {
       await page.waitForFunction(q => Atelier.etat.q === q && !Atelier.etat.bloque, q, { timeout: 30000 });
       await page.waitForTimeout(300); await audit(lieu + '-q' + (q + 1));
-      const e = await etat(() => Atelier.etat.etape);
+      const e = await etat(() => Atelier.etat.defi.miroir ? Atelier.etat.but : Atelier.etat.etape);
       if (!e) { note(lieu, 'question introuvable'); return; }
-      if (type === 'compte' || type === 'mesure' || type === 'triangles') {
-        const bonne = await page.evaluate(([type, e]) => String(type === 'compte' ? e.pts.length : type === 'triangles' ? Geo.triangles(e.segs).length : e.quoi === 'aire' ? Mesures.aire(e.dessin) : Mesures.bord(e.dessin).length), [type, e]);
+      if (type === 'compte' || type === 'mesure' || type === 'triangles' || type === 'question') {
+        const bonne = await page.evaluate(([type, e]) => String(type === 'question' ? e.bonne : type === 'compte' ? e.pts.length : type === 'triangles' ? Geo.triangles(e.segs).length : e.quoi === 'aire' ? Mesures.aire(e.dessin) : Mesures.bord(e.dessin).length), [type, e]);
         const vals = await page.$$eval('#reponses button', bs => bs.map(b => b.getAttribute('data-v')));
         if (vals.indexOf(bonne) < 0) { note(lieu, 'la bonne réponse (' + bonne + ') n’est pas proposée : ' + vals); return; }
         if (ERREURS && q === 0) {
@@ -176,7 +176,7 @@ async function jouerTaille(nav, [w, h]) {
           const faux = await page.evaluate(e => { const m = Mesures.pas(e.segs); for (let x = 0; x < e.taille[0] - 1; x++) for (let y = 0; y < e.taille[1]; y++) { const k = x + ',' + y + ' ' + (x + 1) + ',' + y; if (!m[k]) return [x, y, x + 1, y]; } return null; }, e);
           if (faux) {
             await tap('#figure .cible[data-p="' + faux[0] + ',' + faux[1] + '"]'); await tap('#figure .cible[data-p="' + faux[2] + ',' + faux[3] + '"]'); await page.waitForTimeout(250);
-            if (!/pas sur le modèle/.test(await page.textContent('#message'))) note(lieu, 'pas d’explication après un mauvais trait');
+            if (!/pas (sur le modèle|dans le reflet)/.test(await page.textContent('#message'))) note(lieu, 'pas d’explication après un mauvais trait');
             await audit(lieu + '-q' + (q + 1) + '-explication');
             await page.waitForTimeout(700);
           }
@@ -198,7 +198,8 @@ async function jouerTaille(nav, [w, h]) {
   for (const age of SEUL ? [SEUL.split(':')[0]] : AGES) {
     const premier = SEUL ? SEUL.split(':')[1] - 1 : 0;
     if (SEUL) await page.evaluate(a => { for (let i = 0; i < Defis[a].length; i++) Atelier.memo[a].etoiles[i] = 3; }, age);
-    await tap('.age[data-age="' + age + '"]'); await page.waitForSelector('#carte:not([hidden])'); await audit(age + '-carte');
+    await tap('.age[data-age="' + Math.min(age, 7) + '"]'); await page.waitForSelector('#carte:not([hidden])');
+    if (+age === 9) { await page.waitForTimeout(550); if (!await page.isVisible('#plusDifficile')) { await tap('#changer'); await page.evaluate(() => { Defis[7].forEach((_, i) => { Atelier.memo[7].etoiles[i] = Atelier.memo[7].etoiles[i] || 1; }); }); await tap('.age[data-age="7"]'); await page.waitForTimeout(550); } await tap('#plusDifficile'); await page.waitForTimeout(100); } await audit(age + '-carte');
     const defs = await page.evaluate(a => Defis[a].map(d => ({ type: d.type, figure: d.figure || '' })), age);
     await page.waitForTimeout(520); await tap('#etapes button[data-n="' + premier + '"]');
     for (let n = premier; n < defs.length; n++) {

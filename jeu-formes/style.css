@@ -283,3 +283,13 @@ body.reussi #actions { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ───────── le troisième établi, et les boutons « plus facile », « plus difficile » ───────── */
+.tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; }
+.tete button { min-height: 44px; padding: 0 16px; border-radius: 22px; background: #fff; border: 3px solid var(--encre); font-weight: 800; font-size: 1rem; }
+#quiz[data-type="question"] #reponses button { width: auto; min-width: 84px; padding: 0 14px; font-size: 1.5rem; }
+#figure .t9 { fill: none; stroke-linecap: round; stroke: var(--encre); stroke-width: 6; } #figure .t9.fin { stroke-width: 3; opacity: .65; } #figure .t9.vif { stroke: var(--corail); stroke-width: 11; } #figure .t9.pointille { stroke-dasharray: 4 14; } #figure .t9.gros { stroke-width: 8; }
+#figure .t9.compteur { opacity: 0; } #figure .t9.compteur.vu { opacity: 1; } #figure .t9.miroir { stroke: #2a86bd; stroke-width: 9; stroke-dasharray: 26 16; }
+#figure .plateau { fill: #fffaf0; stroke: var(--encre); stroke-width: 5; stroke-linejoin: round; } #figure .contour { fill: none; stroke: var(--encre); stroke-width: 5; stroke-dasharray: 14 9; } #figure .voile { fill: #ffd98a; fill-opacity: .55; stroke: none; }
+#figure .bois.rouge { fill: url(#bois-rouge); } #figure .nombre.vif { fill: #a53423; }
+#figure .cube { stroke: #6b4312; stroke-width: 5; stroke-linejoin: round; } #figure .cube.haut { fill: #ffe2a0; } #figure .cube.gauche { fill: #f0b64a; } #figure .cube.droite { fill: #cf8a2c; }
