@@ -6,7 +6,7 @@
 <title>La fabrique des syllabes</title>
 <script src="../joueurs/joueurs.js"></script>
 <script src="../joueurs/francais.js"></script>
-<meta name="description" content="Apprendre à lire pas à pas dans une usine joyeuse : les lettres et leur son, les syllabes à souder à 4 ans ; les sons complexes, les lettres muettes, les mots et les phrases à 7 ans.">
+<meta name="description" content="Apprendre à lire pas à pas dans une usine joyeuse : les lettres et leur son, les syllabes à souder, les sons complexes, les mots et les phrases, puis lire entre les lignes.">
 <meta name="theme-color" content="#cfeeee">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -62,10 +62,10 @@
     <header>
       <div id="pRivette" aria-hidden="true"></div>
       <div>
-        <p class="sur" id="planSur">L’atelier des 4 ans</p>
+        <p class="sur" id="planSur">Les lettres et les syllabes</p>
         <h2 id="planTitre">Choisis une machine</h2>
       </div>
-      <button type="button" id="autreAge"></button>
+      <div class="series"><button type="button" id="plusFacile" class="autre" hidden>Plus facile</button><button type="button" id="plusDifficile" class="autre" hidden>Plus difficile</button></div>
     </header>
     <ol id="machines"></ol>
   </section>
@@ -122,6 +122,7 @@
 <script src="../cartes/paquet.js"></script>
 <script src="dessins.js"></script>
 <script src="donnees.js"></script>
+<script src="grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

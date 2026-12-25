@@ -11,17 +11,18 @@
   var CLE = 'fabrique-syllabes';
 
   /* ───────────── mémoire ───────────── */
-  var mem = { son: true, fait: { 4: [], 7: [] }, vus: {} };
+  var SERIES = [4, 7, 9];
+  var mem = { son: true, fait: { 4: [], 7: [], 9: [] }, vus: {} };
   // une sauvegarde abîmée (autre version, bricolage, disque plein) ne doit ni planter le jeu ni ouvrir des machines : on ne reprend que ce qui a la bonne forme
   function relire(lu) {
     if (!lu || typeof lu !== 'object') return;
     mem.son = lu.son !== false;
-    [4, 7].forEach(function (a) {
+    SERIES.forEach(function (a) {
       var f = lu.fait && lu.fait[a], i;
       if (Array.isArray(f)) for (i = 0; i < L.ETAPES[a].length; i++) if (f[i] === true) mem.fait[a][i] = true;
     });
     if (lu.vus && typeof lu.vus === 'object' && !Array.isArray(lu.vus)) Object.keys(lu.vus).forEach(function (k) {
-      if (/^[47]-\d{1,2}$/.test(k) && Array.isArray(lu.vus[k])) mem.vus[k] = lu.vus[k].filter(function (x) { return typeof x === 'string'; }).slice(-120);
+      if (/^[479]-\d{1,2}$/.test(k) && Array.isArray(lu.vus[k])) mem.vus[k] = lu.vus[k].filter(function (x) { return typeof x === 'string'; }).slice(-120);
     });
   }
   try { relire(JSON.parse(localStorage.getItem(CLE) || 'null')); } catch (e) { /* navigation privée ou sauvegarde illisible : on joue sans mémoire */ }
@@ -187,12 +188,30 @@
 
   function memo(age, n) { return L.ETAPES[age][n].memo; }   // la case de la machine n dans la sauvegarde (voir ORDRE dans donnees.js)
   function reparee(age, n) { return !!mem.fait[age][memo(age, n)]; }
-  function ouverte(age, n) { return n === 0 || reparee(age, n - 1) || reparee(age, n); }
+  /* le niveau du joueur (voir « le niveau » dans joueurs/joueurs.js) : trois ateliers, 4, 7 et 9. Le dernier s'ouvre derrière la porte des plus grands,
+     dès qu'il est à la portée du joueur ou que l'atelier 7 est fini ; les machines faciles pour lui sont ouvertes d'avance. */
+  var JR = window.Joueurs, ouvertes = {}, NOMS = { 4: 'Les lettres et les syllabes', 7: 'Les sons, les mots, les phrases', 9: 'Lire et tout comprendre' };
+  var NIVEAUX = { 4: [3.4, 4, 4.3, 4.6, 4.9, 5.1, 5.3, 5.5, 5.7, 5.8, 5.9, 6], 7: [6, 6.3, 6.5, 6.7, 6.9, 7, 7.2, 7.4, 7.6, 7.8, 8, 8.4], 9: [8.8, 9.2, 9.5, 9.8, 10.2, 10.6, 11, 11.4, 11.8, 12.2, 12.6, 13] };
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function finie(s) { return L.ETAPES[s].every(function (e) { return mem.fait[s][e.memo]; }); }
+  function commencee(s) { return mem.fait[s].some(Boolean); }
+  function choisirPorte(p) { return p === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && commencee(9)) ? 9 : p; }
+  function dAvance(age) {
+    if (!joueur()) return 0;
+    var porte = age === 4 ? 4 : 7;
+    if (document.documentElement.getAttribute('data-palier') === String(porte)) ouvertes[porte] = JR.avance(porte === 4 ? NIVEAUX[4] : NIVEAUX[7].concat(NIVEAUX[9]));
+    return Math.max(0, Math.min(NIVEAUX[age].length - 1, (ouvertes[porte] || 0) - (age === 9 ? NIVEAUX[7].length : 0)));
+  }
+  function propose(age) { var a = dAvance(age), nb = L.ETAPES[age].length, k; for (k = 0; k < nb; k++) if (!reparee(age, (a + k) % nb)) return (a + k) % nb; return -1; }
+  function majSeries() {
+    var i = SERIES.indexOf(etat.age); $('#plusFacile').hidden = i < 1;
+    $('#plusDifficile').hidden = i > 1 || i === 1 && !(finie(7) || commencee(9) || cran() >= 8.8);
+  }
+  function ouverte(age, n) { return n <= dAvance(age) || reparee(age, n - 1) || reparee(age, n); }
   function dessinerPlan() {
-    var age = etat.age, liste = L.ETAPES[age], prochaine = -1;
-    liste.forEach(function (e, n) { if (prochaine < 0 && !reparee(age, n)) prochaine = n; });
-    $('#planSur').textContent = 'L’atelier des ' + age + ' ans';
-    $('#autreAge').textContent = 'Atelier des ' + (age === 4 ? 7 : 4) + ' ans';
+    var age = etat.age, liste = L.ETAPES[age], prochaine = propose(age);
+    $('#planSur').textContent = NOMS[age]; majSeries();
     $('#machines').innerHTML = liste.map(function (e, n) {
       var faite = reparee(age, n), libre = ouverte(age, n);
       return '<li><button type="button" class="machine' + (faite ? ' faite' : '') + (n === prochaine ? ' prochaine' : '') + '" data-etape="' + n + '"' + (libre ? '' : ' disabled') +
@@ -264,6 +283,7 @@
     var m = exo.montre || {}, h = '';
     if (exo.k === 'muette') return '<div class="v-affiche">' + I_MUET + '<div class="pancarte">Une lettre ne s’entend pas</div></div>';
     if (m.son || m.ecoute) h += '<button type="button" class="ecoute" data-redire aria-label="Réécouter">' + I_SON + '</button>';
+    if (m.recit) return recit(m.recit);
     if (m.ecoute) h += '<p class="repli">' + echappe(m.cible) + '</p>';
     if (m.son && !m.image) h += '<p class="repli">' + echappe(L.affiche('[' + m.son + ']')) + '</p>';
     if (m.image) h += '<figure class="v-image' + (m.indice || m.trou ? ' petit' : '') + '">' + D.image(m.image) + (m.legende ? '<figcaption class="legende">' + echappe(m.legende) + '</figcaption>' : '') + '</figure>';
@@ -275,8 +295,10 @@
     if (m.indice) t += '<p class="indice">' + echappe(m.indice) + '</p>';
     return h + (t ? '<div class="v-textes">' + t + '</div>' : '');
   }
+  // un petit texte à lire : *mot* en rouge, ___ pour le mot qui manque
+  function recit(t) { return '<p class="v-recit">' + echappe(t).replace(/\*([^*]+)\*/g, '<b class="fort">$1</b>').replace('___', '<span class="trou"></span>') + '</p>'; }
   function vitrineFin(f) {
-    var h = '', t = '';
+    var h = '', t = f.recit ? recit(f.recit) : '';
     if (f.scene) h += '<figure class="v-scene">' + D.scene(f.scene) + '</figure>';
     if (f.image) h += '<figure class="v-image">' + D.image(f.image) + '</figure>';
     if (f.texte) t += '<p class="v-texte' + (f.barre ? ' barre' : '') + '">' + echappe(f.texte) + '</p>';
@@ -300,7 +322,7 @@
     var img = $('.v-image', v), haut = 0, coups = 0;
     if (img) { img.style.height = ''; haut = img.getBoundingClientRect().height; }
     while (img && v.scrollHeight > v.clientHeight + 1 && haut > 70 && coups++ < 8) { haut *= 0.88; img.style.height = haut + 'px'; }   // l'image cède la place avant le texte
-    var textes = tous('.v-phrase, .v-mot, .v-texte', v), tours = 0;
+    var textes = tous('.v-phrase, .v-mot, .v-texte, .v-recit', v), tours = 0;
     while (textes.length && v.scrollHeight > v.clientHeight + 1 && tours++ < 10) {
       textes.forEach(function (el) { var t = parseFloat(getComputedStyle(el).fontSize); if (t > 16) el.style.fontSize = (t * 0.9) + 'px'; });
     }
@@ -325,7 +347,7 @@
 
   /* un choix parmi trois ou quatre caisses */
   function poseChoix(exo, c) {
-    if (exo.options[0].k === 'mot') c.className = 'mot';
+    if (exo.options[0].k === 'mot' || exo.options[0].k === 'idee') c.className = 'mot';
     c.innerHTML = exo.options.map(function (o, i) {
       var dedans = o.k === 'image' ? D.image(o.v) + '<em>' + echappe(L.mot(o.v)) + '</em>' : o.k === 'scene' ? D.scene(o.v) : '<span>' + echappe(o.v) + '</span>';
       var nom = o.k === 'image' ? L.mot(o.v) : o.k === 'scene' ? 'image ' + (i + 1) : o.v;
@@ -414,10 +436,10 @@
   function poseTri(exo, c) {
     etat.bacs = exo.cartes.map(function () { return ''; });
     c.innerHTML = '<button type="button" id="ok" class="action" disabled>Vérifier</button>';
+    var bacs = exo.bacs || [['s', 'sss', 'le s fait sss'], ['z', 'zzz', 'le s fait zzz']];
     $('#vitrine').innerHTML = exo.cartes.map(function (ca, k) {
-      return '<div class="carte arrive" style="--i:' + k + '" data-carte="' + k + '"><b>' + echappe(ca.mot).replace(/s+/, '<u>$&</u>') + '</b><div>' +
-        '<button type="button" data-bac="s" aria-pressed="false" aria-label="' + echappe(ca.mot) + ' : le s fait sss">sss</button>' +
-        '<button type="button" data-bac="z" aria-pressed="false" aria-label="' + echappe(ca.mot) + ' : le s fait zzz">zzz</button></div></div>';
+      return '<div class="carte arrive" style="--i:' + k + '" data-carte="' + k + '"><b>' + (ca.vu ? echappe(ca.vu[0]) + '<u>' + ca.vu[1] + '</u>' + echappe(ca.vu[2]) : echappe(ca.mot).replace(/s+/, '<u>$&</u>')) + '</b><div>' +
+        bacs.map(function (b) { return '<button type="button" data-bac="' + b[0] + '" aria-pressed="false" aria-label="' + echappe(ca.mot) + ' : ' + (b[2] || b[1]) + '">' + b[1] + '</button>'; }).join('') + '</div></div>';
     }).join('');
   }
   function toucheBac(el) {
@@ -448,9 +470,11 @@
     noter();
   }
   // ce que la pièce fait travailler (joueurs/francais.js), d'après le début de son nom. Une seule déclaration par pièce, au premier essai ; une pièce qui revient après une erreur ne compte plus.
-  var SAVOIRS = { debut: 'premier', initiale: 'consonnes', compte: 'syllo', soude: 'syllabe', syllabe: 'syllabe', attaque: 'syllabe', mot2: 'ecrire', ou: 'ouonoi', an: 'anin', ch: 'chgnill', eau: 'graphies', muette: 'muettes', mot3: 'ecrire', vrai: 'motsimple', intrus: 'motsimple', mbp: 'mbp', tri: 'valeurs', scene: 'phrase', ordre: 'ordre' };
+  var SAVOIRS = { debut: 'premier', initiale: 'consonnes', compte: 'syllo', soude: 'syllabe', syllabe: 'syllabe', attaque: 'syllabe', mot2: 'ecrire', ou: 'ouonoi', an: 'anin', ch: 'chgnill', eau: 'graphies', muette: 'muettes', mot3: 'ecrire', racine: 'prefixe', vrai: 'motsimple', intrus: 'motsimple', mbp: 'mbp', tri: 'valeurs', scene: 'phrase', ordre: 'ordre' };
   function declarer(juste) {
-    var exo = etat.exo, p = exo.id.split('-'), s = p[0] === 'lettre' ? (/^[aeiouyéèê]/i.test(p[1]) ? 'voyelles' : 'consonnes') : SAVOIRS[p[0]]; if (exo.declare || !s || !window.Francais) return;
+    var exo = etat.exo, p = exo.id.split('-'), s = p[0] === 'lettre' ? (/^[aeiouyéèê]/i.test(p[1]) ? 'voyelles' : 'consonnes') : SAVOIRS[p[0]]; if (exo.declare) return;
+    if (!s && etat.age === 9 && joueur()) { exo.declare = true; JR.resultat(juste); return; }      // comprendre un texte : pas encore de savoir à part, mais le niveau suit
+    if (!s || !window.Francais) return;
     exo.declare = true; Francais.dit(s, juste, Date.now() - etat.debut, 'lecture ' + exo.id, exo.options ? exo.options.length : 6);
   }
   function reussi(origine) {
@@ -498,7 +522,7 @@
     mem.fait[age][memo(age, n)] = true; noter();
     var toutes = liste.every(function (e, i) { return reparee(age, i); });
     var adresse = '';
-    try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(String(age), 'fabrique-syllabes-' + age + '-' + (memo(age, n) + 1)) || ''; } catch (e) { adresse = ''; }
+    try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(age === 4 ? '4' : '7', 'fabrique-syllabes-' + age + '-' + (memo(age, n) + 1)) || ''; } catch (e) { adresse = ''; }
     toutArreter(); geler(); verrouiller(700);
     $('#finRivette').innerHTML = D.rivette(); $('#fin').dataset.humeur = 'content';
     $('#finSur').textContent = typo('Machine ' + (n + 1) + ' réparée !');
@@ -516,7 +540,7 @@
   }
 
   /* ───────────── branchements ───────────── */
-  function choisirAge(a) { etat.age = a; document.body.dataset.age = a; son.clic(); versPlan(true); }
+  function choisirAge(a) { etat.age = a; document.body.dataset.age = a === 4 ? 4 : 7; document.body.dataset.serie = a; son.clic(); versPlan(true); }
   function brancher() {
     tous('#decor .roue').forEach(function (r, i) { r.innerHTML = roue([12, 9, 11][i], ['#ffc93c', '#ff6b5e', '#9be0c5'][i]); });
     $('#hRivette').innerHTML = D.rivette(); $('#pRivette').innerHTML = D.rivette();
@@ -525,8 +549,8 @@
       var s = syllabes[++tour % syllabes.length];
       $('.h-caisse.c1').textContent = s.charAt(0); $('.h-caisse.c2').textContent = s.charAt(1); $('.h-caisse.c3').textContent = s;
     });
-    tous('.age').forEach(function (b) { b.addEventListener('click', function () { if (!tropTot()) choisirAge(+b.dataset.age); }); });
-    $('#autreAge').addEventListener('click', function () { if (!tropTot()) choisirAge(etat.age === 4 ? 7 : 4); });
+    tous('.age').forEach(function (b) { b.addEventListener('click', function () { if (!tropTot()) choisirAge(choisirPorte(+b.dataset.age)); }); });
+    [['#plusFacile', -1], ['#plusDifficile', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(etat.age) + x[1]]; if (s && !tropTot()) choisirAge(s); }); });
     $('#machines').addEventListener('click', function (ev) {
       var b = ev.target.closest('.machine'); if (!b || b.disabled || tropTot()) return;
       son.clic(); ouvrirLecon(+b.dataset.etape);

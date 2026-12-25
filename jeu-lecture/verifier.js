@@ -3,7 +3,7 @@
 // des images qui existent, une aide pour chaque erreur. Avec un dictionnaire, vérifie aussi que chaque mot existe
 // et qu'aucune mauvaise réponse ne fabrique un vrai mot. Sort avec le code 1 au premier souci.
 'use strict';
-var L = require('./donnees.js'), D = require('./dessins.js'), fs = require('fs');
+var L = require('./grands.js'), D = require('./dessins.js'), fs = require('fs');
 var soucis = 0, vus = 0;
 function souci(t) { soucis++; console.log('  ECHEC ' + t); }
 function verif(ok, t) { if (!ok) souci(t); }
@@ -79,6 +79,8 @@ function controle(age, n, e) {
   verif(e.id && e.court && e.dit && typeof e.aide === 'function' && e.fin && e.fin.dit, ou + 'champ manquant');
   verif(!/\[[^\]]*\]/.test(L.parle(e.dit)) && !/undefined|NaN|[\[\]{}]/.test(L.parle(e.dit) + L.affiche(e.dit) + L.affiche(e.court) + L.parle(e.fin.dit) + L.affiche(e.fin.dit)), ou + 'consigne mal formée : ' + e.dit);
   var m = e.montre || {};
+  if (m.recit) verif(m.recit.length <= 112 && /[.!?]$/.test(m.recit) !== /^(expression|racine)/.test(e.id) && (m.recit.match(/\*/g) || []).length % 2 === 0, ou + 'texte trop long ou mal ponctué (' + m.recit.length + ')');
+  if (age === 9 && e.options) e.options.forEach(function (o) { verif(o.v.length <= 34, ou + 'réponse trop longue : ' + o.v); });
   if (m.image) verif(D.a(m.image), ou + 'image inconnue ' + m.image);
   if (e.fin.image) verif(D.a(e.fin.image), ou + 'image inconnue ' + e.fin.image);
   function aideOk(t) { verif(typeof t === 'string' && t.length > 15 && !/undefined|NaN|[\[\]{}]/.test(L.parle(t) + L.affiche(t)), ou + 'aide mal formée : ' + t); }
@@ -134,12 +136,25 @@ function controle(age, n, e) {
     for (var j = 0; j < e.mot.length; j++) if (j !== e.rang) { aideOk(e.aide(j, 1)); aideOk(e.aide(j, 2)); }
   } else if (e.k === 'tri') {
     verif(e.cartes.length === 3 && new Set(e.cartes.map(function (c) { return c.mot; })).size === 3, ou + 'trois mots différents');
-    verif(e.cartes.some(function (c) { return c.bac === 's'; }) && e.cartes.some(function (c) { return c.bac === 'z'; }), ou + 'les deux bruits doivent être présents');
-    e.cartes.forEach(function (c) { verif(c.bac === L.bruitDuS(c.mot), ou + 'mauvais bac pour ' + c.mot); aideOk(e.aide([c.mot])); });
+    verif((e.bacs ? e.bacs.map(function (b) { return b[0]; }) : ['s', 'z']).every(function (b) { return e.cartes.some(function (c) { return c.bac === b; }); }), ou + 'les deux bruits doivent être présents');
+    e.cartes.forEach(function (c) { verif(e.bacs ? e.bacs.some(function (b) { return b[0] === c.bac; }) && c.vu.join('') === c.mot : c.bac === L.bruitDuS(c.mot), ou + 'mauvais bac pour ' + c.mot); aideOk(e.aide([c.mot])); });
   } else souci(ou + 'genre inconnu ' + e.k);
 }
 
-[4, 7].forEach(function (age) {
+// le troisième atelier : pas de mot dans les deux bacs, les lettres en rouge sont bien dans le mot, et l'on applique la règle quand il y en a une
+L.G9.BRUITS.forEach(function (b) {
+  var tous = b[2][2].concat(b[3][2]); verif(new Set(tous).size === 10, 'bruits ' + b[0] + ' : un mot en double');
+  tous.forEach(function (m, i) {
+    verif(m.split(b[1]).length === 2, 'bruits ' + b[0] + ' : « ' + m + ' » doit contenir « ' + b[1] + ' » une seule fois');
+    if (b[0] === 'ent') verif(/^(ils|elles) /.test(m) === i < 5, 'bruits ent : ' + m);
+    if (b[0] === 'x') verif(/^ex[aeiouéh]/.test(m) === i >= 5, 'bruits x : ' + m);
+    if (b[0] === 'ill') verif(/^(ville|mill|tranquille|villa)/.test(m) === i >= 5, 'bruits ill : ' + m);
+  });
+});
+L.G9.MORCEAUX.forEach(function (d) { verif(d[2].toLowerCase().indexOf(d[0].replace(/-/g, '')) < 0, 'indice de ' + d[0] + ' : il donne le mot'); });
+L.G9.SAVANTES.forEach(function (d) { verif(d[0].split(d[1]).length === 2 && d[2].indexOf(d[1]) < 0, 'lettres savantes : ' + d[0]); });
+
+[4, 7, 9].forEach(function (age) {
   console.log(age + ' ans');
   verif(L.ETAPES[age].length >= 10, 'moins de dix étapes');
   verif(L.ETAPES[age].map(function (e) { return e.memo; }).sort(function (x, y) { return x - y; }).every(function (m, i) { return m === i; }), 'chaque machine garde sa propre case dans la sauvegarde');
