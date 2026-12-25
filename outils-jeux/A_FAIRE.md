@@ -30,10 +30,10 @@ Trois créatures menées jusqu'au bout d'abord (Léiwchen, Bärli, Plumix), vues
 - [x] Mêmes détails pour les Ombres et les six chefs ; le Roi, le Vizir, l'Esprit, le Gardien et Néantik ont chacun leur matière (`MATIERES` dans `js/jeu3d/pelage3d.js`)
 - [x] Le dragon chinois (`creatures_long.py`) comme septième compagnon d'Académia, avec ses quatre formes
 - [x] 25 décembre : une quatrième forme (niveau 45) pour les six autres familles : Dodécamat, Plumoon, Sternbär, Sonneléiw, Pégastral, Saisonor ; chacune apprend un mot ou une notion en évoluant
-- [ ] Ensuite, refaire tous les dessins 2D à poil : le poil 3D ne laisse plus passer le fond
+- [x] 25 décembre : tous les dessins 2D à poil refaits (couleurs plus chaudes, touffes nettes)
 
 ## 3. L'école des langues
-- [ ] Vraies phrases enregistrées de lod.lu pour le luxembourgeois (courtes, choisies et traduites une à une)
+- [x] 25 décembre : 114 vraies phrases de lod.lu, dites par ses voix (`jeu-langues/outils/phrases_lod.json`, puis `phrases_lod.js`) : reconnaître un mot, comprendre la phrase, entendre un calcul ; une leçon « De vraies phrases » sur le chemin
 - [ ] Ajouter de petites histoires à écouter, puis des questions
 - [ ] Les amis en 3D, avec leurs mouvements, dans la leçon et l'évolution
 - [ ] Faire réécouter les 30 sons chinois de synthèse par quelqu'un qui parle chinois
