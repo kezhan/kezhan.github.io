@@ -5,7 +5,7 @@
  * essais automatiques (outils/jouer.mjs) pour jouer comme un enfant.
  * Une erreur ne coûte rien : elle fait venir une explication. Chaque mission laisse un fait à retenir et, la première
  * fois, un paquet de cartes. Rien n'est envoyé nulle part : la progression et le son restent dans ce navigateur. */
-import { repos } from './chargeur.js';
+import { repos, apresAppui } from './chargeur.js';
 import { creerMonde, webglPossible, borne, mel, amorti } from './monde.js';
 import { creerEngins } from './engins.js';
 import { MISSIONS } from './donnees.js';
@@ -205,7 +205,7 @@ function ouvrirMenu(parle = true, final = false) {
   L.forEach((m, i) => {
     const b = document.createElement('button'), fait = !!garde.fait[age][m.id], ouverte = fait || i <= pro || TOUT; b.type = 'button'; b.className = 'mis' + (fait ? ' faite' : i === pro ? ' suivante' : ouverte ? '' : ' fermee'); b.dataset.m = i + 1;
     const im = document.createElement('img'), k = document.createElement('b'), t = document.createElement('span'); im.alt = ''; im.src = portraits[m.image] || ''; k.textContent = i + 1; ecrire(t, m.titre); b.append(im, k, t); b.setAttribute('aria-label', 'Mission ' + (i + 1) + ' : ' + m.titre + (fait ? ' (réussie)' : ouverte ? '' : ' (pas encore ouverte)'));
-    if (ouverte) b.onclick = () => { audio(); iMission = i; lancer(); }; else { b.setAttribute('aria-disabled', 'true'); b.onclick = () => { audio(); const t2 = 'Il faut d’abord réussir la mission ' + (pro + 1) + ' : celle qui brille.'; ecrire($('mPhrase'), t2); dire(t2); }; } boite.appendChild(b);
+    if (ouverte) b.onclick = () => { audio(); iMission = i; apresAppui(b, lancer, !garde.muet); }; else { b.setAttribute('aria-disabled', 'true'); b.onclick = () => { audio(); const t2 = 'Il faut d’abord réussir la mission ' + (pro + 1) + ' : celle qui brille.'; ecrire($('mPhrase'), t2); dire(t2); }; } boite.appendChild(b);
   });
   const t = final ? (age === 4 ? 'L’école est finie ! Bravo, chef de chantier !' : 'L’école est finie ! Tu connais les secrets des bâtisseurs.') : n === 0 ? 'Touche la carte qui brille pour commencer !' : n >= L.length ? 'L’école est finie ! Touche une carte pour rejouer.' : 'Touche la carte qui brille pour continuer l’école.';
   ecrire($('mPhrase'), t); $('bSavoir').hidden = n === 0; vitrine(age, prefixe(age)); marges(); M.cadrer({}, true); if (parle) dire(t);
@@ -285,7 +285,7 @@ function brancher() {
   const TC = {ArrowLeft: 'x-', ArrowRight: 'x+', ArrowUp: 'y+', ArrowDown: 'y-', a: 'r-', z: 'r+', q: 'r-', w: 'r+', ' ': 'action'};
   addEventListener('keydown', ev => { let n = TC[ev.key]; if (!n || ecran !== 'jeu' || fenetre()) return; if (n === 'action' && ev.target !== document.body && !ev.target.dataset.cmd) return; if (!dispo[n] && dispo[n.replace('r', 'y')] && !dispo[n]) n = n.replace('r', 'y'); if (!dispo[n]) return; ev.preventDefault(); if (!ev.repeat) tenir('k' + ev.key, n); });
   addEventListener('keyup', ev => lacherCle('k' + ev.key)); addEventListener('blur', relacher);
-  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { audio(); choisirAge(+b.dataset.age); ouvrirAvec(() => ouvrirMenu()); }));
+  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { audio(); choisirAge(+b.dataset.age); apresAppui(b, () => ouvrirAvec(() => ouvrirMenu()), !garde.muet); }));
   $('reecouter').onclick = $('bRedire').onclick = $('qRedire').onclick = $('vRedire').onclick = () => { audio(); dire(derniereParole); };
   $('redire').onclick = () => { audio(); dire(texteVoix || derniereParole); }; $('bAide').onclick = demanderAide; $('maison').onclick = () => ouvrirMenu(); $('bAge').onclick = ouvrirAccueil;
   $('bSavoir').onclick = () => { const u = $('vFaits'); u.textContent = ''; for (const m of MISSIONS[age]) if (garde.fait[age][m.id]) { const li = document.createElement('li'); ecrire(li, m.fait); u.appendChild(li); } ouvre(); $('savoir').hidden = false; $('vFermer').focus({preventScroll: true}); if (age === 4) dire([...u.children].map(li => li.textContent).join(' ')); }; $('vFermer').onclick = () => { $('savoir').hidden = true; taire(); derniereParole = $('mPhrase').textContent; };

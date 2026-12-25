@@ -46,7 +46,7 @@ h1 span, .panneau h2 span { color: var(--or); }
 .barreCharge i { display: block; height: 100%; width: 0; border-radius: 99px; background: repeating-linear-gradient(-45deg, #ffc21a 0 16px, #3a3a3a 16px 32px); transition: width .2s; }
 .ages { display: flex; gap: calc(var(--u) * 1.6); flex-wrap: wrap; justify-content: center; }
 .age { display: flex; align-items: center; gap: calc(var(--u) * 1); width: calc(var(--u) * 25); max-width: 92vw; padding: calc(var(--u) * .7); border-radius: calc(var(--u) * 1.8); background: var(--papier); color: var(--encre); text-align: left; box-shadow: 0 6px 0 var(--ombre), 0 14px 30px rgba(50, 30, 0, .3); transition: transform .14s; }
-.age:hover { transform: translateY(-3px); } .age:active { transform: scale(.96); }
+.age:hover { transform: translateY(-3px); } .age.appuye, .age:active { transform: scale(.96); }
 .age img { width: calc(var(--u) * 10.4); aspect-ratio: 4 / 3; object-fit: cover; border-radius: calc(var(--u) * 1.2); background: #a9d8ee; }
 .age b { display: block; font-size: calc(var(--u) * 2.8); font-weight: 800; line-height: 1; } .age small { font-size: calc(var(--u) * 1.35); font-weight: 700; line-height: 1.1; display: block; margin-top: .25em; }
 .choix { display: flex; flex-wrap: wrap; gap: calc(var(--u) * .9); justify-content: center; margin-top: .5em; }
@@ -67,7 +67,7 @@ h1 span, .panneau h2 span { color: var(--or); }
 .mis.faite { background: #fff0b8; } .mis.faite b { background: var(--vert); }
 .mis.suivante { background: #fff; box-shadow: 0 0 0 calc(var(--u) * .32) var(--or), 0 4px 0 calc(var(--u) * .32) var(--ombre); animation: battre 1.3s ease-in-out infinite; } .mis.suivante b { background: var(--orange); }
 .mis.fermee { background: #ded3bf; color: #75684f; cursor: default; box-shadow: none; } .mis.fermee img { filter: grayscale(1); opacity: .5; } .mis.fermee b { background: #a8997c; }
-.mis:not(.fermee):active { transform: scale(.94); }
+.mis.appuye, .mis:not(.fermee):active { transform: scale(.94); }
 
 /* ---- pendant la mission ---- */
 #mission { position: fixed; top: calc(var(--haut) + var(--u) * .7); left: 50%; transform: translateX(-50%); z-index: 5; width: min(calc(100vw - var(--u) * 22 - 40px), calc(var(--u) * 46)); display: flex; align-items: center; gap: calc(var(--u) * .8); padding: calc(var(--u) * .45) calc(var(--u) * .6); border-radius: calc(var(--u) * 1.5); background: rgba(255, 250, 240, .96); box-shadow: 0 4px 0 var(--ombre), 0 10px 24px rgba(60, 30, 0, .2); }
