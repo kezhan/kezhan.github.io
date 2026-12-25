@@ -103,7 +103,8 @@ export function poser(p, cle, horloge, couches){
   // les triangles nus ne sont pas redessinés
   const ix = g.index ? g.index.array : null; if (ix) { const r = []; for (let i = 0; i < ix.length; i += 3) if (L[ix[i]] + L[ix[i + 1]] + L[ix[i + 2]] > .05) r.push(ix[i], ix[i + 1], ix[i + 2]); G.setIndex(r); }
   G.setAttribute("couche", new THREE.InstancedBufferAttribute(Float32Array.from({length: couches}, (_, i) => i + 1), 1)); G.instanceCount = couches; G.boundingSphere = g.boundingSphere;
-  p.poil = {g: G, e, u, long: u.uLong.value, max: couches, m: new THREE.MeshStandardMaterial({vertexColors: true, roughness: .8, metalness: 0, alphaToCoverage: true})};
+  p.poil = {g: G, e, u, long: u.uLong.value, max: couches, m: new THREE.MeshStandardMaterial({vertexColors: true, roughness: .8, metalness: 0, alphaToCoverage: true,
+    blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor})};      // sans ce mélange, les bords du poil perçaient la peau sur une toile transparente (combat, dessins)
   p.poil.m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = "attribute float poil, couche; uniform float uE, uLong, uT, uN; varying float vPoil, vH; varying vec3 vP;\n" + s.vertexShader.replace("#include <begin_vertex>", `#include <begin_vertex>

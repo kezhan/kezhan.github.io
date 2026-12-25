@@ -82,6 +82,7 @@ const A_REGION = {dojo: "au ", albion: "au ", germania: "à la ", duche: "à la 
 const ORIGINES_NOMS = {barli: {cle: "ours", langue: "de"}, leiwchen: {cle: "lion", langue: "lb", plus: "le lion rouge du drapeau"}};
 function origineNom(c){
   if (c.famille === "long") return {texte: DRAGON_NOMS[stade(c) - 1]};
+  if (NOMS_DITS[cleDe(c)]) return {texte: NOMS_DITS[cleDe(c)]};
   if (c.famille === "leiwchen" && stade(c) === 3) return P().age > 5 ? {texte: "Melusino rappelle Mélusine, la fée de la légende de Luxembourg."} : null;
   const o = ORIGINES_NOMS[c.famille], m = o && typeof motDuJeu === "function" ? motDuJeu(o.cle, o.langue) : null;
   return m ? {m, texte: `Son nom vient de « ${m.mot} » : ${m.sens}, en ${m.nom}${o.plus ? `, ${o.plus} !` : "."}`} : null;

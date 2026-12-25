@@ -191,3 +191,31 @@ def leiwchen3():
     C.yeux(.068, .982, .037, .042, ('#a33a12', '#f08a1c', '#ffe27a'), penche=12, regard=.4, peau='#efaa2e')
     C.bouche(.894, .034, .45, .55, forme='museau', base=devant(C.f, .43))
     return C
+
+def leiwchen4():
+    """Sonneléiw, le lion-soleil : la robe d'ivoire, un soleil entier derrière la tête, une couronne de rayons, et deux ailes d'eau de l'Alzette sous les ailes d'aurore"""
+    C = leiwchen3(); C.taille = 1.42; C.garde = .16; fa = C.facettes; ivoire = hexa('#fffefa')
+    def clair(c, k):                            # l'or pâlit jusqu'à l'ivoire ; le rouge et le brun restent
+        def f(p): x = couleur(c, p); j = (np.clip((x[..., 1] - .3) / .3, 0, 1) * k)[..., None]; return x * (1 - j) + ivoire * j
+        return f
+    for z in C.chair: z.c = clair(z.c, .86)
+    EAU = ('#ffffff', '#dff6ff', '#8fdcff', '#3fb4ee', '#1b86cf')
+    for s, n in S2:                             # les ailes d'eau : plus basses, plus en arrière, chaque plume finit en goutte bleue
+        for N, l0, l1, w, h, cs in ((6, .44, .27, .064, -.02, EAU), (4, .25, .17, .054, .012, ('#ffffff', '#eafaff', '#aee6ff'))):
+            for i in range(N):
+                t = i / (N - 1); a = np.radians(8 - 78 * (1 - t)); o = V(s * (.1 + .12 * t), .7 + .05 * t, -.06 - .1 * t); d = V(s * (.75 - .2 * (1 - t)), np.sin(a), -np.cos(a) * .85)
+                fa.append(Petale(o, d, V(s * .7, .1, .6), l1 + (l0 - l1) * np.sin(np.pi * (.2 + .5 * t)), w, .019, .12, .08 * s, cs, 'aile' + n, .6, .7, attache=.5 if h < 0 else .2, nt=8, nu=7))
+    # la crinière s'allonge : un manteau de flammes sur le dos et les épaules, liseré d'or
+    fa += couronne((0, .95, .2), .135, .12, 11, .5, lambda x, y: (x * .8, y * .55 - .3, -1), .4, .085, .034, ('#ffcf52', '#ff7a2a', '#e2342f', '#8e1430'), lambda i: f'meche{i % 3 + 1}', .2, .16, bas=.1)
+    # le soleil entier, et un second cercle plus fin
+    soleil3(C, (0, 1.02, .1), (0, .2, 1), .37, .013, 24, .13, .034, 'cou', .0105, .55)
+    # la couronne : cinq rayons et leurs perles
+    for i, a in enumerate(np.radians([-64, -32, 0, 32, 64])):
+        d = V(np.sin(a) * .55, 1, -.12 + .1 * np.cos(a)); o = V(np.sin(a) * .098, 1.075 + .012 * np.cos(a), .335 + np.cos(a) * .06); l = .15 if i == 2 else .115 if i % 2 else .09
+        C.lueurs.append(Petale(o, d, (np.sin(a), .1, np.cos(a)), l, .03, .014, 0, 0, ('#ffb52e', '#ffe27a', '#fff8d8'), 'tete', .4, .8))
+        C.lueurs.append((boule(o + U_(d) * (l + .012), .0135), '#8fe6ff' if i % 2 else '#ffffff', 'tete', .005))
+    # trois perles de la Source Dorée tournent autour de lui
+    C.infos['orbite'] = [0, .72, 0]
+    for i, c in enumerate(('#ffffff', '#ffc2dc', '#ffe27a')):
+        a = i * 2 * np.pi / 3 + .5; o = (np.sin(a) * .62, .62 + .1 * i, np.cos(a) * .62); C.os(f'orbite{i + 1}', o, 'torse'); C.lueurs.append((boule(V(*o), .034), c, f'orbite{i + 1}', .008))
+    return C

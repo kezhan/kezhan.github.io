@@ -13,9 +13,9 @@ const FAMILLES = {
              couleurs: ["#B07A4A", "#7D5130", "#7EE0A0"], attaques: ["Patte de pierre", "Rune qui roule", "Avalanche"],
              nouvelles: ["Armure de runes", "Montagne qui gronde"],
              desc: "Un ourson aux runes douces comme la pierre."},
-  leiwchen: {matiere: "luxembourgeois", noms: ["Léiwchen", "Léiwor", "Melusino"], element: "lumière",
+  leiwchen: {matiere: "luxembourgeois", noms: ["Léiwchen", "Léiwor", "Melusino", "Sonneléiw"], element: "lumière",
              couleurs: ["#F7B733", "#E07A1F", "#EF3340"], attaques: ["Rugissement", "Crinière dorée", "Ailes de Mélusine"],
-             nouvelles: ["Rugissement royal", "Soleil royal"],
+             nouvelles: ["Rugissement royal", "Soleil royal", "Aurore dorée"],
              desc: "Un lionceau doré, fier et gentil."},
   cavalin:  {matiere: "logique", noms: ["Cavalin", "Taktik", "Roi-Tactik"], element: "stratégie",
              couleurs: ["#F4EBD9", "#2B2B3A", "#C9A227"], attaques: ["Saut en L", "Tour de garde", "Échec et mat"],
@@ -44,6 +44,8 @@ function attaquesDe(c, st = stade(c)){
   const F = FAMILLES[c.famille];
   return [F.attaques[0], st > 1 ? F.nouvelles[st - 2] : F.attaques[1], F.attaques[2]];
 }
+// ce que veut dire le nom d'une forme : dit à l'évolution et dans sa fiche (js/evolution.js, js/equipe.js)
+const NOMS_DITS = {leiwchen4: "Sonneléiw, c'est le lion du soleil, en luxembourgeois."};
 const pvMax = c => 24 + 4 * c.niveau;
 const force = c => 6 + c.niveau;
 // XP needed to go from level n to n+1: quick at first, slower later

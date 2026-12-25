@@ -36,7 +36,7 @@ async function sceneEvolution(c, stadeAvant){
   sous.textContent = affiche(`Nouvelle attaque : ${attaque}`);
   // Melusino recalls Mélusine, the fairy of Luxembourg's legend: one French sentence more for the big one
   const legende = c.famille === "leiwchen" && stade(c) === 3 && P().age > 5 ? " Melusino rappelle Mélusine, la fée de la légende de Luxembourg."
-    : c.famille === "long" ? " " + DRAGON_NOMS[stade(c) - 1] : "";
+    : c.famille === "long" ? " " + DRAGON_NOMS[stade(c) - 1] : NOMS_DITS[cleDe(c)] ? " " + NOMS_DITS[cleDe(c)] : "";
   dire(`${avant} est devenu ${apres} ! Nouvelle attaque : ${attaque} !${legende}`);
   await M.attendre(400);
   sous.classList.add("vu");
