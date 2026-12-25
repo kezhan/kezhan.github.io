@@ -239,13 +239,13 @@ async function lancerCombat(regionId, boss, vue0 = null){
     toursOmbre++;
     if (petit && toursOmbre % 2) continue;
     await bulle(`${o.nom} prépare une attaque !`, 900);
-    const q = !petit && toursOmbre % 2 && bilan.total < plafondQuestions(boss) ? tirer(region.matiere, "bouclier", false) : null;
+    const q = !petit && toursOmbre % 2 && bilan.total < plafondQuestions(boss) ? paradePour(tirer(region.matiere, "bouclier", false)) : null;   // js/question_parades.js
     if (q) {
-      const r = await poser(q, estVraiFaux(q) ? "🛡️ Bouclier\u00A0! Vrai ou faux\u00A0?" : "🛡️ Bouclier\u00A0!", {jokers: false});
+      const r = await poser(q, estVraiFaux(q) ? "🛡️ Bouclier\u00A0! Vrai ou faux\u00A0?" : "🛡️ Bouclier\u00A0!", {jokers: false, geste: q.exp ? "bouclier" : ""});
       if (abandon()) return;
-      const depuis = r.juste ? ouJuste() : null;
-      cacher(); noter(q, r.juste); charger(r.juste);
-      if (r.juste) { bilan.bonnes++; bilan.xp += 4; gagner(ETINCELLES_JUSTE, depuis); sfx.bouclier(); await vue.esquive(); continue; }
+      const depuis = r.juste ? r.depuis || ouJuste() : null;
+      cacher(); noter(q, r.juste && r.essai !== 2); charger(r.juste);
+      if (r.juste) { bilan.bonnes++; bilan.xp += q.exp ? 8 : 4; gagner(ETINCELLES_JUSTE, depuis); if (q.exp) await lancerBoule(r.boule, depuis, vue.ou("lui")); if (abandon()) return; sfx.bouclier(); await vue.esquive(); continue; }
     }
     if (coupsRecus++ % 2 === 0) {          // every other blow, the companion can jump over it
       const saut = await vue.tenir("saute", {petit});

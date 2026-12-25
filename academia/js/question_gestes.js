@@ -78,7 +78,7 @@ function poserGeste(panneau, q, geste, {titre = ""} = {}){
       const t = el("div", "explication"), b = el("b"), bonne = jeu.bonne ? jeu.bonne() : `La bonne réponse est ${M || geste === "phrase" ? `« ${M ? M.entier : q.reponse} »` : q.reponse}.`; b.textContent = typo(bonne); t.append(b);
       if (q.explication) { const l = el("p"); l.textContent = typo(q.explication); t.append(l); }
       const ok = el("button", "moyen vert", "J'ai compris"); ok.append(iconeDom("pouce")); ok.onclick = () => { son("bouton"); taire(); fin({juste: false, ms, essai: 2, geste}); };
-      aide.replaceWith(t); bas.replaceChildren(ok); tenir(); ok.scrollIntoView({block: "nearest"}); direMixte(bonne + (q.explication ? " " + q.explication : ""), {...q, langue: M ? M.lang : geste === "phrase" ? langueDe(q) : lang});
+      aide.replaceWith(t); bas.replaceChildren(ok); tenir(); ok.scrollIntoView({block: "nearest"}); direMixte(bonne + (q.explication ? " " + q.explication : ""), {...q, langue: M ? M.lang : geste === "phrase" ? langueDe(q) : q.exp && q.exp.langue || lang});
     };
   });
 }
