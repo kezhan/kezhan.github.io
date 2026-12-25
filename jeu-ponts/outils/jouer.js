@@ -42,6 +42,7 @@ const AUDIT = () => {
     (J.planches || []).forEach(p => { if (p.etat === 'barge') objets.push(['planche', p.bx + p.l / 2, p.by + 8, p.l + 24, Math.min(2 * Math.max(21, 23 / e.vue.s), J.planches.some(q => q !== p && q.by !== p.by) ? 58 : 999)]); });
     (J.blocs || []).forEach(b => { if (b.etat === 'barge') { const voisin = Math.min(...J.blocs.filter(q => q !== b && q.etat === 'barge').map(q => Math.abs(q.bx - b.bx)).concat(999)); objets.push(['bloc', b.bx, b.by - b.h / 2, Math.min(Math.max(b.l + 16, 44 / e.vue.s), voisin), Math.max(b.h + 26, 44 / e.vue.s)]); } });
     (J.choix || []).forEach(a => { if (a.etat === 'barge') objets.push(['animal', a.bx, a.by - 30, 90, 90]); });
+    if (J.niv.cables && J.niv.budget && !J.essai) objets.push(['choix poutre', 520, 645, 160, 60], ['choix câble', 680, 645, 160, 60]);
     (J.poids || []).forEach(q => { if (q.etat === 'barge') objets.push(['poids', q.x, q.y + 20, 76, 68]); });
     if (J.poids) for (let d = 1; d <= J.niv.bras; d++) { const a = J.vers(d * J.U, 7); objets.push(['cheville', a[0], a[1], J.U, 120]); }
     if (J.g) window.Physique.points(J.niv).forEach(q => objets.push(['boulon', J.g.x(q.c), J.g.y(q.r), 80, 80]));
@@ -129,15 +130,28 @@ async function resoudre(page, type) {
     note(await J(page, '() => J.poids.every((q, i) => q.d === J.niv.solution[i])'), 'balance : chaque poids est accroché où on l’a lâché');
     await page.click('#tester');
   } else if (type === 'pont') {
-    const sol = await J(page, '() => J.niv.solution.map(p => [J.g.x(p[0]), J.g.y(p[1]), J.g.x(p[2]), J.g.y(p[3])])');
-    for (const p of sol) { await glisser(page, p[0], p[1], p[2], p[3]); await page.waitForTimeout(80); }
+    const sol = await J(page, '() => J.niv.solution.map(p => [J.g.x(p[0]), J.g.y(p[1]), J.g.x(p[2]), J.g.y(p[3]), p[4] ? 1 : 0])');
+    for (const p of sol) {
+      if (await J(page, '() => J.cable') !== p[4]) { await toucher(page, p[4] ? 680 : 520, 645); note(await J(page, '() => J.cable') === p[4], 'pont : on change de matière en touchant l’établi'); } await glisser(page, p[0], p[1], p[2], p[3]); await page.waitForTimeout(80); }
     note(await J(page, '() => J.poutres.length === J.niv.solution.length'), 'pont : ' + sol.length + ' poutres posées en glissant d’un boulon à l’autre');
     await page.click('#tester');
   }
 }
 
+// La question d'après (poids mystère, tirée ou poussée) : une erreur expliquée, puis la bonne réponse.
+async function repondre(page, nom, capt) {
+  await attendre(page, () => window.__ponts.etat().phase === 'question', null, 90000); await page.waitForTimeout(400);
+  if (capt) await voir(page, nom + '-question');
+  const q = await J(page, '() => ({ bonne: J.question.bonne, n: J.question.choix.length })'), faux = q.bonne ? 0 : 1;
+  await page.click('#reponses button:nth-child(' + (faux + 1) + ')'); await page.waitForTimeout(300);
+  note((await etat(page)).phase === 'question' && await page.locator('#reponses button:disabled').count() === 1, nom + ' : la mauvaise réponse est expliquée, on peut rejouer');
+  if (capt) await voir(page, nom + '-question-faux');
+  await page.click('#reponses button:nth-child(' + (q.bonne + 1) + ')');
+}
+
 async function partie(page, age, fautes, capt) {
-  await page.click('.age[data-age="' + age + '"]'); await page.waitForSelector('#carte:not([hidden])');
+  await page.click('.age[data-age="' + (age === '4' ? '4' : '7') + '"]'); await page.waitForSelector('#carte:not([hidden])');
+  if (age === '9') { if (!await page.locator('#plusDifficile').isVisible()) { note(false, 'le bouton plus difficile manque'); return; } await page.click('#plusDifficile'); }
   if (capt) await voir(page, age + 'ans-carte');
   const n = await page.evaluate(a => window.Chantiers[a].length, age);
   await page.click('#pierres button.ici, #pierres li:first-child button');
@@ -148,6 +162,7 @@ async function partie(page, age, fautes, capt) {
     if (fautes) await seTromper(page, type, nom);
     await resoudre(page, type);
     if (capt && (type === 'pont' || type === 'balance')) { await page.waitForTimeout(1800); await voir(page, nom + '-essai'); }
+    if (await J(page, '() => !!(J.niv.mystere || J.niv.demande)')) await repondre(page, nom, capt);
     await attendre(page, () => window.__ponts.etat().gagne, null, 90000);
     await attendre(page, () => /bravo|final/.test(window.__ponts.etat().ecran));
     if (capt) { await page.waitForTimeout(700); await voir(page, nom + '-bravo'); }
@@ -261,12 +276,20 @@ async function voix(nav) {
 (async () => {
   const nav = await chromium.launch();
   if (arg('voix')) { await voix(nav); console.log(controles + ' contrôles, ' + soucis + ' souci(s)'); await nav.close(); process.exit(soucis ? 1 : 0); }
+  if (arg('seule9')) {      // seulement la série difficile, avec toutes les erreurs
+    for (const taille of TAILLES) {
+      const page = await ouvrir(nav, taille, 'try { localStorage.setItem("' + CLE + '", ' + JSON.stringify('{"7":{"faits":[0,1,2,3,4,5,6,7,8,9]}}') + '); } catch (e) {}');
+      await partie(page, '9', true, true); await voir(page, '9ans-inauguration'); console.log(taille.join('×') + ' : série difficile'); await page.context().close();
+    }
+    console.log(controles + ' contrôles, ' + soucis + ' souci(s)'); await nav.close(); process.exit(soucis ? 1 : 0);
+  }
   for (const taille of TAILLES) {
     const page = await ouvrir(nav, taille);
     await voir(page, 'accueil');
     for (const age of ['4', '7']) { await partie(page, age, false, true); await voir(page, age + 'ans-inauguration'); await libre(page, age, true); }
+    if (!arg('sans9')) { await partie(page, '9', arg('fautes9') === 'oui', true); await voir(page, '9ans-inauguration'); }
     const album = await page.evaluate(() => [localStorage.getItem('cartes-album-4'), localStorage.getItem('cartes-album-7')]);
-    note(/"paquets":1/.test(album[0]) && /"paquets":1/.test(album[1]), 'un paquet par âge dans l’album : ' + album.join(' '));
+    note(/"paquets":1/.test(album[0]) && /"paquets":[12]/.test(album[1]), 'un paquet par âge dans l’album : ' + album.join(' '));
     console.log(taille.join('×') + ' : deux parties complètes et les deux chantiers libres');
     await page.context().close();
   }

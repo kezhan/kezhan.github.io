@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Les bâtisseurs de ponts</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un jeu d’équilibre et de construction pour les 4 et 7 ans : planches, blocs, balançoires, poutres et triangles pour faire traverser la rivière aux animaux.">
+<meta name="description" content="Un jeu d’équilibre et de construction : planches, blocs, balançoires, poutres, câbles et triangles pour faire traverser la rivière aux animaux.">
 <meta name="theme-color" content="#bfe9e4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,7 +45,7 @@
   <section id="carte" class="panneau" hidden>
     <h2>Les chantiers</h2>
     <ol id="pierres"></ol>
-    <div class="choix"><button type="button" id="libre"><span class="pic">★</span> <span>Chantier libre</span></button><button type="button" id="changer">Changer d’âge</button></div>
+    <div class="choix"><button type="button" id="libre"><span class="pic">★</span> <span>Chantier libre</span></button><button type="button" id="plusFacile" hidden>Plus facile</button><button type="button" id="plusDifficile" hidden>Plus difficile</button><button type="button" id="changer">Accueil</button></div>
   </section>
 
   <section id="bravo" class="carton" hidden>
@@ -74,6 +74,7 @@
 <div id="actions">
   <button type="button" id="indice" hidden aria-label="Un indice"><span class="pic">?</span><span class="mot">Indice</span></button>
   <button type="button" id="effacer" hidden aria-label="Tout enlever"><span class="pic">↺</span><span class="mot">Tout enlever</span></button>
+  <div id="reponses" hidden></div>
   <button type="button" id="tester" hidden aria-label="Tester"><span class="pic">▶</span><span class="mot">Tester</span></button>
 </div>
 <p id="tourne" aria-hidden="true">Tourne ton écran pour mieux voir le chantier</p>
@@ -81,6 +82,7 @@
 <script src="../cartes/paquet.js"></script>
 <script src="physique.js"></script>
 <script src="chantiers.js"></script>
+<script src="grands.js"></script>
 <script src="dessin.js"></script>
 <script src="jeu.js"></script>
 </body>

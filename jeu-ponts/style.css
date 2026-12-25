@@ -117,6 +117,9 @@ body[data-age="4"] #bravoTitre { font-size: 2.6rem; color: var(--corail); }
 #actions #tester.stop { background: var(--corail); }
 #actions #indice { background: var(--jaune); }
 #actions button:disabled { opacity: .5; }
+#reponses { flex: 1; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+#actions #reponses button { background: #fff; font-size: 1.35rem; min-height: 60px; min-width: 76px; justify-content: center; }
+#actions #reponses button:not(:disabled):hover { background: var(--jaune); }
 body:not([data-ecran="jeu"]) #actions { display: none; }
 
 #tourne { display: none; position: fixed; left: 12px; right: 12px; top: 76px; margin: 0; text-align: center; font-weight: 700; z-index: 2;

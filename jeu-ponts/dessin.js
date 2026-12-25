@@ -260,8 +260,21 @@
   };
 
   // ---------- pièces de construction ----------
+  // un câble : fin et brillant ; détendu (mou > 0), il pend entre ses deux attaches
+  D.cable = function (c, x1, y1, x2, y2, o) {
+    var coul = o.fantome ? '#ffe08a' : o.effort !== undefined && !o.mou ? D.couleurEffort(o.effort) : '#cfd8ea', mx = (x1 + x2) / 2, my = (y1 + y2) / 2 + (o.mou || 0);
+    c.lineCap = 'round';
+    [[o.fantome ? 'rgba(43,37,64,.7)' : C.encre, 9], [coul, 5]].forEach(function (t) { c.strokeStyle = t[0]; c.lineWidth = t[1]; c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo(mx, my, x2, y2); c.stroke(); });
+    if (!o.fantome) { c.strokeStyle = 'rgba(43,37,64,.45)'; c.lineWidth = 5; c.lineCap = 'butt'; c.setLineDash([2, 8]); c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo(mx, my, x2, y2); c.stroke(); c.setLineDash([]); }
+  };
+  // le mât qui porte les câbles, du haut jusqu'à la berge ou au fond de l'eau
+  D.mat = function (c, x, haut, bas) {
+    c.fillStyle = C.encre; rr(c, x - 13, haut - 20, 26, bas - haut + 20, 9); c.fill();
+    c.fillStyle = '#8f8aa8'; rr(c, x - 9, haut - 16, 18, bas - haut + 14, 6); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x - 5, haut - 10, 4, bas - haut + 4);
+  };
   D.poutre = function (c, x1, y1, x2, y2, o) {
-    o = o || {}; var coul = o.effort !== undefined ? D.couleurEffort(o.effort) : (o.fixe ? C.bois2 : C.bois);
+    o = o || {}; if (o.cable) return D.cable(c, x1, y1, x2, y2, o); var coul = o.effort !== undefined ? D.couleurEffort(o.effort) : (o.fixe ? C.bois2 : C.bois);
     c.lineCap = 'round';
     if (o.route) {
       c.strokeStyle = C.bois3; c.lineWidth = 17; c.beginPath(); c.moveTo(x1, y1 + 3); c.lineTo(x2, y2 + 3); c.stroke();
@@ -299,13 +312,13 @@
     c.restore();
   };
   var TEINTES_POIDS = ['#5fb7e8', C.jaune, C.corail, C.violet];
-  D.poids = function (c, x, y, p, k) {      // (x, y) = l'anneau du haut
+  D.poids = function (c, x, y, p, k, texte) {      // (x, y) = l'anneau du haut
     k = k || 1; var l = (30 + p * 7) * k, h = (30 + p * 5) * k;
     c.save(); c.translate(x, y);
     c.strokeStyle = C.encre; c.lineWidth = 3.5; ell(c, 0, 6, 6, 6); c.stroke();
-    ombre(c, true); c.fillStyle = TEINTES_POIDS[(p - 1) % 4]; c.beginPath(); c.moveTo(-l * 0.36, 11); c.lineTo(l * 0.36, 11); c.lineTo(l / 2, 11 + h); c.lineTo(-l / 2, 11 + h); c.closePath(); c.fill(); ombre(c, false);
+    ombre(c, true); c.fillStyle = texte ? '#cbb8ff' : TEINTES_POIDS[(p - 1) % 4]; c.beginPath(); c.moveTo(-l * 0.36, 11); c.lineTo(l * 0.36, 11); c.lineTo(l / 2, 11 + h); c.lineTo(-l / 2, 11 + h); c.closePath(); c.fill(); ombre(c, false);
     c.fillStyle = 'rgba(43,37,64,.16)'; c.fillRect(-l / 2, 11 + h - 7, l, 7);
-    c.fillStyle = C.encre; c.font = '800 ' + Math.round(h * 0.62) + 'px "Baloo 2", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(p, 0, 13 + h / 2);
+    c.fillStyle = C.encre; c.font = '800 ' + Math.round(h * 0.62) + 'px "Baloo 2", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(texte || p, 0, 13 + h / 2);
     c.restore();
   };
   D.hauteurPoids = function (p) { return 41 + p * 5; };

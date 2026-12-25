@@ -72,6 +72,15 @@
            (p[0] === q[2] && p[1] === q[3] && p[2] === q[0] && p[3] === q[1]);
   };
 
+  // le prix d'une poutre, en pièces : 10 le long d'un carreau, 14 en diagonale (c'est le rapport de leurs longueurs)
+  P.prix = function (p) { return p[0] !== p[2] && p[1] !== p[3] ? 14 : 10; };
+  P.cout = function (l) { return l.reduce(function (s, p) { return s + P.prix(p); }, 0); };
+  // ce qui est posé tient-il dans ce que le chantier donne ? (poutres, câbles, pièces)
+  P.permis = function (niv, l) {
+    var cables = l.filter(function (p) { return p[4]; }).length;
+    return l.length - cables <= niv.budget && cables <= (niv.cables || 0) && (!niv.pieces || P.cout(l) <= niv.pieces);
+  };
+
   // ---------- treillis ----------
   P.creerTreillis = function (noeuds, poutres, monde) {
     var T = { n: [], b: [], t: 0, evenements: [] };
@@ -81,7 +90,7 @@
     poutres.forEach(function (d) {
       var a = T.n[d.a], b = T.n[d.b], L = Math.hypot(b.x - a.x, b.y - a.y);
       a.m += L * P.RHO / 2; b.m += L * P.RHO / 2;
-      T.b.push({ a: d.a, b: d.b, L: L, route: !!d.route, fixe: !!d.fixe, casse: false, f: 0, effort: 0, effortMax: 0, ref: d.ref });
+      T.b.push({ a: d.a, b: d.b, L: L, route: !!d.route, fixe: !!d.fixe, cable: !!d.cable, casse: false, f: 0, pointe: 0, effort: 0, effortMax: 0, ref: d.ref });
     });
     var alpha = 1 / (P.RAIDEUR * P.G);
     T.sousPas = function (h) {
@@ -95,12 +104,13 @@
       for (i = 0; i < T.b.length; i++) {
         b = T.b[i]; if (b.casse) continue;
         a = T.n[b.a]; c = T.n[b.b]; dx = c.x - a.x; dy = c.y - a.y; d = Math.hypot(dx, dy) || 1e-6;
+        if (b.cable && d < b.L) { b.f *= 0.97; b.effort = Math.abs(b.f) / P.RESISTANCE; continue; }      // un câble mou ne pousse pas
         wa = a.fixe ? 0 : 1 / a.m; wb = c.fixe ? 0 : 1 / c.m; ws = wa + wb;
         lam = -(d - b.L) / (ws + at); nx = dx / d; ny = dy / d;
         a.x -= wa * lam * nx; a.y -= wa * lam * ny; c.x += wb * lam * nx; c.y += wb * lam * ny;
         f = ws ? -lam / (h * h) / P.G : (d - b.L) * P.RAIDEUR;      // > 0 : la poutre est tirée
         b.f += (f - b.f) * 0.03; b.effort = Math.abs(b.f) / P.RESISTANCE;
-        if (b.effort > b.effortMax) b.effortMax = b.effort;
+        if (b.effort > b.effortMax) { b.effortMax = b.effort; b.pointe = b.f; }      // pointe > 0 : tirée au plus fort de l'essai
         if (b.effort > 1) { b.casse = true; T.evenements.push({ type: 'casse', poutre: i, x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 }); }
       }
       for (i = 0; i < T.n.length; i++) {
@@ -114,7 +124,7 @@
       }
       for (i = 0; i < T.b.length; i++) {      // les poutres amortissent les vibrations le long de leur axe
         b = T.b[i]; if (b.casse) continue;
-        a = T.n[b.a]; c = T.n[b.b]; dx = c.x - a.x; dy = c.y - a.y; d = Math.hypot(dx, dy) || 1e-6; nx = dx / d; ny = dy / d;
+        a = T.n[b.a]; c = T.n[b.b]; dx = c.x - a.x; dy = c.y - a.y; d = Math.hypot(dx, dy) || 1e-6; if (b.cable && d < b.L) continue; nx = dx / d; ny = dy / d;
         wa = a.fixe ? 0 : 1 / a.m; wb = c.fixe ? 0 : 1 / c.m; ws = wa + wb; if (!ws) continue;
         f = ((c.vx - a.vx) * nx + (c.vy - a.vy) * ny) * 0.06 / ws;
         a.vx += wa * f * nx; a.vy += wa * f * ny; c.vx -= wb * f * nx; c.vy -= wb * f * ny;
@@ -133,7 +143,7 @@
       return index[k];
     }
     (niv.fixes || []).forEach(function (p) { poutres.push({ a: noeud(p[0], p[1]), b: noeud(p[2], p[3]), route: p[1] === 0 && p[3] === 0, fixe: true, ref: p }); });
-    (ajoutees || []).forEach(function (p) { poutres.push({ a: noeud(p[0], p[1]), b: noeud(p[2], p[3]), route: false, ref: p }); });
+    (ajoutees || []).forEach(function (p) { poutres.push({ a: noeud(p[0], p[1]), b: noeud(p[2], p[3]), route: false, cable: !!p[4], ref: p }); });
     var T = P.creerTreillis(noeuds, poutres, g);
     var E = { T: T, g: g, niv: niv, etat: 'pose', t: 0, i: 0, cause: '', evenements: T.evenements, effortMax: 0 };
     E.mobiles = (vehicules || niv.vehicules).map(function (v) {
@@ -220,7 +230,13 @@
     while (!E.fini() && n++ < 60 * 90) E.pas(1 / 60);
     var maxi = 0, ou = null;
     E.T.b.forEach(function (b) { if (b.effortMax > maxi) { maxi = b.effortMax; ou = b.ref; } });
-    return { reussi: E.etat === 'reussi', cause: E.cause, duree: E.t, effortMax: maxi, ou: ou, passes: E.etat === 'reussi' ? E.mobiles.length : E.i };
+    return { reussi: E.etat === 'reussi', essai: E, cause: E.cause, duree: E.t, effortMax: maxi, ou: ou, passes: E.etat === 'reussi' ? E.mobiles.length : E.i };
+  };
+
+  // la poutre sur laquelle interroger après la traversée : parmi celles que l'enfant a posées (pas les câbles, trop faciles)
+  P.poutreDemandee = function (E, sens) {
+    var l = E.T.b.filter(function (b) { return !b.fixe && !b.cable; }).sort(function (a, b) { return b.effortMax - a.effortMax; });
+    return l.filter(function (b) { return b.effortMax > 0.08 && b.pointe > 0 === (sens === 'tire'); })[0] || l[0] || null;
   };
 
   // ---------- la planche (4 ans) ----------
