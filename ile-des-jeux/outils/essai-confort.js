@@ -3,6 +3,7 @@
 //   PORT=8765 node ile-des-jeux/outils/essai-confort.js                 toutes les tailles
 //   PORT=8765 node ile-des-jeux/outils/essai-confort.js 390x844         une seule (les tailles peuvent se lancer en parallèle)
 //   PORT=8765 node ile-des-jeux/outils/essai-confort.js reste           seulement ce qui ne dépend pas de la taille
+//   PORT=8765 node ile-des-jeux/outils/essai-confort.js reprise         seulement « Reprendre » et « À découvrir », avec un joueur
 // CAPTURES=<dossier> garde des captures. Chaque ligne commence par OK ou ÉCHEC ; le script sort avec le code 1 au moindre ÉCHEC.
 const { chromium } = require('playwright');
 const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
@@ -179,10 +180,30 @@ async function reste(b) {
   }
 }
 
+// où reprendre : le dernier jeu et un jeu à découvrir, seulement avec un joueur (sans joueur, les autres essais le montrent : rien)
+async function reprise(b) {
+  console.log('\n--- avec un joueur : reprendre, découvrir ---');
+  for (const [l, h] of [[390, 844], [844, 390], [1024, 768]]) for (const derniers of [['jeu-marche-noel', 'jeu-ferme'], []]) {
+    const qui = `${l} x ${h}, ${derniers.length ? 'un joueur qui revient' : 'un nouveau joueur'} : `;
+    const p = await ouvrir(b, l, h, null, { content: `if (!localStorage.getItem('joueurs-v1')) { localStorage.setItem('joueurs-v1', JSON.stringify({ actif: 'essai1', liste: [{ id: 'essai1', nom: 'Essai', perso: 'chat', couleur: '#e2543b', age: '5', tenue: {} }] })); localStorage.setItem('jeux-derniers', '${JSON.stringify(derniers)}'); }` });
+    await pret(p); await image(p); await image(p);
+    if (CAPTURES) await p.screenshot({ path: `${CAPTURES}/reprise-${l}-${derniers.length}.png` });
+    const v = await p.evaluate(() => { const r = [...document.querySelectorAll('#suite button')].map(b => b.getBoundingClientRect()), q = ['.barre h1', '.outils', '#quartiers button', '#aide'].flatMap(s => [...document.querySelectorAll(s)]).map(e => e.getBoundingClientRect());
+      return { mots: [...document.querySelectorAll('#suite button')].map(b => b.innerText.replace(/\s+/g, ' ')), taille: r.every(x => x.width >= 44 && x.height >= 44 && x.left >= 0 && x.right <= innerWidth), croise: r.concat(q).some((x, i, t) => i < r.length && t.some((y, k) => k > i && x.left < y.right && y.left < x.right && x.top < y.bottom && y.top < x.bottom)), reperes: document.querySelectorAll('.repere:not([hidden])').length }; });
+    const attendu = derniers.length ? ['Reprendre Le marché de Noël', 'À découvrir Le labo des couleurs'] : ['À découvrir Le labo des couleurs'];
+    ok(JSON.stringify(v.mots) === JSON.stringify(attendu) && v.reperes === attendu.length, qui + v.mots.join(' ; ')); ok(v.taille && !v.croise, qui + 'boutons d’au moins 44 px, dans l’écran, sans rien recouvrir');
+    await p.locator('#suite button').first().tap(); await image(p);
+    ok(await p.evaluate(d => document.querySelector('#etiquette h2').textContent === d && document.querySelector('#suite').hidden && !document.querySelector('.repere:not([hidden])'), attendu[0].replace(/^(Reprendre|À découvrir) /, '')), qui + 'le toucher vole vers le jeu et range les étiquettes');
+    await p.evaluate(() => ileDesJeux.retour()); await image(p); ok(!await p.evaluate(() => document.querySelector('#suite').hidden), qui + 'elles reviennent avec toute l’île'); ok(p.erreurs.length === 0, qui + 'aucune erreur' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : '')); await p.context().close();
+  }
+  const seul = await ouvrir(b, 390, 844); await pret(seul); ok(await seul.evaluate(() => document.getElementById('suite').hidden && !document.querySelector('.repere')), 'sans joueur : ni étiquette ni repère'); await seul.context().close();
+}
+
 (async () => {
   const b = await chromium.launch({ args: ARGS }), quoi = process.argv[2];
   for (const [l, h] of TAILLES) if (!quoi || quoi === `${l}x${h}`) await taille(b, l, h);
   if (!quoi || quoi === 'reste') await reste(b);
+  if (!quoi || quoi === 'reprise') await reprise(b);
   await b.close();
   console.log(echecs ? `\n${echecs} ÉCHEC(S)` : '\nTout est bon.');
   process.exit(echecs ? 1 : 0);

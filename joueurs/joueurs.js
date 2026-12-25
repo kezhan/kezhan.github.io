@@ -21,11 +21,11 @@
  *   joueurs-crans-ID      le niveau de l'enfant, jeu par jeu (voir « le niveau »)
  *
  * L'âge se choisit de 3 à 12 ans et ne sert qu'à commencer : ensuite, le niveau suit les réussites (voir « le niveau »). Le joueur entre directement dans la série qui convient à son niveau.
- * Les points : une réussite nouvelle dans un jeu = 5, une seule fois même si le jeu recommence à zéro, et moins si elle est trop facile pour le joueur (voir valeur) ou si les missions du jeu sont très courtes (voir COURTES) ; une étoile de plus = 1 ; une mission refaite = 1, une fois par jour, trois fois par mois et par jeu. Les calculs et le français ont leur propre règle (calcul.js, francais.js). */
+ * Les points : une réussite nouvelle dans un jeu = 2, 3 ou 5 selon l'effort qu'elle demande (EFFORT, plus bas), une seule fois même si le jeu recommence à zéro, et moins si elle est trop facile pour le joueur (voir valeur) ; une étoile de plus = 1 ; une mission refaite = 1, une fois par jour, trois fois par mois et par jeu. Les calculs et le français ont leur propre règle (calcul.js, francais.js). */
 (function () {
   'use strict';
   var CLE = 'joueurs-v1', COMPTE = 'joueurs-compte-', SAC = 'joueurs-sac-', SAVOIRS = 'joueurs-savoirs-', FRANCAIS = 'joueurs-francais-', IMAGE = 'joueurs-image-', ACQUIS = 'joueurs-acquis-', TRANSIT = 'joueurs-transit', CRANS = 'joueurs-crans-', NIVEAU_MAX = 14, compteFin = false, montrerEntree = null, deuxSeries = false, JOURS = 400;
-  var REUSSITE = 5, COURTE = 2, REFAIT = 1, REFAIT_MAX = 1, REFAIT_MOIS = 3, AGE_MIN = 3, AGE_MAX = 12, SEUIL = 6, LIGNES_MAX = 3000;
+  var REFAIT = 1, REFAIT_MAX = 1, REFAIT_MOIS = 3, AGE_MIN = 3, AGE_MAX = 12, SEUIL = 6, LIGNES_MAX = 3000;
   // les parties à ranger quand on change de joueur : la clé de chaque jeu, seule ou suivie de « -quelque chose ». Rien d'autre sur le site n'est
   // touché (Académia et l'Île aux Mots ont déjà leurs propres enfants). Un nouveau jeu s'ajoute ici ; verifier.js signale un oubli.
   var PARTIES = {}; ('aeroport-v1 atelier-du-peintre-1 atelier-du-peintre-dessins atelier-du-peintre-feuille atelier-formes cahier-ecriture calendrier-avent cartes-age'
@@ -244,7 +244,7 @@
    * On regarde ce que le jeu enregistre : une mission, une étoile ou une étape de plus qu'avant, c'est une réussite.
    * Les réglages, les dessins gardés et les compteurs ne comptent pas. */
   var JEU = (/\/(jeu-[\w-]+)\/(?:index\.html)?$/.exec(location.pathname) || [])[1] || '';
-  var SANS = /^(son|muet|age|prise|serie|series|fois|vu|vus|paquets|recus|jour|date|galerie|dessins|palette|tour|ou|srs|mots|record|metres|robe|libre|biblio|films|flocons|lettre|boucle|airs|boite|brouillon|songs|slot|eye|prenom|cahier|niveau|mode|parties|aveugle|lire|defis|cours|ecrit|photos|album|carnet|boule|qualite)$/;
+  var SANS = /^(son|muet|age|prise|serie|series|fois|vu|vus|paquets|recus|jour|date|galerie|dessins|palette|tour|ou|srs|mots|record|metres|robe|libre|biblio|films|flocons|lettre|boucle|airs|boite|brouillon|songs|slot|eye|prenom|cahier|niveau|mode|parties|aveugle|lire|defis|cours|ecrit|photos|album|carnet|boule|qualite|encours)$/;
   var SEUL = { 'labo-couleurs': 'tour', 'ecole-des-lettres': 'pages' };          // ces deux jeux n'ont qu'un endroit qui dise « c'est réussi » ; au labo, trois mélanges en font une aussi (voir trois)
   function trois(b) { var o = b && b.ou || {}, r = {}; [4, 7].forEach(function (g) { r[g] = Math.floor((+o[g] || 0) / 3); }); return r; }
   function neuf(a, b) {        // y a-t-il dans b une réussite qui n'était pas dans a ?
@@ -369,13 +369,23 @@
   function titre() { return (document.title || JEU).split(/ [—–|:-] /)[0].slice(0, 60); }
   function gagner(points, motif) {
     var j = actif(); if (!j || j.id !== actifIci) return;
-    var x = mouvement(j.id, points, 'jeu', motif, { j: JEU }); if (x) annoncer(j, points, x.habit || 0);
+    var x = mouvement(j.id, points, 'jeu', motif, { j: JEU }); if (x) { annoncer(j, points, x.habit || 0); parler(j, points); }
   }
+  /* Les classes de points, écrites ici et nulle part ailleurs. Pour chaque niveau (4 : la série facile, 7 : les autres), les points d'une réussite nouvelle suivent la longueur d'une mission :
+   * 2 points jusqu'à 4 touchers, 3 points de 5 à 9, 5 points dès 10. Mesurer : node outils-jeux/effort.js jeu-…, qui remplit outils-jeux/effort.json.
+   * verifier.js refuse un jeu oublié, rangé deux fois, ou dans une autre classe que sa mesure. */
+  var EFFORT = {
+    4: { 2: '3d-globe codes engrenages flocons foret ponts tour-du-monde train',
+      3: '3d-abeilles 3d-chateau 3d-corps 3d-cubes 3d-fusee artistes calendrier couleurs echecs ecriture formes france histoire planetes robot route rythmes',
+      5: '3d-chantier 3d-dinos 3d-egypte 3d-ocean 3d-safari 3d-sentier 3d-volcan aeroport allemand anglais calcul chinois circuits corps cuisine dessin emotions espagnol ferme fractions gardiens grammaire hasard histoires horloge internet lecture lettres logique ludotheque lumiere maison marche-noel matiere melodies mesures meteo metiers metro microscope monnaie moulin olympiades orchestre orthographe patisserie pixel pompiers poste potager sante solfege studio tables tournee-traineau tresor' },
+    7: { 2: 'engrenages ponts',
+      3: 'echecs flocons foret robot tour-du-monde',
+      5: '3d-abeilles 3d-chantier 3d-chateau 3d-corps 3d-cubes 3d-dinos 3d-egypte 3d-fusee 3d-globe 3d-ocean 3d-safari 3d-sentier 3d-volcan aeroport allemand anglais artistes calcul calendrier chinois circuits codes corps couleurs cuisine dessin ecriture emotions espagnol ferme formes fractions france gardiens grammaire hasard histoire histoires horloge internet lecture lettres logique ludotheque lumiere maison marche-noel matiere melodies mesures meteo metiers metro microscope monnaie moulin olympiades orchestre orthographe patisserie pixel planetes pompiers poste potager route rythmes sante solfege studio tables tournee-traineau train tresor' }
+  };
+  function classe(jeu, niveau) { var n = EFFORT[niveau], c = [2, 3, 5].filter(function (p) { return (' ' + n[p] + ' ').indexOf(' ' + String(jeu).replace(/^jeu-/, '') + ' ') >= 0; }); return c[0] || 3; }
   /* Les points valent quelque chose dans la vraie vie : ils récompensent un progrès. Une mission de la série facile rapporte de moins en moins quand l'enfant a dépassé ce niveau,
    * une mission déjà réussie ne paie que trois fois par mois et par jeu, puis plus rien. */
-  // au niveau des petits, une mission de ces jeux tient en deux à quatre touchers : payée 5, elle rapporterait bien plus vite qu'un vrai effort
-  var COURTES = /^jeu-(engrenages|flocons|foret|ponts)$/;
-  function valeur(j, jeu, serie) { var f = force(j, jeu), v = serie === '4' ? f >= 9 ? 1 : f >= 8 ? 2 : f >= 7 ? 3 : REUSSITE : f >= 9 ? 3 : REUSSITE; return serie === '4' && COURTES.test(jeu) ? Math.min(COURTE, v) : v; }
+  function valeur(j, jeu, serie) { var f = force(j, jeu), petit = serie === '4'; return Math.min(classe(jeu, petit ? 4 : 7), petit ? f >= 9 ? 1 : f >= 8 ? 2 : f >= 7 ? 3 : 5 : f >= 9 ? 3 : 5); }
   function refaits(id, jeu, jours) { var t = Date.now() - jours * 864e5; return compte(id).lignes.filter(function (l) { return l.q === 'jeu' && l.j === jeu && l.r && l.t > t; }).length; }
   function serieFinie(j) { var s = lot || serieJouee(j); lot = ''; return s; }
   function reussite(mieux) { var t = Date.now(); clearTimeout(attente); if (t - dernier < 6000) return; dernier = t; var j = actif(), s, e = etoiles; etoiles = 0; if (!j) return; s = serieFinie(j); gagner(mieux ? REFAIT : valeur(j, JEU, s), titre() + (mieux ? ' (mieux réussi)' : '')); if (!compteFin && j.id === actifIci) reussir(j, JEU, s, e, mieux); }   // une même réussite s'écrit souvent en deux ou trois fois
@@ -387,7 +397,7 @@
       if (Date.now() - dernier < 6000) return; if (serie) lot = serie; if (neuve) { reussite(); return; } var j = actif(); if (!j) return; if (!compteFin) reussir(j, JEU, serieFinie(j), 0, true);
       var jour = new Date().toDateString(), n = compte(j.id).lignes.filter(function (l) { return l.q === 'jeu' && l.j === JEU && l.r && new Date(l.t).toDateString() === jour; }).length;
       if (n >= REFAIT_MAX || refaits(j.id, JEU, 30) >= REFAIT_MOIS) return; dernier = Date.now();
-      var x = mouvement(j.id, REFAIT, 'jeu', titre() + ' (refait)', { j: JEU, r: 1 }); if (x) annoncer(j, REFAIT, x.habit || 0);
+      var x = mouvement(j.id, REFAIT, 'jeu', titre() + ' (refait)', { j: JEU, r: 1 }); if (x) { annoncer(j, REFAIT, x.habit || 0); parler(j, REFAIT); }
     }, 1500);
   }
   if (S && JEU) {
@@ -490,7 +500,40 @@
     var h = HABITS.filter(function (x) { return x[0] === n; })[0], p = (mot.shadowRoot || mot).querySelector('p');
     p.className = h ? 'gagne' : ''; p.innerHTML = '<i>' + (h ? dessin(un(j.id) || j) : dessin(j, 'tete')) + '</i>' + '<span>' + (points < 0 ? '−' + -points : '+' + points) + '</span>' + (h ? '<small>Niveau ' + n + ' ! Tu gagnes ' + h[3] + '.</small>' : '<small>' + (Math.abs(points) > 1 ? 'points' : 'point') + (j.id ? ' · ' + compte(j.id).solde + ' en tout' : '') + '</small>');
     if (!points) p.className = texte ? 'gagne court' : p.className, p.lastChild.textContent = texte || j.nom + ' : ' + compte(j.id).solde + (compte(j.id).solde > 1 ? ' points' : ' point'), p.children[1].textContent = '';
+    if (h) parler(j, 0, h);
     mot.hidden = false; clearTimeout(finMot); finMot = setTimeout(function () { mot.hidden = true; }, h || texte ? 5000 : 2600);
+  }
+
+  /* ---------- la voix : ce qui vient d'être gagné, pour qui ne lit pas encore ----------
+   * Les points jusqu'à 6 ans, un nouvel habit à tout âge. Le jeu passe toujours avant : on attend son silence sans jamais le couper, et s'il reprend la parole
+   * pendant l'annonce, on la redit une fois après lui. Rien si le son du jeu est coupé (partout, le bouton s'appelle alors « Remettre le son »), sans bouton de son, ou onglet caché. */
+  var aDire = null, veille = 0, parlee = null;
+  function sonOuvert() { var ouvert = false, coupe = false; [].forEach.call(document.querySelectorAll('button[aria-label$=" le son"]'), function (b) { if (/^Remettre/.test(b.getAttribute('aria-label'))) coupe = true; else ouvert = true; }); return ouvert && !coupe; }
+  function parler(j, points, h) {
+    if (!h && !(points > 0 && +j.age <= 6) || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
+    aDire = aDire || { points: 0, habit: null, silence: 0, essais: 0 }; aDire.points += +j.age <= 6 ? points : 0; aDire.habit = h || aDire.habit; aDire.fin = Date.now() + 20000;
+    if (!veille) veille = setInterval(guetter, 300);
+  }
+  function guetter() {
+    var s = window.speechSynthesis, d = aDire; if (!d || document.hidden || !sonOuvert() || Date.now() > d.fin) { aDire = null; clearInterval(veille); veille = 0; return; }
+    d.silence = s.speaking || s.pending ? 0 : d.silence + 1; if (d.silence < 4) return;      // un peu plus d'une seconde de silence : la consigne a eu le temps de partir
+    aDire = null; clearInterval(veille); veille = 0;
+    try {
+      var u = new SpeechSynthesisUtterance((d.points ? 'Tu gagnes ' + d.points + (d.points > 1 ? ' points' : ' point') + ' ! ' : '') + (d.habit ? 'Un nouvel habit pour ton personnage : ' + d.habit[3] + ' !' : '')), v = s.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
+      u.lang = 'fr-FR'; u.rate = 0.95; if (v[0]) u.voice = v[0];
+      u.onend = function () { if (parlee === u) parlee = null; }; u.onerror = function () { if (parlee !== u) return; parlee = null; if (d.essais++ || aDire) return; aDire = d; d.silence = 0; if (!veille) veille = setInterval(guetter, 300); };
+      parlee = u; s.speak(u);
+    } catch (e) { /* pas de voix */ }
+  }
+  if (S && JEU) { document.addEventListener('visibilitychange', function () { if (document.hidden) finir(); }); window.addEventListener('pagehide', finir); document.addEventListener('click', function () { setTimeout(function () { if (parlee && !sonOuvert()) finir(); }, 0); }); }
+  function finir() { aDire = null; if (!parlee) return; parlee = null; try { window.speechSynthesis.cancel(); } catch (e) { /* rien */ } }
+
+  /* ---------- où reprendre (sommaire et île) : les derniers jeux du joueur, puis des jeux de départ pas encore ouverts ----------
+   * D : window.ILE_DES_JEUX ; ouvert(dossier) : ce jeu peut-il être proposé ici ? Rend { joues: […], conseils: […] }, ou null si aucun joueur n'est choisi. */
+  function reprise(D, ouvert) {
+    var j = S && actif(); if (!j) return null; var l = lire('jeux-derniers', []), joues = (Array.isArray(l) ? l : []).filter(function (d, i, t) { return ouvert(d) && t.indexOf(d) === i; }), c = D.depart[palier(j)].slice();
+    c.splice(1, 0, 'jeu-3d-sentier'); c = c.concat(D.jeux.map(function (x) { return x.dossier; }));
+    return { joues: joues, conseils: c.filter(function (d, i) { return ouvert(d) && joues.indexOf(d) < 0 && c.indexOf(d) === i; }) };
   }
 
   /* ---------- la pastille « qui joue » (sommaire, île) ---------- */
@@ -576,7 +619,7 @@
   }
   var MOI = { possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
     compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, signature: signature, pastille: pastille, mission: mission, annoncer: annoncer, palier: palier, SEUIL: SEUIL, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
-    difficulte: difficulte, resultat: resultat, avance: avance, force: force, situer: situer, valeur: valeur, faute: faute, crans: function (id) { var j = un(id); return j ? crans(j) : null; },
+    EFFORT: EFFORT, reprise: reprise, sonOuvert: sonOuvert, difficulte: difficulte, resultat: resultat, avance: avance, force: force, situer: situer, valeur: valeur, faute: faute, crans: function (id) { var j = un(id); return j ? crans(j) : null; },
     courant: courant, points: points, recompenser: recompenser, parJeu: parJeu, album: album, gardee: gardee, age: function (j) { return +j.age; }, tranche: palier, noterPaquets: function (a, n) { points(20 * n); } };
   // un seul système de joueurs : un vieux cartes/paquet.js qui voudrait poser le sien à la place est ignoré
   try { Object.defineProperty(window, 'Joueurs', { configurable: true, enumerable: true, get: function () { return MOI; }, set: function () { } }); } catch (e) { window.Joueurs = MOI; }

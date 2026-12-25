@@ -1019,9 +1019,45 @@ function demarrer(gltf) {
   function majBoutons() {
     retourB.hidden = !(etat.lieu || etat.quartier || etat.pres);
     zone.classList.toggle('choisi', !!etat.lieu);
+    montrerSuite();
     barreQ.querySelectorAll('button').forEach((b) => {
       const q = etat.quartier || (etat.lieu && etat.lieu.quartier);
       b.setAttribute('aria-pressed', q && q.id === b.dataset.q ? 'true' : 'false');
+    });
+  }
+
+  /* ----- où reprendre : le dernier jeu du joueur et un jeu à découvrir, chacun avec son repère au-dessus du lieu ----- */
+  const reperes = [];
+  function preparerSuite() {
+    const r = window.Joueurs && Joueurs.reprise && Joueurs.reprise(D, (d) => lieux.some((l) => l.ouvert && l.jeu.dossier === d));
+    if (!r) return;
+    [['reprendre', 'Reprendre', r.joues[0], 'M8 5l12 7-12 7z'], ['decouvrir', 'À découvrir', r.conseils[0], 'M12 2.500l2.900 6.200 6.800.9-5 4.700 1.300 6.700L12 17.700 6 21l1.300-6.700-5-4.700 6.800-.9z']].forEach(([genre, mot, dossier, trace]) => {
+      const l = dossier && lieux.find((x) => x.ouvert && x.jeu.dossier === dossier);
+      if (!l) return;
+      const signe = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + trace + '" fill="currentColor"/></svg>';
+      const b = document.createElement('button'), i = D.image(l.jeu);
+      b.type = 'button'; b.className = genre;
+      b.innerHTML = '<span class="rond-image"></span><i>' + signe + '</i><span class="mots"><small></small><b></b></span>';
+      b.querySelector('.rond-image').appendChild(i); b.querySelector('small').textContent = mot; b.querySelector('b').textContent = l.jeu.titre;
+      b.addEventListener('click', () => choisir(l));
+      $('suite').appendChild(b);
+      const e = document.createElement('div');
+      e.className = 'repere ' + genre; e.innerHTML = '<i>' + signe + '</i>'; e.setAttribute('aria-hidden', 'true');
+      zone.insertBefore(e, $('bulle'));
+      reperes.push({l, e, haut: V3(l.centre.x, l.haut + 0.6, l.centre.z)});
+    });
+    montrerSuite();
+  }
+  function montrerSuite() {
+    const oui = reperes.length > 0 && !etat.lieu && !etat.quartier && !etat.pres;
+    $('suite').hidden = !oui;
+    reperes.forEach((r) => { r.e.hidden = !oui; });
+  }
+  function placerReperes() {
+    if ($('suite').hidden) return;
+    reperes.forEach((r) => {
+      ecran.copy(r.haut).project(camera);
+      r.e.style.transform = 'translate(' + ((ecran.x * 0.5 + 0.5) * large).toFixed(1) + 'px,' + ((-ecran.y * 0.5 + 0.5) * haut).toFixed(1) + 'px)';
     });
   }
 
@@ -1364,6 +1400,7 @@ function demarrer(gltf) {
     reglerHeure(heure);
     vivre(dt);
     placerCamera(dt);
+    placerReperes();
     mesure.images++;
     mesure.total++;
     if (t - mesure.depuis >= 1000) {
@@ -1407,6 +1444,7 @@ function demarrer(gltf) {
   if (large < haut) etat.az = 1.3;                /* écran debout : l'île se présente dans sa longueur, le phare devant */
   Object.assign(etat, vueIle());
   barreQ.hidden = false;
+  preparerSuite();
   aide.hidden = false;
   setTimeout(() => aide.classList.add('parti'), 9000);
   let souvenir = null;

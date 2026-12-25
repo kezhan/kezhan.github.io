@@ -1227,7 +1227,7 @@
   document.querySelectorAll('.choix-age').forEach(b => { b.onclick = () => { audio(); sons.clic(); ageChoisi = +b.dataset.age; majAccueil(); dire(b.querySelector('span:last-child').textContent + (ageChoisi === 4 ? '. Touche le bouton rouge pour partir !' : '')); }; });
   $('#btn-partir').onclick = () => { if (!ageChoisi) return; audio(); sons.bon(); demarrer(serieDe(ageChoisi)); };
   $('#autre-voyage').onclick = () => { audio(); sons.clic(); demandee = +$('#autre-voyage').dataset.serie; majAccueil(); dire(NOMS_VOYAGES[demandee]); };
-  const majSon = () => { $('#btn-son').innerHTML = muet ? divers.muet : divers.hautParleur; $('#btn-son').setAttribute('aria-pressed', muet); };
+  const majSon = () => { $('#btn-son').innerHTML = muet ? divers.muet : divers.hautParleur; $('#btn-son').setAttribute('aria-pressed', muet); $('#btn-son').setAttribute('aria-label', muet ? 'Remettre le son' : 'Couper le son'); };
   $('#btn-son').onclick = () => { muet = !muet; ecrire({ muet }); if (muet) { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } } else { audio(); sons.clic(); } majSon(); };
   $('#ico-album').innerHTML = divers.album; $('#ico-aide').innerHTML = divers.aide; $('#fleche').innerHTML = divers.fleche;
   $('#cachet').innerHTML = `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="rond-cachet" d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1-84 0"/></defs>

@@ -295,9 +295,10 @@ body[data-age="4"] #consigne { font-size: clamp(18px, 3.8vh, 31px); font-weight:
 #paquet .cartes i { position: absolute; inset: 4px 6px; border: 3px solid var(--encre); border-radius: 8px; background: var(--corail); }
 #paquet .cartes i:nth-child(1) { rotate: -14deg; background: var(--bleu); } #paquet .cartes i:nth-child(2) { rotate: 10deg; background: var(--soleil); }
 #bravo .choix { margin-top: 4px; }
-#bravo .choix button { min-height: 58px; padding: 6px 26px 4px; border: 4px solid var(--encre); border-radius: 999px; background: #fff; box-shadow: 0 6px 0 var(--encre); font: 800 clamp(18px, 2.8vh, 23px)/1 "Baloo 2", sans-serif; }
-#bravo .choix button.gros { background: var(--menthe); color: #fff; }
-#bravo .choix button:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--encre); }
+#bravo .choix > * { min-height: 58px; padding: 6px 26px 4px; border: 4px solid var(--encre); border-radius: 999px; background: #fff; box-shadow: 0 6px 0 var(--encre); font: 800 clamp(18px, 2.8vh, 23px)/1 "Baloo 2", sans-serif; }
+#bravo .choix a { display: grid; place-items: center; color: var(--encre); text-decoration: none; }
+#bravo .choix .gros { background: var(--menthe); color: #fff; }
+#bravo .choix > :active { transform: translateY(4px); box-shadow: 0 2px 0 var(--encre); }
 #fete { position: fixed; z-index: 40; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 /* ───────── écrans étroits ou bas ───────── */
@@ -357,7 +358,7 @@ body[data-age="4"] #consigne { font-size: clamp(18px, 3.8vh, 31px); font-weight:
   #zone { padding-left: 6px; padding-right: 6px; }
   .cases { gap: 4px; } .case { width: min(var(--c), calc((100cqw - (var(--n) - 1) * 4px) / var(--n))); min-height: 48px; border-width: 3px; }
   .tuiles { gap: 10px; } .tuile { width: min(var(--c), calc((100cqw - 44px) / min(var(--m), 5))); font-size: min(clamp(24px, 8.4vh, 62px), 9cqw); }
-  #bravo .choix button { padding: 6px 18px 4px; }
+  #bravo .choix > * { padding: 6px 18px 4px; }
   #carte header h2 { font-size: 27px; }
   .graphies .rep { height: clamp(64px, 11vh, 96px); font-size: clamp(30px, 11.5cqw, 46px); padding-left: 14px; padding-right: 14px; } .graphies { gap: 10px; }
   #carte header:has(#autreSerie:not([hidden])) #cartePepin { display: none; } #carte header:has(#autreSerie:not([hidden])) h2 { font-size: 24px; } #autreSerie { max-width: 128px; line-height: 1.05; }

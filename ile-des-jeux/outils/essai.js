@@ -123,7 +123,7 @@ async function amener(p, nom, l, h) {
   // second clic : ouvre le jeu
   a = await lieu(p, 'horloge');
   await Promise.all([p.waitForURL(/jeu-horloge/, { timeout: 30000 }), p.mouse.click(a.x, a.y)]);
-  ok(/jeu-horloge\/$/.test(p.url()), 'un second clic ouvre le jeu : ' + p.url());
+  ok(/(jeu-horloge\/|joueurs\/\?jeu=jeu-horloge)$/.test(p.url()), 'un second clic ouvre le jeu (en passant par « Qui joue ? » tant que personne n’est inscrit) : ' + p.url());
   await p.goBack(); await pret(p);
   e = await etat(p);
   ok(e.lieu === 'horloge' && await p.locator('#etiquette').isVisible() && e.enMarche, 'bouton retour du navigateur : on retrouve le lieu, son étiquette, et l\'île bouge (' + e.lieu + ')');
