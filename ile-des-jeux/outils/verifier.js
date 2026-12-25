@@ -72,9 +72,11 @@ D.jeux.forEach((j) => {
   if (parDossier[j.dossier].length > 1) soucis.push('dossier en double');
   if (!existe(SITE, j.dossier, 'index.html')) soucis.push('pas de ' + j.dossier + '/index.html');
   if (!quartiers.has(j.quartier)) soucis.push('quartier inconnu « ' + j.quartier + ' »');
+  if (j.lieu) {      // un jeu sans lieu n'est que dans la liste
   if (!D.lieux[j.lieu]) soucis.push('lieu sans nom affiché « ' + j.lieu + ' »');
   if (!noeuds.has('lieu_' + j.lieu)) soucis.push('pas d\'objet lieu_' + j.lieu + ' dans ile.glb');
   if (occupe[j.lieu]) soucis.push('lieu déjà pris par ' + occupe[j.lieu]); else occupe[j.lieu] = j.dossier;
+  }
   const images = [j.apercu && path.join(ILE, j.apercu), path.join(SITE, j.dossier, 'apercu.jpg'), path.join(SITE, 'jeux', 'apercus', j.dossier + '.jpg')].filter(Boolean);
   if (j.apercu && !fs.existsSync(images[0])) soucis.push('aperçu annoncé introuvable : ' + j.apercu);
   if (!images.some((f) => fs.existsSync(f))) soucis.push('aucune image d\'aperçu');
@@ -83,7 +85,7 @@ D.jeux.forEach((j) => {
   if (j.texte && !/[.!?…]$/.test(j.texte)) soucis.push('le texte ne finit pas par une ponctuation');
   // « ¡Hola! », « ¿Qué? » : en espagnol, le signe final se colle au mot
   if (/\.\.\.|  | [,.]|[^ \u00a0\u202f][:;!?]/.test((j.titre + ' ' + j.texte).replace(/[¡¿]([^¡¿!?]*)[!?]/g, '$1').replace(/[.!?…]$/, ''))) soucis.push('typographie (trois points au lieu de « … », double espace, espace avant une virgule ou manquante avant : ; ! ?)');
-  ok(!soucis.length, `${j.dossier} → ${D.lieux[j.lieu] || j.lieu} (${j.quartier})` + (soucis.length ? ' : ' + soucis.join(' ; ') : ''));
+  ok(!soucis.length, `${j.dossier} → ${D.lieux[j.lieu] || j.lieu || 'dans la liste seulement'} (${j.quartier})` + (soucis.length ? ' : ' + soucis.join(' ; ') : ''));
 });
 Object.keys(D.lieux).forEach((l) => { if (!noeuds.has('lieu_' + l)) ok(false, `lieux.${l} n'a pas d'objet lieu_${l} dans ile.glb`); });
 const attente = D.enAttente || [];

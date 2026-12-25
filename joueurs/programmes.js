@@ -153,8 +153,8 @@
       g('ecrire', 'Écrire à la main', 'jeu-ecriture', { F: [CE1, 'CE1', 'ff', 'copier trois ou quatre phrases lisibles'] }),
       g('hanzi', 'Lire et tracer les caractères chinois', 'jeu-chinois', { C: [8, '1re et 2e années', 'cy', 'reconnaître 1 600 caractères, en écrire 800'] }),
       g('orthographe', 'Orthographe, grammaire et mots', 'jeu-orthographe jeu-grammaire jeu-moulin'),
-      g('allemand', 'Allemand', 'jeu-allemand', { L: [8, 'cycle 2', 'l26', 'A1.1 en deuxième langue, si l’alphabétisation est en français'] }),
-      g('langues', 'Anglais, espagnol et bonjour du monde', 'jeu-anglais jeu-espagnol jeu-poste') ] },
+      g('allemand', 'Allemand', 'jeu-allemand jeu-langues', { L: [8, 'cycle 2', 'l26', 'A1.1 en deuxième langue, si l’alphabétisation est en français'] }),
+      g('langues', 'Luxembourgeois, anglais, espagnol et bonjour du monde', 'jeu-langues jeu-anglais jeu-espagnol jeu-poste') ] },
     { id: 'sciences', nom: 'Sciences et nature', mesure: false, notions: [
       g('matiere', 'La matière et les états de l’eau', 'jeu-matiere jeu-meteo', { F: [CE2, 'cycle 2', 'fm', 'reconnaître les trois états et les changements d’état de l’eau'] }),
       g('vivant', 'Les animaux et les plantes', 'jeu-ferme jeu-potager jeu-foret jeu-3d-abeilles jeu-3d-ocean jeu-microscope jeu-gardiens', { F: [CE2, 'cycle 2', 'fm', 'le monde vivant, ses interactions, sa diversité, le respecter'] }),

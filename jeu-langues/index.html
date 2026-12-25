@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’école des trois langues</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Des cours de luxembourgeois, d’allemand et d’anglais pour les enfants : écouter de vraies voix, reconnaître, lire, écrire, faire des phrases et parler.">
+<meta name="theme-color" content="#2a4d8f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="accueil">
+<div id="decor" aria-hidden="true"></div>
+<header id="barre">
+  <a id="retour" class="rond" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7" fill="none"/></svg><span>Jeux</span></a>
+  <button type="button" id="maison" class="rond" aria-label="Revenir en arrière" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7" fill="none"/></svg></button>
+  <p id="titre"></p>
+  <div id="avance" aria-hidden="true" hidden><i></i></div>
+  <button type="button" id="reecouter" class="rond" aria-label="Réécouter" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none"/></svg></button>
+</header>
+<main>
+  <section id="accueil">
+    <h1>L’école des trois langues</h1>
+    <p class="histoire">Trois amis t’apprennent leur langue. Chez qui vas-tu aujourd’hui&nbsp;?</p>
+    <div id="portes"></div>
+  </section>
+  <section id="carte" hidden>
+    <div id="outils"></div>
+    <div id="chemin"></div>
+  </section>
+  <section id="jeu" hidden>
+    <aside id="ami" aria-hidden="true"></aside>
+    <div id="zone"></div>
+    <div id="pied"><p id="mot" role="status"></p><button type="button" id="suite" class="gros" hidden>Continuer</button></div>
+  </section>
+  <section id="fin" hidden></section>
+  <section id="carnet" hidden></section>
+</main>
+<div id="feuille" hidden></div>
+<noscript><p>Ce jeu a besoin de JavaScript.</p></noscript>
+<script src="../cartes/paquet.js"></script>
+<script src="donnees.js"></script>
+<script src="lecons.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

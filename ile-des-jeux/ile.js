@@ -390,6 +390,7 @@ function demarrer(gltf) {
   const quartiers = {};
   D.quartiers.forEach((q) => { quartiers[q.id] = Object.assign({lieux: []}, q); });
   D.jeux.forEach((jeu) => {
+    if (!jeu.lieu) return;
     const obj = racine.getObjectByName('lieu_' + jeu.lieu);
     if (!obj) { console.warn('jeux.js : le lieu « ' + jeu.lieu + ' » n\'existe pas sur l\'île (' + jeu.dossier + ')'); return; }
     if (lieux.some((l) => l.nom === jeu.lieu)) { console.warn('jeux.js : le lieu « ' + jeu.lieu + ' » porte déjà un jeu'); return; }

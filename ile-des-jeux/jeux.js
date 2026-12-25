@@ -5,7 +5,7 @@
  *   titre     le nom affiché
  *   texte     une phrase qui dit ce qu'on y fait
  *   quartier  l'un des quartiers ci-dessous (son id)
- *   lieu      le lieu de l'île qui porte le jeu (voir « lieux » plus bas)
+ *   lieu      le lieu de l'île qui porte le jeu (voir « lieux » plus bas) ; sans lui, le jeu n'est que dans la liste
  *   apercu    facultatif : l'image d'aperçu (16:9). Sans elle, la page essaie
  *             ../<dossier>/apercu.jpg puis ../jeux/apercus/<dossier>.jpg
  *
@@ -101,6 +101,8 @@ window.ILE_DES_JEUX = {
      texte: "Apprendre les échecs pièce par pièce, résoudre des mats en un coup, puis jouer une vraie partie."},
     {dossier: 'jeu-robot', titre: "Le robot explorateur", quartier: 'nombres', lieu: 'robot',
      texte: "Programmer un petit robot avec des blocs : flèches, boucles, conditions et chasse au bogue."},
+    {dossier: 'jeu-langues', titre: "L'école des trois langues", quartier: 'lettres',      /* pas encore de lieu sur l'île : seulement dans la liste */
+     texte: "De vrais cours de luxembourgeois, d'allemand et d'anglais : écouter, lire, écrire, faire des phrases et parler, avec trois amis."},
     {dossier: 'jeu-anglais', titre: "Hello ! Le voyage en ballon", quartier: 'lettres', lieu: 'anglais',
      texte: "Premiers mots d'anglais en montgolfière : écouter, toucher, puis lire, écrire et faire de petites phrases."},
     {dossier: 'jeu-engrenages', titre: "L'atelier des engrenages", quartier: 'nombres', lieu: 'engrenages',
@@ -214,7 +216,7 @@ window.ILE_DES_JEUX = {
 
     /* --- musique --- */
     {dossier: 'partitions', titre: 'Partitions de piano', quartier: 'musique', lieu: 'piano',
-     texte: 'Les chansons connues, en version 4 ans et 7 ans : on écoute, puis la page écoute le piano.',
+     texte: 'Les chansons connues en dix niveaux, des premières notes au concert : on écoute, on joue, on gagne des points.',
      apercu: '../jeux/apercus/partitions.jpg'},
     {dossier: 'jeu-orchestre', titre: "L'orchestre des lutins", quartier: 'musique', lieu: 'kiosque',
      texte: 'Écouter, retenir une mélodie, taper un rythme et composer sa chanson.',
