@@ -2,6 +2,7 @@
 // les astres, la fusée et ses flammes, l'astronaute. Les modèles viennent de Blender (outils/modeles.py).
 import { THREE, V3, E, scene, cam, vue, fumee, feu, hasard, borne, aChaqueImage } from './moteur.js';
 import { matieres } from './matieres.js';
+import { cherche, repos } from './chargeur.js';
 
 export const M = matieres(THREE);
 export const lieux = {};
@@ -28,12 +29,12 @@ const parNom = (g, n) => g.getObjectByName(n);
 export async function charge(avance) {
   const chargeur = new THREE.GLTFLoader(), tex = new THREE.TextureLoader();
   // le pas de tir et la fusée d'abord : ils suffisent à l'entrée
-  const tas = async noms => {
+  const tas = async (noms, partie) => {
     let fait = 0;
-    const g = await Promise.all(noms.map(n => chargeur.loadAsync('modeles/' + n + '.glb').then(x => { avance(++fait / noms.length); return x; })));
+    const g = await Promise.all(noms.map(n => cherche('modeles/' + n + '.' + partie + '.glb.gz').then(b => chargeur.parseAsync(b, '')).then(x => { avance(++fait / noms.length); return x; })));
     noms.forEach((n, i) => { G[n] = prepare(g[i].scene, n !== 'interieur'); });
   };
-  await tas(['fusee', 'decor']);
+  await tas(['fusee', 'decor'], 'entree');
   // les autres lieux et les images des astres (vides en attendant) arrivent pendant que l'enfant choisit son âge
   const T = {}, images = Promise.all(['terre', 'terre-mat', 'nuages', 'lune'].map(n => new Promise((ok, non) => { T[n] = tex.load('textures/' + n + '.jpg', ok, undefined, non); T[n].anisotropy = 4; })));
   T.terre.colorSpace = T.lune.colorSpace = THREE.SRGBColorSpace;
@@ -41,11 +42,13 @@ export async function charge(avance) {
   scene.add(fumee.points, feu.points);
   for (const a of acteurs) a.visible = false;
   aChaqueImage(vit); avance(0);
-  const reste = Promise.all([tas(['station', 'interieur', 'objets', 'astronaute', 'lunaire']), images]).then(() => {
-    const deja = acteurs.length;
-    espace(); dedans(); vestiaire(); lune();
-    for (const a of acteurs.slice(deja)) a.visible = false;
-    for (const k in lieux) lieux[k].visible = k === ici;
+  const reste = Promise.all([tas(['station', 'interieur', 'objets', 'astronaute', 'lunaire'], 'suite'), images]).then(async () => {
+    // un lieu à la fois, pour ne pas retarder le doigt ; chacun reste caché jusqu'à ce qu'on y aille
+    for (const f of [espace, dedans, vestiaire, lune]) {
+      await repos(); const deja = acteurs.length; f();
+      for (const a of acteurs.slice(deja)) a.visible = false;
+      for (const k in lieux) lieux[k].visible = k === ici;
+    }
   });
   return { reste };
 }

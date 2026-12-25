@@ -109,7 +109,7 @@ const bien = t => console.log('  ok  ' + t);
     await p.waitForFunction(() => window.__jeu && __jeu.ecran === 'accueil', null, { timeout: 90000 });
     const r = [];
     for (const age of [4, 7]) {
-      await p.evaluate(a => document.querySelector(`.age[data-age="${a}"]`).click(), age); await pause(300);
+      await p.evaluate(a => document.querySelector(`.age[data-age="${a}"]`).click(), age); await pause(300); await p.waitForFunction(() => __jeu.ecran !== 'charge', null, { timeout: 60000 });      // plus rapide que le chargement : l'attente d'abord, puis le plan
       r.push(await p.evaluate(() => ({ ecran: __jeu.ecran, ouvertes: [...document.querySelectorAll('.mission')].filter(b => !b.disabled).length, n: document.querySelectorAll('.mission').length })));
       await p.evaluate(() => document.getElementById('changerAge').click()); await pause(200);
     }
@@ -122,11 +122,11 @@ const bien = t => console.log('  ok  ' + t);
   await p.waitForFunction(() => window.__jeu && __jeu.ecran === 'accueil', null, { timeout: 90000 });
   await p.evaluate(() => { localStorage.setItem('mission-fusee', '{"7":[0,1,2]}'); });
   await p.reload(); await p.waitForFunction(() => window.__jeu && __jeu.ecran === 'accueil', null, { timeout: 90000 });
-  await p.evaluate(() => document.querySelector('.age[data-age="7"]').click()); await pause(300);
+  await p.evaluate(() => document.querySelector('.age[data-age="7"]').click()); await pause(300); await p.waitForFunction(() => __jeu.ecran !== 'charge', null, { timeout: 60000 });
   await p.evaluate(() => document.querySelector('.mission.suivante').click());
   await p.waitForFunction(() => __jeu.ecran === 'jeu' && __jeu.mission === 3, null, { timeout: 30000 }); await pause(2500);
   await p.reload(); await p.waitForFunction(() => window.__jeu && __jeu.ecran === 'accueil', null, { timeout: 90000 });
-  await p.evaluate(() => document.querySelector('.age[data-age="7"]').click()); await pause(300);
+  await p.evaluate(() => document.querySelector('.age[data-age="7"]').click()); await pause(300); await p.waitForFunction(() => __jeu.ecran !== 'charge', null, { timeout: 60000 });
   const rc = await p.evaluate(() => ({ sauve: localStorage.getItem('mission-fusee'), faites: document.querySelectorAll('.mission.faite').length, suivante: [...document.querySelectorAll('.mission')].findIndex(b => b.classList.contains('suivante')) }));
   if (rc.faites !== 3 || rc.suivante !== 3) souci('rechargement en pleine mission : ' + JSON.stringify(rc)); else bien('rechargement en pleine mission 4 : retour à l’accueil, les 3 missions réussies sont gardées, la 4 est à refaire');
   await ctx.close();
