@@ -626,3 +626,8 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:4px solid #1C
 .passage span{padding:10px 14px 12px}
 .passage[aria-pressed="true"]{outline:6px solid var(--or); outline-offset:-1px}
 #passages .chantier-bas{flex:none; padding:0 12px max(10px, env(safe-area-inset-bottom))}
+/* écran moyen (boutons côte à côte) : le nom d'une attaque tient toujours dans son bouton */
+@media (min-width:441px) and (max-width:960px){
+  #combat:not([data-mode="portrait"]) .attaque{padding:12px; gap:10px} #combat:not([data-mode="portrait"]) .attaque > *:not(.ico){min-width:0}
+  #combat:not([data-mode="portrait"]) .attaque .ico{width:44px; height:44px; padding:4px} #combat:not([data-mode="portrait"]) .attaque b{font-size:18px; overflow-wrap:anywhere} #combat:not([data-mode="portrait"]) .attaque small{font-size:14px}
+}

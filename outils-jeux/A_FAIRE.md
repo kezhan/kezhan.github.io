@@ -11,9 +11,9 @@ Pause et reprise : la session de coordination, ou l'auteur du site, le dit ; en 
 ## 2. Créatures d'Académia (demandé le 25 décembre)
 Trois créatures menées jusqu'au bout d'abord (Léiwchen, Bärli, Plumix), vues sur téléphone, puis les autres par petits lots. Le jeu reste fluide.
 
-- [ ] Matière plus fine : poils, plumes, écailles, pierre, avec du relief et des reflets, sur les 18 compagnons (`outils3d/creatures*.py`, `js/jeu3d/creatures3d.js`)
-- [ ] Petits mouvements vivants au repos : respiration, clignements, oreilles, queue, regard qui suit, reniflement, étirement ; propres à chaque famille
-- [ ] Mêmes détails pour les Ombres et les six chefs
+- [x] Matière plus fine : poils, plumes, écailles, pierre, avec du relief et des reflets, sur les 18 compagnons (`outils3d/creatures*.py`, `js/jeu3d/creatures3d.js`)
+- [x] Petits mouvements vivants au repos : respiration, clignements, oreilles, queue, regard qui suit, reniflement, étirement ; propres à chaque famille
+- [ ] Mêmes détails pour les Ombres et les six chefs (faits : Grisouille, Brumichon, Ronchonnet, la chouette, le dragon ; restent le roi, le vizir, l'esprit, le gardien et Néantik, pour qui le poil essayé était laid : leur trouver une autre matière)
 - [ ] Le dragon chinois (`creatures_long.py`) comme septième compagnon d'Académia, avec ses quatre formes
 - [ ] Une quatrième forme pour les six autres familles
 
@@ -30,6 +30,7 @@ Trois créatures menées jusqu'au bout d'abord (Léiwchen, Bärli, Plumix), vues
 - [ ] Vers l'application : polices rangées dans le site, voix du système (`univers/APPLICATION.md`)
 
 ## Fait
+- [x] 25 décembre : en 2D aussi, compagnons, Ombres et chefs redessinés avec leur poil et leurs écailles ; les noms des attaques tiennent dans leur bouton
 - [x] 25 décembre : la vue 3D sur tablette, le héros va où l'on touche même si le doigt glisse, suit le doigt posé, et des flèches restent à l'écran
 - [x] 25 décembre : en 3D, poils, écailles et petits gestes de vie pour toutes les créatures
 - [x] 25 décembre : combats d'Académia, un geste animé par famille en deux forces (2D et 3D), et quatre moments tenus par l'enfant (guider, tendre, charger, sauter)
