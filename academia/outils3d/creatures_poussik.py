@@ -160,3 +160,41 @@ def poussik3():
     C.yeux(.068, 1.066, .037, .045, ('#b3246e', '#ff6aa8', '#ffd9a0'), penche=12, regard=.3, peau='#3aa553')
     C.bouche(.988, .042, .3, .42, base=devant(tete, .45))
     return C
+def poussik4():
+    """Saisonor, le dragon des quatre saisons : la robe passe du printemps (la tête) à l'hiver (la queue), des ailes d'été, des ailes d'automne, et une roue de douze feuilles, une par mois"""
+    C = poussik3(); C.taille = 1.35; C.garde = .16; fa, lu = C.facettes, C.lueurs
+    PRINT, ETE, AUT, HIV = ('#ff86b6', '#ffb3d1', '#ffe9f3'), ('#2f9a4b', '#5fd070', '#c9f58f'), ('#b8321f', '#f0762a', '#ffd257'), ('#4fa8e8', '#b9e6ff', '#ffffff')
+    # du devant vers l'arrière : le vert tendre, le vert profond, le roux, puis la neige
+    Z = [-.95, -.62, -.42, -.24, -.02, .3]; T1 = [hexa(c) for c in ('#eef9ff', '#a9dcff', '#ff9a3c', '#e2602a', '#3fb457', '#7fdc7a')]
+    lum = lambda x: (x @ np.array([.3, .59, .11]))[..., None]
+    def saison(x, p):
+        z = p[..., 2]; r = np.stack([np.interp(z, Z, [t[k] for t in T1]) for k in range(3)], -1); k = np.clip((.02 - z) / .16, 0, 1)[..., None]
+        k = k * np.clip((p[..., 1:2] - .0) / .12, .25, 1); y = np.clip(r * (.42 + .95 * lum(x)), 0, 1); return x * (1 - k) + y * k
+    def robe(c): return lambda p: saison(couleur(c, p), p)
+    for z in C.chair: z.c = robe(z.c)
+    for x in fa + lu:                           # les feuilles et le lierre suivent la saison de l'endroit où ils poussent ; les ailes restent d'été
+        if isinstance(x, (Petale, Cordon)) and not str(x.os).startswith(('aile', 'tete', 'oreille', 'cou')): x.M[2] = np.clip(saison(x.M[2], x.M[0]), 0, 1)
+    # les ailes d'automne, sous les ailes d'été : des feuilles rousses qui s'ouvrent en éventail
+    for s, n in S2:
+        for N, l0, l1, w, ep, cs in ((7, .5, .28, .075, .014, ('#8e2416', '#d9482a', '#ff9a3c', '#ffd257')), (5, .27, .19, .06, .018, ('#d9482a', '#ffb347', '#fff0a8'))):
+            for i in range(N):
+                t = i / (N - 1); a = np.radians(6 - 82 * (1 - t)); o = V(s * (.1 + .12 * t), .7 + .05 * t, -.08 - .09 * t); d = V(s * (.82 - .2 * (1 - t)), np.sin(a), -np.cos(a) * .85)
+                fa.append(feuille(o, d, V(s * .7, .1, .6), l1 + (l0 - l1) * np.sin(np.pi * (.2 + .5 * t)), w, 'aile' + n, cs, ep=ep, courbe=.1, cote=.08 * s, nervure='#ffe89a', onde=(4, .12) if N == 7 else None, nt=9, nu=6))
+    # la roue de l'année : douze feuilles derrière la tête, trois par saison
+    c0, h = V(0, 1.12, .06), U_((0, 1, -.15)); R = .3
+    for i in range(12):
+        a = np.radians(15 + 30 * i); d = np.sin(a) * V(1, 0, 0) + np.cos(a) * h; cs = (PRINT, ETE, AUT, HIV)[i // 3]; fa.append(feuille(c0 + d * R, d, (0, .15, 1), .2, .055, 'cou', cs, nervure='#fffbe0', courbe=.05, creux=.12, nt=8, nu=6))
+        lu.append((boule(c0 + d * (R - .012), .015), '#fff2a0', 'cou', .006))
+    q = np.radians(np.arange(36) * 10); lu.append(Cordon(c0 + R * (np.sin(q)[:, None] * V(1, 0, 0) + np.cos(q)[:, None] * h), .009, ('#ffd24a', '#fff0a8', '#ffd24a'), 'cou', None, True))
+    # les quatre saisons font la ronde : la fleur, le soleil, la feuille d'érable, le flocon
+    C.infos['orbite'] = [0, .72, 0]; C.infos['droites'] = 1; O = []
+    for i in range(4): a = i * np.pi / 2 + .5; O.append(V(np.sin(a) * .7, .68 + .1 * (i % 3), np.cos(a) * .7)); C.os(f'orbite{i + 1}', tuple(O[-1]), 'torse')
+    fleur(C, O[0], (0, 0, 1), .085, 'orbite1', ROSES3)
+    lu.append((boule(O[1], .042), '#ffd24a', 'orbite2', .007)); lu += [Petale(O[1] + .04 * V(np.sin(b), np.cos(b), 0), (np.sin(b), np.cos(b), 0), (0, 0, 1), .05, .015, .012, 0, 0, ('#ffb52e', '#fff0a8'), 'orbite2', .3, .7, nt=5, nu=6) for b in np.arange(8) * np.pi / 4]
+    fa += [feuille(O[2] - V(0, .02, 0), (np.sin(b), np.cos(b), 0), (0, 0, 1), l, .032, 'orbite3', ('#c23a1e', '#ff8a2f', '#ffd257'), nervure='#ffe89a', nt=7, nu=6) for b, l in ((0, .11), (.95, .095), (-.95, .095), (1.9, .065), (-1.9, .065))] + [Cordon([O[2] - V(0, .02, 0), O[2] - V(0, .09, 0)], .006, (BOIS, BOIS2), 'orbite3')]
+    for b in np.arange(6) * np.pi / 3:
+        d = V(np.sin(b), np.cos(b), 0); w = V(d[1], -d[0], 0); lu.append(Cordon([O[3], O[3] + d * .085], .0075, ('#ffffff', '#bfeaff'), 'orbite4'))
+        lu += [Cordon([O[3] + d * .05, O[3] + d * .072 + w * .024 * k], .006, ('#ffffff', '#bfeaff'), 'orbite4') for k in (-1, 1)]
+    C.yeux(.068, 1.066, .037, .045, ('#b3246e', '#ff8a5c', '#ffe27a'), penche=12, regard=.3, peau='#3aa553')
+    return C
+ROSES3 = ('#e8408c', '#ff86b6', '#ffd0e2')
