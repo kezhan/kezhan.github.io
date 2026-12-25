@@ -3,6 +3,17 @@
 Une séance prend la première ligne non cochée, la finit, la vérifie, la publie, la coche. Une seule à la fois.
 Pause et reprise : la session de coordination, ou l'auteur du site, le dit ; en pause, on ne commence rien.
 
+## 0. Des combats où l'on apprend (demandé le 25 décembre, à faire en premier)
+La réponse est l'attaque : l'enfant la fabrique, et elle vole jusqu'à l'Ombre (`academia/js/question_gestes.js`).
+
+- [x] Maths : composer un nombre (cubes, dizaines, centaines), sauter sur la droite des nombres, couper et remplir des fractions
+- [x] Langues : écrire le mot entendu avec son article, ranger les mots d'une phrase
+- [x] Une première erreur donne un indice et un deuxième essai ; la notion revient plus tard
+- [ ] Sciences et logique : leurs propres gestes (circuit à fermer, balance à équilibrer, suite à continuer)
+- [ ] Le bouclier : une parade qui apprend aussi (encadrer, estimer)
+- [ ] Les six chefs : un combat en trois temps, chacun autour d'une grande idée de sa maison
+- [ ] Le combo : enchaîner trois réponses d'une même famille (table, conjugaison, mots d'un thème)
+
 ## 1. Combats d'Académia (demandé le 25 décembre)
 - [x] Un geste animé par attaque : élan, coup, impact, retour, avec un effet propre à l'élément
 - [x] De temps en temps, l'enfant contrôle le geste : viser, toucher au bon moment, tracer une forme, charger l'énergie. Jamais bloquant, toujours possible sans

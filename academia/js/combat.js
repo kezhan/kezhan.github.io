@@ -9,6 +9,8 @@
    joue sa petite musique et scintille ; à partir de 6 ans, l'attaque rapide glisse sur elle : la frappe massive la
    touche. Au début d'un combat, le Sage souffle parfois quel compagnon du sac est super efficace ici (son élément).
    Chez le chef, la revanche s'annonce, et chaque erreur réparée reçoit son tampon et sa ligne dans le carnet du sac.
+   La réponse est l'attaque : quand la notion s'y prête, l'enfant la fabrique de ses mains (js/question_gestes.js), et elle
+   vole jusqu'à l'Ombre.
    Chaque bonne réponse rapporte des étincelles tout de suite : « +n » vole jusqu'au compteur, en haut à gauche (à la
    place de la barre du village, cachée pendant le combat). Consolée, l'Ombre dit merci dans la
    langue de sa maison (« Thank you! », « Danke! », « Merci »), pendant qu'elle s'envole : le combat n'en dure pas plus.
@@ -95,8 +97,10 @@ async function lancerCombat(regionId, boss, vue0 = null){
     }
     bilan.total++;
     panneau.classList.remove("choix");
-    const attente = poserQuestion(panneau, q, {titre: affiche(titre), ...opts});
-    const astucePot = apresErreur && opts.jokers !== false ? astucePotion(panneau) : null;
+    // the answer the child makes with their hands (js/question_gestes.js), when this notion has its own way
+    const geste = opts.geste ? gestePour(q, opts.geste) : null;
+    const attente = geste ? poserGeste(panneau, q, geste, {titre: affiche(titre)}) : poserQuestion(panneau, q, {titre: affiche(titre), ...opts});
+    const astucePot = apresErreur && !geste && opts.jokers !== false ? astucePotion(panneau) : null;
     const r = await attente;
     // its word on the end card (js/mots_appris.js), guarded: never in the way of the fight
     if (r.juste && typeof retenirMot === "function") try { retenirMot(bilan, q); } catch (x) { console.warn("retenirMot :", x); }
@@ -201,17 +205,17 @@ async function lancerCombat(regionId, boss, vue0 = null){
       if (!q) { toast("Pas de question pour cette matière pour l'instant"); return retourMonde(); }   // not a defeat
       const A = attaquesDe(c);
       const titre = q.defi ? "👑 Défi du chef" : (q.revanche ? "🔁 Revanche ! " : "") + {rapide: "⚡ " + A[0], massive: "💥 " + A[1]}[choix.action];
-      const r = await poser(q, titre);
+      const r = await poser(q, titre, {geste: choix.action});
       if (abandon()) return;
-      const depuis = r.juste ? ouJuste() : null;
-      cacher(); noter(q, r.juste); charger(r.juste);
+      const depuis = r.juste ? r.depuis || ouJuste() : null, sue = r.juste && r.essai !== 2;   // found at the second try: the blow lands, the notion will come back
+      cacher(); noter(q, sue); charger(r.juste);
       if (r.juste) {
         bilan.bonnes++; if (q.revanche) bilan.revanches++; if (q.defi) bilan.defis++;
         bilan.xp += (q.defi ? 20 : choix.action === "massive" ? 14 : 6) * (q.revanche ? 3 : 1);
         // a quick right answer is a critical hit: the massive from 6, any attack before (an effect, never a shorter fight)
-        const crit = petit ? r.ms < 5000 : choix.action === "massive" && r.ms < 6000;
+        const crit = r.geste ? sue && r.ms < 25000 : petit ? r.ms < 5000 : choix.action === "massive" && r.ms < 6000;
         const glisse = o.brillante && !petit && choix.action === "rapide";   // a shining Ombre: only the massive strike touches it
-        if (q.revanche) await reparee(q);   // its stamp first: the « +n » flies once it has gone, never across it
+        if (q.revanche && sue) await reparee(q);   // its stamp first: the « +n » flies once it has gone, never across it
         gagner(ETINCELLES_JUSTE + (sup ? 1 : 0) + (crit && !glisse ? 2 : 0), depuis);
         if (abandon()) return;
         if (glisse) {
@@ -220,9 +224,11 @@ async function lancerCombat(regionId, boss, vue0 = null){
         } else {
           // from time to time (the second blow, then one in three), the child holds the move: a fine one is a stronger
           // show and one étincelle more, never a shorter fight
-          const tenu = coupsPortes++ % 3 === 1 ? await vue.tenir("frappe", {petit}) : {note: 0};
+          const tenu = !r.geste && coupsPortes++ % 3 === 1 ? await vue.tenir("frappe", {petit}) : {note: 0};
           if (abandon()) return;
           if (tenu.note === 3) gagner(1, vue.ou("moi"));
+          await lancerBoule(r.boule || q.reponse, depuis, vue.ou("lui"));   // the answer itself flies at the Ombre
+          if (abandon()) return;
           await frapper(1, crit ? "critique" : choix.action === "massive" || q.defi || tenu.note > 1 ? "fort" : "", false, tenu.elan);
         }
       } else await vue.rate();             // a mistake: the right answer was shown, the attack misses

@@ -292,3 +292,40 @@
 /* the consoled Ombre's thanks in the text box (js/combat.js): the word, its meaning in small */
 .bulle .mot-etranger{font-size:1.15em}
 .bulle .sens-mot{font-size:.75em}
+/* ---------- la réponse fabriquée (js/question_gestes.js) ---------- */
+.panneau.haute:has(.geste){max-height:calc(100vh - var(--scene, 58vh) * .6 + 16px); max-height:calc(100dvh - var(--scene, 58vh) * .6 + 16px)}
+#combat:not([data-mode="cote"]):has(> .panneau.haute:not(.cache) .geste) .etat.moi{visibility:hidden}
+.geste.corrige .g-zone{min-height:0; padding:5px} .geste.corrige .g-tuiles,.geste.corrige .g-barre.modele{height:44px} .g-barre.modele .pleine{background:linear-gradient(#A9DDF5, #5FB4DE)}
+.g-image{display:none}
+.geste{display:flex; flex-direction:column; gap:6px} .geste .q-enonce{margin:0}
+.g-zone{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; min-height:112px; padding:8px; border-radius:20px; background:#EAF5FB}
+.g-zone.non{animation:gNon .4s} @keyframes gNon{25%{transform:translateX(-9px)} 50%{transform:translateX(8px)} 75%{transform:translateX(-5px)}}
+.g-zone.montre,.geste.gagne .g-zone{box-shadow:inset 0 0 0 4px #3DB46D}
+.g-aide{margin:0; font:600 17px/1.25 var(--texte, inherit); color:var(--encre); min-height:1.25em}
+.g-bas{display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap}
+.g-boutons{display:flex; gap:10px} .g-plus{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:72px; min-height:56px; padding:6px 14px; border-radius:18px; background:#fff; border:3px solid var(--encre); font:700 22px/1 var(--titre); color:var(--encre)}
+.g-plus:active{transform:scale(.94)} .g-plus.pas{font-size:19px} .g-lancer{min-height:56px; font-size:21px; display:inline-flex; align-items:center; gap:8px} .g-lancer:disabled{opacity:.45}
+.g-tas{display:flex; align-items:flex-end; justify-content:center; gap:16px; min-height:74px; flex-wrap:wrap} .g-col{display:flex; flex-wrap:wrap; align-items:flex-end; gap:3px}
+.g-col.k1{max-width:98px} .g-tas.dix .g-col{display:grid; grid-template-columns:repeat(5, 40px); grid-auto-rows:40px; gap:6px; padding:6px; border-radius:14px; background:repeating-linear-gradient(90deg, transparent 0 6px, rgba(20,48,74,.1) 6px 46px); max-width:none; min-height:98px; align-items:stretch}
+.g-bloc{display:inline-block; flex:none; padding:0; border:2px solid #14304A; border-radius:4px; box-sizing:border-box}
+.g-bloc.k1{width:17px; height:17px; background:#FFD45C} .g-tas.dix .g-bloc.k1{width:40px; height:40px; border-width:3px; border-radius:10px}
+.g-bloc.k10{width:15px; height:70px; background:repeating-linear-gradient(#5FCB8A 0 5px, #14304A 5px 7px)} .g-bloc.k100{width:70px; height:70px; background:repeating-linear-gradient(transparent 0 5px, #14304A 5px 7px), repeating-linear-gradient(90deg, #6FB6FF 0 5px, #14304A 5px 7px)}
+.g-plus .g-bloc.k10{height:34px} .g-plus .g-bloc.k100{width:34px; height:34px} .g-bloc.neuf{animation:gNeuf .25s cubic-bezier(.3,1.7,.5,1)} @keyframes gNeuf{from{transform:translateY(-24px) scale(.5); opacity:0}}
+.g-col.echange .g-bloc{animation:gFond .48s ease-in forwards} @keyframes gFond{60%{transform:translateX(-10px); background:#fff} to{transform:translateX(-60px) scale(.6); opacity:.2}}
+.g-rangees{display:grid; gap:3px} .g-rangees div{display:flex; gap:3px} .g-rangees i{width:11px; height:11px; border-radius:50%; background:#EF6A3A} .g-rangees div:nth-child(5n){margin-bottom:5px} .g-rangees i:nth-child(5n){margin-right:5px}
+.g-zone.avec-rangees{display:grid; grid-template-columns:auto auto; justify-content:center; align-items:center; column-gap:28px} .avec-rangees .g-rangees{grid-row:1 / 3}
+.g-somme{font:800 34px/1 var(--titre); color:var(--encre); min-width:2ch; text-align:center}
+.g-axe{position:relative; width:100%; max-width:900px; height:138px; touch-action:none; cursor:pointer; user-select:none; -webkit-user-select:none} .g-axe svg{position:absolute; inset:0; width:100%; height:108px}
+.g-noms span{position:absolute; top:108px; transform:translateX(-50%); font:700 19px/1.2 var(--titre); color:var(--encre)} .g-noms .depart{background:#FFD45C; border-radius:9px; padding:0 7px}
+.g-ami{position:absolute; top:26px; transform:translateX(-50%); pointer-events:none; transition:left .12s ease-out}
+.g-barre{display:flex; width:min(100%, 620px); height:76px; border:4px solid var(--encre); border-radius:18px; overflow:hidden; background:#fff} .g-part{flex:1; min-width:0; background:#fff; border-radius:0; border-right:3px solid var(--encre)} .g-part:last-child{border-right:0} .g-part.pleine{background:linear-gradient(#FFE07A, #FFB52E)}
+.g-image{font-size:clamp(52px, 9vmin, 80px); line-height:1.1; display:flex; justify-content:center}
+.g-rang{display:flex; align-items:center; justify-content:center; gap:8px} .g-fixe{font:800 28px var(--titre)}
+.g-ligne,.g-tuiles{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; min-height:50px} .g-tuile{min-width:46px; min-height:48px; padding:4px 10px; border-radius:14px; background:#fff; border:3px solid var(--encre); font:700 25px/1 var(--titre); color:var(--encre)}
+.g-ligne .g-tuile{background:#FFF1C7} .g-trou{width:34px; min-height:48px; border-bottom:4px dashed #7C97A8} .mots .g-trou{width:64px} .mots .g-tuile{font-size:21px; padding:4px 14px}
+.g-articles{display:flex; gap:10px} .g-article{min-width:76px; min-height:48px; border-radius:16px; border:3px solid var(--encre); background:#fff; font:700 23px var(--titre); color:var(--encre)} .g-article.pris{background:#FFD45C}
+.boule-reponse{position:fixed; left:0; top:0; z-index:58; pointer-events:none; padding:12px 22px; border-radius:99px; font:800 34px/1.1 var(--titre); color:#14304A; white-space:nowrap; background:radial-gradient(circle at 35% 30%, #fff, #FFE27A 55%, #FFB52E); box-shadow:0 0 0 4px #fff, 0 0 34px 10px rgba(255,205,70,.85)}
+@media (max-width:520px){ .g-ligne,.g-tuiles{gap:4px} .g-tuile{min-width:40px; padding:4px 7px; font-size:22px} .g-trou{width:24px} .g-plus{min-width:62px; padding:6px 10px; font-size:19px} .g-boutons{gap:7px} .boule-reponse{font-size:25px} .g-aide{font-size:15.500px} }
+@media (max-height:500px){ .g-zone{min-height:84px; padding:4px} .g-zone.mots,.g-mot .g-zone{gap:4px} .g-aide{font-size:15px} .g-image{font-size:40px} .g-plus,.g-lancer{min-height:46px} }
+@media (prefers-reduced-motion:reduce){ .g-zone.non,.g-bloc.neuf,.g-col.echange .g-bloc{animation:none} .g-ami{transition:none} }
+@media (max-width:520px){ .g-fraction .g-barre{height:54px; border-width:3px} .g-fraction .g-barre.modele{height:38px} .g-fraction .g-somme{font-size:26px} .g-fraction .g-bas{gap:7px; flex-wrap:nowrap} .g-fraction .g-plus{font-size:15px; padding:4px 8px; white-space:nowrap} .g-fraction .g-lancer{font-size:18px; padding:8px 12px} }
