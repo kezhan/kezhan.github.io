@@ -5,9 +5,9 @@ const FAMILLES = {
              couleurs: ["#4FA3F7", "#2C6FC9", "#C9E8FF"], attaques: ["Coup de cube", "Pluie de nombres", "Tempête fractale"],
              nouvelles: ["Bras géométriques", "Colosse d'énergie"],
              desc: "Un petit golem cubique, joyeux et malin."},
-  plumix:   {matiere: "anglais", noms: ["Plumix", "Plumator", "Plumo-Céleste"], element: "vent",
+  plumix:   {matiere: "anglais", noms: ["Plumix", "Plumator", "Plumo-Céleste", "Plumoon"], element: "vent",
              couleurs: ["#9B6BF2", "#6A3FC4", "#FFD45C"], attaques: ["Bourrasque", "Plumes filantes", "Vol céleste"],
-             nouvelles: ["Glyphes lumineux", "Tornade de plumes"],
+             nouvelles: ["Glyphes lumineux", "Tornade de plumes", "Clair de lune"],
              desc: "Un louveteau à plumes qui aime voyager."},
   barli:    {matiere: "allemand", noms: ["Bärli", "Bärfurst", "Kaiserbär"], element: "pierre",
              couleurs: ["#B07A4A", "#7D5130", "#7EE0A0"], attaques: ["Patte de pierre", "Rune qui roule", "Avalanche"],
@@ -45,7 +45,8 @@ function attaquesDe(c, st = stade(c)){
   return [F.attaques[0], st > 1 ? F.nouvelles[st - 2] : F.attaques[1], F.attaques[2]];
 }
 // ce que veut dire le nom d'une forme : dit à l'évolution et dans sa fiche (js/evolution.js, js/equipe.js)
-const NOMS_DITS = {leiwchen4: "Sonneléiw, c'est le lion du soleil, en luxembourgeois."};
+const NOMS_DITS = {leiwchen4: "Sonneléiw, c'est le lion du soleil, en luxembourgeois.",
+  plumix4: "Dans Plumoon, il y a « moon » : la lune, en anglais."};
 const pvMax = c => 24 + 4 * c.niveau;
 const force = c => 6 + c.niveau;
 // XP needed to go from level n to n+1: quick at first, slower later

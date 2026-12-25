@@ -116,3 +116,32 @@ def plumix3():
     C.yeux(.084, 1.168, .043, .05, ('#5a2fd0', '#a86bff', '#ffd98a'), penche=14, coin=.32, regard=.35, lourd=.48, peau='#8a58ea')
     C.bouche(1.083, .028, .5, .5, forme='museau', trait=.004, z=.70, prof=.06)
     return C
+from creatures_leiwchen import Cordon, Petale
+def plumix4():
+    """Plumoon, le loup de la lune : la robe couleur de nuit, un croissant d'argent derrière la tête, des ailes d'aurore boréale et des étoiles qui tournent"""
+    C = plumix3(); C.taille = 1.42; C.garde = .15; fa = C.facettes; nuit, nuit2, argent = hexa('#1c2766'), hexa('#3b57b8'), hexa('#f4f8ff')
+    def melange(t, l): r = l[0][1] + 0 * t; return sum((np.clip((t - a) / (b - a), 0, 1) * (y - x) for (a, x), (b, y) in zip(l, l[1:])), r)
+    def lune(c):                                # le violet descend dans la nuit, le lilas devient argent, l'or reste
+        def f(p):
+            x = couleur(c, p); y = x @ np.array([.3, .59, .11]); or_ = np.clip((x[..., 0] - x[..., 2]) * 6, 0, 1)[..., None]; t = np.clip((y - .16) / .5, 0, 1)[..., None]
+            n = melange(t, ((0, nuit), (.4, nuit2), (.72, hexa('#7fb2ff')), (1, argent))); return n * (1 - or_) + x * or_
+        return f
+    for z in C.chair: z.c = lune(z.c)
+    AURORE = ('#24367f', '#2f8fc4', '#46e0c0', '#a8ffd9', '#ffe9ff')
+    for s, n in S2:                             # la seconde paire d'ailes : plus basse, aux couleurs de l'aurore boréale
+        for N, l0, l1, w, h, cs in ((7, .56, .3, .068, -.02, AURORE), (5, .3, .2, .056, .012, ('#3b57b8', '#6fc8e8', '#d6fff2'))):
+            for i in range(N):
+                t = i / (N - 1); a = np.radians(12 - 84 * (1 - t)); o = V(s * (.1 + .13 * t), .74 + .05 * t, -.08 - .1 * t); d = V(s * (.85 - .2 * (1 - t)), np.sin(a), -np.cos(a) * .8)
+                fa.append(Petale(o, d, V(s * .7, .1, .6), l1 + (l0 - l1) * np.sin(np.pi * (.2 + .5 * t)), w, .019, .12, .08 * s, cs, 'aile' + n, .6, .7, attache=.5 if h < 0 else .2, nt=8, nu=7))
+    # le croissant de lune, debout derrière la tête, et ses étoiles
+    q = np.linspace(-1, 1, 41); a = np.radians(200 + 128 * q); e = U_((0, 1, -.12)); P = V(0, 1.24, .02) + .37 * (np.cos(a)[:, None] * V(1, 0, 0) + np.sin(a)[:, None] * e); D = P - V(0, 1.24, .02); D /= np.linalg.norm(D, axis=1)[:, None]
+    C.lueurs.append(Cordon(P, .004 + .046 * (1 - q ** 2) ** .8, ('#ffe9a0', '#fffdf0'), 'cou', D))
+    # la pierre de lune au front, dans son collier de plumes d'argent
+    for x, l in ((0, .15), (-.035, .11), (.035, .11)): C.lueurs.append(Petale((x, 1.3 - abs(x) * .5, .45), (x * 7, 1, .1), (0, .1, 1), l, .026, .013, 0, 0, ('#7fe8ff', '#d8fbff', '#ffffff'), 'tete', .4, .8))
+    # quatre étoiles tournent autour de lui
+    C.infos['orbite'] = [0, .8, 0]
+    for i, c in enumerate(('#fff3b0', '#a8ffe4', '#ffd0f4', '#ffffff')):
+        a = i * np.pi / 2 + .5; o = V(np.sin(a) * .66, .72 + .12 * (i % 3), np.cos(a) * .66); C.os(f'orbite{i + 1}', o, 'torse')
+        for k in range(5): b = k * 2 * np.pi / 5; C.lueurs.append(Petale(o, (np.sin(b), np.cos(b), 0), (0, 0, 1), .06, .021, .016, 0, 0, (c, '#ffffff', c), f'orbite{i + 1}', .3, .6, nt=5, nu=6))
+    C.yeux(.084, 1.168, .043, .05, ('#1f7fc4', '#5fe6ff', '#f2ffd8'), penche=14, coin=.32, regard=.35, lourd=.48, peau='#33479e')
+    return C

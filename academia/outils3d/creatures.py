@@ -260,5 +260,5 @@ def U_n(a): return a / np.maximum(L(a), 1e-9)[..., None]
 
 if __name__ == '__main__':
     os.makedirs(SORTIE, exist_ok=True)
-    cles = sys.argv[1:] or [f + n for f in ('matty', 'plumix', 'barli', 'leiwchen', 'cavalin', 'poussik') for n in '123' if hasattr(importlib.import_module('creatures_' + f), f + n)]
+    cles = sys.argv[1:] or [f + n for f in ('matty', 'plumix', 'barli', 'leiwchen', 'cavalin', 'poussik') for n in '1234' if hasattr(importlib.import_module('creatures_' + f), f + n)]
     for cle in cles: m = importlib.import_module('creatures_' + re.sub(r'\d+$', '', cle)); getattr(m, cle)().ecrire(cle)
