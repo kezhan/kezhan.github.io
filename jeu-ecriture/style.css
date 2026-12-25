@@ -228,6 +228,7 @@ figcaption { display: flex; justify-content: space-between; align-items: center;
   #cadeau { padding: 8px 12px 8px 8px; gap: 8px; } #cadeau svg { width: 38px; } #cadeau span { font-size: 13px; } #cadeau b { font-size: 15px; }
   #fin .boutons { flex-direction: column; width: 100%; gap: 8px; } #fin .boutons .gros { width: 100%; }
 }
+@media (max-width: 380px) { #consigne b { font-size: 14px; line-height: 1; white-space: normal; } #consigne small { font-size: 11.5px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; transition: none !important; }
   #halos i { animation: none; }

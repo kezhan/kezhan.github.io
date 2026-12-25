@@ -382,6 +382,8 @@ body[data-ecran="bravo"] #plateau, body[data-ecran="bravo"] #bulle { display: no
   #bouquet { display: none; } .peser, .pasRestants { height: 46px; } .poche { width: 44px; height: 44px; } .journal li { font-size: .82rem; }
   .indicesTexte { font-size: .88rem; } .enquete.large { height: 100%; } .enquete.large .indicesTexte { font-size: .86rem; padding: 6px 8px 6px 30px; max-height: 100%; } .enquete.large .indicesTexte li { padding: 1px 6px; } .enquete.large .indicesTexte li + li { margin-top: 4px; } .rangement span { width: 44px; height: 44px; } .rangement small { display: none; }
 }
+/* petit téléphone debout : six pièces tiennent sur une ligne, la grille y gagne en hauteur */
+@media (orientation: portrait) and (max-width: 400px) and (max-height: 700px) { #plateau { gap: 4px; } #pieces { gap: 2px; padding: 6px 1px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
   .nuage, .papillon, .soleil, #decor .brin, .perso .corps, .but, #lili .antennes, .oeil { animation: none !important; }

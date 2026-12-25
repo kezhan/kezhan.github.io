@@ -173,7 +173,7 @@ async function verifier(page, ou) {
   // les arrivées (bulle, « à retenir », pupitre, schéma) rebondissent : on mesure une fois posées, même si la machine est chargée
   await page.evaluate(function () {
     if (!document.getAnimations) return;
-    var fin = document.getAnimations().filter(function (a) { var e = a.effect && a.effect.target, t = a.effect && a.effect.getComputedTiming(); return e && e.closest && e.closest('#bulle, #savoir, #pupitre, #tableau, #bravo') === e && t && isFinite(t.endTime) && a.playState === 'running'; }).map(function (a) { return a.finished.catch(function () {}); });
+    var fin = document.getAnimations().filter(function (a) { var e = a.effect && a.effect.target, t = a.effect && a.effect.getComputedTiming(); return e && e.closest && e.closest('#bulle, #savoir, #savoirTexte, #pupitre, #tableau, #bravo') === e && t && isFinite(t.endTime) && a.playState === 'running'; }).map(function (a) { return a.finished.catch(function () {}); });
     return Promise.race([Promise.all(fin), new Promise(function (r) { setTimeout(r, 2000); })]).then(function () {});
   });
   var d = await page.evaluate(controle, MIN); controles++;

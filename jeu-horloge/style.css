@@ -163,8 +163,8 @@ h2 { color: var(--or); }
 .choix a { background: transparent; color: #fff8ec; box-shadow: inset 0 0 0 2px rgba(255, 248, 236, .6); }
 .choix :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .choix button { display: inline-flex; align-items: center; gap: 8px; } .choix svg { width: 22px; height: 22px; flex: none; }
-.age { position: relative; }
-.medaille { position: absolute; right: -6px; top: -8px; min-width: 38px; height: 38px; padding: 0 9px; border-radius: 999px; background: var(--or); color: #7a4a10;
+.age { position: relative; row-gap: 3px; }
+.medaille { position: absolute; right: 3px; top: -8px; min-width: 38px; height: 38px; padding: 0 9px; border-radius: 999px; background: var(--or); color: #7a4a10;
   font: 800 20px/38px "Baloo 2", sans-serif; font-style: normal; text-align: center; box-shadow: 0 3px 0 #b5802f, 0 0 0 3px #fff8ec; transform: rotate(8deg); }
 .medaille[hidden] { display: none; }
 #paquet { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 8px 18px 8px 12px; border-radius: 22px; background: linear-gradient(#ffe69a, var(--or)); color: var(--encre);

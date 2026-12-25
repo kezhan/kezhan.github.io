@@ -335,6 +335,9 @@ body[data-age="4"] #bulle span { font-size: 1.25rem; font-weight: 700; }
 @media (max-aspect-ratio: 1/1) { #reponses { order: 4; flex-direction: row; width: min(100%, 520px); gap: 6px; } #reponses button { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 2px 6px; font-size: 1rem; } }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) { #reponses { gap: 6px; } #reponses button { min-height: 44px; font-size: .98rem; border-width: 3px; box-shadow: 0 3px 0 var(--encre); } #compteurs .valeurs svg { width: 22px; height: 22px; } }
 
+/* petit téléphone couché : sans son blason, chaque étape montre toutes ses leçons */
+@media (orientation: landscape) and (max-width: 760px) and (max-height: 480px) { .etape .blason { display: none; } .etape { padding-left: 6px; } .etape ol { gap: 1px; } #etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .etape h3 { font-size: .86rem; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

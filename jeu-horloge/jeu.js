@@ -1071,7 +1071,8 @@ function cadrer() {
     $('#barre').style.bottom = (village + 6 + (rang - 44) / 2).toFixed(0) + 'px';
     return;
   }
-  el.horloge.setAttribute('transform', 'translate(905 310)'); el.boutons.removeAttribute('transform'); $('#barre').style.bottom = '';
+  // petit téléphone debout : une horloge un peu plus petite, posée au même endroit, dont la carte ne cache plus le haut
+  el.horloge.setAttribute('transform', W < 600 && W < H ? 'translate(905 344) scale(.84)' : 'translate(905 310)'); el.boutons.removeAttribute('transform'); $('#barre').style.bottom = '';
   if (w >= 1200) sc.setAttribute('viewBox', '0 0 1200 700');
   else { w = Math.min(1199, Math.max(430, window.innerWidth / 1.1, w)); sc.setAttribute('viewBox', Math.max(0, 1120 - w).toFixed(0) + ' 0 ' + w.toFixed(0) + ' 700'); }
 }

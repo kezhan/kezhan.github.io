@@ -292,7 +292,7 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
 }
 @media (orientation: landscape) and (min-width: 721px) and (max-width: 1100px) and (min-height: 561px) { .age b { font-size: 46px; } }      /* « 6 ans et plus » doit tenir sans faire défiler */
 /* ───────── écrans bas (téléphone couché) ───────── */
-@media (max-height: 520px) and (min-width: 761px) {
+@media (max-height: 520px) and (min-width: 600px) {
   #programme, #piste { top: 60px; grid-template-columns: clamp(150px, 22vw, 220px) minmax(0, 1fr); gap: 12px; }
   .loge { gap: 10px; } .capucine { width: min(100%, 30vh); }
   .bulle { padding: 8px 10px; font-size: 17px; border-width: 3px; } #aide { font-size: 13px; padding: 6px 8px; margin-top: 6px; } #continuer { min-height: 40px; font-size: 17px; margin-top: 6px; } .bulle.longue { padding: 4px 8px; font-size: 15px; } .bulle.longue #aide { padding: 4px 8px; margin-top: 3px; } .bulle.longue #continuer { margin-top: 3px; }
@@ -332,6 +332,14 @@ body[data-palier="3"] .seul.images #reponses { grid-template-columns: repeat(2, 
 }
 @media (max-height: 520px) and (min-width: 761px) {
   .p9 .affiche.finale .vignette { margin-top: 6px; } .p9 .affiche.finale .nom { font-size: clamp(12px, 3.6vh, 16px); }
+}
+
+/* petit téléphone couché : même disposition que les plus grands, remise à plat après les règles des écrans étroits */
+@media (orientation: landscape) and (max-width: 760px) and (max-height: 480px) {
+  #programme .bulle { font-size: 12.5px; line-height: 1.15; padding: 6px 7px; } #programme .capucine { width: 62px; } #programme .loge { gap: 12px; }
+  #programme, #piste { grid-template-rows: minmax(0, 1fr); } .loge { flex-direction: column; } .bulle { flex: none; font-size: 15px; text-align: center; } .bulle::after { left: 50%; top: auto; bottom: -15px; margin: 0 0 0 -11px; border-width: 0 4px 4px 0; }
+  #affiches.a4, #affiches.a7 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .affiche { min-height: 96px; } #support:has(.phrase) { flex-direction: row; } .phrase { font-size: 24px; }
+  .mots .option, body[data-age="7"] .mots .option { min-height: 50px; font-size: 18px; } body[data-age="4"] .mots .option { min-height: 64px; font-size: 28px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

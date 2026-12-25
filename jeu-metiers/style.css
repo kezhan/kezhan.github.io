@@ -262,7 +262,7 @@ h2 { font-size: clamp(30px, 5.6vh, 52px); }
   #consigne { font-size: 16px; padding: 4px 12px; border-radius: 16px; }
   #zone, #zone.calcul { display: grid; grid-template-columns: minmax(0, .36fr) minmax(0, 1.64fr); gap: 8px; min-height: 0; }
   #zone.sans, #zone.ordre { grid-template-columns: minmax(0, 1fr); }
-  #scene { height: auto; min-height: 0; position: static; padding: 6px; border-radius: 18px; } #etiquette { font-size: 12.5px; padding: 1px 8px; border-width: 2px; }
+  #scene { height: auto; min-height: 0; position: static; padding: 6px; border-radius: 18px; } #etiquette { font-size: 12.5px; padding: 1px 8px; border-width: 2px; border-radius: 14px; }
   #reponses { flex-wrap: nowrap; gap: 8px; min-height: 0; }
   .option { flex: 1 1 0; height: auto; min-height: 0; padding: 6px; border-radius: 16px; } .option span { font-size: 13px; }
   #reponses.mots { display: grid; grid-template-columns: 1fr 1fr; } #reponses.mots .option { min-height: 0; height: auto; padding: 4px 10px; } #reponses.mots .option span { font-size: 17px; }

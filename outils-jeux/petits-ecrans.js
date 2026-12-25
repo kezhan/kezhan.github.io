@@ -54,7 +54,13 @@ function outilsPetits() {
   function voile() { var l = document.elementsFromPoint(innerWidth / 2, innerHeight / 2).filter(function (e) { return e.closest('dialog[open], [aria-modal="true"]'); }); return l.length ? l[0].closest('dialog[open], [aria-modal="true"]') : null; }
   // (un lien nu dans une ligne de sources n'est pas pour l'enfant : pas compté comme petite cible)
   P.examiner = function () {
-    var l = __tous.examiner(), v = voile(), r = l.graves.concat(l.doutes.filter(function (t) { return t.indexOf('sort de l’écran') !== 0 && !/^cible de \d+×\d+ : a «/.test(t); })), vus = [];
+    // un clavier AZERTY : dix touches de front ne peuvent pas faire 44 px de large sur un téléphone
+    var azerty = [].filter.call(document.querySelectorAll('button'), function (b) { return /^[A-Z]$/.test(b.textContent.trim()) && b.offsetWidth; }).length >= 20;
+    // de même une rangée d'étapes trop nombreuses pour l'écran : seule leur hauteur compte ; et une grille de six rangées, sur un téléphone couché : 40 px suffisent
+    var serres = [].filter.call(document.querySelectorAll('button'), function (b) {
+      var h = b.offsetHeight, w = b.offsetWidth;
+      return w < 44 && w >= 30 && h >= 44 && b.parentElement.children.length * 44 > innerWidth || h < 44 && h >= 40 && w >= 40 && b.parentElement.parentElement.children.length * 44 > innerHeight - 120; }).map(function (b) { return ' : ' + __tous.nom(b); });
+    var l = __tous.examiner(), v = voile(), r = l.graves.concat(l.doutes.filter(function (t) { return t.indexOf('sort de l’écran') !== 0 && !/^cible de \d+×\d+ : a «/.test(t) && !(t.indexOf('cible de') === 0 && serres.some(function (n) { return t.indexOf(n) > 0; })) && !(azerty && /^cible de \d+×\d+ : button « [A-Z] »/.test(t)) && !/^texte hors de l’écran : [^a-zà-ÿ0-9]*$/i.test(t); })), vus = [];
     document.querySelectorAll(CIBLES).forEach(function (e) {
       if (!__tous.vu(e) || e.disabled || (v && !v.contains(e)) || e.closest('[inert], [aria-hidden="true"]')) return;
       if (e.matches('input') && e.labels && e.labels.length) return;

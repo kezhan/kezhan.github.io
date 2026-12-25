@@ -40,11 +40,14 @@ h1,h2,h3{font-family:var(--display); margin:0; text-wrap:balance; line-height:1.
 .chunky:active{transform:translate(3px,4px); box-shadow:0 0 0 var(--ink)}
 
 /* header */
+.vers-jeux{flex:none; display:inline-flex; align-items:center; min-height:44px; padding:0 14px; background:var(--paper); color:var(--ink); font-weight:800; font-size:16px; text-decoration:none; white-space:nowrap}
+body:has(#home[hidden]) .vers-jeux{display:none}   /* pendant un jeu, le bouton du jeu ramène à l'île */
+@media (min-width:960px){ .top:has(~ #home:not([hidden])){gap:10px} .top:has(~ #home:not([hidden])) .brand h1{font-size:32px} }   /* tablette et ordinateur : tout l’en-tête sur une ligne */
 .top{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
 .brand{display:flex; align-items:center; gap:10px}
 .brand h1{font-size:clamp(28px,6vw,44px); color:#fff; text-shadow:3px 3px 0 var(--ink); letter-spacing:.5px}
 .brand .tag{font-family:var(--display); font-size:14px; background:var(--sun); border:3px solid var(--ink); border-radius:999px; padding:2px 10px; transform:rotate(-4deg)}
-.lock{font-size:13px; font-weight:800; background:var(--paper); padding:8px 12px; display:flex; align-items:center; gap:8px; position:relative; overflow:hidden}
+.lock{min-height:44px; font-size:13px; font-weight:800; background:var(--paper); padding:8px 12px; display:flex; align-items:center; gap:8px; position:relative; overflow:hidden}
 .lock .fill{position:absolute; inset:0; background:var(--sun); transform-origin:left; transform:scaleX(0)}
 .lock span{position:relative}
 
@@ -167,6 +170,7 @@ th{font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--i
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important; animation-iteration-count:1!important; transition:none!important}}
 @media (max-width:520px){
   .kids{grid-template-columns:1fr}
+  .brand{gap:8px} .brand .vers-jeux{padding:0 10px} .brand h1{font-size:23px; white-space:nowrap}
   .map{grid-template-columns:1fr 1fr; gap:12px}
   .spot .em{font-size:44px} .spot h3{font-size:18px}
   .choices{grid-template-columns:1fr 1fr}
