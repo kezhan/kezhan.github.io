@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// node jeu-tour-du-monde/verifier.js : les noms étrangers des cartes (langue, sens, ce que lit la voix), sans navigateur.
+// node jeu-tour-du-monde/verifier.js : les réponses de grands.js (outils/preuves.js) et les noms étrangers des cartes (langue, sens, ce que lit la voix), sans navigateur.
 // Le jeu n'a qu'une voix, la française : chaque nom étranger doit être dans NOMS_ETRANGERS (jeu.js), lu dans une écriture qui la guide,
 // et la voix doit prévenir que c'est à peu près. Un nouveau nom étranger se relit ici, avec sa source dans outils-jeux/sources.md.
 'use strict';
 const fs = require('fs'), path = require('path');
-const code = fs.readFileSync(path.join(__dirname, 'jeu.js'), 'utf8');
+const lireFichier = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), code = lireFichier('jeu.js');
 let faits = 0, soucis = 0;
 const dit = (ok, quoi) => { faits++; if (!ok) { soucis++; console.log('  ✗ ' + quoi); } };
 
@@ -27,7 +27,8 @@ dit(!!bloc, 'NOMS_ETRANGERS et pourLaVoix introuvables dans jeu.js');
 const pourLaVoix = bloc ? new Function(bloc[0] + 'return pourLaVoix;')() : t => t;
 const recits = {};
 for (const m of code.matchAll(/\{ id: '([^']+)', (?:pays|animal): [\s\S]*?recit: (?:"([^"]*)"|'([^']*)')/g)) recits[m[1]] = m[2] || m[3];
-dit(Object.keys(recits).length >= 20, 'récits trouvés : ' + Object.keys(recits).length);
+const G = require('./grands.js'); G.VOYAGE9.concat(G.VOYAGE3).forEach(s => { recits[s.id] = s.recit; });      // les voyages de grands.js
+dit(Object.keys(recits).length >= 38, 'récits trouvés : ' + Object.keys(recits).length);
 
 const PREVIENT = 'Ma voix dit les mots étrangers à peu près.';
 for (const [id, nom, langue, sens, lu] of TABLE) {
@@ -47,5 +48,9 @@ for (const id in recits) {
 }
 dit(/u\.lang = 'fr-FR'/.test(code) && (code.match(/new SpeechSynthesisUtterance/g) || []).length === 1 && /SpeechSynthesisUtterance\(pourLaVoix\(/.test(code), 'toute la voix doit passer par pourLaVoix, en français');
 
-console.log(`${TABLE.length} noms étrangers, ${Object.keys(recits).length} récits, ${faits} contrôles, ${soucis ? soucis + ' écart(s).' : 'tout est en ordre.'}`);
+// le grand tour et les premiers pas : les réponses, les calculs, les tracés
+global.window = {}; require('./dessins.js'); require('./monde.js');
+const questions = require('./outils/preuves.js')(dit, G, window.MONDE, window.DESSINS);
+
+console.log(`${questions} questions du grand tour, ${TABLE.length} noms étrangers, ${Object.keys(recits).length} récits, ${faits} contrôles, ${soucis ? soucis + ' écart(s).' : 'tout est en ordre.'}`);
 process.exit(soucis ? 1 : 0);

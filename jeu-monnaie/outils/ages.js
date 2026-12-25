@@ -34,7 +34,7 @@ module.exports = {
     J.note('départ à l’étape ' + (c.k + 1)); J.verifie(c.k === { 3: 0, 5: 3, 7: 0, 9: 9, 12: 17 }[age] && c.n === 10 && c.autre === age >= 9, age + ' ans : carte ' + JSON.stringify(c));
     if (c.autre) { await J.clic('#autrePage'); await J.pause(500); await J.controle('autre page'); await J.clic('#autrePage'); await J.pause(400); }
     await J.clic('.etape.ici'); if (age === 3) { var o = await ex(J); J.verifie(o.e.nb === 3 && o.ex.bande === 3, 'à 3 ans, trois exercices et trois nombres'); }
-    await etape(J, false); await J.controle('bravo'); J.verifie(await J.eval(function () { return Joueurs.difficulte(); }) > age, 'le cran monte avec les réussites');
+    await etape(J, false); await J.controle('bravo'); J.verifie(await J.eval(function () { return Joueurs.force(Joueurs.actif(), 'jeu-monnaie'); }) > age, 'le cran monte avec les réussites');
     if (age === 3) { for (k = 1; k < 4; k++) { await J.clic('#suite'); await etape(J, true); } return; }
     if (age < 9) return;
     await J.eval(function () { var m = JSON.parse(localStorage['jeu-monnaie']); m.fait[7] = Array(20).fill(true); localStorage['jeu-monnaie'] = JSON.stringify(m); }); await J.page.reload(); await J.pause(500);

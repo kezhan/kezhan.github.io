@@ -322,6 +322,10 @@
   };
   [4, 7].forEach(function (a) { M[a].sort(function (x, y) { return ORDRE[a].indexOf(x.id) - ORDRE[a].indexOf(y.id); }); });
 
+  // le niveau où chaque mission s'aborde d'habitude, dans cet ordre (choisi par nous, d'après les âges de joueurs/francais.js) : Joueurs.avance en tire la mission proposée.
+  // petits.js et grands.js ajoutent M[3], M[9] et leurs âges : ces deux séries ne se voient qu'avec un joueur.
+  var AGES = { 4: [3.4, 3.7, 3.9, 4.2, 4.4, 4.6, 4.8, 5.2], 7: [6.2, 6.8, 7, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 8] };
+
   // l'écriture attendue d'une question (minuscules pour les 7 ans ; le jeu met des capitales pour les 4 ans)
   function ecriture(q) { return q.avant !== undefined ? q.avant + q.bon + q.apres : LEX[q.mot].mot; }
 
@@ -334,6 +338,6 @@
     return melange(garde.concat(reste)).concat(fin);
   }
 
-  var api = { ORDRE: ORDRE, tirage: tirage, LEX: LEX, ORAL: ORAL, M: M, VRAIS: VRAIS, ecriture: ecriture };
+  var api = { AGES: AGES, ORDRE: ORDRE, tirage: tirage, LEX: LEX, ORAL: ORAL, M: M, VRAIS: VRAIS, ecriture: ecriture };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.Mots = api;
 })(typeof window !== 'undefined' ? window : this);

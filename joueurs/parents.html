@@ -27,11 +27,16 @@
       <h2 id="opTitre"></h2>
       <div class="rang"><label for="nombre">Points</label><input id="nombre" type="number" min="1" max="1000" step="1" value="10" inputmode="numeric" style="width:120px"><span class="rang" id="rapides"></span></div>
       <h3><label for="motif">Motif</label></h3>
-      <div class="rang"><input id="motif" maxlength="80" list="motifs" placeholder="Pourquoi ?" style="flex:1 1 260px"><datalist id="motifs"></datalist></div>
+      <div class="rang"><input id="motif" maxlength="80" aria-describedby="manque" list="motifs" placeholder="Pourquoi ?" style="flex:1 1 260px"><datalist id="motifs"></datalist></div>
+      <p class="alerte" id="manque" role="alert" hidden>Écrivez ce qu’il achète, ou pourquoi vous enlevez des points : l’enfant le lira dans ses comptes.</p>
       <div class="rang" id="exemples" style="margin-top:10px"></div>
-      <div class="rang" style="margin-top:16px"><button type="button" class="fort" id="ajouter">Ajouter</button><button type="button" class="fort" id="enlever" style="background:#ffd3cb">Enlever</button></div>
+      <div class="rang" style="margin-top:16px"><button type="button" class="fort" id="ajouter">Ajouter</button><button type="button" class="fort" id="acheter" style="background:#cfe8ff">Acheter</button><button type="button" class="fort" id="enlever" style="background:#ffd3cb">Pénalité</button></div>
+       <p class="note"><b>Acheter</b> : l’enfant dépense ses points pour quelque chose de vrai ; il lui faut assez de points. <b>Pénalité</b> : des points retirés pour une bêtise.</p>
       <p class="note">Le solde ne descend jamais sous zéro. Enlever des points ne reprend pas les habits déjà gagnés.</p>
     </form>
+    <section class="carte">
+      <h2 id="nTitre"></h2><p id="nTexte"></p><p class="note">L’âge ne sert qu’à commencer. Ensuite, chaque jeu monte quand l’enfant réussit et redescend quand il se trompe souvent. Plus rien n’est gagné sur ce qui est acquis.</p>
+    </section>
     <section class="carte">
       <h2 id="cTitre"></h2>
       <div class="totaux" id="totaux"></div>
@@ -61,6 +66,12 @@
     <section class="carte"><h2>Ce joueur</h2><div class="rang"><button type="button" id="supprimer"></button></div></section>
   </div>
   <section class="carte" style="margin-top:18px">
+    <h2>Les vidéos</h2>
+    <p id="vEtat"></p>
+    <p class="note">En sortant d’un jeu réussi, l’enfant voit parfois la proposition d’une courte vidéo sur le même sujet : deux par jour au plus, jamais lancée toute seule. Elles sont lues sur YouTube, qui peut y mettre une publicité.</p>
+    <div class="rang"><button type="button" id="vBouton"></button><a href="../videos/" style="display:inline-flex;align-items:center;min-height:48px;padding:0 8px">Voir toutes les vidéos</a></div>
+  </section>
+  <section class="carte" style="margin-top:18px">
     <h2>Garder les parties pour longtemps</h2>
     <p id="duree"></p>
     <div class="rang"><button type="button" id="sauver">Télécharger la sauvegarde</button><button type="button" id="reprendre">Reprendre une sauvegarde</button><input type="file" id="fichier" accept="application/json,.json" hidden></div>
@@ -69,5 +80,14 @@
 </main>
 <script src="../ile-des-jeux/jeux.js"></script>
 <script src="parents.js"></script>
+<script>
+(function () {
+  var e = document.getElementById('vEtat'), b = document.getElementById('vBouton');
+  function non() { try { return localStorage.getItem('joueurs-videos') === 'non'; } catch (x) { return false; } }
+  function montrer() { e.textContent = non() ? 'Les vidéos sont fermées.' : 'Les vidéos sont permises.'; b.textContent = non() ? 'Permettre les vidéos' : 'Fermer les vidéos'; }
+  b.addEventListener('click', function () { try { if (non()) localStorage.removeItem('joueurs-videos'); else localStorage.setItem('joueurs-videos', 'non'); } catch (x) { /* mémoire fermée */ } montrer(); });
+  montrer();
+})();
+</script>
 </body>
 </html>

@@ -12,20 +12,20 @@ a:focus-visible, button:focus-visible { outline: 4px solid var(--encre); outline
 .fiche button:focus-visible, .paquet button:focus-visible { box-shadow: 0 0 0 3px #fff; }
 p { margin: 0; }
 
-/* la barre du haut, la même partout : retour, titre, les quatre pages, l'âge */
+/* la barre du haut, la même partout : retour, titre, les pages, qui joue */
 .barre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 14px 8px; }
 .barre h1 { margin: 0; font-size: 24px; line-height: 1.1; white-space: nowrap; }
 .retour { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-height: 48px; border-radius: 999px; background: #fff; text-decoration: none; font-size: 24px; font-weight: 800; }
 .barre nav { display: flex; flex: 1; gap: 6px; }
 .barre nav a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 18px; border-radius: 999px; background: #fff; text-decoration: none; font-size: 19px; font-weight: 800; }
 .barre nav a[aria-current] { background: var(--encre); color: #fff; }
+.barre .qui { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 2px 16px 2px 4px; border: 0; border-radius: 999px; background: var(--or); font-size: 18px; font-weight: 800; line-height: 1; }
+.tete { flex: none; width: 44px; height: 44px; border-radius: 50%; background: #cfe0ff; object-fit: cover; }
+.pts { white-space: nowrap; }
 .barre nav a { gap: 7px; } .barre nav svg { flex: none; width: 32px; height: 32px; }
 .barre nav .trait { fill: none; stroke: #1d2340; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; } .barre nav .gras { stroke-width: 3.2; }
 .barre nav a[aria-current] svg { width: 36px; height: 36px; margin: 3px 0 3px -8px; padding: 3px; border-radius: 50%; background: #fff; }
-.ages { display: flex; padding: 4px; border-radius: 999px; background: #fff; }
-.ages button { min-height: 44px; min-width: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: none; font-size: 17px; font-weight: 800; }
 .muet { min-width: 48px; min-height: 48px; border: 0; border-radius: 50%; background: #fff; font-size: 22px; }
-.ages button[aria-pressed="true"] { background: var(--or); }
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4px 14px 12px; }
 .gros { min-height: 56px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--encre); color: #fff; font-size: 21px; font-weight: 800; }
 .gros.or { background: var(--or); color: var(--encre); }
@@ -43,6 +43,8 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4
 .carte .pv { position: absolute; left: 2cqw; bottom: 2cqw; padding: .5cqw 3cqw; border-radius: 99cqw; background: var(--rouge); color: #fff; font-size: 7cqw; font-weight: 800; line-height: 1.25; }
 .carte .pv small { font-size: 4.4cqw; }
 .carte .type { position: absolute; left: 2cqw; top: 2cqw; padding: .6cqw 3cqw; border-radius: 99cqw; background: rgba(255, 255, 255, .9); font-size: 4.4cqw; font-weight: 800; line-height: 1.15; }
+.carte .forces { position: absolute; right: 2cqw; bottom: 2cqw; display: flex; flex-direction: column; gap: .6cqw; align-items: flex-end; }
+.carte .forces i { padding: .3cqw 2cqw; border-radius: 99cqw; background: rgba(29, 35, 64, .82); color: #fff; font-size: 4.6cqw; font-weight: 800; font-style: normal; line-height: 1.25; }
 /* le texte de la carte : son chiffre, ce que c'est, puis le fait ; il rapetisse quand il est long (t2, t3) */
 .carte .texte { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.2cqw; margin-top: 1.6cqw; padding: 1.4cqw 3cqw; border-radius: 2.5cqw; background: var(--papier); overflow: hidden; --t: 4.6cqw; }
 .carte.t2 .texte { --t: 4.2cqw; } .carte.t3 .texte { --t: 3.8cqw; }
@@ -135,23 +137,6 @@ body[data-age="4"] .choix button.image { width: min(28vw, 44vh); }
 .fin { display: flex; flex-direction: column; align-items: center; gap: 14px; font-size: 24px; font-weight: 800; }
 .fin .grand { font-size: clamp(34px, 6vw, 60px); line-height: 1; }
 
-/* le duel : la carte du robot, la mienne, ma main */
-.tapis { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 3vw, 40px); width: 100%; min-height: 0; }
-.camp { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.camp .qui { font-size: 20px; font-weight: 800; }
-.camp .place { width: min(24vw, 36vh); border: 5px solid transparent; border-radius: 22px; background: none; padding: 0; }
-.camp .place.choisir { border-color: var(--or); animation: bat 1.2s ease-in-out infinite; }
-.camp .total { min-width: 150px; padding: 2px 18px; border-radius: 16px; background: var(--encre); color: #fff; font-size: clamp(24px, 3.6vw, 38px); font-weight: 800; line-height: 1.2; }
-.camp .total.change { animation: bat .5s ease-in-out 2; background: var(--vert); }
-.milieu { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 26px; font-weight: 800; }
-.score { padding: 4px 16px; border-radius: 16px; background: #fff; font-size: 24px; white-space: nowrap; }
-.main { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.main button { min-height: 60px; padding: 6px 18px; border: 3px solid var(--encre); border-radius: 18px; background: #fff; font-size: 18px; font-weight: 800; line-height: 1.1; }
-.main button small { display: block; font-size: 15px; font-weight: 600; }
-.main button.attaque { background: var(--encre); color: #fff; }
-.question { position: fixed; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 16px; background: rgba(233, 238, 252, .96); text-align: center; }
-.question .calcul { font-size: clamp(34px, 6vw, 60px); font-weight: 800; line-height: 1.1; }
-
 /* les paires : des tuiles à retourner */
 .grille { display: grid; gap: 10px; justify-content: center; align-content: center; flex: 1; min-height: 0; width: 100%; }
 .tuile { padding: 0; border: 4px solid var(--or); border-radius: 16px; background: repeating-linear-gradient(45deg, #2a3162 0 10px, #1d2340 10px 20px); overflow: hidden; font-weight: 800; }
@@ -170,9 +155,10 @@ body[data-age="4"] .choix button.image { width: min(28vw, 44vh); }
 @media (max-width: 700px) {
   .barre { gap: 8px; padding: 10px 10px 8px; }
   .barre h1 { font-size: 18px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .ages button { padding: 0 10px; font-size: 15px; }
-  .barre nav { order: 3; flex-basis: 100%; }
-  .barre nav a { flex: 1; justify-content: center; padding: 0 6px; font-size: 17px; } .barre nav a, .barre nav a[aria-current] svg { gap: 5px; margin-left: 0; }
+  .barre .qui { padding-right: 12px; font-size: 16px; }
+  .barre nav { order: 3; flex-basis: 100%; gap: 4px; }
+  .barre nav a { flex: auto; justify-content: center; padding: 0 6px; font-size: 16px; }
+  .barre nav a, .barre nav a[aria-current] svg { gap: 5px; margin-left: 0; }
   .fiche { flex-direction: column; overflow: auto; }
   .fiche .grande { width: min(86vw, 52vh); }
   .fiche .savoir { font-size: 18px; padding: 16px; }
@@ -192,12 +178,29 @@ body[data-age="4"] .choix button.image { width: min(28vw, 44vh); }
 .choix button.image b { display: block; margin-top: 4px; font-size: clamp(15px, 1.9vw, 21px); line-height: 1.1; }
 .choix button.image small { display: inline-block; margin-top: 2px; padding: 0 12px; border-radius: 99px; background: var(--rouge); color: #fff; font-size: clamp(15px, 1.9vw, 21px); }
 .compte { font-size: 17px; font-weight: 800; white-space: nowrap; }
-/* tenu debout (tablette ou téléphone) : le score passe au-dessus, les deux cartes prennent la largeur */
-@media (orientation: portrait) {
-  .tapis { flex-wrap: wrap; }
-  .milieu { order: -1; flex-basis: 100%; flex-direction: row; justify-content: center; }
-  .camp .place { width: min(40vw, 34vh); }
-}
+/* qui joue : choisir son personnage, ou le créer */
+.qui-joue { position: fixed; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(20, 24, 50, .88); }
+.boite { display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 760px; max-height: 100%; padding: 22px 26px; border-radius: 28px; background: var(--papier); font-weight: 800; }
+.boite h2 { margin: 0; font-size: 30px; line-height: 1; }
+.gens { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.un { position: relative; }
+.un .perso { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 138px; padding: 12px 8px; border: 4px solid #d8def2; border-radius: 22px; background: #fff; font-size: 20px; font-weight: 800; line-height: 1.1; }
+.un.ici .perso { border-color: var(--or); }
+.un .perso.propose { border-style: dashed; }
+.un .tete { width: 82px; height: 82px; } .un .plus { display: flex; align-items: center; justify-content: center; font-size: 50px; }
+.un small { font-size: 15px; }
+.un .changer { position: absolute; right: -8px; top: -8px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--or); font-size: 18px; }
+.tetes, .ans { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.tetes button { padding: 3px; border: 4px solid transparent; border-radius: 50%; background: none; line-height: 0; }
+.tetes .tete { width: 66px; height: 66px; }
+.tetes button[aria-pressed="true"] { border-color: var(--encre); }
+.boite label { display: flex; align-items: center; gap: 10px; font-size: 21px; }
+.boite input { width: min(240px, 46vw); min-height: 50px; padding: 0 14px; border: 3px solid var(--encre); border-radius: 14px; background: #fff; color: inherit; font: 800 21px "Baloo 2", system-ui, sans-serif; }
+.ans span { font-size: 21px; margin-right: 4px; }
+.ans button { min-width: 48px; min-height: 48px; border: 3px solid #d8def2; border-radius: 14px; background: #fff; font-size: 20px; font-weight: 800; }
+.ans button[aria-pressed="true"] { background: var(--or); border-color: var(--encre); }
+.boite .pied { display: flex; gap: 12px; }
+.gros:disabled { opacity: .4; cursor: default; }
 
 /* les planches à imprimer : neuf cartes de 63 x 88 mm par feuille A4, des traits fins pour découper */
 body.imprimer { display: block; overflow: auto; }
@@ -269,3 +272,15 @@ body.imprimer main { display: block; }
 @media (max-height: 460px) and (max-width: 900px) and (orientation: landscape) { .barre h1 { display: none; } }
 @media (max-height: 460px) and (max-width: 760px) and (orientation: landscape) { .barre { gap: 6px; padding-left: 10px; padding-right: 10px; } .barre nav { gap: 4px; } .barre nav a { padding: 0 7px; font-size: 17px; gap: 4px; } .ages button { padding: 0 9px; font-size: 15px; } }
 @media (max-width: 400px) { .choix button.image b { font-size: 14px; overflow-wrap: anywhere; hyphens: auto; } }
+
+/* la barre a cinq onglets, le son et le joueur : elle tient sur une ligne (deux sur un téléphone debout). Petit écran : le grand lit les mots, le petit voit les images */
+.boite a.gros { display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; line-height: 1.05; }
+.barre nav { min-width: 0; }
+@media (max-width: 1320px) and (min-width: 761px) { .barre h1 { display: none; } }
+@media (max-width: 960px) {
+  body:not([data-age="4"]) .barre nav svg { display: none; }
+  body[data-age="4"] .barre nav a { font-size: 0; min-width: 48px; justify-content: center; } body[data-age="4"] .barre nav a[aria-current] svg { margin: 3px 0; }
+}
+@media (max-height: 460px) and (orientation: landscape) { .barre { flex-wrap: nowrap; } .barre .qui { min-height: 44px; font-size: 16px; } .barre .tete { width: 38px; height: 38px; } }
+@media (max-width: 480px) { .barre h1 { display: none; } .barre .muet { margin-left: auto; } .barre .qui { min-width: 0; } .barre .qui b { max-width: 130px; overflow: hidden; text-overflow: ellipsis; } }
+@media (max-height: 460px) and (max-width: 740px) and (orientation: landscape) { .barre .qui { min-width: 0; padding-right: 10px; } .barre .qui b { max-width: 64px; overflow: hidden; text-overflow: ellipsis; } }

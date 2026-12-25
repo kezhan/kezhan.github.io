@@ -5,7 +5,8 @@
 var fs = require('fs'), path = require('path');
 global.window = {};
 require('./donnees/caracteres.js');
-var H = global.window.HANZI, L = require('./lecons.js');
+require('./donnees/caracteres-grands.js');
+var H = global.window.HANZI, CLES = global.window.HANZI_CLES, L = require('./grands.js'); require('./petits.js');
 var soucis = 0;
 function dit(ok, texte) { if (!ok) { soucis++; console.log('  ECHEC ' + texte); } return ok; }
 
@@ -39,7 +40,7 @@ L.CARACTERES.forEach(function (k) {
   ok = dit(!k.img || !!L.DESSINS[k.img], k.c + ' : dessin ' + k.img + ' absent') && ok;
   if (ok) console.log('  ok   ' + k.c + '  ' + k.p + ' (ton ' + k.t + ')  ' + k.n + ' traits  ' + k.s);
 });
-dit(Object.keys(TRAITS).length === L.CARACTERES.length && Object.keys(H).length === L.CARACTERES.length,
+dit(Object.keys(TRAITS).length === L.CARACTERES.length && Object.keys(H).length === L.CARACTERES.length + L.GRANDS.length,
   'la table (' + Object.keys(TRAITS).length + '), lecons.js (' + L.CARACTERES.length + ') et les données (' + Object.keys(H).length + ') n’ont pas les mêmes caractères');
 
 Object.keys(L.MOTS).forEach(function (m) {
@@ -112,6 +113,91 @@ var appris = { '4': {}, '7': {} };
 dit(Object.keys(appris['7']).length === L.CARACTERES.length, '7 ans : ' + Object.keys(appris['7']).length + ' caractères appris sur ' + L.CARACTERES.length);
 dit(fs.existsSync(path.join(__dirname, 'donnees', 'LICENCE-ARPHICPL.TXT')) && fs.existsSync(path.join(__dirname, 'donnees', 'SOURCE.md')), 'licence ou mention de la source absente');
 
+
+/* ---------- les grandes missions (grands.js) : 74 caractères de plus, douze missions ---------- */
+// Table écrite à la main : caractère, pinyin, nombre de traits (dictionnaire ; comparée aussi à CC-CEDICT et pypinyin au moment de l'écrire).
+var RELU_GRANDS = '林lín8 森sēn12 明míng8 休xiū6 男nán7 力lì2 从cóng4 众zhòng6 尖jiān6 河hé8 海hǎi10 湖hú12 草cǎo9 打dǎ5 推tuī11 说shuō9 话huà8 她tā6 吃chī6 喝hē12 想xiǎng13 百bǎi6 星xīng9 期qī12 电diàn5 脑nǎo10 影yǐng15 飞fēi3 机jī6 冰bīng6 箱xiāng15 ' +
+  '太tài4 犬quǎn4 午wǔ4 入rù2 本běn5 末mò5 未wèi5 青qīng8 清qīng11 晴qíng12 请qǐng10 情qíng11 吗ma6 方fāng4 房fáng8 放fàng8 蚂mǎ9 买mǎi6 卖mài8 糖táng16 汤tāng6 是shì9 不bù4 有yǒu6 没méi7 只zhī5 张zhāng7 条tiáo7 个gè3 两liǎng7 书shū4 纸zhǐ7 ' +
+  '的de8 谁shéi10 什shén4 么me3 也yě3 今jīn4 在zài6 家jiā10 看kàn9 茶chá9 来lái7';
+dit(RELU_GRANDS === L.GRANDS.map(function (k) { return k.c + k.p + k.n; }).join(' '), 'grands : pinyin ou nombre de traits différents de la table relue');
+FINS.iang = 'iang'; FINS.ing = 'ing'; FINS.uan = 'uène'; ENTIERS.ying = 'ying'; ENTIERS.wei = 'oueï'; ENTIERS.ye = 'yé'; DEBUTS.c = 'ts';
+L.GRANDS.forEach(function (k) {
+  var d = H[k.c]; dit(!vus[k.c], k.c + ' : en double'); vus[k.c] = 1;
+  dit(d && d.strokes.length === k.n && d.medians.length === k.n && d.medians.every(function (m) { return m.length >= 2; }), k.c + ' : tracé absent ou nombre de traits faux');
+  dit(tonDe(k.p) === k.t, k.c + ' : ton ' + k.t + ' et pinyin ' + k.p); dit(L.CARACTERES.every(function (x) { return x.s !== k.s; }) && L.GRANDS.every(function (x) { return x === k || x.s !== k.s; }), k.c + ' : même sens qu’un autre, « ' + k.s + ' »');
+  var nu = k.p.normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/g, ''), attendue = /^c[^h]/.test(nu) ? 'ts' + FINS[nu.slice(1)] : nu === 'ge' ? 'gueu' : aideDe(k.p); dit(attendue === k.aide, k.c + ' : aide « ' + k.aide + ' », la règle donne « ' + attendue + ' »');
+});
+// Les mots : chaque syllabe est celle de son caractère, avec son ton ou au ton neutre.
+function lireMot(m, p) { var reste = p.toLowerCase().replace(/[ ’]/g, ''); return Array.from(m).every(function (c) { var q = L.CAR[c].p, nu = q.normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/g, '').normalize('NFC'); var pris = [q, nu].filter(function (x) { return reste.indexOf(x) === 0; })[0]; if (!pris) return false; reste = reste.slice(pris.length); return true; }) && !reste; }
+var RELU_SENS = '明天=demain 电脑=l’ordinateur 电话=le téléphone 电影=le film 飞机=l’avion 手机=le téléphone portable 冰箱=le réfrigérateur 电车=le tramway 海马=l’hippocampe 河马=l’hippopotame 星期=la semaine 三月=mars 五月=mai 十二月=décembre 星期一=lundi 星期三=mercredi 星期四=jeudi 没有=ne pas avoir 什么=quoi 今天=aujourd’hui 青草=l’herbe verte 看书=lire un livre 下雨=il pleut';
+dit(RELU_SENS === Object.keys(L.MOTS_GRANDS).map(function (m) { return m + '=' + L.MOTS_GRANDS[m].s; }).join(' '), 'grands mots : sens différents de la table relue');
+Object.keys(L.MOTS_GRANDS).forEach(function (m) { dit(lireMot(m, L.MOTS_GRANDS[m].p), 'mot ' + m + ' : pinyin ' + L.MOTS_GRANDS[m].p); });
+
+// Les morceaux des caractères composés, relus à la main : une question de composition ou de clé doit y correspondre.
+var COMPOSES = { '明': '日月', '男': '田力' }, CLE_DE = { '河': 'eau', '海': 'eau', '湖': 'eau', '清': 'eau', '草': 'plante', '花': 'plante', '打': 'main', '推': 'main', '说': 'parole', '话': 'parole', '请': 'parole', '喝': 'bouche', '吃': 'bouche', '妈': 'femme', '她': 'femme', '想': 'cœur', '蚂': 'insecte' };
+var NB_CLE = { eau: 3, plante: 3, main: 3, parole: 2, bouche: 3, femme: 3, 'cœur': 4, insecte: 6 };
+Object.keys(CLES).forEach(function (c) { dit(CLE_DE[c] && CLES[c].length === NB_CLE[CLE_DE[c]] && CLES[c].every(function (i) { return H[c].strokes[i]; }), c + ' : clé peinte en rouge'); });
+
+// La bonne réponse de chaque question, écrite à la main une deuxième fois, dans l'ordre de grands.js.
+var BONNES = {
+  additions: 'un petit bois|森|日 月|elle se repose|田 力|pointu|suivre|la foule', cles: 'la rivière|l’herbe|frapper|湖|吃|说|话|她|penser', nombres: '二十二|六十三|mai|十 二 月|jeudi|星期五',
+  devinettes: 'l’ordinateur|le téléphone|le film|飞 机|冰 箱|le téléphone portable|l’hippopotame|海马|电 车', pieges: '犬|午|白|cent|本|末|入|trois', sons: 'limpide|晴|请|情|{fáng}|方|la fourmi|马',
+  tons: 'monte {2}|{mài}|{hǎo}|{liù}|{ní hǎo}|海马 {hǎimǎ}|plat, puis montant {1} {2}', phrases: '我 爱 妈妈|Le chat mange le poisson.|鱼 不 吃 猫|你 喝 水 吗|Je ne suis pas le roi.|我 没 有 猫|As-tu un cheval ?|我 不 喝 汤',
+  compteurs: '本|张|条|个|两只猫|五 只 鸟|书|我 有 两 本 书', questions: '我 的 猫|le livre de maman|谁 吃 鱼|你 吃 什么|我 喝 水|我 也 爱 妈妈|à toi|À qui est le chat ?', histoire: 'Il pleut.|à la maison|Il lit un livre.|le panda|du thé|Non, il a de l’eau.|水|熊猫 喝 水'
+};
+function connu(w) { return L.CAR[w] || L.MOTS[w] || L.MOTS_GRANDS[w]; }
+function dessinable(t, ou) { Array.from(String(t)).forEach(function (c) { if (/[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/.test(c)) dit(!!H[c] && !!L.CAR[c], ou + ' : ' + c + ' n’a pas de dessin (aucune police chinoise n’est supposée)'); }); }
+// un pinyin entre accolades juste après un mot chinois doit être le sien ; seul, il doit exister
+function pinyins(t, ou) {
+  String(t).replace(/([\u4e00-\u9fff]+) \{([^}]+)\}/g, function (_, z, p) { dit(lireMot(z, p), ou + ' : ' + z + ' ne se lit pas ' + p); return ''; });
+}
+function verifieQuestion(q, ou) {
+  dit(!!q.d && !!q.a && !!q.r, ou + ' : consigne, aide ou explication manquante');
+  [q.d, q.m, q.a, q.r, q.res].concat(q.c || [], q.o || [], q.l || []).forEach(function (t) { if (t) { dessinable(t, ou); pinyins(t, ou); dit(!/[47] ans/.test(t), ou + ' : un âge est écrit'); } });
+  (q.lex ? q.lex.split(' ') : []).forEach(function (w) { dit(!!connu(w), ou + ' : lexique, ' + w); dit(q.m.replace(/ /g, '').indexOf(w) >= 0, ou + ' : ' + w + ' est au lexique mais pas dans la phrase'); });
+  if (q.c) {
+    dit(q.c.length >= 2 && new Set(q.c).size === q.c.length, ou + ' : réponses en double'); dit(q.a.indexOf(q.c[0]) < 0 || q.c[0].length < 3, ou + ' : l’aide donne la réponse');
+    if (q.cle) dit(!!CLES[q.m], ou + ' : clé inconnue');
+  } else {
+    dit(q.o.concat(q.l).every(connu), ou + ' : pièce inconnue'); dit(q.l.length && q.l.every(function (w) { return q.o.indexOf(w) < 0; }) && new Set(q.l).size === q.l.length, ou + ' : une pièce en trop est aussi une bonne pièce');
+    if (q.res) dit(COMPOSES[q.res] === q.o.join(''), ou + ' : ' + q.res + ' ne se fait pas ainsi'); else dit(!q.libre, ou + ' : ordre libre sans résultat');
+  }
+}
+var nbQ = 0, ids9 = {}, G9 = L.ETAPES['9'], sus = {};
+L.CARACTERES.forEach(function (k) { sus[k.c] = 1; });
+dit(G9.length >= 8, 'il faut au moins huit grandes missions'); G9.forEach(function (e, i) { dit(!i || e.age > G9[i - 1].age, e.id + ' : les missions vont du plus simple au plus difficile'); });
+G9.forEach(function (e) {
+  dit(!ids9[e.id] && !!e.titre && !!H[e.signe], e.id + ' : identifiant, titre ou signe'); ids9[e.id] = 1; dessinable(e.titre + e.sous + (e.ditLecon || ''), e.id);
+  (e.neufs || []).forEach(function (c) { dit(L.CAR[c] && !sus[c], e.id + ' : ' + c + ' déjà vu ou inconnu'); sus[c] = 1; });
+  (e.lecon || []).forEach(function (w) { w = Array.isArray(w) ? w[0] : w; dit(!!connu(w), e.id + ' : leçon ' + w); if (e.cles) dit(!!CLES[w], e.id + ' : clé de ' + w); });
+  (e.mots || []).forEach(function (w) { dit(!!connu(w), e.id + ' : mot ' + w); }); (e.ecrireMots || []).forEach(function (w) { dit(!!L.MOTS_GRANDS[w] && Array.from(w).every(function (c) { return L.CARACTERES.indexOf(L.CAR[c]) >= 0 || G9.some(function (x) { return x.ecrire && x.ecrire.indexOf(c) >= 0; }); }), e.id + ' : ' + w + ' demande un caractère jamais écrit'); });
+  if (e.examen) { dit(e.examen.length === 2 * e.ecrireMots.length && e.examen.every(function (x) { return ids9[x] && x !== e.id; }), e.id + ' : missions à revoir'); return; }
+  dit(e.ecrire.every(function (c) { return L.CAR[c]; }), e.id + ' : à écrire');
+  var b = BONNES[e.id].split('|'); dit(b.length === e.q.length, e.id + ' : ' + e.q.length + ' questions, ' + b.length + ' réponses relues');
+  e.q.forEach(function (q, i) { nbQ++; verifieQuestion(q, e.id + ' ' + (i + 1)); dit((q.c ? q.c[0] : q.o.join(' ')) === b[i], e.id + ' ' + (i + 1) + ' : la réponse relue est « ' + b[i] + ' »');
+    // rien d'inconnu : chaque caractère montré est déjà appris, ou neuf dans cette mission
+    Array.from([q.m, q.lex].concat(q.c || [], q.o || [], q.l || []).join('')).forEach(function (c) { if (L.CAR[c]) dit(sus[c], e.id + ' ' + (i + 1) + ' : ' + c + ' n’est pas encore appris'); }); });
+});
+// les nombres : relus par un petit calcul indépendant (du chinois vers le nombre), pour tous ceux que le jeu peut tirer
+var CHIF = '一二三四五六七八九';
+function valeur(t) { var n = 0, x = 0; Array.from(t).forEach(function (c) { var i = CHIF.indexOf(c); if (i >= 0) x = i + 1; else { n += (x || 1) * (c === '百' ? 100 : 10); x = 0; } }); return n + x; }
+for (var n = 22; n < 999; n++) if (/^[2-9]{2,3}$/.test(n) && new Set(String(n)).size === String(n).length) {
+  var ql = L.calcul('lire', n), qe = L.calcul('ecrire', n); verifieQuestion(ql, 'lire ' + n); verifieQuestion(qe, 'écrire ' + n);
+  dit(valeur(ql.m) === n && ql.c[0] === String(n) && valeur(qe.o.join('')) === n && qe.o.length === (n > 99 ? 5 : 3), 'nombre ' + n + ' : ' + ql.m);
+}
+dit(valeur('十五') + valeur('七') === valeur('二十二') && valeur('七十') - valeur('七') === valeur('六十三'), 'calculs des nombres');
+// dérouler cent fois chaque mission : des activités entières, une longueur raisonnable, jamais deux fois la même question
+G9.forEach(function (e) { for (var t = 0; t < 100; t++) { var A = L.deroulerGrand(e, function () { return ['一']; }), cs = A.filter(function (a) { return a.t === 'q'; }).map(function (a) { return a.m + a.i; }); if (!dit(A.length >= 12 && A.length <= 20 && A.every(function (a) { return a && a.t && (a.t !== 'q' && a.t !== 'calcul' || L.question(a)); }) && new Set(cs).size === cs.length, e.id + ' : mission de ' + A.length + ' activités')) break; } });
+
+/* ---------- les toutes petites étapes (petits.js) ---------- */
+L.ETAPES['3'].forEach(function (e) {
+  dit(!!e.titre && !!H[e.signe] && e.a.length >= 3 && e.a.length <= 4, e.id + ' : trois ou quatre petites activités');
+  e.a.forEach(function (a) {
+    if (a.t === 'geste') dit(!!L.GESTES[a.g], e.id + ' : geste ' + a.g); else if (a.t === 'trace') dit(L.CAR[a.c].n === 1, e.id + ' : un seul trait à tracer');
+    else dit(L.CAR[a.c] && L.CAR[a.autre] && a.c !== a.autre && (a.t === 'pareil' || a.t === 'image' && L.DESSINS[L.CAR[a.c].img] && L.DESSINS[L.CAR[a.autre].img]), e.id + ' : ' + a.t + ' ' + a.c);
+  });
+});
+console.log(L.GRANDS.length + ' caractères de plus, ' + G9.length + ' grandes missions, ' + nbQ + ' questions relues ; ' + L.ETAPES['3'].length + ' toutes petites étapes.');
 console.log(L.CARACTERES.length + ' caractères, ' + Object.keys(L.MOTS).length + ' mots, ' + L.ETAPES['4'].length + ' étapes à 4 ans (' + Object.keys(appris['4']).length +
   ' caractères), ' + L.ETAPES['7'].length + ' étapes à 7 ans (' + Object.keys(appris['7']).length + ' caractères).');
 console.log(soucis ? soucis + ' souci(s).' : 'Tout est en ordre.');

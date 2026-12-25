@@ -598,3 +598,25 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:4px solid #1C
   .sc-nuage,.sc-heros img,.sc-neige i,.starter-deco,.palpite{animation:none !important} .sc-neige{display:none}
   .gros,.moyen,.joker,.rond,.profil,.starter,.choix-heros,.ages button{transition:none}
 }
+
+/* the choice of the view, 2D or 3D, beside the bag (js/jeu/vue_3d.js) */
+.vue-et-sac{display:inline-flex; gap:10px; align-items:center}
+#btnVue{font:700 20px/1 var(--titre); color:var(--encre)}
+#btnVue[hidden]{display:none}
+#btnVue.attend{animation:vueAttend .8s ease-in-out infinite alternate}
+@keyframes vueAttend{to{opacity:.35}}
+#toile3d{position:absolute; inset:0; width:100%; height:100%; touch-action:none; visibility:hidden}
+#toile3d[hidden]{display:none}
+
+/* the passages to the other games (js/passages.js) */
+#passages:not([hidden]){display:flex; flex-direction:column; align-items:center; gap:10px; overflow:hidden; padding:calc(max(14px, env(safe-area-inset-top)) + 72px) 0 0; background:linear-gradient(180deg, #7CC8EF 0, #DDF4F8 34%, #9ED98A 34%, #6CC25D 100%)}
+#passagesRegions{flex:none; display:flex; gap:10px; max-width:100%; padding:6px 12px; overflow-x:auto; scrollbar-width:thin}
+.passage-region{flex:none; display:flex; align-items:center; gap:8px; min-height:56px; padding:4px 16px 4px 6px; border:0; border-radius:28px; background:#fff; color:var(--encre); font:700 17px/1.1 var(--titre); box-shadow:var(--e1); cursor:pointer}
+.passage-region img{width:46px; height:46px; border-radius:50%; object-fit:cover}
+.passage-region[aria-pressed="true"]{background:var(--or)}
+#passagesLieux{flex:1; min-height:0; width:min(1080px, 100%); display:grid; grid-template-columns:repeat(auto-fill, minmax(min(200px, 44%), 1fr)); grid-auto-rows:max-content; gap:14px; padding:6px 14px 14px; overflow-y:auto}
+.passage{display:flex; flex-direction:column; padding:0; overflow:hidden; border:0; border-radius:22px; background:#fff; color:var(--encre); font:700 18px/1.15 var(--titre); text-align:left; box-shadow:var(--e2); cursor:pointer}
+.passage img{display:block; width:100%; aspect-ratio:16/9; object-fit:cover; background:#CFE8F3}
+.passage span{padding:10px 14px 12px}
+.passage[aria-pressed="true"]{outline:6px solid var(--or); outline-offset:-1px}
+#passages .chantier-bas{flex:none; padding:0 12px max(10px, env(safe-area-inset-bottom))}

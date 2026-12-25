@@ -1,10 +1,10 @@
-// La ronde du temps : le jeu. Deux parcours (4 ans, 7 ans) ; chaque étape tire ses questions au sort.
+// La ronde du temps : le jeu. Deux parcours (4 ans, 7 ans), et deux de plus pour un joueur choisi : les premières images (petits.js) et les grands calculs (grands.js) ; chaque étape tire ses questions au sort.
 // Une étape se gagne en remplissant ses étoiles. Une erreur ouvre une explication, puis une nouvelle question arrive :
 // pour les questions à choix, une étoile déjà gagnée repart ; une suite courte à ranger reprend du début. On ne réussit donc pas
 // en tapant au hasard : l'explication reste affichée plus longtemps quand les erreurs s'enchaînent, et marteler l'écran ne répond à rien.
 (function () {
 'use strict';
-var D = window.Dates, Ds = window.Dessin, J = D.JOURS, M = D.MOIS, S = D.SAISONS;
+var D = window.Dates, P = window.Petits, G = window.Grands, Ds = window.Dessin, J = D.JOURS, M = D.MOIS, S = D.SAISONS;
 var $ = function (s) { return document.querySelector(s); };
 var CALME = Ds.CALME;
 function alea() { return Math.random(); }
@@ -12,16 +12,20 @@ function ent(a, b) { return D.ent(alea, a, b); }
 function pris(t) { return D.pris(alea, t); }
 function melange(t) { return D.melange(alea, t); }
 function maj(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+// à un joueur, jamais « 4 ans » ni « 7 ans » en chiffres : ce serait pris pour son âge ou pour un niveau
+function nomme(t) { t = String(t); return joueur() ? t.replace(/(^|\D)([47])([ \u00a0]ans)/g, function (x, a, n, b) { return a + (n === '4' ? 'quatre' : 'sept') + b; }) : t; }
 // typographie française : une espace insécable avant ? ! : ; et à l'intérieur des guillemets (jamais dans une balise)
-function typo(t) { return String(t).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
-function sansBalises(t) { return String(t).replace(/<sup>er<\/sup>/g, 'er').replace(/<sup>e<\/sup>/g, 'e').replace(/<[^>]+>/g, '').replace(/−/g, ' moins ').replace(/×/g, ' fois '); }
+function typo(t) { return nomme(t).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
+function sansBalises(t) { return nomme(t).replace(/<sup>er<\/sup>/g, 'er').replace(/<sup>e<\/sup>/g, 'e').replace(/<[^>]+>/g, '').replace(/−/g, ' moins ').replace(/×/g, ' fois '); }
 
 /* ───────── ce qui est gardé dans le navigateur ───────── */
-var CLE = 'ronde-du-temps', mem = { son: true, fait: { 4: [], 7: [] } };
+var CLE = 'ronde-du-temps', mem = { son: true, fait: { 4: [], 7: [] } };   // les séries 3 et 9 s'ajoutent à la première réussite : { 3: { journuit: true }, 9: { semaines: true } }
 try {
   var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
   // on ne garde que ce qui a du sens : un son vrai ou faux, et pour chaque âge une liste de vrai/faux pas plus longue que le parcours
-  if (lu && typeof lu === 'object') { if (lu.son === false) mem.son = false; if (lu.fait && typeof lu.fait === 'object') [4, 7].forEach(function (a) { if (Array.isArray(lu.fait[a])) mem.fait[a] = lu.fait[a].slice(0, a === 4 ? 10 : 12).map(function (x) { return x === true; }); }); }
+  if (lu && typeof lu === 'object') { if (lu.son === false) mem.son = false; if (lu.fait && typeof lu.fait === 'object') [4, 7].forEach(function (a) { if (Array.isArray(lu.fait[a])) mem.fait[a] = lu.fait[a].slice(0, a === 4 ? 10 : 12).map(function (x) { return x === true; }); });
+    if (lu.fait && typeof lu.fait === 'object') [[3, P], [9, G]].forEach(function (z) { var f = lu.fait[z[0]]; if (f && typeof f === 'object' && !Array.isArray(f)) z[1].ETAPES.forEach(function (e) { if (f[e.id] === true) (mem.fait[z[0]] = mem.fait[z[0]] || {})[e.id] = true; }); });
+  }
 } catch (e) { /* navigation privée : on joue sans mémoire */ }
 function noter() { try { localStorage.setItem(CLE, JSON.stringify(mem)); } catch (e) { /* tant pis */ } }
 
@@ -73,23 +77,34 @@ function majIndice() {
   e.hidden = !h;
 }
 var direT = 0, ditEcran = '';   // ditEcran : ce que le bouton « réécouter » redit hors d'une question
-function taire() { clearTimeout(direT); if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } } }
+var tourVoix = 0;
+function eteindre() { [].forEach.call(document.querySelectorAll('.lue'), function (e) { e.classList.remove('lue'); }); }
+function direSuite(l, ici) {
+  try {
+    var u = new SpeechSynthesisUtterance(sansBalises(l[0].t)); u.lang = 'fr-FR'; u.rate = 0.9; u.pitch = 1.08; if (voix) u.voice = voix;
+    u.onend = function () { if (ici !== tourVoix) return; eteindre(); if (l[1]) { if (l[1].e) l[1].e.classList.add('lue'); direSuite(l.slice(1), ici); } };
+    speechSynthesis.speak(u);
+  } catch (e) { eteindre(); }
+}
+function taire() { tourVoix++; eteindre(); clearTimeout(direT); if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } } }
 // retard : le temps qu'un petit bruit se termine, pour que la voix ne passe pas dessus
-function dire(txt, force, retard) {
+// suite : les réponses à lire ensuite, [{ t: texte, e: élément }] ; chacune s'éclaire pendant qu'on la dit
+function dire(txt, force, retard, suite) {
   taire();
-  if (retard) { direT = setTimeout(function () { dire(txt, force); }, retard); return; }
+  if (retard) { direT = setTimeout(function () { dire(txt, force, 0, suite); }, retard); return; }
   if (document.hidden) return;
-  if (!mem.son || !window.speechSynthesis || !window.SpeechSynthesisUtterance || (etat.age !== 4 && !force)) return;
+  if (!mem.son || !window.speechSynthesis || !window.SpeechSynthesisUtterance || (!parlant() && !force)) return;
   if (voixConnues && !voix) return;   // des voix, mais aucune française
   try {
     var u = new SpeechSynthesisUtterance(sansBalises(txt));
     u.lang = 'fr-FR'; u.rate = 0.9; u.pitch = 1.08; if (voix) { try { u.voice = voix; } catch (e) { /* la langue suffira */ } }
+    if (suite && suite.length) { var ici = tourVoix; u.onend = function () { if (ici !== tourVoix) return; eteindre(); if (suite[0].e) suite[0].e.classList.add('lue'); direSuite(suite, ici); }; }
     speechSynthesis.speak(u);
   } catch (e) { /* pas de voix : les images et le texte suffisent */ }
 }
 
 /* ───────── l'état, les minuteries, la fête ───────── */
-var etat = { age: 4, i: 0, etoiles: 0, q: null, nq: 0, occupe: false, ecran: 'accueil', ctx: {}, fautes: 0, suite: 0, arme: 0 };
+var etat = { age: 4, serie: 4, i: 0, etoiles: 0, q: null, nq: 0, occupe: false, ecran: 'accueil', ctx: {}, fautes: 0, suite: 0, arme: 0 };
 var minuteries = [];
 function plusTard(f, ms) { var t = setTimeout(function () { minuteries.splice(minuteries.indexOf(t), 1); f(); }, ms); minuteries.push(t); }
 function toutArreter() { minuteries.forEach(clearTimeout); minuteries = []; etat.occupe = false; taire(); }
@@ -113,6 +128,45 @@ var fete = (function () {
     if (!tourne) { tourne = true; avant = performance.now(); requestAnimationFrame(tour); }
   } };
 })();
+
+/* ───────── le niveau du joueur (voir « le niveau » dans joueurs/joueurs.js) ─────────
+ * Quatre séries, 3, 4, 7 et 9 : la première et la dernière ne s'ouvrent qu'avec un joueur, derrière les deux portes habituelles.
+ * etat.serie est la série jouée ; etat.age reste 4 (rien à lire, tout est dit) ou 7. Sans joueur, rien de tout cela ne sert. */
+var JR = window.Joueurs, SERIES = [3, 4, 7, 9];
+function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+function cran() { return joueur() ? JR.difficulte() : 0; }
+function jeune() { var j = joueur(); return !!j && +j.age < 6; }       // un bon niveau, mais pas encore l'âge de lire
+function parlant() { return etat.age === 4 || jeune(); }
+function cleEtape(serie, i) { return ETAPES[serie][i].id || i; }
+function estFait(serie, i) { return !!(mem.fait[serie] && mem.fait[serie][cleEtape(serie, i)]); }
+function finie(serie) { return ETAPES[serie].every(function (e, i) { return estFait(serie, i); }); }
+function grands() { return cran() >= 8.8 || finie(7) || cran() >= 8.2 && !!mem.fait[9]; }      // une fois ouverte, une petite baisse ne la referme pas
+function choisirPorte(p) { return !joueur() ? p : p === 4 && cran() < 4 && !finie(3) ? 3 : p === 7 && grands() ? 9 : p; }
+function conseillee() { return choisirPorte(+document.documentElement.getAttribute('data-palier') || (cran() < 6 ? 4 : 7)); }
+function choisirSerie(x) { etat.serie = x; etat.age = x < 5 ? 4 : 7; document.body.dataset.age = etat.age; document.body.dataset.serie = x; }
+// Combien d'étapes sont ouvertes d'avance. Le moteur garde un seul compte par porte : les deux séries d'une même porte forment donc une seule échelle.
+var NIVEAUX = { 3: P.NIVEAUX, 4: [4, 4, 4.2, 4.4, 4.6, 4.8, 5, 5.2, 5.4, 5.6], 7: [6, 6.2, 6.4, 6.6, 6.8, 7, 7.1, 7.2, 7.4, 7.5, 7.6, 7.8], 9: G.NIVEAUX }, ouvertes = {};
+function avance() {
+  if (!joueur()) return 0;
+  var bas = etat.age === 4, avant = etat.serie === 9 ? NIVEAUX[7].length : etat.serie === 4 ? NIVEAUX[3].length : 0;
+  if (document.documentElement.getAttribute('data-palier') === String(etat.age)) ouvertes[etat.age] = JR.avance(bas ? NIVEAUX[3].concat(NIVEAUX[4]) : NIVEAUX[7].concat(NIVEAUX[9]));
+  return Math.max(0, Math.min(ETAPES[etat.serie].length - 1, (ouvertes[etat.age] || 0) - avant));
+}
+// l'étape proposée : la première à faire, à partir de celles qui conviennent au joueur ; -1 quand tout est réussi
+function proposee() {
+  var n = avance(), nb = ETAPES[etat.serie].length;
+  for (var k = 0; k < nb; k++) if (!estFait(etat.serie, (n + k) % nb)) return (n + k) % nb;
+  return -1;
+}
+// Une question, un seul avis au moteur : faux dès la première erreur, vrai si elle est réussie du premier coup ; jamais dans une étape déjà réussie.
+function juge(ok) {
+  if (etat.juge === etat.nq || !joueur() || estFait(etat.serie, etat.i)) return;
+  etat.juge = etat.nq; JR.resultat(ok);
+}
+function majSeries() {
+  var i = SERIES.indexOf(etat.serie), j = joueur(), a = $('#plusFacile'), b = $('#plusDifficile');
+  a.hidden = !j || i < 1; b.hidden = !j || i > 2 || !(i === 0 || finie(etat.serie) || SERIES.indexOf(conseillee()) > i);
+}
 
 /* ───────── petits morceaux d'écran ───────── */
 var ABR = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
@@ -361,13 +415,31 @@ var E7 = [
   { t: 'Le grand défi du calendrier', n: 5, retenir: 'Tu sais lire un calendrier, trouver la date d’hier et de demain et compter les jours. Le temps n’a plus de secret pour toi !',
     tirer: function (k) { return [function () { return D.qPlusTard(alea); }, function () { return D.qPremierSuivant(alea); }, function () { return D.qEntre(alea, 2); }, function () { var q = D.qVoisin(alea, 2); q.scene = ephemeride(q.frise3); return q; }, function () { return D.qPlusTard(alea); }][k](); } }
 ];
-var ETAPES = { 4: E4, 7: E7 };
+/* ---- les premières images ---- */
+var MOMENTS = ['matin', 'midi', 'soir', 'nuit'], QUATRE = ['printemps', 'ete', 'automne', 'hiver'];
+function image(x) { return x[0] === 'saison' ? Ds.saison(QUATRE.indexOf(x[1])) : x[0] === 'tenue' ? Ds.tenue(x[1]) : x[0] === 'gateau' ? Ds.gateau(x[1]) : Ds.moment(MOMENTS.indexOf(x[1]), x[0]); }
+var E3 = P.ETAPES.map(function (e) {
+  return { id: e.id, t: e.t, n: 3, retenir: e.retenir, debut: function (c) { c.file = melange(e.questions); c.k = 0; },
+    tirer: function (k, c) {
+      var x = c.file[c.k++ % c.file.length], bon = image(x.bon);
+      return { type: 'choix', forme: 'deux', perd: false, texte: x.t, dit: x.t, aideImg: bon, aide: function () { return x.aide; }, options: melange([{ img: bon, ok: true, etiquette: 'image de ' + x.bon[1] }, { img: image(x.faux), etiquette: 'image de ' + x.faux[1] }]) };
+    } };
+});
+/* ---- les grands calculs ---- */
+var E9 = G.ETAPES.map(function (e) {
+  return { id: e.id, t: e.t, n: e.n || 4, retenir: e.retenir, tirer: function (k) {
+    var q = e.tirer(alea, Math.min(k, (e.n || 4) - 1));
+    if (q.regle) { q.scene = '<div class="regle"><b>La règle</b><p>' + typo(q.regle) + '</p></div>'; q.lire = q.regle; } else if (e.mois) q.scene = Ds.poings({ noms: true });
+    return q;
+  } };
+});
+var ETAPES = { 3: E3, 4: E4, 7: E7, 9: E9 };
 
 /* ───────── les écrans ───────── */
 function montrer(ecran) {
   etat.ecran = ecran; document.body.dataset.ecran = ecran;
   ['accueil', 'carte', 'jeu', 'bravo', 'fin'].forEach(function (e) { $('#' + e).hidden = e !== ecran; });
-  $('#maison').hidden = ecran === 'accueil' || ecran === 'carte'; $('#etoiles').hidden = ecran !== 'jeu'; $('#redire').hidden = ecran === 'accueil' || (ecran !== 'jeu' && etat.age !== 4);
+  $('#maison').hidden = ecran === 'accueil' || ecran === 'carte'; $('#etoiles').hidden = ecran !== 'jeu'; $('#redire').hidden = ecran === 'accueil' || (ecran !== 'jeu' && !parlant());
   $('main').scrollTop = 0;
   majIndice();
 }
@@ -383,7 +455,7 @@ function majDate() {
   return d;
 }
 function accueil() {
-  toutArreter(); montrer('accueil'); delete document.body.dataset.age;
+  toutArreter(); montrer('accueil'); delete document.body.dataset.age; delete document.body.dataset.serie;
   var r = $('#grandeRoue'); if (!r.firstChild) r.innerHTML = Ds.roue({ saisons: true, centre: 'vide' }) + '<span class="au-centre">' + Ds.timi({ bras: 'haut' }) + '</span>';
   var d = majDate();
   var t = r.querySelector('.tourne'), a = -90 - Ds.angle(d.m, d.j);
@@ -392,24 +464,25 @@ function accueil() {
 }
 function carte() {
   toutArreter(); montrer('carte');
-  var L = ETAPES[etat.age], fait = mem.fait[etat.age];
-  $('#carteTitre').textContent = etat.age === 4 ? 'La ronde de Timi' : 'Le tour du calendrier';
+  var L = ETAPES[etat.serie], j = joueur(), n = avance(), offre = j ? proposee() : -1;
+  $('#carteTitre').textContent = { 3: 'Les images de Timi', 4: 'La ronde de Timi', 7: 'Le tour du calendrier', 9: 'Les grands calculs' }[etat.serie];
   $('#etapes').innerHTML = L.map(function (e, i) {
-    var ouvert = i === 0 || fait[i - 1] || fait[i];
-    return '<li><button type="button" class="etape' + (fait[i] ? ' faite' : '') + '" data-i="' + i + '"' + (ouvert ? '' : ' disabled') + ' aria-label="Étape ' + (i + 1) + ' : ' + e.t + (fait[i] ? ', réussie' : ouvert ? '' : ', pas encore ouverte') + '"><span class="no">' + (fait[i] ? etoileSVG() : i + 1) + '</span><span class="nom">' + typo(e.t) + '</span></button></li>';
+    var f = estFait(etat.serie, i), ouvert = i <= n || estFait(etat.serie, i - 1) || f;
+    return '<li><button type="button" class="etape' + (f ? ' faite' : '') + (i === offre ? ' prochaine' : '') + '" data-i="' + i + '"' + (ouvert ? '' : ' disabled') + ' aria-label="Étape ' + (i + 1) + ' : ' + e.t + (f ? ', réussie' : ouvert ? '' : ', pas encore ouverte') + '"><span class="no">' + (f ? etoileSVG() : i + 1) + '</span><span class="nom">' + typo(e.t) + '</span></button></li>';
   }).join('');
-  var suite = L.some(function (e, i) { return !fait[i]; });
-  ditEcran = suite ? 'Touche l’étape qui a un rond jaune.' : 'Tu as tout réussi ! Touche une étape pour y rejouer.';
-  if (etat.age === 4) dire(ditEcran, false, 100);
+  majSeries();
+  var suite = !finie(etat.serie);
+  ditEcran = suite ? j ? 'Touche l’étape qui brille : ' + L[offre].t + '.' : 'Touche l’étape qui a un rond jaune.' : 'Tu as tout réussi ! Touche une étape pour y rejouer.';
+  if (parlant()) dire(ditEcran, false, 100);
 }
 function majEtoiles(perdue) {
-  var n = ETAPES[etat.age][etat.i].n, h = '';
+  var n = ETAPES[etat.serie][etat.i].n, h = '';
   for (var i = 0; i < n; i++) h += '<span class="' + (i < etat.etoiles ? 'pleine' : '') + (perdue && i === etat.etoiles ? ' repart' : '') + (!perdue && i === etat.etoiles - 1 ? ' gagne' : '') + '">' + etoileSVG() + '</span>';
   $('#etoiles').innerHTML = h; $('#etoiles').setAttribute('aria-label', etat.etoiles + ' étoile' + (etat.etoiles > 1 ? 's' : '') + ' sur ' + n);
 }
 function ouvrirEtape(i) {
   toutArreter();
-  var E = ETAPES[etat.age][i];
+  var E = ETAPES[etat.serie][i];
   etat.i = i; etat.etoiles = 0; etat.ctx = {}; etat.fautes = 0; etat.suite = 0;
   if (E.debut) E.debut(etat.ctx);
   montrer('jeu');
@@ -417,14 +490,20 @@ function ouvrirEtape(i) {
   majEtoiles(); question();
 }
 function question() {
-  var E = ETAPES[etat.age][etat.i], q = E.tirer(etat.etoiles, etat.ctx), essais = 0;
+  var E = ETAPES[etat.serie][etat.i], q = E.tirer(etat.etoiles, etat.ctx), essais = 0;
   while (q.texte === etat.ctx.derniereQuestion && essais++ < 6) q = E.tirer(etat.etoiles, etat.ctx);   // jamais deux fois de suite la même question
   etat.ctx.derniereQuestion = q.texte;
   etat.ctx.vu = true; etat.q = q; etat.nq++; etat.occupe = false;
   $('#aide').hidden = true; $('#reponses').hidden = false;
   afficher(q); majIndice(); armer();
   if (q.chanson) chanter(!muet());      // la voix chante les jours : les notes ne passent pas dessus
-  dire(q.dit || q.texte);
+  direQuestion(q);
+}
+// à qui a un bon niveau sans savoir encore lire, on dit aussi la règle et les réponses
+function direQuestion(q, force) {
+  var l = [];
+  if (etat.age !== 4 && jeune()) l = (q.type === 'choix' ? q.options.map(function (o, i) { return { t: o.t || o.etiquette, e: $('#reponses .option[data-i="' + i + '"]') }; }) : q.type === 'ordre' ? q.cartes.map(function (c) { return { t: c.t, e: $('#reponses .option[data-id="' + c.id + '"]') }; }).filter(function (x) { return x.e && !x.e.disabled; }) : []);
+  dire((q.lire && jeune() ? q.lire + ' ' : '') + (q.dit || q.texte), force, 0, l);
 }
 // Les réponses « s'arment » un court instant après l'apparition de la question, le temps de l'écouter ou de la lire.
 // Un doigt qui tape sans arrêt relance ce délai : marteler l'écran ne répond donc jamais à rien.
@@ -452,12 +531,12 @@ function afficher(q) {
   $('#texte').innerHTML = typo(q.texte);
   // la scène
   if (q.type === 'ordre' && !q.scene) sc.innerHTML = (q.compagnon ? '<div class="compagnon">' + bulle(q.compagnon, {}) + '</div>' : '') + railHTML(q);
-  else if (q.scene) sc.innerHTML = q.scene;
+  else if (q.scene) sc.innerHTML = nomme(q.scene);
   else if (q.cal) {
     sc.innerHTML = '<div class="cals' + (q.cal2 ? ' deux' : '') + '">' + calendrier(q.cal, { cliquable: q.type === 'grille', petit: !!q.cal2 }) + (q.cal2 ? calendrier(q.cal2, { petit: true }) : '') + '</div>';
     marquer(q.cal.m, q.depart, 'depart'); marquer((q.cal2 || q.cal).m, q.arrivee, 'arrivee');
   } else if (q.type === 'bougies') { q.nb = 0; sc.innerHTML = '<div class="fete-scene' + (q.tour ? ' tour' : '') + '"><div class="mini-roue">' + Ds.roue4([1, 1, 1, 1]) + '</div><div id="gateau">' + Ds.gateau(0) + '</div><span class="invite">' + Ds.timi({ bras: 'haut' }) + '</span></div>'; }
-  else sc.innerHTML = q.forme === 'large' ? '' : grandTimi();
+  else sc.innerHTML = q.forme === 'large' || q.forme === 'deux' ? '' : grandTimi();
   sc.hidden = !sc.innerHTML;
   // sur grand écran, Timi vient tenir compagnie sous une scène qui laisse de la place
   if (q.scene && !q.forme && sc.firstElementChild && !sc.querySelector('.fete-scene, .grand-timi, .voie') && sc.firstElementChild.getBoundingClientRect().height < sc.clientHeight * 0.55) sc.insertAdjacentHTML('beforeend', '<div class="soutien">' + Ds.timi({ bras: 'haut' }) + '</div>');
@@ -516,7 +595,8 @@ function reveler(q, gagne) {
   if (q.revele) q.revele(gagne);
 }
 function juste(el) {
-  var q = etat.q, E = ETAPES[etat.age][etat.i];
+  var q = etat.q, E = ETAPES[etat.serie][etat.i];
+  juge(true); if (jeune()) taire();
   etat.occupe = true; etat.suite = 0; son.oui(); if (el) el.classList.add('oui');
   etat.etoiles++; majEtoiles();
   reveler(q, true);
@@ -537,18 +617,19 @@ function faux(v, el, aideOption) {
 }
 function ouvrirAide(txt) {
   var q = etat.q, img = q && q.aideImg;
+  juge(false);
   // à 4 ans, l'aide montre aussi l'image de ce qu'il fallait trouver : on comprend même sans savoir lire
   $('#aide').classList.toggle('avec-image', !!img);
   $('#aideTimi').innerHTML = img ? '<span class="aide-image">' + img + '</span>' : Ds.timi({ bouche: 'o' });
   $('#aideTexte').innerHTML = typo(txt); $('#aide').hidden = false; $('#reponses').hidden = true;
   var b = $('#compris'); b.disabled = true; plusTard(function () { b.disabled = false; if (etat.age !== 4) { try { b.focus({ preventScroll: true }); } catch (e) { /* rien */ } } }, [900, 2400, 4000, 6000, 8000][Math.min(etat.suite, 5) - 1] || 900);
-  dire(txt + (etat.age === 4 ? ' Touche le bouton vert pour réessayer.' : ''), false, 480);
+  dire(txt + (parlant() ? ' Touche le bouton vert pour réessayer.' : ''), false, 480);
 }
 function compris() {
   var q = etat.q;
   if ($('#aide').hidden || $('#compris').disabled) return;
   son.clic(); $('#aide').hidden = true; $('#reponses').hidden = false; etat.occupe = false;
-  if (q.type === 'ordre') { q.fait = q.items.length <= 5 ? (q.fixe || 0) : Math.max(q.fixe || 0, q.fait - 1); majOrdre(q); armer(); dire(q.dit || q.texte); }
+  if (q.type === 'ordre') { q.fait = q.items.length <= 5 ? (q.fixe || 0) : Math.max(q.fixe || 0, q.fait - 1); majOrdre(q); armer(); direQuestion(q); }
   else question();
 }
 function toucheOrdre(b) {
@@ -561,7 +642,7 @@ function toucheOrdre(b) {
   }
   son.pose(q.fait); q.fait++; etat.suite = 0; majOrdre(q);
   if (q.fait >= q.items.length) { juste(null); return; }
-  if (etat.age === 4) dire(maj(sansBalises(att.t)) + ' ! ' + (q.suite ? q.suite(q.fait) : ''), false, 280);
+  if (parlant()) dire(maj(sansBalises(att.t)) + ' ! ' + (q.suite ? q.suite(q.fait) : ''), false, 280);
 }
 function touchePave(c) {
   var q = etat.q, s = $('#saisie');
@@ -587,17 +668,18 @@ function toucheBougie(b) {
 
 /* ───────── réussir une étape, finir ───────── */
 function reussi() {
-  var age = etat.age, i = etat.i, L = ETAPES[age], E = L[i], adresse = '';
+  var age = etat.serie, i = etat.i, L = ETAPES[age], E = L[i], adresse = '', j = joueur();
   toutArreter();
-  mem.fait[age][i] = true; noter();
+  (mem.fait[age] = mem.fait[age] || {})[cleEtape(age, i)] = true; noter();
   // un paquet de cartes par étape réussie, une seule fois (paquet.js retient la raison) ; sans ce fichier, on joue quand même
-  try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(String(age), 'ronde-du-temps-' + age + '-' + (i + 1)) || ''; } catch (e) { adresse = ''; }
+  try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(String(etat.age), 'ronde-du-temps-' + age + '-' + (E.id || i + 1)) || ''; } catch (e) { adresse = ''; }
   montrer('bravo');
   $('#bravoTimi').innerHTML = Ds.timi({ bras: 'haut' });
   $('#bravoTitre').textContent = typo(pris(['Bravo !', 'Étape réussie !', 'Super !']));
   $('#bravoTexte').textContent = typo(E.retenir);
   var p = $('#paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
-  var dernier = i === L.length - 1, tout = L.every(function (e, k) { return mem.fait[age][k]; });
+  var dernier = i === L.length - 1, tout = finie(age);
+  if (j) dernier = tout || proposee() < 0;
   $('#suivant').innerHTML = dernier ? (tout ? 'La fête <span aria-hidden="true">➜</span>' : 'Les étapes <span aria-hidden="true">➜</span>') : 'Suivant <span aria-hidden="true">➜</span>';
   son.bravo();
   fete.gerbe(innerWidth * 0.3, innerHeight * 0.7, 40); fete.gerbe(innerWidth * 0.7, innerHeight * 0.7, 40);
@@ -605,15 +687,17 @@ function reussi() {
   dire(ditEcran, false, 1050);
 }
 function suivant() {
-  var L = ETAPES[etat.age], tout = L.every(function (e, k) { return mem.fait[etat.age][k]; });
+  var L = ETAPES[etat.serie], tout = finie(etat.serie);
+  if (joueur()) { if (tout) finir(); else ouvrirEtape(proposee()); return; }
   if (etat.i < L.length - 1) ouvrirEtape(etat.i + 1); else if (tout) finir(); else carte();
 }
 function finir() {
   toutArreter(); montrer('fin');
   $('#finRoue').innerHTML = Ds.roue({ saisons: true, centre: 'vide' }) + '<span class="au-centre">' + Ds.timi({ bras: 'haut' }) + '</span>';
-  $('#finTexte').textContent = typo(etat.age === 4 ? 'Tu connais la journée, les jours de la semaine et les quatre saisons. Timi est très fier de toi !' : 'Les jours, les mois, le calendrier et les saisons n’ont plus de secret pour toi. Timi est très fier de toi !');
+  $('#finTexte').textContent = typo(etat.serie === 3 ? 'Tu connais le jour et la nuit, le chaud et le froid, et les bougies du gâteau. Timi est très fier de toi !' : etat.serie === 9 ? 'Jours, mois, années bissextiles : tu calcules toutes les dates. Timi est très fier de toi !' : etat.age === 4 ? 'Tu connais la journée, les jours de la semaine et les quatre saisons. Timi est très fier de toi !' : 'Les jours, les mois, le calendrier et les saisons n’ont plus de secret pour toi. Timi est très fier de toi !');
+  var plus = joueur() && etat.serie < 9; $('#finPlus').hidden = !plus;
   son.fanfare(); fete.gerbe(innerWidth * 0.25, innerHeight * 0.65, 60); fete.gerbe(innerWidth * 0.75, innerHeight * 0.65, 60);
-  ditEcran = 'Bravo ! La roue a fait tout son tour. ' + $('#finTexte').textContent + (etat.age === 4 ? ' Pour rejouer, touche le premier bouton, sous le texte.' : '');
+  ditEcran = 'Bravo ! La roue a fait tout son tour. ' + $('#finTexte').textContent + (plus ? ' De nouvelles étapes t’attendent : touche le premier bouton, sous le texte.' : etat.age === 4 ? ' Pour rejouer, touche le premier bouton, sous le texte.' : '');
   dire(ditEcran, false, 1200);
 }
 
@@ -621,7 +705,7 @@ function finir() {
 document.addEventListener('click', function (ev) {
   var b = ev.target.closest ? ev.target.closest('button, .terre') : null, q = etat.q;
   if (!b) return;
-  if (b.classList.contains('age')) { audio(); son.clic(); etat.age = +b.dataset.age; document.body.dataset.age = etat.age; carte(); return; }
+  if (b.classList.contains('age')) { audio(); son.clic(); choisirSerie(choisirPorte(+b.dataset.age)); carte(); return; }
   if (b.classList.contains('etape')) { son.clic(); ouvrirEtape(+b.dataset.i); return; }
   if (etat.ecran !== 'jeu' || !q) return;
   if (b.id === 'chanson') { chanter(!muet()); dire(J.join(', ') + ' !', true); return; }
@@ -651,6 +735,10 @@ $('#maison').addEventListener('click', function () { son.clic(); carte(); });
 $('#changer').addEventListener('click', function () { son.clic(); accueil(); });
 $('#refaire').addEventListener('click', function () { son.clic(); ouvrirEtape(etat.i); });
 $('#suivant').addEventListener('click', function () { son.clic(); suivant(); });
+function changerSerie(pas) { son.clic(); choisirSerie(SERIES[Math.max(0, Math.min(3, SERIES.indexOf(etat.serie) + pas))]); carte(); }
+$('#plusFacile').addEventListener('click', function () { changerSerie(-1); });
+$('#plusDifficile').addEventListener('click', function () { changerSerie(1); });
+$('#finPlus').addEventListener('click', function () { changerSerie(1); });
 $('#finCarte').addEventListener('click', function () { son.clic(); carte(); });
 $('#finAge').addEventListener('click', function () { son.clic(); accueil(); });
 // réécouter : l'aide si elle est ouverte, sinon la question (et où l'on en est quand on range), jamais le dernier petit mot dit
@@ -658,7 +746,8 @@ $('#redire').addEventListener('click', function () {
   audio();
   var q = etat.q;
   if (etat.ecran !== 'jeu') dire(ditEcran, true);
-  else if (!$('#aide').hidden) dire($('#aideTexte').textContent + (etat.age === 4 ? ' Touche le bouton vert pour réessayer.' : ''), true);
+  else if (!$('#aide').hidden) dire($('#aideTexte').textContent + (parlant() ? ' Touche le bouton vert pour réessayer.' : ''), true);
+  else if (q && etat.age !== 4 && jeune()) direQuestion(q, true);
   else if (q) dire((q.type === 'ordre' && q.suite && q.fait > (q.fixe || 0) && q.fait < q.items.length ? q.suite(q.fait) : '') || q.dit || q.texte, true);
 });
 function majSon() { var b = $('#son'); b.setAttribute('aria-pressed', mem.son ? 'false' : 'true'); b.setAttribute('aria-label', mem.son ? 'Couper le son' : 'Remettre le son'); }
@@ -681,5 +770,5 @@ setInterval(function () {
 }, 4500);
 // pour les essais automatiques : l'état du jeu, en lecture
 window.RondeDuTemps = { etat: etat, etapes: ETAPES, mem: mem,
-  aller: function (age, i, k) { etat.age = age; document.body.dataset.age = age; ouvrirEtape(i); if (k) { etat.etoiles = k; majEtoiles(); question(); } } };
+  aller: function (age, i, k) { choisirSerie(age); ouvrirEtape(i); if (k) { etat.etoiles = k; majEtoiles(); question(); } } };
 })();

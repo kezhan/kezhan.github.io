@@ -287,6 +287,62 @@ body:not([data-ecran="accueil"]) .source { display: none; }
   .final h2 { font-size: clamp(22px, 6.4vw, 44px); }
 }
 
+/* ---------- le grand tour et les premiers pas (grands.js) ---------- */
+[hidden] { display: none !important; }
+.reponses { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; width: 100%; }
+.reponses button { position: relative; min-height: 54px; padding: 7px 12px; border: 3px solid var(--encre); border-radius: 18px; background: #fff; color: var(--encre); font-weight: 800; font-size: clamp(16px, 1.7vw, 21px); line-height: 1.12; box-shadow: 0 4px 0 rgba(29, 35, 64, .35); }
+.reponses button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(29, 35, 64, .35); }
+.reponses button:disabled { opacity: .5; box-shadow: none; }
+.reponses button.non { animation: non .5s; }
+.reponses button.cible { border-color: var(--rouge); box-shadow: 0 0 0 5px rgba(246, 200, 95, .9); }
+.reponses button.bon, .reponses button.pris { opacity: 1; background: #c8f0d8; border-color: #1f7a54; }
+.reponses.fini button { pointer-events: none; }
+.reponses button.pris::before { content: attr(data-n); position: absolute; top: -9px; left: -7px; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; background: #1f7a54; color: #fff; font-size: 16px; }
+.reponses.images { max-width: 420px; }
+.reponses.images button { aspect-ratio: 1; padding: 8%; border-radius: 26px; }
+.figure { width: 100%; padding: 8px 12px; border: 2px solid #d9cfb4; border-radius: 16px; background: #fff; font-size: clamp(15px, 1.5vw, 18px); line-height: 1.15; text-align: left; }
+.figure > b { display: block; margin-bottom: 4px; text-align: center; }
+.figure table { width: 100%; border-collapse: collapse; }
+.figure th, .figure td { padding: 4px 3px; border-top: 1.5px solid #e5dcc4; font-weight: 600; }
+.figure th { font-weight: 800; } .figure tr:first-child th { border-top: 0; color: #35568a; font-size: .92em; }
+.barres { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px 9px; align-items: center; font-weight: 700; }
+.barres i { height: 15px; border-radius: 8px; background: #e8eef8; overflow: hidden; } .barres u { display: block; height: 100%; border-radius: 8px; background: #2f86d1; } .barres em { font-style: normal; text-align: right; }
+.lien.autre { display: block; margin: 0 auto; color: #dfe8ff; }
+.timbres button.vide { background: none; filter: none; border: 3px dashed #35568a; color: #35568a; }
+body[data-serie="9"] .consigne { font-size: clamp(19px, 2vw, 26px); text-wrap: balance; }
+body[data-serie="9"] .vignette, body[data-serie="9"][data-q="mots"] .vignette, body[data-q="paire"] .vignette { display: none; }
+body[data-q="mots"] .geste { display: none; }
+body[data-q="mots"] .scene { grid-template-columns: minmax(0, 1fr) clamp(380px, 50vw, 620px); }
+body[data-q="paire"] .scene { grid-template-columns: minmax(0, 1fr) clamp(340px, 46vw, 520px); }
+/* une figure, écran couché : elle se met à gauche avec l'explication, la question et ses réponses à droite */
+@media (max-height: 900px) and (orientation: landscape) and (min-width: 621px) {
+  body[data-q="mots"]:has(.figure:not([hidden])) .scene { grid-template-columns: minmax(0, 1fr) 70vw; }
+  body[data-q="mots"] .carnet:has(.figure:not([hidden])) { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; column-gap: 14px; }
+  .carnet:has(.figure:not([hidden])) .etape { grid-column: 1 / 3; justify-self: center; }
+  .carnet:has(.figure:not([hidden])) .figure { grid-column: 1; grid-row: 2 / 4; } .carnet:has(.figure:not([hidden])) .indices { grid-column: 1; grid-row: 4; align-self: start; }
+  .carnet:has(.figure:not([hidden])) .consigne { grid-column: 2; grid-row: 2; } .carnet:has(.figure:not([hidden])) .reponses { grid-column: 2; grid-row: 3; } .carnet:has(.figure:not([hidden])) .actions { grid-column: 2; grid-row: 4; }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  body[data-serie="9"] .consigne { font-size: 17px; } .reponses { gap: 7px; } .reponses button { min-height: 44px; padding: 3px 8px; font-size: 15px; border-radius: 14px; }
+  body[data-q="mots"] .scene { grid-template-columns: minmax(0, 1fr) 66vw; }
+  .figure { font-size: 12.5px; line-height: 1.08; padding: 3px 8px; border-width: 1.5px; } .figure > b { margin-bottom: 1px; } .figure th, .figure td { padding: 1px 2px; } .barres { gap: 2px 8px; } .barres i { height: 10px; }
+  body[data-serie="9"]:not([data-q="mots"]) .scene { grid-template-columns: minmax(0, 1fr) 44vw; }
+  body[data-serie="9"] .etape { display: none; } body[data-serie="9"] .carnet { gap: 5px; padding-top: 7px; border-width: 5px; } body[data-serie="9"] .indices li { padding: 3px 8px; }
+  body[data-serie="9"] .indices { font-size: 13px; line-height: 1.2; } body[data-serie="9"] .carnet .actions { padding: 2px 0 6px; }
+  .reponses.images { width: min(100%, 330px); } .accueil-carte > .autre { grid-column: 1 / 3; justify-self: center; min-height: 44px; }
+}
+@media (orientation: portrait), (max-width: 620px) {
+  body[data-q="mots"] .scene, body[data-q="paire"] .scene { grid-template-columns: minmax(0, 1fr); }
+  body[data-q="mots"] .carnet, body[data-q="paire"] .carnet { max-height: 82vh; } body[data-q="paire"] .carnet { flex-direction: column; text-align: center; } body[data-q="paire"] .consigne { flex: none; }
+  body[data-serie="9"] .carnet { max-height: 82vh; } body[data-serie="9"] .consigne { flex: 1 1 100%; text-align: center; }
+}
+@media (orientation: portrait) and (min-width: 700px) { body[data-serie="9"] .consigne { font-size: 28px; } .reponses button { font-size: 22px; min-height: 62px; } .figure { font-size: 20px; } }
+@media (orientation: portrait) and (max-height: 720px) {
+  body[data-serie="9"] .carnet { gap: 6px 10px; padding: 9px 10px; max-height: 88vh; border-width: 5px; } body[data-serie="9"] .consigne { font-size: 16.5px; line-height: 1.15; } body[data-serie="9"] .etape { display: none; } body[data-serie="9"] .carnet .bouton { min-height: 46px; } body[data-serie="9"] .carnet .bouton.son { width: 46px; height: 46px; } body[data-serie="9"] .indices li { padding: 4px 8px; } body[data-serie="9"] .indices { font-size: 14px; }
+  .reponses { gap: 6px; } .reponses:not(.images) button { min-height: 44px; padding: 3px 8px; font-size: 15px; }
+  .figure { font-size: 12.5px; line-height: 1.08; padding: 3px 8px; border-width: 1.5px; } .figure > b { margin-bottom: 1px; } .figure th, .figure td { padding: 1px 2px; } .barres { gap: 2px 8px; } .barres i { height: 10px; }
+}
+
 /* ---------- moins de mouvement ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

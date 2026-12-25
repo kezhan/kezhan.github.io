@@ -20,15 +20,50 @@
     for (k in s) if (H[k] && s[k] && typeof s[k] === 'object') o.srs[k] = { b: entier(s[k].b, 0, 5), d: entier(s[k].d, 0, 1e9), n: entier(s[k].n, 0, 1e9) };
     for (k in c) if (H[k] && c[k] && Array.isArray(c[k].t) && c[k].t.length && c[k].t.length <= 40 && c[k].t.every(function (p) { return Array.isArray(p) && p.length >= 3 && p.length % 3 === 0 && p.length < 3000 && p.every(function (v) { return typeof v === 'number' && isFinite(v); }); })) o.carnet[k] = { t: c[k].t, j: +c[k].j || 0 };
     o.tour = entier(objet(a).tour, 0, 1e9);
-    if (objet(a).encours && typeof objet(a).encours === 'object') o.encours = a.encours;   // vérifié au moment de reprendre
+    if (objet(a).encours && /^(object|string)$/.test(typeof a.encours)) o.encours = a.encours;   // vérifié au moment de reprendre (un objet dans les anciennes parties, un texte ensuite)
     return o;
   }
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
-    if (lu && typeof lu === 'object') etat = { age: lu.age === '4' || lu.age === '7' ? lu.age : null, son: lu.son !== false, lire: typeof lu.lire === 'boolean' ? lu.lire : null, ages: { '4': propre(objet(lu.ages)['4']), '7': propre(objet(lu.ages)['7']) } };
+    if (lu && typeof lu === 'object') etat = { age: L.ETAPES[lu.age] ? String(lu.age) : null, son: lu.son !== false, lire: typeof lu.lire === 'boolean' ? lu.lire : null, ages: { '4': propre(objet(lu.ages)['4']), '7': propre(objet(lu.ages)['7']) } };
+    ['3', '9'].forEach(function (a) { if (objet(objet(lu).ages)[a]) etat.ages[a] = propre(lu.ages[a]); });   // les petites et les grandes missions, quand un joueur y est passé
   } catch (e) { }
   function garde() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) { } }
-  function moi() { return etat.ages[etat.age || '4']; }
+  function moi() { var a = etat.age || '4'; return etat.ages[a] || (etat.ages[a] = neuf()); }
+
+  /* ---------- le bon chemin : il suit le niveau du joueur (../joueurs/joueurs.js, « le niveau ») ----------
+   * Quatre séries : '3' (petits.js), '4', '7' (lecons.js) et '9' (grands.js). Sans joueur, seulement '4' et '7', comme toujours. */
+  var JR = window.Joueurs;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function petit() { return etat.age === '3' || etat.age === '4'; }   // on ne lit pas encore : tout est dit
+  function jeunot() { var j = joueur(); return !!j && +j.age < 6; }   // un petit au niveau élevé : il réfléchit bien, mais ne lit pas forcément
+  // l'âge où chaque étape convient. Les tons du chemin '7' ne sont ouverts d'avance qu'à partir de 8,4 : toute la suite s'en sert.
+  var NIVEAUX = { '3': [3, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7], '4': [4, 4.2, 4.4, 4.6, 4.8, 5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6], '7': [6, 6.4, 6.8, 7.4, 7.6, 7.7, 7.8, 7.9, 8, 8.1, 8.2, 8.3, 8.4, 8.5], '9': L.ETAPES['9'].map(function (e) { return e.age; }) };
+  // combien d'étapes sont ouvertes d'avance. Joueurs.avance() retient son compte par entrée du jeu ('4' ou '7'), pas par série : on ne le lui demande que pour ces deux-là,
+  // quand c'est bien l'entrée du joueur ; sinon, le compte d'une série ouvrirait les étapes d'une autre. Même règle ici : un an de marge.
+  function avance() {
+    var n = NIVEAUX[etat.age], d = cran(), i = 0; if (!joueur()) return 0;
+    if (document.documentElement.getAttribute('data-palier') === etat.age) return JR.avance(n);
+    while (i < n.length - 1 && n[i] <= d - 1) i++; return i;
+  }
+  function faites(a) { return Object.keys(objet(etat.ages[a]).faites || {}).length; }
+  function toutFait(a) { return L.ETAPES[a].every(function (e) { return etat.ages[a] && etat.ages[a].faites[e.id]; }); }
+  function petites() { return !!joueur() && cran() < 4 && !faites('4') && !toutFait('3'); }
+  function grandes() { return !!joueur() && (cran() >= 8.8 || faites('9') > 0 || toutFait('7')); }
+  function choisirSerie(porte) { return porte === '4' && petites() ? '3' : porte === '7' && grandes() ? '9' : porte; }
+  // l'autre chemin, au bas de la carte : revenir en arrière, ou repartir vers la suite
+  function autreSerie() {
+    if (!joueur()) return null;
+    return etat.age === '9' ? ['7', 'Les premiers caractères'] : etat.age === '7' && grandes() ? ['9', 'Les grandes missions'] : etat.age === '3' ? ['4', 'Le chemin suivant'] : etat.age === '4' && (cran() < 4 || faites('3')) ? ['3', 'Le tout petit chemin'] : null;
+  }
+  // Les réussites et les erreurs dites au moteur : une fois par question nouvelle, et une fois par mission pour l'ensemble des tracés ; jamais sur une étape déjà réussie.
+  // Un trait suivi avec son modèle animé, une règle à découvrir ou une leçon ne comptent pas.
+  var QUESTIONS = { ou: 1, sens: 1, pinyin: 1, compte: 1, relie: 1, ton: 1, mot: 1, q: 1, calcul: 1, image: 1, pareil: 1 }, signales = {};
+  function signale(juste, quoi) {
+    var cle = etat.age + '/' + J.e.id + '/' + quoi; if (J.revision || moi().faites[J.e.id] || signales[cle] || !joueur()) return;
+    signales[cle] = 1; try { JR.resultat(juste); } catch (e) { /* le jeu marche sans */ }
+  }
 
   /* ---------- petits outils ---------- */
   function melange(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
@@ -89,6 +124,7 @@
     '4': { debut: 300, fin: 340, moy: 230, forme: 210, rmin: 0.5, rmax: 2.5, cos: -0.05, point: 190, fleche: 0.36, fleche0: 40 },
     '7': { debut: 225, fin: 255, moy: 140, forme: 125, rmin: 0.58, rmax: 1.9, cos: 0.2, point: 120, fleche: 0.3, fleche0: 25 }
   };
+  TOL['3'] = TOL['4']; TOL['9'] = TOL['7'];
   function etendue(p) { var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, i; for (i = 0; i < p.length; i++) { x0 = Math.min(x0, p[i][0]); x1 = Math.max(x1, p[i][0]); y0 = Math.min(y0, p[i][1]); y1 = Math.max(y1, p[i][1]); } return Math.sqrt((x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)); }
   // les flèches : de combien le trait s'écarte, d'un côté et de l'autre, de la ligne droite qui joint ses deux bouts,
   // par rapport à sa taille (c'est ce qui distingue un coin d'un trait droit)
@@ -200,7 +236,7 @@
     document.body.classList.toggle('sans-zh', !voix.zh);
   }
   if (window.speechSynthesis) { chercheVoix(); try { speechSynthesis.addEventListener('voiceschanged', chercheVoix); } catch (e) { } } else document.body.classList.add('sans-zh');
-  function lit() { return etat.lire == null ? etat.age === '4' : etat.lire; }
+  function lit() { return etat.lire == null ? petit() || jeunot() : etat.lire; }
   // morceaux : chaînes en français, ou { zh: '山' } pour le chinois
   function parle(morceaux, force) {
     if (!etat.son || !window.speechSynthesis) return;
@@ -298,12 +334,12 @@
   var ECRANS = ['accueil', 'carte', 'jeu', 'fin', 'carnet'];
   function ecran(nom) {
     ECRANS.forEach(function (e) { $(e).hidden = e !== nom; });
-    document.body.setAttribute('data-ecran', nom);
-    $('maison').hidden = nom === 'accueil'; $('reecouter').hidden = nom !== 'carte' && nom !== 'jeu' || etat.age !== '4' || !window.speechSynthesis;
+    document.body.setAttribute('data-ecran', nom); document.body.classList.toggle('grandes', etat.age === '9');
+    $('maison').hidden = nom === 'accueil'; $('reecouter').hidden = nom !== 'carte' && nom !== 'jeu' || !(petit() || jeunot()) || !window.speechSynthesis;
     $('retour').hidden = nom !== 'accueil';
     if (nom !== 'jeu') { annule(); T.quitte(); tais(); }
-    if (nom === 'accueil') $('titre').textContent = '';
-    if (nom === 'carte') $('titre').innerHTML = 'Le chemin des ' + etat.age + ' ans';
+    if (nom === 'accueil') { $('titre').textContent = ''; annonce(); }
+    if (nom === 'carte') $('titre').textContent = joueur() ? { '3': 'Le tout petit chemin', '4': 'Le chemin du panda', '7': 'Le chemin du panda', '9': 'Les grandes missions' }[etat.age] : 'Le chemin des ' + etat.age + ' ans';
     if (nom === 'carnet') $('titre').textContent = 'Mon carnet de calligraphie';
     window.scrollTo(0, 0);
   }
@@ -623,6 +659,8 @@
   }
   function derouler(e) {
     var A = [], age = etat.age, neufs = e.neufs || [], rang = L.ETAPES[age].indexOf(e), connus = dejaAppris(age, e);
+    if (age === '3') return e.a.slice();
+    if (age === '9') return L.deroulerGrand(e, aRevoir);
     if (age === '4') {
       (e.gestes || []).forEach(function (g) { A.push({ t: 'geste', g: g, m: 'guide' }); });
       (e.gestes || []).forEach(function (g) { A.push({ t: 'geste', g: g, m: 'contour' }); });
@@ -648,10 +686,10 @@
   }
 
   /* ---------- le jeu ---------- */
-  var J = { e: null, liste: [], n: 0, jeton: 0, revision: false, retour: 'carte' };
+  var J = { e: null, liste: [], n: 0, jeton: 0, revision: false, retour: 'carte', fautes: 0, traces: 0, rates: 0 };
   function lance(e, liste, retour) {
-    J.e = e; J.liste = liste || derouler(e); J.n = 0; J.revision = !!liste; J.retour = retour || 'carte';
-    var ec = moi().encours;   // la page a été rechargée au milieu de cette étape : on la reprend là où elle en était
+    J.e = e; J.liste = liste || derouler(e); J.n = 0; J.revision = !!liste; J.retour = retour || 'carte'; J.traces = J.rates = 0;
+    var ec = moi().encours; if (typeof ec === 'string') try { ec = JSON.parse(ec); } catch (er) { ec = null; }   // la page a été rechargée au milieu de cette étape : on la reprend là où elle en était
     if (!liste && ec && ec.id === e.id && Array.isArray(ec.liste) && ec.n > 0 && ec.n < ec.liste.length && ec.liste.every(activiteSaine)) { J.liste = ec.liste; J.n = Math.floor(ec.n); }
     ecran('jeu'); $('titre').textContent = e.titre; T.mesure(); activite();
   }
@@ -661,6 +699,10 @@
     if (a.c != null && !connu(a.c)) return false;
     if ((a.t === 'trace' || a.t === 'ou' || a.t === 'sens' || a.t === 'pinyin' || a.t === 'compte' || a.t === 'ton') && !connu(a.c)) return false;
     if (a.t === 'trace' && ['guide', 'contour', 'demo', 'memoire'].indexOf(a.m) < 0) return false;
+    if (a.mot != null && !(typeof a.mot === 'string' && L.MOTS_GRANDS[a.mot])) return false;
+    if (a.t === 'lecon' || a.t === 'q') { var e9 = L.ETAPES['9'].filter(function (x) { return x.id === a.m; })[0]; if (!e9 || !(a.t === 'q' ? e9.q && e9.q[a.i] : e9.lecon)) return false; }
+    if (a.t === 'calcul' && !((a.s === 'lire' || a.s === 'ecrire') && /^(?!.*(.).*\1)[2-9]{2,3}$/.test(a.n))) return false;
+    if ((a.t === 'image' || a.t === 'pareil') && !(connu(a.c) && connu(a.autre) && a.c !== a.autre && (a.t === 'pareil' || L.CAR[a.c].img && L.CAR[a.autre].img))) return false;
     if (a.t === 'geste' && !(L.GESTES[a.g] && (a.m === 'guide' || a.m === 'contour'))) return false;
     if (a.t === 'regle' && !L.REGLES[a.r]) return false;
     if (a.t === 'mot' && !L.MOTS[a.m]) return false;
@@ -672,9 +714,9 @@
   function bulle(html, dit) { $('bulle').innerHTML = html; ditBulle = dit || [$('bulle').textContent]; if (dit !== false) parle(ditBulle); }
   function prete(oui) { var s = $('suivant'); s.disabled = !oui; s.classList.toggle('bat', !!oui); }
   function activite() {
-    annule(); T.quitte(); J.jeton++;
+    annule(); T.quitte(); J.jeton++; J.fautes = 0;
     var a = J.liste[J.n], p = $('perles');
-    if (!J.revision) { moi().encours = { id: J.e.id, n: J.n, liste: J.liste }; garde(); }
+    if (!J.revision) { moi().encours = JSON.stringify({ id: J.e.id, n: J.n, liste: J.liste }); garde(); }
     p.innerHTML = '<i style="width:' + Math.round(J.n / J.liste.length * 100) + '%"></i><b>' + (J.n + 1) + ' / ' + J.liste.length + '</b>';
     prete(false); humeur(''); $('fiche').innerHTML = ''; $('quiz').innerHTML = '';
     var trace = a.t === 'geste' || a.t === 'trace' || a.t === 'ton';
@@ -682,7 +724,10 @@
     $('jeu').setAttribute('data-act', a.t);
     ACT[a.t](a);
   }
-  function suite() { J.n++; if (J.n >= J.liste.length) finEtape(); else activite(); }
+  function suite() {
+    var a = J.liste[J.n]; if (QUESTIONS[a.t]) signale(!J.fautes, J.n);
+    J.n++; if (J.n >= J.liste.length) finEtape(); else activite();
+  }
   function bientot(ms) { var j = J.jeton; prete(true); plusTard(function () { if (j === J.jeton) suite(); }, ms); }
 
   function courbeTon(t) { return '<svg class="ton t' + t + '" viewBox="0 0 60 40" aria-hidden="true"><path d="' + ['', 'M6 10H54', 'M8 32 52 8', 'M6 12Q22 44 34 30T54 6', 'M8 8 52 34'][t] + '"/></svg>'; }
@@ -691,7 +736,7 @@
     var d = k.img ? '<div class="origine"><svg viewBox="0 0 100 100" aria-hidden="true">' + L.DESSINS[k.img] + '</svg><svg class="fleche" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 12h30M24 4l10 8-10 8" fill="none"/></svg>' + signe(k.c) + '</div>' : '';
     return '<div class="carte-mot">' + (cache ? '' : '<div class="mini">' + signe(k.c) + '</div>') +
       '<button type="button" class="ecoute" id="ecoute" aria-label="Écouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none"/></svg></button>' +
-      '<p class="lecture">' + pinyin(k.p, k.t) + (etat.age === '7' ? courbeTon(k.t) : '') + '</p><p class="sens">' + k.s + '</p>' +
+      '<p class="lecture">' + pinyin(k.p, k.t) + (!petit() && k.t ? courbeTon(k.t) : '') + '</p><p class="sens">' + k.s + '</p>' +
       '<p class="aide">Pas de voix chinoise. On dit à peu près « ' + k.aide + ' »</p></div>' +
       (cache ? '' : d + (k.o ? '<p class="histoire-signe">' + riche(k.o) + '</p>' : ''));
   }
@@ -711,7 +756,7 @@
     forme: ['Presque ! Regarde le pinceau, puis essaie encore.', 'Pas tout à fait. Regarde bien, tu vas y arriver.']
   };
   var BRAVOS = ['Bravo !', 'Très beau !', 'Quel coup de pinceau !', 'Magnifique !', 'Quel beau trait !'];
-  function fleche() { return etat.age === '4' && J.n < 2 ? ' Touche le bouton vert pour continuer.' : ''; }   // à 4 ans on ne lit pas « Suivant » : on le dit, au début
+  function fleche() { return etat.age === '3' || etat.age === '4' && J.n < 2 ? ' Touche le bouton vert pour continuer.' : ''; }   // à 4 ans on ne lit pas « Suivant » : on le dit, au début
   function unDe(a) { return a[Math.floor(Math.random() * a.length)]; }
   function refuse(type) {
     if (type === 'tape') { bulle('Pose le pinceau sur le point rouge, et glisse jusqu’au bout du trait.', false); return; }   // sans bruit : c'est souvent une main posée par mégarde
@@ -722,8 +767,8 @@
     geste: function (a) {
       var g = L.GESTES[a.g];
       $('fiche').innerHTML = '<div class="carte-mot"><p class="lecture"><span class="pinyin">' + g.p + '</span></p><p class="sens">' + g.fr + '</p></div>';
-      bulle(a.m === 'guide' ? g.dit + ' Regarde, puis suis le trait rouge.' : (etat.age === '4' ? 'Encore une fois : ' + g.fr + '.' : g.dit));
-      T.charge({ g: geoGeste(a.g), mode: a.m, age: etat.age, refus: refuse, fini: function () { SON.bravo(); humeur('content'); bulle(unDe(BRAVOS) + ' C’est ' + g.fr + '.' + fleche()); prete(true); } });
+      bulle(a.m === 'guide' ? g.dit + ' Regarde, puis suis le trait rouge.' : (petit() ? 'Encore une fois : ' + g.fr + '.' : g.dit));
+      T.charge({ g: geoGeste(a.g), mode: a.m, age: etat.age, refus: refuse, fini: function (erreurs, aides) { if (a.m === 'contour') { J.traces++; if (erreurs + aides) J.rates++; } SON.bravo(); humeur('content'); bulle(unDe(BRAVOS) + ' C’est ' + g.fr + '.' + fleche()); prete(true); } });
     },
     trace: function (a) {
       var k = L.CAR[a.c], memoire = a.m === 'memoire';
@@ -731,12 +776,13 @@
       if (a.m === 'guide') bulle('Voici <b>' + k.le + '</b>. Regarde le pinceau, puis suis le trait rouge.', ['Voici ' + k.le + '.', { zh: k.c }, 'Regarde le pinceau, puis suis le trait rouge.']);
       else if (a.m === 'contour') bulle((a.revu ? 'Tu te souviens ? ' : 'Encore une fois : ') + '<b>' + k.le + '</b>. Pars du point rouge.', [(a.revu ? 'Tu te souviens ? ' : 'Encore une fois : ') + k.le + '.', { zh: k.c }, 'Pars du point rouge.']);
       else if (a.m === 'demo') bulle('Voici <b>' + k.le + '</b> : ' + pinyin(k.p, k.t) + '. Regarde l’ordre des ' + k.n + ' trait' + (k.n > 1 ? 's' : '') + ', puis écris-le sans modèle.', ['Voici ' + k.le + '.', { zh: k.c }, 'Regarde l’ordre des traits, puis écris-le sans modèle.']);
-      else bulle((a.revu ? 'Le panda se demande si tu te souviens… ' : 'De mémoire ! ') + 'Écris <b>' + k.s + '</b>, ' + pinyin(k.p, k.t) + '.', [(a.revu ? 'Tu te souviens ? ' : 'De mémoire ! ') + 'Écris : ' + k.s + '.', { zh: k.c }]);
+      else bulle((a.revu ? 'Le panda se demande si tu te souviens… ' : 'De mémoire ! ') + (a.mot ? 'Pour écrire le mot « ' + L.MOTS_GRANDS[a.mot].s + ' » : ' : 'Écris ') + '<b>' + k.s + '</b>, ' + pinyin(k.p, k.t) + '.', [(a.revu ? 'Tu te souviens ? ' : 'De mémoire ! ') + (a.mot ? 'Pour écrire le mot : ' + L.MOTS_GRANDS[a.mot].s + ', trace : ' : 'Écris : ') + k.s + '.', { zh: k.c }]);
       T.charge({
         g: geo(a.c), mode: a.m, age: etat.age, demo: a.m === 'demo', refus: refuse,
         pose: function (i) { SON.trait(i); },
         fini: function (erreurs, aides, main) {
           SON.bravo(); humeur('content');
+          if (a.m === 'memoire' || a.m === 'contour') { J.traces++; if (erreurs + aides > k.n / 4) J.rates++; }
           note_(a.c, erreurs, aides + (a.m === 'guide' ? 1 : 0));   // un tracé tout guidé ne compte pas encore comme su
           moi().carnet[a.c] = { t: main, j: Date.now() }; garde();
           if (memoire) { $('fiche').innerHTML = ficheDe(k, false); brancheEcoute(k); }
@@ -756,12 +802,42 @@
         b.classList.add('non'); SON.doux(); bulle('Ça, c’est <b>' + L.CAR[c].le + '</b>. Cherche encore ' + k.le + '.', ['Ça, c’est ' + L.CAR[c].le + '. Cherche encore ' + k.le + '.']);
       });
     },
+    // 3 ans : « Où est la montagne ? », deux dessins, le caractère au-dessus
+    image: function (a) {
+      var k = L.CAR[a.c], x = L.CAR[a.autre];
+      bulle('En chinois, ' + k.le + ' s’écrit comme ça. Où est <b>' + k.le + '</b> ?', ['Où est ' + k.le + ' ? Touche la bonne image.', { zh: k.c }]);
+      $('quiz').innerHTML = '<div class="grand-signe">' + signe(a.c) + '</div><div class="tuiles images">' + melange([a.c, a.autre]).map(function (c) { return '<button type="button" class="tuile" data-c="' + c + '" aria-label="' + L.CAR[c].le + '"><svg viewBox="0 0 100 100" aria-hidden="true">' + L.DESSINS[L.CAR[c].img] + '</svg></button>'; }).join('') + '</div>';
+      deux(a, k, x, 'Touche l’autre image.');
+    },
+    // 3 ans : le même caractère que le grand
+    pareil: function (a) {
+      var k = L.CAR[a.c], x = L.CAR[a.autre];
+      bulle('Regarde le grand signe. Touche <b>le même</b>, en dessous.');
+      $('quiz').innerHTML = '<div class="grand-signe">' + signe(a.c) + '</div><div class="tuiles">' + melange([a.c, a.autre]).map(function (c) { return '<button type="button" class="tuile" data-c="' + c + '" aria-label="' + L.CAR[c].le + '">' + signe(c) + '</button>'; }).join('') + '</div>';
+      deux(a, k, x, 'Il n’est pas pareil que le grand. Touche l’autre.');
+    },
+    // les mots de la mission, à regarder et à écouter
+    lecon: function (a) {
+      var e = L.ETAPES['9'].filter(function (x) { return x.id === a.m; })[0];
+      bulle(texte(e.ditLecon) + (voix.zh ? ' Touche une carte pour l’écouter.' : ''), paroles(e.ditLecon));
+      $('quiz').innerHTML = '<div class="lecon' + (e.lecon.length > 6 ? ' serree' : '') + '">' + e.lecon.map(function (w, i) {
+        var m = Array.isArray(w) ? w[0] : w, x = entree(m), s = Array.isArray(w) ? w[1] : x.s;
+        return '<button type="button" class="tuile" data-i="' + i + '"><span class="signes">' + (e.cles ? signeCle(m) : signesDe(m)) + '</span>' + litPinyin(x.p) + '<small>' + colle(s) + '</small></button>';
+      }).join('') + '</div>';
+      Array.prototype.forEach.call($('quiz').querySelectorAll('.tuile'), function (b) {
+        b.addEventListener('click', function () { var w = e.lecon[+b.getAttribute('data-i')], m = Array.isArray(w) ? w[0] : w; SON.clic(); b.classList.add('vu'); parle([{ zh: m }, Array.isArray(w) ? w[1] : entree(m).s], true); });
+      });
+      prete(true);
+    },
+    q: function (a) { var q = L.question(a); if (q.o) compose(q); else choisis(q); },
+    calcul: function (a) { ACT.q(a); },
     sens: function (a) {
       var k = L.CAR[a.c], autres = [];
       melange(a.parmi).forEach(function (c) { var s = L.CAR[c].s; if (s !== k.s && autres.indexOf(s) < 0 && autres.length < 2) autres.push(s); });
       melange(L.CARACTERES).forEach(function (x) { if (x.s !== k.s && autres.indexOf(x.s) < 0 && autres.length < 2) autres.push(x.s); });
-      bulle('Que veut dire ce caractère ?');
-      $('quiz').innerHTML = '<div class="grand-signe">' + signe(a.c) + '</div><div class="reponses">' + melange([k.s].concat(autres)).map(function (s) { return '<button type="button" class="tuile mot" data-v="' + s + '">' + s + '</button>'; }).join('') + '</div>';
+      var choix = melange([k.s].concat(autres));
+      bulle('Que veut dire ce caractère ?', jeunot() ? ['Que veut dire ce caractère ? ' + choix.join(', ou ') + ' ?'] : null);
+      $('quiz').innerHTML = '<div class="grand-signe">' + signe(a.c) + '</div><div class="reponses">' + choix.map(function (s) { return '<button type="button" class="tuile mot" data-v="' + s + '">' + s + '</button>'; }).join('') + '</div>';
       tuiles(function (b) {
         if (b.getAttribute('data-v') === k.s) { b.classList.add('oui'); SON.bravo(); humeur('content'); bulle('Oui ! ' + signe(a.c, 'dans') + ' ' + pinyin(k.p, k.t) + ' veut dire <b>' + k.s + '</b>.', ['Oui !', { zh: a.c }, k.s]); return true; }
         b.classList.add('non'); SON.doux(); bulle('Pas celui-là. Regarde bien sa forme…');
@@ -809,7 +885,7 @@
     },
     relie: function (a) {
       var cs = a.cs, droite = melange(cs), choisi = null, faits = 0;
-      bulle('Relie chaque caractère à son sens : touche un caractère, puis un mot.');
+      bulle('Relie chaque caractère à son sens : touche un caractère, puis un mot.', jeunot() ? ['Relie chaque caractère à son sens : touche un caractère, puis un mot. De haut en bas, les mots sont : ' + droite.map(function (c) { return L.CAR[c].s; }).join(', ') + '.'] : null);
       $('quiz').innerHTML = '<div class="relie"><div class="col">' + cs.map(function (c) { return '<button type="button" class="tuile" data-c="' + c + '">' + signe(c) + '</button>'; }).join('') + '</div><div class="col">' +
         droite.map(function (c) { return '<button type="button" class="tuile mot" data-s="' + L.CAR[c].s + '">' + L.CAR[c].s + '</button>'; }).join('') + '</div></div>';
       Array.prototype.forEach.call($('quiz').querySelectorAll('.tuile'), function (b) {
@@ -823,7 +899,7 @@
             faits++; b.classList.add('oui', 'c' + faits); choisi.classList.remove('pris'); choisi.classList.add('oui', 'c' + faits); choisi = null; SON.trait(faits);
             bulle(signe(k.c, 'dans') + ' ' + pinyin(k.p, k.t) + ' : ' + k.s + '.', [{ zh: k.c }]);
             if (faits === cs.length) { SON.bravo(); humeur('content'); bientot(1500); }
-          } else { b.classList.add('non'); plusTard(function () { b.classList.remove('non'); }, 500); SON.doux(); bulle('Pas ensemble, ces deux-là. Essaie un autre mot.'); }
+          } else { J.fautes++; b.classList.add('non'); plusTard(function () { b.classList.remove('non'); }, 500); SON.doux(); bulle('Pas ensemble, ces deux-là. Essaie un autre mot.'); }
         });
       });
     },
@@ -853,7 +929,7 @@
       T.charge({
         ton: k.t, age: etat.age,
         refus: function (q) {
-          SON.doux(); humeur('pense');
+          if (q !== 0) J.fautes++; SON.doux(); humeur('pense');
           bulle(q === 0 ? 'Un grand geste, sur toute la feuille !' : q === -1 ? 'De gauche à droite, comme quand on lit.' : 'Ça, c’est le ton ' + L.TONS[q].nom + '. Regarde l’accent de ' + pinyin(k.p, k.t) + ' et suis le chemin rouge.');
         },
         fini: function () { SON.bravo(); humeur('content'); bulle('Oui ! ' + pinyin(k.p, k.t) + ' est au ton <b>' + L.TONS[k.t].nom + '</b>.', ['Oui !', { zh: k.c }]); prete(true); }
@@ -877,11 +953,82 @@
               bulle('<b>' + w.s + '</b> se dit <span class="pinyin">' + w.p + '</span>.' + (voix.zh ? '' : ' À peu près « ' + w.aide + ' ».') + (w.oral ? ' Deux tons creux de suite : le premier se met à monter, on entend <span class="pinyin">' + w.oral + '</span>.' : ''), [{ zh: a.m }, w.s]);
               if (w.oral) prete(true); else bientot(2600);   // cette remarque se lit : on laisse le temps
             }
-          } else { b.classList.add('non'); plusTard(function () { b.classList.remove('non'); }, 500); SON.doux(); bulle(signe(c, 'dans') + ' veut dire « ' + L.CAR[c].s + ' ». Il faut : ' + riche(w.de) + '.'); }
+          } else { J.fautes++; b.classList.add('non'); plusTard(function () { b.classList.remove('non'); }, 500); SON.doux(); bulle(signe(c, 'dans') + ' veut dire « ' + L.CAR[c].s + ' ». Il faut : ' + riche(w.de) + '.'); }
         });
       });
     }
   };
+  /* ---------- les questions des grandes missions (grands.js) ---------- */
+  function entree(w) { return L.CAR[w] || L.MOTS[w] || L.MOTS_GRANDS[w] || null; }
+  var HAN = /[\u4e00-\u9fff]/;
+  function colle(t) { return t.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }   // pas de « ? » seul au début d'une ligne
+  function litPinyin(p) { var n = Array.from(p.normalize('NFD')).filter(function (l) { return /[\u0300\u0301\u0304\u030c]/.test(l); }).length; return '<span class="pinyin' + (n === 1 && p.indexOf(' ') < 0 ? ' t' + tonDe(p) : '') + '">' + p + '</span>'; }
+  // un texte de grands.js : les caractères deviennent des dessins, {pinyin} prend la couleur de son ton, {1} à {4} dessinent un ton
+  function texte(t) { return riche(colle(t)).replace(/\{([^}]+)\}/g, function (_, p) { return /^[1-4]$/.test(p) ? courbeTon(+p) : litPinyin(p); }); }
+  // le même, à voix haute : les caractères en chinois (sans voix chinoise, leur prononciation approchée), le pinyin seulement s'il n'est pas déjà dit
+  function paroles(t) {
+    var suite = [];
+    t.replace(/([\u4e00-\u9fff]+)( \{[^}]+\})?|\{([^}]+)\}|([^{\u4e00-\u9fff]+)/g, function (_, z, x, p, f) {
+      if (p) { if (/^[1-4]$/.test(p)) return ''; var k = L.CARACTERES.concat(L.GRANDS).filter(function (c) { return c.p === p; })[0]; if (k) z = k.c; else f = sansTon(p); }
+      if (z) suite.push(voix.zh ? { zh: z } : Array.from(z).map(function (c) { return L.CAR[c].aide; }).join('-')); else if (/[a-zà-ÿ0-9]/i.test(f)) suite.push(f.replace(/→/g, ''));
+      return '';
+    });
+    if (voix.zh) return suite;
+    return [suite.join(' ')];
+  }
+  function signeCle(c) { var n = -1, t = window.HANZI_CLES && HANZI_CLES[c] || []; return signe(c, 'cle').replace(/<path /g, function () { n++; return t.indexOf(n) >= 0 ? '<path class="lui" ' : '<path '; }); }
+  function montrer(q) {
+    if (!q.m) return '';
+    var l = Array.from(q.m).length === 1 && HAN.test(q.m);
+    return (l ? '<div class="grand-signe">' + (q.cle ? signeCle(q.m) : signe(q.m)) + '</div>' : '<p class="phrase' + (q.m.length > 13 ? ' longue' : '') + '">' + q.m.split(' ').map(function (w) { return '<span class="signes' + (HAN.test(w) ? '' : /^[?,:]$/.test(w) && q.m.indexOf(' ? ') < 0 ? ' point' : ' trou') + '">' + riche(w) + '</span>'; }).join('') + '</p>') +
+      (q.lex ? '<p class="lexique">' + q.lex.split(' ').map(function (w) { var x = entree(w); return '<span>' + signesDe(w) + litPinyin(x.p) + '<i>' + x.s + '</i></span>'; }).join('') + '</p>' : '');
+  }
+  // le sens d'un signe ; dans une grande mission, celui que sa leçon lui donne (本 : « racine », mais ici « les livres »)
+  function sensIci(w) { var a = J.liste[J.n], e = L.ETAPES['9'].filter(function (x) { return x.id === a.m && !x.cles; })[0], p = e && (e.lecon || []).filter(function (x) { return x[0] === w && Array.isArray(x); })[0]; return p ? p[1] : entree(w).s; }
+  function sensDe(w) { var x = entree(w); return x ? signesDe(w).replace(/class="signe"/g, 'class="signe dans"') + ' ' + litPinyin(x.p) + ' : ' + colle('« ' + sensIci(w).replace(/[«»]\s?/g, '') + ' »') + '. ' : ''; }
+  function juste(q, html) { SON.bravo(); humeur('content'); bulle('Oui ! ' + (html || '') + texte(q.r), ['Oui !'].concat(paroles(q.r))); }
+  function choisis(q) {
+    var bon = q.c[0], dit = paroles(q.d), signes = q.c.every(function (c) { return /^[\u4e00-\u9fff ]+$/.test(c); }), un = signes && q.c.every(function (c) { return c.length === 1; }), choix = melange(q.c);
+    if (jeunot() && !signes) dit = dit.concat(choix.map(function (c, i) { return paroles((i ? 'Ou : ' : '') + c); }).reduce(function (x, y) { return x.concat(y, '.'); }, []).filter(function (x) { return x !== '.'; }));   // celui qui ne lit pas entend aussi les réponses
+    bulle(texte(q.d), dit);
+    $('quiz').innerHTML = montrer(q) + '<div class="' + (un ? 'tuiles' : 'reponses') + (q.m ? '' : ' seules') + '">' + choix.map(function (c, i) {
+      return '<button type="button" class="tuile' + (un ? '' : ' mot') + '" data-i="' + q.c.indexOf(c) + '"' + (signes ? ' aria-label="Réponse ' + (i + 1) + '"' : '') + '>' + (signes ? c.split(' ').map(function (w) { return '<span class="signes">' + signesDe(w) + '</span>'; }).join('') : '<span>' + texte(c) + '</span>') + '</button>';
+    }).join('') + '</div>';
+    tuiles(function (b) {
+      var c = q.c[+b.getAttribute('data-i')];
+      if (c === bon) { b.classList.add('oui'); juste(q); return 'attends'; }
+      b.classList.add('non'); SON.doux(); humeur('pense');
+      bulle((signes && c.indexOf(' ') < 0 ? sensDe(c) : '') + texte(q.a), paroles(q.a));
+    });
+  }
+  function compose(q) {
+    var reste = q.o.slice(), pose = 0;
+    bulle(texte(q.d), paroles(q.d));
+    $('quiz').innerHTML = '<div class="cases' + (q.o.length > 3 ? ' longues' : '') + '">' + q.o.map(function () { return '<i class="case"></i>'; }).join('') + '</div><div class="tuiles petites">' + melange(q.o.concat(q.l)).map(function (w) {
+      return '<button type="button" class="tuile" data-w="' + w + '"><span class="signes">' + signesDe(w) + '</span><small>' + colle(sensIci(w)) + '</small></button>'; }).join('') + '</div>';
+    var cases = $('quiz').querySelectorAll('.case');
+    Array.prototype.forEach.call($('quiz').querySelectorAll('.tuile'), function (b) {
+      b.addEventListener('click', function () {
+        if (b.classList.contains('pose') || !reste.length) return;
+        var w = b.getAttribute('data-w'), ou = q.libre ? reste.indexOf(w) : reste[0] === w ? 0 : -1;
+        if (ou >= 0) {
+          cases[pose].innerHTML = '<span class="signes">' + signesDe(w) + '</span>'; cases[pose].classList.add('pleine'); b.classList.add('pose'); SON.trait(pose); pose++; reste.splice(ou, 1);
+          if (reste.length) return;
+          if (q.res) cases[0].parentNode.insertAdjacentHTML('beforeend', '<b class="egale">=</b><i class="case pleine">' + signe(q.res) + '</i>');
+          juste(q); prete(true); return;
+        }
+        J.fautes++; b.classList.add('non'); plusTard(function () { b.classList.remove('non'); }, 500); SON.doux(); humeur('pense');
+        bulle((reste.indexOf(w) >= 0 ? signesDe(w).replace(/class="signe"/g, 'class="signe dans"') + ' viendra après. ' : sensDe(w)) + texte(q.a), paroles((reste.indexOf(w) >= 0 ? w + ' viendra après. ' : '') + q.a));
+      });
+    });
+  }
+  // deux réponses seulement, pour les plus petits
+  function deux(a, k, x, aide) {
+    tuiles(function (b) {
+      if (b.getAttribute('data-c') === a.c) { b.classList.add('oui'); SON.bravo(); humeur('content'); bulle('Oui ! C’est <b>' + k.le + '</b>.', ['Oui ! C’est ' + k.le + '.', { zh: a.c }]); return true; }
+      b.classList.add('non'); SON.doux(); humeur('pense'); bulle('Ça, c’est <b>' + x.le + '</b>. ' + aide, ['Ça, c’est ' + x.le + '. ' + aide]);
+    }, 2600);
+  }
   // les tuiles d'un quiz : quand(b) rend vrai si c'est gagné (on avance alors tout seul), 'attends' pour laisser lire
   function tuiles(quand, delai) {
     var fini = false;
@@ -889,7 +1036,7 @@
       b.addEventListener('click', function () {
         if (fini || b.classList.contains('non')) return;
         var r = quand(b);
-        if (r) { fini = true; if (r === 'attends') prete(true); else bientot(delai || 1700); }
+        if (r) { fini = true; if (r === 'attends') prete(true); else bientot(delai || 1700); } else J.fautes++;
       });
     });
   }
@@ -919,11 +1066,12 @@
   /* ---------- la fin d'une étape ---------- */
   function finEtape() {
     var S = moi(), e = J.e, premiere = !J.revision && !S.faites[e.id], adresse = '';
+    if (J.traces) signale(J.rates * 3 <= J.traces, 'traces');   // avant la sauvegarde : le moteur sait alors que ce jeu dit lui-même ses résultats
     S.tour++;
     if (!J.revision) { S.faites[e.id] = (S.faites[e.id] || 0) + 1; delete S.encours; }
     garde();
     // un paquet de cartes, une seule fois par étape réussie ; le jeu marche sans ce fichier
-    if (premiere && window.Paquet && typeof window.Paquet.donner === 'function') { try { adresse = window.Paquet.donner(etat.age, 'pinceau-panda-' + etat.age + '-' + e.id) || ''; } catch (er) { } }
+    if (premiere && window.Paquet && typeof window.Paquet.donner === 'function') { try { adresse = window.Paquet.donner(petit() ? '4' : '7', 'pinceau-panda-' + etat.age + '-' + e.id) || ''; } catch (er) { } }
     ecran('fin'); $('titre').textContent = e.titre;
     $('finSur').textContent = J.revision ? 'Révision terminée' : 'Étape réussie';
     $('finTitre').textContent = e.titre;
@@ -936,17 +1084,18 @@
       if (L.CAR[c] && (e.neufs || e.revus)) d.insertAdjacentHTML('beforeend', '<span class="pinyin t' + L.CAR[c].t + '">' + L.CAR[c].p + '</span>');
       box.appendChild(d);
     });
-    $('finMots').innerHTML = (e.mots || []).map(function (w) { return '<span>' + signesDe(w) + '<i>' + L.MOTS[w].s + '</i></span>'; }).join('');
+    $('finMots').innerHTML = (e.mots || []).map(function (w) { return '<span>' + signesDe(w) + '<i>' + entree(w).s + '</i></span>'; }).join('');
     $('tamponSigne').innerHTML = '<g transform="translate(18 18) scale(.082)"><g transform="translate(0 900) scale(1 -1)">' + H[e.signe].strokes.map(function (s) { return '<path d="' + s + '"/>'; }).join('') + '</g></g>';
     var t = $('tampon'); t.classList.remove('tape'); void t.getBoundingClientRect(); t.classList.add('tape');
     var c = $('cadeau'); c.hidden = !adresse; if (adresse) c.href = adresse;
     $('range').hidden = !Object.keys(S.carnet).length;
     var E = L.ETAPES[etat.age], suiv = E[E.indexOf(e) + 1];
-    $('etapeSuivante').textContent = J.revision ? 'Retour au chemin' : suiv ? 'L’étape suivante' : 'Retour au chemin';
-    $('etapeSuivante').onclick = function () { SON.clic(); if (!J.revision && suiv) lance(suiv); else versCarte(); };
+    var bout = !J.revision && !suiv && joueur() ? etat.age === '3' && toutFait('3') ? '4' : etat.age === '7' && toutFait('7') ? '9' : '' : '';   // la série est finie : la suivante s'ouvre
+    $('etapeSuivante').textContent = J.revision ? 'Retour au chemin' : suiv ? 'L’étape suivante' : bout ? 'La suite du chemin' : 'Retour au chemin';
+    $('etapeSuivante').onclick = function () { SON.clic(); if (!J.revision && suiv) lance(suiv); else { if (bout) { etat.age = bout; garde(); } versCarte(); } };
     $('pandaFin').className = 'panda content';
     SON.fete(); plusTard(SON.pose, 620);
-    parle([J.revision ? 'Révision terminée. Bravo !' : 'Bravo ! Étape réussie.' + (adresse ? ' Tu as gagné un paquet de cartes.' : '') + (etat.age === '4' ? ' Pour continuer, touche le bouton rouge.' : '')]);
+    parle([J.revision ? 'Révision terminée. Bravo !' : 'Bravo ! Étape réussie.' + (adresse ? ' Tu as gagné un paquet de cartes.' : '') + (petit() || jeunot() ? ' Pour continuer, touche le bouton rouge.' : '')]);
     petales();
   }
   function petales() {
@@ -963,9 +1112,16 @@
   /* ---------- le chemin des étapes ---------- */
   var ditCarte = '';
   $('reecouter').addEventListener('click', function () { audio(); parle(document.body.getAttribute('data-ecran') === 'jeu' ? ditBulle : [ditCarte], true); });
+  // avec un joueur, l'accueil annonce la série qui l'attend vraiment
+  function annonce() {
+    if (!joueur()) return;
+    document.querySelector('.age[data-age="4"] span').textContent = petites() ? 'Des petits traits et des images' : 'Les gestes du pinceau et les premiers caractères';
+    document.querySelector('.age[data-age="7"] span').textContent = grandes() ? 'Douze grandes missions : clés, mots, tons et phrases' : '60 caractères, les tons, le pinyin et des mots';
+  }
   function versCarte() {
     var S = moi(), E = L.ETAPES[etat.age], ch = $('chemin'), prochaine = -1;
-    E.forEach(function (e, i) { if (prochaine < 0 && !S.faites[e.id]) prochaine = i; });
+    var debut = avance();   // le panda attend à la première étape pas encore faite, à partir de celles qui conviennent au joueur
+    E.map(function (e, i) { return (i + debut) % E.length; }).forEach(function (i) { if (prochaine < 0 && !S.faites[E[i].id]) prochaine = i; });
     ch.innerHTML = E.map(function (e, i) {
       return '<button type="button" class="etape' + (S.faites[e.id] ? ' faite' : '') + (i === prochaine ? ' ici' : '') + '" data-i="' + i + '" style="animation-delay:' + (i * 0.04) + 's">' +
         '<span class="rond-encre"><svg class="enso" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8C24 8 8 28 8 50s18 42 42 42s42-16 42-42c0-18-10-32-24-38" fill="none"/></svg>' + signe(e.signe) + '</span>' +
@@ -977,21 +1133,24 @@
     $('nbCarnet').textContent = nb ? '(' + nb + ')' : '';
     $('versRevision').hidden = Object.keys(S.srs).length < 3;
     ecran('carte');
-    if (etat.age === '4') parle([ditCarte = prochaine < 0 ? 'Choisis une étape.' : 'Touche l’image où le panda t’attend.']);
+    var autre = autreSerie(), ba = $('autreChemin'); ba.hidden = !autre;
+    if (autre) { ba.textContent = autre[1]; ba.onclick = function () { SON.clic(); etat.age = autre[0]; garde(); versCarte(); }; }
+    ditCarte = prochaine < 0 ? 'Choisis une étape.' : petit() ? 'Touche l’image où le panda t’attend.' : 'Choisis une étape. Le panda t’attend devant celle-ci : ' + E[prochaine].titre + '.';
+    if (petit() || jeunot()) parle([ditCarte]);
   }
   $('versCarnet').addEventListener('click', function () { SON.clic(); versCarnet(); });
   $('versRevision').addEventListener('click', function () { SON.clic(); revision(); });
   // « Le panda choisit » : les caractères les plus en retard ou les moins bien sus
   function revision() {
-    var cs = aRevoir(5, []), A = cs.map(function (c) { return { t: 'trace', c: c, m: etat.age === '4' ? 'contour' : 'memoire', revu: true }; });
-    if (etat.age === '7' && cs.length >= 3) A.splice(2, 0, { t: 'relie', cs: melange(cs).slice(0, 4) });
-    if (etat.age === '4' && cs.length >= 3) A.push({ t: 'ou', c: cs[0], parmi: cs });
+    var cs = aRevoir(5, []), A = cs.map(function (c) { return { t: 'trace', c: c, m: petit() ? 'contour' : 'memoire', revu: true }; });
+    if (!petit() && cs.length >= 3) A.splice(2, 0, { t: 'relie', cs: melange(cs).slice(0, 4) });
+    if (petit() && cs.length >= 3) A.push({ t: 'ou', c: cs[0], parmi: cs });
     lance({ id: 'revision', titre: 'Le panda choisit', signe: cs[0], revus: cs }, A);
   }
 
   /* ---------- le carnet de calligraphie ---------- */
   function versCarnet() {
-    var S = moi(), f = $('feuillets'), cs = L.CARACTERES.filter(function (k) { return S.carnet[k.c]; });
+    var S = moi(), f = $('feuillets'), cs = L.CARACTERES.concat(L.GRANDS).filter(function (k) { return S.carnet[k.c]; });
     f.innerHTML = ''; $('carnetVide').hidden = !!cs.length;
     cs.forEach(function (k) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'feuillet'; b.setAttribute('data-c', k.c);
@@ -1009,7 +1168,7 @@
       '<p><button type="button" class="gros" id="retrace">Le retracer</button></p>');
     dessineMain($('maMain'), moi().carnet[k.c].t, 150);
     $('retrace').addEventListener('click', function () {
-      ferme(); lance({ id: 'carnet', titre: 'Mon carnet', signe: k.c, revus: [k.c] }, [{ t: 'trace', c: k.c, m: etat.age === '4' ? 'contour' : 'memoire', revu: true }], 'carnet');
+      ferme(); lance({ id: 'carnet', titre: 'Mon carnet', signe: k.c, revus: [k.c] }, [{ t: 'trace', c: k.c, m: petit() ? 'contour' : 'memoire', revu: true }], 'carnet');
     });
   }
 
@@ -1027,7 +1186,7 @@
     ouvre('Réglages', zh + fr +
       '<p><button type="button" class="gros clair" id="essaiVoix">Essayer la voix</button></p>' +
       '<label class="coche"><input type="checkbox" id="lireConsignes"' + (lit() ? ' checked' : '') + '> Lire les consignes à voix haute</label>' +
-      (etat.age ? '<p><button type="button" class="gros clair" id="changeAge">Changer d’âge</button></p><p><button type="button" class="lien" id="oublie">Effacer le chemin et le carnet des ' + etat.age + ' ans</button></p>' : '') +
+      (etat.age ? '<p><button type="button" class="gros clair" id="changeAge">' + (joueur() ? 'Accueil' : 'Changer d’âge') + '</button></p><p><button type="button" class="lien" id="oublie">' + (joueur() ? 'Effacer ce chemin et son carnet' : 'Effacer le chemin et le carnet des ' + etat.age + ' ans') + '</button></p>' : '') +
       '<p class="petit">Tracés et ordre des traits : hanzi-writer-data (David Chanin), d’après Make Me a Hanzi et les polices Arphic, sous Arphic Public License. <a href="donnees/SOURCE.md">Source et licence</a>.</p>');
     $('essaiVoix').addEventListener('click', function () { audio(); SON.bravo(); parle(['Bonjour ! En chinois, on dit :', { zh: '你好' }, voix.zh ? null : 'Mais je n’ai pas de voix chinoise ici.'], true); });
     $('lireConsignes').addEventListener('change', function () { etat.lire = this.checked; garde(); if (!this.checked) tais(); });
@@ -1050,7 +1209,7 @@
     if (e === 'jeu' && J.retour === 'carnet') versCarnet(); else if (e === 'carte') ecran('accueil'); else versCarte();
   });
   Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) {
-    b.addEventListener('click', function () { etat.age = b.getAttribute('data-age'); etat.lire = null; garde(); audio(); SON.clic(); chercheVoix(); versCarte(); if (etat.age !== '4') parle(['Choisis une étape.']); });
+    b.addEventListener('click', function () { etat.age = choisirSerie(b.getAttribute('data-age')); etat.lire = null; garde(); audio(); SON.clic(); chercheVoix(); versCarte(); if (!petit() && !jeunot()) parle(['Choisis une étape.']); });
   });
 
   /* ---------- départ ---------- */

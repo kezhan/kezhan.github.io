@@ -1,4 +1,5 @@
 /* La machine à remonter le temps : six époques à visiter, pour les enfants de 4 et 7 ans.
+ * Avec un joueur, la machine suit son niveau (Joueurs.difficulte) : petites missions à 3 ans (petits.js), grandes missions de 9 à 12 ans (grands.js).
  * Rien n'est envoyé nulle part : la progression et le carnet restent dans localStorage. */
 (function () {
   'use strict';
@@ -13,14 +14,14 @@
 
   /* ---------- Mémoire ---------- */
   const CLE = 'jeu-histoire-v1';
-  const memo = { muet: false, fait: { 4: {}, 7: {} }, tampons: { 4: {}, 7: {} } };
+  const memo = { muet: false, fait: { 3: {}, 4: {}, 7: {}, 9: {} }, tampons: { 3: {}, 4: {}, 7: {}, 9: {} } };
   // On ne garde de la sauvegarde que ce qui a un sens : des missions et des époques qui existent, notées 1.
   // Une sauvegarde abîmée (autre chose que du JSON, valeurs absurdes) ou un localStorage interdit : on joue sans mémoire.
   try {
     const lu = JSON.parse(localStorage.getItem(CLE) || '{}');
     if (lu && typeof lu === 'object' && !Array.isArray(lu)) {
       memo.muet = lu.muet === true;
-      ['4', '7'].forEach(a => {
+      ['3', '4', '7', '9'].forEach(a => {
         const f = lu.fait && lu.fait[a], t = lu.tampons && lu.tampons[a];
         if (f && typeof f === 'object' && !Array.isArray(f)) H.MISSIONS[a].forEach(m => { if (f[m.id] === 1 || f[m.id] === true) memo.fait[a][m.id] = 1; });
         if (t && typeof t === 'object' && !Array.isArray(t)) EP.forEach(e => { if (t[e.id] === 1 || t[e.id] === true) memo.tampons[a][e.id] = 1; });
@@ -33,7 +34,37 @@
   const deEp = id => missions().filter(m => m.ep === id);
   const estFait = m => !!memo.fait[age][m.id];
   const epFinie = id => deEp(id).every(estFait);
-  const epOuverte = i => i === 0 || epFinie(EP[i - 1].id);
+
+  /* ---------- Le niveau du joueur (voir « le niveau » dans joueurs.js) ----------
+   * Quatre séries : 3 et 9 ne s'ouvrent qu'avec un joueur, derrière les deux portes habituelles. Sans joueur, rien de tout cela ne sert. */
+  const JR = window.Joueurs, SERIES = ['3', '4', '7', '9'];
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  const cran = () => joueur() ? JR.difficulte() : 0;
+  const petit = () => age === '3' || age === '4';   // on ne lit pas encore : tout est dit, et la suite vient seule
+  const jeune = () => { const j = joueur(); return !!j && +j.age < 6; };   // un bon niveau, mais pas encore l'âge de lire
+  const parlant = () => petit() || jeune();
+  const finie = a => H.MISSIONS[a].every(m => memo.fait[a][m.id]);
+  const grands = () => !!joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && Object.keys(memo.fait[9]).length > 0);
+  const choisirPorte = porte => !joueur() ? porte : porte === '4' && cran() < 4 && !finie('3') ? '3' : porte === '7' && grands() ? '9' : porte;
+  const serieConseillee = () => choisirPorte(document.documentElement.getAttribute('data-palier') || (cran() < 6 ? '4' : '7'));
+  // Combien de missions sont ouvertes d'avance. Le moteur garde un seul compte par porte : les deux séries d'une même porte forment donc une seule échelle.
+  const ouvertes = {};
+  function avance() {
+    if (!joueur()) return 0;
+    const porte = petit() ? '4' : '7', avant = age === '9' ? H.AGES[7].length : age === '4' ? H.AGES[3].length : 0;
+    if (document.documentElement.getAttribute('data-palier') === porte) ouvertes[porte] = JR.avance(petit() ? H.AGES[3].concat(H.AGES[4]) : H.AGES[7].concat(H.AGES[9]));
+    return Math.max(0, Math.min(missions().length, (ouvertes[porte] || 0) - avant));
+  }
+  const libre = m => { const ms = missions(), i = ms.indexOf(m); return i <= avance() || estFait(m) || estFait(ms[i - 1]); };
+  const epOuverte = i => joueur() ? deEp(EP[i].id).some(libre) : i === 0 || epFinie(EP[i - 1].id);
+  // la mission proposée : la première à faire, à partir de celles qui conviennent au joueur
+  function proposee() { const ms = missions(), n = avance(); return ms.slice(n).concat(ms.slice(0, n)).find(m => !estFait(m)); }
+  // Une question, un seul avis au moteur : faux dès la première erreur, vrai si elle est réussie du premier coup ; jamais pour une mission déjà réussie.
+  const juges = {};
+  function juge(ok, quoi) {
+    if (!joueur() || !enCours || estFait(enCours)) return; const k = age + '/' + enCours.id + '/' + quoi;
+    if (!juges[k]) { juges[k] = 1; JR.resultat(ok); }
+  }
 
   /* ---------- Minuteries : tout s'arrête quand on change d'écran ---------- */
   let minuteries = [];
@@ -71,10 +102,26 @@
   let voix = null;
   const chercherVoix = () => { try { const v = speechSynthesis.getVoices(); voix = v.find(z => /^fr[-_]FR/i.test(z.lang)) || v.find(z => /^fr/i.test(z.lang)) || null; } catch (e) { /* pas de synthèse */ } };
   if ('speechSynthesis' in window) { chercherVoix(); try { speechSynthesis.addEventListener('voiceschanged', chercherVoix); } catch (e) { /* rien */ } }
-  const taire = () => { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } };
+  // ce qui s'écrit n'est pas toujours ce qui se dit : « XV<sup>e</sup> siècle avant J.-C. »
+  const rang = t => t.split('').reduce((n, c, i, l) => { const V = { I: 1, V: 5, X: 10 }; return n + (V[c] < V[l[i + 1]] ? -V[c] : V[c]); }, 0);
+  const oral = t => t.replace(/\b([IVX]+)<sup>(er|e)<\/sup>/g, (x, n, e) => rang(n) + e).replace(/<br>/g, ', ').replace(/<\/(td|th|p)>/g, '. ').replace(/<[^>]+>/g, '').replace(/avant\u00a0J\.-C\.|avant J\.-C\./g, 'avant Jésus-Christ').replace(/après J\.-C\./g, 'après Jésus-Christ').replace(/\u2212/g, ' moins ').replace(/[«»]/g, ' ');
+  let tour = 0;
+  const taire = () => { tour++; $$('.lue').forEach(e => e.classList.remove('lue')); try { speechSynthesis.cancel(); } catch (e) { /* rien */ } };
   function dire(texte) {
     if (memo.muet || !('speechSynthesis' in window) || !texte) return;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texte.replace(/<[^>]+>/g, '')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = age === '4' ? .88 : .96; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) { /* rien */ }
+    taire(); parler(texte);
+  }
+  function parler(texte, fin) {
+    try { const u = new SpeechSynthesisUtterance(oral(texte)); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = petit() ? .88 : .96; u.pitch = 1.1; if (fin) u.onend = fin; speechSynthesis.speak(u); } catch (e) { /* rien */ }
+  }
+  // Plusieurs phrases à la suite ; chaque réponse s'éclaire pendant qu'on la lit. liste : [{ t: texte, e: élément ou rien }]
+  function direSuite(liste) {
+    if (memo.muet || !('speechSynthesis' in window)) return;
+    taire(); const ici = tour; let i = 0;
+    (function suite() {
+      if (ici !== tour) return; if (i) { const a = liste[i - 1].e; if (a) a.classList.remove('lue'); }
+      const x = liste[i++]; if (!x) return; if (x.e) x.e.classList.add('lue'); parler(x.t, suite);
+    })();
   }
   const duree = texte => 1500 + texte.length * 72;   // le temps de dire (ou de lire) une phrase
 
@@ -132,13 +179,17 @@
 
   /* ---------- Les écrans ---------- */
   let ecran = 'accueil', enCours = null, epAffichee = '';
+  let choixDits = [];   // les réponses proposées, à lire après la question
   let question = '';   // la question de l'étape en cours, quand elle s'ajoute à la consigne : elle est dite à voix haute, elle aussi
   const parole = () => { const c = enCours.dit || enCours.consigne; return question ? c + ' ' + question : c; };
+  const direTout = () => direSuite([{ t: parole() }].concat(choixDits));
+  // une nouvelle question, avec ses boutons : gardée pour le bouton « écouter », et dite tout de suite à qui ne lit pas encore
+  function poserQuestion(q, choix, premiere) { if (!joueur()) return; question = q; choixDits = choix; if (!premiere && parlant()) direSuite([{ t: q }].concat(choix)); }
   function montrer(nom) {
-    ecran = nom; document.body.dataset.ecran = nom; document.body.dataset.age = age;
+    ecran = nom; document.body.dataset.ecran = nom; document.body.dataset.age = petit() ? '4' : age === '9' ? '7' : age; document.body.dataset.serie = age;
     ['accueil', 'machine', 'jeu'].forEach(e => { $('#' + e).hidden = e !== nom; });
     $('#lien-jeux').hidden = nom === 'jeu'; $('#btn-machine').hidden = nom !== 'jeu';
-    $('#btn-age').hidden = nom !== 'machine'; $('#btn-carnet').hidden = nom === 'accueil'; $('#reecouter').hidden = nom !== 'machine' || age !== '4' || !window.speechSynthesis;
+    $('#btn-age').hidden = nom !== 'machine'; $('#btn-carnet').hidden = nom === 'accueil'; $('#reecouter').hidden = nom !== 'machine' || !parlant() || !window.speechSynthesis;
     if (nom !== 'jeu') { $('#barre-centre').textContent = ''; document.body.dataset.ep = ''; }
     if (nom === 'jeu') ajuster();
   }
@@ -147,7 +198,17 @@
   const couvrir = () => document.body.classList.toggle('couvert', !$('#fin').hidden || !$('#carnet').hidden || !$('#voyage').hidden);
 
   function accueil() { toutArreter(); enCours = null; montrer('accueil'); }
-  function choisirAge(a) { age = a; $('#btn-age').innerHTML = '<b>' + a + '</b> ans'; majCarnet(); machine(true); }
+  const MAISON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7M6.500 10v9.500h11V10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function choisirAge(a) {
+    age = a; const b = $('#btn-age'), j = joueur(); b.innerHTML = j ? MAISON : '<b>' + a + '</b> ans'; b.setAttribute('aria-label', j ? 'Retour à l’accueil' : 'Changer d’âge');
+    majCarnet(); machine(true);
+  }
+  // les deux boutons discrets : la série d'avant, toujours ; celle d'après, quand elle convient ou quand celle-ci est finie
+  function majSeries() {
+    const i = SERIES.indexOf(age), j = joueur(), avant = $('#serie-avant'), apres = $('#serie-apres');
+    avant.hidden = !j || i < 1; apres.hidden = !j || i > 2 || !(i === 0 || finie(age) || SERIES.indexOf(serieConseillee()) > i); $('#series').hidden = avant.hidden && apres.hidden;
+    avant.onclick = () => { sons.clic(); choisirAge(SERIES[i - 1]); }; apres.onclick = () => { sons.clic(); choisirAge(SERIES[i + 1]); };
+  }
 
   /* ---------- Le tableau de bord de la machine ---------- */
   let epoquesPretes = false;
@@ -160,17 +221,17 @@
   let ditMachine = '';
   $('#reecouter').onclick = () => { sons.clic(); dire(ditMachine); };
   function machine(parle) {
-    toutArreter(); enCours = null; preparerEpoques(); montrer('machine'); couvrir();
+    toutArreter(); enCours = null; preparerEpoques(); montrer('machine'); majSeries(); couvrir(); const j = joueur(), offre = j && proposee();
     const tout = EP.every(e => epFinie(e.id));
     $('#titre-machine').textContent = tout ? 'Tu as visité toutes les époques\u00a0!' : 'Où allons-nous\u00a0?';
     EP.forEach((e, i) => {
-      const ms = deEp(e.id), ouverte = epOuverte(i), finie = epFinie(e.id), prochaine = ms.find(m => !estFait(m)), el = $('.epoque[data-ep="' + e.id + '"]');
-      el.className = 'epoque' + (ouverte ? '' : ' fermee') + (finie ? ' finie' : '') + (ouverte && !finie ? ' active' : '');
+      const ms = deEp(e.id), ouverte = epOuverte(i), finie = epFinie(e.id), prochaine = j ? offre : ms.find(m => !estFait(m)), el = $('.epoque[data-ep="' + e.id + '"]');
+      el.className = 'epoque' + (ouverte ? '' : ' fermee') + (finie ? ' finie' : '') + (ouverte && !finie && (!j || ms.indexOf(offre) >= 0) ? ' active' : '');
       $('.epoque-bouton', el).setAttribute('aria-label', e.nom + ', ' + e.quand + (ouverte ? '' : ' (pas encore ouverte)'));
       $('.verrou', el).hidden = ouverte; $('.tampon-mini', el).hidden = !finie;
-      $('.pastilles', el).innerHTML = ms.map((m, k) => { const libre = ouverte && (k === 0 || estFait(ms[k - 1])); return '<button class="pastille' + (estFait(m) ? ' faite' : '') + (m === prochaine && ouverte ? ' prochaine' : '') + '" data-mission="' + m.id + '"' + (libre ? '' : ' disabled') + ' aria-label="Mission ' + (k + 1) + '\u00a0: ' + m.titre + (estFait(m) ? ' (réussie)' : '') + '">' + (estFait(m) ? '<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' : (k + 1)) + '</button>'; }).join('');
+      $('.pastilles', el).innerHTML = ms.map((m, k) => { const ok = j ? libre(m) : ouverte && (k === 0 || estFait(ms[k - 1])); return '<button class="pastille' + (estFait(m) ? ' faite' : '') + (m === prochaine && ouverte ? ' prochaine' : '') + '" data-mission="' + m.id + '"' + (ok ? '' : ' disabled') + ' aria-label="Mission ' + (k + 1) + '\u00a0: ' + m.titre + (estFait(m) ? ' (réussie)' : '') + '">' + (estFait(m) ? '<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' : (k + 1)) + '</button>'; }).join('');
     });
-    if (parle && age === '4') plusTard(() => dire(ditMachine = tout ? 'Tu as visité toutes les époques\u00a0! Tu peux rejouer.' : 'Où allons-nous\u00a0? Touche une époque.'), 300);
+    if (parle && parlant()) plusTard(() => dire(ditMachine = tout ? 'Tu as visité toutes les époques\u00a0! Tu peux rejouer.' : 'Où allons-nous\u00a0? Touche une époque.' + (j ? ' Celle qui brille, c’est\u00a0: ' + epDe(offre.ep).nom + '.' : '')), 300);
   }
   $('#epoques').addEventListener('click', e => {
     const p = e.target.closest('.pastille'), b = e.target.closest('.epoque-bouton');
@@ -178,10 +239,10 @@
     if (!b) return;
     const i = EP.findIndex(z => z.id === b.dataset.ep), ep = EP[i];
     // époque fermée : on nomme la première époque à finir, celle que l'enfant peut jouer
-    if (!epOuverte(i)) { sons.oups(); const t = 'Pour aller plus loin, termine d’abord\u00a0: ' + (EP.find(e => !epFinie(e.id)) || EP[i - 1]).nom + '.'; bulleMachine(t); return; }
-    sons.clic(); const ms = deEp(ep.id); partir(ms.find(m => !estFait(m)) || ms[0]);
+    if (!epOuverte(i)) { sons.oups(); const t = 'Pour aller plus loin, termine d’abord\u00a0: ' + (joueur() ? epDe(proposee().ep) : EP.find(e => !epFinie(e.id)) || EP[i - 1]).nom + '.'; bulleMachine(t); return; }
+    sons.clic(); const ms = deEp(ep.id), offre = joueur() && proposee(); partir(ms.indexOf(offre) >= 0 ? offre : ms.find(m => !estFait(m)) || ms[0]);
   });
-  function bulleMachine(t) { const b = $('#bulle-machine'); b.innerHTML = '<span class="aide-tete">' + D.mascotte() + '</span><p>' + t + '</p>'; b.hidden = false; b.classList.remove('visible'); void b.offsetWidth; b.classList.add('visible'); if (age === '4') dire(t); plusTard(() => { b.hidden = true; }, duree(t) + 1200); }
+  function bulleMachine(t) { const b = $('#bulle-machine'); b.innerHTML = '<span class="aide-tete">' + D.mascotte() + '</span><p>' + t + '</p>'; b.hidden = false; b.classList.remove('visible'); void b.offsetWidth; b.classList.add('visible'); if (parlant()) dire(t); plusTard(() => { b.hidden = true; }, duree(t) + 1200); }
 
   /* ---------- Le voyage dans le temps ---------- */
   let voyageN = 0;
@@ -199,7 +260,7 @@
     })(t0);
     // minuteries à part : lancer() arrête toutes les autres
     setTimeout(() => { if (n !== voyageN) return; $('#fin').hidden = true; puis(); v.classList.add('arrive'); }, T * .8);
-    setTimeout(() => { if (n !== voyageN) return; v.hidden = true; Vortex.arreter(); couvrir(); if (age === '4' && enCours) dire(parole()); }, T + (VITE ? 0 : 450));
+    setTimeout(() => { if (n !== voyageN) return; v.hidden = true; Vortex.arreter(); couvrir(); if (parlant() && enCours) direTout(); }, T + (VITE ? 0 : 450));
   }
 
   /* ---------- La scène et ses objets ---------- */
@@ -237,13 +298,14 @@
     hote.innerHTML = '<span class="aide-tete">' + D.mascotte() + '</span><div class="aide-texte"><p>' + texte + '</p>' + (o.plus || '') + '</div>' +
       (o.suite ? '<button class="gros moyen" id="aide-suite">' + (o.etiquette || 'Continuer') + FLECHE + '</button>' : o.reste ? '' : '<button class="fermer" aria-label="Fermer l’aide"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button>');
     void hote.offsetWidth; hote.classList.add('visible');
-    if (age === '4') dire(texte);
+    if (modeTableau) hote.scrollIntoView({ block: 'nearest' });
+    if (parlant() && !o.muette) dire(texte);
     if (o.suite) {
       const b = $('#aide-suite', hote); b.onclick = () => { if (n !== aideN) return; sons.clic(); cacherAide(); taire(); o.suite(); };
-      if (age === '4') plusTard(() => { if (n === aideN) b.click(); }, duree(texte) + 900); else plusTard(() => { if (n === aideN) b.focus(); }, 300);
+      if (petit()) plusTard(() => { if (n === aideN) b.click(); }, duree(texte) + 900); else plusTard(() => { if (n === aideN) b.focus(); }, 300);
     } else if (!o.reste) {
       $('.fermer', hote).onclick = () => { if (n === aideN) cacherAide(); };
-      if (age === '4') plusTard(() => { if (n === aideN) cacherAide(); }, duree(texte) + 600);
+      if (petit()) plusTard(() => { if (n === aideN) cacherAide(); }, duree(texte) + 600);
     }
     return hote;
   }
@@ -252,7 +314,7 @@
   /* ---------- Lancer une mission ---------- */
   function lancer(m) {
     toutArreter(); cacherAide(); Fete.vider(); $('#fin').hidden = true;
-    enCours = m; question = ''; const ep = epDe(m.ep); verrou = false; surObjet = null;
+    enCours = m; question = ''; choixDits = []; const ep = epDe(m.ep); verrou = false; surObjet = null;
     montrer('jeu'); document.body.dataset.ep = m.ep;
     if (epAffichee !== m.ep || !$('.scene', hublot)) { hublot.innerHTML = SC.scene(m.ep) + '<div class="aide" id="aide-scene" hidden></div>'; epAffichee = m.ep; }
     viderObjets();
@@ -263,9 +325,9 @@
     ajuster(); JEUX[m.type](m, ep); ajuster(); couvrir();
     // le deuxième toucher d'un double toucher sur « Mission suivante » ne doit pas tomber sur la nouvelle mission
     const j = $('#jeu'); j.classList.add('depart'); clearTimeout(tDepart); tDepart = setTimeout(() => j.classList.remove('depart'), 350);
-    if (age === '4' && $('#voyage').hidden) plusTard(() => dire(parole()), 350);
+    if (parlant() && $('#voyage').hidden) plusTard(direTout, 350);
   }
-  $('#redire').onclick = () => { if (enCours) { sons.clic(); dire(parole()); } };
+  $('#redire').onclick = () => { if (enCours) { sons.clic(); direTout(); } };
 
   const JEUX = {};
 
@@ -283,11 +345,11 @@
       const o = OB[id];
       if (id === mm.intrus) {
         verrou = true; sons.trouve(); el.classList.remove('indice'); el.classList.add('trouve');
-        if (age === '4') { plusTard(() => el.classList.add('repart'), 500); aide('Oui\u00a0! ' + maj(o.le) + ' n’existait pas encore ' + ep.au + '.', { bon: 1, suite: suivant }); }
+        if (petit()) { juge(true, id); plusTard(() => el.classList.add('repart'), 500); aide('Oui\u00a0! ' + maj(o.le) + ' n’existait pas encore ' + ep.au + '.', { bon: 1, suite: suivant }); }
         else raisons(mm, el, suivant);
       } else {
-        erreurs++; sons.oups(); secouer(el);
-        aide(age === '4' ? maj(o.le) + '\u00a0? ' + o.dit + ' C’est bien de cette époque. Cherche un objet d’aujourd’hui\u00a0!' : '<b>' + maj(o.le) + '</b> est bien de cette époque. ' + o.fait + ' Cherche encore l’intrus\u00a0!');
+        erreurs++; sons.oups(); secouer(el); juge(false, mm.intrus);
+        aide(petit() ? maj(o.le) + '\u00a0? ' + o.dit + ' C’est bien de cette époque. Cherche un objet d’aujourd’hui\u00a0!' : '<b>' + maj(o.le) + '</b> est bien de cette époque. ' + o.fait + ' Cherche encore l’intrus\u00a0!');
         if (erreurs >= 2) indice($('.objet[data-id="' + mm.intrus + '"]', hublot));
       }
     };
@@ -295,12 +357,13 @@
   };
   function raisons(mm, el, suivant) {
     const liste = melange(mm.raisons);   // la bonne raison n'est jamais deux fois de suite à la même place… sauf par hasard
-    const hote = aide(mm.q, { bon: 1, reste: 1, plus: '<div class="raisons">' + liste.map((r, k) => '<button class="raison" data-k="' + k + '">' + r.t + '</button>').join('') + '</div><p class="reponse" id="reponse" aria-live="polite"></p>' });
+    const hote = aide(mm.q, { bon: 1, reste: 1, plus: '<div class="raisons">' + liste.map((r, k) => '<button class="raison" data-k="' + k + '">' + r.t + '</button>').join('') + '</div><p class="reponse" id="reponse" aria-live="polite"></p>', muette: 1 });
     hote.classList.add('question');
+    poserQuestion(mm.q, $$('.raison', hote).map(b => ({ t: liste[+b.dataset.k].t + '.', e: b })));
     $$('.raison', hote).forEach(b => { b.onclick = () => {
       const r = liste[+b.dataset.k];
-      if (r.ok) { sons.bon(); el.classList.add('repart'); aide(mm.bravo, { bon: 1, suite: suivant }); }
-      else { sons.oups(); b.disabled = true; b.classList.add('non'); $('#reponse', hote).textContent = r.non; }
+      if (r.ok) { juge(true, mm.intrus); question = ''; choixDits = []; sons.bon(); el.classList.add('repart'); aide(mm.bravo, { bon: 1, suite: suivant }); }
+      else { juge(false, mm.intrus); sons.oups(); b.disabled = true; b.classList.add('non'); $('#reponse', hote).textContent = r.non; if (parlant()) dire(r.non); }
     }; });
   }
 
@@ -318,10 +381,10 @@
       const o = OB[id], k = reste.indexOf(id);
       if (k >= 0) {
         reste.splice(k, 1); sons.trouve(); el.classList.remove('indice'); el.classList.add('trouve', 'pris'); plateau(); veiller();
-        if (!reste.length) { verrou = true; aide('Bravo\u00a0! ' + maj(o.un) + '. ' + (age === '4' ? o.dit : o.fait), { bon: 1, suite: () => terminer(m) }); }
-        else aide('Bravo\u00a0! ' + maj(o.un) + '. ' + (age === '4' ? o.dit : o.fait), { bon: 1 });
+        if (!reste.length) { juge(true, 'tout'); verrou = true; aide('Bravo\u00a0! ' + maj(o.un) + '. ' + (petit() ? o.dit : o.fait), { bon: 1, suite: () => terminer(m) }); }
+        else aide('Bravo\u00a0! ' + maj(o.un) + '. ' + (petit() ? o.dit : o.fait), { bon: 1 });
       } else if (chercher.indexOf(id) < 0) {
-        erreurs++; sons.oups(); secouer(el);
+        erreurs++; sons.oups(); secouer(el); juge(false, 'tout');
         aide(maj(o.le) + '\u00a0? ' + o.dit + ' Mais ce n’est pas dans ta liste\u00a0: regarde les images en haut.');
         if (erreurs >= 2) coupDePouce();
       }
@@ -335,10 +398,11 @@
     const dessiner = () => { $('#mannequin').innerHTML = D.perso(tenue); };
     const etape = () => {
       const e = m.etapes[k]; pions(k, m.etapes.length); $('#q-habille').textContent = e.q; question = e.q;
-      if (k && age === '4') dire(e.q);   // à 4 ans, on ne sait pas lire la question
+      if (k && petit()) dire(e.q);   // à 4 ans, on ne sait pas lire la question
       $('#choix').innerHTML = melange(e.choix).map(id => '<button class="carte piece p-' + e.partie + '" data-id="' + id + '">' + D.piece(e.partie, id) + '</button>').join('');
       $$('#choix .carte').forEach(b => { b.onclick = () => {
         const id = b.dataset.id;
+        juge(id === e.bon, e.partie);
         if (id === e.bon) {
           sons.bon(); tenue[e.partie] = id; dessiner(); $('#mannequin').classList.remove('pop'); void $('#mannequin').offsetWidth; $('#mannequin').classList.add('pop');
           $$('#choix .carte').forEach(z => { z.disabled = true; }); b.classList.add('oui');
@@ -360,8 +424,8 @@
       $$('#pioche .carte').forEach(b => { b.onclick = () => {
         if (b.dataset.id === mm.cartes[k]) {
           sons.pose(); const c = $('.case[data-j="' + k + '"]'); c.innerHTML = D.icone(b.dataset.id) + '<span>' + maj(OB[b.dataset.id].un) + '</span>'; c.classList.add('pleine'); b.classList.add('partie'); b.disabled = true; k++; cacherAide();
-          if (k === n) { sons.bon(); aide('Bravo\u00a0! ' + mm.aide, { bon: 1, suite: () => { i++; if (i < manches.length) manche(); else { pions(i, i); terminer(m); } } }); }
-        } else { erreurs++; sons.oups(); secouer(b); aide((k === 0 ? 'Pas tout à fait. ' : 'Presque\u00a0! ') + mm.aide); if (erreurs >= 2) indice($('#pioche .carte[data-id="' + mm.cartes[k] + '"]')); }
+          if (k === n) { juge(true, mm.cartes.join()); sons.bon(); aide('Bravo\u00a0! ' + mm.aide, { bon: 1, suite: () => { i++; if (i < manches.length) manche(); else { pions(i, i); terminer(m); } } }); }
+        } else { juge(false, mm.cartes.join()); erreurs++; sons.oups(); secouer(b); aide((k === 0 ? 'Pas tout à fait. ' : 'Presque\u00a0! ') + mm.aide); if (erreurs >= 2) indice($('#pioche .carte[data-id="' + mm.cartes[k] + '"]')); }
       }; });
     };
     manche();
@@ -370,37 +434,73 @@
   /* ----- Comment on vivait : maison, nourriture, écriture, déplacements ----- */
   JEUX.vie = m => {
     const questions = melange(m.questions); let i = 0;   // les questions et leurs réponses sont mélangées à chaque partie
-    const question = () => {
+    const poser = () => {
       const q = questions[i], choix = melange(q.choix); pions(i, questions.length);
       $('#tableau-dedans').innerHTML = '<div class="vie"><h3 class="question-vie"><span class="ic-cat">' + D.icone(q.ic) + '</span>' + q.q + '</h3><div class="reponses">' +
         choix.map((c, k) => '<button class="carte reponse' + (c.ic ? '' : ' sans') + '" data-k="' + k + '">' + (c.ic ? D.icone(c.ic) : '') + '<span>' + c.t + '</span></button>').join('') + '</div></div>';
+      poserQuestion(q.q, $$('.reponse', tableau).map(b => ({ t: choix[+b.dataset.k].t + '.', e: b })), !i);
       $$('.reponse', tableau).forEach(b => { b.onclick = () => {
-        const c = choix[+b.dataset.k];
-        if (c.ok) { sons.bon(); b.classList.add('oui'); $$('.reponse', tableau).forEach(z => { z.disabled = true; }); aide(c.plus, { bon: 1, suite: () => { i++; if (i < questions.length) question(); else { pions(i, i); terminer(m); } } }); }
+        const c = choix[+b.dataset.k]; juge(!!c.ok, q.q);
+        if (c.ok) { sons.bon(); b.classList.add('oui'); $$('.reponse', tableau).forEach(z => { z.disabled = true; }); aide(c.plus, { bon: 1, suite: () => { i++; if (i < questions.length) poser(); else { pions(i, i); terminer(m); } } }); }
         else { sons.oups(); b.disabled = true; b.classList.add('non'); aide(c.non); }
       }; });
     };
-    question();
+    poser();
+  };
+
+  /* ----- 3 ans : deux images, une question dite ----- */
+  JEUX.deux = m => {
+    const questions = melange(m.questions).slice(0, m.n); let i = 0;
+    const poser = () => {
+      const q = questions[i]; let fini = false; pions(i, questions.length);
+      $('#tableau-dedans').innerHTML = '<div class="deux"><h3 class="question-vie">' + q.q + '</h3><div class="choix2">' + melange([q.bon, q.faux]).map(id => '<button class="carte grande" data-id="' + id + '" aria-label="' + OB[id].un + '">' + D.icone(id) + '</button>').join('') + '</div></div>';
+      poserQuestion(q.q, [], !i);
+      $$('.carte', tableau).forEach(b => { b.onclick = () => {
+        if (fini) return; const ok = b.dataset.id === q.bon; juge(ok, q.bon);
+        if (ok) { fini = true; sons.bon(); b.classList.remove('indice'); b.classList.add('oui'); $$('.carte', tableau).forEach(z => { z.disabled = true; }); aide(q.oui, { bon: 1, suite: () => { i++; if (i < questions.length) poser(); else { pions(i, i); terminer(m); } } }); }
+        else { sons.oups(); b.disabled = true; b.classList.add('non'); indice($('.carte[data-id="' + q.bon + '"]', tableau)); aide(q.non); }
+      }; });
+    };
+    poser();
+  };
+
+  /* ----- 9 à 12 ans : l'enquête, avec ou sans document ----- */
+  JEUX.enquete = m => {
+    // des questions tirées au sort, mais toujours de la plus simple à la plus difficile
+    const questions = melange(m.questions.map((q, k) => k)).slice(0, m.n).sort((a, b) => a - b).map(k => m.questions[k]); let i = 0;
+    $('#tableau-dedans').innerHTML = '<div class="enquete' + (m.doc ? ' avec-doc' : '') + '">' + (m.doc ? '<section class="document" tabindex="0" aria-label="Document"><h3>' + m.doc.titre + '</h3>' + m.doc.html + '<small>' + m.doc.source + '</small></section>' : '') + '<div class="cote-question"></div></div>';
+    const poser = () => {
+      const q = questions[i], choix = melange(q.choix); pions(i, questions.length);
+      $('.cote-question', tableau).innerHTML = '<h3 class="question-vie">' + '<span>' + q.q + '</span></h3><div class="reponses r' + choix.length + '">' + choix.map((c, k) => '<button class="carte reponse sans" data-k="' + k + '"><span>' + maj(c.t) + '</span></button>').join('') + '</div>';
+      tableau.scrollTop = 0;
+      poserQuestion((m.doc && !i ? m.doc.titre + '. ' + m.doc.html + ' ' : '') + q.q, $$('.reponse', tableau).map(b => ({ t: choix[+b.dataset.k].t + '.', e: b })), !i);
+      $$('.reponse', tableau).forEach(b => { b.onclick = () => {
+        const c = choix[+b.dataset.k]; juge(!!c.ok, q.q);
+        if (c.ok) { sons.bon(); b.classList.add('oui'); $$('.reponse', tableau).forEach(z => { z.disabled = true; }); aide(c.plus, { bon: 1, suite: () => { i++; if (i < questions.length) poser(); else { pions(i, i); terminer(m); } } }); }
+        else { sons.oups(); b.disabled = true; b.classList.add('non'); aide(c.non); }
+      }; });
+    };
+    poser();
   };
 
   /* ----- La frise des époques et l'ordre des inventions : on glisse (ou on touche) chaque carte vers sa case ----- */
   function ranger(m, def) {
     const n = m.cartes.length, places = {}; let choisie = null, doigt = null, dernierDoigt = 0;
     const memeAge = (a, b) => (m.egaux || []).some(g => g.indexOf(a) >= 0 && g.indexOf(b) >= 0);
-    $('#tableau-dedans').innerHTML = '<div class="frise n' + n + '"><div class="ligne"><span class="borne">Le plus ancien</span><div class="cases">' + m.cartes.map((c, j) => '<button class="case" data-j="' + j + '" aria-label="Case ' + (j + 1) + '"><b>' + (j + 1) + '</b></button>').join('') + '</div><span class="borne">Le plus récent</span></div>' +
-      '<div class="pioche" id="pioche">' + melange(m.cartes).map(id => '<button class="carte image a-ranger" data-id="' + id + '" aria-label="' + def(id).nom + '">' + def(id).image + '<span>' + def(id).nom + '</span></button>').join('') + '</div></div>';
+    $('#tableau-dedans').innerHTML = '<div class="frise n' + n + (m.type === 'reperes' ? ' repere' : '') + '"><div class="ligne"><span class="borne">Le plus ancien</span><div class="cases">' + m.cartes.map((c, j) => '<button class="case" data-j="' + j + '" aria-label="Case ' + (j + 1) + '"><b>' + (j + 1) + '</b></button>').join('') + '</div><span class="borne">Le plus récent</span></div>' +
+      '<div class="pioche" id="pioche">' + melange(m.cartes).map(id => '<button class="carte image a-ranger" data-id="' + id + '" aria-label="' + def(id).nom + '">' + def(id).image + '<span>' + def(id).nom + '</span>' + (m.dates ? '<small>' + def(id).quand.replace('J.-C.', '<span style="white-space:nowrap">J.-C.</span>') + '</small>' : '') + '</button>').join('') + '</div></div>';
     pions(0, n);
-    const choisir = b => { $$('#pioche .carte').forEach(z => z.classList.toggle('choisie', z === b && choisie !== b)); choisie = choisie === b ? null : b; $('.cases', tableau).classList.toggle('attend', !!choisie); };
+    const choisir = b => { $$('#pioche .carte').forEach(z => z.classList.toggle('choisie', z === b && choisie !== b)); choisie = choisie === b ? null : b; $('.cases', tableau).classList.toggle('attend', !!choisie); if (choisie && jeune()) dire(def(b.dataset.id).nom + (m.dates ? ', ' + def(b.dataset.id).quand : '') + '.'); };
     const tenter = (b, c) => {
       const id = b.dataset.id, vrai = m.cartes.indexOf(id); let j = +c.dataset.j; if (c.classList.contains('pleine')) return;
       // deux inventions « presque du même âge » : la carte est acceptée dans l'une ou l'autre case, puis rangée à sa vraie place
       if (j !== vrai && memeAge(id, m.cartes[j]) && places[vrai] == null) { j = vrai; c = $('.case[data-j="' + j + '"]', tableau); }
       if (j === vrai) {
-        places[j] = id; sons.pose(); c.classList.add('pleine'); c.innerHTML = def(id).image + '<span>' + def(id).nom + '</span><small>' + def(id).quand + '</small>'; c.disabled = true; b.remove(); choisie = null; $('.cases', tableau).classList.remove('attend'); cacherAide();
+        places[j] = id; sons.pose(); c.classList.add('pleine'); c.innerHTML = def(id).image + '<span>' + def(id).nom + '</span><small>' + def(id).quand.replace('J.-C.', '<span style="white-space:nowrap">J.-C.</span>') + '</small>'; c.disabled = true; b.remove(); choisie = null; $('.cases', tableau).classList.remove('attend'); cacherAide();
         const fait = Object.keys(places).length; pions(fait, n);
-        if (fait === n) { sons.bon(); aide('Bravo, tout est à sa place\u00a0! ' + (m.egaux ? 'La roue et l’écriture ont presque le même âge\u00a0: un peu plus de 5\u00a0000\u00a0ans.' : ''), { bon: 1, suite: () => terminer(m) }); }
+        if (fait === n) { juge(true, 'tout'); sons.bon(); aide('Bravo, tout est à sa place\u00a0! ' + (m.egaux ? 'La roue et l’écriture ont presque le même âge\u00a0: un peu plus de 5\u00a0000\u00a0ans.' : ''), { bon: 1, suite: () => terminer(m) }); }
       } else {
-        sons.oups(); secouer(b);
+        juge(false, 'tout'); sons.oups(); secouer(b);
         aide((j > vrai ? 'Cette case est trop tard sur la frise\u00a0! ' : 'Cette case est trop tôt sur la frise\u00a0! ') + def(id).repere);
       }
     };
@@ -436,6 +536,8 @@
   JEUX.frise = m => ranger(m, id => { const e = epDe(id); return { nom: e.court, quand: e.quand, repere: e.repere, image: '<span class="vignette">' + SC.scene(id, { mini: 1 }) + '</span>' }; });
   JEUX.inventions = m => ranger(m, id => { const v = H.INVENTIONS[id]; return { nom: v.nom, quand: v.quand, repere: v.repere, image: D.icone(v.ic) }; });
 
+  JEUX.reperes = m => ranger(m, id => { const v = H.REPERES[id]; return { nom: v.nom, quand: v.quand, repere: v.repere, image: D.icone(v.ic) }; });
+
   /* ---------- Mission réussie ---------- */
   function terminer(m) {
     toutArreter(); cacherAide(); verrou = true;
@@ -444,21 +546,21 @@
     if (tampon) {
       memo.tampons[age][ep.id] = 1;
       // Un paquet de cartes par époque terminée, une seule fois par album ; sans paquet.js, on s'en passe.
-      try { if (window.Paquet && typeof window.Paquet.donner === 'function') paquet = window.Paquet.donner(age, 'histoire-' + ep.id) || ''; } catch (e) { paquet = ''; }
+      try { if (window.Paquet && typeof window.Paquet.donner === 'function') paquet = window.Paquet.donner(petit() ? '4' : '7', 'histoire-' + (age === '3' || age === '9' ? age + '-' : '') + ep.id) || ''; } catch (e) { paquet = ''; }
     }
     noter(); majCarnet();
-    const suivante = missions().find(z => !estFait(z)), tout = !suivante, f = $('#fin'), d = $('#fin-dedans');
+    const suivante = joueur() ? proposee() : missions().find(z => !estFait(z)), serie = joueur() && !suivante && age !== '9' ? SERIES[SERIES.indexOf(age) + 1] : '', tout = !suivante, f = $('#fin'), d = $('#fin-dedans');
     d.innerHTML = '<div class="carte-fin arrive' + (deja ? '' : ' nouvelle') + (tout && tampon ? ' final' : '') + '"><div class="souvenir">' + D.icone(m.souvenir) + '</div>' +
       '<h3>' + (tout && tampon ? 'Voyage terminé\u00a0!' : tampon ? 'Époque visitée\u00a0!' : 'Mission réussie\u00a0!') + '</h3><p class="note-fin">' + m.note + '</p>' +
       (tampon ? '<div class="tampon-fin"><span class="hublot-mini">' + SC.scene(ep.id, { mini: 1 }) + '</span><span class="tampon"><b>' + ep.court + '</b><i>Visité</i></span></div>' : '') +
       (tout && tampon ? '<p class="note-fin fort">Tu as visité les six époques\u00a0: quel grand voyage dans le temps\u00a0!</p>' : '') +
       (paquet ? '<a class="petit paquet" href="' + paquet + '">Un paquet de cartes t’attend dans ton album</a>' : '') +
-      '<div class="actions"><button class="gros" id="fin-suite">' + (!suivante ? 'Retour à la machine' : suivante.ep === m.ep ? 'Mission suivante' : 'Époque suivante') + FLECHE + '</button>' +
-      (suivante ? '<button class="petit" id="fin-machine">La machine</button>' : '') + (age === '7' ? '<button class="petit" id="fin-carnet">Mon carnet</button>' : '') + '</div></div>';
+      '<div class="actions"><button class="gros" id="fin-suite">' + (serie ? 'D’autres missions' : !suivante ? 'Retour à la machine' : suivante.ep === m.ep ? 'Mission suivante' : 'Époque suivante') + FLECHE + '</button>' +
+      (suivante ? '<button class="petit" id="fin-machine">La machine</button>' : '') + (!petit() ? '<button class="petit" id="fin-carnet">Mon carnet</button>' : '') + '</div></div>';
     f.hidden = false; f.className = 'voile ouvert'; couvrir();
     sons.fanfare(); plusTard(() => { if (tampon) sons.tampon(); Fete.lancer(tampon ? 150 : 80); }, 700);
-    if (age === '4') plusTard(() => dire('Bravo\u00a0! ' + m.note + (tampon ? ' Tu gagnes le tampon\u00a0: ' + ep.court + '.' : '') + ' Touche le gros bouton pour continuer.'), 900);
-    $('#fin-suite').onclick = () => { sons.clic(); if (suivante) { Fete.vider(); if (suivante.ep === m.ep) lancer(suivante); else voyager(epDe(suivante.ep), () => lancer(suivante)); } else { fermerFin(); machine(true); } };
+    if (parlant()) plusTard(() => dire('Bravo\u00a0! ' + m.note + (tampon ? ' Tu gagnes le tampon\u00a0: ' + ep.court + '.' : '') + ' Touche le gros bouton pour continuer.'), 900);
+    $('#fin-suite').onclick = () => { sons.clic(); if (suivante) { Fete.vider(); if (suivante.ep === m.ep) lancer(suivante); else voyager(epDe(suivante.ep), () => lancer(suivante)); } else { fermerFin(); if (serie) choisirAge(serie); else machine(true); } };
     const fm = $('#fin-machine'); if (fm) fm.onclick = () => { sons.clic(); fermerFin(); machine(true); };
     const fc = $('#fin-carnet'); if (fc) fc.onclick = () => { sons.clic(); ouvrirCarnet(ep.id); };
     plusTard(() => { const b = $('#fin-suite'); if (b) b.focus(); }, 900);
@@ -494,7 +596,7 @@
   document.body.insertAdjacentHTML('afterbegin', SC.defs());
   $('#vedette').innerHTML = D.machine();
   $('#mascotte-consigne').innerHTML = D.mascotte();
-  $$('.age').forEach(b => { b.onclick = () => { sons.clic(); choisirAge(b.dataset.age); }; });
+  $$('.age').forEach(b => { b.onclick = () => { sons.clic(); choisirAge(choisirPorte(b.dataset.age)); }; });
   majSon(); montrer('accueil');
   // les six hublots du tableau de bord sont préparés pendant que l'enfant regarde l'accueil : le premier toucher répond vite
   (window.requestIdleCallback || (f => setTimeout(f, 300)))(preparerEpoques);

@@ -26,7 +26,7 @@ module.exports = {
     var c = await J.eval(function () { return { i: +document.querySelector('.tuile.prochaine').dataset.i, n: document.querySelectorAll('.tuile').length, ouvertes: document.querySelectorAll('.tuile:not(:disabled)').length, iles: !document.getElementById('versIles').hidden }; });
     J.note('départ à l’île ' + (c.i + 1) + ', ' + c.n + ' montrées'); J.verifie(c.i === { 3: 0, 5: 2, 7: 0, 9: 9, 12: 19 }[age] && c.iles === age >= 9 && c.n === (age <= 5 ? 10 : age === 12 ? 10 : 11), age + ' ans : carte ' + JSON.stringify(c));
     if (c.iles) { await J.clic('#versIles'); await J.pause(500); await J.controle('autres îles'); await J.clic('#versIles'); }
-    await J.clic('.tuile.prochaine'); var n = await defis(J, age > 5); J.note(n + ' défis'); if (age === 3) J.verifie(n === 3, 'à 3 ans, trois défis'); await J.pause(800); await J.controle('fin'); J.verifie(await J.eval(function (a) { return Joueurs.difficulte() > a - 0.1; }, age), 'le cran suit les réussites');
+    await J.clic('.tuile.prochaine'); var n = await defis(J, age > 5); J.note(n + ' défis'); if (age === 3) J.verifie(n === 3, 'à 3 ans, trois défis'); await J.pause(800); await J.controle('fin'); J.verifie(await J.eval(function (a) { return Joueurs.force(Joueurs.actif(), 'jeu-calcul') > a - 0.1; }, age), 'le cran suit les réussites');
     if (age !== 9 && age !== 5) return;
     if (age === 5) { await J.clic('#encore'); await defis(J, false); return; }
     // les grandes îles s'ouvrent toutes : une mission de chacune, avec le secours au premier défi et une erreur

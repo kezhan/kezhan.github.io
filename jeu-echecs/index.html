@@ -60,7 +60,7 @@
   <section id="carte" class="panneau" hidden>
     <h2>Le chemin du royaume</h2>
     <ol id="etapes"></ol>
-    <div class="choix"><button type="button" id="changer">Changer d’âge</button></div>
+    <div class="choix"><button type="button" id="changer">Changer d’âge</button><button type="button" id="autres" hidden>Grands défis</button></div>
   </section>
 
   <section id="jeu" hidden>
@@ -74,6 +74,7 @@
         <div id="bulle" aria-live="polite"><b id="titre"></b><span id="texte"></span></div>
       </div>
       <div id="compteurs" aria-live="polite"></div>
+      <div id="reponses" hidden role="group" aria-label="Les réponses"></div>
       <div id="niveaux" hidden role="group" aria-label="Force de l’adversaire">
         <button type="button" data-niveau="1">Page<small>facile</small></button>
         <button type="button" data-niveau="2">Écuyer<small>moyen</small></button>
@@ -114,7 +115,9 @@
 
 <script src="../cartes/paquet.js"></script>
 <script src="moteur.js"></script>
+<script src="calcul.js"></script>
 <script src="defis.js"></script>
+<script src="grands.js"></script>
 <script src="pieces.js"></script>
 <script src="jeu.js"></script>
 </body>

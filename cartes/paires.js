@@ -58,7 +58,6 @@
     else if (b.classList.contains('rejouer')) commencer();
   });
   window.addEventListener('resize', mesurer);
-  document.addEventListener('age', commencer);
   A.barre('paires.html');
-  commencer();
+  A.demarrer(function () { commencer(); document.addEventListener('joueur', function () { A.demarrer(commencer); }); });
 })();

@@ -159,5 +159,72 @@ TIRAGES.forEach(function (t) {
   }
 });
 console.log('exercices : ' + total + ' tirés et recalculés (' + Object.keys(compte).map(function (k) { return k + ' ' + compte[k]; }).join(', ') + ')');
+
+/* ---- 3. les grands calculs (grands.js) : chaque réponse est cherchée ici par un autre chemin, jour après jour avec Date ---- */
+(function () {
+  var G = require('./grands.js'), vus = {}, nb = 0;
+  function seul(q, bon) { var b = unSeulBon(q); ok(b.t === bon, 'réponse « ' + b.t + ' » au lieu de « ' + bon + ' »', q); }
+  function date3(t) { var p = t.replace('1er', '1').split(' '); return { a: +p[2], m: MOIS.indexOf(p[1]) + 1, j: +p[0] }; }
+  function sans(d) { return ecrireO(d).split(' ').slice(1).join(' '); }      // « 1er mai 2027 »
+  function court(d) { return sans(d).replace(/ \d+$/, ''); }
+  function sommes(q) {      // toute égalité écrite dans une aide est juste
+    var t = nu(q.aide(-1)), l = t.match(/\d+(?: [+−×] \d+)* = \d+(?: [+−×] \d+)*(?: [+−] \d+)?/g) || [];
+    l.forEach(function (x) { var c = x.split(' = ').map(function (y) { return eval(y.replace(/−/g, '-').replace(/×/g, '*')); }); ok(c[0] === c[1], 'égalité fausse « ' + x + ' »', q); });
+    return t;
+  }
+  function vingtNeuf(d1, d2) { var l = [], r = plusO(d1, 1); while (ecartO(r, d2) >= 0) { if (r.m === 2 && r.j === 29) l.push(r.a); r = plusO(r, 1); } return l; }      // jour après jour
+  var V = {
+    dansJours: function (q) { var d = q.donnees, r = plusO({ a: 2026, m: 6, j: 1 + d.j }, d.sens * d.n); ok(jsO(2026, 6, 1) === 0, 'lundi 1er juin 2026'); seul(q, JOURS[jsO(r.a, r.m, r.j)]); ok(nu(q.texte).indexOf(JOURS[d.j]) > 0 && nu(q.texte).indexOf(d.n + ' jours') > 0, 'énoncé', q); return JOURS[jsO(r.a, r.m, r.j)]; },
+    moisEntre: function (q) { var d = q.donnees, n = 0, x; do { n++; x = new Date(Date.UTC(d.d1.a, d.d1.m - 1 + n, d.d1.j)); } while (x < utc(d.d2.a, d.d2.m, d.d2.j) && n < 200); ok(+x === +utc(d.d2.a, d.d2.m, d.d2.j) && q.reponse === n && q.juste(n) && !q.juste(n + 1), 'nombre de mois', q); ok(nu(q.texte).indexOf(sans(d.d1)) > 0 && nu(q.texte).indexOf(sans(d.d2)) > 0, 'énoncé', q); return n + ' mois'; },
+    loin: function (q) { var d = q.donnees, n = ecartO(d.d1, d.d2); ok(d.d2.j <= dimO(d.d2.a, d.d2.m) && q.reponse === n && n > 0 && n < 1000 && q.juste(n) && !q.juste(n - 1), 'nombre de jours', q); ok(nu(q.texte).indexOf(sans(d.d1)) > 0 && nu(q.texte).indexOf(sans(d.d2)) > 0, 'énoncé', q); return n + ' jours'; },
+    arrivee: function (q) { var d = q.donnees, r = plusO(d.d, d.sens * d.n); seul(q, sans(r)); q.options.forEach(function (o) { var x = date3(o.t); ok(x.j >= 1 && x.j <= dimO(x.a, x.m), 'date impossible proposée', q); }); return sans(r); },
+    memeDate: function (q) { var d = q.donnees, r = JOURS[jsO(d.d.a + d.plus, d.d.m, d.d.j)]; seul(q, r); ok(nu(q.texte).indexOf('tombe un ' + JOURS[jsO(d.d.a, d.d.m, d.d.j)]) > 0, 'jour de départ', q); var l = vingtNeuf(d.d, { a: d.d.a + d.plus, m: d.d.m, j: d.d.j }), t = nu(q.aide()); ok(l.every(function (a) { return t.indexOf(String(a)) > 0; }) && (l.length > 0) === (t.indexOf('aucun 29') < 0) && t.indexOf('avance donc de ' + (d.plus + l.length) + ' jour') > 0, 'aide', q); return r; },
+    regle: function (q) { var l = q.donnees.annees, b = l.filter(function (a) { return bisO(a) === q.donnees.est; }); ok(b.length === 1 && l.length === 4, 'une seule année convient', q); seul(q, String(b[0])); q.options.forEach(function (o) { if (!o.ok) ok(o.aide.indexOf(o.t + ' ') === 0 && (o.aide.split('Cherche')[0].indexOf('elle est bissextile') > 0) === bisO(o.v), 'explication d’une fausse réponse', q); }); return String(b[0]); },
+    siecleFevrier: function (q) { var n = dimO(q.donnees.a, 2); seul(q, n + ' jours'); return n + ' jours'; },
+    cinqFois: function (q) {
+      var d = q.donnees, a, m, trouve = false, r, c, j;
+      for (a = 2000; a < 2100 && !trouve; a++) for (m = 1; m <= 12 && !trouve; m++) if (dimO(a, m) === d.dim && jsO(a, m, 1) === d.j) { trouve = true; c = [0, 0, 0, 0, 0, 0, 0]; for (j = 1; j <= d.dim; j++) c[jsO(a, m, j)]++; }
+      ok(trouve, 'un tel mois existe', q); r = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return (d.j + i) % 7; }).filter(function (i) { return c[i] === 5; }).map(function (i) { return JOURS[i]; });
+      r = r.length ? r.join(', ').replace(/, ([^,]+)$/, ' et $1') : 'aucun jour'; seul(q, r); return r;
+    },
+    treize: function (q) {
+      var d = q.donnees, t = nu(q.texte), dates = t.match(/(\d+|1er) [a-zéû]+ \d{4}/g).map(date3), r = JOURS[jsO(dates[1].a, dates[1].m, dates[1].j)];
+      ok(dates.length === 2 && t.indexOf('tombe un ' + JOURS[jsO(dates[0].a, dates[0].m, dates[0].j)]) > 0 && dates[1].j <= dimO(dates[1].a, dates[1].m), 'énoncé', q); if (d.g === 'suivant') ok(dates[0].j === 13 && dates[1].j === 13 && ecartO(dates[0], dates[1]) === dimO(d.a, d.m), 'le 13 suivant', q); seul(q, r);
+      return r;
+    },
+    compter29: function (q) { var d = q.donnees, l = vingtNeuf(d.d1, d.d2), t = nu(q.aide()); ok(q.reponse === l.length && l.length > 1 && q.juste(l.length) && !q.juste(l.length + 1), 'nombre de 29 février', q); ok(l.every(function (a) { return t.split('.')[0].indexOf(String(a)) > 0; }) && (t.split('.')[0].match(/\d{4}/g) || []).length === l.length, 'liste des années', q); ok(d.g !== 'ne' || bisO(d.d1.a) && nu(q.texte).indexOf('29 février ' + d.d1.a) > 0, 'naissance un vrai 29 février', q); return String(l.length); },
+    rythmes: function (q) { var p = q.donnees.p, n = 1; while (n % p[0] || n % p[1]) n++; if (q.type === 'nombre') { ok(q.reponse === n && q.juste(n) && !q.juste(p[0] * p[1] === n ? n + 1 : p[0] * p[1]), 'premier rendez-vous', q); return String(n); } seul(q, court(plusO(q.donnees.d, n))); q.options.forEach(function (o) { ok(o.ok === (o.v === n) && o.v > 0 && !(o.v < n && o.v % p[0] === 0 && o.v % p[1] === 0), 'un rendez-vous plus tôt', q); }); return court(plusO(q.donnees.d, n)); }
+  };
+  ok(G.ETAPES.length >= 8 && G.NIVEAUX.length === G.ETAPES.length && G.NIVEAUX.every(function (x, i) { return x >= 8.8 && x <= 12 && (!i || x > G.NIVEAUX[i - 1]); }), 'des étapes de plus en plus difficiles');
+  G.ETAPES.forEach(function (e) {
+    ok(/^[a-z]+$/.test(e.id) && !vus[e.id], 'nom d’étape'); vus[e.id] = 1; ok(e.retenir.length > 30 && e.t.length < 32, 'titre et leçon de ' + e.id);
+    for (var k = 0; k < (e.n || 4); k++) for (var i = 0; i < N; i++) {
+      var q = e.tirer(alea, k), f = V[q.genre]; nb++; compte[q.genre] = 1; ok(!!f, 'genre inconnu ' + q.genre, q); if (!f) continue;
+      var bon = f(q), t = sommes(q); ok(t.indexOf(bon.replace(/ jours$| mois$/, '')) >= 0, 'l’aide donne la réponse « ' + bon + ' »', q); texteSain(q);
+      ok(!q.options || q.options.length >= 2 && q.options.length <= 7, 'nombre de réponses', q); ok(q.type !== 'nombre' || String(q.reponse).length <= q.chiffres, 'trop de chiffres pour le pavé', q);
+    }
+  });
+  Object.keys(V).forEach(function (g) { ok(compte[g], 'jamais tiré : ' + g); });
+  console.log('grands calculs : ' + nb + ' exercices, ' + G.ETAPES.length + ' étapes');
+})();
+
+/* ---- 4. les premières images (petits.js) ---- ce que chaque image montre, écrit à part d'après dessin.js */
+(function () {
+  var P = require('./petits.js'), vus = {}, VU = {
+    'ciel nuit': 'nuit lune étoiles noir', 'ciel midi': 'soleil jour clair', 'activite nuit': 'dort yeuxfermes', 'activite midi': 'mange', 'activite soir': 'livre',
+    'saison hiver': 'neige froid bonhomme', 'saison ete': 'chaud soleil été', 'saison printemps': 'fleurs', 'saison automne': 'tombent orange', 'tenue hiver': 'bonnet', 'tenue ete': 'short', 'tenue pluie': 'bottes', 'tenue pyjama': 'pyjama',
+    'gateau 1': 'une', 'gateau 2': 'deux', 'gateau 3': 'trois', 'gateau 5': 'cinq beaucoup', 'gateau 6': 'six beaucoup' };
+  var CHERCHE = [[/la nuit/, 'nuit'], [/le soleil/, 'soleil'], [/la lune/, 'lune'], [/fait-il jour/, 'jour'], [/dort/, 'dort'], [/mange/, 'mange'], [/livre/, 'livre'], [/ferme les yeux/, 'yeuxfermes'], [/bonhomme/, 'bonhomme'], [/la neige/, 'neige'], [/fait-il chaud/, 'chaud'], [/fait-il froid/, 'froid'], [/l’été/, 'été'],
+    [/bonnet/, 'bonnet'], [/pyjama/, 'pyjama'], [/bottes/, 'bottes'], [/short/, 'short'], [/fleurs/, 'fleurs'], [/tombent/, 'tombent'], [/orange/, 'orange'], [/avec une bougie/, 'une'], [/deux bougies/, 'deux'], [/trois bougies/, 'trois'], [/beaucoup/, 'beaucoup']];
+  ok(P.ETAPES.length === P.NIVEAUX.length && P.NIVEAUX.every(function (x, i) { return x >= 3 && x < 4 && (!i || x > P.NIVEAUX[i - 1]); }), 'niveaux des premières images');
+  P.ETAPES.forEach(function (e) {
+    ok(/^[a-z]+$/.test(e.id) && !vus[e.id] && e.questions.length >= 4, 'étape ' + e.id); vus[e.id] = 1;
+    e.questions.forEach(function (q) {
+      var c = CHERCHE.filter(function (x) { return x[0].test(q.t); })[0], a = VU[q.bon.join(' ')], b = VU[q.faux.join(' ')]; ok(c && a && b, 'image ou question inconnue : ' + q.t); if (!c || !a || !b) return;
+      ok(a.split(' ').indexOf(c[1]) >= 0 && b.split(' ').indexOf(c[1]) < 0, 'une image et une seule convient : ' + q.t); ok(q.t.length < 60 && q.aide.length > 15 && /[.!]$/.test(q.aide), 'phrase courte et aide : ' + q.t); ok(!/\d/.test(q.t + q.aide), 'pas de chiffre : ' + q.t);
+    });
+  });
+  console.log('premières images : ' + P.ETAPES.length + ' étapes');
+})();
 console.log(soucis ? soucis + ' ÉCART(S)' : 'tout est juste');
 process.exit(soucis ? 1 : 0);

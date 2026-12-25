@@ -6,16 +6,29 @@
   var CLE = 'petit-train-allemand', CALME = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), PRESSE = /[?&]presse\b/.test(location.search);
   var act = $('act');
 
+  // ═════════ le joueur : son niveau choisit la série (3 : petites gares, 4, 7, 9 : grandes gares) et la gare de départ ; sans joueur, tout reste comme avant ═════════
+  var JR = window.Joueurs;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function petit() { return age < 7; }                                             // séries 3 et 4 : on ne lit pas, tout est dit
+  function lecteur() { var j = joueur(); return !petit() && !(j && +j.age < 6); }     // un très jeune joueur peut avoir un niveau élevé sans savoir lire
+  function finie(a) { return A.GARES[a].every(function (g) { return etat.fait[a][g.id]; }); }
+  function entamee(a) { return Object.keys(etat.fait[a]).length > 0; }
+  function grands() { return !!joueur() && (cran() >= 8.8 || entamee(9) || finie(7)); }
+  function petits() { return !!joueur() && (cran() < 4 || entamee(3)); }
+  function serie(porte) { return porte === 4 && petits() && cran() < 4 && !finie(3) ? 3 : porte === 7 && grands() ? 9 : porte; }
+  function davance() { return joueur() ? Math.max(0, Math.min(8, JR.avance(A.ECHELLE) - 9 * A.SERIES.indexOf(age))) : 0; }
+
   // ═════════ ce qu'on garde (dans ce navigateur seulement) ; une sauvegarde abîmée ne doit rien casser ═════════
   function entier(x, min, max) { x = Math.round(Number(x)); return x >= min ? Math.min(max, x) : min; }
   function objet(x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : null; }
   function possede(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function relis(lu) {
-    var e = { son: true, fait: { 4: {}, 7: {} }, mots: { 4: {}, 7: {} } }; if (!objet(lu)) return e;
+    var e = { son: true, fait: { 3: {}, 4: {}, 7: {}, 9: {} }, mots: { 3: {}, 4: {}, 7: {}, 9: {} } }; if (!objet(lu)) return e;
     e.son = lu.son !== false;
-    [4, 7].forEach(function (a) {
+    A.SERIES.forEach(function (a) {
       var f = objet(objet(lu.fait) && lu.fait[a]), m = objet(objet(lu.mots) && lu.mots[a]), k;
-      if (f) for (k = 0; k < 9; k++) { var id = A.GARES[a][k].id, n = possede(f, id) ? entier(f[id], 0, 3) : 0; if (!n) break; e.fait[a][id] = n; }      // une gare ne s'ouvre qu'après la précédente
+      if (f) for (k = 0; k < 9; k++) { var id = A.GARES[a][k].id, n = possede(f, id) ? entier(f[id], 0, 3) : 0; if (!n) { if (joueur()) continue; break; } e.fait[a][id] = n; }      // une gare ne s'ouvre qu'après la précédente, sauf pour un joueur dont le niveau en ouvre d'avance
       if (m) Object.keys(m).forEach(function (id) { var x = objet(m[id]); if (x && (possede(M, id) || possede(A.CARTES, id))) e.mots[a][id] = { e: entier(x.e, 0, 6), v: entier(x.v, 0, 9999) }; });
     });
     return e;
@@ -99,12 +112,12 @@
   function rate(id) { if (!M[id] && !A.CARTES[id]) return; var f = fiche(id); f.v++; f.e = Math.min(6, f.e + 2); }
   function poids(id) { var f = etat.mots[age][id]; return f ? 1 + 2 * f.e + (f.v ? 0 : 1) : 2; }
   function toutDe(a, i) { var g = A.GARES[a][i]; return A.montres(g.fixe ? g.fixe[0].concat(g.fixe[1]) : Array.isArray(g.pool) ? g.pool : A.THEMES[g.pool]); }
-  function vus(i) { var l = Object.keys(etat.mots[age]), k; for (k = 0; k < i; k++) toutDe(age, k).forEach(function (x) { if (l.indexOf(x) < 0) l.push(x); }); return l; }
+  function vus(i) { var l = Object.keys(etat.mots[age]), k; for (k = 0; k < i; k++) if (!joueur() || etat.fait[age][A.GARES[age][k].id]) toutDe(age, k).forEach(function (x) { if (l.indexOf(x) < 0) l.push(x); }); return l; }
 
   // ═════════ les écrans ═════════
   var ECRANS = ['accueil', 'carte', 'jeu', 'arrivee', 'livre'], ecran = 'accueil', avantLivre = 'carte';
   function montre(e) {
-    jeton++; lache(); ecran = e; ECRANS.forEach(function (x) { $(x).hidden = x !== e; }); document.body.dataset.ecran = e; $('maison').hidden = e === 'accueil'; $('retour').hidden = e !== 'accueil'; $('dico').hidden = e !== 'carte'; $('reecouter').hidden = e !== 'carte' || age !== 4 || !synth; $('etapes').innerHTML = ''; $('titre').innerHTML = '';
+    jeton++; lache(); ecran = e; ECRANS.forEach(function (x) { $(x).hidden = x !== e; }); document.body.dataset.ecran = e; $('maison').hidden = e === 'accueil'; $('retour').hidden = e !== 'accueil'; $('dico').hidden = e !== 'carte'; $('reecouter').hidden = e !== 'carte' || lecteur() || !synth; $('etapes').innerHTML = ''; $('titre').innerHTML = '';
   }
   function titre(t, sous) { $('titre').innerHTML = typo(t) + (sous ? '<small>' + typo(sous) + '</small>' : ''); }
   function vb(cx, w, h, s, frac) { return [cx - w / 2 / s, D.voie(cx) - h * frac / s, w / s, h / s].map(function (x) { return x.toFixed(1); }).join(' '); }
@@ -120,20 +133,23 @@
   }
   $('age4').querySelector('.img').innerHTML = '<svg viewBox="0 0 220 110" aria-hidden="true"><g transform="translate(6 8) scale(.92)">' + D.dessin('fuchs') + '</g><g transform="translate(116 14) scale(.86)">' + D.dessin('apfel') + '</g></svg>';
   $('age7').querySelector('.img').innerHTML = '<svg viewBox="0 0 220 110" aria-hidden="true">' + [['der', '#2464ad'], ['die', '#c4302a'], ['das', '#2c7a3a']].map(function (x, i) { return '<g transform="translate(' + (4 + i * 73) + ' 34)"><rect width="66" height="42" rx="9" fill="' + x[1] + '"/><text x="33" y="30" text-anchor="middle" font-family="\'Baloo 2\',system-ui,sans-serif" font-weight="800" font-size="28" fill="#fff">' + x[0] + '</text><circle cx="16" cy="46" r="10" fill="#33302f"/><circle cx="50" cy="46" r="10" fill="#33302f"/><circle cx="16" cy="46" r="5" fill="#f2b63c"/><circle cx="50" cy="46" r="5" fill="#f2b63c"/></g>'; }).join('') + '</svg>';
-  [4, 7].forEach(function (a) { $('age' + a).addEventListener('click', function () { age = a; audio(); SON.sifflet(); carte(); dis([DE('Guten Tag!')].concat(morceaux(a === 4 ? CHOISIR : 'Choisis une gare, et en voiture !'))); }); });
+  [4, 7].forEach(function (a) { $('age' + a).addEventListener('click', function () { age = serie(a); audio(); SON.sifflet(); carte(); dis([DE('Guten Tag!')].concat(morceaux(petit() ? choisir() : 'Choisis une gare, et en voiture !'))); }); });
+  $('autreSerie').addEventListener('click', function () { age = { 3: 4, 4: 3, 7: 9, 9: 7 }[age]; audio(); SON.sifflet(); tais(); carte(); dis(morceaux(choisir())); });
 
   // ----- la carte : un grand paysage qui défile, le train suit la voie -----
   var ech = 1, trainX = 0, enRoute = false;
-  function ouverte(i) { return i === 0 || !!etat.fait[age][A.GARES[age][i - 1].id]; }
-  function courante() { var i; for (i = 0; i < 9; i++) if (!etat.fait[age][A.GARES[age][i].id]) return i; return 8; }
+  function ouverte(i) { return i <= davance() || !!etat.fait[age][A.GARES[age][i - 1].id] || !!(joueur() && etat.fait[age][A.GARES[age][i].id]); }
+  function courante() { var d = davance(), k, i; for (k = 0; k < 9; k++) { i = (d + k) % 9; if (!etat.fait[age][A.GARES[age][i].id]) return i; } return 8; }      // la première à faire, à partir de celles qui conviennent
   function arret(i) { return (i + 0.5) * D.PAS + 90; }
   function placeTrain(x) {
     trainX = x; [0, -130, -248, -366].forEach(function (d, k) { var g = $('v' + k); if (!g) return; var xx = x + d, y = D.voie(xx), a = Math.atan2(D.voie(xx + 20) - D.voie(xx - 20), 40) * 180 / Math.PI; g.setAttribute('transform', 'translate(' + xx.toFixed(1) + ' ' + (y - 1).toFixed(1) + ') rotate(' + a.toFixed(2) + ')'); });
   }
   var CHOISIR = 'Touche une gare, et en voiture !';
-  $('reecouter').addEventListener('click', function () { audio(); dis(morceaux(CHOISIR)); });
+  function choisir() { return joueur() ? CHOISIR + ' Le train t’attend ici : ' + A.GARES[age][courante()].nom + '.' : CHOISIR; }
+  $('reecouter').addEventListener('click', function () { audio(); dis(morceaux(choisir())); });
   function carte(depuis) {
-    montre('carte'); enRoute = false; titre('Où va le train ?', age + ' ans'); $('mot').hidden = true;
+    montre('carte'); enRoute = false; titre('Où va le train ?', joueur() ? '' : age + ' ans'); $('mot').hidden = true;
+    var autre = $('autreSerie'); autre.hidden = !(age === 9 || age === 7 && grands() || age === 3 || age === 4 && petits()); autre.textContent = { 3: 'Gares suivantes', 4: 'Petites gares', 7: 'Grandes gares', 9: 'Premières gares' }[age];
     var m = $('monde'), w = m.clientWidth, h = m.clientHeight, i, ici = courante(), yh; ech = Math.max(0.43, Math.min(h / 760, w / (D.PAS * 2.1))); yh = h / ech; var haut = 560 - 0.6 * yh, large = Math.round(D.LARG * ech);
     var cle = [w, h].join(); if (carte.cle !== cle) {
       carte.cle = cle; carte.sol = '<svg width="' + large + '" height="' + h + '" viewBox="0 ' + haut + ' ' + D.LARG + ' ' + yh + '" aria-hidden="true">' + [[200, 60, 1.6], [900, 24, 1.3], [1500, 80, 1.7], [2150, 30, 1.4], [3260, 50, 1.6]].map(function (n) { return D.nuage(n[0], haut + n[1] + 20, n[2], '#fff'); }).join('') + D.paysage(0, D.LARG) + '</svg>';
@@ -142,7 +158,7 @@
     var W = wagons(), s = carte.sol + '<svg id="train" width="' + large + '" height="' + h + '" viewBox="0 ' + haut + ' ' + D.LARG + ' ' + yh + '" aria-hidden="true">' + W.map(function (x, k) { return '<g id="v' + (k + 1) + '">' + x + '</g>'; }).join('') + '<g id="v0">' + D.machine() + '</g></svg>';
     A.GARES[age].forEach(function (g, k) {
       var f = etat.fait[age][g.id], o = ouverte(k), x = (k + 0.5) * D.PAS * ech, y = (D.voie((k + 0.5) * D.PAS) - haut) * ech + 34; y = Math.min(y, h - (h < 330 ? 116 : 96));
-      s += '<button type="button" class="gare' + (f ? ' fait' : '') + (o ? '' : ' fermee') + (k === ici ? ' ici' : '') + '" data-gare="' + k + '" style="left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px"' + (o ? '' : ' aria-disabled="true"') + '><i>' + (o ? k + 1 : '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke-width="3"/></svg>') + '</i><b>' + typo(g.nom) + '</b><small>' + typo(g.sujet) + '</small>' + (f && age === 7 ? '<span class="etoiles">' + [1, 2, 3].map(function (n) { return etoile(n <= f); }).join('') + '</span>' : '') + '</button>';
+      s += '<button type="button" class="gare' + (f ? ' fait' : '') + (o ? '' : ' fermee') + (k === ici ? ' ici' : '') + '" data-gare="' + k + '" style="left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px"' + (o ? '' : ' aria-disabled="true"') + '><i>' + (o ? k + 1 : '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke-width="3"/></svg>') + '</i><b>' + typo(g.nom) + '</b><small>' + typo(g.sujet) + '</small>' + (f && !petit() ? '<span class="etoiles">' + [1, 2, 3].map(function (n) { return etoile(n <= f); }).join('') + '</span>' : '') + '</button>';
     });
     $('piste').style.width = large + 'px'; $('piste').innerHTML = s;
     placeTrain(arret(depuis != null ? depuis : ici)); centre(trainX, true); fleches();
@@ -169,9 +185,9 @@
   // ═════════ entrer dans une gare : deux découvertes, et des questions ═════════
   var S = null;
   function entre(i) {
-    var g = A.GARES[age][i], L = A.lots(age, i), V = vus(i), etapes = [], avant = null;
-    L.forEach(function (cartes, p) { var lot = A.montres(cartes); lot.forEach(function (x) { if (V.indexOf(x) < 0) V.push(x); }); etapes.push({ cartes: cartes }); var c = { age: age, lot: lot.slice(), avant: avant, vus: V.slice(), poids: poids }; A.fabrique(g, p, A.QUESTIONS[age][p], c).forEach(function (q) { etapes.push({ q: q, c: { age: age, lot: lot, avant: null, vus: V, poids: poids } }); }); avant = lot; });
-    S = { i: i, gare: g, etapes: etapes, k: -1, fautes: 0, dits: {}, repris: 0, n: 0 }; montre('jeu'); titre(g.nom, g.sujet); decor();
+    var g = A.GARES[age][i], V = vus(i), L = A.appoint(age, i, V), etapes = [], avant = null;
+    L.forEach(function (cartes, p) { var lot = A.montres(cartes); lot.forEach(function (x) { if (V.indexOf(x) < 0) V.push(x); }); etapes.push({ cartes: cartes }); var c = { age: age, lot: lot.slice(), avant: avant, vus: V.slice(), poids: poids, audible: audible() }; A.fabrique(g, p, A.QUESTIONS[age][p], c).forEach(function (q) { etapes.push({ q: q, c: { age: age, lot: lot, avant: null, vus: V, poids: poids } }); }); avant = lot; });
+    S = { i: i, gare: g, etapes: etapes, k: -1, fautes: 0, dits: {}, repris: 0, n: 0, neuve: !etat.fait[age][g.id] }; montre('jeu'); titre(g.nom, g.sujet); decor();
     $('habitant').innerHTML = D.habitant(i); $('habitant').classList.remove('coucou'); void $('habitant').offsetWidth; $('habitant').classList.add('coucou'); suivant();
   }
   function decor() {
@@ -183,14 +199,17 @@
     jeton++; lache(); S.k++; S.verrou = false; S.pause = Date.now() + (PRESSE ? 0 : 350); $('panneau').hidden = true; if (S.k >= S.etapes.length) return arrivee(); perles(); var e = S.etapes[S.k];
     if (e.cartes) return decouverte(e.cartes); S.q = e.q; S.r = { faux: [], fait: [], n: 0, pas: 0, fautes: 0, charge: [], panier: {} }; S.dec = null;
     consigne(S.q.consigne); if (S.q.type === 'pantin') bullePantin(); if (S.q.type === 'dialogue') avanceDialogue(true); bulle(); dessine();
-    var p = S.dits[S.q.type] ? [] : morceaux(S.q.consigne); S.dits[S.q.type] = 1; dis(p.concat(parle()));
+    var cle = age === 9 ? S.q.consigne : S.q.type, p = S.dits[cle] && lecteur() ? [] : morceaux(S.q.consigne); S.dits[cle] = 1; dis(p.concat(parle(), age === 9 || !petit() && !lecteur() ? enonce(!lecteur()) : [], petit() || lecteur() ? [] : reponses()));
   }
   function consigne(t) { $('quoi').textContent = typo(t); }
   $('muri').innerHTML = D.svg(D.muri());
-  $('muri').addEventListener('click', function () { audio(); if (S) dis(morceaux(S.dec ? S.dec.dit : S.q.consigne).concat(S.dec ? [] : parle())); });
+  $('muri').addEventListener('click', function () { audio(); if (S) dis(morceaux(S.dec ? S.dec.dit : S.q.consigne).concat(S.dec ? [] : parle(), S.dec || petit() ? [] : enonce(true), S.dec || lecteur() ? [] : reponses())); });
+  // les lignes à lire, dites aussi : la question en français, l'allemand par la voix allemande (jamais le trou)
+  function enonce(tout) { var q = S.q; return (q.type === 'dialogue' ? [] : q.lignes || []).reduce(function (l, x) { if (x[0] === 'q') return l.concat(morceaux(x[1])); return x[0] === 'h' && !/___/.test(x[1]) || tout ? l.concat([DE(x[1].replace('___', '…'))]) : l; }, []).concat(tout && q.modele ? morceaux(q.modele) : []); }
+  function reponses() { var q = S.q; return !q.opts || q.type === 'nbecoute' || q.bulle && q.bulle.cache && q.opts[0].de ? [] : q.opts.reduce(function (l, o) { return l.concat(o.de ? [DE(o.de)] : o.fr ? morceaux(o.fr + ' .') : []); }, []); }      // pour qui ne lit pas encore
 
   // ----- la bulle de l'habitant : seulement de l'allemand -----
-  var DITS = { trier: 'Der, die, das?', mein: 'Mein? Meine?', etiquettes: 'Was ist das?', majuscule: 'Oh nein!', pluriel: 'Wie viele?', sonlit: 'Hör gut zu!', repondre: 'Hm …', dialogue: 'Sehr gut!' };
+  var DITS = { trier: 'Der, die, das?', mein: 'Mein? Meine?', etiquettes: 'Was ist das?', majuscule: 'Oh nein!', pluriel: 'Wie viele?', sonlit: 'Hör gut zu!', repondre: 'Hm …', dialogue: 'Sehr gut!', trou: 'Hm …', tri: 'Er, sie, es?', faute: 'Oh nein!' };
   function indice(q) { return !!q.suite && !(q.bulle && q.bulle.libre); }        // la réponse complète : on ne la dit que si l'enfant touche le haut-parleur
   function parle() { var q = S.q, b = q.bulle; return b && !indice(q) ? [DE(b.de)] : []; }
   function bulle() {
@@ -199,12 +218,12 @@
     else if (!u) h = q.type === 'interro' ? '<div class="txt">' + allemand(M[q.reponse].de) + (audible() ? '' : pron(M[q.reponse].pr)) + '</div>' : q.type === 'fenetre' ? '<div class="txt">' + allemand('Wie ist das Wetter?') + '</div>' : '<div class="txt">' + allemand(DITS[q.type] || '?') + '</div>';
     else {
       var cache = u.cache && !S.r.montre; h = '<button type="button" class="hp" aria-label="Écouter l’allemand">' + HP + '</button>';
-      if (age === 4 && !audible() && u.img && q.type !== 'situation') h += '<span class="img">' + D.mot(u.img) + '</span>';
-      h += '<div class="txt">' + (indice(q) && cache ? '<span class="aide">Un indice ?</span>' : cache ? (audible() ? '<span class="de">♪ …</span>' : pron(u.pr)) : allemand(u.de) + (audible() ? '' : pron(u.pr))) + '</div>';
+      if (petit() && !audible() && u.img && q.type !== 'situation') h += '<span class="img">' + D.mot(u.img) + '</span>';
+      h += '<div class="txt">' + (indice(q) && cache ? '<span class="aide">Un indice ?</span>' : cache ? (audible() ? '<span class="de">♪ …</span>' : u.pr ? pron(u.pr) : '<span class="long">' + allemand(u.de) + '</span>') : (u.pr ? '' : '<span class="long">') + allemand(u.de) + (audible() || !u.pr ? '' : pron(u.pr)) + (u.pr ? '' : '</span>')) + '</div>';
     }
     b.innerHTML = h; ajuste(b.querySelector('.txt'), b);
   }
-  $('bulle').addEventListener('click', function () { if (!S || S.dec) return; audio(); var q = S.q, u = q.bulle; if (!u) { if (q.type === 'interro') dis([DE(M[q.reponse].de)]); return; } if (!audible() && indice(q)) { S.r.montre = true; $('bulle').querySelector('.txt').innerHTML = pron(u.pr); } S.lent = !S.lent; dis([DE(u.de, S.lent)]); });
+  $('bulle').addEventListener('click', function () { if (!S || S.dec) return; audio(); var q = S.q, u = q.bulle; if (!u) { if (q.type === 'interro') dis([DE(M[q.reponse].de)]); return; } if (!audible() && indice(q)) { S.r.montre = true; $('bulle').querySelector('.txt').innerHTML = u.pr ? pron(u.pr) : allemand(q.suite[0] + ' …'); ajuste($('bulle').querySelector('.txt'), $('bulle')); } S.lent = !S.lent; dis([DE(u.de, S.lent)]); });
 
   // ----- le panneau : l'aide après une erreur, l'explication après une réussite -----
   function panneau(t, img, bravo, bouton) {
@@ -231,15 +250,15 @@
 
   // ═════════ découvrir les mots ═════════
   function decouverte(cartes) {
-    S.q = null; S.dec = { cartes: cartes, n: 0, ouvertes: {}, lus: {}, dit: age === 4 ? 'Ouvre les caisses, et écoute !' : 'Découvre les mots de la gare !' }; consigne(S.dec.dit); bulle(); if (age === 4) cartes.forEach(function (id) { if (etat.mots[4][id] && etat.mots[4][id].v) S.dec.ouvertes[id] = 1; }); dessine(); dis([DE(S.gare.de)].concat(morceaux(S.dec.dit))); if (age === 7) presente(0, true);
+    S.q = null; S.dec = { cartes: cartes, n: 0, ouvertes: {}, lus: {}, dit: petit() ? 'Ouvre les caisses, et écoute !' : 'Découvre les mots de la gare !' }; consigne(S.dec.dit); bulle(); if (petit()) cartes.forEach(function (id) { if (etat.mots[age][id] && etat.mots[age][id].v) S.dec.ouvertes[id] = 1; }); dessine(); dis([DE(S.gare.de)].concat(morceaux(S.dec.dit))); if (!petit()) presente(0, true);
   }
   function connu(id) { A.carte(id).montre.forEach(function (x) { fiche(x); }); garde(); }
-  function ditCarte(id) { var c = A.carte(id); if (c.genre === 'regle') return morceaux(c.texte); if (c.genre === 'nombres') return c.dit.map(function (x) { return DE(x); }); if (c.genre === 'liste') return c.liste.map(function (x) { return DE(M[x].de); }); if (c.genre === 'son') return morceaux(A.SONS[c.son].dit).concat([DE(A.complet(A.SONS[c.son].ex))], A.SONS[c.son].ex2 ? [DE(A.complet(A.SONS[c.son].ex2))] : []); if (c.genre === 'compose') { var s = A.COMPOSE[c.mot]; return [DE(A.complet(s[0])), DE(A.complet(s[1])), DE(A.complet(c.mot))]; } return [DE(A.complet(id))]; }
+  function ditCarte(id) { var c = A.carte(id); if (c.genre === 'regle') return morceaux(c.texte); if (c.genre === 'tableau') return c.lignes.reduce(function (l, x) { return l.concat([DE(x[0])], lecteur() ? [] : morceaux(x[1] + ' .')); }, []).concat(lecteur() ? [] : morceaux(c.texte)); if (c.genre === 'nombres') return c.dit.map(function (x) { return DE(x); }); if (c.genre === 'liste') return c.liste.map(function (x) { return DE(M[x].de); }); if (c.genre === 'son') return morceaux(A.SONS[c.son].dit).concat([DE(A.complet(A.SONS[c.son].ex))], A.SONS[c.son].ex2 ? [DE(A.complet(A.SONS[c.son].ex2))] : []); if (c.genre === 'compose') { var s = A.COMPOSE[c.mot]; return [DE(A.complet(s[0])), DE(A.complet(s[1])), DE(A.complet(c.mot))]; } return [DE(A.complet(id))]; }
   function presente(n, muet) { S.dec.n = n; connu(S.dec.cartes[n]); if (!muet) { dessine(); dis(ditCarte(S.dec.cartes[n])); } else setTimeout(function (d) { if (S && S.dec === d && d.n === 0) dis(ditCarte(d.cartes[0])); }, PRESSE ? 10 : 2600, S.dec); }
   function caisse() { return '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="#c98f55"/><path d="M0 0H100V12H0zM0 88H100V100H0zM0 0H10V100H0zM90 0H100V100H90z" fill="#a9733f"/><path d="M10 37H90M10 63H90" stroke="#a9733f" stroke-width="2"/></svg>'; }
   function dessineDecouverte(w, h) {
     var d = S.dec, bas = 66, H = h - bas, s = '';
-    if (age === 4) {
+    if (petit()) {
       var g = grille(d.cartes.length, w, H - 8, 14, audible() ? 0.96 : 0.84, 290), reste = d.cartes.some(function (id) { return !d.ouvertes[id]; });
       d.cartes.forEach(function (id, k) { var c = g[k], o = d.ouvertes[id] ; s += '<button type="button" class="pose caisse' + (o ? ' ouverte' : '') + '" data-a="' + id + '" ' + st(c.x, c.y, c.w, c.h) + ' aria-label="' + (o ? esc(typo(M[id].fr)) : 'Une caisse à ouvrir') + '">' + (o ? D.mot(id) + '<div class="nom fit">' + motHtml(id) + '</div>' : caisse() + '<span class="pose" style="left:50%;top:50%;transform:translate(-50%,-50%);width:' + Math.round(c.h * 0.42) + 'px">' + D.svg('<circle cx="50" cy="50" r="46" fill="#fff6e3"/><path d="M50 82C18 60 20 30 38 28Q48 27 50 40Q52 27 62 28C80 30 82 60 50 82z" fill="#c8452f"/><path d="M50 66c-10-7-8-14-1-9V46M50 57c8-5 10 3 1 9" fill="none" stroke="#f2b63c" stroke-width="4" stroke-linecap="round"/>') + '</span>') + '</button>'; });
       if (!reste) s += '<div class="pose haut" ' + st(0, h - bas + 4, w, bas - 6) + '><button type="button" class="suite" data-a="+fin">En voiture !' + SUIV + '</button></div>';
@@ -254,6 +273,7 @@
     var hp = '<button type="button" class="hp p" data-a="+dire" aria-label="Écouter">' + HP + '</button>', t, m, s;
     if (c.genre === 'mot') { m = M[id]; t = Math.round(Math.min(w * 0.42, h * (w > h ? 0.8 : 0.44), 270)); return im(id, t) + '<div class="txt"><div class="grandmot">' + allemand(A.complet(id)) + '</div>' + (audible() ? '' : pron(A.completPr(id))) + '<div class="fr">' + typo(m.fr) + '</div>' + (m.pl ? '<div class="regle">Plusieurs : ' + allemand('die ' + m.pl) + '</div>' : '') + '<div class="haut" style="margin-top:6px">' + hp + '</div></div>'; }
     if (c.genre === 'regle') return '<h3>' + typo(c.titre) + '</h3>' + (id === 'r_genre' ? '<div class="haut">' + ['der', 'die', 'das'].map(function (a) { return '<span class="bac ' + a + '" style="position:relative;padding:2px 20px 13px;margin-bottom:12px">' + a + '</span>'; }).join('') + '</div>' : id === 'r_majuscule' ? '<div class="haut">' + im('eule', Math.min(110, h * 0.3)) + '</div>' : id === 'r_mein' ? '<div class="haut">' + im('vater', Math.min(100, h * 0.3)) + im('mutter', Math.min(100, h * 0.3)) + '</div>' : '') + '<p class="regle">' + riche(c.texte) + '</p>' + hp;
+    if (c.genre === 'tableau') return '<div class="haut"><h3>' + typo(c.titre) + '</h3>' + hp + '</div><div class="liste rep tableau">' + c.lignes.map(function (x, k) { return '<button type="button" data-a="~' + k + '">' + allemand(x[0]) + '<small>' + typo(x[1]) + '</small></button>'; }).join('') + '</div>' + (c.texte ? '<p class="regle">' + riche(c.texte) + '</p>' : '');
     if (c.genre === 'nombres') return '<div class="haut"><h3>' + typo(c.titre) + '</h3>' + hp + '</div>' + (c.texte ? '<p class="regle">' + riche(c.texte) + '</p>' : '') + '<div class="liste">' + c.nb.map(function (n) { return '<button type="button" data-a="=n' + n + '"><b>' + n + '</b> ' + allemand(A.nombre(n)) + (audible() ? '' : '<small>' + A.nombrePr(n) + '</small>') + '</button>'; }).join('') + '</div>';
     if (c.genre === 'liste') return '<h3>' + typo(c.titre) + '</h3><div class="liste rep">' + c.liste.map(function (x) { return '<button type="button" data-a="=' + x + '">' + allemand(M[x].de) + (audible() ? '' : ' <small>«\u00a0' + M[x].pr.replace(/-/g, '\u2011') + '\u00a0»</small>') + '<small>' + typo(M[x].fr) + '</small></button>'; }).join('') + '</div>' + (c.texte ? '<p class="regle">' + riche(c.texte) + '</p>' : '');
     if (c.genre === 'son') { s = A.SONS[c.son]; t = Math.round(Math.min(110, h * 0.28)); return '<div class="haut"><span class="sonbig" lang="de">' + s.gr + '</span>' + hp + '</div><p class="regle">' + riche(s.dit) + '</p><div class="eq">' + [s.ex, s.ex2].filter(Boolean).map(function (x) { return '<div>' + im(x, t) + motHtml(x, true) + '</div>'; }).join('') + '</div>'; }
@@ -262,6 +282,7 @@
   function faitDecouverte(a) {
     var d = S.dec, id; audio();
     if (a.charAt(0) === '=') { SON.clic(); dis([DE(A.complet(a.slice(1)))]); return; }
+    if (a.charAt(0) === '~') { SON.clic(); dis([DE(A.carte(d.cartes[d.n]).lignes[+a.slice(1)][0])]); return; }
     if (a === '+dire') { dis(ditCarte(d.cartes[d.n])); return; } if (a === '+avant') { SON.clic(); if (d.n) presente(d.n - 1); return; } if (a === '+apres') { if (Date.now() - (d.t || 0) < (PRESSE ? 0 : 250)) return; d.t = Date.now(); SON.clic(); presente(d.n + 1); return; }
     if (a === '+fin') { d.cartes.forEach(connu); SON.cloche(); S.dec = null; suivant(); return; }
     id = a; if (!d.ouvertes[id]) { d.ouvertes[id] = 1; SON.caisse(); connu(id); dessine(); var b = act.querySelector('[data-a="' + id + '"]'); if (b) b.classList.add('pop'); } dis([DE(A.complet(id))]);
@@ -278,7 +299,7 @@
     var haut = (h - m.l * m.h - (m.l - 1) * gap) / 2; for (i = 0; i < n; i++) { var li = Math.floor(i / m.c), nb = li === m.l - 1 ? n - li * m.c : m.c; out.push({ x: (dx || 0) + (w - nb * m.w - (nb - 1) * gap) / 2 + (i - li * m.c) * (m.w + gap), y: (dy || 0) + haut + li * (m.h + gap), w: m.w, h: m.h }); } return out;
   }
   function cls(id) { var r = S.r, faux = r.faux.indexOf(id) >= 0; return (faux ? ' faux' : '') + (r.gagne === id ? ' juste' : '') + (r.faux.length >= 2 && !faux && !r.gagne && S.q.bonne === id ? ' indice' : ''); }
-  function nomDe(id) { return M[id] ? esc(typo(audible() ? M[id].fr : A.complet(id))) : String(id); }
+  function nomDe(id) { var t = /^h(\d+)_(\d+)$/.exec(id); return t ? 'Horloge : ' + t[1] + ' h ' + (+t[2] || '') : M[id] ? esc(typo(audible() ? M[id].fr : A.complet(id))) : String(id); }
   function img(t) { return ' width="' + Math.max(10, t).toFixed(0) + '" height="' + Math.max(10, t).toFixed(0) + '"'; }
   function vignette(id, c, extra, libre) { return '<button type="button" class="pose opt' + cls(id) + (libre || '') + '" ' + extra + ' ' + st(c.x, c.y, c.w, c.h) + (S.r.faux.indexOf(id) >= 0 ? ' disabled' : '') + ' aria-label="' + nomDe(id) + '">' + D.mot(id).replace('<svg', '<svg' + img(Math.min(c.w, c.h) * 0.86)) + '</button>'; }
   function plateau(x, y, w, h, dedans, teinte, attr) { return '<div class="pose quai" ' + (attr || '') + ' ' + st(x, y, w, h) + '><svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + (w / h * 110).toFixed(1) + ' 110" aria-hidden="true">' + D.plateau(teinte || TEINTES[S.i % 3], +(w / h * 110 - 14).toFixed(1)) + '</svg>' + (dedans || '') + '</div>'; }
@@ -337,18 +358,20 @@
     function top(W, H) {
       if (q.type === 'sontrou') { t = Math.min(H * (cote ? 0.55 : 0.8), W * 0.4, 210); return '<div class="haut" style="' + (cote ? 'flex-direction:column;gap:6px' : '') + '">' + im(q.mot, Math.round(t), 1) + '<span class="grandmot" lang="de">' + esc(q.debut) + '<span class="trou">' + (S.r.gagne ? (q.debut === '' && S.r.gagne !== 'ss' ? A.maj(A.SONS[S.r.gagne].gr) : A.SONS[S.r.gagne].gr) : '&nbsp;') + '</span>' + esc(q.fin) + '</span></div>'; }
       if (q.type === 'sonlit') { t = Math.min(H * 0.5, W * 0.36, 130); return '<div class="haut"><span class="sonbig" lang="de">' + q.grand + '</span><div style="font-size:24px">' + im(q.exemple, Math.round(t), 1) + allemand(A.complet(q.exemple)) + '</div></div>'; }
+      if (q.horloge) { t = Math.min(H, W, 300); return im(q.horloge, Math.round(t)); }
+      if (q.lignes) return '<div class="lignes grandes fit">' + q.lignes.map(function (x) { return '<p class="' + (x[0] || 'n') + '">' + (x[0] === 'q' ? typo(x[1]) : '<span class="de" lang="de">' + esc(x[1]).replace('___', '<span class="trou">' + (S.r.gagne ? esc(q.bon) : '&nbsp;') + '</span>') + '</span>') + '</p>'; }).join('') + (q.fr ? '<p class="trad">' + typo(q.fr) + '</p>' : '') + '</div>';
       if (q.type === 'fenetre') { t = Math.min(H, W, 330); return '<div class="fenetre" style="width:' + t + 'px;height:' + t + 'px">' + D.mot(q.temps) + '</div>'; }
       if (q.type === 'pluriel') { var gp = grille(q.compte[0], W, H, 8, 1, 150); return '<div style="position:relative;width:100%;height:100%">' + gp.map(function (c) { return '<span class="pose" ' + st(c.x, c.y, c.w, c.h) + '>' + im(q.compte[1], Math.round(c.w), 1) + '</span>'; }).join('') + '</div>'; }
       if (q.type === 'interro') return '<div class="lignes fit" style="width:100%;max-height:100%"><p class="e" style="font-size:1.25em;font-weight:800" lang="de"><span class="trou" style="min-width:2.600em;text-align:center">' + (S.r.gagne ? A.maj(M[q.bonne].de) : '&nbsp;') + '</span>' + esc(q.reste) + '</p><p>' + allemand(M[q.reponse].de) + '</p></div>'; return '';
     }
-    var avec = /^(sontrou|sonlit|fenetre|pluriel|interro)$/.test(q.type), s = '', X = 0, Y = 0; if (avec) { if (cote) { X = w * 0.42; s = '<div class="pose haut" ' + st(0, 0, X - 12, h) + '>' + top(X - 12, h) + '</div>'; } else { Y = h * part; s = '<div class="pose haut" ' + st(0, 0, w, Y - 8) + '>' + top(w, Y - 8) + '</div>'; } }
+    var avec = /^(sontrou|sonlit|fenetre|pluriel|interro)$/.test(q.type) || q.horloge || q.lignes && (q.lignes.length || q.fr), s = '', X = 0, Y = 0; if (avec) { if (cote) { X = w * 0.42; s = '<div class="pose haut" ' + st(0, 0, X - 12, h) + '>' + top(X - 12, h) + '</div>'; } else { Y = h * part; s = '<div class="pose haut" ' + st(0, 0, w, Y - 8) + '>' + top(w, Y - 8) + '</div>'; } }
     var nb = q.opts[0].nb, G = nb ? grille(q.opts.length, w - X, h - Y, 16, 1.5, 250, X, Y) : cases(q.opts.length, w - X, h - Y, 14, court ? Math.max(260, Math.min(340, w * 0.45)) : Math.max(460, Math.min(620, w * 0.8)), Math.max(104, Math.min(150, h * 0.19)), X, Y);
-    G.forEach(function (c, i) { var o = q.opts[i]; s += '<button type="button" class="pose opt txt fit' + (nb ? ' nb' : '') + cls(o.id) + '" data-a="' + o.id + '" ' + st(c.x, c.y, c.w, c.h) + (S.r.faux.indexOf(o.id) >= 0 ? ' disabled' : '') + '><span>' + (nb ? o.nb + (o.euro ? ' €' : '') : o.de ? allemand(o.de) : typo(o.fr)) + '</span></button>'; });
+    G.forEach(function (c, i) { var o = q.opts[i]; s += '<button type="button" class="pose opt txt fit' + (nb ? ' nb' : '') + cls(o.id) + '" data-a="' + o.id + '" ' + st(c.x, c.y, c.w, c.h) + (S.r.faux.indexOf(o.id) >= 0 ? ' disabled' : '') + '><span' + (age === 9 && !court ? ' class="serree"' : '') + '>' + (nb ? o.nb + (o.euro ? ' €' : '') : o.de ? allemand(o.de) : typo(o.fr)) + '</span></button>'; });
     act.innerHTML = s; tient(act);
   };
   R.trier = function (q, w, h) {
     var r = S.r, n = q.bacs.length, gap = 12, cw = Math.min(250, (w - gap * (n - 1)) / n), hb = Math.max(104, h * 0.46), x0 = (w - n * cw - (n - 1) * gap) / 2, o = q.objets[r.pas], hc = h - hb - 20, s = '', lc = Math.min(w, Math.max(230, hc * 1.9));
-    if (o) s += '<button type="button" class="pose opt" style="left:' + (w - lc) / 2 + 'px;top:0;width:' + lc + 'px;height:' + hc + 'px;flex-direction:row;gap:12px;padding:6px 12px" data-g="' + o.id + '">' + D.mot(o.id).replace('<svg', '<svg' + img(Math.min(hc * 0.86, lc * 0.42))) + '<span class="fit" style="min-width:0;font-size:' + Math.min(34, lc / 9).toFixed(0) + 'px" lang="de">' + esc(M[o.id].de) + (audible() ? '' : pron(M[o.id].pr)) + '</span></button>';
+    if (o) s += '<button type="button" class="pose opt" style="left:' + (w - lc) / 2 + 'px;top:0;width:' + lc + 'px;height:' + hc + 'px;flex-direction:row;gap:12px;padding:6px 12px" data-g="' + o.id + '">' + D.mot(o.id).replace('<svg', '<svg' + img(Math.min(hc * 0.86, lc * 0.42))) + '<span class="fit" style="min-width:0;font-size:' + Math.min(34, lc / 9).toFixed(0) + 'px" lang="de">' + (q.article ? allemand(A.complet(o.id)) : esc(M[o.id].de)) + (audible() ? '' : pron(M[o.id].pr)) + '</span></button>';
     q.bacs.forEach(function (b, i) { s += '<button type="button" class="pose bac ' + b + (r.fautes >= 2 && r.derF === r.pas && o && o.bac === b ? ' indice' : '') + '" data-c="' + b + '" data-a="' + b + '" lang="de" ' + st(x0 + i * (cw + gap), h - hb - 14, cw, hb) + '>' + b + '<span class="dedans">' + q.objets.slice(0, r.pas).filter(function (x) { return x.bac === b; }).map(function (x) { return '<span>' + esc(M[x.id].de) + '</span>'; }).join('') + '</span></button>'; }); act.innerHTML = s; tient(act);
   };
   R.etiquettes = function (q, w, h) {
@@ -356,7 +379,7 @@
     grille(q.cibles.length, gw, gh, 12, 0.86, 220).forEach(function (c, i) { var id = q.cibles[i], ok = r.fait.indexOf(id) >= 0; s += '<button type="button" class="pose cible' + (ok ? ' fait' : '') + (r.fautes >= 2 && r.derF === r.sel && id === r.sel ? ' indice' : '') + '" data-c="' + id + '" data-a="' + id + '" ' + st(c.x, c.y, c.w, c.h) + '>' + D.mot(id).replace('<svg', '<svg' + img(Math.min(c.w - 8, c.h - 48))) + '<em class="fit">' + (ok ? allemand(A.complet(id)) : '&nbsp;') + '</em></button>'; });
     cases(q.objets.length, wl, hl, 10, cote ? 300 : Math.min(260, (w - 10) / 2), 70, cote ? w - wl : 0, cote ? 0 : h - hl).forEach(function (c, i) { var id = q.objets[i]; if (r.fait.indexOf(id) < 0) s += '<button type="button" class="pose opt txt fit' + (r.sel === id ? ' choisie' : '') + '" data-g="' + id + '" ' + st(c.x, c.y, c.w, c.h) + '><span>' + allemand(A.complet(id)) + (audible() ? '' : pron(M[id].pr)) + '</span></button>'; }); act.innerHTML = s; tient(act);
   };
-  R.majuscule = function (q, w, h) { var r = S.r; act.innerHTML = '<div class="pose tas fit" ' + st(0, 0, w, h) + '>' + q.tokens.map(function (t, i) { var ok = r.gagne === i; return '<button type="button" class="tuile' + (ok ? ' juste' : '') + (r.faux.indexOf(i) >= 0 ? ' faux' : '') + (r.faux.length >= 2 && !ok && i === q.bonne && r.gagne == null ? ' indice' : '') + '" data-a="' + i + '" lang="de" style="font-size:' + (w > 560 ? 36 : 26) + 'px;min-height:' + (w > 560 ? 78 : 58) + 'px' + (ok ? ';background:#d9f0c9' : '') + '"' + (r.faux.indexOf(i) >= 0 ? ' disabled' : '') + '>' + (ok ? '<span><span style="color:#c8452f;font-size:1.300em">' + M[q.mots[0]].de.charAt(0) + '</span>' + esc(t.slice(1)) + '</span>' : esc(t)) + '</button>'; }).join('') + '</div>'; tient(act); };
+  R.majuscule = function (q, w, h) { var r = S.r, bas = q.fr ? 40 : 0; act.innerHTML = (bas ? '<div class="pose haut" ' + st(0, h - bas, w, bas) + '><span class="trad">' + typo(q.fr) + '</span></div>' : '') + '<div class="pose tas fit" ' + st(0, 0, w, h - bas) + '>' + q.tokens.map(function (t, i) { var ok = r.gagne === i; return '<button type="button" class="tuile' + (ok ? ' juste' : '') + (r.faux.indexOf(i) >= 0 ? ' faux' : '') + (r.faux.length >= 2 && !ok && i === q.bonne && r.gagne == null ? ' indice' : '') + '" data-a="' + i + '" lang="de" style="font-size:' + (w > 560 ? 36 : 26) + 'px;min-height:' + (w > 560 ? 78 : 58) + 'px' + (ok ? ';background:#d9f0c9' : '') + '"' + (r.faux.indexOf(i) >= 0 ? ' disabled' : '') + '>' + (ok && q.corrige ? '<span style="color:#2c7a3a">' + esc(q.corrige) + '</span>' : ok ? '<span><span style="color:#c8452f;font-size:1.300em">' + M[q.mots[0]].de.charAt(0) + '</span>' + esc(t.slice(1)) + '</span>' : esc(t)) + '</button>'; }).join('') + '</div>'; tient(act); };
   R.panier = function (q, w, h) {
     var r = S.r, cote = w > h * 1.2, n = q.rayon.length, bw = cote ? w * 0.44 : w, bh = cote ? h : h * 0.46, bx = cote ? w - bw : 0, by = cote ? 0 : h - bh, lc = Math.min(92, bw * 0.26), s = '';
     grille(n, cote ? w - bw - 12 : w, cote ? h : h - bh - 10, 10, 1, 170).forEach(function (c, i) { var id = q.rayon[i]; s += '<button type="button" class="pose opt" data-g="' + id + '" ' + st(c.x, c.y, c.w, c.h) + ' aria-label="Mettre dans le panier">' + D.mot(id).replace('<svg', '<svg' + img(c.w * 0.86)) + '</button>'; });
@@ -367,21 +390,23 @@
     var r = S.r, cote = w > h * 1.2, L = q.lignes, k = r.ligne, wl = cote ? w * 0.52 : w, hl = cote ? h : h * 0.5, s = '<div class="pose lignes fit" ' + st(0, 0, wl, hl) + '>' + L.map(function (x, i) { var fait = x.qui === 'h' || i < k || r.fini; return '<p class="' + (x.qui === 'e' ? 'e ' : '') + (fait ? '' : 'vide ') + (i > k + 1 ? 'apres' : '') + '">' + (fait ? (i > k + 1 ? '…' : allemand(M[x.id].de)) : i === k ? '?' : '…') + '</p>'; }).join('') + '</div>';
     if (!r.fini) { var o = L[k].opts; cases(o.length, cote ? w - wl - 14 : w, cote ? h : h - hl - 10, 12, Math.max(430, Math.min(600, w * 0.8)), Math.max(88, Math.min(120, h * 0.14)), cote ? wl + 14 : 0, cote ? 0 : hl + 10).forEach(function (c, i) { var id = o[i].id, faux = r.faux.indexOf(id) >= 0; s += '<button type="button" class="pose opt txt fit' + (faux ? ' faux' : '') + (r.faux.length >= 2 && id === L[k].id ? ' indice' : '') + '" data-a="' + id + '" ' + st(c.x, c.y, c.w, c.h) + (faux ? ' disabled' : '') + '><span>' + allemand(M[id].de) + '</span></button>'; }); } act.innerHTML = s; tient(act);
   };
-  var COEUR = { charger: 'charger', cache: 'cache', situation: 'images', meteo: 'images', repondre: 'repondre', peindre: 'peindre', tunnel: 'tunnel', compter: 'compter', pantin: 'pantin', ordre: 'suite', phrase: 'suite', nbassembler: 'suite', semaine: 'suite', composer: 'suite', trier: 'trier', mein: 'trier', etiquettes: 'etiquettes', majuscule: 'majuscule', panier: 'panier', dialogue: 'dialogue' };
+  var COEUR = { charger: 'charger', cache: 'cache', situation: 'images', meteo: 'images', repondre: 'repondre', peindre: 'peindre', tunnel: 'tunnel', compter: 'compter', pantin: 'pantin', ordre: 'suite', phrase: 'suite', nbassembler: 'suite', semaine: 'suite', composer: 'suite', trier: 'trier', mein: 'trier', etiquettes: 'etiquettes', majuscule: 'majuscule', panier: 'panier', dialogue: 'dialogue', rang: 'suite', tri: 'trier', heure: 'images', faute: 'majuscule' };
   function coeur(q) { return COEUR[q.type] || 'texte'; }
   function dessine() { if (ecran !== 'jeu' || !S) return; lache(); var w = act.clientWidth, h = act.clientHeight; if (S.dec) dessineDecouverte(w, h); else if (S.q) R[coeur(S.q)](S.q, w, h); }
 
   // ═════════ répondre ═════════
   function erreur(x, etape, ids, el) {
     S.r.fautes++; S.fautes++; S.r.derF = etape; S.pause = Date.now() + (PRESSE ? 60 : 400); SON.oups(); if (el) { el.classList.remove('secoue'); void el.offsetWidth; el.classList.add('secoue'); }
-    (ids || []).forEach(rate); S.r.rates = (S.r.rates || []).concat(ids || []); garde(); var t = A.aide(S.q, x, etape == null ? x : etapeMot(etape)), im1 = M[x] && !/^(ordre|semaine|phrase|nbassembler|majuscule|panier|compter)$/.test(S.q.type) ? D.dessin(x) ? D.mot(x) : '' : ''; panneau(t, im1);
+    (ids || []).forEach(rate); S.r.rates = (S.r.rates || []).concat(ids || []); garde(); if (S.q.type === 'lis' && !S.r.montre) { S.r.montre = true; bulle(); } var t = A.aide(S.q, x, etape == null ? x : etapeMot(etape)), im1 = M[x] && !/^(ordre|semaine|phrase|nbassembler|majuscule|panier|compter)$/.test(S.q.type) ? D.dessin(x) ? D.mot(x) : '' : ''; panneau(t, im1);
   }
   function etapeMot(k) { var q = S.q; return q.type === 'ordre' ? q.suite[k] : q.type === 'pantin' ? q.ordre[k] : k; }
   function reussi(el, gros) {
     var q = S.q, r = S.r; S.verrou = true; r.fini = true; SON.bon(); q.mots.forEach(function (id) { if ((r.rates || []).indexOf(id) < 0) su(id); }); garde();
-    if (r.fautes && S.repris < 2 && S.n < 40) { S.repris++; S.n++; var c = S.etapes[S.k].c, rr = (r.rates || q.mots).filter(function (x) { return M[x] || A.CARTES[x]; }), q2 = null; if (rr.length) try { var lot = q.type === 'sontrou' || q.type === 'sonlit' || !/^(charger|cache|situation|repondre|peindre|sens|ecoute|meteo|fenetre)$/.test(q.type) ? c.lot : rr; q2 = A.question(q.type, { age: age, lot: lot, avant: null, vus: c.vus, poids: poids }); } catch (e) { } if (q2) S.etapes.push({ q: q2, c: c }); perles(); }
+    if (S.neuve && joueur() && !(!r.fautes && petit() && cran() >= 8)) JR.resultat(!r.fautes);      // une fois par question d'une gare jamais réussie ; une série bien trop facile ne prouve rien
+    if (r.fautes && q.encore && S.repris < 2) { S.repris++; S.etapes.push({ q: q.encore(), c: S.etapes[S.k].c }); perles(); }
+    else if (r.fautes && S.repris < 2 && S.n < 40) { S.repris++; S.n++; var c = S.etapes[S.k].c, rr = (r.rates || q.mots).filter(function (x) { return M[x] || A.CARTES[x]; }), q2 = null; if (rr.length) try { var lot = q.type === 'sontrou' || q.type === 'sonlit' || !/^(charger|cache|situation|repondre|peindre|sens|ecoute|meteo|fenetre)$/.test(q.type) ? c.lot : rr; q2 = A.question(q.type, { age: age, lot: lot, avant: null, vus: c.vus, poids: poids }); } catch (e) { } if (q2) S.etapes.push({ q: q2, c: c }); perles(); }
     $('habitant').classList.remove('coucou'); void $('habitant').offsetWidth; $('habitant').classList.add('coucou');
-    if (q.apres && age === 7) { S.passe = true; panneau(q.apres, '', true, true); return; }
+    if (q.apres && !petit()) { S.passe = true; panneau(q.apres, '', true, true); return; }
     if (q.bravo) { $('panneau').hidden = true; $('bulle').innerHTML = '<div class="txt">' + allemand(q.bravo) + '</div>'; ajuste($('bulle').querySelector('.txt'), $('bulle')); dis([DE(q.bravo)]); } else $('panneau').hidden = true;
     plus(suivant, Math.min(3400, 1500 + (q.bravo || '').length * 60) + (gros || 0));
   }
@@ -394,7 +419,7 @@
     if (c === 'compter') { var n = +id; if (r.charge.indexOf(n) >= 0) return; $('panneau').hidden = true; r.charge.push(n); SON.pose(); dis([DE(A.nombre(r.charge.length))]); vole(el, act.querySelector('[data-c]'), depart, dessine, true); return; }
     if (c === 'pantin') { var veut = q.ordre[r.pas]; if (r.fait.indexOf(id) >= 0) return; if (id !== veut) { dessine(); erreur(id, r.pas, [veut], act.querySelector('[data-g="' + id + '"]')); dessine(); return; } vole(el, act.querySelector('[data-c]'), depart, function () { r.fait.push(id); r.pas++; SON.pose(); $('panneau').hidden = true; dessine(); if (r.pas >= q.ordre.length) return reussi(); SON.bon(); bullePantin(); bulle(); dis(parle()); }); return; }
     if (c === 'suite') { var k = +id, t = q.tuiles[k], bon = q.suite[r.pas]; if (r.fait.indexOf(k) >= 0) return; if (t !== bon) { erreur(t, r.pas, q.type === 'ordre' || q.type === 'semaine' ? [bon] : q.mots, el); var s = r.pas; if (r.fautes >= 2) { var b = act.querySelectorAll('[data-g]'); Array.prototype.forEach.call(b, function (x) { if (q.tuiles[+x.dataset.g] === bon && r.fait.indexOf(+x.dataset.g) < 0) x.classList.add('indice'); }); } return; }
-      vole(el, act.querySelector('.place.ici'), depart, function () { r.fait.push(k); r.pas++; SON.pose(); $('panneau').hidden = true; if (r.pas >= q.suite.length) { r.gagne = 1; dessine(); reussi(); return; } dessine(); if (q.type !== 'phrase') dis([DE(M[t] ? M[t].de : t)]); }); return; }
+      vole(el, act.querySelector('.place.ici'), depart, function () { r.fait.push(k); r.pas++; SON.pose(); $('panneau').hidden = true; if (r.pas >= q.suite.length) { r.gagne = 1; dessine(); reussi(); return; } dessine(); if (q.type !== 'phrase' && q.type !== 'rang') dis([DE(M[t] ? M[t].de : t)]); }); return; }
     if (c === 'trier') { if (cible) range(cible, el, depart); else { SON.clic(); dis([DE(M[id].de)]); } return; }
     if (c === 'etiquettes') { r.sel = id; if (cible) colle(cible, el, depart); else { SON.clic(); dis([DE(A.complet(id))]); dessine(); } return; }
     if (c === 'panier') { if ((r.panier[id] || 0) >= 9) return; $('panneau').hidden = true; r.panier[id] = (r.panier[id] || 0) + 1; SON.pose(); dis([DE(A.nombre(r.panier[id]))]); dessine(); }
@@ -449,28 +474,36 @@
 
   // ═════════ l'arrivée ═════════
   function arrivee() {
-    var i = S.i, g = S.gare, neuf = !etat.fait[age][g.id], f = S.fautes, n = age === 4 || f <= 1 ? 3 : f <= 5 ? 2 : 1, adresse = '', nom = D.HABITANTS[i].nom; etat.fait[age][g.id] = Math.max(etat.fait[age][g.id] || 0, n); garde();
-    if (neuf) try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(String(age), 'allemand-' + age + '-' + g.id) || ''; } catch (e) { }
+    var i = S.i, g = S.gare, neuf = !etat.fait[age][g.id], f = S.fautes, n = petit() || f <= 1 ? 3 : f <= 5 ? 2 : 1, adresse = '', nom = D.HABITANTS[i].nom; etat.fait[age][g.id] = Math.max(etat.fait[age][g.id] || 0, n); garde();
+    if (neuf) try { if (window.Paquet && window.Paquet.donner) adresse = window.Paquet.donner(petit() ? '4' : '7', 'allemand-' + age + '-' + g.id) || ''; } catch (e) { }
     var tout = passagers().length === 9; S = null; montre('arrivee'); titre(g.nom); SON.fete(); var k = Math.floor(i / 3), W = wagons()[k];
-    $('arrivee').innerHTML = '<h2>' + typo(tout ? 'Le train est complet !' : nom + ' monte dans le train !') + '<small>' + typo(tout ? 'Tu as visité les neuf gares. Bravo, chef de gare !' : 'Encore ' + (9 - passagers().length) + ' passager' + (passagers().length < 8 ? 's' : '') + ' à aller chercher.') + '</small></h2>' + (age === 7 ? '<div class="etoiles haut" style="gap:4px">' + [1, 2, 3].map(function (x) { return etoile(x <= n); }).join('') + '</div>' : '') + '<div class="quai2"><svg viewBox="-150 -118 300 126" aria-hidden="true"><path d="M-700 3H700" stroke="#7a4a29" stroke-width="7" stroke-dasharray="6 12"/><path d="M-700 1H700" stroke="#5c6b78" stroke-width="4"/><g transform="translate(-72 0)">' + W + '</g><g transform="translate(58 0)">' + D.machine() + '</g></svg></div><div class="boutons">' + (adresse ? '<a class="suite" style="background:var(--brique);box-shadow:0 4px 0 #8f2c1c" href="' + esc(adresse) + '">Ouvrir mon paquet de cartes</a>' : '') + '<button type="button" class="suite" data-v="route">Continuer le voyage' + SUIV + '</button><button type="button" class="suite clair" data-v="encore">Rejouer</button></div>';
+    $('arrivee').innerHTML = '<h2>' + typo(tout ? 'Le train est complet !' : nom + ' monte dans le train !') + '<small>' + typo(tout ? 'Tu as visité les neuf gares. Bravo, chef de gare !' : 'Encore ' + (9 - passagers().length) + ' passager' + (passagers().length < 8 ? 's' : '') + ' à aller chercher.') + '</small></h2>' + (!petit() ? '<div class="etoiles haut" style="gap:4px">' + [1, 2, 3].map(function (x) { return etoile(x <= n); }).join('') + '</div>' : '') + '<div class="quai2"><svg viewBox="-150 -118 300 126" aria-hidden="true"><path d="M-700 3H700" stroke="#7a4a29" stroke-width="7" stroke-dasharray="6 12"/><path d="M-700 1H700" stroke="#5c6b78" stroke-width="4"/><g transform="translate(-72 0)">' + W + '</g><g transform="translate(58 0)">' + D.machine() + '</g></svg></div><div class="boutons">' + (adresse ? '<a class="suite" style="background:var(--brique);box-shadow:0 4px 0 #8f2c1c" href="' + esc(adresse) + '">Ouvrir mon paquet de cartes</a>' : '') + '<button type="button" class="suite" data-v="route">Continuer le voyage' + SUIV + '</button><button type="button" class="suite clair" data-v="encore">Rejouer</button></div>';
     if (!CALME) { var c = ['#c8452f', '#f2b63c', '#2f7fc6', '#3f9b4f', '#f29ab8'], h = '', x; for (x = 0; x < 26; x++) h += '<i class="conf" style="left:' + (x * 3.9 + 1) + '%;background:' + c[x % 5] + ';animation-delay:' + (x * 37 % 11) / 10 + 's"></i>'; $('arrivee').insertAdjacentHTML('beforeend', h); plus(function () { Array.prototype.forEach.call(document.querySelectorAll('.conf'), function (y) { y.remove(); }); }, 4200); }
-    dis([DE('Danke! Tschüss!')].concat(morceaux(tout ? 'Bravo ! Le train est complet !' : 'Bravo ! ' + nom + ' monte dans le train !') + (age === 4 ? ' Touche la flèche pour continuer le voyage.' : ''))); arrivee.i = i;
+    dis([DE('Danke! Tschüss!')].concat(morceaux(tout ? 'Bravo ! Le train est complet !' : 'Bravo ! ' + nom + ' monte dans le train !') + (lecteur() ? '' : ' Touche la flèche pour continuer le voyage.'))); arrivee.i = i;
   }
-  $('arrivee').addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (!b) return; audio(); SON.clic(); tais(); if (b.dataset.v === 'encore') entre(arrivee.i); else { carte(arrivee.i); if (age === 4) dis(morceaux(CHOISIR)); } });
+  $('arrivee').addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (!b) return; audio(); SON.clic(); tais(); if (b.dataset.v === 'encore') entre(arrivee.i); else { carte(arrivee.i); if (!lecteur()) dis(morceaux(choisir())); } });
 
   // ═════════ le petit dictionnaire ═════════
   var ONGLETS = [['salut', 'Bonjour'], ['foret', 'La forêt'], ['ferme', 'La ferme'], ['couleurs', 'Les couleurs'], ['nombres', 'Les nombres'], ['fruits', 'Les fruits'], ['corps', 'Le corps'], ['famille', 'La famille'], ['presente', 'Se présenter'], ['achats', 'Au marché'], ['jours', 'Les jours'], ['meteo', 'La météo'], ['composes', 'Mots-wagons'], ['choses', 'Les choses'], ['questions', 'Les questions']], onglet = null;
   function mots(t) { var th = t === 'choses' ? ['fete', 'sons', 'morceaux'] : t === 'jours' ? ['jours', 'quand'] : t === 'questions' ? ['interro', 'questions'] : [t]; return th.reduce(function (l, x) { return l.concat(A.THEMES[x]); }, []).filter(function (id) { return etat.mots[age][id]; }); }
-  function livre(t) {
-    var dispo = ONGLETS.filter(function (o) { return mots(o[0]).length; }); if (ecran !== 'livre') montre('livre'); var tot = Object.keys(etat.mots[age]).filter(function (x) { return M[x]; }).length; titre('Mon dictionnaire', tot + ' mot' + (tot > 1 ? 's' : '')); onglet = t || (dispo.some(function (o) { return o[0] === onglet; }) ? onglet : dispo[0] && dispo[0][0]);
-    $('livre').innerHTML = dispo.length ? '<div class="onglets">' + dispo.map(function (o) { return '<button type="button" data-o="' + o[0] + '" aria-pressed="' + (o[0] === onglet) + '">' + typo(o[1]) + '</button>'; }).join('') + '</div><div class="pages">' + mots(onglet).map(function (id) { var m = M[id], d = D.dessin(id); return '<button type="button" data-m="' + id + '">' + (d ? D.mot(id) : m.n ? '<span class="nbt">' + m.n + '</span>' : '') + '<div>' + allemand(A.complet(id)) + pron(m.pr) + '<small>' + typo(m.fr) + '</small>' + (m.pl && age === 7 && m.th !== 'jours' ? '<small>pluriel : ' + allemand('die ' + m.pl) + '</small>' : '') + '</div></button>'; }).join('') + '</div>' : '<div class="pages"><p class="vide">' + typo('Ton dictionnaire est encore vide. Va à la première gare : les mots découverts viendront se ranger ici !') + '</p></div>';
+  // aux grandes gares, le dictionnaire est un aide-mémoire : les règles et les tableaux déjà découverts
+  function memoire(t) {
+    var dispo = A.GARES[9].map(function (g, k) { return { k: String(k), g: g, l: toutDe(9, k).filter(function (id) { return etat.mots[9][id]; }) }; }).filter(function (x) { return x.l.length; }), a; if (ecran !== 'livre') montre('livre'); titre('Mon aide-mémoire');
+    a = dispo.filter(function (x) { return x.k === (t || onglet); })[0] || dispo[0]; onglet = a && a.k;
+    $('livre').innerHTML = a ? '<div class="onglets">' + dispo.map(function (x) { return '<button type="button" data-o="' + x.k + '" aria-pressed="' + (x === a) + '">' + typo(x.g.sujet) + '</button>'; }).join('') + '</div><div class="pages regles">' + a.l.map(function (id) { var c = A.carte(id); return '<button type="button" data-r="' + id + '"><b>' + typo(c.titre) + '</b>' + (c.lignes || []).map(function (x) { return '<span class="rl">' + allemand(x[0]) + ' <small>' + typo(x[1]) + '</small></span>'; }).join('') + (c.texte ? '<span class="rt">' + riche(c.texte) + '</span>' : '') + '</button>'; }).join('') + '</div>' : '<div class="pages"><p class="vide">' + typo('Ton aide-mémoire est encore vide. Va à une gare : les règles découvertes viendront se ranger ici !') + '</p></div>';
     var on = $('livre').querySelector('[aria-pressed="true"]'); if (on) try { on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { }
   }
-  $('livre').addEventListener('click', function (e) { var o = e.target.closest('[data-o]'), m = e.target.closest('[data-m]'); audio(); if (o) { SON.clic(); livre(o.dataset.o); } else if (m) { SON.clic(); dis([DE(A.complet(m.dataset.m))]); } });
+  function livre(t) {
+    if (age === 9) return memoire(t);
+    var dispo = ONGLETS.filter(function (o) { return mots(o[0]).length; }); if (ecran !== 'livre') montre('livre'); var tot = Object.keys(etat.mots[age]).filter(function (x) { return M[x]; }).length; titre('Mon dictionnaire', tot + ' mot' + (tot > 1 ? 's' : '')); onglet = t || (dispo.some(function (o) { return o[0] === onglet; }) ? onglet : dispo[0] && dispo[0][0]);
+    $('livre').innerHTML = dispo.length ? '<div class="onglets">' + dispo.map(function (o) { return '<button type="button" data-o="' + o[0] + '" aria-pressed="' + (o[0] === onglet) + '">' + typo(o[1]) + '</button>'; }).join('') + '</div><div class="pages">' + mots(onglet).map(function (id) { var m = M[id], d = D.dessin(id); return '<button type="button" data-m="' + id + '">' + (d ? D.mot(id) : m.n ? '<span class="nbt">' + m.n + '</span>' : '') + '<div>' + allemand(A.complet(id)) + pron(m.pr) + '<small>' + typo(m.fr) + '</small>' + (m.pl && !petit() && m.th !== 'jours' ? '<small>pluriel : ' + allemand('die ' + m.pl) + '</small>' : '') + '</div></button>'; }).join('') + '</div>' : '<div class="pages"><p class="vide">' + typo('Ton dictionnaire est encore vide. Va à la première gare : les mots découverts viendront se ranger ici !') + '</p></div>';
+    var on = $('livre').querySelector('[aria-pressed="true"]'); if (on) try { on.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) { }
+  }
+  $('livre').addEventListener('click', function (e) { var o = e.target.closest('[data-o]'), m = e.target.closest('[data-m]'), r = e.target.closest('[data-r]'); audio(); if (r) { SON.clic(); dis(ditCarte(r.dataset.r)); return; } if (o) { SON.clic(); livre(o.dataset.o); } else if (m) { SON.clic(); dis([DE(A.complet(m.dataset.m))]); } });
   $('dico').addEventListener('click', function () { audio(); SON.clic(); tais(); livre(); });
 
   // ═════════ la barre ═════════
-  $('maison').addEventListener('click', function () { SON.clic(); tais(); if (ecran === 'jeu') { var i = S ? S.i : null; S = null; carte(); if (i != null) { placeTrain(arret(i)); centre(trainX, true); } } else if (ecran === 'livre' || ecran === 'arrivee') carte(); else accueil(); if (ecran === 'carte' && age === 4) dis(morceaux(CHOISIR)); });
+  $('maison').addEventListener('click', function () { SON.clic(); tais(); if (ecran === 'jeu') { var i = S ? S.i : null; S = null; carte(); if (i != null) { placeTrain(arret(i)); centre(trainX, true); } } else if (ecran === 'livre' || ecran === 'arrivee') carte(); else accueil(); if (ecran === 'carte' && !lecteur()) dis(morceaux(choisir())); });
   function majSon() { $('son').setAttribute('aria-pressed', etat.son ? 'false' : 'true'); $('son').setAttribute('aria-label', etat.son ? 'Couper le son' : 'Remettre le son'); majVoix(); }
   $('son').addEventListener('click', function () { etat.son = !etat.son; garde(); majSon(); if (etat.son) { audio(); SON.clic(); } else tais(); redessine(); });
   function redessine() { if (ecran === 'jeu' && S) { bulle(); dessine(); } else if (ecran === 'livre') livre(onglet); }
@@ -481,5 +514,5 @@
 
   if (synth) { try { synth.addEventListener('voiceschanged', choisirVoix); } catch (e) { try { synth.onvoiceschanged = choisirVoix; } catch (x) { } } setTimeout(choisirVoix, 300); setTimeout(choisirVoix, 1500); }
   majSon(); accueil(); choisirVoix(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(redessine);
-  window.TrainAllemand = { etat: function () { return etat; }, partie: function () { return S; }, ecran: function () { return ecran; }, entre: function (a, i) { age = a; entre(i); }, audible: audible };       // pour outils/jouer.js
+  window.TrainAllemand = { etat: function () { return etat; }, partie: function () { return S; }, ecran: function () { return ecran; }, serie: function () { return age; }, entre: function (a, i) { age = a; entre(i); }, audible: audible };       // pour outils/jouer.js
 })();

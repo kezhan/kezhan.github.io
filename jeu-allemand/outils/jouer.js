@@ -56,10 +56,10 @@ function geste(faux) {
     case 'repondre': return r.choix === id ? { t: a('+ok') } : { t: a(id), prep: 1 };
     case 'compter': x = r.charge.length; if (faux ? x >= 1 : x === q.n) return { t: a('+cloche'), bon: x === q.n }; if (x > q.n) return { t: a('+retire'), prep: 1 }; return { t: g(document.querySelector('#act .jeton').dataset.g), vers: c('wagon'), prep: 1 };
     case 'pantin': x = q.ordre[r.pas]; if (faux && q.pieces.length - r.fait.length < 2) return { t: g(x), vers: c('pantin'), bon: 1 }; return { t: g(faux ? q.pieces.filter(function (y) { return y !== x && r.fait.indexOf(y) < 0; })[0] : x), vers: c('pantin') };
-    case 'ordre': case 'phrase': case 'nbassembler': case 'semaine': case 'composer': x = q.suite[r.pas]; for (var i = 0; i < q.tuiles.length; i++) if (r.fait.indexOf(i) < 0 && (q.tuiles[i] === x) !== !!faux) return { t: g(i), vers: '#act .place.ici' }; break;
-    case 'trier': case 'mein': x = q.objets[r.pas]; id = faux ? autre(q.bacs, x.bac) : x.bac; return { t: a(id), de: g(x.id), vers: c(id) };
+    case 'rang': case 'ordre': case 'phrase': case 'nbassembler': case 'semaine': case 'composer': x = q.suite[r.pas]; for (var i = 0; i < q.tuiles.length; i++) if (r.fait.indexOf(i) < 0 && (q.tuiles[i] === x) !== !!faux) return { t: g(i), vers: '#act .place.ici' }; break;
+    case 'trier': case 'mein': case 'tri': x = q.objets[r.pas]; id = faux ? autre(q.bacs, x.bac) : x.bac; return { t: a(id), de: g(x.id), vers: c(id) };
     case 'etiquettes': x = r.sel; if (faux && q.cibles.length - r.fait.length < 2) faux = 0, seul = 1; id = faux ? q.cibles.filter(function (y) { return y !== x && r.fait.indexOf(y) < 0; })[0] : x; return { t: a(id), de: g(x), vers: c(id), bon: seul };
-    case 'majuscule': return { t: a(faux ? (q.bonne ? 0 : 1) : q.bonne) };
+    case 'majuscule': case 'faute': return { t: a(faux ? (q.bonne ? 0 : 1) : q.bonne) };
     case 'panier': var L = Object.keys(q.commande); for (i = 0; i < L.length; i++) { var n = r.panier[L[i]] || 0; if (n > q.commande[L[i]]) return { t: a('-' + L[i]), prep: 1 }; if (n < q.commande[L[i]]) { if (faux && i) return { t: a('+cloche') }; return { t: g(L[i]), vers: c('panier'), prep: 1 }; } } return { t: a('+cloche') };
     case 'dialogue': x = q.lignes[r.ligne]; return { t: a(faux ? x.opts.filter(function (o) { return o.id !== x.id; })[0].id : x.id) };
     default: return { t: a(id) };
@@ -161,7 +161,8 @@ var CLE = 'petit-train-allemand', SCENES = {
   }
 };
 
-(async function () {
+if (require.main !== module) module.exports = { geste: geste, empreinte: empreinte };      // pour outils/ages.js
+else (async function () {
   var arg = process.argv.slice(2);
   if (!arg.length) {      // tout, en parallèle
     var L = []; TAILLES.forEach(function (t) { [4, 7].forEach(function (a) { ['voix', 'muet'].forEach(function (v) { L.push(['partie', t, a, v]); }); }); }); Object.keys(SCENES).forEach(function (s) { L.push(['scenes', s]); }); var rate = 0, n = 0;
