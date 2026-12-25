@@ -305,6 +305,11 @@ h2 { margin: 4px 0 6px; font-size: clamp(20px, 3vw, 30px); color: var(--nuit); l
 @keyframes bec { to { transform: rotate(14deg); } }
 @keyframes aile { to { transform: rotate(-10deg); } }
 @keyframes tombe { to { transform: translateY(110vh) rotate(540deg); } }
+/* petit téléphone debout : les sept phrases de la leçon et « C'est parti ! » tiennent ensemble */
+@media (orientation: portrait) and (max-width: 400px) and (max-height: 700px) {
+  .grille.lecon { gap: 6px; } .grille.lecon .carte { min-height: 44px; padding: 1px 28px 1px 10px; border-width: 2px; border-radius: 12px; box-shadow: 0 3px 0 rgba(58, 47, 82, .25); }
+  .grille.lecon b { font-size: 16px; } .grille.lecon span { font-size: 14px; line-height: 1.15; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .stim .hp::before { display: none; }
