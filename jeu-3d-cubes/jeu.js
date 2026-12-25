@@ -3,6 +3,7 @@
  * Rien n'est envoyé nulle part : l'avancée, la ville et le chantier libre restent dans le navigateur (localStorage). */
 import { DEFIS, SOLIDES, OBJETS, lire, plateau, reponse, verifier, batiment, vues, plier, ombre, total, fait } from './defis.js';
 import { creerMonde, webglPossible, PALETTE } from './monde.js';
+import { apresAppui } from './chargeur.js';
 
 const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
 const calme = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -309,7 +310,7 @@ if (monde) {
   monde.sur.perdu = () => { clearTimeout(sommeil); sommeil = setTimeout(() => { $('#endormi').hidden = false; dire('Le chantier s’est endormi. Touche le gros bouton pour le réveiller !'); }, 2500); };
   monde.sur.retrouve = () => { clearTimeout(sommeil); $('#endormi').hidden = true; };
   $('#reveiller').addEventListener('click', () => location.reload());
-  $$('.age').forEach(b => b.addEventListener('click', () => { audio(); son('clic'); commencer(+b.dataset.age); }));
+  $$('.age').forEach(b => b.addEventListener('click', () => { audio(); son('clic'); apresAppui(b, () => commencer(+b.dataset.age), garde.son); }));
   $('#libre').addEventListener('click', () => { audio(); son('clic'); ouvrirLibre(); });
   $('#maison').addEventListener('click', () => { son('clic'); accueil(); dire(ACCUEIL); });
   $('#changer').addEventListener('click', () => { son('clic'); accueil(); dire(ACCUEIL); });
