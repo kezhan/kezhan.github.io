@@ -54,7 +54,7 @@ function poserGeste(panneau, q, geste, {titre = ""} = {}){
     const jeu = {nombre: gNombre, droite: gDroite, fraction: gFraction, mot: gMot, phrase: gPhrase, ...GESTES_PLUS}[geste](J);
     lancer.disabled = true; if (!lancer.isConnected) bas.append(lancer);
     J.aide(jeu.consigne);
-    const lire = () => { touche = false; suiteDeVoix(M ? [() => dire("Écoute, et écris le mot !"), () => malgreSilence(dire(M.entier, M.lang, {lent: true}))] : [() => dire(enonceGeste(q) === q.question ? q.dire || q.question : enonceGeste(q), lang), ...(gestesDits[geste] ? [] : [() => dire(jeu.consigne)])]).then(() => { gestesDits[geste] = true; }); };
+    const lire = () => { touche = false; suiteDeVoix(jeu.dits ? jeu.dits() : M ? [() => dire("Écoute, et écris le mot !"), () => malgreSilence(dire(M.entier, M.lang, {lent: true}))] : [() => dire(enonceGeste(q) === q.question ? q.dire || q.question : enonceGeste(q), lang), ...(gestesDits[geste] ? [] : [() => dire(jeu.consigne)])]).then(() => { gestesDits[geste] = true; }); };
     ecoute.onclick = () => { son("bouton"); if (M) dire(M.entier, M.lang, {lent: true}); else lire(); };
     if (fileRedit) apresFile().then(() => { if (!fini) lire(); }); else lire();
     // tout tient sans défiler : le panneau monte un peu sur l'arène quand il le faut
@@ -69,10 +69,10 @@ function poserGeste(panneau, q, geste, {titre = ""} = {}){
         jaillir(x, y, {pieces: ["etincelle", "etoile_p", "etincelle_p"], n: 12, angle: [0, 360], gravite: 240, vitesse: [130, 260], taille: [14, 26], duree: [600, 900]});
         const plus = jeu.bravo && jeu.bravo(v); J.aide(plus || "Bravo !");
         if (M) redire([() => dire(M.entier, M.lang)]); else if (geste === "phrase") redire([() => dire(q.reponse, q.oreille || langueDe(q))]); else if (plus) redire([() => dire(plus)]); else if (/=\s*\?$/.test(q.question)) redire([() => dire(String(q.reponse) + " !")]); else taire();
-        return setTimeout(() => fin({juste: true, ms, essai, geste, depuis: [x, y], boule: jeu.boule ? jeu.boule(v) : String(v)}), q.exp ? 2300 : plus ? 1500 : 650);
+        return setTimeout(() => fin({juste: true, ms, essai: jeu.essais ? 1 : essai, geste, depuis: [x, y], boule: jeu.boule ? jeu.boule(v) : String(v)}), q.exp ? 2300 : plus ? 1500 : 650);
       }
       sfx.faux(); zone.classList.remove("non"); void zone.offsetWidth; zone.classList.add("non");
-      if (essai === 1) { essai = 2; const t = jeu.indice(v); J.aide(t); direMixte(t, q); return; }
+      if (essai < (jeu.essais || 2)) { essai++; const t = jeu.indice(v); J.aide(t); direMixte(t, q); return; }
       // deux essais : la réponse se montre, avec son explication
       fini = true; erreurAvant = true; lancer.remove(); boite.classList.add("corrige"); jeu.montrer(); zone.inert = true;
       const t = el("div", "explication"), b = el("b"), bonne = jeu.bonne ? jeu.bonne() : `La bonne réponse est ${M || geste === "phrase" ? `« ${M ? M.entier : q.reponse} »` : q.reponse}.`; b.textContent = typo(bonne); t.append(b);

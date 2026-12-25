@@ -35,7 +35,7 @@ async function lancerCombat(regionId, boss, vue0 = null){
   c.charge = Math.min(COMBO_PLEIN, c.charge || 0);
   const bilan = {region: regionId, boss, gagne: false, fuite: false, xp: 0, bonnes: 0, total: 0, revanches: 0, defis: 0, etincelles: 0,
     espece: o.espece, nom: o.nom, brillante: o.brillante};
-  let toursOmbre = 0, tours = 0, phase2 = false, superDit = false, apresErreur = false, revancheDite = false, glisseDite = false, coupsPortes = 0, coupsRecus = 0;
+  let toursOmbre = 0, tours = 0, phase2 = false, superDit = false, apresErreur = false, revancheDite = false, epreuveDite = false, glisseDite = false, coupsPortes = 0, coupsRecus = 0;
   montrer("combat");
   const moi = ++combatEnCours, abandon = () => moi !== combatEnCours;
   if (typeof jouerAmbiance === "function") jouerAmbiance(boss ? "boss" : "combat");
@@ -144,7 +144,7 @@ async function lancerCombat(regionId, boss, vue0 = null){
     else if (crit && !ultime && o.pv > 0) await bulle("Coup critique !", 800);
     if (boss && !phase2 && o.pv > 0 && o.pv <= Math.ceil(o.coups / 2) * o.coup) {   // half its life gone: the boss gets cross
       phase2 = true;
-      const t = `${majuscule(region.chef)} se fâche ! Courage, ${p.nom} !`;
+      const t = petit ? `${majuscule(region.chef)} se fâche ! Courage, ${p.nom} !` : `Deuxième temps : ${region.chef} se fâche ! Courage, ${p.nom} !`;
       apresRedit(() => dire(t)); await vue.phase2(); await bulle(t, 1500);   // after the word found, never over it
     }
     await wait(300);
@@ -162,7 +162,10 @@ async function lancerCombat(regionId, boss, vue0 = null){
       await frapper(o.coups, "critique"); o.pv = 0; vue.maj();
       break;
     }
-    const choix = await choisirAttaque(panneau, c, {boss, premier: tours++ === 0, brillante: o.brillante && !petit});
+    // the chief's third time: the last blow is its great challenge (js/question_chefs.js), nothing to choose
+    const epreuve = boss && !petit && o.pv <= o.coup ? epreuveDuChef(region) : null;
+    if (epreuve && !epreuveDite) { epreuveDite = true; await messageCombat(`👑 Dernier temps : l'épreuve ${/^le /.test(region.chef) ? "du " + region.chef.slice(3) : "de " + region.chef} !`, 1700, 5000); if (abandon()) return; }
+    const choix = epreuve ? {action: "massive"} : await choisirAttaque(panneau, c, {boss, premier: tours++ === 0, brillante: o.brillante && !petit});
     if (abandon()) return;
     if (choix.action === "fuite") {
       const t = "On rentre au village. L'Ombre t'attend encore dans les herbes !";
@@ -195,16 +198,17 @@ async function lancerCombat(regionId, boss, vue0 = null){
         await vue.tenir("charge", {petit});   // the child charges it
         if (abandon()) return;
         await vue.ultime(A[2]);
-        await frapper(boss ? 3 : o.coups, "critique", true); bilan.xp += 25;
+        await frapper(boss ? petit ? 3 : Math.max(1, Math.min(3, Math.round(o.pv / o.coup) - 1)) : o.coups, "critique", true);   // never past the chief's challenge
+        bilan.xp += 25;
         gagner(2, vue.ou("lui"));
-      } else if (justes) await frapper(justes);
+      } else if (justes) await frapper(boss && !petit ? Math.max(1, Math.min(justes, Math.round(o.pv / o.coup) - 1)) : justes);
       else await vue.rate();
     } else {
-      const q = experiencePour(await tirage(choix.action), choix.action);
+      const q = epreuve || experiencePour(await tirage(choix.action), choix.action);
       if (abandon()) return;
       if (!q) { toast("Pas de question pour cette matière pour l'instant"); return retourMonde(); }   // not a defeat
       const A = attaquesDe(c);
-      const titre = q.defi ? "👑 Défi du chef" : (q.revanche ? "🔁 Revanche ! " : "") + {rapide: "⚡ " + A[0], massive: "💥 " + A[1]}[choix.action];
+      const titre = q.epreuve ? "👑 L'épreuve du chef" : q.defi ? "👑 Défi du chef" : (q.revanche ? "🔁 Revanche ! " : "") + {rapide: "⚡ " + A[0], massive: "💥 " + A[1]}[choix.action];
       const r = await poser(q, titre, {geste: choix.action});
       if (abandon()) return;
       const depuis = r.juste ? r.depuis || ouJuste() : null, sue = r.juste && r.essai !== 2;   // found at the second try: the blow lands, the notion will come back
