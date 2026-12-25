@@ -12,7 +12,7 @@
   var MACHINES = { manege: 'le manège', helice: 'le moulin', musique: 'la boîte à musique', fleur: 'la fleur' };
   function Maj(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
   function nomRoue(z, age, machine) { return (machine ? Maj(MACHINES[machine]) + ', ' : '') + (age === '4' ? NOMS4[z].toLowerCase() : 'roue de ' + z + ' dents'); }
-  function tours(n) { return n + (n > 1 ? '\u00a0tours' : '\u00a0tour'); }
+  function tours(n) { return String(n).replace('.', ',') + (n > 1 ? '\u00a0tours' : '\u00a0tour'); }
 
   // une roue pour le tiroir : dessinée à une échelle « tassée » pour que les petites restent attrapables
   function piece(z, age, zmax, o) {
@@ -234,19 +234,21 @@
   var INDICES = {
     sens: 'Deux roues qui se touchent tournent en sens contraire. Suis le mouvement, roue après roue.',
     tours: 'Compte les dents : quand une roue avance d’une dent, sa voisine avance d’une dent aussi.',
+    moteur: 'Compte les dents que doit faire passer la dernière roue, puis cherche combien de tours du moteur les fournissent.',
+    repere: 'Chaque roue doit avoir fait un nombre entier de tours.',
     vite: 'Pour faire passer autant de dents, la roue qui en a le moins doit faire plus de tours.',
     bloque: 'Imagine le sens de chaque roue. La troisième peut-elle tourner à l’envers de ses deux voisines ?',
     rapide: 'Regarde le point blanc de chaque roue. Lequel fait ses tours le plus vite ?',
     lente: 'Regarde le point blanc de chaque roue. Lequel met le plus de temps à faire un tour ?'
   };
   Scenes.quiz = function (K, defi) {
-    var age = K.age(), T = Train(K), q = defi.question, bonne = D.reponse(defi), demo = null, mot = 0, compteurs = [];
+    var age = K.age(), T = Train(K), q = defi.question, bonne = D.reponse(defi), aTours = q === 'tours' || q === 'moteur' || q === 'repere', but = defi.toursMoteur, demo = null, mot = 0, compteurs = [];
     var aToucher = q === 'rapide' || q === 'lente';
     T.calcule(D.scene(defi)); T.marche = aToucher;
     T.sc.forEach(function (r, k) { if (r.moteur) mot = k; });
     var c = T.cadre(); K.vue(c[0], c[1], c[2], c[3], 2.1);
     K.plateau.innerHTML = T.svg({ label: age === '7', cible: q === 'sens' || q === 'tours' ? defi.cible : -1, touche: aToucher }) + '<g id="fleches"></g><g id="aides"></g>';
-    T.attache(); T.fleches(q === 'tours' ? '' : aToucher ? 'toutes' : 'moteur');
+    T.attache(); T.fleches(aTours ? '' : aToucher ? 'toutes' : 'moteur');
     if (aToucher) {                                       // pas de pari : la machine tourne, l'enfant observe et touche une roue
       T.allure = 1.5;
       return {
@@ -266,7 +268,7 @@
       var comme = v === T.sc[mot].moteur;
       return { v: v, h: G.iconeSens(v) + (age === '7' ? '<span>' + (comme ? 'Comme le moteur' : 'À l’envers du moteur') + '</span>' : ''), nom: v > 0 ? 'Dans le sens des aiguilles d’une montre' : 'Dans l’autre sens' };
     });
-    else if (q === 'tours') choix = defi.choix.map(function (v) { return { v: v, h: '<span>' + tours(v) + '</span>' }; });
+    else if (aTours) choix = defi.choix.map(function (v) { return { v: v, h: '<span>' + tours(v) + '</span>' }; });
     else if (q === 'vite') {
       var za = T.sc[defi.paire[0]].z, zb = T.sc[defi.paire[1]].z;
       choix = [{ v: 0, h: '<span>' + (za < zb ? 'La petite' : 'La grande') + '</span>' }, { v: 1, h: '<span>' + (zb < za ? 'La petite' : 'La grande') + '</span>' }, { v: -1, h: '<span>Pareil</span>' }];
@@ -274,15 +276,15 @@
     K.commandes(choix.map(function (o) { return '<button type="button" class="rep' + (q === 'sens' ? ' sens' : '') + '" data-cmd="' + o.v + '"' + (o.nom ? ' aria-label="' + o.nom + '"' : '') + '>' + o.h + '</button>'; }).join(''));
 
     function compte() {
-      var l = q === 'tours' ? [[mot, 'Moteur'], [defi.cible, 'Roue « ? »']] : q === 'vite' ? defi.paire.map(function (k) { return [k, T.sc[k].z + '\u00a0dents']; }) : [];
+      var l = q === 'tours' ? [[mot, 'Moteur'], [defi.cible, 'Roue « ? »']] : q === 'moteur' ? [[mot, 'Moteur'], [defi.cible, T.sc[defi.cible].z + '\u00a0dents']] : q === 'repere' ? T.sc.map(function (r, k) { return [k, r.z + '\u00a0dents']; }) : q === 'vite' ? defi.paire.map(function (k) { return [k, T.sc[k].z + '\u00a0dents']; }) : [];
       K.objectif(l.map(function (o, i) { return '<span class="but neutre"><em>' + o[1] + '</em><b data-c="' + i + '">0 tour</b></span>'; }).join(''));
       compteurs = l.map(function (o, i) { return { el: K.$('[data-c="' + i + '"]'), k: o[0], n: -1 }; });
     }
     function boutons(actifs) { K.$$('#commandes .rep').forEach(function (b) { b.disabled = !actifs || b.classList.contains('faux'); }); }
     function fin() {
       var d = demo; demo = null;
-      if (d.juste) { if (q === 'tours') T.marche = false; K.reussi(150); return; }
-      T.marche = false; T.t = 0; T.t0 = 0; T.maj(0, 0); T.fleches(q === 'tours' ? '' : 'moteur'); K.objectif('');
+      if (d.juste) { if (aTours) T.marche = false; K.reussi(150); return; }
+      T.marche = false; T.t = 0; T.t0 = 0; T.maj(0, 0); T.fleches(aTours ? '' : 'moteur'); K.objectif('');
       K.message('Regarde bien… ' + defi.explique + ' Essaie encore !', 'dit');
       boutons(true);
     }
@@ -291,24 +293,25 @@
       commande: function (v, b) {
         if (demo) return;
         var juste = String(bonne) === v;
-        demo = { juste: juste, t: 0, duree: q === 'tours' ? 0 : q === 'bloque' ? 1.6 : 3.2 };
+        demo = { juste: juste, t: 0, duree: aTours ? 0 : q === 'bloque' ? 1.6 : 3.2 };
         if (!juste) { K.erreur(); b.classList.add('faux'); } else b.classList.add('juste');
         boutons(false);
-        T.t = 0; T.t0 = 0; T.marche = true; T.allure = q === 'tours' ? Math.max(1, defi.toursMoteur * T.zm / (ALLURE * 4.5)) : q === 'vite' ? 1.6 : 1;
+        T.t = 0; T.t0 = 0; T.marche = true; if (q === 'moteur' || q === 'repere') but = +v;       // on essaie la réponse choisie : l'autre roue tombe juste, ou pas
+        T.allure = aTours ? Math.max(1, but * T.zm / (ALLURE * 4.5)) : q === 'vite' ? 1.6 : 1;
         T.fleches('toutes'); compte();
         if (T.res.bloque) { K.son('bloc'); K.$$('.roue', K.plateau).forEach(function (g) { g.classList.add('coince'); }); } else K.son(juste ? 'oui' : 'part');
       },
       aide: function () {
-        K.message(INDICES[q], 'dit');
-        var r = T.sc[q === 'sens' || q === 'tours' ? defi.cible : mot]; K.anneau(r.x, r.y, S.rayon(r.z) + 16);
+        K.message(defi.indice || INDICES[q], 'dit');
+        var r = T.sc[q === 'sens' || q === 'tours' || q === 'moteur' ? defi.cible : mot]; K.anneau(r.x, r.y, S.rayon(r.z) + 16);
       },
       maj: function (dt, t) {
         T.maj(dt, t);
         compteurs.forEach(function (c) { var n = Math.floor(T.toursDe(c.k) + 0.02); if (n !== c.n) { c.n = n; c.el.textContent = tours(n); } });
         if (!demo) return;
         demo.t += dt;
-        if (q === 'tours') {
-          if (T.t >= defi.toursMoteur) { T.t = defi.toursMoteur; T.marche = false; T.maj(0, t); compteurs.forEach(function (c) { c.el.textContent = tours(Math.round(T.toursDe(c.k))); }); if (!demo.pause) { demo.pause = demo.t; } }
+        if (aTours) {
+          if (T.t >= but) { T.t = but; T.marche = false; T.maj(0, t); compteurs.forEach(function (c) { c.el.textContent = tours(Math.round(T.toursDe(c.k) * 10) / 10); }); if (!demo.pause) { demo.pause = demo.t; } }
           if (demo.pause && demo.t > demo.pause + 1.1) fin();
         } else if (demo.t > demo.duree) { if (T.res.bloque) K.$$('.coince', K.plateau).forEach(function (g) { g.classList.remove('coince'); }); fin(); }
       }

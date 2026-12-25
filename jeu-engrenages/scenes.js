@@ -14,12 +14,12 @@
   /* ------------------------------------------------------------------ la bascule et le levier */
   function bascule(K, defi, lourd) {
     var age = K.age(), bras = defi.bras || 3, P = bras === 3 ? 76 : 62, demi = bras * P + 36, CX = 360, CY = 250, SOL = 322, AMAX = Math.asin((SOL - CY - 12) / demi);
-    var petit = age === '4', a = 0, va = 0, tCalme = 0, juge = false, pose = (defi.pieces || []).map(function () { return 0; }), places = lourd ? [] : D.places(defi), poutre;
+    var petit = age === '4', a = 0, va = 0, tCalme = 0, juge = false, mystere = defi.mode === 'inconnu', essai = null, bouton = null, pose = (defi.pieces || []).map(function () { return 0; }), places = lourd || mystere ? [] : D.places(defi), poutre;
     var fixes = lourd ? [{ d: -2, p: defi.caisses[0] }, { d: 2, p: defi.caisses[1] }] : defi.fixes;
     K.vue(CX - demi - 16, 74, 2 * demi + 32, 276, 2);
 
-    function objet(p, c) { return c.caisse ? G.caisse(50, '#d99a5b', String(p)) : petit ? G.robotPoids(p) : G.poids(p); }
-    function etat() { return lourd ? { levier: S.levier(fixes), gagne: false, complet: false } : D.pese(defi, pose); }
+    function objet(p, c) { return c.caisse ? G.caisse(50, '#d99a5b', c.inconnu && essai == null ? '?' : String(c.inconnu ? essai : p)) : petit ? G.robotPoids(p) : G.poids(p); }
+    function etat() { return lourd ? { levier: S.levier(fixes), gagne: false, complet: false } : mystere ? (function () { var l = D.suppose(defi, essai); return { levier: l, gagne: essai != null && !l.penche, complet: essai != null, charges: fixes }; })() : D.pese(defi, pose); }
     function monde(d, h) { var x = d * P, y = -9 - (h || 0); return { x: CX + x * Math.cos(a) - y * Math.sin(a), y: CY + x * Math.sin(a) + y * Math.cos(a) }; }
     function dessine() {
       var s = '<path class="sol" d="M' + (CX - demi - 12) + ' ' + SOL + 'H' + (CX + demi + 12) + '"/><path d="M' + CX + ' ' + (CY + 2) + 'L' + (CX - 36) + ' ' + SOL + 'H' + (CX + 36) + 'Z" fill="#ff6b5e" stroke="' + ENCRE + '" stroke-width="3" stroke-linejoin="round"/>' +
@@ -49,12 +49,13 @@
     function nom(p) { return petit ? ['', 'Le petit robot', 'Le robot moyen', 'Le gros robot'][p] : 'Le poids de ' + p; }
     function compte() {
       var e = etat(), g = [], dr = [];
-      e.charges.forEach(function (c) { (c.d < 0 ? g : dr).push(c.p + ' × ' + Math.abs(c.d)); });
+      e.charges.forEach(function (c) { (c.d < 0 ? g : dr).push((c.inconnu ? essai == null ? '?' : essai : c.p) + ' × ' + Math.abs(c.d)); });
       var ok = defi.but === 'soulever' ? e.levier.droite > e.levier.gauche : e.levier.droite === e.levier.gauche;
-      K.objectif('<span class="but neutre"><em>Gauche</em><b>' + g.join(' + ') + ' = ' + e.levier.gauche + '</b></span><span class="but neutre' + (ok && e.complet ? ' ok' : '') + '"><em>Droite</em><b>' + (dr.length ? dr.join(' + ') + ' = ' + e.levier.droite : '0') + '</b></span>');
+      K.objectif('<span class="but neutre"><em>Gauche</em><b>' + g.join(' + ') + (mystere && essai == null ? '' : ' = ' + e.levier.gauche) + '</b></span><span class="but neutre' + (ok && e.complet ? ' ok' : '') + '"><em>Droite</em><b>' + (dr.length ? dr.join(' + ') + ' = ' + e.levier.droite : '0') + '</b></span>');
     }
     function conseil(e) {
       var l = e.levier, g = l.gauche, dr = l.droite;
+      if (mystere) return 'Si la caisse pesait ' + essai + ', il y aurait ' + g + ' à gauche et ' + dr + ' à droite : le levier pencherait.';
       if (petit) return dr > g ? 'Trop lourd du côté rose ! Rapproche un robot du milieu.' : 'Pas assez lourd du côté rose ! Éloigne un robot du milieu.';
       if (defi.unSeul) return 'À gauche ' + g + ', à droite ' + dr + ' : il faut un poids plus ' + (dr > g ? 'léger.' : 'lourd.');
       if (defi.but === 'soulever') return dr === g ? 'Égalité, ' + g + ' contre ' + dr + ' : la caisse ne décolle pas encore. Éloigne le poids du pivot.' : 'À gauche ' + g + ', à droite ' + dr + ' : pas assez. Éloigne le poids du pivot.';
@@ -86,7 +87,15 @@
         K.erreur(); K.son('non'); el.classList.remove('refus'); el.getBoundingClientRect(); el.classList.add('refus');
         K.message('Non : cette caisse monte, elle est plus légère. La plus lourde descend.', 'dit');
       },
+      commande: function (v, b) {
+        if (essai != null) return;
+        essai = +v; bouton = b; K.$$('#commandes .rep').forEach(function (x) { x.disabled = true; }); dessine(); juge = false; tCalme = 0; K.son('toc');
+      },
       aide: function () {
+        if (mystere) {
+          var c0 = fixes.filter(function (c) { return c.inconnu; })[0], m0 = monde(c0.d, 27); K.anneau(m0.x, m0.y, 42);
+          K.message(!nbAides++ ? 'À l’équilibre, les deux côtés ont le même total de poids × distance.' : 'Calcule le total de droite, enlève ce que tu connais à gauche, puis divise par ' + -c0.d + ', la distance de la caisse.', 'dit'); return;
+        }
         if (lourd) { var m = monde(fixes[defi.reponse].d, 27); if (K.erreurs()) K.anneau(m.x, m.y, 46); K.message('Le côté le plus lourd descend. Quelle caisse est en bas ?', 'dit'); return; }
         // le premier coup de pouce explique ; les suivants montrent la place
         if (!nbAides++ && !(petit && defi.montre) && !K.erreurs()) {
@@ -110,7 +119,7 @@
         if (Math.abs(a - cible) < 0.012 && Math.abs(va) < 0.03) tCalme += dt; else tCalme = 0;
         if (tCalme > 0.45 && !juge && e.complet) {
           juge = true;
-          if (e.gagne) K.reussi(300); else { K.erreur(); K.son('non'); K.message(conseil(e), 'dit'); if (K.erreurs() > 1) K.aideBientot(); }
+          if (e.gagne) K.reussi(300); else { K.erreur(); K.son('non'); K.message(conseil(e), 'dit'); if (K.erreurs() > 1) K.aideBientot(); if (mystere) K.plusTard(function () { bouton.classList.add('faux'); essai = null; K.$$('#commandes .rep').forEach(function (x) { x.disabled = x.classList.contains('faux'); }); dessine(); }, 1500); }
         }
       }
     };
@@ -119,6 +128,7 @@
         { html: '<g transform="translate(0 24)">' + G.poids(p) + '</g>', vb: '-32 -32 64 64', r: 32, nom: nom(p), ou: null };
     });
     K.pieces(pieces); dessine();
+    if (mystere) K.commandes(defi.choix.map(function (p) { return '<button type="button" class="rep" data-cmd="' + p + '" aria-label="La caisse pèse ' + p + '"><span>' + p + '</span></button>'; }).join(''));
     return sc;
   }
   Scenes.bascule = function (K, defi) { return bascule(K, defi, false); };
@@ -149,7 +159,7 @@
         '<path id="etoile" transform="translate(' + xa + ' ' + (SOL + 36) + ')" d="M0 -19l5.6 12 13 1.4-9.7 8.8 2.7 12.8L0 8.6-11.6 15l2.7-12.8-9.7-8.8 13-1.4z" fill="#ffd24d" stroke="' + ENCRE + '" stroke-width="3" stroke-linejoin="round"/>';
       s += '<path id="planche" fill="#c98548" stroke="' + ENCRE + '" stroke-width="3" stroke-linejoin="round"/>' +
         '<g id="bille"><g id="roulis"><circle r="' + R + '" fill="#3d8bd9" stroke="' + ENCRE + '" stroke-width="3"/><path d="M-9.5 -9.5A13.5 13.5 0 0 1 9.5 -9.5" fill="none" stroke="#bfe0ff" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="6" r="3" fill="#1d5fa8"/></g></g>' +
-        '<g id="poignee" data-saisie="rampe" tabindex="0" role="button" aria-label="Le haut de la planche : glisse pour la pencher, ou appuie sur Entrée pour la lever d’un cran"><circle class="touche" r="34"/><circle r="11" fill="#ff6b5e" stroke="' + ENCRE + '" stroke-width="3"/>' +
+        '<g id="poignee" data-saisie="rampe" tabindex="0" role="button" aria-label="Le haut de la planche : glisse pour la pencher, ou appuie sur Entrée pour la lever d’un cran"><circle class="touche" r="50"/><circle r="11" fill="#ff6b5e" stroke="' + ENCRE + '" stroke-width="3"/>' +
         '<path class="vers" d="M0 -19l-8-9M0 -19l8-9M0 19l-8 9M0 19l8 9" transform="rotate(0)"/></g><g id="aides"></g>';
       K.plateau.innerHTML = s;
       ['planche', 'bille', 'roulis', 'poignee', 'cloche', 'etoile'].forEach(function (i) { el[i] = K.$('#' + i, K.plateau); });
@@ -236,10 +246,21 @@
     var SOL = 400, M = 56, H = defi.hauteur * M, XC = 250, XH = 330, T = 64, brins = defi.brins || 0, s = 0, robot = defi.mode === 'systeme' ? defi.robot : null, accroche = false;
     var anim = null, glisse = 0, prise = null, el = {}, cric = 0, occupe = false;
     K.vue(30, 8, 456, 410, 1.9);
-    function h0() { return brins === 2 ? 96 : 170; }
+    function h0() { return brins >= 2 ? 96 : 170; }
     function max() { return brins * H; }
+    // un palan à 3 ou 4 brins : les poulies fixes, les poulies mobiles et les x des brins qui portent la caisse
+    function plusieurs() {
+      var fixes = [255, 315], mob = brins === 4 ? [225, 285] : [285], x = brins === 4 ? [210, 240, 270, 300] : [240, 270, 300], P = G.poulie(13), o = '';
+      fixes.forEach(function (c) { o += '<path d="M' + c + ' 42V84" stroke="' + ENCRE + '" stroke-width="5"/>'; });
+      x.forEach(function (v, i) { o += '<line class="corde brin" x1="' + v + '" x2="' + v + '" y1="' + (brins === 4 && !i ? 42 : 84) + '"/>'; });
+      fixes.forEach(function (c) { o += '<path class="corde" d="M' + (c - 15) + ' 84A15 15 0 0 1 ' + (c + 15) + ' 84"/><g transform="translate(' + c + ' 84)"><g class="po">' + P + '</g></g>'; });
+      o += '<line class="corde" id="c3" x1="' + XH + '" x2="' + XH + '" y1="84"/><g id="mobile"><path d="M' + XC + ' 0V30" stroke="' + ENCRE + '" stroke-width="5"/><path d="M' + (brins === 4 ? 225 : 240) + ' 0H285" stroke="' + ENCRE + '" stroke-width="7" stroke-linecap="round"/>';
+      mob.forEach(function (c) { o += '<path class="corde" d="M' + (c - 15) + ' 0A15 15 0 0 0 ' + (c + 15) + ' 0"/><g transform="translate(' + c + ' 0)"><g class="po">' + P + '</g></g>'; });
+      return o + '</g>';
+    }
     function dessine() {
       var o = '', k;
+      XC = brins === 4 ? 255 : brins === 3 ? 270 : 250;
       o += '<rect x="40" y="18" width="436" height="24" rx="8" fill="#d99a5b" stroke="' + ENCRE + '" stroke-width="3"/><rect x="40" y="42" width="14" height="' + (SOL - 42) + '" fill="#8fa3b5" stroke="' + ENCRE + '" stroke-width="3"/>' +
         '<path class="sol" d="M34 ' + SOL + 'H482"/>';
       // l'étagère et la règle des hauteurs
@@ -249,6 +270,7 @@
       if (!brins) o += '<path d="M290 42v14" stroke="' + ENCRE + '" stroke-width="5"/><circle cx="290" cy="64" r="8" fill="none" stroke="' + ENCRE + '" stroke-width="4"/><g class="quoi" transform="translate(290 106)"><circle r="16"/><text y="7.5">?</text></g>';
       else if (brins === 1) o += '<path d="M290 42V84" stroke="' + ENCRE + '" stroke-width="6"/><g id="brin-g"><line class="corde" id="c1" x1="' + XC + '" x2="' + XC + '" y1="84"/></g><path class="corde" d="M250 84A40 40 0 0 1 330 84"/>' +
         '<g transform="translate(290 84)"><g id="pf">' + G.poulie(40 - 3) + '</g></g><line class="corde" id="c3" x1="' + XH + '" x2="' + XH + '" y1="84"/>';
+      else if (brins > 2) o += plusieurs();
       else o += '<path d="M300 42V84" stroke="' + ENCRE + '" stroke-width="6"/><path d="M224 42h12" stroke="' + ENCRE + '" stroke-width="6" stroke-linecap="round"/><line class="corde" id="c0" x1="230" x2="230" y1="42"/><line class="corde" id="c1" x1="270" x2="270" y1="84"/>' +
         '<path class="corde" d="M270 84A30 30 0 0 1 330 84"/><g transform="translate(300 84)"><g id="pf">' + G.poulie(30 - 3) + '</g></g><line class="corde" id="c3" x1="' + XH + '" x2="' + XH + '" y1="84"/>' +
         '<g id="mobile"><path class="corde" d="M230 0A20 20 0 0 0 270 0"/><path d="M250 0V30" stroke="' + ENCRE + '" stroke-width="5"/><g transform="translate(250 0)"><g id="pm">' + G.poulie(20 - 3) + '</g></g></g>';
@@ -268,9 +290,14 @@
       if (!brins) return;
       var hy = h0() + s;
       if (brins === 1) el.c1.setAttribute('y2', G.f(haut - 8));
+      else if (brins > 2) {
+        el.mobile.setAttribute('transform', 'translate(0 ' + G.f(haut - 30) + ')');
+        K.$$('.brin', K.plateau).forEach(function (l) { l.setAttribute('y2', G.f(haut - 30)); });
+        K.$$('.po', K.plateau).forEach(function (p) { p.setAttribute('transform', 'rotate(' + G.f(s / 15 * 57.3) + ')'); });
+      }
       else { var py = haut - 30; el.mobile.setAttribute('transform', 'translate(0 ' + G.f(py) + ')'); el.c0.setAttribute('y2', G.f(py)); el.c1.setAttribute('y2', G.f(py)); el.pm.setAttribute('transform', 'rotate(' + G.f(-s / 2 / 20 * 57.3) + ')'); }
       el.c3.setAttribute('y2', G.f(hy));
-      el.pf.setAttribute('transform', 'rotate(' + G.f(s / (brins === 1 ? 40 : 30) * 57.3) + ')');
+      if (el.pf) el.pf.setAttribute('transform', 'rotate(' + G.f(s / (brins === 1 ? 40 : 30) * 57.3) + ')');
       el.poignee.setAttribute('transform', 'translate(' + XH + ' ' + G.f(hy) + ') rotate(' + G.f(balance || 0) + ')');
     }
     function compte() {
@@ -318,7 +345,7 @@
       },
       aide: function () {
         if (defi.mode === 'tirer') { K.anneau(XH, h0() + s + 12, 30); K.message('Attrape la poignée rouge et tire-la vers le bas, jusqu’à ce que la caisse arrive à l’étagère.', 'dit'); }
-        else K.message(defi.mode === 'systeme' ? 'Avec le palan, deux brins de corde portent la caisse : elle semble 2 fois moins lourde.' :
+        else K.message(Math.max.apply(null, defi.choix.concat(brins)) > 2 && (brins > 2 || defi.mode === 'systeme') ? (brins > 2 ? 'Les ' + brins + ' brins se partagent le poids : divise ' + defi.charge + ' par ' + brins + '. Le robot doit tirer plus fort que cela.' : 'Les brins se partagent le poids : divise ' + defi.charge + ' par le nombre de brins, et compare avec ' + defi.robot + ' kg.') : defi.mode === 'systeme' ? 'Avec le palan, deux brins de corde portent la caisse : elle semble 2 fois moins lourde.' :
           defi.brins === 1 ? 'Pour faire monter la caisse, le robot doit peser plus lourd qu’elle.' : 'Le palan divise l’effort par 2 : il faut tirer plus fort que la moitié du poids de la caisse.', 'dit');
       },
       maj: function (dt) {
@@ -347,8 +374,12 @@
     else if (defi.mode === 'contrepoids') K.commandes(defi.choix.map(function (p, i) {
       return '<button type="button" class="rep robot" data-cmd="' + p + '" aria-label="Le robot de ' + p + ' kg"><svg viewBox="-26 -64 52 66" aria-hidden="true">' + G.robot({ k: 0.8, coul: G.ROBOT[i + 1] }) + '</svg><span>' + p + '\u00a0kg</span></button>';
     }).join(''));
-    else K.commandes('<button type="button" class="rep" data-cmd="1"><svg viewBox="0 0 100 100" aria-hidden="true">' + G.g(50, 40, 0.9, G.poulie(30)) + '<path d="M23 40V88M77 40V88" stroke="' + ENCRE + '" stroke-width="5"/></svg><span>Poulie simple</span></button>' +
-      '<button type="button" class="rep" data-cmd="2"><svg viewBox="0 0 100 100" aria-hidden="true">' + G.g(62, 28, 0.6, G.poulie(30)) + G.g(32, 66, 0.6, G.poulie(30)) + '<path d="M14 8V66M50 66V28M80 28V92" stroke="' + ENCRE + '" stroke-width="5"/></svg><span>Palan</span></button>');
+    else if (defi.choix.indexOf(1) < 0) K.commandes(defi.choix.map(function (n) {
+      var s = '', k; for (k = 0; k < n; k++) s += '<path d="M' + (50 + (k - (n - 1) / 2) * 17) + ' 14V60" stroke="' + G.CREME + '" stroke-width="5"/>';
+      return '<button type="button" class="rep" data-cmd="' + n + '"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 12H86" stroke="' + G.CREME + '" stroke-width="7" stroke-linecap="round"/>' + s + G.g(50, 94, 0.6, G.caisse(56)) + '</svg><span>' + n + '\u00a0brins</span></button>';
+    }).join(''));
+    else K.commandes('<button type="button" class="rep" data-cmd="1"><svg viewBox="0 0 100 100" aria-hidden="true">' + G.g(50, 40, 0.9, G.poulie(30)) + '<path d="M23 40V88M77 40V88" stroke="' + G.CREME + '" stroke-width="5"/></svg><span>Poulie simple</span></button>' +
+      '<button type="button" class="rep" data-cmd="2"><svg viewBox="0 0 100 100" aria-hidden="true">' + G.g(62, 28, 0.6, G.poulie(30)) + G.g(32, 66, 0.6, G.poulie(30)) + '<path d="M14 8V66M50 66V28M80 28V92" stroke="' + G.CREME + '" stroke-width="5"/></svg><span>Palan</span></button>');
     dessine(); compte();
     return sc;
   };

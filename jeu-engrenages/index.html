@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>L’atelier des engrenages</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un jeu pour découvrir les mécanismes à 4 et 7 ans&nbsp;: engrenages, bascule, levier, poulies et plan incliné. Répare les drôles de machines de l’atelier, puis invente les tiennes&#8239;!">
+<meta name="description" content="Un jeu pour découvrir les mécanismes, du plus simple au plus savant&nbsp;: engrenages, bascule, levier, poulies, plan incliné et boîtes de vitesses. Répare les drôles de machines de l’atelier, puis invente les tiennes&#8239;!">
 <meta name="theme-color" content="#123c47">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,6 +51,8 @@
   <section id="ateliers" hidden>
     <div class="tete">
       <h2>Les établis</h2>
+      <button type="button" id="plusFacile" hidden>Plus facile</button>
+      <button type="button" id="plusDifficile" hidden>Plus difficile</button>
       <button type="button" class="ecoute" aria-label="Écouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button>
       <div id="tresor" role="img"></div>
     </div>
@@ -60,7 +62,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6-9.5 9.5H4.5v-6L14 4zM12 6l6 6" fill="none"/></svg>
         Établi libre
       </button>
-      <button type="button" id="changer">Changer d’âge</button>
+      <button type="button" id="changer">Accueil</button>
     </div>
   </section>
 
@@ -119,7 +121,7 @@
         <button type="button" class="ecoute" aria-label="Écouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button>
         <button type="button" id="rejouer" class="vert">Rejouer</button>
         <button type="button" id="vers-libre">Établi libre</button>
-        <button type="button" id="fin-changer">Changer d’âge</button>
+        <button type="button" id="fin-changer">Accueil</button>
         <a href="../jeux/">Retour aux jeux</a>
       </div>
     </div>
@@ -131,6 +133,7 @@
 <script src="../cartes/paquet.js"></script>
 <script src="sim.js"></script>
 <script src="defis.js"></script>
+<script src="grands.js"></script>
 <script src="dessin.js"></script>
 <script src="etabli.js"></script>
 <script src="scenes.js"></script>

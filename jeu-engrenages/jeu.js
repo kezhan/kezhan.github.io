@@ -10,8 +10,8 @@
   var FETE = ['#ffd24d', '#ff6b5e', '#2fb9a5', '#6fa8ff', '#ff9ad5', '#8f7be6'];
 
   var plateau = $('#plateau'), tiroir = $('#tiroir'), bd = $('#bandeau'), fil = $('#fil'), cmd = $('#commandes'), obj = $('#objectif');
-  var memo = { muet: false, fait: { '4': {}, '7': {} }, final: {} };
-  ['4', '7'].forEach(function (a) { D.ATELIERS[a].forEach(function (at) { memo.fait[a][at.cle] = 0; }); });
+  var memo = { muet: false, fait: { '4': {}, '7': {}, '9': {} }, final: {} }, SERIES = ['4', '7', '9'];
+  SERIES.forEach(function (a) { D.ATELIERS[a].forEach(function (at) { memo.fait[a][at.cle] = 0; }); });
   // La première version du jeu rangeait, sous la même clé, une liste de 10 défis par âge (1 = réussi). On la reprend :
   // chaque ancien défi réussi compte pour un défi de l'établi qui enseigne la même chose.
   var ANCIENS = { '4': { roues: [0, 1, 2, 3, 4, 5], bascule: [6, 7], machines: [8, 9] },
@@ -21,12 +21,12 @@
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
     if (lu && typeof lu === 'object') {
       memo.muet = lu.muet === true;
-      if (lu.final && typeof lu.final === 'object') ['4', '7'].forEach(function (a) { if (lu.final[a] === true) memo.final[a] = true; });
-      ['4', '7'].forEach(function (a) {
+      if (lu.final && typeof lu.final === 'object') SERIES.forEach(function (a) { if (lu.final[a] === true) memo.final[a] = true; });
+      SERIES.forEach(function (a) {
         var f = (lu.fait || {})[a];
         D.ATELIERS[a].forEach(function (at) {
           var n = 0;
-          if (Array.isArray(f)) (ANCIENS[a][at.cle] || []).forEach(function (k) { if (f[k] === 1 || f[k] === true) n++; });
+          if (Array.isArray(f)) ((ANCIENS[a] || {})[at.cle] || []).forEach(function (k) { if (f[k] === 1 || f[k] === true) n++; });
           else if (f && typeof f === 'object') n = Math.floor(+f[at.cle]) || 0;
           memo.fait[a][at.cle] = Math.max(0, Math.min(at.defis.length, n));
         });
@@ -36,6 +36,28 @@
   function garde() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (x) { /* tant pis */ } }
   function fait(a, at) { return memo.fait[a][at.cle] || 0; }
   function fini(a, at) { return fait(a, at) >= at.defis.length; }
+
+  /* ------------------------------------------------------------------ le niveau suit l’enfant (joueurs/joueurs.js) */
+  // un niveau par établi ; sans joueur choisi, chaque porte garde sa série et tout reste ouvert
+  var JR = window.Joueurs, ouvertes = {};
+  var NIVEAUX = { '4': [3, 3.9, 4.7, 5.5], '7': [6, 6.5, 7, 7.5, 8, 8.5], '9': [8.8, 9.6, 10.4, 11.3, 12.2, 13.2] };
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (x) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function finie(a) { return D.ATELIERS[a].every(function (at) { return fini(a, at); }); }
+  function commencee(a) { return D.ATELIERS[a].some(function (at) { return fait(a, at) > 0; }); }
+  function choisirPorte(p) { return p === '7' && joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && commencee('9')) ? '9' : p; }
+  function dAvance() {
+    if (!joueur()) return 0;
+    var porte = age === '4' ? '4' : '7';
+    if (document.documentElement.getAttribute('data-palier') === porte) ouvertes[porte] = JR.avance(porte === '4' ? NIVEAUX['4'] : NIVEAUX['7'].concat(NIVEAUX['9']));
+    return Math.max(0, Math.min(NIVEAUX[age].length - 1, (ouvertes[porte] || 0) - (age === '9' ? NIVEAUX['7'].length : 0)));
+  }
+  function propose() { var l = D.ATELIERS[age], a = dAvance(), k; for (k = 0; k < l.length; k++) if (!fini(age, l[(a + k) % l.length])) return (a + k) % l.length; return -1; }
+  function majSeries() {
+    var i = SERIES.indexOf(age);
+    $('#plusFacile').hidden = i < 1;
+    $('#plusDifficile').hidden = i > 1 || i === 1 && !(finie('7') || commencee('9') || cran() >= 8.8);
+  }
 
   var age = '4', atelier = null, num = 0, e = null, geste = null, fantome = null;
   var minuteries = [];
@@ -180,7 +202,7 @@
   // la trousse que reçoivent les scènes
   var K = {
     plateau: plateau, $: $, $$: $$, calme: CALME, son: son, dire: dire, message: message, plusTard: plusTard, eclats: eclats, vue: vue, versEcran: versEcran, choisit: choisit,
-    age: function () { return age; },
+    age: function () { return age === '4' ? '4' : '7'; },
     choix: function () { return e ? e.choix : null; },
     fini: function () { return !e || e.fini; },
     pieces: function (l) { e.tiroir = l; dessineTiroir(); },
@@ -311,7 +333,10 @@
     var dernier = num === atelier.defis.length - 1, n = Math.max(1, 3 - e.erreurs), r = plateau.getBoundingClientRect(), k, et = '';
     son('bravo');
     for (k = 0; k < 3; k++) plusTard(function () { eclats(r.left + r.width * (0.2 + Math.random() * 0.6), r.top + r.height * (0.2 + Math.random() * 0.5), 26); }, k * 160);
-    if (memo.fait[age][atelier.cle] < num + 1) { memo.fait[age][atelier.cle] = num + 1; garde(); }
+    if (memo.fait[age][atelier.cle] < num + 1) {
+      if (joueur()) JR.resultat(e.erreurs === 0);           // jamais pour un défi déjà réussi
+      memo.fait[age][atelier.cle] = num + 1; garde();
+    }
     majFil(num);
     for (k = 0; k < 3; k++) et += '<i' + (k < n ? '' : ' class="vide"') + '>' + G.ETOILE + '</i>';
     bandeau('<span class="etoiles" role="img" aria-label="' + n + (n > 1 ? ' étoiles' : ' étoile') + ' sur 3">' + et + '</span><p>' + G.typo(e.defi.bravo) + '</p><button type="button" class="gros" id="suite">' + (dernier ? 'Terminer' : 'Défi suivant') + G.SUITE + '</button>');
@@ -333,7 +358,7 @@
     $('#accueil').hidden = nom !== 'accueil'; $('#ateliers').hidden = nom !== 'ateliers';
     $('#jeu').hidden = nom !== 'jeu' && nom !== 'gagne'; $('#gagne').hidden = nom !== 'gagne'; $('#final').hidden = nom !== 'final';
     $('#maison').hidden = nom === 'accueil';
-    $('#maison').setAttribute('aria-label', nom === 'ateliers' ? 'Revenir au choix de l’âge' : 'Revenir aux établis');
+    $('#maison').setAttribute('aria-label', nom === 'ateliers' ? 'Revenir à l’accueil' : 'Revenir aux établis');
   }
   function majFil(pop) {
     var n = atelier ? atelier.defis.length : 0, f = atelier ? fait(age, atelier) : 0, s = '';
@@ -408,11 +433,11 @@
   function final() {
     toutArreter(); e = null;
     ecran('final'); son('fin');
-    $('#mot-fin').textContent = G.typo(age === '4' ? 'Les roues tournent, la bascule balance et la bille roule : bravo, tu as tout réparé !' :
+    $('#mot-fin').textContent = G.typo(age === '4' ? 'Les roues tournent, la bascule balance et la bille roule : bravo, tu as tout réparé !' : age === '9' ? 'Fractions, multiples, brins de corde et rampes : tu calcules comme les ingénieures et les ingénieurs.' :
       'Sens de rotation, vitesse, leviers, poulies et plan incliné : tu connais les secrets des machines.');
     var adresse = '', j = new Date(), jour = j.getFullYear() + '-' + ('0' + (j.getMonth() + 1)).slice(-2) + '-' + ('0' + j.getDate()).slice(-2);
     // un paquet de Cartes des sciences par âge et par jour : la raison empêche d'en regagner en boucle
-    try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(age, 'engrenages-' + age + '-' + jour) || ''; } catch (x) { adresse = ''; }
+    try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(age === '4' ? '4' : '7', 'engrenages-' + age + '-' + jour) || ''; } catch (x) { adresse = ''; }
     var lien = $('#paquet'); lien.hidden = !adresse; if (adresse) lien.href = adresse;
     memo.final[age] = true; garde();
     tFeux.forEach(clearTimeout); tFeux = [];
@@ -427,13 +452,14 @@
   function listeAteliers() {
     toutArreter(); clearTimeout(tAide); clearTimeout(tMsg); tFeux.forEach(clearTimeout);
     e = null; atelier = null;
-    var l = D.ATELIERS[age], gagnees = l.filter(function (at) { return fini(age, at); }).length, s = '', x = 0;
+    majSeries(); document.body.setAttribute('data-serie', age);
+    var ici = propose(), l = D.ATELIERS[age], gagnees = l.filter(function (at) { return fini(age, at); }).length, s = '', x = 0;
     $('#cartes').setAttribute('data-n', l.length); $('#cartes').style.setProperty('--n', l.length);
     $('#cartes').innerHTML = l.map(function (at, i) {
       var f = fait(age, at), n = at.defis.length, pts = '';
       for (var k = 0; k < n; k++) pts += '<i' + (k < f ? ' class="on"' : '') + '></i>';
-      return '<button type="button" class="atelier' + (f >= n ? ' fini' : '') + '" data-i="' + i + '" aria-label="' + G.typo(at.nom + ' : ' + f + (f > 1 ? ' défis réussis sur ' : ' défi réussi sur ') + n) + '">' +
-        '<svg viewBox="0 0 100 100" aria-hidden="true">' + G.icone(at.icone) + '</svg><b>' + at.nom + '</b>' + (age === '7' ? '<span class="quoi">' + G.typo(at.quoi) + '</span>' : '') +
+      return '<button type="button" class="atelier' + (f >= n ? ' fini' : '') + (i === ici ? ' ici' : '') + '" data-i="' + i + '" aria-label="' + G.typo(at.nom + ' : ' + f + (f > 1 ? ' défis réussis sur ' : ' défi réussi sur ') + n) + '">' +
+        '<svg viewBox="0 0 100 100" aria-hidden="true">' + G.icone(at.icone) + '</svg><b>' + at.nom + '</b>' + (age !== '4' ? '<span class="quoi">' + G.typo(at.quoi) + '</span>' : '') +
         '<span class="points" aria-hidden="true">' + pts + '</span>' + (f >= n ? '<svg class="medaille" viewBox="-40 -40 80 80" aria-hidden="true">' + roueOr() + '</svg>' : '') + '</button>';
     }).join('');
     // le trésor : une rangée de roues d'or qui s'engrènent
@@ -472,10 +498,11 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden && window.speechSynthesis) speechSynthesis.cancel(); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) { if (ac && ac.state === 'running') ac.suspend(); } else if (ac && ac.state === 'suspended') ac.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
 
-  $$('.age').forEach(function (b) { b.addEventListener('click', function () { audio(); age = b.getAttribute('data-age'); listeAteliers(); }); });
+  $$('.age').forEach(function (b) { b.addEventListener('click', function () { audio(); age = choisirPorte(b.getAttribute('data-age')); listeAteliers(); }); });
+  [['#plusFacile', -1], ['#plusDifficile', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(age) + x[1]]; if (!s) return; audio(); son('tic'); age = s; listeAteliers(); }); });
   $('#libre').addEventListener('click', function () { audio(); atelierLibre(); });
   $('#vers-libre').addEventListener('click', atelierLibre);
-  $('#rejouer').addEventListener('click', function () { D.ATELIERS[age].forEach(function (at) { memo.fait[age][at.cle] = 0; }); garde(); listeAteliers(); });
+  $('#rejouer').addEventListener('click', listeAteliers);
   $('#changer').addEventListener('click', accueil);
   $('#fin-changer').addEventListener('click', accueil);
   $('#gagne-ateliers').addEventListener('click', listeAteliers);

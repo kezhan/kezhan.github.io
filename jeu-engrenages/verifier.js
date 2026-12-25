@@ -4,7 +4,7 @@
 // Questions, bascules, pentes, poulies et plans inclinés : la réponse annoncée doit être celle que calcule sim.js.
 // Chaque défi est vérifié sous TOUTES ses présentations (miroir, moteur dans l'autre sens, tiroir retourné).
 'use strict';
-var Sim = require('./sim.js'), Defis = require('./defis.js');
+var Sim = require('./sim.js'), Defis = require('./grands.js');
 var erreurs = 0, total = 0, presentations = 0;
 function attend(nom, ok) { console.log((ok ? '✓ ' : '✗ ') + nom); if (!ok) erreurs++; }
 
@@ -49,7 +49,7 @@ var verifs = {
     if (r !== defi.reponse) soucis.push('réponse annoncée ' + defi.reponse + ', la simulation dit ' + r);
     if (res.frole.length || res.chevauche.length) soucis.push('roues mal placées');
     if (defi.question !== 'bloque' && res.bloque) soucis.push('train bloqué');
-    if (defi.question === 'tours' && (defi.choix.indexOf(r) < 0 || r !== Math.round(r))) soucis.push('la réponse n’est pas dans les choix');
+    if (/^(tours|moteur|repere)$/.test(defi.question) && (new Set(defi.choix).size !== defi.choix.length || defi.choix.indexOf(r) < 0 || r !== Math.round(r))) soucis.push('la réponse n’est pas dans les choix');
     if (defi.question === 'sens' && !r) soucis.push('la roue visée ne tourne pas');
     if (defi.question === 'rapide' || defi.question === 'lente') {
       // la loi enseignée, retrouvée sans la simulation : la plus petite roue est la plus rapide, la plus grande la plus lente
@@ -58,6 +58,17 @@ var verifs = {
       if (r !== zs.indexOf(z)) soucis.push('la simulation ne désigne pas la roue de ' + z + ' dents');
     }
     if (!res.roues.every(function (e) { return e.lie; })) soucis.push('une roue n’est pas reliée au moteur');
+    if (/^(moteur|repere)$/.test(defi.question)) {
+      // la réponse, retrouvée sans la formule : on essaie 1 tour, 2 tours, 3 tours… jusqu'à ce que tout tombe juste
+      var m = defi.roues.findIndex(function (x) { return x.moteur; }), t, bon = function (t) {
+        return defi.question === 'moteur' ? Math.abs(Math.abs(res.roues[defi.cible].v) * t - defi.toursCible) < 1e-9 :
+          res.roues.every(function (e) { var k = Math.abs(e.v) * t; return Math.abs(k - Math.round(k)) < 1e-9; });
+      };
+      for (t = 1; t < 200 && !bon(t); t++);
+      if (t !== r) soucis.push('en essayant tour par tour, on trouve ' + t);
+      if (defi.choix.filter(bon).length !== 1 && defi.question === 'moteur') soucis.push('plusieurs choix justes');
+      if (Math.abs(res.roues[m].v) !== 1) soucis.push('le moteur doit faire 1 tour par tour');
+    }
     return 'réponse : ' + r;
   },
   lourd: function (defi, soucis) {
@@ -66,6 +77,15 @@ var verifs = {
     return 'penche à ' + (l.penche > 0 ? 'droite' : 'gauche');
   },
   bascule: function (defi, soucis) {
+    if (defi.mode === 'inconnu') {
+      var cx = defi.fixes.filter(function (c) { return c.inconnu; });
+      if (cx.length !== 1) { soucis.push('il faut une seule caisse mystère'); return ''; }
+      var reste = defi.fixes.reduce(function (s, c) { return s + (c.inconnu ? 0 : c.p * c.d); }, 0), x = -reste / cx[0].d;
+      if (x !== defi.reponse || cx[0].p !== x || defi.choix.indexOf(x) < 0) soucis.push('la caisse pèse ' + x);
+      if (defi.choix.filter(function (c) { return !Defis.suppose(defi, c).penche; }).length !== 1) soucis.push('il faut un seul choix à l’équilibre');
+      return 'caisse mystère : ' + x;
+    }
+    if (defi.places && defi.fixes.some(function (c) { return c.d > 0 && defi.places.indexOf(c.d) >= 0; })) soucis.push('une place est déjà prise');
     var pl = [0].concat(Defis.places(defi)), n = defi.pieces.length, gagnantes = [], k, pose, t = Math.pow(pl.length, n);
     if (Defis.pese(defi, defi.pieces.map(function () { return 0; })).gagne) soucis.push('déjà gagné au départ');
     if (!Defis.pese(defi, defi.solution).gagne) soucis.push('la solution annoncée ne gagne pas');
@@ -89,8 +109,8 @@ var verifs = {
   },
   poulie: function (defi, soucis) {
     if (defi.mode === 'tirer') {
-      var q = defi.question, corde = Sim.palan(defi.brins, defi.charge).corde(defi.hauteur);
-      var juste = q.sur === 'corde' ? corde : defi.hauteur, donnee = q.sur === 'corde' ? defi.hauteur : corde;
+      var q = defi.question, h = q.pour || defi.hauteur, corde = Sim.palan(defi.brins, defi.charge).corde(h);
+      var juste = q.sur === 'corde' ? corde : h, donnee = q.sur === 'corde' ? h : corde;
       if (q.reponse !== juste || q.choix.indexOf(juste) < 0) soucis.push('réponse de la question fausse (attendu ' + juste + ')');
       if (q.texte.indexOf(donnee + ' m') < 0) soucis.push('l’énoncé de la question ne cite pas ' + donnee + ' m');
       return 'corde ' + corde + ' m pour ' + defi.hauteur + ' m, effort ' + Sim.palan(defi.brins, defi.charge).effort + ' kg';
@@ -105,11 +125,12 @@ var verifs = {
     planches.forEach(function (l) {
       if (l <= defi.hauteur) soucis.push('planche de ' + l + ' m trop courte pour une estrade de ' + defi.hauteur + ' m');
       var e = Sim.plan(defi.charge, defi.hauteur, l).effort;
-      if (e !== Math.round(e)) soucis.push('effort pas entier avec la planche de ' + l + ' m');
+      if (e !== Math.round(e) && defi.mode !== 'planche' || Math.abs(e * 2 - Math.round(e * 2)) > 1e-9) soucis.push('effort pas entier avec la planche de ' + l + ' m');
     });
     if (defi.mode === 'pousser') {
-      var q = defi.question, p = Sim.plan(defi.charge, defi.hauteur, defi.planche), juste = q.sur === 'effort' ? p.effort : p.chemin(defi.hauteur);
+      var q = defi.question, p = Sim.plan(defi.charge, defi.hauteur, defi.planche), juste = q.sur === 'travail' ? defi.charge * defi.hauteur : q.sur === 'effort' ? p.effort : p.chemin(defi.hauteur);
       if (q.reponse !== juste || q.choix.indexOf(juste) < 0) soucis.push('réponse de la question fausse (attendu ' + juste + ')');
+      if (q.sur === 'travail' && p.effort * defi.planche !== juste) soucis.push('effort × chemin ne donne pas poids × hauteur');
       if (Math.abs(p.chemin(defi.hauteur) - defi.planche) > 1e-9) soucis.push('chemin incohérent');
       return 'planche ' + defi.planche + ' m pour ' + defi.hauteur + ' m, effort ' + p.effort + ' kg';
     }
@@ -119,9 +140,9 @@ var verifs = {
   }
 };
 
-['4', '7'].forEach(function (age) {
+['4', '7', '9'].forEach(function (age) {
   Defis.ATELIERS[age].forEach(function (at) {
-    console.log('\n— ' + age + ' ans · ' + at.nom + ' : ' + at.defis.length + ' défis —');
+    console.log('\n— série ' + age + ' · ' + at.nom + ' : ' + at.defis.length + ' défis —');
     if (at.defis.length < 4) { console.log('✗ un établi a au moins 4 défis'); erreurs++; }
     at.defis.forEach(function (defi, n) {
       var soucis = [], note = '';

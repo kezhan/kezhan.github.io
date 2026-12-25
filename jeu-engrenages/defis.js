@@ -376,6 +376,9 @@
     if (defi.question === 'sens') return res.roues[defi.cible].sens;
     if (defi.question === 'bloque') return !res.bloque;
     if (defi.question === 'tours') return Math.abs(res.roues[defi.cible].v / res.roues[m].v) * defi.toursMoteur;
+    // combien de tours de moteur pour que la cible en fasse toursCible ; ou pour que chaque roue ait fait un nombre entier de tours
+    if (defi.question === 'moteur') return defi.toursCible * res.roues[defi.cible].w.d / Math.abs(res.roues[defi.cible].w.n);
+    if (defi.question === 'repere') return res.roues.reduce(function (p, e) { return p * Sim.frac(p, e.w.d).d; }, 1);
     if (defi.question === 'rapide' || defi.question === 'lente') {
       var mieux = -1, ex = false;
       res.roues.forEach(function (e, i) {
@@ -397,6 +400,8 @@
     var ok = complet && !double && (defi.but === 'soulever' ? l.penche > 0 : l.penche === 0);
     return { gagne: ok, complet: complet, levier: l, charges: ch };
   }
+  // le levier à la caisse mystère : essai = le poids supposé (null : le vrai)
+  function suppose(defi, essai) { return Sim.levier(defi.fixes.map(function (c) { return { d: c.d, p: c.inconnu && essai != null ? essai : c.p }; })); }
   function places(defi) { var l = defi.places; if (!l) { l = []; for (var d = 1; d <= defi.bras; d++) l.push(d); } return l; }
   // la pente : 'gagne', 'court' ou 'long'
   function roule(defi, cran) {
@@ -449,5 +454,5 @@
     return d;
   }
 
-  return { ATELIERS: ATELIERS, CRANS: 5, pousse: pousse, facons: facons, tirer: tirer, presente: presente, scene: scene, depart: depart, tiroir: tiroir, juge: juge, reponse: reponse, pese: pese, places: places, roule: roule, R: R, px: px };
+  return { ATELIERS: ATELIERS, CRANS: 5, pousse: pousse, facons: facons, tirer: tirer, presente: presente, scene: scene, depart: depart, tiroir: tiroir, juge: juge, reponse: reponse, pese: pese, suppose: suppose, places: places, roule: roule, R: R, px: px };
 });

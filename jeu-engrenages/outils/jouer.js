@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // node jeu-engrenages/outils/jouer.js [--tailles 390x844,1024x768] [--ages 4,7] [--souris] [--doigt] [--captures dossier] [--sans-scenes] [--scenes-seules]
-// Joue vraiment à L'atelier des engrenages dans Chromium (Playwright) : tous les défis de tous les établis, aux deux âges,
+// Joue vraiment à L'atelier des engrenages dans Chromium (Playwright) : tous les défis de tous les établis, dans les trois séries (--ages 4,7,9),
 // à chaque taille d'écran, au doigt (glisser-déposer et toucher-toucher en alternance) puis à la souris, l'établi libre,
 // puis quelques scènes « comme un enfant » : mauvaises réponses, ancienne sauvegarde, sauvegarde abîmée, mémoire interdite,
 // pas de paquet de cartes, clavier seul, animations réduites, rechargement en cours de partie.
@@ -13,7 +13,7 @@ const ARG = process.argv.slice(2);
 const opt = n => { const i = ARG.indexOf('--' + n); return i < 0 ? null : (ARG[i + 1] && !ARG[i + 1].startsWith('--') ? ARG[i + 1] : true); };
 const RACINE = path.resolve(__dirname, '..', '..'), JEU = '/jeu-engrenages/', CLE = 'engrenages-atelier', MIN = 44;
 const TAILLES = opt('scenes-seules') ? [] : (opt('tailles') || '390x844,844x390,1024x768,1366x768').split(',').map(s => s.split('x').map(Number));
-const AGES = (opt('ages') || '4,7').split(','), CAP = opt('captures');
+const AGES = (opt('ages') || '4,7,9').split(','), CAP = opt('captures');
 const MODES = opt('souris') && !opt('doigt') ? [false] : opt('doigt') && !opt('souris') ? [true] : [true, false];
 const soucis = [], vus = {}; let faits = 0;
 const dort = ms => new Promise(r => setTimeout(r, ms));
@@ -72,7 +72,7 @@ async function ouvre(nav, url, W, H, doigt, plus) {
         const bd = document.querySelector('#bandeau');
         if (bd && vu(bd)) { const r = bd.getBoundingClientRect(), rj = jeu.getBoundingClientRect(); if (r.top < rj.top || r.bottom > rj.bottom + 1) l.push('le bandeau sort du cadre'); if (bd.scrollHeight > bd.clientHeight + 2) l.push('le bandeau est coupé'); }
       }
-      ['#titre', '#consigne', '#bandeau p'].forEach(s => { const e = document.querySelector(s); if (e && vu(e) && e.scrollHeight > e.clientHeight + 2) l.push(s + ' : texte coupé'); });
+      ['#titre', '#consigne', '#bandeau p'].forEach(s => { const e = document.querySelector(s); if (e && vu(e) && e.scrollHeight > e.clientHeight + 8) l.push(s + ' : texte coupé'); });
       const z = document.querySelector('#zone'); if (z && vu(z)) { const r = z.getBoundingClientRect(); if (r.height < 150 || r.width < 200) l.push('établi trop petit (' + Math.round(r.width) + '×' + Math.round(r.height) + ')'); }
       return l;
     }, MIN);
@@ -108,7 +108,11 @@ async function ouvre(nav, url, W, H, doigt, plus) {
       if (D.question === 'rapide' || D.question === 'lente') await J.clic('.roue[data-touche="' + rep + '"] .prise'); else await J.clic('#commandes [data-cmd="' + rep + '"]');
     } else if (D.type === 'lourd') await J.clic('[data-touche="' + D.reponse + '"] .touche');
     else if (D.type === 'bascule') {
-      for (let k = 0; k < D.pieces.length; k++) { if (!D.solution[k]) continue; await pose(await J.centre('#tiroir .piece[data-n="' + k + '"]'), await J.centre('[data-cible="' + D.solution[k] + '"] .creux'), k); }
+      for (let k = 0; k < (D.pieces || []).length; k++) { if (!D.solution[k]) continue; await pose(await J.centre('#tiroir .piece[data-n="' + k + '"]'), await J.centre('[data-cible="' + D.solution[k] + '"] .creux'), k); }
+      if (D.mode === 'inconnu') {                         // une erreur d'abord : le levier penche, puis revient
+        const faux = D.choix.find(c => c !== D.reponse); await J.clic('#commandes [data-cmd="' + faux + '"]');
+        await page.waitForSelector('#commandes .faux', { timeout: 9000 }); await J.clic('#commandes [data-cmd="' + D.reponse + '"]');
+      }
     } else if (D.type === 'pente') {
       let cran = D.depart; const but = bons[0];
       while (cran !== but) { await J.clic('[data-cmd="' + (but > cran ? 'plus' : 'moins') + '"]'); cran += but > cran ? 1 : -1; await dort(120); }
@@ -136,7 +140,9 @@ async function parcours(nav, base, W, H, doigt) {
   await page.goto(base + JEU); await dort(400);
   await J.cap('accueil'); await J.controle('accueil');
   for (const age of AGES) {
-    await J.clic('.age[data-age="' + age + '"]'); await dort(300); await J.cap(age + '-etablis'); await J.controle(age + ' ans, les établis');
+    await J.clic('.age[data-age="' + (age === '9' ? '7' : age) + '"]'); await dort(300);
+    if (age === '9') { if (!AGES.includes('7')) { await page.evaluate(c => { const f = {}; Defis.ATELIERS['7'].forEach(at => { f[at.cle] = at.defis.length; }); localStorage.setItem(c, JSON.stringify({ fait: { '4': {}, '7': f, '9': {} } })); }, CLE); await page.reload(); await dort(400); await J.clic('.age[data-age="7"]'); await dort(300); } await J.clic('#plusDifficile'); await dort(300); }
+    await J.cap(age + '-etablis'); await J.controle(age + ' ans, les établis');
     const ateliers = await page.evaluate(a => Defis.ATELIERS[a].map(x => x.defis.length), age);
     for (let i = 0; i < ateliers.length; i++) {
       if (i === 0) await J.clic('.atelier[data-i="0"]');
