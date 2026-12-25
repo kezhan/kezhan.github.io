@@ -101,8 +101,8 @@ window.ILE_DES_JEUX = {
      texte: "Apprendre les échecs pièce par pièce, résoudre des mats en un coup, puis jouer une vraie partie."},
     {dossier: 'jeu-robot', titre: "Le robot explorateur", quartier: 'nombres', lieu: 'robot',
      texte: "Programmer un petit robot avec des blocs : flèches, boucles, conditions et chasse au bogue."},
-    {dossier: 'jeu-langues', titre: "L'école des trois langues", quartier: 'lettres',      /* pas encore de lieu sur l'île : seulement dans la liste */
-     texte: "De vrais cours de luxembourgeois, d'allemand et d'anglais : écouter, lire, écrire, faire des phrases et parler, avec trois amis."},
+    {dossier: 'jeu-langues', titre: "L'école des langues", quartier: 'lettres',      /* pas encore de lieu sur l'île : seulement dans la liste */
+     texte: "De vrais cours de luxembourgeois, d'allemand, d'anglais et de chinois : écouter, lire, écrire et parler, avec quatre amis qui évoluent."},
     {dossier: 'jeu-anglais', titre: "Hello ! Le voyage en ballon", quartier: 'lettres', lieu: 'anglais',
      texte: "Premiers mots d'anglais en montgolfière : écouter, toucher, puis lire, écrire et faire de petites phrases."},
     {dossier: 'jeu-engrenages', titre: "L'atelier des engrenages", quartier: 'nombres', lieu: 'engrenages',

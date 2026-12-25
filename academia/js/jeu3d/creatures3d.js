@@ -6,8 +6,8 @@
 import {THREE, charger, calme3D} from "./commun3d.js";
 const CHEFS3D = ["vizir", "roi", "dragon", "esprit", "gardien", "maitre"];
 // toutes les créatures prévues ; tant que le modèle d'une clé n'est pas là, creerCreature rend null et le jeu garde le dessin
-export const CREATURES3D = [...["matty", "plumix", "barli", "leiwchen", "cavalin", "poussik"].flatMap(f => [f + 1, f + 2, f + 3]), "neantik", "ombre", "grisouille", "brumichon", "ronchonnet", ...CHEFS3D];
-const hauteurDe = cle => CHEFS3D.includes(cle) ? 1.9 : {1: 1.06, 2: 1.2, 3: 1.35}[cle.slice(-1)] || 1.05;
+export const CREATURES3D = [...["matty", "plumix", "barli", "leiwchen", "cavalin", "poussik"].flatMap(f => [f + 1, f + 2, f + 3]), "long1", "long2", "long3", "long4", "neantik", "ombre", "grisouille", "brumichon", "ronchonnet", ...CHEFS3D];
+const hauteurDe = cle => CHEFS3D.includes(cle) ? 1.9 : {1: 1.06, 2: 1.2, 3: 1.35, 4: 1.6}[cle.slice(-1)] || 1.05;
 const horloge = {value: 0};
 
 /* ---------- les matières ---------- */

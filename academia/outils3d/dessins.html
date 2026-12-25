@@ -9,10 +9,10 @@ const r = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawing
 const S = new THREE.Scene(), soleil = new THREE.DirectionalLight("#fff1d6", 2.5), dos = new THREE.DirectionalLight("#bcd4ff", 1.2); soleil.position.set(-3, 6, 5); dos.position.set(3, 4, -5);
 S.add(soleil, dos, new THREE.HemisphereLight("#eef6ff", "#a9b7a0", 1.7));
 const cam = new THREE.PerspectiveCamera(FOV, 1, .1, 80), TRAIT = "#3a2c58";
-const COMP = /^(matty|plumix|barli|leiwchen|cavalin|poussik)\d$/;
+const COMP = /^(matty|plumix|barli|leiwchen|cavalin|poussik|long)\d$/;
 // pose : [geste, secondes après son début, angle du corps, angle de la tête vers nous]
 const POSES = {face: ["repos", 1, .55, 1], dos: ["repos", 1, Math.PI - .5, 0], joie: ["joie", .42, .5, 1], touche: ["touche", .16, .55, 1], fatigue: ["fatigue", 1.6, .6, .5], vaincu: ["console", 1.2, .55, 1]};
-const HAUT = {1: 448, 2: 480, 3: 512}, CHEFS = ["vizir", "roi", "dragon", "esprit", "gardien", "maitre"];
+const HAUT = {1: 448, 2: 480, 3: 512, 4: 560}, CHEFS = ["vizir", "roi", "dragon", "esprit", "gardien", "maitre"];
 function rendre(c, pose, comp, cle, accs){
   const [g, quand, a0, tete] = POSES[pose], angle = comp ? a0 : a0 * .45;      // les Ombres et les chefs nous font presque face
   c.jouer(g); let t = 0; while (t < quand) { c.temps(1 / 60); t += 1 / 60; }

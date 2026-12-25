@@ -721,7 +721,7 @@ Tous ces repères viennent d’extraits de recherche ; aucun de ces textes n’a
 
 ## jeu-langues
 
-Mots et sons repris d'Académia et de L'Île aux Mots, déjà en ligne là-bas : enregistrements luxembourgeois de [lod.lu](https://lod.lu) (CC0), voix enregistrées pour l'allemand et l'anglais. Un mot sans son dans les trois langues n'entre pas dans le cours. `node jeu-langues/verifier.js` contrôle la règle du n, les articles et les phrases.
+Mots et sons repris d'Académia et de L'Île aux Mots, déjà en ligne là-bas : enregistrements luxembourgeois de [lod.lu](https://lod.lu) (CC0), voix enregistrées pour l'allemand, l'anglais et le chinois ; 30 sons chinois faits avec des voix libres (jeu-langues/outils/voix_zh/SOURCE.md). Pinyin : pinyin-pro (MIT), tons neutres relus. Un mot sans son dans les quatre langues n'entre pas dans le cours. `node jeu-langues/verifier.js` contrôle la règle du n, les articles et les phrases.
 
 | Affirmation | Verdict | Source | Lu |
 |---|---|---|---|

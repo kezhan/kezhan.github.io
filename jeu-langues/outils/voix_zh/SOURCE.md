@@ -1,0 +1,1 @@
+Mots et phrases chinois sans enregistrement dans L'Île aux Mots. Voix de synthèse libres, faites avec sherpa-onnx : MeloTTS zh_en (MIT) ; pour water, sister, grandpa, please, snow et p19, Kokoro multi-lang v1.1 (Apache 2.0). Chaque son est réécouté par une reconnaissance vocale (Paraformer zh), pas par une oreille humaine.

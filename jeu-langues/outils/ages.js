@@ -1,7 +1,7 @@
-// Les cinq âges d'essai pour outils-jeux/ages.js : de vraies leçons jouées au toucher dans les trois langues, avec des erreurs voulues.
+// Les cinq âges d'essai pour outils-jeux/ages.js : de vraies leçons jouées au toucher dans les quatre langues, avec des erreurs voulues.
 'use strict';
 var L = require('../lecons.js'), D = require('../donnees.js');
-var JOUE = { 3: [['lb', 'ferme', 'A'], ['de', 'couleurs', 'Z']], 5: [['lb', 'salut', 'A'], ['en', 'nombres', 'B']], 7: [['lb', 'ferme', 'A'], ['de', 'phrases1', 'A'], ['en', 'fruits', 'B']], 9: [['de', 'ferme', 'B'], ['lb', 'etre', 'A'], ['en', 'phrases2', 'B']], 12: [['lb', 'phrases3', 'A'], ['en', 'avoir', 'A'], ['de', 'grands', 'Z'], ['lb', 'sauvages', 'Z']] };
+var JOUE = { 3: [['lb', 'ferme', 'A'], ['zh', 'couleurs', 'Z']], 5: [['lb', 'salut', 'A'], ['zh', 'nombres', 'B']], 7: [['lb', 'ferme', 'A'], ['de', 'phrases1', 'A'], ['zh', 'fruits', 'B']], 9: [['de', 'ferme', 'B'], ['lb', 'etre', 'A'], ['zh', 'phrases2', 'B']], 12: [['lb', 'phrases3', 'A'], ['en', 'avoir', 'A'], ['zh', 'etre', 'A'], ['de', 'grands', 'Z'], ['zh', 'sauvages', 'Z']] };
 function voir(J) { return J.eval(function () { var S = EcoleLangues.partie(); return { ecran: EcoleLangues.ecran(), i: S && S.i, n: S && S.liste.length, q: S && S.q, verrou: S && S.verrou, pris: S && S.pris.length, compte: S && S.total }; }); }
 async function tape(J, sel) { var x = J.page.locator(sel).first(); await x.evaluate(function (e) { e.scrollIntoView({ block: 'center', behavior: 'instant' }); }); await x.tap({ force: true }); }
 async function lecon(J, l, ch, p, erreurs) {
@@ -26,13 +26,16 @@ async function lecon(J, l, ch, p, erreurs) {
 module.exports = {
   pret: function () { return !!window.EcoleLangues && !!document.querySelector('.porte img'); },
   partie: async function (J, age) {
-    await J.eval(function () { localStorage.setItem('joueurs-videos', 'non'); }); await J.controle('accueil'); J.verifie(await J.eval(function () { return document.querySelectorAll('.porte').length === 3; }), 'trois portes');
+    await J.eval(function () { localStorage.setItem('joueurs-videos', 'non'); }); await J.controle('accueil'); J.verifie(await J.eval(function () { return document.querySelectorAll('.porte').length === 4; }), 'quatre portes');
     await tape(J, '.porte[data-lang="' + JOUE[age][0][0] + '"]'); await J.attendre(function () { return EcoleLangues.ecran() === 'carte'; }, null, 'le chemin'); await J.pause(400); await J.controle('chemin');
     var c = await J.eval(function () { return [].map.call(document.querySelectorAll('.etape'), function (b) { return b.dataset.ch; }); }), v = L.visibles(await J.eval(function () { return EcoleLangues.niveau(); })).map(function (x) { return x.id; }); J.verifie(c.join() === v.join() && (age < 9 || c.length === D.CHAPITRES.length) && (age > 5 || c.indexOf('etre') < 0), 'chapitres à ' + age + ' ans : ' + c);
     if (age >= 6) { await tape(J, '.etape.ici'); await J.pause(300); await J.controle('leçons'); await tape(J, '.ferme'); }
     var avant = await J.eval(function () { return Joueurs.force(Joueurs.courant()); }), i, x; for (i = 0; i < JOUE[age].length; i++) { x = JOUE[age][i]; await lecon(J, x[0], x[1], x[2], i < 2); J.note(x.join(' ')); }
     J.verifie(await J.eval(function () { return EcoleLangues.niveau(); }) !== avant, 'le niveau suit les réponses'); J.verifie(await J.eval(function () { return Joueurs.compte(Joueurs.courant().id).solde > 0; }), 'des points gagnés');
-    await tape(J, '#versCarte'); await J.pause(300); await J.controle('chemin après'); if (await J.eval(function () { return !document.querySelector('#ouvrirCarnet').hidden; })) { await tape(J, '#ouvrirCarnet'); await J.pause(300); await J.controle('carnet'); }
+    // une évolution donnée par le toucher, puis l'album des formes
+    await J.eval(function () { var e = EcoleLangues.etat(); e.lecons.zh = { salutZ: 3, nombresZ: 3 }; EcoleLangues.evolue('zh', 1); }); await J.controle('évolution'); for (i = 0; i < 6; i++) await tape(J, '.oeuf');
+    await J.attendre(function () { return !!document.querySelector('#finEvolution'); }, null, 'la nouvelle forme'); await J.pause(1200); await J.controle('évolué'); J.verifie(await J.eval(function () { return /long2/.test(document.querySelector('.neuf img').src); }), 'le dragon a changé de forme'); await tape(J, '#finEvolution');
+    await tape(J, '#versCarte'); await J.pause(300); await tape(J, '#evolutions'); await J.pause(300); await J.controle('évolutions'); await tape(J, '.ferme'); await J.controle('chemin après'); if (await J.eval(function () { return !document.querySelector('#ouvrirCarnet').hidden; })) { await tape(J, '#ouvrirCarnet'); await J.pause(300); await J.controle('carnet'); }
     await J.page.reload(); await J.page.waitForFunction(module.exports.pret); x = JOUE[age][0]; J.verifie(await J.eval(function (k) { return EcoleLangues.etat().lecons[k[0]][k[1]] >= 1; }, [x[0], x[1] + x[2]]), 'gardé après un rechargement');
   }
 };

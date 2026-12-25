@@ -26,7 +26,7 @@ var UNIVERS = {
     'jeu-corps': ['observatoire', 'Et si on visitait le corps humain ?'], 'jeu-3d-corps': ['observatoire', 'On va devenir tout petits, et voyager dans le corps !'], 'jeu-sante': ['observatoire', 'Un héros prend soin de lui. Montre-moi !'],
     'jeu-foret': ['observatoire', 'La forêt est pleine de secrets. Suis-moi sans bruit !'], 'jeu-gardiens': ['observatoire', 'La nature a besoin de gardiens. Tu viens ?'], 'jeu-potager': ['observatoire', 'Une graine, de l’eau, du soleil : au travail !'],
     'jeu-3d-abeilles': ['observatoire', 'Les abeilles cherchent de l’aide à la ruche.'], 'jeu-anglais': ['albion', 'Au port d’Albion, on dit « Hello » !'], 'jeu-espagnol': ['albion', 'Ce bateau part vers l’Espagne. Monte à bord !'],
-    'jeu-langues': ['duche', 'Moien ! Trois langues, trois amis : par laquelle commences-tu ?'],
+    'jeu-langues': ['duche', 'Moien ! Quatre langues, quatre amis : par laquelle commences-tu ?'],
     'jeu-allemand': ['germania', 'Dans la montagne, on dit « Guten Tag » !'], 'jeu-moulin': ['germania', 'Mon moulin tourne avec les mots. Aide-moi !'], 'jeu-tour-du-monde': ['portail', 'Le grand voyage commence ici. Prends ton passeport !'],
     'jeu-chinois': ['portail', 'Ce passage mène en Chine. Nǐ hǎo !'], 'jeu-france': ['portail', 'La France entière à visiter. En route !'], 'jeu-3d-globe': ['portail', 'Fais tourner le monde, et choisis où aller !'],
     'jeu-histoire': ['portail', 'Ce passage remonte le temps. N’aie pas peur !'], 'jeu-3d-egypte': ['portail', 'Sable chaud et pyramides de l’autre côté !'], 'jeu-3d-chateau': ['portail', 'Un château t’attend, avec ses chevaliers.'],
