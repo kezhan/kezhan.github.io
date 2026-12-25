@@ -122,6 +122,11 @@ async function tour(p, ou, fauter, vues) {
     if (fauter) { await toucher(p, '#valider', ou); await aideLue('de mauvaises quantités'); }
     for (i = 0; i < k.lignes.length; i++) { var l = k.lignes[i], pas = Math.round((l.q * f - l.q) / l.pas), li = '.ligne[data-i="' + i + '"] '; for (var n = 0; n < Math.abs(pas); n++) await toucher(p, li + (pas > 0 ? '.plus' : '.moins'), ou); }
     await toucher(p, '#valider', ou);
+  } else if (k.type === 'mesurer') {
+    if (fauter) { await toucher(p, '.piece:last-child', ou); await toucher(p, '#valider', ou); await aideLue('une mauvaise mesure'); await toucher(p, '.pose', ou); }
+    for (var reste = k.but, ip = 0; ip < k.pieces.length; ip++) while (reste >= k.pieces[ip]) { reste -= k.pieces[ip]; await toucher(p, '.piece[data-v="' + k.pieces[ip] + '"]', ou); await pause(40); }
+    await pause(500); await inspecter(p, ou + ' (mesure prête)'); if (dossier) await p.screenshot({ path: path.join(dossier, p.nom + '-' + e.age + '-m' + String(e.mi + 1).padStart(2, '0') + '-mesure-prete.png') });
+    await toucher(p, '#valider', ou);
   } else if (k.type === 'qcm') {
     if (fauter) { await toucher(p, '.reponse:not([data-i="' + k.bon + '"])', ou); await aideLue('une erreur'); }
     await toucher(p, '.reponse[data-i="' + k.bon + '"]', ou);
@@ -141,12 +146,15 @@ async function mission(p, age, i, ou, capture, vues) {
   await pause(500); await inspecter(p, ou + ' (bravo)');
   return n;
 }
+var SEPT = require('../donnees.js').MISSIONS[7].map(function (m) { return m.id; });
 async function parcours(nav, w, h, age) {
-  var ou0 = age + ' ans ' + w + '×' + h, p = await ouvrir(nav, { w: w, h: h }), vues = {};
+  var ou0 = age + ' ans ' + w + '×' + h, p = await ouvrir(nav, { w: w, h: h, avant: age === 9 ? function (l) { if (!localStorage.getItem('petits-chefs')) localStorage.setItem('petits-chefs', JSON.stringify({ faits: { 7: l } })); } : null, arg: SEPT }), vues = {};
+  // la troisième série s'ouvre quand la deuxième est finie : par « Plus difficile »
+  async function porte() { await toucher(p, '.age[data-age="' + (age === 9 ? 7 : age) + '"]', ou0); await pause(300); if (age === 9) { await inspecter(p, ou0 + ' série 7 finie'); await cap('carnet7'); await toucher(p, '#plusDifficile', ou0); await pause(250); } }
   function cap(nom) { return dossier ? p.screenshot({ path: path.join(dossier, w + 'x' + h + '-' + age + '-' + nom + '.png') }) : Promise.resolve(); }
   try {
     await inspecter(p, ou0 + ' accueil'); if (age === 4) await cap('accueil');
-    await toucher(p, '.age[data-age="' + age + '"]', ou0); await pause(300);
+    await porte();
     await inspecter(p, ou0 + ' missions'); await cap('carte');
     var nbm = await p.locator('#etapes .etape').count();
     for (var i = 0; i < nbm; i++) {
@@ -159,7 +167,7 @@ async function parcours(nav, w, h, age) {
     await cap('carte-finie');
     var mem = await p.evaluate(function () { return JSON.parse(localStorage.getItem('petits-chefs')); });
     if (mem.faits[age].length !== nbm) souci(ou0 + ' : sauvegarde incomplète');
-    await p.reload(); await pause(200); await toucher(p, '.age[data-age="' + age + '"]', ou0); await pause(200);
+    await p.reload(); await pause(200); await porte();
     if (await p.locator('#etapes .etape.faite').count() !== nbm) souci(ou0 + ' : étoiles perdues au rechargement');
     await mission(p, age, 0, ou0 + ' (rejouée)');
     if (await p.locator('#paquet').isVisible()) souci(ou0 + ' : un second paquet pour la même mission');
@@ -290,7 +298,7 @@ async function mesure(nav) {
   var nav = await require('playwright').chromium.launch();
   if (args.indexOf('--mesure') >= 0) { await mesure(nav); await nav.close(); return; }
   if (dossier) fs.mkdirSync(dossier, { recursive: true });
-  for (var t = 0; t < (args.indexOf('--sans-parcours') >= 0 ? 0 : TAILLES.length); t++) for (var age = 4; age <= 7; age += 3) {
+  for (var t = 0; t < (args.indexOf('--sans-parcours') >= 0 ? 0 : TAILLES.length); t++) for (var ia = 0; ia < 3; ia++) { var age = [4, 7, 9][ia];
     if (unAge && age !== unAge) continue;
     var n = await parcours(nav, TAILLES[t][0], TAILLES[t][1], age);
     console.log(age + ' ans, ' + TAILLES[t].join('×') + ' : ' + n + ' défis différents joués');

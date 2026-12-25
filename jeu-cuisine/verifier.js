@@ -1,7 +1,7 @@
-// node verifier.js : prouve que chaque défi des deux âges a une solution, une seule, et que rien ne manque
+// node verifier.js : prouve que chaque défi des trois séries a une solution, une seule, et que rien ne manque
 // (dessin, nom, indice, explication). Sort avec le code 1 si un défi ne passe pas.
 'use strict';
-var D = require('./donnees.js'), G = require('./dessins.js');
+var D = require('./grands.js'), G = require('./dessins.js');
 var soucis = 0;
 function dit(ok, texte) { if (!ok) soucis++; console.log((ok ? '  ok    ' : '  ECHEC ') + texte); }
 function sans(t) { return t.filter(function (x, i) { return t.indexOf(x) !== i; }); }   // les doublons
@@ -57,10 +57,10 @@ var VERIFS = {
   },
   quantites: function (k) {
     var pb = [], f = k.vers / k.de, sol = [];
-    if (f !== 2 && f !== 0.5) pb.push('ni le double ni la moitié');
+    if ([2, 0.5, 3, 0.33, 1.5, 0.75, 2.5].indexOf(Math.round(f * 100) / 100) < 0) pb.push('facteur ' + f + ' sans explication dans jeu.js');
     if (!G.a(k.plat)) pb.push('dessin ' + k.plat + ' manquant');
     k.lignes.forEach(function (l) {
-      var but = l.q * f, max = Math.max(l.q, but) * 2, v = l.q, coups = 0;
+      var but = Math.round(l.q * f * 1e6) / 1e6, max = Math.max(l.q, but) * 2, v = l.q, coups = 0;
       // on appuie sur + ou − comme l'enfant : arrive-t-on exactement au but ?
       while (v !== but && coups < 200) { v += but > v ? l.pas : -l.pas; coups++; }
       if (v !== but || but !== Math.round(but) || but <= 0 || but > max) pb.push('« ' + (l.nom || l.des) + ' » : ' + but + ' inatteignable par pas de ' + l.pas);
@@ -70,8 +70,21 @@ var VERIFS = {
     });
     return [k.titre + ' pour ' + k.de + ' → ' + k.vers + ' : ' + sol.join(' ; '), pb];
   },
+  mesurer: function (k) {
+    var pb = [], n = {}; n[0] = 0;   // le plus petit nombre de pièces pour chaque total : huit pièces au plus à l'écran
+    for (var s = 5; s <= k.but; s += 5) k.pieces.forEach(function (p) { if (n[s - p] !== undefined && (n[s] === undefined || n[s - p] + 1 < n[s])) n[s] = n[s - p] + 1; });
+    if (!(n[k.but] <= 6)) pb.push('inatteignable en 6 pièces');
+    if (k.unite === 'cl' && k.but > 100) pb.push('le pichet ne fait qu’un litre');
+    if (!phrase(k.q) || !phrase(k.aide) || !phrase(k.bravo) || !G.a(k.img)) pb.push('texte ou dessin manquant');
+    if (k.bravo.replace(/\s/g, '').indexOf(String(k.but)) < 0) pb.push('le mot de la fin ne dit pas ' + k.but);
+    return ['mesurer « ' + k.q + ' » → ' + k.but + ' ' + k.unite, pb];
+  },
   qcm: function (k) {
     var pb = [];
+    if (k.calc) {   // le calcul est refait : une seule réponse a la bonne valeur (heures en minutes)
+      var juste = Function('return ' + k.calc)(), lu = k.choix.map(function (c) { var h = /^(\d+) h ?(\d*)$/.exec(c); if (h && +h[2] > 59) return NaN; return h ? h[1] * 60 + +(h[2] || 0) : parseFloat(c.replace(',', '.')); });
+      if (Math.abs(lu[k.bon] - juste) > 1e-9 || lu.filter(function (x) { return Math.abs(x - juste) < 1e-9; }).length !== 1) pb.push('le calcul donne ' + juste);
+    }
     if (!(k.bon >= 0 && k.bon < k.choix.length)) pb.push('pas de bonne réponse');
     if (sans(k.choix).length) pb.push('réponses en double');
     if (!phrase(k.q) || !phrase(k.aide) || !phrase(k.bravo)) pb.push('texte manquant');
@@ -80,9 +93,9 @@ var VERIFS = {
   }
 };
 
-[4, 7].forEach(function (age) {
+[4, 7, 9].forEach(function (age) {
   var L = D.MISSIONS[age];
-  console.log('\n' + age + ' ans : ' + L.length + ' missions');
+  console.log('\nsérie ' + age + ' : ' + L.length + ' missions');
   dit(L.length >= 8, 'au moins 8 missions');
   dit(!sans(L.map(function (m) { return m.id; })).length, 'identifiants de mission tous différents');
   L.forEach(function (m, i) {
@@ -91,7 +104,7 @@ var VERIFS = {
     // cent tirages : autant de manches que prévu, et chacune passe les mêmes vérifications
     for (var n = 0, mal = ''; n < 100 && !mal; n++) { var L2 = D.tirage(m); if (L2.length !== m.manches.length) mal = L2.length + ' manches'; L2.forEach(function (k) { var r = VERIFS[k.type](k); if (r[1].length) mal = r.join(' '); }); }
     dit(!mal, 'cent tirages au sort' + (mal ? '  ←  ' + mal : ''));
-    (m.plus || []).concat(m.manches).forEach(function (k) {
+    (m.plus || []).concat(m.manches).reduce(function (t, k) { return t.concat(k['var'] || [k]); }, []).forEach(function (k) {
       if (!VERIFS[k.type]) { dit(false, 'type inconnu : ' + k.type); return; }
       var r = VERIFS[k.type](k);
       dit(!r[1].length, r[0] + (r[1].length ? '  ←  ' + r[1].join(' ; ') : ''));
@@ -99,9 +112,9 @@ var VERIFS = {
   });
 });
 // une réponse de questionnaire ne doit pas toujours être à la même place
-[7].forEach(function (age) {
+[7, 9].forEach(function (age) {
   var places = [0, 0, 0];
-  D.MISSIONS[age].forEach(function (m) { m.manches.forEach(function (k) { if (k.type === 'qcm') places[k.bon]++; }); });
+  D.MISSIONS[age].forEach(function (m) { m.manches.reduce(function (t, k) { return t.concat(k['var'] || [k]); }, []).forEach(function (k) { if (k.type === 'qcm') places[k.bon]++; }); });
   console.log(''); dit(places.every(function (n) { return n >= 3; }), 'bonnes réponses réparties entre A, B et C : ' + places.join(', '));
 });
 // chaque pays de la carte : son repère tombe bien à l'intérieur de ses frontières (Natural Earth)

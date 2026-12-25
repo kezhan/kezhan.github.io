@@ -255,6 +255,7 @@
   function melange(t) { var a = t.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
   function copie(o, change) { var r = {}, k; for (k in o) r[k] = o[k]; for (k in change) r[k] = change[k]; return r; }
   function manche(k) {
+    if (k['var']) return manche(melange(k['var'])[0]);   // une version parmi plusieurs
     if (k.type === 'tri' && k.plus) return copie(k, { items: k.bacs.reduce(function (r, b) {
       function ici(x) { return x.bac === b; }
       return r.concat(melange(k.items.concat(k.plus).filter(ici)).slice(0, k.items.filter(ici).length));

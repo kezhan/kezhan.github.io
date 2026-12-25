@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Les petits chefs du monde</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un tour du monde par la cuisine avec Pistou l’ourson chef, pour les 4 et 7 ans : reconnaître les aliments, d’où ils viennent, suivre une recette, placer les plats sur la carte, doubler les quantités, les saisons et la prudence en cuisine.">
+<meta name="description" content="Un tour du monde par la cuisine avec Pistou l’ourson chef : reconnaître les aliments, d’où ils viennent, suivre une recette, placer les plats sur la carte, doubler les quantités, les saisons et la prudence en cuisine.">
 <meta name="theme-color" content="#fdebc8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,7 +43,7 @@
   </section>
 
   <section id="carnet" hidden>
-    <header><div id="carnetChef" aria-hidden="true"></div><div><p class="sur" id="carnetSur"></p><h2>Le carnet de voyage</h2></div><div class="boutons"><button type="button" id="diplome" hidden>Mon diplôme</button><button type="button" id="changer">Changer d’âge</button></div></header>
+    <header><div id="carnetChef" aria-hidden="true"></div><div><p class="sur" id="carnetSur"></p><h2>Le carnet de voyage</h2></div><div class="boutons"><button type="button" id="diplome" hidden>Mon diplôme</button><span id="series"><button type="button" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg>Plus facile</button><button type="button" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg>Plus difficile</button></span><button type="button" id="changer">Accueil</button></div></header>
     <p id="carnetMot" aria-live="polite"></p>
     <ol id="etapes"></ol>
   </section>
@@ -69,7 +69,7 @@
       <div id="finBadges" aria-hidden="true"></div>
       <div class="choix">
         <button type="button" id="revoir" class="gros">Revoir le carnet</button>
-        <button type="button" id="recommencer">Tout recommencer</button>
+        <button type="button" id="recommencer">Rejouer du début</button>
         <a href="../jeux/">Retour aux jeux</a>
       </div>
     </div>
@@ -96,6 +96,7 @@
 <script src="monde.js"></script>
 <script src="dessins.js"></script>
 <script src="donnees.js"></script>
+<script src="grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

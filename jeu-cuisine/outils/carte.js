@@ -1,4 +1,4 @@
-// Fabrique jeu-cuisine/monde.js : les côtes et les dix pays du jeu, projetés et simplifiés.
+// Fabrique jeu-cuisine/monde.js : les côtes et les seize pays du jeu, projetés et simplifiés.
 //   (depuis la racine du site)  node jeu-cuisine/outils/carte.js
 // Source : jeu-tour-du-monde/monde.js, c'est-à-dire Natural Earth 1:110m (domaine public, naturalearthdata.com),
 // repris du paquet world-atlas de Mike Bostock (licence ISC).
@@ -7,7 +7,8 @@ var fs = require('fs'), path = require('path'), racine = path.join(__dirname, '.
 global.window = {}; require(path.join(racine, 'jeu-tour-du-monde', 'monde.js'));
 var MONDE = global.window.MONDE; delete global.window;
 var G = require('../dessins.js');
-var PAYS = { France: 'france', Italie: 'italie', Maroc: 'maroc', 'Sénégal': 'senegal', Mexique: 'mexique', 'Brésil': 'bresil', Inde: 'inde', Chine: 'chine', 'Viêt Nam': 'vietnam', Japon: 'japon' };
+var PAYS = { France: 'france', Italie: 'italie', Maroc: 'maroc', 'Sénégal': 'senegal', Mexique: 'mexique', 'Brésil': 'bresil', Inde: 'inde', Chine: 'chine', 'Viêt Nam': 'vietnam', Japon: 'japon',
+  Espagne: 'espagne', 'Grèce': 'grece', 'Éthiopie': 'ethiopie', 'Pérou': 'perou', Canada: 'canada', 'Thaïlande': 'thailande' };
 
 function points(anneau) {
   var p = []; for (var i = 0; i < anneau.length; i += 2) p.push([anneau[i] / 10, anneau[i + 1] / 10]);

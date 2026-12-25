@@ -257,6 +257,25 @@ body[data-age="7"] .jeton i { display: block; font: 800 clamp(11px, 1.5vw, 16px)
 .ligne.ko { background: #ffe0c2; border-color: #f28c28; animation: non .45s ease-in-out; }
 #valider { align-self: flex-end; } #valider:disabled { visibility: hidden; }
 
+/* peser et verser */
+#zone.mesurer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.mesure-vue, .mesure-main { min-height: 0; background: var(--creme); border: 4px solid var(--encre); border-radius: 26px; box-shadow: 0 5px 0 var(--encre); padding: 12px 16px; }
+.mesure-vue { display: grid; place-items: center; background: #dff1fb; overflow: hidden; } .mesure-vue > svg { width: 100%; height: 100%; min-height: 0; }
+.fleau { transform-origin: 160px 58px; transition: transform .5s cubic-bezier(.3, 1.5, .5, 1); } .plat { transition: transform .5s cubic-bezier(.3, 1.5, .5, 1); } .pg { transform-origin: 50px 60px; } .pd { transform-origin: 270px 60px; }
+.eau { transition: transform .45s ease-out; }
+.mesure-main { display: flex; flex-direction: column; gap: clamp(8px, 1.8vh, 16px); }
+.mesure-dit { font: 600 clamp(15px, 2.3vh, 19px)/1.2 "Baloo 2", sans-serif; }
+.pieces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.piece { display: grid; justify-items: center; gap: 2px; padding: 8px 4px 6px; border: 3.5px solid var(--encre); border-radius: 18px; background: #fff; box-shadow: 0 5px 0 var(--encre); font: 800 clamp(17px, 2.8vh, 23px)/1 "Baloo 2", sans-serif; color: var(--encre); white-space: nowrap; min-height: 72px; }
+.piece svg { width: min(56px, 8vh, 70%); } .piece:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--encre); } .piece:disabled { opacity: .45; }
+.poses { flex: 1; min-height: 104px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; padding: 8px; border: 3px dashed rgba(59, 42, 32, .35); border-radius: 18px; }
+.poses span { font: 600 17px/1.3 "Baloo 2", sans-serif; opacity: .65; padding: 6px; }
+.pose { min-width: 72px; min-height: 44px; padding: 0 12px; border: 3px solid var(--encre); border-radius: 999px; background: var(--safran); color: var(--encre); font: 800 18px/1 "Baloo 2", sans-serif; white-space: nowrap; } .pose:disabled { background: #cdeec0; }
+
+/* plus facile, plus difficile */
+#series { display: contents; } #carnet header button[hidden] { display: none; } #series button { gap: 7px; }
+#series svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
 /* les questions */
 #zone.qcm { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
 #zone.qcm.lecture { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); }
@@ -345,8 +364,16 @@ body[data-age="7"] .jeton i { display: block; font: 800 clamp(11px, 1.5vw, 16px)
   #bravo .carton { margin-left: 0; margin-top: 50px; }
   #bravoChef { right: auto; margin: 0; left: 6px; bottom: 100%; margin-bottom: -22px; width: 78px; }
 }
+@media (max-width: 760px) {
+  #zone.mesurer { display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overflow-x: hidden; padding-bottom: 8px; } #zone.mesurer > .mesure-vue { flex: 1 0 180px; } .mesure-vue > svg { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); } .mesure-vue { position: relative; }
+  .mesure-main { padding: 9px 12px 11px; gap: 8px; } .poses { flex: none; } .piece { min-height: 64px; } .pieces { gap: 7px; }
+  #carnet header { flex-wrap: wrap; } #carnet .boutons { flex-flow: row wrap !important; width: 100%; justify-content: center; gap: 6px; } #carnet header .boutons button { padding: 0 9px; font-size: 14px; white-space: nowrap; } #series svg { display: none; }
+  #zone.tri[data-n="3"] .bac b { font-size: 14.5px; line-height: 1.1; } #zone.tri[data-n="3"] .bac b small { font-size: 12px; }
+}
 /* écrans bas : téléphone couché */
 @media (max-height: 520px) {
+  .mesure-vue, .mesure-main { padding: 6px 10px; } .mesure-main { gap: 6px; position: relative; } .mesure-dit { display: none; } .pieces { gap: 7px; } .piece { min-height: 46px; padding: 3px; } .piece svg { display: none; } .piece b { place-self: center; } .poses { min-height: 0; padding: 5px; gap: 5px; } .pose { min-width: 60px; padding: 0 9px; font-size: 16px; }
+  #zone.mesurer { grid-template-rows: minmax(0, 1fr); } .mesure-main #valider { position: static; align-self: flex-end; }
   #barre { top: 3px; height: 44px; } #retour, #barre button { height: 44px; min-width: 44px; }
   #jeu, #carnet { top: 52px; gap: 6px; }
   #bandeau { min-height: 0; padding: 3px 10px 3px 6px; border-radius: 18px; } #chef { width: 40px; }
@@ -356,7 +383,7 @@ body[data-age="7"] .jeton i { display: block; font: 800 clamp(11px, 1.5vw, 16px)
   #accueil, #fin { padding-top: 54px; }
   #etapes { grid-auto-rows: minmax(0, 1fr); gap: 10px; } #carnet { gap: 5px; }
   .etape { width: 100%; min-height: 0; padding: 8px 6px 6px; border-radius: 20px; } .etape b { font-size: 14px; } .etape .num { width: 28px; height: 28px; font-size: 15px; } .etape .etat { width: 30px; height: 30px; }
-  .ages { flex-wrap: nowrap; gap: 10px; margin-top: 8px; } .age { min-height: 0; padding: 6px 12px 10px; } .age b { font-size: 44px; } .age span { font-size: 14px; }
+  .ages { flex-wrap: nowrap; gap: 10px; margin-top: 8px; } .age { min-height: 0; padding: 6px 12px 10px; } .age b { font-size: 44px; line-height: 1.1; } .age span { font-size: 14px; }
   h1 { font-size: 38px; } #heros { height: min(72vh, 44vw); }
   #carnetChef { width: 44px; } #carnetMot { font-size: 15px; padding: 3px 10px; } #carnet h2 { font-size: 24px; }
   .image { max-height: none; height: 100%; padding-bottom: 30px; }
@@ -364,7 +391,7 @@ body[data-age="7"] .jeton i { display: block; font: 800 clamp(11px, 1.5vw, 16px)
   .bac { flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: flex-start; padding: 6px; min-height: 78px; } .bac .img { height: 40px; } .bac .dedans { flex-basis: 100%; }
   #plateau { min-height: 0; padding: 6px; gap: 6px; } .jeton { width: clamp(48px, 7vw, 62px); padding: 5px; border-radius: 16px; }
   body[data-age="7"] #plateau .jeton:not(.texte) { width: 86px; padding: 4px 3px; justify-items: center; } body[data-age="7"] #plateau .jeton:not(.texte) svg { width: 38px; } body[data-age="7"] #plateau .jeton:not(.texte) i { font-size: 13px; margin: 0; }
-  .jeton.texte { min-height: 44px; padding: 3px 10px 3px 5px; border-radius: 14px; } .jeton.texte svg { width: 30px; height: 30px; } .jeton.texte i { font-size: 14px; }
+  .jeton.texte { min-height: 44px; min-width: 48px; padding: 3px 10px 3px 5px; border-radius: 14px; } .jeton.texte svg { width: 30px; height: 30px; } .jeton.texte i { font-size: 14px; }
   .jeton.range.texte { width: auto; } .jeton.range.texte svg { width: 22px; height: 22px; } .jeton.range.texte i { font-size: 12px; }
   #zone.ordre.textes { grid-template-rows: auto; } #zone.ordre .entete { display: none; } #zone.ordre.images { grid-template-rows: minmax(0, .8fr) minmax(0, 1fr); gap: 8px; } #zone.ordre.images #cartes { padding: 6px; } #zone.ordre.images .etape-carte { padding: 3px; }
   #zone.ordre.textes .etape-carte, #zone.ordre.textes .case { min-height: 44px; } #zone.ordre.textes .etape-carte { font-size: 15px; }
