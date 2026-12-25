@@ -355,7 +355,7 @@ async function limites(b) {
   sansErreur(p, 'sans WebGL'); await p.context().close();
 
   titre('modèle manquant');
-  p = await ouvrir(b, E, { sans: /modeles\/terre\.glb/, sansAttente: true, attendues: /Failed to load|ERR_FAILED|fetch|terre\.glb/i }); await dort(6000);
+  p = await ouvrir(b, E, { sans: /modeles\/terre\.suite\.glb\.gz/, sansAttente: true, attendues: /Failed to load|ERR_FAILED|fetch|terre\.glb/i }); await dort(6000);
   note(/n’a pas pu se charger/.test(await p.evaluate(() => document.getElementById('chargeTxt').textContent)) && await vu(p, '#retour'), 'modèle manquant : le jeu le dit et laisse le retour');
   note(await vu(p, '#recharger'), 'modèle manquant : un bouton pour réessayer');
   await p.context().close();
@@ -392,12 +392,12 @@ async function limites(b) {
   p = await ouvrir(b, E, {});
   await appuie(p, '.age[data-age="7"]'); await p.waitForFunction(() => __jeu.etat.ecran === 'plan'); await appuie(p, '.carte[data-i="0"]');
   await attendsPas(p, 0, 0, 'rechargement'); await ACTION.couper(p); await dort(600);
-  await p.reload(); await p.waitForFunction(() => window.__jeu, null, { timeout: 120000 }); await dort(1500);
+  await p.reload(); await p.waitForFunction(() => window.__jeu, null, { timeout: 120000 }); await dort(1500); await p.waitForFunction(() => __jeu.etat.ecran !== 'charge', null, { timeout: 60000 });
   let e = await etat(p);
   note(e.age === 7 && e.ecran === 'jeu' && e.i === 0 && e.pas === 0, `rechargé en pleine mission : on reprend la mission au début, au même âge (${e.ecran}, âge ${e.age}, mission ${e.i + 1})`);
-  await appuie(p, '#versPlan'); await p.waitForFunction(() => __jeu.etat.ecran === 'plan'); await p.reload(); await p.waitForFunction(() => window.__jeu); await dort(800);
+  await appuie(p, '#versPlan'); await p.waitForFunction(() => __jeu.etat.ecran === 'plan'); await p.reload(); await p.waitForFunction(() => window.__jeu); await dort(800); await p.waitForFunction(() => __jeu.etat.ecran !== 'charge', null, { timeout: 60000 });
   e = await etat(p); note(e.ecran === 'plan' && e.age === 7, 'rechargé sur la liste : on retrouve la liste du même âge');
-  await appuie(p, '#changerAge'); await dort(500); await p.reload(); await p.waitForFunction(() => window.__jeu); await dort(800);
+  await appuie(p, '#changerAge'); await dort(500); await p.reload(); await p.waitForFunction(() => window.__jeu); await dort(800); await p.waitForFunction(() => __jeu.etat.ecran !== 'charge', null, { timeout: 60000 });
   e = await etat(p); note(e.ecran === 'accueil', 'rechargé à l\'accueil : on reste à l\'accueil');
   note((await p.getAttribute('#retour', 'href')) === '../jeux/', 'le lien de retour mène à ../jeux/');
   sansErreur(p, 'rechargements'); await p.context().close();
