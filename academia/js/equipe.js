@@ -196,7 +196,7 @@ function formesFiche(c){
   stadesDe(c.famille).forEach(k => {
     if (k > 1) { const s = el("span", "fleche-forme"); s.append(iconeDom("suivant")); l.append(s); }
     const b = el("button", "forme-sac" + (k === st ? " actuelle" : k > st ? " a-venir" : "")), fig = imageHD(c.famille + k, "face", 52), n = el("small");
-    n.textContent = k <= st ? affiche(F.noms[k - 1]) : `Niv. ${PALIERS[k - 1]}`;
+    n.textContent = k <= st ? affiche(F.noms[k - 1]).replace(/[-‑]/, "$&\u200b") : `Niv. ${PALIERS[k - 1]}`;
     b.append(fig, n);
     b.setAttribute("aria-label", k <= st ? F.noms[k - 1] : `Forme secrète, niveau ${PALIERS[k - 1]}`);
     b.onclick = () => {

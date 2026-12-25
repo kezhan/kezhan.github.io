@@ -385,3 +385,6 @@
 @media (prefers-reduced-motion:reduce){ .coquille-oeuf .fente{transition:none} .coquille-oeuf.ouvert{animation:none; opacity:0} }
 /* quatre formes dans la fiche : elles tiennent sur la même ligne */
 .formes-fiche.quatre{gap:2px; flex-wrap:wrap} .formes-fiche.quatre .forme-sac{min-width:0; padding:4px 6px 3px}
+@media (max-width:389px){ .fiche-seule .puces-fiche .element-fiche{font-size:13px; padding-right:8px; gap:3px} }
+@media (max-width:560px){ .formes-fiche.quatre{flex-wrap:nowrap; align-items:stretch; gap:6px} .formes-fiche.quatre .fleche-forme{display:none}
+  .formes-fiche.quatre .forme-sac{flex:1 1 0; justify-content:flex-end; padding:4px 2px 3px} .formes-fiche.quatre .forme-sac small{font-size:12px; white-space:normal} }   /* quatre formes sur une rangée de téléphone ; un nom composé passe à la ligne à son trait d’union */
