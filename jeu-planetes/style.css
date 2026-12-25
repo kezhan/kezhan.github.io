@@ -67,9 +67,32 @@ body:not([data-ecran="jeu"]) #retour { margin-right: auto; }
 #espace { position: relative; flex: 1; min-height: 0; }
 #scene { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; touch-action: none; }
 #scene text { font-family: "Baloo 2", system-ui, sans-serif; font-weight: 800; pointer-events: none; }
-body:not([data-ecran="jeu"]) #route, body:not([data-ecran="jeu"]) #echelle { display: none; }
+body:not([data-ecran="jeu"]) #haut, body:not([data-ecran="jeu"]) #echelle { display: none; }
 
-#route { position: absolute; left: 50%; top: 0; transform: translateX(-50%); display: flex; gap: 7px; margin: 0; padding: 4px 12px; list-style: none; pointer-events: none;
+#haut { position: absolute; left: 0; right: 0; top: 0; z-index: 2; display: flex; justify-content: center; align-items: flex-start; gap: 4px 12px; pointer-events: none; }
+#haut button { pointer-events: auto; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: rgba(255, 246, 224, .16); box-shadow: inset 0 0 0 2px rgba(255, 246, 224, .28); color: var(--creme); font: 700 16px/1 "Baloo 2", sans-serif; }
+#haut button[hidden] { display: none; }
+#choix { position: absolute; left: 12px; right: 12px; bottom: calc(5% + 14px); display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+#choix[hidden] { display: none; }
+#choix button { min-height: 64px; min-width: 150px; padding: 8px 22px; border: 0; border-radius: 26px; background: var(--creme); color: var(--encre); box-shadow: 0 6px 0 rgba(8, 4, 40, .45), inset 0 0 0 3px #fff; font: 800 22px/1.1 "Baloo 2", sans-serif; }
+#choix.longs button { font-size: 19px; }
+#choix button:active { transform: translateY(4px); }
+#choix .faux { opacity: .45; text-decoration: line-through; }
+#choix .juste { background: #6fe3c1; }
+body[data-type="releve"] #echelle { max-width: none !important; right: calc(10px + var(--droite)); width: fit-content; }
+body[data-type="releve"] .petit { font-size: 24px; }
+@media (max-height: 480px) { #choix { bottom: calc(30px + var(--bas)); } #choix button { min-height: 52px; } #choix.longs { flex-wrap: nowrap; gap: 8px; } #choix.longs button { font-size: 15.5px; min-width: 0; padding: 6px 12px; } }
+@media (max-width: 600px) and (orientation: portrait) {
+  #haut { flex-wrap: wrap; } #haut #route { order: -1; margin: 0 20px; } body #decollage { top: 84px; }   /* deux boutons et dix points ne tiennent pas sur une ligne */
+  body[data-type="releve"] #pivote { display: none !important; }   /* tout se lit et se touche debout */
+  #choix { bottom: calc(64px + var(--bas)); } #choix button { min-width: 105px; padding: 8px 12px; font-size: 19px; }
+  body[data-type="releve"] .donnee { font-size: 58px; } body[data-type="releve"] .petit { font-size: 40px; } body[data-type="releve"] .lien { font-size: 48px; translate: 0 -70px; }
+}
+.donnee { font-size: 34px; fill: var(--creme); stroke: var(--nuit); stroke-width: 7px; paint-order: stroke; } .donnee.fort { fill: var(--soleil); }
+.mesure { fill: none; stroke: var(--soleil); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.axe { stroke: var(--corail); stroke-width: 7; stroke-linecap: round; fill: none; } .equateur { stroke: var(--creme); stroke-width: 3; stroke-dasharray: 5 8; fill: none; }
+.survol { fill: none; stroke: var(--soleil); stroke-width: 3.5; stroke-dasharray: 3 12; stroke-linecap: round; opacity: .8; pointer-events: none; }
+#route { display: flex; gap: 7px; margin: 0; padding: 4px 12px; list-style: none; pointer-events: none;
   border-radius: 0 0 16px 16px; background: rgba(18, 11, 58, .5); }
 #route li { width: 16px; height: 16px; border-radius: 50%; background: rgba(255, 246, 224, .22); transition: background .4s, transform .4s; }
 #route li span { display: none; }

@@ -1,6 +1,6 @@
 // Vérifie que tous les lancers de « Mission planètes » sont réussissables, avec de la marge pour un enfant.
 //   node jeu-planetes/verifier-lancers.js      (code de sortie 0 si tout est bon)
-// Pour chaque lancer des 7 ans : on essaie tous les angles (pas de 1°) et toutes les forces (pas de 2 %),
+// Pour chaque lancer à viser : on essaie tous les angles (pas de 1°) et toutes les forces (pas de 2 %),
 // et on cherche le plus grand carré de réglages qui réussissent tous. Il faut au moins ±4° et ±8 % de force.
 // On vérifie aussi que viser tout droit vers la cible échoue (il faut compter avec la gravité), que le lancer
 // « aide » montré en dernier recours réussit, et pour les 4 ans que les trois poussées font bien ce qui est dit.
@@ -9,7 +9,7 @@ var P = require('./physique.js'), N = P.NIVEAUX, ok = true;
 function dit(bon, txt) { console.log((bon ? '  ✓ ' : '  ✗ ') + txt); if (!bon) ok = false; }
 function fin(niv, a, f) { return P.lancer(niv, a, f).fin; }
 
-['lune', 'saturne', 'uranus'].forEach(function (nom) {
+['lune', 'saturne', 'uranus', 'neptune', 'retour'].forEach(function (nom) {
   var niv = N[nom], g = [], a, f, i, j, n = 0;
   console.log('Lancer « ' + nom + ' »');
   for (a = -90; a <= 120; a++) { var l = []; for (j = 0; j <= 50; j++) { var r = fin(niv, a, j / 50) === 'cible' ? 1 : 0; n += r; l.push(r); } g.push(l); }

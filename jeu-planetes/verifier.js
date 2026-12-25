@@ -1,7 +1,7 @@
 // Vérifie « Mission planètes » en y jouant pour de vrai, dans Chromium piloté par Playwright.
-//   node jeu-planetes/verifier.js                  (code de sortie 0 si tout est bon ; compter cinq minutes environ)
+//   node jeu-planetes/verifier.js                  (code de sortie 0 si tout est bon ; compter onze minutes environ)
 //   node jeu-planetes/verifier.js --captures DOSSIER   (garde en plus une image de chaque écran, à cinq tailles)
-// Ce qui est joué : les vingt missions (dix par âge) jusqu'à la fête, avec la souris, en passant par les vrais boutons ; les erreurs
+// Ce qui est joué : les trente missions (trois séries de dix) jusqu'à la fête, avec la souris, en passant par les vrais boutons ; les erreurs
 // d'un enfant (mauvais astre, mauvaise place, bouton martelé, lancer raté) ; le retour à l'accueil et le rechargement en pleine
 // partie ; un navigateur sans mémoire, sans voix, sans le fichier des cartes ; la mise en page à cinq tailles d'écran.
 // Les lancers eux-mêmes (marges d'angle et de force) sont vérifiés à part, sans navigateur : node jeu-planetes/verifier-lancers.js
@@ -128,8 +128,8 @@ function examiner() {
       var viser = async function (angle, force) { var r = angle * Math.PI / 180, L = 62 + force * 150; var q = await ecran(p, s.depart.x + L * Math.cos(r), s.depart.y - L * Math.sin(r)); await p.mouse.move(q.x, q.y); await p.mouse.down(); await p.mouse.move(q.x + 1, q.y); await p.mouse.move(q.x, q.y); await p.mouse.up(); };
       if (enfant) {
         await p.click('#decollage'); await p.click('#decollage'); await p.click('#decollage');   // décollage martelé, sans viser : droit sur la cible, ça rate
-        await attendre(p, async function () { return /Oups|filé/.test(await detail(p)); }, 25000); d = await detail(p);
-        notes.push(/Oups|filé/.test(d) ? 'viser tout droit rate, et c’est expliqué : « ' + d + ' »' : 'ERREUR : le lancer tout droit n’est pas expliqué (« ' + d + ' »)'); await libre(p, 25000);
+        await attendre(p, async function () { return /Oups|filé|revenu/.test(await detail(p)); }, 25000); d = await detail(p);
+        notes.push(/Oups|filé|revenu/.test(d) ? 'viser tout droit rate, et c’est expliqué : « ' + d + ' »' : 'ERREUR : le lancer tout droit n’est pas expliqué (« ' + d + ' »)'); await libre(p, 25000);
       }
       await viser(s.aide.angle, s.aide.force); await p.click('#decollage');
     } else if (e.type === 'jour') {
@@ -139,7 +139,7 @@ function examiner() {
         await p.waitForTimeout(900); var ap = await sonde(p);
         notes.push(ap.etape === 0 ? 'marteler le bouton (un tour complet) ne fait pas gagner' : 'ERREUR : marteler le bouton a validé une étape');
       }
-      for (i = 0; i < 2; i++) {
+      for (i = 0; i < s.total; i++) {
         s = await sonde(p); if ((await etat(p)).occupe) break;
         var delta = norme(s.but - s.rot);   // rot diminue quand le doigt tourne dans le sens des aiguilles à l'écran
         if (enfant && i === 0) { await tourner(p, s, 200, 200 - norme(s.but + 120 - s.rot)); await p.waitForTimeout(250); s = await sonde(p); if (s.etape !== 0) notes.push('ERREUR : mauvaise heure acceptée'); delta = norme(s.but - s.rot); }
@@ -150,8 +150,15 @@ function examiner() {
         } else await tourner(p, s, 200, 200 - delta);
         await attendre(p, async function () { var x = await sonde(p); return !x || x.etape > i || (await etat(p)).occupe; }, 4000);
       }
+    } else if (e.type === 'releve') {
+      for (i = 0; i < s.total; i++) {
+        s = await sonde(p);
+        if (enfant && i < 2) { await p.click('#choix [data-v="' + s.faux[0] + '"]'); await p.waitForTimeout(200); notes.push((await sonde(p)).etape === i && await p.evaluate(function () { return document.getElementById('consigne').className.indexOf('aide') >= 0; }) ? 'erreur expliquée' : 'ERREUR : mauvaise réponse acceptée ou sans aide'); }
+        await p.click('#choix [data-v="' + s.bonne + '"]');
+        await attendre(p, async function () { var x = await etat(p), y = await sonde(p); return x.suivant || y && y.etape > i && !x.occupe; }, 9000);
+      }
     } else if (e.type === 'phases') {
-      for (i = 0; i < 2; i++) {
+      for (i = 0; i < s.total; i++) {
         s = await sonde(p);
         if (enfant && i === 0) {
           for (k = 0; k < 3; k++) { var a = (s.but + 90 + k * 40) * Math.PI / 180; await glisser(p, [s.lune.x, s.lune.y], [s.centre.x - s.rayon * Math.cos(a), s.centre.y + s.rayon * Math.sin(a)]); s = await sonde(p); }
@@ -166,12 +173,14 @@ function examiner() {
     return { fini: fini, notes: notes, duree: Math.round((Date.now() - t0) / 1000), type: e.type };
   }
 
+  async function entrer(p, age) { await p.click('.age[data-age="' + (age === 4 ? 4 : 7) + '"]'); if (age === 9) await p.click('#plusDifficile'); }
   var VITE = process.argv.indexOf('--suite') > 0;   // (mise au point) saute la première partie
-  /* ---------- 1. les vingt missions, par les vrais boutons, avec les erreurs d'un enfant ---------- */
-  for (var age of VITE ? [] : [4, 7]) {
+  /* ---------- 1. les trente missions, par les vrais boutons, avec les erreurs d'un enfant ---------- */
+  for (var age of VITE ? [] : [4, 7, 9]) {
     console.log('Les dix missions des ' + age + ' ans');
     var p = await ouvrir(TAILLES[0]);
-    await p.click('.age[data-age="' + age + '"]');
+    if (age === 9) { await p.evaluate(function () { localStorage.setItem('planetes-progres', '{"fini7":1}'); }); await p.reload(); }
+    await entrer(p, age);
     for (var i = 0; i < 10; i++) {
       await attendre(p, async function () { var e = await etat(p); return e.mission === i && !e.suivant; });
       var titre = await p.evaluate(function () { return document.getElementById('titre').textContent; });
@@ -179,18 +188,18 @@ function examiner() {
       dit(r.fini && !mal.length, (i + 1) + '. ' + titre + ' (' + r.type + ', ' + r.duree + ' s)' + (r.notes.length ? ' — ' + r.notes.join(' ; ') : ''));
       if (!r.fini) break;
       if (i === 2) {   // quitter après trois missions, puis recharger : on reprend à la quatrième
-        await p.click('#maison'); await p.click('.age[data-age="' + age + '"]'); var e1 = await etat(p);
-        await p.reload(); await p.click('.age[data-age="' + age + '"]'); var e2 = await etat(p);
+        await p.click('#maison'); await entrer(p, age); var e1 = await etat(p);
+        await p.reload(); await entrer(p, age); var e2 = await etat(p);
         dit(e1.mission === 3 && e2.mission === 3, '   retour à l’accueil, puis rechargement de la page : on reprend à la mission 4, pas au début');
       } else await p.click('#suivant');
     }
     var fin = await p.evaluate(function () { var l = document.getElementById('paquet'); return { ecran: document.body.dataset.ecran, lien: l.hidden ? '' : l.getAttribute('href'), note: document.getElementById('paquetNote').hidden, texte: document.getElementById('finTexte').textContent, dit: window.__dit.length, dernier: window.__dit[window.__dit.length - 1] || '', vus: document.querySelectorAll('#finAstres svg').length }; });
-    dit(fin.ecran === 'fin' && /cartes\/.*age=/.test(fin.lien) && fin.lien.indexOf('age=' + age) > 0, 'la fête de fin offre un paquet de cartes (Paquet.donner), lien ' + fin.lien);
+    dit(fin.ecran === 'fin' && /cartes\/.*age=/.test(fin.lien) && fin.lien.indexOf('age=' + (age === 4 ? 4 : 7)) > 0, 'la fête de fin offre un paquet de cartes (Paquet.donner), lien ' + fin.lien);
     dit(fin.dit >= 20 && /Mission accomplie/.test(fin.dernier), 'consignes, aides et bravos sont dits à voix haute (' + fin.dit + ' phrases), la fête aussi');
     dit(fin.vus === (age === 4 ? 6 : 10), 'le journal de bord compte ' + fin.vus + ' autocollants');
     await p.click('#rejouer'); var e3 = await etat(p);
     dit(e3.ecran === 'jeu' && e3.mission === 0, '« Rejouer » repart de la première mission');
-    await p.evaluate(function (a) { localStorage.setItem('planetes-progres', JSON.stringify({ 4: 9, 7: 9 })); }, age); await p.reload(); await p.click('.age[data-age="' + age + '"]');
+    await p.evaluate(function (a) { localStorage.setItem('planetes-progres', JSON.stringify({ 4: 9, 7: 9, 9: 9, fini7: 1 })); }, age); await p.reload(); await entrer(p, age);
     await jouer(p, false); await p.click('#suivant');
     var fin2 = await p.evaluate(function () { return { lien: document.getElementById('paquet').hidden, note: document.getElementById('paquetNote').textContent }; });
     dit(fin2.lien && /déjà dans ton album/.test(fin2.note), 'une deuxième fête le même jour ne redonne pas de paquet, et le dit');
@@ -257,11 +266,11 @@ function examiner() {
       if (CAPTURES) { fs.mkdirSync(CAPTURES, { recursive: true }); await m.screenshot({ path: path.join(CAPTURES, nom + '-' + (n < 10 ? '0' : '') + n + '-' + quoi.replace(/[^a-z0-9]+/gi, '_') + '.png') }); } n++;
     };
     await voir('accueil');
-    for (var a of [4, 7]) for (var j = 0; j < 10; j++) {
-      await m.evaluate(function (x) { sessionStorage.setItem('aller', JSON.stringify(x)); }, a === 4 ? { 4: j } : { 7: j }); await m.reload(); await m.click('.age[data-age="' + a + '"]');
+    for (var a of [4, 7, 9]) for (var j = 0; j < 10; j++) {
+      await m.evaluate(function (x) { sessionStorage.setItem('aller', JSON.stringify(x)); }, a === 4 ? { 4: j } : a === 7 ? { 7: j } : { 9: j, fini7: 1 }); await m.reload(); await entrer(m, a);
       await voir(a + ' ans mission ' + (j + 1));
       if (j === 0) { await jouer(m, true); await m.waitForTimeout(1800); await voir(a + ' ans bravo'); await m.click('#carnet'); await m.click('#pages button[data-k]'); await voir(a + ' ans journal'); await m.click('#fermer'); }
-      if (j === 9) { await jouer(m, false); await m.click('#suivant'); await m.waitForTimeout(900); await voir(a + ' ans fete'); }
+      if (j === 9) { await jouer(m, false); await m.click('#suivant'); await m.waitForTimeout(2400); await voir(a + ' ans fete'); }
     }
     dit(!soucis.length, nom + ' : ' + n + ' écrans sans cible trop petite, débordement ni texte coupé' + (soucis.length ? '\n      ' + soucis.filter(function (s, i) { return soucis.indexOf(s) === i; }).slice(0, 40).join('\n      ') : ''));
     await m.context().close();

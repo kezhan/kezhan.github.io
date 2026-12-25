@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // node jeu-planetes/outils/jouer.js [--age=4] [--taille=390x844] …   (options et principe : outils-jeux/robot.js)
-// Joue les dix missions des deux âges à la suite, au doigt : toucher un astre, ranger, pousser, viser, tourner la Terre, déplacer la Lune.
+// Joue les dix missions d'une série à la suite (--age=9 : la troisième), au doigt : toucher un astre, ranger, pousser, viser, tourner la Terre, déplacer la Lune.
 // Des erreurs voulues et leur explication, le journal de bord, un rechargement après la mission 3, l'autre âge, la fête, rejouer, le retour.
 // (verifier.js, plus ancien, joue à la souris et essaie les navigateurs difficiles.)
 'use strict';
@@ -23,6 +23,15 @@ async function prise(J, q, sel, ou) {
 }
 
 var FACONS = {
+  releve: async function (J, ou) {
+    var n = (await sonde(J)).total;
+    for (var i = 0; i < n; i++) {
+      var s = await sonde(J), o = ou + ', question ' + (i + 1); await J.consigne('#detail', o, .8); await J.controle(o);
+      if (i < 2) { await J.marque(); await J.touche('#choix [data-v="' + s.faux[i] + '"]'); J.fautes++; await J.consigne('#detail', o + ', aide', .8); J.verifie((await sonde(J)).etape === i, o + ' : mauvaise réponse acceptée'); }
+      await J.marque(); await J.touche('#choix [data-v="' + s.bonne + '"]');
+      await J.attendre(function (i) { var e = MissionPlanetes.etat(), x = MissionPlanetes.sonde(); return e.suivant || x && x.etape > i && !e.occupe; }, i, o + ' : la suite');
+    }
+  },
   trouve: async function (J, ou) {
     var s = await sonde(J), faux = s.astres.filter(function (a) { return a.id !== s.cible; }); for (var a of s.astres) await prise(J, a, '.corps', ou);
     for (var i = 0; i < 2; i++) await erreur(J, ou, function () { return toucher(J, faux[i % faux.length]); }, '^Ça, c’est'); await J.marque(); await toucher(J, s.astres.filter(function (a) { return a.id === s.cible; })[0]);
@@ -42,12 +51,12 @@ var FACONS = {
   },
   lancer: async function (J, ou) {
     var s = await sonde(J), viser = async function (a, f) { var r = a * Math.PI / 180, bout = function (L) { return { x: s.depart.x + L * Math.cos(r), y: s.depart.y - L * Math.sin(r) }; }; await glisser(J, [bout(90), bout(62 + f * 150)], 5); };
-    await erreur(J, ou, function () { return J.touche('#decollage'); }, 'Oups|filé'); for (var i = 0; i < 3; i++) { await viser(150 + i * 12, .3); await erreur(J, ou, function () { return J.touche('#decollage'); }, i === 2 ? 'coup de pouce' : 'Oups|filé'); }
+    await erreur(J, ou, function () { return J.touche('#decollage'); }, 'Oups|filé|revenu'); for (var i = 0; i < 3; i++) { await viser(150 + i * 12, .3); await erreur(J, ou, function () { return J.touche('#decollage'); }, i === 2 ? 'coup de pouce' : 'Oups|filé|revenu'); }
     await viser(s.aide.angle, s.aide.force); var v = await sonde(J); J.verifie(Math.abs(norme(v.angle - s.aide.angle)) < 2, ou + ' : la flèche ne suit pas le doigt'); await J.marque(); await J.touche('#decollage');
   },
   jour: async function (J, ou) {
     var tourner = async function (s, delta) { var n = Math.max(4, Math.ceil(Math.abs(delta) / 12)), l = []; for (var k = 0; k <= n; k++) { var a = (200 - delta * k / n) * Math.PI / 180; l.push({ x: s.centre.x + s.rayon * Math.cos(a), y: s.centre.y + s.rayon * Math.sin(a) }); } await glisser(J, l, 1); };
-    for (var e = 0; e < 2; e++) {
+    for (var e = 0, fin = (await sonde(J)).total; e < fin; e++) {
       var s = await sonde(J);
       if (!e) for (var k = 0; k < 3; k++) { s = await sonde(J); var d = norme(s.but + 90 + k * 40 - s.rot); if (k < 2) { J.fautes++; await tourner(s, d); await J.pause(200); J.verifie((await sonde(J)).etape === 0, ou + ' : mauvaise heure acceptée'); } else await erreur(J, ou, function () { return tourner(s, d); }, 'coup de pouce'); }
       s = await sonde(J); await J.marque();
@@ -56,7 +65,7 @@ var FACONS = {
     }
   },
   phases: async function (J, ou) {
-    for (var e = 0; e < 2; e++) {
+    for (var e = 0, fin = (await sonde(J)).total; e < fin; e++) {
       var s = await sonde(J), sur = function (p) { p *= Math.PI / 180; return { x: s.centre.x - s.rayon * Math.cos(p), y: s.centre.y + s.rayon * Math.sin(p) }; }; if (!e) await prise(J, s.lune, '.corps', ou);
       if (!e) for (var k = 0; k < 3; k++) { s = await sonde(J); var va = function () { return glisser(J, [s.lune, sur(s.but + 90 + k * 40)]); }; if (k < 2) { J.fautes++; await va(); await J.pause(200); } else await erreur(J, ou, va, 'coup de pouce'); J.verifie((await sonde(J)).etape === 0, ou + ' : mauvaise place de la Lune acceptée'); }
       s = await sonde(J); await J.marque(); await glisser(J, [s.lune, s.ou]); await J.attendre(function (e) { var x = MissionPlanetes.sonde(); return !x || x.etape > e; }, e, ou + ' : l’étape ' + (e + 1)); if (!e) { await J.pause(200); await J.consigne('#detail', ou + ', étape 2', .8); }
@@ -68,17 +77,18 @@ async function mission(J, i) {
   var ou = 'm' + (i + 1); await J.consigne('#titre', ou, .8); await J.consigne('#detail', ou, .8); await J.controle(ou); if (!i) await J.reecoute('#redire');
   await FACONS[(await etat(J)).type](J, ou); await J.attendre(function () { return MissionPlanetes.etat().suivant; }, null, ou + ' : la réussite', 40000); J.defis++; await J.consigne('#detail', ou + ', bravo', .8); await J.pause(1600); await J.controle(ou + ' bravo');
 }
-async function choisir(J, age) { J.age = age; await J.marque(); await J.touche('.age[data-age="' + age + '"]'); await J.attendre(function () { return MissionPlanetes.etat().ecran === 'jeu'; }, null, 'le jeu'); }
+async function choisir(J, age) { J.age = age; await J.marque(); await J.touche('.age[data-age="' + (age === 4 ? 4 : 7) + '"]'); if (age === 9) await J.touche('#plusDifficile'); await J.attendre(function () { return MissionPlanetes.etat().ecran === 'jeu'; }, null, 'le jeu'); }
 async function journal(J) {
   await J.marque(); await J.touche('#carnet'); await J.consigne('#fiche', 'journal', .8); await J.controle('journal'); await J.reecoute('#journalRedire', 'journal'); await J.marque(); await J.touche('#pages button[data-k]'); await J.consigne('#fiche p', 'fiche du journal', .8); await J.controle('journal, fiche');
   await J.reecoute('#journalRedire', 'fiche du journal'); await J.touche('#fermer'); await J.marque(); await J.touche('#redire'); await J.consigne('#detail', 'consigne redite après le journal', .8);
 }
 async function partie(J, age) {
+  if (age === 9) { await J.eval(function () { localStorage.setItem('planetes-progres', '{"fini7":1}'); }); await J.recharger(); }
   await J.controle('accueil'); await choisir(J, age);
   for (var i = 0; i < 10; i++) {
     await mission(J, i);
     if (i === 2) { await J.recharger(); await choisir(J, age); J.verifie((await etat(J)).mission === 3, 'le rechargement ne reprend pas à la mission suivante'); continue; }
-    if (i === 4) { await J.touche('#suivant'); await J.touche('#maison'); await choisir(J, 11 - age); J.verifie((await etat(J)).mission === 0, 'l’avancement d’un âge passe à l’autre'); await J.pause(400); await J.touche('#maison'); await choisir(J, age); await J.pause(300); await journal(J); await J.touche('#maison'); await choisir(J, age); continue; }
+    if (i === 4) { await J.touche('#suivant'); await J.touche('#maison'); await choisir(J, age === 4 ? 7 : 4); J.verifie((await etat(J)).mission === 0, 'l’avancement d’un âge passe à l’autre'); await J.pause(400); await J.touche('#maison'); await choisir(J, age); await J.pause(300); await journal(J); await J.touche('#maison'); await choisir(J, age); continue; }
     await J.marque(); await J.touche('#suivant');
   }
   await J.attendre(function () { return MissionPlanetes.etat().ecran === 'fin'; }, null, 'la fête'); await J.consigne('#finTexte', 'fête', .8); await J.pause(800); await J.controle('fête'); J.verifie(await J.voit('#paquet'), 'pas de paquet de cartes à la fin');

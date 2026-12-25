@@ -1,0 +1,110 @@
+// Mission planètes : la troisième série de dix missions, pour qui a fini la deuxième. Chargé par jeu.js (window.MissionsGrandes).
+// Type nouveau, « releve » : un petit dessin et deux à quatre questions à choix.
+//   dessin   { genre: 'rangee', astres: [[astre, rayon, légende]…], lien: 'texte entre deux astres' } ou { genre: 'saisons' }
+//   choix    [[texte, valeur]…] ; « calcul » est l'opération qui mène à la réponse : verifier-questions.js la refait, et contrôle
+//            que le bon choix est le seul à moins de « tol » (6 % sauf indication) du résultat.
+// Données (NASA, arrondies) : diamètres Terre 12 742 km, Soleil 109 Terres, Jupiter 11 Terres ; années Mercure 88 j, Mars 687 j,
+// Jupiter 12 ans, Neptune 165 ans ; lumière 300 000 km/s ; Terre-Soleil 150 000 000 km ; Terre-Lune 384 000 km.
+(function (racine) {
+  'use strict';
+  var M = [
+    { type: 'jour', depart: 0, img: ['tourne', 'jour', 'nuit'], visite: ['soleil', 'terre'],
+      etapes: [
+        { h: 17, tol: 12, de: 12, plus: 5, t: 'Cinq heures plus tard', d: 'À la maison, il est midi. Fais tourner la Terre de 5 heures.', ok: 'Il est 17 h : 5 heures, c’est 5 × 15 = 75 degrés.' },
+        { h: 4, tol: 12, de: 17, plus: 11, t: 'Un vol de nuit', d: 'Un avion part à 17 h et vole 11 heures. Quelle heure est-il à la maison quand il arrive ? Mets la Terre à cette heure.', ok: '17 + 11 = 28, et 28 − 24 = 4 : il est 4 h du matin.' },
+        { h: 21, tol: 12, de: 4, plus: -7, t: 'Sept heures plus tôt', d: 'Maintenant, remonte le temps : quelle heure était-il 7 heures avant 4 h du matin ?', ok: 'Il était 21 h.' }],
+      bravo: 'Un tour, 360 degrés, dure 24 heures : la Terre tourne de 15 degrés par heure. C’est pour cela que les pays ont des heures différentes.' },
+    { type: 'releve', img: ['soleil', 'mercure', 'mars'], ech: 'ordre', t: 'Une année ailleurs', visite: ['mercure', 'mars', 'jupiter', 'neptune'],
+      questions: [
+        { q: 'Mercure fait le tour du Soleil en 88 jours, la Terre en 365. Pendant une de nos années, combien de tours fait Mercure ?',
+          dessin: { genre: 'rangee', astres: [['soleil', 80, ''], ['mercure', 40, '88 jours'], ['terre', 62, '365 jours']] },
+          choix: [['Environ 2', 2], ['Environ 4', 4], ['Environ 8', 8]], bonne: 'Environ 4', calcul: '365/88', astuce: 'Combien de fois 88 dans 365 ? Essaie 88 × 2, puis 88 × 4.', ok: '88 × 4 = 352 : un peu plus de 4 tours.' },
+        { q: 'Une année sur Mars dure 687 jours. Un enfant de 10 ans, combien d’années de Mars a-t-il vécu ?',
+          dessin: { genre: 'rangee', astres: [['terre', 62, '365 jours'], ['mars', 48, '687 jours']] },
+          choix: [['Un peu plus de 5', 5.3], ['Un peu plus de 10', 10.5], ['Presque 19', 18.8]], bonne: 'Un peu plus de 5', calcul: '10*365/687', astuce: 'L’année de Mars est presque 2 fois plus longue : on en vit donc moins, pas plus.', ok: '3 650 jours ÷ 687 : un peu plus de 5 années de Mars.' },
+        { q: 'Jupiter met 12 ans pour un tour. Combien de tours a-t-elle faits pendant qu’une personne vit 36 ans ?',
+          dessin: { genre: 'rangee', astres: [['soleil', 80, ''], ['jupiter', 88, '12 ans']] },
+          choix: [['3', 3], ['24', 24], ['48', 48]], bonne: '3', calcul: '36/12', astuce: 'Combien de fois 12 dans 36 ?', ok: '36 ÷ 12 = 3 tours.' },
+        { q: 'Neptune a été découverte en 1846, et elle fait un tour en 165 ans. En quelle année a-t-elle fini son premier tour depuis sa découverte ?',
+          dessin: { genre: 'rangee', astres: [['soleil', 60, ''], ['neptune', 66, '165 ans']] },
+          choix: [['En 1911', 1911], ['En 2011', 2011], ['En 2111', 2111]], bonne: 'En 2011', calcul: '1846+165', tol: 0.0001, astuce: '1846 + 100, puis encore 65.', ok: '1846 + 165 = 2011 : personne n’avait encore vu Neptune faire un tour entier.' }],
+      bravo: 'Plus une planète est loin du Soleil, plus son année est longue : son chemin est plus grand, et elle avance moins vite.' },
+    { type: 'phases', depart: 0, img: ['lune', 'glisse'], visite: ['lune'],
+      etapes: [
+        { phi: 85, tol: 18, jours: [0, 7], t: 'Une semaine après', d: 'C’était la nouvelle Lune. Place la Lune 7 jours plus tard.', ok: 'Environ un quart du tour : premier quartier.' },
+        { phi: 134, tol: 18, jours: [7, 4], t: 'Encore 4 jours', d: 'Quatre jours de plus : la Lune a 11 jours. Où est-elle ?', ok: '11 jours : plus qu’un quartier, pas encore pleine. C’est la Lune gibbeuse.' },
+        { phi: 268, tol: 18, jours: [11, 11], t: 'Onze jours de plus', d: 'Et maintenant, la Lune a 22 jours. Un tour complet en dure 29 et demi.', ok: '22 jours, environ les trois quarts du tour : dernier quartier.' }],
+      bravo: 'De nouvelle Lune à nouvelle Lune, il y a 29 jours et demi : la Lune avance d’environ 12 degrés par jour. Nos mois viennent de là !' },
+    { type: 'lancer', niveau: 'neptune', img: ['fusee', 'neptune'], ech: 'lancer', t: 'Jusqu’à Neptune', d: 'Jupiter, Saturne et Uranus t’attirent tour à tour. Trouve la route qui passe entre les géantes.',
+      bravo: 'Quel pilotage ! Voyager 2 est la seule sonde à avoir survolé les quatre géantes : le voyage a duré 12 ans, de 1977 à 1989.', visite: ['uranus', 'neptune'] },
+    { type: 'releve', img: ['terre', 'soleil'], ech: 'taille', t: 'Un modèle réduit', visite: ['jupiter', 'soleil'],
+      questions: [
+        { q: 'Le Soleil est 109 fois plus large que la Terre. Si la Terre était une bille de 1 cm, quelle largeur aurait le Soleil ?',
+          dessin: { genre: 'rangee', astres: [['terre', 24, '1 cm'], ['soleil', 105, '? cm']] },
+          choix: [['11 cm', 11], ['1 m 09', 109], ['10 m 90', 1090]], bonne: '1 m 09', calcul: '1*109', astuce: '109 centimètres, cela fait combien en mètres ?', ok: '109 cm, c’est 1 m 09.' },
+        { q: 'La Lune est à 384 000 km. La Terre mesure 12 800 km de large. Combien de Terres pourrait-on aligner entre les deux ?',
+          dessin: { genre: 'rangee', astres: [['terre', 62, '12 800 km'], ['lune', 34, '']], lien: '384 000 km' },
+          choix: [['3', 3], ['30', 30], ['300', 300]], bonne: '30', calcul: '384000/12800', astuce: '10 Terres font 128 000 km. Et 3 fois plus ?', ok: '12 800 × 30 = 384 000 : trente Terres !' },
+        { q: 'Jupiter est 11 fois plus large que la Terre. Dans une boule 11 fois plus large, haute et profonde, combien de Terres tiendraient ?',
+          dessin: { genre: 'rangee', astres: [['terre', 20, '1'], ['jupiter', 108, '11 fois plus large']] },
+          choix: [['33', 33], ['121', 121], ['Environ 1 300', 1331]], bonne: 'Environ 1 300', calcul: '11*11*11', astuce: 'Il faut multiplier trois fois : largeur, hauteur, profondeur.', ok: '11 × 11 × 11 = 1 331.' },
+        { q: 'Dans ce modèle où la Terre fait 1 cm, le Soleil est 11 700 cm plus loin. À quelle distance faut-il le poser ?',
+          dessin: { genre: 'rangee', astres: [['terre', 24, '1 cm'], ['soleil', 95, '1 m 09']], lien: '11 700 cm' },
+          choix: [['11 m 70', 11.7], ['117 m', 117], ['1 170 m', 1170]], bonne: '117 m', calcul: '11700/100', astuce: '100 cm font 1 m : divise par 100.', ok: '117 mètres : plus long qu’un terrain de football, pour une bille !' }],
+      bravo: 'L’espace est surtout… vide. À cette échelle, Neptune serait à plus de 3 kilomètres de ton Soleil d’un mètre !' },
+    { type: 'phases', depart: 120, img: ['soleil', 'lune', 'glisse'], visite: [],
+      etapes: [
+        { phi: 0, tol: 12, t: 'Fais une éclipse de Soleil', d: 'La Lune doit cacher le Soleil aux gens de la Terre. Où la placer ?', ok: 'La Lune passe juste entre le Soleil et la Terre : son ombre touche la Terre.' },
+        { phi: 180, tol: 12, t: 'Fais une éclipse de Lune', d: 'Cette fois, c’est la Lune qui doit entrer dans l’ombre de la Terre.', ok: 'La Terre est entre les deux : la Lune, dans son ombre, devient rousse.' },
+        { phi: 90, tol: 18, t: 'La Lune du goûter', d: 'Place la Lune pour que, vue de la Terre, elle soit à angle droit avec le Soleil et éclairée à droite.', ok: 'Premier quartier : on peut la voir l’après-midi, en plein jour.' }],
+      bravo: 'Éclipse de Soleil : toujours à la nouvelle Lune. Éclipse de Lune : toujours à la pleine Lune. Ne regarde jamais une éclipse de Soleil sans lunettes spéciales.' },
+    { type: 'releve', img: ['soleil', 'terre', 'lune'], ech: 'ordre', t: 'À la vitesse de la lumière', visite: ['mars', 'neptune'],
+      questions: [
+        { q: 'La lumière parcourt 300 000 km en 1 seconde. La Lune est à 384 000 km. Combien de temps met sa lumière pour venir ?',
+          dessin: { genre: 'rangee', astres: [['lune', 38, ''], ['terre', 62, '']], lien: '384 000 km' },
+          choix: [['1,3 seconde', 1.28], ['13 secondes', 13], ['2 minutes', 120]], bonne: '1,3 seconde', calcul: '384000/300000', astuce: '384 000, c’est un peu plus que 300 000 : donc un peu plus de 1 seconde.', ok: 'À peine plus d’une seconde.' },
+        { q: 'Le Soleil est à 150 000 000 km. Combien de temps met sa lumière pour arriver jusqu’à nous ?',
+          dessin: { genre: 'rangee', astres: [['soleil', 90, ''], ['terre', 34, '']], lien: '150 000 000 km' },
+          choix: [['50 secondes', 50], ['8 min 20 s', 500], ['5 heures', 18000]], bonne: '8 min 20 s', calcul: '150000000/300000', astuce: '150 000 000 ÷ 300 000 = 1 500 ÷ 3 secondes. Puis convertis en minutes.', ok: '500 secondes = 8 min 20 s. On voit le Soleil tel qu’il était il y a 8 minutes !' },
+        { q: 'Mars est à 225 000 000 km en moyenne. On envoie un message radio, aussi rapide que la lumière, et le robot répond aussitôt. Quand reçoit-on la réponse ?',
+          dessin: { genre: 'rangee', astres: [['terre', 58, ''], ['mars', 42, '']], lien: '225 000 000 km' },
+          choix: [['12 min 30 s', 12.5], ['25 minutes', 25], ['50 minutes', 50]], bonne: '25 minutes', calcul: '2*225000000/300000/60', astuce: 'Un aller dure 750 secondes, soit 12 min 30 s. Et le retour ?', ok: '12 min 30 s à l’aller et autant au retour : impossible de piloter un robot en direct.' },
+        { q: 'Neptune est 30 fois plus loin du Soleil que nous. La lumière met 500 secondes jusqu’à la Terre. Et jusqu’à Neptune ?',
+          dessin: { genre: 'rangee', astres: [['soleil', 80, ''], ['neptune', 40, '']], lien: '30 fois plus loin' },
+          choix: [['Environ 40 minutes', 2400], ['Un peu plus de 4 heures', 15000], ['Environ 2 jours', 172800]], bonne: 'Un peu plus de 4 heures', calcul: '30*500', astuce: '30 × 500 = 15 000 secondes, et une heure en compte 3 600.', ok: '15 000 secondes : 4 heures et 10 minutes.' }],
+      bravo: 'Regarder loin, c’est regarder le passé ! La lumière de l’étoile la plus proche après le Soleil a mis plus de 4 ans pour venir.' },
+    { type: 'releve', img: ['soleil', 'terre', 'tourne'], ech: 'saisons', t: 'Pourquoi des saisons ?', visite: ['terre'],
+      questions: [
+        { q: 'L’axe de la Terre penche toujours du même côté. Que se passe-t-il quand c’est l’été en France ?',
+          dessin: { genre: 'saisons', fort: 'juin' },
+          choix: [['Le Nord penche vers le Soleil'], ['La Terre est plus près du Soleil'], ['Le Soleil brille plus fort']], bonne: 'Le Nord penche vers le Soleil', astuce: 'Regarde la Terre de gauche : de quel côté penche son pôle Nord ?', ok: 'En juin, le Nord penche vers le Soleil : il monte haut dans le ciel, et les jours sont longs.' },
+        { q: 'En juillet, c’est l’été en France. Quelle saison est-ce en Australie, dans l’hémisphère sud ?',
+          dessin: { genre: 'saisons', fort: 'juin' },
+          choix: [['L’été aussi'], ['L’hiver'], ['Le printemps']], bonne: 'L’hiver', astuce: 'Quand le Nord penche vers le Soleil, que fait le Sud ?', ok: 'Le Sud est penché de l’autre côté : c’est l’hiver là-bas. Et Noël s’y fête en été !' },
+        { q: 'La Terre est au plus près du Soleil… au début de janvier ! Qu’est-ce que cela montre ?',
+          dessin: { genre: 'saisons', fort: 'décembre' },
+          choix: [['La distance ne fait pas les saisons'], ['L’hiver est plus chaud que l’été'], ['La Terre ne bouge pas en hiver']], bonne: 'La distance ne fait pas les saisons', astuce: 'En janvier, il fait froid en France alors que le Soleil est un peu plus près.', ok: 'Exact : c’est l’inclinaison qui compte, pas la distance.' },
+        { q: 'Et si l’axe de la Terre était tout droit, sans pencher ?',
+          dessin: { genre: 'saisons', droit: true },
+          choix: [['Il n’y aurait plus de saisons'], ['Il n’y aurait plus de nuit'], ['Il n’y aurait plus d’années']], bonne: 'Il n’y aurait plus de saisons', astuce: 'La Terre tournerait toujours sur elle-même et autour du Soleil. Qu’est-ce qui changerait ?', ok: 'Tous les jours de l’année se ressembleraient.' }],
+      bravo: 'L’axe de la Terre penche de 23 degrés environ. Sans cette petite inclinaison, pas de printemps, pas d’été, pas d’automne, pas d’hiver.' },
+    { type: 'lancer', niveau: 'retour', img: ['fusee', 'lune', 'terre'], ech: 'lancer', t: 'Le retour d’Apollo 13', d: 'Le moteur est en panne ! Contourne la Lune : sa gravité te renverra vers la Terre. Il faut passer dans son cercle, puis revenir.',
+      bravo: 'Sauvés ! En avril 1970, l’équipage d’Apollo 13 est vraiment rentré comme cela, en se laissant tourner autour de la Lune.', visite: ['lune', 'terre'] },
+    { type: 'releve', img: ['fusee', 'lune', 'jupiter'], ech: 'base', t: 'Le poids des mondes', visite: ['venus', 'saturne', 'uranus'],
+      questions: [
+        { q: 'Sur la Lune, tout pèse 6 fois moins. Une balance qui indique 36 kg sur Terre, combien indique-t-elle sur la Lune ?',
+          dessin: { genre: 'rangee', astres: [['terre', 72, '36 kg'], ['lune', 42, '? kg']] },
+          choix: [['6 kg', 6], ['30 kg', 30], ['216 kg', 216]], bonne: '6 kg', calcul: '36/6', astuce: '6 fois moins, c’est diviser par 6, pas enlever 6.', ok: '36 ÷ 6 = 6 kg.' },
+        { q: 'Et si tu sautes à 30 cm de haut sur Terre, à quelle hauteur sauterais-tu sur la Lune avec le même élan ?',
+          dessin: { genre: 'rangee', astres: [['terre', 72, '30 cm'], ['lune', 42, '6 fois plus haut']] },
+          choix: [['36 cm', 36], ['60 cm', 60], ['1 m 80', 180]], bonne: '1 m 80', calcul: '30*6', astuce: '30 × 6, puis convertis en mètres.', ok: '180 cm : plus haut qu’un adulte !' },
+        { q: 'Sur Jupiter, on pèserait 2 fois et demie plus que sur Terre. Combien indiquerait la balance pour 30 kg ?',
+          dessin: { genre: 'rangee', astres: [['terre', 40, '30 kg'], ['jupiter', 105, '? kg']] },
+          choix: [['12 kg', 12], ['60 kg', 60], ['75 kg', 75]], bonne: '75 kg', calcul: '30*2.5', astuce: '2 fois 30, plus la moitié de 30.', ok: '30 + 30 + 15 = 75 kg.' },
+        { q: 'La Station spatiale fait le tour de la Terre en 90 minutes. Combien de levers de Soleil ses astronautes voient-ils en 24 heures ?',
+          dessin: { genre: 'rangee', astres: [['terre', 95, 'un tour : 90 min']] },
+          choix: [['1', 1], ['16', 16], ['90', 90]], bonne: '16', calcul: '24*60/90', astuce: '24 heures font 1 440 minutes. Combien de fois 90 ?', ok: '1 440 ÷ 90 = 16 levers de Soleil par jour !' }],
+      bravo: 'Ta masse ne change jamais, mais ton poids dépend du monde où tu es : plus il t’attire, plus la balance monte. Bon voyage, capitaine !' }
+  ];
+  if (typeof module !== 'undefined' && module.exports) module.exports = M; else racine.MissionsGrandes = M;
+})(typeof window !== 'undefined' ? window : this);

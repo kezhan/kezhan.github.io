@@ -1,4 +1,4 @@
-// Mission planètes : le jeu. Une scène SVG (1200 × 620) où l'on pilote une petite fusée ; dix missions par âge.
+// Mission planètes : le jeu. Une scène SVG (1200 × 620) où l'on pilote une petite fusée ; trois séries de dix missions (la troisième est dans grands.js).
 // Aucune donnée ne sort du navigateur : seuls le journal de bord et le réglage du son sont gardés sur l'appareil.
 (function () {
   'use strict';
@@ -51,6 +51,7 @@
     ordre: 'Tailles et distances pas à l’échelle : en vrai, Neptune est 30 fois plus loin du Soleil que la Terre.',
     lancer: 'Jouet de gravité : tailles, distances et forces ne sont pas à l’échelle.',
     jour: 'Vue du dessus du pôle Nord. Pas à l’échelle : en vrai, le Soleil est à 150 millions de kilomètres.',
+    saisons: 'Pas à l’échelle. L’axe garde toujours la même inclinaison pendant que la Terre tourne autour du Soleil.',
     phases: 'Vue du dessus. Pas à l’échelle : en vrai, la Lune est à 384 000 km, 30 fois la largeur de la Terre.'
   };
 
@@ -202,6 +203,26 @@
     progres[a] = i;
     try { localStorage.setItem('planetes-progres', JSON.stringify(progres)); } catch (e) { /* gardé le temps de la partie */ }
   }
+  /* le niveau suit l'enfant (joueurs/joueurs.js) : un niveau par mission ; sans joueur choisi, chaque porte garde sa série */
+  var SERIES = [4, 7, 9], M9 = window.MissionsGrandes || [], JR = window.Joueurs, ouvertes = {};
+  var NIVEAUX = { 4: [3, 3.3, 3.6, 3.9, 4.2, 4.5, 4.8, 5.1, 5.4, 5.7], 7: [6, 6.3, 6.6, 6.9, 7.2, 7.5, 7.8, 8.1, 8.4, 8.7], 9: [8.8, 9.3, 9.8, 10.3, 10.8, 11.2, 11.7, 12.2, 12.7, 13.3] };
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function finie(a) { return !!progres['fini' + a]; }
+  function choisirPorte(p) { return p === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && (progres[9] > 0 || finie(9))) ? 9 : p; }
+  function dAvance(a) {
+    if (!joueur()) return 0;
+    var porte = a === 4 ? 4 : 7;
+    if (document.documentElement.getAttribute('data-palier') === String(porte)) ouvertes[porte] = JR.avance(porte === 4 ? NIVEAUX[4] : NIVEAUX[7].concat(NIVEAUX[9]));
+    return Math.max(0, Math.min(9, (ouvertes[porte] || 0) - (a === 9 ? 10 : 0)));
+  }
+  var fautes = 0, jugee = {};      // chaque mission ne compte qu'une fois par visite
+  function avis(bien) { var k = age + '-' + idx; if (joueur() && !jugee[k]) { jugee[k] = 1; JR.resultat(bien); } }
+  function majSeries() {
+    var i = SERIES.indexOf(age);
+    $('#plusFacile').hidden = i < 1;
+    $('#plusDifficile').hidden = i > 1 || i === 1 && !(finie(7) || progres[9] > 0 || cran() >= 8.8);
+  }
   function reprise(a) { var i = progres[a]; return typeof i === 'number' && i > 0 && i < 10 && i % 1 === 0 ? i : 0; }
 
   function el(tag, attrs, parent) {
@@ -314,7 +335,7 @@
     if (imgs) $('#images').innerHTML = imgs.map(function (i) { return D.ICONES[i] || D.vignette(i); }).join('');
     $('#consigne').className = cls || '';
   }
-  function aide(txt) { $('#detail').textContent = txt; $('#consigne').classList.add('aide'); dire(txt); }
+  function aide(txt) { fautes++; $('#detail').textContent = txt; $('#consigne').classList.add('aide'); dire(txt); }
   function route() {
     var o = $('#route'), s = '';
     for (var i = 0; i < missions.length; i++) s += '<li class="' + (i < idx ? 'fait' : i === idx ? 'ici' : '') + '"><span>' + (i + 1) + '</span></li>';
@@ -323,31 +344,32 @@
   function ecran(nom) {
     document.body.dataset.ecran = nom;
     $('#accueil').hidden = nom !== 'titre'; $('#final').hidden = nom !== 'fin';
-    $('#suivant').hidden = true; $('#decollage').hidden = true;
+    $('#suivant').hidden = true; $('#decollage').hidden = true; $('#choix').hidden = true;
   }
   function compte() { var n = CARNET.filter(function (k) { return journal[k]; }).length; $('#compte').textContent = n; return n; }
 
   function mission() {
-    toutArreter(); vider();
+    toutArreter(); vider(); fautes = 0; $('#choix').hidden = true; majSeries();
     var m = missions[idx];
     document.body.dataset.type = m.type;
     $('#suivant').hidden = true; $('#decollage').hidden = true;
     $('#echelle').textContent = ECH[m.ech || (m.type === 'jour' ? 'jour' : m.type === 'phases' ? 'phases' : 'base')];
     route();
-    var e0 = m.etapes ? m.etapes[0] : m;
+    var e0 = m.etapes ? m.etapes[0] : m.questions ? { t: m.t, d: m.questions[0].q } : m;
     consigne(e0.t, e0.d, m.img);
     TYPES[m.type](m);
     dire(e0.t + ' ' + e0.d);
   }
   function reussi(m, x, y) {
-    occupe = true; SON.bravo();
+    occupe = true; SON.bravo(); if (!m.questions) avis(fautes < 2);
+    $('#choix').hidden = true;
     var p = versEcran(x === undefined ? 600 : x, y === undefined ? 300 : y);
     eclats(p.x, p.y, 18);
     $('#decollage').hidden = true;
     consigne(idx === missions.length - 1 ? 'Dernière mission réussie !' : 'Bravo, capitaine !', m.bravo, null, 'bravo');
     dire(m.bravo + (age === 4 ? ' Touche le bouton vert pour continuer.' : ''));
     tamponner(m.visite || [], p);
-    idx++; route(); retenir(age, idx >= missions.length ? 0 : idx);
+    idx++; route(); if (idx >= missions.length) progres['fini' + age] = 1; retenir(age, idx >= missions.length ? 0 : idx);
     var b = $('#suivant');
     b.querySelector('span').textContent = idx >= missions.length ? 'Voir la fête' : 'Mission suivante';
     plusTard(function () { b.hidden = false; b.focus({ preventScroll: true }); }, 700);
@@ -549,6 +571,7 @@
         el('circle', { cx: a.x, cy: a.y, r: a.r, 'class': 'zone' }, couches.fond);
         var t = el('text', { x: a.x, y: a.y - a.r - 10, 'class': 'petit', 'text-anchor': 'middle' }, couches.fond); t.textContent = 'zone d’arrivée';
       } else el('circle', { cx: a.x, cy: a.y, r: a.r * 2.1, 'class': 'attire' }, couches.fond);
+      if (niv.survol && a.id === niv.survol.id) el('circle', { cx: a.x, cy: a.y, r: niv.survol.r, 'class': 'survol' }, couches.fond);
       var e = corps(a.id, a.x, a.y, a.rd || a.r); nommer(e, A[a.id].court, (a.rd || a.r) + 30); e.classList.add('fixe');
     });
   }
@@ -657,7 +680,7 @@
         var q = res.points[res.points.length - 1];
         if (res.fin === 'astre') { var b = gr('<path d="M-9,-9L9,9M9,-9L-9,9"/>', couches.traces, { 'class': 'croix' }); tr(b, q[0], q[1]); trace._croix = b; }
         vieilles.push(trace); if (vieilles.length > 3) { var v = vieilles.shift(); if (v._croix) v._croix.remove(); v.remove(); }
-        var txt = res.fin === 'astre'
+        var txt = res.tot ? 'Tu es revenu sur Terre sans faire le tour de la Lune. Passe d’abord dans son cercle !' : res.fin === 'astre'
           ? 'Oups ! ' + maj(nomAstre(niv, res.astre)) + ' a attiré la fusée jusqu’à elle. Passe un peu plus loin, ou lance plus fort.'
           : 'La fusée a filé dans l’espace. Regarde sa trace, puis change un peu la flèche.';
         if (erreurs === 2) { apercu = 1.15; txt += ' Je te montre un plus long bout du chemin.'; }
@@ -724,7 +747,7 @@
       etoiles.setAttribute('opacity', Math.max(0, Math.min(1, -alt * 2.2)).toFixed(2));
       tr(solC, (h - 12) / 6 * 110, 62 - alt * 125);
       var hh = Math.round(h) % 24;
-      txtH.textContent = maj(moment(h)) + (age === 7 ? ' (' + hh + ' h)' : '');
+      txtH.textContent = maj(moment(h)) + (age !== 4 ? ' (' + hh + ' h)' : '');
     }
     function viser() {
       var e = m.etapes[etape];
@@ -762,7 +785,7 @@
     // sinon marteler le bouton ferait gagner en passant devant le Soleil sans s'y arrêter
     var pause = 0;
     function cran(s) { if (occupe) return; rot += s * 15; SON.tap(); dessine(); var n = ++pause; plusTard(function () { if (n === pause && !occupe && !d) viser(); }, 700); }
-    sonde = function () { var e = m.etapes[Math.min(etape, m.etapes.length - 1)]; return { centre: C, rayon: R, rot: rot, etape: etape, but: (e.h - 12) * 15, tol: e.tol }; };
+    sonde = function () { var e = m.etapes[Math.min(etape, m.etapes.length - 1)]; return { centre: C, rayon: R, rot: rot, etape: etape, total: m.etapes.length, but: (e.h - 12) * 15, tol: e.tol }; };
     zone.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') { e.preventDefault(); cran(1); } if (e.key === 'ArrowRight') { e.preventDefault(); cran(-1); } });
     // à gauche : dans le sens de la Terre ; à droite : dans l'autre sens
     [[1, -1, 'Faire tourner la Terre dans son sens'], [-1, 1, 'Faire tourner la Terre dans l’autre sens']].forEach(function (b) {
@@ -807,7 +830,7 @@
     }
     function viser() {
       var e = m.etapes[etape];
-      if (ecart(phi, e.phi) <= 20) {
+      if (ecart(phi, e.phi) <= (e.tol || 20)) {
         if (cible) { cible.remove(); cible = null; }
         etape++; essais = 0;
         if (etape >= m.etapes.length) { occupe = true; plusTard(function () { reussi(m, 985, 300); }, 250); return; }
@@ -841,8 +864,64 @@
       var n = ++pause; plusTard(function () { if (n === pause && !occupe && !d) viser(); }, 700);
     });
     var pause = 0;
-    sonde = function () { var e = m.etapes[Math.min(etape, m.etapes.length - 1)], q = place(phi), b = place(e.phi); return { centre: C, rayon: RO, phi: phi, etape: etape, but: e.phi, lune: q, ou: b }; };
+    sonde = function () { var e = m.etapes[Math.min(etape, m.etapes.length - 1)], q = place(phi), b = place(e.phi); return { centre: C, rayon: RO, phi: phi, etape: etape, total: m.etapes.length, but: e.phi, lune: q, ou: b }; };
     dessine();
+  };
+
+  /* ───────────────────────── mission « relevé » : un dessin, des nombres, des questions ───────────────────────── */
+  function dessinReleve(o) {
+    couches.fond.innerHTML = ''; couches.corps.innerHTML = '';
+    var i, x, n, xs, t, ecrit = function (x, y, txt, cls) { t = el('text', { x: x, y: y, 'class': cls || 'donnee', 'text-anchor': 'middle' }, couches.fond); t.textContent = txt; };
+    if (o.genre === 'saisons') {
+      el('ellipse', { cx: 600, cy: 205, rx: 410, ry: 95, 'class': 'orbite forte' }, couches.fond);
+      corps('soleil', 600, 205, 74).classList.add('fixe');
+      [[190, 'juin', 1], [1010, 'décembre', -1]].forEach(function (c) {
+        var g = gr('', couches.corps), inc = o.droit ? 0 : 23;
+        tr(g, c[0], 205);
+        // l'axe penche du même côté des deux côtés de l'orbite ; la moitié tournée vers le Soleil est éclairée
+        gr('<path d="M0,-120V120" class="axe"/>' + D.astre('terre', 72) + '<path d="M-72,0H72" class="equateur"/><text class="petit" y="-128" text-anchor="middle">Nord</text>', g, { transform: 'rotate(' + inc + ')' });
+        el('path', { d: 'M0,-72A72,72 0 0 ' + (c[2] > 0 ? 0 : 1) + ' 0,72z', 'class': 'ombre' }, g);
+        ecrit(c[0], 372, maj(c[1]), 'donnee' + (o.fort === c[1] ? ' fort' : ''));
+      });
+      return;
+    }
+    n = o.astres.length; xs = n === 1 ? [600] : n === 2 ? [330, 870] : [230, 600, 970];
+    if (o.lien) {
+      x = [xs[0] + o.astres[0][1] * 1.4 + 24, xs[1] - o.astres[1][1] * 1.4 - 24];
+      el('path', { d: 'M' + x[0] + ',185H' + x[1] + 'M' + (x[0] + 16) + ',171l-16,14l16,14M' + (x[1] - 16) + ',171l16,14l-16,14', 'class': 'mesure' }, couches.fond);
+      ecrit((x[0] + x[1]) / 2, 160, o.lien, 'donnee lien');
+    }
+    for (i = 0; i < n; i++) {
+      var a = o.astres[i], e = corps(a[0], xs[i], 185, a[1]); e.classList.add('fixe');
+      ecrit(xs[i], 356, A[a[0]].court, 'petit');
+      if (a[2]) ecrit(xs[i], 406, a[2]);
+    }
+  }
+  M9.forEach(function (m) { (m.questions || []).forEach(function (q) { q.q = q.q.replace(/ ([?!:])/g, '\u00a0$1').replace(/(\d) (?=\d|[a-z%])/g, '$1\u00a0'); }); });   // un nombre reste avec son unité, un point d'interrogation avec son mot
+  TYPES.releve = function (m) {
+    var etape = 0, z = $('#choix');
+    fusee(60, 70, -30, 1.1);
+    function pose() {
+      var q = m.questions[etape], ordre = melange(q.choix.map(function (c) { return c[0]; })), rate = 0;
+      dessinReleve(q.dessin); z.innerHTML = ''; z.hidden = false; z.classList.toggle('longs', ordre.some(function (t) { return t.length > 24; }));
+      ordre.forEach(function (t) {
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.dataset.v = t;
+        b.addEventListener('click', function () {
+          if (occupe || b.disabled) return;
+          if (t !== q.bonne) { rate++; b.disabled = true; b.classList.add('faux'); SON.non(); aide(q.astuce); return; }
+          occupe = true; b.classList.add('juste');
+          var k = age + '-' + idx + '-' + etape; if (joueur() && !jugee[k]) { jugee[k] = 1; JR.resultat(!rate); }
+          etape++;
+          if (etape >= m.questions.length) { plusTard(function () { m = Object.assign({}, m, { bravo: q.ok + ' ' + m.bravo }); reussi(m, 600, 260); }, 900); return; }
+          SON.etape(); var p = versEcran(600, 200); eclats(p.x, p.y, 8);
+          consigne('Oui !', q.ok, null, 'etape'); dire(q.ok);
+          plusTard(function () { occupe = false; pose(); var s = m.questions[etape]; consigne(m.t + ' (' + (etape + 1) + '/' + m.questions.length + ')', s.q, null, 'etape'); dire(s.q); }, CALME.matches ? 1500 : 2600);
+        });
+        z.appendChild(b);
+      });
+    }
+    sonde = function () { var q = m.questions[Math.min(etape, m.questions.length - 1)]; return { etape: etape, total: m.questions.length, bonne: q.bonne, faux: q.choix.map(function (c) { return c[0]; }).filter(function (t) { return t !== q.bonne; }) }; };
+    pose();
   };
 
   /* ───────────────────────── le Système solaire qui tourne (accueil et fête) ───────────────────────── */
@@ -918,6 +997,7 @@
     systeme(true); SON.fete(); feuArtifice();
     var n = compte();
     var txt = age === 4 ? 'Tu as piloté ta fusée jusqu’au Soleil, à la Lune et aux planètes. Quel voyage !'
+      : age === 9 ? 'Années, échelles, lumière, saisons, éclipses et gravité : tu calcules l’espace comme une vraie astronome, comme un vrai astronome !'
       : 'Tu as rangé les huit planètes, dompté la gravité et compris le jour, la nuit et les phases de la Lune. Quel voyage !';
     $('#finTexte').textContent = txt;
     $('#finAstres').innerHTML = CARNET.filter(function (k) { return journal[k]; }).map(function (k) { return D.vignette(k); }).join('');
@@ -925,7 +1005,7 @@
     var adresse = '', lien = $('#paquet'), noteP = $('#paquetNote');
     lien.hidden = true; noteP.hidden = true;
     if (window.Paquet) {
-      try { adresse = window.Paquet.donner(String(age), 'planetes-' + age + '-' + dateDuJour()); } catch (e) { adresse = ''; }
+      try { adresse = window.Paquet.donner(age === 4 ? '4' : '7', 'planetes-' + age + '-' + dateDuJour()); } catch (e) { adresse = ''; }
       if (adresse) { lien.href = adresse; lien.hidden = false; }
       else { noteP.textContent = 'Ton paquet de cartes d’aujourd’hui est déjà dans ton album. Reviens demain pour en gagner un autre !'; noteP.hidden = false; }
     }
@@ -935,7 +1015,7 @@
 
   /* ───────────────────────── démarrage et boutons ───────────────────────── */
   function accueil() { feteId++; ecran('titre'); document.body.dataset.type = ''; systeme(false); compte(); }
-  function partir(a, debut) { age = a; missions = a === 4 ? M4 : M7; idx = debut ? 0 : reprise(a); if (debut) retenir(a, 0); feteId++; ecran('jeu'); document.body.dataset.age = a; mission(); }
+  function partir(a, debut) { age = a; missions = a === 4 ? M4 : a === 9 ? M9 : M7; idx = debut ? 0 : finie(a) ? reprise(a) : Math.max(reprise(a), dAvance(a)); if (debut) jugee = {}; if (debut) retenir(a, 0); feteId++; ecran('jeu'); document.body.dataset.age = a === 4 ? 4 : 7; document.body.dataset.serie = a; mission(); }
 
   $('#defs').firstElementChild.innerHTML = D.DEFS;
   $('#dessin4').innerHTML = D.vignette('lune') + D.ICONES.fusee;
@@ -950,8 +1030,9 @@
   })();
 
   [].forEach.call(document.querySelectorAll('.age'), function (b) {
-    b.addEventListener('click', function () { audio(); SON.tap(); partir(+b.dataset.age); });
+    b.addEventListener('click', function () { audio(); SON.tap(); partir(choisirPorte(+b.dataset.age)); });
   });
+  [['#plusFacile', -1], ['#plusDifficile', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(age) + x[1]]; if (s) { SON.tap(); partir(s); } }); });
   $('#suivant').addEventListener('click', function () { SON.tap(); if (idx >= missions.length) finale(); else mission(); });
   $('#rejouer').addEventListener('click', function () { SON.tap(); partir(age, true); });
   $('#changer').addEventListener('click', function () { SON.tap(); accueil(); });
