@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La carte au trésor</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un jeu d’explorateurs pour les 4 et 7 ans : sur, sous, devant, derrière, flèches et labyrinthes, puis quadrillage, boussole, légende, échelle et grande chasse au trésor.">
+<meta name="description" content="Un jeu d’explorateurs de lecture de cartes : sur, sous, devant, derrière, flèches et labyrinthes, puis quadrillage, boussole, légende, échelle, relief, latitudes et grande chasse au trésor.">
 <meta name="theme-color" content="#0f6f8c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,7 +48,7 @@
   </section>
 
   <section id="tableau" hidden>
-    <h2>La carte des îles <button type="button" id="redireCarte" class="ecoute" aria-label="Réécouter"></button></h2>
+    <h2>La carte des îles <button type="button" id="redireCarte" class="ecoute" aria-label="Réécouter"></button> <button type="button" id="plusFacile" class="serieB" hidden>Plus facile</button><button type="button" id="plusDifficile" class="serieB" hidden>Plus difficile</button></h2>
     <div class="mer">
       <svg id="sillage" aria-hidden="true"></svg>
       <ol id="iles"></ol>
@@ -96,7 +96,7 @@
     <div class="choix">
       <a id="paquet" hidden><span class="cadeau" aria-hidden="true"></span>Ouvrir mon paquet de cartes</a>
       <button type="button" id="rejouer">Nouvelles cartes</button>
-      <button type="button" id="changer">Changer d’âge</button>
+      <button type="button" id="changer">Accueil</button>
       <a href="../jeux/">Retour aux jeux</a>
     </div>
   </section>
@@ -108,6 +108,7 @@
 <script src="dessins.js"></script>
 <script src="cartes.js"></script>
 <script src="donnees.js"></script>
+<script src="grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

@@ -227,7 +227,7 @@
 
   function fabriquer(def, r) { var f = FAB[def.type](def, r), o = {}, k; for (k in def) o[k] = def[k]; for (k in f) o[k] = f[k]; return o; }
 
-  var CARTES = { alea: alea, graine: graine, fabriquer: fabriquer, pas: pas, marcher: marcher, tourner: tourner, route: route, cle: cle, ecart: ecart,
+  var CARTES = { alea: alea, graine: graine, fabriquer: fabriquer, fab: FAB, trajet: trajet, pas: pas, marcher: marcher, tourner: tourner, route: route, cle: cle, ecart: ecart,
     VEC: VEC, CARD: CARD, SYMS: SYMS, COMPTABLES: COMPTABLES, OBJETS: OBJETS, FAMILLES: FAMILLES, sortes: Object.keys(FAB) };
   if (typeof module !== 'undefined' && module.exports) module.exports = CARTES;
   else racine.TRESOR_CARTES = CARTES;

@@ -11,7 +11,7 @@
 'use strict';
 var http = require('http'), fs = require('fs'), path = require('path');
 var chromium = require('playwright').chromium;
-var D = require('../donnees.js'), C = require('../cartes.js');
+var D = require('../grands.js'), C = require('../cartes.js');
 
 var ARG = process.argv.slice(2);
 function option(nom) { var i = ARG.indexOf('--' + nom); return i < 0 ? null : (ARG[i + 1] && ARG[i + 1].slice(0, 2) !== '--' ? ARG[i + 1] : true); }
@@ -252,6 +252,14 @@ J.chasse = async function (page, d) {
   }
 };
 
+// les énigmes du troisième archipel : une erreur (le jeu explique), puis la bonne case ou la bonne réponse
+J.enigme = async function (page, d) {
+  if (d.cible) await touCase(page, [d.cible[0] ? d.cible[0] - 1 : 1, d.cible[1]]); else await toucher(page, '#feuille .reponses button >> nth=' + (d.reponse === 0 ? 1 : 0));
+  await faute(page, 'une erreur'); var e = await etat(page); e.aide = await page.textContent('#feuille .travail > p.aide'); ok(e.aide.length > 10, ou + ' : après une erreur, une explication (« ' + e.aide + ' »)'); await controle(page, 'après erreur');
+  if (CAPTURES) await capture(page, 'erreur-' + ou.replace(/\W+/g, '-'));
+  if (d.cible) await touCase(page, d.cible); else await toucher(page, '#feuille .reponses button >> nth=' + d.reponse);
+};
+
 async function jouerIle(page, age, i, taille) {
   var q = D.missions[age][i];
   for (var e = 0; e < q.etapes.length; e++) {
@@ -263,7 +271,7 @@ async function jouerIle(page, age, i, taille) {
     if (age === '4') ok(s.consigne.length > 10, ou + ' : une consigne (dite à voix haute à 4 ans)');
     await controle(page, 'au départ');
     await capture(page, taille + '-' + age + '-' + (i + 1 < 10 ? '0' : '') + (i + 1) + '-' + (e + 1) + '-' + q.etapes[e].type);
-    await J[s.def.type](page, s.def, (i + e) % 2 === 0);
+    await (J[s.def.type] || J.enigme)(page, s.def, (i + e) % 2 === 0);
     if (!await attendreSuite(page, e)) { await capture(page, 'ECHEC-' + taille + '-' + age + '-' + (i + 1) + '-' + (e + 1)); return false; }
   }
   ou = taille + ' ' + age + ' ans île ' + (i + 1) + ' trésor';
@@ -366,19 +374,25 @@ async function uneTaille(nav, base, T) {
   var page = await ctx.newPage(), err = [];
   page.on('pageerror', function (e) { err.push(String(e)); }); page.on('console', function (m) { if ((m.type() === 'error' || m.type() === 'warning') && !/ERR_FAILED/.test(m.text())) err.push(m.text()); });
   tactile = T[2]; cdp = T[2] ? await ctx.newCDPSession(page) : null;
-  var ages = AGE ? [String(AGE)] : ['4', '7'];
+  var ages = AGE ? [String(AGE)] : ['4', '7', '9'];
+  // la porte des plus grands mène au troisième archipel par « Plus difficile », une fois le deuxième fini
+  async function entrer(age) {
+    if (age !== '9') { await toucher(page, '.badge[data-age="' + age + '"]'); return; }
+    await page.evaluate(function () { var m = JSON.parse(localStorage.getItem('jeu-tresor') || '{"muet":false,"fait":{},"serie":{}}'); m.serie['7'] = 1; localStorage.setItem('jeu-tresor', JSON.stringify(m)); }); await page.reload();
+    await toucher(page, '.badge[data-age="7"]'); await toucher(page, '#plusDifficile');
+  }
   for (var ai = 0; ai < ages.length; ai++) {
     var age = ages[ai];
     await page.goto(base); await page.evaluate(function () { localStorage.clear(); }); await page.goto(base);
     ou = taille + ' accueil'; await page.waitForTimeout(300); await controle(page, ''); await capture(page, taille + '-accueil');
-    await toucher(page, '.badge[data-age="' + age + '"]');
+    await entrer(age);
     ou = taille + ' ' + age + ' ans îles'; await page.waitForTimeout(900); await controle(page, ''); await capture(page, taille + '-' + age + '-iles');
     for (var i = 0; i < 10; i++) {
       if (SEUL && +SEUL !== i + 1) continue;
       var bien = false;
       await toucher(page, '.ileB >> nth=' + i);
       try { bien = await jouerIle(page, age, i, taille); } catch (x) { ok(false, ou + ' : ' + x.message.split('\n')[0]); }
-      if (!bien) { await page.goto(base); await toucher(page, '.badge[data-age="' + age + '"]'); continue; }
+      if (!bien) { await page.goto(base); await entrer(age); continue; }
       if (SEUL || i === 4) { await toucher(page, '#maison'); if (i === 4) { ou = taille + ' ' + age + ' ans îles à moitié'; await page.waitForTimeout(900); await controle(page, ''); await capture(page, taille + '-' + age + '-iles-moitie'); } }
       else { await toucher(page, '#suite'); if (i < 9) await toucher(page, '#maison'); }
     }

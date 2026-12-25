@@ -9,7 +9,7 @@
   function pareil(a, b) { return a[0] === b[0] && a[1] === b[1]; }
 
   // ---------- mémoire locale ----------
-  var CLE = 'jeu-tresor', memo = { muet: false, fait: { '4': [], '7': [] }, serie: { '4': 0, '7': 0 } };
+  var CLE = 'jeu-tresor', memo = { muet: false, fait: { '4': [], '7': [], '9': [] }, serie: { '4': 0, '7': 0, '9': 0 } };
   try { var lu = JSON.parse(localStorage.getItem(CLE) || 'null'); if (lu && lu.fait && lu.serie) memo = lu; } catch (e) { /* pas de mémoire : on joue quand même */ }
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* rien */ } }
 
@@ -95,26 +95,47 @@
     nettoyer(); corps.dataset.ecran = nom; document.documentElement.dataset.ecran = nom;
     ['accueil', 'tableau', 'mission', 'fin'].forEach(function (id) { $('#' + id).hidden = id !== nom; });
     $('#maison').hidden = nom === 'accueil';
-    $('#maison').setAttribute('aria-label', nom === 'tableau' ? 'Revenir au choix de l’âge' : 'Revenir à la carte des îles');
+    $('#maison').setAttribute('aria-label', nom === 'tableau' ? 'Revenir à l’accueil' : 'Revenir à la carte des îles');
   }
   function liste() { return D.missions[etat.age]; }
-  function faits() { return memo.fait[etat.age] || (memo.fait[etat.age] = []); }
-  function prochaine() { var f = faits(), i; for (i = 0; i < liste().length; i++) if (!f[liste()[i].memo]) return i; return -1; }
+  function faits() { return faitsDe(etat.age); }
+  function prochaine() { var f = faits(), N = liste().length, a = dAvance(), k, i; for (k = 0; k < N; k++) { i = (a + k) % N; if (!f[liste()[i].memo]) return i; } return -1; }      // la première île à faire, à partir de celle qui convient au joueur
   // rejouer une île déjà gagnée donne une autre carte : on compte les fois (absent des anciennes sauvegardes : zéro)
   function fois() { var f = memo.fois || (memo.fois = {}); return f[etat.age] || (f[etat.age] = []); }
   function tirage() { return (memo.serie[etat.age] || 0) + 1009 * (fois()[liste()[etat.i].memo] || 0); }
+  // ---------- le niveau du joueur (voir « le niveau » dans joueurs/joueurs.js) ----------
+  // trois archipels : 4, 7 et 9. Le dernier s'ouvre derrière la porte des plus grands, dès qu'il est à la portée du joueur ou que l'archipel 7 est fini.
+  var JR = window.Joueurs, SERIES = ['4', '7', '9'], ouvertes = {};
+  var NIVEAUX = { 4: [3, 3.3, 3.6, 3.9, 4.2, 4.5, 4.8, 5.1, 5.4, 5.7], 7: [6, 6.3, 6.6, 6.9, 7.2, 7.5, 7.7, 8, 8.3, 8.6], 9: [8.8, 9.3, 9.8, 10.3, 10.8, 11.3, 11.8, 12.3, 12.8, 13.3] };
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function faitsDe(a) { return Array.isArray(memo.fait[a]) ? memo.fait[a] : (memo.fait[a] = []); }
+  function finie(a) { return memo.serie[a] > 0 || D.missions[a].every(function (q) { return faitsDe(a)[q.memo]; }); }      // une nouvelle série ne se tire qu'une fois tout trouvé
+  function commencee(a) { return memo.serie[a] > 0 || faitsDe(a).some(Boolean); }
+  function choisirPorte(p) { return p === '7' && joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && commencee('9')) ? '9' : p; }
+  function dAvance() {
+    if (!joueur()) return 0;
+    var a = etat.age, porte = a === '4' ? '4' : '7';
+    if (document.documentElement.getAttribute('data-palier') === porte) ouvertes[porte] = JR.avance(porte === '4' ? NIVEAUX[4] : NIVEAUX[7].concat(NIVEAUX[9]));
+    return Math.max(0, Math.min(NIVEAUX[a].length - 1, (ouvertes[porte] || 0) - (a === '9' ? NIVEAUX[7].length : 0)));
+  }
+  function avis(bien) { if (joueur() && !faits()[liste()[etat.i].memo]) JR.resultat(bien); }      // jamais sur une île déjà gagnée
+  function majSeries() {
+    var i = SERIES.indexOf(etat.age); $('#plusFacile').hidden = i < 1;
+    $('#plusDifficile').hidden = i > 1 || i === 1 && !(finie('7') || commencee('9') || cran() >= 8.8);
+  }
   function nouvelleSerie() { memo.fait[etat.age] = []; fois().length = 0; memo.serie[etat.age] = (memo.serie[etat.age] || 0) + 1; garder(); }
   function fil(ici) {
     var o = $('#fil'), f = faits(); o.innerHTML = '';
     liste().forEach(function (q, i) { var li = el('li', (f[q.memo] ? 'ok' : '') + (i === ici ? ' ici' : '')); li.setAttribute('aria-label', 'Île ' + (i + 1) + (f[q.memo] ? ' : trésor trouvé' : '')); o.appendChild(li); });
   }
   function choisirAge(a) {
-    etat.age = a; corps.dataset.age = a;
+    etat.age = a; corps.dataset.age = a === '4' ? '4' : '7'; corps.dataset.serie = a;
     if (prochaine() < 0) nouvelleSerie();   // tout était trouvé : de nouvelles cartes
     garder(); tableau();
   }
   function tableau() {
-    ecran('tableau'); fil(-1);
+    ecran('tableau'); fil(-1); majSeries();
     var o = $('#iles'), f = faits(), p = prochaine(), b2 = $('#butin'); o.innerHTML = ''; b2.innerHTML = '';
     liste().forEach(function (q, i) {
       var li = el('li'), b = el('button', 'ileB' + (f[q.memo] ? ' ok' : '') + (i === p ? ' prochaine' : '')), t = el('li', f[q.memo] ? 'ok' : '', X.tresor(q.tresor));
@@ -168,11 +189,11 @@
     nettoyer(true);   // le bravo de l'étape d'avant se termine, puis vient la consigne
     var q = liste()[etat.i], pas = $('#pas'), j, def;
     def = C.fabriquer(q.etapes[etat.e], C.alea(C.graine(Number(etat.age), etat.i, etat.e, tirage())));
-    etat.def = def; $('#trouve').hidden = true;
+    etat.def = def; etat.rates = 0; $('#trouve').hidden = true;
     $('#numero').textContent = 'ÎLE N° ' + (etat.i + 1); $('#titre').textContent = q.titre;
     pas.innerHTML = ''; if (q.etapes.length > 1) for (j = 0; j < q.etapes.length; j++) pas.appendChild(el('i', j < etat.e ? 'f' : j === etat.e ? 'ici' : ''));
     zone.innerHTML = ''; zone.className = 't-' + def.type + (def.mode ? ' m-' + def.mode : '');
-    MODULES[def.type](def, zone, { ok: reussi, erreur: rate });
+    (MODULES[def.type] || MODULES.enigme)(def, zone, { ok: reussi, erreur: rate });
     soigner(zone); ajuster();
   }
   // chaque carte prend toute la place libre : on mesure, puis on donne sa taille à une case
@@ -181,12 +202,13 @@
     [].forEach.call(zone.querySelectorAll('.zoneCarte:not(.mini)'), function (z) {
       var k = z.firstChild, L, H;
       k.style.display = 'none'; L = z.clientWidth; H = z.clientHeight; k.style.display = '';
-      k.style.setProperty('--c', Math.max(20, Math.floor(Math.min(L / Number(z.dataset.cols), H / Number(z.dataset.rows), max))) + 'px');
+      k.style.setProperty('--c', Math.max(20, Math.floor(Math.min(L / Number(z.dataset.cols), H / Number(z.dataset.rows), z.querySelector('.coffres') ? max * 1.9 : max))) + 'px');
     });
   }
-  function rate(elm) { son.faux(); humeur('doute'); if (elm) { elm.classList.remove('non'); void elm.offsetWidth; elm.classList.add('non'); } }
+  function rate(elm) { etat.rates++; son.faux(); humeur('doute'); if (elm) { elm.classList.remove('non'); void elm.offsetWidth; elm.classList.add('non'); } }
   function reussi() {
     var q = liste()[etat.i];
+    if (etat.def.type !== 'chaud') avis(!etat.rates);      // chaud ou froid : on cherche au hasard, ce n'est pas un savoir
     humeur('content');
     if (etat.e < q.etapes.length - 1) { confettis(26, 0.5, 0.45); etat.e++; etat.def = null; apres(500, etape); return; }
     nettoyer(true);
@@ -205,15 +227,15 @@
   function fin() {
     ecran('fin'); fil(-1);
     var a = etat.age, j = new Date(), jour = j.getFullYear() + '-' + ('0' + (j.getMonth() + 1)).slice(-2) + '-' + ('0' + j.getDate()).slice(-2), m = $('#tresors'), lien = $('#paquet');
-    $('#grade').textContent = a === '4' ? 'Mousse des sables' : 'Capitaine des cartes';
-    $('#bravo').textContent = a === '4' ? 'Sur, sous, devant, derrière, à gauche, à droite : tu sais toujours où chercher !' : 'Quadrillage, boussole, légende, échelle : aucune carte ne te résiste !';
+    $('#grade').textContent = a === '4' ? 'Mousse des sables' : a === '9' ? 'Cartographe en chef' : 'Capitaine des cartes';
+    $('#bravo').textContent = a === '4' ? 'Sur, sous, devant, derrière, à gauche, à droite : tu sais toujours où chercher !' : a === '9' ? 'Caps, relief, kilomètres, latitudes : tu pourrais dessiner la carte toi-même !' : 'Quadrillage, boussole, légende, échelle : aucune carte ne te résiste !';
     m.innerHTML = ''; liste().forEach(function (q, i) { var s = el('i', '', X.tresor(q.tresor)); s.style.setProperty('--i', i); m.appendChild(s); });
     // un paquet de cartes par âge et par jour : rejouer la série le même jour n'en redonne pas
     etat.adresse = '';
-    try { if (window.Paquet && typeof window.Paquet.donner === 'function') etat.adresse = window.Paquet.donner(a, 'jeu-tresor-' + a + '-' + jour) || ''; } catch (e) { etat.adresse = ''; }
+    try { if (window.Paquet && typeof window.Paquet.donner === 'function') etat.adresse = window.Paquet.donner(a === '4' ? '4' : '7', 'jeu-tresor-' + a + '-' + jour) || ''; } catch (e) { etat.adresse = ''; }
     lien.hidden = !etat.adresse; if (etat.adresse) lien.href = etat.adresse;
     son.fanfare(); confettis(120); apres(900, function () { confettis(90); }); apres(1900, function () { confettis(60, 0.75, 0.6); });
-    etat.finale = a === '4' ? 'Bravo ! Tu as trouvé les dix trésors. Te voilà mousse des sables ! ' + (etat.adresse ? 'Touche le bouton jaune pour ouvrir ton paquet de cartes.' : 'Touche « Nouvelles cartes » pour rejouer.') : 'Bravo ! Te voilà capitaine des cartes.';
+    etat.finale = a === '4' ? 'Bravo ! Tu as trouvé les dix trésors. Te voilà mousse des sables ! ' + (etat.adresse ? 'Touche le bouton jaune pour ouvrir ton paquet de cartes.' : 'Touche « Nouvelles cartes » pour rejouer.') : a === '9' ? 'Bravo ! Te voilà cartographe en chef.' : 'Bravo ! Te voilà capitaine des cartes.';
     apres(1200, function () { parler(etat.finale); });
   }
 
@@ -785,13 +807,69 @@
     K.outil.appendChild(haut); K.outil.appendChild(ol); K.travail.appendChild(G.el); viser();
   };
 
+  // ---------- les énigmes de grands.js : une carte, un carnet, et une case à toucher ou une réponse à choisir ----------
+  MODULES.enigme = function (def, z, api) {
+    var K = cadre(z, def.titre), fini = false, fautes = 0, G, rep, aide = aideT(), m = parCase(def.syms), ol, DEC = [[-0.13, -0.13], [0, 0], [0.13, 0.13]], L = 'ABCD', a = def.axes, w = a ? 2 * a[0] + 1 : def.w, h = a ? 2 * a[1] + 1 : def.h, lignes = '', i;
+    consigne(def.consigne);
+    function chaque(f) { for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) f([x, y]); }
+    function ecrire(c, cls, t) { var k = G.case(c); if (!k.querySelector('.' + cls)) k.appendChild(el('i', cls, String(t))); }
+    function aider() {
+      var A = def.aides[Math.min(fautes, def.aides.length) - 1];
+      G.efface('aide'); [].forEach.call(K.travail.querySelectorAll('.c.vise'), function (c) { c.classList.remove('vise'); });
+      if (A.trace) G.ligne(A.trace, 'aide'); if (A.trace2) G.ligne(A.trace2, 'aide');
+      (A.vise || []).forEach(function (c) { G.case(c).classList.add('vise'); });
+      if (A.compte) def.routes[0].forEach(function (c, n) { if (n) ecrire(c, 'rang', n); });
+      if (A.altitudes) chaque(function (c) { ecrire(c, 'nomC', def.brut.H[c[1]][c[0]] * 100); });
+      if (A.minutes) chaque(function (c) { ecrire(c, 'nomC', def.brut.minutes[def.brut.grille[c[1]][c[0]]]); });
+      aide.textContent = A.t; if (fautes >= 3 && def.cible) G.case(def.cible).classList.add('halo'); ajuster();
+    }
+    function gagne() {
+      fini = true; G.efface('aide'); [].forEach.call(K.travail.querySelectorAll('.halo'), function (c) { c.classList.remove('halo'); }); son.bon(); aide.classList.add('juste'); aide.textContent = def.fin; ajuster();
+      function ouvre() {
+        if (def.coffre) { G.pose(def.cible, X.coffre(true), 'pose'); son.ouvre(); }
+        if (def.coffres) { G.case([def.solution, 0]).querySelector('.objet').innerHTML = X.coffre(true); son.ouvre(); }
+        apres(2300, api.ok);
+      }
+      if (def.chemin) promener(G, def.chemin, ouvre, true); else ouvre();
+    }
+    function non(e) { fautes++; api.erreur(e); aider(); }
+    if (def.dense || def.lignes.length > 3 || def.choix && def.rose) K.outil.classList.add('dense');
+    if (def.rose) K.outil.appendChild(el('div', 'boiteRose', X.rose(0)));
+    if (def.lignes.length) { ol = el('ul', 'carnet'); def.lignes.forEach(function (l) { ol.appendChild(el('li', '', l)); }); K.outil.appendChild(ol); }
+    if (def.legende) { ol = el('ul', 'nuances'); def.legende.forEach(function (l) { ol.appendChild(el('li', '', '<i class="' + l[0] + '"></i>' + l[1])); }); K.outil.appendChild(ol); }
+    if (def.choix) {
+      rep = boutons(def.choix.map(function (t, n) { return def.abc ? '<i class="r' + n + '"></i>' + t : t; }), def.abc ? 'abc' : def.coffres || def.type === 'relatif' ? 'lettresB' + (def.coffres ? '' : ' motsB') : def.larges ? 'larges' : 'nombres', function (n, b) {
+        if (fini || b.disabled) return;
+        if (n === def.reponse) { b.classList.add('trouve'); gagne(); return; }
+        b.disabled = true; b.classList.add('eteint'); non(b);
+      });
+      K.outil.appendChild(rep.el);
+    }
+    G = grille({ w: w, h: h, cls: (a ? 'noeuds repere' + (def.brut.globe ? ' globe' : '') : 'ile') + (def.coffres ? ' coffres' : ''), fixe: !def.cible, haut: def.lettres ? ABC.slice(0, w).split('') : null, gauche: def.gauche || (def.lettres ? suite(1, h) : null), bas: def.bas || null,
+      dans: function (x, y) { return a ? '<i class="pt"></i>' : def.fond && def.fond[y][x].t ? '<i class="lettreC">' + def.fond[y][x].t + '</i>' : m[x + ',' + y] ? X.sym(m[x + ',' + y]) : ''; },
+      nom: function (x, y) { return a ? 'Point : ' + def.bas[x] + ', ' + def.gauche[y] : 'Case ' + nomCase([x, y]) + (m[x + ',' + y] ? ' : ' + D.symboles[m[x + ',' + y]].nom : ''); },
+      surCase: function (x, y, c) { if (fini) return; if (pareil([x, y], def.cible)) { gagne(); return; } non(c); } });
+    if (def.fond) chaque(function (c) { var k = def.fond[c[1]][c[0]].c; if (k) G.case(c).classList.add(k); });
+    if (a) {
+      for (i = 0; i < w; i++) lignes += 'M' + (i + 0.5) + ' .5V' + (h - 0.5); for (i = 0; i < h; i++) lignes += 'M.5 ' + (i + 0.5) + 'H' + (w - 0.5);
+      G.trace.innerHTML = '<path class="lignes" d="' + lignes + '"/><path class="axes" d="M' + (a[0] + 0.5) + ' .3V' + (h - 0.3) + 'M.3 ' + (a[1] + 0.5) + 'H' + (w - 0.3) + '"/>';
+    }
+    if (def.drapeau) G.pose(def.drapeau, X.drapeau(), 'drapeauP');
+    if (def.coffres) for (i = 0; i < w; i++) { G.pose([i, 0], X.coffre(false)); ecrire([i, 0], 'nomC', L[i]); }
+    if (def.routes) def.routes.forEach(function (r, n) { G.ligne(r, def.abc ? 'route r' + n : 'route', def.abc ? DEC[n] : null); });
+    if (def.arrivee) G.pose(def.arrivee, X.croix());
+    if (def.depart) { G.case(def.depart).classList.add('depart'); G.pion(def.depart); }
+    K.travail.appendChild(G.el); K.travail.appendChild(aide);
+  };
+
   // ---------- mise en route ----------
   $('#decor').innerHTML = X.decor();
   ['#guideAccueil', '#guideBulle', '#guideFin'].forEach(function (s) { $(s).innerHTML = X.perroquet(); });
   $('#lisonAccueil').innerHTML = X.lison();
   $('[data-icone="4"]').innerHTML = X.scene('table', 'sur', 'crabe');
   $('[data-icone="7"]').innerHTML = X.rose(0);
-  [].forEach.call(document.querySelectorAll('.badge'), function (b) { b.addEventListener('click', function () { audio(); son.bon(); choisirAge(b.dataset.age); }); });
+  [].forEach.call(document.querySelectorAll('.badge'), function (b) { b.addEventListener('click', function () { audio(); son.bon(); choisirAge(choisirPorte(b.dataset.age)); }); });
+  [['#plusFacile', -1], ['#plusDifficile', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(etat.age) + x[1]]; if (!s) return; audio(); son.tap(); choisirAge(s); }); });
   $('#maison').addEventListener('click', function () { son.tap(); if (corps.dataset.ecran === 'tableau') ecran('accueil'); else tableau(); });
   $('#suite').addEventListener('click', suivant);
   $('#redire').addEventListener('click', function () { audio(); parler(etat.dit); });

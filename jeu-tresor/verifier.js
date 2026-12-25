@@ -2,7 +2,7 @@
 // Les cartes sont tirées au sort : pour chaque étape, on rejoue les 300 premières séries et on résout chaque carte
 // avec un solveur écrit ici, à part. Il faut que la carte soit jouable et qu'elle n'ait qu'une seule bonne réponse.
 'use strict';
-var D = require('./donnees.js'), C = require('./cartes.js'), X;
+var D = require('./grands.js'), C = require('./cartes.js'), X;
 X = require('./dessins.js').TRESOR_DESSINS;
 var SERIES = 300, erreurs = 0, total = 0, tirages = 0;
 if (D.temp.length !== 4 || !D.temp.every(function (t) { return /\S+ [!…]? ?\S+ \S+/.test(t) && /[.]$/.test(t); })) { erreurs++; console.log('  FAUX chaud ou froid : à 4 ans, chaque température doit dire où est le trésor'); }
@@ -152,6 +152,69 @@ var CONTROLES = {
     }
     return e.syms.some(function (s) { return Math.max(Math.abs(s.x - e.tresor[0]), Math.abs(s.y - e.tresor[1])) === 1; }) ? '' : 'aucun repère près de la croix';
   },
+  // ---------- le troisième archipel : chaque énigme est résolue ici à partir de « brut » et de ce qui est écrit à l'écran ----------
+  vents: function (e) {
+    var b = e.brut, c = b.depart.slice(), vus = [k(c)], ROSE8 = ['le nord', 'le nord-est', 'l’est', 'le sud-est', 'le sud', 'le sud-ouest', 'l’ouest', 'le nord-ouest'], pb = '';
+    e.lignes.forEach(function (l) {   // on relit la phrase affichée, et l'on marche en degrés, avec la trigonométrie
+      var t = l.replace(/<[^>]*>/g, ''), n = parseInt(t, 10), a = b.degres ? parseInt((/cap (\d+)°/.exec(t) || [])[1], 10) : ROSE8.indexOf(t.replace(/^.* vers /, '')) * 45, dx = Math.round(Math.sin(a * Math.PI / 180)), dy = -Math.round(Math.cos(a * Math.PI / 180));
+      if (!(n >= 1) || !(a >= 0)) pb = 'phrase illisible : ' + t; while (n-- > 0) { c = [c[0] + dx, c[1] + dy]; vus.push(k(c)); if (!dans(c, e.w, e.h)) pb = 'le trajet sort de la carte'; }
+    });
+    return pb || (k(c) !== k(e.cible) ? 'arrivée fausse' : !uniques(vus) ? 'le trajet repasse sur ses pas' : vus.join(' ') !== e.chemin.map(k).join(' ') ? 'chemin dessiné différent' : e.syms.some(function (s) { return k([s.x, s.y]) === k(e.cible); }) ? 'un dessin sur l’arrivée' : '');
+  },
+  relatif: function (e) {
+    var c = e.brut.depart.slice(), v = null, pb = '', noms = { 'nord': [0, -1], 'est': [1, 0], 'sud': [0, 1], 'ouest': [-1, 0] };
+    e.lignes.join('\n').replace(/, tourne/g, '.\nTourne').split('\n').forEach(function (l) { var t = l.replace(/<[^>]*>/g, ''), m;
+      if ((m = /regarde vers (?:le |l’)(\w+)\./.exec(t))) v = noms[m[1]]; else if ((m = /^Avance de (\d)(?: cases?)?\.?$/.exec(t))) { m = +m[1]; while (m--) { c = [c[0] + v[0], c[1] + v[1]]; if (!dans(c, e.w, e.h)) pb = 'sort de la carte'; } } else if (/^Tourne à droite/.test(t)) v = [-v[1], v[0]]; else if (/^Tourne à gauche/.test(t)) v = [v[1], -v[0]]; else pb = 'phrase illisible : ' + t; });
+    if (pb) return pb;
+    if (e.brut.mode === 'regard') return noms[e.choix[e.reponse]] && k(noms[e.choix[e.reponse]]) === k(v) && e.choix.length === 4 ? '' : 'direction finale fausse';
+    return k(c) === k(e.cible) && k(c) === k(e.chemin[e.chemin.length - 1]) ? '' : 'arrivée fausse';
+  },
+  croise: function (e) {   // toutes les cases de la carte : une seule convient aux deux phrases
+    var b = e.brut, bonnes = [], x, y; function voit(p, d, c) { var dx = c[0] - p[0], dy = c[1] - p[1], s = (/N/.test(d) ? 'N' : /S/.test(d) ? 'S' : '') + (/E/.test(d) ? 'E' : /O/.test(d) ? 'O' : ''), r = (dy < 0 ? 'N' : dy > 0 ? 'S' : '') + (dx > 0 ? 'E' : dx < 0 ? 'O' : ''); return r === s && (!dx || !dy || Math.abs(dx) === Math.abs(dy)); }
+    for (y = 0; y < e.h; y++) for (x = 0; x < e.w; x++) if (voit(b.a, b.da, [x, y]) && voit(b.b, b.db, [x, y])) bonnes.push([x, y]);
+    if (bonnes.length !== 1 || k(bonnes[0]) !== k(e.cible)) return bonnes.length + ' cases possibles';
+    return symsDistincts(e) && !e.syms.some(function (s) { return k([s.x, s.y]) === k(e.cible); }) ? '' : 'dessins mal posés';
+  },
+  message: function (e) {
+    var b = e.brut, lu = (e.lignes[0].match(/[A-H]\d/g) || []).map(function (n) { var x = 'ABCDEFGH'.indexOf(n[0]) + b.cle[0], y = +n[1] - 1 + b.cle[1]; return (e.fond[y] && e.fond[y][x] || {}).t; }).join('');
+    var c = b.cle[0] ? (b.cle[0] > 0 ? 'à droite' : 'à gauche') : b.cle[1] ? (b.cle[1] > 0 ? 'au-dessous' : 'au-dessus') : '';
+    if (lu !== e.choix[e.reponse] || e.choix.length !== 4 || !uniques(e.choix) || !e.choix.every(function (m) { return m.length === lu.length; })) return 'le message donne ' + lu + ' : ' + e.choix;
+    return c ? e.lignes[1].indexOf(c) > 0 ? '' : 'clé mal dite' : e.lignes.length === 1 ? '' : 'clé en trop';
+  },
+  kilometres: function (e) {
+    var b = e.brut, n = b.chemin.length - 1, i, nb = function (t) { return parseFloat(t.replace(/\u202f/g, '').replace(',', '.')); }, r = nb(e.choix[e.reponse]), t = e.lignes.join(' ').replace(/<[^>]*>/g, '').replace(/\u202f/g, '');
+    for (i = 1; i <= n; i++) if (Math.abs(b.chemin[i][0] - b.chemin[i - 1][0]) + Math.abs(b.chemin[i][1] - b.chemin[i - 1][1]) !== 1 || !dans(b.chemin[i], e.w, e.h)) return 'chemin coupé';
+    if (!uniques(e.choix) || e.choix.length !== 4 || e.syms.slice(2).some(function (s) { return b.chemin.map(k).indexOf(s.x + ',' + s.y) >= 0; }) || !symsDistincts(e)) return 'choix ou dessins';
+    if (b.mode === 'inverse') return Math.abs(r * n / 1000 - nb((/mesure <b>([^ ]+) km/.exec(e.consigne) || [])[1])) < 1e-9 ? '' : 'échelle fausse';
+    var u = +(/carreau = (\d+)/.exec(t) || [])[1]; if (b.mode === 'km') return Math.abs(r * 1000 - n * u) < 1e-9 ? '' : 'distance fausse';
+    return r * +(/avance de (\d+)/.exec(t) || [])[1] === n * u && r === Math.round(r) && r > 1 ? '' : 'durée fausse';
+  },
+  relief: function (e) {
+    var b = e.brut, max = [], x, y, r = e.choix ? parseInt(e.choix[e.reponse], 10) : 0, m = 0, i, H = b.H, alt = function (c) { return H[c[1]][c[0]] * 100; };
+    for (y = 0; y < e.h; y++) for (x = 0; x < e.w; x++) { if (H[y][x] === 5) max.push(x + ',' + y); if (H[y][x] < 0 || H[y][x] > 5 || e.fond[y][x].c !== 'h' + H[y][x] || e.legende[H[y][x]][1] !== H[y][x] * 100 + ' m') return 'couleur ou légende fausse'; }
+    if (e.choix && (!uniques(e.choix) || e.choix.length !== 4)) return 'choix'; if (!symsDistincts(e)) return 'dessins';
+    if (b.mode === 'sommet') return max.length === 1 && max[0] === k(e.cible) ? '' : 'pas un seul sommet';
+    if (b.mode === 'altitude') return r === alt(b.a) ? '' : 'altitude fausse'; if (b.mode === 'denivele') return r === alt(b.b) - alt(b.a) && r > 0 ? '' : 'dénivelé faux';
+    for (i = 1; i < b.chemin.length; i++) m += Math.max(0, alt(b.chemin[i]) - alt(b.chemin[i - 1])); return m === r && m > 0 && JSON.stringify(e.routes[0]) === JSON.stringify(b.chemin) ? '' : 'montées fausses';
+  },
+  temps: function (e) {
+    var MIN = { tsable: 1, tbois: 3, tmarais: 5 }, pb = '', t = e.routes.map(function (ch) { var i, n = 0; for (i = 1; i < ch.length; i++) { if (Math.abs(ch[i][0] - ch[i - 1][0]) + Math.abs(ch[i][1] - ch[i - 1][1]) !== 1) pb = 'chemin coupé'; n += MIN[e.fond[ch[i][1]][ch[i][0]].c]; } if (k(ch[0]) !== k(e.depart) || k(ch[ch.length - 1]) !== k(e.arrivee) || ch.length !== e.routes[0].length) pb = 'chemins différents'; return n; });
+    if (!e.legende.every(function (l) { return l[1].indexOf(': ' + MIN[l[0]] + ' min') > 0; })) pb = 'légende';
+    return pb || (t[e.reponse] === Math.min.apply(0, t) && t.filter(function (n) { return n === t[e.reponse]; }).length === 1 ? '' : 'plus rapide faux : ' + t);
+  },
+  repere: function (e) {
+    var b = e.brut, lit = function (t) { var m; t = t.replace(/<[^>]*>/g, '').replace(/−/g, '-'); if ((m = /\((-?\d) ; (-?\d)\)/.exec(t))) return [+m[1], +m[2]]; t = t.replace(/° N · /, '° nord, ').replace(/° S · /, '° sud, ').replace(/° E$/, '° est').replace(/° O$/, '° ouest'); m = /(\d+)° (nord|sud), (\d+)° (est|ouest)/.exec(t); return m && [m[3] / 10 * (m[4] === 'est' ? 1 : -1), m[1] / 10 * (m[2] === 'nord' ? 1 : -1)]; }, p = b.p;
+    if (Math.abs(p[0]) > b.a || Math.abs(p[1]) > b.b || p[0] === p[1]) return 'point hors de la grille';
+    if (b.mode === 'va') return k(lit(e.consigne)) === k(p) && k(e.cible) === k([p[0] + b.a, b.b - p[1]]) ? '' : 'case fausse';
+    if (!uniques(e.choix) || e.choix.length !== 4 || k(lit(e.choix[e.reponse])) !== k(p)) return 'choix faux : ' + e.choix;
+    if (b.mode === 'lis') return k(e.drapeau) === k([p[0] + b.a, b.b - p[1]]) ? '' : 'drapeau mal planté';
+    var d = lit(e.consigne), m = /avance de (\d) vers la (droite|gauche), puis de (\d) vers le (haut|bas)/.exec(e.consigne.replace(/<[^>]*>/g, '')); return m && d[0] + (m[2] === 'droite' ? 1 : -1) * m[1] === p[0] && d[1] + (m[4] === 'haut' ? 1 : -1) * m[3] === p[1] ? '' : 'déplacement faux';
+  },
+  menteurs: function (e) {   // on relit les pancartes, coffre par coffre
+    var P = e.lignes.map(function (l, i) { var t = l.replace(/<[^>]*>/g, ''), m = /le coffre ([A-D])/.exec(t); return { c: m ? 'ABCD'.indexOf(m[1]) : / ici/.test(t) ? i : -1, oui: !/n’est pas/.test(t) }; }), n = P.length, bons = [], x, v;
+    for (x = 0; x < n; x++) { v = P.filter(function (p) { return p.oui ? p.c === x : p.c !== x; }).length; if (/ment\./.test(e.consigne) ? v === n - 1 : v === 1) bons.push(x); }
+    return n === e.n && P.every(function (p) { return p.c >= 0; }) && bons.length === 1 && bons[0] === e.reponse && e.solution === e.reponse ? '' : 'solutions : ' + bons;
+  },
   chasse: function (e) {
     var ici = null, vus = [], pb = '';
     if (!symsDistincts(e) || !uniques(e.syms.map(function (s) { return s.s; }))) return 'symboles mal posés';
@@ -187,6 +250,7 @@ Object.keys(D.missions).forEach(function (age) {
   dire(M.length === 10 && uniques(tresors) && tresors.every(function (t) { return D.tresors[t]; }) && tresors[9] === 'coffre', 'dix missions, dix trésors différents, le grand coffre à la fin');
   dire(M.map(function (q) { return q.memo; }).sort().join('') === '0123456789', 'une place de sauvegarde par mission');
   // la montée : dans une même sorte de carte, les flèches s'allongent et les choix restent à la portée de l'âge ; ce qui dépasse l'âge est un « Défi » en fin de voyage
+  if (age === '9') dire(M.every(function (q) { return q.etapes.length >= 3; }), 'au moins trois étapes par île');
   if (age === '4') (function () {
     var n = 0, bon = true;
     M.forEach(function (q) { q.etapes.forEach(function (d) { if (d.type === 'fleches') { if (d.n < n || d.n > 6) bon = false; n = d.n; } if (d.type === 'plan' && d.n > 5 || d.type === 'ou' && d.autres.length > 2) bon = false; }); });
@@ -202,9 +266,10 @@ Object.keys(D.missions).forEach(function (age) {
         e = C.fabriquer(def, C.alea(C.graine(Number(age), i, j, s < SERIES ? s : (s - SERIES) % 20 + 1009 * (1 + Math.floor((s - SERIES) / 20)))));
         if (def.type === 'court') e.minimum = def.min;
         pb = c(e); tirages++; vues[JSON.stringify(e)] = 1;
+        if (!pb && /undefined|NaN|null|'/.test(JSON.stringify([e.consigne, e.lignes, e.aides, e.fin]).replace(/^\[null,null,null,null\]$/, ''))) pb = 'texte abîmé';
         if (pb) pb = 'série ' + s + ' : ' + pb;
       }
-      if (!pb && def.type !== 'range' && Object.keys(vues).length < (def.type === 'ou' ? 2 : def.type === 'noeuds' ? 12 : 20)) pb = 'les cartes ne changent pas assez d’une série à l’autre (' + Object.keys(vues).length + ')';
+      if (!pb && def.type !== 'range' && Object.keys(vues).length < (def.type === 'ou' ? 2 : def.type === 'noeuds' || def.type === 'repere' ? 12 : 20)) pb = 'les cartes ne changent pas assez d’une série à l’autre (' + Object.keys(vues).length + ')';
       dire(!pb, (i + 1) + '.' + (j + 1) + ' ' + q.titre + ' [' + def.type + (def.mode ? ' ' + def.mode : '') + ']', pb);
     });
   });

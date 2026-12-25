@@ -136,7 +136,7 @@ const ETAGERE = () => {
 
   // 5. Le paquet : donné à la fin d'une étape, une seule fois même si on rejoue.
   { const nom = 'paquet';
-    const m = JSON.parse(JSON.stringify(TOUT)); m[4].etoiles = [3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    const m = JSON.parse(JSON.stringify(TOUT)); m[4].etoiles[require('../defis.js')[4][3].memo] = 0;      // il ne manque que le dernier défi de la première étape (« memo » : sa place dans la sauvegarde)
     const { ctx, page, tap, defi, finir } = await ouvrir(nav, nom, {}, async p => { await p.addInitScript(x => { if (!localStorage.getItem('atelier-formes')) localStorage.setItem('atelier-formes', x); }, JSON.stringify(m)); });
     await defi('4', 3); await finir(); await page.waitForTimeout(400);
     if (!await page.locator('#paquet').isVisible()) note(nom, 'pas de paquet à la fin de l’étape');
@@ -227,7 +227,7 @@ const ETAGERE = () => {
     const vus = { compte: {}, choix: {}, mesure: {}, figure4: {}, tournees: {} };
     for (let k = 0; k < 6; k++) {
       await defi('7', 1); vus.compte[JSON.stringify(await page.evaluate(() => Atelier.etat.etape.pts))] = 1;
-      await defi('7', 7); vus.mesure[JSON.stringify(await page.evaluate(() => Atelier.etat.etape.dessin))] = 1; vus.choix[await page.$$eval('#reponses button', b => b.map(x => x.textContent).join())] = 1;
+      await defi('7', require('../defis.js')[7].findIndex(d => d.type === 'mesure')); vus.mesure[JSON.stringify(await page.evaluate(() => Atelier.etat.etape.dessin))] = 1; vus.choix[await page.$$eval('#reponses button', b => b.map(x => x.textContent).join())] = 1;
     }
     await tap('#plan'); await tap('#changer');
     for (let k = 0; k < 6; k++) { await defi('4', 10); vus.figure4[await page.evaluate(() => Atelier.etat.fig.miroir)] = 1; vus.tournees[await page.evaluate(() => Atelier.etat.pieces.map(p => p.t + ':' + ((p.tours % 8) + 8) % 8).sort().join())] = 1; }
