@@ -34,7 +34,7 @@ var ETIQUETTE = /(^|\D)[47][ \u00a0]ans/, ABIME = /undefined|\bNaN\b|\bnull\b|\[
       var t = await p.evaluate(function () { return document.body.innerText; }); J.verifie(!ETIQUETTE.test(t), 'un âge qui n’est pas le sien est écrit (' + nom + ') : « ' + (/.{0,30}[47][ \u00a0]ans.{0,20}/.exec(t) || [''])[0] + ' »'); J.verifie(!ABIME.test(t), 'texte abîmé (' + nom + ')');
     };
     try {
-      await p.goto(base + '/' + x.jeu + '/', { waitUntil: 'load' }); await p.waitForFunction(o.pret, null, { polling: 50 });
+      await p.goto(base + '/' + x.jeu + '/' + (o.requete ? '?' + o.requete : ''), { waitUntil: 'load' }); await p.waitForFunction(o.pret, null, { polling: 50 });
       await o.partie(J, x.age); (await J.dit()).forEach(function (t) { J.verifie(!ETIQUETTE.test(t) && !ABIME.test(t), 'phrase dite : « ' + t.slice(0, 80) + ' »'); if (JOURNAL) console.log('    « ' + t + ' »'); });
     } catch (e) { echec('partie interrompue : ' + String(e.stack || e.message).split('\n').filter(function (l, i) { return !i || /ages\.js/.test(l); }).slice(0, 4).join(' ')); await J.image('arret').catch(function () {}); }
     console.log(ou + ' : ' + fait.join(', ') + ' (' + Math.round((Date.now() - debut) / 1000) + ' s)'); await ctx.close().catch(function () {});

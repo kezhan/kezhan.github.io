@@ -325,3 +325,14 @@ h1 span { color: #d4483c; display: inline-block; }
   .chante > g > .o, .chante > .o, .hb.chante svg { transform: translateY(-4px); }
   .chante .onde { opacity: .5; }
 }
+
+/* ───────── la troisième volière ───────── */
+.tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; flex: none; }
+.autre { min-height: 44px; padding: 2px 16px; border: 3px solid var(--encre); border-radius: 999px; background: var(--creme); box-shadow: 0 3px 0 var(--encre); font: 800 clamp(14px, 1.6vmin + 4px, 19px)/1 "Baloo 2", sans-serif; }
+.alteration, .soufflet { fill: none; stroke: var(--encre); stroke-linecap: round; stroke-linejoin: round; } .soufflet { stroke-width: 7; }
+.point9 { fill: var(--encre); }
+.etiqs { fill: var(--creme); stroke: var(--encre); stroke-width: 3; }
+svg text.signe { font-style: italic; } svg text.signe.nuance { font-family: Georgia, "Times New Roman", serif; }
+.tb { fill: #fffdf6; stroke: var(--encre); stroke-width: 3; } .tn { fill: var(--encre); stroke: var(--encre); stroke-width: 3; } .tb.on, .tn.on { fill: #ffc93c; }
+#reponses.mots9 .carte { min-width: clamp(96px, 16vmin, 170px); } #reponses.mots9 .carte b.nom { font-size: clamp(19px, 1.1vw + 1.7vmin, 32px); }
+.tete h2#carteTitre { line-height: 1.4; } .origine { line-height: 1.5; }

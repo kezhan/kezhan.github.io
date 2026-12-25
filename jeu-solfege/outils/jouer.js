@@ -13,7 +13,7 @@ const opt = n => { const a = args.find(x => x.startsWith('--' + n)); return a ? 
 if (libres.length < 2) { console.error('usage : node jouer.js <adresse de base> <dossier de captures> [--lent] [--tailles=LxH,…] [--ages=4,7] [--etapes=1,2] [--sans-captures]'); process.exit(2); }
 const BASE = libres[0].replace(/\/?$/, '/'), DOSSIER = libres[1], LENT = !!opt('lent'), CAPTURES = !opt('sans-captures');
 const TAILLES = (opt('tailles') || '1180x820,820x1180,1024x768,844x390,390x844').split(',').map(t => t.split('x').map(Number));
-const AGES = (opt('ages') || '4,7').split(',').map(Number);
+const AGES = (opt('ages') || '4,7,9').split(',').map(Number);
 const ETAPES = opt('etapes') ? String(opt('etapes')).split(',').map(Number) : null;      // numéros d'étapes (à partir de 1) ; les autres sont marquées réussies d'avance
 const VIT = LENT ? 1 : 0.25, ATTENTE = LENT ? 60000 : 25000;
 const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -131,7 +131,7 @@ async function partie(navigateur, L, H, age) {
     } else if (t === 'clavier') {
       return 'clavier';
     } else if (s.pos) {
-      const p = juste ? s.pos : s.pos.map((x, i) => i ? x : (x + 1 > (t === 'dictee' ? 5 : 8) ? x - 1 : x + 1));
+      const p = juste ? s.pos : s.pos.map((x, i) => i ? x : (x + 1 > (t === 'dictee' ? (s.pos.length > 3 ? 6 : 5) : 8) ? x - 1 : x + 1));
       await poser(p); await toucher('#reponses .carte[data-v="ok"]');
     } else if (s.carte !== undefined) {
       const v = juste ? String(s.carte) : await page.evaluate(v => [].map.call(document.querySelectorAll('#reponses .carte'), c => c.dataset.v).filter(x => x !== v)[0], String(s.carte));
@@ -159,14 +159,15 @@ async function partie(navigateur, L, H, age) {
     await page.goto(BASE + 'jeu-solfege/index.html?essai' + (LENT ? '=lent' : ''), { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.__essai && document.querySelector('#heros svg'));
     const total = await page.evaluate(a => window.Solfege.ETAPES[a].length, age);
-    if (ETAPES) {      // pour ne rejouer que quelques étapes : les précédentes sont notées réussies, comme après une vraie partie
-      await page.evaluate(([a, garde]) => { const m = { son: true, fait: { 4: {}, 7: {} } }; window.Solfege.ETAPES[a].forEach((x, i) => { if (i < Math.min.apply(null, garde) - 1) m.fait[a][x.id] = 1; }); localStorage.setItem('oiseaux-sur-le-fil', JSON.stringify(m)); }, [age, ETAPES]);
+    if (ETAPES || age === 9) {      // pour ne rejouer que quelques étapes : les précédentes sont notées réussies, comme après une vraie partie
+      await page.evaluate(([a, garde]) => { const m = { son: true, fait: { 4: {}, 7: {}, 9: {} } }; if (a === 9) window.Solfege.ETAPES[7].forEach(x => { m.fait[7][x.id] = 1; }); window.Solfege.ETAPES[a].forEach((x, i) => { if (garde && i < Math.min.apply(null, garde) - 1) m.fait[a][x.id] = 1; }); localStorage.setItem('oiseaux-sur-le-fil', JSON.stringify(m)); }, [age, ETAPES]);
       await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => window.__essai && document.querySelector('#heros svg'));
     }
     await pause(300); await photo('accueil'); await verifier('accueil');
     await toucher('#heros [data-k="sol"]');               // un oiseau de l'accueil chante quand on le touche
-    await toucher('.age[data-age="' + age + '"]');
+    await toucher('.age[data-age="' + (age === 4 ? 4 : 7) + '"]');
     await attendre(() => window.__essai.ecran === 'carte', 'le chemin des étapes');
+    if (age === 9) { await pause(500); await toucher('#plusDifficile'); await attendre(() => window.__essai.age === 9, 'la troisième volière'); }
     await pause(250); await photo('chemin'); await verifier('chemin');
     const premiere = ETAPES ? Math.min.apply(null, ETAPES) - 1 : 0, derniere = ETAPES ? Math.max.apply(null, ETAPES) - 1 : total - 1;
     for (let i = premiere; i <= derniere; i++) {

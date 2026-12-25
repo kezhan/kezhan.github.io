@@ -175,7 +175,7 @@ var ETAPES = {
 };
 
 var S = { LA: LA, NOTES: NOTES, PAR_ID: PAR_ID, freq: freq, lieu: lieu, ordinal: ordinal, ASTUCES: ASTUCES, COULEURS: COULEURS, FIGURES: FIGURES, TEMPS_MESURE: TEMPS_MESURE, temps: temps,
-  MELODIES: MELODIES, RYTHMES: RYTHMES, SEUIL_LONG: SEUIL_LONG, juger: juger, tirer: tirer, melanger: melanger, groupe: groupe, FAMILLES: FAMILLES, completer: completer,
+  mel: mel, MELODIES: MELODIES, RYTHMES: RYTHMES, SEUIL_LONG: SEUIL_LONG, juger: juger, tirer: tirer, melanger: melanger, groupe: groupe, FAMILLES: FAMILLES, completer: completer,
   DICTEE: DICTEE, dictee: dictee, OREILLE: OREILLE, ETAPES: ETAPES };
 if (typeof module !== 'undefined' && module.exports) module.exports = S; else racine.Solfege = S;
 })(typeof window !== 'undefined' ? window : this);

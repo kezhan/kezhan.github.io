@@ -41,7 +41,7 @@ async function ouvrir(o) {
   J.age = async a => { await J.toucher('.age[data-age="' + a + '"]'); await page.waitForFunction(() => window.__essai.ecran === 'carte'); await pause(450); };       // le jeu ignore les touchers pendant un tiers de seconde
   J.etape = async i => { await page.evaluate(i => document.querySelector('.etape[data-i="' + i + '"]').scrollIntoView({ block: 'center' }), i); await J.toucher('.etape[data-i="' + i + '"]'); await page.waitForFunction(() => window.__essai.ecran === 'jeu' && !!window.__essai.aide); await pause(150); };
   J.partir = async () => { await J.jusqua('#aideOk', () => !window.__essai.aide, 'la leçon fermée'); await J.libre(); };
-  J.ouvrirTout = async a => { await page.evaluate(([c, a]) => { const m = { son: true, fait: { 4: {}, 7: {} } }; window.Solfege.ETAPES[a].forEach(x => { m.fait[a][x.id] = 1; }); localStorage.setItem(c, JSON.stringify(m)); }, [CLE, a]); await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => window.__essai && document.querySelector('#heros .plan')); };
+  J.ouvrirTout = async a => { await page.evaluate(([c, a]) => { const m = { son: true, fait: { 4: {}, 7: {}, 9: {} } }; window.Solfege.ETAPES[a].forEach(x => { m.fait[a][x.id] = 1; }); localStorage.setItem(c, JSON.stringify(m)); }, [CLE, a]); await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => window.__essai && document.querySelector('#heros .plan')); };
   // joue l'étape 1 des 4 ans (aigu ou grave) jusqu'au carton, en touchant les bonnes cartes
   J.etape1 = async () => {
     await J.age(4); await J.etape(0); await J.partir();
