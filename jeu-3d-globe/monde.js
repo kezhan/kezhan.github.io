@@ -6,6 +6,7 @@
  * les animaux, et tout ce que le jeu fait briller (contours des pays, fleuves, équateur, anneau d'aide).
  */
 import * as T from './moteur/three.min.js';
+import { petiteImage, ajuste } from './chargeur.js';
 import { PAYS, FLEUVES } from './terre.js';
 
 const RAD = Math.PI / 180;
@@ -285,7 +286,7 @@ export function creerMonde(toile, opt = {}) {
 
   function taille() {
     largeur = toile.clientWidth || innerWidth; hauteur = toile.clientHeight || innerHeight;
-    rendu.setPixelRatio(ratio); rendu.setSize(largeur, hauteur, false);
+    ajuste(rendu, largeur, hauteur, ratio);
     camera.aspect = largeur / hauteur;
     const portrait = hauteur > largeur * 1.15;
     // le globe occupe ce que l'écran laisse libre sous la carte de mission
@@ -584,12 +585,9 @@ export function creerMonde(toile, opt = {}) {
     const o = faireAnimal(id); sc.add(o, new T.HemisphereLight(0xffffff, 0x8aa0c8, 1.7));
     const l = new T.DirectionalLight(0xfff2dc, 2.4); l.position.set(3, 4, 5); sc.add(l);
     cam.position.set(0, 0.62, 2.5); cam.lookAt(0, 0.56, 0);
-    // on dessine sur la toile elle-même, réduite un instant, puis on la recopie : pas de relecture lente de la carte graphique
-    rendu.setPixelRatio(1); rendu.setSize(L, H2, false); rendu.setClearColor(0x9fd8ff, 1); rendu.render(sc, cam);
-    const c = document.createElement('canvas'); c.width = L; c.height = H2;
-    let img = '';
-    try { c.getContext('2d').drawImage(toile, 0, 0, L, H2, 0, 0, L, H2); img = c.toDataURL('image/jpeg', 0.85); } catch (err) { img = ''; }
-    rendu.setClearColor(0x040a1c, 1); taille();
+    rendu.setClearColor(0x9fd8ff, 1); let img = '';
+    try { img = petiteImage(rendu, L, H2, () => rendu.render(sc, cam), 'image/jpeg', 0.85); } catch (err) { img = ''; }
+    rendu.setClearColor(0x040a1c, 1);
     o.children[0].geometry.dispose(); o.children[0].material.dispose();
     return img;
   }
