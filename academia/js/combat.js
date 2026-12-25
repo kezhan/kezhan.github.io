@@ -178,10 +178,11 @@ async function lancerCombat(regionId, boss, vue0 = null){
       const A = attaquesDe(c), limite = petit ? 0 : 14000 + (choix.sablier ? 10000 : 0);
       c.charge = 0;
       if (choix.sablier) { p.jokers.sablier = Math.max(0, (p.jokers.sablier || 0) - 1); sauver(); }
-      let justes = 0;
+      let justes = 0, chaine = null, seule = null;   // three questions of one family (js/combo_famille.js)
       for (let k = 0; k < 3; k++) {
-        const q = await tirage("rapide"); if (!q) break;
-        const r = await poser(q, `🌟 Combo ${k + 1}/3` + (choix.sablier ? " · ⏳ +10 s" : ""), {limite, jokers: false});
+        if (!k || !chaine) { const q0 = await tirage("rapide"); if (!k) chaine = comboDe(q0); seule = q0; }
+        const q = chaine ? chaine[k] : seule; if (!q) break;
+        const r = await poser(q, `🌟 Combo ${k + 1}/3` + (q.lien ? ` · ${q.lien}` : "") + (choix.sablier ? " · ⏳ +10 s" : ""), {limite, jokers: false});
         if (abandon()) return;
         noter(q, r.juste);
         if (!r.juste) break;
