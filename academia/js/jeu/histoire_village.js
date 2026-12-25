@@ -120,6 +120,8 @@ class HistoireVillage {
     verifierMissions();
     const m = missionADire();
     if (m) return this.raconter(() => annoncerMission(m).then(() => s.place && s.place.majPanneau()));
+    const oeuf = oeufPret();   // the dragon's egg (js/dragon.js)
+    if (oeuf) return this.raconter(() => sceneOeuf());
     const ev = this.evolutions();
     if (ev) return this.raconter(() => this.hugoFete(ev));
     if (s.enMarche || now - s.guide.dernier < 1500) return;   // the rest when the child stops a moment
@@ -302,7 +304,7 @@ class HistoireVillage {
   }
   // Hugo: where the companion is on its way to the next evolution
   ligneNiveau(){
-    const c = actif(), palier = c && PALIERS[stade(c)], reste = palier && palier - c.niveau;
+    const c = actif(), palier = c && prochainPalier(c), reste = palier && palier - c.niveau;
     if (!c) return null;
     return palier ? `${nomCompagnon(c)} est au niveau ${c.niveau}. Encore ${reste} niveau${reste > 1 ? "x" : ""}, et il évolue !` : `${nomCompagnon(c)} est à sa plus grande forme. Quelle force !`;
   }

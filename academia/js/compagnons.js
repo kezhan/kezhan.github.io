@@ -24,11 +24,19 @@ const FAMILLES = {
   poussik:  {matiere: "sciences", noms: ["Poussik", "Floradrag", "Sylvanor"], element: "nature",
              couleurs: ["#5CCB6B", "#2F8F45", "#FF8FB8"], attaques: ["Graine éclair", "Souffle de feuilles", "Forêt éternelle"],
              nouvelles: ["Feuilles lumineuses", "Racines géantes"],
-             desc: "Une pousse sautillante qui deviendra dragon des bois."}
+             desc: "Une pousse sautillante qui deviendra dragon des bois."},
+  // il n'habite aucune maison : son œuf éclot quand l'équipe compte trois amis (js/dragon.js), et il a quatre formes
+  long:     {matiere: null, noms: ["Xiaolong", "Yulong", "Feilong", "Tianlong"], element: "eau",
+             couleurs: ["#2FA37C", "#1C6E58", "#FFD45C"], attaques: ["Goutte de jade", "Pluie de perles", "Danse du dragon"],
+             nouvelles: ["Vague de jade", "Nuage qui vole", "Perle du ciel"],
+             desc: "Un petit dragon de jade venu de Chine."}
 };
-// stages at levels 1, 15 and 30 (GDD §3)
-const PALIERS = [1, 15, 30];
-const stade = c => c.niveau >= PALIERS[2] ? 3 : c.niveau >= PALIERS[1] ? 2 : 1;
+// stages at levels 1, 15 and 30 (GDD §3), 45 for the families with a fourth form (as many forms as names)
+const PALIERS = [1, 15, 30, 45];
+const stadesDe = f => FAMILLES[f].noms.map((_, i) => i + 1);
+const stade = c => stadesDe(c.famille).filter(k => k === 1 || c.niveau >= PALIERS[k - 1]).length;
+const prochainPalier = c => stade(c) < FAMILLES[c.famille].noms.length ? PALIERS[stade(c)] : null;   // null: its last form
+const famillesMaisons = () => Object.keys(FAMILLES).filter(f => FAMILLES[f].matiere);   // the six with a house and a subject
 const nomCompagnon = c => FAMILLES[c.famille].noms[stade(c) - 1];
 const cleDe = c => c.famille + stade(c);   // the high-definition drawing of a companion at its stage (assets/hd/creatures)
 // its three attacks: quick, massive (a new one is learnt at each evolution, GDD §9) and the ultimate combo
@@ -88,7 +96,7 @@ function ombre(region, boss, vue = null){
 const superEfficace = (c, region) => c && FAMILLES[c.famille].matiere === regionDe(region.id).matiere;
 // its element in a sentence: « le vent de Plumix »
 const ELEMENTS = {"géométrie": "la géométrie", vent: "le vent", pierre: "la pierre", "lumière": "la lumière", "stratégie": "la stratégie",
-  nature: "la force des plantes"};
+  nature: "la force des plantes", eau: "l'eau"};
 const elementDe = c => `${ELEMENTS[FAMILLES[c.famille].element] || FAMILLES[c.famille].element} de ${nomCompagnon(c)}`;
 const DANS_REGION = {dojo: "au Dojo des Nombres", albion: "au Port d'Albion", germania: "à la Montagne de Germania",
   duche: "dans la Vallée du Grand-Duché", jardin: "au Jardin des Éclats", observatoire: "à l'Observatoire"};

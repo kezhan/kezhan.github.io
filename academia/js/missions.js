@@ -91,7 +91,7 @@ const TYPES_MISSIONS = {
   niveau: {groupe: "compagnon", possible: () => !!actif(), creer: () => ({compagnon: actif().id, depart: actif().niveau, but: 1}),
     texte: m => `Fais grandir ${nomPour(m.compagnon)} d'un niveau.`, dessin: m => ({compagnon: m.compagnon, icone: "niveau"}),
     compte: (p, m) => { const c = compagnonMission(p, m.compagnon); return c && c.niveau > m.depart ? 1 : 0; }},
-  evoluer: {groupe: "compagnon", possible: () => { const c = actif(); return !!c && PALIERS.some(n => n > c.niveau && n - c.niveau <= 2); },
+  evoluer: {groupe: "compagnon", possible: () => { const c = actif(); const n = c && prochainPalier(c); return !!n && n - c.niveau <= 2; },
     creer: () => ({compagnon: actif().id, depart: stade(actif()), but: 1}), texte: m => `Aide ${nomPour(m.compagnon)} à évoluer.`,
     dessin: m => ({compagnon: m.compagnon, icone: "fusee"}), compte: (p, m) => { const c = compagnonMission(p, m.compagnon); return c && stade(c) > m.depart ? 1 : 0; }},
   arroser: {groupe: "jardin", possible: p => parcelles(p).some(pa => etatParcelle(pa) === "soif"), creer: () => ({but: 1}),

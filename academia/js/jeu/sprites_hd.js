@@ -4,7 +4,7 @@
    Un dessin pas encore arrivé (réseau lent) : le personnage attend, invisible, et le prend dès qu'il arrive. */
 const HAUTEUR_HUMAIN = 26, HAUTEUR_CREATURE = 17;
 // a companion grows as it evolves (« plumix1 », « plumix2 », « plumix3 »)
-const hauteurCreature = cle => HAUTEUR_CREATURE + ({1: 2, 2: 5, 3: 8}[(/^[a-z]+([123])$/.exec(cle) || [])[1]] || 1);
+const hauteurCreature = cle => HAUTEUR_CREATURE + ({1: 2, 2: 5, 3: 8, 4: 10}[(/^[a-z]+([1234])$/.exec(cle) || [])[1]] || 1);
 // a tall hat makes a taller drawing: the same body as the others under it (js/jeu/fetes_village.js)
 const HAUTEURS_HUMAINS = {kleeschen: 34, houseker: 30};
 

@@ -25,6 +25,10 @@ const GESTES = {
   poussik: {style: "tourne",
     vif: {lance: 300, choc: 600, p: [[0, 0, 0, 0, 1, 1, 0], [180, -.04, 0, 0, 1.12, .84, -.12], [460, .1, .24, 0, .96, 1.06, .8], [640, .12, .1, 0, 1, 1, 1], [880, 0, 0, 0, 1, 1, 1]]},
     fort: {lance: 520, choc: 860, p: [[0, 0, 0, 0, 1, 1, 0], [220, -.08, 0, 0, 1.18, .78, -.2], [560, .3, .5, 0, .94, 1.08, 1.2], [860, .8, .2, 8, 1, 1, 2.6], [950, .82, .18, 8, 1.08, .92, 3], [1200, .35, .4, 0, 1, 1, 3], [1440, 0, 0, 0, 1, 1, 3]]}},
+  // le dragon : il s'enroule, ondule en l'air comme un ruban, plonge
+  long: {style: "tourne",
+    vif: {lance: 320, choc: 640, p: [[0, 0, 0, 0, 1, 1], [180, -.05, 0, -6, 1.1, .88], [340, .04, .3, 8, .95, 1.07], [500, .14, .18, -8, 1.02, 1], [640, .16, .26, 10, .97, 1.04], [780, .08, .1, -4, 1, 1], [960, 0, 0, 0, 1, 1]]},
+    fort: {lance: 620, choc: 1040, p: [[0, 0, 0, 0, 1, 1, 0], [200, -.08, 0, -8, 1.16, .82, 0], [420, .1, .5, 10, .94, 1.08, 0], [600, .28, .32, -12, 1, 1, .5], [780, .46, .62, 12, .95, 1.06, 1], [1040, .82, .16, 24, 1.1, .92, 1], [1130, .84, .14, 24, 1.13, .89, 1], [1380, .35, .45, -8, .97, 1.04, 1], [1620, 0, 0, 0, 1, 1, 1]]}},
   // l'Ombre : elle gonfle, tremble, plonge
   ombre: {style: "", vif: {lance: 0, choc: 560, p: [[0, 0, 0, 0, 1, 1], [260, -.08, .02, 7, 1.14, 1.1], [320, -.09, .02, 3, 1.16, 1.12], [380, -.08, .02, 8, 1.15, 1.1], [560, .5, .02, -14, .96, 1.02], [620, .52, 0, -14, 1.1, .9], [900, 0, 0, 0, 1, 1]]}},
   // lâché par l'enfant : il part d'où il est, droit sur l'Ombre
@@ -68,7 +72,7 @@ SceneCombat.prototype.serrer = function(force = 1){
 };
 
 /* ---------- l'enfant tient le geste ---------- */
-const TEINTE_FAMILLE = {matty: "#5cc4ff", plumix: "#b58cff", barli: "#5fd48a", leiwchen: "#ffc83d", cavalin: "#7fe0d0", poussik: "#8ed44f"};
+const TEINTE_FAMILLE = {matty: "#5cc4ff", plumix: "#b58cff", barli: "#5fd48a", leiwchen: "#ffc83d", cavalin: "#7fe0d0", poussik: "#8ed44f", long: "#4fd6b8"};
 const gesteDit = {};      // la consigne entière les premières fois, ensuite quelques mots
 let gesteSuivant = Math.random() < .5 ? "guide" : "fronde";
 /* genre : "guide", "fronde", "charge" ou "saute". Rend {note: 0 (rien fait) à 3, elan: où il a été lâché} */

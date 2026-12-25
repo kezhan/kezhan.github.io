@@ -25,7 +25,7 @@ class SceneCombat extends Phaser.Scene {
     this.moi = this.creature(cleDe(c), "dos", L.moi, L.hMoi, L.lMax);
     porterAccessoire(this, this.moi, c);   // what it wears (js/jeu/accessoires.js)
     halo(this, this.lui, o.boss ? 0xFF5EC9 : 0x7B4DFF, 1.06, .55);   // js/jeu/sprites_hd.js
-    if (stade(c) === 3) halo(this, this.moi, 0xFFD45C, 1.06, .5);
+    if (stade(c) >= 3) halo(this, this.moi, 0xFFD45C, 1.06, .5);
     this.base = {lui: {x: this.lui.x, y: this.lui.y}, moi: {x: this.moi.x, y: this.moi.y}};
     this.occupe = {lui: false, moi: false};
     this.colere = null; this.phase2Faite = !!this.d.phase2;   // the same scene serves every fight
@@ -155,7 +155,7 @@ function dispositionCombat(S, w, h, o, c){
              portrait: {lui: [.68, .46], moi: [.3, .9], hLui: .36, hBoss: .44, hMoi: .38},
              cote: {lui: [.68, .5], moi: [.3, .9], hLui: .34, hBoss: .42, hMoi: .36}}[mode];
   const lMax = Math.min(.45 * w, mode === "cote" ? .62 * zone.w : w);
-  const hLui = zone.h * (o.boss ? P.hBoss : P.hLui), hMoi = zone.h * P.hMoi * [1, 1.08, 1.16][stade(c) - 1];
+  const hLui = zone.h * (o.boss ? P.hBoss : P.hLui), hMoi = zone.h * P.hMoi * [1, 1.08, 1.16, 1.22][stade(c) - 1];
   // a creature's width on screen, read from its drawing when it is loaded (else square)
   const largeur = (cle, vue, haut) => {
     const k = "hd_" + cle, t = S.textures.exists(k) && S.textures.get(k);

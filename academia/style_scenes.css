@@ -378,3 +378,10 @@
 .mots-bilan.serree{gap:6px; margin-top:4px} .mots-bilan.serree .carte-mot{min-height:48px; min-width:60px; padding:2px 6px; border-radius:12px}
 .mots-bilan.serree .carte-mot .image-mot{font-size:22px} .mots-bilan.serree .carte-mot b{font-size:13px} .mots-bilan.serree .carte-mot b.tres-long{font-size:11px}
 @media (prefers-reduced-motion: reduce){ .mots-bilan{animation:none} }
+/* l'œuf du dragon (js/dragon.js) */
+.coquille-oeuf{position:absolute; left:50%; bottom:0; transform:translateX(-50%); transform-origin:50% 92%; aspect-ratio:4/5; filter:drop-shadow(0 0 22px rgba(143,232,208,.75))} .coquille-oeuf svg{height:100%; display:block}
+.coquille-oeuf .fente{stroke-dasharray:170; stroke-dashoffset:170; transition:stroke-dashoffset .5s ease} .coquille-oeuf.fendu .fente{stroke-dashoffset:0}
+.coquille-oeuf.ouvert{animation:oeufOuvre .4s ease-in forwards} @keyframes oeufOuvre{to{transform:translateX(-50%) scale(1.5); opacity:0}}
+@media (prefers-reduced-motion:reduce){ .coquille-oeuf .fente{transition:none} .coquille-oeuf.ouvert{animation:none; opacity:0} }
+/* quatre formes dans la fiche : elles tiennent sur la même ligne */
+.formes-fiche.quatre{gap:2px; flex-wrap:wrap} .formes-fiche.quatre .forme-sac{min-width:0; padding:4px 6px 3px}

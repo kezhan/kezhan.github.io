@@ -85,7 +85,7 @@ function preparer(liste, devant){
 function dessinsEquipe(p){
   const a = actif(), l = a ? [{atlas: cleDe(a)}] : [];
   Object.keys(FAMILLES).forEach(f => { const c = p.compagnons.find(x => x.famille === f); l.push({atlas: c ? cleDe(c) : f + "1"}); });
-  return a ? [...l, ...[1, 2, 3].map(k => ({atlas: a.famille + k}))] : l;   // and the card of the one who follows the hero
+  return a ? [...l, ...stadesDe(a.famille).map(k => ({atlas: a.famille + k}))] : l;   // and the card of the one who follows the hero
 }
 // the map of the village: its background and its five rounds (js/plan_village.js)
 const dessinsPlan = () => typeof PLAN_LIEUX === "object"
@@ -114,7 +114,7 @@ function ordreEquipe(p){
   const rang = f => { const c = p.compagnons.find(x => x.famille === f); return c ? (c.id === p.actif ? 0 : 1) : 2; };
   return Object.keys(FAMILLES).sort((a, b) => rang(a) - rang(b));
 }
-const formesCarte = f => [1, 2, 3].map(k => ({atlas: f + k}));
+const formesCarte = f => stadesDe(f).map(k => ({atlas: f + k}));
 // the bag is open, light pictures: the cards of the companions freed (their three forms), the one who follows the hero first
 function sacOuvert(){
   const p = P(); if (!p || QUALITE === "hd") return;

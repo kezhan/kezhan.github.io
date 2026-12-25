@@ -24,7 +24,8 @@ const GERBES = (() => {
     barli: {trajet: "roule", n: 6, cadence: 40, pieces: [[["caillou", "nuage"], [.12, .17], null], [["etincelle"], [.1, .13], 0x9BF0B8]]},
     leiwchen: {trajet: "rayon", n: 8, cadence: 24, pieces: [[["etoile"], [.12, .16], null], [["etincelle"], [.12, .16], 0xFFD45C], [["anneau"], [.16, .22], 0xFFE38A]]},
     cavalin: {trajet: "enL", n: 6, cadence: 40, pieces: [[["pion", "etoile"], [.14, .18], null], [["etincelle"], [.1, .14], 0xC9A227]]},
-    poussik: {trajet: "vague", n: 8, cadence: 30, pieces: [[["feuille"], [.12, .16], null], [["brin"], [.12, .16], null], [["coeur"], [.08, .11], 0xFF9CC4]]}
+    poussik: {trajet: "vague", n: 8, cadence: 30, pieces: [[["feuille"], [.12, .16], null], [["brin"], [.12, .16], null], [["coeur"], [.08, .11], 0xFF9CC4]]},
+    long: {trajet: "tourbillon", n: 10, cadence: 26, pieces: [[["anneau"], [.13, .18], 0x8FE8E0], [["etincelle"], [.12, .16], 0x5FD8C0], [["etoile"], [.1, .14], 0xFFE07A]]}
   };
 })();
 

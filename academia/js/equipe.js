@@ -20,7 +20,7 @@ const ATTAQUES_SAC = [
 // (names of the bag's own: the fights may have their ELEMENTS and elementDe, js/compagnons.js)
 const ELEMENTS_SAC = {"géométrie": ["element_geometrie", "la géométrie"], vent: ["element_vent", "le vent"],
   pierre: ["element_pierre", "la pierre"], "lumière": ["element_lumiere", "la lumière"],
-  "stratégie": ["element_strategie", "la stratégie"], nature: ["element_nature", "la nature"]};
+  "stratégie": ["element_strategie", "la stratégie"], nature: ["element_nature", "la nature"], eau: ["element_eau", "l'eau"]};
 const elementSac = f => { const e = FAMILLES[f].element, x = ELEMENTS_SAC[e]; return {mot: e, icone: x ? x[0] : "etoile", dit: x ? x[1] : e}; };
 
 // a notion the child succeeded in play (never one only taken for known when the game was created: js/adaptatif.js,
@@ -81,6 +81,7 @@ const A_REGION = {dojo: "au ", albion: "au ", germania: "à la ", duche: "à la 
 // js/mots_du_jeu.js); Melusino recalls Mélusine, for the big one. null for the others
 const ORIGINES_NOMS = {barli: {cle: "ours", langue: "de"}, leiwchen: {cle: "lion", langue: "lb", plus: "le lion rouge du drapeau"}};
 function origineNom(c){
+  if (c.famille === "long") return {texte: DRAGON_NOMS[stade(c) - 1]};
   if (c.famille === "leiwchen" && stade(c) === 3) return P().age > 5 ? {texte: "Melusino rappelle Mélusine, la fée de la légende de Luxembourg."} : null;
   const o = ORIGINES_NOMS[c.famille], m = o && typeof motDuJeu === "function" ? motDuJeu(o.cle, o.langue) : null;
   return m ? {m, texte: `Son nom vient de « ${m.mot} » : ${m.sens}, en ${m.nom}${o.plus ? `, ${o.plus} !` : "."}`} : null;
@@ -95,10 +96,10 @@ function voixOrigine(o, avant = "", apres = ""){
 // attacks, next evolution
 function direCompagnon(f){
   const c = compagnonDe(f), r = REGIONS.find(x => x.famille === f), e = elementSac(f);
-  if (!c) return dire(`Un compagnon à libérer, ${A_REGION[r.id] || "à "}${r.nom} ! Son élément : ${e.dit}.`);
+  if (!c) return dire(r ? `Un compagnon à libérer, ${A_REGION[r.id] || "à "}${r.nom} ! Son élément : ${e.dit}.` : "Un œuf mystérieux ! Il éclora quand tu auras trois amis dans ton équipe.");
   const st = stade(c), [a, b, k] = attaquesDe(c), o = origineNom(c);
   const debut = `${nomCompagnon(c)}, niveau ${c.niveau} ! `, reste = `Son élément : ${e.dit}. Ses attaques : ${a}, ${b} et ${k}.`
-    + (st < 3 ? ` Il évolue au niveau ${PALIERS[st]}.` : " C'est sa forme ultime !") + ` Il apprend deux fois plus vite ${DANS_REGION[r.id]} !`;
+    + (prochainPalier(c) ? ` Il évolue au niveau ${prochainPalier(c)}.` : " C'est sa forme ultime !") + (r ? ` Il apprend deux fois plus vite ${DANS_REGION[r.id]} !` : "");
   if (!o) return dire(debut + reste);
   suiteDeVoix(voixOrigine(o, debut, " " + reste));
 }
@@ -156,7 +157,7 @@ function ficheCompagnon(f, complete = false){
   dessin.append(fig);
   if (c) dessin.append(el("span", "niv", `Niv. ${c.niveau}`));
   if (!complete) dessin.append(elementFiche(f, false));
-  if (!complete && c) dessin.append(maisonFiche(f, false));
+  if (!complete && c && r) dessin.append(maisonFiche(f, false));
   dessin.onclick = () => { sfx.tap(); sauterDessin(fig); direCompagnon(f); if (c && !complete) ouvrirFiche(f); };
   gauche.append(dessin);
   if (!complete) gauche.append(attaquesFiche(f, false));
@@ -170,10 +171,10 @@ function ficheCompagnon(f, complete = false){
     l.onclick = () => { sfx.tap(); suiteDeVoix(voixOrigine(o)); };
     corps.append(l);
   }
-  if (complete) { const puces = el("div", "puces-fiche"); puces.append(elementFiche(f, true)); if (c) puces.append(maisonFiche(f, true)); corps.append(puces); }
+  if (complete) { const puces = el("div", "puces-fiche"); puces.append(elementFiche(f, true)); if (c && r) puces.append(maisonFiche(f, true)); corps.append(puces); }
   const mots = complete ? motsElement(f) : [];
   if (mots.length) { const m = el("small", "mots-element"); m.textContent = mots.map(x => x.mot).join(" · "); corps.append(m); }
-  if (!c) corps.append(ecrireIcones(el("small"), `À libérer : ${r.icone} ${r.nom}`));   // the house's drawn symbol (js/icones.js)
+  if (!c) corps.append(ecrireIcones(el("small"), r ? `À libérer : ${r.icone} ${r.nom}` : "Un œuf : 3 amis pour l'ouvrir"));   // the house's drawn symbol (js/icones.js)
   else {
     corps.append(el("div", "barrexp petite", `<i style="width:${Math.min(100, 100 * c.xp / xpPour(c.niveau))}%"></i>`), etoilesFiche(c));
     if (complete) corps.append(attaquesFiche(f, true), formesFiche(c));
@@ -190,7 +191,8 @@ function ficheCompagnon(f, complete = false){
 // that brings them (their names stay a surprise)
 function formesFiche(c){
   const F = FAMILLES[c.famille], st = stade(c), l = el("div", "formes-fiche");
-  [1, 2, 3].forEach(k => {
+  l.classList.toggle("quatre", F.noms.length > 3);
+  stadesDe(c.famille).forEach(k => {
     if (k > 1) { const s = el("span", "fleche-forme"); s.append(iconeDom("suivant")); l.append(s); }
     const b = el("button", "forme-sac" + (k === st ? " actuelle" : k > st ? " a-venir" : "")), fig = imageHD(c.famille + k, "face", 52), n = el("small");
     n.textContent = k <= st ? affiche(F.noms[k - 1]) : `Niv. ${PALIERS[k - 1]}`;
@@ -208,7 +210,7 @@ function formesFiche(c){
 // one star per notion succeeded in play (five drawn, then « +n »), and the combo's charge when there is one (c.charge,
 // kept on the companion from one fight to the next by js/combat.js)
 function etoilesFiche(c){
-  const n = notionsReussies(FAMILLES[c.famille].matiere).length, l = el("div", "etoiles");
+  const n = (FAMILLES[c.famille].matiere ? [FAMILLES[c.famille].matiere] : REGIONS.map(r => r.matiere)).reduce((s, m) => s + notionsReussies(m).length, 0), l = el("div", "etoiles");
   l.title = `${n} notion${n > 1 ? "s" : ""} réussie${n > 1 ? "s" : ""} en jeu`;
   if (!n) l.innerHTML = `<span class="vide">${ETOILE_SVG}</span>`;
   else { l.innerHTML = ETOILE_SVG.repeat(Math.min(5, n)); if (n > 5) l.append(`+${n - 5}`); }
@@ -229,7 +231,7 @@ function vignetteCompagnon(f){
   b.prepend(fig); b.querySelector("b").textContent = c ? nomCompagnon(c) : "???";
   if (c) b.append(el("span", "niv", String(c.niveau)));
   b.append(elementFiche(f, false));
-  if (c) b.append(maisonFiche(f, false));
+  if (c && maisonCompagnon(f)) b.append(maisonFiche(f, false));
   b.onclick = () => { sfx.tap(); direCompagnon(f); if (c) ouvrirFiche(f); else sauterDessin(fig); };
   return b;
 }

@@ -1,4 +1,4 @@
-/* Les accessoires du marchand (js/jeu/accessoires.js), en 3D, sur les dix-huit compagnons de creatures3d.js.
+/* Les accessoires du marchand (js/jeu/accessoires.js), en 3D, sur les vingt-deux compagnons de creatures3d.js.
      const enlever = habiller(creature, "matty2", "chapeau");   // remplace ce qui est porté ; enlever() le retire
      habiller(creature, "matty2", null);                         // rien ne reste
      ancres("matty2")                                            // les places, dans les coordonnées de l'os qui les porte
@@ -31,7 +31,11 @@ const PLACES = {
   cavalin3: {tete: [.14, -.01, .16, .2], cou: [.05, .03, .5], dos: [-.3, 1.6, 1.1], etoffe: "criniere"},
   poussik1: {tete: [.262, .06, .25, .22], cou: [.03, .01, .5], dos: [-.24, 1.5, 1.1]},
   poussik2: {tete: [.18, .05, .18, .3], cou: [.06, .02, .4], dos: [-.24, 1.4, 1.3, .7], plafond: .2},
-  poussik3: {tete: [.15, .05, .18, .35], cou: [.07, .03, .5], dos: [-.24, 1.4, 1.3, .6]}
+  poussik3: {tete: [.15, .05, .18, .35], cou: [.07, .03, .5], dos: [-.24, 1.4, 1.3, .6]},
+  long1: {tete: [.27, .08, .26, .25], cou: [.02, .01, .5], dos: [-.22, 1.6, 1.3]},
+  long2: {tete: [.25, .1, .25, .3], cou: [.03, .02, .5], dos: [-.22, 1.6, 1.3]},
+  long3: {tete: [.265, .11, .26, .3], cou: [.04, .02, .5], dos: [-.22, 1.5, 1.2]},
+  long4: {tete: [.285, .12, .28, .3], cou: [.04, .02, .5], dos: [-.22, 1.4, 1.2]}
 };
 // ce que la mesure des modèles donne, écrit ici pour que ancres() réponde sans attendre un modèle : yeux [y, z, écart], cou (le devant) [y, z, largeur], dos [y, z du haut, largeur, longueur]
 const MESURES = {
@@ -52,7 +56,11 @@ const MESURES = {
   cavalin3: {yeux: [0.049, 0.118, 0.142], cou: [-0.012, 0.144, 0.259], dos: [0.22, 0.124, 0.259, 0.424]},
   poussik1: {yeux: [0.142, 0.166, 0.208], cou: [-0.028, 0.115, 0.218], dos: [0.181, 0.009, 0.218, 0.249]},
   poussik2: {yeux: [0.097, 0.124, 0.158], cou: [0.005, 0.149, 0.206], dos: [0.185, 0.06, 0.206, 0.3]},
-  poussik3: {yeux: [0.088, 0.116, 0.14], cou: [-0.012, 0.18, 0.377], dos: [0.276, 0.055, 0.377, 0.295]}
+  poussik3: {yeux: [0.088, 0.116, 0.14], cou: [-0.012, 0.18, 0.377], dos: [0.276, 0.055, 0.377, 0.295]},
+  long1: {yeux: [0.145, 0.165, 0.194], cou: [-0.061, 0.158, 0.347], dos: [0.149, -0.029, 0.347, 0.191]},
+  long2: {yeux: [0.131, 0.152, 0.175], cou: [-0.037, 0.143, 0.3], dos: [0.283, 0.064, 0.3, 0.284]},
+  long3: {yeux: [0.139, 0.161, 0.187], cou: [-0.036, 0.159, 0.346], dos: [0.37, -0.029, 0.346, 0.191]},
+  long4: {yeux: [0.15, 0.173, 0.202], cou: [-0.061, 0.204, 0.415], dos: [0.544, -0.032, 0.415, 0.188]}
 };
 
 /* ---------- couleurs et matières ---------- */

@@ -62,7 +62,7 @@ function reservesDe(p = P()){
   return p.reserves;
 }
 const paliersLieu = (p = P()) => PALIERS_LIEU[p.age <= 5 ? "petit" : "grand"];
-const famillesLieu = id => LIEUX_RESERVES[id].equipe ? Object.keys(FAMILLES) : [LIEUX_RESERVES[id].famille];
+const famillesLieu = id => LIEUX_RESERVES[id].equipe ? famillesMaisons() : [LIEUX_RESERVES[id].famille];
 const trouvailleLieu = (id, k) => `tr_${id}_${k}`;   // the drawing of the tier's find (assets/<quality>/lieux)
 
 // where the place stands for this child: {palier (finds won), fini, niveau (asked by the next tier), ouvert}, and when
