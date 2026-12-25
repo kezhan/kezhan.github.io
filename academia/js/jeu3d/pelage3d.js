@@ -10,7 +10,10 @@ const FAMILLES3D = {
   // les Ombres et les chefs ; pour : où il pousse (teinte, saturation, clarté)
   grisouille: {long: .046, serre: 104}, brumichon: {long: .03, serre: 84}, maitre: {long: .02, serre: 120, pour: T => T.h > .6 && T.h < .8},
   ronchonnet: {long: .018, serre: 130, pour: T => T.h > .6 && T.h < .82},
-  dragon: {ecailles: 17, pour: T => T.h > .6 && T.h < .8}
+  dragon: {ecailles: 17, pour: T => T.h > .6 && T.h < .8},
+  // chacun sa matière (MATIERES) ; un peu de poil où il en faut : l'hermine du Roi, la mousse du Gardien
+  roi: {matiere: "peau", long: .016, serre: 150, pour: (T, o, y) => T.l > .75 && (T.h < .2 || T.s < .06) && /^(cou|torse|cape|bassin|traine|queue)/.test(o) && (y < .2 || y > .45)}, vizir: {matiere: "etoffe"}, esprit: {matiere: "petale"},
+  gardien: {matiere: "pierre", long: .014, serre: 150, pour: (T, o, y) => T.h > .2 && T.h < .42 && T.s > .25 && T.l < .55 && y > .5 && y < .76 && /^(tete|cou|torse)/.test(o)}, neantik: {matiere: "nuit"}
 };
 export const familleDe = cle => FAMILLES3D[cle.replace(/\d$/, "")] || null, SANS = () => true;
 const bruits = {};
@@ -43,7 +46,7 @@ function longueurs(p, cle){
     if (T.l < .16 || T.l < .36 && pres(bouche, x, y, z) < .13 && z > 0) l *= T.l < .3 ? 0 : .4;                                                          // la truffe, les sabots
     if (fam === "barli" && T.s < .2) l = 0;                                          // la pierre
     if (fam === "leiwchen" && (T.h < .055 || T.h > .95) && T.s > .5) l *= .15;       // la braise de la crinière, les bottes
-    L[i] = pour(T) ? l : 0;
+    L[i] = pour(T, o, y / ta) ? l : 0;
   }
   // les cristaux et les pierres : des faces planes, taillées ; jamais de poil dessus
   if (g.index) {
@@ -71,9 +74,10 @@ function ecailles(p, pour){
 }
 export function poser(p, cle, horloge, couches){
   const F = familleDe(cle); if (!F || !p.pieces.peau) return;
-  const {g, e} = p.pieces.peau, L = F.long ? longueurs(p, cle) : ecailles(p, F.pour);
+  const {g, e} = p.pieces.peau, L = F.long ? longueurs(p, cle) : F.matiere ? new Float32Array(p.pieces.peau.g.attributes.position.count) : ecailles(p, F.pour);
   g.setAttribute("poil", new THREE.BufferAttribute(L, 1));
   const u = {uGrains: {value: grains(F.ecailles ? 8 : 16)}, uN: {value: couches}, uE: {value: e}, uLong: {value: (F.long || 0) * p.infos.taille}, uSerre: {value: (F.serre || 80) / 16 / p.infos.taille}, uEcailles: {value: (F.ecailles || 0) / 8 / p.infos.taille}, uT: horloge};
+  u.uTaille = {value: p.infos.taille}; const M = F.matiere && MATIERES[F.matiere];
   p.peau = new THREE.MeshStandardMaterial({vertexColors: true, roughness: F.ecailles ? .42 : .66, metalness: 0});
   p.peau.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
@@ -88,7 +92,12 @@ export function poser(p, cle, horloge, couches){
  if (uEcailles > 0.) normal = normalize(normal + (vM * pente) * 1.1);`)
       .replace("#include <opaque_fragment>", LIS + "\n #include <opaque_fragment>");
   };
-  p.peau.customProgramCacheKey = () => "creature-peau-fine";
+  if (M) { const avant = p.peau.onBeforeCompile; p.peau.onBeforeCompile = s => { avant(s); s.fragmentShader = "uniform float uT, uTaille;\n" + s.fragmentShader
+    .replace("#include <common>", "#include <common>\n" + OUTILS_MATIERE + M.relief)
+    .replace("#include <normal_fragment_maps>", "vec3 q = vP / uTaille; float d = .004, ici = relief(q), pres = 1. - smoothstep(.004, .02, fwidth(q.x) + fwidth(q.y)); vec3 bosse = vec3(relief(q + vec3(d, 0., 0.)), relief(q + vec3(0., d, 0.)), relief(q + vec3(0., 0., d))) - ici;\n normal = normalize(normal - (vM * bosse) / d * force(teinte) * pres);\n#include <normal_fragment_maps>")
+    .replace("#include <roughnessmap_fragment>", "vec3 teinte = diffuseColor.rgb; vec3 lueurM = vec3(0.); float roughnessFactor = roughness;\n { vec3 q = vP / uTaille; float bordM = 1. - clamp(dot(normalize(vViewPosition), normalize(vNormal)), 0., 1.); " + M.couleur + " }")
+    .replace("#include <opaque_fragment>", "outgoingLight += lueurM;\n#include <opaque_fragment>"); }; }
+  p.peau.customProgramCacheKey = () => "creature-peau-fine" + (F.matiere || "");
   if (!F.long || !couches) return;
   const G = new THREE.InstancedBufferGeometry(); G.index = g.index; for (const n in g.attributes) G.setAttribute(n, g.attributes[n]);
   // les triangles nus ne sont pas redessinés
@@ -110,6 +119,34 @@ export function poser(p, cle, horloge, couches){
   };
   p.poil.m.customProgramCacheKey = () => "creature-poil";
 }
+/* Les matières : relief(q) une hauteur (q : la place sur le corps, taille 1), force(c) où elle se voit, puis la couleur, l'éclat (roughnessFactor) et ce qui luit (lueurM). */
+const OUTILS_MATIERE = `
+ vec2 gr(vec3 p){ return texture(uGrains, p).rg; }
+ float nuee(vec3 p){ return gr(p).r * .55 + gr(p * 2.3 + .37).r * .3 + gr(p * 5.1 + .71).r * .15; }
+ float violet(vec3 c){ return smoothstep(1.3, 1.9, c.b / max(c.g, .004)) * smoothstep(1.05, 1.5, c.b / max(c.r, .004)); }
+ float rouge(vec3 c){ return smoothstep(3., 6., c.r / max(max(c.g, c.b), .004)); }
+`;
+const MATIERES = {
+  // la pierre du Gardien : bosselée, tachetée, quelques veines claires
+  pierre: {relief: `float relief(vec3 q){ return nuee(q * 1.1) * .05 + gr(q * 5.).r * .006; } float force(vec3 c){ return violet(c) * .42; }`,
+    couleur: `float v = violet(teinte), n = nuee(q * 1.1), g = gr(q * 5.5).g, veine = 1. - smoothstep(.0, .022, abs(nuee(q * .8 + .2) - .47)); diffuseColor.rgb *= mix(1., (.72 + .75 * (1. - n)) * (.88 + .24 * g), v); diffuseColor.rgb += vec3(.13, .14, .3) * veine * v * .55; roughnessFactor = mix(roughness, .92, v); float mousse = smoothstep(1.1, 1.5, teinte.g / max(max(teinte.r, teinte.b), .004)); diffuseColor.rgb *= 1. - mousse * .5 * nuee(q * 3.);`},
+  // l'étoffe du Vizir : un tissage serré, et des points d'or brodés sur la robe
+  etoffe: {relief: `float relief(vec3 q){ return sin(q.x * 330. + q.z * 330.) * sin(q.y * 330.) * .0011 + nuee(q * .9) * .012; } float force(vec3 c){ return .5 * violet(c) * (1. - smoothstep(.02, .09, c.g)); }`,
+    couleur: `float robe = violet(teinte) * (1. - smoothstep(.02, .09, teinte.g)); vec2 a = gr(q * 1.55 + .13); float point = robe * smoothstep(.29, .25, a.r) * step(.3, a.g);
+      diffuseColor.rgb *= 1. - robe * .18 * nuee(q * 1.3); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1., .62, .14), point); roughnessFactor = mix(.8, .3, point); lueurM += vec3(.32, .2, .75) * robe * pow(bordM, 2.) * .4 + vec3(.5, .28, .05) * point * .35;`},
+  // le Roi : une peau de morse mouillée, tachetée, plissée ; la cape en velours
+  peau: {relief: `float relief(vec3 q){ return nuee(q * vec3(.9, 2.1, .9)) * .03 + gr(q * 4.2).r * .003; } float force(vec3 c){ return .2 * violet(c) + .2 * rouge(c); }`,
+    couleur: `float v = violet(teinte), ro = rouge(teinte); vec2 a = gr(q * 1.9); diffuseColor.rgb *= 1. - v * (.3 * smoothstep(.34, .2, a.r) * step(.45, a.g) + .2 * nuee(q * 1.4)); roughnessFactor = mix(roughness, .36, v); roughnessFactor = mix(roughnessFactor, 1., ro);
+      diffuseColor.rgb *= 1. - ro * .35 * nuee(q * vec3(3., .7, 3.)); lueurM += vec3(.9, .12, .16) * ro * pow(bordM, 1.6) * .5;`},
+  // l'Esprit : des pétales veinés et nacrés, où une lumière monte doucement
+  petale: {relief: `float relief(vec3 q){ return sin(atan(q.x, q.z + .001) * 46.) * .0016 * smoothstep(.55, .3, q.y) + nuee(q * vec3(1.8, .6, 1.8)) * .012; } float force(vec3 c){ return .5 * violet(c); }`,
+    couleur: `float v = smoothstep(1.02, 1.4, teinte.b / max(teinte.g, .004)) * smoothstep(.7, .9, teinte.b / max(teinte.r, .004)) * smoothstep(4., 3., teinte.b / max(teinte.r, .004)), n = nuee(q * vec3(1.5, .55, 1.5) - vec3(0., uT * .012, 0.)), onde = smoothstep(.62, 1., sin(q.y * 15. - uT * 1.1 + n * 9.));
+      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * (.78 + .5 * (1. - n)), v); vec3 nacre = .5 + .5 * cos(6.283 * (bordM * .9 + q.y * .7 + vec3(.0, .33, .62))); lueurM += v * (nacre * pow(bordM, 1.7) * .34 + vec3(.55, .38, .8) * onde * .16); roughnessFactor = mix(roughness, .38, v);`},
+  // Néantik : un morceau de nuit, des étoiles qui clignent et une brume de galaxie
+  nuit: {relief: `float relief(vec3 q){ return nuee(q * vec3(1.6, .5, 1.6)) * .014; } float force(vec3 c){ return .5 * violet(c); }`,
+    couleur: `float v = violet(teinte), n = gr(q * .55 + vec3(0., uT * .004, 0.)).r * .65 + gr(q * 1.2 + .3).r * .35; vec2 a = gr(q * 2.1), b = gr(q * 4.3 + .4); float cil = .55 + .45 * sin(uT * (1. + 2. * a.g) + a.g * 40.), et1 = smoothstep(.24, .13, a.r) * step(.35, a.g) * cil, et2 = smoothstep(.24, .15, b.r) * step(.6, b.g) * .6;
+      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * mix(vec3(.55, .5, .8), vec3(1.25, .95, 1.2), 1. - smoothstep(.3, .62, n)), v); lueurM += v * (vec3(.85, .95, 1.) * (et1 + et2) + vec3(.5, .16, .55) * (1. - smoothstep(.25, .5, n)) * .22 + vec3(.25, .5, .9) * pow(bordM, 2.5) * .5); roughnessFactor = mix(roughness, .5, v);`}
+};
 const LIS = "float bord = 1. - clamp(dot(normalize(vViewPosition), normal), 0., 1.);\n outgoingLight += (diffuseColor.rgb * .55 + .1) * pow(bord, 3.) * (.55 + .45 * normal.y);";
 
 // de loin, moins de couches : personne ne les voit, et le jeu reste fluide

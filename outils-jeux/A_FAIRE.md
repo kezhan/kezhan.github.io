@@ -27,7 +27,7 @@ Trois créatures menées jusqu'au bout d'abord (Léiwchen, Bärli, Plumix), vues
 
 - [x] Matière plus fine : poils, plumes, écailles, pierre, avec du relief et des reflets, sur les 18 compagnons (`outils3d/creatures*.py`, `js/jeu3d/creatures3d.js`)
 - [x] Petits mouvements vivants au repos : respiration, clignements, oreilles, queue, regard qui suit, reniflement, étirement ; propres à chaque famille
-- [ ] Mêmes détails pour les Ombres et les six chefs (faits : Grisouille, Brumichon, Ronchonnet, la chouette, le dragon ; restent le roi, le vizir, l'esprit, le gardien et Néantik, pour qui le poil essayé était laid : leur trouver une autre matière)
+- [x] Mêmes détails pour les Ombres et les six chefs ; le Roi, le Vizir, l'Esprit, le Gardien et Néantik ont chacun leur matière (`MATIERES` dans `js/jeu3d/pelage3d.js`)
 - [x] Le dragon chinois (`creatures_long.py`) comme septième compagnon d'Académia, avec ses quatre formes
 - [ ] Une quatrième forme pour les six autres familles
 
