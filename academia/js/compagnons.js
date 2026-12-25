@@ -9,9 +9,9 @@ const FAMILLES = {
              couleurs: ["#9B6BF2", "#6A3FC4", "#FFD45C"], attaques: ["Bourrasque", "Plumes filantes", "Vol céleste"],
              nouvelles: ["Glyphes lumineux", "Tornade de plumes", "Clair de lune"],
              desc: "Un louveteau à plumes qui aime voyager."},
-  barli:    {matiere: "allemand", noms: ["Bärli", "Bärfurst", "Kaiserbär"], element: "pierre",
+  barli:    {matiere: "allemand", noms: ["Bärli", "Bärfurst", "Kaiserbär", "Sternbär"], element: "pierre",
              couleurs: ["#B07A4A", "#7D5130", "#7EE0A0"], attaques: ["Patte de pierre", "Rune qui roule", "Avalanche"],
-             nouvelles: ["Armure de runes", "Montagne qui gronde"],
+             nouvelles: ["Armure de runes", "Montagne qui gronde", "Aurore boréale"],
              desc: "Un ourson aux runes douces comme la pierre."},
   leiwchen: {matiere: "luxembourgeois", noms: ["Léiwchen", "Léiwor", "Melusino", "Sonneléiw"], element: "lumière",
              couleurs: ["#F7B733", "#E07A1F", "#EF3340"], attaques: ["Rugissement", "Crinière dorée", "Ailes de Mélusine"],
@@ -47,7 +47,8 @@ function attaquesDe(c, st = stade(c)){
 // ce que veut dire le nom d'une forme : dit à l'évolution et dans sa fiche (js/evolution.js, js/equipe.js)
 const NOMS_DITS = {leiwchen4: "Sonneléiw, c'est le lion du soleil, en luxembourgeois.",
   plumix4: "Dans Plumoon, il y a « moon » : la lune, en anglais.",
-  matty4: "Dans Dodécamat, il y a « dodéca » : douze ! Le dodécaèdre a douze faces."};
+  matty4: "Dans Dodécamat, il y a « dodéca » : douze ! Le dodécaèdre a douze faces.",
+  barli4: "Dans Sternbär, il y a « Stern » : l'étoile, en allemand. Il porte la Grande Ourse !"};
 const pvMax = c => 24 + 4 * c.niveau;
 const force = c => 6 + c.niveau;
 // XP needed to go from level n to n+1: quick at first, slower later

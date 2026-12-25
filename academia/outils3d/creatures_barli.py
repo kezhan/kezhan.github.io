@@ -131,3 +131,41 @@ def barli3():
     C.yeux(.092, .985, .044, .05, ('#1f6b45', '#3fc07c', '#c8ffb0'), penche=8, coin=.28, regard=.35, lourd=.46, peau='#a96c38')
     C.bouche(.87, .034, .4, .5, forme='museau', trait=.0048, z=.795, prof=.06)
     return C
+from creatures_leiwchen import Cordon, Petale
+from creatures_cavalin import champ, etoile, poser
+def barli4():
+    """Sternbär, l'ours des étoiles : la robe d'une forêt la nuit, des sommets d'améthyste et d'or, une aurore boréale entre les cimes, la Grande Ourse sur les flancs et trois îles qui volent"""
+    C = barli3(); C.taille = 1.42; C.garde = .15; G = [hexa(c) for c in ('#0f3238', '#1c5a5c', '#3f9384', '#ffe2ae', '#fff6dd')]
+    def nuit(c):                                # le brun devient sapin de nuit, la crème reste chaude
+        def f(p): x = couleur(c, p); t = np.clip((x @ np.array([.3, .59, .11]) - .26) / .6, 0, .9999) * 4; i = t.astype(int); k = (t - i)[..., None]; g = np.stack(G); return g[i] * (1 - k) + g[i + 1] * k
+        return f
+    def roche(c):                               # la pierre grise devient améthyste, la neige rosit ; les sapins restent verts
+        def f(p):
+            x = couleur(c, p); y = (x @ np.array([.3, .59, .11]))[..., None]; gris = np.clip(1 - (x.max(-1) - x.min(-1)) * 5, 0, 1)[..., None]; t = np.clip((y - .35) / .55, 0, 1)
+            a = np.where(t < .6, hexa('#4a3a9c') * (1 - t / .6) + hexa('#a58cff') * t / .6, hexa('#a58cff') * (1 - (t - .6) / .4) + hexa('#fff3fb') * (t - .6) / .4); return x * (1 - gris) + a * gris
+        return f
+    for z in C.chair: z.c = nuit(z.c)
+    for x in C.facettes:
+        if type(x) is Facettes: x.c = [roche(c) for c in x.c] if isinstance(x.c, (list, tuple)) else roche(x.c); x.bord = '#ffe08a' if x.bord and x.os == 'torse' else x.bord
+    # l'aurore : un rideau de lumière qui serpente au-dessus du dos
+    u = np.linspace(-1, 1, 25)
+    for i, t in enumerate(u):
+        a = t * 1.25; o = V(np.sin(a) * .52, 1.08 + .1 * np.cos(a * 2.6), -.2 - .3 * np.cos(a) + .05 * np.sin(t * 9)); l = .34 + .1 * np.sin(t * 7 + 1)
+        C.lueurs.append(Petale(o, (np.sin(a) * .25, 1, -.12), (np.sin(a), .1, -np.cos(a)), l * (1 - .45 * abs(t) ** 3), .034, .008, .06, .05 * np.sin(t * 9), ('#2fe0a0', '#4ff0d0', '#7fc8ff', '#c79aff', '#ffb3ec'), 'torse', .35, .7, nt=7, nu=6))
+    # l'étoile du sommet
+    for k in range(4): b = k * np.pi / 2; C.lueurs.append(Petale((0, 1.6, -.16), (np.sin(b), np.cos(b), 0), (0, 0, 1), .13 if k % 2 == 0 else .085, .024, .02, 0, 0, ('#fff6c8', '#ffe27a'), 'torse', .2, .6, nt=6, nu=6))
+    # la Grande Ourse, sept étoiles d'or reliées, sur chaque flanc : la casserole
+    C.lueurs = [x for x in C.lueurs if not (isinstance(x, tuple) and str(x[2]).startswith('ar'))]; ourse = [(-.15, .15), (-.09, .155), (-.035, .125), (.015, .085), (.015, .015), (.1, -.005), (.12, .07)]
+    for s, n in S2:
+        d = U_((-s, -.12, 0)); O_ = lambda x, y: V(s * .7, .5 + y, -.36 + x)
+        P, N = poser(C.f, [O_(*q) for q in ourse], d)
+        for i, j in ((0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 3)):
+            M_, W = poser(C.f, [O_(*(np.array(ourse[i]) * (1 - q) + np.array(ourse[j]) * q)) for q in np.linspace(0, 1, 5)], d); C.lueurs.append(Cordon(M_ + W * .05, .006, ('#ffe27a', '#fff6c8'), 'ar' + n, W))
+        for i in range(7): C.lueurs.append(etoile(P[i] + N[i] * .052, N[i], .04, 'ar' + n, '#fff3b0'))
+    # trois îles volantes tournent autour de lui, chacune avec son sapin
+    C.infos['orbite'] = [0, .8, 0]; C.infos['droites'] = 1      # des îles restent à l'endroit
+    for i in range(3):
+        a = i * 2 * np.pi / 3 + .5; o = V(np.sin(a) * .74, .78 + .13 * i, np.cos(a) * .74); m = f'orbite{i + 1}'; C.os(m, tuple(o), 'torse')
+        r = menhir(tuple(o + V(0, .02, 0)), (0, -1, 0), .12, .06, m, 70 + i, ('#7a62d8', '#cbb8ff')); C.facettes += [r, (*TOUFFE(tuple(o + V(0, .022, 0)), .062), m, .0105)] + sapin3(tuple(o + V(0, .03, 0)), .13, m)
+    C.yeux(.092, .985, .044, .05, ('#a86a10', '#ffc53d', '#fff3b0'), penche=8, coin=.28, regard=.35, lourd=.46, peau='#1c5a5c')
+    return C

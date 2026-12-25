@@ -169,3 +169,47 @@ def cavalin3():
     C.yeux(.069, 1.048, .037, .045, ('#2b2f86', '#5f7be8', '#c5d8ff'), penche=11, regard=.28, peau='#efe4d0')
     C.bouche(.914, .028, .4, .5, base=devant(tete, .57))
     return C
+from creatures_leiwchen import couronne
+def cavalin4():
+    """Pégastral, le cheval ailé des étoiles : la partie s'inverse, la robe prend la nuit et la crinière l'ivoire ; quatre ailes en damier et les pièces des échecs qui tournent"""
+    C = cavalin3(); C.taille = 1.35; C.garde = .22; C.erreur = .0015; N0, N1, N2 = hexa('#171a40'), hexa('#2f3580'), hexa('#5a63c8'); I0, I1, I2 = hexa('#ffc96a'), hexa('#fff0cf'), hexa('#ffffff')
+    lum = lambda x: (x @ np.array([.3, .59, .11]))[..., None]
+    def nuit(c):                                # l'ivoire devient nuit, un reflet bleu là où la lumière tombe ; l'or reste
+        def f(p): x = couleur(c, p); t = np.clip((lum(x) - .5) / .5, 0, 1); or_ = np.clip(((x[..., 0] - x[..., 2]) - .28) * 5, 0, 1)[..., None]; y = np.where(t < .7, N0 * (1 - t / .7) + N1 * t / .7, N1 * (1 - (t - .7) / .3) + N2 * (t - .7) / .3); bas = np.clip((.62 - p[..., 1]) / .45, 0, .8)[..., None]; y = y * (1 - bas) + hexa('#10122e') * bas; nez = np.clip((p[..., 2] - .5) / .1, 0, .75)[..., None]; y = y * (1 - nez) + hexa('#b9c2f7') * nez; return y * (1 - or_) + x * or_
+        return f
+    for z in C.chair: z.c = nuit(z.c)
+    # une pluie d'étoiles sur l'encolure, l'épaule et la croupe
+    G = np.random.default_rng(12); Q = [(y, z) for y, z in zip(G.uniform(.52, .86, 60), G.uniform(-.38, .3, 60))]; Q = [q for i, q in enumerate(Q) if all(np.hypot(q[0] - w[0], q[1] - w[1]) > .1 for w in Q[:i])][:12]
+    for s, n in S2:
+        P, N = poser(C.f, [V(s * .35, y, z) for y, z in Q], (-s, 0, 0))
+        for i in range(len(P)): C.lueurs.append(etoile(P[i] + N[i] * .036, N[i], (.018, .025, .032)[i % 3], 'av' + n if P[i][2] > .1 and P[i][1] < .72 else 'ar' + n if P[i][2] < -.2 and P[i][1] < .74 else 'torse', '#ffe89a' if i % 2 else '#ffffff'))
+    for x in C.facettes:                        # les mèches de nuit deviennent d'ivoire et d'or
+        if isinstance(x, Petale):
+            c = x.M[2]; b = np.clip((c[:, 2] - c[:, 0]) * 6, 0, 1)[:, None]; t = np.clip(lum(c) * 1.7, 0, 1); y = np.where(t < .5, I2 * (1 - 2 * t) + I1 * 2 * t, I1 * (2 - 2 * t) + I0 * (2 * t - 1)); x.M[2] = c * (1 - b) + y * b
+    fa, lu = C.facettes, C.lueurs
+    # les ailes : une paire dressée, une paire basse ; les plumes alternent, claire, sombre, comme les cases
+    CLAIRE, SOMBRE = ('#fff7e4', '#ffffff', '#fff0cf', '#ffd27a'), ('#23275e', '#3a4199', '#6470d8', '#ffd27a')
+    for s, n in S2:
+        A = 'aile' + n; C.os(A, (s * .1, .84, .04), 'torse')
+        B = [V(s * .08, .82, .06), V(s * .24, 1.02, -.02), V(s * .4, 1.24, -.08), V(s * .5, 1.36, -.17)]; fa.append(Cordon([B[0] * (1 - q) ** 3 + B[1] * 3 * q * (1 - q) ** 2 + B[2] * 3 * q * q * (1 - q) + B[3] * q ** 3 for q in np.linspace(0, 1, 10)], np.linspace(.03, .012, 10), ('#23275e', '#5a63c8', OR2), A, nu=8))
+        def bras(q): return B[0] * (1 - q) ** 3 + B[1] * 3 * q * (1 - q) ** 2 + B[2] * 3 * q * q * (1 - q) + B[3] * q ** 3
+        for N, l0, w, ep, cs in ((9, .6, .068, .014, (CLAIRE, SOMBRE)), (6, .32, .058, .02, (SOMBRE, CLAIRE))):
+            for i in range(N):
+                q = i / (N - 1); t = np.radians(-30 + 98 * q); fa.append(Petale(bras(.12 + .86 * q) + V(s * .01, 0, .016 if N == 6 else -.01), (s * (.34 + .26 * q), np.sin(t), -np.cos(t) * 1.05), (s * .55, -.1, 1), l0 * (.68 + .4 * np.sin(np.pi * (q * .75 + .12))), w, ep, -.1, s * -.08, cs[i % 2], A, .6, .8, nt=8, nu=7))
+        for i in range(6):
+            q = i / 5; a = np.radians(4 - 76 * (1 - q)); fa.append(Petale(V(s * (.09 + .1 * q), .78 + .04 * q, -.04 - .1 * q), V(s * .8, np.sin(a), -np.cos(a) * .85), V(s * .7, .1, .6), .26 + .16 * np.sin(np.pi * (.2 + .5 * q)), .054, .016, .12, .08 * s, (SOMBRE, CLAIRE)[i % 2], A, .6, .75, nt=8, nu=7))
+    # autour de lui, quatre pièces : le roi, la tour, le fou et le pion
+    C.infos['orbite'] = [0, .74, 0]; C.infos['droites'] = 1
+    def piece(genre, c, bord):                  # une pièce tournée : son profil (hauteur, rayon) et sa tête
+        P = {'pion': [(0, .034), (.012, .034), (.02, .022), (.05, .013), (.06, .02)], 'tour': [(0, .038), (.014, .038), (.022, .026), (.07, .02), (.078, .031), (.1, .031)], 'fou': [(0, .037), (.014, .037), (.022, .024), (.07, .013), (.078, .022)], 'roi': [(0, .042), (.016, .042), (.026, .028), (.09, .016), (.1, .03), (.122, .034)]}[genre]
+        return P
+    for i, (g, cl) in enumerate((('roi', 1), ('tour', 0), ('fou', 1), ('pion', 0))):
+        a = i * np.pi / 2 + .5; o = V(np.sin(a) * .66, .66 + .1 * (i % 3), np.cos(a) * .66); m = f'orbite{i + 1}'; C.os(m, tuple(o), 'torse'); cc = ('#fff7e4', '#ffe9b8') if cl else ('#3a4199', '#23275e'); P = piece(g, 0, 0); H = 1.35; an = np.arange(8) * np.pi / 4; tour = lambda y, r: [o + V(np.cos(x) * r, y, np.sin(x) * r) * H for x in an]
+        for (y0, r0), (y1, r1) in zip(P, P[1:]): b0, b1 = tour(y0, r0), tour(y1 + 1e-4, r1); fa.append(Facettes([[b0[j], b0[(j + 1) % 8], b1[(j + 1) % 8], b1[j]] for j in range(8)], cc[0], m, o + V(0, (y0 + y1) / 2 * H - (.05 if abs(r1 - r0) > (y1 - y0) else 0) * (1 if r1 < r0 else -1), 0)))
+        fa.append(Facettes([tour(P[-1][0], P[-1][1])], cc[0], m, o)); top = o + V(0, P[-1][0] * H, 0)
+        if g == 'pion': fa.append(solide('icosaedre', tuple(top + V(0, .022, 0)), .034, (cc[0], cc[0]), m, OR2))
+        elif g == 'fou': fa.append(cristal(top - V(0, .004, 0), (0, 1, 0), .075, .026, (cc[0], OR2), m, 8, .7, OR2))
+        elif g == 'tour': fa += [solide('cube', tuple(top + V(np.cos(x) * .032, .008, np.sin(x) * .032)), .017, (cc[0], cc[0]), m, OR2, (0, 0, 0)) for x in np.arange(4) * np.pi / 2]
+        else: lu += [Cordon([top, top + V(0, .07, 0)], .0085, (OR, OR2), m), Cordon([top + V(-.025, .045, 0), top + V(.025, .045, 0)], .0085, (OR, OR2), m)]
+    C.yeux(.069, 1.048, .037, .045, ('#a8701a', '#ffc53d', '#fff6c8'), penche=11, regard=.28, peau='#2f3580')
+    return C
