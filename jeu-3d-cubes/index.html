@@ -39,6 +39,8 @@
   <section id="panneau" hidden>
     <div class="entete">
       <span id="num"></span>
+      <button type="button" class="palier plusFacile" aria-label="Plus facile" title="Plus facile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg></button>
+      <button type="button" class="palier plusDifficile" aria-label="Plus difficile" title="Plus difficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg></button>
       <button type="button" id="redire" aria-label="Réécouter la consigne">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none"/></svg>
       </button>
@@ -76,7 +78,9 @@
     </a>
     <div class="choix">
       <button type="button" id="rejouer">Rejouer</button>
-      <button type="button" id="changer">Changer d’âge</button>
+      <button type="button" class="palier plusFacile" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg> Plus facile</button>
+      <button type="button" class="palier plusDifficile" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg> Plus difficile</button>
+      <button type="button" id="changer">Revenir à l’entrée</button>
       <a href="../jeux/">Retour aux jeux</a>
     </div>
   </section>
@@ -96,7 +100,7 @@
 
 <nav id="barre">
   <a id="retour" href="../jeux/">← Jeux</a>
-  <button type="button" id="maison" aria-label="Revenir au choix de l’âge" hidden>
+  <button type="button" id="maison" aria-label="Revenir à l’entrée" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.500 12 4l9 7.500M6 10v9h12v-9" fill="none"/></svg>
   </button>
   <button type="button" id="reecouter" aria-label="Réécouter">

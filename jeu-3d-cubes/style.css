@@ -77,6 +77,9 @@ body[data-ecran="jeu"] #reecouter, body[data-ecran="sanswebgl"] #reecouter { dis
 .entete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 #num { font-weight: 800; font-size: 17px; color: var(--orange); }
 #redire { width: 46px; height: 46px; border-radius: 50%; background: #fff; box-shadow: 0 3px 0 #e3d4b4; display: grid; place-items: center; flex: none; }
+.palier svg { width: 24px; height: 24px; fill: none; flex: none; } .choix .palier { gap: 7px; }
+.entete .palier { width: 44px; height: 44px; border-radius: 14px; background: #fff; box-shadow: 0 3px 0 #e3d4b4; display: grid; place-items: center; flex: none; padding: 0; }
+.entete #num { margin-right: auto; white-space: nowrap; }
 #consigne { margin: 0; font-weight: 700; font-size: clamp(16px, 2.5vh, 21px); line-height: 1.14; }
 body[data-age="4"] #consigne { font-size: clamp(14px, 2.1vh, 17px); font-weight: 500; }
 #contenu { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; overflow: hidden; padding: 2px 2px 7px; }
@@ -116,6 +119,8 @@ body[data-age="4"] #consigne { font-size: clamp(14px, 2.1vh, 17px); font-weight:
 .vue .croix { stroke: var(--rouge); stroke-width: .12; }
 .vue .juste { stroke: #fff; stroke-width: .08; }
 @keyframes clign { to { opacity: .35; } }
+.vue.plan { min-width: 60%; max-width: 230px; } .vue.plan b { color: var(--bleu); } .vue.plan svg { max-height: 26vh; } .vue.plan .tour { fill: #dcebff; stroke: var(--bleu); stroke-width: .05; } .vue.plan text { font: 800 .68px "Baloo 2", system-ui, sans-serif; fill: var(--encre); }
+.compteur { margin: 0; font-size: 16px; font-weight: 600; } .compteur b { font-size: 21px; font-weight: 800; }
 .legende { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.15; text-align: center; }
 .legende i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; vertical-align: -1px; margin-right: 3px; }
 .picto svg { flex: 0 1 clamp(80px, 19vh, 150px); min-width: 0; height: auto; stroke: none; }
@@ -173,7 +178,8 @@ body:not([data-libre]) #effacer { display: none; }
   .grille { grid-template-columns: repeat(4, 1fr); } .grille.trois { grid-template-columns: repeat(3, 1fr); }
   .rep { min-height: 56px; font-size: 26px; flex-direction: column; gap: 3px; } .rep svg { height: 46px; } .grille.trois .rep svg { height: 46px; }
   .vues { grid-template-columns: repeat(3, 1fr); } .vue.dessus { grid-column: auto; min-width: 0; justify-self: stretch; } .vue svg { max-height: 11vh; }
-  #aide { min-height: 1.2em; } .picto svg { width: 64px; }
+  #aide { min-height: 1.2em; } .picto svg { width: 64px; } .vue.plan svg { max-height: 15vh; min-width: 15vh; } .vue.plan { min-width: 0; padding: 2px 12px 4px; } .vue.plan b { line-height: 1.1; } .compteur { line-height: 1.1; }
+  body[data-serie="9"] #panneau { max-height: 50vh; } body[data-serie="9"] .vue svg { max-height: 8.5vh; } body[data-serie="9"] .vue.plan svg { max-height: 15vh; }
   #aide.bravo { font-size: 15px; } #panneau:has(#aide.bravo) .picto svg { width: 44px; } #panneau:has(#aide.bravo) #contenu { gap: 4px; padding-bottom: 3px; }   /* la phrase à retenir prend la place du dessin */
   .ages { gap: 8px; } .age svg { width: 48px; height: 48px; }
   .voile { left: 8px; right: 8px; top: auto; bottom: calc(8px + var(--bas)); transform: none; width: auto; max-height: 62vh; }

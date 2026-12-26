@@ -8,10 +8,10 @@ import * as D from '../defis.js';
 let fautes = 0; const dit = (ok, m) => { if (!ok) { fautes++; console.log('  ✗ ' + m); } };
 const voisines = (h, hmax) => { const v = []; h.forEach((r, z) => r.forEach((k, x) => { for (const dk of [-1, 1]) { const n = k + dk; if (n >= 0 && n <= hmax) { const c = h.map(l => l.slice()); c[z][x] = n; v.push(c); } } })); return v; };
 
-for (const age of [4, 7]) for (const d of D.DEFIS[age]) {
+for (const age of [4, 7, 9]) for (const d of D.DEFIS[age]) {
   const p = D.plateau(d), h = d.plan ? D.lire(d.plan) : null; let note = '';
   if (h) dit(Math.max(...h.flat()) <= p.hmax, 'trop haut');
-  if (['compte', 'caches', 'solide', 'objet', 'ombre', 'patron'].includes(d.type)) {
+  if (['compte', 'caches', 'solide', 'objet', 'ombre', 'patron', 'boite', 'manque', 'peint', 'de'].includes(d.type)) {
     const r = D.reponse(d), liste = d.choix || d.patrons;
     dit(r >= 0, 'pas de bonne réponse parmi les choix');
     if (d.type === 'compte' || d.type === 'caches') { dit(new Set(d.choix).size === d.choix.length, 'choix en double'); note = 'réponse ' + D.total(h); }
@@ -21,6 +21,14 @@ for (const age of [4, 7]) for (const d of D.DEFIS[age]) {
     if (d.type === 'objet') dit(d.choix.filter(o => D.OBJETS[o].solide === d.cible).length === 1, 'un seul objet doit avoir la forme');
     if (d.type === 'ombre') { const o = JSON.stringify(D.ombre(d)); dit(d.choix.filter(c => JSON.stringify(c) === o).length === 1, 'une seule bonne ombre'); dit(new Set(d.choix.map(c => JSON.stringify(c))).size === d.choix.length, 'ombres en double'); note = 'ombre ' + o; }
     if (d.type === 'patron') { dit(d.patrons.filter(q => D.plier(q).valide).length === 1, 'un seul patron doit donner un cube'); d.patrons.forEach(q => dit(D.carres(q).length === 6 && D.plier(q).arbre.length === 6, 'patron de 6 carrés d’un seul tenant')); note = 'patron ' + (r + 1); }
+    if (d.type === 'boite') { const [a, b, c] = d.boite; let s = 0; for (let x = 0; x < a; x++) for (let z = 0; z < b; z++) for (let y = 0; y < c; y++) s++; dit(d.choix[r] === s, 'volume faux'); dit(new Set(d.choix).size === 4 && d.choix.includes(a + b + c) && d.choix.includes(a * b), 'les pièges (somme, une couche) manquent'); dit(h.length === b && h[0].length === a && Math.max(...h.flat()) === c && D.total(h) < s, 'les cubes déjà posés ne montrent pas les trois mesures'); note = 'volume ' + s; }
+    if (d.type === 'manque') { let s = 0; h.forEach(l => l.forEach(v => { s += d.cote - v; })); dit(d.choix[r] === s && d.choix.includes(D.total(h)), 'nombre de cubes manquants, ou piège'); note = 'il manque ' + s; }
+    if (d.type === 'peint') { const n = d.cote, m = n - 2, attendu = [m ** 3, 6 * m * m, 12 * m, 8]; attendu.forEach((v, f) => dit(D.peints(n, f) === v, 'cubes à ' + f + ' faces peintes')); dit(attendu.reduce((a, b) => a + b) === n ** 3 && new Set(d.choix).size === 4, 'total des cubes peints'); note = d.faces + ' face(s) peinte(s) : ' + d.choix[r]; }
+    if (d.type === 'de') {                  // deux faces opposées : le contrôle repart des arêtes, deux carrés voisins du patron ne sont jamais opposés
+      const q = D.plier(d.patron), i = d.signes.indexOf(d.cible), k = D.enFace(q, i); dit(q.valide && new Set(d.signes).size === 6 && d.signes.every(s => D.SIGNES[s]), 'le dé'); dit(D.enFace(q, k) === i && k !== i, 'face opposée');
+      q.carres.forEach((a, m) => q.carres.forEach((b, n) => { if (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1) dit(D.enFace(q, m) !== n, 'deux carrés voisins sont dits opposés'); if (a[1] === b[1] && b[0] - a[0] === 2 && q.carres.some(c => c[1] === a[1] && c[0] === a[0] + 1)) dit(D.enFace(q, m) === n, 'à deux pas sur une ligne : opposés'); }));
+      dit(d.choix.length === 4 && !d.choix.includes(d.cible) && d.choix.every(s => d.signes.includes(s)), 'choix du dé'); note = d.cible + ' en face de ' + d.choix[r];
+    }
     if (!note) note = 'réponse ' + (r + 1) + ' sur ' + liste.length;
   } else if (d.type === 'copie') {
     const pose = D.vide(p.W, p.D); h.forEach((r, z) => r.forEach((k, x) => { pose[z][x] = k; }));
@@ -35,6 +43,13 @@ for (const age of [4, 7]) for (const d of D.DEFIS[age]) {
     c.forEach(r => dit(JSON.stringify(r) === JSON.stringify(r.slice().reverse()), 'pas symétrique'));
     voisines(c, p.hmax).forEach(v => dit(!D.verifier(d, v).ok, 'voisine acceptée'));
     note = D.total(h) + ' cubes à refléter';
+  } else if (d.type === 'code') {
+    dit(D.verifier(d, h).ok && h.length === p.D && h[0].length === p.W, 'plan refusé'); voisines(h, p.hmax).forEach(v => dit(!D.verifier(d, v).ok, 'voisine acceptée')); dit(!D.verifier(d, D.tourner(h)).ok, 'le plan tourné est accepté'); note = D.total(h) + ' cubes';
+  } else if (d.type === 'vues' && d.nombre) {   // le moins, le plus : toutes les constructions possibles sont recomptées
+    const v = D.vues(h), sol = D.solutionsDesVues(v, p.hmax, 3e6), t = sol.map(D.total), e = D.extremes(v), but = d.nombre === 'min' ? t.reduce((a, b) => Math.min(a, b)) : t.reduce((a, b) => Math.max(a, b)), bons = sol.filter((s, i) => t[i] === but);
+    dit(sol.length < 3e6 && e[d.nombre] === but, 'nombre extrême faux : ' + e[d.nombre] + ' au lieu de ' + but); sol.slice(0, 4000).forEach((s, i) => { const r = D.verifier(d, s); dit(r.memes && r.ok === (t[i] === but) && r.reste === Math.abs(t[i] - but), 'verdict faux'); });
+    dit(e.max - e.min >= 4, 'trop peu d’écart entre le moins et le plus'); voisines(bons[0], p.hmax).forEach(w => dit(!D.verifier(d, w).ok, 'voisine acceptée'));
+    note = sol.length + ' constructions, ' + d.nombre + ' ' + but + ' cubes (' + bons.length + ' façons)';
   } else if (d.type === 'vues') {
     const v = D.vues(h), sol = D.solutionsDesVues(v, p.hmax);
     dit(sol.length >= 1 && sol.some(s => JSON.stringify(s) === JSON.stringify(h)), 'le plan n’est pas solution');
@@ -54,7 +69,7 @@ let cubes = 0; for (const c of niveau.values()) { const x0 = Math.min(...c.map(p
 dit(niveau.size === 35 && cubes === 11, `hexaminos ${niveau.size}, patrons de cube ${cubes}`);
 console.log(`patrons : ${niveau.size} hexaminos, ${cubes} donnent un cube (attendu : 35 et 11)`);
 // chaque défi laisse un fait exact à retenir (dit et affiché à la réussite)
-for (const age of [4, 7]) for (const d of D.DEFIS[age]) {
+for (const age of [4, 7, 9]) for (const d of D.DEFIS[age]) {
   const f = D.fait(d); dit(typeof f === 'string' && f.length > 20 && /[.!]$/.test(f), `${d.id} : pas de fait à retenir`);
   if (d.type === 'copie') dit(f.includes(['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six'][D.total(D.lire(d.plan))]), `${d.id} : le fait ne donne pas le bon nombre de cubes`);
   if (d.type === 'caches') { const h = D.lire(d.plan), c = D.caches(h); dit(c > 0 && f.includes(`que ${D.total(h) - c} :`), `${d.id} : le fait ne donne pas le bon nombre de cubes visibles`); }

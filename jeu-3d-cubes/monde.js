@@ -119,8 +119,9 @@ export function creerMonde(canvas, options) {
       decor.add(im);
     });
   }
-  const PARCELLES = [];                     // 20 terrains : 10 pour les 4 ans (premier cercle), 10 pour les 7 ans
+  const PARCELLES = [];                     // 30 terrains, dix par série : un premier cercle, un second, puis les places entre les deux
   for (let i = 0; i < 20; i++) { const prem = i < 10, a = (prem ? i * 36 + 18 : (i - 10) * 36) * Math.PI / 180, r = prem ? 12.2 : 18.2; PARCELLES.push({ x: Math.sin(a) * r, z: Math.cos(a) * r, a, bloc: prem ? 0.95 : 1.05 }); }
+  for (let i = 0; i < 10; i++) { const a = (i * 36 + 18) * Math.PI / 180; PARCELLES.push({ x: Math.sin(a) * 18.4, z: Math.cos(a) * 18.4, a, bloc: 1.05 }); }
   let grue = null, nuages = [], voitures = [], ciels = null;
   function planter() {
     const al = hasard(7), arbres = { arbre_rond: [], arbre_sapin: [], buisson: [] };
@@ -133,7 +134,7 @@ export function creerMonde(canvas, options) {
     Object.keys(arbres).forEach(n => semer(n, arbres[n]));
     semer('lampadaire', Array.from({ length: 8 }, (_, i) => ({ x: Math.sin(i * TAU / 8 + .39) * 7.0, z: Math.cos(i * TAU / 8 + .39) * 7.0, s: 0.8 })));
     semer('banc', Array.from({ length: 5 }, (_, i) => { const a = i * TAU / 5 + 0.9; return { x: Math.sin(a) * 9.4, z: Math.cos(a) * 9.4, r: a + Math.PI }; }));
-    const terrain = new T.InstancedMesh(new T.CylinderGeometry(2.7, 2.8, 0.06, 28), new T.MeshLambertMaterial({ color: 0xe6d3a8 }), 20), m4 = new T.Matrix4();
+    const terrain = new T.InstancedMesh(new T.CylinderGeometry(2.7, 2.8, 0.06, 28), new T.MeshLambertMaterial({ color: 0xe6d3a8 }), PARCELLES.length), m4 = new T.Matrix4();
     PARCELLES.forEach((p, i) => { m4.makeTranslation(p.x, SOL + 0.03, p.z); terrain.setMatrixAt(i, m4); }); terrain.receiveShadow = true; decor.add(terrain);
     // les neuf nuages : un seul appel de dessin (on ne déplace que leurs matrices)
     const gn = gabarits.nuage; let pn = null; if (gn) { gn.updateMatrixWorld(true); gn.traverse(m => { if (m.isMesh && !pn) pn = m; }); }
@@ -232,7 +233,7 @@ export function creerMonde(canvas, options) {
   /* un bâtiment sur sa parcelle ; `vol` : il part du plateau et s'envole jusqu'à son terrain */
   M.batiment = function (parcelle, h, vol) {
     oter(parcelle);
-    const p = PARCELLES[parcelle % 20], g = batir(h, parcelle), b = { g, pose: !vol }; batiments[parcelle] = b; villeSale = true;
+    const p = PARCELLES[parcelle % PARCELLES.length], g = batir(h, parcelle), b = { g, pose: !vol }; batiments[parcelle] = b; villeSale = true;
     const fin = new T.Vector3(p.x, SOL, p.z), tour = p.a + Math.PI, bloc = Math.min(1.55, 4.7 / Math.max(h.length, h[0].length));
     if (!vol) { g.position.copy(fin); g.rotation.y = tour; g.scale.setScalar(bloc); return; }
     const toit = g.userData.toit, depart = new T.Vector3(vol.x || 0, 0.02, 0); toit.scale.y = 0.01; g.position.copy(depart); cubes.visible = false; ville.add(g);
@@ -523,6 +524,24 @@ export function creerMonde(canvas, options) {
   M.eclater = function (v) { const de = ecart; anime(0.9, t => { ecart = de + (v - de) * doux(t); cubes.children.forEach(placer); }, { garde: true }); rayonCible = v ? 1.45 : 1; };
   let rayonCible = 1;
 
+  /* le grand cube peint : chaque petit cube se range selon son nombre de faces peintes ; ceux qu'on cherche gardent leur couleur, les autres blanchissent et rapetissent */
+  M.trier = function (choisi) {
+    cubes.children.forEach(c => { const u = c.userData, oui = choisi(u.x, u.y, u.z); u.fixe = !oui; if (oui) u.coul = 1; const s = c.scale.x; anime(0.6, t => c.scale.setScalar(oui ? 1 + Math.sin(t * Math.PI) * 0.15 : s + (0.45 - s) * doux(t)), { garde: true, groupe: 'defi' }); });
+  };
+  /* la boîte de verre à remplir : douze baguettes et des parois à peine visibles */
+  M.montrerBoite = function () {
+    const W = cfg.W, D = cfg.D, H = cfg.hmax, g = new T.Group(), mat = new T.MeshStandardMaterial({ color: 0x3a86e8, roughness: 0.4 }), verre = new T.MeshBasicMaterial({ color: 0x9fdcff, transparent: true, opacity: 0.14, depthWrite: false, side: T.DoubleSide }); mat.userData.jetable = verre.userData.jetable = true;
+    const piece = (w, hh, d, x, y, z, m) => { const b = new T.Mesh(new T.BoxGeometry(w, hh, d), m); b.geometry.userData.jetable = true; b.position.set(x, y, z); g.add(b); }, e = 0.07;
+    [-1, 1].forEach(a => [-1, 1].forEach(b => { piece(W + e, e, e, 0, a < 0 ? 0 : H, b * D / 2, mat); piece(e, H, e, a * W / 2, H / 2, b * D / 2, mat); piece(e, e, D + e, a * W / 2, b < 0 ? 0 : H, 0, mat); }));
+    piece(W, H, D, 0, H / 2, 0, verre); aides.add(g);
+  };
+  /* remplit tout ce qui manque, une couche après l'autre ; rend le temps qu'il faut (en secondes) */
+  M.remplir = function (coul) {
+    let n = 0; const pas = calme ? 0 : 0.06;
+    for (let y = 0; y < cfg.hmax; y++) for (let z = 0; z < cfg.D; z++) for (let x = 0; x < cfg.W; x++) if (h[z][x] <= y) { anime(0.01, () => {}, { delai: n++ * pas + y * 0.35, groupe: 'defi', fin: () => M.poser(x, z, { coul: (coul + y) % 6, sansHistoire: true, muet: n > 12 && x !== 0 }) }); }
+    return n * pas + (cfg.hmax - 1) * 0.35 + 0.5;
+  };
+
   /* ───────── le mur et l'ombre ───────── */
   let mur = null;
   M.montrerMur = function (lampe) {
@@ -558,7 +577,12 @@ export function creerMonde(canvas, options) {
 
   /* ───────── les patrons qui se plient ───────── */
   let patrons = [];
-  /* liste : [{ pli (résultat de plier()), coul }] */
+  /* les six signes du dé, dessinés dans un carré de 100 (les mêmes tracés que sur les boutons) */
+  function signe(trace, coul) {
+    const tex = toile(192, 192, c => { c.fillStyle = '#fffdf6'; c.fillRect(0, 0, 192, 192); c.strokeStyle = PALETTE[coul]; c.lineWidth = 16; c.strokeRect(0, 0, 192, 192); c.scale(1.92, 1.92); c.fillStyle = '#1d2340'; c.fill(new Path2D(trace)); });
+    const m = new T.MeshStandardMaterial({ map: tex, roughness: 0.55 }); m.userData.jetable = true; return m;
+  }
+  /* liste : [{ pli (résultat de plier()), coul, signes: un tracé par carré (le dé) }] */
   M.montrerPatrons = function (liste) {
     patrons = []; const n = liste.length, pas = cfg.W / n, ech = n === 3 ? 0.72 : 1;
     liste.forEach((it, i) => {
@@ -567,8 +591,8 @@ export function creerMonde(canvas, options) {
       const mat = new T.MeshStandardMaterial({ color: COULEURS[it.coul], roughness: 0.55 }), dos = new T.MeshStandardMaterial({ color: new T.Color(COULEURS[it.coul]).multiplyScalar(0.72), roughness: 0.6 });
       // une plaque invisible sous le patron : on peut le toucher n'importe où, même dans un creux
       const plaque = new T.Mesh(new T.PlaneGeometry(Math.max(...xs) - Math.min(...xs) + 1.5, Math.max(...zs) - Math.min(...zs) + 1.5), new T.MeshBasicMaterial({ visible: false })); plaque.geometry.userData.jetable = true; plaque.rotation.x = -Math.PI / 2; racine.add(plaque);
-      const faces = [], pivots = [];
-      const face = k => { const g = new T.Group(), m = new T.Mesh(new T.BoxGeometry(0.95, 0.045, 0.95), [dos, dos, mat, dos, dos, dos]); m.geometry.userData.jetable = true; m.castShadow = m.receiveShadow = true; g.add(m); faces[k] = g; g.userData.mesh = m; return g; };
+      const faces = [], pivots = [], dessins = it.signes ? it.signes.map(t => signe(t, it.coul)) : null;
+      const face = k => { const g = new T.Group(), m = new T.Mesh(new T.BoxGeometry(0.95, 0.045, 0.95), it.signes ? [dos, dos, dessins[k], dessins[k], dos, dos] : [dos, dos, mat, dos, dos, dos]); m.geometry.userData.jetable = true; m.castShadow = m.receiveShadow = true; g.add(m); faces[k] = g; g.userData.mesh = m; return g; };
       it.pli.arbre.forEach(a => {
         const g = face(a.i);
         if (a.parent < 0) { g.position.set(c[a.i][0] - mx, 0, c[a.i][1] - mz); racine.add(g); return; }
@@ -598,6 +622,7 @@ export function creerMonde(canvas, options) {
     const p = patrons[i], rouge = new T.MeshStandardMaterial({ color: 0xff3b30, emissive: 0xff3b30, emissiveIntensity: 0.5, roughness: 0.5 });
     p.pli.doublons.forEach(k => { const m = p.faces[k].userData.mesh, avant = m.material; m.material = rouge; anime(1.5, () => {}, { garde: true, fin: () => { m.material = avant; } }); });
   };
+  M.dorer = (i, faces) => faces.forEach(k => patrons[i].faces[k].userData.mesh.material[2].color.setHex(0xffd24a));   // les deux faces opposées du dé
   M.tournerPatron = function (i) { const r = patrons[i].racine; anime(1.6, t => { r.rotation.y = doux(t) * TAU; r.position.y = 0.04 + Math.sin(t * Math.PI) * 0.7; }, { fin: () => { r.rotation.y = 0; r.position.y = 0.04; } }); };
   M.etatPatron = i => ({ plie: patrons[i].plie, monde: patrons[i].faces.map(f => { const v = new T.Vector3(); f.userData.mesh.getWorldPosition(v); return [v.x, v.y, v.z]; }), echelle: patrons[i].racine.scale.x });
 

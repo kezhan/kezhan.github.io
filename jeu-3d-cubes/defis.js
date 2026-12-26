@@ -34,6 +34,24 @@ export function solutionsDesVues(v, hmax, limite = 200000) {
   return sol;
 }
 
+/* Le moins et le plus de cubes possible pour ces vues. Une case couverte vaut 1, ou la plus petite des deux hauteurs permises
+ * (de face et de côté) : entre les deux, un cube de plus ne sert à aucune vue. */
+export function extremes(v) {
+  const cote = v.cote.slice().reverse(), h = v.dessus.map(r => r.map(() => 0)), cases = []; let max = 0, min = Infinity;
+  v.dessus.forEach((r, z) => r.forEach((k, x) => { if (k) { const m = Math.min(v.face[x], cote[z]); max += m; cases.push([x, z, m]); } }));
+  (function pose(i, n) {
+    if (n + cases.length - i >= min) return;
+    if (i === cases.length) { if (pareil(vues(h), v)) min = n; return; }
+    const [x, z, m] = cases[i]; for (const k of m > 1 ? [m, 1] : [1]) { h[z][x] = k; pose(i + 1, n + k); }
+    h[z][x] = 0;
+  })(0, 0);
+  return { min, max };
+}
+
+/* Un grand cube de côté n, peint dehors : combien de ses petits cubes ont exactement f faces peintes, et combien en a celui de la place (x, y, z). */
+export const facesPeintes = (n, x, y, z) => [x, y, z].reduce((s, k) => s + (k === 0) + (k === n - 1), 0);
+export function peints(n, f) { let s = 0; for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) for (let z = 0; z < n; z++) if (facesPeintes(n, x, y, z) === f) s++; return s; }
+
 /* Les cubes qu'on ne voit pas depuis le devant-droite-dessus (aucune de ces trois faces n'est libre). */
 export function caches(h) {
   let n = 0; const D = h.length, W = h[0].length;
@@ -114,6 +132,15 @@ export function plier(dessin) {
   return { carres: c, base, arbre, centres, valide, doublons, trous: cube.filter(k => !centres.includes(k)) };
 }
 
+/* La face opposée à celle du carré i, une fois le cube fermé. */
+export function enFace(pli, i) {
+  const [x, y, z] = pli.centres[i].split(',').map(Number); return pli.centres.findIndex(c => { const p = c.split(',').map(Number); return p[0] === -x && p[1] === 1 - y && p[2] === -z; });
+}
+export const SIGNES = {
+  etoile: { nom: 'l’étoile', face: 'de l’étoile' }, coeur: { nom: 'le cœur', face: 'du cœur' }, rond: { nom: 'le rond', face: 'du rond' },
+  carre: { nom: 'le carré', face: 'du carré' }, triangle: { nom: 'le triangle', face: 'du triangle' }, croix: { nom: 'la croix', face: 'de la croix' }
+};
+
 /* ───────── les solides et les objets ───────── */
 export const SOLIDES = {
   cube: { nom: 'le cube', un: 'un cube', de: 'du cube' }, boule: { nom: 'la boule', un: 'une boule', de: 'de la boule' },
@@ -154,12 +181,29 @@ export const DEFIS = {
     { id: 'b8', type: 'ombre', taille: 3, lampe: 'cote', plan: ['210', '010', '311'], choix: [[3, 1, 1], [2, 1, 3], [3, 1, 2]] },
     { id: 'b9', type: 'patron', patrons: [['##..', '####'], ['##..', '.##.', '..##'], ['####', '#..#']], bat: ['22', '12'] },
     { id: 'b10', type: 'vues', taille: 4, hmax: 3, plan: ['0300', '0120', '2110', '0001'] }
+  ],
+  // la série difficile : `boite` [largeur, profondeur, hauteur] ; `cote` : le côté du grand cube ; `nombre` : les vues, avec le moins ou le plus de cubes
+  9: [
+    { id: 'c1', type: 'code', taille: 4, hmax: 4, plan: ['0123', '0014', '2110', '3001'] },
+    { id: 'c2', type: 'boite', boite: [4, 3, 2], plan: ['1000', '1000', '2111'], choix: [9, 12, 24, 26], bat: ['222', '202'] },
+    { id: 'c3', type: 'de', patron: ['.#..', '####', '.#..'], signes: ['etoile', 'rond', 'coeur', 'carre', 'croix', 'triangle'], cible: 'rond', choix: ['coeur', 'carre', 'croix', 'triangle'], bat: ['13', '11'] },
+    { id: 'c4', type: 'vues', taille: 3, hmax: 3, nombre: 'min', plan: ['311', '121', '113'] },
+    { id: 'c5', type: 'peint', cote: 3, faces: 2, choix: [6, 8, 12, 20], bat: ['323', '202', '323'] },
+    { id: 'c6', type: 'manque', cote: 3, plan: ['332', '321', '210'], choix: [7, 9, 10, 17] },
+    { id: 'c7', type: 'patron', patrons: [['###.', '..##', '..#.'], ['####', '##..'], ['###..', '..###']], bat: ['31', '13'] },
+    { id: 'c8', type: 'vues', taille: 4, hmax: 3, nombre: 'max', plan: ['3100', '1210', '0121', '0012'] },
+    { id: 'c9', type: 'de', patron: ['##..', '.##.', '..##'], signes: ['etoile', 'coeur', 'rond', 'carre', 'triangle', 'croix'], cible: 'etoile', choix: ['coeur', 'rond', 'carre', 'croix'], bat: ['4', '2'] },
+    { id: 'c10', type: 'peint', cote: 4, faces: 0, choix: [4, 8, 16, 24], bat: ['4114', '1331', '1331', '4114'] }
   ]
 };
 
 /* La bonne réponse d'un défi à choix, toujours CALCULÉE (jamais écrite à la main dans la liste). */
 export function reponse(d) {
   const h = d.plan ? lire(d.plan) : null;
+  if (d.type === 'boite') return d.choix.indexOf(d.boite[0] * d.boite[1] * d.boite[2]);
+  if (d.type === 'manque') return d.choix.indexOf(d.cote ** 3 - total(h));
+  if (d.type === 'peint') return d.choix.indexOf(peints(d.cote, d.faces));
+  if (d.type === 'de') return d.choix.indexOf(d.signes[enFace(plier(d.patron), d.signes.indexOf(d.cible))]);
   if (d.type === 'compte' || d.type === 'caches') return d.choix.indexOf(total(h));
   if (d.type === 'solide') return d.choix.indexOf(d.cible);
   if (d.type === 'objet') return d.choix.findIndex(o => OBJETS[o].solide === d.cible);
@@ -174,6 +218,8 @@ export const ombre = d => (d.lampe === 'cote' ? vueCote(lire(d.plan)) : vueFace(
 export function plateau(d) {
   if (d.type === 'miroir') { const m = lire(d.plan); return { W: m[0].length * 2, D: m.length, hmax: 3, libreDepuis: m[0].length }; }
   if (d.type === 'libre') return { W: 6, D: 6, hmax: 6, libreDepuis: 0 };
+  if (d.type === 'boite') return { W: d.boite[0], D: d.boite[1], hmax: d.boite[2], libreDepuis: 0 };
+  if (d.cote) return { W: d.cote, D: d.cote, hmax: d.cote, libreDepuis: 0 };
   const n = d.taille || 3; return { W: n, D: n, hmax: d.hmax || 3, libreDepuis: 0 };
 }
 
@@ -184,7 +230,11 @@ export function verifier(d, h) {
     return { ok, cible: ok ? h : meilleurCalage(m, h) };
   }
   if (d.type === 'miroir') { const c = cibleMiroir(lire(d.plan)); return { ok: pareil(c, h), cible: c }; }
-  if (d.type === 'vues') { const a = vues(lire(d.plan)), b = vues(h); return { ok: pareil(a, b), voulu: a, fait: b }; }
+  if (d.type === 'code') { const m = lire(d.plan); return { ok: pareil(m, h), cible: m }; }
+  if (d.type === 'vues') {                 // memes : les vues sont bonnes ; reste : combien de cubes en trop (moins possible) ou en moins (plus possible)
+    const a = vues(lire(d.plan)), b = vues(h), memes = pareil(a, b), n = d.nombre ? Math.abs(total(h) - extremes(a)[d.nombre]) : 0;
+    return { ok: memes && !n, voulu: a, fait: b, memes, reste: n };
+  }
   return { ok: false };
 }
 /* La construction qui part dans la ville. */
@@ -202,6 +252,13 @@ export function fait(d) {
   if (d.type === 'copie') return `Ta construction et le modèle ont le même nombre de cubes : ${nom(n)}.`;
   if (d.type === 'compte') return Math.max(...h.flat()) > 1 ? 'Le cube du dessous compte aussi.' : 'Pour bien compter, on touche chaque cube une seule fois.';
   if (d.type === 'solide' || d.type === 'objet') return FAITS_SOLIDES[d.cible];
+  if (d.type === 'code') return 'Un plan à chiffres dit la hauteur de chaque tour : c’est assez pour tout construire.';
+  if (d.type === 'boite') { const [L, l, H] = d.boite; return `Une couche a ${L} × ${l} = ${L * l} cubes. Avec ${H} couches, cela fait ${L} × ${l} × ${H} = ${L * l * H} cubes.`; }
+  if (d.type === 'manque') return `Le grand cube a ${d.cote} × ${d.cote} × ${d.cote} = ${d.cote ** 3} petits cubes. Il y en avait ${n} : ${d.cote ** 3} − ${n} = ${d.cote ** 3 - n}.`;
+  if (d.type === 'peint') { const m = d.cote - 2, r = peints(d.cote, d.faces); return ['Les cubes sans peinture sont cachés au cœur : un cube de ' + m + ' sur ' + m + ' sur ' + m + '.', `Ils sont au milieu des 6 faces : 6 × ${m * m} = ${r}.`, `Ils sont sur les 12 arêtes, entre les coins : 12 × ${m} = ${r}.`, 'Ce sont les 8 coins du cube.'][d.faces]; }
+  if (d.type === 'de') return 'Deux faces opposées ne se touchent jamais. Dans une ligne de carrés, il y en a toujours un entre les deux.';
+  if (d.type === 'vues' && d.nombre === 'min') return `${extremes(vues(h)).min} cubes suffisent : une même tour peut servir de face et de côté.`;
+  if (d.type === 'vues' && d.nombre === 'max') return `${extremes(vues(h)).max} cubes, pas un de plus : chaque tour s’arrête à la plus petite de ses deux hauteurs, de face et de côté.`;
   if (d.type === 'vues') return 'De face ou de côté, on ne voit que la plus haute tour de chaque rangée.';
   if (d.type === 'caches') { const c = caches(h); return `Au départ, on n’en voyait que ${n - c} : ${c > 1 ? c + ' cubes étaient cachés' : 'un cube était caché'} sous les autres ou derrière eux.`; }
   if (d.type === 'ombre') return 'L’ombre ne garde que la plus haute tour de chaque rangée.';
