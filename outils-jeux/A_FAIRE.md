@@ -3,7 +3,6 @@
 Le sommaire seulement : une ligne par ticket, dans l’ordre. Prendre le premier, ouvrir son fichier (`tickets/K5.md`) et lui seul. Fini : vérifier, publier, ajouter une ligne à la fin de `tickets/FAIT.md`, effacer le fichier et sa ligne ici.
 Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. Une demande de l’auteur passe devant. Règles : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
-- [K5](tickets/K5.md) La multiplication, 3 paniers de 6 pommes
 - [P0](tickets/P0.md) Relier les jeux déjà faits au programme
 - [K7](tickets/K7.md) Le fil des programmes, année par année
 - [P2](tickets/P2.md) Cahier : maths du CE1
