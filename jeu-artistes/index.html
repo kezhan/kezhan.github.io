@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>L’atelier des artistes</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un jeu d’arts plastiques pour les 4 et 7 ans : peindre par petits points, coller des papiers découpés, jouer avec la symétrie, l’ombre, la perspective et le portrait, puis exposer ses œuvres dans sa galerie.">
+<meta name="description" content="Un jeu d’arts plastiques qui suit le niveau de l’enfant : peindre par petits points, coller des papiers découpés, jouer avec la symétrie, l’ombre, le portrait, puis le point de fuite, les proportions et la mise au carreau, puis exposer ses œuvres dans sa galerie.">
 <meta name="theme-color" content="#f6e7c8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,7 +49,9 @@
   </section>
 
   <section id="atelier" hidden>
-    <h2>Les missions de l’atelier</h2>
+    <div class="titreA"><h2>Les missions de l’atelier</h2>
+      <div class="paliers"><button type="button" class="palier" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg><span>Plus facile</span></button>
+      <button type="button" class="palier" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg><span>Plus difficile</span></button></div></div>
     <ol id="fiches"></ol>
   </section>
 
@@ -91,7 +93,7 @@
       <a id="paquet" hidden><span class="cadeau" aria-hidden="true"></span>Ouvrir mon paquet de cartes</a>
       <button type="button" id="voirGalerie">Voir ma galerie</button>
       <button type="button" id="rejouer">Nouvelles missions</button>
-      <button type="button" id="changer">Changer d’âge</button>
+      <button type="button" id="changer">Revenir à l’entrée</button>
       <a href="../jeux/">Retour aux jeux</a>
     </div>
   </section>
@@ -115,6 +117,7 @@
 <script src="dessins.js"></script>
 <script src="toile.js"></script>
 <script src="donnees.js"></script>
+<script src="grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

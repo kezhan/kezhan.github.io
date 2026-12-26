@@ -10,7 +10,7 @@
   function coul(c) { return T.couleurs[c][0]; }
 
   // ---------- mémoire locale ----------
-  var CLE = 'jeu-artistes', MAX_GALERIE = 18, memo = { muet: false, fait: { '4': [], '7': [] }, serie: { '4': 0, '7': 0 }, galerie: [] };
+  var CLE = 'jeu-artistes', MAX_GALERIE = 18, memo = { muet: false, fait: { '4': [], '7': [], '9': [] }, serie: { '4': 0, '7': 0, '9': 0 }, galerie: [] };
   function oeuvreValide(o) {
     if (!o || typeof o !== 'object' || typeof o.t !== 'string') return false;
     if (o.k === 'g') return !!T.grilles[o.g] && Array.isArray(o.cc);
@@ -20,7 +20,7 @@
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
     if (lu && typeof lu === 'object') {
       memo.muet = !!lu.muet;
-      ['4', '7'].forEach(function (a) {
+      ['4', '7', '9'].forEach(function (a) {
         if (lu.fait && Array.isArray(lu.fait[a])) memo.fait[a] = lu.fait[a].slice(0, D.nombre).map(function (x) { return x ? 1 : 0; });
         if (lu.serie && lu.serie[a] > 0) memo.serie[a] = Math.floor(lu.serie[a]) || 0;
       });
@@ -29,7 +29,14 @@
   } catch (e) { /* pas de mémoire, ou mémoire abîmée : on joue quand même */ }
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(memo)); return true; } catch (e) { return false; } }
 
-  var etat = { age: null, i: 0, e: 0, fin: [], adresse: '', fautes: 0, pause: false, missions: null, libre: null, oeuvre: null, tour: 0 };
+  // La série suit l'enfant : la porte ouvre la 4 ou la 7 ; la 9 (grands.js) s'ouvre quand le niveau est là, ou quand la 7 est finie.
+  var JR = window.Joueurs;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function finie(a) { return memo.serie[a] > 0 || memo.fait[a].filter(Boolean).length === D.nombre; }
+  function serieDe(p) { return p === '7' && joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && memo.fait['9'].length) ? '9' : p; }
+
+  var etat = { age: null, i: 0, e: 0, fin: [], adresse: '', fautes: 0, ratees: 0, pause: false, missions: null, libre: null, oeuvre: null, tour: 0 };
   var minuteries = [], minaBulle = $('#minaBulle'), zone = $('#feuille');
   function apres(ms, f) { var id = setTimeout(f, calme ? Math.min(ms, 250) : ms); minuteries.push(id); return id; }
   function nettoyer() { minuteries.forEach(clearTimeout); minuteries = []; etat.pause = false; zone.classList.remove('pause'); etat.fin.forEach(function (f) { f(); }); etat.fin = []; if (window.speechSynthesis) speechSynthesis.cancel(); }
@@ -134,7 +141,7 @@
     nettoyer(); corps.dataset.ecran = nom;
     ECRANS.forEach(function (id) { $('#' + id).hidden = id !== nom; });
     $('#maison').hidden = nom === 'accueil';
-    $('#maison').setAttribute('aria-label', nom === 'atelier' ? 'Revenir au choix de l’âge' : 'Revenir à l’atelier');
+    $('#maison').setAttribute('aria-label', nom === 'atelier' ? 'Revenir à l’entrée' : 'Revenir à l’atelier');
     if (nom !== 'mission') zone.innerHTML = '';
     $('#reecouter').hidden = nom !== 'atelier' && nom !== 'fin' || etat.age !== '4' || !window.speechSynthesis;   // pendant une mission, le bouton est dans la bulle
   }
@@ -147,17 +154,18 @@
     liste().forEach(function (q, i) { var li = el('li', (f[i] ? 'ok' : '') + (i === ici ? ' ici' : '')); li.style.setProperty('--c', ['#e23d3d', '#f58a1f', '#ffd92e', '#3aa655', '#1aa0e0', '#2a4fb8', '#8a4fc7', '#f27aa8'][i % 8]); li.setAttribute('aria-label', 'Mission ' + (i + 1) + (f[i] ? ' : réussie' : '')); o.appendChild(li); });
   }
   function choisirAge(a) {
-    etat.age = a; corps.dataset.age = a; etat.missions = D.serie(a, memo.serie[a]);
+    etat.age = a; corps.dataset.age = a === '9' ? '7' : a; corps.dataset.serie = a; etat.missions = D.serie(a, memo.serie[a]);
     if (prochaine() < 0) { nouvelleSerie(a); etat.missions = D.serie(a, memo.serie[a]); }   // tout était réussi : une nouvelle série
     garder(); atelier();
   }
   function atelier() {
     ecran('atelier'); fil(-1); etat.libre = null;
+    $('#plusFacile').hidden = etat.age === '4'; $('#plusDifficile').hidden = etat.age === '9' || etat.age === '7' && !(finie('7') || memo.fait['9'].length || cran() >= 8.8);
     var o = $('#fiches'), f = faits(), p = prochaine(); o.innerHTML = '';
     liste().forEach(function (q, i) {
       var li = el('li'), b = el('button', 'fiche' + (f[i] ? ' ok' : '') + (i === p ? ' prochaine' : ''));
       b.style.setProperty('--r', [-2, 1.5, -1, 2.2, -1.6, 1.8, -2.4, 1][i] + 'deg'); b.style.setProperty('--i', i);
-      b.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="ico">' + ICONE[q.icone]() + '</span><b>' + q.titre + '</b>';
+      b.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="ico">' + (ICONE[q.icone] ? ICONE[q.icone]() : D.G.ICONES[q.icone]) + '</span><b>' + q.titre + '</b>';
       b.setAttribute('aria-label', 'Mission ' + (i + 1) + ' : ' + q.titre + (f[i] ? ' (réussie)' : ''));
       b.addEventListener('click', function () { son.tap(); ouvrir(i); });
       li.appendChild(b); o.appendChild(li);
@@ -172,9 +180,9 @@
   }
 
   // ---------- déroulé d'une mission ----------
-  function consigne(t, parle) { $('#consigne').textContent = t; etat.dit = t; if (parle) parler(t); }
+  function consigne(t, parle) { t = t.replace(/ ([:;!?])/g, '\u00a0$1'); $('#consigne').textContent = t; etat.dit = t; if (parle) parler(t); }
   function humeur(h) { minaBulle.classList.remove('content', 'doute'); void minaBulle.offsetWidth; minaBulle.classList.add(h); }
-  function ouvrir(i) { etat.i = i; etat.e = 0; etat.libre = null; etat.oeuvre = null; ecran('mission'); fil(i); etape(); }
+  function ouvrir(i) { etat.i = i; etat.e = 0; etat.ratees = 0; etat.libre = null; etat.oeuvre = null; ecran('mission'); fil(i); etape(); }
   function ouvrirLibre(o) {
     etat.libre = { type: 'peindre', libre: true, decor: o ? o.d || '' : '', reprise: o, fonds: Object.keys(T.fonds), outils: ['pinceau', 'points', 'tache', 'traits', 'tampon', 'papier', 'gomme'], couleurs: Object.keys(T.couleurs).filter(function (c) { return c !== 'vertclair'; }), taille: 1, buts: [],
       dit: etat.age === '4' ? 'Ici, tu peins ce que tu veux ! Choisis un outil et une couleur.' : 'Atelier libre : tous les outils sont à toi. Quand ton tableau est fini, donne-lui un titre et accroche-le.', expose: 'Mon tableau' };
@@ -203,7 +211,7 @@
   }
   // Après une erreur, les boutons se reposent un instant : le temps de regarder l'aide ; taper partout ne fait rien gagner.
   function rate(aide) {
-    son.faux(); humeur('doute'); etat.fautes++;
+    son.faux(); humeur('doute'); etat.fautes++; etat.ratees++;
     etat.pause = true; zone.classList.add('pause');
     apres(etat.age === '4' ? 1000 : 450, function () { etat.pause = false; zone.classList.remove('pause'); });
     if (aide) consigne(aide, etat.age === '4');
@@ -214,7 +222,9 @@
     var q = liste()[etat.i];
     if (etat.e < q.etapes.length - 1) { confettis(24, 0.5, 0.45); etat.e++; apres(450, etape); return; }
     nettoyer();
-    var f = faits(), neuf = !f[etat.i]; f[etat.i] = 1; garder();
+    var f = faits(), neuf = !f[etat.i]; f[etat.i] = 1;
+    if (neuf) { try { if (joueur()) JR.resultat(etat.ratees <= 3); } catch (e) { /* sans joueur */ } }      // l'avis d'abord : la sauvegarde ferait compter la réussite deux fois
+    garder();
     $('#chute').textContent = q.chute; consigne('Mission réussie !', false); etat.dit = q.chute;
     $('#reussi').hidden = false; corps.classList.add('gagne');
     son.ruban(); apres(380, function () { confettis(70, 0.5, 0.5); fil(etat.i); if (neuf) { var li = $('#fil').children[etat.i]; if (li) li.classList.add('pop'); } });
@@ -229,12 +239,12 @@
   function fin() {
     ecran('fin'); fil(-1);
     var a = etat.age, j = new Date(), jour = j.getFullYear() + '-' + ('0' + (j.getMonth() + 1)).slice(-2) + '-' + ('0' + j.getDate()).slice(-2), m = $('#medailles'), i, lien = $('#paquet');
-    $('#grade').textContent = a === '4' ? 'Peintre de l’atelier' : 'Artiste de l’atelier';
-    $('#bravo').textContent = a === '4' ? 'Des points, des tampons, des collages, un papillon : tu sais peindre de mille façons !' : 'Pointillisme, papiers découpés, abstraction, perspective, ombre et portrait : tu regardes les tableaux avec des yeux d’artiste !';
+    $('#grade').textContent = { 4: 'Peintre de l’atelier', 7: 'Artiste de l’atelier', 9: 'As du dessin' }[a];
+    $('#bravo').textContent = a === '4' ? 'Des points, des tampons, des collages, un papillon : tu sais peindre de mille façons !' : a === '9' ? 'Point de fuite, proportions, mise au carreau, ombres portées, valeurs : tu dessines comme on l’apprend dans les ateliers !' : 'Pointillisme, papiers découpés, abstraction, perspective, ombre et portrait : tu regardes les tableaux avec des yeux d’artiste !';
     m.innerHTML = ''; for (i = 0; i < liste().length; i++) { var md = el('i'); md.style.setProperty('--i', i); md.style.setProperty('--c', ['#e23d3d', '#f58a1f', '#ffd92e', '#3aa655', '#1aa0e0', '#2a4fb8', '#8a4fc7', '#f27aa8'][i % 8]); m.appendChild(md); }
     // un paquet de cartes par âge et par jour : rejouer la série le même jour n'en redonne pas
     etat.adresse = '';
-    try { if (window.Paquet && typeof window.Paquet.donner === 'function') etat.adresse = window.Paquet.donner(a, 'jeu-artistes-' + a + '-' + jour) || ''; } catch (e) { etat.adresse = ''; }
+    try { if (window.Paquet && typeof window.Paquet.donner === 'function') etat.adresse = window.Paquet.donner(a === '4' ? '4' : '7', 'jeu-artistes-' + a + '-' + jour) || ''; } catch (e) { etat.adresse = ''; }
     lien.hidden = !etat.adresse; if (etat.adresse) lien.href = etat.adresse;
     $('#voirGalerie').hidden = !memo.galerie.length;
     son.fanfare(); confettis(120); apres(900, function () { confettis(90); });
@@ -362,7 +372,7 @@
     var expo = el('div', 'deux expo'), cadre = cadreToile(o, 'grand'), cote = el('div', 'cote'), champ = null, idee = null, cadres = el('div', 'rang cadres'), note = el('p', 'note'), fin2 = el('div', 'rang fin2');
     o.c = o.c || 'or'; note.setAttribute('role', 'status');
     consigne(etat.age === '4' ? 'Ton tableau est fini ! Choisis un cadre, puis accroche-le dans ta galerie.' : 'Ton tableau est fini ! Donne-lui un titre, choisis un cadre, puis accroche-le dans ta galerie.', etat.age === '4');
-    if (etat.age === '7') {
+    if (etat.age !== '4') {
       var lab = el('label', 'titreT', '<span>Le titre de ton tableau</span>'); idee = bouton('idee', 'Une idée ?', 'Proposer un titre', function () { son.tap(); champ.value = IDEES[Math.floor(Math.random() * IDEES.length)]; });
       champ = el('input'); champ.type = 'text'; champ.maxLength = 30; champ.value = o.t || def.expose; champ.autocomplete = 'off'; champ.spellcheck = false; champ.enterKeyHint = 'done';
       champ.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') champ.blur(); });
@@ -372,7 +382,7 @@
       var b = bouton('choixCadre', '', c[1], function () { son.tap(); o.c = c[0]; cadre.dataset.cadre = c[0]; [].forEach.call(cadres.querySelectorAll('.choixCadre'), function (x) { x.setAttribute('aria-pressed', x === b); }); });
       b.dataset.cadre = c[0]; b.setAttribute('aria-pressed', c[0] === o.c); cadres.appendChild(b);
     });
-    if (etat.age === '7') cadres.appendChild(idee);
+    if (etat.age !== '4') cadres.appendChild(idee);
     cote.appendChild(cadres);
     var accrocher = bouton('gros vert', X.picto.cadre + '<span>Accrocher dans ma galerie</span>', null, function () {
       var t = (champ ? champ.value : o.t || def.expose).replace(/\s+/g, ' ').trim().slice(0, 30) || def.expose, garde = JSON.parse(JSON.stringify(o)), ancien = -1;
@@ -774,12 +784,13 @@
   // =====================================================================================
   function toileStyle(style, sujet, graine) { var d = el('div', 'cadre grand'), cv = el('canvas'); cv.width = 800; cv.height = 600; T.styler(cv, style, sujet, graine); d.dataset.cadre = 'or'; d.appendChild(cv); return d; }
   MODULES.savoir = function (def, z, api) {
-    var deux = el('div', 'deux savoir'), cote = el('div', 'cote notice'), c = toileStyle(def.style, def.sujet, 5);
-    c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Un exemple peint par Mina, à la manière : ' + T.styles[def.style].n);
-    cote.appendChild(el('h3', '', def.titre)); cote.appendChild(el('p', '', def.texte));
+    var deux = el('div', 'deux savoir'), cote = el('div', 'cote notice'), fg = def.figure, c = fg ? el('div', 'cadre grand', X.svg(G.PLANS[fg.plan](fg.g, fg.p, { aide: 0, fini: fg.plan === 'fuite' }))) : toileStyle(def.style, def.sujet, 5);
+    if (fg) c.dataset.cadre = 'or';
+    c.setAttribute('role', 'img'); c.setAttribute('aria-label', fg ? 'Un dessin de Mina : ' + def.titre : 'Un exemple peint par Mina, à la manière : ' + T.styles[def.style].n);
+    cote.appendChild(el('h3', '', def.titre)); cote.appendChild(el('p', '', def.texte.replace(/ ([:;!?])/g, '\u00a0$1')));
     cote.appendChild(bouton('gros vert', 'À moi de jouer !', null, function () { son.bon(); api.ok(); }));
     deux.appendChild(c); deux.appendChild(cote); z.appendChild(deux);
-    etat.dit = def.texte; $('#consigne').textContent = 'Voici un tableau de Mina. Lis sa fiche, puis à toi de jouer !';
+    etat.dit = def.texte; $('#consigne').textContent = fg ? 'Lis la fiche, puis à toi de jouer !' : 'Voici un tableau de Mina. Lis sa fiche, puis à toi de jouer !';
   };
   MODULES.style = function (def, z, api) {
     var deux = el('div', 'deux'), cote = el('div', 'cote reponses'), c = toileStyle(def.style, def.sujet, def.graine), fini = false, note = el('p', 'note');
@@ -793,6 +804,114 @@
       cote.appendChild(b);
     });
     note.setAttribute('role', 'status'); cote.appendChild(note); deux.appendChild(c); deux.appendChild(cote); z.appendChild(deux);
+  };
+
+  // =====================================================================================
+  //  la série du dessinateur (grands.js) : régler, choisir, pointer, donner les valeurs, recopier au carreau
+  // =====================================================================================
+  var G = D.G, E2 = '#2b2540';
+  function sceneG(cls) { var sc = el('div', 'scene planS ' + (cls || '')); sc.innerHTML = X.svg('', null, 'fondS'); sc.addEventListener('touchstart', function (ev) { ev.preventDefault(); }, { passive: false }); return sc; }
+  function poserG(z, sc, cote) { var d = el('div', 'deux'); d.appendChild(sc); d.appendChild(cote); z.appendChild(d); }
+  // un point à faire glisser (ou à pousser avec les flèches), puis « Vérifier »
+  MODULES.regle = function (def, z, api) {
+    var sc = sceneG('regleS'), cote = el('div', 'cote'), F = $('.fondS', sc), p = def.depart.slice(), aide = 0, fini = false, prise = null, dx = 0, dy = 0, X2 = def.axe !== 'y', Y2 = def.axe !== 'x';
+    if (def.plan === 'corps') dx = 78; if (def.plan === 'personne') dx = def.g.mir ? 34 : -34; if (def.plan === 'poteau') dx = def.g.F[0] > def.g.x0 ? -30 : 30;
+    if (def.plan === 'milieu') dy = def.g.F[1]; if (def.plan === 'ombre' || def.plan === 'soleil') dy = 5;
+    function dessiner() {
+      var x = p[0] + dx, y = p[1] + dy, f = function (a) { return '<path transform="translate(' + x + ' ' + y + ') rotate(' + a + ')" d="M20-6l8 6-8 6z" fill="#2a4fb8" stroke="#fff" stroke-width="1.5"/>'; };
+      F.innerHTML = G.PLANS[def.plan](def.g, p, { aide: aide, fini: fini }) + (fini ? '' : '<g class="poignee"><circle cx="' + x + '" cy="' + y + '" r="16" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-width="7"/><circle cx="' + x + '" cy="' + y + '" r="16" fill="none" stroke="#2a4fb8" stroke-width="4"/><circle cx="' + x + '" cy="' + y + '" r="2.6" fill="#2a4fb8"/>' + (X2 ? f(0) + f(180) : '') + (Y2 ? f(90) + f(270) : '') + '</g>');
+    }
+    function aller(x, y) { if (fini) return; if (X2) p[0] = Math.round(Math.max(8, Math.min(392, x))); if (Y2) p[1] = Math.round(Math.max(8, Math.min(292, y))); dessiner(); }
+    sc.addEventListener('pointerdown', function (ev) { if (ev.button || fini || prise) return; var q = pointScene(sc, ev); prise = { id: ev.pointerId, q: q, p: p.slice(), bouge: false }; try { sc.setPointerCapture(ev.pointerId); } catch (e) { /* rien */ } });
+    sc.addEventListener('pointermove', function (ev) { if (!prise || ev.pointerId !== prise.id) return; var q = pointScene(sc, ev); if (!prise.bouge && Math.hypot(q[0] - prise.q[0], q[1] - prise.q[1]) < 5) return; prise.bouge = true; aller(prise.p[0] + q[0] - prise.q[0], prise.p[1] + q[1] - prise.q[1]); });
+    sc.addEventListener('pointerup', function (ev) { if (!prise || ev.pointerId !== prise.id) return; if (!prise.bouge) aller(prise.q[0] - dx, prise.q[1] - dy); prise = null; son.pose(); });      // un toucher sans glisser : le point y va
+    sc.addEventListener('pointercancel', function () { prise = null; });
+    function pousser(d) { aller(p[0] + d[0] * def.pas, p[1] + d[1] * def.pas); }
+    sc.tabIndex = 0; sc.setAttribute('role', 'application'); sc.setAttribute('aria-label', 'Le dessin à régler. Les flèches du clavier déplacent le point.');
+    sc.addEventListener('keydown', function (ev) { var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]; if (d) { ev.preventDefault(); pousser(d); } });
+    var rang = el('div', 'rang fleches');
+    [[-1, 0, 180, 'gauche'], [0, -1, 270, 'haut'], [0, 1, 90, 'bas'], [1, 0, 0, 'droite']].forEach(function (d) { if (d[0] ? X2 : Y2) rang.appendChild(bouton('flecheB', '<svg viewBox="0 0 40 40" aria-hidden="true"><path transform="rotate(' + d[2] + ' 20 20)" d="M12 8l16 12-16 12z" fill="currentColor"/></svg>', 'Un peu vers ' + (d[0] ? 'la ' : 'le ') + d[3], function () { son.tap(); pousser(d); })); });
+    cote.appendChild(rang);
+    cote.appendChild(bouton('gros vert verifier', 'Vérifier', null, function () {
+      if (fini || etat.pause) return;
+      if (G.ecart(def, p) <= def.tol) { p = def.bons.slice().sort(function (a, b) { return Math.hypot(X2 ? a[0] - p[0] : 0, Y2 ? a[1] - p[1] : 0) - Math.hypot(X2 ? b[0] - p[0] : 0, Y2 ? b[1] - p[1] : 0); })[0].slice(); fini = true; dessiner(); son.bon(); sc.classList.add('trouve'); confettis(16, 0.4, 0.5); apres(2200, api.ok); }
+      else { aide++; dessiner(); api.erreur(def.aide); }
+    }));
+    poserG(z, sc, cote); dessiner();
+  };
+  // trois dessins, un seul juste
+  MODULES.choisir = function (def, z, api) {
+    var r = el('div', 'rang choixG'), fini = false, d = el('div', 'deux');
+    def.choix.forEach(function (v, k) {
+      var b = bouton('choixB', X.svg(G.OPTIONS[def.plan](v), '0 0 160 160'), 'Dessin ' + (k + 1), function () {
+        if (fini || etat.pause) return;
+        if (k === def.bon) { fini = true; son.bon(); b.classList.add('trouve'); confettis(16, 0.5, 0.5); apres(1400, api.ok); }
+        else { b.classList.add('non'); b.disabled = true; api.erreur(def.aide); apres(450, function () { b.classList.remove('non'); b.classList.add('eteint'); }); }
+      }); r.appendChild(b);
+    });
+    d.appendChild(r); z.appendChild(d);
+  };
+  // toucher les bons endroits, l'un après l'autre
+  MODULES.pointer = function (def, z, api) {
+    var sc = sceneG(), cote = el('div', 'cote'), et = el('div', 'etiquette'), k = 0, fini = false;
+    $('.fondS', sc).innerHTML = G.SCENES[def.plan](def.g); et.setAttribute('aria-live', 'polite');
+    function demande() { et.innerHTML = '<small>Touche (' + (k + 1) + ' sur ' + def.suite.length + ')</small><b>' + def.suite[k][1] + '</b>'; }
+    function toucher(x, y) {
+      if (fini || etat.pause) return; var t = G.zone(def, x, y); if (t == null) return;
+      if (t !== def.suite[k][0]) { if (def.suite.slice(0, k).some(function (s) { return s[0] === t; })) return; var c = marque(sc, x, y, 'croix'); apres(900, function () { c.remove(); }); api.erreur(def.aides[def.suite[k][0]]); return; }
+      marque(sc, x, y, 'numero').textContent = k + 1; k++; son.note(k * 2);
+      if (k === def.suite.length) { fini = true; son.bon(); sc.classList.add('trouve'); confettis(16, 0.4, 0.5); apres(1700, api.ok); } else { demande(); consigne('Bien vu !', false); }
+    }
+    auToucher(sc, toucher); viseur(sc, 'Un dessin à regarder de près.', toucher); cote.appendChild(et); poserG(z, sc, cote); demande();
+  };
+  // clair, moyen ou foncé sur chaque face
+  MODULES.valeurs = function (def, z, api) {
+    var sc = sceneG(), cote = el('div', 'cote'), C = ['#ffe6bd', '#d08a45', '#5f3417'], N = ['Clair', 'Moyen', 'Foncé'], v = [], fini = false, F = $('.fondS', sc), l = G.lampe(def.L), n = Math.hypot(def.L[0], def.L[1]), ux = -def.L[0] / n, uy = def.L[1] / n, h, choisi = 0, pots = el('div', 'rang valeursP');
+    h = '<rect width="400" height="300" fill="#46507a"/><rect y="205" width="400" height="95" fill="#8f7a66"/>';
+    [-0.35, 0, 0.35].forEach(function (a) { var c = Math.cos(a), s = Math.sin(a), rx = ux * c - uy * s, ry = ux * s + uy * c; h += '<path d="M' + (l[0] + rx * 26) + ' ' + (l[1] + ry * 26) + 'l' + rx * 34 + ' ' + ry * 34 + '" stroke="#ffe98a" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/>'; });
+    h += '<g transform="translate(' + l[0] + ' ' + l[1] + ')">' + X.lampe + '</g>';
+    def.cubes.forEach(function (q, i) { h += '<g transform="translate(' + q[0] + ' ' + q[1] + ') scale(' + q[2] + ')">' + G.FACES.map(function (f, j) { v.push(-1); return '<path class="faceV" tabindex="0" role="button" data-i="' + (i * 3 + j) + '" d="M' + f.p.map(function (t) { return t.join(' '); }).join('L') + 'Z" fill="#f4f2fa" stroke="' + E2 + '" stroke-width="3" stroke-linejoin="round"/>'; }).join('') + '</g>'; });
+    F.innerHTML = h;
+    var faces = [].slice.call(sc.querySelectorAll('.faceV')), bV = bouton('gros vert verifier', 'Vérifier', null, function () {
+      if (fini || etat.pause) return; var faux = v.map(function (x, i) { return x !== G.valeur(def.L, i % 3); });
+      if (faux.some(Boolean)) { faces.forEach(function (f, i) { f.classList.toggle('fautif', faux[i]); }); api.erreur(def.aide); return; }
+      fini = true; son.bon(); sc.classList.add('trouve'); confettis(16, 0.4, 0.5); apres(1700, api.ok);
+    });
+    function peindre(f) { if (fini || etat.pause) return; var i = +f.dataset.i; v[i] = choisi; f.setAttribute('fill', C[choisi]); f.classList.remove('fautif'); nomme(f); son.note(4 - choisi * 2); bV.disabled = v.indexOf(-1) >= 0; }
+    function nomme(f) { var i = +f.dataset.i; f.setAttribute('aria-label', 'Face ' + { dessus: 'du dessus', gauche: 'de gauche', droite: 'de droite' }[G.FACES[i % 3].n] + ' : ' + (v[i] < 0 ? 'pas encore peinte' : N[v[i]].toLowerCase())); }
+    faces.forEach(function (f) { nomme(f); f.addEventListener('pointerup', function (ev) { if (!ev.button) peindre(f); }); f.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); peindre(f); } }); });
+    N.forEach(function (t, k) { var b = bouton('valeurB', '<i style="background:' + C[k] + '"></i>' + t, null, function () { son.tap(); choisi = k; [].forEach.call(pots.children, function (x) { x.setAttribute('aria-pressed', x === b); }); }); b.setAttribute('aria-pressed', !k); pots.appendChild(b); });
+    bV.disabled = true; cote.appendChild(pots); cote.appendChild(bV); poserG(z, sc, cote); etat.essai = { valeurs: v };
+  };
+  // la mise au carreau : recopier un dessin, croisement par croisement
+  MODULES.carreau = function (def, z, api) {
+    var sc = sceneG('carreauS'), cote = el('div', 'cote'), mod = el('div', 'modele'), F = $('.fondS', sc), k = 0, ratees = 0, fini = false, W = def.n[0], H = def.n[1], P = def.pts;
+    function grille(xy, px, col, ex, ey) {
+      var h = '', i, j; for (i = 0; i <= W; i++) { h += '<path d="M' + xy(i, 0).join(' ') + 'L' + xy(i, H).join(' ') + '" stroke="' + col + '" stroke-width="1.8"/>'; j = xy(i, 0); h += '<text x="' + j[0] + '" y="' + (j[1] - ey) + '" font-size="' + px + '" font-weight="800" text-anchor="middle" fill="' + E2 + '">' + 'ABCDEFGHI'[i] + '</text>'; }
+      for (j = 0; j <= H; j++) { i = xy(0, j); h += '<path d="M' + i.join(' ') + 'L' + xy(W, j).join(' ') + '" stroke="' + col + '" stroke-width="1.8"/><text x="' + (i[0] - ex) + '" y="' + (i[1] + px * 0.36) + '" font-size="' + px + '" font-weight="800" text-anchor="end" fill="' + E2 + '">' + (j + 1) + '</text>'; }
+      return h;
+    }
+    function ligne(xy, l, ferme, c) { return '<path d="M' + l.map(function (q) { return xy(q[0], q[1]).join(' '); }).join('L') + (ferme ? 'Z' : '') + '" fill="' + c + '" stroke="' + E2 + '" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>'; }
+    function mxy(i, j) { return [46 + i * 40, 46 + j * 40]; }
+    function gxy(i, j) { return G.croisement(def, i, j); }
+    function dessiner() {
+      var h = grille(mxy, 20, '#9aa6c8', 20, 21) + ligne(mxy, P, true, 'rgba(244,183,43,.45)');
+      P.forEach(function (q, i) { var c = mxy(q[0], q[1]); h += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + (i === k ? 15 : 12) + '" fill="' + (i < k ? '#3aa655' : i === k ? '#e23d3d' : '#2a4fb8') + '" stroke="#fff" stroke-width="2.5"/><text x="' + c[0] + '" y="' + (c[1] + 6) + '" font-size="17" font-weight="800" text-anchor="middle" fill="#fff">' + (i + 1) + '</text>'; });
+      mod.innerHTML = X.svg(h, '0 0 ' + (66 + W * 40) + ' ' + (66 + H * 40));
+      h = '<rect width="400" height="300" fill="#fffdf6"/>' + grille(gxy, 15, '#9aa6c8', 9, 9);
+      if (ratees > 1 && !fini) h += '<path d="M' + gxy(P[k][0], 0).join(' ') + 'L' + gxy(P[k][0], H).join(' ') + 'M' + gxy(0, P[k][1]).join(' ') + 'L' + gxy(W, P[k][1]).join(' ') + '" stroke="#f58a1f" stroke-width="5" opacity=".75"/>';
+      if (k) h += ligne(gxy, P.slice(0, k), fini, fini ? '#f4b72b' : 'none');
+      P.slice(0, k).forEach(function (q) { var c = gxy(q[0], q[1]); h += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="6" fill="#3aa655" stroke="#fff" stroke-width="2"/>'; });
+      F.innerHTML = h;
+    }
+    function toucher(x, y) {
+      if (fini || etat.pause) return; var m = null, i, j, c, d;
+      for (i = 0; i <= W; i++) for (j = 0; j <= H; j++) { c = gxy(i, j); d = Math.hypot(c[0] - x, c[1] - y); if (!m || d < m.d) m = { d: d, i: i, j: j, c: c }; }
+      if (m.d > 30) return;
+      if (m.i === P[k][0] && m.j === P[k][1]) { k++; ratees = 0; son.note(k); if (k === P.length) { fini = true; son.bon(); sc.classList.add('trouve'); consigne('C’est ' + def.nom + ' !', false); confettis(16, 0.4, 0.5); apres(1900, api.ok); } dessiner(); return; }
+      ratees++; dessiner(); var x0 = marque(sc, m.c[0], m.c[1], 'croix'); apres(900, function () { x0.remove(); }); api.erreur(def.aide);
+    }
+    auToucher(sc, toucher); viseur(sc, 'La grande grille.', toucher); cote.appendChild(mod); poserG(z, sc, cote); dessiner();
   };
 
   // ---------- la galerie ----------
@@ -820,7 +939,8 @@
   ['#minaAccueil', '#minaBulle', '#minaFin'].forEach(function (s) { $(s).innerHTML = X.mina(); });
   $('[data-icone="4"]').innerHTML = X.svg('<rect width="100" height="100" fill="#cfeaf7"/>' + [[30, 34, '#e23d3d'], [52, 26, '#f58a1f'], [70, 40, '#ffd92e'], [40, 52, '#3aa655'], [60, 58, '#e23d3d'], [26, 60, '#ffd92e'], [74, 62, '#3aa655'], [48, 40, '#ffd92e']].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="8" fill="' + p[2] + '"/>'; }).join('') + '<rect x="45" y="64" width="10" height="30" fill="#8a5a36"/>', '0 0 100 100');
   $('[data-icone="7"]').innerHTML = ICONE.grille();
-  [].forEach.call(document.querySelectorAll('.badge'), function (b) { b.addEventListener('click', function () { audio(); son.bon(); choisirAge(b.dataset.age); }); });
+  [].forEach.call(document.querySelectorAll('.badge'), function (b) { b.addEventListener('click', function () { audio(); son.bon(); choisirAge(serieDe(b.dataset.age)); }); });
+  $('#plusFacile').addEventListener('click', function () { audio(); son.tap(); choisirAge(etat.age === '9' ? '7' : '4'); }); $('#plusDifficile').addEventListener('click', function () { audio(); son.tap(); choisirAge(etat.age === '4' ? '7' : '9'); });
   $('#maison').addEventListener('click', function () { son.tap(); if (corps.dataset.ecran === 'atelier') ecran('accueil'); else atelier(); });
   $('#suite').addEventListener('click', suivant);
   ['#redire', '#reecouter'].forEach(function (s) { $(s).addEventListener('click', function () { audio(); parler(etat.dit); }); });

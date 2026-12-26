@@ -292,6 +292,25 @@ h1 span { display: block; font-size: 4.6rem; color: var(--rouge); }
 .t-mondrian .regles { gap: .6rem; } .t-mondrian .regles li { font-size: 2rem; padding: .5rem 1.2rem; }
 .t-mondrian .gros:not(.pret) { background: #cfc8b8; box-shadow: 0 .6rem 0 #a59d8a; }
 
+/* ---------- la série du dessinateur (grands.js) ---------- */
+.titreA { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem 2rem; }
+.paliers { display: flex; gap: 1.2rem; }
+.palier { min-height: max(5.4rem, 44px); padding: 0 2rem; display: inline-flex; align-items: center; gap: .8rem; border-radius: 3rem; background: #fff; box-shadow: 0 .4rem 0 #d9c39a; font-weight: 800; font-size: 2.2rem; white-space: nowrap; }
+.palier svg { width: 2.8rem; height: 2.8rem; } .palier path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.planS { cursor: crosshair; touch-action: none; } .regleS { cursor: grab; } .planS:focus-visible { outline: .4rem solid var(--bleu); }
+.planS .fondS text { font-family: inherit; }
+.flecheB { width: max(7rem, 48px); height: max(7rem, 48px); border-radius: 50%; background: #fff; color: var(--bleu); box-shadow: 0 .5rem 0 #d9c39a; display: grid; place-items: center; } .flecheB svg { width: 3.6rem; height: 3.6rem; } .flecheB:active { transform: translateY(.3rem); }
+.fleches { gap: 1.2rem; } .verifier:disabled { background: #cfc8b8; box-shadow: 0 .6rem 0 #a59d8a; opacity: 1; }
+.choixG { gap: 2rem; flex-wrap: nowrap; } .choixB { width: calc(var(--L) * .42); height: calc(var(--L) * .42); border-radius: 1.8rem; overflow: hidden; border: .6rem solid #fff; background: #fff; box-shadow: 0 .8rem 0 #d9c39a; } .choixB svg { width: 100%; height: 100%; pointer-events: none; }
+.choixB.trouve { border-color: var(--vert); } .choixB.eteint { opacity: .35; } .choixB.non { animation: doute .45s; border-color: var(--rouge); }
+.marque.numero { border-radius: 50%; background: var(--vert); border: .4rem solid #fff; color: #fff; display: grid; place-items: center; font-style: normal; font-size: 2.6rem; font-weight: 800; }
+.t-pointer .etiquette b { font-size: 3rem; }
+.faceV { cursor: pointer; outline: none; } .faceV:focus-visible { stroke: var(--or); stroke-width: 7; } .faceV.fautif { stroke: var(--rouge); stroke-width: 7; animation: clign .8s ease-in-out 3; }
+.valeurB { min-height: max(6.6rem, 46px); padding: .4rem 2rem .4rem .8rem; border-radius: 3.4rem; background: #fff; font-size: 2.4rem; font-weight: 800; display: inline-flex; align-items: center; gap: 1rem; box-shadow: 0 .4rem 0 #d9c39a; } .valeurB i { width: 4.6rem; height: 4.6rem; border-radius: 50%; border: .3rem solid var(--encre); }
+.valeurB[aria-pressed="true"] { box-shadow: 0 0 0 .5rem var(--encre); }
+.valeursP { gap: 1.4rem; }
+.modele { width: min(100%, 44rem); background: #fff; border-radius: 1.4rem; padding: .8rem; box-shadow: 0 .6rem 0 #d9c39a; } .modele svg { width: 100%; height: auto; max-height: 40rem; }
+
 /* ---------- les fiches et le jeu des styles ---------- */
 .cote.notice { background: #fff; border-radius: 2rem; padding: 2rem 2.4rem; box-shadow: 0 .6rem 0 #d9c39a; align-items: flex-start; justify-content: center; flex: 1; max-height: none; }
 .cote.notice h3 { font-size: 3.4rem; font-weight: 800; color: var(--rouge); line-height: 1; }
@@ -367,6 +386,8 @@ h1 span { display: block; font-size: 4.6rem; color: var(--rouge); }
   .plateau { gap: 2.4rem; }
   .loupe { width: 22rem; height: 22rem; }
   .bouleB { width: 16rem; height: 16rem; }
+  .choixG { gap: 1.2rem; } .choixB { width: calc(var(--L) * .31); height: calc(var(--L) * .31); }
+  .modele { width: 40rem; } .modele svg { max-height: 26rem; } .titreA { gap: .8rem; } .palier { min-height: 44px; }
   .cote.notice { flex: 0 1 auto; } .cote.notice p { font-size: 2.5rem; }
   .savoir .cadre.grand { width: calc(var(--L) * .86); }
   .reponse { min-height: max(7.4rem, 48px); }

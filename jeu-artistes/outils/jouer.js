@@ -189,11 +189,33 @@ async function jouerEtape(page, fautes) {
     const noms = await page.evaluate(() => { const s = window.ARTISTES_TOILE.styles, r = {}; Object.keys(s).forEach(k => { r[k] = s[k].n; }); return r; });
     for (let n = 0; n < fautes; n++) { await page.click(z + '.reponse:has(b:text-is("' + Object.keys(noms).filter(k => k !== d.style).map(k => noms[k])[n] + '"))'); await page.waitForTimeout(700); }
     await page.click(z + '.reponse:has(b:text-is("' + noms[d.style] + '"))');
+  } else if (d.type === 'regle') {
+    const b = d.bons[s.tour % d.bons.length], dep = [d.axe === 'y' ? 200 : d.depart[0], d.axe === 'x' ? 150 : d.depart[1]], but = [d.axe === 'y' ? 200 : b[0], d.axe === 'x' ? 150 : b[1]];
+    for (let n = 0; n < fautes; n++) { await page.click(z + '.verifier'); await page.waitForTimeout(700); } if (fautes) await voir(page, '9-aide-' + d.plan);
+    await glisser(page, [await pt(page, dep[0], dep[1]), await pt(page, but[0], but[1])]);
+    await page.locator(z + '.flecheB').first().click({ force: true }); await page.locator(z + '.flecheB').last().click({ force: true }); await page.click(z + '.verifier'); await page.waitForTimeout(500);
+    note(await page.locator(z + '.regleS.trouve').count() === 1, 'régler ' + d.plan + ' : la bonne place est acceptée'); await voir(page, '9-fini-' + d.plan + (d.g.quoi || ''));
+  } else if (d.type === 'choisir') {
+    for (let n = 0; n < fautes; n++) { await page.click(z + '.choixB >> nth=' + ((d.bon + 1 + n) % 3)); await page.waitForTimeout(700); } await page.click(z + '.choixB >> nth=' + d.bon);
+  } else if (d.type === 'pointer') {
+    const P = await page.evaluate(d => window.ARTISTES_DONNEES.G.points(d), d);
+    for (const [k, q] of d.suite.entries()) { if (fautes && !k) { const f = P.find(p => p.z === d.suite[1][0]), c = await pt(page, f.x, f.y); await toucher(page, c[0], c[1]); await page.waitForTimeout(1100); } const f = P.find(p => p.z === q[0]), c = await pt(page, f.x, f.y); await toucher(page, c[0], c[1]); await page.waitForTimeout(200); }
+    await voir(page, '9-fini-' + d.plan);
+  } else if (d.type === 'valeurs') {
+    const v = await page.evaluate(L => [0, 1, 2].map(i => window.ARTISTES_DONNEES.G.valeur(L, i)), d.L), n = d.cubes.length * 3;
+    const peins = async (i, c) => { await page.click(z + '.valeurB >> nth=' + c); const q = await centre(page, z + '.faceV >> nth=' + i); await toucher(page, q[0], q[1]); };
+    if (fautes) { for (let i = 0; i < n; i++) await peins(i, 1); await page.click(z + '.verifier'); await page.waitForTimeout(700); note(await page.locator(z + '.faceV.fautif').count() === n * 2 / 3, 'valeurs : les faces fausses clignotent'); }
+    for (let i = 0; i < n; i++) await peins(i, v[i % 3]); await page.click(z + '.verifier'); await voir(page, '9-fini-valeurs' + n);
+  } else if (d.type === 'carreau') {
+    const C = await page.evaluate(d => d.pts.map(p => window.ARTISTES_DONNEES.G.croisement(d, p[0], p[1])), d);
+    for (const [k, p] of C.entries()) { if (k === 1) for (let n = 0; n < fautes; n++) { const q = await pt(page, C[2][0], C[2][1]); await toucher(page, q[0], q[1]); await page.waitForTimeout(700); if (n) await voir(page, '9-aide-carreau'); } const q = await pt(page, p[0], p[1]); await toucher(page, q[0], q[1]); await page.waitForTimeout(120); }
+    await voir(page, '9-fini-carreau-' + d.grille);
   } else throw new Error('type inconnu : ' + d.type);
 }
 
 async function partie(page, age, fautes) {
-  await page.click('.badge[data-age="' + age + '"]'); await page.waitForSelector('#atelier:not([hidden])');
+  await page.click('.badge[data-age="' + (age === '9' ? '7' : age) + '"]'); await page.waitForSelector('#atelier:not([hidden])');
+  if (age === '9') { note(await page.locator('#plusDifficile:not([hidden])').count() === 1, 'la série du dessinateur est proposée après la précédente'); await page.click('#plusDifficile'); }
   await voir(page, age + 'ans-atelier');
   const n = await page.evaluate(() => window.ARTISTES_DONNEES.nombre);
   const debut = +arg('mission') ? +arg('mission') - 1 : 0;   // --mission 7 : commencer à la septième (pour chercher une panne)
@@ -221,8 +243,9 @@ async function partie(page, age, fautes) {
 // ---------- 2) l'enfant pressé, l'atelier libre et la galerie ----------
 async function enfant(nav, taille) {
   const page = await ouvrir(nav, taille);
-  for (const age of ['4', '7']) {
-    await page.click('.badge[data-age="' + age + '"]');
+  for (const age of ['4', '7', '9']) {
+    if (age === '9') { await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('jeu-artistes')); m.serie[7] = 1; localStorage.setItem('jeu-artistes', JSON.stringify(m)); }); await page.reload(); await page.waitForSelector('.badge'); }
+    await page.click('.badge[data-age="' + (age === '9' ? '7' : age) + '"]'); if (age === '9') await page.click('#plusDifficile');
     // chaque mission, avec des erreurs d'abord ; la première étape de peinture reçoit un « fini » trop tôt
     for (let i = 1; i < 8; i++) {
       await page.click('.fiche >> nth=' + i);
@@ -311,7 +334,8 @@ async function pauvre(nav) {
     console.log('— ' + taille.join('×') + (taille[0] < 1100 ? ' (au doigt)' : ' (à la souris)'));
     const page = await ouvrir(nav, taille);
     await voir(page, 'accueil');
-    for (const age of ['4', '7']) { await partie(page, age, 0); if (age === '4' && !arg('mission')) await page.click('#changer'); }
+    for (const age of (arg('serie') || '4,7,9').split(',')) { if (age === '9' && arg('serie')) { await page.evaluate(n => localStorage.setItem('jeu-artistes', '{"serie":{"7":1,"9":' + n + '}}'), +arg('n') || 0); await page.reload(); await page.waitForSelector('.badge'); } await partie(page, age, arg('fautes') ? 2 : 0); if (age !== '9' && !arg('mission')) await page.click('#changer'); }
+    if (arg('serie')) { await page.context().close(); continue; }      // --serie 9 [--n 2] [--fautes 1] : cette série seule
     if (arg('mission')) { await page.context().close(); continue; }
     note(await page.locator('#paquet:not([hidden])').count() === 1, 'fin : le paquet de cartes est offert');
     await page.click('#voirGalerie'); await voir(page, 'galerie-pleine');
@@ -320,6 +344,7 @@ async function pauvre(nav) {
     await page.context().close();
   }
   console.log('— l’enfant pressé, l’atelier libre, la galerie');
+  if (arg('serie')) { await nav.close(); console.log(soucis + ' souci(s) sur ' + controles); process.exit(soucis ? 1 : 0); }
   await enfant(nav, [1024, 768]); if (!arg('taille')) await enfant(nav, [390, 844]);
   console.log('— l’appareil pauvre');
   await pauvre(nav);
