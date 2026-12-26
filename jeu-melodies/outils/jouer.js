@@ -9,7 +9,7 @@
 //   --pannes       le reste : mémoire abîmée, sans paquet.js, sons, glisser, atelier, tiroirs, écran qui tourne, moins de mouvement
 // Lance son propre serveur sur un port libre. Code de sortie 1 au moindre échec.
 'use strict';
-var http = require('http'), fs = require('fs'), path = require('path'), chromium = require('playwright').chromium, M = require('../donnees.js');
+var http = require('http'), fs = require('fs'), path = require('path'), chromium = require('playwright').chromium, M = require('../grands.js');
 var ARG = process.argv.slice(2);
 function option(nom) { var i = ARG.indexOf('--' + nom); return i < 0 ? null : (ARG[i + 1] && ARG[i + 1].slice(0, 2) !== '--' ? ARG[i + 1] : true); }
 var RACINE = path.resolve(__dirname, '..', '..'), CAPTURES = option('captures'), CLAVIER = !!option('clavier'), LENT = !!option('lent'), F = LENT ? 14 : 1, OREILLE = !!option('oreille'), GRAINE = option('graine') || '1', MIN = 44;
@@ -112,7 +112,7 @@ async function jouer(S, age, id, ou) {
       }
       if (d.rythme) { for (z = 0; z < d.fois; z++) { e = await etat(S); if (e.bloque || e.i !== i) break; await agir(S, d.bon[0], la); await pause(d.rythme); } continue; }
       for (z = 0; z < d.bon.length; z++) { if (!await agir(S, d.bon[z], la)) return; await pause(20); e = await etat(S); if (e.i !== i || e.ecran !== 'jeu') break; }
-      if (garde === 3) await verifier(S, la + ' en route');
+      if (garde === 3) { await pause(400); await verifier(S, la + ' en route'); }      // la bulle qui arrive est posée
     }
     ok(garde < 60, la + ' : manche sans fin');
   }
@@ -132,14 +132,14 @@ async function atelier(S, age, ou) {
   ok(await S.page.locator('.col .b').count() === 6, ou + ' : six bulles attendues'); await verifier(S, ou + ' six bulles'); await photo(S, ou + ' bulles');
   for (k = 0; k < 5; k++) await agir(S, '[data-o="timbre"][data-v="' + k + '"]', ou);
   await agir(S, '[data-o="tempo"][data-v="2"]', ou); await agir(S, '[data-o="accomp"][data-v="3"]', ou);
-  if (age === 7) { await agir(S, '[data-o="part"][data-v="1"]', ou); await agir(S, '#de', ou); for (k = 0; k < 5; k++) await agir(S, '[data-o="plus"]', ou); var pl = await S.page.locator('.plan-a').textContent(); ok(pl.indexOf('ABBBBB') >= 0, ou + ' : le plan devrait être ABBBBB, on lit ' + pl); await verifier(S, ou + ' plan de six'); await photo(S, ou + ' plan'); await agir(S, '[data-o="oter"][data-v="2"]', ou); await agir(S, '[data-o="gamme"]', ou); await verifier(S, ou + ' sept notes'); }
-  if (age === 7) {                         // après l'écoute de toute la chanson (A d'abord), on doit retrouver la partie B
+  if (age !== 4) { await agir(S, '[data-o="part"][data-v="1"]', ou); await agir(S, '#de', ou); for (k = 0; k < 5; k++) await agir(S, '[data-o="plus"]', ou); var pl = await S.page.locator('.plan-a').textContent(); ok(pl.indexOf('ABBBBB') >= 0, ou + ' : le plan devrait être ABBBBB, on lit ' + pl); await verifier(S, ou + ' plan de six'); await photo(S, ou + ' plan'); await agir(S, '[data-o="oter"][data-v="2"]', ou); await agir(S, '[data-o="gamme"]', ou); await verifier(S, ou + ' sept notes'); }
+  if (age !== 4) {                         // après l'écoute de toute la chanson (A d'abord), on doit retrouver la partie B
     await agir(S, '#jouer', ou); await pause(100); await agir(S, '#jouer', ou);
     ok(await S.page.locator('.ruban-a.pB').count() === 1 && await S.page.locator('[data-o="part"][data-v="1"].choisie').count() === 1, ou + ' : l’écoute a changé la partie choisie');
   }
   await agir(S, '#jouer', ou); await pause(100); await agir(S, '#gomme', ou); await agir(S, '#gomme', ou); ok(await S.page.locator('.col .b').count() > 3, ou + ' : la gomme ne rend pas la mélodie');
   await agir(S, '#garder', ou); await pause(250);
-  if (age === 7) { var e = await etat(S); ok(e.ecran === 'fete', ou + ' : garder un air ne donne pas la pièce'); await verifier(S, ou + ' fête'); await agir(S, '#encore', ou); await pause(80); }
+  if (age !== 4) { var e = await etat(S); ok(e.ecran === 'fete', ou + ' : garder un air ne donne pas la pièce'); await verifier(S, ou + ' fête'); await agir(S, '#encore', ou); await pause(80); }
   await agir(S, '#tiroirs', ou); await pause(60); await verifier(S, ou + ' tiroirs'); await photo(S, ou + ' tiroirs'); ok(await S.page.locator('[data-o="ouvrir"]').count() === 1, ou + ' : l’air gardé n’est pas dans le tiroir');
   await agir(S, '[data-o="ouvrir"]', ou); await pause(60); await agir(S, '#dedans', ou); await pause(120); await agir(S, '#maison', ou); await pause(80); ok(await S.page.locator('[data-air="moi"]').count() === 1, ou + ' : mon air n’est pas dans la boîte'); await verifier(S, ou + ' établi'); await agir(S, '[data-air="moi"]', ou); await pause(60); await photo(S, ou + ' etabli');
   while (S.err.length) ok(false, ou + ' : ' + S.err.shift());
@@ -203,15 +203,16 @@ var PANNES = {
 };
 function jouerRetour(S, ou) { return jouer(S, 4, 'bulles', ou); }
 
+function grand() { try { if (!localStorage.getItem('joueurs-v1')) localStorage.setItem('joueurs-v1', JSON.stringify({ actif: 'essai1', liste: [{ id: 'essai1', nom: 'Essai', perso: 'chat', couleur: '#e2543b', age: '12' }] })); } catch (e) { /* rien */ } }
 async function enFile(l, n) { var k = 0; async function un() { while (k < l.length) { var f = l[k++]; try { await f(); } catch (e) { ok(false, 'panne du robot : ' + e.message.split('\n')[0]); } } } var p = []; for (var i = 0; i < n; i++) p.push(un()); await Promise.all(p); }
 (async function () {
   var debut = Date.now(), s = await servir(), l = [], pt = /^(\d+)\/(\d+)$/.exec(option('partie') || '1/1'); if (CAPTURES) fs.mkdirSync(CAPTURES, { recursive: true });
   nav = await chromium.launch({ args: ['--autoplay-policy=user-gesture-required'] });
   if (option('pannes')) Object.keys(PANNES).forEach(function (n) { l.push(function () { return PANNES[n](n); }); });
-  else TAILLES.forEach(function (t) { [4, 7].forEach(function (a) {
+  else TAILLES.forEach(function (t) { [4, 7, 9].forEach(function (a) {
     if (option('age') && +option('age') !== a) return;
     M.ACTIVITES[a].forEach(function (x) { if (option('seul') && option('seul') !== x.id) return; if (OREILLE && !x.oreille) return;
-      l.push(async function () { var S = await ouvrir({ taille: t, lent: LENT, memo: OREILLE ? '{"aveugle":true}' : '{}' }), ou = t[0] + 'x' + t[1] + ' ' + a + ' ans ' + x.id; await verifier(S, ou + ' accueil'); await agir(S, '#age' + a, ou); await pause(40); await verifier(S, ou + ' établi'); await jouer(S, a, x.id, ou); await S.ctx.close(); });
+      l.push(async function () { var S = await ouvrir({ taille: t, lent: LENT, memo: OREILLE ? '{"aveugle":true}' : '{}', avant: a === 9 ? grand : null }), ou = t[0] + 'x' + t[1] + ' ' + a + ' ans ' + x.id; await verifier(S, ou + ' accueil'); await agir(S, '#age' + (a === 9 ? 7 : a), ou); await pause(40); if (a === 9) ok(await S.page.evaluate(function () { return document.body.dataset.serie; }) === '9', ou + ' : la porte devrait ouvrir la série la plus difficile'); await verifier(S, ou + ' établi'); await jouer(S, a, x.id, ou); await S.ctx.close(); });
     });
   }); });
   l = l.filter(function (_, i) { return i % +pt[2] === +pt[1] - 1; });

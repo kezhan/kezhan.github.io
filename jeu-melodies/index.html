@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La boîte à mélodies</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Une vieille boîte à musique s’est tue. Avec Picot le hérisson horloger, on la répare à l’oreille : aigu ou grave, fort ou doux, monter ou descendre à 4 ans ; rejouer, répondre, accompagner et composer à 7 ans. Et un atelier libre pour inventer ses mélodies.">
+<meta name="description" content="Une vieille boîte à musique s’est tue. Avec Picot le hérisson horloger, on la répare à l’oreille : aigu ou grave, fort ou doux, monter ou descendre ; rejouer, répondre, accompagner et composer ; puis intervalles, accords majeurs et mineurs, dictée. Et un atelier libre pour inventer ses mélodies.">
 <meta name="theme-color" content="#2a6069">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,7 +47,9 @@
       <button type="button" class="boite" id="laBoite" aria-label="Faire jouer la boîte à musique"></button>
       <div class="sous"><p id="grade"></p><div id="airs"></div></div>
     </div>
-    <div id="liste"></div>
+    <div class="cote-l"><div id="liste"></div>
+    <div class="paliers"><button type="button" class="palier" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg><span>Plus facile</span></button>
+    <button type="button" class="palier" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg><span>Plus difficile</span></button></div></div>
   </section>
 
   <section id="jeu" hidden>
@@ -64,6 +66,7 @@
 
 <script src="../cartes/paquet.js"></script>
 <script src="donnees.js"></script>
+<script src="grands.js"></script>
 <script src="sons.js"></script>
 <script src="dessins.js"></script>
 <script src="jeu.js"></script>

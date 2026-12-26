@@ -250,3 +250,12 @@ body[data-age="7"] #liste { grid-template-columns: repeat(4, 1fr); }
 .non { animation: non .4s; } @keyframes non { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } } .b.non { animation: chante .3s; }
 .eclat { position: fixed; z-index: 60; width: 14px; height: 14px; margin: -7px; border-radius: 50%; pointer-events: none; animation: eclat .85s ease-out forwards; } .eclat.carre { border-radius: 3px; } @keyframes eclat { to { transform: translate(var(--dx), var(--dy)) rotate(200deg) scale(.3); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* changer de niveau, et la série la plus difficile (grands.js) ; « .palier » est déjà l'escalier des petits, d'où « .paliers .palier » */
+.cote-l { flex: 1 1 0; min-width: 0; min-height: 0; max-width: 860px; display: flex; flex-direction: column; } .cote-l #liste { flex: 1 1 0; min-height: 0; max-width: none; width: 100%; }
+.paliers { flex: none; display: flex; justify-content: center; gap: 10px; padding: 4px 0 2px; position: relative; z-index: 2; }
+.paliers .palier { flex: none; min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; gap: 6px; border-radius: 22px; background: var(--creme); box-shadow: 0 4px 0 var(--bois2); font-weight: 800; font-size: 16px; white-space: nowrap; }
+.paliers .palier[hidden] { display: none; } .paliers svg { width: 22px; height: 22px; } .paliers path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@media (orientation: portrait) { .cote-l { width: 100%; } }
+@media (max-width: 560px) { .bulles.n8 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 14px; } .bulles.n8 .bul { width: 52px; } }
+@media (orientation: landscape) and (max-height: 540px) { .bulles.n4 .bul, .bulles.n8 .bul { width: 50px; } .bulles.n8 { width: 240px; } .bulles.n4 { width: 130px; } }

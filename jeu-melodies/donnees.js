@@ -107,7 +107,7 @@ M.marche = marche;
 
 /* ───────────── les manches ─────────────
    t : le moteur (voir jeu.js) ; dit : la consigne (dite à voix haute) ; apres : ce qu'on dit quand c'est gagné ; aide : après une erreur */
-var G = {};
+var G = M.G = {};
 
 /* ── 4 ans ── */
 G.aigu = function (r) {
@@ -223,6 +223,7 @@ M.bouge = function (r, air, g, min, max) {
     if (i === 0) return;
     g.forEach(function (m) { var e = Math.abs(m - n.m); if (e >= min && e <= max && (!air[i - 1] || air[i - 1].m !== m) && (!air[i + 1] || air[i + 1].m !== m)) essais.push([i, m]); });
   });
+  if (!essais.length) return null;
   var c = un(r, essais), b = air.map(function (n, i) { return { m: i === c[0] ? c[1] : n.m, d: n.d }; });
   return { i: c[0], air: b };
 };
@@ -352,11 +353,11 @@ M.airVide = function (age) { var v = []; for (var i = 0; i < M.PAS; i++) v.push(
 M.airPropre = function (x, age) {             // relit un air gardé : tout ce qui est abîmé est remplacé, rien ne casse
   var v = M.airVide(age), n;
   if (!x || typeof x !== 'object') return null;
-  if (M.GAMMES.hasOwnProperty(x.gamme) && age === 7) v.gamme = x.gamme;
+  if (M.GAMMES.hasOwnProperty(x.gamme) && age !== 4) v.gamme = x.gamme;
   n = M.GAMMES[v.gamme].notes.length;
   if (!Array.isArray(x.parts)) return null;
   v.parts = v.parts.map(function (p, k) { return p.map(function (_, i) { var y = x.parts[k] && x.parts[k][i]; return y === Math.floor(y) && y >= 0 && y < n ? y : -1; }); });
-  if (age === 7 && Array.isArray(x.ordre)) { v.ordre = x.ordre.filter(function (o) { return o === 0 || o === 1 || o === 2; }).slice(0, 6); if (!v.ordre.length) v.ordre = [0]; }
+  if (age !== 4 && Array.isArray(x.ordre)) { v.ordre = x.ordre.filter(function (o) { return o === 0 || o === 1 || o === 2; }).slice(0, 6); if (!v.ordre.length) v.ordre = [0]; }
   if (M.TIMBRES.indexOf(x.timbre) >= 0) v.timbre = x.timbre;
   if (x.tempo === 0 || x.tempo === 1 || x.tempo === 2) v.tempo = x.tempo;
   if (M.ACCOMP.hasOwnProperty(x.accomp)) v.accomp = x.accomp;
