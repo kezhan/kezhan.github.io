@@ -286,7 +286,7 @@ button.puce { box-shadow: 0 3px 0 var(--encre); } button.puce:active { transform
   #outils { gap: 4px; } #nomMelange small { display: none; }
   .gros, .rond { min-height: 44px; border-width: 3px; box-shadow: 0 3px 0 var(--encre); font-size: 14px; border-radius: 16px; } .rond { width: 44px; }
   .puce { border-width: 2px; } .puce b, .puce i { font-size: 17px; } .pastille { width: 22px; height: 22px; }
-  #accueil, #fin { padding: 46px 4vw 6px; }
+  #accueil, #fin { padding: 46px 4vw 6px; } #accueil h1 { font-size: 31px; }
   .age { min-height: 84px; padding: 6px 10px; border-radius: 18px; } .age b { font-size: 40px; } .age span { font-size: 13px; } .age.atelier svg { width: 40px; height: 40px; }
   .histoire { margin-top: 4px; font-size: 15px; } .ages { margin-top: 8px; gap: 10px; }
   #suivant { width: 64px; height: 64px; margin-top: 6px; } #suivant svg { width: 34px; height: 34px; }
@@ -325,6 +325,63 @@ button.puce { box-shadow: 0 3px 0 var(--encre); } button.puce:active { transform
 }
 @media (orientation: portrait) and (min-width: 600px) {
   #palette { --pal: 78px; gap: 10px; } #palette button span { font-size: 13px; }
+}
+
+/* ───────── monter ou descendre d'une série : dans le tableau, au-dessus de Léon ; à la fin, sous les boutons ───────── */
+.paliers { position: absolute; z-index: 4; left: 0; top: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.palier { min-height: 44px; padding: 0 13px 0 9px; display: inline-flex; align-items: center; gap: 5px; border: 3px solid var(--encre); border-radius: 22px; background: #fff; font: 800 15px/1 "Baloo 2", sans-serif; white-space: nowrap; }
+.palier svg { width: 22px; height: 22px; } .palier path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#fin .paliers { position: static; flex-direction: row; flex-wrap: wrap; margin-top: 10px; }
+
+/* ───────── la série difficile : le poste des codes ───────── */
+#poste { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+#poste > svg { flex: 1 1 0; min-height: 0; width: 100%; display: block; }
+#trio { flex: 1 1 0; min-height: 0; width: 100%; } #trio svg { width: 100%; height: 100%; display: block; }
+.moniteur { filter: drop-shadow(0 6px 0 rgba(43, 33, 64, .22)); }
+#labo[data-genre="choix"], #labo[data-genre="cercle"], #labo[data-genre="fonds"], #labo[data-genre="panneaux"] { grid-template-rows: minmax(0, 1fr) 0; }
+#etagere.codes { gap: clamp(6px, 2vw, 26px); }
+.molette { position: relative; flex: 1 1 0; min-width: 0; max-width: 300px; display: flex; flex-direction: column; gap: 5px; padding: 5px 6px 7px; border: 3px solid var(--encre); border-radius: 18px; background: var(--creme); }
+.molette p { display: flex; align-items: center; gap: 5px; font: 700 clamp(14px, 2.2vh, 18px)/1 "Baloo 2", sans-serif; }
+.molette .pastille { width: 24px; height: 24px; }
+.molette output { margin-left: auto; font: 800 clamp(20px, 3.4vh, 30px)/1 "Baloo 2", sans-serif; }
+.molette > em, .barres em { display: block; height: 11px; border: 2.5px solid var(--encre); border-radius: 9px; background: #fff; overflow: hidden; }
+.molette u, .barres u { display: block; height: 100%; width: 0; transition: width .15s; }
+.molette div { display: flex; gap: 6px; }
+.molette button { flex: 1; min-width: 44px; min-height: 48px; padding: 0; border: 3px solid var(--encre); border-radius: 14px; background: var(--soleil); box-shadow: 0 3px 0 var(--encre); font: 800 28px/1 "Baloo 2", sans-serif; }
+.molette button:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--encre); } .molette button:disabled { opacity: .4; }
+.molette[data-signe]::after { content: attr(data-signe); position: absolute; left: 50%; margin-left: -14px; top: -20px; width: 28px; height: 28px; border: 3px solid var(--encre); border-radius: 50%; background: var(--corail); color: #fff; font: 800 23px/22px "Baloo 2", sans-serif; text-align: center; }
+.grille { flex: 1 1 0; min-height: 0; width: 100%; max-width: 640px; display: grid; grid-template: minmax(0, 1fr) minmax(0, 1fr) / 1fr 1fr; gap: 12px; }
+.grille.paires { flex: none; grid-template: auto / 1fr 1fr 1fr; }
+.carte { position: relative; min-width: 0; min-height: 54px; padding: 8px 12px; border: 4px solid var(--encre); border-radius: 20px; background: var(--creme); box-shadow: 0 5px 0 var(--encre); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font: 800 clamp(16px, 2.7vh, 24px)/1.1 "Baloo 2", sans-serif; }
+.carte:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--encre); } .carte:disabled { cursor: default; }
+.carte.montre { background: var(--c); } .carte.ici, .quartier.ici path { animation: ici9 .7s ease-in-out infinite alternate; } .carte.ici { outline: 6px solid var(--soleil); }
+@keyframes ici9 { to { opacity: .62; } }
+.quartier.ici path { fill: var(--soleil); }
+.barres { display: grid; gap: 5px; width: 100%; max-width: 230px; padding: 7px 9px; border-radius: 12px; background: var(--creme); }
+.barres span { display: grid; grid-template-columns: 1.1em 1fr 2.1em; align-items: center; gap: 6px; } .barres i { font-style: normal; } .barres b { text-align: right; }
+.panneau { display: block; padding: 5px 12px; border: 3px solid var(--encre); border-radius: 9px; font: 800 clamp(17px, 5vh, 44px)/1.25 "Baloo 2", sans-serif; letter-spacing: .04em; }
+.carte small { font: 700 clamp(13px, 2vh, 17px)/1.1 "Baloo 2", sans-serif; }
+#poste.gris .panneau { filter: grayscale(1); }
+.carte.range::after { content: attr(data-rang); position: absolute; right: -4px; top: -8px; width: 34px; height: 34px; border: 3px solid var(--encre); border-radius: 50%; background: var(--menthe); font: 800 20px/29px "Baloo 2", sans-serif; }
+.quartier { cursor: pointer; } .quartier path { stroke: var(--encre); stroke-width: 3; stroke-linejoin: round; transition: fill .4s; } .roue .nom { pointer-events: none; }
+.quartier:focus { outline: none; } .quartier:focus-visible path { stroke: var(--ciel); stroke-width: 6; }
+.formule .mini { padding: 4px 12px; } .formule .nu { padding: 2px 12px; }
+#labo[data-mode="code"] #nomMelange { margin-bottom: auto; }
+#indices b { color: #c2372d; }
+/* quand tout le poste sert à répondre, l'aide se pose sur le modèle, pas sur les réponses */
+#labo[data-genre="choix"] #aide, #labo[data-genre="cercle"] #aide, #labo[data-genre="fonds"] #aide, #labo[data-genre="panneaux"] #aide { grid-area: modele; align-self: end; margin: 0 12px 12px; }
+@media (max-height: 460px) {
+  .palier { font-size: 13px; padding: 0 9px 0 6px; border-width: 2.5px; } .palier svg { width: 18px; height: 18px; }
+  .molette { padding: 3px 6px 5px; gap: 3px; border-width: 2.5px; border-radius: 13px; } .molette p { font-size: 13px; } .molette output { font-size: 19px; } .molette .pastille { width: 18px; height: 18px; } .molette > em { height: 8px; } .molette button { min-height: 44px; font-size: 23px; }
+  #labo[data-genre="choix"] #cible, #labo[data-genre="cercle"] #cible, #labo[data-genre="fonds"] #cible, #labo[data-genre="panneaux"] #cible { height: 78%; }
+  .grille { gap: 8px; } .carte { min-height: 44px; padding: 4px 8px; font-size: 15px; border-width: 3px; box-shadow: 0 3px 0 var(--encre); } .barres { gap: 2px; padding: 4px 8px; } .barres em { height: 9px; } #poste { gap: 7px; } .panneau { font-size: 20px; padding: 2px 10px; }
+}
+@media (orientation: portrait) {
+  #labo[data-genre="choix"], #labo[data-genre="cercle"], #labo[data-genre="fonds"], #labo[data-genre="panneaux"] { grid-template-rows: minmax(0, .8fr) minmax(0, 1fr) 0; }
+}
+@media (orientation: portrait) and (max-width: 520px) {
+  .palier { font-size: 14px; padding: 0 10px 0 7px; } .molette { padding: 4px 4px 6px; } .molette p { gap: 3px; font-size: 14px; } .molette .pastille { width: 18px; height: 18px; } .molette output { font-size: 20px; }
+  .carte { padding: 6px; } .barres { padding: 5px 6px; } .barres span { gap: 4px; } .panneau { font-size: 19px; padding: 3px 9px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

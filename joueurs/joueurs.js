@@ -247,7 +247,7 @@
   var JEU = (/\/(jeu-[\w-]+)\/(?:index\.html)?$/.exec(location.pathname) || [])[1] || '';
   var SANS = /^(son|muet|age|prise|serie|series|fois|vu|vus|paquets|recus|jour|date|galerie|dessins|palette|tour|ou|srs|mots|record|metres|robe|libre|biblio|films|flocons|lettre|boucle|airs|boite|brouillon|songs|slot|eye|prenom|cahier|niveau|mode|parties|aveugle|lire|defis|cours|ecrit|photos|album|carnet|boule|qualite)$/;
   var SEUL = { 'labo-couleurs': 'tour', 'ecole-des-lettres': 'pages' };          // ces deux jeux n'ont qu'un endroit qui dise « c'est réussi » ; au labo, trois mélanges en font une aussi (voir trois)
-  function trois(b) { var o = b && b.ou || {}, r = {}; [4, 7].forEach(function (g) { r[g] = Math.floor((+o[g] || 0) / 3); }); return r; }
+  function trois(b) { var o = b && b.ou || {}, r = {}; [4, 7, 9].forEach(function (g) { r[g] = Math.floor((+o[g] || 0) / 3); }); return r; }
   function neuf(a, b) {        // y a-t-il dans b une réussite qui n'était pas dans a ?
     if (typeof b === 'number') return b > (typeof a === 'number' ? a : 0);
     if (b === true) return !a;
@@ -294,7 +294,7 @@
     l = sommets(b, '', {}); Object.keys(l).forEach(function (c) { if (!(k[c] >= l[c])) k[c] = l[c]; });
     tous[cle] = k; ecrire(ACQUIS + j.id, tous); return neuve;
   }
-  function pages(a, b, k) { return [4, 7].some(function (g) { var x = a && a[k] && a[k][g], y = b[k] && b[k][g]; return typeof y === 'number' ? y > (x || 0) : !!y && Object.keys(y).some(function (i) { return !(x && x[i]); }); }); }
+  function pages(a, b, k) { return [4, 7, 9].some(function (g) { var x = a && a[k] && a[k][g], y = b[k] && b[k][g]; return typeof y === 'number' ? y > (x || 0) : !!y && Object.keys(y).some(function (i) { return !(x && x[i]); }); }); }
   function suivie(cle) { return partie(cle) && !/^(cartes-|jeux-|calendrier)|-(son|muet|dessins?|feuille|journal|qualite)\b/.test(cle); }
   function progres(cle, avant, apres) {
     if (!suivie(cle)) return false;

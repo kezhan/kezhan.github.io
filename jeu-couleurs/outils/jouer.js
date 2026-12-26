@@ -2,6 +2,7 @@
 // node outils/jouer.js : joue vraiment au labo des couleurs dans un navigateur (Playwright, Chromium), comme un enfant.
 //   - les deux séries (4 et 7 ans) jusqu'au bout, deux fois, avec des erreurs, des touches en rafale, un retour à l'accueil
 //     et un rechargement en pleine mission ;
+//   - la série difficile (9), avec un joueur, six séries de suite aux 5 tailles, trois erreurs à chaque défi ;
 //   - tous les écrans aux 5 tailles : cibles tactiles d'au moins 44 px, rien de coupé, rien hors de l'écran, pas de débordement,
 //     espaces insécables de la ponctuation française ;
 //   - les pannes : mémoire du navigateur pleine ou interdite, paquet.js absent, pas de synthèse vocale, sauvegarde ancienne ou abîmée ;
@@ -377,6 +378,25 @@ async function tousLesEcrans(nav, base, t) {
   await fermer(x, 'écrans ' + t[0] + '×' + t[1]);
 }
 
+/* ───────────── 2 bis. la série difficile (9), avec un joueur : quatre séries de suite, donc toutes ses variantes, trois erreurs à chaque défi ───────────── */
+var NEUF = require('./ages.js');
+async function difficile(nav, base, t) {
+  var x = await ouvrir(nav, { taille: t, calme: true, avant: function () { if (!localStorage.getItem('joueurs-v1')) localStorage.setItem('joueurs-v1', JSON.stringify({ actif: 'essai1', liste: [{ id: 'essai1', nom: 'Essai', perso: 'chat', couleur: '#e2543b', age: '12' }] })); } }), page = x.page, vues = {};
+  await page.goto(base); await page.waitForSelector('.age[data-age="7"]'); await pause(400); await toucher(page, '.age[data-age="7"]'); await pause(300);
+  for (var tour = 0; tour < 6; tour++) {
+    for (var k = 1; k <= 10; k++) {
+      var d = await NEUF.defi(page), nom = '9-' + tour + '-' + (k < 10 ? '0' : '') + k; if (!verifie(!!d && (await lire(page)).rang === k - 1, t.join('×') + ' ' + nom + ' : défi reconnu')) { await fermer(x, 'série difficile'); return; }
+      vues[JSON.stringify(d)] = 1; await mesure(page, t, nom);
+      if (tour < 2) for (var n = 0; n < 3; n++) if (await NEUF.tromper(page, d, n)) { await pause(100); var e = await lire(page); verifie(e.aide && !e.bravo, nom + ' : une aide après l’erreur ' + (n + 1)); await mesure(page, t, nom + '-erreur' + (n + 1)); }
+      await NEUF.resoudre(page, d); await pause(150); await mesure(page, t, nom + '-bravo'); await passer(page);
+    }
+    await pause(300); var m = await memoire(page); verifie((await lire(page)).ecran === 'fin' && m.tour[9] === tour + 1 && m.ou[9] === 0, nom + ' : la fin, puis une autre série');
+    if (!tour) await mesure(page, t, '9-fin'); await toucher(page, '#rejouer'); await pause(300);
+  }
+  var total = await page.evaluate(function () { return Defis[9].reduce(function (s, d) { return s + Defis.formes(d).length; }, 0); });
+  console.log('  ' + t.join('×') + ' : ' + Object.keys(vues).length + ' défis différents joués sur ' + total); await fermer(x, 'série difficile ' + t.join('×'));
+}
+
 /* ───────────── 3. les pannes ───────────── */
 async function partieCourte(page, base, nom) {
   await page.goto(base); await page.waitForSelector('.age');
@@ -589,6 +609,8 @@ async function mesuresDeFluidite(nav, base) {
       titre('Tous les écrans aux ' + TAILLES.length + ' tailles (' + TAILLES.map(function (t) { return t.join('×'); }).join(', ') + ')');
       await Promise.all(TAILLES.map(function (t) { return tousLesEcrans(nav, base, t).catch(function (e) { verifie(false, t.join('×') + ' : le parcours s’est arrêté — ' + String(e.message).split('\n')[0]); }); }));
       console.log('  ' + Object.keys(phrases).length + ' textes différents relus (écrits ou dits)');
+      titre('La série difficile aux ' + TAILLES.length + ' tailles');
+      await Promise.all(TAILLES.map(function (t) { return difficile(nav, base, t).catch(function (e) { verifie(false, t.join('×') + ' série difficile : ' + String(e.message).split('\n')[0]); }); }));
       await pannes(nav, base);
     }
     if (PERF) await mesuresDeFluidite(nav, base);
