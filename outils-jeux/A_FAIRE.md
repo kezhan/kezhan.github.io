@@ -44,6 +44,14 @@ Une série difficile, c'est : 8 à 11 missions pour les 9-12 ans, un niveau qui 
 
 Séries difficiles déjà faites : horloge, grammaire, hasard, lecture, solfège, échecs, formes, carte au trésor, engrenages, planètes, circuits, ponts, lumière, matière, météo, microscope, santé, cuisine, métiers, potager, corps humain, aéroport, métro, moulin à mots, ferme, poste, route, internet, histoires, pixel, gardiens, forêt, olympiades, maison, émotions, pompiers, rythmes, mélodies, studio, couleurs, artistes, dessin, ludothèque, cubes, globe, fusée, corps, volcan, océan, dinosaures, Égypte, château, chantier.
 
+### P. Les programmes officiels d'abord (demande de l'auteur, 26 décembre) : passe avant tout le reste
+La règle : on ne crée plus de jeu « au hasard ». On part du texte officiel, ligne par ligne ; chaque ligne mène à une mission précise, et chaque nouvelle mission cite sa ligne (pays, texte, classe). Jamais de mémoire : une ligne qu'on n'a pas lue reste « non vérifiée ». Départ : `joueurs/programmes.js` et `outils-jeux/sources.md`, faits d'après des extraits seulement.
+- [ ] P1. Lire les textes entiers et les découper en lignes : France (cycles 1 à 3, avec les textes de 2026 : sciences au BO n° 24, histoire-géographie au BO n° 22), Luxembourg (plan d'études 2026), puis Angleterre (National Curriculum) et Chine (standards de 2022)
+- [ ] P2. Le tableau « ligne du programme → mission du site » : ce qui est couvert, à moitié, ou absent ; un vérificateur contrôle que chaque lien ouvre une vraie mission
+- [ ] P3. Une page « Programme » par pays, par classe et par matière : l'enfant ou le parent touche une ligne et joue
+- [ ] P4. Les lignes absentes, une carte par petit groupe de lignes, dans l'ordre : mathématiques, français, sciences, histoire-géographie, langues, puis le reste. À découper dès que P2 est fait
+- [ ] P5. Safari, Abeilles et Sentier (partie C) : choisir d'abord les lignes du programme, écrire la série ensuite
+
 ### A. Les jeux où l'on apprend le plus (séries difficiles)
 - [x] 26 décembre : Histoires : textes plus longs, ce qui n'est pas dit, l'ordre des causes, le sens d'un mot par la phrase
 - [x] 26 décembre : Pixel : coordonnées négatives, rotations, images codées en binaire, agrandir et réduire
