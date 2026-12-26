@@ -1,4 +1,4 @@
-/* Le ciel des savoirs : le réseau (reseau.js) dessiné en profondeur. Glisser tourne, pincer approche, toucher une étoile y vole et raconte ce qui la relie aux autres.
+/* Le ciel des savoirs : le réseau (reseau.js) dessiné en profondeur. Un doigt déplace, pincer approche l'endroit pincé, deux doigts tournent, toucher une étoile y vole et raconte ce qui la relie aux autres.
  * Deux vues du même réseau : l'univers (chaque domaine est une galaxie) et les géants (une tour qui monte dans le temps, l'enfant tout en haut).
  * Une étoile brille fort quand l'enfant y est passé : un jeu où il a des points, une idée comprise, une carte gagnée. */
 (function () {
@@ -16,7 +16,7 @@
   try { vus = (JSON.parse(localStorage.getItem('notions-v1')) || {}).vus || {}; } catch (e) { /* rien */ }
   var evo = album.evo || {}, gagnees = album.cartes || {};
   window.Notions.notions.forEach(function (n) { n.cases.forEach(function (c, i) { if (i < (evo[n.id] || 0)) vus[c.id] = 1; }); });
-  X.etoile('moi', { sorte: 'moi', nom: moi ? moi.nom : 'Toi', dit: 'Tu es ici. Chaque chose que tu apprends allume une étoile et tend un fil jusqu’à toi.', dom: -1 });
+  X.etoile('moi', { sorte: 'moi', nom: 'Moi', dit: 'Je suis ici. Chaque chose que j’apprends allume une étoile et tend un fil jusqu’à moi.', dom: -1 });
   var ids = Object.keys(T), allumees = 0, liees = 0;
   ids.forEach(function (i) { var e = T[i], k = i.slice(2); e.on = e.sorte === 'moi' || e.sorte === 'jeu' && joues[k] && joues[k].points > 0 || e.sorte === 'savoir' && !!vus[k] || !!(e.carte && gagnees[e.carte]); });
   ids.forEach(function (i) { var e = T[i]; if (e.sorte === 'domaine') e.on = V[i].some(function (v) { return T[v.vers].on; }); });
@@ -56,7 +56,7 @@
   var RAYON = { domaine: 30, jeu: 15, savoir: 9, carte: 12, gens: 19, moi: 30 };
 
   // l'œil : il regarde le point « vise », de loin « dist », tourné de « a » et penché de « b »
-  var vue = 'tout', melange = 0, melangeBut = 0, oeil = { a: 0.5, b: 0.16, dist: 3000, vise: [0, 0, 0] }, but = { dist: 1750, vise: [0, 0, 0] }, choisi = null, trajet = null, pas = 0, sale = 1, t0 = performance.now(), relie = null, cadre = [0, 0];
+  var vue = 'tout', melange = 0, melangeBut = 0, oeil = { a: 0.5, b: 0.16, dist: 3000, vise: [0, 0, 0] }, but = { dist: 1750, vise: [0, 0, 0] }, choisi = null, libre = false, trajet = null, pas = 0, sale = 1, t0 = performance.now(), relie = null, cadre = [0, 0];
   function place(i) { var p = P1[i], q = P2[i], m = melange; return m <= 0 ? p : m >= 1 ? q : [p[0] + (q[0] - p[0]) * m, p[1] + (q[1] - p[1]) * m, p[2] + (q[2] - p[2]) * m]; }
   function projeter(p) { var x = p[0] - oeil.vise[0], y = p[1] - oeil.vise[1], z = p[2] - oeil.vise[2], ca = Math.cos(oeil.a), sa = Math.sin(oeil.a), x1 = x * ca - z * sa, z1 = x * sa + z * ca, cb = Math.cos(oeil.b), sb = Math.sin(oeil.b), y2 = y * cb - z1 * sb, z2 = y * sb + z1 * cb, w = oeil.dist - z2; if (w < 40) return null; var f = Math.min(L, H * 1.5) * 1.05 / w; return [L / 2 + cadre[0] + x1 * f, H / 2 + cadre[1] - y2 * f, w, f]; }
   var fondCiel = null;
@@ -117,8 +117,8 @@
   function image1(t) {
     requestAnimationFrame(image1); if (document.hidden) return; var dt = Math.min(60, t - avant || 16); avant = t; var k = CALME ? 1 : 1 - Math.exp(-dt / 330), j;
     melange += (melangeBut - melange) * k; if (Math.abs(melangeBut - melange) < 0.002) melange = melangeBut;
-    var cible = choisi ? place(choisi) : but.vise; for (j = 0; j < 3; j++) oeil.vise[j] += (cible[j] - oeil.vise[j]) * k; oeil.dist += (but.dist - oeil.dist) * k; for (j = 0; j < 2; j++) cadre[j] += (cadreBut[j] - cadre[j]) * k;
-    if (trajet && angle !== null) { var da = Math.atan2(Math.sin(angle - oeil.a), Math.cos(angle - oeil.a)); oeil.a += da * k; if (doigts.length) angle = null; } else if (!CALME && !doigts.length) oeil.a += dt * (choisi ? 0.00006 : 0.00009);
+    var cible = choisi && !libre ? place(choisi) : but.vise; for (j = 0; j < 3; j++) oeil.vise[j] += (cible[j] - oeil.vise[j]) * k; oeil.dist += (but.dist - oeil.dist) * k; for (j = 0; j < 2; j++) cadre[j] += (cadreBut[j] - cadre[j]) * k;
+    if (trajet && angle !== null) { var da = Math.atan2(Math.sin(angle - oeil.a), Math.cos(angle - oeil.a)); oeil.a += da * k; if (doigts.length) angle = null; } else if (!CALME && !doigts.length && !libre) oeil.a += dt * (choisi ? 0.00006 : 0.00009);
     if (CALME && !sale) return; sale = 0; dessiner(t);
   }
 
@@ -138,7 +138,7 @@
     if (trajet && i0 < trajet.length - 1) { b.appendChild(bouton('Étape suivante', 'gros or', suivant)); b.appendChild(voix); b.appendChild(bouton('Arrêter', 'gros', function () { trajet = null; fiche(); })); }
     else if (trajet) { b.appendChild(bouton('Un autre voyage', 'gros or', function () { trajet = null; choisi = null; menu(true); })); b.appendChild(voix); }
     if (e.lien && (!trajet || i0 === trajet.length - 1)) { var a = el('a', { jeu: 'Jouer', savoir: 'Explorer l’idée', carte: 'Voir la carte', gens: 'Voir sa carte' }[e.sorte], 'gros' + (trajet ? '' : ' or')); a.href = e.lien; b.insertBefore(a, b.firstChild); }
-    if (!trajet) { b.appendChild(voix); b.appendChild(bouton('Relier à…', 'gros', function () { relie = choisi; choisi = null; $('#fiche').hidden = true; but.dist = distance(); cadrer(); devise('Touche une autre étoile : je cherche le chemin.'); })); b.appendChild(bouton('Fermer', 'gros', fermer)); }
+    if (!trajet) { b.appendChild(voix); b.appendChild(bouton('Relier à…', 'gros', function () { relie = choisi; choisi = null; $('#fiche').hidden = true; but.dist = distance(); cadrer(); devise('Touche une autre étoile : je cherche le chemin.'); })); b.appendChild(bouton('Fermer', 'gros', fermerFiche)); }
     z.appendChild(b);
     if (!trajet) {
       var maitres = V[choisi].filter(function (v) { return v.fil.suite && v.fil.de !== choisi; }), eleves = V[choisi].filter(function (v) { return v.fil.suite && v.fil.de === choisi; }), reste = V[choisi].filter(function (v) { return !v.fil.suite; });
@@ -150,10 +150,12 @@
   function prochaine(id, p) { var c = V[id].map(function (v) { return T[v.vers]; }).filter(function (e) { return e.sorte === 'carte' && !gagnees[e.carte]; }), n = 0; if (!c.length) return ' Tu les as toutes !'; n = +(album.dons || {})[id.slice(2)] || 0; var m = 5 * (n + 1) * (n + 2) - p; return m > 0 ? ' Encore ' + m + ' point' + (m > 1 ? 's' : '') + ', et tu gagnes « ' + c[0].nom + ' ».' : ' « ' + c[0].nom + ' » t’attend dans l’album !'; }
   function niveau(n) { var r = window.Notions.niveaux.filter(function (x) { return x[0] === n; })[0]; return r ? r[1] : ''; }
   function distance() { var r = L / H; return vue === 'geants' ? (r < 0.8 ? 640 : 900) : r < 0.8 ? 1950 : 2080; }
-  function aller(id) { relie = null; if (vue === 'geants' && T[id].sorte !== 'gens' && id !== 'moi' && !trajet) changer('tout', 1); choisi = id; but.dist = trajet ? recul() : T[id].sorte === 'domaine' ? 760 : 430; fiche(); sale = 1; try { history.replaceState(null, '', '#' + id); } catch (e) { /* tant pis */ } }
+  function aller(id) { relie = null; if (vue === 'geants' && T[id].sorte !== 'gens' && id !== 'moi' && !trajet) changer('tout', 1); choisi = id; libre = false; but.dist = trajet ? recul() : T[id].sorte === 'domaine' ? 760 : 430; fiche(); sale = 1; try { history.replaceState(null, '', '#' + id); } catch (e) { /* tant pis */ } }
   // en voyage : le fil qu'on suit se met en travers de l'écran, assez loin pour voir l'étoile d'avant et celle d'après
   function recul() { var p = P1[trajet[pas]], o = [trajet[pas - 1], trajet[pas + 1]].filter(Boolean).map(function (i) { return P1[i]; }), q = o[o.length - 1], n = Math.max.apply(null, o.map(function (k) { return Math.hypot(k[0] - p[0], k[1] - p[1], k[2] - p[2]); })); var s = trajet[pas + 1] ? 1 : -1; angle = Math.atan2(-(q[2] - p[2]) * s, (q[0] - p[0]) * s); oeil.b = 0.16; return Math.max(430, Math.min(2600, n * (L < 700 ? 3 : 3.5))); }
-  function fermer() { trajet = null; if (vue === 'geants' && choisi) but.vise = place(choisi).slice(), but.vise[0] = but.vise[2] = 0; else but.vise = [0, 0, 0]; choisi = null; but.dist = distance(); $('#fiche').hidden = true; cadrer(); devise(); try { history.replaceState(null, '', location.pathname); } catch (e) { /* tant pis */ } }
+  // fermer une fiche ne renvoie pas au centre : on reste là où on regardait
+  function fermerFiche() { liberer(); trajet = null; choisi = null; $('#fiche').hidden = true; cadrer(); devise(); try { history.replaceState(null, '', location.pathname); } catch (e) { /* tant pis */ } }
+  function fermer() { libre = false; trajet = null; if (vue === 'geants' && choisi) but.vise = place(choisi).slice(), but.vise[0] = but.vise[2] = 0; else but.vise = [0, 0, 0]; choisi = null; but.dist = distance(); $('#fiche').hidden = true; cadrer(); devise(); try { history.replaceState(null, '', location.pathname); } catch (e) { /* tant pis */ } }
   function suivant() { if (pas < trajet.length - 1) { pas++; aller(trajet[pas]); parler(X.entre(trajet[pas - 1], trajet[pas]).dit); } }
   function partir(a, b) { var c = X.chemin(a, b); if (!c.length) return; if (vue !== 'tout') changer('tout', 1); trajet = c; pas = 0; aller(a); }
   function hasard(l) { return l[Math.floor(Math.random() * l.length)]; }
@@ -166,25 +168,43 @@
     var z = $('#devise'); z.textContent = ''; if (x) { z.textContent = x; z.classList.add('vue'); return; }
     if (vue === 'geants' && !choisi && $('#menu').hidden) { z.appendChild(document.createTextNode('« Si j’ai vu plus loin, c’est en montant sur les épaules de géants. »')); z.appendChild(el('small', 'Isaac Newton, dans une lettre à Robert Hooke. L’image vient d’un maître du Moyen Âge, Bernard de Chartres.')); z.classList.add('vue'); setTimeout(function () { if (vue === 'geants' && !relie) z.classList.remove('vue'); }, 9000); } else z.classList.remove('vue');
   }
-  function changer(v, seul) { vue = v; melangeBut = v === 'geants' ? 1 : 0; document.querySelectorAll('[data-vue]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.vue === v)); }); if (seul) return; choisi = null; trajet = null; relie = null; $('#fiche').hidden = true; $('#menu').hidden = true; $('#voyager').setAttribute('aria-expanded', 'false'); but.dist = distance(); but.vise = v === 'geants' ? [0, BAS + 120, 0] : [0, 0, 0]; if (v === 'geants') { oeil.b = 0.06; monte = CALME ? 0 : performance.now() + 1500; if (CALME) but.vise = [0, P2.moi[1] - 150, 0]; } else monte = 0; cadrer(); devise(); sale = 1; }
+  function changer(v, seul) { vue = v; melangeBut = v === 'geants' ? 1 : 0; document.querySelectorAll('[data-vue]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.vue === v)); }); if (seul) return; choisi = null; libre = false; trajet = null; relie = null; $('#fiche').hidden = true; $('#menu').hidden = true; $('#voyager').setAttribute('aria-expanded', 'false'); but.dist = distance(); but.vise = v === 'geants' ? [0, BAS + 120, 0] : [0, 0, 0]; if (v === 'geants') { oeil.b = 0.06; monte = CALME ? 0 : performance.now() + 1500; if (CALME) but.vise = [0, P2.moi[1] - 150, 0]; } else monte = 0; cadrer(); devise(); sale = 1; }
   // dans la tour, on part du plus ancien et on monte, porté par chacun, jusqu'à soi
   var monte = 0; setInterval(function () { if (!monte || vue !== 'geants' || choisi || doigts.length || performance.now() < monte) return; var h = P2.moi[1] - 120; if (but.vise[1] < h) but.vise[1] = Math.min(h, but.vise[1] + 9); else monte = 0; }, 40);
 
   // les doigts
   var doigts = [], bouge = 0, ecart = 0;
   cv.addEventListener('pointerdown', function (e) { try { cv.setPointerCapture(e.pointerId); } catch (x) { /* tant pis */ } doigts.push({ id: e.pointerId, x: e.clientX, y: e.clientY }); if (doigts.length === 1) bouge = 0; else { bouge = 99; ecart = 0; } monte = 0; });
+  // un doigt déplace le ciel ; deux doigts approchent l'endroit pincé, et le font tourner
   cv.addEventListener('pointermove', function (e) {
     var d = doigts.filter(function (x) { return x.id === e.pointerId; })[0]; if (!d) return; var dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY; bouge += Math.abs(dx) + Math.abs(dy); sale = 1;
-    if (doigts.length === 2) { var n = Math.hypot(doigts[0].x - doigts[1].x, doigts[0].y - doigts[1].y); if (ecart) zoomer(ecart / n); ecart = n; return; } if (bouge < 7) return;
-    oeil.a -= dx * 0.006; if (vue === 'geants' && !choisi) { but.vise[1] = Math.max(BAS, Math.min(P2.moi[1], but.vise[1] + dy * oeil.dist / H * 1.1)); oeil.vise[1] = but.vise[1]; } else oeil.b = Math.max(-1.2, Math.min(1.2, oeil.b + dy * 0.005));
+    if (doigts.length === 2) {
+      var u = doigts[0], v = doigts[1], n = Math.hypot(u.x - v.x, u.y - v.y), cap = Math.atan2(v.y - u.y, v.x - u.x); if (ecart) { var tour = Math.atan2(Math.sin(cap - tourne), Math.cos(cap - tourne)); oeil.a -= dx * 0.0025 + tour * 0.8; if (vue !== 'geants') oeil.b = Math.max(-1.2, Math.min(1.2, oeil.b + dy * 0.0025)); zoomer(ecart / n, (u.x + v.x) / 2, (u.y + v.y) / 2, 1); } ecart = n; tourne = cap; return;
+    }
+    if (doigts.length > 2 || bouge < 7) return;
+    if (e.shiftKey || e.buttons === 2) { oeil.a -= dx * 0.006; oeil.b = Math.max(-1.2, Math.min(1.2, oeil.b + dy * 0.005)); return; }
+    var f = Math.min(L, H * 1.5) * 1.05 / oeil.dist; deplacer(-dx / f, dy / f);
   });
+  var tourne = 0; cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  // on quitte l'étoile suivie : le regard devient libre et reste où on le met
+  function liberer() { if (!libre) { but.vise = oeil.vise.slice(); libre = true; } angle = null; monte = 0; }
+  function bornes(v) { if (vue === 'geants') { v[0] = Math.max(-500, Math.min(500, v[0])); v[2] = Math.max(-500, Math.min(500, v[2])); v[1] = Math.max(BAS, Math.min(P2.moi[1], v[1])); } else { var n = Math.hypot(v[0], v[1], v[2]); if (n > 1500) for (var j = 0; j < 3; j++) v[j] *= 1500 / n; } }
+  function decale(v, x, y) { var ca = Math.cos(oeil.a), sa = Math.sin(oeil.a), cb = Math.cos(oeil.b), sb = Math.sin(oeil.b); v[0] += x * ca - y * sa * sb; v[1] += y * cb; v[2] += -x * sa - y * ca * sb; }
+  function deplacer(x, y) { liberer(); decale(but.vise, x, y); bornes(but.vise); oeil.vise = but.vise.slice(); sale = 1; }
   function lache(e) { var seul = doigts.length === 1; doigts = doigts.filter(function (x) { return x.id !== e.pointerId; }); ecart = 0; if (e.type === 'pointerup' && seul && bouge < 9) toucher(e.clientX, e.clientY); }
   cv.addEventListener('pointerup', lache); cv.addEventListener('pointercancel', lache);
-  function zoomer(k) { but.dist = Math.max(180, Math.min(3600, but.dist * k)); sale = 1; }
-  cv.addEventListener('wheel', function (e) { e.preventDefault(); zoomer(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+  // approcher un endroit : l'étoile la plus proche du doigt (ou le point du ciel) reste sous le doigt pendant que tout grandit
+  function zoomer(k, x, y, net) {
+    var d0 = but.dist; but.dist = Math.max(120, Math.min(3600, d0 * k)); k = but.dist / d0; sale = 1; if (net) oeil.dist = but.dist; if (x === undefined || k === 1) return; liberer();
+    var m = null, q = 110, j; if (k < 1) ecran.forEach(function (e) { var n = Math.hypot(e[1] - x, e[2] - y); if (n < q) { q = n; m = e[0]; } });
+    if (m) { var p = place(m); for (j = 0; j < 3; j++) but.vise[j] += (p[j] - but.vise[j]) * (1 - k); } else { var f = Math.min(L, H * 1.5) * 1.05 / d0; decale(but.vise, (x - L / 2 - cadre[0]) / f * (1 - k), -(y - H / 2 - cadre[1]) / f * (1 - k)); }
+    bornes(but.vise); if (net) oeil.vise = but.vise.slice();
+  }
+  $('#plus').addEventListener('click', function () { zoomer(0.6); }); $('#moins').addEventListener('click', function () { zoomer(1.7); }); $('#entier').addEventListener('click', function () { if (vue === 'geants') changer('geants'); else { fermer(); oeil.b = 0.16; } }); $('#chezmoi').addEventListener('click', function () { if (!$('#menu').hidden) menu(false); trajet = null; aller('moi'); });
+  cv.addEventListener('wheel', function (e) { e.preventDefault(); zoomer(Math.exp(Math.max(-120, Math.min(120, e.deltaY)) * 0.002), e.clientX, e.clientY); }, { passive: false });
   function toucher(x, y) {
     var m = null, q = 1e9; ecran.forEach(function (e) { var d = Math.hypot(e[1] - x, e[2] - y) - e[3]; if (d < 20 && d + e[4] * 0.004 < q) { q = d + e[4] * 0.004; m = e[0]; } });
-    if (!m) { if (!$('#menu').hidden) menu(false); else if (choisi && !trajet) fermer(); else if (relie) { relie = null; devise(); } return; }
+    if (!m) { if (!$('#menu').hidden) menu(false); else if (choisi && !trajet) fermerFiche(); else if (relie) { relie = null; devise(); } return; }
     if (relie && m !== relie) { var a = relie; relie = null; if (m === 'moi') { aller(m); return; } partir(a === 'moi' ? hasard(V.moi).vers : a, m); return; } if (trajet && trajet.indexOf(m) < 0) trajet = null; else if (trajet) pas = Math.max(pas, trajet.indexOf(m)); aller(m);
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (!$('#menu').hidden) menu(false); else fermer(); } else if (e.target === document.body && e.key === 'ArrowLeft') { oeil.a -= 0.15; sale = 1; } else if (e.target === document.body && e.key === 'ArrowRight') { oeil.a += 0.15; sale = 1; } });

@@ -1,16 +1,19 @@
 // Le combat : une équipe de cartes contre celle du robot, en plusieurs manches (Kezhan, 24/12/2026 : « tu dois faire
 // plusieurs rounds, avec des attaques [...] y a des attaques et défense, et PV, etc. à chaque fois, tu poses des questions »).
-//   1. J'attaque : attaque rapide, attaque de la carte, ou super attaque (chargée par deux bonnes réponses). Une
-//      question ; juste, le coup porte : l'attaque de ma carte moins la défense de l'autre. Faux, il rate.
-//   2. Le robot attaque : une question pour se défendre ; juste, je n'en prends que la moitié, moins ma défense.
+// Et chaque coup apprend quelque chose (l'auteur, 27/12/2026 : « à la fois ludique, mais aussi une vraie utilité pour l'apprentissage ») :
+//   1. J'attaque : l'attaque rapide, une question à mon niveau ; l'attaque de la carte, ce que je sais d'elle ; la super attaque, chargée par
+//      deux bonnes réponses. Une erreur est expliquée, puis revient au tour suivant : c'est la revanche, qui frappe plus fort.
+//   2. Le robot attaque en affirmant quelque chose, souvent faux : je trouve son erreur et je la corrige ; juste, je n'en prends que la moitié.
+//      À la fin, un bilan ; même battu, on gagne son paquet en réparant ses erreurs.
 //   3. À zéro PV, la carte est K.O. et la suivante entre. Le premier qui n'a plus de carte a perdu.
 //   4. Les pouvoirs et les outils servent une fois, si leur calcul est juste (pas pour le petit).
 (function () {
   'use strict';
-  const A = window.Album, zone = A.un('.jeu'), SUPER = 2;
-  const COUPS = { rapide: { f: 0.7, nom: 'Attaque rapide', mecanique: 'rapide' }, forte: { f: 1, mecanique: 'massive' }, super: { f: 1.5, nom: 'Super attaque', mecanique: 'massive' } };
+  const A = window.Album, zone = A.un('.jeu'), SUPER = 2, REPARER = 5;
+  const COUPS = { rapide: { f: 0.7, nom: 'Attaque rapide', mecanique: 'rapide' }, forte: { f: 1, mecanique: 'massive' }, super: { f: 1.5, nom: 'Super attaque', mecanique: 'massive' }, revanche: { f: 1.2, nom: 'Revanche' } };
   // une famille en bat une autre, pour une raison vraie
   const FORT = { eau: ['feu', "L'eau éteint le feu"], feu: ['vivant', 'Le feu brûle le bois'], terre: ['electrique', "La terre absorbe l'électricité"], electrique: ['eau', "L'eau du robinet conduit l'électricité"], savants: ['invisible', "Les savants révèlent l'invisible"], vivant: ['terre', 'Les racines percent la terre'] };
+  let bilan = [], erreurs = [], dejaPosees = [], tour = 0;
   let partie = 0, choisies = [], page = 0, moi, lui, atouts, charge;
 
   const taille = () => A.age() === '4' ? 2 : 3;
@@ -90,12 +93,76 @@
     return new Promise(ok => {
       const pret = charge >= SUPER, c = moi.actif.c;
       const bouton = (cle, nom, ic) => '<button type="button" class="coup-' + cle + '" data-coup="' + cle + '"' + (cle === 'super' && !pret ? ' disabled' : '') + '><span>' + ic + ' ' + A.echappe(nom) + '</span><small>' +
-        (cle === 'super' && !pret ? 'Encore ' + (SUPER - charge) + ' bonne' + (SUPER - charge > 1 ? 's réponses' : ' réponse') : '−' + A.nombre(degats(moi.actif, lui.actif, COUPS[cle].f)) + ' PV, ' + Savoir.MATIERES[m[cle]].icone + ' ' + Savoir.MATIERES[m[cle]].nom) + '</small></button>';
+        (cle === 'super' && !pret ? 'Encore ' + (SUPER - charge) + ' bonne' + (SUPER - charge > 1 ? 's réponses' : ' réponse') : '−' + A.nombre(degats(moi.actif, lui.actif, COUPS[cle].f)) + ' PV, ' + (cle === 'forte' && A.age() !== '4' ? '🃏 Ce que tu sais des cartes' : cle === 'revanche' ? 'ce que tu as raté tout à l’heure' : Savoir.MATIERES[m[cle]].icone + ' ' + Savoir.MATIERES[m[cle]].nom)) + '</small></button>';
       const av = avantage(moi.actif, lui.actif);
-      p.innerHTML = '<div class="coups"><h2>À toi d’attaquer</h2>' + (av ? '<p class="avantage">' + A.echappe(av) + ' : tu frappes plus fort !</p>' : '') + bouton('rapide', 'Attaque rapide', '⚡') + bouton('forte', c.attaque, '⚔️') + bouton('super', 'Super attaque', '🌟') +
+      p.innerHTML = '<div class="coups"><h2>À toi d’attaquer</h2>' + (av ? '<p class="avantage">' + A.echappe(av) + ' : tu frappes plus fort !</p>' : '') + (erreurs.some(x => x.tour < tour) ? bouton('revanche', 'Revanche', '🔁') : bouton('rapide', 'Attaque rapide', '⚡')) + bouton('forte', c.attaque, '⚔️') + bouton('super', 'Super attaque', '🌟') +
         (atouts.length ? '<div class="main">' + atouts.map((x, k) => '<button type="button" data-atout="' + k + '"><b>' + A.echappe(x.nom) + '</b><small>' + A.echappe(A.effet(x)) + '</small></button>').join('') + '</div>' : '') + '</div>';
       p.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; p.onclick = null; ok(b.dataset.coup ? { coup: b.dataset.coup, matiere: m[b.dataset.coup] } : { atout: +b.dataset.atout }); };
     });
+  }
+  // ---- ce que l'enfant travaille : chaque réponse est notée pour le bilan, chaque erreur revient
+  function retenir(titre, juste, refaire) {
+    if (titre && !bilan.some(b => b.titre === titre)) bilan.push({ titre, juste }); else if (!juste) bilan.forEach(b => { if (b.titre === titre) b.juste = false; });
+    if (!juste) erreurs.push({ titre, refaire, tour });
+  }
+  const notion = q => (notionDe(q.notion) || {}).titre || '';
+  // la même idée avec d'autres nombres quand c'est un calcul, la même question sinon
+  const autrement = q => { const n = notionDe(q.notion), x = n && n.generateur ? questionPour(n, 'massive') : null; return x && !estVraiFaux(x) ? x : q; };
+  async function moteur(p, q, o) {
+    const r = await Question.poser(p, q, o);
+    retenir(notion(q), r.juste, z => Question.poser(z, autrement(q), { titre: 'Revanche', mecanique: 'massive', choisie: true }));
+    return r;
+  }
+  // une question écrite ici : { titre, texte, bonne, fausses, apres }. Après une erreur, on lit pourquoi avant de continuer.
+  function demander(p, o) {
+    return new Promise(ok => {
+      const l = A.melange([o.bonne].concat(o.fausses));
+      p.innerHTML = '<div class="q-boite"><div class="q-ligne"><span class="q-titre">' + A.echappe(o.titre) + '</span><button type="button" class="rond ecoute" aria-label="Écouter la question">🔊</button></div><p class="q-enonce">' + A.echappe(o.texte) + '</p><div class="q-reponses n' + l.length + '">' +
+        l.map((x, k) => '<button type="button" class="q-rep" data-k="' + k + '"' + (x === o.bonne ? ' data-ok="1"' : '') + '><span class="q-mot' + (l.some(y => y.length > 9) ? ' phrase' : '') + '">' + A.echappe(x) + '</span></button>').join('') + '</div><div class="q-apres"></div></div>';
+      Question.enCours = o;
+      p.onclick = e => {
+        if (e.target.closest('.ecoute')) return A.dire(o.texte + ' ' + l.join(', ou ') + ' ?');
+        const b = e.target.closest('.q-rep'); if (!b || b.disabled) return;
+        const juste = !!b.dataset.ok; A.son(juste); if (juste) Joueurs.points(2);
+        A.tous('.q-rep', p).forEach(x => { x.disabled = true; if (x.dataset.ok) x.classList.add('juste'); else if (x === b) x.classList.add('faux'); });
+        const fin = () => { p.onclick = null; if (window.speechSynthesis) speechSynthesis.cancel(); ok({ juste }); };
+        A.un('.q-apres', p).innerHTML = '<p><b' + (juste ? '>Oui ! ' : ' class="non">Pas tout à fait. ') + '</b>' + A.echappe(o.apres || '') + '</p><button type="button" class="gros suite">Suite</button>'; A.un('.suite', p).onclick = fin;
+      };
+    });
+  }
+  // l'attaque d'une carte, c'est ce qu'on sait d'elle : le calcul d'une personne (avec d'autres nombres à chaque fois), le secret d'un animal ou d'un astre
+  function savoirDeCarte(c) {
+    const cas = c.gagne && c.gagne.split(':')[1], X = cas && window.Exercices[cas];
+    if (X && dejaPosees.indexOf(c.id) < 0) { dejaPosees.push(c.id); return { nom: 'L’idée de ' + c.nom, faire: () => { const q = X(); return { texte: q[0], bonne: q[1], fausses: [q[2], q[3]].filter(Boolean), apres: 'La bonne réponse est ' + q[1] + '.' }; } }; }
+    // la réponse ne doit pas être écrite sur les cartes en jeu : sinon on interroge une autre carte de l'album
+    const vus = (moi.actif.c.nom + ' ' + lui.actif.c.nom).toLowerCase(), cache = x => dejaPosees.indexOf(x.id + '?') < 0 && !x.nom.toLowerCase().split(/[\s']+/).some(m => m.length > 3 && x.question.bonne.toLowerCase().includes(m) && vus.includes(m));
+    const x = [c].concat(A.melange(miennes()), [lui.actif.c]).filter(cache)[0]; if (!x) return null;
+    dejaPosees.push(x.id + '?'); return { nom: x.nom, faire: () => ({ texte: x.question.q, bonne: x.question.bonne, fausses: x.question.fausses, apres: x.question.bonne.replace(/[.]$/, '') + '. ' + (x.etage && x.decrit ? x.decrit : x.fait) }) };
+  }
+  async function attaqueDeCarte(p) {
+    const s = savoirDeCarte(moi.actif.c); if (!s) return moteur(p, tirer(Savoir.matiereSuivante(), 'massive'), { titre: moi.actif.c.attaque, mecanique: 'massive' });
+    const pose = (z, t) => demander(z, Object.assign({ titre: t }, s.faire())), r = await pose(p, moi.actif.c.attaque);
+    retenir(s.nom, r.juste, z => pose(z, 'Revanche')); return r;
+  }
+  // la défense : le robot affirme, et il se trompe souvent. Trouver son erreur, puis la corriger.
+  async function defendre(p) {
+    const q = tirer(Savoir.matiereSuivante(), A.age() === '4' ? 'bouclier' : 'rapide');
+    if (A.age() === '4' || estVraiFaux(q) || !(q.distracteurs || []).length) return moteur(p, q, { titre: '🛡️ Défends-toi', mecanique: 'bouclier' });
+    const faux = A.melange(q.distracteurs)[0], vrai = Math.random() < 0.35, dit = vrai ? q.reponse : faux;
+    const avis = await new Promise(ok => {
+      p.innerHTML = '<div class="q-boite"><div class="q-ligne"><span class="q-titre">🛡️ Le robot dit-il vrai ?</span><button type="button" class="rond ecoute" aria-label="Écouter la question">🔊</button></div><p class="q-enonce">' + A.echappe(q.question) + '</p><div class="q-image"></div><p class="robot-dit"><span aria-hidden="true">🤖</span><span class="bulle"></span></p><div class="q-reponses n2"><button type="button" class="q-rep" data-avis="1"><span class="q-mot">Il a raison</span></button><button type="button" class="q-rep" data-avis=""><span class="q-mot">Il se trompe</span></button></div></div>';
+      const d = dessinVisuel(q); if (d) A.un('.q-image', p).append(d); else A.un('.q-image', p).remove();
+      A.un('.bulle', p).append(contenuReponse(dit, q, false).contenu); Question.enCours = { robot: vrai, q };
+      p.onclick = e => { if (e.target.closest('.ecoute')) return A.dire(q.dire || q.question); const b = e.target.closest('[data-avis]'); if (b) { p.onclick = null; ok(!!b.dataset.avis); } };
+    });
+    const revoir = z => Question.poser(z, autrement(q), { titre: 'Revanche', mecanique: 'massive', choisie: true });
+    if (!vrai && !avis) return moteur(p, Object.assign({}, q, { distracteurs: q.distracteurs.filter(x => x !== faux).length ? q.distracteurs.filter(x => x !== faux) : q.distracteurs }), { titre: 'Alors, corrige-le !', mecanique: 'bouclier', choisie: true });
+    const juste = vrai === avis; A.son(juste); if (juste) Joueurs.points(2); retenir(notion(q), juste, revoir);
+    await new Promise(ok => {
+      p.innerHTML = '<div class="message"><p class="grand">' + (juste ? 'Oui, il a raison !' : vrai ? 'Cette fois, il avait raison' : 'Le robot t’a eu !') + '</p><p>' + A.echappe(q.question) + '</p><p class="robot-dit"><span class="bulle bonne"></span></p>' + (juste ? '' : '<p>' + A.echappe(q.explication || '') + '</p>') + '<p><button type="button" class="gros suite">Suite</button></p></div>';
+      A.un('.bulle', p).append(contenuReponse(q.reponse, q, false).contenu); A.un('.suite', p).onclick = ok;
+    });
+    return { juste };
   }
   // un pouvoir ou un outil : son calcul d'abord, avec les PV du moment
   function calcul(p, c) {
@@ -130,7 +197,7 @@
     await Question.attendre(zone); if (!vivant()) return;
     moi = { actif: equipe[0], reste: equipe.slice(1), esquive: false }; charge = 0;
     const premier = adversaire(moi.actif.c, prises); prises.push(premier.c.id);
-    lui = { actif: premier, reste: n };
+    lui = { actif: premier, reste: n }; bilan = []; erreurs = []; dejaPosees = []; tour = 0;
     atouts = A.age() === '4' ? [] : A.melange(A.atouts.filter(c => A.lire().cartes[c.id])).slice(0, 2);
     let p = arene();
     // une carte à zéro PV sort ; rend 'fin' quand un camp n'en a plus
@@ -151,16 +218,20 @@
       const choix = await choisirCoup(p); if (!vivant()) return;
       if (choix.atout != null) { await jouerAtout(p, choix.atout); if (!vivant()) return; if (await sortie() === 'fin') break; continue; }
       const coup = COUPS[choix.coup], nom = coup.nom || moi.actif.c.attaque;
-      let r = await Question.poser(p, tirer(choix.matiere, coup.mecanique, choix.coup === 'super'), { titre: nom, mecanique: coup.mecanique }); if (!vivant()) return;
+      tour++; let r;
+      if (choix.coup === 'revanche') { const x = erreurs.splice(erreurs.findIndex(y => y.tour < tour - 1 || y.tour < tour), 1)[0]; r = await x.refaire(p); if (r.juste) reparer(x.titre); else { x.tour = tour; erreurs.push(x); } }
+      else if (choix.coup === 'forte' && A.age() !== '4') r = await attaqueDeCarte(p);
+      else r = await moteur(p, tirer(choix.matiere, coup.mecanique, choix.coup === 'super'), { titre: nom, mecanique: coup.mecanique });
+      if (!vivant()) return;
       if (choix.coup === 'super') charge = 0; else if (r.juste) charge = Math.min(SUPER, charge + 1);
       if (r.juste) { const d = degats(moi.actif, lui.actif, coup.f); changerPV(lui.actif, 'lui', lui.actif.pv - d, '−' + A.nombre(d)); await dire(p, nom + ' !', ''); }
-      else await dire(p, 'Ton attaque rate', '', 1200);
+      else await dire(p, 'Ton attaque rate', 'Tu pourras prendre ta revanche.', 1500);
       if (!vivant()) return;
       let s = await sortie(); if (s === 'fin') break; if (s) continue;   // la carte qui entre attend son tour
 
       if (moi.esquive) { moi.esquive = false; await dire(p, 'Esquive !', lui.actif.c.nom + ' rate son attaque.'); continue; }
       await dire(p, lui.actif.c.nom + ' attaque : ' + lui.actif.c.attaque, 'Défends-toi !', 1600); if (!vivant()) return;
-      r = await Question.poser(p, tirer(Savoir.matiereSuivante(), 'bouclier'), { titre: '🛡️ Défends-toi', mecanique: 'bouclier' }); if (!vivant()) return;
+      r = await defendre(p); if (!vivant()) return;
       const d = degats(lui.actif, moi.actif, 0.7, r.juste);
       changerPV(moi.actif, 'moi', moi.actif.pv - d, d ? '−' + A.nombre(d) : 'Paré !');
       await dire(p, r.juste ? 'Bien défendu !' : 'Touché !', '', 1300); if (!vivant()) return;
@@ -168,12 +239,21 @@
     }
     if (vivant()) finir(!lui.reste);
   }
-  function finir(gagne) {
+  function reparer(titre) { bilan.forEach(b => { if (b.titre === titre && !erreurs.some(x => x.titre === titre)) { b.juste = true; b.repare = true; } }); }
+  // après le combat, on répare : chaque erreur revient jusqu'à être comprise ; même battu, le paquet est là au bout
+  async function reviser(gagne) {
+    erreurs = erreurs.filter((x, k) => erreurs.findIndex(y => y.titre === x.titre) === k).slice(0, REPARER); const ici = ++partie, nombreErreurs = erreurs.length;
+    while (erreurs.length) { zone.innerHTML = '<div class="revoir"><p class="compte-erreurs">' + (nombreErreurs - erreurs.length + 1) + ' sur ' + nombreErreurs + '</p><div class="panneau"></div></div>'; const x = erreurs.shift(), r = await x.refaire(A.un('.panneau', zone)); if (ici !== partie) return; if (r.juste) reparer(x.titre); else erreurs.push(x); }
+    finir(true, gagne ? 'deja' : 'repare');
+  }
+  function finir(gagne, suite) {
     partie++;
     let etoile = null;
-    if (gagne) { A.paquets(1); etoile = A.etoile(moi.actif.c.id) ? moi.actif.c : null; A.son(true); }
-    zone.innerHTML = '<div class="fin"><p class="grand">' + (gagne ? 'Victoire !' : 'Le robot gagne cette fois') + '</p><p>' + (gagne ? 'Tu gagnes un paquet de cartes.' + (etoile ? ' ' + A.echappe(etoile.nom) + ' gagne une étoile ★ : son attaque monte.' : '') : 'Tes points restent à toi. Une revanche ?') + '</p>' +
-      '<p>' + (gagne ? '<button type="button" class="gros or ouvrir">🎁 Ouvrir</button> ' : '') + '<button type="button" class="gros rejouer">' + (gagne ? 'Rejouer' : 'Revanche') + '</button></p></div>';
+    if (gagne && suite !== 'deja') { A.paquets(1); etoile = !suite && A.etoile(moi.actif.c.id) ? moi.actif.c : null; A.son(true); }
+    const acquis = bilan.filter(b => b.juste), rates = bilan.filter(b => !b.juste), puce = b => '<li' + (b.juste ? ' class="su"' : '') + '>' + A.echappe(b.titre) + (b.repare ? ' <small>réparé</small>' : '') + '</li>';
+    zone.innerHTML = '<div class="fin"><p class="grand">' + (suite ? 'Tout est réparé !' : gagne ? 'Victoire !' : 'Le robot gagne cette fois') + '</p><p>' + (suite === 'deja' ? 'Ces questions ne t’auront plus.' : gagne ? 'Tu gagnes un paquet de cartes.' + (etoile ? ' ' + A.echappe(etoile.nom) + ' gagne une étoile ★ : son attaque monte.' : '') : (erreurs.length ? 'Répare tes erreurs, et le paquet de cartes est à toi.' : 'Tes points restent à toi. Une revanche ?')) + '</p>' + (bilan.length ? '<ul class="bilan">' + acquis.concat(rates).slice(0, 8).map(puce).join('') + '</ul>' : '') +
+      '<p>' + (gagne ? '<button type="button" class="gros or ouvrir">🎁 Ouvrir</button> ' : '') + (erreurs.length ? '<button type="button" class="gros or reparer">Réparer (' + Math.min(REPARER, new Set(erreurs.map(x => x.titre)).size) + ')</button> ' : '') + '<button type="button" class="gros rejouer">' + (gagne ? 'Rejouer' : 'Autre combat') + '</button></p>' + Citations.html('../') + '</div>';
+    if (erreurs.length) A.un('.reparer', zone).onclick = () => reviser(gagne);
     if (A.age() === '4') A.dire(gagne ? 'Victoire ! Tu gagnes un paquet de cartes.' : 'Le robot gagne cette fois. Une revanche ?');
     A.un('.rejouer', zone).onclick = equipe;
     if (gagne) A.un('.ouvrir', zone).onclick = e => { const b = e.currentTarget; A.ouvrir(() => b.remove()); };

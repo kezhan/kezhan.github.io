@@ -127,3 +127,10 @@
   .sortes { gap: 5px; } .progres .sortes button { flex: 1; padding: 0 4px; font-size: 15px; }
   .chiffres { font-size: 14px; }
 }
+/* le robot affirme, le bilan, la citation */
+.robot-dit { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0; font-size: clamp(40px, 6vw, 60px); line-height: 1; } .bulle { padding: 10px 22px; border-radius: 22px; background: #fff; border: 4px solid #8b93ad; font-size: clamp(22px, 2.8vw, 34px); font-weight: 800; } .bulle.bonne { border-color: var(--vert); background: #bdf2cf; }
+.coups > .coup-revanche { background: #0d8a72; }
+.bilan { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 760px; margin: 0; padding: 0; list-style: none; font-size: 17px; line-height: 1.15; } .bilan li { padding: 8px 14px; border-radius: 16px; background: #ffd9a8; } .bilan li::before { content: '↻ '; } .bilan .su { background: #bdf2cf; } .bilan .su::before { content: '✓ '; } .bilan small { font-weight: 600; }
+.revoir { display: flex; flex-direction: column; gap: 8px; width: min(100%, 760px); height: 100%; margin: 0 auto; } .revoir .panneau { flex: 1; min-height: 0; height: auto; overflow: auto; } .compte-erreurs { margin: 0; text-align: center; font-weight: 800; font-size: 20px; }
+.citation { display: flex; align-items: center; gap: 16px; max-width: 680px; margin: 6px 0 0; padding: 14px 20px; border-radius: 22px; background: var(--papier); font-weight: 600; font-size: 17px; line-height: 1.25; text-align: left; } .citation img { flex: none; border-radius: 50%; } .citation blockquote { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.2; } .citation figcaption { margin: 4px 0; } .citation p { margin: 0; color: var(--rouge); font-weight: 800; }
+.jeu > .fin { max-height: 100%; overflow: auto; justify-content: safe center; }

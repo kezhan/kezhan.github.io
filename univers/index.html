@@ -8,14 +8,15 @@
 <meta name="theme-color" content="#0a0c22">
 <script src="../joueurs/joueurs.js"></script>
 <link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="ciel.css?v=1">
+<link rel="stylesheet" href="ciel.css?v=2">
 </head>
 <body>
-<canvas id="ciel" aria-label="Le réseau des savoirs. Glisse pour tourner, pince pour approcher, touche une étoile."></canvas>
+<canvas id="ciel" aria-label="Le réseau des savoirs. Glisse pour te déplacer, pince pour approcher, touche une étoile."></canvas>
 <header>
   <a class="rond" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></a>
   <nav aria-label="Vues"><button type="button" data-vue="tout" aria-pressed="true">L’univers</button><button type="button" data-vue="geants" aria-pressed="false">Les géants</button><button type="button" id="voyager" aria-expanded="false">Voyager</button></nav>
 </header>
+<div id="regard" role="group" aria-label="Regarder"><button type="button" id="plus" aria-label="Approcher">+</button><button type="button" id="moins" aria-label="Reculer">−</button><button type="button" id="entier" aria-label="Voir tout l’univers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" id="chezmoi">Moi</button></div>
 <p id="compte"></p>
 <section id="menu" hidden aria-label="Choisir un voyage"></section>
 <section id="fiche" hidden aria-live="polite"></section>
@@ -28,6 +29,6 @@
 <script src="../cartes/evolutions.js?v=e1"></script>
 <script src="geants.js?v=1"></script>
 <script src="reseau.js?v=1"></script>
-<script src="ciel.js?v=1"></script>
+<script src="ciel.js?v=2"></script>
 </body>
 </html>

@@ -44,3 +44,7 @@ nav button[aria-pressed="true"], nav button[aria-expanded="true"] { background: 
   #fiche .tete img { width: 72px; height: 72px; }
 }
 @media (max-height: 480px) { #fiche, #menu { top: 8px; max-height: calc(100% - 16px); width: min(330px, 44vw); } nav button { padding: 0 11px; } #fiche .tete img { width: 64px; height: 64px; } #fiche h1 { font-size: 21px; } #devise { font-size: 18px; bottom: 10px; } }
+#regard { position: fixed; left: 12px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 2; display: flex; gap: 6px; }
+#regard button { min-width: 48px; height: 48px; padding: 0 12px; border-radius: 24px; background: rgba(18, 22, 56, .82); color: #fff; font-size: 24px; font-weight: 800; line-height: 1; display: flex; align-items: center; justify-content: center; } #regard svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; } #chezmoi { font-size: 18px !important; }
+@media (max-width: 700px) and (orientation: portrait) { body:has(#fiche:not([hidden])) #regard, body:has(#menu:not([hidden])) #regard { display: none; } }
+#devise { bottom: 80px; } @media (max-height: 480px) { #devise { bottom: 70px; } }

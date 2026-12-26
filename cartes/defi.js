@@ -56,7 +56,7 @@
     dit = n + (n > 1 ? ' bonnes réponses' : ' bonne réponse') + ' sur ' + questions.length + '. ' + (gagnes ? 'Bravo ! Tu gagnes ' + (gagnes > 1 ? 'deux paquets' : 'un paquet') + ' de cartes. Touche le grand bouton jaune pour ouvrir, ou le bouton bleu pour rejouer.' : 'Il faut 3 bonnes réponses pour gagner un paquet. Touche le bouton bleu pour rejouer.');
     zone.innerHTML = '<div class="fin"><p class="grand">' + n + ' sur ' + questions.length + '</p><p>' +
       (gagnes === 2 ? 'Tout juste ! Tu gagnes 2 paquets de cartes.' : gagnes ? 'Bravo ! Tu gagnes un paquet de cartes.' : 'Il faut 3 bonnes réponses pour gagner un paquet. Encore un essai ?') + '</p>' +
-      '<p class="boutons">' + (A.age() === '4' ? A.boutonRedire() : '') + (gagnes ? '<button type="button" class="gros or ouvrir">🎁 Ouvrir</button> ' : '') + '<button type="button" class="gros rejouer">Rejouer</button></p></div>';
+      '<p class="boutons">' + (A.age() === '4' ? A.boutonRedire() : '') + (gagnes ? '<button type="button" class="gros or ouvrir">🎁 Ouvrir</button> ' : '') + '<button type="button" class="gros rejouer">Rejouer</button></p>' + Citations.html('../') + '</div>';
     A.ecran(dit);
   }
   function commencer() { questions = null; zone.innerHTML = ''; Question.attendre(zone).then(function () { questions = tirer(); rang = 0; resultats = []; poser(); }); }
