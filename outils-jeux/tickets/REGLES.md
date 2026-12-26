@@ -16,6 +16,9 @@ Demande de l'auteur (26 décembre) : aller plus loin que le programme. Culture, 
 - Philosophie et empathie : pas de note, pas de point enlevé, plusieurs réponses peuvent être bonnes.
 - Le monde entier, pas un seul pays.
 
+## La vie privée
+Le site et ce dossier sont publics : rien sur les enfants de l'auteur (prénom, âge, école, club, horaires, photo). On écrit « un enfant qui fait du karaté », jamais de qui il s'agit.
+
 ## Les séries difficiles
 Le plan de la semaine (mis au propre le 26 décembre, à la demande de l'auteur). On suit l'ordre ; une ligne = un résultat visible, publié et vérifié.
 Une série difficile, c'est : 8 à 11 missions pour les 9-12 ans, un niveau qui suit l'enfant, un escalier « Plus facile / Plus difficile », et un vérificateur qui refait les comptes. Modèles à copier : `jeu-internet/grands.js` (jeu à données), `jeu-route/grands.js` (jeu à scènes).

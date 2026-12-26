@@ -3,6 +3,13 @@
 Le sommaire seulement : une ligne par ticket, dans l’ordre. Prendre le premier, ouvrir son fichier (`tickets/K5.md`) et lui seul. Fini : vérifier, publier, ajouter une ligne à la fin de `tickets/FAIT.md`, effacer le fichier et sa ligne ici.
 Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. Une demande de l’auteur passe devant. Règles : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
+## Les activités de la vraie vie
+- [A1](tickets/A1.md) Le dojo : karaté
+- [A2](tickets/A2.md) Danse
+- [A3](tickets/A3.md) Le carnet du cours de musique
+- [A4](tickets/A4.md) Le labo des cristaux
+- [A5](tickets/A5.md) Des robots en briques au vrai code
+
 ## D’abord
 - [P2](tickets/P2.md) Cahier : maths du CE1
 - [H1](tickets/H1.md) Une citation pour réfléchir
