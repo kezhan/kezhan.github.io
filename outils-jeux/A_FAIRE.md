@@ -39,7 +39,7 @@ Trois créatures menées jusqu'au bout d'abord (Léiwchen, Bärli, Plumix), vues
 - [ ] Faire réécouter les 30 sons chinois de synthèse par quelqu'un qui parle chinois
 
 ## 4. Les autres jeux
-- [ ] Des niveaux difficiles dans les jeux hors école qui n'en ont pas (environ 45), quelques-uns par séance. Faits : horloge, grammaire, hasard, lecture, solfège, échecs, formes, carte au trésor, engrenages, planètes, circuits, ponts, lumière, matière, météo, microscope, santé, cuisine, métiers, potager.
+- [ ] Des niveaux difficiles dans les jeux hors école qui n'en ont pas (environ 45), quelques-uns par séance. Faits : horloge, grammaire, hasard, lecture, solfège, échecs, formes, carte au trésor, engrenages, planètes, circuits, ponts, lumière, matière, météo, microscope, santé, cuisine, métiers, potager, corps humain.
 - [ ] Plus de petits films animés d'explication
 - [ ] Une place sur l'île en 3D pour L'école des langues
 - [ ] Vers l'application : polices rangées dans le site, voix du système (`univers/APPLICATION.md`)

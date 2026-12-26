@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mon corps, quelle machine !</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un jeu pour découvrir le corps humain : les parties du corps, les cinq sens et les vêtements à 4 ans ; le squelette, la digestion, le cœur, les poumons et l’assiette équilibrée à 7 ans.">
+<meta name="description" content="Un jeu pour découvrir le corps humain : les parties du corps, les cinq sens, les vêtements ; le squelette, la digestion, le cœur, les poumons, l’assiette équilibrée ; puis l’œil, les dents, le trajet du sang et des calculs sur son propre corps.">
 <meta name="theme-color" content="#fff1dc">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -75,7 +75,9 @@
   <section id="carte" hidden>
     <h2 id="titreCarte">Choisis une mission</h2>
     <div id="series"></div>
-    <button type="button" id="changer" class="lien">Changer d’âge</button>
+    <p class="bas"><button type="button" id="changer" class="lien">Accueil</button>
+      <button type="button" id="plusFacile" class="lien" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg>Plus facile</button>
+      <button type="button" id="plusDifficile" class="lien" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg>Plus difficile</button></p>
   </section>
 
   <section id="jeu" hidden>
@@ -116,6 +118,7 @@
 
 <script src="../cartes/paquet.js"></script>
 <script src="dessins.js"></script>
+<script src="grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

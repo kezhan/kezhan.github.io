@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // node jeu-corps/outils/jouer.js [--age=4] [--taille=390x844] …   (options et principe : outils-jeux/robot.js)
-// Joue les dix missions des deux âges à la suite, au doigt : glisser, toucher, frotter, suivre le tube, battre le cœur, respirer.
+// Joue les dix missions des trois séries (--age=4, 7 ou 9) à la suite, au doigt : glisser, toucher, frotter, suivre le tube, battre le cœur, respirer.
 // Une ou deux erreurs voulues par mission avec leur explication, un rechargement dans la mission 3, l'autre âge, les deux paquets, la fin, le retour.
 // (verifier.js, plus ancien, joue à la souris et essaie les navigateurs difficiles.)
 'use strict';
@@ -67,19 +67,29 @@ var FACONS = {
     for (var k = 0; k < 40 && !(await bravo(J)); k++) { s = await sonde(J); if (!s) break; if (s.bloque) { await J.pause(300); continue; } await souffle(s.lent ? 1350 : 300, s.lent ? 700 : 300); }
   }
 };
+FACONS.calcul = async function (J, s, ou) {
+  var taper = async function (t) { var p = s.touches[t]; await toucher(J, p[0], p[1]); await J.pause(60); }, ecrire = async function (n) { for (var c of String(n)) await taper(c); await taper('ok'); };
+  await taper('5'); await taper('eff'); await taper('ok'); J.verifie(!(await sonde(J)).bloque, ou + ' : une réponse vide est acceptée');
+  await erreur(J, ou, function () { return ecrire(s.rep + 1); }); J.verifie((await sonde(J)).reste === s.reste, ou + ' : une réponse fausse est acceptée'); await erreur(J, ou, function () { return ecrire(s.rep + 2); });
+  for (var k = 0; k < 6 && !(await bravo(J)); k++) { await libre(J, ou); s = await sonde(J); if (!s || await bravo(J)) break; await J.controle(ou + ' problème ' + (k + 1)); await J.marque(); await ecrire(s.rep); await J.pause(250); await J.consigne('#texte', ou + ', réponse'); await J.attendre(function (r) { var x = JeuCorps.sonde(); return JeuCorps.etat().bravo || !x || !x.bloque; }, null, ou + ' : la suite'); }
+};
 async function mission(J, i) {
   await J.attendre(function (i) { var e = JeuCorps.etat(); return e.ecran === 'jeu' && e.mission === i && !e.bravo; }, i, 'mission ' + (i + 1)); await J.pause(500);
   var ou = 'm' + (i + 1); await J.consigne('#texte', ou, .8); await J.controle(ou); if (i < 2) await J.reecoute('#redire'); var s = await sonde(J); await FACONS[s.type](J, s, ou);
   await J.attendre(function () { return JeuCorps.etat().bravo; }, null, ou + ' : le bravo', 15000); J.defis++; await J.pause(400); await J.consigne('#savoir', ou + ', à retenir', .7); await J.controle(ou + ' bravo');
 }
-async function choisir(J, age) { J.age = age; await J.marque(); await J.touche('.age[data-age="' + age + '"]'); await J.attendre(function () { return JeuCorps.etat().ecran === 'carte'; }, null, 'la carte'); await J.pause(200); if (age === 4) { J.verifie(/mission/i.test(await J.dit()), 'la carte des missions est muette'); await J.reecoute('#reecouter'); } }
+async function choisir(J, age) {
+  if (age === 9) await J.eval(function () { var m = JSON.parse(localStorage.getItem('jeu-corps') || '{"fait":{}}'); if (!m.fait[7] || m.fait[7].length < 10) { m.fait[7] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; localStorage.setItem('jeu-corps', JSON.stringify(m)); window.__relire = 1; } });
+  if (age === 9 && await J.eval(function () { return !!window.__relire; })) await J.recharger();
+  J.age = age; await J.marque(); await J.touche('.age[data-age="' + (age === 4 ? 4 : 7) + '"]'); if (age === 9 && await J.eval(function () { return document.body.dataset.serie !== '9'; })) await J.touche('#plusDifficile');
+  await J.attendre(function () { return JeuCorps.etat().ecran === 'carte'; }, null, 'la carte'); await J.pause(200); if (age === 4) { J.verifie(/mission/i.test(await J.dit()), 'la carte des missions est muette'); await J.reecoute('#reecouter'); } }
 async function partie(J, age) {
   await J.controle('accueil'); await choisir(J, age); await J.controle('carte'); await J.marque(); await J.touche('.mission[data-i="0"]');
   for (var i = 0; i < 10; i++) {
     if (i === 2) { await J.pause(400); await J.recharger(); await choisir(J, age); J.verifie(await J.eval(function () { return document.querySelectorAll('.mission.faite').length; }) === 2, 'le rechargement perd des missions'); await J.marque(); await J.touche('.mission[data-i="2"]'); }
     await mission(J, i); await J.marque(); await J.touche('#suite');
     if (i % 5 === 4) { await J.attendre(function () { return JeuCorps.etat().cadeau; }, null, 'le paquet de cartes'); await J.pause(400); await J.controle('paquet'); await J.consigne('#cadeauTitre', 'paquet'); J.verifie(await J.voit('#ouvrir'), 'pas de lien vers le paquet'); await J.marque(); await J.touche('#continuer'); }
-    if (i === 4) { await J.pause(500); await J.touche('#maison'); await J.touche('#changer'); await choisir(J, 11 - age); J.verifie(await J.eval(function () { return document.querySelectorAll('.mission.faite').length; }) === 0, 'les missions d’un âge passent à l’autre'); await J.touche('.mission[data-i="0"]'); await J.pause(500); await J.touche('#maison'); await J.touche('#changer'); await choisir(J, age); await J.marque(); await J.touche('.mission[data-i="5"]'); }
+    if (i === 4) { await J.pause(500); await J.touche('#maison'); await J.touche('#changer'); await choisir(J, age === 4 ? 7 : 4); J.verifie(await J.eval(function () { return document.querySelectorAll('.mission.faite').length; }) === 0, 'les missions d’un âge passent à l’autre'); await J.touche('.mission[data-i="0"]'); await J.pause(500); await J.touche('#maison'); await J.touche('#changer'); await choisir(J, age); await J.marque(); await J.touche('.mission[data-i="5"]'); }
   }
   await J.attendre(function () { return JeuCorps.etat().ecran === 'carte'; }, null, 'la carte à la fin'); J.verifie(await J.eval(function () { return document.querySelectorAll('.mission.faite').length; }) === 10, 'des missions réussies ne sont pas gardées'); await J.controle('carte finie'); await J.retour();
 }

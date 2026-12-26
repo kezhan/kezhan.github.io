@@ -256,7 +256,7 @@ var OBJ = {
 function icone(nom) { var a = [].slice.call(arguments, 1); return (OBJ[nom] || O[nom] || SENS[nom]).apply(null, a); }
 function svg(c, taille) { return '<svg viewBox="-50 -50 100 100" width="' + (taille || 56) + '" height="' + (taille || 56) + '" aria-hidden="true">' + c + '</svg>'; }
 
-return { ENCRE: ENCRE, ENFANTS: ENFANTS, fonce: fonce, g: g, au: au, miroir: miroir, enfant: enfant, silhouette: silhouette, buste: buste, tete: tete, tronc: tronc, bras: bras, jambe: jambe,
+return { ENCRE: ENCRE, os: os, ENFANTS: ENFANTS, fonce: fonce, g: g, au: au, miroir: miroir, enfant: enfant, silhouette: silhouette, buste: buste, tete: tete, tronc: tronc, bras: bras, jambe: jambe,
   crane: crane, cheveux: cheveux, oreille: oreille, oeil: oeil, nez: nez, bouche: bouche, joues: joues,
   V: V, S: S, O: O, SENS: SENS, OBJ: OBJ, TUBE: TUBE, digestif: digestif, icone: icone, svg: svg };
 })();

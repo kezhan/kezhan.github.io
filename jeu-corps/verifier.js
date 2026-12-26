@@ -1,7 +1,7 @@
 // Vérifie « Mon corps, quelle machine ! » en y jouant pour de vrai, dans Chromium piloté par Playwright.
-//   node jeu-corps/verifier.js                  (code de sortie 0 si tout est bon ; compter six à huit minutes)
+//   node jeu-corps/verifier.js                  (code de sortie 0 si tout est bon ; compter dix minutes)
 //   node jeu-corps/verifier.js --captures DOSSIER   (garde en plus une image de chaque écran, à cinq tailles)
-// Ce qui est joué : les vingt missions (dix par âge) jusqu'au bravo, avec la souris, en passant par les vrais boutons ; les erreurs
+// Ce qui est joué : les trente missions (dix par série) jusqu'au bravo, avec la souris, en passant par les vrais boutons ; les erreurs
 // d'un enfant (mauvaise place, intrus, coups répétés partout, mauvais rythme) ; le retour à la carte et le rechargement en pleine
 // mission ; un navigateur sans mémoire, sans voix, sans le fichier des cartes ; la mise en page à cinq tailles d'écran.
 // Rien à installer : il faut seulement que « require('playwright') » marche.
@@ -149,6 +149,10 @@ function examiner() {
         s = await sonde(p); if (!s || s.bloque) { await p.waitForTimeout(200); continue; }
         await p.mouse.click(X[0], X[1]); await p.waitForTimeout(Math.round(60000 / s.tempo) - 25);
       }
+    } else if (s.type === 'calcul') {
+      var ecrire = async function (n) { for (var c of String(n).split('').concat('ok')) await toucher(p, s.touches[c][0], s.touches[c][1]); };
+      if (enfant) { await ecrire(s.rep + 1); await p.waitForTimeout(200); notes.push((await sonde(p)).reste === s.reste ? 'réponse fausse refusée : « ' + (await etat(p)).texte + ' »' : 'ERREUR ACCEPTÉE'); }
+      for (k = 0; k < 60; k++) { if ((await etat(p)).bravo) break; s = await sonde(p); if (!s || s.bloque) { await p.waitForTimeout(200); continue; } await ecrire(s.rep); await p.waitForTimeout(100); }
     } else if (s.type === 'poumons') {
       var B = await ecran(p, s.x, s.y);
       if (enfant) {   // petits coups rapides alors qu'il faut respirer lentement
@@ -167,9 +171,20 @@ function examiner() {
 
   /* ---------- 1. les vingt missions, comme un enfant : d'abord des erreurs, puis la bonne réponse ---------- */
   var p = await ouvrir(TAILLES[0]), titres = {};
-  for (var age of [4, 7]) {
-    console.log('Les dix missions des ' + age + ' ans');
-    await p.goto(URL); await p.click('.age[data-age="' + age + '"]');
+  // les problèmes de la série difficile, recalculés d'une autre façon à partir du texte affiché
+  var faux = await p.evaluate(function () {
+    function nb(t) { return (t.match(/\d+/g) || []).map(Number); }
+    var R = { pouls: function (n) { return n[1] * 60 / n[0]; }, souffle: function (n) { return n[0] * n[1] * .5; }, debit: function (n) { return n[0] * n[1] / 1000; }, heure: function (n, q) { return n[0] * (/deux heures/.test(q) ? 120 : 60); }, eau: function (n) { return n[1] * .6; },
+      sucre: function (n) { return n[0] / n[1] * (n[2] || 1); }, oeil: function (n) { return n[0] * n[1] * 60; }, cheveux: function (n) { return (n[2] - n[1]) / n[0]; },
+      sommeil: function (n, q) { var h = q.match(/\d+ h( \d+)?/g).map(function (x) { var y = nb(x); return y[0] * 60 + (y[1] || 0); }); return 1440 - h[0] + h[1]; } }, l = [], t, i, x, v;
+    for (t in JeuCorps.PB) for (i = 0; i < 300; i++) { x = JeuCorps.PB[t](); v = R[t](nb(x.q), x.q);
+      if (Math.abs(v - x.rep) > 1e-9 || x.rep % 1 || x.rep < 1 || !x.unite || x.aides.length !== 2 || x.donnees.length < 2 || x.expl.replace(/\s/g, '').indexOf(String(x.rep)) < 0 || /undefined|NaN/.test(JSON.stringify(x))) { l.push(t + ' : ' + x.q + ' → ' + x.rep + ' au lieu de ' + v); break; } }
+    return l;
+  });
+  dit(!faux.length, 'neuf sortes de problèmes tirés 300 fois chacun : réponses recalculées, entières, reprises dans l’explication' + (faux.length ? ' → ' + faux.join(' ; ') : ''));
+  for (var age of [4, 7, 9]) {
+    console.log('Les dix missions de la série ' + age);
+    await p.goto(URL); await p.click('.age[data-age="' + Math.min(age, 7) + '"]'); if (age === 9) await p.click('#plusDifficile');
     titres[age] = await p.evaluate(function () { return [].map.call(document.querySelectorAll('.mission .nom'), function (e) { return e.textContent; }); });
     await p.click('.mission[data-i="0"]');
     for (var i = 0; i < 10; i++) {
@@ -273,9 +288,10 @@ function examiner() {
     await jouer(r3); await voir('bravo');
     await r3.goto(URL); await r3.click('.age[data-age="7"]'); await voir('carte-7');
     for (var m7 of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) { await r3.evaluate(function (i) { window.JeuCorps.lancer(7, i); }, m7); await voir('7-' + (m7 + 1), true); }
+    for (var m9 = 0; m9 < 10; m9++) { await r3.evaluate(function (i) { window.JeuCorps.lancer(9, i); }, m9); await voir('9-' + (m9 + 1), true); }
     var dedans = await r3.evaluate(function () { var s = document.getElementById('scene').getBoundingClientRect(); return s.width > 300 && s.top >= 0 && s.bottom <= innerHeight + 1 && s.left >= -1 && s.right <= innerWidth + 1; });
     if (!dedans) soucis.push('la scène sort de l’écran');
-    dit(!soucis.length, t[0] + ' × ' + t[1] + ' : vingt et un écrans sans cible trop petite ni débordement' + (soucis.length ? '\n      ' + soucis.join('\n      ') : ''));
+    dit(!soucis.length, t[0] + ' × ' + t[1] + ' : trente et un écrans sans cible trop petite ni débordement' + (soucis.length ? '\n      ' + soucis.join('\n      ') : ''));
     await r3.context().close();
   }
 

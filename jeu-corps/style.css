@@ -92,6 +92,9 @@ h1 .b { color: var(--corail); text-shadow: 0 .05em 0 var(--corail-f), 0 .11em 0 
 .lot.gagne svg { filter: none; opacity: 1; animation: appel 1.4s ease-in-out infinite alternate; } .lot.gagne span { opacity: 1; color: #6a4bbd; }
 .lien { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box; padding: 6px 18px; border-radius: 22px; background: rgba(255, 255, 255, .8); font-weight: 700; font-size: 17px; text-decoration: none; box-shadow: 0 3px 0 rgba(59, 42, 79, .12); }
 
+.bas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; margin: 0; }
+.bas svg { width: 24px; height: 24px; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
 /* ----- la scène : ce qui est commun ----- */
 #scene text { font-family: "Baloo 2", system-ui, sans-serif; font-weight: 700; text-anchor: middle; fill: var(--encre); pointer-events: none; }
 .chip { font-size: 22px; font-weight: 800; } .chip.petit { font-size: 17px; opacity: .75; } .chip.petit.fort { font-size: 19px; opacity: 1; font-weight: 700; }
@@ -222,6 +225,20 @@ h1 .b { color: var(--corail); text-shadow: 0 .05em 0 var(--corail-f), 0 .11em 0 
 @keyframes entre { from { transform: translateY(-90px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(60px); opacity: 0; } }
 @keyframes sort { from { transform: translateY(60px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-90px); opacity: 0; } }
 
+.trait.clair { stroke: #ffc54a; stroke-width: 4; opacity: 1; }
+/* les missions difficiles : les muscles, le sang qui circule, les calculs */
+.muscle { transform-box: fill-box; transform-origin: center; } .muscle.gonfle { animation: gonfle 1.5s ease-in-out; }
+@keyframes gonfle { 40%, 60% { transform: scale(.94, 1.22); } }
+.flux { stroke-dasharray: 3 19; animation: flux 1s linear infinite; }
+@keyframes flux { to { stroke-dashoffset: -22; } }
+.rayon path { animation: flux 1.6s linear infinite; }
+#scene .pb-q { font-size: 25px; font-weight: 700; } #scene .pb-v { font-size: 32px; font-weight: 800; fill: var(--corail-f); } #scene .pb-n { font-size: 20px; font-weight: 600; }
+.ecran-calc { fill: #fff; stroke: var(--menthe); stroke-width: 6; }
+#scene #saisie { font-size: 56px; font-weight: 800; text-anchor: end; } #scene #saisie.vide { opacity: .3; } #scene #unite { font-size: 25px; text-anchor: start; }
+.tch { cursor: pointer; } .tch rect { fill: #fff; filter: drop-shadow(0 6px 0 rgba(59, 42, 79, .18)); } #scene .tch text { font-size: 44px; font-weight: 800; }
+.t-eff rect { fill: #a693bb; } .t-ok rect { fill: var(--menthe); } #scene .t-ok text { fill: #fff; }
+.tch.bas g { animation: enfonce .18s; } @keyframes enfonce { 50% { transform: translateY(6px); } }
+
 /* ----- la fin de mission ----- */
 #confettis { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9; }
 .voile { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; padding: 12px; background: rgba(59, 42, 79, .5); }
@@ -254,6 +271,7 @@ h1 .b { color: var(--corail); text-shadow: 0 .05em 0 var(--corail-f), 0 .11em 0 
 
 /* ----- petits écrans ----- */
 @media (max-height: 520px) {
+  #carte { justify-content: safe center; } #carte h2 { display: none; } .bas .lien { min-height: 44px; padding: 2px 16px; }
   :root { --haut: 58px; }
   #barre { padding-top: 6px; padding-bottom: 6px; }
   .rond { height: 44px; min-width: 44px; } #redire { width: 44px; height: 44px; } #consigne { min-height: 46px; } #picto svg { width: 36px; height: 36px; }
@@ -286,7 +304,7 @@ h1 .b { color: var(--corail); text-shadow: 0 .05em 0 var(--corail-f), 0 .11em 0 
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
   .rouage, .rayons, .court, .court *, .coucou .bg, .saute, .joie, .mission.prochaine .pastille, .gros, .lot.gagne svg, .piece.active .saut, .nuages, .vitesse path, #cadeau .medaille svg { animation: none !important; }
   .flocon, .goutte { animation: none !important; transform: translateY(calc(var(--y) * 1px)); }
-  .indice .halo, .halo.indice, #metro.vu, .chemin.actif { animation: none !important; }
+  .indice .halo, .halo.indice, #metro.vu, .chemin.actif, .flux, .rayon path { animation: none !important; }
   #scene .zzz text { animation: none !important; opacity: 1; }
   .piece.active .prise { fill: rgba(255, 197, 74, .3); stroke: var(--soleil); stroke-width: 5; vector-effect: non-scaling-stroke; }
 }

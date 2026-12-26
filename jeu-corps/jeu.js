@@ -1,5 +1,5 @@
 /* Mon corps, quelle machine ! — le jeu.
-   Six façons de jouer (glisser, toucher, frotter, suivre le tube, faire battre le cœur, respirer) servent aux vingt missions.
+   Six façons de jouer (glisser, toucher, frotter, suivre le tube, faire battre le cœur, respirer) servent aux vingt premières missions ; les dix difficiles et leur pavé de chiffres sont dans grands.js.
    Rien ne sort de l'appareil : seules les missions réussies et le réglage du son sont gardés dans le navigateur. */
 (function () {
 'use strict';
@@ -10,15 +10,27 @@ var calme = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').
 var scene = $('#scene'), corps = document.body;
 var COUL = ['#ff6f5e', '#19b6a4', '#ffc54a', '#6fb7ff', '#ff9fb0', '#9a6fe0'];
 
-var memo = { fait: { 4: [], 7: [] }, muet: false };
+var memo = { fait: { 4: [], 7: [], 9: [] }, muet: false };
 try {
   var lu = JSON.parse(localStorage.getItem(CLE) || '{}');
-  if (lu && lu.fait) [4, 7].forEach(function (a) {   // on ne garde que des numéros de mission : une mémoire abîmée ne casse rien
+  if (lu && lu.fait) [4, 7, 9].forEach(function (a) {   // on ne garde que des numéros de mission : une mémoire abîmée ne casse rien
     if (Array.isArray(lu.fait[a])) memo.fait[a] = lu.fait[a].filter(function (n, i, t) { return typeof n === 'number' && n >= 0 && n < 10 && n % 1 === 0 && t.indexOf(n) === i; });
   });
   memo.muet = !!(lu && lu.muet);
 } catch (e) { /* navigation privée : le jeu marche sans mémoire */ }
 function noter() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) {} }
+
+// le niveau de l'enfant (joueurs/joueurs.js) choisit la série ; un élève de la série 7 qui la maîtrise passe à la 9
+var JR = window.Joueurs, avances = {}, loin = 0, fautes = 0, NIVEAUX = { 4: [3, 3.3, 3.6, 3.9, 4.2, 4.5, 4.8, 5.1, 5.4, 5.7], 7: [6, 6.3, 6.6, 6.9, 7.2, 7.5, 7.8, 8.1, 8.4, 8.7], 9: [8.8, 9.2, 9.6, 10, 10.4, 10.8, 11.2, 11.6, 12, 12.5] };
+function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+function cran() { return joueur() ? JR.difficulte() : 0; }
+function finie(a) { return memo.fait[a].length > 9; }
+function choisirPorte(p) { return p === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && memo.fait[9].length > 0) ? 9 : p; }
+function dAvance(a) {   // les missions que l'enfant sait sans doute déjà faire : on lui montre plus loin
+  if (!joueur()) return 0; var porte = a === 4 ? '4' : '7', n;
+  if (document.documentElement.getAttribute('data-palier') === porte) avances[porte] = JR.avance(porte === '4' ? NIVEAUX[4] : NIVEAUX[7].concat(NIVEAUX[9]));
+  n = avances[porte] || 0; return a === 9 ? Math.max(0, n - 10) : Math.min(9, n);
+}
 
 var age = 4, liste = [], enCours = null, minuteries = [], clavier = null, auRevoir = null, sonde = null;   // sonde : ce que la mission attend (pour verifier.js)
 
@@ -51,7 +63,7 @@ var souffle = null;
 var sons = {
   prend: function () { note(440, 0, .08, 'sine', .09); },
   pose: function () { note(660, 0, .14, 'triangle', .15); note(990, .08, .22, 'triangle', .11); },
-  oups: function () { note(310, 0, .16, 'sine', .11); note(262, .14, .24, 'sine', .09); },
+  oups: function () { fautes++; note(310, 0, .16, 'sine', .11); note(262, .14, .24, 'sine', .09); },
   etape: function () { [523, 659, 784].forEach(function (f, i) { note(f, i * .09, .26, 'triangle', .13); }); },
   bravo: function () { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { note(f, i * .12, .38, 'triangle', .15); }); },
   bulle: function () { note(700 + Math.random() * 500, 0, .07, 'sine', .05, 1400); },
@@ -293,8 +305,8 @@ function moteurTouche(m, fin) {
       i++; apres(1900, i < m.etapes.length ? demander : fin);
     } else {
       err++; sons.oups(); bulle(q.x, q.y - 50, zs[id].nom);
-      t = 'Ça, ' + zs[id].ca + '. Cherche ' + zs[et.z].nom + '.'; dire(t); montrer(t);
-      halos(et.z, true);
+      t = zs[id].role && age === 9 ? 'Ça, ' + zs[id].ca + ' : ' + zs[id].role + '. ' + et.dit : 'Ça, ' + zs[id].ca + '. Cherche ' + zs[et.z].nom + '.'; dire(t); montrer(t);
+      if (age !== 9 || err > 1) halos(et.z, true);
       bloque = true; apres(850, function () { bloque = false; });   // le temps d'écouter : taper partout très vite ne sert à rien
       if (err >= 2) { c = zs[et.z].cs[0]; s = m.f(c[0], c[1]); mainAide(s[0] + 110, s[1] + 110, s[0] + 12, s[1] + 12); }
     }
@@ -787,7 +799,10 @@ function mOrganes(e) {
     consigne: 'Où se cachent les organes ? Glisse chacun à sa place dans le corps de ' + e.nom + '.', picto: D.svg(D.O.cerveau()) };
 }
 
+var GRANDS = window.CorpsGrands({ F: F, $: function (s) { return $(s, scene); }, scene: scene, melange: melange, ranger: ranger, grille: grille, maj: maj, dist: dist, rond: rond, tapis: tapis, plateau: plateau, radio: radio, squelette: squelette, monter: monter,
+  etapes: etapes, etapeFaite: etapeFaite, consigne: consigne, montrer: montrer, dire: dire, etincelles: etincelles, apres: apres, sons: sons, sonde: function (f) { sonde = f; }, adieu: function (f) { auRevoir = f; } });
 function missions(a) {
+  if (a === 9) return GRANDS.missions;
   var E = D.ENFANTS, O = D.OBJ, k = function (c, s) { return D.g('scale(' + (s || 1) + ')', c); };
   if (a === 4) return [
     { e: 0, titre: 'De la tête aux pieds', icone: O.miniEnfant(E[0]), savoir: 'Ton corps a une tête, deux bras, deux jambes… et il bouge tout le temps !', creer: function () { return mToucheCorps(E[0]); } },
@@ -824,8 +839,8 @@ function missions(a) {
     { e: 0, titre: 'Chaque organe à sa place', icone: k(D.O.cerveau(), .95), savoir: 'Le cerveau commande tout le corps : ses messages voyagent par les nerfs.', creer: function () { return mOrganes(E[0]); } }
   ];
 }
-var SERIES = { 4: ['Mon corps et mes sens', 'Dehors par tous les temps'], 7: ['Les os et la digestion', 'Le cœur, le souffle et l’assiette'] };
-var MOTEURS = { glisse: moteurGlisse, touche: moteurTouche, frotte: moteurFrotte, trajet: moteurTrajet, coeur: moteurCoeur, poumons: moteurPoumons };
+var SERIES = { 4: ['Mon corps et mes sens', 'Dehors par tous les temps'], 7: ['Les os et la digestion', 'Le cœur, le souffle et l’assiette'], 9: GRANDS.titres };
+var MOTEURS = { glisse: moteurGlisse, touche: moteurTouche, frotte: moteurFrotte, trajet: moteurTrajet, coeur: moteurCoeur, poumons: moteurPoumons, calcul: GRANDS.moteurCalcul };
 
 /* =====================================================================
    LES ÉCRANS
@@ -848,6 +863,9 @@ function accueil() { arreter(); ecran('accueil'); }
 function carte() {
   arreter(); liste = missions(age); ecran('carte');
   var fait = memo.fait[age], prochaine = -1, h = '';
+  loin = dAvance(age); corps.dataset.serie = age;
+  $('#plusFacile').hidden = age === 4; $('#plusDifficile').hidden = age === 9 || age === 7 && !(finie(7) || memo.fait[9].length > 0 || cran() >= 8.8);
+  liste.forEach(function (m, i) { if (prochaine < 0 && i >= loin && fait.indexOf(i) < 0) prochaine = i; });
   liste.forEach(function (m, i) { if (prochaine < 0 && fait.indexOf(i) < 0) prochaine = i; });
   [0, 1].forEach(function (s) {
     var complet = [0, 1, 2, 3, 4].every(function (j) { return fait.indexOf(s * 5 + j) >= 0; });
@@ -861,13 +879,13 @@ function carte() {
     h += '<div class="lot' + (complet ? ' gagne' : '') + '" aria-hidden="true"><svg viewBox="-50 -50 100 100">' + D.OBJ.paquet() + '</svg><span>' + (complet ? 'Gagné !' : 'À gagner') + '</span></div></div></div>';
   });
   $('#series').innerHTML = h;
-  $('#titreCarte').textContent = 'Les missions des ' + age + ' ans';
+  $('#titreCarte').textContent = 'Choisis une mission';
   derniere = age !== 4 ? 'Choisis une mission.' : prochaine < 0 ? 'Tout est réussi ! Choisis une mission pour rejouer.' : 'Touche la mission qui bouge.';
   if (age === 4) dire(derniere);
 }
 function lancer(i) {
   arreter(); ecran('jeu');
-  var def = liste[i], m = def.creer(); enCours = { i: i, def: def };
+  var def = liste[i], m = def.creer(); enCours = { i: i, def: def }; fautes = 0;
   $('#scene').setAttribute('aria-label', def.titre);
   scene.dataset.type = m.type;
   MOTEURS[m.type](m, function () { reussite(i); });
@@ -902,14 +920,14 @@ var confettis = (function () {
 var suiteApres = null;
 function reussite(i) {
   var def = liste[i], fait = memo.fait[age], nouveau = fait.indexOf(i) < 0, s = Math.floor(i / 5), serieFinie, e = D.ENFANTS[def.e];
-  if (nouveau) { fait.push(i); noter(); }
+  if (nouveau) { if (joueur()) JR.resultat(fautes <= 2); fait.push(i); noter(); }
   serieFinie = nouveau && [0, 1, 2, 3, 4].every(function (j) { return fait.indexOf(s * 5 + j) >= 0; });
   minuteries.forEach(clearTimeout); minuteries = []; if (auRevoir) { auRevoir(); auRevoir = null; } clavier = null;
   $('#badge').innerHTML = '<svg viewBox="-50 -50 100 100" aria-hidden="true">' + def.icone + '</svg>';
   $('.etoiles').innerHTML = [0, 1, 2].map(function () { return '<svg viewBox="-34 -34 68 68">' + D.OBJ.etoile() + '</svg>'; }).join('');
   $('#bravoTitre').textContent = ['Bravo !', 'Magnifique !', 'Super !', 'Quelle machine !', 'Formidable !'][i % 5];
   $('#bravoMission').textContent = 'Mission ' + (i + 1) + ' réussie : ' + def.titre;
-  $('#savoir').innerHTML = (age === 7 ? '<b>Le sais-tu ?</b> ' : '') + def.savoir;
+  $('#savoir').innerHTML = (age !== 4 ? '<b>Le sais-tu ?</b> ' : '') + def.savoir;
   $('#copain').innerHTML = '<svg viewBox="-130 -40 260 520">' + D.enfant(e, { classe: 'saute' }) + '</svg>';
   var reste = liste.map(function (m, j) { return j; }).filter(function (j) { return fait.indexOf(j) < 0; }), prochain = i + 1 < liste.length ? i + 1 : (reste.length ? reste[0] : -1);
   $('#suite').textContent = prochain >= 0 ? 'Mission suivante' : 'Voir les missions';
@@ -926,7 +944,7 @@ function apresBravo(versProchain) {
   if (s.serie < 0) { aller(); return; }
   // une série entière vient d'être réussie pour la première fois : un paquet de Cartes des sciences, une seule fois par série
   var adresse = '';
-  try { adresse = window.Paquet ? window.Paquet.donner(String(age), 'corps-' + age + '-serie-' + (s.serie + 1)) : ''; } catch (e) { adresse = ''; }
+  try { adresse = window.Paquet ? window.Paquet.donner(age === 4 ? '4' : '7', 'corps-' + age + '-serie-' + (s.serie + 1)) : ''; } catch (e) { adresse = ''; }
   $('#bravo').hidden = true;
   $('#cadeauDessin').innerHTML = '<svg viewBox="-50 -50 100 100" aria-hidden="true">' + (adresse ? D.OBJ.paquet() : D.g('scale(1.25)', D.OBJ.etoile())) + '</svg>';
   $('#cadeauTitre').textContent = adresse ? 'Un paquet de cartes pour toi !' : 'Série terminée !';
@@ -942,9 +960,10 @@ function apresBravo(versProchain) {
 function majSon() { var b = $('#son'); b.setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); b.setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); corps.classList.toggle('muet', memo.muet); }
 $('#dessin4').innerHTML = '<svg viewBox="-150 -10 300 470" aria-hidden="true">' + D.g('translate(-62,0)', D.enfant(D.ENFANTS[0], { classe: 'coucou' })) + D.g('translate(62,0)', D.enfant(D.ENFANTS[1])) + '</svg>';
 $('#dessin7').innerHTML = '<svg viewBox="-150 -10 300 500" aria-hidden="true">' + D.g('translate(-62,0)', D.enfant(D.ENFANTS[2], { grand: true })) + D.g('translate(62,0)', D.enfant(D.ENFANTS[3], { grand: true, classe: 'coucou' })) + '</svg>';
-$$('.age').forEach(function (b) { b.onclick = function () { age = +b.dataset.age; audio(); sons.pose(); carte(); if (age !== 4) dire(derniere); }; });
+$$('.age').forEach(function (b) { b.onclick = function () { age = choisirPorte(+b.dataset.age); audio(); sons.pose(); carte(); if (age !== 4) dire(derniere); }; });
 $('#series').onclick = function (ev) { var b = ev.target.closest('.mission'); if (b) { audio(); lancer(+b.dataset.i); } };
 $('#changer').onclick = accueil;
+[['#plusFacile', -1], ['#plusDifficile', 1]].forEach(function (z) { $(z[0]).onclick = function () { var S = [4, 7, 9], s = S[S.indexOf(age) + z[1]]; if (s) { age = s; audio(); sons.pose(); carte(); $('#carte').scrollTop = 0; } }; });
 $('#maison').onclick = carte;
 $('#reecouter').onclick = $('#redire').onclick = function () { audio(); dire(derniere); };
 $('#suite').onclick = function () { apresBravo(true); };
@@ -963,7 +982,7 @@ document.addEventListener('visibilitychange', function () {      // onglet cach�
 });
 majSon(); ecran('accueil');
 // pour les essais (verifier.js) : ouvrir une mission directement, savoir ce qu'elle attend, passer des coordonnées de la scène à celles de l'écran
-window.JeuCorps = { lancer: function (a, i) { age = a; liste = missions(a); lancer(i); },
+window.JeuCorps = { missions: missions, PB: GRANDS.PB, lancer: function (a, i) { age = a; liste = missions(a); lancer(i); },
   sonde: function () { return sonde ? sonde() : null; },
   ecran: function (x, y) { var p = scene.createSVGPoint(); p.x = x; p.y = y; p = p.matrixTransform(scene.getScreenCTM()); return [p.x, p.y]; },
   etat: function () { return { ecran: corps.dataset.ecran, age: age, mission: enCours ? enCours.i : -1, bravo: !$('#bravo').hidden, cadeau: !$('#cadeau').hidden, texte: $('#texte').textContent, nb: liste.length }; } };
