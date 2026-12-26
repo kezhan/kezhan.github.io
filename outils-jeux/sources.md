@@ -752,3 +752,8 @@ Avant cette date, les sites officiels étaient fermés à nos essais et les sour
 - Styles : https://en.wikipedia.org/wiki/Comparison_of_karate_styles ; https://en.wikipedia.org/wiki/Wado-ryu ; https://en.wikipedia.org/wiki/Shito-ryu ; https://en.wikipedia.org/wiki/Goju-ryu ; https://en.wikipedia.org/wiki/Kyokushin
 - Dojo kun, les cinq règles : https://karate.sites.yale.edu/resources/dojo-kun . « Le karaté commence et finit par un salut » : Niju kun, https://en.wikipedia.org/wiki/Niju_kun
 - Lus par extraits de recherche : ces sites sont fermés à notre environnement. À faire relire par un professeur.
+
+### La comédie musicale et les sorties (jeu-spectacle/musicale.js), vérifié le 26 décembre 2026
+- Comédie musicale, opéra, ballet : https://www.universalis.fr/encyclopedie/comedie-musicale/ ; https://www.larousse.fr/encyclopedie/divers/la_com%C3%A9die_musicale/186102 ; https://en.wikipedia.org/wiki/Musical_theatre
+- Le Roi Lion (1997, Julie Taymor, masques et marionnettes) : https://d23.com/a-to-z/lion-king-the/ ; Mary Poppins (2004) : https://en.wikipedia.org/wiki/Mary_Poppins_(musical) ; La Mélodie du bonheur (1959) : https://en.wikipedia.org/wiki/The_Sound_of_Music ; Cats (1981, poèmes de 1939) : https://en.wikipedia.org/wiki/Cats_(musical) ; Matilda (2010) : https://en.wikipedia.org/wiki/Matilda_the_Musical ; West Side Story (1957) : https://www.pbs.org/wnet/broadway/shows/west-side-story/ ; opéra de Pékin (UNESCO, 2010) : https://ich.unesco.org/en/RL/peking-opera-00418
+- Sorties : chaque adresse est dans `SORTIES`. Les agendas se contredisent parfois sur le dernier jour : on garde le plus proche. À refaire environ une fois par mois.
