@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node outils/jouer.js [--vite] [--captures dossier] [--seul char] [--taille 390x844d,1366x768] [--age 4] [--lent] [--scenes]
+// node outils/jouer.js [--vite] [--captures dossier] [--seul char] [--taille 390x844d,1366x768] [--age 4|7|9] [--lent] [--scenes]
 // Joue vraiment au jeu dans Chromium (Playwright) : tous les chars, aux deux âges, du premier au dernier défi,
 // au doigt et à la souris, aux quatre tailles d'écran (390x844, 844x390, 1024x768 tactiles, 1366x768 à la souris).
 // Les frappes sont de vraies frappes, envoyées à l'heure du jeu : d'abord des erreurs voulues (trop tôt, trop tard,
@@ -13,7 +13,7 @@
 'use strict';
 var http = require('http'), fs = require('fs'), path = require('path');
 var chromium = require('playwright').chromium;
-var R = require('../donnees.js');
+var R = require('../grands.js');
 
 var ARG = process.argv.slice(2);
 function option(nom) { var i = ARG.indexOf('--' + nom); return i < 0 ? null : (ARG[i + 1] && ARG[i + 1].slice(0, 2) !== '--' ? ARG[i + 1] : true); }
@@ -22,7 +22,7 @@ var POLICE = option('police');
 var CAPTURES = option('captures'), SEUL = option('seul'), LENT = !!option('lent'), GRAINE = +(option('graine') || 1);
 var TAILLES = option('vite') ? [[1024, 768, false]] : [[390, 844, true], [844, 390, true], [1024, 768, true], [1366, 768, false]];
 if (option('taille')) TAILLES = String(option('taille')).split(',').map(function (x) { var m = /^(\d+)x(\d+)(d?)$/.exec(x); return [+m[1], +m[2], !!m[3]]; });
-var AGES = option('age') ? [+option('age')] : [4, 7];
+var AGES = option('age') ? [+option('age')] : [4, 7, 9];
 var MIN = 44, echecs = [], notes = { defis: 0, erreursVoulues: 0, frappes: 0 };
 function echec(ou, quoi) { echecs.push(ou + ' : ' + quoi); console.log('  ÉCHEC ' + ou + ' : ' + quoi); }
 function dort(ms) { return new Promise(function (r) { setTimeout(r, Math.max(0, ms)); }); }
@@ -232,13 +232,13 @@ function Joueur(page, doigt, ou) {
       for (i = 0; i < sol.length; i++) await pose(sol[i]);
       return;
     }
-    var toutes = R.solutions(e.trou, e.cartes);
+    var toutes = R.solutions(e.trou, e.cartes, e.ids);
     if (!toutes.length) return echec(ou + ' ' + nom, 'aucune solution');
     if (fauter) {
-      if (e.trou < 2) { await pose('b'); var x = await J.etat(); if (x.mis.length) echec(ou + ' ' + nom, 'une blanche ne tient pas dans un trou d’un temps'); else notes.erreursVoulues++; }
+      if (e.trou < 2) { await pose(e.ids && e.ids.indexOf('w') >= 0 ? 'w' : 'b'); var x = await J.etat(); if (x.mis.length) echec(ou + ' ' + nom, 'une blanche ne tient pas dans un trou d’un temps'); else notes.erreursVoulues++; }
       else if (e.trou >= 3) { await pose('n'); await J.touche('#gomme'); x = await J.etat(); if (x.mis.length) echec(ou + ' ' + nom, 'la gomme devrait enlever la carte'); }
       if (e.cartes) {
-        var autre = R.solutions(e.trou, 0).filter(function (s) { return s.length !== e.cartes; })[0];
+        var autre = R.solutions(e.trou, 0, e.ids).filter(function (s) { return s.length !== e.cartes; })[0];
         if (autre) {
           for (i = 0; i < autre.length; i++) await pose(autre[i]);
           await J.attendre(function () { return window.Carnaval.etat().rates >= 1; }, null, 8000, 'le mauvais nombre de cartes devrait être refusé');
@@ -299,11 +299,13 @@ async function ouvrir(nav, base, t, plus, init) {
   return { ctx: ctx, page: page, ou: ou };
 }
 
+function grand() { try { if (!localStorage.getItem('joueurs-v1')) localStorage.setItem('joueurs-v1', JSON.stringify({ actif: 'essai1', liste: [{ id: 'essai1', nom: 'Essai', perso: 'chat', couleur: '#e2543b', age: '12' }] })); } catch (e) { /* rien */ } }
 async function partie(nav, base, t) {
   for (var a = 0; a < AGES.length; a++) {
-    var age = AGES[a], o = await ouvrir(nav, base, t, { nom: age + ' ans', tout: !!SEUL }), J = Joueur(o.page, t[2], o.ou), liste = R.ACT[age], i, e;
+    var age = AGES[a], o = await ouvrir(nav, base, t, { nom: age + ' ans', tout: !!SEUL }, age === 9 ? grand : null), J = Joueur(o.page, t[2], o.ou), liste = R.ACT[age], i, e;
     await J.controle('accueil');
-    await J.touche('#age' + age);
+    await J.touche(age === 9 ? '#age7' : '#age' + age);
+    if (age === 9 && await o.page.evaluate(function () { return document.body.dataset.serie; }) !== '9') echec(o.ou, 'à 12 ans, la porte devrait ouvrir la série la plus difficile');
     await J.controle('defile');
     for (i = 0; i < liste.length; i++) {
       if (SEUL && liste[i].id !== SEUL) continue;
@@ -327,11 +329,12 @@ async function partie(nav, base, t) {
       await J.controle('defile-fini');
       var faits = await o.page.locator('.char.fait').count();
       if (faits !== liste.length) echec(o.ou, 'tous les chars devraient avoir leur étoile (' + faits + '/' + liste.length + ')');
-      var album = await o.page.evaluate(function (a) { return JSON.parse(localStorage.getItem('cartes-album-' + a) || '{}').paquets || 0; }, age);
+      var album = await o.page.evaluate(function (a) { return JSON.parse(localStorage.getItem('cartes-album-' + a) || '{}').paquets || 0; }, age === 9 ? 'essai1' : age);
       if (album !== Math.floor(liste.length / 3)) echec(o.ou, 'paquets dans l’album : ' + album + ' au lieu de ' + Math.floor(liste.length / 3));
       await o.page.reload(); await o.page.waitForFunction(function () { return window.Carnaval; });
+      if (age !== 9) {
       var compte = await o.page.locator('#age' + age + ' .ou').textContent();
-      if (compte.replace(/\s/g, '') !== liste.length + '/' + liste.length) echec(o.ou, 'après rechargement, le compte devrait être complet : ' + compte);
+      if (compte.replace(/\s/g, '') !== liste.length + '/' + liste.length) echec(o.ou, 'après rechargement, le compte devrait être complet : ' + compte); }
     }
     await o.ctx.close();
   }
@@ -428,6 +431,7 @@ async function scenes(nav, base) {
   await o.ctx.close();
 }
 
+if (require.main !== module) { module.exports = { Joueur: Joueur, echecs: echecs }; return; }      // ages.js s'en sert
 (async function () {
   if (CAPTURES) fs.mkdirSync(CAPTURES, { recursive: true });
   var s = await serveur(), base = 'http://127.0.0.1:' + s.address().port;

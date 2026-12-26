@@ -18,7 +18,7 @@
   var scene = $('#scene'), bas = $('#bas'), texte = $('#texte');
 
   /* ───────── ce qu'on retient (dans ce navigateur seulement) ───────── */
-  var memo = { fait: { 4: [], 7: [] }, paquets: {}, muet: false, boucle: null };
+  var memo = { fait: { 4: [], 7: [], 9: [] }, paquets: {}, muet: false, boucle: null };
   function connus(t, age) {                // seulement de vrais chars, une fois chacun : une mémoire abîmée ne casse rien
     var vus = {};
     return (Array.isArray(t) ? t : []).filter(function (id) { var bon = !vus[id] && R.ACT[age].some(function (a) { return a.id === id; }); vus[id] = 1; return bon; });
@@ -32,12 +32,19 @@
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || '{}');
     if (lu && typeof lu === 'object') {
-      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connus(lu.fait[4], 4); memo.fait[7] = connus(lu.fait[7], 7); }
+      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connus(lu.fait[4], 4); memo.fait[7] = connus(lu.fait[7], 7); memo.fait[9] = connus(lu.fait[9], 9); }
       if (lu.paquets && typeof lu.paquets === 'object' && !Array.isArray(lu.paquets)) memo.paquets = lu.paquets;
       memo.muet = !!lu.muet; memo.boucle = grilleSaine(lu.boucle);
     }
   } catch (e) { /* mode privé : le jeu marche sans mémoire */ }
   function noter() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* tant pis */ } }
+
+  // La série suit l'enfant : la porte ouvre la 4 ou la 7 ; la 9 (grands.js) s'ouvre quand le niveau est là, ou quand la 7 est finie.
+  var JR = window.Joueurs;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function finie(a) { return memo.fait[a].length >= R.ACT[a].length; }
+  function serieDe(p) { return p === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && memo.fait[9].length) ? 9 : p; }
 
   /* ───────── petits outils ───────── */
   var minuteries = [], tour = 0, image = 0;            // tour : change dès qu'on quitte le défi en cours
@@ -189,7 +196,7 @@
     montrer('accueil');
   }
   function choisirAge(a) {
-    age = a; chars = R.ACT[a]; document.body.dataset.age = a;
+    age = a; chars = R.ACT[a]; document.body.dataset.age = a; document.body.dataset.serie = a;
     defile();
     if (age !== 4) dire(memo.fait[age].length ? 'Choisis un char.' : 'Bienvenue au carnaval\u00a0! Touche le premier char.');
   }
@@ -209,7 +216,7 @@
         '<span class="num">' + (i + 1) + '</span>' + D.vignette(a.id) + '<span class="nom">' + a.nom + '</span>' +
         (fait ? '<span class="etoile" aria-hidden="true">★</span>' : etat === 'ferme' ? '<span class="cadenas" aria-hidden="true"></span>' : '') + '</button>';
     }).join('');
-    $('#chars').dataset.n = chars.length;
+    $('#chars').dataset.n = chars.length; $('#plusFacile').hidden = age === 4; $('#plusDifficile').hidden = age === 9 || age === 7 && !(finie(7) || memo.fait[9].length || cran() >= 8.8);
     $('#compte').textContent = memo.fait[age].length + ' / ' + chars.length;
     $('#defile .chef').innerHTML = D.perroquet(memo.fait[age].length === chars.length);
     montrer('defile');
@@ -221,7 +228,7 @@
   var T = {};
   function lancer(i) {
     silence();
-    jeu.i = i; jeu.act = chars[i]; jeu.k = 0; jeu.fautes = 0; jeu.grille = R.grilleVide();
+    jeu.i = i; jeu.act = chars[i]; jeu.k = 0; jeu.fautes = 0; jeu.refus = 0; jeu.grille = R.grilleVide();
     jeu.defis = R.defis(age, jeu.act.id, GRAINE != null ? +GRAINE : Math.floor(Math.random() * 1e6));
     montrer('jeu');
     presenter();
@@ -256,7 +263,7 @@
     scene.classList.add('gagne');
     plusTard(suivant, 1300);
   }
-  function rate() { jeu.rates++; jeu.fautes++; sons.oups(); }
+  function rate() { jeu.rates++; jeu.refus++; jeu.fautes++; sons.oups(); }
   function bouton(id, cls, ico, nom) { return '<button type="button" class="btn ' + cls + '" id="' + id + '">' + D.icone(ico) + '<span>' + nom + '</span></button>'; }
   function padHTML(id, inst, nom, touche) { return '<button type="button" class="pad pad-' + inst + '" id="' + id + '" aria-label="' + nom + '">' + D.instrument(inst) + (touche ? '<kbd aria-hidden="true">' + touche + '</kbd>' : '') + '</button>'; }
   function brancherPad(elt, f) {
@@ -285,12 +292,13 @@
       S.piste = p = Piste(); S.bons = {}; S.vu = -1;
       tourner(p, S.per, function (k, t) {
         var entend = !d.cache || k < 4 || (k % (d.cache[0] + d.cache[1])) < d.cache[0];
-        if (entend) { p.son(k % 4 === 0 ? 'tac' : 'tic', t, 1); if (danse) { p.son('basse', t, 0.8, S.per * 0.8, AIR[(k + (d.air || 0) * 3) % 8]); p.son('maracas', t + S.per / 2, 0.25); } }
+        if (entend) { p.son(k % 4 === 0 ? 'tac' : 'tic', t, 1); if (danse) { p.son('basse', t, 0.8, S.per * 0.8, AIR[(k + (d.air || 0) * 3) % 8]); p.son('maracas', t + S.per / 2, d.guide && k < 8 ? 0.8 : d.contre ? 0.0002 : 0.25); } }
+        if (d.guide) p.voir(t + S.per / 2, function () { bat($('#lampe')); });
         p.voir(t, function () {
           S.vu = k;
           var dn = $('#danseur'), pi = $('.piste');
           if (pi) pi.classList.toggle('cache', !entend);
-          if (entend || age === 4) { bat($('#lampe')); if (jeu.act.id === 'tempo') { if (dn) dn.classList.toggle('droite', k % 2 === 1); } else bat(dn); }
+          if (entend || age === 4) { if (!d.guide) bat($('#lampe')); if (jeu.act.id === 'tempo') { if (dn) dn.classList.toggle('droite', k % 2 === 1); } else bat(dn); }
           var pv = $$('.paves b'); pv.forEach(function (b, i) { b.classList.toggle('la', i === S.n + 1); });
         });
       });
@@ -300,13 +308,13 @@
       var S = jeu.S, d = jeu.d;
       tout2suite('tambour', 0.9);
       if (jeu.bloque || !S.piste) return;
-      var pos = (S.piste.ici() - retardDoigt(ev)) / S.per, brut = pos - Math.round(pos), j;
+      var pos = (S.piste.ici() - retardDoigt(ev)) / S.per - (d.contre ? 0.5 : 0), brut = pos - Math.round(pos), j;
       pos -= R.decalage(S.ecarts); S.ecarts.push(brut);
       j = R.jugerPulsation(pos, Math.min(0.5, R.tolerance(d) * (S.vu > 28 ? 1.5 : 1)));
       S.dernier = { pos: pos, k: j.k, ecart: j.ecart, ok: j.ok };
       if (j.ok && S.bons[j.k]) return;                              // deux coups sur le même temps : le second ne compte pas
       if (j.ok) { S.bons[j.k] = 1; S.n++; verdict('ok', 'Pile\u00a0!'); }
-      else { jeu.fautes++; verdict(j.ecart < 0 ? 'tot' : 'tard', j.ecart < 0 ? 'Trop tôt' : 'Trop tard'); if (d.strict && S.n > 0) S.n--; }
+      else { jeu.fautes++; verdict(j.ecart < 0 ? 'tot' : 'tard', d.contre && Math.abs(j.ecart) > 0.36 ? 'Ça, c’est sur le temps' : j.ecart < 0 ? 'Trop tôt' : 'Trop tard'); if (d.strict && S.n > 0) S.n--; }
       $$('#jauge i').forEach(function (e, i) { e.classList.toggle('plein', i < S.n); });
       var ch = $('#lechar'); if (ch) ch.style.setProperty('--ou', S.n / d.pas);
       if (S.n >= d.but) gagne($('.piste'));
@@ -363,8 +371,8 @@
   function flash(sel, cls) { var e = $(sel); if (e) { e.classList.remove('fort', 'doux'); if (cls) e.classList.add(cls); bat(e); } }
   function trace(t, dur, total) { var r = $('#ruban'); if (r) r.insertAdjacentHTML('beforeend', '<i style="left:' + (t / total * 100) + '%;width:' + Math.max(2, dur / total * 100 - 1.5) + '%"></i>'); }
   function carteFig(id) { return '<span class="carte">' + D.figure(id) + '</span>'; }
-  function mesureHTML(mesure, chiffre) {
-    return '<div class="partition"><span class="chiffrage"><b>' + chiffre + '</b><b>4</b></span><div class="portee" id="portee" style="--t:' + R.duree(mesure) + '">' +
+  function mesureHTML(mesure, chiffre, bas) {
+    return '<div class="partition"><span class="chiffrage"><b>' + chiffre + '</b><b>' + (bas || 4) + '</b></span><div class="portee" id="portee" style="--t:' + R.duree(mesure) + '">' +
       mesure.map(function (f, i) { return '<span class="carte" data-i="' + i + '" style="flex:' + R.FIG[f].temps + '">' + D.svg(D.fig[f](), '0 4 ' + (R.FIG[f].temps * 60) + ' 72', 'figure') + '</span>'; }).join('') + '<i class="curseur" id="curseur" hidden></i></div></div>';
   }
   var MAJ = function (s) { return s.charAt(0).toUpperCase() + s.slice(1); };
@@ -433,6 +441,21 @@
       },
       bouton: function (d, id) { return { nom: id + ' temps', html: '<b class="chiffre">' + id + '</b><b>temps</b>' }; }
     },
+    'bal-entendre': {
+      scene: function () { return '<div class="vedette" id="vedette">' + D.instrument('tambour') + '</div><i class="lampe" id="lampe"></i>'; },
+      jouer: function (d, p) {
+        var per = 60 / d.bpm, n = +d.rep, k;
+        for (k = 0; k < 4 * n; k++) (function (k) {
+          var fort = k % n === 0, t = k * per / n;
+          p.son(fort ? 'tambour' : 'clave', t, fort ? 1 : 0.5);
+          p.voir(t, function () { if (fort) flash('#vedette', visuel() ? 'fort' : ''); flash('#lampe', visuel() ? (fort ? 'fort' : 'doux') : ''); });
+        })(k);
+        p.son('tambour', 4 * per, 1); p.voir(4 * per, function () { flash('#vedette', visuel() ? 'fort' : ''); });
+        return 4 * per + 0.4;
+      },
+      bouton: function (d, id) { return { nom: 'en ' + id, html: '<b>en</b><b class="chiffre">' + id + '</b>' }; }
+    },
+    'chiffre-lire': { scene: function (d) { return mesureHTML(d.mesure, '?', '?'); }, bouton: function (d, id) { var c = id.split('/'); return { nom: c[0] + ' ' + c[1], html: '<span class="chiffrage"><b>' + c[0] + '</b><b>' + c[1] + '</b></span>' }; } },
     'mes-lire': { scene: function (d) { return mesureHTML(d.mesure, '?'); }, bouton: function (d, id) { return { nom: id + ' temps', html: '<b class="chiffre">' + id + '</b><b>temps</b>' }; } }
   };
   T.choix = {
@@ -473,8 +496,8 @@
             var a = d.mains[m].indexOf(i / 2) >= 0; return '<span class="case' + (i % 2 ? ' et' : '') + '">' + (a ? '<i class="rond" data-m="' + m + '" data-t="' + (i / 2) + '"></i>' : '') + '</span>';
           }) + '</div>';
         }).join('') + '<div class="ligne nums"><span class="qui"></span>' + fois(8, function (i) { return '<span class="case">' + (i % 2 ? '' : i / 2 + 1) + '</span>'; }) + '</div><i class="curseur" id="curseur" hidden></i></div></div>';
-      } else part = mesureHTML(d.mesure, d.temps);
-      scene.innerHTML = part + '<div class="decompte" id="decompte" aria-hidden="true">' + fois(4, function (i) { return '<i>' + (i + 1) + '</i>'; }) + '</div>' +
+      } else part = mesureHTML(d.mesure, d.huit ? 6 : d.temps, d.huit ? 8 : 4);
+      scene.innerHTML = part + '<div class="decompte" id="decompte" aria-hidden="true">' + fois(d.compte || 4, function (i) { return '<i>' + (d.huit ? i % 2 + 1 : i + 1) + '</i>'; }) + '</div>' +
         '<div class="frappe' + (deux ? ' deux' : '') + '"><p class="verdict" id="verdict" aria-live="polite"></p>' +
         (deux ? padHTML('padg', 'tambour', 'Main gauche\u00a0: le tambour (touche F)', 'F') + padHTML('padd', 'clave', 'Main droite\u00a0: les claves (touche J)', 'J') : padHTML('padd', 'tambour', 'Le tambour\u00a0: frappe le rythme')) + '</div>';
       if (deux) brancherPad($('#padg'), function (ev) { T.frappe.frappe('g', ev); });
@@ -487,26 +510,27 @@
     },
     demarrer: function (d) { T.frappe.tour(false); },
     tour: function (demo) {
-      var S = jeu.S, d = jeu.d, per = S.per, p = S.piste = Piste(), k;
+      var S = jeu.S, d = jeu.d, per = S.per, p = S.piste = Piste(), k, N = d.compte || 4;
       S.frappes = []; S.phase = demo ? 'demo' : 'compte'; S.demo = demo;
       $$('.carte, .rond', scene).forEach(function (e) { e.classList.remove('ok', 'ko'); });
       $$('.pad').forEach(function (e) { e.classList.remove('atoi'); });
       verdict('', demo ? 'Écoute et regarde…' : '');
-      for (k = 0; k < 4; k++) (function (k) {
+      if (d.huit) for (k = 0; k < (N + d.temps) * 3; k++) if (k % 3) p.son('tic', k * per / 3, 0.3);      // les trois croches de chaque temps
+      for (k = 0; k < N; k++) (function (k) {
         p.son(k ? 'tic' : 'tac', k * per, 1);
         p.voir(k * per, function () { $$('#decompte i').forEach(function (e, i) { e.classList.toggle('la', i === k); }); });
       })(k);
-      for (k = 0; k < d.temps; k++) p.son('tic', (4 + k) * per, 0.35);
-      p.voir(3.5 * per, function () {
+      for (k = 0; k < d.temps; k++) p.son('tic', (N + k) * per, 0.35);
+      p.voir((N - 0.5) * per, function () {
         if (!demo) { S.phase = 'joue'; $$('.pad').forEach(function (e) { e.classList.add('atoi'); }); }
-        (function suit() { if (S.phase !== 'joue' && S.phase !== 'demo') return; T.frappe.curseur(p.ici() / per - 4); image = requestAnimationFrame(suit); })();
+        (function suit() { if (S.phase !== 'joue' && S.phase !== 'demo') return; T.frappe.curseur(p.ici() / per - N); image = requestAnimationFrame(suit); })();
       });
-      p.voir(4 * per, function () { $$('#decompte i').forEach(function (e) { e.classList.remove('la'); }); });
+      p.voir(N * per, function () { $$('#decompte i').forEach(function (e) { e.classList.remove('la'); }); });
       if (demo) S.att.forEach(function (a) {
-        p.son(S.inst[a.main], (4 + a.t) * per, 1);
-        p.voir((4 + a.t) * per, function () { bat(a.i != null ? $('.carte[data-i="' + a.i + '"]', scene) : $('.rond[data-m="' + a.main + '"][data-t="' + a.t + '"]')); bat($('#pad' + a.main), 'tape'); });
+        p.son(S.inst[a.main], (N + a.t) * per, 1);
+        p.voir((N + a.t) * per, function () { bat(a.i != null ? $('.carte[data-i="' + a.i + '"]', scene) : $('.rond[data-m="' + a.main + '"][data-t="' + a.t + '"]')); bat($('#pad' + a.main), 'tape'); });
       });
-      p.voir((4 + d.temps + 0.42) * per, function () {
+      p.voir((N + d.temps + 0.42) * per, function () {
         if (image) { cancelAnimationFrame(image); image = 0; }
         if (demo) { S.phase = 'attente'; plusTard(function () { T.frappe.tour(false); }, 700); } else T.frappe.juger();
       });
@@ -516,7 +540,7 @@
       tout2suite(S.inst[main], 0.9);
       if (jeu.bloque || !S.piste) return;
       if (S.phase !== 'joue') { if (S.phase === 'compte') verdict('tot', 'Attends la fin du décompte'); return; }
-      S.frappes.push({ t: (S.piste.ici() - retardDoigt(ev)) / S.per - 4, main: main });
+      S.frappes.push({ t: (S.piste.ici() - retardDoigt(ev)) / S.per - (d.compte || 4), main: main });
     },
     juger: function () {
       var S = jeu.S, d = jeu.d;
@@ -531,7 +555,7 @@
       Object.keys(parCarte).forEach(function (i) { var c = $('.carte[data-i="' + i + '"]', scene); if (c) c.classList.add(parCarte[i] ? 'ok' : 'ko'); });
       if (j.ok) { verdict('ok', 'Bravo\u00a0!'); return gagne($('#portee')); }
       rate(); secoue($('#portee'));
-      var msg = !S.frappes.length ? 'À toi de jouer\u00a0: frappe quand la baguette passe sur les notes.' : j.enTrop && !j.manques ? 'Trop de coups\u00a0! Un coup par note' + (d.mesure && d.mesure.indexOf('s') >= 0 ? ', et rien sur le soupir.' : '.') :
+      var msg = !S.frappes.length ? 'À toi de jouer\u00a0: frappe quand la baguette passe sur les notes.' : j.enTrop && !j.manques ? 'Trop de coups\u00a0! Un coup par note' + (d.mesure && d.mesure.indexOf('s') >= 0 ? ', et rien sur le soupir.' : d.mesure && d.mesure.indexOf('d') >= 0 ? ', et rien sur le demi-soupir.' : '.') :
         j.manques && !j.enTrop ? 'Il manque des coups. Relis bien.' : d.mains ? 'Pas tout à fait\u00a0: regarde bien quelle main joue.' : 'Pas tout à fait en rythme. Suis la baguette\u00a0!';
       verdict('tard', ''); aide(msg, function () { consigne(d.texte); T.frappe.tour(jeu.rates >= 2); });
     },
@@ -546,10 +570,10 @@
     monter: function (d) {
       jeu.S = { mis: [], joue: false };
       function fixes(l, o) { return l.map(function (f, i) { return '<span class="carte fixe" data-i="' + (o + i) + '" style="flex:' + R.FIG[f].temps + '">' + D.svg(D.fig[f](), '0 4 ' + (R.FIG[f].temps * 60) + ' 72', 'figure') + '</span>'; }).join(''); }
-      scene.innerHTML = '<div class="partition ecr"><span class="chiffrage"><b>' + d.temps + '</b><b>4</b></span><div class="mesure" style="--t:' + d.temps + '"><div class="portee" id="portee" style="--t:' + d.temps + '">' + fixes(d.avant, 0) +
+      scene.innerHTML = '<div class="partition ecr"><span class="chiffrage"><b>' + (d.huit ? 6 : d.temps) + '</b><b>' + (d.huit ? 8 : 4) + '</b></span><div class="mesure" style="--t:' + d.temps + '"><div class="portee" id="portee" style="--t:' + d.temps + '">' + fixes(d.avant, 0) +
         '<div class="trou" id="trou" style="flex:' + d.trou + '"></div>' + fixes(d.apres, 100) + '</div>' +
         '<div class="reperes" id="reperes">' + fois(d.temps, function (i) { return '<i>' + (i + 1) + '</i>'; }) + '<div class="ruban" id="ruban"></div></div></div></div>' +
-        '<div class="palette" id="palette">' + R.IDS.map(function (f) { return '<button type="button" class="rep fig" data-f="' + f + '" aria-label="' + MAJ(R.FIG[f].court) + ', ' + R.FIG[f].temps + ' temps">' + carteFig(f) + '<b>' + R.FIG[f].court + '</b></button>'; }).join('') + '</div>';
+        '<div class="palette" id="palette" data-n="' + (d.ids || R.IDS).length + '">' + (d.ids || R.IDS).map(function (f) { return '<button type="button" class="rep fig" data-f="' + f + '" aria-label="' + MAJ(R.FIG[f].court) + ', ' + R.FIG[f].temps + ' temps">' + carteFig(f) + '<b>' + R.FIG[f].court + '</b></button>'; }).join('') + '</div>';
       bas.innerHTML = bouton('reecoute', 'clair', 'ecoute', d.genre === 'dictee' ? 'Réécouter' : 'Écouter') + bouton('gomme', 'clair', 'gomme', 'Effacer');
       $('#reecoute').addEventListener('click', function () { audio(); if (jeu.S.joue || jeu.bloque || jeu.S.verifie) return; chut(); T.ecrire.ecouter(d.genre !== 'dictee'); });
       $('#gomme').addEventListener('click', function () { audio(); if (jeu.bloque || jeu.S.verifie || !jeu.S.mis.length) return; jeu.S.mis.pop(); sons.pose(); T.ecrire.dessine(); });
@@ -598,13 +622,13 @@
         for (i = 0; i < Math.max(S.mis.length, d.mesure.length); i++) if (S.mis[i] !== d.mesure[i]) { faux = i; break; }
         if (faux < 0) { $$('#trou .carte').forEach(function (c) { c.classList.add('ok'); }); return gagne($('#portee')); }
         $$('#trou .carte').forEach(function (c, k) { c.classList.add(k < faux ? 'ok' : 'ko'); });
-        rate(); secoue($('#trou')); aide('Au temps ' + (R.duree(S.mis.slice(0, faux)) + 1) + ', tu as écrit ' + { n: 'une noire\u00a0: un son de 1 temps', c: 'deux croches\u00a0: deux sons rapides', b: 'une blanche\u00a0: un son tenu 2 temps', s: 'un soupir\u00a0: un silence' }[S.mis[faux]] + '. Écoute ce que joue la trompette à cet endroit.',
+        rate(); secoue($('#trou')); aide('Au temps ' + (R.duree(S.mis.slice(0, faux)) + 1) + ', tu as écrit ' + R.ECRIT[S.mis[faux]] + '. Écoute ce que joue la trompette à cet endroit.',
           function () { S.mis = S.mis.slice(0, faux); S.verifie = false; T.ecrire.dessine(); T.ecrire.ecouter(false); });
         return;
       }
       if (d.cartes && S.mis.length !== d.cartes) {
         $$('#trou .carte').forEach(function (c) { c.classList.add('ko'); });
-        rate(); secoue($('#trou')); aide('Le compte est bon, mais il faut exactement ' + (d.cartes === 1 ? 'une seule carte. Quelle figure dure ' + d.trou + ' temps à elle seule\u00a0?' : d.cartes + ' cartes, qui font ' + d.trou + ' temps à elles deux.'));
+        rate(); secoue($('#trou')); aide('Le compte est bon, mais il faut exactement ' + (d.cartes === 1 ? 'une seule carte. Quelle figure dure ' + d.trou + ' temps à elle seule\u00a0?' : d.cartes + ' cartes, qui font ' + d.trou + ' temps à elles ' + (d.cartes === 3 ? 'trois.' : 'deux.')));
         plusTard(function () { S.mis = []; S.verifie = false; T.ecrire.dessine(); }, 1500);
         return;
       }
@@ -671,13 +695,13 @@
   function feter() {
     silence();
     var a = jeu.act, deja = estFait(a), paquet = '', offert = false, nb, total = chars.length, raison, suite = -1;
-    if (!deja) memo.fait[age].push(a.id);
+    if (!deja) { try { if (joueur()) JR.resultat(jeu.refus <= 3 && jeu.fautes <= 14); } catch (e) { /* sans joueur */ } memo.fait[age].push(a.id); }      // l'avis d'abord : la sauvegarde ferait compter la réussite deux fois
     nb = memo.fait[age].length;
     // tous les trois chars terminés : un paquet de cartes, une seule fois par palier et par âge
     raison = 'rythmes-' + age + '-' + Math.floor(nb / 3);
     if (!deja && nb % 3 === 0 && !memo.paquets[raison]) {
       var demande = false;
-      try { if (window.Paquet && window.Paquet.donner) { paquet = window.Paquet.donner(String(age), raison) || ''; demande = true; } } catch (e) { paquet = ''; }
+      try { if (window.Paquet && window.Paquet.donner) { paquet = window.Paquet.donner(age === 4 ? '4' : '7', raison) || ''; demande = true; } } catch (e) { paquet = ''; }
       memo.paquets[raison] = demande ? 1 : 0; offert = true;
     }
     noter();
@@ -701,8 +725,9 @@
   }
 
   /* ───────── les boutons de toujours ───────── */
-  $('#age4').addEventListener('click', function () { audio(); choisirAge(4); });
-  $('#age7').addEventListener('click', function () { audio(); choisirAge(7); });
+  $('#age4').addEventListener('click', function () { audio(); choisirAge(serieDe(4)); });
+  $('#age7').addEventListener('click', function () { audio(); choisirAge(serieDe(7)); });
+  $('#plusFacile').addEventListener('click', function () { audio(); choisirAge(age === 9 ? 7 : 4); }); $('#plusDifficile').addEventListener('click', function () { audio(); choisirAge(age === 4 ? 7 : 9); });
   $('#chars').addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('.char'); if (!b || b.disabled) return;
     audio(); lancer(+b.getAttribute('data-i'));
@@ -752,10 +777,10 @@
       var d = jeu.d, S = jeu.S || {}, e = { ecran: ecran(), age: age, act: jeu.act && jeu.act.id, k: jeu.k, n: jeu.defis.length, bloque: jeu.bloque, rates: jeu.rates, fautes: jeu.fautes, visuel: visuel(), audio: !!(ctx && ctx.state === 'running') };
       if (!d || e.ecran !== 'jeu') return e;
       e.t = d.t; e.genre = d.genre || ''; e.rep = d.rep; e.phase = S.phase || ''; e.joue = !!S.joue; e.dernier = S.dernier || null; e.maintenant = performance.now();
-      if (d.t === 'pulsation' && S.piste) { e.per = S.per * 1000; e.temps0 = S.piste.ms(0); e.compte = S.n; e.but = d.but; }
+      if (d.t === 'pulsation' && S.piste) { e.per = S.per * 1000; e.temps0 = S.piste.ms(d.contre ? S.per / 2 : 0); e.compte = S.n; e.but = d.but; }
       if (d.t === 'echo') { e.coups = d.coups; e.per = S.per * 1000; }
-      if (d.t === 'frappe') { e.att = S.att; e.per = S.per * 1000; if (S.piste) e.temps0 = S.piste.ms(4 * S.per); }
-      if (d.t === 'ecrire') { e.mesure = d.mesure; e.trou = d.trou; e.cartes = d.cartes; e.mis = S.mis; e.verifie = !!S.verifie; }
+      if (d.t === 'frappe') { e.att = S.att; e.per = S.per * 1000; if (S.piste) e.temps0 = S.piste.ms((d.compte || 4) * S.per); }
+      if (d.t === 'ecrire') { e.mesure = d.mesure; e.ids = d.ids || null; e.trou = d.trou; e.cartes = d.cartes; e.mis = S.mis; e.verifie = !!S.verifie; }
       if (d.t === 'grille') { e.regle = d.regle; e.rang = d.rang; e.cases = d.cases; e.solution = d.solution; e.grille = jeu.grille; }
       return e;
     }

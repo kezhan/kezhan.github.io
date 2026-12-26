@@ -5,7 +5,7 @@
 // et les fichiers ne vont rien chercher dehors. Code de sortie 1 au moindre défaut.
 'use strict';
 var fs = require('fs'), path = require('path');
-var R = require('./donnees.js');
+var R = require('./grands.js');
 var defauts = [], comptes = { defis: 0, mesures: 0, graines: 300 };
 function faux(ou, quoi) { defauts.push(ou + ' : ' + quoi); }
 function ok(cond, ou, quoi) { if (!cond) faux(ou, quoi); return !!cond; }
@@ -20,6 +20,10 @@ R.IDS.forEach(function (id) {
   ok(f.coups.length === f.tenue.length, 'figure ' + id, 'un coup, une tenue');
   f.coups.forEach(function (c, i) { ok(c >= 0 && c < f.temps && demi(c), 'figure ' + id, 'coup hors de la figure'); ok(Math.abs(c + f.tenue[i] - (i + 1 < f.coups.length ? f.coups[i + 1] : f.temps)) < 1e-9, 'figure ' + id, 'les tenues doivent remplir la figure'); });
 });
+// la série difficile : on refait le compte en douzièmes de temps (une croche : 6, un tiers de temps : 4), sans se servir du jeu
+var DOUZE = { d: [6], t: [0, 4, 8], p: [0, 18], x: [0, 4, 8], y: [0, 8], z: [0], w: [0] };
+R.IDS9.forEach(function (id) { var f = R.FIG[id]; ok(f.coups.map(function (c) { return Math.round(c * 12); }).join() === DOUZE[id].join() && f.temps === ('pw'.indexOf(id) >= 0 ? 2 : 1), 'figure ' + id, 'coups ou durée faux'); f.coups.forEach(function (c, i) { ok(Math.abs(c + f.tenue[i] - (i + 1 < f.coups.length ? f.coups[i + 1] : f.temps)) < 1e-9, 'figure ' + id, 'les tenues doivent remplir la figure'); }); });
+ok(R.RESERVE9.boucle[0].cases.join() === '0,3,6' && R.RESERVE9.boucle[3].cases.every(function (c) { return R.RESERVE9.boucle[0].cases.indexOf(c) < 0; }) && R.RESERVE9.boucle[3].cases.length === 5, 'boucle 3-3-2', 'les maracas remplissent exactement les trous du tambour');
 ok(R.FIG.s.coups.length === 0, 'soupir', 'un soupir ne sonne pas');
 
 function mesureJuste(m, temps, ou) {
@@ -61,7 +65,8 @@ ok(R.RANGS.length === 4 && R.RANGS.every(function (r) { return R.INSTR[r]; }) &&
 
 /* les chars */
 ok(R.ACT[4].length === 7 && R.ACT[7].length === 8, 'chars', '7 chars à 4 ans, 8 à 7 ans');
-var ids = R.ACT[4].concat(R.ACT[7]).map(function (a) { return a.id; });
+ok(R.ACT[9].length === 9, 'chars', '9 chars dans la série la plus difficile');
+var ids = R.ACT[4].concat(R.ACT[7], R.ACT[9]).map(function (a) { return a.id; });
 ok(ids.every(function (x, i) { return ids.indexOf(x) === i; }), 'chars', 'identifiants en double');
 ok(R.defis(4, 'boucle', 1).length === 0 && R.defis(7, 'rien', 1).length === 0, 'chars', 'un char inconnu ou du mauvais âge ne donne aucun défi');
 
@@ -103,10 +108,12 @@ function verifierDefi(d, ou, age) {
     if (/^fig-/.test(g)) ok(!!R.FIG[d.figure], ou, 'figure inconnue');
     if (g === 'fig-temps') ok(d.rep === String(R.FIG[d.figure].temps), ou, 'durée fausse');
     if (g === 'fig-nom' || g === 'fig-trouver' || g === 'fig-entendre' || g === 'fig-ecrire') ok(d.rep === d.figure && d.choix.length === 4, ou, 'la réponse doit être la figure montrée');
-    if (g === 'mes-entendre') ok(d.rep === String(d.temps) && [2, 3, 4].indexOf(d.temps) >= 0, ou, 'nombre de temps');
+    if (g === 'mes-entendre') ok(d.rep === String(d.temps) && [2, 3, 4, 5].indexOf(d.temps) >= 0 && d.choix.indexOf(String(d.temps)) >= 0, ou, 'nombre de temps');
+    if (g === 'bal-entendre') ok((d.rep === '2' || d.rep === '3') && d.choix.length === 2, ou, 'en 2 ou en 3');
+    if (g === 'chiffre-lire') { var trois = d.mesure.some(function (f) { return 'xyzw'.indexOf(f) >= 0; }); mesureJuste(d.mesure, trois ? 2 : +d.rep.charAt(0), ou); ok(trois === (d.rep === '6/8') && (!trois || d.mesure.every(function (f) { return 'xyzw'.indexOf(f) >= 0; })), ou, 'le chiffrage ' + d.rep + ' ne va pas avec [' + d.mesure + ']'); }
     if (g === 'mes-lire') { mesureJuste(d.mesure, d.temps, ou); ok(d.rep === String(d.temps), ou, 'la réponse n’est pas la durée de la mesure'); }
   } else if (d.t === 'frappe') {
-    if (d.mains) ok(!d.mesure, ou, 'une mesure ou deux mains, pas les deux'); else mesureJuste(d.mesure, d.temps, ou);
+    if (d.mains) ok(!d.mesure, ou, 'une mesure ou deux mains, pas les deux'); else { mesureJuste(d.mesure, d.temps, ou); ok(!!d.huit === d.mesure.every(function (f) { return 'xyzw'.indexOf(f) >= 0; }) && (!d.huit || d.temps === 2), ou, 'croches par trois : seulement à 6/8'); ok(d.compte ? d.compte === d.temps : d.temps === 4 || d.huit, ou, 'le décompte suit la mesure'); }
     var att = R.attendus(d);
     ok(att.length >= 2 && att.length <= 8, ou, 'entre 2 et 8 coups');
     ok(d.tol >= 0.2 && d.tol < 0.3, ou, 'tolérance : indulgente, mais moins qu’une demi-croche');
@@ -126,8 +133,8 @@ function verifierDefi(d, ou, age) {
     if (d.mains) ok(!R.jugerFrappes(att, att.map(function (a) { return { t: a.t, main: a.main === 'g' ? 'd' : 'g' }; }), d.tol).ok, ou, 'les mains inversées doivent être refusées');
   } else if (d.t === 'ecrire') {
     ok(R.duree(d.avant) + d.trou + R.duree(d.apres) === d.temps, ou, 'avant + trou + après doit remplir la mesure');
-    if (d.genre === 'dictee') { mesureJuste(d.mesure, d.temps, ou); ok(d.trou === d.temps && R.solutions(d.trou, 0).some(function (s) { return s.join() === d.mesure.join(); }), ou, 'la dictée doit pouvoir s’écrire avec les cartes'); }
-    else { ok(R.solutions(d.trou, d.cartes).length >= 1, ou, 'aucune façon de compléter'); ok(d.texte.indexOf(d.temps + ' temps') >= 0, ou, 'la consigne doit dire le nombre de temps'); ok(!d.cartes || /carte/.test(d.texte), ou, 'la consigne doit dire le nombre de cartes'); }
+    if (d.genre === 'dictee') { mesureJuste(d.mesure, d.temps, ou); ok(d.trou === d.temps && R.solutions(d.trou, 0, d.ids).some(function (s) { return s.join() === d.mesure.join(); }), ou, 'la dictée doit pouvoir s’écrire avec les cartes'); }
+    else { R.solutions(d.trou, d.cartes, d.ids).forEach(function (s) { mesureJuste(d.avant.concat(s, d.apres), d.temps, ou); }); ok(R.solutions(d.trou, d.cartes, d.ids).length >= 1 && (!d.cartes || R.solutions(d.trou, 0, d.ids).length > R.solutions(d.trou, d.cartes, d.ids).length), ou, 'aucune façon de compléter'); ok(d.texte.indexOf(d.temps + ' temps') >= 0, ou, 'la consigne doit dire le nombre de temps'); ok(!d.cartes || /carte/.test(d.texte), ou, 'la consigne doit dire le nombre de cartes'); }
   } else if (d.t === 'grille') {
     var vide = R.grilleVide(), sol = R.grilleVide();
     ok(!R.jugerGrille(d, vide).ok, ou, 'une grille vide ne doit pas réussir');
@@ -138,7 +145,7 @@ function verifierDefi(d, ou, age) {
     ok(d.aide && d.aide.length <= 120, ou, 'un coup de pouce');
   }
 }
-[4, 7].forEach(function (age) {
+[4, 7, 9].forEach(function (age) {
   R.ACT[age].forEach(function (a) {
     for (var g = 0; g < comptes.graines; g++) {
       var liste = R.defis(age, a.id, g), ou = age + ' ans, ' + a.id + ', graine ' + g;
@@ -151,17 +158,17 @@ function verifierDefi(d, ou, age) {
     }
   });
 });
-['pulsation', 'echo', 'frappe', 'grille', 'ecrire:dictee', 'ecrire:completer', 'choix:fortdoux', 'choix:vitelent', 'choix:qui', 'choix:longcourt', 'choix:fig-nom', 'choix:fig-temps', 'choix:fig-trouver', 'choix:fig-entendre', 'choix:fig-ecrire', 'choix:mes-entendre', 'choix:mes-lire']
+['pulsation', 'echo', 'frappe', 'grille', 'ecrire:dictee', 'ecrire:completer', 'choix:fortdoux', 'choix:vitelent', 'choix:qui', 'choix:longcourt', 'choix:fig-nom', 'choix:fig-temps', 'choix:fig-trouver', 'choix:fig-entendre', 'choix:fig-ecrire', 'choix:mes-entendre', 'choix:mes-lire', 'choix:bal-entendre', 'choix:chiffre-lire']
   .forEach(function (t) { ok(vus[t], 'défis', 'aucun défi de la sorte ' + t); });
 
 /* les explications : une pour chaque mauvaise réponse possible, qui ne dit pas seulement « écoute encore » */
-[4, 7].forEach(function (age) { R.ACT[age].forEach(function (a) { for (var g = 0; g < 60; g++) R.defis(age, a.id, g).forEach(function (d) {
+[4, 7, 9].forEach(function (age) { R.ACT[age].forEach(function (a) { for (var g = 0; g < 60; g++) R.defis(age, a.id, g).forEach(function (d) {
   if (d.t !== 'choix') return;
   d.choix.forEach(function (c) { if (c === d.rep) return; var e = R.expliquer(d, c); ok(e && e.length >= 40 && e.length <= 150 && !/undefined/.test(e), a.id + ' (' + d.genre + ')', 'explication absente, trop courte ou trop longue après « ' + c + ' » : ' + e); });
   ok(!/dure les|durent l[ae] /.test(d.texte + d.voix), a.id, 'accord du verbe : ' + d.texte);
 }); }); });
 /* le retard d'un écran tactile et d'un haut-parleur (jusqu'à 0,15 s) est accepté à toutes les vitesses ; taper entre les temps ne l'est pas */
-[4, 7].forEach(function (age) { R.ACT[age].forEach(function (a) { R.defis(age, a.id, 1).forEach(function (d) {
+[4, 7, 9].forEach(function (age) { R.ACT[age].forEach(function (a) { R.defis(age, a.id, 1).forEach(function (d) {
   if (d.t !== 'pulsation') return;
   var tol = R.tolerance(d), s = d.bpm / 60;
   ok(R.jugerPulsation(3 + 0.149 * s, tol).ok && R.jugerPulsation(3 - 0.149 * s, tol).ok, a.id + ' à ' + d.bpm, '0,15 s d’écart doit passer');
@@ -177,7 +184,7 @@ function equilibre(s, ou) {
   ok(pile.length === 0, ou, 'balises restées ouvertes : ' + pile); ok(!/undefined|NaN/.test(s), ou, 'dessin abîmé');
 }
 ids.forEach(function (id) { var v = D.vignette(id); ok(v.length > 150, 'dessin du char ' + id, 'absent'); equilibre(v, 'dessin du char ' + id); });
-R.IDS.forEach(function (id) { equilibre(D.figure(id), 'figure ' + id); });
+R.IDS.concat(R.IDS9).forEach(function (id) { equilibre(D.figure(id), 'figure ' + id); });
 R.RANGS.concat('trompette').forEach(function (id) { ok(!!D.instr[id], 'instrument ' + id, 'dessin absent'); equilibre(D.instrument(id), 'instrument ' + id); });
 ['ours', 'lapin', 'grenouille', 'chat', 'souris'].forEach(function (b) { equilibre(D.bete(b), 'bête ' + b); equilibre(D.char(b), 'char ' + b); });
 [D.perroquet(true), D.perroquet(false), D.tete(), D.tortue(), D.metronome(), D.drapeau(), D.motif('LCL')].forEach(function (s, i) { equilibre(s, 'dessin ' + i); });
@@ -191,7 +198,7 @@ var ici = __dirname, html = fs.readFileSync(path.join(ici, 'index.html'), 'utf8'
   if (!/^https?:/.test(u) && u !== '../jeux/') ok(fs.existsSync(path.join(ici, u)), 'index.html', 'fichier absent : ' + u);
 });
 ok(/href="\.\.\/jeux\/"/.test(html) && /lang="fr"/.test(html) && /Baloo\+2/.test(html), 'index.html', 'lien retour, langue et police');
-['index.html', 'style.css', 'donnees.js', 'dessins.js', 'jeu.js'].forEach(function (f) {
+['index.html', 'style.css', 'donnees.js', 'grands.js', 'dessins.js', 'jeu.js'].forEach(function (f) {
   var s = fs.readFileSync(path.join(ici, f), 'utf8');
   ok(!/[\u{1F000}-\u{1FAFF}\u{2600}-\u{2604}\u{2606}-\u{27BF}\u{FE0F}]/u.test(s), f, 'un emoji s’est glissé');
   ok(!/<img|url\(\s*["']?https?:|\.(png|gif|webp|mp3|ogg|wav)\b/i.test(s), f, 'image ou son à télécharger');

@@ -127,7 +127,7 @@ function un(t, h) { return t[Math.floor(h() * t.length)]; }
 R.hasard = hasard; R.melange = melange;
 
 /* ───────────── les défis d'un char ───────────── */
-var FAB = {};
+var FAB = R.FAB = {};
 FAB.pulse = function () {
   return P.pulse.map(function (p, i) {
     return { t: 'pulsation', bpm: p.bpm, bete: p.bete, but: 6, tol: 0.36, cache: null,
@@ -241,7 +241,8 @@ R.defis = function (age, id, graine) {
 };
 
 /* ───────────── ce qu'on explique après une mauvaise réponse : ce que l'enfant a choisi, et comment comparer ───────────── */
-var DECRIT = {
+R.ECRIT = { n: 'une noire' + NB + ': un son de 1 temps', c: 'deux croches' + NB + ': deux sons rapides', b: 'une blanche' + NB + ': un son tenu 2 temps', s: 'un soupir' + NB + ': un silence' };
+var DECRIT = R.DECRIT = {
   n: 'La noire a la tête pleine et une queue. Elle dure 1 temps et se dit «' + NB + 'ta' + NB + '».',
   c: 'Les deux croches ont la tête pleine et sont attachées par une barre. À deux, elles durent 1 temps' + NB + ': «' + NB + 'ti-ti' + NB + '».',
   b: 'La blanche a la tête vide et une queue. Elle dure 2 temps et se dit «' + NB + 'ta-a' + NB + '».',
@@ -257,6 +258,7 @@ var COMPARE = {
   L: 'Un son long dure longtemps, comme le grand serpentin. Celui-ci s’arrête tout de suite. Écoute encore.', C: 'Un son court s’arrête tout de suite, comme le petit confetti. Celui-ci dure. Écoute encore.'
 };
 R.expliquer = function (d, choisi) {
+  if (R.EXPL && R.EXPL[d.genre]) { var e = R.EXPL[d.genre](d, choisi); if (e) return e; }
   switch (d.genre) {
     case 'fortdoux': case 'vitelent': return COMPARE[choisi];
     case 'longcourt': return choisi.length === 1 ? COMPARE[choisi] : 'Ta carte montre' + NB + ': ' + choisi.split('').map(function (x) { return x === 'L' ? 'long' : 'court'; }).join(', ') + '. Écoute encore dans quel ordre viennent les sons.';
@@ -329,12 +331,12 @@ R.jugerGrille = function (d, g) {
   return { ok: true, rang: d.rang };
 };
 // Compléter : toutes les façons de remplir un trou (pour la vérification, et pour souffler une solution)
-R.solutions = function (trou, cartes) {
+R.solutions = function (trou, cartes, ids) {
   var res = [];
   (function pose(reste, suite) {
     if (reste === 0) { if (!cartes || suite.length === cartes) res.push(suite); return; }
     if (cartes && suite.length >= cartes) return;
-    R.IDS.forEach(function (f) { if (R.FIG[f].temps <= reste) pose(reste - R.FIG[f].temps, suite.concat(f)); });
+    (ids || R.IDS).forEach(function (f) { if (R.FIG[f].temps <= reste) pose(reste - R.FIG[f].temps, suite.concat(f)); });
   })(trou, []);
   return res;
 };

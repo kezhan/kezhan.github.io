@@ -321,3 +321,13 @@ body:has(#muet:not([hidden])) #bas:empty { display: block; height: 16px; }
   @keyframes calme { 0%, 60% { filter: brightness(1.25) drop-shadow(0 0 6px var(--jaune2)); background-color: var(--jaune); } }
   @keyframes calmeFort { 0%, 70% { filter: brightness(1.2) drop-shadow(0 0 14px var(--rouge)); background-color: var(--rouge); } }
 }
+
+/* ───────── changer de niveau, et la série la plus difficile (grands.js) ───────── */
+.paliers { flex: none; display: flex; justify-content: center; gap: 10px; }
+.palier { min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; gap: 6px; border-radius: 22px; background: var(--papier); box-shadow: var(--ombre); font-weight: 800; font-size: max(15px, calc(var(--u) * 1.8)); white-space: nowrap; }
+.palier svg { width: 22px; height: 22px; } .palier path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+#chars[data-n="9"] { grid-template-columns: repeat(5, 1fr); }
+.palette[data-n="6"] { gap: calc(var(--u) * 1); } .rep .chiffrage { width: auto; }
+@media (orientation: portrait) { #chars[data-n="9"], .palette[data-n="6"] { grid-template-columns: repeat(3, 1fr); } }
+@media (orientation: landscape) and (max-height: 520px) { .palette[data-n="6"] { grid-template-columns: repeat(3, 1fr); } }
+[data-serie="9"] .bulle b { white-space: normal; font-size: min(28px, calc(var(--u) * 5)); line-height: 1.15; }

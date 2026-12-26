@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le carnaval des rythmes</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un jeu de rythme et de percussions avec Samba le perroquet : taper la pulsation, fort ou doux, vite ou lent, l’écho à 4 ans ; noire, croches, blanche, soupir, dictée, mesures et boucle de fanfare à 7 ans.">
+<meta name="description" content="Un jeu de rythme et de percussions avec Samba le perroquet : taper la pulsation, fort ou doux, vite ou lent, l’écho ; noire, croches, blanche, soupir, dictée, mesures et boucle de fanfare ; puis contretemps, triolets, valse et mesure à 6/8.">
 <meta name="theme-color" content="#ffe9a8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,6 +53,8 @@
   <section id="defile" hidden>
     <div class="fronton"><div class="chef"></div><h2>Mon défilé</h2><span id="compte"></span></div>
     <div id="chars"></div>
+    <div class="paliers"><button type="button" class="palier" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg><span>Plus facile</span></button>
+    <button type="button" class="palier" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg><span>Plus difficile</span></button></div>
   </section>
 
   <section id="jeu" hidden>
@@ -67,6 +69,7 @@
 
 <script src="../cartes/paquet.js"></script>
 <script src="donnees.js"></script>
+<script src="grands.js"></script>
 <script src="dessins.js"></script>
 <script src="jeu.js"></script>
 </body>

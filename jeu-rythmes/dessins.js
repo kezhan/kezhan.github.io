@@ -81,7 +81,19 @@ D.fig = {
   b: function () { return '<ellipse cx="27" cy="58" rx="9" ry="6.300" fill="#fff" stroke="' + C.encre + '" stroke-width="3.400" transform="rotate(-22 27 58)"/>' + hampe(27) + '<path d="M48 58h54" stroke="' + C.violet + '" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 8" opacity=".55"/>'; },
   s: function () { return '<path d="M24 14 36 29q-10 9-1 19l8 10q-13-5-14 4 0 6 7 10" stroke="' + C.encre + '" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'; }
 };
-D.figure = function (id, cls) { var w = id === 'b' ? 120 : 60; return svg(D.fig[id](), '0 4 ' + w + ' 72', cls || 'figure'); };
+// la série la plus difficile (grands.js) : d, t, p (le temps se coupe en deux) et x, y, z, w (il se coupe en trois)
+function croche(x) { return tetePleine(x) + hampe(x) + '<path d="M' + (x + 8.6) + ' 15q2 9 7 12 4 5 0 12" stroke="' + C.encre + '" stroke-width="3.6" fill="none" stroke-linecap="round"/>'; }
+function point(x) { return '<circle cx="' + x + '" cy="56" r="3.6" fill="' + C.encre + '"/>'; }
+function trois(haut) { return [10, 28, 46].map(function (x) { return '<ellipse cx="' + x + '" cy="60" rx="8" ry="6" fill="' + C.encre + '" transform="rotate(-22 ' + x + ' 60)"/><path d="M' + (x + 6.8) + ' 58V' + haut + '" stroke="' + C.encre + '" stroke-width="3" stroke-linecap="round"/>'; }).join('') + '<path d="M17 ' + (haut + 1) + 'h36" stroke="' + C.encre + '" stroke-width="6.5" stroke-linecap="square"/>'; }
+D.fig.d = function () { return '<circle cx="12" cy="33" r="4.4" fill="' + C.encre + '"/><path d="M12 36q8 2 13-6L17 60" stroke="' + C.encre + '" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' + croche(38); };
+D.fig.t = function () { return trois(29) + '<text x="35" y="22" text-anchor="middle" font-size="19" font-weight="800" fill="' + C.violet + '" font-family="inherit">3</text>'; };
+D.fig.p = function () { return tetePleine(27) + hampe(27) + point(46) + croche(95); };
+D.fig.x = function () { return trois(18); };
+D.fig.y = function () { return tetePleine(12) + hampe(12) + croche(38); };
+D.fig.z = function () { return tetePleine(27) + hampe(27) + point(46); };
+D.fig.w = function () { return D.fig.b().replace('M48 58h54', 'M60 58h42') + point(46); };
+var LARGE = { b: 1, p: 1, w: 1 };
+D.figure = function (id, cls) { var w = LARGE[id] ? 120 : 60; return svg(D.fig[id](), '0 4 ' + w + ' 72', cls || 'figure'); };
 
 /* ───────── long et court : le serpentin et le confetti ───────── */
 D.motif = function (sons) {        // 'LC' → un grand serpentin puis un confetti
@@ -120,7 +132,7 @@ D.icone = function (id) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' 
 
 /* ───────── une image par char, pour le défilé ───────── */
 function g(t, dedans) { return '<g transform="' + t + '">' + dedans + '</g>'; }
-function carte(x, y, id, k) { return g('translate(' + x + ' ' + y + ') scale(' + (k || 0.5) + ')', '<rect x="0" y="0" width="' + (id === 'b' ? 120 : 60) + '" height="80" rx="10" fill="#fff" stroke="' + C.violet + '" stroke-width="3"/>' + D.fig[id]()); }
+function carte(x, y, id, k) { return g('translate(' + x + ' ' + y + ') scale(' + (k || 0.5) + ')', '<rect x="0" y="0" width="' + (LARGE[id] ? 120 : 60) + '" height="80" rx="10" fill="#fff" stroke="' + C.violet + '" stroke-width="3"/>' + D.fig[id]()); }
 D.vignette = function (id) {
   var v = {
     pulse: g('translate(8 4) scale(.62)', D.beteDedans('ours')) + g('translate(52 46) scale(.46)', D.instr.tambour),
@@ -136,6 +148,15 @@ D.vignette = function (id) {
     dictee: g('translate(2 2) scale(.56)', D.instr.trompette) + carte(34, 52, 'n', 0.5) + '<rect x="68" y="52" width="26" height="40" rx="5" fill="none" stroke="' + C.violet + '" stroke-width="3" stroke-dasharray="6 5"/><path d="M60 14q8 8 0 18M70 8q13 15 0 30" stroke="' + C.rose + '" stroke-width="3.500" fill="none" stroke-linecap="round"/>',
     mesures: '<rect x="8" y="16" width="84" height="68" rx="12" fill="#fff" stroke="' + C.violet + '" stroke-width="3"/><text x="50" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="' + C.encre + '" font-family="inherit">2 3 4</text>',
     completer: carte(4, 30, 'n') + '<rect x="38" y="30" width="28" height="40" rx="5" fill="#fff6d6" stroke="' + C.jaune2 + '" stroke-width="3" stroke-dasharray="6 5"/><text x="52" y="60" text-anchor="middle" font-size="26" font-weight="800" fill="' + C.jaune2 + '" font-family="inherit">?</text>' + carte(68, 30, 'n'),
+    contretemps: g('translate(4 4) scale(.5)', D.beteDedans('ours')) + carte(56, 8, 'd', 0.6) + g('translate(30 52) scale(.46)', D.instr.tambour),
+    figures2: carte(6, 6, 't', 0.62) + carte(54, 6, 'd', 0.62) + carte(16, 60, 'p', 0.5),
+    completer2: carte(4, 8, 'x', 0.62) + '<rect x="52" y="8" width="37" height="50" rx="6" fill="#fff6d6" stroke="' + C.jaune2 + '" stroke-width="3" stroke-dasharray="6 5"/><text x="70" y="44" text-anchor="middle" font-size="30" font-weight="800" fill="' + C.jaune2 + '" font-family="inherit">?</text><text x="50" y="90" text-anchor="middle" font-size="26" font-weight="800" fill="' + C.encre + '" font-family="inherit">6/8</text>',
+    triolets: carte(20, 2, 't', 0.95) + '<path d="M22 90h12M44 90h12M66 90h12" stroke="' + C.turquoise + '" stroke-width="6" stroke-linecap="round"/>',
+    valse: g('translate(2 8) scale(.56)', D.beteDedans('chat')) + g('translate(44 8) scale(.56)', D.beteDedans('lapin')) + '<text x="50" y="94" text-anchor="middle" font-size="26" font-weight="800" fill="' + C.encre + '" font-family="inherit">1 2 3</text>',
+    sixhuit: carte(4, 6, 'x', 0.68) + carte(52, 6, 'x', 0.68) + '<text x="50" y="92" text-anchor="middle" font-size="28" font-weight="800" fill="' + C.encre + '" font-family="inherit">6/8</text>',
+    dictee2: g('translate(2 2) scale(.52)', D.instr.trompette) + carte(56, 6, 't', 0.58) + carte(16, 54, 'd', 0.52) + carte(54, 54, 'n', 0.52),
+    mains2: g('translate(0 4) scale(.5)', D.instr.tambour) + g('translate(50 4) scale(.5)', D.instr.clave) + [0, 1, 2, 3].map(function (i) { return '<circle cx="' + (16 + i * 20) + '" cy="68" r="6.5" fill="' + COULEURS[0] + '"/><circle cx="' + (26 + i * 20) + '" cy="86" r="6.5" fill="' + COULEURS[1] + '"/>'; }).join(''),
+    boucle2: (function () { var s = '', i, j, on = [[1, 0, 0, 1, 0, 0, 1, 0], [0, 0, 1, 0, 0, 0, 0, 1], [0, 1, 1, 0, 1, 1, 0, 1], [0, 1, 0, 1, 0, 1, 0, 1]]; for (j = 0; j < 4; j++) for (i = 0; i < 8; i++) s += '<rect x="' + (7 + i * 11) + '" y="' + (20 + j * 15) + '" width="9" height="12" rx="3" fill="' + (on[j][i] ? COULEURS[j] : '#efe7f7') + '"/>'; return s; })(),
     deuxmains: g('translate(0 22) scale(.54)', D.instr.tambour) + g('translate(48 22) scale(.54)', D.instr.clave),
     boucle: (function () { var s = '', i, j, on = [[1, 0, 1, 0, 1, 0], [0, 0, 1, 0, 0, 1], [1, 1, 1, 1, 1, 1], [1, 0, 0, 1, 0, 0]]; for (j = 0; j < 4; j++) for (i = 0; i < 6; i++) s += '<rect x="' + (9 + i * 14) + '" y="' + (20 + j * 15) + '" width="11.500" height="12" rx="3" fill="' + (on[j][i] ? COULEURS[j] : '#efe7f7') + '"/>'; return s; })()
   };
