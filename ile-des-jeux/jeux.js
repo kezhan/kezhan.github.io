@@ -62,6 +62,8 @@ window.ILE_DES_JEUX = {
      texte: "Avec Grigri, fabriquer un dessin animé image par image : poses, bruitages, et son film à la fin."},
     {dossier: 'jeu-olympiades', titre: "Les olympiades des animaux", quartier: 'monde', lieu: 'olympiades',
      texte: "Courir, sauter, lancer et jouer franc jeu avec Bondi la grenouille : le sport et l'esprit olympique."},
+    {dossier: 'jeu-karate', titre: "Le dojo de karaté", quartier: 'monde',
+     texte: "Le salut, les positions, les coups et les blocages, pas à pas avec son personnage en 3D, puis un premier kata."},
     {dossier: 'jeu-aeroport', titre: "L'aéroport des petits pilotes", quartier: 'sciences', lieu: 'aeroport',
      texte: "Avec Pilou le manchot pilote, découvrir l'air, les ailes, la montgolfière et la tour de contrôle."},
     {dossier: 'jeu-notions', titre: "La carte des idées", quartier: 'nombres',

@@ -44,7 +44,7 @@ var UNIVERS = {
     'jeu-aeroport': ['bourg', 'Ton avion est annoncé. Bon voyage !'], 'jeu-robot': ['atelier', 'Ce robot ne fait que ce qu’on lui dit. Parle-lui bien !'], 'jeu-codes': ['atelier', 'Un message secret est arrivé. Tu le lis ?'],
     'jeu-internet': ['atelier', 'Suis le message, de machine en machine.'], 'jeu-circuits': ['atelier', 'Branche les fils, et que la lumière soit !'], 'jeu-engrenages': ['atelier', 'Une roue en fait tourner une autre. Essaie !'],
     'jeu-ponts': ['atelier', 'Il faut un pont solide pour passer.'], 'jeu-3d-chantier': ['atelier', 'Mets ton casque, le chantier commence !'], 'jeu-dessin': ['atelier', 'Une feuille blanche, et tout est possible.'],
-    'jeu-artistes': ['atelier', 'Un grand peintre a laissé son atelier ouvert.'], 'jeu-studio': ['atelier', 'Silence, on tourne ! Fais ton film.'], 'jeu-olympiades': ['place', 'Les jeux sont ouverts : à vos marques !'],
+    'jeu-artistes': ['atelier', 'Un grand peintre a laissé son atelier ouvert.'], 'jeu-studio': ['atelier', 'Silence, on tourne ! Fais ton film.'], 'jeu-karate': ['place', 'On salue, on respire, et on apprend un geste à la fois. Entre dans le dojo !'], 'jeu-olympiades': ['place', 'Les jeux sont ouverts : à vos marques !'],
     'jeu-calendrier': ['place', 'Les jours et les mois défilent. Tu les connais ?'], 'jeu-marche-noel': ['place', 'Ça sent bon la cannelle au marché !'], 'jeu-tournee-traineau': ['place', 'Le traîneau est chargé. En route !'],
     'jeu-flocons': ['place', 'Chaque flocon est unique. Dessine le tien !'], 'calendriers-avent': ['place', 'Une petite porte par jour, pas plus !'], 'cartes': ['place', 'Montre-moi ta collection de cartes !']
   }

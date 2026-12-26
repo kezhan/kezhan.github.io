@@ -168,7 +168,7 @@
       g('temps', 'Le jour, l’heure et le calendrier', 'jeu-horloge jeu-calendrier calendriers-avent', { F: [CE2, 'cycle 2', 'fm', 'le jour et la nuit, lire l’heure et les dates'] }),
       g('cartes', 'Se repérer sur un plan, une carte, un globe', 'jeu-tresor jeu-metro jeu-3d-globe jeu-france', { F: [CE2, 'cycle 2', 'fm', 'situer un lieu sur une carte ou un globe'] }),
       g('histoire', 'Le passé des hommes', 'jeu-histoire jeu-3d-egypte jeu-3d-chateau'),
-      g('pays', 'Les pays et leurs habitudes', 'jeu-tour-du-monde jeu-cuisine jeu-3d-safari jeu-olympiades'),
+      g('pays', 'Les pays et leurs habitudes', 'jeu-tour-du-monde jeu-cuisine jeu-3d-safari jeu-olympiades jeu-karate'),
       g('ensemble', 'Vivre ensemble', 'jeu-emotions jeu-route jeu-maison jeu-metiers jeu-pompiers'),
       g('arts', 'Dessiner et regarder des œuvres', 'jeu-dessin jeu-artistes jeu-studio') ] },
     { id: 'musique', nom: 'Musique', mesure: false, notions: [

@@ -4,7 +4,6 @@ Le sommaire seulement : une ligne par ticket, dans l’ordre. Prendre le premier
 Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. Une demande de l’auteur passe devant. Règles : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
 ## Les activités de la vraie vie
-- [A1](tickets/A1.md) Le dojo : karaté
 - [A6](tickets/A6.md) La culture du karaté et des autres sports
 - [A2](tickets/A2.md) Danse
 - [K17](tickets/K17.md) Grand schéma : le son et la musique, de « aigu et grave » jusqu’à la physique
