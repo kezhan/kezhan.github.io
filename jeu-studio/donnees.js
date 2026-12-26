@@ -50,6 +50,10 @@
     return L.inverse ? r.reverse() : r;
   }
 
+  // un défi « place » : la clé du quadrillage (l : libre, c : celle qu'on tient, x : fausse), et le film des positions
+  function quadrille(d, S, mal) { return 'pos:' + d.sens + ':' + d.max + ':' + S.v.map(function (v, k) { var i = d.libres.indexOf(k); return v + (i < 0 ? '' : mal && mal.indexOf(k) >= 0 ? 'x' : i === S.p ? 'c' : 'l'); }).join('-') + (d.obj ? ':' + d.obj : ''); }
+  function mobiles(d, v) { var n = v.length, r = v.map(function (y, k) { return 'mob:' + (d.obj || (d.sens === 'h' ? 'auto' : 'balle')) + ':' + d.max + ':' + (d.sens === 'h' ? 0 : d.reste ? 80 : Math.round(16 + 128 * k / (n - 1))) + ':' + y; }), f = r[n - 1]; return r.concat([f, f, f]); }
+
   var SONS = {
     pas: { nom: 'des pas', film: 'marche' }, pluie: { nom: 'la pluie', film: 'pluie' }, porte: { nom: 'une porte qui claque', film: 'porte' }, rire: { nom: 'un rire', film: 'rire' },
     cloche: { nom: 'une cloche', film: 'cloche' }, grenouille: { nom: 'une grenouille', film: 'grenouille' }, tambour: { nom: 'un tambour', film: 'tambour' }, vent: { nom: 'le vent', film: 'vent' }
@@ -351,6 +355,7 @@
       case 'choix': case 'cine': return { c: -1 };
       case 'regle': return { v: d.depart.slice() };
       case 'marque': return { m: d.pistes.map(function () { return d.cases.map(function () { return false; }); }), p: 0 };
+      case 'place': return { v: d.depart.slice(), p: 0 };             // p : laquelle des images libres on déplace
       default: return { n: 0 };
     }
   }
@@ -374,6 +379,9 @@
         for (p = 0; p < d.pistes.length; p++) for (i = 0; i < d.cases.length; i++) { var veut = d.pistes[p].bon.indexOf(i) >= 0; if (S.m[p][i] && !veut) mal.push([p, i]); if (!S.m[p][i] && veut) manque++; }
         if (!mal.length && !manque) return { ok: true, mot: d.mot };
         return { ok: false, aide: mal.length ? d.aide : 'C\'est un bon début, mais il en manque ' + (manque > 1 ? manque : 'une') + '. ' + d.aide, mal: mal, manque: manque };
+      case 'place':
+        d.libres.forEach(function (k) { if (S.v[k] !== d.bon[k]) mal.push(k); });
+        return mal.length ? { ok: false, aide: d.aide, mal: mal } : { ok: true, mot: d.mot };
       default: return { ok: true, mot: '' };
     }
   }
@@ -383,7 +391,7 @@
       case 'suite': S.cases = S.cases.map(function (c, i) { if (c === 'F') return c; for (var j = 0; j < d.palette.length; j++) if (!pris[j] && d.palette[j] === d.attendu[i]) { pris[j] = 1; return j; } return -1; }); break;
       case 'choix': S.c = d.bon; break;
       case 'cine': S.c = 0; break;
-      case 'regle': S.v = d.bon.slice(); break;
+      case 'regle': case 'place': S.v = d.bon.slice(); break;
       case 'marque': S.m = d.pistes.map(function (P) { return d.cases.map(function (c, i) { return P.bon.indexOf(i) >= 0; }); }); break;
     }
     return S;
@@ -403,6 +411,7 @@
       case 'choix': r.push(init(d)); d.options.forEach(function (o, k) { if (k !== d.bon) r.push({ c: k }); }); break;
       case 'cine': if (d.etape !== 'projection') r.push(init(d)); break;
       case 'regle': d.reglages.forEach(function (R, k) { R.options.forEach(function (o, v) { if (v !== d.bon[k]) { c = copie(); c.v[k] = v; if (!juge(d, c).ok) r.push(c); } }); }); r.push({ v: d.depart.slice() }); break;
+      case 'place': r.push(init(d)); d.libres.forEach(function (k) { [-1, 1].forEach(function (s) { c = copie(); c.v[k] += s; if (c.v[k] >= 0 && c.v[k] <= d.max) r.push(c); }); }); break;
       case 'marque': r.push(init(d)); d.pistes.forEach(function (P, p) { d.cases.forEach(function (x, k) { c = copie(); c.m[p][k] = !c.m[p][k]; r.push(c); }); }); break;
     }
     return r;
@@ -412,7 +421,7 @@
   function html(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\*([^*]+)\*/g, '<em>$1</em>').replace(/ ([!?:;])/g, '\u00a0$1'); }
   function voix(t) { return String(t).replace(/\*/g, '').replace(/\u00a0/g, ' '); }
 
-  var Studio = { ACT: ACT, FILMS: FILMS, SONS: SONS, EMOTIONS: EMOTIONS, SOURCILS: SOURCILS, BOUCHES: BOUCHES, POSES: POSES, THAUMAS: THAUMAS, HISTOIRES: HISTOIRES, CADRES: CADRES, FORMES: FORMES, COUCHES: COUCHES, IPS4: IPS4,
+  var Studio = { ACT: ACT, GEN: GEN, OUTILS: { suite: suite, choix: choix, marque: marque, qcm: qcm, imgs: imgs, pris: pris, derange: derange }, quadrille: quadrille, mobiles: mobiles, FILMS: FILMS, SONS: SONS, EMOTIONS: EMOTIONS, SOURCILS: SOURCILS, BOUCHES: BOUCHES, POSES: POSES, THAUMAS: THAUMAS, HISTOIRES: HISTOIRES, CADRES: CADRES, FORMES: FORMES, COUCHES: COUCHES, IPS4: IPS4,
     alea: alea, melange: melange, cles: cles, clesDe: clesDe, defis: defis, init: init, juge: juge, resoudre: resoudre, faux: faux, html: html, voix: voix,
     MAX_IMAGES: 12, MAX_FILMS: 6 };
   if (typeof module !== 'undefined' && module.exports) module.exports = Studio; else racine.Studio = Studio;

@@ -11,7 +11,7 @@
 // Code de sortie 1 au moindre défaut.
 'use strict';
 var fs = require('fs'), path = require('path');
-var F = require('./donnees.js'), D = require('./dessins.js'), Lecteur = require('./lecteur.js');
+var F = require('./grands.js'), D = require('./dessins.js'), Lecteur = require('./lecteur.js');
 var GRAINES = +(process.argv[2] || 300);
 var defauts = [], faits = 0;
 function ok(vrai, quoi) { faits++; if (!vrai && defauts.length < 60) defauts.push(quoi); return vrai; }
@@ -43,8 +43,86 @@ function texte(t, ou) {
 
 /* ───────── la bonne réponse, recalculée autrement ───────── */
 function ordreDuTemps(cles) { for (var i = 1; i < cles.length; i++) if (film(cles[i]) !== film(cles[0]) || temps(cles[i]) <= temps(cles[i - 1])) return false; return true; }
+// la série difficile, sans croire grands.js : les nombres sont relus dans la consigne, les suites recalculées depuis les images données
+function entiers(t) { return (String(t).match(/\d+/g) || []).map(Number); }
+function ecarts(v) { return v.slice(1).map(function (x, j) { return Math.abs(x - v[j]); }); }
+function secondes(t) { var n = entiers(t)[0] || 0; if (/quart/.test(t)) return 0.25; if (/tiers/.test(t)) return 1 / 3; if (/demi-/.test(t)) return 0.5; if (/^Une seconde/.test(t)) n = 1; return n + (/et demie/.test(t) ? 0.5 : 0); }
+var GRANDS = {
+  calcul: function (k, d, ou) {
+    var n = entiers(d.t), b = d.options[d.bon].txt, x;
+    if (k === 0) ok(+b === n[0] * n[1], ou + ' : mauvais compte');
+    if (k === 1) ok(+b === n[0] * n[2] / n[1], ou + ' : mauvais compte de dessins');
+    if (k === 2) ok(secondes(b) === n[0] / n[1], ou + ' : mauvaise durée « ' + b + ' »');
+    if (k === 3) ok(+b === n[0] * n[2] + n[1], ou + ' : mauvais repère');
+    if (k === 4) { x = /goutte/.test(d.t) ? n[0] * n[1] / n[2] : n[2] / n[0] / n[3]; ok(secondes(b) === x && (/goutte/.test(d.t) || n[1] * 60 === n[2]), ou + ' : mauvaise durée « ' + b + ' » au lieu de ' + x); }
+    d.options.forEach(function (o, j) { if (j !== d.bon) ok(isNaN(+b) ? secondes(o.txt) !== secondes(b) : +o.txt !== +b, ou + ' : deux bonnes réponses'); });
+  },
+  expo: function (k, d, ou) {
+    var suites = [], n;
+    if (k === 4) { ok(secondes(d.options[d.bon].txt) === entiers(d.t)[1] / entiers(d.t)[0], ou + ' : mauvaise durée'); return; }
+    d.attendu.forEach(function (c, j) { if (j && c === d.attendu[j - 1]) suites[suites.length - 1]++; else suites.push(1); });
+    n = k === 1 ? [2, 2, 2] : entiers(d.t); ok(egal(suites, n) && d.attendu.length === 6, ou + ' : tenues ' + suites + ' au lieu de ' + n);
+    ok(egal(d.palette.slice().sort(), d.attendu.slice().sort()), ou + ' : la réserve ne contient pas exactement les dessins');
+    if (k === 1 || k === 3) for (n = 1; n < 6; n++) ok(film(d.attendu[n]) === film(d.attendu[0]) && temps(d.attendu[n]) >= temps(d.attendu[n - 1]), ou + ' : le film recule');
+    if (k === 3) ok(/ralentir/.test(d.t) === (suites[2] > suites[0]), ou + ' : ralentir ou accélérer');
+  },
+  elan: function (k, d, ou) {
+    var e = ecarts(d.bon), n = e.length, j, dit = d.bon.filter(function (v, i) { return d.libres.indexOf(i) < 0 && (i === 0 || d.libres.indexOf(i - 1) < 0); }).length;
+    ok(d.sens === (k === 2 ? 'v' : 'h') && d.bon.every(function (v, i) { return !i || (k === 2 ? v < d.bon[i - 1] : v > d.bon[i - 1]); }), ou + ' : le mobile recule');
+    if (k < 4) for (j = 2; j < n; j++) ok(e[j] - e[j - 1] === e[1] - e[0], ou + ' : l\'écart ne change pas toujours d\'autant');
+    if (k < 4) ok((k === 0 ? e[1] === e[0] : k === 3 ? e[1] < e[0] : e[1] > e[0]) && (k === 2 || dit >= 3), ou + ' : mauvais élan, ou pas assez d\'images données');
+    if (k === 2) ok(egal(e, entiers(d.t)), ou + ' : la chute ne suit pas la consigne');
+    if (k === 4) ok(egal(e, e.slice().reverse()) && e[0] < e[1] && dit >= 3, ou + ' : départ et arrivée ne sont pas en miroir');
+  },
+  trajet: function (k, d, ou) {
+    var v = d.bon, e, m, j;
+    if (k === 0) { ok(egal(v, v.slice().reverse()), ou + ' : arc sans symétrie'); e = v.slice(1).map(function (x, i) { return x - v[i]; }); for (j = 2; j < e.length; j++) ok(Math.abs(e[j] - e[j - 1]) - Math.abs(e[1] - e[0]) <= 1 && e[j] <= e[j - 1], ou + ' : arc bosselé'); }
+    if (k === 1) for (j = 2; j < v.length; j += 2) ok(v[j] * 2 === v[j - 2] && v[j - 1] === 0, ou + ' : le rebond ne perd pas la moitié');
+    if (k === 2) {
+      m = d.sujet.img.split(':')[3].split('-').map(Number); e = m.map(function (x, i) { return x === m[m.length - 1 - i] ? -1 : i; }).filter(function (i) { return i >= 0; }); j = +d.options[d.bon].txt - 1;
+      // l'autre côté de l'arc dit l'intrus ; tout en haut, il est plus bas que ses voisins
+      if (e.length) ok(e.indexOf(j) >= 0, ou + ' : l\'intrus n\'est pas le bon');
+      var bosses = m.map(function (x, i) { return i && i < m.length - 1 ? Math.abs(2 * x - m[i - 1] - m[i + 1]) : 0; }); ok(bosses[j] === Math.max.apply(null, bosses) && bosses.filter(function (b) { return b === bosses[j]; }).length === 1, ou + ' : l\'intrus ne se voit pas (' + bosses + ')');
+    }
+    if (k === 3) { for (j = 4; j < v.length; j++) ok(v[j] === v[j - 4], ou + ' : la trajectoire ne se répète pas'); ok(Math.min.apply(null, d.libres) >= 5, ou + ' : un tour complet doit être donné'); }
+    if (k === 4) { e = ecarts(v); for (j = 2; j < e.length; j++) ok(e[j] - e[j - 1] === e[1] - e[0] && e[1] > e[0], ou + ' : la fusée n\'accélère pas toujours d\'autant'); ok(Math.min.apply(null, d.libres) >= 3, ou + ' : pas assez d\'images données'); }
+  },
+  camera: function (k, d, ou) {
+    var b = d.options[d.bon], L = d.sujet && d.sujet.lecteur;
+    if (L) ok({ 'cam:avant': /zoom avant/, 'cam:arriere': /zoom arrière/, 'cam:pano': /panoramique/, 'defile:012': /travelling/ }[L.f].test(b.txt), ou + ' : mauvais mouvement');
+    if (k === 3) ok((/perdu/.test(d.t) ? /arrière/ : /indice/.test(d.t) ? /zoom avant/ : /chemin/.test(d.t) ? /travelling/ : /panoramique/).test(b.txt), ou + ' : mauvais choix de caméra');
+    if (k === 4) ok(b.img === (/immense/.test(d.t) ? 'angle:bas' : 'angle:haut'), ou + ' : mauvais angle');
+  },
+  raccord: function (k, d, ou) {
+    var b = d.options && d.options[d.bon].img.split(':'), a = d.sujet && d.sujet.bande[0].split(':'), v, n, rares;
+    if (k === 0) { ok(b[2] === a[2] && /par la droite/.test(d.t) === (a[2] === 'd') && (a[2] === 'd' ? +b[1] < 60 : +b[1] > 100), ou + ' : il ne continue pas son chemin'); }
+    if (k === 1) ok(b[2] !== a[2] && b[3] !== a[3] && /la droite/.test(d.t) === (a[3] === 'd') && (a[2] === 'g') === (a[3] === 'd'), ou + ' : les regards ne se croisent pas');
+    if (k === 2) { ok(egal(b.slice(1, 4), a.slice(1, 4)), ou + ' : faux raccord dans la bonne réponse'); d.options.forEach(function (o, j) { if (j !== d.bon) ok(!egal(o.img.split(':').slice(1, 4), a.slice(1, 4)), ou + ' : deux bons raccords'); }); }
+    if (k > 2) { v = d.cases.map(function (c) { return c.split(':').slice(2).join(); }); rares = v.map(function (x, j) { return v.filter(function (y) { return y === x; }).length === 1 ? j : -1; }).filter(function (j) { return j >= 0; }); n = d.cases.map(function (c) { return +c.split(':')[1]; }); ok(egal(d.pistes[0].bon, rares) && rares[0] > 0 && n.every(function (x, j) { return !j || x > n[j - 1]; }), ou + ' : l\'erreur n\'est pas unique'); }
+  },
+  montage: function (k, d, ou) {
+    var b;
+    if (k === 0) { b = d.attendu.map(function (c) { return ['large', 'moyen', 'gros'].indexOf(c.split(':')[2]); }); ok(egal(b, /s'approche/.test(d.t) ? [0, 1, 2] : [2, 1, 0]), ou + ' : distances dans le désordre'); }
+    if (k === 1) { b = d.attendu.map(function (c) { return c.split(':'); }); ok(b.every(function (c, j) { return c[1] === b[0][1] && +c[2] === j; }) && { etoile: /étoile.*ravi/, gateau: /gâteau.*ravi/, orage: /orage.*peur/ }[b[0][1]].test(d.t), ou + ' : regard, objet, réaction'); }
+    if (k === 2) ok({ 'koul:etoile': 'Il est émerveillé', 'koul:gateau': 'Il a faim', 'koul:orage': 'Il est inquiet' }[d.sujet.img] === d.options[d.bon].txt, ou + ' : mauvais effet');
+    if (k === 3) { b = d.cases.map(function (c, j) { var t = temps(c) / 1000; return D.geo[film(c)](t) ? j : -1; }).filter(function (j) { return j >= 0; }); ok(egal(d.pistes[0].bon, [b[0]]), ou + ' : la coupe ne tombe pas sur l\'action'); }
+    if (k === 4) { ok(d.attendu.every(function (x, j) { return x.split(':')[2] === String(j) && x.split(':')[1] === d.attendu[0].split(':')[1]; }) && d.palette.length === 6 && d.palette.filter(function (x) { return x.split(':')[1] !== d.attendu[0].split(':')[1]; }).length === 2, ou + ' : histoire ou intrus'); }
+  },
+  duree: function (k, d, ou) {
+    var n = entiers(d.t), sol = [], V = d.vals, a, b, c, img;
+    if (k === 2) { ok(+d.options[d.bon].txt === (n[1] + n[3]) * n[4], ou + ' : mauvais compte'); return; }
+    if (k === 4) { b = d.t.split('Place')[1].match(/une demi-seconde|1 seconde et demie|1 seconde/g).map(function (x) { return { 'une demi-seconde': 2, '1 seconde': 4, '1 seconde et demie': 6 }[x]; }); ok(egal([d.pistes[0].bon[0], d.pistes[1].bon[0]], b), ou + ' : les sons tombent à côté'); return; }
+    for (a = 0; a < V.length; a++) for (b = 0; b < V.length; b++) for (c = 0; c < V.length; c++) {
+      var x = V[a], y = V[b], z = V[c], bien = x + y + z === d.total;
+      if (k === 0 ? bien && x === n[2] && y === 2 * x : k === 1 ? bien && x === z && y === x + 1 : bien && x === 2 * y && y === 2 * z) sol.push([a, b, c]);
+    }
+    ok(egal(sol, [d.bon]) && n[k === 3 ? n.length - 1 : 0] === d.total, ou + ' : solutions ' + JSON.stringify(sol) + ', attendu ' + d.bon);
+    img = d.reglages[0].options.map(function (o) { return +o.img.split(':')[1]; }); ok(egal(img, V) && d.apercu.prefixe === 'ligne:' + d.total + ':' + V.join('.'), ou + ' : la ligne de temps ne montre pas les bons plans');
+  }
+};
 function attendu(id, k, d, ou) {
   var i, t, v, m, n;
+  if (GRANDS[id]) { GRANDS[id](k, d, ou); return; }
   switch (id) {
     case 'ordre': case 'folio':
       ok(ordreDuTemps(d.attendu), ou + ' : les images attendues ne suivent pas le temps');
@@ -139,7 +217,7 @@ function attendu(id, k, d, ou) {
 /* ───────── chaque défi ───────── */
 function controle(age, act, d, k, g) {
   var ou = age + ' ans, ' + act.id + ', graine ' + g + ', défi ' + (k + 1), S, r, cles = [];
-  ok(['suite', 'choix', 'regle', 'marque', 'cine', 'studio'].indexOf(d.type) >= 0, ou + ' : sorte inconnue ' + d.type);
+  ok(['suite', 'choix', 'regle', 'marque', 'place', 'cine', 'studio'].indexOf(d.type) >= 0, ou + ' : sorte inconnue ' + d.type);
   texte(d.t, ou);
   if (d.aide) texte(d.aide, ou); if (d.mot) texte(d.mot, ou);
   if (d.type !== 'cine' && d.type !== 'studio') ok(d.aide && d.mot, ou + ' : il manque l\'aide ou le mot de la fin');
@@ -175,6 +253,12 @@ function controle(age, act, d, k, g) {
     ok(d.cases.length <= 8, ou + ' : trop de cases');
     d.pistes.forEach(function (P) { ok(P.bon.length > 0 && P.bon.length < d.cases.length && P.bon.every(function (j) { return j >= 0 && j < d.cases.length; }), ou + ' : piste mal formée'); });
   }
+  if (d.type === 'place') {
+    cles = [F.quadrille(d, F.init(d)), F.quadrille(d, F.resoudre(d)), F.quadrille(d, F.init(d), d.libres)].concat(F.mobiles(d, d.bon), F.mobiles(d, d.depart));
+    tousDifferents(cles.slice(0, 3), ou);
+    ok(d.bon.length >= 4 && d.bon.length <= 9 && d.libres.length > 0 && d.libres.length <= 3 && d.bon.every(function (v) { return v === Math.round(v) && v >= 0 && v <= d.max; }), ou + ' : positions mal formées');
+    ok(d.depart.every(function (v, j) { return d.libres.indexOf(j) < 0 ? v === d.bon[j] : v !== d.bon[j] && v >= 0 && v <= d.max; }), ou + ' : mauvais départ');
+  }
   if (d.type === 'cine') d.options.forEach(function (o, j) { ok(d.noms[j], ou + ' : option sans nom'); if (d.etape === 'decor') { cles.push('lieu:' + o); ['saute', 'danse', 'coucou'].forEach(function (a) { cles = cles.concat(F.clesDe({ f: 'cine:' + o + ':' + a, duree: 2, ips: 12 })); }); } });
   if (d.film) { cles = cles.concat(F.clesDe(d.film)); ok(d.film.ips > 0 && d.film.ips <= 24, ou + ' : cadence du film'); }
   cles.forEach(function (c) { dessin(c, ou); });
@@ -194,7 +278,7 @@ function controle(age, act, d, k, g) {
   attendu(act.id, k, d, ou);
 }
 
-[4, 7].forEach(function (age) {
+[4, 7, 9].forEach(function (age) {
   var ids = {};
   ok(F.ACT[age].length >= 8, age + ' ans : pas assez d\'activités');
   F.ACT[age].forEach(function (act) {
@@ -274,10 +358,10 @@ ok(D.geo.phase(0) === 2 && D.geo.phase(0.5) === 0 && D.geo.phase(0.8) === 1, 'le
 
 /* ───────── les fichiers ───────── */
 var ici = __dirname, page = fs.readFileSync(path.join(ici, 'index.html'), 'utf8');
-['index.html', 'style.css', 'donnees.js', 'dessins.js', 'lecteur.js', 'jeu.js', 'verifier.js', 'apercu.jpg'].forEach(function (f) { ok(fs.existsSync(path.join(ici, f)), 'fichier absent : ' + f); });
-['donnees.js', 'dessins.js', 'lecteur.js', 'jeu.js', 'style.css', '../cartes/paquet.js', '../jeux/'].forEach(function (f) { ok(page.indexOf('"' + f + '"') > 0, 'index.html ne charge pas ' + f); });
+['index.html', 'style.css', 'donnees.js', 'grands.js', 'dessins.js', 'lecteur.js', 'jeu.js', 'verifier.js', 'apercu.jpg'].forEach(function (f) { ok(fs.existsSync(path.join(ici, f)), 'fichier absent : ' + f); });
+['donnees.js', 'grands.js', 'dessins.js', 'lecteur.js', 'jeu.js', 'style.css', '../cartes/paquet.js', '../jeux/'].forEach(function (f) { ok(page.indexOf('"' + f + '"') > 0, 'index.html ne charge pas ' + f); });
 ok(/lang="fr"/.test(page) && /Baloo\+2/.test(page) && /<title>Le studio de dessin animé<\/title>/.test(page), 'index.html : langue, police ou titre');
-['index.html', 'style.css', 'donnees.js', 'dessins.js', 'lecteur.js', 'jeu.js'].forEach(function (f) {
+['index.html', 'style.css', 'donnees.js', 'grands.js', 'dessins.js', 'lecteur.js', 'jeu.js'].forEach(function (f) {
   var s = fs.readFileSync(path.join(ici, f), 'utf8');
   ok(!/[\u{1F000}-\u{1FFFF}\u2600-\u27BF]/u.test(s), f + ' : un émoji traîne');
   ok(!/https?:\/\//.test(s.replace(/https:\/\/fonts\.(googleapis|gstatic)\.com/g, '')), f + ' : une adresse extérieure (seule la police Baloo 2 vient d\'ailleurs)');

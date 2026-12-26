@@ -15,7 +15,7 @@
   var CLE = 'studio-v1';
 
   /* ───────── ce qu'on retient (dans ce navigateur seulement) ───────── */
-  var memo = { fait: { 4: [], 7: [] }, paquets: {}, muet: false, films: [] };
+  var memo = { fait: { 4: [], 7: [], 9: [] }, paquets: {}, muet: false, films: [] };
   function connus(t, age) {
     var vus = {};
     return (Array.isArray(t) ? t : []).filter(function (id) { var bon = !vus[id] && F.ACT[age].some(function (a) { return a.id === id; }); vus[id] = 1; return bon; });
@@ -28,13 +28,20 @@
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || '{}');
     if (lu && typeof lu === 'object') {
-      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connus(lu.fait[4], 4); memo.fait[7] = connus(lu.fait[7], 7); }
+      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connus(lu.fait[4], 4); memo.fait[7] = connus(lu.fait[7], 7); memo.fait[9] = connus(lu.fait[9], 9); }
       if (lu.paquets && typeof lu.paquets === 'object' && !Array.isArray(lu.paquets)) memo.paquets = lu.paquets;
       if (Array.isArray(lu.films)) memo.films = lu.films.filter(filmSain).slice(0, F.MAX_FILMS).map(function (f) { return { ips: [3, 6, 12].indexOf(f.ips) >= 0 ? f.ips : 6, images: f.images }; });
       memo.muet = !!lu.muet;
     }
   } catch (e) { /* mode privé : le jeu marche sans mémoire */ }
   function noter() { try { localStorage.setItem(CLE, JSON.stringify(memo)); return true; } catch (e) { return false; } }
+
+  // La série suit l'enfant : la porte ouvre la 4 ou la 7 ; la 9 (grands.js) s'ouvre quand le niveau est là, ou quand la 7 est finie.
+  var JR = window.Joueurs;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function finie(a) { return memo.fait[a].length === F.ACT[a].length; }
+  function serieDe(p) { return p === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && memo.fait[9].length) ? 9 : p; }
 
   /* ───────── sons (Web Audio, rien à télécharger) et voix ───────── */
   var ctx = null, souffle = null, enCours = [];
@@ -183,7 +190,7 @@
   /* ───────── écrans ───────── */
   var age = 4, acts = F.ACT[4];
   var scene = $('#scene'), bas = $('#bas'), texte = $('#texte');
-  var jeu = { act: null, i: 0, defis: [], k: 0, d: null, S: null, fini: false, voix: '', ecrans: [], sujet: null, cine: {} };
+  var jeu = { act: null, i: 0, defis: [], k: 0, d: null, S: null, fini: false, voix: '', ecrans: [], sujet: null, cine: {}, fautes: 0 };
   function montrer(nom) {
     document.body.dataset.ecran = nom;
     ['accueil', 'carte', 'jeu', 'fete'].forEach(function (k) { $('#' + k).hidden = k !== nom; });
@@ -200,7 +207,7 @@
     montrer('accueil');
   }
   function choisirAge(a) {
-    age = a; acts = F.ACT[a]; document.body.dataset.age = a;
+    age = a; acts = F.ACT[a]; document.body.dataset.age = a === 9 ? 7 : a; document.body.dataset.serie = a;
     carte();
     if (age !== 4) dire(memo.fait[age].length ? 'Choisis un atelier.' : 'Bienvenue au studio ! Touche le premier atelier.');
   }
@@ -226,13 +233,14 @@
         '<span class="vignette">' + vue(a.dessin) + '</span><b>' + F.html(a.nom) + '</b><i class="etat">' + (fait ? signe('coche') : etat === 'ferme' ? signe('cadenas') : '<em>' + (i + 1) + '</em>') + '</i></button>';
     }).join('');
     $('#compte').textContent = memo.fait[age].length + ' / ' + acts.length;
+    $('#plusFacile').hidden = age === 4; $('#plusDifficile').hidden = age === 9 || age === 7 && !(finie(7) || memo.fait[9].length || cran() >= 8.8);
     montrer('carte');
     if (age === 4) dire(carteDit());
     var b = $('#ateliers .prochain') || $('#ateliers .atelier:not([disabled])'); if (b) b.focus({ preventScroll: true });
   }
   function lancer(i) {
     toutArreter();
-    jeu.i = i; jeu.act = acts[i]; jeu.k = 0; jeu.cine = {};
+    jeu.i = i; jeu.act = acts[i]; jeu.k = 0; jeu.cine = {}; jeu.fautes = 0;
     jeu.defis = F.defis(age, jeu.act.id, GRAINE ? +GRAINE : Math.floor(Math.random() * 1e6) + 1);
     $('#titre').textContent = jeu.act.nom;
     montrer('jeu');
@@ -278,7 +286,7 @@
     $('[data-a="suite"]', bas).focus({ preventScroll: true });
     dire((mot || 'Bravo !') + (age === 4 ? SUITE : ''), null, 900);
   }
-  function oups(aide) { sons.oups(); humeur('oups'); ecrire(aide, 'aide'); dire(aide, null, 450); }
+  function oups(aide) { if (jeu.d && jeu.d.type !== 'studio' && !F.juge(jeu.d, jeu.S).vide) jeu.fautes++; sons.oups(); humeur('oups'); ecrire(aide, 'aide'); dire(aide, null, 450); }
   function consigne() { if (texte.className === 'aide') { ecrire(jeu.d.t); humeur('dit'); } }
 
   /* ───────── les contrôleurs ───────── */
@@ -454,6 +462,63 @@
         oups(r.aide);
         r.mal.forEach(function (m) { secoue($$('.cellule', scene)[m[1]]); });
         if (r.mal.length) { jeu.fini = true; plusTard(function () { jeu.fini = false; r.mal.forEach(function (m) { S.m[m[0]][m[1]] = false; }); garderFocus(function () { $('.cellules', scene).innerHTML = T.marque.cellules(d, S); }); }, 700); }
+      }
+    }
+  };
+
+  /* placer : sur un quadrillage, le mobile de chaque image libre se tire du doigt, ou avance carreau par carreau */
+  T.place = {
+    monter: function (d, S) {
+      scene.innerHTML = '<div class="zone"><div class="rang" data-n="1"><div class="img quadrille" tabindex="0" role="application" aria-label="Le quadrillage. Tire le dessin avec le doigt. Au clavier : ' + (d.sens === 'v' ? 'haut et bas pour le déplacer, gauche et droite' : 'gauche et droite pour le déplacer, haut et bas') + ' pour changer d\'image."></div></div></div>';
+      bas.innerHTML = '<span class="pas" role="group" aria-label="Déplacer d\'un carreau">' + bouton('moins', '', '−', 'pastille', d.sens === 'v' ? 'Un carreau plus bas' : 'Un carreau en arrière') + '<b aria-live="polite"></b>' + bouton('davantage', '', '+', 'pastille', d.sens === 'v' ? 'Un carreau plus haut' : 'Un carreau en avant') + '</span>' + btn('essai', 'lire', 'Essayer', 'clair') + verifier();
+      jeu.sujet = null; T.place.peindre(d, S); T.place.gestes(d, S);
+    },
+    peindre: function (d, S, mal) {
+      var q = $('.quadrille', scene); if (!q) return;
+      q.innerHTML = vue(F.quadrille(d, S, mal));
+      $('.pas b', bas).textContent = S.v[d.libres[S.p]];
+    },
+    arret: function (d, S) { if (jeu.sujet) { jeu.sujet.L.pause(); jeu.ecrans = []; jeu.sujet = null; T.place.peindre(d, S); $('[data-a="essai"] span', bas).textContent = 'Essayer'; } },
+    mettre: function (d, S, v) { var k = d.libres[S.p]; v = Math.max(0, Math.min(d.max, v)); if (v === S.v[k]) return; S.v[k] = v; sons.tic(); T.place.peindre(d, S); },
+    gestes: function (d, S) {
+      var q = $('.quadrille', scene), doigt = null, n = d.bon.length, a = D.endroit(d.sens, d.max, n, 0, 0), b = D.endroit(d.sens, d.max, n, n - 1, d.max), axe = d.sens === 'v' ? 1 : 0;
+      function point(ev) { var r = q.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * 160, (ev.clientY - r.top) / r.height * 120]; }
+      function valeur(p) { return Math.round((p[axe] - a[axe]) / (b[axe] - a[axe]) * d.max); }
+      // sans cela, Chrome prend un glissé rapide pour un défilement, et avale l'appui suivant sur un bouton
+      q.addEventListener('touchstart', function (ev) { if (ev.cancelable) ev.preventDefault(); }, { passive: false });
+      q.addEventListener('pointerdown', function (ev) {
+        if (jeu.fini || doigt !== null || ev.pointerType === 'mouse' && ev.button !== 0) return;
+        audio(); T.place.arret(d, S);
+        var p = point(ev), k = (p[1 - axe] - a[1 - axe]) / (b[1 - axe] - a[1 - axe]) * (n - 1), m = 0;
+        d.libres.forEach(function (l, i) { if (Math.abs(l - k) < Math.abs(d.libres[m] - k)) m = i; });
+        if (Math.abs(d.libres[m] - k) > 1.2) return;                       // loin des images libres : on ne bouge rien
+        doigt = ev.pointerId; try { q.setPointerCapture(doigt); } catch (e) { /* tant pis */ }
+        S.p = m; sons.prend(); T.place.peindre(d, S); T.place.mettre(d, S, valeur(p));
+      });
+      q.addEventListener('pointermove', function (ev) { if (ev.pointerId === doigt && !jeu.fini) T.place.mettre(d, S, valeur(point(ev))); });
+      function fin(ev) { if (ev.pointerId === doigt) { doigt = null; sons.pose(); } }
+      q.addEventListener('pointerup', fin); q.addEventListener('pointercancel', fin);
+      q.addEventListener('keydown', function (ev) {
+        var s = { ArrowUp: 1, ArrowDown: -1, ArrowRight: 1, ArrowLeft: -1 }[ev.key], haut = /Up|Down/.test(ev.key);
+        if (!s || jeu.fini) return;
+        ev.preventDefault(); audio(); T.place.arret(d, S);
+        if (haut === (d.sens === 'v')) T.place.mettre(d, S, S.v[d.libres[S.p]] + s);
+        else { S.p = (S.p + (haut ? -s : s) + d.libres.length) % d.libres.length; sons.tic(); T.place.peindre(d, S); }
+      });
+    },
+    agir: function (a, i, el, d, S) {
+      var c, q = $('.quadrille', scene), L, joue = !!jeu.sujet;
+      T.place.arret(d, S);
+      if (a === 'moins' || a === 'davantage') T.place.mettre(d, S, S.v[d.libres[S.p]] + (a === 'moins' ? -1 : 1));
+      else if (a === 'essai') {                                            // le film tel que l'enfant l'a placé, en boucle
+        if (joue) return;
+        c = F.mobiles(d, S.v); $('span', el).textContent = 'Arrêter';
+        L = new Lecteur({ n: c.length, ips: d.film.ips, boucle: true, surImage: function (k) { q.innerHTML = vue(c[k]); } });
+        jeu.sujet = { L: L }; jeu.ecrans.push({ L: L, hote: q }); L.lire();
+      } else if (a === 'ok') {
+        var r = F.juge(d, S);
+        if (r.ok) { gagne(r.mot); return; }
+        oups(r.aide); S.p = d.libres.indexOf(r.mal[0]); T.place.peindre(d, S, r.mal); secoue(q);
       }
     }
   };
@@ -658,13 +723,14 @@
   function feter() {
     toutArreter();
     var a = jeu.act, deja = estFait(a), paquet = '', offert = false, nb, total = acts.length, raison, suiv = -1;
+    if (!deja && !a.libre) { try { if (joueur()) JR.resultat(jeu.fautes <= 3); } catch (e) { /* sans joueur */ } }      // l'avis d'abord : la sauvegarde ferait compter la réussite deux fois
     if (!deja) memo.fait[age].push(a.id);
     nb = memo.fait[age].length;
     // toutes les trois activités terminées : un paquet de cartes, une seule fois par palier et par âge
     raison = 'studio-' + age + '-' + Math.floor(nb / 3);
     if (!deja && nb % 3 === 0 && !memo.paquets[raison]) {
       var demande = false;
-      try { if (window.Paquet && window.Paquet.donner) { paquet = window.Paquet.donner(String(age), raison) || ''; demande = true; } } catch (e) { paquet = ''; }
+      try { if (window.Paquet && window.Paquet.donner) { paquet = window.Paquet.donner(age === 4 ? '4' : '7', raison) || ''; demande = true; } } catch (e) { paquet = ''; }
       memo.paquets[raison] = demande ? 1 : 0; offert = true;
     }
     noter();
@@ -688,8 +754,9 @@
   }
 
   /* ───────── les boutons de toujours ───────── */
-  $('#age4').addEventListener('click', function () { audio(); choisirAge(4); });
-  $('#age7').addEventListener('click', function () { audio(); choisirAge(7); });
+  $('#age4').addEventListener('click', function () { audio(); choisirAge(serieDe(4)); });
+  $('#age7').addEventListener('click', function () { audio(); choisirAge(serieDe(7)); });
+  $('#plusFacile').addEventListener('click', function () { audio(); choisirAge(age === 9 ? 7 : 4); }); $('#plusDifficile').addEventListener('click', function () { audio(); choisirAge(age === 4 ? 7 : 9); });
   $('#ateliers').addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('.atelier'); if (!b || b.disabled) return;
     audio(); lancer(+b.getAttribute('data-i'));

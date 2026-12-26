@@ -239,3 +239,14 @@ button.img { transition: transform .12s, box-shadow .12s; } @media (hover: hover
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
 }
+
+/* ───────── changer de niveau, et la série la plus difficile (grands.js) ───────── */
+.paliers { flex: none; display: flex; justify-content: center; gap: 10px; padding: 0 0 5px; }
+.palier { min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; gap: 6px; border-radius: 22px; background: var(--papier); box-shadow: 0 4px 0 var(--bord2); font-weight: 800; font-size: 16px; white-space: nowrap; }
+.palier[hidden] { display: none; } .palier svg { width: 22px; height: 22px; } .palier path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@media (orientation: landscape) { body[data-serie="9"] #ateliers { grid-template-columns: repeat(4, 1fr); } }
+/* poser le mobile sur le quadrillage : on tire du doigt, ou on avance carreau par carreau */
+.quadrille { touch-action: none; cursor: grab; } .quadrille svg { pointer-events: none; } .quadrille:focus-visible { outline: 4px solid var(--bleu); outline-offset: 2px; }
+.pas { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; } .pas b { min-width: 2.2em; text-align: center; font-size: 20px; }
+.pas .pastille { font-size: 26px; font-weight: 800; }
+@media (orientation: landscape) and (max-height: 540px) { .paliers { position: absolute; right: 68px; top: calc(var(--haut) + 5px); padding: 0; z-index: 31; } .pas { flex: 1 1 100%; justify-content: center; } body[data-serie="9"] .t-regle .zone.haut { flex-grow: .85; } }

@@ -397,6 +397,98 @@
     return o;
   };
 
+  /* ───────── la série difficile (grands.js) ───────── */
+  function mot(x, y, s, t, f, plus) { return '<text x="' + r1(x) + '" y="' + r1(y) + '" text-anchor="middle" font-size="' + s + '" font-weight="800" fill="' + (f || E) + '"' + (plus || '') + '>' + t + '</text>'; }
+  function auto(x, y, s, f) { return g('translate(' + r1(x) + ' ' + r1(y) + ') scale(' + s + ')', forme('M-16 0v-7q1 -4 6 -4l4 -7h12l6 7q5 0 5 5v6z', f || '#ef5b5b') + forme('M-4 -11l3 -5h4v5zM5 -11v-5h1.500l4 5z', '#cfeefc', '') + rond(-9, 0, 4, E) + rond(10, 0, 4, E) + rond(-9, 0, 1.6, '#eef1f7') + rond(10, 0, 1.6, '#eef1f7')); }
+  function engin(x, y, s) { return g('translate(' + r1(x) + ' ' + r1(y) + ') scale(' + s + ')', forme('M-7 10l-7 7v-11l7 -6zM7 10l7 7v-11l-7 -6z', '#ef5b5b') + forme('M0 -18c7 5 9 13 7 32h-14c-2 -19 0 -27 7 -32z', '#f4f6fb') + rond(0, -2, 3.6, '#7fd0f5', CT)); }
+  function mobile(o, x, y, s) { return o === 'auto' ? auto(x, y + 4 * s, s) : o === 'fusee' ? engin(x, y, s) : o === 'oiseau' ? oiselet(x, y, s, 7) : ballon(x, y, 10 * s); }
+  // le quadrillage : une colonne par image, la hauteur en carreaux (v) ; ou une ligne par image, la distance en carreaux (h)
+  function endroit(sens, max, n, k, v) { return sens === 'v' ? [22 + (n > 1 ? 128 * k / (n - 1) : 64), 100 - 88 * v / max] : [24 + 120 * v / max, 20 + (n > 1 ? 84 * k / (n - 1) : 42)]; }
+  F.pos = function (t, sens, max, liste, obj) {
+    var o = rect(0, 0, 160, 120, '#fffdf7'), L = liste.split('-'), n = L.length, i, p, q, d = '', gras = '';
+    max = +max;
+    for (i = 0; i <= max; i++) {
+      p = endroit(sens, max, n, 0, i); q = endroit(sens, max, n, n - 1, i);
+      if (sens === 'v') { if (i % 4) d += 'M13 ' + r1(p[1]) + 'H158'; else gras += 'M13 ' + r1(p[1]) + 'H158'; if (i % 2 === 0) o += mot(6, p[1] + 2.2, 6.5, i, '#5b648c'); }
+      else { if (i % 4) d += 'M' + r1(p[0]) + ' 12V112'; else gras += 'M' + r1(p[0]) + ' 12V112'; if (i % 2 === 0) o += mot(p[0], 8, 6.5, i, '#5b648c'); }
+    }
+    o += trait(d, '#d9e2ee', 0.7) + trait(gras, '#a9b8d0', 1);
+    L.forEach(function (x, k) {
+      var v = parseFloat(x), e = x.slice(String(v).length), c = endroit(sens, max, n, k, v), a = endroit(sens, max, n, k, 0), num = sens === 'v' ? [c[0], 117] : [7, a[1] + 2.5];
+      var s = obj || (sens === 'h' ? 'auto' : 'balle'), taille = s === 'balle' ? 0.55 : s === 'auto' ? 0.42 : s === 'fusee' ? 0.4 : 0.5;
+      if (sens === 'h') o += trait('M24 ' + r1(a[1] + 6) + 'H144', '#c9b48e', 1);
+      if (e) o += sens === 'v' ? rect(c[0] - 6.5, 9, 13, 101, e === 'c' ? '#ffc93c' : '#ffe9ad', ' opacity=".35" rx="3"') : rect(18, a[1] - 6.5, 132, 13, e === 'c' ? '#ffc93c' : '#ffe9ad', ' opacity=".35" rx="3"');
+      o += mobile(s, c[0], c[1], taille);
+      if (e === 'c' || e === 'x') o += rond(c[0], c[1], 8.5, 'none', ' stroke="' + (e === 'x' ? '#d8404d' : '#3f8fdc') + '" stroke-width="1.800"' + (e === 'x' ? ' stroke-dasharray="3 2"' : ''));
+      o += mot(num[0], num[1], 6.5, k + 1, e ? '#a8431f' : E);
+    });
+    return o;
+  };
+  F.mob = function (t, o, max, x, v) {
+    if (o === 'auto') return pre() + rect(0, 92, 160, 20, '#8b93ad') + trait('M6 102h14M36 102h14M66 102h14M96 102h14M126 102h14', '#fff', 2) + auto(20 + 118 * v / max, 98, 0.9);
+    var y = 94 - 74 * v / max;
+    return (o === 'fusee' ? rect(0, 0, 160, 120, mix('#cfeefc', '#7fb7e6', v / max)) + rect(0, 104, 160, 16, '#b9bfd0') + (+v ? forme('M' + (x - 4) + ' ' + r1(y + 9) + 'q4 14 8 0z', '#ffb02e', '') : '') : pre() + (o === 'balle' ? ell(+x, 105, 9 - 4 * v / max, 2.2, '#5d9c5a', ' opacity=".6"') : '')) + mobile(o, +x, y, o === 'fusee' ? 0.8 : 1);
+  };
+  F.compte = function (t, ips, s) {
+    var o = rect(0, 0, 160, 120, '#fffdf7') + rect(6, 10, 148, 46, E, ' rx="4"'), i;
+    for (i = 0; i < 9; i++) o += rect(11 + i * 16, 13, 8, 5, '#fffdf7', ' rx="1"') + rect(11 + i * 16, 48, 8, 5, '#fffdf7', ' rx="1"');
+    for (i = 0; i < 4; i++) o += rect(10 + i * 36, 21, 32, 24, '#cfeefc') + ballon(18 + i * 36 + i * 3, 40 - 9 * Math.sin(PI * i / 3), 4);
+    o += rect(12, 66, 78, 44, '#ffc93c', CT + ' rx="8"') + mot(51, 90, 24, ips) + mot(51, 104, 9.5, 'images par s');
+    return o + rond(124, 88, 22, '#fff', CT) + trait('M124 70v3M142 88h-3M124 106v-3M106 88h3', '#8b93ad', 2) + mot(124, 95, 18, s === 'q' ? '?' : s + ' s', '#d8404d');
+  };
+  F.feuille = function () {
+    var o = rect(0, 0, 160, 120, 'none') + rect(14, 12, 132, 96, '#fffdf7', CT), i, j, r = [0, 0, 0, 1, 2, 2];
+    for (i = 0; i < 6; i++) { o += rect(19 + i * 21, 32, 18, 24, ['#cfeefc', '#ffe066', '#ffd3df'][r[i]], CT) + mot(28 + i * 21, 27, 9, i + 1, '#5b648c') + mot(28 + i * 21, 50, 14, 'ABC'.charAt(r[i])); for (j = 0; j < 2; j++) o += rect(19 + i * 21, 62 + j * 21, 18, 17, '#f3eddf', ' stroke="#d2c4a8" stroke-width="1"'); }
+    return o + rond(28, 70, 4, '#ef5b5b', CT) + rond(91, 91, 4, '#3f8fdc', CT);
+  };
+  // la caméra : on voit ce qu'elle filme. Elle attend un peu au départ et à l'arrivée
+  F.cam = function (t, m) {
+    var u = c01((t - 0.12) / 0.6), k, v;
+    u = u * u * (3 - 2 * u);
+    if (m === 'pano') return g('translate(' + r1(-170 * u) + ' 0)', rect(0, 0, 340, 120, '#cfeefc') + rond(150, 22, 11, '#ffd75e') + nuage(56, 26, 1, '#fff') + nuage(250, 24, 1.1, '#fff') + forme('M0 98q50 -16 110 -4t120 -4t110 2v28H0z', '#8fd18a', '') + rect(0, 104, 340, 16, '#7cc477') + arbre(36, 102, 1.1) + arbre(120, 100, 0.8) + g('translate(184 98)', rect(-16, -24, 32, 24, '#fff7e6', CT) + forme('M-21 -24l21 -18l21 18z', '#e8505b') + rect(-5, -14, 10, 14, '#9c6b3f', CT)) + grigri({ x: 262, y: 104, bd: 60 }) + arbre(318, 102, 1.1));
+    v = m === 'avant' ? u : 1 - u; k = 1 + 2 * v;
+    return g('translate(' + r1(80 - 80 * v) + ' ' + r1(60 - 60 * v) + ') translate(' + r1(80 * v) + ' ' + r1(60 * v) + ') scale(' + r1(k * 100) / 100 + ') translate(' + r1(-80 - 18 * v) + ' ' + r1(-60 - 11 * v) + ')', pre() + arbre(30, 102, 1.1) + arbre(140, 100, 0.8) + rond(62, 100, 3, '#ff8fb5', CT) + grigri({ x: 98 }));
+  };
+  F.angle = function (t, a) {
+    var y = { haut: 22, face: 72, bas: 98 }[a], o = pre() + grigri({ x: 118, y: 104 }), r = { haut: 32, face: 0, bas: -18 }[a];
+    o += g('rotate(' + r + ' 34 ' + y + ')', forme('M44 ' + y + 'L112 ' + (y - 20) + 'V' + (y + 20) + 'z', '#fff3b0', ' opacity=".6"'));
+    if (a !== 'bas') o += trait(a === 'haut' ? 'M28 26L20 108M36 26L44 108M24 66h15M22 88h20' : 'M34 80L22 108M34 80L46 108M34 80V108', '#8a5a2b', 2.6);
+    return o + g('rotate(' + r + ' 34 ' + y + ')', rect(20, y - 9, 22, 17, '#59628f', CT) + forme('M42 ' + (y - 4) + 'l8 -4v15l-8 -4z', '#3d456e') + rond(25, y - 13, 5, '#3d456e', CT) + rond(36, y - 13, 5, '#3d456e', CT) + rond(27, y - 1, 2, '#ef5b5b'));
+  };
+  function miroir(x, dedans) { return g('translate(' + r1(2 * x) + ' 0) scale(-1 1)', dedans); }
+  F.rac = function (t, x, sens, lieu) { x = +x; var m = rect(x - 25, 66, 13, 19, '#e8505b', CT + ' rx="4"') + rect(x - 28, 75, 6, 9, '#ffc93c', CT + ' rx="2"') + marcheur(x / 44, x, 106); return LIEUX[lieu]() + (lieu === 'pre' ? arbre(46, 100, 0.8) : '') + (sens === 'g' ? miroir(x, m) : m); };
+  function lapinou(x, y) { return g('translate(' + x + ' ' + y + ')', forme('M-7 -26q-10 -30 -1 -34q9 4 7 32zM3 -28q0 -32 9 -32q8 6 -3 36z', '#f4f0ea') + ell(-4, 10, 20, 24, '#f4f0ea', CT) + rond(2, -14, 17, '#f4f0ea', CT) + rond(8, -17, 2.4, E) + rond(18, -11, 2.4, '#ff9db0', CT) + trait('M16 -7q-3 4 -7 1', E, 1.5)); }
+  F.face = function (t, qui, cote, regard) {
+    var x = cote === 'g' ? 46 : 114, m = qui === 'grigri' ? grigri({ x: x, y: 124, s: 2, profil: 1, bouche: 'rire' }) : qui === 'oiseau' ? oiselet(x, 82, 3, 7) + trait('M' + (x - 8) + ' 106v14M' + (x + 8) + ' 106v14', '#f08030', 3) : lapinou(x, 88);
+    return pre() + nuage(cote === 'g' ? 122 : 38, 30, 0.8, '#fff') + (regard === 'g' ? miroir(x, m) : m);
+  };
+  F.acc = function (t, x, b, c, cadre) {
+    x = +x;
+    var o = pre() + arbre(148, 100, 0.8) + trait('M' + (x + 16) + ' 74L' + (x + 24) + ' 60', E, 1.2) + ballon(x + 25, 51, 9.5, 0.92, 1, { r: '#ef5b5b', b: '#3f8fdc', j: '#ffc93c' }[b]) + marcheur(x / 44, x, 104, { bd: 95, bouche: 'sourire' });
+    if (c === '1') o += rect(x - 12, 55, 24, 4, '#6a4a9c', CT) + rect(x - 8, 43, 16, 13, '#8a6fd1', CT) + rect(x - 8, 51, 16, 3, '#ffc93c');
+    return cadre === 'moyen' ? g('translate(80 60) scale(1.700) translate(' + (-x - 6) + ' -74)', o) : o;
+  };
+  var MINES = { etoile: [{ bouche: 'rire', yeux: 'r' }, { bouche: 'envers', sourcils: 'fronces' }], gateau: [{ bouche: 'rire', yeux: 'r' }, { bouche: 'envers', sourcils: 'tombants' }], orage: [{ bouche: 'ronde', sourcils: 'tombants', yeux: 'g' }, { bouche: 'rire', yeux: 'r' }] };
+  F.vois = function (t, s, k) {
+    var fond = s === 'etoile' ? nuit : s === 'orage' ? function () { return rect(0, 0, 160, 120, '#aab6d3'); } : pre, p;
+    if (k === '1') return fond() + (s === 'etoile' ? etoile(80, 62, 34) + trait('M80 14v8M36 40l8 5M124 40l-8 5M44 100l7 -7M116 100l-7 -7', '#fff3b0', 3) : s === 'gateau' ? g('translate(80 100) scale(3.600)', gateau(0, 0)) : g('translate(-76 4) scale(1.600)', ACCESSOIRES.orage()));
+    p = k === '0' ? { bouche: 'ligne', ry: -1.5 } : MINES[s][k === '2' ? 0 : 1];
+    return cadrer(fond() + grigri({ x: 80, bouche: p.bouche, yeux: p.yeux, sourcils: p.sourcils, ry: p.ry }), 'gros', 80, 102);
+  };
+  F.koul = function (t, s) {
+    function plan(x, dedans) { return rect(x - 2, 28, 74, 64, E, ' rx="3"') + '<svg x="' + x + '" y="32" width="70" height="56" viewBox="5 0 150 120" preserveAspectRatio="xMidYMid slice">' + dedans + '</svg>'; }
+    return rect(0, 0, 160, 120, '#fffdf7') + plan(6, F.vois(0, s, '1')) + plan(84, F.vois(0, s, '0')) + mot(41, 108, 11, 'Plan 1', '#5b648c') + mot(119, 108, 11, 'Plan 2', '#5b648c') + mot(80, 18, 11, 'puis', '#e8505b');
+  };
+  F.nb = function (t, n) { return rect(0, 0, 160, 120, '#fffdf7') + mot(80, 84, 68, n + ' s'); };
+  F.ligne = function (t, total, vals, choisis) {
+    vals = vals.split('.').map(Number); total = +total;
+    var v = choisis.split('-').map(function (k) { return vals[+k]; }), somme = v.reduce(function (a, b) { return a + b; }, 0), M = Math.max(total, somme), u = 140 / M, o = rect(0, 0, 160, 120, '#fffdf7'), x = 10, i, d = '';
+    v.forEach(function (n, k) { o += rect(x, 38, n * u, 36, ['#7fd0f5', '#ffc93c', '#ff9db0'][k], CT) + mot(x + n * u / 2, 54, n * u < 14 ? 9 : 13, k + 1) + mot(x + n * u / 2, 68, n * u < 14 ? 7 : 10, n + ' s', '#5b648c'); x += n * u; });
+    for (i = 0; i <= M; i++) d += 'M' + r1(10 + i * u) + ' 78v' + (i % 5 ? 4 : 8);
+    o += trait('M10 78h140' + d, '#8b93ad', 1.4) + trait('M' + r1(10 + total * u) + ' 24V92', '#d8404d', 2.2, ' stroke-dasharray="4 3"') + forme('M' + r1(10 + total * u) + ' 22h-26v12h26z', '#d8404d') + mot(10 + total * u - 13, 31, 8.5, total + ' s', '#fff');
+    return o + mot(80, 110, 13, 'Total : ' + somme + ' s', somme === total ? '#1f7a49' : E);
+  };
+
   /* ───────── le dessin libre du studio : traits et tampons ───────── */
   var ENCRES = ['#2b3358', '#e8505b', '#3f8fdc', '#41b072', '#ffb02e'];
   function tampon(k, x, y) { return k === 'grigri' ? grigri({ x: x, y: y + 18, s: 0.75 }) : k === 'balle' ? ballon(x, y, 10) : k === 'etoile' ? etoile(x, y, 11) : k === 'coeur' ? forme('M' + x + ' ' + (y + 9) + 'q-12 -8 -10 -15q3 -7 10 -1q7 -6 10 1q2 7 -10 15z', '#ff8fb5') : oiselet(x, y, 1, 7); }
@@ -443,7 +535,7 @@
     note: '<path d="M9 18V6l10 -2v12" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round"/><ellipse cx="6.500" cy="18" rx="3" ry="2.400" fill="currentColor"/><ellipse cx="16.500" cy="16" rx="3" ry="2.400" fill="currentColor"/>',
     cadenas: '<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round"/>'
   };
-  var Dessins = { image: image, svg: svg, grigri: grigri, libre: libre, tampon: tampon, geo: geo, SIGNE: SIGNE, ENCRES: ENCRES, TAMPONS: ['grigri', 'balle', 'etoile', 'coeur', 'oiseau'], F: F,
+  var Dessins = { image: image, svg: svg, endroit: endroit, grigri: grigri, libre: libre, tampon: tampon, geo: geo, SIGNE: SIGNE, ENCRES: ENCRES, TAMPONS: ['grigri', 'balle', 'etoile', 'coeur', 'oiseau'], F: F,
     COULEURS: ['#e8505b', '#ffc93c', '#41b072', '#3f8fdc', '#b79cf0', '#ff8fb5'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = Dessins; else racine.Dessins = Dessins;
 })(typeof window !== 'undefined' ? window : this);

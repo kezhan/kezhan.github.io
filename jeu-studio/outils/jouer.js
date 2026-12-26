@@ -11,7 +11,7 @@
 'use strict';
 var http = require('http'), fs = require('fs'), path = require('path');
 var chromium = require('playwright').chromium;
-var F = require('../donnees.js');
+var F = require('../grands.js'), D = require('../dessins.js');
 
 var ARG = process.argv.slice(2);
 function option(nom) { var i = ARG.indexOf('--' + nom); return i < 0 ? null : (ARG[i + 1] && ARG[i + 1].slice(0, 2) !== '--' ? ARG[i + 1] : true); }
@@ -191,6 +191,26 @@ async function jouerDefi(J, d, k, nomCapture) {
     }
     await inspecter(p, ou + ' (marqué)');
     await J.touche('#bas [data-a="ok"]', 'vérifier');
+  } else if (d.type === 'place') {
+    // le départ est faux ; on essaie le film, puis chaque image est tirée du doigt, un carreau à côté, et corrigée au bouton
+    await J.touche('#bas [data-a="ok"]', 'vérifier le départ'); await J.attend('aide', 'départ');
+    await inspecter(p, ou + ' (aide)');
+    await J.touche('#bas [data-a="essai"]', 'essayer'); await p.waitForTimeout(300);
+    ok(await p.evaluate(function () { return window.__studio.jeu.sujet && window.__studio.jeu.sujet.L.joue; }), ou + ' : Essayer ne lance pas le film');
+    fx = await p.evaluate(function () { var b = document.querySelector('.quadrille').getBoundingClientRect(); return [b.left, b.top, b.width / 160, b.height / 120]; });
+    async function lache(n, v) {                           // du haut du dessin posé jusqu'au carreau v, par petits pas
+      var a = D.endroit(d.sens, d.max, d.bon.length, n, d.depart[n]), b = D.endroit(d.sens, d.max, d.bon.length, n, v), t = [], q;
+      for (q = 0; q <= 5; q++) t.push([fx[0] + fx[2] * (a[0] + (b[0] - a[0]) * q / 5), fx[1] + fx[3] * (a[1] + (b[1] - a[1]) * q / 5)]);
+      await J.trait(t);
+    }
+    for (i = 0; i < d.libres.length; i++) {
+      X = d.libres[i]; j = d.bon[X] < d.max ? 1 : -1; await lache(X, d.bon[X] + j);
+      ok(await p.evaluate(function (a) { return window.__studio.jeu.S.v[a[0]]; }, [X]) === d.bon[X] + j, ou + ' : le doigt ne pose pas le dessin ' + (X + 1) + ' au bon carreau');
+      await J.touche('#bas [data-a="' + (j > 0 ? 'moins' : 'davantage') + '"]', 'un carreau');
+    }
+    X = await p.evaluate(function () { return window.__studio.jeu.S.v; }); ok(JSON.stringify(X) === JSON.stringify(d.bon), ou + ' : positions ' + X + ' au lieu de ' + d.bon);
+    await inspecter(p, ou + ' (placé)');
+    await J.touche('#bas [data-a="ok"]', 'vérifier');
   } else if (d.type === 'cine') {
     if (d.etape !== 'projection') {
       await J.touche('#bas [data-a="ok"]', 'valider sans choisir'); await J.attend('aide', 'rien de choisi');
@@ -256,10 +276,13 @@ async function jouerStudio(J, nomCapture) {
 
 async function jouerActivite(page, base, age, i, g, doigt, taille) {
   var act = F.ACT[age][i], defis = F.defis(age, act.id, g), ou = taille + ' ' + age + ' ans ' + act.id + ' g' + g, J = new Joueur(page, doigt, ou), k, bien = true;
+  await page.goto(base + 'style.css');                    // hors du jeu : en partant, il pourrait réécrire le niveau
+  await page.evaluate(function (a) {                       // la série difficile s'ouvre à un joueur de 12 ans
+    localStorage.clear(); if (a === 9) localStorage.setItem('joueurs-v1', JSON.stringify({ actif: 'essai1', liste: [{ id: 'essai1', nom: 'Essai', perso: 'chat', couleur: '#e2543b', age: '12' }] }));
+  }, age);
   await page.goto(base + '?tout&presse&graine=' + g);
-  await page.evaluate(function () { localStorage.clear(); });
-  await page.goto(base + '?tout&presse&graine=' + g);
-  await J.touche('#age' + age, 'âge');
+  await J.touche('#age' + (age === 4 ? 4 : 7), 'âge');
+  if (age === 9 && await page.evaluate(function () { return document.body.dataset.serie; }) !== '9') await J.touche('#plusDifficile', 'plus difficile');
   if (i === 0 && g === 1) { await inspecter(page, ou + ' (ateliers)'); await capture(page, taille + '-' + age + '-ateliers'); }
   await J.touche('.atelier[data-i="' + i + '"]', 'atelier');
   await page.waitForTimeout(60);
@@ -388,8 +411,8 @@ async function scenes(nav, base) {
     page.on('response', function (r) { if (r.status() >= 400) erreurs.push(r.status() + ' ' + r.url()); });
     dit(taille + (T[2] ? ' (au doigt)' : ' (à la souris)'));
     await page.goto(base); await inspecter(page, taille + ' accueil'); await capture(page, taille + '-accueil');
-    for (a = 0; a < 2; a++) {
-      var age = [4, 7][a]; if (AGE && +AGE !== age) continue;
+    for (a = 0; a < 3; a++) {
+      var age = [4, 7, 9][a]; if (AGE && +AGE !== age) continue;
       for (i = 0; i < F.ACT[age].length; i++) {
         if (SEUL && F.ACT[age][i].id !== SEUL) continue;
         for (g = 1; g <= (F.ACT[age][i].id === 'libre' ? 1 : GRAINES); g++) await jouerActivite(page, base, age, i, g, T[2], taille);
