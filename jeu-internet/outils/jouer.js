@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // node outils/jouer.js [--seul mission] [--age 4] [--taille 390x844d,1180x820] [--graine 2] [--captures dossier] [--police baloo.woff2] [--lot 1/4] [--sans-betises | --betises]
-// Joue vraiment au jeu dans Chromium (Playwright) : toutes les missions, aux deux âges, de la première à la dernière manche, au doigt
+// Joue vraiment au jeu dans Chromium (Playwright) : toutes les missions des trois séries, de la première à la dernière manche, au doigt
 // (glisser et toucher), à la souris et au clavier, aux quatre tailles (1180x820, 820x1180, 844x390, 390x844).
 // À chaque manche : une erreur exprès, qui doit être expliquée, puis la bonne réponse. À chaque étape : aucune erreur JavaScript, cibles
 // d'au moins 44 px, rien hors de l'écran, aucun texte coupé. Puis les bêtises d'un enfant et les pannes.
@@ -123,11 +123,11 @@ async function jouerMission(page, age, i, ou) {
 async function tour(t, age) {
   var page = await ouvrir({ taille: t, doigt: t[2], facon: t[3] }), nom = page.nom;
   try {
-    await controle(page, 'accueil'); await appuyer(page, '#age' + age); await controle(page, 'la ville, ' + age + ' ans');
+    await controle(page, 'accueil'); await appuyer(page, '#age' + (age === 9 ? 7 : age)); if (age === 9) { await attendre(60); await appuyer(page, '#plusDifficile'); await attendre(60); } await controle(page, 'la ville, ' + age + ' ans');
     await page.evaluate(function () { window.dons = []; var f = window.Paquet && window.Paquet.donner; if (f) window.Paquet.donner = function (a, r) { window.dons.push([a, r]); return f.apply(window.Paquet, arguments); }; });
     var L = await page.evaluate(function (a) { return window.Internet.MISSIONS[a].map(function (m) { return m.id; }); }, age), joues = 0;
     for (var i = 0; i < L.length; i++) { if (SEUL && L[i] !== SEUL) continue; joues++; await jouerMission(page, age, i, age + ' ans ' + L[i]); await attendre(60); await appuyer(page, '#versCarte'); await jusqua(page, async function () { return (await etat(page)).ecran === 'carte'; }, 'retour à la ville'); }
-    var d = await page.evaluate(function () { return window.dons; }); ok(d.length === joues && d.every(function (x, k) { return x[0] === String(age) && d.filter(function (y) { return y[1] === x[1]; }).length === 1; }), nom + ' : un paquet et un seul par mission (' + d.length + ' pour ' + joues + ')');
+    var d = await page.evaluate(function () { return window.dons; }); ok(d.length === joues && d.every(function (x, k) { return x[0] === (age === 4 ? '4' : '7') && d.filter(function (y) { return y[1] === x[1]; }).length === 1; }), nom + ' : un paquet et un seul par mission (' + d.length + ' pour ' + joues + ')');
     await controle(page, 'la ville finie'); await appuyer(page, '#parents'); await controle(page, 'le coin des parents'); await page.keyboard.press('Escape'); ok(await page.evaluate(function () { return document.getElementById('coin').hidden; }), nom + ' : Échap ferme le coin des parents');
   } catch (e) { ok(false, nom + ', ' + age + ' ans : ' + e.message.split('\n')[0]); }
   await page.context().close(); console.log('  ' + nom + ', ' + t[3] + ', ' + age + ' ans : fini');
@@ -191,7 +191,7 @@ var BETISES = {
 
 (async function () {
   var s = await servir(), t0 = Date.now(); base = 'http://127.0.0.1:' + s.address().port; nav = await chromium.launch(); var file = [];
-  if (!option('betises')) TOURS.forEach(function (t) { (AGE ? [+AGE] : [4, 7]).forEach(function (a) { file.push(function () { return tour(t, a); }); }); });
+  if (!option('betises')) TOURS.forEach(function (t) { (AGE ? [+AGE] : [4, 7, 9]).forEach(function (a) { file.push(function () { return tour(t, a); }); }); });
   if (!option('sans-betises') && !SEUL && !AGE && !option('taille')) Object.keys(BETISES).forEach(function (k) { file.push(function () { return BETISES[k]().then(function () { console.log('  ' + k + ' : fini'); }, function (e) { ok(false, k + ' : ' + e.message.split('\n')[0]); }); }); });
   var lot = /^(\d+)\/(\d+)$/.exec(option('lot') || ''); if (lot) file = file.filter(function (f, i) { return i % lot[2] === lot[1] - 1; });      // pour partager le travail
   await Promise.all([0, 1, 2, 3, 4, 5].map(async function () { while (file.length) await file.shift()(); }));

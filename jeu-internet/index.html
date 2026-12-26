@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>L’internet malin</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Une chouette facteur porte les messages dans une ville de câbles et d’antennes. À 4 ans : à quoi sert chaque machine, demander à un grand, les mots doux, la pause des yeux. À 7 ans : les paquets, le réseau, chercher, vérifier, garder ses secrets, déjouer les pièges.">
+<meta name="description" content="Les machines, le réseau, les secrets, les pièges, puis le binaire, les codes chiffrés, les algorithmes et l’IA : un jeu pour devenir malin en ligne. La difficulté suit l’enfant.">
 <meta name="theme-color" content="#3b3478">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,7 +39,8 @@
   </section>
 
   <section id="carte" hidden>
-    <div class="rang"><span class="im" aria-hidden="true"></span><p><b id="grade"></b><span id="compte"></span></p></div>
+    <div class="rang"><span class="im" aria-hidden="true"></span><p><b id="grade"></b><span id="compte"></span></p><div class="paliers"><button type="button" class="palier" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg><span>Plus facile</span></button>
+      <button type="button" class="palier" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg><span>Plus difficile</span></button></div></div>
     <div id="plan"><svg id="fils" aria-hidden="true"></svg><div id="missions"></div></div>
   </section>
 
@@ -59,6 +60,7 @@
 
 <script src="../cartes/paquet.js"></script>
 <script src="donnees.js"></script>
+<script src="grands.js"></script>
 <script src="dessins.js"></script>
 <script src="jeu.js"></script>
 </body>

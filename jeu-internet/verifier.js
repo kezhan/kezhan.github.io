@@ -4,7 +4,7 @@
 // La réponse est recalculée ici à partir des situations, sans se fier au moteur du jeu quand c'est possible.
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm');
-var M = require('./donnees.js'), R = M.R, GRAINES = +process.argv[2] || 400, fautes = {}, preuves = {}, nFautes = 0;
+var M = require('./grands.js'), R = M.R, GRAINES = +process.argv[2] || 400, fautes = {}, preuves = {}, nFautes = 0;
 function ko(ou, quoi) { var c = ou + ' : ' + quoi; if (!fautes[c]) { fautes[c] = 1; nFautes++; } }
 function sur(ok, ou, quoi) { if (!ok) ko(ou, quoi); return ok; }
 function prouve(sorte) { preuves[sorte] = (preuves[sorte] || 0) + 1; }
@@ -76,7 +76,7 @@ function pieces(d, n, ou) { sur(d.pieces.filter(function (p) { return p.ok; }).l
 P.mots = function (d, ou) { pieces(d, 3, ou); sur(/trois/.test(d.txt), ou, 'la consigne n’annonce pas trois mots'); }; P.passe = function (d, ou) { pieces(d, 4, ou); sur(/quatre/.test(d.txt), ou, 'la consigne n’annonce pas quatre pièces'); };
 P.enquete = function (d, ou) {
   var q = d.q, f = []; // les indices faibles, reconnus à leurs mots
-  if (/marque qui vend|sans nom/.test(q.qui)) f.push('qui'); if (/ans$|dernier$/.test(norme(q.quand))) f.push('quand'); if (/^Non/.test(q.ailleurs)) f.push('ailleurs');
+  if (/marque qui vend|sans nom/.test(norme(q.qui))) f.push('qui'); if (/ans$|dernier$/.test(norme(q.quand))) f.push('quand'); if (/^Non|recopient/.test(q.ailleurs)) f.push('ailleurs');
   sur(f.length <= 1, ou, '« ' + q.info + ' » : plusieurs indices clochent'); sur((f[0] || 'rien') === q.faible, ou, '« ' + q.info + ' » : l’indice marqué n’est pas le bon'); sur(q.dit, ou, 'pas d’explication'); dessin(q.img, ou);
 };
 var NOMBRES = { une: 1, deux: 2, trois: 3 };
@@ -89,28 +89,31 @@ P.page = function (d, ou) {
   d.blocs.forEach(function (b) { var dit = /Publicité|Sponsorisé|Annonce|partenariat|payé par|Offert par/.test(b.tag + ' ' + b.txt); sur(dit === !!b.pub, ou, '« ' + b.titre + ' » : l’indice de publicité ne correspond pas'); sur(b.dit, ou, 'bloc sans explication'); dessin(b.img, ou); });
 };
 P.texte = function (d, ou) { var k = d.phrases.filter(function (p) { return p.ok; }).length, n = d.mode === 'pub' ? 1 : d.mode === 'cacher' ? 2 : 3; sur(k === n, ou, d.titre + ' : ' + k + ' phrases à trouver au lieu de ' + n); sur(n === 1 ? /la phrase/.test(d.txt) : new RegExp(n === 2 ? 'deux' : 'trois').test(d.txt), ou, 'la consigne n’annonce pas le bon nombre'); sur(distincts(d.phrases.map(function (p) { return p.mot; })), ou, 'phrases pareilles'); d.phrases.forEach(function (p) { sur(p.dit, ou, 'phrase sans explication'); }); dessin(d.qui, ou); };
-var VRAI = { pieuvre: false, araignee: true, pommes: false, baleine: false, manchot: false, soleil: true, calendrier: false, papillon: true };      // relu à la main
+var VRAI = { pieuvre: false, araignee: true, pommes: false, baleine: false, manchot: false, soleil: true, calendrier: false, papillon: true, planete: true, velo: false, livre: false, carnet: true, neige: false };      // relu à la main
 P.robot = function (d, ou) { sur(d.q.vrai === VRAI[d.q.img], ou, d.q.dit + ' : vrai ou faux ?'); sur(d.q.preuve && d.q.pourquoi, ou, 'pas de preuve'); dessin(d.q.img, ou); };
 
-/* ── tous les tirages ── */
-[4, 7].forEach(function (age) {
-  var L = M.MISSIONS[age]; sur(L.length >= 8, age + ' ans', 'moins de huit missions'); sur(distincts(L.map(function (m) { return m.id; })), age + ' ans', 'deux missions de même nom');
-  L.forEach(function (m) {
-    var ou0 = age + ' ans, ' + m.id; sur(m.retenir && m.parents && m.parents.mot && m.parents.question, ou0, 'il manque le savoir ou le mot aux parents'); dessin(m.ico, ou0);
-    var varie = m.manches.map(function () { return {}; });
-    for (var g = 1; g <= GRAINES; g++) { var rnd = M.alea(g * 1000 + age), vus = {}; m.manches.forEach(function (x, i) {
-      var ou = ou0 + ', manche ' + (i + 1), d; try { d = M.concret(x, rnd, vus); } catch (e) { ko(ou, 'tirage impossible : ' + e.message); return; }
-      varie[i][JSON.stringify([d.items, d.options, d.pieces, d.q, d.p, d.blocs, d.phrases, d.qui, d.fen, d.g, d.melange])] = 1; sur(d.txt, ou, 'pas de consigne'); sur(d.savoir || d.t === 'enquete' || d.t === 'robot', ou, 'pas de savoir'); P[d.t](d, ou); prouve(d.t);
-    }); }
-    m.manches.forEach(function (x, i) { if (x.t !== 'gestes') sur(Object.keys(varie[i]).length >= 3, ou0 + ', manche ' + (i + 1), 'toujours le même tirage'); });
-  });
-});
-// chaque situation de chaque réserve sert au moins une fois dans la réserve elle-même : aucune paire de textes identiques
-Object.keys(R).forEach(function (k) { sur(distincts(R[k].map(function (x) { return JSON.stringify(x); })), 'réserve ' + k, 'situation en double'); });
+/* ── la série difficile : chaque tirage calculé est refait autrement ── */
+function compte(n, l) { var t = 0; for (var i = 0; i < n; i++) t += l; return t; }
+var REFAIT = {
+  binaire: function (c) { var v = 0; c.b.split('').forEach(function (x) { v = v + v + (x === '1' ? 1 : 0); }); return v; }, debit: function (c) { var s = 0, r = 0; while (r < c.t) { r += c.v; s++; } return r === c.t ? s : -1; },
+  photos: function (c) { var r = compte(1000, c.g), n = 0; while (r >= c.p) { r -= c.p; n++; } return r ? -1 : n; }, paquets: function (c) { var n = 0, r = c.t; while (r > 0) { r -= c.c; n++; } return n; },
+  codes: function (c) { var t = 1; for (var i = 0; i < c.n; i++) t = compte(c.c, t); return t; }, robotcodes: function (c) { return +('1' + '00000'.slice(0, c.n)) / c.v; }
+};
+function calculs(d, ou) {
+  var c = d.calc; if (!c) return; var bon = d.options.filter(function (o) { return o.ok; })[0];
+  if (c.k === 'points') { var p = c.l.map(function (x) { return [compte(x[1], 3) + compte(x[2], 5), x[0]]; }).sort(function (a, b) { return b[0] - a[0]; }); sur(p[0][0] > p[1][0] && norme(bon.mot).indexOf(p[0][1] + ' :') === 0, ou, 'points : ' + JSON.stringify(c)); c.l.forEach(function (x) { sur(d.options.some(function (o) { return norme(o.mot).indexOf(x[0] + ' : ' + x[1] + (x[1] > 1 ? ' vues, ' : ' vue, ') + (x[2] || 'aucun') + ' cœur') === 0; }), ou, 'les vues et les cœurs ne sont pas écrits'); }); return; }
+  sur(REFAIT[c.k](c) === bon.val && +norme(bon.mot).replace(/ /g, '') === bon.val, ou, c.k + ' : ' + bon.mot + ' au lieu de ' + REFAIT[c.k](c) + ' ' + JSON.stringify(c)); sur(d.options.length === 4 && distincts(d.options.map(function (o) { return o.val; })), ou, 'il faut quatre nombres différents');
+}
+P.lampes = function (d, ou) { var n = 0; for (var k = 0; k < Math.pow(2, d.n); k++) { var s = 0; d.valeurs.forEach(function (v, i) { if (k & (1 << i)) s += v; }); if (s === d.but) n++; } sur(n === 1 && d.valeurs.length === d.n, ou, n + ' façons de faire ' + d.but); };
+P.cesar = function (d, ou) { var A = 'ZABCDEFGHIJKLMNOPQRSTUVWXYZ'; var m = d.lettres.map(function (x) { for (var i = 0; i < d.cle9; i++) x = x === 'A' ? 'Z' : A[A.indexOf(x, 1) - 1]; return x; }).join(''); sur(m === d.mot9 && d.cle9 > 0 && d.cle9 < 26 && /^[A-Z]+$/.test(m) && d.mot9.length === d.n && norme(d.txt).indexOf('avancé de ' + d.cle9 + ' ') > 0, ou, 'mot mal chiffré : ' + d.mot9); };
+var choixSimple = P.choix; P.choix = function (d, ou) {
+  choixSimple(d, ou); calculs(d, ou); if (!d.adresse) return;
+  d.options.forEach(function (o) { var hote = o.mot.split('/')[0].split('.').slice(-2).join('.'); sur((hote === d.adresse + '.example') === !!o.ok, ou, 'adresse mal jugée : ' + o.mot); sur(/\.(example|test)$/.test(hote), ou, 'adresse qui pourrait exister : ' + o.mot); });
+};
 
 /* ── les textes : tout ce que l'enfant ou le parent peut lire ── */
-var textes = 0, LIBRES = /^(id|img|ico|teinte|t|quoi|mode|bac|cible|photo|bulle|faible|qui|c|f|o|but|ant|la|coupe|repare)$/;
-(function lire(o, ou, vu) {
+var textes = 0, LIBRES = /^(k|mot9|adresse|genre|id|img|ico|teinte|t|quoi|mode|bac|cible|photo|bulle|faible|qui|c|f|o|but|ant|la|coupe|repare)$/;
+function lire(o, ou, vu) {
   if (!o || typeof o !== 'object' || vu.indexOf(o) >= 0) return; vu.push(o);
   Object.keys(o).forEach(function (k) {
     if (typeof o[k] !== 'string') { lire(o[k], ou + '.' + k, vu); return; } if (LIBRES.test(k) && !(k === 'qui' && /infos/.test(ou))) return; var s = o[k]; textes++;
@@ -119,15 +122,32 @@ var textes = 0, LIBRES = /^(id|img|ico|teinte|t|quoi|mode|bac|cible|photo|bulle|
     if (/^(aide|dit|savoir|pourquoi|retenir|preuve|veut|question|indice)$/.test(k) && s) { sur(/^[«A-ZÀÉÊÇŒÔ0-9]/.test(s), ou, 'sans majuscule : ' + s); sur(/[.?!»)…]$/.test(s), ou, 'sans point final : ' + s); }
     if (k === 'txt' && !/blocs/.test(ou)) sur(s.length <= 112, ou, 'consigne trop longue (' + s.length + ') : ' + s); if (/^(aide|savoir|indice)$/.test(k)) sur(s.length <= 120, ou, 'aide trop longue (' + s.length + ') : ' + s);
   });
-})({ R: R, M4: M.MISSIONS[4], M7: M.MISSIONS[7], ordres: M.ORDRES }, '', []);
+}
+lire({ R: R, M4: M.MISSIONS[4], M7: M.MISSIONS[7], M9: M.MISSIONS[9], ordres: M.ORDRES }, '', []);
+
+/* ── tous les tirages ── */
+[4, 7, 9].forEach(function (age) {
+  var L = M.MISSIONS[age]; sur(L.length >= 8, age + ' ans', 'moins de huit missions'); sur(distincts(L.map(function (m) { return m.id; })), age + ' ans', 'deux missions de même nom');
+  L.forEach(function (m) {
+    var ou0 = age + ' ans, ' + m.id; sur(m.retenir && m.parents && m.parents.mot && m.parents.question, ou0, 'il manque le savoir ou le mot aux parents'); dessin(m.ico, ou0);
+    var varie = m.manches.map(function () { return {}; });
+    for (var g = 1; g <= GRAINES; g++) { var rnd = M.alea(g * 1000 + age), vus = {}; m.manches.forEach(function (x, i) {
+      var ou = ou0 + ', manche ' + (i + 1), d; try { d = M.concret(x, rnd, vus); } catch (e) { ko(ou, 'tirage impossible : ' + e.message); return; }
+      varie[i][JSON.stringify([d.items, d.options, d.pieces, d.q, d.p, d.blocs, d.phrases, d.qui, d.fen, d.g, d.melange, d.txt])] = 1; sur(d.txt, ou, 'pas de consigne'); sur(d.savoir || d.t === 'enquete' || d.t === 'robot', ou, 'pas de savoir'); P[d.t](d, ou); prouve(d.t + (d.calc ? ' ' + d.calc.k : '')); if (age === 9 && g <= 60) lire(d, ou, []);
+    }); }
+    m.manches.forEach(function (x, i) { if (x.t !== 'gestes') sur(Object.keys(varie[i]).length >= 3, ou0 + ', manche ' + (i + 1), 'toujours le même tirage'); });
+  });
+});
+// chaque situation de chaque réserve sert au moins une fois dans la réserve elle-même : aucune paire de textes identiques
+Object.keys(R).forEach(function (k) { sur(distincts(R[k].map(function (x) { return JSON.stringify(x); })), 'réserve ' + k, 'situation en double'); });
 
 /* ── les fichiers : rien d'extérieur, sauf la police ── */
-['index.html', 'jeu.js', 'dessins.js', 'donnees.js', 'style.css'].forEach(function (f) {
+['index.html', 'jeu.js', 'dessins.js', 'donnees.js', 'grands.js', 'style.css'].forEach(function (f) {
   var s = fs.readFileSync(path.join(__dirname, f), 'utf8'); (s.match(/https?:\/\/[^\s"')]+/g) || []).forEach(function (u) { sur(/^https:\/\/fonts\.(googleapis|gstatic)\.com|^http:\/\/www\.w3\.org/.test(u), f, 'adresse extérieure ' + u); });
   sur(!/<input|<textarea|contenteditable|prompt\(|fetch\(|XMLHttpRequest|sendBeacon/i.test(s), f, 'champ de saisie ou envoi');
 });
 
 console.log('Preuves par sorte de manche (' + GRAINES + ' tirages par manche) :'); Object.keys(preuves).sort().forEach(function (k) { console.log('  ' + k + ' : ' + preuves[k]); });
-console.log(textes + ' textes relus, ' + (M.MISSIONS[4].length + M.MISSIONS[7].length) + ' missions.');
+console.log(textes + ' textes relus, ' + (M.MISSIONS[4].length + M.MISSIONS[7].length + M.MISSIONS[9].length) + ' missions.');
 if (nFautes) { console.log('\n' + nFautes + ' problème(s) :'); Object.keys(fautes).forEach(function (f) { console.log('  - ' + f); }); process.exit(1); }
 console.log('Tout est bon : chaque question a une seule bonne réponse.');

@@ -15,18 +15,30 @@
   var CLE = 'internet-malin-v1';
 
   /* ═════════ la mémoire (dans ce navigateur seulement) ═════════ */
-  var memo = { fait: { 4: [], 7: [] }, or: { 4: [], 7: [] }, muet: false };
+  var memo = { fait: { 4: [], 7: [], 9: [] }, or: { 4: [], 7: [], 9: [] }, muet: false };
   function connus(t, a) { return (Array.isArray(t) ? t : []).filter(function (id, i, l) { return l.indexOf(id) === i && M.MISSIONS[a].some(function (m) { return m.id === id; }); }); }
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || '{}');
     if (lu && typeof lu === 'object') {
-      [4, 7].forEach(function (a) {
+      [4, 7, 9].forEach(function (a) {
         memo.fait[a] = connus(lu.fait && lu.fait[a], a);
         memo.or[a] = connus(lu.or && lu.or[a], a).filter(function (id) { return memo.fait[a].indexOf(id) >= 0; });
       });
       memo.muet = lu.muet === true;
     }
   } catch (e) { /* mémoire abîmée ou interdite : on commence une nouvelle partie */ }
+  /* ═════════ le niveau suit l'enfant (joueurs.js) ; NIVEAUX : le cran où chaque mission devient facile ═════════ */
+  var JR = window.Joueurs, NIVEAUX = { 4: [3, 3.3, 3.6, 3.9, 4.2, 4.5, 4.8, 5.2, 5.6], 7: [6, 6.2, 6.4, 6.6, 6.8, 7, 7.2, 7.5, 7.8, 8.1, 8.4, 8.6], 9: [8.8, 9, 9.3, 9.6, 9.9, 10.2, 10.6, 11, 11.4, 11.8, 12.4] }, avances = {}, loin = 0;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function finie(a) { return memo.fait[a].length >= M.MISSIONS[a].length; }
+  function serieDe(porte) { return porte === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && memo.fait[9].length > 0) ? 9 : porte; }
+  function dAvance(a) {
+    if (!joueur()) return 0;
+    var porte = a === 4 ? 4 : 7;
+    if (document.documentElement.getAttribute('data-palier') === String(porte)) avances[porte] = JR.avance(porte === 4 ? NIVEAUX[4] : NIVEAUX[7].concat(NIVEAUX[9]));
+    return borne((avances[porte] || 0) - (a === 9 ? M.MISSIONS[7].length : 0), 0, M.MISSIONS[a].length - 1);
+  }
   function noter() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* le jeu marche sans mémoire */ } }
 
   /* ═════════ les sons (Web Audio) et la voix ═════════ */
@@ -63,7 +75,7 @@
   function taire() { try { if (synth) synth.cancel(); } catch (e) { /* rien */ } }
   function dire(txt, force) {
     if (txt) jeu.parle = txt;
-    if (memo.muet || !synth || !txt || (age === 7 && !force)) return;          // à 7 ans on lit ; la voix ne vient que si on touche la chouette
+    if (memo.muet || !synth || !txt || (age !== 4 && !force)) return;          // à 7 ans on lit ; la voix ne vient que si on touche la chouette
     try {
       synth.cancel(); var u = new SpeechSynthesisUtterance(String(txt).replace(/[«»\u2060]/g, '').replace(/\bHa ha\b/g, 'Ha, ha'));
       u.lang = 'fr-FR'; u.rate = 0.92; u.pitch = 1.1; if (voix) u.voice = voix; synth.speak(u);
@@ -129,7 +141,7 @@
     $('#retour').hidden = nom === 'jeu' || nom === 'fete'; $('#maison').hidden = nom === 'accueil'; $('#redire').hidden = nom !== 'jeu' && !(age === 4 && (nom === 'carte' || nom === 'fete')); $('#ou').hidden = nom !== 'jeu'; $('#parents').hidden = nom !== 'carte';
   }
   function estFait(m) { return memo.fait[age].indexOf(m.id) >= 0; }
-  function ouvert(i) { return TOUT || estFait(missions[i]) || i <= memo.fait[age].length + 1; }          // toujours deux missions neuves au choix
+  function ouvert(i) { return TOUT || estFait(missions[i]) || i <= Math.max(memo.fait[age].length + 1, loin); }          // toujours deux missions neuves au choix
   function grade() { var q = memo.fait[age].length / missions.length; return M.TITRES[q >= 1 ? 3 : q >= 0.6 ? 2 : q >= 0.3 ? 1 : 0]; }
 
   function accueil() {
@@ -148,9 +160,9 @@
       g.animate(pts, { duration: 2600, delay: i * 420, iterations: 5, fill: 'both' });
     });
   }
-  function choisirAge(a) { age = a; missions = M.MISSIONS[a]; document.body.dataset.age = a; carte(null, true); dire(memo.fait[a].length ? 'Quelle maison veux-tu visiter ?' : 'Hou-hou ! Je suis la chouette facteur. Touche la maison qui brille.'); }
+  function choisirAge(a) { age = a; missions = M.MISSIONS[a]; document.body.dataset.age = a; document.body.dataset.serie = a; carte(null, true); dire(memo.fait[a].length ? 'Quelle maison veux-tu visiter ?' : 'Hou-hou ! Je suis la chouette facteur. Touche la maison qui brille.'); }
   function carte(nouveau, muet) {
-    toutArreter(); var prochain = -1; missions.forEach(function (m, i) { if (prochain < 0 && !estFait(m)) prochain = i; });
+    toutArreter(); loin = dAvance(age); $('#plusFacile').hidden = age === 4; $('#plusDifficile').hidden = age === 9 || age === 7 && !(TOUT || finie(7) || memo.fait[9].length > 0 || cran() >= 8.8); var prochain = -1; missions.forEach(function (m, i) { if (prochain < 0 && !estFait(m)) prochain = i; });
     $('#missions').innerHTML = missions.map(function (m, i) {
       var fait = estFait(m), or = memo.or[age].indexOf(m.id) >= 0, etat = fait ? 'fait' : i === prochain ? 'prochain' : ouvert(i) ? 'libre' : 'ferme';
       return '<button type="button" class="mission ' + etat + (nouveau === m.id ? ' nouveau' : '') + '" data-i="' + i + '"' + (etat === 'ferme' ? ' disabled' : '') + ' aria-label="' + (i + 1) + '. ' + attr(m.nom) + (fait ? ' (réussie)' : etat === 'ferme' ? ' (pas encore ouverte)' : '') + '">' +
@@ -310,7 +322,7 @@
         var s = d.genre === 'maisons' ? '<span class="halo"></span><span class="im">' + logis(c.teinte, c.signe) + '</span>' : d.genre === 'besoins' ? '<span class="halo"></span><span class="pensee">' + D.un(c.img) + '</span>' : d.genre === 'cases' ? '<span class="numero">' + c.num + '</span>' : d.genre === 'duo' ? '<span class="numero">' + c.num + '</span>' + '<span class="mot pour">' + c.nomqui + '</span>' : (c.img ? im(c.img) : '') + '<span class="mot">' + c.mot + '</span>';
         return '<button type="button" class="cible" data-id="' + c.id + '" aria-label="' + attr(c.dire || c.nom || (c.num ? 'Place ' + c.num + (c.nomqui ? ' pour ' + c.nomqui : '') : c.mot)) + '" style="--teinte:' + (c.teinte || '#8a5a2c') + '">' + s + '<span class="recu"></span></button>';
       }).join('') + '</div><div class="zone pieces">' + d.items.map(function (it, k) {
-        var s = d.genre === 'maisons' ? '<span class="im">' + lettre(it) + '</span>' : it.num ? '<span class="numero">' + it.num + '</span><span class="mot">' + it.mot + '</span>' : im(it.img) + (age === 7 || d.genre === 'lieux' ? '<span class="mot">' + it.mot + '</span>' : '');
+        var s = d.genre === 'maisons' ? '<span class="im">' + lettre(it) + '</span>' : it.num ? '<span class="numero">' + it.num + '</span><span class="mot">' + it.mot + '</span>' : im(it.img) + (age !== 4 || d.genre === 'lieux' ? '<span class="mot">' + it.mot + '</span>' : '');
         return '<button type="button" class="mobile" data-k="' + k + '" aria-label="' + attr(it.nom || (it.num ? 'Paquet ' + it.num + (it.qui ? ' pour ' + (it.qui === 'lou' ? 'Lou' : 'Sam') : '') + ' : ' : '') + it.mot) + '" style="--teinte:' + (it.teinte || '#8a5a2c') + '">' + s + '</button>';
       }).join('') + '</div>';
       return d.genre === 'besoins' ? d.cibles.map(function (c) { return c.dire; }).join(' ') : '';
@@ -350,7 +362,7 @@
       }).join('') + '<span class="im porteur"><svg viewBox="-4 -12 108 92" aria-hidden="true">' + D.vol + '</g></svg></span>';
       this.marque(d); S.tenu = null;
     },
-    marque: function (d) { var S = jeu.S, v = M.voisins(d.g, S.ici); $$('.noeud', scene).forEach(function (b) { var k = b.dataset.n; b.classList.toggle('passe', S.chemin.indexOf(k) >= 0); b.classList.toggle('libre', age === 7 && v.indexOf(k) >= 0 && S.chemin.indexOf(k) < 0); }); },
+    marque: function (d) { var S = jeu.S, v = M.voisins(d.g, S.ici); $$('.noeud', scene).forEach(function (b) { var k = b.dataset.n; b.classList.toggle('passe', S.chemin.indexOf(k) >= 0); b.classList.toggle('libre', age !== 4 && v.indexOf(k) >= 0 && S.chemin.indexOf(k) < 0); }); },
     pos: function (k, d, w, h) { var q = d.g.places[k], x = q[0], y = d.miroir ? 1 - q[1] : q[1], t = h > w * 1.05, s = jeu.S.t, m = s / 2 + 5; return t ? [m + (w - 2 * m) * (y - 0.1) / 0.8, m + (h - 2 * m) * (x - 0.07) / 0.86] : [m + (w - 2 * m) * (x - 0.07) / 0.86, m + (h - 2 * m) * (y - 0.1) / 0.8]; },
     place: function (w, h, d) {
       var S = jeu.S, moi = this, s = S.t = borne(Math.min(w, h) * 0.2, 52, 118), g = d.g, svg = ''; w = scene.clientWidth; h = scene.clientHeight;
@@ -525,6 +537,41 @@
       solution: function (d) { var r = { sorte: 'pieces', cible: '.reglette' }; $$('.mobile:not(.place)', scene).forEach(function (e) { var p = d.pieces[+e.dataset.k]; if (p.ok) r.bon = '.mobile[data-k="' + e.dataset.k + '"]'; else r.faux = '.mobile[data-k="' + e.dataset.k + '"]'; }); return r; }
     };
   }
+  /* ═════════ lampes : chaque lampe vaut le double de sa voisine ; allumer un nombre, puis vérifier ═════════ */
+  function ampoule(on) { return '<span class="im">' + D.svg('<path d="M50 8c-19 0-32 14-32 31 0 13 7 20 13 27 3 4 4 8 4 12h30c0-4 1-8 4-12 6-7 13-14 13-27C82 22 69 8 50 8Z" fill="' + (on ? '#ffdf5e' : '#d6d1e4') + '"/><path d="M36 78h28v8q0 7-7 7H43q-7 0-7-7Z" fill="#8a7fc4"/><path d="M40 44l10 9 10-9M50 53v24" fill="none"/>' + (on ? '<path d="M33 27q5-8 14-9" fill="none" stroke="#fff"/>' : '')) + '</span>'; }
+  T.lampes = {
+    debut: function (d) {
+      jeu.S = { on: d.valeurs.map(function () { return false; }) };
+      scene.innerHTML = '<div class="boite but9"><span>Il faut faire</span><b>' + d.but + '</b></div><div class="zone">' + d.valeurs.map(function (v, k) { return '<button type="button" class="option lampe9" data-k="' + k + '" aria-pressed="false" aria-label="Lampe qui vaut ' + v + '">' + ampoule(false) + '<span class="mot">' + v + '</span><small>0</small></button>'; }).join('') + '</div><button type="button" class="btn verif">Vérifier</button>';
+    },
+    place: function (w, h, d) { var b = $('.but9', scene), z = $('.zone', scene), hb = Math.min(92, h * 0.2), hv = 58, H = Math.min(h - hb - hv - 24, w * 0.62, 340), y = Math.max(0, (h - hb - hv - H - 24) / 2), lb = Math.min(w, 420); cadre(b, (w - lb) / 2, y, lb, hb); ranger(z, 0, y + hb + 10, w, H, { cols: d.n, rmin: 0.45, rmax: 0.95, wmax: 190, f: 34, jeu: 8 }); cadre($('.verif', scene), (w - 220) / 2, y + hb + H + 18, 220, 50); },
+    somme: function (d) { return d.valeurs.filter(function (v, k) { return jeu.S.on[k]; }); },
+    clic: function (b, d) {
+      if (jeu.gagnee) return; var S = jeu.S, l;
+      if (b.classList.contains('lampe9')) { var k = +b.dataset.k; S.on[k] = !S.on[k]; b.classList.toggle('allumee', S.on[k]); b.setAttribute('aria-pressed', S.on[k]); $('.im', b).outerHTML = ampoule(S.on[k]); $('small', b).textContent = S.on[k] ? '1' : '0'; sons.tic(); return; }
+      if (!b.classList.contains('verif')) return; l = this.somme(d); var t = l.reduce(function (a, x) { return a + x; }, 0);
+      if (t === d.but) { b.hidden = true; gagne(b); return; }
+      faute(!l.length ? 'Tout est éteint : ça fait 0. Commence par la plus grande lampe qui ne dépasse pas ' + d.but + '.' : (l.length > 1 ? l.join(' + ') + ' = ' + t : 'Tu as allumé ' + t) + '. Il faut ' + d.but + ' : c’est ' + (t < d.but ? (d.but - t) + ' de moins' : (t - d.but) + ' de trop') + '.', b);
+    },
+    indice: function (d) { var s = this.solution(d); return $(s.bon, scene); },
+    solution: function (d) { var r = d.but, k = d.valeurs.map(function (v) { if (r >= v) { r -= v; return true; } return false; }), i = k.findIndex(function (x, j) { return x !== jeu.S.on[j]; }); return i < 0 ? { sorte: 'lampes', bon: '.verif' } : { sorte: 'lampes', bon: '.lampe9[data-k="' + i + '"]', faux: '.verif' }; }
+  };
+
+  /* ═════════ cesar : retrouver chaque lettre en reculant dans l'alphabet ═════════ */
+  T.cesar = {
+    debut: function (d) {
+      jeu.S = { k: 0 };
+      scene.innerHTML = '<div class="boite code9">' + d.lettres.map(function (x, k) { return '<span class="case9' + (k ? '' : ' ici') + '"><b>' + x + '</b><i>?</i></span>'; }).join('') + '</div><div class="zone alphabet9">' + M.ABC.split('').map(function (x) { return '<button type="button" class="option" data-l="' + x + '"><span class="mot">' + x + '</span></button>'; }).join('') + '</div>';
+    },
+    place: function (w, h) { var hb = Math.min(h * 0.32, 170), z = $('.zone', scene), l = Math.min(w, 760), H = Math.min(h - hb - 10, w > h ? 330 : 520), y = Math.max(0, (h - hb - H - 10) / 2), b = $('.code9', scene); cadre(b, (w - l) / 2, y, l, hb); b.style.setProperty('--c', Math.min(hb * 0.34, l / ($$('.case9', b).length * 1.7)) + 'px'); ranger(z, 0, y + hb + 10, w, H, { rmin: 0.8, rmax: 1.5, wmax: 84, f: 30, jeu: 5 }); $$('.mot', z).forEach(function (e) { e.parentNode.style.padding = '0'; }); },
+    clic: function (b, d) {
+      var S = jeu.S, x = b.dataset.l; if (!x || jeu.gagnee) return; var c = $$('.case9', scene);
+      if (x !== d.mot9[S.k]) { var q = d.lettres[S.k]; faute(jeu.suite ? 'Depuis ' + q + ', recule : ' + Array.apply(null, Array(d.cle9)).map(function (_, i) { return M.ABC[(M.ABC.indexOf(q) - i - 1 + 26) % 26]; }).join(', ') + '.' : 'Pars de ' + q + ' et recule de ' + d.cle9 + (d.cle9 > 1 ? ' places' : ' place') + '. Avant A, on repart à Z.', b); return; }
+      c[S.k].classList.remove('ici'); c[S.k].classList.add('su9'); $('i', c[S.k]).textContent = x; S.k++; sons.pose(); juste(); if (S.k === d.mot9.length) gagne($('.code9', scene)); else c[S.k].classList.add('ici');
+    },
+    indice: function (d) { return $('[data-l="' + d.mot9[jeu.S.k] + '"]', scene); },
+    solution: function (d) { var x = d.mot9[jeu.S.k]; return x ? { sorte: 'cesar', bon: '[data-l="' + x + '"]', faux: '[data-l="' + (x === 'Q' ? 'W' : 'Q') + '"]' } : { sorte: 'attend' }; }
+  };
   T.mots = reglette(false); T.passe = reglette(true);
 
   /* ═════════ enquête : ouvrir trois indices, puis montrer celui qui cloche (ou aucun) ═════════ */
@@ -590,8 +637,9 @@
   /* ═════════ la fête : le timbre, ce qu'on retient, le mot aux parents ═════════ */
   function feter() {
     var m = jeu.m, k = jeu.k, sansFaute = jeu.erreurs === 0; toutArreter();
+    if (!estFait(m)) { try { if (joueur()) JR.resultat(jeu.erreurs <= Math.max(1, m.manches.length - 2)); } catch (e) { /* sans joueur */ } }      // avant noter() : la sauvegarde ferait compter la réussite deux fois
     var deja = estFait(m), avant = grade(), paquet = '', suivant = -1; if (!deja) memo.fait[age].push(m.id); if (sansFaute && memo.or[age].indexOf(m.id) < 0) memo.or[age].push(m.id); noter();
-    if (!deja) { try { if (window.Paquet && typeof window.Paquet.donner === 'function') paquet = window.Paquet.donner(String(age), 'internet-malin-' + age + '-' + m.id) || ''; } catch (e) { paquet = ''; } }
+    if (!deja) { try { if (window.Paquet && typeof window.Paquet.donner === 'function') paquet = window.Paquet.donner(age === 4 ? '4' : '7', 'internet-malin-' + age + '-' + m.id) || ''; } catch (e) { paquet = ''; } }
     missions.forEach(function (x, i) { if (suivant < 0 && !estFait(x)) suivant = i; });
     var promu = grade() !== avant, tout = !deja && memo.fait[age].length === missions.length, titre = tout ? 'Toute la ville te dit merci !' : 'Tournée réussie !';
     $('#fete').innerHTML = '<div class="carton"><div class="grand">' + D.entiere('joie', { ailes: 'haut' }) + '<span class="timbre">' + timbre(sansFaute) + '</span></div><div><h2>' + M.typo(titre) + '</h2>' + (promu ? '<p class="promu">Tu deviens <b>' + grade() + '</b>' + M.typo(' !') + '</p>' : '') + '<p class="retenir">' + m.retenir + '</p>' +
@@ -608,7 +656,7 @@
   /* ═════════ le coin des parents ═════════ */
   var coin = $('#coin');
   function ouvrirCoin() {
-    taire(); coin.innerHTML = '<div class="page"><header><h2 id="coinTitre">Le coin des parents</h2><button type="button" class="btn" id="fermer">Fermer</button></header><div class="texte" tabindex="0"><p>Ce jeu est entièrement inventé : aucune vraie page, aucune vraie marque. Votre enfant n’y écrit rien, et rien ne quitte cet appareil. Voici, pour chaque mission de ' + age + ' ans, ce qu’elle apprend et une question à se poser ensemble.</p>' +
+    taire(); coin.innerHTML = '<div class="page"><header><h2 id="coinTitre">Le coin des parents</h2><button type="button" class="btn" id="fermer">Fermer</button></header><div class="texte" tabindex="0"><p>Ce jeu est entièrement inventé : aucune vraie page, aucune vraie marque. Votre enfant n’y écrit rien, et rien ne quitte cet appareil. Voici, pour chaque mission de cette ville, ce qu’elle apprend et une question à se poser ensemble.</p>' +
       missions.map(function (m, i) { return '<h3>' + (i + 1) + '. ' + m.nom + '</h3><p>' + m.parents.mot + '</p><p class="q">' + m.parents.question + '</p>'; }).join('') + '</div></div>';
     coin.hidden = false; $('#fermer').addEventListener('click', fermerCoin); $('#fermer').focus();
   }
@@ -617,7 +665,8 @@
   coin.addEventListener('keydown', function (ev) { if (ev.key === 'Tab') { ev.preventDefault(); (document.activeElement === $('#fermer') ? $('.texte', coin) : $('#fermer')).focus(); } });
 
   /* ═════════ les commandes ═════════ */
-  $('#age4').addEventListener('click', function () { audio(); choisirAge(4); }); $('#age7').addEventListener('click', function () { audio(); choisirAge(7); });
+  $('#age4').addEventListener('click', function () { audio(); choisirAge(4); }); $('#age7').addEventListener('click', function () { audio(); choisirAge(serieDe(7)); });
+  $('#plusFacile').addEventListener('click', function () { audio(); sons.tic(); choisirAge(age === 9 ? 7 : 4); }); $('#plusDifficile').addEventListener('click', function () { audio(); sons.tic(); choisirAge(age === 4 ? 7 : 9); });
   $('#missions').addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('.mission'); if (!b || b.disabled) return; audio(); sons.tic(); lancer(+b.dataset.i); });
   function reculer() { if (document.body.dataset.ecran === 'carte') accueil(); else carte(); }
   $('#maison').addEventListener('click', function () { audio(); reculer(); }); $('#parents').addEventListener('click', ouvrirCoin);

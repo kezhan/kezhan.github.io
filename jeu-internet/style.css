@@ -266,3 +266,13 @@ h1 .or { color: var(--or); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 /* téléphone debout : la clé secrète perd son grand arrondi et son cadenas, les quatre mots ont toute la largeur */
 @media (max-width: 520px) and (orientation: portrait) { #scene .reglette { border-radius: 20px; padding: 6px; gap: 5px; } .reglette > .im { display: none; } .fente { padding: 2px 0; } }
+
+/* ───────── la série difficile : l'escalier, les lampes du binaire, le mot chiffré, les adresses ───────── */
+.paliers { display: flex; gap: 8px; } .paliers:not(:has(.palier:not([hidden]))) { display: none; }
+.palier { min-height: 46px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border-radius: 23px; background: var(--creme); color: var(--nuit); border: 2px solid var(--bord); box-shadow: 0 3px 0 var(--bord); font-weight: 800; font-size: 16px; text-shadow: none; white-space: nowrap; } .palier[hidden] { display: none; } .rang .palier span { font-size: 16px; }
+.palier svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 560px) { .rang { flex-wrap: wrap; } .paliers { width: 100%; justify-content: center; } }
+.but9 { flex-direction: row; gap: 14px; padding: 2px 14px; font-size: clamp(19px, calc(var(--u) * 2.6), 30px); } .but9 b { font-size: 1.5em; line-height: 1; } .but9 > * { padding: 0; }
+.lampe9 small { font-size: clamp(18px, calc(var(--u) * 2.4), 28px); line-height: 1.1; opacity: .75; } .lampe9.allumee { background: #fff3b8; }
+.code9 { flex-direction: row; gap: 1.5%; padding: 4px; } .case9 { display: grid; justify-items: center; width: calc(var(--c) * 1.45); padding: 2px 0; border-radius: 12px; font-size: var(--c); line-height: 1.05; } .case9 i { font-style: normal; font-weight: 800; color: var(--bleu2); border-top: 3px solid var(--bord); width: 80%; } .case9.ici { background: #fff0a8; } .case9.su9 { background: #c9f0c4; }
+.alphabet9 .option { box-shadow: 0 2px 0 var(--bord); } .t-choix.g-adresse .option .mot { overflow-wrap: anywhere; }

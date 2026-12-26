@@ -1,4 +1,4 @@
-// L'internet malin : tout ce que le jeu sait, en données. Neuf missions à 4 ans, douze à 7 ans.
+// L'internet malin : tout ce que le jeu sait, en données. Neuf missions à 4 ans, douze à 7 ans ; la série difficile est dans grands.js.
 // Chaque manche a une sorte (t) et pioche ses situations dans une réserve ; M.concret() fait le tirage.
 // Tout est inventé : prénoms, messages, pages, marques. verifier.js (node) relit ce fichier et prouve que chaque question
 // n'a qu'une seule bonne réponse.
@@ -524,8 +524,9 @@
     r.forEach(function (x) { if (v.indexOf(x) < 0) v.push(x); });
     return r;
   }
+  M.piocher = piocher;
   function copie(o, plus) { var r = {}, k; for (k in o) r[k] = o[k]; for (k in plus || {}) r[k] = plus[k]; return r; }
-  var FAIT = {};
+  var FAIT = M.FAIT = {};
   FAIT.tri = function (d, rnd, vus) {
     // au moins deux cartes par bac (une seule quand la réserve l'impose), puis on complète au hasard
     var l = R[d.quoi], parBac = Math.max(1, Math.floor(d.n / 2) - (d.n > 4 ? 1 : 0)), t = [];
@@ -625,7 +626,7 @@
     d.pieces = M.melange(piocher('pieces', R.pieces, d.n, rnd, vus, function (x) { return x.ok; }).concat(piocher('pieces', R.pieces, 4, rnd, vus, function (x) { return !x.ok; })), rnd);
   };
   FAIT.enquete = function (d, rnd, vus) {
-    var sortes = vus.faibles = vus.faibles || [], q = piocher('infos', R.infos, 1, rnd, vus, function (x) { return sortes.indexOf(x.faible) < 0; })[0];
+    var sortes = vus.faibles = vus.faibles || [], q = piocher(d.quoi || 'infos', R[d.quoi || 'infos'], 1, rnd, vus, function (x) { return sortes.indexOf(x.faible) < 0; })[0];
     sortes.push(q.faible); d.q = q; d.savoir = q.dit;
   };
   FAIT.photo = function (d, rnd, vus) { d.p = piocher('photos', R.photos, 1, rnd, vus)[0]; };
@@ -637,7 +638,7 @@
     var q = piocher(d.quoi, R[d.quoi], 1, rnd, vus)[0]; d.titre = q.titre; d.qui = q.qui;
     d.phrases = q.s.map(function (x) { return { mot: x[0], ok: x[1] || 0, dit: x[2] || q.non }; });
   };
-  FAIT.robot = function (d, rnd, vus) { d.q = piocher('robot', R.robot, 1, rnd, vus)[0]; d.savoir = d.q.pourquoi; };
+  FAIT.robot = function (d, rnd, vus) { d.q = piocher(d.quoi || 'robot', R[d.quoi || 'robot'], 1, rnd, vus)[0]; d.savoir = d.q.pourquoi; };
   M.concret = function (manche, rnd, vus) { var d = copie(manche); FAIT[d.t](d, rnd, vus); typo(d, []); return d; };
 
   /* ═════════ LA TYPOGRAPHIE : espaces insécables devant les signes doubles ═════════ */
@@ -648,7 +649,7 @@
     });
   }
   M.typo = function (s) { return s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/-(t-)?(?=(je|tu|il|elle|on|ils|elles|moi|le|la|les|lui|toi|ce)(?![a-zà-ÿ]))/g, function (m) { return m.replace(/-/g, '-\u2060'); }); };
-  typo(M, []);
+  M.typer = function () { typo(M, []); }; M.typer();
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
   if (typeof window !== 'undefined') window.Internet = M;
 })();
