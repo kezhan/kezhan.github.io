@@ -128,6 +128,32 @@ h2 { font-size: clamp(1.7em, 6vmin, 3.2em); font-weight: 800; line-height: 1; co
 body[data-etape="vie"] #consigne { left: .8em; right: auto; margin: 0; top: calc(var(--haut) + 5.2em); max-width: min(46vw, 24em); }
 #frise:not([hidden]) ~ #suite { bottom: calc(var(--bas) + 9.2em); }
 
+
+/* la série difficile */
+.rang2 { display: flex; gap: .4em 1em; align-items: center; justify-content: center; flex-wrap: wrap; }
+.palier { min-height: max(2.6em, 46px); padding: .2em 1.2em; border-radius: 1.6em; background: var(--papier); color: var(--encre); font-weight: 800; font-size: 1.1em; box-shadow: 0 .2em 0 #d9c7a4; }
+#choix.regle { align-items: center; }
+.curseur { display: flex; align-items: center; gap: .7em; background: var(--papier); border-radius: 1.6em; padding: .5em 1em; box-shadow: 0 .28em 0 #d9c7a4, 0 .6em 1.2em rgba(0, 0, 0, .25); font-weight: 800; font-size: 1.15em; line-height: 1.1; }
+.curseur output { min-width: 5.4em; text-align: center; color: var(--rouge); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.surFrise .curseur output { min-width: 10.4em; }
+.curseur input { width: min(28vw, 17em); height: 46px; accent-color: var(--rouge); touch-action: none; }
+.cran { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--or); color: var(--encre); font-size: 1.3em; line-height: 1; font-weight: 800; box-shadow: 0 .14em 0 #b9861f; }
+.cran:active { transform: translateY(.1em); box-shadow: none; }
+#choix.chaine { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 66em; margin: 0 auto; }
+.chaine .option { flex-direction: row; justify-content: flex-start; text-align: left; gap: .55em; min-width: 0; padding: .4em .7em; font-size: 1.1em; }
+.chaine .option i { flex: none; display: flex; align-items: center; justify-content: center; width: 1.7em; height: 1.7em; border-radius: 50%; border: .14em dashed #c0a98c; font-style: normal; }
+.chaine .option.oui i { background: var(--vert); border: 0; color: #fff; }
+.chaine .faux { animation: non .4s; }
+body[data-etape] #choix.chaine:not([hidden]) ~ #suite, #choix.chaine:not([hidden]) ~ #suite { bottom: calc(var(--bas) + 7em); }
+#frise.echelle { display: block; height: 4.6em; width: min(92vw, 60em); bottom: calc(var(--bas) + 7.4em); }
+.bande { position: absolute; bottom: 0; height: 2.9em; color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 0 .4em; overflow: hidden; line-height: 1.05; box-shadow: 0 .25em 0 rgba(0, 0, 0, .28); }
+.bande b { font-size: 1.05em; } .bande small { font-size: .85em; font-weight: 700; }
+.bande[data-p="trias"] { background: #8a4f9a; border-radius: 1em 0 0 1em; } .bande[data-p="jurassique"] { background: #2f8fb0; } .bande[data-p="cretace"] { background: #5f9a3a; } .bande[data-p="apres"] { background: #b8772e; border-radius: 0 1em 1em 0; }
+.repere { position: absolute; bottom: 2.6em; transform: translateX(-50%); padding: .15em; border-radius: .5em; background: var(--papier); box-shadow: 0 .15em .5em rgba(0, 0, 0, .4); }
+.repere img { display: block; height: 1.9em; } .repere::after { content: ""; position: absolute; left: 50%; top: 100%; width: .22em; height: 2.7em; margin-left: -.11em; background: var(--papier); }
+.repere.fixe { opacity: .85; } .repere.mien { background: var(--or); z-index: 1; } .repere.mien::after { background: var(--or); }
+#frise.echelle:not([hidden]) ~ #suite { bottom: calc(var(--bas) + .9em); }
+
 .noscript { position: fixed; inset: auto 0 0 0; background: var(--papier); padding: 1em; text-align: center; z-index: 20; }
 
 /* petits écrans (téléphone couché, tablette basse) */
@@ -144,6 +170,13 @@ body[data-etape="vie"] #consigne { left: .8em; right: auto; margin: 0; top: calc
   #fiche { left: .6em; right: .6em; top: auto; bottom: calc(var(--bas) + 6.4em); width: auto; }
   #suite { left: 50%; right: auto; transform: translateX(-50%); animation: none; white-space: nowrap; }
   .option { min-width: 6em; font-size: 1.1em; }
+  #choix.chaine { grid-template-columns: 1fr 1fr; gap: .5em; }
+  #choix.regle { flex-direction: column; }
+  .curseur { flex-wrap: wrap; justify-content: center; gap: .1em .7em; width: min(94vw, 26em); }
+  .curseur label { flex: 1 1 26%; text-align: left; } .curseur output { flex: 1 1 50%; text-align: right; } .surFrise .curseur output { min-width: 0; } .curseur input { flex: 1; min-width: 8em; }
+  #choix.chaine:not([hidden]) ~ #suite, body[data-etape] #choix.chaine:not([hidden]) ~ #suite { bottom: calc(var(--bas) + 13em); }
+  #frise.echelle { bottom: calc(var(--bas) + 16.4em); }
+  body[data-serie="9"] #aide { width: max-content; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }

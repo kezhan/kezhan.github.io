@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le musée des dinosaures</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un musée en 3D : remonte les grands squelettes os par os, puis regarde les dinosaures reprendre vie dans leur paysage. Pour les 4 ans et les 7 ans.">
+<meta name="description" content="Un musée en 3D : remonte les grands squelettes os par os, puis regarde les dinosaures reprendre vie dans leur paysage, mesure-les et place-les dans le temps. De facile à difficile.">
 <meta name="theme-color" content="#2b2a3a">
 <link rel="preload" href="lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -66,7 +66,8 @@
   <section id="plan" hidden>
     <h2>Le plan du musée</h2>
     <div id="salles"></div>
-    <button type="button" id="changerAge" class="petit">Changer d’âge</button>
+    <div class="rang2"><button type="button" class="palier plusFacile" hidden>Plus facile</button><button type="button" class="palier plusDifficile" hidden>Plus difficile</button>
+    <button type="button" id="changerAge" class="petit">Revenir à l’entrée</button></div>
   </section>
 
   <section id="jeu" hidden>

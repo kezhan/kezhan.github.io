@@ -38,5 +38,20 @@ function noms(id) { var b = fs.readFileSync(path.join(__dirname, 'modeles', id +
       });
     });
   });
+  // ---- la série difficile : réponses recalculées ici, sans se servir de donnees9.js
+  var N = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(__dirname, 'donnees9.js')).toString('base64')), M = N.M9;
+  ok(M.length === 8 && N.SALLES9.length === 2, 'série difficile : huit missions, deux salles'); N.SALLES9.forEach(function (s) { texte(s.nom, 'salle'); texte(s.quoi, 'salle'); });
+  M.forEach(function (m, i) { ok(m.ico, 'image'); m.etapes.forEach(function (e, n) {
+    var ou = 'série difficile, mission ' + (i + 1) + ', étape ' + (n + 1); if (e.scene) ok(['crane', 'animal', 'taille'].indexOf(e.scene.t) >= 0 && D.ANIMAUX[e.scene.a], ou + ' : scène');
+    if (e.t === 'choix') e.manches.forEach(function (q) { texte(q.q, ou); texte(q.bravo, ou); ok(q.options.length === 3 && D.ANIMAUX[q.scene.a], ou); options(q.options, ou); });
+    else if (e.t === 'chaine') { ok(e.cartes.length === 4 && new Set(e.cartes.map(function (c) { return c.t; })).size === 4, ou); texte(e.q, ou); texte(e.bravo, ou); e.cartes.forEach(function (c) { texte(c.t, ou); texte(c.aide, ou); ok(c.t.length <= 50, ou + ' : carte trop longue, ' + c.t); }); }
+    else if (e.t === 'regle') { texte(e.q, ou); texte(e.bravo, ou); ok(e.val !== e.bon && (e.bon - e.min) % e.pas === 0 && e.bon < e.max && (e.val - e.min) % e.pas === 0, ou + ' : bonne valeur hors du curseur'); for (var v = e.min; v <= e.max; v += e.pas) if (v !== e.bon) texte((v < e.bon ? e.moins : e.plus)(v), ou + ' à ' + v); }
+    else if (e.t === 'ligne') { texte(e.q, ou); texte(e.bravo, ou); ok(D.ANIMAUX[e.a] && e.bon % 2 === 0 && e.val % 2 === 0 && e.val !== e.bon, ou); for (v = 2; v <= 250; v += 2) if (v !== e.bon) { var t = (v > e.bon ? e.tot : e.tard)(v); texte(t, ou + ' à ' + v); ok(!/ -\d| 0 /.test(t), ou + ' : « ' + t + ' »'); } var ma = +(D.ANIMAUX[e.a].quand.match(/(\d+)( à \d+)? millions/) || [])[1]; ok(ma === e.bon, ou + ' : le jeu dit ' + ma + ' ailleurs'); }
+    else ok(false, ou + ' : sorte inconnue');
+  }); });
+  var bonne = function (m, n) { return parseFloat(M[m].etapes[n].manches[0].options.filter(function (o) { return o.ok; })[0].t.replace(/[^\d,]/g, '').replace(',', '.')); }, bon = function (m, n) { return M[m].etapes[n].bon; };
+  ok(bon(0, 0) === LONG.trex && bonne(0, 1) === 1200 / 40, 'tyrannosaure et maquette'); ok(bon(1, 0) === 4 * 85 && Math.abs(bon(1, 0) / 100 - D.ANIMAUX.trex.jambe) < .1, 'hanche, et la patte du modèle'); ok(bonne(1, 1) === 15 * 2 / 20, 'vitesse');
+  ok(bon(2, 0) === LONG.diplodocus && bonne(2, 1) === Math.round(365 / 35), 'diplodocus et ses dents'); ok(bon(3, 1) === 25 * 10000, 'couches'); ok(bon(4, 0) === 150 + 60 && bon(4, 1) === 150 - 82 && 68 < 82, 'frise');
+  ok(bon(5, 0) === 230 / 2 && bonne(5, 1) === 300000 / 2e6 * 10, 'ruban du temps'); ok(bonne(6, 1) === 230 - 66 && Math.abs(164 / .3 / 500 - 1) < .15, 'durée'); ok(bonne(7, 0) === 100 / 20, 'astéroïde'); ok(!/4 ans|7 ans/.test(JSON.stringify(M)), 'aucun âge affiché');
   console.log(faits + ' contrôles, ' + (rates ? rates + ' ÉCHEC(S)' : 'tout est bon')); process.exit(rates ? 1 : 0);
 })();

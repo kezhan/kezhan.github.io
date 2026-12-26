@@ -55,9 +55,30 @@ un nouveau `THREE.Truc`, il faut l'ajouter à la liste et refaire le fichier.
 ## Essais
 
     python3 -m http.server 8802                      # à la racine du site
+    node jeu-3d-dinos/verifier.js                    # sans navigateur : textes, réponses, calculs de la série difficile
+    node jeu-3d-dinos/outils/jouer.js                # les deux premières séries au doigt
+    node jeu-3d-dinos/outils/jouer9.js 390 844       # la série difficile au doigt (son propre serveur)
+    node outils-jeux/ages.js jeu-3d-dinos            # la série ouverte à chaque âge
     node jeu-3d-dinos/outils/jouer.mjs               # rejoue tout et affiche OK / ÉCHEC (voir l'en-tête du fichier)
 
 Le jeu accepte `?age=4&m=5` (aller droit à une mission), `?tout` (tout ouvrir), `?sansgl=1` (voir le message sans
 WebGL), `?q=0` à `?q=4` (qualité fixe : 0 = la meilleure ; sans ce paramètre elle s'adapte toute seule à l'appareil) et
 `?vite` (sans temps de lecture). `window.__jeu` donne l'état, le nombre d'images par seconde (`ips`), le rendu, la
 qualité en cours et la place des pièces à l'écran.
+
+## La série difficile (`../donnees9.js`)
+
+La seconde porte l'ouvre quand le niveau du joueur (`../joueurs/joueurs.js`) le permet, ou quand la série 7 est finie ; « Plus facile » et « Plus difficile »
+sont sur le plan du musée. Le ruban et la toise sont de vrais objets de la scène, à l'échelle : on lit la longueur du modèle, pas un nombre inventé.
+On n'est jugé qu'en touchant « Vérifier ».
+
+| Dit dans le jeu | Vérification, simplification |
+|---|---|
+| Hanche = 4 fois la longueur du pied | Règle d'Alexander (1976), une approximation. Empreinte de 85 cm : les plus grandes attribuées au tyrannosaure. |
+| 1,5 mètre par seconde | Pas de 2 m environ ; les études donnent 1,3 à 2 m/s pour la marche. |
+| Une dent de diplodocus tous les 35 jours | D'Emic et collègues (2013). |
+| 1 mètre de boue en 10 000 ans | Un rythme possible pour une plaine de rivière ; il change beaucoup d'un lieu à l'autre, et la boue se tasse. |
+| Premiers dinosaures : 230 millions d'années | 233 à 230 millions d'années pour les plus anciens squelettes sûrs. |
+| Notre espèce : 300 000 ans | Jebel Irhoud, au Maroc. |
+| Astéroïde : 10 km, 20 km par seconde, tombé au Mexique | Cratère de Chicxulub. L'atmosphère n'a pas de bord net : 100 km est la limite admise de l'espace. |
+| Les oiseaux sont des dinosaures | Classification actuelle. |

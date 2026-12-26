@@ -5,6 +5,7 @@
 // choisir une réponse, placer sur la frise, fouiller au pinceau.
 import * as THREE from './lib/three-gltf.min.js';
 import { ANIMAUX, PERIODES, SALLES, MISSIONS, groupes } from './donnees.js';
+import { M9, SALLES9 } from './donnees9.js';
 
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -16,7 +17,7 @@ const doux = t => { t = borne(t, 0, 1); return t * t * (3 - 2 * t); };
 const attends = ms => new Promise(r => setTimeout(r, ms));
 const VITE = Q.has('vite');             // pour les essais : n'attend pas le temps de lecture
 /** Typographie française : espaces insécables devant ! ? ; : et entre un nombre et son unité. */
-const typo = t => String(t).replace(/ ([!?;])/g, '\u202f$1').replace(/ :/g, '\u00a0:').replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»')
+const typo = t => String(t).replace(/ ([!?;])/g, '\u202f$1').replace(/ :/g, '\u00a0:').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d)/g, '$1\u202f').replace(/ »/g, '\u00a0»')
   .replace(/(\d) (m|mètres?|millions?|bus|ans)(?![a-zà-ÿ])/g, '$1\u00a0$2').replace(/ (➜|✨)/g, '\u00a0$1');
 
 // ------------------------------------------------------------------ sons et voix
@@ -363,7 +364,7 @@ async function demarre() {
   branche();
   window.__jeu = { etat, A, vue, THREE, cam, scene, rendu, qualite, soleil, anims: () => anims.length, get ips() { return ips; }, get dessinees() { return nDessin; }, get dessins() { return rendu.info.render; }, get pret() { return tousPrets; } };
   const age = +Q.get('age'), mi = +Q.get('m');
-  if ((age === 4 || age === 7) && MISSIONS[age][mi - 1]) { etat.age = age; joue(mi - 1); } else accueil();
+  if (SERIES.includes(age) && MISSIONS[age][mi - 1]) { serie(age); joue(mi - 1); } else accueil();
   reprise();
 }
 
@@ -477,7 +478,8 @@ function branche() {
   $('redire').onclick = () => { if (dernierDit) dire(dernierDit); };
   $('versPlan').onclick = () => { Son.toc(); plan(); };
   $('changerAge').onclick = () => { Son.toc(); accueil(); };
-  document.querySelectorAll('.age').forEach(b => b.onclick = () => { Son.pret(); Son.toc(); etat.age = +b.dataset.age; plan(); });
+  document.querySelectorAll('.age').forEach(b => b.onclick = () => { Son.pret(); Son.toc(); serie(serieDe(+b.dataset.age)); plan(); });
+  for (const [s, n] of [['.plusFacile', -1], ['.plusDifficile', 1]]) document.querySelector(s).onclick = () => { Son.toc(); serie(SERIES[borne(SERIES.indexOf(etat.age) + n, 0, 2)]); plan(); };
 }
 
 // ------------------------------------------------------------------ l'interface
@@ -485,6 +487,20 @@ const etat = { age: 0, mission: -1, jeton: 0 };
 // La progression : { "4": [missions réussies], "7": [...] } sous la clé « musee-dinos ». Si le navigateur refuse de
 // garder quoi que ce soit (navigation privée stricte), on la garde en mémoire, le temps de la visite.
 let memoire = null;
+
+// la série de l'enfant : deux portes, trois séries ; la seconde ouvre la difficile quand le niveau (joueurs.js) le permet ou que la série 7 est finie
+MISSIONS[9] = M9; SALLES[9] = SALLES9;
+const JR = window.Joueurs, SERIES = [4, 7, 9];
+const cran = () => { try { return (JR && JR.actif() && JR.difficulte()) || 0; } catch (e) { return 0; } };
+const serieDe = p => p === 7 && (cran() >= 8.8 || faites(7).length >= MISSIONS[7].length || (cran() >= 8.2 && faites(9).length)) ? 9 : p;
+const serie = a => { etat.age = a; document.body.dataset.serie = a; };
+let faute = false;                       // un seul avis par étape : la première erreur, ou la réussite sans erreur ; jamais pour une mission déjà réussie
+function avis(juste) {
+  if (juste ? faute : faute || !(faute = true)) return;
+  if (etat.mission < 0 || faites(etat.age).includes(etat.mission)) return;
+  try { if (JR && JR.actif()) JR.resultat(juste); } catch (e) {}
+}
+function faux() { Son.oups(); avis(false); }
 function sauve() {
   if (memoire) return memoire;
   let brut = null;
@@ -516,6 +532,7 @@ let tAide = 0;
 function aide(txt, parle = true) {
   clearTimeout(tAide);
   $('aide').hidden = !txt; $('aide').textContent = typo(txt || '');
+  const bas = $('consigne').getBoundingClientRect().bottom; $('aide').style.top = txt && bas && etat.age === 9 ? bas + 8 + 'px' : '';      // toujours sous la consigne, même longue
   if (txt && parle) dire(txt, false);
   if (txt) tAide = setTimeout(() => { $('aide').hidden = true; }, 7000);
 }
@@ -580,6 +597,7 @@ function agrandisMusee(dist) { musee.scale.setScalar(Math.max(1, (dist + 5) / 29
 function poseSocle(rx, rz, x = 0) { socle.visible = true; socle.scale.set(rx, SOCLE, rz); socle.position.set(x, 0, 0); }
 
 function accueil() {
+  document.querySelector('.age[data-age="7"] span').textContent = serieDe(7) === 9 ? 'Mesures, calculs et longues durées' : 'Fouilles, tailles et frise du temps';
   etat.course = (etat.course || 0) + 1;
   nettoie(); tais(); montre('accueil'); ambiance(0);
   decorAccueil();
@@ -604,6 +622,7 @@ function plan() {
   etat.course = (etat.course || 0) + 1;
   nettoie(); tais(); montre('plan'); ambiance(0); decorAccueil(false);      // derrière le plan, le squelette ne tourne pas : rien à redessiner
   const age = etat.age, f = faites(age), M = MISSIONS[age];
+  document.querySelector('.plusFacile').hidden = age === 4; document.querySelector('.plusDifficile').hidden = age === 9;
   const suivante = M.findIndex((_, i) => !f.includes(i));
   $('salles').innerHTML = '';
   SALLES[age].forEach((s, k) => {
@@ -641,9 +660,10 @@ async function joue(i) {
   for (const e of mis.etapes) {
     await fondu(() => { nettoie(); montre('jeu'); });
     if (course !== etat.course) return;
-    etat.etape = e.t;
+    etat.etape = e.t; faute = false;
     await ETAPES[e.t](e);
     if (course !== etat.course) return;
+    if (e.t !== 'monte') avis(true);                  // le niveau d'abord, la sauvegarde ensuite
   }
   note(age, i);
   const salle = Math.floor(i / 4), f = faites(age);
@@ -654,7 +674,7 @@ async function joue(i) {
 function finSalle(k) {
   const age = etat.age, tout = faites(age).length >= MISSIONS[age].length;
   let adresse = '';
-  try { if (window.Paquet) adresse = window.Paquet.donner(String(age), 'musee-dinos-' + age + '-salle-' + (k + 1)); } catch (e) {}
+  try { if (window.Paquet) adresse = window.Paquet.donner(age === 4 ? '4' : '7', 'musee-dinos-' + age + '-salle-' + (k + 1)); } catch (e) {}
   nettoie(); montre('fin'); ambiance(0); decorAccueil();
   Son.bravo();
   $('finSur').textContent = 'Salle terminée !';
@@ -996,7 +1016,7 @@ ETAPES.touche = async function (e) {
         consigne(M.bravo, e.img);
         lecture(M.bravo).then(fait);
       } else {
-        err++; Son.oups();
+        err++; faux();
         const r0 = choisi.h.rotation.y;
         anime(.5, k => { choisi.h.rotation.y = r0 + Math.sin(k * Math.PI * 3) * .08; }, k => k);
         const autre = ANIMAUX[choisi.id], bon = ANIMAUX[M.cible];
@@ -1036,7 +1056,8 @@ function poseScene(s) {
     const a = A[s.a], d = ANIMAUX[s.a];
     const y = d.vol ? 3 : 0;
     scn.add(a.racine); a.racine.position.set(-a.cx, y, 0);
-    a.act[d.vol ? 'marche' : 'repos'].reset().play();
+    a.act[d.vol || s.marche ? 'marche' : 'repos'].reset().play();
+    s.pied = { x: -a.cx + (a.os.bassin ? a.os.bassin.userData.maison.x : 0), z: a.W / 2 + .35 };
 
     eclaire(new V3(0, 0, 0), a.L * .6 + 2);
     recadre = () => {
@@ -1044,12 +1065,12 @@ function poseScene(s) {
       // l'animal remplit la place libre entre la consigne et les boutons du bas, même quand il se montre de profil
       const tv = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
       const dist = distPour(d.vol ? a.W : a.L, a.H + (d.vol ? 1.6 : 0), 1.22, large ? 2.5 : 2.8);
-      viser({ az: .6, el: .12, dist, cible: new V3(0, y + a.H * .5 - (large ? .1 : .14) * dist * tv, 0) }, true);
+      viser({ az: s.profil ? .12 : .6, el: .12, dist, cible: new V3(0, y + a.H * .5 - (large ? .1 : .14) * dist * tv, 0) }, true);
       posePaysage(Math.max(.4, (vue.dist + 3) / 20), false);
       vue.dmin = a.L * .5; vue.dmax = vue.dist * 1.05;
     };
     recadre();
-    vue.libre = true; vue.auto = .15;
+    vue.libre = true; vue.auto = s.profil ? 0 : .15;
   } else if (s.t === 'taille') {     // l'animal à côté d'un enfant, d'un bus, d'une maison, à la même échelle
     ambiance(1);
     const a = A[s.a], d = ANIMAUX[s.a], y = d.vol ? 9.2 : 0;
@@ -1067,7 +1088,8 @@ function poseScene(s) {
       o.position.copy(p); o.visible = vu; scn.add(o); return o;
     };
     const posés = (s.avec || []).map(q => pose(q));
-    if (!d.vol) regle(queue, tete, a.W / 2 + .9, -a.W / 2 - .4, a.W / 2 + ((s.avec || []).some(q => q.quoi === 'bus') ? 5.2 : 1.4));
+    if (!d.vol && !s.ruban) regle(queue, tete, a.W / 2 + .9, -a.W / 2 - .4, a.W / 2 + ((s.avec || []).some(q => q.quoi === 'bus') ? 5.2 : 1.4));
+    s.pied = { x: queue, z: a.W / 2 + .9 };
     s.plus = (s.apres || []).map(q => pose(q, false));
     const b = new THREE.Box3().setFromObject(a.racine); for (const o of posés) b.union(new THREE.Box3().setFromObject(o));
     for (const q of (s.apres || [])) if (q.quoi === 'bus') b.max.x = Math.max(b.max.x, queue + 12.4 * (q.rang + 1));
@@ -1084,7 +1106,7 @@ function poseScene(s) {
   }
 }
 function options(liste, surChoix) {
-  const z = $('choix'); z.innerHTML = ''; z.hidden = false;
+  const z = $('choix'); z.className = ''; z.innerHTML = ''; z.hidden = false;
   liste.forEach((o, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'option';
     if (o.img) { const g = new Image(); g.src = o.img; g.alt = ''; b.append(g); }
@@ -1100,7 +1122,7 @@ function question(M, images) {
   consigne(M.q, images || M.img, true, etat.age === 4 ? M.q + ' ' + M.options.map(o => o.t).join(', ou ') + ' ?' : '');
   return new Promise(fait => {
     let err = 0;
-    options(M.options, (o, b) => {
+    options(etat.age === 9 ? melange(M.options) : M.options, (o, b) => {
       if (jeton !== etat.jeton || b.classList.contains('non') || $('choix').dataset.fini === '1') return;
       if (o.ok) {
         $('choix').dataset.fini = '1'; b.classList.add('oui'); Son.oui(); aide('');
@@ -1108,7 +1130,7 @@ function question(M, images) {
         etincelles(24, vue.cible, new V3(vue.dist * .4, vue.dist * .25, 1), vue.dist * .025);
         fait(err);
       } else {
-        err++; b.classList.add('non'); Son.oups();
+        err++; b.classList.add('non'); faux();
         aide(o.non || M.non || 'Pas tout à fait. Regarde encore, et essaie une autre réponse.');
       }
     });
@@ -1133,12 +1155,75 @@ ETAPES.choix = async function (e) {
   }
 };
 
+// ------------------------------------------------------------------ la série difficile : curseur, frise à l'échelle, chaîne des causes
+const melange = l => { const r = l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]); return l.length > 2 && r.every((x, i) => x === l[i]) ? melange(l) : r; };
+/** Le curseur : − et + pour le doigt précis, « Vérifier » pour être jugé (bouger n'est jamais une erreur). Rend la valeur vérifiée à `juge`. */
+function curseur(e, bouge, juge) {
+  const z = $('choix'), nombre = v => typo(String(v).replace(/(\d)(?=(\d{3})+$)/g, '$1 ')) + (e.unite || ''); z.innerHTML = ''; z.hidden = false; z.className = 'regle';
+  z.innerHTML = '<div class="curseur"><label for="reglage"></label><output></output><button type="button" class="cran" id="moins" aria-label="Un peu moins">−</button><input type="range" id="reglage"><button type="button" class="cran" id="plus" aria-label="Un peu plus">+</button></div><button type="button" class="gros" id="valide">Vérifier</button>';
+  const r = $('reglage'); z.querySelector('label').textContent = e.nom; Object.assign(r, { min: e.min, max: e.max, step: e.pas }); r.value = e.val;
+  const maj1 = () => { z.querySelector('output').textContent = nombre(+r.value); bouge(+r.value); sale = 4; };
+  r.oninput = maj1; const cran1 = n => () => { r.value = +r.value + n * e.pas; Son.toc(); maj1(); }; $('moins').onclick = cran1(-1); $('plus').onclick = cran1(1);
+  etat.bon = e.bon; maj1(); $('valide').onclick = () => juge(+r.value);
+}
+/** L'objet qui montre la mesure : un ruban au sol (ou une toise debout), une bande rouge ou blanche par mètre. */
+function etalon(outil, pied) {
+  const g = new THREE.Group(), debout = outil === 'toise', rouge = new THREE.MeshBasicMaterial({ color: 0xd9341f }), blanc = new THREE.MeshBasicMaterial({ color: 0xffffff }), bout = new THREE.MeshBasicMaterial({ color: 0xffc22e }), boite = new THREE.BoxGeometry(1, 1, 1);
+  const bandes = []; for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(boite, i % 2 ? blanc : rouge); bandes.push(m); g.add(m); }
+  const tete = new THREE.Mesh(boite, bout); g.add(tete); g.position.set(pied.x, 0, pied.z); scn.add(g);
+  return metres => {
+    bandes.forEach((m, i) => { const l = Math.min(1, metres - i); m.visible = l > .001; if (!m.visible) return; if (debout) { m.scale.set(.16, l, .1); m.position.set(0, i + l / 2, 0); } else { m.scale.set(l, .06, .55); m.position.set(i + l / 2, .05, 0); } });
+    if (debout) { tete.scale.set(1.5, .1, .14); tete.position.set(0, metres, 0); } else { tete.scale.set(.16, .9, .7); tete.position.set(metres, .45, 0); }
+  };
+}
+ETAPES.regle = async function (e) {
+  const jeton = etat.jeton; poseScene(e.scene); consigne(e.q, e.img);
+  const montre1 = e.outil ? etalon(e.outil, e.scene.pied) : () => {}, metres = v => e.outil === 'toise' ? v / 100 : v;
+  await new Promise(ok => curseur(e, v => montre1(metres(v)), v => { if (v === e.bon) ok(); else { faux(); aide((v < e.bon ? e.moins : e.plus)(v)); } }));
+  if (jeton !== etat.jeton) return;
+  await reussi(e);
+};
+async function reussi(e) {
+  const jeton = etat.jeton; $('choix').hidden = $('choix').className !== 'chaine'; Son.oui(); aide(''); consigne(e.bravo, e.img); etincelles(24, vue.cible, new V3(vue.dist * .4, vue.dist * .25, 1), vue.dist * .025);
+  await attends(700); if (jeton === etat.jeton) await bouton('Continuer ➜');
+}
+ETAPES.chaine = async function (e) {
+  const jeton = etat.jeton; poseScene(e.scene); consigne(e.q, e.img);
+  const z = $('choix'); z.innerHTML = ''; z.hidden = false; z.className = 'chaine'; let n = 0;
+  await new Promise(ok => melange(e.cartes).forEach(c => {
+    const b = document.createElement('button'), i = document.createElement('i'), s = document.createElement('span'); b.type = 'button'; b.className = 'option'; b.dataset.rang = e.cartes.indexOf(c); s.textContent = typo(c.t); b.append(i, s); z.append(b);
+    b.onclick = () => {
+      if (jeton !== etat.jeton || b.classList.contains('oui')) return;
+      if (e.cartes[n] !== c) { faux(); b.classList.remove('faux'); void b.offsetWidth; b.classList.add('faux'); aide(e.cartes[n].aide); return; }
+      b.classList.add('oui'); i.textContent = ++n; aide(''); if (n === e.cartes.length) ok(); else { Son.toc(); dire(c.t, false); }
+    };
+  }));
+  if (jeton === etat.jeton) await reussi(e);
+};
+/** La frise à l'échelle : chaque période prend sa vraie largeur, et les 66 millions d'années jusqu'à nous aussi. */
+ETAPES.ligne = async function (e) {
+  const jeton = etat.jeton, z = $('frise'), DEBUT = 252, x = ma => (DEBUT - ma) / DEBUT * 100, bornes = [[252, 201], [201, 145], [145, 66], [66, 0]];
+  poseScene({ t: 'animal', a: e.a }); consigne(e.q, ['⏳', A[e.a].vignette]);
+  z.className = 'echelle'; z.hidden = false; z.innerHTML = '';
+  bornes.forEach(([a, b], i) => { const d = document.createElement('div'); d.className = 'bande'; d.dataset.p = i < 3 ? PERIODES[i].cle : 'apres'; d.style.left = x(a) + '%'; d.style.width = x(b) - x(a) + '%'; d.innerHTML = `<b>${i < 3 ? PERIODES[i].nom : 'Après'}</b><small>${a}</small>`; z.append(d); });
+  const pose = (ma, id, cl) => { const d = document.createElement('div'); d.className = 'repere ' + cl; d.style.left = x(ma) + '%'; const g = new Image(); g.src = A[id].vignette; g.alt = ANIMAUX[id].nom; d.append(g); z.append(d); return d; };
+  pose(150, 'stegosaure', 'fixe'); const mien = pose(e.val, e.a, 'mien');
+  // le curseur va du passé (à gauche) vers aujourd'hui (à droite) : on règle le temps écoulé depuis le début du Trias
+  const enMa = v => DEBUT - v;
+  await new Promise(ok => {
+    curseur({ nom: 'Il y a', unite: '', min: 2, max: 250, pas: 2, val: DEBUT - e.val, bon: DEBUT - e.bon }, v => { mien.style.left = x(enMa(v)) + '%'; $('choix').querySelector('output').textContent = typo(enMa(v) + ' millions d’années'); },
+      v => { const ma = enMa(v); if (ma === e.bon) ok(); else { faux(); aide((ma > e.bon ? e.tot : e.tard)(ma)); } });
+    $('choix').classList.add('surFrise'); $('moins').setAttribute('aria-label', 'Plus ancien'); $('plus').setAttribute('aria-label', 'Plus récent'); $('moins').textContent = '◀'; $('plus').textContent = '▶';
+  });
+  if (jeton === etat.jeton) await reussi({ bravo: e.bravo, img: ['⏳', A[e.a].vignette] });
+};
+
 // ------------------------------------------------------------------ étape : la frise du temps
 ETAPES.frise = async function (e) {
   const jeton = etat.jeton;
   const z = $('frise');
   const dessine = () => {
-    z.innerHTML = ''; z.hidden = false;
+    z.className = ''; z.innerHTML = ''; z.hidden = false;
     for (const p of PERIODES) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'periode'; b.dataset.p = p.cle;
       b.innerHTML = `<b>${p.nom}</b><small>${typo(p.dates)}</small><span class="rang"></span>`;
@@ -1163,7 +1248,7 @@ ETAPES.frise = async function (e) {
           consigne('Oui ! ' + d.quand, ['⏳', A[id].vignette]);
           fait();
         } else {
-          Son.oups(); b.classList.remove('non'); void b.offsetWidth; b.classList.add('non');
+          faux(); b.classList.remove('non'); void b.offsetWidth; b.classList.add('non');
           const tot = ordre.indexOf(b.dataset.p) > ordre.indexOf(d.periode);
           aide('Pas tout à fait : ' + d.le + ' vivait ' + (tot ? 'plus tôt, avant cette période. Essaie plus à gauche.' : 'plus tard, après cette période. Essaie plus à droite.'));
         }
