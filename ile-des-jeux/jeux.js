@@ -65,7 +65,7 @@ window.ILE_DES_JEUX = {
     {dossier: 'jeu-aeroport', titre: "L'aéroport des petits pilotes", quartier: 'sciences', lieu: 'aeroport',
      texte: "Avec Pilou le manchot pilote, découvrir l'air, les ailes, la montgolfière et la tour de contrôle."},
     {dossier: 'jeu-notions', titre: "La carte des idées", quartier: 'nombres',
-     texte: "Une même idée, de plus en plus loin : l'addition, des coccinelles de la maternelle aux courbes du lycée et après."},
+     texte: "Une même idée, de plus en plus loin : l'addition jusqu'à l'algèbre, la force jusqu'à la relativité. Pour les enfants et leurs parents."},
     {dossier: 'jeu-programme', titre: "Le cahier de l'école", quartier: 'nombres',
      texte: "Toutes les lignes du programme de maths du CP, une mission pour chacune, et un essai à faire en vrai."},
     {dossier: 'jeu-hasard', titre: "La fête foraine du hasard", quartier: 'nombres', lieu: 'hasard',

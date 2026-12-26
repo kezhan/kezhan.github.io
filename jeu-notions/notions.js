@@ -6,8 +6,8 @@
   'use strict';
   var C1 = 'France, mathématiques, cycle 1', C2 = 'France, mathématiques, cycle 2 (2024)', C3 = 'France, mathématiques, cycle 3';
   window.Notions = {
-    niveaux: [['mat', 'Maternelle', 0], ['cp', 'CP', 0], ['cm', 'CM1 et CM2', 1], ['col', 'Collège', 1], ['lyc', 'Lycée', 2], ['sup', 'Après le bac', 2]],
-    notions: [{ id: 'addition', nom: 'L’addition', cases: [
+    niveaux: [['mat', 'Maternelle', 0], ['cp', 'CP', 0], ['ce', 'CE1 et CE2', 0], ['cm', 'CM1 et CM2', 1], ['col', 'Collège', 1], ['lyc', 'Lycée', 2], ['sup', 'Après le bac', 2]],
+    notions: [{ id: 'addition', nom: 'L’addition', matiere: 'Mathématiques', intro: 'L’addition, tu connais ? On la retrouve toute la vie, et chaque fois elle va plus loin. Entre où tu veux !', cases: [
       { id: 'reunir', niv: 'mat', nom: 'Réunir', court: 'Deux groupes n’en font plus qu’un', idee: 'Additionner, c’est mettre ensemble. Trois coccinelles et deux coccinelles, cela fait cinq coccinelles.', plus: 'On n’a rien ajouté ni enlevé : les coccinelles sont les mêmes, elles sont juste réunies.', avant: [], dessin: 'reunir',
         quiz: ['Quatre coccinelles rejoignent deux coccinelles. Combien en tout ?', '6', '4', '8', 'Quatre, puis cinq, six : six coccinelles.'], officiel: ['Réaliser une collection (jusqu’à dix, voire au-delà) en réunissant des collections plus petites.', C1], jeux: [['jeu-calcul/', 'Jouer avec les nombres']] },
       { id: 'echange', niv: 'cp', nom: 'Échanger dix contre un', court: 'La retenue, c’est un échange', idee: 'Quand il y a dix petits cubes, on les échange contre une barre de dix. C’est ça, la retenue !', plus: 'On additionne toujours des choses pareilles : les unités avec les unités, les dizaines avec les dizaines. Retiens bien cette règle, elle va servir jusqu’au bout de la carte.', avant: ['reunir'], dessin: 'echange',

@@ -1,0 +1,67 @@
+# Ce qui est fait
+
+Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
+
+- Maths : composer un nombre (cubes, dizaines, centaines), sauter sur la droite des nombres, couper et remplir des fractions
+- Langues : écrire le mot entendu avec son article, ranger les mots d'une phrase
+- Une première erreur donne un indice et un deuxième essai ; la notion revient plus tard
+- Sciences et logique : levier, balance, soleil et ombre, températures de l'eau, circuit, classement par déduction, suites à continuer (`academia/js/question_experiences.js`)
+- D'autres expériences : flotte ou coule, la chaîne alimentaire, les phases de la Lune, les planètes à placer
+- Le bouclier : renvoyer les affirmations fausses (calculs, mots, phrases) ou estimer un résultat (`academia/js/question_parades.js`)
+- Les six chefs : un combat en trois temps, qui finit par une épreuve propre à chaque maison (`academia/js/question_chefs.js`)
+- Une épreuve du chef pour les moins de 6 ans, sans rien à lire
+- Une deuxième épreuve par chef, tirée en alternance (`academia/js/question_chefs2.js`)
+- Le combo : une chaîne de trois questions d'une même famille, où chaque réponse aide la suivante (`academia/js/combo_famille.js`)
+- Un geste animé par attaque : élan, coup, impact, retour, avec un effet propre à l'élément
+- De temps en temps, l'enfant contrôle le geste : viser, toucher au bon moment, tracer une forme, charger l'énergie. Jamais bloquant, toujours possible sans
+- Fluidité et mouvement réduit des combats, mesurés en simulation (en 3D, un appareil lent redessine les créatures une image sur deux). À confirmer sur une vraie tablette
+- Matière plus fine : poils, plumes, écailles, pierre, avec du relief et des reflets, sur les 18 compagnons (`outils3d/creatures*.py`, `js/jeu3d/creatures3d.js`)
+- Petits mouvements vivants au repos : respiration, clignements, oreilles, queue, regard qui suit, reniflement, étirement ; propres à chaque famille
+- Mêmes détails pour les Ombres et les six chefs ; le Roi, le Vizir, l'Esprit, le Gardien et Néantik ont chacun leur matière (`MATIERES` dans `js/jeu3d/pelage3d.js`)
+- Le dragon chinois (`creatures_long.py`) comme septième compagnon d'Académia, avec ses quatre formes
+- 25 décembre : une quatrième forme (niveau 45) pour les six autres familles : Dodécamat, Plumoon, Sternbär, Sonneléiw, Pégastral, Saisonor ; chacune apprend un mot ou une notion en évoluant
+- 25 décembre : tous les dessins 2D à poil refaits (couleurs plus chaudes, touffes nettes)
+- 25 décembre : 114 vraies phrases de lod.lu, dites par ses voix (`jeu-langues/outils/phrases_lod.json`, puis `phrases_lod.js`) : reconnaître un mot, comprendre la phrase, entendre un calcul ; une leçon « De vraies phrases » sur le chemin
+- 25 décembre : petites histoires à écouter, puis des questions (`jeu-langues/histoires.js`) : 8 pour le luxembourgeois avec les vraies phrases de lod.lu, 8 pour l'allemand, l'anglais et le chinois avec les phrases du cours
+- 25 décembre : les amis en 3D dans la leçon, à la fin et dans l'évolution (`jeu-langues/ami3d.js`, modèles d'Académia) : ils parlent, sautent de joie, cherchent ; une quatrième forme à treize chapitres ; un bouton pour revenir au dessin. Fluidité à confirmer sur une vraie tablette
+- P1. France, CP, mathématiques : 69 lignes sur 69, lues dans le PDF officiel entier
+- X1. Le contrôle dans le cahier : dix questions, un essai, une note, la correction ; avec ou sans chrono ; par partie, ou le grand contrôle
+- X2. Pour les parents : le programme officiel ligne par ligne, ce qui est réussi en jouant et ce qui est su au contrôle, sans aide
+- K1. La carte des idées (`jeu-notions`) : l'addition en 13 cases, de « réunir » à l'espace vectoriel, chacune avec un dessin à manipuler, une question, « il faut d'abord », « on la revoit plus loin ». Les textes officiels du collège et du lycée ne sont pas lus : eduscol répond 403 d'ici
+- K4. (demande de l'auteur) Physique : « La force », de pousser et tirer à la relativité générale, 13 cases ; pour toutes les cases, la compétence visée et un encadré « Pour les parents », qui réapprennent avec l'enfant
+- V1. « Essaie en vrai » : après une mission du cahier, l'enfant essaie, dit s'il avait deviné, et le parent valide dans son espace (10 points la première fois, 5 ensuite). Rien ne bouge avant son oui
+- V4. « Mes vœux » (demande de l'auteur) : plusieurs vœux à la fois, chacun avec son symbole ; le parent aide à écrire, donne les points et le jour (Noël, anniversaire). Assez de points ne suffit pas : il faut aussi que le jour soit venu
+- 26 décembre : Histoires : textes plus longs, ce qui n'est pas dit, l'ordre des causes, le sens d'un mot par la phrase
+- 26 décembre : Pixel : coordonnées négatives, rotations, images codées en binaire, agrandir et réduire
+- 26 décembre : Gardiens (nature) : kWh, eau, bilan d'une semaine, choisir avec un budget
+- 26 décembre : Gardiens, la ville en 3D (`jeu-gardiens/ville3d.js`) : elle change à chaque mission, le personnage va où l’on touche, la bulle jaune ouvre la mission, bouton 2D/3D (demande de l’auteur)
+- 26 décembre : Forêt : réseaux alimentaires, clés de détermination (arbres, animaux), âge d'un arbre, traces mesurées ; son vérificateur recalcule 400 tirages par enquête
+- Olympiades : moyennes, temps au centième, graphiques, classements
+- Maison : planning, budget, recettes à changer d'échelle, étiquettes de lavage
+- Émotions : émotions mêlées, points de vue, trouver un accord
+- Pompiers : lire un plan d'évacuation, triangle du feu, les bons numéros, premiers gestes
+- 26 décembre : Rythmes : contretemps, triolets, mesures à 3 et 6 temps
+- 26 décembre : Mélodies : intervalles, accords majeurs et mineurs, dictée de cinq notes
+- Studio : images par seconde, trajectoires, montage
+- Couleurs : codes rouge-vert-bleu, complémentaires, contrastes
+- Artistes : point de fuite, horizon, proportions, mise au carreau, ombres portées, valeurs, règle des tiers
+- Dessin : perspective, proportions, ombres
+- Ludothèque : des adversaires plus forts et des problèmes à résoudre
+- Cubes : plans à chiffres, volumes, dés à plier, cube peint, maisons avec le moins ou le plus de cubes
+- Globe : fuseaux horaires et coordonnées
+- Fusée : gravité et orbites
+- Corps : mesures et enchaînements de causes
+- Volcan : mesures et enchaînements de causes
+- Océan : mesures et enchaînements de causes
+- Dinos : mesures et frises du temps
+- Égypte : numération égyptienne, mesures de la pyramide
+- Château : plans à l'échelle, mesures et causes
+- Chantier : machines simples, leviers et poulies
+- 26 décembre : au début, on choisit son personnage, son âge (le départ) et son niveau de début (plus facile, comme mon âge, plus difficile) ; sans joueur, chaque jeu à portes n'a qu'un bouton « Jouer » qui y mène (demande de l'auteur ; robot `joueurs/outils/debut.js`)
+- Demandé par l’auteur le 26/12 : des points pour les tâches de la vraie vie et l’escalade, une boutique, « Mes comptes » pour l’enfant (joueurs/missions.js ; robot : joueurs/outils/missions.js)
+- 25 décembre : le dragon de jade, septième compagnon d'Académia : un œuf éclot dès trois amis, quatre formes (niveaux 1, 15, 30, 45), accessoires, geste d'attaque, 2D et 3D
+- 25 décembre : en 2D aussi, compagnons, Ombres et chefs redessinés avec leur poil et leurs écailles ; les noms des attaques tiennent dans leur bouton
+- 25 décembre : la vue 3D sur tablette, le héros va où l'on touche même si le doigt glisse, suit le doigt posé, et des flèches restent à l'écran
+- 25 décembre : en 3D, poils, écailles et petits gestes de vie pour toutes les créatures
+- 25 décembre : combats d'Académia, un geste animé par famille en deux forces (2D et 3D), et quatre moments tenus par l'enfant (guider, tendre, charger, sauter)
+- 25 décembre : le chinois dans L'école des langues, avec un dragon à quatre formes puis légendaire ; des évolutions pour les quatre amis

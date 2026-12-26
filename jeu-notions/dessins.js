@@ -15,6 +15,7 @@
   var PAS = 34, OX = 300, OY = 187;      // le repère des vecteurs
   function pgcd(a, b) { return b ? pgcd(b, a % b) : a; }
 
+  window.OutilsDessin = { V: V, nb: nb, par: par, txt: txt, rect: rect, ligne: ligne, fleche: fleche, mele: mele, coccinelle: coccinelle };
   window.DessinsNotions = {
     reunir: function () { return { e: { a: 3, b: 2, t: 0 }, curseurs: [['a', 'Rouges', 1, 5, 1], ['b', 'Orange', 1, 5, 1]], boutons: [['Réunir', function (e, aller) { aller('t', 1); }], ['Séparer', function (e, aller) { aller('t', 0); }]],
       vue: function (e) {
