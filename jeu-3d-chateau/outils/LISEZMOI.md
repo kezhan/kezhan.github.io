@@ -48,3 +48,28 @@ ni voix ni son, pincement à deux doigts, toucher long et tremblé, glisser, rec
 écran qui tourne, onglet caché, écran de fin.
 
 `avant-apres/` garde quelques captures d'avant et d'après le contrôle qualité.
+
+## La série difficile (`donnees9.js`)
+
+Huit missions pour la suite : le plan vu du ciel (échelles), le tour et la surface, la corde à treize nœuds, l'échelle d'assaut,
+le chantier en chiffres, tenir un siège, le trébuchet, pourquoi les châteaux changent. Elle s'ouvre par la seconde porte quand le niveau de
+l'enfant (`joueurs.js`) atteint 8,8 ou quand les huit missions de la série 7 sont réussies ; « Plus facile » et « Plus difficile »
+changent de série à tout moment, et `?age=9&m=3` y va tout droit. Une erreur ou une réussite du premier coup fait bouger le niveau de l'enfant,
+jamais dans une mission déjà réussie.
+
+Le château modélisé est à l'échelle 1 (une unité = un mètre) : 40 m entre les centres des tours, 68 m d'un bord des douves à l'autre, donjon de
+10 m de côté et 25 m de haut, chemin de ronde à 9 m. Les questions se servent de ces mesures, tracées dans la scène.
+
+    node jeu-3d-chateau/verifier.js                                # les 24 missions ; la série difficile est recalculée à part
+    node jeu-3d-chateau/outils/essai.js 9 1024 768 captures/ vite  # la série jouée au doigt, toutes les erreurs comprises
+    node outils-jeux/ages.js jeu-3d-chateau --ensemble=1           # la série ouverte selon l'enfant
+
+| Fait | Source |
+| --- | --- |
+| Château-Gaillard : bâti de 1196 à 1198, assiégé d'août ou septembre 1203 à mars 1204 (« plus de six mois ») | [Ministère de la Culture](https://www.culture.gouv.fr/regions/drac-normandie/Dossiers/ressources/chateau-gaillard-aux-andelys), [Eure](https://www.eure.gouv.fr/contenu/telechargement/6577/38235/file/09+Historique+complet+de+Ch%C3%A2teau+Gaillard.pdf) |
+| Grands trébuchets : contrepoids de 10 t et plus, pierres d'environ 100 kg, portée d'environ 200 m, 1 à 2 tirs par heure | [Musée du Génie](https://www.musee-du-genie-angers.fr/fpdb/11355528-Artillerie-m--di--vale.pdf), [Vikidia](https://fr.vikidia.org/wiki/Tr%C3%A9buchet) |
+| Corde à treize nœuds, triangle 3-4-5, Guédelon | [Futura](https://www.futura-sciences.com/sciences/questions-reponses/mathematiques-jeu-mathematique-triangle-egyptien-11345/), [académie de Rouen](https://rouen-nord.circonscription.ac-normandie.fr/IMG/pdf/2-corde_a_13_noeuds.pdf) |
+| Le canon transforme les enceintes autour de 1500 | [OpenEdition](https://books.openedition.org/edul/1512) |
+
+Simplifié, et dit comme tel dans les questions : la portée proportionnelle au contrepoids (vrai pour une machine idéale), la vitesse des maçons, la portée des
+archers (150 m, une donnée du problème). L'horizon à 3,6 × √hauteur (en km et en m) est la formule habituelle, arrondie.

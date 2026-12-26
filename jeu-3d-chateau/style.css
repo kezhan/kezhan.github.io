@@ -61,6 +61,7 @@ h2 { font-size: clamp(1.7em, 6vmin, 3.2em); font-weight: 800; line-height: 1; co
 .jauge { width: min(70vw, 22em); height: 1.1em; border-radius: 1em; background: rgba(255, 255, 255, .18); overflow: hidden; }
 .jauge i { display: block; height: 100%; width: 0; background: var(--or); border-radius: 1em; transition: width .3s; }
 .ages { display: flex; gap: 1.2em; margin-top: .6em; flex-wrap: wrap; justify-content: center; }
+@media (orientation: portrait) { html[data-palier] .ages { margin-top: 3.4em; } }      /* la place du bouton « Plus facile » que joueurs.js pose au-dessus de la porte */
 .age { display: flex; flex-direction: column; align-items: center; justify-content: center; width: min(40vw, 15em); min-height: 7em; padding: .7em 1em;
   border-radius: 1.6em; background: var(--papier); color: var(--encre); box-shadow: 0 .4em 0 #d9c7a4, 0 .9em 1.6em rgba(0, 0, 0, .35); transition: transform .12s; }
 .age b { font-size: 2.5em; line-height: 1; font-weight: 800; color: var(--rouge); }
@@ -88,6 +89,12 @@ h2 { font-size: clamp(1.7em, 6vmin, 3.2em); font-weight: 800; line-height: 1; co
 .mission:disabled { opacity: .5; cursor: default; }
 .mission:disabled img { filter: grayscale(1); }
 .mission:not(:disabled):active { transform: translateY(.2em); }
+
+/* passer d'une série à l'autre */
+.passer { display: flex; gap: .4em .8em; align-items: center; justify-content: center; flex-wrap: wrap; flex: none; order: 1; }
+#missions { order: 2; }
+.palier { display: inline-flex; align-items: center; gap: .4em; min-height: 46px; padding: .3em 1.1em; border-radius: 1.4em; background: var(--papier); color: var(--encre); font-weight: 800; font-size: 1.05em; box-shadow: 0 .22em 0 #d9c7a4; }
+.palier svg { width: 1.5em; height: 1.5em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 
 /* pendant une mission */
 #jeu { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
@@ -121,6 +128,17 @@ body.a-choix #aide { bottom: auto; top: calc(var(--haut) + 9.5em); }
 .option:disabled { cursor: default; }
 @keyframes non { 25% { transform: translateX(-.35em); } 75% { transform: translateX(.35em); } }
 @keyframes oui { 50% { transform: scale(1.08); } }
+/* la série difficile : le curseur à vérifier, les causes à ranger */
+#choix.regler { align-items: center; }
+.mesure { display: grid; grid-template-columns: auto auto 46px minmax(6em, 1fr) 46px; align-items: center; gap: .1em .7em; width: min(40em, 92vw); background: var(--papier); border-radius: 1.6em; padding: .45em 1.1em; font-weight: 700; font-size: 1.1em; box-shadow: 0 .26em 0 #d9c7a4, 0 .6em 1.2em rgba(0, 0, 0, .25); }
+.mesure output { min-width: 5.2em; text-align: center; color: var(--rouge); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mesure input { min-width: 0; width: 100%; height: 46px; margin: 0; accent-color: var(--bleu); touch-action: none; }
+.mesure .cran { width: 46px; height: 46px; border-radius: 50%; background: var(--or); font-size: 1.4em; line-height: 1; font-weight: 800; padding: 0; box-shadow: 0 .14em 0 #b9861f; }
+#choix.regler .gros { font-size: 1.2em; min-height: max(2.6em, 46px); }
+#choix.chaine .option { flex-basis: calc(50% - .5em); }
+body[data-serie="9"] #texte { font-size: 1.16em; }
+@media (orientation: landscape) { body[data-serie="9"] #choix:not(.liste) .option { flex-basis: 10.5em; } }
+.uni { white-space: nowrap; }
 #fiche { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--bas) + .9em); width: min(94vw, 36em); background: var(--papier); border-radius: 1.5em; padding: .8em 1.1em .9em; pointer-events: auto;
   display: flex; flex-direction: column; align-items: center; gap: .6em; border: .18em solid var(--vert); box-shadow: 0 .3em 0 rgba(39, 50, 74, .25), 0 .7em 1.6em rgba(0, 0, 0, .28); animation: arrive .35s; }
 #fiche.info { border-color: var(--or); }
@@ -156,6 +174,7 @@ body.a-choix #aide { bottom: auto; top: calc(var(--haut) + 9.5em); }
   #choix.travaux .option { flex-basis: calc(50% - .3em); }
   .option img { height: 4.4em; }
   #choix { gap: .5em; }
+  .mesure { grid-template-columns: 46px 1fr 46px; border-radius: 1.4em; } .mesure b { grid-column: 1 / 3; grid-row: 1; } .mesure output { grid-column: 2 / 4; grid-row: 1; text-align: right; }
 }
 @media (orientation: portrait) and (min-width: 600px) {
   #missions { grid-template-columns: repeat(4, minmax(0, 10em)); }

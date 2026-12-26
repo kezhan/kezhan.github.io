@@ -3,6 +3,7 @@
 // Une mission est une suite d'étapes ; chaque type d'étape a sa petite fonction (touche, perso, choix, pont…).
 import { M, THREE, V3, calme, creeRendu, construis, image as imageMonde, taille, posePont, poseHerse, soir, habille, brille, eteins, vise, ecran, regleQualite } from './monde.js';
 import { NOMS, GENS, VUES, MISSIONS } from './donnees.js';
+import { M9 } from './donnees9.js';
 
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -14,7 +15,7 @@ const attends = ms => new Promise(r => setTimeout(r, ms * VITE));
 // la typographie française : pas de « ! », « ? », « : » ou « ; » seul en début de ligne, guillemets collés à leur mot,
 // et le « e » des siècles en exposant (XIIe)
 const typo = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;')
-  .replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/\b([XVI]{2,})e\b/g, '$1<sup>e</sup>');
+  .replace(/(\d) (?=\d{3}(?!\d)|(?:m|cm|km|kg|t|h|min|s|litres|jours|parts|×|÷)(?![a-zé])|[=+−])/g, '$1\u00a0').replace(/([×÷]) (?=\d)/g, '$1\u00a0').replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/[^\s«(]+-(?:t-)?(?:ils?|elles?|on|tu|ce|les?|la|même|là)(?=[\s\u00a0.,;:?!)]|$)/g, '<span class="uni">$&</span>').replace(/\b([XVI]{2,})e\b/g, '$1<sup>e</sup>');
 // « Ça, c'est le donjon. » mais « Ça, ce sont les douves. »
 const cEst = (nom, debut = 'Ça') => `${debut}, ${/^les /.test(nom) ? 'ce sont' : 'c’est'} ${nom}.`;
 
@@ -335,6 +336,38 @@ function sauve() {      // une sauvegarde abîmée (autre chose qu'un objet) vau
 function faites(age) { const s = sauve(); return Array.isArray(s[age]) ? s[age].filter(i => Number.isInteger(i) && i >= 0 && i < 8) : []; }
 function note(age, i) { try { const s = sauve(), f = faites(age); if (!f.includes(i)) f.push(i); s[age] = f; localStorage.setItem('chateau-fort', JSON.stringify(s)); } catch (e) {} }
 
+// La série de l'enfant : deux portes, trois séries. La seconde porte ouvre la difficile quand le niveau (joueurs.js) le permet, ou que la série 7 est finie.
+MISSIONS[9] = M9;
+const JR = window.Joueurs, SERIES = [4, 7, 9];
+const cran = () => { try { return (JR && JR.actif() && JR.difficulte()) || 0; } catch (e) { return 0; } };
+const serieDe = p => p === 7 && (cran() >= 8.8 || faites(7).length >= MISSIONS[7].length || (cran() >= 8.2 && faites(9).length)) ? 9 : p;
+const serie = a => { etat.age = a; document.body.dataset.serie = a; };
+let faute = false;      // un seul avis par question : la première erreur, ou la réussite sans erreur ; jamais pour une mission déjà réussie
+function avis(juste) {
+  if (juste ? faute : faute || !(faute = true)) return;
+  if (etat.mi < 0 || faites(etat.age).includes(etat.mi)) return;
+  try { if (JR && JR.actif()) JR.resultat(juste); } catch (e) {}
+}
+
+// ------------------------------------------------------------------ les mesures tracées dans la scène (série difficile)
+const mesures = new THREE.Group(), encres = {};
+const encre = (c, op = 1) => encres[c + '|' + op] || (encres[c + '|' + op] = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, depthTest: false, depthWrite: false, fog: false }));
+const formes = { trait: new THREE.CylinderGeometry(1, 1, 1, 8), boite: new THREE.BoxGeometry(1, 1, 1), point: new THREE.SphereGeometry(1, 12, 8) };
+const plein = new THREE.MeshStandardMaterial({ color: 0xe9d3a0, roughness: 1 });
+const TRACE = {
+  trait(a, b, couleur, ep = .24) {
+    const p = new V3(...a), q = new V3(...b), d = q.clone().sub(p), l = d.length(); if (l < .01) return;
+    const m = new THREE.Mesh(formes.trait, encre(couleur)); m.position.copy(p).add(q).multiplyScalar(.5); m.scale.set(ep, l, ep); m.quaternion.setFromUnitVectors(new V3(0, 1, 0), d.normalize()); m.renderOrder = 4; mesures.add(m);
+  },
+  boite(a, b, couleur, op = .6) {
+    const m = new THREE.Mesh(formes.boite, op === 1 ? plein : encre(couleur, op)); m.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); m.scale.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    if (op === 1) { m.castShadow = m.receiveShadow = true; M.ombreSale = 2; } else m.renderOrder = 3; mesures.add(m);
+  },
+  point(a, r = .42) { const m = new THREE.Mesh(formes.point, encre(0x27324a)); m.position.set(...a); m.scale.setScalar(r); m.renderOrder = 5; mesures.add(m); },
+  etq(txt, a) { etiquette(typo(txt), new V3(...a)); placeEtiquettes(); },
+  vide() { mesures.clear(); M.ombreSale = 2; for (const { e } of etiquettes) e.remove(); etiquettes.length = 0; }
+};
+
 // ------------------------------------------------------------------ remettre le monde en ordre
 const CHANTIER = {
   murs: ['rempart', 'tour_so', 'tour_ne', 'tour_no', 'tourjeu_0', 'tourjeu_1', 'tourjeu_2', 'chatelet', 'donjon'],
@@ -352,7 +385,7 @@ function remetMonde() {
   posePont(0); poseHerse(1); soir(0); M.fumee.visible = true;
   for (const id in persos) { gens.remove(persos[id]); delete persos[id]; }
   while (choses.children.length) choses.remove(choses.children[0]);
-  flottant = null; marqueur.visible = false; eteins();
+  flottant = null; marqueur.visible = false; eteins(); mesures.clear();
   for (const { e } of etiquettes) e.remove();
   etiquettes.length = 0;
   M.scene.fog.near = 190; M.scene.fog.far = 760;
@@ -472,7 +505,7 @@ function montreZones(zones) {
     }
   }
 }
-function erreur(txt) { etat.fautes++; Son.oups(); aide(txt); }
+function erreur(txt) { avis(false); etat.fautes++; Son.oups(); aide(txt); }
 function indiceApres(f, delai = 13000) {       // les petits reçoivent un coup de pouce s'ils cherchent longtemps
   etat.indice = f;
   clearTimeout(etat.minuteur);
@@ -649,6 +682,29 @@ const ETAPES = {
       }, 'liste travaux');
     });
   },
+  regle(E) {       // la série difficile : régler une mesure, la voir dans la scène, puis la vérifier
+    return new Promise(fin => {
+      const c = $('choix'); c.className = 'regler'; c.hidden = false; document.body.classList.add('a-choix');
+      c.innerHTML = `<div class="mesure"><b>${typo(E.nom)}</b><output></output><button type="button" class="cran" data-cran="-1" aria-label="Un peu moins">−</button><input type="range" aria-label="${E.nom}" min="${E.min}" max="${E.max}" step="${E.pas}"><button type="button" class="cran" data-cran="1" aria-label="Un peu plus">+</button></div><button type="button" class="gros verifier">Vérifier</button>`;
+      const r = c.querySelector('input'), s = c.querySelector('output'), v = () => Math.round(+r.value * 10) / 10; r.value = E.val;
+      const maj = () => { s.innerHTML = typo(E.dit(v())); r.setAttribute('aria-valuetext', s.textContent); TRACE.vide(); E.bouge(v(), TRACE); };
+      r.oninput = () => { cacheAide(); maj(); };
+      c.querySelectorAll('.cran').forEach(b => { b.onclick = () => { r.value = v() + E.pas * b.dataset.cran; Son.pret(); Son.toc(); r.oninput(); }; });
+      c.querySelector('.verifier').onclick = () => { Son.pret(); const n = v(); if (n === E.bon) { c.querySelectorAll('button, input').forEach(x => { x.disabled = true; }); fin(); } else erreur((n < E.bon ? E.moins : E.plus)(n)); };
+      maj();
+    });
+  },
+  chaine(E) {      // des causes et des conséquences à remettre dans l'ordre
+    return new Promise(fin => {
+      let n = 0;
+      options(E.cartes.map(c => ({ txt: c.txt, place: c.rang, rang: true })), (c, b) => {
+        if (b.disabled) return;
+        if (c.place !== n) { b.classList.remove('non'); void b.offsetWidth; b.classList.add('non'); setTimeout(() => b.classList.remove('non'), 700); erreur(E.aides[n]); return; }
+        n++; cacheAide(); Son.toc(); b.classList.add('oui'); b.disabled = true; b.querySelector('.rang').textContent = n;
+        if (n === E.cartes.length) fin();
+      }, 'liste travaux chaine');
+    });
+  },
   frise(E) {
     return new Promise(fin => {
       let n = 0, occupe = false, fautes = 0;
@@ -777,6 +833,7 @@ function accueil() {
   etat.jeton++; etat.geste = null; finIndice(); tais();
   if (fiche.annule) fiche.annule();
   cacheAide(); videChoix(); $('fiche').hidden = true;
+  document.querySelector('.age[data-age="7"] span').textContent = serieDe(7) === 9 ? 'Je mesure, je calcule, j’explique' : 'Je lis, je bâtis, je défends';
   installe({ vue: 'accueil' });
   montre('accueil');
 }
@@ -791,7 +848,7 @@ function plan() {
   cacheAide(); videChoix(); $('fiche').hidden = true;
   if (etat.ecran !== 'accueil' && etat.ecran !== 'plan') installe({ vue: 'accueil' });
   const age = etat.age, f = faites(age), liste = MISSIONS[age], c = $('missions');
-  $('planTitre').textContent = age === 4 ? 'Les missions des 4 ans' : 'Les missions des 7 ans';
+  document.querySelector('.plusFacile').hidden = age === 4; document.querySelector('.plusDifficile').hidden = age === 9;
   c.innerHTML = '';
   const vides = [];
   const suivante = liste.findIndex((_, i) => !f.includes(i));
@@ -830,7 +887,7 @@ async function joue(i) {
   reussi(i);
 }
 async function etape(E, j) {
-  cacheAide(); videChoix(); etat.type = E.t;
+  cacheAide(); videChoix(); etat.type = E.t; faute = false; TRACE.vide(); mesures.visible = true;
   if (E.decor) {
     if ('herse' in E.decor && E.decor.herse !== M.herse) { const a = M.herse; Son.chaine(); anime(.6, k => poseHerse(a + (E.decor.herse - a) * k)); }
     if ('pont' in E.decor && E.decor.pont !== M.pont) { const a = M.pont; anime(.8, k => posePont(a + (E.decor.pont - a) * k)); }
@@ -845,10 +902,13 @@ async function etape(E, j) {
     img = imageDe(['@' + E.montre]);
   }
   if (E.t === 'range') img = imageDe(['#' + E.objet]);
+  if (E.dessine) E.dessine(TRACE);
   if (E.t !== 'info') consigne(E.dis, img); else consigne(MISSIONS[etat.age][etat.mi].titre, null, false);
   await ETAPES[E.t](E);
   if (j !== etat.jeton) return;
   finIndice();
+  if (E.t !== 'info' && E.t !== 'fin4') avis(true);
+  if (E.resout) { TRACE.vide(); E.resout(TRACE); }
   if (E.apresOk) effet(E.apresOk);
   if (E.fait) { Son.oui(); await fait(E.fait); }
   if (j !== etat.jeton) return;
@@ -859,7 +919,7 @@ function reussi(i) {
   note(age, i);
   let adresse = '';
   // un paquet de cartes pour l'album, une seule fois par mission (le jeu marche aussi sans cartes/paquet.js)
-  try { if (!deja && window.Paquet) adresse = window.Paquet.donner(String(age), 'chateau-fort-' + age + '-mission-' + (i + 1)) || ''; } catch (e) {}
+  try { if (!deja && window.Paquet) adresse = window.Paquet.donner(age === 4 ? '4' : '7', 'chateau-fort-' + age + '-mission-' + (i + 1)) || ''; } catch (e) {}
   const tout = liste.every((_, k) => faites(age).includes(k));
   const reste = liste.findIndex((_, k) => !faites(age).includes(k));
   $('finSur').innerHTML = typo(`Mission ${i + 1} réussie !`);
@@ -901,7 +961,7 @@ function branche() {
       if (!tire && glisse > JEU) tire = true;
       if (tire) {
         toile.classList.add('tire');
-        vue.b.az -= dx * .0062; vue.b.el = borne(vue.b.el + dy * .005, .07, 1.3);
+        vue.b.az -= dx * .0062; vue.b.el = borne(vue.b.el + dy * .005, .07, 1.5);
         vue.az = vue.b.az; vue.el = vue.b.el;
       }
     } else if (doigts.size === 2) {
@@ -919,7 +979,8 @@ function branche() {
   toile.addEventListener('wheel', e => { e.preventDefault(); vue.b.dist = borne(vue.b.dist * Math.exp(e.deltaY * .0012), vue.base * .45, vue.base * 1.7); vue.touche = performance.now(); }, { passive: false });
   toile.addEventListener('contextmenu', e => e.preventDefault());
 
-  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { Son.pret(); Son.toc(); etat.age = +b.dataset.age; ouvre(plan); }));
+  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { Son.pret(); Son.toc(); serie(serieDe(+b.dataset.age)); ouvre(plan); }));
+  for (const [s, n] of [['.plusFacile', -1], ['.plusDifficile', 1]]) document.querySelector(s).addEventListener('click', () => { Son.toc(); serie(SERIES[borne(SERIES.indexOf(etat.age) + n, 0, 2)]); plan(); $('plan').scrollTop = 0; });
   $('changerAge').addEventListener('click', () => { Son.toc(); accueil(); });
   $('versPlan').addEventListener('click', () => { Son.toc(); plan(); });
   $('finPlan').addEventListener('click', () => { Son.toc(); plan(); });
@@ -975,7 +1036,7 @@ async function demarre() {
   creeRendu($('toile')); taille();
   const jauge = k => { $('jauge').style.width = Math.round(k * 100) + '%'; };
   await construis(k => jauge(k));
-  M.scene.add(gens, choses, histoire); histoire.visible = false;
+  M.scene.add(gens, choses, histoire, mesures); histoire.visible = false;
   fabriqueEtincelles(); fabriqueMarqueur();
   M.surImage.push(animePersos);
   M.rendu.compile(M.scene, M.cam);
@@ -998,7 +1059,7 @@ async function demarre() {
   branche();
   if (Q.has('test')) window.chateauTest = outilsEssai();
   const age = +Q.get('age'), mi = +Q.get('m');
-  if (age === 4 || age === 7) { etat.age = age; installe({ vue: 'accueil' }); ouvre(() => { if (mi >= 1 && mi <= 8) joue(mi - 1); else plan(); }); }
+  if (SERIES.includes(age)) { serie(age); installe({ vue: 'accueil' }); ouvre(() => { if (mi >= 1 && mi <= 8) joue(mi - 1); else plan(); }); }
   else accueil();
   reprise();
 }

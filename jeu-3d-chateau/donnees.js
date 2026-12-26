@@ -1,4 +1,4 @@
-// Le château fort — ce qu'on y apprend : les noms, les vues, et les seize missions (huit par âge).
+// Le château fort — ce qu'on y apprend : les noms, les vues, et les vingt-quatre missions (huit par série ; la difficile est dans donnees9.js).
 // Tous les faits ont été relus un par un ; les idées reçues (huile bouillante, armures trop lourdes, couronne du
 // seigneur…) sont écartées ou expliquées.
 // Une mission est une suite d'étapes. Types d'étape :
