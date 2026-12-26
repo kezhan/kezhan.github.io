@@ -66,6 +66,8 @@ window.ILE_DES_JEUX = {
      texte: "Le salut, les positions, les coups et les blocages, pas à pas avec son personnage en 3D, puis un premier kata."},
     {dossier: 'jeu-danse', titre: "Le studio de danse", quartier: 'musique',
      texte: "Sentir le temps, les positions, dix pas montrés lentement en 3D puis en musique, et sa danse à soi."},
+    {dossier: 'jeu-spectacle', titre: "Le carnet de spectacles", quartier: 'musique',
+     texte: "Revivre un spectacle : Casse-Noisette en huit scènes à toucher, des questions, et sa propre critique à écrire."},
     {dossier: 'jeu-aeroport', titre: "L'aéroport des petits pilotes", quartier: 'sciences', lieu: 'aeroport',
      texte: "Avec Pilou le manchot pilote, découvrir l'air, les ailes, la montgolfière et la tour de contrôle."},
     {dossier: 'jeu-notions', titre: "La carte des idées", quartier: 'nombres',

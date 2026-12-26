@@ -172,7 +172,7 @@
       g('ensemble', 'Vivre ensemble', 'jeu-emotions jeu-route jeu-maison jeu-metiers jeu-pompiers'),
       g('arts', 'Dessiner et regarder des œuvres', 'jeu-dessin jeu-artistes jeu-studio') ] },
     { id: 'musique', nom: 'Musique', mesure: false, notions: [
-      g('ecouter', 'Écouter la musique et en parler', 'jeu-orchestre jeu-melodies', { F: [12, 'cycle 3', 'fm', 'dire et défendre son avis sur une musique'] }),
+      g('ecouter', 'Écouter la musique et en parler', 'jeu-orchestre jeu-melodies jeu-spectacle', { F: [12, 'cycle 3', 'fm', 'dire et défendre son avis sur une musique'] }),
       g('rythme', 'Le rythme et les notes', 'jeu-rythmes jeu-solfege partitions jeu-danse') ] }
   ];
 

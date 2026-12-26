@@ -732,6 +732,13 @@ Avant cette date, les sites officiels étaient fermés à nos essais et les sour
 - France, mathématiques du cycle 2 (BO n° 41 du 31 octobre 2024, annexe 4), partie CP : toutes les lignes « Objectifs d'apprentissage », soit 69, sont dans `jeu-programme/programmes/fr-cp-maths.js`. Les questions suivent la colonne « Exemples de réussite ». Limites : la règle et le compas se manipulent mieux sur du vrai papier, soupeser un objet ne se fait pas à l'écran ; l'essai « en vrai » de la ligne prend le relais.
 - Téléchargés, pas encore découpés : mathématiques des cycles 1 et 3, français des cycles 2 et 3, BO n° 22 et n° 24 de 2026, plan d'études luxembourgeois 2026, National Curriculum anglais (primaire).
 
+## Casse-Noisette (jeu-spectacle), vérifié le 26 décembre 2026
+- L'histoire du ballet, la pantoufle, le prince, les fins qui changent : https://www.bostonballet.org/stories/the-nutcracker-synopsis/ ; https://www.mariinsky.ru/en/playbill/without/shelkun1 ; https://www.pbs.org/wnet/gperf/the-nutcracker-from-the-royal-ballet-synopsis/108 . Les noms Clara, Marie, Macha : https://fr-academic.com/dic.nsf/frwiki/296008
+- Création (18 décembre 1892, Mariinsky, avec « Iolanta », accueil partagé), célesta découvert à Paris en 1891, « gouttes d'une fontaine » : https://en.wikipedia.org/wiki/The_Nutcracker ; https://en.wikipedia.org/wiki/Celesta ; https://pad.philharmoniedeparis.fr/0796242-casse-noisette-de-piotr-ilitch-tchaikovski.aspx . Une source écrit le 17 décembre : le jeu dit seulement « décembre 1892 ».
+- Le conte de 1816, les sept têtes, Pirlipat, la noix Krakatuk, la version de Dumas (1844 ; une source dit 1845) : https://en.wikipedia.org/wiki/The_Nutcracker_and_the_Mouse_King
+- Les danses du deuxième acte : https://petipasociety.com/the-nutcracker/
+- Dessins et petits airs : à nous. La musique de Tchaïkovski n'est pas jouée (aucune partition n'a pu être vérifiée). Lus par extraits de recherche.
+
 ## La danse (jeu-danse), vérifié le 26 décembre 2026
 - Les cinq positions des pieds (Pierre Beauchamp, maître de ballet de Louis XIV), les bras : https://www.cours-de-danse.com/les-5-positions-de-la-danse-classique ; https://danseclassique.info/positions ; http://ecole-d-art-choregraphique.fr/positions.php . Les numéros des bras varient d'une école à l'autre : c'est dit dans le jeu.
 - Demi-plié, tendu, dégagé, relevé, sauté : https://fr.wikipedia.org/wiki/Vocabulaire_de_la_danse_classique . La marche, le pas de côté, la vague et le tour en huit pas sont des gestes simples à nous.
