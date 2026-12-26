@@ -74,7 +74,7 @@ main { flex: 1; min-height: 0; position: relative; }
 
 /* ---------- Accueil ---------- */
 #accueil { align-items: center; padding: clamp(4px, 2vh, 22px) var(--marge) 0; }
-.enseigne { width: min(100%, 720px); padding: clamp(14px, 2.6vmin, 26px) clamp(16px, 3vmin, 34px) clamp(16px, 3vmin, 30px); background: var(--papier); border: 4px solid var(--encre); border-radius: 28px; box-shadow: 0 8px 0 var(--encre); text-align: center; animation: arrive .6s cubic-bezier(.3, 1.4, .5, 1) both; }
+.enseigne { width: min(100%, 720px); padding: clamp(14px, 2.6vmin, 26px) clamp(16px, 3vmin, 34px) clamp(16px, 3vmin, 30px); background: var(--papier); border: 4px solid var(--encre); border-radius: 28px; box-shadow: 0 8px 0 var(--encre); text-align: center; }
 @keyframes arrive { from { transform: translateY(-30px) scale(.94); opacity: 0; } }
 .sur-titre { display: inline-block; padding: 2px 14px; border-radius: 99px; background: var(--encre); color: var(--papier); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
 h1 { font-size: clamp(2rem, 7.4vmin, 4rem); line-height: .98; font-weight: 800; margin: .18em 0 .14em; letter-spacing: -.01em; }
@@ -337,7 +337,7 @@ table.doc { border-collapse: separate; border-spacing: 0; padding: 0; overflow: 
 
 /* ---------- La ville en 3D ---------- */
 #ville3d { position: absolute; inset: 0; width: 100%; height: 100%; display: none; } .en3d #ville3d { display: block; } .en3d #ville { display: none; }
-.en3d #ville3d { animation: vient .7s ease both; } @keyframes vient { from { opacity: 0; } }
+
 .en3d #carte { touch-action: none; cursor: grab; } .en3d #carte > * { cursor: auto; } #btn-vue { padding: 0 12px; justify-content: center; }
 .en3d .jauge-barre + .ecoute { margin: 0; }
 @media (min-width: 760px) and (min-aspect-ratio: 1/1) { .en3d .tete-carte { position: absolute; top: calc(6px - var(--barre)); left: 50%; translate: -50% 0; z-index: 6; flex-wrap: nowrap; width: max-content; } .en3d #jauge { flex-direction: row; gap: 12px; margin: 0; padding: 3px 14px; min-height: 46px; max-width: none; } .en3d #jauge b { font-size: 1rem; white-space: nowrap; } .en3d #jauge .jauge-barre i { width: 12px; } .en3d #jauge .ecoute { width: 44px; height: 44px; margin: -3px -8px -3px 0; box-shadow: none; } }
@@ -345,3 +345,4 @@ table.doc { border-collapse: separate; border-spacing: 0; padding: 0; overflow: 
 @media (min-width: 760px) and (max-width: 999px) and (min-aspect-ratio: 1/1) { .en3d #jauge b { display: none; } }
 .en3d .annonce { top: auto; bottom: calc(var(--bande) + 16px); }
 @media (min-width: 760px) and (max-width: 1179px) and (min-aspect-ratio: 1/1) { .en3d .tete-carte { left: 244px; translate: none; } }
+body.en3d[data-ecran="accueil"] #ville-cadre { top: 0; } #app { z-index: 1; }
