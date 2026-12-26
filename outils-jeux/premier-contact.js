@@ -57,30 +57,23 @@ var ilePrete = function (p) { return p.waitForFunction(function () { return wind
 async function parcours(b, l, h) {
   var t = l + 'x' + h, ok = essayeur(t), c = await contexte(b, l, h), p = await c.newPage();
   // le parent : le sommaire à l'âge choisi → un jeu, en un toucher
-  await p.goto(U + '/jeux/'); await p.waitForSelector('.debut li a');
-  ok(await p.isHidden('.ages') && await p.locator('.debut li').count() === 4, 'sommaire : quatre jeux pour commencer, sans choix entre deux âges');
-  await p.locator('.debut a.jeu').first().tap(); await p.waitForURL(/\/joueurs\/\?jeu=jeu-/); ok(true, 'premier jeu touché : on demande d’abord qui joue');
-  await p.fill('#nom', 'Essai'); await p.tap('#annees [data-age="8"]'); await p.tap('#valider'); await p.waitForURL(/\/jeu-[^/]+\/$/); ok(true, 'puis le jeu demandé s’ouvre');
-  await p.goto(U + '/jeux/'); await p.waitForSelector('.debut li a');
-  await regarder(ok, p, 'sommaire', t);
-  var premier = p.locator('.debut a.jeu').first(), titre = await premier.locator('b').textContent();
-  await p.locator('.debut .ecoute').first().tap();
-  ok((await p.evaluate(function () { return __dit.join(' '); })).indexOf(titre) === 0 && /\/jeux\//.test(p.url()), 'le haut-parleur dit « ' + titre + ' » sans ouvrir le jeu');
-  await premier.tap(); await p.waitForURL(/\/jeu-[^/]+\//);
-  await p.tap('a[href^="../jeux/"]'); await p.waitForURL(/\/jeux\//); await p.waitForSelector('.debut li');
-  ok(await p.evaluate(function () { return scrollY; }) < 5 && await p.evaluate(function () { return JSON.parse(localStorage.getItem('jeux-age')); }) === 7, 'retour du jeu de départ : en haut, au niveau du joueur');
-  // la recherche et le tri
+  await p.goto(U + '/jeux/'); await p.waitForSelector('#ilots li:nth-child(10)');
+  ok(await p.locator('#ilots button').count() === 10 && /qui es-tu/.test(await p.textContent('#bonjour')), 'accueil : dix îles, et l’on demande d’abord qui joue');
+  await p.tap('#choisirMoi'); await p.waitForURL(/\/joueurs\//); await p.fill('#nom', 'Essai'); await p.tap('#annees [data-age="8"]'); await p.tap('#valider'); await p.waitForTimeout(400);
+  await p.goto(U + '/jeux/'); await p.waitForSelector('#ilots li:nth-child(10)'); ok(/Bonjour Essai/.test(await p.textContent('#bonjour')) && await p.locator('#propose a').count() === 2, 'accueil : le héros salue le joueur et propose un début et l’aventure');
+  await regarder(ok, p, 'accueil', t);
+  // une île, sa voix, un jeu, et retour sur la même maquette
+  await p.tap('[data-ile="village"]'); await p.waitForSelector('#ilot:not([hidden])'); await regarder(ok, p, 'ile-village', t); var m = p.locator('#ilotJeux [data-jeu="jeu-metiers"]'), titre = await m.locator('b').textContent();
+  await p.locator('#ilotJeux li', { has: p.locator('[data-jeu="jeu-metiers"]') }).locator('.ecoute').tap(); ok((await p.evaluate(function () { return __dit.join(' '); })).indexOf(titre) >= 0 && /\/jeux\//.test(p.url()), 'le haut-parleur dit « ' + titre + ' » sans ouvrir le jeu');
+  await m.tap(); await p.waitForURL(/jeu-metiers/); await p.tap('a[href^="../jeux/"]'); await p.waitForURL(/\/jeux\//); await p.waitForSelector('#ilot:not([hidden])'); await p.waitForTimeout(300);
+  ok(await m.evaluate(function (a) { var r = a.getBoundingClientRect(); return r.top > -r.height / 2 && r.bottom < innerHeight + r.height / 2 && document.activeElement === a; }), 'retour d’un jeu : son île se rouvre, sur sa maquette');
+  await p.tap('#ilot .retour'); ok(await p.isHidden('#ilot') && /continue/.test(await p.textContent('#bonjour')) && await p.locator('#propose a').first().getAttribute('data-jeu') === 'jeu-metiers', 'puis les îles : le héros propose de continuer ce jeu');
+  await p.tap('[data-ile="musique"]'); await p.waitForSelector('#ilot:not([hidden])'); await p.goBack(); await p.waitForSelector('#ilot', { state: 'hidden' }); ok(true, 'le bouton « retour » de la tablette ferme l’île');
+  // la recherche
+  await p.tap('#chercher'); await p.waitForSelector('#tous:not([hidden])'); ok(await visibles(p) > 85, 'tous les jeux : ' + await visibles(p)); await regarder(ok, p, 'recherche', t);
   await p.fill('.cherche input', 'Épicerie'); ok(await visibles(p) === 1, 'chercher « Épicerie » : ' + await p.locator('.trouve').textContent());
   await p.fill('.cherche input', 'flocons'); ok(await visibles(p) >= 1, 'chercher « flocons » trouve aussi les jeux de Noël');
-  await p.fill('.cherche input', 'zzz'); ok(await visibles(p) === 0 && /Aucun/.test(await p.locator('.trouve').textContent()), 'rien de trouvé : la page le dit');
-  await p.locator('.tri button', { hasText: 'Musique' }).tap();
-  ok(await visibles(p) >= 3 && await p.inputValue('.cherche input') === '', 'le thème Musique efface la recherche et montre ' + await visibles(p) + ' jeux');
-  await p.locator('.tri button', { hasText: 'Tous les jeux' }).tap();
-  // un jeu au milieu de la liste, et retour sur sa tuile
-  var tuile = p.locator('#liste a[href="../jeu-metiers/"]');
-  await tuile.scrollIntoViewIfNeeded(); await tuile.tap(); await p.waitForURL(/jeu-metiers/);
-  await p.tap('a[href^="../jeux/"]'); await p.waitForURL(/\/jeux\//); await p.waitForSelector('.debut li'); await p.waitForTimeout(300);
-  ok(await tuile.evaluate(function (a) { var r = a.getBoundingClientRect(); return r.top > -r.height / 2 && r.bottom < innerHeight + r.height / 2; }), 'retour d’un jeu de la liste : sa tuile est à l’écran');
+  await p.fill('.cherche input', 'zzz'); ok(await visibles(p) === 0 && /Aucun/.test(await p.locator('.trouve').textContent()), 'rien de trouvé : la page le dit'); await p.tap('#tous .retour');
   await p.goto(U + '/jeux/noel.html'); await regarder(ok, p, 'noel', t);
   // l'île : un lieu, sa voix, le jeu, et retour au même endroit
   await p.goto(U + '/ile-des-jeux/'); await ilePrete(p);
@@ -136,7 +129,7 @@ var pleine = function () { Storage.prototype.setItem = function () { throw new D
 function abimee(v) { return 'if (location.protocol !== "about:") { ' + JSON.stringify(CLES) + '.forEach(function (k) { localStorage.setItem(k, ' + JSON.stringify(v) + '); }); sessionStorage.setItem("jeux-venu-de", ' + JSON.stringify(v) + '); sessionStorage.setItem("ile-des-jeux:lieu", ' + JSON.stringify(v) + '); }'; }
 async function memoire(b, nom, avant) {
   var ok = essayeur('mémoire ' + nom), c = await contexte(b, 390, 844, avant), p = await c.newPage();
-  await p.goto(U + '/jeux/'); ok(await visibles(p) > 70 && await p.locator('.debut li').count() === 4, 'le sommaire montre ses jeux');
+  await p.goto(U + '/jeux/'); ok(await p.locator('#ilots button').count() === 10 && await p.locator('#propose a').count() >= 2, 'l’accueil montre ses îles');
   await p.goto(U + '/cartes/');
   for (var k = 0; k < 4 && await p.locator('.paquet').count(); k++) await p.tap('.paquet button.gros');
   ok(!(await p.locator('.paquet').count()) && await p.locator('.classeur .carte').count() > 0, 'les paquets s’ouvrent, se referment, et l’album se montre');

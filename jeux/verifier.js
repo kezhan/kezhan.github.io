@@ -1,0 +1,6 @@
+// node jeux/verifier.js : chaque jeu est sur une île et une seule, avec sa maquette ; chaque îlot montre cinq lieux et a son image.
+'use strict';
+const fs = require('fs'), path = require('path'), M = require('./monde.js'); global.window = {}; require('../ile-des-jeux/jeux.js'); let n = 0, ko = 0; const ok = (v, t) => { n++; if (!v) { ko++; console.log('✗ ' + t); } }, la = f => fs.existsSync(path.join(__dirname, f)), T = window.ILE_DES_JEUX.jeux.map(j => j.dossier), A = [].concat(...M.ilots.map(x => x.jeux), M.noel);
+T.forEach(d => { if (d !== 'academia') ok(A.filter(x => x === d).length === 1, d + ' : sur ' + A.filter(x => x === d).length + ' île(s)'); }); A.forEach(d => ok(T.includes(d), d + ' : inconnu de ile-des-jeux/jeux.js'));
+M.ilots.forEach(x => { ok(x.montre.length === 5 && x.jeux.length > 4 && x.jeux.length < 12 && x.nom && la('monde/ilot-' + x.id + '.webp'), 'îlot ' + x.id); x.jeux.forEach(d => ok(la('monde/' + d + '.webp'), d + ' : pas de maquette (node jeux/outils/maquettes.js ' + d + ')')); }); ok(la('monde/academia.webp'), 'maquette d’Académia');
+fs.readdirSync(path.join(__dirname, 'monde')).forEach(f => ok(A.includes(f.replace('.webp', '')) || /^(ilot-|academia)/.test(f), 'image sans jeu : ' + f)); console.log(n + ' contrôles, ' + ko + ' échec(s).'); process.exit(ko ? 1 : 0);

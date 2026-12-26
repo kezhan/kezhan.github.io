@@ -27,7 +27,7 @@ function estrade() {
   e = { c, r, s, cam }; let x0 = null, a0 = 0, bouge = 0;
   c.addEventListener('pointerdown', v => { x0 = v.clientX; a0 = vise; bouge = 0; }); addEventListener('pointermove', v => { if (x0 === null) return; bouge = Math.max(bouge, Math.abs(v.clientX - x0)); vise = a0 + (v.clientX - x0) * 0.012; }); ['pointerup', 'pointercancel'].forEach(n => addEventListener(n, () => { x0 = null; }));
   c.addEventListener('click', v => { if (bouge > 8) v.stopPropagation(); });                                             // tourner n'est pas toucher
-  [['tourneG', -0.8], ['tourneD', 0.8]].forEach(([id, d]) => { const b = document.getElementById(id); b.hidden = false; b.onclick = () => { vise += d; }; });
+  [['tourneG', -0.8], ['tourneD', 0.8]].forEach(([id, d]) => { const b = document.getElementById(id); if (!b) return; b.hidden = false; b.onclick = () => { vise += d; }; });
   new ResizeObserver(taille).observe(c); new IntersectionObserver(l => { vu = l[0].isIntersecting; if (vu) lancer(); }).observe(c); document.addEventListener('visibilitychange', () => { if (!document.hidden) lancer(); });
 }
 function taille() { const w = e.c.clientWidth, h = e.c.clientHeight; if (!w || !h) return; e.r.setSize(w, h, false); e.cam.aspect = w / h; cadrer(); }

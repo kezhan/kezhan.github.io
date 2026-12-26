@@ -14,6 +14,17 @@ Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. U
 - [P3](tickets/P3.md) Cahier : maths du CE2
 - [P6](tickets/P6.md) Choisir le pays et la classe
 
+## Les grands schémas : du plus simple au plus savant, une matière à la fois
+- [K8](tickets/K8.md) Les grands schémas : la page d’entrée
+- [K9](tickets/K9.md) Grand schéma : statistique et hasard
+- [K10](tickets/K10.md) Grand schéma : physique
+- [K11](tickets/K11.md) Grand schéma : chimie
+- [K12](tickets/K12.md) Grand schéma : le vivant
+- [K13](tickets/K13.md) Grand schéma : littérature
+- [K14](tickets/K14.md) Grand schéma : philosophie
+- [K15](tickets/K15.md) Grand schéma : histoire
+- [K16](tickets/K16.md) Grands schémas : musique et arts
+
 ## L’école : le programme officiel
 - [P4](tickets/P4.md) Cahier : maternelle, CM1, CM2
 - [K7](tickets/K7.md) Le fil des programmes : les notions suivantes
@@ -60,6 +71,7 @@ Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. U
 - [D1](tickets/D1.md) Petits films d’explication
 - [D2](tickets/D2.md) L’école des langues sur l’île
 - [D3](tickets/D3.md) Retirer « 4 ans » et « 7 ans » des descriptions
+- [D4](tickets/D4.md) L'essai du premier contact, partie cartes
 - [E1](tickets/E1.md) La police dans le site
 - [E2](tickets/E2.md) Jouer sans connexion
 - [E3](tickets/E3.md) La voix du système

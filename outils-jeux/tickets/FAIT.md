@@ -72,3 +72,4 @@ Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
 - K7, première partie. (demande de l'auteur) Une idée au fil des années : fractions, addition, multiplication, de la grande section à la 6e, avec la France, l'Angleterre et le Luxembourg côte à côte (54 citations)
 - P2, première partie. Cahier du CE1 : les nombres jusqu'à mille, 15 lignes, et le choix CP / CE1
 - (demande de l'auteur) Le K de « K-espace vectoriel » dans le grand schéma : la même flèche étirée avec quatre corps
+- (demande de l'auteur) L'accueil refait : un monde de dix îles (jeux/monde.js, maquettes tirées de l'île en 3D par jeux/outils/maquettes.js), le héros en 3D qui propose une suite, la recherche à part. Un nouveau jeu : l'ajouter dans jeux/monde.js puis lancer maquettes.js. Contrôles : jeux/verifier.js, outils-jeux/premier-contact.js
