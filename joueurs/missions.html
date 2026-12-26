@@ -27,7 +27,7 @@
   </section>
   <section id="voeux" hidden>
     <p class="phraseVoeux" id="phraseVoeux"></p>
-    <div class="listeVoeux" id="listeVoeux"></div>
+    <div id="listeVoeux"></div>
     <button type="button" class="fort" id="unVoeu">Faire un vœu</button>
     <div class="carte" id="nouveau" hidden>
       <h2>Qu’est-ce que tu voudrais&nbsp;?</h2>
@@ -36,7 +36,7 @@
         <label for="texteVoeu">Écris ton vœu, ou demande à un grand de t’aider</label><input id="texteVoeu" maxlength="50" autocomplete="off">
         <div class="rang idees" id="idees"></div>
         <h3>Son symbole</h3><div class="symboles" id="symboles" role="group" aria-label="Le symbole du vœu"></div>
-        <h3>Pour quand&nbsp;?</h3><div class="rang quand" id="quand"><button type="button" data-o="">Dès que j’ai assez de points</button><button type="button" data-o="noel">Pour Noël</button><button type="button" data-o="anniversaire">Pour mon anniversaire</button></div>
+        <h3>Pour quand&nbsp;?</h3><div class="rang quand" id="quand"><button type="button" data-o="">Dès que j’ai assez de points</button><button type="button" data-o="noel">Pour Noël</button><button type="button" data-o="anniversaire">Pour mon anniversaire</button><button type="button" data-o="jour">Un autre jour</button><input type="date" id="autreJour" aria-label="Quel jour" hidden></div>
         <div class="rang valide"><button class="fort">C’est mon vœu</button><button type="button" id="pasDeVoeu">Fermer</button></div>
       </form>
     </div>

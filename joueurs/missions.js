@@ -134,14 +134,20 @@
   var SYMBOLES = ['cadeau', 'sapin', 'anniversaire', 'etoile', 'coeur', 'livre', 'voiture', 'cubes', 'dino', 'doudou', 'poupee', 'puzzle', 'ballon', 'baskets', 'velo', 'grimpeur', 'piscine', 'sacDos', 'tour', 'ecran', 'peinture', 'musique', 'flute', 'crayons', 'marmite', 'glace', 'bonbons', 'chat', 'fleur', 'soleil'];
   // combien de nuits jusqu'à ce jour : 0 aujourd'hui, négatif s'il est passé, null si ce n'est pas une date
   function dodos(s) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s || ''); if (!m) return null; var d = new Date(+m[1], m[2] - 1, +m[3]), a = new Date(); if (d.getDate() !== +m[3]) return null; return Math.round((d - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5); }
+  function demain() { var d = new Date(); d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); return d.getFullYear() + '-' + String(d.getMonth() + 101).slice(1) + '-' + String(d.getDate() + 100).slice(1); }
   function noel() { var a = new Date(); return a.getFullYear() + (a.getMonth() === 11 && a.getDate() > 25 ? 1 : 0) + '-12-25'; }
-  function voeu(id, nom, g, d, o) {      // l'enfant forme un vœu : il n'a pas encore de prix, c'est un parent qui le donne
+  function voeu(id, nom, g, d, o, jour) {      // l'enfant forme un vœu : il n'a pas encore de prix, c'est un parent qui le donne
     nom = String(nom || '').replace(/\s+/g, ' ').trim().slice(0, 50); var e = etat(id); if (!J.un(id) || !nom || g !== 'avoir' && g !== 'faire' || e.perso.filter(function (x) { return x.g && !x.fait; }).length >= VOEUX_MAX) return null;
-    var i = 'v' + Date.now().toString(36), k = 0; while (e.perso.some(function (x) { return x.i === i; })) i = 'v' + Date.now().toString(36) + (++k); e.perso.push({ i: i, n: nom, f: 'boutique', g: g, d: d || 'cadeau', p: 0, o: o || '', jour: o === 'noel' ? noel() : '' }); e.voeux.push(i); return garder(id, e) ? i : null;
+    var i = 'v' + Date.now().toString(36), k = 0; while (e.perso.some(function (x) { return x.i === i; })) i = 'v' + Date.now().toString(36) + (++k); e.perso.push({ i: i, n: nom, f: 'boutique', g: g, d: d || 'cadeau', p: 0, o: o || '', jour: o === 'noel' ? noel() : dodos(jour) >= 0 && dodos(jour) !== null ? jour : '' }); e.voeux.push(i); return garder(id, e) ? i : null;
   }
   // tous les vœux en cours : ce qu'on peut prendre d'abord, puis ce qui manque le moins, puis ceux qui n'ont pas de prix. etat : attend, pret, manque ou prix
   function voeux(id) {
     var a = libre(id), R = { attend: 0, pret: 1, patience: 2, manque: 3, prix: 4 }; return toutes(id).filter(function (m) { return m.f === 'boutique' && m.voeu; }).map(function (m) { m.manque = Math.max(0, m.p - a); m.etat = m.attend ? 'attend' : !m.p ? 'prix' : m.manque ? 'manque' : m.jour && dodos(m.jour) > 0 ? 'patience' : 'pret'; m.dodos = dodos(m.jour); return m; }).sort(function (x, y) { return R[x.etat] - R[y.etat] || x.manque - y.manque || x.p - y.p; });
+  }
+  // les mêmes, rangés par jour : d'abord ceux sans date, puis du plus proche au plus lointain, puis l'anniversaire qui attend sa date. total : les points qu'il faut pour tous ceux du jour
+  function calendrier(id) {
+    var g = {}, l = []; voeux(id).forEach(function (m) { var c = m.jour || (m.o === 'anniversaire' ? 'anniversaire' : ''); if (!g[c]) l.push(g[c] = { jour: c, total: 0, aFixer: 0, voeux: [] }); g[c].voeux.push(m); if (m.etat !== 'attend') g[c].total += m.p; if (!m.p) g[c].aFixer++; });
+    return l.sort(function (x, y) { return x.jour < y.jour ? -1 : 1; });
   }
   function exauces(id) { return toutes(id).filter(function (m) { return m.exauce; }).sort(function (x, y) { return y.exauce - x.exauce; }); }
   function sansPrix(id) { return toutes(id).filter(function (m) { return m.g && !m.p && !m.exauce; }); }
@@ -176,5 +182,5 @@
     etoile: '<path d="M50 8 62 37 93 39 69 59 77 90 50 73 23 90 31 59 7 39 38 37z" fill="#ffc94d"/>' };
   function dessin(d) { return PLUS[d] ? '<svg viewBox="0 0 100 100" aria-hidden="true" stroke="#3a2e39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + PLUS[d] + '</svg>' : window.Dessins && window.Dessins.G[d] ? window.Dessins.un(d) : dessin('etoile'); }
   window.Missions = { FAMILLES: FAMILLES, LISTE: L, PLUS: PLUS, ETOILES: ETOILES, toutes: toutes, une: une, liste: liste, attente: attente, libre: libre, demander: demander, essayer: essayer, retirer: retirer, valider: valider, refuser: refuser, corriger: corriger, nouvelles: nouvelles,
-    regler: regler, ajouter: ajouter, oter: oter, viser: viser, voeu: voeu, voeux: voeux, exauces: exauces, sansPrix: sansPrix, fixer: fixer, impossible: impossible, VOEUX: VOEUX, SYMBOLES: SYMBOLES, dodos: dodos, noel: noel, VOEUX_MAX: VOEUX_MAX, etoiles: etoiles, mur: mur, bilan: bilan, dessin: dessin };
+    regler: regler, ajouter: ajouter, oter: oter, viser: viser, voeu: voeu, voeux: voeux, calendrier: calendrier, exauces: exauces, sansPrix: sansPrix, fixer: fixer, impossible: impossible, VOEUX: VOEUX, SYMBOLES: SYMBOLES, dodos: dodos, noel: noel, demain: demain, VOEUX_MAX: VOEUX_MAX, etoiles: etoiles, mur: mur, bilan: bilan, dessin: dessin };
 })();

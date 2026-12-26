@@ -83,10 +83,10 @@
   }
   // les vœux de l'enfant : le parent aide à écrire, choisit le symbole, les points et le jour
   function voeux(j) {
-    var z = $('sesVoeux'), l = M.voeux(choisi).sort(function (x, y) { return (y.etat === 'prix') - (x.etat === 'prix'); }); z.textContent = ''; $('vNom').textContent = j.nom; if (!l.length) z.appendChild(creer('p', 'Aucun vœu pour le moment. ' + j.nom + ' peut en faire dans « Mes vœux », ou vous pouvez l’écrire ensemble ici.', 'note'));
+    var z = $('sesVoeux'), l = M.voeux(choisi).sort(function (x, y) { return (y.etat === 'prix') - (x.etat === 'prix') || (x.jour < y.jour ? -1 : x.jour > y.jour ? 1 : 0); }); z.textContent = ''; $('vNom').textContent = j.nom; if (!l.length) z.appendChild(creer('p', 'Aucun vœu pour le moment. ' + j.nom + ' peut en faire dans « Mes vœux », ou vous pouvez l’écrire ensemble ici.', 'note'));
     l.forEach(function (m) {
       var r = creer('form', undefined, 'unVoeu' + (m.etat === 'prix' ? ' neuf' : '')), d = m.d, b = creer('div', undefined, 'rang'), o; r.dataset.voeu = m.i;
-      r.appendChild(creer('p', m.etat === 'prix' ? 'Nouveau vœu : combien de points faut-il ?' + (m.o === 'anniversaire' ? ' C’est pour son anniversaire : choisissez le jour.' : m.o === 'noel' ? ' C’est pour Noël.' : '') : m.etat === 'attend' ? 'Demandé : répondez plus haut.' : m.manque ? 'Il manque ' + pts(m.manque) + ' sur ' + m.p + (m.jour && m.dodos < 0 ? ', et le jour est passé.' : '.') : 'Objectif atteint' + (m.etat === 'patience' ? ', on attend le jour.' : '.'), 'etat'));
+      r.appendChild(creer('p', m.etat === 'prix' ? 'Nouveau vœu : combien de points faut-il ?' + (m.o === 'anniversaire' ? ' C’est pour son anniversaire : choisissez le jour.' : m.o === 'noel' ? ' C’est pour Noël.' : m.jour ? ' Le jour proposé est noté dessous.' : '') : m.etat === 'attend' ? 'Demandé : répondez plus haut.' : m.manque ? 'Il manque ' + pts(m.manque) + ' sur ' + m.p + (m.jour && m.dodos < 0 ? ', et le jour est passé.' : '.') : 'Objectif atteint' + (m.etat === 'patience' ? ', on attend le jour.' : '.'), 'etat'));
       function champ(nom, type, v) { var x = creer('label', nom), i = creer('input'); i.type = type; i.value = v; x.appendChild(i); r.appendChild(x); return i; }
       if (m.g) {
         var n = champ('Le vœu', 'text', m.n), p = champ('Points', 'number', m.p || (m.g === 'faire' ? 100 : 150)), t = champ('Pour quel jour (facultatif)', 'date', m.jour); n.maxLength = 50; n.className = 'long'; p.min = 1; p.max = 1000; p.inputMode = 'numeric';
