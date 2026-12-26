@@ -61,7 +61,11 @@
   <section id="plan" hidden>
     <h2>Les missions</h2>
     <ol id="missions"></ol>
-    <button type="button" id="changerAge" class="petit">Changer d’âge</button>
+    <div class="rang">
+      <button type="button" class="palier plusFacile" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg> Plus facile</button>
+      <button type="button" class="palier plusDifficile" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg> Plus difficile</button>
+      <button type="button" id="changerAge" class="petit">Revenir à l’entrée</button>
+    </div>
   </section>
 
   <section id="jeu" hidden>
@@ -72,7 +76,7 @@
     <div id="tableau" hidden></div>
     <div id="viseur" hidden aria-hidden="true"><i class="rond"></i><i class="trait h"></i><i class="trait v"></i><b id="point"></b></div>
     <div id="bas">
-      <div id="glisse" hidden><label for="curseur" id="glisseNom"></label><input type="range" id="curseur" min="0" max="100" value="0"><output id="glisseVal" for="curseur"></output></div>
+      <div id="glisse" hidden><label for="curseur" id="glisseNom"></label><button type="button" id="moins" hidden aria-label="Un peu moins">−</button><input type="range" id="curseur" min="0" max="100" value="0"><button type="button" id="plus" hidden aria-label="Un peu plus">+</button><output id="glisseVal" for="curseur"></output></div>
       <div id="pave" hidden></div>
       <div id="choix" hidden></div>
       <div id="manette" hidden></div>

@@ -3,6 +3,7 @@
 // Les faits (distances, durées, vitesses, gravité) sont relus dans outils/LISEZMOI.md.
 import { THREE, V3, E, $, Son, dire, vue, viser, anime, attends, chaque, promesse, doigt, rai, fumee, feu, dose, etincelles, hasard, borne, mel, doux, scene, cam, calme } from './moteur.js';
 import { G, F, astres, aller, remonte, allume, habille, pose, copieAstro, amarreLunaire, montre, acteur, orbite, hLune, trace, RT, dirSoleil, lieux } from './monde.js';
+import { M9, ICO9, nettoie9 } from './missions9.js';
 import { typo, etat, consigne, aide, cacheAide, explique, choisir, bouton, toucher, pointe, tableau, jauge, tenu, manette, actions, glissiere, grand, range, voile, fete } from './interface.js';
 
 const v3 = (x, y, z) => new V3(x, y, z);
@@ -912,8 +913,9 @@ const ICO = {
   terre: '<circle cx="24" cy="24" r="17"/><path class="plein" d="M13 15c5-2 9 0 10 4s-3 5-3 9-4 3-6-1-3-8-1-12zM29 28c4-2 8 1 7 5s-5 5-7 2 0-4 0-7z"/>',
   lune: '<path class="plein" d="M30 6a18 18 0 1 0 12 30A19 19 0 0 1 30 6z"/><circle cx="17" cy="22" r="2.5"/><circle cx="24" cy="33" r="2"/>'
 };
-export const icone = n => `<svg viewBox="0 0 48 48" aria-hidden="true">${ICO[n]}</svg>`;
+export const icone = n => `<svg viewBox="0 0 48 48" aria-hidden="true">${ICO[n] || ICO9[n]}</svg>`;
 export const MISSIONS = {
+  9: M9,
   4: [
     { titre: 'Je construis la fusée', ico: 'fusee', jouer: assembler, bravo: 'Le gros étage en bas, le petit par-dessus, la capsule et son chapeau pointu tout en haut : ta fusée est prête.' },
     { titre: 'J’habille l’astronaute', ico: 'casque', jouer: habiller, bravo: 'L’astronaute a sa combinaison, ses bottes, ses gants, son sac et son casque.' },
@@ -933,4 +935,4 @@ export const MISSIONS = {
     { titre: 'Cap sur la Lune', ico: 'terre', jouer: cap, bravo: '384 000 km, environ trois jours de voyage, dans le silence du vide.' },
     { titre: 'L’alunissage', ico: 'lune', jouer: alunir, bravo: 'Sur la Lune, tout pèse six fois moins, et tu as posé le module en douceur.' }]
 };
-export function nettoie() { $('jeu').classList.remove('hublot'); orbite.v = .0035; Son.moteur(0); range(); }
+export function nettoie() { $('jeu').classList.remove('hublot'); nettoie9(); orbite.v = .0035; Son.moteur(0); range(); }

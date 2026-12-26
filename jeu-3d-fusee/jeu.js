@@ -1,6 +1,6 @@
 // Mission fusée — le jeu : l'accueil, le choix de l'âge, le plan des missions, la progression gardée, les récompenses.
-// monde.js bâtit les lieux en 3D, missions.js raconte les seize missions, interface.js tient les boutons et les jauges.
-import { $, Q, E, Son, Stop, arrete, creeRendu, branchesDoigt, demarre, suspend, viser, vue, redire, tais, dire, amorceVoix, image, V3, ecran, centre, vise, rendu, toile, calme } from './moteur.js';
+// monde.js bâtit les lieux en 3D, missions.js raconte les seize premières missions, missions9.js la série difficile (gravité, orbites), interface.js tient les boutons et les jauges.
+import { $, Q, E, Son, Stop, arrete, creeRendu, branchesDoigt, demarre, suspend, viser, vue, redire, tais, dire, amorceVoix, image, V3, ecran, centre, vise, borne, rendu, toile, calme } from './moteur.js';
 import { charge, aller, remonte, montre, F, G, astres } from './monde.js';
 import { MISSIONS, icone, nettoie } from './missions.js';
 import { etat, range, voile, tenu, relache, typo } from './interface.js';
@@ -8,10 +8,24 @@ import { etat, range, voile, tenu, relache, typo } from './interface.js';
 const CLE = 'mission-fusee';
 // Une sauvegarde abîmée (autre chose qu'un objet, des listes qui n'en sont pas, des numéros impossibles) ne bloque rien.
 const sauve = () => { try { const s = JSON.parse(localStorage.getItem(CLE) || '{}'); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; } catch (e) { return {}; } };
-const faites = age => { const f = sauve()[age]; return Array.isArray(f) ? [...new Set(f.filter(i => Number.isInteger(i) && i >= 0 && i < 8))] : []; };
+const faites = age => { const f = sauve()[age]; return Array.isArray(f) ? [...new Set(f.filter(i => Number.isInteger(i) && i >= 0 && i < MISSIONS[age].length))] : []; };
 function note(age, i) { try { const s = sauve(), f = faites(age); if (!f.includes(i)) f.push(i); s[age] = f; localStorage.setItem(CLE, JSON.stringify(s)); } catch (e) {} }
 
 let courante = -1;
+// ------------------------------------------------------------------ la série de l'enfant : deux portes, trois séries ; la seconde ouvre la difficile quand le niveau (joueurs.js) le permet ou que la série 7 est finie
+const JR = window.Joueurs, SERIES = [4, 7, 9];
+const cran = () => { try { return (JR && JR.actif() && JR.difficulte()) || 0; } catch (e) { return 0; } };
+const serieDe = p => p === 7 && (cran() >= 8.8 || faites(7).length >= MISSIONS[7].length || (cran() >= 8.2 && faites(9).length)) ? 9 : p;
+const serie = a => { E.age = a; document.body.dataset.age = document.body.dataset.serie = a; };
+let faute = false;            // un seul avis par question : la première erreur, ou la réussite sans erreur ; jamais pour une mission déjà réussie
+E.avis = juste => {
+  if (juste && faute) { faute = false; return; }
+  if (!juste && faute) return;
+  faute = !juste;
+  if (courante < 0 || faites(E.age).includes(courante)) return;
+  try { if (JR && JR.actif()) JR.resultat(juste); } catch (e) {}
+};
+function paliers() { document.querySelectorAll('.plusFacile').forEach(b => { b.hidden = E.age === 4; }); document.querySelectorAll('.plusDifficile').forEach(b => { b.hidden = E.age === 9; }); }
 function ecranDe(nom) {
   document.body.dataset.ecran = nom;
   for (const id of ['charge', 'accueil', 'plan', 'jeu', 'fin']) $(id).hidden = id !== nom && !(id === 'jeu' && nom === 'fin');
@@ -26,12 +40,12 @@ function decorAccueil() {
   viser({ cible: new V3(0, 10.4, 0), dist: 54, az: .7, el: .07, champ: 40 }, true);      // la fusée sous le titre, pas derrière
   vue.tourne = .07; vue.libre = true; vue.elMin = .02; vue.elMax = .6;
 }
-function accueil() { arrete(); nettoie(); voile(false); decorAccueil(); ecranDe('accueil'); }
+function accueil() { arrete(); nettoie(); voile(false); decorAccueil(); document.querySelector('.age[data-age="7"] span').textContent = serieDe(7) === 9 ? 'Gravité, orbites, rendez-vous' : 'Je pilote et je comprends pourquoi'; ecranDe('accueil'); }
 function plan() {
   arrete(); nettoie(); voile(false);
   if (courante >= 0 || document.body.dataset.ecran === 'charge') decorAccueil();
   courante = -1;
-  const f = faites(E.age), suivante = [0, 1, 2, 3, 4, 5, 6, 7].find(i => !f.includes(i)), liste = $('missions');
+  const f = faites(E.age), suivante = MISSIONS[E.age].findIndex((m, i) => !f.includes(i)), liste = $('missions');
   liste.textContent = '';
   MISSIONS[E.age].forEach((m, i) => {
     const li = document.createElement('li'), b = document.createElement('button');
@@ -42,12 +56,12 @@ function plan() {
     b.onclick = () => lance(i);
     li.appendChild(b); liste.appendChild(li);
   });
-  ecranDe('plan');
-  if (E.age === 4) dire(suivante !== undefined ? 'Touche la mission qui brille !' : 'Choisis une mission !');
+  paliers(); ecranDe('plan');
+  if (E.age === 4) dire(suivante >= 0 ? 'Touche la mission qui brille !' : 'Choisis une mission !');
 }
 async function lance(i) {
   arrete(); nettoie();
-  courante = i; etat.erreurs = 0; etat.etape = ''; etat.fini = false;
+  courante = i; faute = false; etat.erreurs = 0; etat.etape = ''; etat.fini = false;
   const m = MISSIONS[E.age][i], jeton = E.jeton;
   await transition();
   if (jeton !== E.jeton) return;
@@ -62,14 +76,14 @@ async function lance(i) {
 }
 function transition() { $('voile').classList.remove('blanc'); $('voile').classList.add('vu'); return new Promise(r => setTimeout(r, calme ? 30 : 380)); }
 function reussie(i) {
-  const age = E.age, m = MISSIONS[age][i], dernier = i === 7;
-  note(age, i); range(); etat.fini = true;
+  const age = E.age, m = MISSIONS[age][i], dernier = i === MISSIONS[age].length - 1;
+  E.avis(true); note(age, i); range(); etat.fini = true;
   // un paquet de cartes par mission réussie, une seule fois (le jeu marche aussi sans ../cartes/paquet.js)
   let adresse = '';
-  try { if (window.Paquet) adresse = window.Paquet.donner(String(age), 'mission-fusee-' + age + '-' + (i + 1)) || ''; } catch (e) {}
+  try { if (window.Paquet) adresse = window.Paquet.donner(age === 4 ? '4' : '7', 'mission-fusee-' + age + '-' + (i + 1)) || ''; } catch (e) {}
   $('finSur').innerHTML = '<span class="etoiles">★★★</span>';
   $('finTitre').textContent = typo(dernier ? 'Mission accomplie !' : 'Mission réussie !');
-  $('finTxt').textContent = typo(m.bravo + (dernier ? ' Tu as fait tout le voyage, du pas de tir jusqu’à la Lune.' : ''));
+  $('finTxt').textContent = typo(m.bravo + (dernier && age === 9 ? ' La gravité et les orbites n’ont plus de secret pour toi.' : dernier ? ' Tu as fait tout le voyage, du pas de tir jusqu’à la Lune.' : ''));
   $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
   $('finSuite').textContent = dernier ? 'Revoir les missions' : 'Mission suivante';
   $('finSuite').onclick = () => dernier ? plan() : lance(i + 1);
@@ -81,7 +95,8 @@ function reussie(i) {
 }
 
 // ------------------------------------------------------------------ les boutons
-for (const b of document.querySelectorAll('.age')) b.onclick = () => { Son.pret(); Son.toc(); if (Son.actif) amorceVoix(); E.age = +b.dataset.age; document.body.dataset.age = E.age; ouvre(plan); };
+for (const b of document.querySelectorAll('.age')) b.onclick = () => { Son.pret(); Son.toc(); if (Son.actif) amorceVoix(); serie(+b.dataset.age); ouvre(() => { serie(serieDe(E.age)); plan(); }); };
+for (const [s, n] of [['.plusFacile', -1], ['.plusDifficile', 1]]) document.querySelectorAll(s).forEach(b => { b.onclick = () => { Son.toc(); serie(SERIES[borne(SERIES.indexOf(E.age) + n, 0, 2)]); plan(); }; });
 $('changerAge').onclick = accueil;
 $('versPlan').onclick = () => { Son.toc(); plan(); };
 $('finPlan').onclick = plan;
@@ -118,7 +133,7 @@ charge(p => { $('jauge').style.width = Math.round(p * 100) + '%'; }).then(({ res
   suite = reste.then(() => { toutPret = true; }); suite.catch(e => { ecranDe('charge'); rate(e); });
   demarre();
   const age = +Q.get('age'), m = +Q.get('m');
-  if (age === 4 || age === 7) { E.age = age; document.body.dataset.age = age; ouvre(() => { if (m >= 1 && m <= 8) { decorAccueil(); lance(m - 1); } else plan(); }); }
+  if (SERIES.includes(age)) { serie(age); ouvre(() => { if (m >= 1 && m <= MISSIONS[age].length) { decorAccueil(); lance(m - 1); } else plan(); }); }
   else accueil();
   if (document.hidden) suspend(true);
 }).catch(rate);

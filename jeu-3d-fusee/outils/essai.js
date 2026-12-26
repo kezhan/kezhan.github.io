@@ -1,7 +1,7 @@
 // Mission fusée — l'essai complet : joue vraiment les huit missions d'un âge, de l'accueil jusqu'à la dernière,
 // avec une erreur volontaire à chaque sorte d'étape, et vérifie qu'il n'y a ni erreur console, ni débordement.
 //   python3 -m http.server 8765   (à la racine du site)
-//   node jeu-3d-fusee/outils/essai.js <âge 4|7> [largeur] [hauteur] [dossier des captures] [vite] [tactile 0|1]
+//   node jeu-3d-fusee/outils/essai.js <âge 4|7|9> [largeur] [hauteur] [dossier des captures] [vite] [tactile 0|1]
 // Avec tactile = 1, tout se joue au doigt : de vrais touchers (touchstart/touchend, donc de vrais pointer events),
 // les boutons de pilotage tenus appuyés (plusieurs doigts à la fois), les curseurs et la capsule glissés au doigt.
 // FUSEE_URL change l'adresse, FUSEE_MISSIONS=5,8 ne joue que ces missions (les autres sont ouvertes par ?tout).
@@ -10,7 +10,9 @@ const fs = require('fs');
 const [, , AGE = '4', W = '1180', H = '820', DOS = '', VITE = '2.5', TACTILE = '0'] = process.argv;
 const SEULES = (process.env.FUSEE_MISSIONS || '').split(',').filter(Boolean).map(Number);
 const URL = (process.env.FUSEE_URL || 'http://localhost:8765/jeu-3d-fusee/') + `?q=${process.env.FUSEE_Q || 0}&vite=${VITE}` + (SEULES.length ? '&tout' : '') + (process.env.FUSEE_PLUS || '');
-const DOIGT = TACTILE === '1';
+const DOIGT = TACTILE === '1', PORTE = AGE === '9' ? '7' : AGE;
+// série difficile : les bons réglages des curseurs, par étape [valeur, tolérance]
+const REGLAGES = { ronde: [7.7, .05], relais: [9.1, .05], fuite: [11, .1], fixe: [36, 0], monter: [1.5, .05], arrondir: [1.2, .05], dosage: [140, 10], viser: [40, 3] };
 const pause = ms => new Promise(r => setTimeout(r, ms));
 const soucis = [], notes = [];
 const souci = t => { soucis.push(t); console.log('  !! ' + t); };
@@ -33,6 +35,8 @@ const souci = t => { soucis.push(t); console.log('  !! ' + t); };
   nav.on('disconnected', () => console.log('  (navigateur fermé : ' + new Date().toISOString() + ')'));
   p.on('requestfailed', r => souci('requête ratée : ' + r.url()));
   p.on('request', r => { const u = r.url(); if (!/^http:\/\/localhost|^data:|^blob:|fonts\.(googleapis|gstatic)\.com/.test(u)) souci('requête externe : ' + u); });
+  // la série difficile s'ouvre par la seconde porte, avec un joueur d'un bon niveau
+  if (AGE === '9') await p.addInitScript(() => { if (!localStorage.getItem('joueurs-v1')) localStorage.setItem('joueurs-v1', JSON.stringify({ actif: 'essai1', liste: [{ id: 'essai1', nom: 'Essai', perso: 'chat', couleur: '#e2543b', age: '12' }] })); });
   await p.goto(URL);
   await p.waitForFunction(() => window.__jeu && document.body.dataset.ecran === 'accueil', null, { timeout: 60000 });
   // on compte les paquets de cartes donnés
@@ -79,7 +83,7 @@ const souci = t => { soucis.push(t); console.log('  !! ' + t); };
   /** Règle le curseur : au doigt (on glisse le bouton du curseur jusqu'à la valeur), sinon directement. */
   const regle = async (val, tol = 0) => {
     if (!DOIGT) { await p.evaluate(v => { const c = document.getElementById('curseur'); c.value = v; c.dispatchEvent(new Event('input')); }, val); return; }
-    for (let essai = 0, dec = 0; essai < 6; essai++) {
+    for (let essai = 0, dec = 0; essai < (AGE === '9' ? 1 : 6); essai++) {
       const c = await p.evaluate(() => { const c = document.getElementById('curseur'), r = c.getBoundingClientRect(); return { l: r.left, w: r.width, y: r.top + r.height / 2, min: +c.min, max: +c.max, v: +c.value }; });
       if (Math.abs(c.v - val) <= tol) return;
       const T = 20, x = v => c.l + T / 2 + (v - c.min) / (c.max - c.min) * (c.w - T);
@@ -88,6 +92,8 @@ const souci = t => { soucis.push(t); console.log('  !! ' + t); };
       const v2 = await p.evaluate(() => +document.getElementById('curseur').value);
       dec += (val - v2) / (c.max - c.min) * (c.w - T) * .8;
     }
+    // les derniers crans avec les boutons − et +
+    for (let k = 0; k < 12 && await vu('#plus'); k++) { const x = await p.evaluate(() => +document.getElementById('curseur').value); if (Math.abs(x - val) <= tol) return; await clic(x < val ? '#plus' : '#moins'); await pause(80); }
     const v = await p.evaluate(() => +document.getElementById('curseur').value);
     if (Math.abs(v - val) > tol) souci(`curseur : impossible d'atteindre ${val} au doigt (reste à ${v})`);
   };
@@ -97,13 +103,13 @@ const souci = t => { soucis.push(t); console.log('  !! ' + t); };
   const aideVue = async (quoi, conseil = false) => { await pause(250); const e = await etat(); if (conseil) e.aide = await vu('#aide'); if (e.aide) aides++; if (!e.aide) souci(`pas d'aide après l'erreur volontaire (${quoi})`); else notes.push(`  erreur « ${quoi} » → aide : ${e.aideTxt}`); await capture('aide-' + quoi.replace(/[^a-z0-9]+/gi, '-')); await cadre('aide ' + quoi); };
 
   await capture('accueil'); await cadre('accueil');
-  await clic(`.age[data-age="${AGE}"]`);
+  await clic(`.age[data-age="${PORTE}"]`);
   await p.waitForFunction(() => __jeu.ecran === 'plan');
   await pause(600); await capture('plan'); await cadre('plan');
   const verrou = await p.evaluate(() => [...document.querySelectorAll('.mission')].map(b => b.disabled));
 
-  const liste = SEULES.length ? SEULES : [1, 2, 3, 4, 5, 6, 7, 8];
-  if (!SEULES.length && verrou.join() !== 'false,true,true,true,true,true,true,true') souci('plan : au départ, seule la mission 1 devrait être ouverte : ' + verrou);
+  const liste = SEULES.length ? SEULES : AGE === '9' ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 7, 8];
+  if (!SEULES.length && verrou.join() !== liste.map(m => m > 1).join()) souci('plan : au départ, seule la mission 1 devrait être ouverte : ' + verrou);
   let rang = 0;
   for (const m of liste) {
     const t0 = Date.now(); aides = 0; rang++;
@@ -172,6 +178,18 @@ const souci = t => { soucis.push(t); console.log('  !! ' + t); };
         if (await p.evaluate(() => __jeu.etat.res <= .08)) { await clic('#bLacher'); await pause(400); } else await pause(150);
         continue;
       }
+      if (REGLAGES[e.etape] && await vu('#suite') && await vu('#glisse')) {
+        await pause(300);
+        if (faute('regle-' + e.etape)) { await clic('#suite'); await p.waitForFunction(() => !document.getElementById('aide').hidden, null, { timeout: 40000 }).catch(() => {}); await aideVue('mauvais réglage : ' + e.etape); await capture(`m${m}-${e.etape}-erreur`); await p.waitForFunction(() => !document.getElementById('glisse').hidden && !document.getElementById('suite').hidden, null, { timeout: 40000 }).catch(() => {}); continue; }
+        await regle(...REGLAGES[e.etape]); await pause(600); await capture(`m${m}-${e.etape}-regle`); await cadre(`m${m} ${e.etape} réglé`); await clic('#suite'); await pause(1500); await capture(`m${m}-${e.etape}-vol`);
+        await p.waitForFunction(() => !document.getElementById('aide').hidden, null, { timeout: 40000 }).catch(() => {}); if (await p.evaluate(() => document.getElementById('aide').classList.contains('bien')) === false) souci('le bon réglage est refusé : ' + e.etape);
+        await pause(300); await capture(`m${m}-${e.etape}-reussi`); await cadre(`m${m} ${e.etape} réussi`);
+        await p.waitForFunction(x => __jeu.etat.etape !== x || __jeu.ecran === 'fin', e.etape, { timeout: 40000 }).catch(() => souci('l’étape ne se termine pas : ' + e.etape)); continue;      // sinon on reprendrait l'ancien réglage à l'étape suivante
+      }
+      if (await vu('#mFreiner')) {
+        for (const id of ['mAccelerer', 'mAttendre']) if (faute(id)) { await clic('#' + id); await p.waitForFunction(() => !document.getElementById('aide').hidden, null, { timeout: 40000 }).catch(() => {}); await aideVue(id); await capture(`m${m}-${id}`); await p.waitForFunction(() => document.getElementById('mFreiner') && !document.getElementById('manette').hidden, null, { timeout: 40000 }).catch(() => {}); }
+        await clic('#mFreiner'); await pause(1500); continue;
+      }
       if (await vu('#v28000')) {
         if (faute('v10000')) { await clic('#v10000'); await p.waitForFunction(() => !document.getElementById('aide').hidden, null, { timeout: 30000 }).catch(() => {}); await aideVue('10 000 km/h'); await pause(1500); continue; }
         if (faute('v20000')) { await clic('#v20000'); await p.waitForFunction(() => !document.getElementById('aide').hidden, null, { timeout: 30000 }).catch(() => {}); await aideVue('20 000 km/h'); await pause(1500); continue; }
@@ -239,13 +257,15 @@ const souci = t => { soucis.push(t); console.log('  !! ' + t); };
     console.log(`   réussie en ${Math.round((Date.now() - t0) / 1000)} s — erreurs expliquées : ${f.erreurs} — ${f.titre} ${f.txt} — ${f.ips} images/s, qualité ${f.q}`);
     if (!aides) souci(`mission ${m} : aucune erreur volontaire n'a été jouée`);
     if (!(JSON.parse(f.sauve || '{}')[AGE] || []).includes(m - 1)) souci(`mission ${m} : progression non gardée (${f.sauve})`);
-    if (f.dons.length !== rang || f.dons[rang - 1] !== `${AGE}:mission-fusee-${AGE}-${m}`) souci(`mission ${m} : paquets donnés = ${f.dons}`);
+    if (f.dons.length !== rang || f.dons[rang - 1] !== `${PORTE}:mission-fusee-${AGE}-${m}`) souci(`mission ${m} : paquets donnés = ${f.dons}`);
     if (SEULES.length) continue;
-    if (m < 8) await clic('#finSuite'); else { await clic('#finSuite'); await p.waitForFunction(() => __jeu.ecran === 'plan'); await pause(500); await capture('plan-fini'); await cadre('plan fini'); }
+    if (m < liste.length) await clic('#finSuite'); else { await clic('#finSuite'); await p.waitForFunction(() => __jeu.ecran === 'plan'); await pause(500); await capture('plan-fini'); await cadre('plan fini'); }
   }
   // la progression survit au rechargement, et rejouer une mission ne redonne pas de paquet
   await p.reload(); await p.waitForFunction(() => window.__jeu && document.body.dataset.ecran === 'accueil', null, { timeout: 60000 });
-  await clic(`.age[data-age="${AGE}"]`); await p.waitForFunction(() => __jeu.ecran === 'plan');
+  await clic(`.age[data-age="${PORTE}"]`); await p.waitForFunction(() => __jeu.ecran === 'plan');
+  // la série 7 finie ouvre la suivante ; après les erreurs volontaires, la série 9 a pu redescendre : on revient à celle de l'essai
+  if (await p.evaluate(() => document.body.dataset.serie) !== AGE) { await pause(500); await clic(AGE === '9' ? '#plusDifficile' : '#plusFacile'); await pause(700); }
   const apres = await p.evaluate(() => [...document.querySelectorAll('.mission')].map(b => b.classList.contains('faite') && !b.disabled));
   if (SEULES.length ? liste.some(m => !apres[m - 1]) : apres.some(x => !x)) souci('après rechargement, des missions ne sont plus marquées réussies : ' + apres);
   console.log(notes.join('\n'));

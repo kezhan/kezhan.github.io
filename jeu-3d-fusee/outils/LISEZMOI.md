@@ -140,3 +140,17 @@ l'alunissage 2 m/s, plus que dans la réalité, et un peu plus encore à partir 
 `lunaire.glb` est agrandi 1,9 fois dans le jeu (`GROS` dans `missions.js`) : il se voit de haut et fait à peu
 près quatre fois la taille de l'astronaute, comme un vrai module d'environ 7 m ; les distances des scènes d'orbite sont resserrées pour l'image ;
 seule la scène « Cap sur la Lune » est à l'échelle (tailles et distance).
+
+## La série difficile (gravité et orbites)
+
+`orbites.js` contient les calculs et les questions (sans 3D), `missions9.js` les six missions. Elle s'ouvre par la seconde porte quand le niveau
+du joueur (`../joueurs/joueurs.js`) le permet, ou quand les huit missions de la série 7 sont faites ; « Plus facile » et « Plus difficile » sont sur le plan.
+
+    node verifier.js                                   # sans navigateur : recalcule les réponses et les réglages
+    node outils/essai.js 9 1024 768 captures/ 2.5 1    # les six missions au doigt
+    node outils-jeux/ages.js jeu-3d-fusee              # depuis la racine : la série ouverte à chaque âge
+
+Vols calculés avec la vraie loi (µ = 398 600 km³/s², rayon 6 371 km) : 7,67 km/s à 400 km, libération 10,85 km/s, satellite fixe à 35 800 km,
+transfert de 400 à 10 000 km : + 1,45 puis + 1,16 km/s. Le voyage de 3 jours vers la Lune ne tient compte que de l'attraction de la Terre ; la Lune
+avance de 360 ÷ 27,3 ≈ 13,2° par jour. Simplifications : engins, antenne, Lune et (mission 6) Terre dessinés bien plus gros ; la station vole
+réellement vers 400 km, ici à 2 000 km pour qu'on la voie ; orbites toutes dans le même plan ; à l'arrivée, la capsule tourne autour de la Lune sans calcul.

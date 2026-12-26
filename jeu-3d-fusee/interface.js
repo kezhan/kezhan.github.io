@@ -21,7 +21,7 @@ let minuteur = 0;
 export function aide(t, bien = false) {
   aideEl.textContent = typo(t); aideEl.hidden = false; aideEl.classList.toggle('bien', bien);
   aideEl.style.animation = 'none'; void aideEl.offsetWidth; aideEl.style.animation = '';
-  if (!bien) { etat.erreurs++; Son.oups(); }
+  if (!bien) { etat.erreurs++; if (E.avis) E.avis(false); Son.oups(); }
   if (E.age === 4) dire(t, false);
   clearTimeout(minuteur);
   minuteur = setTimeout(cacheAide, 4500 + t.length * 70);
@@ -43,7 +43,7 @@ export function choisir(options, melange = true) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'option'; b.textContent = typo(o.t); b.dataset.ok = o.ok ? '1' : '0';
       b.onclick = () => {
         if (b.classList.contains('non')) return;
-        if (o.ok) { b.classList.add('oui'); Son.oui(); for (const x of boite.children) x.onclick = null; etat.attente = ''; setTimeout(() => { boite.hidden = true; }, 500); ok(o); }
+        if (o.ok) { if (E.avis) E.avis(true); b.classList.add('oui'); Son.oui(); for (const x of boite.children) x.onclick = null; etat.attente = ''; setTimeout(() => { boite.hidden = true; }, 500); ok(o); }
         else { b.classList.add('non'); aide(o.aide || 'Pas tout à fait. Essaie encore !'); }
       };
       boite.appendChild(b);
@@ -82,7 +82,7 @@ export function toucher(cibles, o = {}) {
     doigt.touche = (x, y) => {
       const c = vise(cibles, x, y, E.age === 4 ? 70 : 44);
       if (!c) { if (o.vide) o.vide(x, y, fini); return; }
-      if (c.bon) fini(c);
+      if (c.bon) { if (E.avis && cibles.length > 1) E.avis(true); fini(c); }
       else { aide(c.aide || o.aide || 'Ce n’est pas ça. Regarde bien !'); if (++fautes >= (E.age === 4 ? 1 : 2)) montreBonne(); }
     };
   });
@@ -158,6 +158,8 @@ export function glissiere(nom, min, max, val, pas, affiche, change) {
   g.hidden = false; $('glisseNom').textContent = nom; c.min = min; c.max = max; c.step = pas; c.value = val; c.setAttribute('aria-label', nom);
   const maj = () => { $('glisseVal').textContent = typo(affiche(+c.value)); change(+c.value); };
   c.oninput = () => { cacheAide(); maj(); }; maj();
+  // un cran à la fois : le doigt seul ne règle pas une valeur au dixième
+  for (const [id, s] of [['moins', -1], ['plus', 1]]) { const b = $(id); b.hidden = E.age !== 9; b.onclick = () => { Son.toc(); c.value = +c.value + s * pas; c.oninput(); }; }
 }
 export function grand(t) { const g = $('grand'); g.hidden = t === null; if (t !== null) { g.textContent = t; g.style.animation = 'none'; void g.offsetWidth; g.style.animation = ''; } }
 /** Range toute l'interface de mission (entre deux étapes ou à la fin). */
