@@ -13,13 +13,13 @@
   var CLE = 'maison-v1';
 
   /* ───────── ce qu'on retient (dans ce navigateur seulement) ───────── */
-  var memo = { fait: { 4: [], 7: [] }, etoiles: { 4: {}, 7: {} }, defis: { 4: {}, 7: {} }, paquets: {}, muet: false };
+  var memo = { fait: { 4: [], 7: [], 9: [] }, etoiles: { 4: {}, 7: {}, 9: {} }, defis: { 4: {}, 7: {}, 9: {} }, paquets: {}, muet: false };
   function connus(t, a) { var vus = {}; return (Array.isArray(t) ? t : []).filter(function (id) { var bon = !vus[id] && M.MISSIONS[a].some(function (m) { return m.id === id; }); vus[id] = 1; return bon; }); }
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || '{}');
     if (lu && typeof lu === 'object') {
-      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connus(lu.fait[4], 4); memo.fait[7] = connus(lu.fait[7], 7); }
-      [4, 7].forEach(function (a) {
+      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connus(lu.fait[4], 4); memo.fait[7] = connus(lu.fait[7], 7); memo.fait[9] = connus(lu.fait[9], 9); }
+      [4, 7, 9].forEach(function (a) {
         var e = lu.etoiles && lu.etoiles[a], f = lu.defis && lu.defis[a];
         memo.fait[a].forEach(function (id) { var v = e && +e[id]; memo.etoiles[a][id] = v >= 1 && v <= 3 ? Math.round(v) : 1; if (f && typeof f === 'object' && f[id]) memo.defis[a][id] = 1; });
       });
@@ -147,10 +147,17 @@
     [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + M.MISSIONS[a].length; });
     montrer('accueil');
   }
+  // La série suit l'enfant : la porte ouvre la 4 ou la 7 ; la 9 s'ouvre quand le niveau est là, ou quand la 7 est finie.
+  var JR = window.Joueurs;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function finie(a) { return memo.fait[a].length >= M.MISSIONS[a].length; }
+  function serieDe(p) { return p === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && memo.fait[9].length) ? 9 : p; }
   var hors = '';                                       // ce qui se dit en dehors d'une manche : la carte, la fête
   function direHors(t) { hors = t; dire(t); }
   function choisirAge(a) {
-    age = a; missions = M.MISSIONS[a]; document.body.dataset.age = a;
+    age = a; missions = M.MISSIONS[a]; document.body.dataset.age = a; document.body.dataset.serie = a;
+    $('#plusFacile').hidden = a === 4; $('#plusDifficile').hidden = a === 9 || a === 7 && !(finie(7) || memo.fait[9].length || cran() >= 8.8);
     foyer(null, true);
     direHors(memo.fait[age].length ? (a === 4 ? hors : 'Choisis une activité.') : a === 4 ? 'Bienvenue dans la maison des grands\u00a0! Je suis Noé. Touche la première image.' : 'Bienvenue dans la maison des grands\u00a0! Je suis Mila. Choisis la première activité.');
   }
@@ -258,6 +265,8 @@
         M.EMPLOI[j].map(function (m) { return '<span class="cours"><span class="im">' + D.un(M.MATIERES[m].img) + '</span>' + M.MATIERES[m].mot + '</span>'; }).join('') + '</div>';
     }).join('') + (M.JOURS.indexOf(p.auj) < 0 ? '<p class="note-auj">Aujourd’hui, c’est ' + p.auj + '.</p>' : '') + '</div>';
     if (p && p.p === 'etiquette') s += '<div class="pan etiquette"><span class="im vet">' + D.un(p.img) + '</span><b>' + p.mot + '</b><div class="symboles" role="img" aria-label="' + attr(p.symboles.map(function (x) { return M.SYMBOLES[x]; }).join(', ')) + '">' + p.symboles.map(function (x) { return '<span class="im">' + D.un(x) + '</span>'; }).join('') + '</div></div>';
+    if (p && p.p === 'table') s += '<div class="pan ptable"><table><thead><tr><th>' + p.titre + '</th>' + p.tetes.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>' + p.rangs.map(function (l) {
+      return '<tr><th>' + (l[0] ? '<span class="im">' + D.un(l[0]) + '</span>' : '') + '<span>' + l[1] + '</span></th>' + l.slice(2).map(function (c) { return '<td>' + (c.img ? '<span class="im grand" role="img" aria-label="' + attr(M.SYMBOLES[c.img]) + '">' + D.un(c.img) + '</span>' : c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
     if (p && p.p === 'plan') s += '<div class="pan pplan">' + plan(null, false) + '</div>';
     if (p && p.p === 'listes') s += '<div class="pan listes"><div><b>La liste</b>' + p.liste.map(function (id) { return '<span><span class="im">' + D.un(id) + '</span>' + M.PRODUITS[id][0] + '</span>'; }).join('') + '</div><div class="chariot"><b>Dans le chariot</b>' + p.chariot.map(function (id) { return '<span><span class="im">' + D.un(id) + '</span>' + M.PRODUITS[id][0] + '</span>'; }).join('') + '</div></div>';
     if (p && p.p === 'collecte') s += '<div class="pan collecte"><b class="titre">Le passage des camions (le matin)</b><div class="jours">' + M.SEMAINE.map(function (j) {
@@ -278,7 +287,7 @@
     debut: function (d) {
       var tuiles = !!d.tuiles;
       scene.innerHTML = panneau(d);
-      bas.innerHTML = '<div class="options ' + (tuiles ? 'tuiles' : 'lignes') + '" data-n="' + d.options.length + '">' + d.options.map(function (o, k) {
+      bas.innerHTML = '<div class="options ' + (tuiles ? 'tuiles' : age === 9 ? 'lignes courts' : 'lignes') + '" data-n="' + d.options.length + '">' + d.options.map(function (o, k) {
         return '<button type="button" class="option" data-k="' + k + '" aria-label="' + attr(o.mot) + '">' + (o.img ? '<span class="im">' + D.un(o.img) + '</span>' : '') + '<span class="mot">' + o.mot + '</span></button>';
       }).join('') + '</div>';
       return age === 4 ? d.options.map(function (o) { return o.mot; }).join(', ') + '\u00a0?' : '';
@@ -297,7 +306,7 @@
   function pieceHTML(p, d) {
     var ecrit = !p.img;
     return '<button type="button" class="piece tirable' + (ecrit ? ' ecrit' : '') + '" data-p="' + p.id + '" aria-label="' + attr(p.mot) + '">' + (ecrit ? '' : '<span class="im">' + D.un(p.img) + '</span>') +
-      (p.badge ? '<span class="badge">' + D.un(p.badge) + '</span>' : '') + (ecrit || age === 7 ? '<span class="mot">' + p.mot + '</span>' : '') + '</button>';
+      (p.badge ? '<span class="badge">' + D.un(p.badge) + '</span>' : '') + (ecrit || age !== 4 ? '<span class="mot">' + p.mot + '</span>' : '') + '</button>';
   }
   T.depose = {
     debut: function (d) {
@@ -321,12 +330,12 @@
     habille: function (h) { var z = $('.noe', scene); if (z) z.innerHTML = D.svg(D.noe(jeu.S.porte, h || ''), '0 0 100 150'); },
     dessine: function (d) {
       var r = $('.reserve', bas), ecrit = d.pieces.some(function (p) { return !p.img; }), u = Math.min(innerWidth, innerHeight) / 100;
-      grille(r, d.pieces.length, { r: ecrit ? 0.42 : age === 7 ? 1.22 : 1, max: ecrit ? 190 : Math.max(104, u * 17) });
+      grille(r, d.pieces.length, { r: ecrit ? 0.42 : age !== 4 ? 1.22 : 1, max: ecrit ? 190 : Math.max(104, u * 17) });
       var z = $('.zones', scene), sets = $('.sets', scene), b;
       if (sets) grille(sets, d.convives.length, { r: 0.8, max: 420, trou: 14 });
       if (!z) return;
       if (d.forme === 'plan') grille(z, 6, { cols: 3, r: 0.9, max: 220, trou: 10 });
-      else if (d.forme === 'cases') grille(z, d.zones.length, { r: age === 7 ? 1.22 : 1, max: Math.max(120, u * 19), trou: 10, ligne: true });
+      else if (d.forme === 'cases') grille(z, d.zones.length, { r: age !== 4 ? 1.22 : 1, max: Math.max(120, u * 19), trou: 10, ligne: true });
       else if (d.forme === 'colonnes') {
         b = z.getBoundingClientRect();
         z.dataset.sens = d.zones.length === 1 ? 'un' : b.width > b.height * 1.25 ? 'cols' : 'rangs';
@@ -504,7 +513,7 @@
         jeu.S.n[p.id] = 0;
         var cases = ''; for (var i = p.max; i >= 1; i--) cases += '<i class="' + (i <= p.besoin ? 'voulu' : '') + '" data-i="' + i + '"></i>';
         return '<button type="button" class="pot" data-id="' + p.id + '" aria-label="' + attr(p.mot) + '"><span class="besoin" aria-hidden="true">' + new Array(p.besoin + 1).join('<span class="im">' + D.un(p.unite) + '</span>') + '</span>' +
-          '<span class="im sujet">' + D.un(p.img) + '</span><span class="jauge" aria-hidden="true">' + cases + '</span><span class="mot">' + (age === 7 ? p.mot : '') + '</span></button>';
+          '<span class="im sujet">' + D.un(p.img) + '</span><span class="jauge" aria-hidden="true">' + cases + '</span><span class="mot">' + (age !== 4 ? p.mot : '') + '</span></button>';
       }).join('') + '</div>';
       bas.innerHTML = VALIDER;
       this.maj(d);
@@ -701,6 +710,7 @@
   function feter() {
     toutArreter();
     var m = jeu.m, deja = estFait(m), paquet = '', offert = false, nb, raison, suivant = -1, e = jeu.erreurs === 0 ? 3 : jeu.erreurs <= 3 ? 2 : 1, avant = grade().rang;
+    if (!deja) { try { if (joueur()) JR.resultat(jeu.erreurs <= (age === 9 ? 3 : 2)); } catch (err) { /* sans joueur */ } }     // avant noter() : la sauvegarde ferait compter la réussite deux fois
     if (!deja) memo.fait[age].push(m.id);
     memo.etoiles[age][m.id] = Math.max(e, memo.etoiles[age][m.id] || 0);
     nb = memo.fait[age].length;
@@ -708,7 +718,7 @@
     raison = 'maison-' + age + '-' + Math.floor(nb / 3);
     if (!deja && nb % 3 === 0 && !memo.paquets[raison]) {
       var demande = false;
-      try { if (window.Paquet && window.Paquet.donner) { paquet = window.Paquet.donner(String(age), raison) || ''; demande = true; } } catch (err) { paquet = ''; }
+      try { if (window.Paquet && window.Paquet.donner) { paquet = window.Paquet.donner(age === 4 ? '4' : '7', raison) || ''; demande = true; } } catch (err) { paquet = ''; }
       memo.paquets[raison] = demande ? 1 : 0; offert = true;
     }
     noter();
@@ -734,7 +744,8 @@
 
   /* ───────── les boutons de toujours ───────── */
   $('#age4').addEventListener('click', function () { audio(); choisirAge(4); });
-  $('#age7').addEventListener('click', function () { audio(); choisirAge(7); });
+  $('#age7').addEventListener('click', function () { audio(); choisirAge(serieDe(7)); });
+  $('#plusFacile').addEventListener('click', function () { audio(); choisirAge(age === 9 ? 7 : 4); }); $('#plusDifficile').addEventListener('click', function () { audio(); choisirAge(age === 4 ? 7 : 9); });
   $('#pieces').addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('.mission'); if (!b || b.disabled) return; audio(); lancer(+b.getAttribute('data-i')); });
   $('#versDefis').addEventListener('click', function () { audio(); defis(); });
   $('#defis').addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('.defi'); if (b) { audio(); cocher(b.dataset.id, b); } });

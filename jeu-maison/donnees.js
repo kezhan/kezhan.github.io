@@ -615,6 +615,7 @@
       else if (r.r === 'famMax') { d.zones.forEach(function (z) { var l = dans(z.id).filter(function (p) { return p.fam === r.fam; }); if (l.length > r.n) f = f.concat(l.slice(r.n).map(function (p) { return p.id; })); }); }
       else if (r.r === 'famPas') { f = dans(r.z).filter(function (p) { return p.fam === r.fam; }).map(function (p) { return p.id; }); }
       else if (r.r === 'chacun') { if (d.zones.some(function (z) { var k = dans(z.id).length; return k < r.min || k > r.max; })) return { aide: r.aide, fautifs: [], regle: i }; }
+      else if (r.r === 'total') { if (dans(r.z).reduce(function (s, p) { return s + p.prix; }, 0) !== r.val) return { aide: r.aide, fautifs: [], regle: i }; }
       if (f.length) return { aide: r.aide, fautifs: f, regle: i };
     }
     return null;

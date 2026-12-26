@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La maison des grands</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un jeu pour apprendre à faire tout seul, avec Noé, Mila et leur famille : s’habiller, mettre la table, ranger et trier à 4 ans ; lacets, cartable, planning, lessive, courses et tâches partagées à 7 ans. Chaque activité finit par un défi à faire en vrai.">
+<meta name="description" content="Un jeu pour apprendre à faire tout seul, avec Noé, Mila et leur famille : s’habiller, mettre la table, ranger, trier ; lacets, cartable, planning, lessive, courses et tâches partagées ; puis budget, recettes et horaires. Chaque activité finit par un défi à faire en vrai.">
 <meta name="theme-color" content="#fdf0dc">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,6 +52,8 @@
 
   <section id="foyer" hidden>
     <div class="fronton"><div class="chef"></div><div class="qui"><h2>Ma maison</h2><p id="grade"></p></div>
+      <div class="paliers"><button type="button" class="palier" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg><span>Plus facile</span></button>
+      <button type="button" class="palier" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg><span>Plus difficile</span></button></div>
       <button type="button" class="btn or petit" id="versDefis" hidden><span>Mes défis en vrai</span><b></b></button></div>
     <div id="pieces"></div>
   </section>
@@ -71,6 +73,7 @@
 
 <script src="../cartes/paquet.js"></script>
 <script src="donnees.js"></script>
+<script src="grands.js"></script>
 <script src="dessins.js"></script>
 <script src="jeu.js"></script>
 </body>

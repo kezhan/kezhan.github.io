@@ -5,7 +5,7 @@
    une solution juste pour chaque défi (et un refus pour les mauvaises réponses). */
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm');
-var M = require('./donnees.js');
+var M = require('./donnees.js'); require('./grands.js');
 var bac = { window: {}, console: console };
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'dessins.js'), 'utf8'), bac);
 var D = bac.window.Dessins;
@@ -58,7 +58,7 @@ Object.keys(M.UNITES).forEach(function (u) { ok(M.UNITES[u].length === 2, 'unit�
 /* ───────── une manche ───────── */
 function panneau(p, ou) {
   if (!p) return;
-  ok(/^(image|duo|emploi|etiquette|plan|listes|collecte|note|tour|regles|meteo)$/.test(p.p), ou + ' : panneau inconnu ' + p.p);
+  ok(/^(image|duo|emploi|etiquette|plan|listes|collecte|note|tour|regles|meteo|table)$/.test(p.p), ou + ' : panneau inconnu ' + p.p);
   if (p.img) dessin(p.img, ou + ' panneau');
   if (p.mot) texte(p.mot, 40, ou + ' panneau');
   if (p.duo) { ok(p.duo.length === 3, ou + ' : duo'); ok(!!D.QUI[p.duo[0]] && !!D.QUI[p.duo[2]] && !!D.G[p.duo[1]], ou + ' : duo inconnu ' + p.duo); }
@@ -117,7 +117,7 @@ function depose(d, ou, m) {
     ok(!!M.verdict(d, {}), ou + ' : valider sans rien poser est accepté');
     ok((d.regles || []).length >= 1, ou + ' : aucune règle');
     (d.regles || []).forEach(function (r, i) {
-      ok(/^(tous|bon|dans|avant|pasDans|fam|famMax|famPas|chacun)$/.test(r.r), ou + ' : règle inconnue ' + r.r);
+      ok(/^(tous|bon|dans|avant|pasDans|fam|famMax|famPas|chacun|total)$/.test(r.r), ou + ' : règle inconnue ' + r.r);
       texte(r.aide, 120, ou + ' règle ' + i);
       if (r.dit) texte(r.dit, 60, ou + ' règle ' + i);
       if (r.p) ok(!!parId(d.pieces, r.p), ou + ' : règle sur une carte absente ' + r.p);
@@ -202,6 +202,7 @@ function geste(d, ou) {
 
 function reglage(d, ou) {
   uniques(d.boutons, ou);
+  if (d.recette) return;
   var s = d.panneau.symboles, chaud = 0; s.forEach(function (x) { if (M.CHALEUR[x]) chaud = M.CHALEUR[x]; });
   ok(d.boutons.length >= 2, ou + ' : moins de deux boutons');
   ok(d.boutons.some(function (b) { return b.options.some(function (o) { return !o.ok; }); }), ou + ' : aucune erreur possible');
@@ -247,11 +248,45 @@ function choix(d, ou) {
   }
 }
 
+/* ───────── la série difficile : chaque réponse est refaite ici, à partir de ce qui est écrit à l'écran ───────── */
+var sortes = {};
+function lu(s) { return +String(s).replace(/(\d)\u00a0(?=\d{3})/g, '$1').replace(',', '.').replace('−', '-').replace(/\u00a0?[^\d.]+$/, ''); }
+function min(s) { var m = /^(\d+)\u00a0h\u00a0(\d\d)$/.exec(s); if (m) { ok(+m[2] < 60 && +m[1] < 24, 'heure impossible ' + s); return m[1] * 60 + +m[2]; } return parseInt(s, 10); }
+function grand(d, ou) {
+  var t = d.txt.replace(/(\d)\u00a0(?=\d{3})/g, '$1'), p = d.panneau || {}, g = p.rangs, bon = d.options && d.options.filter(function (o) { return o.ok; })[0].mot, n = (t.match(/\d+/g) || []).map(Number), h = (d.txt.match(/\d+\u00a0h\u00a0\d\d|\d+ h \d\d/g) || []).map(function (x) { return min(x.replace(/ /g, '\u00a0')); }), k, v, i, j;
+  function som(x) { return x.reduce(function (a, b) { return a + b; }, 0); }
+  function egal(x, y) { ok(Math.abs(x - y) < 1e-6, ou + ' : ' + t + ' → ' + bon + ' au lieu de ' + y); }
+  if (g) { ok(g.length >= 2 && g.every(function (l) { return l.length === p.tetes.length + 2; }), ou + ' : tableau incomplet'); g.forEach(function (l) { if (l[0]) dessin(l[0], ou); l.slice(1).forEach(function (c) { if (c.img) dessin(c.img, ou); else ok(typeof c === 'string' && c.length <= 24 && !/NaN|undefined|'/.test(c), ou + ' : case ' + c); }); }); v = g.map(function (l) { return lu(l[2].img ? l[2].img.slice(4) : l[2]); }); }
+  if (d.options) d.options.forEach(function (o) { ok(!/^(0\D|-|−)/.test(o.mot) || /^0,/.test(o.mot), ou + ' : réponse impossible ' + o.mot); });
+  if (d.options) ok(d.options.length >= 3, ou + ' : trop peu de réponses');
+  if (/doit être à l’école/.test(t)) { k = 'lever'; egal(min(bon), h[0] - som(v)); } else if (/commencer le gratin/.test(t)) { k = 'four'; egal(min(bon), h[0] - som(v)); }
+  else if (/même temps/.test(t)) { k = 'conflit'; var q = []; for (i = 0; i < g.length; i++) for (j = i + 1; j < g.length; j++) if (Math.max(min(g[i][2]), min(g[j][2])) < Math.min(min(g[i][3]), min(g[j][3]))) q.push(g[i][1] + ' et ' + g[j][1].toLowerCase()); ok(q.length === 1 && q[0] === bon, ou + ' : chevauchement ' + q); }
+  else if (/seule organisation/.test(t)) { k = 'ordre'; var nbr = 0; (function f(r, pl) { if (!r.length) { if (!M.verdict(d, pl)) nbr++; return; } r.forEach(function (x) { var y = Object.assign({}, pl); y[x.id] = d.zones[d.pieces.length - r.length].id; f(r.filter(function (w) { return w !== x; }), y); }); })(d.pieces, {}); ok(nbr === 1, ou + ' : ' + nbr + ' organisations possibles'); }
+  else if (/trois choses/.test(t)) { k = 'reste'; egal(lu(bon), n[0] - som(v)); } else if (/billet/.test(t)) { k = 'monnaie'; egal(lu(bon), n[0] - som(v)); } else if (/par mois/.test(t)) { k = 'mois'; egal(lu(bon), n[0] - som(v)); }
+  else if (/par semaine. Combien/.test(t) && n.length === 3) { k = 'épargne'; i = lu(bon); ok(n[1] + n[2] * i >= n[0] && n[1] + n[2] * (i - 1) < n[0], ou + ' : semaines ' + bon); }
+  else if (/exactement/.test(t)) { k = 'caddie'; var s = M.resoudre(d), c = d.pieces.filter(function (x) { return s[x.id]; }); ok(c.length === 4 && som(c.map(function (x) { return lu(x.mot.replace(/^.* (?=\d)/, '')); })) === n[0] && c.some(function (x) { return M.PRODUITS[x.id][1] === 'fruits'; }), ou + ' : panier'); d.pieces.forEach(function (x) { ok((x.fam === 'fruit') === (M.PRODUITS[x.id][1] === 'fruits'), ou + ' : ' + x.id + ' fruit ou non'); }); }
+  else if (/on est \d+. Quelle quantité/.test(t)) { k = 'quantité'; i = /\? (.+)\u00a0: …/.exec(t.replace(/\u00a0\?/, '?'))[1]; j = g.filter(function (l) { return l[1] === i; })[0]; egal(lu(bon) * parseInt(/\d+/.exec(p.titre)[0], 10), lu(j[2]) * n[0]); }
+  else if (/Règle chaque quantité/.test(t)) { k = 'recette'; d.boutons.forEach(function (b) { j = g.filter(function (l) { return l[1] === b.mot; })[0]; ok(b.options.length === 3, ou + ' : trois crans pour ' + b.mot); b.options.forEach(function (o) { ok((Math.abs(lu(o.mot) * parseInt(/\d+/.exec(p.titre)[0], 10) - lu(j[2]) * n[0]) < 1e-6) === !!o.ok, ou + ' : ' + b.mot + ' ' + o.mot); }); }); }
+  else if (/crêpes peut-elle/.test(t)) { k = 'crêpes'; egal(lu(bon) * n[1], n[2] * n[0]); } else if (/gâteaux entiers/.test(t)) { k = 'fournées'; egal(lu(bon), Math.min.apply(null, g.map(function (l) { return Math.floor(lu(l[3]) / lu(l[2])); }))); }
+  else if (/gradué/.test(t)) { k = 'mesure'; egal(lu(bon), lu(p.mot.split(' = ')[1]) * (/trois quarts/.test(t) ? 0.75 : /un quart/.test(t) ? 0.25 : 0.5)); }
+  else if (/manger en premier/.test(t)) { k = 'dates'; var MO = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin']; j = d.pieces.slice().sort(function (a, b) { return a.z < b.z ? -1 : 1; }).map(function (x) { var m = / (\d+)(?:er)?\u00a0(\S+)$/.exec(x.mot); return MO.indexOf(m[2]) * 100 + +m[1]; }); ok(j.every(function (x, i) { return x > 0 && (!i || x > j[i - 1]); }), ou + ' : dates ' + j); ok(Math.floor(j[0] / 100) !== Math.floor(j[4] / 100), ou + ' : un seul mois'); }
+  else if (/encore manger/.test(t)) { k = 'limites'; d.pieces.forEach(function (x) { var l = /jusqu’au (\d+)$/.exec(x.mot); ok(!!l || /de préférence \d+$/.test(x.mot), ou + ' : date ' + x.mot); ok(x.z === (l && +l[1] < n[0] ? 'jeter' : 'manger'), ou + ' : ' + x.mot); }); }
+  else if (/dernier jour/.test(t)) { k = 'ouvert'; i = M.SEMAINE.indexOf(/depuis ([a-z]+)/.exec(t)[1]); ok(M.SEMAINE[(i + n[0]) % 7] === bon.toLowerCase(), ou + ' : dernier jour ' + bon); } else if (/écart de température/.test(t)) { k = 'froid'; egal(lu(bon), lu(g[0][2]) - lu(g[1][2])); }
+  else if (/étiquette, puis règle/.test(t)) { k = 'étiquette'; ok(d.boutons.length === 4 && d.panneau.symboles.indexOf('javelPas') >= 0 && !d.boutons[1].options[0].ok && d.boutons[1].options[1].ok, ou + ' : eau de Javel'); } else if (/même machine/.test(t)) { k = 'ensemble'; egal(lu(bon), Math.min.apply(null, v)); }
+  else if (/On lance une machine/.test(t)) { k = 'tambour'; d.pieces.forEach(function (x) { ok((x.z === 'machine') === ((M.CHALEUR[x.badge] || 0) >= n[0]), ou + ' : ' + x.id + ' ' + x.badge); }); }
+  else if (/Combien de lessive/.test(t)) { k = 'dosage'; i = g.filter(function (l) { return t.indexOf('le linge ' + l[1].toLowerCase()) > 0; })[0]; j = ['douce', 'moyenne', 'dure'].indexOf(/L’eau est (\S+)/.exec(t)[1]); egal(lu(bon), n[0] * lu(i[2 + j])); } else if (/doit-elle démarrer/.test(t)) { k = 'différé'; egal(min(bon), h[1] - h[0]); }
+  else if (/moins cher au kilo/.test(t)) { k = 'kilo'; j = g.map(function (l) { return lu(l[3]) / (/kg/.test(l[2]) ? 1000 : lu(l[2])); }); i = Math.min.apply(null, j); ok(j.filter(function (x) { return Math.abs(x - i) < 1e-9; }).length === 1 && g[j.indexOf(i)][1] === bon, ou + ' : kilo ' + bon); }
+  else if (/Trois pour le prix de deux/.test(t)) { k = 'promo'; egal(lu(bon), (n[0] - Math.floor(n[0] / 3)) * n[1]); } else if (/remise/.test(t)) { k = 'soldes'; egal(lu(bon), n[0] * (100 - n[1]) / 100); }
+  else if (/compteur/.test(t)) { k = 'compteur'; egal(lu(bon), v[1] - v[0]); } else if (/un bain/.test(t)) { k = 'douche'; egal(lu(bon), v[1] - v[0] * n[0]); } else if (/robinet/.test(t)) { k = 'fuite'; egal(lu(bon), n[0] * 24 * n[1]); }
+  else if (/en 4 semaines/.test(t)) { k = 'courant'; egal(lu(bon), v[0] * v[1] * n[0] * 4 / 100); } else ok(false, ou + ' : question non contrôlée : ' + t);
+  sortes[k] = 1;
+}
+
 var MOTEURS = { depose: depose, relier: relier, dose: dose, geste: geste, reglage: reglage, phrase: phrase, choix: choix };
 var types = {}, ids = {}, defis = {};
-[4, 7].forEach(function (age) {
+[4, 7, 9].forEach(function (age) {
   var liste = M.MISSIONS[age];
-  ok(liste.length === (age === 4 ? 8 : 10), age + ' ans : ' + liste.length + ' activités');
+  ok(liste.length === (age === 7 ? 10 : 8), age + ' ans : ' + liste.length + ' activités');
   liste.forEach(function (m) {
     var ou0 = age + ' ans ' + m.id;
     ok(!ids[m.id], ou0 + ' : identifiant d’activité en double'); ids[m.id] = 1;
@@ -268,7 +303,7 @@ var types = {}, ids = {}, defis = {};
         types[age + d.t] = 1; variantes[JSON.stringify(d)] = 1;
         texte(d.txt, age === 4 ? 120 : 140, ou + ' consigne'); texte(d.savoir, 150, ou + ' à savoir');
         panneau(d.panneau, ou);
-        try { MOTEURS[d.t](d, ou, m); } catch (e2) { ok(false, ou + ' : contrôle planté au tirage ' + g + ' : ' + e2.message); }
+        try { MOTEURS[d.t](d, ou, m); if (age === 9) grand(d, ou); } catch (e2) { ok(false, ou + ' : contrôle planté au tirage ' + g + ' : ' + e2.message); }
         if (typeof manche !== 'function') break;
       }
       if (typeof manche === 'function' && d && !(d.t === 'choix' && d.auj)) ok(Object.keys(variantes).length >= 2, ou + ' : toujours le même tirage');
@@ -276,8 +311,10 @@ var types = {}, ids = {}, defis = {};
     // même graine, même manche (pour rejouer un essai)
     m.manches.forEach(function (manche, i) { if (typeof manche !== 'function') return; var u = '', v = ''; try { u = JSON.stringify(M.concret(manche, M.alea(7))); v = JSON.stringify(M.concret(manche, M.alea(7))); } catch (e) { u = 'x'; } ok(u === v, ou0 + ' manche ' + (i + 1) + ' : tirage non reproductible'); });
   });
-  ok(Object.keys(types).filter(function (k) { return k.charAt(0) === String(age); }).length >= (age === 4 ? 4 : 6), age + ' ans : pas assez de variété de manipulations');
+  ok(Object.keys(types).filter(function (k) { return k.charAt(0) === String(age); }).length >= (age === 7 ? 6 : age === 9 ? 3 : 4), age + ' ans : pas assez de variété de manipulations');
 });
+
+ok(Object.keys(sortes).length === 30, 'les 30 sortes de questions difficiles sont contrôlées (' + Object.keys(sortes).length + ' : ' + Object.keys(sortes) + ')');
 
 /* ───────── les fichiers ───────── */
 var html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8'), css = fs.readFileSync(path.join(__dirname, 'style.css'), 'utf8'), js = fs.readFileSync(path.join(__dirname, 'jeu.js'), 'utf8');
@@ -286,7 +323,7 @@ ok(/href="\.\.\/jeux\/"/.test(html), 'index.html : lien retour vers ../jeux/');
 ok(/\.\.\/cartes\/paquet\.js/.test(html), 'index.html : paquet de cartes');
 ok(/Baloo\+2/.test(html), 'index.html : police Baloo 2');
 ok(/name="viewport"/.test(html), 'index.html : viewport');
-['donnees.js', 'dessins.js', 'jeu.js', 'style.css'].forEach(function (f) { ok(html.indexOf(f) >= 0 && fs.existsSync(path.join(__dirname, f)), 'index.html : ' + f); });
+['donnees.js', 'grands.js', 'dessins.js', 'jeu.js', 'style.css'].forEach(function (f) { ok(html.indexOf(f) >= 0 && fs.existsSync(path.join(__dirname, f)), 'index.html : ' + f); });
 ok(!/<img|\.png|\.jpg|\.gif/.test(html.replace(/apercu\.jpg/g, '')) && !/url\((?!["']?data:)/.test(css), 'aucune image externe');
 ok(/prefers-reduced-motion/.test(css), 'style.css : mouvement réduit');
 ok(/speechSynthesis/.test(js) && /fr-FR/.test(js), 'jeu.js : voix française');

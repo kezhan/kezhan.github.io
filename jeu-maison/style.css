@@ -317,3 +317,23 @@ body[data-age="4"] .f-bacs .zone > .mot, body[data-age="4"] .f-sac .zone > .mot 
 .f-colonnes .zones[data-sens="rangs"] .zone .piece { gap: 2px; padding: 2px 3px; } .f-colonnes .zones[data-sens="rangs"] .zone .piece .im { flex: 0 0 25%; }
 @media (max-height: 600px) and (orientation: portrait) { .f-sac .zone > .im { height: 58px; width: 64px; } }
 .piece .im { min-height: 14px; }
+
+/* ───────── la série difficile, et le choix du niveau dans la maison ───────── */
+.paliers { display: flex; gap: 8px; } .paliers:not(:has(.palier:not([hidden]))) { display: none; }
+.palier { min-height: 46px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 23px; background: var(--papier); color: var(--bleu2); box-shadow: var(--ombre); font: inherit; font-weight: 800; font-size: 17px; white-space: nowrap; cursor: pointer; } .palier[hidden] { display: none; }
+.palier svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.ptable { padding: calc(var(--u) * .8) calc(var(--u) * 1.6); } .ptable table { border-collapse: collapse; font-size: max(16px, calc(var(--u) * 2.5)); font-weight: 800; white-space: nowrap; }
+.ptable th, .ptable td { padding: max(3px, calc(var(--u) * .5)) max(7px, calc(var(--u) * 1.4)); text-align: center; border-bottom: 2px solid #f1e3cc; } .ptable tbody tr:last-child > * { border-bottom: 0; }
+.ptable thead th { font-size: max(14px, calc(var(--u) * 2)); color: var(--toit); } .ptable tr > th:first-child { text-align: left; }
+.ptable tbody th { font-weight: 700; } .ptable .im { display: inline-block; vertical-align: middle; width: max(28px, calc(var(--u) * 4.4)); height: max(28px, calc(var(--u) * 4.4)); margin-right: 8px; } .ptable .im.grand { margin: 0; width: max(38px, calc(var(--u) * 5.6)); height: max(38px, calc(var(--u) * 5.6)); } .ptable .im svg { width: 100%; height: 100%; }
+.options.courts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .options.courts .option { justify-content: center; text-align: center; font-weight: 800; }
+@media (max-width: 480px) { .ptable th, .ptable td { padding-inline: 6px; } .fronton #versDefis { margin-left: 0; } }
+@media (orientation: landscape) and (max-height: 560px) { .palier { min-height: 44px; } .ptable table { font-size: 15px; } .ptable th, .ptable td { padding: 1px 8px; } .ptable .im { width: 24px; height: 24px; } .ptable .im.grand { width: 34px; height: 34px; } }
+#corps:has(.courts) #scene { flex: 1.6 1 0; } #corps:has(.courts) #bas { flex: 0 0 auto; } .ptable tr > th:first-child { white-space: normal; } .ptable tbody th { min-width: 6em; }
+@media (min-aspect-ratio: 3/2) { #corps:has(.courts) #scene, #corps:has(.courts) #bas { flex: 1 1 0; } body[data-serie="9"] #scene.t-reglage { flex: 1 1 0; } body[data-serie="9"] #bas.t-reglage { flex: 1.25 1 0; } }
+@media (orientation: landscape) and (max-height: 560px) { .reglage { padding: 1px 3px; } .options.courts .option { padding-inline: 6px; } }
+/* les symboles à lire pour répondre : assez grands pour qu'on voie le nombre */
+.ptable .im.grand { width: max(50px, calc(var(--u) * 6.4)); height: max(50px, calc(var(--u) * 6.4)); }
+body[data-serie="9"] .f-sac .piece .badge { width: max(38px, 48%); height: max(38px, 42%); }
+@media (orientation: portrait) and (max-width: 480px) { .ptable table { font-size: 18px; } .ptable thead th { font-size: 15px; } }
+@media (orientation: landscape) and (max-height: 560px) { .ptable .im.grand { width: 46px; height: 46px; } }
