@@ -39,10 +39,48 @@ Trois créatures menées jusqu'au bout d'abord (Léiwchen, Bärli, Plumix), vues
 - [ ] Faire réécouter les 30 sons chinois de synthèse par quelqu'un qui parle chinois
 
 ## 4. Les autres jeux
-- [ ] Des niveaux difficiles dans les jeux hors école qui n'en ont pas (environ 45), quelques-uns par séance. Faits : horloge, grammaire, hasard, lecture, solfège, échecs, formes, carte au trésor, engrenages, planètes, circuits, ponts, lumière, matière, météo, microscope, santé, cuisine, métiers, potager, corps humain, aéroport, métro, moulin à mots, ferme, poste, route, internet.
-- [ ] Plus de petits films animés d'explication
+Le plan de la semaine (mis au propre le 26 décembre, à la demande de l'auteur). On suit l'ordre ; une ligne = un résultat visible, publié et vérifié.
+Une série difficile, c'est : 8 à 11 missions pour les 9-12 ans, un niveau qui suit l'enfant, un escalier « Plus facile / Plus difficile », et un vérificateur qui refait les comptes. Modèles à copier : `jeu-internet/grands.js` (jeu à données), `jeu-route/grands.js` (jeu à scènes).
+
+Séries difficiles déjà faites : horloge, grammaire, hasard, lecture, solfège, échecs, formes, carte au trésor, engrenages, planètes, circuits, ponts, lumière, matière, météo, microscope, santé, cuisine, métiers, potager, corps humain, aéroport, métro, moulin à mots, ferme, poste, route, internet.
+
+### A. Les jeux où l'on apprend le plus (séries difficiles)
+- [ ] Histoires : textes plus longs, ce qui n'est pas dit, l'ordre des causes, le sens d'un mot par la phrase
+- [ ] Pixel : coordonnées négatives, rotations, images codées en binaire, agrandir et réduire
+- [ ] Gardiens (nature) : kWh, eau, bilan d'une semaine, choisir avec un budget
+- [ ] Forêt : chaînes alimentaires, clé de détermination, âge d'un arbre, traces ; lui écrire aussi un vérificateur
+- [ ] Olympiades : moyennes, temps au centième, graphiques, classements
+- [ ] Maison : planning, budget, recettes à changer d'échelle, étiquettes de lavage
+- [ ] Émotions : émotions mêlées, points de vue, trouver un accord
+- [ ] Pompiers : lire un plan d'évacuation, triangle du feu, les bons numéros, premiers gestes
+
+### B. La musique et les arts (séries difficiles)
+- [ ] Rythmes : contretemps, triolets, mesures à 3 et 6 temps
+- [ ] Mélodies : intervalles, accords majeurs et mineurs, dictée de cinq notes
+- [ ] Studio : images par seconde, trajectoires, montage
+- [ ] Couleurs : codes rouge-vert-bleu, complémentaires, contrastes
+- [ ] Artistes, puis Dessin : perspective, proportions, ombres
+- [ ] Ludothèque : des adversaires plus forts et des problèmes à résoudre
+
+### C. Les mondes en 3D (séries difficiles), et la vue fluide sur tablette
+- [ ] Cubes, Globe, Fusée : volumes et vues ; fuseaux horaires et coordonnées ; gravité et orbites
+- [ ] Corps, Volcan, Océan, Dinos : mesures, frises du temps, enchaînements de causes
+- [ ] Égypte, Château, Chantier : numération égyptienne, plans à l'échelle, machines simples
+- [ ] Safari, Abeilles, Sentier : enquêtes, comptages, calculs plus durs
+(Une carte par jeu : on découpe la ligne au moment de la commencer.)
+
+### D. Ce que l'on voit partout
+- [ ] Des petits films animés d'explication, trois d'abord : les fractions, la retenue, le jour et la nuit ; puis un par grande notion
 - [ ] Une place sur l'île en 3D pour L'école des langues
-- [ ] Vers l'application : polices rangées dans le site, voix du système (`univers/APPLICATION.md`)
+- [ ] Retirer « 4 ans » et « 7 ans » des descriptions de pages qui les montrent encore (une seule passe, tous les jeux)
+
+### E. Vers l'application (`univers/APPLICATION.md`)
+- [ ] Ranger la police Baloo 2 dans le site : plus rien à télécharger ailleurs
+- [ ] Jouer sans connexion : vérifier les jeux un par un, réseau coupé
+- [ ] La voix du système, avec un repli quand il n'y en a pas
+
+### F. Plus tard : les jeux de Noël
+- [ ] Flocons, Marché de Noël, Orchestre, Tournée du traîneau : leurs séries difficiles attendront l'automne, ils ne servent plus avant décembre
 
 ## Fait
 - [x] 25 décembre : le dragon de jade, septième compagnon d'Académia : un œuf éclot dès trois amis, quatre formes (niveaux 1, 15, 30, 45), accessoires, geste d'attaque, 2D et 3D
@@ -54,3 +92,5 @@ Trois créatures menées jusqu'au bout d'abord (Léiwchen, Bärli, Plumix), vues
 
 ## Questions pour l'auteur
 - Les 30 sons chinois de synthèse (`jeu-langues/outils/voix_zh/`) : connais-tu quelqu'un qui parle chinois pour les réécouter ? Conseil : les garder en attendant, une reconnaissance vocale les comprend (aucune oreille humaine ne les a vérifiés), et ne remplacer que ceux qui sonnent faux.
+- Le plan ci-dessus : l'ordre te va-t-il ? Conseil : A d'abord (ce qui sert le plus à l'école), puis D, plus visible, en alternance avec B et C. Sans réponse, on suit l'ordre écrit.
+- Une vraie tablette : peux-tu ouvrir un jeu en 3D sur la tienne et dire si c'est fluide ? Conseil : essayer Académia et le Sentier, où les personnages bougent le plus.
