@@ -567,6 +567,7 @@
       var c = [[m, r.bottom + 8], [w - l - 10, h - 54], [10, h - 54], [m, h - 54], [m, r.top - 52], [w - l - 10, 74], [10, 74], [r.right + 8, r.top + r.height / 2 - 22], [r.left - l - 8, r.top + r.height / 2 - 22]].filter(function (q) { return q[0] >= 4 && q[1] >= 4 && q[0] + l <= w - 4 && q[1] + 44 <= h - 4 && libre(q[0], q[1], l); })[0];
       if (!c) { racine.hidden = true; ou = null; return; } racine.style.left = Math.round(c[0]) + 'px'; racine.style.top = Math.round(c[1]) + 'px'; racine.style.visibility = '';
     }
+    document.addEventListener('click', function () { setTimeout(placer, 150); }, true);      // l'entrée vient peut-être de se fermer : le bouton s'efface tout de suite
     setTimeout(placer, 300); setInterval(function () { if (!document.hidden) placer(); }, 1000);
   }); }
   // depuis le sommaire ou l'île : sans joueur, on passe d'abord par « Qui joue ? », qui ouvre ensuite le jeu demandé

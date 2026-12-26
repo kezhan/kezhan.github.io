@@ -6,7 +6,7 @@
 // Code de sortie 1 au moindre défaut.
 'use strict';
 global.window = {};
-var M = require('./donnees.js');
+var M = require('./donnees.js'); require('./grands.js');
 var D = require('./dessins.js'), G = D.G;
 
 var defauts = [], faits = 0;
@@ -57,6 +57,39 @@ var ADRESSE = ['moment', 'lancer', 'sprint', 'depart', 'chrono', 'parcours', 'la
 function nombre(s) { return parseFloat(String(s).replace(',', '.').replace(/\u00a0/g, ' ')); }
 function permutations(t) { if (t.length < 2) return [t]; var r = []; t.forEach(function (x, i) { permutations(t.slice(0, i).concat(t.slice(i + 1))).forEach(function (p) { r.push([x].concat(p)); }); }); return r; }
 
+/* la série difficile : chaque réponse est refaite ici, à partir de ce qui est écrit à l'écran */
+var vusGrand = {};
+function minutes(s) { var m = /^(\d+)\u00a0h\u00a0(\d\d)$/.exec(s); if (m) { ok(+m[2] < 60, 'heure impossible ' + s); return m[1] * 60 + +m[2]; } m = /^(\d+)\u00a0min$/.exec(s); return m ? +m[1] : NaN; }
+function lu(s) { return +String(s).replace(/(\d)\u00a0(?=\d{3})/g, '$1').replace(',', '.').replace(/\u00a0?[a-z%]+$/i, ''); }
+function grand(d, ou) {
+  var t = d.txt, bon = d.rep && d.rep.filter(function (r) { return r.ok; })[0].mot, n = (t.replace(/(\d)\u00a0(?=\d{3})/g, '$1').match(/\d+/g) || []).map(Number), g = d.grille && d.grille.lignes, l = g && g[0].slice(2), v = d.vue && d.vue.val, j, k;
+  function som(x) { return x.reduce(function (a, b) { return a + b; }, 0); }
+  function max(x) { return Math.max.apply(null, x); }
+  function gagnant(notes, noms) { j = max(notes); ok(notes.filter(function (x) { return Math.abs(x - j) < 1e-9; }).length === 1, ou + ' : égalité'); ok(noms[notes.indexOf(j)] === bon, ou + ' : gagnant ' + bon); }
+  function egal(x, y) { ok(Math.abs(x - y) < 1e-6, ou + ' : ' + t + ' → ' + bon + ' au lieu de ' + y); }
+  if (d.rep) d.rep.forEach(function (r) { ok(!/^0|^-|−/.test(r.mot) || /^0,/.test(r.mot), ou + ' : réponse impossible ' + r.mot); });
+  if (g) g.forEach(function (x) { dessin(x[0], ou); ok(x.length === d.grille.tetes.length + 2, ou + ' : grille complète'); });
+  var noms = g && g.map(function (x) { return x[1]; }), nbr = g && g.map(function (x) { return x.slice(2).map(lu); });
+  if (d.t === 'ordre') {
+    var val = d.bon.map(function (id) { return d.cartes.filter(function (c) { return c.id === id; })[0].val; }), cle = val.map(function (s) { var m; if (d.champ) { m = /^(\d+)\u00a0pts \(([+−]?)(\d+)\)$/.exec(s); return m ? -(m[1] * 100 + (m[2] === '−' ? -1 : 1) * m[3]) : NaN; } return d.duree ? minutes(s) : nombre(s); });
+    ok(cle.every(function (x, i) { return x === x && (!i || x > cle[i - 1]); }), ou + ' : classement ' + val.join(' / ')); if (d.champ) ok(val.some(function (s, i) { return i && parseInt(s, 10) === parseInt(val[i - 1], 10); }), ou + ' : une égalité de points'); k = 'ordre';
+  } else if (/Qui a gagné la course/.test(t)) { k = 'min'; j = v.map(nombre); ok(M.ANIMAUX[d.vue.qui[j.indexOf(Math.min.apply(null, j))]] === bon, ou + ' : plus petit temps'); }
+  else if (/temps sépare/.test(t)) { k = 'écart'; egal(nombre(bon), nombre(v[1]) - nombre(v[0])); } else if (/avait le record/.test(t)) { k = 'record'; egal(nombre(bon), nombre(v[0]) - nombre(v[1])); }
+  else if (/longueur moyenne/.test(t)) { k = 'moyenne'; egal(lu(bon), som(nbr[0]) / 3); } else if (/meilleure moyenne/.test(t)) { k = 'meilleure'; gagnant(nbr.map(som), noms); ok(som(nbr[noms.indexOf(bon)]) % 3 === 0, ou + ' : moyenne entière'); }
+  else if (/dernière note/.test(t)) { k = 'manque'; egal((som(l.slice(0, 3).map(Number)) + +bon) / 4, n[0]); ok(+bon <= 10, ou + ' : note sur 10'); } else if (/meilleur lancer/.test(t)) { k = 'étendue'; egal(lu(bon), 100 * (max(nbr[0]) - Math.min.apply(null, nbr[0]))); }
+  else if (d.vue && d.vue.s === 'barres') { var par = {}; d.vue.noms.forEach(function (x, i) { par[x] = v[i]; }); v.forEach(function (x) { ok(x > 0 && x <= 5 * d.vue.pas && x % (d.vue.pas / 2) === 0, ou + ' : barre lisible'); }); var c = d.vue.noms.filter(function (x) { return t.indexOf(x) > 0; }).sort(function (a, b) { return t.indexOf(a) - t.indexOf(b); }); k = 'barres' + c.length; egal(+bon, !c.length ? som(v) / 4 : c.length === 1 ? par[c[0]] : par[c[0]] - par[c[1]]); }
+  else if (d.vue && d.vue.s === 'courbe') { var y = d.vue.y; ok(y.length === 7 && y.every(function (x) { return x >= 60 && x <= 240; }) && y.filter(function (x) { return x === max(y); }).length === 1, ou + ' : courbe'); if (/le plus vite/.test(t)) { k = 'sommet'; egal(+bon.slice(7), y.indexOf(max(y))); } else { k = 'montée'; egal(+bon, y[n[1]] - y[n[0]]); } }
+  else if (/Combien de points pour/.test(t)) { k = 'points'; egal(+bon, 3 * l[0] + +l[1]); } else if (/Qui est en tête/.test(t)) { k = 'tête'; gagnant(nbr.map(function (x) { return 3 * x[0] + x[1]; }), noms); ok(nbr.every(function (x) { return som(x) === 8; }), ou + ' : autant de matchs'); }
+  else if (/se rencontrent/.test(t)) { k = 'matchs'; for (j = 0, c = 0; j < n[0]; j++) c += j; egal(+bon, c); } else if (/Combien de nuls/.test(t)) { k = 'nuls'; egal(n[1] * 3 + +bon, n[0]); }
+  else if (/tour de piste/.test(t)) { k = 'tours'; egal(lu(bon) * 400, n[1]); } else if (/Combien de mètres par seconde/.test(t)) { k = 'm/s'; egal(lu(bon) * n[1], n[0]); } else if (/kilomètres fait-on/.test(t)) { k = 'km/h'; egal(lu(bon) * 1000, n[0] * 3600); }
+  else if (/Combien de temps faut-il/.test(t)) { k = 'temps'; egal(lu(bon) * n[1], n[0]); } else if (/court le plus vite/.test(t)) { k = 'compare'; gagnant(nbr.map(function (x) { return x[0] / x[1]; }), noms); }
+  else if (/À quelle heure arrive/.test(t) || /finit à/.test(t)) { var h = t.match(/\d+\u00a0h\u00a0\d\d/g).map(minutes); k = /arrive/.test(t) ? 'arrivée' : 'durée'; egal(minutes(bon), /arrive/.test(t) ? h[0] + h[1] : h[1] - h[0]); } else if (/en heures et minutes/.test(t)) { k = 'conversion'; egal(minutes(bon), n[0]); }
+  else if (/temps de repos/.test(t)) { k = 'repos'; j = /natation/.test(t) ? 0 : 1; egal(minutes(bon), minutes(g[j + 1][2]) - minutes(g[j][3])); }
+  else if (/pourcentage de réussite/.test(t)) { k = 'pourcentage'; egal(lu(bon) * n[1], n[0] * 100); } else if (/meilleur pourcentage/.test(t)) { k = 'taux'; gagnant(nbr.map(function (x) { return x[0] / x[1]; }), noms); } else if (/de ses \d+ lancers/.test(t)) { k = 'part'; egal(+bon * 100, n[0] * n[1]); }
+  else if (/Quelle fraction/.test(t)) { k = 'fraction'; d.rep.forEach(function (r) { var f = r.mot.split('/'); ok((Math.abs(f[0] / f[1] - n[0] / n[1]) < 1e-9) === !!r.ok, ou + ' : fraction ' + r.mot); }); } else ok(false, ou + ' : question non contrôlée : ' + t);
+  vusGrand[k] = 1;
+}
+
 function manche(d, age, ou) {
   ok(SORTES.indexOf(d.t) >= 0, ou + ' : sorte inconnue « ' + d.t + ' »');
   texte(d.txt, 'txt', ou); texte(d.savoir, 'savoir', ou);
@@ -64,6 +97,7 @@ function manche(d, age, ou) {
   if (d.vue) { ok(typeof D.VUES[d.vue.s] === 'function', ou + ' : vue « ' + d.vue.s + ' » inconnue'); if (D.VUES[d.vue.s]) propre(D.vue(d.vue), ou + ' vue ' + d.vue.s); }
   if (d.img) dessin(d.img, ou);
 
+  if (age === 9 && (d.t === 'choix' || d.t === 'ordre')) grand(d, ou);
   if (d.t === 'choix') {
     var bons = d.rep.filter(function (r) { return r.ok; });
     ok(bons.length === 1, ou + ' : une bonne réponse, et une seule (' + bons.length + ')');
@@ -80,12 +114,12 @@ function manche(d, age, ou) {
       ok(k >= 0 && bon.img === d.vue.ordre[k], ou + ' : la bonne réponse est bien à cette place');
     }
     if (d.vue && d.vue.s === 'course') ok(/vite/.test(d.txt) ? bon.img === d.vue.vite : bon.img !== d.vue.vite && (bon.img === d.vue.a || bon.img === d.vue.b), ou + ' : le rapide est le rapide, le lent est le lent');
-    if (d.vue && d.vue.s === 'fiches' && /gagné/.test(d.txt)) {
+    if (age === 7 && d.vue && d.vue.s === 'fiches' && /gagné/.test(d.txt)) {
       var t = d.vue.val.map(nombre), min = Math.min.apply(null, t);
       ok(t.filter(function (x) { return x === min; }).length === 1 && bon.img === d.vue.qui[t.indexOf(min)], ou + ' : le gagnant a le plus petit temps, sans égalité');
       ok(d.savoir.indexOf(M.ANIMAUX[bon.img]) === 0, ou + ' : l’explication nomme le gagnant');
     }
-    if (d.vue && d.vue.s === 'fiches' && /sépare/.test(d.txt)) { var e = Math.round((nombre(d.vue.val[1]) - nombre(d.vue.val[0])) * 10); ok(e > 0 && e < 10 && parseInt(bon.mot, 10) === e && /dixièmes de seconde/.test(bon.mot), ou + ' : l’écart est de ' + e + ' dixièmes'); }
+    if (age === 7 && d.vue && d.vue.s === 'fiches' && /sépare/.test(d.txt)) { var e = Math.round((nombre(d.vue.val[1]) - nombre(d.vue.val[0])) * 10); ok(e > 0 && e < 10 && parseInt(bon.mot, 10) === e && /dixièmes de seconde/.test(bon.mot), ou + ' : l’écart est de ' + e + ' dixièmes'); }
     if (d.vue && d.vue.s === 'fiches' && /écart entre le saut/.test(d.txt)) { var ec = Math.round((nombre(d.vue.val[0]) - nombre(d.vue.val[1])) * 100); ok(ec > 0 && bon.mot === ec + '\u00a0cm', ou + ' : l’écart est de ' + ec + ' cm (' + bon.mot + ')'); }
     if (d.vue && d.vue.s === 'regle') {
       ok(nombre(bon.mot) === d.vue.val, ou + ' : la marque lue est la bonne (' + bon.mot + ' / ' + d.vue.val + ')');
@@ -124,7 +158,7 @@ function manche(d, age, ou) {
     ok(ids.join() !== d.bon.join(), ou + ' : les cartes ne sont pas déjà rangées');
     d.cartes.forEach(function (c) { dessin(c.img, ou); texte(c.mot, 'mot', ou + ' carte', 16); });
     texte(d.aide, 'aide', ou);
-    if (d.cartes[0].v !== undefined) {
+    if (age === 7 && d.cartes[0].v !== undefined) {
       var v = d.bon.map(function (id) { return d.cartes.filter(function (c) { return c.id === id; })[0].v; }), sens = /plus long|sauts/.test(d.txt) ? -1 : 1;
       ok(v.every(function (x, i) { return !i || (x - v[i - 1]) * sens > 0; }), ou + ' : le classement est strict, sans égalité (' + v.join(' ') + ')');
       d.cartes.forEach(function (c) { ok(Math.round(nombre(c.val) * 10) === c.v, ou + ' : la valeur écrite est la valeur comptée'); });
@@ -162,9 +196,9 @@ function manche(d, age, ou) {
 
 /* ───────── les épreuves ───────── */
 var ids = {};
-[4, 7].forEach(function (age) {
+[4, 7, 9].forEach(function (age) {
   var ms = M.MISSIONS[age];
-  ok(ms.length === (age === 4 ? 9 : 11), age + ' ans : ' + ms.length + ' épreuves');
+  ok(ms.length === (age === 4 ? 9 : age === 7 ? 11 : 8), age + ' ans : ' + ms.length + ' épreuves');
   ms.forEach(function (m, k) {
     var ou = age + ' ans, ' + m.id;
     ok(!ids[age + m.id], ou + ' : identifiant en double'); ids[age + m.id] = 1;
@@ -177,7 +211,7 @@ var ids = {};
       for (i = 0; i < m.manches.length; i++) {
         var d = M.concret(m.manches[i], rnd, vus);
         manche(d, age, ou + ', manche ' + (i + 1));
-        sortes[d.t] = 1; sign.push(d.txt + '|' + JSON.stringify(d.vue || d.table || d.indices || d.cartes || d.gestes || ''));
+        sortes[d.t] = 1; sign.push(d.txt + '|' + JSON.stringify(d.vue || d.grille || d.table || d.indices || d.cartes || d.gestes || ''));
       }
       ok(sign.filter(function (s, j) { return sign.indexOf(s) === j; }).length === sign.length || m.manches.every(function (x) { return x.gen === 'suite'; }), ou + ' : deux fois la même manche dans une partie (graine ' + g + ')');
     }
@@ -191,7 +225,7 @@ var ids = {};
 // les paquets de questions sont assez garnis pour ne pas se répéter dans une épreuve
 Object.keys(M.POOLS).forEach(function (nom) {
   var besoin = 0;
-  [4, 7].forEach(function (a) { M.MISSIONS[a].forEach(function (m) { besoin = Math.max(besoin, m.manches.filter(function (x) { return x.pioche === nom; }).length); }); });
+  [4, 7, 9].forEach(function (a) { M.MISSIONS[a].forEach(function (m) { besoin = Math.max(besoin, m.manches.filter(function (x) { return x.pioche === nom; }).length); }); });
   ok(nom === 'parcours' || besoin > 0, 'paquet ' + nom + ' : jamais utilisé');
   ok(M.POOLS[nom].length >= besoin, 'paquet ' + nom + ' : ' + M.POOLS[nom].length + ' questions pour ' + besoin + ' tirages');
   M.POOLS[nom].forEach(function (d, i) { manche(M.concret(d, M.alea(i + 1), {}), nom === 'materiel' || nom === 'parcours' ? 4 : 7, 'paquet ' + nom + ' ' + (i + 1)); });
@@ -207,6 +241,8 @@ M.SAISONS.hiver.forEach(function (x) { dessin(x[0], 'sport d’hiver ' + x[1]); 
 M.SAISONS.ete.forEach(function (x) { dessin(x[0], 'sport d’été ' + x[1]); });
 ok(M.SAISONS.hiver.length >= 6 && M.SAISONS.ete.length >= 6, 'assez de sports pour deux tris sans répétition');
 ok(M.GRADES.length === 5, 'cinq grades');
+
+ok(Object.keys(vusGrand).length === 30, 'les 30 sortes de questions difficiles sont toutes contrôlées (' + Object.keys(vusGrand).length + ')');
 
 console.log(faits + ' contrôles, ' + defauts.length + ' défaut' + (defauts.length > 1 ? 's' : ''));
 defauts.slice(0, 60).forEach(function (d) { console.log('  ✗ ' + d); });

@@ -273,3 +273,13 @@ h1 { font-weight: 800; font-size: max(26px, calc(var(--u) * 6)); line-height: 1.
 .defile .coureur { animation: none; transform: translateX(var(--x)); }
   .glisse { transition: none !important; }
 }
+
+/* ───────── la série difficile, et le choix du niveau dans le stade ───────── */
+.paliers { display: flex; gap: 8px; } .paliers:not(:has(.palier:not([hidden]))) { display: none; }
+.palier { min-height: 46px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 23px; background: var(--papier); color: var(--marine); box-shadow: var(--ombre); font: inherit; font-weight: 800; font-size: 17px; white-space: nowrap; cursor: pointer; } .palier[hidden] { display: none; }
+.palier svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+#epreuves[data-n="8"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grille { white-space: nowrap; } .grille thead th { font-size: max(14px, calc(var(--u) * 2.2)); }
+@media (orientation: portrait) { #epreuves[data-n="8"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fronton { flex-wrap: wrap; } .grille { font-size: max(19px, calc(var(--u) * 3.6)); } .grille .eq { font-size: max(16px, calc(var(--u) * 3)); } .grille tbody .dessin { width: max(32px, calc(var(--u) * 6)); height: max(32px, calc(var(--u) * 6)); } .grille th, .grille td { padding-block: 8px; } }
+@media (max-width: 480px) { .grille thead th { font-size: 14px; } .grille th, .grille td { padding-inline: 5px; } }
+@media (orientation: landscape) and (max-height: 560px) { .palier { min-height: 44px; } .grille th, .grille td { padding-inline: 7px; } }

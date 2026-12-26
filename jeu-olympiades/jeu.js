@@ -14,13 +14,13 @@
   var CLE = 'olympiades-v1';
 
   /* ───────── ce qu'on retient (dans ce navigateur seulement) ───────── */
-  var memo = { fait: { 4: [], 7: [] }, etoiles: { 4: {}, 7: {} }, paquets: {}, muet: false };
+  var memo = { fait: { 4: [], 7: [], 9: [] }, etoiles: { 4: {}, 7: {}, 9: {} }, paquets: {}, muet: false };
   function connus(t, a) { var vus = {}; return (Array.isArray(t) ? t : []).filter(function (id) { var bon = !vus[id] && M.MISSIONS[a].some(function (m) { return m.id === id; }); vus[id] = 1; return bon; }); }
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || '{}');
     if (lu && typeof lu === 'object') {
-      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connus(lu.fait[4], 4); memo.fait[7] = connus(lu.fait[7], 7); }
-      [4, 7].forEach(function (a) { var e = lu.etoiles && lu.etoiles[a]; memo.fait[a].forEach(function (id) { var v = e && +e[id]; memo.etoiles[a][id] = v >= 1 && v <= 3 ? Math.round(v) : 1; }); });
+      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connus(lu.fait[4], 4); memo.fait[7] = connus(lu.fait[7], 7); memo.fait[9] = connus(lu.fait[9], 9); }
+      [4, 7, 9].forEach(function (a) { var e = lu.etoiles && lu.etoiles[a]; memo.fait[a].forEach(function (id) { var v = e && +e[id]; memo.etoiles[a][id] = v >= 1 && v <= 3 ? Math.round(v) : 1; }); });
       if (lu.paquets && typeof lu.paquets === 'object' && !Array.isArray(lu.paquets)) memo.paquets = lu.paquets;
       memo.muet = !!lu.muet;
     }
@@ -75,7 +75,7 @@
     var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
     voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
   }
-  function pourVoix(t) { return String(t).replace(/<[^>]+>/g, '').replace(/[«»]/g, '').replace(/(\d),(\d)\u00a0s\b/g, '$1 secondes $2').replace(/(\d),(\d)\u00a0m\b/g, '$1 mètres $2').replace(/−/g, ' moins '); }
+  function pourVoix(t) { return String(t).replace(/<[^>]+>/g, '').replace(/[«»]/g, '').replace(/(\d),(\d{1,2})\u00a0s\b/g, '$1 secondes $2').replace(/(\d),(\d{1,2})\u00a0m\b/g, '$1 mètres $2').replace(/−/g, ' moins '); }
   function dire(txt) {
     jeu.parle = txt || '';
     if (memo.muet || !window.speechSynthesis || !txt) return;
@@ -131,10 +131,17 @@
     [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + M.MISSIONS[a].length; });
     montrer('accueil');
   }
+  // La série suit l'enfant : la porte ouvre la 4 ou la 7 ; la 9 s'ouvre quand le niveau est là, ou quand la 7 est finie.
+  var JR = window.Joueurs;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function finie(a) { return memo.fait[a].length >= M.MISSIONS[a].length; }
+  function serieDe(p) { return p === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && memo.fait[9].length) ? 9 : p; }
   var hors = '';                                       // ce qui se dit en dehors d'une manche : la carte, la fête
   function direHors(t) { hors = t; dire(t); }
   function choisirAge(a) {
-    age = a; missions = M.MISSIONS[a]; document.body.dataset.age = a;
+    age = a; missions = M.MISSIONS[a]; document.body.dataset.age = a; document.body.dataset.serie = a;
+    $('#plusFacile').hidden = a === 4; $('#plusDifficile').hidden = a === 9 || a === 7 && !(finie(7) || memo.fait[9].length || cran() >= 8.8);
     stade(null, true);
     direHors(memo.fait[age].length ? (a === 4 ? hors : 'Choisis une épreuve.') : 'Bienvenue aux olympiades des animaux\u00a0! Je suis Bondi, la grenouille. Touche la première épreuve.');
   }
@@ -202,9 +209,14 @@
           col.map(function (c) { var trou = t.trou && t.trou[0] === i && t.trou[1] === c[0]; return '<td' + (trou ? ' class="trou">?' : '>' + e[c[0]]) + '</td>'; }).join('') + (t.total ? '<td class="tot">' + M.total(e) + '</td>' : '') + '</tr>';
       }).join('') + '</tbody></table>';
   }
+  // une grille de nombres : une ligne par animal, par équipe ou par épreuve
+  function grilleHtml(t) {
+    return '<table class="medailles grille"><thead><tr><th></th>' + t.tetes.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr></thead><tbody>' + t.lignes.map(function (l) {
+      return '<tr><th><span class="dessin">' + D.un(l[0]) + '</span><span class="eq">' + l[1] + '</span></th>' + l.slice(2).map(function (c) { return '<td' + (c === '?' ? ' class="trou"' : '') + '>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+  }
   T.choix = {
     debut: function (d) {
-      scene.innerHTML = d.vue ? '<div class="vue">' + D.vue(d.vue) + '</div>' : d.table ? tableau(d) : d.img ? '<div class="vue image">' + D.un(d.img) + '</div>' : '<div class="vue image">' + D.svg(D.bondi(''), '0 0 100 150') + '</div>';
+      scene.innerHTML = d.vue ? '<div class="vue">' + D.vue(d.vue) + '</div>' : d.table ? tableau(d) : d.grille ? grilleHtml(d.grille) : d.img ? '<div class="vue image">' + D.un(d.img) + '</div>' : '<div class="vue image">' + D.svg(D.bondi(''), '0 0 100 150') + '</div>';
       var imgs = d.rep.every(function (r) { return r.img; });
       var courts = d.rep.every(function (r) { return r.mot.length <= 8; });
       bas.innerHTML = '<div class="reps ' + (imgs ? 'tuiles' : courts ? 'courts' : 'textes') + '" data-n="' + d.rep.length + '">' + d.rep.map(function (r, k) {
@@ -599,6 +611,7 @@
   function feter() {
     toutArreter();
     var m = jeu.m, deja = estFait(m), paquet = '', offert = false, nb, raison, suivant = -1, e = jeu.erreurs === 0 ? 3 : jeu.erreurs <= 3 ? 2 : 1, avant = grade().rang;
+    if (!deja) { try { if (joueur()) JR.resultat(jeu.erreurs <= (age === 9 ? 3 : 2)); } catch (err) { /* sans joueur */ } }     // avant noter() : la sauvegarde ferait compter la réussite deux fois
     if (!deja) memo.fait[age].push(m.id);
     memo.etoiles[age][m.id] = Math.max(e, memo.etoiles[age][m.id] || 0);
     nb = memo.fait[age].length;
@@ -606,7 +619,7 @@
     raison = 'olympiades-' + age + '-' + Math.floor(nb / 3);
     if (!deja && nb % 3 === 0 && !memo.paquets[raison]) {
       var demande = false;
-      try { if (window.Paquet && window.Paquet.donner) { paquet = window.Paquet.donner(String(age), raison) || ''; demande = true; } } catch (err) { paquet = ''; }
+      try { if (window.Paquet && window.Paquet.donner) { paquet = window.Paquet.donner(age === 4 ? '4' : '7', raison) || ''; demande = true; } } catch (err) { paquet = ''; }
       memo.paquets[raison] = demande ? 1 : 0; offert = true;
     }
     noter();
@@ -631,7 +644,8 @@
 
   /* ───────── les boutons de toujours ───────── */
   $('#age4').addEventListener('click', function () { audio(); choisirAge(4); });
-  $('#age7').addEventListener('click', function () { audio(); choisirAge(7); });
+  $('#age7').addEventListener('click', function () { audio(); choisirAge(serieDe(7)); });
+  $('#plusFacile').addEventListener('click', function () { audio(); choisirAge(age === 9 ? 7 : 4); }); $('#plusDifficile').addEventListener('click', function () { audio(); choisirAge(age === 4 ? 7 : 9); });
   $('#epreuves').addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('.mission'); if (!b || b.disabled) return; audio(); lancer(+b.getAttribute('data-i')); });
   $('#maison').addEventListener('click', function () { audio(); if (document.body.dataset.ecran === 'stade') accueil(); else stade(); });
   function redire() {

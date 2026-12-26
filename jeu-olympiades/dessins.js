@@ -201,8 +201,23 @@
     // des fiches : un animal et sa marque (un temps, une longueur)
     fiches: function (v) {
       var n = v.qui.length, w = 200 / n, s = '';
-      v.qui.forEach(function (a, i) { var cx = w * i + w / 2; s += R(cx - 28, 6, 56, 88, K.blanc, 8) + ici(cx - 20, 10, 0.4, tete(a, '')) + R(cx - 24, 56, 48, 22, K.creme, 6, S(K.noir, 2)) + txt(cx, 72, 13, v.val[i]) + txt(cx, 90, 8, ANIMAUX[a].nom, K.gris2); });
+      v.qui.forEach(function (a, i) { var cx = w * i + w / 2; s += R(cx - 28, 6, 56, 88, K.blanc, 8) + ici(cx - 20, 10, 0.4, tete(a, '')) + R(cx - 24, 56, 48, 22, K.creme, 6, S(K.noir, 2)) + txt(cx, 72, v.val[i].length > 6 ? 11 : 13, v.val[i]) + txt(cx, 90, 8, ANIMAUX[a].nom, K.gris2); });
       return svg(s, '0 0 200 100');
+    },
+    // un graphique en barres : une ligne toutes les « pas », dix demi-pas en tout ; sous chaque barre, l'équipe
+    barres: function (v) {
+      var s = R(1, 1, 198, 118, K.blanc, 6), k, y = function (x) { return 94 - x / (v.pas * 5) * 80; };
+      for (k = 0; k <= 5; k++) s += L('M24 ' + y(k * v.pas) + 'H194', k ? '#c3d3e2' : K.noir, k ? 1 : 2) + txt(13, y(k * v.pas) + 3, 9, String(k * v.pas));
+      v.val.forEach(function (x, i) { var cx = 46 + i * 42; s += R(cx - 11, y(x), 22, 94 - y(x), [K.rouge, K.bleu, K.vert, K.jaune][i], 2, S(K.noir, 1.8)) + ici(cx - 11, 96, 0.22, tete(v.qui[i], '')); });
+      return svg(s, '0 0 200 120');
+    },
+    // les battements du cœur, minute par minute : une ligne tous les 20
+    courbe: function (v) {
+      var s = R(1, 1, 198, 118, K.blanc, 6), k, x = function (i) { return 32 + i * 26; }, y = function (b) { return 100 - (b - 60) / 180 * 88; };
+      for (k = 60; k <= 240; k += 20) s += L('M26 ' + y(k) + 'H194', k > 60 ? '#c3d3e2' : K.noir, k > 60 ? 0.8 : 2) + txt(14, y(k) + 2.8, 8, String(k));
+      v.y.forEach(function (b, i) { s += L('M' + x(i) + ' ' + y(b) + 'V100', '#e2b7b7', 0.8) + txt(x(i), 110, 9, String(i)); });
+      s += L('M' + v.y.map(function (b, i) { return x(i) + ' ' + y(b); }).join('L'), K.rouge, 3) + v.y.map(function (b, i) { return C(x(i), y(b), 3.2, K.jaune, S(K.noir, 1.6)); }).join('') + txt(178, 117, 7, 'minutes', K.gris2);
+      return svg(s, '0 0 200 120');
     },
     // le coureur aveugle et son guide, reliés par un lien
     guide: function () {
