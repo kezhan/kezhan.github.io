@@ -31,6 +31,7 @@ const C = { az: .35, el: .3, l: 16, h: 9.4, cible: new V3(0, 1.7, 0), dz: 1, hau
 const VUES = {
   ile: { az: .35, el: .3, l: 19.4, h: 11, c: [0, 1.05, 0] }, coupe: { az: .12, el: .15, l: 10.4, h: 10.6, c: [0, -.75, 0] },
   coulee: { az: .69, el: .4, l: 11, h: 7.4, c: [1.4, 1.4, 1.7] }, delta: { az: .69, el: .46, l: 8.6, h: 5.6, c: [3.4, .5, 4.1] },
+  rivage: { az: .69, el: .46, l: 15, h: 9, c: [1.6, .9, 1.9] }, loin: { az: .35, el: .16, l: 34, h: 18, c: [0, 3, 0] },      // série difficile : la coulée entière, et le volcan vu de loin
   animaux: { az: .35, el: .36, l: 19.6, h: 11.6, c: [0, 1.1, 1.2] },      // l'île et le bateau qui attend devant
   cone: { az: -.25, el: .3, l: 13, h: 8, c: [0, 1.2, 0] },
   terre: { az: -.52, el: .16, l: 9.8, h: 9.8, c: [0, 0, 0] }, roches: { az: 0, el: .3, l: 9.4, h: 5.2, c: [0, 1.25, -.3] },

@@ -30,5 +30,23 @@ function texte(t, quoi) { ok(typeof t === 'string' && t.trim().length > 1 && !/u
     });
   });
   ['deuxLaves:fluide,pateuse', 'plaques:ecart,rapproche,coulisse'].forEach(function (x) { var a = x.split(':'); D.MISSIONS[7].forEach(function (m) { m.pas.forEach(function (p) { if (p.a === a[0]) a[1].split(',').forEach(function (k) { texte(p[k], a[0] + '.' + k); }); }); }); });
+  // ---- la série difficile : réponses recalculées ici, sans se servir de donnees9.js
+  var N = await import('data:text/javascript;base64,' + Buffer.from(lire('donnees9.js')).toString('base64')), M = N.M9, nb = function (t) { return parseFloat(t.replace(/[\s\u202f]/g, '').replace(',', '.').replace(/^À/, '')); };
+  var bonne = function (p) { return p.options.filter(function (o) { return o.ok; })[0].l; };
+  var choix = function (p, o) { texte(p.txt, o); ok(p.options.filter(function (x) { return x.ok; }).length === 1 && new Set(p.options.map(function (x) { return x.l; })).size === 3, o + ' : trois réponses distinctes, une bonne : ' + p.options.map(function (x) { return x.l; })); p.options.forEach(function (x) { texte(x.ok ? x.oui : x.aide, o + ' « ' + x.l + ' »'); }); };
+  ok(M.length === 6 && N.ETAPES9.length === 2, 'série difficile : six missions en deux étapes');
+  M.forEach(function (m, i) { var ou = 'série difficile, mission ' + (i + 1); ok(index.indexOf('id="i-' + m.ico + '"') > 0, ou + ' : dessin'); ok(m.pas[0].scene.vue, ou + ' : décor'); m.pas.forEach(function (p, n) {
+    var o = ou + ', pas ' + (n + 1); texte(p.txt, o); if (p.montre) connu(p.montre, o);
+    if (p.t === 'choix') choix(p, o);
+    else if (p.t === 'cartes') { ok(p.cartes.length === 4, o); texte(p.oui, o); p.cartes.forEach(function (x) { texte(x.l, o); texte(x.aide, o); ok(x.l.length <= 58, o + ' : carte trop longue « ' + x.l + ' »'); if (x.montre) connu(x.montre, o); }); }
+    else if (p.t === 'regle') { var j = [], v, k; for (k = 0; (v = p.min + k * p.pas) <= p.max; k++) { if (p.juge(v) === 0) j.push(v); else texte((p.juge(v) < 0 ? p.moins : p.plus)(v), o + ' à ' + v); } ok(j.join() === p.bon.join() && p.val !== p.bon[0] && Number.isInteger((p.bon[0] - p.min) / p.pas), o + ' : seul ' + p.bon + ' est accepté (' + j + ')'); texte(p.oui, o); }
+    else if (p.t === 'chrono') { texte(p.moins, o); texte(p.plus, o); p.durees.forEach(function (d) { choix(p.question(d), o + ' à ' + d); }); }
+    else ok(false, o + ' : sorte de pas inconnue');
+  }); });
+  var regle = function (m, n) { return M[m].pas[n].bon[0]; }, q = function (m, d) { return nb(bonne(M[m].pas[0].question(d))); };
+  ok(regle(0, 0) === 300 * 4, 'pression'); ok(nb(bonne(M[0].pas[1])) === 300, 'bulle'); M[1].pas[0].durees.forEach(function (d) { ok(q(1, d) * d === 6000, 'vitesse de la lave à ' + d); }); ok(regle(1, 1) * 200 === 3000, 'village');
+  M[2].pas[0].durees.forEach(function (d) { ok(q(2, d) === d / 3 && d % 3 === 0 && Math.abs(q(2, d) * 1000 / d - 340) < 10, 'son à ' + d); }); ok(regle(2, 1) * 60 === 150, 'cendres'); ok(regle(3, 0) === 15 + 30 + 30 + 30 + 30, 'mine'); ok(nb(bonne(M[3].pas[1])) === 35 / 100 * 10, 'croûte à l’échelle');
+  ok(regle(4, 0) * 25 === 2000, 'plaques'); ok(nb(bonne(M[4].pas[1])) === 5 * 1000 / 1000, 'Himalaya'); M[5].pas[0].durees.forEach(function (d) { ok(q(5, d) === 8 * d && Math.abs(1 / (1 / 3.4 - 1 / 5.9) - 8) < .1, 'ondes à ' + d); }); ok(nb(bonne(M[5].pas[1])) === Math.pow(30, 2), 'magnitude'); ok(regle(5, 2) === 350 / 700 * 60, 'tsunami');
+  ok(!/4 ans|7 ans/.test(lire('donnees9.js')), 'aucun âge affiché');
   console.log(faits + ' contrôles, ' + (rates ? rates + ' échec(s)' : 'tout est bon')); process.exit(rates ? 1 : 0);
 })();

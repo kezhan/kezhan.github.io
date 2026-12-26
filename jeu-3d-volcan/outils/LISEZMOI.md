@@ -51,4 +51,26 @@ toucher « nom » (volcan, mer, chambre, tortue…).
     node jeu-3d-volcan/outils/jouer.mjs perf         # triangles, appels de dessin, images calculées au repos
     node jeu-3d-volcan/outils/scenes.mjs dossier     # une capture de chaque décor
 
+    node jeu-3d-volcan/verifier.js                   # sans navigateur : textes, réponses, calculs de la série difficile
+    node jeu-3d-volcan/outils/jouer9.js 390 844      # la série difficile au doigt, à la vraie vitesse (son propre serveur)
+    node outils-jeux/ages.js jeu-3d-volcan           # depuis la racine : la série ouverte à chaque âge
+
+## La série difficile (mesures et enchaînements de causes)
+
+`donnees9.js` : six missions en deux étapes. Elle s'ouvre par la seconde porte quand le niveau du joueur (`../joueurs/joueurs.js`) le permet, ou quand la série 7
+est finie ; « Plus facile » et « Plus difficile » sont sur la liste. Pas ajoutés dans `jeu.js` : `regle` (curseur), `cartes` (chaîne des causes), `chrono` (vraie
+mesure d'un temps, puis un calcul avec cette mesure ; l'événement attendu se voit aussi, pour qui joue sans le son).
+
+| Dit dans le jeu | Vérification, simplification |
+|---|---|
+| 4 m de roche pèsent autant que l'atmosphère | Roche de 2 500 kg/m³ : 1 bar pour 4,1 m. La bulle 300 fois plus grosse : loi de Boyle, à température égale. |
+| Coulée de 500 à 1 000 m par heure | Front d'une coulée fluide ; près de la sortie, elle peut aller bien plus vite. |
+| 3 secondes par kilomètre pour le son | 340 m/s : 2,9 s. |
+| Tambora (1815), « année sans été » (1816) | Ce sont surtout les gouttelettes nées des gaz soufrés qui voilent le Soleil. |
+| 30 °C de plus par kilomètre | Moyenne de la croûte continentale ; bien moins dans certaines mines d'Afrique du Sud. |
+| Atlantique : 2,5 cm par an ; Himalaya : 5 mm par an | Ordres de grandeur mesurés par satellite ; l'usure n'est pas comptée, et la phrase le dit. |
+| 8 km par seconde d'écart entre les deux ondes | Ondes P à 5,9 km/s et S à 3,4 km/s, dans la croûte. |
+| Énergie multipliée par 30 à chaque degré | Environ 32 (10 puissance 1,5). |
+| Tsunami à 700 km/h | En océan profond (4 000 m) : racine de g × h, environ 710 km/h. |
+
 `avant-apres/` : les décors avant et après le contrôle qualité, côte à côte.

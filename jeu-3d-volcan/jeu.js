@@ -2,6 +2,7 @@
 // Le monde en 3D est dans monde.js, les textes et les missions dans donnees.js.
 import { M, calme } from './monde.js';
 import { ETAPES, MISSIONS, NOMS } from './donnees.js';
+import { M9, ETAPES9 } from './donnees9.js';
 
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
@@ -98,6 +99,20 @@ function retiens(age, m) {
 }
 function note(age, i) { try { const s = sauve(), f = faites(age); if (!f.includes(i)) f.push(i); s[age] = f; localStorage.setItem(CLE, JSON.stringify(s)); } catch (e) {} }
 
+// ------------------------------------------------------------------ la série de l'enfant : deux portes, trois séries
+// La seconde porte ouvre la série difficile quand le niveau du joueur (../joueurs/joueurs.js) le permet, ou que la série 7 est finie.
+MISSIONS[9] = M9; ETAPES[9] = ETAPES9;
+const JR = window.Joueurs, SERIES = [4, 7, 9];
+const cran = () => { try { return (JR && JR.actif() && JR.difficulte()) || 0; } catch (e) { return 0; } };
+const serieDe = p => p === 7 && (cran() >= 8.8 || faites(7).length >= MISSIONS[7].length || (cran() >= 8.2 && faites(9).length)) ? 9 : p;
+const serie = a => { etat.age = a; document.body.setAttribute('data-age', a); document.body.dataset.serie = a; };
+let faute = false;            // un seul avis par pas : la première erreur, ou la réussite sans erreur ; jamais pour une mission déjà réussie
+function avis(juste) {
+  if (juste ? faute : faute || !(faute = true)) return;
+  if (etat.i < 0 || faites(etat.age).includes(etat.i)) return;
+  try { if (JR && JR.actif()) JR.resultat(juste); } catch (e) {}
+}
+
 // ------------------------------------------------------------------ écrans
 function montre(nom) {
   etat.ecran = nom; document.body.setAttribute('data-ecran', nom);
@@ -146,11 +161,15 @@ M.apresImage = () => {
   const v = M.ancre(nom), r = $('repere'); if (!v) { r.hidden = true; return; }
   const p = M.ecran(v); r.hidden = !p.devant; r.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
 };
+const typo = t => etat.age === 9 ? t.replace(/ ([?!:;»×÷=])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d)/g, '$1\u202f').replace(/(\d) (?=[a-z°])/g, '$1\u00a0') : t;      // rien ne se coupe avant un « ! » ni dans un nombre
 function ecris(t, oui = false) {
+  t = typo(t);
   $('texte').textContent = t; $('consigne').classList.toggle('oui', oui); dernierDit = t;
   if (etat.age === 4) dire(t);
 }
-function aide(t) {
+function aide(t, erreur = true) {            // erreur : une vraie mauvaise réponse, dont le niveau tient compte
+  if (erreur) avis(false);
+  t = typo(t);
   const a = $('aide'); a.hidden = true; void a.offsetWidth; a.textContent = t; a.hidden = false; Son.oups(); dernierDit = t; mesure();
   if (etat.age === 4) dire(t);
 }
@@ -213,7 +232,7 @@ const PAS = {
     const bonne = await new Promise(ok => {
       for (const o of (p.fixe ? p.options : melange(p.options))) {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'rep';
-        b.innerHTML = (o.ico ? svg(o.ico) : '') + `<span>${o.l}</span>`;
+        b.innerHTML = (o.ico ? svg(o.ico) : '') + `<span>${typo(o.l)}</span>`;
         b.onclick = () => {
           if (o.ok) { b.classList.add('bon'); zone.querySelectorAll('button').forEach(x => { x.disabled = true; }); ok(o); }
           else { b.classList.add('essaye'); b.disabled = true; aide(o.aide); }
@@ -242,7 +261,83 @@ const PAS = {
     await bravo(p.oui);
   },
 
-  action(p, stop) { return ACTIONS[p.a](p, stop); }
+  action(p, stop) { return ACTIONS[p.a](p, stop); },
+
+  // ---- la série difficile : régler, enchaîner les causes, mesurer un temps
+  async regle(p, stop) {
+    ecris(p.txt); if (p.montre) repere(p.montre); etat.bon = p.bon;
+    const vit = v => { if (p.effet === 'profondeur') M.niveau(1 - .94 * v / 2000); };
+    $('outils').innerHTML = `<div class="curseur"><label for="reglage">${p.nom}</label><output for="reglage"></output><button type="button" class="cran" id="moins" aria-label="Un peu moins">−</button><input type="range" id="reglage" min="${p.min}" max="${p.max}" step="${p.pas}" value="${p.val}"><button type="button" class="cran" id="plus" aria-label="Un peu plus">+</button></div><button type="button" class="gros" id="valide">${p.bouton}</button>`;
+    $('outils').hidden = false;
+    const r = $('reglage'), maj = () => { $('outils').querySelector('output').textContent = r.value.replace('.', ',') + p.unite.replace(' ', '\u00a0'); vit(+r.value); };
+    r.oninput = () => { sansAide(); maj(); }; maj();
+    for (const [id, s] of [['moins', -1], ['plus', 1]]) $(id).onclick = () => { Son.clic(); r.value = +r.value + s * p.pas; r.oninput(); };
+    await new Promise(ok => { $('valide').onclick = () => { const v = +r.value, d = p.juge(v); if (!d) ok(); else aide((d < 0 ? p.moins : p.plus)(v)); }; });
+    if (stop()) return;
+    sansOutils(); await bravo(p.oui);
+  },
+
+  async cartes(p, stop) {
+    ecris(p.txt); const n = p.cartes.length, zone = $('choix'); let k = 0; points(0, n);
+    zone.innerHTML = ''; zone.className = 'chaine'; zone.hidden = false;
+    let rang = p.cartes.map((x, i) => i); do rang = melange(rang); while (rang.every((r, i) => r === i));
+    await new Promise(ok => {
+      for (const i of rang) {
+        const x = p.cartes[i], b = document.createElement('button'); b.type = 'button'; b.className = 'rep'; b.dataset.rang = i; b.innerHTML = `<i></i><span>${typo(x.l)}</span>`;
+        b.onclick = () => {
+          if (i < k || k >= n) return;
+          if (i !== k) { b.classList.remove('faux'); void b.offsetWidth; b.classList.add('faux'); aide(p.cartes[k].aide); return; }
+          k++; Son.clic(); sansAide(); b.classList.remove('faux'); b.classList.add('bon'); b.firstChild.textContent = k; points(k, n);
+          if (x.scene) { M.regle(x.scene); if (x.scene.eruption) Son.boum(); }
+          if (x.secousse) { M.secousse(x.secousse); Son.crac(); }
+          repere(x.montre || null);
+          if (k === n) ok();
+        };
+        zone.append(b);
+      }
+    });
+    await pause(1100); if (stop()) return;
+    $('points').hidden = true;
+    await bravo(p.oui);
+    zone.hidden = true; zone.innerHTML = '';
+  },
+
+  async chrono(p, stop) {
+    ecris(p.txt); const duree = p.durees[Math.floor(Math.random() * p.durees.length)]; etat.bon = [duree];
+    const lave = k => { M.flux(0, 'chaud'); M.O.coulees[0].material.uniforms.niveau.value = k; M.E.sale = 3; };
+    for (;;) {
+      sansOutils(); if (p.genre === 'lave') M.flux(0, null);
+      const d = outil('Départ', 'suite'); await new Promise(ok => { d.onclick = ok; });
+      sansOutils(); sansAide();
+      const h = document.createElement('b'); h.className = 'chrono'; $('outils').append(h);
+      const b = outil(p.bouton, null, 'stop'); let bruit = false; etat.temps = 0;
+      if (p.genre === 'son') M.eruption('explosive');
+      if (p.genre === 'onde') { M.secousse(.25); Son.gronde(.12); }
+      if (p.genre === 'lave') { M.eruption('effusive'); Son.gronde(.4); }
+      const t0 = performance.now(), t = await new Promise(ok => {
+        const i = setInterval(() => {
+          if (stop()) return clearInterval(i);
+          const s = (performance.now() - t0) / 1000; h.textContent = String(Math.floor(s * 10) / 10).replace('.', ',') + p.unite; etat.temps = s;
+          if (p.genre === 'lave') lave(Math.min(1, s / duree));
+          if (s >= duree && !bruit) {                  // l'événement attendu : on l'entend, et on le voit aussi (son coupé)
+            bruit = true; h.classList.add('la');
+            if (p.genre === 'lave') { Son.pschitt(); M.grandir(0, 1); } else if (p.genre === 'son') { Son.boum(); M.secousse(.9); } else { Son.crac(); M.secousse(1.6); }
+          }
+          if (s > duree + 6) { clearInterval(i); ok(s); }
+        }, 50);
+        // le temps se lit quand le doigt se pose, mais on attend qu'il se lève : sinon le même toucher relancerait « Départ »
+        let pose = 0; b.onpointerdown = () => { pose = pose || performance.now(); };
+        b.onclick = () => { clearInterval(i); ok(((pose || performance.now()) - t0) / 1000); };
+      });
+      if (stop()) return;
+      Son.gronde(0); if (p.genre !== 'onde') M.eruption('repos');
+      if (t > duree - .3 && t < duree + 1.5) break;
+      if (p.genre === 'lave') M.regle({ deltas: 0 });
+      aide(t < duree ? p.moins : p.plus);
+    }
+    sansOutils(); Son.oui(); avis(true); faute = false;
+    await PAS.choix(p.question(duree), stop);
+  }
 };
 
 // l'éruption complète : le magma arrive en haut, la lave jaillit ; puis l'île se referme et on voit la lave couler dehors
@@ -381,7 +476,7 @@ const ACTIONS = {
     await new Promise(ok => {
       M.surTouche = async noms => {
         if (occupe || !noms.length) return;
-        if (!noms.some(x => ['volcan', 'cratere', 'lave', 'cone'].includes(x))) { aide('Touche le volcan : la grande montagne, au milieu de l’île.'); return; }
+        if (!noms.some(x => ['volcan', 'cratere', 'lave', 'cone'].includes(x))) { aide('Touche le volcan : la grande montagne, au milieu de l’île.', false); return; }
         occupe = true; sansAide(); const k = n;
         M.camVers(null, 1.4, { az: M.faceA(k) + (k === 2 ? -.5 : 0), el: .44, l: 18, h: 10.6, c: [0, 1.1, 0] });
         M.eruption('effusive'); Son.boum(); Son.gronde(.45);
@@ -466,7 +561,9 @@ async function lance(i) {
     $('num').querySelectorAll('i').forEach((x, j) => x.classList.toggle('fait', j < n));
     if (n > 0 && p.scene) { if (p.scene.vue) await fondu(() => M.regle(p.scene)); else await M.regle(p.scene); }
     if (stop()) return;
+    faute = false;
     await PAS[p.t](p, stop);
+    if (!stop() && p.t !== 'dis' && p.t !== 'action') avis(true);
   }
   if (stop()) return;
   finMission(i);
@@ -477,7 +574,7 @@ function finMission(i) {
   note(age, i); retiens(age, 0);
   const f = faites(age), k = Math.floor(i / 3), etapeFinie = [0, 1, 2].every(j => f.includes(k * 3 + j)), tout = f.length >= MISSIONS[age].length;
   let adresse = '';
-  if (etapeFinie && !deja) { try { if (window.Paquet) adresse = window.Paquet.donner(String(age), 'volcan-' + age + '-etape-' + (k + 1)) || ''; } catch (e) {} }
+  if (etapeFinie && !deja) { try { if (window.Paquet) adresse = window.Paquet.donner(age === 4 ? '4' : '7', 'volcan-' + age + '-etape-' + (k + 1)) || ''; } catch (e) {} }
   const prochaine = MISSIONS[age].findIndex((m, j) => !f.includes(j));
   nettoie(); tais(); montre('fin'); Son.bravo();
   $('finSur').textContent = etapeFinie && !deja ? 'Étape terminée : ' + ETAPES[age][k].nom : 'Mission ' + (i + 1) + ' réussie';
@@ -503,12 +600,14 @@ function plan() {
     return `<div class="etape"><h3>${k + 1}. ${e.nom}</h3><div class="cartes">${cartes}</div></div>`;
   }).join('');
   montre('plan');
+  document.querySelector('.plusFacile').hidden = age === 4; document.querySelector('.plusDifficile').hidden = age === 9;
   M.regle({ vue: 'ile', coupe: false, niveau: 1, eruption: 'repos', coulees: 0, deltas: 0, animaux: false }); M.auto(.1);
   if (age === 4) dire(dernierDit = suivante >= 0 ? 'Touche la mission entourée pour commencer !' : 'Choisis une mission !');
 }
 
 function accueil() {
   etat.course++; nettoie(); tais(); retiens(0, 0); montre('accueil');
+  document.querySelector('.age[data-age="7"] span').textContent = serieDe(7) === 9 ? 'Je mesure, je cherche les causes' : 'Je lis et je deviens volcanologue';
   M.regle({ vue: 'ile', coupe: false, niveau: 1, eruption: 'effusive', coulees: 2, deltas: 0, animaux: false }); M.auto(.12);
 }
 
@@ -529,7 +628,8 @@ async function depart() {
     await M.prepare(k => { $('jauge').style.width = Math.round(k * 100) + '%'; });
   } catch (e) { rate(e); return; }
   M.reste.catch(e => { montre('charge'); rate(e); });
-  document.querySelectorAll('.age').forEach(b => { b.onclick = () => { etat.age = +b.dataset.age; document.body.setAttribute('data-age', etat.age); Son.clic(); ouvre(plan); }; });
+  document.querySelectorAll('.age').forEach(b => { b.onclick = () => { serie(serieDe(+b.dataset.age)); Son.clic(); ouvre(plan); }; });
+  for (const [s, n] of [['.plusFacile', -1], ['.plusDifficile', 1]]) document.querySelector(s).onclick = () => { Son.clic(); serie(SERIES[Math.max(0, Math.min(2, SERIES.indexOf(etat.age) + n))]); plan(); };
   $('etapes').addEventListener('click', e => { const c = e.target.closest('.carte'); if (c && !c.disabled) { Son.clic(); lance(+c.dataset.i); } });
   $('changerAge').onclick = () => { Son.clic(); accueil(); };
   $('versPlan').onclick = () => { Son.clic(); fondu(() => plan()); };
@@ -547,8 +647,8 @@ async function depart() {
     if (document.hidden) { tais(); if (Son.ctx) Son.ctx.suspend(); } else if (Son.ctx) Son.ctx.resume();
   });
   const age = +Q.get('age');
-  if (age === 4 || age === 7) {
-    etat.age = age; document.body.setAttribute('data-age', age);
+  if (SERIES.includes(age)) {
+    serie(age);
     const m = +Q.get('m'); ouvre(() => { if (m >= 1 && m <= MISSIONS[age].length) lance(m - 1); else plan(); });
   } else accueil();
   window.__jeu = { etat, M, Son, MISSIONS, ou: (nom, pas) => M.cherche(nom, pas) };

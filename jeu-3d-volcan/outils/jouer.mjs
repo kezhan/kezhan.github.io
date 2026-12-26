@@ -392,12 +392,12 @@ async function limites(b) {
   p = await ouvrir(b, E, {});
   await appuie(p, '.age[data-age="7"]'); await p.waitForFunction(() => __jeu.etat.ecran === 'plan'); await appuie(p, '.carte[data-i="0"]');
   await attendsPas(p, 0, 0, 'rechargement'); await ACTION.couper(p); await dort(600);
-  await p.reload(); await p.waitForFunction(() => window.__jeu, null, { timeout: 120000 }); await dort(1500);
+  await p.reload(); await p.waitForFunction(() => window.__jeu && __jeu.etat.ecran !== 'charge', null, { timeout: 120000 }); await dort(1500);
   let e = await etat(p);
   note(e.age === 7 && e.ecran === 'jeu' && e.i === 0 && e.pas === 0, `rechargé en pleine mission : on reprend la mission au début, au même âge (${e.ecran}, âge ${e.age}, mission ${e.i + 1})`);
-  await appuie(p, '#versPlan'); await p.waitForFunction(() => __jeu.etat.ecran === 'plan'); await p.reload(); await p.waitForFunction(() => window.__jeu); await dort(800);
+  await appuie(p, '#versPlan'); await p.waitForFunction(() => __jeu.etat.ecran === 'plan'); await p.reload(); await p.waitForFunction(() => window.__jeu && __jeu.etat.ecran !== 'charge'); await dort(800);
   e = await etat(p); note(e.ecran === 'plan' && e.age === 7, 'rechargé sur la liste : on retrouve la liste du même âge');
-  await appuie(p, '#changerAge'); await dort(500); await p.reload(); await p.waitForFunction(() => window.__jeu); await dort(800);
+  await appuie(p, '#changerAge'); await dort(500); await p.reload(); await p.waitForFunction(() => window.__jeu && __jeu.etat.ecran !== 'charge'); await dort(800);
   e = await etat(p); note(e.ecran === 'accueil', 'rechargé à l\'accueil : on reste à l\'accueil');
   note((await p.getAttribute('#retour', 'href')) === '../jeux/', 'le lien de retour mène à ../jeux/');
   sansErreur(p, 'rechargements'); await p.context().close();

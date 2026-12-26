@@ -103,6 +103,10 @@ body[data-age="4"] .carte { flex-direction: column; text-align: center; gap: .1e
 body[data-age="4"] .carte > svg:first-of-type { width: 4em; height: 4em; }
 body[data-age="4"] .carte b { font-size: .95em; }
 
+.rang { display: flex; gap: .4em 1em; align-items: center; justify-content: center; flex-wrap: wrap; flex: none; }
+.palier { display: inline-flex; align-items: center; gap: .4em; min-height: max(2.6em, 46px); padding: .2em 1.1em; border-radius: 1.6em; background: var(--papier); color: var(--encre); font-weight: 800; font-size: 1.1em; box-shadow: 0 .2em 0 #d9c1a0; }
+.palier svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
 /* pendant une mission */
 #jeu { position: fixed; inset: 0; z-index: 6; pointer-events: none; display: flex; flex-direction: column; align-items: center;
   padding: calc(var(--haut) + 4.4em) .7em calc(.8em + var(--bas)); gap: .5em; }
@@ -144,6 +148,20 @@ body[data-age="4"] #aide { font-size: 1.4em; }
 .rep svg { width: 3.4em; height: 3.4em; flex: none; }
 #choix.gros-choix { display: flex; justify-content: center; gap: 1.4em; }
 #choix.gros-choix .rep { flex-direction: column; min-width: 7.5em; min-height: 7.5em; border-radius: 1.8em; font-size: 1.3em; }
+/* la série difficile : curseur, chronomètre, chaîne des causes */
+.curseur { display: flex; align-items: center; gap: .7em; background: var(--papier); border-radius: 1.6em; padding: .5em 1em; box-shadow: 0 .28em 0 #d9c1a0, 0 .6em 1em rgba(0, 0, 0, .25); font-weight: 800; font-size: 1.15em; line-height: 1.1; }
+.curseur output { min-width: 4.6em; text-align: center; color: #c23c08; white-space: nowrap; }
+.curseur input { width: min(30vw, 17em); height: 46px; accent-color: var(--lave); touch-action: none; }
+.cran { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--or); color: var(--encre); font-size: 1.3em; line-height: 1; font-weight: 800; box-shadow: 0 .14em 0 #b97b12; }
+.cran:active { transform: translateY(.1em); box-shadow: none; }
+.chrono { min-width: 4.6em; padding: .3em .6em; border-radius: 1em; background: rgba(42, 34, 51, .85); color: #fff; font-size: 2em; line-height: 1.1; text-align: center; font-variant-numeric: tabular-nums; }
+.chrono.la { background: var(--or); color: var(--encre); }
+#choix.chaine { grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(100%, 62em); }
+.chaine .rep { justify-content: flex-start; text-align: left; gap: .55em; padding: .45em .7em; }
+.chaine .rep i { flex: none; display: flex; align-items: center; justify-content: center; width: 1.7em; height: 1.7em; border-radius: 50%; border: .14em dashed #c0a98c; font-style: normal; }
+.chaine .rep.bon i { background: var(--vert); border: 0; color: #fff; }
+.chaine .faux { animation: faux .4s; }
+@keyframes faux { 25% { transform: translateX(-.35em); } 75% { transform: translateX(.35em); } }
 #suite { align-self: center; }
 body[data-age="4"] #suite span { display: none; }
 body[data-age="4"] #suite { min-width: 4.4em; min-height: 3.6em; }
@@ -154,6 +172,9 @@ body[data-age="4"] #suite { min-width: 4.4em; min-height: 3.6em; }
   body[data-age="4"] .carte b { display: none; }
   #consigne { font-size: 1.12em; } body[data-age="4"] #consigne { font-size: 1.35em; }
   #choix { grid-template-columns: 1fr; gap: .45em; } .rep { min-height: max(2.9em, 46px); font-size: 1.05em; }
+  #choix.chaine { grid-template-columns: 1fr 1fr; }
+  .curseur { flex-wrap: wrap; justify-content: center; gap: .1em .7em; width: min(94vw, 26em); }
+  .curseur label { flex: 1 1 46%; } .curseur output { flex: 1 1 46%; text-align: right; margin-left: -1em; } .curseur input { flex: 1; min-width: 8em; }
   #retour span, #num .mot { display: none; }
   #num { gap: .3em; padding: .35em .7em; } #num i { width: .45em; height: .45em; }
   #haut { gap: .35em; }
