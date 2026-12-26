@@ -3,7 +3,7 @@
 //
 //   node jeu-potager/outils/jouer.js [options]
 //
-//   (sans option)        tout : les 32 missions (4 ans et 7 ans) aux 4 tailles d'écran, puis les bêtises et la sauvegarde
+//   (sans option)        tout : les 48 missions (trois séries) aux 4 tailles d'écran, puis les bêtises et la sauvegarde
 //   --tailles 390x844,1024x768   seulement ces tailles (au doigt en dessous de 900 px de large, à la souris au-dessus)
 //   --ages 4             un seul âge
 //   --missions a,b       seulement ces missions (leurs identifiants : p4-radis, e7-cycle…)
@@ -27,7 +27,7 @@ const option = nom => { const i = ARG.indexOf('--' + nom); return i < 0 ? null :
 const liste = nom => typeof option(nom) === 'string' ? option(nom).split(',') : null;
 const RACINE = path.resolve(typeof option('racine') === 'string' ? option('racine') : path.join(__dirname, '..', '..'));
 const TAILLES = (liste('tailles') || ['390x844', '844x390', '1024x768', '1366x768']).map(t => t.split('x').map(Number));
-const AGES = liste('ages') || ['4', '7'], MISSIONS = liste('missions'), SEUL = liste('seulement'), VOIX = option('voix') || 'fausse', CALME = !!option('calme');
+const AGES = liste('ages') || ['4', '7', '9'], MISSIONS = liste('missions'), SEUL = liste('seulement'), VOIX = option('voix') || 'fausse', CALME = !!option('calme');
 const CAPTURES = option('sans-captures') ? '' : path.resolve(typeof option('captures') === 'string' ? option('captures') : path.join(os.tmpdir(), 'captures-jeu-potager'));
 const CLE = 'jeu-potager-v1';
 
@@ -221,6 +221,12 @@ const PHASES = {
     const seq = await J.page.evaluate(nom => { const P = window.Potager; const file = [{ e: P.jardin(nom), s: [] }], vu = {}; while (file.length) { const { e, s } = file.shift(); if (P.jardinFini(e)) return s; for (let i = 0; i < e.fleurs.length; i++) { const r = P.butiner(e, i), k = JSON.stringify(r.etat); if (vu[k]) continue; vu[k] = 1; file.push({ e: r.etat, s: s.concat(i) }); } } return null; }, m.jardin);
     // d'abord une erreur : deux espèces différentes à la suite (ou une fleur femelle sans pollen)
     const piege = await J.page.evaluate(nom => { const P = window.Potager, e = P.jardin(nom); for (let a = 0; a < e.fleurs.length; a++) for (let b = 0; b < e.fleurs.length; b++) { const r = P.butiner(P.butiner(e, a).etat, b); if (r.effet === 'mauvais') return [a, b]; } return null; }, m.jardin);
+    if (m.vols) {                                                                   // la réserve de vols : on la gaspille, le jeu recommence avec un conseil
+      for (let i = 0; i < m.vols; i++) { await J.clic('.fleur-b[data-i="' + i % 2 + '"]'); await J.page.waitForTimeout(1350); }
+      verifie(await J.page.evaluate(() => /Plus de vols/.test(document.querySelector('#bulle').textContent)), J.ou + ' ' + m.id, 'rien ne dit que les vols sont finis'); await P('butin-vols'); await J.page.waitForTimeout(4600);
+      for (const i of seq) { await J.clic('.fleur-b[data-i="' + i + '"]'); await J.page.waitForTimeout(1350); }
+      await J.attendre(3000); return P('butin-fruits');
+    }
     if (piege) { await J.clic('.fleur-b[data-i="' + piege[0] + '"]'); await J.page.waitForTimeout(1000); await J.clic('.fleur-b[data-i="' + piege[1] + '"]'); await J.page.waitForTimeout(1350); await aideVue(J, J.ou + ' ' + m.id); await P('butin-erreur'); }
     const suite = await J.page.evaluate(([nom, piege]) => { const P = window.Potager; let e = P.jardin(nom); (piege || []).forEach(i => { e = P.butiner(e, i).etat; }); const file = [{ e: e, s: [] }], vu = {}; while (file.length) { const z = file.shift(); if (P.jardinFini(z.e)) return z.s; for (let i = 0; i < z.e.fleurs.length; i++) { const r = P.butiner(z.e, i), k = JSON.stringify(r.etat); if (vu[k]) continue; vu[k] = 1; file.push({ e: r.etat, s: z.s.concat(i) }); } } return null; }, [m.jardin, piege]);
     // 1,35 s entre deux fleurs : le vol de l'abeille, puis le court instant où les touchers sont ignorés après une erreur
@@ -237,6 +243,43 @@ const PHASES = {
       await J.clic(bouton(Q.choix.findIndex(c => c.bon))); await J.attendre(450); if (k === 0) await P('quiz-bon'); await J.clic('#quiz-suite');
     }
   },
+  async calculs(J, m, P) {
+    const ecrire = async n => { for (const c of String(n)) await J.clic('.touche[data-t="' + c + '"]'); await J.clic('.touche[data-t="ok"]'); };
+    for (let k = 0; k < m.problemes.length; k++) {
+      await J.page.waitForFunction(k => { const f = document.querySelectorAll('.calcul .file i'); return f[k] && f[k].classList.contains('ici') && document.querySelector('.pave'); }, k, { timeout: 15000 }); await J.attendre(450);
+      const rep = +await J.page.evaluate(() => document.querySelector('.table').dataset.rep); await P('calcul' + k);
+      if (k === 0) { await J.clic('.touche[data-t="ok"]'); await J.attendre(700); await aideVue(J, J.ou + ' ' + m.id); }
+      await ecrire(rep + 1); await J.attendre(750); await aideVue(J, J.ou + ' ' + m.id); await P('calcul' + k + '-aide'); await ecrire(rep + 2); await J.attendre(750); await P('calcul' + k + '-aide2');
+      await J.clic('.touche[data-t="7"]'); await J.clic('.touche[data-t="efface"]');
+      await ecrire(rep); await J.page.waitForSelector('#calcul-suite', { timeout: 5000 }); await J.attendre(450); await P('calcul' + k + '-bon'); await J.clic('#calcul-suite');
+    }
+  },
+  async comparer(J, m, P) {
+    for (let k = 0; k < m.tests.length; k++) {
+      await J.page.waitForFunction(k => { const f = document.querySelectorAll('.sc-comparer .file i'); return f[k] && f[k].classList.contains('ici') && document.querySelector('#valider'); }, k, { timeout: 15000 }); await J.attendre(450);
+      const bon = (await J.page.evaluate(() => document.querySelector('.table').dataset.bon)).split(','), autre = ['0', '1', '2', '3'].find(i => bon.indexOf(i) < 0), pot = i => J.clic('.essai[data-i="' + i + '"]');
+      await P('comparer' + k); await pot(bon[0]); await pot(autre); await J.clic('#valider'); await J.attendre(750); await aideVue(J, J.ou + ' ' + m.id); await P('comparer' + k + '-aide');
+      await pot(autre); await pot(bon[1]); await J.clic('#valider'); await J.page.waitForSelector('#comparer-suite', { timeout: 5000 }); await J.attendre(450); if (!k) await P('comparer-bon'); await J.clic('#comparer-suite');
+    }
+  },
+  async rotation(J, m, P) {
+    await J.attendre(450); const G = JSON.parse(await J.page.evaluate(() => document.querySelector('.table').dataset.grille)); await P('rotation');
+    const cases = await J.page.evaluate(() => [...document.querySelectorAll('button.culture')].map(b => [+b.dataset.a, +b.dataset.c])), ici = z => '.culture[data-a="' + z[0] + '"][data-c="' + z[1] + '"]';
+    for (let e = 0; e < 2; e++) { await J.clic('.famille[data-f="' + (G[cases[0][0]][cases[0][1]] + 1 + e) % 4 + '"]'); await J.clic(ici(cases[0])); await J.attendre(750); await aideVue(J, J.ou + ' ' + m.id); } await P('rotation-aide');
+    for (let f = 0; f < 4; f++) { await J.clic('.famille[data-f="' + f + '"]'); for (const z of cases.filter(z => G[z[0]][z[1]] === f)) { await J.clic(ici(z)); await J.attendre(100); } if (f === 1) await P('rotation-moitie'); }
+    await J.page.waitForSelector('#rotation-suite', { timeout: 5000 }); await J.attendre(400); await P('rotation-fin'); await J.clic('#rotation-suite');
+  },
+  async plan(J, m, P, nom) {
+    await J.page.waitForFunction(n => document.querySelector('.table').dataset.plan === n && document.querySelector('.plant'), nom, { timeout: 15000 }); await J.attendre(450); await P('plan-' + nom);
+    const sol = await J.page.evaluate(nom => { const P = window.Potager, X = P.PLANS[nom], place = {}; const pose = (i, l) => i === 6 ? X.regles.every(r => P.respecte(r, place)) : l.some(c => { place[X.legumes[i]] = c; return pose(i + 1, l.filter(z => z !== c)); }); pose(0, [0, 1, 2, 3, 4, 5]); return place; }, nom), L = Object.keys(sol);
+    await J.clic('#valider'); await J.attendre(700); await aideVue(J, J.ou + ' ' + m.id);
+    const mettre = async (l, c) => { await J.clic('.plant[data-l="' + l + '"]'); await J.clic('.plan-carre[data-i="' + c + '"]'); };
+    for (let i = 0; i < 6; i++) await mettre(L[i], (sol[L[i]] + 3) % 6);                   // tout est décalé : au moins une règle casse
+    await J.clic('#valider'); await J.attendre(750); if (await J.page.locator('#plan-suite').count()) return J.clic('#plan-suite');
+    await aideVue(J, J.ou + ' ' + m.id); verifie(await J.page.evaluate(() => document.querySelectorAll('.regles li.non').length > 0), J.ou + ' ' + m.id, 'la règle cassée n’est pas montrée'); await P('plan-' + nom + '-aide');
+    for (const l of L) await mettre(l, sol[l]);
+    await J.clic('#valider'); await J.page.waitForSelector('#plan-suite', { timeout: 5000 }); await J.attendre(450); await P('plan-' + nom + '-bon'); await J.clic('#plan-suite');
+  },
   async coche(J, m, P, c) {
     await J.page.waitForSelector('#valider'); await J.attendre(450); await P('coche');
     const faux = c.options.find(o => !o.bon), bons = c.options.filter(o => o.bon), ou = J.ou + ' ' + m.id;
@@ -248,8 +291,8 @@ const PHASES = {
   }
 };
 function phasesDe(m) {
-  if (PHASES[m.type] && !m.planche && !m.objets) return [[m.type]];
-  return [m.planche && ['planche'], m.objets && ['tri'], m.manches && ['amis'], m.cartes && ['ordre'], m.quiz && ['quiz']].concat((m.coches || []).map(c => ['coche', c])).filter(Boolean);
+  if (PHASES[m.type] && !m.planche && !m.objets && !m.quiz && !m.plans) return [[m.type]];
+  return [m.planche && ['planche'], m.objets && ['tri'], m.rotation && ['rotation'], m.manches && ['amis'], m.cartes && ['ordre'], m.problemes && ['calculs'], m.quiz && ['quiz']].concat((m.plans || []).map(p => ['plan', p])).concat((m.coches || []).map(c => ['coche', c])).filter(Boolean);
 }
 async function jouerMission(J, age, m, sansPhotos) {
   const t0 = Date.now(), ou = J.ou + ' ' + age + ' ans ' + m.id; let n = 0;
@@ -266,16 +309,20 @@ async function fermerFin(J, age, m, P) {
   if (await J.ecran() === 'jeu') { await J.clic('#btn-jardin'); await J.attendre(500); }
 }
 
+// La porte des grands ouvre la série 7 ; la série difficile se rejoint avec « Plus difficile », quand la série 7 est finie.
+const TOUT7 = require('../grands.js').MISSIONS[7].reduce((o, m) => { o[m.id] = 1; return o; }, {}), FINI7 = JSON.stringify({ fait: { 7: TOUT7 }, saisons: { 7: { printemps: 1, ete: 1, automne: 1, hiver: 1 } } });
+async function entrerSerie(J, age) { await J.clic('.age[data-age="' + (age === '4' ? '4' : '7') + '"]'); if (age === '9') { await J.attendre(500); await J.clic('#plusDifficile'); } }
+
 async function parcours(nav, URL) {
   for (const [L, H] of TAILLES) for (const age of AGES) {
     dit('Parcours ' + L + 'x' + H + ', ' + age + ' ans' + (CALME ? ', sans animations' : '') + '…');
-    const J = await ouvrir(nav, L, H, URL), ou = J.ou + ' ' + age + ' ans';
+    const J = await ouvrir(nav, L, H, URL, age === '9' ? FINI7 : undefined), ou = J.ou + ' ' + age + ' ans';
     await J.attendre(900); await J.photo('accueil'); await J.mesure('accueil');
-    await J.clic('.age[data-age="' + age + '"]'); await J.attendre(600); await J.photo('a' + age + '-jardin-debut'); await J.mesure(age + ' ans jardin');
+    await entrerSerie(J, age); await J.attendre(600); await J.photo('a' + age + '-jardin-debut'); await J.mesure(age + ' ans jardin');
     const missions = await J.page.evaluate(a => window.Potager.MISSIONS[a], age); let faites = 0;
     for (const m of missions) {
       if (MISSIONS && MISSIONS.indexOf(m.id) < 0) continue;
-      let s; try { s = await jouerMission(J, age, m); } catch (e) { defaut(ou + ' ' + m.id, 'mission bloquée : ' + String(e.message).split('\n')[0]); await J.photo('a' + age + '-' + m.id + '-BLOQUE'); await J.page.goto(URL); await J.attendre(400); await J.clic('.age[data-age="' + age + '"]'); await J.attendre(500); continue; }
+      let s; try { s = await jouerMission(J, age, m); } catch (e) { defaut(ou + ' ' + m.id, 'mission bloquée : ' + String(e.message).split('\n')[0]); await J.photo('a' + age + '-' + m.id + '-BLOQUE'); await J.page.goto(URL); await J.attendre(400); await entrerSerie(J, age); await J.attendre(500); continue; }
       faites++; const memo = await J.memoire(); verifie(memo.fait && memo.fait[age] && memo.fait[age][m.id] === 1, ou + ' ' + m.id, 'la mission n’est pas gardée en mémoire');
       await fermerFin(J, age, m, async () => { await J.photo('a' + age + '-' + m.id + '-saison'); await J.mesure(age + ' ans fin de saison ' + m.saison); });
       verifie(await J.ecran() === 'jardin', ou + ' ' + m.id, 'on ne revient pas au jardin');

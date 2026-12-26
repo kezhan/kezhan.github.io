@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le potager des saisons</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Semer, arroser, voir pousser : un jeu de jardinage et de sciences pour les enfants de 4 et 7 ans, avec des expériences, des abeilles, un calendrier et du compost, au fil des quatre saisons.">
+<meta name="description" content="Semer, arroser, voir pousser : un jeu de jardinage et de sciences pour les enfants, avec des expériences, des abeilles, un calendrier et du compost, au fil des quatre saisons. Des premières graines jusqu’aux courbes, aux pourcentages et à la rotation des cultures.">
 <meta name="theme-color" content="#3f6b3a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,7 +69,11 @@
     </section>
 
     <section class="ecran" id="jardin" hidden>
-      <h2 class="titre-jardin">Choisis un carré du potager</h2>
+      <div class="tete-jardin">
+        <button type="button" class="petit niveau" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg>Plus facile</button>
+        <h2 class="titre-jardin">Choisis un carré du potager</h2>
+        <button type="button" class="petit niveau" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg>Plus difficile</button>
+      </div>
       <div class="saisons" id="saisons"></div>
     </section>
 
@@ -91,7 +95,9 @@
 
 <script src="../cartes/paquet.js"></script>
 <script src="dessins.js"></script>
+<script src="dessins-grands.js"></script>
 <script src="donnees.js"></script>
+<script src="grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

@@ -8,21 +8,21 @@
   const calme = window.matchMedia('(prefers-reduced-motion: reduce)');
   const melange = t => { t = t.slice(); for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; } return t; };
   const maj = s => s.charAt(0).toUpperCase() + s.slice(1);
-  const nb = s => String(s).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');   // pas de ponctuation orpheline en début de ligne
+  const nb = s => String(s).replace(/-(t-)?(il|elle|on|ils|elles|tu|vous)(?=[ ?.,]|$)/g, (z, t, p) => '\u2011' + (t ? 't\u2011' : '') + p).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');   // pas de ponctuation orpheline en début de ligne
   const nomDe = id => (P.NOMS[id] || [id])[0], leDe = id => (P.NOMS[id] || [id, id])[1];
   const FLECHE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const COCHE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   /* ---------- Mémoire ---------- */
-  const CLE = 'jeu-potager-v1';
-  let memo = { muet: false, fait: { 4: {}, 7: {} }, saisons: { 4: {}, 7: {} } };
+  const CLE = 'jeu-potager-v1', SERIES = ['4', '7', '9'];
+  let memo = { muet: false, fait: { 4: {}, 7: {}, 9: {} }, saisons: { 4: {}, 7: {}, 9: {} } };
   try {
     // On ne garde d'une sauvegarde que ce qui a un sens : les missions et les saisons connues. La première version du jeu
     // gardait d'autres missions sous la même clé : chacune ouvre ici celles qui lui ressemblent (P.ANCIENNES), rien n'est perdu.
     const lu = JSON.parse(localStorage.getItem(CLE) || '{}'), a = (o, k) => o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k) && o[k];
     if (lu && typeof lu === 'object') {
       memo.muet = lu.muet === true;
-      ['4', '7'].forEach(g => {
+      SERIES.forEach(g => {
         const f = a(lu.fait, g), s = a(lu.saisons, g);
         P.MISSIONS[g].forEach(m => { if (a(f, m.id)) memo.fait[g][m.id] = 1; });
         Object.keys(P.ANCIENNES[g]).forEach(vieille => { if (a(f, vieille)) P.ANCIENNES[g][vieille].forEach(id => { memo.fait[g][id] = 1; }); });
@@ -34,6 +34,19 @@
   let age = '';
   const missions = () => P.MISSIONS[age] || [];
   const estFait = m => !!memo.fait[age][m.id];
+
+  /* ---------- Les trois séries, et le niveau du joueur (joueurs/joueurs.js) ---------- */
+  const JR = window.Joueurs, N = P.NIVEAUX, avances = {}; let loin = 0, fautes = 0;
+  const joueur = () => { try { return (JR && JR.difficulte && JR.actif()) || null; } catch (e) { return null; } };
+  const cran = () => joueur() ? JR.difficulte() : 0;
+  const commencee = a => P.MISSIONS[a].some(m => memo.fait[a][m.id]), finie = a => P.MISSIONS[a].every(m => memo.fait[a][m.id]);
+  const choisirPorte = p => p === '7' && joueur() && (cran() >= 8.8 || finie('7') || (cran() >= 8.2 && commencee('9'))) ? '9' : p;
+  function dAvance(a) {                               // les missions que l'enfant sait sans doute déjà faire : la flèche montre plus loin
+    if (!joueur()) return 0; const porte = a === '4' ? '4' : '7';
+    if (document.documentElement.getAttribute('data-palier') === porte) avances[porte] = JR.avance(porte === '4' ? N[4] : N[7].concat(N[9]));
+    const v = avances[porte] || 0; return Math.min(15, a === '9' ? Math.max(0, v - 16) : v);
+  }
+  const prochaineMission = () => missions().find((m, i) => i >= loin && !estFait(m)) || missions().find(m => !estFait(m));
   const recoltes = () => missions().map(m => m.recolte);
   const cueillies = () => missions().filter(estFait).map(m => m.recolte);
 
@@ -150,7 +163,7 @@
     soleil() { [659, 784, 988, 1175, 1319].forEach((f, i) => note(f, i * .09, .5, 'sine', .08)); },
     pousse() { [392, 440, 494, 523, 587, 659, 784].forEach((f, i) => note(f, i * .3, .34, 'triangle', .06)); },
     bzz() { for (let i = 0; i < 5; i++) note(190 + (i % 2) * 24, i * .08, .09, 'sawtooth', .035); },
-    oups() { note(392, 0, .16, 'sine', .12); note(330, .15, .26, 'sine', .12); },
+    oups() { fautes++; note(392, 0, .16, 'sine', .12); note(330, .15, .26, 'sine', .12); },
     bon() { [523, 659, 784, 1047].forEach((f, i) => note(f, i * .08, .3, 'triangle', .14)); },
     pose() { note(440, 0, .1, 'triangle', .13, 660); },
     tampon() { note(120, 0, .2, 'sine', .3, 50); souffle(0, .09, 900, .3); },
@@ -224,9 +237,9 @@
     document.body.dataset.ecran = ecran;
     ['accueil', 'jardin', 'jeu'].forEach(e => { $('#' + e).hidden = e !== ecran; });
     $('#btn-jardin').hidden = ecran === 'accueil'; $('#btn-panier').hidden = ecran === 'accueil'; $('#reecouter').hidden = ecran !== 'jardin' || age !== '4' || !window.speechSynthesis;
-    $('#btn-jardin span').textContent = ecran === 'jardin' ? 'Âge' : 'Jardin';
-    $('#btn-jardin').setAttribute('aria-label', ecran === 'jardin' ? 'Changer d’âge' : 'Retour au jardin');
-    if (ecran !== 'jeu') $('#barre-centre').innerHTML = ecran === 'jardin' ? '<span class="pastille">' + age + ' ans</span>' : '';
+    $('#btn-jardin span').textContent = ecran === 'jardin' ? 'Accueil' : 'Jardin';
+    $('#btn-jardin').setAttribute('aria-label', ecran === 'jardin' ? 'Retour à l’accueil' : 'Retour au jardin');
+    if (ecran !== 'jeu') $('#barre-centre').innerHTML = '';
     majPanier();
   }
   const majPanier = () => { if (age) $('#compte-panier').textContent = cueillies().length + '/' + recoltes().length; };
@@ -250,7 +263,9 @@
   /* Le jardin : quatre saisons, trois carrés de terre par saison */
   function jardin() {
     montrer('jardin');
-    const prochaine = missions().find(m => !estFait(m));
+    loin = dAvance(age); document.body.dataset.serie = age;
+    $('#plusFacile').hidden = age === '4'; $('#plusDifficile').hidden = age === '9' || (age === '7' && !(finie('7') || commencee('9') || cran() >= 8.8));
+    const prochaine = prochaineMission();
     $('#saisons').innerHTML = P.SAISONS.map(s => {
       const ms = missions().filter(m => m.saison === s.id), finie = ms.every(estFait);
       return '<section class="saison s-' + s.id + (finie ? ' finie' : '') + '" data-saison="' + s.id + '"><header>' + ICONES[s.id] + '<h3>' + s.nom + '</h3>' + (finie ? '<span class="ruban">' + COCHE + '</span>' : '') + '</header><div class="carres">' +
@@ -311,8 +326,9 @@
     M = m; mettreSaison(m.debut || m.saison); montrer('jeu');
     $('#scene').innerHTML = '<div class="plateau"><div class="table" id="table"></div></div><p class="bulle-info" id="bulle" role="status"></p>'; scene = $('#table');
     const s = P.SAISONS.find(z => z.id === m.saison);
-    const SEULE = { pousse: jeuPousse, experience: jeuExperience, calendrier: jeuCalendrier, butinage: jeuButinage, cueillette: jeuCueillette, trouve: jeuTrouve };
-    const phases = SEULE[m.type] ? [SEULE[m.type]] : [m.planche && jeuPlanche, m.objets && jeuTri, m.manches && jeuAmis, m.cartes && jeuOrdre, m.quiz && jeuQuiz]
+    fautes = 0;
+    const SEULE = { pousse: jeuPousse, experience: jeuExperience, calendrier: jeuCalendrier, butinage: jeuButinage, cueillette: jeuCueillette, trouve: jeuTrouve, comparer: jeuComparer };
+    const phases = SEULE[m.type] ? [SEULE[m.type]] : [m.planche && jeuPlanche, m.objets && jeuTri, m.rotation && jeuRotation, m.manches && jeuAmis, m.cartes && jeuOrdre, m.problemes && jeuCalculs, m.quiz && jeuQuiz].concat((m.plans || []).map(p => (z, fin) => jeuPlan(p, fin)))
       .concat((m.coches || []).map(c => (z, fin) => jeuCoche(c, fin))).filter(Boolean);
     let i = 0;
     const suite = () => {
@@ -439,7 +455,7 @@
       if (i >= objets.length) { carte.hidden = true; plusTard(fin, age === '4' ? 700 : 2600); return; }
       const o = objets[i];
       carte.style.transform = ''; carte.className = 'objet arrive'; carte.dataset.id = o.id; carte.innerHTML = '<span class="objet-img">' + D.d(o.id) + '</span><b>' + nb(nomDe(o.id)) + '</b>';
-      consigne(question(o), D.d(o.id), age === '7' && i > 0 && parle(), m.bacs === 'cuisine' ? '' : enumere(bacs.map(b => b.nom.charAt(0).toLowerCase() + b.nom.slice(1)), 'ou'));   // à 7 ans, on laisse la voix finir l'explication d'avant
+      consigne(question(o), D.d(o.id), age !== '4' && i > 0 && parle(), m.bacs === 'cuisine' ? '' : enumere(bacs.map(b => b.nom.charAt(0).toLowerCase() + b.nom.slice(1)), 'ou'));   // à 7 ans, on laisse la voix finir l'explication d'avant
     }
     function repondre(b) {
       if (occupe || i >= objets.length) return false; const o = objets[i];
@@ -646,7 +662,7 @@
 
   /* ---------- 7 ans : la pollinisation. On guide l'abeille de fleur en fleur ---------- */
   function jeuButinage(m, fin) {
-    let etat = P.jardin(m.jardin), occupe = false, premier = true;
+    let etat = P.jardin(m.jardin), occupe = false, premier = true, vols = 0; const tourIci = tour;
     const nomFleur = f => P.ESPECES[f.esp].fleur + (f.sexe === 'm' ? ' mâle' : f.sexe === 'f' ? ' femelle' : '');
     const fleur = (f, mur) => D.svg(D.aButiner(f.esp, f.sexe, mur), '0 0 100 100', 'dessin') + (f.fruit && !mur ? '<i class="recu">' + COCHE + '</i>' : '') + (mur ? '' : '<small>' + (f.sexe === 'm' ? 'fleur mâle' : f.sexe === 'f' ? 'fleur femelle' : P.ESPECES[f.esp].court) + '</small>');
     scene.classList.add('sc-butin', 'n' + etat.fleurs.length); if (m.simple) scene.classList.add('simple');
@@ -654,7 +670,7 @@
       '<div class="abeille-vol" id="abeille">' + D.d('abeille') + '<i class="pollen" id="pollen"></i></div></div><p class="pollen-info" id="pollen-info">' + nb('L’abeille ne porte pas encore de pollen.') + '</p>';
     const abeille = $('#abeille'), pre = $('#pre');
     const voler = b => { const a = pre.getBoundingClientRect(), z = b.getBoundingClientRect(), dx = z.left - a.left + z.width * .62 - abeille.offsetWidth / 2, dy = z.top - a.top + z.height * .2 - abeille.offsetHeight / 2; abeille.classList.toggle('retourne', dx > (parseFloat(abeille.dataset.x) || 0)); abeille.dataset.x = dx; abeille.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; };
-    const majPollen = () => { const p = etat.pollen; $('#pollen').style.background = p ? P.ESPECES[p].couleur : 'transparent'; $('#pollen').classList.toggle('plein', !!p); $('#pollen-info').textContent = nb(p ? 'L’abeille porte du pollen ' + P.ESPECES[p].du + '.' : 'L’abeille ne porte pas encore de pollen.'); };
+    const majPollen = () => { const p = etat.pollen; $('#pollen').style.background = p ? P.ESPECES[p].couleur : 'transparent'; $('#pollen').classList.toggle('plein', !!p); $('#pollen-info').textContent = nb(p ? 'L’abeille porte du pollen ' + P.ESPECES[p].du + '.' : 'L’abeille ne porte pas encore de pollen.');  if (m.vols) $('#pollen-info').insertAdjacentHTML('beforeend', ' <b class="vols">' + nb('Vols : ' + vols + ' sur ' + m.vols) + '</b>'); };
     $$('.fleur-b', scene).forEach(b => {
       b.onclick = () => {
         if (occupe) return; audio();
@@ -671,7 +687,7 @@
           }, calme.matches ? 80 : 620);
         }
         occupe = true; sons.bzz(); voler(b);
-        const i = +b.dataset.i, avant = etat.pollen, r = P.butiner(etat, i), f = r.etat.fleurs[i], E = P.ESPECES[f.esp];
+        vols++; const i = +b.dataset.i, avant = etat.pollen, r = P.butiner(etat, i), f = r.etat.fleurs[i], E = P.ESPECES[f.esp];
         plusTard(() => {
           etat = r.etat; occupe = false; majPollen();
           if (r.effet === 'pollinise') {
@@ -689,11 +705,141 @@
           } else if (r.effet === 'attend') { sons.oups(); secouer(b); info('Cette fleur femelle attend du pollen. Va d’abord en chercher sur une fleur mâle.', 'aide-txt'); }
           else if (r.effet === 'meme') { sons.oups(); secouer(b); info('C’est la même fleur ! Il lui faut le pollen d’une autre fleur.', 'aide-txt'); }
           else info('Cette fleur a déjà reçu son pollen : elle donnera ' + E.fruit + '.');
+          if (m.vols && vols >= m.vols && !P.jardinFini(etat)) {      // plus de vols : on recommence, avec un conseil
+            occupe = true; sons.oups(); info('Plus de vols ! Finis une espèce avant d’en commencer une autre : à chaque changement, l’abeille perd son pollen. On recommence !', 'aide-txt');
+            plusTard(() => { if (tourIci === tour) jeuButinage(m, fin); }, 4200);
+          }
         }, calme.matches ? 80 : 620);
       };
     });
-    consigne(m.consigne, D.d('abeille'));
+    consigne(m.consigne, D.d('abeille')); if (m.vols) majPollen();
     plusTard(() => { const b = $('.fleur-b', scene); if (b) { abeille.classList.add('sans-anim'); voler(b); abeille.style.transform += ' translateY(-70%)'; void abeille.offsetWidth; abeille.classList.remove('sans-anim'); abeille.classList.add('prete'); } }, 60);
+  }
+
+  /* ---------- Série difficile : les problèmes. Des nombres tirés au sort, une figure, un clavier ---------- */
+  function jeuCalculs(m, fin) {
+    let k = -1;
+    scene.classList.add('sc-calcul');
+    function poser() {
+      k++; if (k >= m.problemes.length) { fin(); return; }
+      const X = P.probleme(m.problemes[k]); let saisie = '', erreurs = 0, fini = false;
+      scene.dataset.rep = X.rep;
+      scene.innerHTML = '<div class="figure-cadre">' + D.figure(X.fig) + '</div><div class="calcul"><div class="file">' + m.problemes.map((z, j) => '<i class="' + (j < k ? 'fait' : j === k ? 'ici' : '') + '"></i>').join('') + '</div>' +
+        '<p class="reponse" id="reponse" aria-live="polite">' + (X.avant ? '<span>' + X.avant + '</span>' : '') + '<output id="saisie">?</output>' + (X.unite ? '<span>' + X.unite + '</span>' : '') + '</p><div class="pave">' +
+        ['1', '2', '3', 'efface', '4', '5', '6', '0', '7', '8', '9', 'ok'].map(t => '<button type="button" class="touche t-' + t + '" data-t="' + t + '"' + (t === 'efface' ? ' aria-label="Effacer"' : t === 'ok' ? ' aria-label="Valider"' : '') + '>' +
+          (t === 'ok' ? COCHE : t === 'efface' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg>' : t) + '</button>').join('') + '</div></div>';
+      const ecran = $('#saisie'), maj = () => { ecran.textContent = saisie || '?'; };
+      const taper = t => {
+        if (fini) return; audio();
+        if (t === 'efface') { sons.tic(); saisie = saisie.slice(0, -1); return maj(); }
+        if (t !== 'ok') { sons.tic(); if (saisie.length < 5) saisie = saisie === '0' ? t : saisie + t; cacherInfo(); return maj(); }
+        if (!saisie) return info('Écris ta réponse avec les chiffres, puis valide.', 'aide-txt');
+        if (+saisie === X.rep) {
+          fini = true; sons.bon(); $('#reponse').classList.add('juste'); $('.pave', scene).outerHTML = gros('calcul-suite', k + 1 < m.problemes.length ? 'Question suivante' : 'Continuer');
+          info(X.expl, 'ok'); $('#calcul-suite').onclick = () => { sons.clic(); poser(); }; proteger(350); return void $('#calcul-suite').focus();
+        }
+        erreurs++; sons.oups(); secouer($('#reponse')); saisie = ''; maj();
+        info(erreurs < 2 ? X.aides[0] : erreurs < 4 ? X.aides[1] : 'La réponse est ' + X.rep + '. ' + X.expl, 'aide-txt');
+      };
+      $$('.touche', scene).forEach(b => { b.onclick = () => taper(b.dataset.t); });
+      clavier = e => { const t = /^[0-9]$/.test(e.key) ? e.key : e.key === 'Backspace' ? 'efface' : e.key === 'Enter' && !(e.target.closest && e.target.closest('button, a')) ? 'ok' : ''; if (t && !fini && scene.contains(ecran)) { e.preventDefault(); taper(t); } };
+      consigne(X.q, D.d('rougeGorge')); cacherInfo(); proteger(300);
+    }
+    poser();
+  }
+  let clavier = null;
+  document.addEventListener('keydown', e => { if (clavier && document.body.dataset.ecran === 'jeu' && $('#fin').hidden && $('#panier').hidden) clavier(e); });
+
+  /* ---------- Série difficile : quels deux pots comparer ? ---------- */
+  function jeuComparer(m, fin) {
+    let k = -1;
+    scene.classList.add('sc-comparer');
+    const PLANTE = p => D.pousse('haricot', .5, { pot: true, mouille: !!p.eau });
+    function poser() {
+      k++; if (k >= m.tests.length) { fin(); return; }
+      const f = m.tests[k], T = P.TESTS, pots = P.tirerPots(f), juste = P.paires(f, pots)[0]; let pris = [], fini = false, erreurs = 0;
+      scene.dataset.bon = juste.join(',');
+      scene.innerHTML = '<div class="file">' + m.tests.map((z, j) => '<i class="' + (j < k ? 'fait' : j === k ? 'ici' : '') + '"></i>').join('') + '</div><div class="essais">' + pots.map((p, i) => '<button type="button" class="essai" data-i="' + i + '" aria-pressed="false" aria-label="Pot ' + 'ABCD'[i] + '"><b class="lettre">' + 'ABCD'[i] + '</b><span class="essai-vue">' + PLANTE(p) + '</span><span class="essai-liste">' +
+        Object.keys(T).map(c => '<span class="' + (p[c] ? 'avec' : 'sans') + '"><i>' + D.d(T[c].dessin) + '</i>' + (p[c] ? T[c].avec : T[c].sans) + '</span>').join('') + '</span></button>').join('') + '</div>' + gros('valider', 'Comparer');
+      $$('.essai', scene).forEach(b => { b.onclick = () => {
+        if (fini) return; audio(); sons.pose(); cacherInfo(); const i = +b.dataset.i; pris = pris.indexOf(i) >= 0 ? pris.filter(z => z !== i) : pris.concat(i).slice(-2);
+        $$('.essai', scene).forEach((z, j) => { z.setAttribute('aria-pressed', pris.indexOf(j) >= 0 ? 'true' : 'false'); });
+      }; });
+      $('#valider').onclick = () => {
+        if (fini) return; audio();
+        if (pris.length < 2) { secouer($('#valider')); return info('Choisis deux pots, puis touche « Comparer ».', 'aide-txt'); }
+        const s = pris.slice().sort();
+        if (s[0] === juste[0] && s[1] === juste[1]) {
+          fini = true; sons.bon(); $$('.essai', scene).forEach((z, j) => { z.classList.add(s.indexOf(j) >= 0 ? 'juste' : 'eteinte'); });
+          info('Oui ! Entre ces deux pots, seule une chose change : ' + T[f].nom + '. La différence viendra donc de là.', 'ok');
+          $('#valider').outerHTML = gros('comparer-suite', k + 1 < m.tests.length ? 'Question suivante' : 'Continuer'); $('#comparer-suite').onclick = () => { sons.clic(); poser(); }; proteger(350); return void $('#comparer-suite').focus();
+        }
+        erreurs++; sons.oups(); s.forEach(i => secouer($('.essai[data-i="' + i + '"]', scene)));
+        info(P.aideComparer(f, pots[s[0]], pots[s[1]]), 'aide-txt');
+        if (erreurs >= 3) $('.essai[data-i="' + juste[0] + '"]', scene).classList.add('aide');
+      };
+      consigne(T[f].q, D.d(T[f].dessin)); cacherInfo(); proteger(300);
+    }
+    poser();
+  }
+
+  /* ---------- Série difficile : la rotation des cultures, quatre carrés pendant quatre ans ---------- */
+  function jeuRotation(m, fin) {
+    const R = P.rotation(), F = P.FAMILLES, an0 = new Date().getFullYear() + 1; let outil = 0, reste = 12, erreurs = 0;
+    scene.classList.add('sc-rotation'); scene.dataset.grille = JSON.stringify(R.grille);
+    scene.innerHTML = '<div class="familles" role="group" aria-label="L’ordre de la rotation">' + F.map((f, i) => '<button type="button" class="famille" data-f="' + i + '" aria-pressed="' + (i ? 'false' : 'true') + '"><i>' + D.d(f.id) + '</i><b>' + f.nom + '</b></button><span class="puis">' + FLECHE + '</span>').join('') + '</div>' +
+      '<div class="annees"><span></span>' + [1, 2, 3, 4].map(c => '<b class="tete">Carré ' + c + '</b>').join('') + R.grille.map((l, a) => '<b class="tete">' + (an0 + a) + '</b>' + l.map((v, c) => R.donnees[c] === a ? '<span class="culture donnee">' + D.d(F[v].id) + '</span>'
+        : '<button type="button" class="culture" data-a="' + a + '" data-c="' + c + '" aria-label="Carré ' + (c + 1) + ', ' + (an0 + a) + '">?</button>').join('')).join('') + '</div>';
+    const choisir = i => { outil = i; $$('.famille', scene).forEach((b, j) => b.setAttribute('aria-pressed', i === j ? 'true' : 'false')); };
+    $$('.famille', scene).forEach(b => { b.onclick = () => { audio(); sons.pose(); choisir(+b.dataset.f); info(F[outil].role, '', true); }; });
+    $$('button.culture', scene).forEach(b => { b.onclick = () => {
+      if (b.classList.contains('plantee')) return; audio(); const a = +b.dataset.a, c = +b.dataset.c, v = R.grille[a][c];
+      if (v === outil) {
+        b.classList.add('plantee'); b.classList.remove('aide'); b.disabled = true; b.innerHTML = D.d(F[v].id); sons.plop(); cacherInfo(); erreurs = 0;
+        if (!--reste) { sons.bon(); $('.familles', scene).insertAdjacentHTML('beforeend', gros('rotation-suite', 'Continuer')); info('Regarde chaque ligne : tous les ans, les quatre familles sont là. Et chaque carré les voit toutes passer !', 'ok'); $('#rotation-suite').onclick = () => { sons.clic(); fin(); }; $('#rotation-suite').focus(); }
+        return;
+      }
+      erreurs++; sons.oups(); secouer(b);
+      const d = R.donnees[c];
+      info(erreurs < 2 ? 'Pars du dessin déjà placé dans le carré ' + (c + 1) + ' : c’est l’année ' + (an0 + d) + '. ' + (a > d ? 'Avance dans l’ordre des flèches.' : 'Remonte les flèches à l’envers.')
+        : 'En ' + (an0 + d) + ', le carré ' + (c + 1) + ' porte : ' + F[R.grille[d][c]].nom.toLowerCase() + '. Pour ' + (an0 + a) + ', ' + (a > d ? 'avance' : 'recule') + ' de ' + Math.abs(a - d) + (Math.abs(a - d) > 1 ? ' familles.' : ' famille.'), 'aide-txt');
+    }; });
+    consigne('Dans chaque carré, les familles se suivent d’année en année, dans l’ordre des flèches. Choisis une famille, puis touche ses cases.', D.d('terre'));
+  }
+
+  /* ---------- Série difficile : le plan du potager, toutes les règles à la fois ---------- */
+  function jeuPlan(nomPlan, fin) {
+    const X = P.PLANS[nomPlan], place = {}; let main = null, fini = false, essais = 0;
+    scene.classList.add('sc-plan'); scene.dataset.plan = nomPlan;
+    scene.innerHTML = '<ol class="regles">' + X.regles.map(r => '<li><i>' + COCHE + '</i><span>' + nb(r.t) + '</span></li>').join('') + '</ol><div class="plan-zone"><div class="plan-carres' + (X.robinet ? ' robinet' : '') + '"><b class="nord">Nord</b>' +
+      [0, 1, 2, 3, 4, 5].map(i => '<button type="button" class="plan-carre" data-i="' + i + '" aria-label="Carré ' + (i + 1) + '"></button>').join('') + (X.robinet ? '<span class="eau-ici">' + D.d('goutte') + '<b>Robinet</b></span>' : '') + '</div>' +
+      '<div class="plants">' + X.legumes.map(l => '<button type="button" class="plant" data-l="' + l + '" aria-pressed="false" aria-label="' + nomDe(l) + '">' + D.d(l) + '<b>' + nomDe(l) + '</b></button>').join('') + '</div><div class="plan-ok">' + gros('valider', 'Vérifier') + '</div></div>';
+    const maj = () => {
+      $$('.plan-carre', scene).forEach(b => { const l = X.legumes.find(z => place[z] === +b.dataset.i); b.innerHTML = l ? D.d(l) : ''; b.setAttribute('aria-label', 'Carré ' + (+b.dataset.i + 1) + (l ? ' : ' + nomDe(l) : ', vide')); });
+      $$('.plant', scene).forEach(b => { b.setAttribute('aria-pressed', main === b.dataset.l ? 'true' : 'false'); b.classList.toggle('pose', place[b.dataset.l] !== undefined); });
+      $$('.regles li', scene).forEach(li => { li.className = ''; });
+      $('#valider').classList.toggle('attend', Object.keys(place).length < 6);
+    };
+    $$('.plant', scene).forEach(b => { b.onclick = () => { if (fini) return; audio(); sons.clic(); cacherInfo(); main = main === b.dataset.l ? null : b.dataset.l; maj(); }; });
+    $$('.plan-carre', scene).forEach(b => { b.onclick = () => {
+      if (fini) return; audio(); cacherInfo(); const i = +b.dataset.i, la = X.legumes.find(z => place[z] === i);
+      if (!main) { if (la) { sons.clic(); main = la; return maj(); } return info('Choisis d’abord un légume, en bas du plan.', 'aide-txt', true); }
+      if (la && la !== main) { if (place[main] !== undefined) place[la] = place[main]; else delete place[la]; }     // deux légumes échangent leur place
+      place[main] = i; main = null; sons.pose(); maj();
+    }; });
+    $('#valider').onclick = () => {
+      if (fini) return; audio();
+      if (Object.keys(place).length < 6) { secouer($('#valider')); return info('Place d’abord les six légumes dans les six carrés.', 'aide-txt'); }
+      const bons = X.regles.map(r => P.respecte(r, place));
+      $$('.regles li', scene).forEach((li, i) => { li.className = bons[i] ? 'ok' : 'non'; });
+      if (bons.every(Boolean)) {
+        fini = true; sons.bon(); info('Les six règles sont respectées ! Il y avait plusieurs plans possibles : le tien marche.', 'ok');
+        $('#valider').outerHTML = gros('plan-suite', 'Continuer'); $('#plan-suite').onclick = () => { sons.clic(); fin(); }; return void $('#plan-suite').focus();
+      }
+      essais++; sons.oups(); secouer($('.plan-carres', scene)); const n = bons.filter(z => !z).length;
+      info((n > 1 ? n + ' règles ne sont pas respectées' : 'Une règle n’est pas respectée') + ', en orange dans la liste. ' + (essais < 2 ? 'Touche un légume, puis un autre carré, pour les échanger.' : 'Commence par le légume qui a le plus de voisins à satisfaire : ' + leDe(nomPlan === 'milpa' ? 'mais' : 'carotte') + ', au milieu.'), 'aide-txt');
+    };
+    maj(); consigne('Place les six légumes en respectant toutes les règles. « À côté », c’est se toucher par un côté.', D.d('sachet'));
   }
 
   /* ---------- 4 ans : reconnaître un fruit ou un légume parmi trois ---------- */
@@ -810,15 +956,16 @@
   let paquetRecu = '';
   function terminer(m) {
     toutArreter();
-    const deja = estFait(m); memo.fait[age][m.id] = 1;
+    const deja = estFait(m); if (!deja && joueur()) JR.resultat(fautes <= 2);
+    memo.fait[age][m.id] = 1;
     const ms = missions().filter(z => z.saison === m.saison), saisonFinie = ms.every(estFait) && !memo.saisons[age][m.saison];
     if (saisonFinie) {
       memo.saisons[age][m.saison] = 1; paquetRecu = '';
       // Un paquet de Cartes des sciences par saison terminée, une seule fois par album.
-      try { if (window.Paquet && typeof window.Paquet.donner === 'function') paquetRecu = window.Paquet.donner(age, 'potager-' + m.saison) || ''; } catch (e) { paquetRecu = ''; }
+      try { if (window.Paquet && typeof window.Paquet.donner === 'function') paquetRecu = window.Paquet.donner(age === '4' ? '4' : '7', 'potager-' + (age === '9' ? '9-' : '') + m.saison) || ''; } catch (e) { paquetRecu = ''; }
     }
     noter(); majPanier();
-    const suivante = missions().find(z => !estFait(z));
+    const suivante = prochaineMission();
     const f = $('#fin'), d = $('#fin-dedans');
     d.innerHTML = '<div class="page-double arrive' + (deja ? '' : ' nouvelle') + '">' + ficheRecolte(m.recolte, m) + '</div>';
     $('#actions', d).innerHTML = boutonRedire() + gros('fin-suite', saisonFinie ? 'Continuer' : suivante ? 'Mission suivante' : 'Retour au jardin') + (saisonFinie || !suivante ? '' : '<button type="button" class="petit" id="fin-jardin">Le jardin</button>');
@@ -832,7 +979,7 @@
 
   function finDeSaison(id) {
     toutArreter();
-    const s = P.SAISONS.find(z => z.id === id), tout = P.SAISONS.every(z => memo.saisons[age][z.id]), suivante = missions().find(z => !estFait(z)), d = $('#fin-dedans');
+    const s = P.SAISONS.find(z => z.id === id), tout = P.SAISONS.every(z => memo.saisons[age][z.id]), suivante = prochaineMission(), d = $('#fin-dedans');
     const texte = tout ? 'Tu as jardiné pendant les quatre saisons. Tu sais vraiment jardiner !' : 'Tu as réussi toutes les missions ' + s.du + ' !';
     d.innerHTML = '<div class="finale arrive"><div class="medaille s-' + id + '">' + ICONES[id] + '</div><h3>' + (tout ? 'Les quatre saisons !' : nb(maj(s.le) + ' est terminé !')) + '</h3><p>' + nb(texte) + '</p>' +
       '<div class="amis">' + missions().filter(m => m.saison === id).map((m, i) => '<span style="--i:' + i + '">' + D.d(m.recolte) + '</span>').join('') + '</div>' +
@@ -876,7 +1023,8 @@
     mettreSaison(P.SAISON_DU_MOIS[mois]);
     accueil(); majSon();
     const entrer = a => { age = a; document.body.dataset.age = age; oiseaux(); jardin(); };
-    $$('.age').forEach(b => { b.onclick = () => { audio(); sons.clic(); entrer(b.dataset.age); dire(ditJardin()); }; });
+    $$('.age').forEach(b => { b.onclick = () => { audio(); sons.clic(); entrer(choisirPorte(b.dataset.age)); dire(ditJardin()); }; });
+    [['#plusFacile', -1], ['#plusDifficile', 1]].forEach(z => { $(z[0]).onclick = () => { const s = SERIES[SERIES.indexOf(age) + z[1]]; if (s) { sons.clic(); entrer(s); } }; });
     $('#reecouter').onclick = () => { audio(); dire(ditJardin()); };
     $('#btn-jardin').onclick = () => { sons.clic(); if (document.body.dataset.ecran === 'jeu') jardin(); else montrer('accueil'); };
     $('#btn-panier').onclick = ouvrirPanier;
@@ -891,7 +1039,7 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
     addEventListener('pagehide', taire);
     garde = 0;
-    try { const a = sessionStorage.getItem(CLE + '-retour'); sessionStorage.removeItem(CLE + '-retour'); if (a === '4' || a === '7') entrer(a); } catch (e) { /* rien */ }
+    try { const a = sessionStorage.getItem(CLE + '-retour'); sessionStorage.removeItem(CLE + '-retour'); if (SERIES.indexOf(a) >= 0) entrer(a); } catch (e) { /* rien */ }
   }
   demarrer();
 })();
