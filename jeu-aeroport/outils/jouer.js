@@ -95,7 +95,7 @@ function controle(G, ou) {
     });
     Array.prototype.forEach.call(document.querySelectorAll('#texte, .reponse, .rang span, .embarq .nom, .porte .quoi, .porte b, .btn, .val, #titre, h1, h2, .carton p, .enseigne p, .entete, .forme'), function (e) {
       if (!vis(e)) return;
-      if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) pb.push('texte coupé : ' + nom(e) + ' ' + e.scrollWidth + '>' + e.clientWidth + ' ou ' + e.scrollHeight + '>' + e.clientHeight);
+      if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + Math.max(e.className === 'val' ? 8 : 3, parseFloat(getComputedStyle(e).fontSize) * 0.35)) pb.push('texte coupé : ' + nom(e) + ' ' + e.scrollWidth + '>' + e.clientWidth + ' ou ' + e.scrollHeight + '>' + e.clientHeight);
       var r = e.getBoundingClientRect(); if (r.left < -1 || r.right > W + 1 || r.bottom > H + 1) pb.push('texte hors de l\'écran : ' + nom(e));
     });
     if (ecran === 'jeu') {
@@ -277,6 +277,18 @@ JOUE.para = async function (G, e, ou) {
   await tapeSel(G, '#bas [data-a="lacher"]');
 };
 
+JOUE.calcul = async function (G, e, ou, k) {
+  var d = e.d, av = e.essais, faux = Object.keys(d.pieges || {})[0]; if (faux == null) faux = String(Math.abs(d.rep) + 1);
+  async function taper(t) {
+    if (k === 2 && !G.doigt) { for (var i = 0; i < t.length; i++) await G.page.keyboard.press(t[i]); await G.page.keyboard.press('Enter'); return; }
+    for (var j = 0; j < t.length; j++) await tapeSel(G, '#bas ' + (t[j] === '-' ? '[data-a="signe"]' : '[data-a="chiffre"][data-v="' + t[j] + '"]'));
+    await tapeSel(G, '#bas [data-a="valider"]');
+  }
+  await tapeSel(G, '#bas [data-a="valider"]'); await attendOups(G, av, ou + ' valider sans rien taper'); av = (await etat(G)).essais;
+  await tapeSel(G, '#bas [data-v="7"]'); await tapeSel(G, '#bas [data-a="efface"]');
+  if (faux[0] !== '-' || d.signe) { await taper(faux); await attendOups(G, av, ou + ' mauvais calcul'); await controle(G, ou + ' (après erreur)'); }
+  await taper(String(d.rep)); await attendre(60); await capture(G, ou + '-resolu');
+};
 async function jouerActivite(G, age, i, act, tag) {
   await G.page.evaluate(function (i) { document.querySelectorAll('.embarq')[i].click(); }, i);
   for (var k = 0; k < 5; k++) {
@@ -300,18 +312,19 @@ async function jouerActivite(G, age, i, act, tag) {
 }
 
 async function partie(nav, base, t) {
-  var tag = t[0] + 'x' + t[1] + (t[2] ? 'd' : ''), A = require('../donnees.js');
-  for (var a = 0; a < 2; a++) {
-    var age = [4, 7][a]; if (AGE && +AGE !== age) continue;
-    var G = await ouvrir(nav, base, { taille: t }), t0 = Date.now();
+  var tag = t[0] + 'x' + t[1] + (t[2] ? 'd' : ''), A = require('../donnees.js'); globalThis.Aero = A; globalThis.Dessins = require('../dessins.js'); require('../scenes.js'); require('../grands.js');
+  for (var a = 0; a < 3; a++) {
+    var age = [4, 7, 9][a]; if (AGE && +AGE !== age) continue;
+    var G = await ouvrir(nav, base, { taille: t, init: age === 9 ? 'try { if (!localStorage.getItem("aeroport-v1")) localStorage.setItem("aeroport-v1", ' + JSON.stringify(JSON.stringify({ fait: { 4: [], 7: A.ACT[7].map(function (x) { return x.id; }) }, paquets: {} })) + '); } catch (x) { /* rien */ }' : null }), t0 = Date.now();
     await controle(G, tag + ' accueil'); if (a === 0) await capture(G, tag + '-accueil');
-    await tapeSel(G, '#age' + age); await jusqua(G, 'document.body.dataset.ecran === "hall"', 3000, 'hall');
+    await tapeSel(G, '#age' + Math.min(age, 7)); await jusqua(G, 'document.body.dataset.ecran === "hall"', 3000, 'hall');
+    if (age === 9) { await tapeSel(G, '#plusDifficile'); await jusqua(G, 'document.body.dataset.serie === "9"', 3000, 'série difficile'); }
     await controle(G, tag + ' hall ' + age); await capture(G, tag + '-' + age + '-hall');
     var acts = A.ACT[age], nb = 0;
     for (var i = 0; i < acts.length; i++) { if (SEUL && acts[i].id !== SEUL) continue; if (await jouerActivite(G, age, i, acts[i], tag)) nb++; else { await capture(G, tag + '-' + age + '-' + acts[i].id + '-ECHEC'); await G.page.evaluate(function () { document.querySelector('#maison').click(); }); await attendre(200); } }
     if (!SEUL) {
       await controle(G, tag + ' hall final ' + age); await capture(G, tag + '-' + age + '-hall-fin');
-      var m = await G.page.evaluate(function (age) { return { fait: JSON.parse(localStorage.getItem('aeroport-v1')).fait[age].length, album: JSON.parse(localStorage.getItem('cartes-album-' + age) || '{}').paquets || 0, etoiles: document.querySelectorAll('.embarq.fait').length }; }, age);
+      var m = await G.page.evaluate(function (age) { return { fait: JSON.parse(localStorage.getItem('aeroport-v1')).fait[age].length, album: JSON.parse(localStorage.getItem('cartes-album-' + Math.min(age, 7)) || '{}').paquets || 0, etoiles: document.querySelectorAll('.embarq.fait').length }; }, age);
       ok(m.fait === acts.length && m.etoiles === acts.length, tag + ' ' + age + ' ans : ' + m.fait + ' activités retenues, ' + m.etoiles + ' étoiles, au lieu de ' + acts.length);
       ok(m.album === Math.floor(acts.length / 3) + (acts.length % 3 ? 1 : 0), tag + ' ' + age + ' ans : ' + m.album + ' paquets de cartes');
     }

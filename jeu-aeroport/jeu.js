@@ -12,7 +12,7 @@
   var CLE = 'aeroport-v1';
 
   /* ───────── ce qu'on retient (dans ce navigateur seulement) ───────── */
-  var memo = { fait: { 4: [], 7: [] }, paquets: {}, muet: false };
+  var memo = { fait: { 4: [], 7: [], 9: [] }, paquets: {}, muet: false };
   function connus(t, age) {                // seulement de vraies activités, une fois chacune : une mémoire abîmée ne casse rien
     var vus = {};
     return (Array.isArray(t) ? t : []).filter(function (id) { var bon = !vus[id] && A.ACT[age].some(function (a) { return a.id === id; }); vus[id] = 1; return bon; });
@@ -20,7 +20,7 @@
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || '{}');
     if (lu && typeof lu === 'object') {
-      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connus(lu.fait[4], 4); memo.fait[7] = connus(lu.fait[7], 7); }
+      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connus(lu.fait[4], 4); memo.fait[7] = connus(lu.fait[7], 7); memo.fait[9] = connus(lu.fait[9], 9); }
       if (lu.paquets && typeof lu.paquets === 'object' && !Array.isArray(lu.paquets)) memo.paquets = lu.paquets;
       memo.muet = !!lu.muet;
     }
@@ -78,7 +78,7 @@
   }
   // ce que la voix doit lire : les unités en toutes lettres, pas de symboles
   function pourVoix(t) {
-    return String(t).replace(/<[^>]+>/g, '').replace(/(\d)[\u202f\u00a0 ](\d{3})(?!\d)/g, '$1$2').replace(/m\/s/g, 'mètres par seconde').replace(/(\d)[\u00a0 ]?°C/g, '$1 degrés').replace(/(\d)[\u00a0 ]?°/g, '$1 degrés')
+    return String(t).replace(/<[^>]+>/g, '').replace(/[\u00a0 ]?km\/h/g, ' kilomètres à l\u2019heure').replace(/(\d)[\u00a0 ]kg(?![a-z])/g, '$1 kilos').replace(/(\d)[\u00a0 ]g(?![a-zà-ÿ])/g, '$1 grammes').replace(/\u2212[\u00a0 ]?/g, ' moins ').replace(/\+/g, ' plus ').replace(/÷/g, ' divisé par ').replace(/=/g, ' égale ').replace(/%/g, ' pour cent').replace(/(\d)[\u202f\u00a0 ](\d{3})(?!\d)/g, '$1$2').replace(/m\/s/g, 'mètres par seconde').replace(/(\d)[\u00a0 ]?°C/g, '$1 degrés').replace(/(\d)[\u00a0 ]?°/g, '$1 degrés')
       .replace(/(\d)[\u00a0 ]h[\u00a0 ]00/g, '$1 heures').replace(/(\d)[\u00a0 ]h[\u00a0 ]0?(\d)/g, '$1 heures $2').replace(/(\d)[\u00a0 ]km(?![a-zà-ÿ])/gi, '$1 kilomètres').replace(/(\d)[\u00a0 ]min(?![a-zà-ÿ])/gi, '$1 minutes')
       .replace(/(\d)[\u00a0 ]m(?![a-zà-ÿ])/gi, '$1 mètres').replace(/(\d)[\u00a0 ]s(?![a-zà-ÿ])/gi, '$1 secondes').replace(/×/g, ' fois ').replace(/[«»]/g, '');
   }
@@ -118,12 +118,25 @@
     $('#redire').hidden = nom !== 'jeu' && (age !== 4 || nom === 'accueil');   // à 4 ans, la carte et la fête se réécoutent aussi
     $('#ou').hidden = nom !== 'jeu';
   }
+  /* ───────── trois séries, et le niveau qui suit l'enfant (joueurs.js) ───────── */
+  var SERIES = [4, 7, 9], JR = window.Joueurs, avances = {}, loin = 0, fautes = 0;
+  var NIVEAUX = { 4: [3, 3.5, 4, 4.4, 4.8, 5.2, 5.7], 7: [6, 6.4, 6.8, 7.2, 7.6, 8, 8.4, 8.7], 9: [8.8, 9.3, 9.8, 10.3, 10.8, 11.3, 11.8, 12.4] };
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function finie(a) { return memo.fait[a].length >= A.ACT[a].length; }
+  function serieDe(porte) { return porte === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && memo.fait[9].length > 0) ? 9 : porte; }
+  function dAvance(a) {                                // les portes ouvertes d'avance à un enfant qui les sait sans doute
+    if (!joueur()) return 0;
+    var porte = a === 4 ? 4 : 7;
+    if (document.documentElement.getAttribute('data-palier') === String(porte)) avances[porte] = JR.avance(porte === 4 ? NIVEAUX[4] : NIVEAUX[7].concat(NIVEAUX[9]));
+    return Math.max(0, Math.min(A.ACT[a].length - 1, (avances[porte] || 0) - (a === 9 ? A.ACT[7].length : 0)));
+  }
   function estFait(a) { return memo.fait[age].indexOf(a.id) >= 0; }
-  function ouvert(i) { return TOUT || i === 0 || estFait(acts[i]) || estFait(acts[i - 1]); }
+  function ouvert(i) { return TOUT || i <= loin || estFait(acts[i]) || estFait(acts[i - 1]); }
 
   function accueil() {
     toutArreter(); jeu.d = null;
-    [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + A.ACT[a].length; });
+    [4, 7].forEach(function (p) { var a = serieDe(p); $('#age' + p + ' .ou').textContent = memo.fait[a].length + ' / ' + A.ACT[a].length; });
     montrer('accueil');
   }
   var hors = '';                                       // ce qui se dit en dehors d'une manche : la carte, la fête
@@ -134,7 +147,8 @@
     direHors(memo.fait[age].length ? (a === 4 ? hors : 'Choisis une porte.') : 'Bienvenue dans mon aéroport\u00a0! Je suis Pilou. Touche la première porte.');
   }
   function hall(nouveau, muet) {
-    toutArreter(); jeu.d = null;
+    toutArreter(); jeu.d = null; loin = dAvance(age); document.body.dataset.serie = age;
+    $('#plusFacile').hidden = age === 4; $('#plusDifficile').hidden = age === 9 || age === 7 && !(finie(7) || memo.fait[9].length > 0 || cran() >= 8.8);
     var prochain = -1;
     acts.forEach(function (a, i) { if (prochain < 0 && !estFait(a)) prochain = i; });
     $('#portes').innerHTML = acts.map(function (a, i) {
@@ -156,7 +170,7 @@
   var sale = false, prise = null, dernier = 0, tourne = false, suite = null;
   function lancer(i) {
     toutArreter();
-    jeu.i = i; jeu.act = acts[i]; jeu.k = 0;
+    jeu.i = i; jeu.act = acts[i]; jeu.k = 0; fautes = 0;
     jeu.defis = A.defis(age, jeu.act.id, GRAINE != null ? +GRAINE : Math.floor(Math.random() * 1e6));
     $('#titre').textContent = jeu.act.nom;
     montrer('jeu');
@@ -202,7 +216,7 @@
   }
   function pris(t) { return t[Math.floor(Math.random() * t.length)]; }
   function oups(aide) {
-    jeu.essais++; sons.oups(); secoue(toile);
+    if (!jeu.essais) fautes++; jeu.essais++; sons.oups(); secoue(toile);
     $('#tete').innerHTML = D.pilou('oups');
     plusTard(function () { if (!jeu.bloque) $('#tete').innerHTML = D.pilou(''); }, 1400);
     if (aide) { ecrire(aide, 'aide'); dire(aide); }
@@ -275,6 +289,11 @@
     if (!f || document.body.dataset.ecran !== 'jeu' || !jeu.d || jeu.bloque || !jeu.T.fleche || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     ev.preventDefault(); audio(); jeu.T.fleche(jeu.S, null, f[0], f[1], jeu.d); sale = true;
   });
+  document.addEventListener('keydown', function (ev) {      // le pavé de chiffres se tape aussi au clavier
+    if (document.body.dataset.ecran !== 'jeu' || !jeu.d || jeu.bloque || !jeu.T.touche || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (ev.key === 'Enter' && ev.target.closest && ev.target.closest('button')) return;
+    audio(); if (jeu.T.touche(jeu.S, ev.key, jeu.d)) { ev.preventDefault(); sale = true; }
+  });
   // les boutons de la page et du bas : data-a (une action), data-tenir (on garde le doigt appuyé)
   // Le doigt agit dès qu'il se lève du bouton : certains navigateurs n'envoient pas de « click » quand le toucher
   // suit de très près un autre geste. Le « click » du navigateur qui suit est alors ignoré ; celui du clavier passe.
@@ -312,6 +331,7 @@
   });
   bas.addEventListener('keyup', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tenirFin(); } });
   bas.addEventListener('focusout', function (ev) { if (ev.target.closest && ev.target.closest('[data-tenir]') && jeu.S && jeu.S.tenu) tenirFin(); });
+  bas.addEventListener('mousedown', function (ev) { if (ev.target.closest && ev.target.closest('.touche')) ev.preventDefault(); });   // la souris ne prend pas le curseur : Entrée valide toujours
   bas.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
   window.addEventListener('blur', function () { if (jeu.S && jeu.S.tenu) tenirFin(); });
   if (window.ResizeObserver) new ResizeObserver(function () { sale = true; }).observe(toile);
@@ -321,13 +341,13 @@
   function feter() {
     toutArreter();
     var a = jeu.act, deja = estFait(a), paquet = '', offert = false, nb, total = acts.length, raison, suivant = -1;
-    if (!deja) { memo.fait[age].push(a.id); }
+    if (!deja) { if (joueur()) JR.resultat(fautes <= 2); memo.fait[age].push(a.id); }
     nb = memo.fait[age].length;
     // toutes les trois activités terminées (et à la toute dernière) : un paquet de cartes, une seule fois par palier et par âge
     raison = 'aeroport-' + age + '-' + (nb === total ? 'tout' : Math.floor(nb / 3));
     if (!deja && (nb % 3 === 0 || nb === total) && !(raison in memo.paquets)) {
       var demande = false;
-      try { if (window.Paquet && window.Paquet.donner) { paquet = window.Paquet.donner(String(age), raison) || ''; demande = true; } } catch (e) { paquet = ''; }
+      try { if (window.Paquet && window.Paquet.donner) { paquet = window.Paquet.donner(age === 4 ? '4' : '7', raison) || ''; demande = true; } } catch (e) { paquet = ''; }
       memo.paquets[raison] = demande ? 1 : 0; offert = true;
     }
     noter();
@@ -349,8 +369,9 @@
   }
 
   /* ───────── les boutons de toujours ───────── */
-  $('#age4').addEventListener('click', function () { audio(); choisirAge(4); });
-  $('#age7').addEventListener('click', function () { audio(); choisirAge(7); });
+  $('#age4').addEventListener('click', function () { audio(); choisirAge(serieDe(4)); });
+  $('#age7').addEventListener('click', function () { audio(); choisirAge(serieDe(7)); });
+  [['#plusFacile', -1], ['#plusDifficile', 1]].forEach(function (z) { $(z[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(age) + z[1]]; if (s) { audio(); sons.pose(); choisirAge(s); } }); });
   $('#portes').addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('.embarq'); if (!b || b.disabled) return;
     audio(); lancer(+b.getAttribute('data-i'));

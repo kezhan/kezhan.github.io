@@ -557,13 +557,14 @@
     for (var i = 0; i < n; i++) { vols.push({ h: h, ville: villes[i], porte: portes[i], retard: 0, vol: pris(['AF', 'PP', 'KZ', 'TO'], r) + entre(101, 989, r) }); h += entre(3, 9, r) * 5; }
     return vols;
   }
+  A.deVille = function (v) { return v === 'Le Caire' ? 'du Caire' : (/^[AO]/.test(v) ? "d'" : 'de ') + v; };
   A.vraiDepart = function (v) { return v.h + v.retard; };
   F.departs = function (r) {
     var t = [], v, k, x, o;
     // 1. lire une porte
     v = tableau(r, 4); k = entre(0, 3, r);
     o = melange(v.map(function (y) { return y.porte; }), r).filter(function (p) { return p !== v[k].porte; }).slice(0, 2).concat([v[k].porte]).sort();
-    t.push({ verif: ['porte', k], vols: v, mode: 'options', options: o.map(function (p) { return 'Porte ' + p; }), rep: o.indexOf(v[k].porte), dit: "Voici le tableau des départs. À quelle porte faut-il aller pour prendre l'avion de " + v[k].ville + ' ?', aide: 'Cherche la ligne de ' + v[k].ville + ', puis suis-la jusqu\'à la colonne « Porte ».', mot: 'Porte ' + v[k].porte + ' : bon voyage !' });
+    t.push({ verif: ['porte', k], vols: v, mode: 'options', options: o.map(function (p) { return 'Porte ' + p; }), rep: o.indexOf(v[k].porte), dit: "Voici le tableau des départs. À quelle porte faut-il aller pour prendre l'avion " + A.deVille(v[k].ville) + ' ?', aide: 'Cherche la ligne ' + A.deVille(v[k].ville) + ', puis suis-la jusqu\'à la colonne « Porte ».', mot: 'Porte ' + v[k].porte + ' : bon voyage !' });
     // 2. retrouver un vol par son heure
     v = tableau(r, 5); k = entre(0, 4, r);
     t.push({ verif: ['heure', k], vols: v, mode: 'ligne', rep: k, dit: 'Quel avion part à ' + A.heure(v[k].h) + ' ? Touche sa ligne.', aide: 'Regarde la colonne des heures, à gauche, et cherche ' + A.heure(v[k].h) + '.', mot: "C'est l'avion pour " + v[k].ville + '.' });
@@ -619,6 +620,8 @@
   A.debut = function (d) { return R[d.type].debut(d); };
   A.juge = function (d, S) { return R[d.type].juge(d, S); };
   A.solution = function (d) { return R[d.type].solution(d); };
+
+  A.FABRIQUE = F; A.outils = { pris: pris, entre: entre, maj: maj, tableau: tableau };      // pour la série difficile (grands.js)
 
   racine.Aero = A;
   if (typeof module !== 'undefined' && module.exports) module.exports = A;

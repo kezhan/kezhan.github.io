@@ -94,7 +94,7 @@
     T.tri = {
       init: function (d) { var S = A.debut(d); S.sel = null; S.drag = null; return S; },
       vue: function (S, w, h, d) {
-        var g = S.g = geoTri(d, w, h), s = '', rangs = {}, savant = o.age() === 7;
+        var g = S.g = geoTri(d, w, h), s = '', rangs = {}, savant = o.age() !== 4;
         if (d.decor === 'ciel') {
           var c = g.bacs.ciel, so = g.bacs.sol;
           s += nuages(w, c.h, 0) + sol(w, h, so.y) + im('arbre', c.x + c.w * 0.93, so.y - Math.min(so.h, 120) * 0.42, Math.min(so.h, 120) * 0.9) + im('soleil', c.x + c.w - 50, 48, 72);
@@ -311,7 +311,7 @@
           if (e.x) s += im('etoile', (bx1 + bx2) / 2, (by1 + by2) / 2, Math.min(by2 - by1, 44));
           if (S.dans > 0) s += '<rect x="' + n(bx1) + '" y="' + n(by2 - 7) + '" width="' + n((bx2 - bx1) * Math.min(1, S.dans / e.tenir)) + '" height="7" rx="3.500" fill="' + C.vert + '"/>';
         }
-        if (o.age() === 7) for (i = 100; i <= 400; i += 100) s += '<path d="M0 ' + n(Y(i)) + 'h10" stroke="' + C.encre + '" stroke-width="2" opacity=".5"/>' + tx(13, Y(i) + 4.5, i + '\u00a0m', 12.5, C.encre, 'start', '#fff');
+        if (o.age() !== 4) for (i = 100; i <= 400; i += 100) s += '<path d="M0 ' + n(Y(i)) + 'h10" stroke="' + C.encre + '" stroke-width="2" opacity=".5"/>' + tx(13, Y(i) + 4.5, i + '\u00a0m', 12.5, C.encre, 'start', '#fff');
         // le ballon : son milieu doit entrer dans la bande
         var bx = X(S.x), by = Y(S.y), chaud = (S.T - B.Tmin) / (B.Tmax - B.Tmin);
         if (S.cmd === 'feu') s += '<g class="jet">' + im('flamme', bx, by + t * 0.3, t * 0.2) + '</g>';
@@ -549,7 +549,7 @@
     T.lancer = {
       init: function (d) { var S = A.debut(d); S.tv = 0; S.marques = []; S.pose = null; return S; },
       vue: function (S, w, h, d) {
-        var LMAX = 15, m = Math.max(50, w * 0.075), e = Math.min((w - m - 10) / LMAX, (h * 0.86 - 20) / 5.4), ys = h * 0.86, X = function (x) { return m + x * e; }, Y = function (y) { return ys - y * e; }, s = nuages(w, h * 0.6, 0) + sol(w, h, ys), i;
+        var LMAX = 15, m = Math.max(50, w * 0.075), ys = Math.min(h * 0.86, h - 44), e = Math.min((w - m - 10) / LMAX, (ys - 20) / 5.4), X = function (x) { return m + x * e; }, Y = function (y) { return ys - y * e; }, s = nuages(w, h * 0.6, 0) + sol(w, h, ys), i;
         var t = Math.max(38, e * 1.5), tp = Math.min(m * 1.05, Math.max(44, e * 1.5));
         // la zone verte ou le drapeau, la règle au sol
         if (!d.lire) {

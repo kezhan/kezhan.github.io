@@ -7,7 +7,7 @@
 'use strict';
 var fs = require('fs'), path = require('path');
 var A = require('./donnees.js'), D = require('./dessins.js');
-globalThis.Aero = A; globalThis.Dessins = D; require('./scenes.js');
+globalThis.Aero = A; globalThis.Dessins = D; require('./scenes.js'); require('./grands.js');
 var TIRAGES = 300, echecs = [], faits = 0;
 function ok(vrai, quoi) { faits++; if (!vrai && echecs.length < 60) { echecs.push(quoi); console.log('  ✗ ' + quoi); } else if (!vrai) echecs.push(quoi); return vrai; }
 function textes(o, t) { t = t || []; if (typeof o === 'string') t.push(o); else if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { textes(o[k], t); }); return t; }
@@ -110,10 +110,16 @@ V.tableau = function (d, ou) {
   }
   ['ville', 'porte'].forEach(function (c) { ok(Object.keys(v.reduce(function (s, x) { s[x[c]] = 1; return s; }, {})).length === v.length, ou + ' : ' + c + ' en double'); });
   if (d.mode === 'options') ok(d.options.length === 3 && Object.keys(d.options.reduce(function (s, x) { s[x] = 1; return s; }, {})).length === 3, ou + ' : trois réponses différentes');
-  if (d.verif[0] === 'porte') ok(d.options[d.rep] === A.fr('Porte ' + v[k].porte) && d.dit.indexOf(v[k].ville) > 0, ou + ' : porte');
+  if (d.verif[0] === 'porte') ok(d.options[d.rep] === A.fr('Porte ' + v[k].porte) && d.dit.indexOf(A.fr(A.deVille(v[k].ville))) > 0, ou + ' : porte');
   if (d.verif[0] === 'heure') ok(d.rep === k && d.dit.indexOf(A.fr(A.heure(v[k].h))) > 0, ou + ' : heure');
   if (d.verif[0] === 'retard') { var m = v[k].h + v[k].retard; ok(v[k].retard > 0 && d.options[d.rep] === A.fr(Math.floor(m / 60) + ' h ' + ('0' + m % 60).slice(-2)) && Math.floor(m / 60) > Math.floor(v[k].h / 60), ou + ' : retard (on doit passer l\'heure)'); ok(v.filter(function (x) { return x.retard; }).length === 1, ou + ' : un seul retard'); }
   if (d.verif[0] === 'attente') { var att = v[k].h - d.heure; ok(att > 0 && att < 60 && d.options[d.rep] === A.fr(att + ' minutes') && v.every(function (x) { return !x.retard; }), ou + ' : attente ' + att); }
+  function lis(t) { return minutes(t); }
+  if (d.verif[0] === 'attend') { var a9 = v[k].h - d.heure; ok(a9 > 60 && lis(d.options[d.rep]) === a9, ou + ' : attente ' + a9); }
+  if (d.verif[0] === 'change') { var libres = v.filter(function (x) { return x.h >= d.heure + 45; }); ok(libres[0] === v[d.rep] && v.some(function (x) { return x.h > d.heure && x.h < d.heure + 45; }), ou + ' : correspondance'); }
+  if (d.verif[0] === 'arrive') ok(v[k].retard > 0 && lis(d.options[d.rep]) === v[k].h + v[k].retard + d.duree && d.dit.indexOf(A.duree(d.duree)) > 0, ou + ' : arrivée');
+  if (d.verif[0] === 'maison') ok(lis(d.options[d.rep]) === v[k].h - 120 - d.trajet && lis(d.options[d.rep]) >= 300, ou + ' : départ de la maison');
+  if (d.verif[0] === 'troisieme') ok(v.filter(function (x) { return A.vraiDepart(x) < A.vraiDepart(v[d.rep]); }).length === 2 && v.filter(function (x) { return A.vraiDepart(x) === A.vraiDepart(v[d.rep]); }).length === 1 && v.filter(function (x) { return x.retard; }).length === 3, ou + ' : troisième');
   if (d.verif[0] === 'dernier') { var dep = v.map(A.vraiDepart), max = Math.max.apply(null, dep); ok(dep.indexOf(max) === d.rep && dep.lastIndexOf(max) === d.rep && d.rep !== v.length - 1, ou + ' : le dernier à partir doit être unique, et pas la dernière ligne'); ok(v.filter(function (x) { return x.retard; }).length === 2, ou + ' : deux retards'); }
 };
 V.vent = function (d, ou) {
@@ -144,9 +150,52 @@ V.para = function (d, ou) {
   A.PARA.tailles.forEach(function (t) { var r = A.juge(d, { t: t }); ok(r.ok || (r.aide && r.aide.length > 20), ou + ' : échec sans explication'); });
 };
 
+// la série difficile : chaque réponse est recalculée à partir de ce que montre le dessin (les étiquettes), pas de la fabrique
+function lu(d, nom) { var c = d.p.cartes.filter(function (x) { return x.nom === A.fr(nom); })[0]; return c && c.val ? +c.val.replace(/\u2212[\u00a0 ]?/, '-').replace(/[\u00a0 ](?=\d{3})/g, '').match(/-?\d+/)[0] : null; }
+function minutes(t) { var m = /(\d+)\u00a0h(?:\u00a0(\d+))?/.exec(t); return m ? +m[1] * 60 + +(m[2] || 0) : +/\d+/.exec(t)[0]; }
+var CALCULS = {
+  fuseaux: function (d) {
+    var p = d.p, dec = function (v) { return v.ecart === 'heure de Paris' ? 0 : (v.ecart[0] === '+' ? 1 : -1) * +/\d+/.exec(v.ecart)[0]; }, su = p.villes.filter(function (v) { return v.h != null; })[0], q = p.villes[p.demande != null ? p.demande : p.villes.findIndex(function (v) { return v.h == null; })];
+    p.villes.forEach(function (v) { ok(dec(v) === A.FUSEAUX[v.nom], 'fuseau de ' + v.nom); });
+    return ((su.h - dec(su) + (p.trajet ? +/\d+/.exec(p.trajet)[0] : 0) + dec(q)) % 24 + 24) % 24;
+  },
+  route: function (d) {
+    var v = lu(d, 'Vitesse'), D0 = lu(d, 'Distance'), c = d.p.cartes.filter(function (x) { return x.nom === 'Durée'; })[0], h = c.val ? minutes(c.val) / 60 : null;
+    if (d.p.vent) v = lu(d, "Dans l'air") + d.p.vent * lu(d, 'Vent');
+    return D0 == null ? v * h : h == null ? D0 / v : D0 / h;
+  },
+  jauge: function (d) {
+    var p = d.p; if (p.parts) return lu(d, 'Réservoir plein') * p.niveau / p.parts;
+    var h = lu(d, 'Durée'); return h == null ? (lu(d, 'Il reste') - lu(d, 'Réserve')) / lu(d, 'Par heure') : lu(d, 'Par heure') * h + (lu(d, 'Réserve') || 0);
+  },
+  boussole: function (d) {
+    if (d.p.tourne) return ((lu(d, 'Cap') + d.p.tourne) % 360 + 360) % 360;
+    var n = /vers (l\u2019est|l\u2019ouest|le nord-est|le nord-ouest|le sud-est|le sud-ouest|le sud)/.exec(d.dit)[1]; return { 'l\u2019est': 90, 'le sud': 180, 'l\u2019ouest': 270, 'le nord-est': 45, 'le sud-est': 135, 'le sud-ouest': 225, 'le nord-ouest': 315 }[n];
+  },
+  piste: function (d) { return (+d.p.num * 10 + 180) / 10; },
+  valises: function (d) {
+    var p = d.p.poids.map(function (x) { return +/\d+/.exec(x)[0]; }), s = p.reduce(function (a, b) { return a + b; }, 0);
+    if (p.length === 1) return lu(d, 'Au plus') * 1000 - s * 1000 - +/(\d+)\u00a0g/.exec(d.p.poids[0])[1];
+    ok(p.length === 4, 'valises : quatre'); return d.p.cartes[0].nom === 'En moyenne' ? s / 4 : s;
+  },
+  soute: function (d) { var m = lu(d, 'Une caisse'), M = lu(d, 'Soute, au plus'), k = 0; while ((k + 1) * m <= M) k++; ok(k * m < M, 'soute : le compte ne doit pas tomber juste'); return k; },
+  levier: function (d) { ok(d.p.a <= 6 && d.p.b <= 6 && d.p.a !== d.p.b, 'levier : bras'); return d.p.m * d.p.a / d.p.b; },
+  ciel: function (d) {
+    if (lu(d, 'Altimètre') != null) return lu(d, 'Altimètre') / 1000 * 300; if (lu(d, 'Descente') != null) return lu(d, 'Altitude') / lu(d, 'Descente');
+    var s = lu(d, 'Au sol'), t = lu(d, 'Dehors'); return t == null ? s - 6 * lu(d, 'Altitude') / 1000 : (s - t) / 6 * 1000;
+  }
+};
+V.calcul = function (d, ou) {
+  var x = CALCULS[d.image](d); ok(Math.abs(x - d.rep) < 1e-6 && Number.isInteger(d.rep) && Math.abs(d.rep) < 100000, ou + ' : ' + d.rep + ' au lieu de ' + x);
+  ok(!!d.signe || d.rep >= 0, ou + ' : il faut la touche moins'); ok(d.aide.length > 20 && d.aide.length <= 215 && d.mot.length > 10 && d.mot.length <= 215, ou + ' : aide ou mot');
+  ok(!(d.pieges || {})[d.rep], ou + ' : piège sur la bonne réponse'); if (d.image === 'fuseaux') ok(d.rep >= 0 && d.rep < 24, ou + ' : heure');
+  d.p.cartes && d.p.cartes.forEach(function (c) { ok(c.nom.length <= 15 && (!c.val || c.val.length <= 14), ou + ' : étiquette trop longue ' + c.nom + ' / ' + c.val); });
+  [d.rep + 1, d.rep * 2 + 3, -d.rep - 1].forEach(function (f) { var r = A.juge(d, { saisie: String(f) }); ok(!r.ok && r.aide, ou + ' : ' + f + ' ne doit pas passer'); });
+};
+
 /* ───────── tous les tirages ───────── */
 var variantes = {};
-[4, 7].forEach(function (age) {
+[4, 7, 9].forEach(function (age) {
   ageCourant = age;
   ok(A.ACT[age].length >= 7, age + ' ans : au moins sept activités');
   A.ACT[age].forEach(function (act) {
