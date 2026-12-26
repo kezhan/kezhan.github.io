@@ -62,23 +62,24 @@
     return { attaque: rond(c.pv * f[0] * (1 + (etoiles || 0) / 10)), defense: rond(c.pv * f[1]) };
   }
 
+  function image(c) { return c.image || c.id; }      // l'image de son étape (evoluer.js)
   // Le dessin d'une carte : tout se lit sur sa face (Kezhan, 22-12 : « plus de textes sur la carte », « plus de
   // descriptions »). `cachee` : pas encore gagnée, on ne voit que sa silhouette et son numéro. Le texte long (ce que
   // c'est, puis le fait) rapetisse d'un cran ou deux ; sur une petite vignette, la feuille de style ne garde que le chiffre.
   function carte(c, o) {
     o = o || {};
     var a = lire().cartes[c.id], etoiles = a ? a.e || 0 : 0, perso = c.sorte === 'perso', lu = ((c.decrit || '') + c.fait).length;
-    var classes = 'carte f-' + c.famille + ' r-' + rarete(c) + ' s-' + c.sorte + (o.cachee ? ' cachee' : '') + (c.nom.length > 17 ? ' long' : '') + (lu > 270 ? ' t3' : lu > 200 ? ' t2' : '');
+    var classes = 'carte f-' + c.famille + ' r-' + rarete(c) + ' s-' + c.sorte + (o.cachee ? ' cachee' : '') + (c.nom.length > 17 ? ' long' : '') + (lu > 270 ? ' t3' : lu > 180 ? ' t2' : '');
     var texte = (c.decrit ? '<p class="decrit">' + echappe(c.decrit) + '</p>' : '') + '<p class="fait">' + echappe(c.fait) + '</p>';
     var corps = o.cachee ? '<p class="mystere">' + NOM_RARETE[rarete(c)] + '</p>' :
       (perso ? '<div class="texte"><p class="stat">' + echappe(c.stat) + '</p>' + texte + '</div><p class="attaque">' + echappe(c.attaque) + '</p>'
              : '<div class="texte"><p class="stat effet">' + echappe(effet(c)) + '</p>' + texte + '</div>');
     return '<article class="' + classes + '" data-id="' + c.id + '"><div class="face">' +
       '<header><b class="nom">' + (o.cachee ? '???' : echappe(c.nom)) + '</b>' + (c.surnom && !o.cachee ? '<small class="surnom">' + echappe(c.surnom) + '</small>' : '') + '</header>' +
-      '<div class="image"><img src="images/' + c.id + '.webp" alt="" loading="lazy" draggable="false" onerror="this.style.visibility=\'hidden\'">' +
+      '<div class="image"><img src="images/' + image(c) + '.webp" alt="" loading="lazy" draggable="false" onerror="this.style.visibility=\'hidden\'">' +
       (o.cachee ? '' : '<span class="type">' + (perso ? echappe(c.type) : NOM_SORTE[c.sorte]) + '</span>') +
       (perso && !o.cachee ? '<span class="pv"><small>PV</small> ' + nombre(c.pv) + '</span><span class="forces"><i>⚔️ ' + nombre(forces(c, etoiles).attaque) + '</i><i>🛡️ ' + nombre(forces(c, etoiles).defense) + '</i></span>' : '') + '</div>' + corps +
-      '<footer><span>n° ' + c.numero + '</span><span class="etoiles">' + (o.cachee ? '' : '★'.repeat(etoiles) + '<i>' + '★'.repeat(3 - etoiles) + '</i>') + '</span></footer>' +
+      '<footer><span>n° ' + c.numero + (c.etage && !o.cachee ? ' <b class="pas" aria-label="étape ' + (c.etage[0] + 1) + ' sur ' + c.etage[1] + '">' + '◆'.repeat(Math.min(6, c.etage[0] + 1)) + '◇'.repeat(Math.max(0, Math.min(6, c.etage[1]) - c.etage[0] - 1)) + '</b>' : '') + '</span><span class="etoiles">' + (o.cachee ? '' : '★'.repeat(etoiles) + '<i>' + '★'.repeat(3 - etoiles) + '</i>') + '</span></footer>' +
       '</div></article>';
   }
 
@@ -134,9 +135,9 @@
 
   // Gagner : une carte neuve de préférence (les rares sortent moins souvent) ; tout l'album gagné, un doublon donne une étoile.
   function tirer(a, filtre) {
-    var libres = CARTES.filter(function (c) { return !a.cartes[c.id] && (!filtre || filtre(c)); });
-    if (!libres.length) { libres = CARTES.filter(function (c) { return !a.cartes[c.id]; }); }
-    if (!libres.length) return CARTES[hasard(CARTES.length)];
+    var libres = CARTES.filter(function (c) { return !a.cartes[c.id] && !c.gagne && (!filtre || filtre(c)); });
+    if (!libres.length) { libres = CARTES.filter(function (c) { return !a.cartes[c.id] && !c.gagne; }); }
+    if (!libres.length) { libres = CARTES.filter(function (c) { return a.cartes[c.id]; }); return libres[hasard(libres.length)]; }
     var poids = { commune: 6, rare: 3, legendaire: 1 }, sac = [];
     libres.forEach(function (c) { for (var k = 0; k < poids[rarete(c)]; k++) sac.push(c); });
     return sac[hasard(sac.length)];
@@ -207,6 +208,7 @@
   var ETOILE = 'l1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.5z';
   var ICONES = {
     'index.html': icone('<path fill="#ffc83d" d="M3 7q7-3 13 1v19q-6-4-13-1z"/><path fill="#fff" d="M29 7q-7-3-13 1v19q6-4 13-1z"/><path class="trait" d="M3 7q7-3 13 1 6-4 13-1v19q-7-3-13 1-6-4-13-1zM16 8v19"/><path fill="#d8433f" d="M7 11h5v7H7z"/><path fill="#2f9e79" d="M20 11h5v7h-5z"/>'),
+    'evolution.html': icone('<rect x="3" y="17" width="8" height="11" rx="2" fill="#fff"/><rect class="trait" x="3" y="17" width="8" height="11" rx="2"/><rect x="17" y="10" width="12" height="18" rx="2.5" fill="#ffc83d"/><rect class="trait" x="17" y="10" width="12" height="18" rx="2.5"/><path class="trait gras" d="M5 11q5-7 11-6l-3-3m3 3-3 4"/>'),
     'defi.html': icone('<circle cx="16" cy="16" r="13" fill="#ffc83d"/><circle class="trait" cx="16" cy="16" r="13"/><path class="trait gras" d="M11.5 12.5a4.5 4.5 0 1 1 6.5 4q-2 1-2 3"/><circle cx="16" cy="23.5" r="2" fill="#1d2340"/>'),
     'duel.html': icone('<g transform="rotate(-9 9 16)"><rect x="3" y="7" width="11" height="17" rx="2.5" fill="#d8433f"/><rect class="trait" x="3" y="7" width="11" height="17" rx="2.5"/></g><g transform="rotate(9 23 16)"><rect x="18" y="7" width="11" height="17" rx="2.5" fill="#4a7fd6"/><rect class="trait" x="18" y="7" width="11" height="17" rx="2.5"/></g>'),
     'paires.html': icone('<rect x="2" y="6" width="13" height="20" rx="3" fill="#fff"/><rect class="trait" x="2" y="6" width="13" height="20" rx="3"/><rect x="17" y="6" width="13" height="20" rx="3" fill="#fff"/><rect class="trait" x="17" y="6" width="13" height="20" rx="3"/><path fill="#d8433f" d="M8.5 11' + ETOILE + 'M23.5 11' + ETOILE + '"/>'),
@@ -223,7 +225,7 @@
 
   // La barre du haut, la même sur toutes les pages : où l'on est, les jeux, le son, qui joue.
   function barre(ici) {
-    var pages = [['index.html', 'Album', 'L’album'], ['defi.html', 'Défi', 'Le défi'], ['duel.html', 'Combat', 'Le combat'], ['paires.html', 'Paires', 'Les paires'], ['progres.html', 'Progrès', 'Mes progrès']];
+    var pages = [['index.html', 'Album', 'L’album'], ['evolution.html', 'Évolutions', 'Les évolutions'], ['defi.html', 'Défi', 'Le défi'], ['duel.html', 'Combat', 'Le combat'], ['paires.html', 'Paires', 'Les paires'], ['progres.html', 'Progrès', 'Mes progrès']];
     var h = document.createElement('header'); h.className = 'barre';
     var jeu = origine();
     h.innerHTML = '<a class="retour" href="' + (jeu ? echappe(jeu) : '../jeux/') + '" aria-label="' + (jeu ? 'Revenir au jeu' : 'Tous les jeux') + '">←</a><h1>Cartes des sciences</h1><nav>' +
@@ -251,6 +253,6 @@
   }
 
   window.Album = { lire: lire, ecrire: ecrire, un: un, tous: tous, nombre: nombre, hasard: hasard, melange: melange, faux: faux, echappe: echappe, age: age, rarete: rarete,
-    effet: effet, carte: carte, dire: dire, ecran: ecran, redire: redire, taire: taire, boutonRedire: boutonRedire, carteDite: carteDite, son: son, gagner: gagner, etoile: etoile, paquets: paquets, ouvrir: ouvrir, fenetre: fenetre, barre: barre, demarrer: demarrer, forces: forces, parId: PAR_ID,
+    effet: effet, carte: carte, image: image, dire: dire, ecran: ecran, redire: redire, taire: taire, boutonRedire: boutonRedire, carteDite: carteDite, son: son, gagner: gagner, etoile: etoile, paquets: paquets, ouvrir: ouvrir, fenetre: fenetre, barre: barre, demarrer: demarrer, forces: forces, parId: PAR_ID,
     persos: CARTES.filter(function (c) { return c.sorte === 'perso'; }), atouts: CARTES.filter(function (c) { return c.sorte !== 'perso'; }) };
 })();

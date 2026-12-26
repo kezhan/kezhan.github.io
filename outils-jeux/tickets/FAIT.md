@@ -79,3 +79,4 @@ Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
 - Styles de danse et de karaté expliqués dans `jeu-danse` et `jeu-karate`
 - Changer de joueur d'un geste, au sommaire et dans chaque jeu (`Joueurs.quiJoue`) ; tout exporter, importer, copies automatiques (`joueurs/sauvegarde.js`) ; la lave du volcan descend enfin vers la mer
 - R1, première partie : la carte de tous les jeux et son contrôle, l'Île aux Mots rendue aux langues et au joueur choisi, images sans âge
+- E4, première partie : les cartes évoluent (savoirs, pouvoirs, vies, époques), dix cartes nouvelles gagnées par le savoir

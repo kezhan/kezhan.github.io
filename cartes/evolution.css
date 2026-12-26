@@ -1,0 +1,43 @@
+/* La page des évolutions. Les couleurs --ca, --cb… sont celles que demandent les dessins de ../jeu-notions/. */
+.evo { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 18px; padding: 4px 2px 14px; -webkit-overflow-scrolling: touch; --trait: #2b3358; }
+.evo h2 { margin: 0 0 8px; font-size: 24px; line-height: 1.1; } .evo h3 { margin: 0; font-size: 28px; line-height: 1.1; } .evo p { margin: 0; }
+.evo button, .epreuve button, .fete button { font-family: inherit; color: var(--encre); cursor: pointer; }
+.petit { min-height: 46px; padding: 0 18px; border: 0; border-radius: 99px; background: #fff; font-size: 17px; font-weight: 800; }
+.savoirs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.savoir-tuile { display: grid; gap: 2px; padding: 10px 10px 14px; border: 0; border-radius: 26px; background: #fff; text-align: left; box-shadow: 0 4px 14px rgba(29, 35, 64, .12); }
+.savoir-tuile b { padding: 6px 8px 0; font-size: 24px; line-height: 1.1; } .savoir-tuile > span { padding: 0 8px; font-size: 17px; font-weight: 600; }
+.vue, .cadre { border-radius: 18px; overflow: hidden; background: #e6f7d9; --ca: #e2543b; --cb: #2f86d0; --cc: #2f9460; --trait: #2b3358; --doux: #56608a; --fond2: #d3ecc3; color: var(--trait); }
+.vue[data-ton="1"], .cadre[data-ton="1"] { background: #f3f4f7; --ca: #cf4a33; --cb: #2b6cb0; --cc: #2a8055; --fond2: #dfe4ec; }
+.vue[data-ton="2"], .cadre[data-ton="2"] { background: #0f1524; --trait: #eef2fb; --doux: #a3aecb; --fond2: #29345380; --ca: #58c4dd; --cb: #ffd45c; --cc: #83c167; }
+.vivant { display: block; width: 100%; height: auto; touch-action: pan-y; } .cadre [data-g] { cursor: grab; touch-action: none; } .vue .dit { display: none; } .vue { pointer-events: none; }
+.vivant text { font-family: "Baloo 2", system-ui, sans-serif; font-weight: 700; }
+.dit { padding: 4px 14px 8px; text-align: center; font-size: 21px; font-weight: 800; line-height: 1.2; min-height: 1.6em; }
+.reglages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; padding: 0 14px 14px; } .reglages label { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; } .reglages input { width: 130px; height: 44px; accent-color: var(--ca); } .reglages .petit { color: #1d2340; box-shadow: 0 2px 6px rgba(0, 0, 0, .15); }
+.evo button .pas, .q-haut .pas { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 8px 0; } .pas i { width: 13px; height: 13px; border-radius: 4px; background: #cfd6ea; } .pas i.ok { background: var(--or); box-shadow: 0 0 0 2px #d99a06 inset; }
+.q-haut .pas { display: flex; gap: 7px; } .q-haut .pas i { width: 18px; height: 18px; }
+.gens { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; }
+.gens-tuile { display: flex; flex-direction: column; padding: 0 0 12px; border: 0; border-radius: 22px; overflow: hidden; background: #fff; text-align: left; box-shadow: 0 4px 14px rgba(29, 35, 64, .12); }
+.gens-tuile img { display: block; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; } .gens-tuile b { padding: 8px 12px 0; font-size: 19px; line-height: 1.1; } .gens-tuile > span:not(.pas) { padding: 2px 12px 0; font-size: 15.500px; font-weight: 600; line-height: 1.2; } .gens-tuile .pas { padding: 6px 12px 0; }
+.gens-tuile.cachee { background: #dfe5f6; } .gens-tuile.cachee img { filter: brightness(.25) saturate(0) blur(5px); opacity: .55; }
+.tete-evo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; } .tete-evo h2 { margin: 0; font-size: 30px; }
+.file { display: flex; gap: 8px; overflow-x: auto; padding: 3px 3px 8px; flex: none; position: relative; } .file button { flex: none; max-width: 170px; min-height: 62px; padding: 6px 14px; border: 0; border-radius: 16px; background: #fff; font-size: 16px; font-weight: 800; line-height: 1.1; text-align: left; } .file small { display: block; font-size: 14px; font-weight: 600; }
+.file .su { background: var(--or); } .file .loin { background: #d5dcf0; } .file [aria-pressed="true"] { box-shadow: 0 0 0 3px var(--encre) inset; }
+.etude { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; align-items: start; } .etude > .grande { width: min(100%, 330px); justify-self: center; }
+.mots { display: flex; flex-direction: column; gap: 10px; font-size: 18px; font-weight: 600; line-height: 1.3; } .mots .idee { font-size: 21px; font-weight: 700; }
+.donne { display: flex; flex-direction: column; gap: 6px; } .donne > p { padding: 8px 14px; border-radius: 14px; background: #fff; } .gens-gagne { display: flex; align-items: center; gap: 12px; } .gens-gagne img { width: 64px; height: 64px; object-fit: cover; border-radius: 14px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; } .deja { font-weight: 800; font-size: 19px; } .actions .source { color: inherit; font-size: 16px; padding: 12px 4px; }
+.chemin { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 4px; flex: none; } .chemin button, .secret { flex: none; width: 128px; padding: 0 0 8px; border: 0; border-radius: 16px; overflow: hidden; background: #fff; font-size: 14.500px; font-weight: 800; line-height: 1.1; text-align: center; } .chemin img { display: block; width: 100%; height: 76px; object-fit: cover; margin-bottom: 6px; } .chemin [aria-pressed="true"] { box-shadow: 0 0 0 4px var(--encre); } .chemin > i { font-style: normal; font-size: 26px; font-weight: 800; }
+.secret { background: #cdd6ee; } .secret b { display: block; height: 82px; font-size: 48px; line-height: 82px; color: #fff; }
+.epreuve, .fete { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 16px; padding: 16px; overflow: auto; background: rgba(20, 26, 56, .93); color: #fff; text-align: center; }
+.q-carte { width: min(100%, 680px); padding: 18px 20px 22px; border-radius: 28px; background: var(--papier); color: var(--encre); } .q-haut { display: flex; justify-content: space-between; align-items: center; } .q-texte { margin: 20px 0; font-size: clamp(23px, 3.6vw, 32px); font-weight: 800; line-height: 1.2; }
+.q-choix { display: grid; gap: 10px; } .q-choix button { min-height: 62px; padding: 8px 16px; border: 0; border-radius: 20px; background: #fff; box-shadow: 0 3px 0 rgba(29, 35, 64, .18); font-size: 22px; font-weight: 800; line-height: 1.15; } .q-choix .juste { background: #bfeccb; } .q-choix .faux { background: #ffd0c6; } .q-suite p { margin: 14px 0 12px; font-size: 19px; font-weight: 600; line-height: 1.3; }
+.fete h2 { margin: 0; font-size: clamp(26px, 4.6vw, 42px); line-height: 1.05; } .fete p { margin: 0; max-width: 620px; font-size: 21px; font-weight: 700; line-height: 1.25; } .scene-evo { display: flex; justify-content: center; gap: 18px; perspective: 1200px; } .scene-evo .carte { text-align: left; }
+.mue, .arrivee { position: relative; width: min(38vw, 48vh, 290px); } .verso { position: absolute; inset: 0; }
+.recto { animation: mue-part 1.5s ease-in forwards; } .verso { animation: mue-vient 1.1s 1.35s cubic-bezier(.2, 1.3, .4, 1) both; } .mue::after { content: ""; position: absolute; inset: -18%; border-radius: 50%; background: radial-gradient(closest-side, #fff, #ffe08a 45%, transparent); opacity: 0; animation: eclat 1.5s .6s ease-out; pointer-events: none; }
+.arrivee { animation: mue-vient .9s 1.9s cubic-bezier(.2, 1.3, .4, 1) both; } .mue + .mue .recto { animation-delay: .15s; }
+@keyframes mue-part { 60% { transform: scale(1.05) rotateY(0); filter: brightness(1.6); } 100% { transform: scale(.9) rotateY(90deg); filter: brightness(3); opacity: 0; } }
+@keyframes mue-vient { from { transform: scale(.7) rotateY(-90deg); opacity: 0; filter: brightness(3); } to { transform: none; opacity: 1; filter: none; } }
+@keyframes eclat { 50% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: scale(1.5); } }
+@media (max-width: 760px) { .etude { grid-template-columns: 1fr; } .gens { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } .tete-evo h2 { font-size: 26px; } }
+@media (max-height: 460px) { .mue, .arrivee { width: 44vh; } .q-texte { margin: 8px 0; } .q-choix { grid-template-columns: repeat(3, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .recto { display: none; } .verso { position: static; } .mue *, .mue::after, .arrivee { animation: none; } }

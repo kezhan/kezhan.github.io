@@ -5,7 +5,7 @@
   var A = Album, zone = A.un('.jeu'), questions, rang, resultats, dit = '';
 
   function parmi(t, n) { return A.melange(t).slice(0, n); }
-  function vignette(c) { return '<img src="images/' + c.id + '.webp" alt=""><b>' + A.echappe(c.nom) + '</b>'; }
+  function vignette(c) { return '<img src="images/' + A.image(c) + '.webp" alt=""><b>' + A.echappe(c.nom) + '</b>'; }
 
   function qFait(c) {
     return { carte: c, enonce: c.question.q, apres: c.fait,

@@ -17,7 +17,7 @@
   const attendre = ms => new Promise(ok => setTimeout(ok, ms));
   const etoiles = c => (A.lire().cartes[c.id] || {}).e || 0;
   const combattant = (c, e) => Object.assign({ c, pv: c.pv, max: c.pv }, A.forces(c, e));
-  const image = c => '<img src="images/' + c.id + '.webp" alt="" draggable="false">';
+  const image = c => '<img src="images/' + A.image(c) + '.webp" alt="" draggable="false">';
 
   // ---- l'équipe
   const miennes = () => A.persos.filter(c => A.lire().cartes[c.id]).sort((a, b) => b.pv - a.pv);

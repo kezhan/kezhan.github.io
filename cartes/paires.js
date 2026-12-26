@@ -9,7 +9,7 @@
     vues = []; coups = 0; bloque = false;
     zone.innerHTML = '<div class="grille">' + tuiles.map(function (t, k) {
       return '<button type="button" class="tuile" data-k="' + k + '" aria-label="Tuile ' + (k + 1) + '">' +
-        (t.image ? '<img src="images/' + t.c.id + '.webp" alt="' + A.echappe(t.c.nom) + '">' : '<span>' + A.echappe(t.c.stat) + '</span>') + '</button>';
+        (t.image ? '<img src="images/' + A.image(t.c) + '.webp" alt="' + A.echappe(t.c.nom) + '">' : '<span>' + A.echappe(t.c.stat) + '</span>') + '</button>';
     }).join('') + '</div><p class="bandeau">' + (grand ? 'Retrouve chaque image et son chiffre.' : A.boutonRedire() + '<span>Retrouve les deux images pareilles.</span>') + '</p>';
     dit = 'Touche deux tuiles pour retrouver les deux images pareilles.'; A.ecran(dit);
     mesurer();

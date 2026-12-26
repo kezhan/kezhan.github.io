@@ -284,3 +284,6 @@ body.imprimer main { display: block; }
 @media (max-height: 460px) and (orientation: landscape) { .barre { flex-wrap: nowrap; } .barre .qui { min-height: 44px; font-size: 16px; } .barre .tete { width: 38px; height: 38px; } }
 @media (max-width: 480px) { .barre h1 { display: none; } .barre .muet { margin-left: auto; } .barre .qui { min-width: 0; } .barre .qui b { max-width: 130px; overflow: hidden; text-overflow: ellipsis; } }
 @media (max-height: 460px) and (max-width: 740px) and (orientation: landscape) { .barre .qui { min-width: 0; padding-right: 10px; } .barre .qui b { max-width: 64px; overflow: hidden; text-overflow: ellipsis; } }
+.carte footer .pas { margin-left: 1.5cqw; color: var(--or); letter-spacing: .2cqw; }
+@media (max-width: 480px) { .barre nav svg { display: none; } .barre nav a { min-width: 0; font-size: 14px; } body[data-age="4"] .barre nav svg { display: block; } }
+@media (min-width: 761px) and (max-width: 1100px) { .barre { gap: 8px; } .barre nav { gap: 4px; } .barre nav a { padding: 0 9px; font-size: 17.500px; gap: 4px; } .barre nav a[aria-current] svg { margin-left: -2px; } }

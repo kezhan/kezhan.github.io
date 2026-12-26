@@ -44,10 +44,10 @@
     var gagnee = !!A.lire().cartes[c.id], f = document.createElement('div');
     f.className = 'fiche';
     f.innerHTML = '<div class="grande">' + A.carte(c, { cachee: !gagnee }) + '</div><div class="savoir">' +
-      (gagnee ? '<p class="lu">' + (c.decrit ? A.echappe(c.decrit) + ' ' : '') + A.echappe(c.fait) + '</p>' : '<h2>Carte n° ' + c.numero + '</h2><p>Pas encore gagnée. Un défi, un combat ou un autre jeu réussi donne un paquet !</p>') +
-      '<div class="boutons">' + (gagnee || A.age() === '4' ? '<button type="button" class="rond ecoute" aria-label="Écouter">🔊</button>' : '') + (gagnee ? '' : '<a class="gros or" href="defi.html" style="display:inline-flex;align-items:center;text-decoration:none">Défi</a>') +
+      (gagnee ? '<p class="lu">' + (c.decrit ? A.echappe(c.decrit) + ' ' : '') + A.echappe(c.fait) + '</p>' : '<h2>Carte n° ' + c.numero + '</h2><p>' + (c.gagne ? 'Cette personne se gagne en comprenant : ' + A.echappe(Evoluer.nomEtape(c.gagne)) + '.' : 'Pas encore gagnée. Un défi, un combat ou un autre jeu réussi donne un paquet !') + '</p>') +
+      '<div class="boutons">' + (gagnee || A.age() === '4' ? '<button type="button" class="rond ecoute" aria-label="Écouter">🔊</button>' : '') + (gagnee || c.gagne ? (Evoluer.lien(c) ? '<a class="gros or" href="' + Evoluer.lien(c) + '" style="display:inline-flex;align-items:center;text-decoration:none">' + (!gagnee ? 'Comprendre' : c.etage && c.etage[0] === c.etage[1] - 1 ? 'Son histoire' : 'Faire évoluer') + '</a>' : '') : '<a class="gros or" href="defi.html" style="display:inline-flex;align-items:center;text-decoration:none">Défi</a>') +
       '<button type="button" class="gros fermer">Fermer</button>' +
-      (gagnee ? '<a class="source" href="' + A.echappe(c.source) + '" target="_blank" rel="noopener">Source : ' + (/wikipedia\.org/.test(c.source) ? 'Wikipédia' : /guinness/.test(c.source) ? 'Guinness World Records' : 'National Geographic') + '</a>' : '') + '</div></div>';
+      (gagnee ? '<a class="source" href="' + A.echappe(c.source) + '" target="_blank" rel="noopener">Source : ' + (/wikipedia\.org/.test(c.source) ? 'Wikipédia' : /guinness/.test(c.source) ? 'Guinness World Records' : /nationalgeographic/.test(c.source) ? 'National Geographic' : 'le site') + '</a>' : '') + '</div></div>';
     function fermer() { A.taire(); quitter(); }
     var dit = gagnee ? A.carteDite(c) + (A.age() === '4' ? ' Pour fermer, touche le bouton bleu.' : '') : 'Cette carte n’est pas encore gagnée. Touche le grand bouton jaune : réussis un défi pour ouvrir un paquet. Pour fermer, touche le bouton bleu.';
     var quitter = A.fenetre(f, gagnee ? c.nom : 'Carte à gagner', fermer);
