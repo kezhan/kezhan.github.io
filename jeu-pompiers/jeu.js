@@ -13,18 +13,25 @@
   var CLE = 'pompiers-v1';
 
   /* ───────── ce qu'on retient (dans ce navigateur seulement) ───────── */
-  var memo = { fait: { 4: [], 7: [] }, etoiles: { 4: {}, 7: {} }, paquets: {}, muet: false };
+  var memo = { fait: { 4: [], 7: [], 9: [] }, etoiles: { 4: {}, 7: {}, 9: {} }, paquets: {}, muet: false };
   function connus(t, a) { var vus = {}; return (Array.isArray(t) ? t : []).filter(function (id) { var bon = !vus[id] && M.MISSIONS[a].some(function (m) { return m.id === id; }); vus[id] = 1; return bon; }); }
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || '{}');
     if (lu && typeof lu === 'object') {
-      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connus(lu.fait[4], 4); memo.fait[7] = connus(lu.fait[7], 7); }
-      [4, 7].forEach(function (a) { var e = lu.etoiles && lu.etoiles[a]; memo.fait[a].forEach(function (id) { var v = e && +e[id]; memo.etoiles[a][id] = v >= 1 && v <= 3 ? Math.round(v) : 1; }); });
+      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connus(lu.fait[4], 4); memo.fait[7] = connus(lu.fait[7], 7); memo.fait[9] = connus(lu.fait[9], 9); }
+      [4, 7, 9].forEach(function (a) { var e = lu.etoiles && lu.etoiles[a]; memo.fait[a].forEach(function (id) { var v = e && +e[id]; memo.etoiles[a][id] = v >= 1 && v <= 3 ? Math.round(v) : 1; }); });
       if (lu.paquets && typeof lu.paquets === 'object' && !Array.isArray(lu.paquets)) memo.paquets = lu.paquets;
       memo.muet = !!lu.muet;
     }
   } catch (e) { /* mode privé : le jeu marche sans mémoire */ }
   function noter() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* tant pis */ } }
+
+  // La série suit l'enfant : la porte ouvre la 4 ou la 7 ; la 9 (grands.js) s'ouvre quand le niveau est là, ou quand la 7 est finie.
+  var JR = window.Joueurs;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function finie(a) { return memo.fait[a].length >= M.MISSIONS[a].length; }
+  function serieDe(p) { return p === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && memo.fait[9].length) ? 9 : p; }
 
   /* ───────── sons (Web Audio, rien à télécharger) et voix ───────── */
   var ctx = null;
@@ -135,7 +142,8 @@
   var hors = '';                                       // ce qui se dit en dehors d'une manche : la carte, la fête
   function direHors(t) { hors = t; dire(t); }
   function choisirAge(a) {
-    age = a; missions = M.MISSIONS[a]; document.body.dataset.age = a;
+    age = a; missions = M.MISSIONS[a]; document.body.dataset.age = a; document.body.dataset.serie = a;
+    $('#plusFacile').hidden = a === 4;
     caserne(null, true);
     direHors(memo.fait[age].length ? (a === 4 ? hors : 'Choisis une mission.') : 'Bienvenue à la caserne\u00a0! Je suis Pimpon. Touche la première mission.');
   }
@@ -152,6 +160,7 @@
     }).join('');
     $('#missions').dataset.n = missions.length;
     $('#grade').innerHTML = '<span class="galons" aria-hidden="true">' + [0, 1, 2, 3].map(function (x) { return '<i' + (x < g.rang ? ' class="or"' : '') + '></i>'; }).join('') + '</span><b>' + g.nom + '</b> · ' + memo.fait[age].length + ' / ' + missions.length;
+    $('#plusDifficile').hidden = age === 9 || age === 7 && !(finie(7) || memo.fait[9].length || cran() >= 8.8);
     montrer('caserne');
     hors = prochain < 0 ? 'Tout est réussi\u00a0! Choisis une mission pour rejouer.' : 'Touche la mission qui bouge.'; if (age === 4 && !muet) dire(hors);
     var b = $('#missions .prochain') || $('#missions .mission'); if (b) b.focus({ preventScroll: true });
@@ -194,11 +203,26 @@
   function suite() { if (!jeu.gagnee) return; jeu.i++; if (jeu.i >= jeu.m.manches.length) feter(); else manche(); }
 
   var T = {};
+  // un plan qu'on lit sans le toucher : « vous êtes ici » en rouge, les sorties numérotées
+  function vuePlan(id) {
+    var p = M.lirePlan(id), nu = {}, dit = [], s = '', murs = '', x, y, IM = { F: 'fumee', R: 'rassemblement' };
+    M.sorties(id).forEach(function (e, i) { nu[e.x + ',' + e.y] = i + 1; dit.push('sortie ' + (i + 1)); });
+    for (y = 0; y < p.h; y++) for (x = 0; x < p.w; x++) {
+      var t = p.cases[y][x], X = x * 100, Y = y * 100, no = nu[x + ',' + y];
+      s += D.R(X, Y, 100, 100, t === 'o' || t === 'R' ? '#bfe3a4' : t === 'F' ? '#dfe3e6' : no ? '#d3f0d8' : '#fff8ea', 0, D.T) + D.L('M' + X + ' ' + Y + 'h100v100', 'rgba(0,0,0,.09)', 2);
+      if (IM[t]) s += '<g transform="translate(' + (X + 12) + ' ' + (Y + 12) + ') scale(.76)">' + D.TRAIT + G[IM[t]] + '</g></g>';
+      if (t === 'D') s += D.C(X + 50, Y + 50, 27, '#fff', D.T) + D.C(X + 50, Y + 50, 20, K.rouge, D.T);
+      if (no) s += D.C(X + 50, Y + 50, 38, K.vert2, D.T) + '<text x="' + (X + 50) + '" y="' + (Y + 69) + '" text-anchor="middle" font-size="54" font-weight="800" fill="#fff" stroke="none">' + no + '</text>';
+      if (!p.ouvert(x, y, 1, 0)) murs += 'M' + (X + 100) + ' ' + Y + 'v100'; if (!p.ouvert(x, y, 0, 1)) murs += 'M' + X + ' ' + (Y + 100) + 'h100';
+      if (!x) murs += 'M0 ' + Y + 'v100'; if (!y) murs += 'M' + X + ' 0h100';
+    }
+    return '<div class="vueplan"><svg viewBox="-6 -6 ' + (p.w * 100 + 12) + ' ' + (p.h * 100 + 12) + '" role="img" aria-label="Plan de l’étage : ' + dit.join(', ') + '">' + s + D.L(murs, K.noir, 9) + '</svg></div>';
+  }
   /* ───────── choix : une question, deux à quatre réponses ───────── */
   T.choix = {
     debut: function (d) {
       var tuiles = age === 4 || d.tuiles;
-      scene.innerHTML = (d.img ? '<div class="image">' + D.un(d.img) + '</div>' : '') +
+      scene.innerHTML = (d.plan ? vuePlan(d.plan) : d.img ? '<div class="image">' + D.un(d.img) + '</div>' : '') +
         (d.son ? '<button type="button" class="hp" aria-label="Réécouter le bruit"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="plein" d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg><span>' + M.SONS[d.son] + '</span></button>' : '');
       if (!scene.innerHTML) scene.dataset.vide = '1';
       bas.innerHTML = '<div class="options ' + (tuiles ? 'tuiles' : 'lignes') + '" data-n="' + d.options.length + '">' + d.options.map(function (o, k) {
@@ -478,7 +502,7 @@
     debut: function (d) {
       var p = M.lirePlan(d.plan), S = jeu.S = { p: p, chemin: [p.depart.slice()], refus: '', tenu: false }, moi = this;
       scene.innerHTML = '<svg class="plein" tabindex="0" role="application" aria-label="Le plan de ' + attr(M.PLANS[d.plan].nom) + '. Avance avec les flèches du clavier, reviens en arrière avec la touche Retour."></svg>';
-      bas.innerHTML = '<div class="legende"><span>' + D.un('enfant') + 'Toi</span><span>' + D.un('fumee') + 'Fumée</span><span>' + D.un('rassemblement') + 'Rassemblement</span>' +
+      bas.innerHTML = '<div class="legende"><span>' + D.un('enfant') + 'Toi</span><span>' + D.un('fumee') + 'Fumée</span><span>' + D.un('rassemblement') + 'Rassemblement</span>' + (d.court ? '<span class="pas"><b>0</b> cases</span>' : '') +
         '<button type="button" class="btn clair petit" data-a="efface">Recommencer</button></div>';
       var sv = $('svg', scene);
       function caseDe(ev) { var g = document.elementFromPoint(ev.clientX, ev.clientY); g = g && g.closest && g.closest('.case'); return g ? g.getAttribute('data-c').split(',').map(Number) : null; }
@@ -510,6 +534,7 @@
     trace: function () {
       var S = jeu.S, g = $('.trace', scene), c = S.c; if (!g) return;
       var pts = S.chemin.map(function (q) { var a = S.pos(q[0], q[1]); return [n(a[0] + c / 2), n(a[1] + c / 2)]; }), t = pts[pts.length - 1];
+      if ($('.pas b', bas)) $('.pas b', bas).textContent = S.chemin.length - 1;
       g.innerHTML = '<path d="M' + pts.map(function (a) { return a.join(' '); }).join('L') + '" fill="none" stroke="' + K.vert2 + '" stroke-width="' + n(c * 0.16) + '" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>' +
         '<g transform="translate(' + n(t[0] - c * 0.33) + ' ' + n(t[1] - c * 0.33) + ') scale(' + n(c * 0.66) / 100 + ')">' + D.TRAIT + G.enfant + '</g></g>';
     },
@@ -529,6 +554,10 @@
       }
       S.refus = ''; ch.push([x, y]); sons.cran(); this.trace();
       if (texte.className === 'aide') poser(d.txt, '', false);
+      if (t === 'R' && d.court) {
+        var mieux = M.chemin(p, 'FA').length - 1, moi = ch.length - 1;
+        if (moi > mieux) { S.tenu = false; ch.pop(); this.trace(); faute('Ton chemin est sûr, mais il a ' + moi + ' cases. Il en existe un de ' + mieux + '\u00a0: reviens en arrière et cherche.', $('.case[data-c="' + cle + '"]', scene)); return; }
+      }
       if (t === 'R') { S.tenu = false; gagne($('.case[data-c="' + cle + '"]', scene)); }
     },
     clic: function (b, d) { if (b.dataset.a === 'efface' && !jeu.gagnee) { jeu.S.chemin.length = 1; sons.tic(); this.trace(); poser(d.txt, '', false); } },
@@ -550,14 +579,14 @@
   function feter() {
     toutArreter();
     var m = jeu.m, deja = estFait(m), paquet = '', offert = false, nb, raison, suivant = -1, e = jeu.erreurs === 0 ? 3 : jeu.erreurs <= 3 ? 2 : 1, avant = grade().rang;
-    if (!deja) memo.fait[age].push(m.id);
+    if (!deja) { try { if (joueur()) JR.resultat(jeu.erreurs <= (age === 9 ? 4 : 3)); } catch (err) { /* sans joueur */ } memo.fait[age].push(m.id); }      // l'avis d'abord : la sauvegarde ferait compter la réussite deux fois
     memo.etoiles[age][m.id] = Math.max(e, memo.etoiles[age][m.id] || 0);
     nb = memo.fait[age].length;
     // toutes les trois missions réussies : un paquet de cartes, une seule fois par palier et par âge
     raison = 'pompiers-' + age + '-' + Math.floor(nb / 3);
     if (!deja && nb % 3 === 0 && !memo.paquets[raison]) {
       var demande = false;
-      try { if (window.Paquet && window.Paquet.donner) { paquet = window.Paquet.donner(String(age), raison) || ''; demande = true; } } catch (err) { paquet = ''; }
+      try { if (window.Paquet && window.Paquet.donner) { paquet = window.Paquet.donner(age === 4 ? '4' : '7', raison) || ''; demande = true; } } catch (err) { paquet = ''; }
       memo.paquets[raison] = demande ? 1 : 0; offert = true;
     }
     noter();
@@ -580,8 +609,9 @@
   }
 
   /* ───────── les boutons de toujours ───────── */
-  $('#age4').addEventListener('click', function () { audio(); choisirAge(4); });
-  $('#age7').addEventListener('click', function () { audio(); choisirAge(7); });
+  $('#age4').addEventListener('click', function () { audio(); choisirAge(serieDe(4)); });
+  $('#age7').addEventListener('click', function () { audio(); choisirAge(serieDe(7)); });
+  $('#plusFacile').addEventListener('click', function () { audio(); choisirAge(age === 9 ? 7 : 4); }); $('#plusDifficile').addEventListener('click', function () { audio(); choisirAge(age === 4 ? 7 : 9); });
   $('#missions').addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('.mission'); if (!b || b.disabled) return; audio(); lancer(+b.getAttribute('data-i')); });
   $('#maison').addEventListener('click', function () { audio(); if (document.body.dataset.ecran === 'caserne') accueil(); else caserne(); });
   function redire() {

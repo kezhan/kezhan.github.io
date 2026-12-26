@@ -5,7 +5,7 @@
 // et que les textes sont propres (longueur, typographie, pas d'émoji). Code de sortie 1 au moindre défaut.
 'use strict';
 global.window = {};
-var M = require('./donnees.js');
+var M = require('./grands.js');
 require('./dessins.js');
 var D = global.window.Dessins, G = D.G;
 
@@ -85,11 +85,11 @@ Object.keys(M.PLANS).forEach(function (id) {
   var p = M.lirePlan(id), sur = M.chemin(p, 'FA'), direct = M.chemin(p, '');
   ok(p.w <= 8 && p.h <= 6 && Math.min(p.w, p.h) <= 5, ou + ' : trop grand pour un téléphone');
   if (!ok(!!sur, ou + ' : aucun chemin sûr')) return;
-  ok(sur.some(function (c) { return p.cases[c[1]][c[0]] === 'S'; }), ou + ' : le chemin sûr doit passer par une sortie');
+  ok(sur.some(function (c) { return 'SE'.indexOf(p.cases[c[1]][c[0]]) >= 0; }), ou + ' : le chemin sûr doit passer par une sortie');
   ok(sur.every(function (c) { return 'FA'.indexOf(p.cases[c[1]][c[0]]) < 0; }), ou + ' : le chemin sûr traverse une case interdite');
   sur.forEach(function (c, i) { if (i) ok(p.ouvert(sur[i - 1][0], sur[i - 1][1], c[0] - sur[i - 1][0], c[1] - sur[i - 1][1]), ou + ' : le chemin sûr traverse un mur'); });
   ok('oR'.indexOf(p.cases[p.but[1]][p.but[0]]) >= 0 && 'oR'.indexOf(p.cases[p.depart[1]][p.depart[0]]) < 0, ou + ' : on part de l’intérieur et on se retrouve dehors');
-  if (n.F) ok(direct.length < sur.length, ou + ' : la fumée doit barrer le chemin le plus court (' + direct.length + ' contre ' + sur.length + ')');
+  if (n.F && !M.PLANS[id].lire) ok(direct.length < sur.length, ou + ' : la fumée doit barrer le chemin le plus court (' + direct.length + ' contre ' + sur.length + ')');
   if (n.A) ok(sur.some(function (c) { return p.cases[c[1]][c[0]] === 'E'; }), ou + ' : avec un ascenseur, le bon chemin passe par l’escalier');
   // ouvert() est symétrique
   for (var y = 0; y < p.h; y++) for (var x = 0; x < p.w - 1; x++) ok(p.ouvert(x, y, 1, 0) === p.ouvert(x + 1, y, -1, 0), ou + ' : mur à sens unique');
@@ -115,15 +115,22 @@ function manche(d, ou, age) {
     });
     if (age === 4) ok(d.options.length <= 3, ou + ' : à 4 ans, trois réponses au plus');
     if (d.son) { ok(M.SONS[d.son] && SON_IMG[d.son], ou + ' : bruit inconnu'); ok(bons[0] && bons[0].img === SON_IMG[d.son], ou + ' : le bruit ne correspond pas à la bonne réponse'); }
+    if (d.plan) {      // le plan à lire : on recompte les pas nous-mêmes, en élargissant case par case
+      var pl = M.lirePlan(d.plan), R = {}, front = [pl.depart], pas = 0, trouve = []; R[pl.depart] = 0;
+      while (front.length) { pas++; var apres = []; front.forEach(function (c) { if (pl.cases[c[1]][c[0]] === 'S') return; [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(function (v) { var x = c[0] + v[0], y = c[1] + v[1]; if (!pl.ouvert(c[0], c[1], v[0], v[1]) || R[[x, y]] !== undefined || 'FAoR'.indexOf(pl.cases[y][x]) >= 0) return; R[[x, y]] = pas; apres.push([x, y]); }); }); front = apres; }
+      for (var cx = 0; cx < pl.w; cx++) for (var cy = 0; cy < pl.h; cy++) if (pl.cases[cy][cx] === 'S') trouve.push(R[[cx, cy]] || Infinity);
+      var court = Math.min.apply(null, trouve); ok(trouve.length === 3 && trouve.filter(function (z) { return z === court; }).length === 1 && court < Infinity, ou + ' : ' + d.plan + ' doit avoir une seule meilleure sortie');
+      ok(bons[0].mot.replace(/\D/g, '') === String(trouve.indexOf(court) + 1) && d.savoir.indexOf(court + ' cases') > 0, ou + ' : ' + d.plan + ' : la meilleure sortie est la ' + (trouve.indexOf(court) + 1));
+    }
     if (d.apres) ok(bons[0] && d.apres === 'triangle_' + { 'L’air': 'air', 'La chaleur': 'chaleur', 'Le combustible': 'combustible' }[bons[0].mot], ou + ' : le côté enlevé ne correspond pas à la bonne réponse');
   } else if (d.t === 'tri') {
     var ids = d.bacs.map(function (b) { return b.id; }), vus = {};
     ok(d.bacs.length >= 2 && d.bacs.length <= 5, ou + ' : ' + d.bacs.length + ' cases'); if (age === 4) ok(d.bacs.length <= 3, ou + ' : à 4 ans, trois cases au plus');
-    d.bacs.forEach(function (b) { texte(b.mot, 'mot', ou, 20); if (b.img) dessin(b.img, ou); else ok(/^\d+$/.test(b.gros), ou + ' : case sans image'); });
+    d.bacs.forEach(function (b) { texte(b.mot, 'mot', ou, 20); if (b.img) dessin(b.img, ou); else ok(/^(\d+|[A-F]|L)$/.test(b.gros), ou + ' : case sans image'); });
     ok(d.items.length === d.n, ou + ' : ' + d.items.length + ' cartes tirées pour ' + d.n);
     d.items.forEach(function (it) {
       ok(ids.indexOf(it.bac) >= 0, ou + ' : case inconnue pour « ' + it.mot + ' »'); texte(it.mot, 'mot', ou, 54); texte(it.aide, 'aide', ou + ' (' + it.mot + ')');
-      if (it.img) dessin(it.img, ou); else ok(age === 7, ou + ' : à 4 ans, chaque carte a une image');
+      if (it.img) dessin(it.img, ou); else ok(age !== 4, ou + ' : à 4 ans, chaque carte a une image');
       ok(!vus[it.mot], ou + ' : carte en double « ' + it.mot + ' »'); vus[it.mot] = 1;
       Object.keys(it.aussi || {}).forEach(function (b) { ok(ids.indexOf(b) >= 0 && b !== it.bac, ou + ' : « aussi » incohérent'); texte(it.aussi[b], 'aide', ou, 140); });
     });
@@ -132,7 +139,7 @@ function manche(d, ou, age) {
     ok(d.etapes.length >= 3 && d.etapes.length <= 5, ou + ' : ' + d.etapes.length + ' étapes');
     ok(d.melange.slice().sort().join() === d.etapes.map(function (e, i) { return i; }).join() && d.melange.some(function (v, i) { return v !== i; }), ou + ' : mélange incorrect');
     d.etapes.forEach(function (e, i) { texte(e.mot, 'mot', ou, 44); if (e.img) dessin(e.img, ou); if (d.habille) { ok(e.id === M.TENUE[i].id, ou + ' : la tenue se met dans l’ordre pantalon, bottes, veste, casque, gants'); texte(e.indice, 'indice', ou); } });
-    ok(d.habille || age === 7, ou + ' : à 4 ans, on ne remet en ordre que des images');
+    ok(d.habille || age !== 4, ou + ' : à 4 ans, on ne remet en ordre que des images');
   } else if (d.t === 'piece') {
     ok(M.PIECES[d.piece] && (d.mode === 'ranger' || d.mode === 'chercher'), ou + ' : pièce ou mode inconnu');
     ok(d.mode === (age === 4 ? 'ranger' : 'chercher'), ou + ' : mode de la pièce selon l’âge');
@@ -143,7 +150,7 @@ function manche(d, ou, age) {
   } else ok(false, ou + ' : sorte de manche inconnue « ' + d.t + ' »');
 }
 
-[4, 7].forEach(function (age) {
+[4, 7, 9].forEach(function (age) {
   var L = M.MISSIONS[age], ids = {};
   ok(L.length === (age === 4 ? 8 : 9), age + ' ans : ' + L.length + ' missions');
   L.forEach(function (m) {
@@ -187,11 +194,31 @@ function manche(d, ou, age) {
   ok(tri.manches[0].items.filter(function (it) { return it.bac === 'oui'; }).length === 3, 'triangle du feu : trois ingrédients');
   // les consignes de prudence qu'on ne doit jamais contredire
   var tout = JSON.stringify(M.MISSIONS);
-  [4, 7].forEach(function (age) { M.MISSIONS[age].forEach(function (m) { m.manches.forEach(function (x) { (x.options || []).forEach(function (o) {
+  [4, 7, 9].forEach(function (age) { M.MISSIONS[age].forEach(function (m) { m.manches.forEach(function (x) { (x.options || []).forEach(function (o) {
     if (/cache|ascenseur|traverse la fumée|retourne|goûte|joue avec|de l’eau dessus|éteindre tout seul/.test(o.mot || '')) ok(!o.ok, 'prudence : « ' + o.mot + ' » ne peut pas être une bonne réponse');
     if (/adulte/.test(o.mot || '') && /appelle|préviens|montre|voir/.test(o.mot)) ok(o.ok, 'prudence : prévenir un adulte est toujours la bonne réponse (« ' + o.mot + ' »)');
   }); }); }); });
   ok(/18/.test(tout) && /112/.test(tout) && !/\b(911|999)\b/.test(tout), 'seulement des numéros français et européens');
+})();
+
+/* ───────── la série la plus difficile : on refait les calculs à partir de ce qui est écrit ───────── */
+(function () {
+  function nb(s) { return (s.match(/\d+/g) || []).map(Number); }
+  function min(h, m) { return h * 60 + m; }
+  var R = {
+    appel: function (n) { return n[0] - n[1] - n[2]; }, duree: function (n) { return min(n[2], n[3]) - min(n[0], n[1]); }, citerne: function (n) { return n[0] / n[1]; }, etage: function (n) { return n[0] * n[1]; },
+    arrivee: function (n) { var t = min(n[0], n[1]) + n[2] + n[3]; return Math.floor(t / 60) + ' h ' + String(t % 60).padStart(2, '0'); }, rythme: function (n) { return n[0] * n[1]; }
+  };
+  ok(Object.keys(R).sort().join() === Object.keys(M.CALCULS).sort().join(), 'calculs : une vérification pour chaque sorte');
+  Object.keys(R).forEach(function (k) { for (var g = 1; g <= 500; g++) {
+    var c = M.CALCULS[k](M.alea(g * 31)), v = R[k](nb(c.txt)), juste = String(c.juste).split(' ')[1] === 'h' ? c.juste : +nb(String(c.juste))[0];
+    ok(v === juste, 'calcul ' + k + ' : ' + c.txt + ' → ' + v + ', pas ' + c.juste);
+    ok(c.faux.every(function (f) { return String(f[0]) !== String(c.juste) && !/-|NaN/.test(f[0]); }) && String(c.faux[0][0]) !== String(c.faux[1][0]), 'calcul ' + k + ' : mauvaises réponses à revoir : ' + JSON.stringify(c));
+  } });
+  var pays = M.MISSIONS[9].filter(function (m) { return m.id === 'pays'; })[0];
+  pays.manches[0].items.forEach(function (it) { var v = /cambrioleur|menace/.test(it.mot) ? '113' : /ballon|piles/.test(it.mot) ? 'aucun' : '112'; ok(it.bac === v, 'Luxembourg : « ' + it.mot + ' » → ' + v); });
+  ok(pays.manches[1].items.map(function (i) { return parseInt(i.mot, 10) + i.bac; }).join() === '113lu,15fr,17fr,18fr,112eu', 'numéros par pays');
+  M.MESSAGES.forEach(function (x) { ok((x[1] === 'ou') === !/ à (Esch|Diekirch|Wiltz|Ettelbruck)|Mersch/.test(x[0]), 'message : endroit de « ' + x[0] + ' »'); });
 })();
 
 console.log(faits + ' contrôles, ' + defauts.length + ' défaut' + (defauts.length > 1 ? 's' : ''));

@@ -250,3 +250,10 @@ h1 { font-weight: 800; font-size: max(27px, calc(var(--u) * 6)); color: var(--ro
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ───────── changer de niveau, et la série la plus difficile (grands.js) ───────── */
+.paliers { flex: none; display: flex; justify-content: center; gap: 10px; }
+.palier { min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; gap: 6px; border-radius: 22px; background: var(--papier); box-shadow: var(--ombre); font-weight: 800; font-size: max(15px, calc(var(--u) * 1.8)); white-space: nowrap; }
+.palier svg { width: 22px; height: 22px; } .palier path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.vueplan { width: 100%; height: 100%; } .legende .pas { min-width: 5.4em; } .legende .pas b { font-weight: 800; font-size: 1.3em; }
+@media (orientation: landscape) and (max-height: 560px) { .paliers { position: absolute; right: 12px; top: calc(var(--barre) + 14px); } .palier { padding: 0 12px; } }

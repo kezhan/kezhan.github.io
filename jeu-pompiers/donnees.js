@@ -629,8 +629,8 @@
   M.concret = function (m, rnd, vus) {
     var d = m.gen ? M.GEN[m.gen](m, rnd, vus) : m, k, r = {};
     for (k in d) r[k] = d[k];
-    if (m.gen) { r.txt = typo(r.txt); r.options.forEach(function (o) { if (o.aide) o.aide = typo(o.aide); }); }
-    if (r.t === 'choix') r.options = M.melange(r.options, rnd);
+    if (m.gen) { r.txt = typo(r.txt); r.savoir = typo(r.savoir); r.options.forEach(function (o) { if (o.aide) o.aide = typo(o.aide); if (o.mot) o.mot = typo(o.mot); }); }
+    if (r.t === 'choix' && !r.fixe) r.options = M.melange(r.options, rnd);
     if (r.t === 'tri') {
       var cle = function (x) { return 't' + x.mot; }, pile = neufs(r.items, cle, vus, rnd, r.n), pris = [], bacs = {};
       pile.forEach(function (x) { if (pris.length < r.n && !bacs[x.bac]) { bacs[x.bac] = 1; pris.push(x); } });          // d'abord une carte de chaque case
@@ -644,15 +644,16 @@
 
   // La typographie française, posée une fois pour toutes : une espace insécable avant ? ! : ; et », et après «.
   function typo(s) { return s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
-  (function partout(o) {
+  function partout(o) {
     if (!o || typeof o !== 'object') return;
     Object.keys(o).forEach(function (k) {
       if (typeof o[k] === 'string') { if (/^(txt|dire|savoir|aide|mot|nom|retenir|dit|indice|pour)$/.test(k)) o[k] = typo(o[k]); }
       else if (k === 'aussi') Object.keys(o[k]).forEach(function (b) { o[k][b] = typo(o[k][b]); });
       else partout(o[k]);
     });
-  })([M.MISSIONS, M.PIECES, M.PICTOS, M.OUTILS, TENUE]);
-  M.typo = typo;
+  }
+  partout([M.MISSIONS, M.PIECES, M.PICTOS, M.OUTILS, TENUE]);
+  M.typo = typo; M.typographie = function (o) { partout(o); };
   M.GRADES = [[0, 'Jeune recrue'], [2, 'Sapeur'], [4, 'Caporal'], [6, 'Sergent'], [8, 'Capitaine']];
 
   if (typeof module !== 'undefined' && module.exports) module.exports = M; else window.Pompiers = M;
