@@ -126,6 +126,8 @@
       </div>
       <ul id="pPages"></ul>
       <p id="pLecture" role="status"></p>
+      <div class="choix paliers"><button type="button" class="palier plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16" fill="none"/></svg> Plus facile</button>
+      <button type="button" class="palier plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16" fill="none"/></svg> Plus difficile</button></div>
     </div>
   </section>
 
@@ -137,7 +139,9 @@
     <div class="choix">
       <button type="button" id="explorer">Explorer le globe</button>
       <button type="button" id="rejouer">Rejouer</button>
-      <button type="button" id="changer">Changer d’âge</button>
+      <button type="button" class="palier plusFacile" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16" fill="none"/></svg> Plus facile</button>
+      <button type="button" class="palier plusDifficile" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16" fill="none"/></svg> Plus difficile</button>
+      <button type="button" id="changer">Revenir à l’entrée</button>
       <a href="../jeux/">Retour aux jeux</a>
     </div>
   </section>
@@ -145,7 +149,7 @@
 
 <nav id="barre">
   <a id="retour" href="../jeux/">← Jeux</a>
-  <button type="button" id="maison" aria-label="Revenir au choix de l’âge" hidden>
+  <button type="button" id="maison" aria-label="Revenir à l’entrée" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
   </button>
   <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">

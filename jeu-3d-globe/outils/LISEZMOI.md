@@ -41,6 +41,9 @@ Le jeu accepte `?age=7&m=3` (aller droit à une mission), `?q=0` (la plus belle 
     python3 -m http.server 8801                          # à la racine du site
     node outils/essai.js 4 1180 820 captures/ 1          # âge, largeur, hauteur, dossier des captures, 1 = erreurs exprès
     node outils/essai.js 7 844 390 captures/ 1           # téléphone couché
+    node outils/essai.js 9 1024 768 captures/ 1          # la série difficile (avec un joueur d'essai)
+    node verifier.js                                     # sans navigateur : recalcule coordonnées, heures et distances
+    node outils-jeux/ages.js jeu-3d-globe                # depuis la racine : la série ouverte à chaque âge (outils/ages.js)
     node outils/essai-divers.js                          # doigts, pincement, sauvegarde, pannes, mouvement réduit…
     node outils/mesure.js                                # appels de dessin, triangles, délai toucher -> image
 

@@ -439,6 +439,24 @@ export function creerMonde(toile, opt = {}) {
     Object.keys(FLEUVES).forEach(id => eteindre('fleuve-' + id));
     (liste || []).forEach(id => allumer('fleuve-' + id, [ruban(FLEUVES[id], o.large || 0.02, o.couleur || 0x7fe3ff, {})], o.bat));
   }
+  /** Le quadrillage : un trait tous les 30 degrés, l'équateur en rouge, le méridien de Greenwich en jaune. */
+  function grille() {
+    const alt = 1 + HAUT * 0.75, o = {alt, opacite: 0.5}, l = [];
+    for (let lon = -180; lon < 180; lon += 30) if (lon) l.push(ruban([[84, lon], [45, lon], [0, lon], [-45, lon], [-84, lon]], 0.006, 0xffffff, o));
+    for (const lat of [-60, -30, 30, 60]) { const p = []; for (let x = -180; x < 180; x += 3) p.push([lat, x]); l.push(ruban(p, 0.006, 0xffffff, {alt, opacite: 0.5, ferme: true})); }
+    allumer('grille', l, false); equateur(true); allumer('greenwich', [ruban([[84, 0], [45, 0], [0, 0], [-45, 0], [-84, 0]], 0.013, 0xffd23c, {alt})], false);
+  }
+  /** Les tropiques (orange) et les cercles polaires (bleu). */
+  function lignes() {
+    allumer('lignes', [[INCLINAISON, 0xffa63c], [-INCLINAISON, 0xffa63c], [90 - INCLINAISON, 0x7fe3ff], [INCLINAISON - 90, 0x7fe3ff]].map(q => { const p = []; for (let x = -180; x < 180; x += 3) p.push([q[0], x]); return ruban(p, 0.011, q[1], {alt: 1 + HAUT * 0.75, ferme: true}); }), false);
+  }
+  /** Deux routes d'une ville à l'autre : la plus courte sur la boule (vert), et celle qui serait droite sur une carte plate (orange). */
+  function routes(a, b) {
+    const plat = []; for (let i = 0; i <= 40; i++) plat.push([a[0] + (b[0] - a[0]) * i / 40, a[1] + (b[1] - a[1]) * i / 40]);
+    allumer('routes', [ruban([a, b], 0.02, 0x5bf08a, {alt: 1.05}), ruban(plat, 0.02, 0xffa63c, {alt: 1.05})], false);
+  }
+  /** L'heure du Soleil à une longitude (0 à 24) : midi en face de lui, une heure de plus tous les 15 degrés vers l'est. */
+  function heure(lon) { return (((12 + (lon - vue.lon - azimut) / 15) % 24) + 24) % 24; }
   function equateur(oui) {
     if (!oui) { eteindre('equateur'); return; }
     const pts = []; for (let l = -180; l < 180; l += 3) pts.push([0, l]);
@@ -682,7 +700,7 @@ export function creerMonde(toile, opt = {}) {
           contour, fleuves, equateur, eteindre, toutEteindre, anneau, epingle, oterEpingles, voler, poserAvion, poserAnimaux, sauter, portrait, photo,
           saison(nom) { declCible = nom === 'juin' ? INCLINAISON : nom === 'decembre' ? -INCLINAISON : 0; },
           /** Le Soleil se met tout à fait sur le côté : une moitié du globe est dans la nuit (missions du jour et de la nuit). */
-          soleil(derriere) { azCible = derriere ? 88 : AZIMUT; },
+          soleil(derriere) { azCible = typeof derriere === 'number' ? derriere : derriere ? 88 : AZIMUT; }, grille, lignes, routes, heure, get azimut() { return azimut; },
           nuages(op) { uNuages.uOpacite.value = op; },
           lever(oui) { vue.leveCible = oui ? 1 : 0; },
           get vue() { return vue; }, get ips() { return ips; }, get ratio() { return ratio; }, get simple() { return uTerre.uSimple.value; },

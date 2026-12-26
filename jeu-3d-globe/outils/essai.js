@@ -33,6 +33,8 @@ async function installer(page) {
     /* la bonne réponse, jugée sévèrement (sans la tolérance que le jeu accorde aux gros doigts) */
     function bon(c, h) {
       switch (c.g) {
+        case 'parallele': return Math.abs(h.lat - c.lat) <= 2.5;
+        case 'meridien': return ecart(h.lat, h.lon, h.lat, c.lon) <= 2.5 && Math.abs(h.lat) < 75;
         case 'terre': return terre(h.code);
         case 'mer': return !terre(h.code);
         case 'froid': return h.lat >= 68 || h.lat <= -62;
@@ -96,7 +98,7 @@ async function installer(page) {
         for (const [a, b] of [[0, 0], [0, 0.3], [0, -0.3], [0.3, 0], [-0.3, 0], [0.4, 0.4], [-0.4, 0.4], [0, 0.6], [0.6, 0], [-0.6, 0]]) { const x = v.cx + a * v.rayonPx, y = v.cy + b * v.rayonPx; if (libre(x, y)) return { x, y }; }
         return null;
       },
-      etape() { const et = etape(); return et && { type: et.type, g: et.cible && et.cible.g, vers: et.vers, texte: et.texte, aide: et.aide, bravo: et.bravo, choix: et.choix && et.choix.map(c => ({ t: c.t, ok: !!c.ok, aide: c.aide })) }; },
+      etape() { const et = etape(); return et && { type: et.type, g: et.cible && et.cible.g, vers: et.vers, heure: et.heure, lieu: et.lieu, texte: et.texte, aide: et.aide, bravo: et.bravo, choix: et.choix && et.choix.map(c => ({ t: c.t, ok: !!c.ok, aide: c.aide })) }; },
       nMissions: a => D.MISSIONS[a].length, idMissions: a => D.MISSIONS[a].map(m => m.id),
       /* l'interface tient-elle dans l'écran ? */
       verifier() {
@@ -131,7 +133,8 @@ async function installer(page) {
 
 (async () => {
   const debut = Date.now();
-  const { nav, page, doigts, soucis } = await ouvrir(L, H);
+  const { nav, page, doigts, soucis } = await ouvrir(L, H, age === 9 ? { avant: () => { if (!localStorage.getItem('joueurs-v1')) localStorage.setItem('joueurs-v1', JSON.stringify({ actif: 'essai1', liste: [{ id: 'essai1', nom: 'Essai', perso: 'chat', couleur: '#e2543b', age: '12' }] })); } } : {});
+  const lot = age === 4 ? 4 : 7;
   await accueil(page, '?q=' + (process.env.GLOBE_Q || '2'));      // la plus légère : ici le rendu est logiciel, et la mise en page n'en dépend pas
   await installer(page);
   const etat = () => page.evaluate(() => __globe.etat());
@@ -151,7 +154,7 @@ async function installer(page) {
   const tourner = async (lat, lon) => {
     for (let k = 0; k < 8; k++) {
       const c = await page.evaluate(([a, b]) => __essai.chemin(a, b), [lat, lon]);
-      if (Math.hypot(c.dx, c.dy) < c.r * 0.12) return;
+      if (Math.hypot(c.dx, c.dy) < c.r * 0.09) return;
       const d = await page.evaluate(() => __essai.depart()); if (!d) { noter('aucun endroit libre du globe où poser le doigt'); return; }
       const f = Math.min(1, c.r * 0.9 / Math.hypot(c.dx, c.dy));
       let x1 = d.x + c.dx * f, y1 = d.y + c.dy * f;
@@ -164,7 +167,7 @@ async function installer(page) {
   };
 
   await verifier('accueil'); await photo('accueil');
-  await appuyer('.age[data-age="' + age + '"]', 'accueil');
+  await appuyer('.age[data-age="' + lot + '"]', 'accueil');
   await page.waitForFunction(() => __globe.etat().ecran === 'jeu');
   const total = await page.evaluate(a => __essai.nMissions(a), age);
   let cacheMax = 0, garde = 0, dernierPas = '';
@@ -176,11 +179,12 @@ async function installer(page) {
     const ou = age + ' ans ' + nomTaille + ' mission ' + (e.iMission + 1) + ' étape ' + (e.iEtape + 1);
     if (await visible('#tampon')) {
       await pause(700); await verifier(ou + ' (tampon)'); await photo('m' + (e.iMission + 1) + '-tampon');
-      const g = await page.evaluate(a => { const s = JSON.parse(localStorage.getItem('jeu-3d-globe') || '{}'), c = JSON.parse(localStorage.getItem('cartes-album-' + a) || '{}'); return { fait: Object.keys((s.fait || {})[a] || {}).length, paquets: c.paquets || 0, lien: !document.getElementById('tPaquet').hidden, href: document.getElementById('tLien').getAttribute('href') }; }, age);
+      const g = await page.evaluate(a => { const s = JSON.parse(localStorage.getItem('jeu-3d-globe') || '{}'), c = JSON.parse(localStorage.getItem('cartes-album-' + (a === 9 ? 'essai1' : a)) || '{}'); return { fait: Object.keys((s.fait || {})[a] || {}).length, paquets: c.paquets || 0, lien: !document.getElementById('tPaquet').hidden, href: document.getElementById('tLien').getAttribute('href') }; }, age);
       garde++;
       if (g.fait !== garde) noter(ou + ' : progression gardée ' + g.fait + ' au lieu de ' + garde);
       if (g.paquets !== garde) noter(ou + ' : ' + g.paquets + ' paquets de cartes au lieu de ' + garde);
-      if (!g.lien || !/cartes\/index\.html\?age=/.test(g.href)) noter(ou + ' : lien vers le paquet absent (' + g.href + ')');
+      if (!g.lien || !(age === 9 ? /cartes\/index\.html$/ : /cartes\/index\.html\?age=/).test(g.href))      // avec un joueur, l'album est le sien : pas d'âge dans l'adresse
+        noter(ou + ' : lien vers le paquet absent (' + g.href + ')');
       console.log('  mission ' + (e.iMission + 1) + ' réussie (' + Math.round((Date.now() - debut) / 1000) + ' s)');
       await appuyer('#tSuite', ou); await pause(600); continue;
     }
@@ -222,6 +226,11 @@ async function installer(page) {
       await page.waitForFunction(() => !document.getElementById('bSuite').hidden && !document.getElementById('bulle').hidden, null, { timeout: 15000 }).catch(() => noter(ou + ' : le mois choisi ne donne rien'));
       continue;
     }
+    if (et.type === 'tourne' && et.heure != null) {      // amener la ville à la bonne heure, l'horloge sous les yeux
+      const m = await page.evaluate(() => ({ az: __globe.monde.azimut, lat: __globe.monde.vue.lat })); await tourner(m.lat, et.lieu[1] - m.az - (et.heure - 12) * 15);
+      await page.waitForFunction(() => !document.getElementById('bSuite').hidden, null, { timeout: 20000 }).catch(() => noter(ou + ' : la bonne heure n’est pas reconnue'));
+      continue;
+    }
     if (et.type === 'tourne') {
       for (let k = 0; k < 12 && !(await etat()).bloque; k++) {
         const d = await page.evaluate(() => __essai.depart());
@@ -239,7 +248,8 @@ async function installer(page) {
         await doigts.toucher(f.x, f.y); await pause(700);
         const b = (await page.evaluate(() => { const x = document.getElementById('bulle'); return x.hidden ? '' : document.getElementById('bTexte').textContent; })).replace(/[\u00a0\u202f]/g, ' ');
         if (!b) noter(ou + ' : une erreur ne dit rien');
-        else if (age === 7 && !b.includes(et.aide)) noter(ou + ' : l’erreur ne donne pas l’indice (« ' + b + ' »)');
+        else if (age === 9 && !/^Là, c’est \d+°.*, \d+°/.test(b)) noter(ou + ' : l’erreur ne dit pas les coordonnées (« ' + b + ' »)');
+        else if (age !== 4 && !b.includes(et.aide)) noter(ou + ' : l’erreur ne donne pas l’indice (« ' + b + ' »)');
         await verifier(ou + ' (erreur)'); await photo('m' + (e.iMission + 1) + 'e' + (e.iEtape + 1) + '-erreur');
         if ((await etat()).bloque) { noter(ou + ' : une mauvaise réponse a été comptée bonne'); continue; }
         await repos(); await pause(1800); await repos();          // à 4 ans, le globe se tourne tout seul vers la réponse
@@ -270,7 +280,7 @@ async function installer(page) {
     const d = await page.evaluate(() => __essai.depart()); await doigts.toucher(d.x, d.y); await pause(500);
     if (!(await visible('#bulle'))) noter('exploration libre : toucher le globe ne dit rien');
     await verifier('exploration libre'); await photo('libre');
-    const pq = await page.evaluate(a => (JSON.parse(localStorage.getItem('cartes-album-' + a) || '{}').paquets || 0), age);
+    const pq = await page.evaluate(a => (JSON.parse(localStorage.getItem('cartes-album-' + a) || '{}').paquets || 0), age === 9 ? 'essai1' : age);
     if (pq !== total) noter('fin : ' + pq + ' paquets au lieu de ' + total);
   }
   soucis.forEach(s => noter(s));

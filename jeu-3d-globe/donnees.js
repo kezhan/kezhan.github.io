@@ -316,4 +316,146 @@ const M7 = [
       'La France est à l’ouest de l’Europe, au bord de l’océan Atlantique.', 'Te voilà de retour en France. Quel voyage ! Faire le tour de la Terre, c’est parcourir environ 40 000 kilomètres.')]}
 ];
 
-export const MISSIONS = {4: M4, 7: M7};
+/* ----------------------------------------------------- la série difficile ----
+ * Le quadrillage du globe (latitude, longitude), les tropiques, l'heure et les fuseaux, les grandes distances.
+ * montre.grille : les lignes tous les 30 degrés et leurs nombres ; montre.heures : des horloges posées sur les villes, qui suivent le Soleil quand
+ * la Terre tourne (cache : l'heure est à trouver) ; montre.points : des villes marquées ; montre.routes : deux chemins. soleil : où est le Soleil, en degrés à
+ * droite du milieu de l'écran (il est midi à la longitude « milieu + soleil »).
+ * Savoirs : 360° en 24 heures, donc 15° par heure ; un degré de latitude mesure environ 111 km ; tropiques à 23,4° et cercles polaires à 66,6° ;
+ * heures officielles d'hiver : Paris UTC+1, New York UTC−5, Tokyo UTC+9, Nouvelle-Zélande UTC+13 (c'est l'été là-bas). outils : ../verifier.js recalcule tout. */
+const GR = {grille: true};
+const point = (texte, lat, lon, etiquette, aide, bravo, plus) => touche(texte, {g: 'zone', lat, lon, rayon: 7}, [lat, lon], etiquette, aide, bravo, Object.assign({montre: GR}, plus || {}));
+const PARIS = [48.86, 2.35], LOSANGELES = [34.05, -118.24];
+const M9 = [
+  {id: 'quadrillage', nom: 'Le quadrillage du globe', picto: 'grille', etapes: [
+    touche('Touche la ligne de latitude 0°.', {g: 'equateur'}, [0, 20], null,
+      'C’est l’équateur, la ligne rouge : on compte les latitudes à partir de lui, vers le nord et vers le sud.',
+      'L’équateur ! La latitude dit à quelle distance on est de lui : de 0° jusqu’à 90° au pôle Nord, et jusqu’à 90° au pôle Sud.', {montre: GR}),
+    touche('Touche la ligne de longitude 0°.', {g: 'meridien', lon: 0}, [35, 0], null,
+      'C’est le méridien de Greenwich, la ligne jaune. Il va d’un pôle à l’autre en passant par Londres, la France et l’Afrique de l’Ouest.',
+      'Le méridien de Greenwich ! Il passe par Londres. La longitude se compte à partir de lui : jusqu’à 180° vers l’est, et jusqu’à 180° vers l’ouest.', {montre: GR}),
+    quiz('Un bateau écrit : « Je suis à 30° N, 60° O ». Où est-il ?', [
+      {t: 'Au nord de l’équateur, à l’ouest de Greenwich', ok: true},
+      {t: 'Au nord de l’équateur, à l’est de Greenwich', aide: 'Le N veut bien dire nord. Mais O, c’est la première lettre de « ouest ».'},
+      {t: 'Au sud de l’équateur, à l’ouest de Greenwich', aide: 'Le O veut bien dire ouest. Mais N, c’est la première lettre de « nord ».'}],
+      'Oui ! D’abord la latitude (nord ou sud), puis la longitude (est ou ouest). Ce bateau est dans l’océan Atlantique.', {vue: [22, -50], ville: [30, -60, 'Le bateau'], montre: GR}),
+    point('Va voir ce bateau : touche le point 30° N, 60° O.', 30, -60, '30° N, 60° O', 'Trouve la ligne 30° N, puis suis-la jusqu’à la ligne 60° O.',
+      'Tu l’as trouvé ! Avec deux nombres, on peut désigner n’importe quel endroit de la Terre.')]},
+  {id: 'reperer', nom: 'Quatre villes à trouver', picto: 'boussole', etapes: [
+    point('Une ville se cache à 30° N, 30° E. Touche cet endroit.', 30, 30, 'Le Caire', 'Trouve la ligne 30° N, au-dessus de l’équateur, puis la ligne 30° E, à droite de Greenwich.',
+      'C’est Le Caire, la capitale de l’Égypte ! Elle est presque exactement à 30° N et 31° E.'),
+    point('Garde la même longitude, mais passe au sud : touche 30° S, 30° E.', -30, 30, 'Durban', 'Reste sur la ligne 30° E et descends, de l’autre côté de l’équateur.',
+      'C’est tout près de Durban, un grand port d’Afrique du Sud, au bord de l’océan Indien.'),
+    point('Remonte très haut : touche 60° N, 30° E.', 60, 30, 'Saint-Pétersbourg', 'Toujours la ligne 30° E, mais deux lignes au-dessus de l’équateur.',
+      'C’est Saint-Pétersbourg, en Russie ! En juin, si loin au nord, la nuit n’y est presque pas noire.'),
+    point('Change de continent : touche 30° N, 90° O.', 30, -90, 'La Nouvelle-Orléans', 'Pars de Greenwich et va vers l’ouest, de l’autre côté de l’océan Atlantique, jusqu’à 90° O.',
+      'C’est La Nouvelle-Orléans, aux États-Unis, la ville du jazz ! Elle est à la même latitude que Le Caire.')]},
+  {id: 'lire', nom: 'Lire les coordonnées', picto: 'capitale', etapes: [
+    quiz('Voici New York. Quelles sont ses coordonnées ?', [
+      {t: '41° N, 74° O', ok: true},
+      {t: '41° N, 74° E', aide: 'Regarde Greenwich : New York est de l’autre côté de l’Atlantique, donc à l’ouest.'},
+      {t: '74° N, 41° O', aide: 'La latitude vient en premier. À 74° N, on serait au Groenland !'}],
+      'Oui ! 41° au nord de l’équateur, et 74° à l’ouest de Greenwich.', {vue: [30, -60], montre: {grille: true, points: [[40.71, -74.01, 'New York']]}}),
+    quiz('Voici Sydney, en Australie. Quelles sont ses coordonnées ?', [
+      {t: '34° N, 151° E', aide: 'Sydney est sous l’équateur : sa latitude est sud.'},
+      {t: '34° S, 151° O', aide: 'Sydney est à l’est de Greenwich : sa longitude se compte vers l’est.'},
+      {t: '34° S, 151° E', ok: true}],
+      'Oui ! 34° au sud de l’équateur, et 151° à l’est de Greenwich.', {vue: [-22, 138], montre: {grille: true, points: [[-33.87, 151.21, 'Sydney']]}}),
+    quiz('Quelle ville est la plus proche de l’équateur ?', [
+      {t: 'Mexico, à 19° N', aide: 'Mexico est à 19° de l’équateur. Une autre ville de la liste en est plus près.'},
+      {t: 'Lima, à 12° S', ok: true},
+      {t: 'Rio de Janeiro, à 23° S', aide: 'Plus la latitude est petite, plus on est près de l’équateur. 23 n’est pas le plus petit nombre.'}],
+      'Lima, au Pérou ! Que l’on soit au nord ou au sud, c’est la plus petite latitude qui est la plus près de l’équateur.',
+      {vue: [0, -72], montre: {grille: true, points: [[19.43, -99.13, 'Mexico'], [-12.05, -77.04, 'Lima'], [-22.91, -43.17, 'Rio de Janeiro']]}})]},
+  {id: 'tropiques', nom: 'Tropiques et cercles polaires', picto: 'saisons', saisons: true, etapes: [
+    touche('En juin, à midi, le Soleil passe juste au-dessus de la tête sur une de ces lignes. Touche-la.', {g: 'parallele', lat: 23.4}, [23.4, 20], 'Tropique du Cancer',
+      'En juin, c’est la moitié nord qui penche vers le Soleil. Cherche la ligne orange au nord de l’équateur : elle traverse le Sahara.',
+      'Le tropique du Cancer, à 23° N ! Cet angle est celui dont la Terre est penchée. En décembre, c’est le tour du tropique du Capricorne, à 23° S.', {montre: {equateur: true, lignes: true}}),
+    touche('Touche le cercle polaire arctique.', {g: 'parallele', lat: 66.6}, [66.6, 20], 'Cercle polaire arctique',
+      'C’est la ligne bleue la plus proche du pôle Nord. Fais glisser le globe vers le bas.',
+      'Le cercle polaire arctique, à 67° N ! Vers le 21 juin, au nord de cette ligne, le Soleil ne se couche pas de toute la journée.', {montre: {equateur: true, lignes: true}}),
+    {type: 'saison', vers: 'decembre', texte: 'Que se passe-t-il au même endroit six mois plus tard ? Appuie sur « Décembre ».', vue: [66, 20], montre: {equateur: true, lignes: true},
+      aide: 'Le bouton « Décembre » est en bas de l’écran.',
+      bravo: 'Vers le 21 décembre, tout ce qui est au nord du cercle polaire reste dans l’ombre : c’est la nuit polaire. Et le Soleil ne se couche plus au sud du cercle polaire antarctique.'},
+    quiz('Où le Soleil peut-il passer exactement au-dessus de la tête ?', [
+      {t: 'Partout, en été', aide: 'En France, même à midi en juin, le Soleil n’est jamais tout à fait au-dessus de la tête.'},
+      {t: 'Seulement entre les deux tropiques', ok: true},
+      {t: 'Seulement aux pôles', aide: 'Aux pôles, c’est l’inverse : le Soleil reste toujours bas sur l’horizon.'}],
+      'Oui ! Entre les deux tropiques, cela arrive deux fois par an ; sur les tropiques, une seule fois. Ailleurs, jamais.', {vue: [0, 20], montre: {equateur: true, lignes: true}})]},
+  {id: 'heures', nom: 'Une heure, quinze degrés', picto: 'horloge', soleil: 40, etapes: [
+    quiz('La Terre fait un tour, 360°, en 24 heures. De combien de degrés tourne-t-elle en une heure ?', [
+      {t: '24°', aide: '24, c’est le nombre d’heures. Partage 360 en 24 parts égales.'},
+      {t: '15°', ok: true},
+      {t: '60°', aide: 'Il y a 60 minutes dans une heure, mais ici, on partage 360 en 24.'}],
+      '15° ! Car 360 ÷ 24 = 15. Deux villes séparées de 15° de longitude n’ont donc pas midi au même moment : il y a une heure entre elles.', {vue: [15, -20], montre: GR}),
+    {type: 'tourne', lieu: PARIS, heure: 12, texte: 'Fais tourner la Terre jusqu’à ce qu’il soit midi à Paris.', vue: [25, 45], montre: {grille: true, heures: [['Paris', 48.86, 2.35]]},
+      aide: 'Regarde l’horloge posée sur Paris. Vers la droite, l’heure avance ; vers la gauche, elle recule. À midi, Paris est face au Soleil.',
+      bravo: 'Midi ! C’est l’heure du Soleil : Paris est juste en face de lui. Les montres, elles, suivent l’heure officielle du pays.'},
+    quiz('Il est midi au Soleil à Greenwich. Quelle heure est-il au Caire, 30° plus à l’est ?', [
+      {t: '10 h', aide: 'La Terre tourne vers l’est : l’est voit le Soleil avant nous. Il y est donc plus tard, pas plus tôt.'},
+      {t: '13 h', aide: '30°, ce n’est pas une fois 15°, c’est deux fois.'},
+      {t: '14 h', ok: true}],
+      '14 h ! 30°, c’est 2 fois 15° : deux heures de plus. Vers l’est, on ajoute des heures.', {vue: [40, -20], soleil: 20, montre: {grille: true, heures: [['Greenwich', 51.48, 0], ['Le Caire', 30.04, 30, true]]}}),
+    quiz('Il est toujours midi à Greenwich. Quelle heure est-il à La Nouvelle-Orléans, à 90° O ?', [
+      {t: '6 h du matin', ok: true},
+      {t: '18 h', aide: 'Vers l’ouest, le Soleil n’est pas encore passé : on enlève des heures.'},
+      {t: '3 h du matin', aide: 'Compte les pas de 15° dans 90° : 15, 30, 45, 60, 75, 90.'}],
+      '6 h du matin ! 90°, c’est 6 fois 15° : six heures de moins. Là-bas, le Soleil se lève.', {vue: [40, -40], montre: {grille: true, heures: [['Greenwich', 51.48, 0], ['La Nouvelle-Orléans', 29.95, -90, true]]}}),
+    quiz('Un capitaine voit midi au Soleil. Son horloge, réglée sur Greenwich, marque 16 h. Quelle est sa longitude ?', [
+      {t: '60° O', ok: true},
+      {t: '60° E', aide: 'Il est plus tôt chez lui qu’à Greenwich : il est donc à l’ouest.'},
+      {t: '4° O', aide: '4, ce sont des heures. Chaque heure vaut 15°.'}],
+      '60° O ! Quatre heures de retard, c’est 4 × 15° vers l’ouest. Les marins trouvaient vraiment leur longitude ainsi, dès qu’ils ont eu de bonnes horloges.',
+      {vue: [40, -40], soleil: -20, ville: [30, -60, 'Le capitaine'], montre: {grille: true, heures: [['Greenwich', 51.48, 0]]}})]},
+  {id: 'fuseaux', nom: 'Les fuseaux horaires', picto: 'horloge', soleil: 40, etapes: [
+    quiz('En hiver, New York a 6 heures de retard sur Paris. Ton avion part de Paris à 10 h et vole 8 heures. Quelle heure est-il à New York quand tu arrives ?', [
+      {t: '18 h', aide: '18 h, c’est l’heure de Paris à l’arrivée. Il faut encore régler ta montre.'},
+      {t: '12 h', ok: true},
+      {t: '4 h du matin', aide: 'Tu as oublié le vol : pendant ces 8 heures, le temps passe aussi à New York.'}],
+      '12 h ! À Paris, il est 10 + 8 = 18 h. Et 6 heures de moins, cela fait midi.', {vue: [35, -35], montre: {points: [[48.86, 2.35, 'Paris'], [40.71, -74.01, 'New York']]}}),
+    quiz('En hiver, Tokyo a 8 heures d’avance sur Paris. Ton amie de Tokyo se couche à 21 h. Jusqu’à quelle heure, à Paris, peux-tu l’appeler ?', [
+      {t: '13 h', ok: true},
+      {t: '5 h du matin', aide: 'Tokyo est en avance : pour trouver l’heure de Paris, on enlève 8 heures à 21 h.'},
+      {t: '15 h', aide: 'Recompte : 21 − 8.'}],
+      '13 h ! 21 − 8 = 13. Quand tu finis de déjeuner, au Japon, c’est déjà l’heure d’aller au lit.', {vue: [40, 70], montre: {points: [[48.86, 2.35, 'Paris'], [35.68, 139.76, 'Tokyo']]}}),
+    quiz('Le 31 décembre, qui fête la nouvelle année en premier ?', [
+      {t: 'New York', aide: 'New York est à l’ouest de Paris : minuit y arrive six heures plus tard qu’à Paris.'},
+      {t: 'Paris', aide: 'Quand il est minuit à Paris, la fête est déjà finie depuis longtemps ailleurs, plus à l’est.'},
+      {t: 'La Nouvelle-Zélande', ok: true}],
+      'La Nouvelle-Zélande ! Quand il y est minuit, il est seulement midi à Paris. Les toutes premières, ce sont des îles du Pacifique, les Kiribati.', {vue: [-20, 165], montre: {pays: ['nouvellezelande']}}),
+    touche('Touche la ligne de longitude 180°, où l’on change de date.', {g: 'meridien', lon: 180}, [10, 180], 'Changement de date',
+      'C’est la ligne opposée à celle de Greenwich, de l’autre côté du globe, au milieu de l’océan Pacifique.',
+      'La ligne de changement de date ! D’un côté, c’est lundi ; de l’autre, c’est encore dimanche. La vraie ligne fait des détours pour ne pas couper un pays en deux.', {montre: GR}),
+    quiz('Dans un roman de Jules Verne, Phileas Fogg fait le tour du monde vers l’est. Il croit avoir mis 81 jours, mais à Londres, il s’en est passé 80. Pourquoi ?', [
+      {t: 'Il a mal lu le calendrier', aide: 'Non, il a bien compté : il a vu le Soleil se lever une fois de plus que les gens restés à Londres.'},
+      {t: 'En allant vers l’est, ses journées étaient plus courtes', ok: true},
+      {t: 'Son bateau a remonté le temps', aide: 'Personne ne remonte le temps ! Pense aux fuseaux : une heure à chaque pas de 15°.'}],
+      'Oui ! Tous les 15°, il avançait sa montre d’une heure. Après un tour complet, 24 fois une heure : un jour entier.', {vue: [30, 60], montre: GR})]},
+  {id: 'route', nom: 'Le plus court chemin', picto: 'voyage', etapes: [
+    quiz('Un degré de latitude mesure environ 111 kilomètres. Paris est à 49° N. À quelle distance de l’équateur est-ce, à peu près ?', [
+      {t: '500 kilomètres', aide: 'C’est trop peu : il y a 49 degrés, et chacun mesure plus de 100 kilomètres.'},
+      {t: '5 400 kilomètres', ok: true},
+      {t: '54 000 kilomètres', aide: 'Le tour entier de la Terre ne fait que 40 000 kilomètres !'}],
+      'Oui ! 49 × 111, c’est presque 50 × 110 : environ 5 400 kilomètres.', {vue: [28, 5], montre: {grille: true, points: [[48.86, 2.35, 'Paris']]}}),
+    quiz('Deux routes vont de Paris à Los Angeles. Laquelle est la plus courte ?', [
+      {t: 'La verte, qui monte vers le Groenland', ok: true},
+      {t: 'L’orange, toute droite sur une carte plate', aide: 'Une carte plate déforme la Terre, qui est une boule. Fais le trajet des yeux sur le globe !'},
+      {t: 'Elles sont égales', aide: 'Regarde bien : l’une des deux fait un détour par le sud.'}],
+      'La verte ! Sur une boule, le plus court chemin entre deux villes du nord passe plus au nord. Les avions prennent souvent cette route, longue d’environ 9 100 kilomètres.',
+      {vue: [45, -55], montre: {points: [[48.86, 2.35, 'Paris'], [34.05, -118.24, 'Los Angeles']], routes: [PARIS, LOSANGELES]}}),
+    point('Si tu creusais tout droit sous Paris, à travers la Terre, où sortirais-tu ? Touche cet endroit.', -48.86, -177.65, 'Antipode de Paris',
+      'De 49° N, passe à 49° S. Pour la longitude, fais un demi-tour : presque sur la ligne 180°.',
+      'Dans l’océan Pacifique, au sud-est de la Nouvelle-Zélande ! C’est l’antipode de Paris : même latitude, mais au sud, et un demi-tour de longitude.')]},
+  {id: 'tresor', nom: 'La carte au trésor', picto: 'tresor', etapes: [
+    point('Premier indice : pose-toi à 20° S, 46° E.', -20, 46, 'Madagascar', '20° S, c’est entre l’équateur et la ligne 30° S. 46° E, c’est à mi-chemin entre 30° E et 60° E.',
+      'Te voilà sur l’île de Madagascar ! Un perroquet t’attend avec le deuxième indice.'),
+    touche('Deuxième indice : suis le tropique du Capricorne vers l’est, jusqu’à une île géante. Touche-la.', {g: 'pays', id: 'australie'}, [-25, 134], 'Australie',
+      'De Madagascar, traverse l’océan Indien vers l’est, sans changer de latitude.', 'L’Australie ! Le tropique du Capricorne la coupe presque en deux. Un kangourou te tend le troisième indice.', {montre: {grille: true, lignes: true}}),
+    point('Troisième indice : à midi à Greenwich, il est 6 h du matin ici. Et c’est à mi-chemin entre l’équateur et le pôle Nord. Touche cet endroit.', 45, -90, '45° N, 90° O',
+      'Six heures de moins, c’est 6 × 15° vers l’ouest. Et la moitié de 90°, c’est 45°.', 'Oui, 45° N, 90° O, dans le nord des États-Unis ! Sur une pierre est gravé le dernier indice.'),
+    point('Dernier indice : le trésor est exactement de l’autre côté de la Terre. Touche cet endroit.', -45, 90, 'Le trésor',
+      'Tu étais à 45° N, 90° O. De l’autre côté, le nord devient le sud, et 180° − 90° = 90°, vers l’est.',
+      'Le trésor ! À 45° S, 90° E, au fond de l’océan Indien. Tu sais lire le globe comme un vrai capitaine.')]}
+];
+
+export const MISSIONS = {4: M4, 7: M7, 9: M9};
