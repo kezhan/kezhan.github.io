@@ -5,7 +5,9 @@ Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. U
 
 ## Les activités de la vraie vie
 - [A1](tickets/A1.md) Le dojo : karaté
+- [A6](tickets/A6.md) La culture du karaté et des autres sports
 - [A2](tickets/A2.md) Danse
+- [K17](tickets/K17.md) Grand schéma : le son et la musique, de « aigu et grave » jusqu’à la physique
 - [A3](tickets/A3.md) Le carnet du cours de musique
 - [A4](tickets/A4.md) Le labo des cristaux
 - [A5](tickets/A5.md) Des robots en briques au vrai code
