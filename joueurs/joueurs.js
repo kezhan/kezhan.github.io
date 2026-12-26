@@ -501,7 +501,25 @@
     a.href = ICI; a.className = 'qui-joue'; a.style.cssText = 'display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 16px 0 8px;border:3px solid #1d2340;border-radius:30px;background:#fff8ec;color:#1d2340;font:800 18px/1.1 "Baloo 2",system-ui,sans-serif;text-decoration:none;white-space:nowrap';
     if (j) { accorder(); var s = compte(j.id).solde; a.innerHTML = '<span style="width:38px;height:42px;display:block">' + dessin(j, 'tete') + '</span><span></span>'; a.lastChild.textContent = j.nom + ' · ' + s + (s > 1 ? ' points' : ' point'); a.setAttribute('aria-label', j.nom + ', ' + s + ' points. Changer de joueur'); }
     else { a.style.paddingLeft = '16px'; a.textContent = 'Qui joue ?'; }
+    if (j) a.addEventListener('click', function (e) { e.preventDefault(); quiJoue(); });
     lieu.appendChild(a); return a;
+  }
+  // « Qui joue ? » : tous les visages, un seul geste pour changer, sans quitter la page. Chacun retrouve aussitôt ses parties et ses points.
+  function quiJoue() {
+    if (!S || !document.body || document.getElementById('joueurs-qui')) return; var v = document.createElement('div'), r, z, a = actif(), avant = document.activeElement; v.id = 'joueurs-qui'; v.style.cssText = 'position:fixed;inset:0;z-index:2147482500';
+    function fermer() { document.removeEventListener('keydown', touche, true); v.remove(); if (avant && avant.focus) avant.focus(); } function touche(e) { if (e.key === 'Escape') { e.stopPropagation(); fermer(); } }
+    r = v.attachShadow ? v.attachShadow({ mode: 'open' }) : v;
+    r.innerHTML = '<style>.f{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(20,24,50,.72);font:800 20px/1.15 "Baloo 2",Nunito,system-ui,sans-serif;color:#1d2340}.b{box-sizing:border-box;max-width:720px;max-height:100%;overflow:auto;padding:18px 20px 20px;border-radius:28px;background:#fff8ec;border:3px solid #1d2340;text-align:center}h2{margin:0 0 12px;font-size:27px}'
+      + '.g{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:14px}button,a{font:inherit;color:inherit;cursor:pointer;min-height:48px;box-sizing:border-box;border:3px solid #1d2340;border-radius:20px;background:#fff;padding:8px 18px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.g>*{width:136px;flex-direction:column;padding:10px 6px}.g i{display:block;width:84px;height:92px;font:800 60px/92px "Baloo 2",sans-serif}svg{width:100%;height:100%}small{font-size:16px}'
+      + '.g [aria-pressed=true]{background:#ffe08a;box-shadow:0 0 0 4px #f2a52b}.p{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}button:focus-visible,a:focus-visible{outline:4px solid #f2a52b;outline-offset:2px}@media(max-height:430px){.b{padding:10px 14px}h2{font-size:21px;margin-bottom:6px}.g{margin-bottom:8px}.g i{width:52px;height:56px;line-height:56px;font-size:40px}}@media(max-width:420px){.g>*{width:calc(50% - 6px)}}</style>'
+      + '<div class="f"><div class="b" role="dialog" aria-modal="true" aria-labelledby="h"><h2 id="h">Qui joue ?</h2><div class="g"></div><div class="p"><a></a><button type="button" class="non">Fermer</button></div></div></div>';
+    z = r.querySelector('.g'); tout().liste.forEach(function (j) {
+      var b = document.createElement('button'), s = compte(j.id).solde; b.type = 'button'; b.setAttribute('aria-pressed', String(!!a && a.id === j.id)); b.innerHTML = '<i>' + dessin(j, 'tete') + '</i><span></span><small></small>'; b.children[1].textContent = j.nom; b.children[2].textContent = s + (s > 1 ? ' points' : ' point');
+      b.onclick = function () { if (a && a.id === j.id) { fermer(); return; } if (choisir(j.id)) location.reload(); }; z.appendChild(b);
+    });
+    if (tout().liste.length < 8) { var n = document.createElement('a'); n.href = ICI + '?nouveau=1' + (/^jeu-/.test(JEU || '') ? '&jeu=' + JEU : ''); n.innerHTML = '<i>+</i><span>Nouveau</span>'; z.appendChild(n); }
+    var m = r.querySelector('.p a'); m.href = ICI; m.textContent = a ? 'Le personnage de ' + a.nom : 'Mon personnage'; r.querySelector('.non').onclick = fermer; r.querySelector('.f').onclick = function (e) { if (e.target === this) fermer(); };
+    document.addEventListener('keydown', touche, true); document.body.appendChild(v); (r.querySelector('[aria-pressed=true]') || r.querySelector('button')).focus();
   }
 
   /* ---------- l'âge : on entre dans son niveau sans le choisir ----------
@@ -555,7 +573,8 @@
   function changer(b, agir) { window.addEventListener('load', function () {
     var racine = document.createElement('div');
     racine.style.cssText = 'position:fixed;z-index:2147480000;width:max-content;height:44px'; racine.hidden = true; racine.id = 'joueurs-serie'; b.type = 'button'; b.onclick = agir;
-    var o = racine.attachShadow ? racine.attachShadow({ mode: 'open' }) : racine; o.innerHTML = '<style>button{height:44px;padding:0 16px;border:3px solid #1d2340;border-radius:24px;background:#fff8ec;color:#1d2340;font:800 17px/1 "Baloo 2",system-ui,sans-serif;cursor:pointer}button:focus-visible{outline:4px solid #f2a52b}:host([hidden]){display:none}</style>'; o.appendChild(b);
+    var o = racine.attachShadow ? racine.attachShadow({ mode: 'open' }) : racine; o.innerHTML = '<style>:host{display:flex;gap:8px}i{display:block;width:32px;height:36px}svg{width:100%;height:100%}.moi{display:inline-flex;align-items:center;gap:6px;padding:0 14px 0 6px;max-width:170px}.moi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}button{height:44px;padding:0 16px;border:3px solid #1d2340;border-radius:24px;background:#fff8ec;color:#1d2340;font:800 17px/1 "Baloo 2",system-ui,sans-serif;cursor:pointer}button:focus-visible{outline:4px solid #f2a52b}:host([hidden]){display:none}</style>'; o.appendChild(b);
+    var qui = document.createElement('button'), moi = actif(); if (moi) { qui.type = 'button'; qui.className = 'moi'; qui.innerHTML = '<i>' + dessin(moi, 'tete') + '</i><span></span>'; qui.lastChild.textContent = moi.nom; qui.setAttribute('aria-label', moi.nom + '. Changer de joueur'); qui.onclick = quiJoue; o.insertBefore(qui, b); }
     function visible(e) { var r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, h = r.width && x > 0 && y > 0 && x < innerWidth && y < innerHeight && document.elementFromPoint(x, y); return !!h && (e.contains(h) || h.contains(e) && !/position:\s*fixed/.test(h.style.cssText)); }
     function libre(x, y, l) {      // rien à toucher ni à lire sous ce rectangle
       for (var i = 0; i <= 6; i++) for (var k = 0; k <= 2; k++) { var e = document.elementFromPoint(x + l * i / 6, y + 22 * k); if (e && e !== racine && (e.closest('button,a,input,select,label,[role=button],h1,h2,h3,p,li') || [].some.call(e.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); }))) return false; } return true;
@@ -565,7 +584,7 @@
       var e = [].filter.call(document.querySelectorAll(ENTREES + '[data-entree]'), visible)[0], q0 = e && e.getBoundingClientRect(), la = e ? [q0.left, q0.top, q0.width, q0.height, innerWidth, innerHeight, b.textContent].map(function (v) { return typeof v === 'number' ? Math.round(v / 4) : v; }).join() : '';
       if (e && la === ou) return; ou = la;      // rien n'a bougé : on n'y touche pas, un doigt est peut-être dessus
       racine.hidden = true; if (!e || !document.body) return; if (!racine.parentNode) document.body.appendChild(racine); racine.hidden = false;
-      var l = b.offsetWidth || 140, w = innerWidth, h = innerHeight, r = e.getBoundingClientRect(), m = r.left + r.width / 2 - l / 2; racine.style.visibility = 'hidden';
+      var l = racine.offsetWidth || 140, w = innerWidth, h = innerHeight, r = e.getBoundingClientRect(), m = r.left + r.width / 2 - l / 2; racine.style.visibility = 'hidden';
       var c = [[m, r.bottom + 8], [w - l - 10, h - 54], [10, h - 54], [m, h - 54], [m, r.top - 52], [w - l - 10, 74], [10, 74], [r.right + 8, r.top + r.height / 2 - 22], [r.left - l - 8, r.top + r.height / 2 - 22]].filter(function (q) { return q[0] >= 4 && q[1] >= 4 && q[0] + l <= w - 4 && q[1] + 44 <= h - 4 && libre(q[0], q[1], l); })[0];
       if (!c) { racine.hidden = true; ou = null; return; } racine.style.left = Math.round(c[0]) + 'px'; racine.style.top = Math.round(c[1]) + 'px'; racine.style.visibility = '';
     }
@@ -580,14 +599,20 @@
 
   if (S && /\/jeux\/(?:[\w-]+\.html)?$/.test(location.pathname)) document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href*="jeu-"]'); if (a) a.href = adresse(a.href); }, true);
   if (S && JEU) entrees();
+  // un jeu sans porte d'entrée (le dojo, le cahier…) : le visage du joueur se pose à côté du bouton « Jeux »
+  if (S && JEU && actif()) window.addEventListener('load', function () { setTimeout(function () {
+    var r = document.getElementById('retour'), j = actif(), b; if (!r || !j || document.querySelector('[data-entree]')) return;
+    b = document.createElement('button'); b.type = 'button'; b.id = 'qui-joue'; b.setAttribute('aria-label', j.nom + '. Changer de joueur'); b.style.cssText = 'flex:none;box-sizing:border-box;width:48px;height:48px;min-width:48px;min-height:48px;padding:3px;border:3px solid #1d2340;border-radius:50%;background:#fff8ec;display:inline-flex;align-items:center;justify-content:center;cursor:pointer';
+    b.innerHTML = dessin(j, 'tete').replace('<svg', '<svg style="width:34px;height:36px;display:block;fill:revert;stroke:revert"'); b.onclick = quiJoue; r.parentNode.insertBefore(b, r.nextSibling);
+  }, 1700); });
   if (S && JEU && actif()) { var suite = lire('jeux-derniers', []); ecrire('jeux-derniers', [JEU].concat((Array.isArray(suite) ? suite : []).filter(function (x) { return x !== JEU; })).slice(0, 9)); }      // d'où qu'on vienne (île, liste, page des joueurs), le sommaire sait où reprendre
   if (S) {
     var reste = lire(TRANSIT, null); if (reste && reste.vers && un(reste.vers)) deplacer(reste);
-    var jourCopie = new Date().toDateString(); if (tout().liste.length && S.getItem('joueurs-copie') !== jourCopie) { copierTout(); ecrire('joueurs-copie', jourCopie); }     // le cookie repart pour 400 jours
+    var jourCopie = new Date().toDateString(); if (tout().liste.length && S.getItem('joueurs-copie') !== jourCopie) { copierTout(); ecrire('joueurs-copie', jourCopie); if (window.indexedDB) window.addEventListener('load', function () { var s = document.createElement('script'); s.src = ICI + 'sauvegarde.js'; s.onload = function () { Sauvegarde.noter('jour').catch(function () { /* pas de base : le fichier des parents reste */ }); }; document.head.appendChild(s); }); }     // le cookie repart pour 400 jours
     window.addEventListener('storage', function (e) { if (e.key === CLE && JEU && tout().actif !== actifIci) location.reload(); });
   }
   var MOI = { possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
-    compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, signature: signature, pastille: pastille, mission: mission, annoncer: annoncer, palier: palier, SEUIL: SEUIL, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
+    compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, signature: signature, pastille: pastille, quiJoue: quiJoue, mission: mission, annoncer: annoncer, palier: palier, SEUIL: SEUIL, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
     debuter: debuter, difficulte: difficulte, resultat: resultat, avance: avance, force: force, situer: situer, valeur: valeur, faute: faute, crans: function (id) { var j = un(id); return j ? crans(j) : null; },
     courant: courant, points: points, recompenser: recompenser, parJeu: parJeu, album: album, gardee: gardee, partieDe: partieDe, age: function (j) { return +j.age; }, tranche: palier, noterPaquets: function (a, n) { points(20 * n); } };
   // un seul système de joueurs : un vieux cartes/paquet.js qui voudrait poser le sien à la place est ignoré

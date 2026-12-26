@@ -193,26 +193,30 @@
   $('supprimer').onclick = function () { var j = J.un(choisi); if (sur !== choisi) { sur = choisi; this.textContent = 'Supprimer ' + j.nom + ', ses points et ses parties : toucher encore pour confirmer'; return; } J.supprimer(choisi); choisi = (J.actif() || J.liste()[0] || { id: '' }).id; montrer(); message(j.nom + ' est supprimé de cet appareil.'); };
 
   /* ---------- la sauvegarde ---------- */
-  var gardee = J.gardee;
-  function toutes() { var l = []; for (var i = 0; i < localStorage.length; i++) if (gardee(localStorage.key(i))) l.push(localStorage.key(i)); return l; }
-  $('duree').textContent = 'Les joueurs, les points et les parties restent dans ce navigateur, sans date de fin. Les personnages et leur solde sont aussi copiés dans un cookie de 400 jours, renouvelé à chaque visite. Certains navigateurs, dont Safari sur iPhone et iPad, peuvent tout effacer après une semaine sans visite : téléchargez alors une sauvegarde de temps en temps. Elle sert aussi à passer sur une autre tablette.';
-  $('sauver').onclick = function () { var d = {}; toutes().forEach(function (k) { d[k] = localStorage.getItem(k); }); telecharger('sauvegarde-jeux-' + new Date().toISOString().slice(0, 10) + '.json', 'application/json', JSON.stringify({ sorte: 'joueurs-sauvegarde', version: 1, date: new Date().toISOString(), donnees: d })); message('La sauvegarde est téléchargée.'); };
+  var V = window.Sauvegarde, EXPORT = 'joueurs-exporte';
+  $('duree').textContent = 'Tout est dans un seul fichier : les joueurs, les points et leur historique, les missions, les vœux, et les parties de tous les jeux. Gardez-le ailleurs (courriel, nuage, ordinateur) : certains navigateurs, dont Safari sur iPhone et iPad, peuvent tout effacer après une semaine sans visite. Il sert aussi à passer sur une autre tablette.';
+  function nomFichier(date) { return 'sauvegarde-jeux-' + new Date(date).toISOString().slice(0, 10) + '.json'; }
+  function exporte() { var t = +localStorage.getItem(EXPORT), n = Math.floor((Date.now() - t) / 864e5); $('exporte').textContent = !t ? 'Aucun fichier exporté pour l’instant depuis cet appareil.' : 'Dernier fichier exporté : ' + (n < 1 ? 'aujourd’hui.' : 'il y a ' + n + (n > 1 ? ' jours.' : ' jour.') + (n > 30 ? ' Il est temps d’en refaire un.' : '')); }
+  function fait() { try { localStorage.setItem(EXPORT, Date.now()); } catch (e) { /* mémoire pleine */ } exporte(); }
+  $('sauver').onclick = function () { var p = V.paquet(); telecharger(nomFichier(p.date), 'application/json', JSON.stringify(p)); fait(); message('La sauvegarde est téléchargée.'); };
+  function fichier() { var p = V.paquet(); return new File([JSON.stringify(p)], nomFichier(p.date), { type: 'application/json' }); }
+  try { $('envoyer').hidden = !(navigator.canShare && navigator.canShare({ files: [new File(['{}'], 'a.json', { type: 'application/json' })] })); } catch (e) { /* pas de partage de fichiers */ }
+  $('envoyer').onclick = function () { navigator.share({ files: [fichier()], title: 'Sauvegarde des jeux' }).then(fait, function () { /* annulé */ }); };
+  function proposer(p) {      // demande avant de remplacer
+    $('message').textContent = 'Reprendre la sauvegarde du ' + quand(p.date) + ' (' + p.noms.join(', ') + ') ? Les joueurs et les parties de cet appareil seront remplacés. '; $('message').hidden = false;
+    $('message').appendChild(bouton('Remplacer', function () { V.reprendre(p).then(function (ok) { if (!ok) { message('Pas assez de place : rien n’a été changé.'); return; } J.copierTout(); choisi = ''; entrer(); copies(); message('La sauvegarde est reprise.'); }); }));
+    $('message').appendChild(document.createTextNode(' ')); $('message').appendChild(bouton('Ne rien changer', function () { message(''); })); $('message').scrollIntoView({ block: 'nearest' });
+  }
   $('reprendre').onclick = function () { $('fichier').value = ''; $('fichier').click(); };
   $('fichier').onchange = function () {
     var f = this.files[0]; if (!f) return; var r = new FileReader(); r.onerror = function () { message('Ce fichier ne se lit pas.'); };
-    r.onload = function () {
-      var d = null, liste = null; try { d = JSON.parse(r.result); liste = JSON.parse(d.donnees['joueurs-v1']).liste; } catch (e) { /* mauvais fichier */ }
-      if (!d || d.sorte !== 'joueurs-sauvegarde' || !Array.isArray(liste) || !liste.length) { message('Ce fichier n’est pas une sauvegarde des jeux.'); return; }
-      $('message').textContent = 'Reprendre la sauvegarde du ' + new Date(d.date).toLocaleDateString('fr-FR') + ' (' + liste.map(function (j) { return j.nom; }).join(', ') + ') ? Les joueurs et les parties de cet appareil seront remplacés. '; $('message').hidden = false;
-      $('message').appendChild(bouton('Remplacer', function () {
-        var avant = {}; toutes().forEach(function (k) { avant[k] = localStorage.getItem(k); localStorage.removeItem(k); });
-        try { Object.keys(d.donnees).forEach(function (k) { if (gardee(k) && typeof d.donnees[k] === 'string') localStorage.setItem(k, d.donnees[k]); }); }
-        catch (e) { toutes().forEach(function (k) { localStorage.removeItem(k); }); Object.keys(avant).forEach(function (k) { localStorage.setItem(k, avant[k]); }); message('Pas assez de place : rien n’a été changé.'); return; }
-        J.copierTout(); choisi = ''; entrer(); message('La sauvegarde est reprise.');
-      })); $('message').appendChild(document.createTextNode(' ')); $('message').appendChild(bouton('Ne rien changer', function () { message(''); }));
-      $('message').scrollIntoView({ block: 'nearest' });
-    };
-    r.readAsText(f);
+    r.onload = function () { var p = V.lire(r.result); if (p) proposer(p); else message('Ce fichier n’est pas une sauvegarde des jeux.'); }; r.readAsText(f);
   };
+  function solde(d, i) { try { var id = JSON.parse(d['joueurs-v1']).liste[i].id, c = JSON.parse(d['joueurs-compte-' + id]), r = c.report || {}; return c.lignes.reduce(function (s, x) { return s + (+x.p || 0); }, (r.jeu || 0) + (r.plus || 0) - (r.moins || 0) - (r.faute || 0)); } catch (e) { return 0; } }
+  function copies() { V.historique().then(function (l) { var z = $('copies'); z.textContent = ''; $('passe').hidden = !l.length; l.forEach(function (x) {
+    var r = creer('tr'), c = creer('td'), p = V.lire(x); if (!p) return; r.appendChild(creer('td', quand(x.date) + (x.quoi === 'jour' ? '' : ' (avant une reprise)'))); r.appendChild(creer('td', p.noms.map(function (n, i) { return n + ' : ' + pts(solde(x.donnees, i)); }).join(', ')));
+    c.appendChild(bouton('Revenir à ce jour', function () { proposer(p); })); c.appendChild(document.createTextNode(' ')); c.appendChild(bouton('Télécharger', function () { telecharger(nomFichier(x.date), 'application/json', JSON.stringify({ sorte: x.sorte, version: 2, date: x.date, donnees: x.donnees })); })); r.appendChild(c); z.appendChild(r);
+  }); }, function () { $('passe').hidden = true; }); }
+  exporte(); copies();
   J.retrouver(); porte();
 })();

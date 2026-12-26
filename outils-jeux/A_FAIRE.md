@@ -3,6 +3,10 @@
 Le sommaire seulement : une ligne par ticket, dans l’ordre. Prendre le premier, ouvrir son fichier (`tickets/K5.md`) et lui seul. Fini : vérifier, publier, ajouter une ligne à la fin de `tickets/FAIT.md`, effacer le fichier et sa ligne ici.
 Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. Une demande de l’auteur passe devant. Règles : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
+## D’urgence (demandé le 26 décembre)
+- [R1](tickets/R1.md) Ranger tous les jeux : une seule carte, sans mélange
+- [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours
+
 ## Les activités de la vraie vie
 - [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (demandé le 26 décembre, prioritaire)
 - [A6](tickets/A6.md) La culture du karaté et des autres sports

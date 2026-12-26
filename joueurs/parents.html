@@ -94,13 +94,16 @@
     <div class="rang"><button type="button" id="vBouton"></button><a class="bouton" href="../videos/">Voir toutes les vidéos</a></div>
   </section>
   <section class="carte" style="margin-top:18px">
-    <h2>Garder les parties pour longtemps</h2>
+    <h2>Sauvegarder et retrouver</h2>
     <p id="duree"></p>
-    <div class="rang"><button type="button" id="sauver">Télécharger la sauvegarde</button><button type="button" id="reprendre">Reprendre une sauvegarde</button><input type="file" id="fichier" accept="application/json,.json" hidden></div>
+    <div class="rang"><button type="button" id="sauver" class="fort">Exporter tout</button><button type="button" id="envoyer" hidden>Envoyer…</button><button type="button" id="reprendre">Importer un fichier</button><input type="file" id="fichier" accept="application/json,.json" hidden></div>
+    <p class="note" id="exporte"></p>
+    <div id="passe" hidden><h3>Les copies automatiques</h3><p class="note">Une par jour de jeu. On peut revenir à l’une d’elles ; l’état d’aujourd’hui est rangé juste avant, rien n’est perdu.</p><div class="tableau"><table><tbody id="copies"></tbody></table></div></div>
   </section>
 </div>
 </main>
 <script src="../ile-des-jeux/jeux.js"></script>
+<script src="sauvegarde.js"></script>
 <script src="parents.js"></script>
 <script>
 (function () {

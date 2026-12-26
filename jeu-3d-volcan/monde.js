@@ -119,7 +119,8 @@ function eau(coupee) {
 }
 const LAVE_V = `varying vec2 vUv; varying vec3 vP;
 #include <clipping_planes_pars_vertex>
-void main(){ vUv = uv; vP = position; vec4 mvPosition = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mvPosition;
+void main(){ vUv = vec2(uv.x, 1. - uv.y);      // dans le modèle, v va de la mer au cratère : on le retourne, la lave descend (et monte dans la cheminée)
+  vP = position; vec4 mvPosition = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mvPosition;
 #include <clipping_planes_vertex>
 }`;
 const LAVE_F = `uniform float t, niveau, froid, vit, force, parPos, uni; uniform vec2 ech; varying vec2 vUv; varying vec3 vP;
@@ -574,7 +575,7 @@ function sousPoint(x, y) {
   for (const h of rayon.intersectObjects(cibles, false)) {
     const o = h.object;
     if (o.userData.clip && plan.constant < 20 && h.point.z > plan.constant + .02) continue;
-    if (o.userData.nom === 'coulee' && h.uv && h.uv.y > o.material.uniforms.niveau.value) continue;
+    if (o.userData.nom === 'coulee' && h.uv && 1 - h.uv.y > o.material.uniforms.niveau.value) continue;
     if (o.userData.nom === 'cheminee' && !o.userData.proxy && h.uv && h.uv.y > E.niveau) continue;
     if (o.userData.proxy) { if (premier && premier.h.distance < h.distance - 1.3) continue; return { noms: nomsDe(h), h }; }   // une grosse cible voulue passe devant, sauf si elle est cachée
     if (!premier) premier = { noms: nomsDe(h), h };

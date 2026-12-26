@@ -88,5 +88,5 @@
   document.addEventListener('scene3d', function () { if ($('formulaire').hidden) montrer(); else peindre(); });
   $('sans').hidden = !demande || demande === 'cartes'; $('sans').onclick = function () { try { sessionStorage.setItem('joueurs-sans', '1'); } catch (e) { /* pas de session */ } location.href = '../' + demande + '/'; };
   var n = J.retrouver(); if (n) message(n > 1 ? 'Les joueurs ont été retrouvés avec leurs points.' : 'Le joueur a été retrouvé avec ses points.');
-  J.copierTout(); montrer(); dit = 'Touche ton personnage pour jouer.'; if (!J.liste().length) ouvrir(null);
+  J.copierTout(); montrer(); dit = 'Touche ton personnage pour jouer.'; if (!J.liste().length || /[?&]nouveau=1/.test(location.search) && J.liste().length < 8) ouvrir(null);
 })();

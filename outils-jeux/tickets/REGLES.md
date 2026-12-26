@@ -26,3 +26,6 @@ Une série difficile, c'est : 8 à 11 missions pour les 9-12 ans, un niveau qui 
 Séries difficiles déjà faites : horloge, grammaire, hasard, lecture, solfège, échecs, formes, carte au trésor, engrenages, planètes, circuits, ponts, lumière, matière, météo, microscope, santé, cuisine, métiers, potager, corps humain, aéroport, métro, moulin à mots, ferme, poste, route, internet, histoires, pixel, gardiens, forêt, olympiades, maison, émotions, pompiers, rythmes, mélodies, studio, couleurs, artistes, dessin, ludothèque, cubes, globe, fusée, corps, volcan, océan, dinosaures, Égypte, château, chantier.
 
 Académia : la réponse est l’attaque, l’enfant la fabrique (`academia/js/question_gestes.js`).
+
+## Où l'on va
+À terme, ce site devient une application qui réunit tout pour l'enfant et ses parents : apprendre, jouer, gagner des points en aidant dans la vraie vie, les dépenser, garder l'historique. Plusieurs enfants sur le même appareil : on change de joueur d'un geste, partout. Tout s'exporte et s'importe dans un seul fichier (`joueurs/sauvegarde.js`) : une nouvelle clé de mémoire y est prise d'office.

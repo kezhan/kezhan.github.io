@@ -47,6 +47,13 @@ function texte(t, quoi) { ok(typeof t === 'string' && t.trim().length > 1 && !/u
   ok(regle(0, 0) === 300 * 4, 'pression'); ok(nb(bonne(M[0].pas[1])) === 300, 'bulle'); M[1].pas[0].durees.forEach(function (d) { ok(q(1, d) * d === 6000, 'vitesse de la lave à ' + d); }); ok(regle(1, 1) * 200 === 3000, 'village');
   M[2].pas[0].durees.forEach(function (d) { ok(q(2, d) === d / 3 && d % 3 === 0 && Math.abs(q(2, d) * 1000 / d - 340) < 10, 'son à ' + d); }); ok(regle(2, 1) * 60 === 150, 'cendres'); ok(regle(3, 0) === 15 + 30 + 30 + 30 + 30, 'mine'); ok(nb(bonne(M[3].pas[1])) === 35 / 100 * 10, 'croûte à l’échelle');
   ok(regle(4, 0) * 25 === 2000, 'plaques'); ok(nb(bonne(M[4].pas[1])) === 5 * 1000 / 1000, 'Himalaya'); M[5].pas[0].durees.forEach(function (d) { ok(q(5, d) === 8 * d && Math.abs(1 / (1 / 3.4 - 1 / 5.9) - 8) < .1, 'ondes à ' + d); }); ok(nb(bonne(M[5].pas[1])) === Math.pow(30, 2), 'magnitude'); ok(regle(5, 2) === 350 / 700 * 60, 'tsunami');
+  // ---- la lave descend : dans le modèle, v grandit de la mer vers le cratère ; monde.js le retourne, et le dessin avance avec le temps vers les v croissants
+  (function () {
+    var b = fs.readFileSync(path.join(__dirname, 'modeles/ile.glb')), n = b.readUInt32LE(12), g = JSON.parse(b.slice(20, 20 + n).toString()), d = b.slice(28 + n);
+    function val(i, k, c) { var a = g.accessors[i], w = g.bufferViews[a.bufferView], t = { 5126: 4, 5123: 2, 5122: 2 }[a.componentType], l = { VEC2: 2, VEC3: 3 }[a.type], o = (w.byteOffset || 0) + (a.byteOffset || 0) + k * (w.byteStride || l * t) + c * t; return a.componentType === 5126 ? d.readFloatLE(o) : a.componentType === 5123 ? d.readUInt16LE(o) / 65535 : d.readInt16LE(o) / 32767; }
+    [1, 2, 3, 4].forEach(function (k) { var p = g.meshes[g.nodes.filter(function (x) { return x.name === 'coulee' + k; })[0].mesh].primitives[0].attributes, haut = [-9, 0], bas = [9, 0]; for (var i = 0; i < g.accessors[p.POSITION].count; i++) { var y = val(p.POSITION, i, 1), v = val(p.TEXCOORD_0, i, 1); if (y > haut[0]) haut = [y, v]; if (y < bas[0]) bas = [y, v]; } ok(haut[1] > 0.9 && bas[1] < 0.1, 'coulée ' + k + ' : v au cratère ' + haut[1] + ', à la mer ' + bas[1]); });
+    ok(/vUv = vec2\(uv\.x, 1\. - uv\.y\)/.test(monde) && /p\.y -= t \* vit/.test(monde) && /vUv\.y > niveau/.test(monde), 'la lave doit descendre du cratère vers la mer');
+  })();
   ok(!/4 ans|7 ans/.test(lire('donnees9.js')), 'aucun âge affiché');
   console.log(faits + ' contrôles, ' + (rates ? rates + ' échec(s)' : 'tout est bon')); process.exit(rates ? 1 : 0);
 })();
