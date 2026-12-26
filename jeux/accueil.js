@@ -45,6 +45,8 @@
 
   /* ---------- les îles ---------- */
   M.ilots.forEach(function (x) { var li = el('li'), b = el('button'); b.type = 'button'; b.dataset.ile = x.id; b.appendChild(image('monde/ilot-' + x.id + '.webp', 640, 480, true)); b.appendChild(el('b', '', x.nom)); b.addEventListener('click', function () { aller('#ile-' + x.id); }); li.appendChild(b); $('#ilots').appendChild(li); });
+  // au-dessus des îles, le ciel qui les relie toutes
+  (function () { var li = el('li', 'ciel'), a = el('a'); a.href = '../univers/'; a.appendChild(image('monde/ilot-univers.webp', 640, 480, true)); a.appendChild(el('b', '', 'L’univers')); li.appendChild(a); $('#ilots').appendChild(li); })();
   function ouvrirIle(x) {
     var z = $('#ilotJeux'), v = derniers(), neuf = x.jeux.filter(function (d) { return v.indexOf(d) < 0; })[0]; $('#ilotNom').textContent = x.nom; $('#ilot').style.setProperty('--c', x.couleur); $('#ilotVue').src = 'monde/ilot-' + x.id + '.webp'; z.textContent = '';
     x.jeux.forEach(function (d) { var li = el('li'), a = suivre(el('a', d === neuf ? 'ici' : ''), d); a.dataset.jeu = d; a.appendChild(image(maquette(d), 300, 260, true)); if (d === neuf) a.appendChild(el('em', '', v.length ? 'À découvrir' : 'Pour commencer')); a.appendChild(el('b', '', jeu[d].titre)); a.appendChild(el('span', '', jeu[d].texte)); li.appendChild(a); ecoute(li, jeu[d].titre, jeu[d].texte); z.appendChild(li); });

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’univers des savoirs</title>
+<meta name="description" content="Un ciel où tout ce qu’on apprend est relié : les jeux, les idées, les cartes et les gens qui les ont trouvées. On y voyage d’étoile en étoile, jusque sur les épaules des géants.">
+<meta name="theme-color" content="#0a0c22">
+<script src="../joueurs/joueurs.js"></script>
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ciel.css?v=1">
+</head>
+<body>
+<canvas id="ciel" aria-label="Le réseau des savoirs. Glisse pour tourner, pince pour approcher, touche une étoile."></canvas>
+<header>
+  <a class="rond" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></a>
+  <nav aria-label="Vues"><button type="button" data-vue="tout" aria-pressed="true">L’univers</button><button type="button" data-vue="geants" aria-pressed="false">Les géants</button><button type="button" id="voyager" aria-expanded="false">Voyager</button></nav>
+</header>
+<p id="compte"></p>
+<section id="menu" hidden aria-label="Choisir un voyage"></section>
+<section id="fiche" hidden aria-live="polite"></section>
+<p id="devise"></p>
+<script src="../joueurs/liens.js"></script>
+<script src="../jeu-notions/notions.js"></script>
+<script src="../jeu-notions/multiplication.js"></script>
+<script src="../jeu-notions/physique.js"></script>
+<script src="../cartes/cartes.js?v=e1"></script>
+<script src="../cartes/evolutions.js?v=e1"></script>
+<script src="geants.js?v=1"></script>
+<script src="reseau.js?v=1"></script>
+<script src="ciel.js?v=1"></script>
+</body>
+</html>

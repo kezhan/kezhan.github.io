@@ -50,3 +50,8 @@ nav > *, .retour { display: inline-flex; align-items: center; gap: 8px; min-heig
 @media (max-width: 859px) { nav .large { display: none; } }
 /* tablette tenue debout : trois îles, deux îles, trois, deux */
 @media (min-width: 700px) and (max-width: 859px) and (min-height: 800px) { #ilots { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; margin-top: -10px; } #heros { margin-bottom: 0; } #ilots li { grid-column: span 2; } #ilots li:nth-child(5n+4) { grid-column: 2 / span 2; } #ilots b { font-size: 21px; } #monde { align-content: space-evenly; } }
+/* l'univers des savoirs : un bout de nuit étoilée au milieu du bleu */
+#monde header nav a.univers { color: #fff; background: radial-gradient(circle at 18% 30%, #ffd45c 0 2px, transparent 3px), radial-gradient(circle at 80% 24%, #7fd0ff 0 2px, transparent 3px), radial-gradient(circle at 70% 78%, #ff9fe0 0 2px, transparent 3px), linear-gradient(120deg, #141544, #3a2f8a); }
+#ilots li.ciel a { position: relative; display: flex; flex-direction: column; align-items: center; color: inherit; text-decoration: none; } #ilots li.ciel img { width: 100%; height: auto; }
+@media (min-width: 860px) and (min-height: 640px) { #ilots li.ciel { display: none; } }
+@media (max-width: 859px), (max-height: 639px) { #ilots li.ciel { grid-column: 1 / -1; width: min(48%, 260px); justify-self: center; } }

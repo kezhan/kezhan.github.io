@@ -287,3 +287,13 @@ body.imprimer main { display: block; }
 .carte footer .pas { margin-left: 1.5cqw; color: var(--or); letter-spacing: .2cqw; }
 @media (max-width: 480px) { .barre nav svg { display: none; } .barre nav a { min-width: 0; font-size: 14px; } body[data-age="4"] .barre nav svg { display: block; } }
 @media (min-width: 761px) and (max-width: 1100px) { .barre { gap: 8px; } .barre nav { gap: 4px; } .barre nav a { padding: 0 9px; font-size: 17.500px; gap: 4px; } .barre nav a[aria-current] svg { margin-left: -2px; } }
+/* derrière la carte : les jeux, les gens, le chemin */
+.fiche .savoir { max-height: calc(100vh - 32px); overflow: auto; }
+.dos h3 { margin: 14px 0 6px; font-size: 18px; line-height: 1.1; }
+.dos .ou-jouer { display: flex; gap: 8px; } .dos .ou-jouer a { flex: 1; max-width: 190px; border-radius: 14px; overflow: hidden; background: #fff; color: inherit; text-decoration: none; font-size: 16px; font-weight: 700; line-height: 1.1; display: flex; flex-direction: column; }
+.dos .ou-jouer img { width: 100%; height: 70px; object-fit: cover; display: block; } .dos .ou-jouer span { padding: 6px 8px 8px; }
+.dos .ciel { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 14px; border-radius: 18px; background: linear-gradient(120deg, #141544, #2a3270); color: #fff; text-decoration: none; font-size: 16px; line-height: 1.2; }
+.dos .ciel b { color: #ffd45c; white-space: nowrap; } .dos .tetes { display: flex; flex: none; } .dos .tetes img { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #ffd9a0; margin-left: -14px; } .dos .tetes img:first-child { margin-left: 0; }
+@media (max-width: 760px) and (orientation: portrait) { .fiche { justify-content: flex-start; } .fiche .savoir { max-height: none; overflow: visible; } .fiche .grande { width: min(70vw, 42vh); } }
+@media (max-height: 460px) and (orientation: landscape) { .fiche .savoir { max-height: calc(100vh - 16px); } .fiche { padding: 8px 16px; } }
+.don .scene { display: flex; justify-content: center; } .don .scene .carte { width: min(66vw, 52vh * 5 / 7); flex: none; } .don .titre { max-width: 640px; text-align: center; }

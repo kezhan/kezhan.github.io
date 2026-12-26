@@ -80,3 +80,4 @@ Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
 - Changer de joueur d'un geste, au sommaire et dans chaque jeu (`Joueurs.quiJoue`) ; tout exporter, importer, copies automatiques (`joueurs/sauvegarde.js`) ; la lave du volcan descend enfin vers la mer
 - R1, première partie : la carte de tous les jeux et son contrôle, l'Île aux Mots rendue aux langues et au joueur choisi, images sans âge
 - E4, première partie : les cartes évoluent (savoirs, pouvoirs, vies, époques), dix cartes nouvelles gagnées par le savoir
+- E4, deuxième partie : l'univers des savoirs et la tour des géants, derrière chaque carte ses jeux et son chemin, les jeux font gagner leurs cartes
