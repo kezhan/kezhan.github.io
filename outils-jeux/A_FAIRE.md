@@ -48,7 +48,7 @@ Séries difficiles déjà faites : horloge, grammaire, hasard, lecture, solfège
 - [x] 26 décembre : Histoires : textes plus longs, ce qui n'est pas dit, l'ordre des causes, le sens d'un mot par la phrase
 - [x] 26 décembre : Pixel : coordonnées négatives, rotations, images codées en binaire, agrandir et réduire
 - [x] 26 décembre : Gardiens (nature) : kWh, eau, bilan d'une semaine, choisir avec un budget
-- [ ] Gardiens : la ville en 3D, avec un bouton 2D/3D (demande de l’auteur du 26 décembre, « si possible faire en 3D »)
+- [x] 26 décembre : Gardiens, la ville en 3D (`jeu-gardiens/ville3d.js`) : elle change à chaque mission, le personnage va où l’on touche, la bulle jaune ouvre la mission, bouton 2D/3D (demande de l’auteur)
 - [ ] Forêt : chaînes alimentaires, clé de détermination, âge d'un arbre, traces ; lui écrire aussi un vérificateur
 - [ ] Olympiades : moyennes, temps au centième, graphiques, classements
 - [ ] Maison : planning, budget, recettes à changer d'échelle, étiquettes de lavage

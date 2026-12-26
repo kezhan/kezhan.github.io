@@ -334,3 +334,14 @@ table.doc { border-collapse: separate; border-spacing: 0; padding: 0; overflow: 
 .juste .reserve { display: none; } .n5.juste .c-detail { font-size: .8rem; }
 @media (min-height: 600px) and (min-aspect-ratio: 1/1) { .calcul .question { font-size: 1.42rem; } .doc { font-size: 1.16rem; padding: 14px 20px; } table.doc { padding: 0; } .terrain { padding: 14px 84px 46px 18px; } }
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) { .ordonner.juste.n5 { --c: min(34vmin, 16.5vw); } }
+
+/* ---------- La ville en 3D ---------- */
+#ville3d { position: absolute; inset: 0; width: 100%; height: 100%; display: none; } .en3d #ville3d { display: block; } .en3d #ville { display: none; }
+.en3d #ville3d { animation: vient .7s ease both; } @keyframes vient { from { opacity: 0; } }
+.en3d #carte { touch-action: none; cursor: grab; } .en3d #carte > * { cursor: auto; } #btn-vue { padding: 0 12px; justify-content: center; }
+.en3d .jauge-barre + .ecoute { margin: 0; }
+@media (min-width: 760px) and (min-aspect-ratio: 1/1) { .en3d .tete-carte { position: absolute; top: calc(6px - var(--barre)); left: 50%; translate: -50% 0; z-index: 6; flex-wrap: nowrap; width: max-content; } .en3d #jauge { flex-direction: row; gap: 12px; margin: 0; padding: 3px 14px; min-height: 46px; max-width: none; } .en3d #jauge b { font-size: 1rem; white-space: nowrap; } .en3d #jauge .jauge-barre i { width: 12px; } .en3d #jauge .ecoute { width: 44px; height: 44px; margin: -3px -8px -3px 0; box-shadow: none; } }
+.en3d #missions { margin-top: auto; }
+@media (min-width: 760px) and (max-width: 999px) and (min-aspect-ratio: 1/1) { .en3d #jauge b { display: none; } }
+.en3d .annonce { top: auto; bottom: calc(var(--bande) + 16px); }
+@media (min-width: 760px) and (max-width: 1179px) and (min-aspect-ratio: 1/1) { .en3d .tete-carte { left: 244px; translate: none; } }

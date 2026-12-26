@@ -43,7 +43,7 @@ async function jouerTaille(nav, [w, h]) {
   const ctx = await nav.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 1, locale: 'fr-FR' });
   const page = await ctx.newPage(); page.setDefaultTimeout(10000);
   const ou = () => w + 'x' + h;
-  page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') note(ou(), 'console ' + m.type() + ' : ' + m.text()); });
+  page.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !/GL Driver Message/.test(m.text())) note(ou(), 'console ' + m.type() + ' : ' + m.text()); });
   page.on('pageerror', e => note(ou(), 'erreur JS : ' + e.message));
   page.on('requestfailed', r => { if (!/googletagmanager|fonts\.g/.test(r.url())) note(ou(), 'ressource manquante : ' + r.url()); });
   let nCapt = 0;

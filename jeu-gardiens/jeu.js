@@ -11,7 +11,7 @@
   const CLE = 'gardiens-planete';
   let memo = { muet: false, fait: { 4: {}, 7: {}, 9: {} } };
   try {   // une sauvegarde abîmée ne doit jamais empêcher de jouer : on ne garde que ce qui a la bonne forme
-    const lu = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; memo.muet = lu.muet === true;
+    const lu = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; memo.muet = lu.muet === true; memo.plat = lu.plat === true;
     ['4', '7', '9'].forEach(a => { const f = lu.fait && lu.fait[a]; if (f && typeof f === 'object') M[a].forEach(m => { const n = Math.floor(+f[m.id]); if (n >= 1) memo.fait[a][m.id] = Math.min(3, n); }); });
   } catch (e) { memo = { muet: false, fait: { 4: {}, 7: {}, 9: {} } }; /* navigation privée ou sauvegarde illisible : on joue sans mémoire */ }
   const noter = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* rien */ } };
@@ -103,8 +103,25 @@
     M.ORDRE.forEach(k => document.body.classList.toggle('f-' + k, f.indexOf(k) >= 0));
     Object.keys(G.PALETTE).forEach(k => ville.style.setProperty('--' + k, mele(G.PALETTE[k][0], G.PALETTE[k][1], t)));
     document.body.style.setProperty('--t', t.toFixed(3));
-    document.body.classList.toggle('ville-finie', t === 1);
+    document.body.classList.toggle('ville-finie', t === 1); etat3D(a, f);
   }
+
+  /* ---------- La ville en 3D (ville3d.js) : le dessin plat reste dessous, et reprend la main si la 3D n'est pas possible ---------- */
+  let v3 = null, v3Attente = false, v3Non = false, dernier3D = null, nouveau3D = null;
+  const bVue = $('#btn-vue');
+  function peut3D() { try { const c = document.createElement('canvas').getContext('webgl2'); if (!c) return false; const x = c.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } }
+  function etat3D(a, f) { const s = M[a].find(m => f.indexOf(m.ville) < 0), e = { faits: f, suivante: age && s ? s.ville : null, numero: s ? M[a].indexOf(s) + 1 : 0, nouveau: nouveau3D }; nouveau3D = null; dernier3D = e; if (v3) v3.etat(e); }
+  function regle3D() {
+    const veut = !memo.plat && !v3Non, ici = document.body.dataset.ecran !== 'jeu' && !document.hidden;
+    document.body.classList.toggle('en3d', veut && !!v3); if (v3) v3.marche(veut && ici);
+    bVue.hidden = v3Non || document.body.dataset.ecran !== 'carte'; bVue.textContent = memo.plat ? '3D' : '2D'; bVue.setAttribute('aria-label', memo.plat ? 'Voir la ville en 3D' : 'Voir la ville en dessin plat');
+    if (!veut || v3 || v3Attente || !ici) return;
+    v3Attente = true; const non = () => { v3Non = true; if (v3) { const x = v3; v3 = null; try { x.fermer(); } catch (e) { /* rien */ } } regle3D(); };
+    import('./ville3d.js').then(m => m.ouvrir({ cadre: $('#ville-cadre'), zone: $('#carte'), haut: () => { const t = $('.tete-carte'); return document.body.dataset.ecran === 'carte' ? t.getBoundingClientRect().bottom : 0; }, calme: calme.matches, joueur: joueur(), perdue: non, mission: () => { const b = $('.mission.suivante'); if (b) b.click(); } }))
+      .then(v => { v3 = v; v3Attente = false; v.etat(dernier3D); regle3D(); }).catch(() => { v3Attente = false; non(); });
+  }
+  bVue.addEventListener('click', () => { memo.plat = !memo.plat; noter(); sons.clic(); regle3D(); });
+  document.addEventListener('visibilitychange', regle3D);
 
   /* ---------- Écrans ---------- */
   function montrer(ecran) {
@@ -113,6 +130,7 @@
     const r = $('#btn-retour'); r.hidden = ecran === 'accueil';
     $('span', r).textContent = ecran === 'jeu' ? 'Ville' : 'Accueil';
     r.setAttribute('aria-label', ecran === 'jeu' ? 'Retour à la ville' : 'Retour à l’accueil');
+    regle3D();
   }
   function accueil() { toutArreter(); age = null; mission = null; document.body.dataset.age = ''; majVille(); montrer('accueil'); }
 
@@ -133,7 +151,7 @@
     }).join('');
     $('#jauge').innerHTML = '<b>' + (n === liste.length ? 'Ta ville est verte et vivante\u00a0!' : n ? 'Ta ville reverdit' : 'Ta ville est toute grise…') + '</b><span class="jauge-barre" role="img" aria-label="' + n + ' missions réussies sur ' + liste.length + '">' + liste.map((m, i) => '<i class="' + (i < n ? 'on' : '') + '"></i>').join('') + '</span>' + ECOUTE;
     carteDite = n === liste.length ? 'Ta ville est verte et vivante ! Touche une mission pour la rejouer.' : 'Touche la case jaune : c’est la mission numéro ' + (liste.indexOf(suivante) + 1) + '.';
-    montrer('carte'); majVille();
+    nouveau3D = nouveau || null; montrer('carte'); majVille();
     const an = $('#annonce');
     if (nouveau) {
       an.innerHTML = '<span>' + G.d('bien') + '</span><p>' + M.VILLE[nouveau] + '</p>'; an.hidden = false; an.className = 'annonce vue';
@@ -591,6 +609,7 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume(); });   // onglet caché : le son se ferme ; au retour, il se rouvre
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#fin').hidden) $('#fin-suite').click(); });
 
-  majSon(); accueil();
+  v3Non = !peut3D(); majSon(); accueil();
   document.documentElement.classList.add('pret');
+  window.Gardiens = { vue3D: () => v3 };      // pour les robots d'essai
 })();
