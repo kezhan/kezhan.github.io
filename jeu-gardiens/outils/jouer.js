@@ -9,7 +9,7 @@ const fs = require('fs');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : (process.argv[i + 1] || true); };
 const URL0 = arg('url', 'http://localhost:8123/jeu-gardiens/');
 const TAILLES = String(arg('tailles', '1180x820,820x1180,1024x768,844x390,390x844')).split(',').map(t => t.split('x').map(Number));
-const AGES = String(arg('ages', '4,7')).split(',');
+const AGES = String(arg('ages', '4,7,9')).split(',');
 const CAPT = arg('captures', ''), FAUTES = process.argv.includes('--erreurs');
 const soucis = [];
 const note = (ou, quoi) => { soucis.push(ou + ' : ' + quoi); console.log('  ! ' + ou + ' : ' + quoi); };
@@ -61,7 +61,10 @@ async function jouerTaille(nav, [w, h]) {
   await audit('accueil');
 
   for (const age of AGES) {
-    await tap('.age[data-age="' + age + '"]');
+    if (age === '9') await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('gardiens-planete') || '{}'); m.fait = m.fait || {}; m.fait[7] = {}; MISSIONS[7].forEach(x => { m.fait[7][x.id] = 3; }); localStorage.setItem('gardiens-planete', JSON.stringify(m)); location.reload(); });
+    if (age === '9') { await page.waitForTimeout(1200); await page.waitForSelector('html.pret'); }
+    await tap('.age[data-age="' + (age === '9' ? '7' : age) + '"]');
+    if (age === '9') { await page.waitForSelector('#plusDifficile:not([hidden])'); await audit('7-carte-finie'); await tap('#plusDifficile'); }
     await page.waitForSelector('#carte:not([hidden])');
     await audit(age + '-carte-grise');
     const ids = await page.evaluate(a => MISSIONS[a].map(m => m.id), age);
@@ -138,6 +141,23 @@ const JOUE = {
       await o.tap('.reponse[data-ok="1"]');
       await page.waitForSelector('.gros.suite'); if (k === 0) await o.audit(o.lieu.split(' ')[1] + '-quiz-reponse'); await page.waitForTimeout(500); await o.tap('.gros.suite');
     }
+  },
+  async calcul(page, o) {
+    const n = await page.evaluate(() => { const q = document.querySelector('.q-num'); return q ? +q.textContent.split('sur ')[1] : 1; });
+    for (let k = 0; k < n; k++) {
+      await page.waitForFunction(() => !document.querySelector('.gros.suite'));
+      const r = await page.locator('.calcul').getAttribute('data-r'), tape = async t => { for (const c of t) await o.tap('.pave [data-t="' + c + '"]'); await o.tap('.pave [data-t="ok"]'); };
+      await o.audit(o.lieu.split(' ')[1] + '-calcul-' + k);
+      if (FAUTES) for (let f = 1; f <= 3; f++) { await tape(String(+r + f)); await o.attendreAide(o.lieu + ' calcul ' + k); if (f > 1) await o.audit(o.lieu.split(' ')[1] + '-aide-' + k + '-' + f); if (f === 2 && !/=\s\?$/.test(await page.locator('#aide p').textContent())) note(o.lieu, 'la deuxième aide donne déjà la réponse'); }
+      await tape(r); await page.waitForSelector('.gros.suite'); await o.audit(o.lieu.split(' ')[1] + '-juste-' + k); await page.waitForTimeout(500); await o.tap('.gros.suite');
+    }
+  },
+  async budget(page, o) {
+    const e = await page.evaluate(() => ({ l: [...document.querySelectorAll('.offre')].map(b => [+b.dataset.cout, +b.dataset.gain]), max: parseInt(document.querySelector('.tirelire b').textContent, 10) }));
+    let best = 0, choix = 0; for (let m = 1; m < 1 << e.l.length; m++) { let c = 0, g = 0; e.l.forEach((x, i) => { if (m >> i & 1) { c += x[0]; g += x[1]; } }); if (c <= e.max && g > best) { best = g; choix = m; } }
+    const bascule = async m => { for (let i = 0; i < e.l.length; i++) if (m >> i & 1) await o.tap('.offre[data-i="' + i + '"]'); };
+    if (FAUTES) { const tout = (1 << e.l.length) - 1; await bascule(tout); await o.tap('.valider'); await o.attendreAide(o.lieu + ' trop cher'); await o.audit(o.lieu.split(' ')[1] + '-trop-cher'); await bascule(tout); await bascule(1); await o.tap('.valider'); await o.attendreAide(o.lieu + ' pas assez'); await o.audit(o.lieu.split(' ')[1] + '-pas-assez'); await bascule(1); }
+    await bascule(choix); await o.tap('.valider'); await page.waitForSelector('.gros.suite'); await o.audit(o.lieu.split(' ')[1] + '-budget-juste'); await page.waitForTimeout(500); await o.tap('.gros.suite');
   },
   async maison(page, o) {
     if (FAUTES && await page.locator('.cible[data-type="garde"]').count()) { await o.tap('.cible[data-type="garde"] .zone'); await o.attendreAide(o.lieu + ' maison'); }

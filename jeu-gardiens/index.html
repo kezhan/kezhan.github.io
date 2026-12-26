@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Les gardiens de la planète</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Une petite ville grise à faire reverdir : trier, éteindre, planter, comprendre l'énergie, l'eau et la nature. Un jeu d'écogestes pour les enfants de 4 et 7 ans.">
+<meta name="description" content="Une petite ville grise à faire reverdir : trier, éteindre, planter, comprendre l'énergie, l'eau et la nature. Un jeu d'écogestes dont la difficulté suit l’enfant.">
 <meta name="theme-color" content="#1d3a36">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@
 <div id="app">
   <header class="barre">
     <a class="bouton-rond" id="lien-jeux" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jeux</span></a>
-    <button type="button" class="bouton-rond" id="btn-retour" hidden aria-label="Changer d’âge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Âge</span></button>
+    <button type="button" class="bouton-rond" id="btn-retour" hidden aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Accueil</span></button>
     <div class="barre-centre"></div>
     <button type="button" class="bouton-rond" id="btn-son" aria-pressed="false" aria-label="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path class="ondes" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="croix" d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </header>
@@ -40,7 +40,9 @@
     </section>
 
     <section class="ecran" id="carte" hidden>
-      <div id="jauge"></div>
+      <div class="tete-carte"><div id="jauge"></div>
+        <div class="paliers"><button type="button" class="palier" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg><span>Plus facile</span></button>
+        <button type="button" class="palier" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg><span>Plus difficile</span></button></div></div>
       <div id="annonce" class="annonce" role="status" hidden></div>
       <div id="missions" role="group" aria-label="Les missions"></div>
     </section>
@@ -66,6 +68,7 @@
 <script src="../cartes/paquet.js"></script>
 <script src="dessins.js"></script>
 <script src="missions.js"></script>
+<script src="grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

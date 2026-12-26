@@ -42,12 +42,13 @@ Trois créatures menées jusqu'au bout d'abord (Léiwchen, Bärli, Plumix), vues
 Le plan de la semaine (mis au propre le 26 décembre, à la demande de l'auteur). On suit l'ordre ; une ligne = un résultat visible, publié et vérifié.
 Une série difficile, c'est : 8 à 11 missions pour les 9-12 ans, un niveau qui suit l'enfant, un escalier « Plus facile / Plus difficile », et un vérificateur qui refait les comptes. Modèles à copier : `jeu-internet/grands.js` (jeu à données), `jeu-route/grands.js` (jeu à scènes).
 
-Séries difficiles déjà faites : horloge, grammaire, hasard, lecture, solfège, échecs, formes, carte au trésor, engrenages, planètes, circuits, ponts, lumière, matière, météo, microscope, santé, cuisine, métiers, potager, corps humain, aéroport, métro, moulin à mots, ferme, poste, route, internet, histoires, pixel.
+Séries difficiles déjà faites : horloge, grammaire, hasard, lecture, solfège, échecs, formes, carte au trésor, engrenages, planètes, circuits, ponts, lumière, matière, météo, microscope, santé, cuisine, métiers, potager, corps humain, aéroport, métro, moulin à mots, ferme, poste, route, internet, histoires, pixel, gardiens.
 
 ### A. Les jeux où l'on apprend le plus (séries difficiles)
 - [x] 26 décembre : Histoires : textes plus longs, ce qui n'est pas dit, l'ordre des causes, le sens d'un mot par la phrase
 - [x] 26 décembre : Pixel : coordonnées négatives, rotations, images codées en binaire, agrandir et réduire
-- [ ] Gardiens (nature) : kWh, eau, bilan d'une semaine, choisir avec un budget
+- [x] 26 décembre : Gardiens (nature) : kWh, eau, bilan d'une semaine, choisir avec un budget
+- [ ] Gardiens : la ville en 3D, avec un bouton 2D/3D (demande de l’auteur du 26 décembre, « si possible faire en 3D »)
 - [ ] Forêt : chaînes alimentaires, clé de détermination, âge d'un arbre, traces ; lui écrire aussi un vérificateur
 - [ ] Olympiades : moyennes, temps au centième, graphiques, classements
 - [ ] Maison : planning, budget, recettes à changer d'échelle, étiquettes de lavage
