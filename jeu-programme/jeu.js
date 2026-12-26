@@ -7,8 +7,8 @@
   var CLE = 'cahier-ecole', X = window.Exos, P = window.Programmes, JR = window.Joueurs, NB = 5;
   var $ = function (s, d) { return (d || document).querySelector(s); }, $$ = function (s, d) { return [].slice.call((d || document).querySelectorAll(s)); };
   var CALME = window.matchMedia('(prefers-reduced-motion: reduce)'), PRESSE = /[?&]presse\b/.test(location.search);
-  var memo = { faits: {}, muet: false, controles: [], su: {} };
-  try { var lu = JSON.parse(localStorage.getItem(CLE)); if (lu && typeof lu === 'object') { if (lu.faits && typeof lu.faits === 'object') Object.keys(lu.faits).forEach(function (l) { var n = Math.round(+lu.faits[l]); if (n >= 1 && n <= 3) memo.faits[l] = n; }); memo.muet = !!lu.muet; if (Array.isArray(lu.controles)) memo.controles = lu.controles.filter(function (c) { return c && c.t > 0 && c.n > 0 && c.j >= 0 && c.j <= c.n; }); if (lu.su && typeof lu.su === 'object') Object.keys(lu.su).forEach(function (l) { var v = lu.su[l]; if (Array.isArray(v) && v[0] > 0) memo.su[l] = [v[0], v[1] ? 1 : 0]; }); } } catch (e) { /* mémoire refusée ou abîmée : on joue quand même */ }
+  var memo = { faits: {}, muet: false, controles: [], su: {}, classe: '' };
+  try { var lu = JSON.parse(localStorage.getItem(CLE)); if (lu && typeof lu === 'object') { if (lu.faits && typeof lu.faits === 'object') Object.keys(lu.faits).forEach(function (l) { var n = Math.round(+lu.faits[l]); if (n >= 1 && n <= 3) memo.faits[l] = n; }); memo.muet = !!lu.muet; if (typeof lu.classe === 'string') memo.classe = lu.classe; if (Array.isArray(lu.controles)) memo.controles = lu.controles.filter(function (c) { return c && c.t > 0 && c.n > 0 && c.j >= 0 && c.j <= c.n; }); if (lu.su && typeof lu.su === 'object') Object.keys(lu.su).forEach(function (l) { var v = lu.su[l]; if (Array.isArray(v) && v[0] > 0) memo.su[l] = [v[0], v[1] ? 1 : 0]; }); } } catch (e) { /* mémoire refusée ou abîmée : on joue quand même */ }
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* tant pis */ } }
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
@@ -45,7 +45,9 @@
   /* ---------- la page du cahier ---------- */
   var prog = P[0], lignes = [];
   function charger(p) { prog = p; lignes = []; p.parties.forEach(function (pa, i) { pa.lignes.forEach(function (l) { lignes.push({ cle: p.id + '/' + l[0], id: l[0], nom: l[1], texte: l[2], exo: l[3], jeu: l[4], vrai: l[5], partie: i }); }); }); }
-  charger(prog);
+  // la classe ouverte : celle d'une adresse, sinon la dernière choisie, sinon celle où l'enfant a déjà joué
+  function classe(id) { return P.filter(function (p) { return p.id === id; })[0]; }
+  charger(classe((/[?&]classe=([\w-]+)/.exec(location.search) || [])[1]) || classe(memo.classe) || P[0]);
   function etoiles(n) { return '<span class="etoiles" aria-label="' + n + ' étoile' + (n > 1 ? 's' : '') + ' sur 3">' + [1, 2, 3].map(function (i) { return '<i class="' + (i <= n ? 'ok' : '') + '">★</i>'; }).join('') + '</span>'; }
   // la prochaine ligne : la première jamais réussie ; sinon la moins bien réussie
   function prochaine() { var i, m = null; for (i = 0; i < lignes.length; i++) if (!memo.faits[lignes[i].cle]) return lignes[i]; lignes.forEach(function (l) { if (!m || memo.faits[l.cle] < memo.faits[m.cle]) m = l; }); return m; }
@@ -53,6 +55,7 @@
     arreter(); C = null; var n = lignes.filter(function (l) { return memo.faits[l.cle]; }).length, p = prochaine(), haut = document.documentElement.scrollTop;
     document.body.dataset.ecran = 'cahier'; tourner(); $('#jeu').hidden = true; $('#cahier').hidden = false; $('#maison').hidden = $('#redire').hidden = true;
     $('#classe').textContent = prog.matiere + ' · ' + prog.classe + ' · ' + prog.pays; $('#fait').style.width = 100 * n / lignes.length + '%'; $('#combien').textContent = n + ' ligne' + (n > 1 ? 's' : '') + ' réussie' + (n > 1 ? 's' : '') + ' sur ' + lignes.length;
+    $('#classes').innerHTML = P.map(function (c) { return '<button type="button" class="btn clair" data-classe="' + c.id + '" aria-pressed="' + (c === prog) + '">' + esc(c.classe) + '</button>'; }).join(''); $('#aVenir').hidden = !prog.suite; $('#aVenir').textContent = prog.suite || '';
     $('#suite b').textContent = p.nom; $('#suite').dataset.cle = p.cle;
     $('#sommaire').innerHTML = prog.parties.map(function (pa, i) { var t = lignes.filter(function (l) { return l.partie === i; }), f = t.filter(function (l) { return memo.faits[l.cle]; }).length; return '<a href="#partie' + i + '" class="c' + i % 6 + '">' + esc(pa.nom) + ' <small>' + f + '/' + t.length + '</small></a>'; }).join('');
     $('#parties').innerHTML = prog.parties.map(function (pa, i) {
@@ -128,9 +131,9 @@
   /* ---------- les façons de répondre ---------- */
   function toucher(el, f) { el.addEventListener('click', function (ev) { var c = ev.target.closest('[data-k]'); if (c && el.contains(c) && pret && !$('#scene').classList.contains('finie')) f(c.dataset.k, c); }); el.addEventListener('keydown', function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('g[data-k]')) { ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } }); }
   function carte(o, i, c) { return '<button type="button" data-k="' + i + '" class="' + (c || '') + (o.v ? ' img' : '') + '"' + (o.n ? ' aria-label="' + esc(o.n) + '"' : '') + '>' + (o.v || esc(o.t)) + '</button>'; }
-  function clavier(z, fait) {      // un nombre à écrire, 0 à 100
+  function clavier(z, fait) {      // un nombre à écrire, jusqu'à 100, ou jusqu'à 1 000 au CE1
     var v = ''; z.innerHTML = '<p class="ecran"><output id="ecrit"></output>' + (q.u ? '<small>' + q.u + '</small>' : '') + '</p><div class="touches">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 'e', 0].map(function (t) { return '<button type="button" data-t="' + t + '"' + (t === 'e' ? ' aria-label="Effacer">⌫' : '>' + t) + '</button>'; }).join('') + '<button type="button" id="ok" class="valide" aria-label="Vérifier">✓</button></div>';
-    var maj = function () { $('#ecrit').textContent = v; $('#ok').disabled = !v; }, frappe = function (t) { if (!pret || $('#scene').classList.contains('finie')) return; if (t === 'e') v = v.slice(0, -1); else if (v.length < 3) v = v === '0' ? t : v + t; SON.tic(); maj(); }, valide = function () { if (v && pret) fait(+v); }; maj();
+    var maj = function () { $('#ecrit').textContent = v; $('#ok').disabled = !v; }, frappe = function (t) { if (!pret || $('#scene').classList.contains('finie')) return; if (t === 'e') v = v.slice(0, -1); else if (v.length < (prog.max > 999 ? 4 : 3)) v = v === '0' ? t : v + t; SON.tic(); maj(); }, valide = function () { if (v && pret) fait(+v); }; maj();
     $('.touches', z).addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; if (b.id === 'ok') valide(); else frappe(b.dataset.t); }); clavier.touche = function (ev) { if (/^\d$/.test(ev.key)) frappe(ev.key); else if (ev.key === 'Backspace') frappe('e'); else if (ev.key === 'Enter' && document.activeElement && !document.activeElement.closest('button')) valide(); };
     return { vider: function () { v = ''; maj(); }, mettre: function (n) { v = String(n); maj(); } };
   }
@@ -144,8 +147,8 @@
       verifier(function () { juger(pris.join() === q.bon.join(), function () { pris = q.bon.slice(); m(); }, function () { pris = pris.filter(function (x, i) { return q.bon[i] === x && pris.slice(0, i + 1).join() === q.bon.slice(0, i + 1).join(); }); m(); }); }); m(); toucher(z, function (i) { i = +i; var j = pris.indexOf(i); if (j < 0) pris.push(i); else pris.splice(j, 1); SON.tic(); m(); });
     },
     construire: function (z) {
-      var d = 0, u = 0, m = function () { z.innerHTML = '<div class="etabli">' + X.cubes10(d, u) + '</div><div class="outils"><button type="button" data-k="d-" aria-label="Enlever une barre">−</button><b>barre de dix</b><button type="button" data-k="d+" aria-label="Ajouter une barre">+</button></div><div class="outils"><button type="button" data-k="u-" aria-label="Enlever un cube">−</button><b>petit cube</b><button type="button" data-k="u+" aria-label="Ajouter un cube">+</button></div>'; };
-      m(); verifier(function () { juger(d * 10 + u === q.bon, function () { d = Math.floor(q.bon / 10); u = q.bon % 10; m(); }); }); toucher(z, function (a) { var p = a[1] === '+' ? 1 : -1; if (a[0] === 'd') d = Math.max(0, Math.min(9, d + p)); else u = Math.max(0, Math.min(20, u + p)); SON.tic(); m(); });
+      var c = 0, d = 0, u = 0, m = function () { z.innerHTML = '<div class="etabli">' + (q.cent ? X.cubes100(c, d, u) : X.cubes10(d, u)) + '</div>' + (q.cent ? '<div class="outils"><button type="button" data-k="c-" aria-label="Enlever une plaque">−</button><b>plaque de cent</b><button type="button" data-k="c+" aria-label="Ajouter une plaque">+</button></div>' : '') + '<div class="outils"><button type="button" data-k="d-" aria-label="Enlever une barre">−</button><b>barre de dix</b><button type="button" data-k="d+" aria-label="Ajouter une barre">+</button></div><div class="outils"><button type="button" data-k="u-" aria-label="Enlever un cube">−</button><b>petit cube</b><button type="button" data-k="u+" aria-label="Ajouter un cube">+</button></div>'; };
+      m(); verifier(function () { juger(c * 100 + d * 10 + u === q.bon, function () { c = q.cent ? Math.floor(q.bon / 100) : 0; d = Math.floor(q.bon / 10) - c * 10; u = q.bon % 10; m(); }); }); toucher(z, function (a) { var p = a[1] === '+' ? 1 : -1; if (a[0] === 'c') c = Math.max(0, Math.min(9, c + p)); else if (a[0] === 'd') d = Math.max(0, Math.min(9, d + p)); else u = Math.max(0, Math.min(20, u + p)); SON.tic(); m(); });
     },
     monnaie: function (z) {
       var t = [], im = function (v) { return X.svg(v < 3 ? 48 : 78, 48, X.piece(v, 0, 0)); }, m = function () { z.innerHTML = '<div class="comptoir">' + (t.length ? t.map(function (v, i) { return '<button type="button" class="sous" data-k="-' + i + '" aria-label="Reprendre ' + v + ' euros">' + im(v) + '</button>'; }).join('') : '<p>Touche les pièces et les billets.</p>') + '</div><div class="caisse">' + q.pieces.map(function (v) { return '<button type="button" class="sous" data-k="+' + v + '" aria-label="Ajouter ' + v + ' euros">' + im(v) + '</button>'; }).join('') + '</div>'; }, s = function () { return t.reduce(function (a, b) { return a + b; }, 0); };
@@ -191,6 +194,7 @@
   $('#son').addEventListener('click', function () { memo.muet = !memo.muet; if (memo.muet) taire(); garder(); muet(); }); muet();
   $('#maison').addEventListener('click', function () { if (C && !confirm('Arrêter le contrôle ? Il ne sera pas noté.')) return; cahier(); }); $('#grand').addEventListener('click', function () { annoncer(-1); }); $('#redire').addEventListener('click', function () { dire($('#aide').hidden ? $('#dit').textContent : $('#aide').textContent); });
   $('#suite').addEventListener('click', function () { commencer(this.dataset.cle); }); $('#parties').addEventListener('click', function (ev) { var c = ev.target.closest('.controler'), b = ev.target.closest('.ligne'); if (c) annoncer(+c.dataset.partie); if (b) commencer(b.dataset.cle); });
+  $('#classes').addEventListener('click', function (ev) { var b = ev.target.closest('[data-classe]'); if (!b) return; memo.classe = b.dataset.classe; garder(); charger(classe(memo.classe)); cahier(); });
   window.addEventListener('pagehide', taire); document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); });
   window.Cahier = { lignes: function () { return lignes; }, question: function () { return q; }, etat: function () { return { k: k, essais: essais, pret: pret, fautes: fautes, ligne: L && L.cle }; }, commencer: commencer, memo: memo, controle: function () { return C; }, annoncer: annoncer, debuter: debuter };
   cahier(); var voulu = (/[?&]ligne=([\w-]+)/.exec(location.search) || [])[1]; if (voulu && lignes.some(function (l) { return l.id === voulu; })) commencer(prog.id + '/' + voulu);

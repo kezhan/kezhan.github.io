@@ -3,22 +3,57 @@
 Le sommaire seulement : une ligne par ticket, dans l’ordre. Prendre le premier, ouvrir son fichier (`tickets/K5.md`) et lui seul. Fini : vérifier, publier, ajouter une ligne à la fin de `tickets/FAIT.md`, effacer le fichier et sa ligne ici.
 Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. Une demande de l’auteur passe devant. Règles : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
+## D’abord
 - [P2](tickets/P2.md) Cahier : maths du CE1
+- [H1](tickets/H1.md) Une citation pour réfléchir
+- [J1](tickets/J1.md) Empathie : se mettre à la place de l’autre
+- [M1](tickets/M1.md) D’autres instruments que le piano
 - [K6](tickets/K6.md) Chimie : « La matière »
+- [N1](tickets/N1.md) Algèbre
+- [H2](tickets/H2.md) Les œuvres à connaître : la liste
 - [P3](tickets/P3.md) Cahier : maths du CE2
 - [P6](tickets/P6.md) Choisir le pays et la classe
+
+## L’école : le programme officiel
 - [P4](tickets/P4.md) Cahier : maternelle, CM1, CM2
-- [V2](tickets/V2.md) Nos jouets
-- [V3](tickets/V3.md) Quoi acheter ?
 - [K7](tickets/K7.md) Le fil des programmes : les notions suivantes
-- [K2](tickets/K2.md) Carte des idées : les autres notions
-- [K3](tickets/K3.md) Le graphisme suit le niveau, dans tous les jeux
-- [P7](tickets/P7.md) Luxembourg, Angleterre, Chine
 - [P8](tickets/P8.md) Cahier : français
 - [P9](tickets/P9.md) Cahier : sciences, histoire-géographie
+- [P7](tickets/P7.md) Luxembourg, Angleterre, Chine
 - [P10](tickets/P10.md) Corriger les anciennes sources
-- [X3](tickets/X3.md) Vidéos de Khan Academy
 - [P5](tickets/P5.md) Safari, Abeilles, Sentier : choisir les lignes
+- [W1](tickets/W1.md) Penser à tout : ce qui manque encore
+
+## Mathématiques et logique
+- [N2](tickets/N2.md) Statistique et probabilités
+- [N3](tickets/N3.md) Logique et raisonnement
+- [K2](tickets/K2.md) Carte des idées : les autres notions
+
+## Sciences
+- [S1](tickets/S1.md) Physique : la suite
+- [S2](tickets/S2.md) Sciences de la vie (SVT)
+- [S3](tickets/S3.md) Sciences de la Terre et climat
+- [H8](tickets/H8.md) Les grandes découvertes
+
+## Culture, au-delà du programme
+- [H3](tickets/H3.md) Littérature
+- [H4](tickets/H4.md) Philosophie
+- [H5](tickets/H5.md) Tableaux, sculptures, monuments
+- [H6](tickets/H6.md) Écouter les grandes musiques
+- [H7](tickets/H7.md) Mythes et récits du monde
+- [H9](tickets/H9.md) Théâtre, danse, cinéma
+
+## Musique et empathie
+- [M2](tickets/M2.md) Jouer ensemble
+- [J2](tickets/J2.md) Empathie dans les autres jeux
+
+## Vraie vie
+- [V2](tickets/V2.md) Nos jouets
+- [V3](tickets/V3.md) Quoi acheter ?
+
+## Le site
+- [K3](tickets/K3.md) Le graphisme suit le niveau, dans tous les jeux
+- [X3](tickets/X3.md) Vidéos de Khan Academy
 - [C1](tickets/C1.md) Safari : série difficile
 - [C2](tickets/C2.md) Abeilles : série difficile
 - [C3](tickets/C3.md) Sentier : série difficile

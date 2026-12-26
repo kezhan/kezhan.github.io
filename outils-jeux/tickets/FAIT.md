@@ -70,3 +70,5 @@ Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
 - K5. (demande de l'auteur) La multiplication dans la carte des idées : 13 cases, de partager pareil et des 3 paniers de 6 pommes au produit tensoriel
 - P0. (demande de l'auteur) Chaque jeu relié au programme : `joueurs/liens.js`, la page `jeux/programme.html` (jeu par jeu, ligne par ligne), et les jeux proposés après chaque ligne du cahier. Contrôle : `node joueurs/outils/liens.js s=texte…`. Un nouveau jeu doit y avoir sa ligne
 - K7, première partie. (demande de l'auteur) Une idée au fil des années : fractions, addition, multiplication, de la grande section à la 6e, avec la France, l'Angleterre et le Luxembourg côte à côte (54 citations)
+- P2, première partie. Cahier du CE1 : les nombres jusqu'à mille, 15 lignes, et le choix CP / CE1
+- (demande de l'auteur) Le K de « K-espace vectoriel » dans le grand schéma : la même flèche étirée avec quatre corps

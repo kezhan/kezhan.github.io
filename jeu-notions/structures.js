@@ -10,6 +10,13 @@
       espace: ['Espace vectoriel', 'flèches et nombres', 'Deux sortes d’objets : des flèches, qu’on ajoute entre elles, et des nombres, qui les étirent. Les nombres viennent d’un corps.', 'Un groupe commutatif de vecteurs, et un corps de nombres (les scalaires) qui agit dessus : k·(u + v) = k·u + k·v, (k + l)·u = k·u + l·u, (k × l)·u = k·(l·u), 1·u = u. Étirer est une loi externe : un nombre et une flèche donnent une flèche.', 450, 428]
     },
     fleches: [['monoide', 'groupe', 'on ajoute −'], ['groupe', 'anneau', 'on ajoute ×'], ['anneau', 'corps', 'on ajoute ÷'], ['groupe', 'espace', 'donne les flèches'], ['corps', 'espace', 'donne les nombres']],
+    // le même u, étiré avec les nombres de K : [identifiant, bouton, ce qu'on atteint, l'explication]
+    corpsK: [
+      ['R', 'K = ℝ, tous les nombres de la droite', 'Une ligne pleine', 'On étire autant qu’on veut, dans les deux sens. Une flèche donne toute sa ligne ; pour remplir le plan, il en faut deux. Le plan est un ℝ-espace vectoriel de dimension 2.'],
+      ['Q', 'K = ℚ, les fractions', 'Une ligne pleine de trous', 'On atteint 1/2 de u, 3/4 de u, et autant de points qu’on veut, aussi serrés qu’on veut. Mais jamais √2 fois u : √2 n’est pas une fraction. Ici, on n’en montre que quelques-uns.'],
+      ['C', 'K = ℂ, les nombres complexes', 'Tout le plan', 'Un nombre complexe étire et tourne à la fois : i × u, c’est u après un quart de tour. Une seule flèche suffit donc à atteindre tout le plan. Le même plan est de dimension 2 sur ℝ, et de dimension 1 sur ℂ.'],
+      ['F5', 'K = l’horloge à 5 heures', 'Cinq points seulement', 'Ici K = {0, 1, 2, 3, 4}, et le plan n’a que 25 points. Avec u = (1, 2), on trouve (0, 0), (1, 2), (2, 4), (3, 1) et (4, 3) : arrivé au bout, on revient de l’autre côté. Des codes qui corrigent les erreurs utilisent des espaces comme celui-ci.']
+    ],
     exemples: [
       ['naturels', 'Compter : 0, 1, 2, 3…', 'monoide', '3 + 5 = 8 reste dedans. Mais pour défaire + 5, il faudrait −5, et il n’y est pas.'],
       ['cube', 'Tourner un Rubik’s Cube', 'groupe', 'Tout mouvement se défait en tournant dans l’autre sens. Mais l’ordre compte : ce groupe n’est pas commutatif, il ne peut donc devenir ni un anneau, ni un espace vectoriel.'],

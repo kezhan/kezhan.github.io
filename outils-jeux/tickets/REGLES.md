@@ -9,6 +9,13 @@ Réconcilier la vraie vie, l'apprentissage et les jeux. Il y a trop de jeux dont
 La règle : on ne crée plus de jeu « au hasard ». On part du texte officiel, ligne par ligne ; chaque ligne mène à une mission précise, et chaque nouvelle mission cite sa ligne (pays, texte, classe). Jamais de mémoire : une ligne qu'on n'a pas lue reste « non vérifiée ». Départ : `joueurs/programmes.js` et `outils-jeux/sources.md`, faits d'après des extraits seulement.
 Le cahier de l'école (`jeu-programme`) porte tout : un fichier par classe et par matière dans `programmes/`, chaque ligne recopiée mot pour mot du texte officiel (contrôlé par `outils/lignes.js`), une mission de cinq questions par ligne (`exos.js`) et un essai à faire en vrai. Une ligne pareille dans un autre pays reprend le même exercice.
 
+## Au-delà du programme : la culture et le cœur
+Demande de l'auteur (26 décembre) : aller plus loin que le programme. Culture, musique, logique, mathématiques, empathie, et les œuvres les plus importantes, avec des citations qui font réfléchir.
+- Ce qui n'est pas dans un programme le dit clairement au parent : « culture, au-delà du programme ».
+- Une citation, une date, un auteur se vérifient dans une source ; sans source, on ne l'écrit pas. Images, textes et musiques : domaine public ou notre propre création.
+- Philosophie et empathie : pas de note, pas de point enlevé, plusieurs réponses peuvent être bonnes.
+- Le monde entier, pas un seul pays.
+
 ## Les séries difficiles
 Le plan de la semaine (mis au propre le 26 décembre, à la demande de l'auteur). On suit l'ordre ; une ligne = un résultat visible, publié et vérifié.
 Une série difficile, c'est : 8 à 11 missions pour les 9-12 ans, un niveau qui suit l'enfant, un escalier « Plus facile / Plus difficile », et un vérificateur qui refait les comptes. Modèles à copier : `jeu-internet/grands.js` (jeu à données), `jeu-route/grands.js` (jeu à scènes).

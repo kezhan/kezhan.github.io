@@ -20,6 +20,18 @@
   document.querySelectorAll('.f').forEach(function (g) { g.addEventListener('click', function () { montrer(g.dataset.f); }); g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); montrer(g.dataset.f); } }); });
   X.exemples.forEach(function (x) { var b = el('button', x[1]); b.type = 'button'; b.dataset.e = x[0]; b.addEventListener('click', function () { montrer(x[2], x); }); $('#exemples').appendChild(b); }); montrer('groupe');
 
+  // le K de « K-espace vectoriel » : tous les k × u, selon le corps
+  function dessinK(k) {
+    var s = '', i, j, x = function (a) { return 300 + a * 46; }, y = function (b) { return 200 - b * 46; }, pt = function (a, b, r, c) { return '<circle cx="' + a + '" cy="' + b + '" r="' + r + '" fill="' + c + '"/>'; }, f = function (a, b, c, d, co, nom) { return '<path d="M' + a + ' ' + b + 'L' + c + ' ' + d + '" stroke="' + co + '" stroke-width="7" marker-end="url(#pk' + co.slice(1) + ')"/><text x="' + (c > a ? c + 28 : c - 48) + '" y="' + (d + 4) + '" fill="' + co + '">' + nom + '</text>'; };
+    s = ['#c8452e', '#2b3358'].map(function (c) { return '<marker id="pk' + c.slice(1) + '" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="' + c + '"/></marker>'; }).join('');
+    if (k === 'F5') { for (i = 0; i < 5; i++) for (j = 0; j < 5; j++) s += pt(160 + i * 70, 340 - j * 70, j === 2 * i % 5 ? 17 : 7, j === 2 * i % 5 ? '#c8452e' : '#b9c3d8'); for (i = 0; i < 5; i++) s += '<text x="' + (160 + i * 70 + 34) + '" y="' + (340 - (2 * i % 5) * 70 - 12) + '" fill="#2b3358">' + (i === 1 ? 'u' : i ? i + 'u' : '0') + '</text>'; return s; }
+    if (k === 'C') s += '<rect x="20" y="14" width="560" height="372" rx="14" fill="#f3b9ac"/>'; if (k === 'R') s += '<path d="M' + x(-6) + ' ' + y(-3) + 'L' + x(6) + ' ' + y(3) + '" stroke="#ef9d8c" stroke-width="16"/>';
+    if (k === 'Q') { var vu = {}; for (j = 1; j < 7; j++) for (i = -3 * j; i <= 3 * j; i++) if (!vu[i / j]) { vu[i / j] = 1; s += pt(x(2 * i / j), y(i / j), 3 + 5 / j, '#d9654f'); } }
+    s += f(x(0), y(0), x(2), y(1), '#2b3358', 'u'); if (k === 'C') s += f(x(0), y(0), x(-1), y(2), '#c8452e', 'i × u'); return s + pt(x(0), y(0), 8, '#2b3358');
+  }
+  function montrerK(x) { document.querySelectorAll('#corpsK button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === x[0])); }); $('#dessinK').innerHTML = dessinK(x[0]); $('#dessinK').setAttribute('aria-label', x[1] + ' : ' + x[2]); var z = $('#ficheK'); z.textContent = ''; z.appendChild(el('h3', x[2])); z.appendChild(el('p', x[3])); }
+  X.corpsK.forEach(function (x) { var b = el('button', x[1]); b.type = 'button'; b.dataset.c = x[0]; b.addEventListener('click', function () { montrerK(x); }); $('#corpsK').appendChild(b); }); montrerK(X.corpsK[0]);
+
   // 2. le chemin
   N.notions.forEach(function (n) { var g = document.createElement('optgroup'); g.label = n.nom; n.cases.forEach(function (c) { var o = el('option', c.nom + ' (' + NIV[c.niv] + ')'); o.value = c.id; g.appendChild(o); }); $('#but').appendChild(g); });
   function chemin(id) {

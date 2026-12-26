@@ -25,6 +25,7 @@
     <header>
       <p id="classe"></p>
       <h1>Le cahier de l’école</h1>
+      <div id="classes" role="group" aria-label="Choisir la classe"></div>
       <p class="dit">Tout ce qu’on apprend en classe, ligne par ligne. Choisis une ligne, joue, puis essaie en vrai&nbsp;!</p>
       <div class="jauge"><i id="fait"></i></div><p id="combien"></p>
       <button type="button" id="suite" class="btn or">À toi : <b></b></button>
@@ -32,6 +33,7 @@
       <nav id="sommaire" aria-label="Les parties du cahier"></nav>
     </header>
     <div id="parties"></div>
+    <p id="aVenir" hidden></p>
     <footer>Pour les grands : chaque ligne est recopiée du texte officiel. <a id="source" target="_blank" rel="noopener"></a>. <a href="../jeu-notions/annees.html">Voir une idée grandir, année après année</a>.</footer>
   </section>
   <section id="jeu" hidden>
@@ -43,9 +45,11 @@
   </section>
 </main>
 <script src="programmes/fr-cp-maths.js"></script>
+<script src="programmes/fr-ce1-maths.js"></script>
 <script src="../joueurs/missions.js"></script>
 <script src="../joueurs/liens.js"></script>
 <script src="exos.js"></script>
+<script src="exos-ce1.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>
