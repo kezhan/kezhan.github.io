@@ -11,19 +11,27 @@ var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll
 var calme = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 var corps = document.body, scene = $('#scene'), choix = $('#choix'), zoneJeu = $('#jeu');
 
-var memo = { fait: { 4: [], 7: [] }, muet: false };
+var memo = { fait: { 4: [], 7: [], 9: [] }, muet: false };
 try {
   // une sauvegarde abîmée ne doit jamais bloquer le jeu : on ne garde que les missions qui existent
   var lu = JSON.parse(localStorage.getItem(CLE) || '{}') || {};
-  [4, 7].forEach(function (a) {
+  [4, 7, 9].forEach(function (a) {
     var f = lu.fait && lu.fait[a];
     if (Array.isArray(f)) memo.fait[a] = DATA.M[a].map(function (m) { return m.id; }).filter(function (id) { return f.indexOf(id) >= 0; });
   });
   memo.muet = lu.muet === true;
-} catch (e) { memo = { fait: { 4: [], 7: [] }, muet: false }; /* navigation privée ou sauvegarde illisible : le jeu marche sans mémoire */ }
+} catch (e) { memo = { fait: { 4: [], 7: [], 9: [] }, muet: false }; /* navigation privée ou sauvegarde illisible : le jeu marche sans mémoire */ }
 function noter() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) {} }
 
-var age = 4, liste = [], numero = -1, minuteries = [], arrets = [];
+// La série suit l'enfant : la porte ouvre la 4 ou la 7 ; la 9 (grands.js) s'ouvre quand le niveau est là, ou quand la 7 est finie.
+var JR = window.Joueurs;
+function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+function cran() { return joueur() ? JR.difficulte() : 0; }
+function finie(a) { return memo.fait[a].length >= DATA.M[a].length; }
+function serieDe(p) { return p === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && memo.fait[9].length) ? 9 : p; }
+function entrer(a) { age = a; corps.dataset.age = a; corps.dataset.serie = a; sons.clic(); carte(); }
+
+var fautes = 0, age = 4, liste = [], numero = -1, minuteries = [], arrets = [];
 
 /* ---------- petits outils ---------- */
 function apres(ms, f) { var id = setTimeout(function () { minuteries.splice(minuteries.indexOf(id), 1); f(); }, calme ? Math.min(ms, 500) : ms); minuteries.push(id); return id; }
@@ -34,9 +42,10 @@ function esc(t) { return typo(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 function nom(q) { return P.QUI[q].nom; }
 function fem(q) { return P.QUI[q].g === 'f'; }
 function il(q) { return fem(q) ? 'elle' : 'il'; }
-function adj(e, q) { var m = MOTS[e.replace(/\d$/, '')]; return fem(q) ? m.f : m.m; }
-function est(e, q) { return (MOTS[e].a ? 'a ' : 'est ') + adj(e, q); }          // « est triste », « a peur »
-function etiquette(e, q) { return maj(MOTS[e].a ? 'a ' + adj(e, q) : adj(e, q)); }
+function mot(e) { return MOTS[e] || DATA.NUANCES[e]; }
+function adj(e, q) { var m = mot(e.replace(/\d$/, '')); return fem(q) ? m.f : m.m; }
+function est(e, q) { return (mot(e).a ? 'a ' : DATA.NUANCES[e] && /^Se sentir/.test(mot(e).def) ? 'se sent ' : 'est ') + adj(e, q); }          // « est triste », « a peur »
+function etiquette(e, q) { return maj(mot(e).a ? 'a ' + adj(e, q) : adj(e, q)); }
 function signe(e, q) { return MOTS[e].signe.replace('{il}', il(q)); }
 function de(q) { return /^[aeiouyéèh]/i.test(nom(q)) ? 'd’' + nom(q) : 'de ' + nom(q); }
 
@@ -146,7 +155,7 @@ function poser(o) {
         if (trouve >= n) { fini = true; $('.options', ou).classList.add('fini'); o.fini(op, b); }
         else { var reste = n - trouve; bulle((op.pq ? op.pq + ' ' : 'Oui ! ') + (reste > 1 ? 'Encore ' + reste + ' à trouver.' : 'Encore une à trouver.'), { ton: 'bon' }); if (o.encore) o.encore(op, b); }
       } else {
-        b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); if (!o.sansTrace) b.classList.add('vu'); sons.doux();
+        b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); if (!o.sansTrace) b.classList.add('vu'); fautes++; sons.doux();
         bulle(typeof o.autre === 'function' ? o.autre(op) : op.pq, { ton: 'doux' });
       }
     });
@@ -453,7 +462,7 @@ JEUX.thermo = function (def) {
         if (fini) return; var n = +b.dataset.n;
         thermoRegle(n); montrerEmo(0, q, m.emo + n);
         if (m.ok.indexOf(n) >= 0) { fini = true; sons.bon(); etoilesSur(b); $$('.cran').forEach(function (x) { x.disabled = true; }); bulle(m.pq + ' Chacun ressent à sa façon.', { ton: 'bon', suite: suite }); }
-        else { sons.doux(); bulle(m.autre + ' Essaie un autre niveau.', { ton: 'doux' }); }
+        else { fautes++; sons.doux(); bulle(m.autre + ' Essaie un autre niveau.', { ton: 'doux' }); }
       });
     });
   });
@@ -482,6 +491,39 @@ JEUX.cour = function (def) {
   });
 };
 
+/* --- la série la plus difficile : une histoire et des questions qui s'enchaînent (voir grands.js) --- */
+JEUX.suite = function (def) {
+  var ordreFixe = def.fixe, lot = { jeu: 'suite', manches: (ordreFixe ? def.manches : melange(def.manches)).slice(0, def.tire) }; Object.keys(def).forEach(function (k) { if (k !== 'manches') lot[k] = def[k]; });
+  manches(lot, function (m, suite) {
+    var k = 0, emos = m.quis.map(function (q, i) { return m.emos && m.emos[i] || null; }), plus = '';
+    if (m.besoins) plus = '<div class="besoins">' + m.quis.map(function (q, i) { return '<p><span class="tete">' + P.perso(q, 'calme', { tete: true, sansAnim: true }) + '</span><b>' + esc(m.besoins[i]) + '</b><i class="etat" aria-hidden="true"></i></p>'; }).join('') + '</div>';
+    if (m.message) plus = '<p class="message">' + m.message.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join(' ') + '</p>';
+    scene.innerHTML = plateau(vignette(m.quis, emos, m.objet, { cour: m.quis.length > 1 }), m.texte, plus);
+    function apresEtape(t) { var dernier = k === m.etapes.length - 1; bulle(t, { ton: 'bon', suite: function () { k++; if (dernier && m.fin && m.etapes.length > 1) bulle(m.fin, { ton: 'bon', suite: suite }); else if (dernier) suite(); else etape(); } }); }
+    function idees(l, e) { return l.map(function (b) { return { h: '<b>' + esc(b.t) + '</b>', ok: b.ok, pq: b.pq, t: b.t, s: b.s }; }); }
+    function etape() {
+      var e = m.etapes[k], q = m.quis[e.de || 0]; consigne(e.q.replace('{nom}', nom(q)));
+      $$('.v-perso').forEach(function (el, i) { el.classList.toggle('vise', m.quis.length > 1 && e.de === i); }); $$('.message span').forEach(function (s, i) { s.classList.toggle('actif', i === k); });
+      if (e.mots) poser({ classe: 'mots fins', n: e.cible.length, options: e.mots.map(function (x) { return { h: '<b>' + esc(etiquette(x, q)) + '</b>', ok: e.cible.indexOf(x) >= 0, e: x, pq: 'Oui, ' + nom(q) + ' ' + est(x, q) + '.' }; }),
+        autre: function (op) { return mot(op.e).def + ' ' + e.indice; }, encore: function (op) { montrerEmo(e.de || 0, q, mot(op.e).v || op.e); },
+        fini: function (op) { montrerEmo(e.de || 0, q, mot(op.e).v || op.e); apresEtape(op.pq + ' ' + (e.cible.length > 1 ? 'Les deux émotions sont là, en même temps.' : mot(op.e).def)); } });
+      else if (e.tri) poser({ classe: 'idees deuxchoix', ordreFixe: true, options: e.tri.map(function (t, i) { return { h: '<b>' + esc(t) + '</b>', ok: i === e.bon, pq: i ? 'Regarde encore : une caméra pourrait le filmer. C’est donc un fait.' : 'Est-ce qu’une caméra pourrait le filmer ? Non : c’est ce qu’on ajoute dans sa tête.' }; }), fini: function () { apresEtape(e.pq); } });
+      else if (e.ordre) {
+        var prochain = 0;
+        poser({ classe: 'idees ordonne', n: e.ordre.length, sansTrace: true, options: e.ordre.map(function (t, i) { return { h: '<em class="rang"></em><b>' + esc(maj(t)) + '</b>', i: i, ok: false }; }),
+          avant: function (op, b) { op.ok = op.i === prochain; if (op.ok) { prochain++; $('.rang', b).textContent = prochain; op.pq = 'Oui.'; } return true; },
+          autre: function () { return prochain ? 'Pas encore. Qu’est-ce qui vient juste après « ' + e.ordre[prochain - 1] + ' » ?' : 'Pas encore : cherche ce qui vient en tout premier.'; }, fini: function () { apresEtape(e.apres); } });
+      } else if (e.accord) {
+        var note = function (op) { $$('.besoins p').forEach(function (p, i) { p.className = op.s[i] ? 'oui' : 'non'; $('.etat', p).textContent = op.s[i] ? '✓' : '✗'; }); };
+        poser({ classe: 'idees', options: idees(e.accord), autre: function (op) { note(op); return op.pq; }, fini: function (op) { note(op); m.quis.forEach(function (x, i) { montrerEmo(i, x, 'joie1'); }); apresEtape(op.pq + ' ' + m.fin); } });
+      } else poser({ classe: 'idees', n: e.n || 1, options: idees(e.idees), fini: function (op) {
+        if (e.phrase) { var s = $$('.message span')[k]; s.textContent = typo(op.t); s.className = 'plein'; }
+        if (k === m.etapes.length - 1) m.quis.forEach(function (x, i) { montrerEmo(i, x, 'soulage'); }); apresEtape(op.pq); } });
+    }
+    etape();
+  });
+};
+
 /* ====================== LES ÉCRANS ====================== */
 function ecran(e) {
   corps.dataset.ecran = e;
@@ -497,7 +539,7 @@ function nettoyer() {
 function fait(i) { return memo.fait[age].indexOf(liste[i].id) >= 0; }
 function carte() {
   nettoyer(); ecran('carte');
-  liste = DATA.M[age];
+  liste = DATA.M[age]; $('#plusFacile').hidden = age === 4; $('#plusDifficile').hidden = age === 9 || age === 7 && !(finie(7) || memo.fait[9].length || cran() >= 8.8);
   var prochaine = -1, h = '', c, i;
   for (i = 0; i < liste.length; i++) if (!fait(i)) { prochaine = i; break; }
   $('#titreCarte').textContent = prochaine < 0 ? 'Tu as tout réussi ! Rejoue quand tu veux.' : 'Choisis une mission';
@@ -518,7 +560,7 @@ function carte() {
   derniere = prochaine < 0 ? 'Tu as tout réussi ! Rejoue quand tu veux.' : 'Touche la mission qui bouge.'; if (age === 4) dire(derniere);
 }
 function lancer(i) {
-  nettoyer(); numero = i; var def = liste[i];
+  nettoyer(); fautes = 0; numero = i; var def = liste[i];
   zoneJeu.className = 'j-' + def.jeu; ecran('jeu');
   JEUX[def.jeu](def);
 }
@@ -527,7 +569,7 @@ function lancer(i) {
 var suiteApres = null;
 function finMission(def) {
   var i = numero, deja = fait(i), c = Math.floor(i / 5), k, tout = true, prochain = -1;
-  if (!deja) { memo.fait[age].push(def.id); noter(); }
+  if (!deja) { try { if (joueur()) JR.resultat(fautes <= (age === 9 ? 3 : 2)); } catch (e) { /* sans joueur */ } memo.fait[age].push(def.id); noter(); }      // l'avis d'abord : la sauvegarde ferait compter la réussite deux fois
   for (k = c * 5; k < c * 5 + 5; k++) if (!fait(k)) tout = false;
   for (k = 1; k <= liste.length; k++) if (!fait((i + k) % liste.length)) { prochain = (i + k) % liste.length; break; }
   suiteApres = { chemin: !deja && tout ? c : -1, prochain: prochain };
@@ -549,7 +591,7 @@ function apresBravo(versProchain) {
   if (s.chemin < 0) { aller(); return; }
   // un chemin entier vient d'être réussi pour la première fois : un paquet de cartes, une seule fois par chemin et par âge
   var adresse = '';
-  try { adresse = window.Paquet && window.Paquet.donner ? (window.Paquet.donner(String(age), 'emotions-' + age + '-chemin-' + (s.chemin + 1)) || '') : ''; } catch (e) { adresse = ''; }
+  try { adresse = window.Paquet && window.Paquet.donner ? (window.Paquet.donner(age === 4 ? '4' : '7', 'emotions-' + age + '-chemin-' + (s.chemin + 1)) || '') : ''; } catch (e) { adresse = ''; }
   var nomChemin = DATA.CHEMINS[age][s.chemin];
   $('#cadeauDessin').innerHTML = adresse ? D.O.paquet : D.O.etoile;
   $('#cadeauTitre').textContent = typo(adresse ? 'Un paquet de cartes pour toi !' : 'Chemin terminé !');
@@ -585,7 +627,8 @@ function majSon() { corps.classList.toggle('muet', memo.muet); $('#son').setAttr
 $('#pays').innerHTML = D.fond();
 $('#dessin4').innerHTML = '<span class="duo">' + P.perso('pilou', 'joie') + P.perso('mina', 'surprise') + '</span>';
 $('#dessin7').innerHTML = '<span class="duo">' + P.perso('tom', 'fier') + P.perso('nour', 'inquiet') + '</span>';
-$$('.age').forEach(function (b) { b.addEventListener('click', function () { age = +b.dataset.age; corps.dataset.age = age; sons.clic(); carte(); }); });
+$$('.age').forEach(function (b) { b.addEventListener('click', function () { entrer(serieDe(+b.dataset.age)); }); });
+$('#plusFacile').addEventListener('click', function () { entrer(age === 9 ? 7 : 4); }); $('#plusDifficile').addEventListener('click', function () { entrer(age === 4 ? 7 : 9); });
 $('#changer').addEventListener('click', function () { sons.clic(); nettoyer(); ecran('accueil'); });
 $('#maison').addEventListener('click', function () { sons.clic(); carte(); });
 ['#redire', '#reecouter'].forEach(function (s) { $(s).addEventListener('click', function () { var t = $('#bulle').classList.contains('ouverte') ? $('#bulleTexte').textContent : derniere; if (memo.muet) { memo.muet = false; noter(); majSon(); } dire(t); }); });

@@ -4,7 +4,7 @@
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm');
 var f = { window: {} }; f.window.window = f.window;
-['decors.js', 'persos.js', 'missions.js'].forEach(function (n) { vm.runInNewContext(fs.readFileSync(path.join(__dirname, n), 'utf8'), f); });
+['decors.js', 'persos.js', 'missions.js', 'grands.js'].forEach(function (n) { vm.runInNewContext(fs.readFileSync(path.join(__dirname, n), 'utf8'), f); });
 var P = f.window.Persos, O = f.window.Decors.O, D = f.window.Missions, MOTS = D.MOTS;
 var DE_BASE = ['joie', 'tristesse', 'colere', 'peur', 'surprise', 'degout'];   // les six visages connus à 4 ans
 var n = 0, soucis = [];
@@ -95,8 +95,32 @@ var JEUX = {
 };
 function nombreDit(t, k, ou) { var mot = [, 'une', 'deux', 'trois', 'quatre'][k]; verif(new RegExp('Trouve ' + mot + ' ').test(t), ou + ' : la question n’annonce pas ' + k + ' idées'); }
 
+/* la série la plus difficile : des questions qui s'enchaînent */
+JEUX.suite = function (m, ou, d) {
+  m.quis.forEach(function (q) { perso(q, ou); verif(m.texte.indexOf(P.QUI[q].nom) >= 0 || d.id === 'echelle' || m.besoins && m.quis.length === 2, ou + ' : l’histoire ne nomme pas ' + q); }); (m.emos || []).forEach(function (e) { visage(e, ou); }); objet(m.objet, ou); phrase(m.texte, ou);
+  if (m.fin) phrase(m.fin, ou); verif(m.etapes.length === 1 || !!m.fin, ou + ' : pas de fin'); if (m.besoins) { verif(m.besoins.length === 2 && m.quis.length === 2, ou + ' : deux besoins'); m.besoins.forEach(function (t) { texte(t, ou); }); } if (m.message) verif(m.message.length === 4 && m.etapes.length === 4, ou + ' : quatre morceaux');
+  verif(uniques(m.etapes.map(function (e) { return e.q; })), ou + ' : deux fois la même question');
+  m.etapes.forEach(function (e, i) {
+    var la = ou + ', question ' + (i + 1); phrase(e.q.replace('{nom}', 'Tom'), la); verif([e.mots, e.idees, e.tri, e.ordre, e.accord].filter(Boolean).length === 1, la + ' : une seule façon de répondre');
+    if (e.mots) {
+      phrase(e.indice, la); verif(!!m.quis[e.de], la + ' : de qui ?'); verif(uniques(e.mots) && e.mots.length > e.cible.length, la + ' : choix'); verif(e.cible.every(function (c) { return e.mots.indexOf(c) >= 0; }), la + ' : réponse absente');
+      e.mots.forEach(function (x) { verif(!!(MOTS[x] || D.NUANCES[x]), la + ' : mot inconnu ' + x); }); if (e.cible.length > 1) verif(/deux/.test(e.q), la + ' : dire qu’il y en a deux'); verif(e.q.indexOf(P.QUI[m.quis[e.de]].nom) >= 0 || /\{nom\}/.test(e.q) || /^Et (si|s’il)/.test(e.q), la + ' : la question ne dit pas de qui on parle');
+    } else if (e.idees) { if (e.n) verif(new RegExp('Trouve ' + [, 'une', 'deux'][e.n] + ' ').test(e.q), la + ' : nombre pas annoncé'); idees(e.idees, e.n || 1, true, la); verif(e.idees.length >= 3, la + ' : trop peu d’idées'); }
+    else if (e.tri) { verif(e.tri.length === 2 && (e.bon === 0 || e.bon === 1), la + ' : deux choix'); phrase(e.pq, la); verif(e.bon === 1 === /supposition/.test(e.pq), la + ' : l’explication dit le contraire'); }
+    else if (e.ordre) { verif(e.ordre.length >= 3 && uniques(e.ordre), la + ' : ordre'); e.ordre.forEach(function (t) { texte(t, la); }); phrase(e.apres, la); if (d.id === 'echelle') { var bas = -1; e.ordre.forEach(function (t) { var o = e.apres.toLowerCase().indexOf(t, bas + 1); verif(o > bas, la + ' : l’ordre dit après n’est pas le bon'); bas = o; }); } }
+    else {
+      verif(e.accord.length === 4 && uniques(e.accord.map(function (s) { return s.t; })), la + ' : quatre solutions'); verif(e.accord.filter(function (s) { return s.s[0] && s.s[1]; }).length === 1, la + ' : un seul accord'); e.accord.forEach(function (s) { texte(s.t, la); phrase(s.pq, la); verif(!!s.ok === (s.s[0] === 1 && s.s[1] === 1) && s.s.length === 2, la + ' : accord mal compté'); });
+      // avec des nombres, on recalcule : minutes de jeu, heure de retour
+      if (/au moins/.test(m.besoins[0])) e.accord.forEach(function (s) { var t = s.t.match(/\d+/g).map(Number), v = m.besoins.map(function (b) { return +/\d+/.exec(b)[0]; }); if (/puis jouer/.test(s.t)) t = [t[1] / 2, t[1] / 2]; else verif(t[0] + t[1] === 60, la + ' : une heure'); verif(t[0] >= v[0] === !!s.s[0] && t[1] >= v[1] === !!s.s[1], la + ' : minutes, ' + s.t); });
+      if (/avant 16 h/.test(m.besoins[1])) e.accord.forEach(function (s) { verif(+/à (\d+) h$/.exec(s.t)[1] < 16 === !!s.s[1], la + ' : heure, ' + s.t); });
+    }
+  });
+};
+Object.keys(D.NUANCES).forEach(function (e) { var m = D.NUANCES[e]; visage(m.v, 'nuance ' + e); texte(m.m, 'nuance ' + e); texte(m.f, 'nuance ' + e); phrase(m.def, 'nuance ' + e); verif(!MOTS[e], 'nuance déjà connue ' + e); });
+D.M[9].forEach(function (d) { verif(d.tire <= d.manches.length && d.tire >= 3, d.titre + ' : tirage'); var bons = [0, 0]; if (d.id === 'faits') { d.manches.forEach(function (m) { m.etapes.forEach(function (e) { bons[e.bon]++; }); }); verif(bons[0] === bons[1], 'faits : autant de faits que de suppositions'); } });
+
 var clesDites = {};
-[4, 7].forEach(function (age) {
+[4, 7, 9].forEach(function (age) {
   var M = D.M[age];
   verif(M.length === 10 && uniques(M.map(function (d) { return d.id; })) && uniques(M.map(function (d) { return d.titre; })), age + ' ans : dix missions différentes');
   verif(D.CHEMINS[age].length === 2, age + ' ans : deux chemins'); D.CHEMINS[age].forEach(function (t) { texte(t, 'chemin'); });
@@ -118,5 +142,5 @@ var clesDites = {};
 Object.keys(JEUX).forEach(function (k) { if (k !== 'qui') verif(clesDites[k], 'le jeu « ' + k + ' » n’est contrôlé nulle part'); });
 
 soucis.forEach(function (s) { console.log('  ECHEC ' + s); });
-console.log(soucis.length ? soucis.length + ' erreur(s) sur ' + n + ' contrôles.' : 'Tout est bon : ' + n + ' contrôles, ' + (D.M[4].length + D.M[7].length) + ' missions.');
+console.log(soucis.length ? soucis.length + ' erreur(s) sur ' + n + ' contrôles.' : 'Tout est bon : ' + n + ' contrôles, ' + (D.M[4].length + D.M[7].length + D.M[9].length) + ' missions.');
 process.exit(soucis.length ? 1 : 0);

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le pays des émotions</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un jeu pour reconnaître et apprivoiser ses émotions : joie, tristesse, colère, peur, surprise et dégoût à 4 ans ; fierté, jalousie, déception, besoins et petits conflits de la cour à 7 ans.">
+<meta name="description" content="Un jeu pour reconnaître et apprivoiser ses émotions : joie, tristesse, colère, peur, surprise et dégoût ; fierté, jalousie, déception, besoins et petits conflits de la cour ; puis émotions mêlées, points de vue, messages clairs et accords.">
 <meta name="theme-color" content="#fff3e2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,6 +61,8 @@
   <section id="carte" hidden>
     <h2 id="titreCarte">Choisis une mission</h2>
     <div id="chemins"></div>
+    <div class="paliers"><button type="button" class="palier" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg><span>Plus facile</span></button>
+    <button type="button" class="palier" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg><span>Plus difficile</span></button></div>
     <button type="button" id="changer" class="lien">Changer d’âge</button>
   </section>
 
@@ -107,6 +109,7 @@
 <script src="persos.js"></script>
 <script src="decors.js"></script>
 <script src="missions.js"></script>
+<script src="grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>
