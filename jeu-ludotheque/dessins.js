@@ -1,5 +1,5 @@
 // La ludothèque : tous les dessins (SVG tracés à la main, aucune image extérieure) : les pions de Soleil et de Lune,
-// les images du jeu de mémoire, les dominos, le dé, les chevaux, les trois adversaires et les couvercles des boîtes.
+// les images du jeu de mémoire, les dominos, le dé, les chevaux, les quatre adversaires et les couvercles des boîtes.
 (function () {
   'use strict';
   var T = '#3a2a1c';   // le trait
@@ -63,11 +63,12 @@
   function motif(i) { return svg('0 0 100 100', MOTIFS[i].d, 'motif'); }
   var DOS = svg('0 0 100 100', '<rect x="10" y="10" width="80" height="80" rx="14" fill="none" stroke="#ffe1a0" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/><path d="M50 26l7 16l17 2l-13 12l4 17l-15 -9l-15 9l4 -17l-13 -12l17 -2z" fill="#ffe1a0"/>', 'dos');
 
-  /* ───────── les trois adversaires ───────── */
+  /* ───────── les quatre adversaires ───────── */
   var ADVERSAIRES = [
     { nom: 'Doudou', mot: 'très gentil', d: '<circle cx="24" cy="26" r="15" fill="#c98d5a"' + s4 + '/><circle cx="76" cy="26" r="15" fill="#c98d5a"' + s4 + '/><circle cx="24" cy="26" r="6" fill="#f3c9a0"/><circle cx="76" cy="26" r="6" fill="#f3c9a0"/><circle cx="50" cy="54" r="38" fill="#dba56e"' + s4 + '/><ellipse cx="50" cy="66" rx="16" ry="12" fill="#f8e2c4"/><path d="M44 60h12l-6 7z" fill="' + T + '"/><path d="M42 72q8 6 16 0" fill="none"' + s4 + '/><circle cx="36" cy="48" r="4" fill="' + T + '"/><circle cx="64" cy="48" r="4" fill="' + T + '"/><circle cx="26" cy="62" r="6" fill="#ff9f8a" opacity=".7"/><circle cx="74" cy="62" r="6" fill="#ff9f8a" opacity=".7"/>' },
     { nom: 'Filou', mot: 'malin', d: '<path d="M12 10l24 26l-24 10z" fill="#f08a3c"' + s4 + '/><path d="M88 10l-24 26l24 10z" fill="#f08a3c"' + s4 + '/><path d="M12 36q38 -22 76 0q0 34 -38 56q-38 -22 -38 -56z" fill="#f08a3c"' + s4 + '/><path d="M14 44q14 6 24 30l12 16l12 -16q10 -24 24 -30q-2 26 -36 48q-34 -22 -36 -48z" fill="#fff6e6"/><path d="M43 80h14l-7 8z" fill="' + T + '"/><path d="M30 50q6 -5 12 0M58 50q6 -5 12 0" fill="none"' + s4 + '/>' },
-    { nom: 'Hibou', mot: 'réfléchi', d: '<path d="M14 18q6 14 14 8M86 18q-6 14 -14 8" fill="#8a6bbf"' + s4 + '/><path d="M12 40q0 -26 38 -26t38 26v20q0 32 -38 32t-38 -32z" fill="#a487d6"' + s4 + '/><path d="M28 70q22 26 44 0" fill="#e9dcff"/><circle cx="34" cy="44" r="15" fill="#fff"' + s4 + '/><circle cx="66" cy="44" r="15" fill="#fff"' + s4 + '/><circle cx="36" cy="45" r="6" fill="' + T + '"/><circle cx="64" cy="45" r="6" fill="' + T + '"/><path d="M44 58h12l-6 10z" fill="#ffb347"' + s4 + '/>' }
+    { nom: 'Hibou', mot: 'réfléchi', d: '<path d="M14 18q6 14 14 8M86 18q-6 14 -14 8" fill="#8a6bbf"' + s4 + '/><path d="M12 40q0 -26 38 -26t38 26v20q0 32 -38 32t-38 -32z" fill="#a487d6"' + s4 + '/><path d="M28 70q22 26 44 0" fill="#e9dcff"/><circle cx="34" cy="44" r="15" fill="#fff"' + s4 + '/><circle cx="66" cy="44" r="15" fill="#fff"' + s4 + '/><circle cx="36" cy="45" r="6" fill="' + T + '"/><circle cx="64" cy="45" r="6" fill="' + T + '"/><path d="M44 58h12l-6 10z" fill="#ffb347"' + s4 + '/>' },
+    { nom: 'Reine', mot: 'championne', d: '<path d="M10 34q-6 44 40 58q46 -14 40 -58q-6 22 -18 22h-44q-12 0 -18 -22z" fill="#e8962e"' + s4 + '/><path d="M20 52q0 -26 30 -26t30 26q0 34 -30 38q-30 -4 -30 -38z" fill="#ffc65c"' + s4 + '/><path d="M24 30l-4 -24l16 12l14 -14l14 14l16 -12l-4 24z" fill="#ffd23f"' + s4 + '/><circle cx="50" cy="20" r="4" fill="#e2574c"/><circle cx="33" cy="24" r="3" fill="#4f8fe0"/><circle cx="67" cy="24" r="3" fill="#4f8fe0"/><ellipse cx="50" cy="70" rx="15" ry="11" fill="#fff1d2"/><path d="M43 62h14l-7 8z" fill="' + T + '"/><path d="M50 70v4M41 75q9 6 18 0" fill="none"' + s4 + '/><circle cx="37" cy="50" r="4.5" fill="' + T + '"/><circle cx="63" cy="50" r="4.5" fill="' + T + '"/><path d="M29 41l12 3M71 41l-12 3" fill="none"' + s4 + '/>' }
   ];
   function adversaire(n) { return svg('0 0 100 100', ADVERSAIRES[n - 1].d, 'tete'); }
 

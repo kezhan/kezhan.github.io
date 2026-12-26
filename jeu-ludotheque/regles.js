@@ -2,7 +2,7 @@
 // moteur pur, chargé par la page (window.Regles) et par node (verifier.js).
 //
 // Tous les jeux parlent la même langue :
-//   nouveau(o)     une partie neuve. o.age ('4' ou '7'), o.premier (0 ou 1 : qui commence), o.avantage (-1, ou le joueur
+//   nouveau(o)     une partie neuve. o.age ('4', '7' ou '9'), o.premier (0 ou 1 : qui commence), o.avantage (-1, ou le joueur
 //                  qui reçoit un coup de pouce), o.rng (un hasard, Math.random par défaut)
 //   coups(s)       les coups permis pour le joueur s.tour (liste vide si la partie est finie)
 //   jouer(s, c)    la position après le coup c ; s n'est jamais modifiée
@@ -148,10 +148,17 @@
   };
 
   /* ───────── le jeu de Nim : un seul tas, on prend 1, 2 ou 3 cailloux, qui prend le dernier gagne ───────── */
+  // étagère difficile : on prend jusqu'à 3, 4 ou 5 cailloux, et le secret change avec ce nombre. Soleil peut toujours gagner à coup sûr
+  // (contre un adversaire qui ne se trompe jamais, un tas perdu d'avance ne laisserait aucune chance)
+  function nimDur(tour, rng) {
+    var max = 3 + Math.floor(rng() * 3), p = max + 1, n = p * (24 / p < 5 ? 3 : 4) + (tour === 0 ? 1 + Math.floor(rng() * max) : 0);
+    return { n: n, depart: n, max: max, tour: tour, der: 0, coupsJoues: 0 };
+  }
   R.nim = {
     // coup de pouce : le joueur aidé commence, sur un tas où celui qui commence peut gagner à coup sûr
     nouveau: function (o) {
       var rng = hasard(o), a = avantage(o), n = 12 + Math.floor(rng() * 6);
+      if (o && String(o.age) === '9') return nimDur(a >= 0 ? a : premier(o), rng);
       if (a >= 0 && n % 4 === 0) n++;
       return { n: n, depart: n, max: 3, tour: a >= 0 ? a : premier(o), der: 0, coupsJoues: 0 };
     },

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// node jeu-ludotheque/outils/jouer.js [--captures dossier] [--taille LxH] [--jeu nom] [--scene mot] [--lent] [--sans-scenes] [--sans-parcours]
+// node jeu-ludotheque/outils/jouer.js [--captures dossier] [--taille LxH] [--jeu nom] [--scene mot] [--etagere 4|7|9] [--lent] [--sans-scenes] [--sans-parcours]
 // Joue vraiment à la ludothèque dans Chromium (Playwright) : une partie entière de chacun des neuf jeux, à deux et
-// contre l'ordinateur, aux deux âges et à quatre tailles d'écran (téléphone debout et couché et tablette au doigt,
+// contre l'ordinateur, sur les trois étagères (sur la difficile, tous les problèmes aussi) et à quatre tailles d'écran (téléphone debout et couché et tablette au doigt,
 // ordinateur à la souris). Puis des scènes : la démonstration de chaque règle, une partie au clavier, les coups
 // refusés et leur explication, le coup de pouce, le paquet de cartes, le bouton retour, le rechargement, une sauvegarde
 // abîmée, la mémoire interdite, pas de paquet.js.
@@ -19,7 +19,7 @@ var RACINE = path.resolve(path.join(__dirname, '..', '..'));
 var CAPTURES = option('captures'), SEULE = option('taille'), SEUL = option('jeu'), LENT = !!option('lent'), SCENE = option('scene');
 var TAILLES = [{ l: 390, h: 844, doigt: true }, { l: 844, h: 390, doigt: true }, { l: 1024, h: 768, doigt: true }, { l: 1366, h: 768, doigt: false }];
 if (SEULE) TAILLES = TAILLES.filter(function (t) { return t.l + 'x' + t.h === SEULE; });
-var JEUX = { 4: ['memoire', 'morpion', 'dominos', 'chevaux', 'quatre'], 7: ['memoire', 'morpion', 'dominos', 'chevaux', 'quatre', 'dames', 'nim', 'awale', 'moulin'] };
+var JEUX = { 4: ['memoire', 'morpion', 'dominos', 'chevaux', 'quatre'], 7: ['memoire', 'morpion', 'dominos', 'chevaux', 'quatre', 'dames', 'nim', 'awale', 'moulin'], 9: ['dominos', 'quatre', 'dames', 'nim', 'awale', 'moulin'] };
 var MIN = 44, CLE = 'ludotheque', VITESSE = LENT ? 1 : 8;
 
 var echecs = [], faits = 0;
@@ -70,7 +70,7 @@ async function ouvrir(t, o) {
   await p.waitForTimeout(350);
   return p;
 }
-function vu(tous) { var m = { son: false, vu: {} }; if (tous !== false) JEUX[7].forEach(function (j) { m.vu[j] = 1; }); return JSON.stringify(m); }
+function vu(tous) { var m = { son: false, vu: {} }; if (tous !== false) JEUX[7].forEach(function (j) { m.vu[j] = 1; }); if (tous === '9') { m.battu = { 7: {} }; JEUX[7].forEach(function (j) { m.battu[7][j] = [1, 1, 0]; }); } return JSON.stringify(m); }
 // (après un changement d'écran, le jeu ignore les touchers pendant un tiers de seconde : on attend au moins cela)
 async function pause(p, ms) { await p.waitForTimeout(Math.max(ms >= 400 ? 350 : 30, ms / VITESSE)); }
 // toucher comme un enfant : au doigt ou à la souris, au milieu de la cible, après avoir vérifié que rien ne la recouvre
@@ -133,7 +133,7 @@ async function controler(p, ou) {
 }
 
 /* ───────── aller quelque part ───────── */
-async function versEtagere(p, age) { await toucher(p, '.age[data-age="' + age + '"]', 'âge ' + age); await p.waitForSelector('#etagere:not([hidden])'); await pause(p, 400); }
+async function versEtagere(p, age) { await toucher(p, '.age[data-age="' + Math.min(age, 7) + '"]', 'porte ' + age); if (+age === 9) { await pause(p, 500); await toucher(p, '#plusDifficile', 'plus difficile'); } await p.waitForSelector('#etagere:not([hidden])'); await pause(p, 400); }
 async function versPrepa(p, jeu) { await pause(p, 400); await toucher(p, '.boite[data-jeu="' + jeu + '"]', 'boîte ' + jeu); await p.waitForSelector('#prepa:not([hidden])'); await pause(p, 400); }
 async function regler(p, mode, niveau, pouce) {
   await toucher(p, mode === 'deux' ? '#modes [data-mode="deux"]' : '#modes [data-niveau="' + niveau + '"]', 'mode');
@@ -176,10 +176,38 @@ async function partie(p, o) {
 }
 
 /* ───────── les parcours : toutes les parties, à toutes les tailles ───────── */
+// tous les problèmes d'une boîte : au premier, un mauvais coup voulu (Reine répond, la position revient), puis la solution
+function net(s) { return JSON.stringify(s, function (q, v) { return q === '_c' ? undefined : v; }); }
+async function problemes(p, jeu) {
+  await versPrepa(p, jeu); await toucher(p, '#versPb', 'problèmes'); await pause(p, 400); ok(!(await p.isVisible('#pouces')), 'pas de coup de pouce pour un problème'); await controler(p, jeu + ' préparation des problèmes'); await capture(p, jeu + '-prepa-pb');
+  await toucher(p, '#jouer', 'jouer'); await p.waitForSelector('#jeu:not([hidden])'); await pause(p, 600);
+  for (var k = 0; k < 6; k++) {
+    var e = await etat(p), depart = net(e.s), i; ok(e.pb === k, p.taille + ' ' + jeu + ' : problème ' + (k + 1) + ' attendu, ' + (e.pb + 1) + ' ouvert');
+    if (!k) await capture(p, jeu + '-pb');
+    await controler(p, jeu + ' problème ' + (k + 1));
+    if (!k) {
+      // un coup qui n'est pas le bon, touché pièce par pièce
+      var faux = await p.evaluate(function () { var x = window.__ludo.etat(), J = window.Regles[x.id], bon = JSON.stringify(window.Problemes.bons(x.id, x.s, x.reste)[0]); return J.touches(x.s, J.coups(x.s).filter(function (c) { return JSON.stringify(c) !== bon; })[0]); });
+      for (i = 0; i < faux.length; i++) { await toucher(p, '#plateau [data-c="' + faux[i] + '"]', jeu + ' mauvais coup'); await p.waitForTimeout(40); }
+      await p.waitForFunction(function () { return window.__ludo.etat().essais === 1; }, null, { timeout: 8000 }).catch(function () { });
+      await p.waitForTimeout(150); await controler(p, jeu + ' problème raté'); await capture(p, jeu + '-pb-rate');
+      await p.waitForFunction(function () { return !window.__ludo.etat().bloque; }, null, { timeout: 8000 }).catch(function () { }); e = await etat(p);
+      ok(e.essais === 1 && net(e.s) === depart, p.taille + ' ' + jeu + ' : après l’erreur, la position revient (essais ' + e.essais + ')');
+    }
+    var r = await partie(p, { nom: jeu + '-pb' + (k + 1), controleA: 2 });
+    if (!r) return; ok(r.fin.indexOf('Résolu') === 0, p.taille + ' ' + jeu + ' problème ' + (k + 1) + ' : fin « ' + r.fin + ' »');
+    if (k < 5) { await toucher(p, '#refaire', 'problème suivant'); await pause(p, 600); }
+  }
+  ok(await p.isVisible('#paquet'), p.taille + ' ' + jeu + ' : les six problèmes donnent un paquet');
+  await toucher(p, '#versEtagere', 'l’étagère'); await p.waitForSelector('#etagere:not([hidden])'); ok(/6 sur 6/.test(await p.textContent('.boite[data-jeu="' + jeu + '"] em')), p.taille + ' ' + jeu + ' : 6 sur 6 sur la boîte');
+  dit('    ' + p.taille + ' ' + jeu + ' : six problèmes');
+}
+
 async function parcours(t) {
-  for (var a = 0; a < 2; a++) {
-    var age = a ? '7' : '4', jeux = JEUX[age].filter(function (j) { return !SEUL || j === SEUL; });
-    var p = await ouvrir(t, { memo: vu() });
+  for (var a = 0; a < 3; a++) {
+    var age = ['4', '7', '9'][a]; if (option('etagere') && option('etagere') !== age) continue;
+    var jeux = JEUX[age].filter(function (j) { return !SEUL || j === SEUL; });
+    var p = await ouvrir(t, { memo: vu(age) });
     await controler(p, 'accueil'); if (!a) await capture(p, 'accueil');
     await versEtagere(p, age); await controler(p, 'étagère ' + age + ' ans'); await capture(p, 'etagere-' + age);
     for (var i = 0; i < jeux.length; i++) {
@@ -200,10 +228,11 @@ async function parcours(t) {
       var s = await partie(p, { nom: jeu + '-' + age + '-ordi' });
       if (s) ok(/gagné|Égalité/.test(s.fin), p.taille + ' ' + jeu + ' contre Doudou : fin « ' + s.fin + ' »');
       var lent = await p.evaluate(function () { return window.__lent; });
-      ok(lent < 450, p.taille + ' ' + jeu + ' : l’ordinateur réfléchit ' + Math.round(lent) + ' ms au plus');
+      ok(lent < (a === 2 ? 900 : 450), p.taille + ' ' + jeu + ' : l’ordinateur réfléchit ' + Math.round(lent) + ' ms au plus');
       dit('    ' + p.taille + ' ' + age + ' ans ' + jeu + ' : à deux ' + (r ? r.coups + ' touchers, « ' + r.fin + ' »' : 'raté') + ' ; contre Doudou ' + (s ? s.coups + ' touchers, « ' + s.fin + ' »' : 'raté') + ' ; réflexion ' + Math.round(lent) + ' ms ; ' + Math.round((Date.now() - debut) / 1000) + ' s');
       if (await p.isVisible('#voile')) await toucher(p, '#versEtagere', 'l’étagère'); else await toucher(p, '#maison', 'étagère');
       await p.waitForSelector('#etagere:not([hidden])');
+      if (a === 2 && jeu !== 'dominos') await problemes(p, jeu);
     }
     await pause(p, 400); await controler(p, 'étagère ' + age + ' ans après les parties'); await capture(p, 'etagere-' + age + '-apres');
     await p.context().close();

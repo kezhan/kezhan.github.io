@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La ludothèque</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Une étagère de jeux de société de toujours, pour les 4 et 7 ans : paires, morpion, dominos, petits chevaux, quatre en ligne, dames, Nim, awalé, moulin. À deux sur le même écran ou contre l’ordinateur.">
+<meta name="description" content="Une étagère de jeux de société de toujours, au niveau de l’enfant : paires, morpion, dominos, petits chevaux, quatre en ligne, dames, Nim, awalé, moulin. À deux sur le même écran ou contre l’ordinateur, et des problèmes à résoudre.">
 <meta name="theme-color" content="#f6e3c0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -66,7 +66,7 @@
     <h2>Quelle boîte ouvres-tu&nbsp;?</h2>
     <p id="bilan" aria-live="polite"></p>
     <ul id="boites"></ul>
-    <div class="choix"><button type="button" id="changer">Changer d’âge</button></div>
+    <div class="choix"><button type="button" class="palier" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg><span>Plus facile</span></button><button type="button" id="changer">Revenir à l’entrée</button><button type="button" class="palier" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg><span>Plus difficile</span></button></div>
   </section>
 
   <section id="prepa" class="panneau" hidden>
@@ -81,6 +81,7 @@
         <button type="button" data-mode="ordi" data-niveau="1" aria-pressed="false"><span class="tete" aria-hidden="true"></span><b>Doudou</b><small>très gentil</small><i class="battu" aria-hidden="true"></i></button>
         <button type="button" data-mode="ordi" data-niveau="2" aria-pressed="false"><span class="tete" aria-hidden="true"></span><b>Filou</b><small>malin</small><i class="battu" aria-hidden="true"></i></button>
         <button type="button" data-mode="ordi" data-niveau="3" aria-pressed="false"><span class="tete" aria-hidden="true"></span><b>Hibou</b><small>réfléchi</small><i class="battu" aria-hidden="true"></i></button>
+        <button type="button" data-mode="pb" id="versPb" aria-pressed="false" hidden><span class="tete" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 8a30 30 0 0 1 17 55q-4 4 -4 11h-26q0 -7 -4 -11a30 30 0 0 1 17 -55z" fill="#ffd23f" stroke="#3a2a1c" stroke-width="4" stroke-linejoin="round"/><path d="M38 82h24M41 91h18M42 44l8 8l8 -8M50 52v20" fill="none" stroke="#3a2a1c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Problèmes</b><small></small></button>
       </div>
     </div>
     <div class="reglage" role="group" aria-labelledby="pouceTitre">
@@ -137,6 +138,7 @@
 <script src="../cartes/paquet.js"></script>
 <script src="regles.js"></script>
 <script src="ia.js"></script>
+<script src="problemes.js"></script>
 <script src="demos.js"></script>
 <script src="dessins.js"></script>
 <script src="vues.js"></script>

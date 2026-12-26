@@ -321,10 +321,53 @@ function match(id, na, nb, parties, ms) {
   dire(ok, '« montre-moi un bon coup » propose toujours un coup permis, dans les neuf jeux');
 })();
 
+/* ═════════ 3 bis. l'étagère difficile : la championne et les problèmes ═════════ */
+console.log('=== l’étagère difficile ===');
+[['quatre', 16], ['dames', 14], ['awale', 12], ['moulin', 8], ['nim', 20], ['dominos', 60]].forEach(function (t) {
+  var r = match(t[0], 4, 3, t[1], 45);   // ici, tous deux ont le même temps
+  dire(!r.illegal && r.a >= r.b - (t[0] === 'dominos' ? 10 : 2), t[0] + ' : championne contre réfléchi ' + r.a + '-' + r.b + ', ' + r.nul + ' égalités, réponse la plus lente ' + r.lent + ' ms');
+});
+(function () {
+  var J = R.nim, bon = true, vus = {};
+  for (var g = 0; g < 300; g++) { var s = J.nouveau({ age: '9', premier: g % 2, rng: graine(g) }); vus[s.max] = 1; if ((s.n % (s.max + 1) !== 0) !== (s.tour === 0) || s.n < 12 || s.n > 24) bon = false; }
+  dire(bon && Object.keys(vus).join() === '3,4,5', 'Nim difficile : de 3 à 5 cailloux permis, et Soleil peut toujours gagner');
+})();
+(function () {
+  var PB = require('./problemes.js');
+  // un calcul indépendant de celui du jeu : on énumère toutes les suites, sans élagage, et on rend le nombre de coups du gain forcé
+  function duree(J, s, max) {
+    var f = J.fin(s), cs, i, d, m; if (f) return f.gagnant === 0 ? 0 : Infinity; if (max < 0) return Infinity;
+    cs = J.coups(s); m = s.tour === 0 ? Infinity : 0;
+    if (s.tour === 0 && !max) return Infinity;
+    for (i = 0; i < cs.length; i++) { d = duree(J, J.jouer(s, cs[i]), s.tour === 0 ? max - 1 : max); if (s.tour === 0) m = Math.min(m, d + 1); else { m = Math.max(m, d); if (m === Infinity) break; } }
+    return m;
+  }
+  Object.keys(PB.LISTE).forEach(function (id) {
+    var J = R[id], pb = '', lent = 0;
+    PB.LISTE[id].forEach(function (q, k) {
+      var s = PB.etat(id, k), ou = ' problème ' + (k + 1), t, bons, x, n, tours;
+      if (id === 'nim') { bons = J.coups(s).filter(function (c) { return (s.n - c.k) % (s.max + 1) === 0; }); if (s.n > 24) pb = ou + ' : trop de cailloux'; }
+      else {
+        bons = J.coups(s).filter(function (c) { return duree(J, J.jouer(s, c), q.n - 1) <= q.n - 1; });
+        if (duree(J, s, q.n) !== q.n) pb = ou + ' : ne se gagne pas exactement en ' + q.n;
+        if (id === 'awale' && somme(q.p) !== 48) pb = ou + ' : il manque des graines';
+        if (id === 'quatre') for (var c = 0; c < 7; c++) for (var r = 1; r < 6; r++) if (s.g[r * 7 + c] >= 0 && s.g[(r - 1) * 7 + c] < 0) pb = ou + ' : un pion flotte';
+      }
+      if (bons.length !== 1) pb = ou + ' : ' + bons.length + ' bons premiers coups';
+      if (JSON.stringify(PB.bons(id, s, q.n)) !== JSON.stringify(bons)) pb = ou + ' : le jeu ne reconnaît pas le bon coup';
+      // Reine répond toujours un coup permis ; après chaque mauvais premier coup, sa réponse empêche vraiment le gain
+      J.coups(s).forEach(function (c) { x = J.jouer(s, c); if (J.fin(x)) return; t = Date.now(); var rep = PB.reponse(id, x, q.n - 1); lent = Math.max(lent, Date.now() - t); if (!a(id, x, rep)) pb = ou + ' : réponse interdite'; else if (JSON.stringify(c) !== JSON.stringify(bons[0]) && PB.gagne(id, J.jouer(x, rep), q.n - 1)) pb = ou + ' : la réponse ne montre pas l’erreur'; });
+      for (x = s, n = q.n, tours = 0; !J.fin(x) && tours++ < 40;) { if (x.tour === 0) { x = J.jouer(x, PB.bons(id, x, n)[0]); n--; } else x = J.jouer(x, PB.reponse(id, x, n)); }
+      if (!J.fin(x) || J.fin(x).gagnant !== 0) pb = ou + ' : la solution ne va pas au bout';
+    });
+    dire(!pb && PB.LISTE[id].length === 6 && lent < 300, id + ' : 6 problèmes, une seule clé chacun, réponse en ' + lent + ' ms' + (pb ? ' →' + pb : ''));
+  });
+})();
+
 /* ═════════ 4. les démonstrations ═════════ */
 console.log('=== les démonstrations des règles ===');
 R.LISTE.forEach(function (id) {
-  ['4', '7'].forEach(function (age) {
+  ['4', '7', '9'].forEach(function (age) {
     if (D.AGES[id].indexOf(age) < 0) return;
     var d = D.demo(id, age), s = d.s, pb = '', n = 0;
     d.pas.forEach(function (p, i) {

@@ -6,7 +6,7 @@
   'use strict';
   var R = typeof module !== 'undefined' && module.exports ? require('./regles.js') : racine.Regles;
   var D = {};
-  D.AGES = { memoire: ['4', '7'], morpion: ['4', '7'], dominos: ['4', '7'], chevaux: ['4', '7'], quatre: ['4', '7'], dames: ['7'], nim: ['7'], awale: ['7'], moulin: ['7'] };
+  D.AGES = { memoire: ['4', '7'], morpion: ['4', '7'], dominos: ['4', '7', '9'], chevaux: ['4', '7'], quatre: ['4', '7', '9'], dames: ['7', '9'], nim: ['7', '9'], awale: ['7', '9'], moulin: ['7', '9'] };
   D.NOMS = { memoire: 'Les paires', morpion: 'Le morpion', dominos: 'Les dominos', chevaux: 'Les petits chevaux', quatre: 'Quatre en ligne',
     dames: 'Les dames', nim: 'Le jeu de Nim', awale: 'L’awalé', moulin: 'Le moulin' };
   D.PHRASES = { memoire: 'Retrouve les deux cartes pareilles', morpion: 'Aligne trois pions', dominos: 'Les mêmes points se touchent', chevaux: 'Lance le dé et fais le tour',
@@ -34,7 +34,7 @@
     awale: ['part avec quatre graines d’avance', 'pars avec quatre graines d’avance'],
     moulin: ['a deux pions de plus que l’autre', 'as deux pions de plus que l’autre']
   };
-  D.pouce = function (id, age, toi) { var p = D.POUCE[id]; if (!Array.isArray(p)) p = p[age]; return p[toi ? 1 : 0]; };
+  D.pouce = function (id, age, toi) { var p = D.POUCE[id]; if (!Array.isArray(p)) p = p[age === '4' ? 4 : 7]; return p[toi ? 1 : 0]; };
 
   function vide(n, v) { var t = []; for (var i = 0; i < n; i++) t.push(v); return t; }
   function avec(n, v, o) { var t = vide(n, v); Object.keys(o).forEach(function (k) { t[k] = o[k]; }); return t; }

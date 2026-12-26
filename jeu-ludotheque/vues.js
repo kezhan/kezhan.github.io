@@ -91,9 +91,9 @@
       }
       return h + '</div><p class="reste">' + (s.n ? 'Il reste <b>' + s.n + '</b> ' + (s.n > 1 ? 'cailloux' : 'caillou') : 'Il ne reste plus rien') + '</p>';
     },
-    dit: function () { return 'Prends 1, 2 ou 3 cailloux par le bout. Qui prend le dernier gagne.'; },
+    dit: function (s) { return 'Prends ' + (s.max === 3 ? '1, 2 ou 3' : 'de 1 à ' + s.max) + ' cailloux par le bout. Qui prend le dernier gagne.'; },
     score: function () { return ''; },
-    pourquoi: function (s, c) { return +c.slice(1) < s.n ? 'Pas plus de trois cailloux à la fois, et toujours par le bout.' : ''; }
+    pourquoi: function (s, c) { return +c.slice(1) < s.n ? 'Pas plus de ' + ['trois', 'quatre', 'cinq', 'six'][s.max - 3] + ' cailloux à la fois, et toujours par le bout.' : ''; }
   };
 
   /* ───────── awalé ───────── */

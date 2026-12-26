@@ -5,15 +5,15 @@
 // plateaux de vues.js, les dessins de dessins.js. Les victoires sont gardées dans localStorage.
 (function () {
   'use strict';
-  var R = window.Regles, IA = window.IA, D = window.Demos, V = window.Vues, P = window.Dessins;
+  var R = window.Regles, IA = window.IA, D = window.Demos, V = window.Vues, P = window.Dessins, PB = window.Problemes;
   function $(id) { return document.getElementById(id); }
   var CLE = 'ludotheque', N = ['Soleil', 'Lune'];
   // la sauvegarde est relue champ par champ : un fichier abîmé ou d'une autre version ne casse rien, on garde ce qui est lisible
   function relire(lu) {
-    var m = { son: true, battu: { 4: {}, 7: {} }, vu: {}, mode: {}, niveau: { 4: 1, 7: 2 }, parties: 0 };
+    var m = { son: true, battu: { 4: {}, 7: {}, 9: {} }, pb: {}, vu: {}, mode: {}, niveau: { 4: 1, 7: 2, 9: 1 }, parties: 0 };
     if (!lu || typeof lu !== 'object' || Array.isArray(lu)) return m;
     m.son = lu.son !== false && lu.son !== 0;
-    [4, 7].forEach(function (a) {
+    [4, 7, 9].forEach(function (a) {
       R.LISTE.forEach(function (id) {
         var b = lu.battu && lu.battu[a] && lu.battu[a][id];
         if (Array.isArray(b)) m.battu[a][id] = [b[0] ? 1 : 0, b[1] ? 1 : 0, b[2] ? 1 : 0];
@@ -22,6 +22,7 @@
       var mo = lu.mode && lu.mode[a]; if (mo === 'deux' || mo === 'ordi') m.mode[a] = mo;
     });
     R.LISTE.forEach(function (id) { if (lu.vu && typeof lu.vu === 'object' && lu.vu[id]) m.vu[id] = 1; });
+    Object.keys(PB.LISTE).forEach(function (id) { var l = lu.pb && lu.pb[id]; if (Array.isArray(l)) m.pb[id] = PB.LISTE[id].map(function (_, k) { return l[k] ? 1 : 0; }); });
     if (typeof lu.parties === 'number' && lu.parties > 0 && isFinite(lu.parties)) m.parties = Math.floor(lu.parties);
     return m;
   }
@@ -30,6 +31,20 @@
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* rien */ } }
   var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var age = null, C = null, J = null, minuteries = [];
+
+  // ---------- la série suit l'enfant ----------
+  // La porte ouvre l'étagère 4 ou 7 ; la 9, plus difficile, s'ouvre quand le niveau est là, ou après dix-huit étoiles sur l'étagère 7.
+  // Sur l'étagère 9, les trois adversaires sont Filou, Hibou et Reine : chacun est un cran plus fort.
+  var JR = window.Joueurs;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function resolus(id) { return (memo.pb[id] || []).reduce(function (t, x) { return t + x; }, 0); }
+  function gagnees(a) { return R.LISTE.reduce(function (t, id) { return t + (memo.battu[a][id] || []).reduce(function (u, x) { return u + x; }, 0) + (a === '9' ? resolus(id) : 0); }, 0); }
+  function serieDe(p) { return p === '7' && joueur() && (cran() >= 8.8 || gagnees('7') >= 18 || cran() >= 8.2 && gagnees('9')) ? '9' : p; }
+  function force(n) { return n + (age === '9' ? 1 : 0); }
+  function adv(n) { return P.ADVERSAIRES[force(n) - 1]; }
+  function tete(n) { return P.adversaire(force(n)); }
+  function avis(juste) { try { if (joueur()) JR.resultat(juste); } catch (e) { /* sans joueur */ } }   // toujours avant d'écrire la sauvegarde
   // (moins de mouvement ne veut pas dire moins de temps pour lire : les délais restent les mêmes)
   function plusTard(f, ms) { var t = setTimeout(f, ms); minuteries.push(t); return t; }
   function oublier() { minuteries.forEach(clearTimeout); minuteries = []; }
@@ -116,20 +131,22 @@
   }
   function etoiles(id) { var b = memo.battu[age][id] || [0, 0, 0]; return b[0] + b[1] + b[2]; }
   function dessinerEtagere() {
+    $('plusFacile').hidden = age === '4'; $('plusDifficile').hidden = age === '9' || age === '7' && !(gagnees('7') >= 18 || gagnees('9') || cran() >= 8.8);
     var jeux = R.LISTE.filter(function (id) { return D.AGES[id].indexOf(age) >= 0; }), total = 0;
     $('boites').innerHTML = jeux.map(function (id) {
       var n = etoiles(id), et = ''; total += n;
       for (var k = 0; k < 3; k++) et += '<i class="' + (k < n ? 'gagnee' : '') + '">' + P.ETOILE + '</i>';
       return '<li><button type="button" class="boite" data-jeu="' + id + '" style="--fond:' + P.BOITES[id].fond + '" aria-label="' + D.NOMS[id] + '. ' + D.PHRASES[id] + '. ' +
         (n ? n + ' adversaire' + (n > 1 ? 's' : '') + ' sur 3 déjà battu' + (n > 1 ? 's' : '') : 'Aucun adversaire battu pour l’instant') + '.">' +
-        P.boite(id) + '<b>' + D.NOMS[id] + '</b><small>' + D.PHRASES[id] + '</small><span class="etoiles" aria-hidden="true">' + et + '</span></button></li>';
+        P.boite(id) + '<b>' + D.NOMS[id] + '</b><small>' + D.PHRASES[id] + '</small><span class="etoiles" aria-hidden="true">' + et + '</span>' +
+        (age === '9' && PB.LISTE[id] ? '<em>Problèmes : ' + resolus(id) + ' sur ' + PB.LISTE[id].length + '</em>' : '') + '</button></li>';
     }).join('');
     $('boites').dataset.n = jeux.length;
     $('bilan').textContent = total ? insecable(total + ' étoile' + (total > 1 ? 's' : '') + ' sur ' + jeux.length * 3 + ' : une par adversaire battu.') : 'Une étoile par adversaire battu : trois par boîte.';
   }
 
   // Le bouton « retour » du navigateur (ou le geste de la tablette) remonte d'un écran : partie → préparation → étagère →
-  // choix de l'âge → page d'avant. Chaque écran est une entrée de l'historique ; recharger la page rouvre le même
+  // entrée → page d'avant. Chaque écran est une entrée de l'historique ; recharger la page rouvre le même
   // (une partie en cours n'est pas gardée : on revient à sa préparation).
   var histo = !!(window.history && history.pushState && history.replaceState);
   function etatHisto() { try { return histo ? history.state : null; } catch (e) { return null; } }
@@ -140,8 +157,8 @@
     sinon();
   }
   function afficher(e) {   // montre l'écran d'une entrée de l'historique, sans y toucher
-    if (e && (e.age === '4' || e.age === '7') && (e.ecran === 'etagere' || e.ecran === 'prepa' || e.ecran === 'jeu')) {
-      age = e.age; document.body.dataset.age = age;
+    if (e && (e.age === '4' || e.age === '7' || e.age === '9') && (e.ecran === 'etagere' || e.ecran === 'prepa' || e.ecran === 'jeu')) {
+      age = e.age; document.body.dataset.serie = age;
       if (e.ecran !== 'etagere' && R[e.jeu] && D.AGES[e.jeu].indexOf(age) >= 0) { preparer(e.jeu); return; }
       ouvrirEtagere(); return;
     }
@@ -153,37 +170,40 @@
     dessinerEtagere(); montrer('etagere');
     ditEcran = 'Quelle boîte ouvres-tu ? Touche celle qui te plaît.'; if (age === '4') dire(ditEcran);
   }
-  function choisirAge(a) { age = String(a); document.body.dataset.age = age; ouvrirEtagere(); noter({ ecran: 'etagere', age: age }); }
+  function choisirAge(a) { age = String(a); document.body.dataset.serie = age; ouvrirEtagere(); noter({ ecran: 'etagere', age: age }); }
 
   // ---------- préparer une partie ----------
+  function apprend(id) { return age === '9' && id === 'nim' ? 'Le nombre de cailloux permis change d’une partie à l’autre : le secret change avec lui.' : D.APPREND[id]; }
   function preparer(id) {
     C = { id: id, mode: memo.mode[age] || 'ordi', niveau: memo.niveau[age], pouce: -1 };
     $('ficheBoite').innerHTML = P.boite(id); $('ficheBoite').style.setProperty('--fond', P.BOITES[id].fond);
-    $('ficheNom').textContent = D.NOMS[id]; $('ficheApprend').textContent = insecable(D.APPREND[id]);
+    $('ficheNom').textContent = D.NOMS[id]; $('ficheApprend').textContent = insecable(apprend(id));
     majPrepa(); montrer('prepa');
     ditEcran = D.NOMS[id] + '. ' + D.PHRASES[id] + '. Touche un animal pour jouer contre lui, ou les deux ronds pour jouer à deux. Puis touche la flèche, tout en bas.';
     if (age === '4') dire(ditEcran);
     try { $('jouer').focus({ preventScroll: true }); } catch (e) { /* rien */ }
   }
   function majPrepa() {
-    var battu = memo.battu[age][C.id] || [0, 0, 0];
+    var battu = memo.battu[age][C.id] || [0, 0, 0], pbs = age === '9' && PB.LISTE[C.id];
+    $('versPb').hidden = !pbs; if (pbs) $('versPb').querySelector('small').textContent = resolus(C.id) + ' sur ' + pbs.length;
+    $('modes').dataset.n = pbs ? 5 : 4; $('prepa').classList.toggle('sansPouce', C.mode === 'pb');
     Array.prototype.forEach.call($('modes').children, function (b) {
-      var n = +b.dataset.niveau || 0, choisi = b.dataset.mode === C.mode && (C.mode === 'deux' || n === C.niveau);
+      var n = +b.dataset.niveau || 0, choisi = b.dataset.mode === C.mode && (C.mode !== 'ordi' || n === C.niveau);
       b.setAttribute('aria-pressed', String(choisi));
-      if (n) { b.classList.toggle('vaincu', !!battu[n - 1]); b.setAttribute('aria-label', P.ADVERSAIRES[n - 1].nom + ', ' + P.ADVERSAIRES[n - 1].mot + (battu[n - 1] ? ' (déjà battu)' : '')); }
+      if (n) { b.querySelector('b').textContent = adv(n).nom; b.querySelector('small').textContent = adv(n).mot; b.querySelector('.tete').innerHTML = tete(n); b.classList.toggle('vaincu', !!battu[n - 1]); b.setAttribute('aria-label', adv(n).nom + ', ' + adv(n).mot + (battu[n - 1] ? ' (déjà battu)' : '')); }
     });
     Array.prototype.forEach.call($('pouces').children, function (b) {
       b.setAttribute('aria-pressed', String(+b.dataset.pouce === C.pouce));
-      if (b.dataset.pouce === '1') b.querySelector('b').textContent = C.mode === 'ordi' ? P.ADVERSAIRES[C.niveau - 1].nom : 'Lune';
+      if (b.dataset.pouce === '1') b.querySelector('b').textContent = C.mode === 'ordi' ? adv(C.niveau).nom : 'Lune';
       if (b.dataset.pouce === '0') b.querySelector('b').textContent = C.mode === 'ordi' ? 'Moi' : 'Soleil';
     });
-    var toi = C.mode === 'ordi' && C.pouce === 0, qui = C.mode === 'ordi' ? P.ADVERSAIRES[C.niveau - 1].nom : N[C.pouce];
+    var toi = C.mode === 'ordi' && C.pouce === 0, qui = C.mode === 'ordi' ? adv(C.niveau).nom : N[C.pouce];
     $('pouceTexte').textContent = insecable(C.pouce < 0 ? 'Pour équilibrer la partie entre un petit et un grand.' : (toi ? 'Tu' : qui) + ' ' + D.pouce(C.id, age, toi) + '.');
   }
   $('modes').addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b || tropTot()) return;
     audio(); son.touche(); C.mode = b.dataset.mode; if (b.dataset.niveau) C.niveau = +b.dataset.niveau; majPrepa();
-    if (age === '4') dire(C.mode === 'deux' ? 'À deux, sur le même écran.' : 'Contre ' + P.ADVERSAIRES[C.niveau - 1].nom + ', ' + P.ADVERSAIRES[C.niveau - 1].mot + '.');
+    if (age === '4') dire(C.mode === 'deux' ? 'À deux, sur le même écran.' : 'Contre ' + adv(C.niveau).nom + ', ' + adv(C.niveau).mot + '.');
   });
   $('pouces').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b || tropTot()) return; audio(); son.touche(); C.pouce = +b.dataset.pouce; majPrepa(); if (age === '4') dire($('pouceTexte').textContent); });
 
@@ -193,9 +213,9 @@
     $('titre').textContent = insecable(titre); $('texte').textContent = insecable(texte);
     var b = $('bulle'); b.className = ''; if (classe) { void b.offsetWidth; b.className = classe; }
   }
-  function nomDe(j) { return J.mode === 'ordi' ? (j === 0 ? 'Toi' : P.ADVERSAIRES[J.niveau - 1].nom) : N[j]; }
+  function nomDe(j) { return J.mode === 'ordi' ? (j === 0 ? 'Toi' : adv(J.niveau).nom) : N[j]; }
   // contre l'ordinateur, l'autre joueur ne s'appelle pas Lune : on lui rend son nom
-  function nommer(t) { return J.mode === 'ordi' ? t.replace(/\bLune\b/g, P.ADVERSAIRES[J.niveau - 1].nom) : t; }
+  function nommer(t) { return J.mode === 'ordi' ? t.replace(/\bLune\b/g, adv(J.niveau).nom) : t; }
   function ordiAuTrait() { return J.mode === 'ordi' && J.s.tour === 1; }
   function fin() { return R[J.id].fin(J.s); }
 
@@ -236,7 +256,7 @@
     var f = fin(), h = '';
     for (var j = 0; j < 2; j++) {
       var sc = V[J.id].score(J.s, j), ordi = J.mode === 'ordi' && j === 1;
-      h += '<div class="joueur j' + j + (!f && J.s.tour === j ? ' actif' : '') + (f && f.gagnant === j ? ' gagnant' : '') + '">' + (ordi ? P.adversaire(J.niveau) : P.embleme(j)) +
+      h += '<div class="joueur j' + j + (!f && J.s.tour === j ? ' actif' : '') + (f && f.gagnant === j ? ' gagnant' : '') + '">' + (ordi ? tete(J.niveau) : P.embleme(j)) +
         '<b>' + nomDe(j) + (J.pouce === j ? '<i title="coup de pouce" aria-label=" (coup de pouce)">+</i>' : '') + '</b>' + (sc ? '<small>' + sc + '</small>' : '') + '</div>';
     }
     $('joueurs').innerHTML = h;
@@ -245,12 +265,12 @@
   function majConsigne(parle) {
     var x = contexte(), titre, texte = '';
     if (ordiAuTrait()) {
-      titre = P.ADVERSAIRES[J.niveau - 1].nom + ' réfléchit…';
-      if (J.id === 'chevaux' && J.lance) texte = P.ADVERSAIRES[J.niveau - 1].nom + ' a fait ' + J.s.de + '.';
-      $('mascotte').innerHTML = P.adversaire(J.niveau); J.ditTour = 1;
+      titre = adv(J.niveau).nom + ' réfléchit…';
+      if (J.id === 'chevaux' && J.lance) texte = adv(J.niveau).nom + ' a fait ' + J.s.de + '.';
+      $('mascotte').innerHTML = tete(J.niveau); J.ditTour = 1;
     } else {
-      titre = J.mode === 'ordi' ? 'À toi !' : 'À toi, ' + N[J.s.tour] + ' !';
-      texte = nommer(V[J.id].dit(J.s, x));
+      titre = J.pb >= 0 ? 'Problème ' + (J.pb + 1) : J.mode === 'ordi' ? 'À toi !' : 'À toi, ' + N[J.s.tour] + ' !';
+      texte = J.pb >= 0 && !J.pre.length ? consignePb() : nommer(V[J.id].dit(J.s, x));
       $('mascotte').innerHTML = P.embleme(J.s.tour);
     }
     parler(titre, texte);
@@ -273,13 +293,35 @@
   // ---------- une partie ----------
   function commencer(premier) {
     oublier(); taire(); $('fete').innerHTML = '';
+    if (C.mode === 'pb') { commencerPb(); return; }
     var G = R[C.id];
+    C.pb = undefined;
     J = { id: C.id, mode: C.mode, niveau: C.niveau, pouce: C.pouce, pre: [], indice: null, bloque: false, fini: false, demo: null, lance: C.id !== 'chevaux', premier: premier || 0, coups: 0, aides: 0 };
     J.s = G.nouveau({ age: age, premier: J.premier, avantage: J.pouce });
     memo.mode[age] = J.mode; if (J.mode === 'ordi') memo.niveau[age] = J.niveau; garder();
     montrer('jeu'); document.body.dataset.jeu = J.id; plateau.dataset.jeu = J.id;
     boutons(); majNum(); rendre(); majJoueurs();
     tour(true);
+  }
+  // un problème : une position toute prête, Soleil joue contre Reine. J.reste : les coups qu'il a encore pour gagner
+  function poserPb() { J.s = PB.etat(J.id, J.pb); J.reste = PB.LISTE[J.id][J.pb].n; J.perdu = false; }
+  function premierPb(id) { var l = memo.pb[id] || [], k; for (k = 0; k < PB.LISTE[id].length; k++) if (!l[k]) return k; return 0; }
+  function commencerPb() {
+    if (C.pb === undefined) C.pb = premierPb(C.id);
+    J = { id: C.id, mode: 'ordi', niveau: 3, pouce: -1, pre: [], indice: null, bloque: false, fini: false, demo: null, lance: true, premier: 0, coups: 0, aides: 0, essais: 0, pb: C.pb };
+    poserPb(); montrer('jeu'); document.body.dataset.jeu = J.id; plateau.dataset.jeu = J.id;
+    boutons(); majNum(); tour(true);
+  }
+  function consignePb() {
+    if (J.id === 'nim') return 'Combien en prendre pour être sûr de gagner ? De 1 à ' + J.s.max + ' cailloux, et le dernier gagne.';
+    return (J.reste === PB.LISTE[J.id][J.pb].n ? 'Gagne en ' : 'Encore ') + J.reste + ' coup' + (J.reste > 1 ? 's, quoi que réponde Reine.' : ' !') + (J.id === 'awale' ? ' Il te faut 25 graines.' : '');
+  }
+  // le plan ne marche plus : Reine a montré pourquoi, on repose la position
+  function raterPb() {
+    J.bloque = true; J.essais++; rendre(); majJoueurs(); son.doute();
+    var f = fin(), n = PB.LISTE[J.id][J.pb].n, texte = f && f.gagnant === 1 ? 'Reine a gagné la première.' : J.id === 'nim' ? 'Reine te laisse ' + J.s.n + ' cailloux : c’est elle qui est sûre de gagner.' : J.reste > 0 ? 'Avec cette réponse, tu ne peux plus gagner en ' + n + ' coup' + (n > 1 ? 's' : '') + '.' : 'Ce n’est pas encore gagné.';
+    parler('Regarde bien', texte + ' Cherche un autre plan : on remet les pions.'.replace('pions', J.id === 'nim' ? 'cailloux' : J.id === 'awale' ? 'graines' : 'pions'), 'alerte');
+    plusTard(function () { J.bloque = false; poserPb(); tour(); }, 4200);
   }
   // au joueur suivant : l'ordinateur joue après un petit temps, un joueur qui ne peut que passer passe tout seul
   function tour(debut) {
@@ -294,7 +336,7 @@
   function passer(c) { J.bloque = true; rendre(); son.doute(); plusTard(function () { J.bloque = false; jouerCoup(c); }, age === '4' && voixPrete() ? 4600 : 2600); }
   function coupOrdi() {
     if (!J || J.fini || !ordiAuTrait()) return;
-    var c = IA.choisir(J.id, J.s, J.niveau);
+    var c = J.pb >= 0 ? PB.reponse(J.id, J.s, J.reste) : IA.choisir(J.id, J.s, force(J.niveau));
     if (c) jouerCoup(c);
   }
   function lancerDe() {
@@ -318,6 +360,11 @@
     J.pre = []; J.indice = null; J.s = R[J.id].jouer(J.s, c); J.coups++;
     bruit(avant, J.s);
     var f = fin();
+    if (J.pb >= 0) {
+      if (avant.tour === 0) { J.reste--; J.perdu = !PB.gagne(J.id, J.s, J.reste); }
+      if (f && f.gagnant === 0) { J.fini = true; rendre(); majJoueurs(); parler('Résolu !', detail(f)); plusTard(finirPb, 1400); return; }
+      if (f || J.perdu && J.s.tour === 0) { raterPb(); return; }
+    }
     if (J.id === 'memoire' && J.s.rate) {   // deux cartes différentes : on les laisse voir un moment, puis on les repose
       J.montreRate = true; J.bloque = true; rendre(); majJoueurs();
       parler($('titre').textContent, 'Pas pareilles… Regarde bien où elles sont !');
@@ -372,12 +419,13 @@
     audio();
     if (ordiAuTrait()) return;
     if (J.id === 'chevaux' && !J.lance) { parler($('titre').textContent, 'Lance d’abord le dé : touche-le !', 'alerte'); if (age === '4') dire('Lance d’abord le dé.'); return; }
-    var c = IA.conseil(J.id, J.s); if (!c) return;
-    if (J.id === 'nim' && J.s.n % 4 === 0) c = { k: 1 };   // position perdante : n'en prendre qu'un, comme le dit la phrase
+    var c = J.pb >= 0 ? PB.bons(J.id, J.s, J.reste)[0] : IA.conseil(J.id, J.s, 0, age === '9' ? 4 : 3); if (!c) return;
+    var m = (J.s.max || 3) + 1;
+    if (J.id === 'nim' && J.s.n % m === 0) c = { k: 1 };   // position perdante : n'en prendre qu'un, comme le dit la phrase
     J.pre = []; J.indice = R[J.id].touches(J.s, c); J.aides++;
     rendre(); son.touche();
     var texte = 'Regarde ce qui brille : c’est un bon coup.';
-    if (J.id === 'nim') texte = (J.s.n - c.k) % 4 === 0 ? 'Prends-en ' + c.k + ' : il en restera ' + (J.s.n - c.k) + ', et ' + (J.s.n - c.k ? 'c’est un multiple de 4 !' : 'tu auras gagné !') : 'Ici, pas de coup magique : prends-en un seul, et guette une erreur.';
+    if (J.id === 'nim') texte = (J.s.n - c.k) % m === 0 ? 'Prends-en ' + c.k + ' : il en restera ' + (J.s.n - c.k) + ', et ' + (J.s.n - c.k ? 'c’est un multiple de ' + m + ' !' : 'tu auras gagné !') : 'Ici, pas de coup magique : prends-en un seul, et guette une erreur.';
     else if (J.id === 'memoire') texte = J.s.o >= 0 && J.s.c[c.a] === J.s.c[J.s.o] ? 'On a déjà vu la même image : elle est ici !' : J.s.vu[c.a] ? (J.s.o < 0 ? 'On a déjà vu ces deux images pareilles : commence par celle-ci.' : 'Essaie celle-ci.') : 'Essaie celle-ci : on ne l’a pas encore vue.';
     else if (c.pioche) texte = 'Rien à poser : il faut piocher.';
     else if (J.indice.length > 1) texte = 'Regarde ce qui brille : touche d’abord ce qui brille le plus fort.';
@@ -425,7 +473,8 @@
     var retour = J.demo.retour;
     if (!retour) { noterJeu(); commencer(0); return; }
     J = retour; boutons(); majNum(); document.body.dataset.jeu = J.id; plateau.dataset.jeu = J.id;
-    if (J.fini) { rendre(); majJoueurs(); finir(); } else tour();
+    if (J.pb >= 0 && J.perdu) poserPb();
+    if (J.fini) { rendre(); majJoueurs(); if (J.pb >= 0) finirPb(); else finir(); } else tour();
   });
   $('regle').addEventListener('click', function () { if (!J || J.demo || tropTot()) return; audio(); var partie = J; partie.bloque = false; partie.montreRate = false; lancerDemo(partie); });
   $('voirRegle').addEventListener('click', function () { if (tropTot()) return; audio(); noterJeu(); lancerDemo(null); });
@@ -454,30 +503,45 @@
     return f.gagnant < 0 ? 'La grille est pleine, sans trois pions alignés.' : 'Trois pions alignés.';
   }
   var SOURIRE = ['Perdre, ça arrive à tout le monde : on réessaie ?', 'Bien joué quand même ! La prochaine sera peut-être la bonne.', 'On apprend à chaque partie. Une revanche ?'];
+  function finirPb() {
+    var id = J.id, l = memo.pb[id] = memo.pb[id] || PB.LISTE[id].map(function () { return 0; }), nouveau = !l[J.pb], adresse = '', n = l.length;
+    if (nouveau) avis(J.essais <= 1 && !J.aides);
+    l[J.pb] = 1; memo.parties++;
+    var r = resolus(id);
+    if (nouveau && r === n) { try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner('7', 'ludotheque-9-problemes-' + id) || ''; } catch (err) { adresse = ''; } }
+    garder();
+    var texte = detail(fin()) + ' ' + (r === n ? 'Les ' + n + ' problèmes de cette boîte sont résolus : quel esprit !' : J.essais || J.aides ? 'Tu as trouvé le bon plan. Encore ' + (n - r) + ' dans cette boîte.' : 'Du premier coup ! Encore ' + (n - r) + ' dans cette boîte.');
+    C.pb = r === n ? (J.pb + 1) % n : (function () { for (var k = 1; k <= n; k++) if (!l[(J.pb + k) % n]) return (J.pb + k) % n; return 0; })();
+    carton('Résolu !', texte, P.embleme(0), adresse, true, false, r === n ? 'Encore un' : 'Problème suivant');
+  }
   function finir() {
     var f = fin(); if (!f) return;
-    var titre, texte, image, adresse = '', gagne = false, d = detail(f), adv = P.ADVERSAIRES[J.niveau - 1];
+    var titre, texte, image, adresse = '', gagne = false, d = detail(f), lui = adv(J.niveau);
     memo.parties++;
     if (J.mode === 'ordi') {
       if (f.gagnant === 0) {
         gagne = true; titre = 'Tu as gagné !'; image = P.embleme(0);
         var b = memo.battu[age][J.id] = memo.battu[age][J.id] || [0, 0, 0], nouveau = !b[J.niveau - 1];
+        if (nouveau) avis(J.aides <= 3);
         // la première victoire à ce jeu : un paquet de cartes, une seule fois
-        if (!(b[0] + b[1] + b[2])) { try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(age, 'ludotheque-' + age + '-' + J.id) || ''; } catch (err) { adresse = ''; } }
+        if (!(b[0] + b[1] + b[2])) { try { if (window.Paquet && typeof window.Paquet.donner === 'function') adresse = window.Paquet.donner(age === '4' ? '4' : '7', 'ludotheque-' + age + '-' + J.id) || ''; } catch (err) { adresse = ''; } }
         b[J.niveau - 1] = 1;
-        texte = d + ' ' + (nouveau ? 'Tu as battu ' + adv.nom + ' : une étoile de plus sur la boîte !' : 'Encore une victoire contre ' + adv.nom + ' !') + (J.niveau < 3 && nouveau ? ' Oseras-tu défier ' + P.ADVERSAIRES[J.niveau].nom + ' ?' : '');
-      } else if (f.gagnant === 1) { titre = adv.nom + ' a gagné'; image = P.adversaire(J.niveau); texte = d + ' ' + SOURIRE[memo.parties % 3]; }
-      else { titre = 'Égalité !'; image = P.embleme(0) + P.adversaire(J.niveau); texte = d + ' Personne ne perd : belle partie !'; }
+        texte = d + ' ' + (nouveau ? 'Tu as battu ' + lui.nom + ' : une étoile de plus sur la boîte !' : 'Encore une victoire contre ' + lui.nom + ' !') + (J.niveau < 3 && nouveau ? ' Oseras-tu défier ' + adv(J.niveau + 1).nom + ' ?' : '');
+      } else if (f.gagnant === 1) { if (J.niveau === 1) avis(false); titre = lui.nom + ' a gagné'; image = tete(J.niveau); texte = d + ' ' + SOURIRE[memo.parties % 3]; }
+      else { titre = 'Égalité !'; image = P.embleme(0) + tete(J.niveau); texte = d + ' Personne ne perd : belle partie !'; }
     } else if (f.gagnant < 0) { titre = 'Égalité !'; image = P.embleme(0) + P.embleme(1); texte = d + ' Personne ne perd : belle partie à tous les deux !'; gagne = true; }
     else { gagne = true; titre = N[f.gagnant] + ' a gagné !'; image = P.embleme(f.gagnant); texte = d + ' Bravo ' + N[f.gagnant] + ' ! ' + N[1 - f.gagnant] + ', bien joué aussi : on se serre la main, et on fait la revanche ?'; }
     garder();
+    carton(titre, texte, image, adresse, gagne, J.mode === 'ordi' && f.gagnant === 0 && J.niveau < 3, gagne ? 'Rejouer' : 'Revanche');
+  }
+  function carton(titre, texte, image, adresse, gagne, plusFort, encore) {
     $('bravo').classList.toggle('revanche', !gagne);
     $('bravoImage').innerHTML = image; $('bravoTitre').textContent = insecable(titre); $('bravoTexte').textContent = insecable(texte);
-    $('retiensTexte').textContent = insecable(D.APPREND[J.id]);
-    var p = $('paquet'); p.hidden = !adresse; if (adresse) p.href = adresse; else p.removeAttribute('href');
-    $('plusFort').hidden = !(J.mode === 'ordi' && f.gagnant === 0 && J.niveau < 3);
-    if (!$('plusFort').hidden) $('plusFort').setAttribute('aria-label', 'Jouer contre ' + P.ADVERSAIRES[J.niveau].nom + ', plus fort');
-    $('refaire').querySelector('.mot').textContent = gagne ? 'Rejouer' : 'Revanche';
+    $('retiensTexte').textContent = insecable(apprend(J.id));
+    var p = $('paquet'); p.hidden = !adresse; p.children[1].firstChild.data = insecable(J.pb >= 0 ? 'Tous les problèmes de la boîte : tu as gagné un paquet de cartes !' : 'Première victoire à ce jeu : tu as gagné un paquet de cartes !'); if (adresse) p.href = adresse; else p.removeAttribute('href');
+    $('plusFort').hidden = !plusFort;
+    if (!$('plusFort').hidden) $('plusFort').setAttribute('aria-label', 'Jouer contre ' + adv(J.niveau + 1).nom + ', plus fort');
+    $('refaire').querySelector('.mot').textContent = encore;
     $('voile').hidden = false; tEcran = Date.now();
     if (gagne) { son.fete(); confettis(); } else son.doute();
     ditEcran = titre + ' ' + texte + (adresse ? ' Tu gagnes aussi un paquet de cartes : touche l’image des cartes pour l’ouvrir.' : '') + ' Pour rejouer, touche le grand bouton jaune.';
@@ -499,11 +563,13 @@
     var b = ev.target.closest('.boite'); if (!b || tropTot()) return;
     audio(); son.touche(); preparer(b.dataset.jeu); noter({ ecran: 'prepa', age: age, jeu: b.dataset.jeu });
   });
-  Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { if (tropTot()) return; audio(); son.touche(); choisirAge(b.dataset.age); }); });
+  Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { if (tropTot()) return; audio(); son.touche(); choisirAge(serieDe(b.dataset.age)); }); });
+  function changerSerie(a) { if (tropTot()) return; audio(); son.touche(); age = a; document.body.dataset.serie = age; ouvrirEtagere(); try { if (histo) history.replaceState({ ecran: 'etagere', age: age }, ''); } catch (e) { /* rien */ } }
+  $('plusFacile').addEventListener('click', function () { changerSerie(age === '9' ? '7' : '4'); });
+  $('plusDifficile').addEventListener('click', function () { changerSerie(age === '4' ? '7' : '9'); });
   function vignettes(ids) { return ids.map(function (id) { return '<span style="--fond:' + P.BOITES[id].fond + '">' + P.boite(id) + '</span>'; }).join(''); }
   document.querySelector('[data-portrait="4"]').innerHTML = vignettes(['memoire', 'chevaux', 'dominos']);
   document.querySelector('[data-portrait="7"]').innerHTML = vignettes(['dames', 'awale', 'moulin']);
-  Array.prototype.forEach.call(document.querySelectorAll('#modes .tete'), function (e, i) { e.innerHTML = P.adversaire(i + 1); });
   document.querySelector('#modes .duo').innerHTML = P.embleme(0) + P.embleme(1);
   Array.prototype.forEach.call(document.querySelectorAll('#pouces .jeton'), function (e, i) { e.innerHTML = P.embleme(i); });
   Array.prototype.forEach.call(document.querySelectorAll('#modes .battu'), function (e) { e.innerHTML = P.ETOILE; });
@@ -514,5 +580,5 @@
   var depart = etatHisto();
   if (depart && depart.ecran) afficher(depart); else montrer('accueil');
   // pour les essais automatiques (outils/jouer.js) : lire la partie en cours sans toucher à rien
-  window.__ludo = { etat: function () { return J ? { id: J.id, s: J.s, mode: J.mode, demo: !!J.demo, fini: J.fini, lance: J.lance, bloque: J.bloque, pre: J.pre } : null; } };
+  window.__ludo = { etat: function () { return J ? { id: J.id, s: J.s, mode: J.mode, demo: !!J.demo, fini: J.fini, lance: J.lance, bloque: J.bloque, pre: J.pre, pb: J.pb, reste: J.reste, essais: J.essais, niveau: J.niveau } : null; } };
 })();
