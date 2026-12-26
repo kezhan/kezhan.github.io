@@ -171,3 +171,16 @@ th{font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--i
   .spot .em{font-size:44px} .spot h3{font-size:18px}
   .choices{grid-template-columns:1fr 1fr}
 }
+
+/* le même habit que les autres jeux du site : pas de gros contours noirs, des surfaces claires et des ombres douces */
+body .paper{border:0; box-shadow:0 10px 30px rgba(20,48,74,.22)}
+body .chunky{border:0; box-shadow:0 4px 0 rgba(20,48,74,.2)}
+body .chunky:active{transform:translateY(3px); box-shadow:0 1px 0 rgba(20,48,74,.2)}
+.brand h1{text-shadow:0 3px 8px rgba(20,48,74,.45); letter-spacing:0} .brand .tag{border:0; transform:none}
+.wrap .spot{background:#fff; border-radius:24px; padding:16px 12px 14px} .spot h3{font-size:20px} .spot p{font-size:15px} .spot .score{border:0; background:#E8F4FA; font-size:14px} .spot .badge{border:0; font-size:14px}
+.map .spot .em{width:92px; height:92px; display:grid; place-items:center; border-radius:50%; background:#E3F4FB; font-size:52px}
+.spot:nth-child(4n+2) .em{background:#FFF0CC}.spot:nth-child(4n+3) .em{background:#FFE3DC}.spot:nth-child(4n) .em{background:#E4F6DC}
+.kids.un{display:flex; flex-wrap:wrap; align-items:center; gap:12px} .kids.un .meta{margin:0; color:#fff; font-weight:800; text-shadow:0 1px 3px rgba(20,48,74,.5)} .kids.un .stickers{margin:0; font-size:22px}
+.ailleurs{display:flex; align-items:center; justify-content:center; min-height:52px; padding:8px 16px; border-radius:18px; background:#fff; color:var(--ink); font-family:var(--display); font-weight:600; text-decoration:none; text-align:center}
+.lock{font-size:15px} .hint{font-size:17px; text-shadow:0 1px 3px rgba(20,48,74,.5)}
+.home:has(.kids.un) .status{display:none}

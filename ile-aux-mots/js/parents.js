@@ -14,6 +14,7 @@ let fbTags = new Set();
 function openParent(){
   GEN++; if (G && !G.done) endSession(false); stopLoops();
   $("presentSw").setAttribute("aria-checked", String(S.present));
+  $("name7").closest("section").hidden = $("fbKid").hidden = !!S.joueur; document.querySelector("label[for=fbKid]").hidden = !!S.joueur;
   $("name7").value = kidName("p7"); $("name4").value = kidName("p4");
   $("fbAct").innerHTML = `<option value="general">${tx("general")}</option>` + ACTS.map(a => `<option value="${a.id}">${a.em} ${actTitle(a)}</option>`).join("");
   const tags = $("fbTags"); tags.innerHTML = ""; fbTags = new Set();
@@ -28,7 +29,7 @@ function openParent(){
 function renderTime(){
   const t = $("timeTable"); t.innerHTML = "";
   const rows = [];
-  ["p7","p4"].forEach(k => Object.entries(S.prof[k].scores || {}).forEach(([id, sc]) => {
+  (S.joueur ? [S.kid] : ["p7","p4"]).forEach(k => Object.entries(S.prof[k].scores || {}).forEach(([id, sc]) => {
     const a = ACTS.find(x => x.id === id); if (!a || !sc.plays) return;
     rows.push({k, a, sc});
   }));
@@ -46,11 +47,11 @@ function renderTime(){
 function renderLevels(){
   const t = $("levelsTable"); t.innerHTML = "";
   const head = el("tr"); head.append(el("th", "", tx("game")));
-  ["p7","p4"].forEach(k => { const th = el("th"); th.textContent = kidName(k); head.append(th); });
+  (S.joueur ? [S.kid] : ["p7","p4"]).forEach(k => { const th = el("th"); th.textContent = kidName(k); head.append(th); });
   t.append(head);
   ACTS.filter(a => a.levels !== false).forEach(a => {
     const tr = el("tr"); tr.append(el("td", "", `${a.em} ${actTitle(a)}`));
-    ["p7","p4"].forEach(k => {
+    (S.joueur ? [S.kid] : ["p7","p4"]).forEach(k => {
       const td = el("td"), row = el("div", "row"); row.style.gap = "6px"; row.style.flexWrap = "nowrap";
       const minus = el("button", "chip", "−"), plus = el("button", "chip", "+"), val = el("b", "", String(levelOf(a.id, k)));
       minus.setAttribute("aria-label", tx("lower", actTitle(a))); plus.setAttribute("aria-label", tx("raise", actTitle(a)));
@@ -93,7 +94,7 @@ $("restoreProg").onchange = async ev => {
     const d = JSON.parse(await file.text());
     if (d.app !== "ile-aux-mots" || !d.prof || !d.prof.p7 || !d.prof.p4) throw new Error("format");
     S.names = Object.assign({}, S.names, d.names || {}); S.prof = d.prof; S.present = !!d.present;
-    normProf(); saveLocal(); saveConfig(); saveProfile("p7"); saveProfile("p4");
+    normProf(); unSeul(); saveLocal(); saveConfig(); saveProfile("p7"); saveProfile("p4");
     renderHome(); openParent();
     toast(tx("restored", S.prof.p7.stars, S.prof.p4.stars));
   } catch(e) { toast(tx("notBackup")); }
@@ -137,7 +138,7 @@ async function loadStats(){
   }
   hard.innerHTML = "";
   const hw = [];
-  ["p7","p4"].forEach(k => Object.entries(S.prof[k].words).forEach(([w,[ok,ko]]) => { if (ko > 0 && ok + ko >= 2) hw.push({w, k, r: ko/(ok+ko), n: ok+ko}); }));
+  (S.joueur ? [S.kid] : ["p7","p4"]).forEach(k => Object.entries(S.prof[k].words).forEach(([w,[ok,ko]]) => { if (ko > 0 && ok + ko >= 2) hw.push({w, k, r: ko/(ok+ko), n: ok+ko}); }));
   hw.sort((a,b) => b.r - a.r || b.n - a.n);
   if (!hw.length) hard.innerHTML = `<p class="muted">${tx("nothing")}</p>`;
   hw.slice(0, 14).forEach(x => { const c = el("button","chip"); c.textContent = `${x.w} · ${kidName(x.k)} ${tx("missed", Math.round(100*x.r))}`; c.onclick = () => say(x.w, "en"); hard.append(c); });

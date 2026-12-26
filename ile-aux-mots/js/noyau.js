@@ -17,15 +17,37 @@ const device = (() => { const u = navigator.userAgent; return /iPad|Macintosh.*M
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(()=>t.hidden=true, 2600); }
 
 /* ---------- local cache (per device, fallback only) ---------- */
+/* one save per player of the site (../joueurs/joueurs.js): the chosen player is the only child here, and the level follows them.
+   The two old profiles of this device ("iam") are never touched; a player linked to one of them starts from its copy.
+   Without a player (or without that file), the two old profiles stay. */
+const J = () => window.Joueurs && window.Joueurs.possible ? window.Joueurs : null;
+let CLE_ILE = "iam";
+function parJoueur(){
+  const j = J() && J().actif(); if (!j) return;
+  S.joueur = j.id; CLE_ILE = "iam-" + j.id;
+  if (!localStorage.getItem(CLE_ILE)) {
+    let old = null; try { old = JSON.parse(localStorage.getItem("iam")); } catch(e) {}
+    const plain = s => String(s || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), links = J().lire("joueurs-liens", {});
+    const k = old && old.prof && (["p7","p4"].find(x => links["ile-aux-mots:" + x] === j.id) || ["p7","p4"].find(x => plain((old.names || {})[x]) === plain(j.nom)));
+    localStorage.setItem(CLE_ILE, JSON.stringify(k ? {prof:{p7:old.prof[k], p4:old.prof[k]}, repris:k} : {}));
+  }
+}
+function unSeul(){      // both keys are the same child: only the way of playing (reading or not) depends on the level
+  if (!S.joueur) return;
+  const j = J().un(S.joueur), a = S.prof.p7, b = S.prof.p4; S.names = {p7:j.nom, p4:j.nom};
+  const p = (a.stars || 0) >= (b.stars || 0) ? a : b; S.prof = {p7:p, p4:p};
+  S.kid = J().force(j, "ile-aux-mots") < 6 ? "p4" : "p7";
+}
 function loadLocal(){
-  try { const d = JSON.parse(localStorage.getItem("iam") || "null"); if (d) { Object.assign(S.names, d.names||{}); if (d.prof) S.prof = d.prof; S.pending = d.pending || []; S.outbox = d.outbox || []; S.present = !!d.present; S.kid = d.kid || S.kid; } } catch(e) {}
+  try { parJoueur(); } catch(e) { S.joueur = ""; CLE_ILE = "iam"; }
+  try { const d = JSON.parse(localStorage.getItem(CLE_ILE) || "null"); if (d) { Object.assign(S.names, d.names||{}); if (d.prof) S.prof = d.prof; S.pending = d.pending || []; S.outbox = d.outbox || []; S.present = !!d.present; S.kid = d.kid || S.kid; } } catch(e) {}
   if (S.names.p4 === "Le petit") S.names.p4 = "La petite"; // she is a girl; fixes names saved by 1.x
-  normProf();
+  normProf(); unSeul();
 }
 // profiles saved by version 1.0 have no scores yet
 function normProf(){ ["p7","p4"].forEach(k => { S.prof[k] = Object.assign({stars:0, words:{}, scores:{}, levels:{}}, S.prof[k]); }); }
 function saveLocal(){
-  try { localStorage.setItem("iam", JSON.stringify({names:S.names, prof:S.prof, pending:S.pending.slice(-200), outbox:(S.outbox || []).slice(-200), present:S.present, kid:S.kid})); } catch(e) {}
+  try { localStorage.setItem(CLE_ILE, JSON.stringify({names:S.names, prof:S.prof, pending:S.pending.slice(-200), outbox:(S.outbox || []).slice(-200), present:S.present, kid:S.kid})); } catch(e) {}
 }
 
 /* ---------- where feedback goes ----------
@@ -195,7 +217,12 @@ function el(tag, cls, html){ const n = document.createElement(tag); if (cls) n.c
 function renderHome(){
   applyUI();
   const kids = $("kids"); kids.innerHTML = "";
-  ["p7","p4"].forEach(k => {
+  kids.classList.toggle("un", !!S.joueur);
+  if (S.joueur) {
+    const st = S.prof[S.kid].stars; J().pastille(kids);
+    kids.appendChild(el("p", "meta", `⭐ ${st} · ${tx("nextSticker", 5 - st%5)}`));
+    kids.appendChild(el("p", "stickers", STICKERS.slice(0, Math.min(Math.floor(st/5), STICKERS.length)).join("")));
+  } else ["p7","p4"].forEach(k => {
     const c = kidCfg(k), st = S.prof[k].stars, got = Math.floor(st/5);
     const b = el("button","kid chunky");
     b.setAttribute("aria-pressed", String(S.kid === k));
@@ -220,7 +247,7 @@ function renderHome(){
     b.onclick = () => { sfx.tap(); openAct(a.id); };
     return b;
   };
-  const list = ACTS.filter(a => !a.ages || a.ages.includes(S.kid));
+  const list = ACTS.filter(a => !(typeof AILLEURS === "object" && AILLEURS[a.id])).filter(a => !a.ages || a.ages.includes(S.kid));
   // islands grouped by category with tabs (js/categories.js); a plain list if that file is missing
   if (typeof renderCategories === "function") renderCategories(map, list, island);
   else list.forEach(a => map.appendChild(island(a)));
@@ -320,7 +347,7 @@ function endSession(completed){
 // a game played well (60 % of its stars) drops a card pack in the child's album of the science cards: ../cartes/paquet.js
 // does it when the site carries that game (alone, the island plays without it), and the end screen links to the album
 // the same success gives points to the character who plays, shared by every game of the site: ../joueurs/joueurs.js
-["../joueurs/joueurs.js", "../cartes/paquet.js"].forEach(src => { document.head.appendChild(document.createElement("script")).src = src; });
+["../cartes/paquet.js"].forEach(src => { document.head.appendChild(document.createElement("script")).src = src; });
 const cardPack = g => {
   if (!g.total || g.stars < g.total * 0.6) return "";
   if (window.Joueurs && window.Joueurs.points) window.Joueurs.points(20, "L'Île aux Mots");

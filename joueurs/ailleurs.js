@@ -22,6 +22,7 @@
       + 'button:focus-visible{outline:4px solid #f2a52b;outline-offset:2px}@media(max-height:420px){.b{padding:12px}h2{font-size:20px;margin-bottom:8px}.g{margin-bottom:8px}.g i{width:50px;height:56px;line-height:56px}}ol{list-style:none;margin:0;padding:0;width:100%}li{display:flex;align-items:center;gap:12px;padding:7px 4px;border-bottom:2px solid #eadfc8;text-align:left}li span:first-child{font-size:30px;line-height:1}li span:nth-child(2){flex:1}p{margin:0;width:100%}.t{font-size:32px}.n{font-size:17px;font-weight:600}@media(max-height:420px){ol{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}li{padding:4px;font-size:17px}li span:first-child{font-size:22px}.t{font-size:26px}.n{font-size:15px}.g{gap:4px}}</style>';
   function lier(cle, id) { var l = J.lire(LIENS, {}); l[cle] = id; J.ecrire(LIENS, l); return id; }
   function trouver(o) {      // o : { cle, nom, academia } ; l'identifiant du joueur, ou ''
+    if (o.joueur && J.un(o.joueur)) return o.joueur;
     var l = J.lire(LIENS, {})[o.cle], tous = J.liste(), j; if (l && J.un(l)) return l;
     j = tous.filter(function (x) { return o.academia && x.academia === o.academia; })[0] || tous.filter(function (x) { return norme(x.nom) === norme(o.nom); })[0];
     return j ? lier(o.cle, j.id) : '';
@@ -128,14 +129,16 @@
 
   /* ---------- l'Île aux Mots ---------- */
   if (typeof S === 'object' && S && S.prof && typeof kidName === 'function' && typeof finish === 'function') {
-    var explorateur = function (k) { return { cle: 'ile-aux-mots:' + k, nom: kidName(k) }; };
+    var explorateur = function (k) { return { cle: 'ile-aux-mots:' + k, nom: kidName(k), joueur: S.joueur }; };
+    // une partie par joueur : ce qui était payé l'était sous le nom d'un des deux anciens profils, on garde ce nom
+    var profil = function (k) { if (!S.joueur) return k; var f = J.lire('joueurs-acquis-' + S.joueur, {})['ile-aux-mots'] || {}; return 'repris:p4' in f && !('repris:p7' in f) ? 'p4' : 'p7'; };
     J.points = function () { };      // depuis la version 1.6, le jeu verse lui-même 4 points au joueur actif à chaque partie : c'est ce fichier qui paie, une seule fois et au bon enfant
-    var collants = function (k) { return { k: 'autocollants:' + k, n: Math.floor((+S.prof[k].stars || 0) / 5), p: 1, m: 'autocollant', i: '🦄' }; };
+    var collants = function (k) { return { k: 'autocollants:' + profil(k), n: Math.floor((+S.prof[k].stars || 0) / 5), p: 1, m: 'autocollant', i: '🦄' }; };
     var anciens = function () {
       var kid = S.kid, id = trouver(explorateur(kid)), l, p = S.prof[kid]; if (!id) return; l = [collants(kid)];
       Object.keys(p.scores || {}).forEach(function (a) { if ((p.scores[a] || {}).done > 0) l.push({ k: a, p: nouvelle(id), m: 'jeu réussi', i: '🏆' }); });
       Object.keys(p.levels || {}).forEach(function (a) { var m = ACTS.filter(function (x) { return x.id === a; })[0], n = m && m.start && m.start[kid] || (bases || LEVEL_START)[kid]; while (++n <= p.levels[a]) l.push({ k: a + ':niveau' + n, p: nouvelle(id), m: 'niveau de plus', i: '🚀' }); });
-      offrir(id, 'ile-aux-mots', kid, l);
+      offrir(id, 'ile-aux-mots', profil(kid), l);
     };
     window.PaquetPour = function () { return trouver(explorateur(S.kid)); };      // le paquet de cartes va au même enfant que les points
     // un jeu de l'Île jamais ouvert commence au niveau de l'enfant ; ensuite, l'Île monte et descend toute seule (adjustLevel)
@@ -155,7 +158,7 @@
       };
     });
     var lien = document.getElementById('endPack'); if (lien) lien.addEventListener('click', function () { var id = trouver(explorateur(G ? G.kid : S.kid)); if (id) J.choisir(id); });
-    montrer = function () { [].forEach.call(document.querySelectorAll('#kids .kid'), function (b, i) { var m = b.querySelector('.meta'), t = solde(trouver(explorateur(['p7', 'p4'][i]))); if (!m || !t) return; var x = m.querySelector('.pts-joueur') || m.appendChild(document.createElement('span')); x.className = 'pts-joueur'; x.textContent = t.replace(/ points?$/, ' pts'); }); };
+    montrer = function () { var q = document.querySelector('#kids .qui-joue span + span'); if (q && S.joueur) q.textContent = kidName(S.kid) + solde(S.joueur); [].forEach.call(document.querySelectorAll('#kids .kid'), function (b, i) { var m = b.querySelector('.meta'), t = solde(trouver(explorateur(['p7', 'p4'][i]))); if (!m || !t) return; var x = m.querySelector('.pts-joueur') || m.appendChild(document.createElement('span')); x.className = 'pts-joueur'; x.textContent = t.replace(/ points?$/, ' pts'); }); };
     envelopper('renderHome', function () { return function () { montrer(); anciens(); niveler(); }; }); montrer(); anciens(); niveler();
   }
 
