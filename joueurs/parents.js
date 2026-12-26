@@ -49,7 +49,7 @@
   function quand(t) { return new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
   function montrer() {
     var z = $('liste'); z.textContent = '';
-    J.liste().forEach(function (j) { var b = bouton('', function () { choisi = j.id; mois = ''; combien = 40; message(''); montrer(); }); b.innerHTML = J.dessin(j, 'tete'); b.appendChild(creer('span', j.nom)); b.appendChild(creer('small', pts(J.compte(j.id).solde))); var nb = M.attente(j.id).length; if (nb) b.appendChild(creer('small', nb + ' à vérifier', 'alerte')); b.setAttribute('aria-pressed', String(j.id === choisi)); z.appendChild(b); });
+    J.liste().forEach(function (j) { var b = bouton('', function () { choisi = j.id; mois = ''; combien = 40; message(''); montrer(); }); b.innerHTML = J.dessin(j, 'tete'); b.appendChild(creer('span', j.nom)); b.appendChild(creer('small', pts(J.compte(j.id).solde))); var nb = M.attente(j.id).length + M.sansPrix(j.id).length; if (nb) b.appendChild(creer('small', nb + ' à vérifier', 'alerte')); b.setAttribute('aria-pressed', String(j.id === choisi)); z.appendChild(b); });
     if (!z.children.length) { var v = creer('a', 'Créer un joueur', 'bouton fort'); v.href = './'; z.appendChild(v); }
     var j = J.un(choisi); $('livre').hidden = !j; if (!j) return; sur = null;
     var c = J.compte(choisi), t = $('totaux'); $('opTitre').textContent = 'Ajouter ou enlever des points à ' + j.nom; $('cTitre').textContent = 'Les comptes de ' + j.nom; $('supprimer').textContent = 'Supprimer ' + j.nom;
@@ -81,7 +81,27 @@
     var j = J.un(choisi), x = M.valider(choisi, m.i, p); montrer();
     message(!x ? (m.f === 'boutique' ? j.nom + ' n’a pas assez de points : ' + pts(J.compte(choisi).solde) + ' pour ' + m.p + '.' : 'L’opération n’a pas pu être enregistrée.') : m.f === 'boutique' ? j.nom + ' a acheté « ' + m.n + ' » pour ' + pts(-x.p) + '. Solde : ' + x.s + '.' : pts(x.p) + ' de plus pour ' + j.nom + ' : ' + m.n + '. Solde : ' + x.s + '.');
   }
+  // les vœux de l'enfant : le parent aide à écrire, choisit le symbole, les points et le jour
+  function voeux(j) {
+    var z = $('sesVoeux'), l = M.voeux(choisi).sort(function (x, y) { return (y.etat === 'prix') - (x.etat === 'prix'); }); z.textContent = ''; $('vNom').textContent = j.nom; if (!l.length) z.appendChild(creer('p', 'Aucun vœu pour le moment. ' + j.nom + ' peut en faire dans « Mes vœux », ou vous pouvez l’écrire ensemble ici.', 'note'));
+    l.forEach(function (m) {
+      var r = creer('form', undefined, 'unVoeu' + (m.etat === 'prix' ? ' neuf' : '')), d = m.d, b = creer('div', undefined, 'rang'), o; r.dataset.voeu = m.i;
+      r.appendChild(creer('p', m.etat === 'prix' ? 'Nouveau vœu : combien de points faut-il ?' + (m.o === 'anniversaire' ? ' C’est pour son anniversaire : choisissez le jour.' : m.o === 'noel' ? ' C’est pour Noël.' : '') : m.etat === 'attend' ? 'Demandé : répondez plus haut.' : m.manque ? 'Il manque ' + pts(m.manque) + ' sur ' + m.p + (m.jour && m.dodos < 0 ? ', et le jour est passé.' : '.') : 'Objectif atteint' + (m.etat === 'patience' ? ', on attend le jour.' : '.'), 'etat'));
+      function champ(nom, type, v) { var x = creer('label', nom), i = creer('input'); i.type = type; i.value = v; x.appendChild(i); r.appendChild(x); return i; }
+      if (m.g) {
+        var n = champ('Le vœu', 'text', m.n), p = champ('Points', 'number', m.p || (m.g === 'faire' ? 100 : 150)), t = champ('Pour quel jour (facultatif)', 'date', m.jour); n.maxLength = 50; n.className = 'long'; p.min = 1; p.max = 1000; p.inputMode = 'numeric';
+        var s = creer('details'), q = creer('summary', 'Son symbole'), g = creer('div', undefined, 'symboles'); q.insertBefore(image(d), q.firstChild); s.appendChild(q); s.appendChild(g); M.SYMBOLES.forEach(function (y, k) { var c = bouton('', function () { d = y; q.replaceChild(image(d), q.firstChild); g.querySelectorAll('button').forEach(function (e) { e.setAttribute('aria-pressed', String(e === c)); }); }); c.appendChild(image(y)); c.setAttribute('aria-label', 'Symbole ' + (k + 1)); c.setAttribute('aria-pressed', String(y === d)); g.appendChild(c); }); r.appendChild(s);
+        o = creer('button', 'Enregistrer', 'oui'); b.appendChild(o); b.appendChild(bouton('Pour Noël', function () { t.value = M.noel(); }));
+        r.onsubmit = function (e) { e.preventDefault(); var pt = Math.round(+p.value); if (!(pt >= 1 && pt <= 1000)) { message('Écrivez un nombre de points entre 1 et 1000.'); p.focus(); return; } if (!n.value.trim()) { message('Écrivez d’abord le vœu.'); n.focus(); return; } if (M.fixer(choisi, m.i, { p: pt, n: n.value, d: d, jour: t.value })) { montrer(); message('C’est noté. ' + j.nom + ' le verra dans « Mes vœux ».'); } else message('Le vœu n’a pas pu être enregistré.'); };
+      } else { r.onsubmit = function (e) { e.preventDefault(); }; r.insertBefore(creer('b', m.n + ' (boutique, ' + pts(m.p) + ')'), r.firstChild); }
+      if (m.p && !m.manque && m.etat !== 'attend') { o = bouton('C’est réalisé, −' + m.p, function () { accordee(m, m.p); }); o.className = 'realise'; b.appendChild(o); }
+      if (m.g) { o = bouton('Pas possible', function () { if (!confirm('Retirer le vœu « ' + m.n + ' » ? ' + j.nom + ' lira que ce n’est pas possible.')) return; M.impossible(choisi, m.i); montrer(); message('Le vœu est retiré.'); }); o.className = 'non'; b.appendChild(o); }
+      r.appendChild(b); z.appendChild(r);
+    });
+  }
+  $('vAjouter').onclick = function () { var i = M.voeu(choisi, 'Mon vœu', 'avoir', 'cadeau'), f; montrer(); if (!i) { message('Il y a déjà ' + M.VOEUX_MAX + ' vœux : retirez-en un d’abord.'); return; } f = $('sesVoeux').querySelector('[data-voeu="' + i + '"] input'); f.focus(); f.select(); };
   function missions(j) {
+    voeux(j);
     var a = M.attente(choisi), z = $('aVerifier'), f = $('mFamille').value; $('mTitre').textContent = 'Dans la vraie vie'; $('mNom').textContent = j.nom; z.textContent = '';
     if (!a.length) z.appendChild(creer('p', 'Rien à vérifier pour le moment. ' + j.nom + ' peut demander depuis « Mes points et missions ».', 'note'));
     a.forEach(function (m) {
@@ -90,7 +110,7 @@
       o = bouton(achat ? 'Non' : 'Pas encore', function () { M.refuser(choisi, m.i); montrer(); message(achat ? 'C’est non pour cette fois : aucun point n’est parti.' : 'Pas de points pour l’instant : ' + j.nom + ' pourra redemander.'); }); o.className = 'non'; r.appendChild(o); z.appendChild(r);
     });
     z = $('donner'); z.textContent = ''; M.liste(choisi, f).forEach(function (m) { var b = bouton('', function () { accordee(m, m.p); }); b.dataset.mission = m.i; b.appendChild(image(m.d)); b.appendChild(creer('span', m.n)); b.appendChild(creer('b', (f === 'boutique' ? '−' : '+') + m.p)); z.appendChild(b); });
-    z = $('reglages'); z.textContent = ''; M.toutes(choisi).filter(function (m) { return m.f === f; }).forEach(function (m) {
+    z = $('reglages'); z.textContent = ''; M.toutes(choisi).filter(function (m) { return m.f === f && !m.exauce && m.p; }).forEach(function (m) {
       var r = creer('div'), l = creer('label'), c = creer('input'), n = creer('input'); c.type = 'checkbox'; c.checked = m.montree; c.onchange = function () { M.regler(choisi, m.i, { montree: c.checked }); montrer(); }; l.appendChild(c); l.appendChild(creer('span', m.n)); r.appendChild(l);
       n.type = 'number'; n.min = 1; n.max = 1000; n.value = m.p; n.inputMode = 'numeric'; n.setAttribute('aria-label', 'Points : ' + m.n); n.onchange = function () { M.regler(choisi, m.i, { p: n.value }); montrer(); }; r.appendChild(n); if (m.perso) r.appendChild(bouton('Enlever', function () { M.oter(choisi, m.i); montrer(); })); z.appendChild(r);
     });

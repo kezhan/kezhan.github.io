@@ -17,7 +17,7 @@
 <header><a class="bouton" href="./">← Joueurs</a><h1 id="titre">Mes points</h1><span class="bourse" id="bourse"></span></header>
 <p id="message" class="carte" role="status" hidden></p>
 <div id="tout" hidden>
-  <nav class="voies" aria-label="Mes points"><button type="button" data-vue="gagner">Gagner</button><button type="button" data-vue="depenser">Dépenser</button><button type="button" data-vue="comptes">Mes comptes</button></nav>
+  <nav class="voies" aria-label="Mes points"><button type="button" data-vue="gagner">Gagner</button><button type="button" data-vue="voeux">Mes vœux</button><button type="button" data-vue="depenser">Dépenser</button><button type="button" data-vue="comptes">Mes comptes</button></nav>
   <p class="bandeau" id="attente" hidden></p>
   <section id="gagner">
     <div class="familles" id="familles" role="group" aria-label="Les missions en vrai"></div>
@@ -25,8 +25,24 @@
     <div class="cartes" id="cartes"></div>
     <p class="note jouer"><a class="bouton" href="../jeux/">Gagner aussi en jouant</a></p>
   </section>
+  <section id="voeux" hidden>
+    <p class="phraseVoeux" id="phraseVoeux"></p>
+    <div class="listeVoeux" id="listeVoeux"></div>
+    <button type="button" class="fort" id="unVoeu">Faire un vœu</button>
+    <div class="carte" id="nouveau" hidden>
+      <h2>Qu’est-ce que tu voudrais&nbsp;?</h2>
+      <div class="sortes" role="group" aria-label="Quelle sorte de vœu"><button type="button" data-g="avoir">Avoir quelque chose</button><button type="button" data-g="faire">Faire quelque chose</button></div>
+      <form id="formVoeu">
+        <label for="texteVoeu">Écris ton vœu, ou demande à un grand de t’aider</label><input id="texteVoeu" maxlength="50" autocomplete="off">
+        <div class="rang idees" id="idees"></div>
+        <h3>Son symbole</h3><div class="symboles" id="symboles" role="group" aria-label="Le symbole du vœu"></div>
+        <h3>Pour quand&nbsp;?</h3><div class="rang quand" id="quand"><button type="button" data-o="">Dès que j’ai assez de points</button><button type="button" data-o="noel">Pour Noël</button><button type="button" data-o="anniversaire">Pour mon anniversaire</button></div>
+        <div class="rang valide"><button class="fort">C’est mon vœu</button><button type="button" id="pasDeVoeu">Fermer</button></div>
+      </form>
+    </div>
+    <details id="exauces" hidden><summary></summary><ul class="journal"></ul></details>
+  </section>
   <section id="depenser" hidden>
-    <div class="carte but" id="but" hidden></div>
     <div class="cartes" id="boutique"></div>
   </section>
   <section id="comptes" hidden>

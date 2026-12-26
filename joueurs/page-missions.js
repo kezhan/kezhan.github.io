@@ -1,7 +1,7 @@
 /* La page « Mes points » de l'enfant : gagner (les missions en vrai), dépenser (la boutique), et lire ses comptes. Les règles sont dans missions.js. */
 (function () {
   'use strict';
-  var J = window.Joueurs, M = window.Missions, $ = function (i) { return document.getElementById(i); }, vue = 'gagner', famille = 'chambre', combien = 30;
+  var J = window.Joueurs, M = window.Missions, $ = function (i) { return document.getElementById(i); }, vue = 'gagner', famille = 'chambre', combien = 30, sorte = 'avoir', symbole = 'cadeau', quand = '';
   function creer(t, texte, classe) { var e = document.createElement(t); if (texte !== undefined && texte !== '') e.textContent = texte; if (classe) e.className = classe; return e; }
   function pts(n) { return n + (Math.abs(n) > 1 ? ' points' : ' point'); }
   function bouton(texte, f, classe) { var b = creer('button', texte, classe); b.type = 'button'; b.onclick = f; return b; }
@@ -11,6 +11,8 @@
   var j = J && J.possible ? J.actif() : null;
   if (!j) { $('message').hidden = false; $('message').textContent = J && J.possible ? 'Choisis d’abord ton personnage. ' : 'Ce navigateur refuse de garder les parties : il n’y a pas de points ici.'; if (J && J.possible) { var l = creer('a', 'Qui joue ?', 'bouton fort'); l.href = './'; $('message').appendChild(l); } return; }
   $('tout').hidden = false;
+
+  function laDate(s) { var d = s.split('-'), x = new Date(+d[0], d[1] - 1, +d[2]), o = { day: 'numeric', month: 'long' }; if (x.getFullYear() !== new Date().getFullYear()) o.year = 'numeric'; return x.toLocaleDateString('fr-FR', o).replace(/^1 /, '1er '); }
 
   /* ---------- les cartes ---------- */
   function rangEtoiles(n) { var s = creer('span', '', 'rangEtoiles'), k = M.etoiles(n); s.setAttribute('aria-hidden', 'true'); for (var i = 0; i < M.ETOILES.length; i++) s.appendChild(creer('i', '★', i < k ? 'plein' : '')); return s; }
@@ -23,7 +25,7 @@
   function peindre() {
     j = J.un(j.id); var solde = J.compte(j.id).solde, att = M.attente(j.id);
     $('bourse').textContent = ''; $('bourse').appendChild(creer('b', String(solde))); $('bourse').appendChild(creer('span', solde > 1 ? 'points' : 'point'));
-    document.querySelectorAll('.voies button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.vue === vue)); }); ['gagner', 'depenser', 'comptes'].forEach(function (v) { $(v).hidden = v !== vue; });
+    document.querySelectorAll('.voies button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.vue === vue)); }); ['gagner', 'voeux', 'depenser', 'comptes'].forEach(function (v) { $(v).hidden = v !== vue; });
     $('attente').hidden = !att.length; $('attente').textContent = ''; if (att.length) { $('attente').appendChild(creer('span', att.length > 1 ? att.length + ' choses à montrer à un grand' : 'Une chose à montrer à un grand')); var p = creer('a', 'Je suis un grand', 'bouton'); p.href = 'parents.html'; $('attente').appendChild(p); }
     if (vue === 'gagner') {
       var f = $('familles'); f.textContent = '';
@@ -31,8 +33,9 @@
       if (!f.querySelector('[aria-pressed="true"]') && f.firstChild) { famille = f.firstChild.dataset.famille; f.firstChild.setAttribute('aria-pressed', 'true'); }
       var z = $('cartes'); z.textContent = ''; M.liste(j.id, famille).forEach(function (m) { z.appendChild(carte(m)); }); peindreMur();
     } else if (vue === 'depenser') {
-      var q = $('boutique'); q.textContent = ''; M.liste(j.id, 'boutique').sort(function (a, b) { return a.p - b.p; }).forEach(function (m) { q.appendChild(carte(m)); }); peindreBut();
-    } else peindreComptes();
+      var q = $('boutique'); q.textContent = ''; M.liste(j.id, 'boutique').sort(function (a, b) { return a.p - b.p; }).forEach(function (m) { q.appendChild(carte(m)); });
+    } else if (vue === 'voeux') peindreVoeux();
+    else peindreComptes();
   }
   // le mur d'escalade : le personnage monte d'une prise à chaque réussite
   function peindreMur() {
@@ -42,10 +45,36 @@
     var t = creer('div', '', 'grimpe'); t.innerHTML = J.dessin(j, 'tete'); t.style.left = ici[0] / 3.6 + '%'; t.style.top = (ici[1] + 16) / 1.32 + '%'; var c = creer('div', '', 'paroi'); c.appendChild(z.firstChild); c.appendChild(t); z.insertBefore(c, z.firstChild);
     z.lastChild.textContent = (m.sommets ? m.sommets + (m.sommets > 1 ? ' sommets atteints. ' : ' sommet atteint. ') : '') + 'Encore ' + (m.haut - m.prise) + (m.haut - m.prise > 1 ? ' prises' : ' prise') + ' jusqu’au drapeau\u00a0!';
   }
-  function peindreBut() {
-    var m = M.liste(j.id, 'boutique').filter(function (x) { return x.but; })[0], z = $('but'); z.hidden = !m; if (!m) return; z.textContent = ''; var a = Math.min(m.p, M.libre(j.id)), d = creer('div'), g = creer('div', '', 'jauge'), i = creer('i');
-    z.appendChild(image(m.d)); d.appendChild(creer('b', 'Mon but : ' + m.n)); i.style.width = Math.max(2, a / m.p * 100) + '%'; g.appendChild(i); d.appendChild(g); d.appendChild(creer('span', a >= m.p ? 'Tu as assez de points !' : a + ' sur ' + m.p + ' : encore ' + pts(m.p - a) + ' à gagner.')); z.appendChild(d);
+  // les vœux : le personnage avance vers le symbole. On voit ce que chaque vœu demande, ce qu'on a, le jour prévu, et si l'objectif est atteint
+  function pourQuand(m) { var n = m.jour ? m.dodos : null; if (n === null) return m.o === 'anniversaire' ? 'Pour ton anniversaire' : ''; return (m.o === 'noel' ? 'Pour Noël' : m.o === 'anniversaire' ? 'Pour ton anniversaire' : 'Pour le ' + laDate(m.jour)) + (n > 1 ? ' : encore ' + n + ' dodos' : n === 1 ? ' : c’est demain !' : n === 0 ? ' : c’est aujourd’hui !' : ' : le jour est passé'); }
+  function etatDuVoeu(m, a) {
+    var passe = m.jour && m.dodos < 0; if (m.etat === 'attend') return 'C’est demandé ! Montre-le à un grand.'; if (m.etat === 'prix') return 'Un grand doit dire combien de points il faut.';
+    if (m.etat === 'patience') return 'Objectif atteint ! Garde bien tes ' + pts(m.p) + ' jusqu’au jour J.'; if (m.etat === 'pret') return 'Objectif atteint ! Après, il t’en restera ' + (a - m.p) + '.';
+    return passe ? 'L’objectif n’est pas encore atteint : il manque ' + pts(m.manque) + '. Un grand peut choisir un autre jour.' : 'Pas encore : il te manque ' + pts(m.manque) + '.';
   }
+  function peindreVoeux() {
+    var l = M.voeux(j.id), a = M.libre(j.id), z = $('listeVoeux'), ok = l.filter(function (m) { return m.etat === 'pret' || m.etat === 'patience'; }), chiffres = l.filter(function (m) { return m.p && m.etat !== 'attend'; }), total = chiffres.reduce(function (s, m) { return s + m.p; }, 0), fait = M.exauces(j.id); z.textContent = '';
+    $('phraseVoeux').textContent = !l.length ? 'Un vœu, c’est quelque chose que tu voudrais avoir ou faire. Un grand dit combien de points il faut, et toi, tu les gagnes.' : 'Tu peux dépenser ' + pts(a) + '. ' + (chiffres.length < 2 ? ok.length ? 'C’est assez !' : 'Continue, ton vœu se rapproche !' : a >= total ? 'C’est assez pour tous tes vœux !' : ok.length > 1 ? 'C’est assez pour certains vœux, mais pas pour tous : à toi de choisir !' : 'Pour tous tes vœux ensemble, il en faudrait ' + total + '.');
+    l.forEach(function (m) {
+      var r = creer('div', '', 'carte voeu ' + m.etat), b = creer('div', '', 'rang'), c = creer('div', '', 'chemin'), v = creer('div', '', 'voie'), i = creer('i'), t = creer('span', '', 'tete'), k = m.etat === 'attend' ? 100 : m.p ? Math.min(100, a / m.p * 100) : 0, q = pourQuand(m); r.dataset.voeu = m.i;
+      r.appendChild(creer('b', m.n, 'nom')); if (q) r.appendChild(creer('span', q, 'jour')); i.style.width = k + '%'; t.innerHTML = J.dessin(j, 'tete'); t.style.left = k + '%'; v.appendChild(i); v.appendChild(t); c.appendChild(v); c.appendChild(image(m.d)); r.appendChild(c); if (m.p) r.appendChild(creer('span', (m.etat === 'attend' ? m.p : Math.min(a, m.p)) + ' sur ' + m.p, 'compteur'));
+      r.appendChild(creer('span', etatDuVoeu(m, a), 'dit'));
+      if (m.etat === 'pret') b.appendChild(bouton('Je le veux !', function () { ouvrir(m.i); }, 'fort')); if (m.etat === 'attend' || m.etat === 'prix') b.appendChild(lien('Je suis un grand', 'bouton')); if (m.etat === 'manque') b.appendChild(bouton('Gagner des points', function () { vue = 'gagner'; peindre(); window.scrollTo(0, 0); }));
+      if (m.etat !== 'attend') b.appendChild(bouton('Enlever', function () { montrer(m.d, m.n, 'Tu ne veux plus de ce vœu ?', [bouton('Oui, l’enlever', function () { if (m.g) M.oter(j.id, m.i); else M.viser(j.id, m.i); fermer(); peindre(); }), bouton('Non, je le garde', fermer, 'fort')]); })); r.appendChild(b); z.appendChild(r);
+    });
+    var e = $('exauces'), u = e.querySelector('ul'); e.hidden = !fait.length; e.querySelector('summary').textContent = fait.length > 1 ? 'Mes ' + fait.length + ' vœux exaucés' : 'Mon vœu exaucé'; u.textContent = ''; fait.forEach(function (m) { var li = creer('li'); li.appendChild(creer('b', '−' + m.p)); li.appendChild(creer('span', m.n + ', le ' + new Date(m.exauce).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }))); u.appendChild(li); });
+    document.querySelectorAll('.sortes button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.g === sorte)); }); document.querySelectorAll('#quand button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.o === quand)); });
+    z = $('idees'); z.textContent = ''; M.VOEUX.filter(function (x) { return x[0] === sorte; }).forEach(function (x) { z.appendChild(bouton(x[1], function () { $('texteVoeu').value = x[1]; symbole = x[2]; peindre(); dire(x[1] + '.'); })); });
+    z = $('symboles'); z.textContent = ''; M.SYMBOLES.forEach(function (s, n) { var b = bouton('', function () { symbole = s; peindre(); }); b.dataset.symbole = s; b.setAttribute('aria-label', 'Symbole ' + (n + 1)); b.setAttribute('aria-pressed', String(s === symbole)); b.appendChild(image(s)); z.appendChild(b); });
+  }
+  function ouvert(oui) { $('nouveau').hidden = !oui; $('unVoeu').hidden = oui; }
+  $('unVoeu').onclick = function () { ouvert(true); $('nouveau').scrollIntoView({ block: 'start' }); dire('Qu’est-ce que tu voudrais ?'); }; $('pasDeVoeu').onclick = function () { ouvert(false); };
+  document.querySelectorAll('.sortes button').forEach(function (b) { b.onclick = function () { sorte = b.dataset.g; peindre(); }; }); document.querySelectorAll('#quand button').forEach(function (b) { b.onclick = function () { quand = b.dataset.o; peindre(); }; });
+  $('formVoeu').onsubmit = function (e) {
+    e.preventDefault(); var i = M.voeu(j.id, $('texteVoeu').value.trim() || 'Mon vœu', sorte, symbole, quand), d = symbole;      // sans texte, un grand l'écrira
+    if (!i) { montrer('cadeau', 'Tu as déjà beaucoup de vœux', 'Enlève un vœu auquel tu tiens moins, puis recommence.', [bouton('D’accord', fermer, 'fort')]); return; }
+    $('texteVoeu').value = ''; symbole = 'cadeau'; quand = ''; ouvert(false); peindre(); window.scrollTo(0, 0); montrer(d, 'Ton vœu est noté !', 'Montre-le à un grand : il dira combien de points il faut, et pour quand.', [lien('Je suis un grand', 'bouton'), bouton('D’accord', fermer, 'fort')]); dire('Ton vœu est noté ! Montre-le à un grand.');
+  };
 
   /* ---------- les comptes ---------- */
   function jour(t) { var d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
@@ -75,15 +104,15 @@
     if (m.attend) { montrer(m.d, m.n, 'Montre-le à un grand : c’est lui qui dit oui.', [lien('Je suis un grand', 'bouton fort'), bouton('Finalement, non', function () { M.retirer(j.id, i); fermer(); peindre(); }), ferme]); dire('Montre-le à un grand.'); return; }
     var libre = M.libre(j.id), b = [];
     if (!achat || libre >= m.p) b.push(bouton(achat ? 'Je le veux !' : 'Je l’ai fait !', function () { if (!M.demander(j.id, i)) { montrer(m.d, m.n, 'Il y a déjà trop de choses à montrer. Va d’abord voir un grand.', [lien('Je suis un grand', 'bouton fort'), ferme]); return; } peindre(); montrer(0, achat ? 'C’est demandé !' : 'Bravo !', achat ? 'Un grand doit dire oui. Tes points partiront à ce moment-là.' : 'Montre-le à un grand : il te donnera ' + pts(m.p) + '.', [lien('Je suis un grand', 'bouton'), bouton('D’accord', fermer, 'fort')], 'fete'); dire(achat ? 'C’est demandé !' : 'Bravo ! Montre-le à un grand.'); }, 'fort'));
-    if (achat) b.push(bouton(m.but ? 'Ce n’est plus mon but' : 'C’est mon but', function () { M.viser(j.id, i); fermer(); peindre(); window.scrollTo(0, 0); }, libre < m.p && !m.but ? 'fort' : ''));
+    if (achat) b.push(bouton(m.voeu ? 'Enlever de mes vœux' : 'Dans mes vœux', function () { M.viser(j.id, i); fermer(); if (!m.voeu) vue = 'voeux'; peindre(); window.scrollTo(0, 0); }, libre < m.p && !m.voeu ? 'fort' : ''));
     b.push(ferme); var t = (achat ? 'Prix : ' + pts(m.p) + '. ' + (libre < m.p ? 'Il t’en manque ' + (m.p - libre) + '. ' : 'Après, il t’en restera ' + (libre - m.p) + '. ') : 'Pour ' + pts(m.p) + '. ') + (m.c || ''); montrer(m.d, m.n, t.trim(), b); dire(m.n + '. ' + t);
   }
   function annoncer() {
-    var l = M.nouvelles(j.id); if (!l.length) return; var oui = l.filter(function (x) { return x.oui && x.p > 0; }), achats = l.filter(function (x) { return x.oui && x.p < 0; }), non = l.filter(function (x) { return !x.oui; }), t = [];
-    if (oui.length) t.push(oui.map(function (x) { return x.n + ' : +' + x.p; }).join('. ') + '.'); if (achats.length) t.push('C’est à toi : ' + achats.map(function (x) { return x.n; }).join(', ') + '.'); if (non.length) t.push('Pas encore : ' + non.map(function (x) { return x.n; }).join(', ') + '. Regarde avec un grand ce qui manque.');
-    var g = oui.reduce(function (s, x) { return s + x.p; }, 0), nom = g ? 'Tu as gagné ' + pts(g) + ' !' : achats.length ? 'C’est d’accord !' : 'On continue !'; montrer(0, nom, t.join(' '), [bouton('Super !', fermer, 'fort')], g || achats.length ? 'fete' : ''); dire(nom);
+    var l = M.nouvelles(j.id), prix = l.filter(function (x) { return x.v === 'prix'; }), fini = l.filter(function (x) { return x.v === 'non'; }); if (!l.length) return; l = l.filter(function (x) { return !x.v; }); var oui = l.filter(function (x) { return x.oui && x.p > 0; }), achats = l.filter(function (x) { return x.oui && x.p < 0; }), non = l.filter(function (x) { return !x.oui; }), t = [];
+    if (oui.length) t.push(oui.map(function (x) { return x.n + ' : +' + x.p; }).join('. ') + '.'); if (achats.length) t.push('C’est à toi : ' + achats.map(function (x) { return x.n; }).join(', ') + '.'); if (non.length) t.push('Pas encore : ' + non.map(function (x) { return x.n; }).join(', ') + '. Regarde avec un grand ce qui manque.'); if (prix.length === 1) t.push('Ton vœu « ' + prix[0].n + ' » demande ' + pts(prix[0].p) + (prix[0].jour ? ', et c’est pour le ' + laDate(prix[0].jour) : '') + '.'); else if (prix.length) t.push(prix.length + ' vœux ont leurs points : va voir dans « Mes vœux ».'); if (fini.length) t.push('Ce vœu n’est pas possible : ' + fini.map(function (x) { return x.n; }).join(', ') + '. Parles-en avec un grand.');
+    var g = oui.reduce(function (s, x) { return s + x.p; }, 0), nom = g ? 'Tu as gagné ' + pts(g) + ' !' : achats.length ? 'C’est d’accord !' : prix.length ? 'Des nouvelles de tes vœux !' : fini.length && !non.length ? 'À propos de ton vœu' : 'On continue !'; montrer(0, nom, t.join(' '), [bouton('Super !', fermer, 'fort')], g || achats.length ? 'fete' : ''); dire(nom);
   }
   document.querySelectorAll('.voies button').forEach(function (b) { b.onclick = function () { vue = b.dataset.vue; combien = 30; peindre(); }; });
-  if (/^#(depenser|comptes)$/.test(location.hash)) vue = location.hash.slice(1); peindre(); annoncer();
+  if (/^#(voeux|depenser|comptes)$/.test(location.hash)) vue = location.hash.slice(1); peindre(); annoncer();
   window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });
 })();

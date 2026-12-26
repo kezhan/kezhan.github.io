@@ -48,6 +48,7 @@ Séries difficiles déjà faites : horloge, grammaire, hasard, lecture, solfège
 La règle : on ne crée plus de jeu « au hasard ». On part du texte officiel, ligne par ligne ; chaque ligne mène à une mission précise, et chaque nouvelle mission cite sa ligne (pays, texte, classe). Jamais de mémoire : une ligne qu'on n'a pas lue reste « non vérifiée ». Départ : `joueurs/programmes.js` et `outils-jeux/sources.md`, faits d'après des extraits seulement.
 Le cahier de l'école (`jeu-programme`) porte tout : un fichier par classe et par matière dans `programmes/`, chaque ligne recopiée mot pour mot du texte officiel (contrôlé par `outils/lignes.js`), une mission de cinq questions par ligne (`exos.js`) et un essai à faire en vrai. Une ligne pareille dans un autre pays reprend le même exercice.
 - [x] P1. France, CP, mathématiques : 69 lignes sur 69, lues dans le PDF officiel entier
+- [ ] P0. (demande de l'auteur, à faire en premier) Relier tous les jeux déjà faits au programme, même quand il ne les cite pas : construire avec des cubes, c'est reconnaître des formes et des solides, se repérer. Un seul programme pour tout le site : chaque jeu dit quelles lignes il travaille et ce que l'enfant y apprend, chaque ligne du cahier mène à ses jeux. Les jeux restent créatifs ; ne pas forcer un lien qui n'existe pas
 - [ ] P2. France, CE1, mathématiques (même PDF)
 - [ ] P3. France, CE2, mathématiques (même PDF)
 - [ ] P4. France, grande section de maternelle, mathématiques (programme de cycle 1), puis CM1 et CM2 (cycle 3)
@@ -60,6 +61,7 @@ Le cahier de l'école (`jeu-programme`) porte tout : un fichier par classe et pa
 
 **Et dans la vraie vie (demande de l'auteur, 26 décembre).** Chaque ligne du programme mène à trois choses : une mission à l'écran, un essai à faire en vrai, et un jouet qui aide.
 - [x] V1. « Essaie en vrai » : après une mission du cahier, l'enfant essaie, dit s'il avait deviné, et le parent valide dans son espace (10 points la première fois, 5 ensuite). Rien ne bouge avant son oui
+- [x] V4. « Mes vœux » (demande de l'auteur) : plusieurs vœux à la fois, chacun avec son symbole ; le parent aide à écrire, donne les points et le jour (Noël, anniversaire). Assez de points ne suffit pas : il faut aussi que le jour soit venu
 - [ ] V2. « Nos jouets », dans l'espace des parents : cocher les jouets de la maison (la liste reste dans ce navigateur, rien n'est envoyé) ; les essais proposés se servent d'abord de ceux-là
 - [ ] V3. « Quoi acheter ? », pour les parents seulement, jamais montré à l'enfant : pour une ligne du programme mal couverte, un genre de jouet et ce qu'il apprend, d'abord une solution gratuite, sans publicité ni lien payant
 - Question à l'auteur : quels jouets avez-vous déjà ? (Conseil : une simple liste suffit, les noms des boîtes sont parfaits.)
