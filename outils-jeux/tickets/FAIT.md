@@ -65,3 +65,5 @@ Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
 - 25 décembre : en 3D, poils, écailles et petits gestes de vie pour toutes les créatures
 - 25 décembre : combats d'Académia, un geste animé par famille en deux forces (2D et 3D), et quatre moments tenus par l'enfant (guider, tendre, charger, sauter)
 - 25 décembre : le chinois dans L'école des langues, avec un dragon à quatre formes puis légendaire ; des évolutions pour les quatre amis
+- K8. (demande de l'auteur) Le grand schéma (`jeu-notions/schema.html`) : groupe, anneau, corps, espace vectoriel en un dessin à toucher, neuf exemples rangés par le calcul ; le chemin de chaque savoir-faire ; l'ontologie comptée sur la carte
+- Les tickets remplacent la longue liste : un fichier par tâche

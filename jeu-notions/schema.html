@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le grand schéma</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Groupe, anneau, corps, espace vectoriel : la différence en un schéma à toucher. Et le chemin de tout ce qu’il faut savoir avant chaque savoir-faire.">
+<meta name="theme-color" content="#f3f4f7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="schema.css">
+</head>
+<body data-ton="1">
+<nav id="barre" aria-label="Commandes"><a href="./" aria-label="Retour à la carte des idées"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg><span>La carte</span></a></nav>
+<main class="schema">
+  <header><h1>Le grand schéma</h1><p>Comment les idées s’emboîtent, et par où passer pour y arriver.</p></header>
+  <section aria-labelledby="t1">
+    <h2 id="t1">Qu’a-t-on le droit de faire ?</h2>
+    <p>Groupe, anneau, corps, espace vectoriel : ces mots ne décrivent pas des objets, mais les opérations qui marchent. À chaque flèche, on gagne un droit de plus.</p>
+    <div class="deux"><svg id="familles" viewBox="0 0 600 510" role="group" aria-label="Schéma des familles"></svg><div id="fiche" class="fiche" aria-live="polite"></div></div>
+    <h3>Où se range…</h3><div id="exemples" class="puces"></div>
+  </section>
+  <section aria-labelledby="t2">
+    <h2 id="t2">Le chemin d’un savoir-faire</h2>
+    <p>Choisis où tu veux arriver. Voici tout ce qu’il faut savoir avant, dans l’ordre.</p>
+    <label class="but">Je veux savoir… <select id="but"></select></label>
+    <p id="compte" aria-live="polite"></p><ol id="chemin"></ol><div id="suite"></div>
+  </section>
+  <section aria-labelledby="t3">
+    <h2 id="t3">Comment tout est relié</h2>
+    <p>C’est l’ontologie du site : les sortes de choses qui existent, et les liens entre elles.</p>
+    <dl id="ontologie"></dl>
+  </section>
+</main>
+<script src="notions.js"></script>
+<script src="physique.js"></script>
+<script src="parents.js"></script>
+<script src="structures.js"></script>
+<script src="schema.js"></script>
+</body>
+</html>
