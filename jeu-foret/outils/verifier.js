@@ -82,5 +82,48 @@ const repasFaux = F.ENQUETES['4'].filter(q => q.genre === 'repas' && Object.keys
 dire(!repasFaux.length, '4 ans : aucun « mauvais repas » n’est mangé par le même animal dans une chaîne des 7 ans', repasFaux.map(q => q.id).join(', '));
 dire(Object.keys(A).every(x => L.animaux.includes(x)) && Object.keys(O).every(x => L.objets.includes(x) || L.abris.includes(x) || L.animaux.includes(x)), 'chaque animal et chaque objet nommé a son dessin');
 
+
+/* ---------- la série difficile (grands.js) : 400 tirages par enquête, chaque réponse recalculée ici, sans se servir des calculs du jeu ---------- */
+{
+  const G = require('../grands.js'), nb = t => parseFloat(String(t).replace(/\u00a0/g, ' ').replace(',', '.')), pbs = {}, note = (ok, q, t) => { if (!ok) (pbs[q] = pbs[q] || new Set()).add(t); };
+  // ce que l'on sait de chaque arbre et de chaque animal, écrit à part : la clé doit mener au bon nom
+  const SAIT = { pin: 'aiguilles deux', epicea: 'aiguilles', marronnier: 'folioles main', frene: 'folioles', erable: 'lobes pointes', chene: 'lobes', chataignier: 'dents longue', bouleau: 'dents', hetre: '', chauvesouris: 'poils ailes', herisson: 'poils', chouette: 'plumes yeux os', pic: 'plumes os', grenouille: 'os', chenille: 'pattes', ver: '' };
+  const atteints = new Set(), manges = { printemps: 'feuilleChene>chenille>mesange>chouette gland>mulot>chouette mulot>renard herbe>lapin>renard', automne: 'feuilleChene>ver>sanglier ver>herisson>blaireau ver>blaireau gland>mulot>renard mulot>chouette gland>sanglier' };
+  const plantes = ['feuilleChene', 'gland', 'herbe'], egal = (a, b) => a.slice().sort().join() === b.slice().sort().join();
+  for (const q of G.ENQUETES) for (let t = 0; t < 400; t++) {
+    const E = G.fabriquer(q), i = q.id; note(E.length >= 4 && E.length <= 14, i, 'nombre d’étapes ' + E.length);
+    E.forEach((e, k) => {
+      const texte = [e.q, e.aide, e.dit, e.ok].join(' '); note(!/undefined|NaN|null|\d\.\d|  /.test(texte) && e.aide && e.dit && (e.ok || e.vite), i, 'texte : ' + texte); note(e.q.length < 125, i, 'question longue : ' + e.q);
+      if (e.r === 'choix') { note(new Set(e.choix).size === e.choix.length && e.choix.filter(c => c === e.bon).length === 1 && e.choix.length >= 2 && e.choix.length <= 4, i, 'choix ' + e.choix + ' / ' + e.bon); note(e.choix.every(c => !(nb(c) <= 0)), i, 'choix impossible ' + e.choix); }
+      const v = e.v, n = (e.q.match(/\d+(,\d+)?/g) || []).map(nb), b = nb(e.bon);
+      if (v.cle) {
+        const K = v.cle === 'feuille' ? G.ARBRES : G.BETES, cle = Object.keys(K.question).find(x => K.question[x] === e.q); note(e.bon === (SAIT[v.x].split(' ').includes(cle) ? 'Oui' : 'Non'), i, v.x + ' ' + cle + ' : ' + e.bon);
+        const suite = K.suite[cle][e.bon === 'Oui' ? 0 : 1]; if (suite[0] === '=') { note(suite === '=' + v.x && !e.vite, i, v.x + ' arrive à ' + suite); atteints.add(v.x); } else note(E[k + 1].q === K.question[suite], i, 'suite de ' + cle);
+      } else if (v.reseau) {
+        const fl = []; manges[v.reseau].split(' ').forEach(c => c.split('>').forEach((x, j, l) => { if (j && !fl.some(f => f[0] === l[j - 1] && f[1] === x)) fl.push([l[j - 1], x]); })); const R = G.RESEAUX[v.reseau]; note(egal(fl.map(String), R.fleches.map(String)), i, 'flèches');
+        const qui = x => fl.filter(f => f[0] === x).map(f => f[1]), quoi = x => fl.filter(f => f[1] === x).map(f => f[0]), tous = Object.keys(R.places), nommes = tous.filter(x => e.q.includes(G.NOMS[x].replace(/^(le|la) /, '')));
+        const chemins = x => quoi(x).length ? quoi(x).reduce((s, y) => s + chemins(y), 0) : 1, long = x => 1 + Math.max(0, ...quoi(x).map(long)); let juste;
+        if (/producteurs/.test(e.q)) juste = tous.filter(x => !quoi(x).length); else if (/omnivore/.test(e.q)) juste = tous.filter(x => quoi(x).some(y => plantes.includes(y)) && quoi(x).some(y => !plantes.includes(y)));
+        else if (/tout ce que mange/.test(e.q)) juste = quoi(nommes[0]); else if (/ceux qui mangent des vers/.test(e.q)) juste = qui('ver'); else if (/plus rien/.test(e.q)) juste = qui(v.sans).filter(x => quoi(x).every(y => y === v.sans)); else if (/au moins une partie/.test(e.q)) juste = qui(v.sans);
+        if (juste) note(juste.length && egal(juste, e.bon), i, e.q + ' ' + e.bon + ' / ' + juste); else note(b === (/plus longue/.test(e.q) ? Math.max(...tous.map(long)) : chemins(nommes[0])), i, e.q + ' ' + e.bon);
+        const px = 320; tous.forEach(x => tous.forEach(y => { if (x < y) note(Math.hypot(R.places[x][0] - R.places[y][0], R.places[x][1] - R.places[y][1]) * px / 100 > 56, i, x + ' et ' + y + ' se touchent'); }));
+        fl.forEach(f => tous.forEach(x => { if (f.includes(x)) return; const [a, c] = f.map(z => R.places[z]), p = R.places[x], u = Math.max(0, Math.min(1, ((p[0] - a[0]) * (c[0] - a[0]) + (p[1] - a[1]) * (c[1] - a[1])) / ((c[0] - a[0]) ** 2 + (c[1] - a[1]) ** 2))); note(Math.hypot(a[0] + u * (c[0] - a[0]) - p[0], a[1] + u * (c[1] - a[1]) - p[1]) > 9, i, 'la flèche ' + f + ' passe sur ' + x); }));
+      } else if (v.cernes) {
+        const L = v.cernes.larg, m = Object.fromEntries(v.cernes.marques || []), secs = L.filter(x => x < 0.6); note(L.every(x => x < 0.6 || x >= 0.9), i, 'cerne ni mince ni large'); note(L.length <= 13, i, 'trop de cernes');
+        let j; if (/années a-t-il vécu/.test(e.q)) j = L.length; else if (/cerne A \?/.test(e.q) && /quelle année/.test(e.q)) j = 2025 - m.A; else if (/très sèches/.test(e.q)) j = secs.length; else if (/incendie/.test(e.q)) { j = 2025 - v.cernes.feu; note(L[v.cernes.feu] > 0.6, i, 'incendie dans un cerne mince'); } else if (/âge avait/.test(e.q)) j = L.length - m.B; else if (/séparent/.test(e.q)) j = m.B - m.A; else if (/diamètre/.test(e.q)) j = n[0] * n[1] * 2 / 10;
+        if (/très sèche \?/.test(e.q)) { const p = Object.keys(m).sort((x, y) => L[m[x]] - L[m[y]]); note(e.bon === p[0] && L[m[p[1]]] > 0.8, i, 'année sèche'); } else note(b === j, i, e.q + ' ' + e.bon + ' / ' + j);
+        Object.values(m).forEach((x, z, l) => l.forEach((y, w) => { if (z < w) note(Math.abs(x - y) > 1, i, 'repères trop proches'); }));
+      } else if (v.regle) {
+        const r = v.regle, borne = { chevreuil: [4, 5], sanglier: [5, 7], cerf: [7, 9] }; note(r.de + r.long <= 13, i, 'la trace sort de la règle'); if (/longueur/.test(e.q)) note(b === r.long, i, 'longueur'); else { const l = Object.keys(borne).filter(x => r.long > borne[x][0] - 0.01 && r.long < borne[x][1] + 0.01); note(l.length === 1 && l[0] === r.animal && e.bon.toLowerCase().startsWith(r.animal), i, 'animal ' + l + ' ' + e.bon); }
+      } else if (v.pas) note(Math.abs(b * 100 - n[0] * n[1]) < 1e-9, i, 'pas'); else if (v.bond) note(b * n[0] === n[1], i, 'bonds'); else if (v.piste) note(b === n[0] * (/heure et demie/.test(e.q) ? 1.5 : 0.5), i, 'vitesse');
+      else if (v.croise) note(e.bon.toLowerCase() === 'le ' + v.croise[1] && v.croise[0] !== v.croise[1], i, 'croisement'); else if (v.neige) note(e.bon.startsWith({ nettes: 'Après', moitie: 'Pendant', pleines: 'Avant' }[v.neige.etat]) && e.q.includes({ nettes: 'bien nettes', moitie: 'à moitié', pleines: 'presque effacées' }[v.neige.etat]), i, 'neige'); else note(false, i, 'dessin inconnu');
+      const svg = v.reseau ? '' : G.dessiner(v, global.window ? window.Dessins : { objet: () => '', empreinteBrute: () => '' }); note(!/undefined|NaN/.test(svg), i, 'dessin');
+    });
+  }
+  G.ENQUETES.forEach(q => dire(!pbs[q.id], 'série difficile, ' + q.id + ' : 400 tirages justes', pbs[q.id] ? [...pbs[q.id]].slice(0, 4).join(' | ') : ''));
+  dire(Object.keys(SAIT).every(x => atteints.has(x)), 'chaque arbre et chaque animal des clés est proposé et atteint', Object.keys(SAIT).filter(x => !atteints.has(x)).join(', '));
+  dire(F.SAISONS.every(s => G.ENQUETES.filter(q => q.saison === s.id).length === 2) && new Set(G.ENQUETES.map(q => q.id)).size === 8 && new Set(G.ENQUETES.map(q => q.animal)).size === 8 && G.ENQUETES.every(q => A[q.animal] && q.bravo), 'huit enquêtes difficiles, deux par saison, un animal chacune');
+}
+
 console.log('\n' + (total - erreurs) + ' / ' + total + ' contrôles réussis' + (erreurs ? ' : ' + erreurs + ' à corriger' : ''));
 process.exit(erreurs ? 1 : 0);

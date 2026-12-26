@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Les détectives de la forêt</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Une forêt qui change avec les saisons, une loupe et un carnet de naturaliste : un jeu d’enquêtes sur les animaux pour les enfants de 4 et 7 ans.">
+<meta name="description" content="Une forêt qui change avec les saisons, une loupe et un carnet de naturaliste : un jeu d’enquêtes sur les animaux, les arbres et les traces, du plus simple au plus difficile.">
 <meta name="theme-color" content="#2f4a36">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,7 +70,9 @@
     </section>
 
     <section class="ecran" id="carte" hidden>
-      <h2 class="titre-carte">Choisis une enquête</h2>
+      <div class="tete-carte"><h2 class="titre-carte">Choisis une enquête</h2>
+        <div class="paliers"><button type="button" class="palier" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg><span>Plus facile</span></button>
+        <button type="button" class="palier" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg><span>Plus difficile</span></button></div></div>
       <div class="saisons" id="saisons"></div>
     </section>
 
@@ -93,6 +95,7 @@
 <script src="../cartes/paquet.js"></script>
 <script src="dessins.js"></script>
 <script src="donnees.js"></script>
+<script src="grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

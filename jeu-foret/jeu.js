@@ -12,14 +12,20 @@
 
   /* ---------- Mémoire ---------- */
   const CLE = 'jeu-foret-v1';
-  let memo = { muet: false, age: '', fait: { 4: {}, 7: {} }, saisons: { 4: {}, 7: {} } };
+  let memo = { muet: false, age: '', fait: { 4: {}, 7: {}, 9: {} }, saisons: { 4: {}, 7: {}, 9: {} } };
   try {
     const lu = JSON.parse(localStorage.getItem(CLE) || '{}'), objet = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
     memo.muet = !!objet(lu).muet;
     ['4', '7'].forEach(a => { memo.fait[a] = Object.assign({}, objet(objet(objet(lu).fait)[a])); memo.saisons[a] = Object.assign({}, objet(objet(objet(lu).saisons)[a])); });
   } catch (e) { /* mode privé ou mémoire abîmée : on joue sans mémoire */ }
   const noter = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* rien */ } };
-  let age = '';
+  let age = '', rates = 0;
+  // La série suit l'enfant : la porte ouvre la 4 ou la 7 ; la 9, les enquêtes difficiles, s'ouvre quand le niveau est là ou quand la 7 est finie.
+  const JR = window.Joueurs;
+  const joueur = () => { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } };
+  const cran = () => joueur() ? JR.difficulte() : 0;
+  const nbFaits = a => F.ENQUETES[a].filter(q => memo.fait[a][q.id]).length, finie = a => nbFaits(a) >= F.ENQUETES[a].length;
+  const serieDe = p => p === '7' && joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && nbFaits('9') > 0) ? '9' : p;
   const enquetes = () => F.ENQUETES[age] || [];
   const estFait = q => !!memo.fait[age][q.id];
   const animauxDuCarnet = () => enquetes().map(q => q.animal).filter((a, i, t) => t.indexOf(a) === i);
@@ -201,9 +207,9 @@
     document.body.dataset.ecran = ecran;
     ['accueil', 'carte', 'jeu'].forEach(e => { $('#' + e).hidden = e !== ecran; });
     $('#btn-carte').hidden = ecran === 'accueil'; $('#btn-carnet').hidden = ecran === 'accueil'; $('#reecouter').hidden = ecran !== 'carte' || age !== '4' || !window.speechSynthesis;
-    $('#btn-carte span').textContent = ecran === 'carte' ? 'Âge' : 'Saisons';
-    $('#btn-carte').setAttribute('aria-label', ecran === 'carte' ? 'Changer d’âge' : 'Retour à la carte des saisons');
-    if (ecran !== 'jeu') $('#barre-centre').innerHTML = ecran === 'carte' ? '<span class="pastille">' + age + ' ans</span>' : '';
+    $('#btn-carte span').textContent = ecran === 'carte' ? 'Accueil' : 'Saisons';
+    $('#btn-carte').setAttribute('aria-label', ecran === 'carte' ? 'Retour à l’accueil' : 'Retour à la carte des saisons');
+    if (ecran !== 'jeu') $('#barre-centre').innerHTML = '';
     majCarnet();
   }
   const majCarnet = () => { if (age) $('#compte-carnet').textContent = trouves().length + '/' + animauxDuCarnet().length; };
@@ -218,7 +224,8 @@
 
   const ditCarte = () => enquetes().every(estFait) ? 'Toutes les enquêtes sont résolues ! Tu peux rejouer celle que tu veux.' : 'Choisis une enquête : touche une image.';
   function carte() {
-    montrer('carte');
+    montrer('carte'); document.body.dataset.serie = age;
+    $('#plusFacile').hidden = age === '4'; $('#plusDifficile').hidden = age === '9' || age === '7' && !(finie('7') || nbFaits('9') > 0 || cran() >= 8.8);
     const prochaine = enquetes().find(q => !estFait(q));
     $('#saisons').innerHTML = F.SAISONS.map(s => {
       const qs = enquetes().filter(q => q.saison === s.id), finie = qs.every(estFait);
@@ -273,12 +280,12 @@
   const versCentre = (elm, cible, echelle) => { const a = elm.getBoundingClientRect(), b = cible.getBoundingClientRect(); elm.style.transform = 'translate(' + (b.left + b.width / 2 - a.left - a.width / 2) + 'px,' + (b.top + b.height / 2 - a.top - a.height / 2) + 'px) scale(' + (echelle || 1) + ')'; };
 
   function lancer(q) {
-    Q = q; pause = false; mettreSaison(q.saison); montrer('jeu'); scene = $('#scene'); scene.className = 'scene'; scene.innerHTML = '';
+    Q = q; pause = false; rates = 0; mettreSaison(q.saison); montrer('jeu'); scene = $('#scene'); scene.className = 'scene'; scene.innerHTML = '';
     const qs = enquetes().filter(z => z.saison === q.saison), s = F.SAISONS.find(z => z.id === q.saison);
     $('#barre-centre').innerHTML = '<span class="pastille s-' + s.id + '">' + ICONES[s.id] + '<b>' + s.nom + '</b></span><span class="points">' + qs.map(z => '<i class="' + (z === q ? 'ici' : estFait(z) ? 'fait' : '') + '"></i>').join('') + '</span>';
     essai = { etape: q.type || '' };
     if (q.pourquoi) q.choix = melange([q.animal].concat(melange(Object.keys(q.pourquoi)).slice(0, 2)));   // deux faux suspects tirés au sort, dans un ordre qui change
-    if (age === '4') jeuCherche(q); else ({ empreintes: jeuEmpreintes, indices: jeuIndices, tri: jeuTri, chaine: jeuChaine })[q.type](q);
+    if (age === '4') jeuCherche(q); else ({ empreintes: jeuEmpreintes, indices: jeuIndices, tri: jeuTri, chaine: jeuChaine, grand: jeuGrand })[q.type](q);
   }
 
   /* ---------- 4 ans, étape 1 : où se cache l'animal ? ---------- */
@@ -338,7 +345,7 @@
         return true;
       }
       // l'aide : d'abord la raison, dite à voix haute ; à la deuxième erreur, la bonne image brille
-      erreurs++; sons.oups(); souffler(1800); b.classList.add('faux'); plusTard(() => { b.classList.remove('faux'); b.classList.add('eteinte'); b.disabled = true; }, 600);
+      erreurs++; rates++; sons.oups(); souffler(1800); b.classList.add('faux'); plusTard(() => { b.classList.remove('faux'); b.classList.add('eteinte'); b.disabled = true; }, 600);
       if (erreurs >= 2) $('.option[data-o="' + q.bon + '"]', scene).classList.add('aide');
       consigne(q.autres[b.dataset.o] + (erreurs >= 2 ? ' Regarde l’image qui brille.' : ' Cherche une autre image.'), D.animal(q.animal), true); $('#consigne').dataset.texte = $('#consigne-txt').textContent + ' ' + q.question; dire($('#consigne-txt').textContent);
       return false;
@@ -357,7 +364,7 @@
           b.onclick = () => {
             if (fini || pause || b.classList.contains('eteinte')) return; audio();
             if (b.dataset.a === q.animal) { fini = true; sons.bon(); b.classList.add('juste'); $$('.choix', scene).forEach(z => { z.disabled = true; if (z !== b) z.classList.add('eteinte'); }); surJuste(b); return; }
-            sons.oups(); souffler(1500); b.classList.add('faux'); plusTard(() => { b.classList.remove('faux'); b.classList.add('eteinte'); b.disabled = true; }, 600);
+            rates++; sons.oups(); souffler(1500); b.classList.add('faux'); plusTard(() => { b.classList.remove('faux'); b.classList.add('eteinte'); b.disabled = true; }, 600);
             const e = A[b.dataset.a].empreinte, comparer = q.type === 'empreintes' && e;
             const z = $('#compare'); z.innerHTML = (comparer ? '<span class="compare-img sol-' + q.sol + '">' + D.empreinte(e) + '</span>' : '<span class="compare-img nu">' + D.animal(b.dataset.a) + '</span>') + '<span><b>' + (comparer ? 'L’empreinte ' + A[b.dataset.a].du : maj(A[b.dataset.a].le)) + '</b>' + q.pourquoi[b.dataset.a] + '</span>';
             z.hidden = false; z.classList.remove('visible'); void z.offsetWidth; z.classList.add('visible'); dire('Pas tout à fait. ' + q.pourquoi[b.dataset.a]);
@@ -430,7 +437,7 @@
     });
     $$(selCase, scene).forEach(k => { k.addEventListener('click', () => { if (!choisie) return; const c = choisie; choisir(null); essayer(c, k); }); });
   }
-  const refuser = c => { sons.oups(); c.style.transform = ''; c.classList.remove('refus'); void c.offsetWidth; c.classList.add('refus'); };
+  const refuser = c => { rates++; sons.oups(); c.style.transform = ''; c.classList.remove('refus'); void c.offsetWidth; c.classList.add('refus'); };
 
   function jeuTri(q) {
     const cartes = melange(q.cartes), erreurs = {}; let reste = cartes.length;
@@ -480,13 +487,71 @@
     });
   }
 
+  /* ---------- Les enquêtes difficiles (grands.js) : des étapes, un dessin à gauche, la réponse à droite ---------- */
+  const typo = t => t.replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/ ([=−×÷]) /g, '\u00a0$1\u00a0');
+  const FLECHE = '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  let surTaille = null; addEventListener('resize', () => { if (surTaille && document.body.dataset.ecran === 'jeu') surTaille(); });
+  function dessinerReseau(hote, v) { // les images sont des boutons ; les flèches se tracent à la taille de l'écran
+    const R = window.Grands.RESEAUX[v.reseau], couche = innerHeight <= 460 && innerWidth > innerHeight, P = {}; Object.keys(R.places).forEach(x => { const p = R.places[x]; P[x] = couche ? [100 - p[1], p[0]] : p; });   // téléphone couché : les plantes à gauche, les chasseurs à droite
+    hote.innerHTML = '<svg class="fleches" aria-hidden="true"></svg>' + Object.keys(R.places).map(x => '<button type="button" class="noeud' + (v.sans === x ? ' parti' : '') + '" data-n="' + x + '" aria-pressed="false" aria-label="' + nomDe(x) + '" style="left:' + P[x][0] + '%;top:' + P[x][1] + '%"' + (v.sans === x ? ' disabled' : '') + '>' + D.objet(x) + '</button>').join('');
+    const tracer = () => {
+      const s = $('.fleches', hote), L = hote.clientWidth, H = hote.clientHeight, r = $('.noeud', hote).offsetWidth / 2 + 3; if (!L) return; s.setAttribute('viewBox', '0 0 ' + L + ' ' + H);
+      s.innerHTML = R.fleches.map(f => {
+        const a = P[f[0]], b = P[f[1]], x0 = a[0] * L / 100, y0 = a[1] * H / 100, x1 = b[0] * L / 100, y1 = b[1] * H / 100, d = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / d, uy = (y1 - y0) / d, w = Math.max(6, r * .28);
+        const xa = x0 + ux * r, ya = y0 + uy * r, xb = x1 - ux * (r + 2), yb = y1 - uy * (r + 2);
+        return '<g class="' + (v.sans === f[0] || v.sans === f[1] ? 'coupee' : '') + '"><path d="M' + xa + ' ' + ya + 'L' + (xb - ux * w) + ' ' + (yb - uy * w) + '" fill="none"/><path class="pointe" d="M' + xb + ' ' + yb + 'L' + (xb - ux * w * 1.7 - uy * w) + ' ' + (yb - uy * w * 1.7 + ux * w) + 'L' + (xb - ux * w * 1.7 + uy * w) + ' ' + (yb - uy * w * 1.7 - ux * w) + 'Z"/></g>';
+      }).join('');
+    };
+    tracer();
+  }
+  function jeuGrand(q) {
+    const E = window.Grands.fabriquer(q); let i = 0; surTaille = null;
+    scene.classList.add('sc-grand', 'g-' + q.genre);
+    scene.innerHTML = '<div class="grand"><div class="visuel" id="visuel"></div><div class="repondre9"><p class="etape9" id="etape9"></p><div id="reponses"></div><div class="retour9" id="retour9" role="status" hidden></div><button type="button" class="gros suite9" id="suite9" hidden>Suite' + FLECHE + '</button></div></div>';
+    const suite = () => { if (++i < E.length) etape(); else terminer(q); };
+    $('#suite9').onclick = () => { sons.clic(); suite(); };
+    const dit = (t, c) => { const z = $('#retour9'); z.className = 'retour9 ' + c; z.textContent = typo(t); z.hidden = false; void z.offsetWidth; z.classList.add('visible'); dire(t); };
+    function etape() {
+      const e = E[i], v = $('#visuel'), rep = $('#reponses'); let erreurs = 0, fini = false; pause = false; surTaille = null;
+      essai = { etape: 'grand', i: i, n: E.length, r: e.r, bon: e.bon, fini: false };
+      $('#retour9').hidden = true; $('#suite9').hidden = true; $('#etape9').textContent = (e.sur ? e.sur : 'Question ' + (i + 1) + ' sur ' + E.length);
+      if (v.dataset.v !== JSON.stringify(e.v)) { v.dataset.v = JSON.stringify(e.v); v.className = 'visuel v-' + Object.keys(e.v)[0]; if (e.v.reseau) dessinerReseau(v, e.v); else v.innerHTML = window.Grands.dessiner(e.v, D); }
+      else $$('.noeud', v).forEach(b => { b.className = 'noeud' + (e.v.sans === b.dataset.n ? ' parti' : ''); b.disabled = e.v.sans === b.dataset.n; b.setAttribute('aria-pressed', 'false'); });
+      if (e.v.reseau) surTaille = () => { const g = $$('.noeud', v).map(b => b.className); dessinerReseau(v, e.v); $$('.noeud', v).forEach((b, k) => { b.className = g[k]; }); brancher(); };
+      const gagne = () => {
+        fini = true; essai.fini = true; sons.bon(); 
+        if (e.vite) { dit(e.dit, 'bonne'); plusTard(suite, 1500); return; }
+        dit(e.ok, 'bonne'); const s = $('#suite9'); s.hidden = false; s.firstChild.textContent = i === E.length - 1 ? 'Terminer' : 'Suite'; plusTard(() => s.focus({ preventScroll: true }), 300);
+      };
+      const rate = () => { erreurs++; rates++; sons.oups(); souffler(900); dit(erreurs > 1 || e.r === 'choix' && e.choix.length === 2 ? e.dit : e.aide, 'aide'); };
+      function brancher() { $$('.noeud', v).forEach(b => { b.onclick = () => { if (fini || pause || e.r !== 'noeuds') return; audio(); sons.clic(); const o = !b.classList.contains('pris'); b.classList.toggle('pris', o); b.classList.remove('faux'); b.setAttribute('aria-pressed', String(o)); $('#valider9').disabled = !$$('.noeud.pris', v).length; }; }); }
+      if (e.r === 'choix') {
+        rep.innerHTML = '<div class="choix9 n' + e.choix.length + (e.long ? ' long' : '') + '">' + e.choix.map((c, k) => '<button type="button" class="rep9" data-k="' + k + '">' + typo(c) + '</button>').join('') + '</div>';
+        $$('.rep9', rep).forEach(b => { b.onclick = () => {
+          if (fini || pause || b.disabled) return; audio();
+          if (e.choix[+b.dataset.k] === e.bon) { b.classList.add('juste'); $$('.rep9', rep).forEach(z => { z.disabled = true; }); gagne(); } else { b.classList.add('faux'); b.disabled = true; rate(); }
+        }; });
+      } else {
+        rep.innerHTML = '<button type="button" class="gros valider9" id="valider9" disabled>Vérifier</button>'; brancher();
+        $('#valider9').onclick = () => {
+          if (fini || pause) return; audio(); const pris = $$('.noeud.pris', v).map(b => b.dataset.n);
+          if (pris.length === e.bon.length && pris.every(x => e.bon.indexOf(x) >= 0)) { $$('.noeud.pris', v).forEach(b => b.classList.add('juste')); $('#valider9').hidden = true; gagne(); return; }
+          rate(); $$('.noeud.pris', v).forEach(b => { if (e.bon.indexOf(b.dataset.n) < 0) { b.classList.remove('pris'); b.setAttribute('aria-pressed', 'false'); b.classList.add('faux'); } });
+          if (erreurs > 1) $$('.noeud', v).forEach(b => b.classList.toggle('montre', e.bon.indexOf(b.dataset.n) >= 0)); $('#valider9').disabled = !$$('.noeud.pris', v).length;
+        };
+      }
+      consigne(e.q, ''); $('#consigne-txt').textContent = typo(e.q);
+    }
+    etape();
+  }
+
   /* ---------- Fin d'enquête : la page du carnet ---------- */
   // Par-dessus la forêt (carnet, fêtes), un bouton redit à 4 ans ce qui vient d'être dit.
   let ditVoile = '';
   const direVoile = t => { ditVoile = t; dire(t); };
   const boutonRedire = () => age === '4' && window.speechSynthesis ? '<button type="button" class="redire" data-redire aria-label="Réécouter">' + $('#redire').innerHTML + '</button>' : '';
   function pageAnimal(a, q) {
-    const an = A[a], e = age === '7' && an.empreinte;
+    const an = A[a], e = age !== '4' && an.empreinte;
     return '<div class="page gauche"><span class="scotch"></span><div class="vignette">' + D.animal(a) + '</div><h3 class="nom-animal">' + an.nom + '</h3>' + (e ? '<div class="trace-carnet"><span>' + D.empreinte(an.empreinte) + '</span><small>son empreinte</small></div>' : '') + '</div>' +
       '<div class="page droite">' + (q ? '<div class="tampon"><span>Enquête<br>résolue !</span></div><p class="bravo">' + q.bravo + '</p>' : '<h4 class="titre-notes">Mes notes</h4>') +
       '<ul class="faits">' + (an.faits || []).map(f => '<li>' + f + '</li>').join('') + '</ul><div class="actions" id="actions"></div></div>';
@@ -495,12 +560,14 @@
   let paquetRecu = '';
   function terminer(q) {
     toutArreter();
-    const deja = estFait(q); memo.fait[age][q.id] = 1;
+    const deja = estFait(q);
+    if (!deja) { try { if (joueur()) JR.resultat(rates <= (age === '9' ? 2 : 1)); } catch (e) { /* sans joueur */ } }   // avant noter() : la sauvegarde ferait compter la réussite deux fois
+    memo.fait[age][q.id] = 1;
     const qs = enquetes().filter(z => z.saison === q.saison), saisonFinie = qs.every(estFait) && !memo.saisons[age][q.saison];
     if (saisonFinie) {
       memo.saisons[age][q.saison] = 1; paquetRecu = '';
       // Un paquet de Cartes des sciences par saison terminée, une seule fois par album.
-      try { if (window.Paquet && typeof window.Paquet.donner === 'function') paquetRecu = window.Paquet.donner(age, 'foret-' + q.saison) || ''; } catch (e) { paquetRecu = ''; }
+      try { if (window.Paquet && typeof window.Paquet.donner === 'function') paquetRecu = window.Paquet.donner(age === '4' ? '4' : '7', 'foret-' + (age === '9' ? '9-' : '') + q.saison) || ''; } catch (e) { paquetRecu = ''; }
     }
     noter(); majCarnet();
     const suivante = enquetes().find(z => !estFait(z));
@@ -558,7 +625,9 @@
     const mois = new Date().getMonth();
     mettreSaison(mois < 2 || mois === 11 ? 'hiver' : mois < 5 ? 'printemps' : mois < 8 ? 'ete' : 'automne');
     accueil(); majSon();
-    $$('.age').forEach(b => { b.onclick = () => { age = b.dataset.age; memo.age = age; noter(); document.body.dataset.age = age; audio(); sons.clic(); oiseaux(); carte(); }; });
+    const ouvrir = a => { age = a; memo.age = a; noter(); document.body.dataset.age = a; audio(); sons.clic(); oiseaux(); carte(); };
+    $$('.age').forEach(b => { b.onclick = () => ouvrir(serieDe(b.dataset.age)); });
+    $('#plusFacile').onclick = () => ouvrir(age === '9' ? '7' : '4'); $('#plusDifficile').onclick = () => ouvrir(age === '4' ? '7' : '9');
     $('#btn-carte').onclick = () => { sons.clic(); if (document.body.dataset.ecran === 'jeu') carte(); else montrer('accueil'); };
     $('#btn-carnet').onclick = ouvrirCarnet;
     $('#btn-son').onclick = () => { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) taire(); else { audio(); sons.clic(); } };
