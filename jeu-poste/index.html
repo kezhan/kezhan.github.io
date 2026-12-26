@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La poste des petits facteurs</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un jeu pour lire et écrire « pour de vrai », avec Plume le pigeon facteur : trier le courrier, reconnaître un prénom, coller le timbre et suivre la tournée à 4 ans ; adresse, code postal, affranchissement, carte postale, invitation et atelier d’écriture à 7 ans.">
+<meta name="description" content="Un jeu pour lire et écrire « pour de vrai », avec Plume le pigeon facteur : trier le courrier, reconnaître un prénom, écrire une adresse, affranchir, préparer la tournée, puis tarifs, colis, décalages horaires et lettres officielles. La difficulté suit l’enfant.">
 <meta name="theme-color" content="#dff0fb">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,7 +52,9 @@
   </section>
 
   <section id="bureau" hidden>
-    <div class="fronton"><div class="chef"></div><div class="qui"><h2>Mon bureau de poste</h2><p id="grade"></p></div></div>
+    <div class="fronton"><div class="chef"></div><div class="qui"><h2>Mon bureau de poste</h2><p id="grade"></p></div>
+      <div class="paliers"><button type="button" class="palier" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg><span>Plus facile</span></button>
+      <button type="button" class="palier" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg><span>Plus difficile</span></button></div></div>
     <div id="liste"></div>
   </section>
 
@@ -71,6 +73,7 @@
 
 <script src="../cartes/paquet.js"></script>
 <script src="donnees.js"></script>
+<script src="grands.js"></script>
 <script src="dessins.js"></script>
 <script src="jeu.js"></script>
 </body>

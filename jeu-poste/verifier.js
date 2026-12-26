@@ -5,7 +5,7 @@
    (et une seule), des codes postaux et des départements vrais, des sommes de timbres possibles,
    des tournées dont la plus courte est bien la plus courte. Code de sortie 1 au moindre défaut. */
 'use strict';
-var P = require('./donnees.js'), D = require('./dessins.js');
+var P = require('./grands.js'), D = require('./dessins.js');
 
 var nb = 0, rates = [], vus = {};
 function ok(c, msg) { nb++; if (!c && !vus[msg]) { vus[msg] = 1; rates.push(msg); } return !!c; }
@@ -21,7 +21,7 @@ function texte(s, max, ou) {
   ok(!/\.\.\./.test(s), ou + ' : trois points au lieu de « … » « ' + s + ' »');
   ok(!/\boe|\bOe|coeur|soeur/.test(s), ou + ' : « œ » manquant « ' + s + ' »');
 }
-function phrase(s, max, ou) { texte(s, max, ou); if (typeof s === 'string') { ok(/^[A-ZÀÉÈÊÇÔ«0-9]/.test(s), ou + ' : pas de majuscule au début « ' + s + ' »'); ok(/[.!?…]$/.test(s), ou + ' : pas de ponctuation à la fin « ' + s + ' »'); } }
+function phrase(s, max, ou) { texte(s, max, ou); if (typeof s === 'string') { ok(/^[A-ZÀÉÈÊÇÔ«0-9]/.test(s), ou + ' : pas de majuscule au début « ' + s + ' »'); ok(/[.!?…](\u00a0»)?$/.test(s), ou + ' : pas de ponctuation à la fin « ' + s + ' »'); } }
 function dessin(id, ou) { ok(typeof id === 'string' && typeof D.G[id] === 'function', ou + ' : dessin inconnu « ' + id + ' »'); }
 function uniques(t, ou) { var v = {}; t.forEach(function (x) { ok(!v[x], ou + ' : en double « ' + x + ' »'); v[x] = 1; }); }
 
@@ -60,7 +60,7 @@ P.TARIFS.forEach(function (t) {
   ok(r && r.length <= P.MAX_TIMBRES && moinsDeTimbres(t.prix) <= P.MAX_TIMBRES, 'tarif ' + t.prix + ' : il faut plus de ' + P.MAX_TIMBRES + ' timbres');
   ok(t.prix !== 20, 'tarif ' + t.prix + ' : l’erreur d’essai (10 + 10) serait juste');
 });
-[4, 7].forEach(function (a) { var g = P.GRADES[a]; ok(g[0][0] === 0 && g[g.length - 1][0] === P.ACTIVITES[a].length, 'grades ' + a + ' ans : du début à la dernière activité'); g.forEach(function (x, i) { texte(x[1], 22, 'grade'); ok(i === 0 || x[0] > g[i - 1][0], 'grades ' + a + ' : seuils croissants'); }); });
+[4, 7, 9].forEach(function (a) { var g = P.GRADES[a]; ok(g[0][0] === 0 && g[g.length - 1][0] === P.ACTIVITES[a].length, 'grades ' + a + ' ans : du début à la dernière activité'); g.forEach(function (x, i) { texte(x[1], 22, 'grade'); ok(i === 0 || x[0] > g[i - 1][0], 'grades ' + a + ' : seuils croissants'); }); });
 P.RUES.forEach(function (r) { texte(r, 18, 'rue'); });
 ok(P.COTES.impair.every(function (n) { return n % 2 === 1; }) && P.COTES.pair.every(function (n) { return n % 2 === 0; }), 'côtés pair et impair');
 // les dates des invitations : un samedi 14 juin et un vendredi 27 juin existent la même année (2025)
@@ -131,6 +131,7 @@ var controle = {
       if (o.pli) {
         var cp = o.pli[2].slice(0, 5);
         ok(o.pli.length === 3 && /^\d+ (rue|allée|place) /.test(o.pli[1]), qui + ' : il manque le numéro et la rue');
+        if (age === 9) { ok(LOIN.some(function (v) { return v[1] === cp && v[0] === o.pli[2].slice(6) && v[2] === o.bac; }), qui + ' : ville, code et sac'); return; }
         ok(P.VILLES[cp] === o.pli[2].slice(6), qui + ' : « ' + o.pli[2] + ' » : la ville ne va pas avec le code');
         ok(o.bac === cp.slice(0, 2), qui + ' : le sac n’est pas celui des deux premiers chiffres');
         var bac = m.bacs.filter(function (b) { return b.id === o.bac; })[0]; ok(bac && bac.gros === o.bac && bac.nom === P.DEPARTEMENTS[o.bac], qui + ' : sac mal nommé');
@@ -197,9 +198,46 @@ var controle = {
 
 /* ───────── toutes les activités ───────── */
 var total = 0;
-[4, 7].forEach(function (age) {
+/* ───────── la série difficile : les villes recopiées, et chaque calcul refait pas à pas, à partir de ce que l'enfant lit ───────── */
+var LOIN = 'Pointe-à-Pitre 97110 971|Basse-Terre 97100 971|Fort-de-France 97200 972|La Trinité 97220 972|Cayenne 97300 973|Kourou 97310 973|Saint-Denis 97400 974|Le Tampon 97430 974|Ajaccio 20000 2A|Porto-Vecchio 20137 2A|Bonifacio 20169 2A|Bastia 20200 2B|Corte 20250 2B|Calvi 20260 2B'.split('|').map(function (l) { return /^(.*) (\d{5}) (\w+)$/.exec(l).slice(1); });
+ok(Object.keys(P.LOIN).length === LOIN.length, 'villes lointaines : pas le même nombre');
+LOIN.forEach(function (v) { ok(P.LOIN[v[1]] && P.LOIN[v[1]][0] === v[0] && P.LOIN[v[1]][1] === v[2], 'ville lointaine ' + v[0]); });
+var UTC = { 'Montréal': -5, 'Fort-de-France': -4, 'Cayenne': -3, 'Dakar': 0, 'La Réunion': 4, 'Tokyo': 9, 'Nouméa': 11 };   // Paris, en hiver : + 1
+Object.keys(P.MONDE).forEach(function (v) { ok(P.MONDE[v][0] === UTC[v] - 1, 'décalage de ' + v); });
+function fois(n, f) { for (var i = 0; i < n; i++) f(i); }
+function payer(n, p) { var s = 0; fois(n, function () { s += p <= 20 ? 60 : p <= 100 ? 90 : p <= 250 ? 140 : p <= 500 ? 230 : NaN; }); return s; }
+var REFAIT = {
+  lot: function (d) { return payer(d.n, d.p); }, mixte: function (d) { return payer(d.a, d.p) + payer(d.b, d.q); }, rendu: function (d) { return 1000 - payer(d.n, d.p); },
+  economie: function (d) { return payer(d.n, d.p) - payer(1, d.n * d.p); }, budget: function (d) { var n = 0; while (payer(n + 1, d.p) <= 1000) n++; return n; },
+  volume: function (d) { var v = 0; fois(d.h, function () { v += d.L * d.l; }); return v; }, cubes: function (d) { var v = 0; fois(d.h, function () { fois(d.l, function () { v += d.L; }); }); return v; },
+  limite: function (d) { var r = 5000 - d.e; fois(d.n, function () { r -= d.p; }); return r; }, camion: function (d) { var c = 0, r = d.T; while (r > 0) { r -= d.s; c++; } return c; },
+  trajet: function (d) { var m = 0; while (d.a + m !== d.b) m++; return m; }, nuit: function (d) { var m = 0; while ((d.a + m) % 1440 !== d.b) m++; return m; },
+  route: function (d) { return d.d / (d.v / 60); }, echelle: function (d) { var s = 0; fois(d.c, function () { s += d.m; }); return s; },
+  ailleurs: function (d) { return d.h - 1 + UTC[d.v]; }, retourParis: function (d) { return d.h - UTC[d.v] + 1; },
+  vol: function (d) { return d.h - 1 + { 'Montréal': 8, 'Fort-de-France': 9, 'Cayenne': 9, 'Dakar': 6, 'La Réunion': 11 }[d.v] + UTC[d.v]; },
+  codes: function (d) { var n = 0; for (var i = 0; i < 100000; i++) if (('0000' + i).slice(-5).indexOf(d.deb) === 0) n++; return n; }
+};
+var ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function avance(m, n) { return m.split('').map(function (c) { return ALPHA[(ALPHA.indexOf(c) + n) % 26]; }).join(''); }
+controle.calcul = function (m, ou) {
+  var t = m.d ? m : P.tirer(m.gen), k = t.d.k, b = t.bon; ou += ' ' + k;
+  ok(Math.abs(REFAIT[k](t.d) - b) < 1e-6, ou + ' : réponse ' + b + ', recalculée ' + REFAIT[k](t.d) + ' ' + JSON.stringify(t.d));
+  ok(Number.isInteger(b) && b > 0 && b < 1000000, ou + ' : réponse impossible à taper ' + b);
+  if (t.unite === 'h') ok(b < 24, ou + ' : une heure au-delà de 23');
+  ok(t.fait.replace(/\u00a0/g, '').indexOf(String(b)) >= 0, ou + ' : l’explication ne donne pas la réponse « ' + t.fait + ' »');
+  phrase(t.dit, 130, ou); phrase(t.aide, 150, ou + ' aide'); phrase(t.fait, 190, ou + ' explication'); Object.keys(t.pieges).forEach(function (p) { ok(+p !== b && +p > 0, ou + ' piège'); phrase(t.pieges[p], 110, ou + ' piège'); });
+  ok(t.lignes.length >= 2 && t.lignes.length <= 3, ou + ' : lignes'); t.lignes.forEach(function (l) { dessin(l[0], ou); texte(String(l[1]), 24, ou); ok(!/undefined|NaN/.test(l[2]) && String(l[2]).length > 0, ou + ' : valeur'); });
+};
+function secret(t, ou) {
+  var code = t.d.k === 'encoder', juste = code ? avance(t.d.m, t.d.n) : t.d.m; ou += ' ' + t.d.k;
+  ok(t.options[t.bon].txt === juste, ou + ' : bonne réponse'); ok(t.options.filter(function (o) { return o.txt === juste; }).length === 1, ou + ' : deux bonnes réponses');
+  ok(t.carton.lignes[0] === (code ? t.d.m : avance(t.d.m, t.d.n)) && t.carton.lignes[1].indexOf('A → ' + ALPHA[t.d.n] + ', B → ' + ALPHA[t.d.n + 1]) > 0, ou + ' : carton ou clé'); ok(t.options.every(function (o) { return o.txt.length === juste.length; }), ou + ' : la longueur trahit la réponse');
+}
+P.ACTIVITES[9].forEach(function (a) { a.manches.forEach(function (m) { if (!m.gen) return; for (var i = 0; i < 1500; i++) { var t = P.tirer(m.gen); if (m.t === 'calcul') controle.calcul(t, a.id); else { secret(t, a.id); phrase(t.dit, 130, a.id); controle.choix(t, a.id, 9); } } }); });
+
+[4, 7, 9].forEach(function (age) {
   var liste = P.ACTIVITES[age];
-  ok(liste.length === (age === 4 ? 8 : 10), age + ' ans : nombre d’activités');
+  ok(liste.length === ({ 4: 8, 7: 10, 9: 9 })[age], age + ' ans : nombre d’activités');
   uniques(liste.map(function (m) { return m.id; }), age + ' ans : identifiants');
   uniques(liste.map(function (m) { return m.nom; }), age + ' ans : noms');
   liste.forEach(function (a) {
@@ -208,6 +246,7 @@ var total = 0;
     texte(a.nom, 28, ou + ' nom'); texte(a.quoi, 60, ou + ' quoi'); phrase(a.retenir, 170, ou + ' à retenir'); phrase(a.vrai, 110, ou + ' pour de vrai'); dessin(a.img, ou);
     ok(Array.isArray(a.manches) && a.manches.length >= 1 && a.manches.length <= 9, ou + ' : nombre de manches');
     a.manches.forEach(function (m, i) {
+      if (m.gen) { total++; return ok(P.GENRES.indexOf(m.gen) >= 0, ou + ' : tirage inconnu ' + m.gen); }   // déjà contrôlé plus haut, 1500 fois
       var qui = ou + ' manche ' + i; total++;
       if (!ok(typeof controle[m.t] === 'function', qui + ' : sorte inconnue ' + m.t)) return;
       if (m.t === 'carte' || m.t === 'timbres') ok(!m.dit, qui + ' : la consigne est faite par le jeu'); else phrase(m.dit, age === 4 ? 200 : 230, qui + ' (consigne)');
@@ -224,4 +263,4 @@ var toutLeTexte = JSON.stringify(P.ACTIVITES);
 ok(!/La Poste|Colissimo|Chronopost|[Ll]ettre verte|Mondial Relay|\bUPS\b|\bDHL\b|FedEx|Amazon/.test(toutLeTexte), 'une marque réelle s’est glissée dans les textes');
 
 if (rates.length) { console.log(rates.map(function (r) { return '✗ ' + r; }).join('\n')); console.log('\n' + rates.length + ' défaut(s) sur ' + nb + ' contrôles'); process.exit(1); }
-console.log('Tout est bon : ' + nb + ' contrôles, ' + total + ' manches, ' + (P.ACTIVITES[4].length + P.ACTIVITES[7].length) + ' activités, ' + Object.keys(D.G).length + ' dessins.');
+console.log('Tout est bon : ' + nb + ' contrôles, ' + total + ' manches, ' + (P.ACTIVITES[4].length + P.ACTIVITES[7].length + P.ACTIVITES[9].length) + ' activités, ' + Object.keys(D.G).length + ' dessins.');

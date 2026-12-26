@@ -17,7 +17,7 @@ var CAPTURES = option('captures'), SEUL = option('seul'), AGE = option('age'), P
 var TAILLES = [[390, 844, true], [844, 390, true], [1024, 768, true], [1366, 768, false]];
 if (option('taille')) TAILLES = String(option('taille')).split(',').map(function (t) { var m = /^(\d+)x(\d+)(d?)$/.exec(t); return [+m[1], +m[2], !!m[3]]; });
 if (option('pannes')) TAILLES = [];
-var P = require(path.join(__dirname, '..', 'donnees.js'));
+var P = require(path.join(__dirname, '..', 'grands.js'));
 
 var echecs = [], nbControles = 0;
 function ok(c, msg) { nbControles++; if (!c) { if (echecs.indexOf(msg) < 0) { echecs.push(msg); console.log('   ✗ ' + msg); } } return !!c; }
@@ -176,12 +176,14 @@ async function jouerActivite(page, age, k, glisse) {
 
 async function partie(nav, base, t, o) {
   var page;
-  for (var age of [4, 7]) {
+  for (var age of [4, 7, 9]) {
     if (AGE && +AGE !== age) continue;
     page = await ouvrir(nav, base, t, o);
     await controler(page, 'accueil');
     if (CAPTURES) await page.screenshot({ path: path.join(CAPTURES, page.nom.replace(/[× ]/g, '-') + '_accueil.png') });
-    await toucher(page, '#age' + age);
+    await toucher(page, '#age' + Math.min(age, 7));
+    if (age === 9) await toucher(page, '#plusDifficile');   // ?tout : l'escalier est ouvert
+    ok(await page.evaluate(function () { return +document.body.dataset.serie; }) === age, page.nom + ' : la série ouverte n’est pas ' + age);
     await controler(page, 'bureau ' + age);
     if (CAPTURES) await page.screenshot({ path: path.join(CAPTURES, page.nom.replace(/[× ]/g, '-') + '_bureau' + age + '.png') });
     for (var k = 0; k < P.ACTIVITES[age].length; k++) {
@@ -190,7 +192,7 @@ async function partie(nav, base, t, o) {
     }
     if (!SEUL) {
       ok(await page.evaluate(function (a) { var m = JSON.parse(localStorage.getItem('poste-v1')); return m.fait[a].length; }, age) === P.ACTIVITES[age].length, page.nom + ' : toutes les activités de ' + age + ' ans sont notées');
-      ok(await page.evaluate(function (a) { var m = JSON.parse(localStorage.getItem('cartes-album-' + a) || '{}'); return m.paquets || 0; }, age) === Math.floor(P.ACTIVITES[age].length / 3), page.nom + ' : les paquets de cartes de ' + age + ' ans');
+      ok(await page.evaluate(function (a) { var m = JSON.parse(localStorage.getItem('cartes-album-' + a) || '{}'); return m.paquets || 0; }, Math.min(age, 7)) === Math.floor(P.ACTIVITES[age].length / 3), page.nom + ' : les paquets de cartes de ' + age + ' ans');
       await controler(page, 'bureau ' + age + ' (tout fait)');
       if (CAPTURES) await page.screenshot({ path: path.join(CAPTURES, page.nom.replace(/[× ]/g, '-') + '_bureau' + age + '_fin.png') });
     }
