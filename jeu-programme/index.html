@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le cahier de l’école</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Toutes les lignes du programme officiel de mathématiques du CP, une mission pour chacune : compter, calculer, mesurer, payer, lire l’heure, tracer, se repérer. Et un essai à faire en vrai à la maison.">
+<meta name="theme-color" content="#eaf3fb">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-ecran="cahier">
+<nav id="barre" aria-label="Commandes">
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg><span>Jeux</span></a>
+  <button type="button" id="maison" aria-label="Revenir au cahier" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6zM9 4v16M12 9h3M12 13h3"/></svg></button>
+  <span class="vide"></span>
+  <button type="button" id="redire" aria-label="Réécouter" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z"/></svg></button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="plein" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12"/><path class="croix" d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></svg></button>
+</nav>
+<main>
+  <section id="cahier">
+    <header>
+      <p id="classe"></p>
+      <h1>Le cahier de l’école</h1>
+      <p class="dit">Tout ce qu’on apprend en classe, ligne par ligne. Choisis une ligne, joue, puis essaie en vrai&nbsp;!</p>
+      <div class="jauge"><i id="fait"></i></div><p id="combien"></p>
+      <button type="button" id="suite" class="btn or">À toi : <b></b></button>
+      <nav id="sommaire" aria-label="Les parties du cahier"></nav>
+    </header>
+    <div id="parties"></div>
+    <footer>Pour les grands : chaque ligne est recopiée du texte officiel. <a id="source" target="_blank" rel="noopener"></a>.</footer>
+  </section>
+  <section id="jeu" hidden>
+    <div class="tete"><h2 id="titre"></h2><span id="pts" aria-hidden="true"></span></div>
+    <p id="dit" aria-live="polite"></p>
+    <div id="scene"></div>
+    <p id="aide" aria-live="polite" hidden></p>
+    <div id="bas"></div>
+  </section>
+</main>
+<script src="programmes/fr-cp-maths.js"></script>
+<script src="exos.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

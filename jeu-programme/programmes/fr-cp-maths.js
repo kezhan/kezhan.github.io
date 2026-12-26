@@ -1,0 +1,87 @@
+/* Mathématiques, CP, France : chaque ligne des « Objectifs d'apprentissage » du programme de cycle 2, mot pour mot (outils/lignes.js le vérifie dans le texte officiel).
+ * [identifiant, nom pour l'enfant, ligne officielle, exercice (exos.js), jeu du site pour continuer ou '', essai dans la vraie vie] */
+(window.Programmes = window.Programmes || []).push({
+  id: 'fr-cp-maths', pays: 'France', classe: 'CP', matiere: 'Mathématiques',
+  source: { titre: 'Programme de mathématiques du cycle 2, annexe 4 du Bulletin officiel n° 41 du 31 octobre 2024',
+    url: 'https://www.education.gouv.fr/sites/default/files/document/Annexe%204%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20du%20cycle%202-403821.pdf' },
+  parties: [
+    { nom: 'Les nombres', dessin: 'nombres', lignes: [
+      ['compter', 'Compter par paquets de dix', 'Comparer et dénombrer des collections en les organisant.', 'compter', 'jeu-calcul', 'Prends une poignée de pâtes. Devine combien il y en a. Fais des paquets de dix, puis compte.'],
+      ['construire', 'Préparer le bon nombre', 'Construire des collections de cardinal donné.', 'construire', 'jeu-calcul', 'Demande un nombre à quelqu’un. Prépare exactement autant de haricots ou de briques.'],
+      ['suite', 'La file des nombres', 'Connaitre la suite écrite et la suite orale des nombres jusqu’à cent.', 'suite', 'jeu-calcul', 'Monte un escalier en comptant de deux en deux. Redescends en comptant à l’envers.'],
+      ['ecritures', 'Un nombre, plusieurs habits', 'Connaitre et utiliser diverses représentations d’un nombre et passer de l’une à l’autre.', 'ecritures', 'jeu-calcul', 'Choisis un nombre. Écris-le en chiffres, en lettres, puis fais-le avec des paquets de dix crayons.'],
+      ['valeur', 'Dizaines et unités', 'Connaitre la valeur des chiffres en fonction de leur position (unités, dizaines).', 'valeur', 'jeu-calcul', 'Prends deux cartes avec un chiffre. Fais le plus grand nombre possible, puis le plus petit.'],
+      ['comparer', 'Plus grand, plus petit', 'Comparer, encadrer, intercaler des nombres entiers en utilisant les symboles =, < et >.', 'comparer', 'jeu-calcul', 'Ouvre deux livres au hasard. Quel numéro de page est le plus grand ?'],
+      ['ranger', 'Ranger des nombres', 'Ordonner des nombres dans l’ordre croissant ou décroissant.', 'ranger', 'jeu-calcul', 'Demande l’âge de cinq personnes. Range-les, de la plus jeune à la plus âgée.'],
+      ['droite', 'La ligne des nombres', 'Savoir placer des nombres sur une demi-droite graduée de un en un.', 'droite', 'jeu-mesures', 'Sur un mètre de couture, montre vite 10, 25, puis 48.'],
+      ['ordinaux', 'Premier, deuxième, vingtième', 'Connaitre les nombres ordinaux jusqu’à « vingtième ».', 'ordinaux', '', 'Mets tes petites voitures en file. Laquelle est la troisième ? Et la septième ?'],
+      ['gobelets', 'En partant de l’autre côté', 'Comprendre et utiliser les nombres ordinaux.', 'gobelets', '', 'Cache un bouton sous un gobelet, parmi huit. Dis où il est : « le sixième en partant de la gauche ».'],
+      ['rang', 'Quelle place dans la liste ?', 'Repérer un rang ou une position dans une file orientée ou dans une liste d’objets ou de personnes.', 'rang', '', 'Écris les prénoms de ta famille. À quelle place est le tien ?'],
+      ['devant', 'Combien devant moi ?', 'Faire le lien entre le rang d’un objet dans une liste et le nombre d’éléments qui le précèdent.', 'devant', '', 'Dans une file, à la boulangerie : à quelle place es-tu ? Combien de personnes passent avant toi ?'],
+      ['motifs', 'La suite qui se répète', 'Utiliser les nombres ordinaux dans le cadre de l’étude de suites de symboles, de formes, de lettres ou de nombres.', 'motifs', 'jeu-logique', 'Enfile des perles : rouge, bleu, bleu, rouge… Devine la couleur de la douzième avant d’y arriver.'] ] },
+    { nom: 'Les opérations', dessin: 'operations', lignes: [
+      ['sens', 'Ajouter ou enlever ?', 'Comprendre le sens de l’addition et de la soustraction.', 'sens', 'jeu-calcul', 'Pose des raisins dans une assiette. Ajoute, puis manges-en. Raconte chaque fois le calcul.'],
+      ['symboles', 'Les signes +, − et =', 'Comprendre et utiliser les symboles « + », « - » et « = ».', 'symboles', 'jeu-calcul', 'Mets 5 briques d’un côté, 3 et encore 2 de l’autre. Peux-tu poser le signe = entre les deux ?'],
+      ['posee', 'L’addition en colonnes', 'Poser et effectuer des additions en colonnes.', 'posee', 'jeu-calcul', 'Choisis deux prix ronds dans un prospectus. Pose l’addition sur une feuille.'],
+      ['fois', 'Trois fois cinq', 'Comprendre le sens de la multiplication.', 'fois', 'jeu-tables', 'Regarde une boite d’œufs ou une tablette de chocolat : combien de rangées, et combien dans chacune ?'] ] },
+    { nom: 'Le calcul dans la tête', dessin: 'tete', lignes: [
+      ['tables', 'Les tables d’addition', 'Connaitre dans les deux sens les tables d’addition.', 'tables', 'jeu-3d-sentier', 'Lance deux dés et dis la somme le plus vite possible. Dix lancers !'],
+      ['doubles', 'Doubles et moitiés', 'Connaitre les doubles et les moitiés de nombres usuels.', 'doubles', 'jeu-tables', 'Compte tes doigts et ceux d’un ami : c’est un double ! Partage un paquet de biscuits en deux.'],
+      ['pm2', 'Un ou deux pas', 'Ajouter ou soustraire 1 ou 2 à un nombre.', 'pm2', 'jeu-calcul', 'Ouvre un livre. Quel sera le numéro de la page dans deux pages ? Vérifie.'],
+      ['pm10', 'Une dizaine de plus', 'Ajouter ou soustraire 10 à un nombre.', 'pm10', 'jeu-3d-sentier', 'Avec des pièces : prépare 27 euros pour de faux, puis ajoute un billet de 10.'],
+      ['pmdiz', 'Plusieurs dizaines', 'Ajouter ou soustraire 20, 30, 40, 50, 60, 70, 80 ou 90 à un nombre.', 'pmdiz', 'jeu-3d-sentier', 'Fais des paquets de dix cure-dents. Pars de 14 et ajoute trois paquets.'],
+      ['complement', 'Jusqu’à la dizaine', 'Trouver le complément d’un nombre à la dizaine supérieure.', 'complement', 'jeu-calcul', 'Regarde un numéro de page. Combien de pages jusqu’à la prochaine qui finit par 0 ?'],
+      ['petit', 'Ajouter un petit nombre', 'Ajouter un nombre inférieur à 9 à un nombre.', 'petit', 'jeu-3d-sentier', 'Joue au jeu de l’oie. Avant d’avancer, dis le numéro de la case où tu arriveras.'],
+      ['plus9', 'Ajouter 9 par ruse', 'Ajouter 9 à un nombre.', 'plus9', 'jeu-3d-sentier', 'Explique ta ruse à un grand : plus 10, puis moins 1. Il doit te croire avec un exemple.'],
+      ['deux', 'Deux grands nombres', 'Ajouter deux nombres inférieurs à 100.', 'deux', 'jeu-3d-sentier', 'Demande le poids de deux personnes en kilos, ou leur âge. Ajoute-les dans ta tête.'],
+      ['moitie', 'La moitié', 'Déterminer la moitié d’un nombre pair.', 'moitie', 'jeu-fractions', 'Prends 24 pâtes. Dis la moitié, puis partage en deux tas pour vérifier.'],
+      ['casser', 'Casser une dizaine', 'Soustraire un nombre inférieur à 10 à un nombre entier de dizaines.', 'casser', 'jeu-3d-sentier', 'Fais trois tours de dix briques. Enlève 4 briques. Combien en reste-t-il ?'] ] },
+    { nom: 'Les problèmes', dessin: 'problemes', lignes: [
+      ['pb1', 'Le tout et ses morceaux', 'Résoudre des problèmes additifs en une étape du type parties-tout.', 'pb1', 'jeu-calcul', 'Invente un problème avec tes jouets, et pose-le à un grand. Sait-il répondre ?'],
+      ['pb2', 'Deux choses se passent', 'Résoudre des problèmes additifs en deux étapes (champ numérique inférieur ou égal à 30).', 'pb2', 'jeu-calcul', 'Au bus ou au train : compte qui monte et qui descend. Combien sont là maintenant ?'],
+      ['pb3', 'Paquets et partages', 'Résoudre des problèmes multiplicatifs en une étape (champ numérique inférieur ou égal à 30).', 'pb3', 'jeu-tables', 'Partage 12 biscuits entre les gens de la maison. Tout le monde en a autant ? En reste-t-il ?'] ] },
+    { nom: 'Longueurs et masses', dessin: 'longueurs', lignes: [
+      ['lexlong', 'Long, court, près, loin', 'Utiliser le lexique spécifique associé aux longueurs.', 'lexlong', 'jeu-mesures', 'Dans la pièce, trouve quelque chose de plus long que ton bras, et quelque chose de plus court.'],
+      ['objets', 'Quel objet est le plus long ?', 'Comparer des objets selon leur longueur.', 'objets', 'jeu-mesures', 'Pose cinq crayons debout sur la table. Range-les du plus court au plus long.'],
+      ['segments', 'Quel trait est le plus long ?', 'Comparer des segments selon leur longueur.', 'segments', 'jeu-mesures', 'Avec une ficelle, compare la largeur d’une porte et celle d’une table, sans rien déplacer.'],
+      ['regle', 'Mesurer avec une règle', 'Savoir mesurer la longueur d’un segment en utilisant une règle graduée.', 'regle', 'jeu-mesures', 'Mesure ton pied et ta main avec une règle. Pars bien du zéro.'],
+      ['unites', 'Mètre ou centimètre ?', 'Connaitre et utiliser les unités mètre et centimètre et les symboles associés (m et cm).', 'unites', 'jeu-mesures', 'Mesure ton lit avec un mètre ruban. Écris le résultat avec m et cm.'],
+      ['reperes', 'Des longueurs à retenir', 'Connaitre quelques longueurs de référence.', 'reperes', 'jeu-mesures', 'Trouve sur ta main un doigt large d’environ 1 cm. C’est ta règle de poche !'],
+      ['cent', 'Cent centimètres', 'Savoir qu’un mètre est égal à cent centimètres.', 'cent', 'jeu-mesures', 'Mets bout à bout des feuilles, des livres… jusqu’à faire un mètre pile. Vérifie avec un mètre.'],
+      ['lexmasse', 'Lourd ou léger ?', 'Utiliser le lexique associé aux masses.', 'lexmasse', 'jeu-mesures', 'Prends une orange dans une main, un crayon dans l’autre. Ferme les yeux : lequel est lourd ?'],
+      ['balance', 'La balance', 'Comparer des objets selon leur masse.', 'balance', 'jeu-mesures', 'Fabrique une balance avec un cintre et deux sacs. Compare deux jouets. Avais-tu deviné ?'] ] },
+    { nom: 'La monnaie et l’heure', dessin: 'monnaie', lignes: [
+      ['lexmonnaie', 'Les mots du marchand', 'Utiliser le lexique spécifique lié à la monnaie.', 'lexmonnaie', 'jeu-monnaie', 'Au magasin, cherche le produit le plus cher du rayon, puis le moins cher.'],
+      ['deuxbourses', 'Quelle bourse vaut le plus ?', 'Comparer les valeurs de deux ensembles constitués de pièces de monnaie ou de deux ensembles constitués de pièces et de billets.', 'deuxbourses', 'jeu-monnaie', 'Pose cinq pièces de 1 euro et un billet de 10 euros. Lequel préfères-tu ? Pourquoi ?'],
+      ['bourse', 'Combien d’euros ?', 'Déterminer la valeur en euro d’un ensemble constitué de pièces et de billets.', 'bourse', 'jeu-monnaie', 'Avec un grand, compte les euros d’un portemonnaie. Commence par les billets.'],
+      ['payer', 'Payer le prix juste', 'Constituer une somme d’argent donnée avec des pièces et des billets.', 'payer', 'jeu-monnaie', 'À la boulangerie, prépare toi-même les pièces pour payer.'],
+      ['rendre', 'Rendre la monnaie', 'Simuler des achats en manipulant des pièces et des billets fictifs. Rendre la monnaie.', 'rendre', 'jeu-monnaie', 'Joue à la marchande : mets des prix sur tes jouets, et rends la monnaie à ton client.'],
+      ['heure', 'Quelle heure est-il ?', 'Lire sur une horloge à aiguilles une heure donnée en heures entières.', 'heure', 'jeu-horloge', 'Quand la grande aiguille arrive sur le 12, annonce l’heure à toute la maison.'],
+      ['aiguilles', 'Place l’aiguille', 'Positionner les aiguilles d’une horloge correspondant à une heure donnée (uniquement des heures entières inférieures ou égales à douze).', 'aiguilles', 'jeu-horloge', 'Fabrique une horloge avec une assiette en carton et deux aiguilles.'],
+      ['moments', 'À quelle heure ?', 'Associer une heure à un moment de la journée.', 'moments', 'jeu-horloge', 'Dessine ta journée : le lever, le repas, le coucher. Écris l’heure sous chaque dessin.'] ] },
+    { nom: 'Les solides et les figures', dessin: 'figures', lignes: [
+      ['solides', 'Trouve le solide', 'Reconnaitre les solides usuels suivants : cube, boule, cône, cylindre, pavé.', 'solides', 'jeu-3d-cubes', 'Chasse aux solides dans la cuisine : trouve un pavé, un cylindre et une boule.'],
+      ['nomsolides', 'Le nom du solide', 'Nommer un cube, un pavé et une boule.', 'nomsolides', 'jeu-3d-cubes', 'Mets des objets dans un sac. Touche sans regarder, et dis leur forme.'],
+      ['face', 'Les faces', 'Décrire un cube ou un pavé en utilisant le terme « face ».', 'face', 'jeu-3d-cubes', 'Colle une gommette sur chaque face d’une boite. Combien de gommettes ?'],
+      ['faces', 'Carrés ou rectangles ?', 'Connaitre le nombre et la nature des faces d’un cube et d’un pavé.', 'faces', 'jeu-3d-cubes', 'Pose une boite sur une feuille et trace le tour de chaque face. Quelles figures vois-tu ?'],
+      ['assembler', 'Fabrique une boite', 'Construire des cubes et des pavés.', 'assembler', 'jeu-3d-cubes', 'Découpe une boite de céréales vide le long des bords, puis remonte-la.'],
+      ['formes', 'Trouve la figure', 'Reconnaitre des formes planes (disque, carré, rectangle et triangle) dans un assemblage et dans son environnement proche.', 'formes', 'jeu-formes', 'Dans la rue, compte les panneaux ronds, les triangles et les rectangles.'],
+      ['nomformes', 'Le nom de la figure', 'Nommer le disque, le carré, le rectangle et le triangle.', 'nomformes', 'jeu-formes', 'Coupe une tartine en deux triangles. Et maintenant, en deux rectangles ? Un grand tient le couteau.'],
+      ['sommets', 'Sommets et côtés', 'Donner une première description du carré, du rectangle, du triangle en utilisant les termes « sommet » et « côté ».', 'sommets', 'jeu-formes', 'Fais un triangle avec trois pailles et trois boules de pâte à modeler. Compte les sommets.'],
+      ['oeil', 'Bien alignés, à vue d’œil', 'Repérer visuellement des alignements.', 'oeil', 'jeu-formes', 'Aligne cinq bouchons par terre. Ferme un œil et regarde au ras du sol : sont-ils alignés ?'],
+      ['verifregle', 'La règle dit la vérité', 'Utiliser la règle pour repérer ou vérifier des alignements.', 'verifregle', 'jeu-formes', 'Dessine trois croix sur une feuille. Vérifie avec une règle si elles sont alignées.'],
+      ['trait', 'Trace une droite', 'Utiliser la règle comme instrument de tracé.', 'trait', 'jeu-mesures', 'Avec une règle, relie deux croix d’un seul trait bien droit.'],
+      ['quadrillage', 'Sur le quadrillage', 'Construire un carré, un rectangle, un triangle ou un assemblage de ces figures sur du papier quadrillé ou pointé.', 'quadrillage', 'jeu-formes', 'Sur un cahier à carreaux, dessine une maison avec un carré, un triangle et un rectangle.'] ] },
+    { nom: 'Se repérer', dessin: 'reperer', lignes: [
+      ['mots', 'Sur, sous, devant, derrière', 'Connaitre et utiliser le vocabulaire lié aux positions relatives.', 'mots', 'jeu-tresor', 'Cache un doudou. Fais-le trouver avec des mots : sous, derrière, entre, à gauche…'],
+      ['situer', 'Qui est où ?', 'Situer des personnes ou des objets les uns par rapport aux autres ou par rapport à d’autres repères dans la classe.', 'situer', 'jeu-tresor', 'À table, dis qui est à ta gauche, à ta droite, et en face de toi.'],
+      ['plan', 'La croix sur le plan', 'Construire et utiliser des représentations de la classe pour localiser, mémoriser et communiquer un emplacement.', 'plan', 'jeu-tresor', 'Dessine le plan de ta chambre vu d’en haut. Mets une croix où tu as caché un trésor.'],
+      ['cubes', 'La même construction', 'Construire et reproduire des assemblages de solides à partir d’un modèle en trois dimensions ou de représentations planes.', 'cubes', 'jeu-3d-cubes', 'Un grand construit une petite tour de briques. Refais exactement la même.'],
+      ['chemin', 'Où arrive-t-on ?', 'Se déplacer et décrire des déplacements dans la classe en s’orientant et en utilisant des repères.', 'chemin', 'jeu-robot', 'Un ami ferme les yeux. Guide-le : « avance de deux pas, tourne à droite ». Reste tout près de lui.'],
+      ['itineraire', 'Raconte le chemin', 'Construire et utiliser un plan de la classe pour communiquer un déplacement.', 'itineraire', 'jeu-robot', 'Sur le plan de ta maison, trace le chemin de ton lit à la cuisine.'],
+      ['code', 'Commande le robot', 'Utiliser et produire une suite d’instructions qui codent un déplacement en utilisant un vocabulaire spatial précis.', 'code', 'jeu-robot', 'Écris un programme de flèches pour un grand qui fait le robot. Il doit suivre exactement !'] ] },
+    { nom: 'Les enquêtes', dessin: 'enquetes', lignes: [
+      ['enquete', 'Mène l’enquête', 'Collecter des données et présenter ces données sous forme d’un tableau ou d’un diagramme en barres.', 'enquete', 'jeu-hasard', 'Demande à dix personnes leur fruit préféré. Fais une colonne de briques pour chaque fruit.'],
+      ['tableau', 'Le tableau à deux entrées', 'Construire et compléter un tableau à double entrée.', 'tableau', 'jeu-hasard', 'Trie tes chaussettes ou tes briques dans un tableau : une ligne par taille, une colonne par couleur.'] ] }
+  ]
+});

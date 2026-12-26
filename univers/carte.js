@@ -17,6 +17,7 @@ var UNIVERS = {
     'jeu-calcul': ['dojo', 'Une Ombre a mélangé tous les calculs. Aide-moi à les remettre en ordre !'], 'jeu-tables': ['dojo', 'Les tables ont perdu leurs étincelles. Viens les rallumer !'],
     'jeu-3d-sentier': ['dojo', 'Ce sentier ne s’ouvre qu’à ceux qui comptent. On y va ?'], 'jeu-fractions': ['dojo', 'Des parts toutes pareilles, voilà le secret. Viens voir !'],
     'jeu-monnaie': ['dojo', 'Pour bien acheter, il faut bien compter. Prends ta bourse !'], 'jeu-mesures': ['dojo', 'Plus grand ou plus petit ? Mesurons ensemble !'],
+    'jeu-programme': ['dojo', 'Ce cahier contient toutes les leçons. Ouvre-le, une ligne à la fois !'],
     'jeu-hasard': ['dojo', 'La chance a ses secrets. Tentons de les comprendre !'], 'jeu-horloge': ['dojo', 'Une Ombre a déréglé les horloges. Vite, à l’heure !'],
     'jeu-logique': ['jardin', 'Tout ici suit une règle cachée. Trouve-la !'], 'jeu-formes': ['jardin', 'Les fleurs de ce jardin ont des formes étonnantes. Regarde bien !'],
     'jeu-pixel': ['jardin', 'Case après case, un dessin va pousser.'], 'jeu-3d-cubes': ['jardin', 'Empile les cubes, et vois ce qui apparaît !'], 'jeu-ludotheque': ['jardin', 'Un peu de réflexion, et la partie est gagnée !'],

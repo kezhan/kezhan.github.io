@@ -47,7 +47,7 @@
   var CP = 7, CE1 = 8, CE2 = 9, CM1 = 10, CM2 = 11;
   var MATIERES = [
     { id: 'calcul', nom: 'Calcul', mesure: true,
-      jeux: 'jeu-3d-sentier jeu-calcul jeu-tables jeu-train jeu-fractions jeu-monnaie jeu-patisserie jeu-hasard jeu-mesures jeu-marche-noel jeu-tournee-traineau jeu-flocons jeu-formes jeu-pixel jeu-3d-cubes jeu-logique jeu-ludotheque jeu-echecs jeu-robot jeu-codes jeu-ponts'.split(' '),
+      jeux: 'jeu-programme jeu-3d-sentier jeu-calcul jeu-tables jeu-train jeu-fractions jeu-monnaie jeu-patisserie jeu-hasard jeu-mesures jeu-marche-noel jeu-tournee-traineau jeu-flocons jeu-formes jeu-pixel jeu-3d-cubes jeu-logique jeu-ludotheque jeu-echecs jeu-robot jeu-codes jeu-ponts'.split(' '),
       notions: [
         n('compter5', 'Compter jusqu’à 5', 'compte5', { F: [4, 'avant 4 ans', 'f1', 'petits nombres, jusqu’à cinq'] }),
         n('compter10', 'Compter jusqu’à 10', 'compte10 apres10', { F: [6, 'maternelle', 'f1', 'dénombrer jusqu’à dix, à partir de 4 ans'] }),

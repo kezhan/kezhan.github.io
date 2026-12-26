@@ -46,10 +46,16 @@ Séries difficiles déjà faites : horloge, grammaire, hasard, lecture, solfège
 
 ### P. Les programmes officiels d'abord (demande de l'auteur, 26 décembre) : passe avant tout le reste
 La règle : on ne crée plus de jeu « au hasard ». On part du texte officiel, ligne par ligne ; chaque ligne mène à une mission précise, et chaque nouvelle mission cite sa ligne (pays, texte, classe). Jamais de mémoire : une ligne qu'on n'a pas lue reste « non vérifiée ». Départ : `joueurs/programmes.js` et `outils-jeux/sources.md`, faits d'après des extraits seulement.
-- [ ] P1. Lire les textes entiers et les découper en lignes : France (cycles 1 à 3, avec les textes de 2026 : sciences au BO n° 24, histoire-géographie au BO n° 22), Luxembourg (plan d'études 2026), puis Angleterre (National Curriculum) et Chine (standards de 2022)
-- [ ] P2. Le tableau « ligne du programme → mission du site » : ce qui est couvert, à moitié, ou absent ; un vérificateur contrôle que chaque lien ouvre une vraie mission
-- [ ] P3. Une page « Programme » par pays, par classe et par matière : l'enfant ou le parent touche une ligne et joue
-- [ ] P4. Les lignes absentes, une carte par petit groupe de lignes, dans l'ordre : mathématiques, français, sciences, histoire-géographie, langues, puis le reste. À découper dès que P2 est fait
+Le cahier de l'école (`jeu-programme`) porte tout : un fichier par classe et par matière dans `programmes/`, chaque ligne recopiée mot pour mot du texte officiel (contrôlé par `outils/lignes.js`), une mission de cinq questions par ligne (`exos.js`) et un essai à faire en vrai. Une ligne pareille dans un autre pays reprend le même exercice.
+- [x] P1. France, CP, mathématiques : 69 lignes sur 69, lues dans le PDF officiel entier
+- [ ] P2. France, CE1, mathématiques (même PDF)
+- [ ] P3. France, CE2, mathématiques (même PDF)
+- [ ] P4. France, grande section de maternelle, mathématiques (programme de cycle 1), puis CM1 et CM2 (cycle 3)
+- [ ] P6. Le choix du pays et de la classe dans le cahier ; la classe proposée suit le niveau de l'enfant
+- [ ] P7. Luxembourg (plan d'études 2026) et Angleterre (National Curriculum) : mathématiques, en reprenant les exercices déjà faits. Chine : le site du ministère ne répond pas d'ici, trouver le texte entier ailleurs
+- [ ] P8. Français, CP puis CE1 et CE2
+- [ ] P9. Sciences (BO n° 24 du 11 juin 2026), puis histoire-géographie (BO n° 22 du 28 mai 2026), cycles 2 et 3
+- [ ] P10. Corriger `joueurs/programmes.js` et `sources.md` avec les textes maintenant lus en entier
 - [ ] P5. Safari, Abeilles et Sentier (partie C) : choisir d'abord les lignes du programme, écrire la série ensuite
 
 **Et dans la vraie vie (demande de l'auteur, 26 décembre).** Chaque ligne du programme mène à trois choses : une mission à l'écran, un essai à faire en vrai, et un jouet qui aide.

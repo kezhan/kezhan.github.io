@@ -64,6 +64,8 @@ window.ILE_DES_JEUX = {
      texte: "Courir, sauter, lancer et jouer franc jeu avec Bondi la grenouille : le sport et l'esprit olympique."},
     {dossier: 'jeu-aeroport', titre: "L'aéroport des petits pilotes", quartier: 'sciences', lieu: 'aeroport',
      texte: "Avec Pilou le manchot pilote, découvrir l'air, les ailes, la montgolfière et la tour de contrôle."},
+    {dossier: 'jeu-programme', titre: "Le cahier de l'école", quartier: 'nombres',
+     texte: "Toutes les lignes du programme de maths du CP, une mission pour chacune, et un essai à faire en vrai."},
     {dossier: 'jeu-hasard', titre: "La fête foraine du hasard", quartier: 'nombres', lieu: 'hasard',
      texte: "Chez Pompon le lapin forain : trier, compter, construire des diagrammes et apprivoiser le hasard."},
     {dossier: 'jeu-pompiers', titre: "La caserne des pompiers", quartier: 'monde', lieu: 'pompiers',

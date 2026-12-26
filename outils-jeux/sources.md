@@ -726,3 +726,8 @@ Mots et sons repris d'Académia et de L'Île aux Mots, déjà en ligne là-bas :
 | Affirmation | Verdict | Source | Lu |
 |---|---|---|---|
 | Phrases luxembourgeoises : écrites, jamais dites en entier (leurs mots se touchent) | choix | pas d'enregistrement de phrase entière | — |
+
+## Textes officiels lus en entier (26 décembre 2026)
+Avant cette date, les sites officiels étaient fermés à nos essais et les sources n'avaient été vues que par extraits. Pour refaire le contrôle : télécharger le PDF, `pdftotext -raw`, puis `node jeu-programme/outils/lignes.js fr-cp-maths texte.txt`.
+- France, mathématiques du cycle 2 (BO n° 41 du 31 octobre 2024, annexe 4), partie CP : toutes les lignes « Objectifs d'apprentissage », soit 69, sont dans `jeu-programme/programmes/fr-cp-maths.js`. Les questions suivent la colonne « Exemples de réussite ». Limites : la règle et le compas se manipulent mieux sur du vrai papier, soupeser un objet ne se fait pas à l'écran ; l'essai « en vrai » de la ligne prend le relais.
+- Téléchargés, pas encore découpés : mathématiques des cycles 1 et 3, français des cycles 2 et 3, BO n° 22 et n° 24 de 2026, plan d'études luxembourgeois 2026, National Curriculum anglais (primaire).
