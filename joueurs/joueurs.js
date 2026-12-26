@@ -452,6 +452,8 @@
     var j = un(id), c, d; if (!j || age === +j.age) return; c = crans(j); d = age - +j.age; c.d = borne(c.d + d); Object.keys(c.g).forEach(function (k) { c.g[k][0] = borne(c.g[k][0] + d); });
     if (d < 0) Object.keys(c.o).forEach(function (k) { if (k.indexOf('>') > 0) delete c.o[k]; }); garderCrans(j, c);
   }
+  // à la création, le niveau de début part de l'âge, un peu plus bas ou un peu plus haut (de -2 à 2 ans) ; seulement tant que rien n'a été joué
+  function debuter(id, ecart) { var j = un(id), c; if (!j || !isFinite(ecart)) return; c = crans(j); if (Object.keys(c.g).length) return; c.d = borne(+j.age + Math.max(-2, Math.min(2, +ecart))); garderCrans(j, c); accorder(); }
   function avance(ages, savoirs) {      // une série pour les grands (sa première étape s'apprend à 8 ans ou plus) a son propre compte
     var j = S && actif(), n = 0, d, c, k; if (!j) return 0; d = difficulte(); c = crans(j);
     while (n < ages.length - 1 && (ages[n] <= d - 1 || savoirs && savoirs[n] && window.Calcul && Calcul.sait(savoirs[n]) >= 0.8)) n++;
@@ -504,10 +506,18 @@
    * Avec un joueur, le jeu ne montre que l'entrée qui convient à son âge, avec le mot « Jouer ». Sans joueur (mémoire refusée, lien direct),
    * les deux entrées restent et disent leur vraie étendue : « 3 à 5 ans » et « 6 ans et plus ». */
   var ENTREES = ':is(.ages,.portes,.choix,#ages,#portes)>', GRAND = ':is([data-age="7"],#age7)', PETIT = ':is([data-age="4"],#age4)';
+  // Sans joueur, on commence par lui : une seule porte, « Jouer », passe par « Qui joue ? » (personnage, âge, niveau de début), qui ramène au jeu. « Jouer sans joueur » garde les deux portes.
+  // Les robots d'essai (navigator.webdriver) entrent par les deux portes, sauf avec ?accueil=1.
+  function aInviter() { try { return !actif() && !sessionStorage.getItem('joueurs-sans') && (!navigator.webdriver || /[?&]accueil=1/.test(location.search)); } catch (e) { return false; } }
+  function inviter() {
+    var s = document.createElement('style'), vers = function (e) { var b = e.target.closest && e.target.closest(ENTREES + GRAND); if (!b) return; e.stopImmediatePropagation(); if (e.type === 'click') { e.preventDefault(); location.href = ICI + '?jeu=' + JEU; } };
+    s.textContent = ENTREES + PETIT + '{display:none!important}' + ENTREES + '*{margin-inline:auto!important}:is(.ages,.portes,.choix,#ages,#portes):has(>[data-entree]){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important}' + ENTREES + '[data-entree]{flex:0 1 420px!important}'; (document.head || document.documentElement).appendChild(s);
+    ['click', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach(function (n) { window.addEventListener(n, vers, true); });
+  }
   function entrees() {
-    var j = actif(), p = j ? serieJouee(j) : '', lieux = [];
+    var invite = aInviter(), j = actif(), p = j ? serieJouee(j) : '', lieux = [];
     function ecrit(b, a) {
-      var large = b.offsetWidth, haut = b.offsetHeight, trop = b.scrollHeight - b.clientHeight, mot = j ? 'Jouer' : a === '4' ? '3 à 5 ans' : '6 ans et plus', l = [], w = document.createTreeWalker(b, 4), n;
+      var large = b.offsetWidth, haut = b.offsetHeight, trop = b.scrollHeight - b.clientHeight, mot = j || invite ? 'Jouer' : a === '4' ? '3 à 5 ans' : '6 ans et plus', l = [], w = document.createTreeWalker(b, 4), n;
       while ((n = w.nextNode())) l.push(n);
       for (var i = 0; i < l.length; i++) {
         var t = l[i].nodeValue.trim(), s = l[i + 1] ? l[i + 1].nodeValue.trim() : '';
@@ -516,15 +526,16 @@
       }
     }
     function tenir(b, n, large, haut, trop) {      // le mot est plus long que « 4 » : on le rapetisse s'il dépasse de son bouton ou s'il le fait grandir
-      if (!j && large) for (var k = 0, h = n.parentNode; k < 14 && (b.offsetWidth > large + 2 || b.offsetHeight > haut + 2 || b.scrollWidth > b.clientWidth + 2 || b.scrollHeight - b.clientHeight > Math.max(trop, 0) + 2); k++) h.style.fontSize = Math.max(16, Math.floor(parseFloat(getComputedStyle(h).fontSize) * 0.88)) + 'px';
+      if (!j && !invite && large) for (var k = 0, h = n.parentNode; k < 14 && (b.offsetWidth > large + 2 || b.offsetHeight > haut + 2 || b.scrollWidth > b.clientWidth + 2 || b.scrollHeight - b.clientHeight > Math.max(trop, 0) + 2); k++) h.style.fontSize = Math.max(16, Math.floor(parseFloat(getComputedStyle(h).fontSize) * 0.88)) + 'px';
       var r = document.createRange(), l = b.getBoundingClientRect(), t; r.selectNodeContents(n); t = r.getBoundingClientRect();
       if (n.parentNode === b || !t.width || !b.offsetWidth) return; var z = l.width / b.offsetWidth, place = (l.right - 14 * z - Math.max(t.left, l.left)) , f = (t.left + t.right) / 2 - (l.left + l.right) / 2;
       if (Math.abs(f) < 12) place = l.width - 28 * z; if (t.width > place && n.parentNode.style) n.parentNode.style.fontSize = Math.max(18, Math.floor(parseFloat(getComputedStyle(n.parentNode).fontSize) * place / t.width)) + 'px';
     }
     function faire() { ['4', '7'].forEach(function (a) { [].forEach.call(document.querySelectorAll(ENTREES + (a === '4' ? PETIT : GRAND)), function (b) {
-      ecrit(b, a); if (a === '7') deuxSeries = true; var e = b.getAttribute('aria-label'); if (e && /\b[47] ans\b/.test(e)) b.setAttribute('aria-label', e.replace(/(à |niveau |pour (les )?)?[47] ans/, j ? 'à ton niveau' : a === '4' ? 'de 3 à 5 ans' : 'à 6 ans et plus'));
+      ecrit(b, a); if (a === '7') deuxSeries = true; var e = b.getAttribute('aria-label'); if (e && /\b[47] ans\b/.test(e)) b.setAttribute('aria-label', e.replace(/(à |niveau |pour (les )?)?[47] ans/, j || invite ? 'à ton niveau' : a === '4' ? 'de 3 à 5 ans' : 'à 6 ans et plus'));
       if (lieux.indexOf(b.parentNode) < 0) { lieux.push(b.parentNode); if (window.MutationObserver) new MutationObserver(faire).observe(b.parentNode, { childList: true, subtree: true }); }
     }); }); }
+    if (invite) inviter();
     if (p) {
       var s = document.createElement('style'), change = document.createElement('button'); (document.head || document.documentElement).appendChild(s);
       montrerEntree = function () {
@@ -574,7 +585,7 @@
   }
   var MOI = { possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
     compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, signature: signature, pastille: pastille, mission: mission, annoncer: annoncer, palier: palier, SEUIL: SEUIL, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
-    difficulte: difficulte, resultat: resultat, avance: avance, force: force, situer: situer, valeur: valeur, faute: faute, crans: function (id) { var j = un(id); return j ? crans(j) : null; },
+    debuter: debuter, difficulte: difficulte, resultat: resultat, avance: avance, force: force, situer: situer, valeur: valeur, faute: faute, crans: function (id) { var j = un(id); return j ? crans(j) : null; },
     courant: courant, points: points, recompenser: recompenser, parJeu: parJeu, album: album, gardee: gardee, age: function (j) { return +j.age; }, tranche: palier, noterPaquets: function (a, n) { points(20 * n); } };
   // un seul système de joueurs : un vieux cartes/paquet.js qui voudrait poser le sien à la place est ignoré
   try { Object.defineProperty(window, 'Joueurs', { configurable: true, enumerable: true, get: function () { return MOI; }, set: function () { } }); } catch (e) { window.Joueurs = MOI; }

@@ -56,7 +56,7 @@
 
   /* ---------- créer ou changer ---------- */
   function ouvrir(j) {
-    enCours = j ? j.id : ''; modele = j ? { perso: j.perso, couleur: j.couleur, age: j.age } : { perso: J.PERSOS[J.liste().length % 8][0], couleur: J.COULEURS[J.liste().length % 6], age: '' };
+    enCours = j ? j.id : ''; modele = j ? { perso: j.perso, couleur: j.couleur, age: j.age, debut: 0 } : { debut: 0, perso: J.PERSOS[J.liste().length % 8][0], couleur: J.COULEURS[J.liste().length % 6], age: '' };
     $('nom').value = j ? j.nom : ''; $('formTitre').textContent = j ? 'Changer mon personnage' : 'Nouveau joueur'; $('valider').textContent = j ? 'C’est bon !' : 'C’est moi !';
     $('formulaire').hidden = false; $('fiche').hidden = true; $('renoncer').hidden = !J.liste().length; message(''); peindre(); $('formulaire').scrollIntoView({ block: 'start' });
     dire(j ? 'Choisis ton personnage et sa couleur, puis touche le grand bouton jaune.' : 'Écris ton prénom avec un grand. Choisis ton personnage, sa couleur, et touche ton âge. Puis touche le grand bouton jaune.');
@@ -67,6 +67,12 @@
     J.PERSOS.forEach(function (p) { var b = creer('button'); b.type = 'button'; portrait(b, { perso: p[0], couleur: J.COULEURS[0], tenue: {} }, 'tete'); b.setAttribute('aria-label', p[1]); b.setAttribute('aria-pressed', String(modele.perso === p[0])); b.onclick = function () { modele.perso = p[0]; peindre(); dire(p[1] + '.'); }; z.appendChild(b); });
     ['rouge', 'jaune', 'vert', 'bleu', 'violet', 'rose'].forEach(function (n, i) { var b = creer('button'); b.type = 'button'; b.style.setProperty('--c', J.COULEURS[i]); b.setAttribute('aria-label', n); b.setAttribute('aria-pressed', String(modele.couleur === J.COULEURS[i])); b.onclick = function () { modele.couleur = J.COULEURS[i]; peindre(); dire(n + '.'); }; c.appendChild(b); });
     var z2 = $('annees'); z2.textContent = ''; for (var a = J.AGE_MIN; a <= J.AGE_MAX; a++) (function (n) { var b = creer('button', n); b.type = 'button'; b.dataset.age = n; b.setAttribute('aria-label', n + ' ans'); b.setAttribute('aria-pressed', String(modele.age === n)); b.onclick = function () { modele.age = n; peindre(); $('valider').scrollIntoView({ block: 'nearest' }); dire(n + ' ans.'); }; z2.appendChild(b); })(String(a));
+    peindreDebut();
+  }
+  // le niveau de début : l'âge, ou un peu plus bas, un peu plus haut
+  function peindreDebut() {
+    $('debut').hidden = !!enCours || !modele.age; var z = $('debuts'); z.textContent = '';
+    [[-1.5, 'Plus facile', 1], [0, 'Comme mon âge', 2], [1.5, 'Plus difficile', 3]].forEach(function (d) { var b = creer('button'); b.type = 'button'; b.dataset.debut = d[0]; b.setAttribute('aria-pressed', String(modele.debut === d[0])); var i = creer('i'); i.setAttribute('aria-hidden', 'true'); for (var k = 0; k < 3; k++) i.appendChild(creer('u', '', k < d[2] ? 'plein' : '')); b.appendChild(i); b.appendChild(creer('span', d[1])); b.onclick = function () { modele.debut = d[0]; peindre(); dire(d[1] + '.'); }; z.appendChild(b); });
   }
   $('renoncer').onclick = function () { fermer(); montrer(); };
   $('formulaire').onsubmit = function (e) {
@@ -74,6 +80,7 @@
     if (!modele.age) { dire('Quel âge as-tu ? Touche le nombre.'); message('Il manque l’âge.'); return; }
     var o = { nom: nom, perso: modele.perso, couleur: modele.couleur, age: modele.age }, j = enCours ? J.modifier(enCours, o) : J.creer(o);
     if (!j) { message('Impossible de créer ce joueur : la mémoire du navigateur est pleine ou fermée.'); return; }
+    if (!enCours) J.debuter(j.id, modele.debut);
     if (demande) { location.href = '../' + demande + '/'; return; }
     message(''); fermer(); montrer(); saute(); window.scrollTo(0, 0); dire('Bonjour ' + j.nom + ' ! À chaque réussite dans un jeu, tu gagnes des points. Touche un bouton jaune pour jouer.');
   };

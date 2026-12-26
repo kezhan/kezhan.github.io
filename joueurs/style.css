@@ -53,3 +53,6 @@ details { margin: 0 0 10px; border-radius: 16px; background: #fff; } summary { d
 @media (prefers-reduced-motion: reduce) { #perso.saute svg { animation: none; } }
 /* sur téléphone, les cinq colonnes de « ce que l'enfant sait » tiennent sans faire glisser le tableau */
 @media (max-width: 520px) { #savoirs td, #francais td, .tableau:has(#savoirs) th, .tableau:has(#francais) th { padding-left: 4px; padding-right: 4px; font-size: 14px; } #savoirs td:nth-child(2), #francais td:nth-child(2) { font-size: 13px; } }
+.debuts { display: flex; flex-wrap: wrap; gap: 10px; } .debuts button { flex: 1 1 150px; max-width: 230px; min-height: 58px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 18px; }
+.debuts button[aria-pressed="true"] { background: var(--or); box-shadow: 0 0 0 4px var(--encre); } .debuts i { display: inline-flex; align-items: flex-end; gap: 3px; } .debuts u { width: 7px; height: 10px; border-radius: 3px; background: currentColor; opacity: .25; text-decoration: none; } .debuts u:nth-child(2) { height: 16px; } .debuts u:nth-child(3) { height: 22px; } .debuts u.plein { opacity: 1; }
+@media (max-width: 560px) { .debuts button { flex-basis: 100%; max-width: none; } }

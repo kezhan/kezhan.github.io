@@ -71,6 +71,7 @@ Séries difficiles déjà faites : horloge, grammaire, hasard, lecture, solfège
 (Une carte par jeu : on découpe la ligne au moment de la commencer.)
 
 ### D. Ce que l'on voit partout
+- [x] 26 décembre : au début, on choisit son personnage, son âge (le départ) et son niveau de début (plus facile, comme mon âge, plus difficile) ; sans joueur, chaque jeu à portes n'a qu'un bouton « Jouer » qui y mène (demande de l'auteur ; robot `joueurs/outils/debut.js`)
 - [ ] Des petits films animés d'explication, trois d'abord : les fractions, la retenue, le jour et la nuit ; puis un par grande notion
 - [ ] Une place sur l'île en 3D pour L'école des langues
 - [ ] Retirer « 4 ans » et « 7 ans » des descriptions de pages qui les montrent encore (une seule passe, tous les jeux)
