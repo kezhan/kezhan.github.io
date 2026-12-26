@@ -125,6 +125,7 @@
     return ecrire(CLE, { actif: d.actif, courant: d.actif || null, repris: d.repris || {}, liste: d.liste.map(function (j) { var x = {}; Object.keys(j).forEach(function (k) { x[k] = j[k]; }); x.age = +ageJuste(j.age); return x; }) });
   }
   function un(id) { return tout().liste.filter(function (j) { return j.id === id; })[0] || null; }
+  function partieDe(id, k) { var a = actif(); return lire(a && a.id === id ? k : SAC + id + ':' + k, null); }      // la partie d'un joueur, qu'il joue en ce moment ou non
   function actif() { var d = tout(); return d.actif ? un(d.actif) : null; }
 
   /* ---------- la comptabilité ----------
@@ -588,7 +589,7 @@
   var MOI = { possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
     compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, signature: signature, pastille: pastille, mission: mission, annoncer: annoncer, palier: palier, SEUIL: SEUIL, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
     debuter: debuter, difficulte: difficulte, resultat: resultat, avance: avance, force: force, situer: situer, valeur: valeur, faute: faute, crans: function (id) { var j = un(id); return j ? crans(j) : null; },
-    courant: courant, points: points, recompenser: recompenser, parJeu: parJeu, album: album, gardee: gardee, age: function (j) { return +j.age; }, tranche: palier, noterPaquets: function (a, n) { points(20 * n); } };
+    courant: courant, points: points, recompenser: recompenser, parJeu: parJeu, album: album, gardee: gardee, partieDe: partieDe, age: function (j) { return +j.age; }, tranche: palier, noterPaquets: function (a, n) { points(20 * n); } };
   // un seul système de joueurs : un vieux cartes/paquet.js qui voudrait poser le sien à la place est ignoré
   try { Object.defineProperty(window, 'Joueurs', { configurable: true, enumerable: true, get: function () { return MOI; }, set: function () { } }); } catch (e) { window.Joueurs = MOI; }
   // l'Île aux Mots charge ce fichier elle-même, mais elle a ses propres enfants : une fois tout le jeu arrivé, ailleurs.js donne leurs points au bon joueur

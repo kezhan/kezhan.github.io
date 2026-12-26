@@ -68,6 +68,7 @@
     if (!b.children.length) { var vide = creer('tr'), d = creer('td', 'Aucun mouvement pour le moment.', 'm'); d.colSpan = 6; vide.appendChild(d); b.appendChild(vide); }
     $('encore').hidden = l.length <= combien;
     // ce que l'enfant sait en calcul et en français : c'est ce qui décide des points
+    officiel(j);
     savoirs(j, Calcul, 'savoirs', 's', 'calcul', 'Une réponse juste rapporte jusqu’à 5 points quand le calcul est nouveau, puis de moins en moins, et rien quand il est su. Une erreur ne coûte rien quand on apprend, et jusqu’à 3 points (1 avant 6 ans) sur un calcul déjà su.', 'Rien encore : les calculs du Sentier, des dragons et des potions s’inscriront ici.');
     savoirs(j, Francais, 'francais', 'f', 'français', 'La même règle que pour le calcul. Ici, l’enfant choisit parmi plusieurs réponses : il peut tomber juste par hasard. « Sans doute su » veut dire qu’il n’a encore eu qu’une ou deux questions là-dessus.', 'Rien encore : les réponses de La chasse aux mots, de La fabrique des syllabes et du Cirque des mots s’inscriront ici.');
     reperes(j);
@@ -150,6 +151,22 @@
       var tr = creer('tr'), v = x.savoirs.map(function (k) { return par[k]; }).filter(function (y) { return y.vu; }), bas = Math.min.apply(null, v.map(function (y) { return y.m; }));
       tr.appendChild(creer('th', x.nom)); colonnes(tr, x, m.seul); var d = creer('td', !v.length ? 'pas encore vu' : bas >= 0.8 ? m.choix && v.some(function (y) { return y.justes + y.erreurs < 3; }) ? 'sans doute su' : 'su' : bas >= 0.5 ? 'presque su' : 'en train d’apprendre'); d.setAttribute('data-pays', 'Ici'); tr.appendChild(d); t.appendChild(tr);
     }); });
+  }
+  // le programme officiel, ligne par ligne : ce qui a été réussi dans le cahier, ce qui a été su au contrôle, sans aide
+  function officiel(j) {
+    var m = J.partieDe(j.id, 'cahier-ecole') || {}, faits = m.faits || {}, su = m.su || {}, z = $('oCorps'), jour = function (t) { return new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); }; $('oTitre').textContent = 'Le programme officiel de ' + j.nom; z.textContent = '';
+    window.Cahiers.forEach(function (p) {
+      var L = [], h = creer('p'), a = creer('a', p.source.titre); p.parties.forEach(function (x) { x.lignes.forEach(function (l) { L.push(p.id + '/' + l[0]); }); }); function sait(c) { return su[c] && su[c][1]; } function joue(c) { return +faits[c] > 0; } function fait(c) { return joue(c) || sait(c); } var nf = L.filter(fait).length, ns = L.filter(sait).length;
+      z.appendChild(creer('h3', p.matiere + ', ' + p.classe + ', ' + p.pays)); h.textContent = nf + ' ligne' + (nf > 1 ? 's' : '') + ' réussie' + (nf > 1 ? 's' : '') + ' sur ' + L.length + ', dont ' + ns + ' sue' + (ns > 1 ? 's' : '') + ' au contrôle, sans aide.'; z.appendChild(h);
+      p.parties.forEach(function (x) {
+        var d = creer('details'), s = creer('summary'), u = creer('ul', undefined, 'officiel'), c = x.lignes.map(function (l) { return p.id + '/' + l[0]; }), f = c.filter(fait).length, g = creer('span', undefined, 'jauge'), i = creer('i'), k = creer('i', undefined, 'su'); i.style.width = 100 * f / c.length + '%'; k.style.width = 100 * c.filter(sait).length / c.length + '%'; g.appendChild(i); g.appendChild(k);
+        s.appendChild(creer('span', x.nom)); s.appendChild(g); s.appendChild(creer('b', f + '/' + c.length)); d.appendChild(s);
+        x.lignes.forEach(function (l, n) { var li = creer('li'), v = su[c[n]]; li.appendChild(creer('span', l[2])); li.appendChild(creer('b', v ? v[1] ? 'Su au contrôle le ' + jour(v[0]) : 'À revoir (contrôle du ' + jour(v[0]) + ')' : joue(c[n]) ? 'Réussi en jouant' : 'Pas encore', v && !v[1] ? 'revoir' : v ? 'su' : joue(c[n]) ? 'joue' : '')); u.appendChild(li); }); d.appendChild(u); z.appendChild(d);
+      });
+      var t = (Array.isArray(m.controles) ? m.controles : []).filter(function (c) { return c && c.p === p.id; }).slice(-5).reverse(); if (t.length) { z.appendChild(creer('h3', 'Ses derniers contrôles')); var o = creer('ul', undefined, 'officiel'); t.forEach(function (c) { var li = creer('li'); li.appendChild(creer('span', (c.i < 0 ? 'Grand contrôle' : (p.parties[c.i] || {}).nom) + ', le ' + jour(c.t) + (c.c ? ', chronométré' : ''))); li.appendChild(creer('b', c.j + ' sur ' + c.n)); o.appendChild(li); }); z.appendChild(o); }
+      a.href = p.source.url; a.target = '_blank'; a.rel = 'noopener'; var r = creer('p', 'Chaque ligne est recopiée du texte officiel : ', 'note'); r.appendChild(a); r.appendChild(document.createTextNode('. Réussir ici ne remplace pas l’avis de l’enseignant.')); z.appendChild(r);
+    });
+    var b = creer('a', 'Ouvrir le cahier de l’école', 'bouton'); b.href = '../jeu-programme/'; z.appendChild(b);
   }
   function reperes(j) {
     var P = window.Programmes; $('rTitre').textContent = 'Repères scolaires pour ' + j.nom; $('rTexte').textContent = 'Comparé aux programmes officiels, avec l’âge de sa fiche : ' + j.age + ' ans.';

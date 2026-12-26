@@ -28,13 +28,14 @@
       <p class="dit">Tout ce qu’on apprend en classe, ligne par ligne. Choisis une ligne, joue, puis essaie en vrai&nbsp;!</p>
       <div class="jauge"><i id="fait"></i></div><p id="combien"></p>
       <button type="button" id="suite" class="btn or">À toi : <b></b></button>
+      <button type="button" id="grand" class="btn clair">Le grand contrôle</button>
       <nav id="sommaire" aria-label="Les parties du cahier"></nav>
     </header>
     <div id="parties"></div>
     <footer>Pour les grands : chaque ligne est recopiée du texte officiel. <a id="source" target="_blank" rel="noopener"></a>.</footer>
   </section>
   <section id="jeu" hidden>
-    <div class="tete"><h2 id="titre"></h2><span id="pts" aria-hidden="true"></span></div>
+    <div class="tete"><h2 id="titre"></h2><span id="pts" aria-hidden="true"></span><span id="horloge" role="timer" hidden></span></div>
     <p id="dit" aria-live="polite"></p>
     <div id="scene"></div>
     <p id="aide" aria-live="polite" hidden></p>
