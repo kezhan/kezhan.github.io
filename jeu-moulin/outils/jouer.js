@@ -10,7 +10,7 @@
 'use strict';
 var http = require('http'), fs = require('fs'), path = require('path');
 var chromium = require('playwright').chromium;
-var M = require('../donnees.js');
+var M = require('../grands.js');
 
 var ARG = process.argv.slice(2);
 function option(nom) { var i = ARG.indexOf('--' + nom); return i < 0 ? null : (ARG[i + 1] && ARG[i + 1].slice(0, 2) !== '--' ? ARG[i + 1] : true); }
@@ -159,7 +159,7 @@ J.chasse = async function (page, q) {
 };
 J.qcm = async function (page, q, deux) {
   var faux = q.choix.map(function (c, i) { return i; }).filter(function (i) { return q.choix[i] !== q.bon; });
-  for (var i = 0; i < (deux ? Math.min(2, faux.length) : 1); i++) { await toucher(page, '.tuile[data-i="' + faux[i] + '"]'); await aide(page, 'une mauvaise réponse', /Écoute bien|intrus|comment ça sonne|un seul|Pas ici\. «|Cherche qui|Quel mot irait|autre mot|Pas cette fois\. ./i); }
+  for (var i = 0; i < (deux ? Math.min(2, faux.length) : 1); i++) { await toucher(page, '.tuile[data-i="' + faux[i] + '"]'); await aide(page, 'une mauvaise réponse', /^Indice : .|Écoute bien|intrus|comment ça sonne|un seul|Pas ici\. «|Cherche qui|Quel mot irait|autre mot|Pas cette fois\. ./i); }
   await controle(page, 'après erreur');
   await page.waitForTimeout(700 / VITE);
   await toucher(page, '.tuile[data-i="' + q.choix.indexOf(q.bon) + '"]');
@@ -306,18 +306,22 @@ async function uneTaille(nav, base, T) {
   var page = await ctx.newPage(), err = [];
   page.on('pageerror', function (e) { err.push(String(e)); }); page.on('console', function (m) { if ((m.type() === 'error' || m.type() === 'warning') && !/ERR_FAILED/.test(m.text())) err.push(m.text()); });
   tactile = T[2];
-  var ages = AGE ? [+AGE] : [4, 7];
+  var ages = AGE ? [+AGE] : [4, 7, 9];
   for (var ai = 0; ai < ages.length; ai++) {
     var age = ages[ai], acts = M.activites[age];
     await page.goto(base); await page.evaluate(function () { localStorage.clear(); }); await page.goto(base);
+    // la série difficile s'ouvre par « plus difficile », quand tous les sacs de la série d'avant sont moulus
+    if (age === 9) { await page.evaluate(function (ids) { var n = {}; ids.forEach(function (i) { n[i] = 3; }); localStorage.setItem('jeu-moulin-v1', JSON.stringify({ age: '7', niv: { 4: {}, 7: n }, vu: {} })); }, M.activites[7].map(function (a) { return a.id; })); await page.goto(base); }
     ou = taille + ' accueil'; await page.waitForTimeout(300); await controle(page, ''); await capture(page, taille + '-accueil');
-    await toucher(page, '.age[data-age="' + age + '"]');
+    await toucher(page, '.age[data-age="' + Math.min(age, 7) + '"]');
+    if (age === 9) await toucher(page, '#plusDifficile');
+    ok(await page.evaluate(function () { return document.body.dataset.serie; }) === String(age), taille + ' : la série ' + age + ' est ouverte');
     ou = taille + ' ' + age + ' ans carte'; await page.waitForTimeout(300); await controle(page, ''); await capture(page, taille + '-' + age + '-carte');
     for (var i = 0; i < acts.length; i++) {
       if (SEUL && acts[i].id !== SEUL) continue;
       var bien = false;
       try { bien = await jouerSac(page, age, acts[i].id, taille); } catch (x) { ok(false, ou + ' : ' + x.message); }
-      if (!bien) { await page.goto(base); await toucher(page, '.age[data-age="' + age + '"]'); }
+      if (!bien) { await page.goto(base); await toucher(page, '.age[data-age="' + Math.min(age, 7) + '"]'); if (age === 9) await toucher(page, '#plusDifficile'); }
     }
     ou = taille + ' ' + age + ' ans carte finie'; await controle(page, ''); await capture(page, taille + '-' + age + '-carte-finie');
     await toucher(page, '#btn-etal'); ou = taille + ' ' + age + ' ans étal'; await page.waitForTimeout(400); await controle(page, ''); await capture(page, taille + '-' + age + '-etal');

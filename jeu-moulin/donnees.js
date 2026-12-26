@@ -441,7 +441,7 @@
 
   var DONNEES = {
     mots: MOTS, activites: ACTIVITES, pains: PAINS, longueur: LONGUEUR, sons: SONS, fabriquer: fabriquer,
-    le: le, un: un, dit: dit, oral: oral, rime: rime, lettre: lettre, majuscules: majuscules, trou: trou, pareils: pareils,
+    le: le, un: un, dit: dit, oral: oral, rime: rime, lettre: lettre, majuscules: majuscules, trou: trou, pareils: pareils, melanger: melanger, prendre: prendre, brouiller: brouiller,
     // pour le contrôle
     brut: { PETITS: PETITS, DIT: DIT, DEBUTS_PROCHES: DEBUTS_PROCHES, RIMES_PROCHES: RIMES_PROCHES, LETTRES_PROCHES: LETTRES_PROCHES, SONS_CACHES: SONS_CACHES,
       GRAPHEMES: GRAPHEMES, PAREILS: PAREILS, FAUX_AMIS: FAUX_AMIS, DEVINETTES: DEVINETTES, FAMILLES: FAMILLES, PHRASES: PHRASES, REGLES_PHRASES: REGLES_PHRASES,

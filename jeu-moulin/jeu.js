@@ -1,4 +1,4 @@
-/* Le moulin à mots : syllabes, sons et mots à moudre, pour les enfants de 4 et 7 ans.
+/* Le moulin à mots : syllabes, sons et mots à moudre, de l'écoute des sons à la grammaire (grands.js : la série difficile).
  * Les mots et la fabrique des questions sont dans donnees.js, les dessins dans dessins.js.
  * Rien n'est envoyé nulle part : la progression et l'étal du boulanger restent dans localStorage. */
 (function () {
@@ -14,14 +14,29 @@
 
   /* ---------- Mémoire ---------- */
   const CLE = 'jeu-moulin-v1';
-  let memo = { muet: false, age: '', niv: { 4: {}, 7: {} }, vu: { 4: {}, 7: {} } };
-  try { const lu = JSON.parse(localStorage.getItem(CLE) || '{}'); memo = Object.assign(memo, lu); memo.niv = Object.assign({ 4: {}, 7: {} }, lu.niv); memo.vu = Object.assign({ 4: {}, 7: {} }, lu.vu);
-    ['niv', 'vu'].forEach(q => [4, 7].forEach(a => { if (!memo[q][a] || typeof memo[q][a] !== 'object') memo[q][a] = {}; })); }   // une sauvegarde abîmée ne casse pas le jeu
+  let memo = { muet: false, age: '', niv: { 4: {}, 7: {}, 9: {} }, vu: { 4: {}, 7: {}, 9: {} } };
+  try { const lu = JSON.parse(localStorage.getItem(CLE) || '{}'); memo = Object.assign(memo, lu); memo.niv = Object.assign({ 4: {}, 7: {}, 9: {} }, lu.niv); memo.vu = Object.assign({ 4: {}, 7: {}, 9: {} }, lu.vu);
+    ['niv', 'vu'].forEach(q => [4, 7, 9].forEach(a => { if (!memo[q][a] || typeof memo[q][a] !== 'object') memo[q][a] = {}; })); }   // une sauvegarde abîmée ne casse pas le jeu
    catch (e) { /* mode privé : on joue sans mémoire */ }
   const noter = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* rien */ } };
   let age = '';
   const sacs = () => M.activites[age] || [];
   const nivFait = id => Math.min(3, Math.max(0, +memo.niv[age][id] || 0));
+  /* ---------- Le niveau de l'enfant (joueurs.js) : la série, et le premier niveau proposé ---------- */
+  const JR = window.Joueurs, NIVEAUX = { 4: [3, 4, 5], 7: [6, 7, 8], 9: [8.8, 10, 11.3] }, avances = {};
+  let loin = 0;   // niveaux que l'enfant sait sans doute déjà : on commence après
+  const joueur = () => { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } };
+  const cran = () => joueur() ? JR.difficulte() : 0;
+  const finie = a => M.activites[a].every(x => (+memo.niv[a][x.id] || 0) >= 3), commencee = a => Object.keys(memo.niv[a]).length > 0;
+  const serieDe = porte => porte === '7' && joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && commencee('9')) ? '9' : porte;
+  function dAvance(a) {
+    if (!joueur()) return 0;
+    const porte = a === '4' ? '4' : '7';
+    if (document.documentElement.getAttribute('data-palier') === porte) avances[porte] = JR.avance(porte === '4' ? NIVEAUX[4] : NIVEAUX[7].concat(NIVEAUX[9]));
+    return Math.max(0, Math.min(2, (avances[porte] || 0) - (a === '9' ? 3 : 0)));
+  }
+  function choisirAge(a) { age = a; memo.age = a === '9' ? '7' : a; noter(); document.body.dataset.age = a; document.body.dataset.serie = a; loin = dAvance(a); carte(); }
+  const suivant = id => Math.min(3, Math.max(nivFait(id), loin) + 1);
   const painsCuits = () => sacs().filter(a => nivFait(a.id) > 0).length;
 
   /* ---------- Le décor : les épis du premier plan ---------- */
@@ -135,10 +150,12 @@
     coche: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     fleche: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     retour: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    descend: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg>',
+    monte: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg>',
     croix: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg>',
     paquet: '<svg viewBox="0 0 80 100" aria-hidden="true"><rect x="12" y="10" width="56" height="80" rx="8" fill="#e5503f" transform="rotate(-8 40 50)"/><rect x="12" y="10" width="56" height="80" rx="8" fill="#3b7bd6" transform="rotate(6 40 50)"/><rect x="12" y="10" width="56" height="80" rx="8" fill="#fdf6e3" stroke="#4a3526" stroke-width="3"/><path d="M40 28l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z" fill="#f2b01e" stroke="#4a3526" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 78h32" stroke="#4a3526" stroke-width="3" stroke-linecap="round"/></svg>'
   };
-  const IMAGE_SAC = { tape: 'tambour', debut: 'bateau', rime: 'chat', son: 'oreille', lettre: 'cube', assemble: 'moulin', syllabes: 'papillon', anagramme: 'tuiles', cache: 'hibou', famille: 'fleur', phrase: 'crayon', genre: 'lune', pluriel: 'etoile' };
+  const IMAGE_SAC = { tape: 'tambour', debut: 'bateau', rime: 'chat', son: 'oreille', lettre: 'cube', assemble: 'moulin', syllabes: 'papillon', anagramme: 'tuiles', cache: 'hibou', famille: 'fleur', phrase: 'crayon', genre: 'lune', pluriel: 'etoile', verbes: 'velo', accords: 'papillon', homo: 'oreille', lettres: 'cube', sens: 'hibou', analyse: 'crayon', grandsmots: 'tuiles' };
   const epis = (n, sur) => '<span class="epis" aria-hidden="true">' + [1, 2, 3].slice(0, sur || 3).map(i => '<i class="' + (i <= n ? 'plein' : '') + '">' + D.objet('epi') + '</i>').join('') + '</span>';
 
   function montrer(ecran) {
@@ -146,9 +163,15 @@
     document.body.dataset.ecran = ecran;
     ['accueil', 'carte', 'jeu'].forEach(e => { $('#' + e).hidden = e !== ecran; });
     const r = $('#btn-retour'); r.hidden = ecran === 'accueil'; $('#btn-etal').hidden = ecran === 'accueil';
-    $('span', r).textContent = ecran === 'carte' ? 'Âge' : 'Moulin';
-    r.setAttribute('aria-label', ecran === 'carte' ? 'Changer d’âge' : 'Retour au moulin');
-    if (ecran !== 'jeu') $('#barre-centre').innerHTML = ecran === 'carte' ? '<span class="pastille">' + age + ' ans</span>' : '';
+    $('span', r).textContent = ecran === 'carte' ? 'Accueil' : 'Moulin';
+    r.setAttribute('aria-label', ecran === 'carte' ? 'Retour à l’accueil' : 'Retour au moulin');
+    if (ecran !== 'jeu') $('#barre-centre').innerHTML = '';
+    if (ecran === 'carte') {   // un escalier pour descendre ou monter d'une série
+      const plus = age === '4' || age === '7' && (finie('7') || commencee('9') || cran() >= 8.8);
+      $('#barre-centre').innerHTML = (age === '4' ? '' : '<button type="button" class="palier" id="plusFacile" aria-label="Plus facile">' + ICONES.descend + '<span>Plus facile</span></button>') + (plus ? '<button type="button" class="palier" id="plusDifficile" aria-label="Plus difficile">' + ICONES.monte + '<span>Plus difficile</span></button>' : '');
+      const aller = (sel, vers) => { const b = $(sel); if (b) b.onclick = () => { audio(); sons.clic(); choisirAge(vers); }; };
+      aller('#plusFacile', age === '9' ? '7' : '4'); aller('#plusDifficile', age === '4' ? '7' : '9');
+    }
     majEtal();
   }
   const majEtal = () => { if (age) { $('#compte-etal').textContent = painsCuits() + '/' + sacs().length; $('#btn-etal').setAttribute('aria-label', 'Voir l’étal du boulanger : ' + painsCuits() + ' sur ' + sacs().length); } };
@@ -158,11 +181,11 @@
     const prochain = sacs().find(a => nivFait(a.id) === 0) || sacs().find(a => nivFait(a.id) < 3);
     $('#sacs').innerHTML = sacs().map((a, i) => {
       const n = nivFait(a.id);
-      return '<button type="button" class="sac' + (n >= 3 ? ' fini' : '') + (a === prochain ? ' prochain' : '') + '" data-id="' + a.id + '" style="--i:' + i + '" aria-label="' + a.titre + ' : ' + a.quoi + '. ' + (n >= 3 ? 'Les trois niveaux sont réussis.' : 'Niveau ' + (n + 1) + ' sur 3.') + '">' +
+      return '<button type="button" class="sac' + (n >= 3 ? ' fini' : '') + (a === prochain ? ' prochain' : '') + '" data-id="' + a.id + '" style="--i:' + i + '" aria-label="' + a.titre + ' : ' + a.quoi + '. ' + (n >= 3 ? 'Les trois niveaux sont réussis.' : 'Niveau ' + suivant(a.id) + ' sur 3.') + '">' +
         '<span class="sac-img">' + D.objet(IMAGE_SAC[a.id]) + '</span><span class="sac-texte"><b>' + nb(a.titre) + '</b><small>' + nb(a.quoi) + '</small></span>' + epis(n) +
         (n > 0 ? '<span class="sac-pain">' + D.pain(a.pain) + '</span>' : '') + '</button>';
     }).join('');
-    $$('#sacs .sac').forEach(b => { b.onclick = () => { audio(); sons.clic(); const a = sacs().find(z => z.id === b.dataset.id); lancer(a, Math.min(3, nivFait(a.id) + 1)); }; });
+    $$('#sacs .sac').forEach(b => { b.onclick = () => { audio(); sons.clic(); const a = sacs().find(z => z.id === b.dataset.id); lancer(a, suivant(a.id)); }; });
     const mot = 'Choisis un sac de mots à moudre !' + (prochain ? ' Celui qui brille, c’est : ' + prochain.titre.replace(/ !$/, '') + '.' : '');
     $('#redire-carte').onclick = () => { audio(); dire(mot); };
     if (age === '4') plusTard(() => dire(mot), 400);
@@ -325,6 +348,7 @@
     if (F === 'feminin') { haut = '<p class="transfo"><span>un ' + q.masculin + '</span><i aria-hidden="true">→</i><span>une ' + TROU + '</span></p>'; texte = 'Quel est le féminin ?'; voix = 'Un ' + q.masculin + '. Quel est le féminin ?'; }
     if (F === 'fin') { haut = '<p class="transfo"><span>' + un + q.singulier + '</span><i aria-hidden="true">→</i><span>des <span class="colle">' + q.singulier + TROU + '</span></span></p>'; texte = 'Au pluriel : ' + g('s') + ' ou ' + g('x') + ' ?'; voix = maj(un) + q.singulier + ', des ' + q.pluriel + '. Au pluriel, on écrit un s, ou un x ?'; }
     if (F === 'pluriel') { haut = '<p class="transfo"><span>' + un + q.singulier + '</span><i aria-hidden="true">→</i><span>des ' + TROU + '</span></p>'; texte = 'Comment écrit-on le pluriel ?'; }
+    if (F === 'grand') { haut = '<p class="phrase">' + nb(q.phrase).replace('___', TROU).replace(/\[(.+?)\]/, '<mark>$1</mark>').replace(/ (\([^)]*\))/, ' <small>$1</small>') + '</p>'; texte = q.consigne; voix = texte + ' ' + q.phrase.replace(/[[\]()]/g, ''); }
     scene.classList.add('sc-qcm', 'f-' + F); if (image) scene.classList.add('avec-image');
     scene.innerHTML = '<div class="qcm">' + (haut ? '<div class="tableau">' + haut + '</div>' : '') +
       '<div class="tuiles n' + q.choix.length + '">' + q.choix.map((c, i) => '<button type="button" class="tuile" data-i="' + i + '">' + c + '</button>').join('') + '</div></div>';
@@ -347,6 +371,7 @@
           else if (F === 'phrase') { const p = q.phrase.replace('___', c); reussi(q.regle ? q.regle : p, !!q.regle, p); }
           else if (F === 'genre') reussi('Oui ! On dit ' + g(c + ' ' + q.texte) + '.', false, 'Oui ! ' + maj(c) + ' ' + q.texte + '.');
           else if (F === 'feminin') reussi('Oui ! Un ' + q.masculin + ', une ' + c + '.');
+          else if (F === 'grand') reussi(q.regle, true, (q.dite ? q.dite + ' ' : '') + q.regle);
           else reussi(q.regle, true, maj(un) + q.singulier + ', des ' + (q.pluriel || c) + '.');
           return;
         }
@@ -355,6 +380,7 @@
         if (F === 'lettre') consigne('Ça, c’est la lettre ' + g(c) + '. Écoute bien le début : ' + g(mot) + '.', 'Ça, c’est la lettre ' + c + '. Écoute bien le début : ' + mot + '.');
         else if (F === 'cache') consigne('Avec ' + g(c) + ', on ne lit pas ' + g(mot) + '. Écoute bien, et essaie encore !', 'Non. Écoute bien : ' + mot + '. Essaie encore !');
         else if (F === 'famille') consigne(g(maj(c)) + ' est bien de la famille. Cherche encore l’intrus !');
+        else if (F === 'grand') consigne(q.aides ? q.aides[c] : q.aide);
         else if (F === 'genre') consigne('Non, on ne dit pas ' + g(c + ' ' + q.texte) + '. Et l’autre, comment ça sonne ?', 'Non, on ne dit pas : ' + c + ' ' + q.texte + '. Et l’autre, comment ça sonne ?');
         else if (F === 'phrase') {
           const regle = M.brut.REGLES_PHRASES[c];
@@ -426,10 +452,10 @@
   function finSerie() {
     toutArreter();
     const act = S.act, niv = S.niv, avant = nivFait(act.id), nouveau = niv > avant, pain = M.pains[act.pain], sansFaute = S.fautes === 0;
-    if (nouveau) memo.niv[age][act.id] = niv;
+    if (nouveau) { try { if (joueur()) JR.resultat(S.fautes <= 2); } catch (e) { /* sans joueur */ } memo.niv[age][act.id] = niv; }
     let paquet = '';
     // Un paquet de cartes quand un sac est moulu jusqu'au bout (ses trois niveaux), une seule fois par album.
-    if (nouveau && niv === 3) { try { if (window.Paquet && typeof window.Paquet.donner === 'function') paquet = window.Paquet.donner(age, 'moulin-' + age + '-' + act.id) || ''; } catch (e) { paquet = ''; } }
+    if (nouveau && niv === 3) { try { if (window.Paquet && typeof window.Paquet.donner === 'function') paquet = window.Paquet.donner(age === '4' ? '4' : '7', 'moulin-' + age + '-' + act.id) || ''; } catch (e) { paquet = ''; } }
     noter(); majEtal();
     const tout = sacs().every(a => nivFait(a.id) >= 3), f = $('#fin'), d = $('#fin-dedans');
     const titre = tout && nouveau ? 'Tout est moulu !' : nouveau && niv === 1 ? 'Le pain est cuit !' : nouveau ? 'Un épi de plus !' : 'Bien moulu !';
@@ -477,7 +503,7 @@
     $('#vedette').innerHTML = moulin(false) + '<span class="vedette-meunier">' + D.meunier() + '</span>';
     $('#consigne-meunier').innerHTML = D.meunier(); $('#mini-pain').innerHTML = D.pain('croissant');
     majSon();
-    $$('.age').forEach(b => { b.onclick = () => { age = b.dataset.age; memo.age = age; noter(); document.body.dataset.age = age; audio(); sons.clic(); carte(); }; });
+    $$('.age').forEach(b => { b.onclick = () => { audio(); sons.clic(); choisirAge(serieDe(b.dataset.age)); }; });
     if (memo.age) { const b = $('.age[data-age="' + memo.age + '"]'); if (b) b.classList.add('dernier'); }
     $('#btn-retour').onclick = () => { sons.clic(); if (document.body.dataset.ecran === 'jeu') carte(); else montrer('accueil'); };
     $('#btn-etal').onclick = ouvrirEtal;

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le moulin à mots</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un moulin qui moud des syllabes et des sons pour fabriquer des mots : syllabes à taper, rimes, lettres mélangées, sons cachés et phrases à trous, pour les enfants de 4 et 7 ans.">
+<meta name="description" content="Un moulin qui moud des syllabes et des sons pour fabriquer des mots : syllabes à taper, rimes, lettres mélangées, sons cachés et phrases à trous, puis conjugaison, accords et orthographe.">
 <meta name="theme-color" content="#7cc4ea">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,7 +41,7 @@
 <div id="app">
   <header class="barre">
     <a class="bouton-rond" id="lien-jeux" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Jeux</span></a>
-    <button type="button" class="bouton-rond" id="btn-retour" hidden aria-label="Changer d’âge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v9.5h4.5V15h3v4.5H18V10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Âge</span></button>
+    <button type="button" class="bouton-rond" id="btn-retour" hidden aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v9.5h4.5V15h3v4.5H18V10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Accueil</span></button>
     <div id="barre-centre"></div>
     <button type="button" class="bouton-rond" id="btn-etal" hidden aria-label="Voir l’étal du boulanger"><span class="mini-pain" id="mini-pain"></span><span id="compte-etal">0</span></button>
     <button type="button" class="bouton-rond" id="btn-son" aria-pressed="false" aria-label="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/><path class="ondes" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="croix" d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
@@ -85,6 +85,7 @@
 <script src="../cartes/paquet.js"></script>
 <script src="dessins.js"></script>
 <script src="donnees.js"></script>
+<script src="grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 // et on exige que chaque question ait une seule bonne réponse, sans piège ambigu ;
 // 3) tout mot affiché (réponse, piège, phrase, devinette) doit être dans lexique.js : aucune orthographe inventée.
 'use strict';
-var M = require('./donnees.js'), D = require('./dessins.js'), LEXIQUE = new Set(require('./lexique.js')), MOTS = M.mots, B = M.brut, erreurs = 0, total = 0;
+var M = require('./grands.js'), D = require('./dessins.js'), LEXIQUE = new Set(require('./lexique.js')), MOTS = M.mots, B = M.brut, erreurs = 0, total = 0;
 function dire(ok, quoi, detail) { total++; if (!ok) { erreurs++; console.log('  FAUX ' + quoi + (detail ? ' : ' + detail : '')); } }
 function titre(t) { console.log('\n' + t); }
 function unique(t) { return new Set(t).size === t.length; }
@@ -11,7 +11,7 @@ function unique(t) { return new Set(t).size === t.length; }
 function graine(n) { var g = n * 7919 + 17; return function () { g = (g * 16807) % 2147483647; return g / 2147483647; }; }
 
 // Les mots d'un texte, sans la ponctuation ni le trou.
-function motsDe(t) { return String(t).split(/[\s’]+/).map(function (w) { return w.replace(/[.,!?:;«»_]/g, '').toLowerCase(); }).filter(Boolean); }
+function motsDe(t) { return String(t).split(/[\s’]+/).map(function (w) { return w.replace(/[.,!?:;«»_…]/g, '').toLowerCase(); }).filter(function (w) { return w && w !== 'sss' && w !== 'zzz' && w !== '-' && !/^-[a-z]+$/.test(w); }); }
 function vrais(t, ou) { motsDe(t).forEach(function (w) { dire(LEXIQUE.has(w), ou, '« ' + w + ' » n’est pas dans lexique.js (mot inventé ou faute de frappe ?)'); }); }
 
 titre('Les mots');
@@ -30,22 +30,22 @@ Object.keys(MOTS).forEach(function (k) {
   if (m.a && m.a !== 'ch' && m.a !== 'k' && m.a !== 's') dire(m.m.charAt(0) === m.a, k, 'le début ne colle pas à la première lettre');
 });
 dire(D.listes.mots.every(function (k) { return MOTS[k]; }), 'dessins', 'un dessin sans mot');
-[4, 7].forEach(function (a) { M.activites[a].forEach(function (act) { dire(D.listes.pains.indexOf(act.pain) >= 0 && M.pains[act.pain], act.id, 'pain inconnu'); }); });
+[4, 7, 9].forEach(function (a) { M.activites[a].forEach(function (act) { dire(D.listes.pains.indexOf(act.pain) >= 0 && M.pains[act.pain], act.id, 'pain inconnu'); }); });
 console.log('  ' + Object.keys(MOTS).length + ' mots illustrés, dont ' + B.PETITS.length + ' pour les 4 ans');
 
 titre('La typographie');
 (function () {
   var textes = [];
-  (function fouille(x) { if (typeof x === 'string') textes.push(x); else if (x && typeof x === 'object') Object.keys(x).forEach(function (k) { fouille(x[k]); }); })([B, M.activites, M.pains]);
+  (function fouille(x) { if (typeof x === 'string') textes.push(x); else if (x && typeof x === 'object') Object.keys(x).forEach(function (k) { fouille(x[k]); }); })([B, M.activites, M.pains, M.grands]);
   textes.forEach(function (t) {
     dire(t.indexOf("'") < 0, t, 'apostrophe droite');
-    dire(!/\s$|^\s|  /.test(t), t, 'espace en trop');
+    dire(!/\s$|^\s|  /.test(t.replace(/^ de /, 'de ')), t, 'espace en trop');
   });
   // En français, on met une espace avant ; : ! ? — on le contrôle sur les phrases.
   textes.filter(function (t) { return / /.test(t); }).forEach(function (t) { dire(!/[^\s][;!?]/.test(t.replace(/___/g, 'x')) && !/[^\s]:/.test(t), t, 'espace manquante avant la ponctuation double'); });
 })();
 
-titre('Les listes des 7 ans');
+titre('Les listes de la série du milieu');
 [1, 2].forEach(function (n) {
   B.SONS_CACHES[n].forEach(function (it) {
     var t = MOTS[it[0]] && M.trou(MOTS[it[0]].m, it[1], it[2]);
@@ -91,6 +91,47 @@ titre('Le lexique : aucun mot inventé');
   console.log('  ' + LEXIQUE.size + ' mots dans le lexique');
 })();
 
+titre('La série difficile, recalculée à part');
+(function () {
+  var G = M.grands, N = [1, 2, 3], sans = function (t) { return t.replace(/\[|\]/g, ''); };
+  // qui fait l'action : 1 je, 2 tu, 3 il, 4 nous, 5 vous, 6 ils
+  function personne(p) {
+    var avant = p.split('___')[0].replace(/^.*, /, '').trim(), fin = avant.split(' ').pop().toLowerCase();
+    var i = ['je', 'tu', 'il', 'nous', 'vous', 'ils'].indexOf(fin); if (i >= 0) return i + 1;
+    if (fin === 'on' || / y$/.test(avant)) return 3;
+    return /(^| )(les|mes|des|ces) /i.test(' ' + avant) ? 6 : 3;
+  }
+  var FINS = { 1: [/rai$/, /ras$/, /ra$/, /rons$/, /rez$/, /ront$/], 2: [/ais$/, /ais$/, /ait$/, /ions$/, /iez$/, /aient$/], 3: [/^$/, /^$/, /(a|it|ut|int)$/, /^$/, /^$/, /(èrent|irent|urent|inrent)$/] };
+  N.forEach(function (n) {
+    G.VERBES[n].forEach(function (v) {
+      var f = FINS[n][personne(v[0]) - 1]; dire(f.test(v[1]), v[0], v[1] + ' ne va pas avec le sujet');
+      v[2].forEach(function (x) { dire(!f.test(x), v[0], 'le piège ' + x + ' irait aussi'); });
+    });
+    // chaque adjectif ou participe : son genre et son nombre, relus à la main dans l'ordre des phrases
+    var ATTENDU = { 1: 'fs fp fp mp fs fp mp fs fp fs', 2: 'fp fs fp ms mp fs fp mp fs mp', 3: 'ms fp ms fp ms ms fs ms fp ms' }[n].split(' ');
+    G.ACCORDS[n].forEach(function (a, i) {
+      var pl = /[sx]$/.test(a[1]) && a[1] !== 'appris', fem = /(e|es)$/.test(a[1]), w = ATTENDU[i];
+      dire(pl === (w[1] === 'p'), a[0], a[1] + ' : nombre'); dire(fem === (w[0] === 'f') , a[0], a[1] + ' : genre');
+      if (n === 3) dire(/ (ont|a) ___/.test(a[0]) === /avoir/.test(a[3]), a[0], 'mauvaise règle');
+      if (n === 3 && /avoir/.test(a[3])) dire(w === 'ms', a[0], 'pas d’accord avec avoir');
+    });
+    G.HOMO[n].forEach(function (h) { [h[1]].concat(h[2]).forEach(function (x) { dire(!!G.H[x], h[0], 'pas d’explication pour ' + x); }); });
+    G.ANALYSE[n].forEach(function (a) { dire(/\[.+\]/.test(a[0]) && a[2].indexOf(a[1]) >= 0 && !!G.NATURES[a[1]], a[0], 'mot en couleur ou réponse'); });
+    G.LETTRES[n].forEach(function (l) {
+      var c = l[2].charAt(0); vrais(l[0] + l[1] + l[2], 'lettres pièges'); vrais(l[4], 'règle');
+      if (n === 1 && l[1] + c !== 'nb') dire((l[1] === 'm') === /[mbp]/.test(c), l[0], 'm devant m, b, p');
+      if (n === 2 && /^s/.test(l[1])) dire(/[aeiouyé]$/.test(l[0]) && /^[aeiouy]/.test(l[2]), l[0], 's entre deux voyelles');
+      if (n === 3) { var ami = /« (.+) »/.exec(l[4])[1], tronc = l[0].split(/[ ’]/).pop(); dire(ami.slice(0, 2) === tronc.slice(0, 2) && ami.slice(2).indexOf(l[1]) >= 0, l[0], ami + ' ne fait pas entendre ' + l[1]); }
+    });
+    G.MOTS[n].forEach(function (d) { dire(d[1].join('') === d[0], d[0], 'syllabes : ' + d[1].join('-')); dire(d[1].length >= 4 && d[1].length <= 6, d[0], 'de 4 à 6 syllabes'); vrais(d[0], 'grand mot'); vrais(d[2], 'grand mot'); });
+    ['VERBES', 'ACCORDS', 'HOMO', 'SENS', 'ANALYSE'].forEach(function (k) {
+      dire(G[k][n].length >= 9, k + ' ' + n, 'pas assez de questions'); dire(unique(G[k][n].map(function (x) { return x[0]; })), k + ' ' + n, 'question en double');
+      G[k][n].forEach(function (x) { [sans(x[0]).replace(/[()]/g, ''), x[1]].concat(x[2], x[3] || []).forEach(function (t) { vrais(t, k); }); });
+    });
+  });
+  Object.keys(G.H).forEach(function (k) { vrais(G.H[k], 'règle'); }); Object.keys(G.NATURES).forEach(function (k) { vrais(G.NATURES[k], 'règle'); });
+})();
+
 titre('Les séries (400 tirages par sac et par niveau)');
 var formes = {};   // tous les faux mots fabriqués par « le son caché », pour les relire à l'œil
 var CONTROLES = {
@@ -132,6 +173,12 @@ var CONTROLES = {
         formes[f] = 1;
       }
     }
+    if (q.forme === 'grand') {
+      if (q.choix.length < 2 || q.choix.length > 4) return 'nombre de choix';
+      if (q.genre === 'trou' && q.phrase.split('___').length !== 2) return 'il faut un seul trou';
+      if (!q.regle || q.choix.some(function (c) { return c !== q.bon && !(q.aides ? q.aides[c] : q.aide); })) return 'une erreur sans aide';
+      return '';
+    }
     if (q.forme === 'famille' && (q.choix.length !== 4 || q.famille.indexOf(q.bon) >= 0)) return 'famille';
     if (q.forme === 'genre' && q.mot && (MOTS[q.mot].g === 'm') !== (q.bon === 'un')) return 'genre';
     if (q.forme === 'pluriel' && q.choix.length !== 3) return 'pluriel';
@@ -152,7 +199,7 @@ var CONTROLES = {
     if (q.solution.join('') !== (q.forme === 'lettres' ? M.majuscules(q.texte) : q.texte)) return 'la solution ne fait pas le mot';
     if (unique(q.solution) && q.pieces.join('|') === q.solution.join('|')) return 'déjà dans l’ordre';
     if (reste.some(function (s) { return q.solution.indexOf(s) >= 0; })) return 'intrus identique à une pièce';
-    var attendu = { assemble: [0, 1, 0], syllabes: [0, 2, 1], anagramme: [0, 0, 0] }[id][niv - 1];
+    var attendu = { assemble: [0, 1, 0], syllabes: [0, 2, 1], anagramme: [0, 0, 0], grandsmots: [0, q.solution.length < 6 ? 1 : 0, q.solution.length < 6 ? 1 : 0] }[id][niv - 1];
     if (reste.length !== attendu) return 'nombre d’intrus : ' + reste.length;
     if (q.forme === 'lettres') {
       var tri = function (m) { return M.majuscules(m).split('').sort().join(''); };
@@ -165,7 +212,7 @@ var CONTROLES = {
     return '';
   }
 };
-[4, 7].forEach(function (age) {
+[4, 7, 9].forEach(function (age) {
   M.activites[age].forEach(function (act) {
     [1, 2, 3].forEach(function (niv) {
       var fautes = {}, vus = {}, n;
