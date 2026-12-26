@@ -5,6 +5,7 @@
 // Une mission est une suite d'étapes (donnees.js) : toucher, taper, suivre un trajet, choisir, piloter, faire tirer un muscle.
 import * as THREE from './lib/three-gltf.min.js';
 import { CIBLES, COUCHES, MISSIONS, IMAGES } from './donnees.js';
+import { M9, MESURES } from './donnees9.js';
 import { REPERES } from './modeles/reperes.js';
 
 const $ = id => document.getElementById(id);
@@ -240,7 +241,7 @@ async function demarre() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else reveil(); });
   window.addEventListener('pagehide', tais);
   const a = +Q.get('age');
-  if (a === 4 || a === 7) { etat.age = a; document.body.dataset.age = a; if (Q.has('m')) joue(borne(+Q.get('m') - 1, 0, MISSIONS[a].length - 1)); else plan(); }
+  if (SERIES.includes(a)) { serie(a); if (Q.has('m')) joue(borne(+Q.get('m') - 1, 0, MISSIONS[a].length - 1)); else plan(); }
   else accueil();
 }
 
@@ -413,7 +414,7 @@ function majBulles(dt, t, v) {
           etincelles(10, sm.position, .3, .16, [.5, .85, 1], 1.2);
           if (T.compte >= e.n) { T.actif = false; T.fin(); }
         } else {
-          it.q = -99; it.libre = true; it.m.visible = false; Son.oups(); aide(e.aideCo2); T.secousse = .5; etat.erreurs++;
+          it.q = -99; it.libre = true; it.m.visible = false; Son.oups(); aide(e.aideCo2); T.secousse = .5; faux();
         }
       }
       if (it.q < -3 && !it.libre) {
@@ -511,7 +512,7 @@ function cadreBras() {
   if (!B.g) return;
   B.g.rotation.x = -Math.PI / 2 + (innerWidth > innerHeight ? .55 : 1.15);
   const bb = new THREE.Box3(), ep = v3(REPERES.bras.epaule), ma = v3(REPERES.bras.main);
-  for (const a of [.22, 2.0]) { bb.expandByPoint(ep.clone().applyEuler(B.g.rotation)); bb.expandByPoint(ma.clone().applyEuler(new THREE.Euler(-a, 0, 0)).applyEuler(B.g.rotation)); }
+  for (const a of etat.age === 9 ? [.22, .75, 1.15, 2.0] : [.22, 2.0]) { bb.expandByPoint(ep.clone().applyEuler(B.g.rotation)); bb.expandByPoint(ma.clone().applyEuler(new THREE.Euler(-a, 0, 0)).applyEuler(B.g.rotation)); }
   bb.expandByPoint(new V3()); bb.expandByScalar(.085);
   VUES.bras.c = [0, (bb.min.y + bb.max.y) / 2, (bb.min.z + bb.max.z) / 2]; VUES.bras.w = bb.max.z - bb.min.z; VUES.bras.h = bb.max.y - bb.min.y;
   if (etat.monde === 'bras') cadre('bras');
@@ -609,7 +610,7 @@ maj.push((dt, t) => {
   // le cœur bat doucement
   if (N.coeur.visible) {
     pulsation.t += dt;
-    if (!calme && pulsation.t > 1) { pulsation.t = 0; pulsation.k = .55; }
+    if (!calme && !pulsation.regle && pulsation.t > 1) { pulsation.t = 0; pulsation.k = .55; }
     pulsation.k = Math.max(0, pulsation.k - dt * 2.6);
     const p = pulsation.k, s = 1 + .1 * (Math.sin(Math.min(1, (1 - p) * 2.2) * Math.PI) * p + .6 * Math.sin(borne((1 - p) * 2.2 - .9, 0, 1) * Math.PI) * p);
     N.coeur.scale.setScalar(s);
@@ -674,7 +675,8 @@ function branche() {
   $('redire').onclick = () => { if (dernierDit) dire(dernierDit, true); };
   $('versPlan').onclick = () => { Son.toc(); plan(); };
   $('changerAge').onclick = () => { Son.toc(); accueil(); };
-  document.querySelectorAll('.age').forEach(b => b.onclick = () => { Son.pret(); Son.toc(); etat.age = +b.dataset.age; document.body.dataset.age = etat.age; plan(); });
+  document.querySelectorAll('.age').forEach(b => b.onclick = () => { Son.pret(); Son.toc(); serie(serieDe(+b.dataset.age)); plan(); });
+  for (const [s, n] of [['.plusFacile', -1], ['.plusDifficile', 1]]) document.querySelectorAll(s).forEach(b => { b.onclick = () => { Son.toc(); serie(SERIES[borne(SERIES.indexOf(etat.age) + n, 0, 2)]); plan(); }; });
 }
 
 // ------------------------------------------------------------------ l'interface
@@ -684,6 +686,20 @@ let memoire = {};
 function sauve() { try { const s = JSON.parse(localStorage.getItem('voyage-corps') || '{}'); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; } catch (e) { return memoire; } }
 function faites(age) { const f = sauve()[age]; return Array.isArray(f) ? MISSIONS[age].map(m => m.id).filter(id => f.includes(id)) : []; }
 function note(age, id) { try { const s = sauve(), f = faites(age); if (!f.includes(id)) f.push(id); s[age] = f; memoire = s; localStorage.setItem('voyage-corps', JSON.stringify(s)); } catch (e) {} }
+
+// la série de l'enfant : deux portes, trois séries ; la seconde ouvre la difficile quand le niveau (joueurs.js) le permet ou que la série 7 est finie
+MISSIONS[9] = M9;
+const JR = window.Joueurs, SERIES = [4, 7, 9];
+const cran = () => { try { return (JR && JR.actif() && JR.difficulte()) || 0; } catch (e) { return 0; } };
+const serieDe = p => p === 7 && (cran() >= 8.8 || faites(7).length >= MISSIONS[7].length || (cran() >= 8.2 && faites(9).length)) ? 9 : p;
+const serie = a => { etat.age = a; document.body.dataset.age = document.body.dataset.serie = a; };
+let faute = false;            // un seul avis par étape : la première erreur, ou la réussite sans erreur ; jamais pour une mission déjà réussie
+function avis(juste) {
+  if (juste ? faute : faute || !(faute = true)) return;
+  if (etat.mission < 0 || faites(etat.age).includes(MISSIONS[etat.age][etat.mission].id)) return;
+  try { if (JR && JR.actif()) JR.resultat(juste); } catch (e) {}
+}
+function faux() { etat.erreurs++; avis(false); }
 
 function montre(nom) {
   etat.ecran = nom; document.body.dataset.ecran = nom;
@@ -810,7 +826,7 @@ function centreDe(id) {
 }
 function nomDe(id) { const c = CIBLES[id]; return etat.age === 4 && c.nom4 ? c.nom4 : c.nom; }
 function erreur(id, cible, e, n) {
-  etat.erreurs++; Son.oups();
+  faux(); Son.oups();
   const c = CIBLES[id], but = CIBLES[cible];
   for (const o of c.objs) { const x0 = o.userData.x0 === undefined ? (o.userData.x0 = o.position.x) : o.userData.x0; anime(.4, k => { o.position.x = x0 + Math.sin(k * Math.PI * 4) * .006 * (1 - k); }); }
   const txt = (e.aides && e.aides[id]) || (etat.age === 4 ? `Ça, ${c.nom4 ? 'c’est' : c.c} ${nomDe(id)}. ${but.ou4 || but.ou}` : `Ça, ${c.c} ${nomDe(id)} : ${c.role}. ${but.ou}`);
@@ -935,7 +951,7 @@ const ETAPES = {
         b.onclick = () => {
           Son.pret(); reveil();
           if (o.ok) { b.classList.add('oui'); c.querySelectorAll('.option').forEach(x => { x.onclick = null; }); fin(); }
-          else { etat.erreurs++; b.classList.remove('non'); void b.offsetWidth; b.classList.add('non'); Son.oups(); aide(o.aide); }
+          else { faux(); b.classList.remove('non'); void b.offsetWidth; b.classList.add('non'); Son.oups(); aide(o.aide); }
         };
         c.appendChild(b);
       });
@@ -944,6 +960,95 @@ const ETAPES = {
     Son.oui(); $('aide').hidden = true; consigne(e.oui);
     await attends(1.9);
     c.hidden = true; document.body.classList.remove('choix'); mesureZone();
+  },
+  // ---- la série difficile : mesurer, régler, enchaîner les causes
+  async compte(e) {
+    await lieu(e); pulsation.regle = true;
+    const n = MESURES.tirage(), c = panneau(); etat.bon = [n];
+    consigne(e.dis);
+    for (;;) {
+      await bouton(c, 'Départ');
+      c.innerHTML = '<p class="chrono"><b></b><i></i></p>'; mesureZone();
+      let k = 0;
+      await anime(e.duree, (_, q) => {                  // les n battements sont répartis entre 0,3 s et la fin
+        c.querySelector('b').textContent = Math.ceil(e.duree * (1 - q)) + ' s'; c.querySelector('i').style.transform = 'scaleX(' + (1 - q) + ')';
+        if (k < n && q * e.duree >= .3 + k * (e.duree - .6) / n) { k++; pulsation.t = 0; pulsation.k = 1.25; Son.coeur(); etincelles(6, centreDe('coeur'), .02, .025, [1, .5, .55]); }
+      }, t => t, true);
+      consigne(e.combien);
+      const v = await curseur(c, { nom: 'Battements', unite: '', min: 5, max: 40, pas: 1, val: 10, bouton: 'Vérifier' });
+      if (Math.abs(v - n) <= 1) break;
+      faux(); Son.oups(); c.innerHTML = ''; aide(v < n ? e.moins : e.plus);
+    }
+    pulsation.regle = false; ferme(); Son.oui(); $('aide').hidden = true; avis(true); faute = false;
+    await attends(.3);
+    await ETAPES.choix({ ...e, ...MESURES.minute(n) });
+  },
+  async regle(e) {
+    await lieu(e); etat.bon = e.bon;
+    let t = 0, v = e.val; const jeton = etat.jeton, vivant = () => jeton === etat.jeton && !$('choix').hidden;
+    if (e.effet === 'bat' || e.effet === 'gonfle') {     // le cœur, les poumons suivent le curseur
+      pulsation.regle = e.effet === 'bat';
+      const suit = dt => {
+        if (!vivant()) { maj.splice(maj.indexOf(suit), 1); pulsation.regle = false; etat3.souffle = 0; return; }
+        t += dt * v / 60; if (calme) return;
+        if (e.effet === 'gonfle') etat3.souffle = .5 - .5 * Math.cos(t * 2 * Math.PI); else if (t >= 1) { t %= 1; pulsation.t = 0; pulsation.k = 1; Son.coeur(); }
+      };
+      maj.push(suit);
+    }
+    if (e.effet === 'levier') { charge2(); B.but = .75; }
+    const c = panneau(); consigne(e.dis);
+    for (;;) {
+      v = await curseur(c, { ...e, val: v }, x => { v = x; });
+      const d = e.juge(v);
+      if (e.effet === 'levier') { Son.muscle(); B.but = d < 0 ? .22 : d ? 2.0 : 1.15; reveil(900); }
+      if (!d) break;
+      faux(); Son.oups(); aide((d < 0 ? e.moins : e.plus)(v));
+      if (e.effet === 'levier') { await attends(1.6); B.but = .75; }
+    }
+    Son.oui(); $('aide').hidden = true; consigne(e.oui); c.innerHTML = '';
+    if (e.effet === 'repas') { const ch = chemins.digestion, a = REPERES.digestion_arrets, s0 = ch.L[a.estomac], s1 = ch.L[a.gros] || ch.long; OBJ.bouchee.visible = true; await anime(3.2, k => surChemin(ch, s0 + (s1 - s0) * k, OBJ.bouchee.position), doux, true); OBJ.bouchee.visible = false; }
+    await attends(2.6); ferme();
+    if (e.effet === 'levier') { B.poids.visible = false; B.but = .25; }
+  },
+  async ordre(e) {
+    await lieu(e);
+    const c = panneau('cartes'), n = e.cartes.length; let k = 0;
+    consigne(e.q); compteur(0, n);
+    const rang = e.cartes.map((_, i) => i); do rang.sort(() => Math.random() - .5); while (rang.every((r, i) => r === i));
+    await new Promise(fin => {
+      for (const i of rang) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'option carte'; b.dataset.rang = i; b.innerHTML = '<i></i><span></span>'; b.lastChild.textContent = typo(e.cartes[i].t);
+        b.onclick = () => {
+          reveil(); if (i < k) return;
+          if (i !== k) { faux(); Son.oups(); b.classList.remove('non'); void b.offsetWidth; b.classList.add('non'); aide(e.cartes[k].aide); return; }
+          k++; Son.toc(); b.classList.remove('non'); b.classList.add('oui'); b.firstChild.textContent = k; $('aide').hidden = true; compteur(k, n); eteins();
+          const o = e.cartes[i].brille; if (o && etat.monde === 'corps') { indice(o); etincelles(14, centreDe(o), .03, .03); }
+          if (k === n) fin();
+        };
+        c.appendChild(b);
+      }
+      mesureZone();
+    });
+    await attends(.9); Son.oui(); consigne(e.oui); await attends(3); eteins(); compteur(0, 0); ferme();
+  },
+  async reaction(e) {
+    await lieu(e); const c = panneau(), temps = [];
+    consigne(e.dis); compteur(0, e.essais);
+    c.innerHTML = '<button type="button" id="feu" aria-label="Le rond à toucher quand il devient vert"></button>';
+    const f = $('feu'); mesureZone();
+    await bouton(c, 'Départ', f);
+    while (temps.length < e.essais) {
+      f.className = 'attend'; f.textContent = 'Attends…';
+      const jeton = etat.jeton, ms = await new Promise(fin => {
+        let t0 = 0; const h = setTimeout(() => { if (jeton !== etat.jeton) return; f.className = 'vert'; f.textContent = 'Touche !'; t0 = performance.now(); }, 1200 + Math.random() * 1800);
+        f.onpointerdown = () => { clearTimeout(h); f.onpointerdown = null; fin(t0 ? performance.now() - t0 : 0); };
+      });
+      if (!ms) { Son.oups(); aide(e.tot); f.className = ''; f.textContent = 'Trop tôt'; await attends(1.4); continue; }
+      const s = Math.max(1, Math.round(ms / 10)); if (s > 300) { f.className = ''; f.textContent = 'On recommence'; await attends(1.2); continue; }      // distrait plus de trois secondes : l'essai ne compte pas
+      temps.push(s); Son.toc(); $('aide').hidden = true; etat3.idee = 1; compteur(temps.length, e.essais);
+      f.className = ''; f.textContent = String(s / 100).replace('.', ',') + ' s'; await attends(1.3);
+    }
+    ferme(); compteur(0, 0); await ETAPES.choix({ ...e, ...MESURES.moyenne(temps) });
   },
   async bras(e) {
     await versMonde('bras', 'bras'); eteins(); etat.erreurs = 0; B.but = .25;
@@ -957,7 +1062,7 @@ const ETAPES = {
         geste.touche = (x, y) => {
           const t = piqueBras(x, y); if (!t) return aCote(st.cible, ++vide);
           if (t === st.cible) { geste.touche = null; fin(); return; }
-          etat.erreurs++; Son.oups(); n++;
+          faux(); Son.oups(); n++;
           aide(etat.age === 4 ? 'Ça, c’est l’autre muscle. Touche celui qui brille !' : `Ça, c’est ${CIBLES[t].nom} : ${CIBLES[t].role}. ${CIBLES[st.cible].ou}`);
           if (n >= 2 || etat.age === 4) indice(st.cible);
         };
@@ -1019,7 +1124,7 @@ function prepareTunnel(e) {
         if (d < dmin) { dmin = d; mieux = o; }
       }
       if (!mieux) return void Son.toc();
-      if (mieux.type === 'rouge') { etat.erreurs++; Son.oups(); mieux.secoue = .5; aide(e.aideRouge); return; }
+      if (mieux.type === 'rouge') { faux(); Son.oups(); mieux.secoue = .5; aide(e.aideRouge); return; }
       mieux.mange = true; T.pb.copy(mieux.m.position); T.miam = .6; Son.gloup(); T.compte++; compteur(T.compte, e.n);
       etincelles(12, mieux.m.position, .3, .14, [.9, .85, 1], 1);
       if (T.compte >= e.n) { T.actif = false; const f = T.fin; attends(.5).then(f); }
@@ -1027,6 +1132,35 @@ function prepareTunnel(e) {
   }
 }
 // un message file de l'organe des sens jusqu'au cerveau
+// les panneaux de la série difficile, posés en bas de l'écran à la place des choix
+async function lieu(e) {
+  if (e.monde === 'bras') { cadreBras(); await versMonde('bras', 'bras'); eteins(); etat.erreurs = 0; }
+  else if (e.monde === 'tunnel') { if (etat.monde !== 'tunnel') await fondu(() => { poseMonde('tunnel'); mesureZone(); cadre('tunnel', 0, true); prepareTunnel({ mode: 'microbes' }); geste.touche = null; for (const l of T.leurres) l.m.visible = false; }); etat.erreurs = 0; }
+  else { await versMonde('corps', vueDe(e), e.az); prepare(e); placeSM(); }
+  etat.attendu = null;
+}
+function panneau(classe = '') { const c = $('choix'); c.innerHTML = ''; c.className = 'panneau ' + classe; c.hidden = false; document.body.classList.add('choix'); return c; }
+function ferme() { const c = $('choix'); c.hidden = true; c.className = ''; c.innerHTML = ''; document.body.classList.remove('choix'); mesureZone(); }
+// attend un toucher : sur un nouveau bouton, ou sur celui qu'on donne
+function bouton(c, texte, b) {
+  if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'gros'; b.id = 'valide'; c.innerHTML = ''; c.appendChild(b); mesureZone(); }
+  b.textContent = texte; return new Promise(fin => { b.onclick = () => { b.onclick = null; Son.pret(); reveil(); fin(); }; });
+}
+function curseur(c, o, suit = () => {}) {
+  c.innerHTML = `<div class="curseur"><label for="reglage">${typo(o.nom)}</label><output for="reglage"></output><button type="button" class="cran" id="moins" aria-label="Un peu moins">−</button><input type="range" id="reglage" min="${o.min}" max="${o.max}" step="${o.pas}" value="${o.val}"><button type="button" class="cran" id="plus" aria-label="Un peu plus">+</button></div><button type="button" class="gros" id="valide">${o.bouton}</button>`;
+  const r = $('reglage'), m = () => { c.querySelector('output').textContent = r.value + o.unite.replace(' ', '\u00a0'); suit(+r.value); };
+  r.oninput = () => { $('aide').hidden = true; m(); }; m();
+  for (const [id, s] of [['moins', -1], ['plus', 1]]) $(id).onclick = () => { Son.toc(); r.value = +r.value + s * o.pas; r.oninput(); };
+  mesureZone();
+  return new Promise(fin => { $('valide').onclick = () => { reveil(); fin(+r.value); }; });
+}
+function charge2() {                       // le poids dans la main
+  if (!B.poids) {
+    B.poids = new THREE.Mesh(new THREE.CylinderGeometry(.028, .034, .05, 24), new THREE.MeshStandardMaterial({ color: 0xffb52e, roughness: .4, metalness: .3 }));
+    B.pivot.add(B.poids); B.poids.position.copy(v3(REPERES.bras.main));
+  }
+  B.poids.visible = true;
+}
 async function signal(id) {
   const d = centreDe(id), a = CIBLES.cerveau.centre;
   N.cerveau.visible = true;
@@ -1045,13 +1179,14 @@ function nettoie() {
   etat.jeton++; anims = []; geste.bas = geste.bouge = geste.touche = null; etat.attendu = null; T.actif = false; T.fin = null;
   eteins(); clearTimeout(aide.t); tais();
   $('aide').hidden = true; $('choix').hidden = true; $('fait').hidden = true; document.body.classList.remove('choix');
-  $('voile').classList.remove('vu');
+  $('voile').classList.remove('vu'); $('choix').className = ''; $('choix').innerHTML = ''; faute = false; pulsation.regle = false; if (B.poids) B.poids.visible = false;
   etat3.souffle = 0; etat3.idee = 0; smSuit = null; B.but = .25;
   if (OBJ.bouchee) OBJ.bouchee.visible = OBJ.air.visible = false;
   mat.peau.uniforms.uPlein.value = mat.cheveux.uniforms.uPlein.value = 0; mat.peau.depthWrite = mat.cheveux.depthWrite = false;
 }
 function accueil() {
   nettoie(); etat.age = 0; montre('accueil');
+  document.querySelector('.age[data-age="7"] span').textContent = serieDe(7) === 9 ? 'Mesures, causes et conséquences' : 'Sang, air, digestion, os, sens, défenses';
   poseMonde('corps'); couches({ montre: ['organes'] });
   mesureZone(); cadre('accueil', .35, true); vue.auto = 0;
   smRepos = 1.1; smBut.set(innerWidth > innerHeight ? -.27 : -.15, innerWidth > innerHeight ? .93 : 1.06, .2); smPos.copy(smBut);
@@ -1073,6 +1208,7 @@ function plan() {
     b.onclick = () => { Son.pret(); Son.toc(); joue(i); };
     boite.appendChild(b);
   });
+  document.querySelectorAll('.plusFacile').forEach(b => { b.hidden = etat.age === 4; }); document.querySelectorAll('.plusDifficile').forEach(b => { b.hidden = etat.age === 9; });
   if (etat.monde !== 'corps') poseMonde('corps');
   couches({ montre: ['organes'] }); cadre('corps', 0, true);
   dernierDit = suivante < 0 ? 'Tout le voyage est fait, bravo ! Choisis une mission pour rejouer.' : 'Touche la mission qui bouge.'; dire(dernierDit);
@@ -1086,8 +1222,9 @@ async function joue(i) {
   let erreurs = 0;
   for (let k = 0; k < M.etapes.length; k++) {
     const e = M.etapes[k];
-    etat.etape = k; etat.type = e.t; pips(k, M.etapes.length);
+    etat.etape = k; etat.type = e.t; pips(k, M.etapes.length); faute = false;
     await ETAPES[e.t](e);
+    if (!['tape', 'tunnel'].includes(e.t)) avis(true);
     erreurs += etat.erreurs;
     pips(k + 1, M.etapes.length);
   }
@@ -1099,7 +1236,7 @@ async function joue(i) {
   $('faitTxt').textContent = typo(M.fait); dernierDit = M.fait;
   note(etat.age, M.id);
   let adresse = '';
-  try { if (window.Paquet) adresse = window.Paquet.donner(String(etat.age), 'corps3d-' + etat.age + '-' + M.id) || ''; } catch (x) {}
+  try { if (window.Paquet) adresse = window.Paquet.donner(etat.age === 4 ? '4' : '7', 'corps3d-' + etat.age + '-' + M.id) || ''; } catch (x) {}
   const p = $('paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
   $('fait').hidden = false; Son.bravo(); dire('Mission réussie ! ' + M.fait + (adresse ? ' Tu gagnes un paquet de cartes !' : '') + ' Touche le bouton pour continuer le voyage.');
   mesureZone(); cadre('haut');

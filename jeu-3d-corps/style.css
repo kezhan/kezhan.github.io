@@ -80,6 +80,11 @@ h2 { font-size: clamp(1.6em, 5.4vmin, 2.8em); font-weight: 800; line-height: 1; 
 .mission:disabled b { opacity: .7; }
 .mission:not(:disabled):active { transform: translateY(.2em); }
 
+.rang { display: flex; gap: .4em 1em; align-items: center; justify-content: center; flex-wrap: wrap; }
+.palier { display: inline-flex; align-items: center; gap: .4em; min-height: max(2.6em, 46px); padding: .2em 1.1em; border-radius: 1.6em; background: var(--papier); color: var(--encre); font-weight: 800; font-size: 1.1em; box-shadow: 0 .2em 0 #c9c3e0; }
+.palier svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+body[data-age="9"] #missions { grid-template-columns: repeat(3, 1fr); max-width: 40em; }
+
 /* pendant une mission */
 #jeu { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
 #jeu > * { pointer-events: auto; }
@@ -100,6 +105,22 @@ body[data-age="4"] #texte { font-size: 1.45em; }
 .option.oui { background: #cfeccf; box-shadow: 0 .28em 0 #8fbf8f; animation: oui .5s; }
 @keyframes non { 25% { transform: translateX(-.35em); } 75% { transform: translateX(.35em); } }
 @keyframes oui { 50% { transform: scale(1.1); } }
+/* la série difficile : curseur, chronomètre, cartes à enchaîner, rond du temps de réaction */
+#choix.panneau { align-items: center; }
+.curseur { display: flex; align-items: center; gap: .7em; background: var(--papier); border-radius: 1.6em; padding: .5em 1em; box-shadow: 0 .28em 0 #c9c3e0, 0 .6em 1.2em rgba(0, 0, 0, .3); font-weight: 800; font-size: 1.15em; line-height: 1.1; }
+.curseur output { min-width: 5.4em; text-align: center; color: #c8402f; white-space: nowrap; }
+.curseur input { width: min(30vw, 17em); height: 46px; accent-color: var(--corail); touch-action: none; }
+.cran { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--soleil); font-size: 1.3em; line-height: 1; font-weight: 800; box-shadow: 0 .14em 0 #c48f12; }
+.cran:active { transform: translateY(.1em); box-shadow: none; }
+.chrono { display: flex; flex-direction: column; align-items: center; gap: .2em; width: min(80vw, 24em); background: var(--papier); border-radius: 1.4em; padding: .4em 1.2em .8em; }
+.chrono b { font-size: 2em; line-height: 1.1; } .chrono i { width: 100%; height: .6em; border-radius: 1em; background: var(--corail); transform-origin: left; }
+#choix.cartes { display: grid; grid-template-columns: repeat(4, minmax(0, 13em)); align-items: stretch; }
+.carte { min-width: 0; font-size: 1.1em; gap: .5em; padding: .5em .7em; justify-content: flex-start; text-align: left; }
+.carte.non { opacity: 1; }
+.carte i { flex: none; display: flex; align-items: center; justify-content: center; width: 1.7em; height: 1.7em; border-radius: 50%; border: .14em dashed #a9a3c8; font-style: normal; }
+.carte.oui i { background: var(--menthe); border: 0; color: #fff; }
+#feu { width: max(8em, 120px); height: max(8em, 120px); border-radius: 50%; background: var(--papier); font-size: 1.3em; font-weight: 800; box-shadow: 0 .25em 0 #c9c3e0, 0 .6em 1.2em rgba(0, 0, 0, .3); touch-action: none; }
+#feu.attend { background: #d9574a; color: #fff; box-shadow: 0 .25em 0 #96342b; } #feu.vert { background: #2f9e6e; color: #fff; box-shadow: 0 .25em 0 #1d6b49; }
 #fait { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(var(--bas) + .9em); width: min(94vw, 34em); background: var(--papier); border-radius: 1.6em; padding: 1.5em 1.2em 1em; text-align: center;
   box-shadow: 0 .3em 0 rgba(10, 14, 50, .35), 0 .8em 2em rgba(0, 0, 0, .35); animation: arrive .4s; }
 #fait .etoile { position: absolute; top: -.62em; left: 50%; transform: translateX(-50%); font-size: 3.2em; line-height: 1; color: var(--soleil); text-shadow: 0 .05em 0 #a8780a; }
@@ -117,7 +138,16 @@ body[data-age="4"] #texte { font-size: 1.45em; }
   #texte { font-size: 1.15em; }
   body[data-age="4"] #texte { font-size: 1.3em; }
 }
+@media (max-aspect-ratio: 1/1) {
+  #choix.cartes { grid-template-columns: repeat(2, minmax(0, 17em)); }
+  .curseur { flex-wrap: wrap; justify-content: center; gap: .1em .7em; width: min(94vw, 26em); }
+  .curseur label { flex: 1 1 46%; text-align: left; } .curseur input { flex: 1; min-width: 8em; }
+  .curseur output { flex: 1 1 46%; text-align: right; margin-left: -1em; }
+}
 @media (max-height: 520px) {
+  #choix.cartes { gap: .5em; bottom: calc(var(--bas) + .5em); } .carte { font-size: 1em; }
+  #feu { width: 100px; height: 100px; font-size: 1.15em; }
+  body[data-age="9"] #missions { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: none; }
   #accueil { padding-top: 4em; }
   .age { min-height: 4.6em; }
   .sur { display: none; }

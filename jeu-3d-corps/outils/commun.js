@@ -42,6 +42,24 @@ async function ou(p, id) {
   return null;
 }
 
+// la série difficile : curseurs, cartes à enchaîner, chronomètre, rond du temps de réaction (gestes d'un doigt, rien n'est forcé)
+async function panneau(p, faux, aides, dit) {
+  const tape = async sel => { const b = await p.locator(sel).first().boundingBox().catch(() => null); if (b) await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); await p.waitForTimeout(90); };
+  const o = await p.evaluate(() => ({ curseur: !!document.getElementById('reglage'), feu: (document.getElementById('feu') || {}).className, cartes: document.querySelectorAll('.carte').length, bon: __jeu.etat.bon, n: document.querySelectorAll('.carte.oui').length, bouton: !!document.getElementById('valide') }));
+  if (o.curseur) {
+    const lit = () => p.evaluate(() => +(document.getElementById('reglage') || {}).value);
+    if (faux) { await tape('#valide'); const a = await aide(p); aides.push(a); if (!a) dit('✗ mauvais réglage sans aide'); await p.waitForFunction(() => document.getElementById('valide'), null, { timeout: 60000 }); if (!await p.locator('#reglage').count()) return; }
+    for (let i = 0; i < 40; i++) { const v = await lit(); if (!(v < o.bon[0] || v > o.bon[0])) break; await tape(v < o.bon[0] ? '#plus' : '#moins'); }
+    if (await lit() !== o.bon[0]) dit('✗ les boutons − et + ne mènent pas à ' + o.bon[0]);
+    await tape('#valide');
+  } else if (o.cartes) {
+    if (o.n >= o.cartes) return;
+    if (faux) { await tape(`.carte[data-rang="${o.cartes - 1}"]`); const a = await aide(p); aides.push(a); if (!a) dit('✗ mauvaise carte sans aide'); }
+    await tape(`.carte[data-rang="${o.n}"]`); if (await p.locator('.carte').count() && await p.locator('.carte.oui').count() !== o.n + 1) dit('✗ carte juste refusée : ' + o.n);
+  } else if (o.feu !== undefined) { if (faux) { await tape('#feu'); await p.waitForTimeout(150); await tape('#feu'); aides.push(await aide(p)); } else if (o.feu === 'vert' || !o.feu) await tape('#feu'); }
+  else if (o.bouton) await tape('#valide');
+}
+
 // joue la mission ouverte jusqu'au « À retenir » ; rend { ok, erreurs vues, journal }
 async function jouer(p, { faux = true, dit = () => {}, surEtape = null, limite = 240000 } = {}) {
   const t0 = Date.now(), aides = []; let cle = '', fait = new Set(), doigt = false;
@@ -51,7 +69,8 @@ async function jouer(p, { faux = true, dit = () => {}, surEtape = null, limite =
     if (s.fait) { await lache(); return { ok: true, aides, fait: await p.evaluate(() => document.getElementById('faitTxt').textContent.replace(/\u00a0/g, ' ')) }; }
     const k = s.etape + s.txt;
     if (k !== cle && (s.att || s.choix)) { cle = k; if (surEtape) await surEtape(s, p); }
-    if (s.type === 'choix' && s.choix) {
+    if (s.choix && await p.locator('#choix.panneau').count()) { await panneau(p, faux && !fait.has(k) && (fait.add(k), true), aides, dit); await p.waitForTimeout(150); continue; }
+    if (s.choix && await p.locator('#choix .option').count()) {
       if (faux && !fait.has(k)) { fait.add(k); const n = p.locator('#choix:not(:has(.oui)) .option:not([data-ok])').first(); if (await n.count()) { await n.tap(); await p.waitForTimeout(100); const a = await aide(p); aides.push(a); if (!a) dit('✗ mauvaise réponse sans aide : ' + s.txt); } }
       const b = p.locator('.option[data-ok]:not(.oui)'); if (await b.count()) await b.tap().catch(() => {});
       await p.waitForTimeout(250);

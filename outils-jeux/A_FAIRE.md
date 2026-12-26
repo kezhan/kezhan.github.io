@@ -42,7 +42,7 @@ Trois créatures menées jusqu'au bout d'abord (Léiwchen, Bärli, Plumix), vues
 Le plan de la semaine (mis au propre le 26 décembre, à la demande de l'auteur). On suit l'ordre ; une ligne = un résultat visible, publié et vérifié.
 Une série difficile, c'est : 8 à 11 missions pour les 9-12 ans, un niveau qui suit l'enfant, un escalier « Plus facile / Plus difficile », et un vérificateur qui refait les comptes. Modèles à copier : `jeu-internet/grands.js` (jeu à données), `jeu-route/grands.js` (jeu à scènes).
 
-Séries difficiles déjà faites : horloge, grammaire, hasard, lecture, solfège, échecs, formes, carte au trésor, engrenages, planètes, circuits, ponts, lumière, matière, météo, microscope, santé, cuisine, métiers, potager, corps humain, aéroport, métro, moulin à mots, ferme, poste, route, internet, histoires, pixel, gardiens, forêt, olympiades, maison, émotions, pompiers, rythmes, mélodies, studio, couleurs, artistes, dessin, ludothèque, cubes, globe, fusée.
+Séries difficiles déjà faites : horloge, grammaire, hasard, lecture, solfège, échecs, formes, carte au trésor, engrenages, planètes, circuits, ponts, lumière, matière, météo, microscope, santé, cuisine, métiers, potager, corps humain, aéroport, métro, moulin à mots, ferme, poste, route, internet, histoires, pixel, gardiens, forêt, olympiades, maison, émotions, pompiers, rythmes, mélodies, studio, couleurs, artistes, dessin, ludothèque, cubes, globe, fusée, corps.
 
 ### A. Les jeux où l'on apprend le plus (séries difficiles)
 - [x] 26 décembre : Histoires : textes plus longs, ce qui n'est pas dit, l'ordre des causes, le sens d'un mot par la phrase
@@ -68,7 +68,7 @@ Séries difficiles déjà faites : horloge, grammaire, hasard, lecture, solfège
 - [x] Cubes : plans à chiffres, volumes, dés à plier, cube peint, maisons avec le moins ou le plus de cubes
 - [x] Globe : fuseaux horaires et coordonnées
 - [x] Fusée : gravité et orbites
-- [ ] Corps : mesures et enchaînements de causes
+- [x] Corps : mesures et enchaînements de causes
 - [ ] Volcan : mesures et enchaînements de causes
 - [ ] Océan : mesures et enchaînements de causes
 - [ ] Dinos : mesures et frises du temps

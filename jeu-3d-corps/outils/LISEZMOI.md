@@ -46,11 +46,33 @@ L'export range les couleurs et les normales sur 4 octets (`allege` dans `corpsli
 
 `jouer.js` vérifie aussi que chaque cible répond sur au moins 44 px et chaque bouton aussi. `RACINE=dossier` essaie une autre version.
 
+## La série difficile (mesures, enchaînements de causes)
+
+`donnees9.js` : ses six missions et ses calculs. Elle s'ouvre par la seconde porte quand le niveau du joueur (`../joueurs/joueurs.js`) le permet, ou quand la
+série 7 est finie ; « Plus facile » et « Plus difficile » sont sur la carte. Étapes ajoutées dans `jeu.js` : `compte` (pouls sur 15 s), `regle` (curseur), `ordre`
+(cartes à enchaîner), `reaction` (vrai chronomètre ; la moyenne est demandée ensuite).
+
+    node verifier.js                          # sans navigateur : recalcule les réponses, relit les aides
+    node outils/jouer.js 9 390 844            # les six missions au doigt, une erreur exprès par étape
+    node outils-jeux/ages.js jeu-3d-corps     # depuis la racine : la série ouverte à chaque âge
+
+| Dit dans le jeu | Vérification, simplification |
+|---|---|
+| Cœur d'un enfant au repos : 60 à 100 battements par minute | Fourchette courante à l'âge scolaire ; les plus jeunes sont un peu au-dessus. |
+| 12 L de sang par minute à l'effort, 80 mL par battement | Ordres de grandeur d'un grand enfant qui court ; 12 000 ÷ 80 = 150. |
+| Le gaz carbonique prévient le cerveau | Vrai et important ; les muscles en mouvement et l'anticipation accélèrent aussi le cœur. |
+| 8 L d'air par minute, un demi-litre par respiration | Adulte au repos. Air inspiré : 21 % d'oxygène ; rejeté : environ 16 %. |
+| 10 s, 3 h, 5 h, plus d'un jour | Moyennes : le trajet varie beaucoup selon les repas et les personnes. Grêle 6 m, gros intestin 1,5 m (adulte). |
+| Biceps à 5 cm du coude, main à 30 cm | 2 × 30 = 12 × 5. Le poids de l'avant-bras est oublié, et la phrase le dit. |
+| Réagir à ce qu'on voit : un quart de seconde ; nerfs à 50 m/s | Ordres de grandeur ; l'écran et le tactile ajoutent quelques centièmes. |
+| Une bactérie se divise toutes les 20 minutes | Cas rapide, dans de bonnes conditions (*E. coli*). |
+| Un antibiotique ne fait rien à un virus | Exact. |
+
 ## Paramètres d'essai dans l'adresse
 
 | Paramètre | Effet |
 |---|---|
-| `?age=4` ou `?age=7` | saute l'accueil, ouvre la carte du voyage |
+| `?age=4`, `?age=7` ou `?age=9` | saute l'accueil, ouvre la carte du voyage |
 | `?age=7&m=3` | va droit à la mission 3 de cet âge |
 | `?tout` | ouvre toutes les missions sur la carte |
 | `?sansgl=1` | montre le message « pas de WebGL » |

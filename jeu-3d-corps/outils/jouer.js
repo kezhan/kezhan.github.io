@@ -1,4 +1,4 @@
-// Joue vraiment chaque mission des deux âges, avec une erreur exprès à chaque étape. Aucune erreur de console tolérée.
+// Joue vraiment chaque mission des trois séries, avec une erreur exprès à chaque étape. Aucune erreur de console tolérée.
 //   node outils/jouer.js                  # les deux âges, 1180x820
 //   node outils/jouer.js 7 390 844        # un âge, une taille
 //   CAPTURES=dossier  CALME=1  SANS_PAQUET=1  DEBUT=3 FIN=5
@@ -6,7 +6,7 @@ const { serveur, navigateur, page, pret, vite, jouer, ou } = require('./commun.j
 const fs = require('fs'), path = require('path');
 let boutons;
 (async () => {
-  const ages = process.argv[2] ? [+process.argv[2]] : [4, 7], W = +(process.argv[3] || 1180), H = +(process.argv[4] || 820);
+  const ages = process.argv[2] ? [+process.argv[2]] : [4, 7, 9], W = +(process.argv[3] || 1180), H = +(process.argv[4] || 820);
   const cap = process.env.CAPTURES, D = +(process.env.DEBUT || 1), F = +(process.env.FIN || 99), soucis = [];
   if (cap) fs.mkdirSync(cap, { recursive: true });
   const s = await serveur(), nav = await navigateur();
@@ -15,7 +15,7 @@ let boutons;
   let mini = [999, ''], bouton = [999, ''];
   for (const age of ages) {
     console.log(`=== ${age} ans, ${W}×${H} ===`);
-    const n = age === 4 ? 8 : 9;
+    const n = { 4: 8, 7: 9, 9: 6 }[age];
     for (let m = D; m <= Math.min(F, n); m++) {
       const t = Date.now();
       await p.goto(s.base + `?age=${age}&m=${m}&q=3`); await pret(p); await vite(p, 5);
