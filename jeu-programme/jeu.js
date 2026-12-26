@@ -27,6 +27,20 @@
   function plusTard(f, ms) { minuteries.push(setTimeout(f, PRESSE ? Math.min(ms, 30) : ms)); }
   function arreter() { minuteries.forEach(clearTimeout); minuteries = []; taire(); }
 
+  /* ---------- les essais en vrai : un parent dit oui dans son espace, et les points arrivent (joueurs/missions.js) ---------- */
+  var M = window.Missions;
+  function essai(l) { var j = joueur(), m = j && M ? M.une(j.id, 'ecole/' + l.cle) : null; return m ? { attend: m.attend, fois: m.fois } : { attend: false, fois: 0 }; }
+  function peindreEssai(z, l) {
+    var j = joueur(), e = essai(l); z.innerHTML = '';
+    if (!j || !M) { z.innerHTML = '<p class="petit">Choisis ton personnage pour gagner des points avec tes essais.</p>'; return; }
+    if (e.attend) { z.innerHTML = '<p class="petit">Montre ton essai à un grand : c’est lui qui dit oui, et tes points arrivent.</p><a class="btn clair" href="../joueurs/parents.html">Je suis un grand</a>'; return; }
+    if (e.fois) z.innerHTML = '<p class="petit">Déjà réussi en vrai ✓ Tu peux recommencer.</p>';
+    var b = bouton('Je l’ai essayé !', '', function () {
+      z.innerHTML = '<p class="petit">Alors, avant d’essayer, tu avais deviné ?</p><div class="constat"></div>'; dire('Alors, avant d’essayer, tu avais deviné ?');
+      [['Oui, juste !', 1], ['Presque', 2], ['Non, surprise !', 3]].forEach(function (x) { $('.constat', z).appendChild(bouton(x[0], 'clair', function () { if (M.essayer(j.id, 'ecole/' + l.cle, l.nom, l.vrai, x[1])) { SON.oui(); peindreEssai(z, l); dire('Bravo ! Montre ton essai à un grand.'); } else z.innerHTML = '<p class="petit">Il y a déjà trop de choses à montrer. Va d’abord voir un grand.</p>'; })); });
+    }); b.id = 'essaye'; z.appendChild(b);
+  }
+
   /* ---------- la page du cahier ---------- */
   var prog = P[0], lignes = [];
   function charger(p) { prog = p; lignes = []; p.parties.forEach(function (pa, i) { pa.lignes.forEach(function (l) { lignes.push({ cle: p.id + '/' + l[0], id: l[0], nom: l[1], texte: l[2], exo: l[3], jeu: l[4], vrai: l[5], partie: i }); }); }); }
@@ -41,7 +55,7 @@
     $('#suite b').textContent = p.nom; $('#suite').dataset.cle = p.cle;
     $('#sommaire').innerHTML = prog.parties.map(function (pa, i) { var t = lignes.filter(function (l) { return l.partie === i; }), f = t.filter(function (l) { return memo.faits[l.cle]; }).length; return '<a href="#partie' + i + '" class="c' + i % 6 + '">' + esc(pa.nom) + ' <small>' + f + '/' + t.length + '</small></a>'; }).join('');
     $('#parties').innerHTML = prog.parties.map(function (pa, i) {
-      return '<section class="partie c' + i % 6 + '" id="partie' + i + '"><h2>' + esc(pa.nom) + '</h2><div class="lignes">' + lignes.filter(function (l) { return l.partie === i; }).map(function (l) { var e = memo.faits[l.cle] || 0; return '<button type="button" class="ligne' + (e ? ' faite' : '') + (l === p ? ' ici' : '') + '" data-cle="' + l.cle + '"><b>' + esc(l.nom) + '</b><span>' + esc(l.texte) + '</span>' + etoiles(e) + '</button>'; }).join('') + '</div></section>';
+      return '<section class="partie c' + i % 6 + '" id="partie' + i + '"><h2>' + esc(pa.nom) + '</h2><div class="lignes">' + lignes.filter(function (l) { return l.partie === i; }).map(function (l) { var e = memo.faits[l.cle] || 0, v = essai(l); return '<button type="button" class="ligne' + (e ? ' faite' : '') + (l === p ? ' ici' : '') + '" data-cle="' + l.cle + '"><b>' + esc(l.nom) + '</b><span>' + esc(l.texte) + '</span>' + '<i class="bas">' + etoiles(e) + (v.attend ? '<em class="attend">À montrer</em>' : v.fois ? '<em>Essayé en vrai ✓</em>' : '') + '</i></button>'; }).join('') + '</div></section>';
     }).join('');
     $('#source').href = prog.source.url; $('#source').textContent = prog.source.titre; document.documentElement.scrollTop = garderPlace ? haut : 0;
   }
@@ -77,7 +91,7 @@
   }
   function fete() {
     arreter(); var e = fautes ? fautes < 3 ? 2 : 1 : 3, avant = memo.faits[L.cle] || 0, p; if (e > avant) { memo.faits[L.cle] = e; garder(); } p = lignes.slice(lignes.indexOf(L) + 1).filter(function (l) { return !memo.faits[l.cle]; })[0] || prochaine(); SON.fete(); $('#pts').innerHTML = ''; $('#dit').textContent = e === 3 ? 'Parfait, aucune erreur !' : e === 2 ? 'Bien joué, ligne réussie !' : 'Ligne terminée. Tu peux la refaire pour gagner des étoiles.'; $('#aide').hidden = true; $('#bas').innerHTML = '';
-    $('#scene').className = 'bilan'; $('#scene').innerHTML = etoiles(e) + '<div class="vrai"><h3>Essaie en vrai</h3><p>' + esc(L.vrai) + '</p></div>';
+    $('#scene').className = 'bilan'; $('#scene').innerHTML = etoiles(e) + '<div class="vrai"><h3>Essaie en vrai</h3><p>' + esc(L.vrai) + '</p><div id="monEssai"></div></div>'; peindreEssai($('#monEssai'), L);
     if (p && p !== L) { var s = bouton('Ligne suivante : ' + p.nom, 'or', function () { commencer(p.cle); }); s.id = 'suivante'; $('#bas').appendChild(s); } $('#bas').appendChild(bouton('Refaire', 'clair', function () { commencer(L.cle); }));
     if (L.jeu) { var a = document.createElement('a'); a.className = 'btn clair'; a.href = '../' + L.jeu + '/'; a.textContent = 'S’entraîner dans un autre jeu'; $('#bas').appendChild(a); } $('#bas').appendChild(bouton('Mon cahier', 'clair', function () { cahier(); })); dire($('#dit').textContent + ' Essaie en vrai. ' + L.vrai);
   }

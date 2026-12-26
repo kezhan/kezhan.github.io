@@ -1,11 +1,12 @@
 /* Les missions de la vraie vie et la boutique : ce que l'enfant gagne à la maison ou au mur d'escalade, et ce qu'il achète avec ses points.
  * L'enfant demande (« Je l'ai fait », « Je voudrais ça ») ; rien ne bouge au livre de comptes avant qu'un parent ait dit oui dans l'espace des parents.
  * Gardé dans joueurs-missions-ID : { attente: [{ i mission, t date }], nouvelles: [{ i, n nom, p points, oui }], fois: { mission: combien },
+ *   essais: { 'ecole/ligne': { n nom, c consigne, r ce que l'enfant a constaté : 1 deviné, 2 presque, 3 surprise } } (les essais en vrai du cahier de l'école, jeu-programme),
  *   reglages: { mission: { c: 0 cachée ou 1 montrée, p: points } }, perso: [{ i, n nom, f famille, p points }], but: article que l'enfant veut s'offrir }.
  * Au livre (joueurs.js) : une mission faite est une ligne « plus » avec v: mission ; un achat est une ligne « moins » avec u: 'achat' et v: article. */
 (function () {
   'use strict';
-  var J = window.Joueurs, CLE = 'joueurs-missions-', ETOILES = [3, 10, 25, 50], ATTENTE_MAX = 30, HAUT = 10;
+  var J = window.Joueurs, CLE = 'joueurs-missions-', ETOILES = [3, 10, 25, 50], ATTENTE_MAX = 30, HAUT = 10, ESSAI = /^ecole\/[\w\/-]+$/;
   // identifiant, nom, dessin
   var FAMILLES = [['chambre', 'Ma chambre', 'lit'], ['cuisine', 'La cuisine', 'marmite'], ['linge', 'Le linge', 'machine'], ['maison', 'La maison', 'aspirateur'],
     ['escalade', 'L’escalade', 'grimpeur'], ['sport', 'Bouger', 'velo'], ['moi', 'Moi', 'brosseDents'], ['autres', 'Aider', 'coeur']];
@@ -81,13 +82,13 @@
   function borne(p, d) { p = Math.round(+p); return p >= 1 && p <= 1000 ? p : d; }
   function etat(id) {
     var o = J.lire(CLE + id, {}), objet = function (x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }, tab = function (x) { return (Array.isArray(x) ? x : []).filter(function (y) { return y && typeof y.i === 'string'; }); };
-    return { attente: tab(o.attente), nouvelles: tab(o.nouvelles), fois: objet(o.fois), reglages: objet(o.reglages), perso: tab(o.perso).filter(function (x) { return typeof x.n === 'string'; }), but: typeof o.but === 'string' ? o.but : '' };
+    return { attente: tab(o.attente), nouvelles: tab(o.nouvelles), fois: objet(o.fois), reglages: objet(o.reglages), essais: objet(o.essais), perso: tab(o.perso).filter(function (x) { return typeof x.n === 'string'; }), but: typeof o.but === 'string' ? o.but : '' };
   }
   function garder(id, e) { return J.un(id) ? J.ecrire(CLE + id, e) : false; }
   // toutes les missions de l'enfant, avec les réglages des parents
   function toutes(id) {
     var e = etat(id), j = J.un(id), age = j ? +j.age : 0;
-    return L.concat(e.perso.map(function (x) { return { i: x.i, f: x.f, n: x.n, p: borne(x.p, 10), d: x.f === 'boutique' ? 'cadeau' : 'etoile', c: '', a: 0, perso: true }; })).map(function (m) {
+    return L.concat(e.perso.map(function (x) { return { i: x.i, f: x.f, n: x.n, p: borne(x.p, 10), d: x.f === 'boutique' ? 'cadeau' : 'etoile', c: '', a: 0, perso: true }; })).concat(Object.keys(e.essais).filter(function (i) { return ESSAI.test(i) && e.essais[i] && typeof e.essais[i].n === 'string'; }).map(function (i) { var x = e.essais[i]; return { i: i, f: 'ecole', n: x.n, p: +e.fois[i] > 0 ? 5 : 10, d: 'crayons', c: String(x.c || ''), a: 0, r: +x.r || 0 }; })).map(function (m) {
       var r = e.reglages[m.i] || {}, o = {}; Object.keys(m).forEach(function (k) { o[k] = m[k]; });
       o.p = borne(r.p, m.p); o.montree = r.c === 0 ? false : r.c === 1 ? true : age >= m.a; o.fois = Math.max(0, +e.fois[m.i] || 0); o.attend = e.attente.some(function (x) { return x.i === m.i; }); o.but = e.but === m.i; return o;
     });
@@ -100,6 +101,11 @@
   function demander(id, i) {
     var e = etat(id), m = une(id, i); if (!m || m.attend || e.attente.length >= ATTENTE_MAX || m.f === 'boutique' && libre(id) < m.p) return false;
     e.attente.push({ i: i, t: Date.now() }); return garder(id, e);
+  }
+  // un essai en vrai proposé par le cahier de l'école : dix points la première fois, cinq ensuite, quand un parent dit oui
+  function essayer(id, i, nom, consigne, constat) {
+    var e = etat(id); if (!J.un(id) || !ESSAI.test(i) || !nom) return false; if (e.attente.some(function (x) { return x.i === i; }) || e.attente.length >= ATTENTE_MAX) return false;
+    e.essais[i] = { n: String(nom).slice(0, 60), c: String(consigne || '').slice(0, 200), r: constat === 1 || constat === 2 || constat === 3 ? constat : 0 }; return garder(id, e) && demander(id, i);
   }
   function sortir(e, i) { e.attente = e.attente.filter(function (x) { return x.i !== i; }); }
   function retirer(id, i) { var e = etat(id); sortir(e, i); return garder(id, e); }
@@ -141,6 +147,6 @@
     bravo: '<path d="M30 92V56l-10-20q-3-8 4-9t10 8l6 12V16q0-7 6-7t6 7v24-28q0-7 6-7t6 7v28-22q0-7 6-7t6 7v44q0 18-14 30z" fill="#f7cda6"/><path d="M84 12l8-6M88 26h9M82 4l3-4" fill="none" stroke="#ffc94d"/>',
     etoile: '<path d="M50 8 62 37 93 39 69 59 77 90 50 73 23 90 31 59 7 39 38 37z" fill="#ffc94d"/>' };
   function dessin(d) { return PLUS[d] ? '<svg viewBox="0 0 100 100" aria-hidden="true" stroke="#3a2e39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + PLUS[d] + '</svg>' : window.Dessins && window.Dessins.G[d] ? window.Dessins.un(d) : dessin('etoile'); }
-  window.Missions = { FAMILLES: FAMILLES, LISTE: L, PLUS: PLUS, ETOILES: ETOILES, toutes: toutes, une: une, liste: liste, attente: attente, libre: libre, demander: demander, retirer: retirer, valider: valider, refuser: refuser, corriger: corriger, nouvelles: nouvelles,
+  window.Missions = { FAMILLES: FAMILLES, LISTE: L, PLUS: PLUS, ETOILES: ETOILES, toutes: toutes, une: une, liste: liste, attente: attente, libre: libre, demander: demander, essayer: essayer, retirer: retirer, valider: valider, refuser: refuser, corriger: corriger, nouvelles: nouvelles,
     regler: regler, ajouter: ajouter, oter: oter, viser: viser, etoiles: etoiles, mur: mur, bilan: bilan, dessin: dessin };
 })();

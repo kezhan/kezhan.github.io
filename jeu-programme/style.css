@@ -88,3 +88,5 @@ button.bon { background: #dff5e7 !important; border-color: var(--vert) !importan
 }
 @media (max-height: 520px) and (min-aspect-ratio: 5/4) { .finie .vue svg, .finie.t-touche .vue svg, .finie .reponse svg { max-height: 44vh !important; } }
 .t-robot .programme { width: 100%; }
+.bas { font-style: normal; display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 8px; } .bas em { font-style: normal; font-size: 14px; padding: 1px 10px; border-radius: 99px; background: #dff5e7; color: #1f6b43; } .bas em.attend { background: #fff2c4; color: #7a5600; }
+.vrai .petit { font-size: 16px; margin: 0 0 10px; color: var(--doux); } .constat { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; } .constat .btn { padding: 6px 16px; }
