@@ -1,11 +1,12 @@
 /* La grande plongée : les règles du jeu, l'interface, la voix et les sons.
  *
- * Deux âges, huit missions chacun (donnees.js). On pilote en touchant l'eau ; on photographie un
+ * Trois séries : huit missions pour les deux premières (donnees.js), dix pour la difficile (donnees9.js), qui s'ouvre selon le niveau. On pilote en touchant l'eau ; on photographie un
  * animal en le touchant : le sous-marin s'approche, clic, la photo va dans le carnet de bord.
  * Une erreur ne coûte rien : elle fait venir une aide (un conseil dit à voix haute, puis la flèche).
  * Rien n'est envoyé nulle part : le carnet et le réglage du son restent dans ce navigateur.
  */
 import { creerMonde, webglPossible } from './monde.js';
+import { M9 } from './donnees9.js';
 import { ANIMAUX, MISSIONS, ZONES, animal, profondeur, temperature, zoneDe } from './donnees.js';
 
 const $ = id => document.getElementById(id);
@@ -21,6 +22,7 @@ function fr(t) {
     .replace(/(\d) (m|mètres?|centimètres|degrés|°C|ans|photos?)(?![a-zà-ÿ])/g, '$1' + INSEC + '$2')   // un nombre ne quitte pas son unité
     .replace(/« /g, '«' + INSEC).replace(/ »/g, INSEC + '»').replace(/ ([·/]) /g, INSEC + '$1 ');
 }
+MISSIONS[9] = M9;
 (function typographier(o) {   // tous les textes de donnees.js, une fois pour toutes
   for (const k in o) { if (typeof o[k] === 'string') { if (!/^(id|type|zone|nage|os|couleur)$/.test(k)) o[k] = fr(o[k]); } else if (o[k] && typeof o[k] === 'object') typographier(o[k]); }
 })([ANIMAUX, MISSIONS, ZONES]);
@@ -32,6 +34,7 @@ let garde = {photos: {}, muet: false, partie: {}};
 try { garde = Object.assign(garde, JSON.parse(localStorage.getItem(CLE) || '{}')); } catch (e) { /* navigation privée : on joue sans mémoire */ }
 if (!garde.photos || typeof garde.photos !== 'object') garde.photos = {};
 if (!garde.partie || typeof garde.partie !== 'object') garde.partie = {};
+if (!garde.finies || typeof garde.finies !== 'object') garde.finies = {};      // par série, le plus grand nombre de missions réussies ; « Rejouer » ne l'efface pas
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(garde)); } catch (e) { /* tant pis */ } }
 
 /* ---- l'état ---- */
@@ -42,6 +45,19 @@ let aideActive = false, erreurs = 0, tMission = 0, tStable = 0, tTrop = 0, tNoir
 let libre = false;             // exploration sans mission, après la fin
 const zonesVues = {};
 let zoneActuelle = 'lumiere';
+
+/* la série de l'enfant : deux portes, trois séries ; la seconde ouvre la difficile quand le niveau (joueurs.js) le permet ou que la série 7 est finie */
+const JR = window.Joueurs, SERIES = [4, 7, 9];
+const cran = () => { try { return (JR && JR.actif() && JR.difficulte()) || 0; } catch (e) { return 0; } };
+const serieDe = p => p === 7 && (cran() >= 8.8 || garde.finies[7] >= MISSIONS[7].length || (cran() >= 8.2 && (garde.finies[9] || garde.partie[9]))) ? 9 : p;
+let faute = false;            // un seul avis par mission : la première erreur, ou la réussite sans erreur ; jamais pour une mission déjà réussie
+function avis(juste) {
+  if (juste ? faute : faute || !(faute = true)) return;
+  if (!mission || libre || iMission < (garde.finies[age] | 0)) return;
+  try { if (JR && JR.actif()) JR.resultat(juste); } catch (e) { /* le jeu continue sans niveau */ }
+}
+function reussie() { garde.finies[age] = Math.max(garde.finies[age] | 0, iMission + 1); }
+
 const minuteries = [];
 const plusTard = (f, ms) => { const id = setTimeout(f, ms); minuteries.push(id); return id; };
 
@@ -131,7 +147,7 @@ function amorcerVoix() {
 /* ---- écrans ---- */
 function montrer(nom) {
   ecran = nom;
-  document.body.setAttribute('data-ecran', nom);
+  document.body.setAttribute('data-ecran', nom); if (nom === 'accueil') portes(); $('ici').hidden = $('suivante').hidden = true;
   ['charge', 'sansgl', 'accueil', 'final'].forEach(n => { $(n).hidden = n !== nom; });
   $('hud').hidden = nom !== 'jeu';
   $('maison').hidden = !(nom === 'jeu' || nom === 'final');
@@ -145,21 +161,23 @@ function ecrireMetres(m) { return fr(metres(m) + ' m'); }
 /* ---- les missions ---- */
 function lancerMission() {
   mission = MISSIONS[age][iMission];
-  etape = mission.type === 'quiz' ? 'descendre' : 'chercher';
-  aideActive = false; erreurs = 0; tMission = 0; tStable = 0; tTrop = 0;
+  etape = mission.sous ? 'descendre' : 'chercher';
+  aideActive = false; erreurs = 0; faute = false; mesure = null;
+  $('ici').hidden = mission.type !== 'calcul'; tMission = 0; tStable = 0; tTrop = 0;
   $('mNum').textContent = fr('Mission ' + (iMission + 1) + ' / ' + MISSIONS[age].length + (mission.zone ? ' · ' + ZONES.find(z => z.id === mission.zone).nom : ''));
   $('mTexte').textContent = mission.texte;
   const im = $('mPhoto'), pic = $('mPicto');
-  if (mission.type === 'photo' && (age === 4 || mission.cible.length === 1 && iMission === 7)) { im.src = portraits[mission.cible[0]]; im.hidden = false; pic.hidden = true; }
-  else { im.hidden = true; pic.hidden = false; pic.textContent = mission.type === 'profondeur' ? fr('100 m') : mission.type === 'quiz' ? ecrireMetres(mission.sous) : '?'; pic.classList.toggle('long', pic.textContent.length > 6); }
+  if (mission.type === 'photo' && (age === 4 || age === 7 && iMission === 7)) { im.src = portraits[mission.cible[0]]; im.hidden = false; pic.hidden = true; }
+  else { im.hidden = true; pic.hidden = false; pic.textContent = mission.picto ? fr(mission.picto) : mission.type === 'profondeur' ? fr('100 m') : mission.sous ? ecrireMetres(mission.sous) : '?'; pic.classList.toggle('long', pic.textContent.length > 6); }
   const carte = $('mission'); carte.classList.remove('neuve'); void carte.offsetWidth; carte.classList.add('neuve');
   cacherAide();
-  $('jauge').classList.toggle('regarde', mission.type === 'profondeur');
+  $('jauge').classList.toggle('regarde', mission.type === 'profondeur' || mission.type === 'calcul');
   $('thermo').classList.remove('regarde');
   sons.sonar();
   dire(mission.dit);
 }
 function missionSuivante() {
+  avis(true); reussie();                    // le niveau d'abord, la sauvegarde ensuite
   iMission++;
   if (iMission >= MISSIONS[age].length) { finir(); return; }
   garde.partie[age] = iMission; sauver();   // si on recharge ou si on repasse par l'accueil, on reprendra ici
@@ -173,7 +191,8 @@ function montrerAide(texte, parle = true) {
 function cacherAide() { $('aide').hidden = true; clearTimeout(montrerAide.id); }
 function demanderAide() {
   if (!mission || libre) { montrerAide('Touche l’eau pour avancer. Touche un animal pour le photographier.'); return; }
-  aideActive = true; $('bAide').classList.remove('appelle');
+  if (mission.type !== 'calcul' || $('aide').textContent === fr(mission.aide)) aideActive = true;      // un calcul : d'abord la méthode, la flèche si l'on redemande
+  $('bAide').classList.remove('appelle');
   montrerAide(mission.aide);
 }
 
@@ -203,7 +222,7 @@ function prendrePhoto(a) {
   if (mission && !libre && mission.type === 'photo') {
     if (mission.cible.includes(a.id)) { bon = true; sur = fr('Bravo ! Dans le carnet !'); }
     else {
-      doux = true; erreurs++; aideActive = true;
+      doux = true; erreurs++; aideActive = true; if (erreurs > 1 || age === 9) avis(false);      // une première photo d'un autre animal n'est qu'une rencontre
       sur = fr('Belle photo ! Mais ce n’est pas encore ça…');
       conseil = (mission.autre && mission.autre[a.id]) || fr(age === 4
         ? 'Ça, c’est ' + d.le + ' ! Nous, on cherche ' + animal(mission.cible[0]).le + '. Suis la flèche !'
@@ -215,8 +234,8 @@ function prendrePhoto(a) {
   $('pNom').textContent = d.nom;
   $('pFait').textContent = doux ? '' : (bon && mission.bravo ? mission.bravo + ' ' : '') + fait;
   $('pFait').hidden = doux;
-  $('pInfos').textContent = age === 7 ? fr('Photographié à ' + ecrireMetres(prof) + ' · Vraie taille : ' + d.taille.charAt(0).toLowerCase() + d.taille.slice(1)) : '';
-  $('pInfos').hidden = age !== 7 || doux;
+  $('pInfos').textContent = age !== 4 ? fr('Photographié à ' + ecrireMetres(prof) + ' · Vraie taille : ' + d.taille.charAt(0).toLowerCase() + d.taille.slice(1)) : '';
+  $('pInfos').hidden = age === 4 || doux;
   $('pAide').textContent = conseil; $('pAide').hidden = !conseil;
   plusTard(() => {
     $('photo').hidden = false; $('pSuite').focus({preventScroll: true});
@@ -241,29 +260,97 @@ function ouvrirQuiz() {
   bloque = true; monde.arreter(); etape = 'question';
   const ouvert = performance.now();      // le doigt touchait l'eau pour descendre : ce toucher-là ne doit pas choisir une réponse
   $('qSur').textContent = 'Tu es à ' + ecrireMetres(Math.max(mission.sous, profondeur(monde.sub.y)));
-  $('qQuestion').textContent = mission.question;
-  const boite = $('qChoix'); boite.textContent = '';
-  $('qAide').hidden = true; $('qSuite').hidden = true;
+  $('qSuite').onclick = () => { $('quiz').hidden = true; bloque = false; taire(); $('thermo').classList.remove('regarde'); missionSuivante(); };
+  $('quiz').hidden = false;
+  if (mission.type === 'chaine') { poserChaine(ouvert); return; }
+  if (mission.type === 'sonar') { poserSonar(ouvert); return; }
+  poserQuestion(mission, ouvert);
+}
+let question = null;           // la question affichée : celle de la mission, ou celle que le sonar vient de donner
+const melange = l => { const r = l.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]); return r.length > 2 && r.every((x, i) => x === l[i]) ? melange(l) : r; };
+function preparer(q) { question = q; $('qQuestion').textContent = q.question; $('qQuestion').classList.toggle('longue', q.question.length > 70); $('qChoix').textContent = ''; $('qChoix').className = ''; $('qSonar').setAttribute('hidden', ''); $('quiz').classList.remove('resolu'); $('qAide').hidden = true; $('qSuite').hidden = true; }
+function conseil(t) { const a = $('qAide'); a.textContent = t; a.hidden = false; dire(t); }
+function trouve(t) { $('quiz').classList.add('resolu'); sons.bravo(); conseil(t + puisContinue()); $('qAide').textContent = t; $('qSuite').hidden = false; $('qSuite').focus({preventScroll: true}); $('qSuite').scrollIntoView({block: 'nearest'}); }
+function poserQuestion(mission, ouvert) {
+  preparer(mission);
+  const boite = $('qChoix');
   if (mission.question.indexOf('température') >= 0) $('thermo').classList.add('regarde');
-  mission.choix.forEach(ch => {
+  (age === 9 ? melange(mission.choix) : mission.choix).forEach(ch => {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = ch.t;
     b.onclick = () => {
       if ($('qSuite').hidden === false || performance.now() - ouvert < 450) return;
       if (ch.ok) {
-        b.classList.add('oui'); sons.bravo();
+        b.classList.add('oui');
         [...boite.children].forEach(x => { if (x !== b) x.disabled = true; });
-        const a = $('qAide'); a.textContent = mission.bravo; a.hidden = false; dire(mission.bravo + puisContinue());
-        $('qSuite').hidden = false; $('qSuite').focus({preventScroll: true});
+        trouve(mission.bravo);
       } else {
-        b.classList.add('non'); b.disabled = true; erreurs++; sons.oups();
-        const a = $('qAide'); a.textContent = ch.aide; a.hidden = false; dire(ch.aide);
+        b.classList.add('non'); b.disabled = true; erreurs++; avis(false); sons.oups(); conseil(ch.aide);
       }
     };
     boite.appendChild(b);
   });
-  $('quiz').hidden = false;
   dire(mission.question + ' ' + mission.choix.map(c => c.t).join(' ? ') + ' ?');   // pour qui ne lit pas encore vite
-  $('qSuite').onclick = () => { $('quiz').hidden = true; bloque = false; taire(); $('thermo').classList.remove('regarde'); missionSuivante(); };
+}
+
+/* ---- la série difficile : des événements à remettre dans l'ordre ---- */
+function poserChaine(ouvert) {
+  preparer(mission);
+  const boite = $('qChoix'), l = mission.cartes; let n = 0; boite.className = 'chaine';
+  melange(l).forEach(c => {
+    const b = document.createElement('button'), i = document.createElement('i'), s = document.createElement('span'); b.type = 'button'; b.dataset.rang = l.indexOf(c); s.textContent = c.t; b.append(i, s);
+    b.onclick = () => {
+      if (b.classList.contains('oui') || performance.now() - ouvert < 450) return;
+      if (l[n] !== c) { erreurs++; avis(false); sons.oups(); b.classList.remove('faux'); void b.offsetWidth; b.classList.add('faux'); conseil(l[n].aide); return; }
+      n++; b.classList.add('oui'); i.textContent = n; $('qAide').hidden = true;
+      if (n === l.length) trouve(mission.bravo); else { sons.touche(); dire(c.t); }
+    };
+    boite.appendChild(b);
+  });
+  dire(mission.question);
+}
+
+/* ---- le sonar : le son descend, rebondit, remonte ; l'enfant le chronomètre pour de vrai, puis calcule ---- */
+let mesure = null;             // {duree, temps} : pour les robots d'essai
+function poserSonar(ouvert) {
+  preparer(mission);
+  const la = mission, boite = $('qChoix'), vue = $('qSonar'), onde = $('sOnde'), encore = () => mission === la && !$('quiz').hidden;
+  vue.removeAttribute('hidden'); boite.className = 'sonde';
+  const duree = la.durees[Math.floor(Math.random() * la.durees.length)]; mesure = {duree, temps: 0};
+  const bouton = (t, cl) => { const b = document.createElement('button'); b.type = 'button'; b.className = cl; b.textContent = t; boite.appendChild(b); return b; };
+  const placer = t => { const k = t / duree, h = k < 0 || k > 1 ? -1 : k < .5 ? k * 2 : 2 - k * 2; onde.style.opacity = h < 0 ? 0 : 1; onde.setAttribute('transform', 'translate(0 ' + (26 + 92 * Math.max(0, h)).toFixed(1) + ') scale(1 ' + (k > .5 ? -1 : 1) + ')'); };
+  const attendre = () => {
+    boite.textContent = ''; placer(-1); mesure.temps = 0;
+    bouton('Départ', 'depart').onclick = () => {
+      if (performance.now() - ouvert < 600) return;      // le doigt pilotait encore le sous-marin
+      boite.textContent = ''; $('qAide').hidden = true; taire(); sons.sonar();
+      const horloge = document.createElement('output'), b = bouton('L’écho est là !', 'stop'); horloge.textContent = fr('0,0 s'); boite.prepend(horloge);
+      const t0 = performance.now(); let pose = 0, echo = false;
+      const tic = setInterval(() => {
+        if (!encore()) { clearInterval(tic); return; }
+        const t = (performance.now() - t0) / 1000; mesure.temps = t; horloge.textContent = fr(t.toFixed(1).replace('.', ',') + ' s'); placer(t);
+        if (!echo && t >= duree) { echo = true; vue.classList.add('retour'); sons.sonar(); }
+      }, 40);
+      // le temps se lit quand le doigt se pose ; on attend qu'il se lève, sinon le même toucher relancerait « Départ »
+      b.onpointerdown = () => { pose = pose || performance.now(); };
+      b.onclick = () => {
+        clearInterval(tic); vue.classList.remove('retour'); const t = ((pose || performance.now()) - t0) / 1000;
+        if (t > duree - .3 && t < duree + 1.5) { const q = la.suite(duree); q.question = fr(q.question); q.bravo = fr(q.bravo); q.choix.forEach(c => { c.t = fr(c.t); if (c.aide) c.aide = fr(c.aide); }); sons.touche(); poserQuestion(q, performance.now()); return; }
+        erreurs++; avis(false); sons.oups(); attendre(); conseil(t < duree ? la.moins : la.plus);
+      };
+    };
+  };
+  attendre(); dire(la.question);
+}
+
+/* ---- la série difficile : « C'est ici ! », la profondeur trouvée par le calcul ---- */
+function mesurerIci() {
+  if (bloque || !mission || libre || mission.type !== 'calcul') return;
+  const m = metres(profondeur(monde.sub.y));
+  if (m < mission.de || m > mission.a) { erreurs++; avis(false); if (erreurs > 1) aideActive = true; sons.oups(); montrerAide(mission.ici(m)); return; }
+  bloque = true; monde.arreter(); sons.bravo(); $('jauge').classList.remove('regarde'); $('ici').hidden = true;
+  const panne = mission.panne; mission = Object.assign({}, mission, {panne: false}); if (panne) $('thermo').classList.add('regarde');
+  montrerAide(mission.bravo); clearTimeout(montrerAide.id);
+  const s = $('suivante'); s.hidden = false; s.onclick = () => { s.hidden = true; bloque = false; cacherAide(); taire(); missionSuivante(); };
 }
 
 /* ---- le carnet ---- */
@@ -288,9 +375,16 @@ function ouvrirCarnet() {
   });
   $('cCompte').textContent = n + ' / ' + ANIMAUX.length;
   $('cLecture').textContent = fr(n ? 'Touche une photo pour écouter son histoire.' : 'Ton carnet est vide : touche un animal pour le photographier.');
-  $('carnet').hidden = false; $('cFermer').focus({preventScroll: true}); if (age === 4) dire($('cLecture').textContent);
+  paliers(); $('carnet').hidden = false; $('cFermer').focus({preventScroll: true}); if (age === 4) dire($('cLecture').textContent);
 }
 function fermerCarnet() { $('carnet').hidden = true; bloque = false; taire(); }
+
+/* ---- « Plus facile », « Plus difficile » : dans le carnet et à la fin ---- */
+function paliers() {
+  document.querySelectorAll('.plusFacile').forEach(b => { b.hidden = age === 4; b.onclick = () => demarrer(SERIES[SERIES.indexOf(age) - 1]); });
+  document.querySelectorAll('.plusDifficile').forEach(b => { b.hidden = age === 9; b.onclick = () => demarrer(SERIES[SERIES.indexOf(age) + 1]); });
+}
+function portes() { document.querySelector('.age[data-age="7"] .quoi').textContent = serieDe(7) === 9 ? 'Je mesure, je calcule, je pilote' : 'Je plonge jusqu’aux abysses'; }
 
 /* ---- début et fin ---- */
 function demarrer(a, duDebut) {
@@ -299,10 +393,11 @@ function demarrer(a, duDebut) {
   // on reprend là où l'on s'était arrêté (retour à l'accueil, page rechargée) ; « Rejouer » repart de la mission 1
   if (duDebut) { delete garde.partie[age]; sauver(); }
   iMission = Math.min(MISSIONS[age].length - 1, Math.max(0, garde.partie[age] | 0));
-  document.body.setAttribute('data-age', String(age));
+  document.body.setAttribute('data-age', String(age)); document.body.dataset.serie = age;
   for (const k in zonesVues) delete zonesVues[k];
   zonesVues.lumiere = true; zoneActuelle = 'lumiere';
   monde.placer(-36, -4); monde.phare(false); majPhare();
+  $('photo').hidden = $('quiz').hidden = $('carnet').hidden = true;
   montrer('jeu'); majCompte(false);
   audio();
   plusTard(lancerMission, 500);
@@ -313,16 +408,17 @@ function finir() {
   const n = Object.keys(garde.photos).filter(id => animal(id)).length;
   $('fTexte').textContent = fr(age === 4
     ? 'Tu as réussi toutes les missions ! Ton carnet de bord a ' + n + '\u00a0photo' + (n > 1 ? 's' : '') + '.'
+    : age === 9 ? 'Tu as trouvé ta route par le calcul, de la lumière jusqu’aux abysses. Pression, lumière, température, sonar : tu mesures l’océan comme un scientifique !'
     : 'Tu as traversé les quatre zones de l’océan, de la lumière jusqu’aux abysses, à près de 5000 mètres. Ton carnet de bord a ' + n + '\u00a0photo' + (n > 1 ? 's' : '') + '.');
   let adresse = '';
   try {
     const j = new Date(), jour = j.getFullYear() + '-' + (j.getMonth() + 1) + '-' + j.getDate();
     // une raison par âge et par jour : rejouer tout de suite ne redonne pas de paquet
-    if (window.Paquet) adresse = window.Paquet.donner(String(age), 'ocean-3d-' + age + '-' + jour) || '';
+    if (window.Paquet) adresse = window.Paquet.donner(age === 4 ? '4' : '7', 'ocean-3d-' + age + '-' + jour) || '';
   } catch (e) { adresse = ''; }
   $('fPaquet').hidden = !adresse;
   if (adresse) $('fLien').href = adresse;
-  montrer('final');
+  paliers(); montrer('final');
   sons.fete();
   dire($('fTexte').textContent + (adresse ? ' Tu gagnes un paquet de cartes des sciences !' : ''));
 }
@@ -358,7 +454,7 @@ function image(maintenant) {
 
   // les instruments
   $('prof').textContent = ecrireMetres(prof);
-  $('temp').textContent = Math.round(temperature(prof)) + ' °C';
+  $('temp').textContent = mission && mission.panne ? '? °C' : Math.round(temperature(prof)) + ' °C';
   $('curseur').style.top = (Math.min(1, -sub.y / 170) * 100).toFixed(1) + '%';
   if (etape === 'question' && mission && !$('quiz').hidden) $('qSur').textContent = 'Tu es à ' + ecrireMetres(prof);   // le sous-marin finit de ralentir
 
@@ -376,7 +472,7 @@ function image(maintenant) {
   if (monde.amb.ciel < 0.3 && !sub.phare) {
     tNoir += dt;
     if (age === 4 && tNoir > 0.5) { monde.phare(true); majPhare(); sons.phare(); }
-    else if (age === 7 && tNoir > 4) {
+    else if (age !== 4 && tNoir > 4) {
       if (!$('bPhare').classList.contains('appelle')) { $('bPhare').classList.add('appelle'); montrerAide('Il fait noir : allume ton phare !', false); dire('Il fait noir : allume ton phare !', false); }
       if (tNoir > 14) { monde.phare(true); majPhare(); sons.phare(); }   // on ne laisse personne dans le noir
     }
@@ -408,14 +504,15 @@ function image(maintenant) {
       }
     } else {
       tStable = 0; versBas = prof < mission.de ? -1 : 1;
-      if (prof > mission.a + 25) { tTrop += dt; if (tTrop > 2.5) { tTrop = -8; erreurs++; aideActive = true; sons.oups(); montrerAide('Trop bas ! Remonte doucement : le profondimètre doit afficher 100 mètres.'); } }
+      if (prof > mission.a + 25) { tTrop += dt; if (tTrop > 2.5) { tTrop = -8; erreurs++; avis(false); aideActive = true; sons.oups(); montrerAide('Trop bas ! Remonte doucement : le profondimètre doit afficher 100 mètres.'); } }
     }
-  } else if (mission.type === 'quiz' && etape === 'descendre') {
+  } else if (mission.type === 'calcul') { versBas = prof < mission.de ? -1 : prof > mission.a ? 1 : 0; }
+  else if (mission.sous && etape === 'descendre') {
     if (prof >= mission.sous) { ouvrirQuiz(); return; }
     versBas = -1;
   }
   // l'aide vient toute seule si on cherche longtemps
-  if (!aideActive && tMission > (age === 4 ? 6 : 40)) { aideActive = true; if (age === 7) $('bAide').classList.add('appelle'); }
+  if (!aideActive && tMission > (age === 4 ? 6 : 40)) { if (age !== 9) aideActive = true; if (age !== 4 && !(age === 9 && tMission > 41)) $('bAide').classList.add('appelle'); }
 
   const fl = $('fleche'), an = $('anneau');
   if (aideActive && cible) {
@@ -485,21 +582,21 @@ function brancher() {
   addEventListener('keyup', e => { if (dir[e.key]) { delete tenues[e.key]; majTouches(); } });
   addEventListener('blur', () => { for (const k in tenues) delete tenues[k]; majTouches(); });
 
-  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => demarrer(+b.dataset.age)));
-  $('redire').onclick = () => { audio(); dire(mission && !libre ? mission.dit : derniereParole); };
+  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => demarrer(serieDe(+b.dataset.age))));
+  $('redire').onclick = () => { audio(); dire(mission && !libre ? mission.dit : derniereParole); if (mission && mission.rappel && !bloque) montrerAide(mission.rappel, false); };
   $('pRedire').onclick = () => { audio(); dire(derniereParole); };
-  $('qRedire').onclick = () => { audio(); dire($('qSuite').hidden ? mission.question + ' ' + mission.choix.map(c => c.t).join(' ? ') + ' ?' : mission.bravo + puisContinue()); };
+  $('qRedire').onclick = () => { audio(); dire($('qSuite').hidden ? question.question + (question.choix ? ' ' + question.choix.map(c => c.t).join(' ? ') + ' ?' : '') : question.bravo + puisContinue()); };
   $('cRedire').onclick = () => { audio(); dire($('cLecture').textContent); };
   $('bCarnet').onclick = () => { if (!bloque) ouvrirCarnet(); };
   $('cFermer').onclick = fermerCarnet;
   $('carnet').addEventListener('click', e => { if (e.target === $('carnet')) fermerCarnet(); });
   $('bPhare').onclick = () => { monde.phare(!monde.sub.phare); majPhare(); sons.phare(); };
-  $('bAide').onclick = demanderAide;
+  $('bAide').onclick = demanderAide; $('ici').onclick = mesurerIci;
   $('maison').onclick = () => { toutArreter(); mission = null; libre = false; montrer('accueil'); };
   $('rejouer').onclick = () => demarrer(age, true);
   $('changer').onclick = () => { toutArreter(); mission = null; libre = false; montrer('accueil'); };
   $('explorer').onclick = () => {
-    toutArreter(); libre = true; mission = null; montrer('jeu'); cacherAide();
+    toutArreter(); libre = true; mission = null; montrer('jeu'); cacherAide(); $('ici').hidden = true;
     $('mNum').textContent = 'Exploration libre'; $('mTexte').textContent = fr('Promène-toi et complète ton carnet !');
     $('mPhoto').hidden = true; $('mPicto').hidden = false; $('mPicto').textContent = '★';
     $('jauge').classList.remove('regarde'); $('thermo').classList.remove('regarde'); $('bAide').classList.remove('appelle');
@@ -542,10 +639,11 @@ function sansGL() { montrer('sansgl'); }
     portraits = monde.portraits();
     $('imgAge4').src = portraits.tortue; $('imgAge7').src = portraits.baudroie;
     brancher();
-    montrer('accueil');
+    const Q = new URLSearchParams(location.search), a = +Q.get('age');      // ?age=9&m=3 : une série, une mission
+    if (SERIES.includes(a)) { demarrer(a); if (Q.has('m')) iMission = Math.max(0, Math.min(MISSIONS[a].length, +Q.get('m')) - 1); } else montrer('accueil');
     marche(!document.hidden);
     // pour outils/jouer.mjs : lire l'état, et sauter à une mission sans rejouer les précédentes
-    window.__plongee = {monde, etat: () => ({age, iMission, etape, ecran, bloque, erreurs, aideActive, libre, ips: monde.ips, ratio: monde.ratio, niveau: monde.niveau}),
+    window.__plongee = {monde, MISSIONS, mesure: () => mesure, etat: () => ({age, iMission, etape, ecran, bloque, erreurs, aideActive, libre, ips: monde.ips, ratio: monde.ratio, niveau: monde.niveau}),
                         aller(i) { if (!age || ecran !== 'jeu') return; toutArreter(); libre = false; $('photo').hidden = $('quiz').hidden = $('carnet').hidden = true; iMission = i; lancerMission(); }};
   }).catch(() => { sansGL(); });
 })();

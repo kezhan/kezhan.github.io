@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La grande plongée</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un jeu en 3D pour explorer l’océan en sous-marin, de la surface ensoleillée jusqu’aux abysses : retrouve et photographie les animaux, lis la profondeur, découvre qui fabrique sa lumière.">
+<meta name="description" content="Un jeu en 3D pour explorer l’océan en sous-marin, de la surface ensoleillée jusqu’aux abysses : retrouve et photographie les animaux, lis la profondeur, découvre qui fabrique sa lumière, mesure la pression et le fond au sonar. De facile à difficile.">
 <meta name="theme-color" content="#0b3a66">
 <link rel="preload" href="moteur/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -88,6 +88,8 @@
     </div>
 
     <p id="aide" role="status" hidden></p>
+    <button type="button" class="grand" id="ici" hidden>C’est ici&#8239;!</button>
+    <button type="button" class="grand" id="suivante" hidden>Continuer</button>
     <div id="zone" aria-hidden="true"></div>
     <div id="fleche" aria-hidden="true" hidden><svg viewBox="0 0 48 48"><path d="M8 24h24M22 12l12 12-12 12" fill="none"/></svg></div>
     <div id="anneau" aria-hidden="true" hidden></div>
@@ -115,6 +117,12 @@
       <p class="sur" id="qSur"></p>
       <h2 id="qQuestion"></h2>
       <button type="button" class="redire" id="qRedire" aria-label="Réécouter la question"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg></button>
+      <svg id="qSonar" viewBox="0 0 240 130" role="img" aria-label="Un bateau envoie un son vers le fond de la mer" hidden>
+        <rect width="240" height="130" rx="10" fill="#0d3a68"/><rect width="240" height="20" rx="10" fill="#bfe8ff"/><path d="M0 18h240v4H0z" fill="#5fc4ec"/>
+        <path d="M0 122q40-6 80 0t80-2 80 2v8H0z" fill="#c9a66b"/>
+        <path d="M96 12h48l-7 12h-34z" fill="#e8483f"/><path d="M108 12V5h16v7z" fill="#fff"/><path d="M127 12V3h4v9z" fill="#2a3a55"/>
+        <g id="sOnde" fill="none" stroke="#7dffb0" stroke-width="3" stroke-linecap="round" opacity="0"><path d="M104 0q16 9 32 0"/><path d="M109-7q11 7 22 0" opacity=".6"/><path d="M114-13q6 4 12 0" opacity=".35"/></g>
+      </svg>
       <div id="qChoix"></div>
       <p id="qAide" class="conseil" role="status" hidden></p>
       <button type="button" class="grand" id="qSuite" hidden>Continuer</button>
@@ -133,6 +141,7 @@
       </div>
       <ul id="cPages"></ul>
       <p id="cLecture" role="status"></p>
+      <div class="choix paliers"><button type="button" class="plusFacile" hidden>Plus facile</button><button type="button" class="plusDifficile" hidden>Plus difficile</button></div>
     </div>
   </section>
 
@@ -144,7 +153,8 @@
     <div class="choix">
       <button type="button" id="explorer">Explorer encore</button>
       <button type="button" id="rejouer">Rejouer</button>
-      <button type="button" id="changer">Changer d’âge</button>
+      <button type="button" class="plusFacile" hidden>Plus facile</button><button type="button" class="plusDifficile" hidden>Plus difficile</button>
+      <button type="button" id="changer">Revenir à l’entrée</button>
       <a href="../jeux/">Retour aux jeux</a>
     </div>
   </section>
@@ -152,7 +162,7 @@
 
 <nav id="barre">
   <a id="retour" href="../jeux/">← Jeux</a>
-  <button type="button" id="maison" aria-label="Revenir au choix de l’âge" hidden>
+  <button type="button" id="maison" aria-label="Revenir à l’entrée" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M6 10v9h12v-9" fill="none"/></svg>
   </button>
   <button type="button" id="son" aria-label="Couper le son" aria-pressed="false">

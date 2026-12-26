@@ -202,6 +202,28 @@ body[data-age="4"] #thermo { display: none; }
 #pause { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 9; margin: 0; padding: calc(var(--u) * 1) calc(var(--u) * 2.2); border-radius: 999px;
   background: rgba(6, 26, 56, .88); color: #fff; font-weight: 700; font-size: calc(var(--u) * 1.7); text-align: center; box-shadow: inset 0 0 0 2px rgba(160, 220, 255, .5); }
 
+/* ---- la série difficile ---- */
+#ici, #suivante { position: fixed; left: 50%; bottom: calc(var(--bas) + var(--u) * 1.2); transform: translateX(-50%); z-index: 5; }
+#ici:active, #suivante:active { transform: translateX(-50%) scale(.95); }
+#hud:has(#ici:not([hidden])) #aide, #hud:has(#suivante:not([hidden])) #aide { bottom: calc(var(--bas) + var(--u) * 2.4 + max(var(--u) * 3.8, 46px)); }
+#qQuestion.longue { font-size: calc(var(--u) * 1.9); line-height: 1.12; }
+body[data-serie="9"] .carte.quiz { position: relative; }
+body[data-serie="9"] #qSur, body[data-serie="9"] #qQuestion { padding: 0 max(calc(var(--u) * 3.6), 48px); }
+body[data-serie="9"] #qRedire { position: absolute; top: calc(var(--u) * 1); right: calc(var(--u) * 1); }
+body[data-serie="9"] .resolu #qChoix button:not(.oui) { display: none; }
+#qSonar { width: min(100%, calc(var(--u) * 30)); max-height: 38vh; align-self: center; border-radius: calc(var(--u) * 1); }
+#qSonar[hidden] { display: none; }
+#qSonar.retour { box-shadow: 0 0 0 5px #7dffb0; }
+#qChoix.sonde { flex-direction: row; justify-content: center; align-items: center; }
+#qChoix.sonde button { background: var(--corail); color: #fff; box-shadow: 0 4px 0 #9c3423; padding: .3em 1.6em; border-radius: 999px; touch-action: manipulation; }
+#qChoix output { min-width: 5em; padding: .2em .6em; border-radius: .6em; background: #04101f; color: #7dffb0; font-weight: 800; font-size: calc(var(--u) * 2); font-variant-numeric: tabular-nums; }
+#qChoix.chaine { display: grid; grid-template-columns: 1fr 1fr; }
+#qChoix.chaine button { display: flex; align-items: center; gap: .6em; text-align: left; line-height: 1.12; font-size: calc(var(--u) * 1.4); }
+#qChoix.chaine i { flex: none; width: 1.7em; height: 1.7em; border-radius: 50%; border: .14em dashed #6fa6cf; display: flex; align-items: center; justify-content: center; font-style: normal; }
+#qChoix.chaine .oui i { border: 0; background: #fff; color: #1d6b4a; }
+#qChoix.chaine .faux { animation: non .4s; }
+.paliers { margin: 0; position: sticky; bottom: calc(var(--u) * -1.3); padding: calc(var(--u) * .5) 0 calc(var(--u) * .8); background: linear-gradient(transparent, var(--papier) 25%); } .paliers button { min-height: 46px; font-size: calc(var(--u) * 1.25); box-shadow: 0 3px 0 #d9cfb8; background: #fff; }
+
 /* ---- petits écrans ---- */
 @media (max-width: 700px) and (orientation: portrait) {
   #mission { left: calc(var(--gauche) + var(--u) * .7); right: calc(var(--droite) + var(--u) * .7); width: auto; transform: none; top: var(--sousBarre); min-height: calc(var(--u) * 7.8); }
@@ -216,9 +238,14 @@ body[data-age="4"] #thermo { display: none; }
   .panneau { justify-content: flex-start; padding-top: calc(var(--u) * 1); }
   .age img { aspect-ratio: 2 / 1; }
   .histoire { margin-bottom: .4em; }
+  body[data-serie="9"] #qChoix:not(.chaine) { flex-direction: row; justify-content: center; } body[data-serie="9"] #qChoix:not(.chaine):not(.sonde) button { flex: 1; }
+  body[data-serie="9"] .carte.quiz { width: min(94vw, 62em); padding: calc(var(--u) * .9) calc(var(--u) * 1.3); }
+  body[data-serie="9"] .carte.quiz p { margin-bottom: .3em; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition: none !important; }
   #eclair.clic { animation: none; }
   #zone.montre { animation: none; }
 }
+@media (orientation: landscape) { #cPages { grid-template-columns: repeat(6, 1fr); } }      /* deux lignes : les photos, leur histoire et les niveaux tiennent sans défiler */
+@media (max-height: 500px) { .paliers { position: static; } #cPages img, #cPages i { aspect-ratio: 2 / 1; } }

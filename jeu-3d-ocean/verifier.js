@@ -33,5 +33,22 @@ function texte(t, quoi) { ok(typeof t === 'string' && t.trim().length > 1 && !/u
       } else ok(false, ou + ' : sorte de mission inconnue');
     });
   });
+  // ---- la série difficile : réponses recalculées ici, sans se servir de donnees9.js
+  var N = await import('data:text/javascript;base64,' + fs.readFileSync(path.join(__dirname, 'donnees9.js')).toString('base64')), M = N.M9, nb = function (t) { return parseFloat(t.replace(/[^\d,]/g, '').replace(',', '.')); };
+  var bonne = function (q) { return q.choix.filter(function (c) { return c.ok; })[0].t; };
+  var question = function (q, ou) { texte(q.question, ou); texte(q.bravo, ou); ok(q.choix.length === 3 && q.choix.filter(function (c) { return c.ok; }).length === 1 && new Set(q.choix.map(function (c) { return c.t; })).size === 3, ou + ' : trois réponses distinctes, une bonne'); q.choix.forEach(function (c) { texte(c.t, ou); if (!c.ok) texte(c.aide, ou + ' : explication'); }); };
+  ok(M.length === 10, 'série difficile : dix missions'); var bas = 0;
+  M.forEach(function (m, i) {
+    var ou = 'série difficile, mission ' + (i + 1); ['texte', 'dit', 'aide'].forEach(function (k) { texte(m[k], ou + ' ' + k); }); ok(D.ZONES.some(function (z) { return z.id === m.zone; }), ou + ' : zone');
+    var but = m.juste || m.sous; if (but) { ok(but > bas && but < 4900 && D.zoneDe(but).id === m.zone, ou + ' : on descend toujours, dans la zone annoncée'); bas = but; }
+    if (m.type === 'photo') { ok(m.cible.every(function (c) { return ids.indexOf(c) >= 0; }), ou); ok(D.zoneDe(D.profondeur(D.animal(m.cible[0]).y)).id === m.zone, ou + ' : zone de l’animal'); texte(m.bravo, ou); Object.keys(m.autre).forEach(function (k) { ok(ids.indexOf(k) >= 0 && m.cible.indexOf(k) < 0, ou); texte(m.autre[k], ou); }); }
+    else if (m.type === 'calcul') { ok(m.de < m.juste && m.juste < m.a && D.hauteur(m.de) - D.hauteur(m.a) > 1.6, ou + ' : tolérance trop fine pour un doigt'); texte(m.rappel, ou); texte(m.bravo, ou); for (var p = 1; p < 5000; p += p < 300 ? 1 : 50) if (p < m.de || p > m.a) texte(m.ici(p), ou + ' à ' + p); }
+    else if (m.type === 'chaine') { ok(m.cartes.length === 4 && new Set(m.cartes.map(function (c) { return c.t; })).size === 4, ou); texte(m.question, ou); texte(m.bravo, ou); m.cartes.forEach(function (c) { texte(c.t, ou); texte(c.aide, ou); ok(c.t.length < 56, ou + ' : carte trop longue'); }); }
+    else if (m.type === 'quiz') question(m, ou);
+    else if (m.type === 'sonar') { texte(m.question, ou); texte(m.moins, ou); texte(m.plus, ou); m.durees.forEach(function (s) { ok(1500 % s === 0 && s >= 4 && s % 2 === 0, ou + ' : nombres ronds à ' + s); question(m.suite(s), ou + ' à ' + s); ok(nb(bonne(m.suite(s))) === s * 1500 / 2, ou + ' : profondeur à ' + s); }); }
+    else ok(false, ou + ' : sorte inconnue');
+  });
+  ok(1 + M[1].juste / 10 === 10, 'pression'); ok(Math.pow(.5, M[2].juste / 30) === 1 / 16, 'lumière'); ok(15 - (M[4].juste - 200) / 80 === 10 && D.temperature(M[4].juste) === 10, 'température, et le thermomètre du jeu est d’accord'); ok(nb(bonne(M[5])) === 50 - 2 * 1200 / 80, 'cachalot'); ok(M[6].juste === 50 * 60, 'descente'); ok(nb(bonne(M[9])) === 10900 - 8850, 'fosse');
+  ok(['dauphin', 'baleine', 'cachalot'].every(function (k) { return A.some(function (a) { return a.id === k; }); }), 'mammifères'); ok(!/4 ans|7 ans/.test(JSON.stringify(M)), 'aucun âge affiché');
   console.log(faits + ' contrôles, ' + (rates ? rates + ' échec(s)' : 'tout est bon')); process.exit(rates ? 1 : 0);
 })();
