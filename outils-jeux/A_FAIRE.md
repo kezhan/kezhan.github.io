@@ -52,6 +52,12 @@ La règle : on ne crée plus de jeu « au hasard ». On part du texte officiel, 
 - [ ] P4. Les lignes absentes, une carte par petit groupe de lignes, dans l'ordre : mathématiques, français, sciences, histoire-géographie, langues, puis le reste. À découper dès que P2 est fait
 - [ ] P5. Safari, Abeilles et Sentier (partie C) : choisir d'abord les lignes du programme, écrire la série ensuite
 
+**Et dans la vraie vie (demande de l'auteur, 26 décembre).** Chaque ligne du programme mène à trois choses : une mission à l'écran, un essai à faire en vrai, et un jouet qui aide.
+- [ ] V1. « Essaie en vrai » : après une mission, une petite expérience avec ce qu'on a à la maison (soulever un livre avec une règle, mesurer sa chambre, peser des fruits). L'enfant prévoit, essaie, puis note ce qu'il a vu ; le parent valide et les points arrivent par `joueurs/missions.html`, déjà en place. Un adulte est demandé dès qu'il y a de la chaleur, du verre, une lame, de l'eau profonde ou du courant
+- [ ] V2. « Nos jouets », dans l'espace des parents : cocher les jouets de la maison (la liste reste dans ce navigateur, rien n'est envoyé) ; les essais proposés se servent d'abord de ceux-là
+- [ ] V3. « Quoi acheter ? », pour les parents seulement, jamais montré à l'enfant : pour une ligne du programme mal couverte, un genre de jouet et ce qu'il apprend, d'abord une solution gratuite, sans publicité ni lien payant
+- Question à l'auteur : quels jouets avez-vous déjà ? (Conseil : une simple liste suffit, les noms des boîtes sont parfaits.)
+
 ### A. Les jeux où l'on apprend le plus (séries difficiles)
 - [x] 26 décembre : Histoires : textes plus longs, ce qui n'est pas dit, l'ordre des causes, le sens d'un mot par la phrase
 - [x] 26 décembre : Pixel : coordonnées négatives, rotations, images codées en binaire, agrandir et réduire
