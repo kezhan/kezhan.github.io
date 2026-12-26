@@ -9,14 +9,21 @@
 
   /* ───────────── mémoire : tout reste sur l'appareil ───────────── */
   var CLE = 'atelier-du-peintre-1', CLED = 'atelier-du-peintre-dessins-', CLEF = 'atelier-du-peintre-feuille', MAXI = 40;
-  var mem = { son: true, faits: { 4: {}, 7: {} } }, tiroir = { 4: null, 7: null };
+  var mem = { son: true, faits: { 4: {}, 7: {}, 9: {} } }, tiroir = { 4: null, 7: null, 9: null };
   function lire(cle) { try { return JSON.parse(localStorage.getItem(cle) || 'null'); } catch (e) { return null; } }
   function ecrire(cle, v) { try { localStorage.setItem(cle, JSON.stringify(v)); return true; } catch (e) { return false; } }
   (function () {                         // une sauvegarde abîmée ne garde que ce qui est lisible
     var l = lire(CLE); if (!l || typeof l !== 'object') return; mem.son = l.son !== false;
-    [4, 7].forEach(function (a) { var f = l.faits && l.faits[a]; if (f && typeof f === 'object') LE[a].forEach(function (x) { if (f[x.id]) mem.faits[a][x.id] = 1; }); });
+    [4, 7, 9].forEach(function (a) { var f = l.faits && l.faits[a]; if (f && typeof f === 'object') LE[a].forEach(function (x) { if (f[x.id]) mem.faits[a][x.id] = 1; }); });
   })();
   function noter() { ecrire(CLE, mem); }
+  // La série suit l'enfant : la porte ouvre la 4 ou la 7 ; la 9 (grands.js) s'ouvre quand le niveau est là, ou quand la 7 est finie.
+  var JR = window.Joueurs;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function faites(a) { return LE[a].filter(function (l) { return mem.faits[a][l.id]; }).length; }
+  function finie(a) { return faites(a) === LE[a].length; }
+  function serieDe(p) { return p === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && faites(9)) ? 9 : p; }
   // un dessin rangé : { i, l: leçon ou 'libre', d: date, c: couleurs, p: [[étape, rang, [traits]]] } ou { …, f: papier, s: [[outil, couleur, taille, trait]] }
   function deplie(r, age) {
     try {
@@ -73,7 +80,7 @@
   var age = 4, ecran = 'accueil', mode = '', aDire = '', motMin = 0;
   function montrer(nom) {
     ecran = nom; document.body.dataset.ecran = nom; ['accueil', 'carte', 'atelier', 'galerie'].forEach(function (s) { $(s).hidden = s !== nom; });
-    $('maison').hidden = nom === 'accueil'; $('maison').setAttribute('aria-label', nom === 'carte' ? 'Revenir au choix de l’âge' : 'Revenir aux leçons'); $('redire').hidden = nom === 'accueil' || nom === 'galerie';
+    $('maison').hidden = nom === 'accueil'; $('maison').setAttribute('aria-label', nom === 'carte' ? 'Revenir à l’entrée' : 'Revenir aux leçons'); $('redire').hidden = nom === 'accueil' || nom === 'galerie';
     if (nom !== 'atelier') { mode = ''; toutArreter(); finFete(); } window.scrollTo(0, 0);
   }
   function mot(s, ms) { clearTimeout(motMin); $('mot').textContent = typo(s); $('mot').hidden = false; motMin = setTimeout(function () { $('mot').hidden = true; }, ms || 3800); if (age === 4) dire(s); }
@@ -89,11 +96,12 @@
   function encreLibre(k, traits) { var o = document.createElement('canvas'); o.width = Math.round(1000 * k); o.height = Math.round(800 * k); var y = o.getContext('2d'); y.setTransform(k, 0, 0, k, 0, 0); traits.forEach(function (s) { T.traitEntier(y, s); }); return o; }
 
   function carte(a) {
-    age = a; document.body.dataset.age = a; montrer('carte');
+    age = a; document.body.dataset.age = a === 9 ? 7 : a; document.body.dataset.serie = a; montrer('carte');
+    $('plusFacile').hidden = a === 4; $('plusDifficile').hidden = a === 9 || a === 7 && !(finie(7) || faites(9) || cran() >= 8.8);
     var liste = LE[a], faits = liste.filter(function (l) { return mem.faits[a][l.id]; }).length, miens = {}, proch = -1;
     dessins(a).forEach(function (r) { if (r.l !== 'libre') miens[r.l] = r; });
     $('compte').innerHTML = D.ICO.etoile + '<span>' + faits + ' / ' + liste.length + '</span>'; $('compte').setAttribute('aria-label', faits + ' leçons réussies sur ' + liste.length);
-    aDire = faits === liste.length ? 'Toutes les leçons sont réussies ! Refais celle que tu veux, ou invente sur la feuille libre.' : a === 4 ? 'Choisis un dessin !' : 'Chaque leçon t’apprend un secret de dessinateur.'; $('carteTexte').textContent = typo(aDire);
+    aDire = faits === liste.length ? 'Toutes les leçons sont réussies ! Refais celle que tu veux, ou invente sur la feuille libre.' : a === 4 ? 'Choisis un dessin !' : a === 9 ? 'Construis d’abord, dessine ensuite : les secrets des grands dessinateurs.' : 'Chaque leçon t’apprend un secret de dessinateur.'; $('carteTexte').textContent = typo(aDire);
     var ol = $('lecons'); ol.textContent = '';
     liste.forEach(function (l, i) {
       var fait = !!mem.faits[a][l.id], ouvert = fait || !i || !!mem.faits[a][liste[i - 1].id], li = document.createElement('li'), b = document.createElement('button'), c = document.createElement('canvas'); if (ouvert && !fait && proch < 0) proch = i;
@@ -168,7 +176,7 @@
 
   /* ───────────── une leçon ───────────── */
   var S = null, attente = 0, palir = 0, demo = 0, demoMin = 0;
-  function ouvrirLecon(l) { V = null; S = { lecon: l, J: P.carnet(l), e: -1, choix: {}, phase: 'dessin', id: numero() }; atelier('lecon'); bas(''); etape(0, l.intro, 'info'); tailler(); toutRedessiner(); }
+  function ouvrirLecon(l) { V = null; S = { lecon: l, J: P.carnet(l), e: -1, choix: {}, phase: 'dessin', id: numero(), ratees: 0 }; atelier('lecon'); bas(''); etape(0, l.intro, 'info'); tailler(); toutRedessiner(); }
   function cibles() { return P.ciblesDe(S.lecon, S.e, S.J); }
   function et() { return S.lecon.etapes[S.e]; }
   function etape(e, avant, genre) {
@@ -239,11 +247,12 @@
   function trainee(p, a) { var n = Math.max(2, Math.round(p.length * a)), q = p.slice(0, n), u = Math.max(1, 0.55 / k); cG.beginPath(); P.trace(cG, q); cG.lineCap = cG.lineJoin = 'round'; cG.strokeStyle = '#f2603c'; cG.lineWidth = 12 * u; cG.stroke(); crayonAu(q[n - 1]); }
   function relit(e, a, p) { var n = e.rang + 1, i = Math.min(n, Math.floor(a * (n + 0.99))), j; for (j = 0; j < Math.min(i + 1, e.rang); j++) { cG.beginPath(); cG.arc(e.x - (e.rang - j) * 133, e.y, 64, 0, 6.3); cG.lineWidth = 12; cG.strokeStyle = j === i ? '#f2603c' : 'rgba(242,96,60,.4)'; cG.stroke(); } if (a > 0.85 || S.essais > 1) { cG.beginPath(); P.trace(cG, p); cG.strokeStyle = 'rgba(242,96,60,.75)'; cG.lineWidth = 12; cG.lineCap = 'round'; cG.stroke(); } }
 
-  /* regarder le tracé et répondre */
   var DITS = {
     4: { place: 'Jolie forme ! Pose-la sur les pointillés.', petit: 'C’est ça ! Fais-le plus grand.', grand: 'C’est ça ! Fais-le plus petit.', presque: 'Presque ! Suis bien le chemin.', forme: 'Regarde le crayon, puis essaie.', gribouille: 'Quel beau gribouillage ! Garde-le pour la feuille libre. Ici, regarde le geste.', suite: 'Continue, il en manque un bout !', rien: 'Pose ton doigt sur le point vert, et glisse.', deja: 'Celui-là est déjà fait ! Fais le suivant.' },
     7: { place: 'La forme est bonne, mais pas à sa place. Regarde les repères.', petit: 'Bonne forme, mais trop petite.', grand: 'Bonne forme, mais trop grande.', presque: 'Presque ! Reste plus près du chemin.', forme: 'Regarde le geste, puis recommence.', gribouille: 'Beau gribouillage, à garder pour la feuille libre ! Ici, un seul passage suffit.', suite: 'Très bien, continue : il en manque un bout.', rien: 'Pose le doigt ou le stylet sur le point vert, puis glisse.', deja: 'Cette partie est déjà dessinée. Passe à la suivante.' }
   };
+  DITS[9] = DITS[7];
+  /* regarder le tracé et répondre */
   function regarde(p, c, perdu) {
     if (S.phase !== 'dessin') { net(cV); return; } var e = et();
     if (e.q === 'touche') { net(cV); if (!perdu) touche(p[p.length - 1]); return; }
@@ -264,7 +273,7 @@
   }
   function efface() { vif.className = 'part'; clearTimeout(palir); palir = setTimeout(function () { net(cV); vif.className = ''; }, 280); }
   function erreur(texte, j) {
-    S.essais++; son.aide(); efface();
+    S.essais++; S.ratees++; son.aide(); efface();
     if (S.essais >= 5 && j !== undefined) { // personne ne reste coincé : Fusain trace ce morceau avec l'enfant
       S.essais = 0; delete S.garde[j]; var c = S.cib[j]; parole(null, 'Celui-là, Fusain le trace avec toi. On continue !', 'bon'); valide(j, [c.pt ? [c.pt] : c.p.slice()], true); return;
     }
@@ -286,7 +295,7 @@
     if (S.e + 1 < S.lecon.etapes.length) etape(S.e + 1, fait, 'bon'); else couleurs(fait);
   }
   function touche(q) {
-    var v = et().juge(q[0], q[1], S.J); if (v === true) return valide(0, [[q]]); S.essais++; son.aide(); parole(null, v, 'astuce'); guides(); disque(cG, q[0], q[1], 14, '#f2603c', '#fff'); clearTimeout(attente); attente = setTimeout(montreGeste, 500);
+    var v = et().juge(q[0], q[1], S.J); if (v === true) return valide(0, [[q]]); S.essais++; S.ratees++; son.aide(); parole(null, v, 'astuce'); guides(); disque(cG, q[0], q[1], 14, '#f2603c', '#fff'); clearTimeout(attente); attente = setTimeout(montreGeste, 500);
   }
   function ombre(p, perdu) {
     var e = et(), h = e.def(S.J), b = T.boite(h.clip(S.J)), q = T.reech(p, 8), dans = q.filter(function (z) { return T.dedans(z, h.clip(S.J)); }), clair = e.clair(S.J);
@@ -332,9 +341,10 @@
   }
   function finir() {
     S.phase = 'fin'; var L = S.lecon, premier = !mem.faits[age][L.id], adresse = '';
+    if (premier) { try { if (joueur()) JR.resultat(S.ratees <= 4); } catch (e) { /* sans joueur */ } }      // l'avis d'abord : la sauvegarde ferait compter la réussite deux fois
     mem.faits[age][L.id] = 1; noter();
     var r = { i: S.id, l: L.id, d: Date.now(), c: S.choix, p: S.J.pieces.map(function (p) { return [p.e, p.j, p.s.map(function (s) { return T.range(s); })]; }) }, plein = accroche(age, r);
-    try { if (premier && window.Paquet) adresse = window.Paquet.donner(String(age), 'dessin-' + age + '-' + L.id) || ''; } catch (e) { adresse = ''; }
+    try { if (premier && window.Paquet) adresse = window.Paquet.donner(age === 4 ? '4' : '7', 'dessin-' + age + '-' + L.id) || ''; } catch (e) { adresse = ''; }
     V = { lecon: L, J: S.J, choix: S.choix, titre: L.titre }; atelier('fin'); net(cV); net(cG);
     var i = LE[age].indexOf(L), suiv = LE[age][i + 1];
     parole(L.anime, '', '', false); aDire = L.anime + ' ' + L.savoir; if (age === 4) dire(aDire);
@@ -449,7 +459,8 @@
   $('maison').onclick = function () { son.clic(); if (ecran === 'carte') { document.body.dataset.age = ''; montrer('accueil'); } else carte(age); };
   $('versLibre').innerHTML = D.ICO.pinceau + '<span>Feuille libre</span>'; $('versGalerie').innerHTML = D.ICO.garder + '<span>Ma galerie</span>';
   $('versLibre').onclick = function () { son.clic(); libre(); }; $('versGalerie').onclick = function () { son.clic(); galerie(); };
-  Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) { b.onclick = function () { son.clic(); carte(+b.dataset.age); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) { b.onclick = function () { son.clic(); carte(serieDe(+b.dataset.age)); }; });
+  $('plusFacile').onclick = function () { son.clic(); carte(age === 9 ? 7 : 4); }; $('plusDifficile').onclick = function () { son.clic(); carte(age === 4 ? 7 : 9); };
   document.addEventListener('visibilitychange', function () { if (document.hidden) { taire(); stopDemo(); clearTimeout(attente); frottement(-1); if (brouillon) sauveBrouillon(); if (ac && ac.state === 'running') ac.suspend(); } else if (mode === 'lecon' && S && S.phase === 'dessin') patiente(); });
   window.addEventListener('pagehide', function () { if (brouillon) sauveBrouillon(); });
   document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && ecran === 'atelier') { e.preventDefault(); var b = $('defait') || $('annule'); if (b && !b.disabled) b.click(); } });

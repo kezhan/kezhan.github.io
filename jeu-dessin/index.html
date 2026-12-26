@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>J’apprends à dessiner</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Apprendre vraiment à dessiner, au doigt ou au stylet, étape par étape, pour les 4 et 7 ans : ronds, vagues, chat, voiture, bonhomme, puis renard, camion, dinosaure et personnage qui court. Les dessins s’animent et vont dans une galerie, sur l’appareil.">
+<meta name="description" content="Apprendre vraiment à dessiner, au doigt ou au stylet, étape par étape, au niveau de l’enfant : ronds, vagues, chat, voiture, bonhomme, puis renard, camion, dinosaure et personnage qui court. Les dessins s’animent et vont dans une galerie, sur l’appareil.">
 <meta name="theme-color" content="#d3ebe3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,6 +47,8 @@
     <header>
       <div><h1 id="carteTitre">Les leçons</h1><p id="carteTexte"></p></div>
       <p id="compte"></p>
+      <div class="paliers"><button type="button" class="palier" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg><span>Plus facile</span></button>
+        <button type="button" class="palier" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg><span>Plus difficile</span></button></div>
       <div class="portes">
         <button type="button" id="versLibre" class="gros"></button>
         <button type="button" id="versGalerie" class="gros clair"></button>
@@ -83,6 +85,7 @@
 <script src="moteur.js"></script>
 <script src="peinture.js"></script>
 <script src="lecons.js"></script>
+<script src="grands.js"></script>
 <script src="dessins.js"></script>
 <script src="jeu.js"></script>
 </body>

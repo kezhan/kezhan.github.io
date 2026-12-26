@@ -1,5 +1,5 @@
 // Joue réellement « J'apprends à dessiner » dans Chromium (Playwright), avec de vrais contacts tactiles un peu tremblés :
-// toutes les leçons des deux âges jusqu'au bout, une erreur volontaire à chaque genre d'étape, à quatre tailles d'écran, puis des
+// toutes les leçons des trois séries jusqu'au bout, une erreur volontaire à chaque genre d'étape, à quatre tailles d'écran, puis des
 // épreuves (rotation en plein trait, paume, deux doigts, stylet, sauvegarde abîmée, interdite ou pleine, mouvement réduit, repos…).
 //   (depuis la racine du site)  python3 -m http.server 8811 &
 //   node jeu-dessin/outils/jouer.js [dossier des captures]     options : --taille=390x844  --age=4  --epreuve=1 (à 5)  --sans-epreuves  --sans-parcours
@@ -38,7 +38,7 @@ function etat(p) {
   return p.evaluate(function () {
     var A = __atelier, S = A.S(); if (!S) return { mode: A.mode() }; var et = S.lecon.etapes[S.e], q = et.q || 'trace';
     return { mode: A.mode(), phase: S.phase, e: S.e, q: q, essais: S.essais, n: S.J.pieces.length, garde: Object.keys(S.garde).length, classe: et.classe, x: et.x, y: et.y, id: S.lecon.id, aide: document.getElementById('aide').hidden ? '' : document.getElementById('aide').textContent,
-      bon: q === 'touche' && S.phase === 'dessin' ? et.bon(S.J) : null, hach: q === 'ombre' && S.phase === 'dessin' ? et.hachures(S.J) : null, reste: S.phase === 'dessin' && (q === 'trace' || q === 'motif') ? A.restantes().map(function (x) { return x.c.pt ? [x.c.pt] : x.c.p; }) : [] };
+      bon: q === 'touche' && S.phase === 'dessin' ? et.bon(S.J) : null, clair: q === 'ombre' ? et.clair(S.J).filter(function (z) { return z[0] > 0; }).filter(function (_, i, l) { return i % Math.ceil(l.length / 12) === 0; }) : [], hach: q === 'ombre' && S.phase === 'dessin' ? et.hachures(S.J) : null, reste: S.phase === 'dessin' && (q === 'trace' || q === 'motif') ? A.restantes().map(function (x) { return x.c.pt ? [x.c.pt] : x.c.p; }) : [] };
   });
 }
 async function inspecter(p, ou) {        // ce qu'un œil verrait : débordement, bouton hors écran ou trop petit, texte coupé
@@ -59,7 +59,7 @@ async function jouerLecon(p, age, i, o) {
     s = await etat(p); if (s.phase !== 'dessin') break; var cle = s.e + '-' + s.n; coince = cle === avant ? coince + 1 : 0; avant = cle; if (coince > 3) { souci('leçon ' + s.id + ' étape ' + s.e + ' : bloquée (' + s.aide + ')'); return; }
     if (o.rate && !vus[s.q]) {           // une erreur volontaire à la première étape de chaque genre
       vus[s.q] = 1;
-      if (s.q === 'trace') await trace(p, tremble(tortille(s.reste[0]), 10)); else if (s.q === 'touche') await trace(p, [[30, 30], [30, 31]]); else if (s.q === 'motif') await trace(p, [[s.x, s.y - 40], [s.x, s.y], [s.x, s.y + 40]].concat(s.classe === 'trait' ? [[s.x + 40, s.y + 30], [s.x + 40, s.y - 30], [s.x, s.y - 40]] : [])); else await trace(p, [[360, 330], [420, 290], [380, 350], [450, 300]]);
+      if (s.q === 'trace') await trace(p, tremble(tortille(s.reste[0]), 10)); else if (s.q === 'touche') await trace(p, [[30, 30], [30, 31]]); else if (s.q === 'motif') await trace(p, [[s.x, s.y - 40], [s.x, s.y], [s.x, s.y + 40]].concat(s.classe === 'trait' ? [[s.x + 40, s.y + 30], [s.x + 40, s.y - 30], [s.x, s.y - 40]] : [])); else await trace(p, s.clair.length ? s.clair : [[360, 330], [420, 290], [380, 350], [450, 300]]);
       await pause(60); var z = await etat(p); if (!(z.essais > s.essais) || !z.aide) souci('leçon ' + s.id + ' (' + s.q + ') : le tracé raté n’a pas déclenché d’aide');
       if (o.nom) { await pause(750); await photo(p, o.nom + '-aide-' + s.q); await inspecter(p, o.nom + ' aide'); } continue;
     }
@@ -75,16 +75,23 @@ async function jouerLecon(p, age, i, o) {
 function taille(c) { var a = 1e9, b = -1e9, d = 1e9, e = -1e9; c.forEach(function (q) { a = Math.min(a, q[0]); b = Math.max(b, q[0]); d = Math.min(d, q[1]); e = Math.max(e, q[1]); }); return Math.max(b - a, e - d); }
 function tortille(c) { var r = [], i, y0 = c[0][1] > 400 ? 90 : 620; for (i = 0; i < 60; i++) r.push([300 + 260 * Math.abs(Math.sin(i * 0.7)), y0 + 70 * Math.sin(i * 1.9)]); return r; }
 
+// la série 9 n'a pas de porte à elle : on arrive par la porte 7, une fois la série 7 finie
+async function porte(p, a) {
+  if (a === 9) { await p.evaluate(function () { var m = JSON.parse(localStorage.getItem('atelier-du-peintre-1') || '{"son":true,"faits":{}}'); m.faits[7] = {}; Lecons[7].forEach(function (l) { m.faits[7][l.id] = 1; }); localStorage.setItem('atelier-du-peintre-1', JSON.stringify(m)); }); await p.reload(); await pause(300); }
+  await touche(p, '.age[data-age="' + Math.min(a, 7) + '"]'); if (a === 9) { await pause(100); await touche(p, '#plusDifficile'); }
+}
+function paquets(p, a) { return p.evaluate(function (a) { return (JSON.parse(localStorage.getItem('cartes-album-' + a) || '{}').paquets) || 0; }, Math.min(a, 7)); }
+
 async function parcours(nav, w, h) {
   var nom = w + 'x' + h, p = await ouvrir(nav, { w: w, h: h }), age, i, ids; console.log('parcours ' + nom); await pause(1400); await photo(p, nom + '-accueil'); await inspecter(p, nom + ' accueil');
-  for (age = 4; age <= 7; age += 3) {
-    if (AGE && age !== AGE) continue; await touche(p, '.age[data-age="' + age + '"]'); await pause(150); if (age === 4) await photo(p, nom + '-carte'); await inspecter(p, nom + ' carte'); ids = await p.locator('.lecon').evaluateAll(function (l) { return l.map(function (b) { return b.dataset.id; }); });
+  for (age of [4, 7, 9]) {
+    if (AGE && age !== AGE) continue; await porte(p, age); var deja = await paquets(p, age); await pause(150); if (age === 4) await photo(p, nom + '-carte'); await inspecter(p, nom + ' carte'); ids = await p.locator('.lecon').evaluateAll(function (l) { return l.map(function (b) { return b.dataset.id; }); });
     await touche(p, '.lecon[data-id="' + ids[0] + '"]');
     for (i = 0; i < ids.length; i++) { var t0 = Date.now(); await jouerLecon(p, age, i, { rate: true, nom: nom + '-' + age + '-' + ids[i], photo: 1 + i % 3 }); console.log('  ' + age + ' ans ' + ids[i] + ' ' + (Date.now() - t0) + ' ms'); if (i + 1 < ids.length) await touche(p, '#suivante'); }
     await touche(p, '#versCarte'); await pause(250); await photo(p, nom + '-carte-finie-' + age); var faits = await p.locator('.lecon.faite').count(); verifie(faits === ids.length, nom + ' : ' + faits + ' leçons réussies à ' + age + ' ans');
     await touche(p, '#versGalerie'); await pause(250); await photo(p, nom + '-galerie-' + age); await inspecter(p, nom + ' galerie'); verifie(await p.locator('.tableau').count() === ids.length, nom + ' : galerie complète à ' + age + ' ans');
     await p.locator('.tableau').nth(2).tap(); await pause(700); await photo(p, nom + '-vue-' + age); await inspecter(p, nom + ' vue'); await touche(p, '#maison');
-    var n = await p.evaluate(function (a) { return JSON.parse(localStorage.getItem('cartes-album-' + a)).paquets; }, age); verifie(n === ids.length, nom + ' : ' + n + ' paquets, un par leçon');
+    var n = await paquets(p, age) - deja; verifie(n === ids.length, nom + ' : ' + n + ' paquets, un par leçon');
     var octets = await p.evaluate(function (a) { return localStorage.getItem('atelier-du-peintre-dessins-' + a).length; }, age); console.log('  dessins gardés : ' + octets + ' caractères');
     if (age === 7) { await touche(p, '.lecon'); await jouerLecon(p, 7, 0, {}); verifie(await p.locator('#paquet').count() === 0, nom + ' : une leçon refaite ne redonne pas de paquet'); await touche(p, '#maison'); }
     await touche(p, '#maison');
@@ -137,8 +144,8 @@ async function epreuves(nav) {
     'stockage interdit': function () { Object.defineProperty(window, 'localStorage', { get: function () { throw new Error('interdit'); } }); }, 'stockage plein': function () { Storage.prototype.setItem = function () { throw new DOMException('plein', 'QuotaExceededError'); }; }, 'ni voix ni son': function () { delete window.speechSynthesis; Object.defineProperty(window, 'speechSynthesis', { value: undefined }); window.AudioContext = window.webkitAudioContext = undefined; } };
   for (a in cas) { p = await ouvrir(nav, { avant: cas[a], sansPaquet: a === 'ni voix ni son' }); await touche(p, '.age[data-age="4"]'); await touche(p, '.lecon'); await jouerLecon(p, 4, 0, {}); s = await etat(p); if (a === 'stockage plein') await photo(p, 'epreuve-plein'); await touche(p, '#galer'); await pause(100); b = await p.locator('.tableau').count(); verifie(s.mode === 'fin' && b === 1, a + ' : la leçon va au bout, le dessin est visible'); await touche(p, '#maison'); await touche(p, '#versLibre'); await trace(p, [[200, 200], [300, 300], [400, 200]]); await touche(p, '#garde'); await touche(p, '#maison'); await fermer(p, a); }
   }
-  if (!EP || EP === 4) {   // mouvement réduit : les vingt leçons vont au bout, l'aide se voit
-  p = await ouvrir(nav, { calme: true }); for (a = 4; a <= 7; a += 3) { if (AGE && a !== AGE) continue; await touche(p, '.age[data-age="' + a + '"]'); await touche(p, '.lecon'); var N = a === 4 ? 11 : 10; for (b = 0; b < N; b++) { await jouerLecon(p, a, b, { rate: b % 3 === 0 }); if (b < N - 1) await touche(p, '#suivante'); } if (a === 4) await photo(p, 'epreuve-calme'); verifie(await p.evaluate(function () { return __atelier.vie() === 0; }), 'mouvement réduit, ' + a + ' ans : leçons finies, rien ne bouge sans qu’on le demande'); await touche(p, '#maison'); await touche(p, '#maison'); } await fermer(p, 'mouvement réduit');
+  if (!EP || EP === 4) {   // mouvement réduit : toutes les leçons vont au bout, l'aide se voit
+  p = await ouvrir(nav, { calme: true }); for (a of [4, 7, 9]) { if (AGE && a !== AGE) continue; await porte(p, a); await touche(p, '.lecon'); var N = { 4: 11, 7: 10, 9: 8 }[a]; for (b = 0; b < N; b++) { await jouerLecon(p, a, b, { rate: b % 3 === 0 }); if (b < N - 1) await touche(p, '#suivante'); } if (a === 4) await photo(p, 'epreuve-calme'); verifie(await p.evaluate(function () { return __atelier.vie() === 0; }), 'mouvement réduit, ' + a + ' ans : leçons finies, rien ne bouge sans qu’on le demande'); await touche(p, '#maison'); await touche(p, '#maison'); } await fermer(p, 'mouvement réduit');
   }
   if (!EP || EP === 5) {   // au repos, plus rien ne tourne
   p = await ouvrir(nav, { avant: function () { var r = window.requestAnimationFrame; window.__img = 0; window.requestAnimationFrame = function (f) { window.__img++; return r.call(window, f); }; } }); var repos = async function (nom, ms) { await pause(ms); var x = await p.evaluate(function () { window.__img = 0; return 0; }); await pause(1200); x = await p.evaluate(function () { return window.__img + document.getAnimations().filter(function (q) { return q.playState === 'running'; }).length; }); verifie(x === 0, 'au repos (' + nom + ') : aucune animation'); };
