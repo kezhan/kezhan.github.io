@@ -1,9 +1,9 @@
 // Joue des missions jusqu'au bout avec de vrais doigts (événements tactiles), en suivant ce que l'aide montre à l'enfant.
-//   node outils/jouer.mjs 1180x820 4:1 4:2 7:3 ...     (sans mission : toutes) ; CAPTURES=dossier pour garder des images
+//   node outils/jouer.mjs 1180x820 4:1 7:3 9:2 ...     (sans mission : toutes) ; CAPTURES=dossier pour garder des images
 // Chaque quiz commence par une mauvaise réponse. Le jeu tourne en accéléré, image allégée (?q=mini).
 import { contexte, base, fin } from './navigateur.mjs';
 const [, , T = '1180x820', ...choix] = process.argv, [W, H] = T.split('x').map(Number), D = process.env.CAPTURES, VITE = +(process.env.VITE || 4);
-const L = choix.length ? choix.map(s => s.split(':').map(Number)) : [4, 7].flatMap(a => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(m => [a, m]));
+const L = choix.length ? choix.map(s => s.split(':').map(Number)) : [4, 7, 9].flatMap(a => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(m => [a, m]));
 const attendre = ms => new Promise(r => setTimeout(r, ms)); let rates = 0; const avancement = s => s.pips;
 async function jouer([a, m]) {
   const c = await contexte(W, H), p = await c.newPage(), cdp = await c.newCDPSession(p), err = [], nom = a + ':' + m, t0 = Date.now(); let etape = '', tEtape = t0, vus = new Set(), tenus = [], fini = false, dernier = '';

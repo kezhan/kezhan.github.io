@@ -4,11 +4,12 @@
  *   guide()   : {cmd : le bouton à tenir, choix, ronds, fleche, aide} : ce qu'il faut faire maintenant
  *   toucher, glisser, lacher : le doigt sur la scène ; moteur() : le bruit du moteur, de 0 à 1 */
 import { mel, borne, lisse, amorti, TAU } from './monde.js';
+import { missions9 } from './missions9.js';
 import { missions7 } from './missions7.js';
 import { ENGINS } from './donnees.js';
 
 /* un bloc de brique, de béton ou de bois, dans la matière commune (code : voir matieres.js) */
-export const BRIQUE = 124, BETON = 122, BOIS = 120;
+export const BRIQUE = 124, BETON = 122, BOIS = 120, CODES = {brique: BRIQUE, beton: BETON, bois: BOIS};
 export function bloc(M, l, h, p, couleur, code = 95) {
   const T = M.T, g = new T.BoxGeometry(l, h, p), n = g.attributes.position.count, c = new T.Color(couleur), C = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { C[i * 4] = c.r * 255; C[i * 4 + 1] = c.g * 255; C[i * 4 + 2] = c.b * 255; C[i * 4 + 3] = code; }
   g.setAttribute('color', new T.BufferAttribute(C, 4, true)); const m = new T.Mesh(g, M.mat); m.castShadow = m.receiveShadow = true; return m;
@@ -300,4 +301,4 @@ const M4 = {
   }
 };
 
-export function creerMissions() { return {4: M4, 7: missions7({grueFacile, sousLeDoigt, bloc, BRIQUE, BETON, BOIS})}; }
+export function creerMissions() { return {4: M4, 7: missions7({grueFacile, sousLeDoigt, bloc, BRIQUE, BETON, BOIS}), 9: missions9({bloc, codes: CODES})}; }

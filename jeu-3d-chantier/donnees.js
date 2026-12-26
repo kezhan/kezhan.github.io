@@ -1,5 +1,7 @@
 /* Le grand chantier : les missions et tout ce qui se lit ou s'entend. Chaque fait a été relu.
  * texte : ce qui s'affiche ; dit : ce que la voix dit (sinon, le texte) ; fait : ce qu'on retient. */
+import { M9 } from './donnees9.js';
+
 export const ENGINS = {
   pelleteuse: {nom: 'la pelleteuse', le: 'La pelleteuse', role: 'elle creuse', signe: 'un long bras avec un godet au bout'},
   camion: {nom: 'le camion-benne', le: 'Le camion-benne', role: 'il transporte la terre', signe: 'une grande benne derrière la cabine'},
@@ -48,5 +50,6 @@ export const MISSIONS = {
     {id: 'grue', titre: 'Grutier !', image: 'clocher', fait: 'Le grutier a trois commandes : la flèche tourne, le chariot avance ou recule, le crochet monte ou descend. Et il attend que la charge ne se balance plus avant de la poser.',
       quiz: {question: 'Dans quel ordre a-t-on construit l’école ?', choix: [
         {t: 'Fondations, murs, charpente, toit', ok: 1}, {t: 'Murs, fondations, toit, charpente', aide: 'Les murs s’appuient sur les fondations : elles doivent donc être là avant eux. Et la charpente porte le toit.'}, {t: 'Fondations, charpente, murs, toit', aide: 'La charpente repose sur les murs : il faut donc les monter avant elle.'}], bravo: 'Parfait ! Chaque partie repose sur celle d’en dessous.'}}
-  ]
+  ],
+  9: M9      // l'atelier des machines : donnees9.js
 };

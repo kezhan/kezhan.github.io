@@ -1,6 +1,6 @@
 /* Le grand chantier : l'interface, les commandes, la voix, les sons et la boucle d'images.
  *
- * Deux âges, neuf missions chacun (donnees.js). Les règles de chaque mission sont dans missions.js : une mission rend
+ * Trois séries de neuf missions (donnees.js, donnees9.js). Les règles sont dans missions.js, missions7.js et missions9.js : une mission rend
  * tic(dt) et guide(). guide() dit ce qu'il faut faire maintenant : l'aide s'en sert pour montrer le bon bouton, et les
  * essais automatiques (outils/jouer.mjs) pour jouer comme un enfant.
  * Une erreur ne coûte rien : elle fait venir une explication. Chaque mission laisse un fait à retenir et, la première
@@ -8,17 +8,18 @@
 import { creerMonde, webglPossible, borne, mel, amorti } from './monde.js';
 import { creerEngins } from './engins.js';
 import { MISSIONS } from './donnees.js';
-import { creerMissions, bloc, BETON } from './missions.js';
+import { creerMissions, bloc, BETON, CODES } from './missions.js';
+import { vignettes9 } from './missions9.js';
 
 const $ = id => document.getElementById(id);
 const calme = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-const CLE = 'jeu-3d-chantier', params = new URLSearchParams(location.search), TOUT = params.has('tout');
+const CLE = 'jeu-3d-chantier', SERIES = [4, 7, 9], params = new URLSearchParams(location.search), TOUT = params.has('tout');
 
 /* ---- ce qui est gardé dans le navigateur ---- */
-const garde = {fait: {4: {}, 7: {}}, muet: false};
+const garde = {fait: {4: {}, 7: {}, 9: {}}, muet: false};
 try {      // on ne reprend que ce qu'on reconnaît : une sauvegarde abîmée ne casse rien
   const g = JSON.parse(localStorage.getItem(CLE) || '{}');
-  if (g && typeof g === 'object') { garde.muet = g.muet === true; for (const a of [4, 7]) { const f = g.fait && g.fait[a]; if (f && typeof f === 'object') for (const m of MISSIONS[a]) if (f[m.id]) garde.fait[a][m.id] = 1; } }
+  if (g && typeof g === 'object') { garde.muet = g.muet === true; for (const a of SERIES) { const f = g.fait && g.fait[a]; if (f && typeof f === 'object') for (const m of MISSIONS[a]) if (f[m.id]) garde.fait[a][m.id] = 1; } }
 } catch (e) { /* navigation privée : on joue sans mémoire */ }
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(garde)); } catch (e) { /* tant pis */ } }
 
@@ -27,7 +28,13 @@ let M = null, E = null, TYPES = null, portraits = {};
 let age = null, iMission = 0, def = null, mission = null, ecran = 'charge', bloque = false, aideActive = false, erreurs = 0, tCalme = 0, vite = 1, texteVoix = '', derniereParole = '';
 let attentes = [], objets = [], guideVu = null;
 const parc = {};        // les engins et les ouvriers déjà fabriqués
-const typo = t => String(t == null ? '' : t).replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (kg|m|cm|t)\b/g, '$1\u00a0$2');
+const typo = t => String(t == null ? '' : t).replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (kg|m|cm|cm²|t|tours?|dents|brins?|%)(?![\wà-ÿ])/g, '$1\u00a0$2').replace(/ ([×÷=→])/g, '\u00a0$1');
+
+/* ---- la série suit l'enfant : le niveau vient de joueurs.js ---- */
+const JR = window.Joueurs, cran = () => { try { return (JR && JR.actif() && JR.difficulte()) || 0; } catch (e) { return 0; } };
+const serieDe = p => p === 7 && (cran() >= 8.8 || faites(7) >= MISSIONS[7].length || (cran() >= 8.2 && faites(9))) ? 9 : p;
+let faute = false, nFautes = 0;      // un seul avis par exercice (une mission, ou une étape de la série difficile) : la première erreur, ou la réussite sans erreur
+function avis(juste) { if (juste ? faute : faute || !(faute = true)) return; if (!def || garde.fait[age][def.id]) return; try { if (JR && JR.actif()) JR.resultat(juste); } catch (e) { /* on joue sans suivi */ } }
 const ecrire = (el, t) => { t = typo(t); if (el.textContent !== t) el.textContent = t; };
 
 /* ================================================================ LES SONS (Web Audio, fabriqués ici) */
@@ -79,7 +86,7 @@ let voix = null;
 function choisirVoix() { if (!window.speechSynthesis) return; try { const v = speechSynthesis.getVoices().filter(x => /^fr/i.test(x.lang)); voix = v.find(x => /fr[-_]FR/i.test(x.lang) && x.localService) || v.find(x => /fr[-_]FR/i.test(x.lang)) || v[0] || null; } catch (e) { voix = null; } }
 function dire(t) {
   if (!t) return; derniereParole = t; if (garde.muet || !window.speechSynthesis) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/\bkg\b/g, 'kilos').replace(/(\d) cm(?![\wà-ÿ])/g, '$1 centimètres').replace(/(\d) m(?![\wà-ÿ])/g, '$1 mètres').replace(/(\d) t(?![\wà-ÿ])/g, '$1 tonnes')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = age === 4 ? 0.9 : 0.97; u.pitch = 1.06; speechSynthesis.speak(u); } catch (e) { /* le texte reste écrit */ }
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/ cm²/g, ' centimètres carrés').replace(/ ÷ /g, ' divisé par ').replace(/ × /g, ' fois ').replace(/ → /g, ', ').replace(/\bkg\b/g, 'kilos').replace(/(\d) cm(?![\wà-ÿ])/g, '$1 centimètres').replace(/(\d) m(?![\wà-ÿ])/g, '$1 mètres').replace(/(\d) t(?![\wà-ÿ])/g, '$1 tonnes')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = age === 4 ? 0.9 : 0.97; u.pitch = 1.06; speechSynthesis.speak(u); } catch (e) { /* le texte reste écrit */ }
 }
 function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
 
@@ -125,7 +132,9 @@ function choix(L, faire, choisi) {
   const C = $('cMilieu'); C.querySelectorAll('.engin,.config').forEach(b => b.remove()); C.classList.toggle('large', !!L && !!L[0].image); if (!L) { marges(); return; } L.slice().reverse().forEach(q => {
     const b = document.createElement('button'); b.type = 'button'; b.dataset.choix = q.id; b.className = q.image ? 'engin' : 'action config' + (q.id === choisi ? ' choisi' : '');
     if (q.image) { const i = document.createElement('img'); i.alt = ''; i.src = portraits[q.image] || ''; b.appendChild(i); b.setAttribute('aria-label', q.nom); } else { b.textContent = typo(q.t); if (q.nom) b.setAttribute('aria-label', q.nom); }
-    b.addEventListener('click', () => { if (bloque || !mission) return; audio(); sons.touche(); tCalme = 0; C.querySelectorAll('.config').forEach(x => x.classList.toggle('choisi', x === b)); faire(q.id, b); }); C.prepend(b);
+    /* un toucher commencé sur le bouton d'avant, au même endroit, ne compte pas pour celui-ci */
+    let vise = false; b.addEventListener('pointerdown', () => { vise = true; });
+    b.addEventListener('click', ev => { if (ev.detail && !vise) return; vise = false; if (bloque || !mission) return; audio(); sons.touche(); tCalme = 0; C.querySelectorAll('.config').forEach(x => x.classList.toggle('choisi', x === b)); faire(q.id, b); }); C.prepend(b);
   });
   if (!Object.keys(boutons).some(n => n !== 'action')) { $('commandes').classList.add('seul'); $('commandes').classList.remove('actif'); } else document.body.classList.add('actionHaute'); marges();
 }
@@ -166,10 +175,11 @@ const J = {
   prendre(nom) { let o = parc[nom]; if (!o) { const C = {pelleteuse: 'Pelleteuse', camion: 'Benne', betonniere: 'Betonniere', rouleau: 'Rouleau', grue: 'Grue'}[nom]; o = parc[nom] = C ? new E[C]() : new E.Bonhomme(nom); } o.voir(true); return o; },
   ajoute(o) { M.scene.add(o); objets.push(o); return o; }, pose(nom, x, y, z, r, e) { return J.ajoute(M.pose(nom, x, y, z, r, e)); }, garderTrace(o) { objets.push(o); return o; }, enleve(o) { if (o.parent) o.parent.remove(o); },
   consigne(t, dit, image) { ecrire($('mTexte'), t); if (image && portraits[image]) $('mPhoto').src = portraits[image]; texteVoix = dit || t; const c = $('mission'); c.classList.remove('neuve'); void c.offsetWidth; c.classList.add('neuve'); dire(texteVoix); marges(); tCalme = 0; },
-  erreur(t) { erreurs++; tErr = tJeu; aideActive = true; sons.oups(); aide(t); },
+  erreur(t, douce) { if (!douce) avis(false); erreurs++; tErr = tJeu; aideActive = age !== 9 || ++nFautes >= 3; sons.oups(); aide(t); },
+  cacherAide() { cacherAide(); }, nouvelle() { faute = false; nFautes = 0; aideActive = false; }, gagnee() { avis(true); sons.bravo(); },
   /* une remarque douce, pas plus d'une fois toutes les 4 secondes */
-  remarque(t) { if (tJeu - tErr < 4) return false; J.erreur(t); return true; },
-  bien(t) { if (t) aide(t, true); progres(); },
+  remarque(t) { if (tJeu - tErr < 4) return false; J.erreur(t, true); return true; },
+  bien(t, duree) { if (t) aide(t, true, duree); progres(); },
   progres() { progres(); }, apres(s, f) { attentes.push({t: s, f}); },
   figer(oui) { bloque = oui; if (oui) relacher(); }, get bloque() { return bloque; },
   cadrer(c, net) { M.cadrer(c, net); }, reussir
@@ -197,7 +207,7 @@ function vitrine(a, n) {
   else { J.prendre('enfant1').placer(-3, 7.4, -1.5, 'joie'); J.prendre('enfant2').placer(2.6, 8, -1.7, 'salue'); J.prendre('ouvriere').placer(-5.4, 6.4, -1.3, 'salue'); }
   M.cadrer({x: 0, y: 2.2, z: D && !fini ? 5 : 1, l: D ? 15.5 : 30, h: 10.5, az: 14, el: 17}, true);
 }
-function ouvrirAccueil() { toutArreter(); montrer('accueil'); const a = faites(7) > faites(4) ? 7 : 4; vitrine(a, faites(4) + faites(7) ? prefixe(a) : 9); marges(); }
+function ouvrirAccueil() { toutArreter(); document.querySelector('.age[data-age="7"] small').textContent = serieDe(7) === 9 ? 'Je calcule avant d’agir' : 'Je soulève des tonnes'; montrer('accueil'); const a = faites(9) ? 9 : faites(7) > faites(4) ? 7 : 4; vitrine(a, faites(4) + faites(7) + faites(9) ? prefixe(a) : 9); marges(); }
 const prefixe = a => { const k = MISSIONS[a].findIndex(m => !garde.fait[a][m.id]); return k < 0 ? 9 : k; };
 function ouvrirMenu(parle = true, final = false) {
   toutArreter(); montrer('menu'); const L = MISSIONS[age], pro = suivante(), n = faites(age), boite = $('missions'); boite.textContent = '';
@@ -206,13 +216,14 @@ function ouvrirMenu(parle = true, final = false) {
     const im = document.createElement('img'), k = document.createElement('b'), t = document.createElement('span'); im.alt = ''; im.src = portraits[m.image] || ''; k.textContent = i + 1; ecrire(t, m.titre); b.append(im, k, t); b.setAttribute('aria-label', 'Mission ' + (i + 1) + ' : ' + m.titre + (fait ? ' (réussie)' : ouverte ? '' : ' (pas encore ouverte)'));
     if (ouverte) b.onclick = () => { audio(); iMission = i; lancer(); }; else { b.setAttribute('aria-disabled', 'true'); b.onclick = () => { audio(); const t2 = 'Il faut d’abord réussir la mission ' + (pro + 1) + ' : celle qui brille.'; ecrire($('mPhrase'), t2); dire(t2); }; } boite.appendChild(b);
   });
-  const t = final ? (age === 4 ? 'L’école est finie ! Bravo, chef de chantier !' : 'L’école est finie ! Tu connais les secrets des bâtisseurs.') : n === 0 ? 'Touche la carte qui brille pour commencer !' : n >= L.length ? 'L’école est finie ! Touche une carte pour rejouer.' : 'Touche la carte qui brille pour continuer l’école.';
+  document.querySelector('.plusFacile').hidden = age === 4; document.querySelector('.plusDifficile').hidden = age === 9;
+  const t = age === 9 ? (final ? 'Toutes les machines marchent ! Tu calcules comme un ingénieur ou une ingénieure.' : n >= L.length ? 'Toutes les machines marchent ! Touche une carte pour rejouer.' : 'L’atelier des machines : calcule d’abord, essaie ensuite !') : final ? (age === 4 ? 'L’école est finie ! Bravo, chef de chantier !' : 'L’école est finie ! Tu connais les secrets des bâtisseurs.') : n === 0 ? 'Touche la carte qui brille pour commencer !' : n >= L.length ? 'L’école est finie ! Touche une carte pour rejouer.' : 'Touche la carte qui brille pour continuer l’école.';
   ecrire($('mPhrase'), t); $('bSavoir').hidden = n === 0; vitrine(age, prefixe(age)); marges(); M.cadrer({}, true); if (parle) dire(t);
   if (final) { sons.fete(); for (let i = 0; i < 6; i++) attentes.push({t: i * 0.5, f: () => M.confettis((Math.random() - 0.5) * 12, 6 + Math.random() * 3, 5, 50)}); }
 }
 function choisirAge(a) { age = a; document.body.setAttribute('data-age', String(a)); }
 function lancer() {
-  toutArreter(); def = MISSIONS[age][iMission]; aideActive = false; tCalme = 0; erreurs = 0; tErr = -9; tJeu = 0; M.batir(age, iMission); montrer('jeu');
+  toutArreter(); def = MISSIONS[age][iMission]; aideActive = false; tCalme = 0; erreurs = 0; tErr = -9; tJeu = 0; faute = false; nFautes = 0; M.batir(age, iMission); montrer('jeu');
   ecrire($('mNum'), age === 4 ? '' : 'Mission ' + (iMission + 1) + ' / ' + MISSIONS[age].length + ' · ' + def.titre); $('mPhoto').src = portraits[def.image] || ''; $('bAide').classList.remove('appelle');
   sons.mission(); M.cam.vu = null; const m = TYPES[age][def.id](J); mission = m; marges(); M.cam.vu = null; guideVu = null;
 }
@@ -220,9 +231,9 @@ function reussir() {
   if (!mission || bloque === 'fini') return; relacher(); bloque = 'fini'; cacherAide(); jauge(null); balance(null); plan(null); commandes(null); M.montrer(null); const m = def; if (m.quiz) ouvrirQuiz(m.quiz, () => bravo(m)); else bravo(m);
 }
 function bravo(m) {
-  bloque = 'fini'; const nouvelle = !garde.fait[age][m.id]; garde.fait[age][m.id] = 1; sauver(); let adresse = '';
+  bloque = 'fini'; const nouvelle = !garde.fait[age][m.id]; if (age !== 9) avis(true); garde.fait[age][m.id] = 1; sauver(); let adresse = '';
   // un paquet de cartes par mission réussie ; la raison est unique : rejouer la mission n'en redonne pas
-  if (nouvelle) { try { if (window.Paquet) adresse = window.Paquet.donner(String(age), 'chantier-' + age + '-' + m.id) || ''; } catch (e) { adresse = ''; } }
+  if (nouvelle) { try { if (window.Paquet) adresse = window.Paquet.donner(age === 4 ? '4' : '7', 'chantier-' + age + '-' + m.id) || ''; } catch (e) { adresse = ''; } }
   $('bImage').src = portraits[m.image] || ''; ecrire($('bFait'), m.fait); ecrire($('bSur'), 'Mission ' + (iMission + 1) + ' réussie !'); $('bPaquet').hidden = !adresse; if (adresse) $('bLien').href = adresse;
   ouvre(); $('bravo').hidden = false; $('bSuite').focus({preventScroll: true}); sons.bravo(); dire('Bravo ! ' + m.fait + (adresse ? ' Tu gagnes un paquet de cartes !' : '') + (age === 4 ? ' Touche le bouton pour continuer.' : ''));
   $('bSuite').onclick = () => { $('bravo').hidden = true; taire(); if (nouvelle && faites(age) >= MISSIONS[age].length) ouvrirMenu(true, true); else if (iMission + 1 < MISSIONS[age].length) { iMission++; lancer(); } else ouvrirMenu(); };
@@ -232,7 +243,7 @@ function ouvrirQuiz(q, apres) {
   const L = q.choix.map(c => ({c, k: Math.random()})).sort((a, b) => a.k - b.k).map(x => x.c);
   for (const ch of L) {
     const b = document.createElement('button'); b.type = 'button'; ecrire(b, ch.t); if (ch.ok) b.dataset.ok = '1';
-    b.onclick = () => { if (fini) return; zone.hidden = false; if (ch.ok) { fini = true; b.classList.add('oui'); sons.bravo(); [...boite.children].forEach(x => { if (x !== b) x.disabled = true; }); ecrire(zone, q.bravo); zone.classList.add('bien'); dire(q.bravo + (age === 4 ? ' Touche le bouton pour continuer.' : '')); $('qSuite').hidden = false; $('qSuite').focus({preventScroll: true}); } else { b.classList.add('non'); b.disabled = true; sons.oups(); ecrire(zone, ch.aide); dire(ch.aide); } };
+    b.onclick = () => { if (fini) return; zone.hidden = false; if (ch.ok) { fini = true; b.classList.add('oui'); sons.bravo(); [...boite.children].forEach(x => { if (x !== b) x.disabled = true; }); ecrire(zone, q.bravo); zone.classList.add('bien'); dire(q.bravo + (age === 4 ? ' Touche le bouton pour continuer.' : '')); $('qSuite').hidden = false; $('qSuite').focus({preventScroll: true}); } else { avis(false); b.classList.add('non'); b.disabled = true; sons.oups(); ecrire(zone, ch.aide); dire(ch.aide); } };
     boite.appendChild(b);
   }
   ouvre(); $('quiz').hidden = false; dire(q.question); $('qSuite').onclick = () => { $('quiz').hidden = true; taire(); apres(); };
@@ -244,7 +255,7 @@ function montrerGuide() {
   const cle = oui ? JSON.stringify([C, g.choix]) : ''; if (cle !== guideVu) { guideVu = cle; for (const n in boutons) boutons[n].classList.toggle('montre', C.includes(n)); document.querySelectorAll('#cMilieu [data-choix]').forEach(b => b.classList.toggle('montre', !!oui && b.dataset.choix === String(g.choix))); }
   M.montrer(oui || (g && g.toujours) ? g.ronds : null, oui || (g && g.toujours) ? g.fleche : null);
 }
-function demanderAide() { if (!mission || bloque) return; audio(); aideActive = true; $('bAide').classList.remove('appelle'); const g = mission.guide && mission.guide(); aide((g && g.aide) || texteVoix); }
+function demanderAide() { if (!mission || bloque) return; audio(); if (age !== 9) aideActive = true; $('bAide').classList.remove('appelle'); const g = mission.guide && mission.guide(); aide((g && g.aide) || texteVoix); }
 
 /* ================================================================ LA BOUCLE */
 let nSaut = 0;          // en accéléré (essais automatiques), on ne dessine qu'une image sur douze
@@ -284,7 +295,8 @@ function brancher() {
   const TC = {ArrowLeft: 'x-', ArrowRight: 'x+', ArrowUp: 'y+', ArrowDown: 'y-', a: 'r-', z: 'r+', q: 'r-', w: 'r+', ' ': 'action'};
   addEventListener('keydown', ev => { let n = TC[ev.key]; if (!n || ecran !== 'jeu' || fenetre()) return; if (n === 'action' && ev.target !== document.body && !ev.target.dataset.cmd) return; if (!dispo[n] && dispo[n.replace('r', 'y')] && !dispo[n]) n = n.replace('r', 'y'); if (!dispo[n]) return; ev.preventDefault(); if (!ev.repeat) tenir('k' + ev.key, n); });
   addEventListener('keyup', ev => lacherCle('k' + ev.key)); addEventListener('blur', relacher);
-  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { audio(); choisirAge(+b.dataset.age); ouvrirMenu(); }));
+  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { audio(); choisirAge(serieDe(+b.dataset.age)); ouvrirMenu(); }));
+  for (const [s, n] of [['.plusFacile', -1], ['.plusDifficile', 1]]) document.querySelector(s).addEventListener('click', () => { audio(); sons.touche(); choisirAge(SERIES[borne(SERIES.indexOf(age) + n, 0, 2)]); ouvrirMenu(); });
   $('reecouter').onclick = $('bRedire').onclick = $('qRedire').onclick = $('vRedire').onclick = () => { audio(); dire(derniereParole); };
   $('redire').onclick = () => { audio(); dire(texteVoix || derniereParole); }; $('bAide').onclick = demanderAide; $('maison').onclick = () => ouvrirMenu(); $('bAge').onclick = ouvrirAccueil;
   $('bSavoir').onclick = () => { const u = $('vFaits'); u.textContent = ''; for (const m of MISSIONS[age]) if (garde.fait[age][m.id]) { const li = document.createElement('li'); ecrire(li, m.fait); u.appendChild(li); } ouvre(); $('savoir').hidden = false; $('vFermer').focus({preventScroll: true}); if (age === 4) dire([...u.children].map(li => li.textContent).join(' ')); }; $('vFermer').onclick = () => { $('savoir').hidden = true; taire(); derniereParole = $('mPhrase').textContent; };
@@ -308,7 +320,7 @@ function fairePortraits() {
   const pou = P('poulie', 0, 0.45, 0), ch = P('chape', 0, 0.45, 0), niv = P('niveau', 0, 0.11, 0);
   portraits = M.portraits([['pelleteuse', pg, [0.7, 0.4, 1], 1.25], ['godet', g([pel]), [-0.7, 0.35, 1], 1.15], ['camion', cg, [0.9, 0.45, 1], 1.2], ['rouleau', rg, [0.9, 0.4, 1], 1.2], ['betonniere', bg, [0.7, 0.4, 1], 1.25], ['grue', c('grue'), [0.25, 0.12, 1], 1.35, 0.12],
     ['ordre', g(murs()), [0.6, 0.6, 1], 1.35], ['toit', g(murs(toit(3.5))), [0.6, 0.42, 1], 1.3], ['toboggan', c('toboggan'), [0.4, 0.4, 1], 1.2], ['clocher', P('clocher', 0, 0.5, 0), [0.5, 0.25, 1], 1.25], ['fondations', g([P('coffrage', 0, 0, 0)]), [0.6, 0.55, 1], 1.45], ['levier', lev, [0.15, 0.22, 1], 1.35], ['rampe', ra, [-0.3, 0.3, 1], 1.45], ['brouette', c('brouette'), [0.7, 0.5, 1], 1.35], ['niveau', niv, [0.25, 0.45, 1], 1.5], ['poulie', g([pou, ch]), [0.35, 0.05, 1], 1.35],
-    ['ouvriere', c('ouvriere'), [0.9, 0.12, 0.7], 2.1, 0.55], ['ouvrier', c('ouvrier'), [0.9, 0.12, 0.7], 2.1, 0.55]]);
+    ['ouvriere', c('ouvriere'), [0.9, 0.12, 0.7], 2.1, 0.55], ['ouvrier', c('ouvrier'), [0.9, 0.12, 0.7], 2.1, 0.55], ...vignettes9(M, bloc, CODES)]);
   portraits.plan = planP.toDataURL('image/jpeg', 0.85); for (const n in parc) parc[n].voir(false); cam.charge = 0; cam.vue = 0;
 }
 
@@ -321,6 +333,6 @@ function sansGL(pourquoi) { if (pourquoi) ecrire($('sTexte'), pourquoi); ecran =
   try { await M.charger(p => { $('avance').style.width = Math.round(p * 100) + '%'; }); } catch (e) { console.warn(e); sansGL('Oh ! Le chantier n’a pas pu se charger. Vérifie la connexion, puis recharge la page.'); return; }
   M.finaliser(); E = creerEngins(M); TYPES = creerMissions(); fairePortraits(); $('imgAge4').src = portraits.pelleteuse; $('imgAge7').src = portraits.levier; brancher();
   window.__jeu = {M, J, parc, garde, etat: () => ({age, i: iMission, id: def && def.id, ecran, bloque, erreurs, aideActive, texte: $('mTexte').textContent, aide: $('aide').hidden ? '' : $('aide').textContent, ips: M.ips, niveau: M.niveau, appels: M.info.calls, tri: M.info.triangles, images: M.images, cmd: Object.assign({}, brut)}), guide: () => mission && !bloque && mission.guide ? mission.guide() : null, mission: () => mission, vite: k => { vite = k; }};
-  const a = +params.get('age'), k = +params.get('m'); if (a === 4 || a === 7) { choisirAge(a); if (k >= 1 && k <= MISSIONS[a].length) { iMission = k - 1; lancer(); } else ouvrirMenu(false); } else ouvrirAccueil();
+  const a = +params.get('age'), k = +params.get('m'); if (SERIES.includes(a)) { choisirAge(a); if (k >= 1 && k <= MISSIONS[a].length) { iMission = k - 1; lancer(); } else ouvrirMenu(false); } else ouvrirAccueil();
   marche(!document.hidden);
 })();

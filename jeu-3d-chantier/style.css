@@ -59,7 +59,7 @@ h1 span, .panneau h2 span { color: var(--or); }
 
 /* le menu : une rangée de cartes, comme les planches d'une palissade */
 #menu .titre { margin-bottom: auto; }
-#missions { --c: calc(var(--u) * 7.4); display: grid; grid-template-columns: repeat(9, var(--c)); gap: calc(var(--u) * .55); justify-content: center; flex: none; }
+#missions { --c: min(calc(var(--u) * 7.4), 9.3vw); display: grid; grid-template-columns: repeat(9, var(--c)); gap: calc(var(--u) * .55); justify-content: center; flex: none; }
 .mis { position: relative; width: var(--c); padding: calc(var(--u) * .35) calc(var(--u) * .35) calc(var(--u) * .4); border-radius: calc(var(--u) * 1); background: var(--papier); color: var(--encre); display: flex; flex-direction: column; align-items: center; gap: .1em; box-shadow: 0 4px 0 var(--ombre); transition: transform .12s; }
 .mis img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: calc(var(--u) * .7); background: #a9d8ee; }
 .mis span { font-size: calc(var(--u) * 1.12); font-weight: 800; line-height: 1; min-height: 2em; display: flex; align-items: center; text-align: center; }
@@ -145,3 +145,8 @@ body[data-age="4"] #mImage { width: calc(var(--u) * 7.6); height: calc(var(--u) 
   #plan { top: calc(var(--haut) + var(--u) * .7 + 52px); width: calc(var(--u) * 19); }
 }
 @media (prefers-reduced-motion: reduce) { .grand.or, .mis.suivante, #bAide.appelle, .cmd.montre, .action.montre, .engin.montre, .carte, #mission.neuve { animation: none; } .cmd.montre, .action.montre { box-shadow: 0 0 0 4px #fff, 0 5px 0 4px #a8720a; } }
+
+/* ---- la série difficile : des phrases plus longues, des réponses en toutes lettres ---- */
+@media (orientation: portrait) { html[data-palier] .ages { margin-top: 3.4em; } }      /* la place du bouton « Plus facile » que joueurs.js pose au-dessus de la porte */
+body[data-age="9"] .action.config { min-width: calc(var(--b) * 1.15); max-width: 15em; font-size: calc(var(--u) * 1.5); line-height: 1.1; padding: .3em .8em; }
+body[data-age="9"] #jTexte { font-size: calc(var(--u) * 1.9); min-height: 1.2em; }
