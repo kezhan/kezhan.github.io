@@ -31,6 +31,8 @@ export const SIGNES = {
   anse: { t: 'M22 90V46a28 28 0 0 1 56 0v44', e: 11 },
   corde: { t: 'M52 54c-1-6-9-5-9 1 0 9 13 11 18 3 7-12-4-25-18-23-17 2-25 20-17 35 8 14 27 18 41 9l20-13', e: 8 },
   lotus: { p: 'M50 8c8 9 11 19 9 29 5-9 13-15 23-17 0 16-8 29-24 33v24h14c-3 7-11 11-22 11s-19-4-22-11h14V53C26 49 18 36 18 20c10 2 18 8 23 17-2-10 1-20 9-29z' },
+  doigt: { p: 'M36 92V40C36 20 47 9 66 8c7 0 9 9 3 13-9 5-12 12-12 23v48z', c: 'M38 58c5 3 12 3 17 0M38 66c5 3 12 3 17 0' },
+  tetard: { p: 'M40 14c17-1 29 11 28 27-1 15-13 26-28 26S13 56 13 41s11-26 27-27z', t: 'M58 58c10 8 6 18 14 24 5 4 11 2 15-3M30 64l-9 11 4 10M48 66l3 13-6 8', c: 'M30 32a4 4 0 1 0 .1 0z', e: 7 },
   // des signes-images, pour les suites et la décoration
   soleil: { t: 'M50 18a32 32 0 1 0 .1 0', p: 'M50 40a10 10 0 1 0 .1 0', e: 7 },
   ankh: { t: 'M50 90V48M24 52h52M50 48C32 36 34 10 50 10s18 26 0 38z', e: 10 },
@@ -57,4 +59,4 @@ export function peintSigne(x, nom, u, v, t, couleur, fond) {
   x.restore();
 }
 // un nombre écrit à l'égyptienne : les plus grands d'abord
-export function enSignes(n) { const l = []; for (const [v, s] of [[1000, 'lotus'], [100, 'corde'], [10, 'anse'], [1, 'baton']]) for (let k = Math.floor(n / v) % 10; k > 0; k--) l.push(s); return l; }
+export function enSignes(n) { const l = []; for (const [v, s] of [[100000, 'tetard'], [10000, 'doigt'], [1000, 'lotus'], [100, 'corde'], [10, 'anse'], [1, 'baton']]) for (let k = Math.floor(n / v) % 10; k > 0; k--) l.push(s); return l; }

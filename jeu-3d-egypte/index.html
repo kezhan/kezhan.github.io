@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Les secrets de la pyramide</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="L’Égypte ancienne en 3D : le Nil et ses champs, le chantier d’une pyramide, l’atelier du scribe, un tombeau peint. Pour les 4 ans et les 7 ans.">
+<meta name="description" content="L’Égypte ancienne en 3D : le Nil et ses champs, le chantier d’une pyramide, l’atelier du scribe, un tombeau peint, les calculs des scribes. De facile à difficile.">
 <meta name="theme-color" content="#2b1d12">
 <link rel="preload" href="lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="modulepreload" href="lib/three-gltf.min.js">
@@ -64,7 +64,9 @@
   <section id="plan" hidden>
     <h2>Les missions</h2>
     <div id="cartes"></div>
-    <button type="button" id="changerAge" class="petit">Changer d’âge</button>
+    <div class="rang"><button type="button" class="palier plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg> Plus facile</button>
+      <button type="button" class="palier plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg> Plus difficile</button>
+      <button type="button" id="changerAge" class="petit">Revenir à l’entrée</button></div>
   </section>
 
   <section id="jeu" hidden>
