@@ -1,7 +1,7 @@
 /* L'espace des parents : ajouter ou enlever des points, tenir les comptes, sauvegarder. Le code arrête un enfant curieux, pas un adulte décidé. */
 (function () {
   'use strict';
-  var J = window.Joueurs, $ = function (i) { return document.getElementById(i); }, choisi = '', mois = '', combien = 40, sur = null;
+  var J = window.Joueurs, M = window.Missions, $ = function (i) { return document.getElementById(i); }, choisi = '', mois = '', combien = 40, sur = null;
   function message(t) { $('message').textContent = t; $('message').hidden = !t; if (t) $('message').scrollIntoView({ block: 'nearest' }); }
   function creer(t, texte, classe) { var e = document.createElement(t); if (texte !== undefined) e.textContent = texte; if (classe) e.className = classe; return e; }
   function bouton(texte, f) { var b = creer('button', texte); b.type = 'button'; b.onclick = f; return b; }
@@ -49,11 +49,11 @@
   function quand(t) { return new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
   function montrer() {
     var z = $('liste'); z.textContent = '';
-    J.liste().forEach(function (j) { var b = bouton('', function () { choisi = j.id; mois = ''; combien = 40; message(''); montrer(); }); b.innerHTML = J.dessin(j, 'tete'); b.appendChild(creer('span', j.nom)); b.appendChild(creer('small', pts(J.compte(j.id).solde))); b.setAttribute('aria-pressed', String(j.id === choisi)); z.appendChild(b); });
+    J.liste().forEach(function (j) { var b = bouton('', function () { choisi = j.id; mois = ''; combien = 40; message(''); montrer(); }); b.innerHTML = J.dessin(j, 'tete'); b.appendChild(creer('span', j.nom)); b.appendChild(creer('small', pts(J.compte(j.id).solde))); var nb = M.attente(j.id).length; if (nb) b.appendChild(creer('small', nb + ' à vérifier', 'alerte')); b.setAttribute('aria-pressed', String(j.id === choisi)); z.appendChild(b); });
     if (!z.children.length) { var v = creer('a', 'Créer un joueur', 'bouton fort'); v.href = './'; z.appendChild(v); }
     var j = J.un(choisi); $('livre').hidden = !j; if (!j) return; sur = null;
     var c = J.compte(choisi), t = $('totaux'); $('opTitre').textContent = 'Ajouter ou enlever des points à ' + j.nom; $('cTitre').textContent = 'Les comptes de ' + j.nom; $('supprimer').textContent = 'Supprimer ' + j.nom;
-    var achats = c.lignes.reduce(function (s, x) { return x.u === 'achat' && !x.annulee ? s - x.p : s; }, 0); niveaux(j);
+    var achats = c.lignes.reduce(function (s, x) { return x.u === 'achat' && !x.annulee ? s - x.p : s; }, 0); niveaux(j); missions(j);
     t.textContent = ''; [['Gagnés en jouant', c.jeu], ['Ajoutés par un parent', c.plus], ['Perdus sur des erreurs', c.faute], ['Dépensés en achats', achats], ['Pénalités', c.moins - achats], ['Solde', c.solde]].forEach(function (x) { var d = creer('div', x[0]); d.appendChild(creer('b', String(x[1]))); t.appendChild(d); });
     $('juste').textContent = c.juste ? 'Compte juste : ' + c.jeu + ' + ' + c.plus + ' − ' + c.faute + ' − ' + c.moins + ' = ' + c.solde + '.' : 'Attention : les lignes ne donnent pas le solde attendu. Une partie du compte a été abîmée.'; $('juste').className = c.juste ? 'note' : 'alerte';
     var tous = {}; c.lignes.forEach(function (x) { tous[cleMois(x.t)] = 1; }); var s = $('mois'); s.textContent = ''; s.appendChild(new Option('Tout', '')); Object.keys(tous).sort().reverse().forEach(function (k) { s.appendChild(new Option(nomMois(k), k)); }); s.value = mois;
@@ -61,7 +61,7 @@
     l.slice(0, combien).forEach(function (x) {
       var r = creer('tr', undefined, x.annulee ? 'annulee' : ''), a = creer('td', undefined, 'b');
       r.appendChild(creer('td', quand(x.t))); r.appendChild(creer('td', x.n + '. ' + x.m, 'm')); r.appendChild(creer('td', x.p > 0 ? '+' + x.p : '', 'n gain' + (x.p > 0 ? '' : ' vide'))); r.appendChild(creer('td', x.p < 0 ? '−' + -x.p : '', 'n perte' + (x.p < 0 ? '' : ' vide'))); r.appendChild(creer('td', String(x.s), 'n s'));
-      if (x.q !== 'annule' && !x.annulee) { var y = bouton('Annuler', function () { if (J.annuler(choisi, x.n)) { montrer(); message('La ligne ' + x.n + ' est annulée : une ligne inverse a été ajoutée.'); } else message('Impossible d’annuler : le solde passerait sous zéro.'); }); y.setAttribute('aria-label', 'Annuler la ligne ' + x.n); a.appendChild(y); } else a.className += ' vide';
+      if (x.q !== 'annule' && !x.annulee) { var y = bouton('Annuler', function () { if (J.annuler(choisi, x.n)) { if (x.v) M.corriger(choisi, x.v); montrer(); message('La ligne ' + x.n + ' est annulée : une ligne inverse a été ajoutée.'); } else message('Impossible d’annuler : le solde passerait sous zéro.'); }); y.setAttribute('aria-label', 'Annuler la ligne ' + x.n); a.appendChild(y); } else a.className += ' vide';
       r.appendChild(a); b.appendChild(r);
     });
     if (!mois && (c.report.jeu || c.report.plus || c.report.moins || c.report.faute) && l.length <= combien) { var r = creer('tr'), rp = c.report.moins + c.report.faute, rs = c.report.jeu + c.report.plus - rp; r.appendChild(creer('td', '')); r.appendChild(creer('td', 'Report des lignes plus anciennes', 'm')); r.appendChild(creer('td', '+' + (c.report.jeu + c.report.plus), 'n gain')); r.appendChild(creer('td', '−' + rp, 'n perte')); r.appendChild(creer('td', String(rs), 'n s')); r.appendChild(creer('td', '')); b.appendChild(r); }
@@ -72,6 +72,31 @@
     savoirs(j, Francais, 'francais', 'f', 'français', 'La même règle que pour le calcul. Ici, l’enfant choisit parmi plusieurs réponses : il peut tomber juste par hasard. « Sans doute su » veut dire qu’il n’a encore eu qu’une ou deux questions là-dessus.', 'Rien encore : les réponses de La chasse aux mots, de La fabrique des syllabes et du Cirque des mots s’inscriront ici.');
     reperes(j);
   }
+  /* ---------- les missions de la vraie vie et la boutique (missions.js) ---------- */
+  M.FAMILLES.concat([['boutique', 'La boutique (dépenser)']]).forEach(function (f) { $('mFamille').appendChild(new Option(f[1], f[0])); });
+  $('mFamille').onchange = function () { missions(J.un(choisi)); };
+  function image(d) { var s = creer('span', undefined, 'dessin'); s.innerHTML = M.dessin(d); return s; }
+  function ilya(t) { var d = Math.max(0, Date.now() - t), h = Math.round(d / 36e5); return d < 36e5 ? 'il y a moins d’une heure' : h < 24 ? 'il y a ' + h + (h > 1 ? ' heures' : ' heure') : 'le ' + new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); }
+  function accordee(m, p) {
+    var j = J.un(choisi), x = M.valider(choisi, m.i, p); montrer();
+    message(!x ? (m.f === 'boutique' ? j.nom + ' n’a pas assez de points : ' + pts(J.compte(choisi).solde) + ' pour ' + m.p + '.' : 'L’opération n’a pas pu être enregistrée.') : m.f === 'boutique' ? j.nom + ' a acheté « ' + m.n + ' » pour ' + pts(-x.p) + '. Solde : ' + x.s + '.' : pts(x.p) + ' de plus pour ' + j.nom + ' : ' + m.n + '. Solde : ' + x.s + '.');
+  }
+  function missions(j) {
+    var a = M.attente(choisi), z = $('aVerifier'), f = $('mFamille').value; $('mTitre').textContent = 'Dans la vraie vie'; $('mNom').textContent = j.nom; z.textContent = '';
+    if (!a.length) z.appendChild(creer('p', 'Rien à vérifier pour le moment. ' + j.nom + ' peut demander depuis « Mes points et missions ».', 'note'));
+    a.forEach(function (m) {
+      var r = creer('div'), q = creer('div', undefined, 'quoi'), achat = m.f === 'boutique', plus = m.p + Math.max(5, Math.round(m.p / 10) * 5); r.dataset.mission = m.i; r.appendChild(image(m.d)); q.appendChild(creer('b', m.n)); q.appendChild(creer('small', (achat ? 'Voudrait l’acheter' : 'Dit l’avoir fait') + ', ' + ilya(m.t))); r.appendChild(q);
+      var o = bouton(achat ? 'Oui, −' + m.p : 'Oui, +' + m.p, function () { accordee(m, m.p); }); o.className = 'oui'; o.style.background = '#cdeed6'; r.appendChild(o); if (!achat && plus <= 1000) { o = bouton('Très bien fait, +' + plus, function () { accordee(m, plus); }); o.className = 'mieux'; r.appendChild(o); }
+      o = bouton(achat ? 'Non' : 'Pas encore', function () { M.refuser(choisi, m.i); montrer(); message(achat ? 'C’est non pour cette fois : aucun point n’est parti.' : 'Pas de points pour l’instant : ' + j.nom + ' pourra redemander.'); }); o.className = 'non'; r.appendChild(o); z.appendChild(r);
+    });
+    z = $('donner'); z.textContent = ''; M.liste(choisi, f).forEach(function (m) { var b = bouton('', function () { accordee(m, m.p); }); b.dataset.mission = m.i; b.appendChild(image(m.d)); b.appendChild(creer('span', m.n)); b.appendChild(creer('b', (f === 'boutique' ? '−' : '+') + m.p)); z.appendChild(b); });
+    z = $('reglages'); z.textContent = ''; M.toutes(choisi).filter(function (m) { return m.f === f; }).forEach(function (m) {
+      var r = creer('div'), l = creer('label'), c = creer('input'), n = creer('input'); c.type = 'checkbox'; c.checked = m.montree; c.onchange = function () { M.regler(choisi, m.i, { montree: c.checked }); montrer(); }; l.appendChild(c); l.appendChild(creer('span', m.n)); r.appendChild(l);
+      n.type = 'number'; n.min = 1; n.max = 1000; n.value = m.p; n.inputMode = 'numeric'; n.setAttribute('aria-label', 'Points : ' + m.n); n.onchange = function () { M.regler(choisi, m.i, { p: n.value }); montrer(); }; r.appendChild(n); if (m.perso) r.appendChild(bouton('Enlever', function () { M.oter(choisi, m.i); montrer(); })); z.appendChild(r);
+    });
+  }
+  $('mAjouter').onclick = function () { var n = $('mNouvelle').value; if (!n.trim()) { $('mNouvelle').focus(); message('Écrivez d’abord le nom.'); return; } if (M.ajouter(choisi, n, $('mFamille').value, $('mPoints').value)) { $('mNouvelle').value = ''; message(''); montrer(); } else message('Cet ajout n’a pas pu être enregistré.'); };
+
   // où en est l'enfant : son niveau général, et les jeux où il est nettement au-dessus ou au-dessous
   function comme(x) { var a = Math.floor(x + 0.25), d = x + 0.25 - a >= 0.5; return 'à ' + a + ' ans' + (d ? ' et demi' : ''); }
   function nomJeu(d) { return { academia: 'Académia', cartes: 'les cartes', 'ile-aux-mots': 'l’Île aux Mots' }[d] || d.replace(/^jeu-(3d-)?/, '').replace(/-/g, ' '); }

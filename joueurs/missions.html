@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mes points : gagner, dépenser, compter</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="missions.css">
+<script src="joueurs.js"></script>
+<script src="../jeu-maison/dessins.js"></script>
+<script src="missions.js"></script>
+</head>
+<body class="missions">
+<main>
+<header><a class="bouton" href="./">← Joueurs</a><h1 id="titre">Mes points</h1><span class="bourse" id="bourse"></span></header>
+<p id="message" class="carte" role="status" hidden></p>
+<div id="tout" hidden>
+  <nav class="voies" aria-label="Mes points"><button type="button" data-vue="gagner">Gagner</button><button type="button" data-vue="depenser">Dépenser</button><button type="button" data-vue="comptes">Mes comptes</button></nav>
+  <p class="bandeau" id="attente" hidden></p>
+  <section id="gagner">
+    <div class="familles" id="familles" role="group" aria-label="Les missions en vrai"></div>
+    <div class="mur carte" id="mur" hidden></div>
+    <div class="cartes" id="cartes"></div>
+    <p class="note jouer"><a class="bouton" href="../jeux/">Gagner aussi en jouant</a></p>
+  </section>
+  <section id="depenser" hidden>
+    <div class="carte but" id="but" hidden></div>
+    <div class="cartes" id="boutique"></div>
+  </section>
+  <section id="comptes" hidden>
+    <div class="carte"><div class="compte" id="compte"></div><p class="note" id="phrase"></p></div>
+    <div class="carte"><h2>Ma semaine</h2><div class="semaine" id="semaine"></div></div>
+    <div class="carte"><h2>Tout ce qui est entré et sorti</h2><div id="lignes"></div><button type="button" id="encore" hidden>Voir plus</button></div>
+  </section>
+</div>
+</main>
+<dialog id="fenetre" aria-labelledby="fNom"><div class="image" id="fImage"></div><h2 id="fNom"></h2><p id="fTexte"></p><div class="rang" id="fBoutons"></div></dialog>
+<script src="page-missions.js"></script>
+</body>
+</html>

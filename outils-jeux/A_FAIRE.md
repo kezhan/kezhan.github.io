@@ -74,6 +74,7 @@ Séries difficiles déjà faites : horloge, grammaire, hasard, lecture, solfège
 - [x] 26 décembre : au début, on choisit son personnage, son âge (le départ) et son niveau de début (plus facile, comme mon âge, plus difficile) ; sans joueur, chaque jeu à portes n'a qu'un bouton « Jouer » qui y mène (demande de l'auteur ; robot `joueurs/outils/debut.js`)
 - [ ] Des petits films animés d'explication, trois d'abord : les fractions, la retenue, le jour et la nuit ; puis un par grande notion
 - [ ] Une place sur l'île en 3D pour L'école des langues
+- [x] Demandé par l’auteur le 26/12 : des points pour les tâches de la vraie vie et l’escalade, une boutique, « Mes comptes » pour l’enfant (joueurs/missions.js ; robot : joueurs/outils/missions.js)
 - [ ] Retirer « 4 ans » et « 7 ans » des descriptions de pages qui les montrent encore (une seule passe, tous les jeux)
 
 ### E. Vers l'application (`univers/APPLICATION.md`)

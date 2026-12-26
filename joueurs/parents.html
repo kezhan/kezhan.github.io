@@ -7,7 +7,10 @@
 <title>Parents : les points</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="missions.css">
 <script src="joueurs.js"></script>
+<script src="../jeu-maison/dessins.js"></script>
+<script src="missions.js"></script>
 <script src="calcul.js"></script>
 <script src="francais.js"></script>
 <script src="programmes.js"></script>
@@ -23,6 +26,18 @@
 <div id="espace" hidden>
   <section class="joueurs" id="liste" aria-label="Choisir un joueur"></section>
   <div id="livre" hidden style="margin-top:18px">
+    <section class="carte" id="vraieVie">
+      <h2 id="mTitre"></h2>
+      <div class="averif" id="aVerifier"></div>
+      <h3>Donner des points tout de suite</h3>
+      <div class="rang"><label for="mFamille">Pour</label><select id="mFamille"></select></div>
+      <div class="donner" id="donner"></div>
+      <details style="margin-top:14px"><summary>Choisir les missions, la boutique et les points</summary>
+        <p class="note" style="padding:0 14px">La liste choisie juste au-dessus. Une case décochée : <span id="mNom"></span> ne la voit plus.</p>
+        <div class="reglages" id="reglages"></div>
+        <div class="rang ajout"><label for="mNouvelle">En plus</label><input id="mNouvelle" maxlength="50" placeholder="Une autre idée" style="flex:1 1 200px"><input id="mPoints" type="number" min="1" max="1000" value="10" inputmode="numeric" aria-label="Points" style="width:100px"><button type="button" id="mAjouter">Ajouter</button></div>
+      </details>
+    </section>
     <form class="carte" id="operation">
       <h2 id="opTitre"></h2>
       <div class="rang"><label for="nombre">Points</label><input id="nombre" type="number" min="1" max="1000" step="1" value="10" inputmode="numeric" style="width:120px"><span class="rang" id="rapides"></span></div>
