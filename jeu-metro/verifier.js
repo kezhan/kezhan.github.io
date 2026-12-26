@@ -5,7 +5,7 @@
 // voyage sur des centaines de tirages : une solution existe, elle est juste, elle est la meilleure, et les mauvaises réponses sont refusées.
 'use strict';
 var fs = require('fs'), path = require('path');
-var M = require('./donnees.js');
+var M = require('./grands.js');
 global.window = {}; require('./dessins.js'); var D = global.window.Dessins;
 var TIRAGES = +(process.argv[2] || 300), echecs = [], faits = 0;
 function ok(v, quoi) { faits++; if (!v) { if (echecs.length < 60) console.log('  ✗ ' + quoi); echecs.push(quoi); } return v; }
@@ -16,6 +16,7 @@ function propre(s) { return String(s).replace(/\u00a0/g, ' '); }
 
 /* ───────── les données fixes ───────── */
 titre('Données');
+['Changer', 'Toutes'].forEach(function (x) { ok(M.MISSIONS[9].some(function (m) { return m.nom.indexOf(x) === 0; }), 'série difficile : ' + x); });
 var noms = M.COURTS.concat(M.LONGS);
 ok(new Set(noms).size === noms.length, 'noms de stations en double');
 M.COURTS.forEach(function (n) { ok(n.length <= 5, 'nom court trop long : ' + n); });
@@ -33,9 +34,9 @@ M.LIEUX.forEach(function (l) { ok(D.a(l.id), 'lieu sans dessin : ' + l.id); });
 ['oui', 'non', 'ticket', 'ticketOr', 'ticketArgent', 'ticketBronze', 'composteur', 'poubelle', 'boite', 'rame', 'son', 'depot', 'logo', 'billet', 'ecole', 'icoHorloge', 'quaiBon', 'quaiBord'].forEach(function (n) { ok(D.a(n), 'dessin manquant : ' + n); });
 Object.keys(D.I).forEach(function (n) { var s = D.I[n]({}); ok(typeof s === 'string' && s.length > 20 && !/undefined|NaN/.test(s), 'dessin abîmé : ' + n); });
 ok(/<svg/.test(D.svg(D.pistache('joie'))) && !/undefined|NaN/.test(D.pistache('') + D.pistache('joie') + D.pistache('oups') + D.tete('oups')), 'Pistache abîmée');
-[4, 7].forEach(function (a) {
+[4, 7, 9].forEach(function (a) {
   var ids = {};
-  ok(M.MISSIONS[a].length === (a === 4 ? 8 : 11), a + ' ans : nombre de voyages');
+  ok(M.MISSIONS[a].length === (a === 4 ? 8 : a === 7 ? 11 : 9), a + ' ans : nombre de voyages');
   M.MISSIONS[a].forEach(function (m) {
     ok(!ids[m.id], 'voyage en double : ' + m.id); ids[m.id] = 1;
     ok(m.nom && m.nom.length <= 22 && m.retenir && m.retenir.length <= 110 && /^#[0-9a-f]{6}$/.test(m.teinte) && D.a(m.ico), 'voyage mal formé : ' + m.id);
@@ -224,6 +225,20 @@ CTRL.trajet = function (d, ou, p) {
   if (d.but === 'chg') ok(d.meilleur.chg === parLignes(R, d.de, d.vers) && d.meilleur.chg === p.chg && m.chg === p.chg, ou + ' : nombre de correspondances ' + d.meilleur.chg + ' au lieu de ' + p.chg);
   if (d.but === 'pas') ok(d.meilleur.pas === L[d.vers] && m.pas === L[d.vers], ou + ' : la solution n’est pas la plus courte');
   if (d.but === 'min') ok(d.meilleur.min === floyd(R)[d.de][d.vers] && m.min === d.meilleur.min && d.min, ou + ' : la solution n’est pas la plus rapide');
+  if (d.but === 'tot') {                              // toutes les routes simples, à la main : aucune ne fait mieux que la réponse
+    var mieux = Infinity, passe = {};
+    (function va(u, l, tot, n) {
+      if (tot >= mieux) return; if (u === d.vers) { mieux = tot; return; } if (n > 12) return;
+      passe[u] = 1; R.ar.forEach(function (x) { var v = x.a === u ? x.b : x.b === u ? x.a : -1; if (v >= 0 && !passe[v]) va(v, x.l, tot + x.min + (l >= 0 && l !== x.l ? d.pen : 0), n + 1); }); passe[u] = 0;
+    })(d.de, -1, 0, 0);
+    ok(mieux === d.meilleur.tot && m.min + d.pen * m.chg === mieux && d.min && t.indexOf('prend ' + d.pen + ' minutes') >= 0, ou + ' : le meilleur total est ' + mieux + ', pas ' + d.meilleur.tot);
+    ok(!!d.mauvais, ou + ' : pas de piège');
+  }
+  if (d.but === 'via') {
+    var ordres = d.via.length === 1 ? [d.via] : [d.via, d.via.slice().reverse()], borneV = Math.min.apply(null, ordres.map(function (o) { var tot = 0, ici = d.de; o.concat([d.vers]).forEach(function (v) { tot += largeur(R, ici)[v]; ici = v; }); return tot; }));
+    ok(d.via.length === p.via && m.pas === borneV && d.meilleur.pas === borneV && d.via.every(function (v) { return d.sol.indexOf(v) > 0 && t.indexOf(R.st[v].nom) >= 0; }), ou + ' : tournée fausse (' + m.pas + ' / ' + borneV + ')');
+    ok(!!d.mauvais && d.mauvais.length - 1 < borneV, ou + ' : le chemin direct doit oublier la station imposée');
+  }
   if (p.coupe) {
     var sans = largeur(R, d.de, -1)[d.vers], a = R.ar[d.coupe];
     ok(d.coupe >= 0 && L[d.vers] > sans && L[d.vers] < Infinity && t.indexOf(R.st[a.a].nom) >= 0 && t.indexOf(R.st[a.b].nom) >= 0, ou + ' : la coupure n’oblige à aucun détour');
@@ -233,10 +248,56 @@ CTRL.trajet = function (d, ou, p) {
   // un chemin au hasard, valide : accepté si et seulement s'il vaut le meilleur
   var ch = [d.de], vu = {}, g = M.alea(d.de * 31 + d.vers), garde = 0; vu[d.de] = 1;
   while (ch[ch.length - 1] !== d.vers && garde++ < 40) { var v = R.adj[ch[ch.length - 1]].filter(function (x) { return !vu[x.v] && x.e !== d.coupe; }); if (!v.length) break; var x = v[Math.floor(g() * v.length)]; ch.push(x.v); vu[x.v] = 1; }
-  if (ch[ch.length - 1] === d.vers) { var mm = M.mesure(R, ch, d.coupe), jj = M.jugeTrajet(d, ch), doit = d.but === 'chg' ? mm.chg <= d.meilleur.chg : d.but === 'pas' ? mm.pas === d.meilleur.pas : mm.min === d.meilleur.min; ok(jj.ok === doit, ou + ' : jugement faux pour un chemin au hasard'); ok(d.but === 'chg' ? mm.chg >= d.meilleur.chg : d.but === 'pas' ? mm.pas >= d.meilleur.pas : mm.min >= d.meilleur.min, ou + ' : un chemin au hasard bat le « meilleur »'); CTRL.trajet.hasard++; }
+  if (ch[ch.length - 1] === d.vers) { var mm = M.mesure(R, ch, d.coupe), jj = M.jugeTrajet(d, ch), doit = d.but === 'chg' ? mm.chg <= d.meilleur.chg : d.but === 'tot' ? mm.min + d.pen * mm.chg === d.meilleur.tot : d.but === 'via' ? mm.pas === d.meilleur.pas && d.via.every(function (v) { return ch.indexOf(v) >= 0; }) : d.but === 'pas' ? mm.pas === d.meilleur.pas : mm.min === d.meilleur.min; ok(jj.ok === doit, ou + ' : jugement faux pour un chemin au hasard'); ok(d.but === 'chg' ? mm.chg >= d.meilleur.chg : d.but === 'pas' ? mm.pas >= d.meilleur.pas : d.but === 'via' ? mm.pas >= d.meilleur.pas || d.via.some(function (v) { return ch.indexOf(v) < 0; }) : d.but === 'tot' ? mm.min + d.pen * mm.chg >= d.meilleur.tot : mm.min >= d.meilleur.min, ou + ' : un chemin au hasard bat le « meilleur »'); CTRL.trajet.hasard++; }
   return d.mauvais ? 1 : 0;
 };
 CTRL.trajet.hasard = 0;
+// chaque calcul est refait ici, d'une autre façon que dans grands.js : en comptant, minute par minute, billet par billet
+var REFAIT = {
+  'horaires corresp': function (n) { var t = n.arr + n.c; while (n.T.indexOf(t) < 0) t++; return t; },
+  'horaires somme': function (n) { return n.t0 + n.a + n.w + n.b; },
+  'horaires depart': function (n) { var t = n.fin; while (t + n.a + n.w > n.fin) t--; return t; },
+  'horaires duree': function (n) { var k = 0; while (n.t0 + k < n.fin) k++; return k; },
+  'horaires dernier': function (n) { return Math.max.apply(null, n.T.filter(function (t) { return t + n.a <= n.fin; })); },
+  'frequence heure': function (n) { var k = 0, t; for (t = 0; t < 60; t += n.f) k++; return k; },
+  'frequence ecart': function (n) { var f = 1; while (f * n.K < n.T) f++; return f * n.K === n.T ? f : -1; },
+  'frequence combien': function (n) { var k = 0, t; for (t = 0; t < n.T; t += n.f) k++; return n.T % n.f ? -1 : k; },
+  'frequence departs': function (n) { var k = 0, t; for (t = n.t0; t <= n.fin; t += n.f) k++; return (n.fin - n.t0) % n.f ? -1 : k; },
+  'frequence voyageurs': function (n) { var k = 0, t; for (t = 0; t < 60; t += n.f) k += n.cap; return k; },
+  'echelle reel': function (n) { return n.L * n.e; },
+  'echelle inverse': function (n) { return n.D / n.e; },
+  'echelle somme': function (n) { return n.s.reduce(function (a, b) { return a + b * n.e; }, 0); },
+  'echelle trouve': function (n) { return n.D / n.L; },
+  'echelle detour': function (n) { return n.c[0] * n.c[0] + n.c[1] * n.c[1] === n.c[2] * n.c[2] ? n.c[0] * n.e + n.c[1] * n.e - n.c[2] * n.e : -1; },
+  'vitesse distance': function (n) { return n.v * n.m / 60; },
+  'vitesse vitesse': function (n) { return n.d * 60 / n.m; },
+  'vitesse arrets': function (n) { return (n.r * 60 + n.n * 30) / 60; },
+  'vitesse tunnelier': function (n) { var j = 0, fait = 0; while (fait < n.D) { fait += n.v; j++; } return fait === n.D ? j : -1; },
+  'vitesse avance': function (n) { return n.d / n.vv * 60 - n.d / n.vm * 60; },
+  'tarifs reduc': function (n) { return n.A * (100 - n.r) / 100; },
+  'tarifs groupe': function (n) { return n.a * n.b + n.e * n.b / 2; },
+  'tarifs monnaie': function (n) { return n.A - n.n * n.b; },
+  'tarifs seuil': function (n) { var k = 0; while (k * n.b <= n.A) k++; return k; },
+  'tarifs carnets': function (n) { var m = Infinity, i, j; for (i = 0; i <= 9; i++) for (j = 0; j <= 60; j++) if (10 * i + j >= n.n) m = Math.min(m, i * n.c + j * n.u); return m; }
+};
+CTRL.calcul = function (d, ou) {
+  var r = REFAIT[d.gen + ' ' + d.q], v = r && r(d.n), t = propre(d.txt), v0 = d.vue, montre = t + ' ' + (v0.cartes || []).map(function (c) { return c[0] + ' ' + propre(c[1] || ''); }).join(' ') + ' ' + JSON.stringify(v0.o || {}) + ' ' + (v0.T || []).map(function (x) { return propre(M.hm(x)); }).join(' ');
+  if (!ok(!!r, ou + ' : calcul sans contrôle')) return;
+  if (d.heure) v = Math.round(v / 60 - v % 60 / 60) * 100 + v % 60;
+  ok(Math.abs(v - d.val) < 1e-6, ou + ' : réponse ' + d.val + ', attendue ' + v);
+  ok(Number.isInteger(d.val) && d.val > 0 && d.val <= 99999 && (!d.heure || d.val % 100 < 60 && d.val < 2400), ou + ' : réponse impossible à taper ' + d.val);
+  ok(d.heure || d.unite.length > 0, ou + ' : unité'); texteBon(d.aide, ou); ok(d.aide.length <= 170 && d.savoir.length <= 170, ou + ' : aide ou savoir trop long');
+  // chaque nombre du calcul se lit dans la consigne, sur les cartes ou sur le dessin
+  Object.keys(d.n).forEach(function (k) {
+    [].concat(d.n[k]).forEach(function (x) {
+      var vu = [String(x), propre(M.ecritNombre(x)), propre(M.hm(x)), d.q === 'monnaie' ? k === 'A' ? x / 100 + ' €' : (x / 100).toFixed(2).replace('.', ',') : '§'].some(function (f) { return montre.indexOf(f) >= 0; });
+      ok(vu, ou + ' : le nombre ' + k + ' = ' + x + ' n’est montré nulle part');
+    });
+  });
+  if (v0.sorte === 'etude') { ok(v0.cartes.filter(function (c) { return c[1] === null; }).length === 1, ou + ' : une seule inconnue'); var s = D.etude(v0.dessin, v0.o); ok(s.length > 200 && !/undefined|NaN/.test(s), ou + ' : dessin abîmé ' + v0.dessin); }
+  else ok(v0.sorte === 'fiche' && v0.T.length === 8, ou + ' : vue');
+  Object.keys(d.pieges).forEach(function (k) { ok(+k !== d.val && +k > 0, ou + ' : piège égal à la réponse'); texteBon(d.pieges[k], ou); });
+};
 CTRL.panier = function (d, ou) {
   var m = M.panierMin(d), best = Infinity, nbBest = 0, A = d.articles, n = [0, 0, 0], i, j, k;
   for (i = 0; i <= A[0].max; i++) for (j = 0; j <= A[1].max; j++) for (k = 0; k <= (A[2] ? A[2].max : 0); k++) {
@@ -282,7 +343,7 @@ CTRL.regul = function (d, ou, p) {
 };
 
 var total = 0, variete = {}, stricts = { pas: [0, 0], min: [0, 0] }, mauvais = [0, 0], ecartBatir = 0;
-[4, 7].forEach(function (a) {
+[4, 7, 9].forEach(function (a) {
   M.MISSIONS[a].forEach(function (m, k) {
     for (var g = 0; g < TIRAGES; g++) {
       var rnd = M.alea(g * 1000 + a * 100 + k), vus = {};
@@ -312,7 +373,7 @@ titre('Fichiers');
 var ici = __dirname, html = fs.readFileSync(path.join(ici, 'index.html'), 'utf8');
 (html.match(/(?:src|href)="([^"]+)"/g) || []).forEach(function (x) { var u = x.replace(/^[^"]+"|"$/g, ''); if (/^https?:/.test(u)) { ok(/fonts\.(googleapis|gstatic)\.com/.test(u), 'lien externe : ' + u); return; } if (u === '../jeux/') return; ok(fs.existsSync(path.join(ici, u)), 'fichier manquant : ' + u); });
 ok(/href="\.\.\/jeux\/"/.test(html) && /Baloo\+2/.test(html) && /lang="fr"/.test(html) && /\.\.\/cartes\/paquet\.js/.test(html), 'index.html : retour aux jeux, police, langue, paquets');
-['index.html', 'style.css', 'donnees.js', 'dessins.js', 'jeu.js'].forEach(function (f) {
+['index.html', 'style.css', 'donnees.js', 'grands.js', 'dessins.js', 'jeu.js'].forEach(function (f) {
   var s = fs.readFileSync(path.join(ici, f), 'utf8');
   ok(!/[\ud83c-\ud83e]|\ufe0f/.test(s), f + ' : emoji');
   ok(!/url\(\s*['"]?https?:|<img|\.png|\.gif|\.webp/.test(s), f + ' : image externe');
@@ -321,7 +382,7 @@ ok(/href="\.\.\/jeux\/"/.test(html) && /Baloo\+2/.test(html) && /lang="fr"/.test
 var jeuJs = fs.readFileSync(path.join(ici, 'jeu.js'), 'utf8'), css = fs.readFileSync(path.join(ici, 'style.css'), 'utf8');
 ok(/speechSynthesis/.test(jeuJs) && /fr-FR/.test(jeuJs) && /AudioContext/.test(jeuJs) && /localStorage/.test(jeuJs) && /Paquet\.donner/.test(jeuJs), 'jeu.js : voix, sons, mémoire, paquets');
 ok(/prefers-reduced-motion/.test(css) && /prefers-reduced-motion/.test(jeuJs), 'moins de mouvement respecté');
-Object.keys(M.GEN).forEach(function (g) { ok([4, 7].some(function (a) { return M.MISSIONS[a].some(function (m) { return m.manches.some(function (x) { return x.gen === g; }); }); }), 'générateur inutilisé : ' + g); });
+Object.keys(M.GEN).forEach(function (g) { ok([4, 7, 9].some(function (a) { return M.MISSIONS[a].some(function (m) { return m.manches.some(function (x) { return x.gen === g; }); }); }), 'générateur inutilisé : ' + g); });
 var ap = path.join(ici, 'apercu.jpg');
 if (ok(fs.existsSync(ap), 'apercu.jpg manquant')) {
   var b = fs.readFileSync(ap), i = 2, w = 0, h = 0;

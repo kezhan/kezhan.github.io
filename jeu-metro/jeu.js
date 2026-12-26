@@ -1,6 +1,6 @@
 // Le métro des explorateurs : le jeu. Les défis sont fabriqués dans donnees.js, les dessins dans dessins.js.
 // Ici : les écrans, le doigt, la souris et le clavier, les sons, la voix, et un petit moteur par sorte de manche
-// (T.choix, T.tri, T.suivre, T.arrets, T.wagons, T.station, T.trajet, T.panier, T.batir, T.regul).
+// (T.choix, T.tri, T.suivre, T.arrets, T.wagons, T.station, T.trajet, T.panier, T.batir, T.regul, T.calcul).
 // Rien ne sort du navigateur.
 (function () {
   'use strict';
@@ -14,13 +14,13 @@
   var CLE = 'metro-v1';
 
   /* ───────── ce qu'on retient (dans ce navigateur seulement) ───────── */
-  var memo = { fait: { 4: [], 7: [] }, etoiles: { 4: {}, 7: {} }, paquets: {}, muet: false };
+  var memo = { fait: { 4: [], 7: [], 9: [] }, etoiles: { 4: {}, 7: {}, 9: {} }, paquets: {}, muet: false };
   function connus(t, a) { var vus = {}; return (Array.isArray(t) ? t : []).filter(function (id) { var bon = !vus[id] && M.MISSIONS[a].some(function (m) { return m.id === id; }); vus[id] = 1; return bon; }); }
   try {
     var lu = JSON.parse(localStorage.getItem(CLE) || '{}');
     if (lu && typeof lu === 'object') {
-      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connus(lu.fait[4], 4); memo.fait[7] = connus(lu.fait[7], 7); }
-      [4, 7].forEach(function (a) { var e = lu.etoiles && lu.etoiles[a]; memo.fait[a].forEach(function (id) { var v = e && +e[id]; memo.etoiles[a][id] = v >= 1 && v <= 3 ? Math.round(v) : 1; }); });
+      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = connus(lu.fait[4], 4); memo.fait[7] = connus(lu.fait[7], 7); memo.fait[9] = connus(lu.fait[9], 9); }
+      [4, 7, 9].forEach(function (a) { var e = lu.etoiles && lu.etoiles[a]; memo.fait[a].forEach(function (id) { var v = e && +e[id]; memo.etoiles[a][id] = v >= 1 && v <= 3 ? Math.round(v) : 1; }); });
       if (lu.paquets && typeof lu.paquets === 'object' && !Array.isArray(lu.paquets)) memo.paquets = lu.paquets;
       memo.muet = !!lu.muet;
     }
@@ -126,13 +126,26 @@
     $('#redire').hidden = nom !== 'jeu' && (age !== 4 || nom === 'accueil');   // à 4 ans, la carte et la fête se réécoutent aussi
     $('#ou').hidden = nom !== 'jeu';
   }
+  /* ───────── trois séries, et le niveau qui suit l'enfant (joueurs.js) ───────── */
+  var SERIES = [4, 7, 9], JR = window.Joueurs, avances = {}, loin = 0;
+  var NIVEAUX = { 4: [3, 3.5, 4, 4.3, 4.6, 4.9, 5.3, 5.7], 7: [6, 6.3, 6.6, 6.9, 7.1, 7.3, 7.6, 7.9, 8.1, 8.4, 8.7], 9: [8.8, 9.2, 9.6, 10, 10.4, 10.8, 11.2, 11.7, 12.3] };
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function finie(a) { return memo.fait[a].length >= M.MISSIONS[a].length; }
+  function serieDe(porte) { return porte === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && memo.fait[9].length > 0) ? 9 : porte; }
+  function dAvance(a) {                                // les voyages ouverts d'avance à un enfant qui les sait sans doute
+    if (!joueur()) return 0;
+    var porte = a === 4 ? 4 : 7;
+    if (document.documentElement.getAttribute('data-palier') === String(porte)) avances[porte] = JR.avance(porte === 4 ? NIVEAUX[4] : NIVEAUX[7].concat(NIVEAUX[9]));
+    return Math.max(0, Math.min(M.MISSIONS[a].length - 1, (avances[porte] || 0) - (a === 9 ? M.MISSIONS[7].length : 0)));
+  }
   function estFait(m) { return memo.fait[age].indexOf(m.id) >= 0; }
-  function ouvert(i) { return TOUT || i === 0 || estFait(missions[i]) || estFait(missions[i - 1]); }
+  function ouvert(i) { return TOUT || i <= loin || estFait(missions[i]) || estFait(missions[i - 1]); }
   function grade() { var n = memo.fait[age].length, t = missions.length, r = n >= t ? 4 : n >= Math.ceil(t * 0.7) ? 3 : n >= Math.ceil(t * 0.4) ? 2 : n >= 1 ? 1 : 0; return { rang: r, nom: M.GRADES[r] }; }
 
   function accueil() {
     toutArreter(); jeu.d = null;
-    [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + M.MISSIONS[a].length; });
+    [4, 7].forEach(function (p) { var a = serieDe(p); $('#age' + p + ' .ou').textContent = memo.fait[a].length + ' / ' + M.MISSIONS[a].length; });
     montrer('accueil');
   }
   var hors = '';                                       // ce qui se dit en dehors d'une manche : la carte, la fête
@@ -144,6 +157,8 @@
   }
   function reseau(nouveau, muet) {
     toutArreter(); jeu.d = null;
+    loin = dAvance(age); document.body.dataset.serie = age;
+    $('#plusFacile').hidden = age === 4; $('#plusDifficile').hidden = age === 9 || age === 7 && !(finie(7) || memo.fait[9].length > 0 || cran() >= 8.8);
     var prochain = -1, g = grade();
     missions.forEach(function (m, i) { if (prochain < 0 && !estFait(m)) prochain = i; });
     $('#voyages').innerHTML = missions.map(function (m, i) {
@@ -213,6 +228,7 @@
   function vue(d) {
     var v = d.vue, s;
     if (!v) return '<div class="vue image pist">' + D.svg(D.pistache(''), '0 0 100 150') + '</div>';
+    if (v.sorte === 'etude') return '<div class="etude"><div class="tableau">' + D.etude(v.dessin, v.o) + '</div><div class="donnees">' + v.cartes.map(function (c) { return '<p' + (c[1] === null ? ' class="trou"' : '') + '><span>' + c[0] + '</span><b>' + (c[1] === null ? '?' : c[1]) + '</b></p>'; }).join('') + '</div></div>';
     if (v.sorte === 'plan') return vuePlan(v, { marque: v.marque, but: v.but });
     if (v.sorte === 'image') return '<div class="vue image">' + D.un(v.img) + '</div>';
     if (v.sorte === 'son') return '<button type="button" class="ecoute" id="ecoute" aria-label="Réécouter le bruit">' + D.un('son') + '<span>Écouter</span></button>';
@@ -280,6 +296,50 @@
       else { b.classList.add('faux'); b.disabled = true; faute(r.aide, b); }
     },
     solution: function (d) { var bon = [], faux = []; d.rep.forEach(function (r, k) { (r.ok ? bon : faux).push('.option[data-k="' + k + '"]'); }); return { bon: [bon[0]], faux: [faux[0]] }; }
+  };
+
+  /* ───────── calcul : un dessin, des données, un pavé de chiffres (un nombre, ou une heure) ───────── */
+  T.calcul = {
+    debut: function (d) {
+      jeu.S = { saisie: '' };
+      function touche(a, v, nom, dedans, cls) { return '<button type="button" class="touche ' + (cls || '') + '" data-a="' + a + '"' + (v !== null ? ' data-v="' + v + '"' : '') + ' aria-label="' + nom + '">' + dedans + '</button>'; }
+      bas.innerHTML = '<div class="pave"><div class="ligne"><output class="saisie"></output>' + touche('efface', null, 'Effacer', '⌫') +
+        touche('valider', null, 'Valider', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.8 5L19.5 7" fill="none"/></svg>', 'ok') + '</div><div class="chiffres">' +
+        [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(function (k) { return touche('chiffre', k, String(k), k); }).join('') + '</div></div>';
+      this.montre(d); this.rendre(d);
+    },
+    rendre: function (d) { scene.innerHTML = vue(d); },
+    montre: function (d) {
+      var s = jeu.S.saisie, t;
+      if (d.heure) t = s ? (s.length > 2 ? +s.slice(0, -2) : 0) + '\u00a0h\u00a0' + ('0' + s).slice(-2) : '<i>…\u00a0h\u00a0…</i>';
+      else t = (s ? M.ecritNombre(+s) : '<i>?</i>') + '<small>\u00a0' + d.unite + '</small>';
+      $('.saisie', bas).innerHTML = t;
+    },
+    clic: function (b, d) { if (b.dataset.a) this.action(b.dataset.a, b.dataset.v, d); },
+    action: function (a, v, d) {
+      if (jeu.gagnee) return;
+      var S = jeu.S, n;
+      $('.saisie', bas).classList.remove('non');
+      if (a === 'chiffre') { if (S.saisie.length < (d.heure ? 4 : 5)) S.saisie = S.saisie === '0' ? String(v) : S.saisie + v; sons.tic(); }
+      else if (a === 'efface') { S.saisie = S.saisie.slice(0, -1); sons.retour(); }
+      else if (!S.saisie) { conseil(d.heure ? 'Tape l’heure sur les touches\u00a0: les heures, puis les minutes.' : 'Tape ta réponse sur les touches, puis touche la coche.', $('.saisie', bas)); return; }
+      else {
+        n = +S.saisie;
+        if (n === d.val) { this.montre(d); gagne($('.saisie', bas)); return; }
+        S.saisie = ''; this.montre(d);
+        faute(d.pieges[n] || (d.heure && n % 100 > 59 ? 'Une heure n’a que 60 minutes\u00a0: après 59, on passe à l’heure suivante.' : d.aide), $('.saisie', bas)); return;
+      }
+      this.montre(d);
+    },
+    clavier: function (k, d) {
+      if (/^\d$/.test(k)) this.action('chiffre', k, d); else if (k === 'Backspace') this.action('efface', null, d); else if (k === 'Enter') this.action('valider', null, d); else return false;
+      return true;
+    },
+    solution: function (d) {
+      function frappe(n) { return String(n).split('').map(function (c) { return '.touche[data-v="' + c + '"]'; }).concat(['.touche.ok']); }
+      var p = Object.keys(d.pieges)[0];
+      return { bon: frappe(d.val), faux: frappe(p || d.val + 1) };
+    }
   };
 
   /* ───────── tri : une carte à la fois, deux cases ───────── */
@@ -474,9 +534,9 @@
     rendre: function (d, garde) {
       var S = jeu.S, m = M.mesure(d.R, S.ch, d.coupe);
       bas.innerHTML = '<div class="etat"><span class="legende"><i class="de">D</i>' + d.R.st[d.de].nom + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7" fill="none"/></svg><i class="vers">A</i>' + d.R.st[d.vers].nom + '</span>' +
-        '<span class="compteurs"><b' + (d.but === 'pas' ? ' class="vise"' : '') + '>' + pl(m.pas, 'arrêt') + '</b><b' + (d.but === 'chg' ? ' class="vise"' : '') + '>' + pl(m.chg, 'changement') + '</b>' + (d.min ? '<b class="vise">' + m.min + '\u00a0min</b>' : '') + '</span>' +
+        '<span class="compteurs"><b' + (d.but === 'pas' || d.but === 'via' ? ' class="vise"' : '') + '>' + pl(m.pas, 'arrêt') + '</b><b' + (d.but === 'chg' || d.but === 'tot' ? ' class="vise"' : '') + '>' + pl(m.chg, 'changement') + '</b>' + (d.min ? '<b class="vise"' + (d.pen ? ' title="sans les changements"' : '') + '>' + m.min + '\u00a0min</b>' : '') + '</span>' +
         '<button type="button" class="btn clair petit" id="annuler"' + (S.ch.length < 2 || jeu.gagnee ? ' disabled' : '') + '>Effacer</button></div>';
-      scene.innerHTML = vuePlan(d, { boutons: true, chemin: S.ch, de: d.de, vers: d.vers, min: d.min, coupe: d.coupe });
+      scene.innerHTML = vuePlan(d, { boutons: true, chemin: S.ch, de: d.de, vers: d.vers, via: d.via, min: d.min, coupe: d.coupe });
       if (garde !== undefined) { var f = $('.st[data-s="' + garde + '"]', scene); if (f) f.focus({ preventScroll: true }); }
     },
     clic: function (b, d) {
@@ -682,14 +742,14 @@
   function feter() {
     toutArreter();
     var m = jeu.m, deja = estFait(m), paquet = '', offert = false, nb, raison, suivant = -1, e = jeu.erreurs === 0 ? 3 : jeu.erreurs <= 3 ? 2 : 1, avant = grade().rang;
-    if (!deja) memo.fait[age].push(m.id);
+    if (!deja) { if (joueur()) JR.resultat(jeu.erreurs <= 2); memo.fait[age].push(m.id); }
     memo.etoiles[age][m.id] = Math.max(e, memo.etoiles[age][m.id] || 0);
     nb = memo.fait[age].length;
     // tous les trois voyages réussis : un paquet de cartes, une seule fois par palier et par âge
     raison = 'metro-' + age + '-' + Math.floor(nb / 3);
     if (!deja && nb % 3 === 0 && !memo.paquets[raison]) {
       var demande = false;
-      try { if (window.Paquet && window.Paquet.donner) { paquet = window.Paquet.donner(String(age), raison) || ''; demande = true; } } catch (err) { paquet = ''; }
+      try { if (window.Paquet && window.Paquet.donner) { paquet = window.Paquet.donner(age === 4 ? '4' : '7', raison) || ''; demande = true; } } catch (err) { paquet = ''; }
       memo.paquets[raison] = demande ? 1 : 0; offert = true;
     }
     noter();
@@ -713,8 +773,10 @@
   }
 
   /* ───────── les boutons de toujours ───────── */
-  $('#age4').addEventListener('click', function () { audio(); choisirAge(4); });
-  $('#age7').addEventListener('click', function () { audio(); choisirAge(7); });
+  $('#age4').addEventListener('click', function () { audio(); choisirAge(serieDe(4)); });
+  $('#age7').addEventListener('click', function () { audio(); choisirAge(serieDe(7)); });
+  [['#plusFacile', -1], ['#plusDifficile', 1]].forEach(function (z) { $(z[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(age) + z[1]]; if (s) { audio(); sons.pose(); choisirAge(s); } }); });
+  bas.addEventListener('mousedown', function (ev) { if (ev.target.closest && ev.target.closest('.touche')) ev.preventDefault(); });   // la souris ne prend pas le curseur : Entrée valide toujours
   $('#voyages').addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('.mission'); if (!b || b.disabled) return; audio(); lancer(+b.getAttribute('data-i')); });
   $('#maison').addEventListener('click', function () { audio(); if (document.body.dataset.ecran === 'reseau') accueil(); else reseau(); });
   function redire() {
@@ -736,6 +798,8 @@
     var ecran = document.body.dataset.ecran;
     if (ev.key === 'Escape' && ecran !== 'accueil') { if (ecran === 'reseau') accueil(); else reseau(); return; }
     if (ecran !== 'jeu' || !jeu.T || !jeu.d) return;
+    // le pavé de chiffres se tape aussi au clavier (Entrée sur une touche garde son sens de clic)
+    if (jeu.T.clavier && !jeu.gagnee && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !(ev.key === 'Enter' && ev.target.closest && ev.target.closest('button')) && jeu.T.clavier(ev.key, jeu.d)) { ev.preventDefault(); return; }
     // dans un dessin, Entrée ou Espace valent un clic
     var g = ev.target.closest && ev.target.closest('svg [role="button"]');
     if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); if (ev.repeat) return; audio(); if (jeu.T.clic) jeu.T.clic(g, jeu.d); }

@@ -97,13 +97,14 @@ h1 { font-weight: 800; font-size: max(26px, calc(var(--u) * 6)); line-height: 1.
 
 /* ───────── mes voyages : la liste ───────── */
 #reseau { display: flex; flex-direction: column; gap: calc(var(--u) * 1.6); }
-.fronton { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 1.6); flex: none; }
+.fronton { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--u) * 1.6); flex: none; }
 .fronton .chef { width: max(44px, calc(var(--u) * 8)); height: max(44px, calc(var(--u) * 8)); }
 .fronton h2 { font-weight: 800; font-size: max(20px, calc(var(--u) * 3.6)); line-height: 1.2; color: var(--marine); }
 #grade { font-weight: 500; font-size: max(14px, calc(var(--u) * 2)); line-height: 1.2; } #grade b { color: var(--rouge2); font-weight: 800; }
 #voyages { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: calc(var(--u) * 1.5); width: min(100%, calc(var(--u) * 118)); margin: 0 auto; }
 #voyages[data-n="11"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-@media (orientation: portrait) { #voyages { grid-template-columns: repeat(2, minmax(0, 1fr)); } #voyages[data-n="11"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (orientation: portrait) { #voyages { grid-template-columns: repeat(2, minmax(0, 1fr)); } #voyages[data-n="11"], #voyages[data-n="9"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (orientation: landscape) { #voyages[data-n="9"] { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .mission { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * .3); min-height: 0; padding: calc(var(--u) * 1) calc(var(--u) * .8); border-radius: calc(var(--u) * 2.6);
   background: var(--papier); box-shadow: 0 max(4px, calc(var(--u) * .7)) 0 var(--bord), var(--ombre); transition: transform .15s; }
 .mission:not(:disabled):hover { transform: translateY(-3px); } .mission:not(:disabled):active { transform: translateY(3px); }
@@ -117,6 +118,10 @@ h1 { font-weight: 800; font-size: max(26px, calc(var(--u) * 6)); line-height: 1.
 .mission.nouveau { animation: pop .5s cubic-bezier(.3, 1.7, .5, 1); }
 @media (orientation: portrait) and (max-width: 480px) { #voyages[data-n="11"] .mission .nom { font-size: 12px; letter-spacing: -.2px; } #voyages[data-n="11"] .mission { padding-left: 3px; padding-right: 3px; } }
 @media (orientation: landscape) and (max-height: 560px) { #reseau { gap: 6px; } .fronton .chef { display: none; } .fronton .qui { display: flex; align-items: baseline; gap: 12px; } .mission { padding: 5px 4px; } .mission .image { padding: 3px; } }
+
+/* plus facile, plus difficile : deux petits escaliers */
+.palier { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 99px; background: var(--papier); color: var(--bleu2); box-shadow: 0 3px 0 var(--bord), var(--ombre); font-size: max(14px, calc(var(--u) * 1.9)); font-weight: 700; white-space: nowrap; }
+.palier svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .palier:active { transform: translateY(3px); }
 
 /* ───────── une manche : la consigne, la scène, les commandes ───────── */
 #jeu { display: flex; flex-direction: column; gap: calc(var(--u) * 1.4); }
@@ -221,14 +226,15 @@ h1 { font-weight: 800; font-size: max(26px, calc(var(--u) * 6)); line-height: 1.
 .st.pris .rond { fill: var(--jaune); }
 .st.bout .halo { stroke: var(--jaune2); stroke-width: 5; fill: rgba(255, 216, 77, .5); }
 .st.de .rond, .st.marque .rond { fill: var(--vert2); } .st.vers .rond { fill: var(--rouge2); }
-.st.de text:not(.lettre), .st.vers text:not(.lettre), .st.marque text:not(.lettre) { font-weight: 800; font-size: 18px; }
+.st.de text:not(.lettre), .st.vers text:not(.lettre), .st.marque text:not(.lettre), .st.via text:not(.lettre) { font-weight: 800; font-size: 18px; }
+.st.via .rond { fill: var(--bleu2); } .st.via .halo { stroke: var(--jaune); stroke-width: 6; }
 .st.marque .halo { stroke: var(--vert); stroke-width: 5; } .st.vers .halo { stroke: var(--rouge); stroke-width: 5; }
 .st[role="button"]:hover .rond { stroke-width: 6; }
 .minute circle, .minute rect { fill: var(--papier); stroke: var(--encre); stroke-width: 2.4; }
 .minute text { font-size: 16px; font-weight: 800; fill: var(--encre); }
 .minute.gros text { font-size: 19px; } .minute.dep rect { fill: #e2f7df; }
 .ruban .st text.nomst { font-size: 19px; }
-.plan.haut .st text { font-size: 15.5px; } .plan.haut .st.de text:not(.lettre), .plan.haut .st.vers text:not(.lettre), .plan.haut .st.marque text:not(.lettre) { font-size: 17px; }
+.plan.haut .st text { font-size: 15.5px; } .plan.haut .st.de text:not(.lettre), .plan.haut .st.vers text:not(.lettre), .plan.haut .st.marque text:not(.lettre), .plan.haut .st.via text:not(.lettre) { font-size: 17px; }
 .etat { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--u) * 1) calc(var(--u) * 1.6); width: 100%; }
 .legende, .compteurs, .budget, .jauge, .cible, .lieux { display: inline-flex; align-items: center; gap: max(6px, calc(var(--u) * .8)); padding: max(4px, calc(var(--u) * .6)) max(10px, calc(var(--u) * 1.6)); border-radius: 99px; background: var(--papier); box-shadow: var(--ombre); font-size: max(14px, calc(var(--u) * 2)); line-height: 1.3; min-height: 34px; }
 .legende i { display: inline-flex; align-items: center; justify-content: center; width: 1.5em; height: 1.5em; border-radius: 50%; color: #fff; font-style: normal; font-weight: 800; font-size: .86em; flex: none; } .legende i.de { background: var(--vert2); } .legende i.vers { background: var(--rouge2); }
@@ -293,6 +299,24 @@ svg .case[role="button"]:focus-visible > .zone { stroke: var(--bleu2); stroke-wi
 .rame .corps { stroke: var(--encre); stroke-width: 4; }
 .rame .pause, .rame .longue { display: none; } .rame.retenue .pause { display: block; } .rame.arretee .longue { display: block; }
 .sens { stroke: #b3adc2; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ───────── les calculs : le dessin, les données, puis le pavé de chiffres ───────── */
+.etude { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 1.4); width: 100%; height: 100%; }
+.tableau { flex: 1 1 0; min-height: 0; width: 100%; max-height: calc(var(--u) * 40); } .tableau svg { display: block; width: 100%; height: 100%; }
+.donnees { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: max(6px, calc(var(--u) * 1)); max-width: 100%; }
+.donnees p { display: flex; flex-direction: column; align-items: center; padding: calc(var(--u) * .6) max(10px, calc(var(--u) * 1.8)); border-radius: max(12px, calc(var(--u) * 1.8)); background: var(--papier); box-shadow: var(--ombre); line-height: 1.15; }
+.donnees span { font-weight: 500; font-size: max(13px, calc(var(--u) * 1.8)); } .donnees b { font-weight: 800; font-size: max(17px, calc(var(--u) * 2.8)); white-space: nowrap; }
+.donnees .trou { background: #fff0d6; box-shadow: inset 0 0 0 max(2px, calc(var(--u) * .3)) var(--jaune2); }
+.pave { width: min(100%, max(320px, calc(var(--u) * 62))); display: flex; flex-direction: column; gap: 8px; padding-bottom: 5px; }
+.pave .ligne { display: flex; gap: 8px; } .chiffres { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.touche { display: flex; align-items: center; justify-content: center; min-width: 48px; min-height: clamp(48px, calc(var(--u) * 6.4), 72px); border-radius: 14px; background: var(--papier); box-shadow: 0 4px 0 var(--bord), var(--ombre); font-size: clamp(22px, calc(var(--u) * 3), 34px); font-weight: 800; line-height: 1; transition: transform .1s; }
+.touche:active { transform: translateY(3px); } .pave .ligne .touche { width: 19%; flex: none; }
+.touche.ok { background: var(--vert); box-shadow: 0 4px 0 var(--vert2), var(--ombre); color: #fff; } .touche svg { width: 30px; height: 30px; pointer-events: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.saisie { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: #fff3c4; box-shadow: inset 0 0 0 3px var(--jaune2); font-size: clamp(24px, calc(var(--u) * 3.4), 38px); font-weight: 800; line-height: 1; white-space: nowrap; } .saisie i { font-style: normal; opacity: .4; } .saisie small { font-size: .62em; font-weight: 700; }
+@media (orientation: landscape) and (max-height: 560px) {
+  #jeu[data-t="calcul"] { grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); }
+  .pave { width: 100%; gap: 6px; } .pave .ligne, .chiffres { gap: 6px; } .touche { min-height: 46px; } .saisie { font-size: 23px; } .etude { gap: 8px; }
+}
 
 /* ───────── la fête ───────── */
 #fete { display: flex; align-items: center; justify-content: center; }

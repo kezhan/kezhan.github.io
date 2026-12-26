@@ -180,10 +180,12 @@ async function jouerVoyage(S, age, k, ou) {
 }
 
 async function partie(nav, base, taille, age, o) {
-  var S = await ouvrir(nav, base, Object.assign({ taille: taille, requete: '&tout' }, o || {})), nom = taille[0] + 'x' + taille[1] + (taille[2] ? ' doigt' : CLAVIER ? ' clavier' : ' souris') + ' ' + age + ' ans';
+  var sept = { fait: { 4: [], 7: require('../donnees.js').MISSIONS[7].map(function (m) { return m.id; }) } };      // la série difficile s'ouvre quand la précédente est finie
+  var S = await ouvrir(nav, base, Object.assign({ taille: taille, requete: '&tout', memo: age === 9 ? JSON.stringify(sept) : undefined }, o || {})), nom = taille[0] + 'x' + taille[1] + (taille[2] ? ' doigt' : CLAVIER ? ' clavier' : ' souris') + ' ' + age + ' ans';
   await verifier(S, nom + ' accueil');
   if (CAPTURES) await S.page.screenshot({ path: path.join(CAPTURES, (taille[0] + 'x' + taille[1]) + '_accueil.png') });
-  await agir(S, '#age' + age, nom); await pause(80);
+  await agir(S, '#age' + Math.min(age, 7), nom); await pause(80);
+  if (age === 9) { await agir(S, '#plusDifficile', nom); await pause(80); ok(await S.page.evaluate(function () { return document.body.dataset.serie === '9'; }), nom + ' : série difficile'); }
   await verifier(S, nom + ' voyages');
   if (CAPTURES) await S.page.screenshot({ path: path.join(CAPTURES, (taille[0] + 'x' + taille[1]) + '_' + age + '_voyages.png') });
   var ids = await S.page.evaluate(function (a) { return window.Metro.MISSIONS[a].map(function (m) { return m.id; }); }, age), reussis = 0;
@@ -197,7 +199,7 @@ async function partie(nav, base, taille, age, o) {
   }
   await verifier(S, nom + ' voyages (fin)');
   if (!SEUL) {
-    var m = await S.page.evaluate(function (a) { var m = JSON.parse(localStorage.getItem('metro-v1') || '{}'), c = JSON.parse(localStorage.getItem('cartes-album-' + a) || '{}'); return { fait: (m.fait && m.fait[a] || []).length, paquets: c.paquets || 0 }; }, age);
+    var m = await S.page.evaluate(function (a) { var m = JSON.parse(localStorage.getItem('metro-v1') || '{}'), c = JSON.parse(localStorage.getItem('cartes-album-' + Math.min(a, 7)) || '{}'); return { fait: (m.fait && m.fait[a] || []).length, paquets: c.paquets || 0 }; }, age);
     ok(m.fait === ids.length, nom + ' : ' + m.fait + ' voyages retenus sur ' + ids.length);
     ok(m.paquets === Math.floor(ids.length / 3), nom + ' : ' + m.paquets + ' paquets de cartes reçus, attendu ' + Math.floor(ids.length / 3));
   }
@@ -269,7 +271,7 @@ async function pannes(nav, base) {
     if (PANNES) await pannes(nav, base);
     else {
       for (var t = 0; t < TAILLES.length; t++) {
-        var ages = AGE ? [+AGE] : [4, 7];
+        var ages = AGE ? [+AGE] : [4, 7, 9];
         for (var a = 0; a < ages.length; a++) await partie(nav, base, TAILLES[t], ages[a], { calme: CALME });
       }
     }

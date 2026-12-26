@@ -165,7 +165,7 @@
       else if (o.min) s += '<g class="minute" transform="translate(' + mx + ' ' + my + ')"><circle r="13"/><text y="6" text-anchor="middle">' + a.min + '</text></g>';
     });
     // les stations : le rond, puis le nom, placé là où il ne gêne ni une ligne, ni un rond, ni un autre nom
-    function estGros(st) { return o.de === st.id || o.vers === st.id || o.but === st.id || (o.marque || []).indexOf(st.id) >= 0; }
+    function estGros(st) { return o.de === st.id || o.vers === st.id || o.but === st.id || (o.via || []).indexOf(st.id) >= 0 || (o.marque || []).indexOf(st.id) >= 0; }
     function coupeBoite(x1, y1, x2, y2, b) {        // le segment touche-t-il la boîte [gauche, haut, droite, bas] ?
       var t0 = 0, t1 = 1, dx = x2 - x1, dy = y2 - y1, pq = [[-dx, x1 - b[0]], [dx, b[2] - x1], [-dy, y1 - b[1]], [dy, b[3] - y1]], k, r;
       for (k = 0; k < 4; k++) { if (pq[k][0] === 0) { if (pq[k][1] < 0) return false; } else { r = pq[k][1] / pq[k][0]; if (pq[k][0] < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } } }
@@ -192,7 +192,8 @@
     R.st.forEach(function (st) {
       var x = X(st), y = Y(st), tx = noms[st.id][0], ty = noms[st.id][1], anc = noms[st.id][2];
       var k = ch.indexOf(st.id), cls = 'st' + (st.l.length > 1 ? ' corr' : '') + (k >= 0 ? ' pris' : '') + (k >= 0 && k === ch.length - 1 ? ' bout' : '') + (o.de === st.id ? ' de' : '') + (o.vers === st.id ? ' vers' : '') + ((o.marque || []).indexOf(st.id) >= 0 ? ' marque' : '') + (o.but === st.id ? ' vers' : '');
-      var lettre = o.de === st.id ? 'D' : (o.vers === st.id || o.but === st.id) ? 'A' : (o.marque || []).indexOf(st.id) >= 0 ? 'D' : '';
+      if ((o.via || []).indexOf(st.id) >= 0) cls += ' via';
+      var lettre = o.de === st.id ? 'D' : (o.vers === st.id || o.but === st.id) ? 'A' : (o.marque || []).indexOf(st.id) >= 0 ? 'D' : (o.via || []).indexOf(st.id) >= 0 ? 'V' : '';
       s += '<g class="' + cls + '" data-s="' + st.id + '"' + (o.boutons ? ' role="button" tabindex="0" aria-label="Station ' + st.nom + (o.de === st.id ? ' (départ)' : o.vers === st.id ? ' (arrivée)' : '') + '"' : '') + '>' +
         (o.boutons ? '<circle class="zone" cx="' + x + '" cy="' + y + '" r="' + (H ? 46 : 44) + '"/>' : '') +
         '<circle class="halo" cx="' + x + '" cy="' + y + '" r="21"/><circle class="rond" cx="' + x + '" cy="' + y + '" r="' + (lettre ? 14 : st.l.length > 1 ? 11 : 8.5) + '"/>' +
@@ -201,6 +202,56 @@
     });
     return { vb: '0 0 ' + W + ' ' + HT, html: s, w: W, h: HT };
   };
+
+  /* ───────── les études de la série difficile : un petit dessin de 480 sur 200, les nombres sont sur les cartes à côté ───────── */
+  function mot(x, y, t, k, coul, a) { return '<text class="mote" x="' + x + '" y="' + y + '" text-anchor="' + (a || 'middle') + '" font-size="' + (k || 22) + '" font-weight="800" fill="' + (coul || E) + '">' + t + '</text>'; }
+  function virgule(x) { return String(x).replace('.', ','); }
+  function rame(x, y, s, coul) { return dans(x - 50 * s, y - 50 * s, s, I.rame({ coul: coul || '#e5484d' })); }
+  var ET = {};
+  ET.horloge = function (o) {
+    var h = o.t / 60 % 12, m = o.t % 60, s = c(240, 100, 86, '#fffdf6', 6), i, a;
+    function bout(t, r) { a = t * Math.PI * 2; return (240 + r * Math.sin(a)).toFixed(1) + ' ' + (100 - r * Math.cos(a)).toFixed(1); }
+    for (i = 0; i < 60; i++) s += l('M' + bout(i / 60, i % 5 ? 77 : 70) + ' L' + bout(i / 60, 80), E, i % 5 ? 1.5 : 4);
+    for (i = 3; i <= 12; i += 3) { var q = bout(i / 12, 54).split(' '); s += mot(q[0], +q[1] + 7, i, 20); }
+    return s + l('M240 100 L' + bout(h / 12, 40), E, 8) + l('M240 100 L' + bout(m / 60, 64), '#e5484d', 5) + c(240, 100, 6, E, 0) + rame(76, 128, 0.9, '#2f86d6') + dans(352, 78, 0.9, I.quaiBon());
+  };
+  ET.route = function (o) {
+    var s = r(0, 140, 480, 60, 0, '#c9c4d6', 0) + l('M20 132 H460', '#8d879c', 6), i, x;
+    for (i = 0; i < o.n; i++) { x = 40 + i * 400 / (o.n - 1); s += c(x, 132, 10, '#fffdf6', 4); }
+    return s + rame(240, 78, 1.1) + (o.n > 5 ? rame(84, 88, 0.7, '#2f86d6') + rame(396, 88, 0.7, '#2fa35d') : l('M96 66 H164 M112 84 H164 M96 102 H164', '#b3adc2', 6)) + mot(240, 180, 'Bellefeuille', 20, '#27477f');
+  };
+  ET.boucle = function (o) {
+    var s = '<ellipse cx="240" cy="100" rx="186" ry="66" fill="none" stroke="#fffdf6" stroke-width="22"/><ellipse cx="240" cy="100" rx="186" ry="66" fill="none" stroke="#2fa35d" stroke-width="10"/>', i, a, k = o.k || 1, L = [];
+    for (i = 0; i < k; i++) { a = (i + 0.5) / k * Math.PI * 2; L.push([240 + 186 * Math.sin(a), 100 - 66 * Math.cos(a)]); }
+    L.sort(function (u, v) { return u[1] - v[1]; }).forEach(function (q) { s += rame(q[0], q[1], k > 6 ? 0.5 : 0.62, '#e5484d'); });
+    return s + (o.k ? dans(205, 65, 0.7, tetePistache('')) : mot(240, 118, '?', 54, '#c23a3a'));
+  };
+  ET.echelle = function (o) {
+    var tot = o.l.reduce(function (a, b) { return a + b; }, 0), u = Math.min(46, 420 / tot), x = 240 - tot * u / 2, s = r(6, 6, 468, 188, 14, '#eef3fb', 3), i;
+    for (i = 1; i < 12; i++) s += l('M' + i * 40 + ' 10 V190', '#d5dcec', 1.5); for (i = 1; i < 5; i++) s += l('M10 ' + i * 40 + ' H470', '#d5dcec', 1.5);
+    var pts = [x]; o.l.forEach(function (v) { pts.push(pts[pts.length - 1] + v * u); });
+    s += l('M' + pts[0] + ' 84 H' + pts[pts.length - 1], '#e5484d', 10);
+    o.l.forEach(function (v, k) { s += mot((pts[k] + pts[k + 1]) / 2, 64, virgule(v) + ' cm', o.l.length > 1 ? 19 : 26); });
+    pts.forEach(function (q) { s += c(q, 84, 11, '#fffdf6', 4); });
+    return s + l('M' + (240 - u / 2) + ' 150 h' + u + ' m0 -9 v18 M' + (240 - u / 2) + ' 141 v18', '#2a66a5', 5) + mot(240, 132, '1 cm', 19, '#2a66a5');
+  };
+  ET.triangle = function (o) {
+    var a = o.c[0], b = o.c[1], u = Math.min(130 / a, 330 / b), x = 240 - b * u / 2, y = 26, w = b * u, h = a * u, s = r(6, 2, 468, 196, 14, '#eef3fb', 3);
+    y = 100 - h / 2 - 8;
+    s += '<path d="M' + x + ' ' + y + ' L' + (x + w) + ' ' + (y + h) + '" fill="none" stroke="#2a66a5" stroke-width="5" stroke-dasharray="4 12" stroke-linecap="round"/>' + l('M' + x + ' ' + y + ' V' + (y + h) + ' H' + (x + w), '#e5484d', 9);
+    [[x, y], [x, y + h], [x + w, y + h]].forEach(function (q) { s += c(q[0], q[1], 10, '#fffdf6', 4); });
+    return s + mot(x - 18, y + h / 2 + 7, a + ' cm', 21, '#c23a3a', 'end') + mot(x + w / 2, y + h + 30, b + ' cm', 21, '#c23a3a') + mot(x + w / 2 + 22, y + h / 2 - 12, o.c[2] + ' cm', 21, '#2a66a5', 'start');
+  };
+  ET.tunnel = function (o) {
+    var s = r(6, 6, 468, 188, 14, '#b98d62', 3) + r(8, 8, 464, 34, 12, '#a7d98a', 0) + r(8, 74, 344, 76, 0, '#4a4458', 0) + l('M20 140 H330', '#b3adc2', 5), i;
+    for (i = 0; i < 9; i++) s += c(40 + i * 53, i % 2 ? 60 : 172, 5 + i % 3 * 2, '#96704b', 0);
+    s += rame(80, 112, 0.62) + r(236, 80, 100, 64, 10, '#ffc93c') + r(336, 70, 26, 84, 10, '#8d879c') + l('M349 78 v68 M340 94 h18 M340 112 h18 M340 130 h18', E, 4) + c(264, 104, 13, '#cfeeff');
+    return s + l('M30 30 H450 M40 22 L30 30 L40 38 M440 22 L450 30 L440 38', E, 4) + r(170, 12, 140, 36, 18, '#fffdf6') + mot(240, 38, String(o.txt).replace(/ /g, '\u00a0'), 23);
+  };
+  ET.course = function () { return r(0, 60, 480, 12, 0, '#c9c4d6', 0) + r(0, 164, 480, 12, 0, '#a7d98a', 0) + rame(300, 34, 0.68) + l('M170 24 H240 M190 42 H240', '#b3adc2', 6) + dans(80, 84, 0.84, I.velo()) + l('M34 116 H70 M20 136 H70', '#b3adc2', 6) + l('M440 10 V190', E, 5) + p('M440 12 h34 l-10 13 l10 13 h-34 Z', '#e5484d'); };
+  ET.billets = function (o) { var s = '', i; for (i = 0; i < o.n; i++) s += '<g transform="rotate(' + (i - (o.n - 1) / 2) * 13 + ' 240 440)">' + dans(170, 24, 1.4, I.ticket({ coul: ['#fff3c4', '#cfeeff', '#ffd0b0', '#dff6da'][i % 4] })) + '</g>'; return s; };
+  D.etude = function (nom, o) { return D.svg(ET[nom](o), '0 0 480 200', ' class="etudesvg"'); };
+  D.ET = ET;
 
   window.Dessins = D;
 })();

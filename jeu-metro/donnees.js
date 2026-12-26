@@ -8,7 +8,7 @@
 // verifier.js (node) relit ce fichier et contrôle, sur des centaines de tirages, que chaque défi a une solution juste.
 (function () {
   'use strict';
-  var M = { MISSIONS: { 4: [], 7: [] }, GEN: {} };
+  var M = { MISSIONS: { 4: [], 7: [], 9: [] }, GEN: {} };   // la série 9, la plus difficile, est dans grands.js
 
   /* ───────── hasard et petits outils ───────── */
   M.alea = function (g) { var a = g >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -16,7 +16,7 @@
   function pris(t, rnd) { return t[Math.floor(rnd() * t.length)]; }
   function melange(t, rnd) { var r = t.slice(), i, j, x; for (i = r.length - 1; i > 0; i--) { j = Math.floor(rnd() * (i + 1)); x = r[i]; r[i] = r[j]; r[j] = x; } return r; }
   function typo(s) {
-    return String(s).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (h|min|€|rails?|minutes?|stations?|arrêts?)(?![a-zà-ü])/g, '$1\u00a0$2').replace(/(\d\u00a0h) (\d)/g, '$1\u00a0$2');
+    return String(s).replace(/\bde (?=Écureuil|Abricot|Orange|Olive)/g, 'd’').replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (h|min|€|rails?|min|cm|km|km\/h|m|kg|%|minutes?|stations?|arrêts?)(?![a-zà-ü\/])/g, '$1\u00a0$2').replace(/(\d\u00a0h) (\d)/g, '$1\u00a0$2');
   }
   M.typo = typo;
   function hm(t) { var h = Math.floor(t / 60), m = t % 60; return h + ' h ' + (m < 10 ? '0' : '') + m; }
@@ -74,8 +74,8 @@
 
   // Le meilleur chemin de a à b (Dijkstra sur les couples station + ligne d'arrivée).
   // mode 'pas' : le moins de stations (puis le moins de changements) ; 'min' : le moins de minutes (puis de stations) ;
-  // 'chg' : le moins de changements de ligne (puis de stations). coupe : numéro d'un tronçon fermé.
-  M.chemin = function (R, a, b, mode, coupe) {
+  // 'chg' : le moins de changements de ligne (puis de stations) ; 'tot' : minutes et changements, « pen » minutes chacun. coupe : numéro d'un tronçon fermé.
+  M.chemin = function (R, a, b, mode, coupe, pen) {
     var nL = R.li.length + 1, n = R.st.length * nL, cout = [], d1 = [], d2 = [], d3 = [], avant = [], fait = [], i, u, v, best, fin = -1;
     for (i = 0; i < n; i++) { cout.push(Infinity); avant.push(-1); fait.push(false); d1.push(0); d2.push(0); d3.push(0); }
     u = a * nL + nL - 1; cout[u] = 0;
@@ -89,7 +89,7 @@
       R.adj[s].forEach(function (x) {
         if (x.e === coupe) return;
         var chg = (l !== nL - 1 && l !== x.l) ? 1 : 0, m = R.ar[x.e].min;
-        var c = mode === 'pas' ? 1000 + chg : mode === 'min' ? m * 1000 + 1 : chg * 1000 + 1;
+        var c = mode === 'pas' ? 1000 + chg : mode === 'min' ? m * 1000 + 1 : mode === 'tot' ? (m + chg * pen) * 1000 + 1 : chg * 1000 + 1;
         v = x.v * nL + x.l;
         if (cout[u] + c < cout[v]) { cout[v] = cout[u] + c; avant[v] = u; d1[v] = d1[u] + 1; d2[v] = d2[u] + m; d3[v] = d3[u] + chg; }
       });
@@ -118,6 +118,13 @@
     if (d.but === 'chg') {
       ok = m.chg <= b.chg;
       if (!ok) pourquoi = 'Tu es arrivé, mais en changeant ' + m.chg + ' fois de ligne. On peut y arriver ' + (b.chg === 0 ? 'sans changer de ligne.' : b.chg === 1 ? 'avec une seule correspondance.' : 'avec ' + b.chg + ' correspondances seulement.');
+    } else if (d.but === 'tot') {
+      var tot = m.min + d.pen * m.chg; ok = tot === b.tot;
+      if (!ok) pourquoi = 'Ton trajet dure ' + m.min + ' minutes, plus ' + m.chg + ' × ' + d.pen + ' pour changer de ligne : ' + tot + ' minutes en tout. On peut faire mieux. Cherche encore !';
+    } else if (d.but === 'via') {
+      var oublis = d.via.filter(function (v) { return ch.indexOf(v) < 0; }).map(function (v) { return d.R.st[v].nom; });
+      ok = !oublis.length && m.pas === b.pas;
+      if (!ok) pourquoi = oublis.length ? 'Tu es arrivé, mais tu n’es pas passé par ' + oublis.join(' ni par ') + '.' : 'Tu es passé partout, en ' + m.pas + ' arrêts. On peut faire mieux : ' + b.pas + ' arrêts. Cherche encore !';
     } else if (d.but === 'pas') {
       ok = m.pas === b.pas;
       if (!ok) pourquoi = 'Tu es arrivé en ' + m.pas + ' arrêts. Il existe un chemin plus court : en ' + b.pas + ' arrêts. Cherche encore !';
@@ -464,7 +471,11 @@
   M.GEN.regul = function (rnd, vus, p) {
     var d = { t: 'regul', N: p.N, K: p.K, tenir: 3, pos: [], arrets: [], couls: melange(COULS, rnd).slice(0, p.K) }, i, depart = ent(0, p.N - 1, rnd);
     for (i = 0; i < p.K; i++) d.pos.push(depart + i * 2);
-    if (p.arrets) for (i = 0; i < p.arrets; i++) d.arrets.push({ r: p.K - 1 - i, debut: 1 + i * 5, dur: 2, periode: 12 + ent(0, 2, rnd) + i });
+    if (p.arrets) for (var essai = 0; essai < 30; essai++) {
+      d.arrets = []; for (i = 0; i < p.arrets; i++) d.arrets.push({ r: p.K - 1 - i, debut: 1 + i * 5, dur: 2, periode: 12 + ent(0, 2, rnd) + i });
+      var S = M.regulDebut(d); while (S.t < 60 && !S.gagne && !S.faute) S = M.regulTour(d, S, M.regulConseil(d, S));      // on garde un tirage où le bon réflexe gagne en moins de soixante tours
+      if (S.gagne) break;
+    }
     d.txt = p.arrets ? 'Attention, certaines rames s’arrêtent longtemps : beaucoup de voyageurs montent ! Retiens les rames qui suivent pour qu’elles ne se rattrapent pas, et espace-les bien.'
       : 'Les rames se suivent de trop près ! Touche une rame pour la retenir en station, touche-la encore pour la laisser repartir. Espace-les : la même distance entre toutes.';
     d.savoir = 'Bravo, régulateur ! Les rames sont bien espacées : personne n’attend trop longtemps sur le quai.';
@@ -603,6 +614,7 @@
 
   /* ───────── les voyages ───────── */
   function g(gen, p) { return { gen: gen, p: p || {} }; }
+  M.outils = { ent: ent, pris: pris, melange: melange, finir: finir, g: g, nouveauReseau: nouveauReseau };
   M.MISSIONS[4] = [
     { id: 'transports', nom: 'Les transports', ico: 'bus', teinte: '#ffd166', retenir: 'En ville, on se déplace en bus, en métro, en tramway, à vélo ou en bateau.',
       manches: [g('transport', { q: 'nomme' }), g('transport', { q: 'nomme' }), g('transport', { q: 'devinette' }), g('transport', { q: 'son' }), g('transport', { q: 'devinette', n: 4 }), g('transport', { q: 'son', n: 4 })] },
