@@ -3,7 +3,6 @@
 Le sommaire seulement : une ligne par ticket, dans l’ordre. Prendre le premier, ouvrir son fichier (`tickets/K5.md`) et lui seul. Fini : vérifier, publier, ajouter une ligne à la fin de `tickets/FAIT.md`, effacer le fichier et sa ligne ici.
 Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. Une demande de l’auteur passe devant. Règles : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
-- [K7](tickets/K7.md) Le fil des programmes, année par année
 - [P2](tickets/P2.md) Cahier : maths du CE1
 - [K6](tickets/K6.md) Chimie : « La matière »
 - [P3](tickets/P3.md) Cahier : maths du CE2
@@ -11,6 +10,7 @@ Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. U
 - [P4](tickets/P4.md) Cahier : maternelle, CM1, CM2
 - [V2](tickets/V2.md) Nos jouets
 - [V3](tickets/V3.md) Quoi acheter ?
+- [K7](tickets/K7.md) Le fil des programmes : les notions suivantes
 - [K2](tickets/K2.md) Carte des idées : les autres notions
 - [K3](tickets/K3.md) Le graphisme suit le niveau, dans tous les jeux
 - [P7](tickets/P7.md) Luxembourg, Angleterre, Chine

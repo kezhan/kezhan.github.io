@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Une idée au fil des années</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Fractions, addition, multiplication : ce que chaque classe ajoute, et ce qui ne change jamais. Avec les lignes des programmes de France, d’Angleterre et du Luxembourg.">
+<meta name="theme-color" content="#f3f4f7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="schema.css">
+<link rel="stylesheet" href="annees.css">
+</head>
+<body data-ton="1">
+<nav id="barre" aria-label="Commandes"><a href="./" aria-label="Retour à la carte des idées"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg><span>La carte</span></a></nav>
+<main class="schema">
+  <header><h1>Une idée au fil des années</h1><p>Ce que chaque classe ajoute, et ce qui ne change jamais.</p><nav id="notions" class="puces" aria-label="Choisir une idée"></nav></header>
+  <section class="cle"><p id="toujours"></p></section>
+  <div class="puces" id="pays" role="group" aria-label="Programmes à montrer"></div>
+  <ol id="fil"></ol>
+  <section><h2>D’un pays à l’autre</h2><p id="ecart"></p><p class="note">Les classes sont rapprochées par leur place dans la scolarité. Au Luxembourg, un cycle dure deux ans : une ligne peut se travailler l’une ou l’autre année. Une case vide veut dire que je n’ai rien trouvé sur cette idée dans le texte que j’ai lu.</p><p class="note">Textes : programmes de mathématiques des cycles 1, 2 et 3 en France, National Curriculum en Angleterre (école primaire, jusqu’à la Year 6), plan d’études 2026 au Luxembourg.</p><p><a class="btn" id="loin"></a></p></section>
+</main>
+<script src="notions.js"></script>
+<script src="multiplication.js"></script>
+<script src="physique.js"></script>
+<script src="dessins.js"></script>
+<script src="dessins-multiplication.js"></script>
+<script src="fil.js"></script>
+<script src="annees.js"></script>
+</body>
+</html>
