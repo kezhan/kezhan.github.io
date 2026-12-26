@@ -167,6 +167,10 @@ function juste(S, age, id) {
     function net2(s) { var d = document.createElement('div'); d.innerHTML = D.scene(s); return d.querySelector('svg').outerHTML; }
     var q, k, i;
     if (sc.classList.contains('q-liaison')) { var trous = h.liaison.match(/\{[^}]+\}/g).map(function (x) { return x.slice(1, -1).split('|')[0]; }), fait = sc.querySelectorAll('.trou.plein').length; return txt.indexOf(n(trous[fait])); }
+    if (sc.classList.contains('q-preuves')) { q = h.preuves.find(function (x) { return n(x.q) === t; }); return txt.findIndex(function (x) { return x.indexOf(n(q.r[0])) >= 0; }); }
+    if (sc.classList.contains('q-mots')) { q = h.mots.find(function (x) { return t.indexOf('« ' + n(x[0]) + ' »') >= 0; }); return txt.indexOf(n(q[2])); }
+    if (sc.classList.contains('q-pensees')) { q = h.pensees.find(function (x) { return n(sc.parentNode.textContent + document.querySelector('#consigne').textContent).indexOf(n(x.t)) >= 0; }); return txt.indexOf(n(H.PERSOS[q.bon].nom)); }
+    if (sc.classList.contains('q-resume')) return txt.indexOf(n(h.resume[0]));
     if (sc.classList.contains('q-ponct')) { q = n(sc.querySelector('.papier').textContent); var p = h.ponct.find(function (x) { return n(x.qui) === q; }); return txt.findIndex(function (x) { return x.slice(-1) === p.bon; }); }
     if (sc.classList.contains('q-parties')) { q = n(sc.querySelector('.papier').textContent); i = h.pages.findIndex(function (x) { return n(x.t.replace(/\n/g, '')) === q || n(x.t).replace(/ /g, '') === q.replace(/ /g, ''); }); return txt.indexOf(i === 0 ? 'Début' : i === 3 ? 'Fin' : 'Milieu'); }
     if (sc.classList.contains('q-vf')) { q = n(sc.querySelector('.papier').textContent); return txt.indexOf(h.vf.find(function (x) { return n(x[0]) === q; })[1] ? 'Vrai' : 'Faux'); }
@@ -219,7 +223,7 @@ async function livre(S, age, i, ou) {
     if (e === 0) { for (var p = 1; p < 9; p++) { if (await S.page.locator('.option').count()) { await choisir(S, age, id, true, la + ' devine'); await attendre(S, function () { return document.querySelector('#l-apres'); }, 0, la + ' : la fin ne vient pas'); } if (!await lire(S, la + ' page ' + p, age === 4)) break; } continue; }
     if (await S.page.locator('.case').count()) { if (!await ranger(S, faute, la)) return false; }
     else {
-      if (age === 7 && e === 1) { await agir(S, '#btn-relire', la); await pause(30); await verifier(S, la + ' relire', { defile: '.feuille' }); await photo(S, la + ' relire'); await agir(S, '#fermer-relire', la); }
+      if (age !== 4 && e === 1) { await agir(S, '#btn-relire', la); await pause(30); await verifier(S, la + ' relire', { defile: '.feuille' }); await photo(S, la + ' relire'); await agir(S, '#fermer-relire', la); }
       for (var q = 0; q < 9; q++) {
         var avant = await S.page.evaluate(function () { return document.querySelector('#scene').textContent + document.querySelector('.sous-pas')?.textContent; }); if (!await choisir(S, age, id, q === 0 && (faute || e > 3), la + ' q' + (q + 1))) return false;
         await attendre(S, function (a) { var ici = [].findIndex.call(document.querySelectorAll('.points i'), function (x) { return x.className === 'ici'; }); return !document.querySelector('#fin').hidden || ici !== a[0] || document.querySelectorAll('.option:not([disabled])').length > 1 && document.querySelector('#scene').textContent + document.querySelector('.sous-pas')?.textContent !== a[1]; }, [e, avant], la + ' : la suite ne vient pas');
@@ -230,12 +234,13 @@ async function livre(S, age, i, ou) {
   if (!await attendre(S, function () { return !document.querySelector('#fin').hidden; }, 0, ou + ' : pas de fête')) return false; await pause(150); await verifier(S, ou + ' fin', { defile: '.fin-carte' }); await photo(S, ou + ' fin'); ok(/Bravo|talent/.test(await dernier(S)), ou + ' : le bravo n’est pas dit');
   ok(await S.page.locator('#fin .etoiles .pleine').count() >= 1, ou + ' : aucune étoile'); return true;
 }
+async function entrer(S, age, ou) { await agir(S, '.age[data-age="' + (age === 9 ? 7 : age) + '"]', ou); if (age === 9) { await pause(60); await agir(S, '#plusDifficile', ou); } }
 async function album(S, age, ou) {
-  await pause(80); await verifier(S, ou + ' accueil'); await photo(S, ou + ' accueil'); await agir(S, '.age[data-age="' + age + '"]', ou); await pause(40); await verifier(S, ou + ' rayon'); await photo(S, ou + ' rayon'); if (age === 4) ok(/Choisis/.test(await dernier(S)), ou + ' : la consigne n’est pas dite');
+  await pause(80); await verifier(S, ou + ' accueil'); await photo(S, ou + ' accueil'); await entrer(S, age, ou); await pause(40); await verifier(S, ou + ' rayon'); await photo(S, ou + ' rayon'); if (age === 4) ok(/Choisis/.test(await dernier(S)), ou + ' : la consigne n’est pas dite');
   await agir(S, '.livre[data-id]', ou);
   for (var i = 0; i < 6; i++) {
     if (!await livre(S, age, i, ou + ' l' + (i + 1))) return; ok(await S.page.locator('#fin .paquet').count() === (i === 2 || i === 5 ? 1 : 0), ou + ' l' + (i + 1) + ' : paquet de cartes inattendu ou absent');
-    if (i === 3) { await S.page.reload(); await agir(S, '.age[data-age="' + age + '"]', ou); ok(await S.page.locator('.livre.lu').count() === 4, ou + ' : des livres lus sont oubliés après rechargement'); await agir(S, '.livre.prochaine', ou); } else await agir(S, '#fin-suite', ou);
+    if (i === 3) { await S.page.reload(); await entrer(S, age, ou); ok(await S.page.locator('.livre.lu').count() === 4, ou + ' : des livres lus sont oubliés après rechargement'); await agir(S, '.livre.prochaine', ou); } else await agir(S, '#fin-suite', ou);
   }
   ok(await S.page.isVisible('.sc-atelier'), ou + ' : l’atelier ne s’ouvre pas à la fin'); await agir(S, '#btn-rayon', ou); await pause(40); await verifier(S, ou + ' rayon plein'); await photo(S, ou + ' rayon plein');
 }
@@ -260,6 +265,7 @@ async function atelier(S, age, ou) {
 }
 var parties = [];
 [7, 4].forEach(function (a) { TAILLES.forEach(function (t) { parties.push({ nom: a + ' ans livres', taille: t, faire: function (S, ou) { return album(S, a, ou); } }); }); });
+TAILLES.forEach(function (t) { parties.push({ nom: '9 ans livres', taille: t, memo: { 'jeu-histoires-v1': '{"fait":{"7":{"piquenique":3,"parapluie":3,"grince":3,"soupe":3,"cle":3,"etoiles":3}}}' }, faire: function (S, ou) { return album(S, 9, ou); } }); });
 [4, 7].forEach(function (a) { TAILLES.forEach(function (t) { parties.push({ nom: a + ' ans atelier', taille: t, faire: function (S, ou) { return atelier(S, a, ou); } }); }); });
 ['{', 'null', '{"fait":{"4":null,"7":5},"biblio":7}', '{"fait":{"4":{"gateau":"x"}},"biblio":[null,3,{"age":"4","h":"robot"}]}'].forEach(function (m, i) { parties.push({ nom: 'mémoire abîmée ' + (i + 1), taille: TAILLES[0], memo: { 'jeu-histoires-v1': m }, faire: async function (S, ou) { await agir(S, '.age[data-age="7"]', ou); await agir(S, '#btn-rayon', ou); await agir(S, '.age[data-age="4"]', ou); await agir(S, '.livre[data-id]', ou); await livre(S, 4, 0, ou); } }); });
 parties.push({ nom: 'mouvement réduit', taille: TAILLES[0], calme: true, faire: async function (S, ou) { await agir(S, '.age[data-age="4"]', ou); await agir(S, '.livre[data-id]', ou); await livre(S, 4, 0, ou); } });

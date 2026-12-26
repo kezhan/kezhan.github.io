@@ -300,3 +300,10 @@ body[data-age="4"] .texte-page { font-size: clamp(16px, calc(var(--u) * 2.7), 30
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- La série difficile ---------- */
+.tete-rayon { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 18px; }
+.paliers { display: flex; gap: 8px; } .paliers:not(:has(.palier:not([hidden]))) { display: none; }
+.palier { min-height: 46px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border-radius: 23px; background: #fff; color: var(--encre); border: 3px solid var(--encre); box-shadow: 0 4px 0 var(--encre); font: inherit; font-weight: 800; font-size: 17px; white-space: nowrap; cursor: pointer; } .palier[hidden] { display: none; }
+.palier svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.q-pensees .puce { font-size: clamp(17px, 2.2vw, 26px); line-height: 1.25; padding: 8px 18px; border-radius: 20px; align-self: center; text-align: center; text-transform: none; }

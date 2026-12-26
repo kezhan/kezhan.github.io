@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La fabrique d’histoires</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Douze histoires illustrées à écouter ou à lire, à comprendre et à remettre en ordre, et un atelier pour inventer les siennes : un jeu de lecture pour les enfants de 4 et 7 ans.">
+<meta name="description" content="Dix-huit histoires illustrées à écouter ou à lire, à comprendre et à remettre en ordre, et un atelier pour inventer les siennes : un jeu de lecture dont la difficulté suit l’enfant.">
 <meta name="theme-color" content="#3d2a66">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,7 +41,9 @@
     </section>
 
     <section class="ecran" id="rayon" hidden>
-      <h2 class="titre-rayon" id="titre-rayon">Choisis une histoire</h2>
+      <div class="tete-rayon"><h2 class="titre-rayon" id="titre-rayon">Choisis une histoire</h2>
+        <div class="paliers"><button type="button" class="palier" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg><span>Plus facile</span></button>
+        <button type="button" class="palier" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg><span>Plus difficile</span></button></div></div>
       <div class="livres" id="livres"></div>
     </section>
 
@@ -64,6 +66,7 @@
 <script src="../cartes/paquet.js"></script>
 <script src="dessins.js"></script>
 <script src="donnees.js"></script>
+<script src="grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

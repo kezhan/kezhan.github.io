@@ -2,7 +2,7 @@
 // On vérifie que chaque histoire a ses images, que chaque question a une seule bonne réponse,
 // que la typographie est propre, et que les histoires de l'atelier s'accordent dans toutes les combinaisons.
 'use strict';
-var H = require('./donnees.js'), D = require('./dessins.js'), erreurs = 0, total = 0;
+var H = require('./grands.js'), D = require('./dessins.js'), erreurs = 0, total = 0;
 function dire(ok, quoi, detail) { total++; if (!ok) erreurs++; if (!ok || process.argv.indexOf('-v') > 0) console.log((ok ? '  ok   ' : '  FAUX ') + quoi + (detail ? ' : ' + detail : '')); }
 function unique(t) { return new Set(t).size === t.length; }
 var HUMEURS = D.listes.humeurs, LISTES = D.listes;
@@ -106,8 +106,32 @@ H.LIVRES['7'].forEach(function (h) {
   dire(!r && h.autres.length === 2 && unique([h.titre].concat(h.autres)), h.id + ' : trois titres, un seul bon', r);
   dire(texte.split(/\s+/).length >= 35 && texte.split(/\s+/).length <= 110, h.id + ' : longueur du texte (' + texte.split(/\s+/).length + ' mots)');
 });
-var titres = H.LIVRES['4'].concat(H.LIVRES['7']).map(function (h) { return h.titre; }), ids = H.LIVRES['4'].concat(H.LIVRES['7']).map(function (h) { return h.id; });
-dire(unique(titres) && unique(ids) && titres.length === 12, 'douze histoires, douze titres différents');
+/* ---------- La série difficile ---------- */
+H.LIVRES['9'].forEach(function (h) {
+  var r = '', texte = h.pages.map(function (p) { return p.t; }).join('\n'), acteurs = [];
+  function net(t, fin) { return (fin ? phrase(t) : typo(t)) || elisions(t); }
+  h.pages.forEach(function (p) { p.t.split('\n').forEach(function (l) { r = r || net(l, true); }); r = r || scene(p.s); acteurs = acteurs.concat(persosDe(p.s)); });
+  dire(!r && h.pages.length === 4 && unique(h.pages.map(function (p) { return JSON.stringify(p.s); })), h.id + ' : 4 pages illustrées', r);
+  var n = texte.split(/\s+/).length; dire(n >= 130 && n <= 260, h.id + ' : longueur du texte (' + n + ' mots)');
+  r = h.questions.map(function (q) { return (TYPES.indexOf(q.type) >= 0 ? '' : 'type inconnu') || net(q.q, true) || (/ \?$/.test(q.q) ? '' : 'sans point d\'interrogation') || (q.r.length === 3 && unique(q.r) ? '' : 'il faut trois réponses') || q.r.map(function (x) { return net(x) || (/^[A-ZÀÉ]/.test(x) && !/[.!?]$/.test(x) ? '' : 'réponse mal écrite : ' + x); }).filter(Boolean)[0]; }).filter(Boolean)[0] || '';
+  dire(!r && h.questions.length === 4 && h.questions.filter(function (q) { return q.type === 'devine'; }).length >= 2, h.id + ' : quatre questions, dont deux à déduire', r);
+  r = h.preuves.map(function (q) { return net(q.q, true) || (q.r.length === 3 && unique(q.r) ? '' : 'il faut trois phrases') || q.r.map(function (x) { return texte.indexOf(x) >= 0 ? phrase(x) : 'phrase absente du texte : ' + x; }).filter(Boolean)[0]; }).filter(Boolean)[0] || '';
+  dire(!r && h.preuves.length === 2, h.id + ' : les preuves sont des phrases du texte', r);
+  r = h.mots.map(function (m) { return net(m[1], true) || (m.length === 5 && unique(m.slice(2)) ? '' : 'il faut trois sens') || (texte.toLowerCase().indexOf(m[0]) >= 0 ? '' : 'mot absent du texte : ' + m[0]) || (m[1].toLowerCase().indexOf(m[0].replace(/^une /, '')) >= 0 ? '' : 'mot absent de sa phrase : ' + m[0]) || m.slice(2).map(function (x) { return net(x) || (/^[A-ZÀÉ]/.test(x) ? '' : 'sens sans majuscule'); }).filter(Boolean)[0]; }).filter(Boolean)[0] || '';
+  dire(!r && h.mots.length === 2, h.id + ' : deux mots compris par leur phrase', r);
+  r = h.pensees.map(function (p) { var c = [p.bon].concat(p.autres); return net(p.t, true) || (c.length === 3 && unique(c) && c.every(function (x) { return H.PERSOS[x]; }) ? '' : 'personnage inconnu') || (acteurs.indexOf(p.bon) >= 0 ? '' : 'personnage absent de l\'histoire'); }).filter(Boolean)[0] || '';
+  dire(!r && h.pensees.length >= 1, h.id + ' : à qui est cette pensée', r);
+  r = h.ordre.map(function (p) { return net(p, true); }).filter(Boolean)[0] || ''; dire(!r && h.ordre.length === 4 && unique(h.ordre), h.id + ' : quatre moments à ordonner', r);
+  var trous = h.liaison.match(/\{[^}]+\}/g) || [], plein = h.liaison.replace(/\{([^|}]+)[^}]*\}/g, '$1');
+  r = trous.map(function (t) { var m = t.slice(1, -1).split('|'); return m.length === 3 && unique(m) ? '' : 'trou mal formé ' + t; }).filter(Boolean)[0] || net(plein, true);
+  h.liaison.split(/\{[^}]+\}/).forEach(function (bout, k) { if (k >= trous.length) return; var debut = k === 0 ? !bout : /[.!?] $/.test(bout); if (trous[k].slice(1, -1).split('|').some(function (m) { return (m.charAt(0) === m.charAt(0).toUpperCase()) !== debut; })) r = r || 'majuscule mal placée dans ' + trous[k]; });
+  dire(!r && trous.length === 3, h.id + ' : trois mots de liaison', r);
+  r = h.resume.map(function (t) { return net(t, true); }).filter(Boolean)[0] || ''; dire(!r && h.resume.length === 3 && unique(h.resume), h.id + ' : trois résumés', r);
+  var l = h.resume.map(function (t) { return t.length; }); dire(l[0] <= Math.max(l[1], l[2]) * 1.45, h.id + ' : le bon résumé ne se voit pas à sa longueur', l.join(', '));
+  dire(!net(h.titre), h.id + ' : titre', net(h.titre));
+});
+var titres = H.LIVRES['4'].concat(H.LIVRES['7'], H.LIVRES['9']).map(function (h) { return h.titre; }), ids = H.LIVRES['4'].concat(H.LIVRES['7'], H.LIVRES['9']).map(function (h) { return h.id; });
+dire(unique(titres) && unique(ids) && titres.length === 18, 'dix-huit histoires, dix-huit titres différents');
 
 /* ---------- L'atelier ---------- */
 // Les seules formes variables permises. Héros : masculin|féminin. Ami : singulier|pluriel, ou les quatre formes.

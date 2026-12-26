@@ -15,17 +15,22 @@
 
   /* ---------- Mémoire ---------- */
   const CLE = 'jeu-histoires-v1';
-  let memo = { muet: false, fait: { 4: {}, 7: {} }, biblio: [] };
+  let memo = { muet: false, fait: { 4: {}, 7: {}, 9: {} }, biblio: [] };
   try { const lu = JSON.parse(localStorage.getItem(CLE) || '{}'); memo.muet = !!lu.muet;
     // une mémoire abîmée est reprise morceau par morceau : ce qui est illisible est oublié, le reste est gardé
-    ['4', '7'].forEach(a => { const f = lu.fait && lu.fait[a]; if (f && typeof f === 'object') Object.keys(f).forEach(k => { if ([1, 2, 3].indexOf(f[k]) >= 0) memo.fait[a][k] = f[k]; }); });
+    ['4', '7', '9'].forEach(a => { const f = lu.fait && lu.fait[a]; if (f && typeof f === 'object') Object.keys(f).forEach(k => { if ([1, 2, 3].indexOf(f[k]) >= 0) memo.fait[a][k] = f[k]; }); });
     memo.biblio = Array.isArray(lu.biblio) ? lu.biblio.filter(b => b && /^[47]$/.test(b.age) && H.composer(b.age, b)).slice(0, 12) : []; } catch (e) { /* mode privé : on joue sans mémoire */ }
   const noter = () => { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* rien */ } };
   let age = '', livre = null, erreurs = 0;
+  const porte = () => age === '4' ? '4' : '7';      // l'atelier et la bibliothèque ont deux écritures ; les livres, trois séries
+  /* Le niveau suit l'enfant (joueurs.js) */
+  const JR = window.Joueurs, joueur = () => { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }, cran = () => joueur() ? JR.difficulte() : 0;
+  const nbLus = a => H.LIVRES[a].filter(h => memo.fait[a][h.id]).length, finie = a => nbLus(a) >= H.LIVRES[a].length;
+  const serieDe = p => p === '7' && joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && nbLus('9') > 0) ? '9' : p;
   const livres = () => H.LIVRES[age] || [];
   const etoilesDe = h => memo.fait[age][h.id] || 0;
   const nbFaits = () => livres().filter(etoilesDe).length;
-  const mesHistoires = () => memo.biblio.filter(b => String(b.age) === age);
+  const mesHistoires = () => memo.biblio.filter(b => String(b.age) === porte());
   const MAX_BIBLIO = 12;
 
   /* ---------- Dessins d'interface ---------- */
@@ -129,12 +134,12 @@
 
   function montrer(ecran) {
     toutArreter();
-    document.body.dataset.ecran = ecran; document.body.dataset.age = age;
+    document.body.dataset.ecran = ecran; document.body.dataset.age = document.body.dataset.serie = age;
     ['accueil', 'rayon', 'jeu'].forEach(e => { $('#' + e).hidden = e !== ecran; });
     const b = $('#btn-rayon'); b.hidden = ecran === 'accueil';
-    $('span', b).textContent = ecran === 'rayon' ? 'Âge' : 'Livres';
-    b.setAttribute('aria-label', ecran === 'rayon' ? 'Changer d\u2019âge' : 'Retour aux livres');
-    $('#barre-centre').className = ''; $('#barre-centre').innerHTML = ecran === 'rayon' ? pastille(age + ' ans') : '';
+    $('span', b).textContent = ecran === 'rayon' ? 'Accueil' : 'Livres';
+    b.setAttribute('aria-label', ecran === 'rayon' ? 'Retour à l\u2019accueil' : 'Retour aux livres');
+    $('#barre-centre').className = ''; $('#barre-centre').innerHTML = ecran === 'rayon' ? pastille(nbFaits() + ' / ' + livres().length + ' livres') : '';
     $('#reecouter').hidden = ecran !== 'rayon' || age !== '4' || !window.speechSynthesis;
     $('#btn-relire').hidden = true; sous = '';
     if (ecran === 'jeu') { scene = $('#scene'); scene.className = 'scene'; scene.innerHTML = ''; }
@@ -149,7 +154,7 @@
 
   /* Accueil : les images des histoires défilent dans un livre ouvert */
   function accueil() {
-    const toutes = melange(H.LIVRES['4'].concat(H.LIVRES['7']).map(h => h.pages[h.pages.length - 1].s)); let i = 0;
+    const toutes = melange(H.LIVRES['4'].concat(H.LIVRES['7'], H.LIVRES['9']).map(h => h.pages[h.pages.length - 1].s)); let i = 0;
     const v = $('#vedette'); v.innerHTML = '<div class="grand-livre"><div class="page-image"></div><div class="plume">' + D.objet('plume') + '</div></div>';
     const tourner = () => { const a = $('.page-image', v); a.classList.remove('entre'); void a.offsetWidth; a.innerHTML = D.scene(toutes[i++ % toutes.length]); a.classList.add('entre'); };
     tourner(); setInterval(() => { if (document.body.dataset.ecran === 'accueil' && !document.hidden) tourner(); }, 3600);
@@ -162,9 +167,10 @@
   function rayon() {
     livre = null; montrer('rayon');
     const hs = livres(), prochaine = hs.find(h => !etoilesDe(h)), n = mesHistoires().length;
+    $('#plusFacile').hidden = age === '4'; $('#plusDifficile').hidden = age === '9' || age === '7' && !(finie('7') || nbLus('9') > 0 || cran() >= 8.8);
     $('#titre-rayon').textContent = age === '4' ? 'Choisis une histoire' : 'Choisis une histoire à lire';
     $('#livres').innerHTML = hs.map((h, i) => {
-      const e = etoilesDe(h), cache = age === '7' && !e, titre = cache ? 'Histoire ' + (i + 1) : h.titre;
+      const e = etoilesDe(h), cache = age !== '4' && !e, titre = cache ? 'Histoire ' + (i + 1) : h.titre;
       return '<button type="button" class="livre' + (e ? ' lu' : '') + (h === prochaine ? ' prochaine' : '') + '" data-id="' + h.id + '" aria-label="' + attr(titre + (e ? ', terminée, ' + e + ' étoile' + (e > 1 ? 's' : '') : cache ? ', titre à trouver' : '')) + '">' +
         couverture(h) + '<span class="livre-titre">' + html(titre) + '</span>' + etoiles(e) + '</button>';
     }).join('') +
@@ -381,12 +387,29 @@
         options: ['.', '?', '!'].map(s => ({ html: '<span>' + html(p.base + (s === '.' ? '' : ' ')) + '<b class="signe">' + s + '</b></span>', bon: s === p.bon, label: p.base + ' ' + ({ '.': 'point', '?': 'point d\'interrogation', '!': 'point d\'exclamation' })[s] })),
         bravo: BRAVO[p.bon], aide: 'Lis la situation : est-ce une question, un cri, ou une phrase calme ?', surJuste: () => dire(p.base + (p.bon === '.' ? '.' : ' ' + p.bon)) }, apres), fini);
     },
+    // la série difficile : prouver, comprendre un mot par sa phrase, se mettre à la place de quelqu'un, résumer
+    preuves(h, fini) {
+      serie(h.preuves, (q, apres) => qcm({ texte: q.q, classe: 'q-textes q-preuves', puce: 'La preuve', options: melange(q.r.map((t, k) => ({ html: '<span>« ' + html(t) + ' »</span>'.replace('« ', '«\u00a0').replace(' »', '\u00a0»'), bon: k === 0 }))),
+        bravo: 'Oui ! Cette phrase le prouve.', aide: 'Cette phrase est bien dans l\'histoire, mais elle ne le prouve pas. Tu peux relire.' }, apres), fini);
+    },
+    mots(h, fini) {
+      serie(h.mots, (m, apres) => qcm({ texte: 'Dans cette phrase, que veut dire « ' + m[0] + ' » ?', classe: 'q-textes q-mots cote', haut: papier(m[1]), options: melange(m.slice(2).map((t, k) => ({ html: '<span>' + html(t) + '</span>', bon: k === 0 }))),
+        bravo: 'Oui ! La phrase t\'a aidé à trouver le sens.', aide: 'Essaie de mettre ces mots à la place dans la phrase. Est-ce que l\'histoire tient encore ?' }, apres), fini);
+    },
+    pensees(h, fini) {
+      serie(h.pensees, (q, apres) => qcm({ texte: 'Qui, dans l\'histoire, pourrait penser cela ?', classe: 'q-persos q-pensees', puce: '« ' + q.t + ' »', options: melange([q.bon].concat(q.autres)).map(x => ({ html: D.perso(x, 'neutre') + '<span class="nom">' + html(P[x].nom) + '</span>', bon: x === q.bon, label: P[x].long, long: P[x].long })),
+        bravo: 'Oui ! C\'est bien l\'idée de ' + P[q.bon].long + '.', aideDe: p => 'Mets-toi à la place de ' + p.long + '. A-t-on des raisons de penser cela ?' }, apres), fini);
+    },
+    resume(h, fini) {
+      qcm({ texte: 'Quel résumé raconte vraiment cette histoire ?', classe: 'q-textes q-resume', options: melange(h.resume.map((t, k) => ({ html: '<span>' + html(t) + '</span>', bon: k === 0 }))),
+        bravo: 'Oui ! L\'essentiel y est, et rien n\'est faux.', aide: 'Attention, ce résumé raconte une chose qui n\'arrive pas dans l\'histoire.' }, fini);
+    },
     titre(h, fini) {
       qcm({ texte: 'Quel est le meilleur titre pour cette histoire ?', classe: 'q-textes q-titre cote', haut: cadre(h.pages[0].s), options: melange([h.titre].concat(h.autres).map((t, k) => ({ html: '<span>' + html(t) + '</span>', bon: k === 0 }))),
         bravo: 'Oui ! Voilà un titre qui raconte bien l\'histoire.', aide: 'Ce titre ne va pas avec cette histoire. Cherche encore.' }, fini);
     }
   };
-  const PAS = { 4: ['ecoute', 'images', 'qui', 'emotion', 'intrus'], 7: ['lecture', 'questions', 'vraifaux', 'phrases', 'parties', 'liaison', 'ponct', 'titre'] };
+  const PAS = { 4: ['ecoute', 'images', 'qui', 'emotion', 'intrus'], 7: ['lecture', 'questions', 'vraifaux', 'phrases', 'parties', 'liaison', 'ponct', 'titre'], 9: ['lecture', 'questions', 'preuves', 'mots', 'phrases', 'pensees', 'liaison', 'resume'] };
 
   function ouvrirLivre(h) {
     livre = h; erreurs = 0; montrer('jeu');
@@ -394,7 +417,7 @@
     const aller = () => {
       toutArreter(); sous = '';
       $('#barre-centre').className = 'avec-points'; $('#barre-centre').innerHTML = pastille(connu ? h.titre : 'Histoire ' + (livres().indexOf(h) + 1)) + '<span class="points" role="img" aria-label="Étape ' + (i + 1) + ' sur ' + pas.length + '">' + pas.map((z, k) => '<i class="' + (k === i ? 'ici' : k < i ? 'fait' : '') + '"></i>').join('') + '</span>';
-      $('#btn-relire').hidden = age !== '7' || i === 0;
+      $('#btn-relire').hidden = age === '4' || i === 0;
       ETAPES[pas[i]](h, e => { erreurs += e || 0; i++; if (i < pas.length) aller(); else finLivre(h); });
     };
     aller();
@@ -416,9 +439,10 @@
   function finLivre(h) {
     toutArreter();
     const e = erreurs <= 1 ? 3 : erreurs <= 4 ? 2 : 1, avant = etoilesDe(h); memo.fait[age][h.id] = Math.max(avant, e);
+    if (!avant) { try { if (joueur()) JR.resultat(e >= 2); } catch (z) { /* sans joueur */ } }      // avant noter() : la sauvegarde ferait compter la réussite deux fois
     const nb = nbFaits(), total = livres().length, tout = !avant && nb === total; let paquet = '';
     // Un paquet de cartes à mi-chemin, un autre quand tous les livres sont lus : une seule fois par album.
-    if (!avant && (nb === 3 || nb === total)) { try { if (window.Paquet && typeof window.Paquet.donner === 'function') paquet = window.Paquet.donner(age, 'histoires-' + age + '-' + nb) || ''; } catch (z) { paquet = ''; } }
+    if (!avant && (nb === 3 || nb === total)) { try { if (window.Paquet && typeof window.Paquet.donner === 'function') paquet = window.Paquet.donner(porte(), 'histoires-' + age + '-' + nb) || ''; } catch (z) { paquet = ''; } }
     noter();
     const suivante = livres().find(z => !etoilesDe(z));
     const texte = tout ? 'Tu as terminé les six histoires. Quel talent ! À toi d\'en inventer.' : e === 3 ? 'Bravo ! Tu as très bien compris l\'histoire.' : 'Bravo ! Tu as terminé l\'histoire.';
@@ -444,7 +468,7 @@
   }
   function atelier() {
     livre = null; montrer('jeu');
-    const etapes = age === '4' ? ['h', 'l', 'p', 'f'] : ['h', 'l', 'p', 'a', 'f'], choix = { age: age }; let i = 0, avant = '';
+    const etapes = age === '4' ? ['h', 'l', 'p', 'f'] : ['h', 'l', 'p', 'a', 'f'], choix = { age: porte() }; let i = 0, avant = '';
     const CONS = { h: 'Choisis ton héros.', l: 'Où se passe ton histoire ?', p: 'Aïe ! Quel problème arrive ?', a: 'Qui vient aider ton héros ?', f: 'Comment finit ton histoire ?' };
     $('#barre-centre').innerHTML = pastille(age === '4' ? 'J’invente' : 'J’écris');
     function etape() {
@@ -522,7 +546,9 @@
   $('#btn-rayon').onclick = () => { audio(); sons.clic(); fermerFin(); $('#relire').hidden = true; if (document.body.dataset.ecran === 'rayon') montrer('accueil'); else rayon(); };
   $('#redire').onclick = () => { audio(); const m = memo.muet; memo.muet = false; dire($('#consigne').dataset.dit); memo.muet = m; };
   $('#btn-relire').onclick = ouvrirRelire;
-  $$('.age').forEach(b => { b.onclick = () => { age = b.dataset.age; audio(); sons.clic(); rayon(); }; });
+  $('#plusFacile').onclick = () => { audio(); sons.clic(); age = age === '9' ? '7' : '4'; rayon(); };
+  $('#plusDifficile').onclick = () => { audio(); sons.clic(); age = age === '4' ? '7' : '9'; rayon(); };
+  $$('.age').forEach(b => { b.onclick = () => { age = serieDe(b.dataset.age); audio(); sons.clic(); rayon(); }; });
   $('#reecouter').onclick = () => { audio(); const m = memo.muet; memo.muet = false; dire(CHOISIR); memo.muet = m; };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#relire').hidden) $('#fermer-relire').click(); });
   $('#relire').addEventListener('click', e => { if (e.target.id === 'relire') $('#fermer-relire').click(); });
