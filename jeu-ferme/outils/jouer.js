@@ -3,7 +3,7 @@
 // (double toucher, deux doigts, sauvegarde abîmée, stockage interdit, pas de voix, pas de paquet de cartes, rechargement,
 // mouvement réduit, son coupé). Sort avec le code 1 à la moindre anomalie.
 //   (depuis la racine du site)  python3 -m http.server 8811 &
-//   node jeu-ferme/outils/jouer.js [dossier des captures]      options : --vite (une taille)  --taille=390x844  --sans-epreuves  --sans-parcours
+//   node jeu-ferme/outils/jouer.js [dossier des captures]      options : --vite (une taille)  --taille=390x844  --serie=9  --sans-epreuves  --sans-parcours
 // node jeu-ferme/outils/jouer.js --mesure   : fluidité, processeur ralenti 4 fois (JSON sur la sortie standard)
 'use strict';
 var fs = require('fs'), path = require('path');
@@ -12,6 +12,7 @@ var TAILLES = [[1180, 820], [820, 1180], [1024, 768], [844, 390], [390, 844]];
 var args = process.argv.slice(2), dossier = args.filter(function (a) { return a[0] !== '-'; })[0] || '';
 var uneTaille = (args.filter(function (a) { return /^--taille=/.test(a); })[0] || '').slice(9);
 if (uneTaille) TAILLES = [uneTaille.split('x').map(Number)]; else if (args.indexOf('--vite') >= 0) TAILLES = [TAILLES[0]];
+var uneSerie = (args.filter(function (a) { return /^--serie=/.test(a); })[0] || '').slice(8);
 var soucis = [];
 function souci(t) { if (soucis.indexOf(t) < 0) { soucis.push(t); console.error('  !! ' + t); } }
 function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
@@ -96,6 +97,18 @@ async function manche(p, ou, fauter, vues) {
       if ((await etat(p)).acquis !== e.acquis) souci(ou + ' : une erreur a fait gagner une étoile');
     }
     await toucher(p, '#scene .carte[data-v="' + e.bon + '"]', ou);
+  } else if (e.type === 'calcul') {
+    var taper = async function (n) { for (var ch of String(n)) await toucher(p, '.touche[data-t="' + ch + '"]', ou); await toucher(p, '.touche.ok', ou); };
+    if (fauter) {
+      await toucher(p, '.touche.ok', ou); if (!(await p.locator('#aide').isVisible())) souci(ou + ' : rien n’est dit quand on valide sans réponse');
+      for (var x = 0; x < 2; x++) {
+        await taper(e.bon + 1); await pause(600);
+        if (!(await p.locator('#aide').isVisible())) souci(ou + ' : pas d’aide après une erreur');
+        await inspecter(p, ou + ' (aide ' + (x + 1) + ')');
+      }
+      if ((await etat(p)).acquis !== e.acquis) souci(ou + ' : une erreur a fait gagner une étoile');
+      await p.keyboard.type(String(e.bon) + '7'); await p.keyboard.press('Backspace'); await p.keyboard.press('Enter');   // et la réponse au clavier
+    } else await taper(e.bon);
   } else if (e.type === 'tri') {
     if (fauter) {
       await toucher(p, '#scene .bac:not([data-v="' + e.bon + '"])', ou); await pause(600);   // le bac se secoue
@@ -108,7 +121,7 @@ async function manche(p, ou, fauter, vues) {
     if (fauter) { var t = suite[0]; suite[0] = suite[1]; suite[1] = t; }
     for (var tour = 0; tour < 2; tour++) {
       for (var i = 0; i < suite.length; i++) { if (await p.locator('#scene .reserve .etape[data-v="' + suite[i] + '"]').count()) { await toucher(p, '#scene .reserve .etape[data-v="' + suite[i] + '"]', ou); await pause(40); } }
-      if (e.age === 7) await toucher(p, '#verifier', ou);
+      if (e.age !== 4) await toucher(p, '#verifier', ou);
       if (!fauter || tour) break;
       await pause(e.age === 4 ? 900 : 300);
       if (!(await p.locator('#aide').isVisible())) souci(ou + ' : pas d’aide après un mauvais ordre');
@@ -146,7 +159,11 @@ async function parcours(nav, w, h, age) {
   function cap(nom) { return dossier ? p.screenshot({ path: path.join(dossier, w + 'x' + h + '-' + age + '-' + nom + '.png') }) : Promise.resolve(); }
   try {
     await inspecter(p, ou0 + ' accueil'); if (age === 4) await cap('accueil');
-    await toucher(p, '.age[data-age="' + age + '"]', ou0); await pause(300);
+    // la série difficile s'ouvre par « plus difficile », quand la série d'avant est finie
+    if (age === 9) { await p.evaluate(function () { var f = {}; Missions[7].forEach(function (m) { f[m.id] = 1; }); localStorage.setItem('ferme-quatre-saisons-1', JSON.stringify({ son: true, faits: { 4: {}, 7: f } })); }); await p.reload(); await pause(200); }
+    var entrer = async function () { await toucher(p, '.age[data-age="' + Math.min(age, 7) + '"]', ou0); await pause(200); if (age === 9) { await toucher(p, '#plusDifficile', ou0); await pause(200); } };
+    await entrer(); await pause(100);
+    if (await p.evaluate(function () { return document.body.dataset.serie; }) !== String(age)) souci(ou0 + ' : la série ouverte n’est pas la bonne');
     await inspecter(p, ou0 + ' carte'); await cap('carte');
     var nbm = await p.locator('#missions .tuile').count();
     for (var i = 0; i < nbm; i++) {
@@ -161,7 +178,7 @@ async function parcours(nav, w, h, age) {
     var mem = await p.evaluate(function () { return JSON.parse(localStorage.getItem('ferme-quatre-saisons-1')); });
     if (Object.keys(mem.faits[age]).length !== nbm) souci(ou0 + ' : sauvegarde incomplète');
     // rechargement : tout est gardé ; rejouer une mission ne redonne pas de paquet
-    await p.reload(); await pause(200); await toucher(p, '.age[data-age="' + age + '"]', ou0); await pause(200);
+    await p.reload(); await pause(200); await entrer();
     if (await p.locator('#missions .tuile.faite').count() !== nbm) souci(ou0 + ' : étoiles perdues au rechargement');
     await mission(p, age, 0, ou0 + ' (rejouée)');
     if (await p.locator('#paquet').isVisible()) souci(ou0 + ' : un second paquet pour la même mission');
@@ -280,8 +297,8 @@ async function mesure(nav) {
   var nav = await require('playwright').chromium.launch();
   if (args.indexOf('--mesure') >= 0) { await mesure(nav); await nav.close(); return; }
   if (dossier) fs.mkdirSync(dossier, { recursive: true });
-  for (var t = 0; t < (args.indexOf('--sans-parcours') >= 0 ? 0 : TAILLES.length); t++) for (var age = 4; age <= 7; age += 3) {
-    var n = await parcours(nav, TAILLES[t][0], TAILLES[t][1], age);
+  for (var t = 0; t < (args.indexOf('--sans-parcours') >= 0 ? 0 : TAILLES.length); t++) for (var ages = uneSerie ? [+uneSerie] : [4, 7, 9], ia = 0; ia < ages.length; ia++) {
+    var age = ages[ia], n = await parcours(nav, TAILLES[t][0], TAILLES[t][1], age);
     console.log(age + ' ans, ' + TAILLES[t].join('×') + ' : ' + n + ' consignes différentes jouées');
   }
   if (args.indexOf('--sans-epreuves') < 0) await epreuves(nav);

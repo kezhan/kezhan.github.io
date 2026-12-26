@@ -1,7 +1,7 @@
 // node verifier.js : relit toutes les missions. Chaque manche doit avoir une bonne réponse, une seule, des dessins qui existent,
 // et aucune « mauvaise » réponse qui serait vraie d'après les tables de faits ci-dessous. Sort avec le code 1 au moindre souci.
 'use strict';
-var D = require('./dessins.js'), M = require('./missions.js');
+var D = require('./dessins.js'), M = require('./grands.js');
 var soucis = 0, vus = 0;
 function souci(ou, quoi) { soucis++; console.log('  ECHEC ' + ou + ' : ' + quoi); }
 function veut(ok, ou, quoi) { if (!ok) souci(ou, quoi); return ok; }
@@ -64,9 +64,59 @@ function rangement(t, ou, m) {
   veut(m.bacs && m.bacs.some(function (b) { return b.id === t.bon; }), ou, 'bac inconnu : ' + t.bon);
   veut(D.existe(t.id), ou, 'dessin inconnu : ' + t.id); veut(typeof t.mot === 'string' && t.mot.length > 2, ou, 'étiquette manquante');
   veut(typeof t.fait === 'string' && /[.!]$/.test(t.fait), ou, 'explication manquante'); veut(typeof t.texte === 'string' && t.texte.length > 5, ou, 'consigne manquante');
+  if (m.id === 'parties') veut(ORGANE[t.id] === t.bon, ou, t.id + ' : ' + t.bon);
   if (m.id === 'panier') veut(RAYON[t.id] === t.bon, ou, t.id + ' n’est pas dans ' + t.bon);
   if (m.id === 'recoltes') veut(MOIS[t.id] && MOIS[t.id].every(function (mo) { return SAISON_DU_MOIS[mo] === t.bon; }), ou, t.id + ' ne se récolte pas seulement en ' + t.bon);
 }
+/* la série difficile : chaque calcul est refait autrement (en comptant pas à pas, sans reprendre la formule du jeu) */
+function fois(n, f) { for (var i = 0; i < n; i++) f(i); }
+function plein(total, part) { var n = 0; while (total >= part) { total -= part; n++; } return n; }
+var REFAIT = {
+  rangs: function (d) { var n = 0; fois(d.r, function () { fois(d.a, function () { n++; }); }); return n - d.v; },
+  caisses: function (d) { var n = 0; fois(d.n, function () { n += d.p; }); return n % d.c ? -1 : plein(n, d.c); },
+  sachets: function (d) { return plein(d.n, d.s); },
+  oeufs: function (d) { var n = 0; fois(d.s, function () { fois(d.p, function () { n += d.o; }); }); return n % d.b ? -1 : plein(n, d.b); },
+  cloture: function (d) { var n = 0; for (var x = 0; x < d.L + 2; x++) for (var y = 0; y < d.l + 2; y++) { var b = (x === 0 || x > d.L) + (y === 0 || y > d.l); if (b === 1) n++; } return n - d.p; },
+  aire: function (d) { var n = 0; fois(d.L, function () { fois(d.l, function () { n++; }); }); return n; },
+  poteaux: function (d) { var p = {}; for (var x = 0; x <= d.L; x += d.e) { p[x + ',0'] = 1; p[x + ',' + d.l] = 1; } for (var y = 0; y <= d.l; y += d.e) { p['0,' + y] = 1; p[d.L + ',' + y] = 1; } return Object.keys(p).length; },
+  largeur: function (d) { return plein(d.A, d.L) * d.L === d.A ? plein(d.A, d.L) : -1; },
+  troupeau: function (d) { var n = 0; fois(d.b, function () { n += d.t / d.a; }); return n; },
+  stock: function (d) { var j = 0, s = d.s; while (s > 0) { fois(d.n, function () { s -= d.r; }); j++; } return s === 0 ? j : -1; },
+  melange: function (d) { var ble = 0, mais = 0; while (ble + mais < d.T) { ble += d.a; mais += d.b; } return ble + mais === d.T ? ble : -1; },
+  eau: function (d) { var n = 0; fois(d.v, function () { n += d.l; }); fois(d.m, function () { n += d.w; }); return n; },
+  monnaie: function (d) { var r = 50; fois(d.a, function () { r -= d.pa; }); fois(d.b, function () { r -= d.pb; }); return r > 0 ? r : -1; },
+  kilo: function (d) { return d.t * d.b / d.a; },
+  benefice: function (d) { var n = -d.c - d.e; fois(d.n, function () { n += d.p; }); return n; },
+  remise: function (d) { return d.p * (100 - d.r) / 100; },
+  camions: function (d) { var n = 0; fois(d.h, function () { n += d.t; }); return n % d.c ? -1 : plein(n, d.c); },
+  farine: function (d) { return d.b * 3 / 4; },
+  pains: function (d) { var n = 0; fois(d.s, function () { fois(d.m, function () { n += d.p; }); }); return n - d.u; },
+  comte: function (d) { var n = 0; fois(d.j, function () { fois(d.v, function () { n += d.l; }); }); return n / d.f; },
+  beurre: function (d) { return d.L * 1000 / d.r / d.g; },
+  retour: function (d) { var an = d.a, i = d.i, n = 0; for (;;) { an++; i = (i + 1) % 4; if (i === d.j && ++n === d.fois) return an; } },
+  moyenne: function (d, s) { return M.somme(s.tableau.v[s.l]) / 4; }, barres: function (d, s) { return M.somme(s.barres.v) / 4; },
+  colonne: function (d, s) { var n = 0; s.tableau.v.forEach(function (l) { n += l[s.c] * d.kg; }); return n; },
+  ecart: function (d, s) { return s.tableau.v[d.a].reduce(function (n, x, j) { return n + x - s.tableau.v[d.b][j]; }, 0); },
+  objectif: function (d, s) { var n = 0, t = M.somme(s.tableau.v[s.l]); while ((t + n) / 5 < d.m) n++; return n; }
+};
+function calcul(t, ou) {
+  var s = t.sujet, k = t.d && t.d.k;
+  if (!veut(!!REFAIT[k], ou, 'calcul inconnu : ' + k)) return;
+  veut(REFAIT[k](t.d, s) === t.bon, ou, k + ' : réponse ' + t.bon + ', recalculée ' + REFAIT[k](t.d, s));
+  veut(t.bon > 0 && t.bon < 100000 && t.bon % 1 === 0, ou, k + ' : réponse impossible à taper : ' + t.bon);
+  veut(t.fait.replace(/\u00a0/g, '').indexOf(String(t.bon)) >= 0, ou, k + ' : l’explication ne donne pas ' + t.bon + ' : ' + t.fait);
+  veut(/[.!]$/.test(t.fait) && /[.!?]$/.test(t.aide) && t.aide.length > 25, ou, k + ' : aide ou explication');
+  veut(!t.pieges[t.bon], ou, k + ' : la bonne réponse est un piège');
+  veut(!/undefined|NaN|null/.test(JSON.stringify([t.texte, t.fait, t.aide, t.pieges])), ou, k + ' : texte abîmé');
+  (s.fiche || []).forEach(function (x) { veut(D.existe(x[0]) && x[1] && String(x[2]).length, ou, 'fiche : ' + x); });
+  if (s.champ) veut(D.existe(s.champ.animal), ou, 'animal inconnu');
+}
+function ronde(t, ou) {
+  var i = t.d.i, n = t.d.n; while (n) { i = (i + (n > 0 ? 1 : 3)) % 4; n += n > 0 ? -1 : 1; }
+  veut(t.d.ordre[i] === t.bon && t.sujet.ronde[t.sujet.ici] === t.d.ordre[t.d.i], ou, 'rotation : ' + t.bon + ', attendu ' + t.d.ordre[i]);
+  veut(t.faux.length === 3 && t.fait.length > 20, ou, 'rotation : choix');
+}
+var ORGANE = { carotte: 'racine', radis: 'racine', betterave: 'racine', salade: 'feuille', chou: 'feuille', poireau: 'feuille', endive: 'feuille', tomate: 'fruit', citrouille: 'fruit', melon: 'fruit', poire: 'fruit', petitspois: 'graine', ble: 'graine', mais: 'graine', tournesol: 'graine' };
 function sousSuite(petite, grande) { var i = 0; grande.forEach(function (x) { if (x === petite[i]) i++; }); return i === petite.length; }
 function rangee(t, ou, m) {
   veut(t.suite.length >= 3 && distincts(t.suite), ou, 'suite trop courte ou avec un doublon');
@@ -90,9 +140,9 @@ function tableau(t, sorte, ou) {
   (T ? [].concat.apply([], T.v) : b.v).forEach(function (x) { veut(x >= 1 && x <= 12, ou, 'nombre hors du diagramme : ' + x); });
 }
 
-[4, 7].forEach(function (age) {
+[4, 7, 9].forEach(function (age) {
   var liste = M[age];
-  console.log(age + ' ans : ' + liste.length + ' missions');
+  console.log('série ' + age + ' : ' + liste.length + ' missions');
   veut(liste.length >= 8, age + ' ans', 'moins de 8 missions');
   veut(distincts(liste.map(function (m) { return m.id; })), age + ' ans', 'deux missions du même nom');
   liste.forEach(function (m, i) {
@@ -104,7 +154,8 @@ function tableau(t, sorte, ou) {
       for (var r = 0; r < tirages; r++) {
         var t = src.gen ? src.gen() : src, ou = m.id + ' n°' + (k + 1) + (src.gen ? ' (' + src.sorte + ')' : '');
         nb++;
-        if (t.type === 'choix') { choix(t, ou, m); if (src.gen && src.sorte !== 'variante') tableau(t, src.sorte, ou); }
+        if (t.type === 'choix') { choix(t, ou, m); if (t.sujet && t.sujet.ronde) ronde(t, ou); else if (src.gen && src.sorte !== 'variante') tableau(t, src.sorte, ou); }
+        else if (t.type === 'calcul') calcul(t, ou);
         else if (t.type === 'tri') rangement(t, ou, m);
         else if (t.type === 'ordre') rangee(t, ou, m);
         else souci(ou, 'type inconnu');

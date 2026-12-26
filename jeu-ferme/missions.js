@@ -341,6 +341,6 @@
     return PISTES[id] && PISTES[id][v];
   }
 
-  var Missions = { piste: piste, 4: M4, 7: M7, NOMS: NOMS, SAISONS: SAISONS, JOURS: JOURS, TABLEAU: TABLEAU, melange: melange, tire: tire, unique: unique, somme: somme };
+  var Missions = { piste: piste, 4: M4, 7: M7, NOMS: NOMS, SAISONS: SAISONS, JOURS: JOURS, TABLEAU: TABLEAU, melange: melange, tire: tire, unique: unique, somme: somme, nouvelleTable: nouvelleTable };
   if (typeof module !== 'undefined' && module.exports) module.exports = Missions; else racine.Missions = Missions;
 })(typeof window !== 'undefined' ? window : this);

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La ferme des quatre saisons</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="D’où vient ce qu’on mange ? Les animaux et leurs petits, le lait, les œufs, le blé qui devient pain, les récoltes au fil des saisons. Un jeu pour les 4 et 7 ans.">
+<meta name="description" content="D’où vient ce qu’on mange ? Les animaux et leurs petits, le lait, les œufs, le blé qui devient pain, les récoltes au fil des saisons. Puis les calculs d’une vraie fermière.">
 <meta name="theme-color" content="#bfe6ff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -47,6 +47,8 @@
   <section id="carte" hidden>
     <header>
       <div><h2 id="carteTitre">Les missions de la ferme</h2><p id="carteTexte"></p></div>
+      <div class="paliers"><button type="button" class="palier" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg><span>Plus facile</span></button>
+      <button type="button" class="palier" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg><span>Plus difficile</span></button></div>
       <p id="compte" aria-label="Étoiles gagnées"></p>
     </header>
     <ol id="missions"></ol>
@@ -82,6 +84,7 @@
 <script src="../cartes/paquet.js"></script>
 <script src="dessins.js"></script>
 <script src="missions.js"></script>
+<script src="grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>
