@@ -115,7 +115,7 @@ h2 { font-size: clamp(1.6rem, 4.4vw, 2.3rem); }
 /* ───── la liste des missions ───── */
 #carte { width: min(860px, 100%); }
 #missions { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-body[data-age="7"] #missions { grid-template-columns: repeat(5, 1fr); }
+body:not([data-age="4"]) #missions { grid-template-columns: repeat(5, 1fr); }
 .mission { width: 100%; height: 100%; background: #fff; border-radius: 20px; border: 3px solid var(--encre); padding: 8px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; box-shadow: 0 5px 0 #b9ad93; transition: transform .12s; }
 .mission .img { width: 62px; height: 62px; }
 .mission b { font-size: .92rem; line-height: 1.12; font-weight: 800; min-height: 2.2em; display: flex; align-items: center; }
@@ -207,7 +207,7 @@ body[data-age="4"] #agentTexte { font-size: 1.3rem; font-weight: 700; }
 /* ───── petits écrans, écrans hauts ───── */
 body.haut #consigne { top: calc(68px + var(--haut)); left: 50%; width: calc(100vw - 24px - var(--g) - var(--d)); }
 body.haut #hud { top: calc(140px + var(--haut)); } body.haut #hud.regards { top: calc(148px + var(--haut)); }
-body.haut #missions, body.haut[data-age="7"] #missions { grid-template-columns: repeat(3, 1fr); }
+body.haut #missions, body.haut:not([data-age="4"]) #missions { grid-template-columns: repeat(3, 1fr); }
 body.haut main { padding-top: calc(72px + var(--haut)); }
 body.haut #scene { max-height: calc(100vh - 160px - var(--haut) - var(--bas) - var(--act, 0px)); top: auto; bottom: calc(12px + var(--bas) + var(--act, 0px)); transform: translateX(-50%); }
 body.petit #retour, body.petit #barre button, body.petit #num { height: 44px; min-width: 44px; font-size: .92rem; padding: 0 12px 0 6px; } body.petit #barre button { padding: 0; } body.petit #num { padding: 0 10px; }
@@ -254,6 +254,22 @@ body.petit:not(.haut) .grosPanneau .panneau { width: 60px; height: 60px; } body.
 body.petit:not(.haut) #carte h2 { font-size: 1.45rem; }
 @media (max-height: 420px) { body.petit .histoire { display: none; } body.petit .ruban { display: none; } body.petit h1 { margin-bottom: 8px; } }
 
+/* ───── la série difficile : données et pavé de chiffres, carrefour vu du ciel ───── */
+.choix button[hidden] { display: none; }
+.calcul9 { display: flex; gap: 22px; justify-content: center; align-items: center; } .calcul9 > div:last-child { flex: none; }
+.donnees9 { flex: 1 1 0; min-width: 0; max-width: 440px; display: grid; gap: 8px; }
+.donnees9 > div { display: flex; align-items: center; gap: 10px; padding: 4px 14px 4px 6px; border-radius: 16px; background: #fdeecb; text-align: left; line-height: 1.12; } .donnees9 .img { width: 52px; height: 52px; flex: none; } .donnees9 span { flex: 1; font-weight: 600; } .donnees9 b { font-size: 1.28rem; white-space: nowrap; }
+.calcul9 .ecranTel { min-width: 0; font-size: 1.7rem; letter-spacing: 0; white-space: nowrap; } .ecranTel.juste { background: var(--vert); min-width: 170px !important; padding: 0 16px; }
+.image9 .img { width: 120px; height: 120px; }
+.rue9 { display: flex; gap: 20px; align-items: center; justify-content: center; } .croisement { display: block; width: min(420px, 50vh); height: auto; }
+.croisement .vh { cursor: pointer; outline: none; } .croisement .vh:focus-visible rect:first-child { stroke: #fff; stroke-width: 4; } .croisement .vh.pris { opacity: .35; cursor: default; }
+.rue9 ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; min-width: 210px; } .rue9 li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 16px; background: #fff; border: 3px solid #d9d3c2; font-weight: 700; text-align: left; } .rue9 li b { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #d9d3c2; color: #fff; } .rue9 li.bon { border-color: var(--vert); } .rue9 li.bon b { background: var(--vert); }
+#scene.neuf:not(.fini) .fait { display: none; } #scene.neuf.fini .fait { min-height: 0; } #scene.fini .clavier, #scene.fini .reponses .carte:not(.bon) { display: none; } #scene.fini { pointer-events: none; }
+body.haut .rue9 { flex-direction: column; gap: 10px; } body.haut .rue9 ol { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+body.petit .donnees9 { gap: 5px; } body.petit .donnees9 .img { width: 34px; height: 34px; } body.petit .donnees9 > div { padding: 2px 10px 2px 5px; font-size: .92rem; } body.petit .donnees9 b { font-size: 1.05rem; } body.petit .calcul9 .ecranTel { font-size: 1.25rem; min-width: 0; }
+body.petit.haut .calcul9 { flex-direction: column; gap: 8px; } body.petit.haut .donnees9 { width: 100%; flex: none; } body.petit.haut .clavier { grid-template-columns: repeat(3, 84px); }
+body.petit .image9 .img { width: 64px; height: 64px; } body.petit .rue9 li { padding: 4px 10px; font-size: .88rem; } body.petit .rue9 li b { width: 24px; height: 24px; }
+body.petit:not(.haut) .croisement { width: min(420px, calc(100vh - 150px)); } body.petit:not(.haut) .fini .croisement { width: calc(100vh - 254px); } body.petit.haut .croisement { width: min(320px, 38vh); } body.petit:not(.haut) .clavier { grid-template-columns: repeat(4, 52px); }
 @media (prefers-reduced-motion: reduce) {
   .panneau, #agent, .cible i, .regard.appel, .mission.ici, .etoiles i.on, #consigne.neuf, #consigne.secoue, .act.non, .carte.non, .ecoute.joue, .schema .puce { animation: none; }
   .age, .act, .carte, .mission { transition: none; }

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le chemin de l’école</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un quartier vivant pour apprendre à se déplacer en sécurité : trottoir, bonhomme vert et passage piéton à 4 ans ; trajet le plus sûr, panneaux, vélo, angles morts et numéros d’urgence à 7 ans.">
+<meta name="description" content="Un quartier vivant pour apprendre à se déplacer en sécurité : trottoir, bonhomme vert, passage piéton, trajet le plus sûr, panneaux, vélo, numéros d’urgence, puis priorités, distances d’arrêt et code de la route. La difficulté suit l’enfant.">
 <meta name="theme-color" content="#a9d684">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -55,7 +55,7 @@
   <section id="carte" class="panneau" hidden>
     <h2 id="carteTitre">Les missions</h2>
     <ol id="missions"></ol>
-    <div class="choix"><button type="button" id="changer">Changer d’âge</button></div>
+    <div class="choix"><button type="button" id="plusFacile" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Plus facile</button><button type="button" id="plusDifficile" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Plus difficile</button><button type="button" id="changer">Changer d’âge</button></div>
   </section>
 
   <section id="bravo" class="panneau carton" hidden>
@@ -83,6 +83,7 @@
 <script src="monde.js"></script>
 <script src="dessins.js"></script>
 <script src="jeu.js"></script>
+<script src="grands.js"></script>
 <script src="missions.js"></script>
 </body>
 </html>

@@ -75,6 +75,40 @@ var APPEL = { 15: /SAMU/, 18: /pompiers/, 112: /Europe/ }, appels = donnee('urge
 source.replace(/[Ll]e (15|18|112) pour (le SAMU|les pompiers)/g, function (t, no, qui) { verif((no === '15') === (qui === 'le SAMU') && no !== '112', 'numéro faux : « ' + t + ' »'); });
 Object.keys(D.VEHICULES).forEach(function (k) { var v = D.VEHICULES[k]; texte(v.nom, k); texte(v.bruit, k, true); verif(new RegExp('\\b' + k + ':').test(jeu), k + ' : pas de bruit'); verif(new RegExp('ONO = \\{[^}]*\\b' + k + ": '").test(blocs.bruits || ''), k + ' : bruit jamais écrit'); });
 
+/* ───── la série difficile : des milliers de tirages, chaque calcul refait pas à pas, chaque carrefour rejoué voiture par voiture ───── */
+var Gr = require('./grands.js');
+function fois(k, f) { for (var i = 0; i < k; i++) f(i); }
+function reagir(v) { return v / 10 + v / 10 + v / 10; }
+function freiner(v) { var s = 0; fois(v / 10, function () { s += v / 10; }); return s; }
+var REFAIT = {
+  reaction: function (d) { return reagir(d.v); }, freinage: function (d) { return freiner(d.v); }, arret: function (d) { return reagir(d.v) + freiner(d.v); }, pluie: function (d) { return reagir(d.v) + freiner(d.v) + freiner(d.v); },
+  marge: function (d) { return d.D - freiner(d.v) - reagir(d.v); }, pied: function (d) { var m = 0; while (m * 80 < d.d) m++; return m * 80 === d.d ? m : -1; }, velo: function (d) { var m = 0; while (m * 200 < d.d) m++; return m * 200 === d.d ? m : -1; },
+  gain: function (d) { return REFAIT.pied(d) - REFAIT.velo(d); }, vitesse: function (d) { return d.v * d.m / 60 * 1000; }, retard: function (d) { return d.h - REFAIT.pied(d); }
+};
+function insec(t, ou) { verif(!/ [!?:;»]|« /.test(t), ou + ' : espace sécable avant la ponctuation dans « ' + t + ' »'); texte(t, ou, true); }
+function tour(t, ou) {
+  if (vus[JSON.stringify([ou, t.d, t.dit, t.qui])]) return; vus[JSON.stringify([ou, t.d, t.dit, t.qui])] = 1;
+  insec(t.dit, ou); insec(t.fait, ou);
+  if (t.t === 'calcul') {
+    ou += ' ' + t.d.k; insec(t.aide, ou); Object.keys(t.pieges).forEach(function (p) { insec(t.pieges[p], ou); verif(+p !== t.bon && +p > 0, ou + ' : piège ' + p); });
+    verif(Math.abs(REFAIT[t.d.k](t.d) - t.bon) < 1e-6, ou + ' : ' + t.bon + ', recalculé ' + REFAIT[t.d.k](t.d) + ' ' + JSON.stringify(t.d)); verif(Number.isInteger(t.bon) && t.bon > 0 && t.bon < 1e6, ou + ' : impossible à taper ' + t.bon);
+    verif(t.fait.replace(/\u00a0/g, '').indexOf(t.bon) >= 0, ou + ' : l’explication ne donne pas la réponse'); verif(t.lignes.length >= 2 && t.lignes.length <= 4, ou + ' : lignes'); t.lignes.forEach(function (l) { verif(!!D.IMG[l[0]], ou + ' : image ' + l[0]); texte(l[1], ou); texte(String(l[2]), ou); });
+  } else if (t.t === 'choix') {
+    questions++; verif(t.rep.length === 3 && t.rep.filter(function (r) { return !r[1]; }).length === 1 && uniques(t.rep.map(function (r) { return r[0]; })), ou + ' : trois réponses, une seule bonne'); t.rep.forEach(function (r) { insec(r[0], ou); if (r[1]) insec(r[1], ou); });
+    verif(t.panneau ? !!D.P[t.panneau] : !!D.IMG[t.img], ou + ' : image ou panneau manquant « ' + t.dit + ' »');
+  } else {
+    insec(t.aide, ou); var AUTOUR = ['N', 'E', 'S', 'O'], reste = Object.keys(t.qui), passe = []; verif(uniques(reste.map(function (b) { return t.qui[b].nom; })), ou + ' : deux véhicules pareils');
+    // vu du ciel, on tourne N, E, S, O dans le sens des aiguilles : la droite de celui qui arrive du sud est l'est, c'est-à-dire la branche d'avant
+    while (reste.length) {
+      var libres = reste.filter(function (b) { var droite = AUTOUR[(AUTOUR.indexOf(b) + 3) % 4]; return t.qui[b].signe ? reste.length === 1 : reste.indexOf(droite) < 0 || !!t.qui[droite].signe; });
+      verif(libres.length === 1, ou + ' : ' + libres.length + ' véhicules peuvent passer en même temps ' + JSON.stringify(t.qui)); if (libres.length !== 1) return; passe.push(libres[0]); reste.splice(reste.indexOf(libres[0]), 1);
+    }
+    verif(passe.join() === t.ordre.join(), ou + ' : ordre ' + t.ordre + ', rejoué ' + passe);
+  }
+}
+var vus = {}; verif(Gr.MISSIONS.length === 9 && uniques(Gr.MISSIONS.map(function (m) { return m.id; })), 'série difficile : neuf missions différentes');
+Gr.MISSIONS.forEach(function (m) { var ou = 'série difficile, « ' + m.titre + ' »'; texte(m.titre, ou); insec(m.bravo.replace(' !', '\u00a0!'), ou); insec(m.regle, ou); verif(!!D.IMG[m.img], ou + ' : image'); fois(1500, function () { var T = m.tours(); verif(T.length >= 4 && T.length <= 10, ou + ' : ' + T.length + ' tours'); T.forEach(function (t) { tour(t, ou); }); }); });
+
 soucis.forEach(function (s) { console.log('  ECHEC ' + s); });
 console.log(soucis.length ? soucis.length + ' erreur(s) sur ' + n + ' contrôles.' : 'Tout est bon : ' + n + ' contrôles, ' + questions + ' questions.');
 process.exit(soucis.length ? 1 : 0);

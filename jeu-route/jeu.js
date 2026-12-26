@@ -7,12 +7,12 @@ var corps = document.body, CALME = window.matchMedia('(prefers-reduced-motion: r
 var I = Dessins.IMG, MISSIONS = null, age = '4', courante = -1, gen = 0, ANNULE = { annule: true }, rythme = 1;   // rythme : le temps accéléré, pour les essais (outils/jouer.js)
 
 /* ───── la mémoire ───── */
-var memo = { 4: {}, 7: {}, muet: false };
+var memo = { 4: {}, 7: {}, 9: {}, muet: false };
 var lu = null; try { lu = JSON.parse(localStorage.getItem('route-progres') || 'null'); } catch (e) { /* pas de mémoire, ou mémoire abîmée : on joue quand même */ }
 // on ne garde d'une sauvegarde que ce qui a un sens : pour chaque mission connue, 1, 2 ou 3 étoiles
 function relire(missions) {
-  var bon = { 4: {}, 7: {}, muet: !!(lu && typeof lu === 'object' && lu.muet === true) };
-  ['4', '7'].forEach(function (a) {
+  var bon = { 4: {}, 7: {}, 9: {}, muet: !!(lu && typeof lu === 'object' && lu.muet === true) };
+  ['4', '7', '9'].forEach(function (a) {
     var o = lu && typeof lu === 'object' ? lu[a] : null; if (!o || typeof o !== 'object' || Array.isArray(o)) return;
     missions[a].forEach(function (m) { var v = Object.prototype.hasOwnProperty.call(o, m.id) ? o[m.id] : 0; if (typeof v === 'number' && v >= 1) bon[a][m.id] = Math.min(3, Math.floor(v)); });
   });
@@ -20,6 +20,20 @@ function relire(missions) {
   if (lu !== null && JSON.stringify(lu) !== JSON.stringify(bon)) garder();      // une sauvegarde abîmée est réparée tout de suite
 }
 function garder() { try { localStorage.setItem('route-progres', JSON.stringify(memo)); } catch (e) { /* rien */ } }
+
+/* ───── le niveau suit l'enfant (joueurs.js) ; NIVEAUX : le cran où chaque mission devient facile ───── */
+var JR = window.Joueurs, NIVEAUX = { 4: [3, 3.4, 3.8, 4.2, 4.5, 4.8, 5.2, 5.6], 7: [6, 6.3, 6.6, 6.9, 7.1, 7.4, 7.7, 8, 8.3, 8.6], 9: [8.8, 9, 9.3, 9.6, 10, 10.5, 11, 11.6, 12.3] }, avances = {};
+function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+function cran() { return joueur() ? JR.difficulte() : 0; }
+function nbFaits(a) { return Object.keys(memo[a]).length; }
+function finie(a) { return nbFaits(a) >= MISSIONS[a].length; }
+function serieDe(porte) { return porte === '7' && joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && nbFaits('9') > 0) ? '9' : porte; }
+function dAvance(a) {
+  if (!joueur()) return 0;
+  var porte = a === '4' ? '4' : '7';
+  if (document.documentElement.getAttribute('data-palier') === porte) avances[porte] = JR.avance(porte === '4' ? NIVEAUX[4] : NIVEAUX[7].concat(NIVEAUX[9]));
+  return Math.max(0, Math.min(MISSIONS[a].length - 1, (avances[porte] || 0) - (a === '9' ? MISSIONS[7].length : 0)));
+}
 
 /* ───── le son ───── */
 var ctx = null, voix = null, bruit = null;
@@ -159,10 +173,12 @@ function versAccueil(d) { nettoyer(); ecran('accueil'); cadrer({ x: 560, y: 520,
 var ditCarte = '';
 function versCarte() {
   nettoyer(); ecran('carte'); cadrer({ x: 380, y: 300, w: 1500, h: 900 }, 1);
-  corps.dataset.age = age; $('carteTitre').textContent = age === '4' ? 'Les missions de Noa' : 'Les missions du quartier';
+  var loin = dAvance(age); corps.dataset.age = corps.dataset.serie = age;
+  $('plusFacile').hidden = age === '4'; $('plusDifficile').hidden = age === '9' || age === '7' && !(finie('7') || nbFaits('9') > 0 || cran() >= 8.8);
+  $('carteTitre').textContent = age === '4' ? 'Les missions de Noa' : 'Les missions du quartier';
   var ol = $('missions'), fait = memo[age], premier = true; ol.textContent = '';
   MISSIONS[age].forEach(function (m, i) {
-    var li = document.createElement('li'), b = document.createElement('button'), n = fait[m.id] || 0, ouvert = n > 0 || premier;
+    var li = document.createElement('li'), b = document.createElement('button'), n = fait[m.id] || 0, ouvert = n > 0 || premier || i <= loin;
     b.type = 'button'; b.className = 'mission' + (n ? ' faite' : '') + (ouvert && !n ? ' ici' : ''); b.disabled = !ouvert; b.dataset.i = i;
     b.setAttribute('aria-label', 'Mission ' + (i + 1) + ' : ' + m.titre + (n ? ', réussie' : ouvert ? '' : ', à débloquer'));
     b.innerHTML = '<span class="no">' + (i + 1) + '</span>' + m.img + '<b>' + m.titre + '</b><span class="et">' + [0, 1, 2].map(function (k) { return '<i class="' + (k < n ? 'on' : '') + '">' + I.etoile + '</i>'; }).join('') + '</span>';
@@ -327,9 +343,10 @@ function etoilesPour(m, fautes) { var tol = m.tol || (age === '4' ? 3 : 2); retu
 function reussite(M) {
   var m = M.mission, n = etoilesPour(m, M.fautes), adr = '', deja = memo[age][m.id] || 0;
   viderCibles(); $('actions').textContent = ''; $('scene').hidden = true; $('hud').hidden = true; $('consigne').hidden = true; $('regG').hidden = $('regD').hidden = true;
+  if (n && !deja) { try { if (joueur()) JR.resultat(n >= 2); } catch (e) { /* sans joueur */ } }      // avant garder() : la sauvegarde ferait compter la réussite deux fois
   if (n > deja) { memo[age][m.id] = n; garder(); }
   // un paquet de cartes par étape réussie, une seule fois (la raison le garantit) ; sans cartes/paquet.js, le jeu continue
-  if (n) try { if (window.Paquet && typeof window.Paquet.donner === 'function') adr = window.Paquet.donner(age, 'route-' + age + '-' + m.id) || ''; } catch (e) { adr = ''; }
+  if (n) try { if (window.Paquet && typeof window.Paquet.donner === 'function') adr = window.Paquet.donner(age === '4' ? '4' : '7', 'route-' + age + '-' + m.id) || ''; } catch (e) { adr = ''; }
   ecran('bravo'); corps.dataset.ecran = 'bravo'; $('bravo').dataset.etoiles = n;
   $('etoiles').innerHTML = [0, 1, 2].map(function (k) { return '<i class="' + (k < n ? 'on' : '') + '">' + I.etoile + '</i>'; }).join('');
   var titre = n ? (m.bravo || 'Bravo !') : 'Presque !', conseil = n === 3 ? '' : n ? 'Sans aucune erreur, tu gagnes les trois étoiles.' : M.quatre ? 'On rejoue la mission pour gagner les étoiles.' : 'Il y a eu trop d’erreurs cette fois. Relis la règle, puis rejoue la mission pour gagner tes étoiles.';
@@ -357,7 +374,9 @@ function demarrer(missions) {
   window.addEventListener('resize', mesurer); window.addEventListener('orientationchange', function () { setTimeout(mesurer, 200); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { Monde.recuire(); });
   $('dessin4').innerHTML = I.main; $('dessin7').innerHTML = I.plan;
-  Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { age = b.dataset.age; audio(); sons.clic(); versCarte(); }); });
+  Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { age = serieDe(b.dataset.age); audio(); sons.clic(); versCarte(); }); });
+  $('plusFacile').addEventListener('click', function () { sons.clic(); age = age === '9' ? '7' : '4'; versCarte(); });
+  $('plusDifficile').addEventListener('click', function () { sons.clic(); age = age === '4' ? '7' : '9'; versCarte(); });
   $('changer').addEventListener('click', function () { sons.clic(); versAccueil(); });
   $('maison').addEventListener('click', function () { sons.clic(); versCarte(); });
   $('refaire').addEventListener('click', function () { if (tropTot()) return; sons.clic(); lancer(courante); });

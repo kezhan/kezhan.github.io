@@ -582,5 +582,5 @@ var SEPT = [
   } }
 ];
 
-Jeu.demarrer({ 4: QUATRE, 7: SEPT });
+Jeu.demarrer({ 4: QUATRE, 7: SEPT, 9: Grands.missions(I) });
 })();

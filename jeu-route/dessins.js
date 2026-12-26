@@ -147,5 +147,7 @@ var IMG = {
 };
 IMG.o_casque = IMG.casque;
 
+IMG.examen = IMG.etoile.replace('<svg ', '<svg class="img" ');
+IMG.voiture = svg('0 0 200 116', VEHICULES.voiture.d, 'img');
 return { svg: svg, G: G, P: P, FAMILLES: FAMILLES, panneau: panneau, feuPieton: feuPieton, bonhommeSeul: bonhommeSeul, VEHICULES: VEHICULES, vehicule: vehicule, agente: agente, noa: noa, IMG: IMG, pieton: pieton, velo: velo };
 })();
