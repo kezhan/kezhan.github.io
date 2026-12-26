@@ -22,7 +22,7 @@
 
   // ---------- la mémoire ----------
   var CLE = 'pixel-atelier', MAX_GALERIE = 30;
-  var memo = { son: true, fait: { 4: {}, 7: {} }, galerie: [] };
+  var memo = { son: true, fait: { 4: {}, 7: {}, 9: {} }, galerie: [] };
   function oeuvreValide(o) { return o && [8, 12, 16].indexOf(o.t) >= 0 && typeof o.g === 'string' && o.g.length === o.t * o.t && o.g.split('').every(function (k) { return k === '.' || COUL[k]; }); }
   // on ne garde d'une mémoire relue que ce qui a la bonne forme : des étapes connues, des mosaïques entières
   function etapesFaites(o, age) {
@@ -34,11 +34,19 @@
     var lu = JSON.parse(localStorage.getItem(CLE) || 'null');
     if (lu && typeof lu === 'object') {
       memo.son = lu.son !== false;
-      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = etapesFaites(lu.fait[4], '4'); memo.fait[7] = etapesFaites(lu.fait[7], '7'); }
+      if (lu.fait && typeof lu.fait === 'object') { memo.fait[4] = etapesFaites(lu.fait[4], '4'); memo.fait[7] = etapesFaites(lu.fait[7], '7'); memo.fait[9] = etapesFaites(lu.fait[9], '9'); }
       if (Array.isArray(lu.galerie)) memo.galerie = lu.galerie.filter(oeuvreValide).map(function (o) { return { t: o.t, g: o.g }; }).slice(0, MAX_GALERIE);
     }
   } catch (e) { /* mémoire illisible ou interdite : on repart de zéro */ }
   function noter() { try { localStorage.setItem(CLE, JSON.stringify(memo)); return true; } catch (e) { return false; } }
+
+  // ---------- le niveau suit l'enfant (joueurs.js) ----------
+  var JR = window.Joueurs;
+  function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
+  function cran() { return joueur() ? JR.difficulte() : 0; }
+  function nbFaits(a) { return M.ETAPES[a].filter(function (e) { return memo.fait[a][e.id]; }).length; }
+  function finie(a) { return nbFaits(a) >= M.ETAPES[a].length; }
+  function serieDe(p) { return p === '7' && joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && nbFaits('9') > 0) ? '9' : p; }
 
   // ---------- les sons et la voix ----------
   var ac = null, GAMME = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880];
@@ -65,7 +73,7 @@
     clic: function () { note(620, 0.05, 'triangle', 0.08); },
     compte: function (n) { note(GAMME[Math.min(n, 9)], 0.18, 'triangle', 0.14); },
     bien: function () { note(659, 0.12, 'triangle', 0.12); note(880, 0.2, 'triangle', 0.12, 0.1); },
-    oups: function () { note(330, 0.16, 'sine', 0.11); note(277, 0.24, 'sine', 0.11, 0.14); },
+    oups: function () { J.rates++; note(330, 0.16, 'sine', 0.11); note(277, 0.24, 'sine', 0.11, 0.14); },
     bravo: function () { [523, 659, 784, 1047, 1319].forEach(function (f, i) { note(f, 0.32, 'triangle', 0.13, i * 0.11); }); }
   };
   var voix = null, derniereVoix = '';
@@ -199,7 +207,7 @@
   }
   Plateau.prototype.regler = function (o) {
     this.cols = o.cols; this.rows = o.rows; this.cases = o.cases; this.fixes = o.fixes || {}; this.etiquettes = !!o.etiquettes; this.axe = o.axe || '';
-    this.fantome = o.fantome || null; this.blocs = o.blocs || 0; this.maxi = o.maxi || 84; this.bulle = o.bulle || 0;
+    this.fantome = o.fantome || null; this.blocs = o.blocs || 0; this.noms = o.noms || null; this.zero = !!o.zero; this.maxi = o.maxi || 84; this.bulle = o.bulle || 0;
     this.pop = {}; this.poseA = {}; this.clign = []; this.marques = {}; this.guide = null; this.cercle = -1; this.dernier = -1; this.vagueT = 0; this.trait = null; this.actif = true;
     this.mesurer();
   };
@@ -242,12 +250,12 @@
       for (c = 0; c < cols; c++) {
         var fortC = c === dc || gc.indexOf(c) >= 0;
         if (fortC) { x.fillStyle = gc.indexOf(c) >= 0 ? '#9fd0ff' : '#ffc93c'; arrondi(x, ox + c * s + s * 0.14, 6, s * 0.72, m - 5, 8); x.fill(); }
-        x.fillStyle = ENCRE; x.globalAlpha = fortC ? 1 : 0.72; x.fillText(LET.charAt(c), ox + c * s + s / 2, 9 + m / 2 - 1);
+        x.fillStyle = ENCRE; x.globalAlpha = fortC ? 1 : 0.72; x.fillText(P.noms && P.noms.c ? P.noms.c[c] : LET.charAt(c), ox + c * s + s / 2, 9 + m / 2 - 1);
       }
       for (r = 0; r < rows; r++) {
         var fortR = r === dr || r === gr;
         if (fortR) { x.globalAlpha = 1; x.fillStyle = r === gr ? '#9fd0ff' : '#ffc93c'; arrondi(x, 6, oy + r * s + s * 0.14, m - 5, s * 0.72, 8); x.fill(); }
-        x.fillStyle = ENCRE; x.globalAlpha = fortR ? 1 : 0.72; x.fillText(String(r + 1), 9 + m / 2 - 2, oy + r * s + s / 2 + 1);
+        x.fillStyle = ENCRE; x.globalAlpha = fortR ? 1 : 0.72; x.fillText(P.noms && P.noms.r ? P.noms.r[r] : String(r + 1), 9 + m / 2 - 2, oy + r * s + s / 2 + 1);
       }
       x.globalAlpha = 1;
     }
@@ -288,12 +296,17 @@
       for (r = P.blocs; r < rows; r += P.blocs) { x.moveTo(ox - 2, oy + r * s); x.lineTo(ox + cols * s + 2, oy + r * s); }
       x.stroke();
     }
+    if (P.zero) {                          // la colonne et la ligne du zéro
+      x.strokeStyle = BLEU; x.lineWidth = 3; x.globalAlpha = 0.75;
+      arrondi(x, ox + (cols - 1) / 2 * s, oy - 2, s, rows * s + 4, 8); x.stroke(); arrondi(x, ox - 2, oy + (rows - 1) / 2 * s, cols * s + 4, s, 8); x.stroke(); x.globalAlpha = 1;
+    }
     if (P.axe) {                           // l'axe de symétrie
       x.lineCap = 'round'; x.setLineDash([s * 0.22, s * 0.2]);
       [['#fffaf0', Math.max(8, s * 0.11)], [ROUGE, Math.max(4.5, s * 0.06)]].forEach(function (trace) {
         x.strokeStyle = trace[0]; x.lineWidth = trace[1]; x.beginPath();
         if (P.axe.indexOf('V') >= 0) { x.moveTo(ox + cols * s / 2, oy - 5); x.lineTo(ox + cols * s / 2, oy + rows * s + 5); }
         if (P.axe.indexOf('H') >= 0) { x.moveTo(ox - 5, oy + rows * s / 2); x.lineTo(ox + cols * s + 5, oy + rows * s / 2); }
+        if (P.axe === 'D') { x.moveTo(ox - 3, oy - 3); x.lineTo(ox + cols * s + 3, oy + rows * s + 3); }
         x.stroke();
       });
       x.setLineDash([]); x.lineCap = 'butt';
@@ -352,7 +365,8 @@
   function ouvrirMur(age) {
     toutArreter();
     J.age = String(age); J.liste = M.ETAPES[J.age];
-    document.body.setAttribute('data-age', J.age);
+    document.body.setAttribute('data-age', J.age); document.body.setAttribute('data-serie', J.age);
+    $('#plusFacile').hidden = J.age === '4'; $('#plusDifficile').hidden = J.age === '9' || J.age === '7' && !(finie('7') || nbFaits('9') > 0 || cran() >= 8.8);
     var ul = $('#cadres'), faits = 0, prochain = -1;
     ul.innerHTML = '';
     J.liste.forEach(function (e, i) {
@@ -364,7 +378,7 @@
       b.addEventListener('click', function () { son.clic(); lancer(i); });
       li.appendChild(b); ul.appendChild(li);
     });
-    ecrire('#murSur', J.age + ' ans · ' + faits + ' sur ' + J.liste.length);
+    ecrire('#murSur', faits + ' sur ' + J.liste.length);
     ecrire('#murTitre', faits === J.liste.length ? 'Tout le mur est rempli !' : 'Le mur de l’atelier');
     montrer('mur');
     voixMur = faits === J.liste.length ? 'Tu as tout réussi ! Touche une mosaïque pour la refaire.' : 'Touche le cadre jaune qui brille.';
@@ -399,7 +413,7 @@
   function cacherAide() { clearTimeout(aideT); $('#aide').hidden = true; }
   function coul(k) { return COUL[k]; }
   function du(k) { return (/^[aeiouh]/.test(COUL[k].nom) ? 'de l’' : 'du ') + COUL[k].nom; }   // du rouge, de l’orange
-  function nomDe(i) { return M.nomCase(i % J.cols, Math.floor(i / J.cols)); }
+  function nomDe(i) { return J.repere ? M.nomRepere(i % J.cols, Math.floor(i / J.cols), J.cols, J.rows) : M.nomCase(i % J.cols, Math.floor(i / J.cols)); }
 
   function consigne(texte, parle) {
     ecrire('#consigne', texte); J.voix = parle || texte;
@@ -455,7 +469,7 @@
   }
   function lancer(i) {
     toutArreter();
-    J.i = i; J.e = tirage(J.liste[i]); J.fini = false; J.modele = null; J.coches = null; J.recompte = false; J.attend = false; J.encore = false;
+    J.rates = 0; J.i = i; J.e = tirage(J.liste[i]); J.fini = false; J.modele = null; J.coches = null; J.recompte = false; J.attend = false; J.encore = false;
     montrer('jeu');
     var ol = $('#progres'); ol.innerHTML = '';
     J.liste.forEach(function (e, n) { var li = el('li', (memo.fait[J.age][e.id] ? 'fait ' : '') + (n === i ? 'ici' : '')); li.appendChild(el('span', null, String(n + 1))); ol.appendChild(li); });
@@ -469,7 +483,9 @@
     var cases = J.cible.map(function () { return '.'; }), fixes = {}, c, r, i;
     var o = { cols: cols, rows: rows, cases: cases, fixes: fixes, etiquettes: !grand, maxi: grand ? 124 : 100, bulle: 66 };
     var contenu = $('#contenu'); contenu.innerHTML = ''; contenu.className = t;
-    var peinture = ['copie', 'suite', 'sym', 'codeCases', 'codeLignes', 'agrandir', 'translation'].indexOf(t) >= 0;
+    var peinture = ['copie', 'suite', 'sym', 'codeCases', 'codeLignes', 'agrandir', 'translation'].concat(M.PEINTES9).indexOf(t) >= 0;
+    J.repere = t === 'repere' || t === 'codeNeg';
+    if (J.repere) { o.zero = true; o.noms = { c: J.cible.slice(0, cols).map(function (z, n) { return M.relatif(M.coord(n, 0, cols, rows).x); }), r: img.map(function (z, n) { return M.relatif(M.coord(0, n, cols, rows).y); }) }; }
     $('#jeu').setAttribute('data-type', t);
     $('#outils').hidden = !(peinture || t === 'dictee');
     $('#gomme').hidden = !peinture; $('#coup').hidden = !(peinture && grand); $('#verifier').hidden = !(peinture && !grand);
@@ -522,8 +538,9 @@
       J.glisse = M.texteGlisse(e.dx, e.dy);
       consigne('Fais glisser la figure de ' + J.glisse + '. Elle ne tourne pas et ne change pas : redessine-la à sa nouvelle place.');
       contenu.appendChild(dessinFleche(e.dx, e.dy));
-    } else if (t === 'compter' || t === 'chasse') {
+    } else if (t === 'compter' || t === 'chasse' || t === 'repere') {
       for (i = 0; i < cases.length; i++) { cases[i] = J.cible[i]; fixes[i] = 1; }
+    } else if (M.PEINTES9.indexOf(t) >= 0) { preparer9(e, t, o, contenu, img, cols, rows);
     } else if (t === 'dictee') {
       consigne(e.morceaux ? 'Écoute ou lis chaque consigne, puis colorie. Attention, certaines demandent tout un morceau de ligne.' : 'Écoute ou lis chaque consigne, puis colorie la bonne case avec la bonne couleur.');
     }
@@ -534,9 +551,65 @@
       plateau.surFin = finDeTrait;
       cocher();
     } else if (t === 'compter') lancerCompter();
-    else if (t === 'chasse') lancerChasse();
+    else if (t === 'chasse' || t === 'repere') lancerChasse();
     else if (t === 'dictee') lancerDictee();
     requestAnimationFrame(function () { plateau.mesurer(); });
+  }
+
+  // ---------- la série difficile : les panneaux ----------
+  function etiquette(texte, k) { var p = el('p', 'legende'); if (k) p.appendChild(pastille(k, 32)); p.appendChild(el('span', null, texte)); return p; }
+  function preparer9(e, t, o, contenu, img, cols, rows) {
+    var i, c, r;
+    J.coches = null;
+    function rangee(rr, remplir, titre) {
+      var p = el('p', 'ligne bits'), cs = []; p.appendChild(el('b', 'num', String(rr + 1))); remplir(p); if (titre) p.setAttribute('aria-label', titre);
+      for (var cc = 0; cc < cols; cc++) cs.push(rr * cols + cc);
+      contenu.appendChild(p); J.coches.push({ el: p, cases: cs });
+    }
+    if (t === 'codeNeg') {
+      consigne('Colorie les cases du code. Le premier nombre compte vers la droite (ou vers la gauche avec un moins), le second vers le haut (ou vers le bas avec un moins).');
+      J.coches = [];
+      M.couleursDe(img).forEach(function (k) {
+        var p = el('div', 'groupe'), tete = el('p', 'tete'), liste = el('p', 'codes'), n = coul(k).nom; tete.appendChild(pastille(k, 36)); tete.appendChild(el('b', null, n.charAt(0).toUpperCase() + n.slice(1))); p.appendChild(tete);
+        J.cible.forEach(function (v, idx) { if (v !== k) return; var s = el('span', 'code', nomDe(idx)); liste.appendChild(s); J.coches.push({ el: s, cases: [idx] }); });
+        p.appendChild(liste); contenu.appendChild(p);
+      });
+    } else if (t === 'binaire') {
+      consigne('Un ordinateur ne connaît que 0 et 1. Lis chaque ligne : 1, on colorie la case ; 0, on la laisse vide.');
+      J.coches = []; img.forEach(function (l, rr) { rangee(rr, function (p) { l.split('').forEach(function (k) { p.appendChild(el('i', k === '.' ? 'zero' : 'un', k === '.' ? '0' : '1')); }); }); });
+    } else if (t === 'nombres') {
+      o.noms = { c: M.poids(cols).map(String) };
+      consigne('Chaque ligne est cachée dans un nombre. Colorie les colonnes qu’il faut additionner pour le retrouver. Exemple : 10 = 8 + 2.');
+      J.coches = []; img.forEach(function (l, rr) { rangee(rr, function (p) { p.appendChild(el('i', 'total', String(M.nombreDe(l)))); }); });
+    } else if (t === 'deuxBits') {
+      consigne('Ici, il faut deux chiffres pour dire une couleur. Lis chaque ligne par paquets de deux.');
+      var leg = el('div', 'legendes'); Object.keys(e.legende).sort(function (a, b) { return e.legende[a] < e.legende[b] ? -1 : 1; }).forEach(function (k) { leg.appendChild(etiquette(e.legende[k], k)); }); contenu.appendChild(leg);
+      J.coches = []; img.forEach(function (l, rr) { rangee(rr, function (p) { l.split('').forEach(function (k) { p.appendChild(el('i', 'paire', e.legende[k])); }); }); });
+    } else if (t === 'boucles') {
+      consigne('Déroule le code de chaque ligne. « 3 × » veut dire : fais 3 fois ce qui est dans le cadre, à la suite.');
+      J.coches = [];
+      var bouts = function (hote, l) { l.forEach(function (b) {
+        if (Array.isArray(b)) { var s = el('span', 'serie'); s.appendChild(el('i', null, String(b[0]))); s.appendChild(pastille(b[1], 32)); hote.appendChild(s); return; }
+        hote.appendChild(el('b', 'fois', b.fois + ' ×')); var g = el('span', 'boucle'); bouts(g, b.de); hote.appendChild(g);
+      }); };
+      e.code.forEach(function (l, rr) { rangee(rr, function (p) { bouts(p, l); }, M.texteBoucle(l)); });
+    } else if (t === 'diagonale') {
+      o.axe = 'D';
+      for (i = 0; i < J.cible.length; i++) { c = i % cols; r = (i - c) / cols; if (e.cote ? r <= c : r >= c) { o.cases[i] = J.cible[i]; o.fixes[i] = 1; } }
+      consigne('Le miroir est penché : il suit la diagonale. Complète la figure. Compte les cases depuis le trait : ce qui est à droite passe en dessous.');
+      contenu.appendChild(dessinAxe('D'));
+    } else if (t === 'rotation' || t === 'compose') {
+      modele(e.source, true); contenu.appendChild(dessinTour(e.tour));
+      if (t === 'compose') { var ech = el('p', 'echange'); ech.appendChild(pastille(e.echange[0], 40)); ech.appendChild(el('b', null, '⇄')); ech.appendChild(pastille(e.echange[1], 40)); contenu.appendChild(ech); }
+      consigne(t === 'rotation' ? 'Fais faire ' + M.TOURS[e.tour] + ' à toute l’image.' : 'Deux ordres à la suite : fais faire ' + M.TOURS[e.tour] + ' à l’image, puis échange le ' + coul(e.echange[0]).nom + ' et le ' + coul(e.echange[1]).nom + '.');
+    } else if (t === 'echelle') {
+      modele(e.source, true); if (e.facteur > 1) o.blocs = e.facteur;
+      consigne(e.facteur > 1 ? 'Agrandis la figure : trois fois plus large et trois fois plus haute.' : 'Réduis la figure de moitié : deux fois moins large et deux fois moins haute. Chaque carré de 2 cases sur 2 devient une seule case.');
+    }
+  }
+  function dessinTour(tour) {
+    var d = el('p', 'tour'); d.innerHTML = tour === '2' ? '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 26a16 16 0 0 1 32 0v10M33 29l7 8 6-8"/></svg>' : '<svg viewBox="0 0 48 48" aria-hidden="true"' + (tour === 'G' ? ' style="transform:scaleX(-1)"' : '') + '><path d="M10 38a26 26 0 0 1 26-26M28 5l9 7-8 8"/></svg>';
+    d.appendChild(el('span', null, tour === '2' ? 'Demi-tour' : 'Quart de tour à ' + (tour === 'D' ? 'droite' : 'gauche'))); return d;
   }
 
   // petits dessins du panneau
@@ -554,16 +627,18 @@
   // un petit quadrillage d'exemple : chaque carreau et son reflet, à la même distance de l'axe
   function dessinAxe(axe) {
     var d = el('div', 'rappel axe'), cv = el('canvas'), s = 40, n = 6, o = 12; cv.width = cv.height = n * s + 2 * o;
-    var x = cv.getContext('2d'), paires = axe === 'VH' ? [[1, 1, 'B'], [2, 0, 'O']] : [[2, 1, 'B'], [0, 3, 'O'], [1, 4, 'V']], i;
+    var x = cv.getContext('2d'), paires = axe === 'D' ? [[1, 4, 'B'], [0, 2, 'O'], [3, 5, 'V']] : axe === 'VH' ? [[1, 1, 'B'], [2, 0, 'O']] : [[2, 1, 'B'], [0, 3, 'O'], [1, 4, 'V']], i;
     x.fillStyle = '#efe3cf'; arrondi(x, 0, 0, cv.width, cv.height, 14); x.fill();
     for (i = 0; i < n * n; i++) creux(x, o + (i % n) * s, o + Math.floor(i / n) * s, s);
     paires.forEach(function (p) {
+      if (axe === 'D') { [[p[0], p[1]], [p[1], p[0]]].forEach(function (q) { x.drawImage(carreau(p[2], s, variante(q[0], q[1])), o + q[0] * s, o + q[1] * s); }); return; }
       var cs = axe === 'H' ? [p[1]] : [p[0], n - 1 - p[0]], rs = axe === 'V' ? [p[1]] : axe === 'H' ? [p[0], n - 1 - p[0]] : [p[1], n - 1 - p[1]];
       cs.forEach(function (c) { rs.forEach(function (r) { x.drawImage(carreau(p[2], s, variante(c, r)), o + c * s, o + r * s); }); });
     });
     x.setLineDash([9, 8]); x.lineCap = 'round';
     [['#fffaf0', 8], [ROUGE, 4.5]].forEach(function (t) {
       x.strokeStyle = t[0]; x.lineWidth = t[1]; x.beginPath();
+      if (axe === 'D') { x.moveTo(6, 6); x.lineTo(cv.width - 6, cv.height - 6); }
       if (axe.indexOf('V') >= 0) { x.moveTo(cv.width / 2, 4); x.lineTo(cv.width / 2, cv.height - 4); }
       if (axe.indexOf('H') >= 0) { x.moveTo(4, cv.height / 2); x.lineTo(cv.width - 4, cv.height / 2); }
       x.stroke();
@@ -611,6 +686,7 @@
       } else texte = 'Regarde de l’autre côté du trait : la case en face est ' + coul(veut).fem + '. Les deux côtés sont pareils.';
       return { texte: texte, temoin: temoin };
     }
+    if (M.PEINTES9.indexOf(t) >= 0) return expliquer9(e, t, i, c, r, nom, veut);
     if (t === 'sym') {
       m = M.miroir(c, r, cols, J.rows, e.axe, e.cote); temoin = m.r * cols + m.c;
       var ref = M.nomCase(m.c, m.r), ou = e.axe === 'VH' ? 'à travers les axes' : 'de l’autre côté de l’axe, à la même distance';
@@ -633,15 +709,34 @@
     } else texte = veut === '.' ? nom + ' reste vide.' : nom + ' doit être ' + coul(veut).fem + '.';
     return { texte: texte, temoin: temoin };
   }
+  function expliquer9(e, t, i, c, r, nom, veut) {
+    var etat = veut === '.' ? 'reste vide' : 'doit être ' + coul(veut).fem, cols = J.cols, l = J.cible.slice(r * cols, r * cols + cols).join(''), p, o;
+    if (t === 'codeNeg') {
+      p = M.coord(c, r, cols, J.rows);
+      return { texte: veut === '.' ? nom + ' n’est pas dans le code : elle reste vide.' : nom + ' ' + etat + ' : depuis zéro, ' + [p.x ? Math.abs(p.x) + ' à ' + (p.x < 0 ? 'gauche' : 'droite') : 'on reste dans la colonne 0', p.y ? Math.abs(p.y) + ' vers le ' + (p.y < 0 ? 'bas' : 'haut') : 'on reste sur la ligne 0'].join(', puis ') + '.', temoin: -1 };
+    }
+    if (t === 'binaire') return { texte: 'Ligne ' + (r + 1) + ' : le chiffre numéro ' + (c + 1) + ' est un ' + (veut === '.' ? '0' : '1') + '. ' + nom + ' ' + etat + '.', temoin: -1 };
+    if (t === 'nombres') { var n = M.nombreDe(l); return { texte: 'Ligne ' + (r + 1) + ' : ' + n + ' = ' + M.somme(n) + '. La colonne ' + M.poids(cols)[c] + (veut === '.' ? ' ne sert pas.' : ' sert : on la colorie.'), temoin: -1 }; }
+    if (t === 'deuxBits') return { texte: 'Ligne ' + (r + 1) + ' : le paquet numéro ' + (c + 1) + ' est ' + e.legende[veut] + ', le code du ' + coul(veut).nom + '. ' + nom + ' ' + etat + '.', temoin: -1 };
+    if (t === 'boucles') return { texte: 'Ligne ' + (r + 1) + ' : ' + M.texteBoucle(e.code[r]) + '. En déroulant depuis la gauche, ' + nom + ' ' + etat + '.', temoin: -1 };
+    if (t === 'diagonale') return { texte: nom + ' est le reflet de ' + M.nomCase(r, c) + ' : la colonne et la ligne s’échangent. Elle ' + etat + '.', temoin: c * cols + r };
+    if (t === 'echelle') {
+      if (e.facteur > 1) { p = Math.floor(c / e.facteur); o = Math.floor(r / e.facteur); return { texte: nom + ' vient de la case ' + M.nomCase(p, o) + ' du modèle, qui devient un carré de 3 cases sur 3. Elle ' + etat + '.', temoin: -1, modele: o * e.source[0].length + p }; }
+      return { texte: nom + ' remplace le carré ' + M.nomCase(2 * c, 2 * r) + ', ' + M.nomCase(2 * c + 1, 2 * r) + ', ' + M.nomCase(2 * c, 2 * r + 1) + ', ' + M.nomCase(2 * c + 1, 2 * r + 1) + ' du modèle. Elle ' + etat + '.', temoin: -1, modele: 2 * r * e.source[0].length + 2 * c };
+    }
+    o = M.origine(c, r, cols, e.tour); var k = e.source[o.r].charAt(o.c);
+    return { texte: 'Après ' + M.TOURS[e.tour] + ', la case ' + M.nomCase(o.c, o.r) + ' du modèle arrive en ' + nom + '.' + (k !== veut ? ' Elle était ' + coul(k).fem + ' : après l’échange, elle ' + etat + '.' : ' Elle ' + etat + '.'), temoin: -1, modele: o.r * cols + o.c };
+  }
   function aider(i, autres, manque) {
     var ex = expliquer(i), texte = ex.texte;
     if (autres > 0) texte += ' Encore ' + autres + (autres > 1 ? ' autres cases' : ' autre case') + ' à corriger ensuite.';
-    if (manque > 0) texte = 'Pas encore fini : il manque ' + manque + (manque > 1 ? ' cases' : ' case') + '. Par exemple : ' + (/^[A-P]\d/.test(texte) ? texte : texte.charAt(0).toLowerCase() + texte.slice(1));   // « A5 » garde sa majuscule
+    if (manque > 0) texte = 'Pas encore fini : il manque ' + manque + (manque > 1 ? ' cases' : ' case') + '. Par exemple : ' + (/^[A-P]\d|^\(/.test(texte) ? texte : texte.charAt(0).toLowerCase() + texte.slice(1));   // « A5 » garde sa majuscule
     plateau.dernier = i;
     plateau.clignoter(i, ROUGE, 3200);
     if (ex.temoin >= 0) plateau.clignoter(ex.temoin, BLEU, 3200);
     if (J.e.type === 'copie') clignoterModele(i);
     if (J.e.type === 'agrandir') clignoterModele(J.anneauModele);
+    if (ex.modele != null) clignoterModele(ex.modele);
     if (manque > 0) son.clic(); else son.oups();
     montrerAide(texte, i);
     if (J.age === '4') dire(texte, null, 420);
@@ -714,7 +809,7 @@
     question();
   }
   function question() {
-    var q = J.questions[J.q], m = /^([A-P])(\d+)$/.exec(q.c), c = m[1].charCodeAt(0) - 65, r = +m[2] - 1, idx = r * J.cols + c, contenu = $('#contenu'), rate = false;
+    var q = J.questions[J.q], m = J.repere ? [q.c, M.relatif(M.coord(q.col, q.lig, J.cols, J.rows).x), M.relatif(M.coord(q.col, q.lig, J.cols, J.rows).y)] : /^([A-P])(\d+)$/.exec(q.c), c = J.repere ? q.col : m[1].charCodeAt(0) - 65, r = J.repere ? q.lig : +m[2] - 1, idx = r * J.cols + c, contenu = $('#contenu'), rate = false;
     contenu.innerHTML = ''; plateau.guide = null; plateau.cercle = -1; plateau.dernier = -1; cacherAide();
     var compteur = el('p', 'points');
     function points() {
@@ -725,30 +820,30 @@
     function rater() { if (!rate) { rate = true; note.hidden = false; } }
     function gagne() {
       J.attend = true; son.bien(); plateau.cercle = -1; plateau.guide = { cols: [c], r: r }; plateau.pop[idx] = top(); plateau.animer(); cacherAide();
-      if (rate) J.questions.push(M.questionChasse(q.t, J.cols, J.rows, J.questions.map(function (x) { return x.c; }), Math.random)); else { J.bonnes++; points(); }
+      if (rate) J.questions.push((J.repere ? M.questionRepere : M.questionChasse)(q.t, J.cols, J.rows, J.questions.map(function (x) { return x.c; }), Math.random)); else { J.bonnes++; points(); }
       plusTard(function () { J.attend = false; J.q++; if (J.bonnes < J.but) question(); else { plateau.guide = null; reussir(); } }, 1100);
     }
     var note = el('p', 'note', 'Pas du premier coup : une autre question viendra à la place.'); note.hidden = true;
     if (q.t === 'touche') {
-      consigne('Touche la case demandée. La lettre donne la colonne, le nombre donne la ligne.');
+      consigne(J.repere ? 'Touche la case demandée. Le premier nombre donne la colonne, le second donne la ligne. Attention aux signes moins !' : 'Touche la case demandée. La lettre donne la colonne, le nombre donne la ligne.');
       var carte = el('div', 'carte'); carte.appendChild(el('small', null, 'Touche la case')); carte.appendChild(el('b', null, q.c)); contenu.appendChild(carte);
       plateau.surCase = function (i, premier) {
         if (!premier || J.attend || J.fini) return;
         if (i === idx) { gagne(); return; }
         rater(); plateau.guide = { cols: [c], r: r }; plateau.clignoter(i, ROUGE, 2200); son.oups();
-        montrerAide('Tu as touché ' + nomDe(i) + '. Pour ' + q.c + ' : pose ton doigt sur la lettre ' + m[1] + ', puis descends jusqu’à la ligne ' + m[2] + '.', Math.min(i, idx) < J.cols * J.rows / 2 && Math.max(i, idx) >= J.cols * J.rows / 2 ? null : i);
+        montrerAide('Tu as touché ' + nomDe(i) + '. Pour ' + q.c + ' : pose ton doigt sur ' + (J.repere ? 'le nombre ' : 'la lettre ') + m[1] + (J.repere ? ' en haut' : '') + ', puis descends jusqu’à la ligne ' + m[2] + '.', Math.min(i, idx) < J.cols * J.rows / 2 && Math.max(i, idx) >= J.cols * J.rows / 2 ? null : i);
       };
     } else {
-      consigne('Quel est le nom de la case entourée ? On dit d’abord la lettre de sa colonne, puis le nombre de sa ligne.');
+      consigne(J.repere ? 'Quel est le nom de la case entourée ? On dit d’abord le nombre de sa colonne, puis celui de sa ligne.' : 'Quel est le nom de la case entourée ? On dit d’abord la lettre de sa colonne, puis le nombre de sa ligne.');
       plateau.cercle = idx; plateau.surCase = function () { /* rien à toucher sur le plateau */ };
       var choix = el('div', 'choix noms');
-      M.choixNom(c, r, J.cols, J.rows).forEach(function (n) {
+      (J.repere ? M.choixRepere : M.choixNom)(c, r, J.cols, J.rows).forEach(function (n) {
         var b = el('button', 'nombre', n); b.type = 'button';
         b.addEventListener('click', function () {
           if (J.attend || J.fini) return;
           if (n === q.c) { gagne(); return; }
           rater(); b.disabled = true; son.oups(); plateau.guide = { cols: [c], r: r }; plateau.animer();
-          montrerAide(n + ' ? Remonte la colonne de la case : c’est la lettre ' + m[1] + '. Suis sa ligne vers la gauche : c’est le nombre ' + m[2] + '. La lettre se dit en premier.', idx);
+          montrerAide(n + ' ? Remonte la colonne de la case : c’est ' + (J.repere ? 'le nombre ' : 'la lettre ') + m[1] + '. Suis sa ligne vers la gauche : c’est le nombre ' + m[2] + '. ' + (J.repere ? 'La colonne' : 'La lettre') + ' se dit en premier.', idx);
         });
         choix.appendChild(b);
       });
@@ -801,12 +896,13 @@
     if (J.fini) return;
     J.fini = true; plateau.actif = false; cacherAide();
     var e = J.e, adresse = '';
+    if (!memo.fait[J.age][e.id]) { try { if (joueur()) JR.resultat(J.rates <= 3); } catch (err) { /* sans joueur */ } }     // avant noter() : la sauvegarde ferait compter la réussite deux fois
     memo.fait[J.age][e.id] = 1; noter();
-    try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(J.age, 'pixel-' + J.age + '-' + e.id) || ''; } catch (err) { adresse = ''; }   // une seule fois par étape
+    try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(J.age === '4' ? '4' : '7', 'pixel-' + J.age + '-' + e.id) || ''; } catch (err) { adresse = ''; }   // une seule fois par étape
     Array.prototype.forEach.call($('#progres').children, function (li, n) { if (n === J.i) li.className = 'fait ici pop'; });
     plateau.vague(); son.bravo(); feter();
     plusTard(function () {
-      var mot = MOTS[(J.i * 5 + (J.age === '7' ? 2 : 0)) % MOTS.length];
+      var mot = MOTS[(J.i * 5 + (J.age === '4' ? 0 : 2)) % MOTS.length];
       vignette($('#bravoImage'), M.imageFinale(e));
       ecrire('#bravoMot', mot); ecrire('#bravoTexte', e.fin);
       var p = $('#paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
@@ -825,7 +921,7 @@
     if (!tout) { ouvrirMur(J.age); return; }
     var ul = $('#finMur'); ul.innerHTML = '';
     J.liste.forEach(function (e) { var li = el('li'), cv = el('canvas'); cv.width = cv.height = 120; vignette(cv, M.imageFinale(e)); li.appendChild(cv); ul.appendChild(li); });
-    ecrire('#finTexte', J.age === '4' ? 'Tu as posé tous les carreaux des 12 mosaïques. À toi d’inventer la tienne !' : 'Codes, miroirs, agrandissements, glissements : tu sais tout faire sur un quadrillage. À toi d’inventer !');
+    ecrire('#finTexte', J.age === '4' ? 'Tu as posé tous les carreaux des 12 mosaïques. À toi d’inventer la tienne !' : J.age === '9' ? 'Négatifs, binaire, rotations, boucles : tu parles la langue des images. À toi d’inventer !' : 'Codes, miroirs, agrandissements, glissements : tu sais tout faire sur un quadrillage. À toi d’inventer !');
     montrer('fin'); son.bravo(); feter();
     if (J.age === '4') dire(voixFin, null, 800);
   }
@@ -993,7 +1089,9 @@
     decor(); majSon();
     vignette($('#iconeLibre'), ['RJ', 'BV']);
     palette(Object.keys(COUL), $('#paletteLibre'), toile, false);
-    Array.prototype.forEach.call(document.querySelectorAll('.age[data-age]'), function (b) { b.addEventListener('click', function () { son.clic(); ouvrirMur(b.getAttribute('data-age')); }); });
+    Array.prototype.forEach.call(document.querySelectorAll('.age[data-age]'), function (b) { b.addEventListener('click', function () { son.clic(); ouvrirMur(serieDe(b.getAttribute('data-age'))); }); });
+    $('#plusFacile').addEventListener('click', function () { son.clic(); ouvrirMur(J.age === '9' ? '7' : '4'); });
+    $('#plusDifficile').addEventListener('click', function () { son.clic(); ouvrirMur(J.age === '4' ? '7' : '9'); });
     $('#versAtelier').addEventListener('click', function () { son.clic(); ouvrirAtelier(); });
     $('#maison').addEventListener('click', function () { son.clic(); if (ecran === 'jeu') ouvrirMur(J.age); else { toutArreter(); montrer('accueil'); } });
     $('#son').addEventListener('click', function () { memo.son = !memo.son; noter(); majSon(); var suite = enAttente; if (!memo.son) { taire(); if (suite) suite(); } else son.clic(); });
@@ -1063,7 +1161,7 @@
     // pour les essais automatiques : l'état de l'étape et le centre d'une case à l'écran
     window.__pixel = {
       etat: function () { return { ecran: ecran, age: J.age, i: J.i, type: J.e && J.e.type, fini: J.fini, cols: J.cols, rows: J.rows, cible: (J.cible || []).join(''), cases: plateau.cases.join(''), fixes: Object.keys(plateau.fixes).map(Number), cellule: plateau.s, k: J.k, q: J.q, items: J.items,
-        etape: J.e, question: J.e && J.e.type === 'chasse' && J.questions ? J.questions[J.q] : null, bonnes: J.bonnes, attend: !!J.attend, recompte: !!J.recompte, n: J.n, marques: Object.keys(plateau.marques).length }; },
+        etape: J.e, question: J.e && (J.e.type === 'chasse' || J.e.type === 'repere') && J.questions ? J.questions[J.q] : null, bonnes: J.bonnes, attend: !!J.attend, recompte: !!J.recompte, n: J.n, marques: Object.keys(plateau.marques).length }; },
       xy: function (i) { return plateau.xy(i); }, xyLibre: function (i) { return toile.xy(i); },
       libre: function () { return { t: A.t, cases: A.cases.join(''), cellule: toile.s, galerie: memo.galerie.length }; }
     };

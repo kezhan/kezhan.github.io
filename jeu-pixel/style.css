@@ -80,7 +80,7 @@ h1 span { display: block; color: var(--corail); }
 h2 { font: 800 clamp(24px, 3.6vw, 40px)/1 "Baloo 2", sans-serif; text-shadow: 0 2px 0 var(--creme); }
 /* 12 ou 15 tableaux qui remplissent le mur : 6 x 2 ou 5 x 3 couché, 3 colonnes debout ; leur taille suit la hauteur libre */
 #mur { --col: 6; --rangs: 2; }
-body[data-age="7"] #mur { --col: 5; --rangs: 3; }
+body:not([data-age="4"]) #mur { --col: 5; --rangs: 3; }
 #cadres { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(var(--col), minmax(0, 1fr)); gap: clamp(6px, 1.4vh, 16px) clamp(6px, 1.2vw, 16px); padding: 12px 6px 18px; align-content: safe center; max-width: 1120px; margin: 0 auto; width: 100%; }
 .cadre { width: 100%; border: 0; background: none; padding: 0; display: grid; justify-items: center; gap: 6px; }
 .cadre canvas { width: calc(100% - 22px); max-width: max(84px, min(176px, calc((100vh - 170px) / var(--rangs) - 70px))); aspect-ratio: 1; border-radius: 10px; background: #efe3cf; box-shadow: 0 0 0 6px var(--bois), 0 0 0 9px var(--encre), 0 12px 0 9px rgba(43, 33, 64, .14); margin: 9px 9px 14px; transition: transform .15s; }
@@ -236,12 +236,12 @@ body.bravo #barre { z-index: 41; } body.bravo #progres { visibility: hidden; }
   #accueil { grid-template-columns: 1fr; grid-template-rows: auto auto; align-content: center; justify-items: center; text-align: center; overflow: auto; }
   #chevalet { justify-self: center; width: min(62vw, 30vh, 300px); margin-bottom: 4vh; }
   #accueil .titre { justify-self: center; } .ages { justify-content: center; } .histoire { margin: 0 auto; }
-  #mur, body[data-age="7"] #mur { --col: 3; --rangs: 4; } body[data-age="7"] #mur { --rangs: 5; }
+  #mur, body:not([data-age="4"]) #mur { --col: 3; --rangs: 4; } body:not([data-age="4"]) #mur { --rangs: 5; }
   #jeu, #jeu[data-type], body[data-age="4"] #jeu, body[data-age="4"] #jeu[data-type] { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
   #panneau { align-self: stretch; max-height: 34vh; padding: 9px 12px 10px; gap: 5px; border-radius: 18px; }
   #contenu { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; }
   #contenu.codeCases, #contenu.codeLignes { display: block; } #contenu .groupe, #contenu .ligne { margin-bottom: 4px; }
-  .modele canvas { max-height: 21vh; } .rappel.axe canvas { width: auto; height: 17vh; } .rappel .fleche { font-size: 28px; } .motifs { gap: 4px; } .motif .pastille { width: 34px; }
+  .modele canvas { max-height: 21vh; } #contenu.rotation .modele, #contenu.compose .modele, #contenu.echelle .modele { width: auto; } #contenu.binaire, #contenu.nombres, #contenu.deuxBits, #contenu.boucles, #contenu.codeNeg { display: block; } .rappel.axe canvas { width: auto; height: 17vh; } .rappel .fleche { font-size: 28px; } .motifs { gap: 4px; } .motif .pastille { width: 34px; }
   .question { font-size: 40px; } .question .pastille { width: 56px; height: 56px; }
   .nombre, .pave .nombre { min-width: 66px; min-height: 60px; font-size: 34px; } .choix.pave { gap: 6px 8px; } .choix.noms { display: flex; }
   .carte { padding: 8px 16px 6px; } .carte b { font-size: 40px; } .carte .pastille { width: 44px; height: 44px; } .carte.dictee { display: flex; align-items: center; gap: 10px; }
@@ -260,7 +260,7 @@ body.bravo #barre { z-index: 41; } body.bravo #progres { visibility: hidden; }
   h1 { font-size: clamp(28px, 9vh, 44px); margin: 0 0 4px; } .age { min-height: 76px; padding: 6px; } .age b { font-size: 34px; } .age span { display: none; } .age.libre span { display: block; }
   #chevalet { width: min(100%, 56vh); }
   #panneau { padding: 8px 10px; } #consigne, body[data-age="4"] #consigne { font-size: 15px; }
-  #mur { --col: 6; --rangs: 2; } body[data-age="7"] #mur { --col: 8; --rangs: 2; } .cadre canvas { max-width: max(64px, calc((100vh - 120px) / 2 - 62px)); margin: 8px 8px 11px; } .cadre span { font-size: 12px; padding: 3px 7px; } .entete h2 { font-size: 22px; } #mur { gap: 0; }
+  #mur { --col: 6; --rangs: 2; } body:not([data-age="4"]) #mur { --col: 8; --rangs: 2; } .cadre canvas { max-width: max(64px, calc((100vh - 120px) / 2 - 62px)); margin: 8px 8px 11px; } .cadre span { font-size: 12px; padding: 3px 7px; } .entete h2 { font-size: 22px; } #mur { gap: 0; }
   .modele canvas { max-height: calc(100vh - 178px); } .rappel.axe canvas { width: min(100%, 100vh - 190px); }
   .nombre { min-width: 60px; min-height: 54px; font-size: 30px; } .pave .nombre { min-width: 56px; min-height: 46px; font-size: 28px; padding-top: 3px; } .choix.pave { gap: 6px 8px; } .question { font-size: 30px; } .question .pastille { width: 40px; height: 40px; }
   .choix.noms .nombre { min-width: 80px; min-height: 48px; font-size: 26px; } .carte { padding: 6px 16px 4px; } .carte b { font-size: 40px; } .points i { width: 16px; height: 16px; }
@@ -281,3 +281,43 @@ body.bravo #barre { z-index: 41; } body.bravo #progres { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- la série difficile ---------- */
+.entete { position: relative; }
+.paliers { display: flex; justify-content: center; gap: 8px; } .paliers:not(:has(.palier:not([hidden]))) { display: none; }
+.palier { min-height: 46px; padding: 0 14px; display: inline-flex; align-items: center; gap: 6px; border-radius: 23px; background: #fffaf0; color: var(--encre); border: 3px solid var(--encre); box-shadow: 0 4px 0 var(--encre); font: 800 16px/1 "Baloo 2", sans-serif; white-space: nowrap; cursor: pointer; } .palier[hidden] { display: none; }
+.palier svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.bits > i { font: 800 clamp(16px, 1.9vw, 22px)/1.1 "Baloo 2", sans-serif; min-width: 1em; text-align: center; font-style: normal; border-radius: 6px; padding: 1px 2px; }
+.bits .zero { opacity: .55; } .bits .un { background: #ffe27a; } .bits .paire { background: #efe3cf; padding: 1px 5px; letter-spacing: .06em; } .bits .total { font-size: clamp(22px, 2.6vw, 32px); padding: 0 8px; }
+.legendes { display: flex; flex-wrap: wrap; gap: 4px 12px; } .legende { display: inline-flex; align-items: center; gap: 5px; font: 800 18px/1 "Baloo 2", sans-serif; } .legende .pastille { width: 26px; height: 26px; }
+.boucle { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px 5px; border: 2px solid var(--encre); border-radius: 10px; padding: 2px 5px; background: rgba(255,255,255,.55); } .fois { font: 800 clamp(15px, 1.6vw, 19px)/1 "Baloo 2", sans-serif; white-space: nowrap; }
+.tour, .echange { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: 800 18px/1.1 "Baloo 2", sans-serif; } .tour svg { width: 40px; height: 40px; flex: none; fill: none; stroke: var(--corail); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; } .echange .pastille { width: 32px; height: 32px; } .echange b { font-size: 26px; }
+#contenu.rotation, #contenu.compose, #contenu.echelle, #contenu.diagonale, #contenu.repere { justify-content: center; align-items: center; }
+#contenu.binaire, #contenu.nombres, #contenu.deuxBits, #contenu.boucles { gap: 3px; }
+body[data-serie="9"] #mur { --col: 6; --rangs: 2; }
+.bits { flex-wrap: nowrap; padding: 0 4px; border-width: 1.5px; } #contenu.boucles .bits { flex-wrap: wrap; }
+.tour, .echange { flex: none; }
+#contenu.nombres { display: grid; grid-template-columns: 1fr 1fr; }
+@media (min-aspect-ratio: 1/1) {
+  #jeu[data-type="repere"] { grid-template-columns: minmax(210px, 32%) minmax(0, 1fr); }
+  #jeu[data-type="deuxBits"], #jeu[data-type="boucles"], #jeu[data-type="binaire"] { grid-template-columns: minmax(270px, 33%) minmax(0, 1fr) auto; }
+}
+@media (max-aspect-ratio: 1/1) {
+  body[data-serie="9"] #mur { --col: 3; --rangs: 4; }
+  #contenu.nombres { display: grid; grid-template-columns: repeat(3, 1fr); }
+  #contenu .bits { margin-bottom: 0; } .bits .num, .bits .pastille { transform: scale(.88); } #contenu.deuxBits .bits, #contenu.binaire .bits { min-height: 23px; } #contenu.deuxBits .num, #contenu.binaire .num { width: 21px; height: 21px; font-size: 13px; transform: none; }
+  .tour { flex-direction: column; max-width: 96px; text-align: center; font-size: 16px; } #contenu.compose { gap: 4px 12px; }
+  #jeu[data-type="codeNeg"] #panneau, #jeu[data-type="boucles"] #panneau, #jeu[data-type="deuxBits"] #panneau, #jeu[data-type="binaire"] #panneau { max-height: 40vh; }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  body[data-serie="9"] #mur { --col: 6; --rangs: 2; } .palier { min-height: 44px; }
+  #accueil .age.libre { flex: 0 0 104px; }
+  #jeu[data-type="rotation"], #jeu[data-type="compose"], #jeu[data-type="echelle"], #jeu[data-type="diagonale"], #jeu[data-type="codeNeg"], #jeu[data-type="deuxBits"], #jeu[data-type="boucles"], #jeu[data-type="binaire"] { grid-template-columns: minmax(300px, 38%) minmax(0, 1fr) auto; }
+  #contenu.rotation, #contenu.compose, #contenu.echelle, #contenu.diagonale { flex-direction: row; flex-wrap: wrap; gap: 6px 10px; }
+  #contenu.rotation .modele, #contenu.compose .modele, #contenu.echelle .modele { width: auto; } #contenu.rotation .modele canvas, #contenu.compose .modele canvas, #contenu.echelle .modele canvas { max-height: calc(100vh - 205px); } #contenu .rappel.axe canvas { width: calc(100vh - 225px); }
+  .tour { flex-direction: column; max-width: 92px; text-align: center; font-size: 15px; }
+  #contenu.compose { display: grid; grid-template-columns: auto auto; grid-auto-flow: column; grid-template-rows: auto auto; } #contenu.compose .modele { grid-row: 1 / 3; }
+  #contenu .bits { padding: 0 3px; } #contenu.binaire, #contenu.deuxBits { gap: 0; } .bits .num { width: 20px; height: 20px; font-size: 12px; } .bits > i { font-size: 16px; } .bits .pastille { width: 20px; height: 20px; } .bits .total { font-size: 22px; } #contenu.boucles { gap: 1px; } .boucle { padding: 0 4px; }
+}
+@media (max-aspect-ratio: 1/1) { #contenu.compose { display: grid; grid-template-columns: auto auto; } #contenu.compose .modele { grid-row: 1 / 3; } #contenu.compose .modele canvas { max-height: 19vh; } body[data-serie="9"] .cadre canvas { max-width: max(76px, calc((100vh - 210px) / 4 - 66px)); } }
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) { #contenu.rotation { flex-wrap: nowrap; } .entete { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 14px; } .entete .sur { margin: 0; } body[data-serie="9"] .cadre canvas { max-width: max(56px, calc((100vh - 120px) / 2 - 66px)); } }

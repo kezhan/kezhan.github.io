@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>L’atelier des mosaïques</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Dessiner case par case sur un quadrillage : modèles, motifs, symétrie, dessins codés, coordonnées, agrandissement et atelier libre. Un jeu pour les 4 et 7 ans.">
+<meta name="description" content="Dessiner case par case sur un quadrillage : modèles, motifs, symétrie, dessins codés, coordonnées, agrandissement et atelier libre. La difficulté suit l’enfant.">
 <meta name="theme-color" content="#f6e7cf">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -109,6 +109,8 @@
     <div class="entete">
       <p class="sur" id="murSur"></p>
       <h2 id="murTitre">Le mur de l’atelier</h2>
+      <div class="paliers"><button type="button" class="palier" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg><span>Plus facile</span></button>
+      <button type="button" class="palier" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg><span>Plus difficile</span></button></div>
     </div>
     <ul id="cadres"></ul>
   </section>
@@ -196,6 +198,7 @@
 
 <script src="../cartes/paquet.js"></script>
 <script src="modeles.js"></script>
+<script src="grands.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

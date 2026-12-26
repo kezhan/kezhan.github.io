@@ -4,7 +4,7 @@
 // Chaque étape étant tirée au sort (couleurs, sens, cases à compter, questions, moitié donnée, glissement), on contrôle l'étape de base
 // puis 300 tirages de chacune, avec un hasard fixé : tous doivent être faisables et justes, et il doit y en avoir plusieurs différents.
 'use strict';
-var M = require('./modeles.js');
+var M = require('./grands.js');
 var soucis = 0;
 var muet = false, dernierEchec = '';
 function dit(ok, texte) { if (muet) { if (!ok) dernierEchec = texte; return; } if (!ok) soucis++; console.log((ok ? '  ok    ' : '  ECHEC ') + texte); }
@@ -106,6 +106,48 @@ function symetrique(img, axe, cote) {
 // une image trop sage (déjà symétrique dans l'autre sens) rendrait l'exercice trivial ou ambigu
 function symetrieAutre(img, axe) { return axe === 'V' ? symetrique(img, 'H') : axe === 'H' ? symetrique(img, 'V') : false; }
 
+// --- la série difficile : chaque consigne relue à la main, sans les fonctions du jeu ---
+function verifier9(e) {
+  var img = e.image, cols = img[0].length, rows = img.length, ok = imageSaine(e.titre, img) && cols <= 12 && rows <= 12, detail = cols + '×' + rows, r, c;
+  function lire(n) { var m = /^\((−?\d+)\u00a0;\u00a0(−?\d+)\)$/.exec(n); return m ? { x: +m[1].replace('−', '-'), y: +m[2].replace('−', '-') } : null; }
+  function deroule(t) { while (/\(/.test(t)) t = t.replace(/(\d+) fois \(([^()]*)\)/, function (z, n, d) { return new Array(+n + 1).join(d + ', ').slice(0, -2); }); return t.split(', ').map(function (b) { var m = /^(\d+) (.+)$/.exec(b); return new Array(+m[1] + 1).join(parNom[m[2]]); }).join(''); }
+  if (e.type === 'repere' || e.type === 'codeNeg') {
+    if (!(cols % 2) || !(rows % 2)) return { ok: false, detail: 'pas de case au milieu' };
+    var vus = {};
+    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) { var p = lire(M.nomRepere(c, r, cols, rows)); if (!p || p.x !== c - (cols >> 1) || p.y !== (rows >> 1) - r) ok = false; vus[M.nomRepere(c, r, cols, rows)] = 1; }
+    if (Object.keys(vus).length !== cols * rows) ok = false;
+    (e.questions || []).forEach(function (q) {
+      var p = lire(q.c), ch = M.choixRepere(q.col, q.lig, cols, rows);
+      if (!p || p.x !== q.col - (cols >> 1) || p.y !== (rows >> 1) - q.lig || (p.x >= 0 && p.y >= 0) || p.x === p.y) ok = false;
+      if (ch.length !== 4 || ch.filter(function (v, k) { return ch.indexOf(v) === k; }).length !== 4 || ch.indexOf(q.c) < 0 || !ch.some(function (v) { var z = lire(v); return z.x === p.y && z.y === p.x; })) ok = false;
+    });
+    if (e.questions && new Set(e.questions.map(function (q) { return q.c; })).size !== 6) ok = false;
+  }
+  if (e.type === 'nombres') img.forEach(function (l) {
+    var n = M.nombreDe(l), q = n, relu = '', s = M.somme(n).split(' + ').map(Number);
+    M.poids(cols).forEach(function (p) { if (q >= p) { relu += 'x'; q -= p; } else relu += '.'; });
+    if (q !== 0 || relu !== l.replace(/[A-Z]/g, 'x') || s.reduce(function (a, b) { return a + b; }, 0) !== n || parseInt(l.replace(/[A-Z]/g, '1').replace(/\./g, '0'), 2) !== n) ok = false;
+  });
+  if ((e.type === 'nombres' || e.type === 'binaire') && M.couleursDe(img).length !== 1) ok = false;
+  if (e.type === 'deuxBits') { if (e.legende) { var l = Object.keys(e.legende).map(function (k) { return e.legende[k]; }).sort().join(); if (l !== '00,01,10,11' || !M.couleursDe(img).every(function (k) { return e.legende[k]; })) ok = false; } if (/\./.test(img.join(''))) ok = false; }
+  if (e.type === 'boucles') { e.code.forEach(function (l, i) { if (deroule(M.texteBoucle(l)) !== img[i] || img[i].length !== 12) ok = false; }); }
+  if (e.type === 'diagonale') { for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) if (img[r].charAt(c) !== img[c].charAt(r)) ok = false; if (cols !== rows) ok = false; }
+  if (e.type === 'echelle') { var gros = e.facteur > 1 ? img : e.source, pt = e.facteur > 1 ? e.source : img, f = e.facteur > 1 ? 3 : 2; if (gros.length !== pt.length * f) ok = false; gros.forEach(function (l, y) { l.split('').forEach(function (k, x) { if (k !== pt[Math.floor(y / f)].charAt(Math.floor(x / f))) ok = false; }); }); }
+  if (e.type === 'rotation' || e.type === 'compose') {
+    // on tourne à la main, avec un angle, autour du centre ; vers la droite = sens des aiguilles d'une montre
+    var n = e.source.length, m = (n - 1) / 2, ang = { D: Math.PI / 2, G: -Math.PI / 2, 2: Math.PI }[e.tour];
+    if (cols !== n || rows !== n || e.source[0].length !== n) ok = false;
+    for (r = 0; r < n; r++) for (c = 0; c < n; c++) {
+      var x = Math.round(m + (c - m) * Math.cos(ang) - (r - m) * Math.sin(ang)), y = Math.round(m + (c - m) * Math.sin(ang) + (r - m) * Math.cos(ang)), k = e.source[r].charAt(c), o = M.origine(x, y, n, e.tour);
+      if (e.echange) k = k === e.echange[0] ? e.echange[1] : k === e.echange[1] ? e.echange[0] : k;
+      if (img[y].charAt(x) !== k || o.c !== c || o.r !== r) ok = false;
+    }
+    if (pareil(img, e.source)) ok = false;
+    detail += ', ' + M.TOURS[e.tour];
+  }
+  return { ok: ok, detail: detail };
+}
+
 function verifier(age, e, i) {
   var nom = age + ' ans, ' + (i + 1) + '. ' + e.titre + ' (' + e.type + ')', img, r;
   if (e.type === 'agrandir') {
@@ -137,6 +179,7 @@ function verifier(age, e, i) {
     dit(ok && n1 === pleine && n2 === pleine && !chevauche && (e.dx || e.dy), nom + ' : ' + pleine + ' cases, « ' + phrase + ' », sans sortir ni chevaucher');
     return;
   }
+  if (age === '9') { r = verifier9(e); dit(r.ok, nom + ' : ' + r.detail); return; }
   img = e.image;
   if (!imageSaine(nom, img)) return;
   var cols = img[0].length, rows = img.length, coul = M.couleursDe(img);
@@ -174,7 +217,7 @@ function verifier(age, e, i) {
   } else dit(false, nom + ' : type inconnu');
 }
 
-['4', '7'].forEach(function (age) {
+['4', '7', '9'].forEach(function (age) {
   console.log(age + ' ans');
   var vus = {};
   M.ETAPES[age].forEach(function (e, i) {
@@ -194,7 +237,7 @@ function verifier(age, e, i) {
       if (M.couleursDe(M.imageFinale(t)).length !== base && e.type !== 'compter') rate = 'une teinte se confond avec une autre couleur';
       if (/[{}]|undefined|NaN/.test(t.fin) || !/^[A-ZÉÀÇ«]/.test(t.fin)) rate = 'phrase de fin mal formée : ' + t.fin;
       if (t.id !== e.id || t.type !== e.type || t.titre !== e.titre) rate = 'le tirage change l’identité de l’étape';
-      versions[JSON.stringify([M.imageFinale(t), t.cote, t.de, t.questions])] = 1;
+      versions[JSON.stringify([M.imageFinale(t), t.cote, t.de, t.questions, t.legende, t.tour])] = 1;
     }
     muet = false;
     dit(!rate && Object.keys(versions).length >= 2, '        ' + (rate ? 'tirage fautif → ' + rate : '300 tirages justes, ' + Object.keys(versions).length + ' versions différentes'));
