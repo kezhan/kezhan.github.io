@@ -1,0 +1,135 @@
+/* À quoi servent les jeux : chaque jeu, ce que l'enfant y travaille, et les lignes officielles qu'il touche, même si le jeu ne les cite pas.
+ * jeu : [domaine, ce qu'on y apprend, [lignes du cahier de CP], [[texte, ligne mot pour mot]], indice]. « indice » : un mot qui doit se trouver dans le jeu lui-même (joueurs/outils/liens.js le contrôle, avec les citations).
+ * Pas de ligne officielle = le programme de ce domaine n'a pas encore été relu, ou aucune ligne ne convient : on le dit, on ne force pas. */
+(function (monde) {
+  'use strict';
+  var EDU = 'https://www.education.gouv.fr/';
+  monde.LiensJeux = {
+    textes: {
+      m1: 'France, mathématiques, maternelle', m2: 'France, mathématiques, CP au CE2', m3: 'France, mathématiques, CM1 à la 6e', f: 'France, français, CP au CE2',
+      s: 'France, sciences, CP à la 6e', h: 'France, histoire-géographie, CP au CM2', e: 'France, éducation physique, CP au CM2'
+    },
+    site: EDU,
+    domaines: ['Nombres et calcul', 'Formes et espace', 'Mesurer', 'Français', 'Sciences', 'Techniques et numérique', 'Histoire et géographie', 'Langues', 'Musique et arts', 'Vivre et grandir'],
+    noms: {
+      'academia': 'Académia', 'ile-aux-mots': 'L’Île aux Mots', 'cartes': 'Cartes des sciences', 'partitions': 'Partitions de piano',
+      'jeu-programme': 'Le cahier de l’école', 'jeu-notions': 'La carte des idées', 'jeu-calcul': 'La course des dragons', 'jeu-3d-sentier': 'Le sentier des calculs', 'jeu-tables': 'L’école des petits sorciers',
+      'jeu-train': 'Le petit train des nombres', 'jeu-fractions': 'La pizzeria des fractions', 'jeu-hasard': 'La fête foraine du hasard', 'jeu-logique': 'Le jardin des énigmes', 'jeu-codes': 'L’agence des codes secrets',
+      'jeu-monnaie': 'La tirelire et la petite épicerie', 'jeu-mesures': 'L’atelier des mesures', 'jeu-horloge': 'L’horloge du réveillon', 'jeu-calendrier': 'La ronde du temps', 'jeu-patisserie': 'La petite pâtisserie',
+      'jeu-cuisine': 'Les petits chefs du monde', 'jeu-3d-cubes': 'Les cubes de l’architecte', 'jeu-formes': 'L’atelier des formes', 'jeu-pixel': 'L’atelier des mosaïques', 'jeu-tresor': 'La carte au trésor',
+      'jeu-metro': 'Le métro des explorateurs', 'jeu-ponts': 'Les bâtisseurs de ponts', 'jeu-echecs': 'Le royaume des échecs', 'jeu-ludotheque': 'La ludothèque', 'jeu-3d-chantier': 'Le grand chantier en 3D',
+      'jeu-robot': 'Le robot explorateur', 'jeu-engrenages': 'L’atelier des engrenages', 'jeu-circuits': 'L’atelier des guirlandes', 'jeu-internet': 'L’internet malin', 'jeu-aeroport': 'L’aéroport des petits pilotes',
+      'jeu-lecture': 'La fabrique des syllabes', 'jeu-moulin': 'Le moulin à mots', 'jeu-lettres': 'L’école des lettres', 'jeu-ecriture': 'Mon cahier d’écriture', 'jeu-orthographe': 'La chasse aux mots',
+      'jeu-grammaire': 'Le cirque des mots', 'jeu-histoires': 'La fabrique d’histoires', 'jeu-poste': 'La poste des petits facteurs', 'jeu-matiere': 'Le labo des petits savants', 'jeu-meteo': 'La station météo',
+      'jeu-lumiere': 'Le phare et les ombres', 'jeu-planetes': 'Mission planètes', 'jeu-3d-fusee': 'Mission fusée', 'jeu-potager': 'Le potager des saisons', 'jeu-foret': 'Les détectives de la forêt',
+      'jeu-ferme': 'La ferme des quatre saisons', 'jeu-3d-abeilles': 'La ruche en 3D', 'jeu-3d-safari': 'Le grand safari', 'jeu-3d-ocean': 'La grande plongée', 'jeu-3d-dinos': 'Le musée des dinosaures',
+      'jeu-3d-volcan': 'Le volcan et le cœur de la Terre', 'jeu-microscope': 'Le microscope magique', 'jeu-corps': 'Mon corps, quelle machine !', 'jeu-3d-corps': 'Le voyage dans le corps', 'jeu-gardiens': 'Les gardiens de la planète',
+      'jeu-histoire': 'La machine à remonter le temps', 'jeu-3d-egypte': 'Les secrets de la pyramide', 'jeu-3d-chateau': 'Le château fort', 'jeu-3d-globe': 'Le globe des explorateurs', 'jeu-france': 'Le tour de France des explorateurs',
+      'jeu-tour-du-monde': 'Noël autour du monde', 'jeu-metiers': 'La ville des métiers', 'jeu-langues': 'L’école des langues', 'jeu-anglais': 'Hello ! Le voyage en ballon', 'jeu-allemand': 'Guten Tag ! Le petit train de la forêt',
+      'jeu-espagnol': '¡Hola! La fiesta des mots', 'jeu-chinois': 'Le pinceau du panda', 'jeu-solfege': 'Les oiseaux sur le fil', 'jeu-rythmes': 'Le carnaval des rythmes', 'jeu-melodies': 'La boîte à mélodies',
+      'jeu-orchestre': 'L’orchestre des lutins', 'jeu-couleurs': 'Le labo des couleurs', 'jeu-artistes': 'L’atelier des artistes', 'jeu-dessin': 'J’apprends à dessiner', 'jeu-studio': 'Le studio de dessin animé',
+      'jeu-emotions': 'Le pays des émotions', 'jeu-sante': 'Les petits docteurs', 'jeu-maison': 'La maison des grands', 'jeu-route': 'Le chemin de l’école', 'jeu-pompiers': 'La caserne des pompiers',
+      'jeu-olympiades': 'Les olympiades des animaux', 'jeu-flocons': 'La fabrique de flocons', 'jeu-marche-noel': 'Le marché de Noël', 'jeu-tournee-traineau': 'La tournée du traîneau'
+    },
+    jeux: {
+      'jeu-programme': [0, 'Toutes les lignes de maths du CP, une par une.', [], [], 'Le cahier'],
+      'jeu-notions': [0, 'Voir une même idée grandir, de la maternelle à l’université.', ['sens', 'fois', 'posee'], [['m2', 'Comprendre le sens de la multiplication.']], 'coccinelle'],
+      'academia': [0, 'Une aventure où chaque combat se gagne en répondant juste.', [], [], 'Ombre'],
+      'jeu-calcul': [0, 'Le calcul dans la tête, avec des ruses.', ['tables', 'pm2', 'pm10', 'complement', 'plus9', 'doubles'], [], 'dizaine'],
+      'jeu-3d-sentier': [0, 'Des calculs qui suivent le niveau, en sautant d’île en île.', ['tables', 'pm10', 'petit', 'deux'], [], 'île'],
+      'jeu-tables': [0, 'Comprendre les tables, puis les retenir.', ['fois', 'doubles', 'pb3'], [['m2', 'Comprendre et savoir que la multiplication est commutative.']], 'fois'],
+      'jeu-train': [0, 'Ranger les nombres, compléter à dix, faire des groupes égaux.', ['suite', 'ranger', 'complement', 'fois'], [], 'wagon'],
+      'jeu-fractions': [0, 'Partager en parts égales, nommer et comparer les fractions.', ['moitie'], [['m2', 'Connaitre et utiliser les mots « dénominateur » et « numérateur ».'], ['m3', 'Additionner et soustraire des fractions']], 'quart'],
+      'jeu-hasard': [0, 'Trier, compter, lire un diagramme, comparer des chances.', ['enquete', 'tableau'], [], 'hasard'],
+      'jeu-logique': [0, 'Raisonner pas à pas, prolonger une suite.', ['motifs'], [['m1', 'Prolonger l’amorce d’un motif répétitif et verbaliser la règle de prolongement utilisée.']], 'suite'],
+      'jeu-codes': [0, 'Trouver la règle d’une suite, coder et décoder.', ['motifs'], [['m1', 'Reconnaitre un motif répétitif à ses régularités.']], 'intrus'],
+      'jeu-monnaie': [2, 'Payer le compte juste et rendre la monnaie.', ['lexmonnaie', 'bourse', 'payer', 'rendre'], [], 'monnaie'],
+      'jeu-mesures': [2, 'Mesurer une longueur, peser, verser.', ['regle', 'unites', 'objets', 'balance'], [['s', 'Mesurer les masses des objets avec une balance, comparer et classer les masses grâce à la mesure.']], 'balance'],
+      'jeu-horloge': [2, 'Lire l’heure et placer les aiguilles.', ['heure', 'aiguilles', 'moments'], [], 'aiguille'],
+      'jeu-calendrier': [2, 'Les jours, les mois, les saisons.', ['moments'], [['h', 'Repérer, ordonner et nommer les jours de la semaine.'], ['h', 'Nommer les saisons, donner leurs caractéristiques.']], 'semaine'],
+      'jeu-patisserie': [2, 'Peser, verser, couper en parts.', ['balance', 'moitie'], [['s', 'Comparer les masses de différents objets.']], 'parts'],
+      'jeu-cuisine': [2, 'Suivre une recette, mesurer, doubler les quantités.', ['doubles'], [['s', 'Découvrir et nommer les catégories d’aliments et leur origine, en utilisant le vocabulaire associé.'], ['m3', 'Identifier une situation de proportionnalité']], 'recette'],
+
+      'jeu-3d-cubes': [1, 'Construire avec des cubes : reconnaître les solides, compter, lire des vues.', ['cubes', 'solides', 'face', 'faces', 'compter'], [['m1', 'Reproduire des assemblages de solides ou de formes planes.'], ['m3', 'Reconnaître un patron d’un cube']], 'patron'],
+      'jeu-formes': [1, 'Reconnaître et assembler les figures.', ['formes', 'nomformes', 'quadrillage'], [['m1', 'Reproduire un modèle (puzzle, pavage, assemblage de solides) comportant jusqu’à cinq éléments.'], ['m3', 'Déterminer l’aire d’un carré ou d’un rectangle']], 'tangram'],
+      'jeu-pixel': [1, 'Copier sur un quadrillage, faire une symétrie.', ['quadrillage'], [['m3', 'Compléter une figure pour la rendre symétrique par rapport à une droite donnée, horizontale ou verticale']], 'symétri'],
+      'jeu-tresor': [1, 'Lire un plan et s’orienter.', ['mots', 'plan', 'itineraire'], [['e', 'L’élève identifie et nomme les symboles présents sur un plan']], 'boussole'],
+      'jeu-metro': [1, 'Lire un plan, compter les arrêts, choisir un chemin.', ['itineraire', 'devant'], [], 'plan'],
+      'jeu-ponts': [1, 'Construire, équilibrer, découvrir pourquoi un triangle est solide.', [], [['s', 'Associer une contrainte à un choix de matériau en fonction de ses propriétés physiques.']], 'triangle'],
+      'jeu-echecs': [1, 'Prévoir ses coups et se repérer sur un quadrillage.', [], [['s', 'Prendre conscience du rôle que joue l’attention cognitive dans les apprentissages.']], 'échec'],
+      'jeu-ludotheque': [1, 'Respecter des règles, attendre son tour, prévoir.', [], [], 'règle'],
+      'jeu-3d-chantier': [5, 'Construire une école : leviers, poulies, plans et étapes.', ['cubes'], [['s', 'Identifier les différentes parties d’un objet technique en les caractérisant par leur forme, leur matériau et leur fonction.']], 'poulie'],
+      'jeu-robot': [5, 'Donner des ordres précis, corriger ses erreurs.', ['code', 'chemin'], [['s', 'Commander un robot avec des consignes simples en programmant un déplacement.']], 'boucle'],
+      'jeu-engrenages': [5, 'Transmettre un mouvement, soulever avec moins d’effort.', [], [['s', 'Décrire à l’aide d’un croquis le fonctionnement d’un objet technique.']], 'poulie'],
+      'jeu-circuits': [5, 'Allumer une ampoule : une boucle fermée.', [], [['s', 'Réaliser un circuit électrique à une boucle associant un générateur (pile), un interrupteur, un récepteur (ampoule) pour mettre en évidence la circulation du courant électrique.']], 'pile'],
+      'jeu-internet': [5, 'Comment voyage un message, et les bons réflexes en ligne.', [], [['s', 'Identifier les dispositifs permettant la saisie, le traitement et la restitution d’informations (clavier, processeur, écran, etc.).']], 'mot de passe'],
+      'jeu-aeroport': [5, 'Pourquoi un avion vole, et comment on le guide.', [], [['s', 'Réaliser des expériences mettant en évidence la matérialité de l’air.']], 'air'],
+
+      'jeu-lecture': [3, 'Les lettres, leurs sons, les syllabes, les phrases.', [], [['f', 'Déchiffrer des syllabes, des mots puis des phrases en fonction de la progression de l’apprentissage des CGP.']], 'syllabe'],
+      'jeu-moulin': [3, 'Entendre les sons, trouver les rimes, remettre les mots en ordre.', [], [['f', 'Oraliser les syllabes déchiffrées et encodées, puis les mots.']], 'syllabe'],
+      'jeu-lettres': [3, 'Tracer les lettres au doigt.', [], [['f', 'Reconnaitre les lettres dans les quatre écritures']], 'lettre'],
+      'jeu-ecriture': [3, 'Écrire sur des lignes, puis en attaché, puis sous la dictée.', [], [['f', 'Écrire sous la dictée des mots et des phrases.'], ['f', 'Automatiser le geste d’écriture cursive par la copie de textes en temps limité.']], 'dictée'],
+      'jeu-orthographe': [3, 'Lettres muettes, o ou eau, et ou est.', [], [['f', 'Écrire des mots dictés avec des lettres muettes apprises']], 'muette'],
+      'jeu-grammaire': [3, 'Accorder, conjuguer, trouver le verbe.', [], [['f', 'Réaliser des accords en genre et en nombre dans le groupe nominal (article, nom, adjectif)']], 'pluriel'],
+      'jeu-histoires': [3, 'Comprendre une histoire, la remettre en ordre, en inventer une.', [], [['f', 'Il construit la chronologie et identifie les lieux évoqués dans un récit.'], ['f', 'Il écoute une histoire et est capable d’en inventer la fin.']], 'ordre'],
+      'jeu-poste': [3, 'Trier le courrier et écrire une vraie lettre.', [], [['f', 'Lire et comprendre en autonomie un texte narratif, informatif ou prescriptif d’une dizaine de lignes.']], 'adresse'],
+
+      'cartes': [4, 'Des cartes à gagner sur les animaux, l’espace et les savants.', [], [], 'savant'],
+      'jeu-matiere': [4, 'Flotter, fondre, attirer, mélanger : essayer puis comprendre.', [], [['s', 'Reconnaitre et identifier les états solides et liquides de l’eau.'], ['s', 'Distinguer des mélanges homogènes et des mélanges hétérogènes.']], 'glace'],
+      'jeu-meteo': [4, 'Lire un thermomètre, suivre le cycle de l’eau.', [], [['s', 'Lire la valeur de la température avec un thermomètre à liquide.']], 'thermomètre'],
+      'jeu-lumiere': [4, 'D’où viennent les ombres et les couleurs.', [], [['s', 'Produire expérimentalement une ombre (déficit de lumière associé à une source) à l’aide d’un objet opaque']], 'ombre'],
+      'jeu-planetes': [4, 'Les planètes, la gravité, le jour et la nuit.', ['ordinaux'], [['s', 'Interpréter l’alternance du jour et de la nuit du point de vue d’un observateur sur Terre'], ['s', 'Observer, schématiser et nommer les phases de la Lune.']], 'Lune'],
+      'jeu-3d-fusee': [4, 'Construire une fusée par étages, tourner autour de la Terre.', [], [['s', 'Observer et identifier le mouvement rectiligne ou circulaire d’un objet, en fonction de l’observateur.']], 'orbite'],
+      'jeu-potager': [4, 'Ce dont une plante a besoin pour pousser.', [], [['s', 'Déterminer des besoins essentiels pour la croissance d’une plante (eau et lumière) par une démarche expérimentale.']], 'graine'],
+      'jeu-foret': [4, 'Reconnaître les animaux et savoir qui mange qui.', [], [['s', 'Élaborer une courte chaine alimentaire.']], 'empreinte'],
+      'jeu-ferme': [4, 'Les animaux et leurs petits, d’où viennent les aliments.', [], [['s', 'Découvrir et nommer les catégories d’aliments et leur origine, en utilisant le vocabulaire associé.']], 'lait'],
+      'jeu-3d-abeilles': [4, 'La vie de la ruche et la pollinisation.', [], [['s', 'Mettre en évidence le rôle de la pollinisation dans la transformation de la fleur en fruit et des ovules en graines.']], 'pollen'],
+      'jeu-3d-safari': [4, 'Observer les animaux dans leur milieu.', [], [['s', 'Identifier le régime alimentaire d’animaux.'], ['s', 'Décrire les organes locomoteurs et les associer à un mode de locomotion.']], 'savane'],
+      'jeu-3d-ocean': [4, 'Les animaux de la surface aux abysses.', [], [['s', 'Décrire les caractéristiques des êtres vivants (biologie, écologie, classification).']], 'abysse'],
+      'jeu-3d-dinos': [4, 'Remonter un squelette, lire les fossiles, comparer des tailles.', ['objets'], [['s', 'Caractériser des changements de la biodiversité au cours de l’histoire de la Terre par l’exploitation de fossiles.']], 'squelette'],
+      'jeu-3d-volcan': [4, 'Pourquoi un volcan entre en éruption.', [], [['s', 'Définir la notion de risque naturel et identifier les mesures de prévention et de protection associées, à partir d’un exemple au choix : séisme, éruption volcanique, inondation']], 'magma'],
+      'jeu-microscope': [4, 'Du visible à l’invisible : les cellules.', [], [['s', 'Identifier la cellule comme l’unité structurale commune à tous les êtres vivants.']], 'cellule'],
+      'jeu-corps': [4, 'Les sens, le squelette, le cœur, la digestion.', [], [['s', 'Décrire le schéma corporel et nommer les principales articulations et quelques os associés du squelette']], 'squelette'],
+      'jeu-3d-corps': [4, 'Suivre le sang, l’air et les aliments dans le corps.', [], [['s', 'Identifier le rôle de la circulation sanguine dans l’approvisionnement des organes en nutriments.'], ['s', 'Identifier et localiser la transformation des aliments dans l’appareil digestif']], 'poumon'],
+      'jeu-gardiens': [4, 'Trier, économiser, protéger.', [], [['s', 'Identifier et mettre en œuvre quelques gestes simples favorables à la protection de l’environnement proche de l’école.']], 'trier'],
+
+      'jeu-histoire': [6, 'Six époques, leurs objets, et une frise à compléter.', ['ordinaux'], [['h', 'Repérer et mémoriser sur une frise les grandes périodes de l’histoire.']], 'frise'],
+      'jeu-3d-egypte': [6, 'Le Nil, le chantier d’une pyramide, l’écriture.', [], [['h', 'Utiliser les traces du passé pour le comprendre.']], 'scribe'],
+      'jeu-3d-chateau': [6, 'À quoi sert chaque partie d’un château fort.', [], [['h', 'Décrire les fonctions d’un château']], 'donjon'],
+      'jeu-3d-globe': [6, 'Continents, océans, jour et nuit sur un globe.', [], [['h', 'Reconnaitre et localiser les continents et les océans sur un planisphère.']], 'continent'],
+      'jeu-france': [6, 'Les reliefs, les fleuves et les villes de France.', [], [['h', 'Connaitre les différents types de relief (montagne, plaine, plateau et vallée).']], 'fleuve'],
+      'jeu-tour-du-monde': [6, 'Situer des pays et leurs monuments.', [], [['h', 'Reconnaitre et localiser les continents et les océans sur un planisphère.']], 'pays'],
+      'jeu-metiers': [6, 'Qui fait quoi, et qui a besoin de qui.', [], [['s', 'Identifier des activités de la vie quotidienne faisant appel à des objets techniques répondant à un besoin.']], 'outil'],
+
+      'jeu-langues': [7, 'Écouter, lire, écrire et parler dans quatre langues.', [], [], 'leçon'],
+      'ile-aux-mots': [7, 'Écouter et dire des mots dans quatre langues.', [], [], 'luxembourgeois'],
+      'jeu-anglais': [7, 'Premiers mots et petites phrases d’anglais.', [], [], 'Hello'],
+      'jeu-allemand': [7, 'Premiers mots d’allemand.', [], [], 'der'],
+      'jeu-espagnol': [7, 'Premiers mots d’espagnol.', [], [], 'Hola'],
+      'jeu-chinois': [7, 'Écrire et dire des caractères chinois.', [], [], 'trait'],
+
+      'partitions': [8, 'Jouer une chanson au piano, du plus simple au concert.', [], [], 'doigt'],
+      'jeu-solfege': [8, 'Lire les notes et les durées.', [], [], 'portée'],
+      'jeu-rythmes': [8, 'Tenir une pulsation, lire un rythme.', ['motifs'], [['m1', 'Prolonger l’amorce d’un motif répétitif visuel, sonore ou gestuel en verbalisant sa structure.']], 'croche'],
+      'jeu-melodies': [8, 'Écouter, retrouver, inventer une mélodie.', [], [], 'note'],
+      'jeu-orchestre': [8, 'Reconnaître les instruments et jouer ensemble.', [], [], 'instrument'],
+      'jeu-couleurs': [8, 'Mélanger la peinture, puis la lumière.', [], [], 'mélange'],
+      'jeu-artistes': [8, 'Peindre à la manière des artistes.', [], [], 'tableau'],
+      'jeu-dessin': [8, 'Dessiner étape par étape.', ['formes'], [], 'étape'],
+      'jeu-studio': [8, 'Fabriquer un dessin animé image par image.', [], [], 'image'],
+
+      'jeu-emotions': [9, 'Nommer une émotion et trouver ce qui apaise.', [], [['f', 'Il cherche à comprendre les émotions des personnages en s’appuyant sur ses expériences personnelles']], 'colère'],
+      'jeu-sante': [9, 'Se laver les mains, dormir, bien manger.', [], [['s', 'Identifier quelques règles d’hygiène de vie au quotidien et les relier à sa santé (sommeil, variété alimentaire, activité physique régulière, repos, lavage des mains et du corps, brossage des dents, limitation des temps d’écran).']], 'dents'],
+      'jeu-maison': [9, 'S’habiller, mettre la table, préparer son cartable.', ['mots'], [], 'cartable'],
+      'jeu-route': [9, 'Traverser, lire les panneaux, rouler à vélo.', ['formes'], [['e', 'L’élève reconnait des situations dangereuses pour lui ou pour les autres et adopte les comportements appropriés']], 'panneau'],
+      'jeu-pompiers': [9, 'Les bons réflexes face au danger.', [], [['e', 'L’élève reconnait des situations dangereuses pour lui ou pour les autres et adopte les comportements appropriés']], '112'],
+      'jeu-olympiades': [9, 'Courir, sauter, lancer, et le franc jeu.', ['ordinaux'], [['e', 'Il comprend l’intérêt de la mesure d’un résultat pour modifier son attitude et son action']], 'médaille'],
+
+      'jeu-flocons': [1, 'Plier, découper et voir la symétrie.', [], [['m3', 'Reconnaître si une figure possède un ou plusieurs axes de symétrie']], 'symétri'],
+      'jeu-marche-noel': [2, 'Compter, additionner des prix, rendre la monnaie.', ['bourse', 'rendre'], [], 'pièce'],
+      'jeu-tournee-traineau': [5, 'Préparer tous les ordres avant de faire partir le traîneau.', ['code'], [['s', 'Commander un robot avec des consignes simples en programmant un déplacement.']], 'ordre']
+    }
+  };
+  // les jeux d'une ligne du cahier de CP, dans l'ordre du tableau
+  monde.LiensJeux.pour = function (ligne) { var J = monde.LiensJeux.jeux; return Object.keys(J).filter(function (k) { return J[k][2].indexOf(ligne) >= 0; }); };
+})(typeof window === 'undefined' ? globalThis : window);

@@ -68,3 +68,4 @@ Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
 - K8. (demande de l'auteur) Le grand schéma (`jeu-notions/schema.html`) : groupe, anneau, corps, espace vectoriel en un dessin à toucher, neuf exemples rangés par le calcul ; le chemin de chaque savoir-faire ; l'ontologie comptée sur la carte
 - Les tickets remplacent la longue liste : un fichier par tâche
 - K5. (demande de l'auteur) La multiplication dans la carte des idées : 13 cases, de partager pareil et des 3 paniers de 6 pommes au produit tensoriel
+- P0. (demande de l'auteur) Chaque jeu relié au programme : `joueurs/liens.js`, la page `jeux/programme.html` (jeu par jeu, ligne par ligne), et les jeux proposés après chaque ligne du cahier. Contrôle : `node joueurs/outils/liens.js s=texte…`. Un nouveau jeu doit y avoir sa ligne

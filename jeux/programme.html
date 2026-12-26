@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>À quoi servent les jeux ?</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Pour les parents : ce que chaque jeu fait apprendre, et les lignes des programmes officiels qu’il travaille.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="programme.css">
+</head>
+<body>
+<main>
+<a class="retour" href="./">← Les jeux</a>
+<h1>À quoi servent les jeux ?</h1>
+<p class="intro">Chaque jeu fait travailler quelque chose de l’école, même quand il n’en a pas l’air. Voici quoi, avec les lignes des programmes officiels, recopiées mot pour mot.</p>
+<div class="choix" role="group" aria-label="Ranger la page"><button type="button" id="parJeu" aria-pressed="true">Jeu par jeu</button><button type="button" id="parLigne" aria-pressed="false">Ligne par ligne, CP</button></div>
+<label class="cherche">Chercher <input id="q" type="search" placeholder="cubes, fractions, ombre…" autocomplete="off"></label>
+<p id="compte" role="status"></p>
+<div id="page"></div>
+<p class="note">Un lien veut dire que le jeu fait travailler cette ligne, pas qu’il suffit à la savoir. Pour vérifier, il y a les contrôles du <a href="../jeu-programme/">cahier de l’école</a>, et surtout l’enseignant. Les textes officiels sont publiés par le <a href="https://www.education.gouv.fr/" target="_blank" rel="noopener">ministère de l’Éducation nationale</a>.</p>
+</main>
+<script src="../jeu-programme/programmes/fr-cp-maths.js"></script>
+<script src="../joueurs/liens.js"></script>
+<script src="programme.js"></script>
+</body>
+</html>

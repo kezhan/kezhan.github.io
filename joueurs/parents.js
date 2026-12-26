@@ -166,7 +166,7 @@
       var t = (Array.isArray(m.controles) ? m.controles : []).filter(function (c) { return c && c.p === p.id; }).slice(-5).reverse(); if (t.length) { z.appendChild(creer('h3', 'Ses derniers contrôles')); var o = creer('ul', undefined, 'officiel'); t.forEach(function (c) { var li = creer('li'); li.appendChild(creer('span', (c.i < 0 ? 'Grand contrôle' : (p.parties[c.i] || {}).nom) + ', le ' + jour(c.t) + (c.c ? ', chronométré' : ''))); li.appendChild(creer('b', c.j + ' sur ' + c.n)); o.appendChild(li); }); z.appendChild(o); }
       a.href = p.source.url; a.target = '_blank'; a.rel = 'noopener'; var r = creer('p', 'Chaque ligne est recopiée du texte officiel : ', 'note'); r.appendChild(a); r.appendChild(document.createTextNode('. Réussir ici ne remplace pas l’avis de l’enseignant.')); z.appendChild(r);
     });
-    var b = creer('a', 'Ouvrir le cahier de l’école', 'bouton'); b.href = '../jeu-programme/'; z.appendChild(b);
+    var b = creer('a', 'Ouvrir le cahier de l’école', 'bouton'); b.href = '../jeu-programme/'; z.appendChild(b); b = creer('a', 'À quoi sert chaque jeu ?', 'bouton'); b.href = '../jeux/programme.html'; b.style.marginLeft = '8px'; z.appendChild(b);
   }
   function reperes(j) {
     var P = window.Programmes; $('rTitre').textContent = 'Repères scolaires pour ' + j.nom; $('rTexte').textContent = 'Comparé aux programmes officiels, avec l’âge de sa fiche : ' + j.age + ' ans.';

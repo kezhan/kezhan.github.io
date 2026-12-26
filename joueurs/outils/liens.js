@@ -1,0 +1,10 @@
+#!/usr/bin/env node
+// node joueurs/outils/liens.js [m1=texte.txt m2=… m3=… f=… s=… h=… e=…] : chaque jeu du site est relié ; ses lignes du cahier existent ; son indice est vraiment dans le jeu ; chaque citation est mot pour mot dans le texte officiel donné.
+'use strict';
+const fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..'); global.window = global; require('../liens.js'); require('../../jeu-programme/programmes/fr-cp-maths.js');
+let n = 0, ko = 0, lues = 0; const ok = (v, t) => { n++; if (!v) { ko++; console.log('✗ ' + t); } }, plat = t => t.replace(/[’ʼ]/g, "'").replace(/\u00ad/g, '').replace(/[\s\u00a0]+/g, ' ').toLowerCase(), T = {}; process.argv.slice(2).forEach(a => { const [k, f] = a.split('='); T[k] = plat(fs.readFileSync(f, 'utf8')); });
+const L = LiensJeux, ids = new Set(); Programmes[0].parties.forEach(p => p.lignes.forEach(l => { ids.add(l[0]); if (l[4]) ok(L.jeux[l[4]], l[0] + ' : ' + l[4] + ' est relié'); }));
+fs.readdirSync(R).filter(d => /^jeu-/.test(d) && fs.existsSync(path.join(R, d, 'index.html'))).forEach(d => ok(L.jeux[d], d + ' n’est pas relié'));
+const lire = d => fs.readdirSync(d, { withFileTypes: true }).map(f => f.isDirectory() ? (/^(outils|lib|modeles|textures)$/.test(f.name) ? '' : lire(path.join(d, f.name))) : /\.(js|html)$/.test(f.name) && f.name !== 'verifier.js' ? fs.readFileSync(path.join(d, f.name), 'utf8') : '').join('\n');
+Object.keys(L.jeux).forEach(j => { const x = L.jeux[j]; ok(x.length === 5 && L.domaines[x[0]] && x[1].length < 90 && !/'/.test(x[1]), j + ' : forme'); x[2].forEach(i => ok(ids.has(i), j + ' : ligne inconnue ' + i)); ok(new Set(x[2]).size === x[2].length, j + ' : ligne en double'); const D = path.join(R, j); ok(fs.existsSync(D), j + ' existe'); if (fs.existsSync(D)) ok(plat(lire(D)).includes(plat(x[4])), j + ' : « ' + x[4] + ' » absent du jeu'); x[3].forEach(q => { ok(L.textes[q[0]], j + ' : texte ' + q[0]); if (T[q[0]]) { lues++; ok(T[q[0]].includes(plat(q[1])), j + ' : introuvable, ' + q[1]); } }); });
+console.log(n + ' contrôles, ' + lues + ' citations relues, ' + ko + ' échec(s).'); process.exit(ko ? 1 : 0);
