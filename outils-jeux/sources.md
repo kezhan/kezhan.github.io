@@ -1816,3 +1816,19 @@ Ticket S1, 27 décembre 2026. Aucune page n'a pu être ouverte : tout a été lu
 | Prise à 230 V, petite pile à 1,5 V, lignes jusqu'à 400 000 V | connu, non relu | |
 
 Nos choix, pas des mesures : des lampes de 10 ou 15 ohms sans changement de résistance, une ligne de 10 ohms pour 100 mégawatts (deux fils, sans triphasé), un aimant ponctuel dans une seule spire.
+
+## « La lumière », dans la carte des idées (S1)
+Ticket S1, 27 décembre 2026. Lu par **extraits de recherche** seulement, aucune page ouverte.
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Lignes year 3 (voir, noir) et year 6 (ligne droite) | confirmé en extrait ; la page officielle n'a pas été relue, et le texte de year 3 sur la lumière a changé en 2015 | [Sage, year 6](https://study.sagepub.com/node/62693) ; [PlanBee](https://planbee.com/pages/ks2-science-curriculum) ; [gov.uk](https://gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study/national-curriculum-in-england-science-programmes-of-study) |
+| Indices : eau 1,333, verre 1,5, diamant 2,42 | confirmé, extrait | [OpenStax 16.2](https://openstax.org/books/physics/pages/16-2-refraction) ; [ASU](https://www.asu.edu/courses/phs208/patternsbb/PiN/rdg/refraction/refraction2.shtml) |
+| Lune 1,28 s ; Soleil 499 s ; Proxima 4,25 années de lumière | confirmé, extrait | [NASA](https://imagine.gsfc.nasa.gov/features/cosmic/nearest_star_info.html) ; [PBS](https://www.pbs.org/seeinginthedark/astronomy-topics/light-as-a-cosmic-time-machine.html) |
+| Sodium : 2,28 à 2,36 eV pour arracher un électron | confirmé, extrait ; le dessin prend 2,3 | [HyperPhysics](https://hyperphysics.gsu.edu/hbase/Tables/photoelec.html) |
+| Le prix Nobel d'Einstein récompense l'effet photoélectrique | confirmé, extrait | [Fermilab](https://ed.fnal.gov/projects/photoe_lab/references.html) |
+| Young, vers 1801 | voir « Le labo de la pomme » | |
+| Ombre, miroir, réfraction, lentille, franges, énergie d'un photon | recalculés : image dans le miroir, chemin le plus rapide de Fermat, matrices de rayons, différence exacte des deux chemins, constantes h, c et e | calcul |
+| Andromède à 2,5 millions d'années de lumière, trois sortes de capteurs de couleur dans l'œil, rouge et vert donnent du jaune | connu, non relu | |
+
+Simplifié : fentes si fines que la tache d'une seule est uniforme ; l'écart des fentes et les vagues sont dessinés très agrandis ; la couleur d'une longueur d'onde est approchée, l'ultraviolet est montré en violet pâle.
