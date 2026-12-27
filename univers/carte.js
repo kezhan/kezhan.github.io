@@ -14,6 +14,7 @@ var UNIVERS = {
     portail: { nom: 'Porte des Mondes', guide: 'passeur' }, atelier: { nom: 'Atelier des Inventions', guide: 'cheffe' }, place: { nom: 'Place des Fêtes', guide: 'marchand' }
   },
   lieux: {
+    'jeu-foire': ['dojo', 'Mille lancers d’un coup ? Parie d’abord, on regarde après !'],
     'jeu-algebre': ['dojo', 'Que cache cette boîte ? La balance le sait. Viens la faire parler !'],
     'jeu-calcul': ['dojo', 'Une Ombre a mélangé tous les calculs. Aide-moi à les remettre en ordre !'], 'jeu-tables': ['dojo', 'Les tables ont perdu leurs étincelles. Viens les rallumer !'],
     'jeu-3d-sentier': ['dojo', 'Ce sentier ne s’ouvre qu’à ceux qui comptent. On y va ?'], 'jeu-fractions': ['dojo', 'Des parts toutes pareilles, voilà le secret. Viens voir !'],

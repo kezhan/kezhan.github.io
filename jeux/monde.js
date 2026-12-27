@@ -3,9 +3,9 @@
  * suites : après ce jeu, un ou deux autres qui prolongent la même idée, avec la phrase dite à l'enfant. Montrées sur l'îlot quand on revient du jeu.
  * jeux : du plus simple à ouvrir au plus riche. Tous les jeux de ile-des-jeux/jeux.js y sont, une fois et une seule (jeux/verifier.js). */
 var MONDE = {
-  lieux: { 'jeu-notions': 'observatoire', 'jeu-programme': 'ecole', 'jeu-carnet-musique': 'kiosque', 'jeu-instruments': 'kiosque', 'jeu-son': 'kiosque', 'jeu-cristaux': 'matiere', 'jeu-sports': 'olympiades' },
+  lieux: { 'jeu-notions': 'observatoire', 'jeu-programme': 'ecole', 'jeu-carnet-musique': 'kiosque', 'jeu-instruments': 'kiosque', 'jeu-son': 'kiosque', 'jeu-foire': 'hasard', 'jeu-cristaux': 'matiere', 'jeu-sports': 'olympiades' },
   ilots: [
-    { id: 'nombres', nom: 'Compter', couleur: '#e8722c', montre: ['horloge', 'monnaie', 'tables', 'calcul', 'fractions'], jeux: ['jeu-calcul', 'jeu-train', 'jeu-monnaie', 'jeu-tables', 'jeu-horloge', 'jeu-fractions', 'jeu-mesures', 'jeu-3d-sentier', 'jeu-hasard', 'jeu-programme', 'jeu-notions'] },
+    { id: 'nombres', nom: 'Compter', couleur: '#e8722c', montre: ['horloge', 'monnaie', 'tables', 'calcul', 'fractions'], jeux: ['jeu-calcul', 'jeu-train', 'jeu-monnaie', 'jeu-tables', 'jeu-horloge', 'jeu-fractions', 'jeu-mesures', 'jeu-3d-sentier', 'jeu-hasard', 'jeu-foire', 'jeu-programme', 'jeu-notions'] },
     { id: 'lettres', nom: 'Lire et écrire', couleur: '#3f78cf', montre: ['lecture', 'ecriture', 'histoires', 'poste', 'grammaire'], jeux: ['jeu-lettres', 'jeu-lecture', 'jeu-ecriture', 'jeu-moulin', 'jeu-orthographe', 'jeu-grammaire', 'jeu-histoires', 'jeu-poste'] },
     { id: 'sciences', nom: 'Sciences', couleur: '#2b8f86', sol: '#6fc0a2', montre: ['observatoire', 'fusee', 'microscope', 'matiere', 'meteo'], jeux: ['jeu-matiere', 'jeu-planetes', 'jeu-corps', 'jeu-lumiere', 'jeu-meteo', 'jeu-3d-corps', 'jeu-microscope', 'jeu-3d-fusee', 'jeu-sante', 'jeu-internet', 'cartes'] },
     { id: 'nature', nom: 'Nature', couleur: '#3d9a4a', sol: '#78c25a', montre: ['foret', 'abeilles', 'ferme', 'potager', 'safari'], jeux: ['jeu-ferme', 'jeu-foret', 'jeu-potager', 'jeu-3d-abeilles', 'jeu-3d-safari', 'jeu-gardiens', 'jeu-3d-ocean', 'jeu-3d-volcan', 'jeu-3d-dinos', 'jeu-cristaux'] },
@@ -50,6 +50,7 @@ var MONDE = {
     'jeu-calcul': [['jeu-3d-sentier', 'Calcule en sautant d’île en île'], ['jeu-tables', 'Apprends les tables']],
     'jeu-3d-sentier': [['jeu-tables', 'Apprends les tables'], ['jeu-monnaie', 'Sers-t’en à l’épicerie']],
     'jeu-mythes': [['jeu-histoire', 'Retrouve ces peuples sur la frise'], ['jeu-3d-egypte', 'Entre dans la pyramide']],
+    'jeu-foire': [['jeu-hasard', 'Joue avec les stands de Pompon'], ['jeu-robot', 'Programme un robot']],
     'jeu-algebre': [['jeu-logique', 'Cherche des énigmes au jardin'], ['jeu-tables', 'Partage plus vite avec les tables']],
     'jeu-tables': [['jeu-fractions', 'Partage une pizza'], ['jeu-notions', 'Vois où mène la multiplication']],
     'jeu-monnaie': [['jeu-calcul', 'Calcule plus vite'], ['jeu-mesures', 'Pèse et mesure']],
