@@ -11,7 +11,6 @@ Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. U
 
 ## Les activités de la vraie vie
 - [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (demandé le 26 décembre, prioritaire)
-- [A6](tickets/A6.md) La culture du karaté et des autres sports
 - [K17](tickets/K17.md) Grand schéma : le son et la musique, de « aigu et grave » jusqu’à la physique
 - [A3](tickets/A3.md) Le carnet du cours de musique
 - [A4](tickets/A4.md) Le labo des cristaux

@@ -961,3 +961,18 @@ Les liens de l’un à l’autre ont leur source dans le fichier. Ici, les vies.
 | Usain Bolt : plus de 12 m par seconde entre 60 et 80 m, record de 2009 | confirmé | [The Conversation](https://theconversation.com/so-how-fast-can-bolt-run-8402) |
 | Action et réaction : Newton, 1687 | connu, non relu | |
 | Centre de gravité à 0,90 m, frottement 0,6, choc moyen 1 + h ÷ d, corps en arc de 1,80 m | choix du modèle ; les résultats sont calculés avec g = 9,8 | calcul |
+
+## « Histoires vraies » (A6, l'esprit du sport)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Barshim et Tamberi, 2,37 m, « deux médailles d'or ? », 1er août 2021 | confirmé | [World Athletics](https://worldathletics.org/news/report/tokyo-olympic-games-men-high-jump-report), [CBC](https://www.cbc.ca/1.6126182) |
+| Iván Fernández Anaya et Abel Mutai, Burlada, décembre 2012, montré par gestes | confirmé | [Fair Play International, d'après El País](https://www.fairplayinternational.org/honesty-of-the-long-distance-runner) |
+| Lawrence Lemieux, 1988 : quitte la course, points de la 2e place rendus, 11e au général | confirmé ; la médaille Pierre de Coubertin est contestée (le CIO dit non) : **non dite** | [Wikipedia](https://en.wikipedia.org/wiki/Lawrence_Lemieux), [Olympedia](https://www.olympedia.org/results/10184) |
+| Klose, Naples-Lazio 3-0, 26 septembre 2012, but refusé, prix de la fédération allemande | confirmé | [Yahoo](https://sports.yahoo.com/blogs/soccer-dirty-tackle/miroslav-klose-scores-hand-admits-ref-goal-disallowed-210044470--sow.html), [Deccan Herald](https://www.deccanherald.com/sports/fair-play-prize-klose-2366973) |
+| Derek et Jim Redmond, 1992, noté « n'a pas terminé » | confirmé | [NPR](https://www.npr.org/2022/10/04/1126776697/jim-redmond-derek-olympics-sprinter-father-dies) |
+| Hamblin et D'Agostino, Rio 2016, prix du franc jeu | confirmé | [World Athletics](https://worldathletics.org/news/news/ioc-fair-play-hamblin-dagostino) |
+| Nishida et Oe, 1936, médailles coupées et réunies | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Shuhei_Nishida), [Olympedia](https://www.olympedia.org/athletes/72558) |
+| Sara Tucholsky portée par Holtman et Wallace, 26 avril 2008 | confirmé | [GNAC](https://www.gnacsports.com/news/archives/2017-18/10721/the-sara-tucholsky-home-run-10-years-later/) |
+| Éric Moussambani, Sydney 2000, 1 min 52 s, record de son pays, jamais vu un bassin de 50 m, la foule | confirmé | [Olympedia](https://www.olympedia.org/athletes/93469), [Swimming World](https://www.swimmingworldmagazine.com/news/news/the-emergence-of-eric-the-eel-as-a-folk-hero-of-sorts-video-included/) |
+| Luz Long et Jesse Owens, 1936 | écarté : le conseil de Long est discuté par les historiens | [Wikipedia](https://en.wikipedia.org/wiki/Luz_Long) |
