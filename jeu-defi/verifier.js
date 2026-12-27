@@ -22,7 +22,7 @@ L.forEach(d => {
   const v = d.v; ok([v.x !== undefined, !!v.lune, !!v.c].filter(Boolean).length === 1, x + ' : une seule chose à vérifier');
   if (v.c) ok(/\?$|…$|!$/.test(v.q) && v.c.length === 3 && new Set(v.c).size === 3 && v.ok >= 0 && v.ok <= 2 && v.c.every(c => c.length <= 48), x + ' : devinette');
   if (v.x !== undefined) { ok(v.min <= v.x && v.x <= v.max && v.min >= 0, x + ' : mesure'); for (let k = v.min; k <= v.max; k++) phrase(v.dire(k), x + ' mesure ' + k, 180); if (v.min <= 1) ok(!/\b1 (secondes|sortes|grains|mètres|kilomètres)/.test(v.dire(1)), x + ' : un, au singulier : ' + v.dire(1)); }
-  ok(fs.existsSync(path.join(R, d.cr[0], 'index.html')) && d.cr[1].length >= 8 && d.cr[1].length <= 42, x + ' : la page qui creuse, ' + d.cr); if (d.cr[2]) ok(new RegExp("\\bid?: '" + d.cr[2] + "'").test({ 'jeu-son': son, 'jeu-experiences': lu('jeu-experiences/donnees.js') }[d.cr[0]] || ''), x + ' : la partie ' + d.cr[2] + ' de ' + d.cr[0]);
+  ok(fs.existsSync(path.join(R, d.cr[0], 'index.html')) && d.cr[1].length >= 8 && d.cr[1].length <= 42, x + ' : la page qui creuse, ' + d.cr); if (d.cr[2]) ok(new RegExp("\\bid?: '" + d.cr[2] + "'").test({ 'jeu-son': son, 'jeu-experiences': lu('jeu-experiences/donnees.js'), 'jeu-notes': lu('jeu-notes/recettes.js') }[d.cr[0]] || ''), x + ' : la partie ' + d.cr[2] + ' de ' + d.cr[0]);
   ok(sources.includes('`' + x + '`'), x + ' : pas de source'); const im = I.scene(x); ok(im.length > 600 && !/NaN|undefined| id=|<script/.test(im), x + ' : image');
   if (d.quand) ok(d.quand.length === 2 && d.quand.every(q => /^\d\d-\d\d$/.test(q)), x + ' : dates');
 });

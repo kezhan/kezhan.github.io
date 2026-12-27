@@ -20,7 +20,7 @@
       'jeu-metro': 'Le métro des explorateurs', 'jeu-ponts': 'Les bâtisseurs de ponts', 'jeu-echecs': 'Le royaume des échecs', 'jeu-ludotheque': 'La ludothèque', 'jeu-3d-chantier': 'Le grand chantier en 3D',
       'jeu-robot': 'Le robot explorateur', 'jeu-engrenages': 'L’atelier des engrenages', 'jeu-circuits': 'L’atelier des guirlandes', 'jeu-internet': 'L’internet malin', 'jeu-aeroport': 'L’aéroport des petits pilotes',
       'jeu-lecture': 'La fabrique des syllabes', 'jeu-moulin': 'Le moulin à mots', 'jeu-lettres': 'L’école des lettres', 'jeu-ecriture': 'Mon cahier d’écriture', 'jeu-orthographe': 'La chasse aux mots',
-      'jeu-grammaire': 'Le cirque des mots', 'jeu-histoires': 'La fabrique d’histoires', 'jeu-poste': 'La poste des petits facteurs', 'jeu-riviere': 'La rivière des histoires', 'jeu-matiere': 'Le labo des petits savants', 'jeu-experiences': 'Le labo à la maison', 'jeu-cristaux': 'Le labo des cristaux', 'jeu-meteo': 'La station météo',
+      'jeu-grammaire': 'Le cirque des mots', 'jeu-histoires': 'La fabrique d’histoires', 'jeu-poste': 'La poste des petits facteurs', 'jeu-riviere': 'La rivière des histoires', 'jeu-origines': 'La malle aux petites histoires', 'jeu-matiere': 'Le labo des petits savants', 'jeu-experiences': 'Le labo à la maison', 'jeu-cristaux': 'Le labo des cristaux', 'jeu-meteo': 'La station météo',
       'jeu-pomme': 'Le labo de la pomme', 'jeu-terre': 'Le labo de la Terre', 'jeu-lumiere': 'Le phare et les ombres', 'jeu-planetes': 'Mission planètes', 'jeu-3d-fusee': 'Mission fusée', 'jeu-potager': 'Le potager des saisons', 'jeu-foret': 'Les détectives de la forêt',
       'jeu-ferme': 'La ferme des quatre saisons', 'jeu-3d-abeilles': 'La ruche en 3D', 'jeu-3d-safari': 'Le grand safari', 'jeu-3d-ocean': 'La grande plongée', 'jeu-3d-dinos': 'Le musée des dinosaures',
       'jeu-3d-volcan': 'Le volcan et le cœur de la Terre', 'jeu-microscope': 'Le microscope magique', 'jeu-corps': 'Mon corps, quelle machine !', 'jeu-3d-corps': 'Le voyage dans le corps', 'jeu-gardiens': 'Les gardiens de la planète',
@@ -29,7 +29,7 @@
       'jeu-espagnol': '¡Hola! La fiesta des mots', 'jeu-chinois': 'Le pinceau du panda', 'jeu-solfege': 'Les oiseaux sur le fil', 'jeu-rythmes': 'Le carnaval des rythmes', 'jeu-melodies': 'La boîte à mélodies',
       'jeu-orchestre': 'L’orchestre des lutins', 'jeu-couleurs': 'Le labo des couleurs', 'jeu-artistes': 'L’atelier des artistes', 'jeu-regards': 'L’atelier des mille regards', 'jeu-dessin': 'J’apprends à dessiner', 'jeu-studio': 'Le studio de dessin animé',
       'jeu-emotions': 'Le pays des émotions', 'jeu-sante': 'Les petits docteurs', 'jeu-maison': 'La maison des grands', 'jeu-route': 'Le chemin de l’école', 'jeu-pompiers': 'La caserne des pompiers',
-      'jeu-defi': 'Un défi chaque jour', 'jeu-atelier-robot': 'L’atelier du robot', 'jeu-vivant': 'Le labo du vivant', 'jeu-chimie': 'Le labo de la matière', 'jeu-algebre': 'La balance mystère', 'jeu-olympiades': 'Les olympiades des animaux', 'jeu-karate': 'Le dojo de karaté', 'jeu-sports': 'Le tour du monde des sports', 'jeu-danse': 'Le studio de danse', 'jeu-spectacle': 'Le carnet de spectacles', 'jeu-carnet-musique': 'Le carnet de musique', 'jeu-instruments': 'Le kiosque des instruments', 'jeu-son': 'Le labo des sons', 'jeu-foire': 'La foire aux mille lancers', 'jeu-gazette': 'La gazette des chiffres', 'jeu-enquetes': 'Le bureau des enquêtes', 'jeu-philo': 'Le carrefour des questions', 'jeu-flocons': 'La fabrique de flocons', 'jeu-marche-noel': 'Le marché de Noël', 'jeu-tournee-traineau': 'La tournée du traîneau'
+      'jeu-defi': 'Un défi chaque jour', 'jeu-atelier-robot': 'L’atelier du robot', 'jeu-vivant': 'Le labo du vivant', 'jeu-chimie': 'Le labo de la matière', 'jeu-algebre': 'La balance mystère', 'jeu-olympiades': 'Les olympiades des animaux', 'jeu-karate': 'Le dojo de karaté', 'jeu-sports': 'Le tour du monde des sports', 'jeu-danse': 'Le studio de danse', 'jeu-spectacle': 'Le carnet de spectacles', 'jeu-carnet-musique': 'Le carnet de musique', 'jeu-instruments': 'Le kiosque des instruments', 'jeu-son': 'Le labo des sons', 'jeu-notes': 'La note en vrai', 'jeu-foire': 'La foire aux mille lancers', 'jeu-gazette': 'La gazette des chiffres', 'jeu-enquetes': 'Le bureau des enquêtes', 'jeu-philo': 'Le carrefour des questions', 'jeu-flocons': 'La fabrique de flocons', 'jeu-marche-noel': 'Le marché de Noël', 'jeu-tournee-traineau': 'La tournée du traîneau'
     },
     jeux: {
       'jeu-programme': [0, 'Les lignes de maths, de la grande section au CE2, et de français, CP et CE1.', [], [], 'Le cahier'],
@@ -77,6 +77,7 @@
       'jeu-orthographe': [3, 'Lettres muettes, o ou eau, et ou est.', [], [['f', 'Écrire des mots dictés avec des lettres muettes apprises']], 'muette'],
       'jeu-grammaire': [3, 'Accorder, conjuguer, trouver le verbe.', [], [['f', 'Réaliser des accords en genre et en nombre dans le groupe nominal (article, nom, adjectif)']], 'pluriel'],
       'jeu-histoires': [3, 'Comprendre une histoire, la remettre en ordre, en inventer une.', [], [['f', 'Il construit la chronologie et identifie les lieux évoqués dans un récit.'], ['f', 'Il écoute une histoire et est capable d’en inventer la fin.']], 'ordre'],
+      'jeu-origines': [3, 'D’où viennent les mots et les choses de tous les jours. Au-delà du programme.', [], [], 'histoire'],
       'jeu-riviere': [0, 'Une même scène, quatorze façons de l’écrire, puis sa page. Au-delà du programme.', [], [], 'page'],
       'jeu-poste': [3, 'Trier le courrier et écrire une vraie lettre.', [], [['f', 'Lire et comprendre en autonomie un texte narratif, informatif ou prescriptif d’une dizaine de lignes.']], 'adresse'],
 
@@ -130,6 +131,7 @@
       'jeu-carnet-musique': [8, 'Préparer son cours de musique, cinq minutes par jour. Au-delà du programme.', [], [], 'métronome'],
       'jeu-instruments': [5, 'Jouer de cinq instruments avec les vrais doigtés. Au-delà du programme.', [], [], 'instrument'],
       'jeu-son': [5, 'Voir et écouter le son : aigu, grave, fort, doux, les gammes. Au-delà du programme.', [], [], 'fréquence'],
+      'jeu-notes': [5, 'Mesurer une note et la fabriquer pour de vrai. Au-delà du programme.', [], [], 'fréquence'],
       'jeu-couleurs': [8, 'Mélanger la peinture, puis la lumière.', [], [], 'mélange'],
       'jeu-musee': [8, 'Découvrir soixante œuvres du monde entier, et qui a inspiré qui. Au-delà du programme.', [], [], 'œuvre'],
       'jeu-regards': [8, 'Montrer une même pomme de douze façons, changer un même air. Au-delà du programme.', [], [], 'regard'],
