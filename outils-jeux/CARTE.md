@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 95 jeux sur 11 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 96 jeux sur 11 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -65,6 +65,7 @@
 - `jeu-spectacle` (Vivre et grandir) Connaître une œuvre, dire et défendre son avis. Au-delà du programme.
 - `jeu-carnet-musique` (Musique et arts) Préparer son cours de musique, cinq minutes par jour. Au-delà du programme.
 - `jeu-instruments` (Techniques et numérique) Jouer du xylophone, de la batterie, de la flûte à bec, du ukulélé et de la guitare, avec les vrais doigtés. Au-delà du programme.
+- `jeu-son` (Techniques et numérique) Toucher, écouter et voir le son : la fréquence, le timbre, l’octave, les gammes, les voix. Au-delà du programme.
 
 ## Réfléchir
 
@@ -137,7 +138,7 @@
 - **relier** `jeu-langues`, `jeu-anglais`, `jeu-allemand`, `jeu-espagnol`, `jeu-chinois`, `ile-aux-mots` : L’école des langues est le cours, suivi dans l’ordre ; l’Île aux Mots, la cour de récréation pour réviser ; les jeux par langue, le voyage. Chacun mène à un autre.
 - **garder** `jeu-lecture`, `jeu-moulin`, `jeu-orthographe`, `jeu-grammaire` : Lire les syllabes, entendre les sons, écrire les mots, construire la phrase : quatre étapes qui se suivent.
 - **garder** `jeu-calcul`, `jeu-3d-sentier`, `jeu-train`, `jeu-tables` : Astuces de calcul, entraînement au bon niveau, sens de la multiplication, tables par cœur.
-- **relier** `jeu-solfege`, `jeu-melodies`, `jeu-rythmes`, `jeu-orchestre`, `partitions`, `jeu-carnet-musique`, `jeu-instruments` : Lire les notes, entendre les hauteurs, tenir le rythme, diriger, jouer au piano, au xylophone, à la batterie, à la flûte, au ukulélé et à la guitare, et le carnet pour préparer son cours : un seul chemin de musique (ticket K17).
+- **relier** `jeu-solfege`, `jeu-melodies`, `jeu-rythmes`, `jeu-orchestre`, `partitions`, `jeu-carnet-musique`, `jeu-instruments`, `jeu-son` : Lire les notes, entendre les hauteurs, tenir le rythme, diriger, jouer au piano, au xylophone, à la batterie, à la flûte, au ukulélé et à la guitare, le carnet pour préparer son cours, et le labo pour comprendre le son : un seul chemin de musique (ticket K17).
 - **garder** `jeu-3d-globe`, `jeu-tour-du-monde`, `jeu-france` : La Terre, les pays et leurs fêtes, la France.
 - **garder** `jeu-calendrier`, `jeu-horloge`, `jeu-meteo` : Les jours et les saisons, l’heure, le temps qu’il fait.
 - **relier** `jeu-matiere`, `jeu-cristaux`, `jeu-flocons` : Fondre, geler et mélanger ; puis voir les particules se ranger en cristal ; et découper un flocon à six branches.

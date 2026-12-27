@@ -35,7 +35,7 @@
     var i, m = ''; for (i = 0; i <= 6; i++) m += 'M' + (66 + i * 14) + ' 107V' + (i % 2 ? 111 : 114);
     var fan = [-30, -18, 18, 30].map(function (a) { return t(D.lame(cm, a * Math.min(1, cm / 9)), 9, '#ffc445', ' opacity=".2"'); }).join('');
     return p('M-500 118H150V900H-500Z', '#9a5220') + r(-500, 116, 654, 20, 6, 'url(#sBois)', S) + t('M10 126H60M84 128H128', 2, '#a75d25') + p('M-98 136V900M22 136V900M118 136V900', 'none', ' stroke="#6d3512" stroke-width="3" opacity=".5"')
-      + '<g class="fan">' + fan + '</g>' + D.g('regle', 'La règle', t(D.lame(cm, 0), 44, 'transparent') + t(D.lame(cm, 0), 17, E, ' class="lame"') + t(D.lame(cm, 0), 11, '#ffd75e', ' class="lame"')) + t(m, 2, '#8a5a10')
+      + '<g class="fan">' + fan + '</g>' + D.g('regle', 'La règle', r(60, 84, 90 + cm * D.PX, 56, 0, 'transparent') + t(D.lame(cm, 0), 17, E, ' class="lame"') + t(D.lame(cm, 0), 11, '#ffd75e', ' class="lame"')) + t(m, 2, '#8a5a10')
       + p('M112 78H140V104H112Z', 'url(#sRouge)', S) + r(120, 56, 12, 26, 4, 'url(#sAcier)', S) + t('M112 58H140', 6) + p('M108 100H146V110H108Z', '#dd4c2c', S)
       + t('M150 176H' + (150 + cm * D.PX) + 'M150 170V182M' + (150 + cm * D.PX) + ' 170V182', 3, '#6243b4') + x(Math.max(196, 150 + cm * D.PX / 2), 202, 19, Math.round(cm * 10) / 10 + ' cm', ' fill="#43298a"');
   };
@@ -46,7 +46,7 @@
     var l = o.gros ? 7 : 3.4, x0 = o.doigt ? 182 : 66;
     return p('M26 62Q18 60 18 72V166Q18 180 32 180H328Q342 180 342 166V72Q342 60 334 62Q180 78 26 62Z', 'url(#sBois)', S) + p('M30 72Q180 88 330 72', 'none', ' stroke="#ffd9a0" stroke-width="3" opacity=".7"') + e(206, 142, 40, 24, '#5a2c12', S) + e(206, 142, 31, 17, '#3c1a0a')
       + r(60, 92, 9, 36, 3, '#874519', S) + r(294, 92, 9, 36, 3, '#874519', S) + (o.doigt ? t('M66 102H182', l + 1, E) + t('M66 102H182', l - 1, '#d9e2ef') : '')
-      + D.g('corde', 'La corde', r(66, 78, 232, 48, 4, 'transparent') + t(D.ONDE(x0, 298, 102, 0, 1), l + 2.6, E, ' class="fil"') + t(D.ONDE(x0, 298, 102, 0, 1), l, o.gros ? '#f1b04a' : '#e9f0fa', ' class="fil"')) + t('M66 102H40M298 102H318', l + 1, E)
+      + D.g('corde', 'La corde', r(66, 70, 232, 66, 4, 'transparent') + t(D.ONDE(x0, 298, 102, 0, 1), l + 2.6, E, ' class="fil"') + t(D.ONDE(x0, 298, 102, 0, 1), l, o.gros ? '#f1b04a' : '#e9f0fa', ' class="fil"')) + t('M66 102H40M298 102H318', l + 1, E)
       + '<g transform="translate(38 102) rotate(' + o.crans * 24 + ')">' + c(0, 0, 15, 'url(#sOr)', S) + r(-22, -5, 44, 10, 5, 'url(#sOr)', S) + '</g>' + c(320, 102, 8, 'url(#sAcier)', S)
       + (o.doigt ? '<g transform="translate(182 100)">' + p('M-10 2Q-12-10-10-56H12Q14-8 10 2Q0 8-10 2Z', '#f3c6a0', S) + p('M-5-2Q0-10 6-2Q6 3 0 4Q-5 3-5-2Z', '#ffe6d4', ' stroke="' + E + '" stroke-width="2"') + p('M-16-54H18V-74H-16Z', '#4aa3ff', S) + '</g>' : '');
   };
@@ -55,7 +55,7 @@
   // l : [{ id, c couleur, su onde déjà entendue (nombre de bosses), rang }] ; choisie : celle qu'on vient d'écouter
   D.boites = function (l, choisie) {
     var n = l.length, w = 340 / n, k = Math.min(1, w / 92); return D.table(176) + r(-500, 174, 1360, 7, 3, '#ffd9a0') + l.map(function (b, i) {
-      var X = 10 + w * (i + 0.5), h = b.rang ? 0 : 1; return D.g('b' + b.id, 'Boîte ' + (i + 1), '<g transform="translate(' + X + ' 176) scale(' + k + ')" class="boite">' + (choisie === b.id ? c(0, -52, 74, 'url(#sHalo)') : '') + r(-44, -112, 88, 112, 0, 'transparent') + r(-38, -62, 76, 62, 8, b.c, S) + r(-7, -62, 14, 62, 0, '#fff', ' opacity=".55"') + r(-32, -48, 64, 34, 8, '#173b47', S)
+      var X = 10 + w * (i + 0.5), h = b.rang ? 0 : 1; return D.g('b' + b.id, 'Boîte ' + (i + 1), '<g transform="translate(' + X + ' 176) scale(' + k + ')" class="boite">' + (choisie === b.id ? c(0, -52, 58, 'url(#sHalo)') : '') + r(-44, -112, 88, 112, 0, 'transparent') + r(-38, -62, 76, 62, 8, b.c, S) + r(-7, -62, 14, 62, 0, '#fff', ' opacity=".55"') + r(-32, -48, 64, 34, 8, '#173b47', S)
         + (b.su ? t(D.ONDE(-27, 27, -31, 10, b.su), 3, '#8effd8') : x(0, -22, 24, '?', ' fill="#8effd8"')) + '<g class="couvercle" transform="' + (choisie === b.id ? 'translate(0 -12) rotate(-9)' : '') + '">' + r(-43, -76, 86, 18, 6, b.c, S) + p('M0-76Q-26-104-28-84Q-24-74 0-76Q26-104 28-84Q24-74 0-76Z', '#fff', S) + '</g>' + (b.rang ? c(30, -84, 16, '#ffc445', S) + x(30, -77, 20, b.rang) : '') + '</g>', h ? '' : ' class="rangee"'); }).join('');
   };
 

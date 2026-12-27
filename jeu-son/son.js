@@ -2,7 +2,7 @@
  * Aucun son ne dure sans fin : un son tenu s'éteint seul deux secondes après le dernier geste. */
 window.Son = (function () {
   'use strict';
-  var P = window.Physique, S = { muet: false, NIVEAU: 0.26 }, ctx = null, sortie = null, voix = null, vifs = [], tenu = null, fin = 0, attente = 0, maintenant = function () { return performance.now(); };
+  var P = window.Physique, S = { muet: false, NIVEAU: 0.2 }, ctx = null, sortie = null, voix = null, vifs = [], tenu = null, fin = 0, attente = 0, maintenant = function () { return performance.now(); };
   /* ---------- la voix ---------- */
   function choisir() { try { var l = speechSynthesis.getVoices().filter(function (v) { return /^fr/i.test(v.lang); }); voix = l.filter(function (v) { return /fr[-_]FR/i.test(v.lang); })[0] || l[0] || null; } catch (e) { /* sans voix */ } }
   choisir(); try { speechSynthesis.addEventListener('voiceschanged', choisir); } catch (e) { /* vieux navigateur */ }
