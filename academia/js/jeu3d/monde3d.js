@@ -5,7 +5,7 @@
    2. Une pièce connue du décor devient son modèle (decor3d.js) ; un personnage ou une créature, le sien (humains3d.js,
       creatures3d.js) ; tout le reste (étoiles, flèches, cadenas, lettres) reste un dessin debout, face à nous.
    3. Toute l'équipe suit le héros, en file : le compagnon choisi d'abord, les autres derrière lui, sur ses pas.
-   4. Un doigt qui touche marche ou parle, comme en 2D (Monde.toucher reçoit le même point) ; un doigt qui reste posé, le héros le suit ; deux doigts tournent la vue ; des flèches en bas à gauche ;
+   4. Un doigt qui touche marche ou parle, comme en 2D (Monde.toucher reçoit le même point) ; un doigt qui reste posé, le héros le suit ; deux doigts tournent la vue ; des flèches en bas à gauche, au doigt seulement ;
       deux doigts ou la molette rapprochent.
    Mesures : 1 unité = une case ; x de la carte vers la droite, z de la carte vers le bas (vers nous). */
 import {THREE, calme3D, matiere, teinter} from "./commun3d.js";
@@ -343,6 +343,9 @@ function finSuivi(d){ M.scene.tenu = false; M.scene.doigtSur = null; if (Math.hy
 
 /* ---------- les flèches, en bas à gauche : on pose le doigt dessus, on le fait tourner, le héros marche ---------- */
 let pave = null; window.PAVE_DIR = null;
+// drawn for a finger only: with a mouse, one clicks where to go, and the keyboard has its own arrows; what was used last decides
+let auDoigt = !(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches);
+for (const n of ["pointerdown", "pointermove"]) addEventListener(n, e => { if (e.isTrusted || n === "pointerdown") { if (e.pointerType === "mouse") { if (!pave || pave.doigt == null) auDoigt = false; } else if (e.pointerType === "touch") auDoigt = true; } }, {capture: true, passive: true});
 function faireBouton(){
   pave = document.createElement("div"); pave.id = "pave3d"; pave.hidden = true; pave.setAttribute("role", "group"); pave.setAttribute("aria-label", "Flèches pour marcher");
   pave.innerHTML = [["haut", 0], ["droite", 90], ["bas", 180], ["gauche", 270]].map(([n, a]) => `<i class="${n}"><svg viewBox="0 0 40 40" style="transform:rotate(${a}deg)" aria-hidden="true"><path d="M20 8 33 26a2.500 2.500 0 0 1-2 4H9a2.500 2.500 0 0 1-2-4z"/></svg></i>`).join("");
@@ -353,14 +356,15 @@ function faireBouton(){
   };
   const montrer3 = k => { const a = k === null ? 0 : k * Math.PI / 4, dx = k === null ? 0 : Math.round(Math.cos(a)), dy = k === null ? 0 : Math.round(Math.sin(a)); for (const [n, o] of [["haut", dy < 0], ["bas", dy > 0], ["gauche", dx < 0], ["droite", dx > 0]]) pave.querySelector("." + n).classList.toggle("tient", o); pave.angle = k === null ? null : a; };
   const lacher = () => { pave.angle = null; pave.style.bottom = ""; window.PAVE_DIR = null; pave.querySelectorAll(".tient").forEach(i => i.classList.remove("tient")); };
-  pave.addEventListener("pointerdown", e => { e.preventDefault(); try { pave.setPointerCapture(e.pointerId); } catch (_) { /* déjà levé */ } pave.doigt = e.pointerId; pave.style.bottom = getComputedStyle(pave).bottom;      /* elle ne bouge plus sous le doigt */ if (M) M.scene.tenu = false; lire(e); });
+  pave.addEventListener("pointerdown", e => { e.preventDefault(); try { pave.setPointerCapture(e.pointerId); } catch (_) { /* déjà levé */ } pave.doigt = e.pointerId; pave.images = 0; pave.fin = null; pave.style.bottom = getComputedStyle(pave).bottom;      /* elle ne bouge plus sous le doigt */ if (M) M.scene.tenu = false; lire(e); });
   pave.addEventListener("pointermove", e => { if (pave.doigt === e.pointerId) lire(e); });
-  for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) pave.addEventListener(n, e => { if (pave.doigt === e.pointerId) { pave.doigt = null; lacher(); } });
+  for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) pave.addEventListener(n, e => { if (pave.doigt === e.pointerId) { pave.doigt = null; pave.fin = lacher; } });
   pave.addEventListener("contextmenu", e => e.preventDefault());
   document.getElementById("jeu").append(pave); return pave;
 }
 function fleches(actif){
-  const p = pave || faireBouton(), cache = !actif || typeof dialogueOuvert === "function" && dialogueOuvert(); if (p.hidden !== cache) { p.hidden = cache; if (cache) { p.angle = null; window.PAVE_DIR = null; } }
+  const p = pave || faireBouton(), cache = !actif || !auDoigt || typeof dialogueOuvert === "function" && dialogueOuvert(); if (p.hidden !== cache) { p.hidden = cache; if (cache) { p.angle = null; window.PAVE_DIR = null; } }
+  if (p.fin && (cache || p.angle == null || ++p.images > 4)) { p.fin(); p.fin = null; }      // a quick tap is still one step: it lasts a few images
   if (p.angle == null || cache) { window.PAVE_DIR = null; return; }
   const a = p.angle - (M ? M.salle ? M.lacet * .35 : M.lacet : 0), k = Math.round(a / (Math.PI / 4)) * Math.PI / 4; window.PAVE_DIR = [Math.round(Math.cos(k)), Math.round(Math.sin(k))];
 }
@@ -374,7 +378,7 @@ function marquerBut(t){
 // la première fois, le jeu dit comment marcher
 function expliquer(){
   try { if (localStorage.getItem("academia.marche3d")) return; localStorage.setItem("academia.marche3d", "1"); } catch (e) { return; }
-  const t = "Pose ton doigt : ton héros te suit ! Tu peux aussi toucher les flèches."; if (typeof toast === "function") toast(t, 6000); if (typeof apresRedit === "function") apresRedit(() => dire(t));
+  const t = auDoigt ? "Pose ton doigt : ton héros te suit ! Tu peux aussi toucher les flèches." : "Clique où tu veux aller : ton héros y court ! Les flèches du clavier marchent aussi."; if (typeof toast === "function") toast(t, 6000); if (typeof apresRedit === "function") apresRedit(() => dire(t));
 }
 
 /* ---------- the loop: only while the village is on screen ---------- */
