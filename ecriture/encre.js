@@ -7,7 +7,7 @@
   'use strict';
   // angle : la plume large garde toujours la même inclinaison, c'est elle qui fait les pleins et les déliés
   var PLUMES = {
-    feutre: { gros: 1.0 }, plume: { gros: 0.85 }, large: { gros: 2.5, angle: -40 }, pinceau: { gros: 2.7 }
+    feutre: { gros: 1.0 }, plume: { gros: 0.85 }, pointue: { gros: 0.95 }, large: { gros: 2.5, angle: -40 }, pinceau: { gros: 2.7 }
   };
   function epaisseur(plume, av, dx, dy, d, dt, pression, long) {
     var e, v = d / Math.max(1, dt);
@@ -16,6 +16,7 @@
       e = pression > 0 ? 0.3 + 1.25 * pression : 1.12 - Math.min(0.72, v * 0.42);      // le pinceau s'écrase quand la main ralentit, s'affine quand elle file
       return av + (e * Math.min(1, 0.45 + long / 26) - av) * 0.3;
     }
+    if (plume === 'pointue') { e = pression > 0 ? 0.25 + 1.7 * pression : 0.95 + 0.8 * dy / d; return av + (Math.max(0.24, e) - av) * 0.28; }      // le bec s'ouvre en descendant, se ferme en montant
     if (pression > 0) e = 0.5 + 1.0 * pression;
     else if (plume === 'plume') e = 0.95 + 0.42 * dy / d - Math.min(0.16, v * 0.08);     // un plein en descendant, un délié en montant
     else e = 1.12 - Math.min(0.34, v * 0.16);
@@ -41,7 +42,7 @@
   function fin(ctx, plume, s, x, y, gros) {      // le crayon se lève : on finit le trait jusqu'au dernier point ; le pinceau finit en pointe
     var P = PLUMES[plume] || PLUMES.feutre, l = gros * P.gros, i, n = 8;
     if (plume === 'large') return;
-    if (plume === 'pinceau') { ctx.beginPath(); for (i = 1; i <= n; i++) { var f = i / n, r = l * s.e * (1 - 0.75 * f) / 2, px = s.mx + (x - s.mx) * f * 1.6, py = s.my + (y - s.my) * f * 1.6; ctx.moveTo(px + r, py); ctx.arc(px, py, r, 0, 6.2832); } ctx.fill(); return; }
+    if (plume === 'pinceau') { ctx.beginPath(); n = Math.max(6, Math.ceil(Math.hypot(x - s.mx, y - s.my) * 1.3 / Math.max(1, l * s.e * 0.09))); for (i = 1; i <= n; i++) { var f = i / n, r = l * s.e * (1 - 0.8 * f) / 2, px = s.mx + (x - s.mx) * f * 1.3, py = s.my + (y - s.my) * f * 1.3; ctx.moveTo(px + r, py); ctx.arc(px, py, r, 0, 6.2832); } ctx.fill(); return; }
     ctx.lineCap = 'round'; ctx.lineWidth = l * s.e; ctx.beginPath(); ctx.moveTo(s.mx, s.my); ctx.lineTo(x, y); ctx.stroke();
   }
   function trait(ctx, t, o) {

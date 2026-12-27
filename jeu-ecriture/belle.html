@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon cahier de belle écriture</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Écrire à la main en français, en allemand, en luxembourgeois, en anglais, en espagnol et en chinois : des mots, des phrases, la plume large, le pinceau, une lettrine, l’histoire de quelques lettres. L’enfant garde ses plus belles pages.">
+<meta name="theme-color" content="#f2c75c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="belle.css">
+</head>
+<body data-ecran="ecris">
+<header id="regle">
+  <a id="retour" class="rond" href="index.html" aria-label="Retour au cahier d’écriture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7" fill="none"/></svg><span>Cahier</span></a>
+  <h1 id="consigne"><b>Belle écriture</b></h1>
+  <button type="button" id="reecouter" class="rond" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z" style="fill:none;stroke-width:2.2"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" style="fill:none;stroke-width:2.8"/></svg></button>
+  <button type="button" id="son" class="rond" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none"/><path class="croix" d="M16 9l6 6M22 9l-6 6" fill="none"/></svg></button>
+</header>
+<nav id="onglets" aria-label="Les parties du cahier">
+  <button type="button" data-o="ecris"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg><span>J’écris</span></button>
+  <button type="button" data-o="plumes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21l-5-9 3-9h4l3 9zM12 21v-8M10 11.500a2 1.600 0 1 0 4 0a2 1.600 0 1 0-4 0"/></svg><span>Calligraphie</span></button>
+  <button type="button" data-o="histoires"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2c2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/></svg><span>Histoires de lettres</span></button>
+  <button type="button" data-o="pages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.400 5 5.600.700-4 3.900 1 5.400-5-2.700-5 2.700 1-5.400-4-3.900 5.600-.700z"/></svg><span>Mes belles pages</span></button>
+</nav>
+<main>
+  <section id="ecris"><div id="langues" role="group" aria-label="La langue"></div><p id="sansVoix" hidden></p><div id="feuilles"></div></section>
+  <section id="plumes" hidden><div id="listePlumes"></div>
+    <div class="feuille" id="lettrine"><h2>Ma lettrine</h2><p class="geste" id="lettrineDit"></p><div id="alphabet" role="group" aria-label="Ma lettre"></div><div id="cadres" class="rangee"></div></div></section>
+  <section id="histoires" hidden></section>
+  <section id="pages" hidden><p id="bilan"></p><div id="mur"></div></section>
+</main>
+<div id="vue" role="dialog" aria-modal="true" aria-labelledby="vueTitre" hidden><div class="cadre"><h2 id="vueTitre"></h2><div id="vueToiles"></div>
+  <div class="boutons"><button type="button" id="revoir" class="gros">Revoir ma main écrire</button><button type="button" id="refaire" class="gros clair">L’écrire encore</button><button type="button" id="oter" class="gros clair">Enlever</button><button type="button" id="fermer" class="gros clair">Fermer</button></div></div></div>
+<script src="../ecriture/ecriture.js"></script>
+<script src="../jeu-orthographe/images.js"></script>
+<script src="../jeu-anglais/mots.js"></script>
+<script src="belle-donnees.js"></script>
+<script src="belle.js"></script>
+</body>
+</html>
