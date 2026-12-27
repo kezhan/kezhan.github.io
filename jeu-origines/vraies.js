@@ -4,7 +4,9 @@
   var V = {
     septembre: { quoi: "Un vrai calendrier romain, d’avant Jules César, à Rome", par: "Fabrizio Garrisi", lic: "CC0", page: "https://commons.wikimedia.org/wiki/File:Fasti_annales,_calendario_numano,_pannello_maggiore_dei_Fasti_Antiates,_84-55_a.C._Palazzo_Massimo_alle_Terme_-FG1.jpg", t: [960, 640] },
     soixante: { quoi: "Une tablette de Babylone, avec des nombres écrits par soixante. Les chiffres noirs ont été ajoutés sur la photo", par: "A. Urcia, Yale Peabody Museum, annotée par T. L. Franklin", lic: "CC0", page: "https://commons.wikimedia.org/wiki/File:YBC-7289-OBV-labeled.jpg", t: [960, 643] },
-    fevrier: { quoi: "L’empereur Auguste. Il n’a pas volé de jour à février !", par: "Till Niermann", lic: "domaine public", page: "https://commons.wikimedia.org/wiki/File:Statue-Augustus.jpg", t: [500, 750] }
+    fevrier: { quoi: "L’empereur Auguste. Il n’a pas volé de jour à février !", par: "Till Niermann", lic: "domaine public", page: "https://commons.wikimedia.org/wiki/File:Statue-Augustus.jpg", t: [500, 750] },
+    chocolat: { quoi: "Une femme verse le chocolat de haut, dans un livre du Mexique, vers 1553", par: "auteur inconnu, Codex Tudela", lic: "domaine public", page: "https://commons.wikimedia.org/wiki/File:Mujer_vertiendo_chocolate_-_Codex_Tudela.jpg", t: [458, 750] },
+    ok: { quoi: "Martin Van Buren, « Old Kinderhook »", par: "Mathew Brady et Levin Handy", lic: "domaine public", page: "https://commons.wikimedia.org/wiki/File:Martin_Van_Buren.jpg", t: [500, 676] }
   };
   if (typeof module !== 'undefined') module.exports = V; else racine.Vraies = V;
 })(this);
