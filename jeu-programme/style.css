@@ -26,7 +26,7 @@ svg text { font-family: "Baloo 2", system-ui, sans-serif; }
 #cahier header { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 #classe { color: var(--bleu); } h1 { font-size: clamp(30px, 6vw, 46px); font-weight: 800; line-height: 1.05; } .dit { font-weight: 500; max-width: 34em; }
 .jauge { width: min(420px, 90%); height: 16px; border-radius: 9px; background: #fff; box-shadow: inset 0 0 0 2px var(--bord); overflow: hidden; } .jauge i { display: block; height: 100%; background: var(--or); transition: width .6s; }
-#classes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; } #classes [aria-pressed=true] { background: var(--bleu); color: #fff; box-shadow: 0 4px 0 var(--encre); } #aVenir { margin-top: 26px; text-align: center; font-weight: 500; }
+#aVenir { margin-top: 26px; text-align: center; font-weight: 500; }
 #combien { font-size: 15px; color: var(--doux); }
 #sommaire { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
 #sommaire a { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 14px; border-radius: 14px; background: #fff; color: inherit; text-decoration: none; font-size: 16px; border-bottom: 4px solid var(--c); } #sommaire small { color: var(--doux); font-weight: 500; }
@@ -175,3 +175,17 @@ button.bon { background: #dff5e7 !important; border-color: var(--vert) !importan
 @media (min-aspect-ratio: 5/4) { .recipients { flex-direction: column; align-items: flex-start; width: max-content; max-width: 100%; margin: 0 auto; gap: 8px; } .recipients svg { height: 17vh; width: auto; max-width: 100%; } }
 @media (min-aspect-ratio: 5/4) and (min-height: 521px) { .recipients svg { height: 11vh; } }
 .t-nombre .vue:has(.cote) { min-width: 0; } .cote svg { max-width: 100%; }
+
+/* ---------- le pays et la classe : un drapeau, puis une carte par classe. Le personnage de l'enfant se tient sur la page qui lui va ---------- */
+#choisir { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+#pays { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } #pays button { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 16px 4px 8px; border-radius: 22px; background: #fff; border: 3px solid transparent; box-shadow: var(--ombre); } #pays [aria-pressed=true] { border-color: var(--bleu); }
+#pays i { width: 42px; height: 28px; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 1px rgba(43, 51, 88, .2); } #pays svg { display: block; width: 100%; height: 100%; }
+#classes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; padding-top: 14px; }
+.carte { position: relative; flex: 0 1 132px; min-width: 72px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px 6px; border-radius: 20px; background: #fff; border: 4px solid #fff; box-shadow: 0 5px 0 var(--bord), var(--ombre); transition: transform .15s; }
+.carte > svg { width: 100%; max-width: 104px; height: 62px; } .carte b { font-size: 22px; line-height: 1.1; font-weight: 800; }
+.carte[aria-pressed=true] { background: #fff6df; border-color: var(--or); box-shadow: 0 5px 0 var(--or2), var(--ombre); } .carte:active { transform: translateY(3px); }
+.moi { position: absolute; top: -26px; right: -12px; width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--or), var(--ombre); overflow: hidden; } .moi > * { display: block; width: 100%; height: 100%; }
+#suite { margin: 8px 0 4px; } #suite span { text-wrap: balance; } #suite svg { width: 26px; height: 26px; flex: none; }
+#couvert { margin-top: 26px; text-align: center; font-weight: 500; font-size: 15px; } #couvert > summary { display: flex; align-items: center; justify-content: center; min-height: 44px; cursor: pointer; color: var(--bleu); font-weight: 700; } #couvert h4 { margin: 10px 0 4px; font-size: 18px; } #couvert p { margin: 8px auto; max-width: 40em; } #couvert a { color: var(--bleu); }
+@media (max-width: 420px) { #classes { gap: 8px; } .carte { flex-basis: 100px; padding: 8px 4px 5px; } .carte > svg { height: 54px; } .carte b { font-size: 20px; } .moi { width: 38px; height: 38px; top: -24px; right: -8px; } }
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) { #cahier h1 { font-size: 24px; } #classe { display: none; } #cahier header { gap: 6px; } #choisir { flex-direction: row; justify-content: center; } #classes { width: auto; flex-wrap: nowrap; padding-top: 16px; } #suite { margin: 2px 0; } .carte { flex-basis: 104px; padding: 6px 6px 4px; } .carte > svg { height: 46px; } }

@@ -2,6 +2,7 @@
  * Un identifiant déjà pris au CP désigne la même idée, un an plus loin. max : le plus grand nombre. suite : ce qui n'est pas encore là, dit à l'enfant et au parent. */
 (window.Programmes = window.Programmes || []).push({
   id: 'fr-ce1-maths', pays: 'France', classe: 'CE1', matiere: 'Mathématiques', max: 1000,
+  carte: { dit: 'On va jusqu’à mille, on multiplie, on mesure.', dessin: '<svg viewBox="0 0 80 60" aria-hidden="true"><rect x="8" y="6" width="48" height="48" rx="2" fill="#f59a76" stroke="#a93622" stroke-width="1.500"/><path d="M8 10.8h48M12.8 6v48M8 15.6h48M17.6 6v48M8 20.4h48M22.4 6v48M8 25.2h48M27.2 6v48M8 30.0h48M32.0 6v48M8 34.8h48M36.8 6v48M8 39.6h48M41.6 6v48M8 44.4h48M46.4 6v48M8 49.2h48M51.2 6v48" stroke="#a93622" stroke-width=".7"/><rect x="63" y="6" width="9" height="48" rx="2" fill="#f7c552" stroke="#b8860b" stroke-width="1.500"/><path d="M63 10.8h9M63 15.6h9M63 20.4h9M63 25.2h9M63 30.0h9M63 34.8h9M63 39.6h9M63 44.4h9M63 49.2h9" stroke="#b8860b" stroke-width=".8"/></svg>' },
   source: { titre: 'Programme de mathématiques du cycle 2, annexe 4 du Bulletin officiel n° 41 du 31 octobre 2024',
     url: 'https://www.education.gouv.fr/sites/default/files/document/Annexe%204%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20du%20cycle%202-403821.pdf' },
   parties: [
