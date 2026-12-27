@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 99 jeux sur 11 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 103 jeux sur 11 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -39,7 +39,7 @@
 - `jeu-3d-fusee` (Sciences) Construire une fusée par étages, tourner autour de la Terre.
 - `jeu-sante` (Vivre et grandir) Se laver les mains, dormir, bien manger.
 - `jeu-internet` (Techniques et numérique) Comment voyage un message, et les bons réflexes en ligne.
-- `cartes` (Sciences) Des cartes à gagner sur les animaux, l’espace et les savants.
+- `jeu-chimie` (Sciences) Du verre au noyau : états, mélanges, molécules, atomes. En partie au-delà du programme.
 
 ## Nature
 
@@ -53,7 +53,7 @@
 - `jeu-3d-volcan` (Sciences) Pourquoi un volcan entre en éruption.
 - `jeu-3d-dinos` (Sciences) Remonter un squelette, lire les fossiles, comparer des tailles.
 - `jeu-cristaux` (Sciences) Faire pousser un cristal et voir ses particules se ranger. Au-delà du programme.
-- `jeu-vivant` (Sciences) De la Terre à l’ADN : ce qui est vivant, la cellule, la sélection naturelle, l’arbre des parentés. En partie au-delà du programme.
+- `jeu-vivant` (Sciences) De la Terre à l’ADN : le vivant, la cellule, la sélection naturelle, la parenté.
 
 ## Musique
 
@@ -70,6 +70,7 @@
 
 ## Réfléchir
 
+- `jeu-pomme` (Nombres et calcul) Chute, orbite, marées, énergie, ondes, atome : parier, puis voir. Au-delà du programme.
 - `jeu-formes` (Formes et espace) Reconnaître et assembler les figures.
 - `jeu-logique` (Nombres et calcul) Raisonner pas à pas, prolonger une suite.
 - `jeu-3d-cubes` (Formes et espace) Construire avec des cubes : reconnaître les solides, compter, lire des vues.
@@ -78,6 +79,8 @@
 - `jeu-codes` (Nombres et calcul) Trouver la règle d’une suite, coder et décoder.
 - `jeu-echecs` (Formes et espace) Prévoir ses coups et se repérer sur un quadrillage.
 - `jeu-algebre` (Nombres et calcul) Trouver un nombre inconnu : la case vide, la balance, puis la lettre x.
+- `jeu-foire` (Nombres et calcul) Moyenne, médiane, échantillon, hasard, test : parier, puis voir. Au-delà du programme.
+- `cartes` (Sciences) Des cartes à gagner sur les animaux, l’espace et les savants.
 
 ## Langues
 
@@ -110,6 +113,7 @@
 - `jeu-artistes` (Musique et arts) Peindre à la manière des artistes.
 - `jeu-studio` (Musique et arts) Fabriquer un dessin animé image par image.
 - `jeu-robot` (Techniques et numérique) Donner des ordres précis, corriger ses erreurs.
+- `jeu-atelier-robot` (Techniques et numérique) Prévoir un trajet, programmer un robot en blocs et en Python, trouver l’erreur.
 - `jeu-circuits` (Techniques et numérique) Allumer une ampoule : une boucle fermée.
 - `jeu-engrenages` (Techniques et numérique) Transmettre un mouvement, soulever avec moins d’effort.
 - `jeu-ponts` (Formes et espace) Construire, équilibrer, découvrir pourquoi un triangle est solide.
@@ -142,13 +146,16 @@
 - **relier** `jeu-langues`, `jeu-anglais`, `jeu-allemand`, `jeu-espagnol`, `jeu-chinois`, `ile-aux-mots` : L’école des langues est le cours, suivi dans l’ordre ; l’Île aux Mots, la cour de récréation pour réviser ; les jeux par langue, le voyage. Chacun mène à un autre.
 - **garder** `jeu-lecture`, `jeu-moulin`, `jeu-orthographe`, `jeu-grammaire` : Lire les syllabes, entendre les sons, écrire les mots, construire la phrase : quatre étapes qui se suivent.
 - **garder** `jeu-calcul`, `jeu-3d-sentier`, `jeu-train`, `jeu-tables`, `jeu-algebre` : Astuces de calcul, entraînement au bon niveau, sens de la multiplication, tables par cœur, et le nombre inconnu sur la balance.
+- **relier** `jeu-pomme`, `jeu-3d-fusee`, `jeu-planetes`, `jeu-son` : Le labo de la pomme suit une seule question, d’Aristote à l’atome, et renvoie vers chacun pour aller plus loin : piloter, visiter, écouter.
+- **relier** `jeu-hasard`, `jeu-foire` : Pompon fait sentir les chances, stand par stand ; la foire aux mille lancers va de la donnée au modèle, avec de vrais tirages et de vrais calculs. La foire mène à Pompon.
 - **relier** `jeu-solfege`, `jeu-melodies`, `jeu-rythmes`, `jeu-orchestre`, `partitions`, `jeu-carnet-musique`, `jeu-instruments`, `jeu-son` : Lire les notes, entendre les hauteurs, tenir le rythme, diriger, jouer au piano, au xylophone, à la batterie, à la flûte, au ukulélé et à la guitare, le carnet pour préparer son cours, et le labo pour comprendre le son : un seul chemin de musique (ticket K17).
 - **relier** `jeu-histoire`, `jeu-3d-egypte`, `jeu-mythes` : Le passé des hommes sur la frise, la vie en Égypte, et les récits que chaque peuple racontait : le théâtre des mythes mène aux deux autres.
 - **garder** `jeu-3d-globe`, `jeu-tour-du-monde`, `jeu-france` : La Terre, les pays et leurs fêtes, la France.
 - **garder** `jeu-calendrier`, `jeu-horloge`, `jeu-meteo` : Les jours et les saisons, l’heure, le temps qu’il fait.
+- **relier** `jeu-chimie`, `jeu-matiere`, `jeu-cristaux` : Le labo de la matière descend du verre au noyau, avec les particules et les atomes ; le labo des petits savants fait les expériences de tous les jours, les cristaux un seul rangement.
 - **relier** `jeu-matiere`, `jeu-cristaux`, `jeu-flocons` : Fondre, geler et mélanger ; puis voir les particules se ranger en cristal ; et découper un flocon à six branches.
 - **relier** `jeu-sports`, `jeu-karate`, `jeu-olympiades` : La physique et l’histoire de huit sports ; les vrais gestes du karaté, pas à pas ; courir, sauter et lancer avec des mesures. Le tour du monde renvoie aux deux autres.
-- **garder** `jeu-robot`, `jeu-tournee-traineau`, `jeu-codes` : Programmer, programmer à Noël, les messages secrets.
+- **garder** `jeu-robot`, `jeu-atelier-robot`, `jeu-tournee-traineau`, `jeu-codes` : Programmer case par case ; monter un robot à deux moteurs, avec de vraies roues, des capteurs et le texte Python ; programmer à Noël ; les messages secrets.
 
 ## L’Île aux Mots
 

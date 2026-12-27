@@ -18,19 +18,14 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## Les activités de la vraie vie
 - [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (demandé le 26 décembre, prioritaire)
 - [K17](tickets/K17.md) Grand schéma : le son et la musique, de « aigu et grave » jusqu’à la physique
-- [A5](tickets/A5.md) Des robots en briques au vrai code
 
 ## D’abord
 - [H1](tickets/H1.md) Une citation pour réfléchir
-- [K6](tickets/K6.md) Chimie : « La matière »
 - [H2](tickets/H2.md) Les œuvres à connaître : la liste
 - [P3](tickets/P3.md) Cahier : maths du CE2
 - [P6](tickets/P6.md) Choisir le pays et la classe
 
 ## Les grands schémas : du plus simple au plus savant, une matière à la fois
-- [K9](tickets/K9.md) Grand schéma : statistique et hasard
-- [K10](tickets/K10.md) Grand schéma : physique
-- [K11](tickets/K11.md) Grand schéma : chimie
 - [K13](tickets/K13.md) Grand schéma : littérature
 - [K14](tickets/K14.md) Grand schéma : philosophie
 - [K15](tickets/K15.md) Grand schéma : histoire
