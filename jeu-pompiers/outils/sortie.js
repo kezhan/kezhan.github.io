@@ -1,7 +1,7 @@
 // node jeu-pompiers/outils/sortie.js LxH [DOSSIER] : vit les trois sorties de « Au feu ! » avec de vrais gestes, en se trompant à chaque choix.
 // Contrôle : une explication à chaque erreur, rien hors de l'écran, touches assez grandes, sorties et coches gardées, mémoire abîmée. Serveur : python3 -m http.server 8811
 'use strict';
-const { chromium } = require('playwright'), [W, H] = (process.argv[2] || '390x844').split('x').map(Number), DOS = process.argv[3], soucis = new Set();
+const { chromium } = require('playwright'), [W, H] = (process.argv[2] || '390x844').split('x').map(Number), DOS = process.argv[3] === '-' ? '' : process.argv[3], soucis = new Set();
 (async () => {
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: W, height: H } })).newPage(), U = 'http://localhost:8811/', dit = (ok, t) => { if (!ok) soucis.add(t); };
   p.on('pageerror', e => soucis.add('erreur : ' + e.message)); await p.route(u => !/localhost/.test(u.host), r => r.abort());

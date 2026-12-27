@@ -7,7 +7,7 @@
 <script src="../joueurs/joueurs.js"></script>
 <meta name="description" content="Cinq vraies recettes à suivre du début à la fin : peser, doubler, mélanger, régler le four, partager. Puis la fiche à imprimer, pour la faire à la maison avec un adulte.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="vrai.css">
+<link rel="stylesheet" href="vrai.css?v=2">
 </head>
 <body data-ecran="choix">
 <header>
@@ -17,12 +17,12 @@
 </header>
 <main>
   <section id="choix">
-    <div class="enseigne"><div class="chef"></div><div><h1>Le vrai gâteau</h1><p>De vraies recettes, du début à la fin. Après, tu peux les faire à la maison&nbsp;!</p></div></div>
+    <div class="enseigne"><div class="chef"></div><div><h1>Le vrai gâteau</h1><p>De vraies recettes, du début à la fin. Après, fais-les à la maison, avec un parent&nbsp;!</p></div></div>
     <div id="recettes"></div>
   </section>
   <section id="fiche" hidden></section>
   <section id="jeu" hidden>
-    <div id="scene"></div>
+    <div id="cadre"><div id="scene"></div><div id="avec" hidden></div></div>
     <div class="panneau">
       <div id="points" aria-hidden="true"></div>
       <div id="consigne"><div class="chef"></div><p id="dit" aria-live="polite"></p></div>
@@ -33,6 +33,6 @@
   <section id="fin" hidden></section>
 </main>
 <script src="dessins.js"></script>
-<script src="vrai.js"></script>
+<script src="vrai.js?v=2"></script>
 </body>
 </html>
