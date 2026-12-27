@@ -18,7 +18,7 @@ window.Son = (function () {
     tonnerre: function () { [55, 62, 48, 70].forEach(function (f, i) { note(f, i * 0.13, 0.9, 0.14, 'sawtooth', 0.05); }); }, juste: function () { [523, 659, 784, 1047].forEach(function (f, i) { note(f, i * 0.09, 0.4, 0.05); }); }
   };
   S.bruit = function (n) { if (!pret()) return; try { BRUITS[n](); } catch (e) { /* sans son */ } };
-  S.note = function (type, f) { if (!pret()) return; try { if (type === 'violon') { note(f, 0, 1.3, 0.05, 'sawtooth', 0.25); note(f * 1.005, 0, 1.3, 0.04, 'sawtooth', 0.3); } else if (type === 'koto') [1, 1.25, 1.5, 2].forEach(function (k, i) { note(f * k, i * 0.12, 0.9, 0.06, 'triangle'); }); else [0, 1, 2].forEach(function (i) { note(f / (1 + i % 2 * 0.25), i * 0.2, 0.16, 0.06); }); } catch (e) { /* sans son */ } };
+  S.note = function (type, f) { if (!pret()) return; try { if (type === 'violon') { note(f, 0, 1.3, 0.05, 'sawtooth', 0.25); note(f * 1.005, 0, 1.3, 0.04, 'sawtooth', 0.3); } else if (type === 'koto') [1, 1.25, 1.5, 2].forEach(function (k, i) { note(f * k, i * 0.12, 0.9, 0.06, 'triangle'); }); else if (type === 'corde') { note(f, 0, 1.6, 0.08, 'triangle'); note(f * 2, 0, 0.7, 0.03); note(f * 1.5, 0.16, 1.2, 0.05, 'triangle'); } else [0, 1, 2].forEach(function (i) { note(f / (1 + i % 2 * 0.25), i * 0.2, 0.16, 0.06); }); } catch (e) { /* sans son */ } };
   window.addEventListener('pagehide', S.taire); document.addEventListener('visibilitychange', function () { if (document.hidden) S.taire(); });
   return S;
 })();

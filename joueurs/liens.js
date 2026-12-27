@@ -20,7 +20,7 @@
       'jeu-metro': 'Le métro des explorateurs', 'jeu-ponts': 'Les bâtisseurs de ponts', 'jeu-echecs': 'Le royaume des échecs', 'jeu-ludotheque': 'La ludothèque', 'jeu-3d-chantier': 'Le grand chantier en 3D',
       'jeu-robot': 'Le robot explorateur', 'jeu-engrenages': 'L’atelier des engrenages', 'jeu-circuits': 'L’atelier des guirlandes', 'jeu-internet': 'L’internet malin', 'jeu-aeroport': 'L’aéroport des petits pilotes',
       'jeu-lecture': 'La fabrique des syllabes', 'jeu-moulin': 'Le moulin à mots', 'jeu-lettres': 'L’école des lettres', 'jeu-ecriture': 'Mon cahier d’écriture', 'jeu-orthographe': 'La chasse aux mots',
-      'jeu-grammaire': 'Le cirque des mots', 'jeu-histoires': 'La fabrique d’histoires', 'jeu-poste': 'La poste des petits facteurs', 'jeu-matiere': 'Le labo des petits savants', 'jeu-cristaux': 'Le labo des cristaux', 'jeu-meteo': 'La station météo',
+      'jeu-grammaire': 'Le cirque des mots', 'jeu-histoires': 'La fabrique d’histoires', 'jeu-poste': 'La poste des petits facteurs', 'jeu-riviere': 'La rivière des histoires', 'jeu-matiere': 'Le labo des petits savants', 'jeu-cristaux': 'Le labo des cristaux', 'jeu-meteo': 'La station météo',
       'jeu-pomme': 'Le labo de la pomme', 'jeu-lumiere': 'Le phare et les ombres', 'jeu-planetes': 'Mission planètes', 'jeu-3d-fusee': 'Mission fusée', 'jeu-potager': 'Le potager des saisons', 'jeu-foret': 'Les détectives de la forêt',
       'jeu-ferme': 'La ferme des quatre saisons', 'jeu-3d-abeilles': 'La ruche en 3D', 'jeu-3d-safari': 'Le grand safari', 'jeu-3d-ocean': 'La grande plongée', 'jeu-3d-dinos': 'Le musée des dinosaures',
       'jeu-3d-volcan': 'Le volcan et le cœur de la Terre', 'jeu-microscope': 'Le microscope magique', 'jeu-corps': 'Mon corps, quelle machine !', 'jeu-3d-corps': 'Le voyage dans le corps', 'jeu-gardiens': 'Les gardiens de la planète',
@@ -76,6 +76,7 @@
       'jeu-orthographe': [3, 'Lettres muettes, o ou eau, et ou est.', [], [['f', 'Écrire des mots dictés avec des lettres muettes apprises']], 'muette'],
       'jeu-grammaire': [3, 'Accorder, conjuguer, trouver le verbe.', [], [['f', 'Réaliser des accords en genre et en nombre dans le groupe nominal (article, nom, adjectif)']], 'pluriel'],
       'jeu-histoires': [3, 'Comprendre une histoire, la remettre en ordre, en inventer une.', [], [['f', 'Il construit la chronologie et identifie les lieux évoqués dans un récit.'], ['f', 'Il écoute une histoire et est capable d’en inventer la fin.']], 'ordre'],
+      'jeu-riviere': [0, 'Raconter une même scène de quatorze façons, du conteur au Nouveau Roman, puis écrire sa page. Au-delà du programme.', [], [], 'page'],
       'jeu-poste': [3, 'Trier le courrier et écrire une vraie lettre.', [], [['f', 'Lire et comprendre en autonomie un texte narratif, informatif ou prescriptif d’une dizaine de lignes.']], 'adresse'],
 
       'cartes': [4, 'Des cartes à gagner sur les animaux, l’espace et les savants.', [], [], 'savant'],
