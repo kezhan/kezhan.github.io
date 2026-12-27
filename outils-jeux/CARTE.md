@@ -48,7 +48,7 @@
 - `jeu-chimie` (Sciences) Du verre au noyau : états, mélanges, molécules, atomes. En partie au-delà du programme.
 - `jeu-pomme` (Nombres et calcul) Chute, orbite, marées, énergie, ondes, atome : parier, puis voir. Au-delà du programme.
 - `jeu-terre` (Sciences) Séismes, roches, eau, climat, âge de la Terre : parier, puis voir.
-- `jeu-notes` (Techniques et numérique) Le nombre derrière chaque note, et des expériences pour la fabriquer. Au-delà du programme.
+- `jeu-notes` (Techniques et numérique) Mesurer une note et la fabriquer pour de vrai. Au-delà du programme.
 - `jeu-gazette` (Nombres et calcul) Mesurer, ranger, résumer, démasquer, sonder. En partie au-delà du programme.
 - `jeu-foire` (Nombres et calcul) Moyenne, médiane, échantillon, hasard, test : parier, puis voir. Au-delà du programme.
 - `jeu-algebre` (Nombres et calcul) Trouver un nombre inconnu : la case vide, la balance, puis la lettre x.

@@ -129,7 +129,7 @@
       'jeu-carnet-musique': [8, 'Préparer son cours de musique, cinq minutes par jour. Au-delà du programme.', [], [], 'métronome'],
       'jeu-instruments': [5, 'Jouer de cinq instruments avec les vrais doigtés. Au-delà du programme.', [], [], 'instrument'],
       'jeu-son': [5, 'Voir et écouter le son : aigu, grave, fort, doux, les gammes. Au-delà du programme.', [], [], 'fréquence'],
-      'jeu-notes': [5, 'Le nombre derrière chaque note, et des expériences pour la fabriquer. Au-delà du programme.', [], [], 'fréquence'],
+      'jeu-notes': [5, 'Mesurer une note et la fabriquer pour de vrai. Au-delà du programme.', [], [], 'fréquence'],
       'jeu-couleurs': [8, 'Mélanger la peinture, puis la lumière.', [], [], 'mélange'],
       'jeu-musee': [8, 'Découvrir soixante œuvres du monde entier, et qui a inspiré qui. Au-delà du programme.', [], [], 'œuvre'],
       'jeu-regards': [8, 'Montrer une même pomme de douze façons, changer un même air. Au-delà du programme.', [], [], 'regard'],
