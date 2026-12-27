@@ -23,7 +23,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## D’abord
 - [P2](tickets/P2.md) Cahier : maths du CE1
 - [H1](tickets/H1.md) Une citation pour réfléchir
-- [J1](tickets/J1.md) Empathie : se mettre à la place de l’autre
 - [K6](tickets/K6.md) Chimie : « La matière »
 - [N1](tickets/N1.md) Algèbre
 - [H2](tickets/H2.md) Les œuvres à connaître : la liste
