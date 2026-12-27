@@ -12,7 +12,8 @@
       ['../jeu-chimie/', 'De quoi tout est-il fait ?', 'La matière', 'du verre de limonade au noyau', [[60, 60], [180, 100], [300, 60], [420, 100], [540, 60]], 'orbite', 'matiere'],
       ['../jeu-terre/', 'La Terre bouge-t-elle ?', 'Le temps long', 'd’une seconde à un milliard d’années', [[60, 132], [180, 122], [300, 100], [420, 66], [540, 30]], 'marches', 'terre'],
       ['../jeu-frise/', 'Et ailleurs, au même moment ?', 'Le fil du monde', 'du premier feu aux Nations unies', [[60, 110], [180, 50], [300, 120], [420, 40], [540, 90]], 'fil', 'frise'],
-      ['../jeu-riviere/', 'Comment raconter la pluie ?', 'Raconter', 'du conteur au Nouveau Roman', [[60, 80], [180, 60], [300, 80], [420, 100], [540, 80]], 'onde', 'riviere']],
+      ['../jeu-riviere/', 'Comment raconter la pluie ?', 'Raconter', 'du conteur au Nouveau Roman', [[60, 80], [180, 60], [300, 80], [420, 100], [540, 80]], 'onde', 'riviere'],
+      ['../jeu-regards/', 'Une pomme, est-ce toujours une pomme ?', 'Regarder', 'd’une main sur un rocher à l’arbre de Mondrian', [[60, 100], [180, 46], [300, 104], [420, 50], [540, 96]], 'fil', 'regards']],
     temps: ['La question', 'Essaie', 'Le mot', 'Et pourtant…', 'Tout au bout'],
     schemas: [
       { id: 'ajouter', nom: 'Ajouter', question: 'Peut-on additionner autre chose que des nombres ?', mot: 'Un groupe', forme: [[60, 112], [180, 52], [300, 112], [420, 52], [540, 88]], decor: 'fleches',

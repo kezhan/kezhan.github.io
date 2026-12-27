@@ -2,12 +2,13 @@
 (function (racine) {
   'use strict';
   var N = typeof module === 'object' && module.exports, P = racine.Pomme || (N ? require('./pomme.js') : null), G = racine.Regards || (N ? require('./regards.js') : null), O = G.outils;
+  // le dernier mot de chaque choix : ce que dit Camille, et à qui il fait penser
   var CHOIX = [
-    { id: 'vue', nom: 'D’où ?', l: [['face', 'De face'], ['haut', 'D’en haut'], ['cotes', 'De partout']] },
-    { id: 'ombre', nom: 'Les ombres', l: [['sans', 'Aucune'], ['noire', 'Noires'], ['bleue', 'Bleues']] },
-    { id: 'trait', nom: 'La peinture', l: [['lisse', 'Lisse'], ['touches', 'Par touches'], ['contour', 'Avec un trait']] },
-    { id: 'fond', nom: 'Autour', l: [['table', 'La table'], ['vide', 'Le vide'], ['motif', 'Un motif']] },
-    { id: 'tons', nom: 'Les couleurs', l: [['vrais', 'Les vraies'], ['encre', 'À l’encre'], ['ocre', 'Terre rouge'], ['folles', 'Folles !']] }
+    { id: 'vue', nom: 'D’où ?', l: [['face', 'De face', 'De face : on reconnaît la pomme tout de suite.'], ['haut', 'D’en haut', 'D’en haut, comme le bassin du jardin d’Égypte !'], ['cotes', 'De partout', 'De tous les côtés à la fois, comme Juan Gris !']] },
+    { id: 'ombre', nom: 'Les ombres', l: [['sans', 'Aucune', 'Sans ombre, comme sur une estampe du Japon.'], ['noire', 'Noires', 'Des ombres noires, comme Le Caravage.'], ['bleue', 'Bleues', 'Des ombres bleues, comme Claude Monet !']] },
+    { id: 'trait', nom: 'La peinture', l: [['lisse', 'Lisse', 'Tout lisse : on ne voit pas le pinceau.'], ['touches', 'Par touches', 'Par touches : c’est ton œil qui mélange.'], ['contour', 'Avec un trait', 'Un trait autour, et des couleurs plates.']] },
+    { id: 'fond', nom: 'Autour', l: [['table', 'La table', 'Une table, dont toutes les lignes filent au loin.'], ['vide', 'Le vide', 'Rien autour, comme les kakis de Muqi.'], ['motif', 'Un motif', 'Un motif sans fin, comme à Ispahan.']] },
+    { id: 'tons', nom: 'Les couleurs', l: [['vrais', 'Les vraies', 'Les couleurs que voit ton œil.'], ['encre', 'À l’encre', 'Rien que de l’encre, du pâle au foncé.'], ['ocre', 'Terre rouge', 'De la terre rouge, comme sur les rochers.'], ['folles', 'Folles !', 'Une pomme bleue et verte ? Pourquoi pas !']] }
   ], DEPART = { vue: 'face', ombre: 'noire', trait: 'lisse', fond: 'table', tons: 'vrais' };
   function bon(o) { return !!o && CHOIX.every(function (c) { return c.l.some(function (x) { return x[0] === o[c.id]; }); }); }
   var VUES = { face: { haut: 16, tour: 0 }, haut: { haut: 78, tour: 30, dessus: 1 }, dos: { haut: 32, tour: -125 } };
@@ -21,7 +22,7 @@
   }
   function unCote(A, o, v) {
     var V = G.vue(scene(v, 480)), mode = { sans: 'plat', noire: 'noire', bleue: 'bleue' }[o.ombre], seul = o.fond !== 'table', t = ton(o.tons), toile = A.toile(720, 600), x = toile.getContext('2d'); fondDe(A, x, seul ? o : { fond: 'vide', tons: o.tons });
-    if (o.trait === 'touches') { x.lineCap = 'round'; P.touches(V, { graine: 9, pas: 8, mode: mode, ecart: 0.15 }).forEach(function (q) { if (seul && q.id < 2) return; var a = Math.cos(q.a) * q.l, b = Math.sin(q.a) * q.l; x.beginPath(); x.moveTo(q.x * 2 - a, q.y * 2 - b); x.quadraticCurveTo(q.x * 2 + b * 0.25, q.y * 2 - a * 0.25, q.x * 2 + a, q.y * 2 + b); O.trait(x, P.rgb(t(q.c)), q.e * 2); }); return toile; }
+    if (o.trait === 'touches') { x.lineCap = 'round'; P.touches(V, { graine: 9, pas: 8, mode: mode, ecart: 0.15 }).forEach(function (q) { if (seul && q.id < 2) return; var a = Math.cos(q.a) * q.l, b = Math.sin(q.a) * q.l; x.beginPath(); x.moveTo(q.x * 2 - a, q.y * 2 - b); x.quadraticCurveTo(q.x * 2 + b * 0.25, q.y * 2 - a * 0.25, q.x * 2 + a, q.y * 2 + b); O.trait(x, P.rgb(t([q.c[0], q.c[1], q.c[2]]).slice(0, 3)), q.e * 2); }); return toile; }
     var plat = o.trait === 'contour', im = G.versToile(A, V, P.image(V, mode, mode === 'noire' ? 0.2 : undefined, function (c, v, p) { if (seul && v.id[p] < 2) return [0, 0, 0, 0]; if (plat && mode !== 'plat') { var k = v.lum[p] > 0.42 ? 1 : 0.62, d = P.couleur(v, p, 'plat'); c = mode === 'bleue' && k < 1 ? [d[0] * 0.5 + 0.16, d[1] * 0.45 + 0.18, d[2] * 0.6 + 0.36] : [d[0] * k, d[1] * k, d[2] * k]; } var r = t([c[0], c[1], c[2], 1]); return [r[0], r[1], r[2], 1]; })); x.imageSmoothingEnabled = true; x.drawImage(im, 0, 0, 720, 600);
     if (plat) x.drawImage(G.versToile(A, V, P.contour(V, o.tons === 'ocre' ? [0.32, 0.08, 0.03] : [0.10, 0.07, 0.10], 2)), 0, 0, 720, 600); return toile;
   }
