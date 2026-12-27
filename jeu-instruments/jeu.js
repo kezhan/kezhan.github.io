@@ -21,7 +21,7 @@
   function garder() { ecrire(JOURNAL, J); }
   function cle(ins, c, k) { return ins + '-' + c.id + '-n' + (k + 1); }
   function total(ins) { return Object.keys(etoiles).reduce(function (n, k) { return n + (k.indexOf(ins + '-') === 0 ? etoiles[k] : 0); }, 0); }
-  function trouver(ins, id) { var l = M.chansons(ins, C); return l.filter(function (c) { return c.id === id; })[0] || l.filter(function (c) { return ins !== 'flute' && c.id === 'au_clair_de_la_lune'; })[0] || l[0]; }
+  function trouver(ins, id) { var l = M.chansons(ins, C); return l.filter(function (c) { return c.id === id; })[0] || l.filter(function (c) { return c.id === 'au_clair_de_la_lune'; })[0] || l[0]; }
   S.muet = J.muet;
   document.body.insertAdjacentHTML('afterbegin', D.defs()); $('#decor').innerHTML = D.decor();
 
@@ -47,13 +47,13 @@
   function entrer(ins, id, k) {
     var ou = objet(J.ou[ins]), N = M.instrument(ins).niveaux, c = trouver(ins, id || ou.c); if (k === undefined) k = ou.k >= 0 && ou.k < N.length ? Math.floor(ou.k) : 0;
     J.ou[ins] = { c: c.id, k: k }; garder(); fermer(); arreter(); S.silence();
-    G = { ins: ins, c: c, k: k, N: N[k], P: M.partie(ins, c, k), trous: '00000000' }; dresser(); recommencer(); dit((c.origine === 'fr' ? c.titre + '. ' : '') + G.N.dit + (G.N.tempo ? ' Touche : c’est parti !' : ''));
+    G = { ins: ins, c: c, k: k, N: N[k], P: M.partie(ins, c, k), ton: ins === 'flute' && N[k].long === 'debut' ? M.decalage(c) : 0, trous: '00000000' }; dresser(); recommencer(); dit((c.origine === 'fr' ? c.titre + '. ' : '') + G.N.dit + (G.N.tempo ? ' Touche : c’est parti !' : ''));
   }
   function dresser() {
     document.body.className = 'e-jeu i-' + G.ins + (G.N.lire === 'portee' ? ' portee' : '') + (G.N.tempo ? ' tempo' : ''); $('#maison').hidden = $('#choix').hidden = false; $('#retour').hidden = true;
     $('#chanson').innerHTML = '<span class="emo" aria-hidden="true">' + G.c.dessin + '</span><b>' + esc(G.c.titre) + '</b><i aria-hidden="true">▾</i>'; $('#chanson').setAttribute('aria-label', 'Chanson : ' + G.c.titre + '. Changer');
     $('#niveau').innerHTML = '<span class="rang">' + (G.k + 1) + '</span><b>' + G.N.nom + '</b><i aria-hidden="true">▾</i>'; $('#niveau').setAttribute('aria-label', 'Niveau ' + (G.k + 1) + ', ' + G.N.nom + '. Changer');
-    page.innerHTML = '<div id="ruban" aria-hidden="true"><div class="trait"></div><div id="bande"></div></div><div id="scene"><div id="cote"><div id="mimi" aria-hidden="true"></div><p id="bulle"></p></div>' + ({ xylo: xylo, batterie: batterie, flute: flute })[G.ins]() + '</div><button type="button" id="partir" hidden>' + D.signe('joue') + 'C’est parti !</button>';
+    page.innerHTML = '<div id="ruban" aria-hidden="true"><div class="trait"></div>' + (G.N.lire === 'portee' ? D.cle() : '') + '<div id="bande"></div></div><div id="scene"><div id="cote"><div id="mimi" aria-hidden="true"></div><p id="bulle"></p></div>' + ({ xylo: xylo, batterie: batterie, flute: flute })[G.ins]() + '</div><button type="button" id="partir" hidden>' + D.signe('joue') + 'C’est parti !</button>';
     boutonEcouter(); ruban(); brancher(); $('#partir').onclick = function () { S.ouvrir(); S.taire(); defiler(false); };
   }
   function boutonEcouter() { var b = $('#ecouter'), en = !!(G && G.auto); b.innerHTML = D.signe(en ? 'stop' : 'note') + '<b>' + (en ? 'Arrêter' : 'Écouter') + '</b>'; b.setAttribute('aria-label', en ? 'Arrêter' : 'Écouter la chanson'); }
@@ -67,7 +67,7 @@
     G.P.forEach(function (n, i) {
       var s = b ? '' : M.syllabe(syl[n.i] || '_'), a = b ? null : M.note(n.m), large = Math.max(b ? 40 : 44, n.d * 42, s.length * (langue() === 'zh' ? 20 : 9) + 12); G.x.push(x + large / 2);
       if (b) h += '<div class="n" style="left:' + x + 'px;width:' + large + 'px">' + n.p.split('').map(function (q) { return '<i class="p-' + q + '"></i>'; }).join('') + '</div>';
-      else if (p) h += '<div class="n" style="left:' + x + 'px;width:' + large + 'px"><i class="tete-n' + (n.d >= 2 ? ' vide' : '') + (n.m === 60 ? ' sup' : '') + (M.degre(n.m) >= 6 ? ' bas' : '') + (n.d >= 4 ? ' ronde' : '') + '" style="--deg:' + M.degre(n.m) + '"></i><span>' + esc(s) + '</span></div>';
+      else if (p) h += '<div class="n" style="left:' + x + 'px;width:' + large + 'px">' + D.noteEcrite(M.degre(n.m), n.d) + '<span>' + esc(s) + '</span></div>';
       else h += '<div class="n" style="left:' + x + 'px;width:' + large + 'px"><i style="--c:' + a.c + '">' + a.nom + (a.haut ? '<sup>+</sup>' : '') + '</i><span lang="' + langue() + '">' + esc(s) + '</span></div>';
       x += large;
     });
@@ -77,7 +77,7 @@
 
   /* ---------- les trois instruments ---------- */
   function xylo() {
-    return '<div class="xylo">' + '<span class="rail h"></span><span class="rail b"></span>' + M.NOTES.slice(0, 8).map(function (n, i) { return '<button type="button" class="lame" data-m="' + n.m + '" style="--c:' + n.c + ';--i:' + i + '" aria-label="' + M.dire(n.m) + '"><i></i><b>' + n.nom + '</b><i></i></button>'; }).join('') + '<span id="maillet" aria-hidden="true"></span></div>';
+    return '<div class="xylo">' + '<span class="rail h"></span><span class="rail b"></span>' + M.NOTES.slice(0, 8).map(function (n, i) { return '<button type="button" class="lame" data-m="' + n.m + '" style="--c:' + n.c + ';--i:' + i + '" aria-label="' + M.dire(n.m) + '"><i></i><b>' + n.nom + (n.haut ? '<sup>+</sup>' : '') + '</b><i></i></button>'; }).join('') + '<span id="maillet" aria-hidden="true"></span></div>';
   }
   function batterie() {
     return '<div class="kit"><svg viewBox="0 0 320 240" aria-hidden="true">' + D.batterie() + '</svg>' + ['g', 'c', 't', 'h', 'y'].map(function (p) { var z = D.ZONES[p]; return '<button type="button" class="piece" data-p="' + p + '" style="--c:' + M.PIECES[p].c + ';left:' + (z[0] - z[2]) / 3.2 + '%;top:' + (z[1] - z[2]) / 2.4 + '%;width:' + z[2] / 1.6 + '%;height:' + z[2] / 1.2 + '%" aria-label="' + M.PIECES[p].nom + '"><b>' + M.PIECES[p].nom + '</b></button>'; }).join('') + '</div>';
@@ -102,6 +102,7 @@
 
   /* ---------- la chanson attend l'enfant ---------- */
   function recommencer() { if (!G) return; G.i = 0; G.bons = 0; G.faute = false; G.aide = false; G.manque = ''; G.fini = false; G.el.forEach(function (e) { e.className = 'n'; }); if (G.ins === 'flute') { G.trous = '00000000'; } $('#partir').hidden = !G.N.tempo; montrer(true); }
+  function accord(a, d, duree, v) { S.accord((a[2] + G.ton + 24) % 12, a[3].map(function (x) { return (x + G.ton + 24) % 12; }), d, duree, v); }
   function seconde(n) { return n * 60 / G.c.tempo; }
   function montrer(vite) {      // la note à jouer : sur le ruban, et sur l'instrument si le niveau l'éclaire
     var n = G.P[G.i], lit = n && !G.marche && !G.N.tempo && (G.N.lumiere || G.aide); if (!G.marche) glisser(n ? G.x[G.i] : G.large, vite);
@@ -111,7 +112,7 @@
     if (G.ins === 'flute') trous(lit ? M.trous(n.m, J.allemande) : '');
   }
   function reussi() {      // la bonne note : elle s'éteint, la suivante s'éclaire
-    var n = G.P[G.i], e = G.el[G.i]; e.classList.add(G.faute ? 'aide' : 'bon'); if (!G.faute) G.bons++; if (G.ins !== 'batterie') G.c.accords.forEach(function (a) { if (a[0] >= n.t - 0.01 && a[0] < n.t + n.d - 0.01) S.accord(a[2], a[3], seconde(a[0] - n.t), seconde(a[1]), 0.6); });
+    var n = G.P[G.i], e = G.el[G.i]; e.classList.add(G.faute ? 'aide' : 'bon'); if (!G.faute) G.bons++; if (G.ins !== 'batterie') G.c.accords.forEach(function (a) { if (a[0] >= n.t - 0.01 && a[0] < n.t + n.d - 0.01) accord(a, seconde(a[0] - n.t), seconde(a[1]), 0.6); });
     if (G.i === 0) S.taire(); G.i++; G.faute = G.aide = false; G.manque = ''; if (G.i >= G.P.length) { G.fini = true; montrer(); var moi = G; setTimeout(function () { if (G === moi && G.fini) fin(M.etoiles(G.bons, G.P.length)); }, 900 / PRESSE); } else montrer();
   }
   function rate(t) { G.faute = true; if (!G.N.lumiere && !G.aide) { G.aide = true; dit(t, '', G.dejaDit); G.dejaDit = true; montrer(); } }
@@ -124,12 +125,12 @@
     if (!G || G.auto) return; S.piece(p); eclat($('.piece[data-p="' + p + '"]'), 'tape'); eclat($('.kit [data-p="' + p + '"]:not(button)'), 'saute');
     if (G.marche) { viser(function (n) { return n.p.indexOf(p) >= 0 && (n.fait || '').indexOf(p) < 0; }, p); return; } if (G.fini || G.N.tempo) return;
     if (G.manque.indexOf(p) < 0) { G.faute = true; return; } G.manque = G.manque.replace(p, ''); if (G.manque) { montrer(); return; }
-    var n = G.P[G.i]; G.c.notes.forEach(function (x) { if (x[0] >= n.t - 0.01 && x[0] < n.t + n.d - 0.01) S.chant(x[2], seconde(x[0] - n.t), seconde(x[1])); }); G.c.accords.forEach(function (a) { if (a[0] >= n.t - 0.01 && a[0] < n.t + n.d - 0.01) S.accord(a[2], a[3], seconde(a[0] - n.t), seconde(a[1]), 0.8); }); reussi();
+    var n = G.P[G.i]; G.c.notes.forEach(function (x) { if (x[0] >= n.t - 0.01 && x[0] < n.t + n.d - 0.01) S.chant(x[2], seconde(x[0] - n.t), seconde(x[1])); }); G.c.accords.forEach(function (a) { if (a[0] >= n.t - 0.01 && a[0] < n.t + n.d - 0.01) accord(a, seconde(a[0] - n.t), seconde(a[1]), 0.8); }); reussi();
   }
   /* la flûte : on bouche, on débouche, puis on souffle */
   function trous(but) {
     var pret = !!but && but === G.trous; tous('.trou').forEach(function (b, i) { var o = G.trous[i] === '1'; b.setAttribute('aria-pressed', o); b.classList.toggle('brille', !!but && but[i] === '1' && !o); b.classList.toggle('leve', !!but && but[i] === '0' && o); });
-    $('#souffle').classList.toggle('brille', pret); if (but && !G.auto) { var n = G.P[G.i]; $('#entendu').textContent = ''; $('#bulle').textContent = pret ? 'Souffle : ' + M.dire(n.m) + ' !' : insec(M.dire(n.m) + ' : ' + M.direTrous(but)); }
+    $('#souffle').classList.toggle('brille', pret); if (but && !G.auto) { var n = G.P[G.i]; $('#entendu').textContent = ''; dernier = pret ? 'Souffle : ' + M.dire(n.m) + ' !' : M.dire(n.m) + ' : ' + M.direTrous(but) + '.'; $('#bulle').textContent = insec(dernier); }      // pas dit à chaque note : le bouton « Réécouter » le dit
   }
   function boucher(i) { if (!G || G.auto) return; G.trous = G.trous.split('').map(function (x, k) { return k === i ? (x === '1' ? '0' : '1') : x; }).join(''); montrer(); }
   function souffler() {
@@ -141,13 +142,13 @@
   /* ---------- la chanson avance toute seule : en rythme, ou « Écouter » ---------- */
   function arreter() { if (!G) return; clearInterval(G.min); cancelAnimationFrame(G.raf); G.marche = G.auto = false; boutonEcouter(); }
   function defiler(auto) {
-    arreter(); recommencer(); S.silence(); $('#partir').hidden = true; G.marche = true; G.auto = auto; G.strays = 0; boutonEcouter(); montrer(true);
+    arreter(); recommencer(); S.silence(); $('#partir').hidden = true; G.marche = true; G.auto = auto; G.strays = 0; boutonEcouter(); montrer(true); if (!auto) dit('Écoute les petits coups, puis joue avec la musique !', 'chante', true);
     var bpm = G.c.tempo * (auto ? (G.N.tempo ? G.N.tempo : 0.75) : G.N.tempo) * PRESSE, mes = M.mesure(G.c), pas = 60 / bpm, avant = auto ? 1 : Math.max(3, mes), t0 = performance.now() / 1000 + avant * pas, file = [], moi = G, k = 0, fin1 = G.P[G.P.length - 1], bout = fin1.t + fin1.d, b = G.ins === 'batterie';
     moi.pas = pas; moi.t0 = t0; moi.reste = 0;
     function mettre(t, f) { file.push([t, f]); }
     if (!auto) for (var i = 0; i < avant; i++) (function (i) { mettre(i - avant, function (d) { S.tic(d, i === 0); }); })(i);
     if (b) G.c.notes.forEach(function (n) { if (n[0] < bout) mettre(n[0], function (d) { S.chant(n[2], d, n[1] * pas); }); });
-    G.c.accords.forEach(function (a) { if (a[0] < bout) mettre(a[0], function (d) { S.accord(a[2], a[3], d, a[1] * pas, 0.9); }); });
+    G.c.accords.forEach(function (a) { if (a[0] < bout) mettre(a[0], function (d) { accord(a, d, a[1] * pas, 0.9); }); });
     if (auto) G.P.forEach(function (n, i) { mettre(n.t, function (d) { if (b) n.p.split('').forEach(function (p) { S.piece(p, d); }); else if (G.ins === 'xylo') S.lame(n.m, d); else S.flute(n.m, d, n.d * pas * 0.92); setTimeout(function () { if (G === moi && moi.auto && moi.t0 === t0) voirJouer(n, i); }, d * 1000); }); });
     file.sort(function (a, b) { return a[0] - b[0]; });
     function semer() { var ici = performance.now() / 1000; while (k < file.length && t0 + file[k][0] * pas < ici + 0.13) { file[k][1](Math.max(0, t0 + file[k][0] * pas - ici)); k++; } }

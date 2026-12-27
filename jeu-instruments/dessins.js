@@ -29,6 +29,15 @@ window.Dessins = (function () {
       + '<circle cx="50" cy="36" r="21" fill="#fff"/><path d="M30 31A21 21 0 0 1 70 30Q50 20 30 31z" fill="#4a90d9"/><path d="M30 39Q50 32 70 39" stroke="#28406b" stroke-width="4.500" fill="none"/><path d="M42 56Q50 60 60 54" stroke="#28406b" stroke-width="5" fill="none" stroke-linecap="round"/>'
       + (h === 'bravo' ? '<path d="M51 38Q56 31 61 38" stroke="#1d2540" stroke-width="3.500" fill="none" stroke-linecap="round"/>' : '<circle cx="56" cy="37" r="4.500" fill="#1d2540"/><circle cx="57.500" cy="35.500" r="1.500" fill="#fff"/>') + bec + '<path d="M42 86V95M54 86V95M37 95H47M49 95H59" stroke="#5b6478" stroke-width="3" stroke-linecap="round"/></svg>';
   };
+  // la clé de sol, la même que dans le solfège : elle s'enroule sur la ligne du sol
+  D.cle = function () { return '<svg id="cle" viewBox="-20 -50 40 80"><g fill="none" stroke="#2b2140" stroke-width="3.2" stroke-linecap="round"><path d="M-4.6 20.6C-6 27 3.4 29.4 3.2 22L-.6-33C-2-44.5 6.4-49 7.2-39.6C8-30 -1.6-24.6 -7.6-15.4C-14.6-4.6 -10.2 10.2 1 10.2C10.6 10.2 12.2-4.2 4-7.6C-3.2-10.6 -8.6-2.6 -4.4 2.2"/><circle cx="-3.6" cy="20.4" r="2.9" fill="#2b2140"/></g></svg>'; };
+  // une note sur la portée (interligne 11, première ligne à 66) : ronde, blanche, noire, croche ; pointée quand elle dure moitié plus
+  D.noteEcrite = function (deg, d) {
+    var y = 71.5 - deg * 5.5, bas = deg >= 6, pointee = [0.75, 1.5, 3].indexOf(d) >= 0, v = pointee ? d / 1.5 : d, vide = v >= 2, q = v >= 4 ? 0 : v < 0.5 ? 2 : v < 1 ? 1 : 0, x = bas ? 15.5 : 28.5, s = '', i, yb = bas ? y + 34 : y - 34, z = bas ? -1 : 1;
+    if (deg === 0) s += '<path d="M10 ' + y + 'H34" stroke-width="1.6"/>'; s += '<ellipse cx="22" cy="' + y + '" rx="' + (vide ? 6.2 : 7) + '" ry="' + (vide ? 4 : 5) + '" transform="rotate(-18 22 ' + y + ')" fill="' + (vide ? 'none' : '#2b2140') + '" stroke-width="2.4"/>';
+    if (v < 4) s += '<path d="M' + x + ' ' + (y - z * 1.5) + 'V' + yb + '" stroke-width="2"/>'; for (i = 0; i < q; i++) s += '<path d="M' + x + ' ' + (yb + z * i * 8) + 'q1 ' + z * 8 + ' 8 ' + z * 11 + 'q3 ' + z * 5 + ' 0 ' + z * 11 + '" stroke-width="2.4"/>'; if (pointee) s += '<circle cx="35" cy="' + (y - (deg % 2 ? 0 : 5) - 0) + '" r="2" fill="#2b2140" stroke="none"/>';
+    return '<svg class="ecrite" viewBox="0 0 44 100"><g fill="none" stroke="#2b2140" stroke-linecap="round">' + s + '</g></svg>';
+  };
   D.etoile = function (ok) { return '<svg class="et' + (ok ? ' ok' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.800l3.100 6.700 7.300.9-5.400 5 1.400 7.300L12 18.100l-6.400 3.600L7 14.400l-5.400-5 7.300-.9z"/></svg>'; };
   D.signe = function (n) {
     return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ({
@@ -44,7 +53,7 @@ window.Dessins = (function () {
       return '<svg viewBox="0 0 200 150"><path d="M6 32L194 66V80L6 50zM6 112L194 84V98L6 130z" fill="#a9683a"/>' + s + '<g stroke-linecap="round"><path d="M92 74L150 142" stroke="#f3d9ae" stroke-width="5"/><circle cx="91" cy="72" r="10" fill="#fff4dc" stroke="#d2ab71" stroke-width="2"/></g></svg>';
     }
     if (id === 'batterie') return '<svg viewBox="0 0 320 240">' + D.batterie(true) + '</svg>';
-    return '<svg viewBox="0 0 200 150"><g transform="rotate(-24 100 75) translate(4 57)"><path d="M0 12Q2 4 16 3H42V33H16Q2 32 0 24z" fill="url(#ivH)"/><path d="M42 2H150V34H42z" fill="url(#boisH)"/><path d="M150 0H190Q196 18 190 36H150z" fill="url(#ivH)"/><path d="M24 9h12l-3 9h-9z" fill="#3a2414"/><g fill="#3a1d0c">' + [60, 73, 86, 102, 115, 128, 141].map(function (x) { return '<circle cx="' + x + '" cy="17" r="4"/>'; }).join('') + '</g></g><g fill="#fff" stroke="#fff" stroke-width="3.500"><path d="M150 40V18l14-4v22" fill="none"/><circle cx="146" cy="41" r="5"/><circle cx="160" cy="37" r="5"/></g></svg>';
+    return '<svg viewBox="0 0 200 150"><g transform="rotate(-24 100 75) translate(4 57)"><path d="M0 12Q2 4 16 3H42V33H16Q2 32 0 24z" fill="url(#ivH)"/><path d="M42 2H150V34H42z" fill="url(#boisH)"/><path d="M150 0H190Q196 18 190 36H150z" fill="url(#ivH)"/><path d="M24 9h12l-3 9h-9z" fill="#3a2414"/><g fill="#3a1d0c">' + [60, 73, 86, 102, 115, 128, 141].map(function (x) { return '<circle cx="' + x + '" cy="17" r="4"/>'; }).join('') + '</g></g><g fill="#8a4cc8" stroke="#8a4cc8" stroke-width="3.500" transform="translate(-92 -4)"><path d="M150 40V18l14-4v22" fill="none"/><circle cx="146" cy="41" r="5"/><circle cx="160" cy="37" r="5"/></g></svg>';
   };
   /* ---------- la batterie, vue du tabouret : 320 x 240 ---------- */
   D.ZONES = { y: [246, 44, 48], t: [166, 62, 40], h: [54, 86, 50], c: [98, 156, 44], g: [196, 168, 62] };      // centre et rayon de chaque pièce

@@ -59,14 +59,19 @@
   M.chansons = function (id, C) {      // celles que cet instrument peut jouer, des plus simples aux plus longues
     if (id === 'xylo') return C.filter(function (c) { return c.notes.every(function (n) { return n[2] <= 72; }); });
     if (id === 'batterie') return C.filter(function (c) { return !c.levee && /^(2|3|4)\/4$|^6\/8$/.test(c.mesure); });
-    // la flûte commence par la chanson qui ne demande que si, la, sol dans sa première phrase, comme les méthodes
-    var un = C.filter(function (c) { return c.id === 'hot_cross_buns'; }); return un.concat(C.filter(function (c) { return c.id !== 'hot_cross_buns'; }));
+    // la flûte commence par les phrases qui demandent le moins de doigts ; avant toutes, « Au clair de la lune », avec sol, la et si seulement
+    return C.map(function (c) { return [c.id === 'au_clair_de_la_lune' ? 0 : doigts(c, M.decalage(c)), c]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; });
+  };
+  // la première phrase, à la flûte, monte ou descend tout entière là où elle demande le moins de doigts : « Au clair de la lune » en sol, la, si
+  function doigts(c, s) { var l = c.notes.slice(0, c.debut); return l.reduce(function (n, x) { return n + M.FLUTE[x[2] + s].replace(/0/g, '').length; }, 0) / l.length; }
+  M.decalage = function (c) {
+    var l = c.notes.slice(0, c.debut), mieux = 0, s; for (s = -14; s <= 14; s++) if (l.every(function (x) { return M.note(x[2] + s); }) && doigts(c, s) < doigts(c, mieux)) mieux = s; return mieux;
   };
   /* Ce qu'il y a à jouer : { t, d, m } pour une note, { t, d, p: 'hg' } pour la batterie. main : 'd' ou 'g', une main après l'autre. */
   M.partie = function (id, c, k) {
-    var N = M.instrument(id).niveaux[k], l = [];
+    var N = M.instrument(id).niveaux[k], l = [], s = id === 'flute' && N.long === 'debut' ? M.decalage(c) : 0;
     if (id !== 'batterie') {
-      l = c.notes.slice(0, N.long === 'debut' ? c.debut : c.notes.length).map(function (n, i) { return { t: n[0], d: n[1], m: n[2], i: i, main: i % 2 ? 'g' : 'd' }; });
+      l = c.notes.slice(0, N.long === 'debut' ? c.debut : c.notes.length).map(function (n, i) { return { t: n[0], d: n[1], m: n[2] + s, i: i, main: i % 2 ? 'g' : 'd' }; });
       return l;
     }
     var mes = M.mesure(c), fin = Math.min(c.duree, Math.ceil(N.long / mes) * mes), t;
