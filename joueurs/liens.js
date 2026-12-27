@@ -27,7 +27,7 @@
       'jeu-histoire': 'La machine à remonter le temps', 'jeu-frise': 'La grande frise du monde', 'jeu-mythes': 'Le théâtre des mythes', 'jeu-musee': 'Le musée du monde', 'jeu-3d-egypte': 'Les secrets de la pyramide', 'jeu-3d-chateau': 'Le château fort', 'jeu-3d-globe': 'Le globe des explorateurs', 'jeu-france': 'Le tour de France des explorateurs',
       'jeu-tour-du-monde': 'Noël autour du monde', 'jeu-metiers': 'La ville des métiers', 'jeu-langues': 'L’école des langues', 'jeu-anglais': 'Hello ! Le voyage en ballon', 'jeu-allemand': 'Guten Tag ! Le petit train de la forêt',
       'jeu-espagnol': '¡Hola! La fiesta des mots', 'jeu-chinois': 'Le pinceau du panda', 'jeu-solfege': 'Les oiseaux sur le fil', 'jeu-rythmes': 'Le carnaval des rythmes', 'jeu-melodies': 'La boîte à mélodies',
-      'jeu-orchestre': 'L’orchestre des lutins', 'jeu-couleurs': 'Le labo des couleurs', 'jeu-artistes': 'L’atelier des artistes', 'jeu-dessin': 'J’apprends à dessiner', 'jeu-studio': 'Le studio de dessin animé',
+      'jeu-orchestre': 'L’orchestre des lutins', 'jeu-couleurs': 'Le labo des couleurs', 'jeu-artistes': 'L’atelier des artistes', 'jeu-regards': 'L’atelier des mille regards', 'jeu-dessin': 'J’apprends à dessiner', 'jeu-studio': 'Le studio de dessin animé',
       'jeu-emotions': 'Le pays des émotions', 'jeu-sante': 'Les petits docteurs', 'jeu-maison': 'La maison des grands', 'jeu-route': 'Le chemin de l’école', 'jeu-pompiers': 'La caserne des pompiers',
       'jeu-atelier-robot': 'L’atelier du robot', 'jeu-vivant': 'Le labo du vivant', 'jeu-chimie': 'Le labo de la matière', 'jeu-algebre': 'La balance mystère', 'jeu-olympiades': 'Les olympiades des animaux', 'jeu-karate': 'Le dojo de karaté', 'jeu-sports': 'Le tour du monde des sports', 'jeu-danse': 'Le studio de danse', 'jeu-spectacle': 'Le carnet de spectacles', 'jeu-carnet-musique': 'Le carnet de musique', 'jeu-instruments': 'Le kiosque des instruments', 'jeu-son': 'Le labo des sons', 'jeu-foire': 'La foire aux mille lancers', 'jeu-gazette': 'La gazette des chiffres', 'jeu-enquetes': 'Le bureau des enquêtes', 'jeu-philo': 'Le carrefour des questions', 'jeu-flocons': 'La fabrique de flocons', 'jeu-marche-noel': 'Le marché de Noël', 'jeu-tournee-traineau': 'La tournée du traîneau'
     },
@@ -131,6 +131,7 @@
       'jeu-son': [5, 'Voir et écouter le son : aigu, grave, fort, doux, les gammes. Au-delà du programme.', [], [], 'fréquence'],
       'jeu-couleurs': [8, 'Mélanger la peinture, puis la lumière.', [], [], 'mélange'],
       'jeu-musee': [8, 'Découvrir soixante œuvres du monde entier, et qui a inspiré qui. Au-delà du programme.', [], [], 'œuvre'],
+      'jeu-regards': [8, 'Montrer une même pomme de douze façons, changer un même air. Au-delà du programme.', [], [], 'regard'],
       'jeu-artistes': [8, 'Peindre à la manière des artistes.', [], [], 'tableau'],
       'jeu-dessin': [8, 'Voir les formes dans un objet, puis dessiner étape par étape.', ['formes'], [], 'étape'],
       'jeu-studio': [8, 'Fabriquer un dessin animé image par image.', [], [], 'image'],
