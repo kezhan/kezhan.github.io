@@ -34,7 +34,7 @@
     var g = c.createLinearGradient(0, V.haut, 0, P.EAU); g.addColorStop(0, C.ciel1); g.addColorStop(1, C.ciel2);
     c.fillStyle = g; c.fillRect(V.gauche, V.haut, V.droite - V.gauche, P.H - V.haut);
     // soleil de papier
-    var sx = 960, sy = 120, i, x;
+    var sx = Math.min(960, V.droite - 90), sy = V.droite < 1000 ? 150 : 120, i, x;
     c.save(); c.translate(sx, sy); c.fillStyle = 'rgba(255,209,102,.28)';
     for (i = 0; i < 12; i++) { c.rotate(TAU / 12); c.beginPath(); c.moveTo(-13, -62); c.lineTo(0, -104); c.lineTo(13, -62); c.fill(); }
     c.restore(); ombre(c, true); c.fillStyle = C.soleil; ell(c, sx, sy, 54, 54); c.fill(); ombre(c, false);
@@ -90,10 +90,11 @@
     for (y = P.SOL + 6; y <= P.H; y += 26) c.lineTo(D.paroi(bord, cote, y), y);
     c.lineTo(bord - cote * 18, P.H + 20); c.lineTo(loin, P.H + 20); c.closePath(); c.fill(); ombre(c, false);
     c.save(); c.clip();
-    c.fillStyle = C.terre2; for (i = 0; i < 3; i++) { y = P.SOL + 62 + i * 78; c.beginPath(); c.moveTo(loin, y);
+    c.fillStyle = C.terre2; for (i = 0; i < Math.max(3, (P.H - P.SOL) / 78); i++) { y = P.SOL + 62 + i * 78; c.beginPath(); c.moveTo(loin, y);
       for (var x = Math.min(loin, bord); x <= Math.max(loin, bord) + 40; x += 40) c.lineTo(x, y + 10 * Math.sin(x / 70 + i * 2)); c.lineTo(Math.max(loin, bord) + 40, y + 34); c.lineTo(Math.min(loin, bord), y + 30); c.closePath(); c.fill(); c.fillStyle = i ? C.terre3 : C.terre2; }
     c.fillStyle = 'rgba(255,255,255,.25)';
-    for (i = 0; i < 9; i++) { ell(c, bord + cote * (40 + alea(i + bord) * 320), P.SOL + 40 + alea(i * 3 + bord) * 250, 9 + alea(i) * 8, 5, 0.2); c.fill(); }
+    for (i = 0; i < 9 * Math.max(1, (P.H - P.SOL) / 320); i++) { ell(c, bord + cote * (40 + alea(i + bord) * 320), P.SOL + 40 + alea(i * 3 + bord) * Math.max(250, P.H - P.SOL - 70), 9 + alea(i) * 8, 5, 0.2); c.fill(); }
+    if (P.H > 860) D.enfouis(c, bord, cote);
     c.restore();
     // le chapeau d'herbe, festonné
     ombre(c, true); c.fillStyle = C.herbe; c.beginPath(); c.moveTo(loin, P.SOL); c.lineTo(bord - cote * 3, P.SOL);
@@ -103,6 +104,13 @@
     c.lineTo(loin, P.SOL); c.closePath(); c.fill(); ombre(c, false);
     c.fillStyle = C.herbeF; for (i = 0; i < 14; i++) { var hx = bord + cote * (16 + i * 53 + alea(i + bord) * 20); c.beginPath(); c.moveTo(hx - 5, P.SOL + 1); c.lineTo(hx - 2, P.SOL - 9); c.lineTo(hx, P.SOL + 1); c.lineTo(hx + 3, P.SOL - 12); c.lineTo(hx + 6, P.SOL + 1); c.fill(); }
     [C.corail, '#fff', C.jaune, C.violet].forEach(function (f, k) { var fx = bord + cote * (70 + k * 97 + alea(k + bord * 2) * 40); c.fillStyle = f; ell(c, fx, P.SOL - 4, 4.5, 4.5); c.fill(); c.fillStyle = C.jaune === f ? '#fff' : C.jaune; ell(c, fx, P.SOL - 4, 1.8, 1.8); c.fill(); });
+  };
+  // ce que la terre cache, quand on voit profond : un coquillage d'autrefois, des cristaux, un os
+  D.enfouis = function (c, bord, cote) {
+    var h = P.H - P.SOL, i, a, x = bord + cote * 92;
+    c.strokeStyle = '#ffe9d0'; c.lineCap = 'round'; c.lineWidth = 7; c.beginPath(); for (i = 0; i <= 40; i++) { a = i / 40 * TAU * 2.2; c.lineTo(x + Math.cos(a) * (3 + i * 0.75), P.SOL + h * (cote < 0 ? 0.42 : 0.66) + Math.sin(a) * (3 + i * 0.75)); } c.stroke();
+    var y = P.SOL + h * (cote < 0 ? 0.68 : 0.42); [[-22, 40, '#8b7bd8'], [0, 62, '#b3a6f0'], [22, 34, '#6fc9e0']].forEach(function (k) { c.fillStyle = k[2]; c.beginPath(); c.moveTo(x + k[0] - 11, y); c.lineTo(x + k[0] - 9, y - k[1] * 0.7); c.lineTo(x + k[0], y - k[1]); c.lineTo(x + k[0] + 9, y - k[1] * 0.7); c.lineTo(x + k[0] + 11, y); c.closePath(); c.fill(); });
+    y = P.SOL + h * 0.84; c.lineWidth = 11; c.beginPath(); c.moveTo(x - 24, y + 8); c.lineTo(x + 24, y - 8); c.stroke(); c.fillStyle = '#ffe9d0'; [[-26, 0], [-20, 15], [20, -15], [26, 0]].forEach(function (q) { ell(c, x + q[0], y + q[1], 9, 9); c.fill(); });
   };
   D.rocher = function (c, x, haut, l) {      // un rocher qui sort de l'eau, sommet plat à la hauteur « haut »
     ombre(c, true); c.fillStyle = C.roche; c.beginPath(); c.moveTo(x - l / 2, haut + 4); c.quadraticCurveTo(x - l / 2, haut, x - l / 2 + 8, haut);
@@ -126,6 +134,19 @@
     c.fillStyle = g; c.beginPath(); c.moveTo(V.gauche, P.H);
     for (var x = V.gauche; x <= V.droite + 16; x += 16) c.lineTo(x, P.EAU + 3 * Math.sin(x / 46 + t * 1.6));
     c.lineTo(V.droite + 16, P.H); c.fill();
+  };
+  // écran debout : ce qui vit au fond de la rivière, sous l'établi (algues, poissons, bulles, une étoile de mer)
+  D.profondeurs = function (c, xG, xD, haut, t) {
+    var bas = P.H, l = xD - xG, i, x, y, k;
+    c.fillStyle = 'rgba(20,70,110,.28)'; c.beginPath(); c.moveTo(xG - 60, bas + 10); for (x = xG - 60; x <= xD + 60; x += 20) c.lineTo(x, bas - 34 - 16 * Math.sin(x / 70 + 1)); c.lineTo(xD + 60, bas + 10); c.fill();
+    c.lineCap = 'round'; for (i = 0; i < 7; i++) { x = xG + l * (0.06 + i * 0.147); k = 50 + alea(i + 3) * 70; c.strokeStyle = i % 2 ? '#3f9f86' : '#59b98c'; c.lineWidth = 9; c.beginPath(); c.moveTo(x, bas); c.quadraticCurveTo(x + 16 * Math.sin(t * 1.1 + i), bas - k * 0.5, x + 26 * Math.sin(t * 0.9 + i), bas - k); c.stroke(); }
+    var place = bas - 90 - haut; if (place < 60) return;
+    for (i = 0; i < 5; i++) {
+      var v = (i % 2 ? -1 : 1) * (18 + i * 5), tour = l + 160, dx = ((i * 0.37 * tour + t * v) % tour + tour) % tour; x = xG - 80 + dx; y = haut + place * (0.08 + i * 0.21) + 8 * Math.sin(t * 1.4 + i * 2); k = 0.9 + (i % 3) * 0.28;
+      c.save(); c.translate(x, y); c.scale(v > 0 ? k : -k, k); c.fillStyle = [C.jaune, C.corail, '#ffe9d0', C.menthe, '#ff9f5a'][i];
+      c.beginPath(); c.moveTo(-16, 0); c.lineTo(-34, -13 + 3 * Math.sin(t * 7 + i)); c.lineTo(-34, 13 + 3 * Math.sin(t * 7 + i)); c.fill(); ell(c, 0, 0, 22, 13); c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; ell(c, -3, -4, 11, 4); c.fill(); c.fillStyle = '#fff'; ell(c, 11, -3, 4.6, 4.6); c.fill(); c.fillStyle = C.encre; ell(c, 12, -3, 2.4, 2.4); c.fill(); c.restore();
+    }
+    c.strokeStyle = 'rgba(233,251,255,.6)'; c.lineWidth = 2.5; for (i = 0; i < 9; i++) { y = bas - ((i * 0.13 + t * 0.05) % 1) * (bas - haut); ell(c, xG + l * alea(i + 20) + 6 * Math.sin(t + i), y, 4 + i % 3 * 2, 4 + i % 3 * 2); c.stroke(); }
   };
   D.vagues = function (c, V, t) {            // par-dessus ce qui trempe
     for (var i = 0; i < 4; i++) {

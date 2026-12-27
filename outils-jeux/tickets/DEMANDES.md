@@ -4,15 +4,16 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 
 | Demande | Où elle en est |
 |---|---|
+| Le jeu des ponts, sur un téléphone tenu debout : du vide partout et tout coincé en bas ; vérifier la mise en page de tous les jeux dans ce sens | Fait le 27/12 : les ponts, le corps humain et les planètes, après avoir regardé les 92 pages ; restent les écrans suivants de chaque jeu : [D7](D7.md) |
 | Académia en 3D sur un ordinateur : les flèches dessinées à l'écran ne sont peut-être pas nécessaires, et ne marchent pas toujours ; à la souris, cela doit marcher | Fait le 27/12 : elles ne se montrent plus qu'au doigt ; un appui bref fait un pas. Contrôle : `node outils-jeux/souris3d.js` |
 | Une carte qui évolue en algèbre : groupe, puis groupe commutatif, puis anneau (on ajoute la multiplication), puis corps (on peut aussi diviser, sauf par zéro) ; prolonger la carte du groupe de cartes/evolutions.js, sans la doubler | Fait le 27/12 : [E5](E5.md), [K8](K8.md) |
 | Quand le héros va vers le haut, la créature qui le suit reste de profil : la voir de dos, avec ses pattes qui marchent | Fait le 27/12 en 3D ([D5](D5.md)) |
-| Bâtiments encore plus grands, cartes (lieux où l'on marche) un peu plus grandes | Fait le 27/12 : le village, le Dojo (un jardin devant), Albion (une ville de port devant) ; puis Germania et le Duché ; restent deux maisons : [D6](D6.md) |
+| Bâtiments encore plus grands, cartes (lieux où l'on marche) un peu plus grandes | Fait le 27/12 : le village, le Dojo (un jardin devant), Albion (une ville de port devant) ; puis Germania, le Duché, le Jardin et l'Observatoire : [D6](D6.md) |
 | Une collection de cartes d'objets (boulier, balance…) qui évoluent vers un but : boulier, puis calculatrice… | Fait pour trois buts : calculer, peser, mesurer le temps (14 objets à essayer). La suite est dans [E5](E5.md) |
 | Entrer tout de suite, poser les questions tout de suite, jamais « fais d'abord… » | Fait le 27/12 dans les maisons d'Académia |
 | Les animaux glissent en marchant | Fait le 27/12 en 3D ; en 2D, ils sautillent encore : [D5](D5.md) |
 | Expliquer vite le groupe, l'anneau (on ajoute la multiplication) et d'où vient le mot « anneau » | Fait le 27/12 : [E5](E5.md), [K8](K8.md) |
-| Académia en volume, des parcours dans chaque bâtiment | Dojo et Albion faits ; quatre maisons et le dehors : [D6](D6.md) |
+| Académia en volume, des parcours dans chaque bâtiment | Les six bâtiments sont faits ; le dehors reste : [D6](D6.md) |
 | Personnages et animations bien plus beaux, style pour enfants, modèles libres existants ; une 2D plus soignée | Commencé : [D5](D5.md) |
 | Cartes très fines ; dire en fin de jeu quelle carte approche ; images par Gemini plus tard | Commencé : [E4](E4.md) |
 | Ranger tous les jeux, sans mélange d'anciens et de nouveaux | Commencé : [R1](R1.md) |

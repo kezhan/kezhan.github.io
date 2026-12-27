@@ -8,6 +8,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var cv = $('scene'), ctx = cv.getContext('2d');
   var arriere = document.createElement('canvas'), avant = document.createElement('canvas');
+  var BARGE_Y = 598;                 // la hauteur de l'établi ; plus bas quand l'écran est debout (ouvrir)
   var V = { s: 1, ox: 0, oy: 0, gauche: 0, droite: P.L, haut: 0 }, V0 = { s: 1, ox: 0, oy: 0, gauche: 0, droite: P.L, haut: 0 }, dpr = 1;
   var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var T = 0, jeu = null, age = null, index = 0, fete = null, parts = [], minuteries = [], secousse = 0;
@@ -108,14 +109,24 @@
   function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
 
   // ---------- la vue ----------
+  function debout() { return window.innerHeight > window.innerWidth * 1.05; }
   function tailler() {
     var w = window.innerWidth, h = window.innerHeight;
     dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1) * FINESSES[finesse]);
-    // le ciel garde toujours la même échelle ; le chantier, lui, est vu de plus près quand il est petit
-    [V0, V].forEach(function (v) {
-      v.s = Math.min(w / P.L, h / P.H) * (v === V && jeu && jeu.zoom ? jeu.zoom : 1); v.ox = w / 2 - P.L / 2 * v.s; v.oy = h - P.H * v.s;
-      v.gauche = -v.ox / v.s; v.droite = (w - v.ox) / v.s; v.haut = -v.oy / v.s;
-    });
+    if (debout()) {
+      // écran debout : le chantier prend toute la largeur utile, un peu au-dessus du milieu ; dessous, la rivière est profonde jusqu'en bas
+      var sc = jeu && jeu.sc, b = jeu && jeu.barge, g = sc ? sc.xG - (jeu.g ? 178 : 128) : 0, d = sc ? sc.maison + 50 : P.L, milieu, sol = h * 0.46;
+      if (b) { g = Math.min(g, b.x - 10); d = Math.max(d, b.x + b.l + 10); }
+      if (jeu && jeu.niv.cables) { g = Math.min(g, 410); d = Math.max(d, 790); }
+      milieu = (g + d) / 2; V.s = Math.min(w / (d - g), h * 0.5 / (BARGE_Y + 110 - P.SOL), h / 760);
+      V.ox = w / 2 - milieu * V.s; V.oy = sol - P.SOL * V.s; V0.s = V.s * 1.45; V0.ox = w / 2 - P.L / 2 * V0.s; V0.oy = sol - 384 * V0.s;
+    } else {
+      // le ciel garde toujours la même échelle ; le chantier, lui, est vu de plus près quand il est petit
+      var bas = BARGE_Y > 600 ? BARGE_Y + 102 : 700;      // commencé debout, puis l'écran tourné : tout reste visible
+      [V0, V].forEach(function (v) { v.s = Math.min(w / P.L, h / bas) * (v === V && jeu && jeu.zoom && bas === 700 ? jeu.zoom : 1); v.ox = w / 2 - P.L / 2 * v.s; v.oy = h - bas * v.s; });
+    }
+    [V0, V].forEach(function (v) { v.gauche = -v.ox / v.s; v.droite = (w - v.ox) / v.s; v.haut = -v.oy / v.s; });
+    P.H = Math.max(700, (h - V.oy) / V.s, (h - V0.oy) / V0.s);
     [cv, arriere, avant].forEach(function (k) { k.width = Math.round(w * dpr); k.height = Math.round(h * dpr); });
     peindreFond();
   }
@@ -148,6 +159,7 @@
     if (sc.maison) D.maison(b, sc.maison, P.SOL + 2);
   }
   function decorDe(xG, xD, maison) {
+    maison = (maison || xD + 190) - (debout() ? 98 : 0);      // debout, la maison se rapproche : tout le reste peut être plus grand
     return { xG: xG, xD: xD, rochers: [], maison: maison || xD + 190,
       arbres: [{ x: xG - 250, k: 1.05 }, { x: xG - 395, k: 0.8, sapin: true }, { x: xG - 520, k: 1.2, coul: '#3fa77a' }, { x: (maison || xD + 190) + 120, k: 1.1, coul: '#3fa77a' }, { x: (maison || xD + 190) + 235, k: 0.9, sapin: true }, { x: (maison || xD + 190) + 340, k: 1.25 }] };
   }
@@ -261,7 +273,7 @@
   //  LES CHANTIERS
   // =====================================================================================================
   var creer = {};
-  var BARGE_Y = 598, BARGE_H = 94;
+  var BARGE_H = 94;
 
   // ---------- la planche (4 ans) ----------
   creer.planche = function (niv) {
@@ -895,9 +907,9 @@
   function ouvrir(i) {
     index = i; var niv = melanger(i === 'libre' ? CH.libre[age] : CH[age][i]);
     parts = []; minuteries = []; fete = null; taire();
-    jeu = creer[niv.type](niv);
+    BARGE_Y = debout() ? 660 : 598; jeu = creer[niv.type](niv);
     document.body.dataset.age = age;
-    $('consigne').hidden = age === '4'; $('titre').textContent = niv.titre || ''; $('texte').textContent = niv.consigne || ''; $('consigne').classList.remove('alerte');
+    $('consigne').hidden = false; $('titre').textContent = niv.titre || ''; $('texte').textContent = niv.consigne || niv.dire || ''; $('consigne').classList.remove('alerte');
     $('num').hidden = false; $('num').textContent = i === 'libre' ? '★' : (i + 1) + ' / ' + CH[age].length;
     ecran('jeu'); tailler();
     annoncer(niv.dire, 0.5);
@@ -966,13 +978,13 @@
     monde(c, V0); D.nuages(c, V0, t);
     monde(c); if (secousse) c.translate((Math.random() - 0.5) * 10 * secousse * 4, (Math.random() - 0.5) * 10 * secousse * 4);
     if (fete) D.arcEnCiel(c, 600, P.SOL + 30, fete.r + 60, calme ? 1 : fete.t / 1.1);
-    c.save(); c.beginPath(); c.rect(jeu.sc.xG - 2, P.EAU - 20, jeu.sc.xD - jeu.sc.xG + 4, 400); c.clip(); D.eau(c, V, t); c.restore();
+    c.save(); c.beginPath(); c.rect(jeu.sc.xG - 2, P.EAU - 20, jeu.sc.xD - jeu.sc.xG + 4, P.H - P.EAU + 40); c.clip(); D.eau(c, V, t); c.restore();
     c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(avant, 0, 0); c.restore();
     jeu.dessiner(c);
     c.save(); c.beginPath(); var yy;      // l'eau de devant s'arrête aux parois
     for (yy = P.EAU - 26; yy <= P.H + 26; yy += 26) c.lineTo(D.paroi(jeu.sc.xG, -1, yy) + 1, yy);
     for (yy = P.H + 26; yy >= P.EAU - 26; yy -= 26) c.lineTo(D.paroi(jeu.sc.xD, 1, yy) - 1, yy);
-    c.clip(); D.vagues(c, V, t); c.restore();
+    c.clip(); D.vagues(c, V, t); if (P.H > 860) D.profondeurs(c, jeu.sc.xG, jeu.sc.xD, BARGE_Y + 130, t); c.restore();
     if (jeu.dessinerDevant) jeu.dessinerDevant(c);
     dessinerParts(c);
     // la main qui montre le geste, tant que l'enfant de 4 ans n'a rien touché
@@ -1028,5 +1040,5 @@
   lancerDemo(); tailler(); portraits(); ecran('titre');
   boucle();
   // pour les essais automatiques (Playwright) : l'état du chantier, rien de plus
-  window.__ponts = { etat: function () { return { age: age, index: index, ecran: document.body.dataset.ecran, phase: jeu && jeu.phase, essai: !!(jeu && jeu.essai), gagne: !!(jeu && jeu.gagne), erreurs: jeu && jeu.erreurs, vue: { s: V.s, ox: V.ox, oy: V.oy } }; }, jeu: function () { return jeu; } };
+  window.__ponts = { aller: function (a, i) { age = a; ouvrir(i); }, etat: function () { return { age: age, index: index, ecran: document.body.dataset.ecran, phase: jeu && jeu.phase, essai: !!(jeu && jeu.essai), gagne: !!(jeu && jeu.gagne), erreurs: jeu && jeu.erreurs, etabli: BARGE_Y + 47, vue: { s: V.s, ox: V.ox, oy: V.oy } }; }, jeu: function () { return jeu; } };
 })();

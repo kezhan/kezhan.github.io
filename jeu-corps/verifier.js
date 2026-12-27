@@ -10,7 +10,8 @@ var http = require('http'), fs = require('fs'), path = require('path');
 var RACINE = path.join(__dirname, '..'), JEU = '/jeu-corps/';
 var CAPTURES = process.argv.indexOf('--captures') > 0 ? process.argv[process.argv.indexOf('--captures') + 1] : '';
 var PART = (process.argv.join(' ').match(/--part=(\w+)/) || [])[1] || '', SEULE = (process.argv.join(' ').match(/--taille=(\w+)/) || [])[1] || '';   // en parallèle : --part=missions, --part=reste, --part=pages --taille=844x390 (sans rien : tout)
-var TAILLES = [[1180, 820], [1024, 768], [820, 1180], [390, 844], [844, 390]];
+var DEBOUT = process.argv.indexOf('--debout') > 0;      // les missions jouées sur un téléphone tenu debout
+var TAILLES = [DEBOUT ? [412, 800] : [1180, 820], [1024, 768], [820, 1180], [390, 844], [844, 390]];
 var ok = true, nbOk = 0;
 function dit(bon, txt) { if (bon) nbOk++; else ok = false; console.log((bon ? '  ✓ ' : '  ✗ ') + txt); }
 

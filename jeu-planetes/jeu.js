@@ -289,8 +289,11 @@
 
   /* ───────────────────────── la scène et la fusée ───────────────────────── */
   var couches = {};
+  // écran debout : chaque mission se range autrement, plus haute que large, et montre seulement la partie utile de la scène
+  function debout() { return window.innerHeight > window.innerWidth * 1.05; }
+  function cadre(x, y, l, h) { scene.setAttribute('viewBox', [x, y, l, h].join(' ')); }
   function vider() {
-    scene.innerHTML = '';
+    scene.innerHTML = ''; cadre(0, 0, 1200, 620);
     ['fond', 'corps', 'traces', 'dessus', 'haut'].forEach(function (n) { couches[n] = gr('', scene, { 'class': 'c-' + n }); });
     F = null;
   }
@@ -301,8 +304,9 @@
     el('circle', { r: aire(Math.max(r + 12, 50)), 'class': 'touche' }, e);
     e._ = { id: id, x: x, y: y, r: r }; return e;
   }
-  function nommer(e, txt, dy) {
+  function nommer(e, txt, dy, cote) {
     if (e.querySelector('.nom')) return;
+    if (cote) { el('text', { 'class': 'nom', x: e._.r + (e._.id === 'saturne' ? 30 : 14), y: 9, 'text-anchor': 'start' }, e).textContent = txt; return; }
     var t = el('text', { 'class': 'nom', y: (dy !== undefined ? dy : e._.r + 34), 'text-anchor': 'middle' }, e); t.textContent = txt;
   }
   function fusee(x, y, cap, k) {
@@ -428,6 +432,7 @@
   TYPES.trouve = function (m) {
     var pos = m.choix.length === 3 ? [[450, 340], [730, 230], [1010, 350]] : [[400, 370], [620, 215], [850, 385], [1060, 225]];
     var base = { x: 150, y: 500 }, erreurs = 0, bon = null;
+    if (debout()) { pos = m.choix.length === 3 ? [[185, 160], [430, 370], [190, 570]] : [[170, 130], [460, 270], [180, 440], [450, 590]]; base = { x: 330, y: 740 }; cadre(0, 0, 630, 800); }
     fusee(base.x, base.y, -35, 1.6);
     sonde = function () { return { cible: m.cible, astres: [].map.call(couches.corps.querySelectorAll('.corps'), function (e) { return e._; }) }; };
     melange(m.choix).forEach(function (id, i) {   // jamais deux fois à la même place : il faut reconnaître l'astre, pas retenir l'endroit
@@ -455,6 +460,8 @@
     var taille = m.critere === 'taille', items = m.items, n = items.length, slots = [], objs = [], erreurs = 0, choisi = null, reste = n;
     var RO = { mercure: 22, venus: 30, terre: 31, mars: 25, jupiter: 52, saturne: 40, uranus: 36, neptune: 35 };
     function rayon(id) { return taille ? m.r[id] : RO[id]; }
+    var haute = debout() && !taille;      // les orbites descendent, au lieu d'aller vers la droite
+    if (debout()) { if (taille) cadre(270, 20, 660, 620); else cadre(0, 0, 600, 1010); }
 
     if (taille) {
       var esp = n === 3 ? 70 : 46, larg = -esp, x;
@@ -467,27 +474,27 @@
       x = 600 - lt / 2;
       ordre.forEach(function (id) { var r = rayon(id), v = vis(id); objs.push({ id: id, r: r, x0: x + v, y0: 600 - v }); x += 2 * v + 30; });
     } else {
-      var sx = -78, sy = 225;
+      var sx = haute ? 210 : -78, sy = haute ? -95 : 225;
       ORDRE.forEach(function (id, i) {
-        var px = 172 + i * 129;
-        el('circle', { cx: sx, cy: sy, r: px - sx, 'class': 'orbite' }, couches.fond);
-        var s = { id: id, x: px, y: sy, r: 34, rang: i + 1, actif: items.indexOf(id) >= 0 };
-        if (m.deja && m.deja.indexOf(id) >= 0) { s.plein = true; s.deja = true; var d = corps(id, px, sy, RO[id]); nommer(d, A[id].court, 70); d.classList.add('pose'); }
+        var px = haute ? 210 : 172 + i * 129, py = haute ? 118 + i * 116 : sy;
+        el('circle', { cx: sx, cy: sy, r: haute ? py - sy : px - sx, 'class': 'orbite' }, couches.fond);
+        var s = { id: id, x: px, y: py, r: 34, rang: i + 1, actif: items.indexOf(id) >= 0 };
+        if (m.deja && m.deja.indexOf(id) >= 0) { s.plein = true; s.deja = true; var d = corps(id, px, py, RO[id]); nommer(d, A[id].court, 70, haute); d.classList.add('pose'); }
         slots.push(s);
       });
       var so = corps('soleil', sx, sy, 150, couches.fond); so.classList.add('fixe');
       var pas = n === 8 ? 129 : 190;
-      melange(items).forEach(function (id, i) { objs.push({ id: id, r: RO[id], x0: 600 + (i - (n - 1) / 2) * pas, y0: 480 }); });
+      melange(items).forEach(function (id, i) { objs.push({ id: id, r: RO[id], x0: haute ? 480 : 600 + (i - (n - 1) / 2) * pas, y0: haute ? 524 + (i - (n - 1) / 2) * (n === 8 ? 116 : 200) : 480 }); });
     }
     slots.forEach(function (s) {
       s.g = gr('', couches.fond, { 'class': 'slot' + (s.plein ? ' plein' : '') + (s.actif === false ? ' loin' : '') }); tr(s.g, s.x, s.y);
       el('circle', { r: s.r + 5, 'class': 'rond' }, s.g);
-      el('circle', { r: aire(Math.max(s.r + 14, taille ? 52 : 64)), 'class': 'touche' }, s.g);
-      if (s.rang) { var t = el('text', { 'class': 'rang', y: taille ? 0 : -52, 'text-anchor': 'middle' }, s.g); t.textContent = s.rang; }
+      el('circle', { r: aire(Math.max(s.r + 14, taille ? 52 : haute ? 56 : 64)), 'class': 'touche' }, s.g);
+      if (s.rang) { var t = el('text', { 'class': 'rang', x: haute ? -66 : 0, y: taille ? 0 : haute ? 12 : -52, 'text-anchor': 'middle' }, s.g); t.textContent = s.rang; }
       if (s.plein || s.actif === false) return;
       bouton(s.g, 'Une place libre', function () { if (choisi && !occupe && !s.plein) essayer(choisi, s); });
     });
-    fusee(taille ? 90 : 1100, taille ? 120 : 100, taille ? -20 : 160, 1.4);
+    if (haute) fusee(500, 50, 160, 1.4); else fusee(taille ? debout() ? 340 : 90 : 1100, taille ? debout() ? 80 : 120 : 100, taille ? -20 : 160, 1.4);
 
     sonde = function () {
       return { objets: objs.map(function (o) { return { id: o.id, x: o.x, y: o.y, place: !!o.place }; }),
@@ -512,9 +519,9 @@
         o.g.classList.add('pose'); o.g.removeAttribute('tabindex'); o.g.setAttribute('aria-label', maj(A[o.id].nom) + ', à sa place');
         var x1 = o.x, y1 = o.y;
         anime(260, function (k) { var u = doux(k); o.x = x1 + (s.x - x1) * u; o.y = y1 + (s.y - y1) * u; tr(o.g, o.x, o.y); }, function () {
-          nommer(o.g, A[o.id].court, taille ? o.r + 60 : 70);
+          nommer(o.g, A[o.id].court, taille ? o.r + 60 : 70, haute);
           var p = versEcran(s.x, s.y); eclats(p.x, p.y, 6);
-          if (--reste === 0) plusTard(function () { reussi(m, 600, 260); }, 450);
+          if (--reste === 0) plusTard(function () { reussi(m, haute ? 300 : 600, haute ? 450 : 260); }, 450);
         });
         SON.pose(n - reste);
         return;
@@ -531,7 +538,7 @@
     }
     objs.forEach(function (o) {
       o.x = o.x0; o.y = o.y0;
-      o.g = corps(o.id, o.x, o.y, o.r, couches.dessus); o.g.classList.add('prenable'); if (!taille) large(o.g, 64);
+      o.g = corps(o.id, o.x, o.y, o.r, couches.dessus); o.g.classList.add('prenable'); if (!taille) large(o.g, haute ? 56 : 64);
       o.g.setAttribute('role', 'button'); o.g.setAttribute('tabindex', '0'); o.g.setAttribute('aria-label', 'Un astre à ranger');
       var d = null;
       o.g.addEventListener('pointerdown', function (e) {
@@ -565,6 +572,14 @@
   };
 
   /* ───────────────────────── les lancers : décor et vol communs ───────────────────────── */
+  // le niveau, dressé si l'écran est debout, et la partie de la scène où tout se passe
+  function niveau(nom) {
+    var n = P.NIVEAUX[nom]; if (!debout()) return n;
+    n = P.dresser(n); var g = 0, d = 620, h = n.depart.y - 70, b = n.depart.y + 70;
+    n.astres.forEach(function (a) { var r = a.cible ? a.r + 34 : (a.rd || a.r) + 50; h = Math.min(h, a.y - r); b = Math.max(b, a.y + r); });
+    if (nom === 'poussee') b += 130;
+    cadre(g, h, d - g, b - h); n.bas = b; return n;
+  }
   function decor(niv) {
     niv.astres.forEach(function (a) {
       if (a.cible) {
@@ -601,12 +616,12 @@
 
   /* ───────────────────────── mission « poussée » (4 ans) : trois boutons ───────────────────────── */
   TYPES.poussee = function (m) {
-    var niv = P.NIVEAUX.poussee, erreurs = 0, bts = {};
+    var niv = niveau('poussee'), erreurs = 0, bts = {}, D0 = !!niv.debout, bx = D0 ? 140 : 520, by = D0 ? niv.bas - 66 : 545;
     decor(niv);
-    sonde = function () { return { boutons: { petit: [520, 545], moyen: [690, 545], grand: [860, 545] } }; };
+    sonde = function () { return { boutons: { petit: [bx, by], moyen: [bx + 170, by], grand: [bx + 340, by] } }; };
     fusee(niv.depart.x, niv.depart.y, -niv.angle);
     [['petit', 'Petite poussée', 1], ['moyen', 'Poussée moyenne', 2], ['grand', 'Grande poussée', 3]].forEach(function (c, i) {
-      var b = gr('', couches.haut, { 'class': 'pousse' }); tr(b, 520 + i * 170, 545);
+      var b = gr('', couches.haut, { 'class': 'pousse' }); tr(b, bx + i * 170, by);
       el('rect', { x: -72, y: -52, width: 144, height: 104, rx: 30, 'class': 'fond' }, b);
       el('rect', { x: -80, y: -aire(52), width: 160, height: 2 * aire(52), 'class': 'touche' }, b);
       gr(D.fusee(), b, { transform: 'translate(0,-20) scale(.95)' });
@@ -628,14 +643,14 @@
 
   /* ───────────────────────── mission « lancer » (7 ans) : viser, régler la force, décoller ───────────────────────── */
   TYPES.lancer = function (m) {
-    var niv = P.NIVEAUX[m.niveau], dep = niv.depart, c = niv.astres.filter(function (a) { return a.cible; })[0];
+    var niv = niveau(m.niveau), dep = niv.depart, c = niv.astres.filter(function (a) { return a.cible; })[0];
     var vise = { a: Math.round(Math.atan2(dep.y - c.y, c.x - dep.x) * 180 / Math.PI), f: .5 }, erreurs = 0, vieilles = [], apercu = .45, tient = false;
     decor(niv);
     sonde = function () { return { depart: dep, cible: c, aide: niv.aide, angle: vise.a, force: vise.f }; };
     var gf = gr('', couches.dessus, { 'class': 'visee neuf' });
     var prev = el('polyline', { 'class': 'apercu', points: '' }, gf);
     var trait = el('line', { 'class': 'fleche' }, gf), pointe = el('path', { 'class': 'pointe', d: 'M-4,-17L24,0L-4,17z' }, gf);
-    var poignee = el('circle', { r: 42, 'class': 'poignee', tabindex: 0, role: 'slider', 'aria-label': 'Flèche de visée : flèches gauche et droite pour tourner, haut et bas pour la force' }, gf);
+    var poignee = el('circle', { r: aire(42), 'class': 'poignee', tabindex: 0, role: 'slider', 'aria-label': 'Flèche de visée : flèches gauche et droite pour tourner, haut et bas pour la force' }, gf);
     fusee(dep.x, dep.y, -vise.a);
     function dessine() {
       var r = vise.a * Math.PI / 180, L = 62 + vise.f * 150, x = dep.x + L * Math.cos(r), y = dep.y - L * Math.sin(r);
@@ -716,6 +731,7 @@
     return 'rgb(' + [0, 1, 2].map(function (i) { return Math.round(a[i] + (b[i] - a[i]) * k); }).join(',') + ')';
   }
   TYPES.jour = function (m) {
+    if (debout()) cadre(180, 36, 670, 860);
     var C = { x: 610, y: 320 }, R = 165, rot = m.depart, etape = 0, essais = 0, d = null, cible = null;
     el('path', { d: 'M150,' + (C.y - 120) + 'L' + C.x + ',' + (C.y - R) + 'V' + (C.y + R) + 'L150,' + (C.y + 120) + 'z', fill: 'url(#d-rayons)' }, couches.fond);
     var so = corps('soleil', 30, C.y, 150, couches.fond); so.classList.add('fixe');
@@ -729,7 +745,7 @@
       '<path d="M-2,-13L20,0L-2,13z" class="sensp" transform="translate(' + ra * Math.cos(a2) + ',' + ra * Math.sin(a2) + ') rotate(152)"/>', gT);
     el('circle', { r: R + 62, 'class': 'touche', tabindex: 0, role: 'slider', 'aria-label': 'La Terre : flèches gauche et droite pour la faire tourner' }, gT);
     // le ciel de la maison
-    var cx = 1010, cy = 215, gC = gr('<clipPath id="clipCiel"><rect x="-125" y="-95" width="250" height="190" rx="28"/></clipPath>' +
+    var cx = debout() ? 390 : 1010, cy = debout() ? 742 : 215, gC = gr('<clipPath id="clipCiel"><rect x="-125" y="-95" width="250" height="190" rx="28"/></clipPath>' +
       '<rect x="-131" y="-101" width="262" height="202" rx="34" fill="#fff6e0"/>' +
       '<g clip-path="url(#clipCiel)"><rect class="fondciel" x="-125" y="-95" width="250" height="190"/>' +
       '<g class="etoiles" fill="#fff6e0"><circle cx="-90" cy="-60" r="3"/><circle cx="-40" cy="-30" r="2.4"/><circle cx="10" cy="-66" r="3"/><circle cx="60" cy="-40" r="2.4"/><circle cx="96" cy="-70" r="3"/><circle cx="-70" cy="-8" r="2.2"/><circle cx="84" cy="0" r="2.2"/><path d="M34,-18a13,13 0 1 0 12,20a11,11 0 0 1 -12,-20z"/></g>' +
@@ -738,7 +754,7 @@
       '<text class="petit" y="-112" text-anchor="middle">Le ciel de la maison</text><text class="heure" y="136" text-anchor="middle"></text>', couches.haut);
     tr(gC, cx, cy);
     var fondCiel = gC.querySelector('.fondciel'), etoiles = gC.querySelector('.etoiles'), solC = gC.querySelector('.soleilciel'), txtH = gC.querySelector('.heure');
-    fusee(1010, 490, -30, 1.6); F.g.classList.add('flotte');
+    fusee(debout() ? 700 : 1010, debout() ? 760 : 490, -30, 1.6); F.g.classList.add('flotte');
     function heure() { return ((12 + rot / 15) % 24 + 24) % 24; }
     function dessine() {
       gR.setAttribute('transform', 'rotate(' + (-rot).toFixed(1) + ')');
@@ -803,6 +819,7 @@
       : p <= 195 ? 'Pleine Lune' : p < 255 ? 'Lune gibbeuse décroissante' : p <= 285 ? 'Dernier quartier' : 'Dernier croissant';
   }
   TYPES.phases = function (m) {
+    var D0 = debout(), VX = D0 ? 430 : 985, VY = D0 ? 782 : 318; if (D0) cadre(126, 90, 628, 870);
     var C = { x: 480, y: 322 }, RO = 195, phi = m.depart, etape = 0, essais = 0, d = false, cible = null, bouge = 0;
     el('path', { d: 'M110,' + (C.y - 150) + 'L760,' + (C.y - 250) + 'V' + (C.y + 250) + 'L110,' + (C.y + 150) + 'z', fill: 'url(#d-rayons)' }, couches.fond);
     var so = corps('soleil', -20, C.y, 150, couches.fond); so.classList.add('fixe');
@@ -818,9 +835,9 @@
       '<circle cy="-18" r="88" fill="#2b2760"/><g class="ph" transform="translate(0,-18)"></g>' +
       '<g transform="translate(0,-18)" fill="#000" fill-opacity=".07"><circle cx="-30" cy="-30" r="20"/><circle cx="30" cy="-6" r="15"/><circle cx="-8" cy="38" r="22"/><circle cx="44" cy="42" r="10"/></g>' +
       '<text class="nomphase" y="160" text-anchor="middle"></text>', couches.haut);
-    tr(gV, 985, 318);
+    tr(gV, VX, VY, D0 ? ' scale(.86)' : '');
     var ph = gV.querySelector('.ph'), np = gV.querySelector('.nomphase');
-    fusee(730, 548, -25, 1.4); F.g.classList.add('flotte');
+    fusee(D0 ? 645 : 730, D0 ? 700 : 548, -25, 1.4); F.g.classList.add('flotte');
     function place(p) { var a = p * Math.PI / 180; return { x: C.x - RO * Math.cos(a), y: C.y + RO * Math.sin(a) }; }
     function dessine() {
       var q = place(phi); tr(lu, q.x, q.y); lu._.x = q.x; lu._.y = q.y;
@@ -833,8 +850,8 @@
       if (ecart(phi, e.phi) <= (e.tol || 20)) {
         if (cible) { cible.remove(); cible = null; }
         etape++; essais = 0;
-        if (etape >= m.etapes.length) { occupe = true; plusTard(function () { reussi(m, 985, 300); }, 250); return; }
-        var p = versEcran(985, 300); SON.etape(); eclats(p.x, p.y, 8);
+        if (etape >= m.etapes.length) { occupe = true; plusTard(function () { reussi(m, VX, VY - 18); }, 250); return; }
+        var p = versEcran(VX, VY - 18); SON.etape(); eclats(p.x, p.y, 8);
         var s = m.etapes[etape]; consigne(s.t, s.d, null, 'etape'); dire(e.ok + ' ' + s.t + ' ' + s.d);
         return;
       }
@@ -871,11 +888,12 @@
   /* ───────────────────────── mission « relevé » : un dessin, des nombres, des questions ───────────────────────── */
   function dessinReleve(o) {
     couches.fond.innerHTML = ''; couches.corps.innerHTML = '';
+    var D0 = debout(), mi = D0 ? 330 : 600, demi = D0 ? 200 : 410; if (D0) cadre(0, 10, 660, 440);
     var i, x, n, xs, t, ecrit = function (x, y, txt, cls) { t = el('text', { x: x, y: y, 'class': cls || 'donnee', 'text-anchor': 'middle' }, couches.fond); t.textContent = txt; };
     if (o.genre === 'saisons') {
-      el('ellipse', { cx: 600, cy: 205, rx: 410, ry: 95, 'class': 'orbite forte' }, couches.fond);
-      corps('soleil', 600, 205, 74).classList.add('fixe');
-      [[190, 'juin', 1], [1010, 'décembre', -1]].forEach(function (c) {
+      el('ellipse', { cx: mi, cy: 205, rx: demi, ry: 95, 'class': 'orbite forte' }, couches.fond);
+      corps('soleil', mi, 205, 74).classList.add('fixe');
+      [[mi - demi, 'juin', 1], [mi + demi, 'décembre', -1]].forEach(function (c) {
         var g = gr('', couches.corps), inc = o.droit ? 0 : 23;
         tr(g, c[0], 205);
         // l'axe penche du même côté des deux côtés de l'orbite ; la moitié tournée vers le Soleil est éclairée
@@ -885,7 +903,7 @@
       });
       return;
     }
-    n = o.astres.length; xs = n === 1 ? [600] : n === 2 ? [330, 870] : [230, 600, 970];
+    n = o.astres.length; xs = n === 1 ? [mi] : n === 2 ? D0 ? [160, 500] : [330, 870] : D0 ? [115, 330, 545] : [230, 600, 970];
     if (o.lien) {
       x = [xs[0] + o.astres[0][1] * 1.4 + 24, xs[1] - o.astres[1][1] * 1.4 - 24];
       el('path', { d: 'M' + x[0] + ',185H' + x[1] + 'M' + (x[0] + 16) + ',171l-16,14l16,14M' + (x[1] - 16) + ',171l16,14l-16,14', 'class': 'mesure' }, couches.fond);
@@ -900,7 +918,7 @@
   M9.forEach(function (m) { (m.questions || []).forEach(function (q) { q.q = q.q.replace(/ ([?!:])/g, '\u00a0$1').replace(/(\d) (?=\d|[a-z%])/g, '$1\u00a0'); }); });   // un nombre reste avec son unité, un point d'interrogation avec son mot
   TYPES.releve = function (m) {
     var etape = 0, z = $('#choix');
-    fusee(60, 70, -30, 1.1);
+    fusee(60, debout() ? 50 : 70, -30, 1.1);
     function pose() {
       var q = m.questions[etape], ordre = melange(q.choix.map(function (c) { return c[0]; })), rate = 0;
       dessinReleve(q.dessin); z.innerHTML = ''; z.hidden = false; z.classList.toggle('longs', ordre.some(function (t) { return t.length > 24; }));
@@ -912,8 +930,8 @@
           occupe = true; b.classList.add('juste');
           var k = age + '-' + idx + '-' + etape; if (joueur() && !jugee[k]) { jugee[k] = 1; JR.resultat(!rate); }
           etape++;
-          if (etape >= m.questions.length) { plusTard(function () { m = Object.assign({}, m, { bravo: q.ok + ' ' + m.bravo }); reussi(m, 600, 260); }, 900); return; }
-          SON.etape(); var p = versEcran(600, 200); eclats(p.x, p.y, 8);
+          if (etape >= m.questions.length) { plusTard(function () { m = Object.assign({}, m, { bravo: q.ok + ' ' + m.bravo }); reussi(m, debout() ? 330 : 600, 260); }, 900); return; }
+          SON.etape(); var p = versEcran(debout() ? 330 : 600, 200); eclats(p.x, p.y, 8);
           consigne('Oui !', q.ok, null, 'etape'); dire(q.ok);
           plusTard(function () { occupe = false; pose(); var s = m.questions[etape]; consigne(m.t + ' (' + (etape + 1) + '/' + m.questions.length + ')', s.q, null, 'etape'); dire(s.q); }, CALME.matches ? 1500 : 2600);
         });
@@ -1017,6 +1035,7 @@
   function accueil() { feteId++; ecran('titre'); document.body.dataset.type = ''; systeme(false); compte(); }
   function partir(a, debut) { age = a; missions = a === 4 ? M4 : a === 9 ? M9 : M7; idx = debut ? 0 : finie(a) ? reprise(a) : Math.max(reprise(a), dAvance(a)); if (debut) jugee = {}; if (debut) retenir(a, 0); feteId++; ecran('jeu'); document.body.dataset.age = a === 4 ? 4 : 7; document.body.dataset.serie = a; mission(); }
 
+  window.planetesAller = function (a, i) { partir(a, true); idx = i; mission(); };      // pour regarder une mission (outils)
   $('#defs').firstElementChild.innerHTML = D.DEFS;
   $('#dessin4').innerHTML = D.vignette('lune') + D.ICONES.fusee;
   $('#dessin7').innerHTML = D.vignette('saturne') + D.ICONES.fusee;

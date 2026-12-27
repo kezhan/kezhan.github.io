@@ -174,9 +174,12 @@ function examiner() {
   }
 
   async function entrer(p, age) { await p.click('.age[data-age="' + (age === 4 ? 4 : 7) + '"]'); if (age === 9) await p.click('#plusDifficile'); }
+  // en parallèle : --serie=4 | 7 | 9 (dix missions, puis on s'arrête), --mise=390x844 (la mise en page à cette taille) ; --debout : téléphone tenu debout
+  var SERIE = +(process.argv.join(' ').match(/--serie=(\d)/) || [])[1] || 0, MISE = (process.argv.join(' ').match(/--mise=(\w+)/) || [])[1] || '';
+  if (process.argv.indexOf('--debout') > 0) TAILLES[0] = [412, 800];
   var VITE = process.argv.indexOf('--suite') > 0;   // (mise au point) saute la première partie
   /* ---------- 1. les trente missions, par les vrais boutons, avec les erreurs d'un enfant ---------- */
-  for (var age of VITE ? [] : [4, 7, 9]) {
+  for (var age of VITE || MISE ? [] : SERIE ? [SERIE] : [4, 7, 9]) {
     console.log('Les dix missions des ' + age + ' ans');
     var p = await ouvrir(TAILLES[0]);
     if (age === 9) { await p.evaluate(function () { localStorage.setItem('planetes-progres', '{"fini7":1}'); }); await p.reload(); }
@@ -206,6 +209,7 @@ function examiner() {
     await p.context().close();
   }
 
+  if (!SERIE && !MISE) {
   /* ---------- 2. variété ---------- */
   console.log('Variété');
   var v = await ouvrir(TAILLES[1]), places = {}, rangs = {};
@@ -255,14 +259,15 @@ function examiner() {
   dit(ea.n === '3' && ea.muet === 'true' && em === 0, 'le journal et le réglage du son déjà enregistrés sont repris tels quels (3 autocollants, son coupé)');
   await anc.context().close();
 
+  }
   /* ---------- 5. la mise en page, à cinq tailles ---------- */
+  if (SERIE || process.argv.indexOf('--sansmise') > 0) TAILLES = []; if (MISE) TAILLES = [MISE.split('x').map(Number)];
   console.log('Mise en page');
   for (var t of TAILLES) {
     var soucis = [], nom = t[0] + 'x' + t[1], n = 0;
     var m = await ouvrir(t, { avant: function () { try { var a = sessionStorage.getItem('aller'); if (a) localStorage.setItem('planetes-progres', a); } catch (e) { } } });
     var voir = async function (quoi) {
-      await m.waitForTimeout(450); (await m.evaluate(examiner)).forEach(function (s) { if (t[0] < 500 && /cible trop petite.*: (g|circle) «/.test(s)) return;   /* téléphone tenu debout : le jeu demande de tourner l'écran, la scène y est trop petite de toute façon */
-        soucis.push(quoi + ' : ' + s); });
+      await m.waitForTimeout(450); (await m.evaluate(examiner)).forEach(function (s) { soucis.push(quoi + ' : ' + s); });
       if (CAPTURES) { fs.mkdirSync(CAPTURES, { recursive: true }); await m.screenshot({ path: path.join(CAPTURES, nom + '-' + (n < 10 ? '0' : '') + n + '-' + quoi.replace(/[^a-z0-9]+/gi, '_') + '.png') }); } n++;
     };
     await voir('accueil');

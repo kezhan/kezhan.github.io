@@ -35,7 +35,7 @@ a { color: inherit; }
 #consigne.alerte span { font-weight: 700; }
 #consigne.alerte { animation: secoue .45s; }
 @keyframes secoue { 25% { transform: translateX(-6px) rotate(-.6deg); } 60% { transform: translateX(5px) rotate(.5deg); } }
-body[data-age="4"] #consigne { display: none; }
+@media (orientation: landscape) { body[data-age="4"] #consigne { display: none; } }
 body[data-age="4"] #num { margin-left: auto; }
 body:not([data-ecran="jeu"]) #consigne, body:not([data-ecran="jeu"]) #num { display: none; }
 body:not([data-ecran="jeu"]) #redire, body:not([data-ecran="jeu"]) #redire[hidden] + #son { margin-left: auto; }
@@ -122,10 +122,6 @@ body[data-age="4"] #bravoTitre { font-size: 2.6rem; color: var(--corail); }
 #actions #reponses button:not(:disabled):hover { background: var(--jaune); }
 body:not([data-ecran="jeu"]) #actions { display: none; }
 
-#tourne { display: none; position: fixed; left: 12px; right: 12px; top: 76px; margin: 0; text-align: center; font-weight: 700; z-index: 2;
-  background: var(--papier); border-radius: 16px; padding: 8px 12px; box-shadow: 0 4px 0 rgba(43, 37, 64, .2); }
-@media (orientation: portrait) and (max-width: 620px) { body[data-ecran="jeu"] #tourne { display: block; } }
-
 :focus-visible { outline: 4px solid var(--encre); outline-offset: 3px; }
 
 /* ---- petits écrans ---- */
@@ -148,13 +144,13 @@ body:not([data-ecran="jeu"]) #actions { display: none; }
 }
 @media (max-width: 620px) { .ages { gap: 10px; } #actions .mot { display: none; } #consigne b { display: none; } }
 
-/* téléphone debout : la consigne passe sous la barre, sur toute la largeur, et l'invitation à tourner l'écran se met dans le ciel vide */
-@media (orientation: portrait) and (max-width: 620px) {
-  #barre { flex-wrap: wrap; } #consigne { order: 9; flex: 1 0 100%; max-width: none; margin-top: 2px; }
-  #tourne { top: 30vh; }
+/* écran debout : la consigne passe sous la barre, en grand, sur toute la largeur ; les boutons d'action sont en bas, sous le pouce */
+@media (orientation: portrait) {
+  #barre { flex-wrap: wrap; } #consigne { order: 9; flex: 1 0 100%; margin-top: 6px; padding: 10px 18px 14px; text-align: center; border-radius: 20px; }
+  #consigne b { display: block; font-size: 1.05rem; margin: 0; } #consigne span { font-size: 1.12rem; font-weight: 700; }
+  body:not([data-ecran="jeu"]) #consigne, body[data-age="4"] #consigne b { display: none; } body:not([data-age="4"]) #num { margin-left: auto; }
+  #actions { bottom: calc(18px + var(--bas)); }
 }
-/* écran debout, tablette comprise : les boutons se rangent au-dessus du chantier, qui occupe le bas de l'écran, et ne cachent plus la barge */
-@media (orientation: portrait) { #actions { bottom: calc(58.4vw + 6px); } }
 
 @media (prefers-reduced-motion: reduce) {
   .panneau, .carton, .etoiles i, .choix .grand, #pierres button.ici, #consigne.alerte, #paquet:hover .cartes { animation: none; }

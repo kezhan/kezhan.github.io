@@ -39,7 +39,7 @@
           return { fin: s.cible && passe ? 'cible' : 'astre', astre: s.id, tot: !!s.cible && !passe, points: pts, t: i * PAS };
         }
       }
-      if (x < -MARGE || x > L + MARGE || y < -MARGE || y > H + MARGE) return { fin: 'perdu', points: pts, t: i * PAS };
+      if (x < -MARGE || x > (niv.debout ? H : L) + MARGE || y < -MARGE || y > (niv.debout ? L : H) + MARGE) return { fin: 'perdu', points: pts, t: i * PAS };
     }
     return { fin: 'perdu', points: pts, t: niv.limite };
   }
@@ -105,6 +105,16 @@
     }
   };
 
-  var P = { L: L, H: H, NIVEAUX: NIVEAUX, lancer: lancer, vitesse: vitesse };
+  // le même lancer, tourné d'un quart de tour : la fusée monte (écran tenu debout) ; mêmes distances, mêmes forces
+  function dresser(niv) {
+    var n = {}, k; for (k in niv) n[k] = niv[k];
+    function q(a) { var o = {}, j; for (j in a) o[j] = a[j]; o.x = a.y; o.y = L - a.x; return o; }
+    n.debout = true; n.depart = q(niv.depart); n.astres = niv.astres.map(q);
+    if (niv.angle !== undefined) n.angle = niv.angle + 90;
+    if (niv.aide) n.aide = { angle: niv.aide.angle + 90, force: niv.aide.force };
+    return n;
+  }
+
+  var P = { dresser: dresser, L: L, H: H, NIVEAUX: NIVEAUX, lancer: lancer, vitesse: vitesse };
   if (typeof module !== 'undefined' && module.exports) module.exports = P; else racine.Physique = P;
 })(typeof window !== 'undefined' ? window : this);

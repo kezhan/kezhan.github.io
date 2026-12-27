@@ -92,3 +92,6 @@ Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
 - 27/12/2026 — Académia : la Montagne de Germania en volume, ses trains, sa maison-horloge et ses engrenages. Voir D6.
 - 27/12/2026 — Académia : le château du Duché en volume, son pont-levis, ses souterrains et son donjon. Voir D6.
 - 27/12/2026 — Académia en 3D à la souris : plus de flèches à l'écran sans doigt, un appui bref fait un pas, contrôle souris3d.js.
+- 27/12/2026 — Académia : le Jardin et son labyrinthe, l'Observatoire et sa fusée, en volume. Voir D6.
+- 27/12/2026 — Le jeu des ponts sur téléphone debout : chantier grand et centré, rivière profonde. Voir D7.
+- 27/12/2026 — Le corps humain et les planètes sur téléphone debout : 60 missions réarrangées. Voir D7.

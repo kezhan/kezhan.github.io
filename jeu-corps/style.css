@@ -285,8 +285,6 @@ h1 .b { color: var(--corail); text-shadow: 0 .05em 0 var(--corail-f), 0 .11em 0 
   #texte { font-size: 14px; }
 }
 @media (orientation: portrait) and (max-width: 600px) {
-  #tourne { display: block; position: fixed; left: 12px; right: 12px; bottom: 12px; margin: 0; padding: 8px 14px; border-radius: 18px; background: var(--encre); color: #fff; text-align: center; font-weight: 700; z-index: 4; pointer-events: none; }
-  body:not([data-ecran="jeu"]) #tourne { display: none; }
   .rang { grid-template-columns: repeat(3, 1fr); row-gap: 10px; }
   .mission, .lot { --p: clamp(58px, 20vw, 96px); }
   #carte { justify-content: flex-start; padding-top: 8px; }
@@ -296,8 +294,9 @@ h1 .b { color: var(--corail); text-shadow: 0 .05em 0 var(--corail-f), 0 .11em 0 
   body[data-ecran="jeu"] { --haut: 154px; }
   body[data-ecran="jeu"] #barre { align-items: flex-start; }
   #consigne { position: absolute; top: 72px; left: 12px; right: 12px; min-height: 74px; }
-  #texte { font-size: 15px; -webkit-line-clamp: 4; }
+  #texte { font-size: 15px; -webkit-line-clamp: 6; }
 }
+@media (orientation: portrait) { .fiche { opacity: 0; } .fiche.vue { opacity: 0; } .fiche.ici { opacity: 1; } }
 
 /* ----- moins de mouvement ----- */
 @media (prefers-reduced-motion: reduce) {

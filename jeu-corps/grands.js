@@ -50,7 +50,7 @@ function mMuscles() {
   ];
   var Q = { biceps: 'Pour plier le bras, un muscle se raccourcit et gonfle. Lequel ?', triceps: 'Pour tendre le bras, quel muscle tire à son tour ?', humerus: 'Quel os va de l’épaule au coude ?', avant: 'Touche les deux os qui tournent pour retourner la main.',
     coude: 'Où se trouve l’articulation, comme la charnière d’une porte ?', tendon: 'Qu’est-ce qui attache le biceps à l’os, comme une corde ?' };
-  return { type: 'touche', f: UN, zones: zones,
+  return { type: 'touche', f: UN, zones: zones, cadre: [36, 100, 860, 450],
     decor: T.rond(460, 310, 285) + trait('M150 350L604 364', peau, 212) + '<ellipse cx="400" cy="268" rx="190" ry="84" fill="' + peau + '"/>' + trait('M604 364L742 130', peau, 128) + '<circle cx="604" cy="372" r="98" fill="' + peau + '"/>' + trait('M742 130L770 82', peau, 104) + trait('M760 84L816 60M768 96L826 92M764 108L818 122', peau, 34) +
       '<g class="muscle m-triceps">' + trait('M560 410L622 398M240 368L186 360', '#fff3df', 18) + '<path d="' + triceps + '" fill="#d9525a"/>' + trait('M290 388C370 428 460 436 530 414M300 404C370 440 440 446 500 432', '#f08a8c', 5) + '</g>' +
       D.os(206, 338, 574, 358, 26) + D.os(624, 344, 722, 178, 16) + D.os(656, 356, 752, 196, 16) +
@@ -90,7 +90,7 @@ function mOeil() {
   ];
   var Q = { cornee: 'Quelle vitre transparente et bombée protège l’avant de l’œil ?', iris: 'Quel anneau donne sa couleur à l’œil, et se resserre en pleine lumière ?', pupille: 'Par quel trou la lumière entre-t‑elle ?', cristallin: 'Quelle lentille change de forme pour voir net, de près ou de loin ?',
     retine: 'Sur quel écran l’image se dessine-t‑elle, à l’envers ?', nerf: 'Par quel câble l’image part-elle vers le cerveau ?' };
-  return { type: 'touche', f: UN, zones: zones,
+  return { type: 'touche', f: UN, zones: zones, cadre: [8, 70, 930, 460],
     decor: '<path d="M366 176A213.700 213.700 0 1 1 366 424z" fill="#fff" stroke="#e8d9cf" stroke-width="10"/><circle cx="540" cy="300" r="190" fill="#eef8fb"/><path d="M366 176Q244 300 366 424L404 404V196z" fill="#dff3fb"/>' + trait('M750 372L900 414', '#e9bd4e', 50) + trait('M756 366L900 406M752 382L896 424', '#f7dc8d', 6) +
       trait(arc, '#f0925c', 20) + trait('M366 176Q244 300 366 424', '#8fd0ea', 16) + trait('M384 178L398 238M398 362L384 422', '#6a8f3c', 26) + trait('M384 184L395 232M395 368L384 416', '#93b95c', 8) +
       '<ellipse cx="462" cy="300" rx="34" ry="84" fill="#bfe3f5" stroke="#7fb9d8" stroke-width="5"/>' + trait('M446 252q-8 44 0 84', '#fff', 7, ' opacity=".8"') +
@@ -119,13 +119,15 @@ function mDents() {
     z('premolaire', 'les prémolaires', 'ce sont les prémolaires', 'elles écrasent', formes.premolaire, cs.premolaire, 34), z('molaire', 'les molaires', 'ce sont les molaires', 'elles broient', formes.molaire, cs.molaire, 40),
     z('dentine', 'la dentine', 'c’est la dentine', 'l’ivoire, sous l’émail', '<path d="' + racine + '"/>', [[706, 330]], 22), z('email', 'l’émail', 'c’est l’émail', 'la matière la plus dure du corps', '<path d="' + email + '"/>', [[770, 164]], 28), z('pulpe', 'la pulpe', 'c’est la pulpe', 'des nerfs et du sang', '<path d="' + pulpe + '"/>', [[770, 300]], 36)
   ];
+  var bas = T.debout() ? 'translate(-485,500)' : '';   // écran debout : la dent coupée passe sous la mâchoire
+  if (bas) zones.slice(4).forEach(function (o) { o.forme = '<g transform="' + bas + '">' + o.forme + '</g>'; o.cs = o.cs.map(function (c) { return [c[0] - 485, c[1] + 500]; }); });
   var Q = { incisive: 'Quelles dents coupent la nourriture, comme des ciseaux ?', canine: 'Quelles dents pointues déchirent la viande ? Il y en a deux sur cette mâchoire.', premolaire: 'Quelles dents d’adulte sont juste derrière les canines ?', molaire: 'Quelles grosses dents du fond broient les aliments ?',
     email: 'Dans la dent coupée en deux, où est la couche la plus dure du corps ?', dentine: 'Quelle couche jaune se trouve sous l’émail et forme les racines ?', pulpe: 'Une carie fait mal quand elle arrive près des nerfs. Où sont-ils ?' };
   var arc = 'M97 92' + pts.filter(function (p, n) { return n && n % 20 === 0; }).map(function (p) { return 'L' + p[0].toFixed(0) + ' ' + p[1].toFixed(0); }).join('');
-  return { type: 'touche', f: UN, zones: zones,
+  return { type: 'touche', f: UN, zones: zones, cadre: [0, 10, 570, 1072],
     decor: '<path d="' + arc + 'z" fill="#c9545f"/><path d="M285 240c70 0 96 60 92 130-4 60-40 90-92 90s-88-30-92-90c-4-70 22-130 92-130z" fill="#ef8d93"/>' + trait('M285 270v130', '#d9707a', 6) + trait(arc, '#f7a5ab', 96) + dents +
-      '<rect x="596" y="352" width="348" height="226" rx="34" fill="#f7a5ab"/><rect x="610" y="420" width="320" height="146" rx="26" fill="#f6e3c4"/><path d="' + racine + '" fill="#f7dc9c" stroke="#d8b978" stroke-width="4"/><path d="' + email + '" fill="#fff" stroke="#bcd4e2" stroke-width="4"/><path d="' + pulpe + '" fill="#e8636a"/>' + trait('M770 280v66M752 380l-20 80M788 380l20 80', '#ffd84a', 5) +
-      '<text class="chip petit fort" x="285" y="42">Mâchoire d’adulte, vue de dessus</text><text class="chip petit fort" x="770" y="80">Une dent coupée en deux</text>',
+      '<g transform="' + bas + '"><rect x="596" y="352" width="348" height="226" rx="34" fill="#f7a5ab"/><rect x="610" y="420" width="320" height="146" rx="26" fill="#f6e3c4"/><path d="' + racine + '" fill="#f7dc9c" stroke="#d8b978" stroke-width="4"/><path d="' + email + '" fill="#fff" stroke="#bcd4e2" stroke-width="4"/><path d="' + pulpe + '" fill="#e8636a"/>' + trait('M770 280v66M752 380l-20 80M788 380l20 80', '#ffd84a', 5) + '<text class="chip petit fort" x="770" y="80">Une dent coupée en deux</text></g>' +
+      '<text class="chip petit fort" x="285" y="42">Mâchoire d’adulte, vue de dessus</text>',
     etapes: melange(zones).map(function (o) { return { z: o.id, dit: Q[o.id], ok: maj(o.nom) + ' : ' + o.role + '.' }; }) };
 }
 
@@ -167,7 +169,7 @@ function mSang() {
   var zones = [z('plasma', 'le plasma', 'c’est le plasma', 'le liquide qui porte tout', 44), z('rouge', 'un globule rouge', 'c’est un globule rouge', 'il transporte l’oxygène', 48), z('blanc', 'un globule blanc', 'c’est un globule blanc', 'il attaque les microbes', 56), z('plaquette', 'les plaquettes', 'ce sont des plaquettes', 'elles bouchent les coupures', 44), z('microbe', 'le microbe', 'c’est un microbe', 'un intrus à chasser', 40)];
   zones[0].forme = '<circle cx="500" cy="300" r="280"/>';
   var Q = { rouge: 'Qui transporte l’oxygène, et donne sa couleur au sang ?', blanc: 'Qui défend le corps en avalant les microbes ?', plaquette: 'Tu t’es coupé le doigt. Qui bouche le trou et forme la croûte ?', plasma: 'Quel liquide jaune pâle porte tout le reste ? Touche-le, entre les cellules.', microbe: 'Un seul ne devrait pas être là. Trouve l’intrus !' };
-  return { type: 'touche', f: UN, zones: zones,
+  return { type: 'touche', f: UN, zones: zones, cadre: [196, 0, 640, 612],
     decor: trait('M706 506L800 590', '#3b2a4f', 44) + '<circle cx="500" cy="300" r="288" fill="#fdeebd" stroke="#3b2a4f" stroke-width="14"/><circle cx="500" cy="300" r="276" fill="none" stroke="#fff" stroke-width="6" opacity=".7"/>' + h,
     etapes: melange(zones).map(function (o) { return { z: o.id, dit: Q[o.id], ok: maj(o.nom) + ' : ' + o.role + '.' }; }) };
 }
@@ -187,12 +189,12 @@ var ORGANES = { poumons: ['les poumons', 'air'], trachee: ['la trachée', 'air']
 var ROLES = { poumons: 'Ils font passer l’oxygène de l’air dans le sang.', trachee: 'Ce tuyau conduit l’air de la gorge aux poumons.', diaphragme: 'Ce muscle, sous les poumons, descend pour faire entrer l’air.', coeur: 'Cette pompe pousse le sang partout.', artere: 'Elle emporte le sang loin du cœur.', veine: 'Elle ramène le sang vers le cœur.',
   estomac: 'Il brasse les aliments et en fait une bouillie.', intestins: 'Les nutriments y passent dans le sang.', foie: 'Il fabrique la bile, qui aide à digérer les graisses.', cerveau: 'Il pense, décide et envoie les ordres.', moelle: 'Ce gros câble de nerfs descend dans le dos.', nerf: 'Il porte les messages, comme un fil électrique.' };
 function mSystemes() {
-  var fam = [['air', 'Respirer', '#6fb7ff'], ['sang', 'Faire circuler', '#ff7f86'], ['repas', 'Digérer', '#ffb45a'], ['ordre', 'Commander', '#ffd23f']], xs = [133, 378, 622, 867];
+  var fam = [['air', 'Respirer', '#6fb7ff'], ['sang', 'Faire circuler', '#ff7f86'], ['repas', 'Digérer', '#ffb45a'], ['ordre', 'Commander', '#ffd23f']], q4 = T.quatre();
   var choix = fam.reduce(function (l, f) { return l.concat(melange(Object.keys(ORGANES).filter(function (k) { return ORGANES[k][1] === f[0]; })).slice(0, 2)); }, []);
-  return { type: 'glisse', noms: true, pause: 2400,
-    decor: fam.map(function (x, i) { return '<g transform="translate(' + xs[i] + ',150)"><rect x="-112" y="-128" width="224" height="232" rx="34" fill="#fff" stroke="' + x[2] + '" stroke-width="8"/><path d="M-112-70v-24a34 34 0 0 1 34-34h156a34 34 0 0 1 34 34v24z" fill="' + x[2] + '"/><text class="chip" y="-90">' + x[1] + '</text></g>'; }).join('') + '<rect class="plateau" x="20" y="272" width="960" height="318" rx="40"/>',
-    cibles: fam.map(function (x, i) { return { type: x[0], x: xs[i], y: 172, r: 108, cap: 2, places: [[xs[i] - 52, 178], [xs[i] + 52, 178]], ef: .98 }; }),
-    pieces: ranger(choix.map(function (n) { var o = ORGANES[n]; return { type: o[1], nom: o[0], svg: (ICI[n] || D.O[n])(), e: 1.15, ok: maj(o[0]) + '. ' + ROLES[n], aide: maj(o[0]) + ' ? ' + ROLES[n], ny: 72, bh: 60 }; }), grille([140, 380, 620, 860], [344, 492])),
+  return { type: 'glisse', noms: true, pause: 2400, cadre: q4.cadre,
+    decor: fam.map(function (x, i) { return '<g transform="translate(' + q4.xs[i] + ',' + q4.ys[i] + ')"><rect x="-112" y="-128" width="224" height="232" rx="34" fill="#fff" stroke="' + x[2] + '" stroke-width="8"/><path d="M-112-70v-24a34 34 0 0 1 34-34h156a34 34 0 0 1 34 34v24z" fill="' + x[2] + '"/><text class="chip" y="-90">' + x[1] + '</text></g>'; }).join('') + q4.plateau,
+    cibles: fam.map(function (x, i) { return { type: x[0], x: q4.xs[i], y: q4.ys[i] + 22, r: 108, cap: 2, places: [[q4.xs[i] - 52, q4.ys[i] + 28], [q4.xs[i] + 52, q4.ys[i] + 28]], ef: .98 }; }),
+    pieces: ranger(choix.map(function (n) { var o = ORGANES[n]; return { type: o[1], nom: o[0], svg: (ICI[n] || D.O[n])(), e: 1.15, ok: maj(o[0]) + '. ' + ROLES[n], aide: maj(o[0]) + ' ? ' + ROLES[n], ny: 72, bh: 60 }; }), q4.places),
     consigne: 'Le corps est une équipe de quatre systèmes. À quoi sert chaque organe ? Range-le avec les siens.', picto: D.svg(ICI.moelle()) };
 }
 
@@ -230,16 +232,16 @@ PB.cheveux = function () { var a = auHasard([6, 8, 10, 12]), g = auHasard([14, 1
 function couper(t, n) { var l = [''], i = 0; t.split(' ').forEach(function (m) { if (l[i] && (l[i] + ' ' + m).length > n) l[++i] = ''; l[i] += (l[i] ? ' ' : '') + m; }); return l; }
 function moteurCalcul(m, fin) {
   var liste = m.types.map(function (t) { var p = PB[t](); p.type = t; return p; }), i = 0, err = 0, saisie = '', bloque = false, P;
-  var NOMS = ['7', '8', '9', '4', '5', '6', '1', '2', '3', 'eff', '0', 'ok'], pos = {};
-  var touches = NOMS.map(function (n, j) { var x = 700 + (j % 3) * 118, y = 176 + Math.floor(j / 3) * 114; pos[n] = [x, y];
+  var NOMS = ['7', '8', '9', '4', '5', '6', '1', '2', '3', 'eff', '0', 'ok'], pos = {}, bas = T.debout(), dx = bas ? -506 : 0, dy = bas ? 536 : 0;   // écran debout : la question est déjà dans la consigne, le pavé passe sous les nombres
+  var touches = NOMS.map(function (n, j) { var x = 700 + (j % 3) * 118, y = 176 + Math.floor(j / 3) * 114; pos[n] = [x + dx, y + dy];
     return '<g class="tch t-' + n + '" data-t="' + n + '" transform="translate(' + x + ',' + y + ')"><g><rect x="-54" y="-51" width="108" height="102" rx="26"/>' + (n === 'eff' ? trait('M22-16H-10L-26 0-10 16H22zM-2-6L12 6M12-6L-2 6', '#fff', 5) : '<text y="14">' + (n === 'ok' ? 'OK' : n) + '</text>') + '</g></g>'; }).join('');
-  T.monter('<rect class="plateau" x="14" y="10" width="596" height="580" rx="40"/><g id="g-pb"></g><rect class="ecran-calc" x="646" y="14" width="344" height="92" rx="28"/><text id="saisie" x="800" y="78"></text><text id="unite" x="818" y="70"></text>' + touches);
+  T.monter('<rect class="plateau" x="14" y="' + (bas ? 236 : 10) + '" width="596" height="' + (bas ? 304 : 580) + '" rx="40"/><g id="g-pb"></g><g transform="translate(' + dx + ',' + dy + ')"><rect class="ecran-calc" x="646" y="14" width="344" height="92" rx="28"/><text id="saisie" x="800" y="78"></text><text id="unite" x="818" y="70"></text>' + touches + '</g>', [0, 228, 624, 902]);
   T.etapes(liste.length);
   function ecrire() { var s = T.$('#saisie'), u = T.$('#unite'), t = saisie.replace(/\B(?=(\d{3})+$)/g, ' ') || '?'; s.textContent = t; s.classList.toggle('vide', !saisie); u.textContent = P.unite; }
   function demander() {
     P = liste[i]; err = 0; saisie = ''; bloque = false;
     var l = couper(P.q, 44), y0 = 62;
-    T.$('#g-pb').innerHTML = l.map(function (t, j) { return '<text class="pb-q" x="312" y="' + (y0 + j * 34) + '">' + t + '</text>'; }).join('') +
+    T.$('#g-pb').innerHTML = (bas ? [] : l).map(function (t, j) { return '<text class="pb-q" x="312" y="' + (y0 + j * 34) + '">' + t + '</text>'; }).join('') +
       D.g('translate(152,392) scale(2.1)', P.icone) + P.donnees.map(function (d, j) { var y = 392 + (j - (P.donnees.length - 1) / 2) * 100; return '<g transform="translate(436,' + y + ')"><rect x="-146" y="-43" width="292" height="86" rx="24" fill="#fff"/><text class="pb-v" y="-2">' + d[0] + '</text><text class="pb-n" y="27">' + d[1] + '</text></g>'; }).join('');
     ecrire(); T.consigne(P.q, D.svg(P.icone));
   }
@@ -249,7 +251,7 @@ function moteurCalcul(m, fin) {
     if (t !== 'ok') { if (saisie.length < 6) saisie = saisie === '0' ? t : saisie + t; T.sons.prend(); ecrire(); return; }
     if (!saisie) return;
     if (+saisie === P.rep) {
-      bloque = true; T.sons.pose(); T.etincelles(818, 60, 12); T.etapeFaite(i); T.dire('Oui ! ' + P.expl); T.montrer('Oui ! ' + P.expl); i++;
+      bloque = true; T.sons.pose(); T.etincelles(818 + dx, 60 + dy, 12); T.etapeFaite(i); T.dire('Oui ! ' + P.expl); T.montrer('Oui ! ' + P.expl); i++;
       T.apres(3000, i < liste.length ? demander : fin);
     } else {
       err++; T.sons.oups(); saisie = ''; ecrire(); var a = err === 1 ? P.aides[0] : err === 2 ? P.aides[1] : 'Regarde : ' + P.expl + ' Écris la réponse.';

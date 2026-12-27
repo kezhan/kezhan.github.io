@@ -108,11 +108,12 @@ function etapeFaite(i) { var p = $$('#etapes i')[i]; if (p) p.className = 'ok'; 
 
 /* ---------- effets dans la scène ---------- */
 // la mission en volume (enfant3d.js) : la scène dessinée passe au-dessus et ne garde que les effets, à la taille de l'écran
-var TROIS = null, vue3 = null, LARG = 1000;
+var TROIS = null, vue3 = null, LARG = 1000, GAUCHE = 0;
 function preparer3D() { if (TROIS) return TROIS; try { TROIS = import('./enfant3d.js').catch(function () { return null; }); } catch (e) { TROIS = Promise.resolve(null); } return TROIS; }
 function fermer3D() { if (vue3) { vue3.fermer(); vue3 = null; } corps.classList.remove('en3d'); LARG = 1000; scene.setAttribute('viewBox', '0 0 1000 600'); }
-function monter(h) {
-  fermer3D();
+// cadre : [x, y, largeur, hauteur], la partie de la scène montrée quand l'écran est debout
+function monter(h, cadre) {
+  fermer3D(); GAUCHE = 0; if (cadre && debout()) { GAUCHE = cadre[0]; LARG = cadre[0] + cadre[2]; scene.setAttribute('viewBox', cadre.join(' ')); }
   scene.innerHTML = h + '<g id="g-fx"></g><g id="g-main" class="main-aide" hidden>' + D.g('translate(0,26) rotate(-18)', D.OBJ.doigt()) + '</g>';
 }
 function etincelles(x, y, n) {
@@ -123,7 +124,7 @@ function etincelles(x, y, n) {
 }
 function bulle(x, y, t, reste) {
   var fx = $('#g-fx'); if (!fx || !t) return; var w = t.length * 11.5 + 36;
-  x = Math.max(w / 2 + 8, Math.min(LARG - 8 - w / 2, x)); y = Math.max(30, y);
+  x = Math.max(GAUCHE + w / 2 + 8, Math.min(LARG - 8 - w / 2, x)); y = Math.max(30, y);
   var el = svgEl('<g transform="translate(' + x + ',' + y + ')"><g class="bulle"><rect x="' + -w / 2 + '" y="-21" width="' + w + '" height="42" rx="21"/><text y="7.5">' + t + '</text></g></g>');
   fx.appendChild(el); if (!reste) apres(2300, function () { el.remove(); });
 }
@@ -137,7 +138,10 @@ function mainAide(x1, y1, x2, y2) {
 /* ---------- des morceaux de décor ---------- */
 function tapis(x, rx) { return '<ellipse cx="' + x + '" cy="566" rx="' + (rx || 170) + '" ry="20" fill="#3b2a4f" opacity=".1"/>'; }
 function rond(x, y, r, c) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (c || '#fff') + '" opacity=".55"/>'; }
-function plateau(x, y, w, h) { return '<rect class="plateau" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="34"/>'; }
+// écran debout : l'établi des pièces passe sous le dessin, qui prend toute la largeur (moteurGlisse le pose lui-même)
+var bac = null;
+function debout() { return innerHeight > innerWidth * 1.05; }
+function plateau(x, y, w, h) { bac = { x: x }; return debout() ? '' : '<rect class="plateau" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="34"/>'; }
 function panneau(x, y, w, h, id, dedans) {
   return '<clipPath id="' + id + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="40"/></clipPath><g clip-path="url(#' + id + ')">' + dedans + '</g>' +
     '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="40" fill="none" stroke="#fff" stroke-width="8"/>';
@@ -178,6 +182,19 @@ function activite(e, etat) {
    cible  { type, x, y, r, cap, places, miroir, ef, vide }
    pièce  { type (absent = intrus), svg, x, y, e, ef, fx, fy, z, nom, ok, aide, non, consigne, picto }
    ===================================================================== */
+// les pièces, rangées sous le dessin en autant de colonnes qu'il faut pour qu'elles soient le plus grandes possible
+function rangerDessous(pieces, L) {
+  var b = scene.getBoundingClientRect(), H = Math.max(600 + L * .42, L * b.height / Math.max(1, b.width)), l = L - 40, h = H - 636, n = pieces.length, W = 0, T = 0, meilleur = null, c, s;
+  pieces.forEach(function (p) { var pr = $('.prise', p.el); pr.style.display = 'none'; p.b = p.el.firstChild.getBBox(); pr.style.display = ''; W = Math.max(W, p.b.width * p.e); T = Math.max(T, p.b.height * p.e); p.ef = p.ef || 0; p.e0 = p.e; });
+  for (c = 1; c <= n; c++) { s = Math.min(l / c / (W + 10), h / Math.ceil(n / c) / (T + 6), 1.5); var v = h / Math.ceil(n / c) * b.width / L < 48 ? s * .4 : s; if (!meilleur || v > meilleur.v) meilleur = { c: c, s: s, v: v }; }   // une rangée laisse au moins 48 px au doigt
+  var rangs = Math.ceil(n / meilleur.c);
+  pieces.slice().sort(function (a, d) { return a.y - d.y || a.x - d.x; }).forEach(function (p, i) {
+    var r = Math.floor(i / meilleur.c), dans = Math.min(meilleur.c, n - r * meilleur.c); p.e *= meilleur.s; p.ox = (p.b.x + p.b.width / 2) * p.e; p.oy = (p.b.y + p.b.height / 2) * p.e; $('.prise', p.el).setAttribute('cx', p.b.x + p.b.width / 2); $('.prise', p.el).setAttribute('cy', p.b.y + p.b.height / 2); $('.prise', p.el).setAttribute('r', Math.min((p.pr || 54) * meilleur.s, h / rangs / 2, l / meilleur.c / 2) / p.e);
+    p.x = L / 2 + (i % meilleur.c - (dans - 1) / 2) * l / Math.max(dans, meilleur.c === dans ? dans : meilleur.c) - (p.b.x + p.b.width / 2) * p.e; p.y = 618 + (r + .5) * h / rangs - (p.b.y + p.b.height / 2) * p.e;
+  });
+  LARG = L; scene.setAttribute('viewBox', '0 0 ' + L + ' ' + H);
+  $('#g-bac').innerHTML = '<rect class="plateau" style="fill:#fff8ec" x="8" y="608" width="' + (L - 16) + '" height="' + (H - 616) + '" rx="34"/>';
+}
 function moteurGlisse(m, fin) {
   var cibles = m.cibles, pieces = m.pieces, drag = null, sel = null, bloque = false, faits = 0, gi = 0;
   var ordre = m.guide ? melange(pieces.filter(function (p) { return p.type; })) : null;
@@ -186,16 +203,19 @@ function moteurGlisse(m, fin) {
     c.n = 0; c.cap = c.cap || 1; if (!c.places) c.places = [[c.x, c.y]];
     h += '<g class="cible" data-i="' + i + '" data-t="' + c.type + '">' + (c.vide || '') + '<circle class="halo" cx="' + c.x + '" cy="' + c.y + '" r="' + c.r + '"/></g>';
   });
-  h += '</g><g id="g-poses"></g><g id="g-pieces">';
+  h += '</g><g id="g-bac"></g><g id="g-poses"></g><g id="g-pieces">';
   pieces.forEach(function (p, i) {
     p.e = p.e || 1; p.err = 0; p.i = i;
     h += '<g class="piece" data-i="' + i + '" data-t="' + (p.type || '') + '"><g class="saut"><circle class="prise" r="' + (p.pr || 54) / p.e + '"/>' + p.svg +
       (m.noms && p.nom && !p.sansNom ? '<text class="nomp" y="' + (p.ny || 66) / p.e + '" font-size="' + 19 / p.e + '">' + p.nom + '</text>' : '') + '</g></g>';
   });
-  monter(h + '</g>');
+  monter(h + '</g>', m.cadre);
   etapes(cibles.reduce(function (a, c) { return a + c.cap; }, 0));
   function poser(p, x, y, e, mir) { p.el.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + (mir ? -e : e) + ',' + e + ')'; }
-  pieces.forEach(function (p) { p.el = $('.piece[data-i="' + p.i + '"]', scene); poser(p, p.x, p.y, p.e); });
+  pieces.forEach(function (p) { p.el = $('.piece[data-i="' + p.i + '"]', scene); });
+  if (debout() && bac) rangerDessous(pieces, bac.x);
+  pieces.forEach(function (p) { p.el.style.transition = 'none'; poser(p, p.x, p.y, p.e); });
+  void scene.getBoundingClientRect(); apres(30, function () { pieces.forEach(function (p) { p.el.style.transition = ''; }); });      // elles sont là tout de suite, sans arriver du coin
   function elCible(c) { return $('.cible[data-i="' + cibles.indexOf(c) + '"]', scene); }
   function courant() { return ordre ? ordre[gi] : null; }
   function majGuide() {
@@ -214,7 +234,7 @@ function moteurGlisse(m, fin) {
   }
   function retour(p) { poser(p, p.x, p.y, p.e); }
   function reussir(p, c) {
-    var pl = p.fx != null ? [p.fx, p.fy] : c.places[c.n], ef = p.ef || c.ef || p.e, el = p.el, fini;
+    var pl = p.fx != null ? [p.fx, p.fy] : c.places[c.n], ef = p.ef || c.ef || p.e0 || p.e, el = p.el, fini;
     c.n++; faits++; p.placee = true; p.x = pl[0]; p.y = pl[1];
     el.classList.add('posee'); el.classList.remove('active');
     poser(p, pl[0], pl[1], ef, c.miroir);
@@ -276,7 +296,7 @@ function moteurGlisse(m, fin) {
     if (c) essayer(p, c); else retour(p);
   };
   sonde = function () { return { type: 'glisse', bloque: bloque,
-    pieces: pieces.map(function (p) { return { i: p.i, t: p.type || '', x: p.x, y: p.y, placee: !!p.placee, ecartee: !!p.ecartee, libre: !ordre || p === courant() }; }),
+    pieces: pieces.map(function (p) { return { i: p.i, t: p.type || '', x: p.x + (!p.placee && p.ox || 0), y: p.y + (!p.placee && p.oy || 0), placee: !!p.placee, ecartee: !!p.ecartee, libre: !ordre || p === courant() }; }),
     cibles: cibles.map(function (c) { return { t: c.type, x: c.x, y: c.y, libre: c.n < c.cap }; }) }; };
   if (ordre) majGuide();
 }
@@ -318,7 +338,7 @@ function moteurTouche(m, fin) {
   m.zones.forEach(function (z) { zs[z.id] = z; });
   monter(m.decor + '<g transform="' + m.f.tr + '"><g id="g-halos">' + m.zones.map(function (z) {
     return z.cs.map(function (c) { return '<circle class="halo" data-z="' + z.id + '" cx="' + c[0] + '" cy="' + c[1] + '" r="' + z.r + '"/>'; }).join('');
-  }).join('') + '</g><g id="g-zones">' + m.zones.map(function (z) { return '<g class="zone" data-z="' + z.id + '">' + z.forme + '</g>'; }).join('') + '</g></g>');
+  }).join('') + '</g><g id="g-zones">' + m.zones.map(function (z) { return '<g class="zone" data-z="' + z.id + '">' + z.forme + '</g>'; }).join('') + '</g></g>', m.cadre);
   etapes(m.etapes.length);
   function halos(id, oui) { $$('.halo[data-z="' + id + '"]', scene).forEach(function (el) { el.classList.toggle('indice', oui); }); }
   function demander() { err = 0; bloque = false; var et = m.etapes[i]; consigne(et.dit, et.picto || D.svg(D.OBJ.doigt())); }
@@ -359,7 +379,7 @@ function moteurFrotte(m, fin) {
       return D.au('<path d="M-18-6c2-12 16-14 22-6 10-4 18 6 12 14 4 10-8 18-16 12-8 6-20 0-18-8-6-2-6-10-2-12z" fill="#8a6a4a"/><circle cx="-4" cy="-2" r="3" fill="#6f5238"/><circle cx="8" cy="6" r="2.4" fill="#6f5238"/>', c[0], c[1], z.r / 22);
     }).join('') + '</g>';
   }).join('') + '</g><g id="g-mousse"></g><g id="eponge">' + D.au(D.OBJ.eponge(), 0, 0, 1.25) + '</g>';
-  monter(h); etapes(m.etapes.length);
+  monter(h, m.cadre); etapes(m.etapes.length);
   var ep = $('#eponge'), mousse = $('#g-mousse');
   function placer(x, y) { ep.style.transform = 'translate(' + x + 'px,' + y + 'px)'; }
   placer(m.repos[0], m.repos[1]);
@@ -409,10 +429,10 @@ function moteurTrajet(m, fin) {
   var h = m.decor + '<g id="g-chemins">' + D.TUBE.map(function (d, k) { return '<path class="chemin" data-k="' + k + '" d="' + d + '"/>'; }).join('') + '</g>' +
     '<circle id="croque" class="halo" cx="330" cy="140" r="46"/>' +
     ETAPES_DIGESTION.map(function (e, k) {
-      return '<g class="fiche" data-k="' + k + '" transform="translate(585,' + (22 + k * 113) + ')"><rect width="395" height="100" rx="26"/><circle cx="46" cy="50" r="27"/><text class="num" x="46" y="60">' + (k + 1) + '</text>' +
+      return '<g class="fiche" data-k="' + k + '" transform="translate(' + (debout() ? '22,618) scale(1.4' : '585,' + (22 + k * 113)) + ')"><rect width="395" height="100" rx="26"/><circle cx="46" cy="50" r="27"/><text class="num" x="46" y="60">' + (k + 1) + '</text>' +
         '<text class="nomf" x="88" y="36">' + maj(e.nom) + '</text><text class="role" x="88" y="62">' + e.l[0] + '</text><text class="role" x="88" y="84">' + e.l[1] + '</text></g>';
     }).join('') + '<g id="bouchee"><g class="anim"><g class="b">' + D.OBJ.bouchee() + '</g></g></g>';
-  monter(h); etapes(5);
+  monter(h, [0, 0, 600, 770]); etapes(5);
   var chemins = $$('.chemin', scene), L = chemins.map(function (c) { return c.getTotalLength(); }), b = $('#bouchee'), look = $('#bouchee .b');
   function placer() { var p = chemins[seg].getPointAtLength(s); b.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)'; return p; }
   function actif() { chemins.forEach(function (c, k) { c.classList.toggle('actif', k === seg && etat === 'glisse'); }); }
@@ -469,12 +489,12 @@ function moteurCoeur(m, fin) {
   ];
   var cpt = '', i;
   for (i = 0; i < BUT; i++) cpt += D.au('<g class="pt">' + D.O.coeur() + '</g>', 610 + i * 36, 560, .34);
-  monter('<g id="act"></g><circle cx="700" cy="235" r="178" fill="#fff" opacity=".6"/><circle id="metro" cx="700" cy="235" r="170"/>' +
+  monter('<g id="act"' + (debout() ? ' transform="translate(563,558) scale(.62)"' : '') + '></g><circle cx="700" cy="235" r="178" fill="#fff" opacity=".6"/><circle id="metro" cx="700" cy="235" r="170"/>' +
     '<g id="ondes"></g><g id="coeur" transform="translate(700,245)"><g class="bat">' + D.g('scale(3.3)', D.O.coeur(true)) + '</g><circle class="prise" r="165"/></g>' +
     '<defs><linearGradient id="g-jauge"><stop offset="0" stop-color="#6fb7ff"/><stop offset=".5" stop-color="#ffc54a"/><stop offset="1" stop-color="#ff6f5e"/></linearGradient></defs>' +
     '<rect x="520" y="462" width="360" height="34" rx="17" fill="url(#g-jauge)" stroke="#fff" stroke-width="5"/><rect id="cible-j" y="455" height="48" rx="14"/>' +
     '<text class="chip" x="520" y="530" style="text-anchor:start">lent</text><text class="chip" x="880" y="530" style="text-anchor:end">rapide</text>' +
-    '<g id="aiguille"><path d="M0 0l-13-24h26z" fill="#3b2a4f"/><circle cy="-30" r="11" fill="#3b2a4f"/></g>' + cpt);
+    '<g id="aiguille"><path d="M0 0l-13-24h26z" fill="#3b2a4f"/><circle cy="-30" r="11" fill="#3b2a4f"/></g>' + cpt, [480, 44, 440, 866]);
   etapes(manches.length);
   var coeur = $('#coeur'), aig = $('#aiguille'), metro = $('#metro');
   function xDe(bpm) { return 520 + Math.max(0, Math.min(1, (bpm - 30) / 190)) * 360; }
@@ -528,10 +548,10 @@ function moteurPoumons(m, fin) {
   ];
   var cpt = '', i;
   for (i = 0; i < BUT; i++) cpt += '<circle class="pt souffle" cx="' + (646 + i * 36) + '" cy="40" r="13"/>';
-  monter('<g id="act"></g><rect x="552" y="66" width="296" height="372" rx="80" fill="' + e.peau + '"/><rect x="574" y="86" width="252" height="336" rx="64" fill="#fff" opacity=".45"/>' +
+  monter('<g id="act"' + (debout() ? ' transform="translate(563,546) scale(.62)"' : '') + '></g><rect x="552" y="66" width="296" height="372" rx="80" fill="' + e.peau + '"/><rect x="574" y="86" width="252" height="336" rx="64" fill="#fff" opacity=".45"/>' +
     '<g id="air"></g><g id="poumons" transform="translate(254.5,-155) scale(1.35)">' + D.O.poumonsGrands() + '</g>' +
     '<g id="rythme" transform="translate(915,250)"><circle class="ballon" r="34"/><text class="chip" y="72">le rythme</text></g>' +
-    '<g id="bouton" transform="translate(700,512)"><rect x="-190" y="-44" width="380" height="88" rx="44"/><text y="10">Appuie pour inspirer</text></g>' + cpt);
+    '<g id="bouton" transform="translate(700,512)"><rect x="-190" y="-44" width="380" height="88" rx="44"/><text y="10">Appuie pour inspirer</text></g>' + cpt, [425, 14, 550, 884]);
   etapes(manches.length);
   var lobes = $('#poumons .lobes'), bouton = $('#bouton'), rythme = $('#rythme'), air = $('#air');
   function compteur() { $$('.pt', scene).forEach(function (p, j) { p.classList.toggle('ok', j < bons); }); }
@@ -659,15 +679,15 @@ function mPuzzleVisage(e) {
     consigne: 'Le visage de ' + e.nom + ' est tout vide ! Glisse les yeux, le nez, la bouche, les oreilles et les cheveux.', picto: D.svg(D.OBJ.miniTete(e)) };
 }
 function mSens(objets) {
-  var xs = [130, 315, 500, 685, 870], ids = ['oeil', 'oreille', 'nez', 'langue', 'main'];
+  var ids = ['oeil', 'oreille', 'nez', 'langue', 'main'], D5 = debout(), pl = D5 ? [[120, 100], [330, 100], [540, 100], [225, 345], [435, 345]] : [130, 315, 500, 685, 870].map(function (x) { return [x, 150]; });   // écran debout : trois en haut, deux dessous
   var decor = ids.map(function (id, i) {
-    return '<g transform="translate(' + xs[i] + ',150)"><circle r="82" fill="#fff"/><circle r="82" fill="none" stroke="' + COUL[i] + '" stroke-width="8"/>' + D.g('scale(1.35)', D.SENS[id]()) + '<text class="chip" y="118">' + SENS[id].sous + '</text></g>';
-  }).join('') + '<rect class="plateau" x="40" y="352" width="920" height="210" rx="40"/>';
-  return { type: 'glisse', guide: true, decor: decor,
-    cibles: ids.map(function (id, i) { return { type: id, x: xs[i], y: 150, r: 86, places: [[xs[i] + 58, 212]], ef: .72 }; }),
+    return '<g transform="translate(' + pl[i] + ')"><circle r="82" fill="#fff"/><circle r="82" fill="none" stroke="' + COUL[i] + '" stroke-width="8"/>' + D.g('scale(1.35)', D.SENS[id]()) + '<text class="chip" y="118">' + SENS[id].sous + '</text></g>';
+  }).join('') + (D5 ? '<rect class="plateau" x="16" y="500" width="628" height="370" rx="40"/>' : '<rect class="plateau" x="40" y="352" width="920" height="210" rx="40"/>');
+  return { type: 'glisse', guide: true, decor: decor, cadre: [0, 0, 660, 880],
+    cibles: ids.map(function (id, i) { return { type: id, x: pl[i][0], y: pl[i][1], r: 86, places: [[pl[i][0] + 58, pl[i][1] + 62]], ef: .72 }; }),
     pieces: ranger(objets.map(function (o) {
       return { type: o[1], nom: o[2], svg: D.OBJ[o[0]](), e: 1.5, pr: 74, consigne: o[3], picto: D.svg(D.OBJ[o[0]]()), ok: SENS[o[1]].avec };
-    }), xs.map(function (x) { return [x, 456]; })),
+    }), pl.map(function (q) { return D5 ? [q[0], q[1] < 200 ? 592 : 772] : [q[0], 456]; })),
     surErreur: function (p, c) { return 'Ça, c’est pour ' + SENS[c.type].sous + '. ' + SENS[c.type].avec + ' Cherche encore !'; } };
 }
 var HABITS = {
@@ -703,9 +723,9 @@ function mFrotte(e) {
     { id: 'pieds', nom: 'les pieds', propre: 'tout propres', cs: [[-46, 440], [46, 440]], r: 24 },
     { id: 'joues', nom: 'les joues', propre: 'toutes propres', cs: [[-38, 92], [38, 92]], r: 18 }
   ];
-  return { type: 'frotte', f: f, zones: zones, repos: [760, 330],
+  return { type: 'frotte', f: f, zones: zones, repos: debout() ? [330, 660] : [760, 330], cadre: [70, 10, 520, 800],
     decor: rond(330, 300, 285) + tapis(330) + D.g(f.tr, D.enfant(e)) +
-      '<g transform="translate(760,380)"><ellipse cy="60" rx="150" ry="18" fill="#3b2a4f" opacity=".1"/><path d="M-150-10h300l-26 62a24 24 0 0 1-22 14h-204a24 24 0 0 1-22-14z" fill="#6fb7ff"/><rect x="-162" y="-24" width="324" height="26" rx="13" fill="#9ad0ff"/>' +
+      '<g transform="translate(' + (debout() ? '330,712' : '760,380') + ')"><ellipse cy="60" rx="150" ry="18" fill="#3b2a4f" opacity=".1"/><path d="M-150-10h300l-26 62a24 24 0 0 1-22 14h-204a24 24 0 0 1-22-14z" fill="#6fb7ff"/><rect x="-162" y="-24" width="324" height="26" rx="13" fill="#9ad0ff"/>' +
       '<g fill="#fff" stroke="#cfe8ff" stroke-width="3"><circle cx="-90" cy="-34" r="22"/><circle cx="-52" cy="-44" r="16"/><circle cx="84" cy="-36" r="24"/><circle cx="48" cy="-40" r="14"/><circle cx="116" cy="-28" r="12"/></g></g>',
     etapes: zones.map(function (z) { return { z: z.id, dit: 'Frotte ' + z.nom + ' de ' + e.nom + ' avec l’éponge.' }; }) };
 }
@@ -758,7 +778,7 @@ function mArticulations() {
   function z(id, nom, x, y, role) { return { id: id, nom: nom, ca: 'c’est ' + nom, forme: '<circle cx="' + -x + '" cy="' + y + '" r="24"/><circle cx="' + x + '" cy="' + y + '" r="24"/>', cs: [[-x, y], [x, y]], r: 21, role: role }; }
   var zones = [z('epaule', 'l’épaule', 58, 162, 'elle fait tourner le bras'), z('coude', 'le coude', 76, 217, 'il plie le bras'), z('poignet', 'le poignet', 93, 267, 'il fait bouger la main'),
     z('hanche', 'la hanche', 32, 316, 'elle relie la jambe au bassin'), z('genou', 'le genou', 33, 399, 'il plie la jambe'), z('cheville', 'la cheville', 36, 468, 'elle fait bouger le pied')];
-  return { type: 'touche', f: f, zones: zones,
+  return { type: 'touche', f: f, zones: zones, cadre: [296, 6, 408, 588],
     decor: radio(500) + D.g(f.tr, D.silhouette('#5661bd', { grand: true }) + squelette(OS_FIXES.centre) + squelette(['clavicule']) + membre('') + D.g('scale(-1,1)', membre(''))) +
       '<g transform="translate(140,300)"><circle r="92" fill="#fff" opacity=".6"/>' + D.g('scale(1.5)', D.OBJ.osCroises()) + '</g><text class="chip" x="140" y="430">Où ça plie ?</text>' +
       '<text class="chip" x="860" y="290">Une articulation,</text><text class="chip" x="860" y="318">c’est l’endroit où</text><text class="chip" x="860" y="346">deux os se rejoignent.</text>',
@@ -786,21 +806,27 @@ var ALIMENTS = {
   carotte: ['la carotte', 'legume'], brocoli: ['le brocoli', 'legume'], pomme: ['la pomme', 'legume'], pain: ['le pain', 'feculent'], pates: ['les pâtes', 'feculent'], riz: ['le riz', 'feculent'],
   poisson: ['le poisson', 'proteine'], oeuf: ['l’œuf', 'proteine'], fromage: ['le fromage', 'laitier'], lait: ['le lait', 'laitier'], yaourt: ['le yaourt', 'laitier'], eau: ['l’eau', 'boisson']
 };
+// quatre paniers et huit choses à ranger : en ligne, ou deux par deux quand l'écran est debout
+function quatre() {
+  var d = debout(), xs = d ? [134, 376, 134, 376] : [133, 378, 622, 867], ys = d ? [150, 150, 402, 402] : [150, 150, 150, 150];
+  return { xs: xs, ys: ys, cadre: [0, 12, 510, 830], plateau: d ? '<rect class="plateau" x="10" y="526" width="490" height="306" rx="40"/>' : '<rect class="plateau" x="20" y="272" width="960" height="318" rx="40"/>',
+    places: d ? grille([72, 194, 316, 438], [592, 732]) : grille([140, 380, 620, 860], [348, 492]) };
+}
 function mFamilles() {
   var fam = [
     ['legume', 'Fruits et légumes', '#5ccf7a', 'Les fruits et les légumes apportent des vitamines et des fibres.'],
     ['feculent', 'Féculents', '#ffc54a', 'Les féculents donnent de l’énergie pour longtemps.'],
     ['proteine', 'Viande, poisson, œuf', '#ff8f7a', 'La viande, le poisson et les œufs aident à construire les muscles.'],
     ['laitier', 'Produits laitiers', '#6fb7ff', 'Les produits laitiers apportent du calcium pour les os.']
-  ], xs = [133, 378, 622, 867], info = {};
+  ], q4 = quatre(), info = {};
   fam.forEach(function (x) { info[x[0]] = x; });
-  return { type: 'glisse', noms: true,
-    decor: fam.map(function (x, i) { return '<g transform="translate(' + xs[i] + ',150)"><rect x="-112" y="-128" width="224" height="232" rx="34" fill="#fff"/><rect x="-112" y="-128" width="224" height="232" rx="34" fill="none" stroke="' + x[2] + '" stroke-width="8"/><rect x="-112" y="-128" width="224" height="58" rx="29" fill="' + x[2] + '"/><text class="chip"' + (x[1].length > 16 ? ' style="font-size:19px"' : '') + ' y="-91">' + x[1] + '</text></g>'; }).join('') +
-      '<rect class="plateau" x="20" y="272" width="960" height="318" rx="40"/>',
-    cibles: fam.map(function (x, i) { return { type: x[0], x: xs[i], y: 172, r: 108, cap: 2, places: [[xs[i] - 52, 178], [xs[i] + 52, 178]], ef: .98 }; }),
+  return { type: 'glisse', noms: true, cadre: q4.cadre,
+    decor: fam.map(function (x, i) { return '<g transform="translate(' + q4.xs[i] + ',' + q4.ys[i] + ')"><rect x="-112" y="-128" width="224" height="232" rx="34" fill="#fff"/><rect x="-112" y="-128" width="224" height="232" rx="34" fill="none" stroke="' + x[2] + '" stroke-width="8"/><rect x="-112" y="-128" width="224" height="58" rx="29" fill="' + x[2] + '"/><text class="chip"' + (x[1].length > 16 ? ' style="font-size:19px"' : '') + ' y="-91">' + x[1] + '</text></g>'; }).join('') +
+      q4.plateau,
+    cibles: fam.map(function (x, i) { return { type: x[0], x: q4.xs[i], y: q4.ys[i] + 22, r: 108, cap: 2, places: [[q4.xs[i] - 52, q4.ys[i] + 28], [q4.xs[i] + 52, q4.ys[i] + 28]], ef: .98 }; }),
     pieces: ranger(melange(['carotte', 'brocoli', 'pomme']).slice(0, 2).concat(melange(['pain', 'pates', 'riz']).slice(0, 2), ['poisson', 'oeuf'], melange(['fromage', 'lait', 'yaourt']).slice(0, 2)).map(function (n) {   // deux aliments par famille, pas toujours les mêmes
       var a = ALIMENTS[n]; return { type: a[1], nom: a[0], svg: D.OBJ[n](), e: 1.2, ok: info[a[1]][3], aide: maj(a[0]) + ' ? Cherche la famille « ' + info[a[1]][1].toLowerCase() + ' ».', ny: 68, bh: 60 };
-    }), grille([140, 380, 620, 860], [352, 492])),
+    }), q4.places),
     consigne: 'Range chaque aliment dans sa famille.', picto: D.svg(D.OBJ.pomme()) };
 }
 function mAssiette() {
@@ -838,7 +864,7 @@ function mOrganes(e) {
     consigne: 'Où se cachent les organes ? Glisse chacun à sa place dans le corps de ' + e.nom + '.', picto: D.svg(D.O.cerveau()) };
 }
 
-var GRANDS = window.CorpsGrands({ F: F, $: function (s) { return $(s, scene); }, scene: scene, melange: melange, ranger: ranger, grille: grille, maj: maj, dist: dist, rond: rond, tapis: tapis, plateau: plateau, radio: radio, squelette: squelette, monter: monter,
+var GRANDS = window.CorpsGrands({ F: F, $: function (s) { return $(s, scene); }, scene: scene, melange: melange, ranger: ranger, grille: grille, maj: maj, dist: dist, rond: rond, tapis: tapis, plateau: plateau, radio: radio, squelette: squelette, monter: monter, debout: debout, quatre: quatre,
   etapes: etapes, etapeFaite: etapeFaite, consigne: consigne, montrer: montrer, dire: dire, etincelles: etincelles, apres: apres, sons: sons, sonde: function (f) { sonde = f; }, adieu: function (f) { auRevoir = f; } });
 function missions(a) {
   if (a === 9) return GRANDS.missions;
@@ -924,7 +950,7 @@ function carte() {
 }
 function lancer(i) {
   arreter(); ecran('jeu');
-  var def = liste[i], m = def.creer(); enCours = { i: i, def: def }; fautes = 0;
+  bac = null; var def = liste[i], m = def.creer(); enCours = { i: i, def: def }; fautes = 0;
   $('#scene').setAttribute('aria-label', def.titre);
   scene.dataset.type = m.type;
   MOTEURS[m.type](m, function () { reussite(i); });

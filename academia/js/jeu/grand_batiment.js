@@ -2,7 +2,9 @@
    grand lieu en volume, à traverser jusqu'au trésor, au lieu d'une seule pièce plate :
      au Dojo, le hall, le bassin et son pont, la salle haute et ses leviers, le trésor ; à Albion, le quai, le bateau, l'île et son phare ;
      à Germania, la gare et ses trains, la maison-horloge et ses engrenages, la tour ;
-     au Duché, le pont-levis, la cour, la salle des fêtes, les souterrains, la terrasse du donjon.
+     au Duché, le pont-levis, la cour, la salle des fêtes, les souterrains, la terrasse du donjon ;
+     au Jardin, le labyrinthe de haies, le grand échiquier, les fleurs-marches, le kiosque ;
+     à l'Observatoire, la nuit, l'aimant géant, la cour du Soleil, la Terre qui s'ouvre, le toit et sa fusée.
    C'est la même scène que le village (js/jeu/monde.js) et la même grille de cases : on y marche pareil. En plus, chaque case
    a une hauteur (hauteurCase) et des passages sont fermés : la porte, le pont, l'escalier, la grille. Un passage s'ouvre
    quand l'enfant répond juste aux questions de la maison, à son niveau (js/maison_chose.js, questionChose).
@@ -16,6 +18,20 @@ const TRESOR = {id: "tresor", nom: "le grand coffre", x: 21, y: 2, w: 2, h: 1, d
    where one walks; pris, what stands there; choses, the places of the four things; passages: {x, y, w, h: its tiles, devant: where the hero
    stands, besoin: answers needed, ferme: it bars the way, apres: opened by these others (touched, it asks their question itself), bonus: not on the way, astre: height of its star,
    doigt: height where the robot touches it}. */
+// the maze of the garden, from x 9 and y 25: "#" a hedge, "." the path; its things stand in the hedges
+const DEDALE = [
+  ".........................#",
+  "####################.#####",
+  "...#.....#...#...........#",
+  ".#.#.###.#.#.#.#########.#",
+  ".#...#.#...#...#.......#.#",
+  ".#####.#########.#.#.###.#",
+  ".#.............#.#.#.....#",
+  ".#########.#.###.#.#.#####",
+  "...#.....#.#...#.#.#...#.#",
+  ".#.#.###.#####.#.#.###.#.#",
+  ".#.....#.........#.......#",
+  "############..############"];
 const GRANDS = {
   dojo: {
     prix: {un: "une autre ceinture", est: k => `la ceinture ${k} accrochée au mur`}, notions: {
@@ -97,7 +113,44 @@ const GRANDS = {
         {id: "escalier", nom: "les blocs de pierre", x: 20, y: 9, w: 4, h: 3, devant: [21, 12], besoin: 2, ferme: true, astre: 2.6, doigt: 0, dit: "Des blocs dorment dans les murs. Chaque bonne réponse les fait glisser !", encore: "Les blocs glissent ! Encore une réponse.", fait: "L'escalier est prêt : remonte à la lumière !"},
         {...LEVIER, id: "levier_g", nom: "le treuil bleu", x: 15, y: 6, devant: [16, 6], doigt: .9, dit: "Ce treuil tire la moitié du grand bouclier. Réponds juste !", fait: "Crac ! Une moitié du bouclier s'ouvre."}, {...LEVIER, id: "levier_d", nom: "le treuil rouge", x: 28, y: 6, devant: [27, 6], doigt: .9, dit: "Ce treuil tire la moitié du grand bouclier. Réponds juste !", fait: "Crac ! Une moitié du bouclier s'ouvre."},
         {id: "grille", nom: "le grand bouclier", x: 21, y: 5, w: 2, h: 1, devant: [21, 6], ferme: true, doigt: .8, apres: ["levier_g", "levier_d"], dit: "", fait: "Le lion te laisse passer !"},
-        {...TRESOR, fait: "Le trésor est à toi ! Regarde le feu d'artifice !"}, {id: "gong", nom: "les trompettes", x: 27, y: 2, w: 2, h: 1, devant: [27, 3], gong: true, doigt: 1.2, dit: "Ta-ta-ta-taa ! Les trompettes du château !"}]}}
+        {...TRESOR, fait: "Le trésor est à toi ! Regarde le feu d'artifice !"}, {id: "gong", nom: "les trompettes", x: 27, y: 2, w: 2, h: 1, devant: [27, 3], gong: true, doigt: 1.2, dit: "Ta-ta-ta-taa ! Les trompettes du château !"}]}},
+  jardin: {
+    prix: {un: "une autre rose", est: k => `la rose ${k} accrochée au kiosque`}, notions: {
+      lapins: ["lo_couleurs", "lo_suites", "lo_intrus"], porte: ["lo_formes", "lo_formes_cotes", "lo_solides"], coffre_g: ["lo_rang", "lo_ordre"], coffre_d: ["lo_deduction", "lo_intrus"],
+      pieces: ["lo_pieces_echecs", "lo_echecs", "lo_echecs_regles"], escalier: ["lo_suites", "lo_suites_nombres", "lo_suites_longues"], levier_g: ["lo_ordre", "lo_deduction"], levier_d: ["lo_intrus", "lo_rang"]},
+    arrivee: ["Touche les lapins de verdure ! Ils se réveillent quand tu réponds.", "Des lapins, un labyrinthe, une rose géante, un échiquier où l'on marche : ici, tout s'ouvre quand tu réfléchis ! Deux petits coffres sont cachés dans le labyrinthe."],
+    plan: {
+      taille: [44, 50], sols: [[8, 36, 24, 50, 0], [14, 30, 12, 24, 0], [14, 20, 9, 12, 2.4], [24, 30, 9, 12, 2.4], [14, 30, 0, 9, 2.4]], pentes: [{x0: 20, x1: 24, y0: 9, y1: 12, h0: 0, h1: 2.4}],
+      dedale: DEDALE, libres: [...DEDALE.flatMap((l, y) => [...l].flatMap((c, x) => c === "." ? [[x + 9, x + 9, y + 25, y + 25]] : [])), [20, 23, 42, 48], [14, 29, 17, 23], [21, 22, 13, 13], [14, 29, 12, 12], [14, 18, 9, 10], [25, 29, 9, 10], [14, 29, 6, 8], [14, 29, 1, 4]],
+      pris: [], choses: [[11, 30], [31, 30], [15, 34], [29, 34]],
+      passages: [
+        {id: "lapins", nom: "les lapins de verdure", x: 21, y: 37, w: 2, h: 5, devant: [21, 42], besoin: 2, ferme: true, astre: 2.6, doigt: .8, dit: "Des lapins de feuilles dorment sur le chemin. Chaque bonne réponse les réveille !", encore: "Hop ! Encore une réponse, pour les autres.", fait: "Hop, hop ! Les lapins te laissent passer : entre dans le labyrinthe !"},
+        {id: "porte", nom: "la rose géante", x: 21, y: 24, w: 2, h: 1, devant: [21, 25], besoin: 1, ferme: true, astre: 3.4, doigt: 1.4, dit: "Une rose géante ferme la porte ronde. Réponds juste, et ses pétales s'ouvrent !", fait: "La rose s'ouvre !"},
+        {...COFFRE, id: "coffre_g", x: 15, y: 29, devant: [15, 30]}, {...COFFRE, id: "coffre_d", x: 31, y: 29, devant: [30, 29]},
+        {id: "pieces", nom: "le grand échiquier", x: 21, y: 14, w: 2, h: 3, devant: [21, 17], besoin: 2, ferme: true, astre: 3, doigt: .8, dit: "Les pièces d'échecs barrent le chemin. Chaque bonne réponse les fait bouger, chacune à sa façon !", encore: "La tour va tout droit, et le cavalier saute ! Encore une réponse.", fait: "La dame va loin, et le fou part en diagonale : le chemin est libre !"},
+        {id: "escalier", nom: "les fleurs géantes", x: 20, y: 9, w: 4, h: 3, devant: [21, 12], besoin: 2, ferme: true, astre: 2.8, doigt: 0, dit: "Des graines dorment dans la terre. Chaque bonne réponse fait pousser des fleurs, toujours dans le même ordre !", encore: "Rose, jaune, bleu ! Encore une réponse, pour la suite.", fait: "Rose, jaune, bleu, rose, jaune, bleu : monte sur les fleurs !"},
+        {...LEVIER, id: "levier_g", nom: "le cristal rose", x: 15, y: 6, devant: [16, 6], doigt: 1, dit: "Le cristal rose est éteint. Réponds juste pour l'allumer !", fait: "Le cristal rose s'allume !"}, {...LEVIER, id: "levier_d", nom: "le cristal bleu", x: 28, y: 6, devant: [27, 6], doigt: 1, dit: "Le cristal bleu est éteint. Réponds juste pour l'allumer !", fait: "Le cristal bleu s'allume !"},
+        {id: "grille", nom: "l'étoile de cristal", x: 21, y: 5, w: 2, h: 1, devant: [21, 6], ferme: true, doigt: .9, apres: ["levier_g", "levier_d"], dit: "", fait: "L'étoile de cristal s'ouvre !"},
+        {...TRESOR, fait: "Le trésor est à toi ! Regarde l'arc-en-ciel !"}, {id: "gong", nom: "la fontaine", x: 27, y: 2, w: 2, h: 1, devant: [27, 3], gong: true, doigt: 1, dit: "Glou, glou ! La fontaine chante."}]}},
+  observatoire: {
+    prix: {un: "une autre planète", est: k => `la planète ${k} accrochée à l'arche`}, notions: {
+      aimant: ["sc_matiere", "sc_pousser_rouler", "sc_eau"], porte: ["sc_jour_nuit", "sc_jour_ou_nuit", "sc_saisons"], coffre_g: ["sc_plantes", "sc_alimentation"], coffre_d: ["sc_animaux_petits", "sc_insectes", "sc_ferme"],
+      terre: ["sc_monde", "sc_ocean", "sc_milieux", "sc_luxembourg"], escalier: ["sc_dinosaures", "sc_animaux_etonnants", "sc_vivant"], levier_g: ["sc_meteo", "sc_machines"], levier_d: ["sc_espace", "sc_eau", "sc_jour_nuit"]},
+    arrivee: ["Touche l'aimant géant ! Il soulève le fer quand tu réponds.", "Ici, c'est la nuit, et les étoiles brillent. Un aimant, la lune, la Terre, des os de dinosaure : tout bouge quand tu réponds juste ! Tout en haut, une fusée attend."],
+    plan: {
+      taille: [44, 50], sols: [[8, 36, 24, 50, 0], [14, 30, 12, 24, 0], [14, 20, 9, 12, 2.4], [24, 30, 9, 12, 2.4], [14, 30, 0, 9, 2.4]], pentes: [{x0: 20, x1: 24, y0: 9, y1: 12, h0: 0, h1: 2.4}],
+      libres: [[9, 34, 25, 35], [21, 22, 36, 36], [20, 23, 42, 48], [14, 29, 17, 23], [21, 22, 13, 13], [14, 29, 12, 12], [14, 18, 9, 10], [25, 29, 9, 10], [14, 29, 6, 8], [14, 29, 1, 4]],
+      pris: [...[21, 22].flatMap(x => [[x, 30], [x, 31]]), ...[[10, 33], [10, 27], [33, 27], [33, 33]].flatMap(([x, y]) => [[x, y], [x - 1, y], [x, y - 1], [x - 1, y - 1]]), [18, 1], [25, 1], [18, 10], [18, 9]],
+      choses: [[14, 27], [16, 32], [28, 28], [27, 33]],
+      passages: [
+        {id: "aimant", nom: "l'aimant géant", x: 21, y: 37, w: 2, h: 5, devant: [21, 42], besoin: 2, ferme: true, astre: 2, doigt: .6, dit: "Du fer barre le chemin. Chaque bonne réponse donne de la force à l'aimant géant !", encore: "Clac ! L'aimant attire le fer. Encore une réponse.", fait: "Clac, clac ! Tout le fer est collé à l'aimant : le chemin est libre !"},
+        {id: "porte", nom: "la lune", x: 21, y: 24, w: 2, h: 1, devant: [21, 25], besoin: 1, ferme: true, astre: 3.3, doigt: 1.4, dit: "La lune est posée devant la porte. Réponds juste, et elle roule !", fait: "La lune roule : entre dans l'Observatoire !"},
+        {...COFFRE, id: "coffre_g", x: 15, y: 18, devant: [16, 18]}, {...COFFRE, id: "coffre_d", x: 28, y: 18, devant: [27, 18]},
+        {id: "terre", nom: "la Terre géante", x: 21, y: 14, w: 2, h: 3, devant: [21, 17], besoin: 2, ferme: true, astre: 3.6, doigt: 1.4, dit: "La Terre est au milieu du chemin. Chaque bonne réponse l'ouvre un peu : que cache-t-elle ?", encore: "La Terre s'ouvre ! Encore une réponse.", fait: "Regarde dedans : la croûte, le manteau, et tout au milieu, le noyau très chaud !"},
+        {id: "escalier", nom: "les os du dinosaure", x: 20, y: 9, w: 4, h: 3, devant: [21, 12], besoin: 2, ferme: true, astre: 2.8, doigt: 0, dit: "Des os de dinosaure dorment dans le sable. Chaque bonne réponse en fait sortir !", encore: "Des os sortent du sable ! Encore une réponse.", fait: "L'escalier d'os est prêt : monte sur le toit !"},
+        {...LEVIER, id: "levier_g", nom: "l'éolienne", x: 15, y: 6, devant: [16, 6], doigt: 1.2, dit: "Le vent peut faire tourner l'éolienne. Réponds juste !", fait: "L'éolienne tourne : le vent donne de l'électricité !"}, {...LEVIER, id: "levier_d", nom: "le panneau solaire", x: 28, y: 6, devant: [27, 6], doigt: 1.1, dit: "Le panneau solaire attend la lumière. Réponds juste !", fait: "La lumière arrive : le panneau donne de l'électricité !"},
+        {id: "grille", nom: "la petite coupole", x: 21, y: 5, w: 2, h: 1, devant: [21, 6], ferme: true, doigt: .8, apres: ["levier_g", "levier_d"], dit: "", fait: "La petite coupole s'ouvre !"},
+        {...TRESOR, fait: "Le trésor est à toi ! Trois, deux, un : la fusée décolle !"}, {id: "gong", nom: "la grande lunette", x: 27, y: 2, w: 2, h: 1, devant: [27, 3], gong: true, doigt: 1.2, dit: "Avec la grande lunette, on voit les anneaux de Saturne !"}]}}
 };
 const CEINTURES = [["blanche", "#F7F3EA"], ["jaune", "#F7CE46"], ["orange", "#F08A3C"], ["verte", "#4CB46A"], ["bleue", "#3F7FE0"], ["marron", "#7A4A2C"], ["noire", "#2B2733"]];
 const regionCourante = () => maisonDuLieu(lieuDe(P()));
