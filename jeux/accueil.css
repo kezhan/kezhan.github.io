@@ -18,7 +18,7 @@ nav > *, .retour { display: inline-flex; align-items: center; gap: 8px; min-heig
 /* le héros */
 #heros { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 0; } #perso { flex: none; width: 170px; height: 196px; cursor: pointer; border-radius: 40px; } #perso svg, #perso canvas { display: block; width: 100%; height: 100%; stroke: revert-layer; }
 #perso svg { fill: revert-layer; stroke-width: revert-layer; } .parole { position: relative; background: #fffaf0; border-radius: 26px; padding: 14px 18px 16px; box-shadow: 0 8px 26px rgba(10, 52, 84, .26); } .parole::before { content: ""; position: absolute; left: -15px; top: 50%; margin-top: -12px; border: 12px solid transparent; border-right-color: #fffaf0; border-left: 4px solid transparent; }
-#bonjour { font-size: clamp(20px, 2.5vw, 26px); font-weight: 800; line-height: 1.15; margin: 0 4px 10px; text-wrap: balance; } #propose { display: flex; gap: 12px; }
+#bonjour { font-size: clamp(20px, 2.5vw, 26px); font-weight: 800; line-height: 1.15; margin: 0 4px 10px; text-wrap: balance; } #propose { display: flex; gap: 12px; } #defiJour { margin-top: 13px; }
 .carte { display: flex; align-items: center; gap: 10px; min-height: 92px; padding: 6px 18px 6px 8px; border-radius: 22px; background: #e6f4fb; text-align: left; text-decoration: none; font-size: 19px; font-weight: 800; line-height: 1.12; max-width: 290px; box-shadow: 0 5px 0 #b7d5e4; } .carte img { flex: none; width: 96px; height: 83px; object-fit: contain; } .carte small { display: block; font-size: 15px; font-weight: 600; margin-bottom: 2px; } .carte.or { background: var(--or); box-shadow: 0 5px 0 #d99a00; } .carte:active { transform: translateY(4px); box-shadow: none; }
 
 /* les îlots */

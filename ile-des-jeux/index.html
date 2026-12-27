@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#4fa3f0">
 <link rel="preload" href="lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../jeu-defi/carte.css">
 <!-- le modèle et la bibliothèque 3D se téléchargent tout de suite, ensemble, sans attendre que les scripts s'enchaînent -->
 <link rel="modulepreload" href="lib/three.module.min.js">
 <link rel="modulepreload" href="lib/three.core.min.js">
@@ -74,6 +75,7 @@
     <a class="bouton" href="#scene" id="vers-ile">Retour à l'île</a>
   </header>
   <p class="dit">Les mêmes jeux, en simple liste, rangés par quartier.</p>
+  <a data-defi href="../jeu-defi/"><span class="vue"></span><span class="mots"><small>Le défi du jour, en vrai</small><b>Un défi chaque jour</b></span></a>
   <div id="liste-jeux"><p>La liste arrive…</p></div>
   <!-- affiché au-dessus de la liste (style.css), mais après elle au clavier, qui va droit au premier jeu -->
   <p class="depart"><a class="bouton" href="../jeux/">Par où commencer ? Un choix par âge</a> <a class="bouton" href="../videos/">Le petit cinéma : des vidéos pour comprendre</a></p>
@@ -83,6 +85,7 @@
 <script src="jeux.js"></script>
 <script src="../jeux/retour.js"></script>
 <script src="liste.js"></script>
+<script src="../jeu-defi/jour.js" defer></script>
 <script type="module" src="ile.js"></script>
 <script nomodule>document.documentElement.className += ' sans-3d';</script>
 </body>

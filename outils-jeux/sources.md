@@ -1991,6 +1991,60 @@ Ticket S1, 27 décembre 2026. Lu par **extraits de recherche** seulement, aucune
 
 Simplifié : une boîte à une seule dimension, aux murs infranchissables ; la vague des portes et l'écran sont dessinés sans échelle ; dans « on regarde », les deux fentes sont si proches que leurs taches se confondent.
 
+## Un défi chaque jour (`jeu-defi`)
+
+Ticket J3, 27 décembre 2026. Tout a été lu par **extraits de recherche** seulement (aucune page entière ouverte). Les calculs (son, chute, ombres, Lune, doubles, code, chiffres romains, dates) sont refaits par `node jeu-defi/verifier.js`. « Connu, non relu » : savoir courant, sans page lue pour ce ticket.
+
+| Défi, ce qui est dit | Vérifié | Source |
+|---|---|---|
+| `verres`, `bouteille` : plus d’eau, le verre tapé est plus grave, la bouteille où l’on souffle plus aiguë ; résonateur de Helmholtz | confirmé | [Scientific American](https://www.scientificamerican.com/article/make-music-with-water-bottles/) ; [Science News Explores](https://www.snexplores.org) |
+| `do` : 262 et 523 tremblements ; « ut », premier mot d’un hymne latin | calcul ; confirmé | [Larousse](https://www.larousse.fr/encyclopedie/musdico/Ut%20queant%20laxis/170480) ; [Universalis](https://www.universalis.fr/encyclopedie/gamme/2-guy-d-arezzo-et-la-gamme/) |
+| `nez` : bouche et nez fermés, le « mmm » s’arrête ; avec « aaa », non | confirmé | [D. R. MacIver](https://www.drmaciver.com) |
+| `silence` : John Cage, 4′33″, 29 août 1952 | confirmé | [MoMA](https://www.moma.org) ; [Kennedy Center](https://www.kennedy-center.org) |
+| `marche` : le métronome de Maelzel, 1815, et Beethoven | confirmé | [Beethoven-Haus](https://www.beethoven.de) ; Cambridge |
+| `batterie` : le juba | confirmé | National Geographic ; Dance Magazine |
+| `peigne` : on chante, le papier tremble (mirliton) | confirmé | [Scientific American](https://www.scientificamerican.com/article/can-you-kazoo/) ; [Wikipédia](https://www.wikipedia.org/wiki/Comb_and_paper) |
+| `paille` : deux lamelles battent ; plus court, plus aigu | confirmé | Science Buddies ; CSIRO |
+| `oreilles` : moins d’un millième de seconde entre les deux oreilles | confirmé (environ 0,66 ms) | [Wikipédia](https://en.wikipedia.org/wiki/Interaural_time_difference) |
+| `riz` : les figures de Chladni ; Hooke avait déjà vu la farine bouger en 1680 | confirmé | [APS](https://www.aps.org) ; Public Domain Review |
+| `berceuse` : une berceuse de Babylone, vers 2000 avant notre ère | confirmé | Biblical Archaeology Society ; Atlas Obscura |
+| `fete` : Fête de la musique, 21 juin, 1982 | confirmé | [Ministère de la Culture](https://www.culture.gouv.fr) ; Fondation Jean-Jaurès |
+| `oiseaux` : chœur de l’aube, raisons encore discutées | confirmé | National Geographic ; Woodland Trust |
+| `eclair` : environ trois secondes par kilomètre | calcul ; confirmé | [Environnement Canada](https://www.canada.ca) |
+| `carre` : dans une cuillère à soupe de bonne terre, plus d’êtres vivants que d’humains | confirmé | [FAO](https://www.fao.org) ; Natural History Museum |
+| `arbre` : 2,5 cm de tour par an à découvert, environ la moitié en forêt ; Alan Mitchell | confirmé, estimation | [Conservation Handbooks](https://conservationhandbooks.com/?p=281) ; [Forest Research](https://cdn.forestresearch.gov.uk/1998/01/fcin012.pdf) |
+| `regle-doigts` : les doigts glissent chacun leur tour | confirmé | Simon Fraser University |
+| `cuillere` : Newton, premier télescope à miroir, 1668 | confirmé | [American Institute of Physics](https://history.aip.org/exhibits/cosmology/tools/tools-early-reflectors.htm) |
+| `metal` : même température, chaleur emportée plus vite | confirmé | [HyperPhysics](https://hyperphysics.gsu.edu/hbase/thermo/woodmet.html) |
+| `verre-haut` : Piaget et les verres d’eau | confirmé | [Simply Psychology](https://www.simplypsychology.org/conservation.html) |
+| `plis` : Britney Gallivan, douze plis, 2002, environ 1 200 m | confirmé | Guinness World Records |
+| `mobius` : Listing et Möbius, 1858 | confirmé | [MacTutor](https://mathshistory.st-andrews.ac.uk) |
+| `code` : César, décalage de trois, d’après Suétone | confirmé | dCode ; Futura |
+| `virelangue` : Démosthène et les cailloux, raconté par Plutarque, douteux | confirmé, et dit comme tel | [Plutarque, université de Chicago](https://penelope.uchicago.edu) ; université de Strasbourg |
+| `frottage` : Max Ernst, 1925, le plancher | confirmé | [Tate](https://www.tate.org.uk/art/art-terms/f/frottage) |
+| `visage` : les yeux à peu près à mi-hauteur chez l’adulte | confirmé | Open University ; Artyfactory |
+| `macher` : masséter et temporal | confirmé | [TeachMeAnatomy](https://teachmeanatomy.info/fr/la-tete/muscles/mastication/) ; [Manuel MSD](https://www.msdmanuals.com/fr/professional/troubles-dentaires/troubles-de-l-articulation-temporomandibulaire/revue-générale-des-troubles-temporomandibulaires) |
+| `coeur` : au repos, 70 à 110 chez l’enfant, 60 à 100 chez l’adulte | confirmé ; les tables diffèrent un peu | [PLOS ONE](https://pmc.ncbi.nlm.nih.gov/articles/PMC3753259/table/pone-0072534-t002) ; [MedicineNet](https://www.medicinenet.com/what_is_a_good_heart_rate_for_my_age/article.htm) |
+| `pomme` : cinq loges, d’habitude | confirmé | SolarSPELL |
+| `beurre` : les peaux des gouttes se cassent, la graisse s’agglutine ; babeurre | confirmé | [Scientific American](https://www.scientificamerican.com/article/bring-science-home-butter-emulsion/) ; [Guelph](https://books.lib.uoguelph.ca/dairyscienceandtechnologyebook/chapter/butter-manufacture/) |
+| `raisins` : les bulles servent de bouées | confirmé | université du Wisconsin ; The Conversation |
+| `plan` : plan de Nippour, il y a 3 300 à 3 500 ans, presque à l’échelle | confirmé | National Geographic ; université de Hambourg |
+| `romain` : numération de position venue de l’Inde, par le monde arabe | confirmé | [MacTutor](https://mathshistory.st-andrews.ac.uk/HistTopics/Arabic_numerals/) |
+| `mot` : un merci fait plus plaisir que l’on ne croit | confirmé | [Kumar et Epley, 2018](https://pubmed.ncbi.nlm.nih.gov/29949445/) |
+| `voeux` : Nouvel An chinois, entre le 21 janvier et le 20 février | confirmé | [Wikipédia](https://www.wikipedia.com/wiki/Chinese_New_Year) |
+| `orion` : la ceinture, Bételgeuse rouge, Rigel bleue | confirmé | NASA ; NOIRLab |
+| `bissextile` : César, Grégoire XIII, dix jours sautés, trois jours en moins en quatre siècles | confirmé | IMCCE ; Universalis |
+| `bourgeon` : feuilles préparées l’été d’avant, besoin de froid | confirmé | [Arnold Arboretum, Harvard](https://arboretum.harvard.edu/arnoldia-stories/fruitless-springs-waking-from-dormancy-in-the-anthropocene) ; [Michigan State](https://www.canr.msu.edu/news/trees_avoid_damage_from_freezing_temperatures_part_2) |
+| `ombre-courte` : Ératosthène, vers 240 avant notre ère | confirmé | [APS](https://www.aps.org/apsnews/2006/06/eratosthenes-measures-earth) |
+| `ombre-longue` : Newgrange, plus de 5 000 ans, soleil levant autour du solstice | confirmé ; le nombre de matins varie selon les sources, on dit « autour » | [Musée national d’Irlande](https://museum.ie/en-IE/Collections-Research/Irish-Antiquities-Division-Collections/Irish-Antiquities-Articles/The-Winter-solstice-at-Newgrange) |
+| `perseides` : poussières de Swift-Tuttle (1862), Schiaparelli 1866 | confirmé ; la NASA écrit 1865, d’autres 1867 pour l’annonce | [INAF](https://indico.ict.inaf.it/event/907/contributions/6211/contribution.pdf) ; [NASA](https://science.nasa.gov/solar-system/comets/109p-swift-tuttle) |
+| `automne` : le jaune était caché, le rouge souvent fabriqué | confirmé | Harvard Forest ; National Park Service |
+| `flocon` : Kepler, 1611 ; six par la glace | confirmé | [Nature](https://www.nature.com/articles/480455a) |
+| `lune` : 29 jours et demi | calcul (mois lunaire moyen) ; connu, non relu | |
+| `ombre`, `piece`, `glacon`, `angle`, `trente`, `merci`, `zzz`, `aveugle`, `tache`, `equilibre`, `reflexe`, `avant`, `moment`, `jeu`, `elastique`, `regle`, `cloche`, `table`, `boites`, `prenom`, `humeurs`, `feuille`, `orage-mains` | connu, non relu ; les nombres sont recalculés | |
+
+Simplifié, et dit comme une estimation : l’âge d’un arbre, la distance d’un orage. Les horaires de midi solaire et la hauteur du Soleil sont ceux de la France.
+
 ## « La note en vrai » (`jeu-notes`, M4, 27/12/2026)
 
 Les pages n'ont pas été lues en entier : seuls les **extraits** donnés par la recherche l'ont été. Les sons du jeu sont **fabriqués** (bonne hauteur, mouvement simple, mélange d'harmoniques simplifié), et le jeu le dit. Les plages sont dites « à peu près ».
