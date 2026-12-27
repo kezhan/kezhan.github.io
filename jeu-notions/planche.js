@@ -6,14 +6,17 @@
   function el(t, x, c) { var e = document.createElement(t); if (x !== undefined) e.textContent = x; if (c) e.className = c; return e; }
   function taire() { try { speechSynthesis.cancel(); } catch (e) { /* pas de voix */ } }
   function dire(t) { if (!window.speechSynthesis || document.hidden) return; try { taire(); var u = new SpeechSynthesisUtterance(t.replace(/ − /g, ' moins ').replace(/−(\d)/g, 'moins $1').replace(/\+/g, ' plus ').replace(/×/g, ' fois ').replace(/=/g, ' égale ').replace(/(\d)\/(\d)/g, '$1 sur $2').replace(/λ/g, 'lambda ').replace(/μ/g, 'mu ')), v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); })[0]; u.lang = 'fr-FR'; u.rate = 0.95; if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { /* pas de voix */ } }
-  function arreter() { cancelAnimationFrame(image); image = 0; mouvements = {}; prise = null; taire(); }
+  var attendu = false;
+  function arreter() { cancelAnimationFrame(image); image = 0; attendu = false; mouvements = {}; prise = null; taire(); }
   function peindre() { var s = $('#dessin'), f = document.activeElement && s.contains(document.activeElement) && document.activeElement.dataset.g; s.innerHTML = A.vue(A.e); $('#dit').textContent = A.dit(A.e); if (f) { var g = s.querySelector('[data-g="' + f + '"]'); if (g) g.focus(); } document.querySelectorAll('#curseurs input').forEach(function (i) { if (+i.value !== A.e[i.dataset.k]) i.value = A.e[i.dataset.k]; }); }
   function aller(k, but, ms, droit) { mouvements[k] = { de: A.e[k], a: but, t: performance.now(), ms: ms || 700, droit: droit }; if (!image) image = requestAnimationFrame(avancer); }
-  function avancer(t) { image = 0; Object.keys(mouvements).forEach(function (k) { var m = mouvements[k], u = Math.max(0, Math.min(1, (t - m.t) / (CALME.matches ? 1 : m.ms))); A.e[k] = u === 1 ? m.a : m.de + (m.a - m.de) * (m.droit ? u : u * u * (3 - 2 * u)); if (u === 1) delete mouvements[k]; }); if (Object.keys(mouvements).length) image = requestAnimationFrame(avancer); peindre(); }
+  function avancer(t) { image = 0; Object.keys(mouvements).forEach(function (k) { var m = mouvements[k], u = Math.max(0, Math.min(1, (t - m.t) / (CALME.matches ? 1 : m.ms))); A.e[k] = u === 1 ? m.a : m.de + (m.a - m.de) * (m.droit ? u : u * u * (3 - 2 * u)); if (u === 1) delete mouvements[k]; }); if (Object.keys(mouvements).length) image = requestAnimationFrame(avancer); peindre(); if (!image) resultat(); }
+  // un bouton du dessin a tout fini : la page peut dire ce qui est écrit dessous (Planche.fini)
+  function resultat() { if (attendu && window.Planche.fini) window.Planche.fini($('#dit').textContent); attendu = false; }
   function poser(nom) {
     arreter(); A = window.DessinsNotions[nom](); var z = $('#curseurs'), b = el('div', undefined, 'boutons'); z.innerHTML = '';
     A.curseurs.forEach(function (q) { var l = el('label'), i = el('input'); l.appendChild(el('span', q[1])); i.type = 'range'; i.min = q[2]; i.max = q[3]; i.step = q[4]; i.value = A.e[q[0]]; i.dataset.k = q[0]; i.oninput = function () { delete mouvements[q[0]]; A.e[q[0]] = +i.value; if (A.e.t) A.e.t = nom === 'anneau' ? A.e.t : 0; peindre(); }; l.appendChild(i); z.appendChild(l); });
-    A.boutons.forEach(function (q) { var x = el('button', q[0], 'btn clair'); x.type = 'button'; x.onclick = function () { q[1](A.e, aller); if (!image) peindre(); }; b.appendChild(x); }); if (A.boutons.length) z.appendChild(b);
+    A.boutons.forEach(function (q) { var x = el('button', q[0], 'btn clair'); x.type = 'button'; x.onclick = function () { attendu = true; q[1](A.e, aller); if (!image) { peindre(); resultat(); } }; b.appendChild(x); }); if (A.boutons.length) z.appendChild(b);
     $('#consigne').textContent = A.aideTirer || ''; peindre();
   }
   function ou(ev) { var r = S.getBoundingClientRect(), k = Math.min(r.width / 600, r.height / 340); return [(ev.clientX - r.left - (r.width - 600 * k) / 2) / k, (ev.clientY - r.top - (r.height - 340 * k) / 2) / k]; }

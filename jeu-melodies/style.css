@@ -88,6 +88,7 @@ body[data-age="7"] #liste { grid-template-columns: repeat(4, 1fr); }
 @media (orientation: portrait) { #etabli { flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; } .coin { flex: 0 0 auto; width: 100%; flex-direction: column; gap: 4px; } button.boite { width: auto; height: 27vh; } .sous { flex-direction: row; flex-wrap: wrap; justify-content: center; } #liste { width: 100%; flex: 1 1 0; min-height: 0; align-content: start; } }
 @media (max-width: 560px) { button.boite { height: 23vh; } .mission > .im { width: 58px; } .mission { padding-top: 7px; } #grade { padding: 2px 16px 4px; } #liste, body[data-age="7"] #liste { grid-template-columns: 1fr 1fr; gap: 10px; } }
 @media (orientation: landscape) and (max-height: 480px) { #etabli { gap: 10px; padding-bottom: 6px; } .coin { flex-basis: 32%; gap: 4px; } button.boite { width: auto; height: 62%; } #liste { gap: 9px; padding: 4px 4px 8px; align-content: start; } .mission { padding: 5px 6px 6px; } .mission > .im { width: 46px; } .mission b { font-size: 14px; } .mission .quoi { font-size: 12px; } .etoiles i { width: 16px; height: 16px; } #grade { padding: 2px 14px 4px; font-size: 13.5px; } .mission .gain, .mission .or { width: 27px; height: 27px; } }
+@media (orientation: landscape) and (max-height: 400px) { body[data-age="4"] #liste { gap: 5px 9px; padding: 3px 4px 5px; } body[data-age="4"] .mission { padding: 3px 6px; } body[data-age="4"] .mission > .im { width: 36px; } body[data-age="4"] .mission.atelier { min-height: 44px; } }
 
 /* la boîte : creux des pièces perdues, et mécanique en marche */
 .creux { fill: rgba(16, 34, 40, .28); stroke: #ffe9bd; stroke-width: 2; stroke-dasharray: 5 6; opacity: .8; }
@@ -263,6 +264,8 @@ body[data-age="7"] #liste { grid-template-columns: repeat(4, 1fr); }
 @media (orientation: landscape) and (max-height: 540px) { .bulles.n4 .bul, .bulles.n8 .bul { width: 50px; } .bulles.n8 { width: 240px; } .bulles.n4 { width: 130px; } }
 
 /* la porte vers « D'où viennent les notes ? » */
-#versNotes { display: inline-flex; align-items: center; min-height: 48px; padding: 4px 24px; border-radius: 26px; background: #6a3fb5; color: #fff; box-shadow: 0 4px 0 #42227d; font-weight: 800; font-size: clamp(18px, 2.2vw, 24px); text-decoration: none; text-align: center; }
-@media (orientation: landscape) and (max-height: 480px) { #versNotes { min-height: 44px; padding: 2px 18px; font-size: 17px; } }
+.ailleurs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0; } .ailleurs a { display: inline-flex; align-items: center; min-height: 48px; padding: 4px 24px; border-radius: 26px; background: #6a3fb5; color: #fff; box-shadow: 0 4px 0 #42227d; font-weight: 800; font-size: clamp(18px, 2.2vw, 24px); text-decoration: none; text-align: center; }
+@media (orientation: landscape) and (max-height: 480px) { .ailleurs a { min-height: 44px; padding: 2px 18px; font-size: 17px; } }
 @media (orientation: portrait) and (max-width: 640px) and (max-height: 740px) { #accueil { gap: 8px; } #accueil .vitrine { flex-basis: 34vh; width: 64%; } #accueil .porte { flex-direction: row; } #accueil .porte .dessin { width: 24%; } }
+.ailleurs a#versMonde { background: #12698a; box-shadow: 0 4px 0 #0a4259; } .ailleurs a#versVoix { background: #a3264f; box-shadow: 0 4px 0 #651430; }
+@media (orientation: portrait) and (max-width: 640px) { .ailleurs { flex-wrap: nowrap; gap: 8px; width: 100%; } .ailleurs a { flex: 1 1 0; justify-content: center; min-height: 50px; padding: 4px 8px; font-size: 17px; line-height: 1.1; } }

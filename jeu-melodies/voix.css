@@ -1,0 +1,2 @@
+/* « La voix et l’oreille » : les couleurs du théâtre, par-dessus notes.css */
+:root { --rouge: #a3264f; } body, #sommaire { background: #f6d9e0; } #cadre { background: #3a1630; } .gros { box-shadow: 0 4px 0 #651430; } .reglage input::-webkit-slider-runnable-track { background: #f1c6d1; } .reglage input::-moz-range-track { background: #f1c6d1; } #calcul { background: #fbe9ee; } #tuiles i { background: #f1c6d1; } #carte path { stroke: #e39ab0; }

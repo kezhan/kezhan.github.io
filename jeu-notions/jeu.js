@@ -8,8 +8,10 @@
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* tant pis */ } }
   function el(t, x, c) { var e = document.createElement(t); if (x !== undefined) e.textContent = x; if (c) e.className = c; return e; }
   function bouton(x, c, f) { var b = el('button', x, c); b.type = 'button'; b.onclick = f; return b; }
-  function propre(t) { return t.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/ ([+−=×]) /g, '\u00a0$1 '); }
+  function propre(t) { return t.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/ ([+−=×]) /g, '\u00a0$1 ').replace(/(\d) (?=\d{3}|Hz|%|cm|m\b)/g, '$1\u00a0'); }
   function dire(t) { if (!memo.muet) Planche.dire(t); }
+
+  Planche.fini = function (t) { if (ici && !NIV[ici.niv].ton) dire(t); };      // pour les petits, le résultat se dit aussi
 
   /* ---------- la carte ---------- */
   function carte() {
@@ -27,7 +29,7 @@
   /* ---------- une case ---------- */
   function ouvrir(id) {
     var c = CASES[id]; if (!c) return; if (!ici) retour = window.scrollY; Planche.arreter(); ici = c; notion = c.notion; var v = NIV[c.niv]; document.body.dataset.ton = v.ton; $('#carte').hidden = true; $('#case').hidden = false; $('#plan').hidden = $('#redire').hidden = false; history.replaceState(null, '', '#' + id); $('#niveau').textContent = notion.nom + ' · ' + v.nom; $('#nom').textContent = propre(c.nom); $('#idee').textContent = propre(c.idee); $('#plus').textContent = propre(c.plus); $('#sais').textContent = propre(window.NotionsParents[id][0]); $('#parents p').textContent = propre(window.NotionsParents[id][1]); $('#parents').open = false;
-    Planche.poser(c.dessin); quiz(c); liens('#avant', c.avant, 'Il faut d’abord'); liens('#apres', c.apres, 'On la revoit plus loin');
+    Planche.poser(c.dessin); quiz(c); liens('#avant', c.avant, 'L’idée vient de là'); liens('#apres', c.apres, 'On la revoit plus loin');
     var o = $('#officiel'); o.textContent = ''; if (c.officiel) { o.appendChild(el('b', 'Au programme : ')); o.appendChild(document.createTextNode('« ' + c.officiel[0].replace(/^- /, '').replace(/\.$/, '') + ' ». ' + c.officiel[1] + '.' + (c.officiel[2] ? ' En français : ' + c.officiel[2] + '.' : ''))); } else o.textContent = v.rang <= NIV.cm.rang ? 'Cette étape n’est pas une ligne du programme : elle prépare les suivantes.' : 'Le texte officiel de cette étape n’a pas encore été relu ligne par ligne.';
     var j = $('#jeux'); j.innerHTML = ''; if (c.jeux.length) { j.appendChild(el('h3', 'Jouer avec cette idée')); c.jeux.forEach(function (g) { var a = el('a', g[1], 'btn clair'); a.href = '../' + g[0]; j.appendChild(a); }); } window.scrollTo(0, 0); if (!v.ton) dire(c.idee);
   }

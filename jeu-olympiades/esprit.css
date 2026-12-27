@@ -1,0 +1,6 @@
+/* « Histoires vraies » : les couleurs du soir, par-dessus ../jeu-aeroport/pourquoi.css. Une réponse choisie est bleue, jamais verte : il n'y a rien à réussir. */
+:root { --rouge: #6a3b8f; --vert: #2560a8; } body, #sommaire { background: #eadff2; } #cadre { background: #8fd3f2; } .gros { box-shadow: 0 4px 0 #42215c; } #scene { cursor: default; } #tuiles i { background: #ddcbe9; }
+#explique i { display: block; margin-bottom: 6px; font-style: normal; font-weight: 700; color: #2560a8; } #vrai { font-weight: 700; }
+.actions { display: flex; } .actions .action { flex: 1; }
+@media (max-height: 480px) { .actions .action { min-height: 44px; } }
+@media (orientation: portrait) and (min-width: 641px) { #panneau { gap: 13px; padding: 18px 28px; } }
