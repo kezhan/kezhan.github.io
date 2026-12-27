@@ -21,7 +21,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## D’abord
 - [H1](tickets/H1.md) Une citation pour réfléchir
-- [P6](tickets/P6.md) Choisir le pays et la classe
 
 ## Les grands schémas : du plus simple au plus savant, une matière à la fois
 - [K14](tickets/K14.md) Grand schéma : philosophie

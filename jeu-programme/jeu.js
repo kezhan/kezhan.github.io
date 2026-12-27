@@ -70,6 +70,8 @@
   var ADRESSE = { classe: (/[?&]classe=([\w-]+)/.exec(location.search) || [])[1], ligne: (/[?&]ligne=([\w-]+)/.exec(location.search) || [])[1] };
   function contient(p) { return p && p.parties.some(function (pa) { return pa.lignes.some(function (l) { return l[0] === ADRESSE.ligne; }); }); }
   charger(classe(ADRESSE.classe) || ADRESSE.ligne && (contient(classe(memo.classe)) ? classe(memo.classe) : [entree(PAYS[0])].concat(P).filter(contient)[0]) || classe(memo.classe) || conseil(PAYS[0]) || entree(PAYS[0]));
+  // dès qu'il joue dans une classe, le cahier se rouvre là : quelques erreurs ne changent pas sa page toute seule (la tête de son personnage montre toujours la classe conseillée)
+  function rester() { if (!memo.classe && !ADRESSE.classe && !ADRESSE.ligne) { memo.classe = prog.id; garder(); } }
   function choisirClasse(p) { memo.classe = p.id; garder(); charger(p); cahier(true); SON.tic(); dire(presentation()); }
   function presentation() { return prog.classe + (PAYS.length > 1 ? ', ' + pays(prog).nom : '') + '. ' + (prog.carte ? prog.carte.dit + ' ' : '') + 'À toi : ' + prochaine().nom + '.'; }
   function peindreChoix() {
@@ -104,7 +106,7 @@
 
   /* ---------- une ligne : cinq questions ---------- */
   var L = null, q = null, k = 0, essais = 0, fautes = 0, dernier = '', pret = false;
-  function commencer(cle) { C = null; tourner(); $('#aide').className = ''; L = lignes.filter(function (l) { return l.cle === cle; })[0]; if (!L) return; k = 0; fautes = 0; dernier = ''; document.body.dataset.ecran = 'jeu'; $('#cahier').hidden = true; $('#jeu').hidden = false; $('#maison').hidden = $('#redire').hidden = false; $('#titre').textContent = L.nom; document.documentElement.scrollTop = 0; poser(); }
+  function commencer(cle) { rester(); C = null; tourner(); $('#aide').className = ''; L = lignes.filter(function (l) { return l.cle === cle; })[0]; if (!L) return; k = 0; fautes = 0; dernier = ''; document.body.dataset.ecran = 'jeu'; $('#cahier').hidden = true; $('#jeu').hidden = false; $('#maison').hidden = $('#redire').hidden = false; $('#titre').textContent = L.nom; document.documentElement.scrollTop = 0; poser(); }
   function empreinte(x) { return x.dit + (x.vue || '') + (x.options ? '' : JSON.stringify(x.bon || '')) + JSON.stringify(x.sol || x.modele || ''); }
   function poser() {
     arreter(); if (C) L = C.lignes[k]; var rang = C ? 2 + k % 2 : memo.faits[L.cle] === 3 ? Math.min(4, k + 1) : k, i = 0; do { q = X.X[L.exo](rang); } while (empreinte(q) === dernier && ++i < 20); dernier = empreinte(q); essais = 0; pret = false;
@@ -140,7 +142,7 @@
     $('#scene').innerHTML = '<ul class="regles"><li>Dix questions, comme en classe.</li><li>Un seul essai pour chacune, et pas d’aide.</li><li>À la fin : ta note, puis la correction.</li><li>Une erreur n’enlève rien : elle montre ce qu’il faut revoir.</li></ul>' + (passes.length ? '<p class="petit">Ta meilleure note : ' + Math.round(m * 10) + ' sur 10.</p>' : '');
     $('#bas').appendChild(bouton('Commencer', 'or', function () { debuter(i, false); })); $('#bas').appendChild(bouton('Avec le chrono : ' + Math.round(10 * SECONDES / 60) + ' minutes', 'clair', function () { debuter(i, true); })); $('#bas').appendChild(bouton('Mon cahier', 'clair', function () { cahier(); })); dire('Le contrôle. Dix questions, comme en classe. Un seul essai pour chacune. À la fin, tu verras ta note et la correction.');
   }
-  function debuter(i, chrono) { C = { i: i, lignes: tirer(i), rep: [], t: Date.now(), fin: chrono ? Date.now() + 10 * SECONDES * 1000 : 0 }; k = 0; fautes = 0; dernier = ''; ecranJeu(''); poser(); tourner(); }
+  function debuter(i, chrono) { rester(); C = { i: i, lignes: tirer(i), rep: [], t: Date.now(), fin: chrono ? Date.now() + 10 * SECONDES * 1000 : 0 }; k = 0; fautes = 0; dernier = ''; ecranJeu(''); poser(); tourner(); }
   function mmss(s) { return Math.floor(s / 60) + ' min ' + String(s % 60 + 100).slice(1); }
   var tour = null; function tourner() { clearTimeout(tour); var h = $('#horloge'); h.hidden = !(C && C.fin); if (h.hidden) return; var r = Math.max(0, Math.ceil((C.fin - Date.now()) / 1000)); h.textContent = mmss(r); h.classList.toggle('peu', r <= 60); if (!r) { rendre(); return; } tour = setTimeout(tourner, 250); }
   function copie(bien) { if (joueur() && !(memo.faits[L.cle] === 3 && bien)) JR.resultat(bien); C.rep.push({ l: L, q: q, bien: bien }); pret = false; essais = 9; SON.tic(); $$('#scene button, #ok').forEach(function (b) { b.disabled = true; }); taire(); plusTard(function () { if (!C) return; if (++k < C.lignes.length) poser(); else rendre(); }, 350); }
