@@ -1241,6 +1241,35 @@ Ticket K12, 27 décembre 2026. Les pages n’ont pas pu être ouvertes depuis l�
 - Couleurs inventées dans la cellule : c’est écrit dans le jeu.
 - **À relire par quelqu’un du métier** : la fiche « La peau se répare » et la phrase sur l’effet des mutations.
 
+## Le labo de la matière (`jeu-chimie`)
+Tickets K11 et K6, 27 décembre 2026. Aucune page n’a pu être ouverte depuis l’environnement de travail : tout a été lu par **extraits de recherche** seulement. Quand l’adresse est celle d’un site entier, l’adresse exacte de la page reste à retrouver. Le programme officiel n’a pas pu être lu : la seule ligne citée dans `joueurs/liens.js` était déjà sur le site.
+
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| L’eau : liaison O–H de 0,096 nm, angle de 104,5° ; dans la glace, les oxygènes sont à 0,276 nm | confirmé ; recontrôlé dans le dessin et le zoom par `verifier.js` | [Académie des sciences, Geoscience](https://comptes-rendus.academie-sciences.fr/geoscience/) ; [Université de Genève](https://www.unige.ch/campus/numeros/136) ; [Larousse, eau](https://www.larousse.fr/encyclopedie/divers/eau/45222) | extrait |
+| Taille des atomes (rayon de van der Waals : O 1,52 Å, H 1,1 à 1,2 Å) et du noyau d’oxygène (rayon 2,70 fm) ; un atome est de 10 000 à 100 000 fois plus grand que son noyau | confirmé ; dans le zoom, les deux sont à la même échelle | [Van der Waals radius, Wikipedia](https://en.wikipedia.org/wiki/Van_der_Waals_radius) ; [arXiv 1910.09489](https://arxiv.org/pdf/1910.09489) | extrait |
+| Couleurs des atomes (blanc, rouge, bleu, noir) | confirmé : une convention, et le jeu le dit | [CPK coloring, Wikipedia](https://en.wikipedia.org/wiki/CPK_coloring) | extrait |
+| L’air : 78 % de diazote, 21 % de dioxygène, 0,9 % d’argon ; la mer : 35 g de sel par kg | confirmé | [Futura, air](https://www.futura-sciences.com/) ; [Ifremer](https://www.ifremer.fr/) | extrait |
+| Le sucre de table est du saccharose, C12H22O11, toujours là une fois dissous | confirmé pour la formule | [Sigma-Aldrich](https://www.sigmaaldrich.com/) | extrait |
+| L’encre se mélange plus vite au chaud : diffusion de l’eau sur elle-même de Holz, 2000 (D0 = 1,635 × 10⁻⁸ m²/s, Ts = 215,05 K, γ = 2,063) | confirmé ; le jeu l’applique à l’encre pour comparer froid et chaud, pas pour donner une durée | [Holz et collègues, 2000](https://pubs.rsc.org/en/content/articlelanding/2000/cp/b005319h) | extrait |
+| Einstein 1905, Perrin 1908 : les grains bousculés prouvent les molécules | confirmé ; prix Nobel de Perrin en 1926 | [Nobel, Perrin](https://www.nobelprize.org/prizes/physics/1926/perrin/facts/) ; [APS News](https://www.aps.org/publications/apsnews/200502/history.cfm) | extrait |
+| Lavoisier, 1789 : « rien ne se crée, ni dans les opérations de l’art, ni dans celles de la nature » | confirmé (chapitre XIII) ; le slogan « rien ne se perd, rien ne se crée, tout se transforme » n’est pas de lui, le jeu ne le cite pas | ressource de l’IRES, Université d’Aix-Marseille (univ-amu.fr) | extrait |
+| L’ammoniac se fabrique avec l’azote de l’air et du dihydrogène (N2 + 3 H2 → 2 NH3) et sert surtout aux engrais | confirmé | [Larousse, ammoniac](https://www.larousse.fr/encyclopedie/divers/ammoniac/20549) ; [Universalis](https://www.universalis.fr/encyclopedie/ammoniac/5-production-d-ammoniac/) | extrait |
+| Mendeleïev prévoit 72 en 1871 ; Winkler trouve le germanium en 1886, 72,6 ; le gallium en 1875 | confirmé | [Mendeleev’s predicted elements, Wikipedia](https://en.wikipedia.org/wiki/Mendeleev%27s_predicted_elements) ; [ChemTexts](https://link.springer.com/article/10.1007/s40828-019-0092-5) | extrait |
+| Mendeleïev met l’arsenic sous le phosphore et laisse deux trous | confirmé pour les deux trous, entre le zinc et l’arsenic ; le raisonnement « il ressemble au phosphore » n’a été lu que dans un site d’aide aux devoirs | [Foundations of Chemistry](https://link.springer.com/article/10.1007/s10698-018-9312-0) ; [Saylor](https://saylordotorg.github.io/text_general-chemistry-principles-patterns-and-applications-v1.0/s11-01-the-history-of-the-periodic-ta.html) | extrait |
+| L’argon découvert après le tableau, et une colonne ajoutée | confirmé : 1894, Rayleigh et Ramsay | [UCL](https://www.chem.ucl.ac.uk/resources/history/chemhistucl/hist14.html) ; [APS News](https://aps.org/publications/apsnews/201308/physicshistory.cfm) | extrait |
+| La place de l’hydrogène se discute | confirmé : le jeu accepte les trois réponses et le dit | [IUPAC, Chemistry International](https://old.iupac.org/publications/ci/2003/2506/ud.html) | extrait |
+| 118 éléments, sept lignes complètes : 2, 8, 8, 18, 18, 32, 32 ; une vingtaine d’exceptions au remplissage, comme le chrome et le cuivre | confirmé ; `verifier.js` recompte les lignes depuis les cases | [IUPAC](https://iupac.org/what-we-do/periodic-table-of-elements/) ; [Aufbau principle, Wikiwand](https://www.wikiwand.com/en/articles/Aufbau_principle) | extrait |
+| L’hydrogène : l’électron le plus souvent vers 53 pm du noyau ; un nuage de chances, pas une orbite | confirmé (Schrödinger, 1926 ; l’idée de probabilité est de Born) | [HyperPhysics](http://hyperphysics.phy-astr.gsu.edu/hbase/hydr.html) ; [Université de Calgary](https://chem-textbook.ucalgary.ca/?p=9309) | extrait |
+| Les 46 noyaux stables jusqu’au calcium ; un seul pour Be, F, Na, Al et P | confirmé pour H, He à N, Ne, Mg, Si, S, Cl, Ar, K et Ca ; **pour O, F, Na, Al et P, aucun extrait ne donne la liste mot pour mot : à relire** | [Stable nuclide, Wikipedia](https://en.wikipedia.org/wiki/Stable_nuclide) ; [Monoisotopic element, Wikipedia](https://en.wikipedia.org/wiki/Monoisotopic_element) ; [Isotopes, datahub](https://datahub.io/core/isotopes) | extrait |
+| Le plomb 208, 82 protons et 126 neutrons, le plus lourd noyau stable | confirmé | [Magic number, Wikipedia](https://en.wikipedia.org/wiki/Magic_number_(physics)) | extrait |
+| Carbone 14 : la moitié part en 5 700 ans ; on date jusqu’à 50 000 ans environ | confirmé : 5 700 ± 30 ans | [NOAA](https://gml.noaa.gov/ccgg/isotopes/) ; [WHOI, NOSAMS](https://www2.whoi.edu/site/nosams/) | extrait |
+
+- Solide, liquide, gaz : une vraie simulation (48 billes de Lennard-Jones, dans un plan, avec un bain à température réglée), écrite dans `jeu-chimie/monde.js`. Le point critique d’un tel monde plat est vers 0,42 à 0,45 ([arXiv 2010.03876](https://arxiv.org/abs/2010.03876)). `node jeu-chimie/verifier.js` rejoue la fonte et le départ en gaz. Le jeu n’affiche aucun degré : ces billes ne sont pas une matière précise.
+- Simplifications dites dans le jeu : une réaction ne défait pas toutes les attaches d’un coup ; le soufre et le phosphore peuvent en avoir plus ; molécules dessinées à plat, tailles et couleurs choisies pour bien voir.
+- Rien à refaire à la maison : la combustion se fait dans une boîte fermée, à l’écran.
+- **À relire par quelqu’un du métier** : la fiche « Le noyau qui tient » (les neutrons aident à tenir contre la poussée des protons), dont l’explication n’a pas été trouvée mot pour mot dans les extraits.
+
 ## « D’où viennent les notes ? » (K17)
 
 | Ce qui est dit | État | Source |
@@ -1385,3 +1414,58 @@ Ticket A5, 27 décembre 2026. Aucune page n’a été ouverte : tout a été lu 
 - Ce qu’on ignore est dit : les noms des artistes de Chauvet et de Stonehenge, l’œil absent de Néfertiti, le transport des têtes olmèques.
 - « Qui a inspiré qui ? » : sept fils sont établis, cinq sont seulement probables. Pour ceux-là, le jeu dit « peut-être » ou « des savants pensent », et le fil est en pointillés.
 - Respect : la mosquée du Taj Mahal, les masques du nô, le wayang et l’Alhambra sont montrés pour leur art ; aucun geste ne joue une prière ni un rite.
+
+## « Ailleurs dans le monde » (A6, `jeu-karate/sports.js`)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Lutte mongole : danse de l’aigle avant et après, ni durée ni catégories de poids | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Mongolian_wrestling), [NYU](https://isaw.nyu.edu/news/the-gentle-sport-of-wrestling-mongolian-style) |
+| Laamb : d’abord le nom d’un tambour ; sport national | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Senegalese_wrestling) |
+| Judo : Kano, 1882, techniques dangereuses retirées, « ju » : ne pas s’opposer | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Judo), [IJF](https://www.ijf.org/history) |
+| Capoeira : créée au Brésil par des Africains réduits en esclavage ; roda, berimbau | confirmé ; les débuts sont mal connus, la « lutte déguisée en danse » n’est pas affirmée | [UNESCO](https://ich.unesco.org/fr/RL/la-roda-de-capoeira-00892), [PBS](https://www.pbs.org/wnet/wideangle/uncategorized/brazil-in-black-and-white-handbook-capoeira/2108/) |
+| Escrime : salut obligatoire à l’adversaire, à l’arbitre et au public ; mots français | confirmé | [FIE, règlement technique](https://static.fie.org/uploads/39/197428-technical%20rules%20ang.pdf) |
+| Taijiquan : milieu du XVIIᵉ siècle, Henan ; Zhang Sanfeng peu probable | confirmé | [UNESCO](https://ich.unesco.org/en/RL/taijiquan-00424) |
+| Jeu de balle : terrain de 1400 avant notre ère ; ulama à la hanche | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Mesoamerican_ballgame), [Met](https://www.metmuseum.org/essays/the-mesoamerican-ballgame) |
+| Cuju : textes du IIIᵉ siècle avant notre ère | confirmé | [Musée de la FIFA](https://editorial.fifamuseum.com/en/read/origins-cuju-in-china/) |
+| Kabaddi : un seul souffle, la chaîne des mains, règles des années 1920 en Inde | confirmé ; « 4 000 ans » non prouvé, non dit | [Wikipedia](https://en.wikipedia.org/wiki/Kabaddi) |
+| Surf : hommes, femmes, enfants, chefs ; Duke Kahanamoku 1912 ; Jeux en 2021 | confirmé | [Images of Old Hawaiʻi](https://imagesofoldhawaii.com/surfing-hawai%ca%bbis-gift-to-the-world-of-sports/), [PBS](https://www.pbs.org/wnet/americanmasters/duke-kahanamoku-biography-and-life-timeline/21754) |
+| Marathon : légende ; Spyridon Louis 1896, environ 40 km ; 42,195 km en 1908, règle en 1921 | confirmé | [National Geographic](https://www.nationalgeographic.com/history/article/marathon-ancient-history-modern-origins), [Wikipedia](https://en.wikipedia.org/wiki/Athletics_at_the_1908_Summer_Olympics_%E2%80%93_Men%27s_marathon) |
+
+## Le labo de la pomme (`jeu-pomme`)
+Ticket K10, 27 décembre 2026. Aucune page n’a pu être ouverte : tout a été lu par **extraits de recherche** seulement. Quand l’adresse est celle d’un site entier, celle de la page exacte reste à retrouver. Les nombres de la physique sont **recalculés** par `node jeu-pomme/verifier.js`, qui compare chaque simulation à sa formule.
+
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| L’idée d’Aristote marche assez bien dans l’air ou dans l’eau | confirmé : c’est une bonne approximation dans un fluide | [Rovelli, arXiv 1312.4057](https://arxiv.org/abs/1312.4057) | extrait |
+| Philopon, sixième siècle : deux poids très différents tombent presque en même temps | confirmé | [Stanford Encyclopedia, Philoponus](https://plato.stanford.edu/entries/philoponus/) | extrait |
+| Apollo 15, 1971 : le marteau et la plume de David Scott | confirmé, 2 août 1971 | [NASA, NSSDC](https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_15_feather_drop.html) | extrait |
+| **Histoire douteuse** : Galilée et la tour de Pise | seul Viviani la raconte ; la plupart des historiens en doutent. Le jeu le dit | [Physics World](https://physicsworld.com/a/the-legend-of-the-leaning-tower/) ; [Nature](https://www.nature.com/articles/news050613-10) | extrait |
+| **Légende** : la pomme sur la tête de Newton | Stukeley note le 15 avril 1726 que Newton lui a parlé d’une pomme qui tombe ; rien sur la tête. Le jeu le dit | [Linda Hall Library](https://www.lindahall.org/) ; [Scientific American](https://www.scientificamerican.com/) | extrait |
+| MICROSCOPE, 2022 : la chute est la même à quelques millionièmes de milliardième près | confirmé : 2,7 × 10⁻¹⁵ | [arXiv 2209.15487](https://arxiv.org/abs/2209.15487) | extrait |
+| Galilée : écarts 1, 3, 5, 7 ; livre de 1638 ; l’eau pesée pour mesurer le temps | confirmé | [Museo Galileo](https://catalogue.museogalileo.it/) ; [PBS Nova](https://www.pbs.org/wgbh/nova/) | extrait |
+| Le mât du bateau : Galilée 1632, Gassendi près de Marseille, 1640 | confirmé ; l’article note qu’un vrai essai dévie un peu à cause de l’air : le jeu le dit | [arXiv 1008.4239](https://arxiv.org/abs/1008.4239) ; [Galileo’s ship, Wikipedia](https://en.wikipedia.org/wiki/Galileo%27s_ship) | extrait |
+| Le canon de Newton sur une montagne imaginaire | confirmé (publié en 1728) ; 1 000 km de haut est notre choix, pour être hors de l’air | [Newton’s cannonball, Wikipedia](https://en.wikipedia.org/wiki/Newton%27s_cannonball) | extrait |
+| Newton ne dit pas comment la Terre tire de si loin | confirmé (lettres à Bentley) | [The Newton Project](https://www.newtonproject.ox.ac.uk/) | extrait |
+| Dans la station, la Terre tire encore presque neuf dixièmes aussi fort, et tout tombe ensemble | confirmé : environ 90 % ; recalculé 8,7 contre 9,8 | [NASA, microgravité](https://www.nasa.gov/) | extrait |
+| g : 9,8 sur la Terre, 1,6 sur la Lune, 3,7 sur Mars ; partir du sol : 11,2 km/s | confirmé | [NASA, fiches des planètes](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) | extrait |
+| Marées toutes les 12 h 25, grandes quand Lune et Soleil sont en ligne ; Soleil : environ la moitié de la Lune | confirmé ; recalculé par la différence d’attraction (46 %) | [NOAA, marées](https://oceanservice.noaa.gov/education/tutorial_tides/tides05_lunarday.html) | extrait |
+| Dans certaines baies, la mer monte de plus de dix mètres | confirmé : 14,5 m en moyenne aux grandes marées, baie de Fundy | [Guinness](https://www.guinnessworldrecords.com/world-records/73813-highest-tide-average) ; [NOAA](https://oceanservice.noaa.gov/facts/highesttide.html) | extrait |
+| ’s Gravesande, 1722, laiton et argile ; Émilie du Châtelet, 1740 | confirmé | [Émilie du Châtelet, Wikipedia](https://en.wikipedia.org/wiki/%C3%89milie_du_Ch%C3%A2telet) ; [Linda Hall Library](https://www.lindahall.org/) | extrait |
+| Deux fois plus vite : quatre fois plus loin pour freiner | confirmé, si le frein appuie pareil | [Braking distance, Wikipedia](https://en.wikipedia.org/wiki/Braking_distance) | extrait |
+| Une vague transporte de l’énergie, presque pas d’eau | confirmé | [NOAA, Ocean Explorer](https://oceanexplorer.noaa.gov/facts/waves.html) | extrait |
+| Young, vers 1801 : lumière plus lumière peut donner du noir, et un bassin d’eau pour le montrer | confirmé, 1801-1803 | [APS News](https://www.aps.org/publications/apsnews/200805/physicshistory.cfm) ; [Whipple Museum](https://www.whipplemuseum.cam.ac.uk/) | extrait |
+| Einstein, 1907, « l’idée la plus heureuse de ma vie » ; la moitié de la déviation, puis l’éclipse du 29 mai 1919 | confirmé : 0,87 puis 1,75 seconde d’arc | [arXiv 1208.5137](https://arxiv.org/abs/1208.5137) ; [arXiv 1912.05587](https://arxiv.org/abs/1912.05587) | extrait |
+| GPS : + 45 et − 7, soit 38 millionièmes de seconde par jour | confirmé et recalculé ; « plus de 10 km par jour » est notre calcul, lumière × 38 µs, et la carte du jeu le montre en gros : un vrai GPS compare plusieurs horloges | [Ashby, Living Reviews](https://link.springer.com/article/10.12942/lrr-2003-1) ; [Ohio State](https://www.astronomy.ohio-state.edu/pogge.1/Ast162/Unit5/gps.html) | extrait |
+| Des horloges voient une différence de 33 cm | confirmé, 2010 | [NIST](https://www.nist.gov/) | extrait |
+| Cellules de pomme : de 70 à 250 millièmes de millimètre | confirmé | [BMC Plant Biology](https://bmcplantbiol.biomedcentral.com/articles/10.1186/s12870-015-0650-y) | extrait |
+| Atome grand comme un stade, noyau gros comme un petit pois | confirmé : 10 000 à 100 000 fois plus petit | [Windows to the Universe](https://windows2universe.org/physical_science/physics/atom_particle/atomic_nucleus.html) ; [OpenStax](https://openstax.org/books/university-physics-volume-3/pages/10-1-properties-of-nuclei) | extrait |
+| Quatre forces ; la force faible et le Soleil ; la table solide grâce au principe de Pauli | confirmé | [OpenStax, College Physics](https://openstax.org/books/college-physics-2e/pages/33-2-the-four-basic-forces) ; [Chemistry World](https://www.chemistryworld.com/) | extrait |
+| Électrons un par un : Italie 1974, Japon 1989 ; molécules de 2 000 atomes, 2019 | confirmé | [Physics World](https://physicsworld.com/) ; [arXiv 1910.14538](https://arxiv.org/abs/1910.14538) | extrait |
+| De Broglie : une onde pour chaque grain, 1924 | confirmé | [Prix Nobel 1929](https://www.nobelprize.org/prizes/physics/1929/broglie/facts/) | extrait |
+| Personne n’a réuni Einstein et le quantique | confirmé | [Stanford Encyclopedia, singularités](https://plato.stanford.edu/entries/spacetime-singularities/) | extrait |
+
+- **Simplifié, et dit dans le jeu** : le vent sur le bateau, le frottement des chariots, l’océan partout pareil et ses bosses énormes, toutes les vagues à la même vitesse, la courbe du rayon très exagérée.
+- **Nos choix, pas des mesures** : l’argile (elle freine toujours pareil, 26 fois le poids de la boule), la moquette, la feuille (1 g) et les pommes (100, 150 et 300 g).
+- Les portraits des savants sont inventés d’après la mode de leur époque : ce ne sont pas des portraits ressemblants.
+- Rien à refaire à la maison qui soit dangereux : tout se passe à l’écran.
+- **À relire par quelqu’un du métier** : « c’est surtout cette petite différence de temps qui fait tomber la pomme » (fiche « L’heure de là-haut ») ; vrai pour les objets lents dans un champ faible, mais aucun extrait ne le dit mot pour mot.
