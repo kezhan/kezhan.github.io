@@ -17,6 +17,7 @@ var PROCHES = [
   [['jeu-histoire', 'jeu-3d-egypte', 'jeu-mythes'], 'relier', 'Le passé des hommes sur la frise, la vie en Égypte, et les récits que chaque peuple racontait : le théâtre des mythes mène aux deux autres.'],
   [['jeu-3d-globe', 'jeu-tour-du-monde', 'jeu-france'], 'garder', 'La Terre, les pays et leurs fêtes, la France.'],
   [['jeu-calendrier', 'jeu-horloge', 'jeu-meteo'], 'garder', 'Les jours et les saisons, l’heure, le temps qu’il fait.'],
+  [['jeu-chimie', 'jeu-matiere', 'jeu-cristaux'], 'relier', 'Le labo de la matière descend du verre au noyau, avec les particules et les atomes ; le labo des petits savants fait les expériences de tous les jours, les cristaux un seul rangement.'],
   [['jeu-matiere', 'jeu-cristaux', 'jeu-flocons'], 'relier', 'Fondre, geler et mélanger ; puis voir les particules se ranger en cristal ; et découper un flocon à six branches.'],
   [['jeu-sports', 'jeu-karate', 'jeu-olympiades'], 'relier', 'La physique et l’histoire de huit sports ; les vrais gestes du karaté, pas à pas ; courir, sauter et lancer avec des mesures. Le tour du monde renvoie aux deux autres.'],
   [['jeu-robot', 'jeu-tournee-traineau', 'jeu-codes'], 'garder', 'Programmer, programmer à Noël, les messages secrets.']

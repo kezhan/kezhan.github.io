@@ -56,7 +56,6 @@
   M.mol = function (l) { return { a: l.map(function (q) { return { e: q[0], x: q[1], y: q[2] }; }), l: [] }; };
   M.libres = function (m, i) { return m.l.reduce(function (s, q) { return s - (q[0] === i || q[1] === i ? q[2] : 0); }, M.ATTACHES[m.a[i].e]); };
   M.lier = function (m, i, j) { if (i === j || !M.libres(m, i) || !M.libres(m, j)) return false; var q = m.l.filter(function (k) { return k[0] === i && k[1] === j || k[0] === j && k[1] === i; })[0]; if (q) q[2]++; else m.l.push([i, j, 1]); return true; };
-  M.delier = function (m, k) { m.l[k][2]--; if (!m.l[k][2]) m.l.splice(k, 1); };
   M.morceaux = function (m) { var g = m.a.map(function (_, i) { return i; }), k; for (k = 0; k < m.a.length; k++) m.l.forEach(function (q) { g[q[0]] = g[q[1]] = Math.min(g[q[0]], g[q[1]]); }); return g; };
   M.entiere = function (m) { return m.a.length > 1 && m.a.every(function (_, i) { return !M.libres(m, i); }) && M.morceaux(m).every(function (g) { return !g; }); };
   // la même molécule, dans n'importe quel ordre, a la même signature : on relit chaque atome avec ses voisins, plusieurs fois

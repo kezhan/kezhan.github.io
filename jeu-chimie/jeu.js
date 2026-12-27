@@ -98,7 +98,7 @@
   }
   function suivre(n) {
     var q = etape(), oui = q.libre ? q.oui[n] : texte(q.oui); verrou = true; if (q.fait) { q.fait(e, n); scene(); } k++; points(); visage('bravo');
-    if (k < x.etapes.length) { var p = etape(); dit((oui ? oui + ' ' : '') + texte(p.dit), p.choix ? 'ecoute' : 'bravo', lues(k)); if (p.choix || p.debut) apres(900, function () { verrou = false; if (p.debut) p.debut(e); tout(); }); else verrou = false; return; }      // la suite est dite tout de suite ; l'image change un instant après, pour laisser voir ce qu'on vient de réussir
+    if (k < x.etapes.length) { var p = etape(); dit((oui ? oui + ' ' : '') + texte(p.dit), p.choix ? 'ecoute' : 'bravo', lues(k)); if (p.choix || p.debut || q.choix) apres(900, function () { verrou = false; if (p.debut) p.debut(e); tout(); }); else verrou = false; return; }      // la suite est dite tout de suite ; l'image change un instant après, pour laisser voir ce qu'on vient de réussir
     memo.faits[x.id] = 1; garder(CLE, memo); dit(oui, 'bravo'); apres(Math.max(1700, 1000 + oui.length * 75), fin);
   }
   function fin() {
