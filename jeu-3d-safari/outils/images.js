@@ -1,0 +1,18 @@
+// node jeu-3d-safari/outils/images.js : photographie les animaux des modèles 3D, vivants, pour « La piste du ranger » (images/*.webp).
+'use strict';
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), http = require('http'), R = path.join(__dirname, '..');
+const T = { js: 'text/javascript', html: 'text/html' }, L = 'elephant elephanteau lion zebre girafe jaguar caiman capucin ours phoque renard dromadaire fennec vipere'.split(' ').map(n => [n, '', n]);
+const s = http.createServer((q, r) => { if (q.url === '/') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<body>'); } fs.readFile(path.join(R, q.url), (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': T[q.url.split('.').pop()] || 'application/octet-stream' }); r.end(b); }); }).listen(0, async () => {
+  const n = await chromium.launch(), p = await n.newPage(); p.on('pageerror', e => console.log(e.message)); await p.goto('http://127.0.0.1:' + s.address().port + '/');
+  for (const [m, os, nom] of L) {
+    const u = await p.evaluate(async ([m, os]) => {
+      const THREE = await import('/lib/three-gltf.min.js'), g = await new THREE.GLTFLoader().loadAsync('/modeles/' + m + '.glb'), r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(1200, 1200); r.setClearAlpha(0); const sc = new THREE.Scene();
+      g.scene.traverse(o => { const q = o.geometry && o.geometry.userData.q; if (q && !o.geometry.userData.deplie) { const p = o.geometry.attributes.position, f = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { f[i * 3] = q[0] + p.getX(i) * q[3]; f[i * 3 + 1] = q[1] + p.getY(i) * q[4]; f[i * 3 + 2] = q[2] + p.getZ(i) * q[5]; } o.geometry.setAttribute('position', new THREE.BufferAttribute(f, 3)); o.geometry.userData.deplie = true; o.geometry.computeBoundingBox(); o.geometry.computeBoundingSphere(); } if (o.isMesh) { o.frustumCulled = false; o.material = new THREE.MeshStandardMaterial({ vertexColors: true, map: o.material.map || null, roughness: .7, side: THREE.DoubleSide, color: os ? 0xe6cfa4 : 0xffffff }); } });
+      const o = g.scene, v = new THREE.Vector3(); sc.add(o); sc.add(new THREE.HemisphereLight(0xffffff, 0x7a6248, os ? 1.1 : 2.1)); const l = new THREE.DirectionalLight(0xffffff, os ? 3 : 2.2); sc.add(l, l.target); sc.updateMatrixWorld(true);
+      const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()), t = b.getSize(new THREE.Vector3()), k = Math.max(t.x, t.y, t.z) * .62, cam = new THREE.OrthographicCamera(-k, k, k, -k, -200, 400); cam.position.copy(c).add(os ? v.set(0, .05, 1) : m === 'pteranodon' ? v.set(.5, .9, .8) : v.set(.35, .12, 1)); cam.lookAt(c); l.position.copy(c).add(new THREE.Vector3(-3, 5, 4)); l.target.position.copy(c); r.render(sc, cam);
+      const w = document.createElement('canvas'); w.width = w.height = 1200; const x = w.getContext('2d'); x.drawImage(r.domElement, 0, 0); const d = x.getImageData(0, 0, 1200, 1200).data; let a = 1200, e = 1200, f = 0, h = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 20) { const X = i / 4 % 1200, Y = i / 4 / 1200 | 0; a = Math.min(a, X); f = Math.max(f, X); e = Math.min(e, Y); h = Math.max(h, Y); }
+      const z = 420 / Math.max(f - a, h - e), q = document.createElement('canvas'); q.width = (f - a) * z; q.height = (h - e) * z; const y = q.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(w, a, e, f - a, h - e, 0, 0, q.width, q.height); return [q.toDataURL('image/webp', .88), t.x, t.y, t.z];
+    }, [m, os]); fs.writeFileSync(path.join(R, 'images', nom + '.webp'), Buffer.from(u[0].split(',')[1], 'base64')); console.log(nom, u.slice(1).map(x => x.toFixed(2)).join(' '));
+  }
+  await n.close(); s.close();
+});
