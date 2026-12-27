@@ -19,7 +19,7 @@
       bouge: function (x, y) { if (!prise || fini) return; touche = true; var k = o.course || 260, dx = (x - prise[0]) / k, dy = (y - prise[1]) / k; if (deux) t = [borne(prise[2][0] + dx, 0, 1), borne(prise[2][1] + dy, 0, 1)]; else t = [borne(prise[2][0] + (o.axe === 'y' ? dy : dx) * (o.sens || 1), 0, 1)]; },
       haut: function () { prise = null; },
       repos: function () { if (fini || !touche || prise) return; if (juste()) { fini = true; A.gagne(); } else if (++rates % 2 === 0) A.dire(o.aide); },
-      fleche: function (dx, dy) { if (fini) return; touche = true; t = deux ? [borne(t[0] + dx * 0.03, 0, 1), borne(t[1] + dy * 0.03, 0, 1)] : [borne(t[0] + (dx || -dy * (o.axe === 'y' ? -1 : 1)) * 0.03, 0, 1)]; },
+      fleche: function (dx, dy) { if (fini) return; touche = true; t = deux ? [borne(t[0] + dx * 0.03, 0, 1), borne(t[1] + dy * 0.03, 0, 1)] : [borne(t[0] + (o.axe === 'y' ? dy || dx : dx || -dy) * (o.sens || 1) * 0.03, 0, 1)]; },
       solution: function () { var q = o.poignee(t), k = o.course || 260, a = q.slice(), b = o.axe === 'y' ? [q[0], q[1] + (o.but[0] - t[0]) * k * (o.sens || 1)] : [q[0] + (o.but[0] - t[0]) * k * (deux ? 1 : o.sens || 1), deux ? q[1] + (o.but[1] - t[1]) * k : q[1]]; return [a, b]; },
       valeur: function () { return t; }
     };
@@ -36,8 +36,8 @@
     }
     return {
       svg: function () {
-        var t = D.g('translate(' + D.n(-vu) + ' 0)', o.scene(k) + buts.map(function (b, i) { return i < k ? c(b.x, b.y, b.r + 3, 'none', OR, 4) : i === k && rates > 2 ? c(b.x, b.y, b.r + 6, 'rgba(255,207,63,.25)', OR, 4, 'class="pouls"') : ''; }).join(''));
-        if (o.nuit && !fini) t += '<defs><radialGradient id="mlampe" gradientUnits="userSpaceOnUse" cx="' + D.n(lampe[0]) + '" cy="' + D.n(lampe[1]) + '" r="' + (A.fort ? 66 : 82) + '"><stop offset="0" stop-color="#ffb648" stop-opacity=".1"/><stop offset=".6" stop-color="#5a2a08" stop-opacity=".4"/><stop offset="1" stop-color="#0d0705" stop-opacity=".97"/></radialGradient></defs>' + r(0, 0, 360, 300, 0, 'url(#mlampe)');
+        if (fini && o.vue) vu = o.vue; var t = D.g('translate(' + D.n(-vu) + ' 0)', o.scene(k) + buts.map(function (b, i) { return fini ? '' : i < k ? c(b.x, b.y, b.r + 3, 'none', OR, 4) : i === k && rates > 2 ? c(b.x, b.y, b.r + 6, 'rgba(255,207,63,.25)', OR, 4, 'class="pouls"') : ''; }).join(''));
+        if (o.nuit && !fini) t += '<defs><radialGradient id="mlampe" gradientUnits="userSpaceOnUse" cx="' + D.n(lampe[0]) + '" cy="' + D.n(lampe[1]) + '" r="' + (A.fort ? 66 : 82) + '"><stop offset="0" stop-color="#ffb648" stop-opacity=".1"/><stop offset=".6" stop-color="#5a2a08" stop-opacity=".4"/><stop offset="1" stop-color="#0d0705" stop-opacity=".9"/></radialGradient></defs>' + r(0, 0, 360, 300, 0, 'url(#mlampe)');
         if (L > 360 && !fini) t += r(90, 288, 180, 6, 3, 'rgba(43,35,64,.3)') + r(90 + 180 * vu / L, 288, 180 * 360 / L, 6, 3, OR);
         return t;
       },
