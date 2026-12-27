@@ -25,7 +25,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Examens comme dans la vraie vie, avec un temps | À faire : [X5](X5.md) |
 | Le site devient une application Android et Apple | À faire : [X4](X4.md) |
 | Programmes officiels de plusieurs pays, chaque ligne avec ses jeux, le fil des années | CP et CE1 faits (P2). Suite : [P3](FAIT.md) à [P10](P10.md), [K7](K7.md) |
-| Grands schémas : algèbre, physique, chimie, vivant, littérature, philosophie, histoire, musique | Commencé : [K8](FAIT.md) à [K16](K16.md) ; faits : la page d’entrée, le son (K17), les données ([N2](FAIT.md)), l’histoire ([K15](FAIT.md)), le vivant ([K12](FAIT.md)), la littérature ([K13](FAIT.md)) |
+| Grands schémas : algèbre, physique, chimie, vivant, littérature, philosophie, histoire, musique | Commencé : [K8](FAIT.md) à [K16](FAIT.md) ; faits : la page d’entrée, le son (K17), les données ([N2](FAIT.md)), l’histoire ([K15](FAIT.md)), le vivant ([K12](FAIT.md)), la littérature ([K13](FAIT.md)) |
 | Œuvres importantes, littérature, musique, art | À faire : [H2](FAIT.md) à [H9](H9.md) |
 | D'autres instruments, la physique du son, l'oreille absolue, les voix | La physique du son, les voix, l’oreille et les musiques du monde faites (« D’où viennent les notes ? », « La voix et l’oreille », « Le tour du monde des musiques », et « Le son » dans la carte des idées, jusqu’à Fourier) ; d’autres instruments à faire : [M1](FAIT.md) |
 | Culture du karaté et des autres sports ; cristaux ; robots en briques | Histoire du karaté, dix sports du monde dans le dojo, le tour du monde des sports et cristaux, physique du sport (« Le secret des champions ») et esprit (« Histoires vraies ») faits le 27/12 : [A6](FAIT.md), [A4](FAIT.md). Robots en briques : [A5](FAIT.md) |

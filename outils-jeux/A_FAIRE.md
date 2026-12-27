@@ -22,7 +22,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H1](tickets/H1.md) Une citation pour réfléchir
 
 ## Les grands schémas : du plus simple au plus savant, une matière à la fois
-- [K16](tickets/K16.md) Grands schémas : musique et arts
 
 ## L’école : le programme officiel
 - [P4](tickets/P4.md) Cahier : maternelle, CM1, CM2
