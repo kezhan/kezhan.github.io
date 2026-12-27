@@ -82,7 +82,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [J3](tickets/J3.md) Un défi chaque jour
 - [M4](tickets/M4.md) La note en vrai : chaque note a sa fréquence, et on la fabrique à la maison
 - [H13](tickets/H13.md) Les petites histoires derrière les mots et les choses de tous les jours
-- [P11](tickets/P11.md) Cahier : français du CE1, puis du CE2 (le CP est fait, ticket P8 ; mêmes gestes, exos-fr.js et mots-fr.js)
 - [Q4](tickets/Q4.md) Les deux sites d'anglais : tout se dit, et se réécoute
 - [M3](tickets/M3.md) Le kiosque des instruments : les cordes
 - [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout
