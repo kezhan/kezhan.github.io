@@ -1,0 +1,37 @@
+#!/usr/bin/env node
+/* node jeu-programme/outils/images-fr.js [--planche=DOSSIER] : fabrique images-fr.js, les dessins du cahier de français.
+ * Presque tous sont repris des jeux de lecture du site (tous dessinés ici) : L jeu-lecture, M jeu-moulin, O jeu-orthographe, H jeu-histoires, P jeu-poste, G jeu-grammaire.
+ * Les autres sont tracés plus bas. Un dessin de plus : une entrée dans SOURCES, puis relancer. */
+'use strict';
+const fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..');
+global.window = undefined; const L = require(R + '/jeu-lecture/dessins.js'), M = require(R + '/jeu-moulin/dessins.js'), O = require(R + '/jeu-orthographe/images.js'), H = require(R + '/jeu-histoires/dessins.js'), P = require(R + '/jeu-poste/dessins.js');
+global.window = {}; require(R + '/jeu-grammaire/dessins.js'); const G = global.window.Dessins;
+// le cirque des mots habille ses dessins par sa feuille de style : ici, tout est dans le dessin
+const cirque = n => G.img(n).replace('<svg ', '<svg fill="#2b2140" stroke="#2b2140" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" ').replace(/class="([a-z ]+)"/g, (x, c) => { const a = c.split(' '); return a[0] === 'img' ? '' : (a.includes('n') ? 'stroke="none" ' : '') + (a.includes('t') ? 'fill="none" ' : '') + (a.includes('b') ? 'stroke="#fff" ' : ''); });
+const K = '#4a3526', T = d => '<svg viewBox="0 0 100 100"><g stroke="' + K + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none">' + d + '</g></svg>';
+const A_NOUS = {
+  mur: '<path fill="#e08a5b" d="M8 22h84v60H8z"/><path d="M8 42h84M8 62h84M30 22v20M62 22v20M18 42v20M46 42v20M76 42v20M30 62v20M62 62v20"/><path stroke="none" fill="#f2b18c" d="M12 26h14v5H12zM34 26h20v5H34zM50 46h18v5H50z"/>',
+  ruche: '<path fill="#f6c33c" d="M50 8c16 0 24 8 24 16 10 2 14 10 12 17 7 4 8 14 3 20 4 8-1 17-9 17H20c-8 0-13-9-9-17-5-6-4-16 3-20-2-7 2-15 12-17 0-8 8-16 24-16z"/><path d="M26 24q24 8 48 0M14 41q36 9 72 0M11 61q39 9 78 0"/><path fill="#4a3526" d="M40 78v-9a10 10 0 0 1 20 0v9z"/><path fill="#b5793f" d="M12 78h76v9H12z"/><g stroke-width="2"><ellipse cx="84" cy="20" rx="7" ry="5" fill="#ffd95a"/><path d="M82 15v10M86 16v8"/><path fill="#e7f4ff" d="M82 15q-4-9 2-9t2 9z"/></g>',
+  niche: '<path fill="#e5a35c" d="M18 46h64v42H18z"/><path fill="#d1483b" d="M6 48 50 12l44 36-7 8-37-30-37 30z"/><path fill="#4a3526" d="M36 88V68a14 14 0 0 1 28 0v20z"/><path fill="#fff4dc" d="M36 42h28v9H36z"/><path stroke="none" fill="#e5503f" d="M46 46.500c0-3 4-3 4 0 0-3 4-3 4 0 0 2-4 4-4 4s-4-2-4-4z"/>',
+  ane: '<path fill="#a8a3a8" d="M30 40 21 8q-1-6 5-4 9 8 13 26zM62 36 72 5q4-5 7 1 2 14-8 32z"/><path fill="#a8a3a8" d="M50 24c20 0 28 13 27 29-1 11-7 16-8 25-1 11-9 17-19 17s-18-6-19-17c-1-9-7-14-8-25-1-16 7-29 27-29z"/><path fill="#efe6dc" d="M50 60c13 0 20 8 19 19-1 10-9 16-19 16s-18-6-19-16c-1-11 6-19 19-19z"/><path fill="#5b5257" d="M40 26q-3-12 6-18 1 6 6 6 3-6 8-4 2 9-3 17-9 5-17-1z"/><circle cx="37" cy="48" r="4" fill="#33261c" stroke="none"/><circle cx="63" cy="48" r="4" fill="#33261c" stroke="none"/><circle cx="42" cy="74" r="2.600" fill="#33261c" stroke="none"/><circle cx="58" cy="74" r="2.600" fill="#33261c" stroke="none"/><path d="M41 85q9 5 18 0"/>',
+  cheminee: '<path fill="#fff4dc" d="M12 26h76v64H12z"/><path fill="#b5793f" d="M6 14h88v13H6z"/><path d="M12 46h12M12 66h12M76 46h12M76 66h12M24 36h10M66 36h10"/><path fill="#3b2f2a" d="M24 90V56a26 18 0 0 1 52 0v34z"/><path fill="#f2782c" stroke="none" d="M50 48c3 11 17 16 14 29-2 7-8 9-14 9s-12-2-14-9c-2-8 5-11 6-18 4 2 5 5 5 7 4-5 4-11 3-18z"/><path fill="#ffd44d" stroke="none" d="M50 66c2 6 7 8 6 13-1 4-4 6-6 6s-6-2-6-6c0-5 5-7 6-13z"/><path fill="#8a5a34" d="M32 82h36v7H32z"/>',
+  rame: '<g transform="rotate(38 50 50)"><path fill="#d59a55" d="M46 4h8v58h-8z"/><path fill="#d59a55" d="M42 2h16v8H42z"/><path fill="#5a9be0" d="M46 56h8q9 6 9 20 0 20-13 22-13-2-13-22 0-14 9-20z"/><path stroke="#fff" d="M50 64v24"/></g>',
+  roue: '<circle cx="50" cy="50" r="42" fill="#4a5468"/><circle cx="50" cy="50" r="29" fill="#fdf6e3"/><path d="M50 21v58M21 50h58M29.500 29.500l41 41M70.500 29.500l-41 41"/><circle cx="50" cy="50" r="8" fill="#e5503f"/>',
+  lasso: '<g stroke-width="9"><path d="M48 44c-24 0-36-8-36-17S28 10 50 10s38 8 38 17-16 17-40 17c-4 12 4 18 0 30-3 11-16 14-26 16"/></g><g stroke="#e0a050" stroke-width="4"><path d="M48 44c-24 0-36-8-36-17S28 10 50 10s38 8 38 17-16 17-40 17c-4 12 4 18 0 30-3 11-16 14-26 16"/></g><path fill="#b5793f" d="M42 39h12v10H42z"/>'
+};
+const SOURCES = {
+  L: 'avion arbre île:ile os usine épée:epee moto lama sac pomme pont table train vache nid',
+  M: 'chat lit pain nez roi loup main dent clé:cle dé:de noix chou rat feu gant bateau lapin mouton chapeau ballon gâteau:gateau souris vélo:velo maison bonbon canard poisson château:chateau robot sapin hibou fourmi tapis balai cadeau marteau bougie moulin radis panier citron domino pantalon éléphant:elephant champignon papillon chocolat perroquet escargot parapluie ananas hélicoptère:helicoptere tortue girafe banane tomate étoile:etoile nuage montagne baleine lune fleur fromage carotte guitare fusée:fusee',
+  D: 'baguette croissant brioche éclair:eclair', E: 'cube tambour', O: 'bol bus chaussure escalier phare dauphin glaçon:glacon tasse pigeon bague lampe renard tente serpent',
+  H: 'verre pelle coffre marmite cabane feuille', Q: 'ours dragon chevalier sorcière:sorciere pirate crabe', P: 'livre raquette mamie papi enveloppe colis pastèque:pasteque bouton cœur:coeur',
+  G: 'lion poule fraise poire cerise prune robe manteau botte jupe pull échelle voiture chaise balle tigre', N: 'mur ruche niche âne:ane cheminée:cheminee rame roue lasso'
+};
+const DESSIN = { L: L.image, M: M.mot, D: M.pain, E: M.objet, O: O.image, H: H.objet, Q: n => H.perso(n), P: P.un, G: cirque, N: n => T(A_NOUS[n]) }, D = {};
+Object.keys(SOURCES).forEach(s => SOURCES[s].split(' ').forEach(x => {
+  const [mot, cle] = x.split(':'), v = DESSIN[s](cle || mot), m = /^<svg([^>]*)>([\s\S]*)<\/svg>$/.exec(v); if (!m || m[2].length < 60) throw new Error('dessin vide : ' + mot); if (D[mot]) throw new Error('deux dessins : ' + mot);
+  const cadre = /viewBox="([^"]+)"/.exec(m[1])[1], traits = (m[1].match(/(?:fill|stroke[a-z-]*)="[^"]*"/g) || []).join(' '); D[mot] = [cadre, (traits ? '<g ' + traits + '>' + m[2] + '</g>' : m[2]).replace(/ class="[^"]*"/g, '').replace(/ {2,}/g, ' ')];
+}));
+fs.writeFileSync(path.join(__dirname, '../images-fr.js'), '/* Fabriqué par outils/images-fr.js, à ne pas retoucher à la main : les dessins des mots du cahier de français, [cadre, dessin]. */\n(typeof window === \'undefined\' ? global : window).ImagesFr = {\n' + Object.keys(D).sort((a, b) => a.localeCompare(b, 'fr')).map(m => '  ' + JSON.stringify(m) + ': ' + JSON.stringify(D[m])).join(',\n') + '\n};\n');
+console.log(Object.keys(D).length + ' dessins, ' + Math.round(fs.statSync(path.join(__dirname, '../images-fr.js')).size / 1024) + ' Ko');
+const pl = (process.argv.find(a => /^--planche=/.test(a)) || '').slice(10);
+if (pl) (async () => { const b = await require('playwright').chromium.launch(), p = await b.newPage({ viewport: { width: 1000, height: 700 } }); await p.setContent('<style>div{display:inline-block;width:78px;font:12px sans-serif;text-align:center}svg{width:70px;height:70px}</style>' + Object.keys(D).map(m => '<div><svg viewBox="' + D[m][0] + '">' + D[m][1] + '</svg>' + m + '</div>').join('')); await p.screenshot({ path: path.join(pl, 'planche-fr.png'), fullPage: true }); await b.close(); })();
