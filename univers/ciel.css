@@ -53,3 +53,4 @@ nav button[aria-pressed="true"], nav button[aria-expanded="true"] { background: 
 header { right: 12px; pointer-events: none; } header > * { pointer-events: auto; }
 @media (max-width: 700px) and (orientation: portrait) { header { flex-wrap: wrap; right: 6px; } #voix { margin-left: auto; } nav button, nav a { padding: 0 7px; font-size: 14px; } }
 @media (max-height: 480px) { #fiche, #menu { top: 64px; max-height: calc(100% - 72px); } }
+@media (max-width: 380px) { nav button, nav a { padding: 0 6px; font-size: 13.5px; } }

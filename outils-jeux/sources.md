@@ -971,3 +971,25 @@ Lu par extraits de recherche : ces sites ne s'ouvrent pas d'ici. À faire relire
 | Vipère à cornes : avance de côté, traces en J, s’enterre | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Cerastes_(genus)) |
 | L’écart des traces du lion (1 m, puis 3 m), le phoque de 60 kg, la vipère de 55 cm | exemples inventés | |
 | Herbe, zèbres, lions : modèle simplifié, dit comme tel dans le jeu | inventé | |
+
+## Vingt vies du monde entier (`univers/geants.js`)
+
+Les liens de l’un à l’autre ont leur source dans le fichier. Ici, les vies.
+
+| Affirmation | Verdict | Source |
+|---|---|---|
+| Hypatie : née vers 370 (certains disent 350) ; aide son père Théon pour Euclide | confirmé, avec prudence | [MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Hypatia/) |
+| Zu Chongzhi : pi entre 3,1415926 et 3,1415927, record pendant près de 900 ans | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Zu_Chongzhi) |
+| Al-Jazari : cinquante machines, horloge de l’éléphant, 1206 ; le livre « d’Archimède » est d’un pseudo-Archimède | confirmé | [National Geographic](https://www.nationalgeographic.com/history/history-magazine/article/ismail-al-jazari-muslim-inventor-called-father-robotics) |
+| Hildegarde : chants (paroles et musique), Physica | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Hildegard_of_Bingen) |
+| Mary Anning : ichtyosaure, plésiosaure | confirmé | [NHM](https://www.nhm.ac.uk/discover/mary-anning-unsung-hero.html) |
+| Clara Schumann : une des premières à jouer par cœur en concert | confirmé | [Encyclopedia.com](https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/schumann-clara-1819-1896) |
+| Tchaïkovski : célesta découvert à Paris en 1891, Casse-Noisette 1892 | confirmé | [Yamaha](https://www.yamaha.com/en/musical_instrument_guide/celesta/structure/) |
+| Ramanujan : le livre de Carr à quinze ans | confirmé | [MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Ramanujan/) |
+| Frida Kahlo : accident de 1925, miroir au-dessus du lit | confirmé | [History](https://www.history.com/articles/frida-kahlo-bus-accident-art) |
+| Katherine Johnson et John Glenn, 1962 | confirmé | [NASA](https://www.nasa.gov/content/katherine-johnson-biography) |
+| Tu Youyou : artémisinine, prix Nobel 2015 | confirmé | [Nobel](https://www.nobelprize.org/stories/women-who-changed-science/tu-youyou/) |
+| Miriam Makeba : chanson à clics en xhosa | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Miriam_Makeba) |
+| Nina Simone : née en 1933, piano classique, droits civiques | confirmé | [PBS](https://www.pbs.org/wnet/americanmasters/how-nina-simone-reinvented-herself-after-a-rejection-from-classical-music-conservatory/16781) |
+| Wangari Maathai : née en 1940, Nobel de la paix 2004 ; de 20 à 51 millions d’arbres selon l’année du compte | confirmé : « des millions » | [Nobel](https://www.nobelprize.org/prizes/peace/2004/maathai/facts/) |
+| Maryam Mirzakhani : première femme médaillée Fields, 2014 | confirmé | [Stanford](https://news.stanford.edu/stories/2014/08/stanfords-maryam-mirzakhani-wins-fields-medal) |
