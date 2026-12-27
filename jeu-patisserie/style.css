@@ -401,3 +401,8 @@ button.un:hover { transform: scale(1.1) rotate(-5deg); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .gloire { transition: none; }
 }
+
+/* la porte vers les vraies recettes */
+#versVrai { display: flex; align-items: center; gap: 14px; max-width: min(620px, 94vw); min-height: 64px; padding: 6px 26px 6px 10px; border-radius: 26px; background: var(--fraise2); color: #fff; text-decoration: none; font-weight: 500; font-size: max(14px, calc(var(--u) * 1.8)); line-height: 1.12; box-shadow: 0 4px 0 #9e3551; }
+#versVrai b { display: block; font-weight: 800; font-size: max(20px, calc(var(--u) * 2.8)); } #versVrai .dessin { flex: none; width: 66px; height: 56px; padding: 2px; border-radius: 18px; background: #fff; } #versVrai:active { transform: translateY(3px); }
+@media (max-height: 480px) { #versVrai { min-height: 46px; padding: 2px 20px 2px 6px; } #versVrai .dessin { width: 44px; height: 38px; border-radius: 12px; } #versVrai b { font-size: 17px; } #versVrai b + span { display: none; } }

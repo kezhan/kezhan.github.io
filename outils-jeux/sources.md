@@ -15,6 +15,18 @@ jamais ajoutés au dépôt) : la colonne « Lu » dit alors « données ». Les 
 
 Les évidences (« le couteau coupe ») ne sont pas listées.
 
+## jeu-patisserie
+
+Les cinq recettes du « vrai gâteau ». Les quantités ont été lues en extrait ; les recettes n’ont pas été cuisinées.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Gâteau au yaourt : 1 pot de yaourt, 2 de sucre, 3 de farine, ½ d’huile, 3 œufs, 1 sachet de levure, 180 °C, 30 à 35 min | confirmé | [Larousse](https://www.larousse.fr/articles/cuisine/gateau-pommes-yaourt-moelleux-la-douceur-rustique-qui-fait-lunanimite-des-la-premiere-bouchee) ; [ICEM-Freinet](https://www.icem-freinet.fr/jmag/jnet/Jnet_199_Le_gateau_au_yaourt.pdf) | extrait |
+| Quatre-quarts : peser les œufs, puis le même poids de sucre, de beurre et de farine ; environ 170 °C, 50 min | confirmé | [Meilleur du Chef](https://meilleurduchef.com/fr/recette/quatre-quarts.html) ; [Morbihan](https://morbihan.com/decouvrir/gastronomie-bretonne/carnet-des-recettes/recette-du-quatre-quarts-breton) | extrait |
+| Sablés écossais : 1 part de sucre, 2 de beurre, 3 de farine ; 160 °C, 45 à 50 min | confirmé | [Scottish Scran](https://scottishscran.com/petticoat-tails-shortbread-recipe/) ; [Shortbread, Wikipédia](https://en.wikipedia.org/wiki/Shortbread) | extrait |
+| Crêpes : 250 g de farine, 3 œufs, 50 cl de lait, repos 1 h, environ 20 crêpes | confirmé | [Morbihan](https://morbihan.com/decouvrir/gastronomie-bretonne/carnet-des-recettes/recette-de-la-pate-a-crepes/) | extrait |
+| Chapatis : 225 g de farine complète, 150 mL d’eau, repos 30 min, 6 pains | confirmé | [Asma Khan, The Happy Foodie](https://thehappyfoodie.co.uk/recipes/asma-khans-chapati-wholemeal-bread/) | extrait |
+
 ## jeu-pompiers
 
 | Affirmation | Verdict | Source | Lu |
