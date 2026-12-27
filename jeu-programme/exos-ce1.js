@@ -1,4 +1,4 @@
-/* Les exercices du CE1 : les nombres jusqu'à mille. Même forme que dans exos.js (k va de 0, la plus simple, à 4) ; les noms finissent par « M ».
+/* Les exercices du CE1, dans l'ordre du programme. Même forme que dans exos.js (k va de 0, la plus simple, à 4) ; les noms finissent par « M ».
  * Type en plus : « construire » avec cent: true, où l'on pose aussi des plaques de cent. */
 (function (monde) {
   'use strict';
@@ -104,4 +104,60 @@
     return choix(bon, m.filter(function (x) { return x !== bon; }), { dit: 'La suite se répète. Quelle est la ' + rang(b, 1) + ' lettre ?', vue: gros(serie(l * 2 + 1, function (i) { return m[i % l]; }).join(' ') + '…'), aide: 'Le motif a ' + l + ' lettres. Après ' + z + ' lettres, il recommence au début. Il reste ' + pl(b - z, 'lettre') + ' à compter.' });
   };
   O.cubes100 = cubes100;
+
+  /* ===== les fractions ===== */
+  var NOMS_D = { 2: 'demi', 3: 'tiers', 4: 'quart', 5: 'cinquième', 6: 'sixième', 8: 'huitième', 10: 'dixième', 7: 'septième', 9: 'neuvième', 12: 'douzième' };
+  O.fraction = function (n, d) { var m = NOMS_D[d] || rang(d); return L(n) + ' ' + m + (n > 1 && d !== 3 ? 's' : ''); };
+  function fr(n, d) { return n + '/' + d; }
+  function pile(n, d) { return '<span class="frac"><b>' + n + '</b><b>' + d + '</b></span>'; }
+  function frac(n, d) { return { v: pile(n, d), n: O.fraction(n, d) }; }
+  // un tout partagé en d parts ; mis(i) : la part est coloriée ; vif : on peut toucher une part ; ecarts : des parts qui ne sont pas égales
+  O.partage = function (forme, d, mis, vif, ecarts, c) {
+    var s = '', i, x = 0; c = c || C[3];
+    if (forme === 'disque') { for (i = 0; i < d; i++) { var g1 = 2 * Math.PI * i / d, g2 = 2 * Math.PI * (i + 1) / d, p = function (g) { return (80 + 72 * Math.sin(g)).toFixed(1) + ' ' + (80 - 72 * Math.cos(g)).toFixed(1); }; s += (d === 1 ? '<circle cx="80" cy="80" r="72"' : '<path d="M80 80L' + p(g1) + 'A72 72 0 ' + (d < 2 ? 1 : 0) + ' 1 ' + p(g2) + 'z"') + (vif ? ' data-k="p' + i + '"' : '') + ' class="part' + (mis(i) ? ' mise' : '') + '" fill="' + (mis(i) ? c : '#fff') + '" stroke="' + E + '" stroke-width="2.5"/>'; } return O.svg(160, 160, s); }
+    for (i = 0; i < d; i++) { var w = ecarts ? ecarts[i] : 312 / d; s += '<rect x="' + (4 + x).toFixed(1) + '" y="4" width="' + w.toFixed(1) + '" height="64"' + (vif ? ' data-k="p' + i + '"' : '') + ' class="part' + (mis(i) ? ' mise' : '') + '" fill="' + (mis(i) ? c : '#fff') + '" stroke="' + E + '" stroke-width="2.5"/>'; x += w; } return O.svg(320, 72, s);
+  };
+  function dessinFrac(n, d, forme, c) { return O.partage(forme || un(['bande', 'disque']), d, function (i) { return i < n; }, false, null, c); }
+  var UNIT = [2, 3, 4, 5, 6, 8, 10];
+  function autres(d) { return mel(UNIT.filter(function (x) { return x !== d; })); }
+  function parts(n) { return pl(n, 'part'); }
+
+  X.fracUnM = function (k) {
+    var d = un(k < 2 ? [2, 3, 4] : k < 3 ? [3, 4, 5, 6] : [5, 6, 8, 10]), a1 = autres(d), dire = O.fraction(1, d), sens = 'Le tout est partagé en ' + d + ' parts égales, et on en prend une : c’est ' + dire + ', ' + fr(1, d) + '.';
+    if (k === 0) return choix(frac(1, d), [frac(1, a1[0]), frac(1, a1[1])], { dit: 'Quelle fraction est coloriée ?', vue: dessinFrac(1, d), aide: sens });
+    if (k === 1 || k === 3) return { type: 'fraction', forme: k > 1 ? 'bande' : un(['bande', 'disque']), coupe: true, bon: [1, d], dit: 'Partage en parts égales, puis colorie ' + (k > 1 ? fr(1, d) : dire) + '.', aide: sens };
+    if (k === 2) { var e = serie(d, function (i) { return i ? (312 - 312 / d / 2) / (d - 1) : 312 / d / 2; }), v = function (n, x, i) { return { v: O.partage('bande', x, function (j) { return j < n; }, false, i), n: i ? 'des parts qui ne sont pas égales' : O.fraction(n, x) }; }; return choix(v(1, d), [v(1, d, e), v(1, d + 1 > 6 ? d - 1 : d + 1), v(2, d)], { large: true, dit: 'Touche la bande où l’on a colorié ' + dire + '.', aide: 'Il faut ' + d + ' parts égales, et une seule coloriée. Si les parts ne sont pas égales, ce n’est pas ' + dire + '.' }); }
+    var o = un(['de la tarte', 'du gâteau', 'du ruban', 'de la pizza']); return nombre(d, 'Mon morceau, c’est ' + dire + ' ' + o + '. Combien de morceaux pareils faut-il pour refaire le tout ?', '<p class="grand">' + pile(1, d) + '</p>', 'Dans le tout, il y a ' + d + ' fois ' + dire + '. Il faut ' + d + ' morceaux.');
+  };
+  X.fracM = function (k) {
+    var d = un(k < 2 ? [3, 4, 5, 6] : [5, 6, 8, 10]), n = r(2, d - 1), a1 = autres(d), sens = parts(d) + ' égales en tout, ' + n + ' coloriées : ' + O.fraction(n, d) + ', ' + fr(n, d) + '.';
+    if (k === 0) return choix(frac(n, d), [frac(d - n === n ? n - 1 : d - n, d), frac(n, a1[0] > n ? a1[0] : 10), frac(d, n)].filter(function (x) { return x.n !== O.fraction(n, d); }), { dit: 'Quelle fraction est coloriée ?', vue: dessinFrac(n, d), aide: sens });
+    if (k === 1 || k === 2) return { type: 'fraction', forme: un(['bande', 'disque']), coupe: k > 1, bon: [n, d], dit: (k > 1 ? 'Partage en parts égales, puis colorie ' : 'Colorie ') + fr(n, d) + (k > 1 ? '.' : ' de la figure.'), aide: sens };
+    if (k === 3) { var plein = r(0, 3) === 0; if (plein) return choix('le tout', ['la moitié', 'une seule part'], { dit: 'Je colorie ' + fr(d, d) + ' d’une bande. Qu’est-ce que j’ai colorié ?', vue: '<p class="grand">' + pile(d, d) + '</p>', aide: fr(d, d) + ', ce sont ' + d + ' parts sur ' + d + ' : c’est la bande entière, c’est 1.' }); return choix(frac(d - n, d), [frac(n, d), frac(d - n, a1[0]), frac(1, d)].filter(function (x) { return x.n !== O.fraction(d - n, d); }), { dit: 'Quelle fraction de la figure n’est pas coloriée ?', vue: dessinFrac(n, d), aide: d + ' parts en tout. ' + n + ' coloriées, il en reste ' + (d - n) + ' : ' + O.fraction(d - n, d) + '.' }); }
+    var l = 340 / d, s = trait(28, 50, 368, 50, E, 4); d = un([3, 4, 5, 6]); n = r(1, d - 1); l = 340 / d; for (var i = 0; i <= d; i++) s += cible(i, 'trait ' + i, 28 + i * l - 27, 12, 54, 92, trait(28 + i * l, 36, 28 + i * l, 64, E, i % d ? 3 : 5) + (i % d ? '' : mot(28 + i * l, 90, i ? 1 : 0, 22)));
+    return { type: 'touche', bon: n, dit: 'De 0 à 1, il y a ' + d + ' pas égaux. Touche la place de ' + fr(n, d) + '.', vue: O.svg(396, 112, s), aide: 'Un pas, c’est ' + O.fraction(1, d) + '. On part de 0 et on fait ' + n + ' pas.' };
+  };
+  X.motsFracM = function (k) {
+    var d = un([3, 4, 5, 6, 8, 10]), n = jusqua(function () { return r(1, 9); }, function (x) { return x < d; }), den = k === 0, v = '<p class="grand">' + pile(n, d) + '</p>'; if (k < 2) return nombre(den ? d : n, 'Dans cette fraction, quel est le ' + (den ? 'dénominateur' : 'numérateur') + ' ?', v, 'Le numérateur est en haut : ' + n + '. Le dénominateur est en bas : ' + d + '.');
+    if (k === 2) return r(0, 1) ? choix('en combien de parts égales on partage', ['combien de parts on prend', 'combien de personnes mangent'], { dit: 'Que dit le dénominateur ' + d + ' ?', vue: v, aide: 'Le dénominateur donne le nom des parts : ici, on partage en ' + d + '.' }) : choix('combien de parts on prend', ['en combien de parts égales on partage', 'combien coute le gâteau'], { dit: 'Que dit le numérateur ' + n + ' ?', vue: v, aide: 'Le numérateur compte les parts : ici, on en prend ' + n + '.' });
+    if (k === 3) return choix(frac(n, d), [frac(d, n === 1 ? 2 : n), frac(n, un([12, 9, 7])), frac(n + 1, d)].filter(function (x) { return x.n !== O.fraction(n, d); }), { dit: 'Mon numérateur est ' + n + '. Mon dénominateur est ' + d + '. Quelle fraction suis-je ?', aide: 'Le numérateur en haut, le dénominateur en bas : ' + fr(n, d) + '.' });
+    den = r(0, 1); return nombre(den ? d : n, 'Quel est le ' + (den ? 'dénominateur' : 'numérateur') + ' de la fraction coloriée ?', dessinFrac(n, d), 'Il y a ' + d + ' parts égales, c’est le dénominateur. ' + (n > 1 ? n + ' sont coloriées' : 'Une est coloriée') + ', c’est le numérateur.');
+  };
+  // deux fractions, l'une sous l'autre ; aligne : même bande, pour comparer d'un coup d'œil
+  function deuxBandes(p, q) { return '<div class="duo">' + dessinFrac(p[0], p[1], 'bande', C[3]) + dessinFrac(q[0], q[1], 'bande', C[1]) + '</div>'; }
+  function comparerFrac(k, tire, regle) {
+    if (k === 3) { var t = tire(4), bon = t.map(function (x, i) { return i; }).sort(function (i, j) { return t[i][0] / t[i][1] - t[j][0] / t[j][1]; }); return { type: 'ordre', items: t.map(function (x) { return frac(x[0], x[1]); }), bon: bon, dit: 'Range ces fractions, de la plus petite à la plus grande.', aide: regle(t[bon[0]], t[bon[3]]) + ' L’ordre est : ' + bon.map(function (i) { return fr(t[i][0], t[i][1]); }).join(', ') + '.' }; }
+    var p = tire(2), x = p[0][0] / p[0][1], y = p[1][0] / p[1][1], g = x > y ? p[0] : p[1], b = x > y ? p[1] : p[0];
+    if (k === 4) { var q = un([['Léa', 'Tom'], ['Zoé', 'Sami'], ['Inès', 'Noé']]), ob = un([['pizzas', 'e pizza'], ['tartes', 'e tarte'], ['tablettes', 'e tablette']]); return choix(x > y ? q[0] : q[1], [x > y ? q[1] : q[0]], { dit: 'Il y a deux ' + ob[0] + ' de la même taille. ' + q[0] + ' mange ' + fr(p[0][0], p[0][1]) + ' d’un' + ob[1] + '. ' + q[1] + ' mange ' + fr(p[1][0], p[1][1]) + ' de l’autre. Qui mange le plus ?', aide: regle(b, g) }); }
+    return choix(x > y ? '>' : '<', ['<', '=', '>'], { dit: 'Quel signe va entre ' + fr(p[0][0], p[0][1]) + ' et ' + fr(p[1][0], p[1][1]) + ' ?', vue: '<div class="empile"><p class="grand">' + pile(p[0][0], p[0][1]) + ' <i class="trou">?</i> ' + pile(p[1][0], p[1][1]) + '</p>' + (k < 2 ? deuxBandes(p[0], p[1]) : '') + '</div>', aide: regle(b, g) });
+  }
+  X.compFracM = function (k) { var d = un(k === 3 ? [6, 8, 10] : k < 1 ? [3, 4, 5] : [5, 6, 8, 10]); return comparerFrac(k, function (n) { return U.varies(n, 1, d).map(function (x) { return [x, d]; }); }, function (b, g) { return 'Toutes les parts ont la même taille. Celui qui en a le plus gagne : ' + fr(g[0], g[1]) + ' est plus grand que ' + fr(b[0], b[1]) + '.'; }); };
+  X.compUnM = function (k) { return comparerFrac(k, function (n) { return mel(UNIT).slice(0, n).map(function (d) { return [1, d]; }); }, function (b, g) { return 'Plus on partage, plus les parts sont petites. En ' + b[1] + ', les parts sont plus petites qu’en ' + g[1] + ' : ' + fr(1, g[1]) + ' est plus grand que ' + fr(1, b[1]) + '.'; }); };
+  X.addFracM = function (k) {
+    var d = un(k < 2 ? [4, 5, 6] : [5, 6, 8, 10]), x = r(1, d - 2), y = r(1, d - x - (k === 3 ? 1 : 0)), m = k === 2, s = x + y, b = m ? y : s, P = m ? fr(s, d) + ' − ' + fr(x, d) : fr(x, d) + ' + ' + fr(y, d), aide = (m ? s + ' parts moins ' + parts(x) : parts(x) + ' et encore ' + parts(y)) + ' : cela fait ' + parts(b) + '. ' + P + ' = ' + fr(b, d) + '. Les parts gardent la même taille, le dénominateur ne change pas.', gr = '<p class="grand">' + (m ? pile(s, d) + ' − ' + pile(x, d) : pile(x, d) + ' + ' + pile(y, d)) + ' = <i class="trou">?</i></p>', faux = [frac(b, 2 * d > 12 ? 12 : 2 * d), frac(b < d ? b + 1 : b - 1, d), frac(m ? s : Math.max(x, y), d)].filter(function (z) { return z.n !== O.fraction(b, d); });
+    if (k === 0) return choix(frac(s, d), faux, { dit: 'En orange, ' + fr(x, d) + '. En bleu, ' + fr(y, d) + '. Combien en tout ?', vue: O.partage('bande', d, function (i) { return i < x; }).replace(/fill="#fff"/g, (function () { var i = 0; return function () { return i++ < y ? 'fill="' + C[1] + '"' : 'fill="#fff"'; }; })()), aide: aide });
+    if (k < 3) return { type: 'fraction', forme: 'bande', bon: [b, d], vue: gr, dit: 'Colorie le résultat de ' + P + '.', aide: aide };
+    if (k === 3) return choix(frac(s, d), faux, { dit: un(['Lina mange #, et Hugo ', 'Maya mange #, et Aliou ', 'Alba mange #, et Léo ']).replace('#', fr(x, d) + ' d’une tablette') + fr(y, d) + '. Quelle fraction de la tablette est mangée en tout ?', vue: gr, aide: aide });
+    x = r(1, d - 1); return choix(frac(d - x, d), [frac(x === d - x ? x + 1 : x, d), frac(d - x, d === 10 ? 5 : 10), frac(d, x === 1 ? 2 : x)].filter(function (z) { return z.n !== O.fraction(d - x, d); }), { dit: 'J’ai un gâteau entier. On en mange ' + fr(x, d) + '. Quelle fraction reste-t-il ?', vue: '<p class="grand">1 − ' + pile(x, d) + ' = <i class="trou">?</i></p>', aide: 'Un gâteau entier, c’est ' + fr(d, d) + '. ' + fr(d, d) + ' − ' + fr(x, d) + ' = ' + fr(d - x, d) + '.' });
+  };
 })(typeof window === 'undefined' ? global : window);

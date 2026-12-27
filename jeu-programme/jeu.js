@@ -20,7 +20,12 @@
   function choisirVoix() { try { var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); }); voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null; } catch (e) { /* pas de voix */ } }
   function taire() { try { speechSynthesis.cancel(); } catch (e) { /* pas de voix */ } }
   // ce que la voix dit : les signes en mots
-  function parle(t) { return t.replace(/<[^>]*>/g, ' ').replace(/\u00a0/g, ' ').replace(/(\d+)\s*€/g, '$1 euros').replace(/ − /g, ' moins ').replace(/ \+ /g, ' plus ').replace(/ = /g, ' égale ').replace(/ < /g, ' plus petit que ').replace(/ > /g, ' plus grand que ').replace(/(\d+) cm\b/g, '$1 centimètres').replace(/(\d+) m\b/g, '$1 mètres').replace(/^cm$/, 'centimètre').replace(/^m$/, 'mètre'); }
+  var UNITES = { km: 'kilomètre', cm: 'centimètre', m: 'mètre', kg: 'kilogramme', g: 'gramme', h: 'heure', min: 'minute' };
+  function parle(t) {
+    return t.replace(/<[^>]*>/g, ' ').replace(/[\u00a0\u202f]/g, ' ').replace(/\b(\d) (\d{3})\b/g, '$1$2').replace(/(\d+),(\d\d) ?€/g, function (x, e, c) { return e + (+e > 1 ? ' euros ' : ' euro ') + (+c ? 'et ' + +c + (+c > 1 ? ' centimes' : ' centime') : ''); }).replace(/(\d+)\s*€/g, function (x, n) { return n + (+n > 1 ? ' euros' : ' euro'); })
+      .replace(/(\d+)\/(\d+)/g, function (x, n, d) { return X.fraction ? X.fraction(+n, +d) : x; }).replace(/ − /g, ' moins ').replace(/ \+ /g, ' plus ').replace(/ × /g, ' fois ').replace(/ = /g, ' égale ').replace(/ < /g, ' plus petit que ').replace(/ > /g, ' plus grand que ')
+      .replace(/(\d+) (km|cm|m|kg|g|h|min)(?![\wà-ÿ])/g, function (x, n, u) { return n + ' ' + UNITES[u] + (+n > 1 ? 's' : ''); }).replace(/^(km|cm|m|kg|g|h|min)$/, function (u) { return UNITES[u]; });
+  }
   function dire(t) { if (memo.muet || !window.speechSynthesis || !window.SpeechSynthesisUtterance || document.hidden) return; try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(parle(t)); u.lang = 'fr-FR'; u.rate = 0.92; if (voix) u.voice = voix; speechSynthesis.speak(u); } catch (e) { /* pas de voix */ } }
   choisirVoix(); try { speechSynthesis.addEventListener('voiceschanged', choisirVoix); } catch (e) { /* vieux navigateur */ }
 
@@ -61,11 +66,11 @@
     $('#parties').innerHTML = prog.parties.map(function (pa, i) {
       return '<section class="partie c' + i % 6 + '" id="partie' + i + '"><div class="entete"><h2>' + esc(pa.nom) + '</h2><button type="button" class="btn clair controler" data-partie="' + i + '">Faire le contrôle</button></div><div class="lignes">' + lignes.filter(function (l) { return l.partie === i; }).map(function (l) { var e = memo.faits[l.cle] || 0, v = essai(l); return '<button type="button" class="ligne' + (e ? ' faite' : '') + (l === p ? ' ici' : '') + '" data-cle="' + l.cle + '"><b>' + esc(l.nom) + '</b><span>' + esc(l.texte) + '</span>' + '<i class="bas">' + etoiles(e) + (v.attend ? '<em class="attend">À montrer</em>' : v.fois ? '<em>Essayé en vrai ✓</em>' : '') + (memo.su[l.cle] && memo.su[l.cle][1] ? '<em class="su">Su au contrôle ✓</em>' : '') + '</i></button>'; }).join('') + '</div></section>';
     }).join('');
-    $('#source').href = prog.source.url; $('#source').textContent = prog.source.titre; document.documentElement.scrollTop = garderPlace ? haut : 0;
+    $('#extraits').hidden = !prog.parties.some(function (pa) { return pa.extrait; }); $('#source').href = prog.source.url; $('#source').textContent = prog.source.titre; document.documentElement.scrollTop = garderPlace ? haut : 0;
   }
 
   // les espaces qui ne se coupent pas en fin de ligne
-  function propre(t) { return t.replace(/ ([?!:;»€])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=(?:cm|m|kg|g)\b)/g, '$1\u00a0').replace(/ ([+−=<>]) (?=\S)/g, '\u00a0$1\u00a0'); }
+  function propre(t) { return t.replace(/ ([?!:;»€])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=(?:km|cm|m|kg|g|h|min)\b)/g, '$1\u00a0').replace(/ ([+−×=<>]) (?=\S)/g, '\u00a0$1\u00a0'); }
 
   /* ---------- une ligne : cinq questions ---------- */
   var L = null, q = null, k = 0, essais = 0, fautes = 0, dernier = '', pret = false;
@@ -74,8 +79,8 @@
   function poser() {
     arreter(); if (C) L = C.lignes[k]; var rang = C ? 2 + k % 2 : memo.faits[L.cle] === 3 ? Math.min(4, k + 1) : k, i = 0; do { q = X.X[L.exo](rang); } while (empreinte(q) === dernier && ++i < 20); dernier = empreinte(q); essais = 0; pret = false;
     $('#pts').innerHTML = C ? '' : [0, 1, 2, 3, 4].map(function (j) { return '<i class="' + (j < k ? 'ok' : j === k ? 'ici' : '') + '"></i>'; }).join(''); if (C) $('#titre').textContent = 'Question ' + (k + 1) + ' sur ' + C.lignes.length;
-    $('#dit').textContent = propre(q.dit); $('#aide').hidden = true; $('#aide').textContent = ''; var s = $('#scene'); s.className = (C ? 'muette ' : '') + 't-' + q.type + (q.etroit ? ' etroit' : ''); s.innerHTML = '<div class="vue">' + (q.vue || '') + '</div><div class="reponse"></div>'; $('#bas').innerHTML = '';
-    if (!q.vue) $('.vue', s).hidden = true; T[q.type]($('.reponse', s), $('.vue', s)); if (q.regle) { var b = bouton('Poser la règle', 'clair', function () { s.classList.toggle('pose'); }); $('#bas').appendChild(b); }
+    $('#dit').textContent = propre(q.dit); $('#aide').hidden = true; $('#aide').textContent = ''; var s = $('#scene'); s.className = (C ? 'muette ' : '') + 't-' + q.type + (q.etroit ? ' etroit' : '') + (q.large ? ' large' : ''); s.innerHTML = '<div class="vue">' + (q.vue || '') + '</div><div class="reponse"></div>'; $('#bas').innerHTML = '';
+    if (!q.vue) $('.vue', s).hidden = true; T[q.type]($('.reponse', s), $('.vue', s)); if (q.regle) { var b = bouton('Poser ' + (q.outil || 'la règle'), 'clair', function () { s.classList.toggle('pose'); }); $('#bas').appendChild(b); }
     dire(q.dit); plusTard(function () { pret = true; }, 250); window.scrollTo(0, 0);
   }
   function bouton(t, c, f) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (c || ''); b.textContent = t; b.addEventListener('click', f); return b; }
@@ -188,6 +193,11 @@
       verifier(function () { juger(t.join() === q.modele.join(), function () { t = q.modele.slice(); m(); }); }); toucher(z, function (i) { t[+i] = (t[+i] + 1) % 4; SON.tic(); m(); });
     }
   };
+
+  // les gestes du CE1 (gestes.js) : partager, poser une opération, peser, tourner les aiguilles…
+  Object.keys(window.Gestes || {}).forEach(function (n) {
+    T[n] = function (z, vue) { window.Gestes[n](z, vue, q, { X: X, juger: juger, verifier: verifier, toucher: toucher, clavier: clavier, tic: SON.tic, actif: function () { return pret && !$('#scene').classList.contains('finie'); }, conseil: function (t) { if (essais === 1) aide(t); } }); };
+  });
 
   /* ---------- la barre du haut ---------- */
   function muet() { $('#son').setAttribute('aria-pressed', memo.muet); $('#son').setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); }

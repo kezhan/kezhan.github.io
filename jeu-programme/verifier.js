@@ -1,9 +1,15 @@
-// node jeu-programme/verifier.js : les programmes sont complets, et chaque question tirée a une seule bonne réponse, recalculée ici d'après la consigne quand c'est possible.
+// node jeu-programme/verifier.js [--part=1/3] [exercice…] : les programmes sont complets, et chaque question tirée a une seule bonne réponse, recalculée ici d'après la consigne quand c'est possible.
+// Sans option, trois processus se partagent les exercices.
 'use strict';
+if (process.argv.length === 2) {
+  var enfants = [1, 2, 3].map(function (i) { return require('child_process').spawn(process.execPath, [__filename, '--part=' + i + '/3'], { stdio: ['ignore', 'pipe', 'inherit'] }); }), reste = 3, total = 0, faux = 0;
+  enfants.forEach(function (e) { var s = ''; e.stdout.on('data', function (d) { s += d; }); e.on('close', function (c) { var m = /(\d+) contrôles, (?:(\d+) ratés)?/.exec(s); total += m ? +m[1] : 0; if (c) faux += m && +m[2] || 1; process.stdout.write(s.replace(/\d+ contrôles.*\n$/, '')); if (!--reste) { console.log(total + ' contrôles, ' + (faux ? faux + ' ratés' : 'tout est bon')); process.exit(faux ? 1 : 0); } }); });
+  return;
+}
 var fs = require('fs'), path = require('path'), n = 0, rates = 0, D = __dirname;
 function ok(v, t) { n++; if (!v) { rates++; if (rates < 25) console.log('  ✗ ' + t); } }
 global.window = global; require('./exos.js'); require('./exos-ce1.js'); fs.readdirSync(path.join(D, 'programmes')).forEach(function (f) { require('./programmes/' + f); });
-var X = Exos.X, vus = {}, L = {}, G = {}, max = {}, i; for (i = 0; i <= 1000; i++) { L[Exos.lettres(i)] = i; if (i) G[Exos.rang(i)] = i; } ok(Object.keys(L).length === 1001 && Object.keys(G).length === 1000, 'les nombres en lettres sont tous différents');
+var X = Exos.X, REFAIRE = require('./outils/refaire-ce1.js'), SEULS = process.argv.slice(2).filter(function (a) { return a[0] !== '-'; }), PART = (/^--part=(\d+)\/(\d+)$/.exec(process.argv.filter(function (a) { return /^--part=/.test(a); })[0] || '--part=1/1') || [0, 1, 1]).map(Number), vus = {}, L = {}, G = {}, max = {}, i; for (i = 0; i <= 1000; i++) { L[Exos.lettres(i)] = i; if (i) G[Exos.rang(i)] = i; } ok(Object.keys(L).length === 1001 && Object.keys(G).length === 1000, 'les nombres en lettres sont tous différents');
 [[21, 'vingt-et-un'], [71, 'soixante-et-onze'], [77, 'soixante-dix-sept'], [80, 'quatre-vingts'], [81, 'quatre-vingt-un'], [91, 'quatre-vingt-onze'], [99, 'quatre-vingt-dix-neuf'], [100, 'cent'], [101, 'cent-un'], [180, 'cent-quatre-vingts'], [200, 'deux-cents'], [201, 'deux-cent-un'], [635, 'six-cent-trente-cinq'], [1000, 'mille']].forEach(function (x) { ok(Exos.lettres(x[0]) === x[1], x.join(' ')); });
 [[21, 'vingt-et-unième'], [24, 'vingt-quatrième'], [30, 'trentième'], [35, 'trente-cinquième'], [48, 'quarante-huitième'], [71, 'soixante-et-onzième'], [80, 'quatre-vingtième'], [89, 'quatre-vingt-neuvième'], [94, 'quatre-vingt-quatorzième'], [100, 'centième']].forEach(function (x) { ok(Exos.rang(x[0]) === x[1], x.join(' ') + ' : ' + Exos.rang(x[0])); });
 Programmes.forEach(function (p) {
@@ -34,8 +40,8 @@ function refaire(id, k, q) {      // la réponse retrouvée à partir de ce que 
     case 'rendre': return k === 1 ? v[0] + v[1] : k === 3 ? v[1] - v[0] : v[1] - v[0]; case 'face': return k < 2 ? 6 : undefined; case 'devant': var r = 0; for (var j = 1; j < 21; j++) if (t.indexOf(' le ' + Exos.rang(j) + ' dans') >= 0 || t.indexOf(' le ' + Exos.rang(j) + '. ') >= 0) r = j; return k % 3 === 2 ? v[0] + 1 : k % 3 ? v[0] - r : r - 1;
   }
 }
-Object.keys(X).forEach(function (id) { for (var k = 0; k < 5; k++) { var dits = {}, tirs = 160; for (var t = 0; t < tirs; t++) {
-  var q = X[id](k), ou = id + ' k' + k + ' : ', txt = JSON.stringify(q); dits[txt] = 1;
+Object.keys(X).filter(function (id, i) { return SEULS.length ? SEULS.indexOf(id) >= 0 : i % PART[2] === PART[1] - 1; }).forEach(function (id) { for (var k = 0; k < 5; k++) { var tirs = 160; for (var t = 0; t < tirs; t++) {
+  var q = X[id](k), ou = id + ' k' + k + ' : ', txt = JSON.stringify(q);
   ok(q.dit && q.dit.length < 230 && q.aide, ou + 'consigne et explication'); ok(!/undefined|NaN|null|\[object/.test(txt), ou + 'texte abîmé ' + (txt.match(/.{30}(undefined|NaN|null|\[object).{10}/) || [''])[0]); ok(!/[^\w=]'[^\w]|\w'\w/.test(q.dit + q.aide), ou + 'apostrophe droite'); ok(!/\b1 (?:barre|cube|case|personne|unité|dizaine|face|billet)s\b/.test((q.dit + q.aide).replace(/\u00a0/g, ' ')), ou + 'pluriel : ' + q.dit + q.aide);
   if (id !== 'cent') (q.dit.match(/\d+/g) || []).forEach(function (x) { ok(+x <= max[id], ou + 'nombre trop grand'); });
   if (q.type === 'choix') { var noms = q.options.map(function (o) { return o.t || o.n; }); ok(q.options.length > 1 && q.options.length < 5 && q.options[q.bon], ou + 'choix'); ok(noms.every(function (x, j) { return x && noms.indexOf(x) === j; }), ou + 'deux réponses pareilles ' + noms); }
@@ -46,7 +52,10 @@ Object.keys(X).forEach(function (id) { for (var k = 0; k < 5; k++) { var dits = 
   else if (q.type === 'points') { ok(q.juste(q.sol) && q.sol.length === q.n && q.sol.every(function (x) { return x >= 0 && x < q.l * q.h; }), ou + 'la solution est juste'); ok(!q.juste([]) && !q.juste([q.sol[0], q.sol[0]]), ou + 'une fausse solution passe'); }
   else if (q.type === 'robot') { var p = q.depart; q.sol.forEach(function (x) { p = Exos.pas(p, x); }); ok(p[0] === q.but[0] && p[1] === q.but[1] && q.sol.length <= 10 && q.sol.filter(function (x) { return x !== 'a'; }).length <= 2, ou + 'programme'); }
   else if (q.type === 'multi') Object.keys(q.bon).forEach(function (g) { ok(q.options.filter(function (o) { return o.g === g; }).length >= q.bon[g], ou + 'faces'); });
-  else if (q.type === 'cubes') ok(Exos.visible(q.modele) && q.modele.some(Boolean), ou + 'modèle'); else if (q.type === 'barres') ok(q.bon.every(function (x) { return x > 0 && x < 9; }), ou + 'barres'); else ok(q.type === 'construire' && q.bon % 1 === 0, ou + 'type ' + q.type);
+  else if (q.type === 'cubes') ok(Exos.visible(q.modele) && q.modele.some(Boolean), ou + 'modèle'); else if (q.type === 'barres') ok(q.bon.every(function (x) { return x > 0 && x < 9; }), ou + 'barres'); else if (q.type === 'fraction') ok(q.bon[0] > 0 && q.bon[0] <= q.bon[1] && q.bon[1] < 13, ou + 'fraction');
+  else if (q.type === 'cases') ok(q.lignes.some(function (l) { return l.some(function (c) { return c && c.b !== undefined; }); }) && q.lignes.every(function (l) { return l.every(function (c) { return !c || typeof c !== 'object' || c.r || /^\d{1,3}$/.test(String(c.b)) && (!q.un || String(c.b).length === 1); }); }), ou + 'cases');
+  else ok(q.type === 'construire' && q.bon % 1 === 0, ou + 'type ' + q.type);
+  if (REFAIRE[id]) { var deux = REFAIRE[id](k, q); ok(deux && JSON.stringify(deux[0]) === JSON.stringify(deux[1]), ou + q.dit + ' : recalculé ' + JSON.stringify(deux && deux[0]) + ', donné ' + JSON.stringify(deux && deux[1])); }
   if (id === 'ranger') { var suite = q.bon.map(function (x) { return +q.items[x].t; }); ok(suite.every(function (x, j) { return !j || (/décroissant/.test(q.dit) ? x < suite[j - 1] : x > suite[j - 1]); }), ou + suite); }
   if (id === 'sens' && k < 3 || id === 'symboles' && k === 2) ok(q.options.filter(function (o) { return calcul(o.t) === calcul(q.options[q.bon].t); }).length === 1, ou + 'deux bons calculs');
   if (id === 'symboles' && k > 2) { var cote = q.vue.replace(/<[^>]*>/g, '').split('='); ok((calcul(cote[0]) === calcul(cote[1])) === (q.options[q.bon].t === 'vrai'), ou + cote); }
@@ -58,6 +67,7 @@ Object.keys(X).forEach(function (id) { for (var k = 0; k < 5; k++) { var dits = 
   if (id === 'comparer' && k < 2) { var w = q.dit.match(/\d+/g).map(Number); ok(q.options[q.bon].t === (w[0] < w[1] ? '<' : w[0] > w[1] ? '>' : '='), ou + w); } if (id === 'comparer' && k === 2) { w = q.dit.match(/\d+/g).map(Number); ok(q.options.filter(function (o) { return +o.t > w[0] && +o.t < w[1]; }).length === 1, ou + 'deux nombres conviennent'); }
   var v = refaire(id, k, q); if (v !== undefined) ok((q.type === 'choix' ? +q.options[q.bon].t : q.bon) === v, ou + q.dit + ' donne ' + q.bon + ', recalculé ' + v);
 } } });
+Programmes.forEach(function (p) { p.parties.forEach(function (pa) { if (pa.extrait) pa.lignes.forEach(function (l) { ok(REFAIRE[l[3]], l[3] + ' : pas refait par outils/refaire-ce1.js'); }); }); });
 ok(Programmes.every(function (p) { return p.parties.length > 5 || p.suite; }), 'un cahier incomplet le dit');
 var js = fs.readFileSync(path.join(D, 'jeu.js'), 'utf8'), html = fs.readFileSync(path.join(D, 'index.html'), 'utf8'); ok(js.indexOf('JR.resultat') < js.indexOf('garder(); } p = '), 'l’avis part avant la sauvegarde'); ok(!/\d+ ans/.test(html + js), 'aucun âge écrit'); Programmes.forEach(function (p) { ok(html.indexOf('programmes/' + p.id + '.js') > 0, p.id + ' est chargé'); });
 console.log(n + ' contrôles, ' + (rates ? rates + ' ratés' : 'tout est bon')); process.exit(rates ? 1 : 0);
