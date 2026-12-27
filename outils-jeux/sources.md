@@ -773,6 +773,27 @@ Avant cette date, les sites officiels étaient fermés à nos essais et les sour
 - Même texte, partie CE2 : **toutes les lignes n’ont été lues que par extraits, le 27 décembre 2026** (site du ministère fermé à cette session). Chaque partie porte `extrait: true` et le cahier le dit au parent ; quand la fin d’une ligne restait incertaine, elle commence par « À relire dans le texte officiel : » et n’est pas une citation. Extraits de l’[annexe 4](https://www.education.gouv.fr/sites/default/files/document/Annexe%204%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20du%20cycle%202-403821.pdf), d’une [copie du CE2 seul](https://rep49.home.blog/wp-content/uploads/2024/11/prog-maths-2024-ce2.pdf), du [récapitulatif du cycle 2 de la circonscription Besançon 4](https://besancon4.circo25.ac-besancon.fr/wp-content/uploads/sites/3/2024/11/PROG-Recapitulatif-C2-Maths.pdf), du [référentiel Teetsh](https://teetsh.com/referentiels/france/cycle2/mathematiques/), d’un [résumé par niveaux](https://maitresselunicole.fr/wp-content/uploads/2025/03/resume-par-niveaux-programme-de-mathematiques-cycle-2-2024-1.pdf) et de la [synthèse de l’académie de Toulouse](https://pedagogie.ac-toulouse.fr/prim46/system/files/2025-01/Synth%C3%A8se%20Programmes%20math%C3%A9matiques%20cycle%202.pdf). Rien trouvé pour le repérage dans l’espace ni pour les nombres ordinaux au CE2, et d’autres lignes de monnaie dont le niveau restait incertain : elles ne sont pas dans le cahier. À faire quand le PDF s’ouvre : `lignes.js fr-ce2-maths texte.txt`, corriger, compléter, puis enlever `extrait`.
 - Téléchargés, pas encore découpés : mathématiques des cycles 1 et 3, français des cycles 2 et 3, BO n° 22 et n° 24 de 2026, plan d'études luxembourgeois 2026, National Curriculum anglais (primaire).
 
+## Les classes d'un pays à l'autre (jeu-programme/pays/, ticket P6)
+Consulté le 27 décembre 2026. **Extraits de recherche seulement** : aucun de ces sites ne s'ouvrait depuis la session. L'âge est celui qu'ont la plupart des enfants le jour de la rentrée ; il ne sert qu'à ranger les classes et n'est montré qu'aux parents.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| France : on entre à l'école élémentaire à la rentrée de l'année civile de ses 6 ans ; un enfant né en fin d'année a donc encore 5 ans | confirmé | [Ministère, inscription à l'école élémentaire](https://www.education.gouv.fr/l-inscription-l-ecole-elementaire-6257) ; [Insee](https://www.insee.fr/fr/statistiques/8240456) | extrait |
+| France : petite, moyenne et grande section dès 3 ans ; CP, CE1, CE2 (cycle 2), CM1, CM2 (cycle 3), de 6 à 11 ans | confirmé | [Ministère, l'école maternelle](https://www.education.gouv.fr/l-ecole-maternelle-11534) ; [Eurydice, France](https://eurydice.eacea.ec.europa.eu/fr/eurypedia/france/organisation-et-structure-du-systeme-educatif) | extrait |
+| Luxembourg : obligatoire à 4 ans atteints avant le 1er septembre ; précoce facultatif à 3 ans ; cycle 2 vers 6 et 7 ans, cycle 3 vers 8 et 9, cycle 4 vers 10 et 11 | confirmé | [Eurydice, Luxembourg](https://eurydice.eacea.ec.europa.eu/fr/eurypedia/luxembourg/organisation-de-lenseignement-primaire) ; [men.public.lu](https://men.public.lu/en/systeme-educatif/fondamental/offre-scolaire-organisation/organisation-enseignement-fondamental.html) | extrait |
+| Luxembourg : cycle 2.1 à 6 ans, 2.2 à 7 ans, et ainsi de suite | déduit : chaque cycle dure deux ans ; pas lu année par année | mêmes sources | extrait |
+| Angleterre : Reception de 4 à 5 ans, Year 1 de 5 à 6, Year 2 de 6 à 7, puis un an par classe | confirmé par des villes ; le tableau de gov.uk n'a pas été vu | [Coventry](https://coventry.gov.uk/keystages) ; [Brighton & Hove](https://design.brighton-hove.gov.uk/node/831) ; [Education Act 2002, article 82](https://www.legislation.gov.uk/ukpga/2002/32/section/82/data.html) | extrait |
+| Chine : école primaire à 6 ans révolus | confirmé | [Loi sur l'enseignement obligatoire, article 11](https://www.gov.cn/guoqing/2021-10/29/content_5647617.htm) | extrait |
+| Chine : 小班 de 3 à 4 ans, 中班 de 4 à 5, 大班 de 5 à 6 | confirmé | [幼儿园工作规程, article 11](https://www.eol.cn/zhengce/guizhang/202008/t20200824_1769080.shtml) | extrait |
+
+## Le cahier, grande section de maternelle (jeu-programme/programmes/fr-gs-maths.js, ticket P4)
+Consulté le 27 décembre 2026. **Extraits de recherche seulement** : ni education.gouv.fr, ni eduscol, ni les sites d'académies ne s'ouvraient depuis la session. Le texte entier reste à relire, ligne par ligne.
+
+- Texte visé : programme d'enseignement pour l'acquisition des premiers outils mathématiques du cycle 1, annexe 2 du BO n° 41 du 31 octobre 2024, en classe à la rentrée 2025. Version consolidée : [eduscol](https://eduscol.education.gouv.fr/sites/default/files/document/programme-cycle-1-consolide-127565.pdf). Copie à relire si eduscol reste fermé : [circonscription d'Obernai](https://circ-ien-obernai.site.ac-strasbourg.fr/wp-content/uploads/2025/03/Programme-denseignement-pour-lacquisition-des-premiers-outils-mathematiques-du-cycle-1.pdf).
+- Les extraits venaient aussi de copies et de résumés : [académie de Nancy-Metz](https://sites.ac-nancy-metz.fr/dsden54-gtd/maternelle54/sites/maternelle54/IMG/pdf/programme_2025_compil_version_finale.pdf), [académie de Besançon](https://maths.circo39.ac-besancon.fr/wp-content/uploads/sites/27/2025/01/compilation-programme-maths-cycle-1-R-Pernet.pdf), [Teetsh](https://teetsh.com/referentiels/france/cycle1/acquisition-des-premiers-outils-mathematiques/), [Maitresse Lunicole](https://maitresselunicole.fr/wp-content/uploads/2024/11/resume-par-tranches-dage-programme-denseignement-pour-lacquisition-des-premiers-outils-mathematiques-du-cycle-1-2024.pdf).
+- 22 lignes, celles « à partir de 5 ans ». Celles qui commencent par « À relire dans le texte officiel : » disent l'idée du programme, pas ses mots ; les autres reprennent des mots lus dans un extrait. La liste n'est donc pas garantie complète.
+- Limites : soupeser, verser, ranger de vrais objets et tracer au crayon ne se font pas à l'écran ; l'essai « en vrai » de chaque ligne prend le relais.
+
 ## Casse-Noisette (jeu-spectacle), vérifié le 26 décembre 2026
 - L'histoire du ballet, la pantoufle, le prince, les fins qui changent : https://www.bostonballet.org/stories/the-nutcracker-synopsis/ ; https://www.mariinsky.ru/en/playbill/without/shelkun1 ; https://www.pbs.org/wnet/gperf/the-nutcracker-from-the-royal-ballet-synopsis/108 . Les noms Clara, Marie, Macha : https://fr-academic.com/dic.nsf/frwiki/296008
 - Création (18 décembre 1892, Mariinsky, avec « Iolanta », accueil partagé), célesta découvert à Paris en 1891, « gouttes d'une fontaine » : https://en.wikipedia.org/wiki/The_Nutcracker ; https://en.wikipedia.org/wiki/Celesta ; https://pad.philharmoniedeparis.fr/0796242-casse-noisette-de-piotr-ilitch-tchaikovski.aspx . Une source écrit le 17 décembre : le jeu dit seulement « décembre 1892 ».
@@ -1416,6 +1437,71 @@ Ticket A5, 27 décembre 2026. Aucune page n’a été ouverte : tout a été lu 
 - « Qui a inspiré qui ? » : sept fils sont établis, cinq sont seulement probables. Pour ceux-là, le jeu dit « peut-être » ou « des savants pensent », et le fil est en pointillés.
 - Respect : la mosquée du Taj Mahal, les masques du nô, le wayang et l’Alhambra sont montrés pour leur art ; aucun geste ne joue une prière ni un rite.
 
+### Les vraies images du musée (`jeu-musee/vraies/`)
+Toutes viennent de Wikimedia Commons ; licence et auteur ont été lus sur la page de chaque fichier le 27 décembre 2026. Elles sont réduites, converties en webp, et la vignette est recadrée ; rien d'autre n'est changé. L'auteur, la licence et le lien sont affichés sous chaque image, et les images sous CC BY-SA restent sous cette licence. Les films de Satyajit Ray et de Michel Ocelot, les tableaux de Frida Kahlo et les dessins du *Petit Prince* sont encore protégés, en tout ou en partie : on montre une photo libre de l'auteur, ou notre dessin pour Kirikou.
+
+| Œuvre | Fichier | Auteur | Licence |
+|---|---|---|---|
+| `chauvet` | Panneau des chevaux-detail© Patrick Aventurier - Grotte Chauvet 2 Ardèche.jpg | Communication Grotte Chauvet 2 | CC BY-SA 4.0 |
+| `gizeh` | Great Pyramid of Giza - Pyramid of Khufu.jpg | Douwe C. van der Zee | CC BY-SA 4.0 |
+| `stonehenge` | Stonehenge2007 07 30.jpg | Garethwiscombe | CC BY 2.0 |
+| `gilgamesh` | British Museum Flood Tablet.jpg | BabelStone | CC0 |
+| `nefertiti` | Nofretete Neues Museum.jpg | Philip Pikart | CC BY-SA 3.0 |
+| `olmeque` | San Lorenzo Monument 3.jpg | Maribel Ponce Ixba | CC BY 2.0 |
+| `odyssee` | Odysseus Sirens BM E440 n2.jpg | Le Peintre des sirènes, vers 480 avant J.-C. | domaine public |
+| `discobole` | Discobolus in National Roman Museum Palazzo Massimo alle Terme.JPG | Livioandronico2013 | CC BY-SA 4.0 |
+| `epidaure` | The great theater of Epidaurus, designed by Polykleitos the Younger in the 4th century BC, Sanctuary of Asklepeios at Epidaurus, Greece (14015010416).jpg | Carole Raddato | CC BY-SA 2.0 |
+| `armee` | Terracotta Army, View of Pit 1.jpg | Jmhullot | CC BY 3.0 |
+| `samothrace` | Nike of Samothrake Louvre Ma2369 n4.jpg | Marie-Lan Nguyen | domaine public |
+| `petra` | Al Khazneh Petra edit 2.jpg | Graham Racher, MrPanyGoff | CC BY-SA 2.0 |
+| `pontdugard` | Pont du Gard BLS.jpg | Benh Lieu Song | CC BY-SA 3.0 |
+| `panchatantra` | Kalila wa Dimna BNF Arabe 3465, folio 34r.jpg | Un peintre arabe du XIIIe siècle | domaine public |
+| `nuits` | Ferdinand Keller - Scheherazade und Sultan Schariar (1880).jpg | Ferdinand Keller | domaine public |
+| `wayang` | Pertunjukan Wayang Kulit.jpg | FaizAttariqi | CC BY-SA 4.0 |
+| `genji` | Genji emaki azumaya.jpg | Des peintres de la cour de Kyoto | domaine public |
+| `qingming` | Along the River During the Qingming Festival (detail of original).jpg | Zhang Zeduan | domaine public |
+| `zimbabwe` | Great Zimbabwe Closeup.jpg | Samwise Gamgee | CC BY-SA 3.0 |
+| `soundjata` | Griot de Niantanso-1872.jpg | Eugène Mage | domaine public |
+| `ife` | Tête Ife-Musée ethnologique de Berlin.jpg | Ji-Elle | CC BY-SA 3.0 |
+| `alhambra` | Pavillon Cour des Lions Alhambra Granada Spain.jpg | Jebulon | CC0 |
+| `no` | Noh Performance (235951661).jpeg | Yoshiyuki Ito | CC BY-SA 3.0 |
+| `arnolfini` | Van Eyck - Arnolfini Portrait.jpg | Jan van Eyck | domaine public |
+| `machu` | Machu Picchu, Peru.jpg | Pedro Szekely | CC BY-SA 2.0 |
+| `david` | Michelangelo's David 2015.jpg | Livioandronico2013 | CC BY-SA 4.0 |
+| `joconde` | Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg | Léonard de Vinci | domaine public |
+| `athenes` | "The School of Athens" by Raffaello Sanzio da Urbino.jpg | Raphaël | domaine public |
+| `occident` | Xiyou.PNG | Auteur inconnu | domaine public |
+| `romeo` | Romeo and juliet brown.jpg | Ford Madox Brown | domaine public |
+| `quichotte` | Don Quixote 6.jpg | Gustave Doré | domaine public |
+| `taj` | Taj Mahal (Edited).jpeg | Yann Forget, Jim Carter | CC BY-SA 4.0 |
+| `menines` | Las Meninas, by Diego Velázquez, from Prado in Google Earth.jpg | Diego Vélasquez | domaine public |
+| `perle` | 1665 Girl with a Pearl Earring.jpg | Johannes Vermeer | domaine public |
+| `lafontaine` | Granville 1803-47.jpg | J. J. Grandville | domaine public |
+| `bourgeois` | Le Bourgeois gentilhomme Leman.jpg | Jacques-Edmond Leman | domaine public |
+| `sakura` | Cherry-Blossom-Utagawa-Hiroshige-36-Views-of-Mount Fuji-Series-7.png | Hiroshige | domaine public |
+| `prelude` | Bach-wtc1-title-ms.jpg | Jean-Sébastien Bach, en 1722 | domaine public |
+| `petitenuit` | Wolfgang-amadeus-mozart 1.jpg | Barbara Krafft, en 1819 | domaine public |
+| `cinquieme` | Beethoven.jpg | Joseph Karl Stieler, en 1820 | domaine public |
+| `vague` | Tsunami by hokusai 19th century.jpg | Hokusai | domaine public |
+| `flamenco` | 2020 02 17 Flamenco Dancers Musicans Sevilla.jpg | Nxr-at | CC BY-SA 4.0 |
+| `alice` | Alice par John Tenniel 25.png | John Tenniel | domaine public |
+| `cygnes` | Wiener Staatsoper Schwanensee Szene Akt4.jpg | Peter Gerstbach | CC BY-SA 3.0 |
+| `cheval` | The Horse in Motion high res.jpg | Eadweard Muybridge | domaine public |
+| `seurat` | A Sunday on La Grande Jatte, Georges Seurat, 1884.jpg | Georges Seurat | domaine public |
+| `eiffel` | Tour Eiffel Wikimedia Commons.jpg | Benh Lieu Song | CC BY-SA 3.0 |
+| `nuit` | Van Gogh - Starry Night - Google Art Project.jpg | Vincent van Gogh | domaine public |
+| `fuller` | Loie Fuller.jpg | Frederick Glasier, en 1902 | domaine public |
+| `train` | Arrivée d’un train à La Ciotat 1897.png | Louis Lumière | domaine public |
+| `tango` | Argentinsk tango i Buenos Aires.jpg | Rodrigol | CC BY-SA 2.5 |
+| `lune` | Melies color Voyage dans la lune.jpg | Georges Méliès | domaine public |
+| `rhapsody` | George Gershwin 1937.jpg | Carl Van Vechten, en 1937 | domaine public |
+| `ahmed` | Lotte Reiniger Prinz Achmed 002.jpg | Lotte Reiniger, Primrose Productions | CC BY-SA 4.0 |
+| `kahlo` | Frida Kahlo, by Guillermo Kahlo.jpg | Guillermo Kahlo, en 1932 | domaine public |
+| `petitprince` | Antoine de Saint-Exupéry.jpg | Photographe inconnu | domaine public |
+| `ndebele` | Ndebele-women-loopspruit.jpg | Humansdorpie | CC BY-SA 3.0 |
+| `pather` | Satyajit Ray in New York.jpg | Dinu Alam | CC BY-SA 4.0 |
+| `sydney` | Sydney Opera House Sails.jpg | Roybb95 | CC BY-SA 3.0 |
+
 ## « Ailleurs dans le monde » (A6, `jeu-karate/sports.js`)
 
 | Ce qui est dit | État | Source |
@@ -1603,3 +1689,151 @@ Ticket K14, 27 décembre 2026. Aucune page d’encyclopédie n’a pu être ouve
 | `cesaire` | confirmé : L’Étudiant noir, 1935 ; Breton à la Martinique en 1941 | [Assemblée nationale](https://www.assemblee-nationale.fr/14/evenements/cesaire/adultes.pdf) | extrait |
 | `achebe` | confirmé : 1958 ; en français « Le monde s’effondre » (1966), puis « Tout s’effondre » (2013) | [NEH](https://edsitement.neh.gov/lesson-plans/chinua-achebes-things-fall-apart-oral-and-literary-strategies) ; [Fabula](https://www.fabula.org/actualites/135960/chinua-achebe-tout-s-effondre-trad-pierre-girard.html) | extrait |
 | `marquez` | confirmé : 1967 ; quatre ans, onze mois et deux jours de pluie | [Wikipedia](https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude) | extrait |
+
+## La grande frise du monde (`jeu-frise`)
+Ticket K15, 27 décembre 2026. Aucune page n’a pu être ouverte : tout a été lu par **extraits de recherche** seulement. Les calculs et les règles sont vérifiés par `node jeu-frise/verifier.js`. Sont inventés ou simplifiés, et dits comme tels dans « Plus loin » : le pays de « Une ligne sur la carte », la chaîne qu’on coupe en 1914, le prix de l’or (une droite), les heures de copie et d’impression, les récoltes de maïs (quelques-unes au lieu de milliers d’années), le courant et l’île de la pirogue.
+
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| Sapiens part d’Afrique ; Australie il y a 65 000 à 50 000 ans ; Europe vers 45 000 | confirmé ; la date de l’Australie se discute, et c’est dit | [Max Planck](https://www.mpg.de/14778668) | extrait |
+| Pont de Béring ouvert il y a environ 35 700 ans, mer plus basse de 130 m au plus froid, noyé il y a 13 000 à 11 000 ans | confirmé ; la profondeur de 50 m du détroit n’a pas été relue | [UC Santa Cruz](https://news.ucsc.edu/2022/12/bering-strait) | extrait |
+| Néandertaliens disparus il y a environ 40 000 ans ; ils se servent du feu | confirmé (41 000 à 39 000) | [Max Planck](https://www.mpg.de/neandertals) ; [PNAS](https://pubmed.ncbi.nlm.nih.gov/21402905/) | extrait |
+| Humains de Florès, un mètre environ | confirmé (1,06 m) | [NHM Londres](https://www.nhm.ac.uk) | extrait |
+| Lampe à graisse de Lascaux, lumière d’une bougie ; peintures de 17 000 à 21 000 ans | confirmé | [Culture, Lascaux](https://archeologie.culture.gouv.fr/lascaux) | extrait |
+| Feu : plus de 400 000 ans | confirmé pour des foyers en Europe ; le « fait exprès » se discute, et c’est dit | [NHM, Barnham](https://www.nhm.ac.uk/discover/news/2025/december/earliest-fire-making-dating-back-400-000-years-unearthed-in-suffolk-england.html) ; [PNAS](https://pmc.ncbi.nlm.nih.gov/articles/PMC3069174) | extrait |
+| Bougie : environ 2 000 ans ; ampoule : environ 150 ans | bougie : les Romains trempaient déjà des mèches dans le suif ; ampoule : ordre de grandeur **non relu** ; annoncés comme des ordres de grandeur | [National Candle Association](https://candles.org/history/) | extrait |
+| Pots de Xianrendong, 20 000 ans ; traces de White Sands, date discutée | confirmé | [Science 2012](https://ui.adsabs.harvard.edu/abs/2012Sci...336.1696W) ; [USGS](https://pubs.usgs.gov/publication/70249447) | extrait |
+| Le maïs vient de la téosinte, Mexique, il y a 9 000 ans | confirmé | [PNAS](https://pmc.ncbi.nlm.nih.gov/articles/PMC2664021) | extrait |
+| Flûtes de Jiahu ; jardins de Kuk | confirmé | [Nature](https://doi.org/10.1038/43865) ; [UNESCO 887](https://whc.unesco.org/en/list/887) | extrait |
+| Jetons, puis écriture en Mésopotamie ; Caral ; bassins à anguilles de Budj Bim | confirmé ; le chemin exact des jetons à l’écriture se discute | [UNESCO 1269](https://whc.unesco.org/en/list/1269) ; [UNESCO 1577](https://whc.unesco.org/en/list/1577) | extrait |
+| Qadesh vers 1274, traité vers 1259 ; chacun se dit vainqueur | confirmé ; vainqueur discuté, plutôt un match nul | [World History Encyclopedia](https://www.worldhistory.org/article/78) | extrait |
+| Athènes : 10 à 20 habitants sur cent votent ; ni femmes, ni esclaves, ni étrangers | confirmé ; vingt personnages, trois votants : notre réduction | [World History Encyclopedia](https://www.worldhistory.org/Athenian_Democracy) | extrait |
+| Ostracisme : dix ans d’exil | confirmé | [World History Encyclopedia](https://www.worldhistory.org/ostracism) | extrait |
+| En France, les femmes votent depuis 1944 | confirmé (21 avril 1944) | [vie-publique.fr](https://www.vie-publique.fr/fiches/23925) | extrait |
+| Papier : Samarcande avant 712, Bagdad vers 795, Espagne dans les années 1100 ; soutra imprimé en 868 | confirmé ; l’histoire des prisonniers de 751 est rejetée par J. Bloom, le jeu ne la raconte pas | [Oxford](https://www.cabinet.ox.ac.uk/node/16111) ; [Oxford](https://www.cabinet.ox.ac.uk/node/6962) | extrait |
+| Navigation aux étoiles ; carte de Tupaia, 74 îles ; Hōkūleʻa en 1976 | confirmé | [Université de Potsdam](https://www.uni-potsdam.de/en/iaa-alc/tupaias-map) | extrait |
+| Lunettes en Italie, inventeur inconnu | confirmé (vers 1286) | [Oxford](https://www.cabinet.ox.ac.uk/node/10901) | extrait |
+| Mansa Moussa au Caire : la pièce d’or passe d’au moins 25 à 22 dirhams ou moins | confirmé par al-Umari ; un historien (Schultz) le conteste | [World History Commons](https://worldhistorycommons.org) | extrait |
+| Bi Sheng, lettres en argile, vers 1040 ; Jikji, métal, 1377 | confirmé (1041-1048, raconté par Shen Kuo) | [History of Information](https://historyofinformation.com/detail.php?id=19) ; [BnF](https://www.bnf.fr) | extrait |
+| Amériques : environ 60 millions d’habitants en 1492, neuf sur dix morts vers 1600 | estimation (45 à 78 millions) ; le jeu écrit « environ » | Koch et autres, 2019, Quaternary Science Reviews | extrait |
+| Les chevaux avaient disparu des Amériques ; tomate, maïs, pomme de terre en viennent | confirmé (il y a 8 000 à 12 000 ans, cause discutée) | [Smithsonian](https://www.smithsonianmag.com/smart-news/native-americans-spread-horses-through-the-west-earlier-than-thought-180981912/) ; [World History Encyclopedia](https://www.worldhistory.org/Columbian_Exchange) | extrait |
+| 1507 : la première carte avec le mot America, posé sur le sud | confirmé | [Library of Congress](https://www.loc.gov/rr/geogmap/waldexh.html) | extrait |
+| 1789 : 291 députés du clergé, 285 de la noblesse, 578 du tiers état | nombres d’élus ; les effectifs présents ont varié, le vote « une question » est notre jeu | [Assemblée nationale](https://www.assemblee-nationale.fr) | extrait |
+| Babur fonde l’empire moghol en 1526 ; sa famille bâtira le Taj Mahal | confirmé (Shah Jahan, cinquième empereur, 1631) ; le lien de famille n’est pas dit dans l’extrait | [UCLA](https://southasia.ucla.edu) ; [World History Encyclopedia](https://www.worldhistory.org/Taj_Mahal/) | extrait |
+| Olympe de Gouges, 1791, droits de la femme | confirmé ; guillotinée en 1793, le jeu ne le montre pas | [Internet Encyclopedia of Philosophy](https://iep.utm.edu/gouges/) | extrait |
+| Traite : 12,5 millions de personnes embarquées, 10,7 millions arrivées | confirmé ; les morts en mer sont la différence. « Des dizaines de milliers par an » vers 1789 : ordre de grandeur, pas de chiffre annuel relu | [SlaveVoyages](https://legacy.slavevoyages.org/blog/volume-and-direction-trans-atlantic-slave-trade) | extrait |
+| Abolitions : Haïti 1793, colonies britanniques 1834, françaises 1848, États-Unis 1865, Brésil 1888 | confirmé ; la France avait aboli en 1794 puis rétabli en 1802 | [Clements Library](https://clements.umich.edu) ; [Universalis](https://www.universalis.fr) | extrait |
+| La Fusée, 1829 : environ 48 km/h en pointe ; diligence 4 à 5 h, train moins de 2 h | confirmé | [Science Museum](https://www.sciencemuseum.org.uk) ; [National Archives](https://blog.nationalarchives.gov.uk) | extrait |
+| France, 1841 : pas de travail en grande usine avant 8 ans | confirmé, loi mal appliquée | [Hérodote](https://www.herodote.net) | extrait |
+| Berlin, 1884-1885 : aucun Africain à la table ; des peuples coupés en deux | confirmé ; la conférence a surtout fixé des règles, presque toutes les frontières ont été tracées après, et c’est dit | [Archives des Affaires étrangères allemandes](https://archiv.diplo.de/arc-en/the-political-archive/general-act-2684414) ; [World History Encyclopedia](https://www.worldhistory.org/Berlin_Conference_1884-5/) | extrait |
+| Nouvelle-Zélande : les femmes votent en 1893 | confirmé | [NZ History](https://nzhistory.govt.nz) | extrait |
+| Été 1914 : du 28 juillet au 4 août ; environ dix millions de soldats morts | confirmé (9 à 10 millions, estimation) | [Hérodote](https://www.herodote.net/1914_1918-synthese-62.php) ; [Ined](https://www.ined.fr/fr/tout-savoir-population/memos-demo/focus/grande-guerre) | extrait |
+| Trêve de Noël 1914, par endroits | confirmé | [Imperial War Museum](https://www.iwm.org.uk) | extrait |
+| Marche du sel : 12 mars au 6 avril 1930, 78 compagnons ; Dharasana sans lever la main ; Gandhi arrête un mouvement en 1922 après des violences | confirmé ; selon les sources, il ramasse le sel le 5 ou le 6 avril | [UCLA](https://southasia.ucla.edu/history-politics/gandhi/dandi-march) ; [History](https://www.history.com/topics/asia/salt-march) | extrait |
+| Martin Luther King s’inspire de Gandhi | confirmé | [Stanford, King Institute](https://kinginstitute.stanford.edu/gandhi-mohandas-k) | extrait |
+| ONU : 51 pays en 1945, 99 en 1960, 193 depuis 2011 ; variole déclarée disparue en 1980 | confirmé ; entre deux dates, le jeu trace une droite ; on vaccinait surtout autour des malades, et c’est dit | [ONU](https://www.un.org/fr/about-us/growth-in-un-membership) ; [OMS](https://www.who.int) | extrait |
+| Déclaration de 1948 : 48 pour, 0 contre, 8 abstentions ; droits de l’enfant, 1989 | confirmé (20 novembre 1989) | [ONU](https://digitallibrary.un.org/record/670964) ; [UNICEF](https://www.unicef.org/child-rights-convention/history-child-rights) | extrait |
+
+## La gazette des chiffres (`jeu-gazette`)
+Ticket N2, 27 décembre 2026. Aucune page n’a été ouverte en entier : tout vient d’**extraits de recherche**. Les nombres sont recalculés par `node jeu-gazette/verifier.js` (lois exactes, tirages rejoués avec une graine).
+
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| 1936 : un magazine reçoit plus de deux millions de réponses et se trompe ; Gallup, avec bien moins, trouve le vainqueur | confirmé : environ 2,4 millions contre 50 000 ; la cause principale serait que tous n’ont pas répondu. Gallup avait le bon vainqueur, pas le bon score (55,7 au lieu de 62,5) | [DePaul, d’après Freedman, Pisani et Purves](https://facweb.cdm.depaul.edu/sjost/it223/documents/election.htm) ; [Oxford College of Emory](https://mathcenter.oxford.emory.edu/site/math117/historicalBlunders/) | extrait |
+| Abraham de Moivre et la cloche, 1733, avec des lancers de pièce | confirmé | [MacTutor, St Andrews](https://mathshistory.st-andrews.ac.uk/Biographies/De_Moivre/) | extrait |
+| Un adulte réagit à une lumière en un cinquième à un quart de seconde | confirmé : 190 ms chez de jeunes adultes, 233 ms en moyenne chez 4 896 personnes. Le retard de l’écran : non lu dans un extrait | [PMC4374455](https://pmc.ncbi.nlm.nih.gov/articles/PMC4374455) ; [Université Masaryk](https://is.muni.cz/el/fsps/jaro2020/bp4017/um/Factors-Affecting-Reaction-Time1.pdf?lang=en) | extrait |
+| L’axe des barres part de zéro ; une courbe, comme celle d’une fièvre, peut être coupée si c’est écrit | confirmé ; certains auteurs se méfient aussi des courbes coupées | [Commission européenne, barres](https://data.europa.eu/apps/data-visualisation-guide/starting-bars-at-zero) ; [Datawrapper](https://www.datawrapper.de/academy/why-our-column-and-bar-charts-start-at-zero) | extrait |
+| Des élèves comptent des bêtes pour des chercheurs | confirmé | [Vigie-Nature École, Muséum](https://www.vigienature-ecole.fr/en/node/15) | extrait |
+| Grandes chaussures et lecture : l’âge fait les deux | exemple connu, attribué à Judea Pearl ; ce n’est pas une étude | [The Principal Center](https://principalcenter.com/can-we-help-students-become-better-readers-by-buying-them-bigger-shoes) | extrait |
+
+- **Inventé, et dit dans le jeu** : la mare, les ventes de limonade, les visiteurs du musée, le village, les enfants aux chaussures.
+- **Vrai** : le réflexe, les cinq secondes et les visées sont les mesures de l’enfant, gardées sur son appareil seulement ; les dés, les billes et les sondages sont tirés pour de vrai.
+- Sans source, calcul ou définition : surface multipliée par quatre, volume par huit, écart divisé par dix quand on lance cent fois plus, médiane, étendue, « les richesses ne font pas une cloche ».
+
+## « Le secret des champions » (A6, la physique du sport)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Patineuse : le moment cinétique se conserve, bras serrés on tourne plus vite | confirmé ; « 1 à 3 tours par seconde » est le réglage du dessin, dit dans la page | [Université du Nebraska](https://news.unl.edu/article/physics-of-olympian-feats-spinning-figure-skater) |
+| Fosbury, or en 1968, sur le dos ; le centre de gravité **peut** passer sous la barre | confirmé (dit « peut ») | [Wikipedia](https://en.wikipedia.org/wiki/Fosbury_flop), [Scientific American](https://www.scientificamerican.com/article/olympic-high-jump-physics/) |
+| Lancer du poids autour de 34 degrés ; envol en longueur entre 15 et 27 degrés | confirmé (optimum du poids donné entre 28 et 36 degrés) | [Linthorne, Brunel](https://bura.brunel.ac.uk/handle/2438/544), [arXiv](https://arxiv.org/pdf/physics/0601149) |
+| Effet Magnus, Gustav Magnus, 1852 | confirmé | [Physics World](https://physicsworld.com/a/the-physics-of-football/) |
+| Usain Bolt : plus de 12 m par seconde entre 60 et 80 m, record de 2009 | confirmé | [The Conversation](https://theconversation.com/so-how-fast-can-bolt-run-8402) |
+| Action et réaction : Newton, 1687 | connu, non relu | |
+| Centre de gravité à 0,90 m, frottement 0,6, choc moyen 1 + h ÷ d, corps en arc de 1,80 m | choix du modèle ; les résultats sont calculés avec g = 9,8 | calcul |
+
+## « Histoires vraies » (A6, l'esprit du sport)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Barshim et Tamberi, 2,37 m, « deux médailles d'or ? », 1er août 2021 | confirmé | [World Athletics](https://worldathletics.org/news/report/tokyo-olympic-games-men-high-jump-report), [CBC](https://www.cbc.ca/1.6126182) |
+| Iván Fernández Anaya et Abel Mutai, Burlada, décembre 2012, montré par gestes | confirmé | [Fair Play International, d'après El País](https://www.fairplayinternational.org/honesty-of-the-long-distance-runner) |
+| Lawrence Lemieux, 1988 : quitte la course, points de la 2e place rendus, 11e au général | confirmé ; la médaille Pierre de Coubertin est contestée (le CIO dit non) : **non dite** | [Wikipedia](https://en.wikipedia.org/wiki/Lawrence_Lemieux), [Olympedia](https://www.olympedia.org/results/10184) |
+| Klose, Naples-Lazio 3-0, 26 septembre 2012, but refusé, prix de la fédération allemande | confirmé | [Yahoo](https://sports.yahoo.com/blogs/soccer-dirty-tackle/miroslav-klose-scores-hand-admits-ref-goal-disallowed-210044470--sow.html), [Deccan Herald](https://www.deccanherald.com/sports/fair-play-prize-klose-2366973) |
+| Derek et Jim Redmond, 1992, noté « n'a pas terminé » | confirmé | [NPR](https://www.npr.org/2022/10/04/1126776697/jim-redmond-derek-olympics-sprinter-father-dies) |
+| Hamblin et D'Agostino, Rio 2016, prix du franc jeu | confirmé | [World Athletics](https://worldathletics.org/news/news/ioc-fair-play-hamblin-dagostino) |
+| Nishida et Oe, 1936, médailles coupées et réunies | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Shuhei_Nishida), [Olympedia](https://www.olympedia.org/athletes/72558) |
+| Sara Tucholsky portée par Holtman et Wallace, 26 avril 2008 | confirmé | [GNAC](https://www.gnacsports.com/news/archives/2017-18/10721/the-sara-tucholsky-home-run-10-years-later/) |
+| Éric Moussambani, Sydney 2000, 1 min 52 s, record de son pays, jamais vu un bassin de 50 m, la foule | confirmé | [Olympedia](https://www.olympedia.org/athletes/93469), [Swimming World](https://www.swimmingworldmagazine.com/news/news/the-emergence-of-eric-the-eel-as-a-folk-hero-of-sorts-video-included/) |
+| Luz Long et Jesse Owens, 1936 | écarté : le conseil de Long est discuté par les historiens | [Wikipedia](https://en.wikipedia.org/wiki/Luz_Long) |
+
+## « La voix et l'oreille » (K17, la voix)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Hauteur moyenne en parlant : homme 105 Hz, femme 220, jeune enfant 260 ; pleurs d'un bébé autour de 500 | confirmé (moyennes, dites comme telles) | [Cambridge](https://www.pdn.cam.ac.uk/system/files/documents/SPjasa05.pdf) |
+| Cordes vocales : 17 à 25 mm, 12 à 17 mm, 6 à 8 mm à la naissance | confirmé (arrondi) ; la longueur de l'enfant sur le dessin est un choix entre les deux | [Wikipedia](https://en.wikipedia.org/wiki/Vocal_cords) |
+| Les six voix : limites du Grove (basse fa 2 – mi 4, soprano do 4 – la 5) | confirmé ; Yale donne d'autres limites, dit dans la page | [Wikipedia, d'après le Grove](https://en.wikipedia.org/wiki/Vocal_range), [Yale](https://web.library.yale.edu/node/3171) |
+| Formant du chanteur vers 3 000 Hz, orchestre fort vers 500 Hz ; Sundberg, années 1970, disques de Björling | confirmé ; les deux courbes du dessin sont schématiques | [HyperPhysics](https://hyperphysics.gsu.edu/hbase/Music/singfor.html), [NCVS](https://ncvs.org/tutorials/the-singers-formant/) |
+| Bruit blanc : même énergie par hertz, pas de hauteur ; une note se répète | confirmé | [SFU](https://www.sfu.ca/sonic-studio-webdav/cmns/Handbook5/handbook/White_Noise.html) |
+| Oreille absolue : de 1 sur 10 000 à 1 sur 100 | confirmé (estimations) | [Scientific Reports](https://www.nature.com/articles/s41598-020-80260-x) |
+| Élèves entrés en musique à 4 ou 5 ans : environ 60 % à Pékin, 14 % aux États-Unis (Deutsch, 2004) | confirmé | [APA](https://www.apa.org/monitor/feb05/pitch) |
+| Disque compact : 44 100 mesures par seconde, plus de deux fois 20 000 Hz | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/44,100_Hz) |
+| Formants des voyelles françaises (a, i, ou) : servent au son et à la courbe, aucun nombre affiché | confirmé pour a (684 et 1256), i et ou d'après Calliope 1989 ; **é et o non retrouvés**, à relire | [HAL](https://hal.archives-ouvertes.fr/hal-00250272/file/meunier_dysarthries.pdf), [mémoire de Misurata](https://www.misuratau.edu.ly/journal/norsud/upload/file/R-1414-7.pdf) |
+| La mue surtout visible chez les garçons ; on entend sa propre voix aussi par les os | connu, non relu | |
+
+## « Le tour du monde des musiques » (K17, gammes d'ailleurs et genres)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Flûte de Hohle Fels : os d'aile de vautour, cinq trous, au moins 35 000 ans | confirmé ; d'autres flûtes sont peut-être plus vieilles, d'où « la plus vieille bien conservée » | [Wikipedia](https://en.wikipedia.org/wiki/Paleolithic_flute) |
+| Jiahu, Chine : 8 000 à 9 000 ans, encore jouable | confirmé | [Nature](https://dx.doi.org/10.1038/43865), [Antiquity](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/B3F09EEC1AFB5D16C96C0DF8301BC877/S0003598X00113432a.pdf/early_development_of_music_analysis_of_the_jiahu_bone_flutes.pdf) |
+| Gamme pentatonique sur plusieurs continents | confirmé | [Université du Texas](https://sites.utexas.edu/swilson/wp-content/uploads/sites/3975/2024/02/Wilson_324_pentatonic.pdf) |
+| Tanpura : bourdon sur Sa et souvent Pa ; Bhupali : Sa, Re, Ga, Pa, Dha | confirmé ; joué ici sur l'accord du piano | [Wikipedia](https://en.wikipedia.org/wiki/Tanpura), [Raga Junglism](https://ragajunglism.org/ragas/bhupali/) |
+| Rast : tierce neutre, souvent près de 350 cents, plutôt 380 en Turquie, variable | confirmé | [Jins](https://en.wikipedia.org/wiki/Jins), [Rast](https://en.wikipedia.org/wiki/Rast_(Arabic_maqam)) |
+| Slendro : cinq pas d'environ 240 cents, chaque gamelan a son accord | confirmé ; plus variable à Bali qu'au centre de Java ; les deux accords joués sont inventés, c'est dit | [Wikipedia](https://en.wikipedia.org/wiki/Slendro), [Bill Alves](https://pages.hmc.edu/alves/laras.html) |
+| Reggae « one drop » : accent sur 3, 1 laissé vide ; rock : 2 et 4 | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/One_drop_rhythm) |
+| 3 + 3 + 2, clave cubaine « trois-deux » | confirmé | [Université de Puget Sound](https://musictheory.pugetsound.edu/mt21c/ThreeTwoClave.html) |
+| Blues : douze mesures, trois accords, appel et réponse ; Afro-Américains du sud des États-Unis | confirmé ; naissance donnée des années 1860 à 1890, d'où « seconde moitié du XIXe siècle » | [Carnegie Hall](https://timeline.carnegiehall.org/genres/rural-folk-blues), [Open Music Theory](https://viva.pressbooks.pub/openmusictheory/chapter/blues-harmony/) |
+| De la musique dans toutes les sociétés étudiées : bercer, danser, guérir, amour | confirmé | [Mehr et autres, Science, 2019](https://pubmed.ncbi.nlm.nih.gov/31753969/) |
+| Valse à trois temps, cornemuse et vielle à bourdon | connu, non relu | |
+
+## « Le son » dans la carte des idées (K17)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Les lignes officielles year 4 et key stage 3 | relues mot pour mot le 27/12/2026 | [gov.uk](https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study/national-curriculum-in-england-science-programmes-of-study) |
+| Fourier, mémoire sur la chaleur lu en décembre 1807 | confirmé | [Université de St Andrews](https://mathshistory.st-andrews.ac.uk/Biographies/Fourier.html) |
+| Coefficients du créneau et des dents de scie, repliement, rapports, racine douzième de 2 | recalculés autrement par `jeu-notions/verifier.js` | calcul |
+| Vitesse du son 340 m/s, dépassement de Gibbs d'environ 9 % du saut, casque antibruit | connu, non relu | |
+
+## « Ton histoire », dans « Le temps » (T1)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Un enfant a 20 dents de lait, un adulte peut en avoir 32 | lu dans des résultats de recherche le 27/12/2026 | [NHS, Milton Keynes](https://www.mkchildrenshealth.cnwl.nhs.uk/children/health-and-wellbeing-zone/teeth/) |
+| Les dinosaures remplaçaient leurs dents toute leur vie | lu dans des résultats de recherche le 27/12/2026 | [Smithsonian](https://www.smithsonianmag.com/science-nature/flesh-ripping-dinosaurs-replaced-their-teeth-multiple-times-year-180973661/) |
+| Les autres faits | déjà dans `univers/epoques.js`, avec leur source | |
+
+## Treize étapes de plus dans « Le temps » (T1)
+
+Lues dans des résultats de recherche le 27/12/2026, pas sur les pages entières ; le lien de chacune est dans `univers/epoques.js`. Ce qui se discute, et comment on le dit :
+
+- Premiers Australiens : 65 000 ans (Madjedbebe) contesté par certains ; on dit « 50 000 à 65 000 ans ».
+- Danseuse de Mohenjo-daro : datée entre 2700 et 2000 avant notre ère, 10,5 cm ; rien ne prouve qu'elle danse, et on le dit.
+- Terrain de balle : 1650 avant notre ère (Paso de la Amada), 1400 dans des textes plus anciens ; la balle en caoutchouc est dite « sans doute ».
+- Chant hourrite : le plus ancien presque entier, pas la plus ancienne notation.
+- Al-Qarawiyyin : Fatima al-Fihri n'est connue que par des textes bien plus tardifs ; on écrit « on raconte que ».
+- Genji : « vers l'an 1000 » (Metropolitan Museum), « on dit souvent » premier roman.
+- Moaï : les faire marcher est possible, pas prouvé ; on écrit « peut-être ».
+- Vote : premier pays qui se gouverne lui-même où les femmes votent aux élections du Parlement.

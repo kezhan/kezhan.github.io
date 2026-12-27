@@ -14,6 +14,7 @@ var UNIVERS = {
     portail: { nom: 'Porte des Mondes', guide: 'passeur' }, atelier: { nom: 'Atelier des Inventions', guide: 'cheffe' }, place: { nom: 'Place des Fêtes', guide: 'marchand' }
   },
   lieux: {
+    'jeu-gazette': ['observatoire', 'Un nombre, ça se récolte ! Prends ton carnet, on part en reportage.'],
     'jeu-foire': ['dojo', 'Mille lancers d’un coup ? Parie d’abord, on regarde après !'],
     'jeu-enquetes': ['jardin', 'Vrai ou faux ? Une détective ne devine pas : elle prouve !'],
     'jeu-philo': ['jardin', 'Une question peut ouvrir cinq chemins. Lequel prends-tu ?'],
@@ -37,6 +38,7 @@ var UNIVERS = {
     'jeu-langues': ['duche', 'Moien ! Quatre langues, quatre amis : par laquelle commences-tu ?'],
     'jeu-allemand': ['germania', 'Dans la montagne, on dit « Guten Tag » !'], 'jeu-moulin': ['germania', 'Mon moulin tourne avec les mots. Aide-moi !'], 'jeu-tour-du-monde': ['portail', 'Le grand voyage commence ici. Prends ton passeport !'],
     'jeu-chinois': ['portail', 'Ce passage mène en Chine. Nǐ hǎo !'], 'jeu-france': ['portail', 'La France entière à visiter. En route !'], 'jeu-3d-globe': ['portail', 'Fais tourner le monde, et choisis où aller !'],
+    'jeu-frise': ['portail', 'Tire le fil : le monde entier se déroule !'],
     'jeu-histoire': ['portail', 'Ce passage remonte le temps. N’aie pas peur !'], 'jeu-mythes': ['portail', 'Le rideau se lève : viens jouer les histoires du monde !'], 'jeu-musee': ['portail', 'Soixante œuvres ont perdu leurs couleurs. Tu les réveilles ?'], 'jeu-3d-egypte': ['portail', 'Sable chaud et pyramides de l’autre côté !'], 'jeu-3d-chateau': ['portail', 'Un château t’attend, avec ses chevaliers.'],
     'jeu-3d-dinos': ['portail', 'Attention où tu marches : il y a des dinosaures !'], 'jeu-3d-ocean': ['portail', 'Retiens ton souffle, on plonge !'], 'jeu-3d-safari': ['portail', 'Les animaux de la savane sont tout près.'],
     'jeu-3d-volcan': ['portail', 'Ça gronde ! Viens voir le volcan.'], 'jeu-lecture': ['ecole', 'Les mots se sont échappés des livres. Attrape-les !'], 'jeu-lettres': ['ecole', 'Chaque lettre a sa voix. Écoute !'],

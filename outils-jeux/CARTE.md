@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 108 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 110 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -13,7 +13,7 @@
 - `jeu-mesures` (Mesurer) Mesurer une longueur, peser, verser.
 - `jeu-3d-sentier` (Nombres et calcul) Des calculs qui suivent le niveau, en sautant d’île en île.
 - `jeu-hasard` (Nombres et calcul) Trier, compter, lire un diagramme, comparer des chances.
-- `jeu-programme` (Nombres et calcul) Les lignes de maths du CP, du CE1 et du CE2, une par une.
+- `jeu-programme` (Nombres et calcul) Les lignes de maths, de la grande section au CE2, une par une.
 - `jeu-notions` (Nombres et calcul) Voir une même idée grandir, de la maternelle à l’université.
 
 ## Lire et écrire
@@ -48,6 +48,7 @@
 - `jeu-chimie` (Sciences) Du verre au noyau : états, mélanges, molécules, atomes. En partie au-delà du programme.
 - `jeu-pomme` (Nombres et calcul) Chute, orbite, marées, énergie, ondes, atome : parier, puis voir. Au-delà du programme.
 - `jeu-terre` (Sciences) Séismes, roches, eau, climat, âge de la Terre : parier, puis voir.
+- `jeu-gazette` (Nombres et calcul) Mesurer, ranger, résumer, démasquer, sonder. En partie au-delà du programme.
 - `jeu-foire` (Nombres et calcul) Moyenne, médiane, échantillon, hasard, test : parier, puis voir. Au-delà du programme.
 - `jeu-algebre` (Nombres et calcul) Trouver un nombre inconnu : la case vide, la balance, puis la lettre x.
 - `jeu-enquetes` (Nombres et calcul) Raisonner, prouver, reconnaître un mauvais argument. Culture, au-delà du programme.
@@ -132,6 +133,7 @@
 - `jeu-france` (Histoire et géographie) Les reliefs, les fleuves et les villes de France.
 - `jeu-3d-globe` (Histoire et géographie) Continents, océans, jour et nuit sur un globe.
 - `jeu-histoire` (Histoire et géographie) Six époques, leurs objets, et une frise à compléter.
+- `jeu-frise` (Histoire et géographie) Dix-huit étapes à jouer, et ce qui se passait ailleurs au même moment.
 - `jeu-mythes` (Histoire et géographie) Jouer huit récits du monde et comprendre leur sens. Au-delà du programme.
 - `jeu-musee` (Musique et arts) Découvrir soixante œuvres du monde entier, et qui a inspiré qui. Au-delà du programme.
 - `jeu-3d-chateau` (Histoire et géographie) À quoi sert chaque partie d’un château fort.
@@ -158,8 +160,10 @@
 - **relier** `jeu-logique`, `jeu-enquetes`, `jeu-codes` : Le jardin entraîne à déduire sur des grilles, l’agence à coder ; le bureau des enquêtes explique le raisonnement lui-même : et, ou, si… alors, contre-exemple, preuve, mauvais argument. Il mène aux deux autres.
 - **relier** `jeu-pomme`, `jeu-3d-fusee`, `jeu-planetes`, `jeu-son` : Le labo de la pomme suit une seule question, d’Aristote à l’atome, et renvoie vers chacun pour aller plus loin : piloter, visiter, écouter.
 - **relier** `jeu-terre`, `jeu-3d-volcan`, `jeu-3d-globe`, `jeu-meteo`, `jeu-gardiens` : Le labo de la Terre calcule le temps long, les séismes et le climat ; l’île volcan se visite, le globe se tourne, la météo se lit au thermomètre, les gardiens agissent. Le labo mène aux quatre.
+- **relier** `jeu-gazette`, `jeu-foire`, `jeu-hasard` : À la gazette, l’enfant récolte ses propres mesures (réflexe, secondes, visées), démasque des graphiques et sonde un village ; la foire part de données toutes faites et va jusqu’au modèle qui apprend ; Pompon s’adresse aux plus petits. La gazette mène aux stands de la foire.
 - **relier** `jeu-hasard`, `jeu-foire` : Pompon fait sentir les chances, stand par stand ; la foire aux mille lancers va de la donnée au modèle, avec de vrais tirages et de vrais calculs. La foire mène à Pompon.
 - **relier** `jeu-solfege`, `jeu-melodies`, `jeu-rythmes`, `jeu-orchestre`, `partitions`, `jeu-carnet-musique`, `jeu-instruments`, `jeu-son` : Lire les notes, entendre les hauteurs, tenir le rythme, diriger, jouer au piano, au xylophone, à la batterie, à la flûte, au ukulélé et à la guitare, le carnet pour préparer son cours, et le labo pour comprendre le son : un seul chemin de musique (ticket K17).
+- **relier** `jeu-frise`, `jeu-histoire`, `jeu-musee`, `jeu-mythes` : La grande frise montre cinq parties du monde qui avancent ensemble, et fait agir sur une cause ; la machine range les objets de six époques, le musée montre les œuvres, le théâtre joue les récits. La frise mène aux trois.
 - **relier** `jeu-riviere`, `jeu-histoires`, `jeu-musee` : La rivière garde une seule scène, il pleut sur la ville, et change la façon de l’écrire ; la fabrique lit et invente des histoires, le musée montre les livres eux-mêmes. La rivière mène au musée et à la fabrique.
 - **relier** `jeu-musee`, `jeu-artistes`, `jeu-histoire`, `jeu-mythes` : Le musée du monde fait découvrir soixante œuvres par un geste, sur une frise ; l’atelier des artistes fait peindre, la machine raconte les époques, le théâtre joue les récits. Le musée mène aux trois.
 - **relier** `jeu-histoire`, `jeu-3d-egypte`, `jeu-mythes` : Le passé des hommes sur la frise, la vie en Égypte, et les récits que chaque peuple racontait : le théâtre des mythes mène aux deux autres.

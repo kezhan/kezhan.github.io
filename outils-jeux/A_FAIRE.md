@@ -11,21 +11,17 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## D’urgence (demandé le 26 décembre)
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
-- [T1](tickets/T1.md) Le temps : d'autres étapes du monde entier, et ce que l'enfant sait déjà faire
 - [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments sont faits ; le dehors reste)
 - [E5](tickets/E5.md) Les cartes d’objets qui évoluent vers un but : boulier, calculatrice, ordinateur (juste après les lieux plus grands de D6)
 
 ## Les activités de la vraie vie
 - [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (demandé le 26 décembre, prioritaire)
-- [K17](tickets/K17.md) Grand schéma : le son et la musique, de « aigu et grave » jusqu’à la physique
 
 ## D’abord
 - [H1](tickets/H1.md) Une citation pour réfléchir
-- [P6](tickets/P6.md) Choisir le pays et la classe
 
 ## Les grands schémas : du plus simple au plus savant, une matière à la fois
 - [K14](tickets/K14.md) Grand schéma : philosophie
-- [K15](tickets/K15.md) Grand schéma : histoire
 - [K16](tickets/K16.md) Grands schémas : musique et arts
 
 ## L’école : le programme officiel
@@ -39,7 +35,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [W1](tickets/W1.md) Penser à tout : ce qui manque encore
 
 ## Mathématiques et logique
-- [N2](tickets/N2.md) Statistique et probabilités
 - [K2](tickets/K2.md) Carte des idées : les autres notions
 
 ## Sciences

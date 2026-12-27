@@ -9,7 +9,7 @@
     function fil(a, b, dit, plus) { var k = a < b ? a + '|' + b : b + '|' + a; if (!T[a] || !T[b]) throw new Error('fil perdu : ' + a + ' - ' + b); if (cles[k]) { if (plus) Object.assign(cles[k], plus, { dit: dit }); return; } var f = cles[k] = Object.assign({ a: a, b: b, dit: dit }, plus); F.push(f); V[a].push({ vers: b, fil: f }); V[b].push({ vers: a, fil: f }); }
     L.domaines.forEach(function (n, i) { etoile('d:' + i, { sorte: 'domaine', nom: n, dom: i }); });
     Object.keys(L.jeux).forEach(function (d) { var x = L.jeux[d]; if (!L.noms[d]) return; etoile('j:' + d, { sorte: 'jeu', nom: L.noms[d], dit: x[1], dom: x[0], lien: '../' + d + '/', image: '../jeux/apercus/' + d + '.jpg' }); fil('d:' + x[0], 'j:' + d, 'Ce jeu fait partie de « ' + L.domaines[x[0]] + ' ».'); });
-    N.notions.forEach(function (n) { n.cases.forEach(function (c) { etoile('s:' + c.id, { sorte: 'savoir', nom: c.nom, dit: c.idee, dom: n.id === 'force' ? 4 : 0, notion: n.nom, niv: c.niv, lien: '../jeu-notions/#' + c.id }); }); });
+    N.notions.forEach(function (n) { n.cases.forEach(function (c) { etoile('s:' + c.id, { sorte: 'savoir', nom: c.nom, dit: c.idee, dom: n.matiere === 'Physique' ? 4 : 0, notion: n.nom, niv: c.niv, lien: '../jeu-notions/#' + c.id }); }); });
     N.notions.forEach(function (n) { n.cases.forEach(function (c) {
       c.avant.forEach(function (a) { fil('s:' + a, 's:' + c.id, '« ' + c.nom + ' » s’appuie sur « ' + T['s:' + a].nom + ' ».'); });
       if (!c.avant.length) fil('d:' + T['s:' + c.id].dom, 's:' + c.id, 'Tout commence ici.');

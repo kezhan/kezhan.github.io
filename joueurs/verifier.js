@@ -48,7 +48,7 @@ var ab = JSON.parse(m.get('joueurs-compte-' + b.id)); ab.lignes[5].p += 3; m.set
 // 3. mémoire effacée : les cookies rendent les joueurs
 J.copierTout(); var solde = J.compte(b.id).solde, q = page('/joueurs/', new Map(), p.pot); ok(q.J.retrouver() === 2, 'deux cookies'); ok( q.J.actif().id === a.id && q.J.un(b.id).nom === 'Mia' && q.J.compte(b.id).solde === solde && q.J.compte(b.id).juste, 'joueurs retrouvés dans les cookies'); ok(Object.keys(p.pot).every(function (k) { return p.pot[k].length < 600; }), 'cookies courts');
 // 4. supprimer n'efface que les jeux de ce joueur
-J.choisir(b.id); J.supprimer(b.id); ok(J.liste().length === 1 && m.get('metro-v1') === '{"a":1}' && m.get('ec-porte:session') === 'pro' && m.get('academia.v1') === 'aca' && !m.has('joueurs-compte-' + b.id), 'supprimer un joueur');
+m.set('univers-temps', JSON.stringify({ x: 2, ['vie ' + b.id]: [{ k: 'dent', a: 6 }] })); J.choisir(b.id); J.supprimer(b.id); ok(m.get('univers-temps') === '{"x":2}', 'son histoire s’efface avec lui'); ok(J.liste().length === 1 && m.get('metro-v1') === '{"a":1}' && m.get('ec-porte:session') === 'pro' && m.get('academia.v1') === 'aca' && !m.has('joueurs-compte-' + b.id), 'supprimer un joueur');
 // 5. gagner en jouant
 var f = page('/jeu-metro/', m, p.pot), base = f.J.compte(a.id).solde; function noter(o) { f.S.setItem('metro-v1', JSON.stringify(o)); }
 noter({ fait: { 4: [], 7: [] }, etoiles: { 4: {}, 7: {} }, muet: false }); ok(f.J.compte(a.id).solde === base, 'une partie vide ne donne rien'); noter({ fait: { 4: [], 7: [] }, etoiles: { 4: {}, 7: {} }, muet: true }); ok(f.J.compte(a.id).solde === base, 'couper le son ne donne rien');
