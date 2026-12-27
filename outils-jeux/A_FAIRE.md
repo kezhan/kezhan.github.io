@@ -24,7 +24,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [P2](tickets/P2.md) Cahier : maths du CE1
 - [H1](tickets/H1.md) Une citation pour réfléchir
 - [K6](tickets/K6.md) Chimie : « La matière »
-- [N1](tickets/N1.md) Algèbre
 - [H2](tickets/H2.md) Les œuvres à connaître : la liste
 - [P3](tickets/P3.md) Cahier : maths du CE2
 - [P6](tickets/P6.md) Choisir le pays et la classe
