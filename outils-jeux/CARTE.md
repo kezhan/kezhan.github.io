@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 99 jeux sur 11 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 100 jeux sur 11 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -53,6 +53,7 @@
 - `jeu-3d-volcan` (Sciences) Pourquoi un volcan entre en éruption.
 - `jeu-3d-dinos` (Sciences) Remonter un squelette, lire les fossiles, comparer des tailles.
 - `jeu-cristaux` (Sciences) Faire pousser un cristal et voir ses particules se ranger. Au-delà du programme.
+- `jeu-vivant` (Sciences) De la Terre à l’ADN : le vivant, la cellule, la sélection naturelle, la parenté.
 
 ## Musique
 
@@ -109,7 +110,7 @@
 - `jeu-artistes` (Musique et arts) Peindre à la manière des artistes.
 - `jeu-studio` (Musique et arts) Fabriquer un dessin animé image par image.
 - `jeu-robot` (Techniques et numérique) Donner des ordres précis, corriger ses erreurs.
-- `jeu-atelier-robot` (Techniques et numérique) Prévoir un trajet, programmer un robot en blocs et en Python, chercher une erreur en changeant un seul réglage.
+- `jeu-atelier-robot` (Techniques et numérique) Prévoir un trajet, programmer un robot en blocs et en Python, trouver l’erreur.
 - `jeu-circuits` (Techniques et numérique) Allumer une ampoule : une boucle fermée.
 - `jeu-engrenages` (Techniques et numérique) Transmettre un mouvement, soulever avec moins d’effort.
 - `jeu-ponts` (Formes et espace) Construire, équilibrer, découvrir pourquoi un triangle est solide.
@@ -137,6 +138,7 @@
 ## Les jeux qui se ressemblent
 
 - **relier** `jeu-corps`, `jeu-3d-corps` : Le voyage en 3D fait voir le dedans du corps, le jeu plat le fait remonter et mesurer : chacun mène à l’autre.
+- **relier** `jeu-vivant`, `jeu-microscope`, `jeu-3d-dinos` : Le labo du vivant relie les étages, de la Terre à l’ADN, et fait voir la sélection et les parentés ; le microscope montre les cellules, les dinosaures le passé.
 - **relier** `jeu-lettres`, `jeu-ecriture` : D’abord les grands gestes au doigt, puis le cahier, ses lignes et ses phrases : le premier mène au second.
 - **relier** `jeu-langues`, `jeu-anglais`, `jeu-allemand`, `jeu-espagnol`, `jeu-chinois`, `ile-aux-mots` : L’école des langues est le cours, suivi dans l’ordre ; l’Île aux Mots, la cour de récréation pour réviser ; les jeux par langue, le voyage. Chacun mène à un autre.
 - **garder** `jeu-lecture`, `jeu-moulin`, `jeu-orthographe`, `jeu-grammaire` : Lire les syllabes, entendre les sons, écrire les mots, construire la phrase : quatre étapes qui se suivent.

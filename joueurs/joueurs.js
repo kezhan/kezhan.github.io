@@ -29,7 +29,7 @@
   var REFAIT = 1, REFAIT_MAX = 1, REFAIT_MOIS = 3, AGE_MIN = 3, AGE_MAX = 12, SEUIL = 6, LIGNES_MAX = 3000;
   // les parties à ranger quand on change de joueur : la clé de chaque jeu, seule ou suivie de « -quelque chose ». Rien d'autre sur le site n'est
   // touché (Académia et l'Île aux Mots ont déjà leurs propres enfants). Un nouveau jeu s'ajoute ici ; verifier.js signale un oubli.
-  var PARTIES = {}; ('atelier-robot-v1 algebre-v1 mythes-v1 sons-v1 aeroport-v1 atelier-du-peintre-1 atelier-du-peintre-dessins atelier-du-peintre-feuille atelier-formes cahier-ecole cahier-ecriture dojo-karate studio-danse carnet-spectacles carnet-musique instruments-v1 cristaux-v1 tour-sports-v1 notions-v1 calendrier-avent cartes-age'
+  var PARTIES = {}; ('atelier-robot-v1 algebre-v1 mythes-v1 sons-v1 vivant-v1 aeroport-v1 atelier-du-peintre-1 atelier-du-peintre-dessins atelier-du-peintre-feuille atelier-formes cahier-ecole cahier-ecriture dojo-karate studio-danse carnet-spectacles carnet-musique instruments-v1 cristaux-v1 tour-sports-v1 notions-v1 calendrier-avent cartes-age'
     + ' chasse-aux-mots chateau-fort circuits-atelier cirque-mots course-dragons-1 cubes-architecte-v1 echecs-royaume ecole-des-lettres ecole-langues-v1 engrenages-atelier fabrique-flocons-v1'
     + ' fabrique-syllabes ferme-quatre-saisons-1 fiesta-des-mots-espagnol fractions-v1 france-progres gardiens-planete hasard-v1 horloge-reveillon-v1 internet-malin-v1'
     + ' jardin-enigmes jeu-3d-abeilles jeu-3d-chantier jeu-3d-egypte jeu-3d-globe jeu-3d-ocean jeu-3d-volcan jeu-artistes jeu-codes jeu-corps jeu-emotions jeu-foret-v1'
@@ -238,7 +238,7 @@
   }
   function supprimer(id) {
     var d = tout(), a = d.actif === id; d.liste = d.liste.filter(function (j) { return j.id !== id; }); if (a) d.actif = '';
-    cles().forEach(function (k) { if (k === COMPTE + id || PROPRES.some(function (p) { return k === p + id; }) || k === SAVOIRS + id || k === FRANCAIS + id || k === IMAGE + id || k === ACQUIS + id || k === CRANS + id || k === 'joueurs-missions-' + id || k === 'iam-' + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
+    cles().forEach(function (k) { if (k === COMPTE + id || PROPRES.some(function (p) { return k === p + id; }) || k === SAVOIRS + id || k === FRANCAIS + id || k === IMAGE + id || k === ACQUIS + id || k === CRANS + id || k === 'joueurs-citations-' + id || k === 'citations-' + id || k === 'joueurs-missions-' + id || k === 'iam-' + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
     garder(d); cookie('joueur_' + id, '', 0); if (a && d.liste.length) choisir(d.liste[0].id); if (!d.liste.length) cookie('joueur_actif', '', 0);
   }
 
@@ -371,18 +371,18 @@
   function titre() { return (document.title || JEU).split(/ [—–|:-] /)[0].slice(0, 60); }
   function gagner(points, motif) {
     var j = actif(); if (!j || j.id !== actifIci) return;
-    var x = mouvement(j.id, points, 'jeu', motif, { j: JEU }); if (x) { annoncer(j, points, x.habit || 0); parler(j, points); }
+    var x = mouvement(j.id, points, 'jeu', motif, { j: JEU }); if (x) { annoncer(j, points, x.habit || 0); parler(j, points); compterPensee(j); }
   }
   /* Les classes de points, écrites ici et nulle part ailleurs. Pour chaque niveau (4 : la série facile, 7 : les autres), les points d'une réussite nouvelle suivent la longueur d'une mission :
    * 2 points jusqu'à 4 touchers, 3 points de 5 à 9, 5 points dès 10. Mesurer : node outils-jeux/effort.js jeu-…, qui remplit outils-jeux/effort.json.
    * verifier.js refuse un jeu oublié, rangé deux fois, ou dans une autre classe que sa mesure.
-   * Rangés sans mesure par niveau : danse et karate (6 touchers), spectacle (24), carnet-musique (une séance de cinq minutes, plus de 15), instruments (une phrase de chanson, 6 à 17 notes, puis des chansons entières), cristaux (treize missions, toutes ouvertes : 2 à 16 touchers, 6 en moyenne), sports (vingt-quatre missions, toutes ouvertes : 2 à 15 touchers selon le compte des boutons, environ 7 en moyenne), son (seize expériences, toutes ouvertes : 2 à 6 étapes, une dizaine de touchers), notions (une question par case), programme (cinq questions par ligne). */
+   * Rangés sans mesure par niveau : danse et karate (6 touchers), spectacle (24), carnet-musique (une séance de cinq minutes, plus de 15), instruments (une phrase de chanson, 6 à 17 notes, puis des chansons entières), cristaux (treize missions, toutes ouvertes : 2 à 16 touchers, 6 en moyenne), sports (vingt-quatre missions, toutes ouvertes : 2 à 15 touchers selon le compte des boutons, environ 7 en moyenne), son (seize expériences, toutes ouvertes : 2 à 6 étapes, une dizaine de touchers), vivant (quinze expériences, toutes ouvertes : 3 à 7 étapes, de 3 à 40 touchers, 8 pour celle du milieu), notions (une question par case), programme (cinq questions par ligne). */
   var EFFORT = {
     4: { 2: '3d-globe codes engrenages flocons foret notions ponts tour-du-monde train',
-      3: '3d-abeilles 3d-chateau 3d-corps 3d-cubes 3d-fusee algebre artistes calendrier couleurs cristaux danse echecs ecriture formes france histoire karate planetes programme robot route rythmes son sports',
+      3: '3d-abeilles 3d-chateau 3d-corps 3d-cubes 3d-fusee algebre artistes calendrier couleurs cristaux danse echecs ecriture formes france histoire karate planetes programme robot route rythmes son sports vivant',
       5: '3d-chantier 3d-dinos 3d-egypte 3d-ocean 3d-safari 3d-sentier 3d-volcan aeroport allemand anglais atelier-robot calcul carnet-musique chinois circuits corps cuisine dessin emotions espagnol ferme fractions gardiens grammaire hasard histoires horloge instruments internet langues lecture lettres logique ludotheque lumiere maison marche-noel matiere melodies mesures meteo metiers metro microscope monnaie moulin mythes olympiades orchestre orthographe patisserie pixel pompiers poste potager sante solfege spectacle studio tables tournee-traineau tresor' },
     7: { 2: 'engrenages notions ponts',
-      3: 'cristaux danse echecs flocons foret karate programme robot son sports tour-du-monde',
+      3: 'cristaux danse echecs flocons foret karate programme robot son sports tour-du-monde vivant',
       5: '3d-abeilles 3d-chantier 3d-chateau 3d-corps 3d-cubes 3d-dinos 3d-egypte 3d-fusee 3d-globe 3d-ocean 3d-safari 3d-sentier 3d-volcan aeroport algebre allemand anglais artistes atelier-robot calcul calendrier carnet-musique chinois circuits codes corps couleurs cuisine dessin ecriture emotions espagnol ferme formes fractions france gardiens grammaire hasard histoire histoires horloge instruments internet langues lecture lettres logique ludotheque lumiere maison marche-noel matiere melodies mesures meteo metiers metro microscope monnaie moulin mythes olympiades orchestre orthographe patisserie pixel planetes pompiers poste potager route rythmes sante solfege spectacle studio tables tournee-traineau train tresor' }
   };
   function classe(jeu, niveau) { var n = EFFORT[niveau], c = [2, 3, 5].filter(function (p) { return (' ' + n[p] + ' ').indexOf(' ' + String(jeu).replace(/^jeu-/, '') + ' ') >= 0; }); return c[0] || 3; }
@@ -498,6 +498,16 @@
     ['liste.js', 'lecteur.js'].forEach(function (n) { var s = document.createElement('script'); s.async = false; s.src = ICI + '../videos/' + n; if (n === 'lecteur.js') s.onload = function () { if (window.Cinema && window.VIDEOS) Cinema.proposer(a.jeu, j, force(j, a.jeu)); }; document.head.appendChild(s); });
   }
   if (S && /\/(jeux|ile-des-jeux|academia)\/[^\/]*$/.test(location.pathname)) setTimeout(proposerVideo, /academia/.test(location.pathname) ? 4000 : 1500);
+
+  /* ---------- une phrase pour réfléchir (citations.js) : au retour au sommaire ou à l'île, après trois missions réussies, jamais pendant un jeu ni en même temps qu'une vidéo ---------- */
+  var PENSEE = 'joueurs-pensee';
+  function pensee() { try { var o = JSON.parse(sessionStorage.getItem(PENSEE)); return o && o.n > 0 ? o : null; } catch (e) { return null; } }
+  function compterPensee(j) { var o = pensee(); try { sessionStorage.setItem(PENSEE, JSON.stringify({ j: j.id, n: (o && o.j === j.id ? o.n : 0) + 1 })); } catch (e) { /* mémoire refusée */ } }
+  function proposerPensee() {
+    var o = pensee(), j = actif(), s; if (!o || o.n < 3 || !j || j.id !== o.j || !document.body || document.querySelector('#cinema,#cinema-carte,#joueurs-qui')) return;
+    s = document.createElement('script'); s.src = ICI + 'citations.js'; s.onload = function () { if (window.Citations && !document.querySelector('#cinema,#cinema-carte') && Citations.proposer(j)) sessionStorage.removeItem(PENSEE); }; document.head.appendChild(s);
+  }
+  if (S && /\/(jeux|ile-des-jeux)\/[^\/]*$/.test(location.pathname)) setTimeout(proposerPensee, 3200);
 
   /* ---------- le petit mot « +10 » : il ne gêne ni les doigts ni la voix ---------- */
   var mot = null, finMot = 0;
