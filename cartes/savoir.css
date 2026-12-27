@@ -185,3 +185,7 @@
 .heros .q-boite { justify-content: safe center; }
 /* petit téléphone : le nom d'une carte tient sur deux ou trois lignes au lieu d'être coupé */
 @media (max-width: 700px), (max-height: 460px) { .place b, .choix-carte b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; white-space: normal; text-overflow: clip; line-height: 1; hyphens: auto; } .place b { font-size: 12px; letter-spacing: -.01em; } .place small { margin-top: auto; } .choix-carte b { font-size: 14px; } }
+@media (max-width: 700px), (max-height: 460px) { .place b, .choix-carte b { flex: none; } .rang-choix { grid-auto-rows: minmax(118px, auto); } }
+@media (max-height: 460px) { .rang-choix .choix-carte img { height: 44px; } }
+/* téléphone debout : « Au combat ! » juste sous le conseil, donc toujours à l'écran ; trésors et cartes à choisir défilent dessous */
+@media (max-width: 700px) and (min-height: 461px) { .prepa:has(.avis) > * { order: 2; flex-shrink: 0; } .prepa:has(.avis) > .places, .prepa:has(.avis) > .avis { order: 0; } .prepa:has(.avis) > .pied { order: 1; } .avis .points-kit { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .points-kit li { flex: none; } }
