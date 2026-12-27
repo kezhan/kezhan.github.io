@@ -32,7 +32,7 @@
       'jeu-atelier-robot': 'L’atelier du robot', 'jeu-vivant': 'Le labo du vivant', 'jeu-chimie': 'Le labo de la matière', 'jeu-algebre': 'La balance mystère', 'jeu-olympiades': 'Les olympiades des animaux', 'jeu-karate': 'Le dojo de karaté', 'jeu-sports': 'Le tour du monde des sports', 'jeu-danse': 'Le studio de danse', 'jeu-spectacle': 'Le carnet de spectacles', 'jeu-carnet-musique': 'Le carnet de musique', 'jeu-instruments': 'Le kiosque des instruments', 'jeu-son': 'Le labo des sons', 'jeu-foire': 'La foire aux mille lancers', 'jeu-flocons': 'La fabrique de flocons', 'jeu-marche-noel': 'Le marché de Noël', 'jeu-tournee-traineau': 'La tournée du traîneau'
     },
     jeux: {
-      'jeu-programme': [0, 'Les lignes de maths du CP et du CE1, une par une.', [], [], 'Le cahier'],
+      'jeu-programme': [0, 'Les lignes de maths du CP, du CE1 et du CE2, une par une.', [], [], 'Le cahier'],
       'jeu-notions': [0, 'Voir une même idée grandir, de la maternelle à l’université.', ['sens', 'fois', 'posee'], [['m2', 'Comprendre le sens de la multiplication.']], 'coccinelle'],
       'academia': [0, 'Une aventure où chaque combat se gagne en répondant juste.', [], [], 'Ombre'],
       'jeu-calcul': [0, 'Le calcul dans la tête, avec des ruses.', ['tables', 'pm2', 'pm10', 'complement', 'plus9', 'doubles'], [], 'dizaine'],
@@ -146,6 +146,15 @@
       'jeu-tournee-traineau': [5, 'Préparer tous les ordres avant de faire partir le traîneau.', ['code'], [['s', 'Commander un robot avec des consignes simples en programmant un déplacement.']], 'ordre']
     }
   };
-  // les jeux d'une ligne du cahier de CP, dans l'ordre du tableau
-  monde.LiensJeux.pour = function (ligne) { var J = monde.LiensJeux.jeux; return Object.keys(J).filter(function (k) { return J[k][2].indexOf(ligne) >= 0; }); };
+  // les lignes qui n'existent qu'au CE1 ou au CE2 (cahier de l'école) : les jeux qui les travaillent aussi, en plus de celui écrit à côté de la ligne
+  monde.LiensJeux.suite = {
+    egalfrac: ['jeu-fractions', 'jeu-patisserie'], mesfrac: ['jeu-fractions', 'jeu-mesures'], compfrac: ['jeu-fractions', 'jeu-patisserie'], addfrac: ['jeu-fractions', 'jeu-patisserie'],
+    foisposee: ['jeu-tables'], division: ['jeu-tables', 'jeu-patisserie'], tablesx: ['jeu-tables', 'jeu-3d-sentier'], fois10: ['jeu-tables'], moins9: ['jeu-3d-sentier', 'jeu-calcul'], fois48: ['jeu-tables'], foisdiz: ['jeu-tables'], produit: ['jeu-tables'],
+    pb4: ['jeu-tables', 'jeu-algebre'], pb5: ['jeu-calcul', 'jeu-algebre'], pb6: ['jeu-logique', 'jeu-hasard'], tracerseg: ['jeu-mesures'], perimetre: ['jeu-mesures', 'jeu-formes'], perimregle: ['jeu-mesures', 'jeu-formes'], compas: ['jeu-formes'],
+    contenances: ['jeu-mesures', 'jeu-patisserie'], unitescont: ['jeu-mesures', 'jeu-patisserie'], litre: ['jeu-mesures', 'jeu-patisserie'], addeuro: ['jeu-monnaie', 'jeu-marche-noel'], souseuro: ['jeu-monnaie', 'jeu-marche-noel'],
+    uniteduree: ['jeu-horloge', 'jeu-calendrier'], durees: ['jeu-horloge', 'jeu-calendrier'], pbduree: ['jeu-horloge'], patron: ['jeu-3d-cubes'],
+    codage: ['jeu-formes'], proprietes: ['jeu-formes', 'jeu-dessin'], axes: ['jeu-flocons', 'jeu-pixel'], symetrie: ['jeu-pixel', 'jeu-flocons'], lirebarres: ['jeu-hasard', 'jeu-meteo'], pbdonnees: ['jeu-hasard']
+  };
+  // les jeux d'une ligne du cahier, dans l'ordre du tableau
+  monde.LiensJeux.pour = function (ligne) { var J = monde.LiensJeux.jeux; var t = Object.keys(J).filter(function (k) { return J[k][2].indexOf(ligne) >= 0; }); return t.concat((monde.LiensJeux.suite[ligne] || []).filter(function (k) { return t.indexOf(k) < 0; })); };
 })(typeof window === 'undefined' ? globalThis : window);

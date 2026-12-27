@@ -204,7 +204,7 @@ R.deplacementM = function (k, q) {
   f = suivre(q.depart, q.sol); return [[f[0], f[1], k === 1 ? 2 : 3], [q.but[0], q.but[1], q.sol.filter(function (x) { return x !== 'a'; }).length]];
 };
 // les mots d'un dessin, et leur place
-function mots(v) { var t = []; v.replace(/<text x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]*)</g, function (m, x, y, s) { t.push({ x: +x, y: +y, t: s }); }); return t; }
+function mots(v) { var t = []; v.replace(/<text x="(-?[\d.]+)" y="(-?[\d.]+)"[^>]*>([^<]*)</g, function (m, x, y, s) { t.push({ x: +x, y: +y, t: s }); }); return t; }
 function lireBarres(v) { var M = mots(v), e = M.filter(function (m) { return m.x === 32; }).sort(function (a, b) { return b.y - a.y; }), pas = (e[1].t - e[0].t) / (e[0].y - e[1].y), r = {}; v.replace(/class="barreD"><rect x="([\d.]+)" y="([\d.]+)" width="50" height="([\d.]+)"/g, function (m, x, y, h) { r[M.filter(function (w) { return w.x === +x + 25; })[0].t] = Math.round((e[0].y - 5 - y) * pas); }); return r; }
 function lireTab(v) { var M = mots(v), c = M.filter(function (m) { return m.y === 31; }), l = M.filter(function (m) { return m.x === 41; }), r = {}; l.forEach(function (a) { r[a.t] = {}; c.forEach(function (b) { var z = M.filter(function (m) { return m.x === b.x && m.y === a.y; })[0].t; r[a.t][b.t] = z === '?' ? z : +z; }); }); return r; }
 function entre2(t) { return (t.match(/« (.+?) »/g) || []).map(function (x) { return x.slice(2, -2); }); }
@@ -221,3 +221,6 @@ R.lireTableauM = function (k, q) {
   if (k === 3) { var m = Math.max.apply(null, l.map(function (x) { return T[x][j]; })); return [true, seule(q, function (o) { return T[o.t][j] === m; })]; }
   l.forEach(function (x) { c.forEach(function (y) { if (T[x][y] === '?') { i = x; j = y; } }); }); return [T[i].total - T[i][c[1 - c.indexOf(j)]], q.bon];
 };
+
+// repris par refaire-ce2.js
+Object.defineProperty(R, 'outils', { value: { texte: texte, NOMS: NOMS, val: val, lu: lu, seule: seule, nom: nom, calc: calc, cases: cases, compte: compte, bienTrie: bienTrie, petitNom: petitNom, entre: entre, total: total, pieces: pieces, ecrit: ecrit, lireMontre: lireMontre, hm: hm, quoi: quoi, sansArticle: sansArticle, longueur: longueur, sommetsF: sommetsF, angles: angles, droits: droits, classe: classe, nature: nature, mots: mots, lireBarres: lireBarres, lireTab: lireTab, entre2: entre2, EULER: EULER, FORME: FORME, ciblesDe: ciblesDe } });
