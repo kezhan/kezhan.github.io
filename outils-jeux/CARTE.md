@@ -146,9 +146,8 @@ Ont déménagé (étoiles gardées) : balance vers `jeu-mesures`, sudoku vers `j
 
 ## À reprendre, du plus faible au plus fort
 
-1. `jeu-ferme` : Quatre saisons en images : une ferme qui vit, où l’on revient.
-2. `jeu-maison` : Proche des vraies tâches : le relier au carnet des missions.
-3. `jeu-aeroport` : Panneaux et questions : voler vraiment, le vent et la portance.
-4. `jeu-ponts` : Une bonne idée, une seule vue : voir les forces, casser, recommencer.
-5. `jeu-3d-dinos` : De beaux animaux, peu de défis : chantier de fouille, échelle du temps.
-6. `jeu-3d-safari` : On cherche et on photographie : chaînes alimentaires, traces, vrais comportements.
+1. `jeu-maison` : Proche des vraies tâches : le relier au carnet des missions.
+2. `jeu-aeroport` : Panneaux et questions : voler vraiment, le vent et la portance.
+3. `jeu-ponts` : Une bonne idée, une seule vue : voir les forces, casser, recommencer.
+4. `jeu-3d-dinos` : De beaux animaux, peu de défis : chantier de fouille, échelle du temps.
+5. `jeu-3d-safari` : On cherche et on photographie : chaînes alimentaires, traces, vrais comportements.

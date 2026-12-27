@@ -333,3 +333,7 @@ body.repos *, body.cache * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* la porte vers « Ma ferme » */
+#versFerme { display: flex; align-items: center; gap: 12px; width: fit-content; max-width: 100%; margin: 0 auto 12px; min-height: 64px; padding: 5px 26px 5px 12px; border-radius: 32px; background: #ffd34d; color: #3b2a20; text-decoration: none; font-weight: 500; font-size: 16px; line-height: 1.1; box-shadow: 0 4px 0 #d99a1c; flex: none; } #versFerme b { display: block; font-weight: 800; font-size: 22px; } #versFerme svg { width: 50px; height: 50px; flex: none; } #versFerme:active { transform: translateY(3px); }
+@media (max-height: 480px) { #versFerme { min-height: 44px; padding: 2px 18px 2px 8px; margin-bottom: 6px; } #versFerme svg { width: 34px; height: 34px; } #versFerme b { font-size: 18px; } #versFerme b + span { display: none; } }
