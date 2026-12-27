@@ -21,7 +21,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [A5](tickets/A5.md) Des robots en briques au vrai code
 
 ## D’abord
-- [P2](tickets/P2.md) Cahier : maths du CE1
 - [H1](tickets/H1.md) Une citation pour réfléchir
 - [K6](tickets/K6.md) Chimie : « La matière »
 - [H2](tickets/H2.md) Les œuvres à connaître : la liste

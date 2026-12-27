@@ -1,21 +1,74 @@
 #!/usr/bin/env node
-// node jeu-programme/outils/ce1.js [--captures=DOSSIER] : on choisit le CE1, on joue chaque ligne avec de vrais clics (75 questions par taille), et rien ne déborde. Trois tailles.
+/* node jeu-programme/outils/ce1.js [--part=1/3] [--lignes=fracun,frac] [--tailles=360x640] [--captures=DOSSIER]
+ * On choisit le CE1 et on joue chaque ligne avec de vrais clics, cinq questions, dans cinq tailles d'écran ; rien ne déborde, et chaque bouton des nouvelles parties fait 44 px.
+ * Puis on se trompe exprès : la première erreur ouvre une explication, la deuxième montre la réponse. Trois pages à la fois. */
 'use strict';
-const http = require('http'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..'), D = (process.argv.find(a => /^--captures=/.test(a)) || '').slice(11); let n = 0, ko = 0; const ok = (v, t) => { n++; if (!v) { ko++; console.log('✗ ' + t); } };
+const http = require('http'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..'), opt = n => (process.argv.find(a => a.startsWith('--' + n + '=')) || '').slice(n.length + 3);
+const D = opt('captures'), [PART, SUR] = (opt('part') || '1/1').split('/').map(Number), SEULES = opt('lignes') ? opt('lignes').split(',') : null, TAILLES = (opt('tailles') || '390x844,844x390,1024x768,360x640,667x375').split(',').map(t => t.split('x').map(Number));
+let n = 0, ko = 0; const dits = {}, ok = (v, t) => { n++; if (!v) { ko++; const c = t.replace(/ \d /, ' '); if (!dits[c]) console.log('✗ ' + t); dits[c] = 1; } };
 const srv = http.createServer((q, r) => { let f = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (/\/$/.test(f)) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
-async function essai(nav, l, h, base) {
-  const t = l + 'x' + h + ' ', p = await nav.newPage({ viewport: { width: l, height: h }, hasTouch: true }); p.setDefaultTimeout(8000); p.on('pageerror', e => ok(false, t + e.message)); const c = s => p.locator(s).first().click(), large = async x => ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), t + x + ' déborde');
-  await p.goto(base + 'jeu-programme/?presse'); await p.click('[data-classe="fr-ce1-maths"]'); ok(await p.isVisible('#aVenir') && /CE1/.test(await p.textContent('#classe')), t + 'le cahier du CE1'); await large('cahier'); if (D) await p.screenshot({ path: path.join(D, l + '-cahier.png') }); const L = await p.evaluate(() => Cahier.lignes().map(x => [x.id, x.cle]));
-  for (const [id, cle] of L) {
-    await p.evaluate(c => Cahier.commencer(c), cle);
+const chiffres = async (c, x) => { for (const d of String(x)) await c('[data-t="' + d + '"]'); };
+// un geste juste, par type de question
+const JUSTE = {
+  choix: (c, q) => c('.reponse [data-k="' + q.bon + '"]'), touche: (c, q) => c('.vue [data-k="' + q.bon + '"]'), nombre: async (c, q) => { await chiffres(c, q.bon); await c('#ok'); },
+  ordre: async (c, q) => { for (const i of q.bon) await c('.reserve [data-k="' + i + '"]'); await c('#ok'); },
+  construire: async (c, q) => { const m = [Math.floor(q.bon / 100), Math.floor(q.bon / 10) % 10, q.bon % 10]; for (const j of [0, 1, 2]) for (let i = 0; i < m[j]; i++) await c('[data-k="' + 'cdu'[j] + '+"]'); await c('#ok'); },
+  fraction: async (c, q) => { if (q.coupe) for (let i = 1; i < q.bon[1]; i++) await c('[data-k="d+"]'); for (let i = 0; i < q.bon[0]; i++) if (i % 2) await c('.part:not(.mise)'); else await c('[data-k="n+"]'); await c('#ok'); },
+  cases: async (c, q) => { const b = q.lignes.flat().filter(x => x && typeof x === 'object'); for (let i = b.length - 1; i >= 0; i--) if (!b[i].r) { await c('.case[data-k="' + i + '"]'); await chiffres(c, b[i].b); } await c('#ok'); },
+  rangees: async (c, q) => { for (const j of [0, 1]) for (let i = 1; i < q.bon[j]; i++) await c('[data-k="' + 'lc'[j] + '+"]'); await c('#ok'); },
+  mesure: async (c, q) => { for (let i = 0; i < Math.abs(q.decale); i++) await c('[data-k="' + (q.decale > 0 ? '-' : '+') + '"]'); await chiffres(c, q.bon); await c('#ok'); },
+  aiguilles: async (c, q) => { const m = x => x[0] % 12 * 60 + x[1]; let d = (m(q.bon) - m(q.depart || [12, 0]) + 720) % 720; for (; d >= 60; d -= 60) await c('[data-k="60"]'); for (; d > 0; d -= 15) await c('[data-k="15"]'); await c('#ok'); },
+  points: async (c, q) => { for (const i of q.sol) await c('.reponse [data-k="' + i + '"]'); await c('#ok'); }, tracer: async (c, q) => { for (const s of q.modele) for (const i of s) await c('.reponse [data-k="' + i + '"]'); await c('#ok'); },
+  multi: async (c, q) => { for (const g of Object.keys(q.bon)) { let n = 0; for (let i = 0; i < q.options.length && n < q.bon[g]; i++) if (q.options[i].g === g) { await c('.faces [data-k="' + i + '"]'); n++; } } await c('#ok'); },
+  robot: async (c, q) => { for (const o of q.sol) await c('.ordres [data-k="' + o + '"]'); await c('#ok'); }, barres: async (c, q) => { for (let i = 0; i < q.bon.length; i++) for (let j = 0; j < q.bon[i]; j++) await c('[data-k="+' + i + '"]'); await c('#ok'); }, cubes: async (c, q) => { for (let i = 0; i < 9; i++) for (let j = 0; j < q.modele[i]; j++) await c('.sol [data-k="' + i + '"]'); await c('#ok'); },
+  report: async (c, q) => { for (let i = 0; i < q.bon; i++) await c('[data-k="n+"]'); await c('#ok'); }, tri: async (c, q) => { for (const o of q.items) await c('.boites [data-k="' + o.b + '"]'); await c('#ok'); },
+  jetons: async (c, q, p) => { for (const v of await p.evaluate(q => Exos.moins(q.bon, q.pieces), q)) await c('.caisse [data-k="+' + v + '"]'); await c('#ok'); },
+  sauts: async (c, q) => { for (const v of q.sol) await c('[data-k="' + v + '"]'); await c('#ok'); }, partage: async (c, q) => { for (let i = 0; i < q.bon; i++) await c('[data-k="x+"]'); await c('#ok'); }
+};
+// un geste faux
+const FAUX = {
+  choix: (c, q, i) => c('.reponse [data-k]:not([data-k="' + q.bon + '"]):not([disabled])'), touche: (c, q, i, p) => p.locator('.vue .cible:not([data-k="' + q.bon + '"])').last().click({ timeout: 1500 }), nombre: async (c, q) => { await chiffres(c, q.bon + 1); await c('#ok'); },
+  ordre: async (c, q, i, p) => { for (;;) { const x = p.locator('.reserve [data-k]'); if (!await x.count()) break; const l = await x.evaluateAll(e => e.map(b => +b.dataset.k)), pose = await p.locator('.places [data-k]').count(); await c('.reserve [data-k="' + (l.find(z => z !== q.bon[pose]) ?? l[0]) + '"]'); } await c('#ok'); },
+  construire: async c => { await c('[data-k="u+"]'); await c('#ok'); }, fraction: async (c, q) => { await c(q.coupe ? '[data-k="d+"]' : '#ok'); await c('#ok').catch(() => { }); },
+  cases: async (c, q) => { const b = q.lignes.flat().filter(x => x && typeof x === 'object'); for (let i = 0; i < b.length; i++) if (!b[i].r) { await c('.case[data-k="' + i + '"]'); await c('[data-t="e"]'); await c('[data-t="' + (+String(b[i].b)[0] + 1) % 10 + '"]'); } await c('#ok'); },
+  points: async (c, q) => { const s = [0, 1, 2, 3].filter(i => !q.sol.includes(i)).slice(0, q.n); for (const i of s) await c('.reponse [data-k="' + i + '"]'); await c('#ok'); }, tracer: async c => { await c('.reponse [data-k="0"]'); await c('.reponse [data-k="1"]'); await c('#ok'); }, multi: async (c, q, i) => { await c('.faces [data-k="' + i + '"]'); await c('#ok'); },
+  robot: async c => { await c('.ordres [data-k="g"]'); await c('#ok'); }, barres: async c => { await c('[data-k="+0"]'); await c('#ok'); }, cubes: async c => { await c('.sol [data-k="0"]'); await c('#ok'); },
+  mesure: async (c, q) => { await chiffres(c, q.bon + 1); await c('#ok'); }, aiguilles: async (c, q, i) => { const m = x => x[0] % 12 * 60 + x[1]; if (i) return c('#ok'); await c('[data-k="60"]'); if ((m(q.bon) - m(q.depart || [12, 0]) + 720) % 720 === 60) await c('[data-k="60"]'); await c('#ok'); }, report: async c => { await c('[data-k="n+"]'); await c('#ok'); }, jetons: async (c, q, i) => { const v = q.pieces.find(x => x !== q.bon), w = q.pieces.find(x => v + x !== q.bon); /* les pièces restent posées : la deuxième ne doit pas compléter la somme juste */ await c('.caisse [data-k="+' + (i ? w : v) + '"]'); await c('#ok'); },
+  tri: async (c, q, i, p) => { for (;;) { const t = await p.textContent('.etiquette'), o = q.items.find(x => x.t === t); if (!o) break; await c('.boites [data-k="' + (o.b + 1) % q.boites.length + '"]'); } await c('#ok'); },
+  rangees: async c => { await c('#ok'); }, partage: async c => { await c('#ok'); }, sauts: async (c, q) => { await c('[data-k="' + q.boutons[0] + '"]'); await c('[data-k="' + q.boutons[0] + '"]'); await c('#ok'); }
+};
+async function ouvrir(nav, l, h, base) { const t = l + 'x' + h + ' ', p = await nav.newPage({ viewport: { width: l, height: h }, hasTouch: true }); p.setDefaultTimeout(8000); p.on('pageerror', e => ok(false, t + e.message)); await p.goto(base + 'jeu-programme/?presse'); await p.click('[data-classe="fr-ce1-maths"]'); return p; }
+async function lignes(nav, l, h, base, L) {
+  const p = await ouvrir(nav, l, h, base), t = l + 'x' + h + ' ', c = s => p.locator(s).first().click();
+  const mesure = async x => { const m = await p.evaluate(neuf => { const petits = !neuf ? [] : [...document.querySelectorAll('#jeu button, #scene:not(.finie) .cible .fond')].map(b => [b, b.getBoundingClientRect()]).filter(([b, r]) => r.width && Math.min(r.width, r.height) < 43.5).map(([b, r]) => (b.getAttribute('aria-label') || b.textContent || b.parentNode.dataset.k) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); return { large: document.documentElement.scrollWidth <= innerWidth + 1, petits: petits.slice(0, 3), haut: document.documentElement.scrollHeight - innerHeight }; }, L.find(y => y.id === x.id).neuf); ok(m.large, t + x.id + ' ' + x.k + ' déborde en largeur'); ok(!m.petits.length, t + x.id + ' ' + x.k + ' cible trop petite : ' + m.petits); if (x.debut) ok(!L.find(y => y.id === x.id).neuf || m.haut < 60, t + x.id + ' ' + x.k + ' : il faut faire défiler de ' + m.haut + ' px'); };
+  for (const { id, cle } of L) try {
+    await p.evaluate(x => Cahier.commencer(x), cle);
     for (let k = 0; k < 5; k++) {
-      await p.waitForFunction(k => Cahier.etat().pret && Cahier.etat().k === k, k); const q = await p.evaluate(() => JSON.parse(JSON.stringify(Cahier.question()))), o = t + id + ' ' + k; await large(id + k); if (D && (k === 0 || k === 3)) await p.screenshot({ path: path.join(D, l + '-' + id + k + '.png') });
-      if (q.type === 'choix') await c('.reponse [data-k="' + q.bon + '"]'); else if (q.type === 'touche') await c('.vue [data-k="' + q.bon + '"]'); else if (q.type === 'nombre') { for (const d of String(q.bon)) await c('[data-t="' + d + '"]'); await c('#ok'); } else if (q.type === 'ordre') { for (const i of q.bon) await c('.reserve [data-k="' + i + '"]'); await c('#ok'); }
-      else if (q.type === 'construire') { const m = [Math.floor(q.bon / 100), Math.floor(q.bon / 10) % 10, q.bon % 10]; for (const j of [0, 1, 2]) for (let i = 0; i < m[j]; i++) await c('[data-k="' + 'cdu'[j] + '+"]'); if (D && k === 3) await p.screenshot({ path: path.join(D, l + '-construit.png') }); await c('#ok'); } else ok(false, o + ' type');
-      await p.waitForSelector('#continuer'); ok(await p.locator('#aide.bien').count() === 1, o + ' juste'); await p.waitForFunction(() => Cahier.etat().pret); await c('#continuer');
+      await p.waitForFunction(k => Cahier.etat().pret && Cahier.etat().k === k, k); const q = await p.evaluate(() => JSON.parse(JSON.stringify(Cahier.question()))), o = t + id + ' ' + k; await mesure({ id, k, debut: true }); if (D) await p.screenshot({ path: path.join(D, id + k + '-' + l + '.png') });
+      if (!JUSTE[q.type]) { ok(false, o + ' type ' + q.type); break; } await JUSTE[q.type](c, q, p); await p.waitForSelector('#continuer'); ok(await p.locator('#aide.bien').count() === 1, o + ' juste'); await mesure({ id, k }); await p.waitForFunction(() => Cahier.etat().pret); await c('#continuer');
     }
-    ok(await p.evaluate(c => Cahier.memo.faits[c], cle) === 3, t + id + ' trois étoiles');
-  }
-  await p.reload(); ok(/CE1/.test(await p.textContent('#classe')) && /15 lignes réussies sur 15/.test(await p.textContent('#combien')), t + 'la classe et les étoiles sont gardées'); await p.click('[data-classe="fr-cp-maths"]'); ok(/^0 .*69/.test(await p.textContent('#combien')), t + 'le CP n’a pas bougé'); await p.goto(base + 'jeu-programme/?classe=fr-ce1-maths&ligne=relation'); ok(await p.evaluate(() => Cahier.etat().ligne) === 'fr-ce1-maths/relation', t + 'adresse directe'); await p.close();
+    ok(await p.evaluate(x => Cahier.memo.faits[x], cle) === 3, t + id + ' trois étoiles');
+  } catch (e) { ok(false, t + id + ' ' + e.message.slice(0, 300)); }
+  await p.close();
 }
-srv.listen(0, async () => { if (D) fs.mkdirSync(D, { recursive: true }); const nav = await require('playwright').chromium.launch(), b = 'http://127.0.0.1:' + srv.address().port + '/'; await Promise.all([[390, 844], [844, 390], [1024, 768]].map(x => essai(nav, x[0], x[1], b).catch(e => ok(false, x + ' ' + e.message.slice(0, 400))))); await nav.close(); srv.close(); console.log(n + ' contrôles, ' + ko + ' échec(s).'); process.exit(ko ? 1 : 0); });
+async function erreurs(nav, base, L) {
+  const p = await ouvrir(nav, 360, 640, base), c = s => p.locator(s).first().click({ timeout: 1500 });
+  for (const { id, cle } of L) for (const k of [0, 3]) try {
+    let q; await p.evaluate(x => Cahier.commencer(x), cle); for (let j = 0; j < k; j++) { await p.waitForFunction(j => Cahier.etat().pret && Cahier.etat().k === j, j); await JUSTE[await p.evaluate(() => Cahier.question().type)](c, await p.evaluate(() => JSON.parse(JSON.stringify(Cahier.question()))), p); await p.waitForSelector('#continuer'); await p.waitForFunction(() => Cahier.etat().pret); await c('#continuer'); }
+    await p.waitForFunction(k => Cahier.etat().pret && Cahier.etat().k === k, k); q = await p.evaluate(() => JSON.parse(JSON.stringify(Cahier.question()))); if (q.type === 'choix' && q.options.length < 3) continue; await FAUX[q.type](c, q, 0, p); await p.waitForFunction(() => Cahier.etat().essais === 1); ok((await p.textContent('#aide')).length > 20 && await p.isVisible('#aide') && !await p.locator('#continuer').count(), 'erreur ' + id + ' ' + k + ' : une piste');
+    await FAUX[q.type](c, q, 1, p); await p.waitForSelector('#continuer'); ok(/Voici la réponse/.test(await p.textContent('#aide')), 'erreur ' + id + ' ' + k + ' : la réponse'); if (D) await p.screenshot({ path: path.join(D, id + k + '-erreur.png') });
+  } catch (e) { ok(false, 'erreur ' + id + ' ' + k + ' : ' + e.message.slice(0, 250)); }
+  await p.close();
+}
+async function cahier(nav, base) {
+  const p = await ouvrir(nav, 390, 844, base); ok(/CE1/.test(await p.textContent('#classe')), 'le cahier du CE1'); if (D) await p.screenshot({ path: path.join(D, 'cahier.png'), fullPage: true });
+  for (const [l, h] of TAILLES) { await p.setViewportSize({ width: l, height: h }); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), l + ' cahier déborde'); }
+  const N = await p.evaluate(() => { Cahier.lignes().forEach(l => { Cahier.memo.faits[l.cle] = 3; }); localStorage.setItem('cahier-ecole', JSON.stringify(Cahier.memo)); return Cahier.lignes().length; });
+  await p.reload(); ok(/CE1/.test(await p.textContent('#classe')) && (await p.textContent('#combien')).startsWith(N + ' lignes réussies sur ' + N), 'la classe et les étoiles sont gardées'); await p.click('[data-classe="fr-cp-maths"]'); ok(/^0 .*69/.test(await p.textContent('#combien')), 'le CP n’a pas bougé'); await p.goto(base + 'jeu-programme/?classe=fr-ce1-maths&ligne=relation'); ok(await p.evaluate(() => Cahier.etat().ligne) === 'fr-ce1-maths/relation', 'adresse directe'); await p.close();
+}
+srv.listen(0, async () => {
+  if (D) fs.mkdirSync(D, { recursive: true }); const nav = await require('playwright').chromium.launch(), b = 'http://127.0.0.1:' + srv.address().port + '/', p0 = await ouvrir(nav, 390, 844, b);
+  let L = await p0.evaluate(() => { const P = Programmes.find(p => p.id === 'fr-ce1-maths').parties; return Cahier.lignes().map(x => ({ id: x.id, cle: x.cle, neuf: !!P[x.partie].extrait })); }); await p0.close(); L = L.filter((x, i) => SEULES ? SEULES.includes(x.id) : i % SUR === PART - 1);
+  const T = [() => erreurs(nav, b, L.filter(x => x.neuf))]; if (PART === 1) T.push(() => cahier(nav, b)); TAILLES.forEach(t => { for (let i = 0; i < L.length; i += 12) T.push(() => lignes(nav, t[0], t[1], b, L.slice(i, i + 12))); });
+  await Promise.all([0, 1, 2].map(async () => { while (T.length) await T.shift()().catch(e => ok(false, e.message.slice(0, 400))); })); await nav.close(); srv.close(); console.log(n + ' contrôles, ' + ko + ' échec(s).'); process.exit(ko ? 1 : 0);
+});
