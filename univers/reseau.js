@@ -16,7 +16,7 @@
       (c.jeux || []).forEach(function (j) { var d = 'j:' + j[0].split('/')[0]; if (T[d]) fil('s:' + c.id, d, 'On s’entraîne dans ce jeu.'); });
     }); });
     C.forEach(function (c) { if (G.gens[c.id]) return; var j = (G.cartes[c.id] || '').split(' ').filter(Boolean); if (!j.length) throw new Error('carte sans jeu : ' + c.id); j = j.map(function (x) { return 'j:jeu-' + x; });
-      etoile('c:' + c.id, { sorte: 'carte', nom: c.nom, dit: c.decrit || c.fait, dom: T[j[0]] ? T[j[0]].dom : 4, carte: c.id, lien: '../cartes/#' + c.id, image: '../cartes/images/' + c.id + '.webp' }); j.forEach(function (x) { fil('c:' + c.id, x, 'On la retrouve dans ce jeu.'); }); });
+      etoile('c:' + c.id, { sorte: 'carte', nom: c.nom, dit: c.decrit || c.fait, dom: T[j[0]] ? T[j[0]].dom : 4, carte: c.id, lien: '../cartes/#' + c.id, image: '../cartes/images/' + c.id + '.webp' }); j.forEach(function (x) { fil('c:' + c.id, x, 'Cette carte va bien avec ce jeu.'); }); });
     var carte = {}; C.forEach(function (c) { carte[c.id] = 1; });
     Object.keys(G.gens).forEach(function (g) { var x = G.gens[g], p = T[x[4][0]]; if (!p) throw new Error('lien perdu : ' + g); etoile('g:' + g, { sorte: 'gens', nom: x[0], an: x[1], quand: x[2], dit: x[3], dom: p.dom, carte: carte[g] ? g : '', lien: carte[g] ? '../cartes/#' + g : '', image: 'visages/' + g + '.webp' }); });
     Object.keys(G.gens).forEach(function (g) { G.gens[g][4].forEach(function (x) { fil(x, 'g:' + g, x[0] === 's' ? 'Une idée de ' + G.gens[g][0] + '.' : x[0] === 'c' ? G.gens[g][0] + ' a fait avancer cette question.' : 'Dans ce jeu, on marche sur les pas de ' + G.gens[g][0] + '.'); }); });
@@ -29,7 +29,17 @@
         V[u].forEach(function (v) { if (v.vers === 'moi') return; var c = d[u] + (v.vers[0] === 'd' ? 6 : v.fil.suite ? 0.8 : 1); if (d[v.vers] === undefined || c < d[v.vers]) { d[v.vers] = c; p[v.vers] = u; reste[v.vers] = 1; } }); }
       var r = [b]; while (r[0] !== a) r.unshift(p[r[0]]); return r;
     }
-    return { etoiles: T, fils: F, voisins: V, fil: fil, etoile: etoile, entre: function (a, b) { return cles[a < b ? a + '|' + b : b + '|' + a]; }, chemin: chemin };
+    // les cartes qu'un jeu fait gagner, dans l'ordre : les siennes, puis, s'il en a moins de quatre, les plus proches dans l'univers (chaque jeu commence à un autre endroit de la liste, pour que deux voisins ne donnent pas les mêmes)
+    function cartesDuJeu(d) {
+      var de = 'j:' + d, ok = {}, r = [], vu = {}, ici = [de], suite, tour = 0, i; if (!T[de]) return r; C.forEach(function (c) { if (!c.gagne) ok[c.id] = 1; }); for (i = 0; i < d.length; i++) tour += d.charCodeAt(i) * (i + 1); vu[de] = 1;
+      function dansLes(l) { return l.map(function (e) { return T[e].carte; }).filter(function (c) { return c && ok[c]; }); }
+      while (ici.length && (r.length < 4 || ici[0] === de)) {
+        suite = []; ici.forEach(function (e) { V[e].forEach(function (v) { if (!vu[v.vers] && v.vers !== 'moi') { vu[v.vers] = 1; suite.push(v.vers); } }); }); var l = dansLes(suite), n = ici[0] === de ? l.length : 4 - r.length;
+        if (l.length) { i = n < l.length ? tour % l.length : 0; r = r.concat(l.slice(i).concat(l.slice(0, i)).slice(0, n)); } ici = suite;
+      }
+      return r;
+    }
+    return { cartesDuJeu: cartesDuJeu, etoiles: T, fils: F, voisins: V, fil: fil, etoile: etoile, entre: function (a, b) { return cles[a < b ? a + '|' + b : b + '|' + a]; }, chemin: chemin };
   }
   if (typeof module === 'object') module.exports = reseau; if (typeof window === 'object') window.reseau = reseau;
 })();

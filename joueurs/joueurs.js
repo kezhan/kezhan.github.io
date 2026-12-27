@@ -483,16 +483,44 @@
   function annoncer(j, points, n, texte) {
     if (!document.body) return;
     if (points > 0 && JEU) preparerVideo(j);
+    if (points > 0 && j.id) carteApres(j, points);
     if (!mot) {
       mot = document.createElement('div'); mot.id = 'joueurs-mot'; mot.setAttribute('role', 'status'); mot.style.cssText = 'position:fixed;left:0;right:0;top:0;height:0;z-index:2147483000;pointer-events:none';
       (mot.attachShadow ? mot.attachShadow({ mode: 'open' }) : mot).innerHTML = '<style>p{position:absolute;left:50%;top:max(66px,env(safe-area-inset-top));margin:0;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:5px 18px 5px 8px;border-radius:40px;background:#fff8ec;border:3px solid #1d2340;'
-        + 'color:#1d2340;font:800 22px/1.1 "Baloo 2",system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 22px rgba(29,35,64,.3);animation:v .35s ease-out}i{width:44px;height:48px;display:block}svg{width:100%;height:100%}.gagne{white-space:normal;width:max-content;max-width:min(340px,calc(100vw - 24px));box-sizing:border-box;border-radius:28px;background:#ffe7ab}.gagne i{flex:none;width:76px;height:104px}.court i{width:44px;height:48px}.court span{display:none}small{font-size:16px;font-weight:700}@keyframes v{from{opacity:0;transform:translate(-50%,-24px)}}@media(prefers-reduced-motion:reduce){p{animation:none}}</style><p></p>';
+        + 'color:#1d2340;font:800 22px/1.1 "Baloo 2",system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 22px rgba(29,35,64,.3);animation:v .35s ease-out}i{width:44px;height:48px;display:block}svg{width:100%;height:100%}.gagne{white-space:normal;width:max-content;max-width:min(340px,calc(100vw - 24px));box-sizing:border-box;border-radius:28px;background:#ffe7ab}.gagne i{flex:none;width:76px;height:104px}.court i{width:44px;height:48px}.carte{white-space:normal;width:max-content;max-width:min(360px,calc(100vw - 24px));box-sizing:border-box;border-radius:24px;padding:7px 18px 7px 8px;font-size:20px}.carte img{flex:none;width:62px;height:62px;object-fit:cover;border-radius:14px;border:3px solid #1d2340;box-sizing:border-box}.carte b{display:block;height:10px;margin-top:7px;border-radius:6px;background:#dcd3c2;overflow:hidden}.carte u{display:block;height:100%;background:#f2a52b}.carte.a-moi{background:#ffe7ab}.carte.a-moi img{width:92px;height:92px}.court span{display:none}small{font-size:16px;font-weight:700}@keyframes v{from{opacity:0;transform:translate(-50%,-24px)}}@media(prefers-reduced-motion:reduce){p{animation:none}}</style><p></p>';
       document.body.appendChild(mot);
     }
     var h = HABITS.filter(function (x) { return x[0] === n; })[0], p = (mot.shadowRoot || mot).querySelector('p');
     p.className = h ? 'gagne' : ''; p.innerHTML = '<i>' + (h ? dessin(un(j.id) || j) : dessin(j, 'tete')) + '</i>' + '<span>' + (points < 0 ? '−' + -points : '+' + points) + '</span>' + (h ? '<small>Niveau ' + n + ' ! Tu gagnes ' + h[3] + '.</small>' : '<small>' + (Math.abs(points) > 1 ? 'points' : 'point') + (j.id ? ' · ' + compte(j.id).solde + ' en tout' : '') + '</small>');
     if (!points) p.className = texte ? 'gagne court' : p.className, p.lastChild.textContent = texte || j.nom + ' : ' + compte(j.id).solde + (compte(j.id).solde > 1 ? ' points' : ' point'), p.children[1].textContent = '';
     mot.hidden = false; clearTimeout(finMot); finMot = setTimeout(function () { mot.hidden = true; }, h || texte ? 5000 : 2600);
+  }
+
+  /* ---------- la carte qu'on approche ou qu'on gagne ----------
+   * Même règle que l'album (cartes/dos.js) : 10 points dans un jeu donnent sa première carte, 30 la deuxième, 60 la troisième… La liste vient de cartes/cartes-des-jeux.js, chargée aux premiers points.
+   * On ne le dit que trois fois : aux premiers points de la visite, quand la carte est toute proche, quand elle est gagnée. */
+  var listeCartes = 0, dites = {}, finCarte = 0;
+  function seuilCarte(n) { return 5 * n * (n + 1); }
+  function carteDe(id, jeu, points) {      // { carte, nom, manque, part, gagne } ou null
+    var L = window.CartesDesJeux, a = lire(album({ id: id }), {}), pts, n, l, k, dues = 0, avant = 0; if (!L || !L.jeux[jeu]) return null; if (!a || typeof a !== 'object' || Array.isArray(a)) a = {};
+    pts = (parJeu(id)[jeu] || { points: 0 }).points; n = +(a.dons && a.dons[jeu]) || 0; l = L.jeux[jeu].filter(function (c) { return !(a.cartes && a.cartes[c]); });
+    while (seuilCarte(n + dues + 1) <= pts) dues++; while (seuilCarte(n + avant + 1) <= pts - points) avant++;
+    k = dues > avant && l[dues - 1] ? dues - 1 : dues; if (!l[k]) return null;
+    return { carte: l[k], nom: L.noms[l[k]], gagne: k < dues, manque: seuilCarte(n + k + 1) - pts, part: Math.max(0.06, (pts - seuilCarte(n + k)) / (seuilCarte(n + k + 1) - seuilCarte(n + k))) };
+  }
+  function carteApres(j, points) {
+    var jeu = JEU || dossier(); if (!jeu || jeu === 'cartes' || jeu === 'joueurs' || !document.head) return;
+    if (!listeCartes) { listeCartes = 1; var s = document.createElement('script'); s.src = ICI + '../cartes/cartes-des-jeux.js'; s.onload = suite; document.head.appendChild(s); } else suite();
+    function suite() {
+      var c = carteDe(j.id, jeu, points), cle; if (!c) return; cle = c.gagne ? 'g' + c.carte : c.manque <= 5 ? 'p' + c.carte : 'debut'; if (dites[cle]) return; dites[cle] = dites.debut = 1;
+      var im = new Image(); im.alt = ''; im.onload = function () { clearTimeout(finCarte); finCarte = setTimeout(function montrer() { if (mot && !mot.hidden) { finCarte = setTimeout(montrer, 300); return; } montrerCarte(c, im); }, 2700); }; im.src = ICI + '../cartes/images/' + c.carte + '.webp';
+    }
+  }
+  function montrerCarte(c, im) {
+    if (!mot) return; var p = (mot.shadowRoot || mot).querySelector('p'), d = document.createElement('span'); p.className = 'carte' + (c.gagne ? ' a-moi' : ''); p.textContent = ''; p.appendChild(im);
+    d.textContent = c.gagne ? 'Carte gagnée\u00a0: ' + c.nom + '\u00a0! Elle t’attend dans ton album.' : 'Encore ' + c.manque + '\u00a0point' + (c.manque > 1 ? 's' : '') + ' pour la carte ' + c.nom;
+    if (!c.gagne) { var b = document.createElement('b'); b.innerHTML = '<u style="width:' + Math.round(c.part * 100) + '%"></u>'; d.appendChild(b); } p.appendChild(d);
+    p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; mot.hidden = false; clearTimeout(finMot); finMot = setTimeout(function () { mot.hidden = true; }, c.gagne ? 5000 : 3600);
   }
 
   /* ---------- la pastille « qui joue » (sommaire, île) ---------- */
@@ -615,7 +643,7 @@
   var MOI = { possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
     compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, signature: signature, pastille: pastille, quiJoue: quiJoue, mission: mission, annoncer: annoncer, palier: palier, SEUIL: SEUIL, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
     debuter: debuter, difficulte: difficulte, resultat: resultat, avance: avance, force: force, situer: situer, valeur: valeur, faute: faute, crans: function (id) { var j = un(id); return j ? crans(j) : null; },
-    courant: courant, points: points, recompenser: recompenser, parJeu: parJeu, album: album, gardee: gardee, partieDe: partieDe, age: function (j) { return +j.age; }, tranche: palier, noterPaquets: function (a, n) { points(20 * n); } };
+    courant: courant, points: points, recompenser: recompenser, parJeu: parJeu, carteDe: carteDe, album: album, gardee: gardee, partieDe: partieDe, age: function (j) { return +j.age; }, tranche: palier, noterPaquets: function (a, n) { points(20 * n); } };
   // un seul système de joueurs : un vieux cartes/paquet.js qui voudrait poser le sien à la place est ignoré
   try { Object.defineProperty(window, 'Joueurs', { configurable: true, enumerable: true, get: function () { return MOI; }, set: function () { } }); } catch (e) { window.Joueurs = MOI; }
   // l'Île aux Mots charge ce fichier elle-même, mais elle a ses propres enfants : une fois tout le jeu arrivé, ailleurs.js donne leurs points au bon joueur

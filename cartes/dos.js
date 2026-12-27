@@ -5,7 +5,7 @@ window.Dos = (function () {
   var A = window.Album, X = window.reseau(window.LiensJeux, window.Notions, CARTES, window.EVOLUTIONS, window.GEANTS), T = X.etoiles, V = X.voisins;
   function id(c) { return T['g:' + c.id] ? 'g:' + c.id : 'c:' + c.id; }
   function seuil(n) { return 5 * n * (n + 1); }
-  function duJeu(d) { return V['j:' + d].map(function (v) { return T[v.vers]; }).filter(function (e) { return e.sorte === 'carte'; }).map(function (e) { return A.parId[e.carte]; }).filter(function (c) { return !c.gagne; }); }
+  function duJeu(d) { return X.cartesDuJeu(d).map(function (c) { return A.parId[c]; }); }
   function jeux(c) { return V[id(c)].map(function (v) { return T[v.vers]; }).filter(function (e) { return e.sorte === 'jeu'; }); }
   function html(c) {
     var i = id(c), l = V[i], gens = l.filter(function (v) { return T[v.vers].sorte === 'gens'; }), idees = l.filter(function (v) { return T[v.vers].sorte === 'savoir'; });
