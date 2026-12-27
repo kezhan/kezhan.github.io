@@ -122,7 +122,12 @@ async function essayer(nav, base, J, taille, age, etats) {
     };
     await regarder('accueil');
     var e = (await p.evaluateHandle(function (a) { return __petit.entree(a); }, age)).asElement(), avant = await p.evaluate(function () { return __petit.ecran(); });
-    if (e) {
+    var chemin = (C.ENTREES[jeu] || []).slice(0, age ? 99 : 1);      // sans joueur, il faudrait écrire son prénom : on s'arrête à cet écran
+    for (var g = 0; g < chemin.length; g++) {
+      var pc = await (await p.waitForFunction(C.viser, chemin[g], { timeout: 60000, polling: 200 })).jsonValue(); await p.touchscreen.tap(pc.x, pc.y); await C.pause(1200);
+      avant = await p.evaluate(function () { return __petit.ecran(); }); await regarder('entree' + (g + 1));
+    }
+    if (e && !chemin.length) {
       await e.evaluate(function (x) { x.scrollIntoView({ block: 'nearest' }); }); var pt = await e.evaluate(function (x) { return __tous.atteint(x); });
       if (pt) await p.touchscreen.tap(pt[0], pt[1]); else await e.evaluate(function (x) { x.click(); });      // hors de l'écran : déjà signalé, on entre quand même pour voir la suite
       await C.pause(en3d ? 1800 : 900);

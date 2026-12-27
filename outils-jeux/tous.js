@@ -42,6 +42,13 @@ function serveur() {
 // un jeu est un dossier (« jeu-route »), ou un deuxième écran de ce jeu (« jeu-route/panneaux.html »)
 function adresse(base, jeu) { return base + '/' + jeu + (/\.html$/.test(jeu) ? '' : '/'); }
 function nomFichier(jeu) { return jeu.replace(/\.html$/, '').replace(/\//g, '-'); }
+// certains jeux n'ont pas de bouton « 4 ans » : l'âge est celui du joueur choisi sur le site, et l'on entre par quelques gestes précis.
+// Chaque geste est un bouton que l'enfant touche, dans l'ordre ; les contrôles l'attendent, le touchent, et regardent l'écran qui suit.
+var ENTREES = {
+  academia: ['#accueil #btnNouveau', '#heros button:nth-child(2)', '#btnCreer', '#starters .starter', '#starters .starter button']
+};
+// dans la page : le milieu du premier élément visible et actif qui répond à ce choix
+function viser(q) { var e = [].filter.call(document.querySelectorAll(q), function (x) { return __tous.vu(x) && !x.disabled; })[0]; if (!e) return null; e.scrollIntoView({ block: 'nearest' }); var p = __tous.atteint(e); return p && { x: p[0], y: p[1], nom: __tous.nom(e) }; }
 function source(jeu) {           // le code d'un jeu, pour savoir s'il est en 3D : tout le dossier, ou la page et ses propres scripts
   var lire = function (f) { return fs.readFileSync(f, 'utf8'); };
   if (/\.html$/.test(jeu)) {
@@ -232,7 +239,7 @@ async function controler(nav, base, jeu) {
   return { jeu: jeu, graves: graves, doutes: doutes, sonore: sonore, cles: cles };
 }
 
-if (require.main !== module) { module.exports = { option: option, dossiers: dossiers, serveur: serveur, pause: pause, adresse: adresse, nomFichier: nomFichier, source: source, outilsPage: outilsPage }; return; }   // voix.js s'en sert
+if (require.main !== module) { module.exports = { option: option, dossiers: dossiers, serveur: serveur, pause: pause, adresse: adresse, nomFichier: nomFichier, source: source, ENTREES: ENTREES, viser: viser, outilsPage: outilsPage }; return; }   // voix.js s'en sert
 (async function () {
   var tous = dossiers(), liste = args.filter(function (x) { return x[0] !== '-'; }).map(function (x) { return x.replace(/\/$/, ''); });
   if (!liste.length) liste = tous;

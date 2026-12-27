@@ -123,7 +123,7 @@
   }
 
   // la fiche : ce que c'est, ce qu'on peut en faire, ce à quoi c'est relié
-  function parler(x) { try { if (J.dire) J.dire(x); else { var u = new SpeechSynthesisUtterance(x); u.lang = 'fr-FR'; speechSynthesis.cancel(); speechSynthesis.speak(u); } } catch (e) { /* sans voix */ } }
+  var parler = window.VOIX.dire;
   function pastille(e) { var i = el('i'); i.style.setProperty('--c', teinte(e)); if (e.image) i.style.backgroundImage = 'url("' + e.image + '")'; return i; }
   function ligne(id, dit) { var e = T[id], li = el('li'), b = bouton('', '', function () { trajet = null; aller(id); }), s = el('span'); s.appendChild(el('b', e.nom)); s.appendChild(el('small', dit)); b.appendChild(pastille(e)); b.appendChild(s); li.appendChild(b); return li; }
   function fiche() {
@@ -134,7 +134,7 @@
     var dit = e.dit || (e.sorte === 'domaine' ? V[choisi].length + ' étoiles tournent autour de cette galaxie.' : ''); if (lien0) { z.appendChild(el('p', lien0.dit, 'gain')); }
     z.appendChild(el('p', dit));
     if (e.sorte === 'jeu') { var ca = V[choisi].filter(function (v) { return T[v.vers].sorte === 'carte'; }).length, pts = joues[choisi.slice(2)]; z.appendChild(el('p', 'On y gagne des points' + (ca ? ', et on y retrouve ' + (ca > 1 ? ca + ' cartes' : 'une carte') + ' de l’album' : '') + '.' + (ca ? prochaine(choisi, pts ? pts.points : 0) : '') + (pts && pts.points ? ' Tu as déjà ' + pts.points + ' point' + (pts.points > 1 ? 's' : '') + ' ici.' : ''), 'gain')); }
-    var b = el('div', null, 'boutons'), voix = bouton('🔊', 'gros haut', function () { parler(e.nom + '. ' + (lien0 ? lien0.dit + ' ' : '') + dit); }); voix.setAttribute('aria-label', 'Écouter');
+    var b = el('div', null, 'boutons'), aDire = e.nom + '. ' + (lien0 ? lien0.dit + ' ' : '') + dit + (trajet ? i0 < trajet.length - 1 ? ' Touche « Étape suivante ».' : ' Tu es arrivé !' : ''), voix = bouton('🔊', 'gros haut', function () { parler(aDire); }); voix.setAttribute('aria-label', 'Écouter');
     if (trajet && i0 < trajet.length - 1) { b.appendChild(bouton('Étape suivante', 'gros or', suivant)); b.appendChild(voix); b.appendChild(bouton('Arrêter', 'gros', function () { trajet = null; fiche(); })); }
     else if (trajet) { b.appendChild(bouton('Un autre voyage', 'gros or', function () { trajet = null; choisi = null; menu(true); })); b.appendChild(voix); }
     if (e.lien && (!trajet || i0 === trajet.length - 1)) { var a = el('a', { jeu: 'Jouer', savoir: 'Explorer l’idée', carte: 'Voir la carte', gens: 'Voir sa carte' }[e.sorte], 'gros' + (trajet ? '' : ' or')); a.href = e.lien; b.insertBefore(a, b.firstChild); }
@@ -144,7 +144,7 @@
       var maitres = V[choisi].filter(function (v) { return v.fil.suite && v.fil.de !== choisi; }), eleves = V[choisi].filter(function (v) { return v.fil.suite && v.fil.de === choisi; }), reste = V[choisi].filter(function (v) { return !v.fil.suite; });
       [[e.sorte === 'gens' ? 'Il y a eu avant' : '', maitres], ['Et après', eleves], [e.sorte === 'gens' ? 'Ses idées aujourd’hui' : 'Relié à', reste]].forEach(function (x) { if (!x[1].length) return; z.appendChild(el('h2', x[0])); var u = el('ul', null, 'fils'); x[1].forEach(function (v) { u.appendChild(ligne(v.vers, e.sorte === 'domaine' && T[v.vers].dit || v.fil.dit)); }); z.appendChild(u); });
     } else if (lien0 && lien0.source) { var s = el('a', 'D’où on le sait', 'source'); s.href = lien0.source; s.target = '_blank'; s.rel = 'noopener'; z.appendChild(s); }
-    z.scrollTop = 0; cadrer();
+    z.scrollTop = 0; cadrer(); parler(aDire);
   }
   // la même règle que cartes/dos.js : 10 points, puis 30, puis 60…
   function prochaine(id, p) { var c = V[id].map(function (v) { return T[v.vers]; }).filter(function (e) { return e.sorte === 'carte' && !gagnees[e.carte]; }), n = 0; if (!c.length) return ' Tu les as toutes !'; n = +(album.dons || {})[id.slice(2)] || 0; var m = 5 * (n + 1) * (n + 2) - p; return m > 0 ? ' Encore ' + m + ' point' + (m > 1 ? 's' : '') + ', et tu gagnes « ' + c[0].nom + ' ».' : ' « ' + c[0].nom + ' » t’attend dans l’album !'; }
@@ -154,21 +154,23 @@
   // en voyage : le fil qu'on suit se met en travers de l'écran, assez loin pour voir l'étoile d'avant et celle d'après
   function recul() { var p = P1[trajet[pas]], o = [trajet[pas - 1], trajet[pas + 1]].filter(Boolean).map(function (i) { return P1[i]; }), q = o[o.length - 1], n = Math.max.apply(null, o.map(function (k) { return Math.hypot(k[0] - p[0], k[1] - p[1], k[2] - p[2]); })); var s = trajet[pas + 1] ? 1 : -1; angle = Math.atan2(-(q[2] - p[2]) * s, (q[0] - p[0]) * s); oeil.b = 0.16; return Math.max(430, Math.min(2600, n * (L < 700 ? 3 : 3.5))); }
   // fermer une fiche ne renvoie pas au centre : on reste là où on regardait
-  function fermerFiche() { liberer(); trajet = null; choisi = null; $('#fiche').hidden = true; cadrer(); devise(); try { history.replaceState(null, '', location.pathname); } catch (e) { /* tant pis */ } }
+  var ACCUEIL = 'L’univers des savoirs. Touche une étoile pour savoir ce que c’est, ou « Voyager » pour partir.'; window.VOIX.suite(ACCUEIL);
+  function fermerFiche() { window.VOIX.taire(); window.VOIX.suite(ACCUEIL); liberer(); trajet = null; choisi = null; $('#fiche').hidden = true; cadrer(); devise(); try { history.replaceState(null, '', location.pathname); } catch (e) { /* tant pis */ } }
   function fermer() { libre = false; trajet = null; if (vue === 'geants' && choisi) but.vise = place(choisi).slice(), but.vise[0] = but.vise[2] = 0; else but.vise = [0, 0, 0]; choisi = null; but.dist = distance(); $('#fiche').hidden = true; cadrer(); devise(); try { history.replaceState(null, '', location.pathname); } catch (e) { /* tant pis */ } }
-  function suivant() { if (pas < trajet.length - 1) { pas++; aller(trajet[pas]); parler(X.entre(trajet[pas - 1], trajet[pas]).dit); } }
+  function suivant() { if (pas < trajet.length - 1) { pas++; aller(trajet[pas]); } }
   function partir(a, b) { var c = X.chemin(a, b); if (!c.length) return; if (vue !== 'tout') changer('tout', 1); trajet = c; pas = 0; aller(a); }
   function hasard(l) { return l[Math.floor(Math.random() * l.length)]; }
   function surprise() { var l = ids.filter(function (i) { return /^[jcgs]:/.test(i); }), a, b, c, n = 0; do { a = hasard(l); b = hasard(l); c = a === b ? [] : X.chemin(a, b); } while ((c.length < 5 || c.length > 10) && ++n < 200); partir(a, b); }
   function menu(o) {
     var z = $('#menu'); z.hidden = !o; $('#voyager').setAttribute('aria-expanded', String(!!o)); if (!o) { cadrer(); return; } choisi = null; trajet = null; $('#fiche').hidden = true; but.dist = distance(); devise(); z.textContent = ''; z.appendChild(el('h1', 'Où va-t-on ?')); z.appendChild(el('p', 'Tout ce que les humains ont appris est relié. Choisis un voyage, et avance d’étoile en étoile.')); var l = el('div', null, 'liste');
+    parler('Où va-t-on ? Choisis un voyage, et avance d’étoile en étoile. Le bouton jaune : voyage surprise. Les autres : ' + G.voyages.map(function (v) { return v[0]; }).join('. ') + '.');
     l.appendChild(bouton('Voyage surprise', 'or', surprise)); G.voyages.forEach(function (v) { l.appendChild(bouton(v[0], '', function () { partir(v[1], v[2]); })); }); z.appendChild(l); cadrer();
   }
   function devise(x) {
-    var z = $('#devise'); z.textContent = ''; if (x) { z.textContent = x; z.classList.add('vue'); return; }
+    var z = $('#devise'); z.textContent = ''; if (x) { z.textContent = x; z.classList.add('vue'); parler(x); return; }
     if (vue === 'geants' && !choisi && $('#menu').hidden) { z.appendChild(document.createTextNode('« Si j’ai vu plus loin, c’est en montant sur les épaules de géants. »')); z.appendChild(el('small', 'Isaac Newton, dans une lettre à Robert Hooke. L’image vient d’un maître du Moyen Âge, Bernard de Chartres.')); z.classList.add('vue'); setTimeout(function () { if (vue === 'geants' && !relie) z.classList.remove('vue'); }, 9000); } else z.classList.remove('vue');
   }
-  function changer(v, seul) { vue = v; melangeBut = v === 'geants' ? 1 : 0; document.querySelectorAll('[data-vue]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.vue === v)); }); if (seul) return; choisi = null; libre = false; trajet = null; relie = null; $('#fiche').hidden = true; $('#menu').hidden = true; $('#voyager').setAttribute('aria-expanded', 'false'); but.dist = distance(); but.vise = v === 'geants' ? [0, BAS + 120, 0] : [0, 0, 0]; if (v === 'geants') { oeil.b = 0.06; monte = CALME ? 0 : performance.now() + 1500; if (CALME) but.vise = [0, P2.moi[1] - 150, 0]; } else monte = 0; cadrer(); devise(); sale = 1; }
+  function changer(v, seul) { vue = v; melangeBut = v === 'geants' ? 1 : 0; document.querySelectorAll('[data-vue]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.vue === v)); }); if (seul) return; choisi = null; libre = false; trajet = null; relie = null; $('#fiche').hidden = true; $('#menu').hidden = true; $('#voyager').setAttribute('aria-expanded', 'false'); but.dist = distance(); but.vise = v === 'geants' ? [0, BAS + 120, 0] : [0, 0, 0]; if (v === 'geants') { oeil.b = 0.06; monte = CALME ? 0 : performance.now() + 1500; if (CALME) but.vise = [0, P2.moi[1] - 150, 0]; } else monte = 0; cadrer(); devise(); sale = 1; parler(v === 'geants' ? 'Les géants. « Si j’ai vu plus loin, c’est en montant sur les épaules de géants », écrivait Isaac Newton. Touche un visage.' : ACCUEIL); }
   // dans la tour, on part du plus ancien et on monte, porté par chacun, jusqu'à soi
   var monte = 0; setInterval(function () { if (!monte || vue !== 'geants' || choisi || doigts.length || performance.now() < monte) return; var h = P2.moi[1] - 120; if (but.vise[1] < h) but.vise[1] = Math.min(h, but.vise[1] + 9); else monte = 0; }, 40);
 
