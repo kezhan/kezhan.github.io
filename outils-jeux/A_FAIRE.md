@@ -10,8 +10,6 @@ Le sommaire seulement : une ligne par ticket, dans l’ordre. Plusieurs sessions
 Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’abord dans `tickets/DEMANDES.md`, puis la traiter. Règles, dont « Travailler à plusieurs » : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
 ## D’urgence (demandé le 26 décembre)
-- [E6](tickets/E6.md) Le moteur, une carte qui évolue : vapeur, essence, diesel, électrique (demandé le 27 décembre)
-- [C4](tickets/C4.md) Des messages pour les parents, à relire par l’auteur (demandé le 27 décembre)
 - [R1](tickets/R1.md) Ranger tous les jeux : une seule carte, sans mélange
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
 - [T1](tickets/T1.md) Le temps : d'autres étapes du monde entier, et ce que l'enfant sait déjà faire

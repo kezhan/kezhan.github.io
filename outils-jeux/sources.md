@@ -867,3 +867,10 @@ Lu par extraits de recherche : ces sites ne s'ouvrent pas d'ici. À faire relire
 
 - Les mots italiens du tempo n'ont pas les mêmes chiffres d'un livre à l'autre : le carnet dit « lent, comme un promeneur » plutôt que « adagio ». Ces images, les notes de départ de chaque instrument, les conseils et la règle de l'escargot (deux fois sans faute, puis 6 % plus vite ; difficile, 15 % plus lent) sont des choix à nous.
 - La hauteur d'un son est mesurée par la méthode YIN (de Cheveigné et Kawahara, 2002), déjà employée par `partitions/oreille.js`. Dessins et sons faits par le jeu.
+
+| Newcomen 1712 ; brevet de Watt 1769 ; fardier de Cugnot essayé en 1769, exemplaire conservé aux Arts et Métiers | confirmé | [Universalis](https://www.universalis.fr/encyclopedie/fardier-de-cugnot/), [Larousse](https://www.larousse.fr/encyclopedie/personnage/Watt/138931) |
+| Lenoir 1860 ; Beau de Rochas 1861-1862 ; Otto 1876 ; brevet de Benz, 29 janvier 1886 | confirmé | [EBSCO](https://www.ebsco.com/research-starters/history/ottos-practical-internal-combustion-engine), [Universalis](https://www.universalis.fr/encyclopedie/automobile-histoire/2-le-succes-du-moteur-a-explosion/) |
+| Diesel, essai du 17 février 1897 : rendement de 26 %, contre environ 10 % pour la vapeur | confirmé | [DieselNet](https://dieselnet.com/tech/diesel_history.php) |
+| Faraday, 3 septembre 1821 ; La Jamais Contente, électrique, dépasse 100 km/h le 29 avril 1899 | confirmé | [IEEE Spectrum](https://spectrum.ieee.org/200-years-ago-faraday-invented-the-electric-motor), [Wikipedia](https://en.wikipedia.org/wiki/La_Jamais_Contente) |
+| Énergie du carburant aux roues : 12 à 30 % à l’essence ; électrique 87 à 91 %, avec le freinage qui recharge | confirmé | [fueleconomy.gov](https://www.fueleconomy.gov/feg/atv.shtml) |
+| Air serré 16 fois : 615 °C. Calcul sans perte, T × 16^0,4 depuis 20 °C ; les vrais moteurs perdent un peu de chaleur | calculé | |

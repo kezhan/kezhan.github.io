@@ -1,11 +1,12 @@
 // La page des objets : une lignée, son objet en volume que l'on essaie, trois demandes et une question, puis il évolue.
 // Tous les objets s'essaient tout de suite ; la carte de l'objet se gagne en s'en servant. Gardé dans l'album : objets = { <id>: combien de fois réussi }.
-import { etabli } from './objets/scene.js?v=3';
-import calculer from './objets/calculer.js?v=3';
-import peser from './objets/peser.js?v=3';
-import temps from './objets/temps.js?v=3';
-import algebre from './objets/algebre.js?v=3';
-const FAB = { ...calculer, ...peser, ...temps, ...algebre }, A = window.Album, L = window.OBJETS, T = A.echappe, zone = A.un('.obj'), TOUS = L.flatMap(l => l.etapes.map((e, i) => ({ ...e, ligne: l, i })));
+import { etabli } from './objets/scene.js?v=4';
+import calculer from './objets/calculer.js?v=4';
+import peser from './objets/peser.js?v=4';
+import temps from './objets/temps.js?v=4';
+import algebre from './objets/algebre.js?v=4';
+import moteur from './objets/moteur.js?v=4';
+const FAB = { ...calculer, ...peser, ...temps, ...algebre, ...moteur }, A = window.Album, L = window.OBJETS, T = A.echappe, zone = A.un('.obj'), TOUS = L.flatMap(l => l.etapes.map((e, i) => ({ ...e, ligne: l, i })));
 let S = null, pret = false, tour = 0;
 const fois = id => { const o = A.lire().objets; return o && typeof o === 'object' && o[id] > 0 ? Math.floor(o[id]) : 0; };
 const niveau = id => (A.age() === '4' ? 0 : 1) + fois(id);
@@ -18,7 +19,7 @@ const carte = (e, cachee) => '<article class="carte s-objet t2' + (cachee ? ' ca
 const fermer = () => { tour++; if (S) { S.fermer(); S = null; } A.taire(); };
 function accueil() {
   fermer(); zone.className = 'obj collection';
-  zone.innerHTML = L.map(l => '<section><h2>' + T(l.nom) + '</h2><div class="lignee">' + TOUS.filter(e => e.ligne === l).map(e => '<button type="button" data-id="' + e.id + '" aria-label="' + T(e.nom) + '">' + carte(e, !fois(e.id)) + '</button>').join('') + '</div></section>').join('');
+  zone.innerHTML = L.map(l => '<section><h2>' + T(l.nom) + '</h2>' + (l.note ? '<p class="note">' + T(l.note) + '</p>' : '') + '<div class="lignee">' + TOUS.filter(e => e.ligne === l).map(e => '<button type="button" data-id="' + e.id + '" aria-label="' + T(e.nom) + '">' + carte(e, !fois(e.id)) + '</button>').join('') + '</div></section>').join('');
   A.tous('.lignee button', zone).forEach(b => { b.onclick = () => aller(b.dataset.id); });
   A.ecran('Les objets. Touche une carte pour essayer l’objet.');
 }
@@ -29,8 +30,8 @@ function essayer(e, vient) {
   const moi = ++tour, f = FAB[e.id], suite = e.ligne.etapes, prochain = TOUS.find(x => x.ligne === e.ligne && x.i === e.i + 1), t = niveau(e.id), defis = f.defis(t).concat({ q: e.q, fin: 1 }), deja = fois(e.id) > 0; let n = 0, o = null;
   A.taire(); if (!vient) fermer(), tour = moi;
   const garder = vient ? A.un('.scene3d', zone) : null; zone.className = 'obj atelier';
-  zone.innerHTML = '<nav class="file-obj" aria-label="' + T(e.ligne.nom) + '"><button type="button" class="petit revenir" aria-label="Tous les objets">‹</button>' + suite.map(x => '<button type="button" data-id="' + x.id + '" class="' + (fois(x.id) ? '' : 'ombre') + '"' + (x.id === e.id ? ' aria-current="step"' : '') + ' aria-label="' + T(x.nom) + '"><img src="' + image(x.id) + '" alt=""></button>').join('<i aria-hidden="true">›</i>') + '</nav>' +
-    '<div class="scene3d"></div><div class="panneau"><h2>' + T(e.nom) + '</h2><p class="quand">' + T(e.quand) + '</p><div class="demande" aria-live="polite"></div><p class="mieux">' + T(e.apporte) + '</p><details><summary>Son histoire</summary><p>' + T(e.garde) + '</p><p>' + T(e.fait) + '</p><a href="' + T(e.source) + '" target="_blank" rel="noopener">Source</a>' + (e.plus ? '<a href="' + T(e.plus[1]) + '">' + T(e.plus[0]) + '</a>' : '') + '</details></div>';
+  zone.innerHTML = '<nav class="file-obj" aria-label="' + T(e.ligne.nom) + '"><button type="button" class="petit revenir" aria-label="Tous les objets">‹</button>' + suite.map((x, i) => (i ? x.branche ? '<b class="ou">ou</b>' : '<i aria-hidden="true">›</i>' : '') + '<button type="button" data-id="' + x.id + '" class="' + (fois(x.id) ? '' : 'ombre') + '"' + (x.id === e.id ? ' aria-current="step"' : '') + ' aria-label="' + T(x.nom) + '"><img src="' + image(x.id) + '" alt=""></button>').join('') + '</nav>' +
+    '<div class="scene3d"></div><div class="panneau"><h2>' + T(e.nom) + '</h2><p class="quand">' + T(e.quand) + '</p><div class="demande" aria-live="polite"></div><p class="mieux">' + T(e.apporte) + '</p><details><summary>Son histoire</summary><p>' + T(e.garde) + '</p><p>' + T(e.fait) + '</p>' + (e.loin ? '<p><b>Plus loin.</b> ' + T(e.loin) + '</p>' : '') + '<a href="' + T(e.source) + '" target="_blank" rel="noopener">Source</a>' + (e.plus ? '<a href="' + T(e.plus[1]) + '">' + T(e.plus[0]) + '</a>' : '') + '</details></div>';
   if (garder) A.un('.scene3d', zone).replaceWith(garder);
   A.un('.revenir', zone).onclick = () => aller(''); A.tous('.file-obj [data-id]', zone).forEach(b => { b.onclick = () => { if (b.dataset.id !== e.id) aller(b.dataset.id); }; });
   const cadre = A.un('.scene3d', zone), dem = A.un('.demande', zone);
@@ -55,10 +56,10 @@ function essayer(e, vient) {
     const a = A.lire(); if (!a.objets || typeof a.objets !== 'object' || Array.isArray(a.objets)) a.objets = {}; a.objets[e.id] = fois(e.id) + 1; A.ecrire(a);
     Joueurs.points(deja ? 3 : 10); document.dispatchEvent(new Event('points'));
     const b = A.un('.file-obj [data-id="' + e.id + '"]', zone); b.classList.remove('ombre'); A.son(true);
-    dem.innerHTML = '<div class="gain">' + (deja ? '' : carte(e)) + '<div><p class="dire">' + (deja ? 'Bravo ! La prochaine fois sera plus difficile.' : 'Tu gagnes la carte « ' + T(e.nom) + ' » !') + '</p><div class="actions">' + (prochain ? '<button type="button" class="gros or suivre">Faire évoluer</button>' : '<button type="button" class="gros or fin">Ma collection</button>') + '<button type="button" class="petit encore">Encore, plus dur</button></div></div></div>';
+    dem.innerHTML = '<div class="gain">' + (deja ? '' : carte(e)) + '<div><p class="dire">' + (deja ? 'Bravo ! La prochaine fois sera plus difficile.' : 'Tu gagnes la carte « ' + T(e.nom) + ' » !') + '</p><div class="actions">' + (prochain ? '<button type="button" class="gros or suivre">' + (prochain.branche ? 'L’autre branche' : 'Faire évoluer') + '</button>' : '<button type="button" class="gros or fin">Ma collection</button>') + '<button type="button" class="petit encore">Encore, plus dur</button></div></div></div>';
     if (prochain) A.un('.suivre', dem).onclick = async () => { const x = f2(prochain); if (!x) { aller(prochain.id); return; } dem.innerHTML = ''; await S.evoluer(x, FAB[prochain.id].vue); if (vivant()) { history.pushState(null, '', '#' + prochain.id); essayer(prochain, true); } };
     else A.un('.fin', dem).onclick = () => aller(''); A.un('.encore', dem).onclick = () => { fermer(); essayer(e); };
-    A.ecran(prochain ? 'Bravo ! Touche le grand bouton jaune : il va évoluer.' : 'Bravo ! Tu as la carte.');
+    A.ecran(prochain ? 'Bravo ! Touche le grand bouton jaune : ' + (prochain.branche ? 'voici une autre idée.' : 'il va évoluer.') : 'Bravo ! Tu as la carte.');
   }
   const f2 = x => { try { return S && FAB[x.id](S, niveau(x.id)); } catch (y) { return null; } };
   if (o) S.poser(o, f.vue); window.Etabli = { S, o, f, defis, get n() { return n; } }; montrer();
