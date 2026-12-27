@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 109 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 110 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -88,6 +88,7 @@
 - `jeu-ludotheque` (Formes et espace) Respecter des règles, attendre son tour, prévoir.
 - `jeu-codes` (Nombres et calcul) Trouver la règle d’une suite, coder et décoder.
 - `jeu-echecs` (Formes et espace) Prévoir ses coups et se repérer sur un quadrillage.
+- `jeu-philo` (Vivre et grandir) De grandes questions, des arguments, plusieurs voix. Au-delà du programme.
 
 ## Langues
 
@@ -155,6 +156,7 @@
 - **relier** `jeu-langues`, `jeu-anglais`, `jeu-allemand`, `jeu-espagnol`, `jeu-chinois`, `ile-aux-mots` : L’école des langues est le cours, suivi dans l’ordre ; l’Île aux Mots, la cour de récréation pour réviser ; les jeux par langue, le voyage. Chacun mène à un autre.
 - **garder** `jeu-lecture`, `jeu-moulin`, `jeu-orthographe`, `jeu-grammaire` : Lire les syllabes, entendre les sons, écrire les mots, construire la phrase : quatre étapes qui se suivent.
 - **garder** `jeu-calcul`, `jeu-3d-sentier`, `jeu-train`, `jeu-tables`, `jeu-algebre` : Astuces de calcul, entraînement au bon niveau, sens de la multiplication, tables par cœur, et le nombre inconnu sur la balance.
+- **relier** `jeu-philo`, `jeu-enquetes`, `jeu-emotions`, `jeu-mythes` : Le carrefour pose des questions sans réponse unique et fait entendre plusieurs penseurs ; le bureau des enquêtes apprend à prouver, les émotions à nommer ce que l’on ressent, les mythes à lire un récit. Le carrefour mène aux trois.
 - **relier** `jeu-logique`, `jeu-enquetes`, `jeu-codes` : Le jardin entraîne à déduire sur des grilles, l’agence à coder ; le bureau des enquêtes explique le raisonnement lui-même : et, ou, si… alors, contre-exemple, preuve, mauvais argument. Il mène aux deux autres.
 - **relier** `jeu-pomme`, `jeu-3d-fusee`, `jeu-planetes`, `jeu-son` : Le labo de la pomme suit une seule question, d’Aristote à l’atome, et renvoie vers chacun pour aller plus loin : piloter, visiter, écouter.
 - **relier** `jeu-terre`, `jeu-3d-volcan`, `jeu-3d-globe`, `jeu-meteo`, `jeu-gardiens` : Le labo de la Terre calcule le temps long, les séismes et le climat ; l’île volcan se visite, le globe se tourne, la météo se lit au thermomètre, les gardiens agissent. Le labo mène aux quatre.

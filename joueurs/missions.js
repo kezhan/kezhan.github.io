@@ -2,7 +2,8 @@
  * L'enfant demande (« Je l'ai fait », « Je voudrais ça ») ; rien ne bouge au livre de comptes avant qu'un parent ait dit oui dans l'espace des parents.
  * Gardé dans joueurs-missions-ID : { attente: [{ i mission, t date }], nouvelles: [{ i, n nom, p points, oui }], fois: { mission: combien },
  *   essais: { 'ecole/ligne': { n nom, c consigne, r ce que l'enfant a constaté : 1 deviné, 2 presque, 3 surprise } } (les essais en vrai du cahier de l'école, jeu-programme),
- *   reglages: { mission: { c: 0 cachée ou 1 montrée, p: points } }, perso: [{ i, n nom, f famille, p points }], voeux: [articles et vœux que l'enfant garde en vue] }.
+ *   dernier: { mission: [quand elle a été faite, la fois d'avant] },
+ *   reglages: { mission: { c: 0 cachée ou 1 montrée, p: points, r: elle revient tous les r jours (0 : jamais) } }, perso: [{ i, n nom, f famille, p points }], voeux: [articles et vœux que l'enfant garde en vue] }.
  * Un vœu formé par l'enfant est un article à lui dans perso : { i, n, f: 'boutique', g: 'avoir' ou 'faire', d dessin, p: points, 0 tant qu'un parent n'a pas dit combien, jour: 'AAAA-MM-JJ' si le vœu est pour un jour précis (Noël…), o: 'noel' ou 'anniversaire', fait: date où il a été exaucé }.
  * Au livre (joueurs.js) : une mission faite est une ligne « plus » avec v: mission ; un achat est une ligne « moins » avec u: 'achat' et v: article. */
 (function () {
@@ -80,10 +81,14 @@
     ['grandcadeau', 'boutique', 'Un grand cadeau', 1000, 'cadeau', 'Il faut du temps : c’est ça, économiser.']
   ].map(function (x) { return { i: x[0], f: x[1], n: x[2], p: x[3], d: x[4], c: x[5], a: x[6] || 0 }; });
 
+  // les tâches qui reviennent d'elles-mêmes, tant qu'un parent n'a pas choisi autre chose : tous les combien de jours
+  var RYTHMES = [[0, 'Quand on veut'], [1, 'Chaque jour'], [2, 'Tous les 2 jours'], [3, 'Tous les 3 jours'], [7, 'Chaque semaine'], [14, 'Toutes les 2 semaines'], [30, 'Chaque mois']], DEFAUT = { lit: 1, jouets: 2, ranger: 7, bureau: 7 }, RENDEZVOUS = 3;
+  function rythme(r, i) { return RYTHMES.some(function (x) { return x[0] === r; }) ? r : DEFAUT[i] || 0; }
+  function minuit(t) { var d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
   function borne(p, d) { p = Math.round(+p); return p >= 1 && p <= 1000 ? p : d; }
   function etat(id) {
     var o = J.lire(CLE + id, {}), objet = function (x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }, tab = function (x) { return (Array.isArray(x) ? x : []).filter(function (y) { return y && typeof y.i === 'string'; }); };
-    return { attente: tab(o.attente), nouvelles: tab(o.nouvelles), fois: objet(o.fois), reglages: objet(o.reglages), essais: objet(o.essais), perso: tab(o.perso).filter(function (x) { return typeof x.n === 'string'; }), voeux: (Array.isArray(o.voeux) ? o.voeux : []).concat(o.but || []).filter(function (x, i, t) { return typeof x === 'string' && t.indexOf(x) === i; }) };
+    return { attente: tab(o.attente), nouvelles: tab(o.nouvelles), fois: objet(o.fois), reglages: objet(o.reglages), dernier: objet(o.dernier), essais: objet(o.essais), perso: tab(o.perso).filter(function (x) { return typeof x.n === 'string'; }), voeux: (Array.isArray(o.voeux) ? o.voeux : []).concat(o.but || []).filter(function (x, i, t) { return typeof x === 'string' && t.indexOf(x) === i; }) };
   }
   function garder(id, e) { return J.un(id) ? J.ecrire(CLE + id, e) : false; }
   // toutes les missions de l'enfant, avec les réglages des parents
@@ -91,8 +96,14 @@
     var e = etat(id), j = J.un(id), age = j ? +j.age : 0;
     return L.concat(e.perso.map(function (x) { var v = x.g === 'avoir' || x.g === 'faire'; return { i: x.i, f: x.f, n: x.n, p: borne(x.p, v ? 0 : 10), d: v && SYMBOLES.indexOf(x.d) >= 0 ? x.d : x.f === 'boutique' ? 'cadeau' : 'etoile', c: '', a: 0, perso: true, g: v ? x.g : '', exauce: v && +x.fait || 0, jour: v && dodos(x.jour) !== null ? x.jour : '', o: v && (x.o === 'noel' || x.o === 'anniversaire') ? x.o : '' }; })).concat(Object.keys(e.essais).filter(function (i) { return ESSAI.test(i) && e.essais[i] && typeof e.essais[i].n === 'string'; }).map(function (i) { var x = e.essais[i]; return { i: i, f: 'ecole', n: x.n, p: +e.fois[i] > 0 ? 5 : 10, d: 'crayons', c: String(x.c || ''), a: 0, r: +x.r || 0 }; })).map(function (m) {
       var r = e.reglages[m.i] || {}, o = {}; Object.keys(m).forEach(function (k) { o[k] = m[k]; });
-      o.p = borne(r.p, m.p); o.montree = r.c === 0 ? false : r.c === 1 ? true : age >= m.a; o.cachee = r.c === 0; o.fois = Math.max(0, +e.fois[m.i] || 0); o.attend = e.attente.some(function (x) { return x.i === m.i; }); o.voeu = e.voeux.indexOf(m.i) >= 0 && !m.exauce; return o;
+      o.p = borne(r.p, m.p); o.montree = r.c === 0 ? false : r.c === 1 ? true : age >= m.a; o.cachee = r.c === 0; o.fois = Math.max(0, +e.fois[m.i] || 0); o.tous = m.f === 'boutique' || m.f === 'ecole' ? 0 : rythme(r.r, m.i); o.dernier = Array.isArray(e.dernier[m.i]) ? +e.dernier[m.i][0] || 0 : 0; o.attend = e.attente.some(function (x) { return x.i === m.i; }); o.voeu = e.voeux.indexOf(m.i) >= 0 && !m.exauce; return o;
     });
+  }
+  // les rendez-vous : dans combien de jours chaque tâche revient (0 ou moins : c'est le moment). Un oubli ne coûte rien, elle attend
+  function retour(m) { return m.dernier ? m.tous - Math.round((minuit(Date.now()) - minuit(m.dernier)) / 864e5) : 0; }
+  function rendezvous(id) {
+    var l = toutes(id).filter(function (m) { return m.tous && m.montree && !m.g; }); l.forEach(function (m, n) { m.dans = retour(m); m.rang = n; }); l.sort(function (a, b) { return a.dans / a.tous - b.dans / b.tous || b.tous - a.tous || a.rang - b.rang; });
+    return { ici: l.filter(function (m) { return m.dans <= 0; }).slice(0, RENDEZVOUS), apres: l.filter(function (m) { return m.dans > 0; }).sort(function (a, b) { return a.dans - b.dans; }) };
   }
   function une(id, i) { return toutes(id).filter(function (m) { return m.i === i; })[0] || null; }
   function liste(id, f) { return toutes(id).filter(function (m) { return m.f === f && m.montree && !m.g; }); }      // les vœux de l'enfant ont leur page, pas la boutique
@@ -114,12 +125,12 @@
   function valider(id, i, points) {
     var m = une(id, i); if (!m || m.exauce || !m.p) return null; var p = borne(points, m.p), achat = m.f === 'boutique'; if (achat && J.compte(id).solde < p) return null;
     var x = achat ? J.mouvement(id, -p, 'moins', 'Achat : ' + m.n, { u: 'achat', v: i }) : J.mouvement(id, p, 'plus', m.n, { v: i }); if (!x) return null;
-    var e = etat(id); sortir(e, i); e.fois[i] = (+e.fois[i] || 0) + 1; e.nouvelles.push({ i: i, n: m.n, p: x.p, oui: 1 }); e.nouvelles = e.nouvelles.slice(-20); if (achat) { e.voeux = e.voeux.filter(function (y) { return y !== i; }); e.perso.forEach(function (y) { if (y.i === i && y.g) y.fait = Date.now(); }); } garder(id, e); return x;
+    var e = etat(id), fait = e.attente.filter(function (y) { return y.i === i; })[0], av = e.dernier[i]; sortir(e, i); if (!achat) e.dernier[i] = [fait && fait.t <= Date.now() ? fait.t : Date.now(), Array.isArray(av) ? +av[0] || 0 : 0]; e.fois[i] = (+e.fois[i] || 0) + 1; e.nouvelles.push({ i: i, n: m.n, p: x.p, oui: 1 }); e.nouvelles = e.nouvelles.slice(-20); if (achat) { e.voeux = e.voeux.filter(function (y) { return y !== i; }); e.perso.forEach(function (y) { if (y.i === i && y.g) y.fait = Date.now(); }); } garder(id, e); return x;
   }
   function refuser(id, i) { var e = etat(id), m = une(id, i); if (!m || !m.attend) return false; sortir(e, i); e.nouvelles.push({ i: i, n: m.n, p: 0, oui: 0 }); e.nouvelles = e.nouvelles.slice(-20); return garder(id, e); }
-  function corriger(id, i) { var e = etat(id); if (!(e.fois[i] > 0)) return; e.fois[i]--; var k = e.nouvelles.map(function (x) { return x.oui ? x.i : ''; }).lastIndexOf(i); if (k >= 0) e.nouvelles.splice(k, 1); e.perso.forEach(function (y) { if (y.i === i && y.fait) { delete y.fait; e.voeux.push(i); } }); garder(id, e); }      // la ligne a été annulée au livre
+  function corriger(id, i) { var e = etat(id); if (!(e.fois[i] > 0)) return; e.fois[i]--; if (Array.isArray(e.dernier[i])) e.dernier[i] = [+e.dernier[i][1] || 0, 0]; var k = e.nouvelles.map(function (x) { return x.oui ? x.i : ''; }).lastIndexOf(i); if (k >= 0) e.nouvelles.splice(k, 1); e.perso.forEach(function (y) { if (y.i === i && y.fait) { delete y.fait; e.voeux.push(i); } }); garder(id, e); }      // la ligne a été annulée au livre
   function nouvelles(id) { var e = etat(id), l = e.nouvelles; if (l.length) { e.nouvelles = []; garder(id, e); } return l; }                  // lues une fois
-  function regler(id, i, o) { var e = etat(id), r = e.reglages[i] || (e.reglages[i] = {}); if (o.p !== undefined) r.p = borne(o.p, r.p); if (o.montree !== undefined) { r.c = o.montree ? 1 : 0; if (!o.montree) sortir(e, i); } return garder(id, e); }
+  function regler(id, i, o) { var e = etat(id), r = e.reglages[i] || (e.reglages[i] = {}); if (o.p !== undefined) r.p = borne(o.p, r.p); if (o.rythme !== undefined) r.r = rythme(Math.round(+o.rythme), ''); if (o.montree !== undefined) { r.c = o.montree ? 1 : 0; if (!o.montree) sortir(e, i); } return garder(id, e); }
   function ajouter(id, nom, f, p) {
     nom = String(nom || '').replace(/\s+/g, ' ').trim().slice(0, 50); var e = etat(id); if (!nom || e.perso.length >= 40 || f !== 'boutique' && !FAMILLES.some(function (x) { return x[0] === f; })) return null;
     var i = 'p' + Date.now().toString(36), k = 0; while (e.perso.some(function (x) { return x.i === i; })) i = 'p' + Date.now().toString(36) + (++k); e.perso.push({ i: i, n: nom, f: f, p: borne(p, 10) }); return garder(id, e) ? i : null;
@@ -183,6 +194,6 @@
   function dessin(d) { return PLUS[d] ? '<svg viewBox="0 0 100 100" aria-hidden="true" stroke="#3a2e39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + PLUS[d] + '</svg>' : window.Dessins && window.Dessins.G[d] ? window.Dessins.un(d) : dessin('etoile'); }
   // les missions que l'écran peut accompagner pas à pas (jeu-maison/vrai.js : même identifiant)
   var GUIDE = ['dents', 'lit', 'ranger', 'table', 'debarrasser', 'vaisselle', 'plier', 'etendre', 'habits', 'cartable', 'plantes', 'balai'];
-  window.Missions = { GUIDE: GUIDE, FAMILLES: FAMILLES, LISTE: L, PLUS: PLUS, ETOILES: ETOILES, toutes: toutes, une: une, liste: liste, attente: attente, libre: libre, demander: demander, essayer: essayer, retirer: retirer, valider: valider, refuser: refuser, corriger: corriger, nouvelles: nouvelles,
+  window.Missions = { GUIDE: GUIDE, FAMILLES: FAMILLES, LISTE: L, PLUS: PLUS, ETOILES: ETOILES, RYTHMES: RYTHMES, rendezvous: rendezvous, toutes: toutes, une: une, liste: liste, attente: attente, libre: libre, demander: demander, essayer: essayer, retirer: retirer, valider: valider, refuser: refuser, corriger: corriger, nouvelles: nouvelles,
     regler: regler, ajouter: ajouter, oter: oter, viser: viser, voeu: voeu, voeux: voeux, calendrier: calendrier, exauces: exauces, sansPrix: sansPrix, fixer: fixer, impossible: impossible, VOEUX: VOEUX, SYMBOLES: SYMBOLES, dodos: dodos, noel: noel, demain: demain, VOEUX_MAX: VOEUX_MAX, etoiles: etoiles, mur: mur, bilan: bilan, dessin: dessin };
 })();

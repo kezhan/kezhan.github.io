@@ -11,11 +11,11 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Une carte qui évolue en algèbre : groupe, puis groupe commutatif, puis anneau (on ajoute la multiplication), puis corps (on peut aussi diviser, sauf par zéro) ; prolonger la carte du groupe de cartes/evolutions.js, sans la doubler | Fait le 27/12 : [E5](E5.md), [K8](FAIT.md) |
 | Quand le héros va vers le haut, la créature qui le suit reste de profil : la voir de dos, avec ses pattes qui marchent | Fait le 27/12 en 3D ([D5](D5.md)) |
 | Bâtiments encore plus grands, cartes (lieux où l'on marche) un peu plus grandes | Fait le 27/12 : le village, le Dojo (un jardin devant), Albion (une ville de port devant) ; puis Germania, le Duché, le Jardin et l'Observatoire : [D6](D6.md) |
-| Une collection de cartes d'objets (boulier, balance…) qui évoluent vers un but : boulier, puis calculatrice… | Fait pour quatre buts : s’éclairer, calculer, peser, mesurer le temps (19 objets à essayer). La suite est dans [E5](E5.md) |
+| Une collection de cartes d'objets (boulier, balance…) qui évoluent vers un but : boulier, puis calculatrice… | Fait pour cinq buts : voir loin, s’éclairer, calculer, peser, mesurer le temps (24 objets à essayer). La suite est dans [E5](E5.md) |
 | Entrer tout de suite, poser les questions tout de suite, jamais « fais d'abord… » | Fait le 27/12 dans les maisons d'Académia |
 | Les animaux glissent en marchant | Fait le 27/12 en 3D, puis en 2D : une vraie marche de profil, de face et de dos, pour les compagnons et les Ombres |
 | Expliquer vite le groupe, l'anneau (on ajoute la multiplication) et d'où vient le mot « anneau » | Fait le 27/12 : [E5](E5.md), [K8](FAIT.md) |
-| Académia en volume, des parcours dans chaque bâtiment | Les six bâtiments sont faits ; le dehors reste : [D6](D6.md) |
+| Académia en volume, des parcours dans chaque bâtiment | Les six bâtiments et le dehors sont faits, une épreuve de poids et un monte-charge devant le Dojo ; d'autres épreuves restent : [D6](D6.md) |
 | Personnages et animations bien plus beaux, style pour enfants, modèles libres existants ; une 2D plus soignée | Commencé : [D5](D5.md) |
 | Dire dans les jeux quelle carte approche ou se gagne | Fait le 27/12 : tous les jeux donnent des cartes ([E4](E4.md)) |
 | Cartes très fines ; images par Gemini plus tard | Commencé : [E4](E4.md) |
@@ -46,3 +46,5 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Des messages pour convaincre les parents (LinkedIn) : apprendre avec des cartes qui évoluent, comme dans les jeux qu’ils aiment (27 décembre) | Brouillons remis à l’auteur : [FAIT](FAIT.md) |
 | Les enfants posent et notent leurs questions, les parents proposent des améliorations ; plus tard, les parents abonnés au vrai jeu les envoient, et le jeu évolue avec elles (27 décembre) | Première partie faite : [FAIT](FAIT.md) ; l’envoi par les parents abonnés attend l’application : [X4](X4.md) |
 | Un théâtre des mythes : jouer un récit par peuple, son sens, les mots qu’il nous a laissés, une question sans bonne réponse (27 décembre) | Fait : `jeu-mythes`, ticket [H7](FAIT.md) |
+| Des expériences à faire en vrai, surtout de physique et un peu de chimie : des recettes, l’enfant fait, gagne des points et note ce qu’il observe (27 décembre) | En cours : [A10](A10.md) |
+| Des tâches qui reviennent régulièrement, comme ranger sa chambre (27 décembre) | Fait : [FAIT](FAIT.md) |

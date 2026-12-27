@@ -10,9 +10,10 @@ Le sommaire seulement : une ligne par ticket, dans l’ordre. Plusieurs sessions
 Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’abord dans `tickets/DEMANDES.md`, puis la traiter. Règles, dont « Travailler à plusieurs » : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
 ## D’urgence (demandé le 26 décembre)
+- [A10](tickets/A10.md) Le labo à la maison : des expériences à faire en vrai
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
-- [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments sont faits ; le dehors reste)
 - [E5](tickets/E5.md) Les cartes d’objets qui évoluent vers un but : boulier, calculatrice, ordinateur (juste après les lieux plus grands de D6)
+- [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments, le dehors et une première épreuve de poids sont faits ; reste une épreuve d’un autre genre dans les cinq autres bâtiments)
 
 ## Les activités de la vraie vie
 - [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (demandé le 26 décembre, prioritaire)
@@ -21,7 +22,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H1](tickets/H1.md) Une citation pour réfléchir
 
 ## Les grands schémas : du plus simple au plus savant, une matière à la fois
-- [K14](tickets/K14.md) Grand schéma : philosophie
 - [K16](tickets/K16.md) Grands schémas : musique et arts
 
 ## L’école : le programme officiel
@@ -74,6 +74,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [H13](tickets/H13.md) Les petites histoires derrière les mots et les choses de tous les jours
 - [P11](tickets/P11.md) Cahier : français du CE1, puis du CE2 (le CP est fait, ticket P8 ; mêmes gestes, exos-fr.js et mots-fr.js)
 - [Q4](tickets/Q4.md) Les deux sites d'anglais : tout se dit, et se réécoute
 - [M3](tickets/M3.md) Le kiosque des instruments : les cordes

@@ -7,10 +7,10 @@
 <title>Mes points : gagner, dépenser, compter</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="missions.css">
+<link rel="stylesheet" href="missions.css?v=2">
 <script src="joueurs.js"></script>
 <script src="../jeu-maison/dessins.js"></script>
-<script src="missions.js?v=2"></script>
+<script src="missions.js?v=3"></script>
 </head>
 <body class="missions">
 <main>
@@ -20,6 +20,7 @@
   <nav class="voies" aria-label="Mes points"><button type="button" data-vue="gagner">Gagner</button><button type="button" data-vue="voeux">Mes vœux</button><button type="button" data-vue="depenser">Dépenser</button><button type="button" data-vue="comptes">Mes comptes</button></nav>
   <p class="bandeau" id="attente" hidden></p>
   <section id="gagner">
+    <div class="rendezvous carte" id="rendezvous" hidden></div>
     <div class="familles" id="familles" role="group" aria-label="Les missions en vrai"></div>
     <div class="mur carte" id="mur" hidden></div>
     <div class="cartes" id="cartes"></div>
@@ -53,6 +54,6 @@
 </div>
 </main>
 <dialog id="fenetre" aria-labelledby="fNom"><div class="image" id="fImage"></div><h2 id="fNom"></h2><p id="fTexte"></p><div class="rang" id="fBoutons"></div></dialog>
-<script src="page-missions.js?v=2"></script>
+<script src="page-missions.js?v=3"></script>
 </body>
 </html>

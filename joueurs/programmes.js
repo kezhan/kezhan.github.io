@@ -170,7 +170,7 @@
       g('cartes', 'Se repérer sur un plan, une carte, un globe', 'jeu-tresor jeu-metro jeu-3d-globe jeu-france', { F: [CE2, 'cycle 2', 'fm', 'situer un lieu sur une carte ou un globe'] }),
       g('histoire', 'Le passé des hommes', 'jeu-histoire jeu-frise jeu-3d-egypte jeu-3d-chateau jeu-mythes'),
       g('pays', 'Les pays et leurs habitudes', 'jeu-tour-du-monde jeu-cuisine jeu-3d-safari jeu-olympiades jeu-karate jeu-sports'),
-      g('ensemble', 'Vivre ensemble', 'jeu-emotions jeu-route jeu-maison jeu-metiers jeu-pompiers'),
+      g('ensemble', 'Vivre ensemble', 'jeu-emotions jeu-philo jeu-route jeu-maison jeu-metiers jeu-pompiers'),
       g('arts', 'Dessiner et regarder des œuvres', 'jeu-dessin jeu-artistes jeu-musee jeu-studio') ] },
     { id: 'musique', nom: 'Musique', mesure: false, notions: [
       g('ecouter', 'Écouter la musique et en parler', 'jeu-orchestre jeu-melodies jeu-spectacle', { F: [12, 'cycle 3', 'fm', 'dire et défendre son avis sur une musique'] }),

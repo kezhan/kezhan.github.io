@@ -294,7 +294,10 @@ function cadrer(dt, neuf){
   if (S) { x = S.x + S.w / 2; z = S.y + S.h * .56; const t = Math.tan(c.fov * Math.PI / 360); d = Math.max((S.w + .6) / 2 / t / r, S.h * .86 / 2 / t) + S.h * .22; }
   else { x = h.x / U; z = (h.y - 7) / U; d = Math.max(15, Math.min(23, 15 * Math.max(1, .95 / r))) * M.zoom;
     if (M.scene.portes && !M.scene.ile && !G) { const p = devantMaison(x, z) * face; M.recul = M.recul === undefined || neuf ? p : lisser(M.recul, p, 2.2, dt); d *= 1.14 + .42 * M.recul; z -= 2.6 * M.recul; } }
-  if (G) { if (q) { x = q.x + q.w / 2; z = q.y + q.h / 2 + (r > 1 ? 3.6 : 4.4); } else if (G.cadre) { const c = G.cadre; x = Math.min(c.x[1], Math.max(c.x[0], x)); z = Math.min(c.z[1], Math.max(c.z[0], z)) - 2.2; d *= 1.95; } else { const w = Math.max(0, Math.min(1, (z - 30) / 3)) * 5; const l = Math.max(0, Math.min(1, (z - 23) / 2)) * (r > 1 ? 5 : 8); x = Math.min(26 + l, Math.max(18 - l, x));      /* in front of the house one walks further to the sides */ z = Math.min(HAUT - (w ? 2.6 : 4.6), Math.max(3.4, z)); dehors = w / 5; M.dehors = M.dehors === undefined || neuf ? dehors : lisser(M.dehors, dehors, 2.2, dt); d *= 1 + .55 * M.dehors; z -= M.dehors * (4.2 - Math.max(0, Math.min(3, z - HAUT + 7)) * (r > 1 ? 1 : .35)); } }
+  if (G) { if (q) { x = q.x + q.w / 2; z = q.y + q.h / 2 + (r > 1 ? 3.6 : 4.4); } else if (G.cadre) { const c = G.cadre; x = Math.min(c.x[1], Math.max(c.x[0], x)); z = Math.min(c.z[1], Math.max(c.z[0], z)) - 2.2; d *= 1.95; } else { const w = Math.max(0, Math.min(1, (z - 30) / 3)) * 5; const l = Math.max(0, Math.min(1, (z - 23) / 2)) * (r > 1 ? 5 : 8); x = Math.min(26 + l, Math.max(18 - l, x));      /* in front of the house one walks further to the sides */ z = Math.min(HAUT - (w ? 2.6 : 4.6), Math.max(3.4, z)); dehors = w / 5; M.dehors = M.dehors === undefined || neuf ? dehors : lisser(M.dehors, dehors, 2.2, dt); d *= 1 + .55 * M.dehors; z -= M.dehors * (4.2 - Math.max(0, Math.min(3, z - HAUT + 7)) * (r > 1 ? 1 : .35)); }
+    // in front of the weights: all of them in view, with the slab (js/jeu/epreuve_poids.js)
+    const e = !q && epreuveDe(M.scene.interieur), k = e && dansCases(e.pres, Math.floor(h.x / U), Math.floor((h.y - 7) / U)) ? 1 : 0; M.epreuve = M.epreuve === undefined || neuf ? k : lisser(M.epreuve, k, 3, dt);
+    if (M.epreuve > .001) { const t = Math.tan(c.fov * Math.PI / 360) * 2 * r; if (k) x = e.vue[0]; d += Math.max(0, 9.9 / t - d) * M.epreuve; } }
   if (G && M.s.fog) { M.s.fog.near = Math.max(30, d + 12); M.s.fog.far = Math.max(75, d + 60); }
   if (!G && !S && M.s.fog) { M.s.fog.near = Math.max(26, d + 9); M.s.fog.far = Math.max(62, d + 46); }      // the mist begins behind what he looks at
   const dlg = typeof dialogueOuvert === "function" && dialogueOuvert(), bas = S ? 0 : dlg ? 1.6 : .2;
@@ -319,7 +322,7 @@ function toucher(cx, cy){
   if (!M || ecranCourant !== "monde") return;
   rayon.setFromCamera(new THREE.Vector2(cx / innerWidth * 2 - 1, 1 - cy / innerHeight * 2), M.cam);
   const l = []; M.doubles.forEach(d => { if (d.g.visible && !(d instanceof Dessin && d.o.depth > 1000)) l.push(d.g); if (d.g2 && d.g2.visible) l.push(d.g2); });
-  const h = rayon.intersectObjects(l.concat(M.touchables), true).find(t => !(t.object.material.opacity < .2)), s = auSol(), tu = h && tuileDe(h.object);
+  const vus = rayon.intersectObjects(l.concat(M.touchables), true).filter(t => !(t.object.material.opacity < .2)), h = vus.find(t => t.object.userData.avant) || vus[0] /* avant : touché même derrière une créature assise devant */, s = auSol(), tu = h && tuileDe(h.object);
   let wx, wy;
   if (tu) { wx = (tu[0] + .5) * U; wy = (tu[1] + .5) * U; }
   else if (h && h.object.userData.o || h && h.object.userData.objets) {      // a thing standing: the same height on its drawing
