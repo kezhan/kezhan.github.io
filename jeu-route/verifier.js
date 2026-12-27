@@ -109,6 +109,17 @@ function tour(t, ou) {
 var vus = {}; verif(Gr.MISSIONS.length === 9 && uniques(Gr.MISSIONS.map(function (m) { return m.id; })), 'série difficile : neuf missions différentes');
 Gr.MISSIONS.forEach(function (m) { var ou = 'série difficile, « ' + m.titre + ' »'; texte(m.titre, ou); insec(m.bravo.replace(' !', '\u00a0!'), ou); insec(m.regle, ou); verif(!!D.IMG[m.img], ou + ' : image'); fois(1500, function () { var T = m.tours(); verif(T.length >= 4 && T.length <= 10, ou + ' : ' + T.length + ' tours'); T.forEach(function (t) { tour(t, ou); }); }); });
 
+/* par terre : chaque marque est dans une balade et une seule, a ses textes, trois réponses différentes, une explication par erreur, et un dessin propre */
+(function () {
+  var b = { window: {} }; vm.createContext(b); vm.runInContext(lire('sol.js'), b); var C = b.window.Sol, l = C.BALADES.reduce(function (r, x) { return r.concat(x.l); }, []);
+  verif(uniques(l) && l.length === Object.keys(C.M).length && l.every(function (i) { return C.M[i]; }), 'par terre : une marque manque dans les balades, ou y est deux fois');
+  verif(uniques(l.map(function (i) { return C.M[i].q; })) && uniques(l.map(function (i) { return C.M[i].n; })), 'par terre : deux marques disent la même chose');
+  C.BALADES.forEach(function (x, k) { x.l.forEach(function (i) { var m = C.M[i], d = C.morceau(i, 1); questions++;
+    verif(m.b === k, 'par terre : ' + i + ' est rangée dans une autre balade'); [m.n, m.s, m.m, m.q].forEach(function (s) { verif(typeof s === 'string' && s.length > 5 && !/ {2}|'/.test(s), 'par terre : texte à revoir, ' + i + ' : ' + s); });
+    verif(m.r.length === 3 && uniques([m.r[0], m.r[1][0], m.r[2][0]]) && m.r[1][1].length > 10 && m.r[2][1].length > 10, 'par terre : réponses de ' + i);
+    verif(m.z[0] >= 0 && m.z[1] >= 0 && m.z[0] + m.z[2] <= 600 && m.z[1] + m.z[3] <= C.H, 'par terre : zone de ' + i); verif(!/NaN|undefined|script/.test(d), 'par terre : dessin de ' + i);
+  }); });
+})();
 /* le carnet des panneaux : chaque panneau a son dessin, sa famille, ses textes ; aucun fichier en trop ; rien d'actif ni de distant dans les dessins */
 (function () {
   var b = { window: {} }; vm.createContext(b); vm.runInContext(lire('panneaux.js'), b); var C = b.window.Panneaux, vus = {};

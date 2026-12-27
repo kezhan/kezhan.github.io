@@ -4,7 +4,6 @@ Le sommaire seulement : une ligne par ticket, dans l’ordre. Prendre le premier
 Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. Une demande de l’auteur passe devant : l’écrire d’abord dans `tickets/DEMANDES.md`, puis la traiter. Règles : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
 ## D’urgence (demandé le 26 décembre)
-- [A8](tickets/A8.md) Les symboles peints sur la route
 - [O1](tickets/O1.md) Tout ouvert : plus aucune mission fermée par un cadenas
 - [R1](tickets/R1.md) Ranger tous les jeux : une seule carte, sans mélange
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Par terre, sur la route</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Les marques peintes sur la route : passage piéton, lignes, flèches, places, vélo, bus. La voiture avance, l’enfant dit ce que chaque marque veut dire.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="sol.css">
+</head>
+<body>
+<header>
+  <a id="retour" href="panneaux.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Panneaux</span></a>
+  <nav id="balades" aria-label="Les balades"></nav>
+  <button type="button" id="voir" aria-pressed="false">Toutes les marques</button>
+  <button type="button" id="dis" aria-label="Réécouter"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4zM8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg></button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h4l5-4v13l-5-4H4z"/><path class="ondes" d="M16 9q2 3 0 6M18.5 6.5q4 5.5 0 11"/><path class="croix" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+</header>
+<main>
+  <div id="balade">
+    <svg id="route" preserveAspectRatio="xMidYMid slice" role="img" aria-label="La route vue d’en haut"></svg>
+    <div id="panneau"></div>
+  </div>
+  <div id="carnet" hidden><h1>Les marques peintes sur la route</h1><div id="marques"></div></div>
+</main>
+<div id="fiche" role="dialog" aria-modal="true" aria-labelledby="f-nom" hidden>
+  <div class="feuille">
+    <button type="button" id="f-ferme" aria-label="Fermer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div id="f-image"></div>
+    <div class="mots">
+      <h2 id="f-nom"></h2>
+      <p id="f-sens"></p>
+      <p id="f-moi"></p>
+      <div class="choix">
+        <button type="button" id="f-avant" class="fleche" aria-label="Marque d’avant"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" id="f-vu" class="gros" aria-pressed="false"></button>
+        <button type="button" id="f-apres" class="fleche" aria-label="Marque d’après"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="sol.js"></script>
+</body>
+</html>

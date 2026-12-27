@@ -768,3 +768,14 @@ Avant cette date, les sites officiels étaient fermés à nos essais et les sour
 ### Les duos du combat (cartes/equipement.js), 26 décembre 2026
 Prisme de Newton : https://www.cabinet.ox.ac.uk/node/4307 ; Stevin, 1586 : https://en.wikipedia.org/wiki/De_Beghinselen_Der_Weeghconst ; multiplier en doublant : https://en.wikipedia.org/wiki/Ancient_Egyptian_multiplication ; Brahmagupta et le zéro : https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta ; chaleur de la Terre : https://newscenter.lbl.gov/2011/07/17/kamland-geoneutrinos/ ; Tesla, 1899 : https://en.wikipedia.org/wiki/Tesla_Experimental_Station ; sel dans les cendres du volcan Hunga : https://pmc.ncbi.nlm.nih.gov/articles/PMC10475066 ; éclipse de 1919 : https://www.esa.int/Science_Exploration/Space_Science/Relativity_and_the_1919_eclipse ; lunette de Galilée : https://www.loc.gov/collections/finding-our-place-in-the-cosmos-with-carl-sagan/articles-and-essays/modeling-the-cosmos/galileo-and-the-telescope/
 - **T1 Le temps** : `univers/temps.html`, chaque étape porte sa source dans `univers/epoques.js` (vérifiées le 27/12/2026).
+
+## Les marques peintes sur la route (`jeu-route/sol.js`)
+
+Marques françaises, dessinées ici, recoupées par recherche le 27/12/2026 ; le texte officiel (Instruction interministérielle sur la signalisation routière, 7e partie, https://equipementsdelaroute.cerema.fr/IMG/pdf/iisr_7epartie_vc_20250404.pdf) n'a pas pu être ouvert d'ici. À relire avec lui un jour : la flèche dans la voie, la ligne du stop et celle du cédez-le-passage viennent des connaissances courantes.
+
+- Lignes jaunes, zigzag du bus : https://www.digischool.fr/articles/auto/marquages-au-sol/marquage-au-sol-jaune/ ; livraison, places, zébra, mot BUS : https://www.ornikar.com/code/cours/signalisation/marquage-sol
+- Lignes mixte, d'avertissement, flèches de rabattement (trois) : https://www.digischool.fr/articles/auto/marquages-au-sol/fleche-de-rabattement/
+- Passage piéton (bandes blanches de 50 cm) : https://labdesespacespublics.grandlyon.com/app/uploads/2024/07/2019-04-RFX-Passage-pietons-carrefour-MAJjuin2017.pdf
+- Sas : https://mobiliteclub.fr/actualites/legislation/sas-velo-un-espace-dedie-aux-velos/ ; double chevron : https://www.guadeloupe.developpement-durable.gouv.fr/IMG/pdf/14-marqtrajeccyclistes.pdf
+- Ralentisseur (trois triangles sur la montée) : https://franco.wiki/fr/Marquage_d%27un_ralentisseur_en_France.html
+- Suisse (passages jaunes) et Royaume-Uni (zigzags) : https://en.wikipedia.org/wiki/Pedestrian_crossing ; https://en.wikipedia.org/wiki/Pedestrian_crossings_in_the_United_Kingdom
