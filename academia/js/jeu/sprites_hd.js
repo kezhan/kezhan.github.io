@@ -78,6 +78,7 @@ function spriteCreature(scene, cle, x, y, hauteur = hauteurCreature(cle)){
 }
 // one step of a drawing without a walk cycle: it turns toward where it goes, hops (stretched, then squashed) and sways
 function marcherCreature(s, dir, duree){
+  s.marche = dir;   // it walks: in 3D it turns that way, up and down too (js/jeu3d/monde3d.js)
   if (!dessine(s)) return;
   if (s.souffle) { s.souffle.stop(); s.souffle = null; }
   const t = s.scene.textures.get("hd_" + s.hd);
@@ -87,7 +88,7 @@ function marcherCreature(s, dir, duree){
   s.scene.tweens.add({targets: s, scaleY: s.base * 1.08, scaleX: s.base * .94, duration: duree * .45, yoyo: true, ease: "Quad.easeOut"});
   balancer(s, duree);
 }
-function reposCreature(s){ if (!dessine(s)) return; s.setFrame("face_petit"); s.setAngle(0); s.setScale(s.base); respirer(s); }
+function reposCreature(s){ s.marche = null; if (!dessine(s)) return; s.setFrame("face_petit"); s.setAngle(0); s.setScale(s.base); respirer(s); }
 function balancer(s, duree = 170){
   s.pas = (s.pas || 0) + 1;
   s.scene.tweens.add({targets: s, angle: s.pas % 2 ? 5 : -5, duration: duree * .5, yoyo: true, ease: "Sine.easeInOut"});

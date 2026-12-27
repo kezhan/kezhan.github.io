@@ -148,7 +148,7 @@ class Vivant {     // a character: it goes where its drawing goes, and turns tow
   }
   poser(x, z, dt){
     if (!this.p) this.p = V(x, 0, z);
-    const dx = x - this.p.x, dz = z - this.p.z, fait = Math.hypot(dx, dz), v = fait / Math.max(dt, .001), saut = Math.abs(dx) < .002 && Math.abs(dz) > 0 && !(this.o && this.o.dir);      // a drawing that hops goes up, not away
+    const dx = x - this.p.x, dz = z - this.p.z, fait = Math.hypot(dx, dz), v = fait / Math.max(dt, .001), saut = Math.abs(dx) < .002 && Math.abs(dz) > 0 && !(this.o && (this.o.dir || this.o.marche));      // a drawing that hops goes up, not away
     if (v > 40) { this.p.set(x, 0, z); }
     else if (v > .4 && !saut) { this.vise = Math.atan2(dx, dz); this.mvt = .14; }
     else if (this.mvt <= 0 && this.o && this.o.dir) this.vise = {bas: 0, haut: Math.PI, gauche: -Math.PI / 2, droite: Math.PI / 2}[this.o.dir];
