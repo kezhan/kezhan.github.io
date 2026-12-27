@@ -285,6 +285,10 @@
       retourIle: 'Retour à l’île',
       niveau: 'Niveau',
       etoilesJeu: 'Étoiles gagnées dans ce jeu',
+      reecouter: 'Réécouter',
+      lisSeul: 'Lis tout seul ! Besoin d’aide ? Touche le haut-parleur.',
+      fleches: {'➡': 'vers la droite', '⬇': 'vers le bas', '⬅': 'vers la gauche', '⬆': 'vers le haut', '↘': '', '↗': 'en diagonale vers le haut', '↙': 'en diagonale vers le bas', '↖': 'en diagonale vers le haut'}, // dites à la place des flèches
+      surTotal: ' sur ', // « 3 / 4 », dit
       sonActiver: 'Activer le son',
       sonCouper: 'Couper le son',
       question: (i, n) => 'Question ' + i + ' / ' + n,

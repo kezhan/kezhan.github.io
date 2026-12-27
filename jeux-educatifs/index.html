@@ -29,6 +29,7 @@
       </div>
       <div class="hub-tools">
         <button type="button" class="btn btn--sun" id="surprise"></button>
+        <span id="place-reecouter"></span>
         <button type="button" class="icon-btn" data-ile-mute></button>
         <button type="button" class="icon-btn" id="open-settings" aria-haspopup="dialog">⚙️</button>
       </div>
@@ -63,6 +64,7 @@
   <script src="data/lang/lb.js"></script>
   <script src="data/lang/fr.js"></script>
   <script src="js/common.js"></script>
+  <script src="js/lecture.js"></script>
   <script>
     (function () {
       const { el, t } = Ile;
@@ -75,7 +77,7 @@
           const b = el('button', {
             type: 'button', class: 'lang-btn', lang: l.htmlLang, 'data-lang': l.code, 'aria-pressed': String(l.code === Ile.getLang()),
           }, [el('span', { 'aria-hidden': 'true', text: l.drapeau }), ' ' + l.nom]);
-          b.addEventListener('click', () => { Ile.sfx('click'); Ile.setLang(l.code); });
+          b.addEventListener('click', () => { Ile.sfx('click'); Ile.setLang(l.code); Ile.say(l.nom); });
           bar.appendChild(b);
         });
       }
@@ -98,6 +100,7 @@
         const meta = document.querySelector('meta[name="description"]');
         if (meta) meta.setAttribute('content', t('descriptionSite'));
         Ile.updateMuteButton(document.querySelector('[data-ile-mute]'));
+        $('place-reecouter').replaceChildren(Ile.reecouteButton());
       }
 
       function renderLevels() {
@@ -109,7 +112,7 @@
             type: 'button', class: 'btn level-btn', 'aria-pressed': String(l.n === current),
             text: l.emoji + ' ' + l.nom + ' · ' + l.classe,
           });
-          b.addEventListener('click', () => { Ile.setLevel(l.n); Ile.sfx('click'); renderLevels(); renderGames(); });
+          b.addEventListener('click', () => { Ile.setLevel(l.n); Ile.sfx('click'); renderLevels(); renderGames(); Ile.say(l.nom); });
           levelsEl.appendChild(b);
         });
       }
@@ -190,6 +193,7 @@
       document.addEventListener('ile:langue', () => { renderAll(); if (!$('settings').hidden) renderSettings(); });
 
       renderAll();
+      document.dispatchEvent(new CustomEvent('ile:partie'));
     })();
   </script>
 </body>

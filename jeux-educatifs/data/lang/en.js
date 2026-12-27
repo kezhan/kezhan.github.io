@@ -310,6 +310,10 @@
       retourIle: 'Back to the island',
       niveau: 'Level',
       etoilesJeu: 'Stars earned in this game',
+      reecouter: 'Listen again',
+      lisSeul: 'Read it yourself! Need help? Tap the speaker.',
+      fleches: {'➡': 'to the right', '⬇': 'down', '⬅': 'to the left', '⬆': 'up', '↘': '', '↗': 'diagonally up', '↙': 'diagonally down', '↖': 'diagonally up'}, // dites à la place des flèches
+      surTotal: ' of ', // « 3 / 4 », dit
       sonActiver: 'Turn the sound on',
       sonCouper: 'Turn the sound off',
       question: (i, n) => 'Question ' + i + ' of ' + n,

@@ -314,6 +314,10 @@
       retourIle: 'Zurück zur Insel',
       niveau: 'Stufe',
       etoilesJeu: 'In diesem Spiel gesammelte Sterne',
+      reecouter: 'Noch einmal hören',
+      lisSeul: 'Lies selbst! Brauchst du Hilfe? Tipp auf den Lautsprecher.',
+      fleches: {'➡': 'nach rechts', '⬇': 'nach unten', '⬅': 'nach links', '⬆': 'nach oben', '↘': '', '↗': 'schräg nach oben', '↙': 'schräg nach unten', '↖': 'schräg nach oben'}, // dites à la place des flèches
+      surTotal: ' von ', // « 3 / 4 », dit
       sonActiver: 'Ton einschalten',
       sonCouper: 'Ton ausschalten',
       question: (i, n) => 'Frage ' + i + ' von ' + n,
