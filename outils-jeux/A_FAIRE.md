@@ -82,7 +82,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [GR6](tickets/GR6.md) Philosophie : cinq portraits à poser
 - [J4](tickets/J4.md) Raconter : une anecdote, une blague, à ses parents ou à ses amis
 - [K19](tickets/K19.md) Le grand réseau des savoirs, relié à la vraie vie, clair et bien rangé
-- [J3](tickets/J3.md) Un défi chaque jour
 - [Q4](tickets/Q4.md) Les deux sites d'anglais : tout se dit, et se réécoute
 - [M3](tickets/M3.md) Le kiosque des instruments : les cordes
 - [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout
