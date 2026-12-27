@@ -18,7 +18,7 @@
     return String(s).replace(/\u00AD/g, '')
       .replace(/([➡⬇⬅⬆↘↗↙↖])\uFE0F?/gu, (m, f) => ' ' + (fleches[f] || '') + ' ')
       .replace(/(\d+)\s*\/\s*(\d+)/g, (m, a, b) => a + Ile.t('surTotal') + b)
-      .replace(/\d\uFE0F?\u20E3|[\p{Extended_Pictographic}\p{RI}\u200D\uFE0F\u20E3✓✔➜→★☆]/gu, ' ')
+      .replace(/\d\uFE0F?\u20E3|[\p{Extended_Pictographic}\p{RI}\u200D\uFE0F\u20E3✓✔➜→←★☆]/gu, ' ')
       .replace(/[“”„«»]/g, '').replace(/_+/g, ' ')
       .replace(/(^|[^\p{L}])(\p{Lu}{2,})(?!\p{L})/gu, (m, a, b) => a + b.toLowerCase())
       .replace(/\s+([.,!?])/g, '$1').replace(/\s+/g, ' ').trim();

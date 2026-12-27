@@ -307,6 +307,7 @@
       footer: 'Free educational games for children aged 5 to 10 · your progress is saved on this device.',
       effacer: '🧹 Clear my progress',
       confirmerEffacer: 'Clear all the stars you have earned in this language on this device?',
+      autresJeux: 'Games', // retour vers tous les jeux du site
       retourIle: 'Back to the island',
       niveau: 'Level',
       etoilesJeu: 'Stars earned in this game',
