@@ -7,7 +7,7 @@ Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. U
 - [R1](tickets/R1.md) Ranger tous les jeux : une seule carte, sans mélange
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
 - [T1](tickets/T1.md) Le temps : d'autres étapes du monde entier, et ce que l'enfant sait déjà faire
-- [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (**d’abord : tout agrandir** ; le Dojo et Albion sont faits ; les quatre autres maisons et le dehors restent)
+- [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (**d’abord : tout agrandir** ; le Dojo, Albion et Germania sont faits ; les trois autres maisons et le dehors restent)
 - [E5](tickets/E5.md) Les cartes d’objets qui évoluent vers un but : boulier, calculatrice, ordinateur (juste après les lieux plus grands de D6)
 
 ## Les activités de la vraie vie
