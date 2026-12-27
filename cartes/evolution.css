@@ -41,3 +41,9 @@
 @media (max-width: 760px) { .etude { grid-template-columns: 1fr; } .gens { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); } .tete-evo h2 { font-size: 26px; } }
 @media (max-height: 460px) { .mue, .arrivee { width: 44vh; } .q-texte { margin: 8px 0; } .q-choix { grid-template-columns: repeat(3, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .recto { display: none; } .verso { position: static; } .mue *, .mue::after, .arrivee { animation: none; } }
+
+.gens-tuile > .tresors { display: flex; flex-wrap: wrap; gap: 5px; padding: 5px 12px 0; } .gens-tuile .tresor, .gens-tuile .tresors i { width: 34px; height: 34px; } .gens-tuile .tresors i { border: 3px dashed #a9b3d0; border-radius: 9px; }
+.chemin button { position: relative; } .chemin button .tresor { position: absolute; right: 4px; top: 4px; width: 38px; height: 38px; padding: 3px; border-radius: 50%; background: #fff0c9; }
+.fete .coffre.neuf { width: min(440px, 92vw); margin: 0 auto; } .coffre.neuf .tresor { width: 110px; height: 110px; animation: tresor-la .7s .9s backwards cubic-bezier(.3, 1.6, .5, 1); } @keyframes tresor-la { from { transform: scale(0) rotate(-40deg); } }
+@media (prefers-reduced-motion: reduce) { .coffre.neuf .tresor { animation: none; } }
+@media (max-height: 460px) { .fete:has(.neuf) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; justify-items: center; gap: 8px 20px; } .fete:has(.neuf) h2 { grid-column: 1 / 3; } .fete:has(.neuf) .scene-evo { grid-column: 1; grid-row: 2 / 5; } .fete .coffre.neuf { width: 100%; } }

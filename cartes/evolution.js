@@ -33,14 +33,14 @@
   function accueil() {
     cancelAnimationFrame(boucle); boucle = 0;
     const gens = A.persos.filter(c => V.vie(c.id)), miens = possedees(), autres = gens.filter(c => !miens.includes(c));
-    zone.innerHTML = '<section><h2>Les savoirs</h2><div class="savoirs"></div></section><section><h2>Les vies et les époques</h2><div class="gens"></div></section>';
+    zone.innerHTML = '<section><h2>Les savoirs</h2><div class="savoirs"></div></section><section><h2>Les personnes et leurs trésors, les animaux et leurs époques</h2><div class="gens"></div></section>';
     Object.keys(V.savoirs).forEach(s => {
       const n = V.savoirs[s], fait = V.ou(s), c = n.cases[Math.min(fait, n.cases.length - 1)], b = document.createElement('button');
       b.type = 'button'; b.className = 'savoir-tuile'; b.innerHTML = '<div class="vue"></div><b>' + T(n.nom) + '</b><span>' + (fait < n.cases.length ? T((fait ? 'Ensuite : ' : 'Pour commencer : ') + c.nom) : 'Tout est compris') + '</span>' + points(fait, n.cases.length);
       const vue = A.un('.vue', b); ton(vue, c.niv); dessin(vue, c.dessin, false); b.onclick = () => aller(s); A.un('.savoirs', zone).append(b);
     });
     A.un('.gens', zone).innerHTML = miens.concat(autres).map(c => { const a = miens.includes(c), max = V.vie(c.id).etapes.length;
-      return '<button type="button" class="gens-tuile' + (a ? '' : ' cachee') + '" data-id="' + c.id + '"><img src="images/' + A.image(c) + '.webp" alt="" loading="lazy"><b>' + (a ? T(c.nom) : '???') + '</b><span>' + (a ? T(c.surnom) : c.gagne ? 'Comprends ' + T(V.nomEtape(c.gagne)) : 'Dans un paquet') + '</span>' + (a ? points(V.ou(c.id) + 1, max) : '') + '</button>'; }).join('');
+      return '<button type="button" class="gens-tuile' + (a ? '' : ' cachee') + '" data-id="' + c.id + '"><img src="images/' + A.image(c) + '.webp" alt="" loading="lazy"><b>' + (a ? T(c.nom) : '???') + '</b><span>' + (a ? T(c.surnom) : c.gagne ? 'Comprends ' + T(V.nomEtape(c.gagne)) : 'Dans un paquet') + '</span>' + (a ? Tresors.rangee(c.id) || points(V.ou(c.id) + 1, max) : '') + '</button>'; }).join('');
     A.tous('.gens-tuile', zone).forEach(b => { b.onclick = () => { const c = A.parId[b.dataset.id]; aller(b.classList.contains('cachee') ? (c.gagne ? c.gagne.split(':')[0] : '') : c.id); }; });
     A.ecran('Les évolutions. Touche une carte pour la faire grandir.');
   }
@@ -73,16 +73,16 @@
 
   // ---- une vie, une époque : les étapes déjà vécues se relisent, la suivante reste cachée
   function vie(id, choisie) {
-    const v = V.vie(id), n = V.ou(id), k = choisie === undefined ? n : choisie, fin = n === v.etapes.length - 1, c = Object.assign(V.a(id, k), { numero: A.parId[id].numero });
-    zone.innerHTML = entete(V.a(id, n).nom) + '<div class="chemin">' + v.etapes.map((e, i) => i <= n ? '<button type="button" data-k="' + i + '" aria-pressed="' + (i === k) + '"><img src="images/' + (e.image || id + '-' + i) + '.webp" alt=""><span>' + T(e.titre) + '</span></button>' : '<div class="secret"><b>?</b><span>' + (i === n + 1 ? 'Ensuite' : 'Plus tard') + '</span></div>').join('<i aria-hidden="true">›</i>') + '</div>' +
-      '<div class="etude"><div class="grande">' + A.carte(c) + '</div><div class="mots"><h3>' + T(c.surnom) + '</h3><p class="idee">' + T(c.decrit) + '</p><p>' + T(c.fait) + '</p><div class="actions"><button type="button" class="rond ecoute" aria-label="Écouter">🔊</button>' +
-      (fin ? '<span class="deja">Toute son histoire est là</span>' : '<button type="button" class="gros or va">Faire évoluer</button>') + '<a class="source" href="' + T(c.source) + '" target="_blank" rel="noopener">Source</a></div></div></div>';
+    const v = V.vie(id), n = V.ou(id), k = choisie === undefined ? n : choisie, fin = n === v.etapes.length - 1, c = Object.assign(V.a(id, k), { numero: A.parId[id].numero }), R = Tresors.a(id, k), coffre = R ? '<div class="coffre">' + R.svg + '<p><b>' + T(R.nom) + '</b><span>' + T(R.dit) + '</span><small>Au combat : ' + T(R.effet) + '</small></p></div>' : '';
+    zone.innerHTML = entete(V.a(id, n).nom) + '<div class="chemin">' + v.etapes.map((e, i) => i <= n ? '<button type="button" data-k="' + i + '" aria-pressed="' + (i === k) + '"><img src="images/' + (e.image || id + '-' + i) + '.webp" alt="">' + (Tresors.a(id, i) ? Tresors.a(id, i).svg : '') + '<span>' + T(e.titre) + '</span></button>' : '<div class="secret"><b>?</b><span>' + (i === n + 1 ? 'Ensuite' : 'Plus tard') + '</span></div>').join('<i aria-hidden="true">›</i>') + '</div>' +
+      '<div class="etude"><div class="grande">' + A.carte(c) + '</div><div class="mots"><h3>' + T(c.surnom) + '</h3><p class="idee">' + T(c.decrit) + '</p><p>' + T(c.fait) + '</p>' + coffre + '<div class="actions"><button type="button" class="rond ecoute" aria-label="Écouter">🔊</button>' +
+      (fin ? '<span class="deja">Toute son histoire est là</span>' : '<button type="button" class="gros or va">' + (R ? 'Gagner son prochain trésor' : 'Faire évoluer') + '</button>') + '<a class="source" href="' + T(c.source) + '" target="_blank" rel="noopener">Source</a></div></div></div>';
     A.un('.revenir', zone).onclick = () => aller(''); A.tous('.chemin button', zone).forEach(b => { b.onclick = () => vie(id, +b.dataset.k); });
     const dit = c.surnom + '. ' + c.decrit + ' ' + c.fait; A.un('.ecoute', zone).onclick = () => A.redire(dit); A.ecran(dit);
     const va = A.un('.va', zone); if (va) va.onclick = async () => {
       const lot = [() => v.etapes[n].q.concat(v.etapes[n].decrit + ' ' + v.etapes[n].fait)], x = calcul(v.calcul); if (x) lot.push(x);
       if (!(await epreuve(V.a(id, n).surnom, lot, () => vie(id)))) return;
-      const avant = V.a(id, n); V.monter(id); Joueurs.points(10); document.dispatchEvent(new Event('points')); fete(A.parId[id].nom + ' évolue', [{ avant, apres: A.parId[id] }], null, () => vie(id));
+      const avant = V.a(id, n); V.monter(id); Joueurs.points(10); document.dispatchEvent(new Event('points')); const neuf = Tresors.a(id, n + 1); fete(neuf ? A.parId[id].nom + ' gagne un trésor' : A.parId[id].nom + ' évolue', [{ avant, apres: A.parId[id] }], null, () => vie(id), '', neuf);
     };
   }
   // la question de savoir qui va avec la personne : la sienne si l'enfant l'a déjà comprise, sinon la dernière comprise dans ce savoir ; rien pour qui n'a rien commencé
@@ -117,9 +117,9 @@
   }
 
   // ---- la carte se transforme
-  function fete(titre, cartes, neuve, suite, raison) {
+  function fete(titre, cartes, neuve, suite, raison, neuf) {
     const f = document.createElement('div'); f.className = 'fete'; const ranger = A.fenetre(f, titre, () => fermer()), fermer = () => { ranger(); suite(); };
-    f.innerHTML = '<h2>' + T(titre) + '</h2><div class="scene-evo">' + cartes.map(x => '<div class="mue"><div class="recto">' + A.carte(x.avant) + '</div><div class="verso">' + A.carte(x.apres) + '</div></div>').join('') + (neuve ? '<div class="arrivee">' + A.carte(neuve) + '</div>' : '') + '</div><p>' + T(neuve ? neuve.nom + ' rejoint ton album. ' + raison : cartes.length && cartes[0].apres.sorte === 'perso' ? 'Plus de PV, et une nouvelle attaque : ' + cartes[0].apres.attaque + '.' : cartes.length ? 'Ton pouvoir est plus fort.' : 'Tu avances d’une étape.') + '</p><button type="button" class="gros or">Continuer</button>';
+    f.innerHTML = '<h2>' + T(titre) + '</h2><div class="scene-evo">' + cartes.map(x => '<div class="mue"><div class="recto">' + A.carte(x.avant) + '</div><div class="verso">' + A.carte(x.apres) + '</div></div>').join('') + (neuve ? '<div class="arrivee">' + A.carte(neuve) + '</div>' : '') + '</div>' + (neuf ? '<div class="coffre neuf">' + neuf.svg + '<p><b>' + T(neuf.nom) + '</b><span>' + T(neuf.dit) + '</span><small>Au combat : ' + T(neuf.effet) + '</small></p></div>' : '') + '<p>' + T(neuf ? 'Il est à ' + cartes[0].apres.nom + ' pour toujours.' : neuve ? neuve.nom + ' rejoint ton album. ' + raison : cartes.length && cartes[0].apres.sorte === 'perso' ? 'Plus de PV, et une nouvelle attaque : ' + cartes[0].apres.attaque + '.' : cartes.length ? 'Ton pouvoir est plus fort.' : 'Tu avances d’une étape.') + '</p><button type="button" class="gros or">Continuer</button>';
     A.son(true); A.un('.gros', f).onclick = fermer; A.un('.gros', f).focus({ preventScroll: true }); A.ecran(titre + ' !');
   }
 

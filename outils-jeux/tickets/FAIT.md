@@ -86,3 +86,5 @@ Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
 
 - 26/12/2026 — « Touche la tête de Lina » en volume : quatre enfants au style des petits, grands, qu'on tourne, qu'on rapproche, et qui rient. Demandé par l'auteur (réalistes : essayés, abandonnés). `jeu-corps/enfant3d.js`, `joueurs/heros3d.js`.
 - 26/12/2026 — Le combat refait : seulement des personnages, équipés d'une énergie et de trois cartes, avec des conseils et des combinaisons. Voir E4.
+- 27/12/2026 — T1 (première partie) : « Le temps », la rivière du Big Bang à l'enfant, l'horloge d'une journée et le jeu « Qui est arrivé d'abord ? ». `univers/temps.html`.
+- 27/12/2026 — Les personnes gagnent des trésors (outils et papiers) au lieu de changer. `cartes/tresors.js`. Voir E4.

@@ -79,7 +79,7 @@
       '<div class="image"><img src="images/' + image(c) + '.webp" alt="" loading="lazy" draggable="false" onerror="this.style.visibility=\'hidden\'">' +
       (o.cachee ? '' : '<span class="type">' + (perso ? echappe(c.type) : NOM_SORTE[c.sorte]) + '</span>') +
       (perso && !o.cachee ? '<span class="pv"><small>PV</small> ' + nombre(c.pv) + '</span><span class="forces"><i>⚔️ ' + nombre(forces(c, etoiles).attaque) + '</i><i>🛡️ ' + nombre(forces(c, etoiles).defense) + '</i></span>' : '') + '</div>' + corps +
-      '<footer><span>n° ' + c.numero + (c.etage && !o.cachee ? ' <b class="pas" aria-label="étape ' + (c.etage[0] + 1) + ' sur ' + c.etage[1] + '">' + '◆'.repeat(Math.min(6, c.etage[0] + 1)) + '◇'.repeat(Math.max(0, Math.min(6, c.etage[1]) - c.etage[0] - 1)) + '</b>' : '') + '</span><span class="etoiles">' + (o.cachee ? '' : '★'.repeat(etoiles) + '<i>' + '★'.repeat(3 - etoiles) + '</i>') + '</span></footer>' +
+      '<footer><span>n° ' + c.numero + (o.cachee || !perso || !window.Tresors || !Tresors.a(c.id, 0) ? '' : ' ' + Tresors.rangee(c.id, c.etage ? c.etage[0] + 1 : null)) + (c.etage && !o.cachee && !(window.Tresors && Tresors.a(c.id, 0)) ? ' <b class="pas" aria-label="étape ' + (c.etage[0] + 1) + ' sur ' + c.etage[1] + '">' + '◆'.repeat(Math.min(6, c.etage[0] + 1)) + '◇'.repeat(Math.max(0, Math.min(6, c.etage[1]) - c.etage[0] - 1)) + '</b>' : '') + '</span><span class="etoiles">' + (o.cachee ? '' : '★'.repeat(etoiles) + '<i>' + '★'.repeat(3 - etoiles) + '</i>') + '</span></footer>' +
       '</div></article>';
   }
 
