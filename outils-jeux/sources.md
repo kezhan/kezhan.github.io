@@ -918,7 +918,17 @@ Lu par extraits de recherche : ces sites ne s'ouvrent pas d'ici. À faire relire
 | Valse : grosse caisse sur 1, caisse claire sur 2 et 3 | confirmé | [Virtual Drumming](https://virtualdrumming.com/drums/drums-basic-beats/drums-waltz-beats.html) | extrait |
 | 6/8 : grosse caisse sur le premier temps, caisse claire sur le deuxième, charleston entre les deux | confirmé | [Native Instruments](https://www.native-instruments.com/blogs/blog/6-8-time-signature) | extrait |
 | Xylophone : une main après l’autre, c’est la base des claviers à baguettes (Mitchell Peters) | confirmé | [The Instrumentalist](https://theinstrumentalist.com/april-2012/the-double-stroke-in-mallet-technique/) | extrait |
+| Ukulélé accordé sol do mi la, le sol plus aigu que le do ; guitare mi la ré sol si mi | confirmé | [LilyPond](https://lilypond.org/), `string-tunings-init.ly` | fichier |
+| Ukulélé, cases et doigts de C, C7, D, Dm, E7, F, G, G7, Gm, A, A7, Am | confirmé, deux tables identiques | LilyPond 2.24.3, `predefined-ukulele-fretboards.ly` ; [chords-db](https://github.com/tombatossals/chords-db) 0.5.1 | fichiers |
+| Ukulélé, mi mineur 0432, annulaire, majeur, index (LilyPond donne 0402, plus rare) | confirmé | chords-db ; [Kytary](https://akordy.kytary.cz/en/chord/ukulele/e-minor) ; [UkuTabs](https://ukutabs.com/ukulele-chords-diagrams/em/) | fichier, extraits |
+| Guitare, cases et doigts de C, D, D7, Dm, E, E7, Em, G, G7, A, Am, B7 | confirmé, deux tables identiques | LilyPond 2.24.3, `predefined-guitar-fretboards.ly` ; chords-db 0.5.1 | fichiers |
+| Guitare, la 7 : mêmes cases partout ; doigts majeur et annulaire (chords-db) ou index et annulaire (LilyPond) | les deux se font : le jeu montre majeur et annulaire | les mêmes | fichiers |
+| Gamme de do au ukulélé : corde de do 0 et 2, de mi 0, 1 et 3, de la 0, 2 et 3 | confirmé | [Ukulele Tricks](https://ukuleletricks.com/ukulele-scales-c-major-scale-position-1/) | extrait |
+| En première position, un doigt par case : 1 index, 2 majeur, 3 annulaire, 4 petit doigt ; le do de la guitare est en case 3 de la corde de la, à l’annulaire | confirmé | [Classical Guitar Corner](https://www.classicalguitarcorner.com/l105-scale-in-c-major/) ; [Fender](https://www.fender.com/articles/scales/c-major-guitar-scale) | extraits |
+| Tablature : une ligne par corde, la plus aiguë en haut ; le chiffre est la case, 0 la corde à vide | confirmé | [Superprof](https://www.superprof.fr/blog/lire-une-tablature-de-guitare/) ; [Vikidia](https://fr.vikidia.org/wiki/Tablature) | extraits |
+| Appuyer du bout du doigt, tout près de la barrette | confirmé | [Ubisoft Rocksmith](https://www.ubisoft.com/fr-fr/game/rocksmith/plus/news-updates/4cOnrdJwpqj1HX10IkKj6H/pourquoi-jai-mal-aux-doigts) | extrait |
 
+- Cordes : aucun accord barré. Chaque chanson change donc de ton, d’un bloc, pour demander le moins de doigts possible. Sept chansons ne vont pas au ukulélé (trop aiguës, ou un accord barré) et une ne va pas à la guitare (À la claire fontaine). Le verifier récrit les accords, vérifie que les cases donnent bien les notes, et mesure la justesse du son calculé (moins de trois centièmes de demi-ton).
 - Les 39 chansons viennent de `partitions/outils/chansons` par `jeu-instruments/outils/chansons.py` : mêmes notes (déplacées en bloc pour tenir sans dièse ni bémol), mêmes accords, mêmes paroles. Pour Frère Jacques seulement, les deux « sol » graves de la fin sont joués une octave plus haut, comme au niveau 2 du piano. À la flûte, la première phrase se joue dans le ton qui demande le moins de doigts.
 - Dessins et sons faits par le jeu ; le son est de synthèse, et l’accueil le dit.
 
@@ -948,3 +958,16 @@ Lu par extraits de recherche : ces sites ne s'ouvrent pas d'ici. À faire relire
 
 - La simulation est un dessin qui suit de vraies règles (eau trop pleine, places qui touchent le plus de voisines, naissances quand c’est beaucoup trop plein). Ses nombres de jours et de particules sont choisis pour être vus, pas mesurés dans un verre.
 - Dessins et sons faits par le jeu.
+
+## La piste du ranger (`jeu-3d-safari/piste.html`)
+
+| Affirmation | Verdict | Source |
+|---|---|---|
+| Éléphant : hauteur d’au moins 2 fois le tour du pied avant (2,0 à 2,3 selon les études) | confirmé | [étude de 159 éléphants, AGRIS](https://agris.fao.org/search/en/records/67597288c7a957febdf6eeb3) |
+| Lion : quatre doigts, pas de griffes, 13 à 15 cm | confirmé | [Africa Freak](https://africafreak.com/animal-tracks) |
+| Le jaguar nage et chasse le caïman | confirmé | [Discover Wildlife](https://www.discoverwildlife.com/animal-facts/mammals/jaguars-swimming) |
+| Ours polaire : pattes d’environ 30 cm qui étalent le poids ; il attend le phoque au trou, parfois des heures | confirmé | [PBS](https://www.pbs.org/wnet/nature/blog/polar-bear-fact-sheet) |
+| L’ours laisse à peu près le tiers du phoque ; le renard polaire le suit | confirmé | [Science News Explores](https://www.snexplores.org/article/polar-bears-food-scraps-arctic) |
+| Vipère à cornes : avance de côté, traces en J, s’enterre | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Cerastes_(genus)) |
+| L’écart des traces du lion (1 m, puis 3 m), le phoque de 60 kg, la vipère de 55 cm | exemples inventés | |
+| Herbe, zèbres, lions : modèle simplifié, dit comme tel dans le jeu | inventé | |

@@ -208,3 +208,5 @@ body[data-age="4"] #fiche ul { font-size: 1.3em; list-style: none; padding: 0; }
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
   #photo { animation: none; }
 }
+
+#versPiste { display: inline-flex; align-items: center; gap: .6em; min-height: max(3em, 48px); margin-top: .9em; padding: .2em 1.6em .2em .8em; border-radius: 2em; background: #9c4a1c; color: #fff8ec; font-size: 1.2em; font-weight: 800; line-height: 1.1; text-decoration: none; box-shadow: 0 .24em 0 #5c270a; } #versPiste img { width: 3em; }

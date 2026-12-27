@@ -30,14 +30,36 @@ C.forEach(function (c) {
 [['au_clair_de_la_lune', '0 0 0 2 4 2 0 4 2 2 0'], ['frere_jacques', '0 2 4 0 0 2 4 0 4 5 7 4 5 7'], ['ah_vous_dirai_je_maman', '0 0 7 7 9 9 7 5 5 4 4 2 2 0'], ['ode_a_la_joie', '0 0 1 3 3 1 0 -2 -4 -4 -2 0 0 -2 -2']].forEach(function (a) { var c = C.filter(function (x) { return x.id === a[0]; })[0], e = a[1].split(' ').map(Number); ok(c && e.every(function (d, i) { return c.notes[i][2] - c.notes[0][2] === d; }), a[0] + ' : ce n’est pas cet air'); });
 
 /* les niveaux */
-ok(M.INSTRUMENTS.length === 3, 'trois instruments');
+ok(M.INSTRUMENTS.length === 5, 'cinq instruments');
+/* les cordes : l'accord de l'instrument, les accords récrits ici d'après LilyPond (le mi mineur du ukulélé et le la 7 de la guitare d'après chords-db ; sources.md), et chaque dessin donne bien les notes de l'accord */
+var LILY = { ukulele: 'C o;o;o;3-3 C7 o;o;o;1-1 D 2-1;2-2;2-3;o Dm 2-2;2-3;1-1;o E7 1-1;2-2;o;2-3 Em o;4-3;3-2;2-1 F 2-2;o;1-1;o G o;2-1;3-3;2-2 G7 o;2-2;1-1;2-3 Gm o;2-2;3-3;1-1 A 2-2;1-1;o;o A7 o;1-1;o;o Am 2-2;o;o;o', guitare: 'C x;3-3;2-2;o;1-1;o D x;x;o;2-1;3-3;2-2 D7 x;x;o;2-2;1-1;2-3 Dm x;x;o;2-2;3-3;1-1 E o;2-2;2-3;1-1;o;o E7 o;2-2;o;1-1;o;o Em o;2-2;2-3;o;o;o G 3-2;2-1;o;o;o;3-3 G7 3-3;2-2;o;o;o;1-1 A x;o;2-1;2-2;2-3;o A7 x;o;2-2;o;2-3;o Am x;o;2-2;2-3;1-1;o B7 x;2-2;1-1;2-3;o;2-4' };
+ok(M.CORDES.ukulele.vide.join() === '67,60,64,69' && M.CORDES.guitare.vide.join() === '52,57,62,67,71,76', 'cordes à vide');
+Object.keys(LILY).forEach(function (id) {
+  var I = M.CORDES[id], l = LILY[id].split(' '), i, vus = {}; I.vide.forEach(function (v, c) { ok(M.nommer(v) === I.noms[c], id + ' : nom de la corde ' + (c + 1)); });
+  for (i = 0; i < l.length; i += 2) { var x = l[i + 1].split(';').map(function (s) { return s === 'x' ? [-1, 0] : s === 'o' ? [0, 0] : s.split('-').map(Number); }), a = M.accordsDe(id).filter(function (q) { return q.cle === l[i]; })[0]; vus[l[i]] = 1; ok(a && a.cases.join() === x.map(function (y) { return y[0]; }).join() && a.doigts.join() === x.map(function (y) { return y[1]; }).join(), id + ' : le doigté de ' + l[i]); }
+  M.accordsDe(id).forEach(function (a) {
+    ok(vus[a.cle], id + ' : ' + a.cle + ' n’est pas dans la table lue'); var pc = {}, d = a.doigts.filter(Boolean); a.cases.forEach(function (f, c) { if (f >= 0) pc[(I.vide[c] + f) % 12] = 1; ok(f <= I.cases && (f > 0) === (a.doigts[c] > 0), id + ' ' + a.cle + ' : case ou doigt'); });
+    ok(Object.keys(pc).map(Number).sort(function (x, y) { return x - y; }).join() === a.notes.join(), id + ' ' + a.cle + ' : ces cases ne donnent pas ' + a.nom); ok(new Set(d).size === d.length, id + ' ' + a.cle + ' : un doigt à deux endroits');
+  });
+});
+/* la corde pincée est juste : on mesure sa hauteur dans le son calculé, au centième de demi-ton */
+[40, 48, 57, 60, 67, 72, 76].forEach(function (m) {
+  var e = 44100, h = 440 * Math.pow(2, (m - 69) / 12), s = M.pincer(h, e, 1, 0.4), L = Math.round(e / h), r = [], i, k, b = 0; for (k = -4; k <= 4; k++) { var q = 0; for (i = 8000; i < 20000; i++) q += s[i] * s[i + L + k]; r.push(q); if (q > r[b]) b = k + 4; }
+  var y = r[b - 1], z = r[b + 1], T = L + b - 4 + (y - z) / (2 * (y - 2 * r[b] + z)), cents = 1200 * Math.log2(e / T / h); ok(Math.abs(cents) < 3, 'corde pincée ' + m + ' : fausse de ' + cents.toFixed(1) + ' centièmes'); ok(s.every(function (x) { return Math.abs(x) <= 1.0001; }), 'corde pincée ' + m + ' : trop fort');
+});
 M.INSTRUMENTS.forEach(function (I) {
-  var l = M.chansons(I.id, C); ok(l.length >= 15, I.id + ' : ' + l.length + ' chansons'); ok(l.some(function (c) { return c.id === 'au_clair_de_la_lune'; }), I.id + ' : la première chanson');
+  var l = M.chansons(I.id, C); ok(l.length >= (M.CORDES[I.id] ? 30 : 15), I.id + ' : ' + l.length + ' chansons'); ok(l.some(function (c) { return c.id === 'au_clair_de_la_lune'; }), I.id + ' : la première chanson');
   I.niveaux.forEach(function (N, k) {
-    ok(/[.!]$/.test(N.dit) && N.dit.length < 110 && !/\d+ ans/.test(N.dit), I.id + ' ' + k + ' : consigne'); ok(N.lumiere || N.lire, I.id + ' ' + k + ' : rien ne dit quoi jouer');
+    ok(/[.!]$/.test(N.dit) && N.dit.length < 110 && !/\d+ ans/.test(N.dit), I.id + ' ' + k + ' : consigne'); ok(N.lumiere || N.lire || N.jeu, I.id + ' ' + k + ' : rien ne dit quoi jouer');
     l.forEach(function (c) {
-      var p = M.partie(I.id, c, k), t = -1; ok(p.length >= 6, I.id + ' ' + c.id + ' ' + k + ' : trop court'); p.forEach(function (x) { ok(x.t > t && x.d > 0, I.id + ' ' + c.id + ' ' + k + ' : dans l’ordre'); t = x.t; });
+      var p = M.partie(I.id, c, k), t = -1; ok(p.length >= (N.jeu ? 5 : 6), I.id + ' ' + c.id + ' ' + k + ' : trop court'); p.forEach(function (x) { ok(x.t > t && x.d > 0, I.id + ' ' + c.id + ' ' + k + ' : dans l’ordre'); t = x.t; });
       if (I.id === 'xylo') ok(p.every(function (x, i) { return x.m <= 72 && x.main === (i % 2 ? 'g' : 'd'); }), 'xylophone ' + c.id + ' : une lame manque, ou deux fois la même main');
+      if (M.CORDES[I.id] && !N.jeu) ok(p.every(function (x) { return M.CORDES[I.id].vide[x.c] + x.f === x.m && x.f <= 3 && !(I.id === 'ukulele' && x.c === 0); }), I.id + ' ' + c.id + ' : une case ne donne pas la note');
+      if (N.jeu) {
+        var z = p[p.length - 1], s = M.tonAccords(I.id, c); ok(p.every(function (x, i) { return !i || Math.abs(p[i - 1].t + p[i - 1].d - x.t) < 0.001; }) && (z.t + z.d - c.levee) / M.mesure(c) % 1 < 0.001 || z.t + z.d === c.duree, I.id + ' ' + c.id + ' ' + k + ' : un trou entre deux coups');
+        if (N.jeu === 'accords') { c.accords.forEach(function (a) { if (a[0] >= z.t + z.d - 0.01) return; var u = p.filter(function (x) { return x.t <= a[0] + 0.01; }).pop(); ok(u.a.notes.join() === a[3].map(function (n) { return (n + s + 24) % 12; }).sort(function (x, y) { return x - y; }).join(), I.id + ' ' + c.id + ' : l’accord à ' + a[0]); }); ok(p[0].t === 0, I.id + ' ' + c.id + ' : le premier coup');
+          var mots = p.map(function (x) { return M.mots(c, 'fr', x); }).join(' ').replace(/\s+/g, ''), tout = c.notes.filter(function (n) { return n[0] < z.t + z.d - 0.01; }).map(function (n, i) { return M.syllabe(c.paroles.fr.split(' ')[i]); }).join('').replace(/\s+/g, ''); ok(mots === tout, I.id + ' ' + c.id + ' : des paroles se perdent'); }
+      }
       if (I.id === 'batterie') { var mes = M.mesure(c), f = p[p.length - 1]; ok(Math.abs((f.t + f.d) / mes % 1) < 0.001, 'batterie ' + c.id + ' : la dernière mesure est coupée'); ok(p.filter(function (x) { return Math.abs(x.t % mes) < 0.001; }).every(function (x) { return /g/.test(x.p); }), 'batterie ' + c.id + ' : la grosse caisse marque le premier temps'); ok(p.every(function (x) { return x.p.split('').every(function (q) { return M.PIECES[q]; }); }), 'batterie : pièce inconnue'); if (N.complet) ok(p.some(function (x) { return /h/.test(x.p); }), 'batterie ' + c.id + ' : le charleston'); }
       if (N.tempo) { var pas = 60 / (c.tempo * N.tempo), e = p.reduce(function (m, x) { return Math.min(m, x.d * pas); }, 9); ok(e >= 0.16, I.id + ' ' + c.id + ' ' + k + ' : trop vite pour un doigt (' + e.toFixed(2) + ' s)'); }
     });

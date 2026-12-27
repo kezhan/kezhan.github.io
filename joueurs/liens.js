@@ -115,7 +115,7 @@
       'jeu-melodies': [8, 'Écouter, retrouver, inventer une mélodie.', [], [], 'note'],
       'jeu-orchestre': [8, 'Reconnaître les instruments et jouer ensemble.', [], [], 'instrument'],
       'jeu-carnet-musique': [8, 'Préparer son cours de musique, cinq minutes par jour. Au-delà du programme.', [], [], 'métronome'],
-      'jeu-instruments': [5, 'Jouer du xylophone, de la batterie et de la flûte à bec, avec les vrais doigtés. Au-delà du programme.', [], [], 'instrument'],
+      'jeu-instruments': [5, 'Jouer du xylophone, de la batterie, de la flûte à bec, du ukulélé et de la guitare, avec les vrais doigtés. Au-delà du programme.', [], [], 'instrument'],
       'jeu-couleurs': [8, 'Mélanger la peinture, puis la lumière.', [], [], 'mélange'],
       'jeu-artistes': [8, 'Peindre à la manière des artistes.', [], [], 'tableau'],
       'jeu-dessin': [8, 'Voir les formes dans un objet, puis dessiner étape par étape.', ['formes'], [], 'étape'],
