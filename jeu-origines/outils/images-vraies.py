@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """python3 -I jeu-origines/outils/images-vraies.py : prend les vraies images sur Wikimedia Commons, puis réécrit vraies.js.
-Une seule demande à la fois, quinze secondes entre deux, en 500 ou 960 pixels de large, et l'on attend ce que demande Retry-After. Une image déjà là n'est pas redemandée.
+Une seule demande à la fois, quinze secondes entre deux, en 500 ou 960 pixels de large, et l'on attend ce que demande Retry-After. Une image déjà là n'est pas redemandée. Avec --signer : rien n'est demandé, vraies.js est réécrit pour les images déjà là.
 Pour en ajouter une : une ligne dans IMAGES, sous l'id de l'histoire. Domaine public, CC0, CC BY ou CC BY-SA seulement."""
-import hashlib, json, os, tempfile, time, urllib.error, urllib.parse, urllib.request
+import hashlib, json, os, sys, tempfile, time, urllib.error, urllib.parse, urllib.request
 ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # id : (nom du fichier, largeur demandée ou 0 pour l'original, ce que l'on voit, auteur, licence)
 IMAGES = {
     'septembre': ('Fasti annales, calendario numano, pannello maggiore dei Fasti Antiates, 84-55 a.C. Palazzo Massimo alle Terme -FG1.jpg', 960, 'Un vrai calendrier romain, d’avant Jules César, à Rome', 'Fabrizio Garrisi', 'CC0'),
-    'soixante': ('YBC-7289-OBV-labeled.jpg', 960, 'Une tablette de Babylone, avec des nombres écrits par soixante', 'A. Urcia, Yale Peabody Museum', 'CC0'),
+    'soixante': ('YBC-7289-OBV-labeled.jpg', 960, 'Une tablette de Babylone, avec des nombres écrits par soixante. Les chiffres noirs ont été ajoutés sur la photo', 'A. Urcia, Yale Peabody Museum, annotée par T. L. Franklin', 'CC0'),
     'fevrier': ('Statue-Augustus.jpg', 500, 'L’empereur Auguste. Il n’a pas volé de jour à février !', 'Till Niermann', 'domaine public'),
     'bissextile': ('Retrato de Julio César (26724093101).jpg', 500, 'Un portrait de Jules César, à Turin', 'Ángel M. Felicísimo', 'domaine public'),
     'sandwich': ('John Montagu, 4th Earl of Sandwich.jpg', 500, 'Le vrai comte de Sandwich', 'Thomas Gainsborough', 'domaine public'),
@@ -31,24 +31,25 @@ def adresse(nom, large):
 
 
 def prendre(u):
-    for _ in range(12):
+    for k in range(4):
         try:
             return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read()
         except urllib.error.HTTPError as e:
             if e.code not in (429, 503): raise
-            a = e.headers.get('Retry-After'); time.sleep(max(20, int(a) if a and a.isdigit() else 60))
-    raise SystemExit('trop de refus : ' + u)
+            a = e.headers.get('Retry-After'); print('  patience', e.code, a, flush=True); time.sleep(max(45, int(a) if a and a.isdigit() else 60))
+    raise OSError('trop de refus, relancer plus tard')
 
 
-def main():
+def main(seulement_signer=False):
     from PIL import Image
     os.makedirs(ICI + '/vraies', exist_ok=True); lignes = []
     for i, (nom, large, quoi, par, lic) in IMAGES.items():
         f = ICI + '/vraies/' + i + '.webp'
         if not os.path.exists(f):
+            if seulement_signer: continue
             try:
                 o = prendre(adresse(nom, large))
-            except Exception as e:
+            except Exception as e:      # refusée : on passe à la suivante, une autre fois peut-être
                 print('✗', i, e, flush=True); time.sleep(15); continue
             with tempfile.TemporaryDirectory() as t:
                 open(t + '/a', 'wb').write(o); im = Image.open(t + '/a').convert('RGB'); im.thumbnail((960, 960)); im.save(f, 'WEBP', quality=80, method=6)
@@ -59,4 +60,4 @@ def main():
     open(ICI + '/vraies.js', 'w', encoding='utf-8').write(s[:a] + '  var V = {\n' + ',\n'.join(lignes) + '\n' + s[b:])
 
 
-main()
+main('--signer' in sys.argv)
