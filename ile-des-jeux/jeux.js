@@ -280,7 +280,7 @@ window.ILE_DES_JEUX = {
     {dossier: 'jeu-histoires', titre: "La fabrique d'histoires", quartier: 'lettres', lieu: 'histoires',
      texte: "Écouter, lire et remettre en ordre douze histoires rigolotes, puis inventer les siennes et les garder."},
     {dossier: 'jeu-origines', titre: "La malle aux petites histoires", quartier: 'lettres',
-     texte: "Pourquoi septembre n'est-il pas le septième mois ? Qui se cache dans la poubelle, le muscle ou OK ? Vingt-six petites histoires vraies derrière les mots et les choses : on devine, on trouve la raison avec ses mains, puis on creuse encore derrière, et l'on démasque les légendes.",
+     texte: "Pourquoi septembre n’est-il pas le septième mois ? Qui se cache dans la poubelle, le muscle ou OK ? Vingt-six petites histoires vraies derrière les mots et les choses : on devine, on trouve la raison avec ses mains, puis on creuse encore derrière, et l’on démasque les légendes.",
      apercu: '../jeux/apercus/jeu-origines.jpg'},
     {dossier: 'jeu-riviere', titre: "La rivière des histoires", quartier: 'lettres',
      texte: "Il pleut sur la ville : en quatorze escales, du conteur au Nouveau Roman, on transforme la même petite scène en la touchant. Chaque façon d’écrire répond à la précédente, d’autres pays écrivent au même moment, et l’on finit par sa propre page.",
