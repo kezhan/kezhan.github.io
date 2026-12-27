@@ -156,3 +156,6 @@ body:not([data-ecran="jeu"]) #actions { display: none; }
   .panneau, .carton, .etoiles i, .choix .grand, #pierres button.ici, #consigne.alerte, #paquet:hover .cartes { animation: none; }
   .age, #pierres button { transition: none; }
 }
+
+#versMonde { display: inline-flex; align-items: center; gap: 12px; min-height: 52px; margin-top: 14px; padding: 4px 22px; border-radius: 26px; background: var(--eau); color: #fff; font-weight: 800; font-size: 1.15rem; line-height: 1.1; text-decoration: none; box-shadow: 0 4px 0 rgba(43, 37, 64, .3); } #versMonde svg { width: 58px; height: 32px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+@media (max-height: 480px) { #accueil .histoire, #accueil .ruban { display: none; } #versMonde { min-height: 44px; margin-top: 8px; } }
