@@ -15,6 +15,8 @@ async function prise(J, pc, ou) {
   J.verifie(n < 2, ou + ' : une pièce se laisse mal attraper (moins de 44 px)');
 }
 async function erreur(J, ou, faire) { await J.marque(); await faire(); await J.pause(250); J.fautes++; await J.consigne('#texte', ou + ', aide'); }
+// en volume, le dos se cherche : on fait tourner l'enfant au doigt
+async function tourner(J, z) { for (var k = 0; k < 8; k++) { var t = J.page.viewportSize(), y = t.height * .6, d = Math.min(t.width, 700) * .16; await J.page.mouse.move(t.width / 2 - d / 2, y); await J.page.mouse.down(); await J.page.mouse.move(t.width / 2, y); await J.page.mouse.move(t.width / 2 + d / 2, y); await J.page.waitForTimeout(120); await J.page.mouse.move(t.width / 2 + d / 2, y); await J.page.mouse.up(); await J.page.waitForTimeout(500); var s = await sonde(J), b = s && s.zones.filter(function (x) { return x.z === z; })[0]; if (b && b.vu) return b; } return null; }
 async function libre(J, ou) { await J.attendre(function () { var s = JeuCorps.sonde(); return JeuCorps.etat().bravo || (s && !s.bloque && s.etat !== 'pause'); }, null, ou + ' : le jeu attend l’enfant'); }
 
 var FACONS = {
@@ -35,7 +37,7 @@ var FACONS = {
     for (var e = 0; e < 2; e++) { var z = s.zones.filter(function (x) { return x.z !== s.z; })[e]; await erreur(J, ou, function () { return toucher(J, z.x, z.y); }); await J.pause(900); }
     var n = 0; while (!(await bravo(J)) && n++ < 30) {
       await libre(J, ou); s = await sonde(J); if (!s || !s.z || await bravo(J)) break; if (n > 1) await J.consigne('#texte', ou + ', question');
-      var b = s.zones.filter(function (x) { return x.z === s.z; })[0]; await J.marque(); await toucher(J, b.x, b.y); await J.pause(200); await J.consigne('#texte', ou + ', réponse'); await J.marque();
+      var b = s.zones.filter(function (x) { return x.z === s.z; })[0]; if (b.vu === false) b = await tourner(J, s.z) || b; await J.marque(); await toucher(J, b.x, b.y); await J.pause(200); await J.consigne('#texte', ou + ', réponse'); await J.marque();
       if (!J.verifie((await sonde(J)).reste < s.reste || (await sonde(J)).bloque, ou + ' : la bonne partie du corps touchée ne compte pas (' + s.z + ')')) break; await J.pause(300);
       await J.attendre(function (r) { var x = JeuCorps.sonde(); return JeuCorps.etat().bravo || !x || !x.bloque; }, null, ou + ' : la suite');
     }
@@ -75,7 +77,7 @@ FACONS.calcul = async function (J, s, ou) {
 };
 async function mission(J, i) {
   await J.attendre(function (i) { var e = JeuCorps.etat(); return e.ecran === 'jeu' && e.mission === i && !e.bravo; }, i, 'mission ' + (i + 1)); await J.pause(500);
-  var ou = 'm' + (i + 1); await J.consigne('#texte', ou, .8); await J.controle(ou); if (i < 2) await J.reecoute('#redire'); var s = await sonde(J); await FACONS[s.type](J, s, ou);
+  var ou = 'm' + (i + 1); await J.consigne('#texte', ou, .8); await J.controle(ou); if (i < 2) await J.reecoute('#redire'); await J.attendre(function () { return !!JeuCorps.sonde(); }, null, ou + ' : la mission arrive'); var s = await sonde(J); await FACONS[s.type](J, s, ou);
   await J.attendre(function () { return JeuCorps.etat().bravo; }, null, ou + ' : le bravo', 15000); J.defis++; await J.pause(400); await J.consigne('#savoir', ou + ', à retenir', .7); await J.controle(ou + ' bravo');
 }
 async function choisir(J, age) {

@@ -107,7 +107,12 @@ function etapes(n) { var b = $('#etapes'), h = '', i; for (i = 0; i < n; i++) h 
 function etapeFaite(i) { var p = $$('#etapes i')[i]; if (p) p.className = 'ok'; }
 
 /* ---------- effets dans la scène ---------- */
+// la mission en volume (enfant3d.js) : la scène dessinée passe au-dessus et ne garde que les effets, à la taille de l'écran
+var TROIS = null, vue3 = null, LARG = 1000;
+function preparer3D() { if (TROIS) return TROIS; try { TROIS = import('./enfant3d.js').catch(function () { return null; }); } catch (e) { TROIS = Promise.resolve(null); } return TROIS; }
+function fermer3D() { if (vue3) { vue3.fermer(); vue3 = null; } corps.classList.remove('en3d'); LARG = 1000; scene.setAttribute('viewBox', '0 0 1000 600'); }
 function monter(h) {
+  fermer3D();
   scene.innerHTML = h + '<g id="g-fx"></g><g id="g-main" class="main-aide" hidden>' + D.g('translate(0,26) rotate(-18)', D.OBJ.doigt()) + '</g>';
 }
 function etincelles(x, y, n) {
@@ -118,7 +123,7 @@ function etincelles(x, y, n) {
 }
 function bulle(x, y, t, reste) {
   var fx = $('#g-fx'); if (!fx || !t) return; var w = t.length * 11.5 + 36;
-  x = Math.max(w / 2 + 8, Math.min(992 - w / 2, x)); y = Math.max(30, y);
+  x = Math.max(w / 2 + 8, Math.min(LARG - 8 - w / 2, x)); y = Math.max(30, y);
   var el = svgEl('<g transform="translate(' + x + ',' + y + ')"><g class="bulle"><rect x="' + -w / 2 + '" y="-21" width="' + w + '" height="42" rx="21"/><text y="7.5">' + t + '</text></g></g>');
   fx.appendChild(el); if (!reste) apres(2300, function () { el.remove(); });
 }
@@ -280,7 +285,35 @@ function moteurGlisse(m, fin) {
    2. TOUCHER : « montre-moi… » sur un dessin
    zone { id, nom, ca, forme, cs (centres), r } — étape { z, dit, ok }
    ===================================================================== */
+// la même mission autour d'un enfant en volume : on le tourne, on l'approche, et on touche
+function moteurTouche3D(m, fin, M) {
+  monter('');
+  var boite = $('#jeu'), v, i = 0, err = 0, bloque = false, noms = {}; m.zones.concat(Z_EN_PLUS).forEach(function (z) { noms[z.id] = z; });
+  try { v = M.ouvrir(boite, m.e, { cadre: m.trois, toucher: toucher }); } catch (e) { TROIS = Promise.resolve(null); return moteurTouche(m, fin); }
+  vue3 = v; corps.classList.add('en3d'); LARG = boite.clientWidth; scene.setAttribute('viewBox', '0 0 ' + LARG + ' ' + boite.clientHeight);
+  var plus = melange(Z_EN_PLUS.filter(function (z) { return z.pour === m.trois; })).slice(0, 2).map(function (z) { return { z: z.id, dit: z.dit ? z.dit.replace('*', m.e.nom) : 'Touche ' + z.nom + ' de ' + m.e.nom + '.' }; });
+  m.etapes = m.etapes.concat(plus); etapes(m.etapes.length);
+  function demander() { err = 0; bloque = false; v.indice(''); consigne(m.etapes[i].dit, D.svg(D.OBJ.doigt())); }
+  sonde = function () {
+    var et = m.etapes[i], ici = function (z) { var q = v.ou(z), p = pt({ clientX: q[0], clientY: q[1] }); return { z: z, x: p.x, y: p.y, vu: q[2] }; };
+    return { type: 'touche', trois: true, bloque: bloque || v.bouge(), z: et && et.z, reste: m.etapes.length - i, zones: m.zones.concat(et && !m.zones.some(function (z) { return z.id === et.z; }) ? [noms[et.z]] : []).map(function (z) { return ici(z.id); }) };
+  };
+  var calme = 0; function ecoute(ms) { bloque = true; clearTimeout(calme); calme = setTimeout(function () { calme = 0; bloque = false; }, ms); minuteries.push(calme); }      // taper à toute vitesse ne sert à rien : on attend que le doigt se calme
+  function toucher(id, cx, cy) {
+    if (calme) ecoute(700); if (bloque || !noms[id] || i >= m.etapes.length) return; var et = m.etapes[i], q = pt({ clientX: cx, clientY: cy }), z = noms[id], t; q.y = Math.max(70, q.y);
+    if (id === et.z) {
+      bloque = true; sons.pose(); etincelles(q.x, q.y); bulle(q.x, q.y - 50, z.nom); etapeFaite(i); v.indice(''); v.content(); t = 'Bravo, ' + z.ca + ' !'; dire(t); montrer(t);
+      if (err >= 2 && !et.bis) { m.etapes.push({ z: et.z, dit: 'Encore une fois : ' + et.dit.charAt(0).toLowerCase() + et.dit.slice(1), bis: true }); $('#etapes').appendChild(document.createElement('i')); }
+      i++; apres(1900, i < m.etapes.length ? demander : fin);
+    } else {
+      err++; sons.oups(); bulle(q.x, q.y - 50, z.nom); t = 'Ça, ' + z.ca + '. ' + (et.z === 'dos' ? 'Fais tourner ' + m.e.nom + ' pour voir son dos.' : 'Cherche ' + noms[et.z].nom + '.'); dire(t); montrer(t); v.indice(et.z, true); if (err >= 2) v.montrer(et.z);
+      ecoute(850);
+    }
+  }
+  demander();
+}
 function moteurTouche(m, fin) {
+  if (m.trois && !m.plat) { var attend = true, tard, moi = enCours; monter(''); sonde = null; consigne('Voici ' + m.e.nom + ' !', D.svg(D.OBJ.doigt())); tard = setTimeout(function () { if (attend) { attend = false; m.plat = true; moteurTouche(m, fin); } }, 9000); minuteries.push(tard); preparer3D().then(function (M) { return M && M.charger(m.e).then(function () { return M; }, function () { return null; }); }).then(function (M) { if (!attend || enCours !== moi) return; attend = false; clearTimeout(tard); if (M) moteurTouche3D(m, fin, M); else { m.plat = true; moteurTouche(m, fin); } }); return; }
   var i = 0, err = 0, bloque = false, zs = {};
   m.zones.forEach(function (z) { zs[z.id] = z; });
   monter(m.decor + '<g transform="' + m.f.tr + '"><g id="g-halos">' + m.zones.map(function (z) {
@@ -567,6 +600,12 @@ var Z_CORPS = [
   { id: 'main', nom: 'la main', ca: 'c’est la main', forme: '<circle cx="-99" cy="276" r="29"/><circle cx="99" cy="276" r="29"/>', cs: [[-99, 276], [99, 276]], r: 30 },
   { id: 'pied', nom: 'le pied', ca: 'c’est le pied', forme: '<ellipse cx="-44" cy="442" rx="36" ry="24"/><ellipse cx="44" cy="442" rx="36" ry="24"/>', cs: [[-44, 440], [44, 440]], r: 34 }
 ];
+// ce que le volume permet en plus : tourner autour, et des noms plus précis
+var Z_EN_PLUS = [
+  { id: 'dos', nom: 'le dos', ca: 'c’est le dos', pour: 'corps', dit: 'Fais tourner * avec ton doigt, et touche son dos.' },
+  { id: 'front', nom: 'le front', ca: 'c’est le front', pour: 'visage' }, { id: 'menton', nom: 'le menton', ca: 'c’est le menton', pour: 'visage' },
+  { id: 'poitrine', nom: 'la poitrine', ca: 'c’est la poitrine', pour: 'corps' }, { id: 'cou', nom: 'le cou', ca: 'c’est le cou' }, { id: 'fesses', nom: 'les fesses', ca: 'ce sont les fesses' }
+];
 var Z_VISAGE = [
   { id: 'cheveux', nom: 'les cheveux', ca: 'ce sont les cheveux', forme: '<path d="M-68 62C-74 10-36-4 0-4s74 14 68 66C44 40 22 32 0 32s-44 8-68 30z"/>', cs: [[0, 18]], r: 30 },
   { id: 'oreilles', nom: 'les oreilles', ca: 'ce sont les oreilles', forme: '<circle cx="-67" cy="78" r="15"/><circle cx="67" cy="78" r="15"/>', cs: [[-66, 78], [66, 78]], r: 17 },
@@ -585,13 +624,13 @@ var SENS = {
 
 function mToucheCorps(e) {
   var f = F(500, 26, 1.18);
-  return { type: 'touche', f: f, zones: Z_CORPS,
+  return { type: 'touche', trois: 'corps', e: e, f: f, zones: Z_CORPS,
     decor: rond(500, 300, 285) + tapis(500) + D.g(f.tr, D.enfant(e)),
     etapes: melange(Z_CORPS).map(function (z) { return { z: z.id, dit: 'Touche ' + z.nom + ' de ' + e.nom + '.' }; }) };
 }
 function mToucheVisage(e) {
   var f = F(500, 80, 2.9);
-  return { type: 'touche', f: f, zones: Z_VISAGE,
+  return { type: 'touche', trois: 'visage', e: e, f: f, zones: Z_VISAGE,
     decor: rond(500, 300, 290) + D.g(f.tr, D.tronc(e) + D.tete(e)),
     etapes: melange(Z_VISAGE).map(function (z) { return { z: z.id, dit: 'Touche ' + z.nom + ' de ' + e.nom + '.' }; }) };
 }
@@ -857,11 +896,11 @@ function arreter() {
   minuteries.forEach(clearTimeout); minuteries = [];
   if (auRevoir) { auRevoir(); auRevoir = null; }
   clavier = null; sonde = null; scene.onpointerdown = scene.onpointermove = scene.onpointerup = scene.onpointercancel = null;
-  scene.innerHTML = ''; chut(); enCours = null;
+  fermer3D(); scene.innerHTML = ''; chut(); enCours = null;
 }
 function accueil() { arreter(); ecran('accueil'); }
 function carte() {
-  arreter(); liste = missions(age); ecran('carte');
+  arreter(); liste = missions(age); ecran('carte'); if (age === 4) preparer3D();
   var fait = memo.fait[age], prochaine = -1, h = '';
   loin = dAvance(age); corps.dataset.serie = age;
   $('#plusFacile').hidden = age === 4; $('#plusDifficile').hidden = age === 9 || age === 7 && !(finie(7) || memo.fait[9].length > 0 || cran() >= 8.8);

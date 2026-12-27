@@ -1,0 +1,9 @@
+// node outils-jeux/vignettes.js [nom…] : photographie les héros de joueurs/heros3d.js en buste, dans joueurs/heros/NOM.webp (pour les écrans sans 3D et les listes).
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'), T = { js: 'text/javascript', html: 'text/html', png: 'image/png' };
+const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); if (u === '/v') { r.setHeader('content-type', 'text/html'); return r.end('<body style="margin:0"><script type="importmap">{"imports":{"three":"/ile-des-jeux/lib/three.module.min.js"}}</script><div id="b" style="width:372px;height:296px"></div>'); } fs.readFile(path.join(R, u), (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': T[u.split('.').pop()] || 'application/octet-stream' }); r.end(b); }); }).listen(0, async () => {
+  const nav = await require('playwright').chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await nav.newPage(); p.on('pageerror', e => console.log(e.message)); await p.goto('http://127.0.0.1:' + srv.address().port + '/v');
+  const noms = process.argv.slice(2).length ? process.argv.slice(2) : await p.evaluate(async () => Object.keys((await import('/joueurs/heros3d.js')).HEROS));
+  for (const n of noms) { const d = await p.evaluate(async n => { const m = await import('/joueurs/heros3d.js'), b = document.getElementById('b'), v = await m.portrait(b, n, { angle: -0.3, buste: true, photo: true }); await new Promise(f => setTimeout(f, 350)); const c = document.createElement('canvas'); c.width = 372; c.height = 296; c.getContext('2d').drawImage(v.toile, 0, 0, 372, 296); const u = c.toDataURL('image/webp', 0.86); v.fermer(); return u; }, n); fs.writeFileSync(path.join(R, 'joueurs/heros', n + '.webp'), Buffer.from(d.split(',')[1], 'base64')); }
+  await nav.close(); srv.close(); console.log(noms.length + ' vignettes');
+});

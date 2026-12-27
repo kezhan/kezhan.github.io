@@ -47,7 +47,7 @@ function examiner() {
 
 (async function () {
   var playwright = require('playwright'), srv = await serveur(), URL = 'http://127.0.0.1:' + srv.address().port + JEU;
-  var nav = await playwright.chromium.launch(), erreurs = [];
+  var nav = await playwright.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), erreurs = [];
   async function ouvrir(taille, options) {
     options = options || {};
     var ctx = await nav.newContext({ viewport: { width: taille[0], height: taille[1] }, hasTouch: true });
@@ -79,7 +79,7 @@ function examiner() {
 
   // joue la mission ouverte jusqu'au bravo ; « enfant » : commence par se tromper comme un enfant
   async function jouer(p, enfant) {
-    var s = await sonde(p), notes = [], t0 = Date.now(), i, k;
+    await attendre(p, function () { return sonde(p); }, 12000); var s = await sonde(p), notes = [], t0 = Date.now(), i, k;
     if (!s) return { fini: false, notes: ['pas de mission'] };
     if (s.type === 'glisse') {
       if (enfant) {
@@ -108,7 +108,9 @@ function examiner() {
       while (Date.now() - t0 < 90000) {
         if ((await etat(p)).bravo) break;
         s = await sonde(p); if (!s || s.bloque || !s.z) { await p.waitForTimeout(150); continue; }
-        var zz = s.zones.filter(function (x) { return x.z === s.z; })[0]; await toucher(p, zz.x, zz.y); await p.waitForTimeout(150);
+        var zz = s.zones.filter(function (x) { return x.z === s.z; })[0];
+        if (zz.vu === false) { var vp = p.viewportSize(), dx = Math.min(vp.width, 700) * .16; await p.mouse.move(vp.width / 2, vp.height * .6); await p.mouse.down(); await p.mouse.move(vp.width / 2 + dx, vp.height * .6, { steps: 4 }); await p.waitForTimeout(100); await p.mouse.move(vp.width / 2 + dx, vp.height * .6); await p.mouse.up(); await p.waitForTimeout(450); continue; }   // en volume : on le fait tourner
+        await toucher(p, zz.x, zz.y); await p.waitForTimeout(150);
       }
     } else if (s.type === 'frotte') {
       if (enfant && s.autres.length) {
@@ -213,7 +215,7 @@ function examiner() {
 
   /* ---------- 2. d'une partie à l'autre, ça change ---------- */
   console.log('Variété');
-  async function photo(a, i) { await p.evaluate(function (x) { window.JeuCorps.lancer(x[0], x[1]); }, [a, i]); var s = await sonde(p); return JSON.stringify(s.pieces ? s.pieces.map(function (x) { return [x.t, x.x, x.y]; }) : s.z) + (await p.evaluate(function () { return document.getElementById('scene').innerHTML.length; })); }
+  async function photo(a, i) { await p.evaluate(function (x) { window.JeuCorps.lancer(x[0], x[1]); }, [a, i]); await attendre(p, function () { return sonde(p); }, 12000); var s = await sonde(p); return JSON.stringify(s.pieces ? s.pieces.map(function (x) { return [x.t, x.x, x.y]; }) : s.z) + (await p.evaluate(function () { return document.getElementById('scene').innerHTML.length; })); }
   var memes = [];
   for (var c of [[4, 0], [4, 1], [4, 4], [4, 5], [7, 0], [7, 2], [7, 7], [7, 8]]) {
     var vues = {}; for (var n = 0; n < 5; n++) vues[await photo(c[0], c[1])] = 1;
@@ -279,7 +281,7 @@ function examiner() {
     await voir('accueil'); await r3.click('.age[data-age="4"]'); await voir('carte-4');
     for (var m4 of [0, 1, 2, 3, 4, 5, 9]) { await r3.evaluate(function (i) { window.JeuCorps.lancer(4, i); }, m4); await voir('4-' + (m4 + 1), true);
       if (m4 === 2 && t[0] === 844) {   // le nez fait 30 px sur un téléphone : un doigt posé juste à côté doit quand même le toucher
-        var zn = (await sonde(r3)).zones.filter(function (z) { return z.z === 'nez'; })[0], pn = await ecran(r3, zn.x, zn.y);
+        await attendre(r3, function () { return sonde(r3); }, 12000); await r3.waitForTimeout(700); var zn = (await sonde(r3)).zones.filter(function (z) { return z.z === 'nez'; })[0], pn = await ecran(r3, zn.x, zn.y);
         await r3.mouse.click(pn[0] + 18, pn[1]); await r3.waitForTimeout(150);
         var bn = await r3.evaluate(function () { var b = document.querySelector('#scene .bulle'); return b ? b.textContent : ''; });
         dit(/nez/.test(bn), 'téléphone couché : un doigt posé 18 px à côté du nez touche bien le nez (« ' + bn + ' »)');

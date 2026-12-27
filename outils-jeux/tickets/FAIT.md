@@ -83,3 +83,6 @@ Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
 - E4, deuxième partie : l'univers des savoirs et la tour des géants, derrière chaque carte ses jeux et son chemin, les jeux font gagner leurs cartes
 - 27 décembre : le combat de cartes devient un vrai entraînement (`cartes/combat.js`, robot `cartes/outils/combattre.js`) : attaquer avec ce qu'on sait de ses cartes, trouver l'erreur du robot et la corriger, revanche sur la question ratée, bilan, erreurs à réparer pour gagner son paquet même battu
 - 27 décembre : univers, on approche l'endroit pointé et on se déplace librement ; l'étoile du centre s'appelle « Moi »
+
+- 26/12/2026 — « Touche la tête de Lina » en volume : quatre enfants au style des petits, grands, qu'on tourne, qu'on rapproche, et qui rient. Demandé par l'auteur (réalistes : essayés, abandonnés). `jeu-corps/enfant3d.js`, `joueurs/heros3d.js`.
+- 26/12/2026 — Le combat refait : seulement des personnages, équipés d'une énergie et de trois cartes, avec des conseils et des combinaisons. Voir E4.

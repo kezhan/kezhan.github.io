@@ -19,6 +19,9 @@ Demande de l'auteur (26 décembre) : aller plus loin que le programme. Culture, 
 ## La vie privée
 Le site et ce dossier sont publics : rien sur les enfants de l'auteur (prénom, âge, école, club, horaires, photo). On écrit « un enfant qui fait du karaté », jamais de qui il s'agit.
 
+## Les personnages et les objets en 3D
+Chercher d'abord ce qui existe, en domaine public (CC0), avant de modeler soi-même ; vérifier la licence de chaque lot et la noter dans `outils-jeux/sources.md`. Le style est celui des petits : grosse tête, formes rondes, couleurs franches (KayKit, Kenney). Pas d'humains réalistes : l'essai a déplu. Les héros se chargent par `joueurs/heros3d.js`.
+
 ## Les séries difficiles
 Le plan de la semaine (mis au propre le 26 décembre, à la demande de l'auteur). On suit l'ordre ; une ligne = un résultat visible, publié et vérifié.
 Une série difficile, c'est : 8 à 11 missions pour les 9-12 ans, un niveau qui suit l'enfant, un escalier « Plus facile / Plus difficile », et un vérificateur qui refait les comptes. Modèles à copier : `jeu-internet/grands.js` (jeu à données), `jeu-route/grands.js` (jeu à scènes).
