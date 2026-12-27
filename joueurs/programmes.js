@@ -150,6 +150,7 @@
     { id: 'langue', nom: 'Lecture et langues', mesure: false, notions: [
       g('sons', 'Lire les lettres et les sons', 'jeu-lettres jeu-lecture', { F: [CP, 'CP', 'ff', 'lire tous les sons, même les plus complexes'], L: [8, 'cycle 2', 'l26', 'langue d’alphabétisation au choix : allemand ou français'] }),
       g('fluence', 'Lire un texte', 'ile-aux-mots academia jeu-histoires', { F: [CE1, 'CE1', 'ff', '90 mots par minute (30 en fin de CP)'], L: [8, 'cycle 2', 'l26', 'niveau A1.2 dans la langue d’alphabétisation'] }),
+      g('raconter', 'Les façons de raconter, et la littérature', 'jeu-riviere jeu-histoires jeu-mythes'),
       g('ecrire', 'Écrire à la main', 'jeu-ecriture', { F: [CE1, 'CE1', 'ff', 'copier trois ou quatre phrases lisibles'] }),
       g('hanzi', 'Lire et tracer les caractères chinois', 'jeu-chinois', { C: [8, '1re et 2e années', 'cy', 'reconnaître 1 600 caractères, en écrire 800'] }),
       g('orthographe', 'Orthographe, grammaire et mots', 'jeu-orthographe jeu-grammaire jeu-moulin'),
