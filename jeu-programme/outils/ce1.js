@@ -14,14 +14,17 @@ const JUSTE = {
   ordre: async (c, q) => { for (const i of q.bon) await c('.reserve [data-k="' + i + '"]'); await c('#ok'); },
   construire: async (c, q) => { const m = [Math.floor(q.bon / 100), Math.floor(q.bon / 10) % 10, q.bon % 10]; for (const j of [0, 1, 2]) for (let i = 0; i < m[j]; i++) await c('[data-k="' + 'cdu'[j] + '+"]'); await c('#ok'); },
   fraction: async (c, q) => { if (q.coupe) for (let i = 1; i < q.bon[1]; i++) await c('[data-k="d+"]'); for (let i = 0; i < q.bon[0]; i++) if (i % 2) await c('.part:not(.mise)'); else await c('[data-k="n+"]'); await c('#ok'); },
-  cases: async (c, q) => { const b = q.lignes.flat().filter(x => x && typeof x === 'object'); for (let i = b.length - 1; i >= 0; i--) if (!b[i].r) { await c('.case[data-k="' + i + '"]'); await chiffres(c, b[i].b); } await c('#ok'); }
+  cases: async (c, q) => { const b = q.lignes.flat().filter(x => x && typeof x === 'object'); for (let i = b.length - 1; i >= 0; i--) if (!b[i].r) { await c('.case[data-k="' + i + '"]'); await chiffres(c, b[i].b); } await c('#ok'); },
+  rangees: async (c, q) => { for (const j of [0, 1]) for (let i = 1; i < q.bon[j]; i++) await c('[data-k="' + 'lc'[j] + '+"]'); await c('#ok'); },
+  sauts: async (c, q) => { for (const v of q.sol) await c('[data-k="' + v + '"]'); await c('#ok'); }, partage: async (c, q) => { for (let i = 0; i < q.bon; i++) await c('[data-k="x+"]'); await c('#ok'); }
 };
 // un geste faux
 const FAUX = {
   choix: (c, q, i) => c('.reponse [data-k]:not([data-k="' + q.bon + '"]):not([disabled])'), touche: (c, q, i) => c('.vue .cible:not([data-k="' + q.bon + '"]):not(.faux)'), nombre: async (c, q) => { await chiffres(c, q.bon + 1); await c('#ok'); },
   ordre: async (c, q, i, p) => { for (;;) { const x = p.locator('.reserve [data-k]'); if (!await x.count()) break; const l = await x.evaluateAll(e => e.map(b => +b.dataset.k)), pose = await p.locator('.places [data-k]').count(); await c('.reserve [data-k="' + (l.find(z => z !== q.bon[pose]) ?? l[0]) + '"]'); } await c('#ok'); },
   construire: async c => { await c('[data-k="u+"]'); await c('#ok'); }, fraction: async (c, q) => { await c(q.coupe ? '[data-k="d+"]' : '#ok'); await c('#ok').catch(() => { }); },
-  cases: async (c, q) => { const b = q.lignes.flat().filter(x => x && typeof x === 'object'); for (let i = 0; i < b.length; i++) if (!b[i].r) { await c('.case[data-k="' + i + '"]'); await c('[data-t="e"]'); await c('[data-t="' + (+String(b[i].b)[0] + 1) % 10 + '"]'); } await c('#ok'); }
+  cases: async (c, q) => { const b = q.lignes.flat().filter(x => x && typeof x === 'object'); for (let i = 0; i < b.length; i++) if (!b[i].r) { await c('.case[data-k="' + i + '"]'); await c('[data-t="e"]'); await c('[data-t="' + (+String(b[i].b)[0] + 1) % 10 + '"]'); } await c('#ok'); },
+  rangees: async c => { await c('#ok'); }, partage: async c => { await c('#ok'); }, sauts: async (c, q) => { await c('[data-k="' + q.boutons[0] + '"]'); await c('[data-k="' + q.boutons[0] + '"]'); await c('#ok'); }
 };
 async function ouvrir(nav, l, h, base) { const t = l + 'x' + h + ' ', p = await nav.newPage({ viewport: { width: l, height: h }, hasTouch: true }); p.setDefaultTimeout(8000); p.on('pageerror', e => ok(false, t + e.message)); await p.goto(base + 'jeu-programme/?presse'); await p.click('[data-classe="fr-ce1-maths"]'); return p; }
 async function lignes(nav, l, h, base, L) {

@@ -110,3 +110,14 @@ button.bon { background: #dff5e7 !important; border-color: var(--vert) !importan
 }
 .empile { width: min(100%, 360px); }
 @media (max-aspect-ratio: 5/4) and (max-height: 700px) { .finie.t-choix .vue svg { max-height: 22vh; } }
+.cases td:first-child:not(:only-child) { font-size: 20px; } .posee td:first-child:not(:only-child) { font-size: 26px; min-width: 24px; width: auto; }
+.cote { display: flex; align-items: center; justify-content: center; gap: 26px; width: 100%; } .cote svg { width: auto; flex: 0 1 auto; min-width: 0; height: 24vh; } .t-rangees .tout svg { height: 25vh; width: auto; } .t-rangees .outils b { width: 170px; } .t-rangees .vue svg { height: 15vh; width: auto; }
+.file { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; min-height: 120px; max-width: 560px; margin: 0 auto 14px; } .file b { background: #fff; border-radius: 14px; padding: 8px 14px; font-size: 28px; box-shadow: 0 3px 0 var(--bord); } .file b:last-child { box-shadow: 0 3px 0 var(--or2); background: #fff6df; } .file i { font-style: normal; color: var(--bleu); font-size: 19px; } .ordres { flex-wrap: wrap; } .ordres .saut { font-size: 22px; font-weight: 800; } .ordres [data-k="x"] { font-size: 26px; }
+.jetons { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; } .jetons i { width: 14px; height: 14px; border-radius: 50%; background: var(--bleu); } .pile { min-height: 76px; max-width: 380px; margin: 0 auto 8px; text-align: center; } .pile .jetons i { background: var(--rouge); } .assiettes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; min-height: 76px; } .assiette { width: 72px; min-height: 72px; border-radius: 36px; background: #fff3dc; border: 3px solid #d6a45c; display: flex; align-items: center; justify-content: center; padding: 6px; } .t-partage .outils b { width: 150px; }
+.finie .ordres, .finie .outils { display: none; }
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) {
+  .t-rangees .reponse, .t-partage .reponse { display: flex; align-items: center; justify-content: center; gap: 12px; } .t-rangees .outils, .t-partage .outils { flex-direction: column-reverse; } .t-rangees .outils b, .t-partage .outils b { width: 84px; } .t-rangees .tout svg { height: 38vh; } .t-rangees .vue { flex: .7; } .t-rangees .vue svg { height: 26vh; } .file { min-height: 64px; margin-bottom: 8px; } .file b { font-size: 24px; padding: 4px 10px; } .pile { width: 130px; margin: 0; } .cote svg { height: 34vh; } .ordres .saut { width: 66px; }
+}
+@media (min-height: 521px), (max-aspect-ratio: 5/4) { .t-cases .touches { width: 270px; } }
+.cases td:first-child { white-space: nowrap; } .tableau td { padding: 0 4px; } .tableau tr:first-child td { font-size: 15px; height: 26px; color: var(--doux); }
+@media (max-width: 520px) { .ordres .saut, .t-sauts .ordres [data-k="x"] { width: 58px; } .t-sauts .ordres { gap: 6px; } }

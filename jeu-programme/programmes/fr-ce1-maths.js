@@ -1,7 +1,7 @@
 /* Mathématiques, CE1, France : chaque ligne des « Objectifs d'apprentissage » du programme de cycle 2, mot pour mot (même forme que fr-cp-maths.js).
  * Un identifiant déjà pris au CP désigne la même idée, un an plus loin. max : le plus grand nombre. suite : ce qui n'est pas encore là, dit à l'enfant et au parent. */
 (window.Programmes = window.Programmes || []).push({
-  id: 'fr-ce1-maths', pays: 'France', classe: 'CE1', matiere: 'Mathématiques', max: 1000, suite: 'Les autres parties du CE1 arrivent : les opérations, les problèmes, les mesures et les figures.',
+  id: 'fr-ce1-maths', pays: 'France', classe: 'CE1', matiere: 'Mathématiques', max: 1000, suite: 'Les autres parties du CE1 arrivent : les mesures et les figures.',
   source: { titre: 'Programme de mathématiques du cycle 2, annexe 4 du Bulletin officiel n° 41 du 31 octobre 2024',
     url: 'https://www.education.gouv.fr/sites/default/files/document/Annexe%204%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20du%20cycle%202-403821.pdf' },
   parties: [
@@ -29,6 +29,28 @@
       ['compfrac', 'Qui a le plus de parts ?', 'Comparer des fractions ayant le même dénominateur.', 'compFracM', 'jeu-fractions', 'Partage une tablette en parts égales. Montre deux sixièmes, puis cinq sixièmes : que vois-tu ?'],
       ['compun', 'Un tiers ou un sixième ?', 'Comparer des fractions dont le numérateur est 1.', 'compUnM', 'jeu-fractions', 'Verse un verre d’eau en deux parts égales, puis un autre en quatre. Quelle part préfères-tu ?'],
       ['addfrac', 'Ajouter des parts', 'Additionner et soustraire des fractions de même dénominateur.', 'addFracM', 'jeu-fractions', 'Pose huit cartes en ligne : c’est le tout. Prends-en deux, puis trois. Quelle fraction as-tu ?']
+    ] },
+    { nom: 'Les opérations', dessin: 'operations', extrait: true, lignes: [
+      ['posee', 'Poser une opération', 'Poser et effectuer des additions et des soustractions en colonnes.', 'poseeM', 'jeu-calcul', 'Prends deux nombres de pages. Pose l’addition sur une feuille, puis vérifie avec un grand.'],
+      ['fois', 'Le signe ×', 'Comprendre et utiliser le symbole « × ».', 'foisM', 'jeu-tables', 'Cherche des objets en rangées : œufs, carreaux, chocolat. Écris la multiplication.'],
+      ['commut', 'Dans un sens ou dans l’autre', 'Comprendre et savoir que la multiplication est commutative.', 'commutM', 'jeu-tables', 'Fais trois rangées de cinq pâtes. Regarde-les de côté : combien de rangées vois-tu ?']
+    ] },
+    { nom: 'Le calcul dans la tête', dessin: 'tete', extrait: true, lignes: [
+      ['tables', 'Les tables d’addition', 'Connaitre dans les deux sens les tables d’addition.', 'tablesM', 'jeu-3d-sentier', 'Tire deux cartes et dis la somme. Puis cache une carte : quelqu’un la retrouve-t-il ?'],
+      ['tablesx', 'Les tables de multiplication', 'Connaitre dans les deux sens les tables de multiplication.', 'tablesxM', 'jeu-tables', 'Monte l’escalier en disant la table de 3, une marche par nombre. Redescends sans regarder.'],
+      ['doubles', 'Doubles, moitiés et 25', 'Connaitre des faits multiplicatifs usuels.', 'usuelsM', 'jeu-tables', 'Double une recette : écris deux fois chaque quantité. Un grand vérifie avec toi.'],
+      ['pmdiz', 'Des dizaines, des centaines', 'À relire dans le texte officiel : ajouter ou soustraire des dizaines entières, des centaines entières.', 'pmdizM', 'jeu-3d-sentier', 'Prends un nombre de pages. Ajoute 30, puis 200, puis enlève 30, sans rien écrire.'],
+      ['fois10', 'Dix fois plus', 'Multiplier par 10 un nombre inférieur à 100.', 'fois10M', 'jeu-tables', 'Combien de doigts ont toutes les personnes de ta classe ? Trouve sans compter un par un.'],
+      ['plus9', 'Ajouter 9, 19 ou 29', 'Ajouter 9, 19 ou 29 à un nombre.', 'plus9M', 'jeu-3d-sentier', 'Un jouet à 19 euros, un autre à 34 euros. Trouve le total de tête, et explique ta ruse.'],
+      ['moins9', 'Enlever 9 par ruse', 'Soustraire 9 à un nombre.', 'moins9M', 'jeu-3d-sentier', 'Pars de 100 et enlève 9, encore et encore. Regarde les chiffres : que remarques-tu ?'],
+      ['moinsp', 'Enlever un petit nombre', 'Soustraire un nombre inférieur à 9 à un nombre.', 'moinspM', 'jeu-3d-sentier', 'Lance un dé et enlève-le de 100. Continue : qui arrive à zéro le premier ?'],
+      ['moitie', 'La moitié d’un grand nombre', 'Déterminer la moitié d’un nombre pair.', 'moitieM', 'jeu-fractions', 'Pèse un paquet de farine de cuisine. Verse la moitié dans un bol, et vérifie.'],
+      ['produit', 'Treize fois sept', 'Calculer le produit d’un nombre compris entre 11 et 19 par un nombre inférieur à 10.', 'produitM', 'jeu-tables', 'Compte les carreaux d’un mur : une grande partie de dix, puis le reste. Ajoute les deux.']
+    ] },
+    { nom: 'Les problèmes', dessin: 'problemes', extrait: true, lignes: [
+      ['pb1', 'Le tout, le morceau, l’écart', 'Résoudre des problèmes additifs en une étape de types parties-tout et comparaison.', 'pb1M', 'jeu-calcul', 'Compare deux tailles de la famille. Combien de centimètres de plus pour le plus grand ?'],
+      ['pb2', 'En deux étapes', 'Résoudre des problèmes additifs en deux étapes.', 'pb2M', 'jeu-calcul', 'Raconte ta collection : ce que tu avais, ce que tu as reçu, puis donné. Pose la question.'],
+      ['pb3', 'Paquets et partages', 'Résoudre des problèmes multiplicatifs en une étape.', 'pb3M', 'jeu-tables', 'Mets la table : combien de couverts en tout ? Cherche une multiplication qui le dit.']
     ] }
   ]
 });
