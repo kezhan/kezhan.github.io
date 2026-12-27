@@ -1,7 +1,13 @@
 # À faire
 
-Le sommaire seulement : une ligne par ticket, dans l’ordre. Prendre le premier, ouvrir son fichier (`tickets/K5.md`) et lui seul. Fini : vérifier, publier, ajouter une ligne à la fin de `tickets/FAIT.md`, effacer le fichier et sa ligne ici.
-Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. Une demande de l’auteur passe devant : l’écrire d’abord dans `tickets/DEMANDES.md`, puis la traiter. Règles : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
+Le sommaire seulement : une ligne par ticket, dans l’ordre. Plusieurs sessions et plusieurs comptes y travaillent : on ne commence rien sans l’avoir pris.
+
+    node outils-jeux/tickets.js                       ce qui est libre, pris, fini
+    node outils-jeux/tickets.js prendre A8            avant d’écrire la première ligne ; puis lire tickets/A8.md, et lui seul
+    node outils-jeux/tickets.js finir A8 "…"          vérifié et publié
+    node outils-jeux/tickets.js rendre A8 "…"         en pause : où j’en suis
+
+Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’abord dans `tickets/DEMANDES.md`, puis la traiter. Règles, dont « Travailler à plusieurs » : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
 ## D’urgence (demandé le 26 décembre)
 - [A8](tickets/A8.md) Les symboles peints sur la route
@@ -97,3 +103,6 @@ Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. U
 - [F1](tickets/F1.md) Jeux de Noël : séries difficiles
 - [G1](tickets/G1.md) Réécouter les 30 sons chinois (il faut une personne)
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
+
+## Nouveaux, à ranger
+- [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout

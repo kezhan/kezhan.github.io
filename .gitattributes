@@ -1,0 +1,2 @@
+# Deux branches ajoutent chacune leur ligne : on garde les deux.
+outils-jeux/tickets/FAIT.md merge=union

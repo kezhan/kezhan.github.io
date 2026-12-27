@@ -2,6 +2,17 @@
 
 À lire une fois au début d’une séance, pas à chaque ticket.
 
+## Travailler à plusieurs
+Demande de l'auteur (27 décembre) : plusieurs sessions, de plusieurs comptes, travaillent sur ce dépôt ; chacune traite ses tickets sans gêner les autres. Le modèle est celui de ses autres dépôts : ce qui est pris se voit d'un coup d'œil, et la prise est poussée avant de travailler.
+1. **Rien sans ticket.** `node outils-jeux/tickets.js`, choisir un ticket libre, puis `prendre A8 --qui="mon sujet" --touche=jeu-route`. L'outil écrit la prise sur ta branche et la pousse ; il lit celles de toutes les branches. Il refuse un ticket déjà pris ou déjà fini ailleurs.
+2. **Un ticket, une branche partie de `origin/master`**, et un petit sujet. Plus la branche vit longtemps, plus la réunion est dure.
+3. **Avant de toucher à un jeu** : `node outils-jeux/tickets.js qui jeu-route` dit quelles branches y ont du travail pas encore réuni. S'il y en a, on part de ce travail ou on choisit un autre ticket.
+4. **Fichiers communs** (`joueurs/joueurs.js`, `ile-des-jeux/jeux.js`, `outils-jeux/tous.js`) : de petits changements, poussés vite, et annoncés par `--touche`.
+5. **Pousser souvent.** Une branche muette depuis 24 heures ne tient plus son ticket : une autre session le reprend, après avoir regardé ce qui est fait.
+6. **Finir** : `finir A8 "ce qui est fait, et le contrôle qui le prouve"`. La session n'écrit que ses propres fichiers. Celle qui réunit dans `master` lance ensuite `ranger`, qui met à jour ce sommaire et les renvois.
+7. **On ne touche pas au ticket, à la branche ni aux fichiers en cours d'une autre session.** Une remarque s'écrit dans un nouveau ticket : `nouveau M "titre" "ce qui est demandé"`.
+Contrôle du système : `node outils-jeux/tickets.essai.js`.
+
 ## Le but (dit par l’auteur, 26 décembre 2026)
 Réconcilier la vraie vie, l'apprentissage et les jeux. Il y a trop de jeux dont on ne sait pas s'ils servent à quelque chose, et les parents n'ont pas confiance. Ici, chaque jeu suit un programme, et c'est le programme officiel : l'enfant joue, il apprend en jouant, et le parent voit si le programme est satisfait. Les contrôles existent aussi, parce qu'ils existent dans la vraie vie : une note, un chrono si l'on veut. Comme Khan Academy, mais avec de vrais jeux, plus d'interaction et de la 3D plutôt qu'un tableau noir.
 

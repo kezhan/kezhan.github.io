@@ -1,0 +1,10 @@
+# Pour toute session qui travaille ici
+
+Plusieurs sessions, de plusieurs comptes, travaillent en même temps sur ce dépôt. Avant d'écrire la première ligne :
+
+1. `git fetch origin`, puis `node outils-jeux/tickets.js` : ce qui est libre, pris, fini.
+2. Prendre un ticket : `node outils-jeux/tickets.js prendre A8 --qui="mon sujet" --touche=jeu-route`. Refusé : en prendre un autre.
+3. Avant de toucher à un jeu : `node outils-jeux/tickets.js qui jeu-route`.
+4. À la fin : `finir A8 "…"`, ou `rendre A8 "où j'en suis"`.
+
+Une demande de l'auteur s'écrit d'abord dans `outils-jeux/tickets/DEMANDES.md`, avec son ticket. Les règles : `outils-jeux/tickets/REGLES.md`. Le dépôt et le site sont publics : rien de personnel, aucun code secret.
