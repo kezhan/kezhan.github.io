@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon dessin sur papier</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Dessiner sur une vraie feuille, la prendre en photo : le jeu blanchit la feuille, regarde l’ensemble et donne une idée pour continuer. La photo reste sur l’appareil.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="papier.css">
+</head>
+<body data-ecran="sujets">
+<header>
+  <a id="retour" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Retour</a>
+  <button type="button" id="dis" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4zM8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg></button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="croix" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button>
+</header>
+<main>
+  <section id="sujets">
+    <h1>Prends une feuille et des crayons</h1>
+    <p class="sous">Dessine pour de vrai, puis prends ton dessin en photo. Que vas-tu dessiner&nbsp;?</p>
+    <div id="liste"></div>
+    <button type="button" id="versMur" class="gros clair">Mes dessins sur papier</button>
+  </section>
+  <section id="papier" hidden>
+    <div class="deux">
+      <div id="pImage"></div>
+      <div>
+        <h1 id="pTitre"></h1>
+        <p class="sous">Prends ton temps. Tu peux ajouter&nbsp;:</p>
+        <ul id="idees"></ul>
+        <p id="alerte" role="status"></p>
+        <div class="boutons">
+          <label class="gros"><input type="file" id="prendre" accept="image/*" capture="environment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l1.5-2.5h5L16 8h4v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>J’ai fini : la photo</label>
+          <label class="gros clair"><input type="file" id="choisir" accept="image/*">Choisir une image</label>
+        </div>
+        <p class="note">Pose la feuille à plat, dans la lumière. La photo reste sur cet appareil&nbsp;: elle n’est envoyée nulle part.</p>
+      </div>
+    </div>
+  </section>
+  <section id="cadrage" hidden>
+    <h1>Mets les ronds sur les coins de ta feuille</h1>
+    <div id="cadre"><canvas id="photo"></canvas><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon id="contour"/></svg>
+      <button type="button" class="coin" aria-label="Coin en haut à gauche"></button><button type="button" class="coin" aria-label="Coin en haut à droite"></button><button type="button" class="coin" aria-label="Coin en bas à droite"></button><button type="button" class="coin" aria-label="Coin en bas à gauche"></button></div>
+    <div class="boutons"><button type="button" id="cadreOk" class="gros">C’est bien cadré</button><button type="button" id="reprendre" class="gros clair">Reprendre la photo</button></div>
+  </section>
+  <section id="bilan" hidden>
+    <div class="deux">
+      <div class="toile"><div id="avantApres"></div><button type="button" id="voir" class="petit"></button></div>
+      <div>
+        <h1><span id="bTitre"></span> <span id="gagne"></span></h1>
+        <ul id="notes"></ul>
+        <p id="bien"></p>
+        <p id="idee"></p>
+        <p id="garde" role="status"></p>
+        <div class="boutons"><button type="button" id="mieux" class="gros">J’ajoute quelque chose</button><button type="button" id="autre" class="gros clair">Un autre dessin</button></div>
+        <div class="boutons"><button type="button" id="enregistre" class="petit">Enregistrer l’image</button><button type="button" id="ote" class="petit">Enlever</button></div>
+        <p class="note">Le jeu regarde la place, les couleurs, les détails et les traits. Il ne sait pas si c’est beau&nbsp;: montre ton dessin à quelqu’un&nbsp;!</p>
+      </div>
+    </div>
+  </section>
+  <section id="galerie" hidden>
+    <h1>Mes dessins sur papier</h1>
+    <p id="vide" class="sous">Le mur est encore vide. Ton premier dessin viendra ici.</p>
+    <div id="mur"></div>
+    <button type="button" id="dessine" class="gros">Dessiner</button>
+  </section>
+</main>
+<script src="../jeu-pompiers/dessins.js"></script>
+<script src="papier.js"></script>
+</body>
+</html>

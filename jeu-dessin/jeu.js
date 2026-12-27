@@ -497,6 +497,7 @@
   $('redire').onclick = function () { if (!mem.son) return mot('Le son est coupé : touche le haut-parleur.'); dire(aDire); };
   $('maison').onclick = function () { son.clic(); if (ecran === 'carte') { document.body.dataset.age = ''; montrer('accueil'); } else carte(age); };
   $('versLibre').innerHTML = D.ICO.pinceau + '<span>Feuille libre</span>'; $('versGalerie').innerHTML = D.ICO.garder + '<span>Ma galerie</span>';
+  $('versPapier').innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h4l1.5-2.5h5L16 8h4v11H4z" fill="none"/><circle cx="12" cy="13" r="3.2" fill="none"/></svg><span>Sur du papier</span>';
   $('versLibre').onclick = function () { son.clic(); libre(); }; $('versGalerie').onclick = function () { son.clic(); galerie(); };
   Array.prototype.forEach.call(document.querySelectorAll('.age'), function (b) { b.onclick = function () { son.clic(); carte(serieDe(+b.dataset.age)); }; });
   $('plusFacile').onclick = function () { son.clic(); carte(age === 9 ? 7 : 4); }; $('plusDifficile').onclick = function () { son.clic(); carte(age === 4 ? 7 : 9); };

@@ -35,3 +35,5 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Apprendre vraiment à dessiner : des dessins simples et d’autres plus compliqués (27 décembre) | Fait : [FAIT](FAIT.md) |
 | Connaître les panneaux de la route (27 décembre) | Fait : [FAIT](FAIT.md) |
 | Entrer tout de suite, sans « il faut d’abord » : aussi pour les missions des jeux | À faire : [O1](O1.md) |
+| Dessiner sur du papier, prendre en photo, évaluer l’ensemble et donner des points ; plus tard, Gemini l’embellit (27 décembre) | Fait (`jeu-dessin/papier.html`) ; plus tard, Gemini : [H12](H12.md) |
+| Le code de la route : aussi les symboles peints par terre (27 décembre) | À faire : [A8](A8.md) |
