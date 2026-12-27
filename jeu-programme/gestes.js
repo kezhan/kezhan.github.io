@@ -10,13 +10,25 @@
  *   aiguilles bon [heure, minutes], depart : tourner les aiguilles, quart d'heure par quart d'heure
  *   tracer    l, h, modele [[point, point]…] : refaire une figure sur le quadrillage, trait par trait
  *   segment   bon (en millimètres) ; compas figures A et B, bon ; tour points d'un polygone en centimètres, bon ; miroir deja, modele, axe : les gestes du CE2
- *   partage   n jetons, taille (de quoi un tour enlève), bon (nombre de tours), groupes (l'enfant fait des paquets) ou nb assiettes à servir */
+ *   partage   n jetons, taille (de quoi un tour enlève), bon (nombre de tours), groupes (l'enfant fait des paquets) ou nb assiettes à servir
+ *   panier    sorte, reserve (combien d'objets sous la main), bon : poser le bon nombre d'objets ; train, objet : des cubes bout à bout, sous un objet (maternelle) */
 (function (monde) {
   'use strict';
   var G = monde.Gestes = {};
   // une ligne « moins, nom, plus »
   function compteur(k, nom, moins, plus) { return '<div class="outils"><button type="button" data-k="' + k + '-" aria-label="' + moins + '">−</button><b>' + nom + '</b><button type="button" data-k="' + k + '+" aria-label="' + plus + '">+</button></div>'; }
   function borne(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  // la réserve en bas, le panier (ou le train de cubes) en haut : un toucher pose, un toucher reprend. Rien n'est écrit, tout se voit
+  G.panier = function (z, vue, q, g) {
+    var mis = [], N = q.reserve, im = function (i) { return '<button type="button" data-k="' + i + '" aria-label="' + (mis.indexOf(i) < 0 ? 'Poser' : 'Reprendre') + '">' + g.X.svg(40, 40, g.X.gs.petit(q.sorte, 0, 0)) + '</button>'; }, tous = function (n) { var t = []; for (var i = 0; i < n; i++) t.push(i); return t; };
+    var m = function () {
+      var dedans = q.train ? '<div class="rail">' + g.X.svg(320, 74, '<path d="M8 4v66M' + (8 + 30 * q.bon) + ' 4v40" stroke="#b9c6da" stroke-width="2" stroke-dasharray="4 4"/><g transform="translate(8 2)">' + q.objet + '</g>' + mis.map(function (x, i) { return '<rect x="' + (8 + i * 30) + '" y="42" width="30" height="26" rx="4" fill="' + (i % 2 ? '#f7c552' : '#f2a52b') + '" stroke="#2b3358" stroke-width="2"/>'; }).join('')) + '</div>' : '<div class="corbeille">' + mis.map(im).join('') + '</div>';
+      z.innerHTML = dedans + '<div class="reserve" role="group" aria-label="Les objets à poser">' + (q.train ? '<button type="button" data-k="-" aria-label="Enlever un cube"' + (mis.length ? '' : ' disabled') + '>−</button><button type="button" data-k="+" aria-label="Poser un cube"' + (mis.length < N ? '' : ' disabled') + '>' + g.X.svg(40, 40, g.X.gs.petit('cube', 0, 0)) + '</button>' : tous(N).filter(function (i) { return mis.indexOf(i) < 0; }).map(im).join('')) + '</div>'; var b = document.querySelector('#ok'); if (b) b.disabled = !mis.length;
+    };
+    g.verifier(function () { var n = mis.length, bien = n === q.bon; g.juger(bien, function () { mis = tous(q.bon); m(); }); if (!bien) g.conseil(q.train ? n < q.bon ? 'Le train est trop court. Il manque des cubes.' : 'Le train est trop long. Il y a trop de cubes.' : 'Tu en as mis ' + n + '. ' + (n < q.bon ? 'Il en faut plus.' : 'Il en faut moins.')); });
+    m(); g.toucher(z, function (k) { if (k === '+') mis.push(mis.length); else if (k === '-') mis.pop(); else { var j = mis.indexOf(+k); if (j < 0) mis.push(+k); else mis.splice(j, 1); } g.tic(); m(); });
+  };
 
   G.fraction = function (z, vue, q, g) {
     var d = q.coupe ? 1 : q.bon[1], n = 0, pris = [], m = function () {

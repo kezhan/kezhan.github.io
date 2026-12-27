@@ -2,6 +2,7 @@
  * [identifiant, nom pour l'enfant, ligne officielle, exercice (exos.js), jeu du site pour continuer ou '', essai dans la vraie vie] */
 (window.Programmes = window.Programmes || []).push({
   id: 'fr-cp-maths', pays: 'France', classe: 'CP', matiere: 'Mathématiques',
+  carte: { dit: 'On compte jusqu’à cent, on ajoute, on lit l’heure.', dessin: '<svg viewBox="0 0 80 60" aria-hidden="true"><rect x="14" y="6" width="9" height="48" rx="2" fill="#f7c552" stroke="#b8860b" stroke-width="1.500"/><path d="M14 10.8h9M14 15.6h9M14 20.4h9M14 25.2h9M14 30.0h9M14 34.8h9M14 39.6h9M14 44.4h9M14 49.2h9" stroke="#b8860b" stroke-width=".8"/><rect x="27" y="6" width="9" height="48" rx="2" fill="#f7c552" stroke="#b8860b" stroke-width="1.500"/><path d="M27 10.8h9M27 15.6h9M27 20.4h9M27 25.2h9M27 30.0h9M27 34.8h9M27 39.6h9M27 44.4h9M27 49.2h9" stroke="#b8860b" stroke-width=".8"/><rect x="44" y="45" width="9" height="9" rx="2" fill="#8fd0f0" stroke="#2f74b8" stroke-width="1.500"/><rect x="44" y="33" width="9" height="9" rx="2" fill="#8fd0f0" stroke="#2f74b8" stroke-width="1.500"/><rect x="56" y="45" width="9" height="9" rx="2" fill="#8fd0f0" stroke="#2f74b8" stroke-width="1.500"/></svg>' },
   source: { titre: 'Programme de mathématiques du cycle 2, annexe 4 du Bulletin officiel n° 41 du 31 octobre 2024',
     url: 'https://www.education.gouv.fr/sites/default/files/document/Annexe%204%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20du%20cycle%202-403821.pdf' },
   parties: [

@@ -1,0 +1,9 @@
+/* Les tableaux de couverture.js, dans le cahier et dans l'espace des parents. */
+.couverture { border-collapse: separate; border-spacing: 4px; margin: 0 auto; font-size: 15px; line-height: 1.2; font-weight: 500; text-align: center; }
+.couverture th { font-weight: 800; padding: 4px 8px; } .couverture tbody th { text-align: left; }
+.couverture td { padding: 6px 10px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px #d5deec; color: #2b3358; } .couverture td b, .couverture td small { display: block; } .couverture td small { font-size: 13px; }
+.couverture .couvert { background: #dff5e7; box-shadow: inset 0 0 0 2px #2f9460; } .couverture .couvert b { color: #1f6b43; }
+.couverture .pasencore { background: transparent; box-shadow: inset 0 0 0 2px #d5deec; color: #5b648c; }
+.drapeau { display: inline-block; width: 27px; height: 18px; border-radius: 4px; overflow: hidden; vertical-align: -3px; margin-right: 7px; box-shadow: 0 0 0 1px rgba(43, 51, 88, .25); } .drapeau svg { display: block; width: 100%; height: 100%; }
+.defile { overflow-x: auto; max-width: 100%; } .equivalences { margin-top: 12px; } .equivalences summary { display: flex; align-items: center; justify-content: center; min-height: 44px; cursor: pointer; font-weight: 800; } .equivalences ul { text-align: left; padding-left: 20px; } .equivalences li { margin: 6px 0; }
+@media (max-width: 520px) { .couverture { border-spacing: 3px; font-size: 13px; } .couverture th { padding: 4px 2px; } .couverture td { padding: 5px 4px; } .couverture .drapeau { display: block; margin: 0 auto 2px; } }

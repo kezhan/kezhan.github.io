@@ -95,7 +95,7 @@ window.ILE_DES_JEUX = {
      texte: "Une même idée, de plus en plus loin : l'addition jusqu'à l'algèbre, la force jusqu'à la relativité. Pour les enfants et leurs parents.",
      apercu: '../jeux/apercus/jeu-notions.jpg'},
     {dossier: 'jeu-programme', titre: "Le cahier de l'école", quartier: 'nombres',
-     texte: "Les lignes du programme de maths du CP, du CE1 et du CE2, une mission pour chacune, et un essai à faire en vrai.",
+     texte: "Les lignes du programme de maths, de la grande section au CE2, une mission pour chacune, et un essai à faire en vrai.",
      apercu: '../jeux/apercus/jeu-programme.jpg'},
     {dossier: 'jeu-hasard', titre: "La fête foraine du hasard", quartier: 'nombres', lieu: 'hasard',
      texte: "Chez Pompon le lapin forain : trier, compter, construire des diagrammes et apprivoiser le hasard."},

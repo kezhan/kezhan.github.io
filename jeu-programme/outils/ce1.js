@@ -5,14 +5,16 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..'), opt = n => (process.argv.find(a => a.startsWith('--' + n + '=')) || '').slice(n.length + 3);
 const D = opt('captures'), [PART, SUR] = (opt('part') || '1/1').split('/').map(Number), SEULES = opt('lignes') ? opt('lignes').split(',') : null, TAILLES = (opt('tailles') || '390x844,844x390,1024x768,360x640,667x375').split(',').map(t => t.split('x').map(Number));
-const CE = opt('classe') || 'fr-ce1-maths', NIVEAU = CE.slice(3, 6).toUpperCase(); // ce2.js s'en sert aussi
+const CE = opt('classe') || 'fr-ce1-maths', NIVEAU = CE === 'fr-gs-maths' ? 'Grande section' : CE.slice(3, 6).toUpperCase(); // ce2.js et gs.js s'en servent aussi
 // --aussi=LxH,… : chaque question est aussi mesurée à ces tailles, dans la page de même sens (debout ou couchée)
 const AUSSI = (l, h) => opt('aussi').split(',').map(t => t.split('x').map(Number)).filter(t => t[0] > t[1] === l > h);
+const UNE = CE === 'fr-gs-maths' ? 'motifs' : 'relation';
 let n = 0, ko = 0; const dits = {}, ok = (v, t) => { n++; if (!v) { ko++; const c = t.replace(/ \d /, ' '); if (!dits[c]) console.log('✗ ' + t); dits[c] = 1; } };
 const srv = http.createServer((q, r) => { let f = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (/\/$/.test(f)) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
 const chiffres = async (c, x) => { for (const d of String(x)) await c('[data-t="' + d + '"]'); };
 // un geste juste, par type de question
 const JUSTE = {
+  panier: async (c, q) => { for (let i = 0; i < q.bon; i++) await c(q.train ? '[data-k="+"]' : '.reserve [data-k="' + i + '"]'); await c('#ok'); },
   choix: (c, q) => c('.reponse [data-k="' + q.bon + '"]'), touche: (c, q) => c('.vue [data-k="' + q.bon + '"]'), nombre: async (c, q) => { await chiffres(c, q.bon); await c('#ok'); },
   ordre: async (c, q) => { for (const i of q.bon) await c('.reserve [data-k="' + i + '"]'); await c('#ok'); },
   construire: async (c, q) => { if (q.mille) { for (const j of [0, 1, 2, 3]) for (let i = 0; i < Math.floor(q.bon / [1000, 100, 10, 1][j]) % 10; i++) await c('[data-k="' + j + '+"]'); return c('#ok'); } const m = [Math.floor(q.bon / 100), Math.floor(q.bon / 10) % 10, q.bon % 10]; for (const j of [0, 1, 2]) for (let i = 0; i < m[j]; i++) await c('[data-k="' + 'cdu'[j] + '+"]'); await c('#ok'); },
@@ -34,6 +36,7 @@ const JUSTE = {
 const pas = (q, d) => { const p = q.minutes || 15; return p === 1 && d >= 5 ? 5 : p; };
 // un geste faux
 const FAUX = {
+  panier: async (c, q, i) => { if (i) return c('#ok'); await c(q.train ? '[data-k="+"]' : '.reserve [data-k="0"]'); if (q.bon === 1) await c(q.train ? '[data-k="+"]' : '.reserve [data-k="1"]'); await c('#ok'); },
   choix: (c, q, i) => c('.reponse [data-k]:not([data-k="' + q.bon + '"]):not([disabled])'), touche: (c, q, i, p) => p.locator('.vue .cible:not([data-k="' + q.bon + '"])').last().click({ timeout: 1500 }), nombre: async (c, q) => { await chiffres(c, q.bon + 1); await c('#ok'); },
   ordre: async (c, q, i, p) => { for (;;) { const x = p.locator('.reserve [data-k]'); if (!await x.count()) break; const l = await x.evaluateAll(e => e.map(b => +b.dataset.k)), pose = await p.locator('.places [data-k]').count(); await c('.reserve [data-k="' + (l.find(z => z !== q.bon[pose]) ?? l[0]) + '"]'); } await c('#ok'); },
   segment: async c => { await c('[data-k="1"]'); await c('#ok'); }, miroir: async c => { await c('.reponse [data-k="0"]'); await c('.reponse [data-k="6"]'); await c('#ok'); }, compas: async (c, q, i) => { if (!i) for (const f of [0, 1]) for (let j = 0; j < q.figures[f].length; j++) await c('.cible[data-k="' + f + '"]'); await c('.choix [data-k]:not([data-k="' + q.bon + '"]):not([disabled])'); }, tour: async (c, q) => { await chiffres(c, q.bon + 1); await c('#ok'); },
@@ -72,7 +75,7 @@ async function cahier(nav, base) {
   const p = await ouvrir(nav, 390, 844, base); ok((await p.textContent('#classe')).includes(NIVEAU), 'le cahier du ' + NIVEAU); if (D) await p.screenshot({ path: path.join(D, 'cahier.png'), fullPage: true });
   for (const [l, h] of TAILLES) { await p.setViewportSize({ width: l, height: h }); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), l + ' cahier déborde'); }
   const N = await p.evaluate(() => { Cahier.lignes().forEach(l => { Cahier.memo.faits[l.cle] = 3; }); localStorage.setItem('cahier-ecole', JSON.stringify(Cahier.memo)); return Cahier.lignes().length; });
-  await p.reload(); ok((await p.textContent('#classe')).includes(NIVEAU) && (await p.textContent('#combien')).startsWith(N + ' lignes réussies sur ' + N), 'la classe et les étoiles sont gardées'); await p.click('[data-classe="fr-cp-maths"]'); ok(/^0 .*69/.test(await p.textContent('#combien')), 'le CP n’a pas bougé'); await p.goto(base + 'jeu-programme/?classe=' + CE + '&ligne=relation'); ok(await p.evaluate(() => Cahier.etat().ligne) === CE + '/relation', 'adresse directe'); await p.close();
+  await p.reload(); ok((await p.textContent('#classe')).includes(NIVEAU) && (await p.textContent('#combien')).startsWith(N + ' lignes réussies sur ' + N), 'la classe et les étoiles sont gardées'); await p.click('[data-classe="fr-cp-maths"]'); ok(/^0 .*69/.test(await p.textContent('#combien')), 'le CP n’a pas bougé'); await p.goto(base + 'jeu-programme/?classe=' + CE + '&ligne=' + UNE); ok(await p.evaluate(() => Cahier.etat().ligne) === CE + '/' + UNE, 'adresse directe'); await p.close();
 }
 srv.listen(0, async () => {
   if (D) fs.mkdirSync(D, { recursive: true }); const nav = await require('playwright').chromium.launch(), b = 'http://127.0.0.1:' + srv.address().port + '/', p0 = await ouvrir(nav, 390, 844, b);

@@ -4,6 +4,7 @@
  * Un identifiant déjà pris au CP ou au CE1 désigne la même idée, un an plus loin. max : le plus grand nombre. */
 (window.Programmes = window.Programmes || []).push({
   id: 'fr-ce2-maths', pays: 'France', classe: 'CE2', matiere: 'Mathématiques', max: 10000,
+  carte: { dit: 'On va jusqu’à dix-mille, on pose de grands calculs, on trace.', dessin: '<svg viewBox="0 0 80 60" aria-hidden="true"><g stroke="#2f6b46" stroke-width="1.500" stroke-linejoin="round"><path fill="#7fcf9b" d="M18 18h38v38H18z"/><path fill="#a9e2bc" d="M18 18 30 5h38L56 18z"/><path fill="#5fb37e" d="M56 18 68 5v38L56 56z"/></g><path d="M18 21.8h38l12-13M21.8 56V18l12-13M18 25.6h38l12-13M25.6 56V18l12-13M18 29.4h38l12-13M29.4 56V18l12-13M18 33.2h38l12-13M33.2 56V18l12-13M18 37.0h38l12-13M37.0 56V18l12-13M18 40.8h38l12-13M40.8 56V18l12-13M18 44.6h38l12-13M44.6 56V18l12-13M18 48.4h38l12-13M48.4 56V18l12-13M18 52.2h38l12-13M52.2 56V18l12-13" stroke="#2f6b46" stroke-width=".5" fill="none"/></svg>' },
   source: { titre: 'Programme de mathématiques du cycle 2, annexe 4 du Bulletin officiel n° 41 du 31 octobre 2024',
     url: 'https://www.education.gouv.fr/sites/default/files/document/Annexe%204%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20du%20cycle%202-403821.pdf' },
   parties: [

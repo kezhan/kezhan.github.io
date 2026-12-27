@@ -4,6 +4,7 @@ module.exports = {
   pret: function () { return !!window.Cahier; },
   partie: async function (J, age) {
     void age; await J.controle('cahier'); var avis = function () { return J.eval(function () { return (Joueurs.crans(Joueurs.actif().id).g['jeu-programme'] || [0, 0])[1]; }); }, pts = function () { return J.eval(function () { return Joueurs.compte(Joueurs.actif().id).solde; }); }, a0 = await avis(), p0 = await pts();
+    await J.clic('[data-classe="fr-cp-maths"]');      // le cahier s'ouvre à la page qui va à l'enfant : ici, on choisit le CP
     await J.eval(function () { Cahier.commencer(Cahier.lignes().filter(function (l) { return l.id === 'pm2'; })[0].cle); });
     for (var k = 0; k < 5; k++) {
       await J.attendre(function (n) { return Cahier.etat().pret && Cahier.etat().k === n; }, k, 'la question ' + (k + 1)); await J.controle('question ' + (k + 1)); var bon = await J.eval(function () { return Cahier.question().bon; });
