@@ -121,5 +121,7 @@
     var b = C.boite(out.map(function (t) { return t.pts; })); if (b.x0) { out.forEach(function (t) { t.pts = C.decale(t.pts, -b.x0); }); lettres.forEach(function (l) { l.x0 -= b.x0; l.x1 -= b.x0; }); }
     return { traits: out, lettres: lettres, l: b.x1 - b.x0, haut: b.y0, bas: b.y1 };
   }
-  window.LettresEcrites = { forme: forme, marques: marques, base: base, connu: connu, pose: pose, court: court, SCRIPT: SCRIPT };
+  // chaque signe du texte a-t-il un modèle dans ce style ? (« & » n'en a pas en attaché)
+  function sait(txt, style) { return Array.from(txt).every(function (c) { return c === ' ' || pose(c, style).traits.length > 0; }); }
+  window.LettresEcrites = { sait: sait, forme: forme, marques: marques, base: base, connu: connu, pose: pose, court: court, SCRIPT: SCRIPT };
 })();

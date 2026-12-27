@@ -30,7 +30,7 @@
   // s : l'état du trait en cours { mx, my, e } ; a et b à l'écran, e : l'épaisseur en b, gros : celle de la plume, en pixels
   function bout(ctx, plume, s, ax, ay, bx, by, e, gros) {
     var nx = (ax + bx) / 2, ny = (ay + by) / 2, P = PLUMES[plume] || PLUMES.feutre, l = gros * P.gros, n, i, f;
-    if (plume === 'large') { bec(ctx, ax, ay, bx, by, l, P.angle); s.e = e; return; }
+    if (plume === 'large') { bec(ctx, ax, ay, bx, by, l, P.angle); s.e = e; s.l = (s.l || 0) + Math.hypot(bx - ax, by - ay); return; }
     if (plume === 'pinceau') {
       n = Math.max(1, Math.ceil(Math.hypot(nx - s.mx, ny - s.my) / Math.max(1, l * 0.12))); ctx.beginPath();
       for (i = 1; i <= n; i++) { f = i / n; var x = (1 - f) * (1 - f) * s.mx + 2 * f * (1 - f) * ax + f * f * nx, y = (1 - f) * (1 - f) * s.my + 2 * f * (1 - f) * ay + f * f * ny, r = l * (s.e + (e - s.e) * f) / 2; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.2832); }
@@ -41,7 +41,8 @@
   function point(ctx, plume, x, y, gros) { var P = PLUMES[plume] || PLUMES.feutre, l = gros * P.gros; if (plume === 'large') return bec(ctx, x, y, x + 0.1, y, l, P.angle); ctx.beginPath(); ctx.arc(x, y, l * (plume === 'pinceau' ? 0.28 : 0.5), 0, 6.2832); ctx.fill(); }
   function fin(ctx, plume, s, x, y, gros) {      // le crayon se lève : on finit le trait jusqu'au dernier point ; le pinceau finit en pointe
     var P = PLUMES[plume] || PLUMES.feutre, l = gros * P.gros, i, n = 8;
-    if (plume === 'large') return;
+    // un point (sur le i) : le bec descend un peu en biais, et fait un losange, pas un accent
+    if (plume === 'large') { if ((s.l || 0) < l * 0.6) { var a = (P.angle + 90) * Math.PI / 180, c = l * 0.36; bec(ctx, s.mx - Math.cos(a) * c, s.my - Math.sin(a) * c, s.mx + Math.cos(a) * c, s.my + Math.sin(a) * c, l * 0.8, P.angle); } return; }
     if (plume === 'pinceau') { ctx.beginPath(); n = Math.max(6, Math.ceil(Math.hypot(x - s.mx, y - s.my) * 1.3 / Math.max(1, l * s.e * 0.09))); for (i = 1; i <= n; i++) { var f = i / n, r = l * s.e * (1 - 0.8 * f) / 2, px = s.mx + (x - s.mx) * f * 1.3, py = s.my + (y - s.my) * f * 1.3; ctx.moveTo(px + r, py); ctx.arc(px, py, r, 0, 6.2832); } ctx.fill(); return; }
     ctx.lineCap = 'round'; ctx.lineWidth = l * s.e; ctx.beginPath(); ctx.moveTo(s.mx, s.my); ctx.lineTo(x, y); ctx.stroke();
   }

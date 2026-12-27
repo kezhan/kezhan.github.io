@@ -136,7 +136,7 @@
     var zh = o.langue === 'zh', L = window.LettresEcrites, E = window.Encre, n = niveau(), petit = o.petit !== undefined ? !!o.petit : n !== null && n < 6, bavard = n === null || n >= 7;
     var reglages = lire('cahier-ecriture', {}), gauche = reglages.main === 'g', dedans = o.dans, avantFocus = document.activeElement, geles = [];
     var style = o.style || (o.langue === 'de' || o.langue === 'en' ? 'script' : 'lie'), plume = o.plume || (zh ? 'pinceau' : petit ? 'feutre' : 'plume'), couleur = o.couleur || '#1f2f9c';
-    if (!zh && style !== 'script' && L.pose(o.mot, style).lettres.length < o.mot.replace(/ /g, '').length) style = o.style = 'script';      // un signe sans forme attachée (&)
+    if (!zh && style !== 'script' && !L.sait(o.mot, style)) style = o.style = 'script';      // un signe sans forme attachée (&)
     var B = document.createElement('div'); B.className = 'ecr' + (dedans ? '' : ' ecr-plein') + (petit ? ' ecr-petit' : '') + (zh ? ' ecr-zh' : ''); B.dataset.main = gauche ? 'g' : 'd';
     if (!dedans) { B.setAttribute('role', 'dialog'); B.setAttribute('aria-modal', 'true'); B.setAttribute('aria-label', 'Vas-y, écris !'); }
     function bouton(cls, ic, txt, aria) { return '<button type="button" class="ecr-b ' + cls + '"' + (aria ? ' aria-label="' + aria + '"' : '') + '>' + ico(ic) + (txt ? '<span>' + txt + '</span>' : '') + '</button>'; }
@@ -144,8 +144,8 @@
       + '<div class="ecr-page"><canvas class="ecr-fond" aria-hidden="true"></canvas><div class="ecr-decor" aria-hidden="true"></div><canvas class="ecr-encre" role="img" aria-label="La ligne où écrire, au doigt ou au stylet"></canvas><svg class="ecr-dessus" aria-hidden="true"></svg></div>'
       + '<div class="ecr-conseil" role="status"><span class="ecr-lettre" aria-hidden="true"></span><p></p></div>'
       + (o.libre && !zh ? '<div class="ecr-palette" role="group" aria-label="La couleur de l’encre">' + ENCRES.map(function (c) { return '<button type="button" class="ecr-couleur" data-c="' + c[0] + '" aria-label="Encre ' + c[1] + '" style="--c:' + c[0] + '"></button>'; }).join('') + '</div>' : '')
-      + '<div class="ecr-outils">' + bouton('ecr-montre', 'montre', 'Montre-moi') + (zh ? '' : bouton('ecr-annule', 'annule', 'Un trait en moins')) + bouton('ecr-efface', 'efface', 'Effacer') + (zh || o.style || o.libre ? '' : '<button type="button" class="ecr-b ecr-style"><b></b><span></span></button>') + (o.libre && !zh ? bouton('ecr-plume', 'crayon', 'x') : '') + bouton('ecr-ok ecr-fort', 'ok', 'C’est écrit !') + bouton('ecr-suite ecr-fort', 'suite', 'Continuer') + '</div>';
-    var $ = function (c) { return B.querySelector('.ecr-' + c); }, page = $('page'), fond = $('fond'), toile = $('encre'), dessus = $('dessus'), c2 = toile.getContext('2d'), cf = fond.getContext('2d'), G = { k: 1, ox: 0, oy: 0, w: 0, h: 0, gros: 5 };
+      + '<div class="ecr-outils">' + bouton('ecr-montre', 'montre', 'Montre-moi') + (zh ? '' : bouton('ecr-annule', 'annule', 'Un trait en moins')) + bouton('ecr-efface', 'efface', 'Effacer') + (zh || o.style || o.libre ? '' : '<button type="button" class="ecr-b ecr-style"><b></b><span></span></button>') + (o.libre && !zh ? bouton('ecr-plume', 'crayon', 'x') : '') + bouton('ecr-ok ecr-fort', 'ok', 'C’est écrit !') + bouton('ecr-suite ecr-fort', 'suite', 'Continuer') + '</div>';
+    var $ = function (c) { return B.querySelector('.ecr-' + c); }, page = $('page'), fond = $('fond'), toile = $('encre'), dessus = $('dessus'), c2 = toile.getContext('2d', { desynchronized: true }) || toile.getContext('2d'), cf = fond.getContext('2d'), G = { k: 1, ox: 0, oy: 0, w: 0, h: 0, gros: 5 };
     var lignes = [], li = 0, traits = [], tout = [], course = null, essais = 0, doutes = 0, ratees = 0, verdict = null, guide = (petit || o.libre) && !o.cache, demo = 0, fini = false, dernierStylet = -1e9, dernierCode = '', etoiles = 3, faux = 0, bien = true, dit = [], minute = 0, lisible = true;
     var ci = 0, H = null, ti = 0, malT = 0, nTraces = 0;      // le chinois : caractère, géométrie, trait attendu, erreurs sur ce trait
     (dedans || document.body).appendChild(B);
@@ -332,7 +332,9 @@
     clic('plume', function () { var i = PLUMIER.map(function (p) { return p[0]; }).indexOf(plume); plume = PLUMIER[(i + 1) % PLUMIER.length][0]; reglure(); encre(); boutons(); });
     [].forEach.call(B.querySelectorAll('.ecr-couleur'), function (b) { b.addEventListener('click', function () { couleur = b.dataset.c; encre(); boutons(); }); });
     clic('style', function () { style = style === 'script' ? 'lie' : 'script'; stop(); verdict = null; traits = []; conseil(''); haut(); redessine(); boutons(); });
-    B.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Escape' && !dedans) ferme(true); });
+    // à la fenêtre : un bouton qui se désactive rend le focus à la page, et les touches iraient au jeu caché dessous
+    function touche(e) { if (fini) { window.removeEventListener('keydown', touche, true); return; } if (dedans) return; if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); ferme(true); } else if (!B.contains(e.target)) e.stopPropagation(); }
+    window.addEventListener('keydown', touche, true); B.addEventListener('keydown', function (e) { e.stopPropagation(); });
     ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach(function (x) { B.addEventListener(x, function (e) { e.stopPropagation(); }); });      // le jeu, dessous, ne sent rien
     function commence() { lignes = coupe(); if (zh) { guide = petit; } haut(); conseil(''); mesure(); redessine(); boutons(); majSon(); }
     var veille = window.ResizeObserver ? new ResizeObserver(function () { if (page.clientWidth !== G.w || page.clientHeight !== G.h) { stop(); course = null; redessine(); } }) : null;

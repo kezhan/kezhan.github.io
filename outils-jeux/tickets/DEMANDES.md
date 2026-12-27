@@ -49,3 +49,4 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Des expériences à faire en vrai, surtout de physique et un peu de chimie : des recettes, l’enfant fait, gagne des points et note ce qu’il observe (27 décembre) | Fait : [FAIT](FAIT.md) ; les grands cristaux en plus : [A4](A4.md) |
 | Des tâches qui reviennent régulièrement, comme ranger sa chambre (27 décembre) | Fait : [FAIT](FAIT.md) |
 | Dans les grands schémas des arts, montrer en vrai les œuvres très connues (domaine public ou licence libre), avec auteur, licence et page d’origine (27 décembre) | Fait : `jeu-regards`, vingt et une images, ticket [K16](FAIT.md) |
+| Écrire à la main partout, « vas-y, écris » : la calligraphie, et vérifier l’écriture dans toutes les langues (27 décembre) | Fait : `ecriture/`, `jeu-ecriture/belle.html`, ticket [A12](FAIT.md) |

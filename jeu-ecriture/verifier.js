@@ -117,5 +117,26 @@ var pages9 = 0; G.forEach(function (e) {
 });
 dit(pages9 >= 8 && P.length === 6, pages9 + ' grandes pages');
 
+// ---------- le cahier de belle écriture : chaque lettre a son modèle, chaque mot son image, chaque son son fichier ----------
+(function () {
+  var fs = require('fs'), R = path.join(__dirname, '..'), lit = function (f) { return fs.readFileSync(path.join(R, f), 'utf8'); };
+  ['regard', 'chinois', 'lettres'].forEach(function (f) { require(path.join(R, 'ecriture', f + '.js')); });
+  var B = require('./belle-donnees.js'), E = global.LettresEcrites || global.window.LettresEcrites, I = require(path.join(R, 'jeu-orthographe', 'images.js')), H = {}, w = { window: {} };
+  require('vm').runInNewContext(lit('jeu-anglais/mots.js'), Object.assign(w, { window: w }));
+  H.window = H; require('vm').runInNewContext(lit('jeu-chinois/donnees/caracteres.js'), H); H = H.window ? H.window.HANZI : H.HANZI;
+  function sait(t, style, lg) { if (lg === 'zh') return Array.from(t).every(function (c) { return !!H[c]; }); return E.sait(t, style); }
+  dit(B.LANGUES.length === 6, 'cahier : six langues');
+  B.LANGUES.forEach(function (l) {
+    var F = B.FEUILLES[l[0]]; dit(F && F.length === 4, l[0] + ' : quatre feuilles'); F.forEach(function (f) { f.mots.forEach(function (m) {
+      dit(sait(m[0], 'script', l[0]) && sait(m[0], 'lie', l[0]), l[0] + ' « ' + m[0] + ' » : un signe sans modèle');
+      dit(l[0] === 'fr' || !!m[1], m[0] + ' : son sens'); if (m[2]) { var d = ''; try { d = m[2].indexOf('a:') ? I.image(m[2]) : w.Anglais.dessin(m[2].slice(2)); } catch (e) { d = ''; } dit(/<(svg|path|g)/.test(d), m[0] + ' : image « ' + m[2] + ' » absente'); }
+      if (m[3]) { dit(l[0] !== 'fr' && l[0] !== 'es', m[0] + ' : son inutile'); dit(fs.existsSync(path.join(R, 'jeu-langues/audio', /^v-/.test(m[3]) ? 'lod' : l[0], m[3] + '.mp3')), m[0] + ' : son « ' + m[3] + ' » absent'); } else dit(l[0] !== 'lb', m[0] + ' : en luxembourgeois, aucune voix de l’appareil : il faut un son');
+    }); });
+  });
+  B.PLUMES.forEach(function (p) { p.mots.forEach(function (m) { dit(sait(m, p.style, p.langue), 'calligraphie « ' + m + ' » : un signe sans modèle'); }); });
+  B.HISTOIRES.forEach(function (h) { dit(h.dit.length === 2 && h.dit[0].length < 80 && h.dit[1].length < 330, h.id + ' : deux longueurs de texte'); dit(sait(h.mot, 'script', h.langue), h.mot + ' : un signe sans modèle'); });
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function (c) { dit(sait(c, 'lie') && sait(c, 'script'), 'lettrine ' + c); });
+})();
+
 console.log(faits + ' contrôles sur les modèles des deux jeux, ' + (soucis ? soucis + ' écart(s).' : 'tout est en ordre.'));
 process.exit(soucis ? 1 : 0);

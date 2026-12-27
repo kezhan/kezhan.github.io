@@ -1999,3 +1999,24 @@ Recherches faites ce jour-là ; textes et dessins à nous. Rien ne se goûte, pa
 - Vinaigre, bicarbonate et ballon : https://www.acs.org/content/dam/acsorg/education/outreach/kidschemistry/activities/more-than-hot-air.pdf
 - Poivre et savon : https://www.scientificamerican.com/article/use-surface-tension-to-make-pepper-dance/ ; pendule : https://aps.org/learning-resources/swinging-science
 - Le verre retourné, le pont, le bateau, l'arc-en-ciel, le téléphone, l'électricité statique, la capillarité, les cristaux : physique d'école, écrite de mémoire, pas recoupée par une page précise. À vérifier si l'une d'elles surprend.
+
+## Écrire à la main, dans toutes les langues (`ecriture/`, `jeu-ecriture/belle.html`), ticket A12
+Ticket A12, 27 décembre 2026. Lu par **extraits de recherche** seulement : les sites d'Éduscol et du gouvernement britannique n'étaient pas joignables. Tous les tracés sont dessinés ici, d'après la forme commune ; aucun modèle ni aucune police scolaire n'est recopié.
+
+| Ce qui est dit ou fait | État | Source |
+|---|---|---|
+| Français : cursive attachée, hauteurs sur les lignes Seyès ; on lève le crayon devant les rondes (a, c, d, g, o, q) | confirmé, extrait | ministère de l'Éducation nationale, « Modèles d'écriture scolaire », Écriture A et B, 2013 |
+| Allemand : beaucoup d'écoles commencent par des lettres séparées, la Grundschrift ; le modèle change selon le Land | confirmé, extrait | Grundschulverband, brochure Grundschrift, 2019 ; ISB Bayern |
+| Anglais : lettres séparées d'abord, puis reliées ; certaines se laissent détachées | confirmé, extrait | National Curriculum, Years 1 et 2 ; National Handwriting Association |
+| Espagnol : le programme de primaire (Real Decreto 157/2022) n'impose pas de forme de lettres dans ce que nous avons lu | **non vérifié** : forme commune | [BOE-A-2022-3296](https://www.boe.es/buscar/act.php?id=BOE-A-2022-3296) |
+| Luxembourgeois : rien trouvé sur la forme des lettres dans le plan d'études | **non vérifié** : forme commune, attachée ou script au choix | |
+| Chinois : ordre et sens des traits | données de `jeu-chinois` | voir `jeu-chinois/donnees/SOURCE.md` |
+| Le tilde du ñ abrège un second n | confirmé, extrait | RAE, Diccionario panhispánico de dudas, « ñ » |
+| ¿ : conseillé par l'Académie espagnole en 1754, pour les longues questions ; l'usage s'est étendu ensuite | confirmé, extrait | RAE, Ortografía de 1754 |
+| ß : s long collé à un s ou à un z, les auteurs ne sont pas d'accord ; capitale ẞ officielle en 2017 | confirmé, extrait ; le désaccord est dit dans le jeu | Rat für deutsche Rechtschreibung, 29 juin 2017 |
+| Cédille : de l'espagnol « cedilla », petit z ; le crochet « serait » le reste d'un z | mot confirmé, extrait ; la filiation du dessin n'est pas prouvée, d'où le conditionnel | |
+| & : e et t du latin « et » liés ; origine du nom « esperluette » incertaine | confirmé, extrait | |
+
+Mots et voix allemands, luxembourgeois, anglais et chinois : ceux de `jeu-langues` (lod.lu, CC0, pour les phrases luxembourgeoises). Phrases françaises et espagnoles : écrites pour le cahier, à faire relire par une personne hispanophone.
+
+Le juge d'écriture (`ecriture/juge.js`) est réglé et mesuré sur des **tracés fabriqués par ordinateur** (`node ecriture/verifier.js`), et essayé à part sur les polices à un trait de Hershey. **Aucune écriture d'enfant, et aucune vraie main, n'a servi** : ses taux disent ce qu'il fait de ces tracés, pas ce qu'il fera d'un vrai enfant.
