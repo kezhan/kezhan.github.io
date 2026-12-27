@@ -49,6 +49,6 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Des expériences à faire en vrai, surtout de physique et un peu de chimie : des recettes, l’enfant fait, gagne des points et note ce qu’il observe (27 décembre) | Fait : [FAIT](FAIT.md) ; les grands cristaux en plus : [A4](A4.md) |
 | Des tâches qui reviennent régulièrement, comme ranger sa chambre (27 décembre) | Fait : [FAIT](FAIT.md) |
 | Dans les grands schémas des arts, montrer en vrai les œuvres très connues (domaine public ou licence libre), avec auteur, licence et page d’origine (27 décembre) | Fait : `jeu-regards`, vingt et une images, ticket [K16](FAIT.md) |
-| Raconter une blague, une anecdote ou une devinette à ses parents ou à ses amis, puis valider pour gagner des points (27 décembre) | `jeu-raconter`, ticket [J4](J4.md) |
+| Raconter une blague, une anecdote ou une devinette à ses parents ou à ses amis, puis valider pour gagner des points (27 décembre) | Fait : `jeu-raconter`, ticket [J4](FAIT.md) |
 | Derrière chaque note, sa fréquence : la dire, l’expliquer, trouver ce qui sonne à peu près pareil dans la vraie vie, puis la fabriquer (corde, bouteilles), et vérifier au piano ou au micro (27 décembre) | Fait : `jeu-notes`, ticket [M4](FAIT.md) |
 | Les petites histoires derrière les mots et les choses de tous les jours : septembre qui n’est plus le septième mois, et beaucoup d’autres, en profondeur, dans un jeu et ailleurs sur le site (27 décembre) | Fait : `jeu-origines`, et une histoire au retour d’un jeu, ticket [H13](FAIT.md) |
