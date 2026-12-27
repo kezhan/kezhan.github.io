@@ -73,6 +73,14 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR1](tickets/GR1.md) Safari et dinosaures en 3D : un vrai paysage
+- [GR2](tickets/GR2.md) Des accueils qui racontent un lieu
+- [GR3](tickets/GR3.md) Les aperçus montrent encore « 4 ans / 7 ans »
+- [GR4](tickets/GR4.md) La carte de France : des noms qui se chevauchent
+- [GR5](tickets/GR5.md) Le cahier de l’école et la carte des idées : moins de cases, plus d’images
+- [GR6](tickets/GR6.md) Philosophie : cinq portraits à poser
+- [J4](tickets/J4.md) Raconter : une anecdote, une blague, à ses parents ou à ses amis
+- [K19](tickets/K19.md) Le grand réseau des savoirs, relié à la vraie vie, clair et bien rangé
 - [J3](tickets/J3.md) Un défi chaque jour
 - [M4](tickets/M4.md) La note en vrai : chaque note a sa fréquence, et on la fabrique à la maison
 - [H13](tickets/H13.md) Les petites histoires derrière les mots et les choses de tous les jours

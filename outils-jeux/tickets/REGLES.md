@@ -27,6 +27,14 @@ Demande de l'auteur (26 décembre) : aller plus loin que le programme. Culture, 
 - Philosophie et empathie : pas de note, pas de point enlevé, plusieurs réponses peuvent être bonnes.
 - Le monde entier, pas un seul pays.
 
+## Les histoires, la théorie et la pratique
+Demandes de l'auteur (27 décembre) :
+- **L'histoire derrière.** Un mot ou un fait de tous les jours a souvent une petite histoire (septembre veut dire sept, et c'est le neuvième mois) : la raconter, en profondeur, et vérifiée. Une légende est dite comme une légende.
+- **La théorie et la pratique.** L'idée du livre et l'expérience à faire en vrai vont ensemble : une notion mène à un essai avec ce qu'on a à la maison, un essai mène à la notion qui l'explique.
+- **Tout se relie.** Un fait nouveau dit à quoi il ressemble et pourquoi, en une phrase : c'est le réseau des savoirs (`univers/`). Clair et rangé avant d'être grand.
+- **Raconter.** Ce qu'on a appris se raconte à quelqu'un ; un parent valide, et les points arrivent.
+- **Le graphisme avance par étapes.** On commence, on publie ce qui est juste et lisible, et une image pas assez belle devient un ticket `GR` au lieu de bloquer le jeu.
+
 ## La vie privée
 Le site et ce dossier sont publics : rien sur les enfants de l'auteur (prénom, âge, école, club, horaires, photo). On écrit « un enfant qui fait du karaté », jamais de qui il s'agit.
 
