@@ -11,7 +11,7 @@
 .vignette .phrasette { font-size: 21px !important; font-weight: 700 !important; color: var(--encre) !important; display: inline !important; } mark { background: #ffe27a; color: inherit; border-radius: .25em; padding: 0 .12em; }
 
 /* lire : les lettres qu'on n'entend pas sont plus claires */
-.muet { font-style: normal; color: #7f89a8; } .gros { display: flex; align-items: center; justify-content: center; gap: 22px; } .gros > svg { width: 190px; height: 190px; max-height: 26vh; }
+.muet { font-style: normal; color: #7f89a8; } .atrou, .famille { white-space: nowrap; } .gros { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px; } .gros > svg { width: 190px; height: 190px; max-height: 26vh; }
 .mot { font-size: clamp(34px, 7vw, 56px); font-weight: 800; line-height: 1.15; } .phraselue { font-weight: 700; } .phraselue.grande { font-size: clamp(24px, 4.6vw, 38px); line-height: 1.3; text-align: center; text-wrap: balance; }
 .choix .img .mot, .choix .img .phraselue { display: flex; align-items: center; justify-content: center; font-size: clamp(22px, 5vw, 32px); min-height: 48px; } .choix .img .phraselue { display: block; font-size: 21px; line-height: 1.25; min-height: 0; }
 .choix .img:has(.mot) { width: auto; min-width: 120px; padding: 6px 18px; } .enphrases .choix { flex-direction: column; max-width: 560px; margin: 0 auto; } .enphrases .choix .img { width: 100%; padding: 10px 14px; min-height: 52px; }
@@ -28,7 +28,7 @@
 
 /* faire fondre des lettres */
 .wagons { display: flex; justify-content: center; gap: 34px; margin: 0 auto 18px; min-height: 84px; touch-action: none; transition: gap .45s; } .wagons b { min-width: 70px; padding: 6px 14px; border-radius: 18px; background: #fff; box-shadow: 0 5px 0 var(--bord), var(--ombre); font-size: 48px; line-height: 1.25; font-weight: 800; transition: border-radius .45s, background .45s; }
-.wagons.fondu { gap: 0; } .fondu b { background: #fff2c4; border-radius: 0; min-width: 0; padding: 6px 3px; box-shadow: 0 5px 0 var(--or2); } .fondu b:first-child { border-radius: 18px 0 0 18px; padding-left: 18px; } .fondu b:last-child { border-radius: 0 18px 18px 0; padding-right: 18px; }
+.wagons.fondu { gap: 0; } .fondu b { background: #fff2c4; border-radius: 0; min-width: 0; padding: 6px 0; box-shadow: 0 5px 0 var(--or2); } .fondu b:first-child { border-radius: 18px 0 0 18px; padding-left: 18px; } .fondu b:last-child { border-radius: 0 18px 18px 0; padding-right: 18px; }
 
 /* poser des lettres, ou des mots */
 .places.lettres, .reserve.lettres { gap: 8px; } .places.lettres > *, .reserve.lettres > * { min-width: 48px; height: 58px; padding: 0 8px; font-size: 32px; } .places.lettres { gap: 5px; } .places .muet { background: none; box-shadow: none; min-width: 0 !important; padding: 0 3px !important; }
@@ -37,7 +37,7 @@
 .lot { display: flex; justify-content: center; gap: 8px; } .lot svg { width: min(28vw, 150px) !important; height: 150px; max-height: 25vh; }
 
 /* relier */
-.relier { display: grid; grid-template-columns: auto minmax(60px, 180px) auto; justify-content: center; align-items: stretch; } .relier > div { display: grid; grid-auto-rows: 1fr; gap: 10px; } .relier > svg { width: 100%; height: 100%; overflow: visible; } .relier path { fill: none; stroke: var(--t); stroke-width: 7; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.relier { display: grid; grid-template-columns: auto minmax(60px, 180px) auto; justify-content: center; align-items: stretch; } .relier > div { display: grid; grid-auto-rows: 1fr; gap: 10px; } .relier > svg { width: 100%; height: 100%; overflow: visible; } .relier > svg path { fill: none; stroke: var(--t); stroke-width: 7; vector-effect: non-scaling-stroke; stroke-linecap: round; }
 .relier button { min-width: 84px; min-height: 58px; padding: 4px 14px; border-radius: 16px; background: #fff; border: 4px solid var(--t, #fff); box-shadow: 0 3px 0 var(--bord), var(--ombre); font-size: 32px; font-weight: 800; } .relier .img { width: 104px; height: 92px; padding: 4px; } .relier .img svg { width: 100%; height: 100%; display: block; } .relier .choisi { border-color: var(--or); background: #fff6df; } .enmots .relier button { font-size: 22px; min-width: 112px; }
 .lien0, .trait0 { --t: #e2543b; } .lien1, .trait1 { --t: #2f8fd0; } .lien2, .trait2 { --t: #3fa66a; } .lien3, .trait3 { --t: #7a5bd0; }
 
@@ -55,6 +55,8 @@
 .lire { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; } .etagere { display: grid; grid-template-columns: repeat(3, minmax(0, 130px)); gap: 10px; justify-content: center; width: 100%; } .etagere button { height: 112px; padding: 6px; border-radius: 16px; background: #fff; border: 4px solid transparent; box-shadow: 0 4px 0 var(--bord), var(--ombre); } .etagere svg { width: 100% !important; height: 100%; }
 .histoire .places, .histoire .reserve { min-height: 0; } .histoire .haut > * { width: min(100%, 440px); min-height: 48px; height: auto; font-size: 18px; line-height: 1.15; padding: 6px 12px; } .muettes .famille, .mot.famille { font-size: 28px; color: var(--doux); }
 
+/* téléphone debout : le dessin à gauche, le texte à droite */
+@media (max-width: 620px) { .dessins .ligne { display: grid; grid-template-columns: 108px 1fr; column-gap: 12px; align-items: center; padding: 10px 12px; } .dessins .vignette { grid-row: 1 / 4; height: 88px; padding: 4px; } .dessins .vignette .tuiles b { min-width: 28px; padding: 1px 5px; font-size: 19px; } .dessins .vignette .phrasette { font-size: 17px !important; text-align: center; } }
 @media (max-width: 420px) {
   #ou { gap: 8px; flex-wrap: nowrap; } #matieres { gap: 7px; } #matieres button { padding: 3px 10px 3px 5px; gap: 4px; font-size: 18px; } #matieres svg { width: 38px; height: 34px; } #pays button { padding: 4px 8px; } #pays span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .relier { grid-template-columns: auto minmax(50px, 1fr) auto; } .places.lettres > * { min-width: 44px; } .t-ranger .boites { gap: 6px; } .t-ranger .boites b { font-size: 17px; } .etagere button { height: 98px; } .texte { padding: 10px 14px; } .wagons b { font-size: 42px; min-width: 60px; } .wagons { gap: 26px; margin-bottom: 12px; }
@@ -64,15 +66,17 @@
 @media (max-height: 520px) and (min-aspect-ratio: 5/4) {
   #ou { flex-direction: column; flex-wrap: nowrap; gap: 8px; } #matieres button { min-height: 50px; padding: 2px 10px 2px 6px; font-size: 17px; gap: 4px; border-width: 3px; } #matieres svg { width: 36px; height: 32px; }
   .gros { gap: 12px; } .gros > svg { height: 150px; width: 150px; max-height: 46vh !important; } .mot { font-size: 36px; } .phraselue.grande { font-size: 25px; } .vue:has(.mot, .phraselue, .texte, .lot) { align-items: center; } .vue:has(.texte) { flex: 1.25; } .texte { font-size: 18px; line-height: 1.32; padding: 8px 14px; }
-  .t-fondre, .t-relier, .t-ranger, .t-poser:not(:has(.vue svg)) { display: block !important; } .t-fondre .reponse { display: flex; align-items: center; justify-content: center; gap: 30px; min-height: 54vh; } .wagons { margin: 0; } .choix .img { width: 104px; } .choix .img:has(.mot) { width: auto; min-width: 100px; padding: 4px 12px; } .enphrases .choix .img { width: 100%; min-height: 48px; padding: 6px 10px; } .choix .img .phraselue { font-size: 18px; } .signes .choix .img { width: auto; min-width: 84px; padding: 4px 8px; } .signe { font-size: 40px; } .signes .choix b { font-size: 14px; }
+  .t-fondre, .t-relier, .t-ranger, .t-poser:not(:has(.vue svg)) { display: block !important; } .t-fondre .reponse { display: flex; align-items: center; justify-content: center; gap: 30px; min-height: 54vh; } .wagons { margin: 0; } .choix .img { width: 92px; } .choix .img:has(.mot) { width: auto; min-width: 100px; padding: 4px 12px; } .enphrases .choix .img { width: 100%; min-height: 48px; padding: 6px 10px; } .choix .img .phraselue { font-size: 18px; } .signes .choix .img { width: auto; min-width: 84px; padding: 4px 8px; } .signe { font-size: 40px; } .signes .choix b { font-size: 14px; }
   .t-tambour .reponse { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 4px 16px; } .tambour { width: 128px; height: 128px; max-height: 40vh; padding: 14px; grid-row: 1 / 3; } .coups { margin: 0; gap: 6px; } .coups i { width: 24px; height: 24px; }
   .places.lettres > *, .reserve.lettres > * { height: 48px; min-width: 44px; font-size: 26px; } .places.phrase > *, .reserve.phrase > * { height: 46px; font-size: 20px; } .places, .reserve { min-height: 50px; } .t-poser .vue { flex: .7; } .accords { gap: 8px; font-size: 25px; } .accords button { min-height: 50px; padding-left: 12px; } .lot svg { width: 96px !important; height: 100px; } .t-accorder .vue:empty { display: none; }
   .relier > div { gap: 6px; } .relier .img { height: 62px; width: 92px; } .relier button { min-height: 46px; font-size: 26px; } .enmots .relier button { font-size: 20px; }
   .t-ranger .reponse { display: grid; grid-template-columns: 160px minmax(0, 480px); justify-content: center; align-items: center; gap: 4px 16px; } .t-ranger .etiquette { width: 100%; margin: 0; } .t-ranger .etiquette svg { height: 84px; } .t-ranger .boites { width: 100%; grid-row: 1 / 3; grid-column: 2; margin: 0; } .t-ranger .boites button { min-height: 150px; }
   .petittrain { flex-direction: row; justify-content: center; gap: 26px; } .deux { gap: 10px; } .deux svg { width: 110px !important; } .deux svg:first-child { width: 64px !important; } .wagon { width: 62px; height: 56px; } .rails { gap: 5px; padding: 0 4px 9px; } .loco { width: 44px; height: 42px; }
   .lire { flex-direction: row; gap: 14px; } .lire .phraselue { flex: 1; font-size: 22px; } .etagere { flex: 1.5; gap: 6px; } .etagere button { height: 86px; padding: 4px; } .etagere svg { max-height: 74px !important; } .motsatoucher { gap: 8px; }
-  .histoire .places, .histoire .reserve { width: 49% !important; } .histoire .haut > * { min-height: 44px; font-size: 15px; line-height: 1.1; padding: 3px 8px; width: 100%; }
+  .histoire .places, .histoire .reserve { width: 48.500% !important; } .histoire .places { margin-right: 2%; } .histoire .haut > * { min-height: 44px; font-size: 15px; line-height: 1.1; padding: 3px 8px; width: 100%; }
 }
 /* la réponse donnée, on range ce qui ne sert plus */
+.t-tambour.finie .tambour { width: 110px; height: 110px; padding: 12px; } .t-tambour.finie .coups { margin: 8px 0 0; } .avectexte.finie .choix button:not(.bon), .signes.finie .choix button:not(.bon) { display: none; }
+.dessins .choix.n3 { gap: 8px; }
 .finie .reserve.lettres, .finie .reserve.phrase, .finie .reprendre, .t-ranger.finie .etiquette { display: none; }
 @media (prefers-reduced-motion: reduce) { .tambour.frappe { animation: none; } .wagons, .wagons b, .choix button, .relier button { transition: none; } }
