@@ -47,7 +47,7 @@
   // le dessin : la place des feuilles et de chaque ancêtre. Le temps monte ; toutes les feuilles sont en haut, parce que toutes vivent aujourd'hui
   M.planter = function (tourne) { var f = M.feuilles(M.ARBRE, tourne), l = [], pas = 360 / f.length; function poser(n) { if (typeof n === 'string') return { x: pas * (f.indexOf(n) + 0.5), y: 84, feuille: n, n: 0 }; var a = poser(n.a), b = poser(n.b), rang = Math.max(a.n, b.n) + 1, o = { x: (a.x + b.x) / 2, y: 84 + rang * 38, id: n.id, noeud: n, a: a, b: b, n: rang }; l.push(o); return o; } var racine = poser(M.ARBRE); return { racine: racine, noeuds: l, feuilles: f, pas: pas }; };
 
-  /* ---------- un vrai morceau d'ADN : 300 lettres du gène BRCA1, chez dix mammifères. Source et méthode : outils-jeux/sources.md. TOUT : les mêmes comptes sur 2 558 lettres ---------- */
+  /* ---------- un vrai morceau d'ADN : 300 lettres du gène BRCA1, chez onze mammifères. Source et méthode : outils-jeux/sources.md. TOUT : les mêmes comptes sur 2 558 lettres ---------- */
   M.ADN = {
     humain: 'ATAGCAGCATTCAGAAAGTTAATGAGTGGTTTTCCAGAAGTGATGAACTGGATGACTCACATGATGGGGAGTTGAATCAAATGCCAAAGTAGCTGATGTAGACGTTCTAAATGAGGTAGATTCTGGTTCTTCAGAGAAAATAGACTTACTGGCCAGTGATCCTCATGAGGCTTTAATATGTGAAAGAGTTCACTCCAAATCAGTAGAGAGTAATATTGAAGACAAAATATTTGGGAAAACCTATCGGAAGAAGGCAAGCCTCCCCAACTTAAGCCATGTAACTGAAATTATAGGAGCATT',
     chimpanze: 'ATAGCAGCATTCAGAAAGTTAATGAGTGGTTTTCCAGAAGTGATGAACTGGATGACTCACATGATGGGGGGTTGAATCAAATGCCAAAGTAGCTGATGTAGACGTTCTAAATGAGGTAGATTCTGGTTCTTCAGAGAAAATAGACTTACTGGCCAGCGATCCTCATGAGGCTTTAATATGTGAAAGAGTTCACTCCAAATCAGTAGAGAGTAATACTGAAGACAAAATATTTGGGAAAACCTATCGGAGGAAGGCAAGCCTCCCCAACTTAAGCCATGTAACTGAAATTATAGGAGCATT',
