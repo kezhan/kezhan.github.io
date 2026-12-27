@@ -136,7 +136,7 @@
       'jeu-dessin': [8, 'Voir les formes dans un objet, puis dessiner étape par étape.', ['formes'], [], 'étape'],
       'jeu-studio': [8, 'Fabriquer un dessin animé image par image.', [], [], 'image'],
 
-      'jeu-defi': [6, 'Chaque jour, une petite expérience en vrai : deviner, essayer, observer, comprendre, noter. Tous les domaines, la musique d’abord.', [], [], 'lune'],
+      'jeu-defi': [6, 'Une expérience en vrai par jour : deviner, essayer, observer, comprendre, noter.', [], [], 'lune'],
       'jeu-philo': [9, 'De grandes questions, des arguments, plusieurs voix. Au-delà du programme.', [], [], 'contradiction'],
       'jeu-emotions': [9, 'Nommer une émotion et trouver ce qui apaise.', [], [['f', 'Il cherche à comprendre les émotions des personnages en s’appuyant sur ses expériences personnelles']], 'colère'],
       'jeu-sante': [9, 'Se laver les mains, dormir, bien manger.', [], [['s', 'Identifier quelques règles d’hygiène de vie au quotidien et les relier à sa santé (sommeil, variété alimentaire, activité physique régulière, repos, lavage des mains et du corps, brossage des dents, limitation des temps d’écran).']], 'dents'],
