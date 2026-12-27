@@ -199,6 +199,7 @@
   // chaque carte prend toute la place libre : on mesure, puis on donne sa taille à une case
   function ajuster() {
     var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 10, max = (petit() ? 13.5 : 10.5) * rem;
+    if (innerHeight > innerWidth * 1.4) max *= 1.8;      // téléphone debout : la carte prend toute la largeur
     [].forEach.call(zone.querySelectorAll('.zoneCarte:not(.mini)'), function (z) {
       var k = z.firstChild, L, H;
       k.style.display = 'none'; L = z.clientWidth; H = z.clientHeight; k.style.display = '';

@@ -356,3 +356,9 @@ body[data-mode="sans"][data-serie="9"] #choix.mots { max-width: 640px; } body[da
 }
 /* téléphone étroit : toutes les étoiles de l'étape tiennent entre les boutons */
 @media (max-width: 480px) { #progres { padding: 0 2px; gap: 3px; } #progres li { width: 13px; height: 13px; } }
+
+/* téléphone tenu debout : les choses à toucher remplissent la place */
+@media (max-aspect-ratio: 5/8) and (max-width: 600px) {
+  body[data-mode="sans"] #vignette, body[data-mode="sans"][data-age="4"] #vignette { width: min(170px, 24vh); }
+  body[data-mode="sans"] #choix.scenes.n3 button:nth-child(3) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
+}

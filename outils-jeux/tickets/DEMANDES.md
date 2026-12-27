@@ -4,7 +4,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 
 | Demande | Où elle en est |
 |---|---|
-| Le jeu des ponts, sur un téléphone tenu debout : du vide partout et tout coincé en bas ; vérifier la mise en page de tous les jeux dans ce sens | Fait le 27/12 : les ponts, le corps humain et les planètes, après avoir regardé les 92 pages ; restent les écrans suivants de chaque jeu : [D7](D7.md) |
+| Le jeu des ponts, sur un téléphone tenu debout : du vide partout et tout coincé en bas ; vérifier la mise en page de tous les jeux dans ce sens | Fait le 27/12 : les ponts, le corps humain et les planètes, après avoir regardé les 92 pages , puis les écrans suivants, et sept autres jeux agrandis : [D7](D7.md) |
 | Académia en 3D sur un ordinateur : les flèches dessinées à l'écran ne sont peut-être pas nécessaires, et ne marchent pas toujours ; à la souris, cela doit marcher | Fait le 27/12 : elles ne se montrent plus qu'au doigt ; un appui bref fait un pas. Contrôle : `node outils-jeux/souris3d.js` |
 | Une carte qui évolue en algèbre : groupe, puis groupe commutatif, puis anneau (on ajoute la multiplication), puis corps (on peut aussi diviser, sauf par zéro) ; prolonger la carte du groupe de cartes/evolutions.js, sans la doubler | Fait le 27/12 : [E5](E5.md), [K8](K8.md) |
 | Quand le héros va vers le haut, la créature qui le suit reste de profil : la voir de dos, avec ses pattes qui marchent | Fait le 27/12 en 3D ([D5](D5.md)) |

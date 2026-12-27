@@ -564,7 +564,7 @@
   T.circuit = {
     init: function () { return { choix: null, drag: null, anim: null }; },
     vue: function (S, w, h, d) {
-      var m = marge(w, h), W = w - 2 * m, U = W * 0.6 / 100, tr = d.trou * U, xg = (w - tr) / 2, tk = borne(h * 0.045, 12, 20), ty = Math.max(m + 40, h * 0.2), y1 = ty + Math.max(46, h * 0.16), k = d.planches.length, rh = (h - m - y1) / k, pe = borne(rh * 0.46, 14, 26), s = '', br = tk * 0.8, bx = m + 22, by = ty - tk / 2 - br, a = S.anim;
+      var m = marge(w, h), W = w - 2 * m, U = W * 0.6 / 100, tr = d.trou * U, xg = (w - tr) / 2, haute = h > w * 1.35, tk = borne(h * 0.045, 12, haute ? 30 : 20), ty = Math.max(m + 40, h * 0.2), y1 = ty + Math.max(46, h * 0.16), k = d.planches.length, rh = (h - m - y1) / k, pe = borne(rh * 0.46, 14, haute ? 46 : 26), s = '', br = tk * 0.8, bx = m + 22, by = ty - tk / 2 - br, a = S.anim;
       S.g = { xg: xg, tr: tr, ty: ty, y1: y1 };
       s += '<rect x="' + n(xg - 12) + '" y="' + n(ty) + '" width="10" height="' + n(y1 - ty - 12) + '" fill="' + C.bois3 + '"/><rect x="' + n(xg + tr + 2) + '" y="' + n(ty) + '" width="10" height="' + n(y1 - ty - 12) + '" fill="' + C.bois3 + '"/>' +
         '<rect x="' + n(m) + '" y="' + n(ty) + '" width="10" height="' + n(y1 - ty - 12) + '" fill="' + C.bois3 + '"/><rect x="' + n(w - m - 10) + '" y="' + n(ty) + '" width="10" height="' + n(y1 - ty - 12) + '" fill="' + C.bois3 + '"/>';

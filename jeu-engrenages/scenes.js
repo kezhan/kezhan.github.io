@@ -138,17 +138,19 @@
   Scenes.pente = function (K, defi) {
     var SOL = 320, XP = 70, XF = 250, R = 14, cran = defi.depart, etat = 'pret', anim = null, rate = 0, el = {};
     var bons = []; for (var c = 1; c <= D.CRANS; c++) if (D.roule(defi, c) === 'gagne') bons.push(c);
-    K.vue(0, 96, 790, 286, 2);
+    // écran debout : de près quand la cloche arrête la bille, et l'on voit le parquet jusqu'à nos pieds
+    var haute = innerHeight > innerWidth * 1.3, LARG = haute && defi.but === 'cloche' ? Math.min(790, XF + defi.a * S.CASE + 90) : 790, HAUT = haute ? LARG * 1.12 : 286, DEB = haute ? SOL - HAUT * .62 : 96;
+    K.vue(0, DEB, LARG, HAUT, 2);
     function geo() { var h = cran * S.CRAN, L = Math.sqrt(S.BASE * S.BASE + h * h); return { h: h, L: L, sin: h / L, cos: S.BASE / L }; }
     function dessine() {
       var s = '', k, xa = XF + defi.a * S.CASE;
       // le sol : parquet lisse ou tapis qui gratte
-      s += '<rect x="0" y="' + SOL + '" width="790" height="62" fill="#d99a5b"/><path d="M0 ' + SOL + 'H790" stroke="' + ENCRE + '" stroke-width="3"/>';
+      s += '<rect x="0" y="' + SOL + '" width="' + LARG + '" height="' + (DEB + HAUT - SOL) + '" fill="#d99a5b"/>' + (haute ? '<path d="M0 ' + (SOL + 70) + 'H' + LARG + 'M0 ' + (SOL + 150) + 'H' + LARG + 'M' + LARG * .2 + ' ' + (SOL + 70) + 'v80M' + LARG * .65 + ' ' + (SOL + 70) + 'v80M' + LARG * .42 + ' ' + (SOL + 150) + 'V' + (DEB + HAUT) + '" stroke="#c07f41" stroke-width="3"/>' : '') + '<path d="M0 ' + SOL + 'H' + LARG + '" stroke="' + ENCRE + '" stroke-width="3"/>';
       if (defi.rugueux) {
         s += '<rect x="' + (XF + 24) + '" y="' + (SOL - 5) + '" width="' + (790 - XF - 24) + '" height="67" fill="#63b376"/><path d="M' + (XF + 24) + ' ' + (SOL - 5) + 'H790" stroke="' + ENCRE + '" stroke-width="3"/>';
         for (k = XF + 30; k < 790; k += 9) s += '<path d="M' + k + ' ' + (SOL - 5) + 'l' + (k % 2 ? 2 : -2) + ' -6" stroke="#3f8f55" stroke-width="2.5" stroke-linecap="round"/>';
       }
-      for (k = 1; k <= 6; k++) s += '<path d="M' + (XF + k * S.CASE) + ' ' + (SOL + 8) + 'v10" stroke="' + ENCRE + '" stroke-width="3" stroke-linecap="round" opacity=".35"/>';
+      for (k = 1; k <= 6 && XF + k * S.CASE < LARG; k++) s += '<path d="M' + (XF + k * S.CASE) + ' ' + (SOL + 8) + 'v10" stroke="' + ENCRE + '" stroke-width="3" stroke-linecap="round" opacity=".35"/>';
       // le poteau à crans
       s += '<rect x="' + (XP - 9) + '" y="' + (SOL - 5.6 * S.CRAN) + '" width="18" height="' + 5.6 * S.CRAN + '" rx="6" fill="#8fa3b5" stroke="' + ENCRE + '" stroke-width="3"/>';
       for (k = 1; k <= D.CRANS; k++) s += '<circle class="cran-trou" cx="' + XP + '" cy="' + (SOL - k * S.CRAN) + '" r="5"/>';
