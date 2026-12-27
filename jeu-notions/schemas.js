@@ -19,6 +19,7 @@
     orbite: function () { return 'M20 160A282 126 0 0 1 580 160M258 160a42 42 0 0 1 84 0'; },
     arbre: function (p) { return 'M300 160V134' + p.map(function (a) { return 'M300 134Q' + a[0] + ' 134 ' + a; }).join(''); },
     entonnoir: function () { return 'M40 16L560 96M40 152L560 122'; },
+    fil: function (l) { return l.map(function (p, i) { var q = l[i - 1], m; if (!i) return 'M0 ' + p[1] + 'L' + p; m = (q[0] + p[0]) / 2; return 'C' + m + ' ' + q[1] + ' ' + m + ' ' + p[1] + ' ' + p; }).join('') + 'L600 ' + l[4][1]; },      // un fil souple qui passe par tous les pas
     onde: function () { var s = 'M0 80', x; for (x = 6; x <= 600; x += 6) s += 'L' + x + ' ' + (80 - 40 * Math.sin((x - 60) * Math.PI / 240)).toFixed(1); return s; }
   };
   function trait(s) { return '<path d="' + DECOR[s.decor](s.forme) + '"/>'; }

@@ -1714,3 +1714,91 @@ Ticket N2, 27 décembre 2026. Aucune page n’a été ouverte en entier : tout v
 - **Inventé, et dit dans le jeu** : la mare, les ventes de limonade, les visiteurs du musée, le village, les enfants aux chaussures.
 - **Vrai** : le réflexe, les cinq secondes et les visées sont les mesures de l’enfant, gardées sur son appareil seulement ; les dés, les billes et les sondages sont tirés pour de vrai.
 - Sans source, calcul ou définition : surface multipliée par quatre, volume par huit, écart divisé par dix quand on lance cent fois plus, médiane, étendue, « les richesses ne font pas une cloche ».
+
+## « Le secret des champions » (A6, la physique du sport)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Patineuse : le moment cinétique se conserve, bras serrés on tourne plus vite | confirmé ; « 1 à 3 tours par seconde » est le réglage du dessin, dit dans la page | [Université du Nebraska](https://news.unl.edu/article/physics-of-olympian-feats-spinning-figure-skater) |
+| Fosbury, or en 1968, sur le dos ; le centre de gravité **peut** passer sous la barre | confirmé (dit « peut ») | [Wikipedia](https://en.wikipedia.org/wiki/Fosbury_flop), [Scientific American](https://www.scientificamerican.com/article/olympic-high-jump-physics/) |
+| Lancer du poids autour de 34 degrés ; envol en longueur entre 15 et 27 degrés | confirmé (optimum du poids donné entre 28 et 36 degrés) | [Linthorne, Brunel](https://bura.brunel.ac.uk/handle/2438/544), [arXiv](https://arxiv.org/pdf/physics/0601149) |
+| Effet Magnus, Gustav Magnus, 1852 | confirmé | [Physics World](https://physicsworld.com/a/the-physics-of-football/) |
+| Usain Bolt : plus de 12 m par seconde entre 60 et 80 m, record de 2009 | confirmé | [The Conversation](https://theconversation.com/so-how-fast-can-bolt-run-8402) |
+| Action et réaction : Newton, 1687 | connu, non relu | |
+| Centre de gravité à 0,90 m, frottement 0,6, choc moyen 1 + h ÷ d, corps en arc de 1,80 m | choix du modèle ; les résultats sont calculés avec g = 9,8 | calcul |
+
+## « Histoires vraies » (A6, l'esprit du sport)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Barshim et Tamberi, 2,37 m, « deux médailles d'or ? », 1er août 2021 | confirmé | [World Athletics](https://worldathletics.org/news/report/tokyo-olympic-games-men-high-jump-report), [CBC](https://www.cbc.ca/1.6126182) |
+| Iván Fernández Anaya et Abel Mutai, Burlada, décembre 2012, montré par gestes | confirmé | [Fair Play International, d'après El País](https://www.fairplayinternational.org/honesty-of-the-long-distance-runner) |
+| Lawrence Lemieux, 1988 : quitte la course, points de la 2e place rendus, 11e au général | confirmé ; la médaille Pierre de Coubertin est contestée (le CIO dit non) : **non dite** | [Wikipedia](https://en.wikipedia.org/wiki/Lawrence_Lemieux), [Olympedia](https://www.olympedia.org/results/10184) |
+| Klose, Naples-Lazio 3-0, 26 septembre 2012, but refusé, prix de la fédération allemande | confirmé | [Yahoo](https://sports.yahoo.com/blogs/soccer-dirty-tackle/miroslav-klose-scores-hand-admits-ref-goal-disallowed-210044470--sow.html), [Deccan Herald](https://www.deccanherald.com/sports/fair-play-prize-klose-2366973) |
+| Derek et Jim Redmond, 1992, noté « n'a pas terminé » | confirmé | [NPR](https://www.npr.org/2022/10/04/1126776697/jim-redmond-derek-olympics-sprinter-father-dies) |
+| Hamblin et D'Agostino, Rio 2016, prix du franc jeu | confirmé | [World Athletics](https://worldathletics.org/news/news/ioc-fair-play-hamblin-dagostino) |
+| Nishida et Oe, 1936, médailles coupées et réunies | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Shuhei_Nishida), [Olympedia](https://www.olympedia.org/athletes/72558) |
+| Sara Tucholsky portée par Holtman et Wallace, 26 avril 2008 | confirmé | [GNAC](https://www.gnacsports.com/news/archives/2017-18/10721/the-sara-tucholsky-home-run-10-years-later/) |
+| Éric Moussambani, Sydney 2000, 1 min 52 s, record de son pays, jamais vu un bassin de 50 m, la foule | confirmé | [Olympedia](https://www.olympedia.org/athletes/93469), [Swimming World](https://www.swimmingworldmagazine.com/news/news/the-emergence-of-eric-the-eel-as-a-folk-hero-of-sorts-video-included/) |
+| Luz Long et Jesse Owens, 1936 | écarté : le conseil de Long est discuté par les historiens | [Wikipedia](https://en.wikipedia.org/wiki/Luz_Long) |
+
+## « La voix et l'oreille » (K17, la voix)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Hauteur moyenne en parlant : homme 105 Hz, femme 220, jeune enfant 260 ; pleurs d'un bébé autour de 500 | confirmé (moyennes, dites comme telles) | [Cambridge](https://www.pdn.cam.ac.uk/system/files/documents/SPjasa05.pdf) |
+| Cordes vocales : 17 à 25 mm, 12 à 17 mm, 6 à 8 mm à la naissance | confirmé (arrondi) ; la longueur de l'enfant sur le dessin est un choix entre les deux | [Wikipedia](https://en.wikipedia.org/wiki/Vocal_cords) |
+| Les six voix : limites du Grove (basse fa 2 – mi 4, soprano do 4 – la 5) | confirmé ; Yale donne d'autres limites, dit dans la page | [Wikipedia, d'après le Grove](https://en.wikipedia.org/wiki/Vocal_range), [Yale](https://web.library.yale.edu/node/3171) |
+| Formant du chanteur vers 3 000 Hz, orchestre fort vers 500 Hz ; Sundberg, années 1970, disques de Björling | confirmé ; les deux courbes du dessin sont schématiques | [HyperPhysics](https://hyperphysics.gsu.edu/hbase/Music/singfor.html), [NCVS](https://ncvs.org/tutorials/the-singers-formant/) |
+| Bruit blanc : même énergie par hertz, pas de hauteur ; une note se répète | confirmé | [SFU](https://www.sfu.ca/sonic-studio-webdav/cmns/Handbook5/handbook/White_Noise.html) |
+| Oreille absolue : de 1 sur 10 000 à 1 sur 100 | confirmé (estimations) | [Scientific Reports](https://www.nature.com/articles/s41598-020-80260-x) |
+| Élèves entrés en musique à 4 ou 5 ans : environ 60 % à Pékin, 14 % aux États-Unis (Deutsch, 2004) | confirmé | [APA](https://www.apa.org/monitor/feb05/pitch) |
+| Disque compact : 44 100 mesures par seconde, plus de deux fois 20 000 Hz | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/44,100_Hz) |
+| Formants des voyelles françaises (a, i, ou) : servent au son et à la courbe, aucun nombre affiché | confirmé pour a (684 et 1256), i et ou d'après Calliope 1989 ; **é et o non retrouvés**, à relire | [HAL](https://hal.archives-ouvertes.fr/hal-00250272/file/meunier_dysarthries.pdf), [mémoire de Misurata](https://www.misuratau.edu.ly/journal/norsud/upload/file/R-1414-7.pdf) |
+| La mue surtout visible chez les garçons ; on entend sa propre voix aussi par les os | connu, non relu | |
+
+## « Le tour du monde des musiques » (K17, gammes d'ailleurs et genres)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Flûte de Hohle Fels : os d'aile de vautour, cinq trous, au moins 35 000 ans | confirmé ; d'autres flûtes sont peut-être plus vieilles, d'où « la plus vieille bien conservée » | [Wikipedia](https://en.wikipedia.org/wiki/Paleolithic_flute) |
+| Jiahu, Chine : 8 000 à 9 000 ans, encore jouable | confirmé | [Nature](https://dx.doi.org/10.1038/43865), [Antiquity](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/B3F09EEC1AFB5D16C96C0DF8301BC877/S0003598X00113432a.pdf/early_development_of_music_analysis_of_the_jiahu_bone_flutes.pdf) |
+| Gamme pentatonique sur plusieurs continents | confirmé | [Université du Texas](https://sites.utexas.edu/swilson/wp-content/uploads/sites/3975/2024/02/Wilson_324_pentatonic.pdf) |
+| Tanpura : bourdon sur Sa et souvent Pa ; Bhupali : Sa, Re, Ga, Pa, Dha | confirmé ; joué ici sur l'accord du piano | [Wikipedia](https://en.wikipedia.org/wiki/Tanpura), [Raga Junglism](https://ragajunglism.org/ragas/bhupali/) |
+| Rast : tierce neutre, souvent près de 350 cents, plutôt 380 en Turquie, variable | confirmé | [Jins](https://en.wikipedia.org/wiki/Jins), [Rast](https://en.wikipedia.org/wiki/Rast_(Arabic_maqam)) |
+| Slendro : cinq pas d'environ 240 cents, chaque gamelan a son accord | confirmé ; plus variable à Bali qu'au centre de Java ; les deux accords joués sont inventés, c'est dit | [Wikipedia](https://en.wikipedia.org/wiki/Slendro), [Bill Alves](https://pages.hmc.edu/alves/laras.html) |
+| Reggae « one drop » : accent sur 3, 1 laissé vide ; rock : 2 et 4 | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/One_drop_rhythm) |
+| 3 + 3 + 2, clave cubaine « trois-deux » | confirmé | [Université de Puget Sound](https://musictheory.pugetsound.edu/mt21c/ThreeTwoClave.html) |
+| Blues : douze mesures, trois accords, appel et réponse ; Afro-Américains du sud des États-Unis | confirmé ; naissance donnée des années 1860 à 1890, d'où « seconde moitié du XIXe siècle » | [Carnegie Hall](https://timeline.carnegiehall.org/genres/rural-folk-blues), [Open Music Theory](https://viva.pressbooks.pub/openmusictheory/chapter/blues-harmony/) |
+| De la musique dans toutes les sociétés étudiées : bercer, danser, guérir, amour | confirmé | [Mehr et autres, Science, 2019](https://pubmed.ncbi.nlm.nih.gov/31753969/) |
+| Valse à trois temps, cornemuse et vielle à bourdon | connu, non relu | |
+
+## « Le son » dans la carte des idées (K17)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Les lignes officielles year 4 et key stage 3 | relues mot pour mot le 27/12/2026 | [gov.uk](https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study/national-curriculum-in-england-science-programmes-of-study) |
+| Fourier, mémoire sur la chaleur lu en décembre 1807 | confirmé | [Université de St Andrews](https://mathshistory.st-andrews.ac.uk/Biographies/Fourier.html) |
+| Coefficients du créneau et des dents de scie, repliement, rapports, racine douzième de 2 | recalculés autrement par `jeu-notions/verifier.js` | calcul |
+| Vitesse du son 340 m/s, dépassement de Gibbs d'environ 9 % du saut, casque antibruit | connu, non relu | |
+
+## « Ton histoire », dans « Le temps » (T1)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Un enfant a 20 dents de lait, un adulte peut en avoir 32 | lu dans des résultats de recherche le 27/12/2026 | [NHS, Milton Keynes](https://www.mkchildrenshealth.cnwl.nhs.uk/children/health-and-wellbeing-zone/teeth/) |
+| Les dinosaures remplaçaient leurs dents toute leur vie | lu dans des résultats de recherche le 27/12/2026 | [Smithsonian](https://www.smithsonianmag.com/science-nature/flesh-ripping-dinosaurs-replaced-their-teeth-multiple-times-year-180973661/) |
+| Les autres faits | déjà dans `univers/epoques.js`, avec leur source | |
+
+## Treize étapes de plus dans « Le temps » (T1)
+
+Lues dans des résultats de recherche le 27/12/2026, pas sur les pages entières ; le lien de chacune est dans `univers/epoques.js`. Ce qui se discute, et comment on le dit :
+
+- Premiers Australiens : 65 000 ans (Madjedbebe) contesté par certains ; on dit « 50 000 à 65 000 ans ».
+- Danseuse de Mohenjo-daro : datée entre 2700 et 2000 avant notre ère, 10,5 cm ; rien ne prouve qu'elle danse, et on le dit.
+- Terrain de balle : 1650 avant notre ère (Paso de la Amada), 1400 dans des textes plus anciens ; la balle en caoutchouc est dite « sans doute ».
+- Chant hourrite : le plus ancien presque entier, pas la plus ancienne notation.
+- Al-Qarawiyyin : Fatima al-Fihri n'est connue que par des textes bien plus tardifs ; on écrit « on raconte que ».
+- Genji : « vers l'an 1000 » (Metropolitan Museum), « on dit souvent » premier roman.
+- Moaï : les faire marcher est possible, pas prouvé ; on écrit « peut-être ».
+- Vote : premier pays qui se gouverne lui-même où les femmes votent aux élections du Parlement.

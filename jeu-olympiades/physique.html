@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le secret des champions. Les olympiades des animaux</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Dix questions sur la physique du sport : l’équilibre, le levier, l’élan, pousser, amortir, lancer, sauter en hauteur, tourner et brosser un ballon. On touche, on essaie, on comprend.">
+<meta name="theme-color" content="#8fd3f2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="../jeu-aeroport/pourquoi.css">
+<link rel="stylesheet" href="physique.css">
+</head>
+<body>
+<header>
+  <a id="retour" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Retour</a>
+  <button type="button" id="liste" aria-label="Toutes les questions"></button>
+  <button type="button" id="dis" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4zM8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg></button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12"/><path class="croix" d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></svg></button>
+</header>
+<main>
+  <div id="cadre"><canvas id="scene"></canvas><div id="carte" hidden></div><p id="geste" aria-hidden="true"></p></div>
+  <section id="panneau"><h1 id="question"></h1><div id="reglages"></div><div id="reponses"></div><div id="suite" hidden><p id="explique" aria-live="polite"></p><div id="calcul" hidden></div><p id="vrai"></p><div class="boutons"><button type="button" id="voir">Le calcul</button><button type="button" id="apres" class="gros"></button></div></div></section>
+  <section id="sommaire" hidden><h2>Le secret des champions</h2><div id="tuiles"></div></section>
+</main>
+<script type="module" src="physique.js"></script>
+</body>
+</html>
