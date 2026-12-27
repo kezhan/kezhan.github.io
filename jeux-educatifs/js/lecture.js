@@ -9,7 +9,7 @@
   'use strict';
   const PAUSE = 350;
   // Pas pour l'enfant, déjà dit autrement, ou mot à trou.
-  const TAIT = '.progress, .pinyin, .sr-only, .settings, .speak, .treasure, .game-card__place, .game-card__meta, .lang-bar, .topbar, .footer, .lettre-mot, .dictee-phrase, [class*="trou"], [aria-hidden="true"], [data-tait], svg, script, style';
+  const TAIT = '.progress, .pinyin, .mel-pinyin, .genre-prefixe, .sr-only, .speak, .treasure, .game-card__place, .game-card__meta, .lang-bar, .topbar, .footer, .lettre-mot, .dictee-phrase, [class*="trou"], [aria-hidden="true"], [data-tait], svg, script, style';
   const plat = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
   const sommaire = () => !document.getElementById('jeu');
 
@@ -26,14 +26,14 @@
 
   // Ce qui est écrit à l'écran : { b (élément), t (texte à dire), genre : 'message' | 'consigne' | 'mot' | 'reponse' | 'outil' | 'ecoute' }
   function blocs() {
-    const fin = document.querySelector('.result:not(.settings)');
+    const fin = document.querySelector('.result:not([hidden])');
     const zone = fin || document.getElementById('jeu') || document.body;
     const l = [];
     const vus = new Set();
     zone.querySelectorAll('*').forEach((n) => {
       const ecoute = n.ileTexte && !n.hidden;
       if (!ecoute && !n.dataset.dit && !Array.from(n.childNodes).some((x) => x.nodeType === 3 && x.data.trim())) return;
-      const b = ecoute ? n : n.closest('[data-dit], button, a') || n.closest('p, h2, h3, li, .ct-mot, .rm-mot, div') || n;
+      const b = ecoute ? n : n.closest('[data-dit], button, a') || n.closest('p, h2, h3, li, legend, label, .ct-mot, .rm-mot, div') || n;
       if (vus.has(b) || b === zone || (!ecoute && (b.closest(TAIT) || n.closest(TAIT)))) return;
       const r = b.getBoundingClientRect();
       if (!r.width || getComputedStyle(b).visibility === 'hidden') return;
@@ -43,7 +43,7 @@
       let brut = ecoute ? n.ileTexte() : b.dataset.dit;
       if (!brut) {
         const c = b.cloneNode(true);
-        c.querySelectorAll(TAIT + (bouton ? '' : ', button, p, li')).forEach((x) => x.remove());
+        c.querySelectorAll(TAIT + (bouton ? '' : ', button, p, li, legend, label')).forEach((x) => x.remove());
         c.querySelectorAll('br, p, h3, div').forEach((x) => x.after(b.matches('.game-card') ? '. ' : ' '));
         brut = c.textContent;
       }
@@ -51,7 +51,7 @@
       if (!/\p{L}{2}|\p{Script=Han}/u.test(t) && !(/\p{L}/u.test(t) && (bouton || b.closest('[aria-live]')))) return;
       const genre = ecoute ? 'ecoute' : b.closest('[aria-live], .feedback') ? 'message'
         : bouton ? (/\p{Extended_Pictographic}|[✓➜]/u.test(b.textContent) || b.closest('.actions, .result') ? 'outil' : 'reponse')
-          : b.matches('.consigne, p, h2, h3') && !b.querySelector('.genre-mot, .mot-affiche') ? 'consigne' : 'mot';
+          : b.matches('.consigne, p, h2, h3, legend') && !b.querySelector('.genre-mot, .mot-affiche') ? 'consigne' : 'mot';
       l.push({ b, t, genre });
     });
     // le message qui répond à l'enfant d'abord ; les boutons d'outil à la fin
@@ -99,7 +99,8 @@
     for (const x of liste) {
       while (Ile.parle() && moi === tour) await attendre(70);
       if (moi !== tour) return;
-      if (x.b && (!x.b.isConnected || !x.b.getClientRects().length)) { reste.shift(); continue; }
+      const fin = document.querySelector('.result:not([hidden])');
+      if (x.b && ((fin && !fin.contains(x.b)) || !x.b.isConnected || !x.b.getClientRects().length)) { reste.shift(); continue; }
       const montre = x.b && x.genre !== 'ecoute' ? x.b : null;
       if (montre) montre.classList.add('lu-voix');
       reste.shift();
@@ -123,7 +124,6 @@
     const appel = Ile.voixRefusee && !Ile.isMuted();
     document.querySelectorAll('.reecouter').forEach((b) => b.classList.toggle('appel', appel));
     if (document.hidden || Ile.isMuted() || !Ile.canSpeak || appel || lit) return;
-    if (document.querySelector('.settings:not([hidden])')) return;
     if (Ile.parle()) {
       stable = performance.now();
       // l'enfant a touché pendant la phrase et le jeu lui répond : la réponse n'attend pas la fin de la consigne

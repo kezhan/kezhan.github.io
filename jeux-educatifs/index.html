@@ -13,6 +13,10 @@
   <nav class="lang-bar" id="langs" aria-label="Language · 语言 · Sprache · Sprooch · Langue"></nav>
 
   <header class="hero">
+    <div class="topbar__sons hero__sons">
+      <span id="place-reecouter"></span>
+      <button type="button" class="icon-btn" id="sonBtn" data-ile-mute></button>
+    </div>
     <div class="hero__island" aria-hidden="true">🏝️</div>
     <h1 id="site-title">L'Île aux mots</h1>
     <p id="site-tagline"></p>
@@ -29,8 +33,6 @@
       </div>
       <div class="hub-tools">
         <button type="button" class="btn btn--sun" id="surprise"></button>
-        <span id="place-reecouter"></span>
-        <button type="button" class="icon-btn" data-ile-mute></button>
         <button type="button" class="icon-btn" id="open-settings" aria-haspopup="dialog">⚙️</button>
       </div>
     </section>
@@ -167,6 +169,8 @@
       }
       function openSettings() {
         renderSettings();
+        document.querySelectorAll('#settings .result__sons').forEach((n) => n.remove());
+        document.querySelector('#settings .result__card').prepend(Ile.sonsDialogue());
         $('settings').hidden = false;
         $('close-settings').focus();
       }

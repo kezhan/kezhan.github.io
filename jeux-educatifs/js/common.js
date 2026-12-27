@@ -551,17 +551,14 @@
         start();
       });
 
-      const muteBtn = el('button', { type: 'button', class: 'icon-btn', 'data-ile-mute': '' });
-      updateMuteButton(muteBtn);
-      muteBtn.addEventListener('click', () => setMuted(!muted));
-
       starsEl = el('span', { class: 'topbar__stars', title: t('etoilesJeu') });
       refreshStars();
 
       header.append(
         el('a', { href: '../index.html', class: 'icon-btn back', 'aria-label': t('retourIle'), title: t('retourIle'), text: '🏝️' }),
         el('h1', { class: 'topbar__title' }, [el('span', { 'aria-hidden': 'true', text: g ? g.emoji + ' ' : '' }), g ? g.titre : '']),
-        el('div', { class: 'topbar__tools' }, [langSelect(), select, starsEl, reecouteButton(), muteBtn])
+        el('div', { class: 'topbar__tools' }, [langSelect(), select, starsEl]),
+        el('div', { class: 'topbar__sons' }, [reecouteButton(), muteButton()])
       );
     }
 
@@ -644,6 +641,7 @@
 
     const dialog = el('div', { class: 'result', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'result-title' }, [
       el('div', { class: 'result__card' }, [
+        sonsDialogue(),
         el('h2', { id: 'result-title', text: titres[res.stars] }),
         starsRow,
         el('p', { class: 'result__score', text: opts.scoreTexte || t('score', opts.score, opts.total) }),
@@ -667,12 +665,21 @@
   }
 
   // Bouton 🔊 « réécouter », sur chaque écran : js/lecture.js redit tout ce qui est écrit.
-  function reecouteButton() {
-    const b = el('button', { type: 'button', id: 'reecouter', class: 'icon-btn speak reecouter', 'aria-label': t('reecouter'), title: t('reecouter'), text: '🔊' });
+  function reecouteButton(dansDialogue) {
+    const b = el('button', { type: 'button', id: dansDialogue ? null : 'reecouter', class: 'icon-btn speak reecouter', 'aria-label': t('reecouter'), title: t('reecouter'), text: '🔊' });
     b.addEventListener('click', () => { if (Ile.relire) Ile.relire(); });
     if (!voixDisponible()) b.hidden = true;
     return b;
   }
+
+  function muteButton(dansDialogue) {
+    const b = el('button', { type: 'button', id: dansDialogue ? null : 'sonBtn', class: 'icon-btn', 'data-ile-mute': '' });
+    updateMuteButton(b);
+    b.addEventListener('click', () => setMuted(!muted));
+    return b;
+  }
+  // 🔊 et 🔔 dans une fenêtre, qui cache ceux de la barre.
+  function sonsDialogue() { return el('div', { class: 'result__sons' }, [reecouteButton(true), muteButton(true)]); }
 
   // Bouton « écouter » réutilisable.
   function speakButton(text, label) {
@@ -696,7 +703,7 @@
     // Son
     say, taire, parle, dites, voixDisponible, sfx, isMuted, setMuted, updateMuteButton,
     // Interface
-    confetti, flash, feedback, el, mountGame, progress, showResult, closeResult, speakButton, reecouteButton,
+    confetti, flash, feedback, el, mountGame, progress, showResult, closeResult, speakButton, reecouteButton, sonsDialogue,
     reduceMotion,
   };
   // Ile.canSpeak : une voix est-elle disponible pour la langue courante (valeur à jour à chaque lecture).

@@ -238,6 +238,12 @@
     3: { taille: 7, nb: 5, min: 2, max: 4, sens: TOUTES },
   };
 
+  // Téléphone étroit : pas plus de colonnes que de cases de 44 px (le doigt d'un enfant), et un mot de moins.
+  function ajuster(cfg) {
+    const place = Math.max(7, Math.floor((Math.min(window.innerWidth, document.documentElement.clientWidth) - 50) / 44));
+    return cfg.taille <= place ? cfg : Object.assign({}, cfg, { taille: place, nb: cfg.nb - 1 });
+  }
+
   // Mots qu'on ne veut pas voir apparaître par hasard dans les cases de remplissage
   // (données, jamais affichées). Une langue absente de la liste n'en filtre aucun.
   const INTERDITS = {
@@ -501,7 +507,7 @@
       const zh = hanzi();
       // Allemand, luxembourgeois : la liste garde la casse des noms (Katze) ; ailleurs, majuscules comme la grille.
       const casseNormale = P.MOTS.some((m) => m.mot[0] !== m.mot[0].toLocaleLowerCase(locale));
-      const cfg = (zh ? NIVEAUX_HANZI : NIVEAUX)[level] || (zh ? NIVEAUX_HANZI : NIVEAUX)[1];
+      const cfg = ajuster((zh ? NIVEAUX_HANZI : NIVEAUX)[level] || (zh ? NIVEAUX_HANZI : NIVEAUX)[1]);
       const n = cfg.taille;
       const partie = genererPartie(level, cfg);
       const g = partie.g;

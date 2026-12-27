@@ -332,7 +332,7 @@
       reecouter: '再听一遍',
       lisSeul: '自己读一读！需要帮忙吗？点一点喇叭。',
       fleches: {'➡': '', '⬇': '', '⬅': '向左', '⬆': '向上', '↘': '', '↗': '斜着向上', '↙': '斜着向下', '↖': '斜着向上'}, // dites à la place des flèches
-      surTotal: '分，满分', // « 3 / 4 », dit
+      surTotal: '，共', // « 3 / 4 », dit
       sonActiver: '打开声音',
       sonCouper: '关闭声音',
       question: (i, n) => '第 ' + i + ' 题，共 ' + n + ' 题',
