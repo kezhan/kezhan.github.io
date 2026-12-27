@@ -151,6 +151,25 @@ function creerProfil(nom, age){
 }
 function supprimerProfil(id){ supprimes.add(id); delete E.profils[id]; if (typeof effacerJournal === "function") effacerJournal(id); if (E.courant === id) E.courant = null; sauver(); }
 
+/* The site's players (../joueurs/joueurs.js, loaded after the game): read straight from the browser, so that the home
+   screen shows the chosen child at once. A game belongs to the player it is linked to (joueurs-liens), else to the one
+   of the same first name; without any player (the game packed alone), everything stays as before. */
+function lireCle(cle){ try { const v = JSON.parse(localStorage.getItem(cle) || "null"); return v && typeof v === "object" ? v : {}; } catch (e) { return {}; } }
+function joueursDuSite(){ const l = lireCle("joueurs-v1").liste; return Array.isArray(l) ? l.filter(j => j && j.id && j.nom) : []; }
+function joueurActif(){ const id = lireCle("joueurs-v1").actif; return id && joueursDuSite().find(j => j.id === id) || null; }
+function joueurDe(p){      // the player of this game, or null
+  const l = joueursDuSite(), id = lireCle("joueurs-liens")["academia:" + p.id];
+  return l.find(j => j.id === id) || l.find(j => j.academia === p.id) || l.find(j => normNom(j.nom) === normNom(p.nom)) || null;
+}
+// the game of the chosen player: the latest one if there are several
+function partieDuJoueur(j){ return j && Object.values(E.profils).filter(p => (joueurDe(p) || {}).id === j.id).sort((a, b) => (b.vu || "").localeCompare(a.vu || ""))[0] || null; }
+function suivreJoueur(){ const j = joueurActif(); if (j) { const p = partieDuJoueur(j); E.courant = p ? p.id : null; } }
+function creerPourJoueur(j, age){
+  const p = nouveauProfil(j.nom, age); E.profils[p.id] = p;
+  try { localStorage.setItem("joueurs-liens", JSON.stringify({...lireCle("joueurs-liens"), ["academia:" + p.id]: j.id})); } catch (e) {}
+  choisirProfil(p.id); return p;
+}
+
 /* companions of the current child */
 const actif = () => { const p = P(); return p && p.compagnons.find(c => c.id === p.actif) || null; };
 function ajouterCompagnon(famille, niveau = 1){

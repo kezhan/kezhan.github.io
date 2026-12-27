@@ -6,7 +6,8 @@ async function demarrer(){
   // installable app, playable offline (GitHub Pages is https): the worker starts keeping the game from the first visit
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
   charger();
-  $("btnNouveau").onclick = () => { sfx.tap(); ouvrirCreation(); };
+  suivreJoueur();   // the child chosen on the site is the one who plays here (js/etat.js)
+  $("btnNouveau").onclick = () => { sfx.tap(); if (joueurActif() && partieDuJoueur(joueurActif())) changerJoueur(); else ouvrirCreation(); };
   $("btnNouveau").disabled = false;
   $("version").textContent = `version ${VERSION} · images ${QUALITE === "hd" ? "haute définition" : "légères"}`;
   $("btnCreer").onclick = () => { sfx.tap(); creer(); };

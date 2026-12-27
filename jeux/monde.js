@@ -1,5 +1,6 @@
 /* Le monde de l'accueil : dix îlots, et les jeux de chacun. C'est le seul fichier à changer quand un jeu arrive (puis : node jeux/outils/maquettes.js <dossier>).
  * montre : cinq lieux du modèle de l'île, posés sur l'îlot. sol : la couleur du sol. lieux : le modèle d'un jeu qui n'a pas le sien sur l'île.
+ * suites : après ce jeu, un ou deux autres qui prolongent la même idée, avec la phrase dite à l'enfant. Montrées sur l'îlot quand on revient du jeu.
  * jeux : du plus simple à ouvrir au plus riche. Tous les jeux de ile-des-jeux/jeux.js y sont, une fois et une seule (jeux/verifier.js). */
 var MONDE = {
   lieux: { 'jeu-notions': 'observatoire', 'jeu-programme': 'ecole', 'jeu-langues': 'port' },
@@ -15,6 +16,45 @@ var MONDE = {
     { id: 'creer', nom: 'Créer', couleur: '#d48a00', sol: '#a2c66a', montre: ['engrenages', 'chantier', 'artistes', 'robot', 'couleurs'], jeux: ['jeu-couleurs', 'jeu-dessin', 'jeu-pixel', 'jeu-artistes', 'jeu-studio', 'jeu-robot', 'jeu-circuits', 'jeu-engrenages', 'jeu-ponts', 'jeu-3d-chantier'] },
     { id: 'voyages', nom: 'Voyager', couleur: '#1f7fb5', sol: '#dcc27a', arbres: ['modele_palmier', 'modele_feuillu'], montre: ['chateau', 'egypte', 'ballon', 'globe', 'musee'], jeux: ['jeu-tour-du-monde', 'jeu-france', 'jeu-3d-globe', 'jeu-histoire', 'jeu-3d-chateau', 'jeu-3d-egypte', 'jeu-calendrier'] }
   ],
+  suites: {
+    'jeu-lettres': [['jeu-ecriture', 'Écris sur les lignes du cahier'], ['jeu-lecture', 'Écoute le son des lettres']],
+    'jeu-ecriture': [['jeu-orthographe', 'Trouve les lettres qui se cachent'], ['jeu-poste', 'Écris une vraie lettre']],
+    'jeu-lecture': [['jeu-moulin', 'Joue avec les syllabes et les rimes'], ['jeu-histoires', 'Lis une histoire']],
+    'jeu-moulin': [['jeu-lecture', 'Lis les syllabes'], ['jeu-orthographe', 'Écris les mots']],
+    'jeu-orthographe': [['jeu-grammaire', 'Fais des phrases avec les mots']],
+    'jeu-grammaire': [['jeu-histoires', 'Invente une histoire'], ['jeu-poste', 'Écris une vraie lettre']],
+    'jeu-histoires': [['jeu-studio', 'Fais-en un dessin animé'], ['jeu-poste', 'Raconte-la dans une lettre']],
+    'jeu-poste': [['jeu-ecriture', 'Entraîne ta belle écriture']],
+    'jeu-corps': [['jeu-3d-corps', 'Voyage dans le corps en sous-marin'], ['jeu-sante', 'Prends soin de ton corps']],
+    'jeu-3d-corps': [['jeu-corps', 'Remonte le squelette, écoute le cœur'], ['jeu-microscope', 'Regarde encore plus petit']],
+    'jeu-sante': [['jeu-corps', 'Découvre comment ton corps marche']],
+    'jeu-langues': [['ile-aux-mots', 'Révise tes mots en jouant'], ['jeu-chinois', 'Trace des caractères chinois']],
+    'ile-aux-mots': [['jeu-langues', 'Apprends les mots de la leçon'], ['jeu-anglais', 'Pars en voyage en ballon']],
+    'jeu-anglais': [['jeu-langues', 'Suis le cours, leçon par leçon'], ['jeu-allemand', 'Prends le train vers l’allemand']],
+    'jeu-allemand': [['jeu-langues', 'Suis le cours, leçon par leçon'], ['ile-aux-mots', 'Révise tes mots en jouant']],
+    'jeu-espagnol': [['jeu-langues', 'Écoute d’autres langues'], ['jeu-anglais', 'Pars en voyage en ballon']],
+    'jeu-chinois': [['jeu-langues', 'Écoute et parle le chinois'], ['ile-aux-mots', 'Révise tes mots en jouant']],
+    'jeu-melodies': [['jeu-solfege', 'Lis les notes'], ['partitions', 'Joue une chanson au piano']],
+    'jeu-rythmes': [['jeu-danse', 'Danse sur le rythme'], ['jeu-melodies', 'Trouve les notes']],
+    'jeu-solfege': [['partitions', 'Joue ces notes au piano'], ['jeu-rythmes', 'Tiens le rythme']],
+    'jeu-orchestre': [['jeu-spectacle', 'Va au spectacle'], ['jeu-solfege', 'Lis les notes']],
+    'partitions': [['jeu-solfege', 'Lis les notes plus vite'], ['jeu-orchestre', 'Joue avec tout l’orchestre']],
+    'jeu-danse': [['jeu-spectacle', 'Va voir un ballet'], ['jeu-rythmes', 'Tiens le rythme']],
+    'jeu-spectacle': [['jeu-orchestre', 'Reconnais les instruments'], ['jeu-danse', 'Apprends des pas']],
+    'jeu-train': [['jeu-calcul', 'Calcule de tête, avec des ruses'], ['jeu-tables', 'Fais des groupes égaux']],
+    'jeu-calcul': [['jeu-3d-sentier', 'Calcule en sautant d’île en île'], ['jeu-tables', 'Apprends les tables']],
+    'jeu-3d-sentier': [['jeu-tables', 'Apprends les tables'], ['jeu-monnaie', 'Sers-t’en à l’épicerie']],
+    'jeu-tables': [['jeu-fractions', 'Partage une pizza'], ['jeu-notions', 'Vois où mène la multiplication']],
+    'jeu-monnaie': [['jeu-calcul', 'Calcule plus vite'], ['jeu-mesures', 'Pèse et mesure']],
+    'jeu-fractions': [['jeu-patisserie', 'Coupe un gâteau en parts'], ['jeu-hasard', 'Compte tes chances']],
+    'jeu-mesures': [['jeu-cuisine', 'Mesure pour une recette'], ['jeu-ponts', 'Construis un pont']],
+    'jeu-planetes': [['jeu-3d-fusee', 'Construis ta fusée'], ['jeu-3d-globe', 'Fais tourner la Terre']],
+    'jeu-3d-fusee': [['jeu-planetes', 'Pars vers les planètes']],
+    'jeu-robot': [['jeu-codes', 'Perce les codes secrets'], ['jeu-circuits', 'Fais passer le courant']],
+    'jeu-ponts': [['jeu-3d-chantier', 'Construis une école'], ['jeu-engrenages', 'Fais tourner les roues']],
+    'jeu-ferme': [['jeu-potager', 'Fais pousser des légumes'], ['jeu-foret', 'Va voir les animaux de la forêt']],
+    'jeu-emotions': [['jeu-histoires', 'Raconte une histoire'], ['jeu-spectacle', 'Dis ce que tu as ressenti']]
+  },
   noel: ['jeu-marche-noel', 'jeu-tournee-traineau', 'jeu-flocons', 'calendriers-avent']
 };
 if (typeof module === 'object') module.exports = MONDE;

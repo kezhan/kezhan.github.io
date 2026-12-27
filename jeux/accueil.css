@@ -55,3 +55,6 @@ nav > *, .retour { display: inline-flex; align-items: center; gap: 8px; min-heig
 #ilots li.ciel a { position: relative; display: flex; flex-direction: column; align-items: center; color: inherit; text-decoration: none; } #ilots li.ciel img { width: 100%; height: auto; }
 @media (min-width: 860px) and (min-height: 640px) { #ilots li.ciel { display: none; } }
 @media (max-width: 859px), (max-height: 639px) { #ilots li.ciel { grid-column: 1 / -1; width: min(48%, 260px); justify-self: center; } }
+/* de retour d'un jeu : ce qui le prolonge */
+.maquettes li.suite { grid-column: 1 / -1; padding: 14px 16px 18px; border-radius: 26px; background: #fffaf0; box-shadow: 0 5px 0 rgba(13, 60, 92, .25); scroll-margin-top: 92px; } .suite strong { display: block; margin: 0 56px 0 4px; min-height: 48px; font-size: 24px; line-height: 1.3; }
+.suite div { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; } .maquettes .suite a.carte { background: #e3f3fb; flex-direction: row; gap: 12px; height: auto; min-height: 92px; padding: 8px 14px 8px 8px; text-align: left; font-size: 19px; line-height: 1.2; } .maquettes .suite a.carte img { width: 92px; height: 80px; margin: 0; flex: none; object-fit: contain; } .maquettes .suite a.carte span { font: inherit; color: inherit; }

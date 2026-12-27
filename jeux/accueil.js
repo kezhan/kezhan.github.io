@@ -21,6 +21,8 @@
   window.addEventListener('pagehide', function () { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } });
   function ecoute(li, titre, phrase) { if (!parle) return; var b = el('button', 'ecoute'); b.type = 'button'; b.innerHTML = PORTE; b.tabIndex = -1; b.setAttribute('aria-label', 'Écouter : ' + titre); b.addEventListener('click', function () { dire(titre + '. ' + phrase); }); li.appendChild(b); }
 
+  var venu = window.RETOUR && RETOUR.venu();
+
   /* ---------- le héros : une suite claire, une surprise, l'aventure ---------- */
   var j = JR && JR.possible ? JR.actif() : null, vus = derniers().filter(function (d) { return ou[d]; });
   if (JR) JR.pastille($('#qui'));
@@ -47,8 +49,14 @@
   M.ilots.forEach(function (x) { var li = el('li'), b = el('button'); b.type = 'button'; b.dataset.ile = x.id; b.appendChild(image('monde/ilot-' + x.id + '.webp', 640, 480, true)); b.appendChild(el('b', '', x.nom)); b.addEventListener('click', function () { aller('#ile-' + x.id); }); li.appendChild(b); $('#ilots').appendChild(li); });
   // au-dessus des îles, le ciel qui les relie toutes
   (function () { var li = el('li', 'ciel'), a = el('a'); a.href = '../univers/'; a.appendChild(image('monde/ilot-univers.webp', 640, 480, true)); a.appendChild(el('b', '', 'L’univers')); li.appendChild(a); $('#ilots').appendChild(li); })();
+  // de retour d'un jeu : ce qui le prolonge, en haut de son île
+  function suiteDe(d) {
+    var li = el('li', 'suite'), z = el('div'); li.appendChild(el('strong', '', 'Et maintenant ?')); M.suites[d].forEach(function (s) { var a = suivre(el('a', 'carte'), s[0]), t = el('span'); a.dataset.suite = s[0]; a.appendChild(image(maquette(s[0]), 300, 260, true)); t.appendChild(document.createTextNode(s[1])); a.appendChild(t); z.appendChild(a); });
+    li.appendChild(z); ecoute(li, 'Et maintenant ?', M.suites[d].map(function (s) { return s[1]; }).join('. Ou bien : ')); return li;
+  }
   function ouvrirIle(x) {
     var z = $('#ilotJeux'), v = derniers(), neuf = x.jeux.filter(function (d) { return v.indexOf(d) < 0; })[0]; $('#ilotNom').textContent = x.nom; $('#ilot').style.setProperty('--c', x.couleur); $('#ilotVue').src = 'monde/ilot-' + x.id + '.webp'; z.textContent = '';
+    var r = venu && venu.dossier; if (r && ou[r] === x.id && M.suites[r]) z.appendChild(suiteDe(r));
     x.jeux.forEach(function (d) { var li = el('li'), a = suivre(el('a', d === neuf ? 'ici' : ''), d); a.dataset.jeu = d; a.appendChild(image(maquette(d), 300, 260, true)); if (d === neuf) a.appendChild(el('em', '', v.length ? 'À découvrir' : 'Pour commencer')); a.appendChild(el('b', '', jeu[d].titre)); a.appendChild(el('span', '', jeu[d].texte)); li.appendChild(a); ecoute(li, jeu[d].titre, jeu[d].texte); z.appendChild(li); });
   }
 
@@ -71,6 +79,6 @@
   [].forEach.call(document.querySelectorAll('.retour'), function (b) { b.addEventListener('click', fermer); }); document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('ouvert')) fermer(); });
   window.addEventListener('hashchange', montrer);
   // de retour d'un jeu : son île se rouvre, sur sa maquette
-  var venu = window.RETOUR && RETOUR.venu(); if (venu && venu.de === 'sommaire' && ou[venu.dossier] && !location.hash) history.replaceState(null, '', '#ile-' + ou[venu.dossier]);
-  montrer(); if (venu && ou[venu.dossier]) { var r = $('#ilotJeux [data-jeu="' + venu.dossier + '"]'); if (r) { r.scrollIntoView({ block: 'center' }); r.focus({ preventScroll: true }); } }
+  if (venu && venu.de === 'sommaire' && ou[venu.dossier] && !location.hash) history.replaceState(null, '', '#ile-' + ou[venu.dossier]);
+  montrer(); if (venu && ou[venu.dossier]) { var r = $('#ilotJeux [data-jeu="' + venu.dossier + '"]'); if (r) { var u = $('#ilotJeux .suite'); (u || r).scrollIntoView({ block: u ? 'start' : 'center' }); (u ? u.querySelector('a') : r).focus({ preventScroll: true }); } }
 })();

@@ -39,7 +39,9 @@ function ouvrirAccueil(){
   preparerVitrine();
   decorAccueil();
   const l = $("profils"); l.innerHTML = "";
-  Object.values(E.profils).sort((a, b) => (b.vu || "").localeCompare(a.vu || "")).forEach(p => {
+  // a player chosen on the site: their game, and the games nobody owns yet; the other children's come back with « Changer de joueur »
+  const j = joueurActif(), mien = partieDuJoueur(j);
+  Object.values(E.profils).filter(p => !j || p === mien || !joueurDe(p)).sort((a, b) => (b === mien) - (a === mien) || (b.vu || "").localeCompare(a.vu || "")).forEach(p => {
     const c = p.compagnons.find(x => x.id === p.actif) || p.compagnons[0];
     const b = el("button", "profil"), scene = el("div", "profil-scene");
     scene.append(imageHD(herosHD(p), "face", 104));
@@ -54,8 +56,10 @@ function ouvrirAccueil(){
     };
     l.append(b);
   });
-  ecrireIcones($("btnNouveau"), Object.keys(E.profils).length ? "✨ Nouveau Gardien" : "✨ Commencer l'aventure");
+  if (j) ecrireIcones($("btnNouveau"), mien ? "Changer de joueur" : `✨ ${j.nom}, à toi !`);
+  else ecrireIcones($("btnNouveau"), Object.keys(E.profils).length ? "✨ Nouveau Gardien" : "✨ Commencer l'aventure");
 }
+function changerJoueur(){ const J = window.Joueurs; if (J && J.quiJoue) J.quiJoue(); else location.href = "../joueurs/"; }
 // the bottom of the home screen: the four first companions breathing on the grass, and an Ombre peeking out of the
 // tall grass (a touch: it ducks; a companion touched hops and says its name, and a word of its language for Plumix and
 // Léiwchen, without its meaning: nobody has chosen a game yet)
@@ -122,6 +126,11 @@ function ouvrirCreation(){
     h.append(b);
   });
   nom.oninput = valider; valider();
+  // the player already said their name and age: only the hero is left to choose
+  const j = joueurActif();
+  document.querySelectorAll("#creation .demande").forEach(e => { e.hidden = !!j; });
+  document.querySelector("#creation .titre2").textContent = j ? `${j.nom}, choisis ton héros !` : "Qui es-tu, Gardien ?";
+  if (j) { nom.value = j.nom; const v = window.Joueurs && window.Joueurs.actif && window.Joueurs.actif(); ageChoisi = Math.max(3, Math.min(11, Number((v || j).age) || 6)); valider(); return dire(`Bienvenue ${j.nom} ! Choisis ton héros.`); }
   setTimeout(() => nom.focus(), 300);
   dire("Bienvenue, Gardien ! Quel est ton prénom ?");
 }
@@ -130,6 +139,8 @@ function creer(){
   if (!nom) { dire("Écris ton prénom !"); return $("nomGardien").focus(); }
   if (!ageChoisi) return dire("Touche ton âge !");
   if (!herosChoisi) return dire("Choisis ton héros !");
+  const j = joueurActif();
+  if (j) { const p = creerPourJoueur(j, ageChoisi); p.heros = herosChoisi; placer(p); sauver(); return ouvrirChoix(); }
   // a first name already known: that child's game is never overwritten, the choice is asked
   const deja = profilParNom(nom);
   if (deja) return dialogue("Le Sage", "sage", [`Ce prénom existe déjà : c'est la partie de ${deja.nom}. Tu la reprends, ou tu choisis un autre prénom ?`], [

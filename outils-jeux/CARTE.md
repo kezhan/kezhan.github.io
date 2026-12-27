@@ -128,9 +128,9 @@
 
 ## Les jeux qui se ressemblent
 
-- **fondre** `jeu-corps`, `jeu-3d-corps` : Le corps en 3D devient l’entrée ; digestion, squelette et questions du jeu plat y deviennent des étapes.
-- **fondre** `jeu-lettres`, `jeu-ecriture` : Deux jeux pour tracer les mêmes lettres : un seul, des grands gestes jusqu’aux phrases.
-- **relier** `jeu-langues`, `jeu-anglais`, `jeu-allemand`, `jeu-espagnol`, `jeu-chinois`, `ile-aux-mots` : L’école des langues est le cours, suivi dans l’ordre ; l’Île aux Mots, la cour de récréation pour réviser ; les jeux par langue, le voyage. Chaque leçon doit ouvrir le bon petit jeu.
+- **relier** `jeu-corps`, `jeu-3d-corps` : Le voyage en 3D fait voir le dedans du corps, le jeu plat le fait remonter et mesurer : chacun mène à l’autre.
+- **relier** `jeu-lettres`, `jeu-ecriture` : D’abord les grands gestes au doigt, puis le cahier, ses lignes et ses phrases : le premier mène au second.
+- **relier** `jeu-langues`, `jeu-anglais`, `jeu-allemand`, `jeu-espagnol`, `jeu-chinois`, `ile-aux-mots` : L’école des langues est le cours, suivi dans l’ordre ; l’Île aux Mots, la cour de récréation pour réviser ; les jeux par langue, le voyage. Chacun mène à un autre.
 - **garder** `jeu-lecture`, `jeu-moulin`, `jeu-orthographe`, `jeu-grammaire` : Lire les syllabes, entendre les sons, écrire les mots, construire la phrase : quatre étapes qui se suivent.
 - **garder** `jeu-calcul`, `jeu-3d-sentier`, `jeu-train`, `jeu-tables` : Astuces de calcul, entraînement au bon niveau, sens de la multiplication, tables par cœur.
 - **relier** `jeu-solfege`, `jeu-melodies`, `jeu-rythmes`, `jeu-orchestre`, `partitions` : Lire les notes, entendre les hauteurs, tenir le rythme, diriger, puis jouer au piano : un seul chemin de musique (ticket K17).
@@ -146,17 +146,14 @@ Ont déménagé (étoiles gardées) : balance vers `jeu-mesures`, sudoku vers `j
 
 ## À reprendre, du plus faible au plus fort
 
-1. `academia` : Cinq maisons encore sans intérieur en volume (le Dojo l’a), enfants à part du reste du site (tickets D6 et R1).
-2. `jeu-dessin` : On recopie un modèle, rien ne réagit : apprendre à voir les formes, puis dessiner librement et garder ses œuvres.
-3. `jeu-emotions` : Trois visages à reconnaître : passer par de petites histoires, et ce qu’on peut faire pour l’autre.
-4. `jeu-pompiers` : Joli, peu à apprendre : le feu, la fumée, les bons gestes, appeler le 112.
-5. `jeu-patisserie` : Ranger des gâteaux : de vraies recettes, doubler, partager, peser.
-6. `jeu-olympiades` : Toucher au bon moment : chronomètre, mesures, records comparés ; les sports et ce qu’ils demandent.
-7. `jeu-corps` : À fondre dans le corps en 3D.
-8. `jeu-lettres` : À fondre dans l’écriture.
-9. `jeu-ferme` : Quatre saisons en images : une ferme qui vit, où l’on revient.
-10. `jeu-maison` : Proche des vraies tâches : le relier au carnet des missions.
-11. `jeu-aeroport` : Panneaux et questions : voler vraiment, le vent et la portance.
-12. `jeu-ponts` : Une bonne idée, une seule vue : voir les forces, casser, recommencer.
-13. `jeu-3d-dinos` : De beaux animaux, peu de défis : chantier de fouille, échelle du temps.
-14. `jeu-3d-safari` : On cherche et on photographie : chaînes alimentaires, traces, vrais comportements.
+1. `jeu-dessin` : On recopie un modèle, rien ne réagit : apprendre à voir les formes, puis dessiner librement et garder ses œuvres.
+2. `jeu-emotions` : Trois visages à reconnaître : passer par de petites histoires, et ce qu’on peut faire pour l’autre.
+3. `jeu-pompiers` : Joli, peu à apprendre : le feu, la fumée, les bons gestes, appeler le 112.
+4. `jeu-patisserie` : Ranger des gâteaux : de vraies recettes, doubler, partager, peser.
+5. `jeu-olympiades` : Toucher au bon moment : chronomètre, mesures, records comparés ; les sports et ce qu’ils demandent.
+6. `jeu-ferme` : Quatre saisons en images : une ferme qui vit, où l’on revient.
+7. `jeu-maison` : Proche des vraies tâches : le relier au carnet des missions.
+8. `jeu-aeroport` : Panneaux et questions : voler vraiment, le vent et la portance.
+9. `jeu-ponts` : Une bonne idée, une seule vue : voir les forces, casser, recommencer.
+10. `jeu-3d-dinos` : De beaux animaux, peu de défis : chantier de fouille, échelle du temps.
+11. `jeu-3d-safari` : On cherche et on photographie : chaînes alimentaires, traces, vrais comportements.
