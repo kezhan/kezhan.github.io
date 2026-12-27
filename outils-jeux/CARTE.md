@@ -146,7 +146,7 @@ Ont déménagé (étoiles gardées) : balance vers `jeu-mesures`, sudoku vers `j
 
 ## À reprendre, du plus faible au plus fort
 
-1. `academia` : Décors plats, maisons sans dos ni intérieur, enfants à part du reste du site (tickets D6 et R1).
+1. `academia` : Cinq maisons encore sans intérieur en volume (le Dojo l’a), enfants à part du reste du site (tickets D6 et R1).
 2. `jeu-dessin` : On recopie un modèle, rien ne réagit : apprendre à voir les formes, puis dessiner librement et garder ses œuvres.
 3. `jeu-emotions` : Trois visages à reconnaître : passer par de petites histoires, et ce qu’on peut faire pour l’autre.
 4. `jeu-pompiers` : Joli, peu à apprendre : le feu, la fumée, les bons gestes, appeler le 112.

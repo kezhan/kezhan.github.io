@@ -760,6 +760,7 @@ Avant cette date, les sites officiels étaient fermés à nos essais et les sour
 
 ### Modèles 3D (joueurs/heros/), 26 décembre 2026
 - Lina, Tom, Mei, Sami et leurs gestes : « KayKit Adventurers 2.0 » et « KayKit Character Animations », de Kay Lousberg, www.kaylousberg.com, licence CC0 1.0 (https://kaylousberg.itch.io/kaykit-adventurers). Récupérés dans le paquet npm `@nice2dev/assets-3d-games` 1.1.0, qui contient aussi environ 2 000 modèles CC0 de KayKit et Kenney : forêt, ville, donjon, cuisine, nature, armes de jeu, trains.
+- Coffres, tonneaux, caisses, bougies, pièces du Dojo d'Académia (`academia/assets/3d/salle_*.glb`, `dungeon_texture.png`) : « KayKit Dungeon », de Kay Lousberg, CC0 1.0 (www.kaylousberg.com), même paquet.
 - `outils-jeux/gestes.py` ne garde que les gestes utiles dans un petit fichier.
 
 ### Les duos du combat (cartes/equipement.js), 26 décembre 2026

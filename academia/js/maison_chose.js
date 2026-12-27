@@ -31,6 +31,7 @@ function maisonsDe(p = P()){
 function reparerMaisons(lu){
   const objet = v => !!v && typeof v === "object" && !Array.isArray(v), m = {vues: {}, recompenses: {}};
   if (!objet(lu)) return m;
+  if (objet(lu.grands) && typeof reparerGrands === "function") m.grands = reparerGrands(lu.grands);   // the great buildings (js/jeu/grand_batiment.js)
   Object.entries(objet(lu.vues) ? lu.vues : {}).forEach(([k, v]) => { if (Number(v) > 0) m.vues[k] = Math.floor(Number(v)); });
   Object.entries(objet(lu.recompenses) ? lu.recompenses : {}).forEach(([k, v]) => { if (typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v)) m.recompenses[k] = v; });
   return m;

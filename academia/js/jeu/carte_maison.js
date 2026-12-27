@@ -131,6 +131,7 @@ const MAISONS = {
 };
 
 function construireCarteMaison(region){
+  if (typeof grandOuvert === "function" && grandOuvert(region)) return construireGrandeCarte(region);   // seen in 3D: the great building (js/jeu/grand_batiment.js)
   const M = MAISONS[region], S = SALLE;
   const grille = v => Array.from({length: HAUT}, () => Array(LARG).fill(v));
   const sol = grille("dehors"), bloque = grille(true), herbe = grille(null), maison = grille(null);

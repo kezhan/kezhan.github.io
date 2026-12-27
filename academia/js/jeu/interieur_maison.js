@@ -47,6 +47,7 @@ function chargerMaisonHD(load, region){
 function dessinerMaisonHD(scene, carte){
   const S = carte.salle, rendu = {etiquettes: {}, maisons: [], ecrans: [], touffes: {}, lumieres: [], enseignes: {}, carte};
   scene.add.rectangle(0, 0, LARG * CASE, HAUT * CASE, 0x1D1640).setOrigin(0).setDepth(0);
+  if (carte.grand) { scene.villageHD = rendu; return rendu; }   // in volume only (js/jeu3d/batiment3d.js)
   const cle = "mi_salle_" + carte.interieur;
   if (scene.textures.exists(cle)) {
     scene.textures.get(cle).setFilter(Phaser.Textures.FilterMode.LINEAR);
@@ -115,7 +116,9 @@ class InterieurMaison {
   }
   // a thing is touched: it shivers, the hero walks in front of it (already there: it opens at once)
   touche(wx, wy){
-    const q = this.sous(wx, wy), s = this.s;
+    const s = this.s, x = Math.floor(wx / CASE), y = Math.floor(wy / CASE);
+    const g = s.carte.grand ? PASSAGES_3D.find(p => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h && !(p.ferme && passageOuvert(p, this.region))) : null;
+    const q = g ? {c: {devant: {x: Math.min(g.devant[0] + (g.w > 1 && s.case.x > g.devant[0] ? 1 : 0), g.x + g.w - 1 < g.devant[0] ? g.devant[0] : Math.max(g.devant[0], g.x + g.w - 1)), y: g.devant[1]}}, passage: g} : this.sous(wx, wy);
     this.vise = null;
     if (!q) return false;
     const d = q.c.devant;
@@ -130,12 +133,20 @@ class InterieurMaison {
   arrive(){
     const q = this.vise, s = this.s;
     this.vise = null;
-    if (!q) return false;
+    if (!q) return this.contre();
     if (s.case.x === q.c.devant.x && s.case.y === q.c.devant.y) this.ouvrir(q);
     return true;
   }
+  // the hero walked with the arrows right up to a closed passage, facing it
+  contre(){
+    const s = this.s; if (!s.carte.grand) return false;
+    const [a, b] = {haut: [0, -1], bas: [0, 1], gauche: [-1, 0], droite: [1, 0]}[s.dir] || [0, 0], x = s.case.x + a, y = s.case.y + b;
+    const p = PASSAGES_3D.find(q => q.ferme && x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h && !passageOuvert(q, this.region)); if (!p) return false;
+    toucherPassage(p, this.region); return true;
+  }
   ouvrir(q){
     const s = this.s;
+    if (q.passage) { s.dir = q.passage.id.endsWith("_g") ? "gauche" : q.passage.id.endsWith("_d") ? "droite" : "haut"; reposHumain(s.heros, s.dir); return toucherPassage(q.passage, this.region); }
     s.dir = "haut"; reposHumain(s.heros, "haut");
     ouvrirChose(q.c);
   }
@@ -161,7 +172,12 @@ class HistoireMaison extends HistoireVillage {
   }
   // on the way in: the resident's word in the house's language; without a resident, the house named at the first visit
   accueillir(){
-    const s = this.s, r = regionDe(s.interieur), n = s.pnj[0], cle = "maison_" + r.id, petit = P().age <= 5;
+    const s = this.s, r = regionDe(s.interieur), n = s.pnj[0], cle = (s.carte.grand ? "grand_" : "maison_") + r.id, petit = P().age <= 5;
+    if (s.carte.grand) {
+      if (histoireDe()[cle]) return null;
+      noterHistoire(cle);
+      return bulleVillage("sage", "", petit ? "Touche la grande porte ! Elle s'ouvre quand tu réponds." : "Tout au fond, il y a un trésor. Sur le chemin, une porte, un pont, un escalier et une grille : chacun s'ouvre quand tu réponds juste !");
+    }
     if (n) {
       const salut = typeof salutHabitant === "function" ? salutHabitant(n) : null;
       s.vie.saluer(n.s);
@@ -179,6 +195,10 @@ class HistoireMaison extends HistoireVillage {
   // (cote: 1, from its right)
   cibleGuide(){
     const q = this.s.maison.choses.filter(x => x.im && etincelleChose(x.c)).sort((a, b) => b.c.y - a.c.y)[0];   // a low one first: clear of the top bar
+    if (this.s.carte.grand) {
+      const g = passageSuivant(this.s.interieur); if (!g) return null;
+      const x = (g.x + g.w / 2) * CASE, y = (g.y + g.h) * CASE; return {x, y: y - 10, haut: y - 34, dit: `Touche ${g.nom} !`};
+    }
     if (!q) return null;
     const S = this.s.carte.salle, cote = q.im.x < (S.x + S.w / 2) * CASE ? 1 : -1;
     return {x: q.im.x, y: (q.dessus + q.im.y) / 2, haut: q.haut + 3, cote, bord: cote > 0 ? q.droite : q.gauche, dit: `Touche ${q.c.nom} !`};

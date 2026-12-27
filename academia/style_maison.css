@@ -58,3 +58,10 @@
   .case-chose b, .case-chose .mot-chose{display:block; max-width:100%; min-height:0; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   .case-chose .mot-chose{font-size:11px}
 }
+
+/* un passage d'un grand bâtiment en 3D (js/jeu/grand_batiment.js) : la salle reste visible derrière la question */
+#passage{background:none; overflow:hidden; pointer-events:none} #passage>*{pointer-events:auto}
+#passage .jardin-tete{background:none; box-shadow:none} #passage .titre3{padding:8px 20px; border-radius:999px; background:#fff; color:var(--encre)}
+#passage .panneau{--scene:34vh; z-index:6}
+.passage-bulle{position:absolute; left:50%; bottom:max(28px, env(safe-area-inset-bottom)); transform:translateX(-50%); width:max-content; max-width:min(640px, calc(100% - 32px)); margin:0; padding:14px 22px; border-radius:22px; background:#fff; color:var(--encre); font:700 20px/1.3 var(--titre); text-align:center}
+.passage-bulle:empty, #passage:has(.panneau:not(.cache)) .passage-bulle{visibility:hidden}

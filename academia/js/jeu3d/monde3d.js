@@ -19,6 +19,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const lisser = (a, b, v, dt) => a + (b - a) * (1 - Math.exp(-v * dt));
 const angleVers = (a, b, v, dt) => { const d = ((b - a + Math.PI) % TAU + TAU) % TAU - Math.PI; return a + d * (1 - Math.exp(-v * dt)); };
 const HABITS = await sinon("./accessoires3d.js", null);
+const haut = (x, z) => M && M.grand ? M.grand.haut(x, z) : 0;      // the height of the ground (a great building has floors: batiment3d.js)
 let COMBAT = CREATURES3D.length ? await sinon("./combat3d.js", null) : null;
 let R = null;            // the renderer, kept from one place to the next
 let M = null;            // the place shown: {scene (Phaser), s, cam, doubles, ...}
@@ -110,7 +111,7 @@ class Dessin {      // a drawing standing up, facing us
     }
     const m = o.getWorldTransformMatrix(), ox = m.tx, oy = m.ty, w = o.width * Math.abs(m.scaleX) / U, h = o.height * Math.abs(m.scaleY) / U;
     const base = M.salle && oy / U < M.pli ? M.pli + .03 : this.haut(oy), y = Math.max(0, base - oy / U);
-    this.g.position.set(ox / U, y, base + .02 + (o.depth % 10) * .004);
+    this.g.position.set(ox / U, y + haut(ox / U, base - .3), base + .02 + (o.depth % 10) * .004);
     this.mesh.scale.set(w * (o.flipX ? -1 : 1), h, 1); this.mesh.position.set((.5 - o.originX) * w, (o.originY - .5) * h, 0);
     this.g.rotation.set(0, M.salle ? 0 : M.lacet, 0); this.mesh.rotation.z = -m.rotation;
     this.mat.opacity = Math.min(1, m3alpha(o)); this.mat.blending = o.blendMode === 1 ? THREE.AdditiveBlending : THREE.NormalBlending; this.mat.depthWrite = o.blendMode !== 1 && this.mat.opacity > .9;
@@ -142,7 +143,7 @@ class Vivant {     // a character: it goes where its drawing goes, and turns tow
     const f = o.frame && o.frame.name, joie = f === "joie" || f === "joie_petit";
     if (joie && !this.joie) this.m.jouer("joie"); this.joie = joie;
     if (f === "parle" && this.m.geste() === "repos") this.m.jouer("parle");
-    const fixe = (o.y0 === undefined ? o.y : o.y0); this.g.position.y = 0; void fixe;
+    const fixe = (o.y0 === undefined ? o.y : o.y0); void fixe;
   }
   poser(x, z, dt){
     if (!this.p) this.p = V(x, 0, z);
@@ -151,7 +152,7 @@ class Vivant {     // a character: it goes where its drawing goes, and turns tow
     else if (v > .4 && !saut) { this.vise = Math.atan2(dx, dz); this.mvt = .14; }
     else if (this.mvt <= 0 && this.o && this.o.dir) this.vise = {bas: 0, haut: Math.PI, gauche: -Math.PI / 2, droite: Math.PI / 2}[this.o.dir];
     this.mvt -= dt; this.p.set(x, 0, z); this.cap = angleVers(this.cap, this.vise, 12, dt);
-    this.g.position.set(x, 0, z); this.g.rotation.y = this.cap; if (this.m) this.habiller();
+    this.g.position.set(x, haut(x, z), z); this.g.rotation.y = this.cap; if (this.m) this.habiller();
     const g = this.m && this.m.geste(); if (this.m) { if (this.mvt > 0 && g !== "marche") this.m.jouer("marche"); else if (this.mvt <= 0 && g === "marche") this.m.jouer("repos"); this.m.temps(dt); }
   }
   fin(){ this.mort = true; this.attente.fin(); }
@@ -167,7 +168,7 @@ function double(o){
 }
 // what has no double: the flat shadows and glows drawn for 2D, the outlines seen through a tree, the evening's veil
 const ignorer = o => o.texture && /^acc_/.test(o.texture.key) || o.type === "Graphics" || o.type === "Rectangle" || o.type === "TileSprite" || o.type === "TilemapLayer" || o.type === "Zone" || !o.visible && !M.doubles.has(o)
-  || o === M.exclu || o.texture && (o.texture.key === "__DEFAULT" || o.texture.key === "__MISSING") && !o.hd || o.texture && !o.hd && /^hd_/.test(o.texture.key);
+  || M.grand && (M.grand.choses3D.has(o.texture && o.texture.key) || o.texture && /^mi_porte/.test(o.texture.key)) || o === M.exclu || o.texture && (o.texture.key === "__DEFAULT" || o.texture.key === "__MISSING") && !o.hd || o.texture && !o.hd && /^hd_/.test(o.texture.key);
 function parcourir(liste, f){ for (const o of liste) { if (o.type === "Container") { if (o.visible) parcourir(o.list, f); } else f(o); } }
 
 /* ---------- copies of the same piece, drawn all at once: the forest, the flowers, the tall grass ---------- */
@@ -185,17 +186,17 @@ function planter(m){
 
 /* ---------- the place ---------- */
 async function monter(scene){
-  const im = await photographierSol(scene); if (!scene.sys.isActive() && !scene.sys.isSleeping()) return null;
+  const grand = scene.carte.grand ? await (await import("./batiment3d.js")).creerBatiment(scene) : null, im = grand ? null : await photographierSol(scene); if (!scene.sys.isActive() && !scene.sys.isSleeping()) return null;
   const s = new THREE.Scene(), soir = typeof vuAujourdhui === "function" && vuAujourdhui("soir") && momentDuJour() === "soir", dedans = !!scene.interieur;
-  const ciel = dedans ? "#6b2f45" : soir ? "#f3b59a" : "#a9dcf7"; s.background = new THREE.Color(ciel); if (!scene.carte.salle) s.fog = new THREE.Fog(ciel, 26, 62);
-  const m = {scene, s, salle: scene.carte.salle || null, doubles: new Map(), plantes: new Set(), touchables: [], cam: new THREE.PerspectiveCamera(32, innerWidth / innerHeight, .5, 160), lacet: 0, tangage: .72, zoom: 1, vu: null, equipe: [], trace: []};
+  const ciel = grand ? "#2E2348" : dedans ? "#6b2f45" : soir ? "#f3b59a" : "#a9dcf7"; s.background = new THREE.Color(ciel); if (!scene.carte.salle) s.fog = new THREE.Fog(ciel, 26, 62);
+  const m = {scene, s, grand, salle: grand ? null : scene.carte.salle || null, doubles: new Map(), plantes: new Set(), touchables: [], cam: new THREE.PerspectiveCamera(32, innerWidth / innerHeight, .5, 160), lacet: 0, tangage: .72, zoom: 1, vu: null, equipe: [], trace: []};
   m.lampe = new THREE.DirectionalLight(soir ? "#ffb47a" : "#fff1d6", soir ? 2 : 2.35); m.lampe.castShadow = true; m.lampe.shadow.mapSize.set(2048, 2048); m.lampe.shadow.radius = 4; m.lampe.shadow.bias = -.0008; m.lampe.shadow.normalBias = .03;
   Object.assign(m.lampe.shadow.camera, {left: -15, right: 15, top: 15, bottom: -13, near: 1, far: 60}); s.add(m.lampe, m.lampe.target, new THREE.HemisphereLight(soir ? "#ffd9c8" : "#e8f4ff", soir ? "#7a6a8c" : "#9dbb84", soir ? 1.35 : 1.75));
-  poserSol(im, m);
+  if (grand) { s.children.forEach(l => { if (l.isHemisphereLight) { l.color.set("#FFF4E6"); l.groundColor.set("#D9A884"); } }); s.add(grand.objet); m.touchables.push(...grand.touchables); m.tangage = .8; } else poserSol(im, m);
   M = m; planter(m); suivre(0, true); cadrer(0, true);
   return m;
 }
-function demonter(){ if (!M) return; M.doubles.forEach(d => d.fin()); M.equipe.forEach(d => d.fin()); M.s.traverse(x => { if (x.isInstancedMesh) x.dispose(); }); M = null; TEX.forEach((t, k) => { if (!k.src) { t.dispose(); TEX.delete(k); } }); }
+function demonter(){ if (!M) return; if (M.grand) M.grand.fin(); M.doubles.forEach(d => d.fin()); M.equipe.forEach(d => d.fin()); M.s.traverse(x => { if (x.isInstancedMesh) x.dispose(); }); M = null; TEX.forEach((t, k) => { if (!k.src) { t.dispose(); TEX.delete(k); } }); }
 
 function suivre(dt, neuf){
   const vus = new Set();
@@ -236,27 +237,35 @@ function attendre(n){
 /* ---------- the camera ---------- */
 function cadrer(dt, neuf){
   const c = M.cam, S = M.salle, h = M.scene.heros, r = innerWidth / innerHeight; let x, z, d;
+  const G = M.grand, q = G && ecranCourant === "passage" && PASSAGE.q;      // a question: the passage is looked at, above the panel
   if (S) { x = S.x + S.w / 2; z = S.y + S.h * .56; const t = Math.tan(c.fov * Math.PI / 360); d = Math.max((S.w + .6) / 2 / t / r, S.h * .86 / 2 / t) + S.h * .22; }
   else { x = h.x / U; z = (h.y - 7) / U; d = Math.max(15, Math.min(23, 15 * Math.max(1, .95 / r))) * M.zoom; }
+  if (G) { if (q) { x = q.x + q.w / 2; z = q.y + q.h / 2 + (r > 1 ? 3.6 : 4.4); } else { x = Math.min(26, Math.max(18, x)); z = Math.min(27.4, Math.max(3.4, z)); } }
   const dlg = typeof dialogueOuvert === "function" && dialogueOuvert(), bas = S ? 0 : dlg ? 1.6 : .2;
   if (!M.vu || neuf) M.vu = V(x, 0, z + bas); else { M.vu.x = lisser(M.vu.x, x, 6, dt); M.vu.z = lisser(M.vu.z, z + bas, 6, dt); }
-  const l = S ? M.lacet * .35 : M.lacet, t = S ? .62 : M.tangage, y = S ? 1.1 : .7;
+  const sol = G ? haut(h.x / U, (h.y - 7) / U) : 0; M.sol = M.sol === undefined || neuf ? sol : lisser(M.sol, sol, 5, dt);
+  const l = S ? M.lacet * .35 : M.lacet, t = S ? .62 : M.tangage, y = (S ? 1.1 : .7) + M.sol;
   c.position.set(M.vu.x + Math.sin(l) * Math.cos(t) * d, y + Math.sin(t) * d, M.vu.z + Math.cos(l) * Math.cos(t) * d); c.lookAt(M.vu.x, y, M.vu.z);
-  M.lampe.position.set(M.vu.x - 9, 20, M.vu.z + 7); M.lampe.target.position.set(M.vu.x, 0, M.vu.z - 1);
+  M.lampe.position.set(M.vu.x - (G ? 5 : 9), 20 + M.sol, M.vu.z + 7); M.lampe.target.position.set(M.vu.x, M.sol, M.vu.z - 1);
+  if (G) G.maj(dt, {x: h.x / U, z: (h.y - 7) / U}, c);
 }
 export function ecranDe(wx, wy){
-  if (!M) return null; const v = V(wx / U, .8, wy / U + .8).project(M.cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight];
+  if (!M) return null; const v = V(wx / U, .8 + haut(wx / U, wy / U), wy / U + .8).project(M.cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight];
 }
 
 /* ---------- the fingers ---------- */
 const rayon = new THREE.Raycaster(), SOL = new THREE.Plane(V(0, 1, 0), 0);
+// where a ray meets the ground: the plane of the village, or the floors and stairs of a great building
+function auSol(){ if (!M.grand) return rayon.ray.intersectPlane(SOL, V()); const t = rayon.intersectObjects(M.grand.sols, false)[0]; return t ? t.point : null; }
+const tuileDe = o => { for (; o; o = o.parent) if (o.userData.tuile) return o.userData.tuile; return null; };
 function toucher(cx, cy){
   if (!M || ecranCourant !== "monde") return;
   rayon.setFromCamera(new THREE.Vector2(cx / innerWidth * 2 - 1, 1 - cy / innerHeight * 2), M.cam);
   const l = []; M.doubles.forEach(d => { if (d.g.visible && !(d instanceof Dessin && d.o.depth > 1000)) l.push(d.g); if (d.g2 && d.g2.visible) l.push(d.g2); });
-  const h = rayon.intersectObjects(l.concat(M.touchables), true).find(t => !(t.object.material.opacity < .2)), s = rayon.ray.intersectPlane(SOL, V());
+  const h = rayon.intersectObjects(l.concat(M.touchables), true).find(t => !(t.object.material.opacity < .2)), s = auSol(), tu = h && tuileDe(h.object);
   let wx, wy;
-  if (h) {      // a thing standing: the same height on its drawing
+  if (tu) { wx = (tu[0] + .5) * U; wy = (tu[1] + .5) * U; }
+  else if (h && h.object.userData.o || h && h.object.userData.objets) {      // a thing standing: the same height on its drawing
     const o = h.object.userData.objets ? h.object.userData.objets[h.instanceId] : h.object.userData.o, basse = /^(fleurs|trefles|paquer|tapis|herbe)/.test(nomDe(o));
     if (basse && s) { wx = s.x * U; wy = s.z * U; }
     else { wx = o.x + (h.point.x - o.x / U) * U * .8; wy = o.y - Math.max(1, Math.min(h.point.y * U, (o.displayHeight || U) * .92)); if (o.parentContainer) { const m = o.getWorldTransformMatrix(); wx = m.tx; wy = m.ty; } }
@@ -293,7 +302,7 @@ function gestes(t){
   t.addEventListener("wheel", e => { e.preventDefault(); if (M) M.zoom = Math.min(1.5, Math.max(.55, M.zoom * (1 + e.deltaY * .001))); }, {passive: false});
 }
 // le point du sol sous le doigt, en unités du jeu
-function solSous(d){ rayon.setFromCamera(new THREE.Vector2(d.x / innerWidth * 2 - 1, 1 - d.y / innerHeight * 2), M.cam); const s = rayon.ray.intersectPlane(SOL, V()); return s && [s.x * U, s.z * U]; }
+function solSous(d){ rayon.setFromCamera(new THREE.Vector2(d.x / innerWidth * 2 - 1, 1 - d.y / innerHeight * 2), M.cam); const s = auSol(); return s && [s.x * U, s.z * U]; }
 function tenir(){
   const d = suivi; if (!d || !M) return; const loinDe = Math.hypot(d.x - d.x0, d.y - d.y0);
   if (!d.suit && loinDe < TAPE && performance.now() - d.t < TENIR) return;
@@ -331,7 +340,7 @@ let but = null;
 function marquerBut(t){
   if (!but) { but = new THREE.Group(); const m = (c, o) => new THREE.MeshBasicMaterial({color: c, transparent: true, opacity: o, depthWrite: false}), a = new THREE.Mesh(new THREE.RingGeometry(.3, .42, 40), m("#ffffff", .95)), b = new THREE.Mesh(new THREE.CircleGeometry(.3, 40), m("#ffd45c", .55)); for (const x of [a, b]) { x.rotation.x = -Math.PI / 2; x.renderOrder = 3; but.add(x); } }
   const c = M.scene.chemin, z = c && c.length ? c[c.length - 1] : null; if (z) but.vise = z; else if (!M.scene.enMarche) but.vise = null;
-  if (but.parent !== M.s) M.s.add(but); but.visible = !!but.vise && !window.PAVE_DIR; if (but.visible) { but.position.set(but.vise[0] + .5, .035, but.vise[1] + .5); but.scale.setScalar(1 + Math.sin(t * .008) * .12); }
+  if (but.parent !== M.s) M.s.add(but); but.visible = !!but.vise && !window.PAVE_DIR; if (but.visible) { but.position.set(but.vise[0] + .5, .055 + haut(but.vise[0] + .5, but.vise[1] + .5), but.vise[1] + .5); but.scale.setScalar(1 + Math.sin(t * .008) * .12); }
 }
 // la première fois, le jeu dit comment marcher
 function expliquer(){
@@ -344,7 +353,7 @@ let voulue = false, enCours = null;
 function tour(t){
   boucle = requestAnimationFrame(tour); const dt = Math.min(.05, (t - avant) / 1000 || .016), reel = t - avant; avant = t;
   const fc = COMBAT && JEU.scene.getScene("combat"); if (voulue && fc && fc.sys.isActive() && fc.pret && fc.lui && fc.lui.active) try { COMBAT.combat(fc, dt); } catch (e) { console.warn(e); COMBAT = null; }
-  const sc = JEU.scene.getScene("monde"), actif = voulue && sc && sc.sys.isActive() && sc.heros && ecranCourant === "monde";
+  const sc = JEU.scene.getScene("monde"), actif = voulue && sc && sc.sys.isActive() && sc.heros && (ecranCourant === "monde" || ecranCourant === "passage" && !!M && !!M.grand);
   R.domElement.style.visibility = actif && M && M.scene.naissance === M.ne ? "visible" : "hidden";
   if (!actif) { fleches(false); suivi = null; return; }
   if (!M || M.ne !== sc.naissance) {
@@ -352,7 +361,7 @@ function tour(t){
     return;
   }
   if (document.hidden) return;
-  tenir(); fleches(true); marquerBut(t); tailler(); suivre(dt); cadrer(dt); if (!M.pret) { M.pret = true; if (!M.salle) setTimeout(() => { if (voulue && M && !M.salle && ecranCourant === "monde" && !document.querySelector(".bulle-village:not([hidden])") && !dialogueOuvert()) expliquer(); }, 1500); document.dispatchEvent(new CustomEvent("vue3d-prete")); } R.render(M.s, M.cam);
+  tenir(); fleches(ecranCourant === "monde"); marquerBut(t); tailler(); suivre(dt); cadrer(dt); if (!M.pret) { M.pret = true; if (!M.salle) setTimeout(() => { if (voulue && M && !M.salle && ecranCourant === "monde" && !document.querySelector(".bulle-village:not([hidden])") && !dialogueOuvert()) expliquer(); }, 1500); document.dispatchEvent(new CustomEvent("vue3d-prete")); } R.render(M.s, M.cam);
   // too slow for this tablet: fewer pixels, then no cast shadows
   if (++images > 20 && reel < 500) { lents = reel > 42 ? lents + 1 : Math.max(0, lents - 1); if (lents > 45) { lents = 0; images = 0; if (qualite > 0) window.POIL_MAX = [5, 8][--qualite]; else if (R.shadowMap.enabled) { R.shadowMap.enabled = false; M.s.traverse(x => { if (x.material) x.material.needsUpdate = true; }); } } }
 }
