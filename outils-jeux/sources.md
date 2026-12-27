@@ -932,6 +932,33 @@ Lu par extraits de recherche : ces sites ne s'ouvrent pas d'ici. À faire relire
 - Les 39 chansons viennent de `partitions/outils/chansons` par `jeu-instruments/outils/chansons.py` : mêmes notes (déplacées en bloc pour tenir sans dièse ni bémol), mêmes accords, mêmes paroles. Pour Frère Jacques seulement, les deux « sol » graves de la fin sont joués une octave plus haut, comme au niveau 2 du piano. À la flûte, la première phrase se joue dans le ton qui demande le moins de doigts.
 - Dessins et sons faits par le jeu ; le son est de synthèse, et l’accueil le dit.
 
+## Le labo des cristaux (`jeu-cristaux`)
+
+« Extrait » : lu dans les résultats d’une recherche, la page elle-même n’a pas été ouverte. Le verifier du jeu refait les comptes et refait pousser les verres avec plusieurs hasards.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Pousser lentement, avec peu de germes, donne des cristaux plus gros ; secouer en donne beaucoup de petits | confirmé | [MIT](https://chemistry.mit.edu/facilities-and-centers/x-ray-diffraction-facility/growing-quality-crystals) ; [Oklahoma](https://www.ou.edu/cas/chemistry/research/research-support-services/xray/xtalgrow) ; [NYU](https://bpb-us-e1.wpmucdn.com/wp.nyu.edu/dist/f/28813/files/2023/11/Growing-large-crystals_11-28-2023.pdf) | extrait |
+| Un germe est un petit cristal sur lequel le reste vient se ranger | confirmé | [NYU](https://bpb-us-e1.wpmucdn.com/wp.nyu.edu/dist/f/28813/files/2023/11/Growing-large-crystals_11-28-2023.pdf) ; [Wikipedia](https://en.wikipedia.org/wiki/Seed_crystal) | extrait |
+| Sel : 35,89 g pour 100 g d’eau à 20 °C, 37,93 g à 80 °C (dits « 36 » et « 38 ») | confirmé | [table, PMC11079913](https://pmc.ncbi.nlm.nih.gov/articles/PMC11079913/table/tbl1) | extrait |
+| Sucre : environ 204 g à 20 °C, 362 g à 80 °C (dits « environ 200 » et « environ 360 ») | confirmé, une autre table donne 369 à 80 °C : le jeu dit « environ » | [Firgelli](https://www.firgelliauto.com/blogs/engineering-calculators/sucrose-solubility-in-water-calculator) ; [Wikipedia simple](https://simple.wikipedia.com/wiki/Sucrose) | extrait |
+| Le sel se range en cube, chaque particule entourée de six de l’autre sorte | confirmé | [OSTI](https://www.osti.gov/dataexplorer/biblio/dataset/1199028) ; [Wisconsin](https://soilsfacstaff.cals.wisc.edu/facstaff/barak/virtual_museum/halite/halite_data.html) | extrait |
+| Le cristal de sucre est penché (monoclinique) | confirmé | [ICUMSA](https://www.icumsa.org/?p=6583) | extrait |
+| L’eau s’évapore, pas le sel ; les cristaux naissent sur la moindre impureté | confirmé | [académie de Versailles](https://svt.ac-versailles.fr/IMG/pdf/cristallogenese_nacl.pdf) | extrait |
+| Flocons : six branches parce que les molécules d’eau se rangent en hexagones ; air humide : dentelles, air presque sec : plaques | confirmé | [Libbrecht, AFT](https://www.aft.org/sites/default/files/periodicals/Snowflake.pdf) ; [PBS](https://www.pbs.org/newshour/science/the-science-of-snowflakes) | extrait |
+| Le flocon du jeu pousse avec le modèle de Clifford Reiter (2005) : une grille d’hexagones | confirmé | [Lafayette](https://ldr.lafayette.edu/concern/publications/s4655g91k) | extrait |
+| Diamant : chaque atome de carbone en tient quatre ; graphite : trois, en feuilles qui glissent, d’où la trace du crayon | confirmé | [Open Oregon](https://openoregon.pressbooks.pub/gschemistry/chapter/introduction-7/) | extrait |
+| La plupart des diamants des bijoux naissent à 150–200 km de profondeur, remontés par des volcans (kimberlites) | confirmé | [GIA](https://www.gia.edu/gems-gemology/winter-2018-how-do-diamonds-form-in-the-deep-earth) ; [GIA, kimberlites](https://www.gia.edu/articles/summer-2019-kimberlites-earths-diamond-delivery-system) | extrait |
+| Écran : des bâtonnets tournés d’un quart de tour, qui se redressent avec le courant et arrêtent la lumière. Un état entre liquide et solide | confirmé, pour les écrans « nématiques en hélice » : d’autres écrans font l’inverse | [IEEE](https://technav.ieee.org/topic/liquid-crystal-displays/) ; [Wikipedia](https://en.wikipedia.org/wiki/Twisted_nematic_field_effect) | extrait |
+| Silicium des puces : un germe tiré lentement du silicium fondu (Czochralski) | confirmé | [brevet US6866713](https://patents.google.com/patent/US6866713) | extrait |
+| Sucre candi : trois fois plus de sucre que d’eau, bâton mouillé et roulé dans le sucre, 3 à 8 jours | confirmé | [Famigros](https://famigros.migros.ch/fr/vie-de-famille/manger-et-boire/recettes/batonnets-de-sucre-candi-multicolores) | extrait |
+| Un liquide très chaud brûle gravement un enfant en une seconde (68 °C) | confirmé | [Canada](https://www.canada.ca/fr/sante-publique/services/temperature-eau-brulures-et-echaudures.html) | extrait |
+| Brûlure : eau du robinet de 15 à 25 °C, au moins 15 minutes | confirmé | [Groupama](https://www.groupama.fr/conseils/famille/brulures-de-l-enfant-et-premiers-secours) | extrait |
+| On ne goûte pas une expérience, on se lave les mains ; un adulte pour l’eau chaude | confirmé | [CLEAPSS](https://science.cleapss.org.uk/resource/SSS101-Laboratory-Rules.pdf) ; [Royal Society of Chemistry](https://edu.rsc.org/outreach/crystal-chemistry/1587.article) | extrait |
+
+- La simulation est un dessin qui suit de vraies règles (eau trop pleine, places qui touchent le plus de voisines, naissances quand c’est beaucoup trop plein). Ses nombres de jours et de particules sont choisis pour être vus, pas mesurés dans un verre.
+- Dessins et sons faits par le jeu.
+
 ## La piste du ranger (`jeu-3d-safari/piste.html`)
 
 | Affirmation | Verdict | Source |

@@ -29,7 +29,7 @@
   var REFAIT = 1, REFAIT_MAX = 1, REFAIT_MOIS = 3, AGE_MIN = 3, AGE_MAX = 12, SEUIL = 6, LIGNES_MAX = 3000;
   // les parties à ranger quand on change de joueur : la clé de chaque jeu, seule ou suivie de « -quelque chose ». Rien d'autre sur le site n'est
   // touché (Académia et l'Île aux Mots ont déjà leurs propres enfants). Un nouveau jeu s'ajoute ici ; verifier.js signale un oubli.
-  var PARTIES = {}; ('aeroport-v1 atelier-du-peintre-1 atelier-du-peintre-dessins atelier-du-peintre-feuille atelier-formes cahier-ecole cahier-ecriture dojo-karate studio-danse carnet-spectacles carnet-musique instruments-v1 notions-v1 calendrier-avent cartes-age'
+  var PARTIES = {}; ('aeroport-v1 atelier-du-peintre-1 atelier-du-peintre-dessins atelier-du-peintre-feuille atelier-formes cahier-ecole cahier-ecriture dojo-karate studio-danse carnet-spectacles carnet-musique instruments-v1 cristaux-v1 notions-v1 calendrier-avent cartes-age'
     + ' chasse-aux-mots chateau-fort circuits-atelier cirque-mots course-dragons-1 cubes-architecte-v1 echecs-royaume ecole-des-lettres ecole-langues-v1 engrenages-atelier fabrique-flocons-v1'
     + ' fabrique-syllabes ferme-quatre-saisons-1 fiesta-des-mots-espagnol fractions-v1 france-progres gardiens-planete hasard-v1 horloge-reveillon-v1 internet-malin-v1'
     + ' jardin-enigmes jeu-3d-abeilles jeu-3d-chantier jeu-3d-egypte jeu-3d-globe jeu-3d-ocean jeu-3d-volcan jeu-artistes jeu-codes jeu-corps jeu-emotions jeu-foret-v1'
@@ -376,13 +376,13 @@
   /* Les classes de points, écrites ici et nulle part ailleurs. Pour chaque niveau (4 : la série facile, 7 : les autres), les points d'une réussite nouvelle suivent la longueur d'une mission :
    * 2 points jusqu'à 4 touchers, 3 points de 5 à 9, 5 points dès 10. Mesurer : node outils-jeux/effort.js jeu-…, qui remplit outils-jeux/effort.json.
    * verifier.js refuse un jeu oublié, rangé deux fois, ou dans une autre classe que sa mesure.
-   * Rangés sans mesure par niveau : danse et karate (6 touchers), spectacle (24), carnet-musique (une séance de cinq minutes, plus de 15), instruments (une phrase de chanson, 6 à 17 notes, puis des chansons entières), notions (une question par case), programme (cinq questions par ligne). */
+   * Rangés sans mesure par niveau : danse et karate (6 touchers), spectacle (24), carnet-musique (une séance de cinq minutes, plus de 15), instruments (une phrase de chanson, 6 à 17 notes, puis des chansons entières), cristaux (treize missions, toutes ouvertes : 2 à 16 touchers, 6 en moyenne), notions (une question par case), programme (cinq questions par ligne). */
   var EFFORT = {
     4: { 2: '3d-globe codes engrenages flocons foret notions ponts tour-du-monde train',
-      3: '3d-abeilles 3d-chateau 3d-corps 3d-cubes 3d-fusee artistes calendrier couleurs danse echecs ecriture formes france histoire karate planetes programme robot route rythmes',
+      3: '3d-abeilles 3d-chateau 3d-corps 3d-cubes 3d-fusee artistes calendrier couleurs cristaux danse echecs ecriture formes france histoire karate planetes programme robot route rythmes',
       5: '3d-chantier 3d-dinos 3d-egypte 3d-ocean 3d-safari 3d-sentier 3d-volcan aeroport allemand anglais calcul carnet-musique chinois circuits corps cuisine dessin emotions espagnol ferme fractions gardiens grammaire hasard histoires horloge instruments internet langues lecture lettres logique ludotheque lumiere maison marche-noel matiere melodies mesures meteo metiers metro microscope monnaie moulin olympiades orchestre orthographe patisserie pixel pompiers poste potager sante solfege spectacle studio tables tournee-traineau tresor' },
     7: { 2: 'engrenages notions ponts',
-      3: 'danse echecs flocons foret karate programme robot tour-du-monde',
+      3: 'cristaux danse echecs flocons foret karate programme robot tour-du-monde',
       5: '3d-abeilles 3d-chantier 3d-chateau 3d-corps 3d-cubes 3d-dinos 3d-egypte 3d-fusee 3d-globe 3d-ocean 3d-safari 3d-sentier 3d-volcan aeroport allemand anglais artistes calcul calendrier carnet-musique chinois circuits codes corps couleurs cuisine dessin ecriture emotions espagnol ferme formes fractions france gardiens grammaire hasard histoire histoires horloge instruments internet langues lecture lettres logique ludotheque lumiere maison marche-noel matiere melodies mesures meteo metiers metro microscope monnaie moulin olympiades orchestre orthographe patisserie pixel planetes pompiers poste potager route rythmes sante solfege spectacle studio tables tournee-traineau train tresor' }
   };
   function classe(jeu, niveau) { var n = EFFORT[niveau], c = [2, 3, 5].filter(function (p) { return (' ' + n[p] + ' ').indexOf(' ' + String(jeu).replace(/^jeu-/, '') + ' ') >= 0; }); return c[0] || 3; }

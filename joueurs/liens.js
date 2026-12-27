@@ -20,7 +20,7 @@
       'jeu-metro': 'Le métro des explorateurs', 'jeu-ponts': 'Les bâtisseurs de ponts', 'jeu-echecs': 'Le royaume des échecs', 'jeu-ludotheque': 'La ludothèque', 'jeu-3d-chantier': 'Le grand chantier en 3D',
       'jeu-robot': 'Le robot explorateur', 'jeu-engrenages': 'L’atelier des engrenages', 'jeu-circuits': 'L’atelier des guirlandes', 'jeu-internet': 'L’internet malin', 'jeu-aeroport': 'L’aéroport des petits pilotes',
       'jeu-lecture': 'La fabrique des syllabes', 'jeu-moulin': 'Le moulin à mots', 'jeu-lettres': 'L’école des lettres', 'jeu-ecriture': 'Mon cahier d’écriture', 'jeu-orthographe': 'La chasse aux mots',
-      'jeu-grammaire': 'Le cirque des mots', 'jeu-histoires': 'La fabrique d’histoires', 'jeu-poste': 'La poste des petits facteurs', 'jeu-matiere': 'Le labo des petits savants', 'jeu-meteo': 'La station météo',
+      'jeu-grammaire': 'Le cirque des mots', 'jeu-histoires': 'La fabrique d’histoires', 'jeu-poste': 'La poste des petits facteurs', 'jeu-matiere': 'Le labo des petits savants', 'jeu-cristaux': 'Le labo des cristaux', 'jeu-meteo': 'La station météo',
       'jeu-lumiere': 'Le phare et les ombres', 'jeu-planetes': 'Mission planètes', 'jeu-3d-fusee': 'Mission fusée', 'jeu-potager': 'Le potager des saisons', 'jeu-foret': 'Les détectives de la forêt',
       'jeu-ferme': 'La ferme des quatre saisons', 'jeu-3d-abeilles': 'La ruche en 3D', 'jeu-3d-safari': 'Le grand safari', 'jeu-3d-ocean': 'La grande plongée', 'jeu-3d-dinos': 'Le musée des dinosaures',
       'jeu-3d-volcan': 'Le volcan et le cœur de la Terre', 'jeu-microscope': 'Le microscope magique', 'jeu-corps': 'Mon corps, quelle machine !', 'jeu-3d-corps': 'Le voyage dans le corps', 'jeu-gardiens': 'Les gardiens de la planète',
@@ -76,6 +76,7 @@
 
       'cartes': [4, 'Des cartes à gagner sur les animaux, l’espace et les savants.', [], [], 'savant'],
       'jeu-matiere': [4, 'Flotter, fondre, attirer, mélanger : essayer puis comprendre.', [], [['s', 'Reconnaitre et identifier les états solides et liquides de l’eau.'], ['s', 'Distinguer des mélanges homogènes et des mélanges hétérogènes.']], 'glace'],
+      'jeu-cristaux': [4, 'Faire pousser un cristal et voir ses particules se ranger. Au-delà du programme.', [], [], 'cristal'],
       'jeu-meteo': [4, 'Lire un thermomètre, suivre le cycle de l’eau.', [], [['s', 'Lire la valeur de la température avec un thermomètre à liquide.']], 'thermomètre'],
       'jeu-lumiere': [4, 'D’où viennent les ombres et les couleurs.', [], [['s', 'Produire expérimentalement une ombre (déficit de lumière associé à une source) à l’aide d’un objet opaque']], 'ombre'],
       'jeu-planetes': [4, 'Les planètes, la gravité, le jour et la nuit.', ['ordinaux'], [['s', 'Interpréter l’alternance du jour et de la nuit du point de vue d’un observateur sur Terre'], ['s', 'Observer, schématiser et nommer les phases de la Lune.']], 'Lune'],
