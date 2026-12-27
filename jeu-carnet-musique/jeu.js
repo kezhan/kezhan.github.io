@@ -29,7 +29,7 @@
   function insec(t) { return t.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
   function dit(t, humeur, fin) { dernier = t; $('#bulle').textContent = insec(t); if (humeur) visage(humeur); S.dire(t, fin); }
   function visage(x) { if (visage.x === x) return; visage.x = x; $('#ami').innerHTML = D.tempo(x); }
-  function quitter() { tour++; metro.arreter(); S.silence(); S.fermerMicro(); if (menage) { var f = menage; menage = null; f(); } }
+  function quitter() { tour++; metro.arreter(); battre.aussi = null; S.silence(); S.fermerMicro(); if (menage) { var f = menage; menage = null; f(); } }
   // o : dit (ce que dit Tempo), humeur, retour (où mène le bouton du haut)
   function page(nom, html, o) {
     quitter(); ecran = nom; Q = null; F.innerHTML = (seance && seance.actif ? fil() : '') + insec(html); document.body.className = 'e-' + nom; window.scrollTo(0, 0); retourVers = o.retour || accueil; $('#maison').hidden = nom === 'accueil' || !J.instrument; $('#retour').hidden = !$('#maison').hidden;
@@ -40,7 +40,7 @@
   function apres(ms, f) { var moi = tour; setTimeout(function () { if (moi === tour) f(); }, VITE ? Math.min(ms, 30) : ms); }
   function gros(id, texte, cl) { return '<button type="button" class="gros ' + (cl || '') + '" id="' + id + '">' + texte + '</button>'; }
   function voir(s) { var b = $(s); if (b) b.scrollIntoView({ block: 'nearest', behavior: VITE || CALME ? 'auto' : 'smooth' }); }
-  $('#maison').onclick = function () { if (seance) seance.actif = false; retourVers(); };
+  $('#maison').onclick = function () { if (seance && retourVers === accueil) seance.actif = false; retourVers(); };
   $('#redire').onclick = function () { S.dire(dernier); };
   function sonBouton() { $('#son').setAttribute('aria-pressed', J.muet); $('#son').setAttribute('aria-label', J.muet ? 'Remettre le son' : 'Couper le son'); } sonBouton();
   $('#son').onclick = function () { J.muet = S.muet = !J.muet; if (J.muet) { S.taire(); S.silence(); } else S.ouvrir(); garder(); sonBouton(); };
@@ -134,8 +134,7 @@
   /* ---------- le micro : un grand dit oui, l'enfant touche, et rien ne sort de la page ---------- */
   function avecMicro(retour, faire) {
     if (!S.microPossible()) { sansMicro(); return; } if (J.micro) { faire(); return; }
-    var a = 13 + h(6), b = 6 + h(4), avant = seance && seance.actif; page('accord', '<h1>Demande à un grand</h1><div class="parent"><p>Le micro sert à dire si la note est juste, et à se réécouter.</p><ul><li>Il s’ouvre seulement quand l’enfant touche le bouton, et se ferme quand il quitte l’écran.</li><li>Le son reste dans cette page. Il n’est ni envoyé, ni gardé : il disparaît quand on part.</li><li>Vous pouvez retirer cet accord dans « Mon cours ».</li></ul><label for="calcul">Pour un adulte : combien font ' + a + ' × ' + b + ' ?</label><div class="rang"><input id="calcul" inputmode="numeric" autocomplete="off" maxlength="4">' + gros('oui', 'J’accepte le micro', 'un') + '</div><p id="aide"></p></div><div class="rang">' + gros('non', 'Sans micro') + '</div>', { dit: 'Pour le micro, il faut l’accord d’un grand. Va le chercher, il lira cette page. Ou touche : sans micro.', humeur: 'pense', retour: retour });
-    if (avant) seance.actif = true;
+    var a = 13 + h(6), b = 6 + h(4); page('accord', '<h1>Demande à un grand</h1><div class="parent"><p>Le micro sert à dire si la note est juste, et à se réécouter.</p><ul><li>Il s’ouvre seulement quand l’enfant touche le bouton, et se ferme quand il quitte l’écran.</li><li>Le son reste dans cette page. Il n’est ni envoyé, ni gardé : il disparaît quand on part.</li><li>Vous pouvez retirer cet accord dans « Mon cours ».</li></ul><label for="calcul">Pour un adulte : combien font ' + a + ' × ' + b + ' ?</label><div class="rang"><input id="calcul" inputmode="numeric" autocomplete="off" maxlength="4">' + gros('oui', 'J’accepte le micro', 'un') + '</div><p id="aide"></p></div><div class="rang">' + gros('non', 'Sans micro') + '</div>', { dit: 'Pour le micro, il faut l’accord d’un grand. Va le chercher, il lira cette page. Ou touche : sans micro.', humeur: 'pense', retour: retour });
     vers('#oui', function () { if (+$('#calcul').value === a * b) { J.micro = true; garder(); retour(); dit('Merci ! Maintenant, touche le bouton du micro.', 'content'); } else { $('#calcul').value = ''; $('#aide').textContent = 'Ce n’est pas le bon résultat.'; dit('Ce n’est pas le bon résultat. Demande à un grand.', 'pense'); } }); vers('#non', retour);
   }
   function sansMicro() { dit('Pas de micro ici, et ce n’est pas grave. Joue, et écoute-toi avec tes oreilles. Ou joue pour quelqu’un.', 'pense'); }
@@ -150,7 +149,7 @@
       if (!mode) { choix = melange([x].concat(melange(autres).slice(0, 1))); page('lire', '<h1>Mes notes</h1>' + points() + '<div class="portees">' + choix.map(function (y, i) { return '<button type="button" data-k="' + i + '" aria-label="Portée ' + (i + 1) + '">' + D.portee({ cle: J.cle, notes: [{ id: y.id }], L: 190, g: 17, haut: 2.6, bas: 2.6 }) + '</button>'; }).join('') + '</div><p id="aide" role="status"></p><div class="rang">' + gros('suite', 'Continuer', 'un') + '</div>', { dit: 'Où est le ' + x.nom + ' ? Touche la bonne portée.', humeur: 'content' }); }
       else {
         var noms = autres.map(function (y) { return y.nom; }); if (x.alt) noms.unshift(x.court); [x.n - 1, x.n + 1, x.n + 2, x.n - 2, x.n + 3, x.n - 3].forEach(function (z) { noms.push(M.NOMS[z % 7]); }); noms = noms.filter(function (y, i) { return y !== x.nom && noms.indexOf(y) === i; }); choix = [x.nom].concat(noms.slice(0, mode === 1 ? 3 : 6)); choix = mode === 1 ? melange(choix) : choix.sort(function (a, b) { return M.NOMS.indexOf(a.split(' ')[0]) - M.NOMS.indexOf(b.split(' ')[0]) || a.length - b.length; }); choix = choix.map(function (y) { return { nom: y }; });
-        page('lire', '<h1>Mes notes</h1>' + points() + '<div class="seule">' + D.portee({ cle: J.cle, notes: [{ id: x.id }], L: 300, g: 22, haut: 2.8, bas: 2.8 }) + '</div><div class="noms">' + choix.map(function (y, i) { return '<button type="button" data-k="' + i + '">' + y.nom + '</button>'; }).join('') + '</div><p id="aide" role="status"></p><div class="rang">' + gros('suite', 'Continuer', 'un') + '</div>', { dit: k ? 'Et celle-ci ?' : 'Comment s’appelle cette note ? Dis son nom tout haut, puis touche-le.', humeur: 'content' });
+        page('lire', '<h1>Mes notes</h1>' + points() + '<div class="seule">' + D.portee({ cle: J.cle, notes: [{ id: x.id }], L: 300, g: 22, haut: 2.8, bas: 2.8 }) + '</div><div class="noms n' + choix.length + '">' + choix.map(function (y, i) { return '<button type="button" data-k="' + i + '">' + y.nom + '</button>'; }).join('') + '</div><p id="aide" role="status"></p><div class="rang">' + gros('suite', 'Continuer', 'un') + '</div>', { dit: k ? 'Et celle-ci ?' : 'Comment s’appelle cette note ? Dis son nom tout haut, puis touche-le.', humeur: 'content' });
       }
       $('#suite').hidden = true; Q = { b: choix.map(function (y) { return y.nom; }).indexOf(x.nom), n: choix.length, id: x.id };
       clic('[data-k]', function (b) {
@@ -173,7 +172,7 @@
     var k = 0, total = 3; if (mains === undefined) mains = J.instrument === 'batterie';
     function une() {
       var P = mains ? M.rythme(null, !petit()) : M.phrase(J.notes, petit() ? 3 : niveau() < 9 ? 4 : 5), pas = petit() ? 0.75 : 0.62, bas = Math.min.apply(null, P), haut = Math.max.apply(null, P), pret = false;
-      page('chanter', '<h1>' + (mains ? 'Écouter et frapper' : 'Écouter et chanter') + '</h1><div class="choix3" role="group" aria-label="Avec la voix ou les mains"><button type="button" data-m="" aria-pressed="' + !mains + '">Ma voix</button><button type="button" data-m="1" aria-pressed="' + !!mains + '">Mes mains</button></div><div class="echo" id="echo">' + (mains ? D.rythme(P) : P.map(function (m) { return '<i class="son1" style="--y:' + (haut === bas ? 0.5 : (m - bas) / (haut - bas)) + '"></i>'; }).join('')) + '</div><div class="rang" id="bas">' + gros('joue', 'Écouter', 'un') + '</div>' + (suite && !k ? '' : ''),
+      page('chanter', '<h1>' + (mains ? 'Écouter et frapper' : 'Écouter et chanter') + '</h1><div class="choix3" role="group" aria-label="Avec la voix ou les mains"><button type="button" data-m="" aria-pressed="' + !mains + '">Ma voix</button><button type="button" data-m="1" aria-pressed="' + !!mains + '">Mes mains</button></div><div class="echo" id="echo">' + (mains ? D.rythme(P) : P.map(function (m) { return '<i class="son1" style="--y:' + (haut === bas ? 0.5 : (m - bas) / (haut - bas)) + '"></i>'; }).join('')) + '</div><div class="rang" id="bas">' + gros('joue', 'Écouter', 'un') + '</div>',
         { dit: k ? 'Une autre. Touche Écouter.' : mains ? 'Je frappe, puis tu frappes pareil. Touche Écouter.' : 'Je joue une petite musique, puis tu la chantes. Touche Écouter.', humeur: 'chante' }); Q = { P: P, mains: !!mains };
       clic('[data-m]', function (b) { mains = !!b.dataset.m; k = 0; une(); }); vers('#joue', jouer);
       function allumer(quand, i) { apres(quand * 1000, function () { F.querySelectorAll('.son1, .coup').forEach(function (x, j) { x.classList.toggle('bat', j === i); }); }); }
@@ -216,7 +215,7 @@
       page('escfin', '<h1>Le petit escargot avance</h1><div class="piste" style="--p:' + Math.min(1, bpm / J.but) + '"><i class="chemin"></i><i class="esc">' + D.signe('lent') + '</i></div><p class="grande">' + (bpm > depart ? 'De ' + depart + ' à ' + bpm + ' : c’est gagné, tout doucement.' : bpm < depart ? 'Aujourd’hui, ' + bpm + ' : plus lent et plus juste.' : 'Toujours ' + bpm + ' : c’est du solide.') + '</p><div class="rang">' + (suite ? gros('suite', 'Continuer', 'un') : gros('encore', 'Encore trois fois', 'un') + (J.tempo >= J.but ? gros('but', 'Un but plus rapide') : '')) + '</div>',
         { dit: (bpm >= J.but ? 'Tu as atteint ton but ! Montre-le à ton professeur.' : 'Demain, on repart d’ici. Lent et juste, c’est mieux que vite et faux.') + ' Touche ' + (suite ? 'Continuer.' : 'Encore, si tu veux.'), humeur: 'bravo' }); vers('#suite', suite); vers('#encore', function () { passage(); }); vers('#but', morceau);
     }
-    battre.aussi = null; if (suite && J.endroit && J.jours[auj()]) jouer(); else ou();
+    if (suite && J.endroit && J.jours[auj()]) jouer(); else ou();
   }
   function dessinEndroit(x) { var l = { debut: [1, 0, 0], milieu: [0, 1, 0], fin: [0, 0, 1], partout: [1, 1, 1], sais: [0, 0, 0] }[x], s = '', i; for (i = 0; i < 3; i++) s += '<rect x="' + (4 + i * 32) + '" y="6" width="28" height="36" rx="6" fill="' + (l[i] ? '#f07b4a' : '#f3e4c8') + '"/>'; return '<svg viewBox="0 0 100 48" aria-hidden="true">' + s + (x === 'sais' ? '<text x="50" y="35" text-anchor="middle" font-size="30" font-weight="800" fill="#7c5aa6">?</text>' : '<path d="M6 16H94M6 24H94M6 32H94" stroke="#2d2433" stroke-width="1.500" opacity=".55"/>') + '</svg>'; }
 
