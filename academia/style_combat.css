@@ -327,6 +327,16 @@
 .boule-reponse{position:fixed; left:0; top:0; z-index:58; pointer-events:none; padding:12px 22px; border-radius:99px; font:800 34px/1.1 var(--titre); color:#14304A; white-space:nowrap; background:radial-gradient(circle at 35% 30%, #fff, #FFE27A 55%, #FFB52E); box-shadow:0 0 0 4px #fff, 0 0 34px 10px rgba(255,205,70,.85)}
 @media (max-width:520px){ .g-ligne,.g-tuiles{gap:4px} .g-tuile{min-width:40px; padding:4px 7px; font-size:22px} .g-trou{width:24px} .g-plus{min-width:62px; padding:6px 10px; font-size:19px} .g-boutons{gap:7px} .boule-reponse{font-size:25px} .g-aide{font-size:15.500px} }
 @media (max-height:500px){ .g-zone{min-height:84px; padding:4px} .g-zone.mots,.g-mot .g-zone{gap:4px} .g-aide{font-size:15px} .g-image{font-size:40px} .g-plus,.g-lancer{min-height:46px} }
+/* un petit téléphone couché : des cubes plus petits, pour que « Lancer » reste à l'écran */
+@media (max-height:400px){ .geste{gap:4px} .g-tas.dix .g-col{grid-template-columns:repeat(5, 24px); grid-auto-rows:24px; gap:4px; padding:4px; min-height:60px; background:repeating-linear-gradient(90deg, transparent 0 4px, rgba(20,48,74,.1) 4px 28px)}
+  .g-tas.dix .g-bloc.k1{width:24px; height:24px; border-width:2px; border-radius:7px} .g-zone{gap:4px} .g-tas{min-height:60px}
+  .panneau .q-tete:not(:has(.outils button)){display:none}                       /* no help to touch: the attack's name leaves its line to the question */
+  .geste .visuel.figure svg,.geste .visuel.figure img{max-height:84px; width:auto} .panneau .exercice .f-case{min-height:44px} .panneau .exercice .f-cases,.panneau .exercice .f-tas{gap:6px}
+  .panneau .g-fraction .g-zone{flex-direction:row; gap:12px; min-height:68px} .panneau .g-fraction .g-barre{flex:1; width:auto; height:56px} .panneau .g-fraction .g-somme{font-size:25px}
+  .panneau .g-fraction .visuel.figure svg,.panneau .g-fraction .visuel.figure img{max-height:62px} .panneau .geste .g-bas{gap:6px 12px} .panneau .geste .g-lancer{min-height:46px; padding-block:4px}
+  .panneau .question.exercice-ordre .f-tuile,#combat[data-mode="cote"] .question.exercice-ordre .f-tuile{min-height:46px; padding:2px 8px; font-size:30px; --img:30px} }
+/* a narrow phone held sideways: the answers keep the whole width of the panel (centred, they shrank to one letter a line) */
+@media (max-width:699px){ #combat[data-mode="cote"] .question > .q-milieu > .q-corps{width:100%} }
 @media (prefers-reduced-motion:reduce){ .g-zone.non,.g-bloc.neuf,.g-col.echange .g-bloc{animation:none} .g-ami{transition:none} }
 @media (max-width:520px){ .g-fraction .g-barre{height:54px; border-width:3px} .g-fraction .g-barre.modele{height:38px} .g-fraction .g-somme{font-size:26px} .g-fraction .g-bas{gap:7px; flex-wrap:nowrap} .g-fraction .g-plus{font-size:15px; padding:4px 8px; white-space:nowrap} .g-fraction .g-lancer{font-size:18px; padding:8px 12px} }
 /* ---------- les expériences (js/question_experiences.js) ---------- */

@@ -638,3 +638,14 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:4px solid #1C
   #combat:not([data-mode="portrait"]) .attaque{padding:12px; gap:10px} #combat:not([data-mode="portrait"]) .attaque > *:not(.ico){min-width:0}
   #combat:not([data-mode="portrait"]) .attaque .ico{width:44px; height:44px; padding:4px} #combat:not([data-mode="portrait"]) .attaque b{font-size:18px; overflow-wrap:anywhere} #combat:not([data-mode="portrait"]) .attaque small{font-size:14px}
 }
+
+/* Couper le son (js/bouton_son.js) : dans l'entête d'un lieu, sinon dans un coin libre */
+.bouton-son{z-index:5} .bouton-son[hidden]{display:none} body > .bouton-son:is([data-ou="accueil"],[data-ou="creation"],[data-ou="choix"]){z-index:11}
+.bouton-son svg{width:56%; height:56%; fill:none; stroke:var(--encre); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round}
+.bouton-son .plein{fill:var(--encre)} .bouton-son .croix{stroke:#C62828} .bouton-son.coupe{background:#FFE3DE}
+body > .bouton-son{position:fixed; top:12px; right:12px}
+body > .bouton-son[data-ou="monde"]{top:84px}
+.jardin-tete .bouton-son{margin-left:auto} .jardin-tete .bouton-son + .fermer{margin-left:0}
+@media (max-width:560px){ .bouton-son{width:52px; height:52px} }
+@media (max-width:400px){ .jardin-tete{gap:6px; padding-left:8px; padding-right:8px} .jardin-tete h2{font-size:21px; padding:8px 12px} .jardin-tete .pastille{font-size:17px; padding:6px 9px} }
+@media (max-height:500px){ .bouton-son{width:46px; height:46px} body > .bouton-son[data-ou="monde"]{top:76px} body > .bouton-son[data-ou="combat"]{right:auto; left:12px; top:46px} }
