@@ -1,0 +1,23 @@
+// La suite de la physique, vérifiée par une autre méthode que celle des dessins. Appelé par verifier.js : ok(vrai, texte), pr(a, b, texte, écart), dit(dessin, état), X = DessinsNotions.
+'use strict';
+module.exports = function (ok, pr, dit, X) {
+  // l'électricité : la loi des nœuds contre la loi d'Ohm faite à la main
+  var C = OutilsElec.circuit; pr(C(2, [[0, 1, 0.5, 6], [1, 0, 4.5]])[1], 1.2, 'circuit simple', 1e-9); pr(X.boucle().courant({ a: 1, b: 1 }), 1.5 / 10.22, 'boucle', 1e-6); [[0, 0], [1, 0], [0, 1]].forEach(function (z) { pr(X.boucle().courant({ a: z[0], b: z[1] }), 0, 'boucle ouverte', 1e-6); });
+  X.conduire().objets.forEach(function (o, i) { pr(X.conduire().courant(i), 4.5 / (10.2 + o[1]), o[0], 1e-6); ok(/passe/.test(dit('conduire', { i: i })) === o[1] < 100, o[0]); });
+  [1, 2, 3].forEach(function (n) { var t = X.courant().tour({ n: n, c: 0 }); t.forEach(function (i) { pr(i, 1.5 * n / 10.3, 'même courant partout', 1e-6); }); X.courant().tour({ n: n, c: 1 }).forEach(function (i) { pr(i, 0, 'coupé', 1e-6); });
+    [1, 2, 3].forEach(function (m) { pr(X.eclat().suite({ n: n, m: m }), 1.5 * n / (0.2 * n + 10 * m), 'à la suite', 1e-6); });
+    [0, 1].forEach(function (o) { var s = X.serie().montage({ n: n, p: 0, o: o }), d = X.serie().montage({ n: n, p: 1, o: o }); pr(s[0], o ? 0 : 4.5 / (15 * n + 0.01), 'série', 1e-6); pr(d[0], d.slice(1).reduce(function (a, b) { return a + b; }, 0), 'dérivation : les courants s’ajoutent', 1e-9); pr(d[0], (n - o) * 0.3, 'dérivation', 2e-3); }); });
+  ok(/normalement/.test(dit('eclat', { n: 1, m: 1 })) && /faiblement/.test(dit('eclat', { n: 1, m: 2 })) && /normalement/.test(dit('eclat', { n: 2, m: 2 })) && /griller/.test(dit('eclat', { n: 3, m: 1 })) && dit('ohm', { U: 6, R: 30 }) === 'I = 6 ÷ 30 = 0,2 A' && dit('serie', { n: 3, p: 1 }) === 'La pile donne 0,3 + 0,3 + 0,3 = 0,9 A', 'phrases de l’électricité');
+  // un circuit quelconque, contre le simulateur du jeu des guirlandes : deux lampes en dérivation, puis une à la suite, par réduction de résistances
+  pr(C(3, [[0, 1, 0.2, 4.5], [1, 2, 10], [1, 2, 20], [2, 0, 5]])[0], 4.5 / (0.2 + 200 / 30 + 5), 'mélange', 1e-9);
+  // la ligne : la perte retrouvée par la tension entre les deux bouts du fil ; dix fois la tension, cent fois moins de perte
+  [50, 230, 400].forEach(function (u) { var q = X.ligneht().pertes(u), chute = 10 * q.I; pr(q.p, chute * chute / 10 / 1e8, 'ligne ' + u, 1e-9); }); pr(X.ligneht().pertes(40).p / X.ligneht().pertes(400).p, 100, 'cent fois moins', 1e-9);
+  // le champ : la pente du potentiel, puis le théorème de Gauss à deux dimensions près (flux à travers une sphère, par anneaux)
+  var E = X.champelec().champ, et = { p: 2, q: -3, d: 2 }, pot = function (x, y) { return et.p / Math.hypot(x + 1, y) + et.q / Math.hypot(x - 1, y); }, h = 1e-5; [[0, 0.5], [2, 1], [-1.5, -0.7]].forEach(function (p) { var e = E(et, p[0], p[1]); pr(e[0], -(pot(p[0] + h, p[1]) - pot(p[0] - h, p[1])) / 2 / h, 'champ x', 1e-4); pr(e[1], -(pot(p[0], p[1] + h) - pot(p[0], p[1] - h)) / 2 / h, 'champ y', 1e-4); });
+  [[-1, 0.6, 2], [1, 0.6, -3], [0, 3, -1]].forEach(function (g) { for (var f = 0, m = 4000, i = 0; i < m; i++) { var a = (i + 0.5) / m * Math.PI, e = E(et, g[0] + g[1] * Math.cos(a), g[1] * Math.sin(a)); f += (e[0] * Math.cos(a) + e[1] * Math.sin(a)) * g[1] * g[1] * Math.sin(a) * Math.PI / m / 2; } pr(f, g[2], 'Gauss', 1e-3); });
+  ok(/annulent/.test(dit('champelec', { p: 2, q: 2 })) && /droite/.test(dit('champelec', { p: 2, q: -2 })), 'milieu');
+  // l'induction : la dérivée du flux, et l'aire sous la tension, la même à toutes les vitesses
+  var ind = X.induction(); [-2, -0.5, 0, 0.7].forEach(function (x) { pr(ind.tension(x, 3), -(ind.flux(x + h) - ind.flux(x - h)) / 2 / h * 3, 'induction', 1e-5); }); [1, 4].forEach(function (v) { for (var s = 0, i = 0; i < 4000; i++) s += ind.tension(-4 + (i + 0.5) / 1000, v) / 1000 / v; pr(s, ind.flux(-4) - ind.flux(0), 'aire sous la tension', 1e-4); });
+  // Maxwell : la vitesse et l'écho de l'onde calculée pas à pas, contre c ÷ n et les coefficients de Fresnel (1 − n) ÷ (1 + n) et 2 ÷ (1 + n)
+  var M = X.maxwell(); pr(M.c, 299792458, 'c', 1); [1.5, 2, 2.5].forEach(function (n) { var r = M.onde(n), f = r[30][0], ext = function (a, b, s) { for (var m = 0, k = 0, i = a; i < b; i++) if (s * f[i] > m) { m = s * f[i]; k = i; } return [k, s * m]; }, av = ext(300, 600, 1), ec = ext(0, 299, -1); pr(av[0], 300 + (330 - 180) / n, 'avance dans la matière ' + n, 3); pr(av[1], 2 / (1 + n), 'passe ' + n, 0.02); pr(ec[1], (1 - n) / (1 + n), 'écho ' + n, 0.02); pr(ec[0], 150, 'place de l’écho', 2); }); ok(/299.792/.test(dit('maxwell', { n: 1 })), dit('maxwell', { n: 1 }));
+};

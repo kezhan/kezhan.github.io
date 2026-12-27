@@ -1802,3 +1802,17 @@ Lues dans des résultats de recherche le 27/12/2026, pas sur les pages entières
 - Genji : « vers l'an 1000 » (Metropolitan Museum), « on dit souvent » premier roman.
 - Moaï : les faire marcher est possible, pas prouvé ; on écrit « peut-être ».
 - Vote : premier pays qui se gouverne lui-même où les femmes votent aux élections du Parlement.
+
+## « L'électricité », dans la carte des idées (S1)
+Ticket S1, 27 décembre 2026. Aucune page n'a pu être ouverte : tout a été lu par **extraits de recherche**. Les simulations sont recalculées autrement par `jeu-notions/verifier-suite.js`.
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Lignes year 4 et year 6 (conducteurs, boucle complète, éclat et piles) | confirmé en extrait, dans des documents d'écoles qui recopient le texte ; la page officielle n'a pas été relue | [Year 4, Bradley Green](https://files.schudio.com/bradley-green-primary-academy/files/documents/Year_4_Electricity_unit_plan.pdf) ; [Bridgewater](https://www.bridgewater.newcastle.sch.uk/wp-content/uploads/2020/09/progression-map-Electricity.pdf) ; [gov.uk](https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study/national-curriculum-in-england-science-programmes-of-study) |
+| Des piles, jamais une prise ; dire aux enfants de ne pas refaire l'expérience avec une prise | confirmé, extrait | [Éduscol](https://eduscol.education.fr/document/15115/download) ; [La main à la pâte](https://fondation-lamap.org/sites/default/files/sequence_pdf/electricite-cycle-3.pdf) |
+| Les électrons avancent de moins d'un millimètre par seconde, la poussée arrive presque aussitôt | confirmé, extrait ; recalculé : 0,45 mm/s pour 20 A dans un fil de 2 mm | [OpenStax 9.2](https://openstax.org/books/university-physics-volume-2/pages/9-2-model-of-conduction-in-metals) ; [OpenStax 20.1](https://openstax.org/books/college-physics/pages/20-1-current) |
+| Faraday, induction, 1831 ; Maxwell, années 1860 ; Hertz confirme ensuite | confirmé, extrait | [NASA](https://pwg.gsfc.nasa.gov/Electric/Echron.htm) ; [IEEE Spectrum](https://spectrum.ieee.org/amp/the-long-road-to-maxwells-equations-2650271877) |
+| Courants, tensions, champ de deux charges, flux, vitesse 1 ÷ √(ε₀μ₀), écho de l'onde | recalculés : loi d'Ohm à la main, potentiel, théorème de Gauss, dérivée, coefficients de Fresnel | calcul |
+| Prise à 230 V, petite pile à 1,5 V, lignes jusqu'à 400 000 V | connu, non relu | |
+
+Nos choix, pas des mesures : des lampes de 10 ou 15 ohms sans changement de résistance, une ligne de 10 ohms pour 100 mégawatts (deux fils, sans triphasé), un aimant ponctuel dans une seule spire.
