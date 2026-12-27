@@ -70,11 +70,12 @@
     };
     // la place de l'image : l, h la scène en points d'écran ; haut et bas, ce que couvrent les boutons ; d, la finesse
     S.taille = function (l, h, haut, bas, d) { S.l = l; S.h = h; S.haut = haut; S.bas = bas; S.d = d; var w = Math.max(1, Math.round(l * d)), v = Math.max(1, Math.round(h * d)); if (canvas.width !== w || canvas.height !== v) { canvas.width = w; canvas.height = v; } };
-    S.cadrer = function (v) { var m = 10, H = Math.max(60, S.h - S.haut - S.bas), k = Math.min((S.l - 2 * m) / (v[2] - v[0]), (H - 2 * m) / (v[3] - v[1])); S.k = k; S.ox = S.l / 2 - k * (v[0] + v[2]) / 2; S.oy = S.haut + H / 2 - k * (v[1] + v[3]) / 2; };
+    // la caméra ne sort pas de l'image quand elle peut l'éviter (libre: 1 pour l'y autoriser, 0.5 à mi-chemin)
+    S.cadrer = function (v, libre) { var m = 10, H = Math.max(60, S.h - S.haut - S.bas), k = Math.min((S.l - 2 * m) / (v[2] - v[0]), (H - 2 * m) / (v[3] - v[1])); S.k = k; S.ox = S.l / 2 - k * (v[0] + v[2]) / 2; S.oy = S.haut + H / 2 - k * (v[1] + v[3]) / 2; var a = 1 - (libre || 0), W = k * S.dim[0], V = k * S.dim[1]; S.ox += a * ((W < S.l ? (S.l - W) / 2 : Math.max(S.l - W, Math.min(0, S.ox))) - S.ox); S.oy += a * ((V < H ? S.haut + (H - V) / 2 : Math.max(S.haut + H - V, Math.min(S.haut, S.oy))) - S.oy); };
     S.ecran = function (x, y) { return [S.ox + x * S.k, S.oy + y * S.k]; }; S.point = function (x, y) { return [(x - S.ox) / S.k, (y - S.oy) / S.k]; };
     var pT = new Float32Array(NT * 4), pP = new Float32Array(NP * 4), pA = new Float32Array(NP * 2), VIDE = [];
     S.peindre = function (e, t) {
-      S.cadrer(e.vue); if (!S.img || S.perdue) return; if (!gl) return simple(e);
+      S.cadrer(e.vue, e.libre); if (!S.img || S.perdue) return; if (!gl) return simple(e);
       gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(U.res, canvas.width, canvas.height); gl.uniform2f(U.dim, S.dim[0], S.dim[1]); gl.uniform3f(U.cam, -S.ox / S.k, -S.oy / S.k, 1 / (S.k * S.d)); gl.uniform1f(U.ech, Math.max(S.dim[0], S.dim[1]) / 960);
       gl.uniform1f(U.t, t % 1000); gl.uniform1f(U.relief, e.relief || 0); gl.uniform1f(U.biais, e.biais || 0); gl.uniform1f(U.cadre, e.cadre || 0); gl.uniform1f(U.braise, e.braise || 0); gl.uniform1f(U.sansBleu, e.sansBleu || 0); gl.uniform1f(U.gris, e.gris || 0); gl.uniform1f(U.noir, e.noir || 0); gl.uniform1f(U.flou, e.flou || 0);
       var s = e.souffle || VIDE, l = e.lampe || VIDE, T = e.tourb || VIDE, P = e.pousse || VIDE, i, n = Math.min(NT, T.length), m = Math.min(NP, P.length); gl.uniform2f(U.souffle, s[0] || 0, s[1] || 0); gl.uniform4f(U.lampe, l[0] || 0, l[1] || 0, l[2] || 0, l[3] || 0);
