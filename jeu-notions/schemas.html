@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les grands schémas</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Cinq questions d’enfant, et cinq chemins qui mènent très loin : ajouter, multiplier, trouver l’inconnue, tomber, sonner bien ensemble. Un dessin à manipuler à chaque pas.">
+<meta name="theme-color" content="#e6f7d9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="schemas.css">
+</head>
+<body data-ton="0">
+<nav id="barre" aria-label="Commandes">
+  <a id="retour" href="./" aria-label="Retour à la carte des idées"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg><span>La carte</span></a>
+  <button type="button" id="tous" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg><span>Les schémas</span></button>
+  <span class="vide"></span>
+  <button type="button" id="redire" aria-label="Réécouter" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z"/></svg></button>
+  <button type="button" id="son" aria-label="Couper la voix" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="plein" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12"/><path class="croix" d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></svg></button>
+</nav>
+<main>
+  <section id="liste">
+    <header><h1>Les grands schémas</h1><p>Une question toute simple, et cinq pas pour aller très loin. Choisis ta question&nbsp;!</p></header>
+    <div id="cartes"></div>
+  </section>
+  <section id="chemin" hidden>
+    <header><h1 id="question"></h1></header>
+    <div class="planche"><svg id="dessin" viewBox="0 0 600 340"></svg><p id="dit" aria-live="polite"></p><p id="consigne"></p><div id="curseurs"></div></div>
+    <div id="droite">
+      <div id="points" role="group" aria-label="Les cinq pas"></div>
+      <div id="pas"><div id="entete"><span id="temps"></span><span id="niveau"></span></div><p id="mot" hidden></p><p id="texte"></p></div>
+      <div id="boutons"><button type="button" class="btn" id="avant">Avant</button><button type="button" class="btn" id="apres">Un pas plus loin</button><div id="fin" hidden></div></div>
+      <details id="parents"><summary>Pour les parents</summary><div></div></details>
+    </div>
+  </section>
+</main>
+<script src="notions.js"></script>
+<script src="multiplication.js"></script>
+<script src="physique.js?v=2"></script>
+<script src="son.js"></script>
+<script src="algebre.js"></script>
+<script src="parents.js"></script>
+<script src="dessins.js?v=2"></script>
+<script src="dessins-multiplication.js"></script>
+<script src="dessins-physique.js"></script>
+<script src="dessins-son.js"></script>
+<script src="dessins-algebre.js"></script>
+<script src="planche.js"></script>
+<script src="schemas-donnees.js"></script>
+<script src="schemas.js"></script>
+</body>
+</html>
