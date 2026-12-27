@@ -104,7 +104,7 @@
   }
   /* des phrases à lire, avec leur dessin : qui est là, sur quoi, sous quoi. Pour chaque décor : [de quoi il est fait, où l'on se pose dessus, où l'on se glisse dessous] */
   var ACTEURS = ['mamie', 'lama', 'rat', 'chat', 'loup', 'poule', 'souris', 'robot', 'pirate', 'papi', 'renard', 'lion', 'mouton', 'dragon', 'tigre', 'canard', 'crabe', 'lapin', 'perroquet', 'papillon', 'chevalier', 'sorcière', 'hibou', 'girafe', 'pigeon', 'escargot', 'ours', 'âne'];
-  var DECORS = { table: [44, 40, 100], lit: [44, 45, 0], parapluie: [14, 0, 98], tapis: [58, 47, 0], moto: [44, 39, 0], vache: [44, 37, 0], pont: [42, 40, 108], voiture: [44, 41, 0], chaise: [44, 52, 0], champignon: [40, 33, 112], maison: [44, 34, 0], éléphant: [44, 34, 0], nuage: [30, 33, 110] };
+  var DECORS = { table: [44, 63, 100], lit: [44, 76, 0], parapluie: [14, 0, 98], tapis: [58, 88, 0], moto: [44, 69, 0], vache: [44, 58, 0], pont: [42, 70, 108], voiture: [44, 60, 0], chaise: [44, 80, 0], champignon: [40, 50, 112], maison: [44, 47, 0], éléphant: [44, 57, 0], nuage: [30, 34, 110] };
   function pose(m, x, y, c) { var v = IM[m][0]; return '<svg x="' + x + '" y="' + y + '" width="' + c + '" height="' + c + '" viewBox="' + v + '">' + IM[m][1] + '</svg>'; }
   function scene(a, ou, b) { var d = DECORS[b], bas = '<path d="M4 140h132" stroke="#b9c6da" stroke-width="3"/>'; return '<svg viewBox="0 0 140 146" aria-hidden="true" class="dessin">' + bas + (ou === 'sur' ? pose(b, 22, d[0], 96) + pose(a, 44, d[1] - 36, 52) : pose(b, 12, b === 'table' || b === 'pont' ? 20 : 0, 116) + pose(a, 47, d[2] - 22, 46)) + '</svg>'; }
   function duo(a, b) { return '<svg viewBox="0 0 140 80" aria-hidden="true" class="dessin">' + pose(a, 0, 8, 66) + pose(b, 72, 8, 66) + '</svg>'; }
