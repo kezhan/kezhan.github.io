@@ -19,7 +19,6 @@ var PROCHES = [
 ];
 // Les jeux anciens à reprendre, du plus faible au plus fort : jugés sur l'image, les gestes et ce qui manque.
 var REPRENDRE = [
-  ['jeu-ferme', 'Quatre saisons en images : une ferme qui vit, où l’on revient.'],
   ['jeu-maison', 'Proche des vraies tâches : le relier au carnet des missions.'],
   ['jeu-aeroport', 'Panneaux et questions : voler vraiment, le vent et la portance.'],
   ['jeu-ponts', 'Une bonne idée, une seule vue : voir les forces, casser, recommencer.'],
