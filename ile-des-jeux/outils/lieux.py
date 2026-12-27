@@ -1064,6 +1064,85 @@ def gardiens(f):
     return [('fumee_gardiens', None, (mx - 1.2, my + 0.5, 3.4)), ('tourne_gardiens', p, (ex, ey - 0.68, 5.68), {'axe': 'z', 'vitesse': 1.3})]
 
 
+def langues(f):
+    """L'école des trois langues, et du chinois : une porte par langue, sa couleur et son drapeau ; les amis attendent devant."""
+    creme, py = '#FFF3DC', 0.9
+    portes = (('#D8483E', -2.1), ('#E0A02E', -0.7), ('#7C55C9', 0.7), ('#2F9E77', 2.1))
+    f.boite(PIERRE, 0, py, 0, 6.0, 3.0, 0.3)
+    f.boite(creme, 0, py, 0.3, 5.6, 2.6, 2.0)
+    for c, x in portes:                                   # quatre portes, quatre pans de toit
+        f.boite(c, x, py, 2.3, 1.4, 3.1, 0.16)
+        f.pyramide(c, x, py, 2.46, 1.4, 3.1, 1.0, r2=0.1)
+        f.boite(c, x, py - 1.34, 0.3, 0.76, 0.1, 1.15)
+        disque(f, c, x, py - 1.34, 1.45, 0.38, 0.1, n=12)
+        f.vitre(x, py - 1.4, 1.4, 0.4, 0.26)
+        f.sphere(OR, x + 0.24, py - 1.42, 0.85, 0.06, sub=0)
+    f.boite(creme, 0, py + 0.2, 2.3, 1.3, 1.3, 2.2)       # le clocher et sa cloche
+    disque(f, BLANC, 0, py - 0.48, 3.85, 0.42, 0.08, n=14)
+    f.boite(NOIR, 0, py - 0.55, 3.85, 0.06, 0.05, 0.3)
+    f.boite(NOIR, 0.1, py - 0.55, 3.82, 0.24, 0.05, 0.06)
+    f.pyramide(BLEU, 0, py + 0.2, 4.5, 1.8, 1.8, 1.1, r2=0.04)
+    f.cyl(OR, 0, py + 0.2, 5.5, 0.06, 0.7, n=6)
+    bandes = ((('#ED2939', BLANC, '#00A1DE'), -2.95), ((NOIR, '#DD0000', '#FFCE00'), -1.75), (None, 1.75), (('#DE2910',), 2.95))
+    for b, x in bandes:                                   # quatre mâts : Luxembourg, Allemagne, Royaume-Uni, Chine
+        y, z, l, h = py + 1.9, 3.5, 1.0, 0.66
+        f.cyl(BLANC, x - l / 2, y, 0, 0.06, z + h + 0.12, n=6)
+        f.sphere(OR, x - l / 2, y, z + h + 0.16, 0.1, sub=0)
+        if b:
+            for k, c in enumerate(b):
+                f.boite(c, x, y, z + h * (len(b) - 1 - k) / len(b), l, 0.06, h / len(b))
+            if len(b) == 1:
+                disque(f, '#FFDE00', x - 0.27, y - 0.04, z + 0.44, 0.14, 0.04, n=5)
+                for dx, dz in ((-0.06, 0.58), (0.04, 0.48), (0.04, 0.34), (-0.06, 0.24)):
+                    disque(f, '#FFDE00', x + dx, y - 0.04, z + dz, 0.045, 0.04, n=5)
+        else:
+            f.boite('#012169', x, y, z, l, 0.05, h)
+            f.boite(BLANC, x, y, z + h / 2 - 0.11, l, 0.08, 0.22)
+            f.boite(BLANC, x, y, z, 0.22, 0.08, h)
+            f.boite('#C8102E', x, y, z + h / 2 - 0.06, l, 0.11, 0.12)
+            f.boite('#C8102E', x, y, z, 0.12, 0.11, h)
+    amis = ((-2.25, '#F0A23A', '#FFE3AE'), (-0.75, '#8A5A3A', '#E3BE93'), (0.75, '#8B62D6', '#E9DCFF'), (2.25, '#3FA66B', '#F3E3A0'))
+    for i, (x, c, clair) in enumerate(amis):              # le lion, l'ours, l'ami violet et le petit dragon, assis en rang
+        y, fonce = -1.75, c
+        f.sphere(c, x, y, 0.45, 0.42, sub=1, ez=1.1)
+        f.sphere(clair, x, y - 0.24, 0.42, 0.27, sub=1, ez=1.15)
+        if i == 0:                                        # la crinière en flammes
+            for k in range(9):
+                a = k * 2 * pi / 9
+                f.sphere('#D8432B', x + 0.43 * cos(a), y + 0.12, 1.18 + 0.43 * sin(a), 0.2, sub=1)
+        if i == 3:                                        # la crête et la queue du dragon
+            for dy, dz in ((-0.1, 1.66), (0.2, 1.55), (0.38, 1.3), (0.42, 0.95)):
+                f.sphere('#D8432B', x, y + dy, dz, 0.14, sub=1, ex=0.5, ez=1.3)
+            f.tube(c, (x + 0.2, y + 0.3, 0.2), (x + 0.75, y + 0.3, 0.25), 0.14, n=6)
+            f.sphere('#D8432B', x + 0.85, y + 0.3, 0.36, 0.17, sub=1)
+        f.sphere(c, x, y - 0.02, 1.18, 0.44, sub=2)
+        f.sphere(clair, x, y - 0.36, 1.06, 0.19, sub=1, ez=0.75)
+        f.sphere(NOIR, x, y - 0.55, 1.12, 0.06, sub=0)
+        for s in (-1, 1):
+            if i == 2:
+                f.sphere(c, x + s * 0.46, y + 0.05, 1.62, 0.17, sub=1, ez=2.2, ex=0.8)
+                f.sphere('#F3B6E8', x + s * 0.46, y - 0.08, 1.62, 0.1, sub=1, ez=2.0, ex=0.8)
+            elif i == 3:                                  # deux cornes dorées, deux moustaches
+                f.cyl(OR, x + s * 0.24, y + 0.02, 1.48, 0.09, 0.5, n=6, r2=0.02)
+                f.sphere('#D8432B', x + s * 0.43, y + 0.1, 1.42, 0.15, sub=1, ez=1.4)
+                f.tube(OR, (x + s * 0.14, y - 0.48, 1.03), (x + s * 0.5, y - 0.5, 0.86), 0.025, n=4)
+            else:
+                f.sphere(fonce, x + s * 0.33, y, 1.55, 0.15, sub=1)
+            f.sphere(NOIR, x + s * 0.17, y - 0.44, 1.27, 0.05, sub=0)
+            f.sphere(fonce, x + s * 0.26, y - 0.4, 0.14, 0.15, sub=1, ey=1.2)
+            f.sphere(fonce, x + s * 0.4, y - 0.12, 0.62, 0.13, sub=1, ez=1.4)
+    f.cyl(BOIS_F, 3.75, -0.9, 0, 0.08, 1.5, n=6)          # à côté, sur un piquet : deux bulles dos à dos, on parle
+    f.sphere(OR, 3.75, -0.9, 1.5, 0.12, sub=0)
+    b = Forme()
+    for s, c in ((1, BLANC), (-1, JAUNE)):
+        b.sphere(c, s * 0.42, s * 0.16, 0.1 * s, 0.78, sub=2, ey=0.3, ez=0.72)
+        b.cyl(c, s * 0.78, s * 0.16, -0.95 + 0.1 * s, 0.03, 0.55, n=5, r2=0.2)
+        for k in (-1, 0, 1):
+            for cote_ in (-1, 1):
+                b.sphere(BLEU if s > 0 else ROUGE, s * 0.42 + k * 0.3, s * 0.16 + cote_ * 0.21, 0.1 * s, 0.1, sub=0)
+    return [('tourne_langues', b, (3.75, -0.9, 2.55), {'axe': 'y', 'vitesse': 0.5})]
+
+
 def chinois(f):
     rouge, tuile, py = ROUGE_VIF, '#2F8F6B', 1.1
     f.boite(PIERRE, 0, py, 0, 4.6, 4.0, 0.4)              # la pagode : trois étages rouges, des toits verts aux coins relevés
@@ -3196,6 +3275,7 @@ LIEUX = [
     ('calcul', 287, round(rivage(radians(287)) + 27.0, 1), 3.6, calcul), ('dessin', 199, round(rivage(radians(199)) + 27.0, 1), 3.6, dessin), ('internet', 28, round(rivage(radians(28)) + 27.0, 1), 3.6, internet), ('microscope', 51, round(rivage(radians(51)) + 27.0, 1), 3.6, microscope),
     ('metro', 230, round(rivage(radians(230)) + 27.0, 1), 3.6, metro), ('facteurs', 139, round(rivage(radians(139)) + 27.0, 1), 3.6, facteurs), ('espagnol', 260, round(rivage(radians(260)) + 27.0, 1), 3.6, espagnol),
     ('chantier', 310, round(rivage(radians(310)) + 27.0, 1), 3.6, chantier), ('egypte', 170, round(rivage(radians(170)) + 27.0, 1), 3.6, egypte), ('allemand', 110, round(rivage(radians(110)) + 27.0, 1), 3.6, allemand),
+    ('langues', 124.5, round(rivage(radians(124.5)) + 27.0, 1), 3.8, langues),
     ('melodies', 154, round(rivage(radians(154)) + 27.0, 1), 3.6, melodies),
     ('sentier', 336, round(rivage(radians(336)) + 20.0, 1), 3.8, sentier),
     ('tresor', 183, round(rivage(radians(183)) + 13.5, 1), 3.2, tresor),      # sur son îlot, au large du quartier du monde
@@ -3215,8 +3295,8 @@ SOLS = {'observatoire': None, 'foret': None, 'potager': None, 'dinos': '#F6E4A6'
         'aeroport': '#F6E4A6', 'pompiers': '#F6E4A6', 'hasard': '#F6E4A6',
         'olympiades': '#F6E4A6', 'maison': '#F6E4A6', 'studio': '#F6E4A6',
         'calcul': '#F6E4A6', 'dessin': '#F6E4A6', 'internet': '#F6E4A6', 'microscope': '#F6E4A6', 'metro': '#F6E4A6', 'facteurs': '#F6E4A6', 'espagnol': '#F6E4A6',
-        'chantier': '#F6E4A6', 'egypte': '#F6E4A6', 'allemand': '#F6E4A6', 'melodies': '#F6E4A6', 'sentier': '#F6E4A6'}
+        'chantier': '#F6E4A6', 'egypte': '#F6E4A6', 'allemand': '#F6E4A6', 'melodies': '#F6E4A6', 'langues': '#F6E4A6', 'sentier': '#F6E4A6'}
 
 # Les lieux bâtis sur un îlot : (nom, rayon de l'îlot).
 ILOTS_LIEUX = [('phare', 6.5), ('sentier', 6.6), ('tresor', 6.2), ('histoires', 6.6), ('artistes', 6.6), ('ludotheque', 6.6), ('mesures', 6.6), ('fractions', 6.6), ('rythmes', 6.6), ('aeroport', 6.6), ('pompiers', 6.6), ('hasard', 6.6), ('olympiades', 6.6), ('maison', 6.6), ('studio', 6.6),
-               ('calcul', 6.6), ('dessin', 6.6), ('internet', 6.6), ('microscope', 6.6), ('metro', 6.6), ('facteurs', 6.6), ('espagnol', 6.6), ('chantier', 6.6), ('egypte', 6.6), ('allemand', 6.6), ('melodies', 6.6)]
+               ('calcul', 6.6), ('dessin', 6.6), ('internet', 6.6), ('microscope', 6.6), ('metro', 6.6), ('facteurs', 6.6), ('espagnol', 6.6), ('chantier', 6.6), ('egypte', 6.6), ('allemand', 6.6), ('melodies', 6.6), ('langues', 6.6)]

@@ -111,7 +111,7 @@ window.ILE_DES_JEUX = {
      texte: "Apprendre les échecs pièce par pièce, résoudre des mats en un coup, puis jouer une vraie partie."},
     {dossier: 'jeu-robot', titre: "Le robot explorateur", quartier: 'nombres', lieu: 'robot',
      texte: "Programmer un petit robot avec des blocs : flèches, boucles, conditions et chasse au bogue."},
-    {dossier: 'jeu-langues', titre: "L'école des langues", quartier: 'lettres',      /* pas encore de lieu sur l'île : seulement dans la liste */
+    {dossier: 'jeu-langues', titre: "L'école des langues", quartier: 'lettres', lieu: 'langues',
      texte: "De vrais cours de luxembourgeois, d'allemand, d'anglais et de chinois : écouter, lire, écrire et parler, avec quatre amis qui évoluent."},
     {dossier: 'jeu-anglais', titre: "Hello ! Le voyage en ballon", quartier: 'lettres', lieu: 'anglais',
      texte: "Premiers mots d'anglais en montgolfière : écouter, toucher, puis lire, écrire et faire de petites phrases."},
@@ -256,7 +256,7 @@ window.ILE_DES_JEUX = {
     ballon: 'La montgolfière', avent: 'Le grand sapin', moulin: 'Le moulin à mots', tresor: "L'îlot au trésor",
     echecs: "L'échiquier géant", robot: 'La piste du robot', engrenages: 'Les grands engrenages', formes: 'Le tangram géant',
     potager: 'Le potager', meteo: 'La station météo', volcan: 'Le volcan', lumiere: "Le théâtre d'ombres",
-    gardiens: 'La cabane des gardiens', anglais: 'Le bus anglais', chinois: 'La pagode du panda',
+    gardiens: 'La cabane des gardiens', anglais: 'Le bus anglais', chinois: 'La pagode du panda', langues: "L'école des langues",
     ecriture: "L'ardoise géante", histoire: 'La machine du temps', emotions: 'Le jardin des émotions', safari: 'La savane',
     route: 'Le carrefour', pixel: 'La mosaïque géante', monnaie: 'La tirelire', solfege: 'La portée aux oiseaux',
     globe: 'Le grand globe', lecture: 'La fabrique des syllabes', tables: 'La tour des sorciers', matiere: 'Le labo',
