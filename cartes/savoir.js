@@ -39,14 +39,14 @@ window.Savoir = (function () {
   }
   function objet(cle) { try { return JSON.parse(localStorage.getItem(cle) || 'null'); } catch (e) { return null; } }
   function placerPersonnage() {
-    const j = J.courant(); if (!j) return;
+    const j = J.courant() || { id: 'sans-nom', nom: '', age: window.Album ? +Album.age() : 7 };      // mémoire refusée : personne ne se garde, mais les questions viennent quand même
     if (E.courant !== j.id) {
       E.courant = j.id;
       E.profils[j.id] = E.profils[j.id] || objet('savoir-' + j.id) || { id: j.id, maitrise: {}, erreurs: [] };
       Object.keys(rythme).forEach(m => delete rythme[m]);
       Object.assign(rythme, P().rythme || {});
     }
-    const niveau = Math.max(3, Math.floor(J.force(j.id))), p = P(), change = p.place !== PLACEMENT || p.ageCree !== niveau;
+    const niveau = Math.max(3, Math.floor(J.courant() ? J.force(j.id) : j.age)), p = P(), change = p.place !== PLACEMENT || p.ageCree !== niveau;
     if (change) Object.keys(p.maitrise).forEach(id => { const e = p.maitrise[id]; if (e.acquis && !e.ok && !e.ko) delete p.maitrise[id]; });
     p.age = p.ageCree = niveau; p.cree = new Date().toISOString();   // le niveau atteint, pas l'âge (../joueurs/joueurs.js)
     reprendreAcademia(p, j);

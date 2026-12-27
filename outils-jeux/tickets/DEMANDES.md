@@ -24,7 +24,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Citations dans les jeux ; empathie | Commencé : [H1](H1.md) ; à faire : [J1](FAIT.md), [J2](J2.md) |
 | Examens comme dans la vraie vie, avec un temps | À faire : [X5](X5.md) |
 | Le site devient une application Android et Apple | À faire : [X4](X4.md) |
-| Programmes officiels de plusieurs pays, chaque ligne avec ses jeux, le fil des années | CP et CE1 faits (P2). Suite : [P3](P3.md) à [P10](P10.md), [K7](K7.md) |
+| Programmes officiels de plusieurs pays, chaque ligne avec ses jeux, le fil des années | CP et CE1 faits (P2). Suite : [P3](FAIT.md) à [P10](P10.md), [K7](K7.md) |
 | Grands schémas : algèbre, physique, chimie, vivant, littérature, philosophie, histoire, musique | Commencé : [K8](FAIT.md) à [K17](K17.md) ; faits : la page d’entrée, le vivant ([K12](FAIT.md)) |
 | Œuvres importantes, littérature, musique, art | À faire : [H2](FAIT.md) à [H9](H9.md) |
 | D'autres instruments, la physique du son, l'oreille absolue, les voix | La physique du son faite (`jeu-son`, et « D’où viennent les notes ? ») ; le reste : [K17](K17.md) |

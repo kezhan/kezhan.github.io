@@ -57,10 +57,10 @@ var ilePrete = function (p) { return p.waitForFunction(function () { return wind
 async function parcours(b, l, h) {
   var t = l + 'x' + h, ok = essayeur(t), c = await contexte(b, l, h), p = await c.newPage();
   // le parent : le sommaire à l'âge choisi → un jeu, en un toucher
-  await p.goto(U + '/jeux/'); await p.waitForSelector('#ilots li:nth-child(10)');
-  ok(await p.locator('#ilots button').count() === 10 && /qui es-tu/.test(await p.textContent('#bonjour')), 'accueil : dix îles, et l’on demande d’abord qui joue');
+  await p.goto(U + '/jeux/'); await p.waitForSelector('#ilots li:nth-child(11)');
+  ok(await p.locator('#ilots button').count() === 11 && /qui es-tu/.test(await p.textContent('#bonjour')), 'accueil : onze îles, et l’on demande d’abord qui joue');
   await p.tap('#choisirMoi'); await p.waitForURL(/\/joueurs\//); await p.fill('#nom', 'Essai'); await p.tap('#annees [data-age="8"]'); await p.tap('#valider'); await p.waitForTimeout(400);
-  await p.goto(U + '/jeux/'); await p.waitForSelector('#ilots li:nth-child(10)'); ok(/Bonjour Essai/.test(await p.textContent('#bonjour')) && await p.locator('#propose a').count() === 2, 'accueil : le héros salue le joueur et propose un début et l’aventure');
+  await p.goto(U + '/jeux/'); await p.waitForSelector('#ilots li:nth-child(11)'); ok(/Bonjour Essai/.test(await p.textContent('#bonjour')) && await p.locator('#propose a').count() === 2, 'accueil : le héros salue le joueur et propose un début et l’aventure');
   await regarder(ok, p, 'accueil', t);
   // une île, sa voix, un jeu, et retour sur la même maquette
   await p.tap('[data-ile="village"]'); await p.waitForSelector('#ilot:not([hidden])'); await regarder(ok, p, 'ile-village', t); var m = p.locator('#ilotJeux [data-jeu="jeu-metiers"]'), titre = await m.locator('b').textContent();
@@ -89,10 +89,14 @@ async function parcours(b, l, h) {
   await c.close();
 }
 
+// « Qui joue ? » vient avant les cartes : l'essai a son personnage, sauf quand la mémoire refuse d'en garder un (là, on joue sans)
+async function personnage(p, age) { return p.evaluate(function (a) { try { localStorage.setItem('cartes-essai', '1'); localStorage.removeItem('cartes-essai'); } catch (e) { return false; } return !!(Joueurs.courant() || Joueurs.creer({ nom: 'Essai', age: a, perso: Joueurs.PERSOS[0][0], couleur: Joueurs.COULEURS[0] })); }, age); }
+async function ranger(p) { await p.waitForTimeout(300); for (var k = 0; k < 4 && await p.locator('.paquet').count(); k++) await p.tap('.paquet button.gros'); }      // sans mémoire, chaque page redonne le paquet de départ : on le range, puis on joue
 async function cartes(b, l, h) {
   var t = l + 'x' + h, ok = essayeur('cartes ' + t), c = await contexte(b, l, h), p = await c.newPage();
   // un paquet gagné dans un jeu : on l'ouvre, on retrouve la carte, on revient au jeu
   await p.goto(U + '/jeu-metiers/');
+  await personnage(p, 4);
   await p.evaluate(function () { var a = document.createElement('a'); a.href = Paquet.donner('4', 'essai'); a.textContent = 'paquet'; a.id = 'essai'; a.style.cssText = 'position:fixed;left:40%;top:40%;z-index:99999;padding:30px;background:#fff'; document.body.appendChild(a); });
   await p.tap('#essai'); await p.waitForURL(/cartes/); await p.waitForSelector('.paquet .carte');
   await regarder(ok, p, 'cartes-paquet', t);
@@ -112,7 +116,8 @@ async function cartes(b, l, h) {
   await regarder(ok, p, 'cartes-paires', t);
   await p.tap('.barre .retour'); await p.waitForURL(/jeu-metiers/);
   ok(true, 'la flèche ramène au jeu d’où l’on vient, même après le défi et les paires');
-  await p.goto(U + '/cartes/duel.html?age=7'); await p.waitForSelector('.paquet .carte'); await p.tap('.paquet button.gros'); await p.waitForSelector('.tapis');
+  await p.evaluate(function () { Joueurs.creer({ nom: 'Essai deux', age: 7, perso: Joueurs.PERSOS[1][0], couleur: Joueurs.COULEURS[1] }); });
+  await p.goto(U + '/cartes/duel.html?age=7'); await p.waitForSelector('.paquet .carte'); await p.tap('.paquet button.gros'); await p.waitForSelector('.lancer');
   await regarder(ok, p, 'cartes-duel', t);
   // au clavier : une carte s'ouvre avec Entrée, se ferme avec Échap, et le curseur revient sur elle
   await p.goto(U + '/cartes/?age=4'); await p.locator('.classeur .carte').first().focus(); await p.keyboard.press('Enter');
@@ -129,12 +134,12 @@ var pleine = function () { Storage.prototype.setItem = function () { throw new D
 function abimee(v) { return 'if (location.protocol !== "about:") { ' + JSON.stringify(CLES) + '.forEach(function (k) { localStorage.setItem(k, ' + JSON.stringify(v) + '); }); sessionStorage.setItem("jeux-venu-de", ' + JSON.stringify(v) + '); sessionStorage.setItem("ile-des-jeux:lieu", ' + JSON.stringify(v) + '); }'; }
 async function memoire(b, nom, avant) {
   var ok = essayeur('mémoire ' + nom), c = await contexte(b, 390, 844, avant), p = await c.newPage();
-  await p.goto(U + '/jeux/'); ok(await p.locator('#ilots button').count() === 10 && await p.locator('#propose a').count() >= 2, 'l’accueil montre ses îles');
-  await p.goto(U + '/cartes/');
+  await p.goto(U + '/jeux/'); ok(await p.locator('#ilots button').count() === 11 && await p.locator('#propose a').count() >= 2, 'l’accueil montre ses îles');
+  await p.goto(U + '/cartes/'); if (await personnage(p, 6)) await p.reload();
   for (var k = 0; k < 4 && await p.locator('.paquet').count(); k++) await p.tap('.paquet button.gros');
   ok(!(await p.locator('.paquet').count()) && await p.locator('.classeur .carte').count() > 0, 'les paquets s’ouvrent, se referment, et l’album se montre');
-  await p.goto(U + '/cartes/paires.html'); ok(await p.locator('.tuile').count() > 0, 'les paires se jouent');
-  await p.goto(U + '/cartes/defi.html'); ok(await p.locator('.choix button').count() === 3, 'le défi se joue');
+  await p.goto(U + '/cartes/paires.html'); await ranger(p); ok(await p.locator('.tuile').count() > 0, 'les paires se jouent');
+  await p.goto(U + '/cartes/defi.html'); await ranger(p); await p.waitForSelector('.choix button, .q-place button').catch(function () {}); ok(await p.locator('.choix button').count() === 3 || await p.locator('.q-place button').count() > 0, 'le défi se joue');
   await p.goto(U + '/ile-des-jeux/'); await ilePrete(p); ok(true, 'l’île se dessine');
   ok(!c.erreurs.length, 'aucune erreur' + (c.erreurs.length ? ' — ' + c.erreurs.slice(0, 4).join(' ; ') : ''));
   await c.close();

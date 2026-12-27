@@ -21,7 +21,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## D’abord
 - [H1](tickets/H1.md) Une citation pour réfléchir
-- [P3](tickets/P3.md) Cahier : maths du CE2
 - [P6](tickets/P6.md) Choisir le pays et la classe
 
 ## Les grands schémas : du plus simple au plus savant, une matière à la fois
@@ -42,7 +41,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## Mathématiques et logique
 - [N2](tickets/N2.md) Statistique et probabilités
-- [N3](tickets/N3.md) Logique et raisonnement
 - [K2](tickets/K2.md) Carte des idées : les autres notions
 
 ## Sciences
