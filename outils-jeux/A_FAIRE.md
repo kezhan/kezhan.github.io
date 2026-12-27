@@ -10,7 +10,6 @@ Le sommaire seulement : une ligne par ticket, dans l’ordre. Plusieurs sessions
 Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’abord dans `tickets/DEMANDES.md`, puis la traiter. Règles, dont « Travailler à plusieurs » : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
 ## D’urgence (demandé le 26 décembre)
-- [A10](tickets/A10.md) Le labo à la maison : des expériences à faire en vrai
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
 - [E5](tickets/E5.md) Les cartes d’objets qui évoluent vers un but : boulier, calculatrice, ordinateur (juste après les lieux plus grands de D6)
 - [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments, le dehors et une première épreuve de poids sont faits ; reste une épreuve d’un autre genre dans les cinq autres bâtiments)
@@ -72,10 +71,12 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [A12](tickets/A12.md) Écrire à la main partout, et vérifier l’écriture dans toutes les langues
+- [D10](tickets/D10.md) Des films animés où l’enfant intervient : l’art d’abord
+- [P12](tickets/P12.md) Cahier : français du CE2
+- [A4](tickets/A4.md) Le labo des cristaux
 - [GR1](tickets/GR1.md) Safari et dinosaures en 3D : un vrai paysage
 - [GR2](tickets/GR2.md) Des accueils qui racontent un lieu
-- [GR3](tickets/GR3.md) Les aperçus montrent encore « 4 ans / 7 ans »
-- [GR4](tickets/GR4.md) La carte de France : des noms qui se chevauchent
 - [GR5](tickets/GR5.md) Le cahier de l’école et la carte des idées : moins de cases, plus d’images
 - [GR6](tickets/GR6.md) Philosophie : cinq portraits à poser
 - [J4](tickets/J4.md) Raconter : une anecdote, une blague, à ses parents ou à ses amis
@@ -83,7 +84,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [J3](tickets/J3.md) Un défi chaque jour
 - [M4](tickets/M4.md) La note en vrai : chaque note a sa fréquence, et on la fabrique à la maison
 - [H13](tickets/H13.md) Les petites histoires derrière les mots et les choses de tous les jours
-- [P11](tickets/P11.md) Cahier : français du CE1, puis du CE2 (le CP est fait, ticket P8 ; mêmes gestes, exos-fr.js et mots-fr.js)
 - [Q4](tickets/Q4.md) Les deux sites d'anglais : tout se dit, et se réécoute
 - [M3](tickets/M3.md) Le kiosque des instruments : les cordes
 - [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout

@@ -7,7 +7,7 @@
  *   quartier  l'un des quartiers ci-dessous (son id)
  *   lieu      le lieu de l'île qui porte le jeu (voir « lieux » plus bas) ; sans lui, le jeu n'est que dans la liste
  *   apercu    facultatif : l'image d'aperçu (16:9). Sans elle, la page essaie
- *             ../<dossier>/apercu.jpg puis ../jeux/apercus/<dossier>.jpg
+ *             ../jeux/apercus/<dossier>.jpg (la même que la page des jeux) puis ../<dossier>/apercu.jpg
  *
  * Au chargement, la page demande au serveur si chaque dossier existe (requête
  * HEAD). Un jeu dont le dossier n'est pas encore en ligne n'a pas de lien : son
@@ -95,7 +95,7 @@ window.ILE_DES_JEUX = {
      texte: "Une même idée, de plus en plus loin : l'addition jusqu'à l'algèbre, la force jusqu'à la relativité. Pour les enfants et leurs parents.",
      apercu: '../jeux/apercus/jeu-notions.jpg'},
     {dossier: 'jeu-programme', titre: "Le cahier de l'école", quartier: 'nombres',
-     texte: "Les lignes du programme : les maths de la grande section au CE2, le français du CP. Une mission pour chacune, et un essai à faire en vrai.",
+     texte: "Les lignes du programme : les maths de la grande section au CE2, le français du CP et du CE1. Une mission pour chacune, et un essai à faire en vrai.",
      apercu: '../jeux/apercus/jeu-programme.jpg'},
     {dossier: 'jeu-hasard', titre: "La fête foraine du hasard", quartier: 'nombres', lieu: 'hasard',
      texte: "Chez Pompon le lapin forain : trier, compter, construire des diagrammes et apprivoiser le hasard."},
@@ -217,6 +217,9 @@ window.ILE_DES_JEUX = {
     {dossier: 'jeu-cristaux', titre: "Le labo des cristaux", quartier: 'sciences',
      texte: "Faire pousser un cristal : la chaleur, le temps, le germe, et les particules qui se rangent. Puis les flocons, les diamants et les écrans.",
      apercu: '../jeux/apercus/jeu-cristaux.jpg'},
+    {dossier: 'jeu-experiences', titre: "Le labo à la maison", quartier: 'sciences',
+     texte: "Quinze expériences à faire en vrai : deviner, essayer, noter ce que l’on voit, puis comprendre.",
+     apercu: '../jeux/apercus/jeu-experiences.jpg'},
     {dossier: 'jeu-calendrier', titre: "La ronde du temps", quartier: 'monde', lieu: 'calendrier',
      texte: "Le matin et le soir, les jours, les mois, lire un calendrier, les saisons et pourquoi elles changent."},
     {dossier: 'jeu-logique', titre: "Le jardin des énigmes", quartier: 'nombres', lieu: 'logique',
