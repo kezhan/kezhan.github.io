@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 98 jeux sur 11 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 99 jeux sur 11 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -64,8 +64,8 @@
 - `jeu-danse` (Vivre et grandir) Sentir la pulsation, apprendre des pas, composer. Au-delà du programme.
 - `jeu-spectacle` (Vivre et grandir) Connaître une œuvre, dire et défendre son avis. Au-delà du programme.
 - `jeu-carnet-musique` (Musique et arts) Préparer son cours de musique, cinq minutes par jour. Au-delà du programme.
-- `jeu-instruments` (Techniques et numérique) Jouer du xylophone, de la batterie, de la flûte à bec, du ukulélé et de la guitare, avec les vrais doigtés. Au-delà du programme.
-- `jeu-son` (Techniques et numérique) Toucher, écouter et voir le son : la fréquence, le timbre, l’octave, les gammes, les voix. Au-delà du programme.
+- `jeu-instruments` (Techniques et numérique) Jouer de cinq instruments avec les vrais doigtés. Au-delà du programme.
+- `jeu-son` (Techniques et numérique) Voir et écouter le son : aigu, grave, fort, doux, les gammes. Au-delà du programme.
 
 ## Réfléchir
 
@@ -76,7 +76,7 @@
 - `jeu-ludotheque` (Formes et espace) Respecter des règles, attendre son tour, prévoir.
 - `jeu-codes` (Nombres et calcul) Trouver la règle d’une suite, coder et décoder.
 - `jeu-echecs` (Formes et espace) Prévoir ses coups et se repérer sur un quadrillage.
-- `jeu-algebre` (Nombres et calcul) Trouver un nombre inconnu : la case vide, la balance, puis la lettre x, les fonctions et les systèmes.
+- `jeu-algebre` (Nombres et calcul) Trouver un nombre inconnu : la case vide, la balance, puis la lettre x.
 
 ## Langues
 
@@ -109,6 +109,7 @@
 - `jeu-artistes` (Musique et arts) Peindre à la manière des artistes.
 - `jeu-studio` (Musique et arts) Fabriquer un dessin animé image par image.
 - `jeu-robot` (Techniques et numérique) Donner des ordres précis, corriger ses erreurs.
+- `jeu-atelier-robot` (Techniques et numérique) Prévoir un trajet, programmer un robot en blocs et en Python, chercher une erreur en changeant un seul réglage.
 - `jeu-circuits` (Techniques et numérique) Allumer une ampoule : une boucle fermée.
 - `jeu-engrenages` (Techniques et numérique) Transmettre un mouvement, soulever avec moins d’effort.
 - `jeu-ponts` (Formes et espace) Construire, équilibrer, découvrir pourquoi un triangle est solide.
@@ -120,11 +121,11 @@
 - `jeu-france` (Histoire et géographie) Les reliefs, les fleuves et les villes de France.
 - `jeu-3d-globe` (Histoire et géographie) Continents, océans, jour et nuit sur un globe.
 - `jeu-histoire` (Histoire et géographie) Six époques, leurs objets, et une frise à compléter.
-- `jeu-mythes` (Histoire et géographie) Huit récits du monde à jouer, ce qu’ils voulaient dire, et les mots qu’ils nous ont laissés. De la culture, au-delà du programme.
+- `jeu-mythes` (Histoire et géographie) Jouer huit récits du monde et comprendre leur sens. Au-delà du programme.
 - `jeu-3d-chateau` (Histoire et géographie) À quoi sert chaque partie d’un château fort.
 - `jeu-3d-egypte` (Histoire et géographie) Le Nil, le chantier d’une pyramide, l’écriture.
 - `jeu-calendrier` (Mesurer) Les jours, les mois, les saisons.
-- `jeu-sports` (Vivre et grandir) Huit sports du monde : la physique du geste, son histoire, et le franc jeu. Culture, au-delà du programme.
+- `jeu-sports` (Vivre et grandir) Huit sports du monde : le geste, son histoire, le franc jeu. Au-delà du programme.
 
 ## Noël
 
@@ -146,7 +147,7 @@
 - **garder** `jeu-calendrier`, `jeu-horloge`, `jeu-meteo` : Les jours et les saisons, l’heure, le temps qu’il fait.
 - **relier** `jeu-matiere`, `jeu-cristaux`, `jeu-flocons` : Fondre, geler et mélanger ; puis voir les particules se ranger en cristal ; et découper un flocon à six branches.
 - **relier** `jeu-sports`, `jeu-karate`, `jeu-olympiades` : La physique et l’histoire de huit sports ; les vrais gestes du karaté, pas à pas ; courir, sauter et lancer avec des mesures. Le tour du monde renvoie aux deux autres.
-- **garder** `jeu-robot`, `jeu-tournee-traineau`, `jeu-codes` : Programmer, programmer à Noël, les messages secrets.
+- **garder** `jeu-robot`, `jeu-atelier-robot`, `jeu-tournee-traineau`, `jeu-codes` : Programmer case par case ; monter un robot à deux moteurs, avec de vraies roues, des capteurs et le texte Python ; programmer à Noël ; les messages secrets.
 
 ## L’Île aux Mots
 

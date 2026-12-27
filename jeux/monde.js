@@ -13,7 +13,7 @@ var MONDE = {
     { id: 'logique', nom: 'Réfléchir', couleur: '#7657c4', sol: '#86c47c', montre: ['cubes', 'tresor', 'ludotheque', 'logique', 'echecs'], jeux: ['jeu-formes', 'jeu-logique', 'jeu-3d-cubes', 'jeu-tresor', 'jeu-ludotheque', 'jeu-codes', 'jeu-echecs', 'jeu-algebre'] },
     { id: 'langues', nom: 'Langues', couleur: '#d2473f', montre: ['langues', 'anglais', 'allemand', 'espagnol', 'chinois'], jeux: ['ile-aux-mots', 'jeu-langues', 'jeu-anglais', 'jeu-allemand', 'jeu-espagnol', 'jeu-chinois'] },
     { id: 'village', nom: 'Le village', couleur: '#c25a34', montre: ['pompiers', 'patisserie', 'maison', 'emotions', 'metiers'], jeux: ['jeu-patisserie', 'jeu-cuisine', 'jeu-emotions', 'jeu-pompiers', 'jeu-metiers', 'jeu-maison', 'jeu-route', 'jeu-metro', 'jeu-aeroport', 'jeu-karate', 'jeu-olympiades'] },
-    { id: 'creer', nom: 'Créer', couleur: '#d48a00', sol: '#a2c66a', montre: ['engrenages', 'chantier', 'artistes', 'robot', 'couleurs'], jeux: ['jeu-couleurs', 'jeu-dessin', 'jeu-pixel', 'jeu-artistes', 'jeu-studio', 'jeu-robot', 'jeu-circuits', 'jeu-engrenages', 'jeu-ponts', 'jeu-3d-chantier'] },
+    { id: 'creer', nom: 'Créer', couleur: '#d48a00', sol: '#a2c66a', montre: ['engrenages', 'chantier', 'artistes', 'robot', 'couleurs'], jeux: ['jeu-couleurs', 'jeu-dessin', 'jeu-pixel', 'jeu-artistes', 'jeu-studio', 'jeu-robot', 'jeu-atelier-robot', 'jeu-circuits', 'jeu-engrenages', 'jeu-ponts', 'jeu-3d-chantier'] },
     { id: 'voyages', nom: 'Voyager', couleur: '#1f7fb5', sol: '#dcc27a', arbres: ['modele_palmier', 'modele_feuillu'], montre: ['chateau', 'egypte', 'ballon', 'globe', 'musee'], jeux: ['jeu-tour-du-monde', 'jeu-france', 'jeu-3d-globe', 'jeu-histoire', 'jeu-mythes', 'jeu-3d-chateau', 'jeu-3d-egypte', 'jeu-calendrier', 'jeu-sports'] }
   ],
   suites: {
@@ -57,7 +57,8 @@ var MONDE = {
     'jeu-mesures': [['jeu-cuisine', 'Mesure pour une recette'], ['jeu-ponts', 'Construis un pont']],
     'jeu-planetes': [['jeu-3d-fusee', 'Construis ta fusée'], ['jeu-3d-globe', 'Fais tourner la Terre']],
     'jeu-3d-fusee': [['jeu-planetes', 'Pars vers les planètes']],
-    'jeu-robot': [['jeu-codes', 'Perce les codes secrets'], ['jeu-circuits', 'Fais passer le courant']],
+    'jeu-robot': [['jeu-atelier-robot', 'Monte ton robot, et lis son vrai code'], ['jeu-codes', 'Perce les codes secrets']],
+    'jeu-atelier-robot': [['jeu-engrenages', 'Fais tourner les roues'], ['jeu-circuits', 'Fais passer le courant']],
     'jeu-ponts': [['jeu-3d-chantier', 'Construis une école'], ['jeu-engrenages', 'Fais tourner les roues']],
     'jeu-ferme': [['jeu-potager', 'Fais pousser des légumes'], ['jeu-foret', 'Va voir les animaux de la forêt']],
     'jeu-emotions': [['jeu-histoires', 'Raconte une histoire'], ['jeu-spectacle', 'Dis ce que tu as ressenti']]
