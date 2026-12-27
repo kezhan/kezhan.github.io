@@ -6,8 +6,8 @@
   'use strict';
   var L = {
     pays: ['fr', 'lu', 'gb', 'cn'],
-    programmes: ['fr-cp-maths', 'fr-ce1-maths', 'fr-ce2-maths'],
-    exos: ['exos', 'exos-ce1', 'exos-ce2', 'gestes']
+    programmes: ['fr-gs-maths', 'fr-cp-maths', 'fr-ce1-maths', 'fr-ce2-maths'],
+    exos: ['exos', 'exos-ce1', 'exos-ce2', 'exos-gs', 'gestes']
   };
   if (typeof module === 'object' && module.exports) { module.exports = L; return; }
   var moi = document.currentScript, ici = moi.getAttribute('src').replace(/[^\/]*$/, '');
