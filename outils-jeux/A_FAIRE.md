@@ -21,7 +21,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## D’abord
 - [H1](tickets/H1.md) Une citation pour réfléchir
-- [H2](tickets/H2.md) Les œuvres à connaître : la liste
 - [P3](tickets/P3.md) Cahier : maths du CE2
 - [P6](tickets/P6.md) Choisir le pays et la classe
 
