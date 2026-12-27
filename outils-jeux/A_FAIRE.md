@@ -100,5 +100,4 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
-- [Q3](tickets/Q3.md) Académia : un bouton pour couper le son
 - [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout
