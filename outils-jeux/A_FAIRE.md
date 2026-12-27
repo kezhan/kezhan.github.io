@@ -10,8 +10,6 @@ Le sommaire seulement : une ligne par ticket, dans l’ordre. Plusieurs sessions
 Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’abord dans `tickets/DEMANDES.md`, puis la traiter. Règles, dont « Travailler à plusieurs » : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
 ## D’urgence (demandé le 26 décembre)
-- [K18](tickets/K18.md) Pourquoi un avion vole, de la main par la fenêtre à Navier-Stokes (demandé le 27 décembre)
-- [Q1](tickets/Q1.md) « J’ai une question ! » : le carnet de questions des enfants, les idées des parents (demandé le 27 décembre)
 - [E6](tickets/E6.md) Le moteur, une carte qui évolue : vapeur, essence, diesel, électrique (demandé le 27 décembre)
 - [C4](tickets/C4.md) Des messages pour les parents, à relire par l’auteur (demandé le 27 décembre)
 - [R1](tickets/R1.md) Ranger tous les jeux : une seule carte, sans mélange

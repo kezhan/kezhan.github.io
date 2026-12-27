@@ -87,6 +87,18 @@
     </section>
     <section class="carte"><h2>Ce joueur</h2><div class="rang"><button type="button" id="supprimer"></button></div></section>
   </div>
+  <section class="carte" id="questions" style="margin-top:18px">
+    <h2>Questions et idées</h2>
+    <p id="qTexte"></p>
+    <div id="qListe"></div>
+    <h3><label for="qIdee">Votre idée pour améliorer les jeux</label></h3>
+    <div class="rang"><textarea id="qIdee" rows="2" maxlength="600" style="flex:1 1 260px;padding:10px 14px;border:3px solid var(--encre);border-radius:16px;font:inherit;color:inherit"></textarea><button type="button" id="qNoter">Noter</button></div>
+    <ul class="journal" id="qIdees"></ul>
+    <div class="rang" style="margin-top:12px"><button type="button" class="fort" id="qCopier">Copier le tout</button><button type="button" id="qPartager" hidden>Partager…</button></div>
+    <p class="note">Tout reste sur cet appareil : rien ne part tout seul. Le texte copié ne contient ni prénom, ni âge, ni date ; relisez-le avant de l’envoyer à quelqu’un.</p>
+    <p class="note" id="dEtat"></p>
+    <div class="rang"><button type="button" id="dBouton"></button></div>
+  </section>
   <section class="carte" style="margin-top:18px">
     <h2>Les vidéos</h2>
     <p id="vEtat"></p>
@@ -104,7 +116,10 @@
 </main>
 <script src="../ile-des-jeux/jeux.js"></script>
 <script src="sauvegarde.js"></script>
+<script src="liens.js"></script>
+<script src="carnet.js"></script>
 <script src="parents.js"></script>
+<script src="parents-questions.js"></script>
 <script>
 (function () {
   var e = document.getElementById('vEtat'), b = document.getElementById('vBouton');

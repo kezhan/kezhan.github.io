@@ -108,3 +108,5 @@ Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
 - **A9** (27/12) Pâtisserie : la marque « avec un parent » sur chaque recette, à chaque étape qui chauffe ou coupe, et sur la fiche à imprimer. `jeu-cuisine` et le carnet des missions le disaient déjà.
 - 27/12/2026 — R2. Réunir la branche commune du 25 décembre avec master. La branche commune du 25 décembre est réunie avec master : points selon l'effort et dits à voix haute, jeux 3D plus rapides, petits téléphones.
 - 27/12/2026 — D9. Trois jeux sans bâtiment sur l'île : karaté, danse, spectacle. Le karaté, la danse et le spectacle ont leur bâtiment en 3D, sur l'île et dans Académia.
+- **K18** (27/12) « Pourquoi un avion vole ? » : neuf questions, de la main dans le vent à Navier-Stokes, l’air calculé en direct. `jeu-aeroport/pourquoi.html`, robot `jeu-aeroport/outils/pourquoi.js`, calcul `verifier-air.js`.
+- **Q1**, première partie (27/12) « J’ai une question ! » : le carnet de chaque enfant (écrit ou dessiné, puis « j’ai trouvé »), le « ? » à l’entrée des jeux, les idées des parents, le texte à copier. `joueurs/questions.html`, robot `joueurs/outils/questions.js`.
