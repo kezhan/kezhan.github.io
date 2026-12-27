@@ -1,6 +1,6 @@
 // La lignée « Les règles du calcul » : groupe, groupe commutatif, anneau, corps. À chaque étape, un droit de plus. Même contrat que calculer.js.
 // La définition exacte et le schéma sont dans ../../jeu-notions/schema.html ; ici, on les essaie avec les doigts.
-import { THREE, M, piece, pave, toile, plat } from './scene.js?v=5';
+import { THREE, M, piece, pave, toile, plat } from './scene.js?v=6';
 const h = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), un = l => l[h(0, l.length - 1)], PI = Math.PI, SIG = n => String(n).replace('-', '−'), cyl = (r, l, n = 32, r2) => new THREE.CylinderGeometry(r2 === undefined ? r : r2, r, l, n);
 const ecrit = (t, c, l = 256, k = 256, max = 170) => { const o = toile(l, k, x => { x.fillStyle = c; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '800 ' + max + 'px "Baloo 2", system-ui, sans-serif'; x.fillText(t, l / 2, k / 2 + max * .06, l - 14); }); o.peindre(); return o.mat; };
 // un clavier : [nom, texte, couleur], sur une ligne centrée devant l'objet ; il s'enfonce, ou il tremble quand le geste est impossible
