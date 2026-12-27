@@ -2,7 +2,7 @@
 // toutes les leçons des trois séries jusqu'au bout, une erreur volontaire à chaque genre d'étape, à quatre tailles d'écran, puis des
 // épreuves (rotation en plein trait, paume, deux doigts, stylet, sauvegarde abîmée, interdite ou pleine, mouvement réduit, repos…).
 //   (depuis la racine du site)  python3 -m http.server 8811 &
-//   node jeu-dessin/outils/jouer.js [dossier des captures]     options : --taille=390x844  --age=4  --epreuve=1 (à 5)  --sans-epreuves  --sans-parcours
+//   node jeu-dessin/outils/jouer.js [dossier des captures]     options : --taille=390x844  --age=4  --epreuve=1 (à 5)  --sans-epreuves  --sans-parcours  --trois
 // Tout d'un coup, c'est long : lancer les tailles, les âges et les épreuves en parallèle (voir outils/tout.sh).
 // POLICES=dossier : sert Baloo 2 depuis ce dossier (b.css et ses fichiers) pour des captures fidèles sans réseau.
 'use strict';
@@ -82,13 +82,25 @@ async function porte(p, a) {
 }
 function paquets(p, a) { return p.evaluate(function (a) { return (JSON.parse(localStorage.getItem('cartes-album-' + a) || '{}').paquets) || 0; }, Math.min(a, 7)); }
 
+// un même sujet, trois façons : on entre par la première, « Le même, en plus fourni » mène à la troisième, puis on revient à sa série
+async function troisFacons(nav, w, h) {
+  var nom = w + 'x' + h, p = await ouvrir(nav, { w: w, h: h }), sujet, i, l; await porte(p, 7); await pause(200); await inspecter(p, nom + ' carte trois'); await photo(p, 'trois-' + nom + '-carte');
+  verifie(await p.locator('#trois .facon:enabled').count() === 12, nom + ' : les douze dessins sont ouverts');
+  for (sujet = 0; sujet < 4; sujet++) {
+    await touche(p, '#trois li:nth-child(' + (sujet + 1) + ') .facon');
+    for (i = 0; i < 3; i++) { l = (await etat(p)).id; await jouerLecon(p, [4, 7, 9][i], sujet * 3 + i, { rate: i === 1, nom: 'trois-' + nom + '-' + l, photo: 2 + i }); await inspecter(p, nom + ' ' + l); if (i < 2) await touche(p, '#suivante'); }
+    await touche(p, '#versCarte'); await pause(200); verifie(await p.evaluate(function () { return document.body.dataset.serie; }) === '7', nom + ' : retour à la série du joueur');
+  }
+  verifie(await p.locator('.facon.faite').count() === 12, nom + ' : les douze sont faits'); await photo(p, 'trois-' + nom + '-finie'); await fermer(p, nom);
+}
+
 async function parcours(nav, w, h) {
   var cumul = 0, nom = w + 'x' + h, p = await ouvrir(nav, { w: w, h: h }), age, i, ids; console.log('parcours ' + nom); await pause(1400); await photo(p, nom + '-accueil'); await inspecter(p, nom + ' accueil');
   for (age of [4, 7, 9]) {
-    if (AGE && age !== AGE) continue; await porte(p, age); var deja = await paquets(p, age); await pause(150); if (age === 4) await photo(p, nom + '-carte'); await inspecter(p, nom + ' carte'); ids = await p.evaluate(function (a) { return Lecons[a].map(function (l) { return l.id; }); }, age); verifie(await p.locator('.lecon:enabled').count() === ids.length, nom + ' : toutes les leçons sont ouvertes');
+    if (AGE && age !== AGE) continue; await porte(p, age); var deja = await paquets(p, age); await pause(150); if (age === 4) await photo(p, nom + '-carte'); await inspecter(p, nom + ' carte'); ids = await p.evaluate(function (a) { return Lecons[a].filter(function (l) { return !l.trois; }).map(function (l) { return l.id; }); }, age); verifie(await p.locator('.lecon:enabled:not(.facon)').count() === ids.length, nom + ' : toutes les leçons sont ouvertes');
     await touche(p, '.lecon[data-id="' + ids[0] + '"]');
     for (i = 0; i < ids.length; i++) { var t0 = Date.now(); await jouerLecon(p, age, i, { rate: true, nom: nom + '-' + age + '-' + ids[i], photo: 1 + i % 3 }); console.log('  ' + age + ' ans ' + ids[i] + ' ' + (Date.now() - t0) + ' ms'); if (i + 1 < ids.length) await touche(p, '#suivante'); }
-    await touche(p, '#versCarte'); await pause(250); await photo(p, nom + '-carte-finie-' + age); var faits = await p.locator('.lecon.faite').count(); verifie(faits === ids.length, nom + ' : ' + faits + ' leçons réussies à ' + age + ' ans');
+    await touche(p, '#versCarte'); await pause(250); await photo(p, nom + '-carte-finie-' + age); var faits = await p.locator('.lecon.faite:not(.facon)').count(); verifie(faits === ids.length, nom + ' : ' + faits + ' leçons réussies à ' + age + ' ans');
     await touche(p, '#versGalerie'); await pause(250); await photo(p, nom + '-galerie-' + age); await inspecter(p, nom + ' galerie'); verifie(await p.locator('.tableau').count() === (cumul += ids.length), nom + ' : galerie complète à ' + age + ' ans');
     await p.locator('.tableau').nth(2).tap(); await pause(700); await photo(p, nom + '-vue-' + age); await inspecter(p, nom + ' vue'); await touche(p, '#maison');
     var n = await paquets(p, age) - deja; verifie(n === ids.length, nom + ' : ' + n + ' paquets, un par leçon');
@@ -162,6 +174,6 @@ async function epreuves(nav) {
 }
 (async function () {
   if (dossier) fs.mkdirSync(dossier, { recursive: true }); var nav = await chromium.launch(), i;
-  try { if (args.indexOf('--sans-parcours') < 0) for (i = 0; i < TAILLES.length; i++) await parcours(nav, TAILLES[i][0], TAILLES[i][1]); if (args.indexOf('--sans-epreuves') < 0) await epreuves(nav); } catch (e) { souci('arrêt : ' + e.stack); }
+  try { if (args.indexOf('--trois') >= 0) { for (i = 0; i < TAILLES.length; i++) await troisFacons(nav, TAILLES[i][0], TAILLES[i][1]); args.push('--sans-parcours', '--sans-epreuves'); } if (args.indexOf('--sans-parcours') < 0) for (i = 0; i < TAILLES.length; i++) await parcours(nav, TAILLES[i][0], TAILLES[i][1]); if (args.indexOf('--sans-epreuves') < 0) await epreuves(nav); } catch (e) { souci('arrêt : ' + e.stack); }
   await nav.close(); console.log(soucis.length ? soucis.length + ' souci(s)' : 'Tout va bien.'); process.exit(soucis.length ? 1 : 0);
 })();

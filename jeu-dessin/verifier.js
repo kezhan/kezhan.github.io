@@ -10,7 +10,7 @@
 'use strict';
 var fs = require('fs'), path = require('path'), T = require('./moteur.js');
 function lire(f) { return fs.readFileSync(path.join(__dirname, f), 'utf8'); }
-global.window = { Trait: T }; new Function('window', lire('peinture.js'))(window); new Function('window', lire('lecons.js'))(window); new Function('window', lire('grands.js'))(window); new Function('window', lire('voir.js'))(window);
+global.window = { Trait: T }; new Function('window', lire('peinture.js'))(window); new Function('window', lire('lecons.js'))(window); new Function('window', lire('grands.js'))(window); new Function('window', lire('voir.js'))(window); new Function('window', lire('trois.js'))(window);
 var P = window.Peinture, LE = window.Lecons, jeu = lire('jeu.js'), html = lire('index.html');
 var vus = {}, faits = 0, rates = 0; function ok(v, quoi) { faits++; if (!v) { rates++; if (!vus[quoi]) { vus[quoi] = 1; if (Object.keys(vus).length < 50) console.log('  ✗ ' + quoi); } } return v; }
 var graine = 5; function hasard() { graine = (graine * 16807) % 2147483647; return graine / 2147483647; }
@@ -33,7 +33,7 @@ function choisit(trait, cibles, restants, k, age) {
 var ECHELLES = [0.36, 0.7, 1];
 
 [4, 7, 9].forEach(function (age) {
-  ok(LE[age].length === { 4: 15, 7: 13, 9: 10 }[age], age + ' ans : nombre de leçons'); var ids = {};
+  ok(LE[age].length === { 4: 19, 7: 17, 9: 14 }[age], age + ' ans : nombre de leçons'); var ids = {};
   LE[age].forEach(function (l) {
     var ou = age + ' ans, ' + l.id; ok(/^[a-z]+$/.test(l.id) && !ids[l.id], ou + ' : identifiant en double ou mal écrit'); ids[l.id] = 1; phrase(l.titre, ou + ' titre'); phrase(l.nom, ou + ' nom'); phrase(l.intro, ou + ' intro', true); phrase(l.savoir, ou + ' savoir', true); phrase(l.anime, ou + ' anime', true);
     ok(typeof l.decor === 'function' && typeof l.bouge === 'function', ou + ' : décor ou mouvement manquant'); ok(l.etapes.length >= 4 && l.etapes.length <= 9, ou + ' : ' + l.etapes.length + ' étapes');
@@ -103,8 +103,8 @@ function motif(l, et, c, ou, age) {
 
 /* ───── ce qui ne doit pas changer, et la voix ───── */
 ok(/CLE = 'atelier-du-peintre-1', CLED = 'atelier-du-peintre-dessins-', CLEF = 'atelier-du-peintre-feuille'/.test(jeu), 'les clés de sauvegarde ont changé'); ok(/'dessin-' \+ age \+ '-' \+ L\.id/.test(jeu), 'la raison des paquets de cartes a changé');
-ok(LE[4].map(function (l) { return l.id; }).join() === 'ballons,soleil,mer,herisson,poisson,chat,maison,voiture,bonhomme,motifs,manque,glace,gateau,thon,pompier', '4 ans : identifiants changés'); ok(LE[7].map(function (l) { return l.id; }).join() === 'hibou,renard,papillon,devant,humeurs,camion,cube,course,dino,paysage,tram,tracteur,train', '7 ans : identifiants changés');
-ok(LE[9].map(function (l) { return l.id; }).join() === 'angle,tasse,lac,portrait,grimpe,chateau,main,cheval,conserve,cone', 'série difficile : identifiants changés');
+ok(LE[4].map(function (l) { return l.id; }).join() === 'ballons,soleil,mer,herisson,poisson,chat,maison,voiture,bonhomme,motifs,manque,glace,gateau,thon,pompier,marguerite,poussin,chien,dragon', '4 ans : identifiants changés'); ok(LE[7].map(function (l) { return l.id; }).join() === 'hibou,renard,papillon,devant,humeurs,camion,cube,course,dino,paysage,tram,tracteur,train,tulipe,rougegorge,chienassis,dragonfeu', '7 ans : identifiants changés');
+ok(LE[9].map(function (l) { return l.id; }).join() === 'angle,tasse,lac,portrait,grimpe,chateau,main,cheval,conserve,cone,rose,colibri,chiencourse,dragonlong', 'série difficile : identifiants changés');
 (jeu.match(/\$\('[a-zA-Z]+'\)/g) || []).forEach(function (s) { var id = s.slice(3, -2); ok(new RegExp('id="' + id + '"').test(html) || jeu.indexOf("bouton('" + id + "'") >= 0 || jeu.indexOf("o('" + id + "'") >= 0 || jeu.indexOf('id="' + id + '"') >= 0, 'il manque #' + id); });
 // à 4 ans, tout message affiché est dit : on rejoue parole() avec de faux éléments
 (function () {

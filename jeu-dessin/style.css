@@ -57,7 +57,7 @@ svg { display: block; }
 .lecon .ico { position: absolute; right: -8px; top: -12px; width: 44px; height: 44px; } .lecon.prochaine { background: var(--jaune); } .lecon.prochaine .num { background: var(--corail); color: #fff; }
 .lecon:disabled { box-shadow: none; border-color: #8b86a0; color: #5c5673; cursor: default; background: #eef3ef; } .lecon:disabled canvas { opacity: .32; filter: grayscale(1); } .lecon:disabled .ico { right: 50%; margin-right: -24px; top: 26%; width: 48px; height: 48px; }
 
-#carte h2 { font-size: clamp(23px, 2.8vw, 30px); font-weight: 800; margin: 26px 0 20px; } #carte #titreVoir { margin-top: 6px; } .lecon img { display: block; width: 100%; height: auto; border-radius: 11px; background: linear-gradient(#eef7fb, #fff6df); }
+#carte h2 { font-size: clamp(23px, 2.8vw, 30px); font-weight: 800; margin: 26px 0 20px; } #carte #titreTrois { margin-top: 6px; } .lecon img { display: block; width: 100%; height: auto; border-radius: 11px; background: linear-gradient(#eef7fb, #fff6df); }
 
 /* la galerie : des cadres au mur */
 .tableau { background: #f0c56a; border-radius: 8px; padding: 12px 12px 6px; } .tableau canvas { border: 3px solid var(--encre); border-radius: 2px; } .tableau:nth-child(3n+2) { background: #c98f5f; }
@@ -130,3 +130,10 @@ body[data-age="4"] #consigne { font-size: clamp(20px, 2.1vw, 24px); }
   #atelier[data-mode="fin"] .paroles, #atelier[data-mode="vue"] .paroles { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* un même sujet, trois façons */
+#trois { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr)); gap: 16px 20px; }
+#trois li { padding: 8px 14px 16px; border-radius: 24px; background: rgba(255, 255, 255, .6); min-width: 0; } #trois h3 { margin: 0 0 8px 4px; font-size: 21px; font-weight: 800; }
+.facons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .facon { padding: 5px 5px 2px; border-width: 3px; border-radius: 16px; } .facon canvas { border-radius: 9px; }
+.lecon .points { font-size: 15px; letter-spacing: 3px; padding: 4px 0 2px; color: var(--corail); } .points i { color: #d9d3e2; font-style: normal; } .facon .ico { width: 34px; height: 34px; right: 2px; top: 2px; }
+@media (max-width: 480px) { #trois li { padding: 6px 10px 12px; } .facons { gap: 8px; } }

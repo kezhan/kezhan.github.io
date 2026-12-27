@@ -96,3 +96,4 @@ Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
 - 27/12/2026 — Le jeu des ponts sur téléphone debout : chantier grand et centré, rivière profonde. Voir D7.
 - 27/12/2026 — Le corps humain et les planètes sur téléphone debout : 60 missions réarrangées. Voir D7.
 - 27/12/2026 — Téléphone debout, suite : écrans suivants regardés dans chaque jeu, sept jeux agrandis. Voir D7.
+- 27/12/2026 — H10. Apprendre à dessiner, du plus simple au plus compliqué. Une fleur, un oiseau, un chien, un dragon, chacun de trois façons (`jeu-dessin/trois.js`), tous ouverts, trait après trait ; de l’une on passe à la suivante. Robot : `node jeu-dessin/outils/jouer.js --trois`.

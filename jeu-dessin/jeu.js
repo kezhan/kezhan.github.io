@@ -21,8 +21,8 @@
   var JR = window.Joueurs;
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (e) { return null; } }
   function cran() { return joueur() ? JR.difficulte() : 0; }
-  function faites(a) { return LE[a].filter(function (l) { return !l.voir && mem.faits[a][l.id]; }).length; }
-  function finie(a) { return faites(a) === LE[a].filter(function (l) { return !l.voir; }).length; }      // les objets de voir.js, venus après, ne ferment rien
+  function faites(a) { return LE[a].filter(function (l) { return !l.voir && !l.trois && mem.faits[a][l.id]; }).length; }
+  function finie(a) { return faites(a) === LE[a].filter(function (l) { return !l.voir && !l.trois; }).length; }      // les leçons de voir.js et de trois.js, venues après, ne ferment rien
   function serieDe(p) { return p === 7 && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && faites(9)) ? 9 : p; }
   // un dessin rangé : { i, l: leçon ou 'libre', d: date, c: couleurs, p: [[étape, rang, [traits]]] } ou { …, f: papier, s: [[outil, couleur, taille, trait]] }
   function deplie(r, age) {
@@ -95,10 +95,29 @@
   function fondLibre(x, k, papier) { x.setTransform(k, 0, 0, k, 0, 0); x.fillStyle = papier === 'ardoise' ? '#2f3f4a' : '#fffdf7'; x.fillRect(0, 0, 1000, 800); }
   function encreLibre(k, traits) { var o = document.createElement('canvas'); o.width = Math.round(1000 * k); o.height = Math.round(800 * k); var y = o.getContext('2d'); y.setTransform(k, 0, 0, k, 0, 0); traits.forEach(function (s) { T.traitEntier(y, s); }); return o; }
 
+  // un même sujet en trois façons (trois.js) : les douze dessins sont toujours là, quelle que soit la série ; après, on revient à la sienne
+  var SUJETS = { fleur: 'Une fleur', oiseau: 'Un oiseau', chien: 'Un chien', dragon: 'Un dragon' }, retour = 0;
+  function serie(a) { age = a; document.body.dataset.age = a === 9 ? 7 : a; document.body.dataset.serie = a; }
+  function facons(sujet) { return [4, 7, 9].map(function (a) { return LE[a].filter(function (l) { return l.trois === sujet; })[0]; }); }
+  function ouvrirFacon(l) { retour = retour || age; serie(l.age); ouvrirLecon(l); }
+  function poserTrois() {
+    $('trois').textContent = '';
+    Object.keys(SUJETS).forEach(function (q) {
+      var li = document.createElement('li'), h = document.createElement('h3'), d = document.createElement('div'); h.textContent = SUJETS[q]; d.className = 'facons'; li.appendChild(h); li.appendChild(d);
+      facons(q).forEach(function (l, i) {
+        var fait = !!mem.faits[l.age][l.id], b = document.createElement('button'), c = document.createElement('canvas'), r = fait && dessins(l.age).filter(function (x) { return x.l === l.id; }).pop(), m = r && deplie(r, l.age);
+        b.type = 'button'; b.className = 'lecon facon' + (fait ? ' faite' : ''); b.dataset.id = l.id; b.setAttribute('aria-label', SUJETS[q] + ', ' + ['facile', 'moyen', 'difficile'][i] + ' : ' + l.titre + (fait ? ', réussi' : ''));
+        vignette(c, m ? m.J : P.modele(l), { fini: true, choix: m && m.choix }); b.innerHTML = (fait ? D.ICO.etoile : '') + '<span class="points" aria-hidden="true">' + '●'.repeat(i + 1) + '<i>' + '●'.repeat(2 - i) + '</i></span>'; b.insertBefore(c, b.lastChild);
+        b.onclick = function () { son.clic(); ouvrirFacon(l); }; d.appendChild(b);
+      });
+      $('trois').appendChild(li);
+    });
+  }
+
   function carte(a) {
-    age = a; document.body.dataset.age = a === 9 ? 7 : a; document.body.dataset.serie = a; montrer('carte');
+    a = retour || a; retour = 0; serie(a); montrer('carte'); poserTrois();
     $('plusFacile').hidden = a === 4; $('plusDifficile').hidden = a === 9;
-    var liste = LE[a], faits = liste.filter(function (l) { return mem.faits[a][l.id]; }).length, miens = {}, proch = -1;
+    var liste = LE[a].filter(function (l) { return !l.trois; }), faits = liste.filter(function (l) { return mem.faits[a][l.id]; }).length, miens = {}, proch = -1;
     dessins(a).forEach(function (r) { if (r.l !== 'libre') miens[r.l] = r; });
     $('compte').innerHTML = D.ICO.etoile + '<span>' + faits + ' / ' + liste.length + '</span>'; $('compte').setAttribute('aria-label', faits + ' leçons réussies sur ' + liste.length);
     aDire = faits === liste.length ? 'Toutes les leçons sont réussies ! Refais celle que tu veux, ou invente sur la feuille libre.' : a === 4 ? 'Choisis un dessin !' : a === 9 ? 'Construis d’abord, dessine ensuite : les secrets des grands dessinateurs.' : 'Chaque leçon t’apprend un secret de dessinateur.'; $('carteTexte').textContent = typo(aDire);
@@ -347,10 +366,10 @@
     var r = { i: S.id, l: L.id, d: Date.now(), c: S.choix, p: S.J.pieces.map(function (p) { return [p.e, p.j, p.s.map(function (s) { return T.range(s); })]; }) }, plein = accroche(age, r);
     try { if (premier && window.Paquet) adresse = window.Paquet.donner(age === 4 ? '4' : '7', 'dessin-' + age + '-' + L.id) || ''; } catch (e) { adresse = ''; }
     V = { lecon: L, J: S.J, choix: S.choix, titre: L.titre }; atelier('fin'); net(cV); net(cG);
-    var i = LE[age].indexOf(L), suiv = LE[age][i + 1];
+    var file = L.trois ? facons(L.trois) : LE[age].filter(function (l) { return !l.trois; }), suiv = file[file.indexOf(L) + 1];
     parole(L.anime, '', '', false); aDire = L.anime + ' ' + L.savoir; if (age === 4) dire(aDire);
-    bas('<div class="savoir"><b>À retenir</b>' + html(L.savoir) + '</div><div class="rang">' + (suiv ? bouton('suivante', '', 'Leçon suivante', 'vif') : bouton('versCarte', '', 'Toutes les leçons', 'vif')) + (adresse ? '<a class="gros" id="paquet" href="' + adresse.replace(/"/g, '&quot;') + '">Ouvrir mon paquet de cartes</a>' : '') + bouton('anime', 'rejouer', 'Animer', 'clair petit') + bouton('enregistre', 'enregistrer', 'Enregistrer', 'clair petit') + bouton('galer', 'garder', 'Ma galerie', 'clair petit') + '</div>');
-    clic('suivante', function () { son.clic(); ouvrirLecon(suiv); }); clic('versCarte', function () { son.clic(); carte(age); }); clic('anime', lancerVie); clic('enregistre', enregistrer); clic('galer', function () { son.clic(); galerie(); });
+    bas('<div class="savoir"><b>À retenir</b>' + html(L.savoir) + '</div><div class="rang">' + (suiv ? bouton('suivante', '', L.trois ? 'Le même, en plus fourni' : 'Leçon suivante', 'vif') : bouton('versCarte', '', 'Toutes les leçons', 'vif')) + (adresse ? '<a class="gros" id="paquet" href="' + adresse.replace(/"/g, '&quot;') + '">Ouvrir mon paquet de cartes</a>' : '') + bouton('anime', 'rejouer', 'Animer', 'clair petit') + bouton('enregistre', 'enregistrer', 'Enregistrer', 'clair petit') + bouton('galer', 'garder', 'Ma galerie', 'clair petit') + '</div>');
+    clic('suivante', function () { son.clic(); (suiv.trois ? ouvrirFacon : ouvrirLecon)(suiv); }); clic('versCarte', function () { son.clic(); carte(age); }); clic('anime', lancerVie); clic('enregistre', enregistrer); clic('galer', function () { son.clic(); galerie(); });
     son.fanfare(); confettis(); if (plein) mot(plein, 7000); tailler(); if (CALME.matches) imageVue(); else lancerVie();
   }
 

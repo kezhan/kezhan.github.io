@@ -2,11 +2,11 @@
 // tracée au doigt, avec deux erreurs voulues. Les huit leçons en entier, à toutes les tailles : outils/jouer.js --age=9.
 'use strict';
 var T = require('../moteur.js');
-var vu = function (J) { return J.eval(function () { return { serie: document.body.dataset.serie, facile: !document.querySelector('#plusFacile').hidden, difficile: !document.querySelector('#plusDifficile').hidden, n: document.querySelectorAll('.lecon').length }; }); };
+var vu = function (J) { return J.eval(function () { return { serie: document.body.dataset.serie, facile: !document.querySelector('#plusFacile').hidden, difficile: !document.querySelector('#plusDifficile').hidden, n: document.querySelectorAll('.lecon:not(.facon)').length }; }); };
 var avis = function (J) { return J.eval(function () { return (Joueurs.crans(Joueurs.actif().id).g['jeu-dessin'] || [0, 0])[1]; }); };
 var etat = function (J) { return J.eval(function () { var A = __atelier, S = A.S(), f = document.getElementById('vif').getBoundingClientRect(), et = S && S.lecon.etapes[S.e], q = et && (et.q || 'trace'), d = S && S.phase === 'dessin'; return { mode: A.mode(), phase: S && S.phase, e: S && S.e, q: q, essais: S && S.essais, ratees: S && S.ratees, f: [f.left, f.top, f.width / 1000], c: d && (q === 'touche' ? [et.bon(S.J)] : q === 'ombre' ? et.hachures(S.J) : A.restantes().map(function (x) { return x.c.p || [x.c.pt]; })) }; }); };
 module.exports = {
-  pret: function () { return !!window.__atelier && Lecons[9].length === 10 && !!document.documentElement.getAttribute('data-palier'); },
+  pret: function () { return !!window.__atelier && Lecons[9].length === 14 && !!document.documentElement.getAttribute('data-palier'); },
   partie: async function (J, age) {
     var porte = await J.eval(function () { return document.documentElement.getAttribute('data-palier'); }), voulu = age < 6 ? '4' : age < 9 ? '7' : '9', tape = async function (s) { await J.page.locator(s).first().scrollIntoViewIfNeeded(); var b = await J.page.locator(s).first().boundingBox(); await J.page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); };
     await J.pause(900); await J.controle('accueil'); await J.clic('.age[data-age="' + porte + '"]'); await J.pause(700); await J.controle('atelier');
