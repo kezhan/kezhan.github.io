@@ -1,7 +1,8 @@
 /* Académia : les grands bâtiments, quand le village est vu en 3D (ticket D6). La porte d'une maison ouvre alors sur un
    grand lieu en volume, à traverser jusqu'au trésor, au lieu d'une seule pièce plate :
      au Dojo, le hall, le bassin et son pont, la salle haute et ses leviers, le trésor ; à Albion, le quai, le bateau, l'île et son phare ;
-     à Germania, la gare et ses trains, la maison-horloge et ses engrenages, la tour.
+     à Germania, la gare et ses trains, la maison-horloge et ses engrenages, la tour ;
+     au Duché, le pont-levis, la cour, la salle des fêtes, les souterrains, la terrasse du donjon.
    C'est la même scène que le village (js/jeu/monde.js) et la même grille de cases : on y marche pareil. En plus, chaque case
    a une hauteur (hauteurCase) et des passages sont fermés : la porte, le pont, l'escalier, la grille. Un passage s'ouvre
    quand l'enfant répond juste aux questions de la maison, à son niveau (js/maison_chose.js, questionChose).
@@ -76,7 +77,27 @@ const GRANDS = {
         {id: "escalier", nom: "les marches", x: 20, y: 9, w: 4, h: 3, devant: [21, 12], besoin: 2, ferme: true, doigt: 0, dit: "Les marches sont rentrées dans l'horloge. Chaque bonne réponse les fait sortir !", encore: "Les marches sortent ! Encore une réponse.", fait: "Tu peux monter à la tour !"},
         {...LEVIER, id: "levier_g", nom: "le poids bleu", x: 15, y: 6, devant: [16, 6], doigt: 1, dit: "Ce poids remonte une horloge. Réponds juste, et il descend !", fait: "Clic, clic, clic ! Une aiguille se lève."}, {...LEVIER, id: "levier_d", nom: "le poids de cuivre", x: 28, y: 6, devant: [27, 6], doigt: 1, dit: "Ce poids remonte une horloge. Réponds juste, et il descend !", fait: "Clic, clic, clic ! Une aiguille se lève."},
         {id: "grille", nom: "les deux aiguilles", x: 21, y: 5, w: 2, h: 1, devant: [21, 6], ferme: true, doigt: .6, apres: ["levier_g", "levier_d"], dit: "", fait: "Les deux aiguilles montrent midi : le chemin est libre !"},
-        {...TRESOR, fait: "Le trésor est à toi, et les danseurs de l'horloge se mettent à tourner !"}, {id: "gong", nom: "le carillon", x: 26, y: 2, w: 2, h: 1, devant: [26, 3], gong: true, doigt: 1.2, dit: "Ding, dang, dong ! Toute la montagne l'entend."}]}}
+        {...TRESOR, fait: "Le trésor est à toi, et les danseurs de l'horloge se mettent à tourner !"}, {id: "gong", nom: "le carillon", x: 26, y: 2, w: 2, h: 1, devant: [26, 3], gong: true, doigt: 1.2, dit: "Ding, dang, dong ! Toute la montagne l'entend."}]}},
+  duche: {
+    prix: {un: "une autre bannière", est: k => `la bannière ${k} accrochée au donjon`}, notions: {
+      pont: ["lb_nombres", "lb_jours"], porte: ["lb_salutations", "lb_famille"], coffre_g: ["lb_nourriture"], coffre_d: ["lb_animaux"], lanternes: ["lb_couleurs", "lb_nombres"], escalier: ["lb_ecole", "lb_jours"],
+      levier_g: ["lb_animaux", "lb_couleurs"], levier_d: ["lb_nourriture", "lb_salutations"]},
+    arrivee: ["Touche le pont du château ! Il descend quand tu réponds.", "Le pont-levis, la herse, les lanternes des souterrains, le grand bouclier : tout bouge quand tu réponds juste ! Le trésor est tout en haut, devant le donjon."],
+    plan: {
+      taille: [44, 50], sols: [[8, 36, 24, 50, 0], [14, 30, 20, 24, 0], [14, 20, 17, 20, 0], [24, 30, 17, 20, 0], [14, 30, 12, 17, -1.6], [14, 20, 9, 12, 1.6], [24, 30, 9, 12, 1.6], [14, 30, 0, 9, 1.6]],
+      pentes: [{x0: 20, x1: 24, y0: 17, y1: 20, h0: 0, h1: -1.6}, {x0: 20, x1: 24, y0: 9, y1: 12, h0: -1.6, h1: 1.6}],
+      libres: [[9, 34, 25, 35], [21, 22, 36, 36], [20, 23, 42, 48], [9, 19, 42, 42], [24, 34, 42, 42], [9, 19, 44, 44], [24, 34, 44, 44], [9, 19, 46, 46], [24, 34, 46, 46], [9, 34, 48, 48], [14, 29, 20, 23], [20, 23, 17, 19], [14, 18, 18, 19], [25, 29, 18, 19], [17, 26, 16, 16], [17, 26, 12, 12], [14, 18, 9, 10], [25, 29, 9, 10], [14, 29, 6, 8], [14, 29, 1, 4]],
+      pris: [[17, 35], [18, 35], [19, 35], [24, 35], [25, 35], [26, 35], [10, 26], [10, 25], [10, 30], [10, 29], [33, 26], [33, 25], [10, 33], [33, 33], [30, 25], [31, 25], [32, 25], [30, 26], [31, 26], [32, 26], ...[30, 31, 32].flatMap(x => [29, 30].map(y => [x, y])), [13, 25], [30, 25], [16, 20], [17, 20], [26, 20], [27, 20], [15, 21], [16, 21], [17, 21], [18, 21], [25, 21], [26, 21], [27, 21], [28, 21], [17, 12], [26, 12], [17, 16], ...[17, 18, 19, 25, 26].map(x => [x, 1]), [14, 1]],
+      choses: [[15, 25], [18, 25], [15, 28], [27, 28]], habitant: [24, 27],
+      passages: [
+        {id: "pont", nom: "le pont-levis", x: 21, y: 37, w: 2, h: 5, devant: [21, 42], besoin: 2, ferme: true, astre: 1.6, doigt: 0, dit: "Le pont-levis est levé. Chaque bonne réponse le fait descendre !", encore: "Le pont descend ! Encore une réponse.", fait: "Boum ! Le pont est baissé : entre dans le château !"},
+        {id: "porte", nom: "la herse", x: 21, y: 24, w: 2, h: 1, devant: [21, 25], besoin: 1, ferme: true, astre: 3.1, doigt: 1.2, dit: "La herse ferme la salle des fêtes. Réponds juste, et elle se lève !", fait: "La herse se lève !"},
+        {...COFFRE, id: "coffre_g", x: 15, y: 18, devant: [16, 18]}, {...COFFRE, id: "coffre_d", x: 28, y: 18, devant: [27, 18]},
+        {id: "lanternes", nom: "les lanternes", x: 21, y: 13, w: 2, h: 3, devant: [21, 16], besoin: 2, ferme: true, astre: 2.6, doigt: .6, dit: "Qu'il fait noir dans les souterrains ! Chaque bonne réponse allume des lanternes.", encore: "On voit déjà mieux ! Encore une réponse.", fait: "Toutes les lanternes sont allumées : avance !"},
+        {id: "escalier", nom: "les blocs de pierre", x: 20, y: 9, w: 4, h: 3, devant: [21, 12], besoin: 2, ferme: true, astre: 2.6, doigt: 0, dit: "Des blocs dorment dans les murs. Chaque bonne réponse les fait glisser !", encore: "Les blocs glissent ! Encore une réponse.", fait: "L'escalier est prêt : remonte à la lumière !"},
+        {...LEVIER, id: "levier_g", nom: "le treuil bleu", x: 15, y: 6, devant: [16, 6], doigt: .9, dit: "Ce treuil tire la moitié du grand bouclier. Réponds juste !", fait: "Crac ! Une moitié du bouclier s'ouvre."}, {...LEVIER, id: "levier_d", nom: "le treuil rouge", x: 28, y: 6, devant: [27, 6], doigt: .9, dit: "Ce treuil tire la moitié du grand bouclier. Réponds juste !", fait: "Crac ! Une moitié du bouclier s'ouvre."},
+        {id: "grille", nom: "le grand bouclier", x: 21, y: 5, w: 2, h: 1, devant: [21, 6], ferme: true, doigt: .8, apres: ["levier_g", "levier_d"], dit: "", fait: "Le lion te laisse passer !"},
+        {...TRESOR, fait: "Le trésor est à toi ! Regarde le feu d'artifice !"}, {id: "gong", nom: "les trompettes", x: 27, y: 2, w: 2, h: 1, devant: [27, 3], gong: true, doigt: 1.2, dit: "Ta-ta-ta-taa ! Les trompettes du château !"}]}}
 };
 const CEINTURES = [["blanche", "#F7F3EA"], ["jaune", "#F7CE46"], ["orange", "#F08A3C"], ["verte", "#4CB46A"], ["bleue", "#3F7FE0"], ["marron", "#7A4A2C"], ["noire", "#2B2733"]];
 const regionCourante = () => maisonDuLieu(lieuDe(P()));
