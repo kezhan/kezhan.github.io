@@ -28,7 +28,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Grands schémas : algèbre, physique, chimie, vivant, littérature, philosophie, histoire, musique | Commencé : [K8](FAIT.md) à [K17](K17.md) ; faits : la page d’entrée, le vivant ([K12](FAIT.md)) |
 | Œuvres importantes, littérature, musique, art | À faire : [H2](H2.md) à [H9](H9.md) |
 | D'autres instruments, la physique du son, l'oreille absolue, les voix | La physique du son faite (`jeu-son`, et « D’où viennent les notes ? ») ; le reste : [K17](K17.md) |
-| Culture du karaté et des autres sports ; cristaux ; robots en briques | Histoire du karaté, huit autres sports et cristaux faits le 27/12 : [A6](FAIT.md), [A4](FAIT.md). Reste : [A5](A5.md) |
+| Culture du karaté et des autres sports ; cristaux ; robots en briques | Histoire du karaté, huit autres sports et cristaux faits le 27/12 : [A6](FAIT.md), [A4](FAIT.md). Reste : [A5](FAIT.md) |
 | Vidéos éducatives ; petits films à la manière de 3Blue1Brown | À faire : [X3](X3.md), [D1](D1.md) |
 | Le graphisme change avec le niveau | À faire : [K3](K3.md) |
 | Quel jeu acheter, les jouets que l'on a | À faire : [V2](V2.md), [V3](V3.md) |

@@ -20,7 +20,7 @@ var PROCHES = [
   [['jeu-calendrier', 'jeu-horloge', 'jeu-meteo'], 'garder', 'Les jours et les saisons, l’heure, le temps qu’il fait.'],
   [['jeu-matiere', 'jeu-cristaux', 'jeu-flocons'], 'relier', 'Fondre, geler et mélanger ; puis voir les particules se ranger en cristal ; et découper un flocon à six branches.'],
   [['jeu-sports', 'jeu-karate', 'jeu-olympiades'], 'relier', 'La physique et l’histoire de huit sports ; les vrais gestes du karaté, pas à pas ; courir, sauter et lancer avec des mesures. Le tour du monde renvoie aux deux autres.'],
-  [['jeu-robot', 'jeu-tournee-traineau', 'jeu-codes'], 'garder', 'Programmer, programmer à Noël, les messages secrets.']
+  [['jeu-robot', 'jeu-atelier-robot', 'jeu-tournee-traineau', 'jeu-codes'], 'garder', 'Programmer case par case ; monter un robot à deux moteurs, avec de vraies roues, des capteurs et le texte Python ; programmer à Noël ; les messages secrets.']
 ];
 // Les jeux anciens à reprendre, du plus faible au plus fort : jugés sur l'image, les gestes et ce qui manque.
 var REPRENDRE = [];

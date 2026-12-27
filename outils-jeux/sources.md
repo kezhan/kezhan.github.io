@@ -1273,3 +1273,22 @@ Aucune page n’a été ouverte en entier : tout vient d’extraits de recherche
 - **Inventé, et dit dans le jeu** : les tailles de la classe, les pointures, les longueurs de lancer. Ce ne sont pas des mesures d’enfants.
 - Sans source trouvée : la pointure et la lecture (raisonnement : l’âge fait grandir les deux).
 - « La courbe trop souple devine moins bien » n’est pas toujours vrai : environ 87 fois sur 100 avec les données simulées du vérificateur.
+
+## L’atelier du robot (`jeu-atelier-robot`)
+Ticket A5, 27 décembre 2026. Aucune page n’a été ouverte : tout a été lu **par extraits de recherche**. La physique est en plus refaite à la main dans `verifier.js`.
+
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| Le robot avance de la moyenne des deux roues et tourne de leur différence divisée par l’écartement ; rayon du virage = écart ÷ 2 × (somme ÷ différence) | confirmé ; c’est la règle de `sim.js` | [Columbia, cinématique du robot à deux roues](https://www.cs.columbia.edu/~allen/F17/NOTES/icckinematics.pdf) ; [ros2_controllers](https://control.ros.org/humble/doc/ros2_controllers/doc/mobile_robot_kinematics.html) ; [Wikipedia](https://www.wikipedia.org/wiki/Differential_wheeled_robot) | extrait |
+| La distance d’un tour est pi × la largeur de la roue | définition du périmètre du cercle ; la demande disait « diamètre × tours », il manquait pi | | calcul |
+| Avec un seul capteur, on suit le bord de la ligne, pas la ligne ; un réglage proportionnel zigzague moins | confirmé | [Introduction to Robotics, tout ou rien](https://introduction-to-robotics.readthedocs.io/en/latest/course/line_following/onoffcontrol.html) ; [WPI](https://wp.wpi.edu/xrp/?p=70) | extrait |
+| Le sonar chronomètre l’écho d’un son trop aigu pour nous, comme une chauve-souris | confirmé ; le jeu dit « beaucoup de capteurs », car certains mesurent avec de la lumière | [DigiKey](https://www.digikey.com/en/articles/understanding-ultrasonic-sensors) ; [Microchip](https://onlinedocs.microchip.com/oxy/GUID-E651A580-E279-442E-8422-F2585B2FA277-en-US-3/GUID-D1637DB9-FD2C-47B4-BAE7-CA3DAC48082B.html) | extrait |
+| La main gauche sur le mur mène à la sortie si les murs se tiennent tous ; autour d’une île, on peut tourner sans fin | confirmé | [Maze-solving algorithm, Wikipedia](https://en.wikipedia.org/wiki/Maze-solving_algorithm) | extrait |
+| Vers 1949, à Bristol, William Grey Walter et ses deux tortues, Elmer et Elsie, dont la carapace sentait les chocs | confirmé ; construites en 1948-1949 | [Université de Bristol](https://www.bristol.ac.uk/news/2008/212017945378.html) ; [IEEE Spectrum](https://spectrum.ieee.org/meet-roombas-ancestor-cybernetic-tortoise) | extrait |
+| Seymour Papert et ses collègues : une tortue robot programmée par des enfants, vers 1969 | confirmé pour la première tortue ; Logo date de 1966-1967, avec Feurzeig, Bobrow et Solomon | [Logo Foundation, MIT](https://el.media.mit.edu/logo-foundation/what_is_logo/history.html) ; [MIT News](https://news.mit.edu/2016/seymour-papert-pioneer-of-constructionist-learning-dies-0801) | extrait |
+| 1947 : un papillon de nuit coincé dans un grand ordinateur, collé dans le cahier par l’équipe | confirmé (Harvard Mark II, 9 septembre) ; le jeu dit « l’équipe », car le cahier n’était sans doute pas celui de Grace Hopper | [Smithsonian](https://www.si.edu/object/log-book-computer-bug:nmah_334663) ; [Computer History Museum](https://www.computerhistory.org/tdih/september/9/) | extrait |
+| Les mots de Python : for, while, if, else, le décalage | syntaxe relue par python3 dans `verifier.js` | [Lancaster University](https://lancaster.ac.uk/staff/drummonn/PHYS281/demo-flow-control) | extrait, et essai |
+
+- `avance`, `droite`, `moteurs`, `couleur`… sont nos mots, pas ceux d’une boîte du commerce : la page et les fiches le disent.
+- Le robot du jeu n’a pas d’élan et ses roues ne glissent pas : c’est simplifié. Les défis et les fiches préviennent qu’un vrai robot roule encore un peu, et que deux moteurs ne sont jamais tout à fait pareils.
+- Aucun nom, logo ni modèle de marque. Dessins faits pour le jeu.

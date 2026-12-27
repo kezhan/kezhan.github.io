@@ -147,7 +147,7 @@ function outilsPage() {
 async function controler(nav, base, jeu) {
   var graves = {}, doutes = {}, src = '';
   function note(ou, liste, quoi) { (liste[quoi] = liste[quoi] || []).indexOf(ou) < 0 && liste[quoi].push(ou); }
-  fs.readdirSync(path.join(RACINE, jeu)).forEach(function (f) { if (/\.(js|html)$/.test(f) && f !== 'verifier.js') src += fs.readFileSync(path.join(RACINE, jeu, f), 'utf8'); });
+  if (/\.html$/.test(jeu)) src = source(jeu); else fs.readdirSync(path.join(RACINE, jeu)).forEach(function (f) { if (/\.(js|html)$/.test(f) && f !== 'verifier.js') src += fs.readFileSync(path.join(RACINE, jeu, f), 'utf8'); });
   var sonore = /AudioContext|speechSynthesis|new Audio\b/.test(src), en3d = /WebGLRenderer|three(\.|-)/.test(src);
 
   async function ouvrir(ou, w, h, avant, arg, calme) {

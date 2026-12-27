@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 100 jeux sur 11 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 101 jeux sur 11 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -111,6 +111,7 @@
 - `jeu-artistes` (Musique et arts) Peindre à la manière des artistes.
 - `jeu-studio` (Musique et arts) Fabriquer un dessin animé image par image.
 - `jeu-robot` (Techniques et numérique) Donner des ordres précis, corriger ses erreurs.
+- `jeu-atelier-robot` (Techniques et numérique) Prévoir un trajet, programmer un robot en blocs et en Python, trouver l’erreur.
 - `jeu-circuits` (Techniques et numérique) Allumer une ampoule : une boucle fermée.
 - `jeu-engrenages` (Techniques et numérique) Transmettre un mouvement, soulever avec moins d’effort.
 - `jeu-ponts` (Formes et espace) Construire, équilibrer, découvrir pourquoi un triangle est solide.
@@ -150,7 +151,7 @@
 - **garder** `jeu-calendrier`, `jeu-horloge`, `jeu-meteo` : Les jours et les saisons, l’heure, le temps qu’il fait.
 - **relier** `jeu-matiere`, `jeu-cristaux`, `jeu-flocons` : Fondre, geler et mélanger ; puis voir les particules se ranger en cristal ; et découper un flocon à six branches.
 - **relier** `jeu-sports`, `jeu-karate`, `jeu-olympiades` : La physique et l’histoire de huit sports ; les vrais gestes du karaté, pas à pas ; courir, sauter et lancer avec des mesures. Le tour du monde renvoie aux deux autres.
-- **garder** `jeu-robot`, `jeu-tournee-traineau`, `jeu-codes` : Programmer, programmer à Noël, les messages secrets.
+- **garder** `jeu-robot`, `jeu-atelier-robot`, `jeu-tournee-traineau`, `jeu-codes` : Programmer case par case ; monter un robot à deux moteurs, avec de vraies roues, des capteurs et le texte Python ; programmer à Noël ; les messages secrets.
 
 ## L’Île aux Mots
 
