@@ -128,7 +128,8 @@ class Monde extends Phaser.Scene {
     const wx = ptr.worldX, wy = ptr.worldY;
     // in a room the companion often sits on the doormat: the way out goes before the cuddle
     const sortie = (!!this.interieur || !!this.quartier) && this.carte.portes.some(p => p.region === "sortie" && p.x === Math.floor(wx / CASE) && p.y === Math.floor(wy / CASE));
-    if (!sortie && this.vie.toucherCompagnon(wx, wy)) return note("compagnon");
+    // a weight or its slab too, when he sits in front of it (js/jeu/epreuve_poids.js)
+    if (!sortie && !(this.carte.grand && epreuveSous(this.interieur, Math.floor(wx / CASE), Math.floor(wy / CASE))) && this.vie.toucherCompagnon(wx, wy)) return note("compagnon");
     const vises = [this.jardin.vise, this.place.vise, this.marchand.vise, this.passage.vise, this.chantiers.vise];   // where the walk going on was headed
     this.jardin.vise = false; this.place.vise = null;
     if (this.maison.touche(wx, wy)) return note("chose");   // a thing of a house's room (js/jeu/interieur_maison.js)
@@ -254,6 +255,7 @@ class Monde extends Phaser.Scene {
   }
   marquer(x, y){ effetHD(this, "toucher", x * CASE + 8, y * CASE + 8, CASE, profondeur(y, 9)); }   // every touch gets an answer
   pas(){
+    if (this.carte.grand && attendreMonte(this, this.chemin[0])) return;      // the lift comes to his height first (js/jeu/epreuve_poids.js)
     const suiv = this.chemin.shift();
     if (!suiv) { this.enMarche = false; this.arreter(); this.arrive(); return; }
     const pasMs = this.enBiais() ? PAS_MS_3D : PAS_MS, [x, y] = suiv, dx = x - this.case.x, dy = y - this.case.y;
