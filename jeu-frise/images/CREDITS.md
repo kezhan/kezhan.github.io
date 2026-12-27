@@ -17,3 +17,8 @@ Toutes viennent de Wikimedia Commons. La licence a été lue le 27 décembre 202
 | gutenberg | Une Bible de Gutenberg, à New York | NYC Wanderer (Kevin Eng) | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Gutenberg_Bible%2C_Lenox_Copy%2C_New_York_Public_Library%2C_2009._Pic_01.jpg) |
 | america | Un morceau de la carte de 1507 | Martin Waldseemüller | domaine public | [Commons](https://commons.wikimedia.org/wiki/File:Waldseemuller_map_closeup_with_America.jpg) |
 | droits1789 | La Déclaration, peinte en 1789 | Jean-Jacques-François Le Barbier | domaine public | [Commons](https://commons.wikimedia.org/wiki/File:Le_Barbier_Dichiarazione_dei_diritti_dell%27uomo.jpg) |
+| equiano | Olaudah Equiano, 1789 | Daniel Orme | domaine public | [Commons](https://commons.wikimedia.org/wiki/File:Olaudah_Equiano%2C_frontpiece_from_The_Interesting_Narrative_of_the_Life_of_Olaudah_Equiano.png) |
+| rocket | La Fusée de Stephenson | William M. Connolley | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Stephenson%27s_Rocket.jpg) |
+| treve | Noël 1914, en Belgique | Harold Burge Robson | domaine public | [Commons](https://commons.wikimedia.org/wiki/File:Christmas_Truce_1914_IWM_Q_50719.jpg) |
+| sel | La marche du sel, 1930 | photographe inconnu | domaine public | [Commons](https://commons.wikimedia.org/wiki/File:Marche_sel.jpg) |
+| declaration | Eleanor Roosevelt et la Déclaration | FDR Presidential Library & Museum | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [Commons](https://commons.wikimedia.org/wiki/File:Eleanor_Roosevelt_UDHR.jpg) |
