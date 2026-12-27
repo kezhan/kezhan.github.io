@@ -21,11 +21,11 @@
 
   /* ---------- l'accueil ---------- */
   function accueil() {
-    quitter(); var fait = Object.keys(memo.faits).length, suite = X.liste.filter(function (x) { return !memo.faits[x.id]; })[0] || X.liste[0]; document.body.className = 'e-accueil'; document.body.dataset.ecran = 'accueil'; $('#labo').hidden = true; $('#accueil').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = 'Le labo des sons'; $('#points').innerHTML = '';
+    quitter(); var fait = Object.keys(memo.faits).length, suite = X.liste.filter(function (x) { return !memo.faits[x.id]; })[0]; document.body.className = 'e-accueil'; document.body.dataset.ecran = 'accueil'; $('#labo').hidden = true; $('#accueil').hidden = false; $('#maison').hidden = true; $('#retour').hidden = false; $('#titre').textContent = 'Le labo des sons'; $('#points').innerHTML = '';
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     $('#accueil').innerHTML = X.ST.map(function (nom, i) { return '<div class="partie" style="--ton:' + D.TONS[i] + '"><h2><i>' + (i + 1) + '</i>' + nom + '</h2><div class="cartes">' + X.liste.filter(function (x) { return x.st === i; }).map(function (x) { return '<button type="button" class="carte' + (x === suite ? ' ici' : '') + (memo.faits[x.id] ? ' faite' : '') + '" data-va="' + x.id + '">' + D.icone(x.id) + '<b>' + insec(x.titre) + '</b>' + (memo.faits[x.id] ? '<span class="etoile" role="img" aria-label="Réussie"></span>' : '') + '</button>'; }).join('') + '</div></div>'; }).join('');
     qsa('[data-va]').forEach(function (b) { b.onclick = function () { ouvrir(b.dataset.va); }; }); scrollTo(0, 0);
-    dit(fait ? 'Te revoilà ! La carte qui brille est la suivante, mais tu peux choisir celle que tu veux.' : 'Bonjour, je suis Écho ! Avec moi, tu vas toucher les sons et les voir. Choisis une carte : celle qui brille est la plus simple.');
+    dit(!suite ? 'Tu as fait toutes les expériences ! Choisis celle que tu veux refaire.' : fait ? 'Te revoilà ! La carte qui brille est la suivante, mais tu peux choisir celle que tu veux.' : 'Bonjour, je suis Écho ! Avec moi, tu vas toucher les sons et les voir. Choisis une carte : celle qui brille est la plus simple.');
   }
   $('#maison').onclick = accueil;
 

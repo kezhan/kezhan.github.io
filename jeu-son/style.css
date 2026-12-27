@@ -41,6 +41,7 @@ input[type="range"] { appearance: none; -webkit-appearance: none; width: 100%; m
 
 /* ---------- c'est trouvé ---------- */
 #feuille { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 12px; background: rgba(43, 33, 64, .62); overflow-y: auto; } .carton { width: 100%; max-width: 560px; max-height: calc(100dvh - 24px); overflow-y: auto; background: var(--papier); border-radius: 28px; padding: 12px 18px 16px; border-top: 10px solid var(--ton); box-shadow: 0 16px 40px rgba(43, 33, 64, .5); } .haut { display: flex; align-items: center; justify-content: center; gap: 10px; } .haut svg { width: 104px; } .haut h2 { margin: 0; font-size: 27px; line-height: 1.1; color: #43298a; } .idee { font-size: 19px; margin: 6px 0 12px; } .loin { margin: 0 0 12px; background: #efe6ff; border-radius: 16px; padding: 10px 14px; }
+#fbs .gros:not(.un) { background: #efe6ff; }
 .liens { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .liens a { flex: 1 1 auto; min-height: 44px; display: grid; place-items: center; padding: 4px 14px; border-radius: 16px; border: 3px solid #d9c2ea; color: #43298a; text-decoration: none; font-weight: 800; line-height: 1.1; text-align: center; }
 
 /* ---------- les tailles d'écran ---------- */
