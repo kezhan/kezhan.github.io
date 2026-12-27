@@ -36,7 +36,7 @@
     sen: { nom: 'Amartya Sen', an: 2030, ou: 'né en Inde', quand: 'né en 1933', idee: 'Écouter toutes les raisons, et en discuter.', img: ['Amartya Sen 20071128 cologne.jpg', 'Elke Wetzig', 'CC BY-SA 3.0', 'Une photographie de 2007.'] }
   };
   // PRETS : les portraits dont le fichier est dans portraits/. Les autres attendent (attend garde leur crédit) : un dessin de leur question les remplace, et la fiche le dit.
-  var PRETS = [];
+  var PRETS = 'aristote bentham confucius constant descartes epictete epicure hobbes kant laozi platon spinoza wollstonecraft zhuangzi'.split(' ');
   Object.keys(T).forEach(function (k) { if (T[k].img && PRETS.indexOf(k) < 0) { T[k].attend = T[k].img; delete T[k].img; T[k].sans = 'Son vrai portrait viendra plus tard : voici un dessin de son idée.'; } });
   var API = { tous: T, ordre: Object.keys(T).sort(function (a, b) { return T[a].an - T[b].an; }), page: function (k) { return CO + encodeURIComponent(T[k].img[0].replace(/ /g, '_')); }, court: function (k) { return T[k].court || T[k].nom; } }; R.Penseurs = API; if (typeof module !== 'undefined') module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
