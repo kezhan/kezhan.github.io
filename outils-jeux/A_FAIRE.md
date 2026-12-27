@@ -6,6 +6,7 @@ Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. U
 ## D’urgence (demandé le 26 décembre)
 - [A9](tickets/A9.md) Pâtisserie : bien indiquer ce qui se fait avec un parent (demandé le 27 décembre)
 - [K18](tickets/K18.md) Pourquoi un avion vole, de la main par la fenêtre à Navier-Stokes (demandé le 27 décembre)
+- [Q1](tickets/Q1.md) « J’ai une question ! » : le carnet de questions des enfants, les idées des parents (demandé le 27 décembre)
 - [E6](tickets/E6.md) Le moteur, une carte qui évolue : vapeur, essence, diesel, électrique (demandé le 27 décembre)
 - [C4](tickets/C4.md) Des messages pour les parents, à relire par l’auteur (demandé le 27 décembre)
 - [R1](tickets/R1.md) Ranger tous les jeux : une seule carte, sans mélange
