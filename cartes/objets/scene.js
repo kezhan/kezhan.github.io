@@ -53,6 +53,8 @@ export function etabli(cadre) {
   const soleil = new THREE.DirectionalLight('#fff1d6', 2.3); soleil.position.set(-3.5, 8, 4.5); soleil.castShadow = true; soleil.shadow.mapSize.set(2048, 2048); Object.assign(soleil.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 22 }); soleil.shadow.bias = -.0004; soleil.shadow.normalBias = .02; soleil.shadow.radius = 5; scene.add(soleil);
   const ombre = new THREE.Mesh(new THREE.CircleGeometry(14, 48), new THREE.ShadowMaterial({ opacity: .22 })); ombre.rotation.x = -Math.PI / 2; ombre.receiveShadow = true; scene.add(ombre);
   const pivot = new THREE.Group(); scene.add(pivot);
+  // la nuit : de 0 (plein jour) à 1 (noir) ; l'objet éclaire lui-même
+  const nuit = v => { soleil.intensity = 2.3 * (1 - v) ** 1.6; soleil.castShadow = v < .5; scene.environmentIntensity = (1 - v) ** 1.2; cadre.classList.toggle('nuit', v > 0); };
   let objet = null, tours = 0, haut = .8, zoom = 1, boucle = 0, vivant = true; const gestes = [], prises = new Map(), viseur = new THREE.Raycaster(), centre = new THREE.Vector3(), milieu = new THREE.Vector3(), coins = [];
 
   function cadrer() {
@@ -96,8 +98,8 @@ export function etabli(cadre) {
   const oeil = new ResizeObserver(() => { cadrer(); demander(); }); oeil.observe(cadre);
 
   function poser(o, vue) {
-    if (objet) pivot.remove(objet.groupe); objet = o; pivot.add(o.groupe); tours = vue && vue[0] || 0; haut = vue && vue[1] || .85; zoom = 1;
-    new THREE.Box3().setFromObject(o.groupe).getCenter(milieu); coins.length = 0; o.groupe.updateMatrixWorld(true); o.groupe.traverse(m => { if (!m.isMesh || !m.geometry.attributes.position) return; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; if (b.isEmpty()) return; [b.min.x, b.max.x].forEach(x => [b.min.y, b.max.y].forEach(y => [b.min.z, b.max.z].forEach(z => coins.push(new THREE.Vector3(x, y, z).applyMatrix4(m.matrixWorld))))); }); cadrer(); demander();
+    if (objet) pivot.remove(objet.groupe); objet = o; pivot.add(o.groupe); nuit(o.nuit || 0); tours = vue && vue[0] || 0; haut = vue && vue[1] || .85; zoom = 1;
+    new THREE.Box3().setFromObject(o.groupe).getCenter(milieu); coins.length = 0; o.groupe.updateMatrixWorld(true); o.groupe.traverse(m => { if (!m.isMesh || !m.geometry.attributes.position || m.material.opacity === 0) return; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; if (b.isEmpty()) return; [b.min.x, b.max.x].forEach(x => [b.min.y, b.max.y].forEach(y => [b.min.z, b.max.z].forEach(z => coins.push(new THREE.Vector3(x, y, z).applyMatrix4(m.matrixWorld))))); }); cadrer(); demander();
   }
   // l'objet tourne sur lui-même, s'envole, et le suivant arrive
   async function evoluer(suivant, vue) {

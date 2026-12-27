@@ -11,7 +11,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Une carte qui évolue en algèbre : groupe, puis groupe commutatif, puis anneau (on ajoute la multiplication), puis corps (on peut aussi diviser, sauf par zéro) ; prolonger la carte du groupe de cartes/evolutions.js, sans la doubler | Fait le 27/12 : [E5](E5.md), [K8](K8.md) |
 | Quand le héros va vers le haut, la créature qui le suit reste de profil : la voir de dos, avec ses pattes qui marchent | Fait le 27/12 en 3D ([D5](D5.md)) |
 | Bâtiments encore plus grands, cartes (lieux où l'on marche) un peu plus grandes | Fait le 27/12 : le village, le Dojo (un jardin devant), Albion (une ville de port devant) ; puis Germania, le Duché, le Jardin et l'Observatoire : [D6](D6.md) |
-| Une collection de cartes d'objets (boulier, balance…) qui évoluent vers un but : boulier, puis calculatrice… | Fait pour trois buts : calculer, peser, mesurer le temps (14 objets à essayer). La suite est dans [E5](E5.md) |
+| Une collection de cartes d'objets (boulier, balance…) qui évoluent vers un but : boulier, puis calculatrice… | Fait pour quatre buts : s’éclairer, calculer, peser, mesurer le temps (14 objets à essayer). La suite est dans [E5](E5.md) |
 | Entrer tout de suite, poser les questions tout de suite, jamais « fais d'abord… » | Fait le 27/12 dans les maisons d'Académia |
 | Les animaux glissent en marchant | Fait le 27/12 en 3D ; en 2D, ils sautillent encore : [D5](D5.md) |
 | Expliquer vite le groupe, l'anneau (on ajoute la multiplication) et d'où vient le mot « anneau » | Fait le 27/12 : [E5](E5.md), [K8](K8.md) |
@@ -21,7 +21,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Cartes très fines ; images par Gemini plus tard | Commencé : [E4](E4.md) |
 | Ranger tous les jeux, sans mélange d'anciens et de nouveaux | Fait le 27/12 : [CARTE](../CARTE.md), et les jeux les plus faibles repris un par un |
 | L'histoire, la frise du temps | Première partie faite : [T1](T1.md) |
-| Citations dans les jeux ; empathie | Commencé : [H1](H1.md) ; à faire : [J1](J1.md), [J2](J2.md) |
+| Citations dans les jeux ; empathie | Commencé : [H1](H1.md) ; à faire : [J1](FAIT.md), [J2](J2.md) |
 | Examens comme dans la vraie vie, avec un temps | À faire : [X5](X5.md) |
 | Le site devient une application Android et Apple | À faire : [X4](X4.md) |
 | Programmes officiels de plusieurs pays, chaque ligne avec ses jeux, le fil des années | Commencé : [P2](P2.md) à [P10](P10.md), [K7](K7.md) |

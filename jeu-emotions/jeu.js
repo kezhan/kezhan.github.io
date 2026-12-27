@@ -693,6 +693,7 @@ function confettis() {
 function majSon() { corps.classList.toggle('muet', memo.muet); $('#son').setAttribute('aria-pressed', memo.muet ? 'true' : 'false'); $('#son').setAttribute('aria-label', memo.muet ? 'Remettre le son' : 'Couper le son'); }
 $('#pays').innerHTML = D.fond();
 $('#dessin4').innerHTML = '<span class="duo">' + P.perso('pilou', 'joie') + P.perso('mina', 'surprise') + '</span>';
+$('#dessinDeux').innerHTML = P.perso('nour', 'surprise', { tete: true }) + P.perso('bao', 'joie1', { tete: true });
 $('#dessin7').innerHTML = '<span class="duo">' + P.perso('tom', 'fier') + P.perso('nour', 'inquiet') + '</span>';
 $$('.age').forEach(function (b) { b.addEventListener('click', function () { entrer(serieDe(+b.dataset.age)); }); });
 $('#plusFacile').addEventListener('click', function () { entrer(age === 9 ? 7 : 4); }); $('#plusDifficile').addEventListener('click', function () { entrer(age === 4 ? 7 : 9); });
