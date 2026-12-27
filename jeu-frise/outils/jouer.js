@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node jeu-frise/outils/jouer.js [LxH] [--captures=DOSSIER] [--seul=id,id] : un robot fait les dix-huit étapes avec de vrais gestes, se trompe exprès, et regarde chaque écran.
+// node jeu-frise/outils/jouer.js [LxH | temps | memoire] [--captures=DOSSIER] [--seul=id,id] : un robot fait les dix-huit étapes avec de vrais gestes, se trompe exprès, et regarde chaque écran.
 // Puis : animations en vrai temps, son coupé, page quittée, clavier, mémoire abîmée, mémoire refusée, points du joueur (jamais pour un pari ni un geste). Les tailles vont ensemble : une minute environ.
 'use strict';
 const path = require('path'), C = require('../../outils-jeux/tous.js'), X = require('../etapes.js'), A0 = require('../ailleurs.js'), G = require('./solutions.js'), D = (process.argv.find(a => /^--captures=/.test(a)) || '').slice(11), SEUL = (process.argv.find(a => /^--seul=/.test(a)) || '').slice(7), Q = process.argv.find(a => /^\d+x\d+$/.test(a)); let n = 0, ko = 0;
@@ -73,6 +73,6 @@ async function memoire(nav, base) {
 }
 (async () => {
   const s = await C.serveur(), base = 'http://127.0.0.1:' + s.address().port + '/', nav = await require('playwright').chromium.launch(), T = Q ? [Q] : ['360x640', '390x844', '667x375', '1024x768']; if (D) require('fs').mkdirSync(D, { recursive: true });
-  const l = T.map(q => () => partie(nav, ...q.split('x').map(Number), base)); if (!Q && !SEUL) l.push(() => vrai_temps(nav, base), () => memoire(nav, base)); await Promise.all([0, 1, 2].map(async () => { let f; while ((f = l.shift())) await f().catch(e => ok(false, String(e).split('\n').slice(0, 3).join(' '))); }));
+  const V = process.argv.includes('temps'), M = process.argv.includes('memoire'), l = V || M ? [] : T.map(q => () => partie(nav, ...q.split('x').map(Number), base)); if (V || !Q && !SEUL && !M) l.push(() => vrai_temps(nav, base)); if (M || !Q && !SEUL && !V) l.push(() => memoire(nav, base)); await Promise.all([0, 1, 2].map(async () => { let f; while ((f = l.shift())) await f().catch(e => ok(false, String(e).split('\n').slice(0, 3).join(' '))); }));
   await nav.close(); s.close(); console.log(n + ' contrôles, ' + ko + ' échec(s).'); process.exit(ko ? 1 : 0);
 })();

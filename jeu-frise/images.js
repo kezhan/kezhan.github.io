@@ -1,7 +1,19 @@
-/* Les vraies images : ce qu'elles montrent, leur auteur et leur licence (lues sur la page du fichier, sur Wikimedia Commons). La liste avec les adresses est dans images/CREDITS.md.
- * Une étape dont l'image manque saute sa question sur l'image : le jeu marche sans. */
-(function (R) {
+/* Les vraies images : le titre, l'auteur et la licence s'affichent sous chacune. Les fichiers sont dans images/, les pages d'origine dans images/CREDITS.md. */
+(function () {
   'use strict';
-  var I = {};
-  if (typeof module !== 'undefined' && module.exports) module.exports = I; else R.Images = I;
-})(typeof window !== 'undefined' ? window : this);
+  var I = {
+    mains: { titre: 'La grotte des Mains, Argentine', credit: 'Mariano, domaine public', alt: 'Des dizaines de mains claires, entourées de rouge et de noir, sur un rocher', l: 900, h: 675 },
+    lampe: { titre: 'Une lampe à graisse de Lascaux', credit: 'Sémhur, CC BY-SA 4.0', alt: 'Une lampe de pierre creuse, en forme de cuillère, avec un manche', l: 900, h: 653 },
+    teosinte: { titre: 'La téosinte, son enfant croisé et le maïs', credit: 'John Doebley, CC BY 3.0', alt: 'Trois épis : un tout petit, un moyen et un gros épi de maïs', l: 900, h: 558 },
+    tablette: { titre: 'Une tablette de comptes, Mésopotamie', credit: 'BabelStone, CC BY-SA 3.0', alt: 'Une tablette d’argile couverte de dessins, de ronds et d’encoches', l: 900, h: 690 },
+    traite: { titre: 'Le traité de paix, musée d’Istanbul', credit: 'Iocanus, CC BY 3.0', alt: 'Des morceaux d’une tablette d’argile couverte d’une écriture très fine', l: 536, h: 900 },
+    ostrakon: { titre: 'Un morceau de pot au nom de Cimon', credit: 'Marsyas, CC BY-SA 2.5', alt: 'Un morceau de pot noir avec des lettres grecques gravées', l: 800, h: 506 },
+    soutra: { titre: 'Le Soutra du Diamant, 868', credit: 'graveur inconnu, domaine public', alt: 'Un rouleau imprimé : le Bouddha entouré de personnages, et des colonnes d’écriture', l: 700, h: 489 },
+    tupaia: { titre: 'La carte de Tupaia, vers 1769', credit: 'd’après Tupaia, domaine public', alt: 'Une vieille carte avec des dizaines de petites îles dans l’océan', l: 900, h: 605 },
+    atlas: { titre: 'L’Atlas catalan, 1375', credit: 'attribué à Abraham Cresques, domaine public', alt: 'Un roi couronné assis, un objet rond et doré dans la main', l: 900, h: 642 },
+    jikji: { titre: 'Le Jikji, Corée, 1377', credit: 'Zythème, CC0', alt: 'Un livre ancien ouvert, couvert de colonnes d’écriture', l: 900, h: 649 },
+    gutenberg: { titre: 'Une Bible de Gutenberg, à New York', credit: 'NYC Wanderer (Kevin Eng), CC BY-SA 2.0', alt: 'Un très gros livre ouvert, imprimé sur deux colonnes', l: 900, h: 563 },
+    america: { titre: 'Un morceau de la carte de 1507', credit: 'Martin Waldseemüller, domaine public', alt: 'Une terre longue et étroite sur une carte ancienne, avec un mot écrit dessus', l: 638, h: 700 }
+  };
+  if (typeof module !== 'undefined') module.exports = I; else window.Images = I;
+})();
