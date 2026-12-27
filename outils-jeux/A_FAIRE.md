@@ -65,7 +65,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H4](tickets/H4.md) Philosophie
 - [H5](tickets/H5.md) Tableaux, sculptures, monuments
 - [H6](tickets/H6.md) Écouter les grandes musiques
-- [H7](tickets/H7.md) Mythes et récits du monde
 - [H9](tickets/H9.md) Théâtre, danse, cinéma
 
 ## Musique et empathie
