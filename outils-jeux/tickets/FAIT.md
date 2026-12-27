@@ -114,3 +114,4 @@ Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
 - **E6** (27/12) « Faire tourner la roue » : vapeur, essence, diesel, et l’autre branche, l’électrique, en volume et à toucher (charbon, quatre temps, air serré, aimants). `cartes/objets.html#vapeur`, `cartes/objets/moteur.js`. La voiture de Benz dans « Le temps ».
 - **C4** (27/12) Cinq brouillons pour LinkedIn, avec leurs images, remis à l’auteur, qui relit et publie lui-même. Ils ne sont pas dans le site.
 - 27/12/2026 — Q2. Les nouveautés depuis le 25 décembre : voix et petits téléphones. Voix et petits téléphones des nouveautés : 16 écrans sans défaut sûr, Académia comprise
+- 27/12/2026 — Q3. Académia : un bouton pour couper le son. Académia : un bouton coupe tout le son, sur chaque écran, et s'en souvient ; combats lisibles sur un petit téléphone couché. Contrôle : node outils-jeux/son-academia.js (combats et maisons compris).
