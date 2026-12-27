@@ -84,7 +84,7 @@
   function finir(r) { var o = $('#outils'), h = x, b = bouton('L’histoire', 'un', function () { carton(h); }, 'vers-histoire'); if (!memo.faits[h.id]) { memo.faits[h.id] = 1; garder(CLE, memo); } o.innerHTML = ''; o.className = ''; o.appendChild(b); o.appendChild(bouton('Rejouer', '', function () { ouvrir(h.id); }, 'rejouer')); b.focus({ preventScroll: true }); dit(h.trouve, 'bravo', r.bulle); }
 
   /* ---------- le carton : l'histoire, la vraie image, et ce qu'il y a derrière ---------- */
-  function credit(v) { var s = el('small', 'credit', v.quoi + '. ' + v.par + ', '), a = el('a', '', v.lic); a.href = v.page; a.target = '_blank'; a.rel = 'noopener'; s.appendChild(a); return s; }
+  function credit(v) { var s = el('small', 'credit', v.quoi + (/[!?.]$/.test(v.quoi) ? ' ' : '. ') + v.par + ', '), a = el('a', '', v.lic); a.href = v.page; a.target = '_blank'; a.rel = 'noopener'; s.appendChild(a); return s; }
   function carton(h) {
     var F = $('#feuille'), C = el('div', 'carton'), t = [], c = court(), v = V[h.id], texte = c ? h.c : h.l, i = 0, bas = el('div', 'rang'), fond = el('div', 'fonds'); F.innerHTML = ''; C.style.setProperty('--ton', fam(h)[2]); F.appendChild(C); F.hidden = false;
     var P = el('button', 'rond parle'); P.type = 'button'; P.setAttribute('aria-label', 'Réécouter l’histoire'); P.innerHTML = $('#redire').innerHTML; P.onclick = function () { S.dire(dernier); }; C.appendChild(P);
