@@ -194,7 +194,7 @@
     ['feuille', 'feuille', 'Une feuille d’arbre', 'papier', 'une feuille de papier', ['« Tu es toute blanche ! Tu es malade ? »', '« Moi, je tombe en automne. Et toi ? »', '« Attention, maman ! C’est toi, l’arbre ? »']],
     ['baguette', 'baguette', 'Une baguette de pain', 'baguettemagique', 'une baguette magique', ['« Abracadabra : change-moi en brioche ! »', '« Moi, je disparais sans magie : il suffit d’un goûter ! »', '« Toi, au moins, personne ne te mange le bout ! »']],
     ['bouton', 'bouton', 'Un bouton de chemise', 'fleur', 'un bouton de fleur', ['« Moi, je suis cousu. Et toi, tu t’ouvres toute seule ? »', '« Attention à la pluie, tu vas pousser ! »', '« Si tu t’ouvres, moi, on me ferme ! »']],
-    ['cle', 'cle', 'Une clé de maison', 'note', 'une clé de sol', ['« Tu ouvres quelle porte, toi ? La porte du sol ? »', '« Chante, et j’ouvre ! »', '« Moi, on me perd. Toi, on te chante ! »']],
+    ['clé', 'cle', 'Une clé de maison', 'note', 'une clé de sol', ['« Tu ouvres quelle porte, toi ? La porte du sol ? »', '« Chante, et j’ouvre ! »', '« Moi, on me perd. Toi, on te chante ! »']],
     ['dent', 'dent', 'Une dent de lait', 'fourchette', 'une dent de fourchette', ['« Et toi, elle passe, la petite souris ? »', '« Moi, on me brosse. Toi, on te lave dans l’évier ! »', '« On se voit au dîner ! »']]
   ];
   // à qui l'on raconte : [clé, « à qui ? », image, « à … » pour le parent]. Le doudou est un essai : il écoute très bien, mais il ne donne pas de points
