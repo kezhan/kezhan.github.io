@@ -132,9 +132,9 @@
   }
 
   function pourquoi() {
-    phrase('p', 'moment', 'Pourquoi ?'); var t = phrase('p', 'consigne', ''), h, z = el('div', 'bascule'), bb = [bouton('', 'En deux mots', function () { mode('simple'); }), bouton('', 'Plus loin', function () { mode('loin'); })]; z.setAttribute('role', 'group'); z.setAttribute('aria-label', 'Longueur de l’explication'); bb.forEach(function (b) { z.appendChild(b); }); $('gestes').appendChild(z);
+    phrase('p', 'moment', 'Pourquoi ?'); var li = el('div', 'histoire livre'); li.appendChild(el('b', '', 'Dans le livre')); li.appendChild(el('span', '', defi.li[0])); $('texte').appendChild(li); var t = phrase('p', 'consigne', ''), h, z = el('div', 'bascule'), bb = [bouton('', 'En deux mots', function () { mode('simple'); }), bouton('', 'Plus loin', function () { mode('loin'); })]; z.setAttribute('role', 'group'); z.setAttribute('aria-label', 'Longueur de l’explication'); bb.forEach(function (b) { z.appendChild(b); }); $('gestes').appendChild(z);
     if (defi.h) { h = el('div', 'histoire'); h.appendChild(el('b', '', 'La petite histoire')); h.appendChild(el('span', '', defi.h)); $('gestes').appendChild(h); }
-    function mode(m) { if (m) { var e = etat(); e.mode = m; ecrire(CLE, e); S.bruit('pas'); } var l = plusLoin(), x = l ? defi.x[0] + ' ' + defi.x[1] : defi.x[0]; t.textContent = P(x); bb[0].setAttribute('aria-pressed', String(!l)); bb[1].setAttribute('aria-pressed', String(l)); dire(mots(x + (defi.h ? ' La petite histoire. ' + defi.h : ''))); } mode();
+    function mode(m) { if (m) { var e = etat(); e.mode = m; ecrire(CLE, e); S.bruit('pas'); } var l = plusLoin(), x = l ? defi.x[0] + ' ' + defi.x[1] : defi.x[0]; t.textContent = P(x); bb[0].setAttribute('aria-pressed', String(!l)); bb[1].setAttribute('aria-pressed', String(l)); dire(mots('Dans le livre, on lit : ' + defi.li[0] + ' Et toi, tu l’as vu en vrai. ' + x + (defi.h ? ' La petite histoire. ' + defi.h : ''))); } mode();
     suivre('Je continue', avancer);
   }
 
@@ -160,6 +160,7 @@
     var d = defi, j = JR && JR.possible ? JR.actif() : null, z = $('gestes'), a; phrase('p', 'moment', nomJour(jour)); phrase('h1', '', 'Bravo, défi relevé !'); phrase('p', 'consigne', 'Tu as deviné, essayé, observé. C’est comme cela que travaillent les savants.');
     var l = el('div', 'versions'); a = el('div', 'version lo moi'); a.appendChild(el('b', '', 'Et encore plus loin')); a.appendChild(el('span', '', d.lo)); l.appendChild(a); z.appendChild(l);
     a = el('a', 'clair creuser', d.cr[1]); a.href = '../' + d.cr[0] + '/' + (d.cr[2] ? '#' + d.cr[2] : ''); z.appendChild(a);
+    if (d.li[1]) { a = el('a', 'clair creuser idee', 'L’idée du livre, en dessins'); a.href = '../jeu-notions/#' + d.li[1]; z.appendChild(a); }
     if (j) { var m = el('div', 'grandvu'); z.appendChild(m); J.charger(window.Missions ? [] : ['../joueurs/missions.js'], function () { if (m.isConnected) montrerGrand(m, j); }); }
     var b = bouton('doux', 'Mon carnet', function () { S.bruit('pas'); location.hash = 'carnet'; }); $('suite').appendChild(b); suivre('Fini !', function () { S.bruit('choix'); location.hash = ''; }); dire('Bravo, défi relevé ! Et encore plus loin : ' + d.lo + (j ? ' Tu peux aussi montrer ton défi à un grand.' : ''));
   }
