@@ -3211,6 +3211,204 @@ def tresor(f):
     return []
 
 
+def personne(f, x, y, z, corps, jambes, cheveux, peau='#F2C29B', bras=(), pieds=NOIR, jambe=None, s=1.0):
+    """Une petite personne debout, face à -y. `bras` : les deux mains (dx, dy, dz depuis l'épaule) ; `jambe` : le pied levé, s'il y en a un."""
+    P = lambda dx, dy, dz: (x + dx * s, y + dy * s, z + dz * s)
+    appuis = ((-0.13, 0, 0.1), (0.13, 0, 0.1)) if jambe is None else ((-0.06, 0, 0.1), jambe)
+    for k, (dx, dy, dz) in enumerate(appuis):
+        h = (-0.1, 0.1)[k]
+        f.tube(jambes, P(dx, dy, dz), P(h, 0, 0.72), 0.1 * s, 0.13 * s, n=7)
+        f.sphere(pieds, *P(dx, dy - 0.05, dz - 0.02), 0.12 * s, sub=1, ey=1.4, ez=0.7)
+    f.tube(corps, P(0, 0, 0.62), P(0, 0, 1.22), 0.24 * s, 0.2 * s, n=8)
+    for k, (dx, dy, dz) in enumerate(bras):
+        e = (-0.2, 0.2)[k]
+        f.tube(corps, P(e, 0, 1.14), P(e + dx * 0.85, dy * 0.85, 1.14 + dz * 0.85), 0.1 * s, 0.075 * s, n=6)
+        f.sphere(peau, *P(e + dx, dy, 1.14 + dz), 0.1 * s, sub=1)
+    f.sphere(peau, *P(0, 0, 1.52), 0.3 * s, sub=2)
+    f.sphere(cheveux, *P(0, 0.07, 1.62), 0.31 * s, sub=2, ez=0.9)
+    for c in (-1, 1):
+        f.sphere(NOIR, *P(c * 0.11, -0.27, 1.52), 0.035 * s, sub=0)
+
+
+def karate(f):
+    """Le dojo : bois, papier et grand toit ; devant, le tatami et deux karatékas ; sur le côté, les ceintures dans l'ordre."""
+    bois, tuile, papier, py = '#7B4B2E', '#34507A', '#FBF3DF', 1.35
+    f.boite(PIERRE, 0, py, 0, 6.0, 3.5, 0.25)
+    f.boite(BOIS, 0, py, 0.25, 5.7, 3.2, 0.2)             # le plancher, qui dépasse : on y laisse ses chaussures
+    f.boite(papier, 0, py + 0.2, 0.45, 4.9, 2.4, 1.75)
+    av = py + 0.2 - 1.2
+    for x in (-2.45, -1.25, 1.25, 2.45):                  # la charpente
+        f.boite(bois, x, av - 0.04, 0.45, 0.16, 0.16, 1.75)
+    f.boite(bois, 0, av - 0.04, 2.05, 5.1, 0.18, 0.16)
+    for s in (-1, 1):                                     # les cloisons de papier, éclairées la nuit
+        f.boite('#F6D58A', s * 1.85, av - 0.02, 0.62, 1.0, 0.08, 1.3, vitre=True)
+        for k in (-1, 0, 1):
+            f.boite(bois, s * 1.85 + k * 0.33, av - 0.07, 0.62, 0.05, 0.05, 1.3)
+        for k in range(3):
+            f.boite(bois, s * 1.85, av - 0.07, 0.62 + k * 0.62, 1.0, 0.05, 0.05)
+    f.boite('#3A2A22', 0, av - 0.02, 0.45, 2.3, 0.06, 1.55)
+    for s in (-1, 1):                                     # le rideau de l'entrée, fendu
+        f.boite(T_BLEU, s * 0.56, av - 0.1, 1.42, 1.06, 0.05, 0.6)
+        disque(f, BLANC, s * 0.56, av - 0.14, 1.72, 0.18, 0.04, n=12)
+    f.pyramide(tuile, 0, py, 2.2, 7.0, 4.5, 0.95, r2=0.36)     # deux toits l'un sur l'autre
+    f.boite(papier, 0, py + 0.1, 3.0, 3.0, 1.5, 0.5)
+    f.toit(tuile, 0, py + 0.1, 3.5, 4.1, 2.6, 1.0)
+    f.boite('#22365A', 0, py + 0.1, 4.42, 4.3, 0.24, 0.2)
+    for s in (-1, 1):
+        f.cyl(OR, s * 2.15, py + 0.1, 4.5, 0.14, 0.42, n=5, r2=0.03)
+        for t in (-1, 1):
+            f.cyl('#22365A', s * 3.4, py + t * 2.15, 2.16, 0.16, 0.42, n=4, r2=0.0)
+        f.boite(NOIR, s * 2.95, av - 0.75, 1.75, 0.03, 0.03, 0.45)      # les lanternes
+        f.sphere(ROUGE, s * 2.95, av - 0.75, 1.5, 0.27, sub=1, ez=1.25, vitre=True)
+        f.cyl(NOIR, s * 2.95, av - 0.75, 1.13, 0.12, 0.08, n=6)
+    for i in range(3):                                    # le tatami bleu, son carré rouge
+        for j in range(2):
+            bord = i != 1
+            f.boite('#3E7CC4' if bord else '#D9483E', -1.25 + i * 1.25, -2.7 + j * 1.25, 0, 1.2, 1.2, 0.14)
+    gi, blond, brun = '#FFFFFF', '#5B3A24', '#23202A'
+    personne(f, -0.95, -2.0, 0.14, gi, gi, brun, bras=((0.62, -0.12, -0.04), (0.02, -0.26, -0.24)), pieds='#F2C29B', s=0.98)       # coup de poing
+    f.cyl('#2A2D3A', -0.95, -2.0, 0.72, 0.265, 0.12, n=8)
+    f.boite('#2A2D3A', -0.87, -2.26, 0.5, 0.07, 0.05, 0.26)
+    personne(f, 0.95, -2.0, 0.14, gi, gi, blond, peau='#A56A43', bras=((-0.1, -0.3, 0.02), (0.3, -0.08, -0.22)), pieds='#A56A43', jambe=(-0.85, -0.1, 1.0), s=0.98)      # coup de pied
+    f.cyl('#5DAA5A', 0.95, -2.0, 0.72, 0.265, 0.12, n=8)
+    f.boite('#5DAA5A', 1.03, -2.26, 0.5, 0.07, 0.05, 0.26)
+    for s in (-1, 1):                                     # les ceintures, de la blanche à la noire
+        f.boite(bois, 2.95 + s * 0.98, -1.5, 0, 0.12, 0.12, 1.75)
+        f.boite(bois, 2.95 + s * 0.98, -1.5, 0, 0.14, 0.7, 0.1)
+    f.boite(bois, 2.95, -1.5, 1.65, 2.25, 0.14, 0.12)
+    for k, c in enumerate(('#FFFFFF', '#F6C85F', '#F28C38', '#5DAA5A', '#4A90D9', '#7A4A2B', '#2A2D3A')):
+        for t in (-1, 1):
+            f.boite(c, 2.2 + k * 0.25, -1.5 + t * 0.09, 0.55 + 0.12 * (t > 0), 0.17, 0.04, 1.13)
+        f.boite(c, 2.2 + k * 0.25, -1.5, 1.76, 0.17, 0.2, 0.04)
+    return []
+
+
+def danse(f):
+    """Le studio de danse : la façade vitrée, le miroir et la barre, et un parquet rond où l'on tourne."""
+    rose, prune, py = '#F4B8CC', '#8C4A8E', 1.45
+    f.boite(PIERRE, 0, py, 0, 6.0, 3.1, 0.25)
+    f.boite(rose, 0, py, 0.25, 5.6, 2.7, 2.9)
+    av = py - 1.35
+    f.boite(BLANC, 0, py, 3.1, 5.9, 3.0, 0.2)
+    f.boite(prune, 0, py, 3.3, 5.6, 2.7, 0.25)
+    for x in (-1.85, 0, 1.85):                            # trois hautes baies en arc
+        f.boite(BLANC, x, av - 0.02, 0.4, 1.36, 0.1, 1.55)
+        disque(f, BLANC, x, av - 0.02, 1.95, 0.68, 0.1, n=16)
+        f.boite('#BFE3F2', x, av - 0.06, 0.5, 1.12, 0.1, 1.45, vitre=True)
+        disque(f, '#BFE3F2', x, av - 0.06, 1.95, 0.56, 0.1, n=16, vitre=True)
+        f.boite(BLANC, x, av - 0.12, 0.5, 0.06, 0.05, 1.95)
+        f.boite(BLANC, x, av - 0.12, 1.9, 1.12, 0.05, 0.06)
+    f.boite(prune, 0, av - 0.05, 2.68, 5.6, 0.1, 0.12)
+    n = Forme()                                           # sur le toit, une note qui tourne
+    for x in (-0.42, 0.42):
+        n.sphere(prune, x, 0, 0.2, 0.3, sub=1, ex=1.25, ey=0.6)
+        n.boite(prune, x + 0.28, 0, 0.2, 0.12, 0.14, 1.45)
+    n.boite(prune, 0.28, 0, 1.5, 0.96, 0.16, 0.28)
+    f.cyl(OR, 0, py, 3.55, 0.07, 1.85, n=8)
+    f.cyl('#D9A066', 0, -1.55, 0, 2.05, 0.2, n=24)        # le parquet
+    f.cyl('#F0C48A', 0, -1.55, 0.2, 1.88, 0.05, n=24)
+    mx, my, ma = -2.75, -0.95, radians(40)                # le miroir et la barre, tournés vers le parquet
+    f.boite(OR, mx, my, 0.05, 1.9, 0.1, 1.95, rz=ma)
+    f.boite('#D3EEF9', mx + 0.05 * sin(ma), my - 0.05 * cos(ma), 0.17, 1.7, 0.1, 1.7, rz=ma)
+    bx, by = mx + 0.4 * sin(ma), my - 0.4 * cos(ma)
+    for s in (-1, 1):
+        f.cyl(BOIS_F, bx + s * 0.8 * cos(ma), by + s * 0.8 * sin(ma), 0, 0.05, 0.95, n=6)
+    f.tube(BOIS, (bx - cos(ma), by - sin(ma), 0.95), (bx + cos(ma), by + sin(ma), 0.95), 0.06, n=6)
+    f.boite(NOIR, 2.7, -1.5, 0, 0.7, 0.85, 1.0)           # l'enceinte
+    for z, r in ((0.35, 0.26), (0.76, 0.15)):
+        disque(f, '#8C92A0', 2.7, -1.94, z, r, 0.06, n=12)
+    personne(f, 1.0, -1.5, 0.25, '#4A90D9', NOIR, '#23202A', peau='#8A5636', bras=((-0.42, -0.1, 0.5), (0.52, -0.1, 0.36)), pieds=BLANC, jambe=(0.62, -0.05, 0.42), s=0.95)      # il danse le hip-hop
+    d = Forme()                                           # elle tourne, un pied au genou, les bras en couronne
+    peau = '#F2C29B'
+    d.tube(peau, (0, 0, 0.12), (0, 0, 0.85), 0.07, 0.11, n=7)
+    d.cyl('#F06C9B', 0, 0, 0, 0.05, 0.2, n=6, r2=0.09)
+    d.tube(peau, (0.05, 0, 0.82), (0.46, -0.08, 0.62), 0.1, 0.07, n=6)
+    d.tube(peau, (0.46, -0.08, 0.62), (0.08, -0.05, 0.42), 0.07, 0.05, n=6)
+    d.cyl('#FFD9E6', 0, 0, 0.86, 0.74, 0.07, n=18, r2=0.5)
+    d.cyl('#F06C9B', 0, 0, 0.92, 0.5, 0.1, n=18, r2=0.2)
+    d.tube('#F06C9B', (0, 0, 0.95), (0, 0, 1.36), 0.18, 0.17, n=8)
+    for s in (-1, 1):
+        d.tube(peau, (s * 0.16, 0, 1.32), (s * 0.48, -0.05, 1.72), 0.06, n=6)
+        d.tube(peau, (s * 0.48, -0.05, 1.72), (s * 0.12, -0.08, 2.14), 0.055, 0.045, n=6)
+        d.sphere(NOIR, s * 0.09, -0.23, 1.64, 0.032, sub=0)
+    d.sphere(peau, 0, 0, 1.64, 0.26, sub=2)
+    d.sphere('#5B3A24', 0, 0.05, 1.71, 0.27, sub=2, ez=0.9)
+    d.sphere('#5B3A24', 0, 0.08, 2.0, 0.13, sub=1)
+    return [('tourne_danse', d, (-0.75, -1.75, 0.25), {'axe': 'y', 'vitesse': 1.3}), ('tourne_danse_note', n, (0, py, 3.9), {'axe': 'y', 'vitesse': 0.4})]
+
+
+def spectacle(f):
+    """Le théâtre, rideau ouvert sur Casse-Noisette : le sapin, le soldat de bois et la neige."""
+    mur, rouge, py = '#F3E3C3', '#B8283A', 1.1
+    f.boite(PIERRE, 0, py, 0, 6.4, 3.9, 0.3)
+    f.boite(mur, 0, py + 1.55, 0.3, 5.8, 0.4, 3.5)        # la boîte de scène : fond, côtés, dessus
+    for s in (-1, 1):
+        f.boite(mur, s * 2.65, py, 0.3, 0.6, 3.3, 3.5)
+    f.boite(mur, 0, py, 3.2, 5.9, 3.3, 0.7)
+    f.boite('#C98B52', 0, py - 0.1, 0.3, 4.8, 3.3, 0.35)  # le plateau
+    f.boite('#22305E', 0, py + 1.3, 0.65, 4.8, 0.12, 2.6) # la nuit au fond, ses étoiles, sa lune
+    disque(f, '#FFF2C4', 1.45, py + 1.2, 2.6, 0.32, 0.06, n=14)
+    for x, z in ((-1.7, 2.75), (-1.0, 2.35), (-0.3, 2.85), (0.4, 2.45), (0.9, 2.9), (2.0, 2.05), (-2.0, 1.9)):
+        disque(f, BLANC, x, py + 1.2, z, 0.06, 0.05, n=5)
+    av = py - 1.65
+    for s in (-1, 1):                                     # le rideau rouge, ses plis, son embrasse dorée
+        for k in range(4):
+            x = s * (2.22 - k * 0.24)
+            f.cyl(rouge if k % 2 else '#D23B4D', x, av + 0.25, 0.65, 0.16, 2.6 - k * 0.02, n=8, r2=0.13)
+        f.tube(OR, (s * 2.36, av + 0.05, 1.45), (s * 1.4, av + 0.05, 1.6), 0.06, n=6)
+    for k in range(7):                                    # le lambrequin
+        disque(f, rouge if k % 2 else '#D23B4D', -2.04 + k * 0.68, av + 0.05, 3.15, 0.38, 0.12, n=12)
+        f.sphere(OR, -2.04 + k * 0.68, av - 0.02, 2.76, 0.07, sub=0)
+    f.boite(mur, 0, av - 0.05, 3.12, 5.9, 0.3, 0.78)
+    for s in (-1, 1):                                     # les colonnes
+        for x in (2.95, 2.5):
+            f.cyl(BLANC, s * x, av - 0.2, 0.3, 0.17, 2.85, n=10)
+            f.boite(OR, s * x, av - 0.2, 3.02, 0.44, 0.44, 0.12)
+            f.boite(PIERRE, s * x, av - 0.2, 0.3, 0.44, 0.44, 0.14)
+    f.boite(OR, 0, py, 3.9, 6.3, 3.8, 0.12)
+    f.prisme(mur, [(-3.1, 0), (3.1, 0), (0, 1.35)], 0.5, 0, av + 0.05, 4.02)      # le fronton et ses deux masques
+    f.toit('#7A3345', 0, py + 0.35, 4.0, 3.0, 6.3, 1.4, rz=pi / 2)
+    for s, c in ((-1, OR), (1, '#E8EDF5')):
+        x, y, z = s * 0.52, av - 0.26, 4.55
+        f.sphere(c, x, y, z, 0.42, sub=2, ey=0.35, ez=1.12)
+        for t in (-1, 1):
+            disque(f, NOIR, x + t * 0.15, y - 0.13, z + 0.1, 0.07, 0.08, n=8)
+        for k in range(5):                                # l'un rit, l'autre pleure
+            a = (k - 2) / 2
+            f.boite(NOIR, x + a * 0.2, y - 0.14, z - 0.2 + s * -0.1 * a * a + (0.06 if s > 0 else -0.03), 0.11, 0.08, 0.07)
+    for k in range(9):                                    # la rampe : des lampes qui s'allument la nuit
+        f.sphere('#FFE08A', -2.0 + k * 0.5, av - 0.05, 0.72, 0.09, sub=1, vitre=True)
+    for k in range(3):                                    # l'escalier
+        f.boite('#B5ADA0', 0, av - 0.45 - k * 0.32, 0, 2.6 + k * 0.4, 0.34, 0.33 - k * 0.1)
+    z0, sy = 0.65, py - 0.45                              # le sapin de Casse-Noisette
+    f.cyl(BOIS_F, 0.95, sy, z0, 0.12, 0.3, n=6)
+    for r, z, h in ((0.7, 0.22, 0.7), (0.54, 0.6, 0.62), (0.36, 0.98, 0.5)):
+        f.cyl('#2F8F5B', 0.95, sy, z0 + z, r, h, n=9, r2=0.05)
+    for k in range(11):
+        a, h = k * 2.4, 0.28 + k * 0.1
+        r = 0.7 - k * 0.055
+        f.sphere((ROUGE, OR, BLEU)[k % 3], 0.95 + r * cos(a), sy + r * sin(a), z0 + h, 0.075, sub=1)
+    f.sphere(OR, 0.95, sy, z0 + 1.54, 0.13, sub=0)
+    nx, ny = -0.75, py - 0.75                             # le casse-noisette, au garde-à-vous
+    for s in (-1, 1):
+        f.boite(BLANC, nx + s * 0.13, ny, z0 + 0.1, 0.2, 0.22, 0.5)
+        f.boite(NOIR, nx + s * 0.13, ny - 0.04, z0, 0.22, 0.32, 0.22)
+        f.boite(ROUGE, nx + s * 0.37, ny, z0 + 0.6, 0.16, 0.2, 0.58)
+        f.sphere(OR, nx + s * 0.35, ny, z0 + 1.18, 0.14, sub=1, ez=0.6)
+        f.sphere('#F2C29B', nx + s * 0.37, ny, z0 + 0.56, 0.09, sub=0)
+        f.sphere(NOIR, nx + s * 0.1, ny - 0.22, z0 + 1.5, 0.045, sub=0)
+        f.boite(BLANC, nx + s * 0.16, ny - 0.02, z0 + 1.28, 0.12, 0.36, 0.42)
+    f.boite(ROUGE, nx, ny, z0 + 0.58, 0.54, 0.34, 0.62)
+    f.boite(BLANC, nx, ny - 0.18, z0 + 0.74, 0.12, 0.03, 0.42)
+    f.boite(OR, nx, ny, z0 + 0.62, 0.57, 0.37, 0.09)
+    f.boite('#F2C29B', nx, ny, z0 + 1.22, 0.38, 0.36, 0.42)
+    f.boite(BLANC, nx, ny - 0.19, z0 + 1.27, 0.24, 0.05, 0.12)
+    f.boite(NOIR, nx, ny - 0.19, z0 + 1.4, 0.3, 0.05, 0.05)
+    f.cyl(NOIR, nx, ny, z0 + 1.63, 0.23, 0.42, n=10)
+    f.cyl(OR, nx, ny, z0 + 1.63, 0.25, 0.08, n=10)
+    return []
+
+
 def rivage(a):
     """Distance du centre au rivage dans la direction a (radians). La page lit les mêmes nombres dans « plan »."""
     return RIVAGE[0] + RIVAGE[1] * sin(3 * a + 1) + RIVAGE[2] * sin(5 * a + 2.3)
@@ -3278,6 +3476,7 @@ LIEUX = [
     ('langues', 124.5, round(rivage(radians(124.5)) + 27.0, 1), 3.8, langues),
     ('melodies', 154, round(rivage(radians(154)) + 27.0, 1), 3.6, melodies),
     ('sentier', 336, round(rivage(radians(336)) + 20.0, 1), 3.8, sentier),
+    ('karate', 245, round(rivage(radians(245)) + 27.0, 1), 3.8, karate), ('danse', 214.5, round(rivage(radians(214.5)) + 27.0, 1), 3.8, danse), ('spectacle', 184.5, round(rivage(radians(184.5)) + 27.0, 1), 3.8, spectacle),
     ('tresor', 183, round(rivage(radians(183)) + 13.5, 1), 3.2, tresor),      # sur son îlot, au large du quartier du monde
 ]
 
@@ -3295,8 +3494,8 @@ SOLS = {'observatoire': None, 'foret': None, 'potager': None, 'dinos': '#F6E4A6'
         'aeroport': '#F6E4A6', 'pompiers': '#F6E4A6', 'hasard': '#F6E4A6',
         'olympiades': '#F6E4A6', 'maison': '#F6E4A6', 'studio': '#F6E4A6',
         'calcul': '#F6E4A6', 'dessin': '#F6E4A6', 'internet': '#F6E4A6', 'microscope': '#F6E4A6', 'metro': '#F6E4A6', 'facteurs': '#F6E4A6', 'espagnol': '#F6E4A6',
-        'chantier': '#F6E4A6', 'egypte': '#F6E4A6', 'allemand': '#F6E4A6', 'melodies': '#F6E4A6', 'langues': '#F6E4A6', 'sentier': '#F6E4A6'}
+        'chantier': '#F6E4A6', 'egypte': '#F6E4A6', 'allemand': '#F6E4A6', 'melodies': '#F6E4A6', 'langues': '#F6E4A6', 'karate': '#F6E4A6', 'danse': '#F6E4A6', 'spectacle': '#F6E4A6', 'sentier': '#F6E4A6'}
 
 # Les lieux bâtis sur un îlot : (nom, rayon de l'îlot).
 ILOTS_LIEUX = [('phare', 6.5), ('sentier', 6.6), ('tresor', 6.2), ('histoires', 6.6), ('artistes', 6.6), ('ludotheque', 6.6), ('mesures', 6.6), ('fractions', 6.6), ('rythmes', 6.6), ('aeroport', 6.6), ('pompiers', 6.6), ('hasard', 6.6), ('olympiades', 6.6), ('maison', 6.6), ('studio', 6.6),
-               ('calcul', 6.6), ('dessin', 6.6), ('internet', 6.6), ('microscope', 6.6), ('metro', 6.6), ('facteurs', 6.6), ('espagnol', 6.6), ('chantier', 6.6), ('egypte', 6.6), ('allemand', 6.6), ('melodies', 6.6), ('langues', 6.6)]
+               ('calcul', 6.6), ('dessin', 6.6), ('internet', 6.6), ('microscope', 6.6), ('metro', 6.6), ('facteurs', 6.6), ('espagnol', 6.6), ('chantier', 6.6), ('egypte', 6.6), ('allemand', 6.6), ('melodies', 6.6), ('langues', 6.6), ('karate', 6.6), ('danse', 6.6), ('spectacle', 6.6)]
