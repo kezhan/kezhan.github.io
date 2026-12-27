@@ -7,10 +7,10 @@
 <title>Parents : les points</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="missions.css">
+<link rel="stylesheet" href="missions.css?v=2">
 <script src="joueurs.js"></script>
 <script src="../jeu-maison/dessins.js"></script>
-<script src="missions.js"></script>
+<script src="missions.js?v=3"></script>
 <script src="../jeu-programme/programmes/fr-cp-maths.js"></script>
 <script src="../jeu-programme/programmes/fr-ce1-maths.js"></script>
 <script>window.Cahiers = window.Programmes;</script>
@@ -39,7 +39,7 @@
       <div class="rang"><label for="mFamille">Pour</label><select id="mFamille"></select></div>
       <div class="donner" id="donner"></div>
       <details style="margin-top:14px"><summary>Choisir les missions, la boutique et les points</summary>
-        <p class="note" style="padding:0 14px">La liste choisie juste au-dessus. Une case décochée : <span id="mNom"></span> ne la voit plus.</p>
+        <p class="note" style="padding:0 14px">La liste choisie juste au-dessus. Une case décochée : <span id="mNom"></span> ne la voit plus. Une tâche qui revient se rappelle toute seule, trois au plus à la fois ; l’oublier ne coûte rien.</p>
         <div class="reglages" id="reglages"></div>
         <div class="rang ajout"><label for="mNouvelle">En plus</label><input id="mNouvelle" maxlength="50" placeholder="Une autre idée" style="flex:1 1 200px"><input id="mPoints" type="number" min="1" max="1000" value="10" inputmode="numeric" aria-label="Points" style="width:100px"><button type="button" id="mAjouter">Ajouter</button></div>
       </details>
