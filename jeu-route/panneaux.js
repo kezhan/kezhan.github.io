@@ -109,12 +109,14 @@ var ctx = null;
 function son(notes) { if (muet) return; try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); notes.forEach(function (f, i) { var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + i * .09; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.16, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .25); o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + .3); }); } catch (e) { /* sans son */ } }
 
 /* ───── les onglets ───── */
-var ONGLETS = ['carnet', 'jeu', 'chasse', 'ailleurs'], aRedire = '';
+var ONGLETS = ['carnet', 'jeu', 'chasse', 'ailleurs'], aRedire = '', ici = '';      // ici : ce que dit l'onglet, à redire quand la fiche se referme
+function parle(t) { ici = aRedire = t; dire(t); }
 function joue(o) { document.body.classList.toggle('joue', o); }
 function onglet(n) {
   joue(false);
   ONGLETS.forEach(function (o) { $(o).hidden = o !== n; $('o-' + o).setAttribute('aria-selected', o === n ? 'true' : 'false'); });
   if (n === 'jeu') niveaux(); if (n === 'chasse') chasse(); window.scrollTo(0, 0); if (window.speechSynthesis) speechSynthesis.cancel();
+  if (n === 'carnet') parle('Touche un panneau pour le découvrir.'); if (n === 'chasse') parle(document.querySelector('#chasse .mode').textContent); if (n === 'ailleurs') parle(document.querySelector('#ailleurs .mode').textContent);
 }
 
 /* ───── le carnet ───── */
@@ -134,7 +136,7 @@ function fiche(id) {
   $('f-vu').setAttribute('aria-pressed', v ? 'true' : 'false'); $('f-vu').textContent = v ? 'Vu dehors !' : 'Je l’ai vu dehors !';
   $('fiche').hidden = false; $('f-ferme').focus({ preventScroll: true }); aRedire = p[1] + '. ' + p[2] + ' ' + p[3]; dire(aRedire);
 }
-function fermer() { ouverte = ''; $('fiche').hidden = true; if (window.speechSynthesis) speechSynthesis.cancel(); if (dernierBouton && dernierBouton.isConnected) dernierBouton.focus({ preventScroll: true }); }
+function fermer() { ouverte = ''; $('fiche').hidden = true; aRedire = ici; if (window.speechSynthesis) speechSynthesis.cancel(); if (dernierBouton && dernierBouton.isConnected) dernierBouton.focus({ preventScroll: true }); }
 function voir(id, oui) { var i = vus.indexOf(id); if (oui && i < 0) vus.push(id); if (!oui && i >= 0) vus.splice(i, 1); noter(); var b = document.querySelector('#carnet .signe[data-id="' + id + '"]'); if (b) b.classList.toggle('vu', oui); compte(); }
 
 /* ───── le jeu : quatre façons, de la forme à la situation ───── */
@@ -144,6 +146,7 @@ function niveaux() {
   partie = null; joue(false);
   $('jeu').innerHTML = '<div class="facons">' + FACONS.map(function (f, i) { return '<button type="button" class="facon" data-i="' + i + '"><span class="trois">' + ['danger stop sensinterdit', 'virage parking bus', 'glissant impasse prioritaire', 'toilettes cerf chaines'][i].split(' ').map(function (x) { return img(x); }).join('') + '</span><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span></button>'; }).join('') + '</div><p class="sait">' + esc(sus.length ? 'Tu as déjà reconnu ' + sus.length + ' panneau' + (sus.length > 1 ? 'x' : '') + ' sur ' + IDS.length + '.' : 'Choisis un jeu. On peut se tromper, puis recommencer.') + '</p>';
   Array.prototype.forEach.call(document.querySelectorAll('.facon'), function (b) { b.onclick = function () { son([520]); lancer(+b.dataset.i); }; });
+  parle('Choisis un jeu : ' + FACONS.map(function (f) { return f[0].replace(' ?', ''); }).join(', ') + '.');
 }
 function lancer(f) {
   // d'abord ceux que l'on n'a pas encore reconnus, et les plus courants avant les rares
@@ -161,13 +164,15 @@ function question() {
   if (f === 2) { texte = 'Que veut dire ce panneau ?'; haut = img(id, ''); rep = melange([id].concat(autres(id, 2))).map(function (k) { return [k === id, '<b>' + esc(P[k][2]) + '</b>', 'Non, ce serait un autre panneau. ' + FAMILLES[p[0]][1]]; }); }
   if (f === 3) { texte = p[4]; rep = melange([id].concat(autres(id, 3))).map(function (k) { return [k === id, img(k, 'Panneau'), 'Celui-ci veut dire : ' + P[k][1].charAt(0).toLowerCase() + P[k][1].slice(1) + '.']; }); }
   $('jeu').innerHTML = '<div class="points" aria-label="Question ' + (q.n + 1) + ' sur ' + q.l.length + '">' + q.l.map(function (_, i) { return '<i class="' + (i < q.n ? 'ok' : i === q.n ? 'la' : '') + '"></i>'; }).join('') + '</div><div class="carton">' + (haut ? '<div class="grand">' + haut + '</div>' : '') + '<h2>' + esc(texte) + '</h2></div><div class="reponses r' + f + '">' + rep.map(function (r) { return '<button type="button" class="rep">' + r[1] + '</button>'; }).join('') + '</div><p id="mot" role="status"></p><button type="button" id="suite" class="gros" hidden>Suivant</button>';
-  aRedire = texte; dire(texte); var faute = false, fini = false;
+  // les réponses écrites se disent aussi : on peut jouer sans savoir lire
+  var ecrites = f === 0 || f === 2 ? ' ' + rep.map(function (r, i) { return (i && i === rep.length - 1 ? 'Ou : ' : '') + r[1].replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&amp;/g, '&').replace(/[.\s]*$/, '.'); }).join(' ') : '';
+  parle(texte + ecrites); var faute = false, fini = false;
   Array.prototype.forEach.call(document.querySelectorAll('.rep'), function (b, i) {
     b.dataset.ok = rep[i][0] ? 1 : 0;
     b.onclick = function () {
       if (fini) return;
       if (!rep[i][0]) { faute = true; b.classList.add('non'); b.disabled = true; son([330, 262]); $('mot').textContent = typo(rep[i][2]); dire(rep[i][2]); return; }
-      fini = true; b.classList.add('oui'); son([523, 659, 784]); var t = f === 0 ? p[1] + '. ' + p[2] : p[2] + ' ' + p[3]; $('mot').textContent = typo(t); $('mot').className = 'bien'; aRedire = t; dire(t);
+      fini = true; b.classList.add('oui'); son([523, 659, 784]); var t = f === 0 ? p[1] + '. ' + p[2] : p[2] + ' ' + p[3]; $('mot').textContent = typo(t); $('mot').className = 'bien'; parle(t + (q.n + 1 < q.l.length ? ' Touche « Suivant ».' : ' Touche « Terminer ».'));
       if (!faute) { q.premier++; if (f > 0 && sus.indexOf(id) < 0) { sus.push(id); ecrire('route-progres-panneaux', sus); } }
       $('suite').hidden = false; $('suite').focus({ preventScroll: true }); $('suite').scrollIntoView({ block: 'nearest' });
     };
@@ -179,7 +184,7 @@ function bilan() {
   var q = partie, JR = window.Joueurs; try { if (JR && JR.actif && JR.actif() && JR.resultat) JR.resultat(q.premier >= q.l.length - 2); } catch (e) { /* sans joueur */ }
   son([523, 659, 784, 1047]);
   $('jeu').innerHTML = '<div class="carton fin"><h2>' + esc(q.premier >= 6 ? 'Quel œil !' : 'Tu en connais déjà plus qu’avant !') + '</h2><div class="rangee">' + q.l.map(function (i) { return img(i, P[i][1]); }).join('') + '</div><p>' + esc('Regarde-les encore une fois. Lequel verras-tu en premier dehors ?') + '</p><div class="choix"><button type="button" class="gros" id="encore">Encore</button><button type="button" class="gros clair" id="autre">Un autre jeu</button></div></div>';
-  $('encore').onclick = function () { lancer(q.f); }; $('autre').onclick = niveaux; dire('Bravo ! Lequel verras-tu en premier dehors ?');
+  $('encore').onclick = function () { lancer(q.f); }; $('autre').onclick = niveaux; parle('Bravo ! Lequel verras-tu en premier dehors ? Touche « Encore », ou « Un autre jeu ».');
 }
 
 /* ───── la chasse : neuf panneaux à trouver en promenade ou en voiture, sans Internet et sans rien écrire ───── */
@@ -205,7 +210,7 @@ $('f-vu').onclick = function () { var oui = vus.indexOf(ouverte) < 0; voir(ouver
 function voisin(d) { var l = Object.keys(FAMILLES).reduce(function (r, f) { return r.concat(IDS.filter(function (i) { return P[i][0] === f; })); }, []); son([520]); fiche(l[(l.indexOf(ouverte) + d + l.length) % l.length]); }
 $('f-avant').onclick = function () { voisin(-1); }; $('f-apres').onclick = function () { voisin(1); }; $('f-dire').onclick = function () { if (muet) basculer(); dire(aRedire); };
 function basculer() { muet = !muet; noter(); $('son').setAttribute('aria-pressed', muet); $('son').setAttribute('aria-label', muet ? 'Remettre le son' : 'Couper le son'); if (muet && window.speechSynthesis) speechSynthesis.cancel(); }
-$('son').onclick = basculer; $('son').setAttribute('aria-pressed', muet);
+$('dis').onclick = function () { if (muet) basculer(); dire(aRedire); }; $('son').onclick = basculer; $('son').setAttribute('aria-pressed', muet);
 document.addEventListener('keydown', function (e) { if (!ouverte) return; if (e.key === 'Escape') fermer(); if (e.key === 'ArrowRight') voisin(1); if (e.key === 'ArrowLeft') voisin(-1); });
 window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
 carnet(); ailleurs(); onglet('carnet');

@@ -1,6 +1,7 @@
 // Contrôle commun de la voix : à 4 ans on ne lit pas. Même modèle que tous.js (dont il reprend les outils), dans Chromium piloté par Playwright.
 //   node outils-jeux/voix.js                         tous les jeux
 //   node outils-jeux/voix.js jeu-calcul jeu-train    seulement ceux-là
+//   node outils-jeux/voix.js jeu-dessin/papier.html  un deuxième écran d'un jeu
 //   options : --captures=DOSSIER   --json=FICHIER   --part=1/3   --touches=10 (6 en 3D)   --vitesse=1 (temps réel)   --ensemble=1 (un seul jeu à la fois)   --journal (tout ce qui est dit, toucher par toucher)
 // Au plus trois jeux à la fois. Code de sortie 1 s'il reste un signalement sûr (✗).
 //
@@ -11,6 +12,8 @@
 //   réponse du jeu affichée mais non dite ; emoji, « undefined » ou balise dans le texte dit.
 // · à vérifier dans le code : message sans aucun mot dit, bouton de suite non annoncé, phrase coupée plus tard, signe mal lu, cible petite.
 // Hors 3D, le temps de la page passe trois fois plus vite (minuteries, horloges, animations et voix ensemble) : les durées notées restent celles de l'enfant.
+// Un jeu sans bouton « 4 ans » (Académia, les cartes, les deuxièmes écrans) est rouvert avec un joueur de 4 ans, créé comme sur la page des joueurs ;
+// s'il faut plusieurs gestes pour y entrer (tous.js, ENTREES), ils sont faits dans l'ordre et chaque écran traversé est écouté.
 // Le navigateur refuse la voix avant le premier toucher : ce qui se tente avant n'est ni compté ni reproché.
 'use strict';
 var fs = require('fs'), path = require('path'), C = require('./tous.js'), option = C.option;
@@ -96,7 +99,7 @@ function partage(ecrit, dit) { var d = plat(dit), e = plat(ecrit); return e.leng
 async function controler(nav, base, jeu) {
   var graves = {}, doutes = {}, journal = [];
   function note(ou, liste, quoi) { (liste[quoi] = liste[quoi] || []).indexOf(ou) < 0 && liste[quoi].push(ou); }
-  var src = ''; fs.readdirSync(path.join(RACINE, jeu)).forEach(function (f) { if (/\.(js|html)$/.test(f) && f !== 'verifier.js') src += fs.readFileSync(path.join(RACINE, jeu, f), 'utf8'); });
+  var src = C.source(jeu), adresse = C.adresse(base, jeu);
   var en3d = /WebGLRenderer|three(\.|-)/.test(src);
   var touches = TOUCHES || (en3d ? 6 : 10), vite = +option('vitesse') || (en3d ? 1 : 3), pause = function (ms) { return C.pause(ms / vite); };
   var ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
@@ -110,8 +113,8 @@ async function controler(nav, base, jeu) {
     p.on('dialog', function (d) { d.dismiss().catch(function () {}); });
     if (vite > 1) { var cdp = await ctx.newCDPSession(p); await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', { playbackRate: vite }); await p.addInitScript(presser, vite); }
     await p.addInitScript(C.outilsPage); await p.addInitScript(fausseVoix); await p.addInitScript(regards);
-    await p.goto(base + '/' + jeu + '/', { waitUntil: 'load', timeout: 45000 });
-    await p.waitForFunction(function () { return __tous.age(4); }, null, { timeout: en3d ? 45000 : 4000, polling: 150 }).catch(function () {});
+    await p.goto(adresse, { waitUntil: 'load', timeout: 45000 });
+    if (!sansAge) await p.waitForFunction(function () { return __tous.age(4); }, null, { timeout: en3d ? 45000 : 4000, polling: 150 }).catch(function () {});
     await pause(en3d ? 600 : 350); return p;
   }
   async function toucher(p, c) { await p.touchscreen.tap(c.x, c.y); }
@@ -141,16 +144,26 @@ async function controler(nav, base, jeu) {
     });
   }
 
-  var p = await ouvrir(), sansRedire = [], vuRedire = false, vus = {}, redireTente = 0;
+  // sans bouton d'âge : un joueur de 4 ans, puis le jeu de nouveau
+  async function joueurDe4() {
+    var fait = await p.evaluate(function () { return !!(window.Joueurs && Joueurs.possible && Joueurs.creer({ nom: 'Essai', perso: 'renard', couleur: Joueurs.COULEURS[0], age: 4 })); }).catch(function () { return false; });
+    if (fait) { await p.close(); sansAge = true; p = await ouvrir(); } return fait;
+  }
+  var chemin = C.ENTREES[jeu] || [], sansAge = chemin.length > 0, p = await ouvrir(), sansRedire = [], vuRedire = false, vus = {}, redireTente = 0;
   try {
+    if (chemin.length || !await p.evaluate(function () { return !!__tous.age(4); })) await joueurDe4();
     var av = await p.evaluate(function () { return __ecoute.etat(); });
     av.textes.forEach(function (t) { vus[t.t] = 1; });
-    for (var i = 0; i <= touches; i++) {
+    for (var i = 0; i <= touches + chemin.length; i++) {
       var nom, ou, c = null, n0 = await p.evaluate(function () { return __voix.dit.length; });
-      if (!i) { nom = '4 ans'; if (!await choisir(p)) { note('entrée', doutes, 'pas de bouton « 4 ans » à l’entrée'); } }
-      else { c = await p.evaluate(function () { return __tous.suivant(); }); if (!c) c = { x: 60 + i * 97 % 270, y: 260 + i * 131 % 420, nom: 'au milieu de l’image' }; nom = c.nom; await toucher(p, c); }
+      if (!i) { nom = '4 ans'; if (!sansAge && !await choisir(p)) { note('entrée', doutes, 'pas de bouton « 4 ans » à l’entrée'); } }
+      else { c = i <= chemin.length ? await (await p.waitForFunction(C.viser, chemin[i - 1], { timeout: 60000, polling: 200 })).jsonValue() : await p.evaluate(function () { return __tous.suivant(); }); if (!c) c = { x: 60 + i * 97 % 270, y: 260 + i * 131 % 420, nom: 'au milieu de l’image' }; nom = c.nom; await toucher(p, c); }
       ou = i + ' ' + nom; await silence(p, i ? 1100 : 1500, 9000);
-      if (p.url().indexOf(base + '/' + jeu + '/') !== 0) { note(ou, doutes, 'le toucher fait quitter le jeu'); break; }
+      if (!i && sansAge) {      // l'écran d'arrivée : rien n'a encore été touché, le navigateur refuse la voix ; on note seulement ce qui est écrit, une fois tout arrivé
+        await p.waitForFunction(function () { return [].some.call(document.querySelectorAll('button'), function (b) { return __tous.vu(b) && !b.disabled && __tous.atteint(b); }); }, null, { timeout: en3d ? 45000 : 4000, polling: 150 }).catch(function () {});
+        av = await p.evaluate(function () { return __ecoute.etat(); }); av.textes.forEach(function (t) { vus[t.t] = 1; }); continue;
+      }
+      if (p.url().indexOf(adresse) !== 0) { note(ou, doutes, 'le toucher fait quitter le jeu'); break; }
       var e = await p.evaluate(function () { return __ecoute.etat(); });
       var nouveaux = e.textes.filter(function (t) { return !vus[t.t]; }), change = e.ecran !== av.ecran;
       if (nouveaux.length && e.dit === n0) { await silence(p, 1700, 9000); e = await p.evaluate(function () { return __ecoute.etat(); }); nouveaux = nouveaux.filter(function (t) { return e.textes.some(function (x) { return x.t === t.t; }); }); }
@@ -168,7 +181,7 @@ async function controler(nav, base, jeu) {
         vuRedire = true; if (e.redire.l < 43.5 || e.redire.h < 43.5) note(ou, doutes, 'bouton pour réécouter de ' + Math.round(e.redire.l) + '×' + Math.round(e.redire.h) + ' : ' + e.redire.nom);
         if (!redireTente && l.length && i) { redireTente = 1; var nb = e.dit; await toucher(p, e.redire); await pause(500); if (await p.evaluate(function () { return __voix.dit.length; }) === nb) note(ou, graves, 'le bouton pour réécouter ne dit rien : ' + e.redire.nom); await silence(p, 100, 9000); }
       } else if (nouveaux.length || l.length) sansRedire.push(ou);
-      if (CAPTURES && (change || i % 5 === 0)) await p.screenshot({ path: path.join(CAPTURES, jeu + '-v' + i + '.jpg'), type: 'jpeg', quality: 60 }).catch(function () {});
+      if (CAPTURES && (change || i % 5 === 0)) await p.screenshot({ path: path.join(CAPTURES, C.nomFichier(jeu) + '-v' + i + '.jpg'), type: 'jpeg', quality: 60 }).catch(function () {});
       e.textes.forEach(function (t) { vus[t.t] = 1; }); av = await p.evaluate(function () { return __ecoute.etat(); });
     }
     if (!vuRedire) note('partout', graves, 'aucun moyen visible de réécouter'); else if (sansRedire.length) note(sansRedire.slice(0, 3).join(' ; '), doutes, 'pas de réécoute sur certains écrans');
@@ -182,7 +195,7 @@ async function controler(nav, base, jeu) {
         document.dispatchEvent(new Event('visibilitychange', { bubbles: true })); dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); }); await pause(150);
       if (await p.evaluate(function () { return speechSynthesis.speaking; })) note('départ', graves, 'la voix continue après le départ');
     } else note('départ', doutes, 'épreuve du départ non faite : rien ne parle');
-    async function rouvrir() { await p.close(); p = await ouvrir(); await choisir(p); await pause(en3d ? 1500 : 700); for (var k = 0; k < 2 && !await attendreVoix(p); k++) { var c = await p.evaluate(function () { return __tous.suivant(); }); if (c) await toucher(p, c); await pause(900); } }
+    async function rouvrir() { await p.close(); p = await ouvrir(); if (!sansAge) await choisir(p); await pause(en3d ? 1500 : 700); for (var k = 0; k < 2 && !await attendreVoix(p); k++) { var c = await p.evaluate(function () { return __tous.suivant(); }); if (c) await toucher(p, c); await pause(900); } }
     await rouvrir();
     // le retour dans le jeu : la phrase en cours ne doit pas suivre l'enfant sur l'autre écran
     if (await attendreVoix(p)) {

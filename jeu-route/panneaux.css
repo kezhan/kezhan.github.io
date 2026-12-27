@@ -1,3 +1,4 @@
+@font-face { font-family: "Baloo 2"; src: url("../ile-des-jeux/lib/baloo2-latin.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
 /* Le carnet des panneaux : un carnet clair, de grands panneaux, rien d'autre. */
 :root { --encre: #23304a; --papier: #fff8ea; --or: #f5b93a; --rouge: #e2533b; --vert: #2f9e5a; --bleu: #1f4f9c; --ombre: 0 4px 0 rgba(35, 48, 74, .16); }
 * { box-sizing: border-box; } [hidden] { display: none !important; }
@@ -6,9 +7,9 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 button:focus-visible, a:focus-visible { outline: 4px solid var(--bleu); outline-offset: 3px; }
 h1, h2, p { margin: 0; text-wrap: balance; }
 svg { width: 26px; height: 26px; fill: none; stroke: var(--encre); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-#barre { display: flex; justify-content: space-between; padding: 10px max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
+#barre { display: flex; gap: 8px; padding: 10px max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
 #barre > * { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 52px; height: 52px; border-radius: 26px; background: var(--papier); box-shadow: var(--ombre); font-weight: 800; font-size: 18px; text-decoration: none; }
-#retour { padding: 0 18px 0 10px; } #son .croix { display: none; } #son[aria-pressed="true"] .ondes { display: none; } #son[aria-pressed="true"] .croix { display: block; }
+#retour { margin-right: auto; padding: 0 18px 0 10px; } #son .croix { display: none; } #son[aria-pressed="true"] .ondes { display: none; } #son[aria-pressed="true"] .croix { display: block; }
 main { width: min(1120px, 100%); margin: 0 auto; padding: 4px 16px 40px; text-align: center; }
 h1 { font-size: clamp(30px, 5.4vw, 50px); line-height: 1.05; font-weight: 800; } #compte { min-height: 26px; font-weight: 700; font-size: 18px; }
 nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 18px; }

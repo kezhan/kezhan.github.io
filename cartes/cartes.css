@@ -303,3 +303,6 @@ body.imprimer main { display: block; }
 .carte footer .tresors { display: inline-flex; gap: .6cqw; vertical-align: middle; margin-left: 1cqw; } .carte footer .tresors .tresor, .carte footer .tresors i { width: 6.5cqw; height: 6.5cqw; } .carte footer .tresors i { border: .5cqw dashed currentColor; border-radius: 1.4cqw; opacity: .45; }
 .tresor { display: block; flex: none; }
 .coffre { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 20px; background: #fff0c9; color: #1d2342; text-align: left; } .coffre .tresor { width: 84px; height: 84px; } .coffre p { margin: 0 !important; } .coffre b, .coffre span, .coffre small { display: block; } .coffre b { font-size: 21px; line-height: 1.1; } .coffre small { font-size: 16px; font-weight: 800; color: #9a3d12; }
+
+/* six onglets sur un petit téléphone couché : « Progrès » passait sous le bouton du son */
+@media (max-height: 460px) and (max-width: 740px) and (orientation: landscape) { body:not([data-age="4"]) .barre nav { gap: 2px; } body:not([data-age="4"]) .barre nav a { padding: 0 6px; font-size: 14.5px; } }
