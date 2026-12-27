@@ -91,7 +91,7 @@
     var e = etat(id), j = J.un(id), age = j ? +j.age : 0;
     return L.concat(e.perso.map(function (x) { var v = x.g === 'avoir' || x.g === 'faire'; return { i: x.i, f: x.f, n: x.n, p: borne(x.p, v ? 0 : 10), d: v && SYMBOLES.indexOf(x.d) >= 0 ? x.d : x.f === 'boutique' ? 'cadeau' : 'etoile', c: '', a: 0, perso: true, g: v ? x.g : '', exauce: v && +x.fait || 0, jour: v && dodos(x.jour) !== null ? x.jour : '', o: v && (x.o === 'noel' || x.o === 'anniversaire') ? x.o : '' }; })).concat(Object.keys(e.essais).filter(function (i) { return ESSAI.test(i) && e.essais[i] && typeof e.essais[i].n === 'string'; }).map(function (i) { var x = e.essais[i]; return { i: i, f: 'ecole', n: x.n, p: +e.fois[i] > 0 ? 5 : 10, d: 'crayons', c: String(x.c || ''), a: 0, r: +x.r || 0 }; })).map(function (m) {
       var r = e.reglages[m.i] || {}, o = {}; Object.keys(m).forEach(function (k) { o[k] = m[k]; });
-      o.p = borne(r.p, m.p); o.montree = r.c === 0 ? false : r.c === 1 ? true : age >= m.a; o.fois = Math.max(0, +e.fois[m.i] || 0); o.attend = e.attente.some(function (x) { return x.i === m.i; }); o.voeu = e.voeux.indexOf(m.i) >= 0 && !m.exauce; return o;
+      o.p = borne(r.p, m.p); o.montree = r.c === 0 ? false : r.c === 1 ? true : age >= m.a; o.cachee = r.c === 0; o.fois = Math.max(0, +e.fois[m.i] || 0); o.attend = e.attente.some(function (x) { return x.i === m.i; }); o.voeu = e.voeux.indexOf(m.i) >= 0 && !m.exauce; return o;
     });
   }
   function une(id, i) { return toutes(id).filter(function (m) { return m.i === i; })[0] || null; }
@@ -181,6 +181,8 @@
     bravo: '<path d="M30 92V56l-10-20q-3-8 4-9t10 8l6 12V16q0-7 6-7t6 7v24-28q0-7 6-7t6 7v28-22q0-7 6-7t6 7v44q0 18-14 30z" fill="#f7cda6"/><path d="M84 12l8-6M88 26h9M82 4l3-4" fill="none" stroke="#ffc94d"/>',
     etoile: '<path d="M50 8 62 37 93 39 69 59 77 90 50 73 23 90 31 59 7 39 38 37z" fill="#ffc94d"/>' };
   function dessin(d) { return PLUS[d] ? '<svg viewBox="0 0 100 100" aria-hidden="true" stroke="#3a2e39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' + PLUS[d] + '</svg>' : window.Dessins && window.Dessins.G[d] ? window.Dessins.un(d) : dessin('etoile'); }
-  window.Missions = { FAMILLES: FAMILLES, LISTE: L, PLUS: PLUS, ETOILES: ETOILES, toutes: toutes, une: une, liste: liste, attente: attente, libre: libre, demander: demander, essayer: essayer, retirer: retirer, valider: valider, refuser: refuser, corriger: corriger, nouvelles: nouvelles,
+  // les missions que l'écran peut accompagner pas à pas (jeu-maison/vrai.js : même identifiant)
+  var GUIDE = ['dents', 'lit', 'ranger', 'table', 'debarrasser', 'vaisselle', 'plier', 'etendre', 'habits', 'cartable', 'plantes', 'balai'];
+  window.Missions = { GUIDE: GUIDE, FAMILLES: FAMILLES, LISTE: L, PLUS: PLUS, ETOILES: ETOILES, toutes: toutes, une: une, liste: liste, attente: attente, libre: libre, demander: demander, essayer: essayer, retirer: retirer, valider: valider, refuser: refuser, corriger: corriger, nouvelles: nouvelles,
     regler: regler, ajouter: ajouter, oter: oter, viser: viser, voeu: voeu, voeux: voeux, calendrier: calendrier, exauces: exauces, sansPrix: sansPrix, fixer: fixer, impossible: impossible, VOEUX: VOEUX, SYMBOLES: SYMBOLES, dodos: dodos, noel: noel, demain: demain, VOEUX_MAX: VOEUX_MAX, etoiles: etoiles, mur: mur, bilan: bilan, dessin: dessin };
 })();

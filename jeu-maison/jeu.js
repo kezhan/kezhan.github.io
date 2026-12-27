@@ -193,10 +193,16 @@
     montrer('defis'); hors = 'Voici tes défis à faire à la maison, en vrai. Touche un défi pour l’écouter et le cocher.'; if (age === 4) dire(hors);
     $('#finDefis').addEventListener('click', function () { audio(); foyer(); });
   }
+  // un défi fait en vrai qui est aussi une mission du carnet : on la demande, et c'est un parent qui dira oui (décocher retire la demande)
+  var CARNET = { habille: 'habits', table: 'table', chambre: 'ranger', linge: 'trier', soin: 'plantes', cartable: 'cartable', plier: 'plier', courses: 'courses', poubelles: 'poubelle', lessive: 'machine', recettes: 'cuisiner', weekend: 'cuisiner' };
+  function carnet(id, oui) {
+    try { var J = window.Joueurs, X = window.Missions, j = J && X && CARNET[id] && J.possible ? J.actif() : null, m = j && X.une(j.id, CARNET[id]); if (!m || !m.montree) return 0; return oui ? X.demander(j.id, m.i) ? m.p : 0 : (X.retirer(j.id, m.i), 0); } catch (e) { return 0; }
+  }
   function cocher(id, b) {
     if (memo.defis[age][id]) delete memo.defis[age][id]; else { memo.defis[age][id] = 1; sons.oui(); var r = b.getBoundingClientRect(); eclats(r.right - 30, r.top + r.height / 2, 10); }
-    noter(); var ok = !!memo.defis[age][id]; b.classList.toggle('coche', ok); b.setAttribute('aria-pressed', ok);
-    if (age === 4) dire(parId(missions, id).defi + (ok ? ' C’est fait, bravo\u00a0!' : ''));
+    noter(); var ok = !!memo.defis[age][id], gain = carnet(id, ok), v = b.querySelector('.montre'); if (v) v.remove(); if (gain) { v = document.createElement('i'); v.className = 'montre'; v.textContent = 'Montre-le à un grand\u00a0: +' + gain + ' points'; b.querySelector('.quoi').appendChild(v); }
+    b.classList.toggle('coche', ok); b.setAttribute('aria-pressed', ok);
+    if (age === 4) dire(parId(missions, id).defi + (ok ? ' C’est fait, bravo\u00a0!' + (gain ? ' Montre-le à un grand.' : '') : ''));
   }
 
   function majPts() { $('#pts').innerHTML = jeu.m.manches.map(function (x, i) { return '<i class="' + (i < jeu.i ? 'ok' : i === jeu.i ? 'ici' : '') + '"></i>'; }).join(''); }
