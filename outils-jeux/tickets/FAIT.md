@@ -102,3 +102,4 @@ Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
 - 27/12/2026 — A8. « Par terre, sur la route » : dix-neuf marques peintes, trois balades où la voiture avance et s'arrête, toutes les fiches, « vue dehors ». `jeu-route/sol.html`, robot `jeu-route/outils/sol.js`.
 - 27/12/2026 — O1. Tout ouvert : plus aucune mission fermée dans les 87 jeux (51 retouchés) ; la mission conseillée brille toujours, étoiles et progrès inchangés. Seule exception, sur l'île : les lieux des compagnons. Robot : `node outils-jeux/ouvert.js`.
 - **A9** (27/12) Pâtisserie : la marque « avec un parent » sur chaque recette, à chaque étape qui chauffe ou coupe, et sur la fiche à imprimer. `jeu-cuisine` et le carnet des missions le disaient déjà.
+- **K18** (27/12) « Pourquoi un avion vole ? » : neuf questions, de la main dans le vent à Navier-Stokes, l’air calculé en direct. `jeu-aeroport/pourquoi.html`, robot `jeu-aeroport/outils/pourquoi.js`, calcul `verifier-air.js`.

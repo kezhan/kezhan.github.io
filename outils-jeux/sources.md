@@ -836,3 +836,18 @@ Marques françaises, dessinées ici, recoupées par recherche le 27/12/2026 ; le
 | PAPI : deux blanches et deux rouges sur la pente (3 degrés), tout rouge trop bas, tout blanc trop haut | confirmé | [Service technique de l’aviation civile](https://www.stac.aviation-civile.gouv.fr/sites/default/files/PAPI.pdf) ; [Transports Canada](https://tc.canada.ca/fr/aviation/centre-reference/circulaires-information/circulaire-information-ci-ndeg-300-006) | résumé de recherche |
 
 - Île de « Prends les commandes » (`jeu-aeroport/modeles/`) : « KayKit Medieval Hexagon Pack », de Kay Lousberg, et « Nature Kit », de Kenney ; domaine public (CC0). L’avion, le phare, la baleine et l’île sont dessinés par le jeu.
+
+## jeu-aeroport (« Pourquoi un avion vole ? »)
+
+Lu en résumé de recherche le 27/12/2026. L’écoulement (Joukowski, sans frottement) est calculé par `air.js` et contrôlé par `verifier-air.js`.
+
+| Affirmation | Verdict | Source |
+|---|---|---|
+| L = C × ½ρv² × S ; C dépend de la forme et de l’angle, et se mesure en soufflerie ou se calcule | confirmé | [NASA, Lift coefficient](https://www.nasa.gov/aeronautics/aeronautics-stem/bga/lift-coefficient/) |
+| L’air du dessus arrive avant ; fumée par bouffées en soufflerie ; la courbure explique la pression | confirmé | [Université de Cambridge, H. Babinsky](https://www.eng.cam.ac.uk/news/how-wings-really-work) |
+| Tuyau resserré : plus vite, moins de pression ; conditions de Bernoulli | confirmé | [éduscol](https://eduscol.education.fr/document/22861/download), [Techno-science](https://www.techno-science.net/fr/definitions/effet-venturi) |
+| Pression de l’air : environ 10 tonnes par m² | confirmé | [Universalis](https://www.universalis.fr/encyclopedie/pression-atmospherique/1-les-unites-de-mesure-de-la-pression/) |
+| Bernoulli 1738 ; Euler publié en 1757 ; Navier 1822 (parfois 1821) ; Stokes 1845 | confirmé | [Histoire de la mécanique des fluides](https://www.wikiwand.com/en/articles/History_of_fluid_mechanics) |
+| Les frères Wright : une à deux cents petites ailes essayées à l’automne 1901 | confirmé | [NASA, 1901 wind tunnel tests](https://www.nasa.gov/aeronautics/aeronautics-stem/bga/1901-wind-tunnel-tests/) |
+| Navier-Stokes : prix d’un million de dollars (2000) ; preuve publiée par OpenAI en septembre 2026 pour l’équation avec force extérieure, pas encore vérifiée par des mathématiciens indépendants. À relire de temps en temps | confirmé à cette date | [Tufts Daily](https://www.tuftsdaily.com/article/2026/09/mathematicians-still-checking-the-navier-stokes-proof-that-openai-claims-to-have-solved), [Datacamp](https://www.datacamp.com/blog/openai-navier-stokes-math-problem) |
+| Densité de l’air au sol 1,225 kg/m³ (atmosphère standard) ; Newton, 1687 | connu, non relu | |
