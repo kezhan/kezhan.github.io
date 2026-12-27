@@ -146,7 +146,6 @@ Ont déménagé (étoiles gardées) : balance vers `jeu-mesures`, sudoku vers `j
 
 ## À reprendre, du plus faible au plus fort
 
-1. `jeu-aeroport` : Panneaux et questions : voler vraiment, le vent et la portance.
-2. `jeu-ponts` : Une bonne idée, une seule vue : voir les forces, casser, recommencer.
-3. `jeu-3d-dinos` : De beaux animaux, peu de défis : chantier de fouille, échelle du temps.
-4. `jeu-3d-safari` : On cherche et on photographie : chaînes alimentaires, traces, vrais comportements.
+1. `jeu-ponts` : Une bonne idée, une seule vue : voir les forces, casser, recommencer.
+2. `jeu-3d-dinos` : De beaux animaux, peu de défis : chantier de fouille, échelle du temps.
+3. `jeu-3d-safari` : On cherche et on photographie : chaînes alimentaires, traces, vrais comportements.

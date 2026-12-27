@@ -226,3 +226,4 @@ button.rang { box-shadow: 0 3px 0 #111c2a; } button.rang:hover { background: #35
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+a.palier { text-decoration: none; background: #ea4b35; color: #fff; } a.palier svg { fill: currentColor; stroke-width: 1; }

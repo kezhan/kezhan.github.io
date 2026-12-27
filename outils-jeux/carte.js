@@ -19,7 +19,6 @@ var PROCHES = [
 ];
 // Les jeux anciens à reprendre, du plus faible au plus fort : jugés sur l'image, les gestes et ce qui manque.
 var REPRENDRE = [
-  ['jeu-aeroport', 'Panneaux et questions : voler vraiment, le vent et la portance.'],
   ['jeu-ponts', 'Une bonne idée, une seule vue : voir les forces, casser, recommencer.'],
   ['jeu-3d-dinos', 'De beaux animaux, peu de défis : chantier de fouille, échelle du temps.'],
   ['jeu-3d-safari', 'On cherche et on photographie : chaînes alimentaires, traces, vrais comportements.']

@@ -245,7 +245,7 @@
   /* ---------- gagner des points en jouant ----------
    * On regarde ce que le jeu enregistre : une mission, une étoile ou une étape de plus qu'avant, c'est une réussite.
    * Les réglages, les dessins gardés et les compteurs ne comptent pas. */
-  var JEU = (/\/(jeu-[\w-]+)\/(?:index\.html)?$/.exec(location.pathname) || [])[1] || '';
+  var JEU = (/\/(jeu-[\w-]+)\/(?:[\w-]+\.html)?$/.exec(location.pathname) || [])[1] || '', PORTE = /\/(?:index\.html)?$/.test(location.pathname);      // un deuxième écran du jeu (vol.html, records.html…) compte pour ce jeu ; ses portes d'entrée, elles, sont sur sa première page
   var SANS = /^(son|muet|age|prise|serie|series|fois|vu|vus|paquets|recus|jour|date|galerie|dessins|palette|tour|ou|srs|mots|record|metres|robe|libre|biblio|films|flocons|lettre|boucle|airs|boite|brouillon|songs|slot|eye|prenom|cahier|niveau|mode|parties|aveugle|lire|defis|cours|ecrit|photos|album|carnet|boule|qualite)$/;
   var SEUL = { 'labo-couleurs': 'tour', 'ecole-des-lettres': 'pages' };          // ces deux jeux n'ont qu'un endroit qui dise « c'est réussi » ; au labo, trois mélanges en font une aussi (voir trois)
   function trois(b) { var o = b && b.ou || {}, r = {}; [4, 7, 9].forEach(function (g) { r[g] = Math.floor((+o[g] || 0) / 3); }); return r; }
@@ -598,9 +598,9 @@
   }
 
   if (S && /\/jeux\/(?:[\w-]+\.html)?$/.test(location.pathname)) document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href*="jeu-"]'); if (a) a.href = adresse(a.href); }, true);
-  if (S && JEU) entrees();
+  if (S && JEU && PORTE) entrees();
   // un jeu sans porte d'entrée (le dojo, le cahier…) : le visage du joueur se pose à côté du bouton « Jeux »
-  if (S && JEU && actif()) window.addEventListener('load', function () { setTimeout(function () {
+  if (S && JEU && PORTE && actif()) window.addEventListener('load', function () { setTimeout(function () {
     var r = document.getElementById('retour'), j = actif(), b; if (!r || !j || document.querySelector('[data-entree]')) return;
     b = document.createElement('button'); b.type = 'button'; b.id = 'qui-joue'; b.setAttribute('aria-label', j.nom + '. Changer de joueur'); b.style.cssText = 'flex:none;box-sizing:border-box;width:48px;height:48px;min-width:48px;min-height:48px;padding:3px;border:3px solid #1d2340;border-radius:50%;background:#fff8ec;display:inline-flex;align-items:center;justify-content:center;cursor:pointer';
     b.innerHTML = dessin(j, 'tete').replace('<svg', '<svg style="width:34px;height:36px;display:block;fill:revert;stroke:revert"'); b.onclick = quiJoue; r.parentNode.insertBefore(b, r.nextSibling);

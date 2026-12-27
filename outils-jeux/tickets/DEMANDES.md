@@ -37,3 +37,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Entrer tout de suite, sans « il faut d’abord » : aussi pour les missions des jeux | Fait le 27 : aucune mission fermée dans les 87 jeux |
 | Dessiner sur du papier, prendre en photo, évaluer l’ensemble et donner des points ; plus tard, Gemini l’embellit (27 décembre) | Fait (`jeu-dessin/papier.html`) ; plus tard, Gemini : [H12](H12.md) |
 | Le code de la route : aussi les symboles peints par terre (27 décembre) | Fait : `jeu-route/sol.html` |
+| Pâtisserie : bien indiquer ce qui se fait avec les parents (27 décembre) | À faire tout de suite : [A9](A9.md) |
+| L’avion : pourquoi il vole, niveau par niveau, en questionnant ; la pression, le profil de l’aile, l’énergie conservée, comment on calcule, jusqu’à Navier-Stokes, et le lien entre toutes ces équations (27 décembre) | À faire tout de suite : [K18](K18.md) |
+| La voiture et le moteur : comment ça marche, comment l’essence brûle, de plus en plus loin ; l’histoire du moteur en carte qui évolue (vapeur, essence, diesel, électrique), avec des objets qui n’évoluent plus et d’autres beaucoup (27 décembre) | À faire : [E6](E6.md), après [K18](K18.md) |
+| Des messages pour convaincre les parents (LinkedIn) : apprendre avec des cartes qui évoluent, comme dans les jeux qu’ils aiment (27 décembre) | À faire : [C4](C4.md) |
