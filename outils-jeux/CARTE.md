@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 107 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 108 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -131,6 +131,7 @@
 - `jeu-france` (Histoire et géographie) Les reliefs, les fleuves et les villes de France.
 - `jeu-3d-globe` (Histoire et géographie) Continents, océans, jour et nuit sur un globe.
 - `jeu-histoire` (Histoire et géographie) Six époques, leurs objets, et une frise à compléter.
+- `jeu-frise` (Histoire et géographie) Dix-huit étapes à jouer, et ce qui se passait ailleurs au même moment.
 - `jeu-mythes` (Histoire et géographie) Jouer huit récits du monde et comprendre leur sens. Au-delà du programme.
 - `jeu-musee` (Musique et arts) Découvrir soixante œuvres du monde entier, et qui a inspiré qui. Au-delà du programme.
 - `jeu-3d-chateau` (Histoire et géographie) À quoi sert chaque partie d’un château fort.
@@ -158,6 +159,7 @@
 - **relier** `jeu-terre`, `jeu-3d-volcan`, `jeu-3d-globe`, `jeu-meteo`, `jeu-gardiens` : Le labo de la Terre calcule le temps long, les séismes et le climat ; l’île volcan se visite, le globe se tourne, la météo se lit au thermomètre, les gardiens agissent. Le labo mène aux quatre.
 - **relier** `jeu-hasard`, `jeu-foire` : Pompon fait sentir les chances, stand par stand ; la foire aux mille lancers va de la donnée au modèle, avec de vrais tirages et de vrais calculs. La foire mène à Pompon.
 - **relier** `jeu-solfege`, `jeu-melodies`, `jeu-rythmes`, `jeu-orchestre`, `partitions`, `jeu-carnet-musique`, `jeu-instruments`, `jeu-son` : Lire les notes, entendre les hauteurs, tenir le rythme, diriger, jouer au piano, au xylophone, à la batterie, à la flûte, au ukulélé et à la guitare, le carnet pour préparer son cours, et le labo pour comprendre le son : un seul chemin de musique (ticket K17).
+- **relier** `jeu-frise`, `jeu-histoire`, `jeu-musee`, `jeu-mythes` : La grande frise montre cinq parties du monde qui avancent ensemble, et fait agir sur une cause ; la machine range les objets de six époques, le musée montre les œuvres, le théâtre joue les récits. La frise mène aux trois.
 - **relier** `jeu-riviere`, `jeu-histoires`, `jeu-musee` : La rivière garde une seule scène, il pleut sur la ville, et change la façon de l’écrire ; la fabrique lit et invente des histoires, le musée montre les livres eux-mêmes. La rivière mène au musée et à la fabrique.
 - **relier** `jeu-musee`, `jeu-artistes`, `jeu-histoire`, `jeu-mythes` : Le musée du monde fait découvrir soixante œuvres par un geste, sur une frise ; l’atelier des artistes fait peindre, la machine raconte les époques, le théâtre joue les récits. Le musée mène aux trois.
 - **relier** `jeu-histoire`, `jeu-3d-egypte`, `jeu-mythes` : Le passé des hommes sur la frise, la vie en Égypte, et les récits que chaque peuple racontait : le théâtre des mythes mène aux deux autres.
