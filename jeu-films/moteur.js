@@ -59,7 +59,8 @@
     function montrerImage(id, fin) { if (imageIci === id) return fin && fin(); imageIci = id; var v = o.images[id], i = v.el; if (!i) { i = v.el = new Image(); i.decoding = 'async'; i.src = racine.Images.adresse(id); } function va() { if (mort || imageIci !== id) return; toile.image(i, id === film.image ? film.masque : (film.masques || {})[id], v.t); fondu = 1; sale = true; if (fin) fin(); } if (i.complete && i.naturalWidth) va(); else { i.addEventListener('load', va); i.addEventListener('error', function () { if (fin) fin(); }); } }
 
     /* ---------- les moments ---------- */
-    var mainMise = null; function horloge() { if (mainMise) return mainMise.u; var c = L[pos]; if (c.genre === 'geste') return c.n + progres; return c.k + borne(dans / c.d, 0, 1); }
+    var mainMise = null, reste = null;      // reste : la suite d'un geste réussi pendant que l'on a mis en pause
+    function horloge() { if (mainMise) return mainMise.u; var c = L[pos]; if (c.genre === 'geste') return c.n + progres; return c.k + borne(dans / c.d, 0, 1); }
     function ecrit(t) { stEl.textContent = insec(t); stEl.hidden = !(o.soustitres !== false || !entendu()) && !G; }
     function entendu() { return !S.muet && !!racine.speechSynthesis; }
     function dire(t) { dernierDit = t; voixFinie = false; parti = pos; if (!S.dire(t, { calme: lent, fin: function () { voixFinie = true; } })) voixFinie = false; }
@@ -69,7 +70,7 @@
     }
     function propre(x) { return JSON.parse(JSON.stringify(x)); }
     function suivant() { entrer(pos + 1); }
-    function jouer() { if (mort || marche) return; if (pos >= L.length) pos = 0; marche = true; zone.classList.remove('arret'); boutons(); S.musique(film.musique); var c = L[pos]; if (!G) { dans = 0; ecrit(c.x); dire(c.x); } else dire(gInfo.x); }
+    function jouer() { if (mort || marche) return; if (pos >= L.length) pos = 0; marche = true; zone.classList.remove('arret'); boutons(); S.musique(film.musique); if (reste) { var f = reste; reste = null; if (G) return f(); } var c = L[pos]; if (!G) { dans = 0; ecrit(c.x); dire(c.x); } else dire(gInfo.x); }
     function pause() { if (!marche) return; marche = false; zone.classList.add('arret'); boutons(); S.taire(); S.musique(null); }
     function aller(t) { t = borne(t, 0, L.duree - 0.01); for (var i = L.length - 1; i > 0 && L[i].t > t; i--); if (L[i].genre !== 'geste' && t - L[i].t > L[i].d * 0.5 && i + 1 < L.length && L[i + 1].genre !== 'geste' && t > ici()) i++; entrer(i); if (!marche) sale = true; }
     function ici() { var c = L[pos]; return c ? c.t + Math.min(c.d, dans) : L.duree; }
@@ -91,9 +92,9 @@
     }
     function termine(seul, rep) {
       if (!gInfo || m.fait[gInfo.s.id]) return; var c = gInfo; m.fait[c.s.id] = { seul: !!seul }; bilan.faits[c.s.id] = 1; if (seul) bilan.seuls[c.s.id] = 1; progres = 1; if (/^(tracer|tirer|glisser|frotter|eclairer|bouger|melanger)$/.test(c.s.geste.type)) S.bruit('juste'); A.fige = true; var garde = G; if (!marche) { marche = true; zone.classList.remove('arret'); boutons(); S.musique(film.musique); }
-      setTimeout(function () { if (mort || G !== garde) return; refaire(); var k = pos + 1; if (rep) { A.mort = true; var r = { genre: 'oui', s: c.s, i: c.i, k: c.n + 1, n: c.n, x: texte(rep, court, m), t: L[pos].t + L[pos].d, rep: true }; r.d = duree(r.x); if (L[k] && L[k].s === c.s && L[k].genre === 'oui') L[k].x = r.x, L[k].d = r.d; else L.splice(k, 0, r); var t = 0; L.forEach(function (x) { x.t = t; t += x.d; }); L.duree = t; chapitres(); } entrer(k); }, fig ? 150 : 480);
+      setTimeout(function va() { if (mort || G !== garde) return; if (!marche) { reste = va; return; } refaire(); var k = pos + 1; if (rep) { A.mort = true; var r = { genre: 'oui', s: c.s, i: c.i, k: c.n + 1, n: c.n, x: texte(rep, court, m), t: L[pos].t + L[pos].d, rep: true }; r.d = duree(r.x); if (L[k] && L[k].s === c.s && L[k].genre === 'oui') L[k].x = r.x, L[k].d = r.d; else L.splice(k, 0, r); var t = 0; L.forEach(function (x) { x.t = t; t += x.d; }); L.duree = t; chapitres(); } entrer(k); }, fig ? 150 : 480);
     }
-    function fermerGeste() { if (!G) return; A.mort = true; if (G.fermer) G.fermer(); G = null; gInfo = null; pan.innerHTML = ''; aideEl.hidden = true; zone.classList.remove('attend'); delete zone.dataset.geste; }
+    function fermerGeste() { reste = null; if (!G) return; A.mort = true; if (G.fermer) G.fermer(); G = null; gInfo = null; pan.innerHTML = ''; aideEl.hidden = true; zone.classList.remove('attend'); delete zone.dataset.geste; }
     function lieu(ev) { var r = calque.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; } var doigt = null;
     calque.addEventListener('pointerdown', function (ev) { if (ev.button > 0) return; if (!G || !G.debut) { if (!G) { if (marche) pause(); else jouer(); } return; } if (doigt !== null || m.fait[gInfo.s.id]) return; ev.preventDefault(); doigt = ev.pointerId; try { calque.setPointerCapture(ev.pointerId); } catch (e) { /* robot */ } G.debut(lieu(ev)); sale = true; });
     calque.addEventListener('pointermove', function (ev) { if (doigt !== ev.pointerId || !G || !G.bouge || m.fait[gInfo.s.id]) return; var l = ev.getCoalescedEvents ? ev.getCoalescedEvents() : []; (l.length ? l : [ev]).forEach(function (e) { if (G && !m.fait[gInfo.s.id]) G.bouge(lieu(e)); }); sale = true; });
