@@ -65,17 +65,18 @@ let bons = 0, ratés = 0; const ok = (v, m) => { if (v) bons++; else { ratés++;
       if (n++ === 5) { const a = await ou(); await ouvrir(false); ok(await part(q.id) === 1 && await part(premier) === 1, 'perdu au rechargement'); const b = await ou(); ok(Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) < 3, 'le héros n’est pas revenu où il était : ' + b); }
     }
     ok(await p.evaluate(r => ceintures(r), region) === 1, 'pas de prix');
-    ok(await p.evaluate(() => P().etincelles) - ét0 === 14, 'étincelles gagnées : ' + (await p.evaluate(() => P().etincelles) - ét0));
+    ok(await p.evaluate(() => P().etincelles) - ét0 === await p.evaluate(r => passagesDe(r).filter(q => !q.gong && !q.apres).reduce((n, q) => n + (q.prix || 1), 0), region), 'étincelles gagnées : ' + (await p.evaluate(() => P().etincelles) - ét0));
     await aller(25, 4); await touche('gong'); await arret(); await p.waitForFunction(() => dialogueOuvert()); await photo('gong'); await p.waitForTimeout(500);
     for (let i = 0; i < 20 && !(await p.$('#dlgChoix button')); i++) { await p.click('#dialogue'); await p.waitForTimeout(400); } await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('#dlgChoix button').click()); await p.waitForTimeout(1500); await pret(); await p.waitForTimeout(500);
-    ok(await part(premier) === 0 && await p.evaluate(r => ceintures(r), region) === 1, 'nouveau tour : la porte se referme, la ceinture reste'); ok((await ou())[1] >= 29, 'nouveau tour : au paillasson');
+    ok(await part(premier) === 0 && await p.evaluate(r => ceintures(r), region) === 1, 'nouveau tour : la porte se referme, la ceinture reste'); ok((await ou())[1] >= await p.evaluate(() => HAUT) - 4, 'nouveau tour : au paillasson');
     ok(await p.evaluate(([i, r]) => besoinPassage(passage(i), r), [long, region]) === 3, 'le deuxième tour n’est pas plus long');
-    // une chose de la maison, la porte du chef
+    // une chose de la maison, la porte du chef (le dehors rouvert, pour revenir dedans)
+    await p.evaluate(([i, r]) => { grandDe(r).p[i] = 9; poserPassages(JEU.scene.getScene('monde').carte); }, [premier, region]); { const c = await p.evaluate(() => JEU.scene.getScene('monde').carte.choses[1].devant); await aller(c.x, c.y); }
     await calme(); const c = await p.evaluate(() => { const c = JEU.scene.getScene('monde').carte.choses[1]; return [c.x, c.y]; }); let [a, b2] = await point(c[0] + .5, c[1], .5); await p.touchscreen.tap(a, b2); await p.waitForFunction(() => ecranCourant === 'chose').catch(() => ok(false, 'la chose ne s’ouvre pas')); await p.evaluate(() => fermerChose()); await p.waitForTimeout(500);
     await aller(25, 26); [a, b2] = await point(26.5, 24, 1); await p.touchscreen.tap(a, b2); await p.waitForFunction(() => dialogueOuvert()).catch(() => ok(false, 'la porte du chef ne répond pas')); await calme();
     // en 2D, la maison garde sa pièce ; de retour en 3D, le bâtiment ; puis dehors
     await p.waitForTimeout(400); await p.click('#btnVue'); await p.waitForTimeout(1500); ok(await p.evaluate(() => { const s = JEU.scene.getScene('monde'); return !s.carte.grand && s.sys.isActive() && s.interieur; }), 'la pièce en 2D'); await photo('2d');
-    await p.click('#btnVue'); await pret(); await p.waitForTimeout(600); await calme(); [a, b2] = await point(21.5, 31, .05); await p.touchscreen.tap(a, b2); await p.waitForFunction(() => P().lieu === 'village').catch(() => ok(false, 'on ne ressort pas'));
+    await p.click('#btnVue'); await pret(); await p.waitForTimeout(600); await calme(); [a, b2] = (await aller(21, await p.evaluate(() => HAUT - 3)), await point(21.5, await p.evaluate(() => HAUT - 1), .05)); await p.touchscreen.tap(a, b2); await p.waitForFunction(() => P().lieu === 'village').catch(() => ok(false, 'on ne ressort pas'));
     await p.waitForFunction(() => { const M = VUE.moteur.etat().M; return M && !M.grand && M.pret; }); ok(true, '');
   } catch (e) { ok(false, 'arrêt : ' + e.message.split('\n')[0]); await photo('arret'); }
   err.forEach(e => ok(false, 'erreur : ' + e));

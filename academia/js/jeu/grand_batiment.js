@@ -17,17 +17,18 @@ const TRESOR = {id: "tresor", nom: "le grand coffre", x: 21, y: 2, w: 2, h: 1, d
 const GRANDS = {
   dojo: {
     prix: {un: "une autre ceinture", est: k => `la ceinture ${k} accrochée au mur`}, notions: {
-      porte: ["denombrer_10", "add_10", "add_20", "add_100"], coffre_g: ["doubles_moities", "partage", "fractions_parts"], coffre_d: ["complements_10", "tables_2_5_10", "tables_toutes"],
+      pierres: ["comparer_quantites", "add_10", "add_20", "tables_2_5_10"], porte: ["denombrer_10", "add_10", "add_20", "add_100"], coffre_g: ["doubles_moities", "partage", "fractions_parts"], coffre_d: ["complements_10", "tables_2_5_10", "tables_toutes"],
       pont: ["complements_10", "add_10", "add_20", "add_100"], escalier: ["comparer_quantites", "comparer_20", "comparer_100", "ranger_10000"],
       levier_g: ["doubles_moities", "tables_2_5_10", "tables_toutes"], levier_d: ["partage", "fractions_parts", "fraction_quantite"]},
-    arrivee: ["Touche la grande porte ! Elle s'ouvre quand tu réponds.", "Tout au fond, il y a un trésor. Sur le chemin, une porte, un pont, un escalier et une grille : chacun s'ouvre quand tu réponds juste !"],
+    arrivee: ["Touche l'étang ! Des pierres sortent de l'eau quand tu réponds.", "Tout au fond du Dojo, il y a un trésor. Sur le chemin, un étang, une porte, un pont, un escalier et une grille : chacun s'ouvre quand tu réponds juste !"],
     plan: {
-      sols: [[14, 30, 24, 32, 0], [14, 20, 21, 24, 2], [24, 30, 21, 24, 2], [14, 30, 12, 21, 2], [14, 20, 9, 12, 4], [24, 30, 9, 12, 4], [14, 30, 0, 9, 4]],
+      taille: [44, 50], sols: [[8, 36, 32, 50, 0], [14, 30, 24, 32, 0], [14, 20, 21, 24, 2], [24, 30, 21, 24, 2], [14, 30, 12, 21, 2], [14, 20, 9, 12, 4], [24, 30, 9, 12, 4], [14, 30, 0, 9, 4]],
       pentes: [{x0: 20, x1: 24, y0: 21, y1: 24, h0: 0, h1: 2}, {x0: 20, x1: 24, y0: 9, y1: 12, h0: 2, h1: 4}],
-      libres: [[14, 29, 25, 30], [20, 23, 21, 23], [14, 18, 21, 23], [25, 29, 21, 23], [14, 29, 19, 20], [14, 29, 12, 14], [14, 18, 9, 10], [25, 29, 9, 10], [14, 29, 6, 8], [14, 29, 1, 4]],
-      pris: [[14, 20], [29, 20], [14, 12], [29, 12], [18, 12], [25, 12], [14, 6], [29, 6], [18, 6], [25, 6], [14, 1], [29, 1], [14, 30], [29, 30], [29, 25]],
+      libres: [[9, 34, 32, 36], [9, 34, 42, 48], [21, 22, 31, 31], [14, 29, 25, 30], [20, 23, 21, 23], [14, 18, 21, 23], [25, 29, 21, 23], [14, 29, 19, 20], [14, 29, 12, 14], [14, 18, 9, 10], [25, 29, 9, 10], [14, 29, 6, 8], [14, 29, 1, 4]],
+      pris: [[10, 34], [11, 34], [32, 34], [33, 34], [10, 45], [11, 45], [32, 45], [33, 45], [19, 33], [24, 33], [19, 43], [24, 43], [19, 47], [24, 47], [14, 33], [15, 33], [28, 33], [29, 33], [14, 44], [28, 44], [29, 44], [14, 20], [29, 20], [14, 12], [29, 12], [18, 12], [25, 12], [14, 6], [29, 6], [18, 6], [25, 6], [14, 1], [29, 1], [14, 30], [29, 30], [29, 25]],
       choses: [[15, 25], [18, 25], [15, 28], [27, 28]],
       passages: [
+        {id: "pierres", nom: "l'étang", x: 21, y: 37, w: 2, h: 5, devant: [21, 42], besoin: 2, ferme: true, astre: 1.6, doigt: 0, dit: "Pour traverser l'étang, il faut des pierres. Chaque bonne réponse en fait sortir de l'eau !", encore: "Des pierres sont sorties ! Encore une réponse.", fait: "Le chemin de pierres est prêt : traverse l'étang !"},
         {id: "porte", nom: "la grande porte", x: 21, y: 24, w: 2, h: 1, devant: [21, 25], besoin: 1, ferme: true, astre: 3.7, doigt: 1.2, dit: "La porte est fermée. Réponds juste, et elle s'ouvre !", fait: "La porte s'ouvre !"},
         {...COFFRE, id: "coffre_g", x: 15, y: 22, devant: [16, 22]}, {...COFFRE, id: "coffre_d", x: 28, y: 22, devant: [27, 22]},
         {id: "pont", nom: "le pont", x: 21, y: 15, w: 2, h: 4, devant: [21, 19], besoin: 2, ferme: true, doigt: -.1, dit: "Le pont n'a plus de planches. Chaque bonne réponse en pose !", encore: "Des planches sont posées ! Encore une réponse.", fait: "Le pont est entier, tu peux passer !"},
@@ -37,16 +38,17 @@ const GRANDS = {
         TRESOR, {id: "gong", nom: "le gong", x: 26, y: 2, w: 2, h: 1, devant: [26, 3], gong: true, doigt: 1.6, dit: "Dong ! Quel beau son !"}]}},
   albion: {
     prix: {un: "un autre pavillon", est: k => `le pavillon ${({blanche: "blanc", verte: "vert", bleue: "bleu", noire: "noir"})[k] || k} hissé près du phare`}, notions: {
-      passerelle: ["en_salutations", "en_couleurs"], coffre_g: ["en_nourriture"], coffre_d: ["en_ecole"], barre: ["en_nombres", "en_jours"], escalier: ["en_animaux", "en_nourriture"],
+      tournant: ["en_salutations", "en_ecole", "en_couleurs"], passerelle: ["en_salutations", "en_couleurs"], coffre_g: ["en_nourriture"], coffre_d: ["en_ecole"], barre: ["en_nombres", "en_jours"], escalier: ["en_animaux", "en_nourriture"],
       levier_g: ["en_couleurs", "en_jours"], levier_d: ["en_nombres", "en_ecole"]},
-    arrivee: ["Touche la passerelle ! Elle descend quand tu réponds.", "Monte sur le bateau et va jusqu'au phare de l'île. La passerelle, la barre, les marches : tout bouge quand tu réponds juste !"],
+    arrivee: ["Touche le pont ! Il tourne quand tu réponds.", "Traverse le port, monte sur le bateau et va jusqu'au phare de l'île. La passerelle, la barre, les marches : tout bouge quand tu réponds juste !"],
     plan: {
-      sols: [[14, 30, 24, 32, 0], [15, 29, 16, 22, 1.2], [21, 23, 14, 16, 1.2], [14, 30, 9, 14, 1.2], [14, 30, 0, 9, 3.2]],
+      taille: [44, 50], sols: [[8, 36, 32, 50, 0], [14, 30, 24, 32, 0], [15, 29, 16, 22, 1.2], [21, 23, 14, 16, 1.2], [14, 30, 9, 14, 1.2], [14, 30, 0, 9, 3.2]],
       pentes: [{x0: 21, x1: 23, y0: 22, y1: 24, h0: 0, h1: 1.2}, {x0: 20, x1: 24, y0: 9, y1: 12, h0: 1.2, h1: 3.2}],
-      libres: [[14, 29, 25, 30], [21, 22, 24, 24], [16, 27, 17, 20], [21, 22, 16, 16], [21, 22, 21, 21], [14, 29, 12, 13], [14, 18, 9, 11], [25, 29, 9, 11], [14, 29, 6, 7], [21, 22, 8, 8], [14, 29, 1, 4]],
-      pris: [[18, 17], [26, 17], [16, 17], [27, 17], [14, 13], [29, 13], [14, 9], [29, 9], [18, 9], [25, 9], [14, 1], [29, 1], ...[16, 17, 18, 19].flatMap(x => [1, 2, 3].map(y => [x, y])), [14, 30], [29, 30], [14, 25]],
+      libres: [[9, 34, 32, 36], [9, 34, 42, 48], [21, 22, 31, 31], [14, 29, 25, 30], [21, 22, 24, 24], [16, 27, 17, 20], [21, 22, 16, 16], [21, 22, 21, 21], [14, 29, 12, 13], [14, 18, 9, 11], [25, 29, 9, 11], [14, 29, 6, 7], [21, 22, 8, 8], [14, 29, 1, 4]],
+      pris: [...[9, 10, 11, 12, 13, 30, 31, 32, 33, 34].flatMap(x => [32, 33, 34].map(y => [x, y])), ...[9, 10, 11, 12, 13].flatMap(x => [43, 44, 45].map(y => [x, y])), [27, 43], [28, 43], [27, 44], [28, 44], [33, 46], [18, 33], [25, 33], [18, 43], [25, 47], [18, 47], [18, 17], [26, 17], [16, 17], [27, 17], [14, 13], [29, 13], [14, 9], [29, 9], [18, 9], [25, 9], [14, 1], [29, 1], ...[16, 17, 18, 19].flatMap(x => [1, 2, 3].map(y => [x, y])), [14, 30], [29, 30], [14, 25]],
       choses: [[15, 25], [18, 25], [15, 28], [27, 28]], habitant: [24, 27],
       passages: [
+        {id: "tournant", nom: "le pont tournant", x: 21, y: 37, w: 2, h: 5, devant: [21, 42], besoin: 2, ferme: true, astre: 2.4, doigt: .1, dit: "Le pont tournant est ouvert pour les bateaux. Chaque bonne réponse le fait tourner !", encore: "Le pont tourne ! Encore une réponse.", fait: "Clac ! Le pont est en place : traverse le port !"},
         {id: "passerelle", nom: "la passerelle", x: 21, y: 22, w: 2, h: 2, devant: [21, 24], besoin: 1, ferme: true, astre: 2.6, doigt: .5, dit: "La passerelle est relevée. Réponds juste, et elle descend !", fait: "La passerelle est posée : monte à bord !"},
         {...COFFRE, id: "coffre_g", x: 16, y: 19, devant: [17, 19]}, {...COFFRE, id: "coffre_d", x: 27, y: 19, devant: [26, 19]},
         {id: "barre", nom: "la barre", x: 24, y: 18, w: 1, h: 1, devant: [24, 19], besoin: 2, astre: 2.6, doigt: 1.2, dit: "Prends la barre ! Chaque bonne réponse rapproche l'île.", encore: "L'île approche ! Encore une réponse.", fait: "Terre ! Le bateau touche l'île."},
@@ -70,6 +72,8 @@ function reparerGrands(lu){
   const objet = v => !!v && typeof v === "object" && !Array.isArray(v), r = {}; if (!objet(lu)) return r;
   for (const [k, g] of Object.entries(lu)) if (GRANDS[k] && objet(g)) {
     const p = {}; if (objet(g.p)) for (const [i, n] of Object.entries(g.p)) if (passagesDe(k).some(q => q.id === i) && Number(n) > 0) p[i] = Math.min(9, Math.floor(Number(n)));
+    // a building gone through before its garden was made: the way in is open, nobody is shut inside
+    const [a, b] = passagesDe(k); if (p[b.id] && !p[a.id]) p[a.id] = 9;
     r[k] = {tour: Math.max(0, Math.min(99, Math.floor(Number(g.tour) || 0))), p};
   }
   return r;
@@ -89,15 +93,16 @@ function hauteurCase(x, y){
 }
 
 function construireGrandeCarte(region){
-  const M = MAISONS[region], grille = v => Array.from({length: HAUT}, () => Array(LARG).fill(v));
+  taillerCarte(GRANDS[region].plan.taille || TAILLE_LIEU);
+  const M = MAISONS[region], bas = HAUT - 1, grille = v => Array.from({length: HAUT}, () => Array(LARG).fill(v));
   const sol = grille("dehors"), bloque = grille(true), herbe = grille(null), maison = grille(null), portes = [];
   const libre = (x0, x1, y0, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { sol[y][x] = "plancher"; bloque[y][x] = false; } };
-  const N = GRANDS[region].plan, h = M.habitant; [...N.libres, [21, 22, 31, 31]].forEach(z => libre(...z)); N.pris.forEach(([x, y]) => { bloque[y][x] = true; });
+  const N = GRANDS[region].plan, h = M.habitant; [...N.libres, [21, 22, bas, bas]].forEach(z => libre(...z)); N.pris.forEach(([x, y]) => { bloque[y][x] = true; });
   const pnj = h && N.habitant ? [{x: N.habitant[0], y: N.habitant[1], cle: h.cle, nom: h.nom, dir: 0, dit: h.dit}] : []; pnj.forEach(n => { bloque[n.y][n.x] = true; });
-  [21, 22].forEach(x => portes.push({x, y: 31, region: "sortie"}));
+  [21, 22].forEach(x => portes.push({x, y: bas, region: "sortie"}));
   const porteChef = {x: 26, y: 23, w: 2, h: 2}; [26, 27].forEach(x => { maison[24][x] = "chef"; portes.push({x, y: 25, region: "chef"}); });
   const choses = M.choses.map((c, i) => { const [x, y] = N.choses[i]; bloque[y][x] = bloque[y][x + 1] = true; return {...c, region, x, y, w: 2, h: 1, devant: {x, y: y + 1}}; });
-  const carte = {sol, bloque, herbe, maison, portes, pnj, etiquettes: [], elements: [], depart: {x: 21, y: 30}, interieur: region, salle: {x: 13, y: 0, w: 18, h: 32, mur: 0}, choses, porteChef, grand: true};
+  const carte = {sol, bloque, herbe, maison, portes, pnj, etiquettes: [], elements: [], depart: {x: 21, y: bas - 2}, interieur: region, salle: {x: 13, y: 0, w: 18, h: HAUT, mur: 0}, choses, porteChef, grand: true};
   poserPassages(carte);
   return carte;
 }

@@ -262,17 +262,18 @@ function devantMaison(x, z){
   return v;
 }
 function cadrer(dt, neuf){
-  const c = M.cam, S = M.salle, h = M.scene.heros, r = innerWidth / innerHeight; let x, z, d;
+  const c = M.cam, S = M.salle, h = M.scene.heros, r = innerWidth / innerHeight; let x, z, d, dehors = 0;
   const G = M.grand, q = G && ecranCourant === "passage" && PASSAGE.q;      // a question: the passage is looked at, above the panel
   if (S) { x = S.x + S.w / 2; z = S.y + S.h * .56; const t = Math.tan(c.fov * Math.PI / 360); d = Math.max((S.w + .6) / 2 / t / r, S.h * .86 / 2 / t) + S.h * .22; }
   else { x = h.x / U; z = (h.y - 7) / U; d = Math.max(15, Math.min(23, 15 * Math.max(1, .95 / r))) * M.zoom;
     if (M.scene.portes && !M.scene.ile && !G) { const p = devantMaison(x, z); M.recul = M.recul === undefined || neuf ? p : lisser(M.recul, p, 2.2, dt); d *= 1.14 + .42 * M.recul; z -= 2.6 * M.recul; } }
-  if (G) { if (q) { x = q.x + q.w / 2; z = q.y + q.h / 2 + (r > 1 ? 3.6 : 4.4); } else { x = Math.min(26, Math.max(18, x)); z = Math.min(27.4, Math.max(3.4, z)); } }
+  if (G) { if (q) { x = q.x + q.w / 2; z = q.y + q.h / 2 + (r > 1 ? 3.6 : 4.4); } else { const w = Math.max(0, Math.min(1, (z - 30) / 3)) * 5; x = Math.min(26 + w, Math.max(18 - w, x)); z = Math.min(HAUT - (w ? 2.6 : 4.6), Math.max(3.4, z)); dehors = w / 5; M.dehors = M.dehors === undefined || neuf ? dehors : lisser(M.dehors, dehors, 2.2, dt); d *= 1 + .55 * M.dehors; z -= M.dehors * (4.2 - Math.max(0, Math.min(3, z - HAUT + 7)) * (r > 1 ? 1 : .35)); } }
+  if (G && M.s.fog) { M.s.fog.near = Math.max(30, d + 12); M.s.fog.far = Math.max(75, d + 60); }
   if (!G && !S && M.s.fog) { M.s.fog.near = Math.max(26, d + 9); M.s.fog.far = Math.max(62, d + 46); }      // the mist begins behind what he looks at
   const dlg = typeof dialogueOuvert === "function" && dialogueOuvert(), bas = S ? 0 : dlg ? 1.6 : .2;
   if (!M.vu || neuf) M.vu = V(x, 0, z + bas); else { M.vu.x = lisser(M.vu.x, x, 6, dt); M.vu.z = lisser(M.vu.z, z + bas, 6, dt); }
   const sol = G ? haut(h.x / U, (h.y - 7) / U) : 0; M.sol = M.sol === undefined || neuf ? sol : lisser(M.sol, sol, 5, dt);
-  const l = S ? M.lacet * .35 : M.lacet, t = S ? .62 : M.tangage, y = (S ? 1.1 : .7) + M.sol;
+  const l = S ? M.lacet * .35 : M.lacet, t = S ? .62 : M.tangage - (G && !q ? .2 * (M.dehors || 0) : 0), y = (S ? 1.1 : .7) + M.sol;
   c.position.set(M.vu.x + Math.sin(l) * Math.cos(t) * d, y + Math.sin(t) * d, M.vu.z + Math.cos(l) * Math.cos(t) * d); c.lookAt(M.vu.x, y, M.vu.z);
   M.lampe.position.set(M.vu.x - (G ? 5 : 9), 20 + M.sol, M.vu.z + 7); M.lampe.target.position.set(M.vu.x, M.sol, M.vu.z - 1);
   if (G) G.maj(dt, {x: h.x / U, z: (h.y - 7) / U}, c);
