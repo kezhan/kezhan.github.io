@@ -7,6 +7,7 @@
  *   report    objet, bon : reporter un bâton d'un mètre le long d'un objet
  *   tri       boites [noms], items [{ t, b numéro de la boite }] : ranger des étiquettes une par une
  *   jetons    genre « sous » (centimes) ou « poids » (grammes, avec la balance), pieces, bon, max : faire une somme, ou peser
+ *   aiguilles bon [heure, minutes], depart : tourner les aiguilles, quart d'heure par quart d'heure
  *   partage   n jetons, taille (de quoi un tour enlève), bon (nombre de tours), groupes (l'enfant fait des paquets) ou nb assiettes à servir */
 (function (monde) {
   'use strict';
@@ -102,5 +103,15 @@
     };
     g.verifier(function () { var a = s(), bien = a === q.bon && (!q.max || t.length <= q.max); g.juger(bien, function () { t = g.X.moins(q.bon, q.pieces); m(); }); if (!bien) g.conseil(a === q.bon ? 'Le compte est bon, mais on peut utiliser moins de pièces et de billets.' : poids ? (a < q.bon ? 'Le plateau des masses est trop léger : ajoutes-en.' : 'Le plateau des masses est trop lourd : enlèves-en.') : 'Tu as mis ' + nom(a) + '. Il faut ' + nom(q.bon) + '.'); }); m();
     g.toucher(z, function (k) { if (k[0] === '+') { if (t.length < 12) t.push(+k.slice(1)); } else t.splice(+k.slice(1), 1); g.tic(); m(); });
+  };
+
+  G.aiguilles = function (z, vue, q, g) {
+    var t = (q.depart || [12, 0])[0] % 12 * 60 + (q.depart || [12, 0])[1], but = q.bon[0] % 12 * 60 + q.bon[1], tenu = false, m = function () { $c.innerHTML = g.X.montre(Math.floor(t / 60) || 12, t % 60, true); }, $c;
+    z.innerHTML = '<div class="tout"></div><div class="reglages"><div class="outils"><button type="button" data-k="-60" aria-label="Reculer d’une heure">−</button><b><i class="rouge">petite</i> 1 heure</b><button type="button" data-k="60" aria-label="Avancer d’une heure">+</button></div><div class="outils"><button type="button" data-k="-15" aria-label="Reculer d’un quart d’heure">−</button><b><i class="bleue">grande</i> 15 min</b><button type="button" data-k="15" aria-label="Avancer d’un quart d’heure">+</button></div></div>'; $c = z.firstChild; m();
+    var va = function (d) { t = (t + d + 1440) % 720; m(); }; g.toucher(z, function (k) { va(+k); g.tic(); });
+    // on peut aussi tirer la grande aiguille : la petite suit
+    var tire = function (ev) { var r = $c.querySelector('svg').getBoundingClientRect(), a = Math.atan2(ev.clientX - r.left - r.width / 2, r.top + r.height / 2 - ev.clientY), v = Math.round(a / Math.PI * 2 + 4) % 4 * 15, d = v - t % 60; if (d > 30) d -= 60; if (d < -30) d += 60; if (d) va(d); };
+    $c.addEventListener('pointerdown', function (ev) { if (!g.actif()) return; tenu = true; try { $c.setPointerCapture(ev.pointerId); } catch (e) { /* tant pis */ } tire(ev); }); $c.addEventListener('pointermove', function (ev) { if (tenu && g.actif()) tire(ev); }); ['pointerup', 'pointercancel'].forEach(function (e) { $c.addEventListener(e, function () { tenu = false; }); });
+    g.verifier(function () { var bien = t === but; g.juger(bien, function () { t = but; m(); }); if (!bien) g.conseil('Ton horloge montre ' + g.X.heure(Math.floor(t / 60) || 12, t % 60) + '. ' + (t % 60 !== but % 60 ? { 0: 'La grande aiguille doit être sur 12.', 15: 'Pour « et quart », la grande aiguille va sur 3.', 30: 'Pour la demie, la grande aiguille va sur 6.', 45: 'Pour « moins le quart », la grande aiguille va sur 9.' }[but % 60] : 'La grande aiguille est bien placée. Regarde la petite, la rouge.')); });
   };
 })(typeof window === 'undefined' ? global : window);

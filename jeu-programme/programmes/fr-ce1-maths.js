@@ -1,7 +1,7 @@
 /* Mathématiques, CE1, France : chaque ligne des « Objectifs d'apprentissage » du programme de cycle 2, mot pour mot (même forme que fr-cp-maths.js).
  * Un identifiant déjà pris au CP désigne la même idée, un an plus loin. max : le plus grand nombre. suite : ce qui n'est pas encore là, dit à l'enfant et au parent. */
 (window.Programmes = window.Programmes || []).push({
-  id: 'fr-ce1-maths', pays: 'France', classe: 'CE1', matiere: 'Mathématiques', max: 1000, suite: 'La suite du CE1 arrive : la monnaie, l’heure, les figures.',
+  id: 'fr-ce1-maths', pays: 'France', classe: 'CE1', matiere: 'Mathématiques', max: 1000, suite: 'La fin du CE1 arrive : les solides, les figures, se repérer et les données.',
   source: { titre: 'Programme de mathématiques du cycle 2, annexe 4 du Bulletin officiel n° 41 du 31 octobre 2024',
     url: 'https://www.education.gouv.fr/sites/default/files/document/Annexe%204%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20du%20cycle%202-403821.pdf' },
   parties: [
@@ -66,6 +66,22 @@
       ['masses', 'Comparer des masses', 'Comparer des masses.', 'massesM', 'jeu-mesures', 'Au marché, pèse deux fruits différents. De combien de grammes l’un dépasse-t-il l’autre ?'],
       ['repmasse', 'Des masses à retenir', 'Disposer de quelques masses de référence.', 'repMasseM', 'jeu-mesures', 'Pèse un œuf, une pomme et une brique de lait. Retiens ces trois nombres.'],
       ['estmasse', 'Grammes ou kilos ?', 'Estimer la masse d’objets du quotidien en gramme ou en kilogramme.', 'estMasseM', 'jeu-mesures', 'Soupèse ton cartable et devine sa masse. Puis pèse-le. Étais-tu loin ?']
+    ] },
+    { nom: 'La monnaie', dessin: 'monnaie', extrait: true, lignes: [
+      ['centimes', 'Euros et centimes', 'Connaitre le lien entre les euros et les centimes.', 'centM', 'jeu-monnaie', 'Cherche des pièces de centimes. Avec lesquelles peux-tu faire un euro ?'],
+      ['deuxbourses', 'Où y a-t-il le plus ?', 'Comparer les valeurs en euro de deux ensembles constitués de pièces et de billets.', 'deuxboursesM', 'jeu-monnaie', 'Fais deux tas de pièces. Devine lequel vaut le plus, puis compte.'],
+      ['bourse', 'Compter l’argent', 'Déterminer la valeur en euro et centime d’euro d’un ensemble constitué de pièces et de billets.', 'bourseM', 'jeu-monnaie', 'Vide une tirelire ou un portemonnaie avec un grand. Combien d’euros et de centimes ?'],
+      ['payer', 'Préparer une somme', 'Constituer avec des euros et des centimes d’euro une somme d’argent d’une valeur donnée.', 'payerM', 'jeu-monnaie', 'À la boulangerie, prépare toi-même le prix exact, avec les centimes.'],
+      ['achats', 'Faire les courses', 'Simuler des achats en manipulant des pièces et des billets fictifs.', 'achatsM', 'jeu-monnaie', 'Joue à la marchande avec de vraies étiquettes de prix, et achète deux choses à la fois.'],
+      ['rendre', 'Rendre la monnaie', 'Rendre la monnaie.', 'rendreM', 'jeu-monnaie', 'Un grand te paie avec un billet de 5 €. Rends-lui la monnaie en partant du prix.'],
+      ['virgule', 'Lire un prix', 'Connaitre le sens de l’écriture à virgule d’une somme d’argent.', 'virguleM', 'jeu-monnaie', 'Au magasin, lis trois prix à voix haute : tant d’euros et tant de centimes.']
+    ] },
+    { nom: 'L’heure et les durées', dessin: 'heure', extrait: true, lignes: [
+      ['heure', 'Et quart, et demie', 'Lire l’heure sur une horloge à aiguilles lorsque l’heure est donnée en heures entières, en heures et demi-heure ou en heures et quarts d’heure.', 'heureM', 'jeu-horloge', 'Annonce l’heure à la maison chaque fois que la grande aiguille passe sur 3, 6, 9 ou 12.'],
+      ['aiguilles', 'Tourner les aiguilles', 'Positionner les aiguilles d’une horloge correspondant à une heure donnée en heures entières, en heures et demi-heure ou en heures et quart d’heure.', 'aiguillesM', 'jeu-horloge', 'Fabrique une horloge en carton. Un grand dit une heure, et tu places les aiguilles.'],
+      ['moments', 'Le matin et l’après-midi', 'Connaitre, utiliser et distinguer les heures du matin et celles de l’après-midi.', 'matinM', 'jeu-horloge', 'Regarde une montre à chiffres cet après-midi. Quel nombre lis-tu ? Enlève 12.'],
+      ['uniteduree', 'Heures et minutes', 'Connaitre les unités de mesure de durée, heure et minute, et les symboles associés (h et min).', 'dureeUM', 'jeu-horloge', 'Ferme les yeux et rouvre-les quand tu crois qu’une minute est passée. Vérifie.'],
+      ['durees', 'Combien de temps ?', 'Comparer et mesurer des durées écoulées entre deux instants affichés sur une horloge (pour des intervalles de temps situés dans une même journée, avec des heures données en heures entières, en heures et demi-heure ou en heures et quarts d’heure).', 'dureesM', 'jeu-horloge', 'Note l’heure au début et à la fin d’un jeu. Combien de temps as-tu joué ?']
     ] }
   ]
 });
