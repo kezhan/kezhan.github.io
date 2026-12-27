@@ -156,13 +156,13 @@
       g('allemand', 'Allemand', 'jeu-allemand jeu-langues', { L: [8, 'cycle 2', 'l26', 'A1.1 en deuxième langue, si l’alphabétisation est en français'] }),
       g('langues', 'Luxembourgeois, anglais, chinois, espagnol et bonjour du monde', 'jeu-langues jeu-anglais jeu-espagnol jeu-poste') ] },
     { id: 'sciences', nom: 'Sciences et nature', mesure: false, notions: [
-      g('matiere', 'La matière et les états de l’eau', 'jeu-matiere jeu-meteo jeu-cristaux', { F: [CE2, 'cycle 2', 'fm', 'reconnaître les trois états et les changements d’état de l’eau'] }),
+      g('matiere', 'La matière et les états de l’eau', 'jeu-matiere jeu-meteo jeu-cristaux jeu-chimie', { F: [CE2, 'cycle 2', 'fm', 'reconnaître les trois états et les changements d’état de l’eau'] }),
       g('vivant', 'Les animaux et les plantes', 'jeu-ferme jeu-potager jeu-foret jeu-3d-abeilles jeu-3d-ocean jeu-microscope jeu-vivant jeu-gardiens', { F: [CE2, 'cycle 2', 'fm', 'le monde vivant, ses interactions, sa diversité, le respecter'] }),
       g('circuits', 'Les circuits électriques', 'jeu-circuits', { F: [CE2, 'cycle 2', 'fm', 'réaliser des circuits simples, sans danger'] }),
       g('objets', 'Les objets et les machines', 'jeu-engrenages jeu-ponts jeu-aeroport jeu-3d-chantier', { F: [12, 'cycle 3', 'fm', 'décrire un objet technique, ses fonctions, ses matériaux'] }),
       g('corps', 'Le corps et la santé', 'jeu-corps jeu-3d-corps jeu-sante'),
       g('terre', 'La Terre, l’espace et le passé lointain', 'jeu-planetes jeu-3d-fusee jeu-3d-volcan jeu-3d-dinos'),
-      g('lumiere', 'La lumière, les couleurs et les idées de sciences', 'jeu-lumiere jeu-couleurs cartes'),
+      g('lumiere', 'La lumière, les couleurs et les idées de sciences', 'jeu-lumiere jeu-couleurs jeu-pomme cartes'),
       g('internet', 'Internet', 'jeu-internet') ] },
     { id: 'monde', nom: 'Le monde', mesure: false, notions: [
       g('temps', 'Le jour, l’heure et le calendrier', 'jeu-horloge jeu-calendrier calendriers-avent', { F: [CE2, 'cycle 2', 'fm', 'le jour et la nuit, lire l’heure et les dates'] }),

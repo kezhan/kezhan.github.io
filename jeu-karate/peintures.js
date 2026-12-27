@@ -26,8 +26,10 @@ function ceinture(x, a, b, l, c, o) { const e = 46; const bout = s => forme(x, [
 const monde = () => window.MONDE ? Promise.resolve() : new Promise((oui, non) => { const s = document.createElement('script'); s.src = '../jeu-tour-du-monde/monde.js'; s.onload = oui; s.onerror = non; document.head.append(s); });
 async function carte(x, lon0, lon1, lat0, lat1, teinte) {
   await monde(); const kx = L / (lon1 - lon0), my = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)), y0 = my(lat0), y1 = my(lat1), P = (lo, la) => [(lo - lon0) * kx, H - (my(la) - y0) / (y1 - y0) * H];
-  window.MONDE.forEach(([k, , R]) => R.forEach(l => { x.beginPath(); for (let i = 0; i < l.length; i += 2) x[i ? 'lineTo' : 'moveTo'](...P(l[i] / 10, Math.max(-80, l[i + 1] / 10))); x.closePath(); x.fillStyle = teinte(k); x.fill(); x.strokeStyle = 'rgba(70,58,50,.55)'; x.lineWidth = 3; x.lineJoin = 'round'; x.stroke(); })); return P;
+  window.MONDE.forEach(([k, , R]) => R.forEach(l => { const lon = []; for (let i = 0, d = 0; i < l.length; i += 2) { if (i && Math.abs(l[i] - l[i - 2]) > 1800) d += l[i] < 0 ? 360 : -360; lon.push(l[i] / 10 + d); } const m = lon.reduce((s, v) => s + v, 0) / lon.length, tour = m < -180 ? 360 : m > 180 ? -360 : 0;      // un pays à cheval sur la ligne de changement de date reste d'un seul morceau
+    x.beginPath(); lon.forEach((v, i) => x[i ? 'lineTo' : 'moveTo'](...P(v + tour, Math.max(-80, l[i * 2 + 1] / 10)))); x.closePath(); x.fillStyle = teinte(k); x.fill(); x.strokeStyle = 'rgba(70,58,50,.55)'; x.lineWidth = 3; x.lineJoin = 'round'; x.stroke(); })); return P;
 }
+export { L, H, ENCRE, ROUGE, ciel, rond, forme, ecrire, vagues, nuage, colline, carte, hasard };
 const PEINDRE = {
   async carte(x) {
     x.fillStyle = '#a9d3dc'; x.fillRect(0, 0, L, H); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 5; x.lineCap = 'round'; for (let i = 0; i < 70; i++) { const a = hasard() * L, b = hasard() * H; x.beginPath(); x.arc(a, b, 16, Math.PI, 0); x.arc(a + 32, b, 16, Math.PI, 0); x.stroke(); }
@@ -72,5 +74,4 @@ const PEINDRE = {
     [['#e9b44c', 1]].forEach(([c]) => { const a = 180, b = 690; forme(x, [[a - 60, b - 190], [a - 16, b - 190], [a + 26, b - 70], [a - 14, b - 60]], ROUGE); forme(x, [[a + 60, b - 190], [a + 16, b - 190], [a - 26, b - 70], [a + 14, b - 60]], '#2f6fc4'); rond(x, a, b, 88, '#a97a1c'); rond(x, a, b, 78, c); ecrire(x, '1', a, b + 6, 110, '#7a5510'); });
   }
 };
-export const NOMS = Object.keys(PEINDRE);
-export async function peinture(nom) { if (!faites[nom]) { const c = document.createElement('canvas'); c.width = L; c.height = H; const x = c.getContext('2d'); g = 7; try { await document.fonts.load('800 40px "Baloo 2"'); } catch (e) { /* tant pis */ } await PEINDRE[nom](x); x.globalAlpha = .06; for (let i = 0; i < 900; i++) { x.fillStyle = i % 2 ? '#fff' : '#6a4a20'; x.fillRect(hasard() * L, hasard() * H, 30 + hasard() * 60, 2); } x.globalAlpha = 1; faites[nom] = c; } return faites[nom]; }
+export async function peinture(nom) { if (!faites[nom]) { const c = document.createElement('canvas'); c.width = L; c.height = H; const x = c.getContext('2d'); g = 7; try { await document.fonts.load('800 40px "Baloo 2"'); } catch (e) { /* tant pis */ } await (PEINDRE[nom] || (await import('./peintures-sports.js')).PEINDRE[nom])(x); x.globalAlpha = .06; for (let i = 0; i < 900; i++) { x.fillStyle = i % 2 ? '#fff' : '#6a4a20'; x.fillRect(hasard() * L, hasard() * H, 30 + hasard() * 60, 2); } x.globalAlpha = 1; faites[nom] = c; } return faites[nom]; }
