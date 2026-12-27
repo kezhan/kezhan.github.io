@@ -2040,6 +2040,9 @@ Ticket J3, 27 décembre 2026. Tout a été lu par **extraits de recherche** seul
 | `perseides` : poussières de Swift-Tuttle (1862), Schiaparelli 1866 | confirmé ; la NASA écrit 1865, d’autres 1867 pour l’annonce | [INAF](https://indico.ict.inaf.it/event/907/contributions/6211/contribution.pdf) ; [NASA](https://science.nasa.gov/solar-system/comets/109p-swift-tuttle) |
 | `automne` : le jaune était caché, le rouge souvent fabriqué | confirmé | Harvard Forest ; National Park Service |
 | `flocon` : Kepler, 1611 ; six par la glace | confirmé | [Nature](https://www.nature.com/articles/480455a) |
+| `raconte-do` : ut, ré, mi, fa, sol, la, premières syllabes d’un hymne latin qui monte d’une note à chaque bout ; Guido d’Arezzo, 11e siècle ; « si » ajouté bien plus tard | confirmé ; le rôle exact de Guido est une tradition, on écrit « on dit que » | [Wikipédia](https://www.wikipedia.org/wiki/Ut_queant_laxis) ; [Christian History Institute](https://christianhistoryinstitute.org/magazine/article/the-original-do--re--mi) |
+| `raconte-wombat` : crottes en cubes, formées à la fin de l’intestin, aux endroits plus ou moins raides (équipe de Patricia Yang et David Hu) | confirmé | [Smithsonian](https://www.smithsonianmag.com/smart-news/scientists-have-solved-mystery-how-wombats-poop-cubes-180976898/) ; [Science News](https://www.sciencenews.org/article/how-wombats-poop-cubes) ; [PBS Nova](https://www.pbs.org/wgbh/nova/article/wombats-poop-cubes) |
+| `raconte-blague` : jeu de mots traditionnel ; idées « Dans le livre » de tous les défis | connu, non relu | |
 | `lune` : 29 jours et demi | calcul (mois lunaire moyen) ; connu, non relu | |
 | `ombre`, `piece`, `glacon`, `angle`, `trente`, `merci`, `zzz`, `aveugle`, `tache`, `equilibre`, `reflexe`, `avant`, `moment`, `jeu`, `elastique`, `regle`, `cloche`, `table`, `boites`, `prenom`, `humeurs`, `feuille`, `orage-mains` | connu, non relu ; les nombres sont recalculés | |
 

@@ -8,8 +8,9 @@ if (process.argv[2] === '--fuseau') { const s = []; for (let k = 0; k < 1130; k+
 
 /* ---------- la fiche de chaque défi ---------- */
 const sources = lu('outils-jeux/sources.md').split('## Un défi chaque jour (`jeu-defi`)')[1].split('\n## ')[0], son = lu('jeu-son/experiences.js');
-ok(L.length >= 60, 'au moins soixante défis : ' + L.length); ok(L.filter(d => d.m === 'musique').length * 3 >= L.length, 'un tiers de musique au moins'); ok(new Set(L.map(d => d.i)).size === L.length && new Set(L.map(d => d.n)).size === L.length, 'un nom chacun'); ok(L.filter(d => d.p).length >= 25, 'assez de défis de rechange');
+ok(L.filter(d => /^raconte-/.test(d.i)).length >= 3 && L.length >= 60, 'au moins soixante défis : ' + L.length); ok(L.filter(d => d.m === 'musique').length * 3 >= L.length, 'un tiers de musique au moins'); ok(new Set(L.map(d => d.i)).size === L.length && new Set(L.map(d => d.n)).size === L.length, 'un nom chacun'); ok(L.filter(d => d.p).length >= 25, 'assez de défis de rechange');
 ok(Object.keys(D.MATIERES).every(m => L.filter(d => d.m === m).length >= 3), 'chaque matière a ses défis');
+const idees = fs.readdirSync(path.join(R, 'jeu-notions')).filter(f => /\.js$/.test(f)).flatMap(f => [...lu('jeu-notions/' + f).matchAll(/\bid: '([a-z]+)', niv/g)].map(m => m[1]));
 function phrase(t, x, max) { ok(typeof t === 'string' && /[.!?…]( »)?$/.test(t) && t.length <= max && !/ {2}|\w'\w|undefined|NaN|[\u{1F000}-\u{1FFFF}]/u.test(t), x + ' : « ' + t + ' » (' + String(t).length + ')'); }
 const DANGER = /bougie|allumette|briquet|flamme|javel|alcool|ammoniac|vinaigre|bicarbonate|prise électrique|sur une chaise|four\b|bouillant|autour du cou|au bord de la route/i;
 L.forEach(d => {
@@ -23,6 +24,7 @@ L.forEach(d => {
   if (v.c) ok(/\?$|…$|!$/.test(v.q) && v.c.length === 3 && new Set(v.c).size === 3 && v.ok >= 0 && v.ok <= 2 && v.c.every(c => c.length <= 48), x + ' : devinette');
   if (v.x !== undefined) { ok(v.min <= v.x && v.x <= v.max && v.min >= 0, x + ' : mesure'); for (let k = v.min; k <= v.max; k++) phrase(v.dire(k), x + ' mesure ' + k, 180); if (v.min <= 1) ok(!/\b1 (secondes|sortes|grains|mètres|kilomètres)/.test(v.dire(1)), x + ' : un, au singulier : ' + v.dire(1)); }
   ok(fs.existsSync(path.join(R, d.cr[0], 'index.html')) && d.cr[1].length >= 8 && d.cr[1].length <= 42, x + ' : la page qui creuse, ' + d.cr); if (d.cr[2]) ok(new RegExp("\\bid?: '" + d.cr[2] + "'").test({ 'jeu-son': son, 'jeu-experiences': lu('jeu-experiences/donnees.js'), 'jeu-notes': lu('jeu-notes/recettes.js') }[d.cr[0]] || ''), x + ' : la partie ' + d.cr[2] + ' de ' + d.cr[0]);
+  phrase(d.li[0], x + ' livre', 110); if (d.li[1]) ok(idees.includes(d.li[1]), x + ' : la case ' + d.li[1] + ' de la carte des idées');
   ok(sources.includes('`' + x + '`'), x + ' : pas de source'); const im = I.scene(x); ok(im.length > 600 && !/NaN|undefined| id=|<script/.test(im), x + ' : image');
   if (d.quand) ok(d.quand.length === 2 && d.quand.every(q => /^\d\d-\d\d$/.test(q)), x + ' : dates');
 });
