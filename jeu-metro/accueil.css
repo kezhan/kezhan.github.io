@@ -1,0 +1,29 @@
+/* L'accueil du métro (accueil.js) : le titre est la plaque bleue du nom de la station ; les entrées sont des panneaux de quai, sombres, au trait de couleur. */
+.lieu h1 { padding: .06em .8em .12em; border-radius: 6px; background: #1f55a0; color: #fff; text-shadow: none; font-size: clamp(21px, calc(var(--k) * 34), 46px); line-height: 1.1; white-space: nowrap; box-shadow: 0 0 0 4px #fdfdf8, 0 0 0 7px #1b2e4a, 0 10px 18px rgba(5, 15, 30, .45); }
+.lieu.debout h1 { font-size: calc(var(--k) * 27); }
+.lieu .plaque { align-self: center; padding: 8px 18px 10px; border-radius: 10px; background: #1b2e4a; color: #fff; box-shadow: 0 0 0 3px #fdfdf8, 0 9px 18px rgba(15, 10, 40, .45); border-top: 8px solid #e5484d; }
+#age7 .plaque { border-top-color: #ffc93c; }
+.lieu .plaque b { font-size: clamp(20px, calc(var(--k) * 27), 34px); color: #fff; }
+.lieu .plaque .quoi { color: #d6e6f5; }
+.lieu .plaque .jouer { background: #ffc93c; color: #33260a; }
+.lieu .plaque .ou { color: #ffdf8a; }
+.lieu .porte:focus-visible { outline: none; } .lieu .porte:focus-visible .plaque { outline: 4px solid #ffc93c; outline-offset: 5px; }
+.lieu .plaque .jouer { animation: cligneJ 2.8s ease-in-out infinite; } #age7 .plaque .jouer { animation-delay: 1.4s; }
+@keyframes cligneJ { 0%, 60%, 100% { box-shadow: 0 0 0 0 rgba(255, 201, 60, 0); } 30% { box-shadow: 0 0 0 7px rgba(255, 201, 60, .45); } }
+
+/* la rame entre en gare, puis ouvre ses portes ; quand on la touche, elle repart et revient */
+.arrive { animation: arrive 3.4s cubic-bezier(.12, .6, .2, 1) both; } @keyframes arrive { from { transform: translateX(-1500px); } }
+.vantail { animation: ouvreG .8s ease-in-out 3.5s both; } .vantail.g { transform: translateX(-38px); } .vantail.d { transform: translateX(38px); animation-name: ouvreD; }
+@keyframes ouvreG { from { transform: none; } to { transform: translateX(-38px); } } @keyframes ouvreD { from { transform: none; } to { transform: translateX(38px); } }
+.vif .arrive { animation: repart 5.2s ease-in-out; } @keyframes repart { 0%, 12% { transform: none; } 42% { transform: translateX(2200px); } 42.1% { transform: translateX(-1500px); } 84%, 100% { transform: none; } }
+.vif .vantail.g { animation: refermeG 5.2s; } .vif .vantail.d { animation: refermeD 5.2s; }
+@keyframes refermeG { 0%, 100% { transform: translateX(-38px); } 9%, 87% { transform: none; } } @keyframes refermeD { 0%, 100% { transform: translateX(38px); } 9%, 87% { transform: none; } }
+.lueur { animation: lueur .8s 3.5s both; } @keyframes lueur { from { opacity: 0; } }
+.tete { animation: hoche 4s ease-in-out infinite; } .t1 { animation-delay: -1.2s; } .t2 { animation-delay: -2.6s; } @keyframes hoche { 50% { transform: translateY(4px); } }
+.pend { transform-origin: 50% 0; animation: pend 6s ease-in-out infinite; } @keyframes pend { 0%, 100% { transform: rotate(-.7deg); } 50% { transform: rotate(.7deg); } } .pend.vif { animation: pendV 1.6s; } @keyframes pendV { 20% { transform: rotate(6deg); } 50% { transform: rotate(-4deg); } 80% { transform: rotate(2deg); } }
+.cli { animation: cli 1.4s steps(1) infinite; } @keyframes cli { 70% { opacity: .15; } }
+.ligne { stroke-dasharray: 100; } .vif .ligne { animation: trace 1.1s ease-in-out both; } .vif .l1 { animation-delay: .4s; } .vif .l2 { animation-delay: .8s; } .vif .l3 { animation-delay: 1.2s; } @keyframes trace { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.ici { animation: ici 1.8s ease-in-out infinite; } @keyframes ici { 50% { transform: translateY(-6px); } }
+.lieu .vit { transform-origin: 50% 96%; animation: respire 3.2s ease-in-out infinite; } @keyframes respire { 50% { transform: scaleY(1.018); } }
+.vit .joie { display: none; } .vit.vif .joie { display: inline; } .vit.vif .calme { display: none; }
+.vif .saut { animation: sautB .6s ease-out; } @keyframes sautB { 40% { transform: translateY(-16px); } }

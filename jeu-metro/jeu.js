@@ -123,7 +123,7 @@
     document.body.dataset.ecran = nom;
     ['accueil', 'reseau', 'jeu', 'fete'].forEach(function (k) { $('#' + k).hidden = k !== nom; });
     $('#maison').hidden = nom === 'accueil';
-    $('#redire').hidden = nom !== 'jeu' && (age !== 4 || nom === 'accueil');   // à 4 ans, la carte et la fête se réécoutent aussi
+    $('#redire').hidden = nom !== 'jeu' && nom !== 'accueil' && age !== 4;   // l'accueil se réécoute, et à 4 ans la carte et la fête aussi
     $('#ou').hidden = nom !== 'jeu';
   }
   /* ───────── trois séries, et le niveau qui suit l'enfant (joueurs.js) ───────── */
@@ -143,8 +143,9 @@
   function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
   function grade() { var n = memo.fait[age].length, t = missions.length, r = n >= t ? 4 : n >= Math.ceil(t * 0.7) ? 3 : n >= Math.ceil(t * 0.4) ? 2 : n >= 1 ? 1 : 0; return { rang: r, nom: M.GRADES[r] }; }
 
+  var BONJOUR = 'Bonjour\u00a0! Je suis Pistache, la taupe du métro. Monte dans la rame, ou viens lire le grand plan.';
   function accueil() {
-    toutArreter(); jeu.d = null;
+    toutArreter(); jeu.d = null; hors = BONJOUR;
     [4, 7].forEach(function (p) { var a = serieDe(p); $('#age' + p + ' .ou').textContent = memo.fait[a].length + ' / ' + M.MISSIONS[a].length; });
     montrer('accueil');
   }
@@ -821,13 +822,9 @@
     if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
   });
 
-  // l'accueil : un dessin par âge, Pistache entre les deux, et l'enseigne du métro
-  $('#age4 .dessin').innerHTML = D.un('rame', { coul: '#e5484d', icone: 'pomme' });
-  $('#age7 .dessin').innerHTML = D.un('icoPlan');
-  $('#accueil .chef').innerHTML = D.svg(D.pistache('joie'), '0 0 100 150');
-  $('#accueil .ronde').innerHTML = D.un('logo');
   $('#reseau .chef').innerHTML = D.svg(D.tete('joie'));
   majSon();
+  AccueilMetro({ sons: sons, note: note, audio: audio, dire: dire, bonjour: function () { direHors(BONJOUR); } });
   M.jeu = jeu; M.solution = function () { return jeu.T && jeu.T.solution ? jeu.T.solution(jeu.d) : null; };
   accueil();
   void sel;
