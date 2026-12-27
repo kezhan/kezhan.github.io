@@ -21,17 +21,19 @@ class Monde extends Phaser.Scene {
   // the high-definition drawings this village needs: hero, villagers, companion, every Ombre, the effects
   preload(){
     reessayerImages(this);
-    const a = actif(), ile = lieuDe(P()) === "ile", dedans = maisonDuLieu(lieuDe(P())), quartier = quartierDuLieu(lieuDe(P()));
+    if (archipelDuLieu(lieuDe(P())) && (!archipelPossible() || VUE.mode !== "3d")) P().lieu = "village";   // an island of games is walked in volume only (js/jeu/archipel.js)
+    const a = actif(), ile = lieuDe(P()) === "ile", dedans = maisonDuLieu(lieuDe(P())), quartier = quartierDuLieu(lieuDe(P())), archipel = archipelDuLieu(lieuDe(P()));
     const h = dedans ? MAISONS[dedans].habitant : quartier ? QUARTIERS[quartier].habitant : null;
-    chargerAtlas(this, [herosHD(P()), ...(dedans || quartier ? (h ? [h.cle] : []) : ile ? ["passeur", "cheffe"] : ["sage", "hugo", "paco", ...(typeof habitantsDeFete === "function" ? habitantsDeFete().map(n => n.cle) : [])]), a && cleDe(a), ...Object.values(CLES_OMBRES)]);
+    chargerAtlas(this, [herosHD(P()), ...(archipel ? ["passeur"] : dedans || quartier ? (h ? [h.cle] : []) : ile ? ["passeur", "cheffe"] : ["sage", "hugo", "paco", ...(typeof habitantsDeFete === "function" ? habitantsDeFete().map(n => n.cle) : [])]), a && cleDe(a), ...Object.values(CLES_OMBRES)]);
     chargerEffetsHD(this.load, QUALITE);
     chargerGuideHD(this.load, QUALITE);
     chargerVillageHD(this.load, QUALITE);
-    if (dedans) chargerMaisonHD(this.load, dedans);   // the room and its things (js/jeu/interieur_maison.js)
+    if (archipel) { /* everything is in volume */ }
+    else if (dedans) chargerMaisonHD(this.load, dedans);   // the room and its things (js/jeu/interieur_maison.js)
     else if (quartier) { chargerQuartierHD(this.load, quartier); chargerSurprisesHD(this.load, quartier); }   // a quarter of the village and its things (js/jeu/quartier_village.js)
     else if (ile) { chargerIleHD(this.load, QUALITE); chargerChantiersHD(this.load); chargerLieuxHD(this.load); }   // the island's ground and pieces, the child's buildings (js/jeu/chantiers_ile.js)
     else { chargerPlaceHD(this.load); chargerSortiesHD(this.load); chargerSurprisesHD(this.load, "village"); }   // the square of the Arbre-Monde (js/jeu/arbre_monde.js), the signs of the quarters
-    if (!dedans && !quartier && !ile && typeof chargerNoelHD === "function") chargerNoelHD(this.load);   // the Christmas tree of the square, in its days (js/jeu/noel_village.js)
+    if (!dedans && !quartier && !ile && !archipel && typeof chargerNoelHD === "function") chargerNoelHD(this.load);   // the Christmas tree of the square, in its days (js/jeu/noel_village.js)
     // the medals and the open padlock drawn after a house's name (js/icones.js)
     ["cadenas_ouvert", ...REGIONS.map(r => "medaille_" + r.id)].forEach(n => this.load.image("ico_" + n, iconeSrc(n)));
   }
@@ -40,9 +42,11 @@ class Monde extends Phaser.Scene {
     this.cameras.main.setVisible(true);
     this.lieu = lieuDe(P()); this.ile = this.lieu === "ile"; this.interieur = maisonDuLieu(this.lieu);   // a house's room: its region
     this.quartier = quartierDuLieu(this.lieu);   // a quarter of the village (js/quartiers.js): held whole on screen, like a room
-    const dedans = !!this.interieur || !!this.quartier, absent = this.ile || dedans;   // what only the first village has is absent elsewhere
-    this.carte = this.quartier ? construireCarteQuartier(this.quartier) : dedans ? construireCarteMaison(this.interieur) : this.ile ? construireCarteIle() : construireCarte();
-    if (this.quartier) dessinerQuartierHD(this, this.carte);   // js/jeu/quartier_village.js
+    this.archipel = archipelDuLieu(this.lieu);   // an island of games (js/jeu/archipel.js)
+    const dedans = !!this.interieur || !!this.quartier || !!this.archipel, absent = this.ile || dedans;   // what only the first village has is absent elsewhere
+    this.carte = this.archipel ? construireCarteArchipel(this.archipel) : this.quartier ? construireCarteQuartier(this.quartier) : dedans ? construireCarteMaison(this.interieur) : this.ile ? construireCarteIle() : construireCarte();
+    if (this.archipel) dessinerArchipel(this, this.carte);
+    else if (this.quartier) dessinerQuartierHD(this, this.carte);   // js/jeu/quartier_village.js
     else if (dedans) dessinerMaisonHD(this, this.carte);   // js/jeu/interieur_maison.js
     else dessinerVillageHD(this, this.carte);   // js/jeu/decor_village_hd.js
     this.cameras.main.setBounds(0, 0, LARG * CASE, HAUT * CASE).setRoundPixels(true);
@@ -79,12 +83,12 @@ class Monde extends Phaser.Scene {
     // the first village's places; on the island they are absent and answer nothing (js/jeu/ile_village.js)
     this.jardin = absent ? lieuAbsent() : new JardinVillage(this);   // the vegetable garden opens the child's garden
     this.place = absent ? lieuAbsent() : new ArbreMonde(this);       // the Arbre-Monde, the chiefs' gifts, the missions' board
-    this.maison = dedans ? new InterieurMaison(this) : lieuAbsent();   // a room's things, its chief's door, its way out
+    this.maison = this.archipel ? new ArchipelVillage(this) : dedans ? new InterieurMaison(this) : lieuAbsent();   // a room's things, its chief's door, its way out
     this.sorties = absent ? lieuAbsent() : new SortiesVillage(this);   // the paths to the quarters, the map of the village (js/jeu/sorties_village.js)
-    this.histoire = this.quartier ? new HistoireQuartier(this) : dedans ? new HistoireMaison(this) : this.ile ? new HistoireIle(this) : new HistoireVillage(this);   // the goal, the gifts, the words, the evening
+    this.histoire = this.archipel ? new HistoireArchipel(this) : this.quartier ? new HistoireQuartier(this) : dedans ? new HistoireMaison(this) : this.ile ? new HistoireIle(this) : new HistoireVillage(this);   // the goal, the gifts, the words, the evening
     this.marchand = absent ? lieuAbsent() : new MarchandVillage(this);   // the merchant's stall opens his shop
-    this.betes = this.interieur ? {touche: () => null, cible: () => null} : new BetesVillage(this);   // the little animals and the square's gifts name themselves (js/jeu/betes_village.js)
-    this.surprises = this.ile || this.interieur ? lieuAbsent() : new SurprisesVillage(this);   // the day's treasure and visitor, at the village and in its quarters (js/jeu/surprises_village.js)
+    this.betes = this.interieur || this.archipel ? {touche: () => null, cible: () => null} : new BetesVillage(this);   // the little animals and the square's gifts name themselves (js/jeu/betes_village.js)
+    this.surprises = this.ile || this.interieur || this.archipel ? lieuAbsent() : new SurprisesVillage(this);   // the day's treasure and visitor, at the village and in its quarters (js/jeu/surprises_village.js)
     this.noel = absent || typeof NoelVillage !== "function" ? lieuAbsent() : new NoelVillage(this);   // the Christmas tree of the square, in its days (js/jeu/noel_village.js)
     this.passage = dedans ? lieuAbsent() : new Passage(this);   // the boat and its ferryman, to the other village (js/jeu/voyage.js)
     this.chantiers = this.ile ? new ChantiersIle(this) : lieuAbsent();   // the island's lots and their signs
@@ -317,7 +321,7 @@ class Monde extends Phaser.Scene {
       fin: () => { this.vie.repos(n.s); if (h.fin) h.fin(); }});
   }
   // in front of a door: a house of the village (its room opens), or a door of the room (the chief's, the way out)
-  devantPorte(regionId){ this.chemin = []; this.pnjVise = null; if (this.interieur || this.quartier) this.maison.porte(regionId); else entrerMaison(regionId); }
+  devantPorte(regionId){ this.chemin = []; this.pnjVise = null; if (this.interieur || this.quartier || this.archipel) this.maison.porte(regionId); else entrerMaison(regionId); }
   // a point of the world on the screen, in CSS pixels (the camera's view as it is drawn at this frame)
   ecranDe(wx, wy){
     const e3 = typeof VUE === "object" && VUE.en3d() && VUE.moteur.ecranDe(wx, wy); if (e3) return e3;

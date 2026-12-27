@@ -74,10 +74,11 @@ function lignesPasseur(scene, n){
   if (scene && scene.sys.isActive()) prechargerVoyage(scene, vers);   // ready by the time the child chooses
   l.push(ile ? "On rentre au village ?" : "On part pour l'Île des Bâtisseurs ?");
   const partir = () => voyager(vers);
+  const autres = !ile && ILES.length ? [{texte: petit ? "🗺️" : "🗺️ Les îles des jeux", aide: "Les îles des jeux", dit: "ou Les îles des jeux, pour voir la carte.", action: () => ouvrirPassages()}] : [];   // js/passages.js
   const choix = petit
-    ? [{texte: "🛶", classe: "barque", aide: ile ? "Rentrer au village" : "Partir sur l'île", dit: "Touche la barque pour partir !", action: partir}]
+    ? [{texte: "🛶", classe: "barque", aide: ile ? "Rentrer au village" : "Partir sur l'île", dit: "Touche la barque pour partir !", action: partir}, ...autres.map(a => ({...a, classe: "barque", dit: "ou la carte, pour les îles des jeux !"}))]
     : [{texte: ile ? "🛶 Rentrer" : "🛶 Partir", dit: ile ? "Touche Rentrer pour monter dans la barque," : "Touche Partir pour monter dans la barque,", action: partir},
-       {texte: "↩️ Pas maintenant", dit: "ou Pas maintenant pour rester ici.", action: () => {}}];
+       {texte: "↩️ Pas maintenant", dit: "ou Pas maintenant pour rester ici.", action: () => {}}, ...autres];
   return {lignes: l, choix, langue, fin};
 }
 

@@ -10,19 +10,19 @@
 <link rel="apple-touch-icon" href="icones/icone-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap">
-<link rel="stylesheet" href="style.css?v=daf57df33">
-<link rel="stylesheet" href="style_combat.css?v=daf57df33">
-<link rel="stylesheet" href="style_scenes.css?v=daf57df33">
-<link rel="stylesheet" href="style_jardin.css?v=daf57df33">
-<link rel="stylesheet" href="style_chantier.css?v=daf57df33">
-<link rel="stylesheet" href="style_lieux.css?v=daf57df33">
-<link rel="stylesheet" href="style_formes.css?v=daf57df33">
-<link rel="stylesheet" href="style_coupole.css?v=daf57df33">
-<link rel="stylesheet" href="style_maison.css?v=daf57df33">
-<link rel="stylesheet" href="style_quartiers.css?v=daf57df33">
-<link rel="stylesheet" href="style_surprises.css?v=daf57df33">
-<link rel="stylesheet" href="style_kleeschen.css?v=daf57df33">
-<link rel="stylesheet" href="style_moderne.css?v=daf57df33">
+<link rel="stylesheet" href="style.css?v=ce2406efb">
+<link rel="stylesheet" href="style_combat.css?v=ce2406efb">
+<link rel="stylesheet" href="style_scenes.css?v=ce2406efb">
+<link rel="stylesheet" href="style_jardin.css?v=ce2406efb">
+<link rel="stylesheet" href="style_chantier.css?v=ce2406efb">
+<link rel="stylesheet" href="style_lieux.css?v=ce2406efb">
+<link rel="stylesheet" href="style_formes.css?v=ce2406efb">
+<link rel="stylesheet" href="style_coupole.css?v=ce2406efb">
+<link rel="stylesheet" href="style_maison.css?v=ce2406efb">
+<link rel="stylesheet" href="style_quartiers.css?v=ce2406efb">
+<link rel="stylesheet" href="style_surprises.css?v=ce2406efb">
+<link rel="stylesheet" href="style_kleeschen.css?v=ce2406efb">
+<link rel="stylesheet" href="style_moderne.css?v=ce2406efb">
 <link rel="prefetch" href="vendor/three/three.min.js" as="script">
 <script>
 /* Before everything. Opened as a file (a double click on index.html), the game cannot read its pictures and
@@ -67,7 +67,8 @@
 
 <header class="barre" id="barre" hidden>
   <div class="gardien"><img id="gPortrait" alt=""><span id="gNom"></span><span class="pastille"><img class="icone" data-icone="etincelle" alt=""> <b id="gEtincelles">0</b></span></div>
-  <span class="vue-et-sac"><button class="rond" id="btnVue" aria-label="Voir le village en 3D" hidden>3D</button>
+  <span class="vue-et-sac"><button class="rond" id="btnCarte" aria-label="La carte des îles" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 12l12-5 14 5 12-5v29l-12 5-14-5-12 5z" fill="#F6E3B4" stroke="#14304A" stroke-width="2.500" stroke-linejoin="round"/><path d="M17 7v29M31 12v29" stroke="#C9A96A" stroke-width="2"/><path d="M10 29c4-6 8 2 13-4s6-4 9-6" fill="none" stroke="#E2433C" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 5.500"/><circle cx="36" cy="17" r="4" fill="#3D9A4A"/></svg></button>
+  <button class="rond" id="btnVue" aria-label="Voir le village en 3D" hidden>3D</button>
   <button class="rond" id="btnEquipe" aria-label="Mon équipe"><img class="icone" data-icone="sac" alt=""></button></span>
 </header>
 
@@ -221,16 +222,15 @@
   <div class="jardin-tete"><h2 class="titre3">Plan du village</h2><button class="rond fermer" id="btnFermerPlan" aria-label="Fermer"><img class="icone" data-icone="croix" alt=""></button></div>
   <div class="chantier-corps">
     <div class="chantier-scene"><div class="plan-carte"><img id="planFond" alt=""><div id="planLieux"></div></div></div>
-    <div class="chantier-bas"><div class="chantier-bulle"><img id="planPortrait" alt=""><p id="bullePlan"></p></div><button class="gros vert" id="btnPassages" hidden>Les passages</button></div>
+    <div class="chantier-bas"><div class="chantier-bulle"><img id="planPortrait" alt=""><p id="bullePlan"></p></div><button class="gros vert" id="btnPassages" hidden>Les îles</button></div>
   </div>
 </section>
 
-<!-- THE PASSAGES: from the map, the ways into the other games of the site, by region (js/passages.js) -->
+<!-- THE MAP OF THE ISLANDS: at once to a game of the site, or a walk on its island (js/passages.js) -->
 <section id="passages" class="ecran plein" hidden>
-  <div class="jardin-tete"><h2 class="titre3">Les passages</h2><button class="rond fermer" id="btnFermerPassages" aria-label="Fermer"><img class="icone" data-icone="croix" alt=""></button></div>
-  <div id="passagesRegions" role="group" aria-label="Les lieux"></div>
-  <div id="passagesLieux" role="group" aria-label="Les passages"></div>
-  <div class="chantier-bas"><div class="chantier-bulle"><img id="passagesPortrait" alt=""><p id="bullePassages"></p></div><button class="gros vert" id="btnPasser" hidden>Entrer</button></div>
+  <div class="jardin-tete"><button class="rond" id="btnIles" aria-label="Toutes les îles" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 class="titre3" id="passagesTitre">La carte des îles</h2><button class="rond fermer" id="btnFermerPassages" aria-label="Fermer"><img class="icone" data-icone="croix" alt=""></button></div>
+  <div id="passagesLieux" role="group" aria-label="Les îles et leurs jeux"></div>
+  <div class="chantier-bas"><div class="chantier-bulle"><p id="bullePassages"></p></div><button class="gros vert" id="btnPromener" hidden>S'y promener</button><button class="gros vert" id="btnPasser" hidden>Jouer</button></div>
 </section>
 
 <!-- THE KLEESCHEN: saint Nicolas at the village from the 1st to the 6th of December, the child's five slippers, the
@@ -300,132 +300,136 @@
 <div class="toast" id="toast" hidden></div>
 
 <script src="vendor/phaser/phaser.min.js"></script>
-<script src="js/outils.js?v=daf57df33"></script>
-<script src="js/etat.js?v=daf57df33"></script>
-<script src="js/journal.js?v=daf57df33"></script>
-<script src="js/voix.js?v=daf57df33"></script>
-<script src="js/sons.js?v=daf57df33"></script>
-<script src="js/compagnons.js?v=daf57df33"></script>
-<script src="js/questions/maths.js?v=daf57df33"></script>
-<script src="js/questions/maths_mult.js?v=daf57df33"></script>
-<script src="js/questions/maths_nombres.js?v=daf57df33"></script>
-<script src="js/questions/maths_calcul.js?v=daf57df33"></script>
-<script src="js/questions/maths_fractions.js?v=daf57df33"></script>
-<script src="js/questions/logique.js?v=daf57df33"></script>
-<script src="js/questions/echecs.js?v=daf57df33"></script>
-<script src="js/questions.js?v=daf57df33"></script>
-<script src="js/formes.js?v=daf57df33"></script>
-<script src="js/adaptatif.js?v=daf57df33"></script>
-<script src="js/sprite_dom.js?v=daf57df33"></script>
-<script src="js/dialogue.js?v=daf57df33"></script>
-<script src="js/question_figures.js?v=daf57df33"></script>
-<script src="js/question_dessin.js?v=daf57df33"></script>
-<script src="js/question_formes.js?v=daf57df33"></script>
-<script src="js/question_vue.js?v=daf57df33"></script>
-<script src="js/question_gestes.js?v=daf57df33"></script>
-<script src="js/question_experiences.js?v=daf57df33"></script>
-<script src="js/question_parades.js?v=daf57df33"></script>
-<script src="js/question_chefs.js?v=daf57df33"></script>
-<script src="js/question_chefs2.js?v=daf57df33"></script>
-<script src="js/combo_famille.js?v=daf57df33"></script>
-<script src="js/mots_du_jeu.js?v=daf57df33"></script>
-<script src="js/mots_appris.js?v=daf57df33"></script>
-<script src="js/combat.js?v=daf57df33"></script>
-<script src="js/combat_choix.js?v=daf57df33"></script>
-<script src="js/astuces.js?v=daf57df33"></script>
-<script src="js/progression.js?v=daf57df33"></script>
-<script src="js/bilan.js?v=daf57df33"></script>
-<script src="js/moments.js?v=daf57df33"></script>
-<script src="js/effets_dom.js?v=daf57df33"></script>
-<script src="js/evolution.js?v=daf57df33"></script>
-<script src="js/liberation.js?v=daf57df33"></script>
-<script src="js/dragon.js?v=daf57df33"></script>
-<script src="js/transition.js?v=daf57df33"></script>
-<script src="js/equipe.js?v=daf57df33"></script>
-<script src="js/album.js?v=daf57df33"></script>
-<script src="js/temps.js?v=daf57df33"></script>
-<script src="js/parents.js?v=daf57df33"></script>
-<script src="js/parents_mots.js?v=daf57df33"></script>
-<script src="js/jardin.js?v=daf57df33"></script>
-<script src="js/jardin_vue.js?v=daf57df33"></script>
-<script src="js/chantiers.js?v=daf57df33"></script>
-<script src="js/chantier_vue.js?v=daf57df33"></script>
-<script src="js/habitants_ile.js?v=daf57df33"></script>
-<script src="js/lieux.js?v=daf57df33"></script>
-<script src="js/lieu_vue.js?v=daf57df33"></script>
-<script src="js/coupole_3d.js?v=daf57df33"></script>
-<script src="js/coupole.js?v=daf57df33"></script>
-<script src="js/maison_chose.js?v=daf57df33"></script>
-<script src="js/album_maisons.js?v=daf57df33"></script>
-<script src="js/quartiers.js?v=daf57df33"></script>
-<script src="js/surprises_donnees.js?v=daf57df33"></script>
-<script src="js/surprises.js?v=daf57df33"></script>
-<script src="js/plan_village.js?v=daf57df33"></script>
-<script src="js/fetes.js?v=daf57df33"></script>
-<script src="js/kleeschen.js?v=daf57df33"></script>
-<script src="js/noel.js?v=daf57df33"></script>
-<script src="js/missions.js?v=daf57df33"></script>
-<script src="js/marchand.js?v=daf57df33"></script>
-<script src="js/accueil.js?v=daf57df33"></script>
-<script src="js/jeu/carte.js?v=daf57df33"></script>
-<script src="js/jeu/carte_ile.js?v=daf57df33"></script>
-<script src="js/jeu/carte_maison.js?v=daf57df33"></script>
-<script src="js/jeu/carte_quartier.js?v=daf57df33"></script>
-<script src="js/jeu/qualite.js?v=daf57df33"></script>
-<script src="js/icones.js?v=daf57df33"></script>
-<script src="js/jeu/decor_village_hd_pieces.js?v=daf57df33"></script>
-<script src="js/jeu/decor_village_hd.js?v=daf57df33"></script>
-<script src="js/jeu/decor_village_hd_vivant.js?v=daf57df33"></script>
-<script src="js/jeu/decor_village_hd_jeu.js?v=daf57df33"></script>
-<script src="js/jeu/decor_ile_hd_pieces.js?v=daf57df33"></script>
-<script src="js/jeu/decor_ile_hd.js?v=daf57df33"></script>
-<script src="js/jeu/chargement.js?v=daf57df33"></script>
-<script src="js/jeu/sprites_hd.js?v=daf57df33"></script>
-<script src="js/jeu/accessoires.js?v=daf57df33"></script>
-<script src="js/jeu/effets_hd.js?v=daf57df33"></script>
-<script src="js/jeu/fond_combat_hd.js?v=daf57df33"></script>
-<script src="js/jeu/silhouettes_hd.js?v=daf57df33"></script>
-<script src="js/jeu/vie_village.js?v=daf57df33"></script>
-<script src="js/jeu/portes_village.js?v=daf57df33"></script>
-<script src="js/jeu/guide_village.js?v=daf57df33"></script>
-<script src="js/jeu/jardin_village.js?v=daf57df33"></script>
-<script src="js/jeu/arbre_monde.js?v=daf57df33"></script>
-<script src="js/jeu/histoire_village.js?v=daf57df33"></script>
-<script src="js/jeu/langues_habitants.js?v=daf57df33"></script>
-<script src="js/jeu/marchand_village.js?v=daf57df33"></script>
-<script src="js/jeu/betes_village.js?v=daf57df33"></script>
-<script src="js/jeu/conversations.js?v=daf57df33"></script>
-<script src="js/jeu/voyage.js?v=daf57df33"></script>
-<script src="js/jeu/ile_village.js?v=daf57df33"></script>
-<script src="js/jeu/grand_batiment.js?v=daf57df33"></script>
-<script src="js/jeu/interieur_maison.js?v=daf57df33"></script>
-<script src="js/jeu/quartier_village.js?v=daf57df33"></script>
-<script src="js/jeu/sorties_village.js?v=daf57df33"></script>
-<script src="js/jeu/chantiers_ile_pieces.js?v=daf57df33"></script>
-<script src="js/jeu/recoltes_ile.js?v=daf57df33"></script>
-<script src="js/jeu/lieux_ile.js?v=daf57df33"></script>
-<script src="js/jeu/habitants_ile.js?v=daf57df33"></script>
-<script src="js/jeu/chantiers_ile.js?v=daf57df33"></script>
-<script src="js/jeu/fetes_village.js?v=daf57df33"></script>
-<script src="js/jeu/noel_village.js?v=daf57df33"></script>
-<script src="js/jeu/surprises_village.js?v=daf57df33"></script>
-<script src="js/jeu/camera_dialogue.js?v=daf57df33"></script>
-<script src="js/jeu/monde.js?v=daf57df33"></script>
-<script src="js/jeu/vitrine.js?v=daf57df33"></script>
-<script src="js/jeu/traversee.js?v=daf57df33"></script>
-<script src="js/jeu/scene_combat.js?v=daf57df33"></script>
-<script src="js/jeu/cases_combat.js?v=daf57df33"></script>
-<script src="js/jeu/combat_spectacle.js?v=daf57df33"></script>
-<script src="js/jeu/gestes_combat.js?v=daf57df33"></script>
-<script src="js/jeu/attaques_hd.js?v=daf57df33"></script>
-<script src="js/jeu/ombres_regions.js?v=daf57df33"></script>
-<script src="js/jeu/ombres_village.js?v=daf57df33"></script>
-<script src="js/jeu/lanceur.js?v=daf57df33"></script>
-<script src="js/jeu/vue_3d.js?v=daf57df33"></script>
-<script src="js/passages.js?v=daf57df33"></script>
-<script src="js/prechargement.js?v=daf57df33"></script>
-<script src="js/scene_accueil.js?v=daf57df33"></script>
-<script src="js/demarrage.js?v=daf57df33"></script>
+<script src="js/outils.js?v=ce2406efb"></script>
+<script src="../jeux/monde.js"></script>
+<script src="../ile-des-jeux/jeux.js"></script>
+<script src="../univers/carte.js"></script>
+<script src="js/etat.js?v=ce2406efb"></script>
+<script src="js/journal.js?v=ce2406efb"></script>
+<script src="js/voix.js?v=ce2406efb"></script>
+<script src="js/sons.js?v=ce2406efb"></script>
+<script src="js/compagnons.js?v=ce2406efb"></script>
+<script src="js/questions/maths.js?v=ce2406efb"></script>
+<script src="js/questions/maths_mult.js?v=ce2406efb"></script>
+<script src="js/questions/maths_nombres.js?v=ce2406efb"></script>
+<script src="js/questions/maths_calcul.js?v=ce2406efb"></script>
+<script src="js/questions/maths_fractions.js?v=ce2406efb"></script>
+<script src="js/questions/logique.js?v=ce2406efb"></script>
+<script src="js/questions/echecs.js?v=ce2406efb"></script>
+<script src="js/questions.js?v=ce2406efb"></script>
+<script src="js/formes.js?v=ce2406efb"></script>
+<script src="js/adaptatif.js?v=ce2406efb"></script>
+<script src="js/sprite_dom.js?v=ce2406efb"></script>
+<script src="js/dialogue.js?v=ce2406efb"></script>
+<script src="js/question_figures.js?v=ce2406efb"></script>
+<script src="js/question_dessin.js?v=ce2406efb"></script>
+<script src="js/question_formes.js?v=ce2406efb"></script>
+<script src="js/question_vue.js?v=ce2406efb"></script>
+<script src="js/question_gestes.js?v=ce2406efb"></script>
+<script src="js/question_experiences.js?v=ce2406efb"></script>
+<script src="js/question_parades.js?v=ce2406efb"></script>
+<script src="js/question_chefs.js?v=ce2406efb"></script>
+<script src="js/question_chefs2.js?v=ce2406efb"></script>
+<script src="js/combo_famille.js?v=ce2406efb"></script>
+<script src="js/mots_du_jeu.js?v=ce2406efb"></script>
+<script src="js/mots_appris.js?v=ce2406efb"></script>
+<script src="js/combat.js?v=ce2406efb"></script>
+<script src="js/combat_choix.js?v=ce2406efb"></script>
+<script src="js/astuces.js?v=ce2406efb"></script>
+<script src="js/progression.js?v=ce2406efb"></script>
+<script src="js/bilan.js?v=ce2406efb"></script>
+<script src="js/moments.js?v=ce2406efb"></script>
+<script src="js/effets_dom.js?v=ce2406efb"></script>
+<script src="js/evolution.js?v=ce2406efb"></script>
+<script src="js/liberation.js?v=ce2406efb"></script>
+<script src="js/dragon.js?v=ce2406efb"></script>
+<script src="js/transition.js?v=ce2406efb"></script>
+<script src="js/equipe.js?v=ce2406efb"></script>
+<script src="js/album.js?v=ce2406efb"></script>
+<script src="js/temps.js?v=ce2406efb"></script>
+<script src="js/parents.js?v=ce2406efb"></script>
+<script src="js/parents_mots.js?v=ce2406efb"></script>
+<script src="js/jardin.js?v=ce2406efb"></script>
+<script src="js/jardin_vue.js?v=ce2406efb"></script>
+<script src="js/chantiers.js?v=ce2406efb"></script>
+<script src="js/chantier_vue.js?v=ce2406efb"></script>
+<script src="js/habitants_ile.js?v=ce2406efb"></script>
+<script src="js/lieux.js?v=ce2406efb"></script>
+<script src="js/lieu_vue.js?v=ce2406efb"></script>
+<script src="js/coupole_3d.js?v=ce2406efb"></script>
+<script src="js/coupole.js?v=ce2406efb"></script>
+<script src="js/maison_chose.js?v=ce2406efb"></script>
+<script src="js/album_maisons.js?v=ce2406efb"></script>
+<script src="js/quartiers.js?v=ce2406efb"></script>
+<script src="js/surprises_donnees.js?v=ce2406efb"></script>
+<script src="js/surprises.js?v=ce2406efb"></script>
+<script src="js/plan_village.js?v=ce2406efb"></script>
+<script src="js/fetes.js?v=ce2406efb"></script>
+<script src="js/kleeschen.js?v=ce2406efb"></script>
+<script src="js/noel.js?v=ce2406efb"></script>
+<script src="js/missions.js?v=ce2406efb"></script>
+<script src="js/marchand.js?v=ce2406efb"></script>
+<script src="js/accueil.js?v=ce2406efb"></script>
+<script src="js/jeu/carte.js?v=ce2406efb"></script>
+<script src="js/jeu/carte_ile.js?v=ce2406efb"></script>
+<script src="js/jeu/carte_maison.js?v=ce2406efb"></script>
+<script src="js/jeu/carte_quartier.js?v=ce2406efb"></script>
+<script src="js/jeu/qualite.js?v=ce2406efb"></script>
+<script src="js/icones.js?v=ce2406efb"></script>
+<script src="js/jeu/decor_village_hd_pieces.js?v=ce2406efb"></script>
+<script src="js/jeu/decor_village_hd.js?v=ce2406efb"></script>
+<script src="js/jeu/decor_village_hd_vivant.js?v=ce2406efb"></script>
+<script src="js/jeu/decor_village_hd_jeu.js?v=ce2406efb"></script>
+<script src="js/jeu/decor_ile_hd_pieces.js?v=ce2406efb"></script>
+<script src="js/jeu/decor_ile_hd.js?v=ce2406efb"></script>
+<script src="js/jeu/chargement.js?v=ce2406efb"></script>
+<script src="js/jeu/sprites_hd.js?v=ce2406efb"></script>
+<script src="js/jeu/accessoires.js?v=ce2406efb"></script>
+<script src="js/jeu/effets_hd.js?v=ce2406efb"></script>
+<script src="js/jeu/fond_combat_hd.js?v=ce2406efb"></script>
+<script src="js/jeu/silhouettes_hd.js?v=ce2406efb"></script>
+<script src="js/jeu/vie_village.js?v=ce2406efb"></script>
+<script src="js/jeu/portes_village.js?v=ce2406efb"></script>
+<script src="js/jeu/guide_village.js?v=ce2406efb"></script>
+<script src="js/jeu/jardin_village.js?v=ce2406efb"></script>
+<script src="js/jeu/arbre_monde.js?v=ce2406efb"></script>
+<script src="js/jeu/histoire_village.js?v=ce2406efb"></script>
+<script src="js/jeu/langues_habitants.js?v=ce2406efb"></script>
+<script src="js/jeu/marchand_village.js?v=ce2406efb"></script>
+<script src="js/jeu/betes_village.js?v=ce2406efb"></script>
+<script src="js/jeu/conversations.js?v=ce2406efb"></script>
+<script src="js/jeu/voyage.js?v=ce2406efb"></script>
+<script src="js/jeu/ile_village.js?v=ce2406efb"></script>
+<script src="js/jeu/grand_batiment.js?v=ce2406efb"></script>
+<script src="js/jeu/interieur_maison.js?v=ce2406efb"></script>
+<script src="js/jeu/quartier_village.js?v=ce2406efb"></script>
+<script src="js/jeu/archipel.js?v=ce2406efb"></script>
+<script src="js/jeu/sorties_village.js?v=ce2406efb"></script>
+<script src="js/jeu/chantiers_ile_pieces.js?v=ce2406efb"></script>
+<script src="js/jeu/recoltes_ile.js?v=ce2406efb"></script>
+<script src="js/jeu/lieux_ile.js?v=ce2406efb"></script>
+<script src="js/jeu/habitants_ile.js?v=ce2406efb"></script>
+<script src="js/jeu/chantiers_ile.js?v=ce2406efb"></script>
+<script src="js/jeu/fetes_village.js?v=ce2406efb"></script>
+<script src="js/jeu/noel_village.js?v=ce2406efb"></script>
+<script src="js/jeu/surprises_village.js?v=ce2406efb"></script>
+<script src="js/jeu/camera_dialogue.js?v=ce2406efb"></script>
+<script src="js/jeu/monde.js?v=ce2406efb"></script>
+<script src="js/jeu/vitrine.js?v=ce2406efb"></script>
+<script src="js/jeu/traversee.js?v=ce2406efb"></script>
+<script src="js/jeu/scene_combat.js?v=ce2406efb"></script>
+<script src="js/jeu/cases_combat.js?v=ce2406efb"></script>
+<script src="js/jeu/combat_spectacle.js?v=ce2406efb"></script>
+<script src="js/jeu/gestes_combat.js?v=ce2406efb"></script>
+<script src="js/jeu/attaques_hd.js?v=ce2406efb"></script>
+<script src="js/jeu/ombres_regions.js?v=ce2406efb"></script>
+<script src="js/jeu/ombres_village.js?v=ce2406efb"></script>
+<script src="js/jeu/lanceur.js?v=ce2406efb"></script>
+<script src="js/jeu/vue_3d.js?v=ce2406efb"></script>
+<script src="js/passages.js?v=ce2406efb"></script>
+<script src="js/prechargement.js?v=ce2406efb"></script>
+<script src="js/scene_accueil.js?v=ce2406efb"></script>
+<script src="js/demarrage.js?v=ce2406efb"></script>
 <script>
 /* les points du joueur (../joueurs/ailleurs.js) : chargés après le jeu, qui marche aussi sans eux */
 if (/^http/.test(location.protocol)) addEventListener("load", function () { ["joueurs", "ailleurs"].forEach(function (n) { var s = document.createElement("script"); s.async = false; s.src = "../joueurs/" + n + ".js"; document.head.appendChild(s); }); });

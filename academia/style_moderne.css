@@ -614,15 +614,19 @@ button:focus-visible, a:focus-visible, input:focus-visible{outline:4px solid #1C
 #toile3d{position:absolute; inset:0; width:100%; height:100%; touch-action:none; visibility:hidden}
 #toile3d[hidden]{display:none}
 
-/* the passages to the other games (js/passages.js) */
-#passages:not([hidden]){display:flex; flex-direction:column; align-items:center; gap:10px; overflow:hidden; padding:calc(max(14px, env(safe-area-inset-top)) + 72px) 0 0; background:linear-gradient(180deg, #7CC8EF 0, #DDF4F8 34%, #9ED98A 34%, #6CC25D 100%)}
-#passagesRegions{flex:none; display:flex; gap:10px; max-width:100%; padding:6px 12px; overflow-x:auto; scrollbar-width:thin}
-.passage-region{flex:none; display:flex; align-items:center; gap:8px; min-height:56px; padding:4px 16px 4px 6px; border:0; border-radius:28px; background:#fff; color:var(--encre); font:700 17px/1.1 var(--titre); box-shadow:var(--e1); cursor:pointer}
-.passage-region img{width:46px; height:46px; border-radius:50%; object-fit:cover}
-.passage-region[aria-pressed="true"]{background:var(--or)}
-#passagesLieux{flex:1; min-height:0; width:min(1080px, 100%); display:grid; grid-template-columns:repeat(auto-fill, minmax(min(200px, 44%), 1fr)); grid-auto-rows:max-content; gap:14px; padding:6px 14px 14px; overflow-y:auto}
+/* the map of the islands (js/passages.js): the ten islands on the sea, then the games of one */
+#passages:not([hidden]){display:flex; flex-direction:column; align-items:center; gap:10px; overflow:hidden; padding:calc(max(14px, env(safe-area-inset-top)) + 72px) 0 0; background:radial-gradient(120% 90% at 50% 0, #A9E4F5 0, #4FB9DE 60%, #2C8FBF 100%)}
+#passagesLieux{flex:1; min-height:0; width:min(1180px, 100%); display:grid; grid-template-columns:repeat(auto-fit, minmax(min(200px, 44%), 1fr)); grid-auto-rows:max-content; align-content:safe center; gap:14px; padding:6px 14px 14px; overflow-y:auto}
+@media (min-width:900px){#passagesLieux{grid-template-columns:repeat(5, 1fr)}}
+#passages.une #passagesLieux{grid-template-columns:repeat(auto-fill, minmax(min(180px, 44%), 1fr))}
+.passage-ile{position:relative; display:flex; flex-direction:column; align-items:center; padding:0; border:0; background:none; color:var(--encre); font:700 19px/1.1 var(--titre); cursor:pointer; transition:transform .16s}
+.passage-ile img{display:block; width:100%; aspect-ratio:4/3; object-fit:contain}
+.passage-ile span{margin-top:-14px; padding:9px 18px; border-radius:999px; background:#fff; box-shadow:var(--e1); border-bottom:4px solid var(--ile)}
+.passage-ile em{position:absolute; top:4px; padding:6px 14px; border-radius:999px; background:var(--or); font:700 16px/1 var(--titre)}
+.passage-ile:active{transform:scale(.96)}
+#btnCarte svg, #btnIles svg{display:block; width:62%; height:62%; margin:auto}
 .passage{display:flex; flex-direction:column; padding:0; overflow:hidden; border:0; border-radius:22px; background:#fff; color:var(--encre); font:700 18px/1.15 var(--titre); text-align:left; box-shadow:var(--e2); cursor:pointer}
-.passage img{display:block; width:100%; aspect-ratio:16/9; object-fit:cover; background:#CFE8F3}
+.passage img{display:block; width:100%; aspect-ratio:4/3; object-fit:contain; background:linear-gradient(#DDF4F8, #BFE8F5)}
 .passage span{padding:10px 14px 12px}
 .passage[aria-pressed="true"]{outline:6px solid var(--or); outline-offset:-1px}
 #passages .chantier-bas{flex:none; padding:0 12px max(10px, env(safe-area-inset-bottom))}
