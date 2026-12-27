@@ -14,6 +14,7 @@ var UNIVERS = {
     portail: { nom: 'Porte des Mondes', guide: 'passeur' }, atelier: { nom: 'Atelier des Inventions', guide: 'cheffe' }, place: { nom: 'Place des Fêtes', guide: 'marchand' }
   },
   lieux: {
+    'jeu-foire': ['dojo', 'Mille lancers d’un coup ? Parie d’abord, on regarde après !'],
     'jeu-algebre': ['dojo', 'Que cache cette boîte ? La balance le sait. Viens la faire parler !'],
     'jeu-calcul': ['dojo', 'Une Ombre a mélangé tous les calculs. Aide-moi à les remettre en ordre !'], 'jeu-tables': ['dojo', 'Les tables ont perdu leurs étincelles. Viens les rallumer !'],
     'jeu-3d-sentier': ['dojo', 'Ce sentier ne s’ouvre qu’à ceux qui comptent. On y va ?'], 'jeu-fractions': ['dojo', 'Des parts toutes pareilles, voilà le secret. Viens voir !'],
@@ -42,7 +43,7 @@ var UNIVERS = {
     'jeu-cuisine': ['bourg', 'Lave-toi les mains, on cuisine !'], 'jeu-patisserie': ['bourg', 'Mes gâteaux n’attendent plus que toi.'], 'jeu-metiers': ['bourg', 'Ici, chacun a son métier. Et toi, lequel ?'],
     'jeu-pompiers': ['bourg', 'La sirène sonne à la caserne. Vite !'], 'jeu-poste': ['bourg', 'Du courrier à livrer dans tout le village !'], 'jeu-maison': ['bourg', 'Une maison, ça se range et ça se soigne.'],
     'jeu-route': ['bourg', 'Avant de traverser, on regarde bien !'], 'jeu-metro': ['bourg', 'Le prochain métro part dans une minute.'], 'jeu-train': ['bourg', 'En voiture ! Le petit train va partir.'],
-    'jeu-aeroport': ['bourg', 'Ton avion est annoncé. Bon voyage !'], 'jeu-robot': ['atelier', 'Ce robot ne fait que ce qu’on lui dit. Parle-lui bien !'], 'jeu-codes': ['atelier', 'Un message secret est arrivé. Tu le lis ?'],
+    'jeu-aeroport': ['bourg', 'Ton avion est annoncé. Bon voyage !'], 'jeu-robot': ['atelier', 'Ce robot ne fait que ce qu’on lui dit. Parle-lui bien !'], 'jeu-atelier-robot': ['atelier', 'Deux roues, deux moteurs, et c’est toi qui écris le code. On le monte ?'], 'jeu-codes': ['atelier', 'Un message secret est arrivé. Tu le lis ?'],
     'jeu-internet': ['atelier', 'Suis le message, de machine en machine.'], 'jeu-circuits': ['atelier', 'Branche les fils, et que la lumière soit !'], 'jeu-engrenages': ['atelier', 'Une roue en fait tourner une autre. Essaie !'],
     'jeu-ponts': ['atelier', 'Il faut un pont solide pour passer.'], 'jeu-3d-chantier': ['atelier', 'Mets ton casque, le chantier commence !'], 'jeu-dessin': ['atelier', 'Une feuille blanche, et tout est possible.'],
     'jeu-artistes': ['atelier', 'Un grand peintre a laissé son atelier ouvert.'], 'jeu-studio': ['atelier', 'Silence, on tourne ! Fais ton film.'], 'jeu-sports': ['place', 'Judo, capoeira, patinage : essaie les sports du monde entier !'], 'jeu-karate': ['place', 'On salue, on respire, et on apprend un geste à la fois. Entre dans le dojo !'], 'jeu-olympiades': ['place', 'Les jeux sont ouverts : à vos marques !'],

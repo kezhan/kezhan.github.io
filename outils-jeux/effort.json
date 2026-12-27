@@ -16,6 +16,7 @@
  "jeu-allemand": {"4":{"touchers":21,"reussites":24},"7":{"touchers":40,"reussites":8}},
  "jeu-anglais": {"4":{"touchers":23,"reussites":10},"7":{"touchers":40,"reussites":8}},
  "jeu-artistes": {"4":{"touchers":7,"reussites":9},"7":{"touchers":16,"reussites":8}},
+ "jeu-atelier-robot": {"4":{"touchers":17,"reussites":34},"7":{"touchers":17,"reussites":9}},
  "jeu-calcul": {"4":{"touchers":24,"reussites":8},"7":{"touchers":36,"reussites":8}},
  "jeu-calendrier": {"4":{"touchers":8,"reussites":8},"7":{"touchers":18,"reussites":8}},
  "jeu-chinois": {"4":{"touchers":10,"reussites":24},"7":{"touchers":28,"reussites":9}},

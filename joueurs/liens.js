@@ -29,7 +29,7 @@
       'jeu-espagnol': '¡Hola! La fiesta des mots', 'jeu-chinois': 'Le pinceau du panda', 'jeu-solfege': 'Les oiseaux sur le fil', 'jeu-rythmes': 'Le carnaval des rythmes', 'jeu-melodies': 'La boîte à mélodies',
       'jeu-orchestre': 'L’orchestre des lutins', 'jeu-couleurs': 'Le labo des couleurs', 'jeu-artistes': 'L’atelier des artistes', 'jeu-dessin': 'J’apprends à dessiner', 'jeu-studio': 'Le studio de dessin animé',
       'jeu-emotions': 'Le pays des émotions', 'jeu-sante': 'Les petits docteurs', 'jeu-maison': 'La maison des grands', 'jeu-route': 'Le chemin de l’école', 'jeu-pompiers': 'La caserne des pompiers',
-      'jeu-algebre': 'La balance mystère', 'jeu-olympiades': 'Les olympiades des animaux', 'jeu-karate': 'Le dojo de karaté', 'jeu-sports': 'Le tour du monde des sports', 'jeu-danse': 'Le studio de danse', 'jeu-spectacle': 'Le carnet de spectacles', 'jeu-carnet-musique': 'Le carnet de musique', 'jeu-instruments': 'Le kiosque des instruments', 'jeu-son': 'Le labo des sons', 'jeu-vivant': 'Le labo du vivant', 'jeu-chimie': 'Le labo de la matière', 'jeu-flocons': 'La fabrique de flocons', 'jeu-marche-noel': 'Le marché de Noël', 'jeu-tournee-traineau': 'La tournée du traîneau'
+      'jeu-atelier-robot': 'L’atelier du robot', 'jeu-vivant': 'Le labo du vivant', 'jeu-chimie': 'Le labo de la matière', 'jeu-algebre': 'La balance mystère', 'jeu-olympiades': 'Les olympiades des animaux', 'jeu-karate': 'Le dojo de karaté', 'jeu-sports': 'Le tour du monde des sports', 'jeu-danse': 'Le studio de danse', 'jeu-spectacle': 'Le carnet de spectacles', 'jeu-carnet-musique': 'Le carnet de musique', 'jeu-instruments': 'Le kiosque des instruments', 'jeu-son': 'Le labo des sons', 'jeu-foire': 'La foire aux mille lancers', 'jeu-flocons': 'La fabrique de flocons', 'jeu-marche-noel': 'Le marché de Noël', 'jeu-tournee-traineau': 'La tournée du traîneau'
     },
     jeux: {
       'jeu-programme': [0, 'Les lignes de maths du CP et du CE1, une par une.', [], [], 'Le cahier'],
@@ -39,6 +39,7 @@
       'jeu-3d-sentier': [0, 'Des calculs qui suivent le niveau, en sautant d’île en île.', ['tables', 'pm10', 'petit', 'deux'], [], 'île'],
       'jeu-tables': [0, 'Comprendre les tables, puis les retenir.', ['fois', 'doubles', 'pb3'], [['m2', 'Comprendre et savoir que la multiplication est commutative.']], 'fois'],
       'jeu-train': [0, 'Ranger les nombres, compléter à dix, faire des groupes égaux.', ['suite', 'ranger', 'complement', 'fois'], [], 'wagon'],
+      'jeu-foire': [0, 'Moyenne, médiane, échantillon, hasard, test : parier, puis voir. Au-delà du programme.', [], [], 'hasard'],
       'jeu-algebre': [0, 'Trouver un nombre inconnu : la case vide, la balance, puis la lettre x.', [], [], 'équation'],
       'jeu-fractions': [0, 'Partager en parts égales, nommer et comparer les fractions.', ['moitie'], [['m2', 'Connaitre et utiliser les mots « dénominateur » et « numérateur ».'], ['m3', 'Additionner et soustraire des fractions']], 'quart'],
       'jeu-hasard': [0, 'Trier, compter, lire un diagramme, comparer des chances.', ['enquete', 'tableau'], [], 'hasard'],
@@ -61,6 +62,7 @@
       'jeu-ludotheque': [1, 'Respecter des règles, attendre son tour, prévoir.', [], [], 'règle'],
       'jeu-3d-chantier': [5, 'Construire une école : leviers, poulies, plans et étapes.', ['cubes'], [['s', 'Identifier les différentes parties d’un objet technique en les caractérisant par leur forme, leur matériau et leur fonction.']], 'poulie'],
       'jeu-robot': [5, 'Donner des ordres précis, corriger ses erreurs.', ['code', 'chemin'], [['s', 'Commander un robot avec des consignes simples en programmant un déplacement.']], 'boucle'],
+      'jeu-atelier-robot': [5, 'Prévoir un trajet, programmer un robot en blocs et en Python, trouver l’erreur.', ['code', 'chemin'], [['s', 'Commander un robot avec des consignes simples en programmant un déplacement.']], 'boucle'],
       'jeu-engrenages': [5, 'Transmettre un mouvement, soulever avec moins d’effort.', [], [['s', 'Décrire à l’aide d’un croquis le fonctionnement d’un objet technique.']], 'poulie'],
       'jeu-circuits': [5, 'Allumer une ampoule : une boucle fermée.', [], [['s', 'Réaliser un circuit électrique à une boucle associant un générateur (pile), un interrupteur, un récepteur (ampoule) pour mettre en évidence la circulation du courant électrique.']], 'pile'],
       'jeu-internet': [5, 'Comment voyage un message, et les bons réflexes en ligne.', [], [['s', 'Identifier les dispositifs permettant la saisie, le traitement et la restitution d’informations (clavier, processeur, écran, etc.).']], 'mot de passe'],
@@ -91,7 +93,7 @@
       'jeu-3d-dinos': [4, 'Remonter un squelette, lire les fossiles, comparer des tailles.', ['objets'], [['s', 'Caractériser des changements de la biodiversité au cours de l’histoire de la Terre par l’exploitation de fossiles.']], 'squelette'],
       'jeu-3d-volcan': [4, 'Pourquoi un volcan entre en éruption.', [], [['s', 'Définir la notion de risque naturel et identifier les mesures de prévention et de protection associées, à partir d’un exemple au choix : séisme, éruption volcanique, inondation']], 'magma'],
       'jeu-microscope': [4, 'Du visible à l’invisible : les cellules.', [], [['s', 'Identifier la cellule comme l’unité structurale commune à tous les êtres vivants.']], 'cellule'],
-      'jeu-chimie': [4, 'Du verre au noyau : états, mélanges, molécules, réactions, atomes. En partie au-delà du programme.', [], [['s', 'Distinguer des mélanges homogènes et des mélanges hétérogènes.']], 'molecule'],
+      'jeu-chimie': [4, 'Du verre au noyau : états, mélanges, molécules, atomes. En partie au-delà du programme.', [], [['s', 'Distinguer des mélanges homogènes et des mélanges hétérogènes.']], 'molecule'],
       'jeu-vivant': [4, 'De la Terre à l’ADN : le vivant, la cellule, la sélection naturelle, la parenté.', [], [['s', 'Identifier la cellule comme l’unité structurale commune à tous les êtres vivants.']], 'cellule'],
       'jeu-corps': [4, 'Les sens, le squelette, le cœur, la digestion.', [], [['s', 'Décrire le schéma corporel et nommer les principales articulations et quelques os associés du squelette']], 'squelette'],
       'jeu-3d-corps': [4, 'Suivre le sang, l’air et les aliments dans le corps.', [], [['s', 'Identifier le rôle de la circulation sanguine dans l’approvisionnement des organes en nutriments.'], ['s', 'Identifier et localiser la transformation des aliments dans l’appareil digestif']], 'poumon'],

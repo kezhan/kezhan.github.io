@@ -13,6 +13,7 @@ var PROCHES = [
   [['jeu-langues', 'jeu-anglais', 'jeu-allemand', 'jeu-espagnol', 'jeu-chinois', 'ile-aux-mots'], 'relier', 'L’école des langues est le cours, suivi dans l’ordre ; l’Île aux Mots, la cour de récréation pour réviser ; les jeux par langue, le voyage. Chacun mène à un autre.'],
   [['jeu-lecture', 'jeu-moulin', 'jeu-orthographe', 'jeu-grammaire'], 'garder', 'Lire les syllabes, entendre les sons, écrire les mots, construire la phrase : quatre étapes qui se suivent.'],
   [['jeu-calcul', 'jeu-3d-sentier', 'jeu-train', 'jeu-tables', 'jeu-algebre'], 'garder', 'Astuces de calcul, entraînement au bon niveau, sens de la multiplication, tables par cœur, et le nombre inconnu sur la balance.'],
+  [['jeu-hasard', 'jeu-foire'], 'relier', 'Pompon fait sentir les chances, stand par stand ; la foire aux mille lancers va de la donnée au modèle, avec de vrais tirages et de vrais calculs. La foire mène à Pompon.'],
   [['jeu-solfege', 'jeu-melodies', 'jeu-rythmes', 'jeu-orchestre', 'partitions', 'jeu-carnet-musique', 'jeu-instruments', 'jeu-son'], 'relier', 'Lire les notes, entendre les hauteurs, tenir le rythme, diriger, jouer au piano, au xylophone, à la batterie, à la flûte, au ukulélé et à la guitare, le carnet pour préparer son cours, et le labo pour comprendre le son : un seul chemin de musique (ticket K17).'],
   [['jeu-histoire', 'jeu-3d-egypte', 'jeu-mythes'], 'relier', 'Le passé des hommes sur la frise, la vie en Égypte, et les récits que chaque peuple racontait : le théâtre des mythes mène aux deux autres.'],
   [['jeu-3d-globe', 'jeu-tour-du-monde', 'jeu-france'], 'garder', 'La Terre, les pays et leurs fêtes, la France.'],
@@ -20,7 +21,7 @@ var PROCHES = [
   [['jeu-chimie', 'jeu-matiere', 'jeu-cristaux'], 'relier', 'Le labo de la matière descend du verre au noyau, avec les particules et les atomes ; le labo des petits savants fait les expériences de tous les jours, les cristaux un seul rangement.'],
   [['jeu-matiere', 'jeu-cristaux', 'jeu-flocons'], 'relier', 'Fondre, geler et mélanger ; puis voir les particules se ranger en cristal ; et découper un flocon à six branches.'],
   [['jeu-sports', 'jeu-karate', 'jeu-olympiades'], 'relier', 'La physique et l’histoire de huit sports ; les vrais gestes du karaté, pas à pas ; courir, sauter et lancer avec des mesures. Le tour du monde renvoie aux deux autres.'],
-  [['jeu-robot', 'jeu-tournee-traineau', 'jeu-codes'], 'garder', 'Programmer, programmer à Noël, les messages secrets.']
+  [['jeu-robot', 'jeu-atelier-robot', 'jeu-tournee-traineau', 'jeu-codes'], 'garder', 'Programmer case par case ; monter un robot à deux moteurs, avec de vraies roues, des capteurs et le texte Python ; programmer à Noël ; les messages secrets.']
 ];
 // Les jeux anciens à reprendre, du plus faible au plus fort : jugés sur l'image, les gestes et ce qui manque.
 var REPRENDRE = [];

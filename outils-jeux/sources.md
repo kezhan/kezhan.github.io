@@ -1240,3 +1240,84 @@ Ticket K12, 27 décembre 2026. Les pages n’ont pas pu être ouvertes depuis l�
 - Les nombres de l’étang (cent parts) ne viennent d’aucune mesure : ils sont réglés pour que l’étang complet reste stable. Le jeu dit que c’est un calcul.
 - Couleurs inventées dans la cellule : c’est écrit dans le jeu.
 - **À relire par quelqu’un du métier** : la fiche « La peau se répare » et la phrase sur l’effet des mutations.
+
+## Le labo de la matière (`jeu-chimie`)
+Tickets K11 et K6, 27 décembre 2026. Aucune page n’a pu être ouverte depuis l’environnement de travail : tout a été lu par **extraits de recherche** seulement. Quand l’adresse est celle d’un site entier, l’adresse exacte de la page reste à retrouver. Le programme officiel n’a pas pu être lu : la seule ligne citée dans `joueurs/liens.js` était déjà sur le site.
+
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| L’eau : liaison O–H de 0,096 nm, angle de 104,5° ; dans la glace, les oxygènes sont à 0,276 nm | confirmé ; recontrôlé dans le dessin et le zoom par `verifier.js` | [Académie des sciences, Geoscience](https://comptes-rendus.academie-sciences.fr/geoscience/) ; [Université de Genève](https://www.unige.ch/campus/numeros/136) ; [Larousse, eau](https://www.larousse.fr/encyclopedie/divers/eau/45222) | extrait |
+| Taille des atomes (rayon de van der Waals : O 1,52 Å, H 1,1 à 1,2 Å) et du noyau d’oxygène (rayon 2,70 fm) ; un atome est de 10 000 à 100 000 fois plus grand que son noyau | confirmé ; dans le zoom, les deux sont à la même échelle | [Van der Waals radius, Wikipedia](https://en.wikipedia.org/wiki/Van_der_Waals_radius) ; [arXiv 1910.09489](https://arxiv.org/pdf/1910.09489) | extrait |
+| Couleurs des atomes (blanc, rouge, bleu, noir) | confirmé : une convention, et le jeu le dit | [CPK coloring, Wikipedia](https://en.wikipedia.org/wiki/CPK_coloring) | extrait |
+| L’air : 78 % de diazote, 21 % de dioxygène, 0,9 % d’argon ; la mer : 35 g de sel par kg | confirmé | [Futura, air](https://www.futura-sciences.com/) ; [Ifremer](https://www.ifremer.fr/) | extrait |
+| Le sucre de table est du saccharose, C12H22O11, toujours là une fois dissous | confirmé pour la formule | [Sigma-Aldrich](https://www.sigmaaldrich.com/) | extrait |
+| L’encre se mélange plus vite au chaud : diffusion de l’eau sur elle-même de Holz, 2000 (D0 = 1,635 × 10⁻⁸ m²/s, Ts = 215,05 K, γ = 2,063) | confirmé ; le jeu l’applique à l’encre pour comparer froid et chaud, pas pour donner une durée | [Holz et collègues, 2000](https://pubs.rsc.org/en/content/articlelanding/2000/cp/b005319h) | extrait |
+| Einstein 1905, Perrin 1908 : les grains bousculés prouvent les molécules | confirmé ; prix Nobel de Perrin en 1926 | [Nobel, Perrin](https://www.nobelprize.org/prizes/physics/1926/perrin/facts/) ; [APS News](https://www.aps.org/publications/apsnews/200502/history.cfm) | extrait |
+| Lavoisier, 1789 : « rien ne se crée, ni dans les opérations de l’art, ni dans celles de la nature » | confirmé (chapitre XIII) ; le slogan « rien ne se perd, rien ne se crée, tout se transforme » n’est pas de lui, le jeu ne le cite pas | ressource de l’IRES, Université d’Aix-Marseille (univ-amu.fr) | extrait |
+| L’ammoniac se fabrique avec l’azote de l’air et du dihydrogène (N2 + 3 H2 → 2 NH3) et sert surtout aux engrais | confirmé | [Larousse, ammoniac](https://www.larousse.fr/encyclopedie/divers/ammoniac/20549) ; [Universalis](https://www.universalis.fr/encyclopedie/ammoniac/5-production-d-ammoniac/) | extrait |
+| Mendeleïev prévoit 72 en 1871 ; Winkler trouve le germanium en 1886, 72,6 ; le gallium en 1875 | confirmé | [Mendeleev’s predicted elements, Wikipedia](https://en.wikipedia.org/wiki/Mendeleev%27s_predicted_elements) ; [ChemTexts](https://link.springer.com/article/10.1007/s40828-019-0092-5) | extrait |
+| Mendeleïev met l’arsenic sous le phosphore et laisse deux trous | confirmé pour les deux trous, entre le zinc et l’arsenic ; le raisonnement « il ressemble au phosphore » n’a été lu que dans un site d’aide aux devoirs | [Foundations of Chemistry](https://link.springer.com/article/10.1007/s10698-018-9312-0) ; [Saylor](https://saylordotorg.github.io/text_general-chemistry-principles-patterns-and-applications-v1.0/s11-01-the-history-of-the-periodic-ta.html) | extrait |
+| L’argon découvert après le tableau, et une colonne ajoutée | confirmé : 1894, Rayleigh et Ramsay | [UCL](https://www.chem.ucl.ac.uk/resources/history/chemhistucl/hist14.html) ; [APS News](https://aps.org/publications/apsnews/201308/physicshistory.cfm) | extrait |
+| La place de l’hydrogène se discute | confirmé : le jeu accepte les trois réponses et le dit | [IUPAC, Chemistry International](https://old.iupac.org/publications/ci/2003/2506/ud.html) | extrait |
+| 118 éléments, sept lignes complètes : 2, 8, 8, 18, 18, 32, 32 ; une vingtaine d’exceptions au remplissage, comme le chrome et le cuivre | confirmé ; `verifier.js` recompte les lignes depuis les cases | [IUPAC](https://iupac.org/what-we-do/periodic-table-of-elements/) ; [Aufbau principle, Wikiwand](https://www.wikiwand.com/en/articles/Aufbau_principle) | extrait |
+| L’hydrogène : l’électron le plus souvent vers 53 pm du noyau ; un nuage de chances, pas une orbite | confirmé (Schrödinger, 1926 ; l’idée de probabilité est de Born) | [HyperPhysics](http://hyperphysics.phy-astr.gsu.edu/hbase/hydr.html) ; [Université de Calgary](https://chem-textbook.ucalgary.ca/?p=9309) | extrait |
+| Les 46 noyaux stables jusqu’au calcium ; un seul pour Be, F, Na, Al et P | confirmé pour H, He à N, Ne, Mg, Si, S, Cl, Ar, K et Ca ; **pour O, F, Na, Al et P, aucun extrait ne donne la liste mot pour mot : à relire** | [Stable nuclide, Wikipedia](https://en.wikipedia.org/wiki/Stable_nuclide) ; [Monoisotopic element, Wikipedia](https://en.wikipedia.org/wiki/Monoisotopic_element) ; [Isotopes, datahub](https://datahub.io/core/isotopes) | extrait |
+| Le plomb 208, 82 protons et 126 neutrons, le plus lourd noyau stable | confirmé | [Magic number, Wikipedia](https://en.wikipedia.org/wiki/Magic_number_(physics)) | extrait |
+| Carbone 14 : la moitié part en 5 700 ans ; on date jusqu’à 50 000 ans environ | confirmé : 5 700 ± 30 ans | [NOAA](https://gml.noaa.gov/ccgg/isotopes/) ; [WHOI, NOSAMS](https://www2.whoi.edu/site/nosams/) | extrait |
+
+- Solide, liquide, gaz : une vraie simulation (48 billes de Lennard-Jones, dans un plan, avec un bain à température réglée), écrite dans `jeu-chimie/monde.js`. Le point critique d’un tel monde plat est vers 0,42 à 0,45 ([arXiv 2010.03876](https://arxiv.org/abs/2010.03876)). `node jeu-chimie/verifier.js` rejoue la fonte et le départ en gaz. Les degrés affichés sont réglés pour l’enfant : ce ne sont pas ceux d’une matière précise.
+- Simplifications dites dans le jeu : une réaction ne défait pas toutes les attaches d’un coup ; le soufre et le phosphore peuvent en avoir plus ; molécules dessinées à plat, tailles et couleurs choisies pour bien voir.
+- Rien à refaire à la maison : la combustion se fait dans une boîte fermée, à l’écran.
+- **À relire par quelqu’un du métier** : la fiche « Le noyau qui tient » (les neutrons aident à tenir contre la poussée des protons), dont l’explication n’a pas été trouvée mot pour mot dans les extraits.
+
+## « D’où viennent les notes ? » (K17)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Ce qu’entendent l’éléphant (16 à 12 000 Hz), le chien (67 à 45 000), la souris (1 000 à 91 000), la chauve-souris (2 000 à 110 000) | ordres de grandeur, dit dans la page | [LSU](https://lsu.edu/vetmed/deafness/hearingrange.php) |
+| L’oreille humaine : 20 à 20 000 Hz | valeur d’usage ; 31 Hz à 17,6 kHz à 60 dB | [Heffner](https://www.utoledo.edu/al/psychology/pdfs/comphearaudio/21.JAALAS_Revised.pdf) |
+| Le la à 435 Hz en France en 1859, puis 440 | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Concert_pitch) |
+| Une règle deux fois plus courte vibre quatre fois plus vite | confirmé ; 82 et 326 Hz calculés pour l’acier, 1 mm | [TU Graz](https://lampz.tugraz.at/~hadley/memm/mechanics/cbeam.php) |
+| Fourier, 1822 : une fonction en somme de sinus | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Joseph_Fourier) |
+| Les Tsimane’ jugent consonances et dissonances aussi agréables | confirmé | [Nature, 2016](https://pubmed.ncbi.nlm.nih.gov/27409816/) |
+| Zhu Zaiyu, 1584 ; Stevin, vers 1605 ; la priorité est discutée | confirmé : la page dit « a calculé », pas « a inventé » | [Wikipedia](https://en.wikipedia.org/wiki/Equal_temperament) |
+| Trois quarts de ton arabes et persans ; 22 shrutis ; gammes de cinq et sept notes | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Quarter_tone), [arXiv](https://arxiv.org/abs/2108.00842) |
+| Le comma : (3/2)¹² = 129,746 contre 2⁷ = 128 | calculé | |
+
+## La foire aux mille lancers (`jeu-foire`), vérifié le 27 décembre 2026
+Aucune page n’a été ouverte en entier : tout vient d’extraits de recherche. Les nombres, eux, sont **recalculés** par `node jeu-foire/verifier.js` (lois exactes par énumération, simulations rejouées avec une graine).
+
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| La planche à billes de Francis Galton, 1873 | confirmé ; d’autres pages parlent de 1875 et de 1889 | [Galton board, Wikipedia](https://en.wikipedia.org/wiki/Galton_board) ; [UCL, collection Galton](https://www.ucl.ac.uk/culture/galton-collection/galtons-quincunx) | extrait |
+| Kerrich, retenu au Danemark pendant la guerre : 10 000 lancers, 5 067 fois face | confirmé | [John Edmund Kerrich, Wikipedia](https://en.wikipedia.org/wiki/John_Edmund_Kerrich) | extrait |
+| Le Literary Digest, 1936 : plus de deux millions de réponses, et une prévision fausse | confirmé (environ 2,4 millions ; surtout parce que tous n’ont pas répondu) | [The Literary Digest, Wikipedia](https://en.wikipedia.org/wiki/The_Literary_Digest) ; [Oxford College of Emory](https://mathcenter.oxford.emory.edu/site/math117/historicalBlunders/) | extrait |
+| La fourchette « ± 1/√n », juste au moins 95 fois sur 100 | confirmé pour n ≥ 25 et une part entre 0,2 et 0,8 ; recalculé pour les roues du jeu | [Éduscol, terminale](https://eduscol.education.fr/document/25483/download) ; [Digischool](https://www.digischool.fr/cours/echantillonnage-intervalle-de-fluctuation-et-intervalle-de-confiance-2dgi) | extrait ; texte officiel de seconde non trouvé |
+| Bernoulli, 1713 ; Legendre et les comètes, 1805 | confirmé | [Chronologie, Wikipedia](https://en.wikipedia.com/wiki/Timeline_of_probability_and_statistics) ; [arXiv 1802.09966](https://arxiv.org/pdf/1802.09966) | extrait |
+| Quetelet et les tailles des conscrits, 1846 | confirmé ; une relecture de 2020 discute ses tours de poitrine | [Utah State University](https://www.usu.edu/math/schneit/StatsHistory/EarlyDataAnalysts/Quetelet) ; [Gallagher, 2020](https://ideas.repec.org/a/taf/amstat/v74y2020i3p301-306.html) | extrait |
+| Le seuil de 5 sur 100 est un choix (Fisher, 1925) | confirmé ; d’autres seuils existent | [PMC6693672](https://pmc.ncbi.nlm.nih.gov/articles/PMC6693672) | extrait |
+| Les glaces et la chaleur : deux choses ensemble, une troisième derrière | confirmé ; l’exemple connu parle de noyades, les coups de soleil sont de nous | [Joint effect, Wikipedia](https://www.wikipedia.org/wiki/Joint_effect) | extrait |
+| Les grands pieds et la taille vont ensemble chez l’enfant | confirmé (droites de régression) | [Indian Journal of Pediatrics](https://link.springer.com/article/10.1007/s12098-011-0580-0) | extrait |
+
+- **Inventé, et dit dans le jeu** : les tailles de la classe, les pointures, les longueurs de lancer. Ce ne sont pas des mesures d’enfants.
+- Sans source trouvée : la pointure et la lecture (raisonnement : l’âge fait grandir les deux).
+- « La courbe trop souple devine moins bien » n’est pas toujours vrai : environ 87 fois sur 100 avec les données simulées du vérificateur.
+
+## L’atelier du robot (`jeu-atelier-robot`)
+Ticket A5, 27 décembre 2026. Aucune page n’a été ouverte : tout a été lu **par extraits de recherche**. La physique est en plus refaite à la main dans `verifier.js`.
+
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| Le robot avance de la moyenne des deux roues et tourne de leur différence divisée par l’écartement ; rayon du virage = écart ÷ 2 × (somme ÷ différence) | confirmé ; c’est la règle de `sim.js` | [Columbia, cinématique du robot à deux roues](https://www.cs.columbia.edu/~allen/F17/NOTES/icckinematics.pdf) ; [ros2_controllers](https://control.ros.org/humble/doc/ros2_controllers/doc/mobile_robot_kinematics.html) ; [Wikipedia](https://www.wikipedia.org/wiki/Differential_wheeled_robot) | extrait |
+| La distance d’un tour est pi × la largeur de la roue | définition du périmètre du cercle ; la demande disait « diamètre × tours », il manquait pi | | calcul |
+| Avec un seul capteur, on suit le bord de la ligne, pas la ligne ; un réglage proportionnel zigzague moins | confirmé | [Introduction to Robotics, tout ou rien](https://introduction-to-robotics.readthedocs.io/en/latest/course/line_following/onoffcontrol.html) ; [WPI](https://wp.wpi.edu/xrp/?p=70) | extrait |
+| Le sonar chronomètre l’écho d’un son trop aigu pour nous, comme une chauve-souris | confirmé ; le jeu dit « beaucoup de capteurs », car certains mesurent avec de la lumière | [DigiKey](https://www.digikey.com/en/articles/understanding-ultrasonic-sensors) ; [Microchip](https://onlinedocs.microchip.com/oxy/GUID-E651A580-E279-442E-8422-F2585B2FA277-en-US-3/GUID-D1637DB9-FD2C-47B4-BAE7-CA3DAC48082B.html) | extrait |
+| La main gauche sur le mur mène à la sortie si les murs se tiennent tous ; autour d’une île, on peut tourner sans fin | confirmé | [Maze-solving algorithm, Wikipedia](https://en.wikipedia.org/wiki/Maze-solving_algorithm) | extrait |
+| Vers 1949, à Bristol, William Grey Walter et ses deux tortues, Elmer et Elsie, dont la carapace sentait les chocs | confirmé ; construites en 1948-1949 | [Université de Bristol](https://www.bristol.ac.uk/news/2008/212017945378.html) ; [IEEE Spectrum](https://spectrum.ieee.org/meet-roombas-ancestor-cybernetic-tortoise) | extrait |
+| Seymour Papert et ses collègues : une tortue robot programmée par des enfants, vers 1969 | confirmé pour la première tortue ; Logo date de 1966-1967, avec Feurzeig, Bobrow et Solomon | [Logo Foundation, MIT](https://el.media.mit.edu/logo-foundation/what_is_logo/history.html) ; [MIT News](https://news.mit.edu/2016/seymour-papert-pioneer-of-constructionist-learning-dies-0801) | extrait |
+| 1947 : un papillon de nuit coincé dans un grand ordinateur, collé dans le cahier par l’équipe | confirmé (Harvard Mark II, 9 septembre) ; le jeu dit « l’équipe », car le cahier n’était sans doute pas celui de Grace Hopper | [Smithsonian](https://www.si.edu/object/log-book-computer-bug:nmah_334663) ; [Computer History Museum](https://www.computerhistory.org/tdih/september/9/) | extrait |
+| Les mots de Python : for, while, if, else, le décalage | syntaxe relue par python3 dans `verifier.js` | [Lancaster University](https://lancaster.ac.uk/staff/drummonn/PHYS281/demo-flow-control) | extrait, et essai |
+
+- `avance`, `droite`, `moteurs`, `couleur`… sont nos mots, pas ceux d’une boîte du commerce : la page et les fiches le disent.
+- Le robot du jeu n’a pas d’élan et ses roues ne glissent pas : c’est simplifié. Les défis et les fiches préviennent qu’un vrai robot roule encore un peu, et que deux moteurs ne sont jamais tout à fait pareils.
+- Aucun nom, logo ni modèle de marque. Dessins faits pour le jeu.
