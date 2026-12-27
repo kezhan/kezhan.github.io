@@ -1007,3 +1007,12 @@ Les liens de l’un à l’autre ont leur source dans le fichier. Ici, les vies.
 | Blues : douze mesures, trois accords, appel et réponse ; Afro-Américains du sud des États-Unis | confirmé ; naissance donnée des années 1860 à 1890, d'où « seconde moitié du XIXe siècle » | [Carnegie Hall](https://timeline.carnegiehall.org/genres/rural-folk-blues), [Open Music Theory](https://viva.pressbooks.pub/openmusictheory/chapter/blues-harmony/) |
 | De la musique dans toutes les sociétés étudiées : bercer, danser, guérir, amour | confirmé | [Mehr et autres, Science, 2019](https://pubmed.ncbi.nlm.nih.gov/31753969/) |
 | Valse à trois temps, cornemuse et vielle à bourdon | connu, non relu | |
+
+## « Le son » dans la carte des idées (K17)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Les lignes officielles year 4 et key stage 3 | relues mot pour mot le 27/12/2026 | [gov.uk](https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study/national-curriculum-in-england-science-programmes-of-study) |
+| Fourier, mémoire sur la chaleur lu en décembre 1807 | confirmé | [Université de St Andrews](https://mathshistory.st-andrews.ac.uk/Biographies/Fourier.html) |
+| Coefficients du créneau et des dents de scie, repliement, rapports, racine douzième de 2 | recalculés autrement par `jeu-notions/verifier.js` | calcul |
+| Vitesse du son 340 m/s, dépassement de Gibbs d'environ 9 % du saut, casque antibruit | connu, non relu | |
