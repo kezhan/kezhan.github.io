@@ -4,7 +4,9 @@
  *   poser     bon [étiquettes, dans l'ordre], tuiles (avec des intrus), cases [« ? » à remplir, ou une lettre muette déjà posée], phrase : écrire un mot, ou ranger une phrase
  *   accorder  mots [[formes]…], depart, bon : toucher un mot le change
  *   relier    gauche, droite, bon [à quelle étiquette de droite va chaque élément de gauche]
- *   ranger    boites, items [{ v, t, b }] : une étiquette à la fois, dans la bonne boite */
+ *   ranger    boites, items [{ v, t, b }] : une étiquette à la fois, dans la bonne boite ; seul : la voix ne lit pas les étiquettes ; court : ce qui s'écrit dans la boite
+ *   eclair    mot, duree (millisecondes), options, bon : le mot passe, puis on le retrouve ; on peut le revoir autant qu'on veut
+ *   lecture   texte, question, options, bon : lire d'une traite, le texte se cache, puis répondre ; on peut relire */
 (function (monde) {
   'use strict';
   var G = monde.Gestes;
@@ -63,10 +65,34 @@
   G.ranger = function (z, vue, q, g) {
     var ou = q.items.map(function () { return -1; }), ordre = [], dit = -1;
     var m = function () {
-      var i = ou.indexOf(-1), o = q.items[i]; z.innerHTML = '<p class="etiquette' + (o && o.v ? ' img' : '') + '">' + (o ? (o.v || '') + '<b>' + o.t + '</b>' : 'Tout est rangé.') + '</p><div class="boites n' + q.boites.length + '">' + q.boites.map(function (b, j) { return '<button type="button" data-k="' + j + '"><b>' + b + '</b><span>' + q.items.filter(function (x, a) { return ou[a] === j; }).map(function (x) { return x.v || x.t; }).join('') + '</span></button>'; }).join('') + '</div><button type="button" class="reprendre" data-k="x"' + (ordre.length ? '' : ' disabled') + '>Reprendre le dernier</button>';
-      pret(i < 0); if (o && dit >= 0 && dit !== i) g.dire(o.dit || o.t); dit = i;
+      var i = ou.indexOf(-1), o = q.items[i]; z.innerHTML = '<p class="etiquette' + (o && o.v ? ' img' : '') + '">' + (o ? (o.v || '') + '<b>' + o.t + '</b>' : 'Tout est rangé.') + '</p><div class="boites n' + q.boites.length + '">' + q.boites.map(function (b, j) { return '<button type="button" data-k="' + j + '"><b>' + b + '</b><span>' + q.items.filter(function (x, a) { return ou[a] === j; }).map(function (x) { return x.v || '<em>' + (x.court || x.t) + '</em>'; }).join('') + '</span></button>'; }).join('') + '</div><button type="button" class="reprendre" data-k="x"' + (ordre.length ? '' : ' disabled') + '>Reprendre le dernier</button>';
+      pret(i < 0); if (o && !q.seul && dit >= 0 && dit !== i) g.dire(o.dit || o.t); dit = i;
     };
     g.verifier(function () { var faux = q.items.filter(function (o, i) { return ou[i] !== o.b; }).length; if (faux) dit = -1; g.juger(!faux, function () { ou = q.items.map(function (o) { return o.b; }); m(); }, function () { q.items.forEach(function (o, i) { if (ou[i] !== o.b) { ou[i] = -1; ordre = ordre.filter(function (x) { return x !== i; }); } }); m(); }); if (faux) g.conseil(faux > 1 ? faux + ' étiquettes ne sont pas à leur place. Range-les encore.' : 'Une étiquette n’est pas à sa place. Range-la encore.'); }); m();
     g.toucher(z, function (k) { var i = ou.indexOf(-1); if (k === 'x') { if (ordre.length) ou[ordre.pop()] = -1; } else if (i >= 0) { ou[i] = +k; ordre.push(i); } g.tic(); m(); });
+  };
+
+  function choisir(z, q, g, k, b, montrer) { if (b.disabled) return; var ok = +k === q.bon; b.classList.add(ok ? 'bon' : 'faux'); if (!ok) b.disabled = true; g.juger(ok, function () { $('.choix [data-k="' + q.bon + '"]', z).classList.add('bon'); if (montrer) montrer(); }); if (ok && montrer) montrer(); }
+  function reponses(q) { return '<div class="choix n' + q.options.length + (q.options.some(function (o) { return !o.v && o.t.length > 14; }) ? ' longs' : '') + '">' + q.options.map(function (o, i) { return '<button type="button" data-k="' + i + '"' + (o.v ? ' class="img" aria-label="' + o.n + '"' : '') + '>' + (o.v || o.t) + '</button>'; }).join('') + '</div>'; }
+
+  G.eclair = function (z, vue, q, g) {
+    z.innerHTML = '<div class="ciel" aria-live="off">' + monde.Exos.image('eclair-orage') + '<b></b></div><button type="button" class="volet" data-k="v">Montre-moi le mot</button>' + reponses(q); z.classList.add('avant');
+    var ciel = $('.ciel', z), volet = $('.volet', z), tour = 0;
+    function voir(oui) { $('b', ciel).textContent = oui ? q.mot : ''; ciel.classList.toggle('vu', oui); }
+    g.toucher(z, function (k, b) {
+      if (k !== 'v') { tour++; voir(false); choisir(z, q, g, k, b, function () { voir(true); }); return; }
+      var moi = ++tour; g.tic(); voir(true); volet.disabled = true;
+      g.plusTard(function () { if (moi !== tour) return; voir(false); z.classList.remove('avant'); volet.disabled = false; volet.textContent = 'Encore une fois'; }, q.duree);
+    });
+  };
+
+  G.lecture = function (z, vue, q, g) {
+    var dit = document.getElementById('dit'), debut = Date.now(), temps = 0, mots = q.texte.split(/\s+/).filter(function (m) { return /[a-zà-ÿœ0-9]/i.test(m); }).length;
+    z.innerHTML = '<div class="page1"><div class="texte"><p>' + monde.Exos.fr.insec(q.texte) + '</p></div><button type="button" class="btn" data-k="f">J’ai fini de lire</button></div><div class="page2"><p class="chrono"></p>' + reponses(q) + '<button type="button" class="reprendre" data-k="r">Relire le texte</button></div>'; z.classList.add('avant');
+    g.toucher(z, function (k, b) {
+      if (k === 'f') { if (!temps) temps = Math.round((Date.now() - debut) / 1000); $('.chrono', z).textContent = temps > 4 ? 'Tu as lu ' + mots + ' mots en ' + temps + ' secondes.' : ''; z.classList.remove('avant'); dit.textContent = q.question.replace(/ \?/, '\u00a0?'); g.tic(); g.dire(q.question); }
+      else if (k === 'r') { z.classList.add('avant'); dit.textContent = q.dit; g.tic(); }
+      else choisir(z, q, g, k, b);
+    });
   };
 })(typeof window === 'undefined' ? global : window);

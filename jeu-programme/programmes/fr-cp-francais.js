@@ -5,7 +5,7 @@
 (window.Programmes = window.Programmes || []).push({
   id: 'fr-cp-francais', pays: 'France', classe: 'CP', matiere: 'Français', dessins: true,
   carte: { dit: 'On écoute les sons, on lit ses premiers mots, on écrit.', dessin: '<svg viewBox="0 0 80 60" aria-hidden="true"><path fill="#fff" stroke="#2b3358" stroke-width="2.500" stroke-linejoin="round" d="M40 15C31 8 18 8 6 11v40c12-3 25-3 34 4 9-7 22-7 34-4V11C62 8 49 8 40 15z"/><path d="M40 15v40" stroke="#2b3358" stroke-width="2.500"/><g font-size="25" font-weight="800" text-anchor="middle"><text x="23" y="40" fill="#e2543b">ch</text><text x="57" y="40" fill="#2f74b8">ou</text></g></svg>' },
-  suite: 'Le français du CE1 et du CE2 n’est pas encore dans le cahier. Quelques écritures plus rares (soleil, fauteuil, addition, taxi) ne sont pas encore travaillées ici.',
+  suite: 'Quelques écritures plus rares (soleil, fauteuil, addition, taxi) sont travaillées dans le cahier du CE1. Le français du CE2 n’est pas encore là.',
   source: { titre: 'Programme de français du cycle 2, annexe 3 du Bulletin officiel n° 41 du 31 octobre 2024',
     url: 'https://www.education.gouv.fr/sites/default/files/document/Annexe%203%20%E2%80%93%20Programme%20de%20fran%C3%A7ais%20du%20cycle%202-403818.pdf' },
   parties: [
