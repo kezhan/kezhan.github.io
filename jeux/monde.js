@@ -3,7 +3,7 @@
  * suites : après ce jeu, un ou deux autres qui prolongent la même idée, avec la phrase dite à l'enfant. Montrées sur l'îlot quand on revient du jeu.
  * jeux : du plus simple à ouvrir au plus riche. Tous les jeux de ile-des-jeux/jeux.js y sont, une fois et une seule (jeux/verifier.js). */
 var MONDE = {
-  lieux: { 'jeu-notions': 'observatoire', 'jeu-pomme': 'observatoire', 'jeu-terre': 'globe', 'jeu-programme': 'ecole', 'jeu-carnet-musique': 'kiosque', 'jeu-instruments': 'kiosque', 'jeu-son': 'kiosque', 'jeu-foire': 'hasard', 'jeu-gazette': 'hasard', 'jeu-enquetes': 'logique', 'jeu-algebre': 'cubes', 'jeu-musee': 'musee', 'jeu-frise': 'musee', 'jeu-riviere': 'histoires', 'jeu-regards': 'artistes', 'jeu-cristaux': 'matiere', 'jeu-sports': 'olympiades', 'jeu-vivant': 'microscope', 'jeu-chimie': 'matiere' },
+  lieux: { 'jeu-notions': 'observatoire', 'jeu-pomme': 'observatoire', 'jeu-terre': 'globe', 'jeu-programme': 'ecole', 'jeu-carnet-musique': 'kiosque', 'jeu-instruments': 'kiosque', 'jeu-son': 'kiosque', 'jeu-foire': 'hasard', 'jeu-gazette': 'hasard', 'jeu-enquetes': 'logique', 'jeu-philo': 'ludotheque', 'jeu-algebre': 'cubes', 'jeu-musee': 'musee', 'jeu-frise': 'musee', 'jeu-riviere': 'histoires', 'jeu-regards': 'artistes', 'jeu-cristaux': 'matiere', 'jeu-sports': 'olympiades', 'jeu-vivant': 'microscope', 'jeu-chimie': 'matiere' },
   ilots: [
     { id: 'nombres', nom: 'Compter', couleur: '#e8722c', montre: ['horloge', 'monnaie', 'tables', 'calcul', 'fractions'], jeux: ['jeu-calcul', 'jeu-train', 'jeu-monnaie', 'jeu-tables', 'jeu-horloge', 'jeu-fractions', 'jeu-mesures', 'jeu-3d-sentier', 'jeu-hasard', 'jeu-programme', 'jeu-notions'] },
     { id: 'lettres', nom: 'Lire et écrire', couleur: '#3f78cf', montre: ['lecture', 'ecriture', 'histoires', 'poste', 'grammaire'], jeux: ['jeu-lettres', 'jeu-lecture', 'jeu-ecriture', 'jeu-moulin', 'jeu-orthographe', 'jeu-grammaire', 'jeu-histoires', 'jeu-poste', 'jeu-riviere'] },
@@ -11,7 +11,7 @@ var MONDE = {
     { id: 'labos', nom: 'Les labos', couleur: '#4f63c9', sol: '#a9bdf0', montre: ['hasard', 'microscope', 'observatoire', 'logique', 'lumiere'], jeux: ['jeu-vivant', 'jeu-chimie', 'jeu-pomme', 'jeu-terre', 'jeu-gazette', 'jeu-foire', 'jeu-algebre', 'jeu-enquetes'] },
     { id: 'nature', nom: 'Nature', couleur: '#3d9a4a', sol: '#78c25a', montre: ['foret', 'abeilles', 'ferme', 'potager', 'safari'], jeux: ['jeu-ferme', 'jeu-foret', 'jeu-potager', 'jeu-3d-abeilles', 'jeu-3d-safari', 'jeu-gardiens', 'jeu-3d-ocean', 'jeu-3d-volcan', 'jeu-3d-dinos', 'jeu-cristaux'] },
     { id: 'musique', nom: 'Musique', couleur: '#b04b9c', sol: '#93c979', montre: ['kiosque', 'piano', 'spectacle', 'danse', 'melodies'], jeux: ['jeu-melodies', 'jeu-rythmes', 'partitions', 'jeu-orchestre', 'jeu-solfege', 'jeu-danse', 'jeu-spectacle', 'jeu-carnet-musique', 'jeu-instruments', 'jeu-son', 'jeu-regards'] },
-    { id: 'logique', nom: 'Réfléchir', couleur: '#7657c4', sol: '#86c47c', montre: ['cubes', 'tresor', 'ludotheque', 'logique', 'echecs'], jeux: ['jeu-formes', 'jeu-logique', 'jeu-3d-cubes', 'jeu-tresor', 'jeu-ludotheque', 'jeu-codes', 'jeu-echecs'] },
+    { id: 'logique', nom: 'Réfléchir', couleur: '#7657c4', sol: '#86c47c', montre: ['cubes', 'tresor', 'ludotheque', 'logique', 'echecs'], jeux: ['jeu-formes', 'jeu-logique', 'jeu-3d-cubes', 'jeu-tresor', 'jeu-ludotheque', 'jeu-codes', 'jeu-echecs', 'jeu-philo'] },
     { id: 'langues', nom: 'Langues', couleur: '#d2473f', montre: ['langues', 'anglais', 'allemand', 'espagnol', 'chinois'], jeux: ['ile-aux-mots', 'jeu-langues', 'jeu-anglais', 'jeu-allemand', 'jeu-espagnol', 'jeu-chinois'] },
     { id: 'village', nom: 'Le village', couleur: '#c25a34', montre: ['pompiers', 'patisserie', 'maison', 'emotions', 'metiers'], jeux: ['jeu-patisserie', 'jeu-cuisine', 'jeu-emotions', 'jeu-pompiers', 'jeu-metiers', 'jeu-maison', 'jeu-route', 'jeu-metro', 'jeu-aeroport', 'jeu-karate', 'jeu-olympiades'] },
     { id: 'creer', nom: 'Créer', couleur: '#d48a00', sol: '#a2c66a', montre: ['engrenages', 'chantier', 'artistes', 'robot', 'couleurs'], jeux: ['jeu-couleurs', 'jeu-dessin', 'jeu-pixel', 'jeu-artistes', 'jeu-studio', 'jeu-robot', 'jeu-atelier-robot', 'jeu-circuits', 'jeu-engrenages', 'jeu-ponts', 'jeu-3d-chantier'] },
@@ -67,6 +67,7 @@ var MONDE = {
     'jeu-enquetes': [['jeu-logique', 'Le jardin des énigmes'], ['jeu-codes', 'Déchiffre les codes secrets']],
     'jeu-hasard': [['jeu-gazette', 'Récolte tes propres nombres']],
     'jeu-gazette': [['jeu-foire', 'Va plus loin, jusqu’à la machine qui apprend'], ['jeu-hasard', 'Joue avec les stands de Pompon']],
+    'jeu-philo': [['jeu-enquetes', 'Apprends à prouver'], ['jeu-mythes', 'Joue l’histoire de Thésée']],
     'jeu-foire': [['jeu-hasard', 'Joue avec les stands de Pompon'], ['jeu-robot', 'Programme un robot']],
     'jeu-algebre': [['jeu-logique', 'Cherche des énigmes au jardin'], ['jeu-tables', 'Partage plus vite avec les tables']],
     'jeu-tables': [['jeu-fractions', 'Partage une pizza'], ['jeu-notions', 'Vois où mène la multiplication']],
@@ -79,7 +80,7 @@ var MONDE = {
     'jeu-atelier-robot': [['jeu-engrenages', 'Fais tourner les roues'], ['jeu-circuits', 'Fais passer le courant']],
     'jeu-ponts': [['jeu-3d-chantier', 'Construis une école'], ['jeu-engrenages', 'Fais tourner les roues']],
     'jeu-ferme': [['jeu-potager', 'Fais pousser des légumes'], ['jeu-foret', 'Va voir les animaux de la forêt']],
-    'jeu-emotions': [['jeu-histoires', 'Raconte une histoire'], ['jeu-spectacle', 'Dis ce que tu as ressenti']]
+    'jeu-emotions': [['jeu-histoires', 'Raconte une histoire'], ['jeu-philo', 'Pose-toi une grande question']]
   },
   noel: ['jeu-marche-noel', 'jeu-tournee-traineau', 'jeu-flocons', 'calendriers-avent']
 };

@@ -43,7 +43,7 @@ const GRANDS = {
       taille: [44, 50], sols: [[8, 36, 32, 50, 0], [14, 30, 24, 32, 0], [14, 20, 21, 24, 2], [24, 30, 21, 24, 2], [14, 30, 12, 21, 2], [14, 20, 9, 12, 4], [24, 30, 9, 12, 4], [14, 30, 0, 9, 4]],
       pentes: [{x0: 20, x1: 24, y0: 21, y1: 24, h0: 0, h1: 2}, {x0: 20, x1: 24, y0: 9, y1: 12, h0: 2, h1: 4}],
       libres: [[9, 34, 32, 36], [9, 34, 42, 48], [21, 22, 31, 31], [14, 29, 25, 30], [20, 23, 21, 23], [14, 18, 21, 23], [25, 29, 21, 23], [14, 29, 19, 20], [14, 29, 12, 14], [14, 18, 9, 10], [25, 29, 9, 10], [14, 29, 6, 8], [14, 29, 1, 4]],
-      pris: [[10, 34], [11, 34], [32, 34], [33, 34], [10, 45], [11, 45], [32, 45], [33, 45], [19, 33], [24, 33], [19, 43], [24, 43], [19, 47], [24, 47], [14, 33], [15, 33], [28, 33], [29, 33], [14, 44], [28, 44], [29, 44], [14, 20], [29, 20], [14, 12], [29, 12], [18, 12], [25, 12], [14, 6], [29, 6], [18, 6], [25, 6], [14, 1], [29, 1], [14, 30], [29, 30], [29, 25]],
+      pris: [[10, 34], [11, 34], [32, 34], [33, 34], [9, 43], [32, 45], [33, 45], [19, 33], [24, 33], [24, 43], [19, 47], [24, 47], [14, 33], [15, 33], [28, 33], [29, 33], [28, 44], [29, 44], [14, 20], [29, 20], [14, 12], [29, 12], [18, 12], [25, 12], [14, 6], [29, 6], [18, 6], [25, 6], [14, 1], [29, 1], [14, 30], [29, 30], [29, 25]],
       choses: [[15, 25], [18, 25], [15, 28], [27, 28]],
       passages: [
         {id: "pierres", nom: "l'étang", x: 21, y: 37, w: 2, h: 5, devant: [21, 42], besoin: 2, ferme: true, astre: 1.6, doigt: 0, dit: "Pour traverser l'étang, il faut des pierres. Chaque bonne réponse en fait sortir de l'eau !", encore: "Des pierres sont sorties ! Encore une réponse.", fait: "Le chemin de pierres est prêt : traverse l'étang !"},
@@ -168,7 +168,7 @@ function reparerGrands(lu){
     const p = {}; if (objet(g.p)) for (const [i, n] of Object.entries(g.p)) if (passagesDe(k).some(q => q.id === i) && Number(n) > 0) p[i] = Math.min(9, Math.floor(Number(n)));
     // a building gone through before its garden was made: the way in is open, nobody is shut inside
     const [a, b] = passagesDe(k); if (p[b.id] && !p[a.id]) p[a.id] = 9;
-    r[k] = {tour: Math.max(0, Math.min(99, Math.floor(Number(g.tour) || 0))), p};
+    r[k] = {tour: Math.max(0, Math.min(99, Math.floor(Number(g.tour) || 0))), p}; const e = epreuveDe(k) && reparerEpreuve(g.e); if (e) r[k].e = e;
   }
   return r;
 }
@@ -181,6 +181,7 @@ const ceintures = region => { const g = grandDe(region); return g.tour + (passag
 
 // the height of the ground at a point of the map of the house one is in, in tiles; between two steps, the slope of the stairs
 function hauteurCase(x, y){
+  const e = hauteurEpreuve(regionCourante(), x, y); if (e !== null) return e;      // the tower and its lift (js/jeu/epreuve_poids.js)
   const g = GRANDS[regionCourante()]; if (!g) return 0;
   const m = g.plan.pentes.find(q => x >= q.x0 && x < q.x1 && y >= q.y0 && y < q.y1); if (m) return m.h0 + (m.h1 - m.h0) * Math.min(1, (m.y1 - y) / (m.y1 - m.y0) + .04);
   const s = g.plan.sols.find(q => x >= q[0] - 1 && x < q[1] + 1 && y >= q[2] && y < q[3]); return s ? s[4] : 0;
@@ -197,7 +198,7 @@ function construireGrandeCarte(region){
   const porteChef = {x: 26, y: 23, w: 2, h: 2}; [26, 27].forEach(x => { maison[24][x] = "chef"; portes.push({x, y: 25, region: "chef"}); });
   const choses = M.choses.map((c, i) => { const [x, y] = N.choses[i]; bloque[y][x] = bloque[y][x + 1] = true; return {...c, region, x, y, w: 2, h: 1, devant: {x, y: y + 1}}; });
   const carte = {sol, bloque, herbe, maison, portes, pnj, etiquettes: [], elements: [], depart: {x: 21, y: bas - 2}, interieur: region, salle: {x: 13, y: 0, w: 18, h: HAUT, mur: 0}, choses, porteChef, grand: true};
-  poserPassages(carte);
+  poserPassages(carte); preparerEpreuve(carte, region);
   return carte;
 }
 // the tiles of each passage, as the game stands

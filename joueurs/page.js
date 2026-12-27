@@ -47,6 +47,7 @@
       h.appendChild(b);
     });
     if (window.Citations) $('phrases').hidden = !Citations.montrer($('phrases').lastElementChild, j.id);
+    var du = window.Missions ? window.Missions.rendezvous(j.id).ici.filter(function (m) { return !m.attend; }) : []; $('rappel').hidden = !du.length; $('rappel').textContent = ''; if (du.length) { $('rappel').appendChild(document.createElement('b')).textContent = 'C’est le moment'; $('rappel').appendChild(document.createElement('span')).textContent = du.map(function (m) { return m.n + ' (+' + m.p + ')'; }).join(', '); }
     var l = $('journal'); l.textContent = '';
     c.lignes.slice(-8).reverse().forEach(function (x) { var li = creer('li'); li.appendChild(creer('b', (x.p > 0 ? '+' : '−') + Math.abs(x.p), x.p > 0 ? 'gain' : 'perte')); li.appendChild(creer('span', x.q === 'annule' ? 'Une erreur corrigée' : x.m || (x.p > 0 ? 'Des points en plus' : 'Des points en moins'))); l.appendChild(li); });
     if (!l.children.length) l.appendChild(creer('li', 'Pas encore de points. Joue à un jeu pour en gagner !'));
