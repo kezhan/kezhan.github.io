@@ -492,11 +492,10 @@ function ouvrirPasseport() {
   if (!$('quiz').hidden || !$('tampon').hidden) return;
   sons.clic();
   const ul = $('pPages'); ul.textContent = '';
-  const ouvertes = premiereAFaire(age);
   MISSIONS[age].forEach((m, i) => {
     const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('i'), nom = document.createElement('span');
     b.type = 'button';
-    const fait = !!garde.fait[age][m.id], ferme = !fait && i > ouvertes;
+    const fait = !!garde.fait[age][m.id], ferme = false;
     s.innerHTML = portraits[m.picto] ? '<img alt="" src="' + portraits[m.picto] + '">' : PICTOS[m.picto] || '';
     nom.textContent = (i + 1) + '. ' + m.nom;
     li.className = fait ? 'fait' : ferme ? 'ferme' : 'ouvert';

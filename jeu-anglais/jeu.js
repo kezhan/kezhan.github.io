@@ -243,7 +243,7 @@
   function prochain() {            // l'escale proposée : la première à faire à partir de celles que son niveau ouvre, puis celles qu'il a sautées
     var a = avance(), i; for (i = 0; i < LIEUX.length; i++) if (!etat.fait[age][LIEUX[(a + i) % LIEUX.length].id]) return (a + i) % LIEUX.length; return LIEUX.length;
   }
-  function ouvertes() { for (var i = avance(); i < LIEUX.length; i++) if (!etat.fait[age][LIEUX[i].id]) return i; return LIEUX.length; }      // la dernière escale où l'on peut aller
+  function ouvertes() { return LIEUX.length; }      // la dernière escale où l'on peut aller
   function arbre(x, y, t, f) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + t + ')"><rect x="-3" y="-14" width="6" height="16" rx="2" fill="#8a5a3c"/><circle cx="0" cy="-24" r="14" fill="' + f + '"/></g>'; }
   function maisonnette(x, y, t, f) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + t + ')"><rect x="-13" y="-18" width="26" height="18" rx="2" fill="#fff3d6"/><path d="M-17-17L0-32L17-17z" fill="' + f + '"/><rect x="-4" y="-10" width="8" height="10" fill="#8a5a3c"/></g>'; }
   function nuagePlan(x, y, t, cls) { return '<svg class="nuage ' + cls + '" viewBox="-24 -38 102 62" style="left:' + (x - 24 * t) + 'px;top:' + (y - 38 * t) + 'px;width:' + (102 * t) + 'px;height:' + (62 * t) + 'px"><g fill="#fff" opacity=".92"><circle cx="0" cy="0" r="22"/><circle cx="26" cy="-10" r="26"/><circle cx="54" cy="0" r="20"/><rect x="-18" y="0" width="88" height="22" rx="11"/></g></svg>'; }

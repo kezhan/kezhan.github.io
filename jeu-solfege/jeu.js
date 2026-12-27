@@ -61,7 +61,7 @@ function majSeries() {
   var i = SERIES.indexOf(etat.age); $('#plusFacile').hidden = i < 1;
   $('#plusDifficile').hidden = i > 1 || i === 1 && !(finie(7) || commencee(9) || cran() >= 8.8);
 }
-function ouverte(i) { return i <= dAvance() || !!mem.fait[etat.age][etapes()[i].id] || !!mem.fait[etat.age][etapes()[i - 1].id]; }
+function ouverte() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
 // une action plus tard, oubliée si on a changé de question entre-temps
 function apres(ms, fn) { var g = etat.gen; return setTimeout(function () { if (g === etat.gen) fn(); }, ms); }
 // On ne répond pas pendant qu'une séquence joue, pendant une aide, ni dans le tiers de seconde qui suit un changement d'écran :
@@ -1170,7 +1170,7 @@ function carte() {
   montrer('carte'); majSeries(); document.body.dataset.serie = etat.age;
   var suite = propose();
   var age = etat.age, e = etapes(), fait = e.filter(function (x) { return mem.fait[age][x.id]; }).length;
-  $('#carteTitre').innerHTML = '<span>' + NOMS[age] + '</span> ' + (fait === e.length ? 'Toutes les étapes sont réussies !' : fait ? fait + ' étape' + (fait > 1 ? 's' : '') + ' sur ' + e.length : 'Choisis la première étape');
+  $('#carteTitre').innerHTML = '<span>' + NOMS[age] + '</span> ' + (fait === e.length ? 'Toutes les étapes sont réussies !' : fait ? fait + ' étape' + (fait > 1 ? 's' : '') + ' sur ' + e.length : 'Choisis une étape');
   $('#etapes').innerHTML = e.map(function (x, i) {
     var ok = !!mem.fait[age][x.id], libre = ouverte(i);
     return '<li><button type="button" class="etape' + (ok ? ' faite' : '') + (libre ? '' : ' fermee') + (i === suite ? ' prochaine' : '') + '" data-i="' + i + '"' + (libre ? '' : ' disabled') + ' aria-label="Étape ' + (i + 1) + ' : ' + x.titre + (ok ? ', réussie' : libre ? '' : ', pas encore ouverte') + '">' +

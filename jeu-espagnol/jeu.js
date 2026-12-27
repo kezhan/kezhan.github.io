@@ -292,9 +292,9 @@
     if (vite) { void l.offsetWidth; l.classList.remove('vite'); }
   }
   function dessinePlace() {
-    var np = prochain(), bord = front(), l = etapes(), h = '';
+    var np = prochain(), l = etapes(), h = '';
     l.forEach(function (s, k) {
-      var fait = etat.fait[lot][s.id] || 0, cls = fait ? 'fait' : k <= bord ? 'ouvert' : 'ferme', e, et = '';
+      var fait = etat.fait[lot][s.id] || 0, cls = fait ? 'fait' : 'ouvert', e, et = '';
       if (fait && age === '7') { for (e = 0; e < 3; e++) et += '<i class="' + (e < fait ? 'ok' : '') + '">' + ETOILE + '</i>'; }
       h += '<button type="button" class="stand ' + cls + (k === np ? ' ici' : '') + '" data-i="' + k + '" aria-label="Stand ' + (k + 1) + ', ' + echappe(s.nom) + '\u00a0: ' + echappe(s.sujet) + (cls === 'ferme' ? ' (pas encore ouvert)' : fait ? ' (déjà réussi)' : '') + '">' +
         '<span class="dessin">' + G.puesto(s.f, s.icone, !!fait, s.icone === 'farol' ? '#ffd23f' : null) + '<span class="num">' + (cls === 'ferme' ? '<svg viewBox="-12 -12 24 24" aria-hidden="true"><rect x="-7" y="-2" width="14" height="11" rx="2.500"/><path d="M-4-2v-4a4 4 0 0 1 8 0v4" fill="none" stroke-width="2.500"/></svg>' : (k + 1)) + '</span>' + (et ? '<span class="score">' + et + '</span>' : '') + '</span>' +

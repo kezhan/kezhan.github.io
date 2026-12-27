@@ -159,16 +159,14 @@ const EMPREINTES = {
 };
 
 // ------------------------------------------------------------------ le plan des missions
-function ouvertes(age) { const f = faites(age); return Q.has('tout') ? 99 : Math.max(-1, ...f) + 1; }
 function plan() {
   tais(); etat.jeton++; etat.mission = -1; etat.attend = null; clearTimeout(tCoup); Monde.zoomSur(null); Monde.montre(null);
-  const age = etat.age, L = MISSIONS[age], f = faites(age), max = ouvertes(age);
+  const age = etat.age, L = MISSIONS[age], f = faites(age), prochaine = L.findIndex((m, i) => !f.includes(i));
   $('missions').innerHTML = '';
   L.forEach((m, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'mission' + (f.includes(i) ? ' faite' : '') + (i > max ? ' fermee' : '');
-    b.disabled = i > max;
-    b.innerHTML = `<b>${i + 1}</b><span>${m.titre}</span><i aria-hidden="true">${f.includes(i) ? '★' : i > max ? '' : '▶'}</i>`;
-    b.setAttribute('aria-label', `Mission ${i + 1} : ${m.titre}${f.includes(i) ? ' (réussie)' : i > max ? ' (à débloquer)' : ''}`);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mission' + (f.includes(i) ? ' faite' : '') + (i === prochaine ? ' suivante' : '');
+    b.innerHTML = `<b>${i + 1}</b><span>${m.titre}</span><i aria-hidden="true">${f.includes(i) ? '★' : i === prochaine ? '▶' : ''}</i>`;
+    b.setAttribute('aria-label', `Mission ${i + 1} : ${m.titre}${f.includes(i) ? ' (réussie)' : ''}`);
     b.onclick = () => { Son.pret(); Son.toc(); mission(i); };
     $('missions').append(b);
   });

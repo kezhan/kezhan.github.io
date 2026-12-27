@@ -259,7 +259,7 @@ Object.keys(A.OBJETS).forEach(function (k) { ok(image(k), 'objet sans dessin : '
 Object.keys(D.o).concat(Object.keys(D.picto)).forEach(function (k) { var s = D.o[k] || D.picto[k]; ok((s.match(/<g/g) || []).length === (s.match(/<\/g>/g) || []).length && !/NaN|undefined/.test(s), 'dessin abîmé : ' + k); });
 ['', 'joie', 'souffle', 'oups'].forEach(function (h) { ok(/^<svg/.test(D.pilou(h)) && !/undefined/.test(D.pilou(h)), 'Pilou ' + h); });
 var html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
-(html.match(/(?:src|href)="([^"#:]+)"/g) || []).forEach(function (x) { var f = /"([^"]+)"/.exec(x)[1]; if (f.slice(-1) === '/') f += 'index.html'; ok(fs.existsSync(path.join(__dirname, f)), 'index.html : fichier absent ' + f); });
+(html.match(/(?:src|href)="([^"#:]+)"/g) || []).forEach(function (x) { var f = /"([^"?]+)/.exec(x)[1]; if (f.slice(-1) === '/') f += 'index.html'; ok(fs.existsSync(path.join(__dirname, f)), 'index.html : fichier absent ' + f); });
 ok(/lang="fr"/.test(html) && /href="\.\.\/jeux\/"/.test(html) && /Baloo\+2/.test(html) && /\.\.\/cartes\/paquet\.js/.test(html), 'index.html : langue, retour vers ../jeux/, police Baloo 2, paquet de cartes');
 ok(/speechSynthesis/.test(fs.readFileSync(path.join(__dirname, 'jeu.js'), 'utf8')) && /prefers-reduced-motion/.test(fs.readFileSync(path.join(__dirname, 'style.css'), 'utf8')), 'voix et moins de mouvement');
 ['index.html', 'style.css', 'jeu.js', 'scenes.js', 'donnees.js', 'dessins.js'].forEach(function (f) { ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(fs.readFileSync(path.join(__dirname, f), 'utf8').replace(/[★✗]/g, '')), f + ' : pas d\'emoji'); });

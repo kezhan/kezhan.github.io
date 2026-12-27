@@ -634,7 +634,6 @@ function plan() {
       b.type = 'button'; b.className = 'mission' + (f.includes(i) ? ' faite' : '') + (i === suivante ? ' suivante' : '');
       b.innerHTML = `<small>${M[i].ico}</small>${i + 1}`;
       b.setAttribute('aria-label', 'Mission ' + (i + 1) + (f.includes(i) ? ', déjà réussie' : ''));
-      b.disabled = !(f.includes(i) || i === suivante || Q.has('tout'));
       b.onclick = () => { Son.pret(); Son.toc(); joue(i); };
       d.querySelector('.missions').append(b);
     }

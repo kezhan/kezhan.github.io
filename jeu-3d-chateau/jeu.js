@@ -855,8 +855,7 @@ function plan() {
   liste.forEach((m, i) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'mission' + (f.includes(i) ? ' faite' : '') + (i === suivante ? ' suivante' : '');
-    b.disabled = !(f.includes(i) || i === suivante || Q.has('tout'));
-    b.setAttribute('aria-label', `Mission ${i + 1} : ${m.titre}` + (f.includes(i) ? ' (réussie)' : b.disabled ? ' (à débloquer)' : ''));
+    b.setAttribute('aria-label', `Mission ${i + 1} : ${m.titre}` + (f.includes(i) ? ' (réussie)' : ''));
     const deja = vignettes[m.image.join('+')];
     b.innerHTML = `<img ${deja ? `src="${deja}"` : ''} alt=""><span class="n">${i + 1}</span><span class="t">${typo(m.titre)}</span>`;
     b.addEventListener('click', () => { Son.pret(); Son.toc(); joue(i); });

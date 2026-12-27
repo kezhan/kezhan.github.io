@@ -790,7 +790,7 @@
     $('bravoDessin').dataset.humeur = 'joie';
     $('bravoSur').textContent = typo('Potion ' + (J.etape + 1) + ' réussie !');
     $('bravoTitre').textContent = typo(dernier && tout ? 'Te voilà un vrai petit sorcier !' : T.ETAPES[J.age][J.etape].titre);
-    $('bravoTexte').textContent = adresse ? 'Tu gagnes un paquet de cartes.' : dernier && tout ? 'Toutes les potions sont prêtes.' : premiereFois && !dernier && J.etape >= avant ? 'Une nouvelle potion s’ouvre.' : '';
+    $('bravoTexte').textContent = adresse ? 'Tu gagnes un paquet de cartes.' : dernier && tout ? 'Toutes les potions sont prêtes.' : premiereFois && !dernier && J.etape >= avant ? 'La potion suivante t’attend.' : '';
     $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
     $('suite').hidden = dernier; $('suiteTexte').textContent = 'Potion suivante';
     $('suite').onclick = function () { fermerBravo(); lancerEtape(J.etape + 1); };
@@ -868,11 +868,13 @@
     arreter(); ecran('carte'); corps.dataset.age = J.age;
     var l = etapes(J.age), avant = depart(), fait = mem.fait[J.age], o = $('potions'); o.innerHTML = '';
     $('carteTitre').innerHTML = joueur ? 'Tes potions' : J.age === '4' ? 'Les potions des <b>4 ans</b>' : 'Les potions des <b>7 ans</b>';
+    // tout est ouvert ; celle qui brille : la première à faire, à partir de celle qui convient au joueur
+    var reste = l.map(function (e, i) { return i; }).filter(function (i) { return !fait[T.memo(J.age, i)]; }), prochaine = reste.filter(function (i) { return i >= avant; }).concat(reste)[0];
     l.forEach(function (e, i) {
-      var ici = T.memo(J.age, i), reussie = fait[ici], ouvert = i <= avant || fait[T.memo(J.age, i - 1)] || reussie, li = cree('li'), b = cree('button', 'potion' + (reussie ? ' fait' : i < avant ? ' libre' : ouvert ? ' ouvert' : ' ferme'),
+      var ici = T.memo(J.age, i), reussie = fait[ici], li = cree('li'), b = cree('button', 'potion' + (reussie ? ' fait' : i === prochaine ? ' ouvert' : ' libre'),
         '<span class="pot" style="--b:' + POTIONS[i % 12] + '">' + D.fiole() + '<b>' + (i + 1) + '</b></span><span class="nom">' + typo(e.court) + '</span>');
-      b.disabled = !ouvert; b.dataset.i = i;
-      b.setAttribute('aria-label', 'Potion ' + (i + 1) + ' : ' + e.titre + (reussie ? ' (réussie)' : ouvert ? '' : ' (fermée)'));
+      b.dataset.i = i;
+      b.setAttribute('aria-label', 'Potion ' + (i + 1) + ' : ' + e.titre + (reussie ? ' (réussie)' : ''));
       b.addEventListener('click', function () { son.clic(); lancerEtape(i); });
       li.appendChild(b); o.appendChild(li);
     });

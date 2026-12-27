@@ -195,8 +195,7 @@ async function epreuves(nav) {
   await toucher(p, '#son', 'son'); await p.reload(); await pause(200);
   if (await p.locator('#son').getAttribute('aria-pressed') !== 'true') souci('son coupé non gardé');
   // 5. à 7 ans, une mission fermée explique pourquoi
-  await toucher(p, '.age[data-age="7"]', 'cadenas'); await pause(200); await toucher(p, '#missions .pin:nth-child(3)', 'cadenas'); await pause(200);
-  if (!(await p.locator('#mot').isVisible())) souci('mission fermée : aucune explication'); else await inspecter(p, 'mission fermée');
+  await toucher(p, '.age[data-age="7"]', 'cadenas'); await pause(200); if (await p.locator('#missions .pin.ferme').count()) souci('tout est ouvert dès le début'); else await inspecter(p, 'la ville, tout ouvert');
   await fermer(p, 'double toucher');
   // 6. sauvegardes abîmées
   var abimes = ['{', 'null', '[]', '42', '"x"', '{"4":null,"7":null}', '{"4":{"faits":7},"7":{"faits":"x"}}', '{"4":{"faits":[1,null,{}]},"7":{"faits":["zzz"]},"son":"non"}', '{"4":{"faits":["outils1"]}}'];

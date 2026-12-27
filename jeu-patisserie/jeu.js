@@ -135,7 +135,7 @@
     $('#ou').hidden = nom !== 'jeu';
   }
   function estFait(r) { return memo.fait[age].indexOf(r.id) >= 0; }
-  function ouvert(i) { return TOUT || i <= avance || estFait(recettes[i]) || estFait(recettes[i - 1]); }
+  function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
 
   function accueil() {
     toutArreter();

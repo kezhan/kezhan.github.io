@@ -118,7 +118,7 @@
   /* ───────────── la ville et ses missions ───────────── */
   function ouverte(i) {
     var L = D[etat.age], f = memo[etat.age].faits;
-    return etat.age === '4' || i <= loin || f.indexOf(L[i].id) >= 0 || f.indexOf(L[i - 1].id) >= 0;
+    return true;
   }
   function prochaine() { var L = D[etat.age], f = memo[etat.age].faits; for (var i = 0; i < L.length; i++) if (f.indexOf(L[i].id) < 0) return i; return -1; }
   var ETOILE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8z"/></svg>';

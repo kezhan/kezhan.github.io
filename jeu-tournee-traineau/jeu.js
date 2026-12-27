@@ -43,9 +43,7 @@
   function sauver() { try { window.localStorage.setItem(CLE, JSON.stringify(garde)); } catch (e) { /* tant pis */ } }
   function faits(age) { return TT.NIVEAUX[age].filter(function (n, i) { return garde.e[age][i] > 0; }).length; }
   function ouvert(age, i) {
-    var premier = 0;
-    while (premier < TT.NIVEAUX[age].length && garde.e[age][premier] > 0) premier += 1;
-    return i <= premier + 1 || garde.e[age][i] > 0;
+    return true;      // tout est ouvert d’emblée ; le tableau conseillé brille
   }
 
   /* ---------- les sons (Web Audio, rien à télécharger) ---------- */

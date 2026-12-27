@@ -292,7 +292,7 @@
   }
   function missions() { return M[etat.serie]; }
   function faite(m) { return !!mem[etat.serie][m.id]; }
-  function ouverte(i) { return i <= etat.debut || faite(missions()[i - 1]) || faite(missions()[i]); }
+  function ouverte() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
 
   // ---------- accueil ----------
   function accueil() {

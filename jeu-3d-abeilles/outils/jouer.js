@@ -89,7 +89,7 @@ async function choisir(J, age) { J.age = age; await J.marque(); await J.touche('
 async function mission(J, k) { await J.marque(); await J.touche('.alv[aria-label^="Mission ' + (k + 1) + ' "]'); await J.attendre(function (k) { var e = __ruche.etat(); return e.ecran === 'jeu' && e.iMission === k; }, k, 'mission ' + (k + 1)); }
 async function partie(J, age) {
   D = D || await import('data:text/javascript;base64,' + fs.readFileSync(path.join(__dirname, '../donnees.js')).toString('base64')); var L = D.MISSIONS[age], N = L.length;
-  await J.controle('accueil'); await choisir(J, age); await J.controle('rayon'); J.verifie(await J.eval(function () { return document.querySelectorAll('.alv.fermee').length; }) === N - 1, 'au début, seule la première mission doit être ouverte'); await J.marque(); await J.touche('.alv.fermee'); await J.consigne('#rTexte', 'mission fermée'); await mission(J, 0);
+  await J.controle('accueil'); await choisir(J, age); await J.controle('rayon'); J.verifie(await J.eval(function () { return document.querySelectorAll('.alv.fermee').length; }) === 0, 'tout est ouvert dès le début'); await mission(J, 0);
   for (var k = 0; k < N; k++) {
     var m = L[k], ou = 'm' + (k + 1) + ' ' + m.id; await J.attendre(function (id) { var e = __ruche.etat(); return e.ecran === 'jeu' && e.id === id && document.getElementById('mTexte').textContent; }, m.id, ou);
     if (k === 2) { await J.recharger(); await choisir(J, age); await mission(J, 2); }

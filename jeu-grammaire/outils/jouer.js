@@ -205,7 +205,7 @@ async function toutJouer(nav, taille, police) {
     await avancer(p, 400); await toucher(p, '.age[data-age="' + age + '"]'); await avancer(p, 400);
     var n = await p.locator('.affiche').count(), fermees = await p.locator('.affiche:disabled').count();
     if (n !== (age === 4 ? 9 : 11)) souci(p.ou + ' : ' + n + ' numéros à ' + age + ' ans');
-    if (fermees !== n - 1) souci(p.ou + ' ' + age + ' ans : au départ, ' + fermees + ' numéros fermés sur ' + n);
+    if (fermees) souci(p.ou + ' ' + age + ' ans : au départ, ' + fermees + ' numéros fermés sur ' + n);
     await controler(p, 'programme ' + age + ' ans (début)');
     if (cap) { await p.waitForTimeout(200); await capture(p, taille.nom + '-' + age + '-programme-debut'); }
     var c = cap ? { prefixe: taille.nom + '-' + age, vus: {}, aides: {}, justes: {} } : null;
@@ -301,7 +301,7 @@ async function particuliers(nav) {
   await avancer(p, 700); await toucher(p, '#rejouer'); await avancer(p, 400);
   e = await etat(p); if (e.ecran !== 'piste' || e.k !== 1 || e.n !== 0 || e.bravo) souci(p.ou + ' : « Je recommence » ne relance pas le numéro');
   await toucher(p, '#maison'); await avancer(p, 400);
-  if (await p.locator('.affiche:disabled').count() !== 10) souci(p.ou + ' : un numéro raté ouvre le suivant');
+  if (await p.locator('.affiche:disabled').count()) souci(p.ou + ' : tout est ouvert dès le début');
   await p.context().close();
 
   // double toucher
@@ -355,9 +355,9 @@ async function particuliers(nav) {
   for (i = 0; i < abimees.length; i++) {
     p = await ouvrir(nav, T, { nom: 'sauvegarde ' + abimees[i].slice(0, 40), memoire: abimees[i] });
     await entrer(p, 4);
-    var ouverts = await p.locator('.affiche:not(:disabled)').count(), pleines = await p.locator('.affiche .et.pleine').count();
-    var attendu = i === abimees.length - 1 ? [5, 5] : i === abimees.length - 2 ? [3, 5] : [1, 0];
-    if (ouverts !== attendu[0] || pleines !== attendu[1]) souci(p.ou + ' : ' + ouverts + ' numéros ouverts et ' + pleines + ' étoiles (attendu ' + attendu + ')');
+    var ouverts = await p.locator('.affiche:disabled').count(), pleines = await p.locator('.affiche .et.pleine').count();
+    var attendu = i === abimees.length - 1 ? [0, 5] : i === abimees.length - 2 ? [0, 5] : [0, 0];
+    if (ouverts !== attendu[0] || pleines !== attendu[1]) souci(p.ou + ' : ' + ouverts + ' numéros fermés et ' + pleines + ' étoiles (attendu ' + attendu + ')');
     if (i % 3 === 1 || i === 9) { e = await jouerNumero(p, 4, 0, [], null); k = await carton(p); if (!e || k.etoiles !== 3) souci(p.ou + ' : le premier numéro ne se joue pas jusqu’au bout');
       var garde = await p.evaluate(function () { try { return JSON.parse(localStorage.getItem('cirque-mots')).faits[4].familles; } catch (x) { return 'illisible'; } }); if (garde !== 3) souci(p.ou + ' : la sauvegarde n’est pas réparée (' + garde + ')'); }
     await p.context().close();
@@ -386,7 +386,7 @@ async function particuliers(nav) {
   e = await etat(p); if (e.ecran !== 'accueil') souci(p.ou + ' : après rechargement, écran ' + e.ecran);
   await controler(p, 'après rechargement');
   await entrer(p, 4);
-  if (await p.locator('.affiche:not(:disabled)').count() !== 2 || await p.locator('.affiche.faite').count() !== 1) souci(p.ou + ' : la progression n’est pas retrouvée après rechargement');
+  if (await p.locator('.affiche:disabled').count() || await p.locator('.affiche.faite').count() !== 1) souci(p.ou + ' : la progression n’est pas retrouvée après rechargement');
   await toucher(p, '.affiche[data-i="1"]'); await avancer(p, 400);
   e = await etat(p); if (e.ecran !== 'piste' || e.k !== 1 || e.n !== 0) souci(p.ou + ' : le numéro ne repart pas de zéro après rechargement');
   await toucher(p, '#reponses button[data-i="' + e.bonne + '"]'); await avancer(p, 200);

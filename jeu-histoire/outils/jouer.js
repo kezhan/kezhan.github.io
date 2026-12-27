@@ -384,10 +384,7 @@ async function partie(navigateur, url, taille, age, o) {
     const missions = H.MISSIONS[age];
     await choisirAge(J);
     await J.controle('machine');
-    // une époque fermée : la machine explique pourquoi
-    let d = (await J.aides()).length; await J.toucher('.epoque-bouton[data-ep="m"]');
-    jugerAide(J, (await J.attendreAide(d, 'une époque fermée')).pop(), 'époque fermée'); await J.controle('machine-fermee');
-    if (await page.evaluate(() => document.querySelector('#machine').hidden)) defaut(ou, 'une époque fermée s\'est ouverte');
+    if (await page.evaluate(() => document.querySelectorAll('.epoque.fermee, .pastille:disabled').length)) defaut(ou, 'tout doit être ouvert dès le début');
     await page.waitForTimeout(J.vite ? 150 : 300);
     let tampons = 0, paquets = 0, surMachine = true;
     for (let i = 0; i < missions.length; i++) {

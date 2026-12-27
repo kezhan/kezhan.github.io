@@ -109,7 +109,7 @@ const souci = t => { soucis.push(t); console.log('  !! ' + t); };
   const verrou = await p.evaluate(() => [...document.querySelectorAll('.mission')].map(b => b.disabled));
 
   const liste = SEULES.length ? SEULES : AGE === '9' ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 7, 8];
-  if (!SEULES.length && verrou.join() !== liste.map(m => m > 1).join()) souci('plan : au départ, seule la mission 1 devrait être ouverte : ' + verrou);
+  if (!SEULES.length && verrou.some(Boolean)) souci('plan : tout est ouvert dès le début : ' + verrou);
   let rang = 0;
   for (const m of liste) {
     const t0 = Date.now(); aides = 0; rang++;

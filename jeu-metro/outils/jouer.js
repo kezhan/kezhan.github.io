@@ -227,10 +227,10 @@ async function pannes(nav, base) {
   // la progression : sans ?tout, le deuxième voyage ne s'ouvre qu'après le premier
   S = await ouvrir(nav, base, {});
   await agir(S, '#age7', 'progression'); await pause(60);
-  ok(await S.page.evaluate(function () { var m = document.querySelectorAll('.mission'); return !m[0].disabled && m[1].disabled && m[10].disabled; }), 'progression : seul le premier voyage est ouvert');
+  ok(await S.page.evaluate(function () { return !document.querySelector('.mission:disabled'); }), 'progression : tout est ouvert dès le début');
   await jouerVoyage(S, 7, 0, 'progression 7 plan');
   await agir(S, '#versReseau', 'progression'); await pause(60);
-  ok(await S.page.evaluate(function () { var m = document.querySelectorAll('.mission'); return !m[1].disabled && m[2].disabled; }), 'progression : le deuxième voyage s’ouvre');
+  ok(await S.page.evaluate(function () { return document.querySelectorAll('.mission')[1].classList.contains('prochain'); }), 'progression : le deuxième voyage est proposé');
   await S.page.reload(); await S.page.waitForFunction(function () { return window.Metro && window.Metro.jeu; });
   ok(await S.page.evaluate(function () { return document.querySelector('#age7 .ou').textContent.trim() === '1 / 11'; }), 'progression : retenue après rechargement');
   await S.ctx.close();

@@ -150,7 +150,7 @@
     $('autreSerie').hidden = !autre; $('autreSerie').textContent = { 3: 'Premières missions', 4: 'Autres missions', 7: 'Missions d’avant', 9: 'Grandes missions' }[autre] || '';
     Mots.M[age].forEach(function (m, i) {
       // ouverte si elle est déjà réussie ou si la précédente l'est : une mission gagnée ne se referme jamais
-      var fait = mem.p[age][m.id] || 0, ouvert = !!(fait || avant || i <= n), li = el('li'), b = el('button', 'mission' + (fait ? ' fait' : '') + (ouvert ? '' : ' ferme'));
+      var fait = mem.p[age][m.id] || 0, ouvert = true, li = el('li'), b = el('button', 'mission' + (fait ? ' fait' : '') + (ouvert ? '' : ' ferme'));
       b.type = 'button'; b.dataset.i = i; b.disabled = !ouvert;
       b.innerHTML = '<span class="num">' + (i + 1) + '</span><span class="ico">' + Images.image(m.icone) + '</span><b>' + typo(m.titre) + '</b>' +
         (ouvert ? etoilesHtml(fait) : '<span class="cadenas" aria-label="Mission fermée : réussis d’abord la précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none"/><rect x="5" y="11" width="14" height="10" rx="3"/></svg></span>');

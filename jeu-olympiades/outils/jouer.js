@@ -233,7 +233,7 @@ async function pannes(nav, base) {
   dit('— pannes et réglages');
   var page = await ouvrir(nav, base, { memo: '{"fait":{"4":["materiel","inconnu","materiel"],"7":"n’importe quoi"},"etoiles":{"4":{"materiel":9}},"muet":1}', requete: '' });
   await appuyer(page, '#age4'); await controle(page, 'mémoire abîmée');
-  ok(await page.evaluate(function () { return document.querySelectorAll('.mission.fait').length === 1 && document.querySelectorAll('.mission.ferme').length === 6; }), 'mémoire abîmée : une épreuve faite, les suivantes fermées');
+  ok(await page.evaluate(function () { return document.querySelectorAll('.mission.fait').length === 1 && !document.querySelector('.mission.ferme'); }), 'mémoire abîmée : une épreuve faite, rien de fermé');
   await page.context().close();
   page = await ouvrir(nav, base, { memo: '{{{', requete: '' }); await appuyer(page, '#age7'); await controle(page, 'mémoire illisible'); await page.context().close();
   page = await ouvrir(nav, base, { sansPaquet: true, taille: [844, 390, true] });

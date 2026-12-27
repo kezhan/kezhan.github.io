@@ -149,7 +149,7 @@
     $('#carnetMot').textContent = typo(motCarnet);
     $('#diplome').hidden = ici >= 0;
     $('#etapes').innerHTML = L.map(function (m, i) {
-      var f = faite(m), ouvert = f || i === ici || i <= loin, c = f ? 'faite' : (i === ici ? 'ici' : ouvert ? 'libre' : 'fermee');
+      var f = faite(m), ouvert = true, c = f ? 'faite' : (i === ici ? 'ici' : ouvert ? 'libre' : 'fermee');
       return '<li><button type="button" class="etape ' + c + '" data-i="' + i + '" aria-label="Mission ' + (i + 1) + ' : ' + m.titre + (f ? ' (réussie)' : (ouvert ? '' : ' (pas encore ouverte)')) + '">' +
         '<span class="num">' + (i + 1) + '</span><span class="img">' + G.svg(m.icone) + '</span><b>' + typo(m.titre) + '</b>' +
         '<span class="etat">' + (f ? G.svg('etoile') : (ouvert ? '' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>')) + '</span></button></li>';

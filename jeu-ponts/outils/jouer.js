@@ -211,7 +211,7 @@ async function enfant(nav) {
   await page.waitForTimeout(400); note((await etat(page)).index === 1 && (await etat(page)).ecran === 'jeu', '« suivant » en rafale : un seul chantier d’avance');
   // retour à la carte en plein chantier, puis rechargement en plein chantier
   await page.click('#maison'); await page.waitForSelector('#carte:not([hidden])'); await page.waitForTimeout(2500);
-  note(await page.locator('#pierres button.fait').count() === 1 && await page.locator('#pierres button:disabled').count() === 8, 'retour à la carte : 1 chantier fait, le suivant ouvert, les autres fermés');
+  note(await page.locator('#pierres button.fait').count() === 1 && await page.locator('#pierres button:disabled').count() === 0, 'retour à la carte : 1 chantier fait, tous ouverts');
   await page.click('#pierres button.ici'); await page.waitForTimeout(500); await page.reload(); await page.waitForSelector('.age');
   await page.click('.age[data-age="4"]'); await page.waitForSelector('#carte:not([hidden])');
   note(await page.locator('#pierres button.fait').count() === 1, 'rechargement en plein chantier : la progression est gardée');

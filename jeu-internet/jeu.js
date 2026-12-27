@@ -141,7 +141,7 @@
     $('#retour').hidden = nom === 'jeu' || nom === 'fete'; $('#maison').hidden = nom === 'accueil'; $('#redire').hidden = nom !== 'jeu' && !(age === 4 && (nom === 'carte' || nom === 'fete')); $('#ou').hidden = nom !== 'jeu'; $('#parents').hidden = nom !== 'carte';
   }
   function estFait(m) { return memo.fait[age].indexOf(m.id) >= 0; }
-  function ouvert(i) { return TOUT || estFait(missions[i]) || i <= Math.max(memo.fait[age].length + 1, loin); }          // toujours deux missions neuves au choix
+  function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
   function grade() { var q = memo.fait[age].length / missions.length; return M.TITRES[q >= 1 ? 3 : q >= 0.6 ? 2 : q >= 0.3 ? 1 : 0]; }
 
   function accueil() {

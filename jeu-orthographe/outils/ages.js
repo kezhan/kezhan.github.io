@@ -60,7 +60,7 @@ module.exports = {
     var p = PLAN[age], porte = '.age[data-age="' + (p.serie < 5 ? 4 : 7) + '"]', id, c, rang = Mots.M[p.serie].findIndex(function (m) { return m.id === p.brille; });
     await J.controle('accueil'); await J.clic(porte); await J.pause(500); await J.controle('carte');
     c = await J.eval(function () { var x = document.querySelectorAll('.mission.prochain'), a = document.querySelector('#autreSerie'); return { un: x.length, i: +x[0].dataset.i, serie: Chasse.etat().age, ouvertes: document.querySelectorAll('.mission:not(.ferme)').length, autre: a.hidden ? '' : a.textContent }; });
-    J.verifie(c.un === 1 && c.i === rang && c.serie === p.serie && c.ouvertes === rang + 1, age + ' : ' + JSON.stringify(c)); J.verifie((c.autre !== '') === (age !== 7), 'l’autre série : ' + c.autre); J.note('mission ' + p.brille);
+    J.verifie(c.un === 1 && c.i === rang && c.serie === p.serie && c.ouvertes > rang, age + ' : ' + JSON.stringify(c)); J.verifie((c.autre !== '') === (age !== 7), 'l’autre série : ' + c.autre); J.note('mission ' + p.brille);
     if (c.autre) { await J.clic('#autreSerie'); await J.pause(300); await J.controle('autre série'); J.verifie((await etat(J)).age === { 3: 4, 4: 3, 9: 7 }[p.serie], 'la série d’avant s’ouvre'); await J.clic('#autreSerie'); await J.pause(300); J.verifie((await etat(J)).age === p.serie, 'et on revient'); }
     for (id of p.joue) await mission(J, p.serie, id, true);
     if (age === 3) { J.verifie((await J.eval(function () { return document.querySelectorAll('.mission.fait').length; })) === 6, 'les six petites missions sont finies'); }

@@ -34,7 +34,7 @@
   function allees() { return ALLEES[etat.age].concat(grandes() ? [5, 5] : []); }
   function suite() { var i, p = -1, f = faits(), nb = liste().length; for (i = 0; i < nb; i++) if (f.indexOf(i) < 0 && (p < 0 || p < avance && i >= avance)) p = i; return p; }
   function faits() { return memo[etat.age].faits; }
-  function ouvert(i) { var f = faits(), max = -1; f.forEach(function (x) { if (x > max) max = x; }); return i <= Math.max(max + 1, avance); }
+  function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
 
   // ---------- sons (Web Audio, rien à télécharger) ----------
   var son = (function () {

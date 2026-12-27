@@ -208,7 +208,7 @@
     var i = SERIES.indexOf(etat.age); $('#plusFacile').hidden = i < 1;
     $('#plusDifficile').hidden = i > 1 || i === 1 && !(finie(7) || commencee(9) || cran() >= 8.8);
   }
-  function ouverte(age, n) { return n <= dAvance(age) || reparee(age, n - 1) || reparee(age, n); }
+  function ouverte() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
   function dessinerPlan() {
     var age = etat.age, liste = L.ETAPES[age], prochaine = propose(age);
     $('#planSur').textContent = NOMS[age]; majSeries();

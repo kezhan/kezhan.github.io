@@ -435,7 +435,7 @@ async function speciaux(nav) {
   p = await ouvrir(nav, T0, { depuis: ADR.replace(/jeu-route\/.*$/, 'jeu-route/style.css') });
   J = await premiere(p); await toucher(p, '#suivant'); await actif(p, '#actions .act'); await p.reload(); await p.waitForSelector('.age'); await regler(p);
   await toucher(p, '.age[data-age="4"]');
-  dit(await p.locator('.mission.faite').count() === 1 && await p.locator('.mission:not(:disabled)').count() === 2, 'rechargement en pleine mission : retour à l’accueil, la mission 1 reste gagnée, la 2 ouverte');
+  dit(await p.locator('.mission.faite').count() === 1 && await p.locator('.mission:disabled').count() === 0, 'rechargement en pleine mission : retour à l’accueil, la mission 1 reste gagnée');
   await toucher(p, '.mission[data-i="1"]'); await actif(p, '#actions .act');
   await p.setViewportSize({ width: 820, height: 1180 }); await pause(500); await mesurer(p, 'tablette tournée en pleine mission'); await cap(p, 'tablette-tournee');
   await p.setViewportSize({ width: 1180, height: 820 }); await pause(300);

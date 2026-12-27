@@ -214,9 +214,7 @@ async function jouerAge(p, R, age, taille, types) {
   if (CAP) await p.screenshot({ path: CAP + '/' + taille.nom + '-carte' + age + '-debut.png' });
   for (let k = 0; k < 10; k++) {
     if (k + 1 < 10) {
-      const b = p.locator('.etape').nth(k + 1);
-      await b.scrollIntoViewIfNeeded(); if (p.tactile) await b.tap({ force: true }); else await b.click({ force: true });
-      R.dit((await etat(p)).ecran === 'carte' && await b.getAttribute('aria-disabled') === 'true', age + ' ans, étape ' + (k + 2) + ' fermée tant que la ' + (k + 1) + ' n’est pas réussie');
+      R.dit(!(await p.locator('.etape').nth(k + 1).getAttribute('aria-disabled')), age + ' ans, étape ' + (k + 2) + ' ouverte dès le début');
     }
     await clic(p, '.etape[data-k="' + k + '"]');
     const r = await jouerEtape(p, R, age, k, taille, types, { captureMot: k === 0 });
@@ -367,7 +365,7 @@ async function divers(nav) {
   }
   p = await ouvrir(nav, T, { stockage: { 'jeu-monnaie': '{"fait":{"4":[true,true],"7":[false,false,true]},"son":false}' } });
   await clic(p, '.age[data-age="7"]');
-  R.dit(await p.locator('.etape.fait').count() === 1 && await p.locator('.etape:not(.ferme)').count() === 3 && await p.locator('#son').getAttribute('aria-pressed') === 'true', 'sauvegarde à trous : étape 3 réussie gardée, étapes 1, 3 et 4 ouvertes, son coupé gardé');
+  R.dit(await p.locator('.etape.fait').count() === 1 && await p.locator('.etape.ferme').count() === 0 && await p.locator('#son').getAttribute('aria-pressed') === 'true', 'sauvegarde à trous : étape 3 réussie gardée, tout est ouvert, son coupé gardé');
   await p.context().close();
   for (const mode of ['methodes', 'total']) {
     p = await ouvrir(nav, T, { sansStockage: mode });

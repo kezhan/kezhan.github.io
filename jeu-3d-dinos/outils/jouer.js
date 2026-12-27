@@ -72,7 +72,7 @@ async function choisir(J, age) { J.age = age; await J.marque(); await J.touche('
 async function mission(J, i) { await J.marque(); await J.touche('.mission[aria-label^="Mission ' + (i + 1) + '"]'); await J.attendre(function (i) { return __jeu.etat.mission === i && document.body.dataset.ecran === 'jeu'; }, i, 'mission ' + (i + 1)); }
 async function partie(J, age) {
   D = D || await import('data:text/javascript;base64,' + fs.readFileSync(path.join(__dirname, '../donnees.js')).toString('base64'));
-  await J.controle('accueil'); await choisir(J, age); await J.controle('plan'); J.verifie(await J.eval(function () { return document.querySelectorAll('.mission:not(:disabled)').length; }) === 1, 'au début, seule la première mission doit être ouverte');
+  await J.controle('accueil'); await choisir(J, age); await J.controle('plan'); J.verifie(await J.eval(function () { return document.querySelectorAll('.mission:disabled').length; }) === 0, 'tout est ouvert dès le début');
   var N = D.MISSIONS[age].length;
   for (var m = 0; m < N; m++) {
     var E = D.MISSIONS[age][m].etapes; await mission(J, m);
@@ -81,7 +81,7 @@ async function partie(J, age) {
     J.defis++;
     if (m % 4 === 3) { await J.attendre(function () { return document.body.dataset.ecran === 'fin'; }, null, 'la fin de la salle'); await J.consigne('#finTxt', 'fin de la salle'); await J.controle('fin salle ' + (m + 1) / 4); J.verifie(await J.voit('#paquet'), 'pas de paquet de cartes'); if (age === 4) await J.reecoute('#redire', 'fin de salle'); await J.touche('#finSuite'); }
     await J.attendre(function () { return document.body.dataset.ecran === 'plan'; }, null, 'le plan après la mission ' + (m + 1)); await calme(J);
-    if (m === 4) { await J.touche('#changerAge'); await choisir(J, 11 - age); J.verifie(await J.eval(function () { return document.querySelectorAll('.mission:not(:disabled)').length; }) === 1, 'l’autre âge doit partir de la mission 1'); await mission(J, 0); await J.pause(1200); await J.touche('#versPlan'); await J.touche('#changerAge'); await choisir(J, age); }
+    if (m === 4) { await J.touche('#changerAge'); await choisir(J, 11 - age); J.verifie(await J.eval(function () { return document.querySelectorAll('.mission.faite').length; }) === 0, 'l’autre âge doit partir de la mission 1'); await mission(J, 0); await J.pause(1200); await J.touche('#versPlan'); await J.touche('#changerAge'); await choisir(J, age); }
   }
   J.verifie(await J.eval(function () { return document.querySelectorAll('.mission.faite').length; }) === N, 'des missions réussies ne sont pas gardées'); await J.controle('plan fini'); await J.retour();
 }

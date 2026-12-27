@@ -336,13 +336,11 @@ async function partie(nav, base, t) {
 /* ───────── les scènes « comme un enfant » ───────── */
 async function scenes(nav, base) {
   var G, e, i;
-  // 1. sans ?tout : les portes s'ouvrent une à une ; la mémoire survit au rechargement ; le son coupé aussi
+  // 1. sans ?tout : toutes les portes sont ouvertes ; la mémoire survit au rechargement ; le son coupé aussi
   G = await ouvrir(nav, base, { requete: '?graine=2&presse' });
   await tapeSel(G, '#age4');
   e = await G.page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('.embarq'), function (b) { return b.disabled; }); });
-  ok(!e[0] && e[1] && e[2] && e[6], 'scène 1 : au début, seule la première porte est ouverte (' + e + ')');
-  await G.page.evaluate(function () { document.querySelectorAll('.embarq')[2].click(); }); await attendre(100);
-  ok((await etat(G)).ecran === 'hall', 'scène 1 : une porte fermée ne s\'ouvre pas');
+  ok(!e.some(Boolean), 'scène 1 : tout est ouvert dès le début (' + e + ')');
   await tapeSel(G, '#son'); await G.page.reload(); await attendre(200);
   ok(await G.page.evaluate(function () { return document.querySelector('#son').getAttribute('aria-pressed') === 'true'; }), 'scène 1 : le son coupé est retenu');
   await controle(G, 'scène 1'); await G.fermer();

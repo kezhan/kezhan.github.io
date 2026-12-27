@@ -160,7 +160,7 @@
     $('#maison').setAttribute('aria-label', id === 'bureau' ? 'Changer d’âge' : 'Revenir au bureau de poste');
   }
   function estFait(m) { return memo.fait[age].indexOf(m.id) >= 0; }
-  function ouvert(i) { return TOUT || i < 2 || i <= loin || estFait(activites[i - 1]) || estFait(activites[i]); }
+  function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
   function grade() { var g = P.GRADES[age], n = memo.fait[age].length, r = 0; g.forEach(function (x, i) { if (n >= x[0]) r = i; }); return { rang: r, nom: g[r][1] }; }
   function accueil() {
     toutArreter(); montrer('accueil');

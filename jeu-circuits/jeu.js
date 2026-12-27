@@ -11,10 +11,10 @@
   var BORD = ['50 0', '100 50', '50 100', '0 50'];
 
   var plateau = $('#plateau'), tiroir = $('#tiroir'), bd = $('#bandeau'), guirlande = $('#guirlande');
-  var memo = { muet: false, prise: false, fait: { '4': 0, '7': 0, '9': 0 } };
+  var memo = { muet: false, prise: false, fait: { '4': 0, '7': 0, '9': 0 }, hors: { '4': [], '7': [], '9': [] } };      // fait : combien de défis réussis à la suite ; hors : ceux que l'on a réussis plus loin, en sautant
   try {
     var lu = JSON.parse(localStorage.getItem('circuits-atelier') || 'null');
-    if (lu) { memo.muet = !!lu.muet; memo.prise = !!lu.prise; memo.fait['4'] = borne(lu.fait && lu.fait['4']); memo.fait['7'] = borne(lu.fait && lu.fait['7']); memo.fait['9'] = borne(lu.fait && lu.fait['9']); }
+    if (lu) { memo.muet = !!lu.muet; memo.prise = !!lu.prise; memo.fait['4'] = borne(lu.fait && lu.fait['4']); memo.fait['7'] = borne(lu.fait && lu.fait['7']); memo.fait['9'] = borne(lu.fait && lu.fait['9']); ['4', '7', '9'].forEach(function (a) { var h = lu.hors && lu.hors[a]; if (Array.isArray(h)) memo.hors[a] = h.filter(function (x, i) { return x >= 0 && x < 10 && x % 1 === 0 && h.indexOf(x) === i; }); }); }
   } catch (x) { /* navigation privée : on joue sans mémoire */ }
   function borne(v) { v = Math.floor(+v); return v > 0 ? Math.min(10, v) : 0; }   // une sauvegarde abîmée ne doit pas casser le jeu
   function garde() { try { localStorage.setItem('circuits-atelier', JSON.stringify(memo)); } catch (x) { /* tant pis */ } }
@@ -24,6 +24,8 @@
   var NIVEAUX = { '4': [3, 3.3, 3.6, 3.9, 4.2, 4.5, 4.8, 5.1, 5.4, 5.7], '7': [6, 6.3, 6.6, 6.9, 7.2, 7.5, 7.8, 8.1, 8.4, 8.7], '9': [8.8, 9.3, 9.8, 10.3, 10.8, 11.2, 11.7, 12.2, 12.7, 13.3] };
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (x) { return null; } }
   function cran() { return joueur() ? JR.difficulte() : 0; }
+  function eu(k) { return k < memo.fait[age] || memo.hors[age].indexOf(k) >= 0; }
+  function noteDefi(k) { if (eu(k)) return; if (k <= Math.max(memo.fait[age], dAvance(age))) memo.fait[age] = k + 1; else memo.hors[age].push(k); while (memo.hors[age].indexOf(memo.fait[age]) >= 0) memo.fait[age]++; garde(); }
   function finie(a) { return memo.fait[a] >= 10; }
   function choisirPorte(p) { return p === '7' && joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && memo.fait['9'] > 0) ? '9' : p; }
   function dAvance(a) {
@@ -32,8 +34,8 @@
     if (document.documentElement.getAttribute('data-palier') === porte) ouvertes[porte] = JR.avance(porte === '4' ? NIVEAUX['4'] : NIVEAUX['7'].concat(NIVEAUX['9']));
     return Math.max(0, Math.min(9, (ouvertes[porte] || 0) - (a === '9' ? 10 : 0)));
   }
-  function ouverts() { return finie(age) ? 9 : Math.max(memo.fait[age], dAvance(age)); }      // le dernier défi que l'on peut choisir
-  function entre() { audio(); commence(function () { charge(finie(age) ? 0 : ouverts()); }); }
+  function propose() { return finie(age) ? 0 : Math.max(memo.fait[age], dAvance(age)); }      // le défi conseillé ; tous sont ouverts
+  function entre() { audio(); commence(function () { charge(propose()); }); }
   function majSeries() {
     var i = SERIES.indexOf(age);
     $('#plusFacile').hidden = i < 1;
@@ -739,7 +741,7 @@
   function reussi() {
     e.fini = true; clearTimeout(tAide); cacheAide(); choisit(null); clearTimeout(tMsg);
     if ($('#consigne').className !== 'oui') message(e.defi.dire);      // une aide ou un reproche n'a plus rien à faire là
-    if (joueur() && num >= memo.fait[age]) JR.resultat(e.fautes < 2);      // un défi déjà réussi ne compte pas deux fois
+    if (joueur() && !eu(num)) JR.resultat(e.fautes < 2);      // un défi déjà réussi ne compte pas deux fois
     if (e.defi.but && e.defi.but.logique) { plusTard(essaie, 500); return; }
     if (e.defi.question && !e.repondu) plusTard(poseQuestion, 900); else plusTard(fete, 350);
   }
@@ -771,7 +773,7 @@
   function repond(reste) {
     var q = e.defi.question, juste = q.choix ? +reste === q.bonne : (reste === '1') === q.reste, i;
     e.repondu = true;
-    if (joueur() && num >= memo.fait[age]) JR.resultat(juste);
+    if (joueur() && !eu(num)) JR.resultat(juste);
     change(son('pop'));
     bandeau('<p>Regardons…</p>');
     plusTard(function () {
@@ -788,7 +790,7 @@
       var c = centre(els[i]), col = COUL[(e.cases[i].c || 0) % 6];
       plusTard(function () { eclats(c[0], c[1], 22, col, 'luciole'); eclats(c[0], c[1], 8, '#fff4dc', 'luciole'); }, 120 * k++);
     });
-    if (memo.fait[age] < num + 1) { memo.fait[age] = num + 1; garde(); }
+    noteDefi(num);
     majGuirlande(num); majDecor(Math.max(memo.fait[age], num + 1), true);
     var lamp = $('.lampion[data-n="' + num + '"]');
     if (lamp && lamp.offsetParent) { var c = centre(lamp); eclats(c[0], c[1] + 6, 14, COUL[num % 6], 'feu'); }
@@ -816,10 +818,8 @@
     guirlande.innerHTML = s;
   }
   function majGuirlande(pop) {
-    var haut = ouverts();
     $$('.lampion', guirlande).forEach(function (b, k) {
-      b.classList.toggle('on', k < memo.fait[age]); b.classList.toggle('ici', k === num);
-      b.disabled = k > haut;
+      b.classList.toggle('on', eu(k)); b.classList.toggle('ici', k === num);
       if (k === pop) { b.classList.add('pop'); setTimeout(function () { b.classList.remove('pop'); }, 800); }
     });
   }

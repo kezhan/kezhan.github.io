@@ -437,10 +437,10 @@ async function casDifficiles(nav) {
       if (muet !== cas[k][3]) echec('sauvegarde ' + cas[k][0], 'réglage du son perdu');
       if (k === 0) {
         var ouverts = await j.page.evaluate(function () { return [].filter.call(document.querySelectorAll('.lampion'), function (b) { return !b.disabled; }).length; });
-        if (ouverts !== 7) echec('sauvegarde', ouverts + ' lampions ouverts au lieu de 7');
+        if (ouverts !== 10) echec('sauvegarde', ouverts + ' lampions ouverts au lieu de 10');
         await resout(j, 'sauvegarde'); await j.page.waitForSelector('#suite');
         var m = JSON.parse(await cle(j));
-        if (m.fait['7'] !== 7 || m.fait['4'] !== 10 || m.muet !== true || m.prise !== true || Object.keys(m).sort().join() !== 'fait,muet,prise') echec('sauvegarde', 'format après une réussite : ' + JSON.stringify(m));
+        if (m.fait['7'] !== 7 || m.fait['4'] !== 10 || m.muet !== true || m.prise !== true || Object.keys(m).sort().join() !== 'fait,hors,muet,prise') echec('sauvegarde', 'format après une réussite : ' + JSON.stringify(m));
       }
       await ferme(j);
     }

@@ -148,7 +148,7 @@ function ouvrirRayon(parle = true) {
     if (etroit && r % 2) rang.style.marginLeft = 'calc(var(--l) * .525)'; else if (etroit) rang.style.marginRight = 'calc(var(--l) * .525)';
     for (let j = 0; j < nb && k < L.length; j++, k++) {
       const m = L[k], i = k, b = document.createElement('button'); b.type = 'button';
-      const fait = !!garde.fait[age][m.id], ouverte = fait || i <= prochaine || TOUT;
+      const fait = !!garde.fait[age][m.id], ouverte = true;
       b.className = 'alv' + (fait ? ' faite' : i === prochaine ? ' suivante' : ouverte ? '' : ' fermee');
       const im = document.createElement('img'); im.alt = ''; im.src = portraits[m.image] || '';
       const n = document.createElement('b'); n.textContent = String(i + 1);

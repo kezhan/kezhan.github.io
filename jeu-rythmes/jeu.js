@@ -204,7 +204,7 @@
     var n = memo.fait[age].length;
     return !n ? 'Bienvenue au carnaval\u00a0! Touche le premier char, celui qui est entouré de rose.' : n === chars.length ? 'Tout le défilé est réussi\u00a0! Touche un char pour rejouer.' : 'Touche le char entouré de rose. Tu peux aussi rejouer un char qui a son étoile.';
   }
-  function ouvert(i) { var n = 0; chars.forEach(function (a) { if (estFait(a)) n++; }); return TOUT || i <= n || estFait(chars[i]); }
+  function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
   function defile(nouveau) {
     silence(); jeu.d = null;
     var prochain = -1;

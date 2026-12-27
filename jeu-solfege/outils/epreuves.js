@@ -147,7 +147,7 @@ function il(faut, quoi) { if (!faut) throw new Error(quoi); }
       il(await J.etape1(), 'étape 1 non terminée');
       const m = await J.E(c => JSON.parse(localStorage.getItem(c)), CLE);
       il(m && m.fait && m.fait[4] && m.fait[4]['aigu-grave'] === 1 && Object.keys(m.fait[4]).every(k => m.fait[4][k] === 1) && Object.keys(m.fait[4]).length <= 10, 'sauvegarde réécrite de travers : ' + JSON.stringify(m).slice(0, 120));
-      if (nom === 'des étapes inconnues') { await pause(500); await J.jusqua('#versCarte', () => window.__essai.ecran === 'carte', 'le chemin'); await pause(200); il(await J.E(() => !document.querySelector('.etape[data-i="5"]').classList.contains('fermee') && document.querySelector('.etape[data-i="2"]').classList.contains('fermee')), 'les étapes ouvertes ne correspondent pas à la sauvegarde'); }
+      if (nom === 'des étapes inconnues') { await pause(500); await J.jusqua('#versCarte', () => window.__essai.ecran === 'carte', 'le chemin'); await pause(200); il(await J.E(() => !document.querySelector('.etape.fermee')), 'les étapes ouvertes ne correspondent pas à la sauvegarde'); }
     });
   }
   await epreuve('mémoire du navigateur interdite (getItem et setItem lèvent) : le jeu se joue, sans paquet annoncé', async jeu => {
