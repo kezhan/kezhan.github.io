@@ -114,8 +114,9 @@ function outilsPage() {
     });
     return r;
   };
-  T.retour = function () {
-    return [].some.call(document.querySelectorAll('a[href]'), function (a) { return /\/jeux\/(index\.html|noel\.html)?([?#].*)?$/.test(a.href) && T.vu(a) && a.getBoundingClientRect().top < innerHeight; });
+  T.retour = function () {       // vers le sommaire ; depuis un deuxième écran (page.html), le retour à son propre jeu compte aussi
+    var ici = location.pathname, d = ici.replace(/[^\/]*$/, ''), page = /\.html$/.test(ici) && !/\/index\.html$/.test(ici);
+    return [].some.call(document.querySelectorAll('a[href]'), function (a) { return (/\/jeux\/(index\.html|noel\.html)?([?#].*)?$/.test(a.href) || page && a.pathname.indexOf(d) === 0 && a.pathname !== ici) && T.vu(a) && a.getBoundingClientRect().top < innerHeight; });
   };
   T.coupeSon = function () {
     return [].some.call(document.querySelectorAll('button, [role="button"], [role="switch"], input'), function (e) {
@@ -165,7 +166,7 @@ async function controler(nav, base, jeu) {
     p.on('dialog', function (d) { note(ou, doutes, 'boîte de dialogue du navigateur : ' + d.message().slice(0, 60)); d.dismiss().catch(function () {}); });
     await p.addInitScript(outilsPage);
     if (avant) await p.addInitScript(avant, arg);
-    await p.goto(base + '/' + jeu + '/', { waitUntil: 'load', timeout: 45000 });
+    await p.goto(adresse(base, jeu), { waitUntil: 'load', timeout: 45000 });
     // prêt : l'entrée d'âge se voit (la 3D charge ses modèles), sinon on laisse un instant
     await p.waitForFunction(function () { return __tous.age(4) || __tous.age(7); }, null, { timeout: en3d ? 45000 : 4000, polling: 150 }).catch(function () {});
     await pause(en3d ? 600 : 350); return p;
@@ -193,7 +194,7 @@ async function controler(nav, base, jeu) {
     for (var i = 0; i < n; i++) {
       var c = await p.evaluate(function () { return __tous.suivant(); }); if (!c) { await pause(500); continue; }
       touches.push(c.nom); await p.touchscreen.tap(c.x, c.y); await pause(en3d ? 700 : 450);
-      if (p.url().indexOf(base + '/' + jeu + '/') !== 0) { note(ou, doutes, 'le toucher fait quitter le jeu : ' + c.nom); return; }
+      if (p.url().indexOf(adresse(base, jeu)) !== 0) { note(ou, doutes, 'le toucher fait quitter le jeu : ' + c.nom); return; }
       if (i === 1) await examiner(p, ou);
       if (await p.evaluate(function () { return __tous.signature(); }) !== avant) bouge = true;
     }
@@ -210,7 +211,7 @@ async function controler(nav, base, jeu) {
         var p = garder(await ouvrir(ou, w, h));
         if (!a) {
           await image(p, w + '-0'); await examiner(p, w + ' entrée');
-          if (!await p.evaluate(function () { return __tous.retour(); })) note(w + ' entrée', graves, 'pas de retour visible vers ../jeux/');
+          if (!await p.evaluate(function () { return __tous.retour(); })) note(w + ' entrée', graves, 'pas de retour visible' + (/\.html$/.test(jeu) ? '' : ' vers ../jeux/'));
         }
         if (await p.evaluate(function () { return __tous.coupeSon(); })) sonVu = true;
         if (!await choisir(p, age, ou)) { sansAge = true; note(w + ' entrée', doutes, 'pas de bouton « ' + age + ' ans » à l’entrée'); }
