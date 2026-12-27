@@ -7,7 +7,7 @@
  *   quartier  l'un des quartiers ci-dessous (son id)
  *   lieu      le lieu de l'île qui porte le jeu (voir « lieux » plus bas) ; sans lui, le jeu n'est que dans la liste
  *   apercu    facultatif : l'image d'aperçu (16:9). Sans elle, la page essaie
- *             ../<dossier>/apercu.jpg puis ../jeux/apercus/<dossier>.jpg
+ *             ../jeux/apercus/<dossier>.jpg (la même que la page des jeux) puis ../<dossier>/apercu.jpg
  *
  * Au chargement, la page demande au serveur si chaque dossier existe (requête
  * HEAD). Un jeu dont le dossier n'est pas encore en ligne n'a pas de lien : son
