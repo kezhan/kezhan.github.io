@@ -18,6 +18,7 @@
     marches: function (p) { return p.map(function (a, i) { return (i ? 'V' + (a[1] + 24) : 'M0 ' + (a[1] + 24)) + 'H' + (i === 4 ? 600 : a[0] + 60); }).join(''); },
     orbite: function () { return 'M20 160A282 126 0 0 1 580 160M258 160a42 42 0 0 1 84 0'; },
     arbre: function (p) { return 'M300 160V134' + p.map(function (a) { return 'M300 134Q' + a[0] + ' 134 ' + a; }).join(''); },
+    entonnoir: function () { return 'M40 16L560 96M40 152L560 122'; },
     onde: function () { var s = 'M0 80', x; for (x = 6; x <= 600; x += 6) s += 'L' + x + ' ' + (80 - 40 * Math.sin((x - 60) * Math.PI / 240)).toFixed(1); return s; }
   };
   function trait(s) { return '<path d="' + DECOR[s.decor](s.forme) + '"/>'; }
