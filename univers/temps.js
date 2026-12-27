@@ -48,7 +48,7 @@
 
   // ---- une étape de près
   var parler = window.VOIX.dire, taire = window.VOIX.taire, RIVIERE = 'La rivière du temps. Glisse pour avancer, et touche une étape.'; window.VOIX.suite(RIVIERE);
-  function ditEtape(x) { return x.nom + '. ' + x.quand + '. ' + x.texte + ' ' + (x.plus || ''); }
+  function ditEtape(x) { return x.nom + '. ' + x.quand + '. ' + x.texte + ' ' + (x.plus || '') + ' Si toute l’histoire tenait en un jour, il serait ' + dire(x.age).replace(' h ', ' heures ').replace(/^1 heures/, '1 heure').replace(/heures 0(\d)/, 'heures $1').replace(/ 0$| 00$/, '') + '.'; }
   function ouvrir(k) {
     var x = parCle[k], f = $('#fiche'), fils = ''; choisie = k; if (x.gens) G.suites.forEach(function (s) { var a = s[0] === x.gens, b = s[1] === x.gens, o = a ? s[1] : s[0]; if (a || b) fils += '<li><button type="button" data-va="g:' + o + '"><img src="visages/' + o + '.webp" alt=""><span><b>' + (a ? 'Après : ' : 'Avant : ') + ech(G.gens[o][0]) + '</b><small>' + ech(s[2]) + '</small></span></button></li>'; });
     f.innerHTML = '<div class="grande">' + image(x) + '</div><div class="dit"><p class="quand">' + ech(x.quand) + '</p><h1>' + ech(x.nom) + '</h1><p>' + ech(x.texte) + '</p>' + (x.plus ? '<p class="plus">' + ech(x.plus) + '</p>' : '') + '<p class="jour">' + horloge(x.age) + '<span>Si toute l’histoire tenait en un jour&nbsp;: <b>' + ech(dire(x.age)) + '</b></span></p>' + (fils ? '<ul class="fils">' + fils + '</ul>' : '') +

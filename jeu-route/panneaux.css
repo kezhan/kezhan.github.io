@@ -1,3 +1,4 @@
+@font-face { font-family: "Baloo 2"; src: url("../ile-des-jeux/lib/baloo2-latin.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
 /* Le carnet des panneaux : un carnet clair, de grands panneaux, rien d'autre. */
 :root { --encre: #23304a; --papier: #fff8ea; --or: #f5b93a; --rouge: #e2533b; --vert: #2f9e5a; --bleu: #1f4f9c; --ombre: 0 4px 0 rgba(35, 48, 74, .16); }
 * { box-sizing: border-box; } [hidden] { display: none !important; }
