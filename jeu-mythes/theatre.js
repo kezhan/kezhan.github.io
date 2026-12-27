@@ -64,7 +64,7 @@ window.Theatre = (function () {
     function met(j) { if (geste !== g) return; i = Math.min(L, j); T.va(o.o, { x: P[i][0], y: P[i][1] }, 0); if (o.fait) o.fait(i / L, i, P[i]); if (i >= L) { geste = null; o.fin(); } }
     function marche() { if (geste !== g || i >= but) { court = false; return; } met(Math.min(but, i + (VITE ? 400 : 2))); requestAnimationFrame(marche); }
     var g = { touche: function () { but = Math.min(L, Math.max(i, but) + Math.ceil(L / 5)); T.bruit('pas'); if (!court) { court = true; marche(); } return true; }, partout: true,
-      mene: function (pt) { var m = 1e9, j = i, k; for (k = i; k <= Math.min(L, i + max); k++) { var d = Math.hypot(P[k][0] - pt.x, P[k][1] + (o.dy || 0) - pt.y); if (d < m) { m = d; j = k; } } if (m < 95 && j > i) met(o.lent ? Math.min(j, i + o.lent) : j); if (o.lent && m > 40 && o.vite) o.vite(); },
+      mene: function (pt) { var m = 1e9, j = i, k; for (k = i; k <= Math.min(L, i + Math.max(max, Math.ceil(L / 4))); k++) { var d = Math.hypot(P[k][0] - pt.x, P[k][1] + (o.dy || 0) - pt.y); if (d < m) { m = d; j = k; } } if (m < 95 && j > i) met(Math.min(j, i + (o.lent || max))); if (o.lent && m > 40 && o.vite) o.vite(); },
       pas: function () { var j = Math.min(L, i + Math.ceil(L / 5)); return { o: o.o, vers: [P[j][0], P[j][1] + (o.dy || 0)], fil: true }; } };
     commence(g); T.va(o.o, { x: P[0][0], y: P[0][1] }, 0); if (o.fait) o.fait(0, 0, P[0]);
   };

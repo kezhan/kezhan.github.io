@@ -14,7 +14,7 @@ var MONDE = {
     { id: 'langues', nom: 'Langues', couleur: '#d2473f', montre: ['langues', 'anglais', 'allemand', 'espagnol', 'chinois'], jeux: ['ile-aux-mots', 'jeu-langues', 'jeu-anglais', 'jeu-allemand', 'jeu-espagnol', 'jeu-chinois'] },
     { id: 'village', nom: 'Le village', couleur: '#c25a34', montre: ['pompiers', 'patisserie', 'maison', 'emotions', 'metiers'], jeux: ['jeu-patisserie', 'jeu-cuisine', 'jeu-emotions', 'jeu-pompiers', 'jeu-metiers', 'jeu-maison', 'jeu-route', 'jeu-metro', 'jeu-aeroport', 'jeu-karate', 'jeu-olympiades'] },
     { id: 'creer', nom: 'Créer', couleur: '#d48a00', sol: '#a2c66a', montre: ['engrenages', 'chantier', 'artistes', 'robot', 'couleurs'], jeux: ['jeu-couleurs', 'jeu-dessin', 'jeu-pixel', 'jeu-artistes', 'jeu-studio', 'jeu-robot', 'jeu-circuits', 'jeu-engrenages', 'jeu-ponts', 'jeu-3d-chantier'] },
-    { id: 'voyages', nom: 'Voyager', couleur: '#1f7fb5', sol: '#dcc27a', arbres: ['modele_palmier', 'modele_feuillu'], montre: ['chateau', 'egypte', 'ballon', 'globe', 'musee'], jeux: ['jeu-tour-du-monde', 'jeu-france', 'jeu-3d-globe', 'jeu-histoire', 'jeu-3d-chateau', 'jeu-3d-egypte', 'jeu-calendrier', 'jeu-sports'] }
+    { id: 'voyages', nom: 'Voyager', couleur: '#1f7fb5', sol: '#dcc27a', arbres: ['modele_palmier', 'modele_feuillu'], montre: ['chateau', 'egypte', 'ballon', 'globe', 'musee'], jeux: ['jeu-tour-du-monde', 'jeu-france', 'jeu-3d-globe', 'jeu-histoire', 'jeu-mythes', 'jeu-3d-chateau', 'jeu-3d-egypte', 'jeu-calendrier', 'jeu-sports'] }
   ],
   suites: {
     'jeu-lettres': [['jeu-ecriture', 'Écris sur les lignes du cahier'], ['jeu-lecture', 'Écoute le son des lettres']],
@@ -49,6 +49,7 @@ var MONDE = {
     'jeu-train': [['jeu-calcul', 'Calcule de tête, avec des ruses'], ['jeu-tables', 'Fais des groupes égaux']],
     'jeu-calcul': [['jeu-3d-sentier', 'Calcule en sautant d’île en île'], ['jeu-tables', 'Apprends les tables']],
     'jeu-3d-sentier': [['jeu-tables', 'Apprends les tables'], ['jeu-monnaie', 'Sers-t’en à l’épicerie']],
+    'jeu-mythes': [['jeu-histoire', 'Retrouve ces peuples sur la frise'], ['jeu-3d-egypte', 'Entre dans la pyramide']],
     'jeu-algebre': [['jeu-logique', 'Cherche des énigmes au jardin'], ['jeu-tables', 'Partage plus vite avec les tables']],
     'jeu-tables': [['jeu-fractions', 'Partage une pizza'], ['jeu-notions', 'Vois où mène la multiplication']],
     'jeu-monnaie': [['jeu-calcul', 'Calcule plus vite'], ['jeu-mesures', 'Pèse et mesure']],
