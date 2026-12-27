@@ -993,3 +993,55 @@ Les liens de l’un à l’autre ont leur source dans le fichier. Ici, les vies.
 | Nina Simone : née en 1933, piano classique, droits civiques | confirmé | [PBS](https://www.pbs.org/wnet/americanmasters/how-nina-simone-reinvented-herself-after-a-rejection-from-classical-music-conservatory/16781) |
 | Wangari Maathai : née en 1940, Nobel de la paix 2004 ; de 20 à 51 millions d’arbres selon l’année du compte | confirmé : « des millions » | [Nobel](https://www.nobelprize.org/prizes/peace/2004/maathai/facts/) |
 | Maryam Mirzakhani : première femme médaillée Fields, 2014 | confirmé | [Stanford](https://news.stanford.edu/stories/2014/08/stanfords-maryam-mirzakhani-wins-fields-medal) |
+
+## Le tour du monde des sports (`jeu-sports`)
+
+« Extrait » : lu dans les résultats d’une recherche, la page elle-même n’a pas été ouverte. Une légende est annoncée comme une légende, un doute comme un doute. Le verifier du jeu refait les comptes et rejoue les huit simulations.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Karaté né à Okinawa, du « te » et d’arts venus de Chine | confirmé | [Karate, Wikipedia](https://en.wikipedia.org/wiki/Karate) | extrait |
+| « Main de Chine » devenu « main vide », vers les années 1930 | confirmé, la date varie : Keio 1929, réunion de Naha 1936 ; le jeu dit « vers les années 1930 » | [Keio](https://www.keio.ac.jp/en/about/public-relations/mita-hyoron/other/202205-1) ; [Karate, Wikipedia](https://en.wikipedia.org/wiki/Karate) | extrait |
+| Funakoshi montre le karaté à Tokyo en 1922 | confirmé | [Columbia, JKA](http://www.columbia.edu/cu/jka/history.html) ; [Nippon.com](https://www.nippon.com/) | extrait |
+| « En karaté, on n’attaque pas le premier », et le salut | confirmé | [Nijū kun, Wikipedia](https://en.wikipedia.org/wiki/Nij%C5%AB_kun) ; [Stanford karate](https://karate.groups.stanford.edu/about/philosophy) | extrait |
+| Des paysans l’auraient inventé contre les samouraïs | légende, sans preuve ; les maîtres connus venaient souvent de la petite noblesse | [Tokyo Weekender](https://www.tokyoweekender.com/art_and_culture/history/the-real-origin-of-karate/) | extrait |
+| La ceinture deviendrait noire à force de ne pas la laver | légende, sans preuve ; grades de Kano dès les années 1880 | [Today I Found Out](https://www.todayifoundout.com/index.php/2015/07/history-color-belt-scheme-martial-arts/) ; [Black belt, Wikipedia](https://en.wikipedia.org/wiki/Black_belt) ; [IJF](https://www.ijf.org/history/judo-culture/2250) | extrait |
+| Dojo : le lieu de la voie, mot venu du bouddhisme | confirmé | [道場, Wiktionary](https://en.wiktionary.org/wiki/%E9%81%93%E5%A0%B4) ; [Dojo, Wikipedia](https://en.wikipedia.org/wiki/Dojo) | extrait |
+| Goju : dur et souple ; shotokan : positions longues et basses | confirmé | [Okinawan martial arts](https://en.wikipedia.org/wiki/Okinawan_martial_arts) ; [Comparison of karate styles](https://en.wikipedia.org/wiki/Comparison_of_karate_styles) | extrait |
+| L’équilibre : le poids au-dessus de la base, une base large et un corps bas tiennent mieux | confirmé | [OpenStax, stability](https://openstax.org/books/college-physics/pages/9-3-stability) ; [Body Physics](https://openoregon.pressbooks.pub/bodyphysics/) | extrait |
+| Kano ouvre le Kodokan en 1882, dans un temple, douze tatamis ; judo aux Jeux en 1964 | confirmé | [Judo, Wikipedia](https://en.wikipedia.org/wiki/Judo) ; [IJF](https://www.ijf.org/history/from-martial-art-to-olympic-sport) | extrait |
+| « Jita kyoei » : progresser ensemble | confirmé | [IJF](https://www.ijf.org/history/judo-culture/2300) | extrait |
+| Les projections de hanche sont des leviers | confirmé pour la famille de gestes ; « la hanche sous le milieu du corps » est un modèle simplifié du jeu, non trouvé écrit ainsi | [Sacripanti](https://arxiv.org/pdf/1010.2658) | extrait |
+| Kuzushi, se placer, projeter | confirmé | [JSSM](https://www.jssm.org/jssm-05-CSSI1-122.xml-Fulltext) | extrait |
+| Capoeira : née parmi les Africains réduits en esclavage et leurs descendants ; roda à l’UNESCO en 2014 | confirmé | [UNESCO](https://ich.unesco.org/en/RL/00892) | extrait |
+| Interdite en 1890 ; Mestre Bimba ouvre en 1932, reconnue en 1937 | confirmé | [Smithsonian](https://festival.si.edu/blog/capoeira-from-occult-martial-art-to-international-dance) ; [Culture Trip](https://theculturetrip.com/) | extrait |
+| Un combat caché dans une danse | discuté : le jeu dit « on n’en est pas sûr » | [Taylor & Francis](https://doi.org/10.4324/9780203494769-8) ; [Capoeira, Wikipedia](https://en.wikipedia.org/wiki/Capoeira) | extrait |
+| La ginga est le pas de base ; le berimbau mène le jeu | confirmé | [Duke](https://sites.duke.edu/capoeiraworkshop) ; [Ginga, Wikipedia](https://en.wikipedia.org/wiki/Ginga_(capoeira)) ; [PBS](https://www.pbs.org/wnet/wideangle/) | extrait |
+| 1863 : des clubs écrivent des règles communes dans une taverne de Londres ; dispute sur les coups dans les jambes | confirmé | [The FA](https://www.thefa.com/about-football-association/what-we-do/history) ; [History Today](https://www.historytoday.com/) | extrait |
+| Le ballon qui tourne dévie (effet Magnus) | confirmé | [Physics World](https://physicsworld.com/a/the-physics-of-football/) | extrait |
+| Cuju : plus de 2 000 ans, aucun lien connu avec le football | confirmé | [World of Chinese](https://www.theworldofchinese.com/2020/03/celebrating-cuju/) ; [SCMP](https://www.scmp.com/article/1532946) | extrait |
+| 53 000 personnes en 1920 ; stades fermés aux femmes en décembre 1921, jusque vers 1970 | confirmé | [The FA](https://www.thefa.com/womens-girls-football/heritage/kicking-down-barriers) ; [Dick, Kerr Ladies](https://en.wikipedia.org/wiki/Dick,_Kerr_Ladies_F.C.) | extrait |
+| Ken Aston, le feu de circulation, les cartons en 1970 | confirmé, d’après son propre récit | [Smithsonian](https://www.smithsonianmag.com/) ; [FIFA](https://inside.fifa.com/) | extrait |
+| Naismith, 1891, Springfield, paniers à pêches avec un fond | confirmé | [Canadian Encyclopedia](https://www.thecanadianencyclopedia.ca/) ; [National Geographic](https://www.nationalgeographic.com/) | extrait |
+| Basket en fauteuil : anciens soldats, vers 1946 ; deux poussées, puis dribbler, passer ou tirer | confirmé ; règlement de l’IWBF non lu, formulation du Comité paralympique | [Paralympic.org](https://www.paralympic.org/wheelchair-basketball/about) | extrait |
+| Classement de 1 à 4,5 points, 14 au plus sur le terrain | confirmé | [Disabled World](https://www.disabled-world.com/) | extrait |
+| Un fauteuil roule moins loin sur un tapis | confirmé | [PMC7863146](https://pmc.ncbi.nlm.nih.gov/articles/PMC7863146/) ; [PMC2749923](https://pmc.ncbi.nlm.nih.gov/articles/PMC2749923/) | extrait |
+| Patins en os, plus de 3 000 ans, sans doute en Finlande, pour se fatiguer moins | confirmé, avec « sans doute » | [EurekAlert](https://www.eurekalert.org/news-releases/704883) ; [Oxford](https://www.ox.ac.uk/node/13663) | extrait |
+| Jackson Haines : musique, danse, toupie assise, Vienne | confirmé | [US Figure Skating](https://www.usfigureskating.org/history-figure-skating) | extrait |
+| Madge Syers, deuxième en 1902 ; concours des femmes en 1906 | confirmé | [Olympedia](https://www.olympedia.org/athletes/82508) ; [Olympics.com](https://www.olympics.com/) | extrait |
+| Bras serrés, on tourne plus vite ; un poids compte selon la distance au carré | confirmé | [Wolfram](https://demonstrations.wolfram.com/SpinningIceSkater/) ; [Scientific American](https://www.scientificamerican.com/) | extrait |
+| Alick Wickham, des îles Salomon, à Sydney vers 1900 ; crawl déjà nagé dans le Pacifique et en Amérique du Sud | confirmé | [Alick Wickham, Wikipedia](https://en.wikipedia.org/wiki/Alick_Wickham) ; [Emerald](https://www.emerald.com/) | extrait |
+| Près de la surface, les vagues freinent ; presque plus à un demi-mètre | confirmé | [PubMed 16439236](https://pubmed.ncbi.nlm.nih.gov/16439236/) ; [PMC3588683](https://pmc.ncbi.nlm.nih.gov/articles/PMC3588683/) | extrait |
+| 15 mètres au plus sous l’eau après le départ en crawl | confirmé | [World Aquatics, reference card](https://resources.fina.org/) | extrait |
+| Fanny Durack première, Mina Wylie deuxième, 1912 | confirmé | [Australian Dictionary of Biography](https://adb.anu.edu.au/) | extrait |
+| Iten, 2 400 m, « maison des champions » | confirmé | [World Athletics](https://worldathletics.org/heritage/plaque/list/iten-home-of-champions) | extrait |
+| Courir derrière quelqu’un, une allure régulière | confirmé | [EurekAlert](https://www.eurekalert.org/news-releases/967478) ; [vitesse critique, PMC9549135](https://pmc.ncbi.nlm.nih.gov/articles/PMC9549135/) | extrait |
+| Le soldat de Marathon | légende : récit écrit près de 600 ans après ; Hérodote parle d’un messager vers Sparte | [The Conversation](https://theconversation.com/) ; [JSTOR Daily](https://daily.jstor.org/) | extrait |
+| Marathon : 42,195 km partout depuis 1921 ; Keino gagne le 1 500 m en 1968 | confirmé | [The Conversation](https://theconversation.com/) ; [Olympics.com](https://www.olympics.com/) | extrait |
+| Iván Fernández et Abel Mutai, Espagne, 2012 | confirmé | [Fair Play International](https://www.fairplayinternational.org/honesty-of-the-long-distance-runner) | extrait |
+| Barshim et Tamberi partagent l’or, Jeux de Tokyo, 2021 | confirmé | [World Athletics](https://worldathletics.org/) | extrait |
+| Plume, la sterne arctique, vole d’un bout du monde à l’autre chaque année | confirmé | [PMC2836663](https://pmc.ncbi.nlm.nih.gov/articles/PMC2836663/) | extrait |
+
+- Les nombres des simulations (forces, vitesses, freins) sont ajustés pour le jeu : ils suivent les bonnes lois, ils ne sont pas des mesures.
+- Les adresses qui s’arrêtent au nom du site : l’extrait venait d’une page de ce site dont l’adresse exacte n’a pas été gardée.
+- Dessins et sons faits par le jeu ; aucun enfant représenté n’existe.
