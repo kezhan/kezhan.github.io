@@ -292,8 +292,7 @@
           const limite = Date.now() + 8000;
           const tic = () => {
             if (!actif() || q !== numero + 1) return;
-            let parle = false;
-            try { parle = !!window.speechSynthesis.speaking; } catch (e) { parle = false; }
+            const parle = Ile.parle();
             if (parle && Date.now() < limite) { setTimeout(tic, 150); return; }
             suivante();
           };

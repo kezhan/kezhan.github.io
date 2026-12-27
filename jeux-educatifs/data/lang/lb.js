@@ -306,6 +306,10 @@
       retourIle: 'Zréck op d’Insel',
       niveau: 'Niveau',
       etoilesJeu: 'Deng Stären an dësem Spill',
+      reecouter: 'Nach eng Kéier lauschteren',
+      lisSeul: 'Lies selwer! Brauchs du Hëllef? Tipp op den Haut-parleur.',
+      fleches: {'➡': 'no riets', '⬇': 'no ënnen', '⬅': 'no lénks', '⬆': 'no uewen'}, // dites à la place des flèches
+      surTotal: ' vun ', // « 3 / 4 », dit
       sonActiver: 'Toun uschalten',
       sonCouper: 'Toun ausschalten',
       question: (i, n) => 'Fro ' + i + ' / ' + n,

@@ -53,14 +53,7 @@ function voice(l, tone){
   if (L === "lb") return l.k ? say(l.k, "lb") : Promise.resolve();
   // a recorded Azure voice wins over the monster's tone: fluid on every device
   if (!tone || TEST || !("speechSynthesis" in window) || (typeof voixFiles === "function" && voixFiles(l.t, L))) return say(l.t, L);
-  return new Promise(res => {
-    try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(l.t), v = voiceFor(L); let done = false; const fin = () => { if (!done) { done = true; res(); } };
-      u.lang = LANG[L]; if (v) u.voice = v; u.pitch = tone.p; u.rate = tone.r * voiceRate() / 0.8; u.onend = u.onerror = fin; loops.push(setTimeout(fin, 3000 + l.t.length * 110 / u.rate));
-      speechSynthesis.speak(u);
-    } catch (e) { res(); }
-  });
+  return say(l.t, L, tone.r * voiceRate() / 0.8, tone.p);
 }
 /* ---------- the monster and its traits live in js/contenus/labo.js ---------- */
 const {svg, MAX, SZK, BLANK, sat, put, key, traits, vary, describe, one} = LABO;

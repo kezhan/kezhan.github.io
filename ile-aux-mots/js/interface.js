@@ -28,4 +28,5 @@ function applyUI(){
   showLangTag();
   if (typeof renderFlags === "function") renderFlags();
   if (typeof renderSpeed === "function") renderSpeed();
+  if (typeof renderSon === "function") renderSon();
 }

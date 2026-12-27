@@ -32,7 +32,10 @@ function presser(v) {
 
 /* ---------- la fausse voix ---------- */
 function fausseVoix() {
-  var V = window.__voix = { dit: [], coupes: [], avant: 0, toucher: -1e9 }, file = [], cours = null, ecouteurs = {};
+  // après un lien du même site, Chromium garde la permission donnée par le toucher de la page d'avant (vérifié) : la page nouvelle peut parler d'elle-même
+  var venu = false; try { venu = sessionStorage.__touche === '1'; addEventListener('pointerdown', function () { try { sessionStorage.__touche = '1'; } catch (e) {} }, true); } catch (e) {}
+  function refusee() { return navigator.userActivation && !navigator.userActivation.hasBeenActive && !venu; }
+  var V = window.__voix = { page: Math.random(),  dit: [], coupes: [], avant: 0, toucher: -1e9 }, file = [], cours = null, ecouteurs = {};
   addEventListener('pointerdown', function (e) { var b = e.target.closest && e.target.closest('button'); V.toucher = b && window.__ecoute && __ecoute.estRedire(b) ? Infinity : performance.now(); }, true);
   function duree(u) { return 250 + u.text.length * 70 / (u.rate || 1); }     // environ quatorze lettres par seconde
   function evt(u, type, erreur) { var e = new Event(type); e.utterance = u; e.charIndex = 0; e.elapsedTime = 0; if (erreur) e.error = erreur; try { u.dispatchEvent(e); if (typeof u['on' + type] === 'function') u['on' + type](e); } catch (x) { setTimeout(function () { throw x; }); } }
@@ -49,7 +52,7 @@ function fausseVoix() {
     pause: function () {}, resume: function () {},
     addEventListener: function (t, f) { (ecouteurs[t] = ecouteurs[t] || []).push(f); }, removeEventListener: function () {},
     speak: function (u) {
-      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) { V.avant++; setTimeout(function () { evt(u, 'error', 'not-allowed'); }); return; }
+      if (refusee()) { V.avant++; setTimeout(function () { evt(u, 'error', 'not-allowed'); }); return; }
       if (!u.text.trim() || u.volume === 0) { setTimeout(function () { evt(u, 'end'); }); return; }   // les amorces muettes de certains navigateurs
       if (V.coupee && performance.now() - V.coupee.quand < 400) { V.coupee.n.par = u.text; V.coupee = null; }
       file.push(u); suivante();
@@ -60,6 +63,16 @@ function fausseVoix() {
       reste.forEach(function (u) { V.dit.push({ texte: u.text, debut: performance.now(), duree: duree(u), coupe: 0, jamais: true, seul: V.toucher < performance.now() - 1000 }); setTimeout(function () { evt(u, 'error', 'canceled'); }); });
     }
   };
+  // une phrase enregistrée (élément audio qui dit son texte dans data-texte) passe par la même fausse voix : notée, minutée, coupée comme les autres
+  var jouer = HTMLMediaElement.prototype.play, pauser = HTMLMediaElement.prototype.pause;
+  HTMLMediaElement.prototype.play = function () {
+    var a = this, t = a.dataset.texte; if (!t || a.muted) return jouer.call(a);
+    if (refusee()) { V.avant++; return Promise.reject(new DOMException('', 'NotAllowedError')); }
+    if (a.__phrase && cours && cours.u === a.__phrase) synthese.cancel();
+    var u = a.__phrase = new Phrase(t); u.lang = document.documentElement.lang; u.rate = a.playbackRate; u.onend = function () { if (a.__phrase === u) a.dispatchEvent(new Event('ended')); }; file.push(u); suivante(); return Promise.resolve();
+  };
+  HTMLMediaElement.prototype.pause = function () { var u = this.__phrase; this.__phrase = null; if (u && cours && cours.u === u) parler.cancel.call(synthese); else if (u) file = file.filter(function (x) { return x !== u; }); return pauser.call(this); };
+  var parler = { cancel: synthese.cancel };
   Object.defineProperty(window, 'speechSynthesis', { value: synthese, configurable: true });
   window.SpeechSynthesisUtterance = Phrase;
 }
@@ -155,7 +168,7 @@ async function controler(nav, base, jeu) {
     var av = await p.evaluate(function () { return __ecoute.etat(); });
     av.textes.forEach(function (t) { vus[t.t] = 1; });
     for (var i = 0; i <= touches + chemin.length; i++) {
-      var nom, ou, c = null, n0 = await p.evaluate(function () { return __voix.dit.length; });
+      var nom, ou, c = null, avantPage = await p.evaluate(function () { return [__voix.dit.length, __voix.page]; }), n0 = avantPage[0];
       if (!i) { nom = '4 ans'; if (!sansAge && !await choisir(p)) { note('entrée', doutes, 'pas de bouton « 4 ans » à l’entrée'); } }
       else { c = i <= chemin.length ? await (await p.waitForFunction(C.viser, chemin[i - 1], { timeout: 60000, polling: 200 })).jsonValue() : await p.evaluate(function () { return __tous.suivant(); }); if (!c) c = { x: 60 + i * 97 % 270, y: 260 + i * 131 % 420, nom: 'au milieu de l’image' }; nom = c.nom; await toucher(p, c); }
       ou = i + ' ' + nom; await silence(p, i ? 1100 : 1500, 9000);
@@ -164,6 +177,7 @@ async function controler(nav, base, jeu) {
         av = await p.evaluate(function () { return __ecoute.etat(); }); av.textes.forEach(function (t) { vus[t.t] = 1; }); continue;
       }
       if (p.url().indexOf(adresse) !== 0) { note(ou, doutes, 'le toucher fait quitter le jeu'); break; }
+      if (await p.evaluate(function () { return __voix.page; }) !== avantPage[1]) n0 = 0;      // un autre écran, dans une autre page
       var e = await p.evaluate(function () { return __ecoute.etat(); });
       var nouveaux = e.textes.filter(function (t) { return !vus[t.t]; }), change = e.ecran !== av.ecran;
       if (nouveaux.length && e.dit === n0) { await silence(p, 1700, 9000); e = await p.evaluate(function () { return __ecoute.etat(); }); nouveaux = nouveaux.filter(function (t) { return e.textes.some(function (x) { return x.t === t.t; }); }); }

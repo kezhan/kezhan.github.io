@@ -143,11 +143,12 @@ body:has(#home[hidden]) .vers-jeux{display:none}   /* pendant un jeu, le bouton 
 .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
 .parent input[type=text],.parent textarea,.parent select{font:inherit; font-size:16px; padding:10px 12px; border:2px solid var(--ink); border-radius:12px; background:#fff; color:var(--ink); max-width:100%}
 .parent textarea{min-height:90px; width:100%; box-sizing:border-box; resize:vertical}
-.chip{font-weight:800; font-size:14px; padding:7px 12px; border:2px solid var(--ink); border-radius:999px; background:#fff}
+.chip{font-weight:800; font-size:14px; padding:7px 12px; min-width:44px; min-height:44px; border:2px solid var(--ink); border-radius:999px; background:#fff}
+.speak{min-height:44px} label.chip{display:inline-flex; align-items:center}
 .chip[aria-pressed="true"]{background:var(--ink); color:#fff}
 .switch{display:flex; align-items:center; gap:12px; font-weight:800}
-.switch button{width:64px; height:36px; border:3px solid var(--ink); border-radius:999px; background:#fff; position:relative}
-.switch button::after{content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:var(--ink); transition:left .15s}
+.switch button{width:64px; height:44px; border:3px solid var(--ink); border-radius:999px; background:#fff; position:relative}
+.switch button::after{content:""; position:absolute; top:7px; left:3px; width:24px; height:24px; border-radius:50%; background:var(--ink); transition:left .15s}
 .switch button[aria-checked="true"]{background:var(--leaf)}
 .switch button[aria-checked="true"]::after{left:31px; background:#fff}
 .tablebox{overflow-x:auto}

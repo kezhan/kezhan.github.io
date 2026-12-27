@@ -227,7 +227,7 @@ addStyle(`
 .pd-reveal{min-height:34px; text-align:center; font-family:var(--display); font-weight:700; font-size:28px; line-height:1.1}
 .pd-reveal small{display:block; font-family:var(--body); font-size:15px; color:var(--ink-soft)}
 .pd-reveal .art{color:var(--coral)} .pd-reveal .der{color:#1E88E5} .pd-reveal .die{color:#E53935} .pd-reveal .das{color:#2F9E6E}
-.pd-keys{display:grid; grid-template-columns:repeat(auto-fill, minmax(40px, 1fr)); gap:6px; width:100%; max-width:600px; margin:0 auto}
+.pd-keys{display:grid; grid-template-columns:repeat(auto-fill, minmax(44px, 1fr)); gap:5px; width:100%; max-width:600px; margin:0 auto}
 .pd-keys.few{grid-template-columns:repeat(auto-fill, minmax(58px, 1fr)); max-width:460px; gap:9px}
 .pd-keys.trio{grid-template-columns:repeat(3, minmax(0, 96px)); justify-content:center; gap:14px}
 .pd-key{height:48px; min-width:0; padding:0; font-family:var(--display); font-weight:700; font-size:24px; line-height:1; background:#fff;
