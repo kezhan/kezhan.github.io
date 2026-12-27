@@ -33,7 +33,7 @@
       s += p('M-600 ' + (Y - 34) + 'H' + n(a - 14) + 'Q' + n(a - 2) + ' ' + (Y - 32) + ' ' + n(a) + ' ' + (Y - 16) + 'L' + n(a + 3) + ' ' + (Y + 24) + 'Q' + n(a - 40) + ' ' + (Y + 44) + ' -600 ' + (Y + 44) + 'Z', 'url(#tCroute)', S2) + p('M960 ' + (Y - 34) + 'H' + n(b + 14) + 'Q' + n(b + 2) + ' ' + (Y - 32) + ' ' + n(b) + ' ' + (Y - 16) + 'L' + n(b - 3) + ' ' + (Y + 24) + 'Q' + n(b + 40) + ' ' + (Y + 44) + ' 960 ' + (Y + 44) + 'Z', 'url(#tCroute)', S2);
       s += t('M-600 ' + (Y - 34) + 'H' + n(a - 14), 7, '#6cbf4c') + t('M960 ' + (Y - 34) + 'H' + n(b + 14), 7, '#6cbf4c') + D.arbre(a - 44, Y - 36, 0.7) + D.sapin(b + 40, Y - 36, 0.8) + D.sapin(a - 90, Y - 36, 0.7) + D.arbre(b + 92, Y - 36, 0.7);
       s += fl(a - 16, Y + 8, a - 46, Y + 8, D.OR, 6) + fl(b + 16, Y + 8, b + 46, Y + 8, D.OR, 6);
-      return D.cadre(0, longueur(P.ecart(P.DUREES[i][1])), s + mot(192, 32, P.DUREES[i][0], { s: 19, t: 1 }) + mot(180, 100, i === 14 ? COMPARE[14] : 'c’est ' + COMPARE[i], { s: 14 }), '');
+      return D.cadre(0, longueur(P.ecart(P.DUREES[i][1])), s + mot(192, 32, P.DUREES[i][0], { s: 19, t: 1 }) + mot(180, 72, i === 14 ? COMPARE[14] : 'c’est ' + COMPARE[i], { s: 14 }), '');
     },
     outils: function (e) { return [{ k: 'i', nom: 'Le temps qui passe : ' + P.DUREES[e.i][0], min: 0, max: 14, pas: 1, bouts: ['1 s', '1 milliard'] }]; }, lire: function (e) { return longueur(P.ecart(P.DUREES[e.i][1])); },
     etapes: [{ dit: 'Ici, l’océan Atlantique s’ouvre. En un an, de combien ?', pari: ['Une pièce de 2 euros', 'Une baleine', 'Pas du tout'] },
