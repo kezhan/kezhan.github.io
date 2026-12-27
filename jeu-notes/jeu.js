@@ -56,7 +56,7 @@
   }
   // des réponses mélangées, la bonne d'abord dans la liste ; fixe : l'ordre écrit
   function reponses(l, fixe, f) { var o = l.map(function (_, i) { return i; }), i, j, w, z = vider(); if (!fixe) for (i = o.length - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); w = o[i]; o[i] = o[j]; o[j] = w; } z.className = 'question'; o.forEach(function (n) { var b = bouton(l[n], 'reponse', function () { f(n, b); }); b.dataset.n = n; z.appendChild(b); }); return o.map(function (n) { return l[n]; }); }
-  function auChoix(l) { return ' ' + l.join(', ').replace(/, ([^,]*)$/, ' ou ' + '$1') + ' ?'; }
+  function auChoix(l) { return ' ' + l.map(function (o) { return o.length > 3 ? o.charAt(0).toLowerCase() + o.slice(1) : o; }).join(', ').replace(/, ([^,]*)$/, ' ou $1') + ' ?'; }
 
   /* ---------- l'accueil : un petit piano qui sonne tout de suite, puis les portes ---------- */
   function etoile(i) { return memo.faits[i] ? '<span class="etoile" role="img" aria-label="Réussi"></span>' : carnet[i] ? '<span class="etoile essai" role="img" aria-label="Essayé"></span>' : ''; }
@@ -141,7 +141,7 @@
     function vue(q) {
       var i;
       if (e.vue === 'corde') { var d = q.demi || 0, m = []; if (k > 4) x.etapes.forEach(function (y, n) { if (y.demi && n <= k) m.push({ frac: Math.pow(2, -y.demi / 12), nom: N.nom(N.midi(e.base) + y.demi), c: D.couleur(N.midi(e.base) + y.demi), ici: n === k }); }); if (k > 3) m.unshift({ frac: 1, nom: N.nom(N.midi(e.base)), c: D.couleur(N.midi(e.base)), ici: !d }); return D.corde({ mat: e.mat, frac: Math.pow(2, -d / 12), marques: m, ecrit: k > 3 ? N.cm(N.corde(e.long, d)) + ' cm' : '', pince: q.t === 'son' }); }
-      if (e.vue === 'bouteille') { if (q.eau !== undefined) e.eau = q.eau; return D.bouteille({ mat: q.taper ? 'verre' : e.mat, eau: e.eau, geste: q.taper ? 'tape' : 'souffle', verse: q.but === 'plus' || q.but === 'cible', air: k > 2 }); }
+      if (e.vue === 'bouteille') { if (q.eau !== undefined) e.eau = q.eau; return D.bouteille({ vibre: k > 4 && !q.taper ? 'l’air' : '', mat: q.taper ? 'verre' : e.mat, eau: e.eau, geste: q.taper ? 'tape' : 'souffle', verse: q.but === 'plus' || q.but === 'cible', air: k > 2 }); }
       if (e.vue === 'paille') { i = q.note ? [72, 74, 76].indexOf(q.note) : undefined; return D.pailles({ l: [72, 74, 76].map(function (m, n) { return [m, N.tuyau(N.hz(m), e.temp, e.large / 10), n < e.faites || e.montre === n]; }), ici: e.montre !== undefined ? e.montre : i, large: e.large, outils: !q.note && e.montre === undefined }); }
       if (e.vue === 'regle') { if (q.long) e.long = q.long; return D.regle({ long: e.long }); } if (e.vue === 'verre') { if (q.eau !== undefined) e.eau = q.eau; return D.verre({ eau: e.eau, verse: q.but === 'moins' || q.but === 'cible' }); }
       var a = {}; a[q.note] = '#ffe28a'; return r0() + '<svg x="20" y="58" width="320" height="122" viewBox="0 0 352 122">' + D.piano({ de: 60, a: 72, allume: a }).replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</svg>' + '<g class="saute" transform="translate(' + (20 + [60, 64, 67].indexOf(q.note) * 2 * 40 + 20) + ' 40)">' + D.p('M-12-14H12V0H20L0 20L-20 0H-12Z', '#ff6b5e', D.S) + '</g>';
