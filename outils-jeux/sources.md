@@ -1337,3 +1337,42 @@ Ticket A5, 27 décembre 2026. Aucune page n’a été ouverte : tout a été lu 
 | Kabaddi : un seul souffle, la chaîne des mains, règles des années 1920 en Inde | confirmé ; « 4 000 ans » non prouvé, non dit | [Wikipedia](https://en.wikipedia.org/wiki/Kabaddi) |
 | Surf : hommes, femmes, enfants, chefs ; Duke Kahanamoku 1912 ; Jeux en 2021 | confirmé | [Images of Old Hawaiʻi](https://imagesofoldhawaii.com/surfing-hawai%ca%bbis-gift-to-the-world-of-sports/), [PBS](https://www.pbs.org/wnet/americanmasters/duke-kahanamoku-biography-and-life-timeline/21754) |
 | Marathon : légende ; Spyridon Louis 1896, environ 40 km ; 42,195 km en 1908, règle en 1921 | confirmé | [National Geographic](https://www.nationalgeographic.com/history/article/marathon-ancient-history-modern-origins), [Wikipedia](https://en.wikipedia.org/wiki/Athletics_at_the_1908_Summer_Olympics_%E2%80%93_Men%27s_marathon) |
+
+## Le labo de la pomme (`jeu-pomme`)
+Ticket K10, 27 décembre 2026. Aucune page n’a pu être ouverte : tout a été lu par **extraits de recherche** seulement. Quand l’adresse est celle d’un site entier, celle de la page exacte reste à retrouver. Les nombres de la physique sont **recalculés** par `node jeu-pomme/verifier.js`, qui compare chaque simulation à sa formule.
+
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| L’idée d’Aristote marche assez bien dans l’air ou dans l’eau | confirmé : c’est une bonne approximation dans un fluide | [Rovelli, arXiv 1312.4057](https://arxiv.org/abs/1312.4057) | extrait |
+| Philopon, sixième siècle : deux poids très différents tombent presque en même temps | confirmé | [Stanford Encyclopedia, Philoponus](https://plato.stanford.edu/entries/philoponus/) | extrait |
+| Apollo 15, 1971 : le marteau et la plume de David Scott | confirmé, 2 août 1971 | [NASA, NSSDC](https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo_15_feather_drop.html) | extrait |
+| **Histoire douteuse** : Galilée et la tour de Pise | seul Viviani la raconte ; la plupart des historiens en doutent. Le jeu le dit | [Physics World](https://physicsworld.com/a/the-legend-of-the-leaning-tower/) ; [Nature](https://www.nature.com/articles/news050613-10) | extrait |
+| **Légende** : la pomme sur la tête de Newton | Stukeley note le 15 avril 1726 que Newton lui a parlé d’une pomme qui tombe ; rien sur la tête. Le jeu le dit | [Linda Hall Library](https://www.lindahall.org/) ; [Scientific American](https://www.scientificamerican.com/) | extrait |
+| MICROSCOPE, 2022 : la chute est la même à quelques millionièmes de milliardième près | confirmé : 2,7 × 10⁻¹⁵ | [arXiv 2209.15487](https://arxiv.org/abs/2209.15487) | extrait |
+| Galilée : écarts 1, 3, 5, 7 ; livre de 1638 ; l’eau pesée pour mesurer le temps | confirmé | [Museo Galileo](https://catalogue.museogalileo.it/) ; [PBS Nova](https://www.pbs.org/wgbh/nova/) | extrait |
+| Le mât du bateau : Galilée 1632, Gassendi près de Marseille, 1640 | confirmé ; l’article note qu’un vrai essai dévie un peu à cause de l’air : le jeu le dit | [arXiv 1008.4239](https://arxiv.org/abs/1008.4239) ; [Galileo’s ship, Wikipedia](https://en.wikipedia.org/wiki/Galileo%27s_ship) | extrait |
+| Le canon de Newton sur une montagne imaginaire | confirmé (publié en 1728) ; 1 000 km de haut est notre choix, pour être hors de l’air | [Newton’s cannonball, Wikipedia](https://en.wikipedia.org/wiki/Newton%27s_cannonball) | extrait |
+| Newton ne dit pas comment la Terre tire de si loin | confirmé (lettres à Bentley) | [The Newton Project](https://www.newtonproject.ox.ac.uk/) | extrait |
+| Dans la station, la Terre tire encore presque neuf dixièmes aussi fort, et tout tombe ensemble | confirmé : environ 90 % ; recalculé 8,7 contre 9,8 | [NASA, microgravité](https://www.nasa.gov/) | extrait |
+| g : 9,8 sur la Terre, 1,6 sur la Lune, 3,7 sur Mars ; partir du sol : 11,2 km/s | confirmé | [NASA, fiches des planètes](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) | extrait |
+| Marées toutes les 12 h 25, grandes quand Lune et Soleil sont en ligne ; Soleil : environ la moitié de la Lune | confirmé ; recalculé par la différence d’attraction (46 %) | [NOAA, marées](https://oceanservice.noaa.gov/education/tutorial_tides/tides05_lunarday.html) | extrait |
+| Dans certaines baies, la mer monte de plus de dix mètres | confirmé : 14,5 m en moyenne aux grandes marées, baie de Fundy | [Guinness](https://www.guinnessworldrecords.com/world-records/73813-highest-tide-average) ; [NOAA](https://oceanservice.noaa.gov/facts/highesttide.html) | extrait |
+| ’s Gravesande, 1722, laiton et argile ; Émilie du Châtelet, 1740 | confirmé | [Émilie du Châtelet, Wikipedia](https://en.wikipedia.org/wiki/%C3%89milie_du_Ch%C3%A2telet) ; [Linda Hall Library](https://www.lindahall.org/) | extrait |
+| Deux fois plus vite : quatre fois plus loin pour freiner | confirmé, si le frein appuie pareil | [Braking distance, Wikipedia](https://en.wikipedia.org/wiki/Braking_distance) | extrait |
+| Une vague transporte de l’énergie, presque pas d’eau | confirmé | [NOAA, Ocean Explorer](https://oceanexplorer.noaa.gov/facts/waves.html) | extrait |
+| Young, vers 1801 : lumière plus lumière peut donner du noir, et un bassin d’eau pour le montrer | confirmé, 1801-1803 | [APS News](https://www.aps.org/publications/apsnews/200805/physicshistory.cfm) ; [Whipple Museum](https://www.whipplemuseum.cam.ac.uk/) | extrait |
+| Einstein, 1907, « l’idée la plus heureuse de ma vie » ; la moitié de la déviation, puis l’éclipse du 29 mai 1919 | confirmé : 0,87 puis 1,75 seconde d’arc | [arXiv 1208.5137](https://arxiv.org/abs/1208.5137) ; [arXiv 1912.05587](https://arxiv.org/abs/1912.05587) | extrait |
+| GPS : + 45 et − 7, soit 38 millionièmes de seconde par jour | confirmé et recalculé ; « plus de 10 km par jour » est notre calcul, lumière × 38 µs, et la carte du jeu le montre en gros : un vrai GPS compare plusieurs horloges | [Ashby, Living Reviews](https://link.springer.com/article/10.12942/lrr-2003-1) ; [Ohio State](https://www.astronomy.ohio-state.edu/pogge.1/Ast162/Unit5/gps.html) | extrait |
+| Des horloges voient une différence de 33 cm | confirmé, 2010 | [NIST](https://www.nist.gov/) | extrait |
+| Cellules de pomme : de 70 à 250 millièmes de millimètre | confirmé | [BMC Plant Biology](https://bmcplantbiol.biomedcentral.com/articles/10.1186/s12870-015-0650-y) | extrait |
+| Atome grand comme un stade, noyau gros comme un petit pois | confirmé : 10 000 à 100 000 fois plus petit | [Windows to the Universe](https://windows2universe.org/physical_science/physics/atom_particle/atomic_nucleus.html) ; [OpenStax](https://openstax.org/books/university-physics-volume-3/pages/10-1-properties-of-nuclei) | extrait |
+| Quatre forces ; la force faible et le Soleil ; la table solide grâce au principe de Pauli | confirmé | [OpenStax, College Physics](https://openstax.org/books/college-physics-2e/pages/33-2-the-four-basic-forces) ; [Chemistry World](https://www.chemistryworld.com/) | extrait |
+| Électrons un par un : Italie 1974, Japon 1989 ; molécules de 2 000 atomes, 2019 | confirmé | [Physics World](https://physicsworld.com/) ; [arXiv 1910.14538](https://arxiv.org/abs/1910.14538) | extrait |
+| De Broglie : une onde pour chaque grain, 1924 | confirmé | [Prix Nobel 1929](https://www.nobelprize.org/prizes/physics/1929/broglie/facts/) | extrait |
+| Personne n’a réuni Einstein et le quantique | confirmé | [Stanford Encyclopedia, singularités](https://plato.stanford.edu/entries/spacetime-singularities/) | extrait |
+
+- **Simplifié, et dit dans le jeu** : le vent sur le bateau, le frottement des chariots, l’océan partout pareil et ses bosses énormes, toutes les vagues à la même vitesse, la courbe du rayon très exagérée.
+- **Nos choix, pas des mesures** : l’argile (elle freine toujours pareil, 26 fois le poids de la boule), la moquette, la feuille (1 g) et les pommes (100, 150 et 300 g).
+- Les portraits des savants sont inventés d’après la mode de leur époque : ce ne sont pas des portraits ressemblants.
+- Rien à refaire à la maison qui soit dangereux : tout se passe à l’écran.
+- **À relire par quelqu’un du métier** : « c’est surtout cette petite différence de temps qui fait tomber la pomme » (fiche « L’heure de là-haut ») ; vrai pour les objets lents dans un champ faible, mais aucun extrait ne le dit mot pour mot.

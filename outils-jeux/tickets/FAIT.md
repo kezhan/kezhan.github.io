@@ -129,3 +129,4 @@ Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
 - 27/12/2026 — A5. Des robots en briques au vrai code. L'atelier du robot (jeu-atelier-robot) : 33 défis, blocs et vrai Python côte à côte, essai libre, 8 fiches à imprimer. Reste : essai par un enfant et sur un vrai robot ; sources lues par extraits.
 - 27/12/2026 — K11. Grand schéma : chimie. Le labo de la matière (jeu-chimie) : un zoom du verre de limonade au noyau, seize expériences, simulations rejouées par le vérificateur, robot d’une minute. À relire : sources lues par extraits.
 - 27/12/2026 — K6. Chimie : « La matière ». Fait avec K11 : états, mélanges, dissolution et corps purs sont dans jeu-chimie.
+- 27/12/2026 — K10. Grand schéma : physique. Le labo de la pomme (jeu-pomme) : dix-sept expériences, d’Aristote à l’atome, avec vérificateur et robot ; inscrit partout ; sources lues par extraits seulement
