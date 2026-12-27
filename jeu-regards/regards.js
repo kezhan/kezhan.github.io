@@ -250,13 +250,14 @@
 
   /* ---------- 11. plusieurs côtés à la fois ---------- */
   var NAPPE = [[0.96, 0.93, 0.86], [0.46, 0.58, 0.70]], POMME3 = [{ x: 0, z: 0, tour: 20, ton: [0.80, 0.10, 0.09], joue: [0.93, 0.80, 0.20], trou: [0.45, 0.1, -0.86] }];
+  var S = [[0, 0], [130, 0], [250, 0], [360, 0], [360, 120], [360, 215], [360, 300], [232, 300], [118, 300], [0, 300], [0, 190], [0, 86], [118, 82], [236, 70], [186, 128], [268, 158], [212, 206], [108, 196], [150, 160]], MORC = [[0, 1, 12, 11], [1, 2, 13, 14, 12], [2, 3, 4, 13], [4, 5, 15, 13], [13, 15, 14], [14, 15, 16, 18], [12, 14, 18, 17], [11, 12, 17, 10], [10, 17, 8, 9], [17, 18, 16, 7, 8], [15, 5, 6, 16], [16, 6, 7]];
   function plusieurs(A) {
     var t = 0, h = 16, gardes = [], m = { fini: false, avance: 0 }, der = null, compo = null;
     function o(l, t, h) { return { l: l, h: l / 1.2, dist: 4.7, haut: Math.round(h), tour: Math.round(t), foc: 2.2, nappe: NAPPE, lum: [-3, 4, 3], mur: -30, dessus: h > 40 ? 1 : 0, fond: [0.70, 0.62, 0.48], vise: [0, 0.62, 0], pommes: POMME3 }; }
     function dir(q) { var a = q[0] * PI / 180, b = q[1] * PI / 180; return [Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)]; }
     function pareil(q) { var a = dir(q); return gardes.some(function (g) { var b = dir(g), s = a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; return s > Math.cos(32 * PI / 180); }); }
     // la toile : des morceaux de vitre, chacun montre un des côtés gardés
-    var S = [[0, 0], [130, 0], [250, 0], [360, 0], [360, 120], [360, 215], [360, 300], [232, 300], [118, 300], [0, 300], [0, 190], [0, 86], [118, 82], [236, 70], [186, 128], [268, 158], [212, 206], [108, 196], [150, 160]], MORC = [[0, 1, 12, 11], [1, 2, 13, 14, 12], [2, 3, 4, 13], [4, 5, 15, 13], [13, 15, 14], [14, 15, 16, 18], [12, 14, 18, 17], [11, 12, 17, 10], [10, 17, 8, 9], [17, 18, 16, 7, 8], [15, 5, 6, 16], [16, 6, 7]], QUI = [0, 2, 1, 2, 2, 0, 1, 2, 0, 2, 1, 0], DEC = [[0, 0], [0, 6], [0, 0], [-6, 0], [-14, 4], [0, 0], [10, -4], [6, 0], [0, 0], [-4, 8], [-10, -6], [0, 0]];
+    var QUI = [0, 2, 1, 2, 2, 0, 1, 2, 0, 2, 1, 0], DEC = [[0, 0], [0, 6], [0, 0], [-6, 0], [-14, 4], [0, 0], [10, -4], [6, 0], [0, 0], [-4, 8], [-10, -6], [0, 0]];
     function gris(c, v, p) { var i = v.id[p], g = 0.3 * c[0] + 0.55 * c[1] + 0.15 * c[2]; return i === P.POMME ? [c[0] * 0.9 + 0.08, c[1] * 0.82 + 0.07, c[2] * 0.7 + 0.07] : i === P.FEUILLE ? [g * 0.72, g * 0.98, g * 0.62] : mele([g * 1.0, g * 0.93, g * 0.80], c, 0.28); }
     function composer() {
       compo = A.toile(1080, 900); var c = compo.getContext('2d'), im = gardes.map(function (g) { return image(A, o(540, g[0], g[1]), 'noire', 0.5, gris); }); c.scale(3, 3); MORC.forEach(function (q, i) { var l = q.map(function (k) { return S[k]; }), a = l[0], b = l[Math.floor(l.length / 2)]; c.save(); chemin(c, l, true); c.clip(); c.drawImage(im[QUI[i] % im.length], DEC[i][0] - 122, DEC[i][1] - 98, 604, 503); c.fillStyle = degrade(c, a[0], a[1], b[0], b[1], i % 2 ? ['rgba(255,246,222,.42)', 'rgba(60,46,34,.05)', 'rgba(40,30,26,.36)'] : ['rgba(40,30,26,.34)', 'rgba(255,240,210,.05)', 'rgba(255,246,222,.36)']); c.fillRect(0, 0, 360, 300); c.restore(); chemin(c, l, true); trait(c, 'rgba(34,26,24,.82)', 1.5); });
@@ -289,6 +290,6 @@
   }
 
   var MODELES = { main: main, dedans: dedans, cote: cote, vide: vide, motif: motif, fuite: fuite, lumiere: lumiere, cadre: cadre, touches: touches, force: force, plusieurs: plusieurs, essentiel: essentiel };
-  var out = { MODELES: MODELES, vue: vue, image: image, seule: seule, versToile: versToile, matiere: matiere, outils: { rond: rond, oval: oval, trait: trait, en: en, chemin: chemin, coupe: coupe, feuille: feuille, degrade: degrade, pas: pas } };
+  var out = { MODELES: MODELES, morceaux: MORC.map(function (q) { return q.map(function (k) { return S[k]; }); }), vue: vue, image: image, seule: seule, versToile: versToile, matiere: matiere, outils: { rond: rond, oval: oval, trait: trait, en: en, chemin: chemin, coupe: coupe, feuille: feuille, degrade: degrade, pas: pas } };
   if (N) module.exports = out; else racine.Regards = out;
 })(typeof window === 'undefined' ? this : window);
