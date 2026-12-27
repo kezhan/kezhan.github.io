@@ -30,7 +30,7 @@ function montrer(id){
 /* sounds: Web Audio, no file; Android keeps a context born outside a tap silent until resumed */
 let audioCtx = null;
 function ton(freqs, dur = .12, type = "triangle", vol = .2){
-  if (TEST) return;
+  if (TEST || voixCoupee) return;      // the child has cut the sound (js/bouton_son.js)
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") audioCtx.resume();
