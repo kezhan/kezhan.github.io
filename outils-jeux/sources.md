@@ -1292,3 +1292,23 @@ Ticket A5, 27 décembre 2026. Aucune page n’a été ouverte : tout a été lu 
 - `avance`, `droite`, `moteurs`, `couleur`… sont nos mots, pas ceux d’une boîte du commerce : la page et les fiches le disent.
 - Le robot du jeu n’a pas d’élan et ses roues ne glissent pas : c’est simplifié. Les défis et les fiches préviennent qu’un vrai robot roule encore un peu, et que deux moteurs ne sont jamais tout à fait pareils.
 - Aucun nom, logo ni modèle de marque. Dessins faits pour le jeu.
+
+## Le bureau des enquêtes (`jeu-enquetes`)
+Ticket N3, 27 décembre 2026. Aucune page n’a été ouverte en entier : tout a été lu **par extraits de recherche**. La logique, elle, est **recalculée** par `node jeu-enquetes/verifier.js` : chaque affaire est essayée dans tous les cas possibles.
+
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| Peter Wason, 1966, les quatre cartes : moins d’une personne sur dix trouve ; une règle de la vie courante aide beaucoup | confirmé ; l’expérience connue (Griggs et Cox, 1982) porte sur l’âge pour boire, le jeu dit seulement « la vie de tous les jours » | [Wikipedia](https://www.wikipedia.org/wiki/Wason_test) ; [Nautilus](https://nautil.us/the-simple-logical-puzzle-that-shows-how-illogical-people-are-235449/) | extrait |
+| Raymond Smullyan, 1978, « knights » et « knaves » | confirmé (What Is the Name of This Book?) | [Wikipedia](https://en.wikipedia.org/wiki/Knights_and_Knaves) | extrait |
+| Euler : n × (n + 1) + 41 est premier de 0 à 39 ; à 40, 1681 = 41 × 41 | confirmé, et recalculé | [OEIS](https://oeis.org/A005846) ; [arXiv](https://arxiv.org/abs/1207.7291) | extrait, et calcul |
+| Le cercle et ses cordes : 1, 2, 4, 8, 16, 31 ; énigme de Leo Moser | confirmé, et recalculé en découpant vraiment le disque | [Wikipedia](https://en.wikipedia.org/wiki/Dividing_a_circle_into_areas) ; [MathWorld](https://mathworld.wolfram.com/CircleDivisionbyChords.html) | extrait, et calcul |
+| 1697 : l’équipage de Willem de Vlamingh voit des cygnes noirs en Australie | confirmé ; les pages disent « supposés être les premiers Européens » | [Wikipedia](https://en.wikipedia.org/wiki/Willem_de_Vlamingh) ; [Australian Dictionary of Biography](https://adb.anu.edu.au/biography/vlamingh-willem-de-2760) | extrait |
+| Boole, puis Shannon en 1937 : des interrupteurs calculent « et », « ou », « non » | confirmé (mémoire daté du 10 août 1937) | [Wikipedia](https://en.wikipedia.org/wiki/A_Symbolic_Analysis_of_Relay_and_Switching_Circuits) ; [MIT](https://dspace.mit.edu/handle/1721.1/11173) | extrait |
+| Les règles qui portent le nom d’Augustus De Morgan | confirmé ; on donne 1847 ou 1858, et des formes plus anciennes : le jeu ne donne pas de date | [Wikipedia](https://en.wikipedia.org/wiki/De_Morgan%27s_laws) ; [Encyclopedia of Mathematics](https://encyclopediaofmath.org/wiki/De_Morgan_laws) | extrait |
+| Pascal écrit clairement le raisonnement par récurrence dans un traité daté de 1654 ; d’autres s’en étaient approchés | confirmé ; publié en 1665 ; la priorité est discutée (Maurolico, savants de langue arabe) | [Cambridge](https://www.repository.cam.ac.uk/bitstream/handle/1810/244353/pascalintro.pdf) ; [Techno-science](https://www.techno-science.net/definition/6409.html) | extrait |
+| Les L (gnomons) des nombres impairs, connus des élèves de Pythagore | tradition rapportée par Heath : le jeu écrit « on raconte » | [Heath, 1921](https://goobi.tib.eu/viewer/fulltext/1004477643/98) ; [Wikipedia](https://en.wikipedia.org/wiki/Figurate_number) | extrait |
+| Post hoc ergo propter hoc | confirmé | [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/fallacies/) | extrait |
+| Ad hominem, ad populum ; le nombre peut compter quand c’est lui qui décide | confirmé | [Lander University](https://philosophy.lander.edu/logic/popular.html) ; [Wikipedia](https://www.wikipedia.org/wiki/Ad_populum) | extrait |
+
+- **Inventé, et dit dans le jeu** : les affiches, leurs produits, les habitants de l’île, les débats. Une recherche des quatre noms de produits n’a rien trouvé ; le registre des marques n’a pas été consulté.
+- Sans source cherchée : comparer un groupe avec et sans médicament, et les deux interrupteurs d’un escalier (connaissances courantes).
