@@ -794,6 +794,16 @@ Consulté le 27 décembre 2026. **Extraits de recherche seulement** : ni educati
 - 22 lignes, celles « à partir de 5 ans ». Celles qui commencent par « À relire dans le texte officiel : » disent l'idée du programme, pas ses mots ; les autres reprennent des mots lus dans un extrait. La liste n'est donc pas garantie complète.
 - Limites : soupeser, verser, ranger de vrais objets et tracer au crayon ne se font pas à l'écran ; l'essai « en vrai » de chaque ligne prend le relais.
 
+## Le cahier, français du CP (jeu-programme/programmes/fr-cp-francais.js, ticket P8)
+Consulté le 27 décembre 2026. **Extraits de recherche seulement** : ni education.gouv.fr, ni eduscol, ni les copies d'académies ne s'ouvraient depuis la session. Toutes les lignes commencent par « À relire dans le texte officiel : » et disent l'idée du programme, pas ses mots. La liste n'est donc pas garantie complète.
+
+- Texte visé : programme de français du cycle 2, annexe 3 du BO n° 41 du 31 octobre 2024 (arrêté du 22 octobre 2024) : [annexe 3](https://www.education.gouv.fr/sites/default/files/document/Annexe%203%20%E2%80%93%20Programme%20de%20fran%C3%A7ais%20du%20cycle%202-403818.pdf). Résumé vu par extraits : [Teetsh](https://teetsh.com/).
+- L'ordre des sons (cinq étapes, `ETAPES` dans mots-fr.js) : les plus fréquents, les plus réguliers et les plus faciles à prononcer d'abord, 12 à 15 correspondances à la fin de la première période, 25 à 30 au milieu de l'année, puis toutes les plus courantes à la fin du CP. Ces repères viennent d'extraits d'Éduscol et d'une progression publiée pour les maitres : [Outils pour la classe](https://outilspourlaclasse.fr/generateur-texte-dechiffrable). Le partage exact entre les étapes est le nôtre, et reste à relire par un enseignant.
+- Pas encore travaillés : « ail, eil, euil », « tion », « x » entendu, et les autres écritures rares. Le cahier le dit au parent.
+- Les mots, les phrases, les textes et les devinettes sont de nous. `outils/refaire-fr.js` découpe chaque mot une deuxième fois, par les règles de l'orthographe, et refuse un mot à lire qui emploie une lettre pas encore vue.
+- Dessins : ceux du site (jeu-lecture, jeu-moulin, jeu-orthographe, jeu-histoires, jeu-poste, jeu-grammaire) et huit de plus, réunis par `outils/images-fr.js`.
+- Limites : la voix est celle de l'appareil ; elle ne dit jamais un son tout seul, elle passe par un mot (« comme au début de moto »). Lire à voix haute, tracer à la main et parler ne se font pas à l'écran : l'essai « en vrai » de chaque ligne prend le relais.
+
 ## Casse-Noisette (jeu-spectacle), vérifié le 26 décembre 2026
 - L'histoire du ballet, la pantoufle, le prince, les fins qui changent : https://www.bostonballet.org/stories/the-nutcracker-synopsis/ ; https://www.mariinsky.ru/en/playbill/without/shelkun1 ; https://www.pbs.org/wnet/gperf/the-nutcracker-from-the-royal-ballet-synopsis/108 . Les noms Clara, Marie, Macha : https://fr-academic.com/dic.nsf/frwiki/296008
 - Création (18 décembre 1892, Mariinsky, avec « Iolanta », accueil partagé), célesta découvert à Paris en 1891, « gouttes d'une fontaine » : https://en.wikipedia.org/wiki/The_Nutcracker ; https://en.wikipedia.org/wiki/Celesta ; https://pad.philharmoniedeparis.fr/0796242-casse-noisette-de-piotr-ilitch-tchaikovski.aspx . Une source écrit le 17 décembre : le jeu dit seulement « décembre 1892 ».
