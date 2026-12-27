@@ -1024,3 +1024,16 @@ Les liens de l’un à l’autre ont leur source dans le fichier. Ici, les vies.
 | Un enfant a 20 dents de lait, un adulte peut en avoir 32 | lu dans des résultats de recherche le 27/12/2026 | [NHS, Milton Keynes](https://www.mkchildrenshealth.cnwl.nhs.uk/children/health-and-wellbeing-zone/teeth/) |
 | Les dinosaures remplaçaient leurs dents toute leur vie | lu dans des résultats de recherche le 27/12/2026 | [Smithsonian](https://www.smithsonianmag.com/science-nature/flesh-ripping-dinosaurs-replaced-their-teeth-multiple-times-year-180973661/) |
 | Les autres faits | déjà dans `univers/epoques.js`, avec leur source | |
+
+## Treize étapes de plus dans « Le temps » (T1)
+
+Lues dans des résultats de recherche le 27/12/2026, pas sur les pages entières ; le lien de chacune est dans `univers/epoques.js`. Ce qui se discute, et comment on le dit :
+
+- Premiers Australiens : 65 000 ans (Madjedbebe) contesté par certains ; on dit « 50 000 à 65 000 ans ».
+- Danseuse de Mohenjo-daro : datée entre 2700 et 2000 avant notre ère, 10,5 cm ; rien ne prouve qu'elle danse, et on le dit.
+- Terrain de balle : 1650 avant notre ère (Paso de la Amada), 1400 dans des textes plus anciens ; la balle en caoutchouc est dite « sans doute ».
+- Chant hourrite : le plus ancien presque entier, pas la plus ancienne notation.
+- Al-Qarawiyyin : Fatima al-Fihri n'est connue que par des textes bien plus tardifs ; on écrit « on raconte que ».
+- Genji : « vers l'an 1000 » (Metropolitan Museum), « on dit souvent » premier roman.
+- Moaï : les faire marcher est possible, pas prouvé ; on écrit « peut-être ».
+- Vote : premier pays qui se gouverne lui-même où les femmes votent aux élections du Parlement.
