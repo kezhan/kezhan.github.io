@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les deux côtés</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="La même histoire, vécue une fois avec l’un, puis une fois avec l’autre : on découvre ce que l’autre savait, croyait et sentait, et qu’on ne pouvait pas voir. Huit histoires de tous les jours, sans note.">
+<meta name="theme-color" content="#fff3e2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="deux/style.css?v=1">
+</head>
+<body>
+<header id="barre">
+  <a id="retour" class="rond" href="./" aria-label="Retour au pays des émotions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg><span>Émotions</span></a>
+  <button type="button" id="maison" class="rond" aria-label="Toutes les histoires" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button>
+  <div id="toi" aria-live="polite" hidden></div>
+  <span class="pousse"></span>
+  <button type="button" id="dis" class="rond" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4zM8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg></button>
+  <button type="button" id="son" class="rond" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h4l5-4v13l-5-4H4z" style="fill:currentColor"/><path class="ondes" d="M16 9q2 3 0 6M18.5 6.5q4 5.5 0 11"/><path class="croix" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+</header>
+<main>
+  <section id="liste">
+    <h1>Les deux côtés</h1>
+    <p class="intro">La même histoire, vécue deux fois.</p>
+    <div id="rangs"></div>
+  </section>
+  <section id="histoire" hidden>
+    <div id="cadre"><div id="scene"></div><div id="loupes"></div></div>
+    <div id="panneau"></div>
+  </section>
+</main>
+<script src="persos.js"></script>
+<script src="decors.js"></script>
+<script src="histoires.js"></script>
+<script src="deux/enfants.js?v=1"></script>
+<script src="deux/lieux.js?v=1"></script>
+<script src="deux/histoires.js?v=1"></script>
+<script src="deux/jeu.js?v=1"></script>
+</body>
+</html>

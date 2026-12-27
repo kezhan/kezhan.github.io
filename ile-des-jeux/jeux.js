@@ -149,7 +149,7 @@ window.ILE_DES_JEUX = {
     {dossier: 'jeu-chinois', titre: "Le pinceau du panda", quartier: 'lettres', lieu: 'chinois',
      texte: "Écrire en chinois : les huit gestes du pinceau, 60 caractères dans le bon ordre des traits, les tons et les premiers mots."},
     {dossier: 'jeu-emotions', titre: "Le pays des émotions", quartier: 'monde', lieu: 'emotions',
-     texte: "Reconnaître la joie, la colère ou la peur, composer des visages, mesurer une émotion et trouver ce qui aide à se calmer."},
+     texte: "Reconnaître la joie, la colère ou la peur, trouver ce qui aide à se calmer, puis vivre la même histoire des deux côtés."},
     {dossier: 'jeu-formes', titre: "L'atelier des formes", quartier: 'nombres', lieu: 'formes',
      texte: "Encastrer rond, carré et triangle, construire maison et fusée, puis relever 14 tangrams, des pavages, périmètres et aires."},
     {dossier: 'jeu-3d-safari', titre: "Le grand safari", quartier: 'monde', lieu: 'safari',
