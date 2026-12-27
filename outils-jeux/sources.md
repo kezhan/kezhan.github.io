@@ -851,3 +851,19 @@ Lu en résumé de recherche le 27/12/2026. L’écoulement (Joukowski, sans frot
 | Les frères Wright : une à deux cents petites ailes essayées à l’automne 1901 | confirmé | [NASA, 1901 wind tunnel tests](https://www.nasa.gov/aeronautics/aeronautics-stem/bga/1901-wind-tunnel-tests/) |
 | Navier-Stokes : prix d’un million de dollars (2000) ; preuve publiée par OpenAI en septembre 2026 pour l’équation avec force extérieure, pas encore vérifiée par des mathématiciens indépendants. À relire de temps en temps | confirmé à cette date | [Tufts Daily](https://www.tuftsdaily.com/article/2026/09/mathematicians-still-checking-the-navier-stokes-proof-that-openai-claims-to-have-solved), [Datacamp](https://www.datacamp.com/blog/openai-navier-stokes-math-problem) |
 | Densité de l’air au sol 1,225 kg/m³ (atmosphère standard) ; Newton, 1687 | connu, non relu | |
+
+## Le carnet de musique (jeu-carnet-musique), vérifié le 27 décembre 2026
+
+Lu par extraits de recherche : ces sites ne s'ouvrent pas d'ici. À faire relire par un professeur de musique.
+
+| Affirmation | Verdict | Source |
+|---|---|---|
+| Le la qui sert à accorder : 440 Hz | confirmé (en Europe, souvent de 440 à 444) | [ISO 16:1975](https://www.iso.org/fr/standard/3601.html) ; [A440](https://en.wikipedia.org/wiki/A440_(pitch_standard)) |
+| Violon sol ré la mi ; alto do sol ré la ; violoncelle pareil, une octave plus bas ; guitare mi la ré sol si mi ; ukulélé sol do mi la, avec un sol aigu | confirmé | [Accordage](https://franco.wiki/fr/Accordage.html) ; [Accorder un ukulélé, Thomann](https://www.thomann.fr/onlineexpert_page_ukuleles_accorder_un_ukulele_guide_rapide.html) ; [Stringed instrument tunings](https://www.wikipedia.org/wiki/Stringed_instrument_tunings) |
+| Un do écrit sonne si bémol à la clarinette et à la trompette ; le saxophone alto sonne une sixte majeure plus bas ; la guitare une octave plus bas ; la flûte à bec soprano une octave plus haut | confirmé | [List of transposing instruments](https://en.wikipedia.org/wiki/List_of_transposing_instruments) ; [Transposition, teoria](https://www.teoria.com/en/articles/transposing/01.php) |
+| Le geste du chef, main droite : 2 temps, bas, haut ; 3 temps, bas, droite, haut ; 4 temps, bas, gauche, droite, haut | confirmé | [Conducting, Aural Skills](https://uen.pressbooks.pub/auralskills/chapter/conducting/) ; [Basic beat patterns, Conduct it](https://mooc.conductit.eu/module-1-technique/1-5-basic-beat-patterns/) |
+| Reprendre l'endroit difficile, corriger l'erreur tout de suite, compte plus que le temps passé | confirmé chez 17 pianistes avancés ; pas chez l'enfant | Duke, Simmons et Cash, 2009 (Journal of Research in Music Education, 56/4), présenté par [Intelligent Music Practice, université du Texas](https://cml.music.utexas.edu/online-resources/intelligent-music-practice) |
+| « Cinq minutes par jour valent mieux qu'une longue séance » pour un enfant musicien | non démontré : le jeu ne le dit pas, c'est une habitude proposée | [Lack of spacing effects during piano learning](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5553926/) ; [Spacing et chansons](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8665960/) |
+
+- Les mots italiens du tempo n'ont pas les mêmes chiffres d'un livre à l'autre : le carnet dit « lent, comme un promeneur » plutôt que « adagio ». Ces images, les notes de départ de chaque instrument, les conseils et la règle de l'escargot (deux fois sans faute, puis 6 % plus vite ; difficile, 15 % plus lent) sont des choix à nous.
+- La hauteur d'un son est mesurée par la méthode YIN (de Cheveigné et Kawahara, 2002), déjà employée par `partitions/oreille.js`. Dessins et sons faits par le jeu.

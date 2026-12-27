@@ -22,7 +22,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (demandé le 26 décembre, prioritaire)
 - [A6](tickets/A6.md) La culture du karaté et des autres sports
 - [K17](tickets/K17.md) Grand schéma : le son et la musique, de « aigu et grave » jusqu’à la physique
-- [A3](tickets/A3.md) Le carnet du cours de musique
 - [A4](tickets/A4.md) Le labo des cristaux
 - [A5](tickets/A5.md) Des robots en briques au vrai code
 
@@ -104,5 +103,4 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## Nouveaux, à ranger
 - [Q2](tickets/Q2.md) Les nouveautés depuis le 25 décembre : voix et petits téléphones
-- [D9](tickets/D9.md) Trois jeux sans bâtiment sur l'île : karaté, danse, spectacle
 - [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout
