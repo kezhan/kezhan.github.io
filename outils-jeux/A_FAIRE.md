@@ -28,7 +28,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [P6](tickets/P6.md) Choisir le pays et la classe
 
 ## Les grands schémas : du plus simple au plus savant, une matière à la fois
-- [K8](tickets/K8.md) Les grands schémas : la page d’entrée
 - [K9](tickets/K9.md) Grand schéma : statistique et hasard
 - [K10](tickets/K10.md) Grand schéma : physique
 - [K11](tickets/K11.md) Grand schéma : chimie

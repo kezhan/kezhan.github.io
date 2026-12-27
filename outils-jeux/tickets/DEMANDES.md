@@ -8,13 +8,13 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Un autre compte travaille aussi : créer un système de tickets, comme dans les autres dépôts, pour que chaque session traite les siens sans gêner les autres (27 décembre) | Fait : [REGLES](REGLES.md), « Travailler à plusieurs », et `outils-jeux/tickets.js` |
 | Le jeu des ponts, sur un téléphone tenu debout : du vide partout et tout coincé en bas ; vérifier la mise en page de tous les jeux dans ce sens | Fait le 27/12 : les ponts, le corps humain et les planètes, après avoir regardé les 92 pages , puis les écrans suivants, et sept autres jeux agrandis : [D7](D7.md) |
 | Académia en 3D sur un ordinateur : les flèches dessinées à l'écran ne sont peut-être pas nécessaires, et ne marchent pas toujours ; à la souris, cela doit marcher | Fait le 27/12 : elles ne se montrent plus qu'au doigt ; un appui bref fait un pas. Contrôle : `node outils-jeux/souris3d.js` |
-| Une carte qui évolue en algèbre : groupe, puis groupe commutatif, puis anneau (on ajoute la multiplication), puis corps (on peut aussi diviser, sauf par zéro) ; prolonger la carte du groupe de cartes/evolutions.js, sans la doubler | Fait le 27/12 : [E5](E5.md), [K8](K8.md) |
+| Une carte qui évolue en algèbre : groupe, puis groupe commutatif, puis anneau (on ajoute la multiplication), puis corps (on peut aussi diviser, sauf par zéro) ; prolonger la carte du groupe de cartes/evolutions.js, sans la doubler | Fait le 27/12 : [E5](E5.md), [K8](FAIT.md) |
 | Quand le héros va vers le haut, la créature qui le suit reste de profil : la voir de dos, avec ses pattes qui marchent | Fait le 27/12 en 3D ([D5](D5.md)) |
 | Bâtiments encore plus grands, cartes (lieux où l'on marche) un peu plus grandes | Fait le 27/12 : le village, le Dojo (un jardin devant), Albion (une ville de port devant) ; puis Germania, le Duché, le Jardin et l'Observatoire : [D6](D6.md) |
 | Une collection de cartes d'objets (boulier, balance…) qui évoluent vers un but : boulier, puis calculatrice… | Fait pour quatre buts : s’éclairer, calculer, peser, mesurer le temps (19 objets à essayer). La suite est dans [E5](E5.md) |
 | Entrer tout de suite, poser les questions tout de suite, jamais « fais d'abord… » | Fait le 27/12 dans les maisons d'Académia |
 | Les animaux glissent en marchant | Fait le 27/12 en 3D, puis en 2D : une vraie marche de profil, de face et de dos, pour les compagnons et les Ombres |
-| Expliquer vite le groupe, l'anneau (on ajoute la multiplication) et d'où vient le mot « anneau » | Fait le 27/12 : [E5](E5.md), [K8](K8.md) |
+| Expliquer vite le groupe, l'anneau (on ajoute la multiplication) et d'où vient le mot « anneau » | Fait le 27/12 : [E5](E5.md), [K8](FAIT.md) |
 | Académia en volume, des parcours dans chaque bâtiment | Les six bâtiments sont faits ; le dehors reste : [D6](D6.md) |
 | Personnages et animations bien plus beaux, style pour enfants, modèles libres existants ; une 2D plus soignée | Commencé : [D5](D5.md) |
 | Dire dans les jeux quelle carte approche ou se gagne | Fait le 27/12 : tous les jeux donnent des cartes ([E4](E4.md)) |
@@ -25,10 +25,10 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Examens comme dans la vraie vie, avec un temps | À faire : [X5](X5.md) |
 | Le site devient une application Android et Apple | À faire : [X4](X4.md) |
 | Programmes officiels de plusieurs pays, chaque ligne avec ses jeux, le fil des années | CP et CE1 faits (P2). Suite : [P3](P3.md) à [P10](P10.md), [K7](K7.md) |
-| Grands schémas : algèbre, physique, chimie, vivant, littérature, philosophie, histoire, musique | Commencé : [K8](K8.md) à [K17](K17.md) |
+| Grands schémas : algèbre, physique, chimie, vivant, littérature, philosophie, histoire, musique | Commencé : [K8](FAIT.md) à [K17](K17.md) |
 | Œuvres importantes, littérature, musique, art | À faire : [H2](H2.md) à [H9](H9.md) |
 | D'autres instruments, la physique du son, l'oreille absolue, les voix | À faire : [M1](FAIT.md), [K17](K17.md) |
-| Culture du karaté et des autres sports ; cristaux ; robots en briques | À faire : [A6](FAIT.md), [A4](FAIT.md), [A5](A5.md) |
+| Culture du karaté et des autres sports ; cristaux ; robots en briques | Histoire du karaté, huit autres sports et cristaux faits le 27/12 : [A6](FAIT.md), [A4](FAIT.md). Reste : [A5](A5.md) |
 | Vidéos éducatives ; petits films à la manière de 3Blue1Brown | À faire : [X3](X3.md), [D1](D1.md) |
 | Le graphisme change avec le niveau | À faire : [K3](K3.md) |
 | Quel jeu acheter, les jouets que l'on a | À faire : [V2](V2.md), [V3](V3.md) |
