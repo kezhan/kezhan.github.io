@@ -337,3 +337,6 @@ body[data-age="4"] .f-bacs .zone > .mot, body[data-age="4"] .f-sac .zone > .mot 
 body[data-serie="9"] .f-sac .piece .badge { width: max(38px, 48%); height: max(38px, 42%); }
 @media (orientation: portrait) and (max-width: 480px) { .ptable table { font-size: 18px; } .ptable thead th { font-size: 15px; } }
 @media (orientation: landscape) and (max-height: 560px) { .ptable .im.grand { width: 46px; height: 46px; } }
+
+/* « En vrai, avec moi » (vrai.html), et le défi coché qui part au carnet des missions */
+#versVrai { font-size: max(17px, calc(var(--u) * 2)); display: inline-flex; align-items: center; justify-content: center; min-height: 48px; text-decoration: none; } .defi .montre { display: block; font-style: normal; font-weight: 800; color: #2c7a43; }

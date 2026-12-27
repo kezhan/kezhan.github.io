@@ -816,3 +816,11 @@ Marques françaises, dessinées ici, recoupées par recherche le 27/12/2026 ; le
 - Sas : https://mobiliteclub.fr/actualites/legislation/sas-velo-un-espace-dedie-aux-velos/ ; double chevron : https://www.guadeloupe.developpement-durable.gouv.fr/IMG/pdf/14-marqtrajeccyclistes.pdf
 - Ralentisseur (trois triangles sur la montée) : https://franco.wiki/fr/Marquage_d%27un_ralentisseur_en_France.html
 - Suisse (passages jaunes) et Royaume-Uni (zigzags) : https://en.wikipedia.org/wiki/Pedestrian_crossing ; https://en.wikipedia.org/wiki/Pedestrian_crossings_in_the_United_Kingdom
+
+## jeu-maison (« En vrai, avec moi »)
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Dents : 2 minutes, un peu de dentifrice, cracher sans rincer, un adulte vérifie | confirmé | [Recommandations, UFSBD](https://ufsbd.fr/wp-content/uploads/2025/03/UFSBD-fiche-patient-Recommandations.pdf) ; [Brosser les dents de vos enfants, UFSBD](https://www.ufsbd.fr/wp-content/uploads/2024/07/ufsbd-fiche-conseil-patient-Comment-brosser-les-dents-de-vos-enfants.pdf) ; [Vidal](https://www.vidal.fr/sante/enfants/suivi-medical/proteger-dents/hygiene-dentaire.html) | résumé de recherche |
+| Table : fourchette à gauche, couteau à droite, lame vers l’assiette ; verre en haut à droite (usage le plus courant) | confirmé (la place du verre varie selon les guides) | [Dresser la table, Zwilling](https://www.zwilling.com/fr/magazine/cook-and-create/four-course-menu.html) ; [Futura](https://www.futura-sciences.com/sciences/questions-reponses/histoire-fourchette-gauche-couteau-droite-k2m6-24363/) | résumé de recherche |
+| Ordre de la vaisselle, séchage du linge, arrosage selon la terre | conseils d’usage, sans source cherchée | — | — |

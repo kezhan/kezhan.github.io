@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>En vrai, avec moi : les tâches de la maison, pas à pas</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Une vraie tâche à la maison, guidée pas à pas : faire son lit, mettre la table, se brosser les dents deux minutes. On devine la durée, puis on la mesure.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="vrai.css">
+</head>
+<body>
+<header>
+  <a id="retour" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Retour</a>
+  <button type="button" id="dis" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4zM8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg></button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="croix" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button>
+</header>
+<main>
+  <section id="choix">
+    <h1>En vrai, avec moi</h1>
+    <p id="intro">Choisis une tâche, pose l’écran près de toi, et on y va !</p>
+    <div id="taches"></div>
+  </section>
+  <section id="jeu" hidden>
+    <div id="scene"></div>
+    <div class="panneau">
+      <div id="etat"><div id="points" aria-hidden="true"></div><b id="montre" hidden></b></div>
+      <div id="consigne"><div class="chef"></div><p id="dit" aria-live="polite"></p></div>
+      <div id="bas"></div>
+    </div>
+  </section>
+</main>
+<script src="dessins.js"></script>
+<script src="../joueurs/missions.js"></script>
+<script src="vrai.js"></script>
+</body>
+</html>

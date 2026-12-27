@@ -107,6 +107,7 @@
     var libre = M.libre(j.id), b = [];
     if (!achat || libre >= m.p) b.push(bouton(achat ? 'Je le veux !' : 'Je l’ai fait !', function () { if (!M.demander(j.id, i)) { montrer(m.d, m.n, 'Il y a déjà trop de choses à montrer. Va d’abord voir un grand.', [lien('Je suis un grand', 'bouton fort'), ferme]); return; } peindre(); montrer(0, achat ? 'C’est demandé !' : 'Bravo !', achat ? 'Un grand doit dire oui. Tes points partiront à ce moment-là.' : 'Montre-le à un grand : il te donnera ' + pts(m.p) + '.', [lien('Je suis un grand', 'bouton'), bouton('D’accord', fermer, 'fort')], 'fete'); dire(achat ? 'C’est demandé !' : 'Bravo ! Montre-le à un grand.'); }, 'fort'));
     if (achat) b.push(bouton(m.voeu ? 'Enlever de mes vœux' : 'Dans mes vœux', function () { M.viser(j.id, i); fermer(); if (!m.voeu) vue = 'voeux'; peindre(); window.scrollTo(0, 0); }, libre < m.p && !m.voeu ? 'fort' : ''));
+    if (!achat && (M.GUIDE || []).indexOf(i) >= 0) { var g = creer('a', 'Le faire avec moi', 'bouton'); g.href = '../jeu-maison/vrai.html?tache=' + i; b.push(g); }
     b.push(ferme); var t = (achat ? 'Prix : ' + pts(m.p) + '. ' + (libre < m.p ? 'Il t’en manque ' + (m.p - libre) + '. ' : 'Après, il t’en restera ' + (libre - m.p) + '. ') : 'Pour ' + pts(m.p) + '. ') + (m.c || ''); montrer(m.d, m.n, t.trim(), b); dire(m.n + '. ' + t);
   }
   function annoncer() {
