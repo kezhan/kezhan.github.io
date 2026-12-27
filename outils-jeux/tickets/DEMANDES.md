@@ -8,6 +8,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Une collection de cartes d'objets (boulier, balance…) qui évoluent vers un but : boulier, puis calculatrice… | À faire, juste après les lieux plus grands : [E5](E5.md) |
 | Entrer tout de suite, poser les questions tout de suite, jamais « fais d'abord… » | Fait le 27/12 dans les maisons d'Académia |
 | Les animaux glissent en marchant | Fait le 27/12 en 3D ; en 2D, ils sautillent encore : [D5](D5.md) |
+| Expliquer vite le groupe, l'anneau (on ajoute la multiplication) et d'où vient le mot « anneau » | Répondu le 27/12 ; à mettre dans le grand schéma : [K8](K8.md) |
 | Académia en volume, des parcours dans chaque bâtiment | Dojo et Albion faits ; quatre maisons et le dehors : [D6](D6.md) |
 | Personnages et animations bien plus beaux, style pour enfants, modèles libres existants ; une 2D plus soignée | Commencé : [D5](D5.md) |
 | Cartes très fines ; dire en fin de jeu quelle carte approche ; images par Gemini plus tard | Commencé : [E4](E4.md) |
