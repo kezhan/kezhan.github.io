@@ -1,7 +1,7 @@
 /* Mathématiques, CE1, France : chaque ligne des « Objectifs d'apprentissage » du programme de cycle 2, mot pour mot (même forme que fr-cp-maths.js).
  * Un identifiant déjà pris au CP désigne la même idée, un an plus loin. max : le plus grand nombre. suite : ce qui n'est pas encore là, dit à l'enfant et au parent. */
 (window.Programmes = window.Programmes || []).push({
-  id: 'fr-ce1-maths', pays: 'France', classe: 'CE1', matiere: 'Mathématiques', max: 1000, suite: 'La fin du CE1 arrive : les solides, les figures, se repérer et les données.',
+  id: 'fr-ce1-maths', pays: 'France', classe: 'CE1', matiere: 'Mathématiques', max: 1000, suite: 'La fin du CE1 arrive : se repérer, et les données.',
   source: { titre: 'Programme de mathématiques du cycle 2, annexe 4 du Bulletin officiel n° 41 du 31 octobre 2024',
     url: 'https://www.education.gouv.fr/sites/default/files/document/Annexe%204%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20du%20cycle%202-403821.pdf' },
   parties: [
@@ -82,6 +82,20 @@
       ['moments', 'Le matin et l’après-midi', 'Connaitre, utiliser et distinguer les heures du matin et celles de l’après-midi.', 'matinM', 'jeu-horloge', 'Regarde une montre à chiffres cet après-midi. Quel nombre lis-tu ? Enlève 12.'],
       ['uniteduree', 'Heures et minutes', 'Connaitre les unités de mesure de durée, heure et minute, et les symboles associés (h et min).', 'dureeUM', 'jeu-horloge', 'Ferme les yeux et rouvre-les quand tu crois qu’une minute est passée. Vérifie.'],
       ['durees', 'Combien de temps ?', 'Comparer et mesurer des durées écoulées entre deux instants affichés sur une horloge (pour des intervalles de temps situés dans une même journée, avec des heures données en heures entières, en heures et demi-heure ou en heures et quarts d’heure).', 'dureesM', 'jeu-horloge', 'Note l’heure au début et à la fin d’un jeu. Combien de temps as-tu joué ?']
+    ] },
+    { nom: 'Les solides', dessin: 'solides', extrait: true, lignes: [
+      ['solides', 'Trouve le solide', 'Reconnaitre les solides usuels suivants : cube, boule, cône, pyramide, cylindre, pavé.', 'solidesM', 'jeu-3d-cubes', 'Cherche dans un livre ou dans la rue : une pyramide, un cône et un cylindre.'],
+      ['nomsolides', 'Le nom du solide', 'Nommer un cube, une boule, un pavé, un cône ou une pyramide.', 'nomSolidesM', 'jeu-3d-cubes', 'Un grand cache un objet dans un sac. Touche-le, et dis le nom de sa forme.'],
+      ['face', 'Face, sommet, arête', 'Décrire un cube, un pavé ou une pyramide en utilisant les termes « face », « sommet » et « arête ».', 'decrireM', 'jeu-3d-cubes', 'Prends une boite. Passe le doigt sur toutes les arêtes. Combien en comptes-tu ?'],
+      ['faces', 'Les faces du cube et du pavé', 'Connaitre le nombre et la nature des faces d’un cube ou d’un pavé.', 'facesM', 'jeu-3d-cubes', 'Ouvre une boite de gâteaux et mets-la à plat. Quelles figures vois-tu ?'],
+      ['assembler', 'Construire un solide', 'Construire un cube, un pavé droit ou une pyramide.', 'batirM', 'jeu-3d-cubes', 'Avec des pailles et de la pâte à modeler, construis un cube, puis une pyramide.']
+    ] },
+    { nom: 'Les figures', dessin: 'figures', extrait: true, lignes: [
+      ['sommets', 'Les mots des figures', 'Utiliser le vocabulaire géométrique approprié.', 'motsGeoM', 'jeu-formes', 'Dessine une figure, et montre à un grand un côté, un sommet et un angle droit.'],
+      ['nomformes', 'Le nom de la figure', 'Reconnaitre, nommer et décrire un cercle, un carré, un rectangle, un triangle, un triangle rectangle en utilisant le vocabulaire approprié.', 'figuresM', 'jeu-formes', 'Cherche dans la maison un triangle rectangle. Où est son angle droit ?'],
+      ['proprietes', 'Côtés égaux, angles droits', 'Connaitre les propriétés des angles et des égalités de longueur pour les carrés et les rectangles.', 'proprietesM', 'jeu-formes', 'Plie une feuille pour poser un bord sur l’autre. Quels côtés ont la même longueur ?'],
+      ['verifregle', 'La règle et l’équerre', 'Utiliser la règle pour vérifier des alignements et l’équerre pour vérifier qu’un angle est droit.', 'outilsM', 'jeu-formes', 'Plie une feuille deux fois : tu as une équerre ! Vérifie les coins d’une table.'],
+      ['quadrillage', 'Trace la figure', 'Reproduire ou construire un carré, un rectangle, un triangle, un triangle rectangle et un cercle ou un assemblage de ces figures.', 'tracerM', 'jeu-formes', 'Sur un cahier à carreaux, dessine une fusée avec un rectangle, un triangle et un cercle.']
     ] }
   ]
 });

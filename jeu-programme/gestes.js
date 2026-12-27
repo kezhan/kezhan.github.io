@@ -8,6 +8,7 @@
  *   tri       boites [noms], items [{ t, b numéro de la boite }] : ranger des étiquettes une par une
  *   jetons    genre « sous » (centimes) ou « poids » (grammes, avec la balance), pieces, bon, max : faire une somme, ou peser
  *   aiguilles bon [heure, minutes], depart : tourner les aiguilles, quart d'heure par quart d'heure
+ *   tracer    l, h, modele [[point, point]…] : refaire une figure sur le quadrillage, trait par trait
  *   partage   n jetons, taille (de quoi un tour enlève), bon (nombre de tours), groupes (l'enfant fait des paquets) ou nb assiettes à servir */
 (function (monde) {
   'use strict';
@@ -113,5 +114,20 @@
     var tire = function (ev) { var r = $c.querySelector('svg').getBoundingClientRect(), a = Math.atan2(ev.clientX - r.left - r.width / 2, r.top + r.height / 2 - ev.clientY), v = Math.round(a / Math.PI * 2 + 4) % 4 * 15, d = v - t % 60; if (d > 30) d -= 60; if (d < -30) d += 60; if (d) va(d); };
     $c.addEventListener('pointerdown', function (ev) { if (!g.actif()) return; tenu = true; try { $c.setPointerCapture(ev.pointerId); } catch (e) { /* tant pis */ } tire(ev); }); $c.addEventListener('pointermove', function (ev) { if (tenu && g.actif()) tire(ev); }); ['pointerup', 'pointercancel'].forEach(function (e) { $c.addEventListener(e, function () { tenu = false; }); });
     g.verifier(function () { var bien = t === but; g.juger(bien, function () { t = but; m(); }); if (!bien) g.conseil('Ton horloge montre ' + g.X.heure(Math.floor(t / 60) || 12, t % 60) + '. ' + (t % 60 !== but % 60 ? { 0: 'La grande aiguille doit être sur 12.', 15: 'Pour « et quart », la grande aiguille va sur 3.', 30: 'Pour la demie, la grande aiguille va sur 6.', 45: 'Pour « moins le quart », la grande aiguille va sur 9.' }[but % 60] : 'La grande aiguille est bien placée. Regarde la petite, la rouge.')); });
+  };
+
+  // les traits découpés d'un point du quadrillage au suivant : deux façons de tracer la même figure donnent la même liste
+  G.morceaux = function (l, t) { var s = {}, pgcd = function (a, b) { return b ? pgcd(b, a % b) : a; }; t.forEach(function (x) { var a = [x[0] % l, Math.floor(x[0] / l)], b = [x[1] % l, Math.floor(x[1] / l)], n = pgcd(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])), i; for (i = 0; i < n; i++) s[[0, 1].map(function (j) { return a[0] + (b[0] - a[0]) / n * (i + j) + l * (a[1] + (b[1] - a[1]) / n * (i + j)); }).sort(function (u, v) { return u - v; }).join('-')] = 1; }); return Object.keys(s).sort(); };
+  G.quadrillage = function (l, h, t, pts, pris, coul) {
+    var P = 48, M = 24, xy = function (i) { return [M + i % l * P, M + Math.floor(i / l) * P]; }, s = '', i; for (i = 0; i < l; i++) s += '<path d="M' + (M + i * P) + ' ' + M + 'v' + (h - 1) * P + '" stroke="#cfdcec" stroke-width="1.5"/>'; for (i = 0; i < h; i++) s += '<path d="M' + M + ' ' + (M + i * P) + 'h' + (l - 1) * P + '" stroke="#cfdcec" stroke-width="1.5"/>';
+    t.forEach(function (x) { var a = xy(x[0]), b = xy(x[1]); s += '<path class="trait" d="M' + a.join(' ') + 'L' + b.join(' ') + '" stroke="' + coul + '" stroke-width="6"/>'; });
+    for (i = 0; i < l * h; i++) { var p = xy(i); s += pts ? '<g class="cible pt' + (pris === i ? ' mis' : '') + '" data-k="' + i + '" role="button" tabindex="0" aria-label="point ligne ' + (Math.floor(i / l) + 1) + ' colonne ' + (i % l + 1) + '"><rect class="fond" x="' + (p[0] - 23) + '" y="' + (p[1] - 23) + '" width="46" height="46" rx="23"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (pris === i ? 10 : 4) + '"/></g>' : '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#8aa0bf"/>'; }
+    return monde.Exos.svg(M * 2 + (l - 1) * P, M * 2 + (h - 1) * P, s);
+  };
+  G.tracer = function (z, vue, q, g) {
+    var t = [], pris = -1, m = function () { z.innerHTML = G.quadrillage(q.l, q.h, t, true, pris, '#e2543b') + '<button type="button" class="reprendre" data-k="x"' + (t.length || pris >= 0 ? '' : ' disabled') + '>Effacer le dernier trait</button>'; var b = document.getElementById('ok'); if (b) b.disabled = !t.length; };
+    vue.hidden = false; vue.innerHTML = G.quadrillage(q.l, q.h, q.modele, false, -1, '#2b3358');
+    g.verifier(function () { var a = G.morceaux(q.l, t), b = G.morceaux(q.l, q.modele), bien = a.join() === b.join(); g.juger(bien, function () { t = q.modele.slice(); pris = -1; m(); }); if (!bien) g.conseil(b.some(function (x) { return a.indexOf(x) < 0; }) ? 'Il manque un trait. Compare avec le modèle, carreau par carreau.' : 'Il y a un trait de trop. Compare avec le modèle.'); }); m();
+    g.toucher(z, function (k) { if (k === 'x') { if (pris >= 0) pris = -1; else t.pop(); } else if (pris < 0) pris = +k; else { if (pris !== +k) t.push([pris, +k]); pris = -1; } g.tic(); m(); });
   };
 })(typeof window === 'undefined' ? global : window);

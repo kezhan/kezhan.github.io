@@ -165,6 +165,7 @@
         var d = '', i, p, suite = q.trace ? s : q.ferme && s.length ? [q.ferme[0]].concat(s, [q.ferme[1]]) : []; for (i = 0; i < q.l; i++) d += '<path d="M' + (M + i * PAS) + ' ' + M + 'V' + (M + (q.h - 1) * PAS) + '" stroke="#cfdcec" stroke-width="1.5"/>'; for (i = 0; i < q.h; i++) d += '<path d="M' + M + ' ' + (M + i * PAS) + 'H' + (M + (q.l - 1) * PAS) + '" stroke="#cfdcec" stroke-width="1.5"/>';
         if (q.n === 2 && q.ferme && s.length === 2) { var A = xy(q.ferme[0]), croise = function (o) { return Math.hypot(A[0] - xy(o[0])[0], A[1] - xy(o[0])[1]); }; suite = [q.ferme[0]].concat(croise(s) <= croise([s[1], s[0]]) ? s : [s[1], s[0]], [q.ferme[1]]); }
         q.traits.forEach(function (t) { d += li(t[0], t[1], '#2b3358', 6); }); if (q.trace && s.length === 2) { var a = xy(s[0]), b = xy(s[1]), e = Math.hypot(b[0] - a[0], b[1] - a[1]), x = (b[0] - a[0]) / e * 18, y = (b[1] - a[1]) / e * 18; d += '<line x1="' + (a[0] - x) + '" y1="' + (a[1] - y) + '" x2="' + (b[0] + x) + '" y2="' + (b[1] + y) + '" stroke="#e2543b" stroke-width="5"/>'; } else for (i = 1; i < suite.length; i++) d += li(suite[i - 1], suite[i], '#e2543b');
+        if (q.cercle && s.length === 2) { var o = xy(s[0]), R = Math.hypot(xy(s[1])[0] - o[0], xy(s[1])[1] - o[1]); d += '<circle cx="' + o[0] + '" cy="' + o[1] + '" r="' + R + '" fill="rgba(226,84,59,.1)" stroke="#e2543b" stroke-width="5"/>'; }
         for (i = 0; i < q.l * q.h; i++) { p = xy(i); var cr = q.croix && q.croix.indexOf(i) >= 0; d += '<g class="cible pt' + (s.indexOf(i) >= 0 ? ' mis' : '') + '" data-k="' + i + '" role="button" tabindex="0" aria-label="point ligne ' + (Math.floor(i / q.l) + 1) + ' colonne ' + (i % q.l + 1) + '"><rect class="fond" x="' + (p[0] - 23) + '" y="' + (p[1] - 23) + '" width="46" height="46" rx="23"/><circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (s.indexOf(i) >= 0 ? 9 : 4) + '"/>' + (cr ? '<path d="M' + (p[0] - 9) + ' ' + (p[1] - 9) + 'l18 18m0-18l-18 18" stroke="#2f8fd0" stroke-width="4"/>' : '') + '</g>'; }
         z.innerHTML = X.svg(M * 2 + (q.l - 1) * PAS, M * 2 + (q.h - 1) * PAS, d); $('#ok').disabled = s.length < q.n;
       };
@@ -184,7 +185,7 @@
     },
     multi: function (z) {
       var s = []; z.innerHTML = '<div class="modele">' + q.modele + '</div><div class="faces">' + q.options.map(function (o, i) { return carte(o, i); }).join('') + '</div>'; var total = Object.keys(q.bon).reduce(function (a, g) { return a + q.bon[g]; }, 0), m = function () { $$('.faces button', z).forEach(function (b, i) { b.classList.toggle('mis', s.indexOf(i) >= 0); b.setAttribute('aria-pressed', s.indexOf(i) >= 0); }); $('#ok').textContent = 'Vérifier (' + s.length + ')'; $('#ok').disabled = !s.length; };
-      verifier(function () { var c = {}; s.forEach(function (i) { var g = q.options[i].g; c[g] = (c[g] || 0) + 1; }); var ok = s.length === total && Object.keys(q.bon).every(function (g) { return c[g] === q.bon[g]; }); juger(ok, function () { var r = {}; s = []; q.options.forEach(function (o, i) { r[o.g] = r[o.g] || 0; if (q.bon[o.g] && r[o.g] < q.bon[o.g]) { r[o.g]++; s.push(i); } }); m(); }); if (!ok && essais === 1) aide(s.length !== total ? 'Tu as pris ' + s.length + ' face' + (s.length > 1 ? 's' : '') + '. Il en faut ' + total + '.' : 'Six faces, c’est bien. Mais elles ne se ferment pas : regarde leur forme.'); });
+      verifier(function () { var c = {}; s.forEach(function (i) { var g = q.options[i].g; c[g] = (c[g] || 0) + 1; }); var ok = s.length === total && Object.keys(q.bon).every(function (g) { return c[g] === q.bon[g]; }); juger(ok, function () { var r = {}; s = []; q.options.forEach(function (o, i) { r[o.g] = r[o.g] || 0; if (q.bon[o.g] && r[o.g] < q.bon[o.g]) { r[o.g]++; s.push(i); } }); m(); }); if (!ok && essais === 1) aide(s.length !== total ? 'Tu as pris ' + s.length + ' face' + (s.length > 1 ? 's' : '') + '. Il en faut ' + total + '.' : 'Le nombre de faces est bon. Mais elles ne se ferment pas : regarde leur forme.'); });
       m(); toucher($('.faces', z), function (i) { i = +i; var j = s.indexOf(i); if (j < 0) s.push(i); else s.splice(j, 1); SON.tic(); m(); });
     },
     cubes: function (z) {
@@ -195,7 +196,7 @@
   };
 
   // les gestes du CE1 (gestes.js) : partager, poser une opération, peser, tourner les aiguilles…
-  Object.keys(window.Gestes || {}).forEach(function (n) {
+  Object.keys(window.Gestes || {}).filter(function (n) { return n !== 'morceaux' && n !== 'quadrillage'; }).forEach(function (n) {
     T[n] = function (z, vue) { window.Gestes[n](z, vue, q, { X: X, juger: juger, verifier: verifier, toucher: toucher, clavier: clavier, tic: SON.tic, actif: function () { return pret && !$('#scene').classList.contains('finie'); }, conseil: function (t) { if (essais === 1) aide(t); } }); };
   });
 
