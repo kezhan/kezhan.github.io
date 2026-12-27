@@ -46,7 +46,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## Sciences
 - [S1](tickets/S1.md) Physique : la suite
 - [S2](tickets/S2.md) Sciences de la vie (SVT)
-- [S3](tickets/S3.md) Sciences de la Terre et climat
 - [H8](tickets/H8.md) Les grandes découvertes
 
 ## Culture, au-delà du programme
