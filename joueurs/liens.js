@@ -40,7 +40,7 @@
       'jeu-tables': [0, 'Comprendre les tables, puis les retenir.', ['fois', 'doubles', 'pb3'], [['m2', 'Comprendre et savoir que la multiplication est commutative.']], 'fois'],
       'jeu-train': [0, 'Ranger les nombres, compléter à dix, faire des groupes égaux.', ['suite', 'ranger', 'complement', 'fois'], [], 'wagon'],
       'jeu-foire': [0, 'Moyenne, médiane, échantillon, hasard, test : parier, puis voir. Au-delà du programme.', [], [], 'hasard'],
-      'jeu-enquetes': [0, 'Raisonner : et, ou, non, si… alors, contre-exemple, preuve, mauvais arguments. Culture, au-delà du programme.', [], [], 'contre-exemple'],
+      'jeu-enquetes': [0, 'Raisonner, prouver, reconnaître un mauvais argument. Culture, au-delà du programme.', [], [], 'contre-exemple'],
       'jeu-algebre': [0, 'Trouver un nombre inconnu : la case vide, la balance, puis la lettre x.', [], [], 'équation'],
       'jeu-fractions': [0, 'Partager en parts égales, nommer et comparer les fractions.', ['moitie'], [['m2', 'Connaitre et utiliser les mots « dénominateur » et « numérateur ».'], ['m3', 'Additionner et soustraire des fractions']], 'quart'],
       'jeu-hasard': [0, 'Trier, compter, lire un diagramme, comparer des chances.', ['enquete', 'tableau'], [], 'hasard'],

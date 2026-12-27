@@ -79,7 +79,7 @@
 - `jeu-echecs` (Formes et espace) Prévoir ses coups et se repérer sur un quadrillage.
 - `jeu-algebre` (Nombres et calcul) Trouver un nombre inconnu : la case vide, la balance, puis la lettre x.
 - `jeu-foire` (Nombres et calcul) Moyenne, médiane, échantillon, hasard, test : parier, puis voir. Au-delà du programme.
-- `jeu-enquetes` (Nombres et calcul) Raisonner : et, ou, non, si… alors, contre-exemple, preuve, mauvais arguments. Culture, au-delà du programme.
+- `jeu-enquetes` (Nombres et calcul) Raisonner, prouver, reconnaître un mauvais argument. Culture, au-delà du programme.
 
 ## Langues
 
