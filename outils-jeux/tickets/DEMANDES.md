@@ -7,7 +7,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Une carte qui évolue en algèbre : groupe, puis groupe commutatif, puis anneau (on ajoute la multiplication), puis corps (on peut aussi diviser, sauf par zéro) ; prolonger la carte du groupe de cartes/evolutions.js, sans la doubler | À faire après [E5](E5.md), avec [K8](K8.md) |
 | Quand le héros va vers le haut, la créature qui le suit reste de profil : la voir de dos, avec ses pattes qui marchent | Fait le 27/12 en 3D ([D5](D5.md)) |
 | Bâtiments encore plus grands, cartes (lieux où l'on marche) un peu plus grandes | Fait le 27/12 : le village, le Dojo (un jardin devant), Albion (une ville de port devant) ; restent les quatre autres maisons : [D6](D6.md) |
-| Une collection de cartes d'objets (boulier, balance…) qui évoluent vers un but : boulier, puis calculatrice… | À faire, juste après les lieux plus grands : [E5](E5.md) |
+| Une collection de cartes d'objets (boulier, balance…) qui évoluent vers un but : boulier, puis calculatrice… | En cours : [E5](E5.md). La lignée « Calculer » est en ligne (cinq objets à essayer) ; « Peser » et « Mesurer le temps » suivent |
 | Entrer tout de suite, poser les questions tout de suite, jamais « fais d'abord… » | Fait le 27/12 dans les maisons d'Académia |
 | Les animaux glissent en marchant | Fait le 27/12 en 3D ; en 2D, ils sautillent encore : [D5](D5.md) |
 | Expliquer vite le groupe, l'anneau (on ajoute la multiplication) et d'où vient le mot « anneau » | Répondu le 27/12 ; à mettre dans le grand schéma : [K8](K8.md) |

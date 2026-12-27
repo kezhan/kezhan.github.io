@@ -82,8 +82,9 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4
 /* l'album : un classeur, une page de cartes à la fois */
 .outils { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .outils .sortes { display: flex; gap: 6px; flex: 1; }
-.outils .sortes button, .tourne button { min-height: 46px; padding: 0 16px; border: 3px solid transparent; border-radius: 16px; background: #fff; font-size: 18px; font-weight: 800; }
-.outils .sortes button[aria-pressed="true"] { background: var(--or); border-color: var(--encre); }
+.outils .sortes > :is(button, a), .tourne button { min-height: 46px; padding: 0 16px; border: 3px solid transparent; border-radius: 16px; background: #fff; font-size: 18px; font-weight: 800; }
+.outils .sortes > :is(button, a)[aria-pressed="true"] { background: var(--or); border-color: var(--encre); }
+.outils .sortes a { display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; color: inherit; }
 .tourne { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 800; }
 .outils .imprime { display: flex; align-items: center; justify-content: center; min-width: 46px; min-height: 46px; border-radius: 16px; background: #fff; font-size: 20px; text-decoration: none; }
 .tourne button { min-width: 52px; font-size: 24px; }
@@ -168,7 +169,7 @@ body[data-age="4"] .choix button.image { width: min(28vw, 44vh); }
   .apres { flex-direction: column; gap: 8px; }
   .outils { flex-wrap: wrap; gap: 8px; }
   .outils .sortes { flex-basis: 100%; }
-  .outils .sortes button { flex: 1; padding: 0 8px; font-size: 16px; }
+  .outils .sortes > :is(button, a) { flex: 1; padding: 0 8px; font-size: 16px; }
   .outils .tourne { margin-left: auto; }
   .outils:has(.ouvrir:not([hidden])) .compte { display: none; }
 }
@@ -259,7 +260,7 @@ body.imprimer main { display: block; }
 }
 
 @media (max-height: 460px) and (max-width: 760px) and (orientation: landscape) { .barre h1 { display: none; } .fiche { flex-direction: row; }
-  .outils { flex-wrap: nowrap; } .outils .sortes { flex-basis: 0; } .outils .sortes button { font-size: 15px; line-height: 1.05; }
+  .outils { flex-wrap: nowrap; } .outils .sortes { flex-basis: 0; } .outils .sortes > :is(button, a) { font-size: 15px; line-height: 1.05; }
   .main { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; } .main button { min-height: 56px; padding: 4px 6px; font-size: 15px; } .main button small { font-size: 13px; }
   .jeu:has(.tapis) { gap: 10px; } .bandeau { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
