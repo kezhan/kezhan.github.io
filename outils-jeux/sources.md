@@ -1079,3 +1079,18 @@ Ticket K17, 27 décembre 2026. Les pages n’ont pas pu être ouvertes depuis l�
 - Le mouvement de la règle est ralenti quarante fois, celui de la corde soixante fois : l’œil ne suivrait pas.
 - Les adresses qui s’arrêtent au nom du site : l’adresse exacte n’a pas été gardée.
 - Dessins faits pour le jeu.
+
+## La balance mystère (`jeu-algebre`) et la notion « L’algèbre » (`jeu-notions/algebre.js`)
+Ticket N1, 27 décembre 2026. Les pages n’ont pas pu être ouvertes depuis l’environnement de travail : tout a été lu par extraits de recherche.
+
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| Robert Recorde invente le signe = en 1557 : deux traits de même longueur, parce que rien n’est plus pareil | confirmé | [The Whetstone of Witte, Wikipedia](https://en.wikipedia.org/wiki/The_Whetstone_of_Witte) ; [MacTutor](https://mathshistory.st-andrews.ac.uk/Strick/recorde.pdf) | extrait |
+| Il y a plus de 3 500 ans, le scribe Ahmès cherche un nombre caché, « le tas » (aha) | confirmé : papyrus Rhind, problèmes 24 et suivants, copie vers 1650 avant notre ère ; Ahmès recopiait un texte plus ancien | [OpenLearn](https://www.open.edu/openlearn/science-maths-technology/mathematics-statistics/egyptian-mathematics/content-section-1.1.1) ; [Cut the Knot](https://www.cut-the-knot.org/Outline/WordProblems/FromRhindPapyrus24.shtml) | extrait |
+| Vers 820, à Bagdad, le livre d’al-Khwarizmi ; al-jabr, la réparation, a donné « algèbre » ; al-muqabala, la mise en balance | confirmé ; une source dit 825, le jeu dit « vers » | [MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Al-Khwarizmi/) ; [Al-Jabr, Wikipedia](https://www.wikipedia.org/wiki/Al-Jabr) | extrait |
+| Il dessinait des carrés et des rectangles pour montrer ses calculs | confirmé | [Harvard, compléter le carré](https://people.math.harvard.edu/archive/21a_fall_05/exhibits/completion/index.html) ; [MAA](https://old.maa.org/node/116292) | extrait |
+| Descartes, 1637 : x, y, z pour l’inconnu ; a, b, c pour le connu | confirmé | [MacTutor, les variables](https://mathshistory.st-andrews.ac.uk/Miller/mathsym/variables/) ; [La Géométrie, Wikipedia](https://en.wikipedia.org/wiki/La_G%C3%A9om%C3%A9trie) | extrait |
+| En Chine, il y a environ deux mille ans : baguettes rouges pour les positifs, noires pour les négatifs ; les Neuf chapitres résolvent plusieurs équations à la fois | confirmé (chapitre 8, fangcheng) ; les dates varient d’environ deux siècles | [Les Neuf Chapitres, Wikipedia](https://en.wikipedia.org/wiki/The_Nine_Chapters_on_the_Mathematical_Art) ; [Counting rods](https://en.wikipedia.org/wiki/Counting_rods) | extrait |
+| Euler écrit f(x) en 1734 | confirmé ; Clairaut l’écrit à peu près en même temps, le jeu dit seulement « déjà » | [MacTutor, les fonctions](https://mathshistory.st-andrews.ac.uk/Miller/mathsym/functions) | extrait |
+| Programme : égalités à trous et nombre inconnu au cycle 3, lettre et équations au cycle 4 | lu dans un tableau d’académie, pas dans le texte officiel : le jeu ne nomme aucune classe, et la notion commence au collège, sans ligne officielle | [Académie de Bordeaux, 2025](https://ent2d.ac-bordeaux.fr/disciplines/mathematiques/wp-content/uploads/sites/3/2025/06/Algèbre-Cycle-3-2025-Tableau-synoptique.pdf) ; [Académie de Lyon](https://mathematiques42.enseigne.ac-lyon.fr/spip/IMG/pdf/calculs_et_problemes_algebriques_cm.pdf) | extrait |
+| Systèmes de deux équations rangés au lycée | **non vérifié** : le texte de seconde n’a pas été trouvé | | |

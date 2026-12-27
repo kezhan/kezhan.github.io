@@ -12,6 +12,7 @@
  "jeu-3d-safari": {"4":{"touchers":13,"reussites":27},"7":{"touchers":26,"reussites":8}},
  "jeu-3d-volcan": {"4":{"touchers":12,"reussites":23},"7":{"touchers":19,"reussites":8}},
  "jeu-aeroport": {"4":{"touchers":27,"reussites":9},"7":{"touchers":37,"reussites":5}},
+ "jeu-algebre": {"4":{"touchers":7,"reussites":27},"7":{"touchers":14,"reussites":8}},
  "jeu-allemand": {"4":{"touchers":21,"reussites":24},"7":{"touchers":40,"reussites":8}},
  "jeu-anglais": {"4":{"touchers":23,"reussites":10},"7":{"touchers":40,"reussites":8}},
  "jeu-artistes": {"4":{"touchers":7,"reussites":9},"7":{"touchers":16,"reussites":8}},
