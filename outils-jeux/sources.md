@@ -1437,6 +1437,71 @@ Ticket A5, 27 décembre 2026. Aucune page n’a été ouverte : tout a été lu 
 - « Qui a inspiré qui ? » : sept fils sont établis, cinq sont seulement probables. Pour ceux-là, le jeu dit « peut-être » ou « des savants pensent », et le fil est en pointillés.
 - Respect : la mosquée du Taj Mahal, les masques du nô, le wayang et l’Alhambra sont montrés pour leur art ; aucun geste ne joue une prière ni un rite.
 
+### Les vraies images du musée (`jeu-musee/vraies/`)
+Toutes viennent de Wikimedia Commons ; licence et auteur ont été lus sur la page de chaque fichier le 27 décembre 2026. Elles sont réduites, converties en webp, et la vignette est recadrée ; rien d'autre n'est changé. L'auteur, la licence et le lien sont affichés sous chaque image, et les images sous CC BY-SA restent sous cette licence. Les films de Satyajit Ray et de Michel Ocelot, les tableaux de Frida Kahlo et les dessins du *Petit Prince* sont encore protégés, en tout ou en partie : on montre une photo libre de l'auteur, ou notre dessin pour Kirikou.
+
+| Œuvre | Fichier | Auteur | Licence |
+|---|---|---|---|
+| `chauvet` | Panneau des chevaux-detail© Patrick Aventurier - Grotte Chauvet 2 Ardèche.jpg | Communication Grotte Chauvet 2 | CC BY-SA 4.0 |
+| `gizeh` | Great Pyramid of Giza - Pyramid of Khufu.jpg | Douwe C. van der Zee | CC BY-SA 4.0 |
+| `stonehenge` | Stonehenge2007 07 30.jpg | Garethwiscombe | CC BY 2.0 |
+| `gilgamesh` | British Museum Flood Tablet.jpg | BabelStone | CC0 |
+| `nefertiti` | Nofretete Neues Museum.jpg | Philip Pikart | CC BY-SA 3.0 |
+| `olmeque` | San Lorenzo Monument 3.jpg | Maribel Ponce Ixba | CC BY 2.0 |
+| `odyssee` | Odysseus Sirens BM E440 n2.jpg | Le Peintre des sirènes, vers 480 avant J.-C. | domaine public |
+| `discobole` | Discobolus in National Roman Museum Palazzo Massimo alle Terme.JPG | Livioandronico2013 | CC BY-SA 4.0 |
+| `epidaure` | The great theater of Epidaurus, designed by Polykleitos the Younger in the 4th century BC, Sanctuary of Asklepeios at Epidaurus, Greece (14015010416).jpg | Carole Raddato | CC BY-SA 2.0 |
+| `armee` | Terracotta Army, View of Pit 1.jpg | Jmhullot | CC BY 3.0 |
+| `samothrace` | Nike of Samothrake Louvre Ma2369 n4.jpg | Marie-Lan Nguyen | domaine public |
+| `petra` | Al Khazneh Petra edit 2.jpg | Graham Racher, MrPanyGoff | CC BY-SA 2.0 |
+| `pontdugard` | Pont du Gard BLS.jpg | Benh Lieu Song | CC BY-SA 3.0 |
+| `panchatantra` | Kalila wa Dimna BNF Arabe 3465, folio 34r.jpg | Un peintre arabe du XIIIe siècle | domaine public |
+| `nuits` | Ferdinand Keller - Scheherazade und Sultan Schariar (1880).jpg | Ferdinand Keller | domaine public |
+| `wayang` | Pertunjukan Wayang Kulit.jpg | FaizAttariqi | CC BY-SA 4.0 |
+| `genji` | Genji emaki azumaya.jpg | Des peintres de la cour de Kyoto | domaine public |
+| `qingming` | Along the River During the Qingming Festival (detail of original).jpg | Zhang Zeduan | domaine public |
+| `zimbabwe` | Great Zimbabwe Closeup.jpg | Samwise Gamgee | CC BY-SA 3.0 |
+| `soundjata` | Griot de Niantanso-1872.jpg | Eugène Mage | domaine public |
+| `ife` | Tête Ife-Musée ethnologique de Berlin.jpg | Ji-Elle | CC BY-SA 3.0 |
+| `alhambra` | Pavillon Cour des Lions Alhambra Granada Spain.jpg | Jebulon | CC0 |
+| `no` | Noh Performance (235951661).jpeg | Yoshiyuki Ito | CC BY-SA 3.0 |
+| `arnolfini` | Van Eyck - Arnolfini Portrait.jpg | Jan van Eyck | domaine public |
+| `machu` | Machu Picchu, Peru.jpg | Pedro Szekely | CC BY-SA 2.0 |
+| `david` | Michelangelo's David 2015.jpg | Livioandronico2013 | CC BY-SA 4.0 |
+| `joconde` | Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg | Léonard de Vinci | domaine public |
+| `athenes` | "The School of Athens" by Raffaello Sanzio da Urbino.jpg | Raphaël | domaine public |
+| `occident` | Xiyou.PNG | Auteur inconnu | domaine public |
+| `romeo` | Romeo and juliet brown.jpg | Ford Madox Brown | domaine public |
+| `quichotte` | Don Quixote 6.jpg | Gustave Doré | domaine public |
+| `taj` | Taj Mahal (Edited).jpeg | Yann Forget, Jim Carter | CC BY-SA 4.0 |
+| `menines` | Las Meninas, by Diego Velázquez, from Prado in Google Earth.jpg | Diego Vélasquez | domaine public |
+| `perle` | 1665 Girl with a Pearl Earring.jpg | Johannes Vermeer | domaine public |
+| `lafontaine` | Granville 1803-47.jpg | J. J. Grandville | domaine public |
+| `bourgeois` | Le Bourgeois gentilhomme Leman.jpg | Jacques-Edmond Leman | domaine public |
+| `sakura` | Cherry-Blossom-Utagawa-Hiroshige-36-Views-of-Mount Fuji-Series-7.png | Hiroshige | domaine public |
+| `prelude` | Bach-wtc1-title-ms.jpg | Jean-Sébastien Bach, en 1722 | domaine public |
+| `petitenuit` | Wolfgang-amadeus-mozart 1.jpg | Barbara Krafft, en 1819 | domaine public |
+| `cinquieme` | Beethoven.jpg | Joseph Karl Stieler, en 1820 | domaine public |
+| `vague` | Tsunami by hokusai 19th century.jpg | Hokusai | domaine public |
+| `flamenco` | 2020 02 17 Flamenco Dancers Musicans Sevilla.jpg | Nxr-at | CC BY-SA 4.0 |
+| `alice` | Alice par John Tenniel 25.png | John Tenniel | domaine public |
+| `cygnes` | Wiener Staatsoper Schwanensee Szene Akt4.jpg | Peter Gerstbach | CC BY-SA 3.0 |
+| `cheval` | The Horse in Motion high res.jpg | Eadweard Muybridge | domaine public |
+| `seurat` | A Sunday on La Grande Jatte, Georges Seurat, 1884.jpg | Georges Seurat | domaine public |
+| `eiffel` | Tour Eiffel Wikimedia Commons.jpg | Benh Lieu Song | CC BY-SA 3.0 |
+| `nuit` | Van Gogh - Starry Night - Google Art Project.jpg | Vincent van Gogh | domaine public |
+| `fuller` | Loie Fuller.jpg | Frederick Glasier, en 1902 | domaine public |
+| `train` | Arrivée d’un train à La Ciotat 1897.png | Louis Lumière | domaine public |
+| `tango` | Argentinsk tango i Buenos Aires.jpg | Rodrigol | CC BY-SA 2.5 |
+| `lune` | Melies color Voyage dans la lune.jpg | Georges Méliès | domaine public |
+| `rhapsody` | George Gershwin 1937.jpg | Carl Van Vechten, en 1937 | domaine public |
+| `ahmed` | Lotte Reiniger Prinz Achmed 002.jpg | Lotte Reiniger, Primrose Productions | CC BY-SA 4.0 |
+| `kahlo` | Frida Kahlo, by Guillermo Kahlo.jpg | Guillermo Kahlo, en 1932 | domaine public |
+| `petitprince` | Antoine de Saint-Exupéry.jpg | Photographe inconnu | domaine public |
+| `ndebele` | Ndebele-women-loopspruit.jpg | Humansdorpie | CC BY-SA 3.0 |
+| `pather` | Satyajit Ray in New York.jpg | Dinu Alam | CC BY-SA 4.0 |
+| `sydney` | Sydney Opera House Sails.jpg | Roybb95 | CC BY-SA 3.0 |
+
 ## « Ailleurs dans le monde » (A6, `jeu-karate/sports.js`)
 
 | Ce qui est dit | État | Source |
