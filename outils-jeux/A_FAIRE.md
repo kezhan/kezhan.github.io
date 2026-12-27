@@ -1,13 +1,13 @@
 # À faire
 
 Le sommaire seulement : une ligne par ticket, dans l’ordre. Prendre le premier, ouvrir son fichier (`tickets/K5.md`) et lui seul. Fini : vérifier, publier, ajouter une ligne à la fin de `tickets/FAIT.md`, effacer le fichier et sa ligne ici.
-Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. Une demande de l’auteur passe devant. Règles : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
+Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. Une demande de l’auteur passe devant : l’écrire d’abord dans `tickets/DEMANDES.md`, puis la traiter. Règles : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
 ## D’urgence (demandé le 26 décembre)
 - [R1](tickets/R1.md) Ranger tous les jeux : une seule carte, sans mélange
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
 - [T1](tickets/T1.md) Le temps : d'autres étapes du monde entier, et ce que l'enfant sait déjà faire
-- [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (le Dojo et Albion sont faits ; les quatre autres maisons et le dehors restent)
+- [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (**d’abord : tout agrandir** ; le Dojo et Albion sont faits ; les quatre autres maisons et le dehors restent)
 
 ## Les activités de la vraie vie
 - [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (demandé le 26 décembre, prioritaire)
@@ -78,6 +78,8 @@ Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. U
 
 ## Le site
 - [K3](tickets/K3.md) Le graphisme suit le niveau, dans tous les jeux
+- [X5](tickets/X5.md) L’examen, comme dans la vraie vie, avec ou sans temps
+- [X4](tickets/X4.md) Une vraie application, Android et Apple
 - [X3](tickets/X3.md) Vidéos de Khan Academy
 - [C1](tickets/C1.md) Safari : série difficile
 - [C2](tickets/C2.md) Abeilles : série difficile
