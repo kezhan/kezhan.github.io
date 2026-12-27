@@ -37,7 +37,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [K2](tickets/K2.md) Carte des idées : les autres notions
 
 ## Sciences
-- [S1](tickets/S1.md) Physique : la suite
 - [S2](tickets/S2.md) Sciences de la vie (SVT)
 - [H8](tickets/H8.md) Les grandes découvertes
 
@@ -74,6 +73,8 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [J3](tickets/J3.md) Un défi chaque jour
+- [M4](tickets/M4.md) La note en vrai : chaque note a sa fréquence, et on la fabrique à la maison
 - [H13](tickets/H13.md) Les petites histoires derrière les mots et les choses de tous les jours
 - [P11](tickets/P11.md) Cahier : français du CE1, puis du CE2 (le CP est fait, ticket P8 ; mêmes gestes, exos-fr.js et mots-fr.js)
 - [Q4](tickets/Q4.md) Les deux sites d'anglais : tout se dit, et se réécoute
