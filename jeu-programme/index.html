@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le cahier de l’école</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Toutes les lignes du programme officiel de mathématiques de la grande section, du CP, du CE1 et du CE2, une mission pour chacune : compter, calculer, mesurer, payer, lire l’heure, tracer, se repérer. Et un essai à faire en vrai à la maison.">
+<meta name="description" content="Toutes les lignes du programme officiel de mathématiques de la grande section au CE2, et de français du CP, une mission pour chacune : compter, mesurer, lire l’heure, écouter les sons, lire, écrire, comprendre. Et un essai à faire en vrai à la maison.">
 <meta name="theme-color" content="#eaf3fb">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="couverture.css">
+<link rel="stylesheet" href="francais.css">
 </head>
 <body data-ecran="cahier">
 <nav id="barre" aria-label="Commandes">
@@ -26,7 +27,7 @@
     <header>
       <h1>Le cahier de l’école</h1>
       <p id="classe"></p>
-      <div id="choisir"><div id="pays" role="group" aria-label="Choisir le pays"></div><div id="classes" role="group" aria-label="Choisir la classe"></div></div>
+      <div id="choisir"><div id="ou"><div id="matieres" role="group" aria-label="Choisir la matière"></div><div id="pays" role="group" aria-label="Choisir le pays"></div></div><div id="classes" role="group" aria-label="Choisir la classe"></div></div>
       <button type="button" id="suite" class="btn or"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.500v13L18.500 12z"/></svg><span>À toi : <b></b></span></button>
       <div class="jauge"><i id="fait"></i></div><p id="combien"></p>
       <p class="dit">Tout ce qu’on apprend en classe, ligne par ligne. Choisis une ligne, joue, puis essaie en vrai&nbsp;!</p>
