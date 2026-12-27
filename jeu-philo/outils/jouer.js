@@ -49,7 +49,7 @@ async function question(A, x, regarder = true) {
     await A.attendre(s.k + 1, x.id);
   }
   ok((await A.etat()).k === E.length + 1, t + x.id + ' : la question ratée est revenue une fois'); const fin = await p.evaluate(() => __dit.slice(-3).join(' ')); ok(/changé d’avis|C’est ton avis|gardes ton avis/.test(fin), t + x.id + ' : l’avis est accueilli, jamais corrigé : ' + fin);
-  await p.waitForFunction(() => Philo.etat().fin && /^Une question à emporter/.test(__dit[__dit.length - 1] || '')).catch(() => ok(false, t + x.id + ' : pas de fin')); if (!regarder) return; const v = await A.regarder(x.id + '-fin'); ok([x.retiens, x.dit1, x.dit2].every(m => plat(v.dit).includes(plat(m))), t + x.id + ' : la question et les deux voix sont dites');
+  await p.waitForFunction(() => Philo.etat().fin && /^Une question à emporter/.test(__dit[__dit.length - 1] || '')).catch(() => ok(false, t + x.id + ' : pas de fin')); if (!regarder) return; const v = await A.regarder(x.id + '-fin'); ok(await p.evaluate(() => { const l = [...document.querySelectorAll('clipPath')].map(q => q.id); return new Set(l).size === l.length; }), t + x.id + ' : chaque portrait a sa propre découpe'); ok([x.retiens, x.dit1, x.dit2].every(m => plat(v.dit).includes(plat(m))), t + x.id + ' : la question et les deux voix sont dites');
 }
 async function partie(nav, l, h, base) {
   const A = await ouvrir(nav, l, h, base), { p, t, clic } = A; await A.regarder('accueil'); ok(await p.locator('.carte').count() === NB && await p.locator('.carte.ici').count() === 1 && await p.locator('.visage').count() === T.ordre.length, t + NB + ' questions, une qui brille, et tous les visages');
