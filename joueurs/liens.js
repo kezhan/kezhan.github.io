@@ -39,7 +39,7 @@
       'jeu-3d-sentier': [0, 'Des calculs qui suivent le niveau, en sautant d’île en île.', ['tables', 'pm10', 'petit', 'deux'], [], 'île'],
       'jeu-tables': [0, 'Comprendre les tables, puis les retenir.', ['fois', 'doubles', 'pb3'], [['m2', 'Comprendre et savoir que la multiplication est commutative.']], 'fois'],
       'jeu-train': [0, 'Ranger les nombres, compléter à dix, faire des groupes égaux.', ['suite', 'ranger', 'complement', 'fois'], [], 'wagon'],
-      'jeu-foire': [0, 'Données, moyenne, médiane, écart, échantillon, hasard, loi, estimation, test : dix-sept expériences où l’on parie avant d’essayer. Au-delà du programme.', [], [], 'hasard'],
+      'jeu-foire': [0, 'Moyenne, médiane, échantillon, hasard, test : parier, puis voir. Au-delà du programme.', [], [], 'hasard'],
       'jeu-algebre': [0, 'Trouver un nombre inconnu : la case vide, la balance, puis la lettre x.', [], [], 'équation'],
       'jeu-fractions': [0, 'Partager en parts égales, nommer et comparer les fractions.', ['moitie'], [['m2', 'Connaitre et utiliser les mots « dénominateur » et « numérateur ».'], ['m3', 'Additionner et soustraire des fractions']], 'quart'],
       'jeu-hasard': [0, 'Trier, compter, lire un diagramme, comparer des chances.', ['enquete', 'tableau'], [], 'hasard'],

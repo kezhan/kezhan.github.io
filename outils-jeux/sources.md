@@ -1187,3 +1187,22 @@ Ticket H7, 27 décembre 2026. **Aucune page n’a pu être ouverte depuis l’en
 - Les motifs māori du jeu sont des spirales de fougère simples : aucun tatouage de visage, aucun motif de famille ou de tribu copié. Le mot « tatouage » est montré par des triangles inventés.
 - Dessins faits pour le jeu, inspirés des vases à figures noires, des peintures égyptiennes, du papier découpé rouge, des ombres de cuir d’Andhra Pradesh, des tissus akans, des tapisseries nordiques et des vases mayas.
 - **À relire par quelqu’un qui connaît ces cultures** : la prononciation des noms par la voix de l’appareil, et la version māori.
+
+## La foire aux mille lancers (`jeu-foire`), vérifié le 27 décembre 2026
+Aucune page n’a été ouverte en entier : tout vient d’extraits de recherche. Les nombres, eux, sont **recalculés** par `node jeu-foire/verifier.js` (lois exactes par énumération, simulations rejouées avec une graine).
+
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| La planche à billes de Francis Galton, 1873 | confirmé ; d’autres pages parlent de 1875 et de 1889 | [Galton board, Wikipedia](https://en.wikipedia.org/wiki/Galton_board) ; [UCL, collection Galton](https://www.ucl.ac.uk/culture/galton-collection/galtons-quincunx) | extrait |
+| Kerrich, retenu au Danemark pendant la guerre : 10 000 lancers, 5 067 fois face | confirmé | [John Edmund Kerrich, Wikipedia](https://en.wikipedia.org/wiki/John_Edmund_Kerrich) | extrait |
+| Le Literary Digest, 1936 : plus de deux millions de réponses, et une prévision fausse | confirmé (environ 2,4 millions ; surtout parce que tous n’ont pas répondu) | [The Literary Digest, Wikipedia](https://en.wikipedia.org/wiki/The_Literary_Digest) ; [Oxford College of Emory](https://mathcenter.oxford.emory.edu/site/math117/historicalBlunders/) | extrait |
+| La fourchette « ± 1/√n », juste au moins 95 fois sur 100 | confirmé pour n ≥ 25 et une part entre 0,2 et 0,8 ; recalculé pour les roues du jeu | [Éduscol, terminale](https://eduscol.education.fr/document/25483/download) ; [Digischool](https://www.digischool.fr/cours/echantillonnage-intervalle-de-fluctuation-et-intervalle-de-confiance-2dgi) | extrait ; texte officiel de seconde non trouvé |
+| Bernoulli, 1713 ; Legendre et les comètes, 1805 | confirmé | [Chronologie, Wikipedia](https://en.wikipedia.com/wiki/Timeline_of_probability_and_statistics) ; [arXiv 1802.09966](https://arxiv.org/pdf/1802.09966) | extrait |
+| Quetelet et les tailles des conscrits, 1846 | confirmé ; une relecture de 2020 discute ses tours de poitrine | [Utah State University](https://www.usu.edu/math/schneit/StatsHistory/EarlyDataAnalysts/Quetelet) ; [Gallagher, 2020](https://ideas.repec.org/a/taf/amstat/v74y2020i3p301-306.html) | extrait |
+| Le seuil de 5 sur 100 est un choix (Fisher, 1925) | confirmé ; d’autres seuils existent | [PMC6693672](https://pmc.ncbi.nlm.nih.gov/articles/PMC6693672) | extrait |
+| Les glaces et la chaleur : deux choses ensemble, une troisième derrière | confirmé ; l’exemple connu parle de noyades, les coups de soleil sont de nous | [Joint effect, Wikipedia](https://www.wikipedia.org/wiki/Joint_effect) | extrait |
+| Les grands pieds et la taille vont ensemble chez l’enfant | confirmé (droites de régression) | [Indian Journal of Pediatrics](https://link.springer.com/article/10.1007/s12098-011-0580-0) | extrait |
+
+- **Inventé, et dit dans le jeu** : les tailles de la classe, les pointures, les longueurs de lancer. Ce ne sont pas des mesures d’enfants.
+- Sans source trouvée : la pointure et la lecture (raisonnement : l’âge fait grandir les deux).
+- « La courbe trop souple devine moins bien » n’est pas toujours vrai : environ 87 fois sur 100 avec les données simulées du vérificateur.
