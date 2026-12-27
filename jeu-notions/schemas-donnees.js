@@ -8,6 +8,7 @@
       ['../jeu-vivant/', 'Qu’est-ce qui est vivant ?', 'Vivre', 'de l’étang à l’ADN', [[60, 128], [180, 92], [300, 62], [420, 62], [540, 92]], 'arbre', 'vivre'],
       ['../jeu-melodies/notes.html', 'D’où viennent les notes ?', 'Les notes', 'de la règle qui vibre au piano', [[60, 80], [180, 80], [300, 80], [420, 80], [540, 80]], 'onde', 'notes'],
       ['../jeu-foire/', 'Peut-on prévoir le hasard ?', 'Prévoir', 'd’un lancer à la machine qui apprend', [[60, 60], [180, 72], [300, 84], [420, 96], [540, 108]], 'entonnoir', 'prevoir'],
+      ['../jeu-gazette/', 'Un nombre peut-il mentir ?', 'Faire parler les nombres', 'd’un bâton dans un tableau au sondage', [[60, 126], [180, 112], [300, 84], [420, 56], [540, 28]], 'marches', 'gazette'],
       ['../jeu-chimie/', 'De quoi tout est-il fait ?', 'La matière', 'du verre de limonade au noyau', [[60, 60], [180, 100], [300, 60], [420, 100], [540, 60]], 'orbite', 'matiere'],
       ['../jeu-terre/', 'La Terre bouge-t-elle ?', 'Le temps long', 'd’une seconde à un milliard d’années', [[60, 132], [180, 122], [300, 100], [420, 66], [540, 30]], 'marches', 'terre'],
       ['../jeu-frise/', 'Et ailleurs, au même moment ?', 'Le fil du monde', 'du premier feu aux Nations unies', [[60, 110], [180, 50], [300, 120], [420, 40], [540, 90]], 'fil', 'frise'],

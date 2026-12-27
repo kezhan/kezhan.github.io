@@ -14,6 +14,7 @@ var UNIVERS = {
     portail: { nom: 'Porte des Mondes', guide: 'passeur' }, atelier: { nom: 'Atelier des Inventions', guide: 'cheffe' }, place: { nom: 'Place des Fêtes', guide: 'marchand' }
   },
   lieux: {
+    'jeu-gazette': ['observatoire', 'Un nombre, ça se récolte ! Prends ton carnet, on part en reportage.'],
     'jeu-foire': ['dojo', 'Mille lancers d’un coup ? Parie d’abord, on regarde après !'],
     'jeu-enquetes': ['jardin', 'Vrai ou faux ? Une détective ne devine pas : elle prouve !'],
     'jeu-algebre': ['dojo', 'Que cache cette boîte ? La balance le sait. Viens la faire parler !'],
