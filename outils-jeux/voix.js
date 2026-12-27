@@ -159,6 +159,10 @@ async function controler(nav, base, jeu) {
       if (!i) { nom = '4 ans'; if (!sansAge && !await choisir(p)) { note('entrée', doutes, 'pas de bouton « 4 ans » à l’entrée'); } }
       else { c = i <= chemin.length ? await (await p.waitForFunction(C.viser, chemin[i - 1], { timeout: 60000, polling: 200 })).jsonValue() : await p.evaluate(function () { return __tous.suivant(); }); if (!c) c = { x: 60 + i * 97 % 270, y: 260 + i * 131 % 420, nom: 'au milieu de l’image' }; nom = c.nom; await toucher(p, c); }
       ou = i + ' ' + nom; await silence(p, i ? 1100 : 1500, 9000);
+      if (!i && sansAge) {      // l'écran d'arrivée : rien n'a encore été touché, le navigateur refuse la voix ; on note seulement ce qui est écrit, une fois tout arrivé
+        await p.waitForFunction(function () { return [].some.call(document.querySelectorAll('button'), function (b) { return __tous.vu(b) && !b.disabled && __tous.atteint(b); }); }, null, { timeout: en3d ? 45000 : 4000, polling: 150 }).catch(function () {});
+        av = await p.evaluate(function () { return __ecoute.etat(); }); av.textes.forEach(function (t) { vus[t.t] = 1; }); continue;
+      }
       if (p.url().indexOf(adresse) !== 0) { note(ou, doutes, 'le toucher fait quitter le jeu'); break; }
       var e = await p.evaluate(function () { return __ecoute.etat(); });
       var nouveaux = e.textes.filter(function (t) { return !vus[t.t]; }), change = e.ecran !== av.ecran;
