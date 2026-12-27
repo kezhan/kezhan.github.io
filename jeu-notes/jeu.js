@@ -22,7 +22,7 @@
   var dernier = '', humeur = '', tour = 0;
   function visage(h) { if (h !== humeur) { humeur = h; $('#ami').innerHTML = D.mila(h); } }
   function ecrit(t, h) { $('#bulle').textContent = insec(t); visage(h || 'content'); }
-  function voix(t) { if (O.ouvert) { if (S.muet) return; O.pause(600 + t.length * 80); S.dire(t); veille(); } else S.dire(t); }      // jamais les deux à la fois
+  function voix(t) { if (O.ouvert) { if (S.muet) return; O.pause(600 + t.length * 80); S.dire(t); veille(); } else if (imiter.va) imiter.suite = t; else S.dire(t); }      // jamais les deux à la fois, ni par-dessus une imitation
   function dit(t, h) { dernier = t; ecrit(t, h); voix(t); }
   // l'oreille reprend dès que la voix a fini
   function veille() { var ici = tour, t0 = performance.now(); setTimeout(function voir() { if (ici !== tour || !O.ouvert || !O.enPause()) return; var parle = false; try { parle = speechSynthesis.speaking || speechSynthesis.pending; } catch (e) { /* sans voix */ } if (!parle && !S.sonne() && performance.now() - t0 > 900) O.reprendre(); else setTimeout(voir, 120); }, 900); }
@@ -37,13 +37,15 @@
   function bravo() { if (!S.muet) S.suite([[corde(N.hz(72)), 0], [corde(N.hz(76)), 0.11], [corde(N.hz(79)), 0.22]], 0.5); }
   var RICHE = { homme: [1, 0.7, 0.5, 0.3, 0.2], femme: [1, 0.6, 0.35, 0.2], enfant: [1, 0.5, 0.3, 0.15], bebe: [1, 0.8, 0.5, 0.35, 0.2], moustique: [1, 0.6, 0.35, 0.2], abeille: [1, 0.8, 0.6, 0.4, 0.3], bateau: [1, 0.8, 0.7, 0.5, 0.4, 0.3], courant: [1, 0.7, 0.4, 0.3, 0.2], vuvuzela: [0.8, 1, 0.9, 0.7, 0.5, 0.3], telephone: [1], diapason: [1], merle: [1, 0.1] };
   function imiter(id) {      // un son de la vraie vie, refait : la bonne hauteur, le bon mouvement, un mélange simple
-    if (id === 'chat') return S.clics([[25, 180]], 1.6); if (id === 'ukulele') return jouer(60, 1.6); if (id === 'coucou') return S.suite([[N.melange(N.COUCOU[0], [1, 0.15]), 0], [N.melange(N.COUCOU[1], [1, 0.15]), 0.42]], 0.4);
-    var ici = tour, t0 = performance.now(), l = RICHE[id], moi = imiter.n = (imiter.n || 0) + 1; (function pas() { var u = (performance.now() - t0) / 1500; if (ici !== tour || moi !== imiter.n || u >= 1 || S.muet) { if (moi === imiter.n && ici === tour) S.silence(); return; } S.tenir(N.melange(N.contour(id, u), l), 0.8, 0.5); setTimeout(pas, 40); })();
+    imiter.n = (imiter.n || 0) + 1; imiter.va = false; if (id === 'chat') return S.clics([[25, 180]], 1.6); if (id === 'ukulele') return jouer(60, 1.6); if (id === 'coucou') return S.suite([[N.melange(N.COUCOU[0], [1, 0.15]), 0], [N.melange(N.COUCOU[1], [1, 0.15]), 0.42]], 0.4);
+    var ici = tour, t0 = performance.now(), l = RICHE[id], moi = imiter.n = (imiter.n || 0) + 1; imiter.va = true; imiter.suite = ''; (function pas() { var u = (performance.now() - t0) / 1500; if (ici !== tour || moi !== imiter.n) return; if (u >= 1 || S.muet) { imiter.va = false; S.silence(); if (imiter.suite) S.dire(imiter.suite); return; } S.tenir(N.melange(N.contour(id, u), l), 0.8, 0.5); setTimeout(pas, 40); })();
   }
+
+  function taireImitation() { imiter.n = (imiter.n || 0) + 1; imiter.va = false; }
 
   /* ---------- l'écran ---------- */
   var A = null, prise = null;      // A : l'activité ouverte
-  function quitter() { tour++; O.fermer(); S.taire(); S.silence(); imiter.n = (imiter.n || 0) + 1; A = null; prise = null; $('#feuille').hidden = true; $('#feuille').innerHTML = ''; $('#jauge').hidden = true; }
+  function quitter() { tour++; O.fermer(); S.taire(); S.silence(); imiter.n = (imiter.n || 0) + 1; imiter.va = false; A = null; prise = null; $('#feuille').hidden = true; $('#feuille').innerHTML = ''; $('#jauge').hidden = true; }
   function apres(ms, f) { var ici = tour; setTimeout(function () { if (ici === tour) f(); }, VITE ? Math.min(ms, 25) : ms); }
   function bouton(t, cl, f) { var b = document.createElement('button'); b.type = 'button'; b.className = 'gros ' + (cl || ''); b.textContent = insec(t); b.onclick = f; return b; }
   function vider() { var z = $('#outils'); z.innerHTML = ''; z.className = ''; return z; }
@@ -186,18 +188,18 @@
     }
     function sonner(tenu) { var f = N.hz(m); if (tenu) { var t = performance.now(); if (t - derniere < 45) return; derniere = t; S.tenir(P.harmoniques(f, [1, 2, 3, 4]), 0.9, 0.6); } else S.pincer(corde(f), 1.4); }
     function aller(v, apresQuoi) { var a = m, t0 = 0, ici = tour, moi = ++anime; v = Math.max(D.BAS + 1, Math.min(D.HAUT - 1, v)); if (CALME || VITE || Math.abs(a - v) < 0.05) { m = v; placer(); return apresQuoi(); } requestAnimationFrame(function pas(t) { if (ici !== tour || moi !== anime) return; t0 = t0 || t; var u = Math.min(1, (t - t0) / 380); u = u * u * (3 - 2 * u); m = a + (v - a) * u; placer(); if (u < 1) requestAnimationFrame(pas); else { m = v; placer(); apresQuoi(); } }); }
-    function toucher(v) { son = null; aller(Math.round(v), function () { sonner(); verifier(true); }); }
-    function vie(id) { son = N.SONS.filter(function (s) { return s.id === id; })[0]; var s = son; aller(N.midi(s.ici), function () { imiter(id); if (!verifier()) { dernier = texte(s.dit); ecrit(dernier); S.dire(dernier); } }); }
+    function toucher(v) { taireImitation(); son = null; aller(Math.round(v), function () { sonner(); verifier(true); }); }
+    function vie(id) { son = N.SONS.filter(function (s) { return s.id === id; })[0]; var s = son; aller(N.midi(s.ici), function () { imiter(id); if (!verifier()) { dernier = texte(s.dit); ecrit(dernier); voix(dernier); } }); }
     function verifier(simple) { var q = ET[k]; if (verrou) return true; if (!q || !q.si || !q.si()) { if (simple && q && q.but && !son) { ecrit(texte(q.dit)); } return false; } verrou = true; var oui = (k === 3 ? texte(son.dit) + ' ' : '') + texte(q.oui); k++; points(k, 5); if (k < 4) { verrou = false; dessiner(); outils(); dit(oui + ' ' + texte(ET[k].dit), 'bravo'); return true; } dit(oui, 'bravo'); outils(); apres(1200 + oui.length * 65, function () { verrou = false; dessiner(); outils(); var o = question(); dit(texte(ET[4].dit) + auChoix(o), 'ecoute'); }); return true; }
     function question() { var q = ET[4], z = vider(), h = [], o = reponses(q.choix, false, function (n, b) { if (verrou) return; if (n) { b.classList.add('faux'); b.disabled = true; return dit(q.non, 'ecoute'); } verrou = true; b.classList.add('bon'); k = 5; points(5, 5); reussi('carte'); apres(700, function () { feuille({ titre: 'Tu sais lire l’échelle !', idee: 'Une note, c’est un nombre : combien de fois ça vibre en une seconde. Plus vite, c’est plus aigu.', loin: 'Le do du milieu fait 261,6 hertz, parce que le la est fixé à 440 et que douze pas égaux doublent la fréquence. Un pas, c’est environ 6 pour cent de plus. Nos oreilles entendent à peu près de 20 à 20 000 hertz ; le piano va de 27,5 à 4 186.', liens: [['../jeu-son/#octave', 'Deux fois plus vite'], ['../jeu-melodies/notes.html', 'Les gammes']], encore: libre }); }); }); return o; }
     function outils() {
       if (k === 4 && !verrou) return; var z = vider(), f = document.createElement('div'); f.className = 'fiche'; z.appendChild(f); var c = document.createElement('div'); c.className = 'glisse'; c.innerHTML = '<input type="range" min="21" max="108" step="1" aria-label="Toute l’échelle, du grave à l’aigu">';
-      var r = c.querySelector('input'); r.oninput = function () { son = null; anime++; m = +r.value; placer(); sonner(true); clearTimeout(bouge); var ici = tour; bouge = setTimeout(function () { if (ici === tour) verifier(true); }, VITE ? 80 : 500); }; c.insertBefore(fleche('Un pas plus grave', '‹', -1), r); c.appendChild(fleche('Un pas plus aigu', '›', 1)); z.appendChild(c); ecrire();
+      var r = c.querySelector('input'); r.oninput = function () { taireImitation(); son = null; anime++; m = +r.value; placer(); sonner(true); clearTimeout(bouge); var ici = tour; bouge = setTimeout(function () { if (ici === tour) verifier(true); }, VITE ? 80 : 500); }; c.insertBefore(fleche('Un pas plus grave', '‹', -1), r); c.appendChild(fleche('Un pas plus aigu', '›', 1)); z.appendChild(c); ecrire();
     }
     function fleche(n, s, d) { var b = bouton(s, 'pas', function () { toucher(Math.max(21, Math.min(108, Math.round(m) + d))); }); b.setAttribute('aria-label', n); return b; }
     function libre() { quitter(); echelle(); k = 9; ET[9] = null; dessiner(); outils(); points(0, 0); dit('Promène-toi ! Touche les images et les touches, de la plus grave à la plus aiguë.'); }
     A.presser = function (ev) { var g = ev.target.closest('[data-touche], [data-son]'); prise = { x: ev.clientX, m: m, g: g, va: false }; anime++; };
-    A.tirer = function (ev) { var dx = ev.clientX - prise.x; if (!prise.va && Math.abs(dx) < 7) return; prise.va = true; son = null; var b = zone.getBoundingClientRect(); m = Math.max(D.BAS + 1, Math.min(D.HAUT - 1, prise.m - dx * D.H / b.height / D.PAS)); placer(); sonner(true); };
+    A.tirer = function (ev) { var dx = ev.clientX - prise.x; if (!prise.va && Math.abs(dx) < 7) return; prise.va = true; taireImitation(); son = null; var b = zone.getBoundingClientRect(); m = Math.max(D.BAS + 1, Math.min(D.HAUT - 1, prise.m - dx * D.H / b.height / D.PAS)); placer(); sonner(true); };
     A.lacher = function (p) { if (p.va) return aller(Math.max(21, Math.min(108, Math.round(m))), function () { S.silence(); sonner(); verifier(true); }); if (!p.g) return; if (p.g.dataset.son) vie(p.g.dataset.son); else toucher(+p.g.dataset.touche); };
     A.taille = function () { if ($('#bande')) dessiner(); }; A.m = function () { return m; }; A.k = function () { return k; }; A.va = toucher; A.vie = vie;
     outils(); dessiner(); points(0, 5); dit(texte(ET[0].dit)); if (memo.faits.carte) { k = 9; dessiner(); points(0, 0); dit('Promène-toi ! Touche les images et les touches, de la plus grave à la plus aiguë.'); }

@@ -16,7 +16,7 @@ v(N.sonTuyau(16.2, 5, 0.6) < N.sonTuyau(16.2, 25, 0.6), 'l’air froid donne plu
 v([1, 2, 3, 4, 5, 6, 8].map(function (k) { return N.harmonique(60, k).nom; }).join() === 'do,do,sol,do,mi,sol,do', 'les harmoniques du do');
 
 // 2. les sons de la vraie vie
-var src = fs.readFileSync(path.join(racine, 'outils-jeux/sources.md'), 'utf8'), sec = src.split(/^## /m).filter(function (s) { return /^La note en vrai/.test(s); })[0] || ''; v(sec.length > 1500, 'la section des sources');
+var src = fs.readFileSync(path.join(racine, 'outils-jeux/sources.md'), 'utf8'), sec = src.split(/^## /m).filter(function (s) { return /^«? ?La note en vrai/.test(s); })[0] || ''; v(sec.length > 1500, 'la section des sources');
 v(N.SONS.length >= 14, 'quinze sons'); v(N.SONS.filter(function (s) { return N.sonne(s, 60); }).length >= 3, 'au moins trois sons ressemblent au do'); N.SONS.forEach(function (s) { v(s.de <= s.a && s.ici >= s.de - 0.5 && s.ici <= s.a + 0.5, s.id + ' : ' + s.ici + ' est dans sa plage'); v(s.dit.length === 2, s.id + ' : deux textes'); v(sec.indexOf('(`' + s.id + '`)') > 0, s.id + ' : sa source'); });
 
 // 3. les textes et les recettes

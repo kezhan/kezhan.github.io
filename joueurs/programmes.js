@@ -174,7 +174,7 @@
       g('arts', 'Dessiner et regarder des œuvres', 'jeu-dessin jeu-artistes jeu-regards jeu-musee jeu-studio') ] },
     { id: 'musique', nom: 'Musique', mesure: false, notions: [
       g('ecouter', 'Écouter la musique et en parler', 'jeu-orchestre jeu-melodies jeu-spectacle', { F: [12, 'cycle 3', 'fm', 'dire et défendre son avis sur une musique'] }),
-      g('rythme', 'Le rythme et les notes', 'jeu-rythmes jeu-solfege jeu-carnet-musique jeu-instruments jeu-son partitions jeu-danse') ] }
+      g('rythme', 'Le rythme et les notes', 'jeu-rythmes jeu-solfege jeu-carnet-musique jeu-instruments jeu-son jeu-notes partitions jeu-danse') ] }
   ];
 
   /* ---------- où en est l'enfant ----------

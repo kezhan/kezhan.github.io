@@ -1978,3 +1978,38 @@ Ticket S1, 27 décembre 2026. Lu par **extraits de recherche** seulement, aucune
 | Δx·Δp ≥ ħ/2, égalité pour la cloche de Gauss ; Eₙ = n²h² ÷ (8mL²) ; raie orangée du sodium | connu, non relu | |
 
 Simplifié : une boîte à une seule dimension, aux murs infranchissables ; la vague des portes et l'écran sont dessinés sans échelle ; dans « on regarde », les deux fentes sont si proches que leurs taches se confondent.
+
+## « La note en vrai » (`jeu-notes`, M4, 27/12/2026)
+
+Les pages n'ont pas été lues en entier : seuls les **extraits** donnés par la recherche l'ont été. Les sons du jeu sont **fabriqués** (bonne hauteur, mouvement simple, mélange d'harmoniques simplifié), et le jeu le dit. Les plages sont dites « à peu près ».
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| la 440 ; do du milieu 261,6256 ; un demi-ton multiplie par la racine douzième de 2 | calculé | `jeu-notes/notes.js`, vérifié par `jeu-notes/verifier.js` |
+| Chat (`chat`) : 20 à 30 Hz | extrait | [Purr](https://en.wikipedia.org/wiki/Purr) |
+| Bateau (`bateau`) : 70 à 200 Hz pour 200 m et plus | extrait du règlement | [33 CFR 86](https://www.ecfr.gov/current/title-33/chapter-I/subchapter-E/part-86) |
+| Transformateur (`courant`) : 100 Hz, deux fois 50 ; 120 en Amérique du Nord | extrait | [HyperPhysics](https://hyperphysics.gsu.edu/hbase/Solids/magstrict.html), [Siemens](https://blogs.sw.siemens.com/simcenter/why-are-power-transformers-so-noisy/) |
+| Voix d'homme (`homme`) 100 à 150, de femme (`femme`) 200 à 300, d'enfant (`enfant`) 300 à 450 | extrait ; d'autres auteurs donnent des plages un peu plus basses pour les femmes | [MGEN](https://www.mgen.fr/fileadmin/user_upload/Lexique.pdf), [Walter](https://walter-learning.com/blog/sante/orthophoniste/troubles-voix/frequence-de-la-voix) |
+| Abeille (`abeille`) : 230 à 240 battements d'ailes | extrait | [Altshuler 2005](https://resolver.caltech.edu/CaltechAUTHORS:ALTpnas05), [PMC1312389](https://pmc.ncbi.nlm.nih.gov/articles/PMC1312389) |
+| Vuvuzela (`vuvuzela`) : environ 235 Hz, très forte | extrait | [Wikipedia](https://en.wikipedia.org/wiki/Vuvuzela), [Science World](https://www.scienceworld.ca/stories/notes-vuvuzela/) |
+| Ukulélé (`ukulele`) : une corde sur le do du milieu, 261,6 Hz | extrait | [MasterClass](https://www.masterclass.com/articles/a-guide-to-ukulele-strings) |
+| Bébé (`bebe`) : 250 à 700 Hz, moyenne vers 440 à 520 | extrait | [PMC4155907](https://pmc.ncbi.nlm.nih.gov/articles/PMC4155907), [arXiv 2102.02909](https://arxiv.org/pdf/2102.02909) |
+| Téléphone fixe (`telephone`) : 440 Hz en France, 425 dans beaucoup de pays d'Europe | extrait | [Dial tone](https://en.wikipedia.org/wiki/Dial_tone), [UIT E.180](https://www.itu.int/dms_pub/itu-t/opb/sp/T-SP-E.180-2010-PDF-E.pdf) |
+| Diapason (`diapason`) : 440 Hz, presque pur ; accord de Londres, mai 1939 | extrait | [A440](https://en.wikipedia.org/wiki/A440_(pitch_standard)) |
+| Moustique (`moustique`) : femelle 350 à 660, plus vite s'il fait chaud ; mâle plus aigu | extrait | [PMC5850351](https://pmc.ncbi.nlm.nih.gov/articles/PMC5850351), [PMC3985972](https://pmc.ncbi.nlm.nih.gov/articles/PMC3985972) |
+| Coucou (`coucou`) : entre 400 et 900, l'écart grandit au printemps. Nos deux notes, 660 et 550, sont un choix | extrait | [PMC8799703](https://pmc.ncbi.nlm.nih.gov/articles/PMC8799703) |
+| Merle (`merle`) : 1,5 à 6,2 kHz | extrait | [PMC6749692](https://pmc.ncbi.nlm.nih.gov/articles/PMC6749692) |
+| Corde : la fréquence suit un sur la longueur ; 60 cm de do : 53,5 (tempérament égal), 53,3 (8/9), 40, 30 | calculé ; loi de Mersenne, voir « Le labo des sons » | `N.corde` |
+| Bouteille : souffler, plus d'eau, plus aigu ; taper, plus d'eau, plus grave | extrait, trois sources d'accord | [Science Buddies](https://www.sciencebuddies.org/stem-activities/musical-bottles), [Science News Explores](https://www.snexplores.org/article/making-music-with-bottles-pitch), [Scientific American](https://www.scientificamerican.com/article/sonorous-science-making-music-with-bottles/) |
+| 75 cl vide : environ 110 Hz (calcul de Helmholtz : 105 ; mesure trouvée : 114) | calculé et extrait | [UNSW](https://phys.unsw.edu.au/jw/Helmholtz.html), [J. D. Cook](https://www.johndcook.com/blog/2022/07/20/helmholtz-resonator/) |
+| Tube bouché : v/4f moins 0,6 rayon ; 32,6 cm pour le do du milieu, 16,2 pour celui du dessus (6 mm, 20 °C) | calculé ; la correction vient d'un extrait | [LibreTexts, Fiore](https://phys.libretexts.org/Bookshelves/Waves_and_Acoustics/Laboratory_Manual_-_The_Science_of_Sound_(Fiore)/05%3A_Resonant_Pipes/5.01%3A_Section_1-) |
+| Vitesse du son : 331,3 + 0,606 T ; dans l'air froid, une flûte sonne plus grave | extrait ; le lien avec la flûte est notre raisonnement, tiré de la formule | [HyperPhysics](https://hyperphysics.gsu.edu/hbase/Sound/souspe.html) |
+| Règle : un sur la longueur au carré ; de 10 à 7 cm, à peu près une octave | calculé (poutre encastrée) ; voir « Le labo des sons » | `N.regle` |
+| Un élastique qui lâche fait mal : yeux loin, un grand pour tendre | extrait | [Scientific American](https://www.scientificamerican.com/article/tune-up-your-rubber-band-guitar/) |
+| Ut, ré, mi : hymne à saint Jean, Guido d'Arezzo ; « do » d'après Doni : dit comme une légende possible ; « si » : dit « sans doute » | extrait | [Ut queant laxis](https://en.wikipedia.org/wiki/Ut_queant_laxis), [Larousse](https://www.larousse.fr/encyclopedie/musdico/Ut%20queant%20laxis/170480) |
+| Les lettres A à G au Moyen Âge, H pour si en Allemagne | extrait | [Letter notation](https://en.wikipedia.org/wiki/Letter_notation) |
+| Heinrich Hertz, 1857-1894, ondes radio, unité « hertz » | extrait | [Wikipedia](https://en.wikipedia.org/wiki/Heinrich_Hertz), [MacTutor](https://mathshistory.st-andrews.ac.uk/SH/hertz_heinrich_sh.pdf) |
+| L'oreille absolue est rare : moins d'une personne sur cent | extrait (0,01 à 1 %) | [Université de Chicago](https://news.uchicago.edu/explainer/what-is-perfect-pitch) |
+| Piano et flûte : même fondamentale, autre mélange, autre attaque | extrait ; nos deux timbres sont des recettes simplifiées, et le jeu le dit | [UNSW](https://newt.phys.unsw.edu.au/jw/fluteacoustics.html), [Illinois](https://mechse.illinois.edu/blogs/flute-and-harmonics) |
+
+**Pas essayé en vrai** : une vraie bouteille, une vraie corde, un vrai micro. L'oreille est prouvée sur des sons fabriqués (`node jeu-notes/verifier.js`), et le robot joue avec un faux micro.
