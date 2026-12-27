@@ -1,5 +1,5 @@
 // La lignée « S'éclairer » : le feu, la lampe de pierre, la bougie, l'ampoule, la LED. Même contrat que calculer.js ; `nuit` : la pièce est sombre, c'est l'objet qui éclaire (scene.js).
-import { THREE, M, piece, pave, toile, plat } from './scene.js?v=6';
+import { THREE, M, piece, pave, toile, plat } from './scene.js?v=7';
 const h = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), PI = Math.PI, un = l => l[h(0, l.length - 1)], cyl = (r, l, n = 32, r2) => new THREE.CylinderGeometry(r2 === undefined ? r : r2, r, l, n), tour = (p, n = 40) => new THREE.LatheGeometry(p.map(q => new THREE.Vector2(...q)), n), boule = (r, n = 24) => new THREE.SphereGeometry(r, n, Math.round(n * .7)), s1 = (n, mot) => n + ' ' + mot + (n > 1 ? 's' : '');
 const zone = (r, g) => { const m = new THREE.Mesh(boule(r, 10), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); m.userData.g = g; return m; };
 const sol = (r, c) => { const m = piece(new THREE.CircleGeometry(r, 48), M.mat(c, .95), 0, .004, 0); m.rotation.x = -PI / 2; m.castShadow = false; return m; };

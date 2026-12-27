@@ -11,7 +11,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Une carte qui évolue en algèbre : groupe, puis groupe commutatif, puis anneau (on ajoute la multiplication), puis corps (on peut aussi diviser, sauf par zéro) ; prolonger la carte du groupe de cartes/evolutions.js, sans la doubler | Fait le 27/12 : [E5](E5.md), [K8](FAIT.md) |
 | Quand le héros va vers le haut, la créature qui le suit reste de profil : la voir de dos, avec ses pattes qui marchent | Fait le 27/12 en 3D ([D5](D5.md)) |
 | Bâtiments encore plus grands, cartes (lieux où l'on marche) un peu plus grandes | Fait le 27/12 : le village, le Dojo (un jardin devant), Albion (une ville de port devant) ; puis Germania, le Duché, le Jardin et l'Observatoire : [D6](D6.md) |
-| Une collection de cartes d'objets (boulier, balance…) qui évoluent vers un but : boulier, puis calculatrice… | Fait pour cinq buts : voir loin, s’éclairer, calculer, peser, mesurer le temps (24 objets à essayer). La suite est dans [E5](E5.md) |
+| Une collection de cartes d'objets (boulier, balance…) qui évoluent vers un but : boulier, puis calculatrice… | Fait pour six buts : écrire, voir loin, s’éclairer, calculer, peser, mesurer le temps (29 objets à essayer). La suite est dans [E5](E5.md) |
 | Entrer tout de suite, poser les questions tout de suite, jamais « fais d'abord… » | Fait le 27/12 dans les maisons d'Académia |
 | Les animaux glissent en marchant | Fait le 27/12 en 3D, puis en 2D : une vraie marche de profil, de face et de dos, pour les compagnons et les Ombres |
 | Expliquer vite le groupe, l'anneau (on ajoute la multiplication) et d'où vient le mot « anneau » | Fait le 27/12 : [E5](E5.md), [K8](FAIT.md) |
@@ -50,3 +50,5 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Des tâches qui reviennent régulièrement, comme ranger sa chambre (27 décembre) | Fait : [FAIT](FAIT.md) |
 | Dans les grands schémas des arts, montrer en vrai les œuvres très connues (domaine public ou licence libre), avec auteur, licence et page d’origine (27 décembre) | Fait : `jeu-regards`, vingt et une images, ticket [K16](FAIT.md) |
 | Raconter une blague, une anecdote ou une devinette à ses parents ou à ses amis, puis valider pour gagner des points (27 décembre) | `jeu-raconter`, ticket [J4](J4.md) |
+| Derrière chaque note, sa fréquence : la dire, l’expliquer, trouver ce qui sonne à peu près pareil dans la vraie vie, puis la fabriquer (corde, bouteilles), et vérifier au piano ou au micro (27 décembre) | Fait : `jeu-notes`, ticket [M4](FAIT.md) |
+| Les petites histoires derrière les mots et les choses de tous les jours : septembre qui n’est plus le septième mois, et beaucoup d’autres, en profondeur, dans un jeu et ailleurs sur le site (27 décembre) | Fait : `jeu-origines`, et une histoire au retour d’un jeu, ticket [H13](FAIT.md) |

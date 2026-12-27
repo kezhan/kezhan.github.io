@@ -36,6 +36,9 @@ const servies = new Set(L.flatMap(x => x.im.concat(x.c.map(c => c[0]))).concat(N
 ok(N.ATELIER.length >= 8 && N.ATELIER.every(a => IM[a[1]] && IM[a[3]] && /^Une? /.test(a[2]) && /^une? /.test(a[4]) && a[5].length === 3 && a[5].every(q => /^« .+ »$/.test(q) && q.length <= 70) && nu(a[2] + a[4]).split(nu(a[0])).length >= 3), 'l’atelier : le même mot des deux côtés'); ok(!NON.test(nu(JSON.stringify(N.ATELIER))), 'l’atelier est gentil');
 const mi = fs.readFileSync(path.join(R, 'joueurs/missions.js'), 'utf8'), motif = /ESSAI = (\/.+?\/), RACONTER/.exec(mi), re = motif && new RegExp(motif[1].slice(1, -1)); ok(re, 'le motif des missions'); N.QUI.forEach(q => { ok(IM[q[2]] && q[1].length <= 40 && /^à /.test(q[3]), 'à qui : ' + q[0]); ok(re.test('raconter/tortue/' + q[0]) === (q[0] !== 'doudou'), q[0] + ' : les missions l’acceptent, sauf le doudou'); }); L.forEach(x => ok(re.test('raconter/' + x.id + '/parent') && ('Raconter : ' + x.t).length <= 60, x.id + ' : la mission passe')); ok(re.test('raconter/moi-12/ami') && !re.test('raconter/../x/ami'), 'les siennes aussi');
 
+/* ---------- les petites histoires des mots, lues chez jeu-origines ---------- */
+if (fs.existsSync(path.join(R, 'jeu-origines/histoires.js'))) { const P = (m => m.Petites || m)(require('../jeu-origines/histoires.js')); ok(P.L.length > 9 && P.L.every(h => re.test('raconter/mot-' + h.id + '/parent') && ('Raconter : ' + h.nom).length <= 60 && h.etonne && h.c), 'chacune peut se raconter'); }
+
 /* ---------- les sources ---------- */
 const src = fs.readFileSync(path.join(R, 'outils-jeux/sources.md'), 'utf8'), ici = src.split(/^## /m).find(s => /jeu-raconter/.test(s.split('\n')[0])) || ''; ok(/extraits seulement/.test(ici), 'sources.md dit ce qui a été lu'); de('vrai').forEach(x => ok(new RegExp('^- ' + x.id + ' : .+(https?://|déjà relu)', 'm').test(ici), 'sources.md : ' + x.id));
 
