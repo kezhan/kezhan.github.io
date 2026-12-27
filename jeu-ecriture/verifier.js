@@ -7,6 +7,7 @@
 var path = require('path'), faits = 0, soucis = 0;
 function dit(ok, quoi) { faits++; if (!ok) { soucis++; console.log('  ✗ ' + quoi); } }
 global.window = {};
+require(path.join(__dirname, '..', 'ecriture', 'cursive.js'));
 require(path.join(__dirname, 'modeles.js')); require(path.join(__dirname, '..', 'jeu-lettres', 'lettres.js'));
 var M = global.window.Modeles, L = global.window.Lettres;
 
