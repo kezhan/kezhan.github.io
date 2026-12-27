@@ -67,7 +67,7 @@
   P.TRAJET = 50; P.MOYENS = [{ id: 'pied', nom: 'À pied', v: 5 }, { id: 'cheval', nom: 'Diligence', v: 11 }, { id: 'train', nom: 'Train', v: 28 }];      // Liverpool-Manchester, environ 50 km ; diligence 4 à 5 h, train un peu moins de 2 h
 
   /* ---------- une ligne sur la carte : quatre peuples inventés, chacun avec ses villages ---------- */
-  P.PEUPLES = [[[52, 92], [104, 120], [150, 88]], [[92, 176], [150, 198], [206, 170]], [[196, 108], [252, 96], [300, 124]], [[236, 212], [288, 190], [322, 226]]];
+  P.PEUPLES = [[[34, 104], [98, 116], [146, 86]], [[84, 186], [150, 200], [224, 164]], [[196, 108], [252, 96], [300, 124]], [[250, 217], [288, 190], [322, 226]]];
   P.coupes = function (X, pente) { return P.PEUPLES.filter(function (l) { var c = l.map(function (q) { return q[0] - (X + (q[1] - 150) * pente) > 0; }); return c.some(function (v) { return v !== c[0]; }); }).length; };
 
   /* ---------- 1914 : qui entraîne qui (simplifié) ---------- */
