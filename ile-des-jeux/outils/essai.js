@@ -79,7 +79,7 @@ async function amener(p, nom, l, h) {
   console.log('     rendu :', await p.evaluate(() => { const g = ileDesJeux.renderer.getContext(); const e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'inconnu'; }));
   ok(await p.locator('#liste-jeux a.jeu').count() === nJeux, `la liste ordinaire a un lien par jeu : ${await p.locator('#liste-jeux a.jeu').count()} / ${nJeux}`);
   let L = await p.evaluate(() => ileDesJeux.lieux());
-  ok(L.length === nJeux && L.every(l => l.ouvert), `chaque jeu a son lieu, ouvert : ${L.filter(l => l.ouvert).length} / ${nJeux}`);
+  ok(L.length === (await p.evaluate(() => ILE_DES_JEUX.jeux.filter(j => j.lieu).length)) && L.every(l => l.ouvert), `chaque jeu qui a un lieu l'a, ouvert : ${L.filter(l => l.ouvert).length} / ${nJeux}`);
   ok(p.dehors.length === 0, 'aucune ressource extérieure au site' + (p.dehors.length ? ' : ' + p.dehors.join(', ') : ''));
   ok(p.demandes.filter(d => /ile\.glb/.test(d)).length === 1, 'le modèle n\'est téléchargé qu\'une fois (préchargement utilisé)');
   ok(p.demandes.filter(d => /\.jpg/.test(d)).length === 0, 'tant qu\'on regarde l\'île, aucune image de la liste n\'est téléchargée');
@@ -123,7 +123,7 @@ async function amener(p, nom, l, h) {
   // second clic : ouvre le jeu
   a = await lieu(p, 'horloge');
   await Promise.all([p.waitForURL(/jeu-horloge/, { timeout: 30000 }), p.mouse.click(a.x, a.y)]);
-  ok(/jeu-horloge\/$/.test(p.url()), 'un second clic ouvre le jeu : ' + p.url());
+  ok(/(jeu-horloge\/|joueurs\/\?jeu=jeu-horloge)$/.test(p.url()), 'un second clic ouvre le jeu (en passant par « Qui joue ? » tant que personne n’est inscrit) : ' + p.url());
   await p.goBack(); await pret(p);
   e = await etat(p);
   ok(e.lieu === 'horloge' && await p.locator('#etiquette').isVisible() && e.enMarche, 'bouton retour du navigateur : on retrouve le lieu, son étiquette, et l\'île bouge (' + e.lieu + ')');
@@ -426,7 +426,7 @@ async function amener(p, nom, l, h) {
     titre(`${l} x ${h}, ${auDoigt ? 'au doigt' : 'à la souris'} : toucher chaque lieu, un par un`);
     p = await ouvrirPage(b, { viewport: { width: l, height: h }, reducedMotion: 'reduce', hasTouch: auDoigt, isMobile: auDoigt });
     await p.goto(URL); await pret(p);
-    const jeux = await p.evaluate(() => ILE_DES_JEUX.jeux.map(j => ({ lieu: j.lieu, dossier: j.dossier, titre: j.titre, nom: ILE_DES_JEUX.lieux[j.lieu] })));
+    const jeux = await p.evaluate(() => ILE_DES_JEUX.jeux.filter(j => j.lieu).map(j => ({ lieu: j.lieu, dossier: j.dossier, titre: j.titre, nom: ILE_DES_JEUX.lieux[j.lieu] })));
     const attente = await p.evaluate(() => ILE_DES_JEUX.enAttente || []);
     const rates = []; let approches = 0;
     for (const j of jeux) {

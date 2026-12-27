@@ -409,7 +409,7 @@ async function limites(b) {
   sansErreur(p, 'perte du contexte WebGL'); await p.context().close();
 
   // --- un modèle qui n'arrive pas
-  p = await ouvrir(b, {}, '?q=0', c => c.route('**/modeles/stegosaure.glb', r => r.abort())); await pret(p, false);
+  p = await ouvrir(b, {}, '?q=0', c => c.route('**/modeles/stegosaure.suite.glb.gz', r => r.abort())); await pret(p, false);
   await clic(p, '.age[data-age="4"]'); await p.waitForFunction(() => document.body.dataset.ecran === 'plan'); await clic(p, '.mission >> nth=0');
   await p.waitForSelector('#recharge:not([hidden])', { timeout: 20000 });
   ok(/n’a pas pu ouvrir/.test(await p.evaluate(() => document.getElementById('chargeTxt').textContent)), 'un modèle manquant : message clair et bouton « Recharger la page » (pas d\'écran figé)');

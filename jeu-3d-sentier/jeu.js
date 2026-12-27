@@ -103,15 +103,17 @@ function finir() {
   $('finTitre').textContent = justes === SERIE ? 'Sans faute, ' + moi.nom + ' !' : justes >= 7 ? 'Bravo, ' + moi.nom + ' !' : 'Étape finie, ' + moi.nom + ' !';
   $('comptes').innerHTML = '<div><b>' + justes + ' / ' + SERIE + '</b>justes</div><div><b class="gain">+' + r.gagne + '</b>gagnés</div><div><b class="perte">−' + r.perdu + '</b>perdus</div>';
   const niv = J.niveau(J.compte(moi.id).gagne); $('appris').textContent = (sus.length ? 'Maintenant, tu sais : ' + sus.map(x => x.charAt(0).toLowerCase() + x.slice(1)).join(', ') + '. ' : '') + 'Tu as ' + pts(s) + '.' + (niv.suivant ? ' Encore ' + niv.suivant.reste + ' à gagner pour ' + niv.suivant.nom + '.' : '');
-  ecran('fin'); son.fete(); dire($('finTitre').textContent + ' ' + $('appris').textContent); if (monde) { monde.coffre(true); monde.perso.jouer('danse'); } $('encore').focus({ preventScroll: true });
+  ecran('fin'); son.fete(); dire($('finTitre').textContent + ' ' + $('appris').textContent); if (monde) { monde.coffre(true); monde.perso.jouer('danse'); } rhabiller(); $('encore').focus({ preventScroll: true });
 }
+// un habit gagné pendant le jeu se voit tout de suite ; et celui choisi sur la page des joueurs, quand on revient ici
+function rhabiller() { const j = J.un(moi.id); if (!j) return; moi.tenue = j.tenue; moi.couleur = j.couleur; if (monde) monde.perso.vetir(j.tenue, j.couleur); }
 function partir() {
   n = justes = 0; sus = []; $('pas').innerHTML = '<li></li>'.repeat(SERIE); bourse(); ecran('jeu');
   if (monde) { monde.coffre(false); monde.effacer(); monde.habiller(etape); } poser();
 }
-$('jouer').onclick = () => { note(1, 0, 0.01); partir(); }; $('encore').onclick = () => { etape++; partir(); };
+addEventListener('pageshow', e => { if (e.persisted && moi) rhabiller(); }); $('jouer').onclick = () => { note(1, 0, 0.01); partir(); }; $('encore').onclick = () => { etape++; partir(); };
 $('redire').onclick = () => { const m = muet; muet = false; dire(phase === 'refait' ? dernierDit : phase === 'cherche' ? q.oral : dernierDit, true); muet = m; };
-$('son').setAttribute('aria-pressed', String(!muet)); $('son').onclick = () => { muet = !muet; $('son').setAttribute('aria-pressed', String(!muet)); if (muet) taire(); try { localStorage.setItem('sentier-calculs-muet', muet ? '1' : '0'); } catch (e) { /* sans mémoire */ } };
+$('son').setAttribute('aria-pressed', String(!muet)); $('son').setAttribute('aria-label', muet ? 'Remettre le son' : 'Couper le son'); $('son').onclick = () => { muet = !muet; $('son').setAttribute('aria-pressed', String(!muet)); $('son').setAttribute('aria-label', muet ? 'Remettre le son' : 'Couper le son'); if (muet) taire(); try { localStorage.setItem('sentier-calculs-muet', muet ? '1' : '0'); } catch (e) { /* sans mémoire */ } };
 $('etoiles').onclick = e => { const s = e.target.closest('svg'); if (s) { const k = [...$('etoiles').children].indexOf(s) + 1; s.style.opacity = 0.55; son.touche(); dire(String(k)); } };
 addEventListener('pagehide', taire); document.addEventListener('visibilitychange', () => { if (document.hidden) { taire(); if (audio) audio.suspend(); } }); addEventListener('resize', ajuster);
 

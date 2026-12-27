@@ -73,3 +73,11 @@ Le château modélisé est à l'échelle 1 (une unité = un mètre) : 40 m entre
 
 Simplifié, et dit comme tel dans les questions : la portée proportionnelle au contrepoids (vrai pour une machine idéale), la vitesse des maçons, la portée des
 archers (150 m, une donnée du problème). L'horizon à 3,6 × √hauteur (en km et en m) est la formule habituelle, arrondie.
+
+## Ce que le jeu télécharge
+
+Le jeu ne lit pas les `.glb` : il lit les `modeles/*.glb.gz`, plus légers, qui en sont tirés sans rien changer aux formes. `entree` est ce que montre le premier écran, `suite` arrive pendant que l'enfant choisit son âge (partage écrit dans `modeles/partage.json`).
+Après chaque export de Blender (et après `alleger-glb.js`), depuis la racine du site :
+
+    node outils-jeux/partager-glb.js jeu-3d-chateau
+    node outils-jeux/partager-glb.js --verifier

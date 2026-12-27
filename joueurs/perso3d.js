@@ -77,7 +77,7 @@ export async function creer(j, options = {}) {
     if (DUREE[geste] && tg >= DUREE[geste]) { const f = fin; geste = 'attend'; fin = null; if (f) f(); }
   }
   temps(0);
-  return { objet, parties: P, vetir, jouer, temps, geste: () => geste };
+  return { objet, parties: P, vetir, jouer, temps, geste: () => geste, habits: () => portes.length };
 }
 
 // lumière douce de studio, sans image à télécharger : un ciel clair, un sol chaud, deux grandes lampes

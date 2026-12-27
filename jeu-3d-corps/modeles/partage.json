@@ -1,0 +1,7 @@
+{
+  "entree": {
+    "corps": ["peau", "cheveux", "oeil_g", "oeil_d", "bouche", "cerveau", "coeur", "poumon_g", "poumon_d", "trachee", "foie", "oesophage", "estomac", "grele", "gros"],
+    "objets": ["sm_coque", "sm_pilote", "sm_phare", "sm_helice", "sm_verre"]
+  },
+  "suite": "reste"
+}

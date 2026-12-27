@@ -285,6 +285,7 @@ body.grandes #finMots:not(:empty) { margin-bottom: 58px; } /* le tampon ne cache
   .carte-ton svg.ton { height: 34px; } .carte-ton i { display: none; } .tuiles.deux .tuile .signe { width: 100px; height: 100px; } .regle p { font-size: 14px; } .regle .grand-signe { display: none; }
   .mot-sens b { font-size: 22px; } .mot-sens .pinyin { font-size: 18px; min-height: 20px; } .case { width: 64px; height: 64px; }
 }
+@media (max-width: 380px) { #titre { font-size: 14px; line-height: 1.05; max-height: 3.2em; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
   #petales { display: none; }

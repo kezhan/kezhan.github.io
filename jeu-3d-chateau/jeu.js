@@ -2,6 +2,7 @@
 // Le monde en 3D est dans monde.js, ce qu'on apprend dans donnees.js.
 // Une mission est une suite d'étapes ; chaque type d'étape a sa petite fonction (touche, perso, choix, pont…).
 import { M, THREE, V3, calme, creeRendu, construis, image as imageMonde, taille, posePont, poseHerse, soir, habille, brille, eteins, vise, ecran, regleQualite } from './monde.js';
+import { cherche, repos, petiteImage, apresAppui } from './chargeur.js';
 import { NOMS, GENS, VUES, MISSIONS } from './donnees.js';
 import { M9 } from './donnees9.js';
 
@@ -240,11 +241,8 @@ function vignette(objets, o = {}) {
   const d = r / Math.tan(THREE.MathUtils.degToRad(13)) * (o.marge || 1.12);
   camV.aspect = w / h; camV.near = d / 50; camV.far = d * 4; camV.updateProjectionMatrix();
   camV.position.set(c.x + d * Math.cos(el) * Math.sin(az), c.y + d * Math.sin(el), c.z + d * Math.cos(el) * Math.cos(az)); camV.lookAt(c);
-  const R = M.rendu, pr = R.getPixelRatio();
-  R.setPixelRatio(1); R.setSize(w, h, false);
-  R.render(sv, camV);
-  const url = R.domElement.toDataURL('image/jpeg', .86);
-  sv.remove(g); R.setPixelRatio(pr); taille();
+  const url = petiteImage(M.rendu, w, h, () => M.rendu.render(sv, camV));
+  sv.remove(g); if (etat.ecran !== 'charge') M.rendu.render(M.scene, M.cam);      // on remet le château avant que la toile ne se montre
   return url;
 }
 function imageDe(spec) {      // ['donjon', …] : des pièces du château ; '@nom' : un habitant ; '#nom' : un objet ; '%nom' : un vieux château
@@ -839,7 +837,10 @@ function accueil() {
 }
 /** Ouvre un écran qui a besoin de tous les modèles : s'il en manque encore, la jauge revient le temps qu'ils arrivent. */
 async function ouvre(f) {
-  if (!toutPret) { montre('charge'); try { await suite; } catch (e) { return; } }
+  if (!toutPret) {
+    montre('charge');
+    try { await suite; } catch (e) { rate(e, () => { $('chargeTxt').textContent = TXT_CHARGE; document.querySelector('#charge .jauge').hidden = false; $('recharger').hidden = true; chargeSuite(); ouvre(f); }); return; }
+  }
   f();
 }
 function plan() {
@@ -978,7 +979,7 @@ function branche() {
   toile.addEventListener('wheel', e => { e.preventDefault(); vue.b.dist = borne(vue.b.dist * Math.exp(e.deltaY * .0012), vue.base * .45, vue.base * 1.7); vue.touche = performance.now(); }, { passive: false });
   toile.addEventListener('contextmenu', e => e.preventDefault());
 
-  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { Son.pret(); Son.toc(); serie(serieDe(+b.dataset.age)); ouvre(plan); }));
+  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { Son.pret(); Son.toc(); serie(serieDe(+b.dataset.age)); apresAppui(b, () => ouvre(plan), Son.actif); }));
   for (const [s, n] of [['.plusFacile', -1], ['.plusDifficile', 1]]) document.querySelector(s).addEventListener('click', () => { Son.toc(); serie(SERIES[borne(SERIES.indexOf(etat.age) + n, 0, 2)]); plan(); $('plan').scrollTop = 0; });
   $('changerAge').addEventListener('click', () => { Son.toc(); accueil(); });
   $('versPlan').addEventListener('click', () => { Son.toc(); plan(); });
@@ -1030,31 +1031,33 @@ function reprise() { if (tourne || document.hidden) return; tourne = true; derni
 
 // ------------------------------------------------------------------ le démarrage
 let suite = null, toutPret = false;
+const TXT_CHARGE = $('chargeTxt').textContent;
 const souffle = ms => new Promise(r => setTimeout(r, ms));
-async function demarre() {
-  creeRendu($('toile')); taille();
-  const jauge = k => { $('jauge').style.width = Math.round(k * 100) + '%'; };
-  await construis(k => jauge(k));
-  M.scene.add(gens, choses, histoire, mesures); histoire.visible = false;
-  fabriqueEtincelles(); fabriqueMarqueur();
-  M.surImage.push(animePersos);
-  M.rendu.compile(M.scene, M.cam);
-  jauge(0);
-  // le château suffit à l'entrée ; les habitants et les vieux châteaux arrivent pendant que l'enfant choisit son âge
+const jauge = k => { $('jauge').style.width = Math.round(k * 100) + '%'; };
+/** Les habitants et les vieux châteaux : ils arrivent pendant que l'enfant choisit son âge. */
+function chargeSuite() {
+  jauge(0); const part = { gens: 0, histoire: 0 };
+  const charge = async n => { const b = await cherche('modeles/' + n + '.suite.glb.gz', k => { part[n] = k; jauge((part.gens * .57 + part.histoire * .43) * .95); }); await repos(); return (await new THREE.GLTFLoader().parseAsync(b, '')).scene; };
   suite = (async () => {
-    let faits = 0;
-    const charge = async f => { const g = await new THREE.GLTFLoader().loadAsync(f); jauge(++faits * .45); return g.scene; };
-    const [g1, g2] = await Promise.all([charge('modeles/gens.glb'), charge('modeles/histoire.glb')]);
-    habille(g1, ''); habille(g2, '');
-    for (const o of [...g1.children, ...g2.children]) protos[o.name] = o;
+    const lus = await Promise.all([charge('gens'), charge('histoire')]);
+    for (const g of lus) { await repos(); habille(g, ''); for (const o of g.children) protos[o.name] = o; }
     toutPret = true;
   })();
-  suite.catch(e => { montre('charge'); rate(e); });
+  suite.catch(() => {});                                    // le message ne vient que si l'enfant en a besoin : voir « ouvre »
   // les vignettes se dessinent d'avance, sans se presser ; le plan fait lui-même celles qui lui manquent
   suite.then(async () => {
     const images = [...MISSIONS[4], ...MISSIONS[7]].map(m => m.image).concat(['@seigneur', '@forgeron', '@cheval', '@paysan', '#marteau', '#foin', '#seau', '#fanion'].map(n => [n]));
     for (const v of images) { do await souffle(400); while (document.hidden); imageDe(v); }
   }, () => {});
+}
+async function demarre() {
+  creeRendu($('toile')); taille();
+  await construis(k => jauge(k));
+  M.scene.add(gens, choses, histoire, mesures); histoire.visible = false;
+  fabriqueEtincelles(); fabriqueMarqueur();
+  M.surImage.push(animePersos);
+  M.rendu.compile(M.scene, M.cam);
+  chargeSuite();                                            // le château suffit à l'entrée
   branche();
   if (Q.has('test')) window.chateauTest = outilsEssai();
   const age = +Q.get('age'), mi = +Q.get('m');
@@ -1095,8 +1098,10 @@ function outilsEssai() {
   };
 }
 
-function rate(e) {
-  console.error(e);
-  $('chargeTxt').textContent = 'Oh ! Le château n’a pas pu se charger. Vérifie la connexion, puis recharge la page.';
+/** Un fichier n'est pas arrivé, même en insistant : un message, et un bouton pour réessayer. */
+function rate(e, encore) {
+  console.error(e); const b = $('recharger');
+  $('chargeTxt').textContent = 'Oh ! Le château n’a pas pu se charger. Vérifie la connexion, puis touche le bouton.';
+  document.querySelector('#charge .jauge').hidden = true; b.hidden = false; b.onclick = encore || (() => location.reload());
 }
-if (window.CHATEAU_GL) demarre().catch(rate);
+if (window.CHATEAU_GL) demarre().catch(e => rate(e));

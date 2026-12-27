@@ -264,7 +264,7 @@ svg { display: block; }
   .panier { grid-template-columns: repeat(5, 7.2rem); grid-auto-rows: 7.2rem; }
   #comptoir { flex-direction: column; padding: 1.6rem 1.5rem calc(2rem + env(safe-area-inset-bottom, 0px)); min-height: 30rem; justify-content: center; }
   #sources { justify-content: center; gap: 1.2rem; } .caisse { width: 13rem; }
-  .clavier { grid-template-columns: repeat(6, 7rem); } #valider { width: 12rem; height: 12rem; }
+  .clavier { grid-template-columns: repeat(6, 7rem); } .touche { min-height: 44px; } #valider { width: 12rem; height: 12rem; }
   #accueil, #fin { padding: 6rem 1.5rem 1rem; } #accueil h1 span { font-size: 5rem; } #accueil h1 b { font-size: 10rem; } .choix { gap: 2.4rem; } .carte { width: 22rem; } .carte > svg { width: 10rem; }
   .bravo { font-size: 9rem; } #parade svg { width: 9.5rem; } .paquet { height: 9rem; } .carte span { font-size: 3rem; } .carte span svg { height: 3.8rem; }
 }
@@ -281,7 +281,7 @@ svg { display: block; }
 /* ---------- téléphone couché : l'atelier prend la place libre au milieu, les touches tiennent sur une ligne ---------- */
 @media (orientation: landscape) and (max-height: 470px) {
   #atelier { flex-basis: 82rem; gap: .8rem; }
-  .clavier { grid-template-columns: repeat(11, 46px); gap: 5px; } .touche { height: 50px; line-height: 50px; } .touche.eff { order: 1; } .touche svg { margin: 0 auto; }
+  .clavier { grid-template-columns: repeat(11, clamp(44px, 6.6vw, 46px)); gap: 5px; } .touche { height: 50px; line-height: 50px; } .touche.eff { order: 1; } .touche svg { margin: 0 auto; }
   .panier { grid-template-columns: repeat(5, 46px); grid-auto-rows: 46px; }
   #atelier:has(#rendu) { flex: 0 1 min(64vw, 100rem); } #colClient:has(~ #atelier #rendu) { width: 28rem; } .haut:has(+ .bas) > .aide { flex-direction: row; align-items: center; justify-content: space-evenly; } #paye { flex-wrap: nowrap; gap: 2px; } #paye .sou { height: 4rem; } .bas .plateau { padding-left: .6rem; padding-right: .6rem; } .bas .plateau small { white-space: nowrap; } #rendu { gap: 3px; } #rendu .sou { min-width: 44px; height: 44px; } .plateau { min-height: 0; } .plateau.rendre { position: relative; flex: 3.2; }
   .idee { position: absolute; left: 32%; top: .3rem; margin: 0; padding: 0; border: 0; }      /* l'idée monte à côté de « Tu rends » : les pièces gardent leur taille */
@@ -369,7 +369,7 @@ svg { display: block; }
 </div>
 <div class="haut-d">
   <button class="pastille" id="btnAccueil" aria-label="Revenir à l’accueil" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 12h3v8h5v-5h4v5h5v-8h3z" fill="#fff"/></svg></button>
-  <button class="pastille" id="son" aria-label="Couper ou remettre le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="#fff"/><path class="onde" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path class="barre" d="M16 9l6 6M22 9l-6 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+  <button class="pastille" id="son" aria-label="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="#fff"/><path class="onde" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path class="barre" d="M16 9l6 6M22 9l-6 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
 </div>
 <div id="doigt" hidden aria-hidden="true"><svg viewBox="0 0 100 120"><path d="M42 118c-14-4-24-18-26-34l-4-22c-1-8 9-11 12-3l4 12V18c0-11 15-11 15 0v34l22 4c12 2 19 9 18 21l-2 20c-1 12-10 21-22 21z" fill="#fff" stroke="#1d2340" stroke-width="5" stroke-linejoin="round" transform="rotate(180 50 60)"/></svg></div>
 
@@ -913,8 +913,8 @@ addEventListener('keydown', e => {
 });
 for (const el of [elBulle, elClient]) el.addEventListener('click', () => { if (etat && !occupe) parler(phrase()); });   // toucher le client : il répète
 $("#btnAccueil").addEventListener('click', accueil);
-$('#son').addEventListener('click', e => { muet = !muet; garde.muet = muet; sauver(); e.currentTarget.classList.toggle('muet', muet); e.currentTarget.setAttribute('aria-pressed', String(muet)); if (muet) taire(); if (actx) muet ? actx.suspend() : actx.resume(); if (!muet) son.pop(5); });
-$('#son').classList.toggle('muet', muet); $('#son').setAttribute('aria-pressed', String(muet));
+$('#son').addEventListener('click', e => { muet = !muet; garde.muet = muet; sauver(); e.currentTarget.classList.toggle('muet', muet); e.currentTarget.setAttribute('aria-pressed', String(muet)); e.currentTarget.setAttribute('aria-label', muet ? 'Remettre le son' : 'Couper le son'); if (muet) taire(); if (actx) muet ? actx.suspend() : actx.resume(); if (!muet) son.pop(5); });
+$('#son').classList.toggle('muet', muet); $('#son').setAttribute('aria-pressed', String(muet)); $('#son').setAttribute('aria-label', muet ? 'Remettre le son' : 'Couper le son');
 majAccueil();
 addEventListener('resize', taille);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (etat) tenir(); });   // la police arrivée, les hauteurs changent

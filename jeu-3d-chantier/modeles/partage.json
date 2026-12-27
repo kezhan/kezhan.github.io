@@ -1,0 +1,8 @@
+{
+  "entree": {
+    "ecole": "tout",
+    "engins": ["pelleteuse", "verin1", "verin2", "verin3"],
+    "objets": ["ouvriere", "enfant1", "enfant2", "cone", "barriere", "cloture", "piquet", "palette", "sacs", "tonneau", "rocher", "poutre", "cale", "planche", "coffrage", "baraque", "arbre", "arbre2", "buisson", "maison1", "maison2", "toboggan", "banc", "drapeau", "panneau"]
+  },
+  "suite": "reste"
+}

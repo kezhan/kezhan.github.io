@@ -5,7 +5,7 @@
 <script type="module">
 import * as W from './monde.js';
 const q = new URLSearchParams(location.search), n = (k, d) => q.has(k) ? +q.get(k) : d; window.W = W;
-W.creeRendu(document.getElementById('c')); await W.construis(); W.regleQualite(n('q', 0));
+W.creeRendu(document.getElementById('c')); await W.construis(() => {}); await W.construisSuite(() => {}); W.regleQualite(n('q', 0));
 if (q.get('l') === 'laby') W.labyrinthe(['#########', '#...#...#', '#.#.#.#.#', '#.#...#.#', '#.#####.#', '#.......#', '#########']);
 W.va(q.get('l') || 'dehors'); if (q.has('saison')) W.nil({ saison: n('saison'), eau: n('eau', 0), limon: n('limon', 0) });
 W.regarde({ c: [n('x', -15), n('y', 4), n('z', 10)], r: n('r', 70), az: n('az', .9), el: n('el', .22) }, 0);

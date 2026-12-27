@@ -61,3 +61,11 @@ la place des animaux à l'écran (`ou(id)`) et ce qui les cache éventuellement 
 - perf : triangles, appels de dessin, images par seconde, poids du dossier.
 
 `outils/avant-apres/` garde des captures du jeu avant et après la reprise de décembre 2026 (cadrage, modèles).
+
+## Ce que le jeu télécharge
+
+Le jeu ne lit pas les `.glb` : il lit les `modeles/*.glb.gz`, plus légers, qui en sont tirés sans rien changer aux formes. `entree` est ce que montre le premier écran, `suite` arrive pendant que l'enfant choisit son âge (partage écrit dans `modeles/partage.json`).
+Après chaque export de Blender (et après `alleger-glb.js`), depuis la racine du site :
+
+    node outils-jeux/partager-glb.js jeu-3d-safari
+    node outils-jeux/partager-glb.js --verifier

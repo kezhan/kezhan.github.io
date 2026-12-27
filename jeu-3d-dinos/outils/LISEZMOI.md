@@ -82,3 +82,11 @@ On n'est jugé qu'en touchant « Vérifier ».
 | Notre espèce : 300 000 ans | Jebel Irhoud, au Maroc. |
 | Astéroïde : 10 km, 20 km par seconde, tombé au Mexique | Cratère de Chicxulub. L'atmosphère n'a pas de bord net : 100 km est la limite admise de l'espace. |
 | Les oiseaux sont des dinosaures | Classification actuelle. |
+
+## Ce que le jeu télécharge
+
+Le jeu ne lit pas les `.glb` : il lit les `modeles/*.glb.gz`, plus légers, qui en sont tirés sans rien changer aux formes. `entree` (le décor et le tyrannosaure) est ce que montre le premier écran, `suite` arrive pendant que l'enfant choisit son âge (partage écrit dans `modeles/partage.json`).
+Après chaque export de Blender (et après `alleger-glb.js`), depuis la racine du site :
+
+    node outils-jeux/partager-glb.js jeu-3d-dinos
+    node outils-jeux/partager-glb.js --verifier      # tous.js le lance aussi

@@ -78,7 +78,7 @@
     O.toutArreter(); $('bravoPepin').innerHTML = O.pepin(true); $('bravoEtoiles').hidden = true; $('paquet').hidden = true;
     $('bravoTitre').textContent = justes >= 8 ? O.typo('Bravo, ' + moi.nom + ' !') : 'Série finie'; $('bravoTexte').textContent = t + (sus.length ? ' Maintenant, tu sais :' : '');
     var ul = $('bravoMots'); ul.innerHTML = ''; sus.forEach(function (s) { ul.appendChild(el('li', '', s)); });
-    $('versCarte').textContent = 'Accueil'; $('continuer').hidden = false; $('continuer').textContent = 'Encore dix questions'; $('bravo').className = 'libre'; $('bravo').hidden = false; O.son.fanfare(); O.retenir(t); if (+moi.age < 6) O.dire(t, true);
+    $('autreJeu').hidden = false; $('versCarte').textContent = 'Accueil'; $('continuer').hidden = false; $('continuer').textContent = 'Encore dix questions'; $('bravo').className = 'libre'; $('bravo').hidden = false; O.son.fanfare(); O.retenir(t); if (+moi.age < 6) O.dire(t, true);
     O.plusTard(function () { try { $('continuer').focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 400);
   }
   // pour outils/jouer.js, en lecture seule

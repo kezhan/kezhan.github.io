@@ -16,7 +16,16 @@ async function toucherLieu(J, l) {
 }
 function reponse(J, nom) { return J.page.locator('#reponses button[data-nom="' + nom.replace(/"/g, '\\"') + '"]').tap({ force: true }); }
 async function pose(J, avant) { await J.attendre(function (a) { var j = window.__jeu.etat; return !j.occupe && !j.lu && j.q && j.iq !== a; }, avant, 'la question suivante', 20000); await J.pause(1100); }
+// à trois ans, le globe se tourne tout seul : on touche l'animal quand il ne bouge plus
+async function immobile(J) {
+  await J.eval(function () { window.__ici = null; });
+  await J.attendre(function () {
+    var ici = [].map.call(document.querySelectorAll('.pastille'), function (p) { var r = p.getBoundingClientRect(); return Math.round(r.left) + ',' + Math.round(r.top); }).join(' '), t = Date.now();
+    if (window.__ici !== ici) { window.__ici = ici; window.__depuis = t; return false; } return t - window.__depuis > 600;
+  }, null, 'le globe arrêté', 10000);
+}
 async function question(J, e, rate) {
+  if (e.serie === 3) await immobile(J);
   var q = e.q, nom = (q.enigme ? 'enigme' : q.id || q.type) + '-' + (q.etape + 1); await entier(J, nom);
   if (rate) {
     if (q.type === 'mots') await reponse(J, q.c[2]); else if (q.type === 'suite') await reponse(J, q.c[1]);
@@ -27,6 +36,7 @@ async function question(J, e, rate) {
     if (q.aide && !q.enigme) { var h = await J.eval(function () { return document.querySelector('#indices').textContent; }); J.verifie(h.indexOf(q.aide) >= 0, 'l’erreur est expliquée (' + nom + ')'); }
     if (q.type === 'paire') J.verifie(await J.eval(function () { return !!document.querySelector('#reponses .cible'); }), 'la bonne image brille');
   }
+  if (rate && e.serie === 3 && q.type === 'animal') { await J.attendre(function () { return window.__jeu.etat.montre; }, null, 'le jeu montre la réponse', 10000); await immobile(J); }      // après une erreur, le globe tourne vers la réponse
   if (q.type === 'mots') await reponse(J, q.c[0]); else if (q.type === 'suite') for (var c of q.c) { await reponse(J, c); await J.attendre(function (n) { return document.querySelector('#reponses button.pris[data-nom="' + n + '"]'); }, c, 'réponse prise : ' + c, 5000); }
   else if (q.type === 'paire') await reponse(J, q.le); else if (q.type === 'animal') { if ((await etat(J)).serie !== 3) { await J.eval(function (l) { var j = window.__jeu; j.tourner(l.lat, l.lon, 1, 0); return new Promise(function (fin) { requestAnimationFrame(function () { requestAnimationFrame(function () { requestAnimationFrame(fin); }); }); }); }, q.lieu); await J.pause(300); } await J.page.locator('.pastille[aria-label="' + q.le + '"]').tap({ force: true }); }
   else if (q.type === 'maison') await J.page.locator('.pastille[aria-label="la maison"]').tap({ force: true }); else await toucherLieu(J, q.lieu);
@@ -65,7 +75,7 @@ module.exports = {
       var n = (await crans(J))[1]; await J.clic('#final-rejouer'); await J.pause(500); await partir(J, 7); e = await etat(J); J.verifie(e.serie === 9 && e.q.etape === 0, 'on repart du début'); await etapes(J, 1, true); await J.pause(9000); J.verifie((await crans(J))[1] === n, 'un voyage refait ne compte pas');
     }
     if (age === 5) {      // cinq ans, mais un niveau de dix et demi : le grand tour, et tout s'écoute
-      await J.eval(function () { var k = 'joueurs-crans-essai1', c = JSON.parse(localStorage.getItem(k)); c['jeu-tour-du-monde'] = [10.4, 30, 0, '7']; localStorage.setItem(k, JSON.stringify(c)); });
+      await J.eval(function () { var k = 'joueurs-crans-essai1', c = JSON.parse(localStorage.getItem(k)); c['jeu-tour-du-monde'] = [10.4, 30, 0, '7']; localStorage.setItem(k, JSON.stringify(c)); }); await J.vivant();
       await J.page.reload(); await J.page.waitForFunction(module.exports.pret); await J.clic('.choix-age[data-age="7"]'); await J.eval(function () { __voix.dit.length = 0; }); await J.clic('#btn-partir'); await J.pause(1600); e = await etat(J); J.verifie(e.serie === 9 && e.q.etape === 4, 'niveau 10,4 : étape 5 ' + JSON.stringify(e));
       await J.eval(function () { var j = window.__jeu.etat; if (!document.querySelector('#album-timbres [data-aller]')) throw new Error('étapes sautées absentes'); }); await J.clic('#btn-album'); await J.pause(300); await J.controle('album étapes sautées'); await J.clic('#album-timbres [data-aller="2"]'); await J.pause(1500); e = await etat(J); J.verifie(e.q.etape === 2, 'on revient à une étape sautée');
       await J.pause(3000); var dit = (await J.dit()).join(' | '), t = await J.eval(function () { return document.querySelector('#consigne').textContent.replace(/\s+/g, ' '); }); J.verifie(dit.indexOf(t.slice(0, 25)) >= 0 && /Inde : /.test(dit), 'la question et le tableau sont dits : ' + dit); if (e.q.c) J.verifie(e.q.c.every(function (x) { return dit.indexOf(x.replace(/\s/g, ' ')) >= 0; }), 'les réponses sont dites : ' + dit);

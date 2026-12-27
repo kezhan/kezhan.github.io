@@ -536,7 +536,7 @@
     var age = etat.age, m = mission(), liste = Mots.M[age], n = etat.fautes <= 1 ? 3 : etat.fautes <= 4 ? 2 : 1;
     mem.p[age][m.id] = Math.max(mem.p[age][m.id] || 0, n); noter();
     var tout = nbFaits(age) === liste.length, dernier = etat.mi === liste.length - 1;
-    toutArreter(); $('bravoEtoiles').hidden = false; $('bravo').className = ''; $('versCarte').textContent = 'Les missions';
+    toutArreter(); $('bravoEtoiles').hidden = false; $('bravo').className = ''; $('autreJeu').hidden = true; $('versCarte').textContent = 'Les missions';
     $('bravoPepin').innerHTML = Images.pepin(true);
     Array.prototype.forEach.call($('bravoEtoiles').children, function (i, j) { i.className = j < n ? 'oui' : ''; i.style.animationDelay = (0.25 + j * 0.25) + 's'; });
     $('bravoTitre').textContent = tout && dernier ? 'Tous les mots sont attrapés\u00a0!' : 'Mission réussie\u00a0!';

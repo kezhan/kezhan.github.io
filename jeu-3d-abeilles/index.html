@@ -11,6 +11,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="moteur/three.min.js">
+<link rel="modulepreload" href="jeu.js">
+<link rel="modulepreload" href="monde.js">
+<link rel="preload" href="modeles/ruche.entree.glb.gz" as="fetch" crossorigin>
 </head>
 <body data-ecran="charge">
 
@@ -19,9 +23,11 @@
 
 <main>
   <section id="charge" class="panneau">
-    <p class="sur">Les abeilles se réveillent…</p>
+    <p class="sur" id="chargeSur">Les abeilles se réveillent…</p>
     <h1>La ruche <span>en 3D</span></h1>
     <div class="barreCharge" role="progressbar" aria-label="Chargement" aria-valuemin="0" aria-valuemax="100"><i id="avance"></i></div>
+    <p class="histoire" id="chargeTxt" hidden>Oh&nbsp;! Les abeilles n’ont pas pu arriver. Vérifie la connexion, puis touche le bouton.</p>
+    <div class="choix" id="chargeEncore" hidden><button type="button" class="grand" id="bEncore">Réessayer</button><a href="../jeux/">Retour aux jeux</a></div>
   </section>
 
   <section id="sansgl" class="panneau" hidden>

@@ -9,6 +9,25 @@
 <meta name="theme-color" content="#0b3a66">
 <link rel="preload" href="moteur/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="moteur/three.min.js">
+<link rel="modulepreload" href="jeu.js">
+<link rel="modulepreload" href="monde.js">
+<link rel="modulepreload" href="donnees.js">
+<link rel="preload" href="modeles/baleine.entree.glb.gz" as="fetch" crossorigin>
+<link rel="preload" href="modeles/baudroie.entree.glb.gz" as="fetch" crossorigin>
+<link rel="preload" href="modeles/cachalot.entree.glb.gz" as="fetch" crossorigin>
+<link rel="preload" href="modeles/calmar.entree.glb.gz" as="fetch" crossorigin>
+<link rel="preload" href="modeles/clown.entree.glb.gz" as="fetch" crossorigin>
+<link rel="preload" href="modeles/dauphin.entree.glb.gz" as="fetch" crossorigin>
+<link rel="preload" href="modeles/decor.entree.glb.gz" as="fetch" crossorigin>
+<link rel="preload" href="modeles/dumbo.entree.glb.gz" as="fetch" crossorigin>
+<link rel="preload" href="modeles/lanterne.entree.glb.gz" as="fetch" crossorigin>
+<link rel="preload" href="modeles/meduse.entree.glb.gz" as="fetch" crossorigin>
+<link rel="preload" href="modeles/pieuvre.entree.glb.gz" as="fetch" crossorigin>
+<link rel="preload" href="modeles/poisson.entree.glb.gz" as="fetch" crossorigin>
+<link rel="preload" href="modeles/requin.entree.glb.gz" as="fetch" crossorigin>
+<link rel="preload" href="modeles/sousmarin.entree.glb.gz" as="fetch" crossorigin>
+<link rel="preload" href="modeles/tortue.entree.glb.gz" as="fetch" crossorigin>
 </head>
 <body data-ecran="charge">
 
@@ -18,9 +37,11 @@
 
 <main>
   <section id="charge" class="panneau">
-    <p class="sur">Préparation du sous-marin…</p>
+    <p class="sur" id="chargeSur">Préparation du sous-marin…</p>
     <h1>La grande <span>plongée</span></h1>
     <div class="barreCharge" role="progressbar" aria-label="Chargement" aria-valuemin="0" aria-valuemax="100"><i id="avance"></i></div>
+    <p class="histoire" id="chargeTxt" hidden>Oh&nbsp;! Le sous-marin n’a pas pu plonger. Vérifie la connexion, puis touche le bouton.</p>
+    <div class="choix" id="chargeEncore" hidden><button type="button" class="grand" id="bEncore">Réessayer</button><a href="../jeux/">Retour aux jeux</a></div>
   </section>
 
   <section id="sansgl" class="panneau" hidden>

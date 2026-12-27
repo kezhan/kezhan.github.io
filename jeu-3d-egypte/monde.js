@@ -4,6 +4,7 @@
 import * as THREE from './lib/three-gltf.min.js';
 import { alea, toile, texture, faitTextures, matiere, prepare } from './matieres.js';
 import { murTombeau, murAtelier, plafond } from './peintures.js';
+import { cherche, repos } from './chargeur.js';
 
 export { THREE };
 export const V3 = THREE.Vector3;
@@ -431,13 +432,26 @@ export function ombreVers(c, R, dir) {                    // le cadre de l'ombre
   const o = soleil.shadow, k = o.camera; k.left = k.bottom = -R; k.right = k.top = R; k.near = .5; k.far = R * 6 + 20; k.updateProjectionMatrix(); o.bias = -.0004; o.normalBias = Math.min(.12, R * .0035); M.ombreSale = 3;
 }
 
+// les modèles d'une partie (modeles/*.PARTIE.glb.gz, faits par outils-jeux/partager-glb.js) ; poids : en ko, pour la jauge
+async function modeles(partie, poids, avance) {
+  const c = new THREE.GLTFLoader(), noms = Object.keys(poids), f = {}, tot = noms.reduce((s, n) => s + poids[n], 0);
+  const l = await Promise.all(noms.map(async n => { const o = await cherche('modeles/' + n + '.' + partie + '.glb.gz', k => { f[n] = k; avance(noms.reduce((s, q) => s + (f[q] || 0) * poids[q], 0) / tot); }); return (await c.parseAsync(o, '')).scene; }));
+  for (const g of l) for (const o of [...g.children]) M.proto[o.name] = prepare(o);
+}
+function ajoute(nom, g) { M.lieux[nom] = g; g.visible = false; M.scene.add(g); }
+/** La vallée du Nil : tout ce que montre l'entrée. */
 export async function construis(avance) {
-  faitTextures(); uni.rides.value = texSable(); const c = new THREE.GLTFLoader(), noms = ['decor', 'vivants', 'objets'], f = [0, 0, 0];
-  const tot = [420, 773, 755]; await Promise.all(noms.map(async (n, i) => { const g = await c.loadAsync('modeles/' + n + '.glb', e => { f[i] = Math.min(1, e.loaded / (tot[i] * 1000)); avance && avance((f[0] * .2 + f[1] * .4 + f[2] * .4) * .8); }); for (const o of [...g.scene.children]) M.proto[o.name] = prepare(o); }));
-  const L = M.lieux; L.dehors = dehors(); avance && avance(.88); L.coupe = lieuCoupe(); L.atelier = atelier(); L.tombeau = tombeau(); L.laby = new THREE.Group(); L.fouille = fouille(); fabriquePoussiere();
-  for (const k in L) { L[k].visible = false; M.scene.add(L[k]); }
+  const arrive = modeles('entree', { decor: 185, vivants: 330 }, k => avance(k * .85)); arrive.catch(() => {});
+  faitTextures(); uni.rides.value = texSable(); await arrive;
+  ajoute('dehors', dehors()); avance(.95); fabriquePoussiere();
   { const pm = new THREE.PMREMGenerator(M.rendu), s = new THREE.Scene(); s.add(ciel.clone()); M.scene.environment = pm.fromScene(s, 0, 1, 100).texture; pm.dispose(); }
-  sableNeuf(); nil({}); avance && avance(1);
+  nil({}); avance(1);
+}
+/** Les autres lieux et leurs objets : ils arrivent pendant que l'enfant choisit son âge. Un lieu à la fois, pour ne pas retarder le doigt. */
+export async function construisSuite(avance) {
+  await modeles('suite', { decor: 3, vivants: 119, objets: 391 }, k => avance(k * .8));
+  let n = 0; for (const [nom, f] of [['coupe', lieuCoupe], ['atelier', atelier], ['tombeau', tombeau], ['laby', () => new THREE.Group()], ['fouille', fouille]]) { await repos(); if (!M.lieux[nom]) ajoute(nom, f()); avance(.8 + ++n * .04); }
+  sableNeuf(); M.complet = true;
 }
 
 // ------------------------------------------------------------------ chaque image

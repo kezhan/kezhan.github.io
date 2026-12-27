@@ -38,7 +38,7 @@ module.exports = {
     J.verifie(await J.eval(function () { return __fractions.jeu.defis.length; }) === n, n + ' défis');
     for (k = 0; k < n; k++) { await pret(J, k); d = (await etat(J)).d; await J.controle(d.act + (k + 1)); if (age === 3 && d.cartes) J.verifie(d.cartes.length === 2, 'à 3 ans, deux cartes'); await reussir(J, d); }
     await J.attendre(function () { return document.body.dataset.ecran === 'fete'; }, null, 'la fête', 20000); await J.pause(900); await J.controle('fete');
-    J.verifie(await J.eval(function () { return Joueurs.difficulte(); }) > age, 'le cran monte avec les réussites'); await J.clic('#versCarte'); await J.pause(300);
+    J.verifie(await J.eval(function () { return Joueurs.force(Joueurs.actif(), 'jeu-fractions'); }) > age, 'le cran monte avec les réussites'); await J.clic('#versCarte'); await J.pause(300);
     if (age < 9) return;
     for (i = age === 9 ? 8 : 12; i < (age === 9 ? 12 : 16); i++) {
       await J.eval(function (i) { __fractions.lancer(i); }, i);

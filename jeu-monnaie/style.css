@@ -152,7 +152,7 @@ body[data-age="4"] .etape .nom { font-size: clamp(13px, 2vmin, 18px); font-weigh
 .etals .etiq.long b { font-size: clamp(14px, 2.4vmin, 22px); }
 .ecran .mot { font-size: .5em; }
 .etiq b i { font-style: normal; }
-@media (max-width: 639px) { .carte .etiq.long { padding: 3px 8px 4px 14px; } .carte .etiq.long b { white-space: normal; text-align: center; line-height: 1; font-size: 20px; padding-left: 0; } .carte .etiq.long b i { display: block; font-size: 12px; } }
+@media (max-width: 639px), (orientation: landscape) and (max-width: 760px) and (max-height: 480px) { .carte .etiq.long { padding: 3px 8px 4px 14px; } .carte .etiq.long b { white-space: normal; text-align: center; line-height: 1; font-size: 20px; padding-left: 0; } .carte .etiq.long b i { display: block; font-size: 12px; } }
 .article.seul .etiq.long b { font-size: clamp(24px, 5vmin, 46px); }
 .article.seul .etiq b { font-size: clamp(34px, 7vmin, 64px); padding: 6px 14px 6px 22px; }
 .points { display: grid; grid-template-columns: repeat(5, auto); gap: 4px; padding: 0 0 5px 8px; }

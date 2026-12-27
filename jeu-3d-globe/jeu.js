@@ -7,6 +7,7 @@
  * Rien n'est envoyé nulle part.
  */
 import { creerMonde, webglPossible, ecart } from './monde.js';
+import { apresAppui } from './chargeur.js';
 import { PAYS, FLEUVES } from './terre.js';
 import { MISSIONS, LIEUX, NOMS_PAYS, ENCLAVES, NOMS_FLEUVES, ANIMAUX, ouVit, AFRIQUE, AMNORD } from './donnees.js';
 
@@ -619,7 +620,7 @@ function brancher() {
     else if ((e.key === ' ' || e.key === 'Enter') && e.target === document.body) { const v = monde.vue; toucher(monde.viser(v.cx, v.cy), v.cx, v.cy); e.preventDefault(); }   // toucher le milieu du globe
   });
 
-  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => demarrer(serieDe(+b.dataset.age))));
+  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { audio(); apresAppui(b, () => demarrer(serieDe(+b.dataset.age)), !garde.muet); }));
   const changer = n => () => { sons.clic(); $('passeport').hidden = true; oterEtiquettes(); demarrer(SERIES[Math.max(0, Math.min(2, SERIES.indexOf(age) + n))]); };
   document.querySelectorAll('.plusFacile').forEach(b => { b.onclick = changer(-1); }); document.querySelectorAll('.plusDifficile').forEach(b => { b.onclick = changer(1); });
   $('redire').onclick = () => { audio(); dire(aRedire, true); };

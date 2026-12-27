@@ -2,6 +2,7 @@
 // monde.js bâtit les lieux en 3D, missions.js raconte les seize premières missions, missions9.js la série difficile (gravité, orbites), interface.js tient les boutons et les jauges.
 import { $, Q, E, Son, Stop, arrete, creeRendu, branchesDoigt, demarre, suspend, viser, vue, redire, tais, dire, amorceVoix, image, V3, ecran, centre, vise, borne, rendu, toile, calme } from './moteur.js';
 import { charge, aller, remonte, montre, F, G, astres } from './monde.js';
+import { apresAppui } from './chargeur.js';
 import { MISSIONS, icone, nettoie } from './missions.js';
 import { etat, range, voile, tenu, relache, typo } from './interface.js';
 
@@ -94,7 +95,7 @@ function reussie(i) {
 }
 
 // ------------------------------------------------------------------ les boutons
-for (const b of document.querySelectorAll('.age')) b.onclick = () => { Son.pret(); Son.toc(); if (Son.actif) amorceVoix(); serie(+b.dataset.age); ouvre(() => { serie(serieDe(E.age)); plan(); }); };
+for (const b of document.querySelectorAll('.age')) b.onclick = () => { Son.pret(); Son.toc(); if (Son.actif) amorceVoix(); serie(+b.dataset.age); apresAppui(b, () => ouvre(() => { serie(serieDe(E.age)); plan(); })); };
 for (const [s, n] of [['.plusFacile', -1], ['.plusDifficile', 1]]) document.querySelectorAll(s).forEach(b => { b.onclick = () => { Son.toc(); serie(SERIES[borne(SERIES.indexOf(E.age) + n, 0, 2)]); plan(); }; });
 $('changerAge').onclick = accueil;
 $('versPlan').onclick = () => { Son.toc(); plan(); };
@@ -126,7 +127,8 @@ async function ouvre(f) {
 }
 function rate(e) {
   console.error(e);
-  $('chargeTxt').textContent = 'Oh ! Le chargement n’a pas marché. Vérifie la connexion, puis recharge la page.';
+  $('chargeTxt').textContent = 'Oh ! Le chargement n’a pas marché. Vérifie la connexion, puis touche le bouton.';
+  document.querySelector('#charge .jauge').hidden = true; $('recharger').hidden = false; $('recharger').onclick = () => location.reload();
 }
 charge(p => { $('jauge').style.width = Math.round(p * 100) + '%'; }).then(({ reste }) => {
   suite = reste.then(() => { toutPret = true; }); suite.catch(e => { ecranDe('charge'); rate(e); });

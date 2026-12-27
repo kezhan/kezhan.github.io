@@ -35,3 +35,11 @@ La porte « 7 » ouvre cette série quand le niveau de l'enfant atteint 8,8, ou 
 | Rampe d'accès | 5 % au plus ; 8 % admis sur 2 m, 10 % sur 0,50 m | arrêté du 20 avril 2017 (bâtiments neufs ouverts au public) |
 | Vérin | force et surface dans le même rapport, chemin dans le rapport inverse | principe de Pascal |
 | Briques | décalages 12 ÷ 1, 12 ÷ 2, 12 ÷ 3… pour des briques de 24 cm | centre d'équilibre de la pile |
+
+## Ce que le jeu télécharge
+
+Le jeu ne lit pas les `.glb` : il lit les `modeles/*.glb.gz`, plus légers, qui en sont tirés sans rien changer aux formes. `entree` est ce que montre le premier écran, `suite` arrive pendant que l'enfant choisit son âge (partage écrit dans `modeles/partage.json`).
+Après chaque export de Blender (et après `alleger-glb.js`), depuis la racine du site :
+
+    node outils-jeux/partager-glb.js jeu-3d-chantier
+    node outils-jeux/partager-glb.js --verifier

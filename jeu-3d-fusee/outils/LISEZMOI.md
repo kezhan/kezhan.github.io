@@ -154,3 +154,11 @@ Vols calculés avec la vraie loi (µ = 398 600 km³/s², rayon 6 371 km) : 7,67 
 transfert de 400 à 10 000 km : + 1,45 puis + 1,16 km/s. Le voyage de 3 jours vers la Lune ne tient compte que de l'attraction de la Terre ; la Lune
 avance de 360 ÷ 27,3 ≈ 13,2° par jour. Simplifications : engins, antenne, Lune et (mission 6) Terre dessinés bien plus gros ; la station vole
 réellement vers 400 km, ici à 2 000 km pour qu'on la voie ; orbites toutes dans le même plan ; à l'arrivée, la capsule tourne autour de la Lune sans calcul.
+
+## Ce que le jeu télécharge
+
+Le jeu ne lit pas les `.glb` : il lit les `modeles/*.glb.gz`, plus légers, qui en sont tirés sans rien changer aux formes. `entree` (le pas de tir et la fusée) est ce que montre le premier écran, `suite` arrive pendant que l'enfant choisit son âge (partage écrit dans `modeles/partage.json`).
+Après chaque export de Blender (et après `alleger-glb.js`), depuis la racine du site :
+
+    node outils-jeux/partager-glb.js jeu-3d-fusee
+    node outils-jeux/partager-glb.js --verifier      # tous.js le lance aussi

@@ -62,5 +62,5 @@ export async function ouvrir(toile, joueur, calme) {
   function lancer() { if (!tourne) { tourne = true; avant = performance.now(); requestAnimationFrame(image); } }
   addEventListener('resize', dimensions); document.addEventListener('visibilitychange', () => { if (!document.hidden) lancer(); }); toile.addEventListener('webglcontextlost', e => { e.preventDefault(); }); toile.addEventListener('webglcontextrestored', lancer);
   dimensions(); habiller(0); poser(0, -1); perso.objet.position.copy(pos); camera(1); lancer();
-  return { perso, habiller, poser, effacer, semer, aller, cadre, coffre: o => { coffre = o ? 1 : 0; }, recadrer: () => camera(1), ou: () => { const p = pos.clone(); p.y += 2.2; p.project(cam); return { x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H }; }, etat: () => ({ ici, saut: !!saut, net }) };
+  return { perso, habiller, poser, effacer, semer, aller, cadre, coffre: o => { coffre = o ? 1 : 0; }, recadrer: () => camera(1), ou: () => { const p = pos.clone(); p.y += 2.2; p.project(cam); return { x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H }; }, etat: () => ({ ici, saut: !!saut, net, habits: perso.habits() }) };
 }
