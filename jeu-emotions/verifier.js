@@ -4,7 +4,7 @@
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm');
 var f = { window: {} }; f.window.window = f.window;
-['decors.js', 'persos.js', 'missions.js', 'grands.js', 'histoires.js'].forEach(function (n) { vm.runInNewContext(fs.readFileSync(path.join(__dirname, n), 'utf8'), f); });
+['decors.js', 'persos.js', 'missions.js', 'grands.js', 'histoires.js', 'deux/enfants.js', 'deux/lieux.js', 'deux/histoires.js'].forEach(function (n) { vm.runInNewContext(fs.readFileSync(path.join(__dirname, n), 'utf8'), f); });
 var P = f.window.Persos, O = f.window.Decors.O, D = f.window.Missions, MOTS = D.MOTS;
 var DE_BASE = ['joie', 'tristesse', 'colere', 'peur', 'surprise', 'degout'];   // les six visages connus à 4 ans
 var n = 0, soucis = [];
@@ -155,6 +155,43 @@ var clesDites = {};
 });
 Object.keys(JEUX).forEach(function (k) { if (k !== 'qui') verif(clesDites[k], 'le jeu « ' + k + ' » n’est contrôlé nulle part'); });
 
+/* les deux côtés : chaque histoire a ses deux côtés complets ; tout ce qui est nommé est dessiné, dans le cadre ; rien n'y est noté */
+var DC = f.window.DeuxCotes, EN = f.window.Enfants, LI = f.window.Lieux;
+verif(DC.length >= 6 && DC.length <= 8 && uniques(DC.map(function (h) { return h.id; })) && uniques(DC.map(function (h) { return h.titre; })), 'deux côtés : de six à huit histoires différentes');
+verif(DC.filter(function (h) { return h.tout; }).length === 4, 'deux côtés : quatre histoires toutes simples');
+DC.forEach(function (h) {
+  var ou = 'deux côtés, ' + h.id, qa = h.a.qui, qb = h.b.qui;
+  function scene(s, la, avec) {
+    var v = s.v || [0, 960]; verif(v[0] >= -200 && v[0] + v[1] <= 1000 && v[1] >= 400, la + ' : cadre ' + v); verif(s.g.length > 0 && s.g.length < 5, la + ' : personnages');
+    s.g.forEach(function (g) {
+      var o = g[3] || {}; verif(!!EN.QUI[g[0]], la + ' : inconnu ' + g[0]); visage(g[2], la); verif(g[1] - 40 >= v[0] && g[1] + 40 <= v[0] + v[1], la + ' : ' + g[0] + ' sort du cadre'); if (o.pose) verif(!!EN.BRAS[o.pose], la + ' : geste ' + o.pose); if (o.tient) objet(o.tient, la);
+      verif(Object.keys(o).every(function (k) { return /^(pose|t|tient|taille|y|z|assis|court|pull|pans)$/.test(k); }), la + ' : réglage inconnu ' + Object.keys(o));
+    });
+    (s.o || []).concat(s.d || []).forEach(function (x) { objet(x[0], la); }); (s.m || []).forEach(function (m) { verif(!!LI.MEUBLES[m[0]], la + ' : meuble ' + m[0]); });
+    if (s.dit) { verif(s.g.some(function (g) { return g[0] === s.dit[0]; }), la + ' : qui parle ?'); s.dit.slice(1).forEach(function (t) { verif(t.length <= 15, la + ' : bulle trop longue « ' + t + ' »'); }); }
+    (avec || []).forEach(function (q) { verif(s.g.some(function (g) { return g[0] === q; }), la + ' : on ne voit pas ' + q); });
+  }
+  function choix(l, la) {
+    verif(l.length === 3 && uniques(l.map(function (c) { return c.t; })), la + ' : trois choix'); l.forEach(function (c) { texte(c.t, la); verif(c.t.length <= 42, la + ' : choix trop long « ' + c.t + ' »'); objet(c.i, la); verif(!('ok' in c) && !('bon' in c), la + ' : un choix ne se note pas'); });
+  }
+  function essais(l, la) { choix(l, la); l.forEach(function (c) { phrase(c.dit, la); verif(c.dit.length <= 130, la + ' : effet trop long « ' + c.dit + ' »'); scene(c.s, la + ', ' + c.t); }); verif(uniques(l.map(function (c) { return JSON.stringify(c.s.g); })), la + ' : deux effets avec les mêmes visages'); }
+  texte(h.titre, ou); verif(!!LI.FOND[h.lieu], ou + ' : lieu'); (h.meubles || []).forEach(function (m) { verif(!!LI.MEUBLES[m[0]], ou + ' : meuble'); }); scene(h.couv, ou); verif(qa !== qb, ou + ' : deux personnages');
+  ['a', 'b'].forEach(function (c) {
+    var q = h[c].qui, l = h[c].pas, la = ou + ', côté ' + c; verif(!!EN.QUI[q], la + ' : qui ?');
+    verif(l.filter(function (x) { return x.essaie; }).length >= 1 && l.length >= 4, la + ' : on n’y agit pas assez'); verif(/^(?:Tu es|Cette fois, tu es) /.test(l[0].t), la + ' : dire d’abord qui l’on est');
+    l.forEach(function (x, i) {
+      var ici = la + ', étape ' + (i + 1); scene(x.s, ici, [q]);
+      if (x.regarde) { phrase(x.regarde, ici); verif(x.c.length === 3, ici + ' : trois endroits'); x.c.forEach(function (p) { texte(p.n, ici); phrase(p.t, ici); verif(p.t.length <= 115, ici + ' : trop long'); var v = x.s.v; verif(p.x > v[0] + 25 && p.x < v[0] + v[1] - 25 && p.y < 470 && p.y > 480 - v[1] * .75 + 25, ici + ' : loupe hors du cadre, ' + p.n); }); }
+      else if (x.essaie) { phrase(x.essaie, ici); essais(x.c, ici); }
+      else { verif(/[.!?»…:]$/.test(x.t), ici + ' : pas de point final'); texte(x.t, ici); phrase(x.p, ici); objet(x.i, ici); verif(x.t.length <= 125 && x.p.length <= 75, ici + ' : trop long pour un petit écran'); }
+    });
+    phrase(h[c].devine.q, la); choix(h[c].devine.c, la + ', deviner'); phrase(h[c].devine.vrai, la); verif(h[c].devine.vrai.indexOf(EN.QUI[c === 'a' ? qb : qa].nom) >= 0, la + ' : la vérité doit parler de l’autre');
+  });
+  verif(h.ensemble.length === 3, ou + ' : trois moments ensemble');
+  h.ensemble.forEach(function (x, i) { var la = ou + ', ensemble ' + (i + 1); scene(x.s, la, [qa, qb]); texte(x.t, la); [x.a, x.b].forEach(function (p) { phrase(p[0], la); objet(p[1], la); }); verif(x.a[0] !== x.b[0], la + ' : deux pensées pareilles'); });
+  phrase(h.suite.q, ou); scene(h.suite.s, ou); essais(h.suite.c, ou + ', la suite'); phrase(h.fin.t, ou); scene(h.fin.s, ou + ', la fin', [qa, qb]); phrase(h.vrai.t, ou); objet(h.vrai.i, ou); if (h.vrai.plus) phrase(h.vrai.plus, ou);
+});
+
 soucis.forEach(function (s) { console.log('  ECHEC ' + s); });
-console.log(soucis.length ? soucis.length + ' erreur(s) sur ' + n + ' contrôles.' : 'Tout est bon : ' + n + ' contrôles, ' + (D.M[4].length + D.M[7].length + D.M[9].length) + ' missions.');
+console.log(soucis.length ? soucis.length + ' erreur(s) sur ' + n + ' contrôles.' : 'Tout est bon : ' + n + ' contrôles, ' + (D.M[4].length + D.M[7].length + D.M[9].length) + ' missions, ' + DC.length + ' histoires des deux côtés.');
 process.exit(soucis.length ? 1 : 0);

@@ -463,3 +463,10 @@ body[data-age="4"] .suite { height: 64px; padding: 0 20px; } body[data-age="4"] 
   .c-perso { width: min(58cqw, 80cqh); } .n2 .c-perso { width: 42cqw; } .c-perso.moi { width: 34cqw; } .n3 .c-perso.moi { width: 25cqw; }
 }
 @media (orientation: portrait) and (max-width: 600px) { .sentir .opt { width: calc((100% - 20px) / 3); padding: 4px 0 6px; } .sentir .opt svg { width: min(62%, 11vh); } .sentir .opt b { font-size: 13px; } }
+
+/* ---------- la porte des deux côtés (deux.html), sur l'accueil ---------- */
+.versDeux { display: flex; align-items: center; gap: 14px; max-width: 100%; margin-top: min(1.4vh, 12px); padding: 6px 24px 6px 8px; border-radius: 34px; background: linear-gradient(105deg, #ffd9cd 49.5%, #d9cdf8 50.5%); box-shadow: 0 7px 0 rgba(61, 51, 87, .16); text-decoration: none; text-align: left; transition: transform .15s; }
+.versDeux:hover { transform: translateY(-3px); } .versDeux:active { transform: translateY(4px); }
+.versDeux .paire { flex: none; display: flex; height: clamp(46px, 10vh, 84px); } .versDeux .paire svg { height: 100%; width: auto; aspect-ratio: 1; border-radius: 50%; background: #fff; } .versDeux .paire svg + svg { margin-left: -12px; }
+.versDeux b { display: block; font-weight: 800; font-size: clamp(20px, 3.8vh, 32px); line-height: 1.05; } .versDeux .quoi { display: block; font-weight: 700; font-size: clamp(13px, 2.1vh, 17px); line-height: 1.15; }
+@media (max-height: 520px) { .versDeux { margin-top: 6px; padding: 3px 18px 3px 5px; } }

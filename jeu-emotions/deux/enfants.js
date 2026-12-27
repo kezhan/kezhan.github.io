@@ -21,7 +21,8 @@ var QUI = {
   theo:  { nom: 'Théo', g: 'm', peau: '#f9cfae', cheveux: '#6e4327', coupe: 'epis', haut: '#ff7d6b', bas: '#3d3357', pieds: '#7fc98f', motif: 'numero', jambes: 74, taches: 1, voix: .9 },
   idris: { nom: 'Idris', g: 'm', peau: '#b97b52', cheveux: '#2d2024', coupe: 'boucles', haut: '#7fc98f', bas: '#46507c', pieds: '#ffd166', motif: 'eclair', z: .84, voix: 1.2 },
   elio:  { nom: 'Élio', g: 'm', peau: '#eebb92', cheveux: '#5a3524', coupe: 'court', haut: '#5b99d4', bas: '#5d6b52', pieds: '#ff7d6b', motif: 'etoile', voix: 1.05 },
-  mamie: { nom: 'Mamie', g: 'f', peau: '#f3c6a2', cheveux: '#e9e4ee', coupe: 'chignon', haut: '#b9a4f0', bas: '#8a72d6', pieds: '#6b4630', robe: 1, lunettes: 1, jambes: 66, buste: 82, large: 1.2, z: 1.06, rides: 1, voix: .85 }
+  mamie: { nom: 'Mamie', g: 'f', peau: '#f3c6a2', cheveux: '#e9e4ee', coupe: 'chignon', haut: '#b9a4f0', bas: '#8a72d6', pieds: '#6b4630', robe: 1, lunettes: 1, jambes: 66, buste: 82, large: 1.2, z: 1.06, rides: 1, voix: .85 },
+  maitresse: { nom: 'La maîtresse', g: 'f', peau: '#c98d66', cheveux: '#5a3524', coupe: 'chignon', haut: '#3fa7b8', bas: '#46507c', pieds: '#3d3357', lunettes: 1, jambes: 100, buste: 84, z: 1.06, voix: .95 }
 };
 
 /* Les bras. Épaule en (±30, 0) ; [coude, main] à partir de l'épaule. d : bras de droite, g : bras de gauche (sinon le reflet). devant : passe devant le corps. */
@@ -120,6 +121,7 @@ function enfant(qui, emo, o) {
     (q.lunettes ? '<g fill="#fff" fill-opacity=".14" stroke="' + E + '" stroke-width="5"><circle cx="-29" cy="-21" r="22"/><circle cx="29" cy="-21" r="22"/><path fill="none" d="M-7,-24 Q0,-29 7,-24"/></g>' : '') +
     (q.rides ? '<path d="M-52,-4 q-5,3 -7,8 M52,-4 q5,3 7,8" fill="none" stroke="' + E + '" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>' : '') + '</g>' + signes(x) + '</g>';
   h += bras(q, pose, cou + 14, true, l);
+  if (o.pans) h += '<rect x="-15" y="' + (cou + 34) + '" width="24" height="13" rx="6" fill="#fff" stroke="#e8708c" stroke-width="2.5" transform="rotate(-18 -3 ' + (cou + 40) + ')"/><path d="M-6,' + (cou + 41) + ' h6 M-3,' + (cou + 38) + ' v6" stroke="#e8708c" stroke-width="2.5"/>';
   if (o.tient && window.Lieux) {
     var m = BRAS[pose] || BRAS.tient, s = o.taille || 56, bx = pose === 'tient' ? 0 : pose === 'leve' ? -30 * l + m.g[2] : 30 * l + m.d[2], by = cou + 14 + (pose === 'tient' ? m.d[3] - 6 : pose === 'leve' ? m.g[3] : m.d[3]);
     h += window.Lieux.objet(o.tient, bx - s / 2, by - s * .72, s);
