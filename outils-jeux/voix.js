@@ -60,6 +60,16 @@ function fausseVoix() {
       reste.forEach(function (u) { V.dit.push({ texte: u.text, debut: performance.now(), duree: duree(u), coupe: 0, jamais: true, seul: V.toucher < performance.now() - 1000 }); setTimeout(function () { evt(u, 'error', 'canceled'); }); });
     }
   };
+  // une phrase enregistrée (élément audio qui dit son texte dans data-texte) passe par la même fausse voix : notée, minutée, coupée comme les autres
+  var jouer = HTMLMediaElement.prototype.play, pauser = HTMLMediaElement.prototype.pause;
+  HTMLMediaElement.prototype.play = function () {
+    var a = this, t = a.dataset.texte; if (!t || a.muted) return jouer.call(a);
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) { V.avant++; return Promise.reject(new DOMException('', 'NotAllowedError')); }
+    if (a.__phrase && cours && cours.u === a.__phrase) synthese.cancel();
+    var u = a.__phrase = new Phrase(t); u.lang = document.documentElement.lang; u.rate = a.playbackRate; u.onend = function () { if (a.__phrase === u) a.dispatchEvent(new Event('ended')); }; file.push(u); suivante(); return Promise.resolve();
+  };
+  HTMLMediaElement.prototype.pause = function () { var u = this.__phrase; this.__phrase = null; if (u && cours && cours.u === u) parler.cancel.call(synthese); else if (u) file = file.filter(function (x) { return x !== u; }); return pauser.call(this); };
+  var parler = { cancel: synthese.cancel };
   Object.defineProperty(window, 'speechSynthesis', { value: synthese, configurable: true });
   window.SpeechSynthesisUtterance = Phrase;
 }

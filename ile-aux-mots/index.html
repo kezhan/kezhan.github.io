@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="icones/icone-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css?v=d8">
+<link rel="stylesheet" href="style.css?v=d9">
 <div class="wrap">
   <header class="top">
     <div class="brand">
@@ -17,6 +17,7 @@
     </div>
     <div class="flags" id="flagBar"></div>
     <div class="speeds" id="speedBar"></div>
+    <div class="sons" id="sonBar"><button class="chunky" id="redireBtn" aria-label="Listen again">🔊</button><button class="chunky" id="sonBtn" aria-pressed="false" aria-label="Turn the sound off">🔔</button></div>
     <button class="lock chunky" id="lockBtn" data-t-aria="parentsAria" aria-label="Coin des parents : rester appuyé 2 secondes"><i class="fill" id="lockFill"></i><span data-t="parentsBtn">🔒 Parents · appui long</span></button>
   </header>
 
@@ -138,76 +139,77 @@
 </div>
 <div class="toast" id="toast" hidden></div>
 <script src="../joueurs/joueurs.js"></script>
-<script src="js/donnees.js?v=r1a"></script>
-<script src="js/noyau.js?v=r1a"></script>
-<script src="js/langues.js?v=r1a"></script>
-<script src="js/textes.js?v=r1a"></script>
-<script src="js/interface.js?v=r1a"></script>
-<script src="js/nombres.js?v=r1a"></script>
-<script src="js/anim.js?v=r1a"></script>
-<script src="js/drapeaux.js?v=r1b"></script>
-<script src="js/vitesse.js?v=r1a"></script>
-<script src="js/voix.js?v=r1a"></script>
-<script src="js/voix_lecture.js?v=r1a"></script>
-<script src="js/categories.js?v=r1a"></script>
-<script src="js/son.js?v=r1a"></script>
-<script src="js/jeux/imagier.js?v=r1a"></script>
-<script src="js/jeux/ecoute.js?v=r1a"></script>
-<script src="js/jeux/ballons.js?v=r1a"></script>
-<script src="js/jeux/compte.js?v=r1a"></script>
-<script src="js/jeux/memory.js?v=r1a"></script>
-<script src="js/jeux/simon.js?v=r1a"></script>
-<script src="js/jeux/repete.js?v=r1a"></script>
-<script src="js/jeux/_quiz.js?v=r1a"></script>
-<script src="js/jeux/formes.js?v=r1a"></script>
-<script src="js/jeux/contraires.js?v=r1a"></script>
-<script src="js/jeux/heure.js?v=r1a"></script>
-<script src="js/jeux/vraifaux.js?v=r1a"></script>
-<script src="js/jeux/alphabet.js?v=r1a"></script>
-<script src="js/jeux/manque.js?v=r1a"></script>
-<script src="js/contenus/labo.js?v=r1a"></script>
-<script src="js/jeux/labo.js?v=r1a"></script>
-<script src="js/contenus/detective.js?v=r1a"></script>
-<script src="js/jeux/detective.js?v=r1a"></script>
-<script src="js/contenus/pirate.js?v=r1a"></script>
-<script src="js/jeux/pirate.js?v=r1a"></script>
-<script src="js/contenus/devinettes.js?v=r1a"></script>
-<script src="js/jeux/devinettes.js?v=r1a"></script>
-<script src="js/contenus/epelle.js?v=r1a"></script>
-<script src="js/jeux/epelle.js?v=r1a"></script>
-<script src="js/contenus/phrases.js?v=r1a"></script>
-<script src="js/jeux/phrases.js?v=r1a"></script>
-<script src="js/contenus/monstre.js?v=r1a"></script>
-<script src="js/jeux/monstre.js?v=r1a"></script>
-<script src="js/contenus/taupes.js?v=r1a"></script>
-<script src="js/jeux/taupes.js?v=r1a"></script>
-<script src="js/contenus/peche.js?v=r1a"></script>
-<script src="js/jeux/peche.js?v=r1a"></script>
-<script src="js/contenus/cris.js?v=r1a"></script>
-<script src="js/jeux/cris.js?v=r1a"></script>
-<script src="js/contenus/habille.js?v=r1a"></script>
-<script src="js/jeux/habille.js?v=r1a"></script>
-<script src="js/jeux/loup.js?v=r1a"></script>
-<script src="js/jeux/cachecache.js?v=r1a"></script>
-<script src="js/contenus/machine.js?v=r1a"></script>
-<script src="js/jeux/machine.js?v=r1a"></script>
-<script src="js/jeux/suites.js?v=r1a"></script>
-<script src="js/jeux/calendrier.js?v=r1a"></script>
-<script src="js/jeux/emotions.js?v=r1a"></script>
-<script src="js/jeux/pays.js?v=r1a"></script>
-<script src="js/jeux/marche.js?v=r1a"></script>
-<script src="js/jeux/coloriage.js?v=r1a"></script>
-<script src="js/jeux/statues.js?v=r1a"></script>
-<script src="js/jeux/balance.js?v=r1a"></script>
-<script src="js/jeux/sudoku.js?v=r1a"></script>
-<script src="js/jeux/plusgrand.js?v=r1a"></script>
-<script src="js/jeux/rythmes.js?v=r1a"></script>
-<script src="js/jeux/espace.js?v=r1a"></script>
-<script src="js/jeux/labyrinthe.js?v=r1a"></script>
-<script src="js/jeux/pendu.js?v=r1a"></script>
-<script src="js/jeux/bingo.js?v=r1a"></script>
-<script src="js/jeux/metiers.js?v=r1a"></script>
-<script src="js/jeux/flotte.js?v=r1a"></script>
-<script src="js/jeux/oreille.js?v=r1a"></script>
-<script src="js/parents.js?v=r1a"></script>
-<script src="js/demarrage.js?v=r1a"></script>
+<script src="js/donnees.js?v=r1c"></script>
+<script src="js/noyau.js?v=r1c"></script>
+<script src="js/langues.js?v=r1c"></script>
+<script src="js/textes.js?v=r1c"></script>
+<script src="js/interface.js?v=r1c"></script>
+<script src="js/nombres.js?v=r1c"></script>
+<script src="js/anim.js?v=r1c"></script>
+<script src="js/drapeaux.js?v=r1c"></script>
+<script src="js/vitesse.js?v=r1c"></script>
+<script src="js/voix.js?v=r1c"></script>
+<script src="js/voix_lecture.js?v=r1c"></script>
+<script src="js/categories.js?v=r1c"></script>
+<script src="js/son.js?v=r1c"></script>
+<script src="js/lecture.js?v=r1c"></script>
+<script src="js/jeux/imagier.js?v=r1c"></script>
+<script src="js/jeux/ecoute.js?v=r1c"></script>
+<script src="js/jeux/ballons.js?v=r1c"></script>
+<script src="js/jeux/compte.js?v=r1c"></script>
+<script src="js/jeux/memory.js?v=r1c"></script>
+<script src="js/jeux/simon.js?v=r1c"></script>
+<script src="js/jeux/repete.js?v=r1c"></script>
+<script src="js/jeux/_quiz.js?v=r1c"></script>
+<script src="js/jeux/formes.js?v=r1c"></script>
+<script src="js/jeux/contraires.js?v=r1c"></script>
+<script src="js/jeux/heure.js?v=r1c"></script>
+<script src="js/jeux/vraifaux.js?v=r1c"></script>
+<script src="js/jeux/alphabet.js?v=r1c"></script>
+<script src="js/jeux/manque.js?v=r1c"></script>
+<script src="js/contenus/labo.js?v=r1c"></script>
+<script src="js/jeux/labo.js?v=r1c"></script>
+<script src="js/contenus/detective.js?v=r1c"></script>
+<script src="js/jeux/detective.js?v=r1c"></script>
+<script src="js/contenus/pirate.js?v=r1c"></script>
+<script src="js/jeux/pirate.js?v=r1c"></script>
+<script src="js/contenus/devinettes.js?v=r1c"></script>
+<script src="js/jeux/devinettes.js?v=r1c"></script>
+<script src="js/contenus/epelle.js?v=r1c"></script>
+<script src="js/jeux/epelle.js?v=r1c"></script>
+<script src="js/contenus/phrases.js?v=r1c"></script>
+<script src="js/jeux/phrases.js?v=r1c"></script>
+<script src="js/contenus/monstre.js?v=r1c"></script>
+<script src="js/jeux/monstre.js?v=r1c"></script>
+<script src="js/contenus/taupes.js?v=r1c"></script>
+<script src="js/jeux/taupes.js?v=r1c"></script>
+<script src="js/contenus/peche.js?v=r1c"></script>
+<script src="js/jeux/peche.js?v=r1c"></script>
+<script src="js/contenus/cris.js?v=r1c"></script>
+<script src="js/jeux/cris.js?v=r1c"></script>
+<script src="js/contenus/habille.js?v=r1c"></script>
+<script src="js/jeux/habille.js?v=r1c"></script>
+<script src="js/jeux/loup.js?v=r1c"></script>
+<script src="js/jeux/cachecache.js?v=r1c"></script>
+<script src="js/contenus/machine.js?v=r1c"></script>
+<script src="js/jeux/machine.js?v=r1c"></script>
+<script src="js/jeux/suites.js?v=r1c"></script>
+<script src="js/jeux/calendrier.js?v=r1c"></script>
+<script src="js/jeux/emotions.js?v=r1c"></script>
+<script src="js/jeux/pays.js?v=r1c"></script>
+<script src="js/jeux/marche.js?v=r1c"></script>
+<script src="js/jeux/coloriage.js?v=r1c"></script>
+<script src="js/jeux/statues.js?v=r1c"></script>
+<script src="js/jeux/balance.js?v=r1c"></script>
+<script src="js/jeux/sudoku.js?v=r1c"></script>
+<script src="js/jeux/plusgrand.js?v=r1c"></script>
+<script src="js/jeux/rythmes.js?v=r1c"></script>
+<script src="js/jeux/espace.js?v=r1c"></script>
+<script src="js/jeux/labyrinthe.js?v=r1c"></script>
+<script src="js/jeux/pendu.js?v=r1c"></script>
+<script src="js/jeux/bingo.js?v=r1c"></script>
+<script src="js/jeux/metiers.js?v=r1c"></script>
+<script src="js/jeux/flotte.js?v=r1c"></script>
+<script src="js/jeux/oreille.js?v=r1c"></script>
+<script src="js/parents.js?v=r1c"></script>
+<script src="js/demarrage.js?v=r1c"></script>

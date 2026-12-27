@@ -159,7 +159,7 @@ function numberWords(n){
 const TEST = /(^#|&)test\b/.test(location.hash);
 function markOk(elm){ if (TEST && elm) elm.dataset.ok = "1"; return elm; }
 // the voice follows the language being learnt unless a game asks for another one (help in 中文, English words)
-function say(text, lang, rate){
+function say(text, lang, rate, pitch){
   lang = lang || langOf();
   return new Promise(res => {
     // en, de, zh: the Azure recording when it exists (js/voix_lecture.js); in #test, the line is noted in S.said
@@ -173,6 +173,7 @@ function say(text, lang, rate){
       const u = new SpeechSynthesisUtterance(text);
       u.lang = LANG[lang]; const v = voiceFor(lang); if (v) u.voice = v;
       u.rate = rate || voiceRate();   // the natural pitch: a raised one sounds robotic
+      if (pitch) u.pitch = pitch;     // only for the characters of a game
       let done = false; const fin = () => { if (!done) { done = true; res(); } };
       // safety net for a lost onend, long enough for a slow sentence: a fixed 5 s cut long riddles in the middle
       u.onend = fin; u.onerror = fin; setTimeout(fin, 3000 + text.length * 110 / u.rate);
@@ -207,8 +208,8 @@ function confetti(n=18){
 }
 /* ---------- screens ---------- */
 const SCREENS = ["home","themes","game","end","parent"];
-function show(id){ SCREENS.forEach(s => $(s).hidden = s !== id); window.scrollTo(0,0); if (typeof fx !== "undefined") fx.enter($(id)); }
-function goHome(){ GEN++; if (G && !G.done) endSession(false); try { speechSynthesis.cancel(); } catch(e) {} stopLoops(); renderHome(); show("home"); }
+function show(id){ ecranNeuf(); SCREENS.forEach(s => $(s).hidden = s !== id); window.scrollTo(0,0); if (typeof fx !== "undefined") fx.enter($(id)); }
+function goHome(){ GEN++; if (G && !G.done) endSession(false); taire(); stopLoops(); renderHome(); show("home"); sayT(lisible($("homeHint").textContent)); }
 document.addEventListener("click", e => { if (e.target.closest("[data-home]")) goHome(); });
 $("quitBtn").onclick = goHome;
 
@@ -365,7 +366,10 @@ function finish(){
   if (g.levelUp) { $("endEmoji").textContent = "🚀"; $("endTitle").textContent = tx("levelTitle", g.levelUp); confetti(40); toast(tx("levelUp", g.levelUp)); if (typeof fx !== "undefined") setTimeout(() => fx.rocket(), 400); }
   else if (g.levelDown) toast(tx("levelDown", g.levelDown));
   $("endSub").textContent = g.rounds.length ? tx("endSub", ok, g.rounds.length, g.stars) : `⭐ ${g.stars}`;
-  document.querySelectorAll(".face").forEach(f => f.setAttribute("aria-pressed","false"));
+  // what the reader says here (lecture.js): the score in words, and the name of each face
+  const st = {en:`${g.stars} star${g.stars === 1 ? "" : "s"}!`, de:`${g.stars} Stern${g.stars === 1 ? "" : "e"}!`, lb:"", zh:`${g.stars}颗星！`}[langOf()];
+  $("endSub").dataset.dit = (g.rounds.length ? tx("endSub", ok, g.rounds.length, g.stars).split("·")[0].trim() + ". " : "") + st;
+  document.querySelectorAll(".face").forEach(f => { f.setAttribute("aria-pressed","false"); f.dataset.dit = f.getAttribute("aria-label"); });
   const pack = cardPack(g); $("endPack").hidden = !pack; if (pack) $("endPack").href = pack;
   show("end");
   if (typeof fx !== "undefined") fx.trophy($("endEmoji"));
@@ -397,7 +401,7 @@ function wordFace(w){ return w.e.startsWith("#") ? `<span class="swatch" style="
 let GEN = 0; // bumps on every screen change so a pending voice line cannot resume an old game
 const alive = g => g === GEN && !$("game").hidden;
 function launch(id, theme){
-  GEN++; lastLaunch = [id, theme]; stopLoops();
+  GEN++; lastLaunch = [id, theme]; stopLoops(); taire();
   $("gameBody").innerHTML = ""; $("dots").innerHTML = "";
   show("game");
   GAMES[id](theme);
