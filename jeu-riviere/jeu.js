@@ -73,13 +73,15 @@
   function toucher(id) {
     if (!m || m.fini) return; var dansZones = document.activeElement && document.activeElement.closest && document.activeElement.closest('#zones,#outils'), r = m.touche(id); if (!r) return;
     if (r.note) S.note(r.note[0], r.note[1]); else S.bruit(m.fini ? 'juste' : x.id === 'romantique' && id === 'plus' ? 'tonnerre' : x.id === 'surrealiste' ? 'papier' : 'goutte');
-    peinture(r.neuf); if (dansZones) { var f = $('#zones button, #outils button'); if (f) f.focus({ preventScroll: true }); } dit(r.bulle, m.fini ? 'bravo' : 'cherche', r.neuf); if (m.fini) finir();
+    peinture(r.neuf); if (dansZones) { var f = $('#zones button, #outils button'); if (f) f.focus({ preventScroll: true }); } dit(r.bulle, m.fini ? 'bravo' : 'cherche', r.neuf); if (m.fini) finir(); derouler();
   }
+  // le début de ce qui vient de s'écrire se voit toujours
+  function derouler() { var F = $('#feuillet'), v = $('#page .neuve'); F.scrollTop = v ? Math.min(F.scrollHeight, v.offsetTop - F.offsetTop - 6) : F.scrollHeight; }
   function peinture(neuf) {
     $('#image').innerHTML = '<svg viewBox="0 0 360 300" aria-hidden="true">' + propre(m.svg()) + '</svg>'; var z = $('#zones'), o = $('#outils'), P = $('#page'); z.innerHTML = ''; o.innerHTML = ''; P.innerHTML = '';
     m.zones().forEach(function (q) { var b = el('button'); b.type = 'button'; b.dataset.z = q.id; b.setAttribute('aria-label', q.nom); b.style.cssText = 'left:' + (q.x - q.l / 2) / 3.6 + '%;top:' + (q.y - q.h / 2) / 3 + '%;width:' + q.l / 3.6 + '%;height:' + q.h / 3 + '%'; b.appendChild(el('i')); b.onclick = function () { toucher(q.id); }; z.appendChild(b); });
     m.boutons().forEach(function (q) { var b = bouton(q.nom, 'choix', function () { toucher(q.id); }); b.dataset.z = q.id; if (q.choisi !== undefined) b.setAttribute('aria-pressed', !!q.choisi); o.appendChild(b); });
-    m.page().forEach(function (t) { P.appendChild(el('p', neuf && neuf.indexOf(t) >= 0 ? 'neuve' : '', t)); }); var F = $('#feuillet'); F.scrollTop = F.scrollHeight;
+    m.page().forEach(function (t) { P.appendChild(el('p', neuf && neuf.indexOf(t) >= 0 ? 'neuve' : '', t)); }); derouler();
   }
   function finir() { var o = $('#outils'), q = x, b = bouton(q.mouvement || q.id === 'conteur' ? 'À quoi dit-il non ?' : 'Et après ?', 'un', function () { fiche(q); }); if (q.id === 'fable') b.textContent = insec('À quoi dit-elle non ?'); if (q.id === 'lumieres') b.textContent = insec('À quoi disent-elles non ?'); fait(q.id); b.id = 'vers-fiche'; o.appendChild(b); o.appendChild(bouton('Encore une fois', '', function () { ouvrir(q.id); })); b.focus({ preventScroll: true }); }
 
@@ -94,7 +96,7 @@
     C.appendChild(ligne('non', q.non, CROIX)); C.appendChild(ligne('oui', q.oui, COCHE)); C.appendChild(ligne('idee', q.idee)); t.push(q.non, q.oui, q.idee);
     var c = el('blockquote'); if (v) { c.appendChild(el('small', '', 'Un vrai morceau de livre')); (v.vers || ['« ' + v.t + ' »']).forEach(function (k, j, l) { c.appendChild(el('p', '', l.length > 1 ? (j ? '' : '« ') + k + (j ? ' »' : '') : k)); }); c.appendChild(el('cite', '', v.qui + ', ' + v.ou)); c.appendChild(el('p', 'note', v.note)); t.push('Un vrai morceau de livre, de ' + v.qui + ' : ' + v.t + ' ' + v.note); } else if (q.livre) { c.appendChild(el('small', '', 'Pour lire les vrais livres')); c.appendChild(el('p', 'note', q.livre)); t.push(q.livre); } if (c.firstChild) C.appendChild(c);
     var l = E.ailleurs(q.id); if (l.length) { var z = el('div', 'ailleurs'); z.appendChild(el('b', '', q.id === 'vois' || q.id === 'ressens' ? 'Et ailleurs dans le monde ?' : 'Et ailleurs, vers ce temps-là ?')); l.forEach(function (a) { var b = el('button', 'versile'); b.type = 'button'; b.dataset.ile = a.id; b.innerHTML = petit(a); b.appendChild(el('span', '', a.ou.split(',')[0])); b.onclick = function () { ile(a, q); }; z.appendChild(b); }); C.appendChild(z); }
-    C.appendChild(el('p', 'repere', (q.mouvement || q.id === 'conteur' ? 'La page que tu as faite est une imitation, écrite pour ce jeu. ' : '') + 'Les dates sont des repères : sur la rivière, les courants se mêlent, et beaucoup d’auteurs en suivent plusieurs.'));
+    var rep = (q.mouvement || q.id === 'conteur' ? 'La page que tu as faite est une imitation, écrite pour ce jeu. ' : '') + 'Les dates sont des repères : sur la rivière, les courants se mêlent, et beaucoup d’auteurs en suivent plusieurs.'; C.appendChild(el('p', 'repere', rep)); t.push(rep, 'Et maintenant : ' + (apres ? 'l’escale suivante' : 'écris ta page') + ' !');
     var o = el('div', 'rang'), s = apres ? bouton('L’escale suivante', 'un', function () { ouvrir(apres.id); }) : bouton('Écrire ma page', 'un', function () { maPage(); }); s.id = 'suite'; o.appendChild(s); o.appendChild(bouton('Écrire à cette manière', '', function () { maPage(q.id); })); o.appendChild(bouton('La rivière', '', function () { accueil(); })); C.appendChild(o); s.focus({ preventScroll: true }); $('#feuille').scrollTop = 0; C.scrollTop = 0; ecouter(C); parler(t.join(' '));
   }
   function ecouter(C) { var b = el('button', 'rond parle'); b.type = 'button'; b.setAttribute('aria-label', 'Réécouter la fiche'); b.innerHTML = $('#redire').innerHTML; b.onclick = function () { S.dire(dernier); }; C.insertBefore(b, C.firstChild); }

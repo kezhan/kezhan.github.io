@@ -76,7 +76,7 @@
       'jeu-orthographe': [3, 'Lettres muettes, o ou eau, et ou est.', [], [['f', 'Écrire des mots dictés avec des lettres muettes apprises']], 'muette'],
       'jeu-grammaire': [3, 'Accorder, conjuguer, trouver le verbe.', [], [['f', 'Réaliser des accords en genre et en nombre dans le groupe nominal (article, nom, adjectif)']], 'pluriel'],
       'jeu-histoires': [3, 'Comprendre une histoire, la remettre en ordre, en inventer une.', [], [['f', 'Il construit la chronologie et identifie les lieux évoqués dans un récit.'], ['f', 'Il écoute une histoire et est capable d’en inventer la fin.']], 'ordre'],
-      'jeu-riviere': [0, 'Raconter une même scène de quatorze façons, du conteur au Nouveau Roman, puis écrire sa page. Au-delà du programme.', [], [], 'page'],
+      'jeu-riviere': [0, 'Une même scène, quatorze façons de l’écrire, puis sa page. Au-delà du programme.', [], [], 'page'],
       'jeu-poste': [3, 'Trier le courrier et écrire une vraie lettre.', [], [['f', 'Lire et comprendre en autonomie un texte narratif, informatif ou prescriptif d’une dizaine de lignes.']], 'adresse'],
 
       'cartes': [4, 'Des cartes à gagner sur les animaux, l’espace et les savants.', [], [], 'savant'],

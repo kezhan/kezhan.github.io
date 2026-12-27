@@ -271,7 +271,7 @@ window.ILE_DES_JEUX = {
     {dossier: 'jeu-histoires', titre: "La fabrique d'histoires", quartier: 'lettres', lieu: 'histoires',
      texte: "Écouter, lire et remettre en ordre douze histoires rigolotes, puis inventer les siennes et les garder."},
     {dossier: 'jeu-riviere', titre: "La rivière des histoires", quartier: 'lettres',
-     texte: "Il pleut sur la ville : en quatorze escales, du conteur au Nouveau Roman, on transforme la même petite scène en la touchant. Chaque façon d'écrire répond à la précédente, d'autres pays écrivent au même moment, et l'on finit par sa propre page.",
+     texte: "Il pleut sur la ville : en quatorze escales, du conteur au Nouveau Roman, on transforme la même petite scène en la touchant. Chaque façon d’écrire répond à la précédente, d’autres pays écrivent au même moment, et l’on finit par sa propre page.",
      apercu: '../jeux/apercus/jeu-riviere.jpg'},
 
     /* --- musique --- */
