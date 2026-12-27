@@ -751,6 +751,7 @@ function reussir() {
   $('#carte').classList.add('bravo');
   $('#titre').textContent = typo(bravo); $('#consigne').textContent = typo(m.bravo);
   dire(bravo + ' ' + m.bravo);
+  if (idx + 1 === Math.ceil(missions.length / 2) && !memo.fini[age] && window.Joueurs && Joueurs.miChemin) Joueurs.miChemin(String(age));      // la moitié du chemin rapporte déjà
   plusTard(function () { idx++; if (idx < missions.length) mission(); else finale(); }, m.grand ? 6500 : 3600);
 }
 

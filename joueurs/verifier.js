@@ -213,6 +213,15 @@ function eleve(age, sait, questions, g) {
   for (var i = 0; i < 12; i++) G.valider(a, 'bloc'); ok(G.mur(a).sommets === 1 && G.mur(a).prise === 3 && G.etoiles(G.une(a, 'bloc').fois) === 2, 'le mur et les étoiles'); ok(K.compte(a).juste, 'livre juste');
   q.m.set('joueurs-missions-' + b, '[3'); ok(G.liste(b, 'moi').length > 3 && G.demander(b, 'lire'), 'données abîmées'); ok(K.gardee('joueurs-missions-' + b), 'dans la sauvegarde'); K.supprimer(b); ok(!q.m.has('joueurs-missions-' + b) && q.m.has('joueurs-missions-' + a), 'effacées avec le joueur');
 })();
+// 5 ter. une longue partie donne une part à mi-chemin, une seule fois ; la fin paie le reste, et le total ne change pas
+[['4', '4', 5], ['4', '7', 5], ['9', '7', 3], ['9', '4', 1]].forEach(function (t) {
+  var h = page('/jeu-horloge/', new Map()), K = h.J, x = K.creer({ nom: 'x', perso: 'chat', couleur: K.COULEURS[0], age: t[0] }).id, c = 'horloge-reveillon-v1', solde = function () { return K.compte(x).solde; }, memo = { muet: false, fini: { 4: 0, 7: 0 } };
+  h = page('/jeu-horloge/', h.m, h.pot); K = h.J; h.S.setItem(c, JSON.stringify(memo)); var part = K.miChemin(t[1]); ok(part === Math.floor(t[2] / 2) && solde() === part, 'mi-chemin, ' + t + ' : ' + solde());
+  ok(K.miChemin(t[1]) === 0 && solde() === part, 'mi-chemin : une seule fois'); h = page('/jeu-horloge/', h.m, h.pot); K = h.J; ok(K.miChemin(t[1]) === 0 && solde() === part, 'mi-chemin : pas après avoir rechargé la page');
+  h.avance(9000); memo.fini[t[1]] = 1; h.S.setItem(c, JSON.stringify(memo)); ok(solde() === t[2] && K.compte(x).juste, 'le total ne change pas, ' + t + ' : ' + solde());
+  h.avance(9000); memo.fini[t[1]] = 2; h.S.setItem(c, JSON.stringify(memo)); ok(solde() === t[2], 'la partie refaite ne paie pas de nouveau'); ok(/^[^(]+$/.test(K.parJeu(x)['jeu-horloge'].nom), 'le nom du jeu, sans « à mi-chemin »');
+});
+ok(page('/jeu-horloge/', new Map()).J.miChemin('4') === 0, 'mi-chemin sans joueur : rien');
 // 6. les jeux : le fichier est chargé partout, et chaque clé est connue
 fs.readdirSync(R).filter(function (d) { return /^jeu-/.test(d) && fs.existsSync(path.join(R, d, 'index.html')); }).forEach(function (d) {
   ok(/<script src="\.\.\/joueurs\/joueurs\.js"><\/script>/.test(fs.readFileSync(path.join(R, d, 'index.html'), 'utf8')), d + ' ne charge pas ../joueurs/joueurs.js');

@@ -364,7 +364,7 @@
     x = mouvement(id, -1, 'faute', motif, { j: jeu }); if (x) annoncer(j, x.p, 0); return x;
   }
   function parJeu(id) {      // { dossier: { points, nom } } : ce que chaque jeu a rapporté
-    var r = {}; compte(id).lignes.forEach(function (x) { if (x.q !== 'jeu' || !x.j) return; var g = r[x.j] = r[x.j] || { points: 0, nom: '' }; g.points += x.p; if (!g.nom) g.nom = x.m.replace(/ \((refait|mieux réussi)\)$/, ''); }); return r;
+    var r = {}; compte(id).lignes.forEach(function (x) { if (x.q !== 'jeu' || !x.j) return; var g = r[x.j] = r[x.j] || { points: 0, nom: '' }; g.points += x.p; if (!g.nom) g.nom = x.m.replace(/ \((refait|mieux réussi|à mi-chemin)\)$/, ''); }); return r;
   }
 
   var vues = {}, actifIci = tout().actif, dernier = -1e9, attente = 0;
@@ -377,8 +377,16 @@
    * une mission déjà réussie ne paie que trois fois par mois et par jeu, puis plus rien. */
   function valeur(j, jeu, serie) { var f = force(j, jeu); return serie === '4' ? f >= 9 ? 1 : f >= 8 ? 2 : f >= 7 ? 3 : REUSSITE : f >= 9 ? 3 : REUSSITE; }
   function refaits(id, jeu, jours) { var t = Date.now() - jours * 864e5; return compte(id).lignes.filter(function (l) { return l.q === 'jeu' && l.j === jeu && l.r && l.t > t; }).length; }
+  /* Une longue partie qui ne s'enregistre qu'à la fin (soixante touchers) : Joueurs.miChemin('4') en donne une part au milieu, une seule fois par série.
+   * La fin paie le reste : le total ne change pas, et un enfant qui s'arrête avant n'est pas venu pour rien. Gardé dans joueurs-acquis-ID : jeu : { "mi~4": déjà donné, 0 une fois déduit }. */
+  function miChemin(serie) {
+    var j = S && JEU && actif(), n, tous, k, c = 'mi~' + serie, x; if (!j || j.id !== actifIci) return 0;
+    tous = lire(ACQUIS + j.id, {}); if (Array.isArray(tous)) tous = {}; k = tous[JEU] = tous[JEU] && typeof tous[JEU] === 'object' ? tous[JEU] : {}; n = Math.floor(valeur(j, JEU, String(serie)) / 2); if (c in k || !n) return 0;
+    k[c] = n; if (!ecrire(ACQUIS + j.id, tous)) return 0; x = mouvement(j.id, n, 'jeu', titre() + ' (à mi-chemin)', { j: JEU }); if (x) annoncer(j, x.p, x.habit || 0); return n;
+  }
+  function dejaDonne(j, serie) { var tous = lire(ACQUIS + j.id, {}), k = tous && tous[JEU], c = 'mi~' + serie, n = k && entier(k[c]) || 0; if (n) { k[c] = 0; ecrire(ACQUIS + j.id, tous); } return n; }
   function serieFinie(j) { var s = lot || serieJouee(j); lot = ''; return s; }
-  function reussite(mieux) { var t = Date.now(); clearTimeout(attente); if (t - dernier < 6000) return; dernier = t; var j = actif(), s, e = etoiles; etoiles = 0; if (!j) return; s = serieFinie(j); gagner(mieux ? REFAIT : valeur(j, JEU, s), titre() + (mieux ? ' (mieux réussi)' : '')); if (!compteFin && j.id === actifIci) reussir(j, JEU, s, e, mieux); }   // une même réussite s'écrit souvent en deux ou trois fois
+  function reussite(mieux) { var t = Date.now(); clearTimeout(attente); if (t - dernier < 6000) return; dernier = t; var j = actif(), s, e = etoiles; etoiles = 0; if (!j) return; s = serieFinie(j); gagner(mieux ? REFAIT : Math.max(1, valeur(j, JEU, s) - dejaDonne(j, s)), titre() + (mieux ? ' (mieux réussi)' : '')); if (!compteFin && j.id === actifIci) reussir(j, JEU, s, e, mieux); }   // une même réussite s'écrit souvent en deux ou trois fois
   // appelé par cartes/paquet.js à la fin d'une mission : si rien de nouveau ne s'écrit, c'est une mission refaite
   // neuve : la première fois que cette mission donne son paquet ; c'est une réussite entière, même si la partie enregistrée ne le montre pas
   function mission(neuve, serie) {
@@ -614,7 +622,7 @@
   var MOI = { possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
     compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, signature: signature, pastille: pastille, quiJoue: quiJoue, mission: mission, annoncer: annoncer, palier: palier, SEUIL: SEUIL, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
     debuter: debuter, difficulte: difficulte, resultat: resultat, avance: avance, force: force, situer: situer, valeur: valeur, faute: faute, crans: function (id) { var j = un(id); return j ? crans(j) : null; },
-    courant: courant, points: points, recompenser: recompenser, parJeu: parJeu, album: album, gardee: gardee, partieDe: partieDe, age: function (j) { return +j.age; }, tranche: palier, noterPaquets: function (a, n) { points(20 * n); } };
+    courant: courant, points: points, recompenser: recompenser, miChemin: miChemin, parJeu: parJeu, album: album, gardee: gardee, partieDe: partieDe, age: function (j) { return +j.age; }, tranche: palier, noterPaquets: function (a, n) { points(20 * n); } };
   // un seul système de joueurs : un vieux cartes/paquet.js qui voudrait poser le sien à la place est ignoré
   try { Object.defineProperty(window, 'Joueurs', { configurable: true, enumerable: true, get: function () { return MOI; }, set: function () { } }); } catch (e) { window.Joueurs = MOI; }
   // l'Île aux Mots charge ce fichier elle-même, mais elle a ses propres enfants : une fois tout le jeu arrivé, ailleurs.js donne leurs points au bon joueur

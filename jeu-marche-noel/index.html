@@ -810,6 +810,7 @@ async function reussite() {
   els.forEach((el, i) => setTimeout(() => { if (p !== partie) return; voler(el.innerHTML, el, elClient); el.style.visibility = 'hidden'; }, i * 90));
   await attendre(520 + els.length * 90); if (p !== partie) return;
   son.ok(); etat.tour++;
+  if (etat.tour === Math.ceil(etat.n / 2) && !garde.parties[etat.age] && window.Joueurs && Joueurs.miChemin) Joueurs.miChemin(String(etat.age));   // la moitié des clients rapporte déjà
   if (!etat.faute) { etat.premier++; $$('#progres li')[etat.tour - 1].classList.add('parfait'); }
   $$('#progres li').forEach((li, i) => li.classList.toggle('fait', i < etat.tour));
   const k = Math.round(etat.tour * 8 / etat.n);
