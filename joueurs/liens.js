@@ -24,12 +24,12 @@
       'jeu-pomme': 'Le labo de la pomme', 'jeu-terre': 'Le labo de la Terre', 'jeu-lumiere': 'Le phare et les ombres', 'jeu-planetes': 'Mission planètes', 'jeu-3d-fusee': 'Mission fusée', 'jeu-potager': 'Le potager des saisons', 'jeu-foret': 'Les détectives de la forêt',
       'jeu-ferme': 'La ferme des quatre saisons', 'jeu-3d-abeilles': 'La ruche en 3D', 'jeu-3d-safari': 'Le grand safari', 'jeu-3d-ocean': 'La grande plongée', 'jeu-3d-dinos': 'Le musée des dinosaures',
       'jeu-3d-volcan': 'Le volcan et le cœur de la Terre', 'jeu-microscope': 'Le microscope magique', 'jeu-corps': 'Mon corps, quelle machine !', 'jeu-3d-corps': 'Le voyage dans le corps', 'jeu-gardiens': 'Les gardiens de la planète',
-      'jeu-histoire': 'La machine à remonter le temps', 'jeu-mythes': 'Le théâtre des mythes', 'jeu-musee': 'Le musée du monde', 'jeu-3d-egypte': 'Les secrets de la pyramide', 'jeu-3d-chateau': 'Le château fort', 'jeu-3d-globe': 'Le globe des explorateurs', 'jeu-france': 'Le tour de France des explorateurs',
+      'jeu-histoire': 'La machine à remonter le temps', 'jeu-frise': 'La grande frise du monde', 'jeu-mythes': 'Le théâtre des mythes', 'jeu-musee': 'Le musée du monde', 'jeu-3d-egypte': 'Les secrets de la pyramide', 'jeu-3d-chateau': 'Le château fort', 'jeu-3d-globe': 'Le globe des explorateurs', 'jeu-france': 'Le tour de France des explorateurs',
       'jeu-tour-du-monde': 'Noël autour du monde', 'jeu-metiers': 'La ville des métiers', 'jeu-langues': 'L’école des langues', 'jeu-anglais': 'Hello ! Le voyage en ballon', 'jeu-allemand': 'Guten Tag ! Le petit train de la forêt',
       'jeu-espagnol': '¡Hola! La fiesta des mots', 'jeu-chinois': 'Le pinceau du panda', 'jeu-solfege': 'Les oiseaux sur le fil', 'jeu-rythmes': 'Le carnaval des rythmes', 'jeu-melodies': 'La boîte à mélodies',
       'jeu-orchestre': 'L’orchestre des lutins', 'jeu-couleurs': 'Le labo des couleurs', 'jeu-artistes': 'L’atelier des artistes', 'jeu-dessin': 'J’apprends à dessiner', 'jeu-studio': 'Le studio de dessin animé',
       'jeu-emotions': 'Le pays des émotions', 'jeu-sante': 'Les petits docteurs', 'jeu-maison': 'La maison des grands', 'jeu-route': 'Le chemin de l’école', 'jeu-pompiers': 'La caserne des pompiers',
-      'jeu-atelier-robot': 'L’atelier du robot', 'jeu-vivant': 'Le labo du vivant', 'jeu-chimie': 'Le labo de la matière', 'jeu-algebre': 'La balance mystère', 'jeu-olympiades': 'Les olympiades des animaux', 'jeu-karate': 'Le dojo de karaté', 'jeu-sports': 'Le tour du monde des sports', 'jeu-danse': 'Le studio de danse', 'jeu-spectacle': 'Le carnet de spectacles', 'jeu-carnet-musique': 'Le carnet de musique', 'jeu-instruments': 'Le kiosque des instruments', 'jeu-son': 'Le labo des sons', 'jeu-foire': 'La foire aux mille lancers', 'jeu-enquetes': 'Le bureau des enquêtes', 'jeu-flocons': 'La fabrique de flocons', 'jeu-marche-noel': 'Le marché de Noël', 'jeu-tournee-traineau': 'La tournée du traîneau'
+      'jeu-atelier-robot': 'L’atelier du robot', 'jeu-vivant': 'Le labo du vivant', 'jeu-chimie': 'Le labo de la matière', 'jeu-algebre': 'La balance mystère', 'jeu-olympiades': 'Les olympiades des animaux', 'jeu-karate': 'Le dojo de karaté', 'jeu-sports': 'Le tour du monde des sports', 'jeu-danse': 'Le studio de danse', 'jeu-spectacle': 'Le carnet de spectacles', 'jeu-carnet-musique': 'Le carnet de musique', 'jeu-instruments': 'Le kiosque des instruments', 'jeu-son': 'Le labo des sons', 'jeu-foire': 'La foire aux mille lancers', 'jeu-gazette': 'La gazette des chiffres', 'jeu-enquetes': 'Le bureau des enquêtes', 'jeu-flocons': 'La fabrique de flocons', 'jeu-marche-noel': 'Le marché de Noël', 'jeu-tournee-traineau': 'La tournée du traîneau'
     },
     jeux: {
       'jeu-programme': [0, 'Les lignes de maths de la grande section au CE2, et de français du CP, une par une.', [], [], 'Le cahier'],
@@ -39,6 +39,7 @@
       'jeu-3d-sentier': [0, 'Des calculs qui suivent le niveau, en sautant d’île en île.', ['tables', 'pm10', 'petit', 'deux'], [], 'île'],
       'jeu-tables': [0, 'Comprendre les tables, puis les retenir.', ['fois', 'doubles', 'pb3'], [['m2', 'Comprendre et savoir que la multiplication est commutative.']], 'fois'],
       'jeu-train': [0, 'Ranger les nombres, compléter à dix, faire des groupes égaux.', ['suite', 'ranger', 'complement', 'fois'], [], 'wagon'],
+      'jeu-gazette': [0, 'Mesurer, ranger, résumer, démasquer, sonder. En partie au-delà du programme.', [], [], 'médiane'],
       'jeu-foire': [0, 'Moyenne, médiane, échantillon, hasard, test : parier, puis voir. Au-delà du programme.', [], [], 'hasard'],
       'jeu-enquetes': [0, 'Raisonner, prouver, reconnaître un mauvais argument. Culture, au-delà du programme.', [], [], 'contre-exemple'],
       'jeu-algebre': [0, 'Trouver un nombre inconnu : la case vide, la balance, puis la lettre x.', [], [], 'équation'],
@@ -103,6 +104,7 @@
       'jeu-3d-corps': [4, 'Suivre le sang, l’air et les aliments dans le corps.', [], [['s', 'Identifier le rôle de la circulation sanguine dans l’approvisionnement des organes en nutriments.'], ['s', 'Identifier et localiser la transformation des aliments dans l’appareil digestif']], 'poumon'],
       'jeu-gardiens': [4, 'Trier, économiser, protéger.', [], [['s', 'Identifier et mettre en œuvre quelques gestes simples favorables à la protection de l’environnement proche de l’école.']], 'trier'],
 
+      'jeu-frise': [6, 'Dix-huit étapes à jouer, et ce qui se passait ailleurs au même moment.', ['ordinaux'], [['h', 'Repérer et mémoriser sur une frise les grandes périodes de l’histoire.']], 'frise'],
       'jeu-histoire': [6, 'Six époques, leurs objets, et une frise à compléter.', ['ordinaux'], [['h', 'Repérer et mémoriser sur une frise les grandes périodes de l’histoire.']], 'frise'],
       'jeu-mythes': [6, 'Jouer huit récits du monde et comprendre leur sens. Au-delà du programme.', [], [], 'récit'],
       'jeu-3d-egypte': [6, 'Le Nil, le chantier d’une pyramide, l’écriture.', [], [['h', 'Utiliser les traces du passé pour le comprendre.']], 'scribe'],

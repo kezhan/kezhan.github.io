@@ -47,7 +47,7 @@
   var CP = 7, CE1 = 8, CE2 = 9, CM1 = 10, CM2 = 11;
   var MATIERES = [
     { id: 'calcul', nom: 'Calcul', mesure: true,
-      jeux: 'jeu-programme jeu-notions jeu-3d-sentier jeu-calcul jeu-tables jeu-train jeu-fractions jeu-algebre jeu-monnaie jeu-patisserie jeu-hasard jeu-foire jeu-mesures jeu-marche-noel jeu-tournee-traineau jeu-flocons jeu-formes jeu-pixel jeu-3d-cubes jeu-logique jeu-enquetes jeu-ludotheque jeu-echecs jeu-robot jeu-atelier-robot jeu-codes jeu-ponts'.split(' '),
+      jeux: 'jeu-programme jeu-notions jeu-3d-sentier jeu-calcul jeu-tables jeu-train jeu-fractions jeu-algebre jeu-monnaie jeu-patisserie jeu-hasard jeu-gazette jeu-foire jeu-mesures jeu-marche-noel jeu-tournee-traineau jeu-flocons jeu-formes jeu-pixel jeu-3d-cubes jeu-logique jeu-enquetes jeu-ludotheque jeu-echecs jeu-robot jeu-atelier-robot jeu-codes jeu-ponts'.split(' '),
       notions: [
         n('compter5', 'Compter jusqu’à 5', 'compte5', { F: [4, 'avant 4 ans', 'f1', 'petits nombres, jusqu’à cinq'] }),
         n('compter10', 'Compter jusqu’à 10', 'compte10 apres10', { F: [6, 'maternelle', 'f1', 'dénombrer jusqu’à dix, à partir de 4 ans'] }),
@@ -168,7 +168,7 @@
     { id: 'monde', nom: 'Le monde', mesure: false, notions: [
       g('temps', 'Le jour, l’heure et le calendrier', 'jeu-horloge jeu-calendrier calendriers-avent', { F: [CE2, 'cycle 2', 'fm', 'le jour et la nuit, lire l’heure et les dates'] }),
       g('cartes', 'Se repérer sur un plan, une carte, un globe', 'jeu-tresor jeu-metro jeu-3d-globe jeu-france', { F: [CE2, 'cycle 2', 'fm', 'situer un lieu sur une carte ou un globe'] }),
-      g('histoire', 'Le passé des hommes', 'jeu-histoire jeu-3d-egypte jeu-3d-chateau jeu-mythes'),
+      g('histoire', 'Le passé des hommes', 'jeu-histoire jeu-frise jeu-3d-egypte jeu-3d-chateau jeu-mythes'),
       g('pays', 'Les pays et leurs habitudes', 'jeu-tour-du-monde jeu-cuisine jeu-3d-safari jeu-olympiades jeu-karate jeu-sports'),
       g('ensemble', 'Vivre ensemble', 'jeu-emotions jeu-route jeu-maison jeu-metiers jeu-pompiers'),
       g('arts', 'Dessiner et regarder des œuvres', 'jeu-dessin jeu-artistes jeu-musee jeu-studio') ] },

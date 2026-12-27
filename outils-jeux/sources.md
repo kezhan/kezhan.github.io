@@ -1447,6 +1447,71 @@ Ticket A5, 27 décembre 2026. Aucune page n’a été ouverte : tout a été lu 
 - « Qui a inspiré qui ? » : sept fils sont établis, cinq sont seulement probables. Pour ceux-là, le jeu dit « peut-être » ou « des savants pensent », et le fil est en pointillés.
 - Respect : la mosquée du Taj Mahal, les masques du nô, le wayang et l’Alhambra sont montrés pour leur art ; aucun geste ne joue une prière ni un rite.
 
+### Les vraies images du musée (`jeu-musee/vraies/`)
+Toutes viennent de Wikimedia Commons ; licence et auteur ont été lus sur la page de chaque fichier le 27 décembre 2026. Elles sont réduites, converties en webp, et la vignette est recadrée ; rien d'autre n'est changé. L'auteur, la licence et le lien sont affichés sous chaque image, et les images sous CC BY-SA restent sous cette licence. Les films de Satyajit Ray et de Michel Ocelot, les tableaux de Frida Kahlo et les dessins du *Petit Prince* sont encore protégés, en tout ou en partie : on montre une photo libre de l'auteur, ou notre dessin pour Kirikou.
+
+| Œuvre | Fichier | Auteur | Licence |
+|---|---|---|---|
+| `chauvet` | Panneau des chevaux-detail© Patrick Aventurier - Grotte Chauvet 2 Ardèche.jpg | Communication Grotte Chauvet 2 | CC BY-SA 4.0 |
+| `gizeh` | Great Pyramid of Giza - Pyramid of Khufu.jpg | Douwe C. van der Zee | CC BY-SA 4.0 |
+| `stonehenge` | Stonehenge2007 07 30.jpg | Garethwiscombe | CC BY 2.0 |
+| `gilgamesh` | British Museum Flood Tablet.jpg | BabelStone | CC0 |
+| `nefertiti` | Nofretete Neues Museum.jpg | Philip Pikart | CC BY-SA 3.0 |
+| `olmeque` | San Lorenzo Monument 3.jpg | Maribel Ponce Ixba | CC BY 2.0 |
+| `odyssee` | Odysseus Sirens BM E440 n2.jpg | Le Peintre des sirènes, vers 480 avant J.-C. | domaine public |
+| `discobole` | Discobolus in National Roman Museum Palazzo Massimo alle Terme.JPG | Livioandronico2013 | CC BY-SA 4.0 |
+| `epidaure` | The great theater of Epidaurus, designed by Polykleitos the Younger in the 4th century BC, Sanctuary of Asklepeios at Epidaurus, Greece (14015010416).jpg | Carole Raddato | CC BY-SA 2.0 |
+| `armee` | Terracotta Army, View of Pit 1.jpg | Jmhullot | CC BY 3.0 |
+| `samothrace` | Nike of Samothrake Louvre Ma2369 n4.jpg | Marie-Lan Nguyen | domaine public |
+| `petra` | Al Khazneh Petra edit 2.jpg | Graham Racher, MrPanyGoff | CC BY-SA 2.0 |
+| `pontdugard` | Pont du Gard BLS.jpg | Benh Lieu Song | CC BY-SA 3.0 |
+| `panchatantra` | Kalila wa Dimna BNF Arabe 3465, folio 34r.jpg | Un peintre arabe du XIIIe siècle | domaine public |
+| `nuits` | Ferdinand Keller - Scheherazade und Sultan Schariar (1880).jpg | Ferdinand Keller | domaine public |
+| `wayang` | Pertunjukan Wayang Kulit.jpg | FaizAttariqi | CC BY-SA 4.0 |
+| `genji` | Genji emaki azumaya.jpg | Des peintres de la cour de Kyoto | domaine public |
+| `qingming` | Along the River During the Qingming Festival (detail of original).jpg | Zhang Zeduan | domaine public |
+| `zimbabwe` | Great Zimbabwe Closeup.jpg | Samwise Gamgee | CC BY-SA 3.0 |
+| `soundjata` | Griot de Niantanso-1872.jpg | Eugène Mage | domaine public |
+| `ife` | Tête Ife-Musée ethnologique de Berlin.jpg | Ji-Elle | CC BY-SA 3.0 |
+| `alhambra` | Pavillon Cour des Lions Alhambra Granada Spain.jpg | Jebulon | CC0 |
+| `no` | Noh Performance (235951661).jpeg | Yoshiyuki Ito | CC BY-SA 3.0 |
+| `arnolfini` | Van Eyck - Arnolfini Portrait.jpg | Jan van Eyck | domaine public |
+| `machu` | Machu Picchu, Peru.jpg | Pedro Szekely | CC BY-SA 2.0 |
+| `david` | Michelangelo's David 2015.jpg | Livioandronico2013 | CC BY-SA 4.0 |
+| `joconde` | Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg | Léonard de Vinci | domaine public |
+| `athenes` | "The School of Athens" by Raffaello Sanzio da Urbino.jpg | Raphaël | domaine public |
+| `occident` | Xiyou.PNG | Auteur inconnu | domaine public |
+| `romeo` | Romeo and juliet brown.jpg | Ford Madox Brown | domaine public |
+| `quichotte` | Don Quixote 6.jpg | Gustave Doré | domaine public |
+| `taj` | Taj Mahal (Edited).jpeg | Yann Forget, Jim Carter | CC BY-SA 4.0 |
+| `menines` | Las Meninas, by Diego Velázquez, from Prado in Google Earth.jpg | Diego Vélasquez | domaine public |
+| `perle` | 1665 Girl with a Pearl Earring.jpg | Johannes Vermeer | domaine public |
+| `lafontaine` | Granville 1803-47.jpg | J. J. Grandville | domaine public |
+| `bourgeois` | Le Bourgeois gentilhomme Leman.jpg | Jacques-Edmond Leman | domaine public |
+| `sakura` | Cherry-Blossom-Utagawa-Hiroshige-36-Views-of-Mount Fuji-Series-7.png | Hiroshige | domaine public |
+| `prelude` | Bach-wtc1-title-ms.jpg | Jean-Sébastien Bach, en 1722 | domaine public |
+| `petitenuit` | Wolfgang-amadeus-mozart 1.jpg | Barbara Krafft, en 1819 | domaine public |
+| `cinquieme` | Beethoven.jpg | Joseph Karl Stieler, en 1820 | domaine public |
+| `vague` | Tsunami by hokusai 19th century.jpg | Hokusai | domaine public |
+| `flamenco` | 2020 02 17 Flamenco Dancers Musicans Sevilla.jpg | Nxr-at | CC BY-SA 4.0 |
+| `alice` | Alice par John Tenniel 25.png | John Tenniel | domaine public |
+| `cygnes` | Wiener Staatsoper Schwanensee Szene Akt4.jpg | Peter Gerstbach | CC BY-SA 3.0 |
+| `cheval` | The Horse in Motion high res.jpg | Eadweard Muybridge | domaine public |
+| `seurat` | A Sunday on La Grande Jatte, Georges Seurat, 1884.jpg | Georges Seurat | domaine public |
+| `eiffel` | Tour Eiffel Wikimedia Commons.jpg | Benh Lieu Song | CC BY-SA 3.0 |
+| `nuit` | Van Gogh - Starry Night - Google Art Project.jpg | Vincent van Gogh | domaine public |
+| `fuller` | Loie Fuller.jpg | Frederick Glasier, en 1902 | domaine public |
+| `train` | Arrivée d’un train à La Ciotat 1897.png | Louis Lumière | domaine public |
+| `tango` | Argentinsk tango i Buenos Aires.jpg | Rodrigol | CC BY-SA 2.5 |
+| `lune` | Melies color Voyage dans la lune.jpg | Georges Méliès | domaine public |
+| `rhapsody` | George Gershwin 1937.jpg | Carl Van Vechten, en 1937 | domaine public |
+| `ahmed` | Lotte Reiniger Prinz Achmed 002.jpg | Lotte Reiniger, Primrose Productions | CC BY-SA 4.0 |
+| `kahlo` | Frida Kahlo, by Guillermo Kahlo.jpg | Guillermo Kahlo, en 1932 | domaine public |
+| `petitprince` | Antoine de Saint-Exupéry.jpg | Photographe inconnu | domaine public |
+| `ndebele` | Ndebele-women-loopspruit.jpg | Humansdorpie | CC BY-SA 3.0 |
+| `pather` | Satyajit Ray in New York.jpg | Dinu Alam | CC BY-SA 4.0 |
+| `sydney` | Sydney Opera House Sails.jpg | Roybb95 | CC BY-SA 3.0 |
+
 ## « Ailleurs dans le monde » (A6, `jeu-karate/sports.js`)
 
 | Ce qui est dit | État | Source |
@@ -1599,3 +1664,63 @@ Ticket S3, 27 décembre 2026. Aucune page n’a pu être ouverte : tout a été 
 | `cesaire` | confirmé : L’Étudiant noir, 1935 ; Breton à la Martinique en 1941 | [Assemblée nationale](https://www.assemblee-nationale.fr/14/evenements/cesaire/adultes.pdf) | extrait |
 | `achebe` | confirmé : 1958 ; en français « Le monde s’effondre » (1966), puis « Tout s’effondre » (2013) | [NEH](https://edsitement.neh.gov/lesson-plans/chinua-achebes-things-fall-apart-oral-and-literary-strategies) ; [Fabula](https://www.fabula.org/actualites/135960/chinua-achebe-tout-s-effondre-trad-pierre-girard.html) | extrait |
 | `marquez` | confirmé : 1967 ; quatre ans, onze mois et deux jours de pluie | [Wikipedia](https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude) | extrait |
+
+## La grande frise du monde (`jeu-frise`)
+Ticket K15, 27 décembre 2026. Aucune page n’a pu être ouverte : tout a été lu par **extraits de recherche** seulement. Les calculs et les règles sont vérifiés par `node jeu-frise/verifier.js`. Sont inventés ou simplifiés, et dits comme tels dans « Plus loin » : le pays de « Une ligne sur la carte », la chaîne qu’on coupe en 1914, le prix de l’or (une droite), les heures de copie et d’impression, les récoltes de maïs (quelques-unes au lieu de milliers d’années), le courant et l’île de la pirogue.
+
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| Sapiens part d’Afrique ; Australie il y a 65 000 à 50 000 ans ; Europe vers 45 000 | confirmé ; la date de l’Australie se discute, et c’est dit | [Max Planck](https://www.mpg.de/14778668) | extrait |
+| Pont de Béring ouvert il y a environ 35 700 ans, mer plus basse de 130 m au plus froid, noyé il y a 13 000 à 11 000 ans | confirmé ; la profondeur de 50 m du détroit n’a pas été relue | [UC Santa Cruz](https://news.ucsc.edu/2022/12/bering-strait) | extrait |
+| Néandertaliens disparus il y a environ 40 000 ans ; ils se servent du feu | confirmé (41 000 à 39 000) | [Max Planck](https://www.mpg.de/neandertals) ; [PNAS](https://pubmed.ncbi.nlm.nih.gov/21402905/) | extrait |
+| Humains de Florès, un mètre environ | confirmé (1,06 m) | [NHM Londres](https://www.nhm.ac.uk) | extrait |
+| Lampe à graisse de Lascaux, lumière d’une bougie ; peintures de 17 000 à 21 000 ans | confirmé | [Culture, Lascaux](https://archeologie.culture.gouv.fr/lascaux) | extrait |
+| Feu : plus de 400 000 ans | confirmé pour des foyers en Europe ; le « fait exprès » se discute, et c’est dit | [NHM, Barnham](https://www.nhm.ac.uk/discover/news/2025/december/earliest-fire-making-dating-back-400-000-years-unearthed-in-suffolk-england.html) ; [PNAS](https://pmc.ncbi.nlm.nih.gov/articles/PMC3069174) | extrait |
+| Bougie : environ 2 000 ans ; ampoule : environ 150 ans | bougie : les Romains trempaient déjà des mèches dans le suif ; ampoule : ordre de grandeur **non relu** ; annoncés comme des ordres de grandeur | [National Candle Association](https://candles.org/history/) | extrait |
+| Pots de Xianrendong, 20 000 ans ; traces de White Sands, date discutée | confirmé | [Science 2012](https://ui.adsabs.harvard.edu/abs/2012Sci...336.1696W) ; [USGS](https://pubs.usgs.gov/publication/70249447) | extrait |
+| Le maïs vient de la téosinte, Mexique, il y a 9 000 ans | confirmé | [PNAS](https://pmc.ncbi.nlm.nih.gov/articles/PMC2664021) | extrait |
+| Flûtes de Jiahu ; jardins de Kuk | confirmé | [Nature](https://doi.org/10.1038/43865) ; [UNESCO 887](https://whc.unesco.org/en/list/887) | extrait |
+| Jetons, puis écriture en Mésopotamie ; Caral ; bassins à anguilles de Budj Bim | confirmé ; le chemin exact des jetons à l’écriture se discute | [UNESCO 1269](https://whc.unesco.org/en/list/1269) ; [UNESCO 1577](https://whc.unesco.org/en/list/1577) | extrait |
+| Qadesh vers 1274, traité vers 1259 ; chacun se dit vainqueur | confirmé ; vainqueur discuté, plutôt un match nul | [World History Encyclopedia](https://www.worldhistory.org/article/78) | extrait |
+| Athènes : 10 à 20 habitants sur cent votent ; ni femmes, ni esclaves, ni étrangers | confirmé ; vingt personnages, trois votants : notre réduction | [World History Encyclopedia](https://www.worldhistory.org/Athenian_Democracy) | extrait |
+| Ostracisme : dix ans d’exil | confirmé | [World History Encyclopedia](https://www.worldhistory.org/ostracism) | extrait |
+| En France, les femmes votent depuis 1944 | confirmé (21 avril 1944) | [vie-publique.fr](https://www.vie-publique.fr/fiches/23925) | extrait |
+| Papier : Samarcande avant 712, Bagdad vers 795, Espagne dans les années 1100 ; soutra imprimé en 868 | confirmé ; l’histoire des prisonniers de 751 est rejetée par J. Bloom, le jeu ne la raconte pas | [Oxford](https://www.cabinet.ox.ac.uk/node/16111) ; [Oxford](https://www.cabinet.ox.ac.uk/node/6962) | extrait |
+| Navigation aux étoiles ; carte de Tupaia, 74 îles ; Hōkūleʻa en 1976 | confirmé | [Université de Potsdam](https://www.uni-potsdam.de/en/iaa-alc/tupaias-map) | extrait |
+| Lunettes en Italie, inventeur inconnu | confirmé (vers 1286) | [Oxford](https://www.cabinet.ox.ac.uk/node/10901) | extrait |
+| Mansa Moussa au Caire : la pièce d’or passe d’au moins 25 à 22 dirhams ou moins | confirmé par al-Umari ; un historien (Schultz) le conteste | [World History Commons](https://worldhistorycommons.org) | extrait |
+| Bi Sheng, lettres en argile, vers 1040 ; Jikji, métal, 1377 | confirmé (1041-1048, raconté par Shen Kuo) | [History of Information](https://historyofinformation.com/detail.php?id=19) ; [BnF](https://www.bnf.fr) | extrait |
+| Amériques : environ 60 millions d’habitants en 1492, neuf sur dix morts vers 1600 | estimation (45 à 78 millions) ; le jeu écrit « environ » | Koch et autres, 2019, Quaternary Science Reviews | extrait |
+| Les chevaux avaient disparu des Amériques ; tomate, maïs, pomme de terre en viennent | confirmé (il y a 8 000 à 12 000 ans, cause discutée) | [Smithsonian](https://www.smithsonianmag.com/smart-news/native-americans-spread-horses-through-the-west-earlier-than-thought-180981912/) ; [World History Encyclopedia](https://www.worldhistory.org/Columbian_Exchange) | extrait |
+| 1507 : la première carte avec le mot America, posé sur le sud | confirmé | [Library of Congress](https://www.loc.gov/rr/geogmap/waldexh.html) | extrait |
+| 1789 : 291 députés du clergé, 285 de la noblesse, 578 du tiers état | nombres d’élus ; les effectifs présents ont varié, le vote « une question » est notre jeu | [Assemblée nationale](https://www.assemblee-nationale.fr) | extrait |
+| Babur fonde l’empire moghol en 1526 ; sa famille bâtira le Taj Mahal | confirmé (Shah Jahan, cinquième empereur, 1631) ; le lien de famille n’est pas dit dans l’extrait | [UCLA](https://southasia.ucla.edu) ; [World History Encyclopedia](https://www.worldhistory.org/Taj_Mahal/) | extrait |
+| Olympe de Gouges, 1791, droits de la femme | confirmé ; guillotinée en 1793, le jeu ne le montre pas | [Internet Encyclopedia of Philosophy](https://iep.utm.edu/gouges/) | extrait |
+| Traite : 12,5 millions de personnes embarquées, 10,7 millions arrivées | confirmé ; les morts en mer sont la différence. « Des dizaines de milliers par an » vers 1789 : ordre de grandeur, pas de chiffre annuel relu | [SlaveVoyages](https://legacy.slavevoyages.org/blog/volume-and-direction-trans-atlantic-slave-trade) | extrait |
+| Abolitions : Haïti 1793, colonies britanniques 1834, françaises 1848, États-Unis 1865, Brésil 1888 | confirmé ; la France avait aboli en 1794 puis rétabli en 1802 | [Clements Library](https://clements.umich.edu) ; [Universalis](https://www.universalis.fr) | extrait |
+| La Fusée, 1829 : environ 48 km/h en pointe ; diligence 4 à 5 h, train moins de 2 h | confirmé | [Science Museum](https://www.sciencemuseum.org.uk) ; [National Archives](https://blog.nationalarchives.gov.uk) | extrait |
+| France, 1841 : pas de travail en grande usine avant 8 ans | confirmé, loi mal appliquée | [Hérodote](https://www.herodote.net) | extrait |
+| Berlin, 1884-1885 : aucun Africain à la table ; des peuples coupés en deux | confirmé ; la conférence a surtout fixé des règles, presque toutes les frontières ont été tracées après, et c’est dit | [Archives des Affaires étrangères allemandes](https://archiv.diplo.de/arc-en/the-political-archive/general-act-2684414) ; [World History Encyclopedia](https://www.worldhistory.org/Berlin_Conference_1884-5/) | extrait |
+| Nouvelle-Zélande : les femmes votent en 1893 | confirmé | [NZ History](https://nzhistory.govt.nz) | extrait |
+| Été 1914 : du 28 juillet au 4 août ; environ dix millions de soldats morts | confirmé (9 à 10 millions, estimation) | [Hérodote](https://www.herodote.net/1914_1918-synthese-62.php) ; [Ined](https://www.ined.fr/fr/tout-savoir-population/memos-demo/focus/grande-guerre) | extrait |
+| Trêve de Noël 1914, par endroits | confirmé | [Imperial War Museum](https://www.iwm.org.uk) | extrait |
+| Marche du sel : 12 mars au 6 avril 1930, 78 compagnons ; Dharasana sans lever la main ; Gandhi arrête un mouvement en 1922 après des violences | confirmé ; selon les sources, il ramasse le sel le 5 ou le 6 avril | [UCLA](https://southasia.ucla.edu/history-politics/gandhi/dandi-march) ; [History](https://www.history.com/topics/asia/salt-march) | extrait |
+| Martin Luther King s’inspire de Gandhi | confirmé | [Stanford, King Institute](https://kinginstitute.stanford.edu/gandhi-mohandas-k) | extrait |
+| ONU : 51 pays en 1945, 99 en 1960, 193 depuis 2011 ; variole déclarée disparue en 1980 | confirmé ; entre deux dates, le jeu trace une droite ; on vaccinait surtout autour des malades, et c’est dit | [ONU](https://www.un.org/fr/about-us/growth-in-un-membership) ; [OMS](https://www.who.int) | extrait |
+| Déclaration de 1948 : 48 pour, 0 contre, 8 abstentions ; droits de l’enfant, 1989 | confirmé (20 novembre 1989) | [ONU](https://digitallibrary.un.org/record/670964) ; [UNICEF](https://www.unicef.org/child-rights-convention/history-child-rights) | extrait |
+
+## La gazette des chiffres (`jeu-gazette`)
+Ticket N2, 27 décembre 2026. Aucune page n’a été ouverte en entier : tout vient d’**extraits de recherche**. Les nombres sont recalculés par `node jeu-gazette/verifier.js` (lois exactes, tirages rejoués avec une graine).
+
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| 1936 : un magazine reçoit plus de deux millions de réponses et se trompe ; Gallup, avec bien moins, trouve le vainqueur | confirmé : environ 2,4 millions contre 50 000 ; la cause principale serait que tous n’ont pas répondu. Gallup avait le bon vainqueur, pas le bon score (55,7 au lieu de 62,5) | [DePaul, d’après Freedman, Pisani et Purves](https://facweb.cdm.depaul.edu/sjost/it223/documents/election.htm) ; [Oxford College of Emory](https://mathcenter.oxford.emory.edu/site/math117/historicalBlunders/) | extrait |
+| Abraham de Moivre et la cloche, 1733, avec des lancers de pièce | confirmé | [MacTutor, St Andrews](https://mathshistory.st-andrews.ac.uk/Biographies/De_Moivre/) | extrait |
+| Un adulte réagit à une lumière en un cinquième à un quart de seconde | confirmé : 190 ms chez de jeunes adultes, 233 ms en moyenne chez 4 896 personnes. Le retard de l’écran : non lu dans un extrait | [PMC4374455](https://pmc.ncbi.nlm.nih.gov/articles/PMC4374455) ; [Université Masaryk](https://is.muni.cz/el/fsps/jaro2020/bp4017/um/Factors-Affecting-Reaction-Time1.pdf?lang=en) | extrait |
+| L’axe des barres part de zéro ; une courbe, comme celle d’une fièvre, peut être coupée si c’est écrit | confirmé ; certains auteurs se méfient aussi des courbes coupées | [Commission européenne, barres](https://data.europa.eu/apps/data-visualisation-guide/starting-bars-at-zero) ; [Datawrapper](https://www.datawrapper.de/academy/why-our-column-and-bar-charts-start-at-zero) | extrait |
+| Des élèves comptent des bêtes pour des chercheurs | confirmé | [Vigie-Nature École, Muséum](https://www.vigienature-ecole.fr/en/node/15) | extrait |
+| Grandes chaussures et lecture : l’âge fait les deux | exemple connu, attribué à Judea Pearl ; ce n’est pas une étude | [The Principal Center](https://principalcenter.com/can-we-help-students-become-better-readers-by-buying-them-bigger-shoes) | extrait |
+
+- **Inventé, et dit dans le jeu** : la mare, les ventes de limonade, les visiteurs du musée, le village, les enfants aux chaussures.
+- **Vrai** : le réflexe, les cinq secondes et les visées sont les mesures de l’enfant, gardées sur son appareil seulement ; les dés, les billes et les sondages sont tirés pour de vrai.
+- Sans source, calcul ou définition : surface multipliée par quatre, volume par huit, écart divisé par dix quand on lance cent fois plus, médiane, étendue, « les richesses ne font pas une cloche ».

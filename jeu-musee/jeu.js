@@ -4,7 +4,7 @@
  * Tout est ouvert. L'œuvre qui brille suit le niveau (Joueurs.difficulte), jamais affiché. La bulle et la voix sont le même texte. */
 (function () {
   'use strict';
-  var M = window.Musee, D = window.Dessins, G = window.Gestes, R = window.Salles, S = window.Son, J = window.Joueurs, CLE = 'musee-v1', JOURNAL = 'musee-v1-journal', VITE = /[?&]presse/.test(location.search), CALME = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, graine = /[?&]graine=(\d+)/.exec(location.search);
+  var M = window.Musee, D = window.Dessins, G = window.Gestes, R = window.Salles, V = window.Vraies || {}, S = window.Son, J = window.Joueurs, CLE = 'musee-v1', JOURNAL = 'musee-v1-journal', VITE = /[?&]presse/.test(location.search), CALME = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, graine = /[?&]graine=(\d+)/.exec(location.search);
   var alea = graine ? D.alea(+graine[1]) : Math.random, $ = function (s) { return document.querySelector(s); }, qsa = function (s, z) { return [].slice.call((z || document).querySelectorAll(s)); };
   function lire(k) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
   function garder(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* on joue sans mémoire */ } }
@@ -32,7 +32,9 @@
     return (images[k] = '<svg viewBox="0 0 360 300" aria-hidden="true">' + propre(e.svg()) + '</svg>');
   }
   var guetteur = window.IntersectionObserver ? new IntersectionObserver(function (l) { l.forEach(function (q) { if (q.isIntersecting) { guetteur.unobserve(q.target); peindre(q.target); } }); }, { rootMargin: '120px 260px' }) : null;
-  function peindre(z) { if (z.isConnected && !z.firstChild) z.innerHTML = image(z.dataset.image, !!memo.faits[z.dataset.image]); }
+  // le mur montre les vraies œuvres (vraies.js) : en gris d'abord, en couleurs une fois découvertes ; notre dessin sert à jouer
+  function vraie(id) { var v = V[id]; return v ? '<img src="vraies/' + id + '-p.webp" alt="" decoding="async" draggable="false">' : ''; }
+  function peindre(z) { if (z.isConnected && !z.firstChild) z.innerHTML = vraie(z.dataset.image) || image(z.dataset.image, !!memo.faits[z.dataset.image]); }
   function accrocher(z) { qsa('[data-image]', z).forEach(function (q) { if (guetteur) guetteur.observe(q); else peindre(q); }); }
   function cadre(x, plus) { var f = memo.faits[x.id]; return '<button type="button" class="cadre' + (f ? ' faite' : '') + (plus || '') + '" data-va="' + x.id + '" data-art="' + x.art + '" style="--art:' + M.ARTS[x.art][1] + '"><span class="toile" data-image="' + x.id + '"></span><i class="pastille">' + D.picto(x.art) + '</i><b>' + insec(COURT[x.id] || x.titre) + '</b>' + (carnet.vues[x.id] ? '<span class="vue" role="img" aria-label="Vue en vrai">' + OEIL + '</span>' : '') + '</button>'; }
   var COURT = { prelude: 'Un prélude de Bach', seurat: 'Un dimanche à la Grande Jatte', qingming: 'Le jour de Qingming', olmeque: 'Les têtes olmèques', gizeh: 'La pyramide de Gizeh', kahlo: 'Frida Kahlo', ahmed: 'Le prince Ahmed', train: 'Un train en gare', petitenuit: 'Petite musique de nuit', wayang: 'Le théâtre wayang', ndebele: 'Les maisons ndébélées', vague: 'La Grande Vague' };      // sous le cadre, la place est petite
@@ -84,7 +86,7 @@
   function fort() { try { return J && J.difficulte && J.difficulte() >= x.niv + 3; } catch (e) { return false; } }
   function ouvrir(id) {
     var y = M.un(id); if (!y) return accueil(); ecran('stand'); x = y; fautes = 0; adresse(id); $('#titre').textContent = insec(x.titre); document.body.style.setProperty('--ton', M.ARTS[x.art][1]); $('#scene').setAttribute('aria-label', x.titre + '. Flèches pour bouger, Entrée pour toucher.');
-    m = G[x.geste](R[id], outil(R[id])); scene(); outils(); dit(R[id].dit, 'cherche'); if (m.debut) m.debut();
+    m = G[x.geste](R[id], outil(R[id])); peinture(); outils(); dit(R[id].dit, 'cherche'); if (m.debut) m.debut();
   }
   function scene() { if (dessine || !m) return; dessine = true; var f = function () { dessine = false; peinture(); }; if (VITE) f(); else requestAnimationFrame(f); }
   function peinture() { if (!m) return; $('#scene').innerHTML = '<svg viewBox="0 0 360 300" aria-hidden="true">' + propre(m.svg()) + (curseur && !fini ? D.g('translate(' + D.n(curseur[0]) + ' ' + D.n(curseur[1]) + ')', D.c(0, 0, 13, 'none', '#fff', 6) + D.c(0, 0, 13, tenu ? 'rgba(255,207,63,.6)' : 'none', '#1f5fae', 3)) : '') + '</svg>'; }
@@ -107,19 +109,27 @@
     else if (direct) { m.bas(curseur[0], curseur[1]); if (m && !fini) m.haut(curseur[0], curseur[1]); } else if (tenu) { tenu = false; m.haut(curseur[0], curseur[1]); } else { tenu = true; m.bas(curseur[0], curseur[1]); } scene();
   });
 
-  /* ---------- la fiche : ce que c'est, pourquoi elle compte ---------- */
+  /* ---------- la fiche : la vraie œuvre, ce que c'est, pourquoi elle compte ---------- */
+  function credit(v) { return '<small class="credit">' + insec(v.quoi) + '. ' + insec(v.par) + ', <a href="' + v.page + '" target="_blank" rel="noopener">' + v.lic + '</a></small>'; }
+  function tableau(y) { var v = V[y.id]; return v ? '<button type="button" id="voirgrand" class="vraie" aria-label="Voir en grand : ' + v.quoi.replace(/"/g, '') + '"><img src="vraies/' + y.id + '.webp" alt="' + v.quoi.replace(/"/g, '') + '" width="' + v.t[0] + '" height="' + v.t[1] + '"><i aria-hidden="true">' + LOUPE + '</i></button>' : '<span class="toile">' + image(y.id, true) + '</span>'; }
+  function grand(y) {
+    var v = V[y.id], z = document.createElement('div'), av = document.activeElement; z.id = 'grand'; z.setAttribute('role', 'dialog'); z.setAttribute('aria-modal', 'true'); z.setAttribute('aria-label', v.quoi);
+    z.innerHTML = '<div class="toute"><img src="vraies/' + y.id + '.webp" alt="' + v.quoi.replace(/"/g, '') + '"></div>' + credit(v); var b = bouton('Fermer', 'un', fermer); b.id = 'fermegrand'; z.appendChild(b); $('#feuille').appendChild(z); b.focus({ preventScroll: true });
+    function fermer() { z.remove(); if (av && av.isConnected) av.focus({ preventScroll: true }); } z.onclick = function (ev) { if (ev.target === z || ev.target.closest('.toute')) fermer(); }; z.onkeydown = function (ev) { if (ev.key === 'Escape') fermer(); else if (ev.key === 'Tab') { ev.preventDefault(); b.focus(); } };
+  }
+  var LOUPE = '<svg viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21M10.500 7.500v6M7.500 10.500h6"/></svg>';
   function suivante(y) { var i = M.L.indexOf(y), l = M.L.slice(i + 1).concat(M.L.slice(0, i)).filter(function (q) { return !memo.faits[q.id]; }), c = conseil(); return !l.length ? null : art ? l.filter(function (q) { return q.art === art; })[0] || c : c && c !== y ? c : l[0]; }
   function fiche() {
     if (!x || !$('#feuille').hidden) return; var y = x, s = suivante(y), fil = M.FILS.filter(function (f) { return f[0] === y.id || f[1] === y.id; })[0], F = $('#feuille'), n = trouvees(), v = !!carnet.vues[y.id];
-    F.innerHTML = '<div class="carton" style="--art:' + M.ARTS[y.art][1] + '"><div class="haut"><span class="toile">' + image(y.id, true) + '</span><div><h2>' + insec(y.titre) + '</h2><p class="qui">' + insec(y.quand + ' · ' + y.qui + ' · ' + y.pays) + '</p></div></div><p class="quoi">' + insec(y.quoi) + '</p><p class="pour">' + insec(y.pour) + '</p><p class="voir">' + OEIL + '<span>' + insec(y.voir) + '</span></p><div class="rang" id="fbs"></div><div class="liens"></div></div>';
-    $('#scene').innerHTML = ''; F.hidden = false; var z = $('#fbs'), a = bouton(s ? 'Une autre œuvre' : 'Le musée', 'un', function () { if (s) ouvrir(s.id); else accueil(); }), b = bouton('Je l’ai vue en vrai', 'vrai', function () { v = !v; if (v) carnet.vues[y.id] = 1; else delete carnet.vues[y.id]; garder(JOURNAL, carnet); b.setAttribute('aria-pressed', v); S.dire(v ? 'Quelle chance ! C’est noté dans ta collection.' : 'D’accord, c’est effacé.'); }), r = bouton('Réécouter', '', function () { S.dire(dernier); }), mu = bouton('Le musée', '', function () { accueil(); });
+    F.innerHTML = '<div class="carton' + (V[y.id] ? ' avecvraie' : '') + '" style="--art:' + M.ARTS[y.art][1] + '"><div class="haut">' + tableau(y) + '<div><h2>' + insec(y.titre) + '</h2><p class="qui">' + insec(y.quand + ' · ' + y.qui + ' · ' + y.pays) + '</p></div></div><p class="quoi">' + insec(y.quoi) + '</p><p class="pour">' + insec(y.pour) + '</p><p class="voir">' + OEIL + '<span>' + insec(y.voir) + '</span></p>' + (V[y.id] ? credit(V[y.id]) : '<small class="credit">Notre dessin : cette œuvre est encore protégée, on ne peut pas la copier ici.</small>') + '<div class="rang" id="fbs"></div><div class="liens"></div></div>';
+    if (V[y.id]) $('#voirgrand').onclick = function () { grand(y); }; $('#scene').innerHTML = ''; F.hidden = false; var z = $('#fbs'), a = bouton(s ? 'Une autre œuvre' : 'Le musée', 'un', function () { if (s) ouvrir(s.id); else accueil(); }), b = bouton('Je l’ai vue en vrai', 'vrai', function () { v = !v; if (v) carnet.vues[y.id] = 1; else delete carnet.vues[y.id]; garder(JOURNAL, carnet); b.setAttribute('aria-pressed', v); S.dire(v ? 'Quelle chance ! C’est noté dans ta collection.' : 'D’accord, c’est effacé.'); }), r = bouton('Réécouter', '', function () { S.dire(dernier); }), mu = bouton('Le musée', '', function () { accueil(); });
     b.setAttribute('aria-pressed', v); a.id = 'suite'; b.id = 'vrai'; b.insertAdjacentHTML('afterbegin', OEIL); (s ? [a, b, r, mu] : [a, b, r]).forEach(function (q) { z.appendChild(q); });
     var l = $('.liens'), e = bouton('La refaire', 'lien', function () { ouvrir(y.id); }); l.appendChild(e); if (fil) l.appendChild(bouton('Suis le fil : qui a inspiré qui ?', 'lien fil', function () { fils(fil); })); if (y.jeu) l.insertAdjacentHTML('beforeend', '<a href="../' + y.jeu[0] + '/">' + insec(y.jeu[1]) + '</a>'); a.focus({ preventScroll: true });
-    dernier = y.titre + '. ' + y.quand + ', ' + y.pays + '. ' + y.quoi + ' ' + y.pour + ' Où la trouver ? ' + y.voir + (n === M.L.length ? ' Tout le musée est en couleurs !' : ' Et maintenant, touche : ' + (s ? 'Une autre œuvre.' : 'Le musée.')); S.dire(dernier);
+    dernier = (V[y.id] ? V[y.id].dit + ' ' : '') + y.titre + '. ' + y.quand + ', ' + y.pays + '. ' + y.quoi + ' ' + y.pour + ' Où la trouver ? ' + y.voir + (n === M.L.length ? ' Tout le musée est en couleurs !' : ' Et maintenant, touche : ' + (s ? 'Une autre œuvre.' : 'Le musée.')); S.dire(dernier);
   }
 
   /* ---------- qui a inspiré qui ? ---------- */
-  function cle(f) { return f[0] + '-' + f[1]; } function vignette(id, cl) { var y = M.un(id); return '<span class="toile ' + (cl || '') + '" style="--art:' + M.ARTS[y.art][1] + '">' + image(id, true) + '</span>'; }
+  function cle(f) { return f[0] + '-' + f[1]; } function vignette(id, cl) { var y = M.un(id); return '<span class="toile ' + (cl || '') + '" style="--art:' + M.ARTS[y.art][1] + '">' + (vraie(id) || image(id, true)) + '</span>'; }
   function nbFils() { return Object.keys(carnet.fils).length; } function prochain() { return M.FILS.filter(function (f) { return !carnet.fils[cle(f)]; })[0]; }
   function fils(f) {
     ecran('fils'); $('#titre').textContent = insec('Qui a inspiré qui ?'); if (f) return manche(f); adresse('fils'); var p = prochain(), n = nbFils();

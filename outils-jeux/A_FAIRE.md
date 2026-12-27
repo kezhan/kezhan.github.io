@@ -24,7 +24,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## Les grands schémas : du plus simple au plus savant, une matière à la fois
 - [K14](tickets/K14.md) Grand schéma : philosophie
-- [K15](tickets/K15.md) Grand schéma : histoire
 - [K16](tickets/K16.md) Grands schémas : musique et arts
 
 ## L’école : le programme officiel
@@ -38,7 +37,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [W1](tickets/W1.md) Penser à tout : ce qui manque encore
 
 ## Mathématiques et logique
-- [N2](tickets/N2.md) Statistique et probabilités
 - [K2](tickets/K2.md) Carte des idées : les autres notions
 
 ## Sciences
