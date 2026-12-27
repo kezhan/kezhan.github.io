@@ -78,7 +78,7 @@
     return { type: 'ordre', items: t.map(function (x) { return { t: F(x) }; }), bon: bon, dit: dec ? 'Range du plus grand au plus petit : c’est l’ordre décroissant.' : 'Range du plus petit au plus grand : c’est l’ordre croissant.', aide: 'Regarde d’abord le nombre de chiffres, puis les milliers, puis les centaines. L’ordre est : ' + bon.map(function (i) { return F(t[i]); }).join(' ; ') + '.' };
   };
   // des drapeaux plantés sur quelques traits d'une droite : l'enfant touche le bon
-  function drapeaux(xs, haut) { return xs.map(function (x, i) { return cible('ABCD'[i], 'drapeau ' + 'ABCD'[i], x - 28, haut, 56, 56, trait(x, haut + 54, x, haut + 12, E, 2.5) + '<path d="M' + x + ' ' + (haut + 6) + 'h24v24h-24z" fill="' + C[i] + '" stroke="' + E + '" stroke-width="2"/>' + mot(x + 12, haut + 25, 'ABCD'[i], 18, '#fff')); }).join(''); }
+  function drapeaux(xs, haut) { return xs.map(function (x, i) { return cible('ABCD'[i], 'drapeau ' + 'ABCD'[i], x - 30, haut - 4, 60, 61, trait(x, haut + 54, x, haut + 12, E, 2.5) + '<path d="M' + x + ' ' + (haut + 6) + 'h24v24h-24z" fill="' + C[i] + '" stroke="' + E + '" stroke-width="2"/>' + mot(x + 12, haut + 25, 'ABCD'[i], 18, '#fff')); }).join(''); }
   function places(bon) { return jusqua(function () { var t = [bon].concat(varies(3, 0, 10)).sort(function (x, y) { return x - y; }); return t; }, function (t) { return t.every(function (x, i) { return !i || x - t[i - 1] > 1; }); }); }
   X.droiteD = function (k) {
     var p = [1000, 100, 10, 100, 1000][k], o = k === 0 || k === 4 ? 0 : k === 1 ? r(1, 8) * 1000 : k === 2 ? r(11, 98) * 100 : r(11, 85) * 100, i = jusqua(function () { return r(1, 9); }, function (x) { return k > 2 || x !== 5; }), n = o + i * p, lire = k === 3 || k < 3 && r(0, 1), g = 38, x0 = 32, j, s = trait(20, 88, 424, 88, E, 4) + '<path d="M424 80l12 8-12 8z" fill="' + E + '"/>';
@@ -409,7 +409,7 @@
   };
   O.contenance = function (c) { return c === 100 ? '1' + N + 'L' : c === 10 ? '1' + N + 'dL' : c + N + 'cL'; };
   // le petit pot que l'on verse, et le pichet gradué d'un litre (en centilitres)
-  O.pot = function (c) { var h = { 100: 40, 50: 36, 25: 30, 20: 28, 10: 24, 5: 18 }[c] || 24; return O.svg(56, 48, forme('M10 ' + (46 - h) + 'h36l-4 ' + h + 'H14z', '#6bb9e8', E, 2) + mot(28, 41, O.contenance(c), 14)); };
+  O.pot = function (c) { var h = { 100: 34, 50: 30, 25: 25, 20: 22, 10: 18, 5: 13 }[c] || 18, w = 9 + h / 2.4; return O.svg(56, 54, forme('M' + (28 - w) + ' ' + (36 - h) + 'h' + 2 * w + 'l-3 ' + h + 'h' + (6 - 2 * w) + 'z', '#6bb9e8', E, 2) + mot(28, 51, O.contenance(c), 14)); };
   O.pichet = function (c) { var s = '', i, H = 118; s += '<rect class="eau" x="52" y="' + (130 - Math.min(c, 110) * H / 100).toFixed(1) + '" width="96" height="' + (Math.min(c, 110) * H / 100).toFixed(1) + '" fill="' + (c > 100 ? C[0] : '#6bb9e8') + '"/>' + forme('M50 2v128h100V2', 'none', E, 4) + '<path d="M150 30q36 4 32 36t-32 34" fill="none" stroke="' + E + '" stroke-width="7"/>'; for (i = 1; i < 11; i++) s += trait(50, 130 - i * H / 10, i % 5 ? 62 : 74, 130 - i * H / 10, E, i % 5 ? 2 : 3); return O.svg(196, 136, s + mot(44, 18, '1 L', 17, E, 'end')); };
   X.litreD = function (k) {
     var n = r(2, 9), x; if (k === 0) { x = r(0, 1); return nombre(x ? 100 : 10, 'Un litre, c’est combien de ' + (x ? 'centilitres' : 'décilitres') + ' ?', egal('1 L', TROU + ' ' + (x ? 'cL' : 'dL')), '1 L = 10 dL = 100 cL.', x ? 'cL' : 'dL'); }

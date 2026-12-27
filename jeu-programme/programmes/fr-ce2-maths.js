@@ -9,7 +9,7 @@
   parties: [
     { nom: 'Les nombres jusqu’à dix-mille', dessin: 'nombres', extrait: true, lignes: [
       ['compter', 'Compter par mille et par cent', 'Dénombrer des collections en les organisant.', 'compterD', 'jeu-calcul', 'Combien de feuilles dans une ramette de papier ? Et dans deux, puis dans dix ramettes ?'],
-      ['construire', 'Préparer un très grand nombre', 'Construire des collections de cardinal donné.', 'construireD', 'jeu-calcul', 'Avec des papiers marqués 1 000, 100, 10 et 1, prépare l’année de ta naissance.'],
+      ['construire', 'Préparer un grand nombre', 'Construire des collections de cardinal donné.', 'construireD', 'jeu-calcul', 'Avec des papiers marqués 1 000, 100, 10 et 1, prépare l’année de ta naissance.'],
       ['relation', 'Dix centaines, un millier', 'Connaitre et utiliser les relations entre les unités de numération.', 'relationD', 'jeu-calcul', 'Il faut 2 400 trombones. Combien de boites de cent achètes-tu ? Vérifie sur une vraie boite.'],
       ['suite', 'La file jusqu’à dix-mille', 'Connaitre la suite écrite et la suite orale des nombres jusqu’à dix-mille.', 'suiteD', 'jeu-calcul', 'Regarde un compteur de voiture ou d’eau. Lis le nombre, puis dis les cinq suivants.'],
       ['ecritures', 'Un nombre, plusieurs habits', 'Connaitre et utiliser diverses représentations d’un nombre et passer de l’une à l’autre.', 'ecrituresD', 'jeu-calcul', 'Trouve l’altitude d’une montagne. Écris-la en lettres, puis en milliers, centaines, dizaines et unités.'],
@@ -21,7 +21,7 @@
     { nom: 'Les fractions', dessin: 'fractions', extrait: true, lignes: [
       ['egalfrac', 'Une moitié, deux quarts', 'Savoir établir des égalités de fractions inférieures ou égales à 1.', 'egalFracD', 'jeu-fractions', 'Plie une feuille en deux, puis encore en deux. Combien de quarts recouvrent une moitié ?'],
       ['mesfrac', 'Une unité et un petit bout', 'Partager une unité de longueur en fractions d’unité et mesurer des longueurs non entières par rapport à cette unité.', 'mesFracD', 'jeu-fractions', 'Prends une bande de papier comme unité et plie-la en quatre. Mesure une table avec elle.'],
-      ['compfrac', 'Quelle fraction est la plus grande ?', 'Comparer des fractions inférieures à 1.', 'compFracD', 'jeu-fractions', 'Partage deux feuilles pareilles : une en 3, l’autre en 6. Que vaut-il mieux, 2 parts ou 3 ?'],
+      ['compfrac', 'Comparer des fractions', 'Comparer des fractions inférieures à 1.', 'compFracD', 'jeu-fractions', 'Partage deux feuilles pareilles : une en 3, l’autre en 6. Que vaut-il mieux, 2 parts ou 3 ?'],
       ['addfrac', 'Ajouter des parts différentes', 'Additionner et soustraire des fractions.', 'addFracD', 'jeu-fractions', 'Verse un demi-verre d’eau, puis un quart de verre. Quelle fraction du verre est pleine ?']
     ] },
     { nom: 'Les opérations', dessin: 'operations', extrait: true, lignes: [
@@ -44,7 +44,7 @@
       ['pb1', 'Le tout, le morceau, l’écart', 'Résoudre des problèmes additifs en une étape de types parties-tout et comparaison.', 'pb1D', 'jeu-calcul', 'Cherche les habitants de deux villages près de chez toi. Lequel en a le plus, et de combien ?'],
       ['pb2', 'En deux étapes', 'Résoudre des problèmes additifs en deux étapes.', 'pb2D', 'jeu-calcul', 'Sur un ticket de caisse, choisis deux articles et trouve ce qui reste sur 50 euros.'],
       ['pb3', 'Paquets et partages', 'Résoudre des problèmes multiplicatifs en une étape.', 'pb3D', 'jeu-tables', 'Combien de verres d’eau boit ta famille en une semaine ? Écris le calcul.'],
-      ['pb4', 'Trois fois plus, trois fois moins', 'Résoudre des problèmes de comparaison multiplicative en une étape.', 'pb4D', 'jeu-tables', 'Trouve à la maison un objet deux fois plus long qu’un autre. Vérifie en mesurant.'],
+      ['pb4', 'Fois plus, fois moins', 'Résoudre des problèmes de comparaison multiplicative en une étape.', 'pb4D', 'jeu-tables', 'Trouve à la maison un objet deux fois plus long qu’un autre. Vérifie en mesurant.'],
       ['pb5', 'Multiplier, puis ajouter', 'Résoudre des problèmes mixtes en deux étapes.', 'pb5D', 'jeu-calcul', 'Prépare un gouter : trois paquets pareils et une boisson. Combien cela coute-t-il ?'],
       ['pb6', 'Combien de tenues ?', 'Résoudre des problèmes mettant en jeu des produits cartésiens.', 'pb6D', 'jeu-logique', 'Pose trois hauts et deux pantalons sur le lit. Combien de tenues différentes peux-tu faire ?']
     ] },
@@ -101,7 +101,7 @@
     ] },
     { nom: 'Les données', dessin: 'enquetes', extrait: true, lignes: [
       ['enquete', 'Fabriquer un diagramme', 'Produire un tableau ou un diagramme en barres pour présenter des données recueillies.', 'enqueteD', 'jeu-hasard', 'Demande à dix personnes leur saison préférée. Fais un diagramme en barres.'],
-      ['lirebarres', 'Lire un tableau, un diagramme', 'Lire et interpréter les données d’un tableau à double entrée ou d’un diagramme en barres.', 'lireBarresD', 'jeu-hasard', 'Regarde la météo de la semaine. Quel jour fera-t-il le plus chaud ?'],
+      ['lirebarres', 'Lire un diagramme', 'Lire et interpréter les données d’un tableau à double entrée ou d’un diagramme en barres.', 'lireBarresD', 'jeu-hasard', 'Regarde la météo de la semaine. Quel jour fera-t-il le plus chaud ?'],
       ['pbdonnees', 'Calculer avec un tableau', 'Résoudre des problèmes en utilisant les données d’un tableau à double entrée ou d’un diagramme en barres.', 'pbDonneesD', 'jeu-hasard', 'Note le temps passé dehors chaque jour. Combien de minutes en une semaine ?']
     ] }
   ]
