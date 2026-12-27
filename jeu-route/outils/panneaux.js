@@ -2,7 +2,7 @@
 // les quatre jeux (avec une erreur), la chasse, les autres pays, puis revient pour voir si tout est gardé. Mesure débordements et petites touches.
 // Il faut un serveur à la racine du site : python3 -m http.server 8811
 'use strict';
-const { chromium } = require('playwright'), [L, H] = (process.argv[2] || '390x844').split('x').map(Number), D = process.argv[3], soucis = [];
+const { chromium } = require('playwright'), [L, H] = (process.argv[2] || '390x844').split('x').map(Number), D = process.argv[3] === '-' ? '' : process.argv[3], soucis = [];
 (async () => {
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: L, height: H }, hasTouch: true })).newPage();
   p.on('pageerror', e => soucis.push('erreur : ' + e.message)); p.on('response', r => { if (r.status() >= 400 && /localhost/.test(r.url())) soucis.push(r.status() + ' ' + r.url()); });

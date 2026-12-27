@@ -1,7 +1,7 @@
 // node jeu-dessin/outils/papier.js LxH [DOSSIER] : essaie « Sur du papier » avec de fausses photos (feuille de travers sur une table, ombre, grain) :
 // dessin riche, crayon pâle, feuille vide, photo floue, même feuille deux fois, dessin complété ; vérifie notes, points, galerie, écrans. Serveur : python3 -m http.server 8811
 'use strict';
-const { chromium } = require('playwright'), [W, H] = (process.argv[2] || '390x844').split('x').map(Number), DOS = process.argv[3], soucis = new Set(), dit = (ok, t) => { if (!ok) soucis.add(t); };
+const { chromium } = require('playwright'), [W, H] = (process.argv[2] || '390x844').split('x').map(Number), DOS = process.argv[3] === '-' ? '' : process.argv[3], soucis = new Set(), dit = (ok, t) => { if (!ok) soucis.add(t); };
 // se dessine dans la page : une feuille, posée en perspective sur du bois, éclairée d'un côté
 const PHOTO = ({ sorte, dec }) => { const f = document.createElement('canvas'); f.width = 1000; f.height = 700; const x = f.getContext('2d'); x.fillStyle = '#f7f4ec'; x.fillRect(0, 0, 1000, 700); x.lineCap = 'round'; x.lineJoin = 'round';
   const tr = (c, l, p) => { x.strokeStyle = c; x.lineWidth = l; x.beginPath(); p.forEach((q, i) => i ? x.lineTo(...q) : x.moveTo(...q)); x.stroke(); }, rond = (X, Y, r, c, plein) => { x.beginPath(); x.arc(X, Y, r, 0, 7); if (plein) { x.fillStyle = c; x.fill(); } else { x.strokeStyle = c; x.lineWidth = 7; x.stroke(); } };

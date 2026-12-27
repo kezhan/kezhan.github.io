@@ -10,6 +10,10 @@ Le sommaire seulement : une ligne par ticket, dans l’ordre. Plusieurs sessions
 Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’abord dans `tickets/DEMANDES.md`, puis la traiter. Règles, dont « Travailler à plusieurs » : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
 ## D’urgence (demandé le 26 décembre)
+- [K18](tickets/K18.md) Pourquoi un avion vole, de la main par la fenêtre à Navier-Stokes (demandé le 27 décembre)
+- [Q1](tickets/Q1.md) « J’ai une question ! » : le carnet de questions des enfants, les idées des parents (demandé le 27 décembre)
+- [E6](tickets/E6.md) Le moteur, une carte qui évolue : vapeur, essence, diesel, électrique (demandé le 27 décembre)
+- [C4](tickets/C4.md) Des messages pour les parents, à relire par l’auteur (demandé le 27 décembre)
 - [R1](tickets/R1.md) Ranger tous les jeux : une seule carte, sans mélange
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
 - [T1](tickets/T1.md) Le temps : d'autres étapes du monde entier, et ce que l'enfant sait déjà faire
@@ -101,6 +105,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [Q2](tickets/Q2.md) Les nouveautés depuis le 25 décembre : voix et petits téléphones
 - [D9](tickets/D9.md) Trois jeux sans bâtiment sur l'île : karaté, danse, spectacle
 - [Q1](tickets/Q1.md) Les nouveautés depuis le 25 décembre : voix et petits téléphones
 - [R2](tickets/R2.md) Réunir la branche commune du 25 décembre avec master

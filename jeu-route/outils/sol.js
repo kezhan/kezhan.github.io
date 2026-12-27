@@ -1,6 +1,6 @@
 // node jeu-route/outils/sol.js LxH [DOSSIER] : fait les trois balades de « Par terre » (avec des erreurs), ouvre toutes les fiches, relit la mémoire. Serveur : python3 -m http.server 8811
 'use strict';
-const { chromium } = require('playwright'), [L, H] = (process.argv[2] || '390x844').split('x').map(Number), D = process.argv[3], soucis = new Set(), dit = (ok, t) => { if (!ok) soucis.add(t); };
+const { chromium } = require('playwright'), [L, H] = (process.argv[2] || '390x844').split('x').map(Number), D = process.argv[3] === '-' ? '' : process.argv[3], soucis = new Set(), dit = (ok, t) => { if (!ok) soucis.add(t); };
 (async () => {
   const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: L, height: H }, hasTouch: true })).newPage(), U = 'http://localhost:8811/', photo = async n => { if (D) await p.screenshot({ path: `${D}/sol-${L}-${n}.png` }); };
   p.on('pageerror', e => soucis.add('erreur : ' + e.message)); p.on('response', r => { if (r.status() >= 400 && /localhost/.test(r.url())) soucis.add(r.status() + ' ' + r.url()); }); await p.route(u => !/localhost/.test(u.host), r => r.abort());

@@ -41,3 +41,7 @@ main { flex: 1; min-height: 0; } h1 { color: var(--rouge); font-weight: 800; lin
 [data-geste="demi"] #bas { grid-template-columns: repeat(3, minmax(0, 1fr)); } #cuisiner { position: sticky; bottom: 12px; box-shadow: 0 5px 0 #9e3551, 0 0 0 8px rgba(255, 240, 222, .8); }
 @media (orientation: portrait) and (max-height: 700px) { .liste li { min-height: 48px; } .liste svg { width: 40px; height: 40px; } }
 .boutons { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; } #cuisiner { margin-top: 14px; box-shadow: 0 5px 0 #9e3551; }
+/* « avec un parent » */
+.parent { display: inline-flex; align-items: center; gap: 8px; padding: 3px 14px 3px 8px; border-radius: 99px; background: #ffe08a; color: #3a2e39; font-weight: 800; line-height: 1.15; vertical-align: middle; } .parent svg { width: 34px !important; height: 28px !important; flex: none; } #cadre { position: relative; min-height: 0; display: grid; } #avec { position: absolute; left: 12px; bottom: 12px; font-size: clamp(18px, 2.2vw, 28px); pointer-events: none; } #avec .parent { padding: 6px 18px 6px 10px; box-shadow: var(--ombre); }
+.avis { margin: 8px 0; font-weight: 600; line-height: 1.35; } .recette .parent { justify-self: start; align-self: center; font-size: 16px; } .papier .adeux { background: #fff6d8; border-radius: 12px; padding: 6px 8px; margin: 6px 0; } .papier .adeux .parent { margin-right: 8px; font-size: .92em; }
+@media (max-width: 640px) { .recette .parent { grid-column: 2; font-size: 15px; } } @media print { .parent { border: 2px solid #3a2e39; } }
