@@ -68,7 +68,7 @@
   D.bateau = function (X, Y, pl, k, touche, voile) {
     var s = t('M0-44V-150', 9) + t('M0-44V-150', 5, '#9a5b2c') + p('M6-146Q70-120 62-58H6Z', voile || 'url(#pToile)', S2) + p('M-6-138Q-52-112-50-62H-6Z', voile || 'url(#pToile)', S2) + p('M0-150V-166L22-158Z', '#e2483d', S2) + p('M-116-44H116Q104 14 60 14H-60Q-104 14-116-44Z', '#4a3222', S2);
     D.PLANCHES.forEach(function (q, i) { if (pl[i] < 0) return; var m = r(q[0], q[1], q[2], 23, 4, pl[i] ? 'url(#pNeuf)' : 'url(#pVieux)', S2) + t('M' + (q[0] + 12) + ' ' + (q[1] + 8) + 'h' + (q[2] - 30) + 'M' + (q[0] + 22) + ' ' + (q[1] + 15) + 'h' + (q[2] - 40), 1.6, pl[i] ? '#b8772f' : '#54483c') + c(q[0] + 6, q[1] + 11, 1.7, E) + c(q[0] + q[2] - 6, q[1] + 11, 1.7, E); s += m; });
-    if (touche) s += D.PLANCHES.map(function (q, i) { return D.g('p' + i, 'Planche ' + (i + 1) + (pl[i] ? ', neuve' : ', vieille'), r(q[0], q[1], q[2], 23, 4, 'transparent')); }).join('');
+    if (touche) s += D.PLANCHES.map(function (q, i) { return D.g('p' + i, 'Planche ' + (i + 1) + (pl[i] ? ', neuve' : ', vieille'), r(q[0], i < 3 ? q[1] - 24 : q[1], q[2], 47, 4, 'transparent')); }).join('');      // la zone à toucher déborde de la planche : au-dessus pour la première rangée, au-dessous pour la seconde
     return D.a(X, Y, s + p('M-66 9H66', 'none') + t('M-118-44H118', 6, '#7a4a26'), k);
   };
   D.quai = function () { return r(-700, -560, 1760, 1500, 0, 'url(#pJour)') + D.nuage(40, -40, 1) + D.nuage(330, 6, 0.8) + D.nuage(-150, 40, 1.2) + D.nuage(520, 60, 1.2) + p('M-700 112Q-300 60-60 112T400 108T1060 112V200H-700Z', '#8cc7a0') + r(-700, 112, 1760, 900, 0, 'url(#pMer)', S2) + t('M-30 136q14-8 28 0t28 0M300 128q14-8 28 0t28 0M-160 180q14-8 28 0t28 0M440 170q14-8 28 0t28 0', 3, '#d6f2f7'); };
