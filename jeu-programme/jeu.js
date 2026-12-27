@@ -164,7 +164,7 @@
   function mmss(s) { return Math.floor(s / 60) + ' min ' + String(s % 60 + 100).slice(1); }
   var tour = null; function tourner() { clearTimeout(tour); var h = $('#horloge'); h.hidden = !(C && C.fin); if (h.hidden) return; var r = Math.max(0, Math.ceil((C.fin - Date.now()) / 1000)); h.textContent = mmss(r); h.classList.toggle('peu', r <= 60); if (!r) { rendre(); return; } tour = setTimeout(tourner, 250); }
   function copie(bien) { if (joueur() && !(memo.faits[L.cle] === 3 && bien)) JR.resultat(bien); C.rep.push({ l: L, q: q, bien: bien }); pret = false; essais = 9; SON.tic(); $$('#scene button, #ok').forEach(function (b) { b.disabled = true; }); taire(); plusTard(function () { if (!C) return; if (++k < C.lignes.length) poser(); else rendre(); }, 350); }
-  function reponse(x) { var r = x.type === 'nombre' ? (prog.max > 1000 ? X.nombre(x.bon) : x.bon) + (x.u ? ' ' + x.u : '') : x.type === 'choix' && !x.options[x.bon].v ? x.options[x.bon].t : x.type === 'ordre' && x.bon.every(function (i) { return !x.items[i].v; }) ? x.bon.map(function (i) { return x.items[i].t; }).join(', ') : ''; return r === '' ? '' : 'La réponse : ' + r + '. '; }
+  function reponse(x) { var r = x.type === 'nombre' ? (prog.max > 1000 ? X.nombre(x.bon) : x.bon) + (x.u ? ' ' + x.u : '') : /^(choix|lecture)$/.test(x.type) && !x.options[x.bon].v ? x.options[x.bon].t : x.type === 'ordre' && x.bon.every(function (i) { return !x.items[i].v; }) ? x.bon.map(function (i) { return x.items[i].t; }).join(', ') : ''; return r === '' ? '' : 'La réponse : ' + r + '. '; }
   function rendre() {
     arreter(); var c = C, n = c.lignes.length, j = c.rep.filter(function (r) { return r.bien; }).length, s = Math.min(Math.round((Date.now() - c.t) / 1000), c.fin ? 10 * SECONDES : 1e6), fini = c.rep.length === n, rates = [], t = Date.now(); C = null; q = null; tourner();
     c.rep.forEach(function (r) { memo.su[r.l.cle] = [t, r.bien ? 1 : 0]; }); c.rep.forEach(function (r) { if (!r.bien) { memo.su[r.l.cle][1] = 0; if (rates.indexOf(r.l) < 0) rates.push(r.l); } }); memo.controles.push({ t: t, p: prog.id, i: c.i, n: n, j: j, s: s, c: c.fin ? 1 : 0 }); memo.controles = memo.controles.slice(-80); garder();
@@ -172,7 +172,7 @@
     $('#scene').className = 'bilan copie'; $('#scene').innerHTML = '<p class="note"><b>' + j + '</b> sur ' + n + '</p><p class="petit">' + (fini ? 'Copie rendue en ' + mmss(s) + '.' : 'Le temps est fini : ' + c.rep.length + ' question' + (c.rep.length > 1 ? 's' : '') + ' faite' + (c.rep.length > 1 ? 's' : '') + ' sur ' + n + '.') + '</p><ol class="correction">' + c.lignes.map(function (l, x) { var r = c.rep[x]; return '<li class="' + (!r ? 'vide' : r.bien ? 'juste' : 'faux') + '"><b>' + esc(l.nom) + '</b><i>' + (!r ? 'Pas faite' : r.bien ? 'Juste' : 'À revoir') + '</i>' + (r && !r.bien ? '<p>' + esc(propre(r.q.dit)) + '</p><p class="rep">' + esc(propre(reponse(r.q) + r.q.aide)) + '</p>' : '') + '</li>'; }).join('') + '</ol>';
     rates.slice(0, 3).forEach(function (l, x) { $('#bas').appendChild(bouton('Revoir : ' + l.nom, x ? 'clair' : 'or', function () { commencer(l.cle); })); }); $('#bas').appendChild(bouton('Un autre contrôle', 'clair', function () { annoncer(c.i); })); $('#bas').appendChild(bouton('Mon cahier', rates.length ? 'clair' : 'or', function () { cahier(); })); dire(mot + ' ' + j + ' sur ' + n + '.');
   }
-  function piste(x) { return x.type === 'choix' || x.type === 'touche' ? 'Regarde encore, et essaie une autre réponse.' : 'Reprends doucement, tu as un autre essai.'; }
+  function piste(x) { return /^(choix|touche|eclair|lecture)$/.test(x.type) ? 'Regarde encore, et essaie une autre réponse.' : 'Reprends doucement, tu as un autre essai.'; }
   function aide(t, v) { var a = $('#aide'); a.hidden = false; a.textContent = propre(t); if (q && q.voix) aRedire = v || q.voix; dire(v || t); }
   function fin(bien) {
     pret = false; $('#scene').classList.add('finie'); $$('#scene button, #ok').forEach(function (b) { b.disabled = true; }); $('#bas').innerHTML = ''; $('#aide').className = bien ? 'bien' : ''; var mot = bien ? ['Bravo ! ', 'Oui ! ', 'C’est ça ! ', 'Bien vu ! '][Math.floor(Math.random() * 4)] : 'Voici la réponse. '; aide(mot + q.aide, mot + (q.aideVoix || q.aide));
@@ -255,7 +255,7 @@
 
   // les gestes du CE1 (gestes.js) : partager, poser une opération, peser, tourner les aiguilles…
   Object.keys(window.Gestes || {}).filter(function (n) { return n !== 'morceaux' && n !== 'quadrillage'; }).forEach(function (n) {
-    T[n] = function (z, vue) { window.Gestes[n](z, vue, q, { X: X, juger: juger, verifier: verifier, toucher: toucher, clavier: clavier, tic: SON.tic, coup: SON.coup, dire: dire, actif: function () { return pret && !$('#scene').classList.contains('finie'); }, conseil: function (t) { if (essais === 1) aide(t); } }); };
+    T[n] = function (z, vue) { window.Gestes[n](z, vue, q, { X: X, juger: juger, verifier: verifier, toucher: toucher, clavier: clavier, plusTard: plusTard, tic: SON.tic, coup: SON.coup, dire: dire, actif: function () { return pret && !$('#scene').classList.contains('finie'); }, conseil: function (t) { if (essais === 1) aide(t); } }); };
   });
 
   /* ---------- la barre du haut ---------- */

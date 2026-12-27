@@ -20,7 +20,7 @@
       'jeu-metro': 'Le métro des explorateurs', 'jeu-ponts': 'Les bâtisseurs de ponts', 'jeu-echecs': 'Le royaume des échecs', 'jeu-ludotheque': 'La ludothèque', 'jeu-3d-chantier': 'Le grand chantier en 3D',
       'jeu-robot': 'Le robot explorateur', 'jeu-engrenages': 'L’atelier des engrenages', 'jeu-circuits': 'L’atelier des guirlandes', 'jeu-internet': 'L’internet malin', 'jeu-aeroport': 'L’aéroport des petits pilotes',
       'jeu-lecture': 'La fabrique des syllabes', 'jeu-moulin': 'Le moulin à mots', 'jeu-lettres': 'L’école des lettres', 'jeu-ecriture': 'Mon cahier d’écriture', 'jeu-orthographe': 'La chasse aux mots',
-      'jeu-grammaire': 'Le cirque des mots', 'jeu-histoires': 'La fabrique d’histoires', 'jeu-poste': 'La poste des petits facteurs', 'jeu-riviere': 'La rivière des histoires', 'jeu-matiere': 'Le labo des petits savants', 'jeu-cristaux': 'Le labo des cristaux', 'jeu-meteo': 'La station météo',
+      'jeu-grammaire': 'Le cirque des mots', 'jeu-histoires': 'La fabrique d’histoires', 'jeu-poste': 'La poste des petits facteurs', 'jeu-riviere': 'La rivière des histoires', 'jeu-matiere': 'Le labo des petits savants', 'jeu-experiences': 'Le labo à la maison', 'jeu-cristaux': 'Le labo des cristaux', 'jeu-meteo': 'La station météo',
       'jeu-pomme': 'Le labo de la pomme', 'jeu-terre': 'Le labo de la Terre', 'jeu-lumiere': 'Le phare et les ombres', 'jeu-planetes': 'Mission planètes', 'jeu-3d-fusee': 'Mission fusée', 'jeu-potager': 'Le potager des saisons', 'jeu-foret': 'Les détectives de la forêt',
       'jeu-ferme': 'La ferme des quatre saisons', 'jeu-3d-abeilles': 'La ruche en 3D', 'jeu-3d-safari': 'Le grand safari', 'jeu-3d-ocean': 'La grande plongée', 'jeu-3d-dinos': 'Le musée des dinosaures',
       'jeu-3d-volcan': 'Le volcan et le cœur de la Terre', 'jeu-microscope': 'Le microscope magique', 'jeu-corps': 'Mon corps, quelle machine !', 'jeu-3d-corps': 'Le voyage dans le corps', 'jeu-gardiens': 'Les gardiens de la planète',
@@ -32,7 +32,7 @@
       'jeu-atelier-robot': 'L’atelier du robot', 'jeu-vivant': 'Le labo du vivant', 'jeu-chimie': 'Le labo de la matière', 'jeu-algebre': 'La balance mystère', 'jeu-olympiades': 'Les olympiades des animaux', 'jeu-karate': 'Le dojo de karaté', 'jeu-sports': 'Le tour du monde des sports', 'jeu-danse': 'Le studio de danse', 'jeu-spectacle': 'Le carnet de spectacles', 'jeu-carnet-musique': 'Le carnet de musique', 'jeu-instruments': 'Le kiosque des instruments', 'jeu-son': 'Le labo des sons', 'jeu-notes': 'La note en vrai', 'jeu-foire': 'La foire aux mille lancers', 'jeu-gazette': 'La gazette des chiffres', 'jeu-enquetes': 'Le bureau des enquêtes', 'jeu-philo': 'Le carrefour des questions', 'jeu-flocons': 'La fabrique de flocons', 'jeu-marche-noel': 'Le marché de Noël', 'jeu-tournee-traineau': 'La tournée du traîneau'
     },
     jeux: {
-      'jeu-programme': [0, 'Les lignes de maths de la grande section au CE2, et de français du CP, une par une.', [], [], 'Le cahier'],
+      'jeu-programme': [0, 'Les lignes de maths, de la grande section au CE2, et de français, CP et CE1.', [], [], 'Le cahier'],
       'jeu-notions': [0, 'Voir une même idée grandir, de la maternelle à l’université.', ['sens', 'fois', 'posee'], [['m2', 'Comprendre le sens de la multiplication.']], 'coccinelle'],
       'academia': [0, 'Une aventure où chaque combat se gagne en répondant juste.', [], [], 'Ombre'],
       'jeu-calcul': [0, 'Le calcul dans la tête, avec des ruses.', ['tables', 'pm2', 'pm10', 'complement', 'plus9', 'doubles'], [], 'dizaine'],
@@ -81,6 +81,7 @@
       'jeu-poste': [3, 'Trier le courrier et écrire une vraie lettre.', [], [['f', 'Lire et comprendre en autonomie un texte narratif, informatif ou prescriptif d’une dizaine de lignes.']], 'adresse'],
 
       'cartes': [4, 'Des cartes à gagner sur les animaux, l’espace et les savants.', [], [], 'savant'],
+      'jeu-experiences': [4, 'Deviner, essayer en vrai, observer et noter, comme un savant.', [], [], 'densité'],
       'jeu-matiere': [4, 'Flotter, fondre, attirer, mélanger : essayer puis comprendre.', [], [['s', 'Reconnaitre et identifier les états solides et liquides de l’eau.'], ['s', 'Distinguer des mélanges homogènes et des mélanges hétérogènes.']], 'glace'],
       'jeu-cristaux': [4, 'Faire pousser un cristal et voir ses particules se ranger. Au-delà du programme.', [], [], 'cristal'],
       'jeu-meteo': [4, 'Lire un thermomètre, suivre le cycle de l’eau.', [], [['s', 'Lire la valeur de la température avec un thermomètre à liquide.']], 'thermomètre'],
