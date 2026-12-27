@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 110 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 112 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -79,6 +79,7 @@
 - `jeu-carnet-musique` (Musique et arts) Préparer son cours de musique, cinq minutes par jour. Au-delà du programme.
 - `jeu-instruments` (Techniques et numérique) Jouer de cinq instruments avec les vrais doigtés. Au-delà du programme.
 - `jeu-son` (Techniques et numérique) Voir et écouter le son : aigu, grave, fort, doux, les gammes. Au-delà du programme.
+- `jeu-regards` (Musique et arts) Montrer une même pomme de douze façons, changer un même air. Au-delà du programme.
 
 ## Réfléchir
 
@@ -89,6 +90,7 @@
 - `jeu-ludotheque` (Formes et espace) Respecter des règles, attendre son tour, prévoir.
 - `jeu-codes` (Nombres et calcul) Trouver la règle d’une suite, coder et décoder.
 - `jeu-echecs` (Formes et espace) Prévoir ses coups et se repérer sur un quadrillage.
+- `jeu-philo` (Vivre et grandir) De grandes questions, des arguments, plusieurs voix. Au-delà du programme.
 
 ## Langues
 
@@ -156,6 +158,7 @@
 - **relier** `jeu-langues`, `jeu-anglais`, `jeu-allemand`, `jeu-espagnol`, `jeu-chinois`, `ile-aux-mots` : L’école des langues est le cours, suivi dans l’ordre ; l’Île aux Mots, la cour de récréation pour réviser ; les jeux par langue, le voyage. Chacun mène à un autre.
 - **garder** `jeu-lecture`, `jeu-moulin`, `jeu-orthographe`, `jeu-grammaire` : Lire les syllabes, entendre les sons, écrire les mots, construire la phrase : quatre étapes qui se suivent.
 - **garder** `jeu-calcul`, `jeu-3d-sentier`, `jeu-train`, `jeu-tables`, `jeu-algebre` : Astuces de calcul, entraînement au bon niveau, sens de la multiplication, tables par cœur, et le nombre inconnu sur la balance.
+- **relier** `jeu-philo`, `jeu-enquetes`, `jeu-emotions`, `jeu-mythes` : Le carrefour pose des questions sans réponse unique et fait entendre plusieurs penseurs ; le bureau des enquêtes apprend à prouver, les émotions à nommer ce que l’on ressent, les mythes à lire un récit. Le carrefour mène aux trois.
 - **relier** `jeu-logique`, `jeu-enquetes`, `jeu-codes` : Le jardin entraîne à déduire sur des grilles, l’agence à coder ; le bureau des enquêtes explique le raisonnement lui-même : et, ou, si… alors, contre-exemple, preuve, mauvais argument. Il mène aux deux autres.
 - **relier** `jeu-pomme`, `jeu-3d-fusee`, `jeu-planetes`, `jeu-son` : Le labo de la pomme suit une seule question, d’Aristote à l’atome, et renvoie vers chacun pour aller plus loin : piloter, visiter, écouter.
 - **relier** `jeu-terre`, `jeu-3d-volcan`, `jeu-3d-globe`, `jeu-meteo`, `jeu-gardiens` : Le labo de la Terre calcule le temps long, les séismes et le climat ; l’île volcan se visite, le globe se tourne, la météo se lit au thermomètre, les gardiens agissent. Le labo mène aux quatre.
@@ -165,6 +168,7 @@
 - **relier** `jeu-frise`, `jeu-histoire`, `jeu-musee`, `jeu-mythes` : La grande frise montre cinq parties du monde qui avancent ensemble, et fait agir sur une cause ; la machine range les objets de six époques, le musée montre les œuvres, le théâtre joue les récits. La frise mène aux trois.
 - **relier** `jeu-origines`, `jeu-frise`, `jeu-langues` : La malle part d’un mot ou d’un objet de tous les jours et remonte à sa raison ; la frise montre les époques, l’école des langues apprend à parler. La malle mène aux deux.
 - **relier** `jeu-riviere`, `jeu-histoires`, `jeu-musee` : La rivière garde une seule scène, il pleut sur la ville, et change la façon de l’écrire ; la fabrique lit et invente des histoires, le musée montre les livres eux-mêmes. La rivière mène au musée et à la fabrique.
+- **relier** `jeu-regards`, `jeu-musee`, `jeu-artistes`, `jeu-riviere`, `jeu-melodies` : Les mille regards gardent une seule pomme, puis un seul petit air, et changent la façon de les voir et de les entendre ; le musée montre soixante œuvres, l’atelier des artistes fait peindre, la rivière change la façon de raconter, la boîte à mélodies apprend les airs. Les regards réemploient les images du musée et y mènent, comme vers les mélodies.
 - **relier** `jeu-musee`, `jeu-artistes`, `jeu-histoire`, `jeu-mythes` : Le musée du monde fait découvrir soixante œuvres par un geste, sur une frise ; l’atelier des artistes fait peindre, la machine raconte les époques, le théâtre joue les récits. Le musée mène aux trois.
 - **relier** `jeu-histoire`, `jeu-3d-egypte`, `jeu-mythes` : Le passé des hommes sur la frise, la vie en Égypte, et les récits que chaque peuple racontait : le théâtre des mythes mène aux deux autres.
 - **garder** `jeu-3d-globe`, `jeu-tour-du-monde`, `jeu-france` : La Terre, les pays et leurs fêtes, la France.

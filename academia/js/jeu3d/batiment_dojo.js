@@ -1,4 +1,5 @@
 /* Académia en 3D : le Dojo des Nombres. Un hall, un bassin et son pont, une salle haute à deux leviers, la salle du trésor. */
+import {monteCharge} from "./batiment_monte.js";
 import {THREE, melange, etoile, rond, hasard3D, PI, piece, modele, mur, portique, planches, natte, lanterne, cerisier, bambou, rampe, coffre, levier, marches, plein, porteChef, prix, eau} from "./batiment_outils.js";
 export const THEME = {mur: "#FFF3DC", bois: "#7A4A33", boisClair: "#A56B45", vif: "#E0503C", planche: ["#DDA76E", "#D49B60", "#E3B07A"], ciel: "#FFDDBB", natte: "#CBD08C", bord: "#4F7A4A", pierre: "#B9B2C6", papier: "#FFF1CC"};
 export const CHOSES = {
@@ -69,7 +70,7 @@ export async function construire(B){
 
   /* the inner walls, lowered when the hero walks behind them */
   const muret = (z, y, fn) => { const g = new THREE.Group(); g.position.set(0, y, z); g.add(piece(A => { A.dans({x: 13.8}, () => mur(A, T, 16.4, 3, {trou: [7.2, 9.2], linteau: 2.55})); portique(A, T, 22, 2, 2.6); if (fn) fn(A); })); G.add(g); bas.push({g, z, e: 1}); return g; };
-  jardin(B);
+  jardin(B); monteCharge(B);
   const m0 = muret(31.4, 0, A => toit(A, T)), m1 = muret(24.5, 0), m2 = muret(5.5, H4);
   // the great door: two leaves
   const battants = [-1, 1].map(s => { const g = new THREE.Group(); g.position.set(22 + s, 0, 0); g.add(piece(A => { A.boite(-s * .5, .02, 0, .998, 2.5, .13, T.boisClair, {b: .03}); [.3, 1.2, 2.1].forEach(y => A.boite(-s * .5, y, 0, .96, .12, .18, T.bois, {b: .02})); A.boule(-s * .82, 1.3, .12, .09, "#F6C445"); A.forme(etoile(.2, 5, .45, -s * .5, 1.75), "#F6C445", {z: .07, ep: .03}); })); m1.add(g); sensible(g, 21, 24); return {g, s}; });
@@ -128,14 +129,12 @@ function jardin(B){
     // two red gates over the path
     A.dans({z: 48.2}, () => portique(A, T, 22, 3, 3.5)); A.dans({z: 35.6}, () => portique(A, T, 22, 3, 3.5));
     // cherry trees, lanterns, bamboos, the hedge around
-    [[11, 34.5, 1.7], [33, 34.5, 1.7], [11, 45.5, 1.9], [33, 45.5, 1.9]].forEach(([x, z, e]) => cerisier(A, x, 0, z, e)); [[19.5, 33.5], [24.5, 33.5], [19.5, 43.5], [24.5, 43.5], [19.5, 47.5], [24.5, 47.5]].forEach(([x, z]) => lanterne(A, x, 0, z, 1.1));
+    [[11, 34.5, 1.7], [33, 34.5, 1.7], [9.2, 43.3, 1.5], [33, 45.5, 1.9]].forEach(([x, z, e]) => cerisier(A, x, 0, z, e)); [[19.5, 33.5], [24.5, 33.5], [24.5, 43.5], [19.5, 47.5], [24.5, 47.5]].forEach(([x, z]) => lanterne(A, x, 0, z, 1.1));
     for (let z = 32.5; z < 50; z += 1.9) [7.2, 36.8].forEach(x => { if (z < 36.4 || z > 42) bambou(A, x, 0, z); });
     [[2, 30], [0, 38], [3, 47], [42, 31], [44, 39], [41, 47], [6, 26], [38, 26], [-2, 22], [46, 22]].forEach(([x, z], i) => cerisier(A, x, 0, z, 2 + (i % 3) * .4));
     [[8, 20.6], [23.4, 36]].forEach(([a, b]) => { A.boite((a + b) / 2, -.1, 49.7, b - a, .85, .5, melange(T.vert || "#5FAE58", "#2F7A45", .2), {b: .12}); });
     // a boulder garden, and two mats where one trains
-    [[14.6, 33.5, .8], [15.5, 33.7, .5]].forEach(([x, z, r]) => A.boule(x, r * .4, z, [r, r * .8, r * .8], "#8E8AA8", {n: 1, haut: "#C9C3D8"})); natte(A, T, 14, 18, 45.4, 48, .02); natte(A, T, 26, 30, 45.4, 48, .02);
-    // a post to train on
-    A.cyl(14.5, 0, 44.5, .3, .18, T.bois, {n: 12}).cyl(14.5, .15, 44.5, .13, 1.9, T.boisClair, {n: 10}).cyl(14.5, 1.2, 44.5, .2, .5, "#E9D9B0", {n: 12}).tige([14.1, 1.6, 44.5], [15.1, 1.75, 44.7], .06, T.bois).tige([14.8, 1.1, 44.5], [14, .95, 44.8], .06, T.bois);
+    [[14.6, 33.5, .8], [15.5, 33.7, .5]].forEach(([x, z, r]) => A.boule(x, r * .4, z, [r, r * .8, r * .8], "#8E8AA8", {n: 1, haut: "#C9C3D8"})); natte(A, T, 26, 30, 45.4, 48, .02);
     // the great drum on its stand
     [-.75, .75].forEach(s => A.boite(29 + s, 0, 44.5, .16, 1.1, 1, T.vif, {b: .03})); A.cyl(29, .55, 44, .78, 1.1, T.bois, {n: 24, r: [PI / 2, 0, 0], dessous: true});
     A.dans({x: 29, y: 1.33, z: 45.02}, () => A.forme(rond(.74, 30), "#FFF3DC", {ep: .04}).anneau(0, 0, .03, .75, .07, T.vif, {seg: 30}).forme(etoile(.3, 5, .45), T.vif, {z: .05, ep: .01}));

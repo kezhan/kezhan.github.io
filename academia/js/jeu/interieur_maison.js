@@ -118,9 +118,11 @@ class InterieurMaison {
   touche(wx, wy){
     const s = this.s, x = Math.floor(wx / CASE), y = Math.floor(wy / CASE);
     const g = s.carte.grand ? passagesDe(this.region).find(p => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h && !(p.ferme && passageOuvert(p, this.region))) : null;
-    const q = g ? {c: {devant: {x: Math.min(g.devant[0] + (g.w > 1 && s.case.x > g.devant[0] ? 1 : 0), g.x + g.w - 1 < g.devant[0] ? g.devant[0] : Math.max(g.devant[0], g.x + g.w - 1)), y: g.devant[1]}}, passage: g} : this.sous(wx, wy);
+    const ep = !g && s.carte.grand ? epreuveSous(this.region, x, y) : null;
+    const q = ep ? {c: {devant: {x: ep.devant[0], y: ep.devant[1]}}, epreuve: ep} : g ? {c: {devant: {x: Math.min(g.devant[0] + (g.w > 1 && s.case.x > g.devant[0] ? 1 : 0), g.x + g.w - 1 < g.devant[0] ? g.devant[0] : Math.max(g.devant[0], g.x + g.w - 1)), y: g.devant[1]}}, passage: g} : this.sous(wx, wy);
     this.vise = null;
     if (!q) return false;
+    if (ep && ep.pres && !s.enMarche && s.case.x < ep.devant[0] + 1 && dansCases(ep.pres, s.case.x, s.case.y)) { ep.agir(); return true; }      // near enough, and not hiding the slab: the weight flies at once
     const d = q.c.devant;
     s.marquer(d.x, d.y);
     if (q.im && !calme()) s.tweens.add({targets: q.im, angle: {from: -3, to: 3}, duration: 90, yoyo: true, repeat: 1, onComplete: () => q.im.setAngle(0)});
@@ -146,6 +148,7 @@ class InterieurMaison {
   }
   ouvrir(q){
     const s = this.s;
+    if (q.epreuve) { s.dir = q.epreuve.dir || "haut"; reposHumain(s.heros, s.dir); return q.epreuve.agir(); }
     if (q.passage) { s.dir = q.passage.id.endsWith("_g") ? "gauche" : q.passage.id.endsWith("_d") ? "droite" : "haut"; reposHumain(s.heros, s.dir); return toucherPassage(q.passage, this.region); }
     s.dir = "haut"; reposHumain(s.heros, "haut");
     ouvrirChose(q.c);
