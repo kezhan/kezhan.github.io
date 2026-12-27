@@ -97,7 +97,7 @@ function arriveeLieu(){
   PRECHARGE.lieu++;
   const village = !m.interieur && !m.quartier && !m.ile;
   const parlent = [...(m.carte.pnj || []).map(n => n.cle), ...(village ? ["passeur"] : []), "sage"].filter(k => typeAtlas(k) === "humains");
-  const porte = m.interieur && ((p.regions[m.interieur] || {}).etape || 0) >= ETAPES ? CLES_BOSS[m.interieur] : CLES_OMBRES["Néantik"];
+  const porte = m.interieur ? CLES_BOSS[m.interieur] : null;
   const liste = [
     village && typeof etatArbre === "function" ? {src: `${dossierPlace()}arbre_monde_${Math.max(0, etatArbre())}.png`} : null,
     ...parlent.map(k => ({src: `${DOSSIER_HD}/portraits/${k}.png`})),

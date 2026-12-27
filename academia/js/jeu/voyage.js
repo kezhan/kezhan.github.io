@@ -3,14 +3,11 @@
       reposait dans sa barque, se lève et parle. Sur l'île, le passeur se tient sur le ponton, près de sa barque à quai :
       le toucher, ou toucher la barque, le fait parler (js/jeu/monde.js, Monde.parler).
    2. Il commence par un mot de sa langue, le luxembourgeois, dit par son enregistrement (salutIle, js/jeu/ile_village.js).
-      Depuis le village, la barque ne part qu'après le premier badge ou dix Ombres consolées (P().regions,
-      P().album.ombres et P().hist) ; avant, il dit avec gentillesse ce qui manque (« Encore 3 Ombres à consoler, et je
-      t'emmène sur l'île ! »). Rentrer au village est toujours permis. Il propose de partir : jusqu'à 5 ans, un seul gros
+      La barque part dès la première visite, dans les deux sens. Il propose de partir : jusqu'à 5 ans, un seul gros
       bouton, la barque dessinée, nommé par la voix (s'en aller, un toucher sur le village, veut dire « pas
       maintenant ») ; après, « Partir » et « Pas maintenant ». Le soir sur l'île, il dit « Gutt Nuecht » et propose de
       rentrer (js/jeu/ile_village.js).
-   3. Ce que montre le voyage (la traversée, l'île) se charge à l'avance : au village, en tâche de fond dès que la barque
-      est ouverte et que le village est au calme (avant le premier voyage de la séance), et chaque fois que le passeur
+   3. Ce que montre le voyage (la traversée, l'île) se charge à l'avance : au village, en tâche de fond dès que le village est au calme (avant le premier voyage de la séance), et chaque fois que le passeur
       propose de partir. Si l'enfant part avant la fin, l'écran fermé en étoile montre la barque qui se berce et « La
       barque se prépare… » (dit pour la petite), jamais un écran vide.
    4. Partir : la partie passe dans l'autre village, devant la barque (js/etat.js, lieu et positions), le journal note
@@ -18,22 +15,11 @@
       puis l'autre village s'ouvre. À l'arrivée sur l'île, le passeur dit « Wëllkomm », au village « Äddi », et
       retourne se reposer dans sa barque.
    Une page rechargée pendant la traversée s'ouvre dans le village d'arrivée. */
-const OMBRES_POUR_PARTIR = 10, VOYAGE_ATTENTE_MAX = 20000;
+const VOYAGE_ATTENTE_MAX = 20000;
 // a crossing playing; the village just reached (its greeting is due); a trip already made in this sitting
 const VOYAGE = {enCours: false, arrivee: null, fait: false};
 if (typeof ECRANS === "object" && !ECRANS.includes("voyage")) ECRANS.push("voyage");   // the crossing's screen (js/outils.js)
 
-// ---- the rules
-// the Ombres consoled: the album's count, or the fights won when the game is older than the album
-function ombresConsolees(p = P()){
-  if (!p) return 0;
-  const album = Object.values((p.album && p.album.ombres) || {}).reduce((t, n) => t + (Number(n) || 0), 0);
-  const combats = (p.hist || []).filter(h => h && h.gagne && !h.boss).length;
-  return Math.max(album, combats);
-}
-const badgesDesChefs = (p = P()) => Object.values((p && p.regions) || {}).reduce((t, r) => t + ((r && Number(r.badges)) || 0), 0);
-const barqueOuverte = (p = P()) => !!p && (badgesDesChefs(p) > 0 || ombresConsolees(p) >= OMBRES_POUR_PARTIR);
-const ombresAConsoler = (p = P()) => Math.max(1, OMBRES_POUR_PARTIR - ombresConsolees(p));
 
 // the tiles where the hero stands to board: around the boat, the map's arrival first (on the island's pier)
 function devantsBarque(carte){
@@ -68,7 +54,7 @@ function prechargerVoyage(scene, vers){
   });
 }
 
-// ---- what the ferryman says (Monde.parler): a word of his language, then the boat closed or the trip proposed; in
+// ---- what the ferryman says (Monde.parler): a word of his language, then the trip proposed; in
 // the island's evening, good night and the way home
 function lignesPasseur(scene, n){
   const p = P(), petit = p.age <= 5, ile = !!(scene && scene.ile), h = histoireDe(p);
@@ -83,12 +69,6 @@ function lignesPasseur(scene, n){
     const salut = typeof salutIle === "function" ? salutIle(n) : null;
     if (salut) { l.push(salut.ligne); langue = salut.langue; }
     if (!ile && !h.passeur) { h.passeur = new Date().toISOString(); sauver(); l.push("Je suis le passeur. Ma barque traverse l'eau jusqu'à l'Île des Bâtisseurs !"); }
-  }
-  if (!ile && !barqueOuverte(p)) {   // going home is always allowed: only the trip to the island waits for the rule
-    const k = ombresAConsoler(p), ombres = `${k === 1 ? "une" : k} Ombre${k > 1 ? "s" : ""}`;
-    l.push(petit ? `Encore ${ombres} à consoler, et je t'emmène sur l'île !`
-      : `Encore ${ombres} à consoler, ou un badge à gagner chez un chef des Ombres, et je t'emmène sur l'île !`);
-    return {lignes: l, langue, fin};
   }
   const vers = ile ? "village" : "ile";
   if (scene && scene.sys.isActive()) prechargerVoyage(scene, vers);   // ready by the time the child chooses
@@ -115,14 +95,13 @@ function attenteVoyage(){
 function voyager(vers){
   const m = JEU.scene.getScene("monde"), p = P();
   if (!m || !p || !m.sys.isActive() || VOYAGE.enCours || !LIEUX.includes(vers)) return false;
-  if (vers !== "village" && !barqueOuverte(p)) return false;   // going home is always allowed
   const de = lieuDe(p);
   if (de === vers) return false;
   VOYAGE.enCours = true; VOYAGE.arrivee = vers; VOYAGE.fait = true;
   garderPosition(p, de, m.case);
   p.lieu = vers;
   garderPosition(p, vers, arriveeDe(vers === "ile" ? construireCarteIle() : construireCarte()));   // the hero lands by the boat
-  if (typeof noterJournal === "function") noterJournal("voyage", {de, vers, ombres: ombresConsolees(p), badges: badgesDesChefs(p)});
+  if (typeof noterJournal === "function") noterJournal("voyage", {de, vers});
   sauver();
   m.verrou = true; m.chemin = []; m.pnjVise = null;
   if (typeof jouerSon === "function") jouerSon("magie");
@@ -161,7 +140,7 @@ class Passage {
     const s = this.s;
     if (!s.sys.isActive()) return;
     if (s.occupe() || s.enMarche || s.moment) { s.time.delayedCall(2000, () => this.prevoir()); return; }
-    if (barqueOuverte(P()) && !VOYAGE.fait) prechargerVoyage(s, "ile");
+    if (!VOYAGE.fait) prechargerVoyage(s, "ile");
     else chargerPuis(s, ["passeur"], () => {});
   }
   // the middle of the boat, in world units (where the star closes)

@@ -105,9 +105,10 @@ class Dessin {      // a drawing standing up, facing us
     const o = this.o, f = o.frame; if (!f || !f.source || !f.source.image) { this.g.visible = false; return; }
     const cle = f.source.image.src ? o.texture.key + f.name : o.texture.key + f.name + f.cutWidth + "x" + f.cutHeight + (o.text || "");
     if (cle !== this.cle) {
-      this.cle = cle; const s = f.source, uv = this.geo.attributes.uv, u0 = f.cutX / s.width, v0 = f.cutY / s.height, u1 = (f.cutX + f.cutWidth) / s.width, v1 = (f.cutY + f.cutHeight) / s.height;
+      this.cle = cle; const s = f.source, L = s.image.width || s.width, H = s.image.height || s.height, uv = this.geo.attributes.uv, u0 = f.cutX / L, v0 = f.cutY / H, u1 = Math.min(1, (f.cutX + f.cutWidth) / L), v1 = Math.min(1, (f.cutY + f.cutHeight) / H);
       [[u0, v0], [u1, v0], [u0, v1], [u1, v1]].forEach((c, i) => uv.setXY(i, ...c)); uv.needsUpdate = true;
-      this.mat.map = textureDe(s.image); if (!s.image.src) this.mat.map.needsUpdate = true; this.mat.needsUpdate = true;
+      this.mat.map = textureDe(s.image); if (!s.image.src) { this.mat.map.dispose(); this.mat.map.needsUpdate = true; }      // a written word: its canvas may have changed size
+      this.mat.needsUpdate = true;
     }
     const m = o.getWorldTransformMatrix(), ox = m.tx, oy = m.ty, w = o.width * Math.abs(m.scaleX) / U, h = o.height * Math.abs(m.scaleY) / U;
     const base = M.salle && oy / U < M.pli ? M.pli + .03 : this.haut(oy), y = Math.max(0, base - oy / U);
@@ -147,13 +148,13 @@ class Vivant {     // a character: it goes where its drawing goes, and turns tow
   }
   poser(x, z, dt){
     if (!this.p) this.p = V(x, 0, z);
-    const dx = x - this.p.x, dz = z - this.p.z, v = Math.hypot(dx, dz) / Math.max(dt, .001), saut = Math.abs(dx) < .002 && Math.abs(dz) > 0 && !(this.o && this.o.dir);      // a drawing that hops goes up, not away
+    const dx = x - this.p.x, dz = z - this.p.z, fait = Math.hypot(dx, dz), v = fait / Math.max(dt, .001), saut = Math.abs(dx) < .002 && Math.abs(dz) > 0 && !(this.o && this.o.dir);      // a drawing that hops goes up, not away
     if (v > 40) { this.p.set(x, 0, z); }
     else if (v > .4 && !saut) { this.vise = Math.atan2(dx, dz); this.mvt = .14; }
     else if (this.mvt <= 0 && this.o && this.o.dir) this.vise = {bas: 0, haut: Math.PI, gauche: -Math.PI / 2, droite: Math.PI / 2}[this.o.dir];
     this.mvt -= dt; this.p.set(x, 0, z); this.cap = angleVers(this.cap, this.vise, 12, dt);
     this.g.position.set(x, haut(x, z), z); this.g.rotation.y = this.cap; if (this.m) this.habiller();
-    const g = this.m && this.m.geste(); if (this.m) { if (this.mvt > 0 && g !== "marche") this.m.jouer("marche"); else if (this.mvt <= 0 && g === "marche") this.m.jouer("repos"); this.m.temps(dt); }
+    const g = this.m && this.m.geste(); if (this.m) { if (this.mvt > 0 && g !== "marche") this.m.jouer("marche"); else if (this.mvt <= 0 && g === "marche") this.m.jouer("repos"); this.m.temps(dt, v > 40 || saut ? 0 : fait); }
   }
   fin(){ this.mort = true; this.attente.fin(); }
 }
@@ -188,11 +189,11 @@ function planter(m){
 async function monter(scene){
   const grand = scene.carte.grand ? await (await import("./batiment3d.js")).creerBatiment(scene) : null, im = grand ? null : await photographierSol(scene); if (!scene.sys.isActive() && !scene.sys.isSleeping()) return null;
   const s = new THREE.Scene(), soir = typeof vuAujourdhui === "function" && vuAujourdhui("soir") && momentDuJour() === "soir", dedans = !!scene.interieur;
-  const ciel = grand ? "#2E2348" : dedans ? "#6b2f45" : soir ? "#f3b59a" : "#a9dcf7"; s.background = new THREE.Color(ciel); if (!scene.carte.salle) s.fog = new THREE.Fog(ciel, 26, 62);
+  const ciel = grand ? grand.ciel || "#2E2348" : dedans ? "#6b2f45" : soir ? "#f3b59a" : "#a9dcf7"; s.background = new THREE.Color(ciel); if (!scene.carte.salle) s.fog = new THREE.Fog(ciel, 26, 62);
   const m = {scene, s, grand, salle: grand ? null : scene.carte.salle || null, doubles: new Map(), plantes: new Set(), touchables: [], cam: new THREE.PerspectiveCamera(32, innerWidth / innerHeight, .5, 160), lacet: 0, tangage: .72, zoom: 1, vu: null, equipe: [], trace: []};
   m.lampe = new THREE.DirectionalLight(soir ? "#ffb47a" : "#fff1d6", soir ? 2 : 2.35); m.lampe.castShadow = true; m.lampe.shadow.mapSize.set(2048, 2048); m.lampe.shadow.radius = 4; m.lampe.shadow.bias = -.0008; m.lampe.shadow.normalBias = .03;
   Object.assign(m.lampe.shadow.camera, {left: -15, right: 15, top: 15, bottom: -13, near: 1, far: 60}); s.add(m.lampe, m.lampe.target, new THREE.HemisphereLight(soir ? "#ffd9c8" : "#e8f4ff", soir ? "#7a6a8c" : "#9dbb84", soir ? 1.35 : 1.75));
-  if (grand) { s.children.forEach(l => { if (l.isHemisphereLight) { l.color.set("#FFF4E6"); l.groundColor.set("#D9A884"); } }); s.add(grand.objet); m.touchables.push(...grand.touchables); m.tangage = .8; } else poserSol(im, m);
+  if (grand) { if (grand.ciel) s.fog = new THREE.Fog(ciel, 30, 75); else s.children.forEach(l => { if (l.isHemisphereLight) { l.color.set("#FFF4E6"); l.groundColor.set("#D9A884"); } }); s.add(grand.objet); m.touchables.push(...grand.touchables); m.tangage = .8; } else poserSol(im, m);
   M = m; planter(m); suivre(0, true); cadrer(0, true);
   return m;
 }

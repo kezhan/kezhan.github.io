@@ -61,7 +61,7 @@ const POINTS_BULLE = {phare: .5, moulin: .62};
 // in the village: the bubble over the boat, and the ferryman's word once in the sitting
 function annoncerRecoltes(scene){
   const p = P();
-  if (!p || scene.ile || typeof recoltesPretes !== "function" || !barqueOuverte(p)) return;
+  if (!p || scene.ile || typeof recoltesPretes !== "function") return;
   // what waits on the island: the buildings' things, then the companions' places' (js/lieux.js)
   const attendent = () => [...recoltesPretes(p).map(id => RECOLTES_CHANTIER[id]), ...(typeof recoltesLieux === "function" ? recoltesLieux(p) : [])];
   const pretes = attendent();

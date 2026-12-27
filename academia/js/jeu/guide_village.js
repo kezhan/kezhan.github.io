@@ -14,7 +14,7 @@
    (montrerChemin), jusqu'au prochain toucher.
    La voix ne coupe jamais un habitant qui parle dans sa bulle (js/jeu/histoire_village.js) : la main montre seule.
    Pièces dessinées : outils/effets/scripts/guide.py (guide_main, guide_fleche). */
-const GUIDE_ATTENTE_PETIT = 9000, GUIDE_ATTENTE = 15000, GUIDE_VOIX_ESPACE = 25000, GUIDE_RAPPEL_PORTE = 10000;
+const GUIDE_ATTENTE_PETIT = 9000, GUIDE_ATTENTE = 15000, GUIDE_VOIX_ESPACE = 25000;
 
 function chargerGuideHD(load, version){
   ["guide_main", "guide_fleche"].forEach(n => {
@@ -28,7 +28,7 @@ const phrasePorte = r => { const t = porteDe(r); return t[0].toUpperCase() + t.s
 
 class GuideVillage {
   constructor(scene){
-    this.s = scene; this.dernier = performance.now(); this.voixA = -1e9; this.rappel = null; this.mainLa = false;
+    this.s = scene; this.dernier = performance.now(); this.voixA = -1e9; this.mainLa = false;
     const piece = (k, ox, oy, h) => {
       if (!scene.textures.exists(k)) return null;
       const i = scene.add.image(0, 0, k).setOrigin(ox, oy).setDepth(10100).setVisible(false);   // above the signs
@@ -42,23 +42,19 @@ class GuideVillage {
   // any touch or key: the hand goes, the waiting starts again
   toucher(){ this.dernier = performance.now(); this.cacherMain(); }
   retour(){ this.dernier = performance.now(); this.cacherMain(); }
-  rappelPorte(region){ this.rappel = {region, quand: performance.now() + GUIDE_RAPPEL_PORTE, depuis: performance.now()}; }
 
-  // what the child should touch now: the nearest open door, else the nearest Ombre ({x, y} in the world)
-  cible(porteSeulement){
+  // what the child should touch now: the nearest of the doors and the Ombres, one in sight first ({x, y} in the world)
+  cible(){
     const s = this.s, h = s.case;
     // what the place shows first, before its doors and Ombres (the island's cheffe, js/jeu/ile_village.js)
-    const avant = !porteSeulement && s.histoire && s.histoire.cibleGuide ? s.histoire.cibleGuide() : null;
+    const avant = s.histoire && s.histoire.cibleGuide ? s.histoire.cibleGuide() : null;
     if (avant) return avant;
-    const portes = s.portes ? s.portes.ouvertes() : [];
-    if (portes.length) {
-      const p = portes.reduce((a, b) => Math.abs(b.tx - h.x) + Math.abs(b.ty - h.y) < Math.abs(a.tx - h.x) + Math.abs(a.ty - h.y) ? b : a);
-      return {x: p.x, y: p.y, porte: p.region};
-    }
-    if (porteSeulement) return null;
+    const loin = (x, y) => Math.abs(x - h.x) + Math.abs(y - h.y), porte = (s.portes ? s.portes.ouvertes() : []).sort((a, b) => loin(a.tx, a.ty) - loin(b.tx, b.ty))[0];
+    const versPorte = porte ? {x: porte.x, y: porte.y, porte: porte.region} : null;
     const v = this.vue(), dansLaVue = o => o.s.x > v.x0 && o.s.x < v.x1 && o.s.y - o.s.displayHeight > v.y0 && o.s.y < v.y1;
     const o = s.ombres.proche(h.x, h.y, dansLaVue) || s.ombres.proche(h.x, h.y);   // one in sight first
-    return o && o.s.active ? {x: o.s.x, y: o.s.y - o.s.displayHeight / 2, haut: o.s.y - o.s.displayHeight, ombre: o} : null;
+    if (!o || !o.s.active || versPorte && loin(porte.tx, porte.ty) <= loin(o.x, o.y)) return versPorte;
+    return {x: o.s.x, y: o.s.y - o.s.displayHeight / 2, haut: o.s.y - o.s.displayHeight, ombre: o};
   }
   // the visible part of the world, without the top bar's band, in world units
   vue(){
@@ -103,13 +99,6 @@ class GuideVillage {
   update(t){
     const s = this.s, ici = ecranCourant === "monde" && !s.verrou && !s.moment;
     const maintenant = performance.now(), p = P();
-    // a door opened a while ago and nobody touched since: say it again, and show it
-    if (this.rappel && maintenant > this.rappel.quand) {
-      const r = this.rappel; this.rappel = null;
-      if (this.dernier <= r.depuis && ici && !dialogueOuvert() && regionEtat(r.region).etape >= ETAPES) {
-        this.voixA = -1e9; const c = this.cible(true); if (c) this.montrerMain(c);
-      }
-    }
     // the hand after a while without touching
     if (!this.mainLa && ici && !s.occupe() && !s.enMarche && maintenant - this.dernier > this.attente()) {
       const c = this.cible(); if (c) this.montrerMain(c);

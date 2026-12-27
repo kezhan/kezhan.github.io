@@ -13,7 +13,7 @@
    la porte de la salle du chef et la sortie (js/jeu/interieur_maison.js) ; la vue y reste fixe, sur toute la salle.
    Et un quartier du village (P().lieu = "quartier_<id>", js/quartiers.js) : sa carte (js/jeu/carte_quartier.js), ses
    choses, son habitant, ses hautes herbes et le chemin du retour (js/jeu/quartier_village.js), tenu entier à l'écran. */
-const PAS_MS = 170;
+const PAS_MS = 170, PAS_MS_3D = 205;      // in 3D the feet are really seen: a run they can follow
 
 const PAS_4 = [[0, 1], [1, 0], [0, -1], [-1, 0]], PAS_8 = [...PAS_4, [1, 1], [1, -1], [-1, 1], [-1, -1]];
 class Monde extends Phaser.Scene {
@@ -156,13 +156,13 @@ class Monde extends Phaser.Scene {
     this.allerVers(x, y, n);
     note(n ? "habitant" : r ? "maison" : this.enMarche || this.chemin.length || ecranCourant !== "monde" ? "marche" : "rien");
   }
-  // the name of a house, its badges, a padlock once its door is open; without its drawn sign, also the Ombres beaten
+  // the name of a house, its badges; without its drawn sign, also the Ombres beaten
   texteEtiquette(regionId){
     const r = regionDe(regionId), st = regionEtat(regionId), n = Math.min(st.etape, ETAPES);
     const signe = !!(this.villageHD && this.villageHD.enseignes && this.villageHD.enseignes[regionId]);
     const nom = signe ? r.nom : `${r.icone} ${r.nom.replace(/^(Le |La |Les |L')/, "")}`;
     return nom + (st.badges ? " " + "🏅".repeat(Math.min(3, st.badges)) : "")
-      + (n >= ETAPES ? " 🔓" : signe ? "" : "  " + "●".repeat(n) + "○".repeat(ETAPES - n));
+      + (signe ? "" : "  " + "●".repeat(n) + "○".repeat(ETAPES - n));
   }
   majPanneaux(){
     this.carte.etiquettes.forEach((e, i) => {
@@ -255,21 +255,21 @@ class Monde extends Phaser.Scene {
   pas(){
     const suiv = this.chemin.shift();
     if (!suiv) { this.enMarche = false; this.arreter(); this.arrive(); return; }
-    const [x, y] = suiv, dx = x - this.case.x, dy = y - this.case.y;
+    const pasMs = this.enBiais() ? PAS_MS_3D : PAS_MS, [x, y] = suiv, dx = x - this.case.x, dy = y - this.case.y;
     this.dir = dx > 0 ? "droite" : dx < 0 ? "gauche" : dy > 0 ? "bas" : "haut";
     this.enMarche = true;
     marcherHumain(this.heros, this.dir);
     if (typeof jouerSon === "function") jouerSon("pas");
     this.traces.unshift({...this.case}); this.traces.length = 3;
     this.case = {x, y};
-    this.tweens.add({targets: this.heros, x: x * CASE + 8, y: y * CASE + this.heros.dy, duration: TEST ? 1 : PAS_MS * (dx && dy ? 1.35 : 1), onComplete: () => this.apresPas()});
+    this.tweens.add({targets: this.heros, x: x * CASE + 8, y: y * CASE + this.heros.dy, duration: TEST ? 1 : pasMs * (dx && dy ? 1.35 : 1), onComplete: () => this.apresPas()});
     this.heros.setDepth(profondeur(y, 6));
     if (this.compagnon) {   // the companion walks into the hero's previous tile
       this.vie.arreterSaut();
       const k = this.compagnon, t = this.traces[0], cdx = t.x * CASE + 8 - k.x, cdy = t.y * CASE + k.dy - k.y;
       const d = Math.abs(cdx) > Math.abs(cdy) ? (cdx > 0 ? "droite" : "gauche") : (cdy > 0 ? "bas" : "haut");
-      if (cdx || cdy) marcherCreature(k, d, PAS_MS);
-      this.tweens.add({targets: k, x: t.x * CASE + 8, y: t.y * CASE + k.dy, duration: TEST ? 1 : PAS_MS * (dx && dy ? 1.35 : 1)});
+      if (cdx || cdy) marcherCreature(k, d, pasMs);
+      this.tweens.add({targets: k, x: t.x * CASE + 8, y: t.y * CASE + k.dy, duration: TEST ? 1 : pasMs * (dx && dy ? 1.35 : 1)});
       this.compagnon.setDepth(profondeur(t.y, 4));
       secouerHerbeHD(this, t.x, t.y);
     }
@@ -328,7 +328,7 @@ class Monde extends Phaser.Scene {
   // (js/transition.js, when the fights have it) before the fight
   rencontre(o){
     this.verrou = true; this.chemin = []; this.pnjVise = null; this.ombreVisee = null;
-    o.combat = true; this.ombreEnCombat = o; this.etapeAvant = regionEtat(o.region).etape;
+    o.combat = true; this.ombreEnCombat = o;
     sfx.critique();
     if (!calme()) this.tweens.add({targets: o.s, y: o.s.y - 6, duration: 140, yoyo: true, ease: "Quad.easeOut"});
     const lancer = () => commencerCombat(o.region, false);
@@ -341,17 +341,14 @@ class Monde extends Phaser.Scene {
     }
   }
   // back from a fight (js/jeu/lanceur.js, retourMonde): the beaten Ombre vanishes, signs, doors and companion are
-  // redrawn; the fourth Ombre near a house opens its door before the child's eyes
+  // redrawn
   apresCombat({gagne}){
     this.verrou = false; this.chemin = []; this.pnjVise = null;
     window.__calme = performance.now() + 400;   // the second tap of a double tap on « Continuer » does not walk
-    const o = this.ombreEnCombat, region = o && o.region;
-    const ouvre = !!region && this.etapeAvant < ETAPES && regionEtat(region).etape >= ETAPES;
+    const o = this.ombreEnCombat;
     this.ombres.apres(o, gagne); this.ombreEnCombat = null;
-    this.majCompagnon(); this.majPanneaux(); this.portes.maj(ouvre ? region : null); this.jardin.maj(); this.maison.maj();
+    this.majCompagnon(); this.majPanneaux(); this.portes.maj(); this.jardin.maj(); this.maison.maj();
     cadrerPanneauxHD(this, this.panneaux, true);   // the bar is back, its pill a little wider: the signs at once
-    if (ouvre) this.portes.ouvrir(region);
-    if (ouvre && this.ile) this.histoire.porteOuverte(region);   // its door is in the first village: the ferryman says it
     this.guide.retour();
     if (typeof jouerAmbiance === "function") jouerAmbiance("village");
     if (this.interieur && gagne) sortirMaison();   // the chief consoled: out in front of the house, where the village celebrates

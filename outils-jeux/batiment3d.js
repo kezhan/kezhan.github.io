@@ -31,7 +31,7 @@ let bons = 0, ratés = 0; const ok = (v, m) => { if (v) bons++; else { ratés++;
     await p.evaluate(j => { const b = [...document.querySelectorAll('#panneauPassage .reponse')].find(b => (b.dataset.v === String(__q.reponse)) === j); b.click(); }, juste); if (!juste) await p.click('#panneauPassage .q-correction button, #panneauPassage button:has-text("compris")'); return 'ok';
   };
   const part = id => p.evaluate(([i, r]) => partPassage(passage(i), r), [id, region]);
-  const touche = async id => { await p.waitForTimeout(500); await calme(); const [x, y, w, dy] = await p.evaluate(i => { const q = passage(i); return [q.x, q.y, q.w, { porte: 1.2, grille: 1.2, pont: -.1, escalier: 0, gong: 1.6 }[i] ?? .45]; }, id); let [a, b2, z] = await point(x + (w - 1) / 2, id === 'pont' ? y + 2 : y, dy); if (z !== 'toile3d') { ok(false, id + ' : hors de portée du doigt (' + z + ')'); return p.evaluate(i => JEU.scene.getScene('monde').maison.touche((passage(i).x + .5) * CASE, (passage(i).y + .5) * CASE), id); } await p.touchscreen.tap(a, b2); };
+  const touche = async id => { await p.waitForTimeout(500); await calme(); const [x, y, w, dy, h] = await p.evaluate(i => { const q = passage(i); return [q.x, q.y, q.w, q.doigt ?? .45, q.h]; }, id); let [a, b2, z] = await point(x + (w - 1) / 2, y + Math.floor((h - 1) / 2 + .5), dy); if (z !== 'toile3d') { ok(false, id + ' : hors de portée du doigt (' + z + ')'); return p.evaluate(i => JEU.scene.getScene('monde').maison.touche((passage(i).x + .5) * CASE, (passage(i).y + .5) * CASE), id); } await p.touchscreen.tap(a, b2); };
   // un passage : fermé d'abord, une erreur (sur demande), puis de bonnes réponses jusqu'à ce qu'il s'ouvre
   const passer = async (id, erreur) => {
     ok(await part(id) < 1, id + ' : déjà ouvert'); await touche(id); await p.waitForFunction(() => ecranCourant === 'passage').catch(() => ok(false, id + ' : pas de question')); await p.waitForTimeout(600);
@@ -47,27 +47,29 @@ let bons = 0, ratés = 0; const ok = (v, m) => { if (v) bons++; else { ratés++;
   };
   try {
     await ouvrir(true); await photo('entree');
-    ok(await p.evaluate(() => ['porte', 'pont', 'escalier', 'grille'].every(i => { const q = passage(i); return JEU.scene.getScene('monde').carte.bloque[q.y][q.x]; })), 'un passage est ouvert au départ');
-    ok(await p.evaluate(() => { const s = JEU.scene.getScene('monde'); return s.chercher(21, 20) === null || !s.chercher(21, 20).some(c => c[1] < 24); }), 'on passe la porte fermée');
+    const L1 = await p.evaluate(r => passagesDe(r).map(q => ({ id: q.id, d: q.devant, apres: q.apres, gong: q.gong, ferme: q.ferme, bonus: q.bonus, besoin: q.besoin })), region), premier = L1[0].id, long = L1.find(q => q.besoin > 1).id;
+    ok(await p.evaluate(r => { const s = JEU.scene.getScene('monde'), t = passage('tresor').devant, c = s.chercher(...t); return passagesDe(r).filter(q => q.ferme).every(q => s.carte.bloque[q.y][q.x]) && (!c || !c.some(z => z[0] === t[0] && z[1] === t[1])); }, region), 'le trésor se rejoint sans rien ouvrir');
+    ok(await p.evaluate(r => { const s = JEU.scene.getScene('monde'), S = s.carte; return passagesDe(r).every(q => !S.bloque[q.devant[1]][q.devant[0]]); }, region), 'une place devant un passage est prise');
+    // rien à faire avant d'entrer : le chef reçoit tout de suite, dans chaque maison, et toutes les portes du village sont ouvertes
+    const recu = await p.evaluate(() => REGIONS.map(r => { let dit = null, choix = null; const d = window.dialogue; window.dialogue = (n, k, l, c) => { dit = l.join(' '); choix = c; }; try { porteDuChef(r.id); } finally { window.dialogue = d; } return [r.id, regionEtat(r.id).etape, !!(choix && choix[0] && choix[0].action), /Encore|fermée|🔒/.test(dit)]; }));
+    ok(recu.length === 6 && recu.every(r => r[1] === 0 && r[2] && !r[3]), 'un chef fait attendre : ' + JSON.stringify(recu));
     const ét0 = await p.evaluate(() => P().etincelles);
-    // la croix ressort sans rien ouvrir
-    await touche('porte'); await p.waitForFunction(() => ecranCourant === 'passage'); await p.waitForTimeout(700); await p.click('#btnFermerPassage'); await p.waitForFunction(() => ecranCourant === 'monde'); ok(await part('porte') === 0, 'la croix a ouvert la porte');
-    await passer('porte', true); ok(await aller(21, 20), 'le palier : ' + await ou());
-    ok(Math.abs(await p.evaluate(() => { const M = VUE.moteur.etat().M; return M.doubles.get(M.scene.heros).g.position.y; }) - 2) < .05, 'le héros n’est pas à la hauteur du palier');
-    ok(await aller(16, 21), 'le balcon de gauche'); await passer('coffre_g'); ok(await aller(27, 21), 'le balcon de droite'); await passer('coffre_d');
-    ok(await aller(21, 19), 'le bord du bassin'); await passer('pont'); ok(await aller(21, 13), 'l’autre rive');
-    await passer('escalier'); ok(await aller(21, 8), 'la salle haute');
-    await touche('grille'); await arret(); ok(await p.evaluate(() => ecranCourant === 'monde') && await part('grille') === 0, 'la grille s’ouvre sans les leviers');
-    ok(await aller(17, 9), 'le levier de gauche'); await passer('levier_g'); ok(await part('grille') === .5, 'la grille à moitié');
-    // tout est gardé après un rechargement
-    await ouvrir(false); ok(await part('pont') === 1 && await part('levier_g') === 1, 'perdu au rechargement'); ok((await ou())[1] < 12, 'le héros n’est pas revenu où il était : ' + await ou());
-    ok(await aller(26, 9), 'le levier de droite'); await passer('levier_d'); ok(await part('grille') === 1, 'la grille ne se lève pas');
-    ok(await aller(21, 4), 'la salle du trésor'); await passer('tresor'); ok(await p.evaluate(r => ceintures(r), region) === 1, 'pas de ceinture');
+    await touche(premier); await p.waitForFunction(() => ecranCourant === 'passage'); await p.waitForTimeout(700); await p.click('#btnFermerPassage'); await p.waitForFunction(() => ecranCourant === 'monde'); ok(await part(premier) === 0, 'la croix a ouvert le passage');
+    let n = 0; for (const q of L1) {
+      if (q.gong) continue; if (n) { await aller(...q.d); const c = await ou(); ok(c[0] === q.d[0] && c[1] === q.d[1], 'devant ' + q.id + ' : ' + c); if (await p.evaluate(() => ecranCourant === 'passage')) { await p.waitForTimeout(500); await p.click('#btnFermerPassage'); await p.waitForFunction(() => ecranCourant === 'monde'); } }
+      if (q.apres) { ok(await part(q.id) === 1, q.id + ' ne s’ouvre pas après ' + q.apres); continue; }
+      const suite = L1.find(g => g.apres && g.apres.includes(q.id));
+      if (suite && !await part(suite.id)) { await p.evaluate(i => { const g = passage(i); JEU.scene.getScene('monde').maison.touche((g.x + .5) * CASE, (g.y + .5) * CASE); }, suite.id); await p.waitForFunction(() => ecranCourant === 'passage', null, { timeout: 15000 }).catch(() => {}); ok(await p.evaluate(() => ecranCourant === 'passage') && await part(suite.id) === 0, suite.id + ' ne pose pas sa question tout de suite'); await p.waitForTimeout(600); await p.click('#btnFermerPassage'); await p.waitForFunction(() => ecranCourant === 'monde'); await aller(...q.d); }
+      await passer(q.id, !n);
+      const ec = await p.evaluate(() => { const M = VUE.moteur.etat().M, h = M.scene.heros, g = M.doubles.get(h).g.position; return Math.abs(g.y - hauteurCase(g.x, g.z)); }); ok(ec < .05, 'le héros flotte ou s’enfonce devant ' + q.id);
+      if (n++ === 5) { const a = await ou(); await ouvrir(false); ok(await part(q.id) === 1 && await part(premier) === 1, 'perdu au rechargement'); const b = await ou(); ok(Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) < 3, 'le héros n’est pas revenu où il était : ' + b); }
+    }
+    ok(await p.evaluate(r => ceintures(r), region) === 1, 'pas de prix');
     ok(await p.evaluate(() => P().etincelles) - ét0 === 14, 'étincelles gagnées : ' + (await p.evaluate(() => P().etincelles) - ét0));
     await aller(25, 4); await touche('gong'); await arret(); await p.waitForFunction(() => dialogueOuvert()); await photo('gong'); await p.waitForTimeout(500);
     for (let i = 0; i < 20 && !(await p.$('#dlgChoix button')); i++) { await p.click('#dialogue'); await p.waitForTimeout(400); } await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('#dlgChoix button').click()); await p.waitForTimeout(1500); await pret(); await p.waitForTimeout(500);
-    ok(await part('porte') === 0 && await p.evaluate(r => ceintures(r), region) === 1, 'nouveau tour : la porte se referme, la ceinture reste'); ok((await ou())[1] >= 29, 'nouveau tour : au paillasson');
-    ok(await p.evaluate(r => besoinPassage(passage('pont'), r), region) === 3, 'le deuxième tour n’est pas plus long');
+    ok(await part(premier) === 0 && await p.evaluate(r => ceintures(r), region) === 1, 'nouveau tour : la porte se referme, la ceinture reste'); ok((await ou())[1] >= 29, 'nouveau tour : au paillasson');
+    ok(await p.evaluate(([i, r]) => besoinPassage(passage(i), r), [long, region]) === 3, 'le deuxième tour n’est pas plus long');
     // une chose de la maison, la porte du chef
     await calme(); const c = await p.evaluate(() => { const c = JEU.scene.getScene('monde').carte.choses[1]; return [c.x, c.y]; }); let [a, b2] = await point(c[0] + .5, c[1], .5); await p.touchscreen.tap(a, b2); await p.waitForFunction(() => ecranCourant === 'chose').catch(() => ok(false, 'la chose ne s’ouvre pas')); await p.evaluate(() => fermerChose()); await p.waitForTimeout(500);
     await aller(25, 26); [a, b2] = await point(26.5, 24, 1); await p.touchscreen.tap(a, b2); await p.waitForFunction(() => dialogueOuvert()).catch(() => ok(false, 'la porte du chef ne répond pas')); await calme();

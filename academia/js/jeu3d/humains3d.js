@@ -179,14 +179,22 @@ export async function creerHumain(cle){
     if (g === geste && !DUREE[g]) return;
     geste = g; tg = 0;
   }
-  function temps(dt){
+  let phase = Math.random(), vit = 0;
+  function temps(dt, chemin){      // chemin : la distance faite depuis la dernière image (sans elle, on marche sur place)
     dt = Math.min(dt, .05); t += dt; tg += dt; clin -= dt; if (clin < -.13) clin = 1.6 + Math.random() * 3.6;
     if (DUREE[geste] && tg >= DUREE[geste]) { geste = "repos"; tg = 0; }
     if ((revoir -= dt) < 0) { revoir = 1; calme = calme3D(); }
     const souffle = calme ? 0 : s(t * 2.2), v = {bGz: .04 + souffle * .03, bDz: .04 + souffle * .03, bGx: 0, bDx: 0, tx: souffle * .012, ty: calme ? 0 : s(t * .45) * .13, tz: calme ? 0 : s(t * .7) * .035, cx: 0, cy: 0, cz: 0};
     let y = 0, ec = 1 + souffle * .008, jG = 0, jD = 0, lG = 0, z = 0, mine = "sourire", oeil = "ouvert", sour = 0, souci = 0, bouche = 1, allonge = 1, vite = 14;
     if (geste === "marche") {
-      const a = tg * 10.5, p = s(a); jG = p * .72; jD = -p * .72; v.bGx = -p * .62; v.bDx = p * .62; v.bGz = v.bDz = .10; y = Math.abs(Math.cos(a)) * .045 * (calme ? .4 : 1); v.cz = p * .035; v.cy = -p * .10; v.cx = .06; v.tz = -p * .03; v.ty = p * .06; v.tx = -.02; vite = 40;
+      // chaque pas est compté sur le chemin parcouru : le pied posé ne glisse pas ; plus vite, on court, les deux pieds en l'air entre deux appuis
+      const d = (chemin === undefined ? dt * 1.7 : chemin) / taille, L = PIVOTS.jambeG[1], pas = 2 * L * s(.72); vit += ((dt > 0 ? d / dt : 0) - vit) * (1 - Math.exp(-dt * (d ? 14 : 3)));
+      const cadence = Math.max(1.3, Math.min(4, vit / (pas / .5))), foulee = Math.max(pas / .56, vit / cadence), appui = pas / foulee; phase += d / foulee;
+      const jambe = i => { const f = phase + i - Math.floor(phase + i); if (f < appui) return {pose: true, z: pas * (.5 - f / appui)}; const k = (f - appui) / (1 - appui); return {k, z: pas * (k * k * (3 - 2 * k) - .5)}; }, G = jambe(0), D = jambe(.5), angle = q => -Math.asin(borne(q.z / L, -.98, .98));
+      jG = angle(G); jD = angle(D); const bas = q => L * (Math.cos(angle(q)) - 1), vol = .5 - appui;      // le corps descend quand la jambe posée est penchée
+      if (G.pose || D.pose) y = Math.max(G.pose ? bas(G) : -1, D.pose ? bas(D) : -1); else { const f = (phase * 2 - Math.floor(phase * 2)) / 2; y = L * (Math.cos(.72) - 1) + s(borne((f - appui) / vol) * Math.PI) * .09 * (calme ? .5 : 1); }
+      lG = [G, D].map(q => q.pose ? 1 : 1 - .3 * s(q.k * Math.PI));
+      const p = jG / .72; v.bGx = -p * .75; v.bDx = p * .75; v.bGz = v.bDz = .10; v.cz = p * .035; v.cy = -p * .10; v.cx = .06; v.tz = -p * .03; v.ty = p * .06; v.tx = -.02; vite = 40;
     } else if (geste === "joie") {
       const k = tg / DUREE.joie, m = borne(k * 7) * borne((1 - k) * 6), h = Math.abs(s(k * Math.PI * 2)); y = calme ? 0 : h * .20; ec = 1 + (calme ? 0 : (h - .45) * .07); v.bGz = v.bDz = 1.95 * m; v.bGx = v.bDx = -.30 * m; allonge = 1 + .12 * m; v.tx = -.10 * m; v.tz = s(tg * 13) * .07; jG = -h * .20; jD = h * .20; mine = "parle"; oeil = "rieurs"; sour = .02; bouche = 1.12; vite = 26;
     } else if (geste === "parle") {
@@ -204,7 +212,7 @@ export async function creerHumain(cle){
     axe.position.set(0, y, z); axe.scale.set(taille / Math.sqrt(ec), taille * ec, taille / Math.sqrt(ec));
     buste.rotation.set(pose.cx, pose.cy, pose.cz); P.tete.rotation.set(pose.tx - pose.cx * .5, pose.ty, pose.tz - pose.cz);
     P.brasG.rotation.set(pose.bGx, 0, -pose.bGz); P.brasD.rotation.set(pose.bDx, 0, pose.bDz); P.brasG.scale.setScalar(allonge); P.brasD.scale.setScalar(allonge);
-    P.jambeG.rotation.x = jG; P.jambeD.rotation.x = jD;
+    P.jambeG.rotation.x = jG; P.jambeD.rotation.x = jD; P.jambeG.scale.y = lG ? lG[0] : 1; P.jambeD.scale.y = lG ? lG[1] : 1;
     if (P.crosse) P.crosse.quaternion.copy(buste.quaternion).multiply(P.brasG.quaternion).invert();      // le bâton reste droit
     if (P.couetteG) { const vent = (geste === "marche" ? s(tg * 21) * .10 : souffle * .025) + (y ? -.25 * s(tg * 13) * .5 : 0); bouge = vers(bouge, vent, q); P.couetteG.rotation.set(-pose.tx * .6, 0, -bouge); P.couetteD.rotation.set(-pose.tx * .6, 0, bouge); }
     // la figure

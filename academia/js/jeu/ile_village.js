@@ -89,10 +89,4 @@ class HistoireIle extends HistoireVillage {
     if (!sp || !sp.active || !dessine(sp)) return null;
     return {x: sp.x, y: sp.y - sp.displayHeight / 2, haut: sp.y - sp.displayHeight, dit: "Touche la cheffe de chantier !"};
   }
-  // the fourth Ombre beaten here opened a door of the first village: the ferryman says it, and that he can take the
-  // child back there
-  porteOuverte(region){
-    const r = regionDe(region);
-    if (r) this.parole("passeur", `${majuscule(porteDe(r))} s'est ouverte, au village ! Ma barque t'y ramène quand tu veux.`);
-  }
 }

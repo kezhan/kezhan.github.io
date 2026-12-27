@@ -103,7 +103,7 @@ class InterieurMaison {
     if (this.porteOuverte && !calme()) scene.tweens.add({targets: this.porteOuverte, alpha: {from: 1, to: .82}, duration: 1300, yoyo: true, repeat: -1, ease: "Sine.easeInOut"});
     this.maj();
   }
-  ouverte(){ return !!this.region && regionEtat(this.region).etape >= ETAPES; }
+  ouverte(){ return !!this.region; }      // the chief receives from the first visit
   // the room as the game stands: the étincelles still to win today, the chief's door
   maj(){
     this.choses.forEach(q => { if (q.bulle) q.bulle.setVisible(etincelleChose(q.c)); });
@@ -117,7 +117,7 @@ class InterieurMaison {
   // a thing is touched: it shivers, the hero walks in front of it (already there: it opens at once)
   touche(wx, wy){
     const s = this.s, x = Math.floor(wx / CASE), y = Math.floor(wy / CASE);
-    const g = s.carte.grand ? PASSAGES_3D.find(p => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h && !(p.ferme && passageOuvert(p, this.region))) : null;
+    const g = s.carte.grand ? passagesDe(this.region).find(p => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h && !(p.ferme && passageOuvert(p, this.region))) : null;
     const q = g ? {c: {devant: {x: Math.min(g.devant[0] + (g.w > 1 && s.case.x > g.devant[0] ? 1 : 0), g.x + g.w - 1 < g.devant[0] ? g.devant[0] : Math.max(g.devant[0], g.x + g.w - 1)), y: g.devant[1]}}, passage: g} : this.sous(wx, wy);
     this.vise = null;
     if (!q) return false;
@@ -141,7 +141,7 @@ class InterieurMaison {
   contre(){
     const s = this.s; if (!s.carte.grand) return false;
     const [a, b] = {haut: [0, -1], bas: [0, 1], gauche: [-1, 0], droite: [1, 0]}[s.dir] || [0, 0], x = s.case.x + a, y = s.case.y + b;
-    const p = PASSAGES_3D.find(q => q.ferme && x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h && !passageOuvert(q, this.region)); if (!p) return false;
+    const p = passagesDe(this.region).find(q => q.ferme && x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h && !passageOuvert(q, this.region)); if (!p) return false;
     toucherPassage(p, this.region); return true;
   }
   ouvrir(q){
@@ -176,7 +176,7 @@ class HistoireMaison extends HistoireVillage {
     if (s.carte.grand) {
       if (histoireDe()[cle]) return null;
       noterHistoire(cle);
-      return bulleVillage("sage", "", petit ? "Touche la grande porte ! Elle s'ouvre quand tu réponds." : "Tout au fond, il y a un trésor. Sur le chemin, une porte, un pont, un escalier et une grille : chacun s'ouvre quand tu réponds juste !");
+      return bulleVillage("sage", "", GRANDS[r.id].arrivee[petit ? 0 : 1]);
     }
     if (n) {
       const salut = typeof salutHabitant === "function" ? salutHabitant(n) : null;

@@ -1,37 +1,64 @@
-/* Académia : les grands bâtiments, quand le village est vu en 3D (ticket D6). La porte d'une maison ouvre alors sur quatre
-   salles en volume qui montent l'une derrière l'autre, au lieu d'une seule pièce plate :
-     le hall (les quatre choses de la maison, la porte du chef), la salle du pont (un bassin, deux coffres sur les côtés),
-     la salle haute (deux leviers), puis la salle du trésor (le grand coffre et le gong).
+/* Académia : les grands bâtiments, quand le village est vu en 3D (ticket D6). La porte d'une maison ouvre alors sur un
+   grand lieu en volume, à traverser jusqu'au trésor, au lieu d'une seule pièce plate :
+     au Dojo, le hall, le bassin et son pont, la salle haute et ses leviers, le trésor ; à Albion, le quai, le bateau, l'île et son phare.
    C'est la même scène que le village (js/jeu/monde.js) et la même grille de cases : on y marche pareil. En plus, chaque case
    a une hauteur (hauteurCase) et des passages sont fermés : la porte, le pont, l'escalier, la grille. Un passage s'ouvre
    quand l'enfant répond juste aux questions de la maison, à son niveau (js/maison_chose.js, questionChose).
    Ce qui est gagné reste gagné : P().maisons.grands[région] = {tour, p: {passage: bonnes réponses}, prix}. Le grand coffre
    donne une ceinture (une couleur par tour) ; le gong, si l'enfant le veut, referme les passages pour un tour plus long.
    Le volume lui-même : js/jeu3d/batiment3d.js. En 2D, la maison garde sa pièce (js/jeu/carte_maison.js). */
+const COFFRE = {besoin: 1, prix: 2, bonus: true, nom: "le petit coffre", w: 1, h: 1, dit: "Un petit coffre ! Réponds juste pour l'ouvrir.", fait: "Le coffre s'ouvre !"};
+const LEVIER = {besoin: 1, w: 1, h: 1, dit: "Un levier ! Réponds juste pour l'abaisser.", fait: "Clac ! Le levier est baissé."};
+const TRESOR = {id: "tresor", nom: "le grand coffre", x: 21, y: 2, w: 2, h: 1, devant: [21, 3], besoin: 1, prix: 5, astre: 2.5, doigt: .45, dit: "Le grand coffre du trésor ! Une dernière question.", fait: "Le trésor est à toi !"};
+/* A plan, in tiles of the grid (one unit = one tile): sols [x0, x1, y0, y1, height] and pentes, the ground; libres [x0, x1, y0, y1], the tiles
+   where one walks; pris, what stands there; choses, the places of the four things; passages: {x, y, w, h: its tiles, devant: where the hero
+   stands, besoin: answers needed, ferme: it bars the way, apres: opened by these others (touched, it asks their question itself), bonus: not on the way, astre: height of its star,
+   doigt: height where the robot touches it}. */
 const GRANDS = {
-  dojo: {notions: {
-    porte: ["denombrer_10", "add_10", "add_20", "add_100"], coffre_g: ["doubles_moities", "partage", "fractions_parts"], coffre_d: ["complements_10", "tables_2_5_10", "tables_toutes"],
-    pont: ["complements_10", "add_10", "add_20", "add_100"], escalier: ["comparer_quantites", "comparer_20", "comparer_100", "ranger_10000"],
-    levier_g: ["doubles_moities", "tables_2_5_10", "tables_toutes"], levier_d: ["partage", "fractions_parts", "fraction_quantite"], tresor: []}}
+  dojo: {
+    prix: {un: "une autre ceinture", est: k => `la ceinture ${k} accrochée au mur`}, notions: {
+      porte: ["denombrer_10", "add_10", "add_20", "add_100"], coffre_g: ["doubles_moities", "partage", "fractions_parts"], coffre_d: ["complements_10", "tables_2_5_10", "tables_toutes"],
+      pont: ["complements_10", "add_10", "add_20", "add_100"], escalier: ["comparer_quantites", "comparer_20", "comparer_100", "ranger_10000"],
+      levier_g: ["doubles_moities", "tables_2_5_10", "tables_toutes"], levier_d: ["partage", "fractions_parts", "fraction_quantite"]},
+    arrivee: ["Touche la grande porte ! Elle s'ouvre quand tu réponds.", "Tout au fond, il y a un trésor. Sur le chemin, une porte, un pont, un escalier et une grille : chacun s'ouvre quand tu réponds juste !"],
+    plan: {
+      sols: [[14, 30, 24, 32, 0], [14, 20, 21, 24, 2], [24, 30, 21, 24, 2], [14, 30, 12, 21, 2], [14, 20, 9, 12, 4], [24, 30, 9, 12, 4], [14, 30, 0, 9, 4]],
+      pentes: [{x0: 20, x1: 24, y0: 21, y1: 24, h0: 0, h1: 2}, {x0: 20, x1: 24, y0: 9, y1: 12, h0: 2, h1: 4}],
+      libres: [[14, 29, 25, 30], [20, 23, 21, 23], [14, 18, 21, 23], [25, 29, 21, 23], [14, 29, 19, 20], [14, 29, 12, 14], [14, 18, 9, 10], [25, 29, 9, 10], [14, 29, 6, 8], [14, 29, 1, 4]],
+      pris: [[14, 20], [29, 20], [14, 12], [29, 12], [18, 12], [25, 12], [14, 6], [29, 6], [18, 6], [25, 6], [14, 1], [29, 1], [14, 30], [29, 30], [29, 25]],
+      choses: [[15, 25], [18, 25], [15, 28], [27, 28]],
+      passages: [
+        {id: "porte", nom: "la grande porte", x: 21, y: 24, w: 2, h: 1, devant: [21, 25], besoin: 1, ferme: true, astre: 3.7, doigt: 1.2, dit: "La porte est fermée. Réponds juste, et elle s'ouvre !", fait: "La porte s'ouvre !"},
+        {...COFFRE, id: "coffre_g", x: 15, y: 22, devant: [16, 22]}, {...COFFRE, id: "coffre_d", x: 28, y: 22, devant: [27, 22]},
+        {id: "pont", nom: "le pont", x: 21, y: 15, w: 2, h: 4, devant: [21, 19], besoin: 2, ferme: true, doigt: -.1, dit: "Le pont n'a plus de planches. Chaque bonne réponse en pose !", encore: "Des planches sont posées ! Encore une réponse.", fait: "Le pont est entier, tu peux passer !"},
+        {id: "escalier", nom: "l'escalier", x: 20, y: 9, w: 4, h: 3, devant: [21, 12], besoin: 2, ferme: true, doigt: 0, dit: "Les marches sont rentrées dans le sol. Chaque bonne réponse les fait monter !", encore: "Les marches montent ! Encore une réponse.", fait: "L'escalier est monté !"},
+        {...LEVIER, id: "levier_g", nom: "le levier de gauche", x: 15, y: 9, devant: [16, 9]}, {...LEVIER, id: "levier_d", nom: "le levier de droite", x: 28, y: 9, devant: [27, 9]},
+        {id: "grille", nom: "la grille", x: 21, y: 5, w: 2, h: 1, devant: [21, 6], ferme: true, doigt: 1.2, apres: ["levier_g", "levier_d"], dit: "", fait: "La grille se lève !"},
+        TRESOR, {id: "gong", nom: "le gong", x: 26, y: 2, w: 2, h: 1, devant: [26, 3], gong: true, doigt: 1.6, dit: "Dong ! Quel beau son !"}]}},
+  albion: {
+    prix: {un: "un autre pavillon", est: k => `le pavillon ${({blanche: "blanc", verte: "vert", bleue: "bleu", noire: "noir"})[k] || k} hissé près du phare`}, notions: {
+      passerelle: ["en_salutations", "en_couleurs"], coffre_g: ["en_nourriture"], coffre_d: ["en_ecole"], barre: ["en_nombres", "en_jours"], escalier: ["en_animaux", "en_nourriture"],
+      levier_g: ["en_couleurs", "en_jours"], levier_d: ["en_nombres", "en_ecole"]},
+    arrivee: ["Touche la passerelle ! Elle descend quand tu réponds.", "Monte sur le bateau et va jusqu'au phare de l'île. La passerelle, la barre, les marches : tout bouge quand tu réponds juste !"],
+    plan: {
+      sols: [[14, 30, 24, 32, 0], [15, 29, 16, 22, 1.2], [21, 23, 14, 16, 1.2], [14, 30, 9, 14, 1.2], [14, 30, 0, 9, 3.2]],
+      pentes: [{x0: 21, x1: 23, y0: 22, y1: 24, h0: 0, h1: 1.2}, {x0: 20, x1: 24, y0: 9, y1: 12, h0: 1.2, h1: 3.2}],
+      libres: [[14, 29, 25, 30], [21, 22, 24, 24], [16, 27, 17, 20], [21, 22, 16, 16], [21, 22, 21, 21], [14, 29, 12, 13], [14, 18, 9, 11], [25, 29, 9, 11], [14, 29, 6, 7], [21, 22, 8, 8], [14, 29, 1, 4]],
+      pris: [[18, 17], [26, 17], [16, 17], [27, 17], [14, 13], [29, 13], [14, 9], [29, 9], [18, 9], [25, 9], [14, 1], [29, 1], ...[16, 17, 18, 19].flatMap(x => [1, 2, 3].map(y => [x, y])), [14, 30], [29, 30], [14, 25]],
+      choses: [[15, 25], [18, 25], [15, 28], [27, 28]], habitant: [24, 27],
+      passages: [
+        {id: "passerelle", nom: "la passerelle", x: 21, y: 22, w: 2, h: 2, devant: [21, 24], besoin: 1, ferme: true, astre: 2.6, doigt: .5, dit: "La passerelle est relevée. Réponds juste, et elle descend !", fait: "La passerelle est posée : monte à bord !"},
+        {...COFFRE, id: "coffre_g", x: 16, y: 19, devant: [17, 19]}, {...COFFRE, id: "coffre_d", x: 27, y: 19, devant: [26, 19]},
+        {id: "barre", nom: "la barre", x: 24, y: 18, w: 1, h: 1, devant: [24, 19], besoin: 2, astre: 2.6, doigt: 1.2, dit: "Prends la barre ! Chaque bonne réponse rapproche l'île.", encore: "L'île approche ! Encore une réponse.", fait: "Terre ! Le bateau touche l'île."},
+        {id: "ponton", nom: "le ponton", x: 21, y: 14, w: 2, h: 2, devant: [21, 16], ferme: true, doigt: 0, apres: ["barre"], dit: "", fait: ""},
+        {id: "escalier", nom: "les marches", x: 20, y: 9, w: 4, h: 3, devant: [21, 12], besoin: 2, ferme: true, doigt: 0, dit: "Des marches dorment dans le rocher. Chaque bonne réponse les réveille !", encore: "Les marches sortent du rocher ! Encore une réponse.", fait: "Tu peux monter au phare !"},
+        {...LEVIER, id: "levier_g", nom: "le volet de gauche", x: 15, y: 6, devant: [16, 6], dit: "Ce levier ouvre un volet du phare. Réponds juste !", fait: "Clac ! Un volet du phare s'ouvre."}, {...LEVIER, id: "levier_d", nom: "le volet de droite", x: 28, y: 6, devant: [27, 6], dit: "Ce levier ouvre un volet du phare. Réponds juste !", fait: "Clac ! Un volet du phare s'ouvre."},
+        {id: "grille", nom: "la barrière", x: 21, y: 5, w: 2, h: 1, devant: [21, 6], ferme: true, doigt: .5, apres: ["levier_g", "levier_d"], dit: "", fait: "La barrière s'ouvre !"},
+        {...TRESOR, fait: "Le trésor est à toi, et le phare s'allume !"}, {id: "gong", nom: "la cloche du bateau", x: 26, y: 2, w: 2, h: 1, devant: [26, 3], gong: true, doigt: 1.4, dit: "Ding ding ! Tout le port l'entend."}]}}
 };
-// the building, in tiles of the grid; the floor of a row: its height in units (one unit = one tile)
-const GB = {x: 13, y: 0, w: 18, h: 32, H2: 2, H4: 4,
-  murs: [24, 5],                                                        // the inner walls (rows), each with its opening
-  marches: [{y0: 21, y1: 24, h0: 0, h1: 2}, {y0: 9, y1: 12, h0: 2, h1: 4}],   // two stairs, x from 20 to 24
-  pont: {x: 21, w: 2, y0: 15, y1: 19}};
-const PASSAGES_3D = [
-  {id: "porte", nom: "la grande porte", x: 21, y: 24, w: 2, h: 1, devant: [21, 25], besoin: 1, ferme: true, dit: "La porte est fermée. Réponds juste, et elle s'ouvre !", fait: "La porte s'ouvre !"},
-  {id: "coffre_g", nom: "le petit coffre", x: 15, y: 22, w: 1, h: 1, devant: [16, 22], besoin: 1, prix: 2, dit: "Un petit coffre ! Réponds juste pour l'ouvrir.", fait: "Le coffre s'ouvre !"},
-  {id: "coffre_d", nom: "le petit coffre", x: 28, y: 22, w: 1, h: 1, devant: [27, 22], besoin: 1, prix: 2, dit: "Encore un coffre ! Réponds juste pour l'ouvrir.", fait: "Le coffre s'ouvre !"},
-  {id: "pont", nom: "le pont", x: 21, y: 15, w: 2, h: 4, devant: [21, 19], besoin: 2, ferme: true, dit: "Le pont n'a plus de planches. Chaque bonne réponse en pose !", encore: "Des planches sont posées ! Encore une réponse.", fait: "Le pont est entier, tu peux passer !"},
-  {id: "escalier", nom: "l'escalier", x: 20, y: 9, w: 4, h: 3, devant: [21, 12], besoin: 2, ferme: true, dit: "Les marches sont rentrées dans le sol. Chaque bonne réponse les fait monter !", encore: "Les marches montent ! Encore une réponse.", fait: "L'escalier est monté !"},
-  {id: "levier_g", nom: "le levier de gauche", x: 15, y: 9, w: 1, h: 1, devant: [16, 9], besoin: 1, dit: "Un levier ! Réponds juste pour l'abaisser.", fait: "Clac ! Le levier est baissé."},
-  {id: "levier_d", nom: "le levier de droite", x: 28, y: 9, w: 1, h: 1, devant: [27, 9], besoin: 1, dit: "Un levier ! Réponds juste pour l'abaisser.", fait: "Clac ! Le levier est baissé."},
-  {id: "grille", nom: "la grille", x: 21, y: 5, w: 2, h: 1, devant: [21, 6], ferme: true, apres: ["levier_g", "levier_d"], dit: "Deux leviers tiennent la grille, un de chaque côté de la salle."},
-  {id: "tresor", nom: "le grand coffre", x: 21, y: 2, w: 2, h: 1, devant: [21, 3], besoin: 1, prix: 5, dit: "Le grand coffre du trésor ! Une dernière question.", fait: "Le trésor est à toi !"},
-  {id: "gong", nom: "le gong", x: 26, y: 2, w: 2, h: 1, devant: [26, 3], gong: true}
-];
 const CEINTURES = [["blanche", "#F7F3EA"], ["jaune", "#F7CE46"], ["orange", "#F08A3C"], ["verte", "#4CB46A"], ["bleue", "#3F7FE0"], ["marron", "#7A4A2C"], ["noire", "#2B2733"]];
+const regionCourante = () => maisonDuLieu(lieuDe(P()));
+const passagesDe = region => GRANDS[region].plan.passages;
 
 // a house has its great building only where it is seen in volume
 const grandOuvert = region => !!GRANDS[region] && typeof VUE === "object" && VUE.mode === "3d" && VUE.possible && !VUE.panne;
@@ -42,44 +69,41 @@ function grandDe(region){
 function reparerGrands(lu){
   const objet = v => !!v && typeof v === "object" && !Array.isArray(v), r = {}; if (!objet(lu)) return r;
   for (const [k, g] of Object.entries(lu)) if (GRANDS[k] && objet(g)) {
-    const p = {}; if (objet(g.p)) for (const [i, n] of Object.entries(g.p)) if (PASSAGES_3D.some(q => q.id === i) && Number(n) > 0) p[i] = Math.min(9, Math.floor(Number(n)));
+    const p = {}; if (objet(g.p)) for (const [i, n] of Object.entries(g.p)) if (passagesDe(k).some(q => q.id === i) && Number(n) > 0) p[i] = Math.min(9, Math.floor(Number(n)));
     r[k] = {tour: Math.max(0, Math.min(99, Math.floor(Number(g.tour) || 0))), p};
   }
   return r;
 }
 // a longer way each time the gong is struck: one more answer for the bridge and the stairs, up to four
 const besoinPassage = (q, region) => (q.besoin || 0) + (q.besoin > 1 ? Math.min(2, grandDe(region).tour) : 0);
-const partPassage = (q, region) => q.apres ? q.apres.filter(i => passageOuvert(passage(i), region)).length / q.apres.length : q.gong ? 1 : Math.min(1, (grandDe(region).p[q.id] || 0) / besoinPassage(q, region));
+const partPassage = (q, region) => q.apres ? q.apres.filter(i => passageOuvert(passage(i, region), region)).length / q.apres.length : q.gong ? 1 : Math.min(1, (grandDe(region).p[q.id] || 0) / besoinPassage(q, region));
 const passageOuvert = (q, region) => partPassage(q, region) >= 1;
-const passage = id => PASSAGES_3D.find(q => q.id === id);
-const ceintures = region => { const g = grandDe(region); return g.tour + (passageOuvert(passage("tresor"), region) ? 1 : 0); };
+const passage = (id, region = regionCourante()) => passagesDe(region).find(q => q.id === id);
+const ceintures = region => { const g = grandDe(region); return g.tour + (passageOuvert(passage("tresor", region), region) ? 1 : 0); };
 
-// the height of the ground at a point of the map, in tiles; between two steps, the slope of the stairs
+// the height of the ground at a point of the map of the house one is in, in tiles; between two steps, the slope of the stairs
 function hauteurCase(x, y){
-  if (x >= 20 && x < 24) for (const m of GB.marches) if (y >= m.y0 && y < m.y1) return m.h0 + (m.h1 - m.h0) * Math.min(1, (m.y1 - y) / (m.y1 - m.y0) + .04);
-  return y >= 24 ? 0 : y >= 12 ? GB.H2 : GB.H4;
+  const g = GRANDS[regionCourante()]; if (!g) return 0;
+  const m = g.plan.pentes.find(q => x >= q.x0 && x < q.x1 && y >= q.y0 && y < q.y1); if (m) return m.h0 + (m.h1 - m.h0) * Math.min(1, (m.y1 - y) / (m.y1 - m.y0) + .04);
+  const s = g.plan.sols.find(q => x >= q[0] - 1 && x < q[1] + 1 && y >= q[2] && y < q[3]); return s ? s[4] : 0;
 }
 
 function construireGrandeCarte(region){
   const M = MAISONS[region], grille = v => Array.from({length: HAUT}, () => Array(LARG).fill(v));
   const sol = grille("dehors"), bloque = grille(true), herbe = grille(null), maison = grille(null), portes = [];
   const libre = (x0, x1, y0, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { sol[y][x] = "plancher"; bloque[y][x] = false; } };
-  libre(14, 29, 25, 30); libre(21, 22, 31, 31);                          // the hall, the doormat
-  libre(20, 23, 21, 23); libre(14, 18, 21, 23); libre(25, 29, 21, 23);   // the first stairs, a balcony on each side
-  libre(14, 29, 19, 20); libre(14, 29, 12, 14);                          // the two banks of the pool
-  libre(14, 18, 9, 10); libre(25, 29, 9, 10); libre(14, 29, 6, 8);       // the high room
-  libre(14, 29, 1, 4);                                                   // the treasure
-  [[14, 20], [29, 20], [14, 12], [29, 12], [18, 12], [25, 12], [14, 6], [29, 6], [18, 6], [25, 6], [14, 1], [29, 1], [14, 30], [29, 30], [29, 25]].forEach(([x, y]) => { bloque[y][x] = true; });   // what stands on the floor (js/jeu3d/batiment3d.js)
+  const N = GRANDS[region].plan, h = M.habitant; [...N.libres, [21, 22, 31, 31]].forEach(z => libre(...z)); N.pris.forEach(([x, y]) => { bloque[y][x] = true; });
+  const pnj = h && N.habitant ? [{x: N.habitant[0], y: N.habitant[1], cle: h.cle, nom: h.nom, dir: 0, dit: h.dit}] : []; pnj.forEach(n => { bloque[n.y][n.x] = true; });
   [21, 22].forEach(x => portes.push({x, y: 31, region: "sortie"}));
   const porteChef = {x: 26, y: 23, w: 2, h: 2}; [26, 27].forEach(x => { maison[24][x] = "chef"; portes.push({x, y: 25, region: "chef"}); });
-  const choses = M.choses.map((c, i) => { const [x, y] = [[15, 25], [18, 25], [15, 28], [27, 28]][i]; bloque[y][x] = bloque[y][x + 1] = true; return {...c, region, x, y, w: 2, h: 1, devant: {x, y: y + 1}}; });
-  const carte = {sol, bloque, herbe, maison, portes, pnj: [], etiquettes: [], elements: [], depart: {x: 21, y: 30}, interieur: region, salle: {x: GB.x, y: GB.y, w: GB.w, h: GB.h, mur: 0}, choses, porteChef, grand: true};
+  const choses = M.choses.map((c, i) => { const [x, y] = N.choses[i]; bloque[y][x] = bloque[y][x + 1] = true; return {...c, region, x, y, w: 2, h: 1, devant: {x, y: y + 1}}; });
+  const carte = {sol, bloque, herbe, maison, portes, pnj, etiquettes: [], elements: [], depart: {x: 21, y: 30}, interieur: region, salle: {x: 13, y: 0, w: 18, h: 32, mur: 0}, choses, porteChef, grand: true};
   poserPassages(carte);
   return carte;
 }
 // the tiles of each passage, as the game stands
 function poserPassages(carte){
-  PASSAGES_3D.forEach(q => { const o = q.ferme && passageOuvert(q, carte.interieur); for (let y = q.y; y < q.y + q.h; y++) for (let x = q.x; x < q.x + q.w; x++) { carte.bloque[y][x] = !o; if (q.ferme) carte.sol[y][x] = "plancher"; } });
+  passagesDe(carte.interieur).forEach(q => { const o = q.ferme && passageOuvert(q, carte.interieur); for (let y = q.y; y < q.y + q.h; y++) for (let x = q.x; x < q.x + q.w; x++) { carte.bloque[y][x] = !o; if (q.ferme) carte.sol[y][x] = "plancher"; } });
 }
 
 /* ---------- a passage touched: the question over the room, then the passage opens before the child ---------- */
@@ -88,12 +112,12 @@ const PASSAGE = {q: null, region: null, occupe: false};
 function direSalle(texte){ ecrireIcones($("bullePassage"), affiche(texte)); return dire(texte); }
 function annoncerPassage(texte){ return bulleVillage("sage", "", texte); }
 // the passage waited for next, for the star that floats over it and for the guide
-function passageSuivant(region){ return ["porte", "pont", "escalier", "levier_g", "levier_d", "tresor"].map(passage).find(q => !passageOuvert(q, region)) || null; }
+function passageSuivant(region){ return passagesDe(region).find(q => !q.bonus && !q.gong && !q.apres && !passageOuvert(q, region)) || null; }
 
 function toucherPassage(q, region){
   if (q.gong) return toucherGong(region);
-  if (passageOuvert(q, region)) return q.id === "tresor" ? annoncerPassage("Le grand coffre est vide : le trésor est déjà à toi. Le gong commence un nouveau tour !") : null;
-  if (q.apres) return annoncerPassage(q.dit);
+  if (passageOuvert(q, region)) return q.id === "tresor" ? annoncerPassage("Le grand coffre est vide : le trésor est déjà à toi. Tu peux commencer un nouveau tour, juste à côté !") : null;
+  if (q.apres) return ouvrirPassage(q.apres.map(i => passage(i, region)).find(x => !passageOuvert(x, region)), region);      // the question at once, without going back
   return ouvrirPassage(q, region);
 }
 async function ouvrirPassage(q, region){
@@ -122,8 +146,9 @@ async function ouvrirPassage(q, region){
   }
   if (!passageOuvert(q, region)) return;
   if (m && m.maison && m.maison.maj) m.maison.maj();
-  if (q.id === "tresor") { const n = ceintures(region), k = CEINTURES[Math.min(n, 7) - 1][0]; return annoncerPassage(`${q.fait} Cinq étincelles, et la ceinture ${k} accrochée au mur !`); }
-  return annoncerPassage(q.fait + (q.id.startsWith("levier") && passageOuvert(passage("grille"), region) ? " La grille se lève !" : ""));
+  if (q.id === "tresor") { const n = ceintures(region), k = CEINTURES[Math.min(n, 7) - 1][0]; return annoncerPassage(`${q.fait} Cinq étincelles, et ${GRANDS[region].prix.est(k)} !`); }
+  const suite = passagesDe(region).find(g => g.apres && g.fait && g.apres.includes(q.id) && passageOuvert(g, region));      // what this one has just let open
+  return annoncerPassage(q.fait + (suite ? " " + suite.fait : ""));
 }
 const apresPassage = t => new Promise(ok => apresRedit(() => Promise.resolve(direSalle(t)).then(ok, ok)));
 function fermerPassage(){ PASSAGE.quitte = true; taire(); if (PASSAGE.sortir) PASSAGE.sortir(); else montrer("monde"); }
@@ -132,9 +157,9 @@ if ($("btnFermerPassage")) $("btnFermerPassage").onclick = () => { sfx.tap(); fe
 // the gong: only once the treasure is won, and only if the child wants it
 function toucherGong(region){
   if (typeof jouerSon === "function") jouerSon("scintille");
-  if (!passageOuvert(passage("tresor"), region)) return annoncerPassage("Dong ! Le gong attend que tu ouvres le grand coffre.");
+  if (!passageOuvert(passage("tresor", region), region)) return annoncerPassage(passage("gong", region).dit);
   const nom = regionDe(region).nom;
-  return dialogue(nom, "sage", ["Tu as tout ouvert ! Veux-tu un nouveau tour, un peu plus long, pour une autre ceinture ?"], [
-    {texte: "🥋 Nouveau tour", dit: "Touche Nouveau tour pour recommencer,", action: () => { const g = grandDe(region); g.tour++; g.p = {}; sauver(); const p = P(); if (p.positions) delete p.positions[lieuMaison(region)]; franchirPorte(lieuMaison(region)); }},
+  return dialogue(nom, "sage", [`Tu as tout ouvert ! Veux-tu un nouveau tour, un peu plus long, pour ${GRANDS[region].prix.un} ?`], [
+    {texte: "⭐ Nouveau tour", dit: "Touche Nouveau tour pour recommencer,", action: () => { const g = grandDe(region); g.tour++; g.p = {}; sauver(); const p = P(); if (p.positions) delete p.positions[lieuMaison(region)]; franchirPorte(lieuMaison(region)); }},
     {texte: "↩️ Pas maintenant", dit: "ou Pas maintenant pour te promener.", action: () => {}}], {quitter: true});
 }

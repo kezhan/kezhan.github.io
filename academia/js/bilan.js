@@ -64,10 +64,9 @@ function carteBilan(b, c, region, gain, xpAvant, fin){
     if (b.defis) ligne(`👑 ${b.defis} défi${s(b.defis)} du chef réussi${s(b.defis)} !`);
     if (issue === "fatigue") ligne(b.xp > 0 ? "Ce n'est pas grave : il se repose et revient plus fort. Tu as gagné de l'expérience !" : "Ce n'est pas grave : ton compagnon se repose. Réessaie, tu vas y arriver !");
     if (issue === "fuite") ligne(b.boss ? `${majuscule(region.chef)} t'attend encore dans sa maison. Réessaie, tu vas y arriver !` : "Elle se cache dans les herbes. Retrouve-la : tu vas y arriver !");
-    if (b.gagne && !b.boss) {   // how far the door is
+    if (b.gagne && !b.boss) {   // the stars over the house's door
       const n = Math.min(regionEtat(b.region).etape, ETAPES);
-      ligne(n >= ETAPES ? `🔓 ${region.nom} : la porte est ouverte ! ${region.boss} t'attend.`
-        : `${region.icone} ${region.nom} : ${n} Ombre${s(n)} sur ${ETAPES} avant la porte`);
+      ligne(n >= ETAPES ? `⭐ ${region.nom} : toutes les étoiles de la porte brillent !` : `${region.icone} ${region.nom} : ${n} étoile${s(n)} sur ${ETAPES} au-dessus de la porte`);
     }
     if (fin.cadeau) ligne("🎁 Le village te remercie : une Potion de clarté et un Indice du sage !");
     if (fin.joker) ligne({potion: "🧪 Tu trouves une Potion de clarté !", indice: "🦉 Tu trouves un Indice du sage !", sablier: "⏳ Tu trouves un Sablier pour le combo !"}[fin.joker]);

@@ -147,6 +147,31 @@ export async function creerCreature(cle){
   if (faces.size) corps.traverse(m => { if (m.isSkinnedMesh && m.name !== "poil") m.onBeforeRender = (r, sc, cam) => { cam.getWorldQuaternion(qc); vue = true; }; });      // les chiffres se tournent vers la caméra
   const plis = Object.assign({av: [-1.3, -.12], ar: [-1.05, 1.35], pied: 1}, infos.couchee);      // les pattes de la créature couchée
   const centre = infos.orbite, k0 = orbites.map(b => { const p = ou(b.name); return {r: Math.hypot(p[0] - centre[0], p[2] - centre[2]), a: Math.atan2(p[0] - centre[0], p[2] - centre[2]), y: p[1]}; });
+  /* la marche : chaque pas est compté sur le chemin parcouru, et le pied posé reste où il est posé (le genou plie tout seul pour
+     le suivre). Lentement, au pas ; plus vite, au trot ; les petites pattes pressées galopent, tout le monde en l'air entre deux appuis. */
+  const patte = n => { if (!O[n + "3"]) return null; const h = ou(n), g = ou(n + "2"), p = ou(n + "3"); if (p[1] > .3 * infos.taille || h[1] <= p[1]) return null;
+    const c1 = [g[1] - h[1], g[2] - h[2]], c2 = [p[1] - g[1], p[2] - g[2]]; return {n, h, p, a: Math.hypot(...c1), b: Math.hypot(...c2), f1: Math.atan2(c1[1], c1[0]), f2: Math.atan2(c2[1], c2[0])}; };
+  const pattes = ["avG", "avD", "arG", "arD"].map(patte).filter(Boolean), pivot = ou("torse"), echelle = hauteur / infos.taille, FLECHI = .2, TROT = {avG: 0, arD: .04, avD: .5, arG: .54}, GALOP = {arG: 0, arD: .1, avG: .5, avD: .6};
+  const quadrupede = pattes.length === 4, enjambee = pattes.length ? Math.min(...pattes.map(q => { const r = q.a + q.b, h = Math.min(q.h[1] - q.p[1], r) - FLECHI * r; return 1.8 * Math.sqrt(Math.max(.01, r * r - h * h)); })) : 0;
+  let phase = Math.random(), allure = 0, vit = 0, appui = .5, longueur = enjambee, pris = 0;      // allure : 0 au trot, 1 au galop ; pris : 0 au repos, 1 en marche
+  function avancer(d, dt){      // d : le chemin fait depuis la dernière image, dans l'unité du monde
+    d /= echelle; vit += ((dt > 0 ? d / dt : 0) - vit) * (1 - Math.exp(-dt * (d ? 14 : 3))); if (!enjambee) { phase += d; return; }
+    const cadence = Math.max(1.5, Math.min(4.8, vit / (enjambee / .5))), foulee = Math.max(enjambee / .62, vit / cadence); appui = Math.max(.16, enjambee / foulee); longueur = enjambee; phase += d / foulee;
+    allure += ((quadrupede && appui < .33 ? 1 : 0) - allure) * (1 - Math.exp(-dt * 10));
+  }
+  const modulo = x => x - Math.floor(x), vers = (a, b, k) => a + (b - a) * k;
+  function poserPattes(yCorps, tang){      // les trois angles de chaque patte, pour que son pied soit où il doit être
+    const ct = Math.cos(tang), st = Math.sin(tang);
+    for (const q of pattes) {
+      const i = quadrupede ? vers(TROT[q.n], GALOP[q.n], allure) : q.n[2] === "G" ? 0 : .5, f = modulo(phase + 1 - i); let zf, yf = 0, r = q.a + q.b;
+      if (f < appui) zf = longueur * (.5 - f / appui); else { const v = (f - appui) / (1 - appui), e = v * v * (3 - 2 * v); zf = longueur * (e - .5); yf = Math.sin(v * Math.PI) * r * .42; }
+      const hy = q.h[1] - pivot[1], hz = q.h[2] - pivot[2], H = [pivot[1] + hy * ct - hz * st + yCorps, pivot[2] + hy * st + hz * ct], ty = q.p[1] + yf - H[0], tz = q.p[2] + zf - H[1];
+      const l = Math.max(Math.abs(q.a - q.b) + .005, Math.min(r * .998, Math.hypot(ty, tz))), dir = Math.atan2(tz, ty), F = dir < 0 ? dir + 2 * Math.PI : dir;
+      const A1 = Math.acos(Math.max(-1, Math.min(1, (q.a * q.a + l * l - q.b * q.b) / (2 * q.a * l)))), A2 = Math.acos(Math.max(-1, Math.min(1, (q.b * q.b + l * l - q.a * q.a) / (2 * q.b * l)))), plein = x => x < 0 ? x + 2 * Math.PI : x;
+      const cuisse = F - A1 - plein(q.f1) - tang, jambe = F + A2 - plein(q.f2) - tang;      // le genou va vers l'avant
+      O[q.n].rotation.x = vers(O[q.n].rotation.x, cuisse, pris); O[q.n + "2"].rotation.x = vers(O[q.n + "2"].rotation.x, jambe - cuisse, pris); O[q.n + "3"].rotation.x = vers(O[q.n + "3"].rotation.x, -jambe - tang + (f < appui ? 0 : .5 * Math.sin((f - appui) / (1 - appui) * Math.PI)), pris);
+    }
+  }
   let t = Math.random() * 9, tg = 0, geste = "repos", clin = 1 + Math.random() * 3, calme = calme3D(), tic = 2, cote = 1, vy = 0, y0 = 0, mou = 0, mouV = 0, regardT = 0, fermeture = 0, fond = "repos";
   // la vie au repos : de temps en temps, un petit geste à soi. Durée en secondes, et qui le fait
   const VIE = {renifle: 1.5, ebroue: 1.1, etire: 2.4, gratte: 1.7, baille: 2, patte: 1.6, tourne: 2.2, ailes: 1.3, queue: 1.8}, quatre = O.arG && O.avG && !bras.length;
@@ -162,7 +187,7 @@ export async function creerCreature(cle){
     if (g === geste && !DUREE[g]) return;
     fond = g === "console" || g === "joie" && geste === "console" ? "console" : "repos"; geste = g; tg = 0; calme = calme3D();
   }
-  function temps(dt){
+  function temps(dt, chemin){      // chemin : la distance faite depuis la dernière image (sans elle, on marche sur place)
     dt = Math.min(dt, .05); t += dt; tg += dt; clin -= dt; tic -= dt; regardT -= dt; horloge.value = performance.now() / 1000;
     if (DUREE[geste] && tg >= (geste === "attaque" ? coup.duree : DUREE[geste])){ geste = fond; tg = 0; }      // la joie d'une créature consolée la laisse consolée
     if (clin < -.17) clin = Math.random() < .18 ? .12 : 1.8 + Math.random() * 3.6;
@@ -189,10 +214,10 @@ export async function creerCreature(cle){
       else if (acte === "queue"){ ampQ = .22 + .5 * e; w = 3 + 9 * e; B.q = .1 + .45 * e; B.torse = s(ta * 9) * .03 * e; B.tz = s(ta * 4.5) * .08 * e; bas = e * .4; bouche = bouches.sourire ? "sourire" : "fermee"; }
     }
     if (geste === "marche"){
-      // au pas trotté : les pattes avancent en diagonale, le genou plie quand le pied revient vers l'avant
-      w = 11; const f = tg * w, pas = (n, d, a, p) => { P[n] = [s(f + d) * a, Math.max(0, -c(f + d)) * p]; };
-      pas("avG", 0, .5, .95); pas("arD", .35, .46, .75); pas("avD", PI, .5, .95); pas("arG", PI + .35, .46, .75);
-      y = Math.abs(s(f + .5)) * .035 * k; B.roulis = s(f) * .035 * k; B.torse = s(f * 2) * .03 * k; B.tx = -s(f * 2 + .8) * .05 * k; B.ty = 0; B.tz = -s(f) * .04 * k; B.q = .3; ampQ = .3 * k; B.or = -.12;
+      // le corps suit les appuis : il descend sur le pied posé et remonte entre deux ; au galop, le dos bascule d'avant en arrière
+      avancer(chemin === undefined ? dt * 1.6 : chemin, dt); w = 9; const f = (phase - appui / 2 - .05 * allure) * PI * 2, elan = Math.min(1, vit / 2.5), jambe = pattes.length ? Math.min(...pattes.map(q => q.a + q.b)) : .2;
+      y = -FLECHI * jambe * .8 + (.5 - .5 * c(f * 2)) * jambe * (.12 + .3 * allure) * (calme ? .5 : 1) * elan; B.tangage = (.03 - c(f) * .13 * allure) * k * elan; B.roulis = s(f) * .025 * (1 - allure) * k; B.torse = 0; B.cx = 0; B.tx = (c(f) * .1 * allure - s(f * 2 + .8) * .035) * k; B.ty = 0; B.tz = 0; B.q = .3 + .2 * allure; ampQ = .22 * k; B.or = -.12 - .25 * allure;
+      if (!pattes.length) y = .02 + .02 * s(t * 5);
     } else if (geste === "joie"){
       const v = tg / DUREE.joie, h = v < .18 || v > .8 ? 0 : s((v - .18) / .62 * PI);
       y = h * .34 * k; ec = v < .18 ? 1 - s(v / .18 * PI) * .12 * k : v > .8 ? 1 - s((v - .8) / .2 * PI) * .1 * k : 1 + .05 * h * k; ry = calme ? 0 : s(v * PI * 2) * .3;
@@ -224,7 +249,8 @@ export async function creerCreature(cle){
       // couchée, le menton bas, les yeux clos
       ec = 1 + s(t * 1.5) * .02; B.couche = 1; P.avG = P.avD = plis.av; P.arG = P.arD = plis.ar; B.cx = .3; B.tx = .02 + s(t * 1.5) * .02; B.ty = .12; B.tz = .07; haut = 1; B.q = -.3; ampQ = .04 * k; w = 1.4; B.or = -.22; bouche = s(t * 1.5) > .3 ? "ronde" : "fermee";
     }
-    const vif = DUREE[geste] ? 24 : 12, g = 1 - Math.exp(-dt * vif);
+    pris += ((geste === "marche" ? 1 : 0) - pris) * (1 - Math.exp(-dt * 16)); if (pris < .01) pris = 0; if (geste === "marche") y *= pris;
+    const vif = DUREE[geste] ? 24 : geste === "marche" ? 30 : 12, g = 1 - Math.exp(-dt * vif);
     for (const n in P){ va(n + "a", P[n][0]); va(n + "b", P[n][1]); }
     for (const n in B) A[n] += (B[n] - A[n]) * g;
     // un ressort : oreilles, mèches et queue suivent le mouvement avec retard
@@ -236,6 +262,7 @@ export async function creerCreature(cle){
     O.tete.rotation.set(A.tx - A.cx * .6, A.ty * .65, A.tz);
     // les pieds restent à plat : la dernière articulation défait ce que les autres ont fait
     for (const n in P) if (O[n]){ const a = A[n + "a"], b = A[n + "b"], f = -A.tangage * (n[1] === "v" ? 0 : 1); const m = n[1] === "v" ? retenue + (1 - retenue) * A.h : 1; O[n].rotation.set(a * m + f, 0, bras.length && n[1] === "v" ? 0 : -A.bal); if (O[n + "2"]) O[n + "2"].rotation.set(b * m, 0, 0); if (O[n + "3"]) O[n + "3"].rotation.x = -(a + b) * m * (A.couche > .5 ? plis.pied : .75); }
+    if (pris) poserPattes(y, A.tangage + A.torse);
     for (const v of bras) v.b.quaternion.multiply(qt.slerpQuaternions(unite, v.q, A.h));
     for (const v of sourcils){ v.b.position.set(v.p.x + v.d[0] * A.h, v.p.y + v.d[1] * A.h, v.p.z + v.d[2] * A.h); v.b.rotation.z = v.r * A.h; }
     larmes.forEach(({b, f}, i) => { const v = 1 + s(t * 2.2 + i * 1.7) * .05 * (1 - A.h) * (f[0] ? 0 : 1); b.scale.set(...f.map(e => e || A.h < .985 ? v + (e - v) * A.h : 0)); });

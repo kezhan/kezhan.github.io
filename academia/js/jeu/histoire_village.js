@@ -325,10 +325,8 @@ class HistoireVillage {
       : "Grâce à toi, l'Arbre-Monde est réveillé et Académia fait la fête. Merci, Gardien !");
     let ligneMaison = -1;
     if (r) {
-      const reste = ETAPES - Math.min(regionEtat(r.id).etape, ETAPES);
       ligneMaison = l.length;
-      l.push(reste <= 0 ? `${majuscule(porteDe(r))} est ouverte : ${r.chef} t'attend ! Regarde, c'est là-bas.`
-        : `La prochaine maison, c'est ${LE_REGION[r.id] || ""}${r.nom} : console encore ${reste} Ombre${reste > 1 ? "s" : ""} près d'elle, et sa porte s'ouvrira. Regarde, c'est là-bas !`);
+      l.push(`${majuscule(porteDe(r))} est ouverte : ${r.chef} t'attend ! Regarde, c'est là-bas.`);
     }
     const restent = missionsDuJour().filter(m => !m.fait).length;
     l.push(restent ? `Et sur mon panneau, ${restent > 1 ? `tes ${restent} missions` : "ta mission"} du jour !` : "Tes missions du jour sont toutes réussies. Bravo !");

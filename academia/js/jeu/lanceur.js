@@ -102,14 +102,11 @@ function entrerMaison(regionId){
 // out by the doormat: back in the village, in front of the house
 function sortirMaison(){ franchirPorte("village"); }
 
-// the door at the back of a house's room: the chief's. He waits once four Ombres of the tall grass nearby are beaten;
-// until then the door says how many are left. The buttons are said aloud; up to 5 years old, one big button with the
+// the door at the back of a house's room: the chief's, open from the first visit (nothing has to be done before). The buttons are said aloud; up to 5 years old, one big button with the
 // swords, named by the voice; walking away (a touch on the room) is « not now »
 function porteDuChef(regionId){
-  const r = regionDe(regionId), st = regionEtat(regionId), reste = ETAPES - st.etape;
-  const nom = `${r.icone} ${r.nom}`;   // the house's drawn symbol before its name (js/icones.js), a padlock in the line
-  if (reste > 0) return dialogue(nom, CLES_OMBRES["Néantik"], [`🔒 La salle du ${r.boss} est fermée : une Ombre garde sa porte.`,
-    `Touche encore ${reste} Ombre${reste > 1 ? "s" : ""} dans les hautes herbes ${r.herbes}, et la porte s'ouvrira !`]);
+  const r = regionDe(regionId);
+  const nom = `${r.icone} ${r.nom}`;   // the house's drawn symbol before its name (js/icones.js)
   if (typeof jouerSon === "function") jouerSon("porte");
   const entrer = () => entrerChezLeChef(regionId), boss = CLES_BOSS[regionId];
   // a language house: the chief welcomes the child in its language first, written and said by its own recording

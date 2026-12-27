@@ -1,21 +1,17 @@
 /* Académia : les portes des maisons, dans le village (js/jeu/monde.js), dessinées dans la planche des entrées
    (outils/village/scripts/portes.py et fenetres.py, posées au pied de la maison).
-   Fermée : une brume violette remplit l'entrée et déborde sur la marche, deux yeux d'Ombre y clignent et regardent le
-   héros, et au-dessus quatre petites étoiles s'allument une à une, une par Ombre battue dans les hautes herbes de la
-   maison (le panneau planté devant la maison les compte aussi, js/jeu/decor_village_hd_jeu.js).
-   Ouverte : la porte s'est ouverte, sa lumière dorée bat doucement, une flèche rebondit au-dessus, des étincelles
+   Toutes sont ouvertes dès la première visite : rien n'est à faire avant d'entrer (Kezhan, 27/12/2026). Au-dessus, quatre
+   petites étoiles s'allument une à une, une par Ombre consolée dans les hautes herbes de la maison : un souvenir, pas une clé.
+   La lumière dorée bat doucement, une flèche rebondit au-dessus, des étincelles
    montent ; la fenêtre de la maison s'allume et, de temps en temps, l'ombre du chef y passe (au Jardin et à
    l'Observatoire, dans l'entrée même). Une maison de langue a sa petite enseigne : « Welcome! », « Willkommen! »,
    « Wëllkomm », que son chef dit quand la porte s'ouvre (js/mots_du_jeu.js).
-   Quand la quatrième Ombre tombe, la caméra glisse jusqu'à la maison, la quatrième étoile s'allume, la brume s'envole,
-   la porte s'ouvre devant l'enfant et la voix le dit (elle le redit 10 s plus tard sans toucher, js/jeu/guide_village.js),
-   puis la caméra revient au héros. Sans ces dessins (une table plus ancienne), la brume et la lumière sont des formes
-   simples. Quand l'enfant demande le calme, rien ne bouge ni ne passe. */
+   Sans ces dessins (une table plus ancienne), la lumière est une forme simple. Quand l'enfant demande le calme, rien ne
+   bouge ni ne passe. */
 const PORTES_DESSIN = {   // the door in each house's drawing (without the drawn pieces): its centre's height, its size, and how
   // high above it the stars stand (over the Duché's coat of arms), in world units from the house's foot
   dojo: {y: -15, w: 16, h: 18, e: 3.2}, albion: {y: -13, w: 13, h: 21, e: 3.2}, germania: {y: -13, w: 14, h: 21, e: 3.2},
   duche: {y: -12.5, w: 12.5, h: 20, e: 8.5}, jardin: {y: -15, w: 18, h: 22, e: 3.2}, observatoire: {y: -13, w: 12, h: 21, e: 3.2}};
-const PORTE_PAN_MS = 700, PORTE_REGARD_MS = 2000;
 const OMBRE_CHEF_PAS_MS = 320, OMBRE_CHEF_ATTENTE = [4500, 9000];   // the chef's shadow: a step every 320 ms, then a rest
 
 class PortesVillage {
@@ -34,12 +30,11 @@ class PortesVillage {
   }
   // the open doors, for the guide: centre of the door and the tile in front of it
   ouvertes(){ return Object.values(this.portes).filter(p => p.ouverte); }
-  // every door as the game stands; `sauf` keeps its mist (its door is about to open before the child's eyes)
-  maj(sauf){
+  // every door is open from the start; a star lights up over it for each Ombre consoled near the house
+  maj(){
     Object.values(this.portes).forEach(p => {
-      const n = Math.min(regionEtat(p.region).etape, ETAPES), ouverte = n >= ETAPES && p.region !== sauf;
-      if (ouverte !== p.ouverte) this.dessiner(p, ouverte);
-      this.allumer(p, ouverte ? ETAPES : Math.min(n, ETAPES - (p.region === sauf ? 1 : 0)));
+      if (!p.ouverte) this.dessiner(p, true);
+      this.allumer(p, Math.min(regionEtat(p.region).etape, ETAPES));
     });
   }
   vider(p){
@@ -153,48 +148,6 @@ class PortesVillage {
         e.setScale(0); this.s.tweens.add({targets: e, scale: e.base, duration: 420, delay: (i - avant) * 150, ease: "Back.easeOut"});
         effetHD(this.s, "toucher", e.x, e.y, 6, e.depth + .1);
       }
-    });
-  }
-  // the fourth Ombre just fell: the camera goes to the house, the mist flies away, the door opens, the voice says it,
-  // the camera comes back
-  ouvrir(region){
-    const p = this.portes[region], s = this.s, r = regionDe(region);
-    if (!p) return;
-    const ouvrirLa = () => {
-      this.allumer(p, ETAPES);
-      s.time.delayedCall(calme() ? 0 : 450, () => {
-        const partent = [p.brume, p.yeux].filter(o => o && o.active);   // the mist and the eyes rise and fade
-        p.objets = p.objets.filter(o => !partent.includes(o));
-        partent.forEach(o => {
-          s.tweens.killTweensOf(o);
-          if (calme()) return o.destroy();
-          s.tweens.add({targets: o, alpha: 0, y: o.y - 10, duration: 650, ease: "Sine.easeIn", onComplete: () => o.destroy()});
-        });
-        effetHD(s, "fumee", p.x, p.y, p.h, p.prof + .4);
-        this.dessiner(p, true); this.allumer(p, ETAPES);
-        if (!calme()) {
-          p.objets.filter(o => o.frame && o.frame.name === `porte_${region}_ouverte`).forEach(o => {
-            o.setAlpha(0); s.tweens.add({targets: o, alpha: 1, duration: 500, ease: "Sine.easeOut"});
-          });
-          effetHD(s, "evolution", p.x, p.y, p.h, p.prof + .5);
-        }
-        if (typeof jouerSon === "function") jouerSon("porte");
-        // a language house: its chief calls « Welcome! » (its recording) before the French sentence, never in its place
-        const w = LANGUE_MAISON[region] && typeof motDuJeu === "function" ? motDuJeu("bienvenue", LANGUE_MAISON[region]) : null;
-        if (w) suiteDeVoix([() => direMot(w), () => dire(phrasePorte(r))]); else dire(phrasePorte(r));
-      });
-    };
-    if (calme()) { ouvrirLa(); s.guide.rappelPorte(region); return; }
-    const cam = s.cameras.main;
-    s.moment = true; s.chemin = [];
-    cam.stopFollow();
-    cam.pan(p.x, p.y, PORTE_PAN_MS, "Sine.easeInOut", true, (c, k) => {
-      if (k < 1) return;
-      ouvrirLa();
-      s.time.delayedCall(PORTE_REGARD_MS, () => cam.pan(s.heros.x, s.heros.y - 8, PORTE_PAN_MS, "Sine.easeInOut", true, (c2, k2) => {
-        if (k2 < 1) return;
-        s.moment = false; s.suivreHeros(); s.guide.rappelPorte(region);
-      }));
     });
   }
   // the eyes in a closed door follow the hero
