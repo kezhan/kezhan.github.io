@@ -1630,7 +1630,7 @@ Ticket S3, 27 décembre 2026. Aucune page n’a pu être ouverte : tout a été 
 | `cadre` | Hiroshige, Le Jardin de pruniers à Kameido, 1857 ; repris par Van Gogh en 1887, à Paris | confirmé. Le jeu imprime trois planches ; la vraie estampe en demande bien plus | [Van Gogh Museum](https://www.vangoghmuseum.nl/en/collection/s0115V1962) | extrait |
 | `touches` | Tube de peinture : J. G. Rand, 11 septembre 1841 ; Meules de Monet, 1890-1891 | confirmé | [Smithsonian](https://www.smithsonianmag.com/arts-culture/never-underestimate-the-power-of-a-paint-tube-36637764/) ; [Art Institute of Chicago](https://www.artic.edu/artworks/64818) | extrait |
 | `force` | Masque fang du Gabon, XIXe siècle ; justice ; des peintres de Paris en voient vers 1906 | un masque fang a appartenu à Derain vers 1905-1906. On ne dit pas que Picasso a vu ce masque-ci | [Met Museum](https://www.metmuseum.org/essays/african-influences-in-modern-art) ; Centre Pompidou | extrait |
-| `plusieurs` | Cézanne, La Corbeille de pommes, vers 1893 : les bords de la table ne se rejoignent pas ; Gris, 1915 | confirmé. « Étonner Paris avec une pomme » n’a pas été confirmé : la phrase n’est pas dans le jeu. Picasso (1973) et Braque (1963) sont encore protégés : aucune copie, et la fiche le dit | [Art Institute of Chicago](https://www.artic.edu/artworks/111436) ; [Smarthistory](https://smarthistory.org/paul-cezanne-the-basket-of-apples/) | extrait |
+| `plusieurs` | Cézanne, La Corbeille de pommes, vers 1893 : les bords de la table ne se rejoignent pas ; Gris, 1915, et son taureau caché | confirmé ; le taureau (l’œil, la tasse en museau, la bouteille en oreille) est décrit par le Met. « Étonner Paris avec une pomme » n’a pas été confirmé : la phrase n’est pas dans le jeu. Picasso (1973) et Braque (1963) sont encore protégés : aucune copie, et la fiche le dit | [Art Institute of Chicago](https://www.artic.edu/artworks/111436) ; [Smarthistory](https://smarthistory.org/paul-cezanne-the-basket-of-apples/) ; [Met Museum](https://www.metmuseum.org/perspectives/juan-gris-still-life-with-checked-tablecloth) | extrait |
 | `essentiel` | Mondrian : Arbre rouge 1908-1910, Arbre gris 1911, Pommier en fleur 1912 | confirmé ; Mondrian est mort en 1944 : domaine public en Europe | [Kunstmuseum Den Haag](https://www.kunstmuseum.nl/) | extrait |
 | `battement`, `rythme`, `melodie`, `accord`, `forme`, `style` | « Ah ! vous dirai-je, maman », imprimé à Paris en 1761 ; douze variations de Mozart, K. 265, vers 1781 | confirmé ; Mozart n’a pas écrit l’air, et le jeu dit « Mozart a pris ce même air ». Les accords et les six habits sont de nous | [Wikipédia](https://en.wikipedia.org/wiki/Ah!_vous_dirai-je,_maman) ; [Twelve Variations](https://en.wikipedia.org/wiki/Twelve_Variations_on_%22Ah_vous_dirai-je,_Maman%22) | extrait |
 
@@ -1651,6 +1651,14 @@ Les images : auteur et licence lus sur la page de chaque fichier de Wikimedia Co
 | `meules` | Claude Monet - Stacks of Wheat (End of Summer) - 1985.1103 - Art Institute of Chicago.jpg | Claude Monet | domaine public |
 | `seurat` | A Sunday on La Grande Jatte, Georges Seurat, 1884.jpg (musée) | Georges Seurat | domaine public |
 | `nuit` | Van Gogh - Starry Night - Google Art Project.jpg (musée) | Vincent van Gogh | domaine public |
+| `fang` | Fang mask Louvre MH65-104-1.jpg | Photo de Marie-Lan Nguyen | domaine public |
+| `pommes` | Paul Cézanne - The Basket of Apples - 1926.252 - Art Institute of Chicago.jpg | Paul Cézanne | domaine public |
+| `poissons` | Rock-painting-fishes.jpg | Photo de PanBK | CC BY-SA 3.0 |
+| `kakis` | 六柿图.jpg | Muqi | domaine public |
+| `gris` | Still Life with Checked Tablecloth MET DP332907 ms.jpg | Juan Gris | CC0 |
+| `arbregris` | Gray Tree 1911.jpg | Piet Mondrian | domaine public |
+| `pommier` | Blossoming apple tree, by Piet Mondriaan.jpg | Piet Mondrian | domaine public |
+| `mozart` | Mozart K 265.jpg | Wolfgang Amadeus Mozart | domaine public |
 
 ## La rivière des histoires (`jeu-riviere`), vérifié le 27 décembre 2026
 **Aucune page n’a été ouverte en entier** : l’accès aux sites était fermé, tout vient d’extraits de recherche. Toutes les pages « à la manière de » sont écrites pour ce jeu, et le jeu le dit. Les seules citations sont celles de ce tableau : courtes, du domaine public, recopiées d’un extrait qui les montrait. Quand le texte exact n’a été vu qu’en partie, on ne cite que cette partie. Les dates des mouvements sont des repères de manuel ; les sources se contredisent de dix ou vingt ans, et le jeu dit que les courants se mêlent ([Sherpas](https://sherpas.com/blog/nouveau-roman-mouvement-litteraire/)).
