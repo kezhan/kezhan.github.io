@@ -63,7 +63,7 @@
 
   /* ---------- une expérience ---------- */
   var x = null, e = null, k = 0, tour = 0, verrou = false, stable = 0, prise = null, fige = false, graine = 0, table = $('#scene');
-  function quitter() { tour++; tourZoom++; clearTimeout(stable); V.taire(); x = null; prise = null; $('#feuille').hidden = true; $('#feuille').innerHTML = ''; }
+  function quitter() { verrou = false; tour++; tourZoom++; clearTimeout(stable); V.taire(); x = null; prise = null; $('#feuille').hidden = true; $('#feuille').innerHTML = ''; }
   function apres(ms, f) { var ici = tour; setTimeout(function () { if (ici === tour) f(); }, VITE ? Math.min(ms, 20) : ms); }
   var Z = { dire: function (t) { dit(t, 'ecoute'); }, clic: function () { V.clic(); } };
   function etape() { return x && x.etapes[k]; }
