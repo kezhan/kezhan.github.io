@@ -1,13 +1,13 @@
 /* Tout ce que le cahier contient. Ajouter une classe : un fichier dans programmes/, et son nom ici. Ajouter un pays : un fichier dans pays/, et son nom ici. Rien d'autre à toucher.
- *   programmes/ : ce qui existe vraiment et se joue ; l'identifiant dit le pays et la classe (« fr-cp-maths » : pays/fr.js, classe « cp »).
+ *   programmes/ : ce qui existe vraiment et se joue ; l'identifiant dit le pays et la classe (« fr-cp-maths » : pays/fr.js, classe « cp »). La matière y est écrite aussi ; les maths restent en premier.
  *   pays/ : le nom, le drapeau, les classes et l'âge à la rentrée. Un pays sans programme n'est jamais proposé à l'enfant ; le parent le voit, marqué « pas encore ».
  *   exos : les exercices, chargés seulement là où l'on joue (<script src="liste.js" data-exos>). */
 (function () {
   'use strict';
   var L = {
     pays: ['fr', 'lu', 'gb', 'cn'],
-    programmes: ['fr-gs-maths', 'fr-cp-maths', 'fr-ce1-maths', 'fr-ce2-maths'],
-    exos: ['exos', 'exos-ce1', 'exos-ce2', 'exos-gs', 'gestes']
+    programmes: ['fr-gs-maths', 'fr-cp-maths', 'fr-ce1-maths', 'fr-ce2-maths', 'fr-cp-francais'],
+    exos: ['exos', 'exos-ce1', 'exos-ce2', 'exos-gs', 'gestes', 'images-fr', 'mots-fr', 'exos-fr', 'gestes-fr']
   };
   if (typeof module === 'object' && module.exports) { module.exports = L; return; }
   var moi = document.currentScript, ici = moi.getAttribute('src').replace(/[^\/]*$/, '');

@@ -5,10 +5,10 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..'), opt = n => (process.argv.find(a => a.startsWith('--' + n + '=')) || '').slice(n.length + 3);
 const D = opt('captures'), [PART, SUR] = (opt('part') || '1/1').split('/').map(Number), SEULES = opt('lignes') ? opt('lignes').split(',') : null, TAILLES = (opt('tailles') || '390x844,844x390,1024x768,360x640,667x375').split(',').map(t => t.split('x').map(Number));
-const CE = opt('classe') || 'fr-ce1-maths', NIVEAU = CE === 'fr-gs-maths' ? 'Grande section' : CE.slice(3, 6).toUpperCase(); // ce2.js et gs.js s'en servent aussi
+const CE = opt('classe') || 'fr-ce1-maths', NIVEAU = CE === 'fr-gs-maths' ? 'Grande section' : CE.split('-')[1].toUpperCase(), FR = /francais$/.test(CE); // ce2.js, gs.js et francais.js s'en servent aussi
 // --aussi=LxH,… : chaque question est aussi mesurée à ces tailles, dans la page de même sens (debout ou couchée)
 const AUSSI = (l, h) => opt('aussi').split(',').map(t => t.split('x').map(Number)).filter(t => t[0] > t[1] === l > h);
-const UNE = CE === 'fr-gs-maths' ? 'motifs' : 'relation';
+const UNE = CE === 'fr-gs-maths' ? 'motifs' : FR ? 'sujetF' : 'relation';
 let n = 0, ko = 0; const dits = {}, ok = (v, t) => { n++; if (!v) { ko++; const c = t.replace(/ \d /, ' '); if (!dits[c]) console.log('✗ ' + t); dits[c] = 1; } };
 const srv = http.createServer((q, r) => { let f = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (/\/$/.test(f)) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
 const chiffres = async (c, x) => { for (const d of String(x)) await c('[data-t="' + d + '"]'); };
@@ -33,6 +33,18 @@ const JUSTE = {
   compas: async (c, q) => { for (const f of [0, 1]) for (let i = 0; i < q.figures[f].length; i++) await c('.cible[data-k="' + f + '"]'); await c('.choix [data-k="' + q.bon + '"]'); }, tour: async (c, q) => { for (let i = 0; i < q.points.length; i++) await c('[data-k="+"]'); await chiffres(c, q.bon); await c('#ok'); },
   sauts: async (c, q) => { for (const v of q.sol) await c('[data-k="' + v + '"]'); await c('#ok'); }, partage: async (c, q) => { for (let i = 0; i < q.bon; i++) await c('[data-k="x+"]'); await c('#ok'); }
 };
+// les gestes du français (gestes-fr.js)
+const pose = (c, q, p, bien) => (async () => {
+  for (let garde = 0; garde < 20; garde++) {
+    const e = await p.evaluate(() => ({ i: [...document.querySelectorAll('.places > :not(.muet)')].findIndex(x => x.classList.contains('place')), t: [...document.querySelectorAll('.reserve button')].map(b => [b.dataset.k, b.textContent]) })); if (e.i < 0) break;
+    await c('.reserve [data-k="' + (e.t.find(t => (t[1] === q.bon[e.i]) === bien) || e.t[0])[0] + '"]');
+  } await c('#ok');
+})();
+Object.assign(JUSTE, {
+  tambour: async (c, q) => { for (let i = 0; i < q.bon; i++) await c('.tambour'); await c('#ok'); }, fondre: async (c, q) => { await c('.wagons'); await c('.choix [data-k="' + q.bon + '"]'); }, poser: (c, q, p) => pose(c, q, p, true),
+  accorder: async (c, q) => { for (let i = 0; i < q.mots.length; i++) for (let j = q.depart[i]; j !== q.bon[i]; j = (j + 1) % q.mots[i].length) await c('.accords [data-k="' + i + '"]'); await c('#ok'); },
+  relier: async (c, q) => { for (let i = 0; i < q.bon.length; i++) { await c('[data-k="' + (i % 2 ? 'g' + i : 'd' + q.bon[i]) + '"]'); await c('[data-k="' + (i % 2 ? 'd' + q.bon[i] : 'g' + i) + '"]'); } await c('#ok'); }, ranger: async (c, q) => { for (const o of q.items) await c('.boites [data-k="' + o.b + '"]'); await c('#ok'); }
+});
 const pas = (q, d) => { const p = q.minutes || 15; return p === 1 && d >= 5 ? 5 : p; };
 // un geste faux
 const FAUX = {
@@ -48,7 +60,11 @@ const FAUX = {
   tri: async (c, q, i, p) => { for (;;) { const t = await p.textContent('.etiquette'), o = q.items.find(x => x.t === t); if (!o) break; await c('.boites [data-k="' + (o.b + 1) % q.boites.length + '"]'); } await c('#ok'); },
   rangees: async c => { await c('#ok'); }, partage: async c => { await c('#ok'); }, sauts: async (c, q) => { await c('[data-k="' + q.boutons[0] + '"]'); await c('[data-k="' + q.boutons[0] + '"]'); await c('#ok'); }
 };
-async function ouvrir(nav, l, h, base) { const t = l + 'x' + h + ' ', p = await nav.newPage({ viewport: { width: l, height: h }, hasTouch: true }); p.setDefaultTimeout(8000); p.on('pageerror', e => ok(false, t + e.message)); await p.goto(base + 'jeu-programme/?presse'); await p.click('[data-classe="' + CE + '"]'); return p; }
+Object.assign(FAUX, {
+  tambour: async (c, q) => { for (let i = 0; i <= q.bon; i++) await c('.tambour'); await c('#ok'); }, fondre: (c, q) => c('.choix [data-k]:not([data-k="' + q.bon + '"]):not([disabled])'), poser: (c, q, i, p) => pose(c, q, p, false), accorder: c => c('#ok'),
+  relier: async (c, q) => { for (let i = 0; i < q.bon.length; i++) { await c('[data-k="g' + i + '"]'); await c('[data-k="d' + (q.bon[i] + 1) % q.bon.length + '"]'); } await c('#ok'); }, ranger: async (c, q) => { for (const o of q.items) await c('.boites [data-k="' + (o.b + 1) % q.boites.length + '"]'); await c('#ok'); }
+});
+async function ouvrir(nav, l, h, base) { const t = l + 'x' + h + ' ', p = await nav.newPage({ viewport: { width: l, height: h }, hasTouch: true }); p.setDefaultTimeout(8000); p.on('pageerror', e => ok(false, t + e.message)); await p.goto(base + 'jeu-programme/?presse'); if (FR) await p.click('[data-matiere="Français"]'); await p.click('[data-classe="' + CE + '"]'); return p; }
 async function lignes(nav, l, h, base, L) {
   const p = await ouvrir(nav, l, h, base), t = l + 'x' + h + ' ', c = s => p.locator(s).first().click();
   const mesure = async x => { const T = x.t || t; const m = await p.evaluate(neuf => { const petits = !neuf ? [] : [...document.querySelectorAll('#jeu button, #scene:not(.finie) .cible .fond')].map(b => [b, b.getBoundingClientRect()]).filter(([b, r]) => r.width && Math.min(r.width, r.height) < 43.5).map(([b, r]) => (b.getAttribute('aria-label') || b.textContent || b.parentNode.dataset.k) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); return { large: document.documentElement.scrollWidth <= innerWidth + 1, petits: petits.slice(0, 3), haut: document.documentElement.scrollHeight - innerHeight }; }, L.find(y => y.id === x.id).neuf); ok(m.large, T + x.id + ' ' + x.k + ' déborde en largeur'); ok(!m.petits.length, T + x.id + ' ' + x.k + ' cible trop petite : ' + m.petits); if (x.debut) ok(!L.find(y => y.id === x.id).neuf || m.haut < 60, T + x.id + ' ' + x.k + ' : il faut faire défiler de ' + m.haut + ' px'); };
@@ -75,7 +91,7 @@ async function cahier(nav, base) {
   const p = await ouvrir(nav, 390, 844, base); ok((await p.textContent('#classe')).includes(NIVEAU), 'le cahier du ' + NIVEAU); if (D) await p.screenshot({ path: path.join(D, 'cahier.png'), fullPage: true });
   for (const [l, h] of TAILLES) { await p.setViewportSize({ width: l, height: h }); ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), l + ' cahier déborde'); }
   const N = await p.evaluate(() => { Cahier.lignes().forEach(l => { Cahier.memo.faits[l.cle] = 3; }); localStorage.setItem('cahier-ecole', JSON.stringify(Cahier.memo)); return Cahier.lignes().length; });
-  await p.reload(); ok((await p.textContent('#classe')).includes(NIVEAU) && (await p.textContent('#combien')).startsWith(N + ' lignes réussies sur ' + N), 'la classe et les étoiles sont gardées'); await p.click('[data-classe="fr-cp-maths"]'); ok(/^0 .*69/.test(await p.textContent('#combien')), 'le CP n’a pas bougé'); await p.goto(base + 'jeu-programme/?classe=' + CE + '&ligne=' + UNE); ok(await p.evaluate(() => Cahier.etat().ligne) === CE + '/' + UNE, 'adresse directe'); await p.close();
+  await p.reload(); ok((await p.textContent('#classe')).includes(NIVEAU) && (await p.textContent('#combien')).startsWith(N + ' lignes réussies sur ' + N), 'la classe et les étoiles sont gardées'); if (FR) await p.click('[data-matiere="Mathématiques"]'); await p.click('[data-classe="fr-cp-maths"]'); ok(/^0 .*69/.test(await p.textContent('#combien')), 'le CP n’a pas bougé'); await p.goto(base + 'jeu-programme/?classe=' + CE + '&ligne=' + UNE); ok(await p.evaluate(() => Cahier.etat().ligne) === CE + '/' + UNE, 'adresse directe'); await p.close();
 }
 srv.listen(0, async () => {
   if (D) fs.mkdirSync(D, { recursive: true }); const nav = await require('playwright').chromium.launch(), b = 'http://127.0.0.1:' + srv.address().port + '/', p0 = await ouvrir(nav, 390, 844, b);
