@@ -18,7 +18,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## Les activités de la vraie vie
 - [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (demandé le 26 décembre, prioritaire)
 - [K17](tickets/K17.md) Grand schéma : le son et la musique, de « aigu et grave » jusqu’à la physique
-- [A5](tickets/A5.md) Des robots en briques au vrai code
 
 ## D’abord
 - [H1](tickets/H1.md) Une citation pour réfléchir
