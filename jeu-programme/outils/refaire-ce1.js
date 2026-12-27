@@ -221,3 +221,6 @@ R.lireTableauM = function (k, q) {
   if (k === 3) { var m = Math.max.apply(null, l.map(function (x) { return T[x][j]; })); return [true, seule(q, function (o) { return T[o.t][j] === m; })]; }
   l.forEach(function (x) { c.forEach(function (y) { if (T[x][y] === '?') { i = x; j = y; } }); }); return [T[i].total - T[i][c[1 - c.indexOf(j)]], q.bon];
 };
+
+// repris par refaire-ce2.js
+Object.defineProperty(R, 'outils', { value: { texte: texte, NOMS: NOMS, val: val, lu: lu, seule: seule, nom: nom, calc: calc, cases: cases, compte: compte, bienTrie: bienTrie, petitNom: petitNom, entre: entre, total: total, pieces: pieces, ecrit: ecrit, lireMontre: lireMontre, hm: hm, quoi: quoi, sansArticle: sansArticle, longueur: longueur, sommetsF: sommetsF, angles: angles, droits: droits, classe: classe, nature: nature, mots: mots, lireBarres: lireBarres, lireTab: lireTab, entre2: entre2, EULER: EULER, FORME: FORME, ciblesDe: ciblesDe } });

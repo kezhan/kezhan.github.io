@@ -28,7 +28,7 @@
   /* ---------- les nombres en lettres (orthographe de 1990, comme dans le programme) ---------- */
   var L20 = 'zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf'.split(' '), L10 = ['', '', 'vingt', 'trente', 'quarante', 'cinquante', 'soixante'];
   function lettres(n) {
-    if (n === 1000) return 'mille'; if (n > 99) { var c = Math.floor(n / 100), s = n % 100; return (c > 1 ? L20[c] + '-' : '') + 'cent' + (s ? '-' + lettres(s) : c > 1 ? 's' : ''); } if (n < 20) return L20[n]; var d = Math.floor(n / 10), u = n % 10;
+    if (n > 999) { var g = Math.floor(n / 1000), f = n % 1000; return (g > 1 ? L20[g] + '-' : '') + 'mille' + (f ? '-' + lettres(f) : ''); } if (n > 99) { var c = Math.floor(n / 100), s = n % 100; return (c > 1 ? L20[c] + '-' : '') + 'cent' + (s ? '-' + lettres(s) : c > 1 ? 's' : ''); } if (n < 20) return L20[n]; var d = Math.floor(n / 10), u = n % 10;
     if (n < 70) return L10[d] + (u === 1 ? '-et-un' : u ? '-' + L20[u] : ''); if (n < 80) return 'soixante-' + (u === 1 ? 'et-onze' : L20[10 + u]); return 'quatre-vingt' + (n === 80 ? 's' : '-' + L20[n - 80]);
   }
   var RANGS = 'premier deuxième troisième quatrième cinquième sixième septième huitième neuvième dixième onzième douzième treizième quatorzième quinzième seizième dix-septième dix-huitième dix-neuvième vingtième'.split(' ');

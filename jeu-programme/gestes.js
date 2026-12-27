@@ -36,16 +36,16 @@
 
   G.cases = function (z, vue, q, g) {
     var C = [], ici = 0, H = '<table class="cases' + (q.tableau ? ' tableau' : q.un ? ' posee' : '') + '">' + q.lignes.map(function (l, nl) {
-      return '<tr' + (q.un && !q.tableau && nl === q.lignes.length - 1 ? ' class="total"' : '') + '>' + l.map(function (c) { if (!c || typeof c !== 'object') return '<td>' + (c === undefined || c === null ? '' : c) + '</td>'; C.push({ b: c.b, r: c.r, v: '', nom: c.nom }); return '<td><button type="button" class="case' + (c.r ? ' retenue' : '') + '" data-k="' + (C.length - 1) + '"></button></td>'; }).join('') + '</tr>';
+      return '<tr' + (q.un && !q.tableau && (nl === q.lignes.length - 1 || q.traits && q.traits.indexOf(nl) >= 0) ? ' class="total"' : '') + '>' + l.map(function (c) { if (!c || typeof c !== 'object') return '<td>' + (c === undefined || c === null ? '' : c) + '</td>'; C.push({ b: c.b, r: c.r, v: '', nom: c.nom, l: nl }); return '<td><button type="button" class="case' + (c.r ? ' retenue' : '') + '" data-k="' + (C.length - 1) + '"></button></td>'; }).join('') + '</tr>';
     }).join('') + '</table><div class="touches">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 'e', 0].map(function (t) { return '<button type="button" data-t="' + t + '"' + (t === 'e' ? ' aria-label="Effacer">⌫' : '>' + t) + '</button>'; }).join('') + '<button type="button" id="ok" class="valide" aria-label="Vérifier">✓</button></div>';
-    z.innerHTML = H; var ordre = C.map(function (c, i) { return i; }).filter(function (i) { return !C[i].r; }); if (q.un) ordre.reverse(); ici = ordre[0];
+    z.innerHTML = H; var ordre = C.map(function (c, i) { return i; }).filter(function (i) { return !C[i].r; }); if (q.un) ordre.reverse(); if (q.parLigne) ordre.sort(function (i, j) { return C[i].l - C[j].l || j - i; }); ici = ordre[0];
     var ok = z.querySelector('#ok'), m = function () { [].forEach.call(z.querySelectorAll('.case'), function (b, i) { b.textContent = C[i].v; b.classList.toggle('ici', i === ici); b.setAttribute('aria-label', (C[i].nom || (C[i].r ? 'retenue' : 'case ' + (i + 1))) + (C[i].v ? ' : ' + C[i].v : ', vide')); }); ok.disabled = ordre.some(function (i) { return C[i].v === ''; }); };
     var suivante = function () { var j = ordre.indexOf(ici); for (var i = 1; i <= ordre.length; i++) { var c = ordre[(j + i) % ordre.length]; if (C[c].v === '') { ici = c; return; } } };
     g.toucher(z, function (k) { ici = +k; g.tic(); m(); });
     z.querySelector('.touches').addEventListener('click', function (ev) {
       var b = ev.target.closest('button'); if (!b || !g.actif()) return;
       if (b === ok) { var faux = ordre.filter(function (i) { return C[i].v !== String(C[i].b); }); g.juger(!faux.length, function () { C.forEach(function (c) { if (!c.r) c.v = String(c.b); }); ici = -1; m(); }, function () { faux.forEach(function (i) { C[i].v = ''; }); ici = faux[0]; m(); }); if (faux.length) g.conseil('Regarde encore : ' + (faux.length > 1 ? faux.length + ' cases sont à refaire.' : 'une case est à refaire.') + (q.piste ? ' ' + q.piste : '')); return; }
-      var c = C[ici], t = b.dataset.t; if (!c) return; if (t === 'e') c.v = c.v.slice(0, -1); else if (q.un) { c.v = t; if (!c.r) suivante(); else ici = ordre.filter(function (i) { return C[i].v === ''; })[0]; if (ici === undefined) ici = ordre[ordre.length - 1]; } else if (c.v.length < 3) c.v = c.v === '0' ? t : c.v + t; g.tic(); m();
+      var c = C[ici], t = b.dataset.t; if (!c) return; if (t === 'e') c.v = c.v.slice(0, -1); else if (q.un) { c.v = t; if (!c.r) suivante(); else ici = ordre.filter(function (i) { return C[i].v === ''; })[0]; if (ici === undefined) ici = ordre[ordre.length - 1]; } else if (c.v.length < (q.long || 3)) c.v = c.v === '0' ? t : c.v + t; g.tic(); m();
     }); m();
   };
 
@@ -60,7 +60,7 @@
       var n = q.depart; z.innerHTML = '<div class="file"><b>' + n + '</b>' + s.map(function (v) { n += v; return '<i>' + signe(v) + '</i><b>' + n + '</b>'; }).join('') + '</div><div class="ordres">' + q.boutons.map(function (v) { return '<button type="button" class="saut" data-k="' + v + '" aria-label="' + (v > 0 ? 'Avancer de ' : 'Reculer de ') + Math.abs(v) + '">' + signe(v) + '</button>'; }).join('') + '<button type="button" data-k="x" aria-label="Effacer le dernier saut">⌫</button></div>'; var b = document.getElementById('ok'); if (b) b.disabled = !s.length;
     };
     g.verifier(function () { var bien = ou() === q.bon; g.juger(bien, function () { s = q.sol.slice(); m(); }); if (!bien) g.conseil('Tu arrives à ' + ou() + '. ' + (q.piste || '')); }); m();
-    g.toucher(z, function (k) { if (k === 'x') s.pop(); else if (s.length < q.max && ou() + +k >= 0 && ou() + +k <= 1000) s.push(+k); g.tic(); m(); });
+    g.toucher(z, function (k) { if (k === 'x') s.pop(); else if (s.length < q.max && ou() + +k >= 0 && ou() + +k <= (q.plafond || 1000)) s.push(+k); g.tic(); m(); });
   };
 
   G.partage = function (z, vue, q, g) {
