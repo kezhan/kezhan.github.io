@@ -1,6 +1,6 @@
 // La lignée « Faire tourner la roue » : la vapeur, l'essence, le diesel, et l'autre branche, l'électrique (l'auteur, 27/12/2026). Même contrat que calculer.js.
 // Le dessin est coupé en deux pour voir dedans. Le piston descend puis remonte : un tour de roue, c'est deux demi-tours. La roue se tourne aussi au doigt.
-import { THREE, M, piece, pave, toile, plat } from './scene.js?v=4';
+import { THREE, M, piece, pave, toile, plat } from './scene.js?v=5';
 const h = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), PI = Math.PI, un = l => l[h(0, l.length - 1)], cyl = (r, l, n = 36, r2) => new THREE.CylinderGeometry(r2 === undefined ? r : r2, r, l, n), s = n => n > 1 ? 's' : '', mm = (a, b, u) => a + (b - a) * u;
 const tuyau = (pts, r, mat, g) => piece(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), false, 'catmullrom', .2), 40, r, 14), mat, 0, 0, 0, g);
 const verre = (c, o) => new THREE.MeshStandardMaterial({ color: c, transparent: true, opacity: o, roughness: .15, depthWrite: false });
