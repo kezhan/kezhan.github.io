@@ -874,3 +874,15 @@ Lu par extraits de recherche : ces sites ne s'ouvrent pas d'ici. À faire relire
 | Faraday, 3 septembre 1821 ; La Jamais Contente, électrique, dépasse 100 km/h le 29 avril 1899 | confirmé | [IEEE Spectrum](https://spectrum.ieee.org/200-years-ago-faraday-invented-the-electric-motor), [Wikipedia](https://en.wikipedia.org/wiki/La_Jamais_Contente) |
 | Énergie du carburant aux roues : 12 à 30 % à l’essence ; électrique 87 à 91 %, avec le freinage qui recharge | confirmé | [fueleconomy.gov](https://www.fueleconomy.gov/feg/atv.shtml) |
 | Air serré 16 fois : 615 °C. Calcul sans perte, T × 16^0,4 depuis 20 °C ; les vrais moteurs perdent un peu de chaleur | calculé | |
+
+## Les ponts du monde (`jeu-ponts/monde.html`)
+
+| Affirmation | Verdict | Source |
+|---|---|---|
+| Q’eswachaka : pont de corde en herbe refait chaque année par quatre communautés | confirmé | [UNESCO](https://ich.unesco.org/en/RL/knowledge-skills-and-rituals-related-to-the-annual-renewal-of-the-qeswachaka-bridge-00594) |
+| Pont de Zhaozhou : 595-605, Li Chun, arche de 37 m | confirmé | [ASCE](https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/zhaozhou-bridge) |
+| Pont Adolphe, 1903, 84,65 m : la plus grande arche en pierre du monde à son ouverture | confirmé | [Structurae](https://structurae.net/fr/ouvrages/pont-adolphe) |
+| Hooke, 1675 : la chaîne renversée donne l’arche | confirmé | [Springer](https://link.springer.com/doi/10.1007/s00004-006-0015-9) |
+| Pont du Forth, 1890, patrimoine mondial | confirmé | [UNESCO](https://whc.unesco.org/en/list/1485) |
+| Akashi : 1 991 m, allongé d’environ 1 m par le séisme de 1995 | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Akashi_Kaikyo_Bridge) |
+| Viaduc de Millau : 343 m, 154 haubans | confirmé | [Structurae](https://structurae.net/fr/ouvrages/viaduc-de-millau) |
