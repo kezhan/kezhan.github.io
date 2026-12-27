@@ -1,6 +1,7 @@
 // Contrôle des jeux sur les petits téléphones : 360x640 (debout) et 667x375 (couché), là où un bouton passe facilement sous l'écran.
 //   node outils-jeux/petits-ecrans.js                          tous les jeux (la liste vient de ile-des-jeux/jeux.js)
 //   node outils-jeux/petits-ecrans.js jeu-metro jeu-olympiades  seulement ceux-là
+//   node outils-jeux/petits-ecrans.js jeu-dessin/papier.html      un deuxième écran d'un jeu
 //   options : --part=1/12 (un douzième de la liste)   --captures=DOSSIER (une image par écran)   --json=FICHIER
 //             --taille=360x640   --joueur=aucun|5|9   --touches=5 (combien de touchers après l'entrée)   --ensemble=6 (pages à la fois)
 // Code de sortie 1 au moindre signalement.
@@ -94,9 +95,7 @@ function outilsPetits() {
 
 /* ---------- un jeu ---------- */
 function suivre(jeu) {            // ce qu'on sait d'un jeu : il est en 3D ou non, ce qu'on y a vu, les essais qui restent
-  var vus = {}, src = ''; ['', 'js'].forEach(function (d) {
-    d = path.join(RACINE, jeu, d); if (fs.existsSync(d)) fs.readdirSync(d).forEach(function (f) { if (/\.(js|html)$/.test(f) && f !== 'verifier.js') src += fs.readFileSync(path.join(d, f), 'utf8'); });
-  });
+  var vus = {}, src = C.source(jeu);
   function note(ou, quoi) {       // le même défaut à quelques pixels près ne s'écrit qu'une fois
     var cle = quoi.replace(/\d+ px/g, 'N px').replace(/^cible de \d+×\d+/, 'cible'); vus[cle] = vus[cle] || { quoi: quoi, ou: [] }; if (vus[cle].ou.indexOf(ou) < 0) vus[cle].ou.push(ou);
   }
@@ -108,7 +107,7 @@ async function essayer(nav, base, J, taille, age, etats) {
     ctx = await nav.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, storageState: etats[age] });
     await polices(ctx, base); await ctx.addInitScript(C.outilsPage); await ctx.addInitScript(outilsPetits); if (en3d) await ctx.addInitScript(glMuet);
     var p = await ctx.newPage(); p.setDefaultTimeout(20000); p.on('dialog', function (d) { d.dismiss().catch(function () {}); });
-    await p.goto(base + '/' + jeu + '/', { waitUntil: 'load', timeout: 60000 });
+    await p.goto(C.adresse(base, jeu), { waitUntil: 'load', timeout: 60000 });
     await p.waitForFunction(function (a) { return __petit.entree(a); }, age, { timeout: en3d && J.ages ? 60000 : 3000, polling: 150 }).catch(function () {});
     await C.pause(en3d ? 700 : 400);
     var regarder = async function (nom) {
@@ -117,7 +116,7 @@ async function essayer(nav, base, J, taille, age, etats) {
       l.forEach(function (x) { note(ou + ', ' + nom, x); }); J.ecrans++;
       if (CAPTURES) {
         if (en3d) { await p.evaluate(function () { window.__dessine = true; }); await C.pause(700); }
-        await p.screenshot({ path: path.join(CAPTURES, jeu + '_' + w + '_' + (age || 0) + '_' + nom + '.jpg'), type: 'jpeg', quality: 70, timeout: 60000 }).catch(function () {});
+        await p.screenshot({ path: path.join(CAPTURES, C.nomFichier(jeu) + '_' + w + '_' + (age || 0) + '_' + nom + '.jpg'), type: 'jpeg', quality: 70, timeout: 60000 }).catch(function () {});
       }
       if (en3d) await p.evaluate(function () { window.__dessine = false; });
     };
@@ -129,7 +128,7 @@ async function essayer(nav, base, J, taille, age, etats) {
       await C.pause(en3d ? 1800 : 900);
     }
     for (var i = 0; i <= TOUCHES; i++) {
-      if (p.url().indexOf(base + '/' + jeu + '/') !== 0) break;
+      if (p.url().indexOf(C.adresse(base, jeu)) !== 0) break;
       var la = await p.evaluate(function () { return __petit.ecran(); });
       if (la !== avant) { avant = la; await regarder(i ? 'suite' + i : 'entree'); }
       if (i === TOUCHES) break;
