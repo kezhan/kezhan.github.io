@@ -21,7 +21,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H1](tickets/H1.md) Une citation pour réfléchir
 
 ## Les grands schémas : du plus simple au plus savant, une matière à la fois
-- [K14](tickets/K14.md) Grand schéma : philosophie
 - [K16](tickets/K16.md) Grands schémas : musique et arts
 
 ## L’école : le programme officiel
@@ -74,6 +73,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [H13](tickets/H13.md) Les petites histoires derrière les mots et les choses de tous les jours
 - [P11](tickets/P11.md) Cahier : français du CE1, puis du CE2 (le CP est fait, ticket P8 ; mêmes gestes, exos-fr.js et mots-fr.js)
 - [Q4](tickets/Q4.md) Les deux sites d'anglais : tout se dit, et se réécoute
 - [M3](tickets/M3.md) Le kiosque des instruments : les cordes
