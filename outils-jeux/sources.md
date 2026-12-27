@@ -1848,3 +1848,17 @@ Ticket S1, 27 décembre 2026. Lu par **extraits de recherche** seulement, aucune
 | Glace 2,1 et eau 4,186 kJ/kg/K ; fondre 334, bouillir 2 257 kJ/kg ; −273,15 °C | connu, non relu | |
 
 Nos choix, pas des mesures : l'eau du bain à 50 et 10 °C ; un kilo de neige de 0,06 m² dont la surface reste la même pendant la fonte ; un centimètre de laine ; 10 watts par degré entre les deux seaux ; aucune chaleur perdue sur la plaque ; une barre isolée. Au bord de la mer seulement, l'eau bout à 100 °C.
+
+## « L'énergie », dans la carte des idées (S1)
+Ticket S1, 27 décembre 2026. Lu par **extraits de recherche** seulement, aucune page ouverte.
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Lignes year 2 (écraser, plier, tordre, étirer) et year 4 (appareils électriques) | confirmé en extrait, chez des éditeurs et des écoles qui recopient le texte ; page officielle non relue | [Sage, year 2](https://study.sagepub.com/node/62685) ; [STEM, year 4](https://www.stem.org.uk/node/12388) |
+| Bouilloire 1 000 à 3 000 W, télévision 20 à 200 W, lampe LED 6 à 10 W | confirmé, extrait ; le dessin prend 2 000, 100 et 10 W | [Engineering Toolbox](https://engineeringtoolbox.com/amp/electrical-equipment-power-consumption-d_119.html) ; [energy.gov](https://www.energy.gov/energysaver/articles/estimating-appliance-and-home-electronic-energy-use) |
+| Carnot, 1824 ; la limite ne dépend que des deux températures | confirmé, extrait | [APS](https://aps.org/apsnews/2009/05/sadi-carnot-heat-engines) ; [OpenStax 15.4](https://openstax.org/books/college-physics-2e/pages/15-4-carnots-perfect-heat-engine-the-second-law-of-thermodynamics-restated) |
+| Le Soleil : 4 millions de tonnes par seconde ; hélium plus léger de 0,71 % | confirmé, extrait, et recalculé avec 3,828 × 10²⁶ W | [NASA StarChild](https://starchild.gsfc.nasa.gov/docs/StarChild/questions/question13.html) ; [OpenStax Astronomy 16.2](https://openstax.org/books/astronomy-2e/pages/16-2-mass-energy-and-the-theory-of-relativity) |
+| Bille, ressort, centrale, balle, montagnes russes, cycle de Carnot | recalculés : suivi pas à pas contre la conservation de l'énergie, chaleur et travail du cycle ajoutés morceau par morceau | calcul |
+| Ordinateur 60 W, radiateur 1 500 W ; carbone 393,5 kJ/mol ; uranium 200 MeV par noyau ; masses de H et He | connu, non relu | |
+
+Nos choix, pas des mesures : bille qui roule sans glisser, avec un petit frottement ; ressort de 200 N/m et grenouille de 50 g, sans air ni pertes ; centrale qui garde 80 % ; balle lâchée de 2 m ; piste sans frottement ; enfant de 30 kg, étage de 3 m. Pour le charbon, la masse compte aussi l'oxygène ; pour l'antimatière, elle compte les deux moitiés.
