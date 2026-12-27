@@ -36,6 +36,9 @@ window.ILE_DES_JEUX = {
     /* --- nombres et logique --- */
     {dossier: 'jeu-melodies', titre: "La boîte à mélodies", quartier: 'musique', lieu: 'melodies',
      texte: "Réparer la boîte à musique de Picot à l'oreille, puis inventer ses propres mélodies."},
+    {dossier: 'jeu-raconter', titre: "À toi de raconter !", quartier: 'lettres',
+     texte: "Un petit théâtre et six chapeaux : une blague, une devinette, une histoire vraie, un virelangue, un tour… On comprend pourquoi c’est drôle, on tient le silence avant la chute, puis on va la raconter pour de vrai. Un carnet garde ce que l’on sait, et ses propres blagues.",
+     apercu: '../jeux/apercus/jeu-raconter.jpg'},
     {dossier: 'jeu-poste', titre: "La poste des petits facteurs", quartier: 'lettres', lieu: 'facteurs',
      texte: "Avec Plume le pigeon facteur, trier le courrier, coller les timbres et écrire sa vraie lettre."},
     {dossier: 'jeu-espagnol', titre: "¡Hola! La fiesta des mots", quartier: 'lettres', lieu: 'espagnol',

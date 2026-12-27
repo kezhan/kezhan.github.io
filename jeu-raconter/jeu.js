@@ -43,7 +43,7 @@
   function ligne(im, t, f, lg) { var b = document.createElement('button'); b.type = 'button'; b.className = 'ligne'; b.innerHTML = (im ? T.image(im) : '') + '<span' + (lg ? ' lang="' + lg.slice(0, 2) + '"' : '') + '>' + insec(echap(t)) + '</span>'; b.dataset.dit = t; b.onclick = f; return b; }
   function scene(svg, nom) { var z = $('#scene'), a = document.activeElement, f = a && z.contains(a) && a.dataset.p !== undefined; z.innerHTML = '<svg viewBox="0 0 360 230" role="group" aria-label="' + insec(echap(nom || 'Le petit théâtre')) + '">' + svg + '</svg>'; ajuste(); if (f) { f = z.querySelector('[data-p][tabindex="0"]'); if (f) f.focus({ preventScroll: true }); } }
   // un écran haut montre un théâtre plus haut : le fronton et les lampes montent, le balcon apparaît
-  function ajuste() { var z = $('#scene'), v = z.firstElementChild, l = z.clientWidth; if (!v || v.id === 'toile' || !l) return; var plus = Math.max(0, Math.min(330, z.clientHeight / l * 360 - 230)), haut = Math.round(plus * 0.82); v.setAttribute('viewBox', '0 ' + -haut + ' 360 ' + Math.round(230 + plus)); qsa('.monte', v).forEach(function (g) { g.setAttribute('transform', 'translate(0 ' + -haut + ')'); }); qsa('.balcon', v).forEach(function (g) { g.style.display = haut > 95 ? '' : 'none'; }); }
+  function ajuste() { var z = $('#scene'), v = z.firstElementChild, l = z.clientWidth; if (!v || v.id === 'toile' || !l) return; var plus = Math.max(0, Math.min(330, z.clientHeight / l * 360 - 230)), haut = Math.round(plus * 0.82); v.setAttribute('viewBox', '0 ' + -haut + ' 360 ' + Math.round(230 + plus)); qsa('.monte', v).forEach(function (g) { g.setAttribute('transform', 'translate(0 ' + -haut + ')'); }); qsa('.centre', v).forEach(function (g) { g.setAttribute('transform', 'translate(0 ' + Math.round(plus / 2 - haut) + ')'); }); qsa('.balcon', v).forEach(function (g) { g.style.display = haut > 95 ? '' : 'none'; }); }
   if (window.ResizeObserver) new ResizeObserver(ajuste).observe($('#scene')); else window.addEventListener('resize', ajuste);
   function outils() { var z = $('#outils'); z.innerHTML = ''; z.className = ''; [].slice.call(arguments).forEach(function (b) { if (b) z.appendChild(b); }); return z; }
 
@@ -74,7 +74,7 @@
   /* ---------- le tirage ---------- */
   var vus = [];      // ce qui vient d'être proposé ne revient pas tout de suite
   function choisir(g) {
-    var v = niveau(), l = N.L.filter(function (n) { return n.g === g; }), neuf = l.filter(function (n) { return !memo.faits[n.id]; }), bon = function (l) { return l.filter(function (n) { return n.niv <= v + 1 && n.niv >= v - 4; }); }, q = bon(neuf); if (!q.length) q = neuf.filter(function (n) { return n.niv <= v + 1; }); if (!q.length) q = bon(l); if (!q.length) q = l;
+    var v = niveau(), l = N.L.filter(function (n) { return n.g === g; }), neuf = l.filter(function (n) { return !memo.faits[n.id]; }), bon = function (l) { return l.filter(function (n) { return n.niv <= v + 1 && n.niv >= v - 4; }); }, q = bon(neuf); if (q.length < 3) q = neuf.filter(function (n) { return n.niv <= v + 1; }); if (!q.length) q = bon(l); if (!q.length) q = l;
     var r = q.filter(function (n) { return vus.indexOf(n.id) < 0; }); if (!r.length) { vus = vus.filter(function (i) { return N.un(i).g !== g; }).concat(etat.tire ? [etat.tire] : []); r = q.filter(function (n) { return vus.indexOf(n.id) < 0; }); if (!r.length) r = q; }
     r = r[Math.floor(alea() * r.length)]; vus.push(r.id); return r;
   }
@@ -87,8 +87,9 @@
   }
 
   /* ---------- préparer un numéro ---------- */
-  function ouvrir(id) {
-    var n = N.un(id); if (!n) return accueil(); quitter(); x = n; k = 0; fait = false; var g = grand();
+  // de : l'étape où l'on commence (pour les essais)
+  function ouvrir(id, de) {
+    var n = N.un(id); if (!n) return accueil(); quitter(); x = n; k = de || 0; fait = false; var g = grand();
     etapes = ['ecoute', 'comprendre', n.m.length > 2 ? 'ordre' : 'chute'].concat(n.g === 'virelangue' ? ['vitesse'] : g ? ['silence', 'voix'] : ['silence'], ['memoire']);
     ecran('numero', n.t, true); document.body.style.setProperty('--ton', T.TONS[n.g]); adresse(id); entrer('');
   }
@@ -143,7 +144,7 @@
       function debut() { if (etat.phase !== 'pret') return; etat.phase = 'dit'; scene(T.salle('ecoute'), 'Le public écoute'); outils(rang(bouton('La chute !', 'un chute', lache))); dit(l[l.length - 2], 'parle', '', { lg: n.lg, fin: souffle }); }
       function souffle() { if (ici !== tour) return; etat.phase = 'souffle'; visage('chut'); $('#bulle').textContent = 'Chut…'; t = 0; vu = 0; requestAnimationFrame(image); }
       // le ballon se remplit en trois secondes ; doré entre la moitié et la fin. Après deux essais, il attend plus longtemps
-      function image(d) { if (ici !== tour || etat.phase !== 'souffle') return; t += vu ? Math.min(60, d - vu) : 0; vu = d; var q = t / (VITE ? 1500 : 2900), or = q >= 0.5; if (or && !etat.or) S.bruit('dore'); etat.or = or; if (q > (etat.rate > 1 ? 3 : 1.45)) return perdu('Ouf, trop long ! Ils ont repris leur souffle. Un peu plus tôt !', 'baille'); scene(T.salle('retient', T.souffle(Math.min(1, q), or)), 'Le public retient son souffle'); requestAnimationFrame(image); }
+      function image(d) { if (ici !== tour || etat.phase !== 'souffle') return; t += vu ? Math.min(60, d - vu) : 0; vu = d; var q = t / (VITE ? 700 : 2900), or = q >= 0.5; if (or && !etat.or) S.bruit('dore'); etat.or = or; if (q > (etat.rate > 1 ? 3 : 1.45)) return perdu('Ouf, trop long ! Ils ont repris leur souffle. Un peu plus tôt !', 'baille'); scene(T.salle('retient', T.souffle(Math.min(1, q), or)), 'Le public retient son souffle'); requestAnimationFrame(image); }
       function perdu(m, h) { etat.phase = 'pret'; etat.or = false; etat.rate++; S.bruit('souffle'); scene(T.salle(h), 'Le public'); outils(rang(bouton('Je recommence', 'un', debut))); dit(m, 'pense'); }
       function lache() {
         if (etat.phase === 'dit') { S.taire(); return perdu('Trop tôt ! Laisse-les se demander ce qui va arriver.', 'attend'); } if (etat.phase !== 'souffle') return; if (!etat.or) return perdu('Presque ! Attends que le ballon soit doré.', 'attend');
@@ -153,7 +154,7 @@
     },
     /* 5. la voix qui monte, perle après perle, puis la chute */
     voix: function (oui) {
-      var n = x, l = textes(n), m = groupes(l[l.length - 2]), i = 0, dessine = function () { scene(T.perles(m, i, n.im[2]), 'Des perles qui montent'); }; dessine(); outils();
+      var n = x, l = textes(n), m = groupes(courte(n.m[n.m.length - 2])), i = 0, dessine = function () { scene(T.perles(m, i, n.im[2]), 'Des perles qui montent'); }; dessine(); outils();
       dit(oui + 'Maintenant, ta voix monte ! Dis chaque morceau un peu plus haut, et touche sa perle.', 'parle');
       etat.touche = function (p) { if (etat.verrou || p !== i) return; i++; etat.i = i; S.perle(i); dessine(); if (p < m.length) return dit(m[p], 'parle', '', { lg: n.lg, haut: 0.9 + 0.5 * p / m.length }); etat.verrou = true; dit(l[l.length - 1], 'bravo', '', { lg: n.lg, haut: 0.9, fin: function () { suivre('Ta voix a grimpé, puis hop !', 300); } }); };
     },
@@ -170,6 +171,8 @@
     }
   };
   // une phrase coupée en trois à cinq petits groupes, qui tiennent sur une perle
+  // d'une longue phrase, on ne garde que la fin, celle qui mène à la chute
+  function courte(t) { var l = t.match(/[^.?!…,:]+[.?!…,: »]*/g) || [t], c = ''; while (l.length && (c.length < 24 || (l[l.length - 1] + c).length <= 68)) c = l.pop() + c; return c.trim(); }
   function groupes(t) { var m = t.replace(/ ([?!:;»…])/g, '\u00a0$1').replace(/« /g, '«\u00a0').split(' '), l = [], but = Math.max(3, Math.min(5, Math.round(t.length / 13))), par = t.length / but, c = ''; m.forEach(function (w, i) { c += (c ? ' ' : '') + w; var reste = m.slice(i + 1).join(' ').length; if (c.length >= par * 0.8 && reste > 4 && l.length < but - 1) { l.push(c); c = ''; } }); if (c) l.push(c); return l; }
 
   /* ---------- la fiche : c'est prêt ---------- */

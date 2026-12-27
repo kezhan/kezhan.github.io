@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 112 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 113 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -27,6 +27,7 @@
 - `jeu-histoires` (Français) Comprendre une histoire, la remettre en ordre, en inventer une.
 - `jeu-poste` (Français) Trier le courrier et écrire une vraie lettre.
 - `jeu-riviere` (Nombres et calcul) Une même scène, quatorze façons de l’écrire, puis sa page. Au-delà du programme.
+- `jeu-raconter` (Français) Préparer une blague ou une histoire vraie, la comprendre, puis la dire de vive voix à quelqu’un.
 
 ## Sciences
 
@@ -158,6 +159,7 @@
 - **relier** `jeu-langues`, `jeu-anglais`, `jeu-allemand`, `jeu-espagnol`, `jeu-chinois`, `ile-aux-mots` : L’école des langues est le cours, suivi dans l’ordre ; l’Île aux Mots, la cour de récréation pour réviser ; les jeux par langue, le voyage. Chacun mène à un autre.
 - **garder** `jeu-lecture`, `jeu-moulin`, `jeu-orthographe`, `jeu-grammaire` : Lire les syllabes, entendre les sons, écrire les mots, construire la phrase : quatre étapes qui se suivent.
 - **garder** `jeu-calcul`, `jeu-3d-sentier`, `jeu-train`, `jeu-tables`, `jeu-algebre` : Astuces de calcul, entraînement au bon niveau, sens de la multiplication, tables par cœur, et le nombre inconnu sur la balance.
+- **relier** `jeu-raconter`, `jeu-histoires`, `jeu-spectacle`, `jeu-riviere` : Le petit théâtre fait dire à voix haute, à de vraies personnes : blagues, devinettes, histoires vraies ; les histoires se comprennent et s’inventent, le carnet de spectacles se regarde, la rivière montre les façons d’écrire. Le petit théâtre mène aux jeux qui creusent chaque histoire vraie.
 - **relier** `jeu-philo`, `jeu-enquetes`, `jeu-emotions`, `jeu-mythes` : Le carrefour pose des questions sans réponse unique et fait entendre plusieurs penseurs ; le bureau des enquêtes apprend à prouver, les émotions à nommer ce que l’on ressent, les mythes à lire un récit. Le carrefour mène aux trois.
 - **relier** `jeu-logique`, `jeu-enquetes`, `jeu-codes` : Le jardin entraîne à déduire sur des grilles, l’agence à coder ; le bureau des enquêtes explique le raisonnement lui-même : et, ou, si… alors, contre-exemple, preuve, mauvais argument. Il mène aux deux autres.
 - **relier** `jeu-pomme`, `jeu-3d-fusee`, `jeu-planetes`, `jeu-son` : Le labo de la pomme suit une seule question, d’Aristote à l’atome, et renvoie vers chacun pour aller plus loin : piloter, visiter, écouter.

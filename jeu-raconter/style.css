@@ -10,7 +10,7 @@ svg { display: block; } svg text { font-family: "Baloo 2", system-ui, sans-serif
 /* ---------- le haut ---------- */
 header { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 8px; } header svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 #retour, #maison, .rond { flex: none; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 22px; background: var(--papier); box-shadow: 0 3px 0 var(--ombre); text-decoration: none; color: var(--encre); font-weight: 800; }
-#retour, #maison { padding: 0 14px 0 8px; } .rond { width: 44px; } #titre { color: #fff3c4; flex: 1; min-width: 0; text-align: center; font-size: clamp(16px, 4.6vw, 24px); font-weight: 800; line-height: 1.05; }
+#retour, #maison { padding: 0 14px 0 8px; } .rond { width: 44px; } #titre { color: #fff3c4; flex: 1; min-width: 0; text-align: center; font-size: clamp(15px, 4.1vw, 24px); font-weight: 800; line-height: 1.05; }
 #son .croix { display: none; } #son[aria-pressed="true"] { background: #cfc6e6; } #son[aria-pressed="true"] .ondes { display: none; } #son[aria-pressed="true"] .croix { display: block; }
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 10px 10px; gap: 8px; }
 

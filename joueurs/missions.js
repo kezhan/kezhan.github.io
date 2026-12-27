@@ -117,7 +117,7 @@
   }
   /* Raconter pour de vrai : dix points la première fois qu'on raconte ce numéro, cinq à une autre sorte de personne, deux si on le lui a déjà raconté. Trois demandes par jour au plus :
    * ce qui est demandé ou accepté aujourd'hui compte ; un « pas encore » rend sa place. */
-  function prixConte(e, i) { var debut = i.slice(0, i.lastIndexOf('/') + 1); return +e.fois[i] > 0 ? 2 : Object.keys(e.fois).some(function (k) { return k.indexOf(debut) === 0 && +e.fois[k] > 0; }) ? 5 : 10; }
+  function prixConte(e, i) { var debut = i.slice(0, i.lastIndexOf('/') + 1), avant = e.attente.filter(function (x) { return x.i.indexOf(debut) === 0; })[0]; return +e.fois[i] > 0 ? 2 : Object.keys(e.fois).some(function (k) { return k.indexOf(debut) === 0 && +e.fois[k] > 0; }) || avant && avant.i !== i && e.attente.some(function (x) { return x.i === i; }) ? 5 : 10; }      // une première demande encore en attente compte déjà : on ne promet pas dix points deux fois
   function resteRaconter(id) {
     var e = etat(id), a = minuit(Date.now()), conte = function (i) { return i.indexOf(RACONTER) === 0; }, n = e.attente.filter(function (x) { return conte(x.i) && x.t >= a; }).length;
     Object.keys(e.dernier).forEach(function (i) { if (conte(i) && Array.isArray(e.dernier[i])) n += e.dernier[i].filter(function (t) { return +t >= a; }).length; }); return Math.max(0, RACONTER_JOUR - n);
