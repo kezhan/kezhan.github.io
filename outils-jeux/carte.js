@@ -11,7 +11,7 @@ var PROCHES = [
   [['jeu-lettres', 'jeu-ecriture'], 'relier', 'D’abord les grands gestes au doigt, puis le cahier, ses lignes et ses phrases : le premier mène au second.'],
   [['jeu-langues', 'jeu-anglais', 'jeu-allemand', 'jeu-espagnol', 'jeu-chinois', 'ile-aux-mots'], 'relier', 'L’école des langues est le cours, suivi dans l’ordre ; l’Île aux Mots, la cour de récréation pour réviser ; les jeux par langue, le voyage. Chacun mène à un autre.'],
   [['jeu-lecture', 'jeu-moulin', 'jeu-orthographe', 'jeu-grammaire'], 'garder', 'Lire les syllabes, entendre les sons, écrire les mots, construire la phrase : quatre étapes qui se suivent.'],
-  [['jeu-calcul', 'jeu-3d-sentier', 'jeu-train', 'jeu-tables'], 'garder', 'Astuces de calcul, entraînement au bon niveau, sens de la multiplication, tables par cœur.'],
+  [['jeu-calcul', 'jeu-3d-sentier', 'jeu-train', 'jeu-tables', 'jeu-algebre'], 'garder', 'Astuces de calcul, entraînement au bon niveau, sens de la multiplication, tables par cœur, et le nombre inconnu sur la balance.'],
   [['jeu-solfege', 'jeu-melodies', 'jeu-rythmes', 'jeu-orchestre', 'partitions', 'jeu-carnet-musique', 'jeu-instruments', 'jeu-son'], 'relier', 'Lire les notes, entendre les hauteurs, tenir le rythme, diriger, jouer au piano, au xylophone, à la batterie, à la flûte, au ukulélé et à la guitare, le carnet pour préparer son cours, et le labo pour comprendre le son : un seul chemin de musique (ticket K17).'],
   [['jeu-3d-globe', 'jeu-tour-du-monde', 'jeu-france'], 'garder', 'La Terre, les pays et leurs fêtes, la France.'],
   [['jeu-calendrier', 'jeu-horloge', 'jeu-meteo'], 'garder', 'Les jours et les saisons, l’heure, le temps qu’il fait.'],
