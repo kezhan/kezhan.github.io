@@ -172,3 +172,6 @@ button.bon { background: #dff5e7 !important; border-color: var(--vert) !importan
 .quatre .outils { gap: 6px; margin: 0; } .quatre .outils b { width: 60px; font-size: 15px; line-height: 1.1; }
 @media (max-height: 520px) and (min-aspect-ratio: 5/4) { .quatre .outils { flex-direction: row; } }
 @media (max-aspect-ratio: 5/4) and (max-height: 700px) { .grands.t-nombre:has(.vue svg) .touches { width: 100%; max-width: 330px; grid-template-columns: repeat(6, 1fr); gap: 6px; } .grands.t-cases .vue svg { max-height: 17vh; } }
+@media (min-aspect-ratio: 5/4) { .recipients { flex-direction: column; align-items: flex-start; width: max-content; max-width: 100%; margin: 0 auto; gap: 8px; } .recipients svg { height: 17vh; width: auto; max-width: 100%; } }
+@media (min-aspect-ratio: 5/4) and (min-height: 521px) { .recipients svg { height: 11vh; } }
+.t-nombre .vue:has(.cote) { min-width: 0; } .cote svg { max-width: 100%; }

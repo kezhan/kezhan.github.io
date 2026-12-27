@@ -70,7 +70,7 @@
   }
 
   // les espaces qui ne se coupent pas en fin de ligne
-  function propre(t) { return t.replace(/ ([?!:;»€])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=(?:km|dm|cm|mm|m|kg|g|t|dL|cL|L|h|min)\b)/g, '$1\u00a0').replace(/(\d\u00a0h) (?=\d)/g, '$1\u00a0').replace(/ ([+−×÷=<>]) (?=\S)/g, '\u00a0$1\u00a0'); }
+  function propre(t) { return t.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/ ([?!:;»€])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=(?:km|dm|cm|mm|m|kg|g|t|dL|cL|L|h|min)\b)/g, '$1\u00a0').replace(/(\d\u00a0h) (?=\d)/g, '$1\u00a0').replace(/ ([+−×÷=<>]) (?=\S)/g, '\u00a0$1\u00a0'); }
 
   /* ---------- une ligne : cinq questions ---------- */
   var L = null, q = null, k = 0, essais = 0, fautes = 0, dernier = '', pret = false;
@@ -135,7 +135,7 @@
 
   /* ---------- les façons de répondre ---------- */
   function toucher(el, f) { el.addEventListener('click', function (ev) { var c = ev.target.closest('[data-k]'); if (c && el.contains(c) && pret && !$('#scene').classList.contains('finie')) f(c.dataset.k, c); }); el.addEventListener('keydown', function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('g[data-k]')) { ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } }); }
-  function carte(o, i, c) { return '<button type="button" data-k="' + i + '" class="' + (c || '') + (o.v ? ' img' : '') + '"' + (o.n ? ' aria-label="' + esc(o.n) + '"' : '') + '>' + (o.v || esc(o.t)) + '</button>'; }
+  function carte(o, i, c) { return '<button type="button" data-k="' + i + '" class="' + (c || '') + (o.v ? ' img' : '') + '"' + (o.n ? ' aria-label="' + esc(o.n) + '"' : '') + '>' + (o.v || esc(propre(o.t).replace(/\)\u00a0\+\u00a0\(/g, ')\u00a0+ ('))) + '</button>'; }
   function clavier(z, fait) {      // un nombre à écrire, jusqu'à 100 au CP, 1 000 au CE1, 10 000 au CE2
     var v = ''; z.innerHTML = '<p class="ecran"><output id="ecrit"></output>' + (q.u ? '<small>' + q.u + '</small>' : '') + '</p><div class="touches">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 'e', 0].map(function (t) { return '<button type="button" data-t="' + t + '"' + (t === 'e' ? ' aria-label="Effacer">⌫' : '>' + t) + '</button>'; }).join('') + '<button type="button" id="ok" class="valide" aria-label="Vérifier">✓</button></div>';
     var maj = function () { $('#ecrit').textContent = prog.max > 1000 ? X.nombre(v) : v; $('#ok').disabled = !v; }, frappe = function (t) { if (!pret || $('#scene').classList.contains('finie')) return; if (t === 'e') v = v.slice(0, -1); else if (v.length < String(prog.max || 100).length) v = v === '0' ? t : v + t; SON.tic(); maj(); }, valide = function () { if (v && pret) fait(+v); }; maj();
