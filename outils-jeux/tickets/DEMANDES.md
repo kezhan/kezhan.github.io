@@ -18,7 +18,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Dire dans les jeux quelle carte approche ou se gagne | Fait le 27/12 : tous les jeux donnent des cartes ([E4](E4.md)) |
 | Cartes très fines ; images par Gemini plus tard | Commencé : [E4](E4.md) |
 | Ranger tous les jeux, sans mélange d'anciens et de nouveaux | Fait le 27/12 : [CARTE](../CARTE.md), et les jeux les plus faibles repris un par un |
-| L'histoire, la frise du temps | Première partie faite : [T1](T1.md) |
+| L'histoire, la frise du temps | Rivière, lumières et « Ton histoire » faites ; d’autres étapes du monde à venir : [T1](T1.md) |
 | Citations dans les jeux ; empathie | Commencé : [H1](H1.md) ; à faire : [J1](J1.md), [J2](J2.md) |
 | Examens comme dans la vraie vie, avec un temps | À faire : [X5](X5.md) |
 | Le site devient une application Android et Apple | À faire : [X4](X4.md) |

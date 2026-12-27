@@ -1016,3 +1016,11 @@ Les liens de l’un à l’autre ont leur source dans le fichier. Ici, les vies.
 | Fourier, mémoire sur la chaleur lu en décembre 1807 | confirmé | [Université de St Andrews](https://mathshistory.st-andrews.ac.uk/Biographies/Fourier.html) |
 | Coefficients du créneau et des dents de scie, repliement, rapports, racine douzième de 2 | recalculés autrement par `jeu-notions/verifier.js` | calcul |
 | Vitesse du son 340 m/s, dépassement de Gibbs d'environ 9 % du saut, casque antibruit | connu, non relu | |
+
+## « Ton histoire », dans « Le temps » (T1)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Un enfant a 20 dents de lait, un adulte peut en avoir 32 | lu dans des résultats de recherche le 27/12/2026 | [NHS, Milton Keynes](https://www.mkchildrenshealth.cnwl.nhs.uk/children/health-and-wellbeing-zone/teeth/) |
+| Les dinosaures remplaçaient leurs dents toute leur vie | lu dans des résultats de recherche le 27/12/2026 | [Smithsonian](https://www.smithsonianmag.com/science-nature/flesh-ripping-dinosaurs-replaced-their-teeth-multiple-times-year-180973661/) |
+| Les autres faits | déjà dans `univers/epoques.js`, avec leur source | |

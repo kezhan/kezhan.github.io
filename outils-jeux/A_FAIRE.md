@@ -5,7 +5,7 @@ Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. U
 
 ## D’urgence (demandé le 26 décembre)
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
-- [T1](tickets/T1.md) Le temps : d'autres étapes du monde entier, et ce que l'enfant sait déjà faire
+- [T1](tickets/T1.md) Le temps : d’autres étapes du monde entier
 - [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments sont faits ; le dehors reste)
 - [E5](tickets/E5.md) Les cartes d’objets qui évoluent vers un but : boulier, calculatrice, ordinateur (juste après les lieux plus grands de D6)
 
