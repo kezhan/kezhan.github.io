@@ -181,3 +181,5 @@ body[data-etape] #choix.chaine:not([hidden]) ~ #suite, #choix.chaine:not([hidden
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
 }
+
+#versChantier { display: inline-flex; align-items: center; gap: .6em; min-height: max(3em, 48px); margin-top: .9em; padding: .2em 1.6em .2em .8em; border-radius: 2em; background: #8a5a34; color: #fff8ec; font-size: 1.3em; font-weight: 800; line-height: 1.1; text-decoration: none; box-shadow: 0 .24em 0 #4f2f17; } #versChantier img { width: 2.3em; }

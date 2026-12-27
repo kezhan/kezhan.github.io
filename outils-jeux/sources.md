@@ -886,3 +886,17 @@ Lu par extraits de recherche : ces sites ne s'ouvrent pas d'ici. À faire relire
 | Pont du Forth, 1890, patrimoine mondial | confirmé | [UNESCO](https://whc.unesco.org/en/list/1485) |
 | Akashi : 1 991 m, allongé d’environ 1 m par le séisme de 1995 | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Akashi_Kaikyo_Bridge) |
 | Viaduc de Millau : 343 m, 154 haubans | confirmé | [Structurae](https://structurae.net/fr/ouvrages/viaduc-de-millau) |
+
+## Le grand chantier (`jeu-3d-dinos/chantier.html`)
+
+| Affirmation | Verdict | Source |
+|---|---|---|
+| Mammouth : molaires remplacées six fois dans la vie ; derniers mammouths il y a environ 4 000 ans | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Woolly_mammoth) |
+| Coprolithe du Saskatchewan : 44 cm, 30 à 50 % d’os, sans doute un tyrannosaure | confirmé | [USGS](https://pubs.usgs.gov/publication/70020469) |
+| Dents du tyrannosaure : remplacées toute la vie ; racine plus longue que la couronne | confirmé | [IFLScience](https://www.iflscience.com/how-many-teeth-did-t-rex-have-81690) |
+| Maiasaura, « la bonne mère lézard », nids groupés à Egg Mountain (Montana) | confirmé | [NPS](https://www.nps.gov/articles/mesozoic-egg-mountain-dawson-2014.htm) |
+| Ptéranodon : ptérosaure, os creux, sans dents, poissons ; 22 à 25 pieds d’envergure | confirmé | [UCMP](https://ucmp.berkeley.edu/diapsids/pterosauria.html) |
+| Plaques du stégosaure : rôle incertain | confirmé | [NHM](https://www.nhm.ac.uk/discover/dino-directory/stegosaurus.html) |
+| Ammonites de Bascharage, Jurassique inférieur (Toarcien ; 183 millions d’années : début de l’étage) | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Schistes_bitumineux) |
+| Trilobites : yeux de calcite, mues | confirmé | [NHM](https://www.nhm.ac.uk/discover/how-trilobites-conquered-prehistoric-oceans.html) |
+| Taille des pièces trouvées (dent de mammouth 25 cm, plaque 60 cm, ammonite 12 cm) : exemplaires inventés, de taille courante | inventé | |
