@@ -39,7 +39,7 @@ async function numero(A, x, soin, grand) {
   await A.clic('#outils .un'); await A.pas(1);
   // comprendre
   if (soin) { A.dite(await A.regarder(x.id + '-2'), x.id + '-2'); await A.clic('.ligne[data-juste="0"]'); ok(await p.locator('.ligne.faux').count() === 1 && (await A.etat()).k === 1, w + 'une erreur se voit et ne fait pas avancer'); }
-  for (const b of await p.locator('.ligne[data-juste="1"]').all()) await b.click(); if (soin) { const v = await A.regarder(x.id + '-2-su'); ok(plat(v.dit) === plat(x.x), w + 'l’explication est dite'); } await A.clic('#outils .un'); await A.pas(2);
+  for (const b of await p.locator('.ligne[data-juste="1"]').all()) await b.click(); if (soin) { const v = await A.regarder(x.id + '-2-su'); ok(plat(v.dit) === plat(x.x) + ' Touche Continuer.', w + 'l’explication est dite'); } await A.clic('#outils .un'); await A.pas(2);
   // l'ordre, ou la chute
   if (x.m.length === 3) { if (soin) { A.dite(await A.regarder(x.id + '-3'), x.id + '-3', x.lg); await A.clic('.ligne[data-v="2"]'); ok(/fin/.test(await A.bulle()) && (await A.etat()).i === 0, w + 'commencer par la fin : on le dit'); } for (const v of [0, 1, 2]) await A.clic('.ligne[data-v="' + v + '"]'); }
   else { ok(await p.locator('.ligne').count() === 3, w + 'trois chutes'); if (soin) { A.dite(await A.regarder(x.id + '-3'), x.id + '-3', x.lg); await A.clic('.ligne[data-juste="0"]'); } await A.clic('.ligne[data-juste="1"]'); }

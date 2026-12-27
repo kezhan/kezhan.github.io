@@ -120,7 +120,7 @@
         if (etat.verrou || b.classList.contains('bon')) return; etat.essais++; if (etat.essais === 1 && J && J.resultat) try { J.resultat(!!c[2]); } catch (e) { /* sans joueur */ }
         if (!c[2]) { b.classList.add('faux'); b.disabled = true; S.bruit('non'); return dit(juste > 1 ? 'Pas celle-là. Cherche ce que le mot veut dire.' : 'Hmm, pas ça. Réécoute dans ta tête, et essaie encore.', 'pense'); }
         b.classList.add('bon'); S.bruit('juste'); if (--reste) return dit('Oui ! Et l’autre sens ?', 'content');
-        etat.verrou = true; etat.su = true; qsa('#outils .ligne').forEach(function (y) { if (!y.classList.contains('bon')) y.hidden = true; }); $('#outils').appendChild(rang(bouton('Continuer', 'un', function () { S.bruit('pose'); suivre('', 0); }))); dit(n.x, 'bravo');
+        etat.verrou = true; etat.su = true; qsa('#outils .ligne').forEach(function (y) { if (!y.classList.contains('bon')) y.hidden = true; }); $('#outils').appendChild(rang(bouton('Continuer', 'un', function () { S.bruit('pose'); suivre('', 0); }))); dit(n.x, 'bravo', 'Touche Continuer.');
       }); b.dataset.juste = c[2]; return b; })); z.className = 'lignes'; dit(oui + q, 'pense', au(l.map(function (c) { return c[1]; })));
     },
     /* 3. remettre les morceaux dans l'ordre */
