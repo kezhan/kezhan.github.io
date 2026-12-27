@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le vrai gâteau : une recette du début à la fin</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Cinq vraies recettes à suivre du début à la fin : peser, doubler, mélanger, régler le four, partager. Puis la fiche à imprimer, pour la faire à la maison avec un adulte.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="vrai.css">
+</head>
+<body data-ecran="choix">
+<header>
+  <a id="retour" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>Retour</a>
+  <button type="button" id="dis" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4zM8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg></button>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="croix" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/></svg></button>
+</header>
+<main>
+  <section id="choix">
+    <div class="enseigne"><div class="chef"></div><div><h1>Le vrai gâteau</h1><p>De vraies recettes, du début à la fin. Après, tu peux les faire à la maison&nbsp;!</p></div></div>
+    <div id="recettes"></div>
+  </section>
+  <section id="fiche" hidden></section>
+  <section id="jeu" hidden>
+    <div id="scene"></div>
+    <div class="panneau">
+      <div id="points" aria-hidden="true"></div>
+      <div id="consigne"><div class="chef"></div><p id="dit" aria-live="polite"></p></div>
+      <div id="bas"></div>
+      <button type="button" id="suite" class="gros" hidden>Continuer</button>
+    </div>
+  </section>
+  <section id="fin" hidden></section>
+</main>
+<script src="dessins.js"></script>
+<script src="vrai.js"></script>
+</body>
+</html>

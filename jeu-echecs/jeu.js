@@ -119,7 +119,7 @@
     var i = SERIES.indexOf(+age); $('plusFacile').hidden = i < 1;
     $('plusDifficile').hidden = i > 1 || i === 1 && !(finie(7) || commencee(9) || cran() >= 8.8);
   }
-  function ouvert(i) { return i <= dAvance() || memo.fait[age][i] || memo.fait[age][i - 1]; }
+  function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
   function dessinerCarte() {
     var prochain = propose(); majSeries();
     $('etapes').innerHTML = D.etapes[age].map(function (e, k) {

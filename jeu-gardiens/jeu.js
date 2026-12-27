@@ -143,7 +143,7 @@
     const liste = M[age], n = faits(age).length;
     const suivante = liste.find(m => !memo.fait[age][m.id]);
     $('#missions').innerHTML = liste.map((m, i) => {
-      const et = memo.fait[age][m.id] || 0, ouverte = i === 0 || memo.fait[age][liste[i - 1].id] || et;
+      const et = memo.fait[age][m.id] || 0, ouverte = true;
       return '<button type="button" class="mission' + (et ? ' faite' : '') + (ouverte ? '' : ' fermee') + (m === suivante ? ' suivante' : '') + '" data-id="' + m.id + '"' + (ouverte ? '' : ' aria-disabled="true"') + ' aria-label="Mission ' + (i + 1) + ' : ' + m.titre + (et ? ', réussie' : ouverte ? '' : ', pas encore ouverte') + '">' +
         '<span class="m-num">' + (i + 1) + '</span><span class="m-img">' + G.d(ouverte ? m.icone : 'cadenas') + '</span>' +
         '<span class="m-titre">' + m.titre + '</span>' +

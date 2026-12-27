@@ -123,7 +123,7 @@
   // le grand marché (étapes 11 à 20) : pour un joueur de neuf ans et plus, ou qui y est déjà allé, ou qui a fini les dix premières étapes
   function grandMarche(age) { return +age === 7 && !!joueur() && (cran() >= 8.8 || mem.fait[7].slice(10).some(Boolean) || dixFaites(7, 0)); }
   function combienEtapes(age) { return grandMarche(age) ? 20 : 10; }
-  function ouvert(age, k) { return TOUT_OUVERT || k <= etat.avance || mem.fait[age][M.memo(age, k - 1)] || mem.fait[age][M.memo(age, k)]; }
+  function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
   function versCarte(age, page) {      // page : true pour le grand marché, false pour les premières étapes ; sinon, celle de la prochaine étape
     toutArreter();
     etat.age = age; document.body.dataset.age = age;

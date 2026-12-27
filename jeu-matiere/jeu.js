@@ -122,7 +122,7 @@ function majSeries() {
 function entrer(a) { age = a; exps = EXP[a]; document.body.dataset.age = a === 4 ? 4 : 7; allerMenu(); }
 function fait(e) { return !!mem.faits[age][e.id]; }
 function nbFaits() { return exps.filter(fait).length; }
-function ouverte(i) { if (age === 4) return true; var premier = 0; while (premier < exps.length && fait(exps[premier])) premier++; return i <= Math.max(premier + 1, dAvance(age)) || fait(exps[i]); }
+function ouverte() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
 
 function icone(k, t) { // un petit canvas avec le pictogramme k
   var c = document.createElement('canvas'), r = Math.min(2, window.devicePixelRatio || 1), px = Math.round(t * r), cle = k + '@' + px, m = modeles[cle]; c.width = c.height = px; c.style.width = c.style.height = t + 'px'; c.setAttribute('aria-hidden', 'true');

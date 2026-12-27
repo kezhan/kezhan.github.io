@@ -938,9 +938,9 @@
     ol.innerHTML = '';
     CH[age].forEach(function (niv, i) {
       var li = document.createElement('li'), b = document.createElement('button');
-      b.type = 'button'; b.textContent = i + 1; b.disabled = i > prochain;
+      b.type = 'button'; b.textContent = i + 1; 
       b.className = faits.indexOf(i) >= 0 ? 'fait' : i === prochain ? 'ici' : '';
-      b.setAttribute('aria-label', 'Chantier ' + (i + 1) + (faits.indexOf(i) >= 0 ? ', réussi' : i > prochain ? ', pas encore ouvert' : ''));
+      b.setAttribute('aria-label', 'Chantier ' + (i + 1) + (faits.indexOf(i) >= 0 ? ', réussi' : ''));
       b.addEventListener('click', function () { son.pop(); ouvrir(i); });
       li.appendChild(b); ol.appendChild(li);
     });

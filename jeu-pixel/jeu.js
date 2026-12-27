@@ -359,7 +359,7 @@
     document.body.classList.remove('bravo');
     if (nom === 'accueil') heros.lancer(); else heros.arreter();
   }
-  function ouvert(age, i) { var l = M.ETAPES[age]; return i === 0 || !!memo.fait[age][l[i].id] || !!memo.fait[age][l[i - 1].id]; }
+  function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
 
   // le mur : un cadre par étape, la mosaïque y est accrochée une fois réussie
   function ouvrirMur(age) {

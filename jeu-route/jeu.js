@@ -176,14 +176,14 @@ function versCarte() {
   var loin = dAvance(age); corps.dataset.age = corps.dataset.serie = age;
   $('plusFacile').hidden = age === '4'; $('plusDifficile').hidden = age === '9' || age === '7' && !(finie('7') || nbFaits('9') > 0 || cran() >= 8.8);
   $('carteTitre').textContent = age === '4' ? 'Les missions de Noa' : 'Les missions du quartier';
-  var ol = $('missions'), fait = memo[age], premier = true; ol.textContent = '';
+  var ol = $('missions'), fait = memo[age], reste = MISSIONS[age].map(function (m, i) { return i; }).filter(function (i) { return !fait[MISSIONS[age][i].id]; }), ici = reste.filter(function (i) { return i >= loin; })[0]; if (ici === undefined) ici = reste[0]; ol.textContent = '';
   MISSIONS[age].forEach(function (m, i) {
-    var li = document.createElement('li'), b = document.createElement('button'), n = fait[m.id] || 0, ouvert = n > 0 || premier || i <= loin;
-    b.type = 'button'; b.className = 'mission' + (n ? ' faite' : '') + (ouvert && !n ? ' ici' : ''); b.disabled = !ouvert; b.dataset.i = i;
-    b.setAttribute('aria-label', 'Mission ' + (i + 1) + ' : ' + m.titre + (n ? ', réussie' : ouvert ? '' : ', à débloquer'));
+    var li = document.createElement('li'), b = document.createElement('button'), n = fait[m.id] || 0;
+    b.type = 'button'; b.className = 'mission' + (n ? ' faite' : '') + (i === ici ? ' ici' : ''); b.dataset.i = i;
+    b.setAttribute('aria-label', 'Mission ' + (i + 1) + ' : ' + m.titre + (n ? ', réussie' : ''));
     b.innerHTML = '<span class="no">' + (i + 1) + '</span>' + m.img + '<b>' + m.titre + '</b><span class="et">' + [0, 1, 2].map(function (k) { return '<i class="' + (k < n ? 'on' : '') + '">' + I.etoile + '</i>'; }).join('') + '</span>';
     b.addEventListener('click', function () { sons.clic(); lancer(i); });
-    li.appendChild(b); ol.appendChild(li); if (!n) premier = false;
+    li.appendChild(b); ol.appendChild(li); 
   });
   if (age === '4') parler(ditCarte = premier ? 'Bravo ! Tu as réussi toutes les missions. Tu peux rejouer celle que tu veux.' : 'Touche la mission qui bouge.');
 }

@@ -54,7 +54,7 @@ async function jouerEtape(J, m, n, dernier) {
 async function choisir(J, age) { J.age = age; await J.marque(); await J.touche('.age[data-age="' + age + '"]'); await J.attendre(function () { return __safari.etat.ecran === 'plan'; }, null, 'les missions'); if (age === 4) { await J.pause(200); J.verifie((await J.dit()).length > 10, 'la liste des missions n’est pas annoncée'); } }
 async function partie(J, age) {
   await J.controle('accueil'); await choisir(J, age); await J.controle('missions'); var N = await J.eval(function () { return document.querySelectorAll('.mission').length; });
-  J.verifie(await J.eval(function () { return document.querySelectorAll('.mission:not(:disabled)').length; }) === 1, 'au début, seule la première mission doit être ouverte'); await J.marque(); await J.touche('.mission:not(:disabled)');
+  J.verifie(await J.eval(function () { return document.querySelectorAll('.mission:disabled').length; }) === 0, 'tout est ouvert dès le début'); await J.marque(); await J.touche('.mission:not(:disabled)');
   for (var m = 0; m < N; m++) {
     await J.attendre(function (m) { return __safari.etat.mission === m; }, m, 'mission ' + (m + 1)); var n = +(await J.texte('#num')).split('/')[1]; J.verifie(n > 0, 'mission sans étape');
     for (var k = 0; k < n; k++) {
@@ -66,7 +66,7 @@ async function partie(J, age) {
       await J.touche('#finPlan'); await J.marque(); await J.touche('#ouvreAlbum'); await J.pause(300); await J.controle('album'); if (age === 4) J.verifie((await J.dit()).length > 5, 'l’album s’ouvre sans un mot'); await J.marque(); await J.touche('.page:not(.vide)'); await J.consigne('#ficheFaits', 'fiche de l’album', .4); await J.controle('fiche'); await J.marque(); await J.touche('.page.vide');
       if (age === 4) { await J.pause(300); J.verifie(/Cet animal vit/.test(await J.dit()), 'page vide de l’album muette'); if (J.verifie(await J.voit('#albumRedire'), 'pas de bouton pour réécouter dans l’album')) await J.reecoute('#albumRedire', 'album'); } await J.touche('#fermeAlbum'); await J.marque(); await J.touche('.mission:nth-child(2)');
     } else if (m === 4 && N > 5) {
-      await J.touche('#finPlan'); await J.touche('#changerAge'); await choisir(J, 11 - age); J.verifie(await J.eval(function () { return document.querySelectorAll('.mission:not(:disabled)').length; }) === 1, 'l’autre âge doit partir de la mission 1'); await J.marque(); await J.touche('.mission'); await jouerEtape(J, 0, 0);
+      await J.touche('#finPlan'); await J.touche('#changerAge'); await choisir(J, 11 - age); J.verifie(await J.eval(function () { return document.querySelectorAll('.mission.faite').length; }) === 0, 'l’autre âge doit partir de la mission 1'); await J.marque(); await J.touche('.mission'); await jouerEtape(J, 0, 0);
       await J.touche('#versPlan'); await J.touche('#changerAge'); await choisir(J, age); await J.marque(); await J.touche('.mission:nth-child(6)');
     } else await J.touche('#finSuite');
   }

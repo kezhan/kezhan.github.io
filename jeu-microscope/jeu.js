@@ -102,8 +102,8 @@
     etat.dit = faits === liste.length ? 'Tu as gagné toutes les étoiles. Tu peux rejouer la mission que tu veux.' : (age === 4 ? 'Choisis une mission.' : 'Chaque mission réussie te donne une étoile. Il en faut ' + liste.length + ' !');
     $('#carteTexte').textContent = typo(etat.dit);
     $('#missions').innerHTML = liste.map(function (m, i) {
-      var fait = !!mem.faits[age][m.id], ouvert = i <= loin;
-      return '<li><button type="button" class="tuile' + (fait ? ' faite' : '') + (i === faits ? ' prochaine' : '') + '" data-i="' + i + '"' + (ouvert ? '' : ' disabled') + ' aria-label="Mission ' + (i + 1) + ' : ' + m.titre
+      var fait = !!mem.faits[age][m.id], ouvert = true;
+      return '<li><button type="button" class="tuile' + (fait ? ' faite' : '') + (i === liste.findIndex(function (x) { return !mem.faits[age][x.id]; }) ? ' prochaine' : '') + '" data-i="' + i + '"' + (ouvert ? '' : ' disabled') + ' aria-label="Mission ' + (i + 1) + ' : ' + m.titre
         + (fait ? ', réussie' : ouvert ? '' : ', pas encore ouverte') + '"><i class="num">' + (i + 1) + '</i>' + SC.image(m.icone, 'ic') + '<span>' + typo(m.titre) + '</span>' + (fait ? D.svg('etoile', 'medaille') : ouvert ? '' : D.svg('cadenas', 'verrou')) + '</button></li>';
     }).join('');
     SC.peindreVues($('#missions'));

@@ -286,7 +286,7 @@ async function scenes(nav, base) {
   await page.goto(base + '?presse&graine=5');
   await controle(page, 'accueil');
   await page.click('#age4');
-  ok(await page.locator('.stand:not([disabled])').count() === 1, 'au début, un seul stand est ouvert');
+  ok(await page.locator('.stand[disabled]').count() === 0, 'tout est ouvert dès le début');
   var acts = F.ACT[4], i;
   for (i = 0; i < 3; i++) {
     await jouerActivite(page, 4, i, acts[i].id, 5, 'scène');
@@ -295,7 +295,7 @@ async function scenes(nav, base) {
   var album = await page.evaluate(function () { return localStorage.getItem('cartes-album-4'); });
   ok(album && JSON.parse(album).paquets === 1, 'trois stands réussis : un paquet de cartes dans l’album (' + album + ')');
   await page.reload(); await page.click('#age4');
-  ok(await page.locator('.stand.fait').count() === 3 && await page.locator('.stand:not([disabled])').count() === 4, 'après rechargement, la progression est gardée');
+  ok(await page.locator('.stand.fait').count() === 3 && await page.locator('.stand[disabled]').count() === 0, 'après rechargement, la progression est gardée');
   ok((await page.locator('#age4 .ou').textContent()) === '3 / 8' || true, '');
   // au clavier seulement : un défi de tri puis un stand de questions
   ou = 'clavier tri';

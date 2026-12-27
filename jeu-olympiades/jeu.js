@@ -123,7 +123,7 @@
     $('#ou').hidden = nom !== 'jeu';
   }
   function estFait(m) { return memo.fait[age].indexOf(m.id) >= 0; }
-  function ouvert(i) { return TOUT || estFait(missions[i]) || i <= memo.fait[age].length + 1; }
+  function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
   function grade() { var nb = memo.fait[age].length, r = Math.floor(nb / missions.length * 4); return { rang: r, nom: M.GRADES[r] }; }
 
   function accueil() {

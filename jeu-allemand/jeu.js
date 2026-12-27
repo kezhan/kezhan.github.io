@@ -138,7 +138,7 @@
 
   // ----- la carte : un grand paysage qui défile, le train suit la voie -----
   var ech = 1, trainX = 0, enRoute = false;
-  function ouverte(i) { return i <= davance() || !!etat.fait[age][A.GARES[age][i - 1].id] || !!(joueur() && etat.fait[age][A.GARES[age][i].id]); }
+  function ouverte() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
   function courante() { var d = davance(), k, i; for (k = 0; k < 9; k++) { i = (d + k) % 9; if (!etat.fait[age][A.GARES[age][i].id]) return i; } return 8; }      // la première à faire, à partir de celles qui conviennent
   function arret(i) { return (i + 0.5) * D.PAS + 90; }
   function placeTrain(x) {

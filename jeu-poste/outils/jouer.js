@@ -257,9 +257,9 @@ async function pannes(nav, base) {
   // sans ?tout : les cadenas s'ouvrent au fur et à mesure, et la mémoire tient d'une visite à l'autre
   var q = await ouvrir(nav, base, [1024, 768, true], { tout: false }); q.nom = 'progression';
   await toucher(q, '#age4');
-  ok(await q.locator('.mission:disabled').count() === P.ACTIVITES[4].length - 2, 'progression : deux activités ouvertes au départ');
+  ok(await q.locator('.mission:disabled').count() === 0, 'progression : tout est ouvert dès le début');
   await jouerActivite(q, 4, 1, false);
-  ok(await q.locator('.mission:disabled').count() === P.ACTIVITES[4].length - 3, 'progression : une activité de plus s’ouvre');
+  ok(await q.locator('.mission:disabled').count() === 0, 'progression : tout reste ouvert');
   await q.reload();
   await toucher(q, '#age4');
   ok(await q.locator('.mission.faite').count() === 1, 'progression : l’activité réussie est retenue après rechargement');

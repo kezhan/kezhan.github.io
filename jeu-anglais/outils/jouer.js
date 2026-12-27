@@ -412,7 +412,7 @@ async function tapePartout(j, age, graine) {
     ok(!(m && m.fait[q[0]].maison), 'tape partout ' + q[0] + ' ans (' + q[1] + ') : l’escale n’est PAS validée quand on tape au hasard (' + n + ' touchers)');
     ok(!await page.locator('#cadeau').isVisible(), 'tape partout ' + q[0] + ' ans (' + q[1] + ') : pas de paquet de cartes pour du hasard');
     await controler(j, 'tape partout ' + q[0] + ' ans fin', q[1] === 11 || q[0] === '7');
-    if (await page.locator('#continuer').isVisible()) { await toucher(j, '#continuer'); await allerSurLaCarte(j, q[0]); ok(await page.locator('#plan .lieu[data-i="1"].ferme').count() === 1, 'tape partout ' + q[0] + ' ans : l’escale suivante reste fermée'); }
+    if (await page.locator('#continuer').isVisible()) { await toucher(j, '#continuer'); await allerSurLaCarte(j, q[0]); ok(await page.locator('#plan .lieu.ferme').count() === 0, 'tape partout ' + q[0] + ' ans : tout est ouvert dès le début'); }
     ok(!j.erreursJeu().length, 'tape partout : erreurs JavaScript : ' + j.erreursJeu().join(' | '));
     await j.ctx.close();
   });

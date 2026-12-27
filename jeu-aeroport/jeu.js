@@ -132,7 +132,7 @@
     return Math.max(0, Math.min(A.ACT[a].length - 1, (avances[porte] || 0) - (a === 9 ? A.ACT[7].length : 0)));
   }
   function estFait(a) { return memo.fait[age].indexOf(a.id) >= 0; }
-  function ouvert(i) { return TOUT || i <= loin || estFait(acts[i]) || estFait(acts[i - 1]); }
+  function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
 
   function accueil() {
     toutArreter(); jeu.d = null;

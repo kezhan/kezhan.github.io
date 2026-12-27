@@ -51,8 +51,7 @@ function plan() {
     const li = document.createElement('li'), b = document.createElement('button');
     b.type = 'button'; b.className = 'mission' + (f.includes(i) ? ' faite' : '') + (i === suivante ? ' suivante' : '');
     b.innerHTML = `<i>${i + 1}</i>${icone(m.ico)}<b></b>`; b.querySelector('b').textContent = typo(m.titre);
-    b.disabled = !(f.includes(i) || i === suivante || Q.has('tout'));
-    b.setAttribute('aria-label', `Mission ${i + 1} : ${m.titre}` + (f.includes(i) ? ' (réussie)' : b.disabled ? ' (à débloquer)' : ''));
+    b.setAttribute('aria-label', `Mission ${i + 1} : ${m.titre}` + (f.includes(i) ? ' (réussie)' : ''));
     b.onclick = () => lance(i);
     li.appendChild(b); liste.appendChild(li);
   });

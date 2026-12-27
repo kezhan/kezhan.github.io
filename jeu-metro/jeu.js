@@ -140,7 +140,7 @@
     return Math.max(0, Math.min(M.MISSIONS[a].length - 1, (avances[porte] || 0) - (a === 9 ? M.MISSIONS[7].length : 0)));
   }
   function estFait(m) { return memo.fait[age].indexOf(m.id) >= 0; }
-  function ouvert(i) { return TOUT || i <= loin || estFait(missions[i]) || estFait(missions[i - 1]); }
+  function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
   function grade() { var n = memo.fait[age].length, t = missions.length, r = n >= t ? 4 : n >= Math.ceil(t * 0.7) ? 3 : n >= Math.ceil(t * 0.4) ? 2 : n >= 1 ? 1 : 0; return { rang: r, nom: M.GRADES[r] }; }
 
   function accueil() {

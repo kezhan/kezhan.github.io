@@ -589,11 +589,11 @@ function finMission(i) {
 
 function plan() {
   etat.course++; nettoie(); tais(); retiens(etat.age, 0);
-  const age = etat.age, f = faites(age), tout = Q.has('tout');
+  const age = etat.age, f = faites(age);
   const suivante = MISSIONS[age].findIndex((m, j) => !f.includes(j));
   $('etapes').innerHTML = ETAPES[age].map((e, k) => {
     const cartes = [0, 1, 2].map(j => {
-      const i = k * 3 + j, m = MISSIONS[age][i], fait = f.includes(i), ouvert = tout || fait || i === 0 || f.includes(i - 1);
+      const i = k * 3 + j, m = MISSIONS[age][i], fait = f.includes(i), ouvert = true;
       return `<button type="button" class="carte${i === suivante ? ' suivante' : ''}" data-i="${i}" ${ouvert ? '' : 'disabled'} aria-label="Mission ${i + 1} : ${m.titre}${fait ? ' (réussie)' : ouvert ? '' : ' (fermée)'}">` +
         `<span class="n">${i + 1}</span>${svg(m.ico)}<b>${m.titre}</b>${fait ? svg('ok', 'etat') : ouvert ? '' : svg('cadenas', 'etat')}</button>`;
     }).join('');

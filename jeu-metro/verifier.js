@@ -371,7 +371,7 @@ console.log('  ' + total + ' manches contrôlées ; ' + CTRL.trajet.hasard + ' c
 /* ───────── les fichiers ───────── */
 titre('Fichiers');
 var ici = __dirname, html = fs.readFileSync(path.join(ici, 'index.html'), 'utf8');
-(html.match(/(?:src|href)="([^"]+)"/g) || []).forEach(function (x) { var u = x.replace(/^[^"]+"|"$/g, ''); if (/^https?:/.test(u)) { ok(/fonts\.(googleapis|gstatic)\.com/.test(u), 'lien externe : ' + u); return; } if (u === '../jeux/') return; ok(fs.existsSync(path.join(ici, u)), 'fichier manquant : ' + u); });
+(html.match(/(?:src|href)="([^"]+)"/g) || []).forEach(function (x) { var u = x.replace(/^[^"]+"|"$/g, ''); if (/^https?:/.test(u)) { ok(/fonts\.(googleapis|gstatic)\.com/.test(u), 'lien externe : ' + u); return; } if (u === '../jeux/') return; ok(fs.existsSync(path.join(ici, u.split('?')[0])), 'fichier manquant : ' + u); });
 ok(/href="\.\.\/jeux\/"/.test(html) && /Baloo\+2/.test(html) && /lang="fr"/.test(html) && /\.\.\/cartes\/paquet\.js/.test(html), 'index.html : retour aux jeux, police, langue, paquets');
 ['index.html', 'style.css', 'donnees.js', 'grands.js', 'dessins.js', 'jeu.js'].forEach(function (f) {
   var s = fs.readFileSync(path.join(ici, f), 'utf8');

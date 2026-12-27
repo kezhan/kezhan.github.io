@@ -141,7 +141,7 @@
     $('#carteTexte').textContent = typo(etat.dit);
     $('#missions').innerHTML = liste.map(function (m, i) {
       if (i >= nb1 !== loin) return '';
-      var fait = !!mem[age].faits[m.id], ouvert = fait || i <= avant || i === prochaine, ici = i === Math.min(prochaine, liste.length - 1);
+      var fait = !!mem[age].faits[m.id], ouvert = true, ici = i === Math.min(prochaine, liste.length - 1);
       return '<li><button type="button" class="tuile' + (fait ? ' faite' : '') + (i === prochaine ? ' prochaine' : '') + '" data-i="' + i + '"' + (ouvert ? '' : ' disabled') + ' aria-label="Mission ' + (i + 1) + ' : ' + m.titre + (fait ? ', réussie' : ouvert ? '' : ', pas encore ouverte') + '">'
         + D.ile(i, m.icone) + '<span>' + (age === 4 ? m.court : m.titre) + '</span>' + (fait ? '<i class="med">' + medailles(age, m) + '</i>' : ouvert ? '' : '<i class="verrou">' + D.cadenas() + '</i>') + (ici ? '<i class="pose">' + monDragon() + '</i>' : '') + '</button></li>';
     }).join('');

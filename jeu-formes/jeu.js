@@ -57,8 +57,8 @@
     $('plusDifficile').hidden = i > 1 || i === 1 && !(finie(7) || commencee(9) || cran() >= 8.8);
   }
   function prochain(age) { var n = 0; while (n < D[age].length && note3(age, n)) n++; return Math.min(n, D[age].length - 1); }   // le premier défi pas encore réussi
-  // jusqu'où c'est ouvert : autant de défis que de réussites, pour qu'une ancienne partie ne perde rien
-  function ouvert(age) { return Math.min(Math.max(prochain(age), dAvance(age), memo[age].etoiles.filter(Boolean).length), D[age].length - 1); }
+  // tout est ouvert d'emblée ; le défi conseillé brille
+  function ouvert(age) { return D[age].length - 1; }
 
   /* ───────────── les sons (WebAudio) et la voix ───────────── */
   var ac = null;

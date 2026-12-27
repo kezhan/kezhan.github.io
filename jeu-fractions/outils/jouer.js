@@ -309,7 +309,7 @@ async function scenes(nav, base) {
   for (age of [4, 7]) {
     await o.J.touche(await o.J.ou('#age' + age));
     e = await o.page.evaluate(function () { return [].map.call(document.querySelectorAll('.plat'), function (b) { return b.disabled; }); });
-    ok(!e[0] && e.slice(1).every(function (x) { return x; }), 'progression ' + age + ' : seule la première activité est ouverte au début (' + e + ')');
+    ok(!e.some(Boolean), 'progression ' + age + ' : tout est ouvert dès le début (' + e + ')');
     for (i = 0; i < F.ACT[age].length; i++) {
       if (i === 0) await jouerActivite(o.J, age, 0, 'progression', null, true);
       else {

@@ -49,7 +49,7 @@ module.exports = {
     var porte = '.age[data-age="' + (age <= 5 ? 4 : 7) + '"]', attendu = { 3: ['3', 0, 6], 5: ['4', 3, 8], 7: ['7', 2, 10], 9: ['9', 0, 10], 12: ['9', 7, 10] }[age];
     await J.eval(function () { localStorage.setItem('joueurs-videos', 'non'); });      // la proposition de vidéo (videos/lecteur.js) se poserait sur les boutons touchés par l'essai
     await J.pause(600); await J.controle('accueil'); await J.clic(porte); await J.pause(1700); await J.controle('place');
-    var c = await place(J); J.verifie(c.lot === attendu[0] && c.i === attendu[1] && c.n === attendu[2] && c.ouverts === attendu[1] + 1, age + ' ans, au départ : ' + JSON.stringify(c)); J.note('série ' + c.lot + ', stand ' + (c.i + 1));
+    var c = await place(J); J.verifie(c.lot === attendu[0] && c.i === attendu[1] && c.n === attendu[2] && c.ouverts === c.n, age + ' ans, au départ : ' + JSON.stringify(c)); J.note('série ' + c.lot + ', stand ' + (c.i + 1));
     J.verifie(c.autre === { 3: 'Autres stands', 5: '', 7: '', 9: 'Premiers stands', 12: 'Premiers stands' }[age], 'le bouton de l’autre série : « ' + c.autre + ' »');
     if (age === 9) { await J.clic('#autre'); await J.pause(1300); await J.controle('premiers stands'); c = await place(J); J.verifie(c.lot === '7' && c.autre === 'Grands stands', 'les premiers stands restent là : ' + JSON.stringify(c)); await J.clic('#autre'); await J.pause(900); }
     var ids = age === 3 ? E.ETAPES['3'].map(function (s) { return s.id; }) : age === 5 ? ['animales'] : age === 7 ? ['loteria'] : GR.ETAPES.slice(age === 9 ? 0 : 5, age === 9 ? 5 : 10).map(function (s) { return s.id; }).sort(function (a, b) { return age === 12 ? (a === 'viajes' ? -1 : b === 'viajes' ? 1 : 0) : 0; });

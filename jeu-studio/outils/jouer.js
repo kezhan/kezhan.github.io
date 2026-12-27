@@ -304,19 +304,19 @@ async function scenes(nav, base) {
   await neuf(); J = new Joueur(page, false, 'progression');
   await page.goto(base + '?presse&graine=4'); await inspecter(page, 'accueil'); await capture(page, 'accueil-1024');
   await J.touche('#age4');
-  ok(await page.evaluate(function () { var a = document.querySelectorAll('.atelier'); return !a[0].disabled && a[1].disabled && a[7].disabled; }), 'progression : seul le premier atelier devrait être ouvert');
+  ok(await page.evaluate(function () { return !document.querySelector('.atelier:disabled'); }), 'progression : tout est ouvert dès le début');
   for (i = 0; i < 3; i++) {
     await J.touche('.atelier[data-i="' + i + '"]'); d = F.defis(4, F.ACT[4][i].id, 4);
     for (k = 0; k < d.length; k++) { J.ou = 'progression ' + F.ACT[4][i].id + ' ' + (k + 1); if (!(await jouerDefi(J, d[k], k))) return; }
     await page.waitForFunction(function () { return document.body.dataset.ecran === 'fete'; }, null, { timeout: 3000 });
-    if (i < 2) { ok(await page.evaluate(function () { return !document.querySelector('.cadeau'); }), 'paquet offert trop tôt'); await J.touche('#versCarte'); ok(await page.evaluate(function (n) { var a = document.querySelectorAll('.atelier'); return a[n].classList.contains('fait') && !a[n + 1].disabled && a[n + 2].disabled; }, i), 'progression : l\'atelier suivant ne s\'ouvre pas'); }
+    if (i < 2) { ok(await page.evaluate(function () { return !document.querySelector('.cadeau'); }), 'paquet offert trop tôt'); await J.touche('#versCarte'); ok(await page.evaluate(function (n) { var a = document.querySelectorAll('.atelier'); return a[n].classList.contains('fait') && !a[n + 1].disabled && !a[n + 2].disabled; }, i), 'progression : l\'atelier suivant ne s\'ouvre pas'); }
   }
   ok(await page.evaluate(function () { var c = document.querySelector('.cadeau a'); return !!c && /cartes\/index\.html\?age=4$/.test(c.getAttribute('href')) && JSON.parse(localStorage.getItem('cartes-album-4')).paquets === 1; }), 'pas de paquet de cartes après trois ateliers');
   await inspecter(page, 'fête avec paquet'); await capture(page, 'fete-paquet');
   await page.reload();
   ok(await page.evaluate(function () { return document.querySelector('#age4 .ou').textContent === '3 / 8' && document.querySelector('#age7 .ou').textContent === '0 / 10'; }), 'le rechargement oublie la progression');
   await J.touche('#age7');
-  ok(await page.evaluate(function () { var a = document.querySelectorAll('.atelier'); return !a[0].disabled && a[1].disabled && !a[9].disabled; }), '7 ans : le premier atelier et Mon studio devraient être ouverts');
+  ok(await page.evaluate(function () { var a = document.querySelectorAll('.atelier'); return a.length > 9 && !document.querySelector('.atelier:disabled'); }), '7 ans : tout est ouvert dès le début');
   // le son coupé se retient, et les bruitages montrent alors leur image
   await J.touche('#son'); await page.reload();
   ok(await page.evaluate(function () { return document.querySelector('#son').getAttribute('aria-pressed') === 'true'; }), 'le son coupé n\'est pas retenu');

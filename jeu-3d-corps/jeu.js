@@ -1194,13 +1194,13 @@ function accueil() {
 }
 function plan() {
   nettoie(); montre('plan');
-  const M = MISSIONS[etat.age], f = faites(etat.age), tout = Q.has('tout');
+  const M = MISSIONS[etat.age], f = faites(etat.age);
   const suivante = M.findIndex(m => !f.includes(m.id));
   $('plan').querySelector('h2').textContent = suivante < 0 ? typo('Tout le voyage est fait, bravo !') : 'La carte du voyage';
   const boite = $('missions'); boite.innerHTML = '';
   M.forEach((m, i) => {
     const b = document.createElement('button'); b.type = 'button';
-    const faite = f.includes(m.id), ouverte = tout || faite || i === suivante;
+    const faite = f.includes(m.id), ouverte = true;
     b.className = 'mission' + (faite ? ' faite' : '') + (i === suivante ? ' suivante' : '');
     b.disabled = !ouverte;
     b.innerHTML = `<small>${i + 1}</small><img alt="" src="${IMG[m.vignette] || ''}"><b>${m.titre}</b>`;

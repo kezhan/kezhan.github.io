@@ -497,7 +497,7 @@ var SCENES = {
     ok(await k.page.getAttribute('#son', 'aria-pressed') === 'true', 'le son coupé est retenu');
     ok((await k.page.textContent('#age4 .ou')).trim() === '2 / 6', 'la porte des 4 ans annonce 2 / 6');
     await clic(k, '#age4'); await k.page.waitForFunction(function () { return document.body.dataset.ecran === 'atelier'; });
-    ok(await k.page.locator('.etabli.fait').count() === 2 && await k.page.locator('.etabli.prochain').count() === 1 && await k.page.locator('.etabli.ferme').count() === 3, 'atelier repris : 2 réussis, 1 à faire, 3 fermés');
+    ok(await k.page.locator('.etabli.fait').count() === 2 && await k.page.locator('.etabli.prochain').count() === 1 && await k.page.locator('.etabli.ferme').count() === 0, 'atelier repris : 2 réussis, 1 proposé, aucun fermé');
     // rejouer un établi déjà réussi ne redonne ni étoile ni paquet
     await jouerEtabli(k, 4, 2, 'circuit', 'reprise');
     ok(await k.page.locator('.cadeau').count() === 1, 'troisième établi : un paquet');

@@ -226,7 +226,7 @@ async function jouerAge(p, age, t, voirTout) {
   await controler(p, ou0 + ' mur'); await capture(p, ou0 + '-mur-debut');
   const n = await p.locator('#cadres .cadre').count();
   const fermes = await p.locator('#cadres .cadre:disabled').count();
-  dit(fermes === n - 1, ou0 + ' : au départ une seule étape ouverte (' + (n - fermes) + ' sur ' + n + ')');
+  dit(fermes === 0, ou0 + ' : tout est ouvert dès le début (' + (n - fermes) + ' sur ' + n + ')');
   await bouton(p, '#cadres .cadre');
   for (let i = 0; i < n; i++) {
     await pause(p, 250);
@@ -341,7 +341,7 @@ async function tordus(nav) {
   e = await etat(p); dit(e.ecran === 'jeu' && e.i === 1, 'double toucher sur « suivant » : on arrive à l’étape 2, pas plus loin (étape ' + (e.i + 1) + ')');
   // rechargement en cours de partie, puis bouton retour du navigateur
   await p.reload(); await p.waitForSelector('.age'); await p.click('.age[data-age="4"]'); await pause(p, 200);
-  dit(await p.locator('#cadres .cadre.fait').count() === 1 && await p.locator('#cadres .cadre:not(:disabled)').count() === 2, 'rechargement en cours de partie : l’étape réussie est gardée, la suivante est ouverte');
+  dit(await p.locator('#cadres .cadre.fait').count() === 1 && await p.locator('#cadres .cadre:disabled').count() === 0, 'rechargement en cours de partie : l’étape réussie est gardée');
   await p.locator('#cadres .cadre').nth(1).click(); await pause(p, 200);
   await p.goBack().catch(() => null); await pause(p, 300);
   await p.goto(ADR); await p.waitForSelector('.age'); await p.click('.age[data-age="4"]'); await pause(p, 200);

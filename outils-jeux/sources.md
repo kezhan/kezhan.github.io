@@ -15,6 +15,35 @@ jamais ajoutés au dépôt) : la colonne « Lu » dit alors « données ». Les 
 
 Les évidences (« le couteau coupe ») ne sont pas listées.
 
+## jeu-olympiades
+
+Le carnet de records. Le vol du javelot est un calcul simple (même force, lâché à 1,8 m, le bras pousse un peu moins bien vers le haut, sans l’air) : il montre l’idée, pas un vrai lancer.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| 100 m : Usain Bolt 9,58 s (2009), Florence Griffith-Joyner 10,49 s (1988) | confirmé ; le vent de la course de 1988 est discuté | [100 mètres, Wikipédia](https://www.Wikipedia.com/wiki/100m) ; [Track & Field News](https://trackandfieldnews.com/records/womens-world-records/) | extrait |
+| Longueur : Mike Powell 8,95 m (1991), Galina Chistyakova 7,52 m (1988) | confirmé | [Olympics.com](https://olympics.com/en/news/athletics-all-track-and-field-world-records-at-a-glance) | extrait |
+| Javelot : Jan Železný 98,48 m (1996), Barbora Špotáková 72,28 m (2008) | confirmé | [Olympics.com](https://olympics.com/en/news/javelin-throw-world-record) ; [World Athletics](https://worldathletics.org/records/by-discipline/throws/javelin-throw/outdoor/men) | extrait |
+| Le meilleur angle du javelot est un peu plus bas que 45 degrés | confirmé | [Topend Sports](https://www.topendsports.com/biomechanics/angle-of-release.htm) ; [arXiv](https://arxiv.org/abs/physics/0601148) | extrait |
+| Le guépard Sarah : 100 m en 5,95 s (2012) | confirmé | [Zoo de Cincinnati](https://cincinnatizoo.org/cincinnati-zoo-cheetah-sets-new-world-speed-record/) ; [Guinness](https://www.guinnessworldrecords.com/world-records/91623-fastest-100-m-by-a-land-mammal) | extrait |
+| Kangourou roux : un bond de 12,80 m | confirmé | [Guinness](https://www.guinnessworldrecords.com/world-records/70437-longest-jump-by-a-kangaroo) | extrait |
+| Saut sans élan : Arne Tvervaag 3,71 m (1968) | confirmé ; 3,73 m sauté en 2015, hors compétition d’athlétisme | [reference.org](https://reference.org/facts/Standing_long_jump/TN81dGCe) | extrait |
+| Réagir en moins de 0,1 s compte comme un faux départ | confirmé | [False start, Wikipédia](https://en.wikipedia.org/wiki/False_start) | extrait |
+| L’équilibre vient des yeux, de l’oreille interne et des muscles ; yeux fermés, c’est plus dur | confirmé | [Université de Liège](https://orbi.uliege.be/bitstream/2268/22128/1/03.2008%20A.Frisch%20GIBL%20Evaluation%20equilibre%20force%20jeunes.pdf) | extrait |
+| À la fin du 100 m, même les champions ralentissent un peu | confirmé | [World Athletics, la science du sprint](https://worldathletics.org/competitions/world-athletics-ultimate-championship/2026/news/feature/the-science-of-sprinting) ; [ISBS, université de Constance](https://ojs.ub.uni-konstanz.de/cpa/article/view/4870/4509) | extrait |
+
+## jeu-patisserie
+
+Les cinq recettes du « vrai gâteau ». Les quantités ont été lues en extrait ; les recettes n’ont pas été cuisinées.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Gâteau au yaourt : 1 pot de yaourt, 2 de sucre, 3 de farine, ½ d’huile, 3 œufs, 1 sachet de levure, 180 °C, 30 à 35 min | confirmé | [Larousse](https://www.larousse.fr/articles/cuisine/gateau-pommes-yaourt-moelleux-la-douceur-rustique-qui-fait-lunanimite-des-la-premiere-bouchee) ; [ICEM-Freinet](https://www.icem-freinet.fr/jmag/jnet/Jnet_199_Le_gateau_au_yaourt.pdf) | extrait |
+| Quatre-quarts : peser les œufs, puis le même poids de sucre, de beurre et de farine ; environ 170 °C, 50 min | confirmé | [Meilleur du Chef](https://meilleurduchef.com/fr/recette/quatre-quarts.html) ; [Morbihan](https://morbihan.com/decouvrir/gastronomie-bretonne/carnet-des-recettes/recette-du-quatre-quarts-breton) | extrait |
+| Sablés écossais : 1 part de sucre, 2 de beurre, 3 de farine ; 160 °C, 45 à 50 min | confirmé | [Scottish Scran](https://scottishscran.com/petticoat-tails-shortbread-recipe/) ; [Shortbread, Wikipédia](https://en.wikipedia.org/wiki/Shortbread) | extrait |
+| Crêpes : 250 g de farine, 3 œufs, 50 cl de lait, repos 1 h, environ 20 crêpes | confirmé | [Morbihan](https://morbihan.com/decouvrir/gastronomie-bretonne/carnet-des-recettes/recette-de-la-pate-a-crepes/) | extrait |
+| Chapatis : 225 g de farine complète, 150 mL d’eau, repos 30 min, 6 pains | confirmé | [Asma Khan, The Happy Foodie](https://thehappyfoodie.co.uk/recipes/asma-khans-chapati-wholemeal-bread/) | extrait |
+
 ## jeu-pompiers
 
 | Affirmation | Verdict | Source | Lu |

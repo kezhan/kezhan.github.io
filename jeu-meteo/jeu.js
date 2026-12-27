@@ -259,7 +259,7 @@
   function versCarte() {
     oublier(); taire(); poser({ t: 'soleil', s: 'printemps' }, true); M.enCours = null;
     var ol = $('missions'), faits = memo[age].faits, prochain = dAvance(age), loin; while (faits.indexOf(prochain) >= 0) prochain++; if (prochain >= M[age].length) { prochain = 0; while (faits.indexOf(prochain) >= 0) prochain++; }
-    loin = Math.max(prochain, dAvance(age)); majSeries();
+    loin = M[age].length; majSeries();
     ol.innerHTML = '';
     M[age].forEach(function (mi, i) {
       var li = el('li'), b = el('button', faits.indexOf(i) >= 0 ? 'fait' : i === prochain ? 'ici' : ''), n = memo[age].etoiles[i] || 0;

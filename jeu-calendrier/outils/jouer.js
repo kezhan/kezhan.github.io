@@ -215,7 +215,7 @@ async function parcours(nav, L, H, age, journal) {
     await verifier(page, erreurs, ou0 + ' carte', t + '_a' + age + '_carte');
     const nb = await page.evaluate(a => window.RondeDuTemps.etapes[a].length, age);
     const fermees = await page.locator('.etape:disabled').count();
-    if (fermees !== nb - 1) souci(ou0, 'au départ, seule la première étape devrait être ouverte (' + fermees + ' fermées sur ' + nb + ')');
+    if (fermees) souci(ou0, 'tout est ouvert dès le début (' + fermees + ' fermées sur ' + nb + ')');
     await toucher(page, '.etape[data-i="0"]', ou0);
     for (let i = 0; i < nb; i++) {
       const ou = ou0 + ' étape ' + (i + 1), pre = t + '_a' + age + '_e' + String(i + 1).padStart(2, '0');
@@ -497,7 +497,7 @@ const EPREUVES = {
       await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => window.RondeDuTemps && document.querySelector('#grandeRoue svg'));
       await verifier(page, erreurs, ou + ' après rechargement');
       await toucher(page, '.age[data-age="7"]', ou); await jusqua(page, () => window.RondeDuTemps.etat.ecran === 'carte', null, 'carte');
-      if (await page.locator('.etape.faite').count() !== 1 || await page.locator('.etape:not(:disabled)').count() !== 2) souci(ou, 'après rechargement, la progression n’est pas celle attendue');
+      if (await page.locator('.etape.faite').count() !== 1 || await page.locator('.etape:disabled').count()) souci(ou, 'après rechargement, la progression n’est pas celle attendue');
       // la maison en pleine question, puis on revient : pas de minuterie fantôme
       await toucher(page, '.etape[data-i="1"]', ou); await pret(page); await repondreJuste(page, await etatJeu(page), ou);
       await toucher(page, '#maison', ou); await attendre(page, 1800);

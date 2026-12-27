@@ -198,7 +198,7 @@
     var i = SERIES.indexOf(etat.age); loin = dAvance(etat.age); $('#plusFacile').hidden = i < 1;
     $('#plusDifficile').hidden = i > 1 || i === 1 && !(finie('7') || mem['9'].faits.length > 0 || cran() >= 8.8);
   }
-  function ouverte(k) { var f = mem[etat.age].faits, l = M[etat.age]; return k <= loin || f.indexOf(l[k].id) >= 0 || f.indexOf(l[k - 1].id) >= 0; }
+  function ouverte() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
   function carte() {
     toutArreter(); montrer('carte'); majSeries();
     var l = M[etat.age], f = mem[etat.age].faits, n = l.filter(function (m) { return f.indexOf(m.id) >= 0; }).length, premier = -1;

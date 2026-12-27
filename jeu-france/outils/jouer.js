@@ -216,7 +216,7 @@ async function toutJouer(nav, taille, o) {
     var age = a ? '7' : '4';
     await taper(p, '.age[data-age="' + age + '"]'); await p.waitForTimeout(450);
     var n = await p.locator('.tampon').count(), fermees = await p.locator('.tampon:disabled').count();
-    if (fermees !== n - 1) souci(nom + ' ' + age + ' ans : au départ, ' + fermees + ' étapes fermées sur ' + n);
+    if (fermees) souci(nom + ' ' + age + ' ans : au départ, ' + fermees + ' étapes fermées sur ' + n);
     await verifierEcran(p, nom + ' carnet ' + age); await capture(p, nom + '-' + age + 'ans-carnet-debut');
     for (var i = 0; i < n; i++) { if (!(await jouerEtape(p, age, i, nom, { captures: nom }))) { await p.goto(URL); await p.waitForTimeout(500); await taper(p, '.age[data-age="' + age + '"]'); await p.waitForTimeout(450); continue; } await auCarnet(p); }
     await verifierEcran(p, nom + ' carnet ' + age + ' (fin)'); await capture(p, nom + '-' + age + 'ans-carnet-fin');
@@ -410,7 +410,7 @@ async function rechargement(nav) {
   await verifierEcran(p, nom + ' accueil après rechargement');
   await taper(p, '.age[data-age="7"]'); await p.waitForTimeout(450);
   var faites = await p.locator('.tampon.fait').count(), ouvertes = await p.locator('.tampon:not(:disabled)').count();
-  if (faites !== 1 || ouvertes !== 2) souci(nom + ' : après rechargement en cours d’étape, ' + faites + ' tampon(s), ' + ouvertes + ' étape(s) ouverte(s)'); else ok('rechargement au milieu de l’étape 2 : retour à l’accueil, le tampon 1 est gardé, l’étape 2 est à refaire');
+  if (faites !== 1 || ouvertes !== await p.locator('.tampon').count()) souci(nom + ' : après rechargement en cours d’étape, ' + faites + ' tampon(s), ' + ouvertes + ' étape(s) ouverte(s)'); else ok('rechargement au milieu de l’étape 2 : retour à l’accueil, le tampon 1 est gardé, l’étape 2 est à refaire');
   // retour arrière du navigateur au milieu d'une étape, puis « suivant » : le jeu repart proprement
   await taper(p, '.tampon[data-i="1"]'); await p.waitForTimeout(450); await taper(p, '#pret'); await p.waitForTimeout(450);
   await p.goto('about:blank'); await p.goBack(); await p.waitForTimeout(800);

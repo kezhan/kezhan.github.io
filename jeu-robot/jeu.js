@@ -183,8 +183,8 @@
     niv.forEach(function (v, i) {
       if (deux && loin !== i >= PREMIERES) return;
       var li = document.createElement('li'), b = document.createElement('button'), et = et3(etat.age, i);
-      b.type = 'button'; b.className = et ? 'fait' : i <= ouvert ? 'ouvert' + (i !== suite && avance(etat.age) ? ' calme' : '') : 'ferme'; b.disabled = i > ouvert && !et;
-      b.setAttribute('aria-label', 'Mission ' + (i + 1) + (et ? ', réussie' : b.disabled ? ', pas encore ouverte' : ''));
+      b.type = 'button'; b.className = et ? 'fait' : 'ouvert' + (i !== suite ? ' calme' : ''); b.disabled = false;
+      b.setAttribute('aria-label', 'Mission ' + (i + 1) + (et ? ', réussie' : ''));
       b.innerHTML = '<b>' + (i + 1) + '</b><span class="et">' + [1, 2, 3].map(function (k) { return '<i' + (k <= et ? ' class="on"' : '') + '></i>'; }).join('') + '</span>' + (v.bogue ? '<em>bogue</em>' : '');
       b.addEventListener('click', function () { if (!pret()) return; audio(); son.pose(); ouvrir(i); });
       li.appendChild(b); liste.appendChild(li);

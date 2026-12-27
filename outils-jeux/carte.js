@@ -19,8 +19,6 @@ var PROCHES = [
 ];
 // Les jeux anciens à reprendre, du plus faible au plus fort : jugés sur l'image, les gestes et ce qui manque.
 var REPRENDRE = [
-  ['jeu-patisserie', 'Ranger des gâteaux : de vraies recettes, doubler, partager, peser.'],
-  ['jeu-olympiades', 'Toucher au bon moment : chronomètre, mesures, records comparés ; les sports et ce qu’ils demandent.'],
   ['jeu-ferme', 'Quatre saisons en images : une ferme qui vit, où l’on revient.'],
   ['jeu-maison', 'Proche des vraies tâches : le relier au carnet des missions.'],
   ['jeu-aeroport', 'Panneaux et questions : voler vraiment, le vent et la portance.'],

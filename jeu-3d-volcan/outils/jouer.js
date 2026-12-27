@@ -94,7 +94,7 @@ async function pas(J, d, age, i, n) {
 async function partie(J, age) {
   var d = await D, L = d.MISSIONS[age]; await J.controle('accueil'); J.age = age; await J.touche('.age[data-age="' + age + '"]'); await J.attendre(function () { return __jeu.etat.ecran === 'plan'; }, null, 'le plan'); await J.controle('plan');
   if (age === 4) { await J.pause(200); J.verifie(/mission entourée/.test(await J.dit()), 'le plan n’est pas annoncé'); await J.reecoute('#redire', 'plan'); }
-  J.verifie(await J.eval(function () { return document.querySelectorAll('.carte:not([disabled])').length; }) === 1, 'au début, seule la première mission doit être ouverte'); await J.marque(); await J.touche('.carte.suivante');
+  J.verifie(await J.eval(function () { return document.querySelectorAll('.carte[disabled]').length; }) === 0, 'tout est ouvert dès le début'); await J.marque(); await J.touche('.carte.suivante');
   for (var i = 0; i < L.length; i++) {
     for (var n = 0; n < L[i].pas.length; n++) {
       await pas(J, d, age, i, n);
@@ -104,7 +104,7 @@ async function partie(J, age) {
     J.verifie(await J.voit('#paquet') === (i % 3 === 2), 'mission ' + (i + 1) + ' : paquet de cartes ' + (i % 3 === 2 ? 'absent' : 'donné trop tôt'));
     if (i === 5) {
       await J.touche('#finPlan'); await J.attendre(function () { return __jeu.etat.ecran === 'plan' && !document.getElementById('voile').classList.contains('vu'); }, null, 'le plan'); await J.touche('#changerAge'); J.age = 11 - age; await J.marque(); await J.touche('.age[data-age="' + J.age + '"]');
-      J.verifie(await J.eval(function () { return document.querySelectorAll('.carte:not([disabled])').length; }) === 1, 'l’autre âge doit repartir de la mission 1'); await J.touche('.carte.suivante'); await J.attendre(function () { return __jeu.etat.ecran === 'jeu' && document.getElementById('texte').textContent; }, null, 'mission 1 de l’autre âge'); await J.consigne('#texte', 'autre âge');
+      J.verifie(await J.eval(function () { return document.querySelectorAll('.carte.suivante').length; }) === 1, 'l’autre âge doit repartir de la mission 1'); await J.touche('.carte.suivante'); await J.attendre(function () { return __jeu.etat.ecran === 'jeu' && document.getElementById('texte').textContent; }, null, 'mission 1 de l’autre âge'); await J.consigne('#texte', 'autre âge');
       await J.touche('#versPlan'); await J.attendre(function () { return __jeu.etat.ecran === 'plan' && !document.getElementById('voile').classList.contains('vu'); }, null, 'le plan'); await J.touche('#changerAge'); J.age = age; await J.touche('.age[data-age="' + age + '"]'); await J.controle('plan au milieu');
       J.verifie(await J.eval(function () { return document.querySelector('.carte.suivante').dataset.i; }) === '6', 'au retour, la mission 7 doit être la suivante'); await J.marque(); await J.touche('.carte.suivante');
     } else if (i < L.length - 1) { await J.marque(); await J.touche('#finSuite'); }

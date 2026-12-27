@@ -135,7 +135,7 @@
     $('#ou').hidden = nom !== 'jeu';
   }
   function estFait(r) { return memo.fait[age].indexOf(r.id) >= 0; }
-  function ouvert(i) { return TOUT || i <= avance || estFait(recettes[i]) || estFait(recettes[i - 1]); }
+  function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
 
   function accueil() {
     toutArreter();
@@ -153,6 +153,7 @@
     recettes.forEach(function (r, i) { if (!estFait(r) && (prochain < 0 || prochain < avance && i >= avance)) prochain = i; });
     auFond = recettes.length > 10 && (page != null ? page : nouveau ? jeu.i >= 10 : prochain >= 10);
     var saut = auFond ? 10 : 0;
+    $('#versVrai .dessin').innerHTML = D.svg(D.gateaux.quatrequarts, '0 0 200 170');
     $('#autrePage').hidden = recettes.length <= 10; $('#autrePage').textContent = auFond ? 'Premières recettes' : 'Grandes recettes';
     $('#etageres').innerHTML = [0, 1].map(function (t) {
       return '<div class="etagere">' + recettes.slice(saut + t * 5, saut + t * 5 + 5).map(function (r, j) {

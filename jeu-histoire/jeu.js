@@ -55,8 +55,8 @@
     if (document.documentElement.getAttribute('data-palier') === porte) ouvertes[porte] = JR.avance(petit() ? H.AGES[3].concat(H.AGES[4]) : H.AGES[7].concat(H.AGES[9]));
     return Math.max(0, Math.min(missions().length, (ouvertes[porte] || 0) - avant));
   }
-  const libre = m => { const ms = missions(), i = ms.indexOf(m); return i <= avance() || estFait(m) || estFait(ms[i - 1]); };
-  const epOuverte = i => joueur() ? deEp(EP[i].id).some(libre) : i === 0 || epFinie(EP[i - 1].id);
+  const libre = () => true;      // tout est ouvert d’emblée ; l’époque conseillée brille
+  const epOuverte = () => true;
   // la mission proposée : la première à faire, à partir de celles qui conviennent au joueur
   function proposee() { const ms = missions(), n = avance(); return ms.slice(n).concat(ms.slice(0, n)).find(m => !estFait(m)); }
   // Une question, un seul avis au moteur : faux dès la première erreur, vrai si elle est réussie du premier coup ; jamais pour une mission déjà réussie.
@@ -229,7 +229,7 @@
       el.className = 'epoque' + (ouverte ? '' : ' fermee') + (finie ? ' finie' : '') + (ouverte && !finie && (!j || ms.indexOf(offre) >= 0) ? ' active' : '');
       $('.epoque-bouton', el).setAttribute('aria-label', e.nom + ', ' + e.quand + (ouverte ? '' : ' (pas encore ouverte)'));
       $('.verrou', el).hidden = ouverte; $('.tampon-mini', el).hidden = !finie;
-      $('.pastilles', el).innerHTML = ms.map((m, k) => { const ok = j ? libre(m) : ouverte && (k === 0 || estFait(ms[k - 1])); return '<button class="pastille' + (estFait(m) ? ' faite' : '') + (m === prochaine && ouverte ? ' prochaine' : '') + '" data-mission="' + m.id + '"' + (ok ? '' : ' disabled') + ' aria-label="Mission ' + (k + 1) + '\u00a0: ' + m.titre + (estFait(m) ? ' (réussie)' : '') + '">' + (estFait(m) ? '<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' : (k + 1)) + '</button>'; }).join('');
+      $('.pastilles', el).innerHTML = ms.map((m, k) => { const ok = true; return '<button class="pastille' + (estFait(m) ? ' faite' : '') + (m === prochaine && ouverte ? ' prochaine' : '') + '" data-mission="' + m.id + '"' + (ok ? '' : ' disabled') + ' aria-label="Mission ' + (k + 1) + '\u00a0: ' + m.titre + (estFait(m) ? ' (réussie)' : '') + '">' + (estFait(m) ? '<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' : (k + 1)) + '</button>'; }).join('');
     });
     if (parle && parlant()) plusTard(() => dire(ditMachine = tout ? 'Tu as visité toutes les époques\u00a0! Tu peux rejouer.' : 'Où allons-nous\u00a0? Touche une époque.' + (j ? ' Celle qui brille, c’est\u00a0: ' + epDe(offre.ep).nom + '.' : '')), 300);
   }

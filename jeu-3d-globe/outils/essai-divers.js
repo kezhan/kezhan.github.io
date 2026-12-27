@@ -257,9 +257,7 @@ const essais = {
     await page.keyboard.press('+'); await pause(200); verifie((await vue(page)).zoom > v0.zoom, 'touche + : on s’approche');
     await page.click('#bPasseport'); await pause(300);
     const n = await page.evaluate(() => [document.querySelectorAll('#pPages li').length, document.querySelectorAll('#pPages li.ferme').length]);
-    verifie(n[0] === 11 && n[1] === 10, 'passeport : 11 missions, 10 encore fermées');
-    await page.click('#pPages li:nth-child(5) button'); await pause(300);
-    verifie(await page.evaluate(() => !document.getElementById('passeport').hidden && /précédentes/.test(document.getElementById('pLecture').textContent)), 'une mission fermée ne s’ouvre pas et dit pourquoi');
+    verifie(n[0] === 11 && n[1] === 0, 'passeport : 11 missions, toutes ouvertes');
     await page.keyboard.press('Escape'); await pause(200);
     verifie(await page.evaluate(() => document.getElementById('passeport').hidden), 'Échap ferme le passeport');
     verifie(!soucis.length, 'aucune erreur (' + soucis.join(' ; ') + ')');

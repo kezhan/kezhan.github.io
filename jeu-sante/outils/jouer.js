@@ -336,7 +336,7 @@ async function parcours(nav, taille, age, o) {
   await capture(p, o.dossier, prefixe + '-carte');
   var total = await p.evaluate(function () { return window.Missions.M[document.body.dataset.serie].length; });
   var fermees = await p.evaluate(function () { return document.querySelectorAll('.mission:disabled').length; });
-  if (fermees !== total - 1) souci(prefixe + ' : ' + fermees + ' missions fermées au départ (attendu ' + (total - 1) + ')');
+  if (fermees) souci(prefixe + ' : ' + fermees + ' missions fermées au départ (attendu 0)');
   for (var mi = 0; mi < total; mi++) {
     var b = await jouerMission(p, mi, { erreurs: true, dossier: o.dossier, prefixe: prefixe, captures: o.captures, vus: vus, nom: nom });
     if (!b) { souci(prefixe + ' : parcours interrompu à la mission ' + (mi + 1)); break; }
@@ -517,7 +517,7 @@ async function epreuves(nav, dossier) {
   if (e.ecran !== 'accueil' && e.ecran !== 'carte') souci(ou + ' : écran « ' + e.ecran + ' » après rechargement');
   if (e.ecran === 'accueil') await versCarte(p, '4', ou);
   q = await p.evaluate(function () { return { faites: document.querySelectorAll('.mission.fait').length, ouvertes: document.querySelectorAll('.mission:not(:disabled)').length }; });
-  if (q.faites !== 1 || q.ouvertes !== 2) souci(ou + ' : ' + q.faites + ' mission faite et ' + q.ouvertes + ' ouvertes après rechargement (attendu 1 et 2)');
+  if (q.faites !== 1 || q.ouvertes !== 8) souci(ou + ' : ' + q.faites + ' mission faite et ' + q.ouvertes + ' ouvertes après rechargement (attendu 1 et 8)');
   await controler(p, ou + ' (carte)');
   // retour arrière du navigateur depuis une partie : on ne doit pas rester sur un écran cassé
   await toucher(p, '.mission[data-k="1"]', ou); await p.waitForTimeout(300);

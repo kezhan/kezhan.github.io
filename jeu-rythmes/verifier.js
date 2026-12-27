@@ -195,7 +195,7 @@ var ici = __dirname, html = fs.readFileSync(path.join(ici, 'index.html'), 'utf8'
   var u = x.replace(/^[a-z]+="|"$/g, '');
   if (/^https:\/\/fonts\.(googleapis|gstatic)\.com/.test(u)) return;
   ok(!/^https?:/.test(u), 'index.html', 'ressource externe : ' + u);
-  if (!/^https?:/.test(u) && u !== '../jeux/') ok(fs.existsSync(path.join(ici, u)), 'index.html', 'fichier absent : ' + u);
+  if (!/^https?:/.test(u) && u !== '../jeux/') ok(fs.existsSync(path.join(ici, u.split('?')[0])), 'index.html', 'fichier absent : ' + u);
 });
 ok(/href="\.\.\/jeux\/"/.test(html) && /lang="fr"/.test(html) && /Baloo\+2/.test(html), 'index.html', 'lien retour, langue et police');
 ['index.html', 'style.css', 'donnees.js', 'grands.js', 'dessins.js', 'jeu.js'].forEach(function (f) {

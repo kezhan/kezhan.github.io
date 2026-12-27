@@ -56,8 +56,8 @@ async function mission(J, m) {
 }
 async function choisir(J, age) { J.age = age; await J.marque(); await J.touche('.age[data-age="' + age + '"]'); await J.attendre(function () { return __jeu.etat().ecran === 'menu'; }, null, 'les missions'); await J.consigne('#mPhrase', 'les missions'); }
 async function partie(J, age) {
-  await J.controle('accueil'); await choisir(J, age); await J.controle('missions'); var N = await J.eval(function () { return document.querySelectorAll('.mis').length; }); J.verifie(await J.eval(function () { return document.querySelectorAll('.mis.fermee').length; }) === N - 1, 'au début, seule la première mission doit être ouverte');
-  await J.marque(); await J.touche('.mis.fermee'); await J.consigne('#mPhrase', 'mission fermée'); await J.marque(); await J.touche('.mis[data-m="1"]');
+  await J.controle('accueil'); await choisir(J, age); await J.controle('missions'); var N = await J.eval(function () { return document.querySelectorAll('.mis').length; }); J.verifie(await J.eval(function () { return document.querySelectorAll('.mis.fermee').length; }) === 0, 'tout est ouvert dès le début');
+  await J.marque(); await J.touche('.mis[data-m="1"]');
   for (var m = 0; m < N; m++) {
     if (m === 2) { await J.attendre(function () { return __jeu.etat().ecran === 'jeu'; }, null, 'mission 3'); await J.recharger(); await choisir(J, age); await J.marque(); await J.touche('.mis[data-m="3"]'); }
     await mission(J, m); if (!m && age === 4) await J.reecoute('#bRedire', 'fenêtre de réussite'); await J.marque(); await J.touche('#bSuite');

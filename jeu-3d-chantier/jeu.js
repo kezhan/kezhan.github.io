@@ -212,7 +212,7 @@ const prefixe = a => { const k = MISSIONS[a].findIndex(m => !garde.fait[a][m.id]
 function ouvrirMenu(parle = true, final = false) {
   toutArreter(); montrer('menu'); const L = MISSIONS[age], pro = suivante(), n = faites(age), boite = $('missions'); boite.textContent = '';
   L.forEach((m, i) => {
-    const b = document.createElement('button'), fait = !!garde.fait[age][m.id], ouverte = fait || i <= pro || TOUT; b.type = 'button'; b.className = 'mis' + (fait ? ' faite' : i === pro ? ' suivante' : ouverte ? '' : ' fermee'); b.dataset.m = i + 1;
+    const b = document.createElement('button'), fait = !!garde.fait[age][m.id], ouverte = true; b.type = 'button'; b.className = 'mis' + (fait ? ' faite' : i === pro ? ' suivante' : ouverte ? '' : ' fermee'); b.dataset.m = i + 1;
     const im = document.createElement('img'), k = document.createElement('b'), t = document.createElement('span'); im.alt = ''; im.src = portraits[m.image] || ''; k.textContent = i + 1; ecrire(t, m.titre); b.append(im, k, t); b.setAttribute('aria-label', 'Mission ' + (i + 1) + ' : ' + m.titre + (fait ? ' (réussie)' : ouverte ? '' : ' (pas encore ouverte)'));
     if (ouverte) b.onclick = () => { audio(); iMission = i; lancer(); }; else { b.setAttribute('aria-disabled', 'true'); b.onclick = () => { audio(); const t2 = 'Il faut d’abord réussir la mission ' + (pro + 1) + ' : celle qui brille.'; ecrire($('mPhrase'), t2); dire(t2); }; } boite.appendChild(b);
   });

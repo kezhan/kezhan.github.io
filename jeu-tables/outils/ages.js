@@ -17,8 +17,8 @@ module.exports = {
   pret: function () { return !!window.__tables && !!document.querySelector('.age'); },
   partie: async function (J, age) {
     await J.controle('accueil'); await J.clic(age <= 5 ? '.age[data-age="4"]' : '.age[data-age="7"]'); await J.pause(900); await J.controle('carte');
-    var c = await J.eval(function () { var o = document.querySelector('.potion.ouvert'), b = o.getBoundingClientRect(); return { n: document.querySelectorAll('.potion').length, i: +o.dataset.i, vu: b.top >= 0 && b.bottom <= innerHeight, libres: document.querySelectorAll('.potion.libre:not(:disabled)').length }; });
-    J.note('départ à la potion ' + (c.i + 1) + ' sur ' + c.n); J.verifie(c.i === { 3: 0, 5: 2, 7: 0, 9: 7, 12: 18 }[age] && c.libres === c.i && c.vu && c.n === (age <= 5 ? 10 : age < 9 ? 12 : 20), age + ' ans : départ à la potion ' + (c.i + 1) + ' sur ' + c.n + ', visible : ' + c.vu);
+    var c = await J.eval(function () { var o = document.querySelector('.potion.ouvert'), b = o.getBoundingClientRect(); return { n: document.querySelectorAll('.potion').length, i: +o.dataset.i, vu: b.top >= 0 && b.bottom <= innerHeight, libres: document.querySelectorAll('.potion:not(:disabled)').length }; });
+    J.note('départ à la potion ' + (c.i + 1) + ' sur ' + c.n); J.verifie(c.i === { 3: 0, 5: 2, 7: 0, 9: 7, 12: 18 }[age] && c.libres === c.n && c.vu && c.n === (age <= 5 ? 10 : age < 9 ? 12 : 20), age + ' ans : départ à la potion ' + (c.i + 1) + ' sur ' + c.n + ', visible : ' + c.vu);
     await J.clic('.potion.ouvert'); var g, n = 0, ex;
     for (;;) {      // la potion de départ, avec une erreur au premier exercice quand on tape au clavier
       g = await J.eval(function () { return __tables.etat.gen; }); if (!n) { await J.pause(900); await J.controle('exercice'); if (age === 3) J.verifie(await J.eval(function () { return __voix.dit.length > 1; }), 'à 3 ans, la consigne est dite'); }

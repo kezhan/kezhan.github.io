@@ -301,7 +301,7 @@ Object.keys(TYPES).forEach(function (t) { if (!comptes[t]) non('types', 'aucun d
 /* ───────── les fichiers de la page ───────── */
 (function () {
   var ici = __dirname, html = fs.readFileSync(path.join(ici, 'index.html'), 'utf8');
-  ['style.css', 'donnees.js', 'dessins.js', 'jeu.js'].forEach(function (f) { if (html.indexOf('"' + f + '"') < 0) non('index.html', f + ' n’est pas chargé'); if (!fs.existsSync(path.join(ici, f))) non('fichiers', f + ' manque'); });
+  ['style.css', 'donnees.js', 'dessins.js', 'jeu.js'].forEach(function (f) { if (html.replace(/\?v=\w+"/g, '"').indexOf('"' + f + '"') < 0) non('index.html', f + ' n’est pas chargé'); if (!fs.existsSync(path.join(ici, f))) non('fichiers', f + ' manque'); });
   if (html.indexOf('../cartes/paquet.js') < 0) non('index.html', 'paquet.js n’est pas chargé');
   if (html.indexOf('href="../jeux/"') < 0) non('index.html', 'pas de retour vers ../jeux/');
   if (!/lang="fr"/.test(html) || !/Baloo\+2/.test(html)) non('index.html', 'langue ou police');

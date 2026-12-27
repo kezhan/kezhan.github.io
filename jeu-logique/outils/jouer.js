@@ -363,7 +363,7 @@ const epreuves = {
       const page = await ouvrir(nav, 1180, 820, { stockage: v, nom: 'sauvegarde ' + v.slice(0, 24) });
       await toucher(page, '.age[data-age="4"]'); await attendre(450); await invariants(page, 'plan du jardin');
       const r = await page.evaluate(() => ({ faits: document.querySelectorAll('.plant.fait').length, ouverts: document.querySelectorAll('.plant:not(:disabled)').length, ici: document.querySelectorAll('.plant.ici').length, memo: JSON.stringify(window.Jardin.memo) }));
-      if (r.faits > 1 || r.ouverts > 4 || r.ici !== 1) throw new Souci('sauvegarde « ' + v + ' » : ' + r.faits + ' parterres fleuris, ' + r.ouverts + ' ouverts, ' + r.ici + ' désigné(s) — ' + r.memo);
+      if (r.faits > 1 || r.ici !== 1) throw new Souci('sauvegarde « ' + v + ' » : ' + r.faits + ' parterres fleuris, ' + r.ouverts + ' ouverts, ' + r.ici + ' désigné(s) — ' + r.memo);
       await toucher(page, '.plant.ici'); await page.waitForFunction(() => document.body.dataset.ecran === 'jeu'); sansSouci(page, 'jeu'); await page.context().close();
     }
   },

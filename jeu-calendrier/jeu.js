@@ -467,7 +467,7 @@ function carte() {
   var L = ETAPES[etat.serie], j = joueur(), n = avance(), offre = j ? proposee() : -1;
   $('#carteTitre').textContent = { 3: 'Les images de Timi', 4: 'La ronde de Timi', 7: 'Le tour du calendrier', 9: 'Les grands calculs' }[etat.serie];
   $('#etapes').innerHTML = L.map(function (e, i) {
-    var f = estFait(etat.serie, i), ouvert = i <= n || estFait(etat.serie, i - 1) || f;
+    var f = estFait(etat.serie, i), ouvert = true;
     return '<li><button type="button" class="etape' + (f ? ' faite' : '') + (i === offre ? ' prochaine' : '') + '" data-i="' + i + '"' + (ouvert ? '' : ' disabled') + ' aria-label="Étape ' + (i + 1) + ' : ' + e.t + (f ? ', réussie' : ouvert ? '' : ', pas encore ouverte') + '"><span class="no">' + (f ? etoileSVG() : i + 1) + '</span><span class="nom">' + typo(e.t) + '</span></button></li>';
   }).join('');
   majSeries();

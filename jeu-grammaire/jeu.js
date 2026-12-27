@@ -183,7 +183,7 @@
 
   /* ───────────── le programme ───────────── */
   // ouvert si le précédent est réussi, ou s'il l'est déjà lui-même : un numéro gagné ne se referme jamais
-  function ouvert(i) { var m = D.MISSIONS[etat.age], f = mem.faits[etat.age]; return i <= avance() || !!f[m[i].id] || !!f[m[i - 1].id]; }
+  function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
   function etoiles(n) { var s = ''; for (var i = 0; i < 3; i++) s += G.etoile(i < n ? 'et pleine' : 'et'); return s; }
   function programme(parle) {
     var age = etat.age, liste = D.MISSIONS[age], faits = mem.faits[age], prochain = propose();
