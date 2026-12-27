@@ -1615,6 +1615,43 @@ Ticket S3, 27 décembre 2026. Aucune page n’a pu être ouverte : tout a été 
 - **Nos choix, pas des mesures** : la ville inventée (24 °C en été, écart de 4 °C), la carte aux trois stations, les immeubles à un seul ressort, 70 m d’eau à réchauffer pour le bilan d’énergie, une plaque de 600 km de large.
 - **À relire par quelqu’un du métier** : la fiche « Petit ou grand effet ? » (ordres de grandeur de pays riches) et les 0,45 °C, à retrouver dans le rapport du GIEC lui-même.
 
+## L’atelier des mille regards (`jeu-regards`), vérifié le 27 décembre 2026
+**Aucune page de musée n’a été ouverte en entier** : l’accès aux sites était fermé, les faits viennent d’extraits de recherche. Seules les pages des fichiers de Wikimedia Commons ont été lues. Les images que l’enfant fabrique sont calculées par le jeu ; elles s’inspirent d’une façon de voir, elles ne copient aucune œuvre. La colonne « on pourrait croire » est de nous : ce n’est pas une citation.
+
+| Regard | Fait montré | Vérification | Source | Lu |
+|---|---|---|---|---|
+| `main` | Grotte des mains, Argentine, « il y a plus de 9 000 ans » | l’UNESCO donne de 13 000 à 9 500 ans ; couleur soufflée, sans doute avec un os creux | [UNESCO](https://whc.unesco.org/en/list/936) ; [Bradshaw Foundation](https://www.bradshawfoundation.com/south_america/cueva_de_las_manos/index.php) | extrait |
+| `dedans` | Style « rayons X », nord de l’Australie, depuis environ 4 000 ans, toujours vivant | os et organes visibles ; vers 2000 av. J.-C. jusqu’à aujourd’hui | [Met Museum](https://www.metmuseum.org/essays/x-ray-style-in-arnhem-land-rock-art) | extrait |
+| `cote` | Jardin de Nébamon, vers 1350 av. J.-C. | peint dans sa tombe ; British Museum, EA37983 ; chaque chose montrée par son côté le plus clair | [British Museum](https://www.britishmuseum.org/collection/object/Y_EA37983) | extrait |
+| `vide` | Muqi, Six Kakis, XIIIe siècle | œuvre attribuée à Muqi ; encre sur papier ; temple Daitoku-ji, à Kyoto (les sources ne nomment pas toutes le même petit temple : le jeu dit seulement « un temple ») | [Smarthistory](https://smarthistory.org/muqi-six-persimmons/) ; [Wikipédia](https://en.wikipedia.org/wiki/Six_Persimmons) | extrait |
+| `fuite` | Brunelleschi, puis Alberti en 1435 | confirmé. Le point de fuite de la fresque de Raphaël a été retrouvé en prolongeant les corniches et le carrelage de l’image : entre Platon et Aristote | [St Andrews](https://mathshistory.st-andrews.ac.uk/HistTopics/Art/) | extrait |
+| `lumiere` | Le Caravage, Corbeille de fruits, vers 1597-1600, à Milan | la pomme trouée se voit sur l’image | [Ambrosiana](https://www.ambrosiana.it/) | extrait |
+| `motif` | Mosquée du cheikh Lotfollah, Ispahan, 1603-1619 | confirmé | [Wikipédia](https://en.wikipedia.org/wiki/Sheikh_Lotfollah_Mosque) | extrait |
+| `cadre` | Hiroshige, Le Jardin de pruniers à Kameido, 1857 ; repris par Van Gogh en 1887, à Paris | confirmé. Le jeu imprime trois planches ; la vraie estampe en demande bien plus | [Van Gogh Museum](https://www.vangoghmuseum.nl/en/collection/s0115V1962) | extrait |
+| `touches` | Tube de peinture : J. G. Rand, 11 septembre 1841 ; Meules de Monet, 1890-1891 | confirmé | [Smithsonian](https://www.smithsonianmag.com/arts-culture/never-underestimate-the-power-of-a-paint-tube-36637764/) ; [Art Institute of Chicago](https://www.artic.edu/artworks/64818) | extrait |
+| `force` | Masque fang du Gabon, XIXe siècle ; justice ; des peintres de Paris en voient vers 1906 | un masque fang a appartenu à Derain vers 1905-1906. On ne dit pas que Picasso a vu ce masque-ci | [Met Museum](https://www.metmuseum.org/essays/african-influences-in-modern-art) ; Centre Pompidou | extrait |
+| `plusieurs` | Cézanne, La Corbeille de pommes, vers 1893 : les bords de la table ne se rejoignent pas ; Gris, 1915 | confirmé. « Étonner Paris avec une pomme » n’a pas été confirmé : la phrase n’est pas dans le jeu. Picasso (1973) et Braque (1963) sont encore protégés : aucune copie, et la fiche le dit | [Art Institute of Chicago](https://www.artic.edu/artworks/111436) ; [Smarthistory](https://smarthistory.org/paul-cezanne-the-basket-of-apples/) | extrait |
+| `essentiel` | Mondrian : Arbre rouge 1908-1910, Arbre gris 1911, Pommier en fleur 1912 | confirmé ; Mondrian est mort en 1944 : domaine public en Europe | [Kunstmuseum Den Haag](https://www.kunstmuseum.nl/) | extrait |
+| `battement`, `rythme`, `melodie`, `accord`, `forme`, `style` | « Ah ! vous dirai-je, maman », imprimé à Paris en 1761 ; douze variations de Mozart, K. 265, vers 1781 | confirmé ; Mozart n’a pas écrit l’air, et le jeu dit « Mozart a pris ce même air ». Les accords et les six habits sont de nous | [Wikipédia](https://en.wikipedia.org/wiki/Ah!_vous_dirai-je,_maman) ; [Twelve Variations](https://en.wikipedia.org/wiki/Twelve_Variations_on_%22Ah_vous_dirai-je,_Maman%22) | extrait |
+
+Les images : auteur et licence lus sur la page de chaque fichier de Wikimedia Commons le 27 décembre 2026, réduites, converties en webp, rien d’autre de changé. Celles marquées « musée » sont celles de `jeu-musee/vraies`, réemployées sans copie.
+
+| Image | Fichier | Auteur affiché | Licence |
+|---|---|---|---|
+| `mains` | SantaCruz-CuevaManos-P2210651b.jpg | Mariano | CC BY-SA 3.0 |
+| `nebamon` | Le Jardin de Nébamoun.jpg | Photo de Yann Forget | domaine public |
+| `coupole` | Isfahan Lotfollah mosque ceiling symmetric.jpg | Phillip Maiwald | CC BY-SA 3.0 |
+| `corbeille` | Canestra di frutta (Caravaggio).jpg | Le Caravage | domaine public |
+| `athenes` | "The School of Athens" by Raffaello Sanzio da Urbino.jpg (musée) | Raphaël | domaine public |
+| `perle` | 1665 Girl with a Pearl Earring.jpg (musée) | Johannes Vermeer | domaine public |
+| `ndebele` | Ndebele-women-loopspruit.jpg (musée) | Humansdorpie | CC BY-SA 3.0 |
+| `prunier` | De pruimenboomgaard te Kameido-Rijksmuseum RP-P-1956-743.jpeg | Utagawa Hiroshige | domaine public |
+| `prunierhuile` | Vincent van Gogh - Bloeiende pruimenboomgaard- naar Hiroshige - Google Art Project.jpg | Vincent van Gogh | domaine public |
+| `vague` | Tsunami by hokusai 19th century.jpg (musée) | Hokusai | domaine public |
+| `meules` | Claude Monet - Stacks of Wheat (End of Summer) - 1985.1103 - Art Institute of Chicago.jpg | Claude Monet | domaine public |
+| `seurat` | A Sunday on La Grande Jatte, Georges Seurat, 1884.jpg (musée) | Georges Seurat | domaine public |
+| `nuit` | Van Gogh - Starry Night - Google Art Project.jpg (musée) | Vincent van Gogh | domaine public |
+
 ## La rivière des histoires (`jeu-riviere`), vérifié le 27 décembre 2026
 **Aucune page n’a été ouverte en entier** : l’accès aux sites était fermé, tout vient d’extraits de recherche. Toutes les pages « à la manière de » sont écrites pour ce jeu, et le jeu le dit. Les seules citations sont celles de ce tableau : courtes, du domaine public, recopiées d’un extrait qui les montrait. Quand le texte exact n’a été vu qu’en partie, on ne cite que cette partie. Les dates des mouvements sont des repères de manuel ; les sources se contredisent de dix ou vingt ans, et le jeu dit que les courants se mêlent ([Sherpas](https://sherpas.com/blog/nouveau-roman-mouvement-litteraire/)).
 

@@ -131,7 +131,7 @@
       'jeu-son': [5, 'Voir et écouter le son : aigu, grave, fort, doux, les gammes. Au-delà du programme.', [], [], 'fréquence'],
       'jeu-couleurs': [8, 'Mélanger la peinture, puis la lumière.', [], [], 'mélange'],
       'jeu-musee': [8, 'Découvrir soixante œuvres du monde entier, et qui a inspiré qui. Au-delà du programme.', [], [], 'œuvre'],
-      'jeu-regards': [8, 'Voir et montrer une même chose de douze façons, puis transformer un même air. Au-delà du programme.', [], [], 'regard'],
+      'jeu-regards': [8, 'Montrer une même pomme de douze façons, changer un même air. Au-delà du programme.', [], [], 'regard'],
       'jeu-artistes': [8, 'Peindre à la manière des artistes.', [], [], 'tableau'],
       'jeu-dessin': [8, 'Voir les formes dans un objet, puis dessiner étape par étape.', ['formes'], [], 'étape'],
       'jeu-studio': [8, 'Fabriquer un dessin animé image par image.', [], [], 'image'],
