@@ -22,13 +22,13 @@ L.forEach(d => {
   const v = d.v; ok([v.x !== undefined, !!v.lune, !!v.c].filter(Boolean).length === 1, x + ' : une seule chose à vérifier');
   if (v.c) ok(/\?$|…$|!$/.test(v.q) && v.c.length === 3 && new Set(v.c).size === 3 && v.ok >= 0 && v.ok <= 2 && v.c.every(c => c.length <= 48), x + ' : devinette');
   if (v.x !== undefined) { ok(v.min <= v.x && v.x <= v.max && v.min >= 0, x + ' : mesure'); for (let k = v.min; k <= v.max; k++) phrase(v.dire(k), x + ' mesure ' + k, 180); if (v.min <= 1) ok(!/\b1 (secondes|sortes|grains|mètres|kilomètres)/.test(v.dire(1)), x + ' : un, au singulier : ' + v.dire(1)); }
-  ok(fs.existsSync(path.join(R, d.cr[0], 'index.html')) && d.cr[1].length >= 8 && d.cr[1].length <= 42, x + ' : la page qui creuse, ' + d.cr); if (d.cr[2]) ok(d.cr[0] === 'jeu-son' && new RegExp("id: '" + d.cr[2] + "'").test(son), x + ' : la partie ' + d.cr[2] + ' de ' + d.cr[0]);
+  ok(fs.existsSync(path.join(R, d.cr[0], 'index.html')) && d.cr[1].length >= 8 && d.cr[1].length <= 42, x + ' : la page qui creuse, ' + d.cr); if (d.cr[2]) ok(new RegExp("\\bid?: '" + d.cr[2] + "'").test({ 'jeu-son': son, 'jeu-experiences': lu('jeu-experiences/donnees.js') }[d.cr[0]] || ''), x + ' : la partie ' + d.cr[2] + ' de ' + d.cr[0]);
   ok(sources.includes('`' + x + '`'), x + ' : pas de source'); const im = I.scene(x); ok(im.length > 600 && !/NaN|undefined| id=|<script/.test(im), x + ' : image');
   if (d.quand) ok(d.quand.length === 2 && d.quand.every(q => /^\d\d-\d\d$/.test(q)), x + ' : dates');
 });
 ok(I.noms.length === L.length && I.noms.every(i => D.un(i)), 'une image par défi, et aucune en trop'); ok(L[0].i === 'verres', 'le premier du tour');
 { const c = [0, 0, 0]; L.forEach(d => { if (d.ok >= 0) c[d.ok]++; if (d.v.c) c[d.v.ok]++; }); ok(c.every(x => x * 6 >= c[0] + c[1] + c[2]), 'la bonne réponse n’est pas toujours à la même place : ' + c); }
-const venir = { 'jeu-notes': 'verres bouteille elastique paille', 'jeu-experiences': 'riz table' }; Object.keys(venir).forEach(k => { if (fs.existsSync(path.join(R, k, 'index.html')) && !L.some(d => d.cr[0] === k)) console.log('· ' + k + ' est arrivé : y mener ' + venir[k] + ' (champ cr de defis.js)'); });
+const venir = { 'jeu-notes': 'verres bouteille elastique paille', 'jeu-experiences': 'table raisins' }; Object.keys(venir).forEach(k => { if (fs.existsSync(path.join(R, k, 'index.html')) && !L.some(d => d.cr[0] === k)) console.log('· ' + k + ' est arrivé : y mener ' + venir[k] + ' (champ cr de defis.js)'); });
 
 /* ---------- le calendrier : plus de quatre ans, jour par jour ---------- */
 const C = J.calendrier(L), G = C.tour.length, de = J.deCle('2026-12-28'), a = J.deCle('2031-03-01'), vus = {}, an = {}; ok(G === L.filter(d => !d.quand).length && new Set(C.tour.map(d => d.i)).size === G, 'le tour contient chaque défi une fois'); ok(C.tour.every((d, k) => d.m !== C.tour[(k + 1) % G].m), 'jamais deux fois la même matière de suite'); for (let k = 0; k < G; k++) ok([0, 1, 2, 3, 4].some(z => C.tour[(k + z) % G].m === 'musique'), 'cinq jours sans musique, au rang ' + k);

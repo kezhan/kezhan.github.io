@@ -109,6 +109,7 @@
   function scene(a, ou, b) { var d = DECORS[b], bas = '<path d="M4 140h132" stroke="#b9c6da" stroke-width="3"/>'; return '<svg viewBox="0 0 140 146" aria-hidden="true" class="dessin">' + bas + (ou === 'sur' ? pose(b, 22, d[0], 96) + pose(a, 44, d[1] - 36, 52) : pose(b, 12, b === 'table' || b === 'pont' ? 20 : 0, 116) + pose(a, 47, d[2] - 22, 46)) + '</svg>'; }
   function duo(a, b) { return '<svg viewBox="0 0 140 80" aria-hidden="true" class="dessin">' + pose(a, 0, 8, 66) + pose(b, 72, 8, 66) + '</svg>'; }
   O.scene = scene;
+  O.fr = { image: image, carte: carte, Cap: Cap, insec: insec, le: le, vue: vue, pose: pose, scene: scene, ACTEURS: ACTEURS, DECORS: DECORS };      // pour exos-fr-ce1.js
   function phrases(n) {
     var A = ACTEURS.filter(function (m) { return M[m].etape <= n && (n > 4 || F.article(m) !== 'l’'); }), D = Object.keys(DECORS).filter(function (m) { return M[m].etape <= n && (n > 4 || F.article(m) !== 'l’'); });
     function dire(x) { return x[1] === 'et' ? Cap(F.un(x[0])) + ' et ' + F.un(x[2]) + '.' : Cap(le(x[0])) + ' est ' + x[1] + ' ' + le(x[2]) + '.'; }

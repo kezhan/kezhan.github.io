@@ -41,7 +41,7 @@
   /* plusTard : l'image attend d'approcher de l'écran (la liste) ; sinon elle se charge tout de suite (l'étiquette de l'île) */
   function image(jeu, plusTard) {
     var img = document.createElement('img');
-    var essais = [jeu.apercu, '../' + jeu.dossier + '/apercu.jpg', '../jeux/apercus/' + jeu.dossier + '.jpg']
+    var essais = [jeu.apercu, '../jeux/apercus/' + jeu.dossier + '.jpg', '../' + jeu.dossier + '/apercu.jpg']
       .filter(Boolean);
     img.alt = '';
     img.width = 640; img.height = 360;
