@@ -46,6 +46,8 @@
   $('#son').onclick = function () { J.muet = S.muet = !J.muet; if (J.muet) { S.taire(); S.silence(); } else S.ouvrir(); garder(); sonBouton(); };
 
   /* ---------- le métronome à l'écran : la tige de Tempo, la main du chef, les temps ---------- */
+  // l'image de la vitesse se dit quand elle change, métronome arrêté : en marche, on l'entend battre
+  function direAllure(avant, bpm) { var m = M.allure(bpm); if (m !== M.allure(avant) && !metro.marche()) dit(m.charAt(0).toUpperCase() + m.slice(1) + '.'); }
   function battre(k) { F.querySelectorAll('.temps, .coup').forEach(function (x) { x.classList.toggle('bat', +(x.dataset.k || x.dataset.i) === k % J.temps); }); if (battre.aussi) battre.aussi(k); }
   (function image() {
     requestAnimationFrame(image); var t = $('#ami .tige'), m; if (!t) return; if (metro.marche()) { if (!CALME) t.setAttribute('transform', 'rotate(' + 27 * Math.cos(Math.PI * metro.temps()) + ' 0 -118)'); m = $('#main'); if (m) { var q = CALME ? D.main(J.temps, Math.floor(metro.temps())) : D.main(J.temps, metro.temps()); m.setAttribute('transform', 'translate(' + q.join(' ') + ')'); } }
@@ -93,7 +95,7 @@
 
   /* ---------- battre la mesure ---------- */
   function mesure(suite) {
-    function regle() { $('#bpm').textContent = J.bpm; $('#curseur').value = J.bpm; $('#allure').textContent = insec(M.allure(J.bpm)); metro.regler(J.bpm); garder(); }
+    var dite = J.bpm; function regle() { $('#bpm').textContent = J.bpm; $('#curseur').value = J.bpm; $('#allure').textContent = insec(M.allure(J.bpm)); metro.regler(J.bpm); garder(); direAllure(dite, J.bpm); dite = J.bpm; }
     function marche() { $('#va').textContent = metro.marche() ? 'Arrêter' : 'Commencer'; $('#va').classList.toggle('un', !metro.marche()); }
     page('mesure', '<h1>Battre la mesure</h1><div class="chef"><div id="dessin">' + D.geste(J.temps) + '</div><div class="reglages"><div class="choix3" role="group" aria-label="Combien de temps">' + [2, 3, 4].map(function (n) { return '<button type="button" data-t="' + n + '" aria-pressed="' + (n === J.temps) + '">' + n + ' temps</button>'; }).join('') + '</div>'
       + '<div class="vitesse"><button type="button" id="moins" aria-label="Moins vite">−</button><span><b id="bpm"></b><small id="allure"></small></span><button type="button" id="plus" aria-label="Plus vite">+</button></div><input type="range" id="curseur" min="' + M.BPM_MIN + '" max="' + M.BPM_MAX + '" aria-label="Vitesse, en battements par minute">'
@@ -260,7 +262,7 @@
   }
   function morceau() {
     page('morceau', '<h1>Mon morceau</h1><label for="titre">Son nom</label><input id="titre" maxlength="60" autocomplete="off" value="' + esc(J.morceau) + '"><h2>Sa vitesse, quand il sera prêt</h2><div class="vitesse"><button type="button" id="moins" aria-label="Moins vite">−</button><span><b id="bpm">' + J.but + '</b><small id="allure">' + M.allure(J.but) + '</small></span><button type="button" id="plus" aria-label="Plus vite">+</button></div><div class="rang">' + gros('ecoute', 'Écouter cette vitesse') + gros('ok', 'C’est noté', 'un') + '</div>', { dit: 'Quel morceau apprends-tu ? Et à quelle vitesse faut-il le jouer ? Un grand peut écrire pour toi.', humeur: 'content', retour: cours });
-    function regle(d) { J.but = M.borne(J.but + d); $('#bpm').textContent = J.but; $('#allure').textContent = insec(M.allure(J.but)); metro.regler(J.but); garder(); } vers('#moins', function () { regle(-4); }); vers('#plus', function () { regle(4); }); $('#titre').onchange = function () { J.morceau = this.value.trim().slice(0, 60); garder(); };
+    function regle(d) { var avant = J.but; J.but = M.borne(J.but + d); $('#bpm').textContent = J.but; $('#allure').textContent = insec(M.allure(J.but)); metro.regler(J.but); garder(); direAllure(avant, J.but); } vers('#moins', function () { regle(-4); }); vers('#plus', function () { regle(4); }); $('#titre').onchange = function () { J.morceau = this.value.trim().slice(0, 60); garder(); };
     vers('#ecoute', function () { if (metro.marche()) metro.arreter(); else { S.taire(); metro.partir(J.but, J.temps); } $('#ecoute').textContent = metro.marche() ? 'Arrêter' : 'Écouter cette vitesse'; }); vers('#ok', function () { $('#titre').onchange(); cours(); });
   }
   function choisirNotes() {
