@@ -21,8 +21,8 @@
   function choisirVoix() { try { var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); }); voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null; } catch (e) { /* pas de voix */ } consigne(); }
   // la voix dit une phrase, ou une suite de [phrase, bouton à montrer pendant qu'elle le nomme]
   var parole = 0, enCours = [];
-  function montrer(k) { $$('#scene .nomme').forEach(function (b) { b.classList.remove('nomme'); }); var b = k === null ? null : $('#scene [data-k="' + k + '"]'); if (b) b.classList.add('nomme'); }
-  function taire() { parole++; enCours = []; try { speechSynthesis.cancel(); } catch (e) { /* pas de voix */ } montrer(null); }
+  function montrer(k) { $$('#scene .nomme').forEach(function (b) { b.classList.remove('nomme'); }); var b = !k ? null : $('#scene [data-k="' + k + '"]'); if (b) b.classList.add('nomme'); }
+  function taire() { parole++; enCours = []; try { speechSynthesis.cancel(); } catch (e) { /* pas de voix */ } montrer(''); }
   // ce que la voix dit : les signes en mots
   var UNITES = { km: 'kilomètre', cm: 'centimètre', m: 'mètre', kg: 'kilogramme', g: 'gramme', dm: 'décimètre', mm: 'millimètre', t: 'tonne', L: 'litre', dL: 'décilitre', cL: 'centilitre', h: 'heure', min: 'minute' };
   function parle(t) {
@@ -32,7 +32,7 @@
   }
   function dire(t) {
     if (memo.muet || !window.speechSynthesis || !window.SpeechSynthesisUtterance || document.hidden) return; taire(); var moi = parole;
-    try { (Array.isArray(t) ? t : [[t, null]]).forEach(function (m) { var u = new SpeechSynthesisUtterance(parle(m[0])); u.lang = 'fr-FR'; u.rate = 0.92; if (voix) u.voice = voix; if (m[1] !== null) { u.onstart = function () { if (moi === parole) montrer(m[1]); }; u.onend = function () { if (moi === parole) montrer(null); }; } enCours.push(u); speechSynthesis.speak(u); }); } catch (e) { /* pas de voix */ }
+    try { (Array.isArray(t) ? t : [[t, '']]).forEach(function (m) { var u = new SpeechSynthesisUtterance(parle(m[0])); u.lang = 'fr-FR'; u.rate = 0.92; if (voix) u.voice = voix; if (m[1]) { u.onstart = function () { if (moi === parole) montrer(m[1]); }; u.onend = function () { if (moi === parole) montrer(''); }; } enCours.push(u); speechSynthesis.speak(u); }); } catch (e) { /* pas de voix */ }
   }
   choisirVoix(); try { speechSynthesis.addEventListener('voiceschanged', choisirVoix); } catch (e) { /* vieux navigateur */ }
 

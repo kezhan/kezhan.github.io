@@ -32,7 +32,7 @@
       'jeu-atelier-robot': 'L’atelier du robot', 'jeu-vivant': 'Le labo du vivant', 'jeu-chimie': 'Le labo de la matière', 'jeu-algebre': 'La balance mystère', 'jeu-olympiades': 'Les olympiades des animaux', 'jeu-karate': 'Le dojo de karaté', 'jeu-sports': 'Le tour du monde des sports', 'jeu-danse': 'Le studio de danse', 'jeu-spectacle': 'Le carnet de spectacles', 'jeu-carnet-musique': 'Le carnet de musique', 'jeu-instruments': 'Le kiosque des instruments', 'jeu-son': 'Le labo des sons', 'jeu-foire': 'La foire aux mille lancers', 'jeu-enquetes': 'Le bureau des enquêtes', 'jeu-flocons': 'La fabrique de flocons', 'jeu-marche-noel': 'Le marché de Noël', 'jeu-tournee-traineau': 'La tournée du traîneau'
     },
     jeux: {
-      'jeu-programme': [0, 'Les lignes de maths, de la grande section au CE2, une par une.', [], [], 'Le cahier'],
+      'jeu-programme': [0, 'Les lignes de maths de la grande section au CE2, et de français du CP, une par une.', [], [], 'Le cahier'],
       'jeu-notions': [0, 'Voir une même idée grandir, de la maternelle à l’université.', ['sens', 'fois', 'posee'], [['m2', 'Comprendre le sens de la multiplication.']], 'coccinelle'],
       'academia': [0, 'Une aventure où chaque combat se gagne en répondant juste.', [], [], 'Ombre'],
       'jeu-calcul': [0, 'Le calcul dans la tête, avec des ruses.', ['tables', 'pm2', 'pm10', 'complement', 'plus9', 'doubles'], [], 'dizaine'],

@@ -15,7 +15,7 @@
   function de(m) { return F.article(m) === 'l’' ? 'd’' : 'de '; }      // « d’avion », « de hibou »
   function vue(m, plus) { return '<div class="gros">' + image(m) + (plus || '') + '</div>'; }
   // la voix nomme chaque dessin en le montrant
-  function nommer(debut, q, sel) { q.voix = [[debut, null]].concat(q.options.map(function (o, i) { return [Cap(o.n) + '.', sel || String(i)]; })); return q; }
+  function nommer(debut, q, sel) { q.voix = [[debut, '']].concat(q.options.map(function (o, i) { return [Cap(o.n) + '.', sel || String(i)]; })); return q; }
 
   /* ---------- ce qu'on entend ---------- */
   // tous les sons qu'on peut croire entendre : pour n'en proposer aucun par erreur
@@ -71,7 +71,7 @@
       if (k < 3) {
         var t = jusqua(function () { return plusieurs(3, lisibles(n).filter(function (m) { return lettresDe(m, n).length; })).map(function (m) { var l = lettresDe(m, n), d = l.filter(function (x) { return x === M[m].plat[0]; })[0]; return [m, d && r(0, 2) ? d : un(l)]; }); }, function (t) {
           return t.every(function (a, i) { return t.every(function (b, j) { return i === j || absent(b[0], F.LETTRES[a[1].cle][0]) && a[1].e !== b[1].e; }); }); }), d = mel([0, 1, 2]);
-        return { type: 'relier', gauche: t.map(function (x) { var c = carte(x[0]); c.dit = Cap(x[0]) + '.'; return c; }), droite: d.map(function (i) { return { t: t[i][1].e, cle: t[i][1].cle }; }), bon: [0, 1, 2].map(function (i) { return d.indexOf(i); }), dit: 'Relie chaque dessin aux lettres qu’on entend dans son nom.', voix: [['Relie chaque dessin aux lettres qu’on entend dans son nom.', null]].concat(t.map(function (x, i) { return [Cap(x[0]) + '.', 'g' + i]; })), aide: t.map(function (x) { return '« ' + x[1].e + ' » comme dans « ' + x[0] + ' »'; }).join(', ') + '.', aideVoix: 'On les entend dans ' + t.map(function (x) { return x[0]; }).join(', ') + '.' };
+        return { type: 'relier', gauche: t.map(function (x) { var c = carte(x[0]); c.dit = Cap(x[0]) + '.'; return c; }), droite: d.map(function (i) { return { t: t[i][1].e, cle: t[i][1].cle }; }), bon: [0, 1, 2].map(function (i) { return d.indexOf(i); }), dit: 'Relie chaque dessin aux lettres qu’on entend dans son nom.', voix: [['Relie chaque dessin aux lettres qu’on entend dans son nom.', '']].concat(t.map(function (x, i) { return [Cap(x[0]) + '.', 'g' + i]; })), aide: t.map(function (x) { return '« ' + x[1].e + ' » comme dans « ' + x[0] + ' »'; }).join(', ') + '.', aideVoix: 'On les entend dans ' + t.map(function (x) { return x[0]; }).join(', ') + '.' };
       }
       var m = un(lisibles(n).filter(function (x) { return lettresDe(x, n).length && M[x].plat.length > 2; })), l = un(lettresDe(m, n)), s = F.LETTRES[l.cle][0], f = intrus(n, k > 3 ? 3 : 2, audibles(m)), vu = false;
       return choix(l.e, f, { mot: m, dit: 'Quelles lettres manquent dans ce mot ?', voix: Cap(m) + '. Quelles lettres manquent, pour écrire ' + m + ' ?', vue: vue(m, '<p class="mot atrou">' + M[m].plat.map(function (x) { if (x === l && !vu) { vu = true; return '<i class="trou">?</i>'; } return x.muet ? '<i class="muet">' + x.e + '</i>' : x.e; }).join('') + '</p>'), son: s, aide: 'On écrit « ' + l.e + ' », comme dans « ' + m + ' ».', aideVoix: 'C’est comme ça qu’on écrit ' + m + '.' });
@@ -82,7 +82,7 @@
     return function (k) {
       var m = un(bons), t = M[m].syll[0].map(function (l) { return l.e; }), s = syllabeDite(m), son = M[m].syll[0].map(function (l) { return F.LETTRES[l.cle][0]; });
       if (k < 3) {
-        var f = plusieurs(2, F.DESSINES, function (x) { return x.every(function (y) { return syllabeDite(y) !== s && syllabeDite(y).split('.').slice(0, 2).join('.') !== son.slice(0, 2).join('.') && !(sonsEgaux(M[y].sons[0], son[0]) && sonsEgaux(M[y].sons[1], son[1])) && loin(y, [m]); }) && (!k || x.some(function (y) { return M[y].sons[0] === son[0] || M[y].sons[1] === son[1]; })); });
+        var f = plusieurs(2, F.DESSINES, function (x) { return x.every(function (y) { return syllabeDite(y) !== s && y.indexOf(t.join('')) !== 0 && syllabeDite(y).split('.').slice(0, 2).join('.') !== son.slice(0, 2).join('.') && !(sonsEgaux(M[y].sons[0], son[0]) && sonsEgaux(M[y].sons[1], son[1])) && loin(y, [m]); }) && (!k || x.some(function (y) { return M[y].sons[0] === son[0] || M[y].sons[1] === son[1]; })); });
         return nommer('Pousse les lettres pour les coller, et lis. Quel mot commence comme ça ?', choix(carte(m), f.map(carte), { type: 'fondre', tuiles: t, mot: m, dit: 'Colle les lettres, et lis. Quel mot commence comme ça ?', aide: '« ' + t.join('') + ' », c’est le début ' + de(m) + '« ' + m + ' ».', aideVoix: 'C’est le début ' + de(m) + m + '.' }));
       }
       return { type: 'poser', bon: t, tuiles: mel(t.concat(intrus(n, k > 3 ? 3 : 2, son))), mot: m, dit: 'Écris la première syllabe du mot.', voix: Cap(m) + '. Écris la première syllabe ' + de(m) + m + '.', vue: vue(m), aide: '« ' + t.join('') + ' », c’est le début ' + de(m) + '« ' + m + ' ».', aideVoix: 'C’est le début ' + de(m) + m + '.' };
