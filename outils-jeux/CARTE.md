@@ -13,7 +13,7 @@
 - `jeu-mesures` (Mesurer) Mesurer une longueur, peser, verser.
 - `jeu-3d-sentier` (Nombres et calcul) Des calculs qui suivent le niveau, en sautant d’île en île.
 - `jeu-hasard` (Nombres et calcul) Trier, compter, lire un diagramme, comparer des chances.
-- `jeu-programme` (Nombres et calcul) Toutes les lignes de maths du CP, une par une.
+- `jeu-programme` (Nombres et calcul) Les lignes de maths du CP et du CE1, une par une.
 - `jeu-notions` (Nombres et calcul) Voir une même idée grandir, de la maternelle à l’université.
 
 ## Lire et écrire
