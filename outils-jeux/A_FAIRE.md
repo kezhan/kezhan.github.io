@@ -27,7 +27,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [P2](tickets/P2.md) Cahier : maths du CE1
 - [H1](tickets/H1.md) Une citation pour réfléchir
 - [J1](tickets/J1.md) Empathie : se mettre à la place de l’autre
-- [M1](tickets/M1.md) D’autres instruments que le piano
 - [K6](tickets/K6.md) Chimie : « La matière »
 - [N1](tickets/N1.md) Algèbre
 - [H2](tickets/H2.md) Les œuvres à connaître : la liste
@@ -100,4 +99,5 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [M3](tickets/M3.md) Le kiosque des instruments : les cordes
 - [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout

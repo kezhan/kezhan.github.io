@@ -12,7 +12,7 @@ var PROCHES = [
   [['jeu-langues', 'jeu-anglais', 'jeu-allemand', 'jeu-espagnol', 'jeu-chinois', 'ile-aux-mots'], 'relier', 'L’école des langues est le cours, suivi dans l’ordre ; l’Île aux Mots, la cour de récréation pour réviser ; les jeux par langue, le voyage. Chacun mène à un autre.'],
   [['jeu-lecture', 'jeu-moulin', 'jeu-orthographe', 'jeu-grammaire'], 'garder', 'Lire les syllabes, entendre les sons, écrire les mots, construire la phrase : quatre étapes qui se suivent.'],
   [['jeu-calcul', 'jeu-3d-sentier', 'jeu-train', 'jeu-tables'], 'garder', 'Astuces de calcul, entraînement au bon niveau, sens de la multiplication, tables par cœur.'],
-  [['jeu-solfege', 'jeu-melodies', 'jeu-rythmes', 'jeu-orchestre', 'partitions', 'jeu-carnet-musique'], 'relier', 'Lire les notes, entendre les hauteurs, tenir le rythme, diriger, jouer au piano, et le carnet pour préparer son cours : un seul chemin de musique (ticket K17).'],
+  [['jeu-solfege', 'jeu-melodies', 'jeu-rythmes', 'jeu-orchestre', 'partitions', 'jeu-carnet-musique', 'jeu-instruments'], 'relier', 'Lire les notes, entendre les hauteurs, tenir le rythme, diriger, jouer au piano, au xylophone, à la batterie et à la flûte, et le carnet pour préparer son cours : un seul chemin de musique (ticket K17).'],
   [['jeu-3d-globe', 'jeu-tour-du-monde', 'jeu-france'], 'garder', 'La Terre, les pays et leurs fêtes, la France.'],
   [['jeu-calendrier', 'jeu-horloge', 'jeu-meteo'], 'garder', 'Les jours et les saisons, l’heure, le temps qu’il fait.'],
   [['jeu-robot', 'jeu-tournee-traineau', 'jeu-codes'], 'garder', 'Programmer, programmer à Noël, les messages secrets.']

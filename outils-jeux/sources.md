@@ -900,3 +900,24 @@ Lu par extraits de recherche : ces sites ne s'ouvrent pas d'ici. À faire relire
 | Ammonites de Bascharage, Jurassique inférieur (Toarcien ; 183 millions d’années : début de l’étage) | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Schistes_bitumineux) |
 | Trilobites : yeux de calcite, mues | confirmé | [NHM](https://www.nhm.ac.uk/discover/how-trilobites-conquered-prehistoric-oceans.html) |
 | Taille des pièces trouvées (dent de mammouth 25 cm, plaque 60 cm, ammonite 12 cm) : exemplaires inventés, de taille courante | inventé | |
+
+## Le kiosque des instruments (`jeu-instruments`)
+
+« Lu » : le tableau complet des doigtés de la flûte à bec en do a été ouvert et lu (paquet LaTeX `recorder-fingering` d’Alan Munn, version 1.3b, pris dans le paquet Debian `texlive-music` ; il cite Wollitz, *The Recorder Book*, et blockfloetengriffe.de). Le reste vient d’extraits de recherche. Le verifier du jeu récrit ces doigtés et les compare.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Flûte soprano baroque, trous bouchés (0 = pouce) : do 0 à 7, ré 0 à 6, mi 0 à 5 | confirmé | [recorder-fingering](https://ctan.org/pkg/recorder-fingering) ; [Kulak](https://www.kulak.app/fr/flute-a-bec/) (do) ; [Note Atlas](https://www.noteatlas.org/instruments/recorder/fingering-chart/) et autres tableaux (ré, mi) | tableau, extraits |
+| Fa baroque 0 1 2 3 4 6 7 ; fa allemand 0 1 2 3 4 | confirmé | [recorder-fingering](https://ctan.org/pkg/recorder-fingering) (baroque) ; [Kulak](https://www.kulak.app/fr/flute-a-bec/) (les deux) | tableau, extraits |
+| Sol 0 1 2 3, la 0 1 2, si 0 1, do aigu 0 2, ré aigu 2 seul | confirmé | [recorder-fingering](https://ctan.org/pkg/recorder-fingering) ; [Tutti Fluty](https://tuttifluty.com/fr/recorder/paquets/songs-cameroon/bele-mama/) | tableau, extraits |
+| Si bémol 0 1 3 4 (reconnu quand l’enfant l’essaie, dans aucune chanson) | confirmé | [recorder-fingering](https://ctan.org/pkg/recorder-fingering) ; [Dolmetsch](https://dolmetsch.com/dlesson23.htm) | tableau, extrait |
+| Fa dièse : un seul des deux petits trous 6, ou les deux | les sources divergent : il n’est pas dans le jeu | [recorder-fingering](https://ctan.org/pkg/recorder-fingering) ; [Dolmetsch](https://dolmetsch.com/dlesson8.htm) | tableau, extrait |
+| Main gauche : pouce, index, majeur, annulaire ; main droite : trous 4 à 7 | confirmé | [Kulak](https://www.kulak.app/fr/flute-a-bec/) | extrait |
+| Un B gravé près du trou du pouce : baroque ; un G : allemande. « Souvent », pas toujours | confirmé | [Fingering Chart](https://thefingeringchart.com/recorder/) et [MuseScore](https://musescore.com/articles/materials/recorder/recorder-notes) | extrait |
+| Rythme de base du rock : charleston en croches, grosse caisse sur 1 et 3, caisse claire sur 2 et 4 ; main droite, main gauche, pied droit | confirmé | [Gear4music](https://www.gear4music.com/blog/basic-drum-beats/) ; [Drumeo](https://www.drumeo.com/beat/how-to-be-a-rock-drummer/) | extrait |
+| Valse : grosse caisse sur 1, caisse claire sur 2 et 3 | confirmé | [Virtual Drumming](https://virtualdrumming.com/drums/drums-basic-beats/drums-waltz-beats.html) | extrait |
+| 6/8 : grosse caisse sur le premier temps, caisse claire sur le deuxième, charleston entre les deux | confirmé | [Native Instruments](https://www.native-instruments.com/blogs/blog/6-8-time-signature) | extrait |
+| Xylophone : une main après l’autre, c’est la base des claviers à baguettes (Mitchell Peters) | confirmé | [The Instrumentalist](https://theinstrumentalist.com/april-2012/the-double-stroke-in-mallet-technique/) | extrait |
+
+- Les 39 chansons viennent de `partitions/outils/chansons` par `jeu-instruments/outils/chansons.py` : mêmes notes (déplacées en bloc pour tenir sans dièse ni bémol), mêmes accords, mêmes paroles. Pour Frère Jacques seulement, les deux « sol » graves de la fin sont joués une octave plus haut, comme au niveau 2 du piano. À la flûte, la première phrase se joue dans le ton qui demande le moins de doigts.
+- Dessins et sons faits par le jeu ; le son est de synthèse, et l’accueil le dit.
