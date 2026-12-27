@@ -1528,3 +1528,46 @@ Ticket S3, 27 décembre 2026. Aucune page n’a pu être ouverte : tout a été 
 - **Simplifié, et dit dans le jeu** : la croûte trop épaisse, la montagne étirée en hauteur, la courbe de la carotte, la couverture de gaz en une seule couche.
 - **Nos choix, pas des mesures** : la ville inventée (24 °C en été, écart de 4 °C), la carte aux trois stations, les immeubles à un seul ressort, 70 m d’eau à réchauffer pour le bilan d’énergie, une plaque de 600 km de large.
 - **À relire par quelqu’un du métier** : la fiche « Petit ou grand effet ? » (ordres de grandeur de pays riches) et les 0,45 °C, à retrouver dans le rapport du GIEC lui-même.
+
+## La grande frise du monde (`jeu-frise`)
+Ticket K15, 27 décembre 2026. Aucune page n’a pu être ouverte : tout a été lu par **extraits de recherche** seulement. Les calculs et les règles sont vérifiés par `node jeu-frise/verifier.js`. Sont inventés ou simplifiés, et dits comme tels dans « Plus loin » : le pays de « Une ligne sur la carte », la chaîne qu’on coupe en 1914, le prix de l’or (une droite), les heures de copie et d’impression, les récoltes de maïs (quelques-unes au lieu de milliers d’années), le courant et l’île de la pirogue.
+
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| Sapiens part d’Afrique ; Australie il y a 65 000 à 50 000 ans ; Europe vers 45 000 | confirmé ; la date de l’Australie se discute, et c’est dit | [Max Planck](https://www.mpg.de/14778668) | extrait |
+| Pont de Béring ouvert il y a environ 35 700 ans, mer plus basse de 130 m au plus froid, noyé il y a 13 000 à 11 000 ans | confirmé ; la profondeur de 50 m du détroit n’a pas été relue | [UC Santa Cruz](https://news.ucsc.edu/2022/12/bering-strait) | extrait |
+| Néandertaliens disparus il y a environ 40 000 ans ; ils se servent du feu | confirmé (41 000 à 39 000) | [Max Planck](https://www.mpg.de/neandertals) ; [PNAS](https://pubmed.ncbi.nlm.nih.gov/21402905/) | extrait |
+| Humains de Florès, un mètre environ | confirmé (1,06 m) | [NHM Londres](https://www.nhm.ac.uk) | extrait |
+| Lampe à graisse de Lascaux, lumière d’une bougie ; peintures de 17 000 à 21 000 ans | confirmé | [Culture, Lascaux](https://archeologie.culture.gouv.fr/lascaux) | extrait |
+| Feu : plus de 400 000 ans | confirmé pour des foyers en Europe ; le « fait exprès » se discute, et c’est dit | [NHM, Barnham](https://www.nhm.ac.uk/discover/news/2025/december/earliest-fire-making-dating-back-400-000-years-unearthed-in-suffolk-england.html) ; [PNAS](https://pmc.ncbi.nlm.nih.gov/articles/PMC3069174) | extrait |
+| Bougie : environ 2 000 ans ; ampoule : environ 150 ans | ordres de grandeur, **non sourcés** ; annoncés ainsi | | non |
+| Pots de Xianrendong, 20 000 ans ; traces de White Sands, date discutée | confirmé | [Science 2012](https://ui.adsabs.harvard.edu/abs/2012Sci...336.1696W) ; [USGS](https://pubs.usgs.gov/publication/70249447) | extrait |
+| Le maïs vient de la téosinte, Mexique, il y a 9 000 ans | confirmé | [PNAS](https://pmc.ncbi.nlm.nih.gov/articles/PMC2664021) | extrait |
+| Flûtes de Jiahu ; jardins de Kuk | confirmé | [Nature](https://doi.org/10.1038/43865) ; [UNESCO 887](https://whc.unesco.org/en/list/887) | extrait |
+| Jetons, puis écriture en Mésopotamie ; Caral ; bassins à anguilles de Budj Bim | confirmé ; le chemin exact des jetons à l’écriture se discute | [UNESCO 1269](https://whc.unesco.org/en/list/1269) ; [UNESCO 1577](https://whc.unesco.org/en/list/1577) | extrait |
+| Qadesh vers 1274, traité vers 1259 ; chacun se dit vainqueur | confirmé ; vainqueur discuté, plutôt un match nul | [World History Encyclopedia](https://www.worldhistory.org/article/78) | extrait |
+| Athènes : 10 à 20 habitants sur cent votent ; ni femmes, ni esclaves, ni étrangers | confirmé ; vingt personnages, trois votants : notre réduction | [World History Encyclopedia](https://www.worldhistory.org/Athenian_Democracy) | extrait |
+| Ostracisme : dix ans d’exil | confirmé | [World History Encyclopedia](https://www.worldhistory.org/ostracism) | extrait |
+| En France, les femmes votent depuis 1944 | confirmé (21 avril 1944) | [vie-publique.fr](https://www.vie-publique.fr/fiches/23925) | extrait |
+| Papier : Samarcande avant 712, Bagdad vers 795, Espagne dans les années 1100 ; soutra imprimé en 868 | confirmé ; l’histoire des prisonniers de 751 est rejetée par J. Bloom, le jeu ne la raconte pas | [Oxford](https://www.cabinet.ox.ac.uk/node/16111) ; [Oxford](https://www.cabinet.ox.ac.uk/node/6962) | extrait |
+| Navigation aux étoiles ; carte de Tupaia, 74 îles ; Hōkūleʻa en 1976 | confirmé | [Université de Potsdam](https://www.uni-potsdam.de/en/iaa-alc/tupaias-map) | extrait |
+| Lunettes en Italie, inventeur inconnu | confirmé (vers 1286) | [Oxford](https://www.cabinet.ox.ac.uk/node/10901) | extrait |
+| Mansa Moussa au Caire : la pièce d’or passe d’au moins 25 à 22 dirhams ou moins | confirmé par al-Umari ; un historien (Schultz) le conteste | [World History Commons](https://worldhistorycommons.org) | extrait |
+| Bi Sheng, lettres en argile, vers 1040 ; Jikji, métal, 1377 | confirmé (1041-1048, raconté par Shen Kuo) | [History of Information](https://historyofinformation.com/detail.php?id=19) ; [BnF](https://www.bnf.fr) | extrait |
+| Amériques : environ 60 millions d’habitants en 1492, neuf sur dix morts vers 1600 | estimation (45 à 78 millions) ; le jeu écrit « environ » | Koch et autres, 2019, Quaternary Science Reviews | extrait |
+| Les chevaux avaient disparu des Amériques ; tomate, maïs, pomme de terre en viennent | confirmé (il y a 8 000 à 12 000 ans, cause discutée) | [Smithsonian](https://www.smithsonianmag.com/smart-news/native-americans-spread-horses-through-the-west-earlier-than-thought-180981912/) ; [World History Encyclopedia](https://www.worldhistory.org/Columbian_Exchange) | extrait |
+| 1507 : la première carte avec le mot America, posé sur le sud | confirmé | [Library of Congress](https://www.loc.gov/rr/geogmap/waldexh.html) | extrait |
+| 1789 : 291 députés du clergé, 285 de la noblesse, 578 du tiers état | nombres d’élus ; les effectifs présents ont varié, le vote « une question » est notre jeu | [Assemblée nationale](https://www.assemblee-nationale.fr) | extrait |
+| Olympe de Gouges, 1791, droits de la femme | confirmé ; guillotinée en 1793, le jeu ne le montre pas | [Internet Encyclopedia of Philosophy](https://iep.utm.edu/gouges/) | extrait |
+| Traite : 12,5 millions de personnes embarquées, 10,7 millions arrivées | confirmé ; les morts en mer sont la différence. « Des dizaines de milliers par an » vers 1789 : ordre de grandeur, pas de chiffre annuel relu | [SlaveVoyages](https://legacy.slavevoyages.org/blog/volume-and-direction-trans-atlantic-slave-trade) | extrait |
+| Abolitions : Haïti 1793, colonies britanniques 1834, françaises 1848, États-Unis 1865, Brésil 1888 | confirmé ; la France avait aboli en 1794 puis rétabli en 1802 | [Clements Library](https://clements.umich.edu) ; [Universalis](https://www.universalis.fr) | extrait |
+| La Fusée, 1829 : environ 48 km/h en pointe ; diligence 4 à 5 h, train moins de 2 h | confirmé | [Science Museum](https://www.sciencemuseum.org.uk) ; [National Archives](https://blog.nationalarchives.gov.uk) | extrait |
+| France, 1841 : pas de travail en grande usine avant 8 ans | confirmé, loi mal appliquée | [Hérodote](https://www.herodote.net) | extrait |
+| Berlin, 1884-1885 : aucun Africain à la table ; des peuples coupés en deux | confirmé ; toutes les frontières ne datent pas de Berlin, et c’est dit | recherche générale | extrait |
+| Nouvelle-Zélande : les femmes votent en 1893 | confirmé | [NZ History](https://nzhistory.govt.nz) | extrait |
+| Été 1914 : du 28 juillet au 4 août ; environ dix millions de soldats morts | confirmé (9 à 10 millions, estimation) | [Hérodote](https://www.herodote.net/1914_1918-synthese-62.php) ; [Ined](https://www.ined.fr/fr/tout-savoir-population/memos-demo/focus/grande-guerre) | extrait |
+| Trêve de Noël 1914, par endroits | confirmé | [Imperial War Museum](https://www.iwm.org.uk) | extrait |
+| Marche du sel : 12 mars au 6 avril 1930, 78 compagnons ; Dharasana sans lever la main ; Gandhi arrête un mouvement en 1922 après des violences | confirmé | recherche générale | extrait |
+| Martin Luther King s’inspire de Gandhi | confirmé | [Stanford, King Institute](https://kinginstitute.stanford.edu/gandhi-mohandas-k) | extrait |
+| ONU : 51 pays en 1945, 99 en 1960, 193 depuis 2011 ; variole déclarée disparue en 1980 | confirmé ; entre deux dates, le jeu trace une droite ; on vaccinait surtout autour des malades, et c’est dit | [ONU](https://www.un.org/fr/about-us/growth-in-un-membership) ; [OMS](https://www.who.int) | extrait |
+| Déclaration de 1948 : 48 pour, 0 contre, 8 abstentions ; droits de l’enfant, 1989 | confirmé (20 novembre 1989) | [ONU](https://digitallibrary.un.org/record/670964) ; [UNICEF](https://www.unicef.org/child-rights-convention/history-child-rights) | extrait |
