@@ -162,7 +162,7 @@
       g('objets', 'Les objets et les machines', 'jeu-engrenages jeu-ponts jeu-aeroport jeu-3d-chantier', { F: [12, 'cycle 3', 'fm', 'décrire un objet technique, ses fonctions, ses matériaux'] }),
       g('corps', 'Le corps et la santé', 'jeu-corps jeu-3d-corps jeu-sante'),
       g('terre', 'La Terre, l’espace et le passé lointain', 'jeu-planetes jeu-3d-fusee jeu-3d-volcan jeu-3d-dinos'),
-      g('lumiere', 'La lumière, les couleurs et les idées de sciences', 'jeu-lumiere jeu-couleurs cartes'),
+      g('lumiere', 'La lumière, les couleurs et les idées de sciences', 'jeu-lumiere jeu-couleurs jeu-pomme cartes'),
       g('internet', 'Internet', 'jeu-internet') ] },
     { id: 'monde', nom: 'Le monde', mesure: false, notions: [
       g('temps', 'Le jour, l’heure et le calendrier', 'jeu-horloge jeu-calendrier calendriers-avent', { F: [CE2, 'cycle 2', 'fm', 'le jour et la nuit, lire l’heure et les dates'] }),

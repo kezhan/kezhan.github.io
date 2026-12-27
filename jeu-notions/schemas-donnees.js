@@ -4,7 +4,8 @@
   'use strict';
   window.GrandsSchemas = {
     // les schémas qui ont leur jeu à eux : [adresse, question, nom, jusqu'où, forme, décor, classe de couleur]
-    ailleurs: [['../jeu-vivant/', 'Qu’est-ce qui est vivant ?', 'Vivre', 'de l’étang à l’ADN', [[60, 128], [180, 92], [300, 62], [420, 62], [540, 92]], 'arbre', 'vivre'],
+    ailleurs: [['../jeu-pomme/', 'Pourquoi la pomme tombe-t-elle ?', 'Tomber, encore', 'd’Aristote à l’atome', [[60, 40], [180, 48], [300, 66], [420, 94], [540, 132]], 'marches', 'pomme'],
+      ['../jeu-vivant/', 'Qu’est-ce qui est vivant ?', 'Vivre', 'de l’étang à l’ADN', [[60, 128], [180, 92], [300, 62], [420, 62], [540, 92]], 'arbre', 'vivre'],
       ['../jeu-melodies/notes.html', 'D’où viennent les notes ?', 'Les notes', 'de la règle qui vibre au piano', [[60, 80], [180, 80], [300, 80], [420, 80], [540, 80]], 'onde', 'notes'],
       ['../jeu-foire/', 'Peut-on prévoir le hasard ?', 'Prévoir', 'd’un lancer à la machine qui apprend', [[60, 60], [180, 72], [300, 84], [420, 96], [540, 108]], 'entonnoir', 'prevoir']],
     temps: ['La question', 'Essaie', 'Le mot', 'Et pourtant…', 'Tout au bout'],
