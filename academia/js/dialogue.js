@@ -2,6 +2,7 @@
    le chef des Ombres derrière sa porte), le texte qui s'écrit au rythme de la voix (un toucher l'affiche en entier),
    les lignes lues l'une après l'autre, des boutons de choix à la fin, lus eux aussi quand ils ont une phrase (dit).
    Un émoji de l'interface dans une ligne ou un bouton est montré par son icône dessinée (js/icones.js).
+   Un petit haut-parleur, sur le portrait, redit la ligne sans passer à la suivante.
    Pendant qu'elle est ouverte, le village attend (js/jeu/monde.js, occupe) : un toucher sur le village passe à la ligne
    suivante, comme un toucher sur la boîte (avancerDialogue) ; sur la dernière ligne, il la ferme et compte comme un
    toucher du village (l'Ombre touchée lance la marche).
@@ -31,6 +32,13 @@ function portraitDialogue(cle){
 
 // French punctuation keeps its word: no line starts with « : », « ! » or « ? » (a no-break space before them)
 const insecables = t => String(t).replace(/ ([:;!?»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
+
+// the little speaker on the portrait: a child who cannot read hears the line again, as often as wanted
+function boutonRedire(redire){
+  const x = el("button", "dlg-redire"); x.type = "button"; x.setAttribute("aria-label", "Réécouter"); x.append(iconeDom("haut_parleur"));
+  x.onclick = e => { e.stopPropagation(); redire(); };
+  return x;
+}
 
 function dialogue(nom, portrait, lignes, choix, opts = {}){
   if (DLG.fermer) DLG.fermer(null, true);   // a dialogue opened over another one takes its place
@@ -69,7 +77,10 @@ function dialogue(nom, portrait, lignes, choix, opts = {}){
     const dits = avecChoix ? choix.map(c => c.dit).filter(Boolean) : [];
     // a villager's « foreign words » in their own recorded voice, the rest in French (js/jeu/langues_habitants.js)
     const texte = [lignes[i], ...dits].join(" ");
-    const voix = opts.langue && typeof direMixte === "function" ? direMixte(texte, {langue: opts.langue}) : dire(texte);
+    const lire = () => opts.langue && typeof direMixte === "function" ? direMixte(texte, {langue: opts.langue}) : dire(texte);
+    const voix = lire(), ancien = d.querySelector(".dlg-redire");
+    if (ancien) ancien.remove();
+    d.append(boutonRedire(lire));
     if (opts.ligne) opts.ligne(i, voix);
     DLG.fermable = derniere && (!avecChoix || !!opts.quitter);
     b.style.visibility = "";
