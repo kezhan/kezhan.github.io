@@ -238,7 +238,7 @@
   }
   function supprimer(id) {
     var d = tout(), a = d.actif === id; d.liste = d.liste.filter(function (j) { return j.id !== id; }); if (a) d.actif = '';
-    cles().forEach(function (k) { if (k === COMPTE + id || PROPRES.some(function (p) { return k === p + id; }) || k === SAVOIRS + id || k === FRANCAIS + id || k === IMAGE + id || k === ACQUIS + id || k === CRANS + id || k === 'joueurs-missions-' + id || k === 'iam-' + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
+    cles().forEach(function (k) { if (k === COMPTE + id || PROPRES.some(function (p) { return k === p + id; }) || k === SAVOIRS + id || k === FRANCAIS + id || k === IMAGE + id || k === ACQUIS + id || k === CRANS + id || k === 'joueurs-citations-' + id || k === 'citations-' + id || k === 'joueurs-missions-' + id || k === 'iam-' + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
     garder(d); cookie('joueur_' + id, '', 0); if (a && d.liste.length) choisir(d.liste[0].id); if (!d.liste.length) cookie('joueur_actif', '', 0);
   }
 
@@ -371,7 +371,7 @@
   function titre() { return (document.title || JEU).split(/ [—–|:-] /)[0].slice(0, 60); }
   function gagner(points, motif) {
     var j = actif(); if (!j || j.id !== actifIci) return;
-    var x = mouvement(j.id, points, 'jeu', motif, { j: JEU }); if (x) { annoncer(j, points, x.habit || 0); parler(j, points); }
+    var x = mouvement(j.id, points, 'jeu', motif, { j: JEU }); if (x) { annoncer(j, points, x.habit || 0); parler(j, points); compterPensee(j); }
   }
   /* Les classes de points, écrites ici et nulle part ailleurs. Pour chaque niveau (4 : la série facile, 7 : les autres), les points d'une réussite nouvelle suivent la longueur d'une mission :
    * 2 points jusqu'à 4 touchers, 3 points de 5 à 9, 5 points dès 10. Mesurer : node outils-jeux/effort.js jeu-…, qui remplit outils-jeux/effort.json.
@@ -498,6 +498,16 @@
     ['liste.js', 'lecteur.js'].forEach(function (n) { var s = document.createElement('script'); s.async = false; s.src = ICI + '../videos/' + n; if (n === 'lecteur.js') s.onload = function () { if (window.Cinema && window.VIDEOS) Cinema.proposer(a.jeu, j, force(j, a.jeu)); }; document.head.appendChild(s); });
   }
   if (S && /\/(jeux|ile-des-jeux|academia)\/[^\/]*$/.test(location.pathname)) setTimeout(proposerVideo, /academia/.test(location.pathname) ? 4000 : 1500);
+
+  /* ---------- une phrase pour réfléchir (citations.js) : au retour au sommaire ou à l'île, après trois missions réussies, jamais pendant un jeu ni en même temps qu'une vidéo ---------- */
+  var PENSEE = 'joueurs-pensee';
+  function pensee() { try { var o = JSON.parse(sessionStorage.getItem(PENSEE)); return o && o.n > 0 ? o : null; } catch (e) { return null; } }
+  function compterPensee(j) { var o = pensee(); try { sessionStorage.setItem(PENSEE, JSON.stringify({ j: j.id, n: (o && o.j === j.id ? o.n : 0) + 1 })); } catch (e) { /* mémoire refusée */ } }
+  function proposerPensee() {
+    var o = pensee(), j = actif(), s; if (!o || o.n < 3 || !j || j.id !== o.j || !document.body || document.querySelector('#cinema,#cinema-carte,#joueurs-qui')) return;
+    s = document.createElement('script'); s.src = ICI + 'citations.js'; s.onload = function () { if (window.Citations && !document.querySelector('#cinema,#cinema-carte') && Citations.proposer(j)) sessionStorage.removeItem(PENSEE); }; document.head.appendChild(s);
+  }
+  if (S && /\/(jeux|ile-des-jeux)\/[^\/]*$/.test(location.pathname)) setTimeout(proposerPensee, 3200);
 
   /* ---------- le petit mot « +10 » : il ne gêne ni les doigts ni la voix ---------- */
   var mot = null, finMot = 0;

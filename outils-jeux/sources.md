@@ -1188,3 +1188,16 @@ Ticket H7, 27 décembre 2026. **Aucune page n’a pu être ouverte depuis l’en
 - Les motifs māori du jeu sont des spirales de fougère simples : aucun tatouage de visage, aucun motif de famille ou de tribu copié. Le mot « tatouage » est montré par des triangles inventés.
 - Dessins faits pour le jeu, inspirés des vases à figures noires, des peintures égyptiennes, du papier découpé rouge, des ombres de cuir d’Andhra Pradesh, des tissus akans, des tapisseries nordiques et des vases mayas.
 - **À relire par quelqu’un qui connaît ces cultures** : la prononciation des noms par la voix de l’appareil, et la version māori.
+
+## Les phrases pour réfléchir (H1, 27 décembre 2026)
+
+Six phrases ajoutées à `joueurs/citations.js`, lues par extraits de recherche seulement (pages bloquées ici) et traduites par nous quand elles sont en anglais.
+
+- La Fontaine, « Le Lièvre et la Tortue », livre VI, fable 10, 1668 : [Vikidia](https://fr.vikidia.org/wiki/Le_Li%C3%A8vre_et_la_Tortue).
+- Wangari Maathai, le colibri : [Green Belt Movement](https://www.greenbeltmovement.org/be-a-hummingbird/). Elle disait tenir l'histoire du Japon ; les mots de l'oiseau changent selon les versions, la phrase gardée est la sienne.
+- Emily Dickinson, « Hope is the thing with feathers » : [Poetry Foundation](https://www.poetryfoundation.org/poems/42889/hope-is-the-thing-with-feathers-314).
+- Nelson Mandela, « Long Walk to Freedom », 1994 : [Mental Floss](https://www.mentalfloss.com/article/502551/15-nelson-mandelas-most-inspiring-quotes). Le chapitre reste à retrouver dans le livre.
+- Amadou Hampâté Bâ : la forme de 1966 (Dakar), selon [SenePlus](https://www.seneplus.com/index%2Ephp/article/la-course-contre-le-temps-dhampate-ba) ; il l'avait dite autrement à l'Unesco vers 1960.
+- Rabindranath Tagore, « Gitanjali », 35 : [Poetry Foundation](https://www.poetryfoundation.org/poems/45668/gitanjali-35).
+
+Écartées, faute d'avoir pu confirmer le texte : Malala Yousafzai (Nations unies, 2013), Ibn al-Haytham (« Doutes sur Ptolémée »).
