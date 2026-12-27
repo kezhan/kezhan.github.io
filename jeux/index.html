@@ -5,20 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jeux pour apprendre en jouant</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="116 jeux en français pour apprendre en jouant, rangés sur onze îles : compter, lire, sciences, nature, musique, langues, voyages…">
+<meta name="description" content="118 jeux en français pour apprendre en jouant, rangés sur onze îles : compter, lire, sciences, nature, musique, langues, voyages…">
 <meta name="theme-color" content="#2d9fd3">
 <link rel="icon" href="data:,">
 <link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="accueil.css?v=4">
+<link rel="stylesheet" href="accueil.css?v=6">
+<link rel="stylesheet" href="../jeu-defi/carte.css">
 <script src="retour.js"></script>
-<script src="monde.js?v=4"></script>
+<script src="monde.js?v=6"></script>
 <noscript><style>#monde { display: none; } #tous { display: block !important; position: static; }</style></noscript>
 </head>
 <body>
 <main id="monde">
   <header><h1>Jeux</h1><span id="qui"></span><nav aria-label="Autres pages"><button type="button" id="chercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.500 5.500"/></svg><span>Chercher</span></button><a href="../univers/" class="large univers">L’univers</a><a href="../ile-des-jeux/" class="large">L’île en 3D</a><a href="noel.html">Noël</a><a href="programme.html">Parents</a></nav></header>
   <div id="mer" aria-hidden="true"><i class="nuage n1"></i><i class="nuage n2"></i><i class="nuage n3"></i></div>
-  <section id="heros" aria-label="Pour jouer tout de suite"><div id="perso"></div><div class="parole"><p id="bonjour"></p><div id="propose"></div></div></section>
+  <section id="heros" aria-label="Pour jouer tout de suite"><div id="perso"></div><div class="parole"><p id="bonjour"></p><div id="propose"></div><a id="defiJour" data-defi href="../jeu-defi/"><span class="vue"></span><span class="mots"><small>Le défi du jour, en vrai</small><b>Un défi chaque jour</b></span></a></div></section>
   <ul id="ilots" aria-label="Les îles"></ul>
 </main>
 <section id="ilot" class="page" role="dialog" aria-modal="true" aria-labelledby="ilotNom" hidden>
@@ -183,6 +184,11 @@
     <img src="apercus/jeu-mythes.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le théâtre des mythes</b>
     <span>Un théâtre d’ombres et de couleurs où l’on joue huit récits du monde : le fil d’Ariane, Isis et Osiris, Yi, Hanuman, Ananse, Thor, les jumeaux mayas et Māui.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-defi/">
+    <img src="apercus/jeu-defi.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Un défi chaque jour</b>
+    <span>Chaque jour, un défi neuf à faire pour de vrai, avec ce qu’on a à la maison : faire chanter deux verres, chasser un do, mesurer son ombre, dire merci en trois langues. On devine, on essaie, on observe, on comprend, et l’on note dans son carnet.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-philo/">
     <img src="apercus/jeu-philo.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
@@ -564,6 +570,11 @@
     <b>¡Hola! La fiesta des mots</b>
     <span>Faire la fête avec Luz la luciole et découvrir ses premiers mots d&#x27;espagnol, puis de vraies phrases.</span>
   </a></li>
+  <li><a class="jeu" href="../jeu-raconter/">
+    <img src="apercus/jeu-raconter.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>À toi de raconter !</b>
+    <span>Un petit théâtre et six chapeaux : une blague, une devinette, une histoire vraie, un virelangue, un tour… On comprend pourquoi c’est drôle, on tient le silence avant la chute, puis on va la raconter pour de vrai. Un carnet garde ce que l’on sait, et ses propres blagues.</span>
+  </a></li>
   <li><a class="jeu" href="../jeu-poste/">
     <img src="apercus/jeu-poste.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La poste des petits facteurs</b>
@@ -587,6 +598,7 @@
 </ol>
 </section>
 <script src="../ile-des-jeux/jeux.js"></script>
-<script src="accueil.js?v=4"></script>
+<script src="accueil.js?v=6"></script>
+<script src="../jeu-defi/jour.js" defer></script>
 </body>
 </html>

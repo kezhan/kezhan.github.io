@@ -1991,6 +1991,63 @@ Ticket S1, 27 décembre 2026. Lu par **extraits de recherche** seulement, aucune
 
 Simplifié : une boîte à une seule dimension, aux murs infranchissables ; la vague des portes et l'écran sont dessinés sans échelle ; dans « on regarde », les deux fentes sont si proches que leurs taches se confondent.
 
+## Un défi chaque jour (`jeu-defi`)
+
+Ticket J3, 27 décembre 2026. Tout a été lu par **extraits de recherche** seulement (aucune page entière ouverte). Les calculs (son, chute, ombres, Lune, doubles, code, chiffres romains, dates) sont refaits par `node jeu-defi/verifier.js`. « Connu, non relu » : savoir courant, sans page lue pour ce ticket.
+
+| Défi, ce qui est dit | Vérifié | Source |
+|---|---|---|
+| `verres`, `bouteille` : plus d’eau, le verre tapé est plus grave, la bouteille où l’on souffle plus aiguë ; résonateur de Helmholtz | confirmé | [Scientific American](https://www.scientificamerican.com/article/make-music-with-water-bottles/) ; [Science News Explores](https://www.snexplores.org) |
+| `do` : 262 et 523 tremblements ; « ut », premier mot d’un hymne latin | calcul ; confirmé | [Larousse](https://www.larousse.fr/encyclopedie/musdico/Ut%20queant%20laxis/170480) ; [Universalis](https://www.universalis.fr/encyclopedie/gamme/2-guy-d-arezzo-et-la-gamme/) |
+| `nez` : bouche et nez fermés, le « mmm » s’arrête ; avec « aaa », non | confirmé | [D. R. MacIver](https://www.drmaciver.com) |
+| `silence` : John Cage, 4′33″, 29 août 1952 | confirmé | [MoMA](https://www.moma.org) ; [Kennedy Center](https://www.kennedy-center.org) |
+| `marche` : le métronome de Maelzel, 1815, et Beethoven | confirmé | [Beethoven-Haus](https://www.beethoven.de) ; Cambridge |
+| `batterie` : le juba | confirmé | National Geographic ; Dance Magazine |
+| `peigne` : on chante, le papier tremble (mirliton) | confirmé | [Scientific American](https://www.scientificamerican.com/article/can-you-kazoo/) ; [Wikipédia](https://www.wikipedia.org/wiki/Comb_and_paper) |
+| `paille` : deux lamelles battent ; plus court, plus aigu | confirmé | Science Buddies ; CSIRO |
+| `oreilles` : moins d’un millième de seconde entre les deux oreilles | confirmé (environ 0,66 ms) | [Wikipédia](https://en.wikipedia.org/wiki/Interaural_time_difference) |
+| `riz` : les figures de Chladni ; Hooke avait déjà vu la farine bouger en 1680 | confirmé | [APS](https://www.aps.org) ; Public Domain Review |
+| `berceuse` : une berceuse de Babylone, vers 2000 avant notre ère | confirmé | Biblical Archaeology Society ; Atlas Obscura |
+| `fete` : Fête de la musique, 21 juin, 1982 | confirmé | [Ministère de la Culture](https://www.culture.gouv.fr) ; Fondation Jean-Jaurès |
+| `oiseaux` : chœur de l’aube, raisons encore discutées | confirmé | National Geographic ; Woodland Trust |
+| `eclair` : environ trois secondes par kilomètre | calcul ; confirmé | [Environnement Canada](https://www.canada.ca) |
+| `carre` : dans une cuillère à soupe de bonne terre, plus d’êtres vivants que d’humains | confirmé | [FAO](https://www.fao.org) ; Natural History Museum |
+| `arbre` : 2,5 cm de tour par an à découvert, environ la moitié en forêt ; Alan Mitchell | confirmé, estimation | [Conservation Handbooks](https://conservationhandbooks.com/?p=281) ; [Forest Research](https://cdn.forestresearch.gov.uk/1998/01/fcin012.pdf) |
+| `regle-doigts` : les doigts glissent chacun leur tour | confirmé | Simon Fraser University |
+| `cuillere` : Newton, premier télescope à miroir, 1668 | confirmé | [American Institute of Physics](https://history.aip.org/exhibits/cosmology/tools/tools-early-reflectors.htm) |
+| `metal` : même température, chaleur emportée plus vite | confirmé | [HyperPhysics](https://hyperphysics.gsu.edu/hbase/thermo/woodmet.html) |
+| `verre-haut` : Piaget et les verres d’eau | confirmé | [Simply Psychology](https://www.simplypsychology.org/conservation.html) |
+| `plis` : Britney Gallivan, douze plis, 2002, environ 1 200 m | confirmé | Guinness World Records |
+| `mobius` : Listing et Möbius, 1858 | confirmé | [MacTutor](https://mathshistory.st-andrews.ac.uk) |
+| `code` : César, décalage de trois, d’après Suétone | confirmé | dCode ; Futura |
+| `virelangue` : Démosthène et les cailloux, raconté par Plutarque, douteux | confirmé, et dit comme tel | [Plutarque, université de Chicago](https://penelope.uchicago.edu) ; université de Strasbourg |
+| `frottage` : Max Ernst, 1925, le plancher | confirmé | [Tate](https://www.tate.org.uk/art/art-terms/f/frottage) |
+| `visage` : les yeux à peu près à mi-hauteur chez l’adulte | confirmé | Open University ; Artyfactory |
+| `macher` : masséter et temporal | confirmé | [TeachMeAnatomy](https://teachmeanatomy.info/fr/la-tete/muscles/mastication/) ; [Manuel MSD](https://www.msdmanuals.com/fr/professional/troubles-dentaires/troubles-de-l-articulation-temporomandibulaire/revue-générale-des-troubles-temporomandibulaires) |
+| `coeur` : au repos, 70 à 110 chez l’enfant, 60 à 100 chez l’adulte | confirmé ; les tables diffèrent un peu | [PLOS ONE](https://pmc.ncbi.nlm.nih.gov/articles/PMC3753259/table/pone-0072534-t002) ; [MedicineNet](https://www.medicinenet.com/what_is_a_good_heart_rate_for_my_age/article.htm) |
+| `pomme` : cinq loges, d’habitude | confirmé | SolarSPELL |
+| `beurre` : les peaux des gouttes se cassent, la graisse s’agglutine ; babeurre | confirmé | [Scientific American](https://www.scientificamerican.com/article/bring-science-home-butter-emulsion/) ; [Guelph](https://books.lib.uoguelph.ca/dairyscienceandtechnologyebook/chapter/butter-manufacture/) |
+| `raisins` : les bulles servent de bouées | confirmé | université du Wisconsin ; The Conversation |
+| `plan` : plan de Nippour, il y a 3 300 à 3 500 ans, presque à l’échelle | confirmé | National Geographic ; université de Hambourg |
+| `romain` : numération de position venue de l’Inde, par le monde arabe | confirmé | [MacTutor](https://mathshistory.st-andrews.ac.uk/HistTopics/Arabic_numerals/) |
+| `mot` : un merci fait plus plaisir que l’on ne croit | confirmé | [Kumar et Epley, 2018](https://pubmed.ncbi.nlm.nih.gov/29949445/) |
+| `voeux` : Nouvel An chinois, entre le 21 janvier et le 20 février | confirmé | [Wikipédia](https://www.wikipedia.com/wiki/Chinese_New_Year) |
+| `orion` : la ceinture, Bételgeuse rouge, Rigel bleue | confirmé | NASA ; NOIRLab |
+| `bissextile` : César, Grégoire XIII, dix jours sautés, trois jours en moins en quatre siècles | confirmé | IMCCE ; Universalis |
+| `bourgeon` : feuilles préparées l’été d’avant, besoin de froid | confirmé | [Arnold Arboretum, Harvard](https://arboretum.harvard.edu/arnoldia-stories/fruitless-springs-waking-from-dormancy-in-the-anthropocene) ; [Michigan State](https://www.canr.msu.edu/news/trees_avoid_damage_from_freezing_temperatures_part_2) |
+| `ombre-courte` : Ératosthène, vers 240 avant notre ère | confirmé | [APS](https://www.aps.org/apsnews/2006/06/eratosthenes-measures-earth) |
+| `ombre-longue` : Newgrange, plus de 5 000 ans, soleil levant autour du solstice | confirmé ; le nombre de matins varie selon les sources, on dit « autour » | [Musée national d’Irlande](https://museum.ie/en-IE/Collections-Research/Irish-Antiquities-Division-Collections/Irish-Antiquities-Articles/The-Winter-solstice-at-Newgrange) |
+| `perseides` : poussières de Swift-Tuttle (1862), Schiaparelli 1866 | confirmé ; la NASA écrit 1865, d’autres 1867 pour l’annonce | [INAF](https://indico.ict.inaf.it/event/907/contributions/6211/contribution.pdf) ; [NASA](https://science.nasa.gov/solar-system/comets/109p-swift-tuttle) |
+| `automne` : le jaune était caché, le rouge souvent fabriqué | confirmé | Harvard Forest ; National Park Service |
+| `flocon` : Kepler, 1611 ; six par la glace | confirmé | [Nature](https://www.nature.com/articles/480455a) |
+| `raconte-do` : ut, ré, mi, fa, sol, la, premières syllabes d’un hymne latin qui monte d’une note à chaque bout ; Guido d’Arezzo, 11e siècle ; « si » ajouté bien plus tard | confirmé ; le rôle exact de Guido est une tradition, on écrit « on dit que » | [Wikipédia](https://www.wikipedia.org/wiki/Ut_queant_laxis) ; [Christian History Institute](https://christianhistoryinstitute.org/magazine/article/the-original-do--re--mi) |
+| `raconte-wombat` : crottes en cubes, formées à la fin de l’intestin, aux endroits plus ou moins raides (équipe de Patricia Yang et David Hu) | confirmé | [Smithsonian](https://www.smithsonianmag.com/smart-news/scientists-have-solved-mystery-how-wombats-poop-cubes-180976898/) ; [Science News](https://www.sciencenews.org/article/how-wombats-poop-cubes) ; [PBS Nova](https://www.pbs.org/wgbh/nova/article/wombats-poop-cubes) |
+| `raconte-blague` : jeu de mots traditionnel ; idées « Dans le livre » de tous les défis | connu, non relu | |
+| `lune` : 29 jours et demi | calcul (mois lunaire moyen) ; connu, non relu | |
+| `ombre`, `piece`, `glacon`, `angle`, `trente`, `merci`, `zzz`, `aveugle`, `tache`, `equilibre`, `reflexe`, `avant`, `moment`, `jeu`, `elastique`, `regle`, `cloche`, `table`, `boites`, `prenom`, `humeurs`, `feuille`, `orage-mains` | connu, non relu ; les nombres sont recalculés | |
+
+Simplifié, et dit comme une estimation : l’âge d’un arbre, la distance d’un orage. Les horaires de midi solaire et la hauteur du Soleil sont ceux de la France.
+
 ## « La note en vrai » (`jeu-notes`, M4, 27/12/2026)
 
 Les pages n'ont pas été lues en entier : seuls les **extraits** donnés par la recherche l'ont été. Les sons du jeu sont **fabriqués** (bonne hauteur, mouvement simple, mélange d'harmoniques simplifié), et le jeu le dit. Les plages sont dites « à peu près ».
@@ -2034,6 +2091,39 @@ Recherches faites ce jour-là ; textes et dessins à nous. Rien ne se goûte, pa
 - Vinaigre, bicarbonate et ballon : https://www.acs.org/content/dam/acsorg/education/outreach/kidschemistry/activities/more-than-hot-air.pdf
 - Poivre et savon : https://www.scientificamerican.com/article/use-surface-tension-to-make-pepper-dance/ ; pendule : https://aps.org/learning-resources/swinging-science
 - Le verre retourné, le pont, le bateau, l'arc-en-ciel, le téléphone, l'électricité statique, la capillarité, les cristaux : physique d'école, écrite de mémoire, pas recoupée par une page précise. À vérifier si l'une d'elles surprend.
+
+## À toi de raconter (jeu-raconter), vérifié le 27 décembre 2026
+Recherches web faites ce jour-là, lues **en extraits seulement**, jamais la page entière. Blagues, devinettes et virelangues : patrimoine commun, sans auteur connu, ou écrits ici ; aucun recueil n’a été ouvert. Mots, dessins et explications à nous.
+
+Les histoires vraies :
+- wombat : crottes en cubes, intestin raide par endroits et souple à d’autres, prix Ig Nobel : https://www.smithsonianmag.com/smart-news/scientists-have-solved-mystery-how-wombats-poop-cubes-180976898/ ; https://www.utas.edu.au/news/2021/1/28/1109-scientists-get-to-the-bottom-of-wombat-cubed-poo-mystery/
+- venus : 243 jours terrestres pour un tour sur elle-même, 225 pour un tour du Soleil. C’est le tour complet ; d’un lever de Soleil au suivant, il faut environ 117 jours : https://spaceplace.nasa.gov/all-about-venus/
+- eiffel : le fer s’allonge à la chaleur ; les chiffres diffèrent selon les sources, le jeu dit « quelques centimètres » : https://www.futura-sciences.com/planete/questions-reponses/monuments-tour-eiffel-change-t-elle-taille-12124/
+- flamant : gris à la naissance, rose par sa nourriture : https://www.futura-sciences.com/planete/questions-reponses/oiseaux-flamant-rose-pourrait-il-perdre-couleur-jour-lendemain-k2m6-25723/
+- girafe : sept vertèbres dans le cou, comme nous : https://www.snopes.com/fact-check/giraffes-neck-bones-humans/ ; https://pmc.ncbi.nlm.nih.gov/articles/PMC4547811
+- mouton : mouton, canard et coq, Versailles, 19 septembre 1783 : https://en.chateauversailles.fr/discover/history/key-dates/first-hot-air-balloon-flight ; https://www.herodote.net/21_novembre_1783-evenement-17831121.php
+- banane : la banane est une baie, la fraise non : https://www.livescience.com/57477-why-are-bananas-considered-berries.html ; https://www.mcgill.ca/oss/node/6843
+- velcro : George de Mestral, son chien et la bardane : https://www.wipo.int/fr/web/ip-advantage/w/stories/the-velcro-ip-story ; https://en.wikipedia.org/wiki/George_de_Mestral
+- neuvieme : Beethoven sourd, qu’on tourne vers le public. Le moment exact est discuté par les historiens : https://www.larousse.fr/encyclopedie/oeuvre/wd/135067
+- bikila : marathon de Rome, 1960, pieds nus : https://olympics.com/en/news/barefooted-bikila-steps-in-for-heroic-marathon-triumph ; https://worldathletics.org/heritage/news/abebe-bikila-1960-olympic-marathon-victory
+- muraille : on ne la voit pas à l’œil nu depuis la Lune : https://www.nasa.gov/image-article/great-wall ; https://www.scientificamerican.com/article/is-chinas-great-wall-visible-from-space/
+- manchot : le mâle couve l’œuf sur ses pattes : https://www.larousse.fr/encyclopedie/vie-sauvage/manchot/178190 ; https://fr.vikidia.org/wiki/Manchot_empereur
+- cheval : somnole debout, se couche pour rêver : https://www.scientificamerican.com/article/horses-stand-up-to-sleep-but-lie-down-perchance-to-dream/ ; https://www.livescience.com/animals/land-mammals/why-do-horses-sleep-standing-up
+- astronaute : quelques centimètres de plus dans l’espace : https://scientificamerican.com/article/astronauts-get-taller-in-space ; https://esa.int/kids/en/learn/Life_in_Space/Living_in_space/Growing_in_space
+- eclair : environ cinq fois plus chaud que la surface du Soleil : https://weather.gov/safety/lightning-temperature ; https://www.nssl.noaa.gov/education/svrwx101/lightning/
+- trex : plus de temps entre le stégosaure et lui qu’entre lui et nous : https://pubs.usgs.gov/gip/dinosaurs/together.html ; https://www.smithsonianmag.com/science-nature/on-dinosaur-time-65556840/
+- ornithorynque : des savants ont cru à une farce : https://www.discovermagazine.com/planet-earth/when-scientists-believed-the-adorable-platypus-was-a-hoax ; https://wifi.nhm.ac.uk/discover/the-platypus-puzzle.html
+- liberte : arrivée en morceaux, dans plus de deux cents caisses : https://www.nps.gov/parkhistory/online_books/hh/11/hh11j.htm ; https://www.smithsonianmag.com/smart-news/statue-liberty-arrived-350-pieces-180955920/
+- papillon : il goûte avec ses pattes : https://www.floridamuseum.ufl.edu/exhibits/blog/butterfly-moment-how-do-they-taste/ ; https://carleton.ca/biology/cu-faq/do-butterflies-really-taste-through-their-feet/
+- empreinte : des millions d’années, faute de vent et de pluie : https://space.com/14740-footprints-moon.html ; https://www.nbcnews.com/news/amp/wbna44429642
+- cleopatre : plus proche de la Lune que des pyramides : https://www.worldatlas.com/articles/so-cleopatra-lived-closer-in-time-to-the-first-lunar-landing-than-the-great-pyramids.html
+- moisi : Fleming, au retour de vacances, 1928 ; le jour exact est incertain : https://blog.sciencemuseum.org.uk/wonderful-things-penicillin-powder ; https://www.sciencehistory.org/historical-profile/alexander-fleming
+- pieuvre : trois cœurs, dont deux pour les branchies ; sang bleu, à cause du cuivre : https://www.smithsonianmag.com/science-nature/ten-wild-facts-about-octopuses-they-have-three-hearts-big-brains-and-blue-blood-7625828/ ; https://www.livescience.com/how-many-hearts-does-an-octopus-have
+- bebe : environ 270 os à la naissance, 206 adulte : voir plus haut, « Le corps » (même fait, déjà relu).
+
+Les tours : la flèche dans le verre d’eau ( https://letstalkscience.ca/volunteer-hands-on-activities/optical-inversion ) ; le verre retourné ( https://www.sfu.ca/physics/demos/demos-experiments/card-glass-burnaby.html ; https://scienceinschool.org/wp-content/uploads/2021/03/Issue52_FantasticFeats.pdf : l’air pousse sous la carte ; l’eau qui colle un peu à la carte aide aussi, le jeu ne le dit pas) ; le crayon mou ( https://www.livescience.com/rubber-pencil-illusion.html : l’explication complète est encore étudiée). Le nombre deviné se calcule : ((n + 4) × 2 − 6) ÷ 2 − n = 1, refait par verifier.js. **Non cherchés** : le trou dans la main et la feuille en accordéon, connus de tous et faciles à essayer.
+
+**Langage oral.** Le site du ministère n’a pas pu être ouvert. Des extraits d’Éduscol et d’une académie parlent, au cycle 2, de raconter, de décrire et de dire un texte en pensant à ceux qui écoutent ( https://maromme.circonscription.ac-normandie.fr/IMG/pdf/progressivite_oral_c2.pdf ). Le jeu ne cite donc aucune ligne officielle d’oral ; il est relié à celle, déjà relue, sur la chronologie d’un récit.
 
 ## « Écrire » (`cartes/objets/ecrire.js`, 27/12/2026)
 Lu en résumé de recherche, pas page entière.

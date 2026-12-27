@@ -150,7 +150,7 @@
     { id: 'langue', nom: 'Lecture et langues', mesure: false, notions: [
       g('sons', 'Lire les lettres et les sons', 'jeu-lettres jeu-lecture', { F: [CP, 'CP', 'ff', 'lire tous les sons, même les plus complexes'], L: [8, 'cycle 2', 'l26', 'langue d’alphabétisation au choix : allemand ou français'] }),
       g('fluence', 'Lire un texte', 'ile-aux-mots academia jeu-histoires', { F: [CE1, 'CE1', 'ff', '90 mots par minute (30 en fin de CP)'], L: [8, 'cycle 2', 'l26', 'niveau A1.2 dans la langue d’alphabétisation'] }),
-      g('raconter', 'Les façons de raconter, et la littérature', 'jeu-riviere jeu-histoires jeu-mythes jeu-origines'),
+      g('raconter', 'Les façons de raconter, et la littérature', 'jeu-riviere jeu-histoires jeu-raconter jeu-mythes jeu-origines'),
       g('ecrire', 'Écrire à la main', 'jeu-ecriture', { F: [CE1, 'CE1', 'ff', 'copier trois ou quatre phrases lisibles'] }),
       g('hanzi', 'Lire et tracer les caractères chinois', 'jeu-chinois', { C: [8, '1re et 2e années', 'cy', 'reconnaître 1 600 caractères, en écrire 800'] }),
       g('orthographe', 'Orthographe, grammaire et mots', 'jeu-orthographe jeu-grammaire jeu-moulin'),
@@ -163,7 +163,7 @@
       g('objets', 'Les objets et les machines', 'jeu-engrenages jeu-ponts jeu-aeroport jeu-3d-chantier', { F: [12, 'cycle 3', 'fm', 'décrire un objet technique, ses fonctions, ses matériaux'] }),
       g('corps', 'Le corps et la santé', 'jeu-corps jeu-3d-corps jeu-sante'),
       g('terre', 'La Terre, l’espace et le passé lointain', 'jeu-planetes jeu-3d-fusee jeu-terre jeu-3d-volcan jeu-3d-dinos'),
-      g('lumiere', 'La lumière, les couleurs et les idées de sciences', 'jeu-lumiere jeu-couleurs jeu-pomme cartes'),
+      g('lumiere', 'La lumière, les couleurs et les idées de sciences', 'jeu-defi jeu-lumiere jeu-couleurs jeu-pomme cartes'),
       g('internet', 'Internet', 'jeu-internet') ] },
     { id: 'monde', nom: 'Le monde', mesure: false, notions: [
       g('temps', 'Le jour, l’heure et le calendrier', 'jeu-horloge jeu-calendrier calendriers-avent', { F: [CE2, 'cycle 2', 'fm', 'le jour et la nuit, lire l’heure et les dates'] }),
