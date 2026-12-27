@@ -243,4 +243,6 @@ fs.readdirSync(R).filter(function (d) { return /^jeu-/.test(d) && fs.existsSync(
     var t = fs.readFileSync(path.join(R, d, x), 'utf8'), e = /(?:\b(?:CLE[A-Z]*|KEY) *= *|localStorage\.setItem\()(['"])([\w.:-]+)\1/g, k; while ((k = e.exec(t))) ok(J.partie(k[2].replace(/-$/, '')), d + ' : clé « ' + k[2] + ' » à ajouter dans joueurs.js');
   });
 });
+// 7. la carte qu'un jeu annonce : la liste est à jour, aucun jeu sans carte
+var CJ = require('../cartes/outils/cartes-des-jeux.js')(); ok(CJ.ajour, 'cartes/cartes-des-jeux.js est périmée : node cartes/outils/cartes-des-jeux.js'); Object.keys(CJ.jeux).forEach(function (d) { ok(CJ.jeux[d].length >= 4 && CJ.jeux[d].every(function (c) { return fs.existsSync(path.join(R, 'cartes/images', c + '.webp')); }), d + ' : quatre cartes au moins, chacune avec son image'); });
 console.log(n + ' contrôles, ' + ko + ' échec(s).' + (ko ? '' : ' Tout est juste.')); process.exit(ko ? 1 : 0);

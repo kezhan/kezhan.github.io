@@ -17,7 +17,8 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Expliquer vite le groupe, l'anneau (on ajoute la multiplication) et d'où vient le mot « anneau » | Fait le 27/12 : [E5](E5.md), [K8](K8.md) |
 | Académia en volume, des parcours dans chaque bâtiment | Les six bâtiments sont faits ; le dehors reste : [D6](D6.md) |
 | Personnages et animations bien plus beaux, style pour enfants, modèles libres existants ; une 2D plus soignée | Commencé : [D5](D5.md) |
-| Cartes très fines ; dire en fin de jeu quelle carte approche ; images par Gemini plus tard | Commencé : [E4](E4.md) |
+| Dire dans les jeux quelle carte approche ou se gagne | Fait le 27/12 : tous les jeux donnent des cartes ([E4](E4.md)) |
+| Cartes très fines ; images par Gemini plus tard | Commencé : [E4](E4.md) |
 | Ranger tous les jeux, sans mélange d'anciens et de nouveaux | Fait le 27/12 : [CARTE](../CARTE.md), et les jeux les plus faibles repris un par un |
 | L'histoire, la frise du temps | Première partie faite : [T1](T1.md) |
 | Citations dans les jeux ; empathie | Commencé : [H1](H1.md) ; à faire : [J1](J1.md), [J2](J2.md) |
