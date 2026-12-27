@@ -15,6 +15,7 @@ var PROCHES = [
   [['jeu-solfege', 'jeu-melodies', 'jeu-rythmes', 'jeu-orchestre', 'partitions', 'jeu-carnet-musique', 'jeu-instruments'], 'relier', 'Lire les notes, entendre les hauteurs, tenir le rythme, diriger, jouer au piano, au xylophone, à la batterie et à la flûte, et le carnet pour préparer son cours : un seul chemin de musique (ticket K17).'],
   [['jeu-3d-globe', 'jeu-tour-du-monde', 'jeu-france'], 'garder', 'La Terre, les pays et leurs fêtes, la France.'],
   [['jeu-calendrier', 'jeu-horloge', 'jeu-meteo'], 'garder', 'Les jours et les saisons, l’heure, le temps qu’il fait.'],
+  [['jeu-matiere', 'jeu-cristaux', 'jeu-flocons'], 'relier', 'Fondre, geler et mélanger ; puis voir les particules se ranger en cristal ; et découper un flocon à six branches.'],
   [['jeu-robot', 'jeu-tournee-traineau', 'jeu-codes'], 'garder', 'Programmer, programmer à Noël, les messages secrets.']
 ];
 // Les jeux anciens à reprendre, du plus faible au plus fort : jugés sur l'image, les gestes et ce qui manque.

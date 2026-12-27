@@ -44,7 +44,7 @@
   }
   $('#maison').onclick = accueil;
   function ouvrir(id) {
-    Son.ouvrir(); if (id === 'carnet') return L.carnet(); if (id === 'vrai') return L.vrai(); var m = D.MISSIONS.filter(function (x) { return x.id === id; })[0] || { id: 'libre', sorte: 'libre', nom: 'Mon verre à moi', libre: ['matiere', 'chaleur', 'jours', 'germe'], fixe: {}, dit: 'Ici, tu décides de tout. Que va-t-il pousser ?' };
+    Son.ouvrir(); if (id === 'carnet') return L.carnet(); if (id === 'vrai') return L.vrai(); var m = D.MISSIONS.filter(function (x) { return x.id === id; })[0] || { id: 'libre', sorte: 'libre', nom: 'Mon verre à moi', libre: ['matiere', 'chaleur', 'jours', 'germe'], fixe: {}, dit: 'Ici, tu décides de tout. Quel cristal va pousser ?' };
     ecran('jeu', m.nom); M = { m: m, fautes: 0, essais: 0, fini: false, r: Object.assign({ matiere: m.matiere || 'sel', chaleur: m.matiere === 'sucre' ? 'table' : 'tiede', jours: 7, germe: 'aucun' }, m.fixe) }; if (m.sorte !== 'libre') { J.ou = m.id; L.garder(); }
     page.innerHTML = '<div id="scene"><canvas id="toile" role="img" aria-label="' + (m.sorte === 'flocon' ? 'Le flocon' : m.sorte === 'quiz' ? 'Les cristaux' : 'Le verre et ses cristaux. Glisse le doigt pour tourner autour.') + '"></canvas><div id="dessus"></div></div><aside id="panneau">' + parle() + '<div id="actions"></div></aside>';
     ({ plein: plein, range: range, pousse: pousse, libre: pousse, duel: duel, pilote: pilote, quiz: quiz, flocon: flocon, diamant: diamant, ecran: ecranLcd })[m.sorte]();

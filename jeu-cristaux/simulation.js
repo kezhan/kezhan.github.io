@@ -52,7 +52,7 @@
   };
   P.naitre = function (n) {      // un cristal de plus, au fond, là où il y a de la place
     for (var t = 0; t < 60; t++) {
-      var a = this.alea() * 6.283, r = Math.sqrt(this.alea()) * (RAYON - 1.3), x = Math.cos(a) * r, z = Math.sin(a) * r;
+      var a = this.alea() * 6.283, r = Math.sqrt(this.alea()) * (RAYON - 2), x = Math.cos(a) * r, z = Math.sin(a) * r;
       if (this.cristaux.every(function (c) { return Math.hypot(c.x - x, c.z - z, c.sol ? 0 : c.y) > c.r + 1.35; })) { this.nes++; return this.germer(n, [x, 0.5, z], true); }
     } return null;
   };
