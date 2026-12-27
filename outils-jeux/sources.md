@@ -2012,3 +2012,4 @@ Simplifié : une boîte à une seule dimension, aux murs infranchissables ; la v
 | `the` | « te » du Fujian par la mer, « cha » par la terre ; exception portugaise, par Macao ; qahwa, kahve, café | [Quartz](https://qz.com/1176962/map-how-the-word-tea-spread-over-land-and-sea-to-conquer-the-world) ; [WALS, chapitre 138](https://wals.info/chapter/138) ; [etymonline, coffee](https://www.etymonline.com/index.php?term=coffee) | extrait |
 
 - Dessinés pour le jeu, pas historiques : les gestes, les cartes de géographie simplifiées, le journal de Boston, la scène de théâtre.
+- Les liens entre histoires (`LIENS`) ne disent que des faits du tableau. Les essais en vrai (`ESSAIS`) sont des gestes courants, sans source cherchée : les bosses du poing pour les mois de 31 jours, et les douze morceaux de doigts, qui restent une idée et non la preuve de l’origine de soixante.

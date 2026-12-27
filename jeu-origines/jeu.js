@@ -100,7 +100,13 @@
       if (e[3]) { q.classList.add('enquete'); var r = el('div', 'rang'); bas.innerHTML = ''; [['Vrai', 0], ['Légende', 1]].forEach(function (k) { r.appendChild(bouton(k[0], 'choix', function () { r.remove(); S.bruit(k[1] ? 'juste' : 'goutte'); repondre(q, e, k[1] ? 'Démasquée !' : 'Beaucoup de gens le croient…'); }, k[1] ? 'legende' : 'vrai')); }); q.appendChild(r); q.classList.add('pose'); voir(q); r.firstChild.focus({ preventScroll: true }); parler(e[0] + ' Vrai, ou légende ?'); }
       else { S.bruit('papier'); repondre(q, e, ''); }
     }
-    function repondre(q, e, mot) { var s = e[c ? 1 : 2]; if (mot) q.appendChild(el('p', 'tampon', mot)); q.appendChild(el('p', 'texte', s)); i++; if (i > (carnet.creuse[h.id] || 0)) { carnet.creuse[h.id] = i; garder(JOURNAL, carnet); } var fin = i === h.encore.length ? 'Tu as creusé jusqu’au fond !' : ''; if (fin) fond.appendChild(el('p', 'fini', fin)); pied(); voir(q); parler([mot || e[0], s, fin].join(' ').trim()); }
+    function repondre(q, e, mot) { var s = e[c ? 1 : 2]; if (mot) q.appendChild(el('p', 'tampon', mot)); q.appendChild(el('p', 'texte', s)); i++; if (i > (carnet.creuse[h.id] || 0)) { carnet.creuse[h.id] = i; garder(JOURNAL, carnet); } var fin = i === h.encore.length ? 'Tu as creusé jusqu’au fond !' : ''; var es = fin && H.ESSAIS[h.id]; if (fin) { fond.appendChild(el('p', 'fini', fin)); aller(es); } pied(); voir(q); parler([mot || e[0], s, fin, es ? 'À essayer en vrai. ' + es : ''].join(' ').trim()); }
+    // tout au fond : l'essai en vrai, puis les histoires et les jeux voisins, et pourquoi
+    function aller(es) {
+      if (es) { var b = el('section', 'fond essai'); b.appendChild(el('h3', '', 'À essayer en vrai')); b.appendChild(el('p', 'texte', es)); fond.appendChild(b); }
+      var d = el('section', 'voisins'); d.appendChild(el('h3', '', 'Et à côté ?')); H.liens(h.id).forEach(function (k) {
+        var a = el('a', 'voisin' + (k.jeu ? ' jeu' : '')), t = el('span', 'dit'), o = el('span', 'petit'); a.href = k.jeu ? '../' + k.id + '/' : '#' + k.id; o.innerHTML = k.jeu ? '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#ffd34d" stroke="#3a2210" stroke-width="5"/><path d="M40 28L74 50L40 72Z" fill="#3a2210"/></svg>' : objet(k.id); a.appendChild(o); t.appendChild(el('b', '', k.nom)); t.appendChild(document.createTextNode(insec(k.dit))); a.appendChild(t); d.appendChild(a); }); fond.appendChild(d);
+    }
   }
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('#feuille').hidden) accueil(true); });
 

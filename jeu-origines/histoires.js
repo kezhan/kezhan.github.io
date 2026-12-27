@@ -1,6 +1,6 @@
 /* Les petites histoires derrière les mots et les choses de tous les jours. UN SEUL FICHIER : le jeu (jeu-origines) les raconte en entier, et le sommaire en propose une de temps en temps (joueurs/citations.js, au retour d'un jeu).
  *
- * POUR EN AJOUTER UNE (cinq choses, puis « node jeu-origines/verifier.js » dit ce qui manque) :
+ * POUR EN AJOUTER UNE (six choses, puis « node jeu-origines/verifier.js » dit ce qui manque) :
  *   1. vérifier le fait dans une source sérieuse (TLFi, Académie, Larousse, Britannica, un musée, une université) et l'écrire dans outils-jeux/sources.md, au titre de ce jeu. Beaucoup d'étymologies célèbres sont fausses. Sans source, pas d'histoire ;
  *   2. l'écrire ici, dans L, à sa famille ;
  *   3. lui donner un geste dans gestes.js, sous le même id : l'enfant trouve la raison avec ses mains ;
@@ -11,7 +11,9 @@
  * trouve : ce que le geste vient de montrer ; c : l'histoire, courte ; l : la même, plus longue ;
  * encore : « Et encore derrière ? » [la question, courte, longue, 1 si c'est une légende à démasquer] ; autant de fois qu'il y a une vraie réponse ;
  * sur : 'oui', 'tradition' (on le raconte, sans preuve) ou 'discute' (les savants ne sont pas d'accord) ; doute : la phrase qui le dit ;
- * jeux : au retour de ces jeux-là, elle peut arriver au sommaire. */
+ * jeux : au retour de ces jeux-là, elle peut arriver au sommaire.
+ *   6. la relier, dans LIENS, à deux autres histoires ou jeux au moins, en disant pourquoi ; et, si l'on peut l'essayer en vrai avec ce qu'on a à la maison, l'écrire dans ESSAIS.
+ * L'id et la famille ne changent plus jamais : les points, les adresses (jeu-origines/#id) et les liens s'appuient dessus. */
 (function (racine) {
   'use strict';
   var FAM = [['temps', 'Le temps', '#3f78b8'], ['table', 'La table et la maison', '#b8642a'], ['parole', 'Le corps et la parole', '#b0508f'], ['ecole', 'Compter et écrire', '#2f8a5a'], ['rue', 'La rue et les machines', '#6a5ab8'], ['voyage', 'Les bêtes et les mots voyageurs', '#b8862a']];
@@ -210,6 +212,52 @@
       encore: [['Y a-t-il des exceptions ?', 'Oui ! Les Portugais sont venus en bateau, et pourtant ils disent « cha ».', 'Oui. Les Portugais sont venus par la mer, mais ils achetaient leur thé à Macao, où l’on dit « cha ». Ils disent donc chá. Ce qui compte, ce n’est pas le bateau : c’est le port !'],
         ['Et les mots pour dire « café » ?', 'Presque tous viennent de l’arabe qahwa. Un seul chemin, un seul nom !', 'Presque tous viennent de l’arabe qahwa, passé par le turc kahve : café, coffee, Kaffee. Le café est arrivé en Europe par l’Empire ottoman, au dix-septième siècle. Un seul chemin, un seul nom.']] }
   ];
+  /* Les liens : [une histoire, une autre histoire ou un jeu (jeu-…), pourquoi]. Un lien entre deux histoires vaut dans les deux sens ; la phrase se lit donc des deux côtés. */
+  var LIENS = [
+    ['septembre', 'fevrier', 'Quand l’année commençait en mars, février était le dernier mois.'], ['septembre', 'jours', 'Beaucoup de noms de mois et de jours viennent des Romains.'], ['septembre', 'jeu-calendrier', 'Fais tourner les mois et retrouve septembre à sa place.'],
+    ['jours', 'bissextile', 'Pour compter les jours, il faut regarder le ciel.'], ['jours', 'soixante', 'Nos jours et nos minutes viennent de gens qui regardaient le ciel.'], ['jours', 'jeu-planetes', 'Va voir de près Mars, Mercure, Jupiter et Vénus.'],
+    ['soixante', 'quatrevingts', 'Compter par dix n’est pas la seule façon : par vingt, par soixante…'], ['soixante', 'jeu-horloge', 'Soixante minutes sur le cadran : apprends à les lire.'],
+    ['fevrier', 'bissextile', 'Le jour ajouté tous les quatre ans tombe en février.'], ['fevrier', 'jeu-calendrier', 'Compare la longueur des mois sur la ronde de l’année.'],
+    ['bissextile', 'jeu-planetes', 'La Terre tourne autour du Soleil, et les autres planètes aussi.'],
+    ['sandwich', 'poubelle', 'Un comte, un chef de Paris : deux noms de personnes devenus des noms de choses.'], ['sandwich', 'croissant', 'Une belle histoire se répète vite : cherche toujours la preuve.'], ['sandwich', 'jeu-cuisine', 'Cuisine des plats du monde entier.'],
+    ['croissant', 'ok', 'Deux légendes célèbres que les preuves ont démasquées.'], ['croissant', 'jeu-patisserie', 'Passe en cuisine, avec le beurre et la farine.'],
+    ['poubelle', 'jeu-gardiens', 'Trier, c’était déjà la règle en 1883. À toi de le faire !'],
+    ['chocolat', 'tomate', 'Le cacao et la tomate viennent tous les deux d’Amérique.'], ['chocolat', 'the', 'Deux boissons parties loin de chez elles, avec leur nom.'], ['chocolat', 'jeu-patisserie', 'Utilise le chocolat d’aujourd’hui, avec du sucre.'],
+    ['tomate', 'orange', 'En voyageant, tomatl a perdu sa fin, et narang son début.'], ['tomate', 'jeu-potager', 'Fais pousser des légumes, saison après saison.'],
+    ['muscle', 'hippopotame', 'Une souris, un cheval : les Anciens voyaient des animaux partout.'], ['muscle', 'jeu-corps', 'Découvre ce que font tes muscles.'],
+    ['ok', 'clavier', 'Une fois que tout le monde a pris l’habitude, on ne change plus.'], ['ok', 'jeu-anglais', 'Pars en ballon apprendre d’autres mots anglais.'],
+    ['aujourdhui', 'orange', 'Les mots se collent et se décollent quand on parle vite.'], ['aujourdhui', 'jours', 'Le « di » de lundi et le « hui » d’aujourd’hui parlent tous les deux du jour.'], ['aujourdhui', 'jeu-grammaire', 'Joue avec les mots et leur place dans la phrase.'],
+    ['alphabet', 'chiffres', 'Des dessins et des traits, écrits très souvent, ont changé de forme.'], ['alphabet', 'notes', 'Le mot alphabet et le nom des notes : on a gardé le début de chaque chose.'], ['alphabet', 'jeu-lettres', 'Trace les lettres, du doigt.'],
+    ['chiffres', 'zero', 'Le zéro est venu d’Inde avec les neuf autres.'], ['chiffres', 'jeu-codes', 'Les chiffres sont des signes. Invente les tiens dans un code secret.'],
+    ['zero', 'egal', 'Un signe bien choisi rend les calculs plus faciles.'], ['zero', 'jeu-calcul', 'Calcule, et regarde ce que le zéro change.'],
+    ['quatrevingts', 'jeu-calcul', 'Quatre fois vingt : fais courir les dragons avec les nombres.'],
+    ['egal', 'jeu-algebre', 'Égal veut dire « pareil des deux côtés », comme sur une balance.'],
+    ['notes', 'jeu-solfege', 'Lis do, ré, mi avec les oiseaux.'],
+    ['robot', 'feu', 'Deux nouveautés d’il y a cent ans : le mot robot, et le premier feu de Paris.'], ['robot', 'muscle', 'Dans la pièce, les robots ressemblaient à des gens.'], ['robot', 'jeu-robot', 'Donne des ordres à un robot, un par un.'],
+    ['feu', 'clavier', 'Un problème, une idée, puis tout le monde fait pareil.'], ['feu', 'jeu-route', 'Traverse au bon moment sur le chemin de l’école.'],
+    ['clavier', 'alphabet', 'Au milieu du clavier, l’ordre de l’alphabet se voit encore.'], ['clavier', 'jeu-codes', 'Mélange les lettres exprès, et fais-en un secret.'],
+    ['hippopotame', 'girafe', 'Cheval du fleuve, chameau-léopard : deux animaux nommés avec d’autres animaux.'], ['hippopotame', 'jeu-3d-safari', 'Pars les voir dans la savane.'],
+    ['girafe', 'zero', 'Girafe et zéro viennent tous les deux de l’arabe.'], ['girafe', 'jeu-3d-safari', 'Rencontre des girafes pendant le safari.'],
+    ['orange', 'girafe', 'Ces deux mots sont passés par l’arabe avant d’arriver en français.'], ['orange', 'jeu-couleurs', 'Le fruit a donné son nom à la couleur. Fabrique-la !'],
+    ['the', 'orange', 'Suis les routes d’Asie : les fruits et les boissons voyagent avec leur nom.'], ['the', 'jeu-chinois', 'Trace des caractères chinois au pinceau.']
+  ];
+  // les jeux où mènent les liens, avec leur titre
+  var JEUX = { 'jeu-calendrier': 'La ronde du temps', 'jeu-planetes': 'Mission planètes', 'jeu-horloge': 'L’horloge du réveillon', 'jeu-cuisine': 'Les petits chefs du monde', 'jeu-patisserie': 'La petite pâtisserie', 'jeu-gardiens': 'Les gardiens de la planète', 'jeu-potager': 'Le potager des saisons', 'jeu-corps': 'Mon corps, quelle machine !', 'jeu-anglais': 'Hello ! Le voyage en ballon', 'jeu-grammaire': 'Le cirque des mots', 'jeu-lettres': 'L’école des lettres', 'jeu-codes': 'L’agence des codes secrets', 'jeu-calcul': 'La course des dragons', 'jeu-algebre': 'La balance mystère', 'jeu-solfege': 'Les oiseaux sur le fil', 'jeu-robot': 'Le robot explorateur', 'jeu-route': 'Le chemin de l’école', 'jeu-3d-safari': 'Le grand safari', 'jeu-couleurs': 'Le labo des couleurs', 'jeu-chinois': 'Le pinceau du panda' };
+  // À essayer en vrai, avec ce que l'on a à la maison ; une histoire qui ne s'y prête pas n'en a pas
+  var ESSAIS = {
+    septembre: 'Compte les mois sur tes doigts en partant de mars. Sur quel doigt tombe septembre ?', soixante: 'Avec ton pouce, touche les trois morceaux de chacun des quatre autres doigts. Tu arrives à douze ! Fais-le cinq fois, un doigt de l’autre main à chaque fois : soixante.',
+    fevrier: 'Ferme le poing. Dis les mois sur les bosses et dans les creux, et recommence à la première bosse après juillet. Bosse : 31 jours. Creux : moins !', bissextile: 'Plie une feuille en quatre. Chaque année laisse un morceau. Combien d’années pour une feuille entière ?',
+    jours: 'Ce soir, cherche la Lune avec un grand. C’est la lumière de lundi. Tu ne la vois pas ? Essaie un autre soir.', sandwich: 'Prépare un sandwich et mange-le d’une seule main. Que peux-tu faire avec l’autre ?', croissant: 'Déchire un croissant et regarde dedans. Combien de feuilles peux-tu séparer ?', poubelle: 'Avec un grand, compte les poubelles de la maison. Y a-t-il plus de trois boîtes ?',
+    chocolat: 'Au-dessus de l’évier, verse de l’eau d’un verre dans un autre, de près, puis de plus haut. Quand vois-tu le plus de bulles ?', muscle: 'Pose une main sur ton bras et plie-le. Sens-tu la petite souris ?', ok: 'Prends deux mots que tu dis souvent et garde seulement la première lettre de chacun. Qui va deviner ?',
+    alphabet: 'Écris un grand A sur une feuille, puis retourne la feuille. Ajoute deux yeux : voilà le bœuf !', chiffres: 'Trace deux traits couchés, l’un sous l’autre, très vite et sans lever le crayon. Quel chiffre apparaît ?', zero: 'Écris 25 sur un papier, coupe entre le 2 et le 5, puis glisse un zéro au milieu.',
+    quatrevingts: 'Compte les doigts des mains et des pieds de quatre personnes. Combien en trouves-tu ?', egal: 'Trace deux traits exactement pareils, sans règle. Puis mesure-les !', notes: 'Choisis une chanson et garde le premier petit son de chaque ligne. Tu as inventé des noms de notes !',
+    feu: 'En promenade avec un grand, regarde les feux. Où est la lumière rouge : en haut ou en bas ?', clavier: 'Sur un vrai clavier, cherche D, F, G, H, J, K, L, M. Quelles lettres manquent ?', hippopotame: 'Colle deux mots pour nommer un animal autrement. Le chat : un « dort-soleil » ?',
+    orange: 'Dis très vite, plusieurs fois : « une narange ». Où finit « une », où commence le fruit ?', the: 'Regarde les boîtes de thé à la maison ou au magasin. Lis-tu tea, thé, chai ou cha ?'
+  };
+  // les voisins d'une histoire : [{ id, jeu : vrai ou faux, nom, dit : pourquoi }], les histoires d'abord
+  function liens(id) {
+    return LIENS.filter(function (k) { return k[0] === id || k[1] === id; }).map(function (k) { var v = k[0] === id ? k[1] : k[0], h = un(v); return { id: v, jeu: !h, nom: h ? h.nom : JEUX[v], dit: k[2] }; }).sort(function (a, b) { return a.jeu - b.jeu; });
+  }
   function un(id) { return L.filter(function (h) { return h.id === id; })[0] || null; }
   // Margot, la pie qui ramasse les histoires : elle est dans le jeu, et sur la petite carte du sommaire
   function pie(h) {
@@ -218,6 +266,6 @@
       + '<circle cx="70" cy="32" r="20" fill="' + N + '"/><path d="M86 24L108 ' + (b ? '26L88 33Z" fill="#f2b233"/><path d="M87 34L104 39L84 41Z" fill="#d18e17"/>' : '33L87 40Z" fill="#f2b233"/><path d="M87 32L108 33L87 40Z" fill="#d18e17"/>') + (b ? '<path d="M70 28q5 -7 10 0" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/>' : '<circle cx="76" cy="27" r="6.500" fill="#fff"/><circle cx="' + (q ? 78 : 77.5) + '" cy="' + (q ? 25 : 27.5) + '" r="3.600" fill="#141a30"/><circle cx="79" cy="25.500" r="1.300" fill="#fff"/>')
       + '<path d="M52 88V99M52 99L45 103M52 99L59 103M64 87V99M64 99L57 103M64 99L71 103" stroke="#d18e17" stroke-width="3.500" stroke-linecap="round" fill="none"/>' + (q ? '<path d="M58 13C54 6 60 1 66 4" fill="none" stroke="' + N + '" stroke-width="4" stroke-linecap="round"/>' : '<path d="M66 13C62 7 62 3 64 1M72 12C72 6 75 3 78 2" fill="none" stroke="' + N + '" stroke-width="3.500" stroke-linecap="round"/>') + '</svg>';
   }
-  var O = { FAM: FAM, L: L, un: un, pie: pie, pour: function (jeu) { return L.filter(function (h) { return h.jeux.indexOf(jeu) >= 0; }); } };
+  var O = { FAM: FAM, L: L, LIENS: LIENS, JEUX: JEUX, ESSAIS: ESSAIS, liens: liens, un: un, pie: pie, pour: function (jeu) { return L.filter(function (h) { return h.jeux.indexOf(jeu) >= 0; }); } };
   if (typeof module !== 'undefined') module.exports = O; else racine.Petites = O;
 })(this);
