@@ -976,3 +976,18 @@ Les liens de l’un à l’autre ont leur source dans le fichier. Ici, les vies.
 | Sara Tucholsky portée par Holtman et Wallace, 26 avril 2008 | confirmé | [GNAC](https://www.gnacsports.com/news/archives/2017-18/10721/the-sara-tucholsky-home-run-10-years-later/) |
 | Éric Moussambani, Sydney 2000, 1 min 52 s, record de son pays, jamais vu un bassin de 50 m, la foule | confirmé | [Olympedia](https://www.olympedia.org/athletes/93469), [Swimming World](https://www.swimmingworldmagazine.com/news/news/the-emergence-of-eric-the-eel-as-a-folk-hero-of-sorts-video-included/) |
 | Luz Long et Jesse Owens, 1936 | écarté : le conseil de Long est discuté par les historiens | [Wikipedia](https://en.wikipedia.org/wiki/Luz_Long) |
+
+## « La voix et l'oreille » (K17, la voix)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Hauteur moyenne en parlant : homme 105 Hz, femme 220, jeune enfant 260 ; pleurs d'un bébé autour de 500 | confirmé (moyennes, dites comme telles) | [Cambridge](https://www.pdn.cam.ac.uk/system/files/documents/SPjasa05.pdf) |
+| Cordes vocales : 17 à 25 mm, 12 à 17 mm, 6 à 8 mm à la naissance | confirmé (arrondi) ; la longueur de l'enfant sur le dessin est un choix entre les deux | [Wikipedia](https://en.wikipedia.org/wiki/Vocal_cords) |
+| Les six voix : limites du Grove (basse fa 2 – mi 4, soprano do 4 – la 5) | confirmé ; Yale donne d'autres limites, dit dans la page | [Wikipedia, d'après le Grove](https://en.wikipedia.org/wiki/Vocal_range), [Yale](https://web.library.yale.edu/node/3171) |
+| Formant du chanteur vers 3 000 Hz, orchestre fort vers 500 Hz ; Sundberg, années 1970, disques de Björling | confirmé ; les deux courbes du dessin sont schématiques | [HyperPhysics](https://hyperphysics.gsu.edu/hbase/Music/singfor.html), [NCVS](https://ncvs.org/tutorials/the-singers-formant/) |
+| Bruit blanc : même énergie par hertz, pas de hauteur ; une note se répète | confirmé | [SFU](https://www.sfu.ca/sonic-studio-webdav/cmns/Handbook5/handbook/White_Noise.html) |
+| Oreille absolue : de 1 sur 10 000 à 1 sur 100 | confirmé (estimations) | [Scientific Reports](https://www.nature.com/articles/s41598-020-80260-x) |
+| Élèves entrés en musique à 4 ou 5 ans : environ 60 % à Pékin, 14 % aux États-Unis (Deutsch, 2004) | confirmé | [APA](https://www.apa.org/monitor/feb05/pitch) |
+| Disque compact : 44 100 mesures par seconde, plus de deux fois 20 000 Hz | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/44,100_Hz) |
+| Formants des voyelles françaises (a, i, ou) : servent au son et à la courbe, aucun nombre affiché | confirmé pour a (684 et 1256), i et ou d'après Calliope 1989 ; **é et o non retrouvés**, à relire | [HAL](https://hal.archives-ouvertes.fr/hal-00250272/file/meunier_dysarthries.pdf), [mémoire de Misurata](https://www.misuratau.edu.ly/journal/norsud/upload/file/R-1414-7.pdf) |
+| La mue surtout visible chez les garçons ; on entend sa propre voix aussi par les os | connu, non relu | |
