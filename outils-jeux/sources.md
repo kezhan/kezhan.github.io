@@ -1563,3 +1563,43 @@ Ticket K14, 27 décembre 2026. Aucune page d’encyclopédie n’a pu être ouve
 - **Sans portrait** : penseurs jaïns, Xunzi, Plutarque, Al-Ghazâlî, Rawls, Menkiti, Gyekye. Un symbole les remplace, et le jeu dit pourquoi.
 - **Inventé, et présenté comme tel** : les petites histoires (Lina et Tom, Sami, Léo, les pots, la fresque). Anne, Bob et Carla viennent de Sen.
 - **À relire par un professeur de philosophie** : tous les résumés, d’abord Kant et le mensonge, Shankara et les jaïns, Menkiti et Gyekye.
+
+## La rivière des histoires (`jeu-riviere`), vérifié le 27 décembre 2026
+**Aucune page n’a été ouverte en entier** : l’accès aux sites était fermé, tout vient d’extraits de recherche. Toutes les pages « à la manière de » sont écrites pour ce jeu, et le jeu le dit. Les seules citations sont celles de ce tableau : courtes, du domaine public, recopiées d’un extrait qui les montrait. Quand le texte exact n’a été vu qu’en partie, on ne cite que cette partie. Les dates des mouvements sont des repères de manuel ; les sources se contredisent de dix ou vingt ans, et le jeu dit que les courants se mêlent ([Sherpas](https://sherpas.com/blog/nouveau-roman-mouvement-litteraire/)).
+
+| Escale | Citation ou fait | Vérification | Source | Lu |
+|---|---|---|---|---|
+| `vois` | Renard, « Le serpent. Trop long. » | texte confirmé ; édition originale chez Flammarion en 1896 (une source dit 1894) | [Short Édition](https://short-edition.com/fr/classique/jules-renard/le-serpent-7) ; [Édition originale](https://edition-originale.com/en/works/literature-1/first-editions-16/renard-histoires-naturelles-1896-53958) | extrait |
+| `ressens` | Louise Labé, « Je vis, je meurs » (1555) | seuls ces mots ont été vus tels quels : on s’arrête là | [Espace Lettres](https://espacelettres.wordpress.com/2015/04/23/l-a-sonnet-viii-de-louise-labe-je-vis-je-meurs/) | extrait |
+| `conteur` | Charles d’Orléans, « Le temps a laissié son manteau… » | texte confirmé ; XVe siècle, année incertaine ; ce n’est pas un conte, et le jeu le dit | [Wikisource](https://fr.wikisource.org/wiki/Le_temps_a_laissi%C3%A9_son_manteau) | extrait |
+| `humaniste` | Montaigne, « Quand je me jouë à ma chatte… », II, 12 | confirmé, orthographe ancienne ; les éditions varient un peu | [WIST](https://wist.info/montaigne-michel-de/6702/) | extrait |
+| `baroque` | Théophile de Viau, « Le soleil est devenu noir » | seul ce vers est cité ; ode « Un corbeau devant moi croasse », XVIIe siècle | [Wikisource](https://fr.wikisource.org/wiki/Un_corbeau_devant_moi_croasse) ; [bacfrancais](https://www.bacfrancais.com/bac_francais/640-theophile-de-viau-soleil-noir.php) | extrait |
+| `classique` | Boileau, L’Art poétique, III, 1674, « Qu’en un lieu, qu’en un jour… » | confirmé (vers 45-46). Les alexandrins du jeu sont de nous, comptés à la main | [Wikisource](https://fr.wikisource.org/wiki/Boileau_-_%C5%92uvres_po%C3%A9tiques/L%E2%80%99Art_po%C3%A9tique/Chant_III) | extrait |
+| `fable` | La Fontaine, VI, 1, « Une morale nue apporte de l’ennui… » (1668) | confirmé | [Wikisource](https://fr.wikisource.org/wiki/Fables_de_La_Fontaine_(%C3%A9d._Barbin)) ; [bacfrancais](https://www.bacfrancais.com/commentaire/convaincre/la-fontaine-le-patre-et-le-lion-le-lion-et-le-chasseur?print=pdf) | extrait |
+| `lumieres` | Montesquieu, Lettres persanes, 30 (1721), « Comment peut-on être Persan ? » | confirmé | [Le Robert](https://lyceen.lerobert.com/9782321014058/assets/montesquieu-lettre-xxx-1/download) | extrait |
+| `romantique` | Chateaubriand, René (1802), « Levez-vous vite, orages désirés » | confirmé ; la virgule change selon les éditions | [Arbrealettres](https://arbrealettres.wordpress.com/2017/06/25/levez-vous-vite-orages-desires-rene-de-chateaubriand/) | extrait |
+| `realiste` | Stendhal, Le Rouge et le Noir (1830), « Un roman : c’est un miroir… » | confirmé, en tête du chapitre XIII ; il l’attribue à Saint-Réal, attribution jugée inventée | [Bibliothèque électronique du Québec](https://beq.ebooksgratuits.com/vents/Stendhal-rouge.pdf) | extrait |
+| `symboliste` | Verlaine, Romances sans paroles (1874), « Il pleure dans mon cœur… » | confirmé | [litteraturefrancaise.net](https://litteraturefrancaise.net/fr/oeuvre/verlaine-il-pleure-dans-mon-coeur/) | extrait |
+| `surrealiste` | Lautréamont, chant VI (1869), « beau comme la rencontre fortuite… » ; le cadavre exquis vers 1925 | confirmés | [Université de Genève](https://athena.unige.ch/athena/citations/lautreamont.html) ; [Association Atelier André Breton](https://www.andrebreton.fr/fr/work/56600100509090) | extrait |
+| `absurde` | En attendant Godot (1953), La Cantatrice chauve (1950) | titres seulement : textes protégés, rien n’est recopié | Encyclopædia Universalis | extrait |
+| `nouveau` | Flaubert à Louise Colet, 16 janvier 1852, « un livre sur rien » ; Nouveau Roman vers 1950-1970 | confirmés ; romans protégés, rien n’est recopié | BnF, Essentiels ; [Culture Trip](https://theculturetrip.com/europe/france/articles/alain-robbe-grillet-and-the-french-nouveau-roman-movement) | extrait |
+
+| Ailleurs | Vérification | Source | Lu |
+|---|---|---|---|
+| `shonagon` | confirmé : Notes de chevet, vers l’an 1000 | [Wikipedia](https://www.wikipedia.org/wiki/Sei_Shonagon) | extrait |
+| `kalidasa` | siècle discuté (IVe ou Ve) : le jeu dit « vers » | [EBSCO](https://ebsco.com/research-starters/literature-and-writing/kalidasa-composes-sanskrit-poetry-and-plays) | extrait |
+| `dufu` | 712-770 ; paraphrase, annoncée « à peu près » | [Wikiquote](https://wikiwand.com/en/quotes/Du_Fu) | extrait |
+| `soundjata` | confirmé : transmis par les griots, plusieurs versions | [Berkeley](https://orias.berkeley.edu/sundiata) | extrait |
+| `saadi` | confirmé : 1258 ; paraphrase, annoncée « à peu près » | [Classics, MIT](https://classics.mit.edu/Sadi/gulistan.mb.txt) | extrait |
+| `popolvuh` | confirmé : mis par écrit vers 1550, les humains de maïs | [Université de Caroline du Nord](https://exhibits.lib.unc.edu/exhibits/show/maya/sacred-texts/popol-vuh) | extrait |
+| `occident` | édition de 1592 : voir le musée du monde, plus haut | — | extrait |
+| `basho` | confirmé : ouvre le recueil Sarumino, 1691 | [Musée Bashō de Yamadera](https://basho-yamadera.com/en/yamadera/sarumino) | extrait |
+| `pilpay` | confirmé : avertissement de 1678 ; il dit « la plus grande partie », ce que des spécialistes jugent exagéré | [Avertissement](https://pustaka-c10.pages.dev/library/french/jean_de_la_fontaine/fables_de_la_fontaine/avertissement) | extrait |
+| `pavillon` | confirmé : imprimé en 1791, 120 chapitres ; l’auteur des quarante derniers est discuté | [Université du Minnesota](https://open.lib.umn.edu/redchamber/chapter/authorship/) | extrait |
+| `heredia` | confirmé : En una tempestad, 1822 | [Université de Californie du Sud](https://scalar.usc.edu/works/literalia/en-una-tempestad) | extrait |
+| `machado` | confirmé : 1881, Mémoires posthumes de Brás Cubas | [Wikipedia](https://en.wikipedia.org/wiki/Machado_de_Assis) | extrait |
+| `tagore` | confirmé : 1913, premier lauréat non européen | [Poets.org](https://poets.org/poet/rabindranath-tagore) | extrait |
+| `akutagawa` | confirmé : 1915 | [Standard Ebooks](https://standardebooks.org/ebooks/akutagawa-ryunosuke/short-fiction/various-translators/text/rashomon) | extrait |
+| `cesaire` | confirmé : L’Étudiant noir, 1935 ; Breton à la Martinique en 1941 | [Assemblée nationale](https://www.assemblee-nationale.fr/14/evenements/cesaire/adultes.pdf) | extrait |
+| `achebe` | confirmé : 1958 ; en français « Le monde s’effondre » (1966), puis « Tout s’effondre » (2013) | [NEH](https://edsitement.neh.gov/lesson-plans/chinua-achebes-things-fall-apart-oral-and-literary-strategies) ; [Fabula](https://www.fabula.org/actualites/135960/chinua-achebe-tout-s-effondre-trad-pierre-girard.html) | extrait |
+| `marquez` | confirmé : 1967 ; quatre ans, onze mois et deux jours de pluie | [Wikipedia](https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude) | extrait |
