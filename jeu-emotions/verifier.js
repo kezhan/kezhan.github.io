@@ -4,7 +4,7 @@
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm');
 var f = { window: {} }; f.window.window = f.window;
-['decors.js', 'persos.js', 'missions.js', 'grands.js'].forEach(function (n) { vm.runInNewContext(fs.readFileSync(path.join(__dirname, n), 'utf8'), f); });
+['decors.js', 'persos.js', 'missions.js', 'grands.js', 'histoires.js'].forEach(function (n) { vm.runInNewContext(fs.readFileSync(path.join(__dirname, n), 'utf8'), f); });
 var P = f.window.Persos, O = f.window.Decors.O, D = f.window.Missions, MOTS = D.MOTS;
 var DE_BASE = ['joie', 'tristesse', 'colere', 'peur', 'surprise', 'degout'];   // les six visages connus à 4 ans
 var n = 0, soucis = [];
@@ -34,6 +34,20 @@ function idees(l, attendu, bonnesDites, ou) {
   verif(uniques(l.map(function (x) { return x.t; })), ou + ' : deux fois la même idée');
   l.forEach(function (x) { texte(x.t, ou); if (!x.ok || bonnesDites) phrase(x.pq, ou + ', « ' + x.t + ' »'); });
 }
+
+/* les petites histoires : tout est dessiné, trois choix, et au moins deux qui aident ; rien n'y est noté */
+var HI = f.window.Histoires;
+[4, 7, 9].forEach(function (a) {
+  HI.sentir[a].forEach(function (e) { visage(e, 'histoires'); texte(HI.noms[e], 'histoires ' + e); });
+  verif(HI[a].length === 4 && uniques(HI[a].map(function (H) { return H.id; })), 'histoires ' + a + ' : quatre différentes');
+  HI[a].forEach(function (H) {
+    var ou = 'histoire ' + H.id, page = function (p, x) { phrase(p[x], ou); verif(p.g.length > 0 && p.g.length < 4, ou + ' : habitants'); p.g.forEach(function (g) { if (g[0] !== 'moi') { perso(g[0], ou); visage(g[1], ou); } }); if (p.o) objet(p.o, ou); };
+    texte(H.titre, ou); perso(H.icone[0], ou); visage(H.icone[1], ou); H.debut.concat(H.fin).forEach(function (p) { page(p, 't'); }); phrase(H.parler, ou);
+    if (H.ressent.qui !== 'moi') { perso(H.ressent.qui, ou); phrase(H.ressent.dit, ou); }
+    phrase(H.agir.q, ou); verif(H.agir.c.length === 3 && uniques(H.agir.c.map(function (c) { return c.t; })), ou + ' : trois choix');
+    H.agir.c.forEach(function (c) { texte(c.t, ou); objet(c.i, ou); page(c, 'dit'); verif(!('ok' in c), ou + ' : un choix ne se note pas'); });
+  });
+});
 
 Object.keys(MOTS).forEach(function (e) {
   var m = MOTS[e]; visage(e, 'mots'); texte(m.m, 'mots ' + e); texte(m.f, 'mots ' + e); phrase(m.def, 'mots ' + e); texte(m.signe.replace('{il}', 'il'), 'signe ' + e);

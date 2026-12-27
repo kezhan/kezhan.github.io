@@ -32,7 +32,7 @@ const AUDIT = () => {
     if (b.right > W + 2 || b.left < -2 || b.bottom > H + 2) { let sc = el.parentElement; while (sc && !(sc.scrollHeight > sc.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement; if (!sc) r.push('texte hors écran ' + nom(el) + ' « ' + el.textContent.trim().slice(0, 30) + ' »'); }
   });
   // deux boutons qui se chevauchent
-  const bs = [].filter.call((voile || document).querySelectorAll('button, a'), vu).map(el => [el, el.getBoundingClientRect()]);
+  const bs = [].filter.call((voile || document).querySelectorAll('button, a'), vu).map(el => [el, el.getBoundingClientRect()]).filter(x => !x[0].closest('main') || x[1].top >= document.querySelector('main').getBoundingClientRect().top - 1);   // ce qui a défilé sous la barre est caché
   for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) { const a = bs[i][1], b = bs[j][1]; if (bs[i][0].contains(bs[j][0]) || bs[j][0].contains(bs[i][0])) continue; const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (ox > 6 && oy > 6) r.push('chevauchement ' + nom(bs[i][0]) + ' / ' + nom(bs[j][0])); }
   return r;
 };

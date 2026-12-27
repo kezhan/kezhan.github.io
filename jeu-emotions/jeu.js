@@ -553,11 +553,78 @@ function carte() {
     h += '<div class="chemin c' + c + '"><p class="ruban"><b>' + (c + 1) + '</b>' + DATA.CHEMINS[age][c] + '</p><div class="rang">' + rang +
       '<div class="lot' + (tout ? ' gagne' : '') + '" aria-label="' + (tout ? 'Chemin terminé' : 'Un paquet de cartes à gagner au bout du chemin') + '"><span class="pastille">' + (tout ? D.O.etoile : D.O.paquet) + '</span><span class="nomm">' + (tout ? 'Chemin terminé !' : 'Au bout du chemin') + '</span></div></div></div>';
   }
-  $('#chemins').innerHTML = h;
+  $('#chemins').innerHTML = rangHistoires() + h;
   var ne = performance.now();     // le deuxième toucher d'un double toucher (sur « 4 ans », sur la maison…) ne lance pas une mission au hasard
   $$('.mission').forEach(function (b) { b.addEventListener('click', function () { if (performance.now() - ne < 450) return; sons.clic(); lancer(+b.dataset.i); }); });
-  var p = $('.mission.prochaine'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'nearest' });
-  derniere = prochaine < 0 ? 'Tu as tout réussi ! Rejoue quand tu veux.' : 'Touche la mission qui bouge.'; if (age === 4) dire(derniere);
+  $$('.conte-choix').forEach(function (b) { b.addEventListener('click', function () { if (performance.now() - ne < 450) return; sons.clic(); conter(+b.dataset.h); }); });
+  var p = memo.fait[age].length && $('.mission.prochaine'); if (p && p.scrollIntoView) p.scrollIntoView({ block: 'nearest' });
+  derniere = prochaine < 0 ? 'Tu as tout réussi ! Rejoue quand tu veux.' : 'Choisis une histoire, ou la mission qui bouge.'; if (age === 4) dire(derniere);
+}
+
+/* ---------- les petites histoires (histoires.js) : ni note, ni points, ni « réussi » ----------
+   Celles que l'on a lues sont gardées à part (jeu-emotions-journal) : cette clé ne compte pas dans le niveau du joueur. */
+var LUES = CLE + '-journal', lues = [];
+try { lues = JSON.parse(localStorage.getItem(LUES)) || []; if (!Array.isArray(lues)) lues = []; } catch (e) { lues = []; }
+function rangHistoires() {
+  return '<div class="chemin contes"><p class="ruban"><b aria-hidden="true">♥</b>Les petites histoires</p><div class="rang">' + Histoires[age].map(function (H, i) {
+    var lue = lues.indexOf(age + H.id) >= 0;
+    return '<button type="button" class="conte-choix" data-h="' + i + '" aria-label="Histoire : ' + typo(H.titre) + (lue ? ' (déjà lue)' : '') + '"><span class="pastille">' + P.perso(H.icone[0], H.icone[1], { tete: true, sansAnim: true }) + (lue ? '<i class="lue">' + D.O.coeur + '</i>' : '') + '</span><span class="nomm">' + esc(H.titre) + '</span></button>';
+  }).join('') + '</div></div>';
+}
+function moi() { var j = joueur(); return j && JR.dessin ? JR.dessin(j) : P.perso('pilou', 'calme'); }
+function conter(i) {
+  nettoyer(); $('#etapes').hidden = true;
+  var H = Histoires[age][i], essayes = [];
+  zoneJeu.className = 'j-conte'; ecran('jeu');
+  function tableau(p, boutons) {      // une page : l'image, ce qui se passe, et de quoi continuer
+    fermerBulle();
+    scene.innerHTML = '<div class="page"><div class="vignette conte n' + p.g.length + '">' + D.fond(H.lieu || '') + '<div class="troupe">' + p.g.map(function (x) {
+      return '<div class="c-perso' + (x[0] === 'moi' ? ' moi' : '') + '">' + (x[0] === 'moi' ? moi() : P.perso(x[0], x[1])) + '</div>';
+    }).join('') + (p.o ? '<div class="c-objet">' + D.O[p.o] + '</div>' : '') + '</div></div><p class="recit" aria-live="polite">' + esc(p.t) + '</p></div>';
+    choix.innerHTML = '<div class="suites">' + boutons.map(function (b, k) { return '<button type="button" class="gros' + (k ? ' leger' : '') + '">' + esc(b[0]) + '</button>'; }).join('') + '</div>';
+    var ne = performance.now();
+    $$('.suites button', choix).forEach(function (b, k) { b.addEventListener('click', function () { if (performance.now() - ne < 350) return; sons.clic(); boutons[k][1](); }); });
+  }
+  function entete(t, q) { consigne(t, P.perso(q || H.icone[0], 'calme', { tete: true, sansAnim: true })); }
+  function lire(t) { derniere = t; if (age === 4) dire(t); }
+  function debut(n) {
+    if (n >= H.debut.length) return ressent();
+    entete(H.titre); tableau(H.debut[n], [['Et alors ?', function () { debut(n + 1); }]]); lire(H.debut[n].t);
+  }
+  function options(classe, liste, prendre) {
+    choix.innerHTML = '<div class="options ' + classe + '">' + liste.join('') + '</div>';
+    var ne = performance.now();
+    $$('.opt', choix).forEach(function (b, k) { b.addEventListener('click', function () { if (performance.now() - ne < 350) return; sons.clic(); prendre(k); }); });
+  }
+  function ressent() {
+    var r = H.ressent, soi = r.qui === 'moi', q = soi ? 'bao' : r.qui, p = H.debut[H.debut.length - 1];
+    tableau(p, []);
+    entete(soi ? 'Et toi, que sens-tu à ce moment-là ?' : 'Que ressent ' + nom(q) + ', à ton avis ?', q);
+    options('visages sentir', Histoires.sentir[age].map(function (e) { return '<button type="button" class="opt">' + P.perso(q, e, { tete: true, sansAnim: true }) + '<b>' + Histoires.noms[e] + '</b></button>'; }), function () {
+      // aucune réponse n'est fausse : on ne devine pas les gens, on les écoute
+      var t = soi ? 'Merci de l’avoir dit. On peut sentir plusieurs choses en même temps.' : nom(q) + ' te confie : « ' + r.dit + ' »';
+      tableau({ t: t, g: soi ? p.g : [[q, p.g.filter(function (x) { return x[0] === q; })[0] ? p.g.filter(function (x) { return x[0] === q; })[0][1] : H.icone[1]], ['moi', '']] }, [['Et maintenant ?', agir]]);
+      entete(soi ? 'Ce que tu sens compte.' : 'Écoutons ' + nom(q) + '.', q); lire(t);
+    });
+  }
+  function agir() {
+    tableau(essayes.length ? { t: 'Que pourrait-on faire d’autre ?', g: H.debut[H.debut.length - 1].g, o: H.debut[H.debut.length - 1].o } : H.debut[H.debut.length - 1], []);
+    entete(H.agir.q); lire(H.agir.q + ' ' + H.agir.c.map(function (c) { return c.t; }).join(', ou ') + '.');
+    options('gestes', H.agir.c.map(function (c, k) { return '<button type="button" class="opt' + (essayes.indexOf(k) >= 0 ? ' essaye' : '') + '"><span class="geste">' + D.O[c.i] + '</span><b>' + esc(c.t) + '</b></button>'; }), function (k) {
+      var c = H.agir.c[k]; if (essayes.indexOf(k) < 0) essayes.push(k);
+      var b = [['La suite', fin]]; if (essayes.length < H.agir.c.length) b.push(['Essayer autre chose', agir]);
+      entete(c.t); tableau({ t: c.dit, g: c.g, o: c.o || c.i }, b); lire(c.dit);
+    });
+  }
+  function fin() {
+    entete('Un peu plus tard…'); tableau(H.fin, [['Pour en parler ensemble', parler]]); lire(H.fin.t);
+    if (lues.indexOf(age + H.id) < 0) { lues.push(age + H.id); try { localStorage.setItem(LUES, JSON.stringify(lues)); } catch (e) { /* mémoire pleine */ } }
+  }
+  function parler() {
+    var n = (i + 1) % Histoires[age].length;
+    entete('Pour en parler ensemble'); tableau({ t: H.parler, g: [H.icone.slice(0, 1).concat('joie1'), ['moi', '']], o: 'parole' }, [['Une autre histoire', function () { conter(n); }], ['Toutes les missions', carte]]); lire(H.parler);
+  }
+  debut(0);
 }
 function lancer(i) {
   nettoyer(); fautes = 0; numero = i; var def = liste[i];

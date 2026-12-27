@@ -1,8 +1,8 @@
 /* Cas tordus du « Pays des émotions » : sauvegarde abîmée, localStorage interdit, paquet de cartes absent, pas de voix,
  * son coupé, mouvement réduit, doubles touchers, deux doigts sur la fleur, rechargement, variété des parties.
- *   node jeu-emotions/outils/robustesse.js      (le site doit être servi sur http://localhost:8123) */
+ *   node jeu-emotions/outils/robustesse.js      (le site doit être servi sur http://localhost:8811) */
 const { chromium } = require('playwright');
-const URL0 = 'http://localhost:8123/jeu-emotions/';
+const URL0 = 'http://localhost:8811/jeu-emotions/';
 const soucis = []; const note = (ou, q) => { soucis.push(ou + ' : ' + q); console.log('  ! ' + ou + ' : ' + q); };
 async function ouvrir(nav, nom, opt, avant) {
   const ctx = await nav.newContext(Object.assign({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true, locale: 'fr-FR' }, opt || {}));
@@ -11,7 +11,7 @@ async function ouvrir(nav, nom, opt, avant) {
   page.on('pageerror', e => note(nom, 'erreur JS : ' + e.message));
   if (avant) await avant(page, ctx);
   await page.goto(URL0); await page.waitForSelector('#accueil:not([hidden])');
-  const tap = async sel => { if (/^\.mission/.test(sel)) await page.waitForTimeout(520); const el = typeof sel === 'string' ? page.locator(sel).first() : sel; const b = await el.boundingBox(); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); };
+  const tap = async sel => { if (/^\.mission/.test(sel)) await page.waitForTimeout(520); const el = typeof sel === 'string' ? page.locator(sel).first() : sel; await el.evaluate(n => { const b = n.getBoundingClientRect(); if (b.top < 0 || b.bottom > innerHeight) n.scrollIntoView({ block: 'center' }); }); const b = await el.boundingBox(); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); };
   return { ctx, page, tap };
 }
 // jouer une mission à boutons jusqu'au bravo, en essayant les réponses dans l'ordre

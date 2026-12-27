@@ -435,3 +435,31 @@ body[data-age="4"] .suite { height: 64px; padding: 0 20px; } body[data-age="4"] 
 @media (max-height: 520px) { .ordonne .opt { flex-basis: 18%; padding: 4px 8px 4px 34px; font-size: 14px; } .ordonne.q4 .opt { flex-basis: 21%; } .ordonne .rang { left: 4px; width: 26px; height: 26px; font-size: 16px; }
   #jeu.j-suite { gap: 5px; padding-bottom: 6px; } #jeu.j-suite #scene { min-height: 112px; } #jeu.j-suite .histoire-carte { padding: 6px 12px; font-size: 15px; } #jeu.j-suite .cote-texte { gap: 5px; } #jeu.j-suite .idees { gap: 5px; } #carte { gap: 4px; } }
 .ordonne .rang { grid-template-columns: 1fr; justify-items: center; align-items: center; } .ordonne .coche { display: none; }      /* le numéro suffit : la coche couvrait le texte */
+
+/* ----- les petites histoires ----- */
+.conte-choix { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; --p: clamp(60px, min(11.5vw, 16vh), 124px); }
+.conte-choix:hover .pastille { transform: translateY(-3px); } .conte-choix:active .pastille { transform: translateY(3px); }
+.contes .rang { grid-template-columns: repeat(4, 1fr); } .contes .ruban b { background: #e8708c; } .contes .pastille { border-color: #ffc2d0; }
+.lue { position: absolute; right: -6%; bottom: -4%; width: 38%; height: 38%; } .lue svg { width: 100%; height: 100%; }
+.page { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.page .vignette { flex: 1 1 0; width: min(100%, 940px); min-height: 0; }
+.troupe { position: absolute; inset: 0 2%; display: flex; align-items: flex-end; justify-content: center; gap: 2%; padding-bottom: 2%; }
+.c-perso { flex: 0 1 auto; width: min(44cqw, 88cqh); min-width: 0; } .n2 .c-perso { width: min(36cqw, 80cqh); } .n3 .c-perso { width: min(29cqw, 76cqh); }
+.c-perso svg { display: block; width: 100%; height: auto; max-height: 90cqh; } .c-perso.moi { width: min(27cqw, 56cqh); } .n3 .c-perso.moi { width: min(24cqw, 56cqh); }
+.c-objet { flex: 0 1 auto; width: min(24cqw, 44cqh); min-width: 0; } .c-objet svg { display: block; width: 100%; height: auto; }
+.recit { flex: none; margin: 0; width: min(100%, 940px); padding: 12px 20px; border-radius: 26px; background: #fff; box-shadow: var(--ombre); font-weight: 700; font-size: clamp(17px, 2.3vw, 25px); line-height: 1.25; text-align: center; }
+.suites { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; padding-bottom: 6px; } .gros.leger { background: #fff; color: var(--encre); box-shadow: var(--ombre); }
+#jeu.j-conte #bulle { display: none; }
+.options.sentir { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; } .sentir .opt { width: clamp(110px, min(17vw, 20vh), 160px); aspect-ratio: auto; border-radius: 26px; padding: 4px 4px 8px; display: flex; flex-direction: column; align-items: center; }
+.sentir .opt svg { width: 76%; height: auto; display: block; overflow: hidden; margin-bottom: 4px; } .sentir .opt b { font-size: clamp(13px, 1.6vw, 18px); letter-spacing: -.01em; line-height: 1.05; font-weight: 700; white-space: nowrap; }
+.gestes { display: flex; gap: 12px; justify-content: center; } .gestes .opt { flex: 1 1 0; max-width: 300px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 10px 10px; font-size: clamp(14px, 1.9vw, 21px); line-height: 1.12; text-align: center; }
+.gestes .geste { width: clamp(52px, min(15vw, 15vh), 104px); } .gestes .geste svg { display: block; width: 100%; height: auto; } .gestes .essaye { border-color: #ffc2d0; }
+@media (max-height: 520px) {
+  .page { flex-direction: row; } .page .vignette { height: 100%; flex: 1 1 60%; } .recit { flex: 1 1 36%; width: auto; padding: 8px 14px; font-size: 16px; }
+  .gestes .opt { flex-direction: row; padding: 4px 10px; font-size: 15px; } .gestes .geste { width: 44px; flex: none; } .sentir .opt { width: 118px; } .sentir .opt svg { width: 50px; height: 50px; } .suites .gros { padding: 8px 22px; font-size: 17px; }
+}
+@media (orientation: portrait) {
+  .page { justify-content: center; } .page .vignette { flex: 0 1 auto; aspect-ratio: 1; }
+  .c-perso { width: min(58cqw, 80cqh); } .n2 .c-perso { width: 42cqw; } .c-perso.moi { width: 34cqw; } .n3 .c-perso.moi { width: 25cqw; }
+}
+@media (orientation: portrait) and (max-width: 600px) { .sentir .opt { width: calc((100% - 20px) / 3); padding: 4px 0 6px; } .sentir .opt svg { width: min(62%, 11vh); } .sentir .opt b { font-size: 13px; } }

@@ -146,13 +146,12 @@ Ont déménagé (étoiles gardées) : balance vers `jeu-mesures`, sudoku vers `j
 
 ## À reprendre, du plus faible au plus fort
 
-1. `jeu-emotions` : Trois visages à reconnaître : passer par de petites histoires, et ce qu’on peut faire pour l’autre.
-2. `jeu-pompiers` : Joli, peu à apprendre : le feu, la fumée, les bons gestes, appeler le 112.
-3. `jeu-patisserie` : Ranger des gâteaux : de vraies recettes, doubler, partager, peser.
-4. `jeu-olympiades` : Toucher au bon moment : chronomètre, mesures, records comparés ; les sports et ce qu’ils demandent.
-5. `jeu-ferme` : Quatre saisons en images : une ferme qui vit, où l’on revient.
-6. `jeu-maison` : Proche des vraies tâches : le relier au carnet des missions.
-7. `jeu-aeroport` : Panneaux et questions : voler vraiment, le vent et la portance.
-8. `jeu-ponts` : Une bonne idée, une seule vue : voir les forces, casser, recommencer.
-9. `jeu-3d-dinos` : De beaux animaux, peu de défis : chantier de fouille, échelle du temps.
-10. `jeu-3d-safari` : On cherche et on photographie : chaînes alimentaires, traces, vrais comportements.
+1. `jeu-pompiers` : Joli, peu à apprendre : le feu, la fumée, les bons gestes, appeler le 112.
+2. `jeu-patisserie` : Ranger des gâteaux : de vraies recettes, doubler, partager, peser.
+3. `jeu-olympiades` : Toucher au bon moment : chronomètre, mesures, records comparés ; les sports et ce qu’ils demandent.
+4. `jeu-ferme` : Quatre saisons en images : une ferme qui vit, où l’on revient.
+5. `jeu-maison` : Proche des vraies tâches : le relier au carnet des missions.
+6. `jeu-aeroport` : Panneaux et questions : voler vraiment, le vent et la portance.
+7. `jeu-ponts` : Une bonne idée, une seule vue : voir les forces, casser, recommencer.
+8. `jeu-3d-dinos` : De beaux animaux, peu de défis : chantier de fouille, échelle du temps.
+9. `jeu-3d-safari` : On cherche et on photographie : chaînes alimentaires, traces, vrais comportements.
