@@ -181,7 +181,7 @@
     },
     barres: function (z) {
       var h = q.noms.map(function () { return 0; }), MAX = 8, m = function () { z.innerHTML = '<div class="diagramme">' + q.noms.map(function (n, i) { return '<div class="barre c' + i + '"><button type="button" data-k="+' + i + '" aria-label="Monter ' + n + '">+</button><div class="tube" aria-label="' + n + ' : ' + h[i] + '">' + Array.apply(null, Array(MAX)).map(function (x, j) { return '<i class="' + (MAX - j <= h[i] ? 'ok' : '') + '"></i>'; }).join('') + '</div><b>' + h[i] + '</b><button type="button" data-k="-' + i + '" aria-label="Baisser ' + n + '">−</button><span>' + n + '</span></div>'; }).join('') + '</div>'; };
-      m(); verifier(function () { juger(h.join() === q.bon.join(), function () { h = q.bon.slice(); m(); }); if (h.join() !== q.bon.join() && essais === 1) aide('Recompte ' + q.noms.filter(function (n, i) { return h[i] !== q.bon[i]; })[0] + '.'); }); toucher(z, function (a) { var i = +a[1]; h[i] = Math.max(0, Math.min(MAX, h[i] + (a[0] === '+' ? 1 : -1))); SON.tic(); m(); });
+      m(); verifier(function () { juger(h.join() === q.bon.join(), function () { h = q.bon.slice(); m(); }); if (h.join() !== q.bon.join() && essais === 1) aide('Regarde encore « ' + q.noms.filter(function (n, i) { return h[i] !== q.bon[i]; })[0] + ' » : la barre n’a pas la bonne hauteur.'); }); toucher(z, function (a) { var i = +a[1]; h[i] = Math.max(0, Math.min(MAX, h[i] + (a[0] === '+' ? 1 : -1))); SON.tic(); m(); });
     },
     multi: function (z) {
       var s = []; z.innerHTML = '<div class="modele">' + q.modele + '</div><div class="faces">' + q.options.map(function (o, i) { return carte(o, i); }).join('') + '</div>'; var total = Object.keys(q.bon).reduce(function (a, g) { return a + q.bon[g]; }, 0), m = function () { $$('.faces button', z).forEach(function (b, i) { b.classList.toggle('mis', s.indexOf(i) >= 0); b.setAttribute('aria-pressed', s.indexOf(i) >= 0); }); $('#ok').textContent = 'Vérifier (' + s.length + ')'; $('#ok').disabled = !s.length; };
@@ -189,7 +189,7 @@
       m(); toucher($('.faces', z), function (i) { i = +i; var j = s.indexOf(i); if (j < 0) s.push(i); else s.splice(j, 1); SON.tic(); m(); });
     },
     cubes: function (z) {
-      var t = [0, 0, 0, 0, 0, 0, 0, 0, 0]; z.innerHTML = '<figure><figcaption>Le modèle</figcaption>' + X.cubesIso(q.modele) + '</figure><figure class="moi"><figcaption>Ta construction</figcaption><div></div></figure><div class="sol"></div>';
+      var t = [0, 0, 0, 0, 0, 0, 0, 0, 0]; z.innerHTML = '<figure><figcaption>' + (q.plan ? 'Le plan' : 'Le modèle') + '</figcaption>' + (q.plan || X.cubesIso(q.modele)) + '</figure><figure class="moi"><figcaption>Ta construction</figcaption><div></div></figure><div class="sol"></div>';
       var m = function () { $('.moi div', z).innerHTML = X.cubesIso(t); $('.sol', z).innerHTML = '<div class="grille9">' + t.map(function (n, i) { return '<button type="button" data-k="' + i + '" class="h' + n + '" aria-label="case ' + (i + 1) + ', hauteur ' + n + '"></button>'; }).join('') + '</div>'; }; m();
       verifier(function () { juger(t.join() === q.modele.join(), function () { t = q.modele.slice(); m(); }); }); toucher(z, function (i) { t[+i] = (t[+i] + 1) % 4; SON.tic(); m(); });
     }

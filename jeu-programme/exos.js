@@ -6,7 +6,7 @@
  *   points  l, h (quadrillage), traits [[a, b]], n (points à toucher), juste(points), sol (une solution), ferme (figure à fermer)
  *   robot   l, h, depart [x, y, sens], but [x, y], sol (un programme)        barres  noms, bon [hauteurs]
  *           cercle : le premier point est le centre, le deuxième est sur le cercle
- *   multi   options [{ v, g genre }], bon { genre: combien }                  cubes   modele [hauteurs, 3 sur 3]
+ *   multi   options [{ v, g genre }], bon { genre: combien }                  cubes   modele [hauteurs, 3 sur 3], plan (dessin montré à la place du modèle)
  * Aucune question n'est tirée deux fois de suite dans une mission (jeu.js) ; verifier.js en tire des milliers et refait les calculs. */
 (function (monde) {
   'use strict';

@@ -149,3 +149,8 @@ button.bon { background: #dff5e7 !important; border-color: var(--vert) !importan
 .t-choix.etroit .vue svg, .t-choix .vue .solide svg { max-width: 300px; }
 @media (max-height: 520px) and (min-aspect-ratio: 5/4) { .t-tracer .reponse { display: flex; align-items: center; justify-content: center; gap: 12px; } .t-points .reponse svg, .t-tracer .reponse > svg { max-height: 64vh; margin: 0; } .t-points .reponse svg { margin: 0 auto; } .t-tracer .reprendre { width: 90px; } .t-tracer .vue { flex: .6; } .t-tracer .vue svg { height: 40vh; } }
 @media (max-aspect-ratio: 5/4) and (max-height: 700px) { .t-cases:has(.vue:not([hidden])) .touches { width: 100%; max-width: 330px; grid-template-columns: repeat(6, 1fr); gap: 6px; } .t-tracer .vue svg { height: 14vh; } .t-tracer .reponse > svg { max-height: 40vh; } }
+/* se repérer et les données */
+.pile, .donnees { width: 100%; display: flex; justify-content: center; }
+.t-choix.etroit .fleches { width: min(100%, 264px); height: 28px; display: block; } .t-choix.etroit .reponse button:has(.fleches) { min-height: 56px; width: 100%; max-width: 320px; }
+@media (max-aspect-ratio: 5/4) and (max-height: 700px) { .t-nombre:has(.donnees, .pile) .touches { width: 100%; max-width: 330px; grid-template-columns: repeat(6, 1fr); gap: 6px; } }
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) { .grille9 { grid-template-columns: repeat(3, 64px); } .grille9 button { width: 64px; height: 64px; } .t-barres .barre button { min-height: 44px; } .t-cubes figure .plan { transform: scale(1.45); transform-origin: 50% 74%; } }

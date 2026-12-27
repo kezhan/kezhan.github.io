@@ -159,3 +159,65 @@ R.tracerM = function (k, q) {
   var xy = function (i) { return [i % q.l, Math.floor(i / q.l)]; }; if (k === 3) return [[q.croix[0], nb(q.dit)[0]], [q.sol[0], longueur(xy(q.sol[0]), xy(q.sol[1]))]];
   var p = q.traits.length === 2 ? [q.traits[0][0], q.traits[0][1], q.traits[1][1]] : q.traits[0].slice(); return [['rectangle', 'carré', 'triangle rectangle'][k], classe(p.concat(q.sol).map(xy))];
 };
+
+
+/* ---------- se repérer et les données ---------- */
+// les cibles d'un dessin : { k, n nom, x, y, l, h }
+function places(v) { var t = []; v.replace(/<g class="cible"([^>]*)><rect class="fond" x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"/g, function (m, a, x, y, l, h) { t.push({ k: /data-k="([^"]*)"/.exec(a)[1], n: /aria-label="([^"]*)"/.exec(a)[1], x: +x, y: +y, l: +l, h: +h }); }); return t; }
+// l'élément le plus proche dans une direction, sur la même ligne ou la même colonne
+function vers(T, o, dx, dy, i) { var L = T.filter(function (p) { var X = p.x - o.x, Y = p.y - o.y; return dx ? Math.abs(Y) < 1 && X * dx > 1 : Math.abs(X) < 1 && Y * dy > 1; }).sort(function (a, b) { return Math.abs(a.x - o.x) + Math.abs(a.y - o.y) - Math.abs(b.x - o.x) - Math.abs(b.y - o.y); }); return L[(i || 1) - 1]; }
+function article(t) { return t.replace(/^du /, 'le ').replace(/^(de |d’)/, ''); }
+function nomme(T, n) { return T.filter(function (p) { return p.n === n; })[0]; }
+var COTE = { 'au-dessus': [0, -1], 'en dessous': [0, 1], 'à droite': [1, 0], 'à gauche': [-1, 0] };
+function objets(v) { var t = []; v.replace(/<rect x="([\d.]+)" y="([\d.]+)" width="94"[^>]*>(<g data-o="([^"]+)">)?/g, function (m, x, y, g, o) { t.push({ o: o || '', x: +x, y: +y }); }); return t; }
+R.motsPosM = function (k, q) {
+  var T = places(q.vue), m, o; if (k === 0) { m = /il juste (au-dessus|en dessous|à droite|à gauche) (d[ue’].+?)\s\?/.exec(q.dit.replace('y a-t-il', 'il')); m[2] = article(m[2]); return [vers(T, nomme(T, m[2]), COTE[m[1]][0], COTE[m[1]][1]).k, q.bon]; }
+  if (k === 1) { m = /entre (.+) et (.+)\./.exec(q.dit); var A = nomme(T, m[1]), B = nomme(T, m[2]); return [T.filter(function (p) { return Math.abs(p.x - (A.x + B.x) / 2) < 1 && Math.abs(p.y - (A.y + B.y) / 2) < 1; })[0].k, q.bon]; }
+  if (k === 2) { m = /juste (devant|derrière) (.+?)\s\?/.exec(q.dit); o = nomme(T, m[2]); var f = +/translate\((\d+) \d+\)"><g data-drapeau/.exec(q.vue)[1] > o.x ? 1 : -1; return [+vers(T, o, m[1] === 'devant' ? f : -f, 0).k, q.bon]; }
+  if (k === 3) { var s = +/rotate\((\d+)\) scale/.exec(q.vue)[1] / 90, d = ['le haut', 'la droite', 'le bas', 'la gauche'].indexOf(/vers (.+?)\./.exec(q.dit)[1]), w = ['devant lui', 'à sa droite', 'derrière lui', 'à sa gauche'].indexOf(/est (devant lui|à sa droite|derrière lui|à sa gauche)/.exec(q.dit)[1]), g = [[0, -1], [1, 0], [0, 1], [-1, 0]][(s + w) % 4]; o = T.filter(function (p) { var X = p.x + p.l / 2 - 145, Y = p.y + p.h / 2 - 113; return X * g[0] + Y * g[1] > 50; }); return [[s, 1, o[0].k], [d, o.length, q.bon]]; }
+  var E = objets(q.vue), noms = {}; T.forEach(function (p) { p.o = ''; }); m = /juste (au-dessus|en dessous) (d.+?) et juste (à droite|à gauche) (d.+?)\. Touche/.exec(q.dit); var ok = T.filter(function (p) { return [[m[1], m[2]], [m[3], m[4]]].every(function (c) { var x = p.x + 2 - COTE[c[0]][0] * 100, y = p.y + 2 - COTE[c[0]][1] * 80, e = E.filter(function (z) { return Math.abs(z.x - x) < 1 && Math.abs(z.y - y) < 1; })[0]; return e && e.o && nomObjet(e.o) === article(c[1]); }); }); return [[1, String(q.bon)], [ok.length, ok[0].k]];
+};
+var OBJETS_CP = global.Exos.dessins.OBJETS; function nomObjet(o) { return OBJETS_CP[o] ? OBJETS_CP[o][1] : { tente: 'la tente', toit: 'le toit pointu' }[o]; }
+R.situerM = function (k, q) {
+  var T = places(q.vue), lieu = function (l) { return +new RegExp('translate\\((\\d+) 0\\)"><g data-lieu="' + l + '"').exec(q.vue)[1]; }, dir = function (l) { return lieu(l) > 100 ? 1 : -1; }, m, o, p, c = /du côté de la (fenêtre|porte)|près de la (fenêtre|porte)/.exec(q.dit), d = c && dir((c[1] || c[2]).replace('ê', 'e'));
+  if (k === 0) { m = /juste (devant|derrière) (.+?)\s\?/.exec(q.dit); p = vers(T, nomme(T, m[2]), 0, m[1] === 'devant' ? -1 : 1); }
+  if (k === 1) p = vers(T, nomme(T, article(/à côté (d.+?), du/.exec(q.dit)[1])), d, 0);
+  if (k === 2) { var y = T.map(function (z) { return z.y; }).filter(function (z, i, t) { return t.indexOf(z) === i; }).sort(function (a, b) { return a - b; }); m = /premier rang,/.test(q.dit) ? 0 : /milieu/.test(q.dit) ? 1 : 2; p = T.filter(function (z) { return z.y === y[m]; }).sort(function (a, b) { return (b.x - a.x) * d; })[0]; }
+  if (k === 3) { m = /rang (?:que |qu’)(.+?), et dans la même colonne (?:que |qu’)(.+?)\./.exec(q.dit); p = T.filter(function (z) { return z.y === nomme(T, m[1]).y && z.x === nomme(T, m[2]).x; })[0]; }
+  if (k === 4) { o = nomme(T, /^(\S+) se lève/.exec(q.dit)[1]); p = vers(T, vers(T, o, 0, /avance/.test(q.dit) ? -1 : 1), d, 0, nb(q.dit)[0]); }
+  return [[+p.k, true], [q.bon, q.aide.slice(-p.n.length - 1, -1) === p.n]];
+};
+R.planM = function (k, q) {
+  var V = { chambre: {}, plan: {} }, bouts = q.vue.split('data-vue="').slice(1); bouts.forEach(function (b) { var n = b.slice(0, b.indexOf('"')); b.replace(/data-m="([^"]+)" data-x="([\d.]+)" data-y="([\d.]+)"/g, function (m, o, x, y) { V[n][o] = [+x, +y]; }); });
+  var tour = V.plan.porte[1] > V.chambre.porte[1], but = q.vue.indexOf('data-vue="chambre"') >= 0 && /class="cible"/.test(bouts[0]) ? 'chambre' : 'plan', de2 = but === 'plan' ? 'chambre' : 'plan', cherche = k === 1 || k === 4 ? Object.keys(V.chambre).filter(function (m) { return !V.plan[m]; })[0] : 'marque', x0 = { chambre: 4, plan: 200 }, p = V[de2][cherche], conv = function (z) { var c = (z[0] - x0[de2]) / 58, l = (z[1] - 23) / 58; if (tour) { c = 2 - c; l = 3 - l; } return [x0[but] + c * 58, 23 + l * 58]; }, w = conv(p), t = places(q.vue).filter(function (c) { return Math.abs(c.x - 1 - w[0]) < 1 && Math.abs(c.y - 1 - w[1]) < 1; })[0];
+  var pareil = Object.keys(V[but]).every(function (m) { if (m === 'porte') return true; var z = conv(V[de2][m]); return z[0] === V[but][m][0] && z[1] === V[but][m][1]; }); return [[+t.k, true, tour], [q.bon, pareil, /demi-tour/.test(q.dit)]];
+};
+function pile(q) { return /data-t="([^"]+)"/.exec(q.vue)[1].split(' ').map(Number); }
+function somme(t) { return t.reduce(function (a, b) { return a + b; }, 0); }
+R.cubesM = function (k, q) { if (k === 1) return [somme(pile(q)), q.bon]; if (k === 3) { var n = somme(pile(q)); return [[n, n / 2], cases(q)]; } return [[nb(q.aide)[0], k === 4], [somme(q.modele), !!q.plan && nb(texte(q.plan)).join() === q.modele.join()]]; };
+function suivre(d, p) { p.forEach(function (x) { d = global.Exos.pas(d, x); }); return d; }
+function lirePas(t) { var p = []; t.split(', ').forEach(function (o) { if (/^avance/.test(o)) for (var i = nb(o)[0]; i > 0; i--) p.push('a'); else p.push(/droite/.test(o) ? 'd' : 'g'); }); return p; }
+R.deplacementM = function (k, q) {
+  var P; if (k !== 1 && k !== 3) { P = /class="robot" transform="translate\((\d+) (\d+)\) rotate\((\d+)\)/.exec(q.vue); P = [(P[1] - 30) / 60, (P[2] - 30) / 60, P[3] / 90]; }
+  if (k === 0 || k === 4) { var f = suivre(P, lirePas(/Il fait : (.+?)\. Touche/.exec(q.dit)[1])); return [[f[1] * 6 + f[0], ['le haut', 'la droite', 'le bas', 'la gauche'][P[2]]], [q.bon, /vers (.+?)\./.exec(q.dit)[1]]]; }
+  if (k === 2) { var but = /<path d="M([^"]+)" fill="none" stroke="#f2a52b"/.exec(q.vue)[1].split('L').map(function (c) { return c.split(' ').map(function (z) { return (z - 30) / 60; }).join(); }).join(' '); return [true, seule(q, function (o) { var d = P, c = [P.slice(0, 2).join()]; if (o.v.match(/data-f="./g).map(function (z) { return z.slice(-1); }).join('') !== lirePas(o.n).join('')) return false; lirePas(o.n).forEach(function (x) { d = global.Exos.pas(d, x); if (x === 'a') c.push(d.slice(0, 2).join()); }); return c.join(' ') === but; })]; }
+  f = suivre(q.depart, q.sol); return [[f[0], f[1], k === 1 ? 2 : 3], [q.but[0], q.but[1], q.sol.filter(function (x) { return x !== 'a'; }).length]];
+};
+// les mots d'un dessin, et leur place
+function mots(v) { var t = []; v.replace(/<text x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]*)</g, function (m, x, y, s) { t.push({ x: +x, y: +y, t: s }); }); return t; }
+function lireBarres(v) { var M = mots(v), e = M.filter(function (m) { return m.x === 32; }).sort(function (a, b) { return b.y - a.y; }), pas = (e[1].t - e[0].t) / (e[0].y - e[1].y), r = {}; v.replace(/class="barreD"><rect x="([\d.]+)" y="([\d.]+)" width="50" height="([\d.]+)"/g, function (m, x, y, h) { r[M.filter(function (w) { return w.x === +x + 25; })[0].t] = Math.round((e[0].y - 5 - y) * pas); }); return r; }
+function lireTab(v) { var M = mots(v), c = M.filter(function (m) { return m.y === 31; }), l = M.filter(function (m) { return m.x === 41; }), r = {}; l.forEach(function (a) { r[a.t] = {}; c.forEach(function (b) { var z = M.filter(function (m) { return m.x === b.x && m.y === a.y; })[0].t; r[a.t][b.t] = z === '?' ? z : +z; }); }); return r; }
+function entre2(t) { return (t.match(/« (.+?) »/g) || []).map(function (x) { return x.slice(2, -2); }); }
+R.produireM = function (k, q) {
+  var no, M, c; if (k < 2) { no = k ? [].concat.apply([], q.lignes).filter(function (x) { return typeof x === 'string'; }) : q.noms; M = mots(q.vue).map(function (m) { return m.t; }); return [no.map(function (n) { return M.filter(function (m) { return m === n; }).length; }).concat(M.length), (k ? cases(q) : q.bon).concat(somme(k ? cases(q) : q.bon))]; }
+  if (k === 2) { M = lireTab(q.vue).nombre; return [q.noms.map(function (n) { return M[n]; }), q.bon]; }
+  if (k === 3) { M = function (n, w) { return +new RegExp(n + ' a [^.]*?(\\d+) ' + w).exec(q.dit)[1]; }; return [[M('Lina', 'billes'), M('Lina', 'cartes'), M('Tom', 'billes'), M('Tom', 'cartes')], cases(q)]; }
+  c = nb(q.dit); return [[c[0], c[0] + c[1], c[0] - c[2]].concat(q.noms), q.bon.concat([0, 1, 3].map(function (i) { return entre2(q.dit)[i === 3 ? 3 : i]; }))];
+};
+R.lireBarresM = function (k, q) { var B = lireBarres(q.vue), w = entre2(q.dit), no = Object.keys(B), v = no.map(function (n) { return B[n]; }); if (k === 0) return [B[w[0]], q.bon]; if (k === 1) { var x = Math[/plus/.test(q.dit) ? 'max' : 'min'].apply(null, v); return [[true, no.length], [seule(q, function (o) { return B[o.t] === x; }), q.options.length]]; } return [k === 3 ? somme(v) : B[w[0]] - B[w[1]], q.bon]; };
+R.lireTableauM = function (k, q) {
+  var T = lireTab(q.vue), l = Object.keys(T), c = Object.keys(T[l[0]]), dans = function (L) { var d = q.dit.slice(q.dit.indexOf('. ')); return L.filter(function (n) { return new RegExp('(^|[ ])' + n + '(?=[ .?]|$)').test(d); })[0]; }, i = dans(l), j = dans(c);
+  if (k === 0) return [T[i][j], q.bon]; if (k === 1) return [l.indexOf(i) * c.length + c.indexOf(j), q.bon]; if (k === 2) return [i ? somme(c.map(function (x) { return T[i][x]; })) : somme(l.map(function (x) { return T[x][j]; })), q.bon];
+  if (k === 3) { var m = Math.max.apply(null, l.map(function (x) { return T[x][j]; })); return [true, seule(q, function (o) { return T[o.t][j] === m; })]; }
+  l.forEach(function (x) { c.forEach(function (y) { if (T[x][y] === '?') { i = x; j = y; } }); }); return [T[i].total - T[i][c[1 - c.indexOf(j)]], q.bon];
+};

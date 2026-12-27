@@ -1,7 +1,7 @@
 /* Mathématiques, CE1, France : chaque ligne des « Objectifs d'apprentissage » du programme de cycle 2, mot pour mot (même forme que fr-cp-maths.js).
  * Un identifiant déjà pris au CP désigne la même idée, un an plus loin. max : le plus grand nombre. suite : ce qui n'est pas encore là, dit à l'enfant et au parent. */
 (window.Programmes = window.Programmes || []).push({
-  id: 'fr-ce1-maths', pays: 'France', classe: 'CE1', matiere: 'Mathématiques', max: 1000, suite: 'La fin du CE1 arrive : se repérer, et les données.',
+  id: 'fr-ce1-maths', pays: 'France', classe: 'CE1', matiere: 'Mathématiques', max: 1000,
   source: { titre: 'Programme de mathématiques du cycle 2, annexe 4 du Bulletin officiel n° 41 du 31 octobre 2024',
     url: 'https://www.education.gouv.fr/sites/default/files/document/Annexe%204%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20du%20cycle%202-403821.pdf' },
   parties: [
@@ -96,6 +96,18 @@
       ['proprietes', 'Côtés égaux, angles droits', 'Connaitre les propriétés des angles et des égalités de longueur pour les carrés et les rectangles.', 'proprietesM', 'jeu-formes', 'Plie une feuille pour poser un bord sur l’autre. Quels côtés ont la même longueur ?'],
       ['verifregle', 'La règle et l’équerre', 'Utiliser la règle pour vérifier des alignements et l’équerre pour vérifier qu’un angle est droit.', 'outilsM', 'jeu-formes', 'Plie une feuille deux fois : tu as une équerre ! Vérifie les coins d’une table.'],
       ['quadrillage', 'Trace la figure', 'Reproduire ou construire un carré, un rectangle, un triangle, un triangle rectangle et un cercle ou un assemblage de ces figures.', 'tracerM', 'jeu-formes', 'Sur un cahier à carreaux, dessine une fusée avec un rectangle, un triangle et un cercle.']
+    ] },
+    { nom: 'Se repérer', dessin: 'reperer', extrait: true, lignes: [
+      ['position', 'Les mots pour dire où', 'Connaitre et utiliser le vocabulaire lié aux positions relatives.', 'motsPosM', 'jeu-tresor', 'Range une étagère sans montrer du doigt : dis au-dessus, à gauche, entre…'],
+      ['situer', 'Qui est assis où ?', 'Situer des personnes ou des objets les uns par rapport aux autres ou par rapport à d’autres repères dans un espace familier.', 'situerM', 'jeu-tresor', 'Dans la voiture ou à table, dis qui est devant, derrière, près de la fenêtre.'],
+      ['plan', 'De la chambre au plan', 'Construire et utiliser des représentations d’un espace familier pour localiser, mémoriser ou communiquer un emplacement.', 'planM', 'jeu-tresor', 'Dessine le plan d’une pièce, puis tourne la feuille. Sais-tu encore le lire ?'],
+      ['cubes', 'Des cubes et des pavés', 'Construire des assemblages de cubes et de pavés.', 'cubesM', 'jeu-3d-cubes', 'Construis un bloc plein avec des briques. Combien de petites briques as-tu mises ?'],
+      ['code', 'Commande le robot', 'Comprendre, utiliser et produire une suite d’instructions qui codent un déplacement en utilisant un vocabulaire spatial précis.', 'deplacementM', 'jeu-robot', 'Écris un programme pour qu’un grand aille de la porte à ton lit sans se tromper.']
+    ] },
+    { nom: 'Les données', dessin: 'enquetes', extrait: true, lignes: [
+      ['enquete', 'Du tableau au diagramme', 'Produire un tableau ou un diagramme en barres pour présenter des données recueillies.', 'produireM', 'jeu-hasard', 'Note le temps qu’il fait pendant dix jours, puis dessine une barre pour chaque temps.'],
+      ['lirebarres', 'Lis le diagramme', 'Lire et interpréter les données d’un diagramme en barres.', 'lireBarresM', 'jeu-hasard', 'Cherche un diagramme dans un journal ou un livre. Quelle barre est la plus haute ?'],
+      ['tableau', 'Lis le tableau', 'Lire et interpréter les données d’un tableau à double entrée.', 'lireTableauM', 'jeu-hasard', 'Regarde un vrai tableau : les horaires d’un bus ou le menu de la cantine.']
     ] }
   ]
 });
