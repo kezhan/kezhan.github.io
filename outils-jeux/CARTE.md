@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 91 jeux sur 11 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 92 jeux sur 11 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -38,7 +38,7 @@
 - `jeu-microscope` (Sciences) Du visible à l’invisible : les cellules.
 - `jeu-3d-fusee` (Sciences) Construire une fusée par étages, tourner autour de la Terre.
 - `jeu-sante` (Vivre et grandir) Se laver les mains, dormir, bien manger.
-- `jeu-internet` (Techniques et numérique) Comment voyage un message, et les bons réflexes en ligne.
+- `jeu-experiences` (Sciences) Deviner, essayer en vrai, observer et noter, comme un savant.
 - `cartes` (Sciences) Des cartes à gagner sur les animaux, l’espace et les savants.
 
 ## Nature
@@ -105,6 +105,7 @@
 - `jeu-studio` (Musique et arts) Fabriquer un dessin animé image par image.
 - `jeu-robot` (Techniques et numérique) Donner des ordres précis, corriger ses erreurs.
 - `jeu-circuits` (Techniques et numérique) Allumer une ampoule : une boucle fermée.
+- `jeu-internet` (Techniques et numérique) Comment voyage un message, et les bons réflexes en ligne.
 - `jeu-engrenages` (Techniques et numérique) Transmettre un mouvement, soulever avec moins d’effort.
 - `jeu-ponts` (Formes et espace) Construire, équilibrer, découvrir pourquoi un triangle est solide.
 - `jeu-3d-chantier` (Techniques et numérique) Construire une école : leviers, poulies, plans et étapes.

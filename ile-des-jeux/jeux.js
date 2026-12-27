@@ -155,6 +155,8 @@ window.ILE_DES_JEUX = {
      texte: "Compter et doubler, puis comprendre et retenir les tables de multiplication."},
     {dossier: 'jeu-matiere', titre: "Le labo des petits savants", quartier: 'sciences', lieu: 'matiere',
      texte: "Des expériences : ça flotte ou ça coule, les aimants, la glace qui fond, l'eau qui bout, les mélanges."},
+    {dossier: 'jeu-experiences', titre: "Le labo à la maison", quartier: 'sciences',
+     texte: "Quinze expériences à faire en vrai : deviner, essayer, noter ce que l’on voit, puis comprendre."},
     {dossier: 'jeu-calendrier', titre: "La ronde du temps", quartier: 'monde', lieu: 'calendrier',
      texte: "Le matin et le soir, les jours, les mois, lire un calendrier, les saisons et pourquoi elles changent."},
     {dossier: 'jeu-logique', titre: "Le jardin des énigmes", quartier: 'nombres', lieu: 'logique',

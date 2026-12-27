@@ -1048,3 +1048,12 @@ Lues dans des résultats de recherche le 27/12/2026, pas sur les pages entières
 | Newton, premier télescope à miroir fin 1668, environ 40 fois, montré à la Royal Society fin 1671 (la taille du miroir varie selon les sources : non citée) | confirmé | [EBSCO](https://www.ebsco.com/research-starters/history/newtons-reflecting-telescope) |
 | Keck : 36 hexagones de 1,80 m, 10 m en tout ; première image avec 9 morceaux en novembre 1990 ; observations dès mai 1993 ; réglage deux fois par seconde | confirmé | [Berkeley Lab](https://www2.lbl.gov/Science-Articles/Archive/keck-telescope.html), [Physics Today, 1993](https://aip.brightspotcdn.com/PTO.v46.i10.17_1.online.pdf) |
 | James Webb : lancé le 25 décembre 2021, 18 hexagones dorés, 6,5 m, bouclier à cinq voiles grand comme un terrain de tennis, à 1,5 million de km | confirmé | [ESA](https://www.esa.int/Science_Exploration/Space_Science/Webb_factsheet) |
+
+## Le labo à la maison (jeu-experiences), vérifié le 27 décembre 2026
+Recherches faites ce jour-là ; textes et dessins à nous. Rien ne se goûte, pas de flamme, « avec un grand » pour les ballons, l'eau chaude, l'œuf cru, les ficelles tendues et les réactions.
+- Ballons, risque d'étouffement avant huit ans sans surveillance : https://www.cpsc.gov/s3fs-public/pdfs/blk_pdf_5087.pdf
+- L'œuf, l'eau salée, l'eau douce au-dessus : https://fondation-lamap.org/sites/default/files/pdf/un-drole-d-oeuf.pdf ; https://bloc-note.ac-reunion.fr/9740891a/files/2020/03/Que-fera-loeuf.pdf
+- Chou rouge, acides et bases : https://www.rigb.org/learning/activities-and-resources/colour-changing-cabbage-juice ; https://edu.rsc.org/primary-science/red-cabbage-rainbows/4011608.article ; https://acs.org/education/activities/red-cabbage-indicator.html
+- Vinaigre, bicarbonate et ballon : https://www.acs.org/content/dam/acsorg/education/outreach/kidschemistry/activities/more-than-hot-air.pdf
+- Poivre et savon : https://www.scientificamerican.com/article/use-surface-tension-to-make-pepper-dance/ ; pendule : https://aps.org/learning-resources/swinging-science
+- Le verre retourné, le pont, le bateau, l'arc-en-ciel, le téléphone, l'électricité statique, la capillarité, les cristaux : physique d'école, écrite de mémoire, pas recoupée par une page précise. À vérifier si l'une d'elles surprend.

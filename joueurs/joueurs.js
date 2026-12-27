@@ -33,7 +33,7 @@
     + ' chasse-aux-mots chateau-fort circuits-atelier cirque-mots course-dragons-1 cubes-architecte-v1 echecs-royaume ecole-des-lettres ecole-langues-v1 engrenages-atelier fabrique-flocons-v1'
     + ' fabrique-syllabes ferme-quatre-saisons-1 fiesta-des-mots-espagnol fractions-v1 france-progres gardiens-planete hasard-v1 horloge-reveillon-v1 internet-malin-v1'
     + ' jardin-enigmes jeu-3d-abeilles jeu-3d-chantier jeu-3d-egypte jeu-3d-globe jeu-3d-ocean jeu-3d-volcan jeu-artistes jeu-codes jeu-corps jeu-emotions jeu-foret-v1'
-    + ' jeu-histoire-v1 jeu-histoires-v1 jeu-monnaie jeu-moulin-v1 jeu-potager-v1 jeu-tresor jeux-age jeux-derniers jeux-tri labo-couleurs labo-matiere ludotheque maison-v1'
+    + ' jeu-histoire-v1 jeu-histoires-v1 jeu-monnaie jeu-moulin-v1 jeu-potager-v1 jeu-tresor jeux-age jeux-derniers jeux-tri labo-couleurs labo-maison labo-matiere ludotheque maison-v1'
     + ' marche-noel-v1 melodies-v1 mesures-v1 meteo-progres metiers-progres metro-v1 microscope-magique-1 mission-fusee musee-dinos noel-autour-du-monde oiseaux-sur-le-fil'
     + ' olympiades-v1 orchestre-lutins-v1 patisserie-v1 petit-train-allemand petits-chefs phare-lumiere pinceau-panda-v1 pixel-atelier planetes-journal planetes-muet'
     + ' questions-v1 planetes-progres pompiers-v1 ponts-progres poste-v1 robot-progres ronde-du-temps route-progres rythmes-v1 safari-3d sante-progres sentier-calculs studio-v1 tables-progres'

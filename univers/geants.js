@@ -9,7 +9,7 @@
     gens: {
       ahmes: ['Ahmès', -1600, 'Il y a plus de 3 500 ans', 'Ce scribe égyptien a recopié un rouleau de calculs. On y multiplie en doublant.', ['s:distribuer', 'j:jeu-3d-egypte']],
       euclide: ['Euclide', -300, 'Il y a 2 300 ans', 'Il a rangé toute la géométrie dans un seul livre : les Éléments. On l’a étudié pendant 2 000 ans.', ['j:jeu-formes', 'j:jeu-3d-cubes']],
-      archimede: ['Archimède', -287, 'Il y a 2 250 ans', 'Il a trouvé la règle du levier, et pourquoi les bateaux flottent.', ['s:levier', 'j:jeu-matiere', 'j:jeu-engrenages', 'c:miroir-archimede', 'c:levier']],
+      archimede: ['Archimède', -287, 'Il y a 2 250 ans', 'Il a trouvé la règle du levier, et pourquoi les bateaux flottent.', ['s:levier', 'j:jeu-experiences', 'j:jeu-matiere', 'j:jeu-engrenages', 'c:miroir-archimede', 'c:levier']],
       liuhui: ['Liu Hui', 263, 'Vers l’an 263, en Chine', 'Pour mesurer un cercle, il y a dessiné des polygones avec de plus en plus de côtés.', ['j:jeu-formes', 'j:jeu-mesures']],
       gehong: ['Ge Hong', 283, 'Né vers 283, en Chine', 'Ce médecin a noté des remèdes simples dans un livre à emporter partout.', ['j:jeu-sante', 'j:jeu-potager']],
       hypatie: ['Hypatie', 370, 'Née vers 370, à Alexandrie', 'Elle enseignait les maths et la philosophie, et expliquait les livres difficiles.', ['j:jeu-formes', 'j:jeu-logique']],
@@ -114,7 +114,7 @@
       ['jeu-anglais', 'jeu-aeroport', 'Les pilotes du monde entier se parlent en anglais.'], ['jeu-allemand', 'jeu-orchestre', 'Bach et Beethoven parlaient allemand.'], ['jeu-espagnol', 'jeu-danse', 'Sur une fiesta, on parle, on chante et on danse.'], ['jeu-chinois', 'jeu-dessin', 'Un caractère chinois se trace au pinceau, trait après trait.'], ['jeu-chinois', 'jeu-karate', 'Le japonais écrit « karaté » avec des caractères venus de Chine.'],
       ['ile-aux-mots', 'jeu-langues', 'Un même mot, dans plusieurs langues.'], ['ile-aux-mots', 'jeu-lecture', 'Un mot s’entend, puis se lit.'], ['jeu-histoire', 'jeu-histoires', 'L’Histoire est une histoire vraie.'], ['jeu-calendrier', 'jeu-planetes', 'Un an, c’est un tour de la Terre autour du Soleil.'], ['jeu-horloge', 'jeu-rythmes', 'La musique découpe le temps, comme une horloge.'],
       ['jeu-karate', 'jeu-danse', 'Dans les deux, on retient une suite de gestes.'], ['jeu-danse', 'jeu-rythmes', 'On danse sur la pulsation.'], ['jeu-olympiades', 'jeu-corps', 'Courir fait battre le cœur plus vite.'], ['jeu-sante', 'jeu-corps', 'Connaître son corps aide à en prendre soin.'], ['jeu-sante', 'jeu-microscope', 'Les microbes sont trop petits pour nos yeux.'], ['jeu-ponts', 'jeu-formes', 'Un triangle ne se déforme pas.'], ['jeu-metiers', 'jeu-3d-chantier', 'Sur un chantier, dix métiers travaillent ensemble.'],
-      ['jeu-solfege', 'jeu-fractions', 'Une blanche vaut la moitié d’une ronde.'], ['jeu-3d-globe', 'jeu-tour-du-monde', 'Du globe au pays, on se rapproche.'], ['jeu-patisserie', 'jeu-matiere', 'Un gâteau qui cuit, c’est de la matière qui change.']
+      ['jeu-solfege', 'jeu-fractions', 'Une blanche vaut la moitié d’une ronde.'], ['jeu-3d-globe', 'jeu-tour-du-monde', 'Du globe au pays, on se rapproche.'], ['jeu-experiences', 'jeu-matiere', 'On essaie à l’écran, puis en vrai.'], ['jeu-experiences', 'jeu-lumiere', 'Un verre d’eau au soleil, et voilà un arc-en-ciel.'], ['jeu-patisserie', 'jeu-matiere', 'Un gâteau qui cuit, c’est de la matière qui change.']
     ],
     // ce qui relie chaque carte (hors des personnes) à un jeu où on la retrouve
     cartes: {
