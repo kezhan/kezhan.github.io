@@ -16,6 +16,9 @@ const JUSTE = {
   fraction: async (c, q) => { if (q.coupe) for (let i = 1; i < q.bon[1]; i++) await c('[data-k="d+"]'); for (let i = 0; i < q.bon[0]; i++) if (i % 2) await c('.part:not(.mise)'); else await c('[data-k="n+"]'); await c('#ok'); },
   cases: async (c, q) => { const b = q.lignes.flat().filter(x => x && typeof x === 'object'); for (let i = b.length - 1; i >= 0; i--) if (!b[i].r) { await c('.case[data-k="' + i + '"]'); await chiffres(c, b[i].b); } await c('#ok'); },
   rangees: async (c, q) => { for (const j of [0, 1]) for (let i = 1; i < q.bon[j]; i++) await c('[data-k="' + 'lc'[j] + '+"]'); await c('#ok'); },
+  mesure: async (c, q) => { for (let i = 0; i < Math.abs(q.decale); i++) await c('[data-k="' + (q.decale > 0 ? '-' : '+') + '"]'); await chiffres(c, q.bon); await c('#ok'); },
+  report: async (c, q) => { for (let i = 0; i < q.bon; i++) await c('[data-k="n+"]'); await c('#ok'); }, tri: async (c, q) => { for (const o of q.items) await c('.boites [data-k="' + o.b + '"]'); await c('#ok'); },
+  jetons: async (c, q, p) => { for (const v of await p.evaluate(q => Exos.moins(q.bon, q.pieces), q)) await c('.caisse [data-k="+' + v + '"]'); await c('#ok'); },
   sauts: async (c, q) => { for (const v of q.sol) await c('[data-k="' + v + '"]'); await c('#ok'); }, partage: async (c, q) => { for (let i = 0; i < q.bon; i++) await c('[data-k="x+"]'); await c('#ok'); }
 };
 // un geste faux
@@ -24,6 +27,8 @@ const FAUX = {
   ordre: async (c, q, i, p) => { for (;;) { const x = p.locator('.reserve [data-k]'); if (!await x.count()) break; const l = await x.evaluateAll(e => e.map(b => +b.dataset.k)), pose = await p.locator('.places [data-k]').count(); await c('.reserve [data-k="' + (l.find(z => z !== q.bon[pose]) ?? l[0]) + '"]'); } await c('#ok'); },
   construire: async c => { await c('[data-k="u+"]'); await c('#ok'); }, fraction: async (c, q) => { await c(q.coupe ? '[data-k="d+"]' : '#ok'); await c('#ok').catch(() => { }); },
   cases: async (c, q) => { const b = q.lignes.flat().filter(x => x && typeof x === 'object'); for (let i = 0; i < b.length; i++) if (!b[i].r) { await c('.case[data-k="' + i + '"]'); await c('[data-t="e"]'); await c('[data-t="' + (+String(b[i].b)[0] + 1) % 10 + '"]'); } await c('#ok'); },
+  mesure: async (c, q) => { await chiffres(c, q.bon + 1); await c('#ok'); }, report: async c => { await c('[data-k="n+"]'); await c('#ok'); }, jetons: async (c, q) => { await c('.caisse [data-k="+' + q.pieces[0] + '"]'); await c('#ok'); },
+  tri: async (c, q, i, p) => { for (;;) { const t = await p.textContent('.etiquette'), o = q.items.find(x => x.t === t); if (!o) break; await c('.boites [data-k="' + (o.b + 1) % q.boites.length + '"]'); } await c('#ok'); },
   rangees: async c => { await c('#ok'); }, partage: async c => { await c('#ok'); }, sauts: async (c, q) => { await c('[data-k="' + q.boutons[0] + '"]'); await c('[data-k="' + q.boutons[0] + '"]'); await c('#ok'); }
 };
 async function ouvrir(nav, l, h, base) { const t = l + 'x' + h + ' ', p = await nav.newPage({ viewport: { width: l, height: h }, hasTouch: true }); p.setDefaultTimeout(8000); p.on('pageerror', e => ok(false, t + e.message)); await p.goto(base + 'jeu-programme/?presse'); await p.click('[data-classe="fr-ce1-maths"]'); return p; }

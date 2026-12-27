@@ -1,7 +1,7 @@
 /* Mathématiques, CE1, France : chaque ligne des « Objectifs d'apprentissage » du programme de cycle 2, mot pour mot (même forme que fr-cp-maths.js).
  * Un identifiant déjà pris au CP désigne la même idée, un an plus loin. max : le plus grand nombre. suite : ce qui n'est pas encore là, dit à l'enfant et au parent. */
 (window.Programmes = window.Programmes || []).push({
-  id: 'fr-ce1-maths', pays: 'France', classe: 'CE1', matiere: 'Mathématiques', max: 1000, suite: 'Les autres parties du CE1 arrivent : les mesures et les figures.',
+  id: 'fr-ce1-maths', pays: 'France', classe: 'CE1', matiere: 'Mathématiques', max: 1000, suite: 'La suite du CE1 arrive : la monnaie, l’heure, les figures.',
   source: { titre: 'Programme de mathématiques du cycle 2, annexe 4 du Bulletin officiel n° 41 du 31 octobre 2024',
     url: 'https://www.education.gouv.fr/sites/default/files/document/Annexe%204%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20du%20cycle%202-403821.pdf' },
   parties: [
@@ -51,6 +51,21 @@
       ['pb1', 'Le tout, le morceau, l’écart', 'Résoudre des problèmes additifs en une étape de types parties-tout et comparaison.', 'pb1M', 'jeu-calcul', 'Compare deux tailles de la famille. Combien de centimètres de plus pour le plus grand ?'],
       ['pb2', 'En deux étapes', 'Résoudre des problèmes additifs en deux étapes.', 'pb2M', 'jeu-calcul', 'Raconte ta collection : ce que tu avais, ce que tu as reçu, puis donné. Pose la question.'],
       ['pb3', 'Paquets et partages', 'Résoudre des problèmes multiplicatifs en une étape.', 'pb3M', 'jeu-tables', 'Mets la table : combien de couverts en tout ? Cherche une multiplication qui le dit.']
+    ] },
+    { nom: 'Longueurs et masses', dessin: 'longueurs', extrait: true, lignes: [
+      ['unites', 'Mètre, centimètre, kilomètre', 'Connaitre et utiliser les unités mètre, centimètre, kilomètre et les symboles associés (m, cm et km).', 'unitesM', 'jeu-mesures', 'Sur la route, cherche des panneaux avec des kilomètres. Que disent-ils ?'],
+      ['choisir', 'La bonne unité', 'Choisir l’unité la mieux adaptée pour exprimer une longueur.', 'choisirM', 'jeu-mesures', 'Choisis trois choses à la maison. Pour chacune, dis : en centimètres ou en mètres ?'],
+      ['cent', 'D’une unité à l’autre', 'Connaitre les relations entre les unités de longueur usuelles.', 'relationsM', 'jeu-mesures', 'Mesure une table en centimètres. Puis dis sa longueur avec des mètres et des centimètres.'],
+      ['regle', 'Bien poser la règle', 'Savoir mesurer la longueur d’un segment en utilisant une règle graduée.', 'regleM', 'jeu-mesures', 'Mesure un crayon en partant du zéro, puis en partant du 3. Que faut-il faire ?'],
+      ['segments', 'Plus long, plus court', 'Comparer des longueurs.', 'longueursM', 'jeu-mesures', 'Faites un concours de saut. Mesurez chaque saut, puis rangez-les du plus court au plus long.'],
+      ['reperes', 'Des longueurs à retenir', 'Connaitre quelques longueurs de référence.', 'reperesM', 'jeu-mesures', 'Trouve chez toi quelque chose qui mesure 1 cm, puis 10 cm, puis 1 m.'],
+      ['estimer', 'À peu près combien ?', 'Estimer la longueur d’un objet du quotidien.', 'estimerM', 'jeu-mesures', 'Devine la longueur de ton lit. Écris-la, puis mesure. Étais-tu loin ?'],
+      ['balance', 'Le plus lourd, le plus léger', 'Savoir identifier l’objet le plus léger (ou le plus lourd) parmi deux ou trois objets de volumes proches en les soupesant ou en utilisant une balance pour les peser.', 'balanceM', 'jeu-mesures', 'Prends trois fruits de la même taille. Soupèse-les, range-les, puis vérifie sur une balance.'],
+      ['unitesmasse', 'Gramme et kilogramme', 'Connaitre et utiliser les unités gramme et kilogramme et les symboles associés (g, kg).', 'unitesMasseM', 'jeu-mesures', 'Avec un grand, pèse la farine d’un gâteau. Lis les grammes sur la balance.'],
+      ['kilo', 'Mille grammes', 'Savoir que 1 kg est égal à 1 000 g.', 'kiloM', 'jeu-mesures', 'Dans le placard, trouve des paquets qui font 1 kg ensemble. Lis les étiquettes.'],
+      ['masses', 'Comparer des masses', 'Comparer des masses.', 'massesM', 'jeu-mesures', 'Au marché, pèse deux fruits différents. De combien de grammes l’un dépasse-t-il l’autre ?'],
+      ['repmasse', 'Des masses à retenir', 'Disposer de quelques masses de référence.', 'repMasseM', 'jeu-mesures', 'Pèse un œuf, une pomme et une brique de lait. Retiens ces trois nombres.'],
+      ['estmasse', 'Grammes ou kilos ?', 'Estimer la masse d’objets du quotidien en gramme ou en kilogramme.', 'estMasseM', 'jeu-mesures', 'Soupèse ton cartable et devine sa masse. Puis pèse-le. Étais-tu loin ?']
     ] }
   ]
 });

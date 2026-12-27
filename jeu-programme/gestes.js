@@ -3,6 +3,10 @@
  *   cases     lignes de cases { t texte, b chiffre attendu, r retenue facultative } : opération posée, tableau à remplir ; un : un seul chiffre par case
  *   rangees   bon [rangées, points par rangée] : fabriquer le rectangle d'une multiplication
  *   sauts     depart, boutons [10, -1…], bon (l'arrivée), max (nombre de sauts) : calculer en sautant sur la file des nombres
+ *   mesure    la vue porte un trait (début x0, un centimètre = pas) et une règle à glisser ; decale (place de départ), bon (la longueur)
+ *   report    objet, bon : reporter un bâton d'un mètre le long d'un objet
+ *   tri       boites [noms], items [{ t, b numéro de la boite }] : ranger des étiquettes une par une
+ *   jetons    genre « sous » (centimes) ou « poids » (grammes, avec la balance), pieces, bon, max : faire une somme, ou peser
  *   partage   n jetons, taille (de quoi un tour enlève), bon (nombre de tours), groupes (l'enfant fait des paquets) ou nb assiettes à servir */
 (function (monde) {
   'use strict';
@@ -64,5 +68,39 @@
     }, jetons = function (n) { return '<span class="jetons">' + new Array(n + 1).join('<i></i>') + '</span>'; };
     m(); g.verifier(function () { var bien = x === q.bon, r = q.n - x * q.taille; g.juger(bien, function () { x = q.bon; m(); }); if (!bien) g.conseil(r > 0 ? 'Il en reste ' + r + ' : on peut encore continuer.' : 'Il n’y en a pas assez.'); });
     g.toucher(z, function (k) { x = borne(x + (k[1] === '+' ? 1 : -1), 0, Math.floor(q.n / q.taille)); g.tic(); m(); });
+  };
+
+  G.mesure = function (z, vue, q, g) {
+    var x = q.decale, svg = vue.querySelector('svg'), R = svg.querySelector('.reglet'), tenu = null, m = function () { R.setAttribute('transform', 'translate(' + (q.x0 + x * q.pas) + ' ' + q.y + ')'); };
+    z.innerHTML = '<div class="outils"><button type="button" data-k="-" aria-label="Glisser la règle vers la gauche">←</button><b>Glisse la règle</b><button type="button" data-k="+" aria-label="Glisser la règle vers la droite">→</button></div><div class="pave"></div>'; m();
+    g.toucher(z.firstChild, function (k) { x = borne(x + (k === '+' ? 1 : -1), -2, 2); g.tic(); m(); });
+    svg.addEventListener('pointerdown', function (ev) { if (g.actif()) { tenu = [ev.clientX, x]; try { svg.setPointerCapture(ev.pointerId); } catch (e) { /* tant pis */ } } });
+    svg.addEventListener('pointermove', function (ev) { if (!tenu || !g.actif()) return; var y = borne(Math.round(tenu[1] + (ev.clientX - tenu[0]) * svg.viewBox.baseVal.width / svg.getBoundingClientRect().width / q.pas), -2, 2); if (y !== x) { x = y; m(); } });
+    ['pointerup', 'pointercancel'].forEach(function (e) { svg.addEventListener(e, function () { tenu = null; }); });
+    var c = g.clavier(z.lastChild, function (n) { g.juger(n === q.bon, function () { x = 0; m(); c.mettre(q.bon); }, function () { c.vider(); }); if (n !== q.bon) g.conseil(x ? 'Le zéro de la règle doit être juste au début du trait. Glisse la règle.' : 'Le zéro est bien placé. Lis maintenant le nombre à l’autre bout du trait.'); });
+  };
+
+  G.report = function (z, vue, q, g) {
+    var n = 0, m = function () { z.innerHTML = '<div class="tout">' + g.X.echelle(q.objet, q.bon, n) + '</div>' + compteur('n', n + (n > 1 ? ' bâtons' : ' bâton'), 'Un bâton de moins', 'Un bâton de plus'); }; m();
+    g.verifier(function () { var bien = n === q.bon; g.juger(bien, function () { n = q.bon; m(); }); if (!bien) g.conseil(n < q.bon ? 'Les bâtons n’arrivent pas encore au bout.' : 'Les bâtons dépassent : il y en a trop.'); });
+    g.toucher(z, function (k) { n = borne(n + (k[1] === '+' ? 1 : -1), 0, 9); g.tic(); m(); });
+  };
+
+  G.tri = function (z, vue, q, g) {
+    var ou = q.items.map(function () { return -1; }), ordre = [], m = function () {
+      var i = ou.indexOf(-1); z.innerHTML = '<p class="etiquette">' + (i < 0 ? 'Tout est rangé.' : q.items[i].t) + '</p><div class="boites n' + q.boites.length + '">' + q.boites.map(function (b, j) { return '<button type="button" data-k="' + j + '"><b>' + b + '</b>' + q.items.map(function (o, a) { return ou[a] === j ? '<span>' + o.t + '</span>' : ''; }).join('') + '</button>'; }).join('') + '</div><button type="button" class="reprendre" data-k="x"' + (ordre.length ? '' : ' disabled') + '>Reprendre la dernière</button>';
+      var b = document.getElementById('ok'); if (b) b.disabled = i >= 0;
+    };
+    g.verifier(function () { var faux = q.items.filter(function (o, i) { return ou[i] !== o.b; }).length; g.juger(!faux, function () { ou = q.items.map(function (o) { return o.b; }); m(); }, function () { q.items.forEach(function (o, i) { if (ou[i] !== o.b) { ou[i] = -1; ordre = ordre.filter(function (x) { return x !== i; }); } }); m(); }); if (faux) g.conseil((faux > 1 ? faux + ' étiquettes ne sont pas à leur place' : 'Une étiquette n’est pas à sa place') + ' : range-' + (faux > 1 ? 'les' : 'la') + ' encore.' + (q.piste ? ' ' + q.piste : '')); }); m();
+    g.toucher(z, function (k) { var i = ou.indexOf(-1); if (k === 'x') { if (ordre.length) ou[ordre.pop()] = -1; } else if (i >= 0) { ou[i] = +k; ordre.push(i); } g.tic(); m(); });
+  };
+
+  G.jetons = function (z, vue, q, g) {
+    var t = [], poids = q.genre === 'poids', nom = poids ? g.X.masse : g.X.prix, im = poids ? g.X.poids : g.X.sou, s = function () { return t.reduce(function (a, b) { return a + b; }, 0); }, m = function () {
+      z.innerHTML = (poids ? '<div class="tout">' + g.X.balance(q.objet, t, s() - q.bon, q.bon) + '</div>' : '') + '<div class="comptoir">' + (t.length ? t.map(function (v, i) { return '<button type="button" class="sous" data-k="-' + i + '" aria-label="Reprendre ' + nom(v) + '">' + im(v) + '</button>'; }).join('') : '<p>' + (poids ? 'Pose des masses.' : 'Touche les pièces et les billets.') + '</p>') + '</div><div class="caisse">' + q.pieces.map(function (v) { return '<button type="button" class="sous" data-k="+' + v + '" aria-label="Ajouter ' + nom(v) + '">' + im(v) + '</button>'; }).join('') + '</div>';
+      var b = document.getElementById('ok'); if (b) b.disabled = !t.length;
+    };
+    g.verifier(function () { var a = s(), bien = a === q.bon && (!q.max || t.length <= q.max); g.juger(bien, function () { t = g.X.moins(q.bon, q.pieces); m(); }); if (!bien) g.conseil(a === q.bon ? 'Le compte est bon, mais on peut utiliser moins de pièces et de billets.' : poids ? (a < q.bon ? 'Le plateau des masses est trop léger : ajoutes-en.' : 'Le plateau des masses est trop lourd : enlèves-en.') : 'Tu as mis ' + nom(a) + '. Il faut ' + nom(q.bon) + '.'); }); m();
+    g.toucher(z, function (k) { if (k[0] === '+') { if (t.length < 12) t.push(+k.slice(1)); } else t.splice(+k.slice(1), 1); g.tic(); m(); });
   };
 })(typeof window === 'undefined' ? global : window);

@@ -121,3 +121,18 @@ button.bon { background: #dff5e7 !important; border-color: var(--vert) !importan
 @media (min-height: 521px), (max-aspect-ratio: 5/4) { .t-cases .touches { width: 270px; } }
 .cases td:first-child { white-space: nowrap; } .tableau td { padding: 0 4px; } .tableau tr:first-child td { font-size: 15px; height: 26px; color: var(--doux); }
 @media (max-width: 520px) { .ordres .saut, .t-sauts .ordres [data-k="x"] { width: 58px; } .t-sauts .ordres { gap: 6px; } }
+/* mesurer, peser, ranger */
+.reglet { cursor: grab; } .t-mesure .vue svg { touch-action: pan-y; } .t-mesure .outils { margin: 0 0 10px; } .t-mesure .outils b { width: 150px; } .t-mesure .ecran { height: 52px; line-height: 52px; font-size: 34px; }
+.t-report .tout svg { height: 42vh; max-height: 330px; width: auto; }
+.etiquette { width: max-content; max-width: 100%; margin: 0 auto 14px; padding: 10px 22px; border-radius: 16px; background: #fff6df; box-shadow: 0 4px 0 var(--or2), var(--ombre); font-size: 24px; line-height: 1.15; text-align: center; } .boites { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 620px; margin: 0 auto; } .boites.n3 { grid-template-columns: repeat(3, 1fr); }
+.boites button { display: flex; flex-direction: column; align-items: stretch; gap: 5px; min-height: 170px; min-width: 0; padding: 8px 6px; border-radius: 18px; background: #fff; border: 3px dashed #9fb0c8; } .boites b { font-size: 17px; color: var(--bleu); } .boites span { padding: 3px 4px; border-radius: 9px; background: #e8f1fa; font-size: 14px; font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; } .reprendre { display: block; min-height: 44px; margin: 8px auto 0; padding: 4px 16px; border-radius: 12px; background: #fff; box-shadow: 0 3px 0 var(--bord); font-size: 16px; } .reprendre:disabled { opacity: .45; } .finie .reprendre, .finie .etiquette { display: none; }
+.t-jetons .tout svg { max-height: 22vh; width: min(100%, 330px); } .t-jetons .comptoir { min-height: 74px; margin-bottom: 10px; padding: 6px; } .t-jetons .caisse { gap: 8px; } .caisse .sous { min-width: 58px; } .pesees { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; width: 100%; } .pesees svg { width: min(100%, 270px); max-height: 20vh !important; }
+@media (min-aspect-ratio: 5/4) { .t-mesure { flex-direction: row !important; } .t-mesure .vue { flex: 1.3; } .t-mesure .reponse { flex: 1; } }
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) {
+  .t-mesure .outils { flex-direction: row; margin: 0 0 4px; } .t-mesure .outils button { height: 44px; } .t-mesure .outils b { width: 110px; } .t-mesure .ecran { height: 40px; line-height: 40px; font-size: 28px; }
+  .t-report .reponse { display: flex; align-items: center; justify-content: center; gap: 16px; } .t-report .tout svg { height: 58vh; } .boites button { min-height: 128px; } .t-tri .reponse { display: grid; grid-template-columns: 180px 1fr; gap: 6px 14px; align-items: center; } .t-tri .boites { grid-column: 2; grid-row: 1 / 3; width: 100%; } .etiquette { font-size: 19px; margin: 0; padding: 8px 12px; width: 100%; } .reprendre { margin: 0; font-size: 14px; }
+  .t-jetons .reponse { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; align-items: center; } .t-jetons .tout { grid-row: 1 / 3; } .t-jetons .tout svg { max-height: 50vh; } .t-jetons .comptoir { margin: 0; width: 100%; } .pesees { flex-wrap: nowrap; } .pesees svg { width: 48%; max-height: 40vh !important; }
+}
+.haut > button { font-size: 20px; line-height: 1.05; } @media (max-width: 520px) { .haut > button { font-size: 18px; } .boites.n3 b { font-size: 14px; } }
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) { .haut > * { height: 44px; } .vue:has(.pesees) { flex: 1.7; } }
+.finie .pesees svg { max-height: 14vh !important; }

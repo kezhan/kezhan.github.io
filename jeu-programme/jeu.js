@@ -142,7 +142,7 @@
     $('.touches', z).addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; if (b.id === 'ok') valide(); else frappe(b.dataset.t); }); clavier.touche = function (ev) { if (/^\d$/.test(ev.key)) frappe(ev.key); else if (ev.key === 'Backspace') frappe('e'); else if (ev.key === 'Enter' && document.activeElement && !document.activeElement.closest('button')) valide(); };
     return { vider: function () { v = ''; maj(); }, mettre: function (n) { v = String(n); maj(); } };
   }
-  document.addEventListener('keydown', function (ev) { if (document.body.dataset.ecran === 'jeu' && q && q.type === 'nombre' && clavier.touche && !ev.metaKey && !ev.ctrlKey) clavier.touche(ev); });
+  document.addEventListener('keydown', function (ev) { if (document.body.dataset.ecran === 'jeu' && q && (q.type === 'nombre' || q.type === 'mesure') && clavier.touche && !ev.metaKey && !ev.ctrlKey) clavier.touche(ev); });
   var T = {
     choix: function (z) { z.innerHTML = '<div class="choix n' + q.options.length + (q.options.some(function (o) { return !o.v && o.t.length > 14; }) ? ' longs' : '') + '">' + q.options.map(function (o, i) { return carte(o, i); }).join('') + '</div>'; toucher(z, function (i, b) { if (b.disabled) return; if (+i === q.bon) b.classList.add('bon'); else { b.classList.add('faux'); b.disabled = true; } juger(+i === q.bon, function () { $('[data-k="' + q.bon + '"]', z).classList.add('bon'); }); }); },
     nombre: function (z) { var c = clavier(z, function (n) { juger(n === q.bon, function () { c.mettre(q.bon); }, function () { c.vider(); }); }); },
