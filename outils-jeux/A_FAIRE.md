@@ -73,7 +73,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## Nouveaux, à ranger
 - [GR7](tickets/GR7.md) La malle aux petites histoires : neuf vraies images à prendre
 - [A12](tickets/A12.md) Écrire à la main partout, et vérifier l’écriture dans toutes les langues
-- [D10](tickets/D10.md) Des films animés où l’enfant intervient : l’art d’abord
 - [P12](tickets/P12.md) Cahier : français du CE2
 - [A4](tickets/A4.md) Le labo des cristaux
 - [GR1](tickets/GR1.md) Safari et dinosaures en 3D : un vrai paysage
