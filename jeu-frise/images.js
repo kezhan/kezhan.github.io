@@ -13,7 +13,8 @@
     atlas: { titre: 'L’Atlas catalan, 1375', credit: 'attribué à Abraham Cresques, domaine public', alt: 'Un roi couronné assis, un objet rond et doré dans la main', l: 900, h: 642 },
     jikji: { titre: 'Le Jikji, Corée, 1377', credit: 'Zythème, CC0', alt: 'Un livre ancien ouvert, couvert de colonnes d’écriture', l: 900, h: 649 },
     gutenberg: { titre: 'Une Bible de Gutenberg, à New York', credit: 'NYC Wanderer (Kevin Eng), CC BY-SA 2.0', alt: 'Un très gros livre ouvert, imprimé sur deux colonnes', l: 900, h: 563 },
-    america: { titre: 'Un morceau de la carte de 1507', credit: 'Martin Waldseemüller, domaine public', alt: 'Une terre longue et étroite sur une carte ancienne, avec un mot écrit dessus', l: 638, h: 700 }
+    america: { titre: 'Un morceau de la carte de 1507', credit: 'Martin Waldseemüller, domaine public', alt: 'Une terre longue et étroite sur une carte ancienne, avec un mot écrit dessus', l: 638, h: 700 },
+    droits1789: { titre: 'La Déclaration, peinte en 1789', credit: 'Jean-Jacques-François Le Barbier, domaine public', alt: 'Un tableau : deux tables de texte, comme des tables de loi, avec deux personnages au-dessus', l: 510, h: 700 }
   };
   if (typeof module !== 'undefined') module.exports = I; else window.Images = I;
 })();
