@@ -201,8 +201,8 @@ var L = [];
       { t: 'Papa va, vient, retourne ses poches. Ses grandes chaussures passent tout près.', p: 'Attention ! Il ne regarde pas où il marche.', i: 'chaussure', s: an },
       { regarde: 'Vu d’en bas, où veux-tu regarder ?', s: { v: [330, 600], g: [['papa', 470, 'inquiet', { t: -1, pose: 'gratte' }], ['anouk', 690, 'calme', { t: -1, assis: 1 }]], o: [['escargot', 800, 456, 62], ['cles', 872, 462, 44]] }, c: [
         { x: 470, y: 180, n: 'Le visage de Papa', t: 'Ses sourcils font le toit d’une maison. C’est curieux, pour quelqu’un de fâché.' },
-        { x: 800, y: 428, n: 'L’escargot', t: 'Il a avancé d’une main. Bravo, lui !' },
-        { x: 872, y: 440, n: 'Dans l’herbe', t: 'Quelque chose brille, juste à côté de l’escargot. On dirait… des clés !' }] },
+        { x: 786, y: 420, n: 'L’escargot', t: 'Il a avancé d’une main. Bravo, lui !' },
+        { x: 886, y: 442, n: 'Dans l’herbe', t: 'Quelque chose brille, juste à côté de l’escargot. On dirait… des clés !' }] },
       { essaie: 'Que fais-tu ?', s: { v: [330, 600], g: [['papa', 470, 'colere1', { t: 1 }], ['anouk', 690, 'inquiet', { t: -1, assis: 1 }]], o: [['escargot', 800, 456, 62], ['cles', 872, 462, 44]] }, c: [
         { t: 'Ne rien dire et rester là', i: 'silence', dit: 'De là-haut, Papa ne voit que toi, qui ne bouges pas. Il soupire comme un train.', s: { v: [330, 600], g: [['papa', 470, 'colere', { t: 1 }], ['anouk', 690, 'gene', { t: 1, assis: 1, pose: 'bas' }]], o: [['escargot', 800, 456, 62], ['cles', 872, 462, 44]] } },
         { t: 'Demander : « Tu es fâché ? »', i: 'question', dit: '« Non… je suis inquiet. J’ai peur d’être en retard. » Vus d’en bas, ça se ressemble beaucoup.', s: { v: [330, 600], g: [['papa', 470, 'inquiet', { t: 1 }], ['anouk', 690, 'surprise', { t: -1 }]], o: [['escargot', 800, 456, 62], ['cles', 872, 462, 44]] } },

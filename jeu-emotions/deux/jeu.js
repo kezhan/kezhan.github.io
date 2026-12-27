@@ -92,6 +92,20 @@ function cadrer(v) {
 }
 function montrer(h, s, o) { $('#scene').innerHTML = dessine(h, s, o); $('#loupes').innerHTML = ''; cadrer(vue(s)); }
 
+/* Deux loupes trop proches s'écartent : le doigt n'en touche qu'une. p : places, en part de la largeur. */
+function ecarter(p) {
+  var l = $('#cadre').clientWidth || 330, m = 56, b = 26, n, i, j, k, x, y, d;
+  p = p.map(function (a) { return [a[0] * l, a[1] * l]; });
+  for (n = 0; n < 40; n++) {
+    for (i = 0; i < p.length; i++) for (j = i + 1; j < p.length; j++) {
+      x = p[j][0] - p[i][0]; y = p[j][1] - p[i][1]; d = Math.sqrt(x * x + y * y) || 1;
+      if (d < m) { k = (m - d) / d / 2 + 0.01; p[i][0] -= x * k; p[i][1] -= y * k; p[j][0] += x * k; p[j][1] += y * k; }
+    }
+    p.forEach(function (a) { a[0] = Math.max(b, Math.min(l - b, a[0])); a[1] = Math.max(b, Math.min(l * 0.75 - b, a[1])); });
+  }
+  $$('.loupe').forEach(function (e, q) { e.style.left = p[q][0] / l * 100 + '%'; e.style.top = p[q][1] / (l * 0.75) * 100 + '%'; });
+}
+
 /* ---------- le panneau : un texte, une pensée, des boutons ---------- */
 var FL = '<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg>', RE = '<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5l-7 7 7 7"/></svg>', AU = '<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h9a5 5 0 0 1 0 10H8M9 4L5 8l4 4"/></svg>';
 function dessin(i) { return '<span class="dessin">' + O[i] + '</span>'; }
@@ -104,11 +118,11 @@ function panneau(o) {
   if (o.p) h += '<p class="pense">' + EN.portrait(o.qui, 'calme') + '<span>' + esc(o.p) + '</span></p>';
   h += '</div>';
   if (o.choix) h += '<div class="choix c' + o.choix.length + (o.classe ? ' ' + o.classe : '') + '">' + o.choix.map(function (c, i) { return '<button type="button" class="opt' + (o.vus && o.vus.indexOf(i) >= 0 ? ' vu' : '') + '" data-i="' + i + '">' + (c.tete ? EN.portrait(c.tete, 'joie1') : dessin(c.i)) + '<b>' + esc(c.t) + '</b></button>'; }).join('') + '</div>';
-  h += '<div class="pied">' + (o.avant ? '<button type="button" class="revenir" aria-label="Revenir en arrière">' + RE + '</button>' : '') + (o.autre ? '<button type="button" class="gros leger autre">' + (o.autreDessin || AU) + '<span>' + (o.motAutre || 'Essayer autrement') + '</span></button>' : '') +
+  h += '<div class="pied">' + (o.avant && !o.autre ? '<button type="button" class="revenir" aria-label="Revenir en arrière">' + RE + '</button>' : '') + (o.autre ? '<button type="button" class="gros leger autre">' + (o.autreDessin || AU) + '<span>' + (o.motAutre || 'Essayer autrement') + '</span></button>' : '') +
     (o.suite ? '<button type="button" class="gros suite">' + (o.motAvant || '') + '<span>' + esc(o.mot || 'Continuer') + '</span>' + FL + '</button>' : '') + '</div>';
   var P = $('#panneau'); P.innerHTML = h; P.scrollTop = 0;
   $$('.opt', P).forEach(function (b) { garde(b, function () { o.prendre(+b.dataset.i, b); }); });
-  if (o.avant) garde($('.revenir', P), function () { sons.clic(); o.avant(); });
+  if (o.avant && !o.autre) garde($('.revenir', P), function () { sons.clic(); o.avant(); });
   if (o.autre) garde($('.autre', P), function () { sons.clic(); o.autre(); });
   if (o.suite) garde($('.suite', P), function () { sons.clic(); o.suite(); });
   // ce qui se dit : le texte, la pensée, puis chaque choix (le bouton se montre pendant qu'on le lit)
@@ -141,6 +155,7 @@ function commencer(i) {
   function regarder(x, q, avant, suite, vus) {     // on touche une loupe : l'image s'approche
     vus = vus || []; montrer(h, x.s, { moi: q }); var v = vue(x.s);
     $('#loupes').innerHTML = x.c.map(function (c, i) { return '<button type="button" class="loupe' + (vus.indexOf(i) >= 0 ? ' vu' : '') + '" data-i="' + i + '" aria-label="Regarder : ' + typo(c.n) + '" style="left:' + (c.x - v[0]) / v[2] * 100 + '%;top:' + (c.y - v[1]) / (v[2] * .75) * 100 + '%">' + O.loupe + '</button>'; }).join('');
+    ecarter(x.c.map(function (c) { return [(c.x - v[0]) / v[2], (c.y - v[1]) / v[2]]; }));
     panneau({ t: x.regarde, avant: avant, suite: vus.length ? suite : null, guide: vus.length ? '' : 'Touche une loupe.' });
     $$('.loupe').forEach(function (b, i) {
       garde(b, function () {

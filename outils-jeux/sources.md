@@ -1045,3 +1045,15 @@ Les liens de l’un à l’autre ont leur source dans le fichier. Ici, les vies.
 - Les nombres des simulations (forces, vitesses, freins) sont ajustés pour le jeu : ils suivent les bonnes lois, ils ne sont pas des mesures.
 - Les adresses qui s’arrêtent au nom du site : l’extrait venait d’une page de ce site dont l’adresse exacte n’a pas été gardée.
 - Dessins et sons faits par le jeu ; aucun enfant représenté n’existe.
+
+## Les deux côtés (`jeu-emotions/deux.html`), vérifié le 27 décembre 2026
+
+Huit histoires inventées ; aucun enfant représenté n’existe. Le jeu ne cite ni étude ni programme : ces lignes appuient ses choix.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Pour savoir ce que pense l’autre, lui demander aide mieux que de l’imaginer | confirmé | [Eyal, Steffel et Epley, 2018, « Perspective mistaking »](https://static1.squarespace.com/static/55917f64e4b0cd3b4705b68c/t/5cbe54fb71c10bbdc16e0dbc/1555977471661/eyal.steffel.epley.2018.pdf) | extrait |
+| Le 3018, contre le harcèlement, est gratuit en France | confirmé ; 7 jours sur 7, de 9 h à 23 h | [Ministère de l’Éducation nationale](https://www.education.gouv.fr/non-au-harcelement/je-suis-victime-de-harcelement-468671) ; [Service-Public](https://www.service-public.gouv.fr/particuliers/actualites/A15501) | extrait |
+| L’empathie fait partie de l’enseignement moral et civique | confirmé par un livret d’accompagnement ; le texte du programme (Bulletin officiel, juin 2024) n’a pas pu être ouvert | [Éduscol, livret CE1](https://eduscol.education.gouv.fr/sites/default/files/document/2026livretaccompagnementemcce1-127535.pdf) | extrait |
+| En portugais, « brincar » veut dire jouer | confirmé | [Dicio](https://www.dicio.com.br/brincar/) | extrait |
+| « Queres brincar comigo? » : « Tu veux jouer avec moi ? », au Portugal | non confirmé | la phrase entière n’a été trouvée dans aucun extrait ; à faire relire par quelqu’un qui parle portugais | — |
