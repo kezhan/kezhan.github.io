@@ -92,7 +92,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [C2](tickets/C2.md) Abeilles : série difficile
 - [C3](tickets/C3.md) Sentier : série difficile
 - [D1](tickets/D1.md) Petits films d’explication
-- [D2](tickets/D2.md) L’école des langues sur l’île
 - [D4](tickets/D4.md) L'essai du premier contact, partie cartes
 - [E1](tickets/E1.md) La police dans le site
 - [E2](tickets/E2.md) Jouer sans connexion
@@ -102,6 +101,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [D9](tickets/D9.md) Trois jeux sans bâtiment sur l'île : karaté, danse, spectacle
 - [Q1](tickets/Q1.md) Les nouveautés depuis le 25 décembre : voix et petits téléphones
 - [R2](tickets/R2.md) Réunir la branche commune du 25 décembre avec master
 - [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout
