@@ -1057,3 +1057,37 @@ Huit histoires inventées ; aucun enfant représenté n’existe. Le jeu ne cite
 | L’empathie fait partie de l’enseignement moral et civique | confirmé par un livret d’accompagnement ; le texte du programme (Bulletin officiel, juin 2024) n’a pas pu être ouvert | [Éduscol, livret CE1](https://eduscol.education.gouv.fr/sites/default/files/document/2026livretaccompagnementemcce1-127535.pdf) | extrait |
 | En portugais, « brincar » veut dire jouer | confirmé | [Dicio](https://www.dicio.com.br/brincar/) | extrait |
 | « Queres brincar comigo? » : « Tu veux jouer avec moi ? », au Portugal | non confirmé | la phrase entière n’a été trouvée dans aucun extrait ; à faire relire par quelqu’un qui parle portugais | — |
+
+## Le labo des sons (`jeu-son`) et la notion « Le son » (`jeu-notions/son.js`)
+Ticket K17, 27 décembre 2026. Les pages n’ont pas pu être ouvertes depuis l’environnement de travail : tout a été lu par extraits de recherche.
+
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| L’éléphant entend de 17 Hz à 10 500 Hz | confirmé, à 60 dB | [Heffner, audiogramme](https://www.utoledo.edu/) ; [Acoustics Today, 2016](https://acousticstoday.org/) | extrait |
+| La chauve-souris (grande brune) : 2,6 à 110 kHz ; le chien : 67 à 45 000 Hz ; nous : environ 20 à 20 000 Hz | confirmé ; la chauve-souris est mesurée à 70 dB, les autres à 60 | [Heffner, Université de Toledo](https://www.utoledo.edu/) ; [LSU](https://www.lsu.edu/deafness/HearingRange.html) | extrait |
+| Les éléphants s’appellent de très loin avec des sons graves | confirmé ; de 4 à 10 km selon les études, le jeu ne donne pas de distance | [Elephant Listening Project, Cornell](https://www.birds.cornell.edu/ccb/elephant-listening-project/sound) | extrait |
+| Avec l’âge, on perd d’abord les aigus | confirmé | [MedlinePlus](https://medlineplus.gov/genetics/condition/age-related-hearing-loss) ; [StatPearls](https://www.ncbi.nlm.nih.gov/books/NBK559220/) | extrait |
+| Le la : 435 en France en 1859, 440 à Londres en 1939, 415 pour le baroque, 392 parfois en France au 18e siècle, 443 à Berlin | confirmé | [Concert pitch, Wikipedia](https://en.wikipedia.org/wiki/Concert_pitch) | extrait |
+| La norme ISO 16 garde 440 Hz | confirmé | [ISO 16](https://www.iso.org/fr/standard/3601.html) | extrait |
+| Une règle deux fois plus courte vibre quatre fois plus vite | confirmé (lame serrée d’un côté) ; « 80 Hz pour 10 cm » est notre calcul, pour un acier d’un millimètre | [arXiv 0904.3999](https://arxiv.org/pdf/0904.3999) | extrait |
+| Longueur, tension et grosseur d’une corde : loi de Mersenne, 1636 | confirmé ; une source dit 1637 | [Mersenne’s laws, Wikipedia](https://en.wikipedia.org/wiki/Mersenne%27s_laws) ; [MacTutor](https://mathshistory.st-andrews.ac.uk/SH/mersenne_sh.pdf) | extrait |
+| De coups séparés à une note : vers 20 à 30 par seconde | confirmé, de 19 à 30 selon les études | [Université de Cambridge](https://www.pdn.cam.ac.uk/node/469) | extrait |
+| Hooke montre une roue dentée en 1681 ; Savart vers 1830 | confirmé | [Savart wheel, Wikipedia](https://en.wikipedia.org/wiki/Savart_wheel) | extrait |
+| Enfants : 75 dB, quarante heures par semaine, au casque | confirmé (OMS et UIT, H.870) | [OMS](https://www.who.int/publications/i/item/9789241515276) | extrait |
+| Clarinette : surtout les harmoniques impaires, dans le grave ; violon : toutes | confirmé ; le jeu dit « un peu comme » | [UNSW](https://www.phys.unsw.edu.au/jw/woodwind.html) ; [Penn State, Russell](https://www.acs.psu.edu/drussell/Demos/Bowed-String/) | extrait |
+| Le nombre de battements est la différence des fréquences | confirmé | [OpenStax 17.6](https://openstax.org/) | extrait |
+| L’octave et les Tsimane’ ; les rapports simples ne plaisent pas pareil à tous les peuples | confirmé | [Jacoby 2019, MIT](https://cbmm.mit.edu/) ; [McDermott 2016](https://pubmed.ncbi.nlm.nih.gov/27409816/) | extrait |
+| Le triton juste : 45/32 | confirmé ; d’autres rapports existent (7/5, 25/18) | [Duffin](https://www.mtosmt.org/issues/mto.06.12.3/duffin_table4.html) | extrait |
+| Le comma : 531 441 / 524 288, 23,46 centièmes de demi-ton | confirmé, et recalculé par `jeu-son/verifier.js` | [Pythagorean comma, Wikipedia](https://en.wikipedia.org/wiki/Pythagorean_comma) | extrait |
+| Douze pas égaux : Zhu Zaiyu en 1584, Simon Stevin à la même époque, chacun de son côté | confirmé ; Stevin entre 1585 et 1605 | [Twelfth root of two, Wikipedia](https://en.wikipedia.org/wiki/Twelfth_root_of_two) | extrait |
+| Bhupali : do ré mi sol la ; Bhairav : ré et la abaissés | confirmé | [Raga Junglism](https://ragajunglism.org/) | extrait |
+| Rast : mi et si entre deux touches du piano | confirmé ; la hauteur exacte change selon le lieu et le musicien | [Rast, Wikipedia](https://en.wikipedia.org/wiki/Rast) | extrait |
+| Les six voix sur le piano | confirmé ; les limites changent d’une source à l’autre, le jeu dit « des repères » | [Vocal range, Wikipedia](https://en.wikipedia.org/wiki/Vocal_range) | extrait |
+| À la mue, environ une octave pour les garçons, 3 à 4 demi-tons pour les filles ; les cordes vocales s’allongent | confirmé | [Springer](https://link.springer.com/chapter/10.1007/978-3-031-42391-8_5) | extrait |
+| Dans l’air, environ 340 mètres par seconde ; trois secondes par kilomètre | confirmé : 340 à 15 °C, 343 à 20 °C | [HyperPhysics](https://hyperphysics.gsu.edu/hbase/Sound/souspe.html) ; [Speed of sound, Wikipedia](https://en.wikipedia.org/wiki/Speed_of_sound) | extrait |
+
+- Tous les sons sont fabriqués par la page. `verifier.js` les refait, les mesure sans regarder la valeur annoncée et les compare à des fréquences écrites à la main (0,5 centième de demi-ton d’écart au pire). `outils/jouer.js` mesure en plus ce qui sort vraiment du haut-parleur, et son volume.
+- Rien n’est joué au-dessus de 4 000 Hz, et le volume baisse vers l’aigu : c’est notre prudence, pas une norme.
+- Le mouvement de la règle est ralenti quarante fois, celui de la corde soixante fois : l’œil ne suivrait pas.
+- Les adresses qui s’arrêtent au nom du site : l’adresse exacte n’a pas été gardée.
+- Dessins faits pour le jeu.

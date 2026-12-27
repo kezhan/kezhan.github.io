@@ -5,7 +5,7 @@
    2. Une pièce connue du décor devient son modèle (decor3d.js) ; un personnage ou une créature, le sien (humains3d.js,
       creatures3d.js) ; tout le reste (étoiles, flèches, cadenas, lettres) reste un dessin debout, face à nous.
    3. Toute l'équipe suit le héros, en file : le compagnon choisi d'abord, les autres derrière lui, sur ses pas.
-   4. Un doigt qui touche marche ou parle, comme en 2D (Monde.toucher reçoit le même point) ; un doigt qui reste posé, le héros le suit ; deux doigts tournent la vue ; des flèches en bas à gauche, au doigt seulement ;
+   4. Un doigt qui touche marche ou parle, comme en 2D (Monde.toucher reçoit le même point) ; un doigt qui reste posé, le héros le suit ; deux doigts, ou le bouton rond en bas à droite, tournent la vue, tout autour dehors ; des flèches en bas à gauche, au doigt seulement ;
       deux doigts ou la molette rapprochent.
    Mesures : 1 unité = une case ; x de la carte vers la droite, z de la carte vers le bas (vers nous). */
 import {THREE, calme3D, matiere, teinter} from "./commun3d.js";
@@ -116,15 +116,30 @@ class Dessin {      // a drawing standing up, facing us
     this.mesh.scale.set(w * (o.flipX ? -1 : 1), h, 1); this.mesh.position.set((.5 - o.originX) * w, (o.originY - .5) * h, 0);
     this.g.rotation.set(0, M.salle ? 0 : M.lacet, 0); this.mesh.rotation.z = -m.rotation;
     this.mat.opacity = Math.min(1, m3alpha(o)); this.mat.blending = o.blendMode === 1 ? THREE.AdditiveBlending : THREE.NormalBlending; this.mat.depthWrite = o.blendMode !== 1 && this.mat.opacity > .9;
-    this.mat.color.set(o.tintTopLeft === undefined ? 0xffffff : o.tintTopLeft); this.mesh.renderOrder = o.depth > 1000 ? 5 : 0; this.mat.depthTest = o.depth <= 1000;
+    this.mat.color.set(o.tintTopLeft === undefined ? 0xffffff : o.tintTopLeft); this.mesh.renderOrder = o.depth > 1000 ? 5 : 0; this.mat.depthTest = o.depth <= 1000 || o.type === "Text" && !M.salle && Math.cos(M.lacet) < .4;      // seen from behind, the word over a door stays behind its house
   }
   haut(oy){ const p = pied(this.o); return p === null ? oy / U + 1.4 : Math.max(p, oy / U); }
   fin(){ this.mat.dispose(); this.geo.dispose(); }
 }
+class Papillon {      // two wings that beat, instead of a drawing turned toward us
+  constructor(o){
+    this.o = o; this.g = new THREE.Group(); this.t = Math.random() * 9; this.cap = 0; const bleu = /bleu/.test(nomDe(o)), m = c => new THREE.MeshLambertMaterial({color: c, side: THREE.DoubleSide}), aile = m(bleu ? "#4f8ff0" : "#ff9a3c"), bord = m(bleu ? "#28408f" : "#a8461e");
+    const rond = (r, x, z, mat, y) => { const c = new THREE.Mesh(PAPILLON, mat); c.scale.set(r, 1, r * 1.25); c.position.set(x, y, z); return c; };
+    this.ailes = [1, -1].map(s => { const a = new THREE.Group(); a.add(rond(.17, s * .16, .07, bord, 0), rond(.12, s * .16, .07, aile, .006), rond(.12, s * .12, -.13, bord, 0), rond(.08, s * .12, -.13, aile, .006)); this.g.add(a); return a; });
+    const corps = new THREE.Mesh(CORPS_PAPILLON, m("#3a2a3f")); this.g.add(corps); this.g.scale.setScalar(.85); marquer(this.g, o);
+  }
+  maj(dt = .016){
+    const o = this.o, m = o.getWorldTransformMatrix(), k = pied(o), x = m.tx / U, base = k === null ? m.ty / U + 1.4 : Math.max(k, m.ty / U), y = Math.max(.35, base - m.ty / U), p = this.g.position, dx = x - p.x, dz = base - p.z;
+    if (Math.hypot(dx, dz) > .002) this.cap = angleVers(this.cap, Math.atan2(dx, dz), 5, dt); p.set(x, y, base); this.g.rotation.set(-.35, this.cap, 0, "YXZ"); this.t += dt * 15; const b = calme3D() ? .5 : .15 + (Math.sin(this.t) + 1) * .55; this.ailes[0].rotation.z = b; this.ailes[1].rotation.z = -b;
+  }
+  fin(){ this.g.traverse(x => { if (x.material) x.material.dispose(); }); }
+}
+const PAPILLON = new THREE.CircleGeometry(1, 16).rotateX(-Math.PI / 2), CORPS_PAPILLON = new THREE.CapsuleGeometry(.025, .22, 3, 6).rotateX(Math.PI / 2);
 const m3alpha = o => { let a = o.alpha; for (let p = o.parentContainer; p; p = p.parentContainer) a *= p.alpha; return a; };
 const GRANDES = /^(maison|porte|fenetre)_(dojo|albion|germania|duche|jardin|observatoire)/;      // bigger than drawn (js/jeu/carte.js)
 class Piece {      // a piece of the scenery, in volume
   constructor(o, nom){ this.o = o; this.g = DECOR.creerPiece(nom); this.nom = nom; marquer(this.g, o); const e = GRANDES.test(nom) ? ECHELLE_MAISONS : 1; this.region = e > 1 ? /_(\w+?)(_|$)/.exec(nom + "_")[1] : null; this.g.scale.set(o.flipX ? -e : e, e, e);
+    if (!this.region && new THREE.Box3().setFromObject(this.g).max.y > 2) this.region = this;      // tall and alone (the World Tree, a board, a clock): it hides the hero too
     if (this.region) this.g.traverse(x => { if (x.isMesh) { x.material = x.material.clone(); x.userData.plein = [x.material.transparent, x.material.opacity]; } });      // its own matter: it can turn see-through
     this.maj(true); }
   maj(neuf){ const o = this.o, k = pied(o); this.g.position.set(o.x / U, k !== null && o.y / U < k - .1 && o.y / U > k - 1.2 ? 0 : 0, o.y / U); if (neuf) ombrer(this.g); }
@@ -168,10 +183,11 @@ function double(o){
   if (o.hd && HUMAINS3D.includes(c)) return new Vivant(o, c, creerHumain);
   const n = nomDe(o);
   if ((o.type === "Image" || o.type === "Sprite") && DECOR.PIECES3D.includes(n)) return new Piece(o, n);
+  if (/^papillon(_bleu)?$/.test(n) && o.type === "Image") return new Papillon(o);
   return new Dessin(o);
 }
 // what has no double: the flat shadows and glows drawn for 2D, the outlines seen through a tree, the evening's veil
-const ignorer = o => o.texture && /^acc_/.test(o.texture.key) || o.type === "Graphics" || o.type === "Rectangle" || o.type === "TileSprite" || o.type === "TilemapLayer" || o.type === "Zone" || !o.visible && !M.doubles.has(o)
+const ignorer = o => o.texture && /^(acc_|vh_ombre_perso)/.test(o.texture.key) || o.type === "Graphics" || o.type === "Rectangle" || o.type === "TileSprite" || o.type === "TilemapLayer" || o.type === "Zone" || !o.visible && !M.doubles.has(o)
   || M.grand && (M.grand.choses3D.has(o.texture && o.texture.key) || o.texture && /^mi_porte/.test(o.texture.key)) || o === M.exclu || o.texture && (o.texture.key === "__DEFAULT" || o.texture.key === "__MISSING") && !o.hd || o.texture && !o.hd && /^hd_/.test(o.texture.key);
 function parcourir(liste, f){ for (const o of liste) { if (o.type === "Container") { if (o.visible) parcourir(o.list, f); } else f(o); } }
 
@@ -184,6 +200,7 @@ function planter(m){
     const p = l.length > 1 && DECOR.geometriePiece && DECOR.geometriePiece(n); if (!p) return;
     const im = new THREE.InstancedMesh(p.geometrie, p.matiere, l.length); im.castShadow = !/^(fleurs|trefles|paquer|tapis)/.test(n); im.receiveShadow = true; im.userData.objets = l;
     l.forEach((o, i) => { const e = o.scaleY / (Math.abs(o.scaleX) || 1), t = /^(foret|arbre|sapin|fleurs)/.test(n) ? ((o.x * 7 + o.y * 13) % 628) / 100 : 0; q.setFromAxisAngle(Y, t); im.setMatrixAt(i, mx.compose(V(o.x / U, 0, o.y / U), q, V(1, e || 1, 1))); m.plantes.add(o); });
+    if (/^(foret|arbre|sapin)/.test(n)) { p.geometrie.computeBoundingBox(); const g = p.geometrie.boundingBox; l.forEach((o, i) => { const base = new THREE.Matrix4(); im.getMatrixAt(i, base); m.arbres.push({im, i, base, x: o.x / U, z: o.y / U, h: g.max.y, r: Math.min(1.5, (g.max.x - g.min.x) / 2), e: 1, but: 1}); }); }
     im.computeBoundingSphere(); m.s.add(im); m.touchables.push(im);
   });
 }
@@ -193,7 +210,7 @@ async function monter(scene){
   const grand = scene.archipel ? await (await import("./archipel3d.js")).creerArchipel(scene) : scene.carte.grand ? await (await import("./batiment3d.js")).creerBatiment(scene) : null, im = grand ? null : await photographierSol(scene); if (!scene.sys.isActive() && !scene.sys.isSleeping()) return null;
   const s = new THREE.Scene(), soir = typeof vuAujourdhui === "function" && vuAujourdhui("soir") && momentDuJour() === "soir", dedans = !!scene.interieur;
   const ciel = grand ? grand.ciel || "#2E2348" : dedans ? "#6b2f45" : soir ? "#f3b59a" : "#a9dcf7"; s.background = new THREE.Color(ciel); if (!scene.carte.salle) s.fog = new THREE.Fog(ciel, 26, 62);
-  const m = {scene, s, grand, salle: grand ? null : scene.carte.salle || null, doubles: new Map(), plantes: new Set(), touchables: [], cam: new THREE.PerspectiveCamera(32, innerWidth / innerHeight, .5, 160), lacet: 0, tangage: .72, zoom: 1, vu: null, equipe: [], trace: []};
+  const m = {scene, s, grand, salle: grand ? null : scene.carte.salle || null, doubles: new Map(), plantes: new Set(), touchables: [], arbres: [], cam: new THREE.PerspectiveCamera(32, innerWidth / innerHeight, .5, 160), lacet: 0, tangage: .72, zoom: 1, vu: null, equipe: [], trace: []};
   m.lampe = new THREE.DirectionalLight(soir ? "#ffb47a" : "#fff1d6", soir ? 2 : 2.35); m.lampe.castShadow = true; m.lampe.shadow.mapSize.set(2048, 2048); m.lampe.shadow.radius = 4; m.lampe.shadow.bias = -.0008; m.lampe.shadow.normalBias = .03;
   Object.assign(m.lampe.shadow.camera, {left: -15, right: 15, top: 15, bottom: -13, near: 1, far: 60}); s.add(m.lampe, m.lampe.target, new THREE.HemisphereLight(soir ? "#ffd9c8" : "#e8f4ff", soir ? "#7a6a8c" : "#9dbb84", soir ? 1.35 : 1.75));
   if (grand) { if (grand.ciel) s.fog = new THREE.Fog(ciel, 30, 75); else s.children.forEach(l => { if (l.isHemisphereLight) { l.color.set("#FFF4E6"); l.groundColor.set("#D9A884"); } }); s.add(grand.objet); m.touchables.push(...grand.touchables); m.tangage = grand.ile ? .66 : .8; } else poserSol(im, m);
@@ -214,17 +231,24 @@ function suivre(dt, neuf){
   M.doubles.forEach((d, o) => { if (!vus.has(o)) { M.s.remove(d.g); if (d.g2) M.s.remove(d.g2); d.fin(); M.doubles.delete(o); } });
   equipe(dt, neuf); if (!dessous.t || ++dessous.t > 5) { dessous.t = 1; dessous(); } voiler(dt);
 }
-// a house between the camera and the hero turns see-through, with its door and its windows, and comes back after
+// a house, or a tall piece, between the camera and the hero turns see-through, with its door and its windows, and comes back after
 let cachee = null; const OEIL = new THREE.Raycaster();
 function dessous(){
-  const h = M.scene.heros; cachee = null; if (!h || M.salle || M.grand) return;
+  const h = M.scene.heros; cachee = null; if (!h || M.salle || M.grand) return; seBaisser(h);
   const but = V(h.x / U, 1, (h.y - 7) / U), d = but.clone().sub(M.cam.position), l = d.length(); OEIL.set(M.cam.position, d.normalize()); OEIL.far = l - .8;
-  for (const p of M.doubles.values()) if (p.region && /^maison_/.test(p.nom)) {
+  for (const p of M.doubles.values()) if (p.region && (p.region === p || /^maison_/.test(p.nom))) {
     if (!p.boite) p.boite = new THREE.Box3().setFromObject(p.g);
     if (OEIL.ray.intersectsBox(p.boite) && OEIL.intersectObject(p.g, true).length) { cachee = p.region; return; }
   }
 }
+// a tree of the wood between the camera and the hero bends down to a bush, and grows back after
+const MA = new THREE.Matrix4();
+function seBaisser(h){
+  const c = M.cam.position, hx = h.x / U, hz = (h.y - 7) / U, dx = hx - c.x, dz = hz - c.z, n = dx * dx + dz * dz || 1;
+  for (const a of M.arbres) { const k = ((a.x - c.x) * dx + (a.z - c.z) * dz) / n, loin = Math.hypot(a.x - c.x - k * dx, a.z - c.z - k * dz), y = c.y + (.9 - c.y) * Math.min(1, k + a.r / Math.sqrt(n)); a.but = k > 0 && k < 1 && loin < a.r + .35 && y < a.h ? .2 : 1; }
+}
 function voiler(dt){
+  for (const a of M.arbres) if (a.e !== a.but) { a.e = Math.abs(a.e - a.but) < .02 ? a.but : a.e + (a.but - a.e) * Math.min(1, (dt || .016) * 8); a.im.setMatrixAt(a.i, MA.makeScale(a.e, a.e, a.e).premultiply(a.base)); a.im.instanceMatrix.needsUpdate = true; }
   M.doubles.forEach(p => { if (!p.region) return;
     const but = p.region === cachee ? .2 : 1, a = p.voile === undefined ? 1 : p.voile; if (a === but) return;
     p.voile = Math.abs(a - but) < .02 ? but : a + (but - a) * Math.min(1, (dt || .016) * 8);
@@ -256,6 +280,8 @@ function attendre(n){
 }
 
 /* ---------- the camera ---------- */
+// dehors, au village et sur l'île, on fait le tour complet ; dans une maison, les murs ne laissent voir que par devant
+const autour = () => !!M && !M.salle && !M.grand;
 // 0 to 1: how near he is to the front of a house; the camera steps back then, to show it whole, up to its roof
 function devantMaison(x, z){
   let v = 0; for (const p of M.scene.carte.portes) { const dz = z - p.y - .5, dx = Math.abs(x - p.x - .5); if (dz > -1.2 && dz < 6) v = Math.max(v, Math.min(1, (6 - Math.max(dz, 2)) / 3) * Math.max(0, Math.min(1, (7 - dx) / 3))); }
@@ -263,15 +289,17 @@ function devantMaison(x, z){
 }
 function cadrer(dt, neuf){
   const c = M.cam, S = M.salle, h = M.scene.heros, r = innerWidth / innerHeight; let x, z, d, dehors = 0;
-  const G = M.grand, q = G && ecranCourant === "passage" && PASSAGE.q;      // a question: the passage is looked at, above the panel
+  if (M.vise != null) { M.lacet = lisser(M.lacet, M.vise, 7, dt || .016); if (Math.abs(M.lacet - M.vise) < .004) { M.lacet = M.vise; M.vise = null; } }
+  const face = Math.max(0, Math.cos(M.lacet)), G = M.grand, q = G && ecranCourant === "passage" && PASSAGE.q;      // a question: the passage is looked at, above the panel
   if (S) { x = S.x + S.w / 2; z = S.y + S.h * .56; const t = Math.tan(c.fov * Math.PI / 360); d = Math.max((S.w + .6) / 2 / t / r, S.h * .86 / 2 / t) + S.h * .22; }
   else { x = h.x / U; z = (h.y - 7) / U; d = Math.max(15, Math.min(23, 15 * Math.max(1, .95 / r))) * M.zoom;
-    if (M.scene.portes && !M.scene.ile && !G) { const p = devantMaison(x, z); M.recul = M.recul === undefined || neuf ? p : lisser(M.recul, p, 2.2, dt); d *= 1.14 + .42 * M.recul; z -= 2.6 * M.recul; } }
+    if (M.scene.portes && !M.scene.ile && !G) { const p = devantMaison(x, z) * face; M.recul = M.recul === undefined || neuf ? p : lisser(M.recul, p, 2.2, dt); d *= 1.14 + .42 * M.recul; z -= 2.6 * M.recul; } }
   if (G) { if (q) { x = q.x + q.w / 2; z = q.y + q.h / 2 + (r > 1 ? 3.6 : 4.4); } else if (G.cadre) { const c = G.cadre; x = Math.min(c.x[1], Math.max(c.x[0], x)); z = Math.min(c.z[1], Math.max(c.z[0], z)) - 2.2; d *= 1.95; } else { const w = Math.max(0, Math.min(1, (z - 30) / 3)) * 5; const l = Math.max(0, Math.min(1, (z - 23) / 2)) * (r > 1 ? 5 : 8); x = Math.min(26 + l, Math.max(18 - l, x));      /* in front of the house one walks further to the sides */ z = Math.min(HAUT - (w ? 2.6 : 4.6), Math.max(3.4, z)); dehors = w / 5; M.dehors = M.dehors === undefined || neuf ? dehors : lisser(M.dehors, dehors, 2.2, dt); d *= 1 + .55 * M.dehors; z -= M.dehors * (4.2 - Math.max(0, Math.min(3, z - HAUT + 7)) * (r > 1 ? 1 : .35)); } }
   if (G && M.s.fog) { M.s.fog.near = Math.max(30, d + 12); M.s.fog.far = Math.max(75, d + 60); }
   if (!G && !S && M.s.fog) { M.s.fog.near = Math.max(26, d + 9); M.s.fog.far = Math.max(62, d + 46); }      // the mist begins behind what he looks at
   const dlg = typeof dialogueOuvert === "function" && dialogueOuvert(), bas = S ? 0 : dlg ? 1.6 : .2;
-  if (!M.vu || neuf) M.vu = V(x, 0, z + bas); else { M.vu.x = lisser(M.vu.x, x, 6, dt); M.vu.z = lisser(M.vu.z, z + bas, 6, dt); }
+  if (autour()) { x += Math.sin(M.lacet) * bas; z += Math.cos(M.lacet) * bas; } else z += bas;      /* a little lower on the screen, from any side */
+  if (!M.vu || neuf) M.vu = V(x, 0, z); else { M.vu.x = lisser(M.vu.x, x, 6, dt); M.vu.z = lisser(M.vu.z, z, 6, dt); }
   const sol = G ? haut(h.x / U, (h.y - 7) / U) : 0; M.sol = M.sol === undefined || neuf ? sol : lisser(M.sol, sol, 5, dt);
   const l = S ? M.lacet * .35 : M.lacet, t = S ? .62 : M.tangage - (G && !q ? .2 * (M.dehors || 0) : 0), y = (S ? 1.1 : .7) + M.sol;
   c.position.set(M.vu.x + Math.sin(l) * Math.cos(t) * d, y + Math.sin(t) * d, M.vu.z + Math.cos(l) * Math.cos(t) * d); c.lookAt(M.vu.x, y, M.vu.z);
@@ -307,7 +335,7 @@ const TAPE = 34, TENIR = 380; let suivi = null;
 function gestes(t){
   const doigts = new Map(); let vue = false, ecart = 0;
   const loin = () => { const [a, b] = [...doigts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); }, bouge = d => Math.hypot(d.x - d.x0, d.y - d.y0);
-  const tourner = (dx, dy) => { M.lacet = Math.min(.9, Math.max(-.9, M.lacet - dx * .005)); M.tangage = Math.min(1.05, Math.max(.42, M.tangage + dy * .003)); };
+  const tourner = (dx, dy) => { M.vise = null; M.lacet -= dx * .005; if (!autour()) M.lacet = Math.min(.9, Math.max(-.9, M.lacet)); M.tangage = Math.min(1.05, Math.max(.42, M.tangage + dy * .003)); };
   t.addEventListener("pointerdown", e => {
     if (e.isPrimary) doigts.clear();      // un premier doigt : aucun autre n'est posé, même si l'on n'a pas vu partir le dernier
     try { t.setPointerCapture(e.pointerId); } catch (_) { /* déjà levé */ }
@@ -362,6 +390,22 @@ function faireBouton(){
   pave.addEventListener("contextmenu", e => e.preventDefault());
   document.getElementById("jeu").append(pave); return pave;
 }
+// tourner autour du héros sans deux doigts : un toucher, un huitième de tour ; le doigt posé, la vue continue
+let tourneur = null;
+function faireTourneur(){
+  const b = tourneur = document.createElement("button"); b.id = "tour3d"; b.type = "button"; b.hidden = true; b.setAttribute("aria-label", "Tourner autour de toi");
+  b.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 17A17 13 0 1 0 41 27"/><path class="p" d="M43 8v13H30z"/><circle cx="24" cy="25" r="4.500"/></svg>';
+  const cran = () => { if (M) M.vise = Math.round((M.vise == null ? M.lacet : M.vise) / (Math.PI / 4) + 1) * Math.PI / 4; };
+  b.addEventListener("pointerdown", e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) { /* déjà levé */ } b.depuis = performance.now(); });
+  for (const n of ["pointerup", "pointercancel"]) b.addEventListener(n, () => { if (b.depuis && !b.tient) { if (n === "pointerup") cran(); } b.depuis = 0; b.tient = false; });
+  b.addEventListener("click", e => { if (!e.detail) cran(); }); b.addEventListener("contextmenu", e => e.preventDefault());
+  document.getElementById("jeu").append(b); return b;
+}
+function tournerVue(actif, dt){
+  const b = tourneur || faireTourneur(), cache = !actif || !autour() || typeof dialogueOuvert === "function" && dialogueOuvert(); if (b.hidden !== cache) { b.hidden = cache; b.depuis = 0; b.tient = false; }
+  if (!cache && b.depuis && performance.now() - b.depuis > 350) { b.tient = true; M.vise = null; M.lacet += dt * 1.5; }
+  window.VUE_LACET = cache && !(M && M.grand) || !M ? 0 : M.lacet;      // the keyboard's arrows follow the view (js/jeu/monde.js)
+}
 function fleches(actif){
   const p = pave || faireBouton(), cache = !actif || !auDoigt || typeof dialogueOuvert === "function" && dialogueOuvert(); if (p.hidden !== cache) { p.hidden = cache; if (cache) { p.angle = null; window.PAVE_DIR = null; } }
   if (p.fin && (cache || p.angle == null || ++p.images > 4)) { p.fin(); p.fin = null; }      // a quick tap is still one step: it lasts a few images
@@ -378,7 +422,7 @@ function marquerBut(t){
 // la première fois, le jeu dit comment marcher
 function expliquer(){
   try { if (localStorage.getItem("academia.marche3d")) return; localStorage.setItem("academia.marche3d", "1"); } catch (e) { return; }
-  const t = auDoigt ? "Pose ton doigt : ton héros te suit ! Tu peux aussi toucher les flèches." : "Clique où tu veux aller : ton héros y court ! Les flèches du clavier marchent aussi."; if (typeof toast === "function") toast(t, 6000); if (typeof apresRedit === "function") apresRedit(() => dire(t));
+  const t = auDoigt ? "Pose ton doigt : ton héros te suit ! Tu peux aussi toucher les flèches, et tourner autour de toi avec le bouton rond." : "Clique où tu veux aller : ton héros y court ! Les flèches du clavier marchent aussi."; if (typeof toast === "function") toast(t, 6000); if (typeof apresRedit === "function") apresRedit(() => dire(t));
 }
 
 /* ---------- the loop: only while the village is on screen ---------- */
@@ -388,16 +432,21 @@ function tour(t){
   const fc = COMBAT && JEU.scene.getScene("combat"); if (voulue && fc && fc.sys.isActive() && fc.pret && fc.lui && fc.lui.active) try { COMBAT.combat(fc, dt); } catch (e) { console.warn(e); COMBAT = null; }
   const sc = JEU.scene.getScene("monde"), actif = voulue && sc && sc.sys.isActive() && sc.heros && (ecranCourant === "monde" || ecranCourant === "passage" && !!M && !!M.grand);
   R.domElement.style.visibility = actif && M && M.scene.naissance === M.ne ? "visible" : "hidden";
-  if (!actif) { fleches(false); suivi = null; return; }
+  if (!actif) { fleches(false); tournerVue(false); suivi = null; return; }
   if (!M || M.ne !== sc.naissance) {
     if (!enCours) { demonter(); const ne = sc.naissance; enCours = monter(sc).then(m => { if (m) { m.ne = ne; sc.cameras.main.setVisible(false); } }).catch(e => { console.error(e); document.dispatchEvent(new CustomEvent("vue3d-perdue")); }).finally(() => { enCours = null; }); }
     return;
   }
   if (document.hidden) return;
-  tenir(); fleches(ecranCourant === "monde"); marquerBut(t); tailler(); suivre(dt); cadrer(dt); if (!M.pret) { M.pret = true; if (!M.salle) setTimeout(() => { if (voulue && M && !M.salle && ecranCourant === "monde" && !document.querySelector(".bulle-village:not([hidden])") && !dialogueOuvert()) expliquer(); }, 1500); document.dispatchEvent(new CustomEvent("vue3d-prete")); } R.render(M.s, M.cam);
+  tenir(); fleches(ecranCourant === "monde"); tournerVue(ecranCourant === "monde", dt); marquerBut(t); tailler(); suivre(dt); cadrer(dt); if (!M.pret) { M.pret = true; if (!M.salle) setTimeout(() => { if (voulue && M && !M.salle && ecranCourant === "monde" && !document.querySelector(".bulle-village:not([hidden])") && !dialogueOuvert()) expliquer(); }, 1500); document.dispatchEvent(new CustomEvent("vue3d-prete")); } R.render(M.s, M.cam);
   // too slow for this tablet: fewer pixels, then no cast shadows
   if (++images > 20 && reel < 500) { lents = reel > 42 ? lents + 1 : Math.max(0, lents - 1); if (lents > 45) { lents = 0; images = 0; if (qualite > 0) window.POIL_MAX = [5, 8][--qualite]; else if (R.shadowMap.enabled) { R.shadowMap.enabled = false; M.s.traverse(x => { if (x.material) x.material.needsUpdate = true; }); } } }
 }
 export function allumer(){ voulue = true; rendu(); R.domElement.hidden = false; if (!boucle) { avant = performance.now(); boucle = requestAnimationFrame(tour); } }
-export function eteindre(){ voulue = false; fleches(false); cancelAnimationFrame(boucle); boucle = 0; const s = M && M.scene; demonter(); if (R) R.domElement.hidden = true; const sc = JEU.scene.getScene("monde"); if (sc && sc.cameras && sc.cameras.main) sc.cameras.main.setVisible(true); void s; }
+export function eteindre(){ voulue = false; fleches(false); tournerVue(false); window.VUE_LACET = 0; cancelAnimationFrame(boucle); boucle = 0; const s = M && M.scene; demonter(); if (R) R.domElement.hidden = true; const sc = JEU.scene.getScene("monde"); if (sc && sc.cameras && sc.cameras.main) sc.cameras.main.setVisible(true); void s; }
+// is the hero seen? (outils-jeux/autour3d.js) : what stands, still solid, between the camera and his head
+export function devantHeros(){
+  const h = M.scene.heros, d = V(h.x / U, 1.3, (h.y - 7) / U).sub(M.cam.position), l = d.length(), sien = M.doubles.get(h); OEIL.set(M.cam.position, d.normalize()); OEIL.far = l - .9;
+  const tout = [...M.touchables]; M.doubles.forEach(x => { if (x !== sien && !(x instanceof Dessin) && !(x instanceof Vivant) && x.g.visible) tout.push(x.g); }); const t = OEIL.intersectObjects(tout, true).find(x => !(x.object.material.opacity < .5)); return t ? nomDe(t.object.userData.o || t.object.userData.objets[t.instanceId]) : null;
+}
 export const etat = () => ({R, M, qualite});
