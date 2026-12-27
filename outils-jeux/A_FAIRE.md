@@ -104,4 +104,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [L1](tickets/L1.md) Des points en cours de partie pour l'horloge et le marché de Noël
+- [Q1](tickets/Q1.md) Les nouveautés depuis le 25 décembre : voix et petits téléphones
+- [R2](tickets/R2.md) Réunir la branche commune du 25 décembre avec master
 - [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout
