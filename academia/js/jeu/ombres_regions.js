@@ -76,7 +76,7 @@ const OMBRES_REGIONS = (() => {
     });
   }
   // one frame, recoloured in place (a colour met before is not worked out again)
-  function peindre(c, ox, oy, w, h, teinte, brillante){
+  function peindre(c, ox, oy, w, h, teinte, brillante, sansReflets){
     const corps = brillante ? DORE : teinte.corps;   // a shining Ombre is golden, whatever its house
     if (corps) {
       const im = c.getImageData(ox, oy, w, h), d = im.data, vus = new Map(), p = [0, 0, 0];
@@ -88,7 +88,7 @@ const OMBRES_REGIONS = (() => {
       }
       c.putImageData(im, ox, oy);
     }
-    if (brillante) { c.save(); c.translate(ox, oy); reflets(c, w, h); c.restore(); }
+    if (brillante && !sansReflets) { c.save(); c.translate(ox, oy); reflets(c, w, h); c.restore(); }
   }
   // the colour asked by a tinted key (« ombre~jardin », « ombre~jardin~b ») for the 3D models (js/jeu3d/commun3d.js):
   // a function changing [r, g, b], null when nothing changes
@@ -133,9 +133,21 @@ const OMBRES_REGIONS = (() => {
       return nom;
     } catch (e) { return cle; }   // the Ombre keeps its own colour
   }
-  return {ombreTeinte, teinteDe};
+  // the walk of an Ombre in its house's colour (js/jeu/sprites_hd.js): the whole sheet painted once, the light one (24 small pictures)
+  function marcheTeinte(T, k, hd){
+    const [, region, b] = hd.split("~"), brillante = b === "b", nom = `${k}~${region}${brillante ? "~b" : ""}`, teinte = TEINTES[region];
+    if (!teinte || !(brillante || teinte.corps)) return k;
+    if (T.exists(nom)) return nom;
+    try {
+      const src = T.get(k), img = src.getSourceImage(), ct = T.createCanvas(nom, img.width, img.height), c = ct.getContext(); c.drawImage(img, 0, 0);
+      try { peindre(c, 0, 0, img.width, img.height, teinte, brillante, true); } catch (e) { T.remove(nom); return k; }
+      src.getFrameNames().forEach(n => { const f = src.get(n), g = ct.add(n, 0, f.cutX, f.cutY, f.cutWidth, f.cutHeight); if (g) g.setTrim(f.realWidth, f.realHeight, f.x, f.y, f.cutWidth, f.cutHeight); });
+      ct.customData = src.customData; ct.refresh(); ct.setFilter(Phaser.Textures.FilterMode.LINEAR); return nom;
+    } catch (e) { return k; }
+  }
+  return {ombreTeinte, teinteDe, marcheTeinte};
 })();
-const ombreTeinte = OMBRES_REGIONS.ombreTeinte;
+const ombreTeinte = OMBRES_REGIONS.ombreTeinte, marcheTeinte = OMBRES_REGIONS.marcheTeinte;
 
 // golden twinkles that come and go around a shining Ombre, as long as it is there (nothing in the recette)
 function scintillerOmbre(scene, s, {cadence = 380, taille = .2} = {}){

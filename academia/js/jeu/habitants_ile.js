@@ -88,7 +88,7 @@ class HabitantsIle {
     if (!sp || !sp.active) return;
     if (!suiv) return this.arrivee(n);
     const [x, y] = suiv, dx = x * CASE + 8 - sp.x, dy = y * CASE + sp.dy - sp.y;
-    marcherHumain(sp, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "droite" : "gauche") : dy > 0 ? "bas" : "haut");
+    marcherHumain(sp, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "droite" : "gauche") : dy > 0 ? "bas" : "haut", PAS_HABITANT_MS);
     sp.setDepth(profondeur(y));
     s.tweens.add({targets: sp, x: x * CASE + 8, y: y * CASE + sp.dy, duration: TEST ? 1 : PAS_HABITANT_MS, onComplete: () => this.marcher(n, reste)});
   }
