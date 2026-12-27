@@ -19,7 +19,7 @@
   function carte(m) {
     var achat = m.f === 'boutique', manque = achat && !m.attend ? m.p - M.libre(j.id) : 0, b = bouton('', function () { ouvrir(m.i); }, 'mission' + (m.attend ? ' attend' : '') + (manque > 0 ? ' cher' : ''));
     b.dataset.mission = m.i; b.appendChild(image(m.d)); b.appendChild(creer('span', m.n, 'nom')); b.appendChild(creer('b', (achat ? '' : '+') + m.p, 'prix'));
-    if (m.attend) b.appendChild(creer('small', 'À montrer')); else if (achat) b.appendChild(creer('small', manque > 0 ? 'Encore ' + manque : 'Tu peux !')); else b.appendChild(rangEtoiles(m.fois));
+    if (m.attend) b.appendChild(creer('small', 'À montrer')); else if (m.dans !== undefined) b.appendChild(creer('small', (M.RYTHMES.filter(function (x) { return x[0] === m.tous; })[0] || ['', ''])[1])); else if (achat) b.appendChild(creer('small', manque > 0 ? 'Encore ' + manque : 'Tu peux !')); else b.appendChild(rangEtoiles(m.fois));
     b.setAttribute('aria-label', m.n + ', ' + pts(m.p) + (m.attend ? ', à montrer à un grand' : manque > 0 ? ', il manque ' + pts(manque) : m.fois ? ', fait ' + m.fois + ' fois' : '')); return b;
   }
   function peindre() {
@@ -31,11 +31,17 @@
       var f = $('familles'); f.textContent = '';
       M.FAMILLES.forEach(function (x) { if (!M.liste(j.id, x[0]).length) return; var b = bouton('', function () { famille = x[0]; peindre(); dire(x[1] + '.'); }); b.dataset.famille = x[0]; b.appendChild(image(x[2])); b.appendChild(creer('span', x[1])); b.setAttribute('aria-pressed', String(x[0] === famille)); f.appendChild(b); });
       if (!f.querySelector('[aria-pressed="true"]') && f.firstChild) { famille = f.firstChild.dataset.famille; f.firstChild.setAttribute('aria-pressed', 'true'); }
-      var z = $('cartes'); z.textContent = ''; M.liste(j.id, famille).forEach(function (m) { z.appendChild(carte(m)); }); peindreMur();
+      peindreRendezvous(); var z = $('cartes'); z.textContent = ''; var deja = M.rendezvous(j.id).ici.map(function (m) { return m.i; }); M.liste(j.id, famille).forEach(function (m) { if (deja.indexOf(m.i) < 0) z.appendChild(carte(m)); }); peindreMur();
     } else if (vue === 'depenser') {
       var q = $('boutique'); q.textContent = ''; M.liste(j.id, 'boutique').sort(function (a, b) { return a.p - b.p; }).forEach(function (m) { q.appendChild(carte(m)); });
     } else if (vue === 'voeux') peindreVoeux();
     else peindreComptes();
+  }
+  // les tâches qui reviennent : celles dont c'est le tour, ou la prochaine
+  function peindreRendezvous() {
+    var l = M.rendezvous(j.id), z = $('rendezvous'), g, p = l.apres[0], n; z.textContent = ''; z.hidden = !l.ici.length && !p; if (z.hidden) return; z.className = 'rendezvous carte' + (l.ici.some(function (m) { return !m.attend; }) ? '' : ' fini');
+    z.appendChild(creer('h2', l.ici.length ? 'C’est le moment' : 'Tout est fait, bravo !')); if (l.ici.length) { g = creer('div', '', 'cartes'); l.ici.forEach(function (m) { g.appendChild(carte(m)); }); z.appendChild(g); }
+    if (p) { n = new Date(); n.setDate(n.getDate() + p.dans); z.appendChild(creer('p', (l.ici.length ? 'Ensuite : ' : 'Prochain rendez-vous : ') + p.n.charAt(0).toLowerCase() + p.n.slice(1) + ', ' + (p.dans === 1 ? 'demain' : p.dans < 7 ? n.toLocaleDateString('fr-FR', { weekday: 'long' }) : 'le ' + n.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }).replace(/^1 /, '1er ')) + '.', 'note')); }
   }
   // le mur d'escalade : le personnage monte d'une prise à chaque réussite
   function peindreMur() {

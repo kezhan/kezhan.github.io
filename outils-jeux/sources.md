@@ -1848,3 +1848,14 @@ Lues dans des résultats de recherche le 27/12/2026, pas sur les pages entières
 - Genji : « vers l'an 1000 » (Metropolitan Museum), « on dit souvent » premier roman.
 - Moaï : les faire marcher est possible, pas prouvé ; on écrit « peut-être ».
 - Vote : premier pays qui se gouverne lui-même où les femmes votent aux élections du Parlement.
+
+## « Voir loin » (`cartes/objets/loin.js`, 27/12/2026)
+| Fait | État | Source |
+|---|---|---|
+| Ibn al-Haytham, livre d’optique écrit de 1011 à 1021 : on voit parce que la lumière entre dans l’œil | confirmé | [Nature, 2015](https://www.nature.com/articles/518164a) |
+| Kepler, 1604 : l’image se forme sur la rétine | confirmé | [Université d’Utrecht](https://research-portal.uu.nl/ws/files/238936440/9789004515932-BP000031.pdf) |
+| Lipperhey, octobre 1608 : brevet refusé, trop facile à copier (l’inventeur exact reste discuté) | confirmé | [EBSCO](https://ebsco.com/research-starters/history/invention-telescope) |
+| Galilée : 3 puis 8 fois en 1609, environ 20 fois fin 1609 ; quatre lunes de Jupiter en janvier 1610 | confirmé | [Cambridge](https://www.sites.hps.cam.ac.uk/starry/galtele.html) |
+| Newton, premier télescope à miroir fin 1668, environ 40 fois, montré à la Royal Society fin 1671 (la taille du miroir varie selon les sources : non citée) | confirmé | [EBSCO](https://www.ebsco.com/research-starters/history/newtons-reflecting-telescope) |
+| Keck : 36 hexagones de 1,80 m, 10 m en tout ; première image avec 9 morceaux en novembre 1990 ; observations dès mai 1993 ; réglage deux fois par seconde | confirmé | [Berkeley Lab](https://www2.lbl.gov/Science-Articles/Archive/keck-telescope.html), [Physics Today, 1993](https://aip.brightspotcdn.com/PTO.v46.i10.17_1.online.pdf) |
+| James Webb : lancé le 25 décembre 2021, 18 hexagones dorés, 6,5 m, bouclier à cinq voiles grand comme un terrain de tennis, à 1,5 million de km | confirmé | [ESA](https://www.esa.int/Science_Exploration/Space_Science/Webb_factsheet) |
