@@ -475,3 +475,4 @@ body[data-age="4"] .suite { height: 64px; padding: 0 20px; } body[data-age="4"] 
 @media (orientation: landscape) { .duo { height: min(26vh, 240px); } }
 @media (max-height: 520px) { #accueil { gap: 3px; padding-bottom: 6px; } #accueil .histoire { font-size: 14px; } .duo { height: 14vh; } .ages { margin-top: 0; } .age { padding: 6px 12px 8px; } .versDeux .paire { height: 40px; } .versDeux { min-height: 46px; } }
 @media (max-height: 660px) { #accueil .sur { display: none; } }
+@media (max-width: 379px) { .sentir .opt b { font-size: 12px; letter-spacing: -.03em; } }
