@@ -146,4 +146,4 @@ Ont déménagé (étoiles gardées) : balance vers `jeu-mesures`, sudoku vers `j
 
 ## À reprendre, du plus faible au plus fort
 
-1. `jeu-3d-safari` : On cherche et on photographie : chaînes alimentaires, traces, vrais comportements.
+Rien pour l’instant : tous ont été repris (décembre 2026). Un jeu qui vieillit s’ajoute dans `REPRENDRE`, dans `outils-jeux/carte.js`.

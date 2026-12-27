@@ -18,9 +18,7 @@ var PROCHES = [
   [['jeu-robot', 'jeu-tournee-traineau', 'jeu-codes'], 'garder', 'Programmer, programmer à Noël, les messages secrets.']
 ];
 // Les jeux anciens à reprendre, du plus faible au plus fort : jugés sur l'image, les gestes et ce qui manque.
-var REPRENDRE = [
-  ['jeu-3d-safari', 'On cherche et on photographie : chaînes alimentaires, traces, vrais comportements.']
-];
+var REPRENDRE = [];
 var iles = M.ilots.concat([{ nom: 'Noël', jeux: M.noel }]), vus = {}, tout = [];
 iles.forEach(function (i) { i.jeux.forEach(function (d) { ok(!vus[d], d + ' est sur deux îlots'); vus[d] = i.nom; tout.push(d); if (d !== 'calendriers-avent') ok(L[d], d + ' : on ne dit pas ce qu’il apprend (joueurs/liens.js)'); }); });
 fs.readdirSync(R).filter(function (d) { return /^jeu-/.test(d) && fs.existsSync(path.join(R, d, 'index.html')); }).forEach(function (d) { ok(vus[d], d + ' n’est sur aucun îlot'); });
@@ -41,7 +39,7 @@ if (process.argv.indexOf('--controle') < 0) {
   iles.forEach(function (i) { t.push('## ' + i.nom, ''); i.jeux.forEach(function (d) { t.push('- `' + d + '` ' + (L[d] ? '(' + D[L[d][0]] + ') ' + L[d][1] : 'Les calendriers de l’Avent.')); }); t.push(''); });
   t.push('## Les jeux qui se ressemblent', ''); PROCHES.forEach(function (p) { t.push('- **' + p[1] + '** ' + p[0].map(function (d) { return '`' + d + '`'; }).join(', ') + ' : ' + p[2]); });
   t.push('', '## L’Île aux Mots', '', 'Elle n’enseigne que des langues. Restent : ' + Object.keys(garde).join(', ') + '.', '', 'Ont déménagé (étoiles gardées) : ' + Object.keys(parti).map(function (i) { return i + ' vers `' + parti[i] + '`'; }).join(', ') + '.');
-  t.push('', '## À reprendre, du plus faible au plus fort', ''); REPRENDRE.forEach(function (r, n) { t.push((n + 1) + '. `' + r[0] + '` : ' + r[1]); });
+  t.push('', '## À reprendre, du plus faible au plus fort', ''); if (!REPRENDRE.length) t.push('Rien pour l’instant : tous ont été repris (décembre 2026). Un jeu qui vieillit s’ajoute dans `REPRENDRE`, dans `outils-jeux/carte.js`.'); REPRENDRE.forEach(function (r, n) { t.push((n + 1) + '. `' + r[0] + '` : ' + r[1]); });
   fs.writeFileSync(path.join(__dirname, 'CARTE.md'), t.join('\n') + '\n');
 }
 console.log(tout.length + ' jeux, ' + ids.length + ' petits jeux de l’Île aux Mots, ' + ko + ' échec(s).'); process.exit(ko ? 1 : 0);

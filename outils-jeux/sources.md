@@ -883,3 +883,16 @@ Lu en résumé de recherche le 27/12/2026. L’écoulement (Joukowski, sans frot
 | Ammonites de Bascharage, Jurassique inférieur (Toarcien ; 183 millions d’années : début de l’étage) | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Schistes_bitumineux) |
 | Trilobites : yeux de calcite, mues | confirmé | [NHM](https://www.nhm.ac.uk/discover/how-trilobites-conquered-prehistoric-oceans.html) |
 | Taille des pièces trouvées (dent de mammouth 25 cm, plaque 60 cm, ammonite 12 cm) : exemplaires inventés, de taille courante | inventé | |
+
+## La piste du ranger (`jeu-3d-safari/piste.html`)
+
+| Affirmation | Verdict | Source |
+|---|---|---|
+| Éléphant : hauteur d’au moins 2 fois le tour du pied avant (2,0 à 2,3 selon les études) | confirmé | [étude de 159 éléphants, AGRIS](https://agris.fao.org/search/en/records/67597288c7a957febdf6eeb3) |
+| Lion : quatre doigts, pas de griffes, 13 à 15 cm | confirmé | [Africa Freak](https://africafreak.com/animal-tracks) |
+| Le jaguar nage et chasse le caïman | confirmé | [Discover Wildlife](https://www.discoverwildlife.com/animal-facts/mammals/jaguars-swimming) |
+| Ours polaire : pattes d’environ 30 cm qui étalent le poids ; il attend le phoque au trou, parfois des heures | confirmé | [PBS](https://www.pbs.org/wnet/nature/blog/polar-bear-fact-sheet) |
+| L’ours laisse à peu près le tiers du phoque ; le renard polaire le suit | confirmé | [Science News Explores](https://www.snexplores.org/article/polar-bears-food-scraps-arctic) |
+| Vipère à cornes : avance de côté, traces en J, s’enterre | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Cerastes_(genus)) |
+| L’écart des traces du lion (1 m, puis 3 m), le phoque de 60 kg, la vipère de 55 cm | exemples inventés | |
+| Herbe, zèbres, lions : modèle simplifié, dit comme tel dans le jeu | inventé | |
