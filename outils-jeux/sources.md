@@ -1589,3 +1589,19 @@ Ticket S3, 27 décembre 2026. Aucune page n’a pu être ouverte : tout a été 
 | `cesaire` | confirmé : L’Étudiant noir, 1935 ; Breton à la Martinique en 1941 | [Assemblée nationale](https://www.assemblee-nationale.fr/14/evenements/cesaire/adultes.pdf) | extrait |
 | `achebe` | confirmé : 1958 ; en français « Le monde s’effondre » (1966), puis « Tout s’effondre » (2013) | [NEH](https://edsitement.neh.gov/lesson-plans/chinua-achebes-things-fall-apart-oral-and-literary-strategies) ; [Fabula](https://www.fabula.org/actualites/135960/chinua-achebe-tout-s-effondre-trad-pierre-girard.html) | extrait |
 | `marquez` | confirmé : 1967 ; quatre ans, onze mois et deux jours de pluie | [Wikipedia](https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude) | extrait |
+
+## La gazette des chiffres (`jeu-gazette`)
+Ticket N2, 27 décembre 2026. Aucune page n’a été ouverte en entier : tout vient d’**extraits de recherche**. Les nombres sont recalculés par `node jeu-gazette/verifier.js` (lois exactes, tirages rejoués avec une graine).
+
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| 1936 : un magazine reçoit plus de deux millions de réponses et se trompe ; Gallup, avec bien moins, trouve le vainqueur | confirmé : environ 2,4 millions contre 50 000 ; la cause principale serait que tous n’ont pas répondu. Gallup avait le bon vainqueur, pas le bon score (55,7 au lieu de 62,5) | [DePaul, d’après Freedman, Pisani et Purves](https://facweb.cdm.depaul.edu/sjost/it223/documents/election.htm) ; [Oxford College of Emory](https://mathcenter.oxford.emory.edu/site/math117/historicalBlunders/) | extrait |
+| Abraham de Moivre et la cloche, 1733, avec des lancers de pièce | confirmé | [MacTutor, St Andrews](https://mathshistory.st-andrews.ac.uk/Biographies/De_Moivre/) | extrait |
+| Un adulte réagit à une lumière en un cinquième à un quart de seconde | confirmé : 190 ms chez de jeunes adultes, 233 ms en moyenne chez 4 896 personnes. Le retard de l’écran : non lu dans un extrait | [PMC4374455](https://pmc.ncbi.nlm.nih.gov/articles/PMC4374455) ; [Université Masaryk](https://is.muni.cz/el/fsps/jaro2020/bp4017/um/Factors-Affecting-Reaction-Time1.pdf?lang=en) | extrait |
+| L’axe des barres part de zéro ; une courbe, comme celle d’une fièvre, peut être coupée si c’est écrit | confirmé ; certains auteurs se méfient aussi des courbes coupées | [Commission européenne, barres](https://data.europa.eu/apps/data-visualisation-guide/starting-bars-at-zero) ; [Datawrapper](https://www.datawrapper.de/academy/why-our-column-and-bar-charts-start-at-zero) | extrait |
+| Des élèves comptent des bêtes pour des chercheurs | confirmé | [Vigie-Nature École, Muséum](https://www.vigienature-ecole.fr/en/node/15) | extrait |
+| Grandes chaussures et lecture : l’âge fait les deux | exemple connu, attribué à Judea Pearl ; ce n’est pas une étude | [The Principal Center](https://principalcenter.com/can-we-help-students-become-better-readers-by-buying-them-bigger-shoes) | extrait |
+
+- **Inventé, et dit dans le jeu** : la mare, les ventes de limonade, les visiteurs du musée, le village, les enfants aux chaussures.
+- **Vrai** : le réflexe, les cinq secondes et les visées sont les mesures de l’enfant, gardées sur son appareil seulement ; les dés, les billes et les sondages sont tirés pour de vrai.
+- Sans source, calcul ou définition : surface multipliée par quatre, volume par huit, écart divisé par dix quand on lance cent fois plus, médiane, étendue, « les richesses ne font pas une cloche ».
