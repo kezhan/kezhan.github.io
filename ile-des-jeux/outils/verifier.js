@@ -78,6 +78,7 @@ D.jeux.forEach((j) => {
   if (occupe[j.lieu]) soucis.push('lieu déjà pris par ' + occupe[j.lieu]); else occupe[j.lieu] = j.dossier;
   }
   const images = [j.apercu && path.join(ILE, j.apercu), path.join(SITE, j.dossier, 'apercu.jpg'), path.join(SITE, 'jeux', 'apercus', j.dossier + '.jpg')].filter(Boolean);
+  if (!j.apercu && !existe(SITE, j.dossier, 'apercu.jpg')) soucis.push("pas d'aperçu dans son dossier : l'écrire dans jeux.js, sinon la page demande d'abord un fichier absent");
   if (j.apercu && !fs.existsSync(images[0])) soucis.push('aperçu annoncé introuvable : ' + j.apercu);
   if (!images.some((f) => fs.existsSync(f))) soucis.push('aucune image d\'aperçu');
   if (!sommaire.some((s) => s.dossier === j.dossier)) soucis.push('absent des sommaires jeux/index.html et jeux/noel.html');

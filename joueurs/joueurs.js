@@ -29,14 +29,14 @@
   var REFAIT = 1, REFAIT_MAX = 1, REFAIT_MOIS = 3, AGE_MIN = 3, AGE_MAX = 12, SEUIL = 6, LIGNES_MAX = 3000;
   // les parties à ranger quand on change de joueur : la clé de chaque jeu, seule ou suivie de « -quelque chose ». Rien d'autre sur le site n'est
   // touché (Académia et l'Île aux Mots ont déjà leurs propres enfants). Un nouveau jeu s'ajoute ici ; verifier.js signale un oubli.
-  var PARTIES = {}; ('aeroport-v1 atelier-du-peintre-1 atelier-du-peintre-dessins atelier-du-peintre-feuille atelier-formes cahier-ecole cahier-ecriture dojo-karate studio-danse carnet-spectacles notions-v1 calendrier-avent cartes-age'
+  var PARTIES = {}; ('aeroport-v1 atelier-du-peintre-1 atelier-du-peintre-dessins atelier-du-peintre-feuille atelier-formes cahier-ecole cahier-ecriture dojo-karate studio-danse carnet-spectacles carnet-musique notions-v1 calendrier-avent cartes-age'
     + ' chasse-aux-mots chateau-fort circuits-atelier cirque-mots course-dragons-1 cubes-architecte-v1 echecs-royaume ecole-des-lettres ecole-langues-v1 engrenages-atelier fabrique-flocons-v1'
     + ' fabrique-syllabes ferme-quatre-saisons-1 fiesta-des-mots-espagnol fractions-v1 france-progres gardiens-planete hasard-v1 horloge-reveillon-v1 internet-malin-v1'
     + ' jardin-enigmes jeu-3d-abeilles jeu-3d-chantier jeu-3d-egypte jeu-3d-globe jeu-3d-ocean jeu-3d-volcan jeu-artistes jeu-codes jeu-corps jeu-emotions jeu-foret-v1'
     + ' jeu-histoire-v1 jeu-histoires-v1 jeu-monnaie jeu-moulin-v1 jeu-potager-v1 jeu-tresor jeux-age jeux-derniers jeux-tri labo-couleurs labo-matiere ludotheque maison-v1'
     + ' marche-noel-v1 melodies-v1 mesures-v1 meteo-progres metiers-progres metro-v1 microscope-magique-1 mission-fusee musee-dinos noel-autour-du-monde oiseaux-sur-le-fil'
     + ' olympiades-v1 orchestre-lutins-v1 patisserie-v1 petit-train-allemand petits-chefs phare-lumiere pinceau-panda-v1 pixel-atelier planetes-journal planetes-muet'
-    + ' planetes-progres pompiers-v1 ponts-progres poste-v1 robot-progres ronde-du-temps route-progres rythmes-v1 safari-3d sante-progres sentier-calculs studio-v1 tables-progres'
+    + ' questions-v1 planetes-progres pompiers-v1 ponts-progres poste-v1 robot-progres ronde-du-temps route-progres rythmes-v1 safari-3d sante-progres sentier-calculs studio-v1 tables-progres'
     + ' tournee-traineau-v1 train-muet train-voyage voyage-corps voyage-en-ballon-anglais').split(' ').forEach(function (k) { PARTIES[k] = 1; });
   function partie(k) { while (k) { if (Object.prototype.hasOwnProperty.call(PARTIES, k)) return true; var i = k.lastIndexOf('-'); k = i > 0 ? k.slice(0, i) : ''; } return false; }
   var source = document.currentScript ? document.currentScript.src : '', ICI = source.replace(/joueurs\.js.*$/, '') || '../joueurs/';
@@ -376,14 +376,14 @@
   /* Les classes de points, écrites ici et nulle part ailleurs. Pour chaque niveau (4 : la série facile, 7 : les autres), les points d'une réussite nouvelle suivent la longueur d'une mission :
    * 2 points jusqu'à 4 touchers, 3 points de 5 à 9, 5 points dès 10. Mesurer : node outils-jeux/effort.js jeu-…, qui remplit outils-jeux/effort.json.
    * verifier.js refuse un jeu oublié, rangé deux fois, ou dans une autre classe que sa mesure.
-   * Rangés sans mesure par niveau : danse et karate (6 touchers), spectacle (24), notions (une question par case), programme (cinq questions par ligne). */
+   * Rangés sans mesure par niveau : danse et karate (6 touchers), spectacle (24), carnet-musique (une séance de cinq minutes, plus de 15), notions (une question par case), programme (cinq questions par ligne). */
   var EFFORT = {
     4: { 2: '3d-globe codes engrenages flocons foret notions ponts tour-du-monde train',
       3: '3d-abeilles 3d-chateau 3d-corps 3d-cubes 3d-fusee artistes calendrier couleurs danse echecs ecriture formes france histoire karate planetes programme robot route rythmes',
-      5: '3d-chantier 3d-dinos 3d-egypte 3d-ocean 3d-safari 3d-sentier 3d-volcan aeroport allemand anglais calcul chinois circuits corps cuisine dessin emotions espagnol ferme fractions gardiens grammaire hasard histoires horloge internet langues lecture lettres logique ludotheque lumiere maison marche-noel matiere melodies mesures meteo metiers metro microscope monnaie moulin olympiades orchestre orthographe patisserie pixel pompiers poste potager sante solfege spectacle studio tables tournee-traineau tresor' },
+      5: '3d-chantier 3d-dinos 3d-egypte 3d-ocean 3d-safari 3d-sentier 3d-volcan aeroport allemand anglais calcul carnet-musique chinois circuits corps cuisine dessin emotions espagnol ferme fractions gardiens grammaire hasard histoires horloge internet langues lecture lettres logique ludotheque lumiere maison marche-noel matiere melodies mesures meteo metiers metro microscope monnaie moulin olympiades orchestre orthographe patisserie pixel pompiers poste potager sante solfege spectacle studio tables tournee-traineau tresor' },
     7: { 2: 'engrenages notions ponts',
       3: 'danse echecs flocons foret karate programme robot tour-du-monde',
-      5: '3d-abeilles 3d-chantier 3d-chateau 3d-corps 3d-cubes 3d-dinos 3d-egypte 3d-fusee 3d-globe 3d-ocean 3d-safari 3d-sentier 3d-volcan aeroport allemand anglais artistes calcul calendrier chinois circuits codes corps couleurs cuisine dessin ecriture emotions espagnol ferme formes fractions france gardiens grammaire hasard histoire histoires horloge internet langues lecture lettres logique ludotheque lumiere maison marche-noel matiere melodies mesures meteo metiers metro microscope monnaie moulin olympiades orchestre orthographe patisserie pixel planetes pompiers poste potager route rythmes sante solfege spectacle studio tables tournee-traineau train tresor' }
+      5: '3d-abeilles 3d-chantier 3d-chateau 3d-corps 3d-cubes 3d-dinos 3d-egypte 3d-fusee 3d-globe 3d-ocean 3d-safari 3d-sentier 3d-volcan aeroport allemand anglais artistes calcul calendrier carnet-musique chinois circuits codes corps couleurs cuisine dessin ecriture emotions espagnol ferme formes fractions france gardiens grammaire hasard histoire histoires horloge internet langues lecture lettres logique ludotheque lumiere maison marche-noel matiere melodies mesures meteo metiers metro microscope monnaie moulin olympiades orchestre orthographe patisserie pixel planetes pompiers poste potager route rythmes sante solfege spectacle studio tables tournee-traineau train tresor' }
   };
   function classe(jeu, niveau) { var n = EFFORT[niveau], c = [2, 3, 5].filter(function (p) { return (' ' + n[p] + ' ').indexOf(' ' + String(jeu).replace(/^jeu-/, '') + ' ') >= 0; }); return c[0] || 3; }
   /* Les points valent quelque chose dans la vraie vie : ils récompensent un progrès. Une mission de la série facile rapporte de moins en moins quand l'enfant a dépassé ce niveau,
@@ -572,7 +572,7 @@
       b.onclick = function () { if (a && a.id === j.id) { fermer(); return; } if (choisir(j.id)) location.reload(); }; z.appendChild(b);
     });
     if (tout().liste.length < 8) { var n = document.createElement('a'); n.href = ICI + '?nouveau=1' + (/^jeu-/.test(JEU || '') ? '&jeu=' + JEU : ''); n.innerHTML = '<i>+</i><span>Nouveau</span>'; z.appendChild(n); }
-    var m = r.querySelector('.p a'); m.href = ICI; m.textContent = a ? 'Le personnage de ' + a.nom : 'Mon personnage'; r.querySelector('.non').onclick = fermer; r.querySelector('.f').onclick = function (e) { if (e.target === this) fermer(); };
+    var m = r.querySelector('.p a'); if (a) { var qu = document.createElement('a'); qu.href = ICI + 'questions.html' + (JEU ? '?jeu=' + JEU : ''); qu.textContent = 'J’ai une question\u00a0!'; qu.className = 'question'; m.parentNode.insertBefore(qu, m); } m.href = ICI; m.textContent = a ? 'Le personnage de ' + a.nom : 'Mon personnage'; r.querySelector('.non').onclick = fermer; r.querySelector('.f').onclick = function (e) { if (e.target === this) fermer(); };
     document.addEventListener('keydown', touche, true); document.body.appendChild(v); (r.querySelector('[aria-pressed=true]') || r.querySelector('button')).focus();
   }
 
@@ -627,8 +627,8 @@
   function changer(b, agir) { window.addEventListener('load', function () {
     var racine = document.createElement('div');
     racine.style.cssText = 'position:fixed;z-index:2147480000;width:max-content;height:44px'; racine.hidden = true; racine.id = 'joueurs-serie'; b.type = 'button'; b.onclick = agir;
-    var o = racine.attachShadow ? racine.attachShadow({ mode: 'open' }) : racine; o.innerHTML = '<style>:host{display:flex;gap:8px}i{display:block;width:32px;height:36px}svg{width:100%;height:100%}.moi{display:inline-flex;align-items:center;gap:6px;padding:0 14px 0 6px;max-width:170px}.moi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}button{height:44px;padding:0 16px;border:3px solid #1d2340;border-radius:24px;background:#fff8ec;color:#1d2340;font:800 17px/1 "Baloo 2",system-ui,sans-serif;cursor:pointer}button:focus-visible{outline:4px solid #f2a52b}:host([hidden]){display:none}</style>'; o.appendChild(b);
-    var qui = document.createElement('button'), moi = actif(); if (moi) { qui.type = 'button'; qui.className = 'moi'; qui.innerHTML = '<i>' + dessin(moi, 'tete') + '</i><span></span>'; qui.lastChild.textContent = moi.nom; qui.setAttribute('aria-label', moi.nom + '. Changer de joueur'); qui.onclick = quiJoue; o.insertBefore(qui, b); }
+    var o = racine.attachShadow ? racine.attachShadow({ mode: 'open' }) : racine; o.innerHTML = '<style>:host{display:flex;gap:8px}i{display:block;width:32px;height:36px}svg{width:100%;height:100%}.moi{display:inline-flex;align-items:center;gap:6px;padding:0 14px 0 6px;max-width:170px}.moi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}button{height:44px;padding:0 16px;border:3px solid #1d2340;border-radius:24px;background:#fff8ec;color:#1d2340;font:800 17px/1 "Baloo 2",system-ui,sans-serif;cursor:pointer}button:focus-visible{outline:4px solid #f2a52b}button[hidden]{display:none}:host([hidden]){display:none}</style>'; o.appendChild(b);
+    var qui = document.createElement('button'), moi = actif(), ask = null; if (moi) { qui.type = 'button'; qui.className = 'moi'; qui.innerHTML = '<i>' + dessin(moi, 'tete') + '</i><span></span>'; qui.lastChild.textContent = moi.nom; qui.setAttribute('aria-label', moi.nom + '. Changer de joueur'); qui.onclick = quiJoue; o.insertBefore(qui, b); ask = document.createElement('button'); ask.type = 'button'; ask.className = 'ask'; ask.textContent = '?'; ask.style.cssText = 'width:44px;padding:0;font-size:26px;background:#ffe08a'; ask.setAttribute('aria-label', 'J’ai une question !'); ask.onclick = function () { location.href = ICI + 'questions.html?jeu=' + JEU; }; o.insertBefore(ask, b); }
     function visible(e) { var r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, h = r.width && x > 0 && y > 0 && x < innerWidth && y < innerHeight && document.elementFromPoint(x, y); return !!h && (e.contains(h) || h.contains(e) && !/position:\s*fixed/.test(h.style.cssText)); }
     function libre(x, y, l) {      // rien à toucher ni à lire sous ce rectangle
       for (var i = 0; i <= 6; i++) for (var k = 0; k <= 2; k++) { var e = document.elementFromPoint(x + l * i / 6, y + 22 * k); if (e && e !== racine && (e.closest('button,a,input,select,label,[role=button],h1,h2,h3,p,li') || [].some.call(e.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); }))) return false; } return true;
@@ -637,10 +637,11 @@
     function placer() {
       var e = [].filter.call(document.querySelectorAll(ENTREES + '[data-entree]'), visible)[0], q0 = e && e.getBoundingClientRect(), la = e ? [q0.left, q0.top, q0.width, q0.height, innerWidth, innerHeight, b.textContent].map(function (v) { return typeof v === 'number' ? Math.round(v / 4) : v; }).join() : '';
       if (e && la === ou) return; ou = la;      // rien n'a bougé : on n'y touche pas, un doigt est peut-être dessus
-      racine.hidden = true; if (!e || !document.body) return; if (!racine.parentNode) document.body.appendChild(racine); racine.hidden = false;
-      var l = racine.offsetWidth || 140, w = innerWidth, h = innerHeight, r = e.getBoundingClientRect(), m = r.left + r.width / 2 - l / 2; racine.style.visibility = 'hidden';
-      var c = [[m, r.bottom + 8], [w - l - 10, h - 54], [10, h - 54], [m, h - 54], [m, r.top - 52], [w - l - 10, 74], [10, 74], [r.right + 8, r.top + r.height / 2 - 22], [r.left - l - 8, r.top + r.height / 2 - 22]].filter(function (q) { return q[0] >= 4 && q[1] >= 4 && q[0] + l <= w - 4 && q[1] + 44 <= h - 4 && libre(q[0], q[1], l); })[0];
+      racine.hidden = true; if (!e || !document.body) return; if (!racine.parentNode) document.body.appendChild(racine); racine.hidden = false; if (ask) ask.hidden = false;
+      var c = cherche(); if (!c && ask) { ask.hidden = true; c = cherche(); }      // trop serré : le « ? » s'efface, il reste dans « Qui joue ? »
       if (!c) { racine.hidden = true; ou = null; return; } racine.style.left = Math.round(c[0]) + 'px'; racine.style.top = Math.round(c[1]) + 'px'; racine.style.visibility = '';
+      function cherche() { var l = racine.offsetWidth || 140, w = innerWidth, h = innerHeight, r = e.getBoundingClientRect(), m = r.left + r.width / 2 - l / 2; racine.style.visibility = 'hidden';
+      return [[m, r.bottom + 8], [w - l - 10, h - 54], [10, h - 54], [m, h - 54], [m, r.top - 52], [w - l - 10, 74], [10, 74], [r.right + 8, r.top + r.height / 2 - 22], [r.left - l - 8, r.top + r.height / 2 - 22]].filter(function (q) { return q[0] >= 4 && q[1] >= 4 && q[0] + l <= w - 4 && q[1] + 44 <= h - 4 && libre(q[0], q[1], l); })[0]; }
     }
     document.addEventListener('click', function () { setTimeout(placer, 150); }, true);      // l'entrée vient peut-être de se fermer : le bouton s'efface tout de suite
     setTimeout(placer, 300); setInterval(function () { if (!document.hidden) placer(); }, 1000);

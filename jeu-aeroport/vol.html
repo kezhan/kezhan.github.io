@@ -8,7 +8,7 @@
 <meta name="description" content="Pilote un petit avion en 3D au-dessus d’une île : décoller, tourner, sentir le vent, planer sans moteur, se poser. L’aile porte vraiment : plus l’air passe vite, plus elle porte.">
 <meta name="theme-color" content="#9fd8f7">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="vol.css">
+<link rel="stylesheet" href="vol.css?v=2">
 </head>
 <body>
 <canvas id="ciel" tabindex="0" aria-label="Le ciel : glisse le doigt pour piloter"></canvas>
@@ -18,7 +18,7 @@
   <button type="button" id="son" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12"/><path class="croix" d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></svg></button>
 </header>
 <main>
-  <section id="choix"><h1>Prends les commandes</h1><p id="intro">Pilou te prête son avion. Que veux-tu faire dans le ciel&nbsp;?</p><div id="vols"></div></section>
+  <section id="choix"><h1>Prends les commandes</h1><p id="intro">Pilou te prête son avion. Que veux-tu faire dans le ciel&nbsp;?</p><a id="versPourquoi" href="pourquoi.html">Pourquoi un avion vole&nbsp;?</a><div id="vols"></div></section>
   <section id="jeu" hidden>
     <div id="consigne"><p id="dit" aria-live="polite"></p></div>
     <div id="cadrans"><div class="cadran"><b id="vitesse">0</b><small>km/h d’air</small></div><div class="cadran"><b id="haut">0</b><small>m de haut</small></div><div class="cadran" id="boiteCap" hidden><b id="cap">N</b><small>cap</small></div><div id="porte"><span><i id="jauge"></i><em></em></span><small id="porteDit">L’aile peut porter l’avion</small></div></div>
