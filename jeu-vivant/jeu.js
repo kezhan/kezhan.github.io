@@ -94,10 +94,9 @@
   }
   function suivre(n) {
     var q = etape(), oui = q.libre ? q.oui[n] : texte(q.oui); verrou = true; k++; points(); visage('bravo');
-    if (k < x.etapes.length) { if (etape().choix || etape().debut) { if (oui) { $('#bulle').textContent = insec(oui); } apres(q.choix || etape().debut ? 900 : 700, function () { avancer(oui); }); } else avancer(oui); return; }
+    if (k < x.etapes.length) { var p = etape(); dit((oui ? oui + ' ' : '') + texte(p.dit), p.choix ? 'ecoute' : 'bravo'); if (p.choix || p.debut) apres(900, function () { verrou = false; if (p.debut) p.debut(e); tout(); }); else verrou = false; return; }      // la suite est dite tout de suite ; l'image change un instant après, pour laisser voir ce qu'on vient de réussir
     memo.faits[x.id] = 1; garder(CLE, memo); dit(oui, 'bravo'); apres(Math.max(1700, 1000 + oui.length * 75), fin);
   }
-  function avancer(oui) { verrou = false; if (etape().debut) etape().debut(e); if (etape().choix || etape().debut) tout(); dit((oui ? oui + ' ' : '') + texte(etape().dit), etape().choix ? 'ecoute' : 'bravo'); }
   function fin() {
     var suite = X.liste[X.liste.indexOf(x) + 1], F = $('#feuille'), y = x; F.hidden = false;
     F.innerHTML = '<div class="carton"><div class="haut">' + D.tardi('bravo') + '<h2>Tu as trouvé !</h2></div><p class="idee">' + insec(x.idee) + '</p><p class="loin" hidden>' + insec(x.loin) + '</p><div class="rang" id="fbs"></div><div class="liens">' + x.liens.map(function (l) { return '<a href="' + l[0] + '">' + insec(l[1]) + '</a>'; }).join('') + '</div></div>';
