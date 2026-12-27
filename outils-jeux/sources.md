@@ -1862,3 +1862,17 @@ Ticket S1, 27 décembre 2026. Lu par **extraits de recherche** seulement, aucune
 | Ordinateur 60 W, radiateur 1 500 W ; carbone 393,5 kJ/mol ; uranium 200 MeV par noyau ; masses de H et He | connu, non relu | |
 
 Nos choix, pas des mesures : bille qui roule sans glisser, avec un petit frottement ; ressort de 200 N/m et grenouille de 50 g, sans air ni pertes ; centrale qui garde 80 % ; balle lâchée de 2 m ; piste sans frottement ; enfant de 30 kg, étage de 3 m. Pour le charbon, la masse compte aussi l'oxygène ; pour l'antimatière, elle compte les deux moitiés.
+
+## « Des grains et des vagues », dans la carte des idées (S1)
+Ticket S1, 27 décembre 2026. Lu par **extraits de recherche** seulement, aucune page ouverte.
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Des électrons envoyés un par un dessinent peu à peu des bandes (Tonomura, 1989) ; des molécules aussi | confirmé, extrait ; l'appareil de 1989 est un biprisme, pas deux fentes | [arXiv 1210.6243](https://ar5iv.arxiv.org/html/1210.6243) ; [arXiv 1211.3493](https://arxiv.org/pdf/1211.3493) |
+| Des muons, qui vivent 2,2 microsecondes, arrivent au sol parce que leur horloge bat moins vite | confirmé, extrait | [Wikipédia](https://en.wikipedia.org/wiki/Experimental_testing_of_time_dilation) |
+| Un filtre à 45° entre deux filtres croisés laisse passer un quart de la lumière sortie du premier ; loi de Malus | confirmé, extrait | [HyperPhysics](https://hyperphysics.gsu.edu/hbase/phyopt/polcross.html) ; [Université du Maryland](https://lecdem.physics.umd.edu/m/m7/m7-07.html) |
+| Des grains de quelques nanomètres : plus petits, plus bleus | confirmé, extrait | [Université du Colorado](https://physicslabs.colorado.edu/demos/modern-physics/atomic-physics/resonance-radiation/quantum-dots/) |
+| Chances, battements, filtres, ordre des éclairs, largeurs, marches | recalculés : somme des petites vagues de chaque fente, khi-deux sur les tirages, grain de lumière suivi pas à pas, signaux de lumière aller et retour, spectre, méthode de Numerov | calcul |
+| Δx·Δp ≥ ħ/2, égalité pour la cloche de Gauss ; Eₙ = n²h² ÷ (8mL²) ; raie orangée du sodium | connu, non relu | |
+
+Simplifié : une boîte à une seule dimension, aux murs infranchissables ; la vague des portes et l'écran sont dessinés sans échelle ; dans « on regarde », les deux fentes sont si proches que leurs taches se confondent.
