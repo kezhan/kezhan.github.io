@@ -933,3 +933,19 @@ Les liens de l’un à l’autre ont leur source dans le fichier. Ici, les vies.
 | Zhu Zaiyu, 1584 ; Stevin, vers 1605 ; la priorité est discutée | confirmé : la page dit « a calculé », pas « a inventé » | [Wikipedia](https://en.wikipedia.org/wiki/Equal_temperament) |
 | Trois quarts de ton arabes et persans ; 22 shrutis ; gammes de cinq et sept notes | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Quarter_tone), [arXiv](https://arxiv.org/abs/2108.00842) |
 | Le comma : (3/2)¹² = 129,746 contre 2⁷ = 128 | calculé | |
+
+## « Ailleurs dans le monde » (A6, `jeu-karate/sports.js`)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Lutte mongole : danse de l’aigle avant et après, ni durée ni catégories de poids | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Mongolian_wrestling), [NYU](https://isaw.nyu.edu/news/the-gentle-sport-of-wrestling-mongolian-style) |
+| Laamb : d’abord le nom d’un tambour ; sport national | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Senegalese_wrestling) |
+| Judo : Kano, 1882, techniques dangereuses retirées, « ju » : ne pas s’opposer | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Judo), [IJF](https://www.ijf.org/history) |
+| Capoeira : créée au Brésil par des Africains réduits en esclavage ; roda, berimbau | confirmé ; les débuts sont mal connus, la « lutte déguisée en danse » n’est pas affirmée | [UNESCO](https://ich.unesco.org/fr/RL/la-roda-de-capoeira-00892), [PBS](https://www.pbs.org/wnet/wideangle/uncategorized/brazil-in-black-and-white-handbook-capoeira/2108/) |
+| Escrime : salut obligatoire à l’adversaire, à l’arbitre et au public ; mots français | confirmé | [FIE, règlement technique](https://static.fie.org/uploads/39/197428-technical%20rules%20ang.pdf) |
+| Taijiquan : milieu du XVIIᵉ siècle, Henan ; Zhang Sanfeng peu probable | confirmé | [UNESCO](https://ich.unesco.org/en/RL/taijiquan-00424) |
+| Jeu de balle : terrain de 1400 avant notre ère ; ulama à la hanche | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Mesoamerican_ballgame), [Met](https://www.metmuseum.org/essays/the-mesoamerican-ballgame) |
+| Cuju : textes du IIIᵉ siècle avant notre ère | confirmé | [Musée de la FIFA](https://editorial.fifamuseum.com/en/read/origins-cuju-in-china/) |
+| Kabaddi : un seul souffle, la chaîne des mains, règles des années 1920 en Inde | confirmé ; « 4 000 ans » non prouvé, non dit | [Wikipedia](https://en.wikipedia.org/wiki/Kabaddi) |
+| Surf : hommes, femmes, enfants, chefs ; Duke Kahanamoku 1912 ; Jeux en 2021 | confirmé | [Images of Old Hawaiʻi](https://imagesofoldhawaii.com/surfing-hawai%ca%bbis-gift-to-the-world-of-sports/), [PBS](https://www.pbs.org/wnet/americanmasters/duke-kahanamoku-biography-and-life-timeline/21754) |
+| Marathon : légende ; Spyridon Louis 1896, environ 40 km ; 42,195 km en 1908, règle en 1921 | confirmé | [National Geographic](https://www.nationalgeographic.com/history/article/marathon-ancient-history-modern-origins), [Wikipedia](https://en.wikipedia.org/wiki/Athletics_at_the_1908_Summer_Olympics_%E2%80%93_Men%27s_marathon) |
