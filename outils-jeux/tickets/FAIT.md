@@ -104,3 +104,4 @@ Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
 - 27/12/2026 — L1. Des points en cours de partie pour l'horloge et le marché de Noël. 2 points à la moitié, le reste à la fin, le total ne change pas ; une seule fois par série (`Joueurs.miChemin`). Les pièces du marché gardent leur taille au doigt. Contrôles : `joueurs/verifier.js` et les robots des deux jeux.
 - 27/12/2026 — D3. Retirer « 4 ans » et « 7 ans » des descriptions. Les descriptions des pages de jeux disent « pour commencer » et « pour aller plus loin », sans âge. Contrôle : `grep -rlE 'content=.*[47] ans' jeu-*/index.html` ne trouve plus de description.
 - 27/12/2026 — D2. L’école des langues sur l’île. L'école des langues a son îlot en 3D, et son bâtiment dans Académia.
+- 27/12/2026 — D8. Académia, l'univers des îles : y aller avec son personnage, ou tout de suite. Dix îles où marcher et une carte pour aller tout de suite à un jeu ; pas essayé sur une vraie tablette.
