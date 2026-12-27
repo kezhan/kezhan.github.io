@@ -1832,3 +1832,19 @@ Ticket S1, 27 décembre 2026. Lu par **extraits de recherche** seulement, aucune
 | Andromède à 2,5 millions d'années de lumière, trois sortes de capteurs de couleur dans l'œil, rouge et vert donnent du jaune | connu, non relu | |
 
 Simplifié : fentes si fines que la tache d'une seule est uniforme ; l'écart des fentes et les vagues sont dessinés très agrandis ; la couleur d'une longueur d'onde est approchée, l'ultraviolet est montré en violet pâle.
+
+## « La chaleur », dans la carte des idées (S1)
+Ticket S1, 27 décembre 2026. Lu par **extraits de recherche** seulement, aucune page ouverte.
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Ligne year 4 (changements d'état, degrés Celsius) et year 5 (conducteurs de chaleur) | confirmé en extrait, dans des documents d'écoles et d'éditeur qui recopient le texte ; page officielle non relue | [Keelby](https://files.schudio.com/keelby-primary-school/files/documents/Year_4_States_of_Matter.pdf) ; [STEM](https://www.stem.org.uk/node/12345) ; [Sage](https://study.sagepub.com/node/62692) |
+| Un manteau ralentit la fonte d'un bonhomme de neige | confirmé, extrait | [NZMaths](https://nzmaths.co.nz/node/8424) |
+| La laine conduit très mal la chaleur (feutre 0,04 W/m/K, air immobile 0,024) | confirmé, extrait | [HyperPhysics](https://hyperphysics.gsu.edu/hbase/Tables/thrcn.html) |
+| Diazote : 511 m/s à 20 °C, vitesse quadratique moyenne | confirmé, extrait, et recalculé | [OpenStax, chez Lumen](https://courses.lumenlearning.com/suny-physics/chapter/13-4-kinetic-theory-atomic-and-molecular-explanation-of-pressure-and-temperature/) |
+| Chaleurs massiques : eau 4 186, huile environ 2 000, sable environ 830, fer 450 J/kg/K | confirmé, extrait | [Engineering Toolbox](https://engineeringtoolbox.com/specific-heat-capacity-d_391.html) |
+| Diffusivités : cuivre 1,11 × 10⁻⁴, fer 2,3 × 10⁻⁵, verre 3,4 × 10⁻⁷, pin 8,2 × 10⁻⁸ m²/s | confirmé, extrait | [Wikipédia](https://en.wikipedia.org/wiki/Thermal_diffusivity) |
+| Bain, casserole, pull, seaux, courbe de Maxwell, barre, deux boîtes | recalculés : petits pas de temps, intégrales, différences finies contre série de Fourier, triangle de Pascal, moyenne de mille hasards | calcul |
+| Glace 2,1 et eau 4,186 kJ/kg/K ; fondre 334, bouillir 2 257 kJ/kg ; −273,15 °C | connu, non relu | |
+
+Nos choix, pas des mesures : l'eau du bain à 50 et 10 °C ; un kilo de neige de 0,06 m² dont la surface reste la même pendant la fonte ; un centimètre de laine ; 10 watts par degré entre les deux seaux ; aucune chaleur perdue sur la plaque ; une barre isolée. Au bord de la mer seulement, l'eau bout à 100 °C.
