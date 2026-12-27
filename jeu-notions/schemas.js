@@ -17,6 +17,7 @@
     carres: function (p) { return p.map(function (a, i) { var r = 28 + i * 9, s = 'M' + (a[0] - r) + ' ' + (a[1] - r) + 'h' + 2 * r + 'v' + 2 * r + 'h' + -2 * r + 'z', k; for (k = 1; k <= i; k++) s += 'M' + (a[0] - r + 2 * r * k / (i + 1)) + ' ' + (a[1] - r) + 'v' + 2 * r + 'M' + (a[0] - r) + ' ' + (a[1] - r + 2 * r * k / (i + 1)) + 'h' + 2 * r; return s; }).join(''); },
     marches: function (p) { return p.map(function (a, i) { return (i ? 'V' + (a[1] + 24) : 'M0 ' + (a[1] + 24)) + 'H' + (i === 4 ? 600 : a[0] + 60); }).join(''); },
     orbite: function () { return 'M20 160A282 126 0 0 1 580 160M258 160a42 42 0 0 1 84 0'; },
+    arbre: function (p) { return 'M300 160V134' + p.map(function (a) { return 'M300 134Q' + a[0] + ' 134 ' + a; }).join(''); },
     onde: function () { var s = 'M0 80', x; for (x = 6; x <= 600; x += 6) s += 'L' + x + ' ' + (80 - 40 * Math.sin((x - 60) * Math.PI / 240)).toFixed(1); return s; }
   };
   function trait(s) { return '<path d="' + DECOR[s.decor](s.forme) + '"/>'; }
@@ -25,6 +26,7 @@
   function accueil() {
     Planche.arreter(); ici = null; document.body.dataset.ton = '0'; $('#liste').hidden = false; $('#chemin').hidden = $('#redire').hidden = $('#tous').hidden = true; $('#retour').hidden = false; if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     var z = $('#cartes'); z.textContent = ''; G.schemas.forEach(function (s) { var b = el('button', '', 'schema-carte ' + s.id); b.type = 'button'; b.dataset.id = s.id; b.innerHTML = image(s); b.appendChild(el('b', propre(s.question))); b.appendChild(el('small', s.nom + ' · ' + NIV[C[s.etapes[0][0]].niv][1] + ' → ' + NIV[C[s.etapes[4][0]].niv][1].toLowerCase())); b.onclick = function () { ouvrir(s, 0); }; z.appendChild(b); });
+    G.ailleurs.forEach(function (x) { var a = el('a', '', 'schema-carte ' + x[6]); a.href = x[0]; a.innerHTML = image({ forme: x[4], decor: x[5], id: '' }); a.appendChild(el('b', propre(x[1]))); a.appendChild(el('small', x[2] + ' · ' + x[3])); z.appendChild(a); });
     window.scrollTo(0, enPage);
   }
   function ouvrir(s, i) {

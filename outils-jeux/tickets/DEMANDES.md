@@ -25,7 +25,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Examens comme dans la vraie vie, avec un temps | À faire : [X5](X5.md) |
 | Le site devient une application Android et Apple | À faire : [X4](X4.md) |
 | Programmes officiels de plusieurs pays, chaque ligne avec ses jeux, le fil des années | CP et CE1 faits (P2). Suite : [P3](P3.md) à [P10](P10.md), [K7](K7.md) |
-| Grands schémas : algèbre, physique, chimie, vivant, littérature, philosophie, histoire, musique | Commencé : [K8](FAIT.md) à [K17](K17.md) |
+| Grands schémas : algèbre, physique, chimie, vivant, littérature, philosophie, histoire, musique | Commencé : [K8](FAIT.md) à [K17](K17.md) ; faits : la page d’entrée, le vivant ([K12](FAIT.md)) |
 | Œuvres importantes, littérature, musique, art | À faire : [H2](H2.md) à [H9](H9.md) |
 | D'autres instruments, la physique du son, l'oreille absolue, les voix | À faire : [M1](FAIT.md), [K17](K17.md) |
 | Culture du karaté et des autres sports ; cristaux ; robots en briques | Histoire du karaté, huit autres sports et cristaux faits le 27/12 : [A6](FAIT.md), [A4](FAIT.md). Reste : [A5](A5.md) |

@@ -31,7 +31,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [K9](tickets/K9.md) Grand schéma : statistique et hasard
 - [K10](tickets/K10.md) Grand schéma : physique
 - [K11](tickets/K11.md) Grand schéma : chimie
-- [K12](tickets/K12.md) Grand schéma : le vivant
 - [K13](tickets/K13.md) Grand schéma : littérature
 - [K14](tickets/K14.md) Grand schéma : philosophie
 - [K15](tickets/K15.md) Grand schéma : histoire
