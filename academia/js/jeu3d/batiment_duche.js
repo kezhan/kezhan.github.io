@@ -2,6 +2,7 @@
    descend dans les casemates, où les lanternes s'allument, et l'on remonte sur la terrasse, devant le donjon et le viaduc.
    Quand le grand coffre est ouvert, un feu d'artifice éclate au-dessus du château. */
 import {THREE, melange, hasard3D, PI, piece, planches, rampe, coffre, plein, porteChef, prix, eau, modele} from "./batiment_outils.js";
+import {balance} from "./batiment_balance.js";
 export const THEME = {ciel: "#BFE3F7", mur: "#FFEBE9", bois: "#7A4A33", boisClair: "#B0764A", vif: "#4FA9DF", planche: ["#DDB07C", "#D3A36E", "#E6BC8A"], pierre: "#DCCBCA", or: "#F2BC3D", rouge: "#DB4250", rougeS: "#B5303F", bleu: "#5FB9EA", roche: "#9C8E86"};
 const TAU = PI * 2, blanc = "#FFFFFF", noir = "#2B2733";
 const ecu = (e, x = 0, y = 0) => [[-.8, .9], [-.8, -.1], [-.55, -.65], [0, -1], [.55, -.65], [.8, -.1], [.8, .9]].map(([a, b]) => [x + a * e, y + b * e]);
@@ -48,7 +49,7 @@ export const CHOSES = {
 
 export async function construire(B){
   const {G, T, poser, sensible, part, cotes} = B, H = 1.6, C = -1.6;
-  campagne(B); pontLevis(B);
+  campagne(B); pontLevis(B); balance(B);
   const R = hasard3D(5), dalles = (A, x0, x1, z0, z1, y, c = T.pierre) => { let n = 0; for (let z = z0; z < z1 - .05; z += 1, n++) for (let x = x0 - (n % 2) * .8; x < x1; x += 1.6) { const a = Math.max(x0, x), b = Math.min(x1, x + 1.6); if (b - a > .1) A.boite((a + b) / 2, y - .12, z + .5, b - a - .05, .12, .95, melange(c, R() > .5 ? blanc : "#A89C94", R() * .32), {b: .02}); } };
   /* the ground: the hall, the casemates below, the terrace above */
   poser(piece(A => {
@@ -156,7 +157,7 @@ function pontLevis(B){
   eau(B, 22, 39.5, 60, 5.2, -.55, "#56BDE6"); poser(piece(A => { A.boite(22, -2, 39.5, 60, .2, 5.4, "#2E7FA3", {b: 0}); const H = hasard3D(4); [[36.75, .1], [42.2, -.1]].forEach(([z, d]) => { for (let j = 0; j < 2; j++) for (let x = -6; x < 50; x += 1.5) A.boite(x + (j % 2) * .7, -1.25 + j * .62, z + d, 1.46, .6, .5, melange(T.roche, "#D5C8BE", H() * .8), {b: .05}); });
     // the low wall of the court, with its battlements
     [[8, 17.4], [26.6, 36]].forEach(([a, b]) => { A.boite((a + b) / 2, 0, 36.25, b - a, .85, .55, T.mur, {b: .03}); for (let x = a + .4; x < b; x += .95) A.boite(x, .84, 36.25, .56, .4, .6, T.pierre, {b: .04}); });
-    [[10.4, 38.4], [14.3, 40.7], [29.5, 38.3], [33.2, 40.8]].forEach(([x, z], i) => A.tour(x, -.5, z, [[0, 0], [.5, .02], [.52, .06], [0, .05]], 14, i % 2 ? "#57B25A" : "#6CC366", {a0: i, arc: 5.7})); }));
+    [[10.4, 38.4], [14.3, 40.7], [25.4, 38.4], [30.3, 40.9]].forEach(([x, z], i) => A.tour(x, -.5, z, [[0, 0], [.5, .02], [.52, .06], [0, .05]], 14, i % 2 ? "#57B25A" : "#6CC366", {a0: i, arc: 5.7})); }));
   const g = new THREE.Group(), haut = new THREE.Group(); g.position.z = 36.1; g.add(haut); poser(g); let e = 1; B.suivre(o => { e = o.va(e, o.heros.z < 36 && o.heros.z > 26 ? .2 : 1, 7); g.scale.y = e; haut.visible = e > .5; });
   g.add(piece(A => [18.6, 25.4].forEach(x => tour(A, T, x, 0, 1.2, 4.1))));
   haut.add(piece(A => { [18.6, 25.4].forEach(x => { chapeau(A, T, x, 4.4, 0, 1.2, 2.6, T.rouge); drapeau(A, x, 6.9, 0, .9); }); A.boite(22, 3, 0, 4.6, 1.1, .8, T.mur, {b: .03}); for (let i = 0; i < 5; i++) A.boite(20.2 + i * .9, 4.08, 0, .5, .42, .86, T.pierre, {b: .04}); A.boite(22, 2.88, .02, 4.7, .16, .94, T.pierre, {b: .03}).forme(ecu(.42, 22, 3.55), T.or, {ep: .06, z: .42}).forme(ecu(.33, 22, 3.55), T.rouge, {ep: .04, z: .47}); couronne(A, 22, 3.52, .56, .16, "#FFE08A"); }));
@@ -164,7 +165,7 @@ function pontLevis(B){
   const chaines = [-1, 1].map(s => { const c = piece(A => { for (let i = 0; i < 16; i++) A.anneau(0, 0, (i + .5) / 16, .045, .014, "#8A8FA8", {n: 4, seg: 8, r: [i % 2 ? PI / 2 : 0, PI / 2, 0], e: [1, 1, 1]}); A.tige([0, 0, 0], [0, 0, 1], .014, "#8A8FA8", {n: 4}); }, {jette: false}); poser(c); return {c, s}; }), a = new THREE.Vector3(), b = new THREE.Vector3();
   let k = 0; B.suivre(o => { k = o.va(k, part("pont"), 1.6); const r = (1 - k) * 1.42; pont.rotation.x = -r; chaines.forEach(({c, s}) => { a.set(22 + s * 1.15, 3.1 * e, 36.5); b.set(22 + s * 1.1, .1 + Math.sin(r) * 4.7, z0 + Math.cos(r) * 4.7); c.position.copy(a); c.lookAt(b); c.scale.set(1, 1, a.distanceTo(b)); c.visible = e > .5; }); }); plein(B, G, "pont", 4, .4, 5, 22, -.25, 39.5);
   // two swans on the moat
-  [0, 1].forEach(i => { const c = piece(A => { A.boule(0, .1, 0, [.26, .22, .46], blanc, {n: 2}).tube([[0, .16, .34], [0, .5, .52], [0, .78, .42], [0, .82, .56]], .07, blanc, {n: 7, seg: 12}).boule(0, .82, .58, [.1, .09, .13], blanc, {n: 1}).tour(0, .8, .68, [[.05, 0], [0, .15]], 6, "#F08A3C", {r: [PI / 2, 0, 0]}); [-1, 1].forEach(s => A.boule(s * .2, .22, -.06, [.09, .17, .36], "#EEF3FA", {n: 1}).boule(s * .08, .85, .63, .02, noir, {n: 0})); }); poser(c); B.suivre(o => { const v = (o.calme ? 1 : o.t * .22) + i * 2.4, x = (i ? 31 : 13) + Math.cos(v) * 3, z = 39.5 + Math.sin(v) * 1.1; c.position.set(x, -.55, z); c.rotation.y = Math.atan2(-Math.sin(v) * 3, Math.cos(v) * 1.1); }); });
+  [0, 1].forEach(i => { const c = piece(A => { A.boule(0, .1, 0, [.26, .22, .46], blanc, {n: 2}).tube([[0, .16, .34], [0, .5, .52], [0, .78, .42], [0, .82, .56]], .07, blanc, {n: 7, seg: 12}).boule(0, .82, .58, [.1, .09, .13], blanc, {n: 1}).tour(0, .8, .68, [[.05, 0], [0, .15]], 6, "#F08A3C", {r: [PI / 2, 0, 0]}); [-1, 1].forEach(s => A.boule(s * .2, .22, -.06, [.09, .17, .36], "#EEF3FA", {n: 1}).boule(s * .08, .85, .63, .02, noir, {n: 0})); }); poser(c); B.suivre(o => { const v = (o.calme ? 1 : o.t * .22) + i * 2.4, x = (i ? 27.6 : 13) + Math.cos(v) * (i ? 2.2 : 3), z = 39.5 + Math.sin(v) * 1.1; c.position.set(x, -.55, z); c.rotation.y = Math.atan2(-Math.sin(v) * 3, Math.cos(v) * 1.1); }); });
 }
 
 /* the country: the vines of the near bank, hills, the viaduct and its tram */
@@ -174,7 +175,8 @@ function campagne(B){
     A.boite(22, -.5, 63, 130, .47, 41.6, h, {b: 0}); [[-24.5, 61], [68.5, 61]].forEach(([x, l]) => { A.boite(x, -.5, 8.5, l, .47, 56, h2, {b: 0}); A.boite(x, -.5, 39.6, l, .47, 5.4, h2, {b: 0}); }); [[10, 8], [34, 8]].forEach(([x, l]) => A.boite(x, -.5, 12, l, .47, 24.6, h2, {b: 0})); A.boite(22, -.5, -10, 32, .47, 20, h2, {b: 0});
     // the path and the rows of vines on each side
     for (let z = 42.5; z < 49; z += 1) [-.55, .55].forEach((d, i) => A.boite(22 + d, -.03, z + (i ? .3 : .1), 1.04, .07, .94, melange(T.pierre, blanc, H() * .4), {b: .03}));
-    [[9.5, 18.5], [25.5, 34.5]].forEach(([a, b]) => [43.6, 45.6, 47.6].forEach(z => { for (let x = a; x <= b + .01; x += 1.8) A.boite(x, -.03, z, .1, 1.15, .1, T.bois, {b: .01}); [.55, .95].forEach(y => A.tige([a, y, z], [b, y, z], .014, "#C9C3D8", {n: 4})); for (let x = a + .5; x < b; x += .9) { A.tige([x, -.03, z], [x + .06, .55, z], .04, "#8A5A3C").boule(x, .8, z, [.48, .32, .24], H() > .5 ? "#5BAE55" : "#76C05F", {n: 1, haut: "#B2DD7E"}); [0, 1, 2, 3].forEach(k => A.boule(x + .12 + (k % 2) * .09, .62 - Math.floor(k / 2) * .1, z + .24, .06, z === 45.6 ? "#B9D65A" : "#7A4FA8", {n: 0})); } }));
+    // (the great scales stand in the place of those on the right: batiment_balance.js)
+    [[9.5, 18.5]].forEach(([a, b]) => [43.6, 45.6, 47.6].forEach(z => { for (let x = a; x <= b + .01; x += 1.8) A.boite(x, -.03, z, .1, 1.15, .1, T.bois, {b: .01}); [.55, .95].forEach(y => A.tige([a, y, z], [b, y, z], .014, "#C9C3D8", {n: 4})); for (let x = a + .5; x < b; x += .9) { A.tige([x, -.03, z], [x + .06, .55, z], .04, "#8A5A3C").boule(x, .8, z, [.48, .32, .24], H() > .5 ? "#5BAE55" : "#76C05F", {n: 1, haut: "#B2DD7E"}); [0, 1, 2, 3].forEach(k => A.boule(x + .12 + (k % 2) * .09, .62 - Math.floor(k / 2) * .1, z + .24, .06, z === 45.6 ? "#B9D65A" : "#7A4FA8", {n: 0})); } }));
     // sheep hills, trees, far round hills
     for (let i = 0; i < 34; i++) { const x = i % 2 ? 38.5 + H() * 13 : 5.5 - H() * 13, z = -5 + H() * 54; if (z > 35 && z < 44) continue; arbreRond(A, x, z, 1.4 + H() * 1, 0, i % 3 ? undefined : {bas: "#C77A34", base: "#E8A045", haut: "#F8CF74"}); }
     [[11.2, 22, 1.4], [32.8, 21, 1.4], [11.4, 14, 1.5], [32.6, 14, 1.6], [11, 6, 1.6], [33, 5, 1.5]].forEach(([x, z, e]) => arbreRond(A, x, z, e)); [[-18, -26, 20], [6, -34, 17], [34, -34, 20], [62, -26, 21], [-34, 10, 14], [78, 10, 14]].forEach(([x, z, r], i) => A.boule(x, -4, z, [r, r * .55, r * .6], melange("#7DBB72", "#A9D99A", (i % 3) / 2), {n: 2}));

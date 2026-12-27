@@ -4,14 +4,29 @@ import {THREE, melange, PI, piece, planches, rampe} from "./batiment_outils.js";
 
 const COULEURS = ["#4F9BE8", "#5BBF6A", "#F2B632", "#E8654F", "#9B6BD8"];
 // une plaque où l'on écrit : dessin(ctx, l, h) la remplit ; rien n'est refait tant que la clé ne change pas
-function plaque(l, h, px = 128){
+export function plaque(l, h, px = 128){
   const c = document.createElement("canvas"); c.width = Math.round(l * px); c.height = Math.round(h * px); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(l, h), new THREE.MeshBasicMaterial({map: tx, transparent: true})); m.name = "clair"; let cle = null;
   m.ecrire = (k, dessin) => { if (k === cle) return; cle = k; const g = c.getContext("2d"); g.clearRect(0, 0, c.width, c.height); g.textAlign = "center"; g.textBaseline = "middle"; dessin(g, c.width, c.height); tx.needsUpdate = true; };
   return m;
 }
 const POLICE = t => `800 ${Math.round(t)}px "Baloo 2", system-ui, sans-serif`;
-function ecrit(g, t, x, y, taille, large, c){ let k = taille; g.font = POLICE(k); while (k > 10 && g.measureText(t).width > large) g.font = POLICE(k -= 3); g.fillStyle = c; g.fillText(t, x, y); }
+export function ecrit(g, t, x, y, taille, large, c){ let k = taille; g.font = POLICE(k); while (k > 10 && g.measureText(t).width > large) g.font = POLICE(k -= 3); g.fillStyle = c; g.fillText(t, x, y); }
+
+// the weights of the child: each at its place, or gone where lieu(rank, how many) says; the returned function moves them
+export function lesPoids(B, E){
+  const {G} = B, l = E.places.map(([x, y], i) => {
+    const g = new THREE.Group(), c = COULEURS[i], corps = piece(A => { A.tour(0, 0, 0, [[.4, 0], [.42, .06], [.36, .5], [.3, .58], [0, .6]], 20, [melange(c, "#1d2342", .25), c, c, melange(c, "#ffffff", .3), melange(c, "#ffffff", .3)]).anneau(0, .68, 0, .13, .045, "#6A6488", {seg: 16}); });
+    const p = plaque(.66, .5); p.position.set(0, .36, .43); p.rotation.x = -.32; g.add(corps, p); G.add(g); return {g, p, x: x + .5, z: y + .5, k: 0, but: 0, de: [x + .5, .09, y + .5], vers: [x + .5, .09, y + .5], cle: "", corps}; });
+  return (o, sur, petit, lieu, serre = 1) => {
+    l.forEach((q, i) => {
+      const p = POIDS.l[i]; q.g.visible = !!p; if (!p) return; const r = sur.indexOf(p), m = sur.length, e = (petit ? .86 + .06 * i : .78 + .07 * i) * (r >= 0 ? (m > 3 ? .86 : 1) * serre : 1), vers = r < 0 ? [q.x, .09, q.z] : lieu(r, m), cle = `${POIDS.region}${p.sur}${r}${m}`;
+      if (cle !== q.cle) { q.de = [q.g.position.x, q.g.position.y, q.g.position.z]; q.k = q.cle && !o.calme ? 0 : 1; q.cle = cle; } q.k = Math.min(1, q.k + o.dt * 2.1); const k = q.k * q.k * (3 - 2 * q.k), loin = Math.hypot(vers[0] - q.de[0], vers[2] - q.de[2]);
+      q.g.position.set(q.de[0] + (vers[0] - q.de[0]) * k, q.de[1] + (vers[1] - q.de[1]) * k + Math.sin(PI * k) * Math.min(1.5, loin * .45), q.de[2] + (vers[2] - q.de[2]) * k); q.g.scale.setScalar(e);
+      q.p.ecrire(nombrePoids(p.v) + petit, (g, l, h) => { g.fillStyle = "#FFFFFF"; g.beginPath(); g.roundRect(3, 3, l - 6, h - 6, 14); g.fill(); const pt = petit && p.v <= 9; ecrit(g, nombrePoids(p.v), l / 2, h * (pt ? .37 : .55), h * (pt ? .68 : .86), l - 14, "#1D2342"); if (pt) for (let j = 0; j < p.v; j++) { g.fillStyle = COULEURS[i]; g.beginPath(); g.arc(l / 2 + (j - (p.v - 1) / 2) * Math.min(9.5, 76 / p.v), h * .83, 4, 0, 7); g.fill(); } });
+    });
+  };
+}
 
 export function monteCharge(B){
   const E = epreuveDe(B.region); if (!E) return; const {G, T, poser} = B, H = E.h, [x0, x1, z0, z1] = E.haut, [a0, a1, c0, c1] = E.monte, mx = (a0 + a1) / 2, mz = (c0 + c1) / 2, bleu = "#4A5388", or = "#F2B632";
@@ -47,9 +62,7 @@ export function monteCharge(B){
   const but = plaque(2.12, .98); but.position.set(px, 1.18, pz - .885); G.add(but); boite(2.4, 1.9, 1.5, px, .85, pz - .3, E.dalle);
   /* the weights: one per place, whose value is on a plate turned to us */
   const socles = E.places.map(([x, y], i) => { const s = poser(piece(A => A.cyl(x + .5, 0, y + .5, .44, .07, "#8E8AA8", {n: 18}).cyl(x + .5, .06, y + .5, .36, .03, "#C9C3D8", {n: 18}))); boite(.96, 1, 1, x + .5, .45, y + .5, [x, y]); return s; });
-  const poids = E.places.map(([x, y], i) => {
-    const g = new THREE.Group(), c = COULEURS[i], corps = piece(A => { A.tour(0, 0, 0, [[.4, 0], [.42, .06], [.36, .5], [.3, .58], [0, .6]], 20, [melange(c, "#1d2342", .25), c, c, melange(c, "#ffffff", .3), melange(c, "#ffffff", .3)]).anneau(0, .68, 0, .13, .045, "#6A6488", {seg: 16}); });
-    const p = plaque(.66, .5); p.position.set(0, .36, .43); p.rotation.x = -.32; g.add(corps, p); G.add(g); return {g, p, x: x + .5, z: y + .5, k: 0, but: 0, de: [x + .5, .09, y + .5], vers: [x + .5, .09, y + .5], cle: "", corps}; });
+  const poids = lesPoids(B, E);
   void tour; void socles;
   B.sols.push([x0 - .4, x1, z0 - .35, z1 + .3, () => H], [a0, a1, c0, c1, () => POIDS.h]);
   let enf = 0;
@@ -62,12 +75,7 @@ export function monteCharge(B){
     // the slab goes down with what it carries, a little too low when it is too much
     const n = sommePoids(), part = POIDS.but ? Math.min(1.25, n / POIDS.but) : 0; enf = o.va(enf, part, 5); dalle.position.y = .24 - enf * .15;
     const sur = POIDS.l.filter(p => p.sur).sort((a, b) => a.rang - b.rang);
-    poids.forEach((q, i) => {
-      const p = POIDS.l[i]; q.g.visible = !!p; if (!p) return; const r = sur.indexOf(p), m = sur.length, e = (petit ? .86 + .06 * i : .78 + .07 * i) * (r >= 0 && m > 3 ? .86 : 1), pas = Math.min(.68, 1.9 / Math.max(1, m)), vers = r < 0 ? [q.x, .09, q.z] : [px + (r - (m - 1) / 2) * pas, dalle.position.y, pz + (m > 3 ? (r % 2 ? -.2 : .16) : .05)], cle = `${POIDS.region}${p.sur}${r}${m}`;
-      if (cle !== q.cle) { q.de = [q.g.position.x, q.g.position.y, q.g.position.z]; q.k = q.cle && !o.calme ? 0 : 1; q.cle = cle; } q.k = Math.min(1, q.k + o.dt * 2.1); const k = q.k * q.k * (3 - 2 * q.k), loin = Math.hypot(vers[0] - q.de[0], vers[2] - q.de[2]);
-      q.g.position.set(q.de[0] + (vers[0] - q.de[0]) * k, q.de[1] + (vers[1] - q.de[1]) * k + Math.sin(PI * k) * Math.min(1.5, loin * .45), q.de[2] + (vers[2] - q.de[2]) * k); q.g.scale.setScalar(e);
-      q.p.ecrire(nombrePoids(p.v) + petit, (g, l, h) => { g.fillStyle = "#FFFFFF"; g.beginPath(); g.roundRect(3, 3, l - 6, h - 6, 14); g.fill(); const pt = petit && p.v <= 9; ecrit(g, nombrePoids(p.v), l / 2, h * (pt ? .37 : .55), h * (pt ? .68 : .86), l - 14, "#1D2342"); if (pt) for (let j = 0; j < p.v; j++) { g.fillStyle = COULEURS[i]; g.beginPath(); g.arc(l / 2 + (j - (p.v - 1) / 2) * Math.min(9.5, 76 / p.v), h * .83, 4, 0, 7); g.fill(); } });
-    });
+    poids(o, sur, petit, (r, m) => { const pas = Math.min(.68, 1.9 / Math.max(1, m)); return [px + (r - (m - 1) / 2) * pas, dalle.position.y, pz + (m > 3 ? (r % 2 ? -.2 : .16) : .05)]; });
     but.ecrire(`${POIDS.but}|${n}|${juste}|${petit}`, (g, l, h) => {
       g.fillStyle = juste ? "#DDF5D8" : n > POIDS.but ? "#FFE1D6" : "#FFF8E8"; g.beginPath(); g.roundRect(2, 2, l - 4, h - 4, 16); g.fill();
       ecrit(g, nombrePoids(POIDS.but), l / 2, h * .37, h * .72, l * .8, "#1D2342"); ecrit(g, juste && sur.length < 2 ? "ça monte !" : sur.length ? sur.map(p => nombrePoids(p.v)).join(" + ") : "pose les poids", l / 2, h * .82, h * .27, l - 24, juste ? "#1F7A3E" : n > POIDS.but ? "#B53A22" : "#5A5F86");

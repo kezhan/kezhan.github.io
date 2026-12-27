@@ -31,7 +31,8 @@
   function plus(a, b, k) { return [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]; }
   var rang = {}, P1 = {}, P2 = {}; P1.moi = [0, 0, 0];
   for (var d = 0; d < 10; d++) { var s0 = sph(d, 10); P1['d:' + d] = [s0[0] * 620, s0[1] * 430, s0[2] * 620]; }
-  ids.forEach(function (i) { var e = T[i]; if (e.sorte !== 'jeu') return; var n = rang[e.dom] = (rang[e.dom] || 0) + 1, u = sph(n - 1, 19); P1[i] = plus(P1['d:' + e.dom], u, 150 + 40 * has()); });
+  var combien = {}; ids.forEach(function (i) { if (T[i].sorte === 'jeu') combien[T[i].dom] = (combien[T[i].dom] || 0) + 1; });      // autant de places que de jeux : une place de trop, et tout le ciel disparaissait
+  ids.forEach(function (i) { var e = T[i]; if (e.sorte !== 'jeu') return; var n = rang[e.dom] = (rang[e.dom] || 0) + 1, u = sph(n - 1, Math.max(19, combien[e.dom])); P1[i] = plus(P1['d:' + e.dom], u, 150 + 40 * has()); });
   window.Notions.notions.forEach(function (n, m) { var c = P1['d:' + (n.matiere === 'Physique' ? 4 : 0)], l = Math.hypot(c[0], c[1], c[2]), u = c.map(function (x) { return x / l; }), a0 = m * 2.2; n.cases.forEach(function (x, k) { var a = a0 + k * 0.62, r = 60 + k * 9; P1['s:' + x.id] = [c[0] + u[0] * (90 + k * 34) + Math.cos(a) * r, c[1] + u[1] * (90 + k * 34) + Math.sin(a) * r + (m - 1) * 60, c[2] + u[2] * (90 + k * 34) + Math.sin(a + 1) * r]; }); });
   ids.forEach(function (i) { if (P1[i]) return; var v = V[i].filter(function (x) { return P1[x.vers] && x.vers !== 'moi'; }).slice(0, 3), c = [0, 0, 0]; v.forEach(function (x) { c = plus(c, P1[x.vers], 1 / v.length); }); var u = sph(Math.floor(has() * 40), 40); P1[i] = plus(plus(c, u, 62 + 30 * has()), c, 0.1); });
   // des étoiles qui se touchent s'écartent un peu

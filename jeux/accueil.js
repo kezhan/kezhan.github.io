@@ -40,6 +40,7 @@
     var s = surprise(); $('#bonjour').textContent = (j ? 'Bonjour ' + j.nom + ' ! ' : 'Bonjour ! ') + (vus.length ? 'On continue ?' : 'Par quoi commence-t-on ?');
     if (vus.length) propose(vus[0], 'Je continue', true); propose(s, vus.length ? 'À découvrir' : 'Pour commencer', !vus.length); propose('academia', 'La grande aventure');
   }
+  if ($('#defiJour')) suivre($('#defiJour'), 'jeu-defi');      // le défi du jour : son titre et son image viennent de jeu-defi/jour.js
   $('#perso').addEventListener('click', function () { if (window.Scene3D && Scene3D.pret()) Scene3D.jouer(['saute', 'danse', 'salue'][Math.floor(Math.random() * 3)]); dire($('#bonjour').textContent); });
   // le personnage en 3D vient ensuite, quand la page est prête ; sans 3D, ou pour économiser les données, le dessin reste
   document.addEventListener('scene3d', function () { Scene3D.montrer($('#perso'), j || { perso: 'renard', couleur: JR.COULEURS[0], tenue: {} }); });

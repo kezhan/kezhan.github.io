@@ -7,25 +7,12 @@ window.Oreille = function (quand) {
   function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   function ecart(a, b) { return Math.abs((a - b + 126) % 12 - 6); }   // en demi-tons, l'octave ne compte pas
 
-  // YIN : la période du son, sur un signal réduit de moitié ; rend la hauteur MIDI, ou null si ce n'est pas une note claire
+  // la hauteur MIDI du son, réduit de moitié, ou null si ce n'est pas une note claire. Le calcul est Oreille.yin, tout en bas
   function hauteur() {
-    var taux = ctx.sampleRate / 2, n = 1024, max = Math.ceil(taux / 110), min = Math.floor(taux / 1200), x = new Float32Array(n + max + 2), debut = son.length - 2 * x.length, i, t, s, d;
+    var taux = ctx.sampleRate / 2, n = 1024, max = Math.ceil(taux / 110), min = Math.floor(taux / 1200), x = new Float32Array(n + max + 2), debut = son.length - 2 * x.length, i, r;
     for (i = 0; i < x.length; i++) x[i] = (son[debut + 2 * i] + son[debut + 2 * i + 1]) / 2;
-    var cmnd = new Float32Array(max + 2), somme = 0;
-    cmnd[0] = 1;
-    for (t = 1; t <= max + 1; t++) {
-      s = 0;
-      for (i = 0; i < n; i++) { d = x[i] - x[i + t]; s += d * d; }
-      somme += s; cmnd[t] = somme ? s * t / somme : 1;
-    }
-    for (t = min; t <= max; t++) {
-      if (cmnd[t] < 0.18) {
-        while (t < max && cmnd[t + 1] < cmnd[t]) t++;
-        var a = cmnd[t - 1], b = cmnd[t], c = cmnd[t + 1], q = a + c - 2 * b;
-        return 69 + 12 * Math.log(taux / (t + (q ? (a - c) / (2 * q) : 0)) / 440) / Math.LN2;
-      }
-    }
-    return null;
+    r = window.Oreille.yin(x, n, min, max, 0.18);
+    return r ? 69 + 12 * Math.log(taux / r.t / 440) / Math.LN2 : null;
   }
 
   // la note attendue au milieu d'un accompagnement : sa fréquence dépasse-t-elle ses voisines, et presque tout le reste ?
@@ -94,4 +81,24 @@ window.Oreille = function (quand) {
     if (ctx) ctx.close();
     flux = ctx = null;
   };
+};
+
+// YIN : la période d'un son, celle où il se ressemble le plus à lui-même. x : au moins n + max + 2 valeurs ; min et max : les périodes cherchées, en valeurs ; seuil : au-delà, ce n'est pas une note.
+// Rend { t: la période, d: ce qui diffère d'une période à l'autre (0 : rien, 1 : tout), c: la courbe }, ou null. Sert ici (hauteur) et dans jeu-notes/ecoute.js.
+window.Oreille.yin = function (x, n, min, max, seuil) {
+  var cmnd = new Float32Array(max + 2), somme = 0, i, t, s, d;
+  cmnd[0] = 1;
+  for (t = 1; t <= max + 1; t++) {
+    s = 0;
+    for (i = 0; i < n; i++) { d = x[i] - x[i + t]; s += d * d; }
+    somme += s; cmnd[t] = somme ? s * t / somme : 1;
+  }
+  for (t = min; t <= max; t++) {
+    if (cmnd[t] < seuil) {
+      while (t < max && cmnd[t + 1] < cmnd[t]) t++;
+      var a = cmnd[t - 1], b = cmnd[t], c = cmnd[t + 1], q = a + c - 2 * b;
+      return { t: t + (q ? (a - c) / (2 * q) : 0), d: b, c: cmnd };
+    }
+  }
+  return null;
 };
