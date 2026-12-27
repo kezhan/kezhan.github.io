@@ -54,6 +54,18 @@ window.Son = (function () {
     else if (p === 't') { onde('sine', 210, t, 0.36, 0.7 * v, 0.002, 105); souffle('lowpass', 1400, 0.7, t, 0.03, 0.2 * v); }
     else { souffle('highpass', 5200, 0.6, t, 1.1, 0.26 * v); souffle('bandpass', 8000, 2, t, 0.5, 0.2 * v); }
   };
+  // une corde pincée : le son est calculé une fois par note (musique.js), puis passe dans une petite caisse. Une corde pincée à nouveau s'arrête d'abord.
+  var pincees = {}, caisses = {}, tenues = {};
+  function caisse(ins) {
+    if (caisses[ins]) return caisses[ins]; var u = ins === 'ukulele', a = ctx.createBiquadFilter(), b = ctx.createBiquadFilter(), g = ctx.createGain(); a.type = b.type = 'peaking';
+    a.frequency.value = u ? 420 : 115; a.Q.value = 1.1; a.gain.value = 5; b.frequency.value = u ? 900 : 230; b.Q.value = 1.4; b.gain.value = 4; g.gain.value = 0.5; a.connect(b); b.connect(g); g.connect(sortie); return (caisses[ins] = a);
+  }
+  S.corde = function (ins, c, m, d, v) {
+    if (S.muet || !ouvrir()) return; var t = quand(d), k = ins + m, x = ctx.createBufferSource(), g = ctx.createGain(), f = tenues[ins + c]; if (f) try { f.gain.setTargetAtTime(0, t, 0.012); } catch (e) { /* déjà éteinte */ }
+    if (!pincees[k]) { var s = window.Musique.pincer(hz(ins === 'guitare' ? m - 12 : m), ctx.sampleRate, ins === 'guitare' ? 2.4 : 1.6, ins === 'guitare' ? 0.45 : 0.3), b = ctx.createBuffer(1, s.length, ctx.sampleRate); b.getChannelData(0).set(s); pincees[k] = b; }
+    x.buffer = pincees[k]; g.gain.setValueAtTime(v || 1, t); x.connect(g); g.connect(caisse(ins)); x.start(t); tenues[ins + c] = g; garder(x, g);
+  };
+  S.gratter = function (ins, notes, d) { var i = 0; notes.forEach(function (m, c) { if (m) S.corde(ins, c, m, (d || 0) + 0.02 * i++, 0.55); }); };      // du haut vers le bas ; 0 : la corde qu'on ne touche pas
   // l'accompagnement : une basse douce et deux notes de l'accord
   S.accord = function (basse, notes, d, duree, v) {
     if (S.muet || !ouvrir()) return; var t = quand(d); v = v || 1; duree = Math.min(2.4, Math.max(0.5, duree)); onde('triangle', hz(48 + basse), t, duree, 0.2 * v, 0.012); notes.slice(0, 3).forEach(function (n) { onde('sine', hz(60 + n), t + 0.01, duree * 0.8, 0.05 * v, 0.02); });

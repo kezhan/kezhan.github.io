@@ -1,4 +1,4 @@
-/* Les dessins : tout est en SVG, fait pour ce jeu. La mésange Mimi, le kiosque du soir, et les trois instruments. */
+/* Les dessins : tout est en SVG, fait pour ce jeu. La mésange Mimi, le kiosque du soir, et les instruments. */
 window.Dessins = (function () {
   'use strict';
   var D = {}, M = window.Musique;
@@ -42,7 +42,7 @@ window.Dessins = (function () {
   D.signe = function (n) {
     return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ({
       joue: '<path d="M7 4.500v15l12.500-7.500z" fill="currentColor"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>', encore: '<path d="M19 12a7 7 0 1 1-2.500-5.400M17 2.500v4.600h-4.600"/>',
-      note: '<path d="M9 18V5l10-2v13"/><circle cx="6.500" cy="18" r="2.700" fill="currentColor"/><circle cx="16.500" cy="16" r="2.700" fill="currentColor"/>', suite: '<path d="M5 12h13M13 6l6 6-6 6"/>', souffle: '<path d="M3 9h10a3 3 0 1 0-3-3M3 13h14a3 3 0 1 1-3 3M3 17h6"/>', reglage: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.300"/><circle cx="8" cy="17" r="2.300"/>'
+      note: '<path d="M9 18V5l10-2v13"/><circle cx="6.500" cy="18" r="2.700" fill="currentColor"/><circle cx="16.500" cy="16" r="2.700" fill="currentColor"/>', main: '<path d="M12 3v14M6.500 12l5.500 5.500 5.500-5.500M5 21h14"/>', suite: '<path d="M5 12h13M13 6l6 6-6 6"/>', souffle: '<path d="M3 9h10a3 3 0 1 0-3-3M3 13h14a3 3 0 1 1-3 3M3 17h6"/>', reglage: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.300"/><circle cx="8" cy="17" r="2.300"/>'
     })[n] + '</svg>';
   };
   /* ---------- les images de l'accueil ---------- */
@@ -52,8 +52,20 @@ window.Dessins = (function () {
       for (i = 0; i < 8; i++) s += '<rect x="' + (14 + i * 22) + '" y="' + (18 + i * 5) + '" width="19" height="' + (112 - i * 10) + '" rx="5" fill="' + M.NOTES[i].c + '"/><rect x="' + (17 + i * 22) + '" y="' + (18 + i * 5) + '" width="4" height="' + (112 - i * 10) + '" rx="2" fill="#fff" opacity=".35"/><circle cx="' + (23.5 + i * 22) + '" cy="' + (29 + i * 5) + '" r="2.500" fill="#fff"/><circle cx="' + (23.5 + i * 22) + '" cy="' + (119 - i * 5) + '" r="2.500" fill="#fff"/>';
       return '<svg viewBox="0 0 200 150"><path d="M6 32L194 66V80L6 50zM6 112L194 84V98L6 130z" fill="#a9683a"/>' + s + '<g stroke-linecap="round"><path d="M92 74L150 142" stroke="#f3d9ae" stroke-width="5"/><circle cx="91" cy="72" r="10" fill="#fff4dc" stroke="#d2ab71" stroke-width="2"/></g></svg>';
     }
+    if (id === 'ukulele' || id === 'guitare') return D.guitare(id === 'ukulele');
     if (id === 'batterie') return '<svg viewBox="0 0 320 240">' + D.batterie(true) + '</svg>';
     return '<svg viewBox="0 0 200 150"><g transform="rotate(-24 100 75) translate(4 57)"><path d="M0 12Q2 4 16 3H42V33H16Q2 32 0 24z" fill="url(#ivH)"/><path d="M42 2H150V34H42z" fill="url(#boisH)"/><path d="M150 0H190Q196 18 190 36H150z" fill="url(#ivH)"/><path d="M24 9h12l-3 9h-9z" fill="#3a2414"/><g fill="#3a1d0c">' + [60, 73, 86, 102, 115, 128, 141].map(function (x) { return '<circle cx="' + x + '" cy="17" r="4"/>'; }).join('') + '</g></g><g fill="#8a4cc8" stroke="#8a4cc8" stroke-width="3.500" transform="translate(-92 -4)"><path d="M150 40V18l14-4v22" fill="none"/><circle cx="146" cy="41" r="5"/><circle cx="160" cy="37" r="5"/></g></svg>';
+  };
+  // un ukulélé ou une guitare, en entier, penché : la caisse à gauche, la tête à droite
+  D.guitare = function (uke) {
+    var n = uke ? 4 : 6, i, s = '', y, a = uke ? ['#e58f45', '#8a4318', '#5b2a0f'] : ['#f6cd84', '#b5652a', '#6b3413'], h = uke ? 15 : 17, id = uke ? 'cu' : 'cg', L = uke ? 152 : 172;
+    for (i = 0; i < n; i++) { y = 60 - h / 2 + 2.5 + i * (h - 5) / (n - 1); s += '<path d="M40 ' + y + 'H' + L + '" stroke="#fffaf0" stroke-width="' + (uke ? 1.1 : 1.5 - i * 0.14) + '"/>'; }
+    for (i = 0; i < 3; i++) { y = L + 7 + i * 7; if (uke && i > 1) break; s += '<circle cx="' + y + '" cy="' + (60 - h / 2 - 5) + '" r="3" fill="#e9edf5"/><circle cx="' + y + '" cy="' + (60 + h / 2 + 5) + '" r="3" fill="#e9edf5"/>'; }
+    var corps = uke ? 'M14 60C14 34 34 27 52 33C64 37 68 39 78 36C96 31 106 42 106 60S96 89 78 84C68 81 64 83 52 87C34 93 14 86 14 60z' : 'M6 60C6 26 30 17 53 25C66 30 72 34 84 31C104 26 116 40 116 60S104 94 84 89C72 86 66 90 53 95C30 103 6 94 6 60z', fr = '';
+    for (i = 1; i < 8; i++) fr += 'M' + (L - i * (uke ? 7.5 : 8.5)) + ' ' + (60 - h / 2) + 'v' + h;
+    return '<svg viewBox="0 0 200 150"><defs><radialGradient id="' + id + '" cx=".38" cy=".4" r=".75"><stop offset="0" stop-color="#ffe3ac"/><stop offset=".45" stop-color="' + a[0] + '"/><stop offset="1" stop-color="' + a[1] + '"/></radialGradient></defs><g transform="rotate(-24 100 75) translate(0 15)">'
+      + '<path d="' + corps + '" fill="url(#' + id + ')" stroke="' + a[2] + '" stroke-width="4"/><circle cx="76" cy="60" r="' + (uke ? 13 : 16) + '" fill="#2a1408" stroke="#fff1d0" stroke-width="2.500"/><circle cx="76" cy="60" r="' + (uke ? 16.5 : 20) + '" fill="none" stroke="' + a[2] + '" stroke-width="1.500"/>'
+      + '<path d="M' + (uke ? 92 : 98) + ' ' + (60 - h / 2) + 'H' + L + 'v' + h + 'H' + (uke ? 92 : 98) + 'z" fill="#4a2614"/><path d="' + fr + '" stroke="#d8dde8" stroke-width="1.300"/><path d="M' + L + ' ' + (60 - h / 2 - 3) + 'h' + (uke ? 19 : 26) + 'q4 ' + (h / 2 + 3) + ' 0 ' + (h + 6) + 'h-' + (uke ? 19 : 26) + 'z" fill="' + a[1] + '" stroke="' + a[2] + '" stroke-width="2"/><path d="M' + L + ' ' + (60 - h / 2) + 'v' + h + '" stroke="#fff" stroke-width="3"/><path d="M38 ' + (60 - h / 2 - 3) + 'v' + (h + 6) + '" stroke="' + a[2] + '" stroke-width="6" stroke-linecap="round"/>' + s + '</g></svg>';
   };
   /* ---------- la batterie, vue du tabouret : 320 x 240 ---------- */
   D.ZONES = { y: [246, 44, 48], t: [166, 62, 40], h: [54, 86, 50], c: [98, 156, 44], g: [196, 168, 62] };      // centre et rayon de chaque pièce
