@@ -8,6 +8,7 @@ function ok(v, t) { if (!v) { ko++; console.log('✗ ' + t); } }
 // Deux jeux proches : qui fait quoi. Un jeu fondu garde son adresse et ses étoiles.
 var PROCHES = [
   [['jeu-corps', 'jeu-3d-corps'], 'relier', 'Le voyage en 3D fait voir le dedans du corps, le jeu plat le fait remonter et mesurer : chacun mène à l’autre.'],
+  [['jeu-vivant', 'jeu-microscope', 'jeu-3d-dinos'], 'relier', 'Le labo du vivant relie les étages, de la Terre à l’ADN, et fait voir la sélection et les parentés ; le microscope montre les cellules, les dinosaures le passé.'],
   [['jeu-lettres', 'jeu-ecriture'], 'relier', 'D’abord les grands gestes au doigt, puis le cahier, ses lignes et ses phrases : le premier mène au second.'],
   [['jeu-langues', 'jeu-anglais', 'jeu-allemand', 'jeu-espagnol', 'jeu-chinois', 'ile-aux-mots'], 'relier', 'L’école des langues est le cours, suivi dans l’ordre ; l’Île aux Mots, la cour de récréation pour réviser ; les jeux par langue, le voyage. Chacun mène à un autre.'],
   [['jeu-lecture', 'jeu-moulin', 'jeu-orthographe', 'jeu-grammaire'], 'garder', 'Lire les syllabes, entendre les sons, écrire les mots, construire la phrase : quatre étapes qui se suivent.'],

@@ -22,7 +22,7 @@ async function ouvrir(nav, l, h, base, o = {}) {
   };
   A.regler = (k, v) => p.evaluate(([k, v]) => { const r = document.querySelector('#outils [data-k="' + k + '"]'); r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); }, [k, v]);
   A.bouton = nom => p.locator('#outils button', { hasText: nom }).first().click();
-  A.toucher = g => p.evaluate(g => { const x = document.querySelector('#scene [data-g="' + g + '"]'); if (!x) throw new Error('rien à toucher : ' + g); x.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, g);
+  A.toucher = async g => { const q = await A.milieu(g).catch(() => { throw new Error('rien à toucher : ' + g); }); await p.mouse.click(q[0], q[1]); };      // un vrai toucher, au milieu : s'il tombe sur autre chose, l'étape n'est pas gagnée
   A.milieu = async g => { const b = await p.locator('#scene [data-g="' + g + '"]').boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
   A.tirer = async (g, vers) => { const a = await A.milieu(g), b = await A.milieu(vers); await p.mouse.move(a[0], a[1]); await p.mouse.down(); await p.mouse.move((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, { steps: 3 }); await p.mouse.move(b[0], b[1], { steps: 3 }); await p.mouse.up(); await p.waitForTimeout(80); };
   A.attendre = (k, quoi) => p.waitForFunction(k => { const e = Labo.etat(); return e.k >= k && (!e.verrou || e.k === e.n); }, k, { timeout: 8000 }).catch(() => ok(false, t + quoi + ' : l’étape ' + k + ' n’est pas gagnée'));
