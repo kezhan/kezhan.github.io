@@ -283,7 +283,7 @@
       for (m in ks) {
         var vus = ks[m].filter(function (a) { return a.o; }), nom = NOM[m], ici = { ch: l.ch, i: l.i, boite: vide(l, m) };
         if (!vus.length && m === 'barre' && L.base(l.ch) === 'f' && l.v && l.v.v.s === 'lie') continue;      // le f attaché n'a pas de barre
-        if (!vus.length) return { sur: true, code: 'marque', texte: 'Il manque ' + nom + ' sur ' + ton(l.ch) + '.', l: ici };
+        if (!vus.length) return { sur: true, code: 'marque', texte: 'Il manque ' + nom + (m === 'cedille' ? ' sous ' : ' sur ') + ton(l.ch) + '.', l: ici };
         ici.boite = bo(vus[0].o);
         if (m === 'trema') { if (vus.length < 2 && vus[0].o.taille < 24) return { sur: true, code: 'marque', texte: 'Il faut deux points sur ' + ton(l.ch) + '.', l: ici }; continue; }
         k = va(m, typeDe(vus[0].o.t.map(function (p) { return { x: p.x * r0.k / rr.k, y: p.y * r0.k / rr.k }; })), vus[0].o.taille * r0.k / rr.k); if (!k) return { sur: true, code: 'marque', texte: 'Regarde ' + nom + ' : ' + COMMENT[m], l: ici };
