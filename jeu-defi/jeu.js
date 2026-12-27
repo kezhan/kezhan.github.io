@@ -187,6 +187,8 @@
   /* ---------- aller et venir : le bouton « retour » de la tablette marche ---------- */
   var ignorer = false, premier = true;
   function route() { if (ignorer) { ignorer = false; return; } var n = J.numero(new Date()); if (n !== aujourd) { if (jour === aujourd) jour = n; aujourd = n; if (jour < n - PASSES) jour = n; } if (location.hash === '#carnet') relire(); else { if (location.hash === '#faire') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* adresse gardée */ } } accueil(jour, autre, false); } premier = false; }
+  // la réponse de la page vient sous les yeux, au-dessus des boutons du bas
+  $('gestes').addEventListener('click', function () { var r = document.querySelector('#gestes .retour'); if (r && r.textContent && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' }); });
   window.addEventListener('hashchange', route); $('maison').addEventListener('click', function () { S.bruit('pas'); if (location.hash) location.hash = ''; else route(); });
   $('redire').addEventListener('click', function () { S.dire(dernier); });
   $('son').addEventListener('click', function () { S.muet = !S.muet; this.setAttribute('aria-pressed', String(S.muet)); this.setAttribute('aria-label', S.muet ? 'Remettre le son' : 'Couper le son'); if (S.muet) S.taire(); else S.dire(dernier); });

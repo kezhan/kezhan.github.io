@@ -227,7 +227,7 @@
       x: ['La chaussette ne chauffe pas : elle empêche la chaleur de passer. Dehors, la chaleur ne peut pas entrer vite.', 'La laine garde de l’air immobile entre ses fils, et l’air immobile conduit mal la chaleur. Autour de toi, elle retient ta chaleur ; autour d’un glaçon, elle bloque celle de la pièce. C’est un isolant, dans les deux sens.'], h: 'Avant les frigos, on gardait la glace de l’hiver jusqu’à l’été, sous de la paille ou de la sciure.', cr: ['jeu-matiere', 'Fais fondre et geler'] },
     /* ---------- mesurer, compter ---------- */
     { i: 'angle', m: 'maths', t: 5, p: 1, n: 'La chasse aux angles droits', e: 'Avec une feuille toute déchirée, tu peux fabriquer un coin parfait.', f: ['1 feuille de papier, même abîmée'], g: '', a: '',
-      q: 'Combien d’angles droits y a-t-il dans la pièce où tu es ?', c: ['Moins de dix', 'Entre dix et trente', 'Bien plus'], ok: 2,
+      q: 'Dans la pièce où tu es, combien d’angles droits ?', c: ['Moins de dix', 'Entre dix et trente', 'Bien plus'], ok: 2,
       s: [['Plie la feuille une fois, n’importe comment. Appuie bien sur le pli.'], ['Plie encore, en posant le pli exactement sur lui-même. Le coin est un angle droit !'], ['Pose ton coin sur les objets : porte, livre, table. Cherche-les !']],
       fa: 'Trouve cinq choses qui ont un coin comme le tien.', lo: 'Trouve un angle plus fermé, un angle plus ouvert, et un objet sans aucun angle.', w: 'Ton coin plié rentre exactement dans le coin d’un livre.',
       v: { q: 'Tu déplies la feuille. Autour du point où les plis se croisent, combien d’angles droits ?', c: ['Deux', 'Quatre', 'Huit'], ok: 1 },

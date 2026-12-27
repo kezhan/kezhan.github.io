@@ -53,3 +53,5 @@ h1 { font-size: clamp(22px, 6vw, 30px); line-height: 1.08; font-weight: 800; tex
 @media (min-width: 900px) { #defi { min-height: 430px; } #image { flex-basis: 57%; display: grid; place-items: center; } body { font-size: 19px; } .jours { grid-template-columns: repeat(6, 1fr); } }
 @media (max-height: 420px) { h1 { font-size: 20px; line-height: 1.04; } .consigne { font-size: 19px; } #cote { gap: 6px; padding-top: 8px; } #texte { gap: 3px; } .moment { font-size: 15px; } #gestes { gap: 7px; } .choix { gap: 7px; } .rep { min-height: 44px; font-size: 17px; border-radius: 15px; } #suite { padding: 7px 18px 9px; } .fort, .doux { min-height: 46px; } header { padding: 4px 8px; } main { padding-top: 0; } #image .feuille { width: min(100%, 100dvh); } }
 @media (prefers-reduced-motion: reduce) { .outil.bat { animation-duration: .01s; } }
+
+#gestes .retour { scroll-margin: 10px 0 100px; }

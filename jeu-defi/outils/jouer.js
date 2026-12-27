@@ -24,9 +24,9 @@ async function ouvrir(nav, base, [l, h], o = {}) {
       return { petits: vus.filter(x => r(x).width < 43.5 || r(x).height < 43.5).map(x => nom(x) + ' ' + Math.round(r(x).width) + 'x' + Math.round(r(x).height)), large: document.documentElement.scrollWidth - W, dehors: vus.filter(x => r(x).left < -1 || r(x).right > W + 1).map(nom),
         caches: vus.filter(x => { const q = r(x), a = q.left + q.width / 2, b = q.top + q.height / 2, y = document.elementFromPoint(a, b); return y && q.top >= 0 && q.bottom <= H && !x.contains(y) && !y.closest('#joueurs-pastille') && !y.closest('#suite') && !y.closest('header'); }).map(nom),
         coupes: [...document.querySelectorAll('#cote *, header b, .jour b, .page b')].filter(x => x.getClientRects().length && x.clientWidth && !/^(svg|INPUT)$/i.test(x.tagName) && !x.closest('svg') && x.id !== 'gestes' && x.id !== 'texte' && (x.scrollWidth > x.clientWidth + 2)).map(nom),
-        suite: f && document.body.dataset.ecran !== 'carnet' ? r(f).top >= 0 && r(f).bottom <= H + 1 : true, image: !im || !im.getClientRects().length || r(im).width > 90 && r(im).height > 60 ? '' : Math.round(r(im).width) + 'x' + Math.round(r(im).height), faux: /NaN|undefined|null|\[object/.test(document.body.innerText) };
+        reponse: (() => { const q = document.querySelector('#gestes .retour'), z = document.querySelector('#suite'); return !q || !q.textContent || r(q).bottom <= r(z).top + 2 && r(q).top >= 0; })(), suite: f && document.body.dataset.ecran !== 'carnet' ? r(f).top >= 0 && r(f).bottom <= H + 1 : true, image: !im || !im.getClientRects().length || r(im).width > 90 && r(im).height > 60 ? '' : Math.round(r(im).width) + 'x' + Math.round(r(im).height), faux: /NaN|undefined|null|\[object/.test(document.body.innerText) };
     });
-    ok(!e.petits.length && e.large <= 0 && !e.dehors.length && !e.caches.length && !e.coupes.length && e.suite && !e.image && !e.faux, t + nom + ' ' + JSON.stringify(e)); if (CAP) await p.screenshot({ path: path.join(CAP, l + 'x' + h + '-' + nom.replace(/\W+/g, '-') + '.png') });
+    ok(!e.petits.length && e.large <= 0 && !e.dehors.length && !e.caches.length && !e.coupes.length && e.suite && e.reponse && !e.image && !e.faux, t + nom + ' ' + JSON.stringify(e)); if (CAP) await p.screenshot({ path: path.join(CAP, l + 'x' + h + '-' + nom.replace(/\W+/g, '-') + '.png') });
   };
   return A;
 }
