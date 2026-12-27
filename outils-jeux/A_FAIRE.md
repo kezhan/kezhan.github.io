@@ -80,7 +80,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [GR2](tickets/GR2.md) Des accueils qui racontent un lieu
 - [GR5](tickets/GR5.md) Le cahier de l’école et la carte des idées : moins de cases, plus d’images
 - [GR6](tickets/GR6.md) Philosophie : cinq portraits à poser
-- [J4](tickets/J4.md) Raconter : une anecdote, une blague, à ses parents ou à ses amis
 - [K19](tickets/K19.md) Le grand réseau des savoirs, relié à la vraie vie, clair et bien rangé
 - [Q4](tickets/Q4.md) Les deux sites d'anglais : tout se dit, et se réécoute
 - [M3](tickets/M3.md) Le kiosque des instruments : les cordes

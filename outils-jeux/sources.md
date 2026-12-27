@@ -2092,6 +2092,39 @@ Recherches faites ce jour-là ; textes et dessins à nous. Rien ne se goûte, pa
 - Poivre et savon : https://www.scientificamerican.com/article/use-surface-tension-to-make-pepper-dance/ ; pendule : https://aps.org/learning-resources/swinging-science
 - Le verre retourné, le pont, le bateau, l'arc-en-ciel, le téléphone, l'électricité statique, la capillarité, les cristaux : physique d'école, écrite de mémoire, pas recoupée par une page précise. À vérifier si l'une d'elles surprend.
 
+## À toi de raconter (jeu-raconter), vérifié le 27 décembre 2026
+Recherches web faites ce jour-là, lues **en extraits seulement**, jamais la page entière. Blagues, devinettes et virelangues : patrimoine commun, sans auteur connu, ou écrits ici ; aucun recueil n’a été ouvert. Mots, dessins et explications à nous.
+
+Les histoires vraies :
+- wombat : crottes en cubes, intestin raide par endroits et souple à d’autres, prix Ig Nobel : https://www.smithsonianmag.com/smart-news/scientists-have-solved-mystery-how-wombats-poop-cubes-180976898/ ; https://www.utas.edu.au/news/2021/1/28/1109-scientists-get-to-the-bottom-of-wombat-cubed-poo-mystery/
+- venus : 243 jours terrestres pour un tour sur elle-même, 225 pour un tour du Soleil. C’est le tour complet ; d’un lever de Soleil au suivant, il faut environ 117 jours : https://spaceplace.nasa.gov/all-about-venus/
+- eiffel : le fer s’allonge à la chaleur ; les chiffres diffèrent selon les sources, le jeu dit « quelques centimètres » : https://www.futura-sciences.com/planete/questions-reponses/monuments-tour-eiffel-change-t-elle-taille-12124/
+- flamant : gris à la naissance, rose par sa nourriture : https://www.futura-sciences.com/planete/questions-reponses/oiseaux-flamant-rose-pourrait-il-perdre-couleur-jour-lendemain-k2m6-25723/
+- girafe : sept vertèbres dans le cou, comme nous : https://www.snopes.com/fact-check/giraffes-neck-bones-humans/ ; https://pmc.ncbi.nlm.nih.gov/articles/PMC4547811
+- mouton : mouton, canard et coq, Versailles, 19 septembre 1783 : https://en.chateauversailles.fr/discover/history/key-dates/first-hot-air-balloon-flight ; https://www.herodote.net/21_novembre_1783-evenement-17831121.php
+- banane : la banane est une baie, la fraise non : https://www.livescience.com/57477-why-are-bananas-considered-berries.html ; https://www.mcgill.ca/oss/node/6843
+- velcro : George de Mestral, son chien et la bardane : https://www.wipo.int/fr/web/ip-advantage/w/stories/the-velcro-ip-story ; https://en.wikipedia.org/wiki/George_de_Mestral
+- neuvieme : Beethoven sourd, qu’on tourne vers le public. Le moment exact est discuté par les historiens : https://www.larousse.fr/encyclopedie/oeuvre/wd/135067
+- bikila : marathon de Rome, 1960, pieds nus : https://olympics.com/en/news/barefooted-bikila-steps-in-for-heroic-marathon-triumph ; https://worldathletics.org/heritage/news/abebe-bikila-1960-olympic-marathon-victory
+- muraille : on ne la voit pas à l’œil nu depuis la Lune : https://www.nasa.gov/image-article/great-wall ; https://www.scientificamerican.com/article/is-chinas-great-wall-visible-from-space/
+- manchot : le mâle couve l’œuf sur ses pattes : https://www.larousse.fr/encyclopedie/vie-sauvage/manchot/178190 ; https://fr.vikidia.org/wiki/Manchot_empereur
+- cheval : somnole debout, se couche pour rêver : https://www.scientificamerican.com/article/horses-stand-up-to-sleep-but-lie-down-perchance-to-dream/ ; https://www.livescience.com/animals/land-mammals/why-do-horses-sleep-standing-up
+- astronaute : quelques centimètres de plus dans l’espace : https://scientificamerican.com/article/astronauts-get-taller-in-space ; https://esa.int/kids/en/learn/Life_in_Space/Living_in_space/Growing_in_space
+- eclair : environ cinq fois plus chaud que la surface du Soleil : https://weather.gov/safety/lightning-temperature ; https://www.nssl.noaa.gov/education/svrwx101/lightning/
+- trex : plus de temps entre le stégosaure et lui qu’entre lui et nous : https://pubs.usgs.gov/gip/dinosaurs/together.html ; https://www.smithsonianmag.com/science-nature/on-dinosaur-time-65556840/
+- ornithorynque : des savants ont cru à une farce : https://www.discovermagazine.com/planet-earth/when-scientists-believed-the-adorable-platypus-was-a-hoax ; https://wifi.nhm.ac.uk/discover/the-platypus-puzzle.html
+- liberte : arrivée en morceaux, dans plus de deux cents caisses : https://www.nps.gov/parkhistory/online_books/hh/11/hh11j.htm ; https://www.smithsonianmag.com/smart-news/statue-liberty-arrived-350-pieces-180955920/
+- papillon : il goûte avec ses pattes : https://www.floridamuseum.ufl.edu/exhibits/blog/butterfly-moment-how-do-they-taste/ ; https://carleton.ca/biology/cu-faq/do-butterflies-really-taste-through-their-feet/
+- empreinte : des millions d’années, faute de vent et de pluie : https://space.com/14740-footprints-moon.html ; https://www.nbcnews.com/news/amp/wbna44429642
+- cleopatre : plus proche de la Lune que des pyramides : https://www.worldatlas.com/articles/so-cleopatra-lived-closer-in-time-to-the-first-lunar-landing-than-the-great-pyramids.html
+- moisi : Fleming, au retour de vacances, 1928 ; le jour exact est incertain : https://blog.sciencemuseum.org.uk/wonderful-things-penicillin-powder ; https://www.sciencehistory.org/historical-profile/alexander-fleming
+- pieuvre : trois cœurs, dont deux pour les branchies ; sang bleu, à cause du cuivre : https://www.smithsonianmag.com/science-nature/ten-wild-facts-about-octopuses-they-have-three-hearts-big-brains-and-blue-blood-7625828/ ; https://www.livescience.com/how-many-hearts-does-an-octopus-have
+- bebe : environ 270 os à la naissance, 206 adulte : voir plus haut, « Le corps » (même fait, déjà relu).
+
+Les tours : la flèche dans le verre d’eau ( https://letstalkscience.ca/volunteer-hands-on-activities/optical-inversion ) ; le verre retourné ( https://www.sfu.ca/physics/demos/demos-experiments/card-glass-burnaby.html ; https://scienceinschool.org/wp-content/uploads/2021/03/Issue52_FantasticFeats.pdf : l’air pousse sous la carte ; l’eau qui colle un peu à la carte aide aussi, le jeu ne le dit pas) ; le crayon mou ( https://www.livescience.com/rubber-pencil-illusion.html : l’explication complète est encore étudiée). Le nombre deviné se calcule : ((n + 4) × 2 − 6) ÷ 2 − n = 1, refait par verifier.js. **Non cherchés** : le trou dans la main et la feuille en accordéon, connus de tous et faciles à essayer.
+
+**Langage oral.** Le site du ministère n’a pas pu être ouvert. Des extraits d’Éduscol et d’une académie parlent, au cycle 2, de raconter, de décrire et de dire un texte en pensant à ceux qui écoutent ( https://maromme.circonscription.ac-normandie.fr/IMG/pdf/progressivite_oral_c2.pdf ). Le jeu ne cite donc aucune ligne officielle d’oral ; il est relié à celle, déjà relue, sur la chronologie d’un récit.
+
 ## « Écrire » (`cartes/objets/ecrire.js`, 27/12/2026)
 Lu en résumé de recherche, pas page entière.
 - Uruk, premières tablettes, surtout des comptes (vers 3350-3000 avant J.-C., « vers 3300 » est une date d’usage) : https://www.metmuseum.org/en/essays/the-origins-of-writing ; https://en.wikipedia.org/wiki/Proto-cuneiform
