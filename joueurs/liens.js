@@ -115,7 +115,7 @@
       'jeu-orchestre': [8, 'Reconnaître les instruments et jouer ensemble.', [], [], 'instrument'],
       'jeu-couleurs': [8, 'Mélanger la peinture, puis la lumière.', [], [], 'mélange'],
       'jeu-artistes': [8, 'Peindre à la manière des artistes.', [], [], 'tableau'],
-      'jeu-dessin': [8, 'Dessiner étape par étape.', ['formes'], [], 'étape'],
+      'jeu-dessin': [8, 'Voir les formes dans un objet, puis dessiner étape par étape.', ['formes'], [], 'étape'],
       'jeu-studio': [8, 'Fabriquer un dessin animé image par image.', [], [], 'image'],
 
       'jeu-emotions': [9, 'Nommer une émotion et trouver ce qui apaise.', [], [['f', 'Il cherche à comprendre les émotions des personnages en s’appuyant sur ses expériences personnelles']], 'colère'],

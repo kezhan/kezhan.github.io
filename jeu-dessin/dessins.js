@@ -34,6 +34,7 @@
     etoile: i('<path d="M16 3l4 8.600 9.300 1.200-6.900 6.400 1.800 9.300L16 23.900 7.800 28.500l1.800-9.300L2.700 12.800 12 11.600z" fill="#ffc52e"/>'),
     cadenas: i('<rect x="7" y="14" width="18" height="13" rx="3" fill="#ffd98a"/><path d="M11 14v-4c0-7 10-7 10 0v4M16 19v3" fill="none"/>'),
     oui: i('<path d="M6 17l7 7L26 9" fill="none"/>'),
+    idee: i('<path d="M16 3c-6 0-10 4-10 9 0 4 3 6 4 9h12c1-3 4-5 4-9 0-5-4-9-10-9z" fill="#ffd95a"/><path d="M11 25h10M13 29h6M16 21v-7l-3-3M16 14l3-3" fill="none"/>'),
     decrocher: i('<path d="M7 9h18l-2 19H9zM4 9h24M12 9V5h8v4M13 14v9M19 14v9" fill="#fffdf7"/>')
   };
   // l'accueil : le chevalet, avec un tableau qui se dessine tout seul (une seule fois)

@@ -19,7 +19,6 @@ var PROCHES = [
 ];
 // Les jeux anciens à reprendre, du plus faible au plus fort : jugés sur l'image, les gestes et ce qui manque.
 var REPRENDRE = [
-  ['jeu-dessin', 'On recopie un modèle, rien ne réagit : apprendre à voir les formes, puis dessiner librement et garder ses œuvres.'],
   ['jeu-emotions', 'Trois visages à reconnaître : passer par de petites histoires, et ce qu’on peut faire pour l’autre.'],
   ['jeu-pompiers', 'Joli, peu à apprendre : le feu, la fumée, les bons gestes, appeler le 112.'],
   ['jeu-patisserie', 'Ranger des gâteaux : de vraies recettes, doubler, partager, peser.'],

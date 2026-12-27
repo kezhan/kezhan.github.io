@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>J’apprends à dessiner</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Apprendre vraiment à dessiner, au doigt ou au stylet, étape par étape, au niveau de l’enfant : ronds, vagues, chat, voiture, bonhomme, puis renard, camion, dinosaure et personnage qui court. Les dessins s’animent et vont dans une galerie, sur l’appareil.">
+<meta name="description" content="Apprendre vraiment à dessiner, au doigt ou au stylet, en trouvant les formes cachées dans les objets, puis étape par étape, au niveau de l’enfant : ronds, vagues, chat, voiture, bonhomme, puis renard, camion, dinosaure et personnage qui court. Les dessins s’animent et vont dans une galerie, sur l’appareil.">
 <meta name="theme-color" content="#d3ebe3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body data-ecran="accueil">
 
@@ -54,6 +54,9 @@
         <button type="button" id="versGalerie" class="gros clair"></button>
       </div>
     </header>
+    <h2 id="titreVoir">Voir les formes</h2>
+    <ol id="objets"></ol>
+    <h2>Dessiner pas à pas</h2>
     <ol id="lecons"></ol>
   </section>
 
@@ -86,7 +89,8 @@
 <script src="peinture.js"></script>
 <script src="lecons.js"></script>
 <script src="grands.js"></script>
-<script src="dessins.js"></script>
-<script src="jeu.js"></script>
+<script src="voir.js"></script>
+<script src="dessins.js?v=2"></script>
+<script src="jeu.js?v=2"></script>
 </body>
 </html>

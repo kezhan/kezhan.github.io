@@ -6,12 +6,12 @@ var vu = function (J) { return J.eval(function () { return { serie: document.bod
 var avis = function (J) { return J.eval(function () { return (Joueurs.crans(Joueurs.actif().id).g['jeu-dessin'] || [0, 0])[1]; }); };
 var etat = function (J) { return J.eval(function () { var A = __atelier, S = A.S(), f = document.getElementById('vif').getBoundingClientRect(), et = S && S.lecon.etapes[S.e], q = et && (et.q || 'trace'), d = S && S.phase === 'dessin'; return { mode: A.mode(), phase: S && S.phase, e: S && S.e, q: q, essais: S && S.essais, ratees: S && S.ratees, f: [f.left, f.top, f.width / 1000], c: d && (q === 'touche' ? [et.bon(S.J)] : q === 'ombre' ? et.hachures(S.J) : A.restantes().map(function (x) { return x.c.p || [x.c.pt]; })) }; }); };
 module.exports = {
-  pret: function () { return !!window.__atelier && Lecons[9].length === 8 && !!document.documentElement.getAttribute('data-palier'); },
+  pret: function () { return !!window.__atelier && Lecons[9].length === 10 && !!document.documentElement.getAttribute('data-palier'); },
   partie: async function (J, age) {
-    var porte = await J.eval(function () { return document.documentElement.getAttribute('data-palier'); }), voulu = age < 6 ? '4' : age < 9 ? '7' : '9', tape = async function (s) { var b = await J.page.locator(s).first().boundingBox(); await J.page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); };
+    var porte = await J.eval(function () { return document.documentElement.getAttribute('data-palier'); }), voulu = age < 6 ? '4' : age < 9 ? '7' : '9', tape = async function (s) { await J.page.locator(s).first().scrollIntoViewIfNeeded(); var b = await J.page.locator(s).first().boundingBox(); await J.page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); };
     await J.pause(900); await J.controle('accueil'); await J.clic('.age[data-age="' + porte + '"]'); await J.pause(700); await J.controle('atelier');
     var c = await vu(J), k, s, x, avant, cdp, p, gen = {};
-    J.verifie(c.serie === voulu && c.facile === (voulu !== '4') && c.difficile === (voulu === '4') && c.n === { 4: 11, 7: 10, 9: 8 }[voulu], 'série ' + c.serie + ' (attendue ' + voulu + ') : ' + JSON.stringify(c)); J.note('série ' + c.serie);
+    J.verifie(c.serie === voulu && c.facile === (voulu !== '4') && c.difficile === (voulu !== '9') && c.n === { 4: 15, 7: 13, 9: 10 }[voulu], 'série ' + c.serie + ' (attendue ' + voulu + ') : ' + JSON.stringify(c)); J.note('série ' + c.serie);
     if (voulu !== '9') return;
     cdp = await J.page.context().newCDPSession(J.page);
     var trace = async function (pts, f) {
@@ -20,7 +20,7 @@ module.exports = {
       for (i = 1; i < pts.length; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: m(pts[i]) });
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await J.pause(120);
     };
-    avant = await avis(J); await tape('.lecon'); await J.pause(500);
+    avant = await avis(J); await tape('#lecons .lecon'); await J.pause(500);
     for (k = 0; k < 40; k++) {
       s = await etat(J); if (s.phase !== 'dessin') break;
       if (!gen[s.q] && s.q !== 'ombre') { gen[s.q] = 1; await trace(s.q === 'touche' ? [[500, 760]] : [[300, 700], [380, 620], [300, 560], [420, 520], [320, 480]], s.f); x = await etat(J); J.verifie(x.essais === s.essais + 1 && x.e === s.e, 'erreur non vue à une étape « ' + s.q + ' »'); await J.pause(400); await J.controle('aide ' + s.q); s = await etat(J); }

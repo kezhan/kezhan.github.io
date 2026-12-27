@@ -99,7 +99,7 @@
 ## Créer
 
 - `jeu-couleurs` (Musique et arts) Mélanger la peinture, puis la lumière.
-- `jeu-dessin` (Musique et arts) Dessiner étape par étape.
+- `jeu-dessin` (Musique et arts) Voir les formes dans un objet, puis dessiner étape par étape.
 - `jeu-pixel` (Formes et espace) Copier sur un quadrillage, faire une symétrie.
 - `jeu-artistes` (Musique et arts) Peindre à la manière des artistes.
 - `jeu-studio` (Musique et arts) Fabriquer un dessin animé image par image.
@@ -146,14 +146,13 @@ Ont déménagé (étoiles gardées) : balance vers `jeu-mesures`, sudoku vers `j
 
 ## À reprendre, du plus faible au plus fort
 
-1. `jeu-dessin` : On recopie un modèle, rien ne réagit : apprendre à voir les formes, puis dessiner librement et garder ses œuvres.
-2. `jeu-emotions` : Trois visages à reconnaître : passer par de petites histoires, et ce qu’on peut faire pour l’autre.
-3. `jeu-pompiers` : Joli, peu à apprendre : le feu, la fumée, les bons gestes, appeler le 112.
-4. `jeu-patisserie` : Ranger des gâteaux : de vraies recettes, doubler, partager, peser.
-5. `jeu-olympiades` : Toucher au bon moment : chronomètre, mesures, records comparés ; les sports et ce qu’ils demandent.
-6. `jeu-ferme` : Quatre saisons en images : une ferme qui vit, où l’on revient.
-7. `jeu-maison` : Proche des vraies tâches : le relier au carnet des missions.
-8. `jeu-aeroport` : Panneaux et questions : voler vraiment, le vent et la portance.
-9. `jeu-ponts` : Une bonne idée, une seule vue : voir les forces, casser, recommencer.
-10. `jeu-3d-dinos` : De beaux animaux, peu de défis : chantier de fouille, échelle du temps.
-11. `jeu-3d-safari` : On cherche et on photographie : chaînes alimentaires, traces, vrais comportements.
+1. `jeu-emotions` : Trois visages à reconnaître : passer par de petites histoires, et ce qu’on peut faire pour l’autre.
+2. `jeu-pompiers` : Joli, peu à apprendre : le feu, la fumée, les bons gestes, appeler le 112.
+3. `jeu-patisserie` : Ranger des gâteaux : de vraies recettes, doubler, partager, peser.
+4. `jeu-olympiades` : Toucher au bon moment : chronomètre, mesures, records comparés ; les sports et ce qu’ils demandent.
+5. `jeu-ferme` : Quatre saisons en images : une ferme qui vit, où l’on revient.
+6. `jeu-maison` : Proche des vraies tâches : le relier au carnet des missions.
+7. `jeu-aeroport` : Panneaux et questions : voler vraiment, le vent et la portance.
+8. `jeu-ponts` : Une bonne idée, une seule vue : voir les forces, casser, recommencer.
+9. `jeu-3d-dinos` : De beaux animaux, peu de défis : chantier de fouille, échelle du temps.
+10. `jeu-3d-safari` : On cherche et on photographie : chaînes alimentaires, traces, vrais comportements.
