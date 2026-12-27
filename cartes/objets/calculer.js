@@ -1,7 +1,7 @@
 // La lignée « Calculer » : cinq objets que l'on fait vraiment marcher, et ce qu'on demande à chacun.
 // creer(S, t) rend l'objet (scene.js) ; defis(t) rend les demandes : { dire, but(objet) → vrai ou un conseil, garde: l'objet reste comme il est }.
 // t : le niveau, de 0 (compter jusqu'à 5) à sans fin ; il monte chaque fois que l'objet est réussi.
-import { THREE, M, piece, pave, toile, mot, plat } from './scene.js';
+import { THREE, M, piece, pave, toile, mot, plat } from './scene.js?v=2';
 const h = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), PI = Math.PI, NB = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
 const vise = n => o => o.valeur() === n || (o.valeur() < n ? 'Tu as ' + NB(o.valeur()) + '. Il en faut plus.' : 'Tu as ' + NB(o.valeur()) + '. C’est trop.');
 const cylindre = (r, l, n = 32) => new THREE.CylinderGeometry(r, r, l, n);
@@ -93,7 +93,7 @@ function pascaline(S, t) {
   function etiquette(m) { const o = toile(256, 124, (x, l, hh) => { x.fillStyle = '#4a2c12'; x.font = '800 52px "Baloo 2", system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(m, l / 2, hh / 2, l - 8); }); o.peindre(); return o.mat; }
   const tourner = (k, delai) => { const de = tours[k]++, a = tours[k]; v[k] = a % 10; S.geste(260, u => { tambours[k].rotation.x = R0 + (de + u) * PI / 5; roues[k].rotation.y = -(de + u) * PI / 5; }, { delai }); if (v[k] === 0 && k < N - 1) tourner(k + 1, (delai || 0) + 170); };
   const R0 = pascaline.r0; tambours.forEach(m => { m.rotation.x = R0; });
-  const o = { groupe: G, valeur: () => v.reduce((s, c, k) => s + c * 10 ** k, 0), toucher(g) { if (!g.startsWith('roue')) return; tourner(+g[4]); o.change(1); }, tourner(g, n) { if (!g.startsWith('roue')) return false; if (n > 0) { for (let i = 0; i < n; i++) tourner(+g[4], i * 60); o.change(1); } return true; }, zero() { for (let k = 0; k < N; k++) { v[k] = tours[k] = 0; tambours[k].rotation.x = R0; roues[k].rotation.y = 0; } o.change(); S.demander(); }, change() {} };
+  const o = { groupe: G, affiche: () => tambours.reduce((s, m, k) => s + (Math.round((m.rotation.x - R0) / (PI / 5)) % 10) * 10 ** k, 0), valeur: () => v.reduce((s, c, k) => s + c * 10 ** k, 0), toucher(g) { if (!g.startsWith('roue')) return; tourner(+g[4]); o.change(1); }, tourner(g, n) { if (!g.startsWith('roue')) return false; if (n > 0) { for (let i = 0; i < n; i++) tourner(+g[4], i * 60); o.change(1); } return true; }, zero() { for (let k = 0; k < N; k++) { v[k] = tours[k] = 0; tambours[k].rotation.x = R0; roues[k].rotation.y = 0; } o.change(); S.demander(); }, change() {} };
   return o;
 }
 pascaline.r0 = -2 * PI / 5;   // le 0 en haut du tambour

@@ -53,25 +53,29 @@ export function etabli(cadre) {
   const soleil = new THREE.DirectionalLight('#fff1d6', 2.3); soleil.position.set(-3.5, 8, 4.5); soleil.castShadow = true; soleil.shadow.mapSize.set(2048, 2048); Object.assign(soleil.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 22 }); soleil.shadow.bias = -.0004; soleil.shadow.normalBias = .02; soleil.shadow.radius = 5; scene.add(soleil);
   const ombre = new THREE.Mesh(new THREE.CircleGeometry(14, 48), new THREE.ShadowMaterial({ opacity: .22 })); ombre.rotation.x = -Math.PI / 2; ombre.receiveShadow = true; scene.add(ombre);
   const pivot = new THREE.Group(); scene.add(pivot);
-  let objet = null, tours = 0, haut = .8, zoom = 1, boucle = 0, vivant = true; const gestes = [], prises = new Map(), viseur = new THREE.Raycaster(), centre = new THREE.Vector3(), coins = [];
+  let objet = null, tours = 0, haut = .8, zoom = 1, boucle = 0, vivant = true; const gestes = [], prises = new Map(), viseur = new THREE.Raycaster(), centre = new THREE.Vector3(), milieu = new THREE.Vector3(), coins = [];
 
   function cadrer() {
     const l = cadre.clientWidth || 10, h = cadre.clientHeight || 10; rendu.setSize(l, h, false); cam.aspect = l / h;
-    // la plus petite distance où tous les coins de l'objet se voient
-    const dir = new THREE.Vector3(Math.sin(tours) * Math.cos(haut), Math.sin(haut), Math.cos(tours) * Math.cos(haut)); let d = 2; const v = new THREE.Vector3();
+    // la plus petite distance où tout l'objet se voit, l'objet au milieu de l'image
+    const dir = new THREE.Vector3(Math.sin(tours) * Math.cos(haut), Math.sin(haut), Math.cos(tours) * Math.cos(haut)), v = new THREE.Vector3(), dx = new THREE.Vector3(), dy = new THREE.Vector3(); let d = 14; centre.copy(milieu);
     cam.updateProjectionMatrix();
-    for (let k = 0; k < 40; k++) { cam.position.copy(centre).addScaledVector(dir, d); cam.lookAt(centre); cam.updateMatrixWorld(); if (coins.every(c => { v.copy(c).project(cam); return Math.abs(v.x) < .93 && Math.abs(v.y) < .93 && v.z < 1; })) break; d *= 1.06; }
+    for (let k = 0; k < 7; k++) {
+      cam.position.copy(centre).addScaledVector(dir, d); cam.lookAt(centre); cam.updateMatrixWorld(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9;
+      coins.forEach(c => { v.copy(c).project(cam); x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); });
+      cam.matrixWorld.extractBasis(dx, dy, v); const H = d * Math.tan(cam.fov * Math.PI / 360); centre.addScaledVector(dx, (x0 + x1) / 2 * H * cam.aspect).addScaledVector(dy, (y0 + y1) / 2 * H); d = Math.max(3, d * Math.max(x1 - x0, y1 - y0) / 1.84);
+    }
     cam.position.copy(centre).addScaledVector(dir, d / zoom); cam.lookAt(centre);
   }
   function image(t) {
     boucle = 0; if (!vivant) return;
-    for (let i = gestes.length - 1; i >= 0; i--) { const g = gestes[i], u = Math.max(0, Math.min(1, (t - g.t) / g.ms)); if (t < g.t) continue; g.f(g.droit ? u : u * u * (3 - 2 * u)); if (u === 1) { gestes.splice(i, 1); if (g.fin) g.fin(); } }
+    gestes.slice().forEach(g => { if (t < g.t) return; const u = Math.min(1, (t - g.t) / g.ms); g.f(g.droit ? u : u * u * (3 - 2 * u)); if (u === 1) { gestes.splice(gestes.indexOf(g), 1); g.fin(); } });   // dans l'ordre : le dernier geste a le dernier mot
     if (objet && objet.temps) objet.temps(t);
-    rendu.render(scene, cam); if (gestes.length || (objet && objet.temps && !CALME.matches)) demander();
+    rendu.render(scene, cam); if (gestes.length || (objet && objet.temps && (!CALME.matches || (objet.actif && objet.actif())))) demander();
   }
   const demander = () => { if (!boucle && vivant) boucle = requestAnimationFrame(image); };
-  // un mouvement : f(0 → 1) en ms, après un délai
-  function geste(ms, f, o = {}) { return new Promise(fin => { gestes.push({ t: performance.now() + (CALME.matches ? 0 : o.delai || 0), ms: CALME.matches ? 1 : ms, f, droit: o.droit, fin }); demander(); }); }
+  // un mouvement : f(0 → 1) en ms, après un délai ; `cle` : il remplace celui qui porte la même clé
+  function geste(ms, f, o = {}) { if (o.cle) for (let i = gestes.length - 1; i >= 0; i--) if (gestes[i].cle === o.cle) gestes.splice(i, 1); return new Promise(fin => { gestes.push({ t: performance.now() + (CALME.matches ? 0 : o.delai || 0), ms: CALME.matches ? 1 : ms, f, droit: o.droit, cle: o.cle, fin }); demander(); }); }
 
   // ---- les doigts : une pièce répond, le vide tourne la table, deux doigts approchent
   const el = rendu.domElement; el.style.touchAction = 'none';
@@ -93,7 +97,7 @@ export function etabli(cadre) {
 
   function poser(o, vue) {
     if (objet) pivot.remove(objet.groupe); objet = o; pivot.add(o.groupe); tours = vue && vue[0] || 0; haut = vue && vue[1] || .85; zoom = 1;
-    const b = new THREE.Box3().setFromObject(o.cadre || o.groupe); b.getCenter(centre); coins.length = 0; [b.min.x, b.max.x].forEach(x => [b.min.y, b.max.y].forEach(y => [b.min.z, b.max.z].forEach(z => coins.push(new THREE.Vector3(x, y, z))))); cadrer(); demander();
+    new THREE.Box3().setFromObject(o.groupe).getCenter(milieu); coins.length = 0; o.groupe.updateMatrixWorld(true); o.groupe.traverse(m => { if (!m.isMesh || !m.geometry.attributes.position) return; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox; if (b.isEmpty()) return; [b.min.x, b.max.x].forEach(x => [b.min.y, b.max.y].forEach(y => [b.min.z, b.max.z].forEach(z => coins.push(new THREE.Vector3(x, y, z).applyMatrix4(m.matrixWorld))))); }); cadrer(); demander();
   }
   // l'objet tourne sur lui-même, s'envole, et le suivant arrive
   async function evoluer(suivant, vue) {
