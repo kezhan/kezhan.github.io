@@ -39,7 +39,7 @@
 - `jeu-3d-fusee` (Sciences) Construire une fusée par étages, tourner autour de la Terre.
 - `jeu-sante` (Vivre et grandir) Se laver les mains, dormir, bien manger.
 - `jeu-internet` (Techniques et numérique) Comment voyage un message, et les bons réflexes en ligne.
-- `jeu-chimie` (Sciences) Du verre au noyau : états, mélanges, molécules, réactions, atomes. En partie au-delà du programme.
+- `jeu-chimie` (Sciences) Du verre au noyau : états, mélanges, molécules, atomes. En partie au-delà du programme.
 
 ## Nature
 
