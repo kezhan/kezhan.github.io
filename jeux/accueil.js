@@ -1,4 +1,4 @@
-/* L'accueil : le monde des jeux. Le héros propose une suite, dix îles se touchent, et la recherche trouve tout.
+/* L'accueil : le monde des jeux. Le héros propose une suite, onze îles se touchent, et la recherche trouve tout.
  * Îles et jeux : monde.js ; titres et phrases : ile-des-jeux/jeux.js. Rien à écrire ici quand un jeu arrive. L'adresse dit où l'on est (#ile-musique, #tous) : le bouton « retour » de la tablette marche.
  * Sans script, la liste de tous les jeux reste là. */
 (function () {

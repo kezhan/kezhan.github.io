@@ -103,7 +103,7 @@
     var l = [2, 3, 4][k], m = mel('ABGFKR'.split('')).slice(0, l), b = r(k < 1 ? 31 : 41, 99), bon = m[(b - 1) % l], z = b - (b - 1) % l - 1;
     return choix(bon, m.filter(function (x) { return x !== bon; }), { dit: 'La suite se répète. Quelle est la ' + rang(b, 1) + ' lettre ?', vue: gros(serie(l * 2 + 1, function (i) { return m[i % l]; }).join(' ') + '…'), aide: 'Le motif a ' + l + ' lettres. Après ' + z + ' lettres, il recommence au début. Il reste ' + pl(b - z, 'lettre') + ' à compter.' });
   };
-  O.cubes100 = cubes100;
+  O.cubes100 = cubes100; O.nombre = function (n) { return String(n).replace(/\B(?=(\d{3})+$)/g, N); };      // 3452 s'écrit 3 452
 
   /* ===== les fractions ===== */
   var NOMS_D = { 2: 'demi', 3: 'tiers', 4: 'quart', 5: 'cinquième', 6: 'sixième', 8: 'huitième', 10: 'dixième', 7: 'septième', 9: 'neuvième', 12: 'douzième' };
@@ -679,4 +679,7 @@
     if (k === 3) { col = varies(3, 1, 9); t.forEach(function (x, y) { x[j] = col[y]; }); var b = col.indexOf(Math.max.apply(null, col)); return choix(l[b], l.filter(function (x, y) { return y !== b; }), { dit: deb + 'Quelle ligne a le plus ' + de(S[1]) + ' ' + S[5] + ' ' + c[j] + ' ?', vue: tableauD(c, l, t), aide: 'Dans la colonne « ' + c[j] + ' », le plus grand nombre est ' + col[b] + ' : c’est la ligne « ' + l[b] + ' ».' }); }
     t = serie(3, function () { var x = varies(2, 2, 9); return x.concat(x[0] + x[1]); }); j = r(0, 1); var bon = t[i][j], tot = t[i][2], autre = t[i][1 - j]; t[i][j] = '?'; return nombre(bon, deb + 'Quel nombre faut-il à la place du point d’interrogation ?', tableauD([c[0], c[1], 'total'], l, t), 'Le total de la ligne est ' + tot + '. ' + tot + ' − ' + autre + ' = ' + bon + '.');
   };
+  // ce que le CE2 (exos-ce2.js) reprend
+  O.ce1 = { plaque: plaque, liste: liste, gros: gros, pile: pile, frac: frac, fr: fr, dessinFrac: dessinFrac, deuxBandes: deuxBandes, comparerFrac: comparerFrac, assiettes: assiettes, egalite: egalite, TROU: TROU, calcul: calcul, sauter: sauter, barres: barres, reglette: reglette, OBJ: OBJ, boite: boite, balance: balance, egal: egal, trier: trier, et: et, vueArgent: vueArgent, somme: somme, plein: plein, etiquettes: etiquettes, instants: instants, dureeT: dureeT,
+    solide: solide, UNS: UNS, LES: LES, OBJ_S: OBJ_S, NBS: NBS, pastille: pastille, vitrine: vitrine, tourne: tourne, pointsF: pointsF, chemin: chemin, figureF: figureF, milieu: milieu, equerre: equerre, cote: cote, coin: coin, barresD: barresD, tableauD: tableauD, etiq: etiq, ENQ: ENQ, TABS: TABS, de: de };
 })(typeof window === 'undefined' ? global : window);

@@ -247,9 +247,11 @@
     document.addEventListener('joueur', montrer); document.addEventListener('points', montrer);
   }
   // Une page commence quand on sait qui joue, et quand le personnage a son paquet de départ.
+  // Mémoire du navigateur refusée ou pleine : aucun personnage ne peut se créer, alors on joue sans.
+  function gardable() { try { localStorage.setItem('cartes-essai', '1'); localStorage.removeItem('cartes-essai'); return true; } catch (e) { return false; } }
   function demarrer(suite) {
     function depart() { document.body.dataset.age = age(); if (!lire().depart) ouvrir(suite); else suite(); }
-    if (Joueurs.courant()) depart(); else QuiJoue.ouvrir(function () { document.dispatchEvent(new Event('joueur')); depart(); });
+    if (Joueurs.courant() || !gardable()) depart(); else QuiJoue.ouvrir(function () { document.dispatchEvent(new Event('joueur')); depart(); });
   }
 
   window.Album = { lire: lire, ecrire: ecrire, un: un, tous: tous, nombre: nombre, hasard: hasard, melange: melange, faux: faux, echappe: echappe, age: age, rarete: rarete,
