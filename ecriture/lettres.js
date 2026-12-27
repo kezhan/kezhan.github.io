@@ -8,7 +8,7 @@
   // « | » sépare les façons de faire, « ; » les traits (le crayon se lève), comme dans cursive.js
   var ROND = 'M84 -78 C74 -106 10 -106 10 -50 C10 8 74 8 84 -40', ROND2 = 'M62 -98 C40 -108 10 -96 10 -50 C10 8 74 8 84 -46 L84 -98 ';
   var SCRIPT = {
-    a: ROND + ' L84 -100 L84 0|' + ROND + ' L84 -60;M84 -100 L84 0|M20 -84 C40 -106 82 -106 82 -66 L82 0;M82 -58 C40 -64 8 -52 10 -26 C14 6 66 4 82 -24',
+    a: ROND + ' L84 -100 L84 0|' + ROND + ' L84 -60;M84 -100 L84 0|M84 -100 L84 0;M84 -78 C74 -106 10 -106 10 -50 C10 8 74 8 84 -22|M20 -84 C40 -106 82 -106 82 -66 L82 0;M82 -58 C40 -64 8 -52 10 -26 C14 6 66 4 82 -24',
     b: 'M14 -200 L14 0 L14 -50 C14 -112 88 -112 88 -50 C88 10 14 10 14 -40|M14 -200 L14 0;M14 -60 C24 -112 88 -112 88 -50 C88 10 24 10 14 -30|M14 -200 L14 -40 C16 10 88 10 88 -50 C88 -112 18 -108 14 -50',
     c: 'M84 -78 C70 -108 10 -108 10 -50 C10 8 70 8 84 -22',
     d: ROND + ' L84 -200 L84 0|' + ROND + ' L84 -60;M84 -200 L84 0',
@@ -29,10 +29,10 @@
     s: 'M74 -80 C60 -108 12 -108 14 -74 C16 -46 76 -56 76 -26 C76 8 20 8 8 -18',
     t: 'M30 -170 L30 0|M30 -170 L30 -26 C30 2 48 4 64 -8',
     u: 'M14 -100 L14 -42 C14 12 80 12 80 -45 L80 -100 L80 0|M14 -100 L14 -42 C14 12 80 12 80 -45 L80 -100|M14 -100 L14 -42 C14 12 80 12 80 -45;M80 -100 L80 0',
-    v: 'M10 -100 L46 0 L82 -100', w: 'M8 -100 L36 0 L62 -90 L88 0 L116 -100|M10 -100 C10 14 62 14 62 -46 L62 -90 L62 -46 C62 14 114 14 114 -100',
+    v: 'M10 -100 L46 0 L82 -100|M10 -100 L46 0;M82 -100 L46 0', w: 'M8 -100 L36 0;M62 -100 L36 0;M62 -100 L88 0;M116 -100 L88 0|M8 -100 L36 0 L62 -90 L88 0 L116 -100|M10 -100 C10 14 62 14 62 -46 L62 -90 L62 -46 C62 14 114 14 114 -100',
     x: 'M12 -100 L80 0;M80 -100 L12 0|M80 -100 L12 0;M12 -100 L80 0',
     y: 'M12 -100 L46 -8;M82 -100 L28 100|M12 -100 L46 -8 L82 -100 L28 100|M14 -100 L14 -42 C14 12 80 12 80 -45 L80 -100 L80 50 C80 112 20 112 12 74',
-    z: 'M12 -100 L80 -100 L12 0 L82 0',
+    z: 'M12 -100 L80 -100 L12 0 L82 0|M12 -100 L80 -100;M80 -100 L12 0;M12 0 L82 0|M12 -100 L80 -100 L12 0;M12 0 L82 0',
     'œ': 'E46 -50 36 50 -60 -420;M84 -52 L150 -52 C150 -114 84 -114 84 -50 C84 8 136 8 150 -20|E46 -50 36 50 -60 -360 L150 -52 C150 -114 84 -114 84 -50 C84 8 136 8 150 -20',
     'ß': 'M14 0 L14 -150 C14 -214 80 -214 80 -160 C80 -124 58 -112 44 -108 C88 -104 96 -76 94 -48 C92 -8 60 6 36 -6|M14 -150 L14 0;M14 -150 C16 -214 80 -214 80 -160 C80 -124 58 -112 44 -108 C88 -104 96 -76 94 -48 C92 -8 60 6 36 -6|M14 100 L14 -150 C14 -214 80 -214 80 -160 C80 -124 58 -112 44 -108 C88 -104 96 -76 94 -48 C92 -8 60 6 36 -6',
     '.': 'M8 -4', ',': 'M10 -8 C16 4 12 18 2 30', '-': 'M10 -50 L64 -50', '’': 'M16 -200 C20 -186 16 -172 8 -160|M12 -200 L10 -160',
@@ -68,20 +68,23 @@
     if (majuscule || chiffre) lit((chiffre ? C.CHIFFRES[b] : C.CAPS[b]) + (CAPS2[b] ? '|' + CAPS2[b] : '')).forEach(function (t) { l.push({ s: 'script', t: t.map(function (x) { return C.regulier(ech(x, K)); }) }); });
     if (d && !d.seul) {
       var c = [C.regulier(C.lire(d.c, { x: d.e[0], y: d.e[1] }))]; if (d.x) c.push(C.regulier(C.lire(d.x[0])));
-      var bc = c.map(function (t) { return C.regulier(court(t)); }); l.push({ s: 'lie', t: c }); if ('bdfghjklpqtyzß'.indexOf(b) >= 0) l.push({ s: 'lie', t: bc, court: 1 });
+      var bc = c.map(function (t) { return C.regulier(court(t)); }); // l'attaque : le trait qui monte de la ligne jusqu'à la lettre. Elle est facultative, mais quand elle est là, elle appartient à cette lettre
+      var att = C.regulier(C.lien({ x: 0, y: 0 }, { x: 0.99, y: -0.12 }, { x: d.e[0], y: d.e[1] }, { x: d.e[2], y: d.e[3] })), ne = att.length - 1;
+      function avec(c0) { return [att.slice(0, ne).concat(c0[0])].concat(c0.slice(1)); }
+      if (d.rond) { l.push({ s: 'lie', t: c }); } l.push({ s: 'lie', t: avec(c), e: ne }); if ('bdfghjklpqtyzß'.indexOf(b) >= 0) { var ac = att.map(function (p) { return { x: p.x, y: p.y < -100 ? -100 + (p.y + 100) * 0.5 : p.y }; }); att = ac; l.push({ s: 'lie', t: avec(bc), court: 1, e: ne }); }
     }
     if (majuscule) { var mj = C.traits(C.MAJ[b].t); l.push({ s: 'lie', t: mj }); l.push({ s: 'lie', court: 1, t: mj.map(function (x) { return C.regulier(ech(x, K)); }) }); }
     // une barre couchée se trace dans les deux sens (beaucoup de gauchers la tirent vers la gauche)
-    var plus = []; l.forEach(function (v) { v.t.forEach(function (t, i) { if (v.t.length > 1 && couche(t)) { var u = v.t.slice(); u[i] = t.slice().reverse(); plus.push({ s: v.s, t: u, court: v.court }); } }); }); l = l.concat(plus);
+    var plus = []; l.forEach(function (v) { v.t.forEach(function (t, i) { if (v.t.length > 1 && couche(t)) { var u = v.t.slice(); u[i] = t.slice().reverse(); plus.push({ s: v.s, t: u, court: v.court, e: v.e }); } }); }); l = l.concat(plus);
     var bons = l.slice();
     // ce qu'on reconnaît pour le dire gentiment : la bonne forme tracée à l'envers, ou dans un autre ordre
     bons.slice(0, 14).forEach(function (v) {
       var longs = v.t.filter(function (t) { return t.length > 8; }); if (!longs.length) return;
       l.push({ s: v.s, mal: 'sens', t: v.t.map(function (t) { return t.length > 8 && !couche(t) ? t.slice().reverse() : t; }) });
       if (v.t.length > 1 && v.t.length < 4) v.t.forEach(function (t, i) { if (t.length > 8 && !couche(t)) { var u = v.t.slice(); u[i] = t.slice().reverse(); l.push({ s: v.s, mal: 'sens', t: u }); } });
-      if (v.t.length > 1 && v.t.length < 4 && !v.court && /[A-Z0-9]/.test(b)) permute(v.t).slice(1).forEach(function (u) { l.push({ s: v.s, mal: 'ordre', t: u }); });
+      if (v.t.length > 1 && v.t.length < 4 && v.s === 'script') permute(v.t).slice(1).forEach(function (u) { l.push({ s: v.s, mal: 'ordre', t: u }); });
     });
-    l.forEach(function (v) { v.m = m; v.mal = v.mal || ''; v.b = C.boite(v.t); });
+    l.forEach(function (v) { v.m = m; v.mal = v.mal || ''; v.b = C.boite(v.t); if (v.e) v.b = C.boite([v.t[0].slice(v.e)].concat(v.t.slice(1))); });
     return (F[ch] = l);
   }
   function connu(ch) { return ch === ' ' || forme(ch).length > 0; }
@@ -102,7 +105,7 @@
     var out = [], lettres = [], ox = 0, i, r;
     if (style !== 'script') {
       r = C.mot(txt); var tall = style !== 'court';
-      out = r.traits.map(function (t) { return { pts: tall ? t.pts : C.regulier(court(t.pts)), m: t.g === 'ap' }; });
+      out = r.traits.map(function (t) { return { pts: tall || t.g === 'signe' ? t.pts : C.regulier(court(t.pts)), m: t.g === 'ap' }; });
       if (!tall) out = out.map(function (t, k) { if (r.traits[k].g !== 'ap') return t; return { pts: r.traits[k].pts.map(function (p) { return { x: p.x, y: p.y > -190 ? p.y : p.y + 100 }; }), m: true }; });
       if (!tall) r.lettres.forEach(function (l) {      // une capitale se réduit d'un tiers, sans se déformer ; ce qui suit se rapproche
         if (!l.n) return; var g = r.traits.slice(l.ti, l.ti + l.n).map(function (t) { return t.pts; }), b = C.boite(g), dx = (b.x1 - b.x0) / 3;
