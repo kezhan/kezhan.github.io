@@ -87,6 +87,6 @@
   P.PLANCK = 6.62607015e-34; P.onde = function (m, v) { return P.PLANCK / (m * v); };
 
   /* ---------- plonger dans la pomme : la largeur de chaque chose, en mètres ---------- */
-  P.TAILLES = { pomme: 0.08, cellule: 2e-4, molecule: 9e-10, atome: 1.5e-10, noyau: 5.4e-15, proton: 1.7e-15 };
+  P.TAILLES = { pomme: 0.08, cellule: 2e-4, molecule: 4.5e-10, atome: 1.5e-10, noyau: 5.4e-15, proton: 1.7e-15 };
   if (typeof module === 'object' && module.exports) module.exports = P; else R.Physique = P;
 })(this);

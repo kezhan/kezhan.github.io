@@ -57,7 +57,7 @@
     function () { return p('M-30 46Q-28 24 -10 22H12Q30 24 32 46Z', '#5fb464', S2) + p('M-16-8Q-16-24 0-24T16-8V2Q15 18 0 19Q-15 18 -16 2Z', '#fff', ' stroke="' + E + '" stroke-width="2.4" stroke-dasharray="5 4"') + x(0, 11, 36, '?', ' fill="#2c7f4a"'); }
   ];
   D.visage = function (i) { return c(0, 0, 47, '#fffaf0', S) + '<g clip-path="url(#pVisage)">' + c(0, 0, 44, D.TONS[i], ' opacity=".5"') + D.a(0, 6, VISAGES[i]()) + '</g>' + c(0, 0, 43, 'none', ' stroke="' + E + '" stroke-width="1.6"'); };
-  D.medaillon = function (i) { return D.a(29, 29, D.visage(i), 0.52); };
+  D.medaillon = function (i, X, Y) { return D.a(X || 29, Y || 29, D.visage(i), 0.52); };
 
   /* ---------- les huit décors ---------- */
   function nuage(X, Y, k, o) { return D.a(X, Y, '<g opacity="' + (o || 0.95) + '">' + e(0, 0, 32, 9, '#fff') + e(-13, -7, 14, 10, '#fff') + e(8, -9, 18, 13, '#fff') + '</g>', k); }
@@ -85,7 +85,7 @@
   D.terre = function (X, Y, q, tour) { return D.a(X, Y, c(0, 0, q + 5, 'rgba(120,200,255,.28)') + c(0, 0, q, 'url(#pTerre)', S2) + '<g transform="rotate(' + n(tour || 0) + ')">' + D.a(0, 0, p('M-6-26q14-8 22 4q6 10-4 14q-2 12-12 8q-10-4-8-12q-8-6 2-14Z', '#79c86a') + p('M-30 2q10-4 12 6q2 12-6 16q-10-6-6-22Z', '#79c86a') + p('M8 14q14-4 16 4q-4 10-14 8q-8-6-2-12Z', '#79c86a'), q / 38) + '</g>'); };
   // le cadre commun : le décor, le médaillon, et en bas la plaque où s'affiche la mesure
   D.plaque = function (lire, sombre) { var m = String(lire).length, w = Math.min(330, m * 8.6 + 30); return r(180 - w / 2, 266, w, 29, 12, sombre ? 'rgba(255,250,240,.96)' : '#fffaf0', S2) + x(180, 286.5, 16.5, lire); };
-  D.cadre = function (i, lire, dedans, decor) { return (decor === undefined ? D.decors[i]() : decor) + dedans + D.medaillon(i) + (lire ? D.plaque(lire) : ''); };
+  D.cadre = function (i, lire, dedans, decor, X, Y) { return (decor === undefined ? D.decors[i]() : decor) + dedans + D.medaillon(i, X, Y) + (lire ? D.plaque(lire) : ''); };
   D.barreH = function (X, Y, w, h, v, coul, nom) { return r(X, Y, w, h, h / 2, '#e4e8ef', ' stroke="' + E + '" stroke-width="1.6"') + (v > 0.012 ? r(X + 1.5, Y + 1.5, Math.max(h - 3, (w - 3) * Math.min(1, v)), h - 3, h / 2 - 1.5, coul) : '') + '<text x="' + (X - 6) + '" y="' + (Y + h - 1.5) + '" font-size="13" text-anchor="end" fill="' + E + '">' + nom + '</text>'; };
 
   /* ---------- les vignettes de l'accueil : 100 × 80 ---------- */
