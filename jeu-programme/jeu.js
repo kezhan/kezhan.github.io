@@ -75,7 +75,7 @@
   function peindreChoix() {
     var ici = pays(prog), c = conseil(ici), j = joueur();
     $('#pays').innerHTML = PAYS.map(function (x) { return '<button type="button" data-pays="' + x.id + '" aria-pressed="' + (x === ici) + '"><i>' + x.drapeau + '</i><span>' + esc(x.nom) + '</span></button>'; }).join('');
-    $('#classes').innerHTML = deCePays(ici).map(function (p) { var pour = p === c; return '<button type="button" class="carte" data-classe="' + p.id + '" aria-pressed="' + (p === prog) + '"' + (pour ? ' aria-label="' + esc(p.classe) + ', ton personnage t’y attend"' : '') + '>' + (pour ? '<i class="moi" aria-hidden="true">' + JR.dessin(j, 'tete') + '</i>' : '') + (p.carte ? p.carte.dessin : '') + '<b>' + esc(p.classe) + '</b></button>'; }).join('');
+    $('#classes').innerHTML = deCePays(ici).map(function (p) { var pour = p === c; return '<button type="button" class="carte" data-classe="' + p.id + '" aria-pressed="' + (p === prog) + '"' + (pour ? ' aria-label="' + esc(p.classe) + ', ton personnage t’y attend"' : '') + '>' + (pour ? '<i class="tonperso" aria-hidden="true">' + JR.dessin(j, 'tete') + '</i>' : '') + (p.carte ? p.carte.dessin : '') + '<b>' + esc(p.classe) + '</b></button>'; }).join('');
   }
   function etoiles(n) { return '<span class="etoiles" aria-label="' + n + ' étoile' + (n > 1 ? 's' : '') + ' sur 3">' + [1, 2, 3].map(function (i) { return '<i class="' + (i <= n ? 'ok' : '') + '">★</i>'; }).join('') + '</span>'; }
   // la prochaine ligne : la première jamais réussie ; sinon la moins bien réussie

@@ -155,7 +155,7 @@
   // le programme officiel, ligne par ligne : ce qui a été réussi dans le cahier, ce qui a été su au contrôle, sans aide
   function officiel(j) {
     var m = J.partieDe(j.id, 'cahier-ecole') || {}, faits = m.faits || {}, su = m.su || {}, z = $('oCorps'), jour = function (t) { return new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); }; $('oTitre').textContent = 'Le programme officiel de ' + j.nom; z.textContent = '';
-    var couvre = creer('details', undefined, 'couvre'), ce = creer('div'); couvre.appendChild(creer('summary', 'Ce que le cahier couvre, et ce qu’il ne couvre pas encore')); Couverture.poser(ce, true); couvre.appendChild(ce); z.appendChild(couvre);
+    var couvre = creer('details', undefined, 'couvre'), ce = creer('div'); couvre.open = true; couvre.appendChild(creer('summary', 'Ce que le cahier couvre, et ce qu’il ne couvre pas encore')); Couverture.poser(ce, true); couvre.appendChild(ce); z.appendChild(couvre);
     window.Cahiers.forEach(function (p) {
       var L = [], h = creer('p'), a = creer('a', p.source.titre); p.parties.forEach(function (x) { x.lignes.forEach(function (l) { L.push(p.id + '/' + l[0]); }); }); function sait(c) { return su[c] && su[c][1]; } function joue(c) { return +faits[c] > 0; } function fait(c) { return joue(c) || sait(c); } var nf = L.filter(fait).length, ns = L.filter(sait).length;
       z.appendChild(creer('h3', p.matiere + ', ' + p.classe + ', ' + p.pays)); h.textContent = nf + ' ligne' + (nf > 1 ? 's' : '') + ' réussie' + (nf > 1 ? 's' : '') + ' sur ' + L.length + ', dont ' + ns + ' sue' + (ns > 1 ? 's' : '') + ' au contrôle, sans aide.'; z.appendChild(h);
