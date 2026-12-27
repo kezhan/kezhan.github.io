@@ -991,3 +991,19 @@ Les liens de l’un à l’autre ont leur source dans le fichier. Ici, les vies.
 | Disque compact : 44 100 mesures par seconde, plus de deux fois 20 000 Hz | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/44,100_Hz) |
 | Formants des voyelles françaises (a, i, ou) : servent au son et à la courbe, aucun nombre affiché | confirmé pour a (684 et 1256), i et ou d'après Calliope 1989 ; **é et o non retrouvés**, à relire | [HAL](https://hal.archives-ouvertes.fr/hal-00250272/file/meunier_dysarthries.pdf), [mémoire de Misurata](https://www.misuratau.edu.ly/journal/norsud/upload/file/R-1414-7.pdf) |
 | La mue surtout visible chez les garçons ; on entend sa propre voix aussi par les os | connu, non relu | |
+
+## « Le tour du monde des musiques » (K17, gammes d'ailleurs et genres)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Flûte de Hohle Fels : os d'aile de vautour, cinq trous, au moins 35 000 ans | confirmé ; d'autres flûtes sont peut-être plus vieilles, d'où « la plus vieille bien conservée » | [Wikipedia](https://en.wikipedia.org/wiki/Paleolithic_flute) |
+| Jiahu, Chine : 8 000 à 9 000 ans, encore jouable | confirmé | [Nature](https://dx.doi.org/10.1038/43865), [Antiquity](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/B3F09EEC1AFB5D16C96C0DF8301BC877/S0003598X00113432a.pdf/early_development_of_music_analysis_of_the_jiahu_bone_flutes.pdf) |
+| Gamme pentatonique sur plusieurs continents | confirmé | [Université du Texas](https://sites.utexas.edu/swilson/wp-content/uploads/sites/3975/2024/02/Wilson_324_pentatonic.pdf) |
+| Tanpura : bourdon sur Sa et souvent Pa ; Bhupali : Sa, Re, Ga, Pa, Dha | confirmé ; joué ici sur l'accord du piano | [Wikipedia](https://en.wikipedia.org/wiki/Tanpura), [Raga Junglism](https://ragajunglism.org/ragas/bhupali/) |
+| Rast : tierce neutre, souvent près de 350 cents, plutôt 380 en Turquie, variable | confirmé | [Jins](https://en.wikipedia.org/wiki/Jins), [Rast](https://en.wikipedia.org/wiki/Rast_(Arabic_maqam)) |
+| Slendro : cinq pas d'environ 240 cents, chaque gamelan a son accord | confirmé ; plus variable à Bali qu'au centre de Java ; les deux accords joués sont inventés, c'est dit | [Wikipedia](https://en.wikipedia.org/wiki/Slendro), [Bill Alves](https://pages.hmc.edu/alves/laras.html) |
+| Reggae « one drop » : accent sur 3, 1 laissé vide ; rock : 2 et 4 | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/One_drop_rhythm) |
+| 3 + 3 + 2, clave cubaine « trois-deux » | confirmé | [Université de Puget Sound](https://musictheory.pugetsound.edu/mt21c/ThreeTwoClave.html) |
+| Blues : douze mesures, trois accords, appel et réponse ; Afro-Américains du sud des États-Unis | confirmé ; naissance donnée des années 1860 à 1890, d'où « seconde moitié du XIXe siècle » | [Carnegie Hall](https://timeline.carnegiehall.org/genres/rural-folk-blues), [Open Music Theory](https://viva.pressbooks.pub/openmusictheory/chapter/blues-harmony/) |
+| De la musique dans toutes les sociétés étudiées : bercer, danser, guérir, amour | confirmé | [Mehr et autres, Science, 2019](https://pubmed.ncbi.nlm.nih.gov/31753969/) |
+| Valse à trois temps, cornemuse et vielle à bourdon | connu, non relu | |

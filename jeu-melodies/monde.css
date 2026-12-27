@@ -1,0 +1,2 @@
+/* « Le tour du monde des musiques » : le bleu du voyage, par-dessus notes.css */
+:root { --rouge: #12698a; } body, #sommaire { background: #d3ebf0; } #cadre { background: #13294f; } .gros { box-shadow: 0 4px 0 #0a4259; } .reglage input::-webkit-slider-runnable-track { background: #b5d8e2; } .reglage input::-moz-range-track { background: #b5d8e2; } #calcul { background: #e2f3f7; } #tuiles i { background: #b5d8e2; } #carte path { stroke: #7db9cc; }

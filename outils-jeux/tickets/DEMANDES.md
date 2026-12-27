@@ -25,7 +25,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Programmes officiels de plusieurs pays, chaque ligne avec ses jeux, le fil des années | Commencé : [P2](P2.md) à [P10](P10.md), [K7](K7.md) |
 | Grands schémas : algèbre, physique, chimie, vivant, littérature, philosophie, histoire, musique | Commencé : [K8](K8.md) à [K17](K17.md) |
 | Œuvres importantes, littérature, musique, art | À faire : [H2](H2.md) à [H9](H9.md) |
-| D'autres instruments, la physique du son, l'oreille absolue, les voix | La physique du son, les voix et l’oreille faites (« D’où viennent les notes ? », « La voix et l’oreille ») ; les genres, Fourier et d’autres instruments à faire : [M1](M1.md), [K17](K17.md) |
+| D'autres instruments, la physique du son, l'oreille absolue, les voix | La physique du son, les voix, l’oreille et les musiques du monde faites (« D’où viennent les notes ? », « La voix et l’oreille », « Le tour du monde des musiques ») ; Fourier et d’autres instruments à faire : [M1](M1.md), [K17](K17.md) |
 | Culture du karaté et des autres sports ; cristaux ; robots en briques | Histoire du karaté faite le 27/12 ; dix sports du monde faits ; physique du sport (« Le secret des champions ») et esprit (« Histoires vraies ») faits ; cristaux et robots à faire : [A4](A4.md), [A5](A5.md) |
 | Vidéos éducatives ; petits films à la manière de 3Blue1Brown | À faire : [X3](X3.md), [D1](D1.md) |
 | Le graphisme change avec le niveau | À faire : [K3](K3.md) |
