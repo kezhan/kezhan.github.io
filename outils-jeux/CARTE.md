@@ -98,7 +98,6 @@
 - `jeu-aeroport` (Techniques et numérique) Pourquoi un avion vole, et comment on le guide.
 - `jeu-karate` (Vivre et grandir) Se tenir, se maîtriser, retenir une suite de gestes. Culture, au-delà du programme.
 - `jeu-olympiades` (Vivre et grandir) Courir, sauter, lancer, et le franc jeu.
-- `jeu-sports` (Vivre et grandir) Huit sports du monde : la physique du geste, son histoire, et le franc jeu. Culture, au-delà du programme.
 
 ## Créer
 
@@ -122,6 +121,7 @@
 - `jeu-3d-chateau` (Histoire et géographie) À quoi sert chaque partie d’un château fort.
 - `jeu-3d-egypte` (Histoire et géographie) Le Nil, le chantier d’une pyramide, l’écriture.
 - `jeu-calendrier` (Mesurer) Les jours, les mois, les saisons.
+- `jeu-sports` (Vivre et grandir) Huit sports du monde : la physique du geste, son histoire, et le franc jeu. Culture, au-delà du programme.
 
 ## Noël
 

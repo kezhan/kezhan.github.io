@@ -376,7 +376,7 @@
   /* Les classes de points, écrites ici et nulle part ailleurs. Pour chaque niveau (4 : la série facile, 7 : les autres), les points d'une réussite nouvelle suivent la longueur d'une mission :
    * 2 points jusqu'à 4 touchers, 3 points de 5 à 9, 5 points dès 10. Mesurer : node outils-jeux/effort.js jeu-…, qui remplit outils-jeux/effort.json.
    * verifier.js refuse un jeu oublié, rangé deux fois, ou dans une autre classe que sa mesure.
-   * Rangés sans mesure par niveau : danse et karate (6 touchers), spectacle (24), carnet-musique (une séance de cinq minutes, plus de 15), instruments (une phrase de chanson, 6 à 17 notes, puis des chansons entières), cristaux (treize missions, toutes ouvertes : 2 à 16 touchers, 6 en moyenne), sports (vingt-quatre missions, toutes ouvertes : 4 à 13 touchers, 7 en moyenne), notions (une question par case), programme (cinq questions par ligne). */
+   * Rangés sans mesure par niveau : danse et karate (6 touchers), spectacle (24), carnet-musique (une séance de cinq minutes, plus de 15), instruments (une phrase de chanson, 6 à 17 notes, puis des chansons entières), cristaux (treize missions, toutes ouvertes : 2 à 16 touchers, 6 en moyenne), sports (vingt-quatre missions, toutes ouvertes : 2 à 15 touchers selon le compte des boutons, environ 7 en moyenne), notions (une question par case), programme (cinq questions par ligne). */
   var EFFORT = {
     4: { 2: '3d-globe codes engrenages flocons foret notions ponts tour-du-monde train',
       3: '3d-abeilles 3d-chateau 3d-corps 3d-cubes 3d-fusee artistes calendrier couleurs cristaux danse echecs ecriture formes france histoire karate planetes programme robot route rythmes sports',
