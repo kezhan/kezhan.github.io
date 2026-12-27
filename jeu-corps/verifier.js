@@ -9,6 +9,7 @@
 var http = require('http'), fs = require('fs'), path = require('path');
 var RACINE = path.join(__dirname, '..'), JEU = '/jeu-corps/';
 var CAPTURES = process.argv.indexOf('--captures') > 0 ? process.argv[process.argv.indexOf('--captures') + 1] : '';
+var PART = (process.argv.join(' ').match(/--part=(\w+)/) || [])[1] || '', SEULE = (process.argv.join(' ').match(/--taille=(\w+)/) || [])[1] || '';   // en parallèle : --part=missions, --part=reste, --part=pages --taille=844x390 (sans rien : tout)
 var TAILLES = [[1180, 820], [1024, 768], [820, 1180], [390, 844], [844, 390]];
 var ok = true, nbOk = 0;
 function dit(bon, txt) { if (bon) nbOk++; else ok = false; console.log((bon ? '  ✓ ' : '  ✗ ') + txt); }
@@ -184,7 +185,7 @@ function examiner() {
     return l;
   });
   dit(!faux.length, 'neuf sortes de problèmes tirés 300 fois chacun : réponses recalculées, entières, reprises dans l’explication' + (faux.length ? ' → ' + faux.join(' ; ') : ''));
-  for (var age of [4, 7, 9]) {
+  if (!PART || PART === 'missions') { for (var age of [4, 7, 9]) {
     console.log('Les dix missions de la série ' + age);
     await p.goto(URL); await p.click('.age[data-age="' + Math.min(age, 7) + '"]'); if (age === 9) await p.click('#plusDifficile');
     titres[age] = await p.evaluate(function () { return [].map.call(document.querySelectorAll('.mission .nom'), function (e) { return e.textContent; }); });
@@ -211,7 +212,8 @@ function examiner() {
   }
   // un paquet par série, une seule fois : rejouer la mission 5 n'en redonne pas
   await p.click('.mission[data-i="4"]'); await jouer(p); await p.click('#suite'); await p.waitForTimeout(400);
-  dit(!(await etat(p)).cadeau, 'rejouer une série déjà finie ne redonne pas de paquet');
+  dit(!(await etat(p)).cadeau, 'rejouer une série déjà finie ne redonne pas de paquet'); }
+  if (!PART || PART === 'reste') {
 
   /* ---------- 2. d'une partie à l'autre, ça change ---------- */
   console.log('Variété');
@@ -219,7 +221,7 @@ function examiner() {
   var memes = [];
   for (var c of [[4, 0], [4, 1], [4, 4], [4, 5], [7, 0], [7, 2], [7, 7], [7, 8]]) {
     var vues = {}; for (var n = 0; n < 5; n++) vues[await photo(c[0], c[1])] = 1;
-    if (Object.keys(vues).length < 2) memes.push(titres[c[0]][c[1]]);
+    if (Object.keys(vues).length < 2) memes.push(titres[c[0]] ? titres[c[0]][c[1]] : c.join('-'));
   }
   dit(!memes.length, 'huit missions ouvertes cinq fois chacune : jamais cinq fois la même disposition' + (memes.length ? ' → identiques : ' + memes.join(', ') : ''));
   var aliments = {}; for (n = 0; n < 8; n++) { await p.evaluate(function () { window.JeuCorps.lancer(7, 7); }); (await p.evaluate(function () { return [].map.call(document.querySelectorAll('.piece .nomp'), function (e) { return e.textContent; }).sort().join(','); })).split(',').forEach(function (x) { aliments[x] = 1; }); }
@@ -227,6 +229,7 @@ function examiner() {
 
   /* ---------- 3. quitter, recharger ---------- */
   console.log('Quitter et revenir');
+  if (PART) { await p.evaluate(function () { var t = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]; localStorage.setItem('jeu-corps', JSON.stringify({ fait: { 4: t, 7: t, 9: t }, muet: false })); }); await p.reload(); await p.click('.age[data-age="4"]'); }   // lancé seul : les missions jouées par l'autre partie
   await p.evaluate(function () { window.JeuCorps.lancer(4, 1); }); var s0 = await sonde(p), pc0 = s0.pieces[0], cb0 = s0.cibles.filter(function (c) { return c.t === pc0.t; })[0];
   await glisser(p, [pc0.x, pc0.y], [cb0.x, cb0.y]);
   var A = await ecran(p, s0.pieces[1].x, s0.pieces[1].y); await p.mouse.move(A[0], A[1]); await p.mouse.down(); await p.mouse.move(A[0] + 40, A[1] + 40);
@@ -259,8 +262,9 @@ function examiner() {
   dit(anc.n === 3 && anc.muet === 'true' && anc.proch === '3', 'la progression déjà enregistrée est reprise telle quelle (3 missions faites, son coupé, la suivante mise en avant)');
   await q2.context().close();
 
+  }
   /* ---------- 5. la mise en page, à cinq tailles ---------- */
-  console.log('Mise en page');
+  if (PART && PART !== 'pages') TAILLES = []; else console.log('Mise en page'); if (SEULE) TAILLES = TAILLES.filter(function (t) { return t.join('x') === SEULE; });
   function cibles() {   // dans la scène : taille à l'écran de ce qu'on doit toucher ou attraper
     var petits = [], vus = {};
     [].forEach.call(document.querySelectorAll('#scene .piece .prise, #scene #bouton, #scene #coeur .prise')   /* les zones à toucher acceptent un doigt à 26 px de leur centre : vérifié à part */, function (e) {
@@ -273,7 +277,7 @@ function examiner() {
   for (var t of TAILLES) {
     var r3 = await ouvrir(t), soucis = [], tel = Math.min(t[0], t[1]) < 500;
     async function voir(nom, scene) {
-      await r3.waitForTimeout(350); (await r3.evaluate(examiner)).forEach(function (s) { soucis.push(nom + ' : ' + s); });
+      await r3.waitForTimeout(350); await r3.waitForFunction(function () { return !document.querySelector('#consigne').getAnimations().length; }, null, { timeout: 6000 }).catch(function () {}); (await r3.evaluate(examiner)).forEach(function (s) { soucis.push(nom + ' : ' + s); });
       if (scene && !(tel && t[0] < t[1])) (await r3.evaluate(cibles))   /* téléphone tenu debout : le jeu demande de tourner l'écran, la scène y est trop petite de toute façon */
        .forEach(function (s) { soucis.push(nom + ' : cible de la scène trop petite : ' + s); });
       await capture(r3, nom);

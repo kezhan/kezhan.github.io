@@ -29,6 +29,12 @@ window.Equipement = (function () {
     ['orage', 'paratonnerre', 'Le paratonnerre conduit la foudre jusque dans le sol.'], ['orage', 'courant', 'Un éclair est un énorme courant électrique.'], ['orage', 'raie-torpille', 'L’éclair et la raie : deux décharges électriques.'], ['volcan', 'tsunami', 'Un volcan sous la mer peut lancer un tsunami.'], ['volcan', 'sel', 'Dans les cendres d’un volcan sous-marin, on a trouvé des cristaux de sel.'], ['noyau-terre', 'boussole', 'Le fer du noyau crée le champ magnétique que suit la boussole.'], ['noyau-terre', 'aimant', 'La Terre se comporte comme un aimant géant.'], ['aurore', 'aimant', 'Le champ magnétique de la Terre guide les aurores vers les pôles.'], ['trou-noir', 'vantablack', 'Le trou noir ne laisse pas sortir la lumière, le noir absolu l’avale.'],
     ['eclipse', 'chauve-souris', 'Même dans le noir, la chauve-souris se guide avec l’écho.'], ['bathyscaphe', 'baudroie', 'Au fond de la mer, le bathyscaphe rencontre des poissons lumineux.'], ['x2', 'pliage', 'Plier une feuille, c’est doubler à chaque fois.'], ['illusion', 'cerveau', 'L’illusion se passe dans le cerveau, pas dans les yeux.'], ['casque', 'cerveau', 'Le casque capte les ondes du cerveau.'], ['illusion', 'cameleon', 'Le caméléon trompe les yeux.'], ['tsunami', 'baleine-bleue', 'Le géant des mers et la vague géante.']
   ];
+  // ce que chacun connaît, de 1 à 3 : c'est une note de jeu, tirée de ce qu'il a surtout travaillé. Il répond, et il interroge, d'après elle.
+  const SAIT = { newton: [3, 2, 3], einstein: [2, 2, 3], curie: [2, 1, 3], tesla: [2, 1, 3], archimede: [3, 2, 2], galilee: [2, 1, 3], alkhwarizmi: [3, 2, 1], brahmagupta: [3, 1, 2], stevin: [3, 1, 2], ahmes: [2, 1, 1], galois: [3, 3, 1], noether: [3, 3, 1], pharaon: [1, 2, 1], ninja: [1, 3, 1] };
+  Object.keys(SAIT).forEach(k => { const [maths, logique, sciences] = SAIT[k]; SAIT[k] = { maths, logique, sciences }; });
+  // moi : ce que l'enfant a vraiment appris dans chaque matière
+  function saitMoi(m) { try { const n = Q.notions.filter(x => x.matiere === m), s = n.filter(maitrisee).length / (n.length || 1); return s > 0.6 ? 3 : s > 0.25 ? 2 : 1; } catch (e) { return 2; } }
+  const fort = id => { const s = SAIT[id]; if (!s) return 'ce que tu sais'; const m = Math.max(s.maths, s.logique, s.sciences); return ['maths', 'logique', 'sciences'].filter(k => s[k] === m).slice(0, 2).join(' et '); };
   // sans lumière, un prisme, une loupe ou un miroir ardent ne font que la moitié de leur force
   const LUMIERE = ['soleil', 'lumiere', 'arc-en-ciel', 'orage', 'aurore'], BESOIN = { prisme: LUMIERE, loupe: LUMIERE, 'miroir-archimede': LUMIERE };
   const estPersonne = c => c.famille === 'savants' || AUTRES_GENS.indexOf(c.id) >= 0, estEnergie = c => ENERGIES.indexOf(c.id) >= 0;
@@ -90,5 +96,5 @@ window.Equipement = (function () {
     const envie = outils(true).concat(energies(true)).filter(c => !ai(c.id) && lien(e.perso, c.id))[0]; if (envie) return { envie: envie.id, texte: lien(e.perso, envie.id) + ' Cette carte te manque encore.' };
     return { texte: 'Bel équipement ! L’ordre des cartes compte : essaie d’ajouter avant de multiplier.' };
   }
-  return { PLACES, PLEIN, DUOS, COMPAGNONS, BESOIN, moi, carte, ai, gens, energies, outils, duo, duos, faible, effet, role, cout, court, pourquoi, force, vie, enchainer, ordres, meilleure, bilan, triees, noteEnergie, completer, conseil, lien };
+  return { SAIT, saitMoi, fort, PLACES, PLEIN, DUOS, COMPAGNONS, BESOIN, moi, carte, ai, gens, energies, outils, duo, duos, faible, effet, role, cout, court, pourquoi, force, vie, enchainer, ordres, meilleure, bilan, triees, noteEnergie, completer, conseil, lien };
 })();

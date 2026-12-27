@@ -29,16 +29,16 @@ const s = http.createServer((q, r) => { let f = path.join(R, decodeURIComponent(
         await photo('tour'); tours++; const libres = '.coups [data-carte]:not(:disabled)[aria-pressed="false"]';
         if (await p.locator('[data-fait="revanche"]').count()) { vu.r = 1; await photo('revanche'); await clic('[data-fait="revanche"]'); }
         else if (!PERDRE && tours % 2 === 0 && await p.locator(libres).count()) { for (let i = 0; i < 3 && await p.locator(libres).count(); i++) await clic(libres); await photo('chaine'); combos++; await clic('[data-fait="combiner"]'); }
-        else await clic(tours % 3 === 0 && await p.locator('[data-fait="savoir"]').count() ? '[data-fait="savoir"]' : '[data-fait="question"]');
+        else await clic(tours % 3 === 0 && await p.locator('[data-fait="savoir"]').count() ? '[data-fait="savoir"]' : '[data-matiere="' + ['maths', 'logique', 'sciences'][tours % 3] + '"]');
       }
       else if (e === 'defense') { await photo('defense'); vu.def = 1; await clic(PERDRE ? '.coups [data-carte=""]' : '.coups [data-carte]:not([data-carte=""])'); }
-      else if (e === 'affirme') { await photo('affirme'); vu.aff = 1; const v = await p.evaluate(() => Question.enCours.robot); await clic('[data-avis="' + (PERDRE ? (v ? '' : '1') : v ? '1' : '') + '"]'); }
+      else if (e === 'affirme') { await photo('affirme'); vu.aff = 1; const v = await p.evaluate(() => Question.enCours.sait); if (v) vu.sait = 1; else vu.sait0 = 1; await clic('[data-avis="' + (PERDRE ? (v ? '' : '1') : v ? '1' : '') + '"]'); }
       else if (e === 'attend') await p.waitForTimeout(30);
       else { await photo('question-' + e); const faux = await p.locator('.revoir').count() ? false : PERDRE ? true : !rate; const ici = await p.evaluate(({ faux, e }) => { const q = Question.enCours, l = [...document.querySelectorAll('.q-rep:not(:disabled)')], x = l.find(b => (e === 'moteur' ? b.dataset.v === q.reponse : !!b.dataset.ok) !== faux); if (x) x.click(); return !!x; }, { faux, e }); if (faux) rate++; ok(ici, 'un bouton pour répondre (' + e + ')'); }
       await p.waitForTimeout(40);
     }
     const f = await p.evaluate(() => ({ t: (document.querySelector('.fin') || {}).textContent || '', p: Album.lire().paquets })); await photo('fin');
-    ok(/« /.test(f.t), 'une citation à la fin'); ok(f.p >= 1, 'un paquet gagné, ' + f.t.slice(0, 80)); ok(rate, 'une erreur'); if (PERDRE) ok(vu.reparable, 'battu, on répare'); else { ok(vu.r || vu.reparable, 'l’erreur est revenue'); ok(combos, 'une combinaison'); }
+    ok(/« /.test(f.t), 'une citation à la fin'); ok(f.p >= 1, 'un paquet gagné, ' + f.t.slice(0, 80)); ok(rate, 'une erreur'); ok(vu.aff, 'j’ai posé une question'); if (PERDRE) ok(vu.reparable, 'battu, on répare'); else { ok(vu.r || vu.reparable, 'l’erreur est revenue'); ok(combos, 'une combinaison'); }
     console.log(tours + ' tours, ' + combos + ' combinaisons');
   } catch (x) { ok(0, x.message.split('\n')[0]); await photo('arret'); }
   await nav.close(); s.close(); console.log(L + 'x' + H + ' ' + process.argv.slice(4).join(' ') + ' : ' + n + ' contrôles, ' + ko + ' échec(s).'); process.exit(ko ? 1 : 0);
