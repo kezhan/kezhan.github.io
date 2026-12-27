@@ -1,14 +1,15 @@
 // La page des objets : une lignée, son objet en volume que l'on essaie, trois demandes et une question, puis il évolue.
 // Tous les objets s'essaient tout de suite ; la carte de l'objet se gagne en s'en servant. Gardé dans l'album : objets = { <id>: combien de fois réussi }.
-import { etabli } from './objets/scene.js?v=6';
-import calculer from './objets/calculer.js?v=6';
-import peser from './objets/peser.js?v=6';
-import temps from './objets/temps.js?v=6';
-import algebre from './objets/algebre.js?v=6';
-import moteur from './objets/moteur.js?v=6';
-import lumiere from './objets/lumiere.js?v=6';
-import loin from './objets/loin.js?v=6';
-const FAB = { ...calculer, ...peser, ...temps, ...algebre, ...moteur, ...lumiere, ...loin }, A = window.Album, L = window.OBJETS, T = A.echappe, zone = A.un('.obj'), TOUS = L.flatMap(l => l.etapes.map((e, i) => ({ ...e, ligne: l, i })));
+import { etabli } from './objets/scene.js?v=7';
+import calculer from './objets/calculer.js?v=7';
+import peser from './objets/peser.js?v=7';
+import temps from './objets/temps.js?v=7';
+import algebre from './objets/algebre.js?v=7';
+import moteur from './objets/moteur.js?v=7';
+import lumiere from './objets/lumiere.js?v=7';
+import loin from './objets/loin.js?v=7';
+import ecrire from './objets/ecrire.js?v=7';
+const FAB = { ...calculer, ...peser, ...temps, ...algebre, ...moteur, ...lumiere, ...loin, ...ecrire }, A = window.Album, L = window.OBJETS, T = A.echappe, zone = A.un('.obj'), TOUS = L.flatMap(l => l.etapes.map((e, i) => ({ ...e, ligne: l, i })));
 let S = null, pret = false, tour = 0;
 const fois = id => { const o = A.lire().objets; return o && typeof o === 'object' && o[id] > 0 ? Math.floor(o[id]) : 0; };
 const niveau = id => (A.age() === '4' ? 0 : 1) + fois(id);

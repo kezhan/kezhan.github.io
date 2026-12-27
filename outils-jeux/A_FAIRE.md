@@ -12,7 +12,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## D’urgence (demandé le 26 décembre)
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
 - [E5](tickets/E5.md) Les cartes d’objets qui évoluent vers un but : boulier, calculatrice, ordinateur (juste après les lieux plus grands de D6)
-- [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments, le dehors et une première épreuve de poids sont faits ; reste une épreuve d’un autre genre dans les cinq autres bâtiments)
+- [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments, le dehors et les épreuves du Dojo et du Duché sont faits ; reste une épreuve d’un autre genre dans les cinq autres bâtiments)
 
 ## Les activités de la vraie vie
 - [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (demandé le 26 décembre, prioritaire)
@@ -71,6 +71,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR7](tickets/GR7.md) La malle aux petites histoires : neuf vraies images à prendre
 - [A12](tickets/A12.md) Écrire à la main partout, et vérifier l’écriture dans toutes les langues
 - [D10](tickets/D10.md) Des films animés où l’enfant intervient : l’art d’abord
 - [P12](tickets/P12.md) Cahier : français du CE2
@@ -82,8 +83,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [J4](tickets/J4.md) Raconter : une anecdote, une blague, à ses parents ou à ses amis
 - [K19](tickets/K19.md) Le grand réseau des savoirs, relié à la vraie vie, clair et bien rangé
 - [J3](tickets/J3.md) Un défi chaque jour
-- [M4](tickets/M4.md) La note en vrai : chaque note a sa fréquence, et on la fabrique à la maison
-- [H13](tickets/H13.md) Les petites histoires derrière les mots et les choses de tous les jours
 - [Q4](tickets/Q4.md) Les deux sites d'anglais : tout se dit, et se réécoute
 - [M3](tickets/M3.md) Le kiosque des instruments : les cordes
 - [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout
