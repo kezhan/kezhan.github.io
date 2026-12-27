@@ -75,7 +75,7 @@ window.ILE_DES_JEUX = {
      texte: "Pour ceux qui prennent des cours : cinq minutes par jour, s'accorder, battre la mesure, lire ses notes, et un seul point à améliorer.",
      apercu: '../jeux/apercus/jeu-carnet-musique.jpg'},
     {dossier: 'jeu-instruments', titre: "Le kiosque des instruments", quartier: 'musique',
-     texte: "Jouer du xylophone, de la batterie et de la flûte à bec : trente-neuf chansons, de la lame qui brille jusqu'à la portée.",
+     texte: "Jouer du xylophone, de la batterie, de la flûte à bec, du ukulélé et de la guitare : trente-neuf chansons, de la première note aux accords.",
      apercu: '../jeux/apercus/jeu-instruments.jpg'},
     {dossier: 'jeu-aeroport', titre: "L'aéroport des petits pilotes", quartier: 'sciences', lieu: 'aeroport',
      texte: "Avec Pilou le manchot pilote, découvrir l'air, les ailes, la montgolfière et la tour de contrôle."},
