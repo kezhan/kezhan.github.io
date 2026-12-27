@@ -107,5 +107,4 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## Nouveaux, à ranger
 - [Q2](tickets/Q2.md) Les nouveautés depuis le 25 décembre : voix et petits téléphones
 - [D9](tickets/D9.md) Trois jeux sans bâtiment sur l'île : karaté, danse, spectacle
-- [R2](tickets/R2.md) Réunir la branche commune du 25 décembre avec master
 - [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout
