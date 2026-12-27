@@ -9,6 +9,8 @@
   let muet = lire(CLEJ).muet === true, dernier = '', ctx = null; const gard = lire(CLE), faits = {}, papier = {}; for (const k in gard.faits || {}) if (gard.faits[k] === 1) faits[k] = 1; for (const k of ['plat', 'plie', 'roule']) if (gard.papier && gard.papier[k] > 0) papier[k] = Math.min(999, Math.floor(gard.papier[k]));
   const garder = () => { try { localStorage.setItem(CLE, JSON.stringify({ faits, papier })); } catch (e) { /* mémoire pleine */ } };
   function dire(t) { dernier = t; if (muet || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g, ' ')); u.lang = 'fr-FR'; u.rate = .97; const v = speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { /* sans voix */ } }
+  function seTaire() { if (window.speechSynthesis) speechSynthesis.cancel(); }   // on part, ou une autre page passe devant : la voix s'arrête
+  addEventListener('pagehide', seTaire); document.addEventListener('visibilitychange', () => { if (document.hidden) seTaire(); });
   function notes(l) { if (muet) return; try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); l.forEach((f, i) => { const o = ctx.createOscillator(), v = ctx.createGain(), t = ctx.currentTime + i * .1; o.type = 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(.1, t + .02); v.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(v).connect(ctx.destination); o.start(t); o.stop(t + .4); }); } catch (e) { /* sans son */ } }
 
   // ---------- la vue : le monde du jeu (1200 × 700), le pont au milieu
