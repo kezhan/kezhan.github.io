@@ -31,7 +31,7 @@ function accessoiresJSON(){
   return accPromesse;
 }
 // a companion's sheet of worn accessories: its frames and margin, fetched once
-const PORTES = {}, srcPorte = (cle, ext) => `${DOSSIER_HD}/accessoires/portes/${cle}.${ext}`;
+const PORTES = {}, srcPorte = (cle, ext, marche) => `${DOSSIER_HD}/accessoires/${marche ? "marches" : "portes"}/${cle}.${ext}`;
 function portesJSON(cle){
   return PORTES[cle] || (PORTES[cle] = (async () => {
     for (let n = 0; n < 3; n++) {
@@ -43,8 +43,8 @@ function portesJSON(cle){
 }
 
 // ---- in Phaser: an image that follows the companion's sprite, frame after frame
-function chargerPorte(scene, cle, fini){
-  const k = "acc_" + cle;
+function chargerPorte(scene, cle, fini, marche){
+  const k = (marche ? "accm_" : "acc_") + cle;
   if (scene.textures.exists(k)) return fini();
   const ev = Phaser.Textures.Events.ADD_KEY + k, arrive = () => { if (scene.sys.isActive() || scene.sys.isSleeping()) fini(); };
   scene.textures.once(ev, arrive);
@@ -52,7 +52,7 @@ function chargerPorte(scene, cle, fini){
   const d = scene.accDemandes || (scene.accDemandes = new Set());
   if (d.has(k)) return;   // asked once per scene at a time (a companion redrawn meanwhile waits for the same sheet)
   d.add(k);
-  scene.load.atlas(k, srcPorte(cle, "png"), srcPorte(cle, "json"));
+  scene.load.atlas(k, srcPorte(cle, "png", marche), srcPorte(cle, "json", marche));
   scene.load.once("complete", () => d.delete(k));
   if (!scene.load.isLoading()) scene.load.start();
 }
@@ -61,12 +61,14 @@ function chargerPorte(scene, cle, fini){
 function porterAccessoire(scene, s, c){
   if (!scene || !s || !c) return;
   let im = null, demande = "", marge = 0;
-  const finir = () => { scene.events.off("postupdate", suivre); if (im) im.destroy(); im = null; };
+  const finir = () => { s.porteEnMarche = undefined; scene.events.off("postupdate", suivre); if (im) im.destroy(); im = null; };
   const suivre = () => {
     if (!s.active || !s.scene) return finir();
-    const id = accessoirePorte(c.famille), cle = s.hd, k = "acc_" + cle;
+    const id = accessoirePorte(c.famille), cle = s.hd, va = !!s.allure, k = (va ? "accm_" : "acc_") + cle, village = scene.scene.key === "monde";
+    s.porteEnMarche = !id || scene.textures.exists("accm_" + cle);      // it walks (sprites_hd.js) once what it wears walks too
     if (id && demande !== cle && dessine(s)) {
       demande = cle; marge = 0;
+      if (village && !(typeof VUE === "object" && VUE.en3d())) chargerPorte(scene, cle, () => { const t = scene.textures.get("accm_" + cle); if (t) t.setFilter(Phaser.Textures.FilterMode.LINEAR); }, true);
       Promise.all([portesJSON(cle), new Promise(ok => chargerPorte(scene, cle, ok))]).then(([j]) => {
         if (!j || demande !== cle || !scene.textures.exists(k)) return;
         scene.textures.get(k).setFilter(Phaser.Textures.FilterMode.LINEAR); marge = j.meta.marge;

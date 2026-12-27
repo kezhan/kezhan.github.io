@@ -25,6 +25,31 @@ for f in sorted(glob.glob(sys.argv[1] + "/*.json")):
             imagequant.quantize_pil_image(a, dithering_level=.6, max_colors=256, max_quality=95).save(s + ".png", optimize=True)
             json.dump({"frames": cadres, "meta": {"image": cle + ".png", "size": {"w": W, "h": H}, "scale": "1", "marge": m / d["h"], "large": d["w"] / d["h"]}}, open(s + ".json", "w"), separators=(",", ":"))
         continue
+    if "marche" in d:      # la marche : petite taille, chaque image rognée, rangées en rayons
+        im = {n: Image.open(io.BytesIO(base64.b64decode(p))).convert("RGBa") for n, p in d["marche"].items()}; acc = d["marge"] > 0
+        for q, k in (("hd", 1), ("leger", .5)):
+            e = k * PETIT[d["h"]] / d["h"]; l = []
+            for n, i in im.items():
+                g = i.resize((round(i.width * e), round(i.height * e)), Image.LANCZOS).convert("RGBA"); b = g.getchannel("A").point(lambda v: 255 if v > 12 else 0).getbbox() or (0, 0, 1, 1); l.append((n, g.crop(b), b, g.size))
+            # les pattes posées au sol, vue par vue (à l'arrêt, le bas du dessin est le sol ; ici une queue peut descendre plus bas, un saut monter)
+            if acc: pose = json.load(open(f"{ici}/{q}/marches/{cle}.json"))["meta"]["pose"]
+            else:
+                pose = {}
+                for v in ("cote", "bas", "haut"):
+                    vide = sorted(s[1] - b[3] for n, g, b, s in l if n.startswith(v)); pose[v] = (vide[0] if not d["foulee"] else vide[4] if v == "haut" else vide[2]) / (PETIT[d["h"]] * k)
+            def descendre(n): v = n.split("_")[-1][:-1]; return round(pose[v] * PETIT[d["h"]] * k)
+            l = [(n, g, (b[0], b[1] + descendre(n)), s) for n, g, b, s in l]
+            l.sort(key=lambda z: -z[1].height); W = int(max(1100 * k, max(z[1].width for z in l))); x = y = rang = 0; places = []
+            for n, g, b, s in l:
+                if x + g.width > W: x = 0; y += rang + 2; rang = 0
+                places.append((x, y)); x += g.width + 2; rang = max(rang, g.height)
+            H = y + rang; a = Image.new("RGBA", (W, H)); cadres = {}
+            for (n, g, b, s), (x, y) in zip(l, places):
+                a.paste(g, (x, y)); cadres[n] = {"frame": {"x": x, "y": y, "w": g.width, "h": g.height}, "rotated": False, "trimmed": True, "spriteSourceSize": {"x": b[0], "y": b[1], "w": g.width, "h": g.height}, "sourceSize": {"w": s[0], "h": s[1]}}
+            o = f"{ici}/{q}/" + ("accessoires/marches" if acc else "marches"); os.makedirs(o, exist_ok=True); s = f"{o}/{cle}"
+            imagequant.quantize_pil_image(a, dithering_level=.8, max_colors=256, max_quality=95).save(s + ".png", optimize=True)
+            json.dump({"frames": cadres, "meta": {"image": cle + ".png", "size": {"w": W, "h": H}, "scale": "1", "marge": d["marge"] / d["h"], "h": int(PETIT[d["h"]] * k), "foulee": round(d["foulee"], 3), "duree": d["duree"], "pose": {v: round(z, 4) for v, z in pose.items()}}}, open(s + ".json", "w"), separators=(",", ":"))
+        continue
     poses = {n: Image.open(io.BytesIO(base64.b64decode(p))).convert("RGBa") for n, p in d["poses"].items()}
     for q, k in (("hd", 1), ("leger", .5)):
         images = []

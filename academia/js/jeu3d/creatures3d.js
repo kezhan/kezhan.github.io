@@ -153,10 +153,10 @@ export async function creerCreature(cle){
     const c1 = [g[1] - h[1], g[2] - h[2]], c2 = [p[1] - g[1], p[2] - g[2]]; return {n, h, p, a: Math.hypot(...c1), b: Math.hypot(...c2), f1: Math.atan2(c1[1], c1[0]), f2: Math.atan2(c2[1], c2[0])}; };
   const pattes = ["avG", "avD", "arG", "arD"].map(patte).filter(Boolean), pivot = ou("torse"), echelle = hauteur / infos.taille, FLECHI = .2, TROT = {avG: 0, arD: .04, avD: .5, arG: .54}, GALOP = {arG: 0, arD: .1, avG: .5, avD: .6};
   const quadrupede = pattes.length === 4, enjambee = pattes.length ? Math.min(...pattes.map(q => { const r = q.a + q.b, h = Math.min(q.h[1] - q.p[1], r) - FLECHI * r; return 1.8 * Math.sqrt(Math.max(.01, r * r - h * h)); })) : 0;
-  let phase = Math.random(), allure = 0, vit = 0, appui = .5, longueur = enjambee, pris = 0;      // allure : 0 au trot, 1 au galop ; pris : 0 au repos, 1 en marche
+  let phase = Math.random(), allure = 0, vit = 0, foulee = 0, appui = .5, longueur = enjambee, pris = 0;      // allure : 0 au trot, 1 au galop ; pris : 0 au repos, 1 en marche
   function avancer(d, dt){      // d : le chemin fait depuis la dernière image, dans l'unité du monde
     d /= echelle; vit += ((dt > 0 ? d / dt : 0) - vit) * (1 - Math.exp(-dt * (d ? 14 : 3))); if (!enjambee) { phase += d; return; }
-    const cadence = Math.max(1.5, Math.min(4.8, vit / (enjambee / .5))), foulee = Math.max(enjambee / .62, vit / cadence); appui = Math.max(.16, enjambee / foulee); longueur = enjambee; phase += d / foulee;
+    const cadence = Math.max(1.5, Math.min(4.8, vit / (enjambee / .5))); foulee = Math.max(enjambee / .62, vit / cadence); appui = Math.max(.16, enjambee / foulee); longueur = enjambee; phase += d / foulee;
     allure += ((quadrupede && appui < .33 ? 1 : 0) - allure) * (1 - Math.exp(-dt * 10));
   }
   const modulo = x => x - Math.floor(x), vers = (a, b, k) => a + (b - a) * k;
@@ -278,5 +278,5 @@ export async function creerCreature(cle){
     for (const n in bouches) if (bouches[n]) bouches[n].visible = n === bouche;
   }
   temps(0);
-  return {objet, hauteur, temps, jouer, geste: () => geste, vie: n => { if (VIE[n]) { acte = n; ta = 0; sens = 1; } }};
+  return {objet, hauteur, temps, jouer, geste: () => geste, foulee: () => foulee * echelle, vie: n => { if (VIE[n]) { acte = n; ta = 0; sens = 1; } }};
 }

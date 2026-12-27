@@ -11,7 +11,7 @@ numero, avant = re.search(r'VERSION_SW = "([\d.]+)-(\w+)"', sw).groups()
 nue = page.replace("?v=" + avant, "")
 # les images et les voix : une empreinte chacune ; sans elle, un appareil garderait l'ancien dessin d'une version à l'autre
 fichiers = liste["fichiers"]; empreinte = lambda c: (lambda b: hashlib.sha1(b"blob %d\0" % len(b) + b).hexdigest()[:12])((R / c).read_bytes())      # celle de git
-connus = {c for c in fichiers if (R / c).exists()} | {f.relative_to(R).as_posix() for d in ("assets/hd/accessoires/portes", "assets/leger/accessoires/portes", "assets/3d") for f in (R / d).glob("*.*")}
+connus = {c for c in fichiers if (R / c).exists()} | {f.relative_to(R).as_posix() for d in ("assets/hd/accessoires/portes", "assets/leger/accessoires/portes", "assets/hd/accessoires/marches", "assets/leger/accessoires/marches", "assets/hd/marches", "assets/leger/marches", "assets/3d") for f in (R / d).glob("*.*")}
 neufs = {c: empreinte(c) for c in sorted(connus)}; changes = [c for c in neufs if fichiers.get(c) != neufs[c]]; liste["fichiers"] = neufs
 h = hashlib.sha256(nue.encode()); h.update(json.dumps(neufs).encode())
 for f in sorted([*R.glob("js/**/*.js"), *R.glob("*.css"), *R.glob("assets/3d/*")]): h.update(f.relative_to(R).as_posix().encode() + f.read_bytes())

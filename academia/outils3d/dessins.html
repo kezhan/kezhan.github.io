@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><title>Les dessins 2D des créatures, tirés de leurs modèles 3D</title><body style="margin:0;background:#9ec7e8"><script type="module">
-/* Appelé par outils3d/dessins.js. window.dessiner(cle) rend {cadre:{w,h}, poses:{nom: PNG en base64}, ancres}. */
+/* Appelé par outils3d/dessins.js. window.dessiner(cle) rend {w, h, poses:{nom: PNG en base64}} ; window.dessinerMarche(cle), la marche. */
 import {THREE} from "../js/jeu3d/commun3d.js";
 import {creerCreature} from "../js/jeu3d/creatures3d.js";
 import {habiller, ACCESSOIRES3D} from "../js/jeu3d/accessoires3d.js";
@@ -13,13 +13,30 @@ const COMP = /^(matty|plumix|barli|leiwchen|cavalin|poussik|long)\d$/;
 // pose : [geste, secondes après son début, angle du corps, angle de la tête vers nous]
 const POSES = {face: ["repos", 1, .55, 1], dos: ["repos", 1, Math.PI - .5, 0], joie: ["joie", .42, .5, 1], touche: ["touche", .16, .55, 1], fatigue: ["fatigue", 1.6, .6, .5], vaincu: ["console", 1.2, .55, 1]};
 const HAUT = {1: 448, 2: 480, 3: 512, 4: 560}, CHEFS = ["vizir", "roi", "dragon", "esprit", "gardien", "maitre"];
-function rendre(c, pose, comp, cle, accs){
-  const [g, quand, a0, tete] = POSES[pose], angle = comp ? a0 : a0 * .45;      // les Ombres et les chefs nous font presque face
-  c.jouer(g); let t = 0; while (t < quand) { c.temps(1 / 60); t += 1 / 60; }
-  c.objet.rotation.y = angle; const cou = c.objet.getObjectByName("cou"), te = c.objet.getObjectByName("tete");
-  if (tete) { if (cou) cou.rotation.y -= angle * .4 * tete; if (te) te.rotation.y -= angle * (cou ? .5 : .85) * tete; }
-  // le jeu fait sauter le dessin lui-même : les pieds restent au sol
-  if (g === "joie") { const q = c.objet.children[0].children[0]; q.position.y = 0; }
+// la marche : huit images par foulée, de profil, de face et de dos ; elles bouclent, et l'image suit le chemin fait (js/jeu/sprites_hd.js)
+const MARCHE = {cote: [Math.PI / 2 - .24, .3], bas: [.32, .8], haut: [Math.PI - .32, 0]}, IMAGES = 8;
+const HAUTEUR_JEU = cle => 17 + ({1: 2, 2: 5, 3: 8, 4: 10}[(/^[a-z]+([1234])$/.exec(cle) || [])[1]] || 1);      // celle de js/jeu/sprites_hd.js
+window.dessinerMarche = async (cle, accs) => {
+  const base = await window.dessiner(cle, false, true); if (!base) return null; const {h, e, sol} = base, comp = COMP.test(cle);
+  Math.random = () => .99; const c = await creerCreature(cle), cadre = c.hauteur * 2.6, d = cadre / 2 / Math.tan(FOV / 2 * rad), pxMonde = T / 2 / Math.tan(FOV / 2 * rad) / Math.hypot(d, d * .13);
+  const v = (comp ? 16 / .17 : 16 / .42) / (pxMonde * e / h * HAUTEUR_JEU(cle)), O = {}; c.objet.traverse(b => { if (b.name) O[b.name] = b; });      // la vitesse du village, ramenée à celle du modèle
+  c.jouer("marche"); for (let i = 0; i < 90; i++) c.temps(1 / 60, v / 60); const foulee = c.foulee(), duree = foulee ? foulee / v : 2 * Math.PI / 5, vues = {}, fixes = Object.entries(O).filter(([n]) => /^(orbite|meche)\d/.test(n)).map(([, b]) => [b, b.position.clone(), b.quaternion.clone()]), queue = Object.entries(O).filter(([n]) => /^queue\d/.test(n)).map(([, b]) => b);
+  for (let i = 0; i < IMAGES; i++) {
+    for (let k = 0; k < 4; k++) c.temps(duree / IMAGES / 4, v * duree / IMAGES / 4);
+    const f = i / IMAGES * 2 * Math.PI, cou = O.cou && O.cou.rotation.y, te = O.tete && O.tete.rotation.y; fixes.forEach(([b, p, q]) => { b.position.copy(p); b.quaternion.copy(q); }); queue.forEach((b, j) => { b.rotation.y = Math.sin(f - j * .75) * .2 * (1 + j * .25); b.rotation.z = Math.sin(f - j * .75 - .6) * .05; });
+    for (const n in MARCHE) {      // le même instant, vu des trois côtés
+      const [angle, tete] = MARCHE[n]; c.objet.rotation.y = angle; if (O.cou) O.cou.rotation.y = cou - angle * .4 * tete; if (O.tete) O.tete.rotation.y = te - angle * (O.cou ? .5 : .85) * tete;
+      vues[n + i] = photographier(c, cle, accs && comp);
+    }
+  }
+  let demi = 0, haut = 0, bas = 0; for (const q of Object.values(vues)) { demi = Math.max(demi, T / 2 - q.x0, q.x1 - T / 2); haut = Math.max(haut, sol - q.y0); bas = Math.max(bas, q.y1 - sol); }
+  const bord = 7, w = Math.round(2 * demi * e + 2 * bord + 4), marge = accs && comp ? Math.round(h * .3) : 0, W = w + 2 * marge, ciel = accs ? 0 : Math.round(h * .12), H = h + 2 * marge + ciel, monte = Math.max(0, Math.round(bas * e) - 3), poses = {};      // un peu de ciel : au galop, le dos dépasse ; monte : qui flotte reste entier
+  const une = im => { const f = document.createElement("canvas"), k = document.createElement("canvas"); f.width = k.width = W; f.height = k.height = H; const y = f.getContext("2d"), x = k.getContext("2d"); y.imageSmoothingQuality = "high"; y.setTransform(e, 0, 0, e, W / 2 - T / 2 * e, marge + ciel + h - bord - monte - sol * e); y.drawImage(im, 0, 0); contour(x, f, W, H, accs ? h / 260 : h / 190); return k.toDataURL("image/png").split(",")[1]; };
+  for (const n in vues) { if (accs && comp) for (const id in vues[n].portes) poses[id + "_" + n] = une(vues[n].portes[id]); else if (!accs) poses[n] = une(vues[n].k); }
+  return {w, h, marge, marche: poses, foulee: foulee * pxMonde * e / h, duree: Math.round(duree * 1000), depasse: Math.round(haut * e - (h - 2 * bord)), dessous: Math.round(bas * e)};      // la foulée, en hauteurs de cadre
+};
+// l'image d'une pose, son cadre, et ce que chaque accessoire y change
+function photographier(c, cle, accs){
   S.add(c.objet); const H = c.hauteur * 2.6, d = H / 2 / Math.tan(FOV / 2 * rad); cam.position.set(0, c.hauteur * .5 + d * .13, d); cam.lookAt(0, c.hauteur * .5, 0); cam.updateMatrixWorld();
   const photo = () => { r.render(S, cam); const k = document.createElement("canvas"); k.width = k.height = T; const x = k.getContext("2d", {willReadFrequently: true}); x.drawImage(r.domElement, 0, 0); return [k, x]; };
   const [k, x] = photo(), portes = {};
@@ -34,6 +51,16 @@ function rendre(c, pose, comp, cle, accs){
   S.remove(c.objet);
   const a = x.getImageData(0, 0, T, T).data; let x0 = T, x1 = 0, y0 = T, y1 = 0;
   for (let j = 0; j < T; j++) for (let i = 0; i < T; i++) if (a[(j * T + i) * 4 + 3] > 40) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+  return {k, portes, x0, x1, y0, y1};
+}
+function rendre(c, pose, comp, cle, accs){
+  const [g, quand, a0, tete] = POSES[pose], angle = comp ? a0 : a0 * .45;      // les Ombres et les chefs nous font presque face
+  c.jouer(g); let t = 0; while (t < quand) { c.temps(1 / 60); t += 1 / 60; }
+  c.objet.rotation.y = angle; const cou = c.objet.getObjectByName("cou"), te = c.objet.getObjectByName("tete");
+  if (tete) { if (cou) cou.rotation.y -= angle * .4 * tete; if (te) te.rotation.y -= angle * (cou ? .5 : .85) * tete; }
+  // le jeu fait sauter le dessin lui-même : les pieds restent au sol
+  if (g === "joie") { const q = c.objet.children[0].children[0]; q.position.y = 0; }
+  const {k, portes, x0, x1, y0, y1} = photographier(c, cle, accs);
   const v = new THREE.Vector3(0, 0, 0).project(cam), tv = te ? te.getWorldPosition(new THREE.Vector3()).project(cam) : v;
   if (g === "joie") { const m = Math.round((1 - v.y) / 2 * T) - y1; if (m > 0) { const k2 = document.createElement("canvas"); k2.width = k2.height = T; k2.getContext("2d").drawImage(k, 0, m); return {k: k2, x0, x1, y0: y0 + m, y1: y1 + m, portes, dy: m, sol: (1 - v.y) / 2 * T, tete: [(tv.x + 1) / 2 * T, (1 - tv.y) / 2 * T + m]}; } }
   return {k, x0, x1, y0, y1, portes, dy: 0, sol: (1 - v.y) / 2 * T, tete: [(tv.x + 1) / 2 * T, (1 - tv.y) / 2 * T]};
@@ -47,7 +74,8 @@ function signe(x, s, X, Y, k){
   if (s === "z") chemin(x, "M-6 -7 H6 V-3.4 L-1 3.6 H6 V7 H-6.6 V3.4 L.6 -3.6 H-6Z", "#e9e2ff", 3.4);
   x.restore();
 }
-window.dessiner = async (cle, accs) => {
+const contour = (x, f, w, h, ep) => { const o = document.createElement("canvas"); o.width = w; o.height = h; const z = o.getContext("2d"); z.drawImage(f, 0, 0); z.globalCompositeOperation = "source-in"; z.fillStyle = TRAIT; z.fillRect(0, 0, w, h); for (let i = 0; i < 24; i++) x.drawImage(o, Math.cos(i * Math.PI / 12) * ep, Math.sin(i * Math.PI / 12) * ep); x.drawImage(f, 0, 0); };
+window.dessiner = async (cle, accs, mesures) => {
   let g = 7; Math.random = () => (g = g * 16807 % 2147483647) / 2147483647;
   const c = await creerCreature(cle); if (!c) return null;
   const comp = COMP.test(cle), noms = comp ? ["face", "dos", "joie", "touche", "fatigue"] : ["face", "touche", "vaincu"], h = comp ? HAUT[cle.slice(-1)] : CHEFS.includes(cle) ? 560 : 420;
@@ -56,7 +84,7 @@ window.dessiner = async (cle, accs) => {
   const l = Object.values(v), bord = 7, sol = Math.max(...l.map(q => Math.min(q.y1, q.sol + 60))), mh = Math.max(...l.map(q => sol - q.y0)), demi = Math.max(...l.map(q => Math.max(T / 2 - q.x0, q.x1 - T / 2)));
   const large = Math.min(...l.map(q => q.x0)), larg2 = Math.max(...l.map(q => q.x1)), lw = larg2 - large, e = Math.min((h - 2 * bord) / mh, (1.2 * h - 2 * bord) / lw), w = Math.round(Math.max(h * .55, lw * e + 2 * bord));
   const milieu = (large + larg2) / 2, poses = {}, portes = {}, marge = Math.round(h * .3);
-  const contour = (x, f, w, h, ep) => { const o = document.createElement("canvas"); o.width = w; o.height = h; const z = o.getContext("2d"); z.drawImage(f, 0, 0); z.globalCompositeOperation = "source-in"; z.fillStyle = TRAIT; z.fillRect(0, 0, w, h); for (let i = 0; i < 24; i++) x.drawImage(o, Math.cos(i * Math.PI / 12) * ep, Math.sin(i * Math.PI / 12) * ep); x.drawImage(f, 0, 0); };
+  if (mesures) return {h, e, sol};
   if (accs && comp) {
     const W = w + 2 * marge, H = h + 2 * marge, toile = () => { const k = document.createElement("canvas"); k.width = W; k.height = H; const x = k.getContext("2d"); x.imageSmoothingQuality = "high"; return [k, x]; };
     for (const n of noms) for (const id in v[n].portes) { const [f, y] = toile(), [k, x] = toile(), q = v[n]; y.setTransform(e, 0, 0, e, marge + w / 2 - milieu * e, marge + h - bord - (sol - q.dy) * e); y.drawImage(q.portes[id], 0, 0); contour(x, f, W, H, h / 260); portes[id + "_" + n] = k.toDataURL("image/png").split(",")[1]; }
