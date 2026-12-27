@@ -1,6 +1,6 @@
 /* Les fils écrits à la main, et les questions qui ouvrent la porte. Un fil dit POURQUOI deux choses se tiennent, en une phrase courte et vraie.
  *
- * AJOUTER UN FIL, dans fils : [une étoile, l'autre, la raison, la raison dans l'autre sens si la première ne marche que dans un sens].
+ * AJOUTER UN FIL, dans fils : [une étoile, l'autre, la raison, la raison dans l'autre sens si la première ne marche que dans un sens ('' sinon), 'sert' si une idée du livre sert dans cette histoire]. Sans ce mot, une histoire et une idée se ressemblent, c'est tout.
  *   La phrase se lit en arrivant sur l'une OU sur l'autre : elle nomme les deux choses. Elle n'ajoute aucun fait que les deux étoiles ne disent pas déjà ; sinon, sa source va dans outils-jeux/sources.md.
  *   Cherche ce qui est loin en apparence et proche en vrai. Pas de raison ? Pas de fil.
  * cartes : { carte : { jeu sans « jeu- » : pourquoi cette carte et ce jeu vont ensemble } }.
@@ -10,10 +10,10 @@
   'use strict';
   var FILS = [
     /* ---------- le temps, les nombres ---------- */
-    ['h:soixante', 's:fractions', 'Soixante se coupe en deux, en trois, en quatre ou en cinq parts égales : voilà pourquoi un quart d’heure tombe juste.'],
+    ['h:soixante', 's:fractions', 'Soixante se coupe en deux, en trois, en quatre ou en cinq parts égales : voilà pourquoi un quart d’heure tombe juste.', '', 'sert'],
     ['h:soixante', 'j:jeu-fractions', 'Une demi-heure, un quart d’heure : l’horloge se coupe en parts, comme une pizza.'],
     ['h:soixante', 'f:trente', 'Une minute, c’est soixante secondes. Sais-tu en sentir la moitié, les yeux fermés ?'],
-    ['h:soixante', 's:partager', 'Soixante est facile à partager : chacun reçoit pareil, à deux, à trois, à quatre, à cinq ou à six.'],
+    ['h:soixante', 's:partager', 'Soixante est facile à partager : chacun reçoit pareil, à deux, à trois, à quatre, à cinq ou à six.', '', 'sert'],
     ['h:septembre', 's:octaves', 'Dans « octobre » et dans « octave », il y a le même mot latin : huit.'],
     ['h:septembre', 'f:code', 'Jules César a donné son nom au mois de juillet, et aussi à un code secret.'],
     ['h:septembre', 'f:voeux', 'L’année a déjà commencé en mars : le jour de l’an est un choix, pas une loi du ciel.'],

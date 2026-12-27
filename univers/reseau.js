@@ -3,7 +3,7 @@
  * étoiles : d: domaine, j: jeu (joueurs/liens.js), s: savoir-faire (jeu-notions/), c: carte (cartes/cartes.js), g: personne (geants.js), moi : l'enfant.
  * fils : { a, b, dit, retour, force, source } ; « dit » explique le lien de a vers b, « retour » de b vers a (la même phrase si elle est vide). raison(de, vers) rend la bonne.
  * Un fil sans raison n'existe pas : une carte et un jeu qui vont ensemble sans phrase écrite (fils.js) servent seulement à gagner la carte (cartesDuJeu).
- * autour(étoile, combien, petit) : les voisines à montrer, peu à la fois, rangées en quatre places : vient, sert, essai, pareil. chemin(a, b) : le plus court, sans passer par l'enfant ni, si possible, par un domaine. */
+ * autour(étoile, combien, petit) : les voisines à montrer, sept au plus, trois au plus par place, rangées en quatre places : vient, sert, essai, pareil. chemin(a, b) : le plus court, sans passer par l'enfant ni, si possible, par un domaine. */
 (function () {
   'use strict';
   function reseau(L, N, C, E, G, S) {
@@ -21,7 +21,7 @@
       (c.jeux || []).forEach(function (j) { var d = 'j:' + j[0].split('/')[0]; if (T[d]) fil('s:' + c.id, d, 'Pour t’entraîner à « ' + c.nom + ' » : joue à « ' + T[d].nom + ' ».', { retour: '« ' + T[d].nom + ' » fait travailler cette idée : « ' + c.nom + ' ».', force: 50 }); });
     }); });
     C.forEach(function (c) { if (G.gens[c.id]) return; var j = (G.cartes[c.id] || '').split(' ').filter(Boolean); if (!j.length) throw new Error('carte sans jeu : ' + c.id); j = j.map(function (x) { return 'j:jeu-' + x; });
-      etoile('c:' + c.id, { sorte: 'carte', nom: c.nom, dit: c.decrit || c.fait, dom: T[j[0]] ? T[j[0]].dom : 4, carte: c.id, lien: '../cartes/#' + c.id, image: '../cartes/images/' + c.id + '.webp' }); j.forEach(function (x) { var dit = (H.cartes[c.id] || {})[x.slice(6)]; if (dit) fil('c:' + c.id, x, dit, { force: 55 }); else pre('c:' + c.id, x); }); });
+      etoile('c:' + c.id, { sorte: 'carte', nom: c.nom.replace(/'/g, '’'), dit: c.decrit || c.fait, dom: T[j[0]] ? T[j[0]].dom : 4, carte: c.id, lien: '../cartes/#' + c.id, image: '../cartes/images/' + c.id + '.webp' }); j.forEach(function (x) { var dit = (H.cartes[c.id] || {})[x.slice(6)]; if (dit) fil('c:' + c.id, x, dit, { force: 55 }); else pre('c:' + c.id, x); }); });
     var carte = {}; C.forEach(function (c) { carte[c.id] = 1; });
     Object.keys(G.gens).forEach(function (g) { var x = G.gens[g], p = T[x[4][0]]; if (!p) throw new Error('lien perdu : ' + g); etoile('g:' + g, { sorte: 'gens', nom: x[0], an: x[1], quand: x[2], dit: x[3], dom: p.dom, carte: carte[g] ? g : '', lien: carte[g] ? '../cartes/#' + g : '', image: 'visages/' + g + '.webp' }); });
     Object.keys(G.gens).forEach(function (g) { G.gens[g][4].forEach(function (x) { var q = G.gens[g][0]; fil(x, 'g:' + g, 'Derrière « ' + T[x].nom + ' », il y a quelqu’un : ' + q + '.', { retour: x[0] === 'j' ? 'Dans « ' + T[x].nom + ' », on marche sur les pas de ' + q + '.' : q + ' a ouvert le chemin vers « ' + T[x].nom + ' ».', force: 65 }); }); });
@@ -30,25 +30,25 @@
     G.suites.forEach(function (x) { fil('g:' + x[0], 'g:' + x[1], x[2], { suite: 1, source: x[3], de: 'g:' + x[0], force: 70 }); });
     // les étoiles des jeux, puis les fils écrits à la main : ils remplacent une phrase toute faite, jamais l'inverse
     neuf = 1; if (S && S.savoirs) { S.savoirs.etoiles.forEach(function (x) { etoile(x.id, x); }); S.savoirs.fils.forEach(function (x) { fil(x[0], x[1], x[2], Object.assign({ retour: x[3] }, x[4])); }); }
-    H.fils.forEach(function (x) { fil(x[0], x[1], x[2], { retour: x[3] || '', force: 100, main: 1 }); });
+    H.fils.forEach(function (x) { fil(x[0], x[1], x[2], { retour: x[3] || '', force: 100, main: 1, sert: x[4] === 'sert' }); });
     function raison(a, b) { var f = cles[a < b ? a + '|' + b : b + '|' + a]; return !f ? '' : f.a === a ? f.dit : f.retour || f.dit; }
     // de quel côté se range y, vu de x : vient (d'où ça vient), sert (à quoi ça sert), essai (à essayer), pareil (ça ressemble à)
     function cote(x, y, f) {
       var A = T[x], B = T[y]; if (f.suite) return f.de === y ? 'vient' : 'sert'; if (f.avant) return f.avant === y ? 'vient' : 'sert';
       if (A.sorte === 'question' || B.sorte === 'question') return B.forme === 'essai' || B.forme === 'jeu' && A.sorte === 'question' ? 'essai' : 'pareil';
       if (B.forme === 'essai') return A.forme === 'essai' ? 'pareil' : 'essai'; if (B.forme === 'jeu') return A.forme === 'jeu' ? 'pareil' : A.forme === 'gens' ? 'sert' : 'essai';
-      if (B.forme === 'gens') return 'vient'; if (B.forme === 'idee') return A.forme === 'essai' ? 'vient' : A.forme === 'idee' ? 'pareil' : 'sert';
-      return A.forme === 'histoire' ? 'pareil' : A.forme === 'gens' ? 'sert' : A.forme === 'jeu' ? 'pareil' : 'vient';
+      if (B.forme === 'gens') return 'vient'; if (B.forme === 'idee') return A.forme === 'essai' || A.sorte === 'carte' || A.sorte === 'regard' ? 'vient' : A.forme === 'idee' || A.sorte === 'histoire' && !f.sert ? 'pareil' : 'sert';
+      return A.forme === 'histoire' ? 'pareil' : A.forme === 'gens' ? 'sert' : A.forme === 'jeu' || A.forme === 'essai' || A.forme === 'idee' && B.sorte === 'histoire' && !f.sert ? 'pareil' : A.forme === 'idee' ? 'sert' : 'vient';
     }
     var COTES = ['vient', 'sert', 'essai', 'pareil'], rangs = {}, HAUT = { lyc: 1, sup: 2 };
     function voisines(id, petit) {
       var k = id + (petit ? '-' : '+'); if (rangs[k]) return rangs[k];
       return rangs[k] = V[id].filter(function (v) { return v.vers !== 'moi' && v.vers[0] !== 'd'; }).map(function (v) { var B = T[v.vers], n = V[v.vers].length; return { id: v.vers, cote: cote(id, v.vers, v.fil), dit: raison(id, v.vers), note: (v.fil.force || 50) + 24 / n - (B.sorte === 'savoir' ? (HAUT[B.niv] || 0) * (petit ? 45 : 8) : 0) }; }).sort(function (a, b) { return b.note - a.note || (a.id < b.id ? -1 : 1); });
     }
-    // d'abord la meilleure de chaque côté, puis la deuxième… : on voit ainsi les quatre places. tour : la page suivante de voisines
+    // d'abord la meilleure de chaque côté, puis la deuxième… : on voit ainsi les quatre places. Une troisième seulement s'il reste du vide. tour : la page suivante de voisines
     function autour(id, combien, petit, tour) {
-      var l = voisines(id, petit), pages = [], reste = l.slice(), max = { vient: 2, sert: 2, essai: 2, pareil: 2 };
-      while (reste.length) { var page = [], pris = {}, i, c; for (i = 0; i < 2 && page.length < combien; i++) COTES.forEach(function (c) { if (page.length >= combien) return; var v = reste.filter(function (x) { return x.cote === c && page.indexOf(x) < 0; })[0]; if (v && (pris[c] || 0) < max[c]) { pris[c] = (pris[c] || 0) + 1; page.push(v); } }); reste = reste.filter(function (x) { return page.indexOf(x) < 0; }); pages.push(page); }
+      var l = voisines(id, petit), pages = [], reste = l.slice();
+      while (reste.length) { var page = [], pris = {}, i, c; for (i = 0; i < 3 && page.length < (i < 2 ? combien : Math.min(combien, 5)); i++) COTES.forEach(function (c) { if (page.length >= (i < 2 ? combien : Math.min(combien, 5))) return; var v = reste.filter(function (x) { return x.cote === c && page.indexOf(x) < 0; })[0]; if (v && (pris[c] || 0) <= i) { pris[c] = (pris[c] || 0) + 1; page.push(v); } }); reste = reste.filter(function (x) { return page.indexOf(x) < 0; }); pages.push(page); }
       var r = pages.length ? pages[(tour || 0) % pages.length].slice().sort(function (a, b) { return COTES.indexOf(a.cote) - COTES.indexOf(b.cote) || b.note - a.note; }) : []; r.pages = pages.length; return r;
     }
     function chemin(a, b) {
