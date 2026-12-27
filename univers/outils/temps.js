@@ -9,7 +9,7 @@ const s = http.createServer((q, r) => { let f = path.join(R, decodeURIComponent(
     await p.goto(B + 'univers/temps.html'); await p.waitForTimeout(300); await photo('debut');
     const l = await p.evaluate(() => Temps.L.map(x => ({ k: x.k, age: x.age, jeu: x.jeu, ep: x.ep, x: x.x, h: Temps.dire(x.age) }))); ok(l.length > 60, l.length + ' étapes');
     for (let i = 1; i < l.length; i++) { ok(l[i].age <= l[i - 1].age, 'ordre du temps : ' + l[i].k); ok(l[i].x > l[i - 1].x, 'ordre sur la rivière : ' + l[i].k); }
-    for (const x of l) if (x.jeu) ok(fs.existsSync(path.join(R, x.jeu, 'index.html')), 'jeu absent ' + x.jeu);
+    for (const x of l) if (x.jeu) ok(fs.existsSync(path.join(R, /\.html/.test(x.jeu) ? x.jeu.split('#')[0] : x.jeu + '/index.html')), 'jeu absent ' + x.jeu);
     ok(l.find(x => x.k === 'terre').h === '16 h 06', 'l’heure de la Terre ' + l.find(x => x.k === 'terre').h); ok(/2 secondes/.test(l.find(x => x.k === 'sapiens').h), 'l’heure des humains');
     const t = await p.evaluate(() => [...document.querySelectorAll('.etape, .plaque')].filter(e => e.scrollHeight > e.clientHeight + 2 || e.getBoundingClientRect().bottom > innerHeight - 50 || [...e.querySelectorAll('.vue')].some(v => v.clientHeight < 40)).map(e => e.dataset.k || e.dataset.ep)); ok(!t.length, 'texte coupé ou étape trop basse : ' + t);
     for (const ep of ['vie', 'premiers', 'cites', 'milieu', 'savants', 'hier']) { await p.click('#epoques [data-ep="' + ep + '"]'); await p.waitForTimeout(150); await photo(ep); ok(await p.evaluate(e => document.querySelector('#epoques [aria-pressed="true"]').dataset.ep === e, ep), 'époque suivie : ' + ep); }

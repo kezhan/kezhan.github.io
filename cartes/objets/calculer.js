@@ -1,7 +1,7 @@
 // La lignée « Calculer » : cinq objets que l'on fait vraiment marcher, et ce qu'on demande à chacun.
 // creer(S, t) rend l'objet (scene.js) ; defis(t) rend les demandes : { dire, but(objet) → vrai ou un conseil, garde: l'objet reste comme il est }.
 // t : le niveau, de 0 (compter jusqu'à 5) à sans fin ; il monte chaque fois que l'objet est réussi.
-import { THREE, M, piece, pave, toile, mot, plat } from './scene.js?v=3';
+import { THREE, M, piece, pave, toile, mot, plat } from './scene.js?v=4';
 const h = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), PI = Math.PI, NB = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
 const vise = n => o => o.valeur() === n || (o.valeur() < n ? 'Tu as ' + NB(o.valeur()) + '. Il en faut plus.' : 'Tu as ' + NB(o.valeur()) + '. C’est trop.');
 const cylindre = (r, l, n = 32) => new THREE.CylinderGeometry(r, r, l, n);

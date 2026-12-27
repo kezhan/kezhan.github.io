@@ -45,6 +45,7 @@
       ballon: ['savants', an(1783), 'Le 21 novembre 1783', 'Les premiers à voler', 'À Paris, deux hommes s’envolent dans un ballon d’air chaud des frères Montgolfier. Ils volent vingt-cinq minutes.', 'L’air chaud monte : c’est tout le secret.', 'jeu-meteo', 'https://www.aps.org/apsnews/2006/11/this-month-in-physics-history'],
       vaccin: ['savants', an(1796), 'En 1796', 'Le premier vaccin', 'Le docteur Jenner protège un garçon de 8 ans contre une maladie très grave, la variole.', 'Le corps apprend à se défendre avant d’être attaqué.', 'jeu-sante', 'https://www.who.int/news-room/spotlight/history-of-vaccination/a-brief-history-of-vaccination'],
       train: ['savants', an(1804), 'Le 21 février 1804', 'Le premier train à vapeur', 'Au pays de Galles, une locomotive tire dix tonnes de fer et soixante-dix personnes. À peine plus vite qu’un marcheur !', 'Elle était si lourde qu’elle cassait les rails.', 'jeu-train', 'https://museum.wales/articles/1012/'],
+      voiture: ['savants', an(1886), 'Le 29 janvier 1886', 'La voiture de Benz', 'En Allemagne, Carl Benz dépose le brevet d’une voiture à trois roues, avec un moteur à essence.', 'Treize ans plus tard, la première voiture à dépasser cent kilomètres à l’heure était électrique !', 'cartes/objets.html#essence', 'https://www.universalis.fr/encyclopedie/automobile-histoire/2-le-succes-du-moteur-a-explosion/'],
       cassenoisette: ['savants', an(1892), 'En décembre 1892', 'Casse-Noisette', 'À Saint-Pétersbourg, on danse pour la première fois le ballet de Tchaïkovski.', 'On le joue encore chaque hiver, partout dans le monde.', 'jeu-spectacle', W + 'The_Nutcracker'],
       avion: ['hier', an(1903), 'Le 17 décembre 1903', 'Le premier avion à moteur', 'Orville Wright vole douze secondes. Son frère Wilbur court à côté.', 'Soixante-six ans plus tard, on marchait sur la Lune.', 'jeu-aeroport', 'https://www.nps.gov/wrbr/learn/historyculture/thefirstflight.htm'],
       droits: ['hier', an(1948), 'En 1948', 'Les droits de tous', 'Après une guerre terrible, des pays du monde entier écrivent ensemble que tous les humains naissent libres et égaux.', 'Une règle peut protéger quelqu’un que l’on ne connaît pas.', 'jeu-emotions', 'https://www.un.org/en/about-us/universal-declaration-of-human-rights'],
@@ -53,7 +54,7 @@
       enfants: ['hier', an(1989.9), 'Le 20 novembre 1989', 'Les droits des enfants', 'Le monde se met d’accord : chaque enfant a le droit d’être soigné, d’apprendre, de jouer et d’être écouté.', 'Ce texte parle de toi.', 'jeu-emotions', 'https://www.unicef.org/child-rights-convention/history-child-rights'],
       web: ['hier', an(1989.2), 'En mars 1989', 'Le web', 'Au CERN, près de Genève, Tim Berners-Lee imagine des pages reliées entre elles.', 'Tu es en train d’en lire une.', 'jeu-internet', 'https://home.cern/science/computing/the-birth-of-the-web/short-history-web/']
     },
-    images: { dinos: 't-rex', etoiles: 'soleil-1' }
+    images: { voiture: 'objet-essence', dinos: 't-rex', etoiles: 'soleil-1' }
   };
   if (typeof module === 'object') module.exports = T; if (typeof window === 'object') window.EPOQUES = T;
 })();
