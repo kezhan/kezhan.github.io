@@ -19,7 +19,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (demandé le 26 décembre, prioritaire)
 - [A6](tickets/A6.md) La culture du karaté et des autres sports
 - [K17](tickets/K17.md) Grand schéma : le son et la musique, de « aigu et grave » jusqu’à la physique
-- [A4](tickets/A4.md) Le labo des cristaux
 - [A5](tickets/A5.md) Des robots en briques au vrai code
 
 ## D’abord
@@ -98,5 +97,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [Q4](tickets/Q4.md) Les deux sites d'anglais : tout se dit, et se réécoute
 - [M3](tickets/M3.md) Le kiosque des instruments : les cordes
 - [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout
