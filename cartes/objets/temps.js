@@ -1,5 +1,5 @@
 // La lignée « Mesurer le temps » : l'ombre, l'eau, le balancier, le quartz, les atomes. Même contrat que calculer.js.
-import { THREE, M, piece, pave, toile, mot, plat } from './scene.js?v=2';
+import { THREE, M, piece, pave, toile, mot, plat } from './scene.js?v=3';
 const h = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), PI = Math.PI, un = l => l[h(0, l.length - 1)], cyl = (r, l, n = 32, r2) => new THREE.CylinderGeometry(r2 === undefined ? r : r2, r, l, n), tour = (p, n = 40) => new THREE.LatheGeometry(p.map(q => new THREE.Vector2(...q)), n), d2 = n => String(n).padStart(2, '0');
 
 // ================================================================ le cadran solaire : l'ombre se calcule comme sur un vrai cadran, à 49° nord

@@ -10,6 +10,13 @@
       espace: ['Espace vectoriel', 'flèches et nombres', 'Deux sortes d’objets : des flèches, qu’on ajoute entre elles, et des nombres, qui les étirent. Les nombres viennent d’un corps.', 'Un groupe commutatif de vecteurs, et un corps de nombres (les scalaires) qui agit dessus : k·(u + v) = k·u + k·v, (k + l)·u = k·u + l·u, (k × l)·u = k·(l·u), 1·u = u. Étirer est une loi externe : un nombre et une flèche donnent une flèche.', 450, 428]
     },
     fleches: [['monoide', 'groupe', 'on ajoute −'], ['groupe', 'anneau', 'on ajoute ×'], ['anneau', 'corps', 'on ajoute ÷'], ['groupe', 'espace', 'donne les flèches'], ['corps', 'espace', 'donne les nombres']],
+    // d'où vient chaque mot : [l'explication, la source]. Pour « anneau », la raison n'est pas établie : on le dit.
+    mots: {
+      groupe: ['Vers 1830, Évariste Galois rassemble des échanges qui vont ensemble : quand on en fait deux à la suite, on obtient encore un échange du même groupe. Commutatif veut dire « qu’on peut échanger » ; on dit aussi abélien, en l’honneur de Niels Abel.', 'https://en.wikipedia.org/wiki/History_of_group_theory'],
+      anneau: ['David Hilbert écrit Zahlring, « anneau de nombres », en 1897. On ne sait pas pourquoi avec certitude. Certains pensent au sens d’association, un cercle qui réunit des nombres. D’autres pensent aux puissances d’un nombre, qui finissent par revenir s’écrire avec les précédentes. L’horloge à 12 heures aide à s’en souvenir, mais le mot ne vient pas d’elle.', 'https://en.wikipedia.org/wiki/Ring_(mathematics)'],
+      corps: ['Richard Dedekind choisit Körper, « corps », en 1871. On l’explique souvent par l’idée d’un tout complet : les quatre opérations n’en font jamais sortir. En anglais, on dit field, « champ ».', 'https://ncatlab.org/nlab/show/field'],
+      espace: ['Vecteur vient du latin vehere, « transporter » : une flèche transporte un point vers un autre. Espace, parce que ces flèches ont d’abord été celles de l’espace où l’on vit. Giuseppe Peano donne les règles générales en 1888, sous le nom de « systèmes linéaires ».', 'https://mathshistory.st-andrews.ac.uk/HistTopics/Abstract_linear_spaces/']
+    },
     // le même u, étiré avec les nombres de K : [identifiant, bouton, ce qu'on atteint, l'explication]
     corpsK: [
       ['R', 'K = ℝ, tous les nombres de la droite', 'Une ligne pleine', 'On étire autant qu’on veut, dans les deux sens. Une flèche donne toute sa ligne ; pour remplir le plan, il en faut deux. Le plan est un ℝ-espace vectoriel de dimension 2.'],

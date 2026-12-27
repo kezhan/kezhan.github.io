@@ -88,3 +88,4 @@ Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
 - 26/12/2026 — Le combat refait : seulement des personnages, équipés d'une énergie et de trois cartes, avec des conseils et des combinaisons. Voir E4.
 - 27/12/2026 — T1 (première partie) : « Le temps », la rivière du Big Bang à l'enfant, l'horloge d'une journée et le jeu « Qui est arrivé d'abord ? ». `univers/temps.html`.
 - 27/12/2026 — Les personnes gagnent des trésors (outils et papiers) au lieu de changer. `cartes/tresors.js`. Voir E4.
+- 27/12/2026 — « Les règles du calcul » : groupe, groupe commutatif, anneau, corps, à essayer en volume, et l’origine de ces mots dans le grand schéma. Voir E5 et K8.

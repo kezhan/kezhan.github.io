@@ -13,9 +13,12 @@
   X.fleches.forEach(function (f) { var a = X.familles[f[0]], b = X.familles[f[1]], p = bord(a, b), q = bord(b, a), plat = a[5] === b[5], x = (p[0] + q[0]) / 2, y = (p[1] + q[1]) / 2; s += '<path class="t" marker-end="url(#pt)" d="M' + p + 'L' + q + '"/><text class="l" x="' + (plat ? x : f[0] === 'groupe' ? (f[1] === 'anneau' ? x - 78 : x + 104) : x + 72) + '" y="' + (plat ? y + 70 : y + 7) + '">' + f[2] + '</text>'; });
   Object.keys(X.familles).forEach(function (k) { var f = X.familles[k]; s += '<g class="f" tabindex="0" role="button" data-f="' + k + '" aria-label="' + f[0] + '"><rect x="' + (f[4] - 130) + '" y="' + (f[5] - 40) + '" width="260" height="80" rx="16"/><text class="n" x="' + f[4] + '" y="' + (f[5] - 4) + '">' + f[0] + '</text><text class="o" x="' + f[4] + '" y="' + (f[5] + 26) + '">' + f[1] + '</text></g>'; });
   $('#familles').innerHTML = s;
+  var TROIS = { groupe: 1, anneau: 1, corps: 1 };
   function montrer(k, ex) {
     var f = X.familles[k], z = $('#fiche'); document.querySelectorAll('.f').forEach(function (g) { g.classList.toggle('choisi', g.dataset.f === k); }); document.querySelectorAll('#exemples button').forEach(function (b) { b.setAttribute('aria-pressed', String(!!ex && b.dataset.e === ex[0])); });
-    z.textContent = ''; z.appendChild(el('h3', ex ? ex[1] : f[0])); z.appendChild(el('p', ex ? f[0] + ' : ' + f[1] : f[2], 'idee')); z.appendChild(el('p', ex ? ex[3] : f[3])); if (C[k]) lien(z, './#' + k, 'Le manipuler', 'btn');
+    z.textContent = ''; z.appendChild(el('h3', ex ? ex[1] : f[0])); z.appendChild(el('p', ex ? f[0] + ' : ' + f[1] : f[2], 'idee')); z.appendChild(el('p', ex ? ex[3] : f[3])); 
+    if (!ex && X.mots[k]) { var m = el('p', X.mots[k][0] + ' ', 'mot'); m.insertBefore(el('b', 'Pourquoi ce mot ? '), m.firstChild); var so = lien(m, X.mots[k][1], 'Source'); so.target = '_blank'; so.rel = 'noopener'; z.appendChild(m); }
+    if (C[k]) lien(z, './#' + k, 'Le manipuler', 'btn'); if (TROIS[k]) lien(z, '../cartes/objets.html#' + k, 'L’essayer en 3D', 'btn');
   }
   document.querySelectorAll('.f').forEach(function (g) { g.addEventListener('click', function () { montrer(g.dataset.f); }); g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); montrer(g.dataset.f); } }); });
   X.exemples.forEach(function (x) { var b = el('button', x[1]); b.type = 'button'; b.dataset.e = x[0]; b.addEventListener('click', function () { montrer(x[2], x); }); $('#exemples').appendChild(b); }); montrer('groupe');

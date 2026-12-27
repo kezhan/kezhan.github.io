@@ -1,10 +1,11 @@
 // La page des objets : une lignée, son objet en volume que l'on essaie, trois demandes et une question, puis il évolue.
 // Tous les objets s'essaient tout de suite ; la carte de l'objet se gagne en s'en servant. Gardé dans l'album : objets = { <id>: combien de fois réussi }.
-import { etabli } from './objets/scene.js?v=2';
-import calculer from './objets/calculer.js?v=2';
-import peser from './objets/peser.js?v=2';
-import temps from './objets/temps.js?v=2';
-const FAB = { ...calculer, ...peser, ...temps }, A = window.Album, L = window.OBJETS, T = A.echappe, zone = A.un('.obj'), TOUS = L.flatMap(l => l.etapes.map((e, i) => ({ ...e, ligne: l, i })));
+import { etabli } from './objets/scene.js?v=3';
+import calculer from './objets/calculer.js?v=3';
+import peser from './objets/peser.js?v=3';
+import temps from './objets/temps.js?v=3';
+import algebre from './objets/algebre.js?v=3';
+const FAB = { ...calculer, ...peser, ...temps, ...algebre }, A = window.Album, L = window.OBJETS, T = A.echappe, zone = A.un('.obj'), TOUS = L.flatMap(l => l.etapes.map((e, i) => ({ ...e, ligne: l, i })));
 let S = null, pret = false, tour = 0;
 const fois = id => { const o = A.lire().objets; return o && typeof o === 'object' && o[id] > 0 ? Math.floor(o[id]) : 0; };
 const niveau = id => (A.age() === '4' ? 0 : 1) + fois(id);
@@ -29,7 +30,7 @@ function essayer(e, vient) {
   A.taire(); if (!vient) fermer(), tour = moi;
   const garder = vient ? A.un('.scene3d', zone) : null; zone.className = 'obj atelier';
   zone.innerHTML = '<nav class="file-obj" aria-label="' + T(e.ligne.nom) + '"><button type="button" class="petit revenir" aria-label="Tous les objets">‹</button>' + suite.map(x => '<button type="button" data-id="' + x.id + '" class="' + (fois(x.id) ? '' : 'ombre') + '"' + (x.id === e.id ? ' aria-current="step"' : '') + ' aria-label="' + T(x.nom) + '"><img src="' + image(x.id) + '" alt=""></button>').join('<i aria-hidden="true">›</i>') + '</nav>' +
-    '<div class="scene3d"></div><div class="panneau"><h2>' + T(e.nom) + '</h2><p class="quand">' + T(e.quand) + '</p><div class="demande" aria-live="polite"></div><p class="mieux">' + T(e.apporte) + '</p><details><summary>Son histoire</summary><p>' + T(e.garde) + '</p><p>' + T(e.fait) + '</p><a href="' + T(e.source) + '" target="_blank" rel="noopener">Source</a></details></div>';
+    '<div class="scene3d"></div><div class="panneau"><h2>' + T(e.nom) + '</h2><p class="quand">' + T(e.quand) + '</p><div class="demande" aria-live="polite"></div><p class="mieux">' + T(e.apporte) + '</p><details><summary>Son histoire</summary><p>' + T(e.garde) + '</p><p>' + T(e.fait) + '</p><a href="' + T(e.source) + '" target="_blank" rel="noopener">Source</a>' + (e.plus ? '<a href="' + T(e.plus[1]) + '">' + T(e.plus[0]) + '</a>' : '') + '</details></div>';
   if (garder) A.un('.scene3d', zone).replaceWith(garder);
   A.un('.revenir', zone).onclick = () => aller(''); A.tous('.file-obj [data-id]', zone).forEach(b => { b.onclick = () => { if (b.dataset.id !== e.id) aller(b.dataset.id); }; });
   const cadre = A.un('.scene3d', zone), dem = A.un('.demande', zone);

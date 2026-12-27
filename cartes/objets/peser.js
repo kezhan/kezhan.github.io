@@ -1,5 +1,5 @@
 // La lignée « Peser » : les mains, les plateaux, le ressort, l'électronique. Même contrat que calculer.js.
-import { THREE, M, piece, pave, toile, mot, plat } from './scene.js?v=2';
+import { THREE, M, piece, pave, toile, mot, plat } from './scene.js?v=3';
 const h = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), PI = Math.PI, NB = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'), un = l => l[h(0, l.length - 1)];
 const cyl = (r, l, n = 32, r2) => new THREE.CylinderGeometry(r2 === undefined ? r : r2, r, l, n), tour = (p, n = 32) => new THREE.LatheGeometry(p.map(q => new THREE.Vector2(...q)), n), aller = (m, S, x, y, z, bosse = .8, ms = 420) => { const a = m.position.clone(); return S.geste(ms, u => m.position.set(a.x + (x - a.x) * u, a.y + (y - a.y) * u + Math.sin(u * PI) * bosse, a.z + (z - a.z) * u)); };
 function bruit(g, k, a) { const p = g.attributes.position, v = new THREE.Vector3(); for (let j = 0; j < p.count; j++) { v.fromBufferAttribute(p, j); const b = 1 + a * Math.sin(v.x * k + 1) + a * .8 * Math.cos(v.z * k * 1.2) + a * .6 * Math.sin(v.y * k * 1.5); p.setXYZ(j, v.x * b, v.y * b, v.z * b); } g.computeVertexNormals(); return g; }
