@@ -1240,3 +1240,17 @@ Ticket K12, 27 décembre 2026. Les pages n’ont pas pu être ouvertes depuis l�
 - Les nombres de l’étang (cent parts) ne viennent d’aucune mesure : ils sont réglés pour que l’étang complet reste stable. Le jeu dit que c’est un calcul.
 - Couleurs inventées dans la cellule : c’est écrit dans le jeu.
 - **À relire par quelqu’un du métier** : la fiche « La peau se répare » et la phrase sur l’effet des mutations.
+
+## « D’où viennent les notes ? » (K17)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Ce qu’entendent l’éléphant (16 à 12 000 Hz), le chien (67 à 45 000), la souris (1 000 à 91 000), la chauve-souris (2 000 à 110 000) | ordres de grandeur, dit dans la page | [LSU](https://lsu.edu/vetmed/deafness/hearingrange.php) |
+| L’oreille humaine : 20 à 20 000 Hz | valeur d’usage ; 31 Hz à 17,6 kHz à 60 dB | [Heffner](https://www.utoledo.edu/al/psychology/pdfs/comphearaudio/21.JAALAS_Revised.pdf) |
+| Le la à 435 Hz en France en 1859, puis 440 | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Concert_pitch) |
+| Une règle deux fois plus courte vibre quatre fois plus vite | confirmé ; 82 et 326 Hz calculés pour l’acier, 1 mm | [TU Graz](https://lampz.tugraz.at/~hadley/memm/mechanics/cbeam.php) |
+| Fourier, 1822 : une fonction en somme de sinus | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Joseph_Fourier) |
+| Les Tsimane’ jugent consonances et dissonances aussi agréables | confirmé | [Nature, 2016](https://pubmed.ncbi.nlm.nih.gov/27409816/) |
+| Zhu Zaiyu, 1584 ; Stevin, vers 1605 ; la priorité est discutée | confirmé : la page dit « a calculé », pas « a inventé » | [Wikipedia](https://en.wikipedia.org/wiki/Equal_temperament) |
+| Trois quarts de ton arabes et persans ; 22 shrutis ; gammes de cinq et sept notes | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Quarter_tone), [arXiv](https://arxiv.org/abs/2108.00842) |
+| Le comma : (3/2)¹² = 129,746 contre 2⁷ = 128 | calculé | |

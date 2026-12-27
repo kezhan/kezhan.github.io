@@ -1,0 +1,8 @@
+/* « D'où viennent les notes ? » : les couleurs de la nuit, par-dessus ../jeu-aeroport/pourquoi.css */
+:root { --rouge: #6a3fb5; } body, #sommaire { background: #ddd3f3; } #cadre { background: #2b2350; } .gros { box-shadow: 0 4px 0 #42227d; }
+.reglage input::-webkit-slider-runnable-track { background: #d9cdf0; } .reglage input::-moz-range-track { background: #d9cdf0; } #calcul { background: #eee7fb; } #tuiles i { background: #d9cdf0; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; } .actions .action { flex: 1 1 auto; min-width: 84px; padding: 4px 10px; } .action[aria-pressed="true"] { background: var(--rouge); color: #fff; }
+#carte path { stroke: #b9a4ec; stroke-width: 5; fill: none; } #info { min-height: 4.1em; }
+@media (max-height: 480px) { .actions .action { min-width: 72px; padding: 4px 8px; min-height: 44px; } }
+@media (orientation: portrait) and (max-height: 700px) { .actions .action { min-height: 44px; padding: 4px 8px; min-width: 80px; } #info { min-height: 2.6em; } }
+@media (orientation: portrait) and (min-width: 641px) { #panneau { gap: 13px; padding: 18px 28px; } }
