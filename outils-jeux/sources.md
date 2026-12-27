@@ -804,6 +804,18 @@ Consulté le 27 décembre 2026. **Extraits de recherche seulement** : ni educati
 - Dessins : ceux du site (jeu-lecture, jeu-moulin, jeu-orthographe, jeu-histoires, jeu-poste, jeu-grammaire) et huit de plus, réunis par `outils/images-fr.js`.
 - Limites : la voix est celle de l'appareil ; elle ne dit jamais un son tout seul, elle passe par un mot (« comme au début de moto »). Lire à voix haute, tracer à la main et parler ne se font pas à l'écran : l'essai « en vrai » de chaque ligne prend le relais.
 
+## Le cahier, français du CE1 (jeu-programme/programmes/fr-ce1-francais.js, ticket P11)
+Consulté le 27 décembre 2026. **Extraits de recherche seulement** : education.gouv.fr et eduscol étaient fermés à la session (refus du réseau), aucun document n'a été ouvert en entier. Les 58 lignes commencent par « À relire dans le texte officiel : » et disent l'idée, pas les mots. La liste n'est donc pas garantie complète, et le partage entre CE1 et CE2 est à relire.
+
+- Texte visé : le même que pour le CP, programme de français du cycle 2, annexe 3 du BO n° 41 du 31 octobre 2024 : [annexe 3](https://www.education.gouv.fr/sites/default/files/document/Annexe%203%20%E2%80%93%20Programme%20de%20fran%C3%A7ais%20du%20cycle%202-403818.pdf).
+- Au CE1, être, avoir et les verbes en -er au présent, à l'imparfait et au futur : [Teetsh, CE1](https://teetsh.com/progressions-programmations/modeles/programmation-francais-ce1/), [Teetsh, cycle 2](https://teetsh.com/referentiels/france/cycle2/francais/) (extraits, sources secondaires). Un extrait y ajoute le passé composé : il n'est **pas** dans le cahier.
+- Vitesse de lecture : les extraits se contredisent (70 mots par minute à la fin du CE1 pour les uns, 30 puis 50 pour un autre) : [Besançon 4](https://besancon4.circo25.ac-besancon.fr/wp-content/uploads/sites/3/2024/11/PROG-Recapitulatif-C2-Francais.pdf), [Nancy-Metz](https://sites.ac-nancy-metz.fr/ien57stavoldouest/IMG/pdf/pre_sentation_programme_cycle_2_franc_ais_2025_v3.pdf). Le cahier dit le temps mis, sans objectif ni jugement.
+- Ordre alphabétique, dictionnaire, familles, préfixes et suffixes : [Nice, vocabulaire](https://www.pedagogie.ac-nice.fr/dsden06/mdll/wp-content/uploads/sites/11/2025/03/Vocabulaire-C2.pdf) ; accords, natures, homophones : [Nice, grammaire et orthographe](https://www.pedagogie.ac-nice.fr/dsden06/mdll/wp-content/uploads/sites/11/2025/03/Grammaire-et-orthographe-C2.pdf), [Obernai](https://circ-ien-obernai.site.ac-strasbourg.fr/wp-content/uploads/2025/03/Programme-de-francais-du-cycle-2.pdf) (extraits).
+- Les phrases, les récits et les documentaires sont de nous. Orthographe de 1990 (maitre, gouter, brulé, connaitre), comme au CP. Chaque mot a passé un correcteur (dictionnaire Hunspell français), et la liste est figée dans `outils/lexique-ce1.txt`.
+- Les faits des documentaires, lus par extraits : hérisson, 5 000 à 7 500 piquants, en boule, la nuit, limaces et insectes, hiberne ([Vikidia](https://fr.vikidia.org/wiki/H%C3%A9risson), [LPO](https://herault.lpo.fr/wp-content/uploads/2020/10/guideherisson.pdf)) ; abeille, nectar, miel, seule la reine pond ([Larousse](https://www.larousse.fr/encyclopedie/vie-sauvage/abeille/178185), [Vikidia](https://fr.vikidia.org/wiki/Abeilles)) ; baleine bleue, le plus grand animal, krill, respire en surface ([Encyclopédie canadienne](https://www.thecanadianencyclopedia.ca/fr/article/rorqual-bleu)) ; pain, la levure fait gonfler la pâte ([Vikidia](https://fr.vikidia.org/wiki/Levure_de_boulanger)) ; dromadaire, une bosse de graisse, plusieurs jours sans boire, cils contre le sable, deux bosses au chameau ([Futura](https://www.futura-sciences.com/planete/definitions/zoologie-dromadaire-13384/)). **Pas de source cherchée** : la baleine qui allaite, la Lune (éclairée par le Soleil, des astronautes y ont marché) ; ce sont des connaissances générales.
+- `outils/refaire-fr-ce1.js` refait chaque réponse : par des règles quand il y en a (féminin, pluriel, accords, conjugaison, « m » devant m b p, « g, gu, ge », ordre alphabétique, réponse écrite dans le texte) ; par une deuxième lecture notée à part quand il faut comprendre (sous-entendus, synonymes, titres, sens). Cette deuxième lecture est de la même main que la première : un enseignant devrait relire.
+- Dessins ajoutés dans `outils/images-fr.js` : faits ici.
+
 ## Casse-Noisette (jeu-spectacle), vérifié le 26 décembre 2026
 - L'histoire du ballet, la pantoufle, le prince, les fins qui changent : https://www.bostonballet.org/stories/the-nutcracker-synopsis/ ; https://www.mariinsky.ru/en/playbill/without/shelkun1 ; https://www.pbs.org/wnet/gperf/the-nutcracker-from-the-royal-ballet-synopsis/108 . Les noms Clara, Marie, Macha : https://fr-academic.com/dic.nsf/frwiki/296008
 - Création (18 décembre 1892, Mariinsky, avec « Iolanta », accueil partagé), célesta découvert à Paris en 1891, « gouttes d'une fontaine » : https://en.wikipedia.org/wiki/The_Nutcracker ; https://en.wikipedia.org/wiki/Celesta ; https://pad.philharmoniedeparis.fr/0796242-casse-noisette-de-piotr-ilitch-tchaikovski.aspx . Une source écrit le 17 décembre : le jeu dit seulement « décembre 1892 ».
@@ -1625,6 +1637,51 @@ Ticket S3, 27 décembre 2026. Aucune page n’a pu être ouverte : tout a été 
 - **Nos choix, pas des mesures** : la ville inventée (24 °C en été, écart de 4 °C), la carte aux trois stations, les immeubles à un seul ressort, 70 m d’eau à réchauffer pour le bilan d’énergie, une plaque de 600 km de large.
 - **À relire par quelqu’un du métier** : la fiche « Petit ou grand effet ? » (ordres de grandeur de pays riches) et les 0,45 °C, à retrouver dans le rapport du GIEC lui-même.
 
+## L’atelier des mille regards (`jeu-regards`), vérifié le 27 décembre 2026
+**Aucune page de musée n’a été ouverte en entier** : l’accès aux sites était fermé, les faits viennent d’extraits de recherche. Seules les pages des fichiers de Wikimedia Commons ont été lues. Les images que l’enfant fabrique sont calculées par le jeu ; elles s’inspirent d’une façon de voir, elles ne copient aucune œuvre. La colonne « on pourrait croire » est de nous : ce n’est pas une citation.
+
+| Regard | Fait montré | Vérification | Source | Lu |
+|---|---|---|---|---|
+| `main` | Grotte des mains, Argentine, « il y a plus de 9 000 ans » | l’UNESCO donne de 13 000 à 9 500 ans ; couleur soufflée, sans doute avec un os creux | [UNESCO](https://whc.unesco.org/en/list/936) ; [Bradshaw Foundation](https://www.bradshawfoundation.com/south_america/cueva_de_las_manos/index.php) | extrait |
+| `dedans` | Style « rayons X », nord de l’Australie, depuis environ 4 000 ans, toujours vivant | os et organes visibles ; vers 2000 av. J.-C. jusqu’à aujourd’hui | [Met Museum](https://www.metmuseum.org/essays/x-ray-style-in-arnhem-land-rock-art) | extrait |
+| `cote` | Jardin de Nébamon, vers 1350 av. J.-C. | peint dans sa tombe ; British Museum, EA37983 ; chaque chose montrée par son côté le plus clair | [British Museum](https://www.britishmuseum.org/collection/object/Y_EA37983) | extrait |
+| `vide` | Muqi, Six Kakis, XIIIe siècle | œuvre attribuée à Muqi ; encre sur papier ; temple Daitoku-ji, à Kyoto (les sources ne nomment pas toutes le même petit temple : le jeu dit seulement « un temple ») | [Smarthistory](https://smarthistory.org/muqi-six-persimmons/) ; [Wikipédia](https://en.wikipedia.org/wiki/Six_Persimmons) | extrait |
+| `fuite` | Brunelleschi, puis Alberti en 1435 | confirmé. Le point de fuite de la fresque de Raphaël a été retrouvé en prolongeant les corniches et le carrelage de l’image : entre Platon et Aristote | [St Andrews](https://mathshistory.st-andrews.ac.uk/HistTopics/Art/) | extrait |
+| `lumiere` | Le Caravage, Corbeille de fruits, vers 1597-1600, à Milan | la pomme trouée se voit sur l’image | [Ambrosiana](https://www.ambrosiana.it/) | extrait |
+| `motif` | Mosquée du cheikh Lotfollah, Ispahan, 1603-1619 | confirmé | [Wikipédia](https://en.wikipedia.org/wiki/Sheikh_Lotfollah_Mosque) | extrait |
+| `cadre` | Hiroshige, Le Jardin de pruniers à Kameido, 1857 ; repris par Van Gogh en 1887, à Paris | confirmé. Le jeu imprime trois planches ; la vraie estampe en demande bien plus | [Van Gogh Museum](https://www.vangoghmuseum.nl/en/collection/s0115V1962) | extrait |
+| `touches` | Tube de peinture : J. G. Rand, 11 septembre 1841 ; Meules de Monet, 1890-1891 | confirmé | [Smithsonian](https://www.smithsonianmag.com/arts-culture/never-underestimate-the-power-of-a-paint-tube-36637764/) ; [Art Institute of Chicago](https://www.artic.edu/artworks/64818) | extrait |
+| `force` | Masque fang du Gabon, XIXe siècle ; justice ; des peintres de Paris en voient vers 1906 | un masque fang a appartenu à Derain vers 1905-1906. On ne dit pas que Picasso a vu ce masque-ci | [Met Museum](https://www.metmuseum.org/essays/african-influences-in-modern-art) ; Centre Pompidou | extrait |
+| `plusieurs` | Cézanne, La Corbeille de pommes, vers 1893 : les bords de la table ne se rejoignent pas ; Gris, 1915, et son taureau caché | confirmé ; le taureau (l’œil, la tasse en museau, la bouteille en oreille) est décrit par le Met. « Étonner Paris avec une pomme » n’a pas été confirmé : la phrase n’est pas dans le jeu. Picasso (1973) et Braque (1963) sont encore protégés : aucune copie, et la fiche le dit | [Art Institute of Chicago](https://www.artic.edu/artworks/111436) ; [Smarthistory](https://smarthistory.org/paul-cezanne-the-basket-of-apples/) ; [Met Museum](https://www.metmuseum.org/perspectives/juan-gris-still-life-with-checked-tablecloth) | extrait |
+| `essentiel` | Mondrian : Arbre rouge 1908-1910, Arbre gris 1911, Pommier en fleur 1912 | confirmé ; Mondrian est mort en 1944 : domaine public en Europe | [Kunstmuseum Den Haag](https://www.kunstmuseum.nl/) | extrait |
+| `battement`, `rythme`, `melodie`, `accord`, `forme`, `style` | « Ah ! vous dirai-je, maman », imprimé à Paris en 1761 ; douze variations de Mozart, K. 265, vers 1781 | confirmé ; Mozart n’a pas écrit l’air, et le jeu dit « Mozart a pris ce même air ». Les accords et les six habits sont de nous | [Wikipédia](https://en.wikipedia.org/wiki/Ah!_vous_dirai-je,_maman) ; [Twelve Variations](https://en.wikipedia.org/wiki/Twelve_Variations_on_%22Ah_vous_dirai-je,_Maman%22) | extrait |
+
+Les images : auteur et licence lus sur la page de chaque fichier de Wikimedia Commons le 27 décembre 2026, réduites, converties en webp, rien d’autre de changé. Celles marquées « musée » sont celles de `jeu-musee/vraies`, réemployées sans copie.
+
+| Image | Fichier | Auteur affiché | Licence |
+|---|---|---|---|
+| `mains` | SantaCruz-CuevaManos-P2210651b.jpg | Mariano | CC BY-SA 3.0 |
+| `nebamon` | Le Jardin de Nébamoun.jpg | Photo de Yann Forget | domaine public |
+| `coupole` | Isfahan Lotfollah mosque ceiling symmetric.jpg | Phillip Maiwald | CC BY-SA 3.0 |
+| `corbeille` | Canestra di frutta (Caravaggio).jpg | Le Caravage | domaine public |
+| `athenes` | "The School of Athens" by Raffaello Sanzio da Urbino.jpg (musée) | Raphaël | domaine public |
+| `perle` | 1665 Girl with a Pearl Earring.jpg (musée) | Johannes Vermeer | domaine public |
+| `ndebele` | Ndebele-women-loopspruit.jpg (musée) | Humansdorpie | CC BY-SA 3.0 |
+| `prunier` | De pruimenboomgaard te Kameido-Rijksmuseum RP-P-1956-743.jpeg | Utagawa Hiroshige | domaine public |
+| `prunierhuile` | Vincent van Gogh - Bloeiende pruimenboomgaard- naar Hiroshige - Google Art Project.jpg | Vincent van Gogh | domaine public |
+| `vague` | Tsunami by hokusai 19th century.jpg (musée) | Hokusai | domaine public |
+| `meules` | Claude Monet - Stacks of Wheat (End of Summer) - 1985.1103 - Art Institute of Chicago.jpg | Claude Monet | domaine public |
+| `seurat` | A Sunday on La Grande Jatte, Georges Seurat, 1884.jpg (musée) | Georges Seurat | domaine public |
+| `nuit` | Van Gogh - Starry Night - Google Art Project.jpg (musée) | Vincent van Gogh | domaine public |
+| `fang` | Fang mask Louvre MH65-104-1.jpg | Photo de Marie-Lan Nguyen | domaine public |
+| `pommes` | Paul Cézanne - The Basket of Apples - 1926.252 - Art Institute of Chicago.jpg | Paul Cézanne | domaine public |
+| `poissons` | Rock-painting-fishes.jpg | Photo de PanBK | CC BY-SA 3.0 |
+| `kakis` | 六柿图.jpg | Muqi | domaine public |
+| `gris` | Still Life with Checked Tablecloth MET DP332907 ms.jpg | Juan Gris | CC0 |
+| `arbregris` | Gray Tree 1911.jpg | Piet Mondrian | domaine public |
+| `pommier` | Blossoming apple tree, by Piet Mondriaan.jpg | Piet Mondrian | domaine public |
+| `mozart` | Mozart K 265.jpg | Wolfgang Amadeus Mozart | domaine public |
+
 ## Le carrefour des questions (`jeu-philo`)
 Ticket K14, 27 décembre 2026. Aucune page d’encyclopédie n’a pu être ouverte (réseau fermé) : tout a été lu par **extraits de recherche** seulement. Les idées sont **résumées par nous**, et le jeu le dit sur chaque portrait. Les calculs (fanfare, pommes, parts du gâteau) sont refaits par `node jeu-philo/verifier.js`.
 
@@ -1933,3 +1990,12 @@ Ticket S1, 27 décembre 2026. Lu par **extraits de recherche** seulement, aucune
 | Δx·Δp ≥ ħ/2, égalité pour la cloche de Gauss ; Eₙ = n²h² ÷ (8mL²) ; raie orangée du sodium | connu, non relu | |
 
 Simplifié : une boîte à une seule dimension, aux murs infranchissables ; la vague des portes et l'écran sont dessinés sans échelle ; dans « on regarde », les deux fentes sont si proches que leurs taches se confondent.
+
+## Le labo à la maison (jeu-experiences), vérifié le 27 décembre 2026
+Recherches faites ce jour-là ; textes et dessins à nous. Rien ne se goûte, pas de flamme, « avec un grand » pour les ballons, l'eau chaude, l'œuf cru, les ficelles tendues et les réactions.
+- Ballons, risque d'étouffement avant huit ans sans surveillance : https://www.cpsc.gov/s3fs-public/pdfs/blk_pdf_5087.pdf
+- L'œuf, l'eau salée, l'eau douce au-dessus : https://fondation-lamap.org/sites/default/files/pdf/un-drole-d-oeuf.pdf ; https://bloc-note.ac-reunion.fr/9740891a/files/2020/03/Que-fera-loeuf.pdf
+- Chou rouge, acides et bases : https://www.rigb.org/learning/activities-and-resources/colour-changing-cabbage-juice ; https://edu.rsc.org/primary-science/red-cabbage-rainbows/4011608.article ; https://acs.org/education/activities/red-cabbage-indicator.html
+- Vinaigre, bicarbonate et ballon : https://www.acs.org/content/dam/acsorg/education/outreach/kidschemistry/activities/more-than-hot-air.pdf
+- Poivre et savon : https://www.scientificamerican.com/article/use-surface-tension-to-make-pepper-dance/ ; pendule : https://aps.org/learning-resources/swinging-science
+- Le verre retourné, le pont, le bateau, l'arc-en-ciel, le téléphone, l'électricité statique, la capillarité, les cristaux : physique d'école, écrite de mémoire, pas recoupée par une page précise. À vérifier si l'une d'elles surprend.

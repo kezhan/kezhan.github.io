@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 110 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 112 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -13,7 +13,7 @@
 - `jeu-mesures` (Mesurer) Mesurer une longueur, peser, verser.
 - `jeu-3d-sentier` (Nombres et calcul) Des calculs qui suivent le niveau, en sautant d’île en île.
 - `jeu-hasard` (Nombres et calcul) Trier, compter, lire un diagramme, comparer des chances.
-- `jeu-programme` (Nombres et calcul) Les lignes de maths de la grande section au CE2, et de français du CP, une par une.
+- `jeu-programme` (Nombres et calcul) Les lignes de maths, de la grande section au CE2, et de français, CP et CE1.
 - `jeu-notions` (Nombres et calcul) Voir une même idée grandir, de la maternelle à l’université.
 
 ## Lire et écrire
@@ -44,6 +44,7 @@
 
 ## Les labos
 
+- `jeu-experiences` (Sciences) Deviner, essayer en vrai, observer et noter, comme un savant.
 - `jeu-vivant` (Sciences) De la Terre à l’ADN : le vivant, la cellule, la sélection naturelle, la parenté.
 - `jeu-chimie` (Sciences) Du verre au noyau : états, mélanges, molécules, atomes. En partie au-delà du programme.
 - `jeu-pomme` (Nombres et calcul) Chute, orbite, marées, énergie, ondes, atome : parier, puis voir. Au-delà du programme.
@@ -78,6 +79,7 @@
 - `jeu-carnet-musique` (Musique et arts) Préparer son cours de musique, cinq minutes par jour. Au-delà du programme.
 - `jeu-instruments` (Techniques et numérique) Jouer de cinq instruments avec les vrais doigtés. Au-delà du programme.
 - `jeu-son` (Techniques et numérique) Voir et écouter le son : aigu, grave, fort, doux, les gammes. Au-delà du programme.
+- `jeu-regards` (Musique et arts) Montrer une même pomme de douze façons, changer un même air. Au-delà du programme.
 
 ## Réfléchir
 
@@ -165,6 +167,7 @@
 - **relier** `jeu-solfege`, `jeu-melodies`, `jeu-rythmes`, `jeu-orchestre`, `partitions`, `jeu-carnet-musique`, `jeu-instruments`, `jeu-son` : Lire les notes, entendre les hauteurs, tenir le rythme, diriger, jouer au piano, au xylophone, à la batterie, à la flûte, au ukulélé et à la guitare, le carnet pour préparer son cours, et le labo pour comprendre le son : un seul chemin de musique (ticket K17).
 - **relier** `jeu-frise`, `jeu-histoire`, `jeu-musee`, `jeu-mythes` : La grande frise montre cinq parties du monde qui avancent ensemble, et fait agir sur une cause ; la machine range les objets de six époques, le musée montre les œuvres, le théâtre joue les récits. La frise mène aux trois.
 - **relier** `jeu-riviere`, `jeu-histoires`, `jeu-musee` : La rivière garde une seule scène, il pleut sur la ville, et change la façon de l’écrire ; la fabrique lit et invente des histoires, le musée montre les livres eux-mêmes. La rivière mène au musée et à la fabrique.
+- **relier** `jeu-regards`, `jeu-musee`, `jeu-artistes`, `jeu-riviere`, `jeu-melodies` : Les mille regards gardent une seule pomme, puis un seul petit air, et changent la façon de les voir et de les entendre ; le musée montre soixante œuvres, l’atelier des artistes fait peindre, la rivière change la façon de raconter, la boîte à mélodies apprend les airs. Les regards réemploient les images du musée et y mènent, comme vers les mélodies.
 - **relier** `jeu-musee`, `jeu-artistes`, `jeu-histoire`, `jeu-mythes` : Le musée du monde fait découvrir soixante œuvres par un geste, sur une frise ; l’atelier des artistes fait peindre, la machine raconte les époques, le théâtre joue les récits. Le musée mène aux trois.
 - **relier** `jeu-histoire`, `jeu-3d-egypte`, `jeu-mythes` : Le passé des hommes sur la frise, la vie en Égypte, et les récits que chaque peuple racontait : le théâtre des mythes mène aux deux autres.
 - **garder** `jeu-3d-globe`, `jeu-tour-du-monde`, `jeu-france` : La Terre, les pays et leurs fêtes, la France.

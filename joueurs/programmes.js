@@ -157,7 +157,7 @@
       g('allemand', 'Allemand', 'jeu-allemand jeu-langues', { L: [8, 'cycle 2', 'l26', 'A1.1 en deuxième langue, si l’alphabétisation est en français'] }),
       g('langues', 'Luxembourgeois, anglais, chinois, espagnol et bonjour du monde', 'jeu-langues jeu-anglais jeu-espagnol jeu-poste') ] },
     { id: 'sciences', nom: 'Sciences et nature', mesure: false, notions: [
-      g('matiere', 'La matière et les états de l’eau', 'jeu-matiere jeu-meteo jeu-cristaux jeu-chimie', { F: [CE2, 'cycle 2', 'fm', 'reconnaître les trois états et les changements d’état de l’eau'] }),
+      g('matiere', 'La matière et les états de l’eau', 'jeu-matiere jeu-experiences jeu-meteo jeu-cristaux jeu-chimie', { F: [CE2, 'cycle 2', 'fm', 'reconnaître les trois états et les changements d’état de l’eau'] }),
       g('vivant', 'Les animaux et les plantes', 'jeu-ferme jeu-potager jeu-foret jeu-3d-abeilles jeu-3d-ocean jeu-microscope jeu-vivant jeu-gardiens', { F: [CE2, 'cycle 2', 'fm', 'le monde vivant, ses interactions, sa diversité, le respecter'] }),
       g('circuits', 'Les circuits électriques', 'jeu-circuits', { F: [CE2, 'cycle 2', 'fm', 'réaliser des circuits simples, sans danger'] }),
       g('objets', 'Les objets et les machines', 'jeu-engrenages jeu-ponts jeu-aeroport jeu-3d-chantier', { F: [12, 'cycle 3', 'fm', 'décrire un objet technique, ses fonctions, ses matériaux'] }),
@@ -171,7 +171,7 @@
       g('histoire', 'Le passé des hommes', 'jeu-histoire jeu-frise jeu-3d-egypte jeu-3d-chateau jeu-mythes'),
       g('pays', 'Les pays et leurs habitudes', 'jeu-tour-du-monde jeu-cuisine jeu-3d-safari jeu-olympiades jeu-karate jeu-sports'),
       g('ensemble', 'Vivre ensemble', 'jeu-emotions jeu-philo jeu-route jeu-maison jeu-metiers jeu-pompiers'),
-      g('arts', 'Dessiner et regarder des œuvres', 'jeu-dessin jeu-artistes jeu-musee jeu-studio') ] },
+      g('arts', 'Dessiner et regarder des œuvres', 'jeu-dessin jeu-artistes jeu-regards jeu-musee jeu-studio') ] },
     { id: 'musique', nom: 'Musique', mesure: false, notions: [
       g('ecouter', 'Écouter la musique et en parler', 'jeu-orchestre jeu-melodies jeu-spectacle', { F: [12, 'cycle 3', 'fm', 'dire et défendre son avis sur une musique'] }),
       g('rythme', 'Le rythme et les notes', 'jeu-rythmes jeu-solfege jeu-carnet-musique jeu-instruments jeu-son partitions jeu-danse') ] }
