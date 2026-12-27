@@ -1,5 +1,5 @@
 /* Académia : les îles des jeux (academia/js/jeu/archipel.js), à pied et par la carte. node outils-jeux/archipel.js [LxH] [dossier d'images]
-   Il vérifie : dix îles, chaque jeu a son bâtiment et un chemin jusqu'à sa porte ; au doigt, le héros va devant et entre dans le bon jeu ;
+   Il vérifie : onze îles, chaque jeu a son bâtiment et un chemin jusqu'à sa porte ; au doigt, le héros va devant et entre dans le bon jeu ;
    au retour il est devant le bâtiment ; les ponts et la carte mènent aux autres îles ; par la carte, on entre et l'on y revient ; la 2D garde la carte. */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const [L, H] = (process.argv[2] || '1024x768').split('x').map(Number), dos = process.argv[3] || '', racine = path.join(__dirname, '..');
@@ -19,7 +19,7 @@ let bons = 0, rates = 0; const ok = (v, m) => { if (v) bons++; else { rates++; c
   await p.evaluate(() => { const q = creerProfil('Léo', 8); placer(q); ajouterCompagnon('plumix', 5); ajouterCompagnon('cavalin', 5); P().lieu = 'archipel_nombres'; sauver(); entrerMonde(); }); await surIle('nombres'); await photo('debut');
   // the maps: every game once, a way to every door, both bridges and the landing stage
   const cartes = await p.evaluate(() => ILES.map(i => { const c = construireCarteArchipel(i.id), vu = new Set([c.depart.x + ',' + c.depart.y]), f = [[c.depart.x, c.depart.y]]; while (f.length) { const [x, y] = f.shift(); for (const [a, b] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) { const k = (x + a) + ',' + (y + b); if (x + a >= 0 && y + b >= 0 && x + a < LARG && y + b < HAUT && !c.bloque[y + b][x + a] && !vu.has(k)) { vu.add(k); f.push([x + a, y + b]); } } } return { id: i.id, n: c.batiments.length, jeux: i.jeux.length, fermes: c.portes.filter(d => !vu.has(d.x + ',' + d.y)).map(d => d.region), chevauche: c.batiments.some((q, k) => c.batiments.some((r, l) => l > k && Math.abs(q.x0 - r.x0) < 6 && Math.abs(q.y0 - r.y0) < 5)) }; }));
-  ok(cartes.length === 10, 'îles : ' + cartes.length); cartes.forEach(c => { ok(c.n === c.jeux && !c.chevauche, c.id + ' : bâtiments'); ok(!c.fermes.length, c.id + ' : sans chemin : ' + c.fermes); });
+  ok(cartes.length === 11, 'îles : ' + cartes.length); cartes.forEach(c => { ok(c.n === c.jeux && !c.chevauche, c.id + ' : bâtiments'); ok(!c.fermes.length, c.id + ' : sans chemin : ' + c.fermes); });
   // on foot, the finger on a building
   await calme(); const doigt = d => p.evaluate(d => { const M = VUE.moteur.etat().M, b = JEU.scene.getScene('monde').carte.batiments.find(q => q.jeu === d), v = M.cam.position.clone().set(b.x, 1, b.z).project(M.cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }, d);
   const pres = await p.evaluate(() => ileDe('nombres').jeux[0]), but = await doigt(pres); await p.touchscreen.tap(...but); await p.waitForTimeout(400); await photo('marche');
@@ -32,7 +32,7 @@ let bons = 0, rates = 0; const ok = (v, m) => { if (v) bons++; else { rates++; c
   // the bridge
   await p.evaluate(() => JEU.scene.getScene('monde').allerVers(LARG - 1, ARCHIPEL.pont)); await surIle('lettres').then(() => ok(true), () => ok(false, 'le pont ne mène pas à l’île voisine')); ok((await ou())[0] < 4, 'arrivée au mauvais pont'); await calme(); await photo('pont');
   // the map: an island, a walk, a game, and back on the map
-  await p.tap('#btnCarte'); await p.waitForSelector('#passages .passage-ile'); await p.waitForTimeout(900); await photo('carte'); ok(await p.locator('.passage-ile').count() === 10, 'carte : dix îles');
+  await p.tap('#btnCarte'); await p.waitForSelector('#passages .passage-ile'); await p.waitForTimeout(900); await photo('carte'); ok(await p.locator('.passage-ile').count() === 11, 'carte : onze îles');
   await p.tap('.passage-ile[data-ile="nature"]'); await p.waitForTimeout(900); await photo('carte-ile'); ok(await p.locator('.passage').count() === await p.evaluate(() => ileDe('nature').jeux.length), 'carte : jeux de l’île');
   ok(await p.evaluate(() => [...document.querySelectorAll('#passages button:not([hidden])')].every(b => { const r = b.getBoundingClientRect(); return r.width >= 44 && r.height >= 44 && r.left >= -1 && r.right <= innerWidth + 1; })), 'carte : bouton trop petit ou coupé');
   await p.tap('#btnPromener'); await surIle('nature').then(() => ok(true), () => ok(false, 'S’y promener')); await calme(); await photo('nature');

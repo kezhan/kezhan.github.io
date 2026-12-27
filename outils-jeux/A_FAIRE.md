@@ -41,7 +41,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## Mathématiques et logique
 - [N2](tickets/N2.md) Statistique et probabilités
-- [N3](tickets/N3.md) Logique et raisonnement
 - [K2](tickets/K2.md) Carte des idées : les autres notions
 
 ## Sciences
