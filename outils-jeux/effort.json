@@ -59,6 +59,7 @@
  "jeu-microscope": {"4":{"touchers":15,"reussites":8},"7":{"touchers":19,"reussites":10}},
  "jeu-monnaie": {"4":{"touchers":21,"reussites":52},"7":{"touchers":15,"reussites":8}},
  "jeu-moulin": {"4":{"touchers":32,"reussites":8},"7":{"touchers":15,"reussites":8}},
+ "jeu-mythes": {"4":{"touchers":30,"reussites":9},"7":{"touchers":23,"reussites":9}},
  "jeu-olympiades": {"4":{"touchers":22,"reussites":9},"7":{"touchers":27,"reussites":8}},
  "jeu-orchestre": {"4":{"touchers":10,"reussites":9},"7":{"touchers":27,"reussites":8}},
  "jeu-orthographe": {"4":{"touchers":23,"reussites":8},"7":{"touchers":15,"reussites":8}},

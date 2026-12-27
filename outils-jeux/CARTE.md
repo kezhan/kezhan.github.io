@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 97 jeux sur 11 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 98 jeux sur 11 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -120,6 +120,7 @@
 - `jeu-france` (Histoire et géographie) Les reliefs, les fleuves et les villes de France.
 - `jeu-3d-globe` (Histoire et géographie) Continents, océans, jour et nuit sur un globe.
 - `jeu-histoire` (Histoire et géographie) Six époques, leurs objets, et une frise à compléter.
+- `jeu-mythes` (Histoire et géographie) Huit récits du monde à jouer, ce qu’ils voulaient dire, et les mots qu’ils nous ont laissés. De la culture, au-delà du programme.
 - `jeu-3d-chateau` (Histoire et géographie) À quoi sert chaque partie d’un château fort.
 - `jeu-3d-egypte` (Histoire et géographie) Le Nil, le chantier d’une pyramide, l’écriture.
 - `jeu-calendrier` (Mesurer) Les jours, les mois, les saisons.
@@ -140,6 +141,7 @@
 - **garder** `jeu-lecture`, `jeu-moulin`, `jeu-orthographe`, `jeu-grammaire` : Lire les syllabes, entendre les sons, écrire les mots, construire la phrase : quatre étapes qui se suivent.
 - **garder** `jeu-calcul`, `jeu-3d-sentier`, `jeu-train`, `jeu-tables`, `jeu-algebre` : Astuces de calcul, entraînement au bon niveau, sens de la multiplication, tables par cœur, et le nombre inconnu sur la balance.
 - **relier** `jeu-solfege`, `jeu-melodies`, `jeu-rythmes`, `jeu-orchestre`, `partitions`, `jeu-carnet-musique`, `jeu-instruments`, `jeu-son` : Lire les notes, entendre les hauteurs, tenir le rythme, diriger, jouer au piano, au xylophone, à la batterie, à la flûte, au ukulélé et à la guitare, le carnet pour préparer son cours, et le labo pour comprendre le son : un seul chemin de musique (ticket K17).
+- **relier** `jeu-histoire`, `jeu-3d-egypte`, `jeu-mythes` : Le passé des hommes sur la frise, la vie en Égypte, et les récits que chaque peuple racontait : le théâtre des mythes mène aux deux autres.
 - **garder** `jeu-3d-globe`, `jeu-tour-du-monde`, `jeu-france` : La Terre, les pays et leurs fêtes, la France.
 - **garder** `jeu-calendrier`, `jeu-horloge`, `jeu-meteo` : Les jours et les saisons, l’heure, le temps qu’il fait.
 - **relier** `jeu-matiere`, `jeu-cristaux`, `jeu-flocons` : Fondre, geler et mélanger ; puis voir les particules se ranger en cristal ; et découper un flocon à six branches.

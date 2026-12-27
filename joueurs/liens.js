@@ -24,7 +24,7 @@
       'jeu-lumiere': 'Le phare et les ombres', 'jeu-planetes': 'Mission planètes', 'jeu-3d-fusee': 'Mission fusée', 'jeu-potager': 'Le potager des saisons', 'jeu-foret': 'Les détectives de la forêt',
       'jeu-ferme': 'La ferme des quatre saisons', 'jeu-3d-abeilles': 'La ruche en 3D', 'jeu-3d-safari': 'Le grand safari', 'jeu-3d-ocean': 'La grande plongée', 'jeu-3d-dinos': 'Le musée des dinosaures',
       'jeu-3d-volcan': 'Le volcan et le cœur de la Terre', 'jeu-microscope': 'Le microscope magique', 'jeu-corps': 'Mon corps, quelle machine !', 'jeu-3d-corps': 'Le voyage dans le corps', 'jeu-gardiens': 'Les gardiens de la planète',
-      'jeu-histoire': 'La machine à remonter le temps', 'jeu-3d-egypte': 'Les secrets de la pyramide', 'jeu-3d-chateau': 'Le château fort', 'jeu-3d-globe': 'Le globe des explorateurs', 'jeu-france': 'Le tour de France des explorateurs',
+      'jeu-histoire': 'La machine à remonter le temps', 'jeu-mythes': 'Le théâtre des mythes', 'jeu-3d-egypte': 'Les secrets de la pyramide', 'jeu-3d-chateau': 'Le château fort', 'jeu-3d-globe': 'Le globe des explorateurs', 'jeu-france': 'Le tour de France des explorateurs',
       'jeu-tour-du-monde': 'Noël autour du monde', 'jeu-metiers': 'La ville des métiers', 'jeu-langues': 'L’école des langues', 'jeu-anglais': 'Hello ! Le voyage en ballon', 'jeu-allemand': 'Guten Tag ! Le petit train de la forêt',
       'jeu-espagnol': '¡Hola! La fiesta des mots', 'jeu-chinois': 'Le pinceau du panda', 'jeu-solfege': 'Les oiseaux sur le fil', 'jeu-rythmes': 'Le carnaval des rythmes', 'jeu-melodies': 'La boîte à mélodies',
       'jeu-orchestre': 'L’orchestre des lutins', 'jeu-couleurs': 'Le labo des couleurs', 'jeu-artistes': 'L’atelier des artistes', 'jeu-dessin': 'J’apprends à dessiner', 'jeu-studio': 'Le studio de dessin animé',
@@ -96,6 +96,7 @@
       'jeu-gardiens': [4, 'Trier, économiser, protéger.', [], [['s', 'Identifier et mettre en œuvre quelques gestes simples favorables à la protection de l’environnement proche de l’école.']], 'trier'],
 
       'jeu-histoire': [6, 'Six époques, leurs objets, et une frise à compléter.', ['ordinaux'], [['h', 'Repérer et mémoriser sur une frise les grandes périodes de l’histoire.']], 'frise'],
+      'jeu-mythes': [6, 'Huit récits du monde à jouer, ce qu’ils voulaient dire, et les mots qu’ils nous ont laissés. De la culture, au-delà du programme.', [], [], 'récit'],
       'jeu-3d-egypte': [6, 'Le Nil, le chantier d’une pyramide, l’écriture.', [], [['h', 'Utiliser les traces du passé pour le comprendre.']], 'scribe'],
       'jeu-3d-chateau': [6, 'À quoi sert chaque partie d’un château fort.', [], [['h', 'Décrire les fonctions d’un château']], 'donjon'],
       'jeu-3d-globe': [6, 'Continents, océans, jour et nuit sur un globe.', [], [['h', 'Reconnaitre et localiser les continents et les océans sur un planisphère.']], 'continent'],

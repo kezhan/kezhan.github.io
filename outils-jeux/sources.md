@@ -1107,3 +1107,83 @@ Ticket N1, 27 décembre 2026. Les pages n’ont pas pu être ouvertes depuis l�
 | Euler écrit f(x) en 1734 | confirmé ; Clairaut l’écrit à peu près en même temps, le jeu dit seulement « déjà » | [MacTutor, les fonctions](https://mathshistory.st-andrews.ac.uk/Miller/mathsym/functions) | extrait |
 | Programme : égalités à trous et nombre inconnu au cycle 3, lettre et équations au cycle 4 | lu dans un tableau d’académie, pas dans le texte officiel : le jeu ne nomme aucune classe, et la notion commence au collège, sans ligne officielle | [Académie de Bordeaux, 2025](https://ent2d.ac-bordeaux.fr/disciplines/mathematiques/wp-content/uploads/sites/3/2025/06/Algèbre-Cycle-3-2025-Tableau-synoptique.pdf) ; [Académie de Lyon](https://mathematiques42.enseigne.ac-lyon.fr/spip/IMG/pdf/calculs_et_problemes_algebriques_cm.pdf) | extrait |
 | Systèmes de deux équations rangés au lycée | **non vérifié** : le texte de seconde n’a pas été trouvé | | |
+
+## Le théâtre des mythes (`jeu-mythes`)
+Ticket H7, 27 décembre 2026. **Aucune page n’a pu être ouverte depuis l’environnement de travail : tout a été lu par extraits de recherche.** Un récit n’a pas une version « vraie » : la colonne « Vérification » dit seulement qu’une source raconte bien ce que le jeu raconte. Choix : un peuple nommé, jamais un continent ; des récits publiés et racontés aux enfants par ceux qui les transmettent ; les versions différentes montrées ; la violence adoucie, sans mentir. C’est de la culture, au-delà du programme.
+
+### Le fil d’Ariane
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| Ariane demande conseil à Dédale ; le fil est attaché à la porte ; Thésée tue le Minotaure et ressort en suivant le fil | confirmé (Apollodore, Épitomé, 1) | [Apollodore, Perseids](https://fgh.perseids.org/read/greekLit/tlg0548/tlg002/perseus-eng2/1.9-1.12) ; [Theoi](https://www.theoi.com/Text/ApEa.html) | extrait |
+| La voile noire oubliée, le père qui se jette du rocher ; un poète (Simonide) disait la voile rouge | confirmé (Plutarque, Thésée, 17 et 22) | Plutarque, *Vie de Thésée*, sur penelope.uchicago.edu | extrait |
+| Naxos : abandonnée puis épousée par Dionysos, ou enlevée par lui | confirmé ; d’autres versions encore (tuée par Artémis) | [Ariadne, Wikipedia](https://www.wikipedia.org/wiki/Ariadne) | extrait |
+| « Dédale », nom commun ; « fil d’Ariane » | confirmé | [Académie française, 9e édition](https://www.dictionnaire-academie.fr/article/A9D0692) | extrait |
+| La mer Égée | le jeu dit « on raconte que » : c’est l’explication du récit, pas une étymologie établie | | |
+
+### Isis et Osiris
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| Le coffre à la mesure d’Osiris, les quatorze morceaux, la barque, les jours où la lune diminue | confirmé (Plutarque, Isis et Osiris) | [Extrait de Plutarque](https://open.maricopa.edu/worldmythologyvolume1godsandcreation/chapter/from-plutarchs-de-iside-et-osiride/) | extrait |
+| Aucun texte égyptien connu ne raconte tout d’un bout à l’autre | confirmé ; les textes égyptiens en donnent des morceaux, le Grand Hymne à Osiris étant le plus long | [Osiris myth, Wikipedia](https://Wikipedia.com/wiki/Osiris_myth) ; [Fitzwilliam Museum](https://fitzmuseum.cam.ac.uk/objects-and-artworks/highlights/context/stories-and-histories/osiris) | extrait |
+| La pesée du cœur contre la plume de Maât ; Thot écrit, Ammout attend ; quarante-deux déclarations, dont « ne pas retenir l’eau » | confirmé (Livre des morts, 125) | [University College London, Digital Egypt](https://www.ucl.ac.uk/museums-static/digitalegypt/) | extrait |
+| Isidore : cadeau d’Isis | confirmé | [Etymonline](https://www.etymonline.com/) | extrait |
+| Oasis, « très probablement » de l’égyptien | probable, dit ainsi | [Wiktionary, oasis](https://en.wiktionary.org/wiki/oasis) | extrait |
+
+### Yi et les dix soleils
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| Dix soleils, des corbeaux, l’arbre Fusang, leur mère Xihe | confirmé (Shanhaijing) | [Hou Yi, Wikipedia](https://www.wikipedia.org/wiki/Hou-i) | extrait |
+| Le poème qui demande où sont tombées les plumes des corbeaux | confirmé (Tian Wen, Questions au Ciel) | [Chinese Text Project](https://ctext.org/chu-ci/tian-wen) | extrait |
+| Chang’e prend la boisson, ou la boit pour la sauver d’un voleur | confirmé, deux familles de versions | [Hou Yi, Mythopedia](https://mythopedia.com/topics/hou-yi/) | extrait |
+| Mi-Automne : quinzième jour du huitième mois lunaire ; gâteaux de lune ; le lapin de jade | confirmé | [Mid-Autumn Festival, Wikipedia](https://en.wikipedia.org/wiki/Mid-Autumn_Festival) | extrait |
+| Chang’e 3 et Yutu, sur la lune en décembre 2013, nom choisi par un vote en ligne | confirmé | [Yutu, Wikipedia](https://en.wikipedia.org/wiki/Yutu_(rover)) | extrait |
+
+### Hanuman et le grand pont
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| Surasa ouvre une gueule immense ; Hanuman grandit, devient petit comme un pouce, entre et ressort | confirmé ; dans d’autres versions, il ressort par l’oreille | [Surasa, Wikipedia](https://en.wikipedia.org/wiki/Surasa) | extrait |
+| La bague, le pont de Nala en cinq jours, la montagne entière pour Lakshmana | confirmé ; le compte des jours et le rôle de Nila changent selon les textes | [Ramayana, Wikipedia](https://www.wikipedia.org/wiki/Ramayan) | extrait |
+| Un très grand nombre de Ramayana ; le Ramakien en Thaïlande | confirmé (trois cents, compte jugé trop bas) | [Versions du Ramayana](https://wikiwand.com/en/articles/Ramayana_versions) ; [Three Hundred Ramayanas](https://wikipedia.com/wiki/Three_Hundred_Ramayanas:_Five_Examples_and_Three_Thoughts_on_Translation) | extrait |
+| Avatar : « descente », en sanskrit | confirmé | [Wiktionnaire](https://fr.wiktionary.org/wiki/avatar) ; [Universalis](https://www.universalis.fr/) | extrait |
+| Diwali : le retour de Rama pour beaucoup d’hindous, autre chose pour les jaïns et les sikhs | confirmé | [Diwali, Wikipedia](https://en.wikipedia.org/wiki/Diwali) | extrait |
+| Tholu bommalata, théâtre d’ombres en cuir d’Andhra Pradesh | confirmé | [Tholu bommalata, Wikipedia](https://en.wikipedia.org/wiki/Tholu_bommalata) ; [Sahapedia](https://www.sahapedia.org/) | extrait |
+
+### Ananse et le coffret des histoires
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| Nyame demande le python, les frelons, le léopard et la fée Mmoatia ; Aso donne l’idée de la branche ; Ananse ajoute sa vieille mère | confirmé (R. S. Rattray, *Akan-Ashanti Folk-Tales*, 1930, p. 54 à 58, d’après ceux qui le citent) | [Anansi, Wikipedia](https://EN.wikipedia.com/wiki/Anansi) ; [l’édition numérisée](https://archive.org/details/akanashantifolkt0000ratt) | extrait |
+| Anansesem : tous les contes, même sans araignée, tenus pour inventés | confirmé | [Vecsey, 1981](https://pages.mtu.edu/~rlstrick/rsvtxt/faulkner/vecsey.pdf) | extrait |
+| Ses ruses sont tantôt admirées, tantôt punies | confirmé | [Joy Online, Ghana](https://www.myjoyonline.com/playing-kwaku-ananse-and-the-ghanaian-mindset/) | extrait |
+| Les contes emportés aux Caraïbes par des Akans réduits en esclavage ; Anancy en Jamaïque | confirmé | [Anansi, Wikipedia](https://EN.wikipedia.com/wiki/Anansi) | extrait |
+
+### Thor en robe de mariée
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| Loki et la cape de plumes, l’idée de Heimdall, le voile, le collier, les clés, un bœuf et huit saumons, les huit nuits, le marteau sur les genoux | confirmé (Thrymskvida, Edda poétique) ; lieues ou milles selon les traductions | [Þrymskviða, Wikipedia](https://en.wikipedia.org/wiki/%C3%9Erymskvi%C3%B0a) | extrait |
+| Un seul vieux livre, écrit en Islande vers 1270 | confirmé (Codex Regius) | [Codex Regius, Wikipedia](https://en.wikipedia.org/wiki/Codex_Regius) | extrait |
+| Jeudi : jour de Jupiter | confirmé | [Académie française, 9e édition](https://www.dictionnaire-academie.fr/article/A9J0206) | extrait |
+| Thursday, torsdag, Donnerstag | confirmé | [Etymonline, Thursday](https://www.etymonline.com/word/Thursday) | extrait |
+
+### Les jumeaux et les seigneurs de la nuit
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| Le moustique et les noms, les statues de bois, la Maison obscure, les plumes d’ara et les lucioles, le jeu de balle, le soleil et la lune | confirmé (Popol Vuh) | [Smithsonian, NMAI](https://maya.nmai.si.edu/the-maya/creation-story-maya) ; [Popol Vuh, Wikipedia](https://www.Wikipedia.com/wiki/Popol_Vuh) | extrait |
+| La boue, le bois, puis le maïs | confirmé | [Popol Vuh, extraits](https://cwi.pressbooks.pub/americanliterature/chapter/the-popul-vuh-2/) | extrait |
+| Les jumeaux peints sur des vases bien avant le livre ; prudence des spécialistes | confirmé (jusque vers l’an 900) | [Maya Hero Twins, Wikipedia](https://www.Wikipedia.org/wiki/Hun-Apu) | extrait |
+| Ximénez recopie et traduit au début des années 1700 | confirmé (Chichicastenango, à partir de 1701) | [Popol Vuh, Wikipedia](https://www.Wikipedia.com/wiki/Popol_Vuh) | extrait |
+| Cacao : écrit kakaw par les anciens Mayas ; le jeu dit « des peuples de cette région », car l’origine du mot est discutée | confirmé, et le débat est réel | articles d’*Ancient Mesoamerica*, Cambridge | extrait |
+| L’ulama se joue encore au Mexique, avec la hanche | confirmé (Sinaloa) | [Ulama, Wikipedia](https://en.wikipedia.org/wiki/Ulama_(game)) | extrait |
+
+### Māui attrape le soleil
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| Les cordes de lin tressées, la marche de nuit, le mur, la mâchoire de Muri-ranga-whenua, Tama-nui-te-rā qui ralentit | confirmé ; récit proposé aux écoles par le ministère néo-zélandais | [Te Ara](https://teara.govt.nz/en/1966/maui-legends-of/page-4) ; [TKI](https://eng.mataurangamaori.tki.org.nz/) | extrait |
+| Te Ika-a-Māui, le poisson de Māui : l’île du Nord ; les récits changent selon la tribu | confirmé | [Te Ara, la terre](https://teara.govt.nz/en/whenua-how-the-land-was-shaped/page-2?setlang=mi) ; [Te Ara, les noms](https://teara.govt.nz/en/map/18640/maui-names-the-land) | extrait |
+| Haleakalā, « maison du soleil » ; Hina et ses étoffes | confirmé | [National Park Service](https://www.nps.gov/hale/) | extrait |
+| Tabou : entendu à Tonga par Cook en 1777 ; tatouage : tatau | confirmé | [Etymonline, taboo](https://www.etymonline.com/word/taboo) ; [tattoo](https://www.etymonline.com/word/tattoo) | extrait |
+
+- Les adresses qui s’arrêtent au nom du site : l’adresse exacte n’a pas été gardée.
+- Adouci : le combat contre le Minotaure (dit, pas montré), le dépeçage d’Osiris (des bandelettes), le léopard (tué dans plusieurs versions : c’est écrit), les géants de Thor, la mort des jumeaux, les coups donnés au soleil.
+- Les motifs māori du jeu sont des spirales de fougère simples : aucun tatouage de visage, aucun motif de famille ou de tribu copié. Le mot « tatouage » est montré par des triangles inventés.
+- Dessins faits pour le jeu, inspirés des vases à figures noires, des peintures égyptiennes, du papier découpé rouge, des ombres de cuir d’Andhra Pradesh, des tissus akans, des tapisseries nordiques et des vases mayas.
+- **À relire par quelqu’un qui connaît ces cultures** : la prononciation des noms par la voix de l’appareil, et la version māori.
