@@ -5,6 +5,7 @@
 //      S'il se trompe, il est touché. Ou je joue mes pouvoirs : leur calcul en chaîne EST la question, (350 + 300) × 2 bat 350 × 2 + 300.
 //   3. À son tour, il pose la question et je réponds : juste, son coup rate ; sinon, une carte de défense peut encore m'aider.
 //      (l'auteur, 27/12/2026 : « quand toi tu attaques, tu poses une question […] à chaque fois, le joueur, il apprend la bonne réponse »)
+//   L'enfant qui ne lit pas encore : pas de questions générales, quatre épreuves en images et en voix sur ses cartes (oreille.js).
 //   4. Une erreur est expliquée, puis revient : c'est la revanche. Même battu, on gagne son paquet en réparant ses erreurs.
 (function () {
   'use strict';
@@ -22,7 +23,7 @@
   function preparer() {
     partie++; fermer3D(); const g = E.gens(), n = E.energies(), o = E.outils(), k = A.lire().kit || {}, ids = l => l.map(c => c.id);
     kit = { perso: ids(g).includes(k.perso) ? k.perso : g.length > 1 ? g[1].id : 'moi', energie: ids(n).includes(k.energie) ? k.energie : null, cartes: (Array.isArray(k.cartes) ? k.cartes : []).filter((x, i, l) => ids(o).includes(x) && l.indexOf(x) === i).slice(0, E.PLACES), allure: ENFANTS.includes(k.allure) ? k.allure : 'lina' };
-    if (petit() || (!kit.energie && !kit.cartes.length && !k.perso)) Object.assign(kit, E.completer(kit)); place = 'perso'; montrer();
+    if (petit() || (!kit.energie && !kit.cartes.length && !k.perso)) Object.assign(kit, E.completer(kit)); place = 'perso'; montrer(); if (petit()) A.dire('Choisis ton personnage. Puis touche le bouton jaune.');
   }
   const texteCarte = c => { const x = E.effet(kit, c.id), p = E.pourquoi(c); return { effet: E.court(x), cout: E.cout(kit, c.id), pourquoi: p }; };
   function montrer() {
@@ -75,9 +76,9 @@
   }
   function donner(x, qui, n) { x.en = Math.max(0, Math.min(E.PLEIN, x.en + n)); const d = A.un('[data-camp="' + qui + '"] .energie', zone); if (d) d.innerHTML = eclairs(x); }
   async function dire(p, titre, texte, ms, cartes) {
-    p.innerHTML = '<div class="message">' + (cartes && cartes.length ? '<p class="jouees">' + cartes.map(id => image(E.carte(id))).join('') + '</p>' : '') + '<p class="grand">' + A.echappe(titre) + '</p>' + (texte ? '<p>' + A.echappe(texte) + '</p>' : '') + '</div>'; await attendre(ms || 1500);
+    p.innerHTML = '<div class="message">' + (cartes && cartes.length ? '<p class="jouees">' + cartes.map(id => image(E.carte(id))).join('') + '</p>' : '') + '<p class="grand">' + A.echappe(titre) + '</p>' + (texte ? '<p>' + A.echappe(texte) + '</p>' : '') + '</div>'; if (petit()) A.dire(titre + '. ' + (texte || '')); await attendre(ms || 1500); if (petit()) await Oreille.finDeVoix(4000);
   }
-  const suite = p => new Promise(ok => { const b = document.createElement('button'); b.type = 'button'; b.className = 'gros suite'; b.textContent = 'Suite'; b.onclick = ok; A.un('.message', p).append(b); });
+  const suite = p => new Promise(ok => { const b = document.createElement('button'); b.type = 'button'; b.className = 'gros suite'; b.textContent = petit() ? '➜' : 'Suite'; b.setAttribute('aria-label', 'Suite'); b.onclick = ok; A.un('.message', p).append(b); });
 
   // ---- les calculs : une combinaison est une chaîne, de gauche à droite
   function ecrireChaine(base, l) { let t = A.nombre(base), somme = false; l.forEach(x => { if (x.plus) { t += ' + ' + A.nombre(x.plus); somme = true; } else { t = (somme ? '(' + t + ')' : t) + ' × ' + x.fois; somme = false; } }); return t; }
@@ -153,7 +154,12 @@
     montre(A.un('.bulle', p), bonne); if (petit()) A.dire((sait ? 'Oui, ' : 'Non. ') + 'La bonne réponse, c’est ' + A.un('.bulle', p).textContent); await suite(p); return { sait, vu };
   }
   // ---- il pose une question : je dois vraiment répondre. Un indice coûte une énergie et enlève une mauvaise réponse.
+  // l'enfant qui ne lit pas : une épreuve en images et en voix ; une erreur revient, avec d'autres images
+  async function epreuve(p, g, pret) { const r = await Oreille.poser(p, g, { pret }); retenir(r.titre, r.juste, z => Oreille.poser(z, g)); return r; }
   async function repondre(p) {
+    if (petit()) { const l = Oreille.genres(), g = l[(tour + A.hasard(2)) % l.length]; return epreuve(p, g, (z, q) => {
+      const faux = () => A.tous('.q-rep', z).filter(b => !b.disabled && b.dataset.v !== q.reponse), o = sac(moi, 'indice')[0]; if (faux().length < 2 || moi.en < 1 && !o) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'indice'; b.setAttribute('aria-label', 'Un indice'); b.innerHTML = '💡' + (o ? o.svg : '<i class="on"></i>'); b.onclick = e => { e.stopPropagation(); if (o) o.servi = true; else donner(moi, 'moi', -1); const f = A.melange(faux()); f.slice(o ? 1 : f.length - 1).forEach(x => { x.disabled = true; x.classList.add('retiree'); }); b.remove(); }; A.un('.q-ligne', z).append(b); }); }
     const forts = Object.keys(Savoir.MATIERES).reduce((l, m) => l.concat(Array(savoirDe(lui, m)).fill(m)), []), m = forts[A.hasard(forts.length)], q = question(m), r = moteur(p, q, { titre: lui.c.nom + ' te demande', mecanique: 'rapide', choisie: true });
     const fausses = () => A.tous('.q-rep', p).filter(b => !b.disabled && b.dataset.v !== q.reponse);
     if (moi.en > 0 && fausses().length > 1) { const b = document.createElement('button'); b.type = 'button'; b.className = 'indice'; b.innerHTML = 'Un indice <i class="on"></i>'; b.onclick = () => { const f = A.melange(fausses())[0]; if (f && moi.en > 0) { f.disabled = true; f.classList.add('retiree'); donner(moi, 'moi', -1); } if (moi.en < 1 || fausses().length < 2) b.remove(); }; A.un('.q-ligne', p).insertBefore(b, A.un('.ecoute', p)); }
@@ -170,14 +176,14 @@
     return new Promise(ok => {
       const voir = () => {
         const fx = l.map(id => E.effet(moi.e, id)), pret = attaques.filter(id => E.cout(moi.e, id) <= moi.en);
-        p.innerHTML = '<div class="coups"><h2>' + (l.length ? 'À toi !' : A.echappe('Quelle question pour ' + lui.c.nom + ' ?')) + '</h2>' + (l.length || petit() ? '' : '<p class="aide-main">Moins d’étoiles : plus de chances que la réponse soit fausse.</p>') + (l.length ? '<p class="chaine">' + A.echappe(petit() ? l.map(id => E.carte(id).nom).join(' et ') : ecrireChaine(base, fx)) + '</p><div class="deux"><button type="button" class="coup-forte" data-fait="combiner">Lancer !</button><button type="button" class="coup-annule" data-fait="annuler">Changer</button></div>'
-          : (rev ? '<button type="button" class="coup-revanche" data-fait="revanche"><span>Revanche</span><small>réponds toi-même : ' + A.nombre(Math.round(base * 1.5)) + ' dégâts</small></button>' : '') +
-            '<div class="matieres">' + Object.keys(Savoir.MATIERES).map(m => '<button type="button" data-fait="question" data-matiere="' + m + '"><span>' + Savoir.MATIERES[m].nom + '</span><small aria-label="Niveau : ' + savoirDe(lui, m) + ' sur 3">' + niveaux(savoirDe(lui, m)) + '</small></button>').join('') + (savoir ? '<button type="button" class="idee" data-fait="savoir"><span>' + A.echappe(savoir.nom.indexOf('L’idée') ? savoir.nom : 'Mon idée') + '</span><small>carte</small></button>' : '') + '</div>') +
+        p.innerHTML = '<div class="coups"><h2>' + (l.length || petit() ? 'À toi !' : A.echappe('Quelle question pour ' + lui.c.nom + ' ?')) + '</h2>' + (l.length || petit() ? '' : '<p class="aide-main">Moins d’étoiles : plus de chances que la réponse soit fausse.</p>') + (l.length ? '<p class="chaine">' + A.echappe(petit() ? l.map(id => E.carte(id).nom).join(' et ') : ecrireChaine(base, fx)) + '</p><div class="deux"><button type="button" class="coup-forte" data-fait="combiner">Lancer !</button><button type="button" class="coup-annule" data-fait="annuler">Changer</button></div>'
+          : (rev ? '<button type="button" class="coup-revanche" data-fait="revanche"><span>Revanche</span>' + (petit() ? '' : '<small>réponds toi-même : ' + A.nombre(Math.round(base * 1.5)) + ' dégâts</small>') + '</button>' : '') +
+            '<div class="matieres' + (petit() ? ' genres' : '') + '">' + (petit() ? Oreille.genres().map(g => '<button type="button" class="genre g-' + g + '" data-fait="epreuve" data-genre="' + g + '">' + Oreille.dessin(g) + '<span>' + Oreille.GENRES[g][0] + '</span></button>').join('') : Object.keys(Savoir.MATIERES).map(m => '<button type="button" data-fait="question" data-matiere="' + m + '"><span>' + Savoir.MATIERES[m].nom + '</span><small aria-label="Niveau : ' + savoirDe(lui, m) + ' sur 3">' + niveaux(savoirDe(lui, m)) + '</small></button>').join('')) + (savoir ? '<button type="button" class="idee" data-fait="savoir"><span>' + A.echappe(savoir.nom.indexOf('L’idée') ? savoir.nom : 'Mon idée') + '</span><small>carte</small></button>' : '') + '</div>') +
           (attaques.length ? '<p class="aide-main">' + (l.length ? 'Ajoute une carte, ou lance.' : pret.length ? 'Ou joue tes pouvoirs :' : 'Il te faut plus d’énergie pour tes cartes.') + '</p><div class="main">' + attaques.map(id => { const c = E.carte(id), i = l.indexOf(id), cher = E.cout(moi.e, id); return '<button type="button" data-carte="' + id + '" aria-pressed="' + (i >= 0) + '"' + (i < 0 && prix() + cher > moi.en ? ' disabled' : '') + '>' + image(c) + '<b>' + A.echappe(E.court(E.effet(moi.e, id))) + '</b><small>' + A.echappe(c.nom) + '</small><span class="cher">' + '<i class="on"></i>'.repeat(cher) + '</span></button>'; }).join('') + '</div>' : '') + tresors() + '</div>';
       };
       const tresors = () => { const s = l.length ? [] : sac(moi, 'energie', 'soin', 'elan'); return (dernier ? '<p class="tresor-dit">' + dernier.svg + '<span><b>' + A.echappe(dernier.nom) + '.</b> ' + A.echappe(dernier.dit) + (moi.elan ? ' Ta prochaine frappe : + ' + A.nombre(moi.elan) + '.' : '') + '</span></p>' : '') + (s.length ? '<div class="sac-main">' + s.map(o => '<button type="button" data-tresor="' + moi.sac.indexOf(o) + '">' + o.svg + '<span><b>' + A.echappe(o.nom) + '</b><small>' + A.echappe(o.effet) + '</small></span></button>').join('') + '</div>' : ''); };
-      voir();
-      p.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const id = b.dataset.carte, f = b.dataset.fait; if (b.dataset.tresor) { dernier = moi.sac[+b.dataset.tresor]; sortir(dernier); if (petit()) A.dire(dernier.nom + '. ' + dernier.dit); return voir(); } if (id) { const i = l.indexOf(id); if (i >= 0) l.splice(i, 1); else l.push(id); return voir(); } if (f === 'annuler') { l = []; return voir(); } p.onclick = null; ok({ fait: f, cartes: l, savoir: f === 'savoir' ? savoir : null, matiere: b.dataset.matiere }); };
+      voir(); if (petit()) A.dire('À toi ! Choisis une épreuve' + (attaques.some(id => E.cout(moi.e, id) <= moi.en) ? ', ou joue une carte.' : '.'));
+      p.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const id = b.dataset.carte, f = b.dataset.fait; if (b.dataset.tresor) { dernier = moi.sac[+b.dataset.tresor]; sortir(dernier); if (petit()) A.dire(dernier.nom + '. ' + dernier.dit); return voir(); } if (id) { const i = l.indexOf(id); if (i >= 0) l.splice(i, 1); else l.push(id); return voir(); } if (f === 'annuler') { l = []; return voir(); } p.onclick = null; ok({ fait: f, cartes: l, savoir: f === 'savoir' ? savoir : null, matiere: b.dataset.matiere, genre: b.dataset.genre }); };
     });
   }
   // la combinaison : son calcul, puis la frappe ; et, si un autre ordre frappait plus fort, on le dit
@@ -194,13 +200,14 @@
     donner(lui, 'lui', lui.gain); const o = tour > 1 && Math.random() < 0.45 ? sac(lui, 'elan', 'soin', 'energie')[0] : null;
     if (o) { o.servi = true; if (o.pouvoir === 'elan') lui.elan = Math.round(o.combien / 2); else if (o.pouvoir === 'soin') changerPV(lui, 'lui', lui.pv + o.combien, '+' + A.nombre(o.combien)); else donner(lui, 'lui', o.combien); p.innerHTML = '<div class="message">' + o.svg + '<p class="grand">' + A.echappe(lui.c.nom + ' sort : ' + o.nom) + '</p><p>' + A.echappe(o.dit) + '</p></div>'; if (petit()) A.dire(o.nom + '. ' + o.dit); await suite(p); if (!p.isConnected) return; }
     const m = lui.pv > 0 && Math.random() < 0.6 ? E.meilleure(lui.e, Math.min(lui.en, 4)) : { force: lui.force, cartes: [] }, n = Math.min(m.force + elan(lui), Math.round(moi.max / 400) * 100); donner(lui, 'lui', -m.cartes.reduce((s, id) => s + E.cout(lui.e, id), 0));
-    joue('lui', 'Ranged_Magic_Spellcasting'); await dire(p, lui.c.nom + ' attaque : ' + A.nombre(n), 'Réponds bien, et son coup rate. ' + (m.cartes.length ? 'En jeu : ' + m.cartes.map(id => E.carte(id).nom).join(' et ') + '.' : ''), 2000, m.cartes); if (!p.isConnected) return;
+    joue('lui', 'Ranged_Magic_Spellcasting'); await dire(p, lui.c.nom + ' attaque' + (petit() ? ' !' : ' : ' + A.nombre(n)), petit() ? 'Réponds bien, et son coup rate.' : 'Réponds bien, et son coup rate. ' + (m.cartes.length ? 'En jeu : ' + m.cartes.map(id => E.carte(id).nom).join(' et ') + '.' : ''), 2000, m.cartes); if (!p.isConnected) return;
     const r = await repondre(p); if (!p.isConnected) return;
-    if (r.juste) { donner(moi, 'moi', moi.gain); joue('moi', 'Dodge_Backward', 1); return dire(p, 'Bonne réponse !', 'Son coup rate, et tu gagnes ' + moi.gain + ' énergie.', 1500); }
+    if (r.juste) { donner(moi, 'moi', moi.gain); joue('moi', 'Dodge_Backward', 1); return dire(p, 'Bonne réponse !', petit() ? 'Son coup rate !' : 'Son coup rate, et tu gagnes ' + moi.gain + ' énergie.', 1500); }
     // raté : une carte peut encore me protéger
     const l = moi.e.cartes.filter(id => E.role(E.effet(moi.e, id)) === 'defense' && E.cout(moi.e, id) <= moi.en), parade = sac(moi, 'bouclier'); let id = null;
     if (l.length || parade.length) id = await new Promise(ok => {
       p.innerHTML = '<div class="coups"><h2>' + A.nombre(n) + ' arrivent !</h2><p class="aide-main">' + (parade.length ? 'Un trésor ou une carte peut t’aider :' : 'Une carte peut t’aider :') + '</p><div class="main">' + parade.map(o => '<button type="button" class="sort" data-carte="t:' + moi.sac.indexOf(o) + '">' + o.svg + '<b>− ' + A.nombre(o.combien) + '</b><small>' + A.echappe(o.nom) + '</small></button>').join('') + l.map(x => '<button type="button" data-carte="' + x + '">' + image(E.carte(x)) + '<b>' + A.echappe(E.court(E.effet(moi.e, x))) + '</b><small>' + A.echappe(E.carte(x).nom) + '</small><span class="cher">' + '<i class="on"></i>'.repeat(E.cout(moi.e, x)) + '</span></button>').join('') + '</div><button type="button" class="coup-rapide" data-carte=""><span>Je la garde</span></button></div>';
+      if (petit()) A.dire('Son coup arrive ! Une carte peut t’aider.');
       p.onclick = e => { const b = e.target.closest('button'); if (b) { p.onclick = null; ok(b.dataset.carte || null); } };
     });
     let reste = n, soin = 0;
@@ -228,6 +235,11 @@
       if (x.fait === 'combiner') await combiner(p, x.cartes);
       else {
         let r, k = 1; if (x.fait === 'revanche') { const z = erreurs.splice(erreurs.findIndex(y => y.tour < tour), 1)[0]; r = await z.refaire(p); k = 1.5; if (r.juste) reparer(z.titre); else { z.tour = tour; erreurs.push(z); } }
+        else if (x.fait === 'epreuve') {
+          const z = await epreuve(p, x.genre); if (!vivant()) return; donner(moi, 'moi', z.juste ? moi.gain : 1);
+          if (z.juste) { const n = Math.round(moi.force * 1.2 / 50) * 50 + elan(moi); joue('moi', 'Throw', 1); changerPV(lui, 'lui', lui.pv - n, '−' + A.nombre(n)); }
+          await dire(p, z.juste ? 'Touché !' : 'Ton coup rate', '', 1200); if (!vivant()) return;
+        }
         else {
           const z = await interroger(p, x); if (!z || !vivant()) return; donner(moi, 'moi', z.vu ? moi.gain : 1);
           if (!z.sait) { const n = Math.round(moi.force * (petit() ? 1.6 : 1) / 50) * 50 + elan(moi); joue('moi', 'Throw', 1); changerPV(lui, 'lui', lui.pv - n, '−' + A.nombre(n)); }
