@@ -9,7 +9,7 @@
    4. touché, le héros va devant lui et l'écran du sapin s'ouvre ; une fois par jour, le Sage l'annonce dans la bulle du
       village (le nom du sapin, le jour de Noël et le cadeau en luxembourgeois, puis les vœux dans la langue du jour).
    Dessins : outils/village/scripts/place_noel.py, dans assets/<qualité>/place ; les points ci-dessous y sont aussi. */
-const NOEL_CASES = {x: 17, y: 17, w: 2, h: 1}, NOEL_DEVANT = {x: 18, y: 18};
+const NOEL_CASES = {x: 23, y: 22, w: 2, h: 1}, NOEL_DEVANT = {x: 24, y: 23};
 // in HD pixels of the tree's drawing (288 x 424, its foot at (144, 414)): the five balls, the bulbs, the star
 const NOEL_PIED = [144, 414], NOEL_HAUTEUR = 424;
 const NOEL_BOULES = [[62, 318], [226, 318], [100, 258], [194, 254], [144, 112]];

@@ -129,18 +129,21 @@ const VILLAGE_HD = (() => {
     if (!t.has(nom)) { const k = t.source[0].width / largeurPlanche(p[0]); t.add(nom, 0, p[1] * k, p[2] * k, p[3] * k, p[4] * k); }
     return cle;
   }
+  // the houses of the village, with their doors, windows and flag, are bigger than drawn (ECHELLE_MAISONS, js/jeu/carte.js)
+  const GRANDES = /^((maison|porte|fenetre)_(dojo|albion|germania|duche|jardin|observatoire)|drapeau$)/;
+  const echelleDe = nom => GRANDES.test(nom) ? ECHELLE_MAISONS : 1;
   function poser(scene, nom, x, y, profondeur, opts = {}){
     const cle = cadre(scene, nom); if (!cle) return null;
     const p = pieceDe(nom);
     const im = scene.add.image(x, y, cle, nom).setOrigin(p[5], p[6]).setDepth(profondeur);
-    im.setScale((opts.echelle || 1) * p[3] / PX / im.width);
+    im.setScale((opts.echelle || 1) * echelleDe(nom) * p[3] / PX / im.width);
     if (opts.miroir) im.setFlipX(true);
     return im;
   }
   // a named point of a drawing (chimney, lamp, flag...), in world units from where the piece was posed
   const point = (nom, quoi, x, y) => {
     const t = POINTS_VILLAGE[nom] || (typeof POINTS_ILE === "object" ? POINTS_ILE[nom] : null), q = t && t[quoi];
-    return q && {x: x + q[0], y: y + q[1]};
+    const e = echelleDe(nom); return q && {x: x + q[0] * e, y: y + q[1] * e};
   };
   const pied = e => [(e.x + e.w / 2) * CASE, (e.y + e.h) * CASE];
 
@@ -170,7 +173,7 @@ const VILLAGE_HD = (() => {
   // scripts/enseignes.py). The Dojo's stands on the map, its little board of stars hangs under it; the others stand
   // on a tile of their own, by the door, out of the paths, the tall grass and the flowers, and nobody walks through
   // their post. rendu.enseignes[region]: {x, y (foot), tx, ty (tile), im, piece (whose named points are the hollows)}
-  const ENSEIGNES = {germania: [3, 16], albion: [40, 15], duche: [22, 22], jardin: [12, 6], observatoire: [37, 6]};
+  const ENSEIGNES = {germania: [3, 21], albion: [44, 20], duche: [32, 33], jardin: [17, 7], observatoire: [46, 7]};
   function enseignes(scene, carte, rendu){
     carte.elements.filter(e => e.type === "panneau").forEach(e => {
       const [x, y] = pied(e), region = e.region || "dojo";
@@ -208,8 +211,8 @@ const VILLAGE_HD = (() => {
   const HAUTS = ["foret_sapin", "foret_rond", "foret_sapin_sombre", "foret_rond_sombre"];
   const NEIGE = ["foret_sapin_neige", "foret_sapin_neige_sombre"], CERISIERS = ["foret_cerisier", "foret_rond", "foret_cerisier_vif"];
   const sorteForet = (x, y, k) => {
-    if (x <= 12 && y <= 9) return choisir(CERISIERS, x, y, 11 + k);   // the top left corner, by the Jardin
-    if (x <= 1 && y >= 11 && y <= 23) return choisir(NEIGE, x, y, 11 + k);   // the left side, by Germania
+    if (x <= 18 && y <= 12) return choisir(CERISIERS, x, y, 11 + k);   // the top left corner, by the Jardin
+    if (x <= 1 && y >= 14 && y <= 30) return choisir(NEIGE, x, y, 11 + k);   // the left side, by Germania
     return choisir(HAUTS, x + k, y, 11);
   };
   function foret(scene, carte){

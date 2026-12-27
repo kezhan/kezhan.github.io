@@ -21,6 +21,7 @@ const CHANTIERS = {
 };
 
 function construireCarteIle(){
+  taillerCarte(TAILLE_LIEU);
   const grille = v => Array.from({length: HAUT}, () => Array(LARG).fill(v));
   const sol = grille("eau"), pris = grille(false), bloque = grille(true), herbe = grille(null), maison = grille(null);
   const elements = [];

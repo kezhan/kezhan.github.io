@@ -30,7 +30,8 @@ function nouveauProfil(nom, age){
     temps: {},                            // time really played, per day ("2026-10-12" -> ms)
     // the village the child is in (LIEUX: the first village, the Île des Bâtisseurs) and where the hero stood in each
     // one ({x, y} in tiles; js/jeu/monde.js); the first village's is also kept in `position`, as the older versions read it
-    lieu: "village", positions: {}};
+    lieu: "village", positions: {},
+    plan: 2};                             // the map of the village the positions belong to (2: the large one of December 2026)
 }
 // the two villages, then the room of each house of the first one (js/jeu/carte_maison.js: "maison_<région>")
 // and the quarters around the first village (js/quartiers.js: "quartier_<id>")
@@ -102,6 +103,9 @@ function reparer(p){
   LIEUX.forEach(l => { if (positionValide(positions[l])) q.positions[l] = {x: positions[l].x, y: positions[l].y}; });
   if (positionValide(q.position)) q.positions.village = {x: q.position.x, y: q.position.y};   // an older version may have walked since
   else delete q.position;
+  // the small village of before (44 x 32): its square is six tiles further right and five further down now
+  if (p.plan !== 2 && q.positions.village) q.position = q.positions.village = {x: q.positions.village.x + 6, y: q.positions.village.y + 5};
+  q.plan = 2;
   return q;
 }
 function prendre(d){

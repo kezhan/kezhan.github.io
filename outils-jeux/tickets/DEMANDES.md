@@ -5,7 +5,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Demande | Où elle en est |
 |---|---|
 | Quand le héros va vers le haut, la créature qui le suit reste de profil : la voir de dos, avec ses pattes qui marchent | Fait le 27/12 en 3D ([D5](D5.md)) |
-| Bâtiments encore plus grands, cartes (lieux où l'on marche) un peu plus grandes | À faire en premier : [D6](D6.md) |
+| Bâtiments encore plus grands, cartes (lieux où l'on marche) un peu plus grandes | Village fait le 27/12 (56 × 42 cases, maisons 1,8 fois plus grandes) ; les salles du Dojo et d'Albion en cours : [D6](D6.md) |
 | Une collection de cartes d'objets (boulier, balance…) qui évoluent vers un but : boulier, puis calculatrice… | À faire, juste après les lieux plus grands : [E5](E5.md) |
 | Entrer tout de suite, poser les questions tout de suite, jamais « fais d'abord… » | Fait le 27/12 dans les maisons d'Académia |
 | Les animaux glissent en marchant | Fait le 27/12 en 3D ; en 2D, ils sautillent encore : [D5](D5.md) |

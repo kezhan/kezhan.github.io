@@ -10,12 +10,12 @@ class Vitrine extends Phaser.Scene {
     carte.pnj.filter(n => !n.fete).forEach(n => {   // the visitors of a feast are not on the photo: their drawings come with the village
       const s = spriteHumain(this, n.cle, n.x, n.y).setDepth(profondeur(n.y)); reposHumain(s, DIRS[n.dir]); ombreAuSolHD(this, s); });
     dessinerEtal(this, carte);   // the merchant's stall (js/jeu/marchand_village.js)
-    [["neantik", 26, 8], ["grisouille", 30, 21], ["brumichon", 9, 21]].forEach(([cle, x, y]) => {   // a few Ombres in the grass
+    [["neantik", 31, 13], ["grisouille", 45, 29], ["brumichon", 9, 26]].forEach(([cle, x, y]) => {   // a few Ombres in the grass
       const o = spriteCreature(this, cle, x, y, HAUTEUR_OMBRE).setDepth(profondeur(y)); ombreAuSolHD(this, o);
     });
     const w = this.scale.width / RATIO, h = this.scale.height / RATIO, portrait = h > w;
     const z = Math.min(5, Math.max(2, Math.round(Math.min(w / ((portrait ? 14 : 24) * CASE), h / (16 * CASE)))));
-    this.cameras.main.setBounds(0, 0, LARG * CASE, HAUT * CASE).setZoom(z * RATIO).centerOn(22 * CASE, (portrait ? 11 : 12) * CASE);
+    this.cameras.main.setBounds(0, 0, LARG * CASE, HAUT * CASE).setZoom(z * RATIO).centerOn(28 * CASE, (portrait ? 15 : 16) * CASE);
     this.time.delayedCall(250, () => photographierVitrine(this));
   }
 }

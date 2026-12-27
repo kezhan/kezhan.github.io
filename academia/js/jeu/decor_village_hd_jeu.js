@@ -233,7 +233,7 @@ const VILLAGE_HD_JEU = (() => {
     // meadow where one walks north), the Jardin des Éclats slides off the foot of the school's, the Montagne de
     // Germania rises over the forest's (sliding would cover its door)
     const d = m && typeof PORTES_DESSIN !== "undefined" && PORTES_DESSIN[p.region], pt = q => d && VILLAGE_HD.point(`porte_${p.region}_brume`, q, m.x, m.y);
-    const c = pt("centre"), hp = pt("haut"), porte = d && {x: c ? c.x : m.x, haut: hp ? hp.y : m.y + d.y - d.h / 2, bas: (c ? c.y : m.y + d.y) + d.h / 2, w: d.w};
+    const c = pt("centre"), hp = pt("haut"), porte = d && {x: c ? c.x : m.x, haut: hp ? hp.y : m.y + (d.y - d.h / 2) * ECHELLE_MAISONS, bas: (c ? c.y : m.y + d.y * ECHELLE_MAISONS) + d.h / 2 * ECHELLE_MAISONS, w: d.w * ECHELLE_MAISONS};
     const surPorte = q => !!porte && Math.abs(q.x - porte.x) < (w + porte.w) / 2 && q.y + h / 2 > porte.haut - 17 && q.y - h / 2 < porte.bas;
     const ecarter = q => q && ((r && r.carte && r.carte.sorties) || []).reduce((q, o) => {
       const bx = (o.panneau.x + .5) * CASE, pied = (o.panneau.y + 1) * CASE, haut = pied - 2.5 * CASE, demi = .875 * CASE + 2;

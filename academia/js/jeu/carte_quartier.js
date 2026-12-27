@@ -15,6 +15,7 @@ const PLACES_QUARTIER = [{x: 2, y: 5}, {x: 6, y: 4}, {x: 14, y: 4}, {x: 18, y: 5
 const HABITANT_QUARTIER = {x: 11, y: 5}, HERBES_QUARTIER = {x: 13, y: 8, w: 7, h: 3};
 
 function construireCarteQuartier(id){
+  taillerCarte(TAILLE_LIEU);
   const Q = QUARTIERS[id], Z = QUARTIER_ZONE;
   const grille = v => Array.from({length: HAUT}, () => Array(LARG).fill(v));
   const sol = grille("dehors"), bloque = grille(true), herbe = grille(null), maison = grille(null);

@@ -6,7 +6,7 @@
       cadeau.
    2. Le Houseker, qui porte le sac, dit une chose gentille et drôle, et le nom du Boxemännchen.
    3. Une fois par jour, à l'arrivée au village, le Kleeschen appelle l'enfant dans la bulle du village. */
-const PLACES_FETE = {kleeschen: {x: 18, y: 17}, houseker: {x: 20, y: 17}};
+const PLACES_FETE = {kleeschen: {x: 24, y: 22}, houseker: {x: 26, y: 22}};
 
 function habitantsDeFete(){
   const l = [];

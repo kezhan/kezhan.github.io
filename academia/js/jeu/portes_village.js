@@ -21,9 +21,9 @@ class PortesVillage {
     r.maisons.filter(m => m.nom.startsWith("maison_")).forEach(m => {
       const d = PORTES_DESSIN[m.region] || {y: -13, w: 13, h: 20}, t = scene.carte.portes.find(q => q.region === m.region);
       const pt = q => VILLAGE_HD.point(`porte_${m.region}_brume`, q, m.x, m.y);
-      const c = pt("centre"), haut = pt("haut");
-      this.portes[m.region] = {region: m.region, m, x: c ? c.x : m.x, y: c ? c.y : m.y + d.y, w: d.w, h: d.h, e: d.e || 3.2,
-        haut: haut ? haut.y : m.y + d.y - d.h / 2, oeil: pt("yeux"), prof: m.im.depth,
+      const c = pt("centre"), haut = pt("haut"), E = ECHELLE_MAISONS;
+      this.portes[m.region] = {region: m.region, m, x: c ? c.x : m.x, y: c ? c.y : m.y + d.y * E, w: d.w * E, h: d.h * E, e: (d.e || 3.2) * E,
+        haut: haut ? haut.y : m.y + (d.y - d.h / 2) * E, oeil: pt("yeux"), prof: m.im.depth,
         tx: t ? t.x : Math.floor(m.x / CASE), ty: t ? t.y : Math.floor(m.y / CASE), objets: [], etoiles: [], ouverte: null, allumees: -1};
     });
     this.maj();
@@ -51,8 +51,8 @@ class PortesVillage {
     // four little stars over the door, one per Ombre beaten near the house
     for (let i = 0; i < ETAPES; i++) {
       if (!s.textures.exists("fx_etoile_p")) break;
-      const e = garder(s.add.image(p.x + (i - 1.5) * 4.6, haut - p.e, "fx_etoile_p").setDepth(p.prof + .3));
-      e.base = 3.8 / e.height; e.setScale(e.base);
+      const e = garder(s.add.image(p.x + (i - 1.5) * 4.6 * ECHELLE_MAISONS, haut - p.e, "fx_etoile_p").setDepth(p.prof + .3));
+      e.base = 3.8 * ECHELLE_MAISONS / e.height; e.setScale(e.base);
       p.etoiles.push(e);
     }
     if (!ouverte) {   // violet mist and an Ombre's eyes in the doorway

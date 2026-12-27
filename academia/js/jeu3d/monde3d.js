@@ -122,8 +122,11 @@ class Dessin {      // a drawing standing up, facing us
   fin(){ this.mat.dispose(); this.geo.dispose(); }
 }
 const m3alpha = o => { let a = o.alpha; for (let p = o.parentContainer; p; p = p.parentContainer) a *= p.alpha; return a; };
+const GRANDES = /^(maison|porte|fenetre)_(dojo|albion|germania|duche|jardin|observatoire)/;      // bigger than drawn (js/jeu/carte.js)
 class Piece {      // a piece of the scenery, in volume
-  constructor(o, nom){ this.o = o; this.g = DECOR.creerPiece(nom); this.nom = nom; marquer(this.g, o); this.g.scale.x = o.flipX ? -1 : 1; this.maj(true); }
+  constructor(o, nom){ this.o = o; this.g = DECOR.creerPiece(nom); this.nom = nom; marquer(this.g, o); const e = GRANDES.test(nom) ? ECHELLE_MAISONS : 1; this.region = e > 1 ? /_(\w+?)(_|$)/.exec(nom + "_")[1] : null; this.g.scale.set(o.flipX ? -e : e, e, e);
+    if (this.region) this.g.traverse(x => { if (x.isMesh) { x.material = x.material.clone(); x.userData.plein = [x.material.transparent, x.material.opacity]; } });      // its own matter: it can turn see-through
+    this.maj(true); }
   maj(neuf){ const o = this.o, k = pied(o); this.g.position.set(o.x / U, k !== null && o.y / U < k - .1 && o.y / U > k - 1.2 ? 0 : 0, o.y / U); if (neuf) ombrer(this.g); }
   fin(){}
 }
@@ -209,7 +212,24 @@ function suivre(dt, neuf){
     vus.add(o); d.g.visible = o.visible; if (d.g2) d.g2.visible = o.visible && !d.m; if (o.visible) d.maj(dt);
   });
   M.doubles.forEach((d, o) => { if (!vus.has(o)) { M.s.remove(d.g); if (d.g2) M.s.remove(d.g2); d.fin(); M.doubles.delete(o); } });
-  equipe(dt, neuf);
+  equipe(dt, neuf); if (!dessous.t || ++dessous.t > 5) { dessous.t = 1; dessous(); } voiler(dt);
+}
+// a house between the camera and the hero turns see-through, with its door and its windows, and comes back after
+let cachee = null; const OEIL = new THREE.Raycaster();
+function dessous(){
+  const h = M.scene.heros; cachee = null; if (!h || M.salle || M.grand) return;
+  const but = V(h.x / U, 1, (h.y - 7) / U), d = but.clone().sub(M.cam.position), l = d.length(); OEIL.set(M.cam.position, d.normalize()); OEIL.far = l - .8;
+  for (const p of M.doubles.values()) if (p.region && /^maison_/.test(p.nom)) {
+    if (!p.boite) p.boite = new THREE.Box3().setFromObject(p.g);
+    if (OEIL.ray.intersectsBox(p.boite) && OEIL.intersectObject(p.g, true).length) { cachee = p.region; return; }
+  }
+}
+function voiler(dt){
+  M.doubles.forEach(p => { if (!p.region) return;
+    const but = p.region === cachee ? .2 : 1, a = p.voile === undefined ? 1 : p.voile; if (a === but) return;
+    p.voile = Math.abs(a - but) < .02 ? but : a + (but - a) * Math.min(1, (dt || .016) * 8);
+    p.g.traverse(x => { if (!x.isMesh || !x.userData.plein) return; const [t, o] = x.userData.plein; x.material.transparent = t || p.voile < 1; x.material.opacity = o * p.voile; x.material.needsUpdate = true; });
+  });
 }
 // the rest of the team walks behind the companion, on the hero's steps
 function equipe(dt){
@@ -236,12 +256,19 @@ function attendre(n){
 }
 
 /* ---------- the camera ---------- */
+// 0 to 1: how near he is to the front of a house; the camera steps back then, to show it whole, up to its roof
+function devantMaison(x, z){
+  let v = 0; for (const p of M.scene.carte.portes) { const dz = z - p.y - .5, dx = Math.abs(x - p.x - .5); if (dz > -1.2 && dz < 6) v = Math.max(v, Math.min(1, (6 - Math.max(dz, 2)) / 3) * Math.max(0, Math.min(1, (7 - dx) / 3))); }
+  return v;
+}
 function cadrer(dt, neuf){
   const c = M.cam, S = M.salle, h = M.scene.heros, r = innerWidth / innerHeight; let x, z, d;
   const G = M.grand, q = G && ecranCourant === "passage" && PASSAGE.q;      // a question: the passage is looked at, above the panel
   if (S) { x = S.x + S.w / 2; z = S.y + S.h * .56; const t = Math.tan(c.fov * Math.PI / 360); d = Math.max((S.w + .6) / 2 / t / r, S.h * .86 / 2 / t) + S.h * .22; }
-  else { x = h.x / U; z = (h.y - 7) / U; d = Math.max(15, Math.min(23, 15 * Math.max(1, .95 / r))) * M.zoom; }
+  else { x = h.x / U; z = (h.y - 7) / U; d = Math.max(15, Math.min(23, 15 * Math.max(1, .95 / r))) * M.zoom;
+    if (M.scene.portes && !M.scene.ile && !G) { const p = devantMaison(x, z); M.recul = M.recul === undefined || neuf ? p : lisser(M.recul, p, 2.2, dt); d *= 1.14 + .42 * M.recul; z -= 2.6 * M.recul; } }
   if (G) { if (q) { x = q.x + q.w / 2; z = q.y + q.h / 2 + (r > 1 ? 3.6 : 4.4); } else { x = Math.min(26, Math.max(18, x)); z = Math.min(27.4, Math.max(3.4, z)); } }
+  if (!G && !S && M.s.fog) { M.s.fog.near = Math.max(26, d + 9); M.s.fog.far = Math.max(62, d + 46); }      // the mist begins behind what he looks at
   const dlg = typeof dialogueOuvert === "function" && dialogueOuvert(), bas = S ? 0 : dlg ? 1.6 : .2;
   if (!M.vu || neuf) M.vu = V(x, 0, z + bas); else { M.vu.x = lisser(M.vu.x, x, 6, dt); M.vu.z = lisser(M.vu.z, z + bas, 6, dt); }
   const sol = G ? haut(h.x / U, (h.y - 7) / U) : 0; M.sol = M.sol === undefined || neuf ? sol : lisser(M.sol, sol, 5, dt);
