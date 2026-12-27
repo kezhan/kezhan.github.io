@@ -2034,3 +2034,12 @@ Recherches faites ce jour-là ; textes et dessins à nous. Rien ne se goûte, pa
 - Vinaigre, bicarbonate et ballon : https://www.acs.org/content/dam/acsorg/education/outreach/kidschemistry/activities/more-than-hot-air.pdf
 - Poivre et savon : https://www.scientificamerican.com/article/use-surface-tension-to-make-pepper-dance/ ; pendule : https://aps.org/learning-resources/swinging-science
 - Le verre retourné, le pont, le bateau, l'arc-en-ciel, le téléphone, l'électricité statique, la capillarité, les cristaux : physique d'école, écrite de mémoire, pas recoupée par une page précise. À vérifier si l'une d'elles surprend.
+
+## « Écrire » (`cartes/objets/ecrire.js`, 27/12/2026)
+Lu en résumé de recherche, pas page entière.
+- Uruk, premières tablettes, surtout des comptes (vers 3350-3000 avant J.-C., « vers 3300 » est une date d’usage) : https://www.metmuseum.org/en/essays/the-origins-of-writing ; https://en.wikipedia.org/wiki/Proto-cuneiform
+- Palette du scribe, roseau, encre noire de charbon, encre rouge pour les titres et les corrections : https://www.metmuseum.org/art/collection/search/544302 ; https://guides.lib.berkeley.edu/objectlessons/creatingwriting
+- Bi Sheng (vers 1040), Jikji (1377), Bible de Gutenberg (vers 1455) : https://en.wikipedia.org/wiki/Movable_type ; https://jikji.utah.edu/
+- Sholes et Glidden, 1874, majuscules seulement ; minuscules en 1878 : https://www.smithsonianmag.com/innovation/origins-qwerty-keyboard-typewriter-180982726/ ; https://wi101.wisc.edu/object-history-sholes-glidden-typewriter
+- ASCII 1963, Unicode 1991 : https://unicodefyi.com/guide/birth-of-ascii/ ; https://unicode.org/versions/enumeratedversions.html
+- Écrit de mémoire, à recouper : le signe du mouton (rond et croix), dix encoches pour un rond et six ronds pour une grande encoche, le lien avec nos 60 minutes.
