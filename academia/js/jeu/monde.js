@@ -247,6 +247,7 @@ class Monde extends Phaser.Scene {
   // the arrows held (keyboard, or the pad drawn on the screen in 3D): the next tile that way; along a wall, it slides
   tuileTenue(){
     const t = this.touches, b = k => t && t[k].isDown ? 1 : 0, v = window.PAVE_DIR || [b("right") - b("left"), b("down") - b("up")], c = this.case; let [dx, dy] = v;
+    if (!window.PAVE_DIR && window.VUE_LACET && (dx || dy)) { const a = Math.round((Math.atan2(dy, dx) - window.VUE_LACET) / (Math.PI / 4)) * Math.PI / 4; dx = Math.round(Math.cos(a)); dy = Math.round(Math.sin(a)); }   // in 3D the view turns: « up » is away from us
     if (!dx && !dy) return null; if (!this.enBiais() && dx && dy) dy = 0;
     const ok = (a, o) => (a || o) && this.libre(c.x + a, c.y + o) && (!a || !o || this.libre(c.x + a, c.y) && this.libre(c.x, c.y + o));
     const d = [[dx, dy], [dx, 0], [0, dy]].find(([a, o]) => ok(a, o)); return d ? [c.x + d[0], c.y + d[1]] : null;
