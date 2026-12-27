@@ -25,7 +25,7 @@
   P.Faille.prototype.avance = function (ans) { var i; for (i = 0; i < ans; i++) { this.t++; this.charge += P.GLISSE; if (this.charge >= this.seuil) { this.seismes.push({ t: this.t, saut: this.charge }); this.charge = 0; this.seuil = this.tire(); return true; } } return false; };
 
   /* ---------- les ondes : P pousse et court devant, S secoue et arrive après ---------- */
-  P.VP = 6; P.VS = 3.5;                                                           // kilomètres par seconde, dans la croûte
+  P.VP = 6; P.VS = 3.5;                                                           // kilomètres par seconde, dans la croûte (USGS, entre Memphis et Saint-Louis)
   P.retard = function (km) { return km / P.VS - km / P.VP; };
   P.distance = function (s) { return s / (1 / P.VS - 1 / P.VP); };
   P.STATIONS = [{ id: 'A', x: 32, y: 33 }, { id: 'B', x: 140, y: 22 }, { id: 'C', x: 113, y: 86 }];                 // une carte de 180 km sur 100
@@ -65,10 +65,20 @@
   P.chauffe = function (T, g, ans) { var dt = AN / 24, n = Math.round(ans * 24), i; for (i = 0; i < n; i++) T += dt * (P.ENTRE - P.sort(T, g)) / P.CHALEUR; return T; };
 
   /* ---------- la baignoire de carbone ---------- */
-  P.ROBINET = 42.2; P.NIVEAU = 425.7; P.AVANT = 280; P.PPM = 7.78; P.PART = 0.54; P.DEJA = 1.36; P.PAR_MILLE = 0.45;       // milliards de tonnes de CO2 par an ; ppm ; milliards de tonnes par ppm ; part que mer et forêts reprennent ; °C déjà gagnés ; °C par mille milliards de tonnes (GIEC)
+  P.ROBINET = 42.2; P.NIVEAU = 425.7; P.AVANT = 280; P.PPM = 7.78; P.DEJA = 1.36; P.PAR_MILLE = 0.45;       // milliards de tonnes de CO2 par an ; ppm ; milliards de tonnes par ppm ; °C déjà gagnés ; °C par mille milliards de tonnes (GIEC)
+  // d'une bouffée de CO2, la mer et les forêts reprennent une part vite, une part lentement, et il en reste longtemps (Joos et ses collègues, 2013) : [part, durée en années]
+  P.PARTS = [[0.2173, Infinity], [0.2240, 394.4], [0.2824, 36.54], [0.2763, 4.304]];
+  // le passé : des envois qui ont grandi d'un même pourcentage chaque année, celui qui donne juste le niveau de 2025
+  P.surplus = function (r) { return P.PARTS.map(function (q) { return q[0] * P.ROBINET / P.PPM / (r + 1 / q[1]); }); };
+  function total(l) { return l.reduce(function (a, b) { return a + b; }, 0); }
+  P.HAUSSE = (function () { var a = 0.001, b = 0.2, i, m; for (i = 0; i < 60; i++) { m = (a + b) / 2; if (total(P.surplus(m)) > P.NIVEAU - P.AVANT) a = m; else b = m; } return a; })();
   // but : ce qu'il reste du robinet en 2050, de 0 à 1. On descend tout droit de 2025 à 2050, puis on ne change plus
   P.robinet = function (an, but) { return P.ROBINET * (an >= 2050 ? but : 1 + (but - 1) * (an - 2025) / 25); };
-  P.baignoire = function (but, fin) { var n = P.NIVEAU, somme = 0, l = [], a, e; for (a = 2025; a <= (fin || 2100); a++) { l.push({ an: a, robinet: P.robinet(a, but), niveau: n, chaud: P.DEJA + P.PAR_MILLE * somme / 1000, somme: somme }); e = (P.robinet(a, but) + P.robinet(a + 1, but)) / 2; somme += e; n += (e - P.PART * P.ROBINET * (n - P.AVANT) / (P.NIVEAU - P.AVANT)) / P.PPM; } return l; };
+  P.baignoire = function (but, fin) {
+    var c = P.surplus(P.HAUSSE), n = P.AVANT + total(c), somme = 0, l = [], a, e, m;
+    for (a = 2025; a <= (fin || 2100); a++) { e = (P.robinet(a, but) + P.robinet(a + 1, but)) / 2; c = c.map(function (v, i) { var q = P.PARTS[i]; return v * Math.exp(-1 / q[1]) + q[0] * e / P.PPM * Math.exp(-0.5 / q[1]); }); m = P.AVANT + total(c); l.push({ an: a, robinet: P.robinet(a, but), niveau: n, chaud: P.DEJA + P.PAR_MILLE * somme / 1000, somme: somme, pris: Math.max(0, e - (m - n) * P.PPM) }); n = m; somme += e; }
+    return l;
+  };
 
   /* ---------- ce que chaque chose change : kilos de CO2 par an (Wynes et Nicholas, 2017) ---------- */
   P.GESTES = [{ id: 'ampoules', nom: 'Changer les ampoules', kg: 100 }, { id: 'tri', nom: 'Tout recycler', kg: 200 }, { id: 'assiette', nom: 'Manger des plantes', kg: 800 }, { id: 'avion', nom: 'Un long vol de moins', kg: 1600 }, { id: 'voiture', nom: 'Vivre sans voiture', kg: 2400 }];
