@@ -92,8 +92,8 @@
       doigt: function (s, x, y, w) { if (s === 'pose') this.agir(defi ? (y > 0 && x < w / 2 ? 'bas' : 'roue') : x < w / 2 ? 'g' : 'd'); },
       etat: function () { var p = l && l.filter(function (x) { return !x.fait; })[0]; return { lance: !!l, T: T, suivant: p ? p.t : null, q: p ? p.q : '', fautes: fautes, fini: fini }; },
       peindre: function (g, w, h, dt, t) {
-        var sol = h * 0.86, k = Math.min(h * 0.86 / 2.35, w / 3.2), X = w * (defi ? 0.36 : 0.5); D.peindre('capoeira', g, w, h, sol - k * 0.25); depuis += dt * Math.min(2, A.presse);
-        if (l && !fini) { T += dt * Math.min(2, A.presse); var m = S.capoeira.passes(l, T, large); if (m) { fautes += m; if (defi) A.dit('Davi arrête sa jambe juste à temps. Regarde-le bien : il se prépare avant !', 'oh'); } while (bat < l.length && T >= l[bat].t - 0.02) { A.son.berimbau(bat); bat++; } if (T > l[N - 1].t + 0.7) { bat = 0; finir(); } } if (!l) bat = 0;
+        var sol = h * 0.86, k = Math.min(h * 0.86 / 2.35, w / 3.2), X = w * (defi ? 0.36 : 0.5); D.peindre('capoeira', g, w, h, sol - k * 0.25); depuis += dt * Math.min(4, A.presse);
+        if (l && !fini) { T += dt * Math.min(4, A.presse); var m = S.capoeira.passes(l, T, large); if (m) { fautes += m; if (defi) A.dit('Davi arrête sa jambe juste à temps. Regarde-le bien : il se prépare avant !', 'oh'); } while (bat < l.length && T >= l[bat].t - 0.02) { A.son.berimbau(bat); bat++; } if (T > l[N - 1].t + 0.7) { bat = 0; finir(); } } if (!l) bat = 0;
         // la ronde
         var gens = [['Kai', 0.06], ['Aino', 0.94], ['Kiptoo', 0.2], ['Hina', 0.8]]; gens.forEach(function (q, i) { if (w < 420 && i > 1) return; var c = l ? Math.abs(Math.sin((T - (l[0] ? l[0].t : 0)) / tempo * PI)) : 0.5; au(g, w * q[1], sol - k * 0.2, k * 0.8, function () { P.dessine(g, { Kai: 'Sam', Aino: 'Priya', Kiptoo: 'Tom', Hina: 'Leila' }[q[0]], { sens: i % 2 ? -1 : 1, mA: [0.24 + c * 0.05, 1.02 + c * 0.03], mB: [0.24 - c * 0.02, 1.05 - c * 0.08], humeur: 'joie' }); }); });
         var prochain = l && l.filter(function (x) { return T < x.t + 0.35; })[0], reste = prochain ? prochain.t - T : 9, pose;

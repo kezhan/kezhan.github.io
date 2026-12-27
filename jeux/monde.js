@@ -3,7 +3,7 @@
  * suites : après ce jeu, un ou deux autres qui prolongent la même idée, avec la phrase dite à l'enfant. Montrées sur l'îlot quand on revient du jeu.
  * jeux : du plus simple à ouvrir au plus riche. Tous les jeux de ile-des-jeux/jeux.js y sont, une fois et une seule (jeux/verifier.js). */
 var MONDE = {
-  lieux: { 'jeu-notions': 'observatoire', 'jeu-programme': 'ecole', 'jeu-carnet-musique': 'kiosque', 'jeu-instruments': 'kiosque', 'jeu-cristaux': 'matiere' },
+  lieux: { 'jeu-notions': 'observatoire', 'jeu-programme': 'ecole', 'jeu-carnet-musique': 'kiosque', 'jeu-instruments': 'kiosque', 'jeu-cristaux': 'matiere', 'jeu-sports': 'olympiades' },
   ilots: [
     { id: 'nombres', nom: 'Compter', couleur: '#e8722c', montre: ['horloge', 'monnaie', 'tables', 'calcul', 'fractions'], jeux: ['jeu-calcul', 'jeu-train', 'jeu-monnaie', 'jeu-tables', 'jeu-horloge', 'jeu-fractions', 'jeu-mesures', 'jeu-3d-sentier', 'jeu-hasard', 'jeu-programme', 'jeu-notions'] },
     { id: 'lettres', nom: 'Lire et écrire', couleur: '#3f78cf', montre: ['lecture', 'ecriture', 'histoires', 'poste', 'grammaire'], jeux: ['jeu-lettres', 'jeu-lecture', 'jeu-ecriture', 'jeu-moulin', 'jeu-orthographe', 'jeu-grammaire', 'jeu-histoires', 'jeu-poste'] },
@@ -12,7 +12,7 @@ var MONDE = {
     { id: 'musique', nom: 'Musique', couleur: '#b04b9c', sol: '#93c979', montre: ['kiosque', 'piano', 'spectacle', 'danse', 'melodies'], jeux: ['jeu-melodies', 'jeu-rythmes', 'partitions', 'jeu-orchestre', 'jeu-solfege', 'jeu-danse', 'jeu-spectacle', 'jeu-carnet-musique', 'jeu-instruments'] },
     { id: 'logique', nom: 'Réfléchir', couleur: '#7657c4', sol: '#86c47c', montre: ['cubes', 'tresor', 'ludotheque', 'logique', 'echecs'], jeux: ['jeu-formes', 'jeu-logique', 'jeu-3d-cubes', 'jeu-tresor', 'jeu-ludotheque', 'jeu-codes', 'jeu-echecs'] },
     { id: 'langues', nom: 'Langues', couleur: '#d2473f', montre: ['langues', 'anglais', 'allemand', 'espagnol', 'chinois'], jeux: ['ile-aux-mots', 'jeu-langues', 'jeu-anglais', 'jeu-allemand', 'jeu-espagnol', 'jeu-chinois'] },
-    { id: 'village', nom: 'Le village', couleur: '#c25a34', montre: ['pompiers', 'patisserie', 'maison', 'emotions', 'metiers'], jeux: ['jeu-patisserie', 'jeu-cuisine', 'jeu-emotions', 'jeu-pompiers', 'jeu-metiers', 'jeu-maison', 'jeu-route', 'jeu-metro', 'jeu-aeroport', 'jeu-karate', 'jeu-olympiades'] },
+    { id: 'village', nom: 'Le village', couleur: '#c25a34', montre: ['pompiers', 'patisserie', 'maison', 'emotions', 'metiers'], jeux: ['jeu-patisserie', 'jeu-cuisine', 'jeu-emotions', 'jeu-pompiers', 'jeu-metiers', 'jeu-maison', 'jeu-route', 'jeu-metro', 'jeu-aeroport', 'jeu-karate', 'jeu-olympiades', 'jeu-sports'] },
     { id: 'creer', nom: 'Créer', couleur: '#d48a00', sol: '#a2c66a', montre: ['engrenages', 'chantier', 'artistes', 'robot', 'couleurs'], jeux: ['jeu-couleurs', 'jeu-dessin', 'jeu-pixel', 'jeu-artistes', 'jeu-studio', 'jeu-robot', 'jeu-circuits', 'jeu-engrenages', 'jeu-ponts', 'jeu-3d-chantier'] },
     { id: 'voyages', nom: 'Voyager', couleur: '#1f7fb5', sol: '#dcc27a', arbres: ['modele_palmier', 'modele_feuillu'], montre: ['chateau', 'egypte', 'ballon', 'globe', 'musee'], jeux: ['jeu-tour-du-monde', 'jeu-france', 'jeu-3d-globe', 'jeu-histoire', 'jeu-3d-chateau', 'jeu-3d-egypte', 'jeu-calendrier'] }
   ],
@@ -40,6 +40,7 @@ var MONDE = {
     'jeu-orchestre': [['jeu-spectacle', 'Va au spectacle'], ['jeu-solfege', 'Lis les notes']],
     'partitions': [['jeu-solfege', 'Lis les notes plus vite'], ['jeu-orchestre', 'Joue avec tout l’orchestre']],
     'jeu-danse': [['jeu-spectacle', 'Va voir un ballet'], ['jeu-rythmes', 'Tiens le rythme']],
+    'jeu-sports': [['jeu-karate', 'Apprends les vrais gestes du karaté'], ['jeu-olympiades', 'Cours, saute et lance avec Bondi']],
     'jeu-cristaux': [['jeu-matiere', 'Essaie d’autres expériences'], ['jeu-flocons', 'Découpe un flocon à six branches']],
     'jeu-instruments': [['partitions', 'Joue ces chansons au piano'], ['jeu-solfege', 'Lis encore plus de notes']],
     'jeu-carnet-musique': [['jeu-solfege', 'Lis encore plus de notes'], ['jeu-rythmes', 'Tiens le rythme']],

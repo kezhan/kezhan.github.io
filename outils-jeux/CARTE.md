@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 94 jeux sur 11 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 95 jeux sur 11 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -98,6 +98,7 @@
 - `jeu-aeroport` (Techniques et numérique) Pourquoi un avion vole, et comment on le guide.
 - `jeu-karate` (Vivre et grandir) Se tenir, se maîtriser, retenir une suite de gestes. Culture, au-delà du programme.
 - `jeu-olympiades` (Vivre et grandir) Courir, sauter, lancer, et le franc jeu.
+- `jeu-sports` (Vivre et grandir) Huit sports du monde : la physique du geste, son histoire, et le franc jeu. Culture, au-delà du programme.
 
 ## Créer
 
@@ -140,6 +141,7 @@
 - **garder** `jeu-3d-globe`, `jeu-tour-du-monde`, `jeu-france` : La Terre, les pays et leurs fêtes, la France.
 - **garder** `jeu-calendrier`, `jeu-horloge`, `jeu-meteo` : Les jours et les saisons, l’heure, le temps qu’il fait.
 - **relier** `jeu-matiere`, `jeu-cristaux`, `jeu-flocons` : Fondre, geler et mélanger ; puis voir les particules se ranger en cristal ; et découper un flocon à six branches.
+- **relier** `jeu-sports`, `jeu-karate`, `jeu-olympiades` : La physique et l’histoire de huit sports ; les vrais gestes du karaté, pas à pas ; courir, sauter et lancer avec des mesures. Le tour du monde renvoie aux deux autres.
 - **garder** `jeu-robot`, `jeu-tournee-traineau`, `jeu-codes` : Programmer, programmer à Noël, les messages secrets.
 
 ## L’Île aux Mots

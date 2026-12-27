@@ -29,7 +29,7 @@
       'jeu-espagnol': '¡Hola! La fiesta des mots', 'jeu-chinois': 'Le pinceau du panda', 'jeu-solfege': 'Les oiseaux sur le fil', 'jeu-rythmes': 'Le carnaval des rythmes', 'jeu-melodies': 'La boîte à mélodies',
       'jeu-orchestre': 'L’orchestre des lutins', 'jeu-couleurs': 'Le labo des couleurs', 'jeu-artistes': 'L’atelier des artistes', 'jeu-dessin': 'J’apprends à dessiner', 'jeu-studio': 'Le studio de dessin animé',
       'jeu-emotions': 'Le pays des émotions', 'jeu-sante': 'Les petits docteurs', 'jeu-maison': 'La maison des grands', 'jeu-route': 'Le chemin de l’école', 'jeu-pompiers': 'La caserne des pompiers',
-      'jeu-olympiades': 'Les olympiades des animaux', 'jeu-karate': 'Le dojo de karaté', 'jeu-danse': 'Le studio de danse', 'jeu-spectacle': 'Le carnet de spectacles', 'jeu-carnet-musique': 'Le carnet de musique', 'jeu-instruments': 'Le kiosque des instruments', 'jeu-flocons': 'La fabrique de flocons', 'jeu-marche-noel': 'Le marché de Noël', 'jeu-tournee-traineau': 'La tournée du traîneau'
+      'jeu-olympiades': 'Les olympiades des animaux', 'jeu-karate': 'Le dojo de karaté', 'jeu-sports': 'Le tour du monde des sports', 'jeu-danse': 'Le studio de danse', 'jeu-spectacle': 'Le carnet de spectacles', 'jeu-carnet-musique': 'Le carnet de musique', 'jeu-instruments': 'Le kiosque des instruments', 'jeu-flocons': 'La fabrique de flocons', 'jeu-marche-noel': 'Le marché de Noël', 'jeu-tournee-traineau': 'La tournée du traîneau'
     },
     jeux: {
       'jeu-programme': [0, 'Toutes les lignes de maths du CP, une par une.', [], [], 'Le cahier'],
@@ -129,6 +129,7 @@
       'jeu-spectacle': [9, 'Connaître une œuvre, dire et défendre son avis. Au-delà du programme.', [], [], 'critique'],
       'jeu-danse': [9, 'Sentir la pulsation, apprendre des pas, composer. Au-delà du programme.', [], [], 'pulsation'],
       'jeu-karate': [9, 'Se tenir, se maîtriser, retenir une suite de gestes. Culture, au-delà du programme.', [], [], 'kata'],
+      'jeu-sports': [9, 'Huit sports du monde : la physique du geste, son histoire, et le franc jeu. Culture, au-delà du programme.', [], [], 'sport'],
       'jeu-olympiades': [9, 'Courir, sauter, lancer, et le franc jeu.', ['ordinaux'], [['e', 'Il comprend l’intérêt de la mesure d’un résultat pour modifier son attitude et son action']], 'médaille'],
 
       'jeu-flocons': [1, 'Plier, découper et voir la symétrie.', [], [['m3', 'Reconnaître si une figure possède un ou plusieurs axes de symétrie']], 'symétri'],
