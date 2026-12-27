@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le théâtre des mythes</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Un théâtre d’ombres et de couleurs où l’on joue les récits du monde : le fil d’Ariane, Isis et Osiris, Yi et les dix soleils, Hanuman, Ananse l’araignée, Thor en mariée, les jumeaux mayas et Māui qui attrape le soleil.">
+<meta name="theme-color" content="#2c1b33">
+<link rel="icon" href="data:,">
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Jeux</span></a>
+  <button type="button" id="maison" hidden aria-label="Tous les récits"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Récits</span></button>
+  <h1 id="titre"></h1>
+  <button type="button" class="rond" id="redire" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z"/><path d="M8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg></button>
+  <button type="button" class="rond" id="son" aria-pressed="false" aria-label="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path class="ondes" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.600 7.600 0 0 1 0 11"/><path class="croix" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
+</header>
+<main>
+  <div id="cadre" hidden><div id="scene"></div><button type="button" class="rond" id="aide" aria-label="Un indice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V16h7v-2.100A6 6 0 0 0 12 3z"/></svg></button></div>
+  <section id="page"></section>
+  <div id="parole"><p id="bulle" aria-live="polite"></p><div id="pied"><div id="points" role="img"></div><button type="button" id="suite" hidden></button></div></div>
+</main>
+<script src="pantins.js"></script>
+<script src="voix.js"></script>
+<script src="theatre.js"></script>
+<script src="scenes.js"></script>
+<script src="recits.js"></script>
+<script src="vignettes.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
