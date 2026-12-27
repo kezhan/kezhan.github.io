@@ -221,5 +221,17 @@ function manche(d, ou, age) {
   M.MESSAGES.forEach(function (x) { ok((x[1] === 'ou') === !/ à (Esch|Diekirch|Wiltz|Ettelbruck)|Mersch/.test(x[0]), 'message : endroit de « ' + x[0] + ' »'); });
 })();
 
+/* « Au feu ! » (sortie.js) : chaque étape a sa scène, chaque choix une seule bonne réponse et une explication partout, chaque dessin existe */
+(function () {
+  var fs = require('fs'), src = fs.readFileSync(require('path').join(__dirname, 'sortie.js'), 'utf8'), g = { window: {} }; require('vm').runInNewContext(src, g); var S = g.window.Sortie;
+  var des = { window: {} }; require('vm').runInNewContext(fs.readFileSync(require('path').join(__dirname, 'dessins.js'), 'utf8'), des); var G = des.window.Dessins.G;
+  ok(S.HISTOIRES.length === 3, 'trois sorties');
+  S.HISTOIRES.forEach(function (h) { ok(!!G[h.ico] && h.regle.length > 30, 'sortie ' + h.id);
+    h.etapes.forEach(function (e, i) { var ou = 'sortie ' + h.id + ', étape ' + (i + 1); ok(new RegExp('\\n  ' + e[1] + ': function').test(src), ou + ' : scène ' + e[1]); ok(new RegExp('\\n  ' + e[0] + ': function').test(src), ou + ' : sorte ' + e[0]);
+      if (e[0] !== 'choix') return; ok(/[.?!]$/.test(e[2]), ou + ' : consigne'); ok(e[3].filter(function (c) { return c[2]; }).length === 1, ou + ' : une seule bonne réponse');
+      e[3].forEach(function (c) { ok(!!G[c[0]], ou + ' : dessin ' + c[0]); ok(c[3].length > 15 && /[.!]$/.test(c[3]), ou + ' : explication de « ' + c[1] + ' »'); }); }); });
+  S.CHEZNOUS.forEach(function (c) { ok(!!G[c[0]], 'chez nous : dessin ' + c[0]); });
+})();
+
 console.log(faits + ' contrôles, ' + defauts.length + ' défaut' + (defauts.length > 1 ? 's' : ''));
 if (defauts.length) { console.log(defauts.slice(0, 80).map(function (x) { return ' - ' + x; }).join('\n')); process.exit(1); }

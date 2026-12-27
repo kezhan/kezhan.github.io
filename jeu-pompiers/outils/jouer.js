@@ -242,14 +242,12 @@ async function toutJouer(nav, base, taille, clavier) {
 async function scenes(nav, base) {
   dit('— bêtises et pannes');
   var page, e;
-  // sans ?tout : seules les deux premières missions sont ouvertes, les autres s'ouvrent une à une
+  // sans ?tout : tout est ouvert d'emblée
   page = await ouvrir(nav, base, { requete: 'graine=2&presse' });
   await appuyer(page, '#age4');
   e = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('.mission'), function (b) { return b.disabled; }); });
-  ok(e.filter(function (x) { return !x; }).length === 2 && !e[0] && !e[1], 'au début, deux missions ouvertes seulement');
+  ok(e.length > 7 && e.every(function (x) { return !x; }), 'toutes les missions sont ouvertes');
   await jouerMission(page, 4, 0);
-  e = await page.evaluate(function () { return Array.prototype.map.call(document.querySelectorAll('.mission'), function (b) { return b.disabled; }); });
-  ok(e.filter(function (x) { return !x; }).length === 3, 'une mission réussie en ouvre une autre');
   // rechargement en pleine manche, puis touches très rapides partout
   await appuyer(page, '.mission[data-i="1"]'); await attendre(200);
   await page.reload(); await attendre(200);

@@ -34,3 +34,4 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Changer de joueur ; accueil refait ; univers centré sur « Moi » ; combats où l'on apprend ; trésors des personnages ; spectacles ; dragon chinois | Fait : [FAIT](FAIT.md) |
 | Apprendre vraiment à dessiner : des dessins simples et d’autres plus compliqués (27 décembre) | Fait : [FAIT](FAIT.md) |
 | Connaître les panneaux de la route (27 décembre) | Fait : [FAIT](FAIT.md) |
+| Entrer tout de suite, sans « il faut d’abord » : aussi pour les missions des jeux | À faire : [O1](O1.md) |

@@ -7,7 +7,6 @@
   var $ = function (s, d) { return (d || document).querySelector(s); };
   var $$ = function (s, d) { return Array.prototype.slice.call((d || document).querySelectorAll(s)); };
   var CALME = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var TOUT = /[?&]tout\b/.test(location.search);            // ?tout : toutes les missions ouvertes (pour les parents pressés)
   var GRAINE = (/[?&]graine=(\d+)/.exec(location.search) || [])[1];   // ?graine=3 : toujours les mêmes tirages (pour les essais)
   var PRESSE = /[?&]presse\b/.test(location.search);       // ?presse : pas d'attente entre deux défis (pour les essais automatiques)
   var CLE = 'pompiers-v1';
@@ -131,7 +130,6 @@
     $('#ou').hidden = nom !== 'jeu';
   }
   function estFait(m) { return memo.fait[age].indexOf(m.id) >= 0; }
-  function ouvert(i) { return TOUT || estFait(missions[i]) || i <= memo.fait[age].length + 1; }
   function grade() { var nb = memo.fait[age].length, r = Math.floor(nb / missions.length * 4); return { rang: r, nom: M.GRADES[r][1] }; }
 
   function accueil() {
@@ -152,11 +150,11 @@
     var prochain = -1, g = grade();
     missions.forEach(function (m, i) { if (prochain < 0 && !estFait(m)) prochain = i; });
     $('#missions').innerHTML = missions.map(function (m, i) {
-      var fait = estFait(m), etat = fait ? 'fait' : i === prochain ? 'prochain' : ouvert(i) ? 'libre' : 'ferme', e = memo.etoiles[age][m.id] || 0;
-      return '<button type="button" class="mission ' + etat + (nouveau === m.id ? ' nouveau' : '') + '" data-i="' + i + '"' + (etat === 'ferme' ? ' disabled' : '') + ' style="--teinte:' + m.teinte + '"' +
-        ' aria-label="' + (i + 1) + '. ' + attr(m.nom) + (fait ? ' (réussie, ' + e + ' étoile' + (e > 1 ? 's' : '') + ')' : etat === 'ferme' ? ' (pas encore ouverte)' : '') + '">' +
+      var fait = estFait(m), etat = fait ? 'fait' : i === prochain ? 'prochain' : 'libre', e = memo.etoiles[age][m.id] || 0;
+      return '<button type="button" class="mission ' + etat + (nouveau === m.id ? ' nouveau' : '') + '" data-i="' + i + '"' + ' style="--teinte:' + m.teinte + '"' +
+        ' aria-label="' + (i + 1) + '. ' + attr(m.nom) + (fait ? ' (réussie, ' + e + ' étoile' + (e > 1 ? 's' : '') + ')' : '') + '">' +
         '<span class="num">' + (i + 1) + '</span><span class="image">' + D.un(m.ico) + '</span><span class="nom">' + m.nom + '</span>' +
-        (fait ? '<span class="etoiles3" aria-hidden="true">' + [1, 2, 3].map(function (x) { return '<i' + (x <= e ? ' class="or"' : '') + '>★</i>'; }).join('') + '</span>' : etat === 'ferme' ? '<span class="cadenas" aria-hidden="true"></span>' : '') + '</button>';
+        (fait ? '<span class="etoiles3" aria-hidden="true">' + [1, 2, 3].map(function (x) { return '<i' + (x <= e ? ' class="or"' : '') + '>★</i>'; }).join('') + '</span>' : '') + '</button>';
     }).join('');
     $('#missions').dataset.n = missions.length;
     $('#grade').innerHTML = '<span class="galons" aria-hidden="true">' + [0, 1, 2, 3].map(function (x) { return '<i' + (x < g.rang ? ' class="or"' : '') + '></i>'; }).join('') + '</span><b>' + g.nom + '</b> · ' + memo.fait[age].length + ' / ' + missions.length;
@@ -590,7 +588,7 @@
       memo.paquets[raison] = demande ? 1 : 0; offert = true;
     }
     noter();
-    missions.forEach(function (x, i) { if (suivant < 0 && !estFait(x) && ouvert(i)) suivant = i; });
+    missions.forEach(function (x, i) { if (suivant < 0 && !estFait(x)) suivant = i; });
     var tout = nb === missions.length && !deja, g = grade(), promu = !deja && g.rang > avant;
     var titre = tout ? 'Toute la caserne te dit bravo\u00a0!' : 'Mission réussie\u00a0!';
     $('#fete').innerHTML = '<div class="carton' + (offert ? ' garni' : '') + '"><div class="chef">' + D.svg(D.tete('joie')) + '</div><div class="etoiles" aria-label="' + e + ' étoile' + (e > 1 ? 's' : '') + ' sur 3">' + [1, 2, 3].map(function (x) { return '<i' + (x <= e ? '' : ' class="vide"') + '>★</i>'; }).join('') + '</div>' +
@@ -651,6 +649,7 @@
   $('#age4 .dessin').innerHTML = D.un('camion');
   $('#age7 .dessin').innerHTML = D.un('triangle');
   $('#accueil .chef').innerHTML = D.svg(D.pimpon('joie'), '0 0 100 150');
+  $('#auFeu .dessin').innerHTML = D.un('sortir');
   $('#caserne .chef').innerHTML = D.svg(D.tete('joie'));
   majSon();
   M.jeu = jeu; M.solution = function () { return jeu.T && jeu.T.solution ? jeu.T.solution(jeu.d) : null; };
