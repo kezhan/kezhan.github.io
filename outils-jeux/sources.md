@@ -1637,6 +1637,51 @@ Ticket S3, 27 décembre 2026. Aucune page n’a pu être ouverte : tout a été 
 - **Nos choix, pas des mesures** : la ville inventée (24 °C en été, écart de 4 °C), la carte aux trois stations, les immeubles à un seul ressort, 70 m d’eau à réchauffer pour le bilan d’énergie, une plaque de 600 km de large.
 - **À relire par quelqu’un du métier** : la fiche « Petit ou grand effet ? » (ordres de grandeur de pays riches) et les 0,45 °C, à retrouver dans le rapport du GIEC lui-même.
 
+## L’atelier des mille regards (`jeu-regards`), vérifié le 27 décembre 2026
+**Aucune page de musée n’a été ouverte en entier** : l’accès aux sites était fermé, les faits viennent d’extraits de recherche. Seules les pages des fichiers de Wikimedia Commons ont été lues. Les images que l’enfant fabrique sont calculées par le jeu ; elles s’inspirent d’une façon de voir, elles ne copient aucune œuvre. La colonne « on pourrait croire » est de nous : ce n’est pas une citation.
+
+| Regard | Fait montré | Vérification | Source | Lu |
+|---|---|---|---|---|
+| `main` | Grotte des mains, Argentine, « il y a plus de 9 000 ans » | l’UNESCO donne de 13 000 à 9 500 ans ; couleur soufflée, sans doute avec un os creux | [UNESCO](https://whc.unesco.org/en/list/936) ; [Bradshaw Foundation](https://www.bradshawfoundation.com/south_america/cueva_de_las_manos/index.php) | extrait |
+| `dedans` | Style « rayons X », nord de l’Australie, depuis environ 4 000 ans, toujours vivant | os et organes visibles ; vers 2000 av. J.-C. jusqu’à aujourd’hui | [Met Museum](https://www.metmuseum.org/essays/x-ray-style-in-arnhem-land-rock-art) | extrait |
+| `cote` | Jardin de Nébamon, vers 1350 av. J.-C. | peint dans sa tombe ; British Museum, EA37983 ; chaque chose montrée par son côté le plus clair | [British Museum](https://www.britishmuseum.org/collection/object/Y_EA37983) | extrait |
+| `vide` | Muqi, Six Kakis, XIIIe siècle | œuvre attribuée à Muqi ; encre sur papier ; temple Daitoku-ji, à Kyoto (les sources ne nomment pas toutes le même petit temple : le jeu dit seulement « un temple ») | [Smarthistory](https://smarthistory.org/muqi-six-persimmons/) ; [Wikipédia](https://en.wikipedia.org/wiki/Six_Persimmons) | extrait |
+| `fuite` | Brunelleschi, puis Alberti en 1435 | confirmé. Le point de fuite de la fresque de Raphaël a été retrouvé en prolongeant les corniches et le carrelage de l’image : entre Platon et Aristote | [St Andrews](https://mathshistory.st-andrews.ac.uk/HistTopics/Art/) | extrait |
+| `lumiere` | Le Caravage, Corbeille de fruits, vers 1597-1600, à Milan | la pomme trouée se voit sur l’image | [Ambrosiana](https://www.ambrosiana.it/) | extrait |
+| `motif` | Mosquée du cheikh Lotfollah, Ispahan, 1603-1619 | confirmé | [Wikipédia](https://en.wikipedia.org/wiki/Sheikh_Lotfollah_Mosque) | extrait |
+| `cadre` | Hiroshige, Le Jardin de pruniers à Kameido, 1857 ; repris par Van Gogh en 1887, à Paris | confirmé. Le jeu imprime trois planches ; la vraie estampe en demande bien plus | [Van Gogh Museum](https://www.vangoghmuseum.nl/en/collection/s0115V1962) | extrait |
+| `touches` | Tube de peinture : J. G. Rand, 11 septembre 1841 ; Meules de Monet, 1890-1891 | confirmé | [Smithsonian](https://www.smithsonianmag.com/arts-culture/never-underestimate-the-power-of-a-paint-tube-36637764/) ; [Art Institute of Chicago](https://www.artic.edu/artworks/64818) | extrait |
+| `force` | Masque fang du Gabon, XIXe siècle ; justice ; des peintres de Paris en voient vers 1906 | un masque fang a appartenu à Derain vers 1905-1906. On ne dit pas que Picasso a vu ce masque-ci | [Met Museum](https://www.metmuseum.org/essays/african-influences-in-modern-art) ; Centre Pompidou | extrait |
+| `plusieurs` | Cézanne, La Corbeille de pommes, vers 1893 : les bords de la table ne se rejoignent pas ; Gris, 1915, et son taureau caché | confirmé ; le taureau (l’œil, la tasse en museau, la bouteille en oreille) est décrit par le Met. « Étonner Paris avec une pomme » n’a pas été confirmé : la phrase n’est pas dans le jeu. Picasso (1973) et Braque (1963) sont encore protégés : aucune copie, et la fiche le dit | [Art Institute of Chicago](https://www.artic.edu/artworks/111436) ; [Smarthistory](https://smarthistory.org/paul-cezanne-the-basket-of-apples/) ; [Met Museum](https://www.metmuseum.org/perspectives/juan-gris-still-life-with-checked-tablecloth) | extrait |
+| `essentiel` | Mondrian : Arbre rouge 1908-1910, Arbre gris 1911, Pommier en fleur 1912 | confirmé ; Mondrian est mort en 1944 : domaine public en Europe | [Kunstmuseum Den Haag](https://www.kunstmuseum.nl/) | extrait |
+| `battement`, `rythme`, `melodie`, `accord`, `forme`, `style` | « Ah ! vous dirai-je, maman », imprimé à Paris en 1761 ; douze variations de Mozart, K. 265, vers 1781 | confirmé ; Mozart n’a pas écrit l’air, et le jeu dit « Mozart a pris ce même air ». Les accords et les six habits sont de nous | [Wikipédia](https://en.wikipedia.org/wiki/Ah!_vous_dirai-je,_maman) ; [Twelve Variations](https://en.wikipedia.org/wiki/Twelve_Variations_on_%22Ah_vous_dirai-je,_Maman%22) | extrait |
+
+Les images : auteur et licence lus sur la page de chaque fichier de Wikimedia Commons le 27 décembre 2026, réduites, converties en webp, rien d’autre de changé. Celles marquées « musée » sont celles de `jeu-musee/vraies`, réemployées sans copie.
+
+| Image | Fichier | Auteur affiché | Licence |
+|---|---|---|---|
+| `mains` | SantaCruz-CuevaManos-P2210651b.jpg | Mariano | CC BY-SA 3.0 |
+| `nebamon` | Le Jardin de Nébamoun.jpg | Photo de Yann Forget | domaine public |
+| `coupole` | Isfahan Lotfollah mosque ceiling symmetric.jpg | Phillip Maiwald | CC BY-SA 3.0 |
+| `corbeille` | Canestra di frutta (Caravaggio).jpg | Le Caravage | domaine public |
+| `athenes` | "The School of Athens" by Raffaello Sanzio da Urbino.jpg (musée) | Raphaël | domaine public |
+| `perle` | 1665 Girl with a Pearl Earring.jpg (musée) | Johannes Vermeer | domaine public |
+| `ndebele` | Ndebele-women-loopspruit.jpg (musée) | Humansdorpie | CC BY-SA 3.0 |
+| `prunier` | De pruimenboomgaard te Kameido-Rijksmuseum RP-P-1956-743.jpeg | Utagawa Hiroshige | domaine public |
+| `prunierhuile` | Vincent van Gogh - Bloeiende pruimenboomgaard- naar Hiroshige - Google Art Project.jpg | Vincent van Gogh | domaine public |
+| `vague` | Tsunami by hokusai 19th century.jpg (musée) | Hokusai | domaine public |
+| `meules` | Claude Monet - Stacks of Wheat (End of Summer) - 1985.1103 - Art Institute of Chicago.jpg | Claude Monet | domaine public |
+| `seurat` | A Sunday on La Grande Jatte, Georges Seurat, 1884.jpg (musée) | Georges Seurat | domaine public |
+| `nuit` | Van Gogh - Starry Night - Google Art Project.jpg (musée) | Vincent van Gogh | domaine public |
+| `fang` | Fang mask Louvre MH65-104-1.jpg | Photo de Marie-Lan Nguyen | domaine public |
+| `pommes` | Paul Cézanne - The Basket of Apples - 1926.252 - Art Institute of Chicago.jpg | Paul Cézanne | domaine public |
+| `poissons` | Rock-painting-fishes.jpg | Photo de PanBK | CC BY-SA 3.0 |
+| `kakis` | 六柿图.jpg | Muqi | domaine public |
+| `gris` | Still Life with Checked Tablecloth MET DP332907 ms.jpg | Juan Gris | CC0 |
+| `arbregris` | Gray Tree 1911.jpg | Piet Mondrian | domaine public |
+| `pommier` | Blossoming apple tree, by Piet Mondriaan.jpg | Piet Mondrian | domaine public |
+| `mozart` | Mozart K 265.jpg | Wolfgang Amadeus Mozart | domaine public |
+
 ## Le carrefour des questions (`jeu-philo`)
 Ticket K14, 27 décembre 2026. Aucune page d’encyclopédie n’a pu être ouverte (réseau fermé) : tout a été lu par **extraits de recherche** seulement. Les idées sont **résumées par nous**, et le jeu le dit sur chaque portrait. Les calculs (fanfare, pommes, parts du gâteau) sont refaits par `node jeu-philo/verifier.js`.
 
@@ -1871,3 +1916,77 @@ Lues dans des résultats de recherche le 27/12/2026, pas sur les pages entières
 | Newton, premier télescope à miroir fin 1668, environ 40 fois, montré à la Royal Society fin 1671 (la taille du miroir varie selon les sources : non citée) | confirmé | [EBSCO](https://www.ebsco.com/research-starters/history/newtons-reflecting-telescope) |
 | Keck : 36 hexagones de 1,80 m, 10 m en tout ; première image avec 9 morceaux en novembre 1990 ; observations dès mai 1993 ; réglage deux fois par seconde | confirmé | [Berkeley Lab](https://www2.lbl.gov/Science-Articles/Archive/keck-telescope.html), [Physics Today, 1993](https://aip.brightspotcdn.com/PTO.v46.i10.17_1.online.pdf) |
 | James Webb : lancé le 25 décembre 2021, 18 hexagones dorés, 6,5 m, bouclier à cinq voiles grand comme un terrain de tennis, à 1,5 million de km | confirmé | [ESA](https://www.esa.int/Science_Exploration/Space_Science/Webb_factsheet) |
+
+## « L'électricité », dans la carte des idées (S1)
+Ticket S1, 27 décembre 2026. Aucune page n'a pu être ouverte : tout a été lu par **extraits de recherche**. Les simulations sont recalculées autrement par `jeu-notions/verifier-suite.js`.
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Lignes year 4 et year 6 (conducteurs, boucle complète, éclat et piles) | confirmé en extrait, dans des documents d'écoles qui recopient le texte ; la page officielle n'a pas été relue | [Year 4, Bradley Green](https://files.schudio.com/bradley-green-primary-academy/files/documents/Year_4_Electricity_unit_plan.pdf) ; [Bridgewater](https://www.bridgewater.newcastle.sch.uk/wp-content/uploads/2020/09/progression-map-Electricity.pdf) ; [gov.uk](https://www.gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study/national-curriculum-in-england-science-programmes-of-study) |
+| Des piles, jamais une prise ; dire aux enfants de ne pas refaire l'expérience avec une prise | confirmé, extrait | [Éduscol](https://eduscol.education.fr/document/15115/download) ; [La main à la pâte](https://fondation-lamap.org/sites/default/files/sequence_pdf/electricite-cycle-3.pdf) |
+| Les électrons avancent de moins d'un millimètre par seconde, la poussée arrive presque aussitôt | confirmé, extrait ; recalculé : 0,45 mm/s pour 20 A dans un fil de 2 mm | [OpenStax 9.2](https://openstax.org/books/university-physics-volume-2/pages/9-2-model-of-conduction-in-metals) ; [OpenStax 20.1](https://openstax.org/books/college-physics/pages/20-1-current) |
+| Faraday, induction, 1831 ; Maxwell, années 1860 ; Hertz confirme ensuite | confirmé, extrait | [NASA](https://pwg.gsfc.nasa.gov/Electric/Echron.htm) ; [IEEE Spectrum](https://spectrum.ieee.org/amp/the-long-road-to-maxwells-equations-2650271877) |
+| Courants, tensions, champ de deux charges, flux, vitesse 1 ÷ √(ε₀μ₀), écho de l'onde | recalculés : loi d'Ohm à la main, potentiel, théorème de Gauss, dérivée, coefficients de Fresnel | calcul |
+| Prise à 230 V, petite pile à 1,5 V, lignes jusqu'à 400 000 V | connu, non relu | |
+
+Nos choix, pas des mesures : des lampes de 10 ou 15 ohms sans changement de résistance, une ligne de 10 ohms pour 100 mégawatts (deux fils, sans triphasé), un aimant ponctuel dans une seule spire.
+
+## « La lumière », dans la carte des idées (S1)
+Ticket S1, 27 décembre 2026. Lu par **extraits de recherche** seulement, aucune page ouverte.
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Lignes year 3 (voir, noir) et year 6 (ligne droite) | confirmé en extrait ; la page officielle n'a pas été relue, et le texte de year 3 sur la lumière a changé en 2015 | [Sage, year 6](https://study.sagepub.com/node/62693) ; [PlanBee](https://planbee.com/pages/ks2-science-curriculum) ; [gov.uk](https://gov.uk/government/publications/national-curriculum-in-england-science-programmes-of-study/national-curriculum-in-england-science-programmes-of-study) |
+| Indices : eau 1,333, verre 1,5, diamant 2,42 | confirmé, extrait | [OpenStax 16.2](https://openstax.org/books/physics/pages/16-2-refraction) ; [ASU](https://www.asu.edu/courses/phs208/patternsbb/PiN/rdg/refraction/refraction2.shtml) |
+| Lune 1,28 s ; Soleil 499 s ; Proxima 4,25 années de lumière | confirmé, extrait | [NASA](https://imagine.gsfc.nasa.gov/features/cosmic/nearest_star_info.html) ; [PBS](https://www.pbs.org/seeinginthedark/astronomy-topics/light-as-a-cosmic-time-machine.html) |
+| Sodium : 2,28 à 2,36 eV pour arracher un électron | confirmé, extrait ; le dessin prend 2,3 | [HyperPhysics](https://hyperphysics.gsu.edu/hbase/Tables/photoelec.html) |
+| Le prix Nobel d'Einstein récompense l'effet photoélectrique | confirmé, extrait | [Fermilab](https://ed.fnal.gov/projects/photoe_lab/references.html) |
+| Young, vers 1801 | voir « Le labo de la pomme » | |
+| Ombre, miroir, réfraction, lentille, franges, énergie d'un photon | recalculés : image dans le miroir, chemin le plus rapide de Fermat, matrices de rayons, différence exacte des deux chemins, constantes h, c et e | calcul |
+| Andromède à 2,5 millions d'années de lumière, trois sortes de capteurs de couleur dans l'œil, rouge et vert donnent du jaune | connu, non relu | |
+
+Simplifié : fentes si fines que la tache d'une seule est uniforme ; l'écart des fentes et les vagues sont dessinés très agrandis ; la couleur d'une longueur d'onde est approchée, l'ultraviolet est montré en violet pâle.
+
+## « La chaleur », dans la carte des idées (S1)
+Ticket S1, 27 décembre 2026. Lu par **extraits de recherche** seulement, aucune page ouverte.
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Ligne year 4 (changements d'état, degrés Celsius) et year 5 (conducteurs de chaleur) | confirmé en extrait, dans des documents d'écoles et d'éditeur qui recopient le texte ; page officielle non relue | [Keelby](https://files.schudio.com/keelby-primary-school/files/documents/Year_4_States_of_Matter.pdf) ; [STEM](https://www.stem.org.uk/node/12345) ; [Sage](https://study.sagepub.com/node/62692) |
+| Un manteau ralentit la fonte d'un bonhomme de neige | confirmé, extrait | [NZMaths](https://nzmaths.co.nz/node/8424) |
+| La laine conduit très mal la chaleur (feutre 0,04 W/m/K, air immobile 0,024) | confirmé, extrait | [HyperPhysics](https://hyperphysics.gsu.edu/hbase/Tables/thrcn.html) |
+| Diazote : 511 m/s à 20 °C, vitesse quadratique moyenne | confirmé, extrait, et recalculé | [OpenStax, chez Lumen](https://courses.lumenlearning.com/suny-physics/chapter/13-4-kinetic-theory-atomic-and-molecular-explanation-of-pressure-and-temperature/) |
+| Chaleurs massiques : eau 4 186, huile environ 2 000, sable environ 830, fer 450 J/kg/K | confirmé, extrait | [Engineering Toolbox](https://engineeringtoolbox.com/specific-heat-capacity-d_391.html) |
+| Diffusivités : cuivre 1,11 × 10⁻⁴, fer 2,3 × 10⁻⁵, verre 3,4 × 10⁻⁷, pin 8,2 × 10⁻⁸ m²/s | confirmé, extrait | [Wikipédia](https://en.wikipedia.org/wiki/Thermal_diffusivity) |
+| Bain, casserole, pull, seaux, courbe de Maxwell, barre, deux boîtes | recalculés : petits pas de temps, intégrales, différences finies contre série de Fourier, triangle de Pascal, moyenne de mille hasards | calcul |
+| Glace 2,1 et eau 4,186 kJ/kg/K ; fondre 334, bouillir 2 257 kJ/kg ; −273,15 °C | connu, non relu | |
+
+Nos choix, pas des mesures : l'eau du bain à 50 et 10 °C ; un kilo de neige de 0,06 m² dont la surface reste la même pendant la fonte ; un centimètre de laine ; 10 watts par degré entre les deux seaux ; aucune chaleur perdue sur la plaque ; une barre isolée. Au bord de la mer seulement, l'eau bout à 100 °C.
+
+## « L'énergie », dans la carte des idées (S1)
+Ticket S1, 27 décembre 2026. Lu par **extraits de recherche** seulement, aucune page ouverte.
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Lignes year 2 (écraser, plier, tordre, étirer) et year 4 (appareils électriques) | confirmé en extrait, chez des éditeurs et des écoles qui recopient le texte ; page officielle non relue | [Sage, year 2](https://study.sagepub.com/node/62685) ; [STEM, year 4](https://www.stem.org.uk/node/12388) |
+| Bouilloire 1 000 à 3 000 W, télévision 20 à 200 W, lampe LED 6 à 10 W | confirmé, extrait ; le dessin prend 2 000, 100 et 10 W | [Engineering Toolbox](https://engineeringtoolbox.com/amp/electrical-equipment-power-consumption-d_119.html) ; [energy.gov](https://www.energy.gov/energysaver/articles/estimating-appliance-and-home-electronic-energy-use) |
+| Carnot, 1824 ; la limite ne dépend que des deux températures | confirmé, extrait | [APS](https://aps.org/apsnews/2009/05/sadi-carnot-heat-engines) ; [OpenStax 15.4](https://openstax.org/books/college-physics-2e/pages/15-4-carnots-perfect-heat-engine-the-second-law-of-thermodynamics-restated) |
+| Le Soleil : 4 millions de tonnes par seconde ; hélium plus léger de 0,71 % | confirmé, extrait, et recalculé avec 3,828 × 10²⁶ W | [NASA StarChild](https://starchild.gsfc.nasa.gov/docs/StarChild/questions/question13.html) ; [OpenStax Astronomy 16.2](https://openstax.org/books/astronomy-2e/pages/16-2-mass-energy-and-the-theory-of-relativity) |
+| Bille, ressort, centrale, balle, montagnes russes, cycle de Carnot | recalculés : suivi pas à pas contre la conservation de l'énergie, chaleur et travail du cycle ajoutés morceau par morceau | calcul |
+| Ordinateur 60 W, radiateur 1 500 W ; carbone 393,5 kJ/mol ; uranium 200 MeV par noyau ; masses de H et He | connu, non relu | |
+
+Nos choix, pas des mesures : bille qui roule sans glisser, avec un petit frottement ; ressort de 200 N/m et grenouille de 50 g, sans air ni pertes ; centrale qui garde 80 % ; balle lâchée de 2 m ; piste sans frottement ; enfant de 30 kg, étage de 3 m. Pour le charbon, la masse compte aussi l'oxygène ; pour l'antimatière, elle compte les deux moitiés.
+
+## « Des grains et des vagues », dans la carte des idées (S1)
+Ticket S1, 27 décembre 2026. Lu par **extraits de recherche** seulement, aucune page ouverte.
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Des électrons envoyés un par un dessinent peu à peu des bandes (Tonomura, 1989) ; des molécules aussi | confirmé, extrait ; l'appareil de 1989 est un biprisme, pas deux fentes | [arXiv 1210.6243](https://ar5iv.arxiv.org/html/1210.6243) ; [arXiv 1211.3493](https://arxiv.org/pdf/1211.3493) |
+| Des muons, qui vivent 2,2 microsecondes, arrivent au sol parce que leur horloge bat moins vite | confirmé, extrait | [Wikipédia](https://en.wikipedia.org/wiki/Experimental_testing_of_time_dilation) |
+| Un filtre à 45° entre deux filtres croisés laisse passer un quart de la lumière sortie du premier ; loi de Malus | confirmé, extrait | [HyperPhysics](https://hyperphysics.gsu.edu/hbase/phyopt/polcross.html) ; [Université du Maryland](https://lecdem.physics.umd.edu/m/m7/m7-07.html) |
+| Des grains de quelques nanomètres : plus petits, plus bleus | confirmé, extrait | [Université du Colorado](https://physicslabs.colorado.edu/demos/modern-physics/atomic-physics/resonance-radiation/quantum-dots/) |
+| Chances, battements, filtres, ordre des éclairs, largeurs, marches | recalculés : somme des petites vagues de chaque fente, khi-deux sur les tirages, grain de lumière suivi pas à pas, signaux de lumière aller et retour, spectre, méthode de Numerov | calcul |
+| Δx·Δp ≥ ħ/2, égalité pour la cloche de Gauss ; Eₙ = n²h² ÷ (8mL²) ; raie orangée du sodium | connu, non relu | |
+
+Simplifié : une boîte à une seule dimension, aux murs infranchissables ; la vague des portes et l'écran sont dessinés sans échelle ; dans « on regarde », les deux fentes sont si proches que leurs taches se confondent.

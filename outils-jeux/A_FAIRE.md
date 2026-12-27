@@ -22,7 +22,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H1](tickets/H1.md) Une citation pour réfléchir
 
 ## Les grands schémas : du plus simple au plus savant, une matière à la fois
-- [K16](tickets/K16.md) Grands schémas : musique et arts
 
 ## L’école : le programme officiel
 - [P4](tickets/P4.md) Cahier : maternelle, CM1, CM2
@@ -37,7 +36,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [K2](tickets/K2.md) Carte des idées : les autres notions
 
 ## Sciences
-- [S1](tickets/S1.md) Physique : la suite
 - [S2](tickets/S2.md) Sciences de la vie (SVT)
 - [H8](tickets/H8.md) Les grandes découvertes
 
@@ -74,6 +72,16 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR1](tickets/GR1.md) Safari et dinosaures en 3D : un vrai paysage
+- [GR2](tickets/GR2.md) Des accueils qui racontent un lieu
+- [GR3](tickets/GR3.md) Les aperçus montrent encore « 4 ans / 7 ans »
+- [GR4](tickets/GR4.md) La carte de France : des noms qui se chevauchent
+- [GR5](tickets/GR5.md) Le cahier de l’école et la carte des idées : moins de cases, plus d’images
+- [GR6](tickets/GR6.md) Philosophie : cinq portraits à poser
+- [J4](tickets/J4.md) Raconter : une anecdote, une blague, à ses parents ou à ses amis
+- [K19](tickets/K19.md) Le grand réseau des savoirs, relié à la vraie vie, clair et bien rangé
+- [J3](tickets/J3.md) Un défi chaque jour
+- [M4](tickets/M4.md) La note en vrai : chaque note a sa fréquence, et on la fabrique à la maison
 - [H13](tickets/H13.md) Les petites histoires derrière les mots et les choses de tous les jours
 - [P11](tickets/P11.md) Cahier : français du CE1, puis du CE2 (le CP est fait, ticket P8 ; mêmes gestes, exos-fr.js et mots-fr.js)
 - [Q4](tickets/Q4.md) Les deux sites d'anglais : tout se dit, et se réécoute
