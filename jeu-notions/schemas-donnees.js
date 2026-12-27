@@ -9,6 +9,7 @@
       ['../jeu-melodies/notes.html', 'D’où viennent les notes ?', 'Les notes', 'de la règle qui vibre au piano', [[60, 80], [180, 80], [300, 80], [420, 80], [540, 80]], 'onde', 'notes'],
       ['../jeu-foire/', 'Peut-on prévoir le hasard ?', 'Prévoir', 'd’un lancer à la machine qui apprend', [[60, 60], [180, 72], [300, 84], [420, 96], [540, 108]], 'entonnoir', 'prevoir'],
       ['../jeu-chimie/', 'De quoi tout est-il fait ?', 'La matière', 'du verre de limonade au noyau', [[60, 60], [180, 100], [300, 60], [420, 100], [540, 60]], 'orbite', 'matiere'],
+      ['../jeu-terre/', 'La Terre bouge-t-elle ?', 'Le temps long', 'd’une seconde à un milliard d’années', [[60, 132], [180, 122], [300, 100], [420, 66], [540, 30]], 'marches', 'terre'],
       ['../jeu-riviere/', 'Comment raconter la pluie ?', 'Raconter', 'du conteur au Nouveau Roman', [[60, 80], [180, 60], [300, 80], [420, 100], [540, 80]], 'onde', 'riviere']],
     temps: ['La question', 'Essaie', 'Le mot', 'Et pourtant…', 'Tout au bout'],
     schemas: [
