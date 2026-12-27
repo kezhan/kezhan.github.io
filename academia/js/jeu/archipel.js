@@ -12,8 +12,7 @@ const ileDe = id => ILES.find(i => i.id === id) || null;
 const ileDuJeu = d => ILES.find(i => i.jeux.includes(d)) || null;
 const ficheJeu = d => ILE_DES_JEUX.jeux.find(j => j.dossier === d);
 const titreJeu = d => (ficheJeu(d) || {titre: d}).titre;
-const MODELES_PRETES = {"jeu-karate": "olympiades", "jeu-danse": "kiosque", "jeu-spectacle": "kiosque"};      // lent, until these games have a place of their own on the island (ile-des-jeux/outils/lieux.py)
-const modeleJeu = d => { const j = ficheJeu(d) || {}; return MONDE.lieux[d] || (j.lieu && j.lieu !== "?" ? j.lieu : MODELES_PRETES[d] || "ecole"); };
+const modeleJeu = d => { const j = ficheJeu(d) || {}; return MONDE.lieux[d] || (j.lieu && j.lieu !== "?" ? j.lieu : "ecole"); };
 const motJeu = d => typeof UNIVERS === "object" && UNIVERS.lieux[d] ? UNIVERS.lieux[d][1] : "";
 const voisine = (id, sens) => { const k = ILES.findIndex(i => i.id === id); return ILES[(k + sens + ILES.length) % ILES.length]; };
 // an island is walked only where it is seen in volume
