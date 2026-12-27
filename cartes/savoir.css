@@ -181,3 +181,7 @@
 .heros .q-boite.oreille { height: auto; min-height: min-content; flex: none; width: 100%; margin: auto; }
 @media (max-width: 700px) and (max-height: 699px) and (orientation: portrait) { .oreille { gap: 6px; } .oreille .q-reponses { gap: 6px; } .oreille .reecoute { width: 50px; height: 50px; } .oreille .q-reponses.n4 .q-rep img { max-height: 12vh; } .oreille .q-reponses.n4 .q-rep { min-height: 0; } .oreille .q-rep b { font-size: 26px; } .oreille .q-reponses.n4 .q-rep:has(b) { min-height: 52px; } .a-compter { gap: 10px; } .a-compter img { width: 38px; } .a-compter span + span { padding-left: 10px; } .oreille .suite { min-height: 48px; } }
 @media (max-width: 700px) and (max-height: 699px) and (orientation: portrait) { .oreille .q-reponses.n4:has(b) { grid-template-columns: repeat(4, minmax(0, 1fr)); } .oreille .q-reponses.n4 .q-rep:has(b) { min-height: 76px; padding: 4px 1px; } .oreille .pions { gap: 2px; max-width: 54px; } .oreille .pions i { width: 9px; height: 9px; } }
+/* une question longue déborde vers le bas, jamais au-dessus de sa première ligne */
+.heros .q-boite { justify-content: safe center; }
+/* petit téléphone : le nom d'une carte tient sur deux ou trois lignes au lieu d'être coupé */
+@media (max-width: 700px), (max-height: 460px) { .place b, .choix-carte b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; white-space: normal; text-overflow: clip; line-height: 1; hyphens: auto; } .place b { font-size: 12px; letter-spacing: -.01em; } .place small { margin-top: auto; } .choix-carte b { font-size: 14px; } }
