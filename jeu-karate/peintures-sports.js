@@ -1,9 +1,9 @@
 /* Les peintures d'« Ailleurs dans le monde » (sports.js) : même papier et mêmes pinceaux que peintures.js, chargées seulement si on ouvre ce voyage. */
 import { L, H, ENCRE, ROUGE, ciel, rond, forme, ecrire, vagues, nuage, colline, carte, hasard } from './peintures.js';
-const trait = (x, P, w, c) => { x.lineCap = x.lineJoin = 'round'; [[w + 9, ENCRE], [w, c]].forEach(([l, k]) => { x.lineWidth = l; x.strokeStyle = k; x.beginPath(); P.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](...p)); x.stroke(); }); };
-const PEAUX = ['#8a5636', '#c98a5b', '#e8b98f', '#6d4229', '#dba878'];
+export const trait = (x, P, w, c) => { x.lineCap = x.lineJoin = 'round'; [[w + 9, ENCRE], [w, c]].forEach(([l, k]) => { x.lineWidth = l; x.strokeStyle = k; x.beginPath(); P.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](...p)); x.stroke(); }); };
+export const PEAUX = ['#8a5636', '#c98a5b', '#e8b98f', '#6d4229', '#dba878'];
 /* un bonhomme de papier. Repères : pieds vers y = 0, tête vers -330. b bassin, c cou, G et D : [coude, main], g et d : [genou, pied] ; haut, bas, peau, cheveux ; masque, chapeau, bandeau ; r regard -1 à 1 */
-function gens(x, a, b, k, o) {
+export function gens(x, a, b, k, o) {
   x.save(); x.translate(a, b); x.scale(k * (o.s || 1), k); const B = o.b || [0, -140], C = o.c || [0, -258], P = o.peau || PEAUX[1], haut = o.haut || P, bas = o.bas || '#fdfcf7', T = [C[0] + (C[0] - B[0]) * .36, C[1] + (C[1] - B[1]) * .36], e = 26, dx = C[0] - B[0], dy = C[1] - B[1], n = Math.hypot(dx, dy) || 1, ux = -dy / n, uy = dx / n;
   const ep = s => [C[0] + ux * e * s - dx * .08, C[1] + uy * e * s - dy * .08], bras = (m, s) => { trait(x, [ep(s), m[0], m[1]], 24, o.manches ? haut : P); if (o.manches) rond(x, ...m[1], 17, ENCRE), rond(x, ...m[1], 13, P); }, jambe = (m, s) => { const h = [B[0] + ux * 13 * s, B[1] + uy * 13 * s]; trait(x, [h, m[0], m[1]], 32, o.short ? P : bas); if (o.short) trait(x, [h, [(h[0] * .35 + m[0][0] * .65), (h[1] * .35 + m[0][1] * .65)]], 40, bas); const p = m[1], v = m[2] === undefined ? 14 : m[2]; trait(x, [p, [p[0] + v, p[1] + 3]], 20, o.bottes || P); };
   if (o.D) bras(o.D, -1); if (o.d) jambe(o.d, -1); if (o.g) jambe(o.g, 1);

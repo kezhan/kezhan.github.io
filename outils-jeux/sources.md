@@ -949,3 +949,15 @@ Les liens de l’un à l’autre ont leur source dans le fichier. Ici, les vies.
 | Kabaddi : un seul souffle, la chaîne des mains, règles des années 1920 en Inde | confirmé ; « 4 000 ans » non prouvé, non dit | [Wikipedia](https://en.wikipedia.org/wiki/Kabaddi) |
 | Surf : hommes, femmes, enfants, chefs ; Duke Kahanamoku 1912 ; Jeux en 2021 | confirmé | [Images of Old Hawaiʻi](https://imagesofoldhawaii.com/surfing-hawai%ca%bbis-gift-to-the-world-of-sports/), [PBS](https://www.pbs.org/wnet/americanmasters/duke-kahanamoku-biography-and-life-timeline/21754) |
 | Marathon : légende ; Spyridon Louis 1896, environ 40 km ; 42,195 km en 1908, règle en 1921 | confirmé | [National Geographic](https://www.nationalgeographic.com/history/article/marathon-ancient-history-modern-origins), [Wikipedia](https://en.wikipedia.org/wiki/Athletics_at_the_1908_Summer_Olympics_%E2%80%93_Men%27s_marathon) |
+
+## « Le secret des champions » (A6, la physique du sport)
+
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Patineuse : le moment cinétique se conserve, bras serrés on tourne plus vite | confirmé ; « 1 à 3 tours par seconde » est le réglage du dessin, dit dans la page | [Université du Nebraska](https://news.unl.edu/article/physics-of-olympian-feats-spinning-figure-skater) |
+| Fosbury, or en 1968, sur le dos ; le centre de gravité **peut** passer sous la barre | confirmé (dit « peut ») | [Wikipedia](https://en.wikipedia.org/wiki/Fosbury_flop), [Scientific American](https://www.scientificamerican.com/article/olympic-high-jump-physics/) |
+| Lancer du poids autour de 34 degrés ; envol en longueur entre 15 et 27 degrés | confirmé (optimum du poids donné entre 28 et 36 degrés) | [Linthorne, Brunel](https://bura.brunel.ac.uk/handle/2438/544), [arXiv](https://arxiv.org/pdf/physics/0601149) |
+| Effet Magnus, Gustav Magnus, 1852 | confirmé | [Physics World](https://physicsworld.com/a/the-physics-of-football/) |
+| Usain Bolt : plus de 12 m par seconde entre 60 et 80 m, record de 2009 | confirmé | [The Conversation](https://theconversation.com/so-how-fast-can-bolt-run-8402) |
+| Action et réaction : Newton, 1687 | connu, non relu | |
+| Centre de gravité à 0,90 m, frottement 0,6, choc moyen 1 + h ÷ d, corps en arc de 1,80 m | choix du modèle ; les résultats sont calculés avec g = 9,8 | calcul |

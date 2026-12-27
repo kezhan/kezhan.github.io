@@ -1,0 +1,8 @@
+/* « Le secret des champions » : les couleurs du stade, par-dessus ../jeu-aeroport/pourquoi.css */
+:root { --rouge: #b8440f; } body, #sommaire { background: #fbe3c4; } #cadre { background: #8fd3f2; } .gros { box-shadow: 0 4px 0 #7a2a05; }
+.reglage input::-webkit-slider-runnable-track { background: #f5d3ae; } .reglage input::-moz-range-track { background: #f5d3ae; } #calcul { background: #fdeedb; } #tuiles i { background: #f5d3ae; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; } .actions .action { flex: 1 1 auto; min-width: 84px; padding: 4px 10px; }
+#carte path { stroke: #fff; stroke-width: 5; fill: none; } #info { min-height: 4.1em; }
+@media (max-height: 480px) { .actions .action { min-height: 44px; padding: 4px 8px; } }
+@media (orientation: portrait) and (max-height: 700px) { .actions .action { min-height: 44px; padding: 4px 8px; } #info { min-height: 2.6em; } }
+@media (orientation: portrait) and (min-width: 641px) { #panneau { gap: 13px; padding: 18px 28px; } }
