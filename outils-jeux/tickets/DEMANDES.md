@@ -33,4 +33,4 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Points : tâches de la vraie vie, retraits par le parent, vœux, boutique, comptes, historique, sauvegarde | Fait : [FAIT](FAIT.md) |
 | Changer de joueur ; accueil refait ; univers centré sur « Moi » ; combats où l'on apprend ; trésors des personnages ; spectacles ; dragon chinois | Fait : [FAIT](FAIT.md) |
 | Apprendre vraiment à dessiner : des dessins simples et d’autres plus compliqués (27 décembre) | Fait : [FAIT](FAIT.md) |
-| Connaître les panneaux de la route (27 décembre) | À faire : [A7](A7.md) |
+| Connaître les panneaux de la route (27 décembre) | Fait : [FAIT](FAIT.md) |

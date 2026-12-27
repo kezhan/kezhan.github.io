@@ -109,6 +109,17 @@ function tour(t, ou) {
 var vus = {}; verif(Gr.MISSIONS.length === 9 && uniques(Gr.MISSIONS.map(function (m) { return m.id; })), 'série difficile : neuf missions différentes');
 Gr.MISSIONS.forEach(function (m) { var ou = 'série difficile, « ' + m.titre + ' »'; texte(m.titre, ou); insec(m.bravo.replace(' !', '\u00a0!'), ou); insec(m.regle, ou); verif(!!D.IMG[m.img], ou + ' : image'); fois(1500, function () { var T = m.tours(); verif(T.length >= 4 && T.length <= 10, ou + ' : ' + T.length + ' tours'); T.forEach(function (t) { tour(t, ou); }); }); });
 
+/* le carnet des panneaux : chaque panneau a son dessin, sa famille, ses textes ; aucun fichier en trop ; rien d'actif ni de distant dans les dessins */
+(function () {
+  var b = { window: {} }; vm.createContext(b); vm.runInContext(lire('panneaux.js'), b); var C = b.window.Panneaux, vus = {};
+  Object.keys(C.P).forEach(function (i) { var p = C.P[i], ou = 'carnet, ' + i; vus[i] = 1; verif(!!C.FAMILLES[p[0]], ou + ' : famille'); var net = function (t) { return t.replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }; /* comme typo() à l'écran */
+    texte(net(p[1]), ou); [p[2], p[3]].concat(p[4] || []).forEach(function (t) { insec(net(t), ou); }); });
+  C.AILLEURS.forEach(function (a) { verif(!a[1] || !!C.P[a[1]], 'ailleurs, ' + a[0]); a[2].forEach(function (x) { vus[x[0]] = 1; }); }); C.FACILES.forEach(function (i) { verif(!!C.P[i], 'panneau courant inconnu : ' + i); }); verif(uniques(C.FACILES) && C.FACILES.length >= 18, 'la chasse a de quoi changer');
+  var noms = Object.keys(C.P).map(function (i) { return C.P[i][1]; }), sens = Object.keys(C.P).map(function (i) { return C.P[i][2]; }); verif(uniques(noms) && uniques(sens), 'deux panneaux du carnet disent la même chose');
+  var f = fs.readdirSync(path.join(__dirname, 'signes')); verif(f.length === Object.keys(vus).length, 'dessins en trop ou manquants dans signes/');
+  Object.keys(vus).forEach(function (i) { verif(f.indexOf(i + '.svg') >= 0, 'dessin manquant : ' + i); if (f.indexOf(i + '.svg') < 0) return; var s = lire('signes/' + i + '.svg'); verif(/^<svg/.test(s) && !/<script|<foreignObject|\son\w+=|href="(?!#|data:image\/png;base64,)/.test(s), 'dessin douteux : ' + i); });
+})();
+
 soucis.forEach(function (s) { console.log('  ECHEC ' + s); });
 console.log(soucis.length ? soucis.length + ' erreur(s) sur ' + n + ' contrôles.' : 'Tout est bon : ' + n + ' contrôles, ' + questions + ' questions.');
 process.exit(soucis.length ? 1 : 0);

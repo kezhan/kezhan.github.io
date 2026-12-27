@@ -97,3 +97,4 @@ Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
 - 27/12/2026 — Le corps humain et les planètes sur téléphone debout : 60 missions réarrangées. Voir D7.
 - 27/12/2026 — Téléphone debout, suite : écrans suivants regardés dans chaque jeu, sept jeux agrandis. Voir D7.
 - 27/12/2026 — H10. Apprendre à dessiner, du plus simple au plus compliqué. Une fleur, un oiseau, un chien, un dragon, chacun de trois façons (`jeu-dessin/trois.js`), tous ouverts, trait après trait ; de l’une on passe à la suivante. Robot : `node jeu-dessin/outils/jouer.js --trois`.
+- 27/12/2026 — A7. Les panneaux de la route : `jeu-route/panneaux.html`, « Le carnet des panneaux ». 67 panneaux français à regarder, quatre jeux (forme, nom, sens, situation), une chasse de neuf panneaux à chercher dehors, et la comparaison avec d’autres pays. Dessins officiels de Wikimedia Commons, réunis par @road-signs (MIT). Robot : `node jeu-route/outils/panneaux.js LxH`.

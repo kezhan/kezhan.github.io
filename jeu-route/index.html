@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body data-ecran="accueil">
 
@@ -50,12 +50,13 @@
       <button type="button" class="age" data-age="4"><span class="dessin" id="dessin4"></span><b>4 ans</b><span class="quoi">Trottoir, bonhomme vert, passage piéton</span></button>
       <button type="button" class="age" data-age="7"><span class="dessin" id="dessin7"></span><b>7 ans</b><span class="quoi">Trajets sûrs, panneaux, vélo, urgences</span></button>
     </div>
+    <a class="versCarnet" href="panneaux.html"><img src="signes/stop.svg" alt=""><img src="signes/enfants.svg" alt=""><img src="signes/passage.svg" alt=""><span>Le carnet des panneaux</span></a>
   </section>
 
   <section id="carte" class="panneau" hidden>
     <h2 id="carteTitre">Les missions</h2>
     <ol id="missions"></ol>
-    <div class="choix"><button type="button" id="plusFacile" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Plus facile</button><button type="button" id="plusDifficile" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Plus difficile</button><button type="button" id="changer">Changer d’âge</button></div>
+    <div class="choix"><a class="versLes" href="panneaux.html"><img src="signes/stop.svg" alt="">Les panneaux</a><button type="button" id="plusFacile" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Plus facile</button><button type="button" id="plusDifficile" hidden><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Plus difficile</button><button type="button" id="changer">Changer d’âge</button></div>
   </section>
 
   <section id="bravo" class="panneau carton" hidden>

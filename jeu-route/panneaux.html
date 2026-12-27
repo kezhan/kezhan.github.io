@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le carnet des panneaux</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Reconnaître les panneaux de la route : les regarder, jouer à les retrouver, les chercher dehors, et comparer avec d’autres pays.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="panneaux.css">
+</head>
+<body>
+<header id="barre">
+  <a id="retour" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none"/></svg>Le chemin</a>
+  <button type="button" id="son" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h4l5-4v13l-5-4H4z"/><path class="ondes" d="M16 9q2 3 0 6M18.5 6.5q4 5.5 0 11" fill="none"/><path class="croix" d="M16 9l5 6M21 9l-5 6" fill="none"/></svg></button>
+</header>
+<main>
+  <h1>Le carnet des panneaux</h1>
+  <p id="compte" aria-live="polite"></p>
+  <nav role="tablist" aria-label="Que veux-tu faire ?">
+    <button type="button" role="tab" id="o-carnet">Regarder</button>
+    <button type="button" role="tab" id="o-jeu">Jouer</button>
+    <button type="button" role="tab" id="o-chasse">Chercher dehors</button>
+    <button type="button" role="tab" id="o-ailleurs">Ailleurs</button>
+  </nav>
+  <div id="carnet"></div>
+  <div id="jeu" hidden></div>
+  <div id="chasse" hidden></div>
+  <div id="ailleurs" hidden></div>
+  <footer>Panneaux français officiels. Dessins des contributeurs de <a href="https://commons.wikimedia.org/wiki/Category:SVG_road_signs_in_France">Wikimedia Commons</a>, réunis par <a href="https://github.com/karlnorling/road-signs">Road Signs</a> (Karl Norling, licence MIT).</footer>
+</main>
+<div id="fiche" role="dialog" aria-modal="true" aria-labelledby="f-nom" hidden>
+  <div class="feuille">
+    <button type="button" id="f-ferme" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div id="f-image"></div>
+    <div class="mots">
+      <h2 id="f-nom"></h2>
+      <p id="f-sens"></p>
+      <p id="f-moi"></p>
+      <div class="choix">
+        <button type="button" id="f-avant" class="fleche" aria-label="Panneau d’avant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" id="f-vu" class="gros" aria-pressed="false">Je l’ai vu dehors !</button>
+        <button type="button" id="f-dire" class="fleche" aria-label="Écouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h4l5-4v13l-5-4H4zM16 9q2 3 0 6"/></svg></button>
+        <button type="button" id="f-apres" class="fleche" aria-label="Panneau d’après"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="panneaux.js"></script>
+</body>
+</html>

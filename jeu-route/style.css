@@ -274,3 +274,12 @@ body.petit:not(.haut) .croisement { width: min(420px, calc(100vh - 150px)); } bo
   .panneau, #agent, .cible i, .regard.appel, .mission.ici, .etoiles i.on, #consigne.neuf, #consigne.secoue, .act.non, .carte.non, .ecoute.joue, .schema .puce { animation: none; }
   .age, .act, .carte, .mission { transition: none; }
 }
+
+/* la porte vers le carnet des panneaux */
+.versCarnet { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 16px; padding: 8px 20px 8px 14px; min-height: 60px; border-radius: 30px; background: #fff; border: 3px solid var(--encre); box-shadow: 0 4px 0 rgba(35, 48, 74, .25); color: var(--encre); font-weight: 800; font-size: 1.08rem; line-height: 1.1; text-decoration: none; }
+.versCarnet img { width: 38px; height: 38px; object-fit: contain; } .versCarnet:active { transform: translateY(3px); }
+body.petit .versCarnet { margin-top: 8px; min-height: 48px; padding: 4px 14px; font-size: .95rem; } body.petit .versCarnet img { width: 30px; height: 30px; }
+.choix .versLes img { width: 28px; height: 28px; object-fit: contain; }
+/* le dessin d'un panneau s'appelle aussi « panneau » : il ne prend ni le papier, ni la bordure, ni les marges des cartes de l'écran */
+svg.panneau.panneau.panneau { padding: 0; border: 0; outline: 0; border-radius: 0; background: none; box-shadow: none; animation: none; }
+body.petit:not(.haut) .grosPanneau .panneau { width: 78px; height: 78px; } body.petit:not(.haut) .grosPanneau .poteau { display: none; }
