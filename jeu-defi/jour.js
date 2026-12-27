@@ -31,6 +31,8 @@
       if (!mieux) mieux = noms.filter(function (m) { return pris[m] < par[m].length; })[0];
       r.push(par[mieux][pris[mieux]++]); avant = mieux;
     }
+    // le raccord : le dernier du tour n'est jamais de la matière du premier (on le glisse dans le dernier creux où il n'a pas de voisin pareil)
+    if (N > 2 && r[N - 1].m === r[0].m) { var bout = r.pop(); for (var p = r.length - 1; p > 0; p--) if (r[p].m !== bout.m && r[p - 1].m !== bout.m) break; r.splice(p, 0, bout); }
     return r;
   }
 

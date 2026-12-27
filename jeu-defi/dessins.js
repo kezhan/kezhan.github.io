@@ -10,7 +10,7 @@
   function e(x, y, rx, ry, f, o) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + f + '"' + a(o) + '/>'; }
   function r(x, y, w, h, k, f, o) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + k + '" fill="' + f + '"' + a(o) + '/>'; }
   function g(x, y, s, t, h) { return '<g transform="translate(' + x + ' ' + y + ')' + (t ? ' rotate(' + t + ')' : '') + (s && s !== 1 ? ' scale(' + s + ')' : '') + '">' + h + '</g>'; }
-  function txt(x, y, t, s, f, o) { return '<text x="' + x + '" y="' + y + '" font-size="' + s + '" fill="' + f + '" text-anchor="middle" font-weight="800" font-family="Baloo 2, system-ui, sans-serif"' + a(o) + '>' + t + '</text>'; }
+  function txt(x, y, t, s, f, o) { return '<text x="' + x + '" y="' + y + '" font-size="' + s + '" fill="' + f + '" text-anchor="middle" font-weight="800"' + a(o) + '>' + t + '</text>'; }
   function om(x, y, rx, ry) { return e(x, y, rx, ry || rx * 0.2, 'rgba(40,25,60,.2)'); }
 
   /* ---------- les lieux ---------- */

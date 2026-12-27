@@ -1,0 +1,4 @@
+/* La petite carte du défi du jour, sur les autres pages (voir jour.js). Sa place est réservée : rien ne bouge quand le titre et l'image arrivent. */
+a[data-defi] { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 5px 16px 5px 6px; border-radius: 18px; background: #f3e6f7; color: #1d2440; text-decoration: none; text-align: left; line-height: 1.12; box-shadow: 0 4px 0 #cdb3d6; } a[data-defi]:active { transform: translateY(3px); box-shadow: 0 1px 0 #cdb3d6; }
+a[data-defi] .vue { flex: none; width: 84px; height: 56px; border-radius: 13px; overflow: hidden; background: #d9bfe3; } a[data-defi] .vue svg { display: block; width: 84px; height: 56px; stroke: none; fill: revert-layer; }
+a[data-defi] .mots { min-width: 0; } a[data-defi] small { display: block; font-size: 15px; font-weight: 600; } a[data-defi] b { display: block; font-size: 18px; font-weight: 800; }
