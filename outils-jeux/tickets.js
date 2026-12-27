@@ -116,6 +116,7 @@ function lache(id) {
 }
 function finir(id, texte) {
   if (!texte) stop('Dis en une phrase ce qui est fait, et le contrôle qui le prouve.');
+  const reste = lignes(git('status', '--porcelain')); if (reste.length) stop(`Pas encore fini : ${reste.length} fichier(s) ne sont pas enregistrés. Commite d’abord ton travail.\n` + reste.slice(0, 8).join('\n'));
   const f = fiche(id), c = lache(id), titre = (titres()[id] || '').replace(/[ .]+$/, ''), F = REL + '/FAIT.md'; if (fs.existsSync(f)) fs.unlinkSync(f);
   fs.writeFileSync(F, fs.readFileSync(F, 'utf8').replace(/\n*$/, '\n') + `- ${new Date().toLocaleDateString('fr-FR', { timeZone: 'Europe/Luxembourg' })} — ${id}. ${titre}. ${texte}\n`);
   pousse(`Ticket ${id} fini : ${titre}`, [f, c, F]); console.log(`${id} est fini sur ${maBranche()}. Il reste à le réunir dans master.`);

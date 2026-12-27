@@ -30,7 +30,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Vidéos éducatives ; petits films à la manière de 3Blue1Brown | À faire : [X3](X3.md), [D1](D1.md) |
 | Le graphisme change avec le niveau | À faire : [K3](K3.md) |
 | Quel jeu acheter, les jouets que l'on a | À faire : [V2](V2.md), [V3](V3.md) |
-| Plus de « 4 ans », « 7 ans » : des niveaux | À finir : [D3](D3.md) |
+| Plus de « 4 ans », « 7 ans » : des niveaux | À finir : [D3](FAIT.md) |
 | Points : tâches de la vraie vie, retraits par le parent, vœux, boutique, comptes, historique, sauvegarde | Fait : [FAIT](FAIT.md) |
 | Changer de joueur ; accueil refait ; univers centré sur « Moi » ; combats où l'on apprend ; trésors des personnages ; spectacles ; dragon chinois | Fait : [FAIT](FAIT.md) |
 | Apprendre vraiment à dessiner : des dessins simples et d’autres plus compliqués (27 décembre) | Fait : [FAIT](FAIT.md) |

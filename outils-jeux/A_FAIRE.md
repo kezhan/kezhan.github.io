@@ -93,7 +93,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [C3](tickets/C3.md) Sentier : série difficile
 - [D1](tickets/D1.md) Petits films d’explication
 - [D2](tickets/D2.md) L’école des langues sur l’île
-- [D3](tickets/D3.md) Retirer « 4 ans » et « 7 ans » des descriptions
 - [D4](tickets/D4.md) L'essai du premier contact, partie cartes
 - [E1](tickets/E1.md) La police dans le site
 - [E2](tickets/E2.md) Jouer sans connexion

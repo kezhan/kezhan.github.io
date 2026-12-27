@@ -20,6 +20,7 @@ const ecrit = (d, f, t) => { f = path.join(D, d, f); fs.mkdirSync(path.dirname(f
   r = await outil('deux', 'prendre', 'A1'); ok(r.code === 1 && /déjà pris par compte un/.test(r.t), 'le second compte est refusé, et sait par qui', r);
   r = await outil('deux', 'prendre', 'A2', '--touche=jeu-route/jeu.js'); ok(r.code === 0 && /Attention : A1/.test(r.t), 'il prend A2 ; il est prévenu que le même jeu est touché', r);
   r = await outil('un'); ok(/PRIS \(2\)/.test(r.t) && /LIBRES \(2\)/.test(r.t), 'la liste montre les deux prises et ce qui reste', r);
+  ecrit('un', 'jeu.txt', 'x'); r = await outil('un', 'finir', 'A1', 'fait'); ok(r.code === 1 && /pas enregistrés/.test(r.t), 'pas fini tant que le travail n’est pas enregistré', r); fs.unlinkSync(path.join(D, 'un', 'jeu.txt'));
   r = await outil('un', 'finir', 'A1', 'fait, vérifié'); ok(r.code === 0, 'A1 fini', r);
   r = await outil('deux'); ok(/PRIS \(1\)/.test(r.t) && /FINIS, à réunir dans master \(1\)/.test(r.t), 'l’autre compte voit : fini, à réunir', r);
   r = await outil('deux', 'prendre', 'A1'); ok(r.code === 1 && /déjà fini/.test(r.t), 'un ticket fini ne se refait pas', r);
