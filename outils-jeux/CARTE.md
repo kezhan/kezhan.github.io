@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 111 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 112 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -44,6 +44,7 @@
 
 ## Les labos
 
+- `jeu-experiences` (Sciences) Deviner, essayer en vrai, observer et noter, comme un savant.
 - `jeu-vivant` (Sciences) De la Terre à l’ADN : le vivant, la cellule, la sélection naturelle, la parenté.
 - `jeu-chimie` (Sciences) Du verre au noyau : états, mélanges, molécules, atomes. En partie au-delà du programme.
 - `jeu-pomme` (Nombres et calcul) Chute, orbite, marées, énergie, ondes, atome : parier, puis voir. Au-delà du programme.

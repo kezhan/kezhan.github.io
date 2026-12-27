@@ -1978,3 +1978,12 @@ Ticket S1, 27 décembre 2026. Lu par **extraits de recherche** seulement, aucune
 | Δx·Δp ≥ ħ/2, égalité pour la cloche de Gauss ; Eₙ = n²h² ÷ (8mL²) ; raie orangée du sodium | connu, non relu | |
 
 Simplifié : une boîte à une seule dimension, aux murs infranchissables ; la vague des portes et l'écran sont dessinés sans échelle ; dans « on regarde », les deux fentes sont si proches que leurs taches se confondent.
+
+## Le labo à la maison (jeu-experiences), vérifié le 27 décembre 2026
+Recherches faites ce jour-là ; textes et dessins à nous. Rien ne se goûte, pas de flamme, « avec un grand » pour les ballons, l'eau chaude, l'œuf cru, les ficelles tendues et les réactions.
+- Ballons, risque d'étouffement avant huit ans sans surveillance : https://www.cpsc.gov/s3fs-public/pdfs/blk_pdf_5087.pdf
+- L'œuf, l'eau salée, l'eau douce au-dessus : https://fondation-lamap.org/sites/default/files/pdf/un-drole-d-oeuf.pdf ; https://bloc-note.ac-reunion.fr/9740891a/files/2020/03/Que-fera-loeuf.pdf
+- Chou rouge, acides et bases : https://www.rigb.org/learning/activities-and-resources/colour-changing-cabbage-juice ; https://edu.rsc.org/primary-science/red-cabbage-rainbows/4011608.article ; https://acs.org/education/activities/red-cabbage-indicator.html
+- Vinaigre, bicarbonate et ballon : https://www.acs.org/content/dam/acsorg/education/outreach/kidschemistry/activities/more-than-hot-air.pdf
+- Poivre et savon : https://www.scientificamerican.com/article/use-surface-tension-to-make-pepper-dance/ ; pendule : https://aps.org/learning-resources/swinging-science
+- Le verre retourné, le pont, le bateau, l'arc-en-ciel, le téléphone, l'électricité statique, la capillarité, les cristaux : physique d'école, écrite de mémoire, pas recoupée par une page précise. À vérifier si l'une d'elles surprend.

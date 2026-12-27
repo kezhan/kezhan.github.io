@@ -8,7 +8,7 @@
  * Au livre (joueurs.js) : une mission faite est une ligne « plus » avec v: mission ; un achat est une ligne « moins » avec u: 'achat' et v: article. */
 (function () {
   'use strict';
-  var J = window.Joueurs, CLE = 'joueurs-missions-', ETOILES = [3, 10, 25, 50], ATTENTE_MAX = 30, HAUT = 10, ESSAI = /^ecole\/[\w\/-]+$/;
+  var J = window.Joueurs, CLE = 'joueurs-missions-', ETOILES = [3, 10, 25, 50], ATTENTE_MAX = 30, HAUT = 10, ESSAI = /^(ecole|labo)\/[\w\/-]+$/;
   // identifiant, nom, dessin
   var FAMILLES = [['chambre', 'Ma chambre', 'lit'], ['cuisine', 'La cuisine', 'marmite'], ['linge', 'Le linge', 'machine'], ['maison', 'La maison', 'aspirateur'],
     ['escalade', 'L’escalade', 'grimpeur'], ['sport', 'Bouger', 'velo'], ['moi', 'Moi', 'brosseDents'], ['autres', 'Aider', 'coeur']];
@@ -94,7 +94,7 @@
   // toutes les missions de l'enfant, avec les réglages des parents
   function toutes(id) {
     var e = etat(id), j = J.un(id), age = j ? +j.age : 0;
-    return L.concat(e.perso.map(function (x) { var v = x.g === 'avoir' || x.g === 'faire'; return { i: x.i, f: x.f, n: x.n, p: borne(x.p, v ? 0 : 10), d: v && SYMBOLES.indexOf(x.d) >= 0 ? x.d : x.f === 'boutique' ? 'cadeau' : 'etoile', c: '', a: 0, perso: true, g: v ? x.g : '', exauce: v && +x.fait || 0, jour: v && dodos(x.jour) !== null ? x.jour : '', o: v && (x.o === 'noel' || x.o === 'anniversaire') ? x.o : '' }; })).concat(Object.keys(e.essais).filter(function (i) { return ESSAI.test(i) && e.essais[i] && typeof e.essais[i].n === 'string'; }).map(function (i) { var x = e.essais[i]; return { i: i, f: 'ecole', n: x.n, p: +e.fois[i] > 0 ? 5 : 10, d: 'crayons', c: String(x.c || ''), a: 0, r: +x.r || 0 }; })).map(function (m) {
+    return L.concat(e.perso.map(function (x) { var v = x.g === 'avoir' || x.g === 'faire'; return { i: x.i, f: x.f, n: x.n, p: borne(x.p, v ? 0 : 10), d: v && SYMBOLES.indexOf(x.d) >= 0 ? x.d : x.f === 'boutique' ? 'cadeau' : 'etoile', c: '', a: 0, perso: true, g: v ? x.g : '', exauce: v && +x.fait || 0, jour: v && dodos(x.jour) !== null ? x.jour : '', o: v && (x.o === 'noel' || x.o === 'anniversaire') ? x.o : '' }; })).concat(Object.keys(e.essais).filter(function (i) { return ESSAI.test(i) && e.essais[i] && typeof e.essais[i].n === 'string'; }).map(function (i) { var x = e.essais[i]; return { i: i, f: 'ecole', n: x.n, p: /^labo/.test(i) ? +e.fois[i] > 0 ? 5 : 15 : +e.fois[i] > 0 ? 5 : 10, d: 'crayons', c: String(x.c || ''), a: 0, r: +x.r || 0 }; })).map(function (m) {
       var r = e.reglages[m.i] || {}, o = {}; Object.keys(m).forEach(function (k) { o[k] = m[k]; });
       o.p = borne(r.p, m.p); o.montree = r.c === 0 ? false : r.c === 1 ? true : age >= m.a; o.cachee = r.c === 0; o.fois = Math.max(0, +e.fois[m.i] || 0); o.tous = m.f === 'boutique' || m.f === 'ecole' ? 0 : rythme(r.r, m.i); o.dernier = Array.isArray(e.dernier[m.i]) ? +e.dernier[m.i][0] || 0 : 0; o.attend = e.attente.some(function (x) { return x.i === m.i; }); o.voeu = e.voeux.indexOf(m.i) >= 0 && !m.exauce; return o;
     });
@@ -114,6 +114,7 @@
     var e = etat(id), m = une(id, i); if (!m || m.attend || m.exauce || !m.p || m.jour && dodos(m.jour) > 0 || e.attente.length >= ATTENTE_MAX || m.f === 'boutique' && libre(id) < m.p) return false;
     e.attente.push({ i: i, t: Date.now() }); return garder(id, e);
   }
+  // « labo/… » : une expérience faite en vrai (jeu-experiences), quinze points puis cinq
   // un essai en vrai proposé par le cahier de l'école : dix points la première fois, cinq ensuite, quand un parent dit oui
   function essayer(id, i, nom, consigne, constat) {
     var e = etat(id); if (!J.un(id) || !ESSAI.test(i) || !nom) return false; if (e.attente.some(function (x) { return x.i === i; }) || e.attente.length >= ATTENTE_MAX) return false;
