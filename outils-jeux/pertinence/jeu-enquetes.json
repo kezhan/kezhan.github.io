@@ -1,0 +1,30 @@
+{
+ "jeu": "jeu-enquetes",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "cote"
+ },
+ "pourquoi": "Parier, essayer, puis chercher pourquoi : de la vraie logique. Beaucoup de phrases, et de quoi discuter à deux : un adulte à côté.",
+ "ensemble": [
+  "Le conseil des animaux",
+  "L’affiche trop belle"
+ ],
+ "defauts": [
+  {
+   "ou": "Quelles cartes retourner ?, L’île des sincères, Une seule question",
+   "quoi": "« Quatre mondes possibles », « Si je te demandais… dirais-tu oui ? » : beaucoup d’adultes s’y trompent",
+   "fait": "rien changé, la carte qui brille n’y mène pas un petit ; à garder pour 10 ans et plus"
+  },
+  {
+   "ou": "Toutes les affaires",
+   "quoi": "la bulle fait jusqu’à cinq lignes, et change à chaque étape",
+   "fait": "rien changé, elle est dite à voix haute"
+  }
+ ]
+}

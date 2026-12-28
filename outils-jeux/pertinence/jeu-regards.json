@@ -1,0 +1,34 @@
+{
+ "jeu": "jeu-regards",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Souffler de la couleur, frotter, tourner autour : la même pomme vue de dix-huit façons. Pas de mauvaise réponse dans « Mon tableau ».",
+ "ensemble": [
+  "Mon tableau"
+ ],
+ "defauts": [
+  {
+   "ou": "L’accord",
+   "quoi": "« Choisis la branche où elle peut se poser » : une branche n’est pas un accord, et on ne voyait pas quoi choisir",
+   "fait": "corrigé : « Choisis les trois notes qui la portent », et les aides de même"
+  },
+  {
+   "ou": "Quel regard ?",
+   "quoi": "« la force, les touches ou chaque côté ? » : des noms qui ne parlent qu’à celui qui a fait les cadres",
+   "fait": "rien changé, les images aident ; à garder pour après le mur"
+  },
+  {
+   "ou": "Les cadres, téléphone debout",
+   "quoi": "le tableau est au milieu de deux grands vides",
+   "fait": "ticket GR30"
+  }
+ ]
+}

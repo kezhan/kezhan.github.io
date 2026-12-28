@@ -1,0 +1,37 @@
+{
+ "jeu": "jeu-atelier-robot",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Poser des flèches pour mener le robot au garage, puis chercher l’erreur : on prévoit avant de lancer. À 5 ans, un adulte lit les consignes.",
+ "ensemble": [],
+ "defauts": [
+  {
+   "ou": "Les premiers tours de roue (Va au garage, Le virage…)",
+   "quoi": "la moitié droite était un grand panneau noir avec du code Python, vide au début : illisible à 5 ans",
+   "fait": "corrigé : dans les défis en images, chaque flèche est dite en français (« Avance, 1 tour de roue ») ; le Python reste pour les plus grands"
+  },
+  {
+   "ou": "Combien de tours ? (la première carte proposée à 8 ans)",
+   "quoi": "« 12,6 centimètres par tour… 63 centimètres » : des nombres à virgule avant qu’ils soient appris",
+   "fait": "corrigé : « un peu plus de 12 », et l’aide fait compter 12, 24, 36…"
+  },
+  {
+   "ou": "Petites ou grandes ?",
+   "quoi": "rien ne disait comment changer les roues",
+   "fait": "corrigé : « Touche la clé pour les changer »"
+  },
+  {
+   "ou": "Les défis de la fin (Le bord de la ligne, La règle de la main gauche)",
+   "quoi": "programmer des moteurs à 60 et 30 est du niveau collège",
+   "fait": "rien changé, ils viennent en dernier"
+  }
+ ]
+}

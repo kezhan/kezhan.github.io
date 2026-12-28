@@ -1,0 +1,27 @@
+{
+ "jeu": "jeu-instruments",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "On touche la lame qui brille et la chanson se joue ; puis sans lumière, puis en rythme. Le son est fabriqué, le vrai est plus beau.",
+ "ensemble": [],
+ "defauts": [
+  {
+   "ou": "Le violon, l’erhu, la guitare",
+   "quoi": "toucher une corde sur un écran n’apprend pas à tenir l’archet",
+   "fait": "rien changé, le kiosque dit « en vrai, c’est encore plus beau »"
+  },
+  {
+   "ou": "Le début (niveau 1)",
+   "quoi": "on peut suivre la lumière sans écouter",
+   "fait": "rien changé, le niveau « Sans lumière » est fait pour cela"
+  }
+ ]
+}

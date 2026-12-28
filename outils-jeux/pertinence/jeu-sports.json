@@ -1,0 +1,32 @@
+{
+ "jeu": "jeu-sports",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Écarter les pieds pour ne pas tomber, serrer les bras pour tourner vite : on sent l’équilibre. Les histoires demandent un lecteur.",
+ "ensemble": [
+  "Le match dans la cour",
+  "On m’embête",
+  "Une note injuste ?",
+  "Le salut après la défaite"
+ ],
+ "defauts": [
+  {
+   "ou": "L’histoire de chaque sport",
+   "quoi": "« En 1863, des clubs se retrouvent dans une taverne de Londres. Pourquoi ? » : on devine, on ne peut pas savoir",
+   "fait": "rien changé, la réponse est racontée ensuite ; c’est une histoire, pas un contrôle"
+  },
+  {
+   "ou": "À l’abri du vent",
+   "quoi": "« 4 mètres par seconde. Combien de temps pour 1 000 mètres ? » : pas avant 10 ans",
+   "fait": "rien changé, deux réponses sur trois sont faciles à écarter"
+  }
+ ]
+}

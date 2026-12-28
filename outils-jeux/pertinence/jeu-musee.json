@@ -1,0 +1,34 @@
+{
+ "jeu": "jeu-musee",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Éclairer la grotte, remonter la statue, remettre la fable en ordre : chaque œuvre a son geste, puis on voit la vraie.",
+ "ensemble": [
+  "Qui a inspiré qui ?"
+ ],
+ "defauts": [
+  {
+   "ou": "Qui a inspiré qui ?",
+   "quoi": "« Cette œuvre a peut-être donné une idée à l’artiste de quelle autre… » : sans connaître les œuvres, on devine",
+   "fait": "rien changé, la réponse est expliquée ; mieux à deux"
+  },
+  {
+   "ou": "Les soixante œuvres, téléphone debout",
+   "quoi": "l’image n’occupe qu’un tiers de l’écran, entre deux grandes bandes de couleur",
+   "fait": "sur tablette elle est grande ; ticket GR30"
+  },
+  {
+   "ou": "L’épopée de Gilgamesh, Roméo et Juliette",
+   "quoi": "remettre en ordre une histoire que l’on ne connaît pas encore",
+   "fait": "rien changé, la consigne donne le début (« deux inconnus se rencontrent »)"
+  }
+ ]
+}
