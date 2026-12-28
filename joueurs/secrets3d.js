@@ -7,7 +7,7 @@ export function jouer(D) {
   const S = D.S, T = D.mots, J = window.Joueurs, CLE = D.cle;
   const lire = k => { try { const v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }, garder = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* on joue sans mémoire */ } };
   let partie = lire(CLE), M = null, secret = null, niv = 0, etape = 0, saisie = '', rates = 0, muet = lire(CLE + '-journal').muet === 1, dit = '', suivi = [], jeton = 0; if (!partie.faits || typeof partie.faits !== 'object') partie.faits = {};
-  const fait = (id, n) => !!partie.faits[id + (n + 1)], combien = id => [0, 1, 2].filter(n => fait(id, n)).length, trouves = () => S.LISTE.filter(s => combien(s.id)).length, nb = x => String(Math.round(x * 100) / 100).replace('.', ','), insecable = t => t.replace(/ ([:;!?÷×=−])/g, '\u00a0$1').replace(/− (\d)/g, '−\u00a0$1').replace(/(\d) (\d{3})/g, '$1\u202f$2').replace(/(\d) (mètres?|centimètres|millimètres|barres?|noms|côtés|tonnes|pas|m|cm|jours?|pierres?)(?![a-zà-ÿ])/g, '$1\u00a0$2');
+  const fait = (id, n) => !!partie.faits[id + (n + 1)], combien = id => [0, 1, 2].filter(n => fait(id, n)).length, trouves = () => S.LISTE.filter(s => combien(s.id)).length, nb = x => String(Math.round(x * 100) / 100).replace('.', ','), insecable = t => t.replace(/ ([:;!?÷×=−])/g, '\u00a0$1').replace(/− (\d)/g, '−\u00a0$1').replace(/(\d) (\d{3})/g, '$1\u202f$2').replace(/(\d) (mètres?|kilomètres|degrés|marches|rangées|centimètres|millimètres|barres?|noms|côtés|tonnes|pas|m|cm|mm|km|jours?|pierres?)(?![a-zà-ÿ])/g, '$1\u00a0$2');
 
   /* ---------- le son ---------- */
   let audio = null, voix = null; const choisir = () => { try { const l = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang)); voix = l.find(v => /fr[-_]FR/i.test(v.lang)) || l[0] || null; } catch (e) { /* sans voix */ } }; choisir(); try { speechSynthesis.addEventListener('voiceschanged', choisir); } catch (e) { /* vieux navigateur */ }
@@ -30,10 +30,11 @@ export function jouer(D) {
   $('feuille').addEventListener('click', e => { if (e.target === $('feuille') && !$('page').classList.contains('trouve')) fermer(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('feuille').hidden) { if (!$('page').classList.contains('trouve')) fermer(); } else if (secret) quitter(); } });
 
-  /* ---------- le plan du lieu et le carnet ---------- */
+  const TOUS = ['', '', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze'][S.LISTE.length];
+  /* ---------- le plan du lieu et le carnet ; un secret peut avoir un groupe (l'étage) ---------- */
   function carte() {
-    feuille(`<h2>${T.plan}</h2><div class="plan">${D.planche()}<div class="lieux">${S.LISTE.map(s => `<button type="button" class="lieu" data-lieu="${s.id}">${medaille(s)}<span><b>${combien(s.id) ? s.nom : s.lieu}</b>${combien(s.id) ? etapes(s.id) : insecable(s.signe)}</span></button>`).join('')}${D.enPlus ? D.enPlus() : ''}</div></div><button type="button" class="gros clair" data-fermer data-focus>Continuer la promenade</button>`, T.plan);
-    dire(trouves() === S.LISTE.length ? 'Tu as trouvé les trois secrets. Tu peux aller plus loin dans chacun.' : 'Où veux-tu aller ?');
+    feuille(`<h2>${T.plan}</h2><div class="plan">${D.planche()}<div class="lieux${S.LISTE.length > 4 ? ' nombreux' : ''}">${S.LISTE.map((s, i) => `${s.groupe && s.groupe !== (S.LISTE[i - 1] || {}).groupe ? `<h3>${s.groupe}</h3>` : ''}<button type="button" class="lieu" data-lieu="${s.id}">${medaille(s)}<span><b>${combien(s.id) ? s.nom : s.lieu}</b>${combien(s.id) ? etapes(s.id) : insecable(s.signe)}</span></button>`).join('')}${D.enPlus ? D.enPlus() : ''}</div></div><button type="button" class="gros clair" data-fermer data-focus>Continuer la promenade</button>`, T.plan);
+    dire(trouves() === S.LISTE.length ? 'Tu as trouvé les ' + TOUS + ' secrets. Tu peux aller plus loin dans chacun.' : 'Où veux-tu aller ?');
   }
   $('page').addEventListener('click', e => { const l = e.target.closest('[data-lieu]'); if (e.target.closest('[data-fermer]')) fermer(); else if (l) { fermer(); if (secret) quitter(); M.poser(l.dataset.lieu); son.touche(); pres(l.dataset.lieu); } });
   function carnet() {
@@ -43,7 +44,7 @@ export function jouer(D) {
   /* ---------- la promenade ---------- */
   let ici = null, seul = 0, conseil = 0;
   function pres(id) { ici = id; if (secret || document.body.dataset.ecran === 'accueil') return; clearTimeout(conseil); if (id) { const s = S.LISTE.find(x => x.id === id); mot(s.signe, s.bouton, () => M.aller(id)); son.etrange(); dire(s.signe); M.heros.mine('surprise', 1.2); } else { mot(''); attendre(); } }
-  function attendre() { clearTimeout(conseil); conseil = setTimeout(() => { if (secret || ici || !$('feuille').hidden) return; const s = S.LISTE.find(x => !combien(x.id)); if (!s) return; const t = seul++ ? s.signe : 'Regarde bien autour de toi : une chose n’est pas à sa place.'; mot(t, 'Y aller', () => { mot(''); M.aller(s.id); }); dire(t); }, 26000); }
+  function attendre() { clearTimeout(conseil); conseil = setTimeout(() => { if (secret || ici || !$('feuille').hidden) return; const l = S.LISTE.filter(x => !combien(x.id)), s = l.find(x => M.memeSol(x.id)) || l[0]; if (!s) return; const t = seul++ || !M.memeSol(s.id) ? s.signe : 'Regarde bien autour de toi : une chose n’est pas à sa place.'; mot(t, 'Y aller', () => { mot(''); M.aller(s.id); }); dire(t); }, 26000); }
   function entrer() { document.body.dataset.ecran = 'jeu'; $('accueil').hidden = true; $('carte').hidden = false; compter(); M.plan(null); ajuster(); M.heros.jouer('salue'); $('toile').focus(); const t = trouves() ? T.revoila : 'Touche le sol pour marcher. Glisse pour regarder autour de toi.'; mot(t); dire(t); setTimeout(() => { if (!secret && !ici && $('motTexte').textContent === insecable(t)) mot(''); }, 7000); attendre(); }
 
   /* ---------- un secret ---------- */
@@ -57,7 +58,7 @@ export function jouer(D) {
   function demander(t, q) { $('question').textContent = insecable(t); dire(t); if (q) reponse(q); ajuster(); }
 
   function reponse(q) {
-    saisie = ''; rates = 0; if (q.choix) { $('choix').hidden = false; $('choix').innerHTML = q.choix.map(c => `<button type="button" data-v="${c}">${c}${q.unite === 'm' ? '\u00a0m' : ''}</button>`).join(''); $('choix').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) verdict(+b.dataset.v, q, b); }; return; }
+    saisie = ''; rates = 0; if (q.choix) { $('choix').hidden = false; $('choix').innerHTML = q.choix.map(c => `<button type="button" data-v="${c}">${c}${/^c?m$/.test(q.unite) ? '\u00a0' + q.unite : ''}</button>`).join(''); $('choix').onclick = e => { const b = e.target.closest('button'); if (b && !b.disabled) verdict(+b.dataset.v, q, b); }; return; }
     $('clavier').hidden = false; $('clavier').innerHTML = '<output></output>' + '123456789'.split('').concat(['0', '⌫', 'OK']).map(c => `<button type="button" data-c="${c}" class="${c === 'OK' ? 'ok' : ''}" ${c === '⌫' ? 'aria-label="Effacer"' : ''}>${c}</button>`).join(''); const o = $('clavier').querySelector('output'), voir = () => { o.textContent = (saisie || '?') + '\u00a0' + q.unite; o.className = ''; }; voir();
     const taper = c => { if (c === 'OK') { if (saisie) { const v = +saisie; saisie = ''; verdict(v, q, o); } return; } son.touche(); if (c === '⌫') saisie = saisie.slice(0, -1); else if (saisie.length < 4) saisie = (saisie === '0' ? '' : saisie) + c; voir(); };
     $('clavier').onclick = e => { const b = e.target.closest('button'); if (b) taper(b.dataset.c); }; clavierPhysique = c => { if (!$('clavier').hidden && $('feuille').hidden) taper(c); };
@@ -84,7 +85,7 @@ export function jouer(D) {
 
   $('sortir').onclick = () => { son.touche(); quitter(); }; $('carte').onclick = () => { son.touche(); carte(); }; $('carnet').onclick = () => { son.touche(); carnet(); }; $('redire').onclick = () => dire(dit || $('intro').textContent);
   const marquerSon = () => { $('son').setAttribute('aria-pressed', !muet); $('son').setAttribute('aria-label', muet ? 'Remettre le son' : 'Couper le son'); }; marquerSon(); $('son').onclick = () => { muet = !muet; garder(CLE + '-journal', Object.assign(lire(CLE + '-journal'), { muet: muet ? 1 : 0 })); marquerSon(); if (muet) taire(); else son.touche(); };
-  addEventListener('resize', () => setTimeout(ajuster, 60)); if (trouves()) $('intro').textContent = insecable('Tu as déjà trouvé ' + trouves() + (trouves() > 1 ? ' secrets' : ' secret') + ' sur trois. Chaque secret va aussi plus loin.');
+  addEventListener('resize', () => setTimeout(ajuster, 60)); if (trouves()) $('intro').textContent = insecable('Tu as déjà trouvé ' + trouves() + (trouves() > 1 ? ' secrets' : ' secret') + ' sur ' + TOUS + '. Chaque secret va aussi plus loin.');
   let joueur = null; try { joueur = J && J.possible ? J.actif() : null; } catch (e) { /* sans joueur */ }
   D.ouvrir($('toile'), joueur || { perso: 'renard', couleur: '#e2543b', tenue: {} }, calme, { pres, touche: id => { if (!secret && $('feuille').hidden) ouvrirSecret(id); }, nom: D.nom, image }).then(m => {
     M = m; if (D.pret) D.pret(m); ajuster(); M.plan(D.vue); M.sec(); M.lancer(); const b = $('entrer'); b.disabled = false; b.textContent = 'Entrer'; b.onclick = () => { son.touche(); entrer(); }; if (/[?&]essai/.test(location.search)) window.__lieu = window.__tour = { M, ouvrirSecret, niveau, etat: () => ({ secret: secret && secret.id, niv, etape }) };

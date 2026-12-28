@@ -143,7 +143,7 @@
 ## Voyager
 
 - `jeu-tour-du-monde` (Histoire et géographie) Situer des pays et leurs monuments.
-- `jeu-pays` (Histoire et géographie) Six paires de pays aux drapeaux presque pareils : comparer leur taille, leurs habitants, leurs capitales, leur histoire.
+- `jeu-pays` (Histoire et géographie) Deux drapeaux presque pareils, puis comparer les pays, les capitales et leur histoire.
 - `jeu-france` (Histoire et géographie) Les reliefs, les fleuves et les villes de France.
 - `jeu-habiter` (Histoire et géographie) Pourquoi une ville naît à un endroit, et quatre façons d’habiter.
 - `jeu-3d-globe` (Histoire et géographie) Continents, océans, jour et nuit sur un globe.
@@ -158,7 +158,7 @@
 
 - `jeu-sorties` (Vivre et grandir) Grimper avec ses pieds, régler un carrefour, puis essayer en vrai. Au-delà du programme.
 - `jeu-3d-luxembourg` (Formes et espace) Équilibrer une arche, mesurer avec ses pas ou une chute, sortir d’un labyrinthe.
-- `jeu-3d-tour` (Formes et espace) Mesurer avec une ombre, rendre une charpente solide, multiplier pour compter.
+- `jeu-3d-tour` (Formes et espace) Mesurer par l’ombre ou les marches, étudier une chute, faire grandir le fer.
 - `jeu-spectacle` (Vivre et grandir) Connaître une œuvre, dire et défendre son avis. Au-delà du programme.
 - `jeu-sports` (Vivre et grandir) Huit sports du monde : le geste, son histoire, le franc jeu. Au-delà du programme.
 - `jeu-karate` (Vivre et grandir) Se tenir, se maîtriser, retenir une suite de gestes. Culture, au-delà du programme.
