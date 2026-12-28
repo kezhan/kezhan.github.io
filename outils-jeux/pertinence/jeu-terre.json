@@ -1,0 +1,22 @@
+{
+ "jeu": "jeu-terre",
+ "vu": "2026-12-28",
+ "ages": [
+  9,
+  12
+ ],
+ "verdict": "bien",
+ "avec": {
+  "9": "cote",
+  "12": "seul"
+ },
+ "pourquoi": "On parie, on fait bouger la Terre, on comprend. Séismes, climat et atomes : pour les grands, de 9 ans au collège.",
+ "ensemble": [],
+ "defauts": [
+  {
+   "ou": "La couverture de la Terre, La baignoire de carbone",
+   "quoi": "« 238 », « 426 ppm », « 42 milliards de t / an » : des unités qu’un enfant de 9 ans ne connait pas",
+   "fait": "rien changé, le réglage se comprend par le thermomètre ; expliqué dans « Plus loin »"
+  }
+ ]
+}

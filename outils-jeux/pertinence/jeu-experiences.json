@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-experiences",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "ensemble",
+  "9": "cote"
+ },
+ "pourquoi": "De vraies expériences avec eau, sel et ballons. On devine, on fait, on note : c’est à faire avec un grand.",
+ "ensemble": [
+  "Toutes : le matériel est réel",
+  "Le ballon qui se gonfle seul",
+  "Le jus qui change de couleur",
+  "La levure qui gonfle un ballon"
+ ],
+ "defauts": [
+  {
+   "ou": "Mon carnet",
+   "quoi": "« écris quelques mots » : un petit ne sait pas écrire",
+   "fait": "rien changé, le dessin suffit et le texte propose de demander à un grand"
+  }
+ ]
+}

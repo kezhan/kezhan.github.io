@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-notes",
+ "vu": "2026-12-28",
+ "ages": [
+  7,
+  9,
+  12
+ ],
+ "verdict": "bien",
+ "avec": {
+  "7": "ensemble",
+  "9": "cote"
+ },
+ "pourquoi": "Une vraie corde, une vraie bouteille, et le jeu écoute : on tend l’élastique et on remplit la bouteille avec un grand.",
+ "ensemble": [
+  "La corde qui chante",
+  "La bouteille à deux voix",
+  "Le carillon de verres",
+  "La règle qui vibre",
+  "La flûte de pailles"
+ ],
+ "defauts": [
+  {
+   "ou": "La grande échelle",
+   "quoi": "« va et vient 220 fois par seconde » : le nombre reste abstrait avant 9 ans",
+   "fait": "rien changé, l’oreille suffit pour ranger du grave à l’aigu"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-riviere",
+ "vu": "2026-12-28",
+ "ages": [
+  9,
+  12
+ ],
+ "verdict": "bien",
+ "avec": {
+  "9": "cote",
+  "12": "seul"
+ },
+ "pourquoi": "La même pluie racontée de quatorze façons : très juste, mais c’est de la littérature, avec beaucoup à lire.",
+ "ensemble": [
+  "Ma page"
+ ],
+ "defauts": [
+  {
+   "ou": "Fiches des escales",
+   "quoi": "une citation ancienne et ses dates en petit : peu d’enfants les liront",
+   "fait": "rien changé, l’image avant/après dit l’essentiel"
+  },
+  {
+   "ou": "Qui a écrit ça ?",
+   "quoi": "« le Nouveau Roman, le classique ou l’absurde ? » : impossible sans avoir fait les escales",
+   "fait": "rien changé, l’erreur explique chaque manière"
+  }
+ ]
+}

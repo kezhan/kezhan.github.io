@@ -1,0 +1,25 @@
+{
+ "jeu": "jeu-habiter",
+ "vu": "2026-12-28",
+ "ages": [
+  6,
+  8,
+  10
+ ],
+ "verdict": "bien",
+ "avec": {
+  "6": "cote",
+  "8": "seul"
+ },
+ "pourquoi": "On pose son village, cent ans passent, on compare : une vraie façon de réfléchir, avec de vrais lieux.",
+ "ensemble": [
+  "Compter les passants dans sa rue, puis à un carrefour"
+ ],
+ "defauts": [
+  {
+   "ou": "Une seule chose",
+   "quoi": "ne changer qu’une chose à la fois est une idée difficile avant 8 ans",
+   "fait": "rien changé, le jeu fait échouer d’abord, puis répare"
+  }
+ ]
+}

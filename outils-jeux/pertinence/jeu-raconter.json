@@ -1,0 +1,31 @@
+{
+ "jeu": "jeu-raconter",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  7,
+  9
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "5": "cote",
+  "7": "seul",
+  "9": "seul"
+ },
+ "pourquoi": "On comprend la blague, on s’exerce au silence avant la fin, puis on va la raconter : il faut quelqu’un pour écouter.",
+ "ensemble": [
+  "Raconter pour de vrai (« C’est prêt ! À qui ? »)"
+ ],
+ "defauts": [
+  {
+   "ou": "La salade qui frappe, étape « Trouve la bonne fin ! »",
+   "quoi": "la blague allemande proposait des fins en anglais (« Because seven, eight, nine! », « A bulldozer! ») et n’en rappelait pas le début",
+   "fait": "corrigé : trois fins dans la même langue, et le début écrit au-dessus"
+  },
+  {
+   "ou": "Les grands récits (Le Corbeau et le Renard, Cyrano…)",
+   "quoi": "trois phrases à retenir devant la même image de livre vert : rien à regarder pour s’en souvenir",
+   "fait": "rien changé, « Revivre la scène » mène aux vraies images"
+  }
+ ]
+}

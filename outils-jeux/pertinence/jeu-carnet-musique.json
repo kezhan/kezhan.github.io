@@ -1,0 +1,26 @@
+{
+ "jeu": "jeu-carnet-musique",
+ "vu": "2026-12-28",
+ "ages": [
+  7,
+  9,
+  11
+ ],
+ "verdict": "bien",
+ "avec": {
+  "7": "cote",
+  "9": "seul"
+ },
+ "pourquoi": "Pour un enfant qui prend des cours : l’instrument à la main, cinq minutes guidées. Un grand règle « Mon cours » la première fois.",
+ "ensemble": [
+  "Je m’accorde (tourner les chevilles)",
+  "Mon cours"
+ ],
+ "defauts": [
+  {
+   "ou": "Accueil",
+   "quoi": "ne sert à rien sans instrument ni professeur, et rien ne le dit sur la page elle-même",
+   "fait": "rien changé, la liste des jeux le dit (« Pour ceux qui prennent des cours »)"
+  }
+ ]
+}
