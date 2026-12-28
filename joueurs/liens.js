@@ -134,7 +134,7 @@
       'jeu-carnet-musique': [8, 'Préparer son cours de musique, cinq minutes par jour. Au-delà du programme.', [], [], 'métronome'],
       'jeu-instruments': [5, 'Jouer de huit instruments, et comprendre les cordes du monde. Au-delà du programme.', [], [], 'instrument'],
       'jeu-son': [5, 'Voir et écouter le son : aigu, grave, fort, doux, les gammes. Au-delà du programme.', [], [], 'fréquence'],
-      'jeu-ensemble': [5, 'Tenir sa partie dans un orchestre, suivre ou donner le temps. Au-delà du programme.', [], [], 'pulsation'],
+      'jeu-ensemble': [5, 'Tenir sa partie dans un orchestre, suivre ou donner le temps. Au-delà du programme.', [], [], 'bats la mesure'],
       'jeu-grandes-musiques': [5, 'Écouter une grande musique, la diriger, la jouer. Au-delà du programme.', [], [], 'mélodie'],
       'jeu-notes': [5, 'Mesurer une note et la fabriquer pour de vrai. Au-delà du programme.', [], [], 'fréquence'],
       'jeu-couleurs': [8, 'Mélanger la peinture, puis la lumière.', [], [], 'mélange'],
