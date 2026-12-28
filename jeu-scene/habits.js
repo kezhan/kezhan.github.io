@@ -44,6 +44,7 @@
   H.tambourinaire = { peau: '#6a3d27', cheveux: '#150d0f', haut: '#2c6fa6', manches: 0.5, ample: 1.35, pantalon: '#2c6fa6', large: 1.3, pieds: '#6a3d27', ligne: 0.75 };
   H.danseurlion = { ceinture: '#1d1d24',  peau: '#efc49c', cheveux: '#17120f', haut: '#d8322c', manches: 0, pantalon: '#f2b32c', pieds: '#1d1d24', bas: 2, large: 1.4 };
   /* ---------- le cinéma ---------- */
-  H.lea = { peau: '#efc09a', cheveux: '#4a2a1c', haut: '#d9483c', manches: 1, ample: 1.1, pantalon: '#3a4f7a', pieds: '#f0c23a', ligne: 0.82, tete: 1.12 };
+  // une coupe au carré, avec du volume : on la voit encore quand la caméra est tout en bas
+  H.lea = { carre: 0.15, masse: 1.17, peau: '#efc09a', cheveux: '#4a2a1c', haut: '#d9483c', manches: 1, ample: 1.1, pantalon: '#3a4f7a', pieds: '#f0c23a', ligne: 0.82, tete: 1.12 };
   R.Habits = H; if (typeof module === 'object' && module.exports) module.exports = H;
 })(typeof window !== 'undefined' ? window : this);
