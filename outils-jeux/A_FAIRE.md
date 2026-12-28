@@ -53,9 +53,9 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [M9](tickets/M9.md) Les grandes cartes : relire les faits dits de mémoire
 - [K33](tickets/K33.md) Les portes des dix-huit autres histoires, et trois mots de plus
 - [M8](tickets/M8.md) Signalements déjà là dans six jeux
-- [K34](tickets/K34.md) Les grandes cartes, la suite : vivant, français, musique, arts
 - [GR21](tickets/GR21.md) Les grandes cartes : quelques images à faire nous-mêmes
 - [GR22](tickets/GR22.md) Le safari de près, les derniers détails
 - [GR20](tickets/GR20.md) Cahier sur tablette : les pages encore un peu vides

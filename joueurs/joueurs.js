@@ -511,22 +511,25 @@
   if (S && /\/(jeux|ile-des-jeux)\/[^\/]*$/.test(location.pathname)) setTimeout(proposerPensee, 3200);
 
   /* ---------- le petit mot « +10 » : il ne gêne ni les doigts ni la voix ---------- */
+  // Une page peut lui garder une place : un élément [data-points] de 44 px de haut. Le mot s'y pose sans rien couvrir, et data-points vaut « oui » tant qu'il est là.
   var mot = null, finMot = 0;
+  function montrerMot(ms) { var l = mot.parentNode, pose = l !== document.body; mot.hidden = false; if (pose) l.setAttribute('data-points', 'oui'); clearTimeout(finMot); finMot = setTimeout(function () { mot.hidden = true; if (pose) l.setAttribute('data-points', ''); }, ms); }
   function annoncer(j, points, n, texte) {
     if (!document.body) return;
     if (points > 0 && JEU) preparerVideo(j);
     if (points > 0 && j.id) carteApres(j, points);
     if (!mot) {
-      mot = document.createElement('div'); mot.id = 'joueurs-mot'; mot.setAttribute('role', 'status'); mot.style.cssText = 'position:fixed;left:0;right:0;top:0;height:0;z-index:2147483000;pointer-events:none';
+      mot = document.createElement('div'); mot.id = 'joueurs-mot'; mot.setAttribute('role', 'status'); var place = document.querySelector('[data-points]'); mot.style.cssText = place ? 'display:block;height:100%;pointer-events:none;container-type:inline-size' : 'position:fixed;left:0;right:0;top:0;height:0;z-index:2147483000;pointer-events:none';
       (mot.attachShadow ? mot.attachShadow({ mode: 'open' }) : mot).innerHTML = '<style>p{position:absolute;left:50%;top:max(66px,env(safe-area-inset-top));margin:0;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:5px 18px 5px 8px;border-radius:40px;background:#fff8ec;border:3px solid #1d2340;'
-        + 'color:#1d2340;font:800 22px/1.1 "Baloo 2",system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 22px rgba(29,35,64,.3);animation:v .35s ease-out}i{width:44px;height:48px;display:block}svg{width:100%;height:100%}.gagne{white-space:normal;width:max-content;max-width:min(340px,calc(100vw - 24px));box-sizing:border-box;border-radius:28px;background:#ffe7ab}.gagne i{flex:none;width:76px;height:104px}.court i{width:44px;height:48px}.carte{white-space:normal;width:max-content;max-width:min(360px,calc(100vw - 24px));box-sizing:border-box;border-radius:24px;padding:7px 18px 7px 8px;font-size:20px}.carte img{flex:none;width:62px;height:62px;object-fit:cover;border-radius:14px;border:3px solid #1d2340;box-sizing:border-box}.carte b{display:block;height:10px;margin-top:7px;border-radius:6px;background:#dcd3c2;overflow:hidden}.carte u{display:block;height:100%;background:#f2a52b}.carte.a-moi{background:#ffe7ab}.carte.a-moi img{width:92px;height:92px}.court span{display:none}small{font-size:16px;font-weight:700}@keyframes v{from{opacity:0;transform:translate(-50%,-24px)}}@media(prefers-reduced-motion:reduce){p{animation:none}}</style><p></p>';
-      document.body.appendChild(mot);
+        + 'color:#1d2340;font:800 22px/1.1 "Baloo 2",system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 22px rgba(29,35,64,.3);animation:v .35s ease-out}i{width:44px;height:48px;display:block}svg{width:100%;height:100%}.gagne{white-space:normal;width:max-content;max-width:min(340px,calc(100vw - 24px));box-sizing:border-box;border-radius:28px;background:#ffe7ab}.gagne i{flex:none;width:76px;height:104px}.court i{width:44px;height:48px}.carte{white-space:normal;width:max-content;max-width:min(360px,calc(100vw - 24px));box-sizing:border-box;border-radius:24px;padding:7px 18px 7px 8px;font-size:20px}.carte img{flex:none;width:62px;height:62px;object-fit:cover;border-radius:14px;border:3px solid #1d2340;box-sizing:border-box}.carte b{display:block;height:10px;margin-top:7px;border-radius:6px;background:#dcd3c2;overflow:hidden}.carte u{display:block;height:100%;background:#f2a52b}.carte.a-moi{background:#ffe7ab}.carte.a-moi img{width:92px;height:92px}.court span{display:none}small{font-size:16px;font-weight:700}@keyframes v{from{opacity:0;transform:translate(-50%,-24px)}}@media(prefers-reduced-motion:reduce){p{animation:none}}'
+        + (place ? 'p,p.gagne,p.carte{position:static;transform:none;animation:none;width:max-content;max-width:100%;margin:0 auto;height:100%;box-sizing:border-box;padding:0 12px 0 6px;border-radius:22px;border-width:2px;box-shadow:none;font-size:19px;line-height:1.05;gap:7px;overflow:hidden}p i,.gagne i,.court i{flex:none;width:32px;height:36px}p.carte{font-size:15px}.gagne small,small{font-size:15px;line-height:1.05}.carte img,.carte.a-moi img{width:36px;height:36px;border-width:2px;border-radius:9px}.carte b{height:5px;margin-top:3px}@container(max-width:260px){.carte img,.carte.a-moi img,.gagne i{display:none}p.carte,p.gagne{padding-left:12px}}' : '') + '</style><p></p>';
+      (place || document.body).appendChild(mot);
     }
     var h = HABITS.filter(function (x) { return x[0] === n; })[0], p = (mot.shadowRoot || mot).querySelector('p');
     p.className = h ? 'gagne' : ''; p.innerHTML = '<i>' + (h ? dessin(un(j.id) || j) : dessin(j, 'tete')) + '</i>' + '<span>' + (points < 0 ? '−' + -points : '+' + points) + '</span>' + (h ? '<small>Niveau ' + n + ' ! Tu gagnes ' + h[3] + '.</small>' : '<small>' + (Math.abs(points) > 1 ? 'points' : 'point') + (j.id ? ' · ' + compte(j.id).solde + ' en tout' : '') + '</small>');
     if (!points) p.className = texte ? 'gagne court' : p.className, p.lastChild.textContent = texte || j.nom + ' : ' + compte(j.id).solde + (compte(j.id).solde > 1 ? ' points' : ' point'), p.children[1].textContent = '';
     if (h) parler(j, 0, h);
-    mot.hidden = false; clearTimeout(finMot); finMot = setTimeout(function () { mot.hidden = true; }, h || texte ? 5000 : 2600);
+    montrerMot(h || texte ? 5000 : 2600);
   }
 
   /* ---------- la voix : ce qui vient d'être gagné, pour qui ne lit pas encore ----------
@@ -585,7 +588,7 @@
     if (!mot) return; var p = (mot.shadowRoot || mot).querySelector('p'), d = document.createElement('span'); p.className = 'carte' + (c.gagne ? ' a-moi' : ''); p.textContent = ''; p.appendChild(im);
     d.textContent = c.gagne ? 'Carte gagnée\u00a0: ' + c.nom + '\u00a0! Elle t’attend dans ton album.' : 'Encore ' + c.manque + '\u00a0point' + (c.manque > 1 ? 's' : '') + ' pour la carte ' + c.nom;
     if (!c.gagne) { var b = document.createElement('b'); b.innerHTML = '<u style="width:' + Math.round(c.part * 100) + '%"></u>'; d.appendChild(b); } p.appendChild(d);
-    p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; mot.hidden = false; clearTimeout(finMot); finMot = setTimeout(function () { mot.hidden = true; }, c.gagne ? 5000 : 3600);
+    p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; montrerMot(c.gagne ? 5000 : 3600);
   }
 
   /* ---------- la pastille « qui joue » (sommaire, île) ---------- */

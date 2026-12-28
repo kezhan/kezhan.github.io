@@ -3079,3 +3079,33 @@ Complété le 28 décembre 2026. Les pages n’ont pas pu être ouvertes en enti
 
 - La mémoire d'un site sur l'écran d'accueil d'un iPad est à part de celle de Safari : lu dans les échanges de WebKit (https://bugs.webkit.org/show_bug.cgi?id=209501, https://bugs.webkit.org/show_bug.cgi?id=237350), non essayé sur un vrai iPad. D'où « peut avoir » et le conseil d'exporter avant.
 - Les règles et les prix des magasins : outils-jeux/tickets/MAGASINS.md, avec ce qui n'a pas pu être lu à la source.
+
+### Les quatre cartes de plus : le vivant, le français et les langues, la musique, les arts (K34, 28 décembre 2026)
+
+Comment c’est vérifié : comme les quatre premières, par des recherches le 28 décembre 2026, en lisant des extraits, pas les pages entières. L’adresse est à côté de chaque réponse, dans `univers/grandes-cartes-liste.js`.
+
+Confirmés par une recherche :
+- Le vivant : environ 200 sortes de cellules, et leur nombre dans un corps ; Hooke et le mot « cellule » ; le saule de Van Helmont (environ 74 kg de plus, presque pas de terre en moins) ; le papillon qui se souvient d’une odeur apprise chenille (Blackiston, 2008) ; les becs mesurés par les Grant après la sécheresse de 1977 ; les loutres, les oursins et le kelp (Estes, USGS) ; les feuilles d’automne ; « vaccin » qui vient de « vacca », la vache (CDC).
+- Les langues : plus de 7 000 langues, une vingtaine pour la moitié des humains (Ethnologue) ; plus de 800 en Papouasie-Nouvelle-Guinée ; « thé » et « tcha » (WALS) ; environ huit caractères chinois sur dix disent un sens et un son ; les textes anciens sans espaces.
+- La musique : « haut » et « bas » ne se disent pas ainsi partout ; les Tsimane et les accords (Nature, 2016) ; les ouïes du violon (MIT, 2015) ; les flûtes en os, « au moins 35 000 ans » ; Aloha ʻOe et la reine Liliʻuokalani ; les cahiers de brouillon de Beethoven.
+- Les arts : l’outremer de synthèse, 1826 (Guimet) ; le lapis-lazuli de Vermeer (Mauritshuis) ; la nuit étoilée peinte de mémoire (MoMA) ; la perspective, vers 1420 (MacTutor) ; les couches très fines de la Joconde (ESRF) ; la main de la Victoire de Samothrace (Louvre) ; les têtes d’Ifè et ce que Frobenius en a cru ; le Taj Mahal, où la tombe de l’empereur n’est pas au milieu ; dix-sept façons de répéter un motif (Fedorov, 1891) ; la tour Eiffel ; Muybridge.
+
+À savoir :
+- « Tennis » qui vient de « tenez » : l’origine la plus admise, sans preuve écrite directe. La carte dit « sans doute ».
+- Aloha ʻOe est d’abord un chant d’adieu entre amoureux. Le lien avec la perte du royaume, en 1893, est venu après, et la carte le dit.
+- La carte ne dit pas que l’Alhambra contient les dix-sept motifs : on en discute.
+- Le grand nombre de langues en Papouasie a plusieurs causes ; le relief n’en est qu’une.
+
+De mémoire, sans page lue pour cette carte (la liste exacte : `node univers/verifier-cartes.js --sans-source`) :
+- le vivant du niveau de l’école et du collège : la cellule qui se partage, l’ADN, les jumeaux, la fleur et le pollen, le cœur, le souffle, la feuille morte, la chaîne alimentaire (« environ un dixième » est un ordre de grandeur) ;
+- les langues : les cordes vocales, les quatre tons (mā, má, mǎ, mà), 媽 fait de la femme et du cheval, Ésope avant La Fontaine, le phénicien aleph et beth, l’ordre des mots en japonais et en latin, la famille indo-européenne, l’hébreu qui revient, « Handschuh » ;
+- la musique : 4 minutes 33 de John Cage (1952), Guido d’Arezzo et « ut », la gamme de cinq notes en Écosse et en Afrique de l’Ouest, le clavier bien tempéré, le ragtime et le jazz ;
+- les arts : les couleurs côte à côte, l’ombre, la cire perdue, le théâtre d’ombres d’Indonésie, le masque de nô (déjà vérifié pour jeu-scene) ;
+- presque tous les troisièmes « et pourquoi ? » ajoutés aux quatre premières cartes, et les réponses des ponts. L’adresse de l’USGS sur les séismes a été écrite de mémoire, sans être ouverte.
+
+Images : 12 dessins faits ici (`univers/grandes-cartes-images.js`), dont le caractère 山, la montagne, et le A. Les vraies œuvres viennent de jeu-musee, jeu-grandes-oeuvres, jeu-films et jeu-scene ; leur auteur et leur licence s’affichent sous l’image, avec le lien, et `verifier-cartes.js` compare chaque crédit à celui du jeu d’origine.
+
+### La petite carte à l’entrée des Grandes œuvres et des Grandes musiques
+
+- Les matières des quinze œuvres sont celles de leurs fiches (`jeu-grandes-oeuvres/oeuvres.js`). « Plus de 1 500 ans » pour la pierre : le pont du Gard, les années 50, et la mosaïque, les années 400. La peinture à l’huile qui sèche lentement, le bois que l’on taille et le métal que l’on coule : de mémoire.
+- « À quoi sert une musique ? » est un classement à nous, en trois réponses ; une musique peut en avoir plusieurs. « Écrites pour des élèves » : Bach (1722), Purandara Dasa et Mozart (1788), déjà vérifiés plus haut.
