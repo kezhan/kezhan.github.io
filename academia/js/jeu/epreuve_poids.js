@@ -8,6 +8,7 @@
    Le parterre (parterre: true), au Jardin : cinq boutons règlent le nombre de rangées et le nombre de fleurs par rangée, et font tourner le parterre
    (« 3 rangées de 4 », « 3 × 4 = 12 »). POIDS.p = {M, n, r, c, vr, vc, tour, mini} : le plus grand côté, les fleurs commandées, l'état, ce que la commande fixe
    (rangées, fleurs par rangée, barrières autour ; 0 : libre), le moins de touches possible. Juste, une marguerite géante (monte) mène au hérisson. Son volume : batiment_parterre.js.
+   Le robot (robot: true), à l'Observatoire : une suite de commandes à écrire, puis à lancer. Ses règles : epreuve_robot.js ; son volume : batiment_robot.js.
    Au Dojo : Une dalle demande un nombre ; l'enfant y pose des poids, un par un. Quand la somme
    est juste, le monte-charge marche : il s'y tient, la plate-forme monte à la tour, et là-haut une cloche donne le nombre suivant.
    Rien n'est fermé pour autant : l'épreuve est à côté du chemin. On enlève un poids en touchant la dalle, ou sa place vide.
@@ -23,6 +24,8 @@ const EPREUVES_POIDS = {dojo: {haut: [12, 17, 43, 45], monte: [17, 19, 43, 45], 
   germania: {horloge: true, haut: [33, 36, 42, 44], monte: [33, 35, 44, 46], h: 1.9, large: 13, dalle: [28, 43], devantDalle: [29, 48], places: [[24, 45], [26, 45], [28, 45], [30, 45], [32, 45]], pres: [24, 33, 46, 49], vue: [30], cloche: [35, 42, 1, 1], devantCloche: [34, 42],
     libre: [24, 36, 42, 49], pris: [[35, 42], [35, 44], [35, 45], [35, 47], ...[24, 25, 26, 27, 28, 29, 30, 31, 32].flatMap(x => [[x, 42], [x, 43], [x, 44], [x, 45]])]},
   jardin: {parterre: true, haut: [33, 36, 42, 44], monte: [33, 35, 44, 46], h: 1.9, large: 13, dalle: [28, 43], devantDalle: [28, 48], places: [[24, 45], [26, 45], [28, 45], [30, 45], [32, 45]], pres: [24, 33, 46, 49], vue: [30], cloche: [35, 42, 1, 1], devantCloche: [34, 42],
+    libre: [24, 36, 42, 49], pris: [[35, 42], [35, 44], [35, 45], ...[24, 25, 26, 27, 28, 29, 30, 31, 32].flatMap(x => [[x, 42], [x, 43], [x, 44], [x, 45]])]},
+  observatoire: {robot: true, haut: [33, 36, 42, 44], monte: [33, 35, 44, 46], h: 1.9, large: 13, dalle: [28, 43], devantDalle: [28, 48], places: [[24, 45], [26, 45], [28, 45], [30, 45], [32, 45]], pres: [24, 33, 46, 49], vue: [30], recul: .8, cloche: [35, 42, 1, 1], devantCloche: [34, 42],
     libre: [24, 36, 42, 49], pris: [[35, 42], [35, 44], [35, 45], ...[24, 25, 26, 27, 28, 29, 30, 31, 32].flatMap(x => [[x, 42], [x, 43], [x, 44], [x, 45]])]}};
 // le parterre : [le plus grand côté, ce que la commande dit en plus du nombre de fleurs] : tout (« 2 rangées de 3 »), rien, une des deux mesures, les barrières autour
 const NIVEAUX_PARTERRE = [[3, "tout"], [4, ""], [5, "rangs"], [6, ""], [8, "un"], [10, "un"], [10, "tour"]];
@@ -141,13 +144,13 @@ function ecritureBalance(){
   const sur = POIDS.l.filter(p => p.sur).sort((a, b) => a.rang - b.rang).map(p => nombrePoids(p.v)), d = [...(POIDS.fixe ? [nombrePoids(POIDS.fixe)] : []), ...sur], n = sommePoids();
   return [POIDS.gauche.map(nombrePoids).join(" + "), !sur.length || n === POIDS.but ? "=" : n < POIDS.but ? ">" : "<", (sur.length ? d : [...d, "?"]).join(" + ")];
 }
-function nouveauPoids(region){ const s = suiviPoids(region), E = EPREUVES_POIDS[region], t = E.parterre ? tirerParterre(s.niv) : E.horloge ? tirerHeure(s.niv) : E.bac ? tirerBac(s.niv) : E.balance ? tirerBalance(s.niv) : tirerPoids(s.niv); s.juste = false; Object.assign(POIDS, {region, but: t.but, gauche: t.gauche || [], fixe: t.fixe || 0, ligne: t.ligne || [0, 1], coups: 0, vers: 0, p: t.p || null, l: t.l.map((v, i) => ({v, i, sur: false, rang: 0}))}); }
+function nouveauPoids(region){ const s = suiviPoids(region), E = EPREUVES_POIDS[region], t = E.robot ? tirerRobot(s.niv) : E.parterre ? tirerParterre(s.niv) : E.horloge ? tirerHeure(s.niv) : E.bac ? tirerBac(s.niv) : E.balance ? tirerBalance(s.niv) : tirerPoids(s.niv); s.juste = false; Object.assign(POIDS, {region, but: t.but, gauche: t.gauche || [], fixe: t.fixe || 0, ligne: t.ligne || [0, 1], coups: 0, vers: 0, p: t.p || null, l: t.l.map((v, i) => ({v, i, sur: false, rang: 0}))}); }
 // en entrant : un nombre neuf ; si le monte-charge marchait déjà, il marche encore (on peut être resté là-haut)
 function preparerEpreuve(carte, region){
   const E = epreuveDe(region); if (!E) return; const s = suiviPoids(region), marche = s.juste; nouveauPoids(region);
   if (E.libre) for (let y = E.libre[2]; y < E.libre[3]; y++) for (let x = E.libre[0]; x < E.libre[1]; x++) { carte.bloque[y][x] = false; carte.sol[y][x] = "plancher"; }
   if (marche && E.bac) { const [b, p] = POIDS.ligne, x = s.x || 0, d = x > 2 ? 2 : -2; Object.assign(POIDS, {fixe: net10(b + (x - d) * p), but: net10(d * p)}); }      // le bac est resté à la même place
-  if (marche && E.parterre) { [POIDS.p.r, POIDS.p.c] = facons(POIDS.p)[0]; s.juste = true; } else if (marche) { s.juste = true; POIDS.l = [{v: POIDS.but, i: 0, sur: true, rang: 1}]; } POIDS.h = 0;
+  if (marche && E.robot) { POIDS.p.arrive = s.juste = true; POIDS.p.prog = solutionRobot(POIDS.p); } else if (marche && E.parterre) { [POIDS.p.r, POIDS.p.c] = facons(POIDS.p)[0]; s.juste = true; } else if (marche) { s.juste = true; POIDS.l = [{v: POIDS.but, i: 0, sur: true, rang: 1}]; } POIDS.h = 0;
   for (let y = E.haut[2]; y < E.haut[3]; y++) for (let x = E.haut[0]; x < E.haut[1]; x++) { carte.bloque[y][x] = false; carte.sol[y][x] = "plancher"; }
   E.pris.forEach(([x, y]) => { carte.bloque[y][x] = true; }); barrerMonte(carte, region);
 }
@@ -175,7 +178,7 @@ function epreuveSous(region, x, y){
   if (i >= 0 && POIDS.l[i] && !juste) return {devant: E.devantDalle, pres: E.pres, agir: () => bougerPoids(region, POIDS.l[i])};
   if (y === E.dalle[1] && (x === E.dalle[0] || x === E.dalle[0] + 1)) return {devant: E.devantDalle, pres: E.pres, agir: () => toucherDalle(region)};
   if (E.autre && y === E.autre[1] && (x === E.autre[0] || x === E.autre[0] + 1)) return {devant: E.devantDalle, pres: E.pres, agir: () => direPoids(region)};
-  const c = E.cloche; if ((juste || E.bac) && x >= c[0] && x < c[0] + c[2] && y >= c[1] && y < c[1] + c[3]) return {devant: E.devantCloche, dir: E.balance || E.bac || E.horloge || E.parterre ? "droite" : "gauche", agir: () => sonnerCloche(region)};
+  const c = E.cloche; if ((juste || E.bac) && x >= c[0] && x < c[0] + c[2] && y >= c[1] && y < c[1] + c[3]) return {devant: E.devantCloche, dir: E.balance || E.bac || E.horloge || E.parterre || E.robot ? "droite" : "gauche", agir: () => sonnerCloche(region)};
   if (E.bac) { const [a, , c0, c1] = E.monte; return !juste && dansCases([a, a + 11, c0, c1], x, y) ? {devant: E.devantDalle, agir: () => direPoids(region)} : null; }
   if (!juste && (dansCases(E.haut, x, y) || dansCases(E.monte, x, y))) return {devant: E.devantDalle, agir: () => direPoids(region)};
   return null;
@@ -186,8 +189,10 @@ const direBac = juste => juste ? "Le bac touche les deux quais : traverse, le ph
 const parlee = t => t.replace(/ min\b/g, " minutes").replace(/(\d+) h\b/g, (_, n) => n + (n === "1" ? " heure" : " heures")).replace(/ 0(\d)\b/g, " $1");
 const direHeure = juste => juste ? "L'horloge est à l'heure : prends la cabine, la marmotte t'attend !" : `Le train part à ${parlee(heureDite(POIDS.fixe + POIDS.but))}. L'horloge marque ${parlee(heureDite(POIDS.fixe + sommePoids()))}. Mets-la à l'heure du départ ! ` + (POIDS.l.some(p => p.v < 0) ? "Le bouton bleu avance, le bouton orange recule." : "Chaque bouton fait tourner les aiguilles.");
 const direNombre = v => (v < 0 ? "moins " : "") + nombrePoids(Math.abs(v));
-const direPoids = region => annoncerPassage(EPREUVES_POIDS[region].parterre ? direParterre(suiviPoids(region).juste) : EPREUVES_POIDS[region].horloge ? direHeure(suiviPoids(region).juste) : EPREUVES_POIDS[region].bac ? direBac(suiviPoids(region).juste) : EPREUVES_POIDS[region].balance ? direBalance(suiviPoids(region).juste) : suiviPoids(region).juste ? "Le monte-charge marche : monte sur la plate-forme !" : `La dalle demande ${nombrePoids(POIDS.but)}. Touche des poids pour les poser dessus !`);
+const direPoids = region => annoncerPassage(EPREUVES_POIDS[region].robot ? direRobot(suiviPoids(region).juste) : EPREUVES_POIDS[region].parterre ? direParterre(suiviPoids(region).juste) : EPREUVES_POIDS[region].horloge ? direHeure(suiviPoids(region).juste) : EPREUVES_POIDS[region].bac ? direBac(suiviPoids(region).juste) : EPREUVES_POIDS[region].balance ? direBalance(suiviPoids(region).juste) : suiviPoids(region).juste ? "Le monte-charge marche : monte sur la plate-forme !" : `La dalle demande ${nombrePoids(POIDS.but)}. Touche des poids pour les poser dessus !`);
 function toucherDalle(region){
+  if (EPREUVES_POIDS[region].robot) return !suiviPoids(region).juste ? (POIDS.p.run ? null : direPoids(region)) : dialogue("Le robot de la Lune", "sage", ["Le robot a trouvé le cristal ! Veux-tu une autre mission ?"], [
+    {texte: "🤖 Une autre mission", dit: "Touche Une autre mission,", action: () => { nombreSuivant(region); direPoids(region); }}, {texte: "🛸 Je prends la soucoupe", dit: "ou prends la soucoupe.", action: () => allerPlateforme()}], {quitter: true});
   if (EPREUVES_POIDS[region].parterre) return !suiviPoids(region).juste ? direPoids(region) : dialogue("Le parterre du hérisson", "sage", ["Le parterre est tout fleuri ! Veux-tu une autre commande ?"], [
     {texte: "🌼 Une autre commande", dit: "Touche Une autre commande,", action: () => { nombreSuivant(region); direPoids(region); }}, {texte: "🦔 Je vais voir le hérisson", dit: "ou va voir le hérisson.", action: () => allerPlateforme()}], {quitter: true});
   if (EPREUVES_POIDS[region].horloge && suiviPoids(region).juste) return dialogue("L'horloge de la gare", "sage", ["L'horloge est à l'heure ! Veux-tu un autre train ?"], [
@@ -208,6 +213,7 @@ function gagnerPoids(region, s){
   P().etincelles++; if (typeof noterJournal === "function") noterJournal("poids", {m: region, n: niv, c: POIDS.coups}); barrerMonte(JEU.scene.getScene("monde").carte, region); sauver(); majBarre(); sfx.niveau();
 }
 function bougerPoids(region, p){
+  if (EPREUVES_POIDS[region].robot) return bougerRobot(region, p.i);
   if (EPREUVES_POIDS[region].parterre) return bougerParterre(region, p.i);
   const s = suiviPoids(region); if (s.juste) return; p.sur = !p.sur; p.rang = p.sur ? ++POIDS.coups : 0; if (!p.sur) POIDS.coups++;
   if (EPREUVES_POIDS[region].bac) { const i = placeBac(POIDS.fixe + sommePoids()); if (i < 0 || i > 10) { p.sur = !p.sur; p.rang = p.sur ? POIDS.coups : 0; if (typeof jouerSon === "function") jouerSon("bouton"); return annoncerPassage(`Là, le bac cognerait le bord du bassin ! Il est au ${direNombre(net10(POIDS.fixe + sommePoids()))} : essaie un autre bouton.`); } }
@@ -224,4 +230,4 @@ function bougerPoids(region, p){
   return annoncerPassage(`${l.join(" et ")}, ça fait ${nombrePoids(n)} ! Le monte-charge marche : monte dessus, il t'emmène à la tour !`);
 }
 // là-haut : la cloche sonne ; le nombre suivant attend en bas, quand on est redescendu
-function sonnerCloche(region){ POIDS.dong = performance.now(); if (typeof jouerSon === "function") jouerSon("magie"); if (EPREUVES_POIDS[region].parterre) return annoncerPassage("Snif, snif ! Le hérisson adore ton parterre : quel bon jardinage ! Pour une autre commande, redescends et touche les fleurs."); if (EPREUVES_POIDS[region].horloge) return annoncerPassage("Tuuut ! La marmotte est la cheffe de gare : le train part à l'heure, grâce à toi ! Pour un autre train, redescends et touche l'horloge."); if (EPREUVES_POIDS[region].bac) return annoncerPassage("Le phoque applaudit ! " + (suiviPoids(region).juste ? "Quel bon capitaine ! Pour un autre trajet, touche le panneau du bac." : "Il aimerait te voir conduire le petit bac.")); if (EPREUVES_POIDS[region].balance) return annoncerPassage("Coâ, coâ ! Le roi des grenouilles te salue : tu sais rendre les deux côtés égaux ! Pour une autre pesée, retourne toucher la balance."); return annoncerPassage("Dong ! On t'entend dans tout le jardin. Pour un autre nombre, redescends et touche la dalle !"); }
+function sonnerCloche(region){ POIDS.dong = performance.now(); if (typeof jouerSon === "function") jouerSon("magie"); if (EPREUVES_POIDS[region].robot) return annoncerPassage("Bloup, bloup ! L'extraterrestre vient de très loin, et il adore ton programme ! Pour une autre mission, redescends et touche le champ de Lune."); if (EPREUVES_POIDS[region].parterre) return annoncerPassage("Snif, snif ! Le hérisson adore ton parterre : quel bon jardinage ! Pour une autre commande, redescends et touche les fleurs."); if (EPREUVES_POIDS[region].horloge) return annoncerPassage("Tuuut ! La marmotte est la cheffe de gare : le train part à l'heure, grâce à toi ! Pour un autre train, redescends et touche l'horloge."); if (EPREUVES_POIDS[region].bac) return annoncerPassage("Le phoque applaudit ! " + (suiviPoids(region).juste ? "Quel bon capitaine ! Pour un autre trajet, touche le panneau du bac." : "Il aimerait te voir conduire le petit bac.")); if (EPREUVES_POIDS[region].balance) return annoncerPassage("Coâ, coâ ! Le roi des grenouilles te salue : tu sais rendre les deux côtés égaux ! Pour une autre pesée, retourne toucher la balance."); return annoncerPassage("Dong ! On t'entend dans tout le jardin. Pour un autre nombre, redescends et touche la dalle !"); }
