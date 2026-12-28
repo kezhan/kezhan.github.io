@@ -1,6 +1,6 @@
 # Drapeaux jumeaux : d'où vient chaque fait
 
-Ticket V1, décembre 2026. **Aucune page n'a pu être ouverte en entier** : le réseau de la séance refusait ces sites (sauf Wikimedia Commons, par moments). Tout a été lu **par extraits de recherche**, sur deux sources quand il y en avait deux ; ce qui n'en a qu'une est signalé par *(une seule source)*. Un fait non trouvé n'est pas entré dans le jeu.
+Tickets V1 et V3, décembre 2026. **Aucune page n'a pu être ouverte en entier** : le réseau de la séance refusait ces sites (sauf Wikimedia Commons, par moments). Tout a été lu **par extraits de recherche**, sur deux sources quand il y en avait deux ; ce qui n'en a qu'une est signalé par *(une seule source)*. Un fait non trouvé n'est pas entré dans le jeu. **V3 devait relire ces pages en entier : elles sont restées hors d'atteinte** (Wikipédia, sites officiels, presse) ; la relecture entière reste à faire, sur un réseau qui les laisse passer.
 
 ## Les cartes, les tailles et les points
 - Contours, rivières, voisins : [Natural Earth](https://www.naturalearthdata.com/), domaine public, comme le reste du dépôt ; préparés par `outils/terres.py`. Aucun nom ni tracé n'est donné pour une frontière contestée.
@@ -19,6 +19,12 @@ Ticket V1, décembre 2026. **Aucune page n'a pu être ouverte en entier** : le r
 | Nouvelle-Zélande | 5 357 300 au 30 juin 2026 | 268 838 km² | Stats NZ |
 | Tchad | 20,3 millions en 2024 | 1 284 000 km² | [ONU, World Population Prospects 2024](https://population.un.org/wpp/), CIA World Factbook |
 | Roumanie | 19,07 millions en 2024 | 238 391 km² | Eurostat, INS |
+| Irlande | 5 525 600 en avril 2026 | 70 273 km² | [CSO](https://www.cso.ie/) ; surface recoupée sur Natural Earth |
+| Côte d'Ivoire | 31,9 millions en 2024, 32,2 retenus (croissance d'une année au plus) | 322 460 km² | [Trésor français](https://www.tresor.economie.gouv.fr/) |
+| Danemark | 6 044 001 en 2026 | 42 952 km², sans le Groenland ni les Féroé | [ministère danois](https://um.dk/) |
+| Suisse | 9 127 100 fin 2025 | 41 285 km² | [aboutswitzerland](https://www.aboutswitzerland.eda.admin.ch/), swissinfo |
+| Colombie | 53,4 millions en 2025 | 1 141 748 km² | DANE ; surface recoupée sur Natural Earth |
+| Équateur | 18 135 478 en 2024 | 256 370 km², Galápagos comprises | INEC ; surface recoupée sur Natural Earth |
 | Sénégal | 18,5 millions en 2024 | 196 722 km² | ONU 2024 |
 | Mali | 24,5 millions en 2024 | 1 240 192 km² | ONU 2024 |
 
@@ -80,10 +86,56 @@ Dessins : [country-flags](https://github.com/hampusborgos/country-flags), repris
 - Kora de 21 cordes, griots des deux pays : [Kora](https://en.wikipedia.org/wiki/Kora_(instrument)), [Met](https://www.metmuseum.org/art/collection/search/748140). Pirogues peintes : [CS Monitor](https://www.csmonitor.com/World/2026/1207/senegal-dakar-pirogues-race), [IRD](https://books.openedition.org/irdeditions/43862). Manuscrits de Tombouctou : [Cambridge](https://www.cambridge.org/).
 - « Pincez tous vos koras, frappez les balafons », Senghor : [académie de Normandie](https://prim27.ac-normandie.fr/IMG/pdf/1._hymne_senegal.pdf). « Pour l'Afrique et pour toi, Mali » : [Le Mali](https://en.wikipedia.org/wiki/Le_Mali) *(une seule source)*.
 
+## La carte des familles
+Une famille est une histoire commune, pas une couleur commune. Les listes ne sont pas complètes (l'Iran a des couleurs proches sans être de la famille, la Pologne est slave sans ces couleurs) et le jeu ne dit jamais qu'elles le sont.
+- **La grande croix** : le Danemark, peint dans un armorial du XIVe siècle (Gelre) ; Norvège et Islande, voir plus bas. Finlande, 1918 : [ministère finlandais](https://um.fi/current-affairs/-/asset_publisher/gc654PySnjTX/content/90-vuotias-suomen-lippu), [histoire](https://stm.fi/en/web/intermin/flag-and-arms/about-the-flag/history-of-the-flag).
+- **Trois bandes debout** : France, 15 février 1794. Aucune date n'est donnée pour l'Italie, la Belgique : non confirmées. La Belgique a un roi : le jeu nomme donc l'Italie et l'Irlande quand il dit « c'est le peuple qui décide ».
+- **Vert, jaune, rouge** : voir Sénégal et Mali.
+- **Le croissant** : emblème de Byzance bien avant l'islam, puis drapeau ottoman au XVIIIe siècle : [Star and crescent](https://en.wikipedia.org/wiki/Star_and_crescent), [Stripes](https://www.stripes.com/). Comment il est passé de l'un à l'autre est discuté.
+- **Blanc, bleu, rouge** : congrès de Prague, 1848 : [Pan-Slavic colors](https://en.wikipedia.org/wiki/Pan-Slavic_colors) ; la Serbie avait déjà ces couleurs en 1835, le jeu ne dit pas que chaque drapeau date de Prague. « Voda » : [Wiktionnaire](https://en.wiktionary.org/wiki/voda). Pierre le Grand, 1693, et les tissus commandés dès 1667 : [Flag of Russia](https://en.wikipedia.org/wiki/Flag_of_Russia), [FOTW](https://www.crwflags.com/fotw/flags/ru~old.html) ; le jeu dit « on n'est pas sûr ».
+- **Le petit coin** : Canada, 15 février 1965 : [canada.ca](https://www.canada.ca/), [Encyclopédie canadienne](https://www.thecanadianencyclopedia.ca/).
+- **Jaune, bleu, rouge** : voir Colombie et Équateur. Aucun lien trouvé avec la Roumanie ni le Tchad.
+
+## Irlande et Côte d'Ivoire
+- Meagher, 1848 ; vert, orange et la paix entre eux : [gouvernement irlandais](https://www.gov.ie/en/publication/adc448-the-national-flag), [History Ireland](https://historyireland.com/). L'origine du tout premier exemplaire est contestée : le jeu le dit. L'orange, c'est Guillaume III d'Orange, roi en Irlande de 1689 à 1702, arrière-petit-fils de Guillaume le Taciturne.
+- Loi ivoirienne du 3 décembre 1959, sens des couleurs : [Abidjan.net](https://news.abidjan.net/). Aucune source ne parle d'une copie de l'un sur l'autre.
+- Murielle Ahouré, 2 mars 2018, 60 mètres en salle, Birmingham, drapeau emprunté : [World Athletics](https://worldathletics.org/), [Irish Post](https://www.irishpost.com/).
+- Cacao, environ 40 % du monde ; une soixantaine de langues (76 selon Ethnologue) : [Université Laval](https://www.axl.cefan.ulaval.ca/afrique/cotiv.htm). Attiéké : [UNESCO, 2024](https://ich.unesco.org/fr/RL/02086). Pas de serpents : [National Geographic](https://www.nationalgeographic.com/).
+- Dublin, « Dubh Linn », Vikings vers 841 : [Visit Dublin](https://www.visitdublin.com/).
+- Yamoussoukro, capitale en 1983, village natal d'Houphouët-Boigny. Basilique consacrée en 1990, plus grande église selon [Guinness](https://guinnessworldrecords.com/world-records/69145-largest-church) ; prix très discuté : [Basilica of Our Lady of Peace](https://en.wikipedia.org/wiki/Basilica_of_Our_Lady_of_Peace).
+- Hymne irlandais retenu le 12 juillet 1926, traduit en 1923 par Liam Ó Rinn, surtout chanté en irlandais à partir des années 1930 : [gov.ie](https://www.gov.ie/en/department-of-the-taoiseach/publications/the-national-anthem/), [Irish News](https://www.irishnews.com/opinion/). « Traduit dans les années 1920 » dans le jeu. L'Abidjanaise, 1960, « terre d'espérance, pays de l'hospitalité » : [Fratmat](https://www.fratmat.info/).
+
+## Danemark et Suisse
+- Croix cousue sur l'habit, Laupen, 1339 ; drapeau fédéral, 1848 : [Département des affaires étrangères](https://www.aboutswitzerland.eda.admin.ch/). Aucun lien trouvé entre les deux croix : « aucun lien prouvé ».
+- 1864, emblème de la Croix-Rouge, couleurs du drapeau suisse échangées : [CICR](https://www.icrc.org/). L'emblème est protégé : il n'est dessiné que dans cette scène, pour raconter son histoire, et le jeu dit ce qu'il protège.
+- Møllehøj, 170,86 m : [Visit Denmark](https://www.visitdenmark.com/). Pointe Dufour, 4 634 m ; quatre langues nationales. Drapeaux d'anniversaire : [denmark.dk](https://denmark.dk/people-and-culture/dannebrog-800-years). Vélos et autos au centre de Copenhague, 2016 : [Forum économique mondial](https://www.weforum.org/). Couronne danoise : [Commission européenne](https://economy-finance.ec.europa.eu/euro/eu-countries-and-euro/denmark-and-euro_en).
+- København, « port des marchands » : [université de Copenhague](https://names.ku.dk/). Berne, boucle de l'Aar, 1191 selon la tradition, l'ours est une légende ; « ville fédérale ».
+- Deux hymnes danois : [National anthems of Denmark](https://en.wikipedia.org/wiki/National_anthems_of_Denmark). Cantique suisse, 1841, officiel en 1981 : [admin.ch](https://www.admin.ch/), [Dictionnaire historique de la Suisse](https://hls-dhs-dss.ch/).
+
+## Colombie et Équateur
+- Miranda, 12 mars 1806, à Jacmel (Haïti), sur le Leander : [FOTW](https://www.crwflags.com/fotw/flags/ve-m.html). Pourquoi ces couleurs : récits nombreux, aucun sûr.
+- Grande Colombie, 1819 à 1831, déjà défaite en 1830 (nom donné plus tard par les historiens) ; « vers 1820 » dans le jeu. Drapeau équatorien de 1860, écu de 1900 : [El Universo](https://www.eluniverso.com/), [El Comercio](https://www.elcomercio.com/) ; colombien de 1861. Vapeur Guayas, 1841.
+- Oiseaux : [Guinness](https://www.guinnessworldrecords.com/). Tortues des Galápagos : [National Geographic](https://www.nationalgeographic.com/). Bananes, et dollar depuis 2000 : [trade.gov](https://www.trade.gov/). Volcan Chiles sur la frontière : [colombia.travel](https://colombia.travel/).
+- Quito, 2 850 m, la capitale la plus proche de l'équateur ; monument à 240 m de la vraie ligne : [Quito](https://en.wikipedia.org/wiki/Quito).
+- Ciclovía, depuis 1974, plus de 120 km : [WRI](https://www.wri.org/).
+- Hymne colombien, 1887, à la radio à 6 h et 18 h, loi 198 de 1995. Hymne équatorien, paroles de 1865 (Mera), le mot « Ecuador » absent : [Primicias](https://www.primicias.ec/) *(une seule source)*.
+
+## Le tableau « Côte à côte »
+Habitants et surfaces : ceux d'en haut, arrondis par le programme ; « pareil » veut dire moins de 20 % d'écart, et `verifier.js` le recalcule. Les deux cartes des pays lointains sont à la même échelle. Ce qui suit a été lu en extraits, le 28 décembre 2026.
+- Arts, listes de l'UNESCO : [Echternach](https://ich.unesco.org/en/RL/dancing-procession-of-echternach-00392), [wayang](https://ich.unesco.org/en/RL/wayang-puppet-theatre-00063), [harpe irlandaise](https://ich.unesco.org/en/RL/irish-harping-01461), [zaouli](https://ich.unesco.org/en/RL/zaouli-popular-music-and-dance-of-the-guro-communities-of-cote-divoire-01255), [chapeau de paille toquilla](https://ich.unesco.org/en/RL/traditional-weaving-of-the-ecuadorian-toquilla-straw-hat-00729), [Djenné](https://whc.unesco.org/fr/activites/1294), [Ennedi](https://whc.unesco.org/en/list/1475), [églises de Moldavie](https://whc.unesco.org/en/list/598).
+- La Ronde de nuit : [Rijksmuseum](https://www.rijksmuseum.nl/en/collection/SK-C-5). Ballets de Monte-Carlo : [gouv.mc](https://en.gouv.mc/Policy-Practice/Culture/The-dissemination-of-culture/Compagnie-des-Ballets). Le Cri : [Nasjonalmuseet](https://www.nasjonalmuseet.no/en/collection/object/NG.M.00939). Sagas, écrites surtout aux XIIIe et XIVe siècles : [Sagas of Icelanders](https://en.wikipedia.org/wiki/Sagas_of_Icelanders). Peinture de points, Papunya : [National Museum of Australia](https://www.nma.gov.au/defining-moments/resources/papunya-tula). Haka, pas seulement une danse de guerre : [Te Ara](https://teara.govt.nz/en/kapa-haka), [newzealand.com](https://www.newzealand.com/int/haka/). Peinture sous verre : [au-senegal.com](https://www.au-senegal.com/les-peintures-sous-verre-art-populaire-du-senegal,066). Heidi : [Projet Gutenberg](https://www.gutenberg.org/ebooks/46409). Chapeau vueltiao : [Sombrero vueltiao](https://en.wikipedia.org/wiki/Sombrero_vueltiao).
+- Langues : au Mali, treize langues nationales sont officielles depuis 2023 et le français est langue de travail ; au Sénégal, le français est officiel et le wolof le plus parlé : [Université Laval, Mali](https://axl.cefan.ulaval.ca/afrique/mali-const-2023.htm), [Sénégal](https://axl.cefan.ulaval.ca/afrique/senegal.htm). Norvégien et islandais, venus du vieux norrois : [Old Norse](https://en.wikipedia.org/wiki/Old_Norse).
+- À la tête des pays, fin 2026 : une présidente en Irlande ([gov.ie](https://www.gov.ie/en/department-of-the-taoiseach/)), un nouveau président en Colombie depuis août 2026 ([Congrès américain](https://www.congress.gov/crs-product/IN12689)). Une présidente en Islande et le président du Mali (le jeu ne parle pas d'élection pour lui) : connus, non relus cette fois. **À relire chaque année.**
+- Sydney à Auckland, environ trois heures d'avion : [Qantas](https://www.qantas.com/).
+
+## Les voyages écartés
+Chine et Vietnam (deux étoiles, une histoire politique qu'un enfant de six ans ne peut pas dénouer), France et Pays-Bas (déjà dit dans Pays-Bas et Luxembourg et dans la carte), Belgique et Allemagne (couleurs proches, rien à raconter de plus), Turquie et Tunisie (une seule surprise, le croissant, qui est dans la carte).
+
 ## Les musiques
 - **Luxembourg** : enregistrement de l'orchestre de la marine des États-Unis, domaine public (notice lue sur [Commons](https://commons.wikimedia.org/wiki/Category:Audio_files_of_national_anthems_performed_by_the_United_States_Navy_Band)), coupé.
-- **Pays-Bas, Indonésie, Monaco, Norvège, Islande, Australie, Nouvelle-Zélande, Roumanie** : rejoués par notre petit orchestre calculé (`outils/rejouer.py`), d'après les partitions MIDI de [Maicarons, openttd-national-anthem](https://github.com/Maicarons/openttd-national-anthem-1), CC BY 4.0. Les compositeurs sont morts depuis plus de soixante-dix ans.
-- **Tchad, Sénégal, Mali** : musiques encore protégées. Le jeu ne les joue pas, et pose une question sur leurs paroles (une très courte citation).
+- **Pays-Bas, Indonésie, Monaco, Norvège, Islande, Australie, Nouvelle-Zélande, Roumanie, Irlande, Danemark, Colombie, Équateur** : rejoués par notre petit orchestre calculé (`outils/rejouer.py`), d'après les partitions MIDI de [Maicarons, openttd-national-anthem](https://github.com/Maicarons/openttd-national-anthem-1), CC BY 4.0. Les compositeurs sont morts depuis plus de soixante-dix ans.
+- **Suisse** : pas de partition sûre sous licence libre trouvée ; le jeu décrit le chant sans le jouer.
+- **Tchad, Sénégal, Mali, Côte d'Ivoire** : musiques encore protégées. Le jeu ne les joue pas, et pose une question sur leurs paroles (une très courte citation).
 
 ## Les photos
 - Amsterdam : [Houses and canals in Amsterdam](https://commons.wikimedia.org/wiki/File:Houses_and_canals_in_Amsterdam_(26277425215).jpg), Tobias Niepel, CC BY 2.0 (notice lue), réduite.

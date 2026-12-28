@@ -75,10 +75,10 @@
       '<path d="M-6 21l3-9l-6-3l-6 4l1-6l7-4l-1-5l-8 0l3-5l7 0l-1-6l5-5l6 1l3 5l-3 3l2 4l7-3l-1 5l-6 4l1 5l7 4l-2 7l-5 2l2-6l-7-3l-3 9zM11 12q9-3 6-13q6 9-2 16z" fill="#ef3340" stroke="#a11c28" stroke-width="1"/><path d="M-3-18l2-4l3 3l3-3l1 4z" fill="#ffc933" stroke="#a87a10" stroke-width=".8"/>';
   };
   I.ecu = D.ecuLux;
-  // les six pas d'un voyage
+  // les sept pas d'un voyage
   D.PAS = [
     '<path d="M6 21V3M6 4q5-3 9 0t6 0v9q-3 3-7 0t-8 0"/>', '<path d="M3 6l6-3l6 3l6-3v15l-6 3l-6-3l-6 3zM9 3v15M15 6v15"/>', '<path d="M4 21V10l5-4v15M9 21V3h7v18M16 9h4v12M2 21h20M12 7h1M12 11h1M12 15h1"/>',
-    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l-4 3"/>', '<path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.800"/><circle cx="17.500" cy="16" r="2.800"/>', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-7 9 0 18M12 3q7 9 0 18"/>'];
+    '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l-4 3"/>', '<path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.800"/><circle cx="17.500" cy="16" r="2.800"/>', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3q-7 9 0 18M12 3q7 9 0 18"/>', '<path d="M3 4h7v16H3zM14 4h7v16h-7zM3 9.500h7M14 9.500h7M3 15h7M14 15h7"/>'];
   D.pas = function (i) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + D.PAS[i] + '</svg>'; };
   R.Dessins = D; if (typeof module !== 'undefined' && module.exports) module.exports = D;
 })(typeof window !== 'undefined' ? window : globalThis);

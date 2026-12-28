@@ -272,7 +272,7 @@ window.ILE_DES_JEUX = {
      texte: "Dis quelles briques tu as : le jeu te propose des modèles qui n’utilisent que celles-là, étape par étape, en 3D que l’on tourne. Puis on cherche pourquoi un mur se casse, combien de façons d’assembler deux briques, et comment un pont porte. Et on construit pour de vrai.",
      apercu: '../jeux/apercus/jeu-briques.jpg'},
     {dossier: 'jeu-pays', titre: "Drapeaux jumeaux", quartier: 'monde',
-     texte: "Deux drapeaux presque pareils : est-ce un hasard ? On les superpose, on compare les deux pays pour de vrai, on bâtit leurs capitales, on remonte le temps, on écoute leurs chansons. Six paires, des Pays-Bas et du Luxembourg au Sénégal et au Mali.",
+     texte: "Deux drapeaux presque pareils : est-ce un hasard ? Une carte du monde montre leurs familles, puis on les superpose, on compare les deux pays pour de vrai, on bâtit leurs capitales, on remonte le temps, on écoute leurs chansons, puis on remplit un tableau : pareil, ou pas ? Neuf paires, des Pays-Bas et du Luxembourg à la Colombie et à l’Équateur.",
      apercu: '../jeux/apercus/jeu-pays.jpg'},
     {dossier: 'jeu-sorties', titre: "Le carnet de sorties", quartier: 'monde',
      texte: "Relier les jeux aux vrais endroits où l’on va : grimper, essayer des métiers, régler un carrefour. On s’exerce ici, on relève un défi là-bas, on garde sa photo.",

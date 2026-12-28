@@ -41,7 +41,7 @@
       var H = g.G, x = g.x, y = g.y, wa = H * D.ratio(q.a), wb = H * D.ratio(q.b), cx = x + wa * e.k;
       s += a(x, y, dr(q.b, H, true)) + '<clipPath id="rideau"><rect x="' + x + '" y="' + (y - 4) + '" width="' + D.n(wa * e.k) + '" height="' + (H + 8) + '"/></clipPath><g clip-path="url(#rideau)">' + a(x, y, dr(q.a, H, true)) + '</g>';
       s += toucher('rien', r(x, y, Math.max(wa, wb), H, 0, 'transparent', 0), 'les deux drapeaux');
-      q.diff.forEach(function (d, i) { var z = d.z, X = x + z[0] * wb, l = (z[2] - z[0]) * wb, Y = y + z[1] * H, h = (z[3] - z[1]) * H; if (l < 48) { l = 48; } if (h < 44) { Y -= (44 - h) / 2; h = 44; } if (e.vus.indexOf(i) < 0) s += toucher('d' + i, r(X, Y, l, h, 0, 'transparent', 0) + (d.aussi || []).map(function (u) { return r(x + u[0] * wb, y + u[1] * H, (u[2] - u[0]) * wb, (u[3] - u[1]) * H, 0, 'transparent', 0); }).join(''), 'ici'); });
+      q.diff.forEach(function (d, i) { var z = d.z, X = x + z[0] * wb, l = (z[2] - z[0]) * wb, Y = y + z[1] * H, h = (z[3] - z[1]) * H; if (l < 48) { l = 48; } if (h < 44) { Y -= (44 - h) / 2; h = 44; } if (e.vus.indexOf(i) < 0) s += toucher('d' + i, r(X, Y, l, h, 0, 'transparent', 0) + (d.aussi || []).map(function (u) { return r(x + u[0] * wb - 6, y + u[1] * H - 6, (u[2] - u[0]) * wb + 12, (u[3] - u[1]) * H + 12, 0, 'transparent', 0); }).join(''), 'ici'); });
       q.diff.forEach(function (d, i) { if (e.vus.indexOf(i) < 0) return; var z = d.z, X = x + z[0] * wb, l = (z[2] - z[0]) * wb; s += r(X - 3, y + z[1] * H - 3, l + 6, (z[3] - z[1]) * H + 6, 8, 'none', 5, ' style="stroke:#ffd34d"') ; });
       q.diff.forEach(function (d, i) { if (e.vus.indexOf(i) < 0) return; var z = d.z, m = borne(S.w / 24, 15, 22), l = d.mot.length * m * 0.56 + 18, X = borne(x + (z[0] + z[2]) / 2 * wb, l / 2 + 6, S.w - l / 2 - 6); s += etiquette(X, borne(d.haut ? y - m * 1.1 : y + (z[1] + z[3]) / 2 * H, m, S.h - m), d.mot, m, '#ffe48c'); });
       s += '<path d="M' + D.n(cx) + ' ' + (y - 8) + 'V' + D.n(y + H + 14) + '" stroke="#1d2440" stroke-width="3" stroke-dasharray="5 6"/>' + poignee('rideau', borne(cx, 26, S.w - 26), y + H + 26, c(0, 0, 21, '#ffd34d') + p('M-5-6l-6 6l6 6M5-6l6 6l-6 6', '', 3.400), 'le rideau');
@@ -102,7 +102,7 @@
 
   /* ---------- remplir : combien de fois le petit pays tient-il dans le grand ? ---------- */
   function deuxPays(g, m, S, place) {      // la même échelle pour les deux ; place : la part laissée en bas
-    var A = T.pays[g], B = T.pays[m], a1 = A.b[2] - A.b[0], a2 = A.b[3] - A.b[1], b1 = B.b[2] - B.b[0], b2 = B.b[3] - B.b[1], h = S.h - (place || 0), k = S.large ? Math.min((h - 34) / a2, (S.w - 70) / (a1 + Math.max(b1, 60 / ((h - 34) / a2)))) : Math.min((S.w - 24) / a1, (h - 60) / (a2 + b2 * 0.75)), v = { k: k };
+    var A = T.pays[g], B = T.pays[m], a1 = A.b[2] - A.b[0], a2 = A.b[3] - A.b[1], b1 = B.b[2] - B.b[0], b2 = B.b[3] - B.b[1], h = S.h - (place || 0), k = S.large ? Math.min((h - 34) / a2, (S.w - 70) / (a1 + Math.max(b1, 60 / ((h - 34) / a2)))) : Math.min((S.w - 24) / Math.max(a1, b1), (h - 60) / (a2 + b2 * (b2 > a2 * 0.8 ? 1.06 : 0.75))), v = { k: k };
     if (S.large) { v.A = [S.w * 0.42 - (b1 * k + 20) / 2 - (A.b[0] + A.b[2]) / 2 * k, h / 2 - (A.b[1] + A.b[3]) / 2 * k]; v.B = [S.w - 24 - Math.max(b1 * k / 2, 44) - (B.b[0] + B.b[2]) / 2 * k, h * 0.5 - (B.b[1] + B.b[3]) / 2 * k]; }
     else { v.A = [S.w / 2 - (A.b[0] + A.b[2]) / 2 * k, 14 - A.b[1] * k]; v.B = [S.w * 0.5 - (B.b[0] + B.b[2]) / 2 * k, h - 30 - B.b[3] * k]; }
     v.pA = 'translate(' + D.n(v.A[0]) + ' ' + D.n(v.A[1]) + ') scale(' + k.toFixed(4) + ')'; v.pB = 'translate(' + D.n(v.B[0]) + ' ' + D.n(v.B[1]) + ') scale(' + k.toFixed(4) + ')'; v.b1 = b1 * k; v.b2 = b2 * k; v.a1 = a1 * k; v.a2 = a2 * k; return v;
@@ -135,7 +135,7 @@
   function semer(k, N, vide) {      // des points à l'intérieur du pays, toujours les mêmes ; vide : [ordonnée, part] : au nord de cette ligne (le désert), presque personne
     var id = k + N; if (POINTS[id]) return POINTS[id]; var P = T.pays[k], g = 7, l = [], cv = typeof document !== 'undefined' && document.createElement('canvas').getContext('2d'), d = cv && new Path2D(P.d), w = cv && P.eau && new Path2D(P.eau), W = P.b[2] - P.b[0], H = P.b[3] - P.b[1], q = 0; if (!cv) return [];
     function al() { g = g * 16807 % 2147483647; return g / 2147483647; }
-    var ec = Math.sqrt(W * H / Math.max(N, 1)) * 0.42; while (l.length < N && q++ < N * 400) { var x = P.b[0] + al() * W, y = P.b[1] + al() * H; if (q % 900 === 0) ec *= 0.85; if (vide && y < vide[0] && al() > vide[1]) continue; if (!cv.isPointInPath(d, x, y) || w && cv.isPointInPath(w, x, y)) continue; if (l.some(function (z) { return Math.abs(z[0] - x) < ec && Math.abs(z[1] - y) < ec; })) continue; l.push([x, y]); }
+    var ec = Math.sqrt(W * H / Math.max(N, 1)) * 0.42; while (l.length < N && q++ < N * 400) { var x = P.b[0] + al() * W, y = P.b[1] + al() * H; if (q % 900 === 0) ec *= 0.85; if (vide && (typeof vide === 'function' ? vide(x, y) && al() > 0.08 : y < vide[0] && al() > vide[1])) continue; if (!cv.isPointInPath(d, x, y) || w && cv.isPointInPath(w, x, y)) continue; if (l.some(function (z) { return Math.abs(z[0] - x) < ec && Math.abs(z[1] - y) < ec; })) continue; l.push([x, y]); }
     return POINTS[id] = l;
   }
   G.gens = {
@@ -297,6 +297,35 @@
     },
     touche: function (q, e, g, Z) { if (e.fin) return; Z.resultat(g === q.intrus, !e.non.length); if (g !== q.intrus) { if (e.non.indexOf(g) < 0) e.non.push(g); Z.bruit('non'); return Z.dit(q.dits && q.dits[g] || q.non); } e.fin = true; Z.bruit('juste'); Z.fini(q.oui); },
     coup: function (q) { return { g: q.intrus }; }, travers: function (q) { return { g: q.montre[0] }; }
+  };
+  /* ---------- le monde entier : une couleur par famille ; on en touche une, et l'on y va ---------- */
+  function cases(n, x, y, w, h, col) { var li = Math.ceil(n / col), l = [], i; for (i = 0; i < n; i++) { var j = Math.floor(i / col), nb = j === li - 1 ? n - j * col : col; l.push([x + (i - j * col) * w / nb, y + j * h / li, w / nb, h / li]); } return l; }
+  G.monde = {
+    init: function () {},
+    dessin: function (q, e, S) {
+      var F = q.familles, cote = S.w > S.h * 1.45, wc = cote ? S.w * (S.h < 420 ? 0.5 : 0.58) : S.w, bas = !cote && S.w > 380 && S.h < 460, hc = cote ? S.h : Math.min(S.w / 1.66, bas ? S.h - 159 : S.h * 0.56), s = fond(S, '#bfe3ec') + (R.Monde ? R.Monde.familles(0, 0, wc, hc, { groupes: F, touche: 1 }) : ''), B = cote ? cases(F.length, wc, 0, S.w - wc, S.h, 2) : cases(F.length, 0, hc, S.w, S.h - hc, bas ? 3 : S.w > 520 ? 4 : 2);      // bas : un petit téléphone couché, trois boutons par ligne pour qu'ils gardent la taille d'un doigt
+      s += r(cote ? wc : -3, cote ? -3 : hc, S.w + 6, S.h + 6, 0, '#fffaf0', 2);
+      return s + F.map(function (f, i) { var b = B[i], m = borne(Math.min(b[2] / 9, b[3] / 4.4), 13, 21), debout = b[3] > 84, fh = debout ? Math.min(b[3] - m * 1.5 - 24, (b[2] - 30) / D.ratio(f.k), 92) : Math.min(b[3] - 20, 40, b[2] * (bas ? 0.2 : 0.34) / D.ratio(f.k)), fw = fh * D.ratio(f.k), X = b[0] + b[2] / 2, Y = b[1] + b[3] / 2, la = b[2] - fw - 26, mots = D.lignes(f.nom, Math.floor(la / (m * 0.54))), mm = Math.min(m, la / (Math.max.apply(null, mots.map(function (z) { return z.length; })) * 0.54), (b[3] - 12) / mots.length / 1.12);
+        return toucher('f' + i, r(b[0] + 4, b[1] + 4, b[2] - 8, b[3] - 8, 14, f.f, 2.4) + (debout ? a(X - fw / 2, b[1] + 10, dr(f.k, fh, true)) + r(b[0] + 7, b[1] + fh + 14, b[2] - 14, b[3] - fh - 21, 10, '#fffaf0', 0) + t(X, b[1] + fh + 14 + (b[3] - fh - 21) / 2 + m * 0.35, Math.min(m, (b[2] - 22) / f.nom.length / 0.55), f.nom) : r(b[0] + fw + 15, b[1] + 7, b[2] - fw - 22, b[3] - 14, 10, '#fffaf0', 0) + a(b[0] + 10, Y - fh / 2, dr(f.k, fh, true)) + D.bloc(b[0] + fw + 15 + (b[2] - fw - 22) / 2, Y, mm, f.nom, Math.floor(la / (m * 0.54)))) + (q.fait && q.fait(i + 1) ? c(b[0] + b[2] - 14, b[1] + 14, 10, '#ffd34d', 2) + p('M' + (b[0] + b[2] - 19) + ' ' + (b[1] + 14) + 'l4 4l6-8', '', 2.6) : ''), f.nom); }).join('');
+    },
+    touche: function (q, e, g, Z) { Z.bruit('pose'); Z.va(+g.slice(1) + 1); }, coup: function () { return { g: 'f0' }; }
+  };
+
+  /* ---------- peindre : on touche un drapeau, il s'envole et habille son pays ---------- */
+  G.peindre = {
+    init: function (q, e) { e.la = []; e.vole = null; },
+    dessin: function (q, e, S) {
+      var L = q.liste, cote = S.w > S.h * 1.35, wc = cote ? S.w * 0.6 : S.w, hc = cote ? S.h : S.h * (L.length > 7 ? 0.5 : 0.58), x0 = cote ? wc : 0, y0 = cote ? 0 : hc, w = S.w - x0, h = S.h - y0, n = L.length, col = 1, mieux = -1, j, s = fond(S, '#bfe3ec') + (R.Monde ? R.Monde.familles(0, 0, wc, hc, { liste: L, poses: e.la, rond: q.rond, zoom: q.zoom }) : ''), C = R.Monde ? R.Monde.centres : {}, vol = '';
+      for (j = 1; j <= 6; j++) { var g0 = Math.min((w / j - 16) / 1.6, h / Math.ceil(n / j) - 32, 110) * (n % j ? 0.92 : 1); if (g0 > mieux) { mieux = g0; col = j; } }
+      s += r(x0 - 3, y0, w + 6, h + 4, 0, '#fffaf0', 2); cases(n, x0, y0, w, h, col).forEach(function (b, i) {
+        var k = L[i], fh = Math.min((w / col - 16) / D.ratio(k), b[3] - 36, 110), fw = fh * D.ratio(k), X = b[0] + b[2] / 2, Y = b[1] + b[3] / 2 - 10, ok = e.la.indexOf(k) >= 0, f = r(b[0] + 3, b[1] + 3, b[2] - 6, b[3] - 6, 12, ok ? '#d8f1cf' : '#fff', 2) + a(X - fw / 2, Y - fh / 2, dr(k, fh, true)) + t(X, Y + fh / 2 + 17, Math.min(borne(b[2] / 9.5, 12.5, 16), (b[2] - 8) / q.noms[k].length / 0.56), q.noms[k]); s += ok ? f : toucher(k, f, q.noms[k]);
+        if (e.vole === k && C[k]) { var u = e.u * (2 - e.u), H = fh * (1 - 0.7 * u); vol = a(X + (C[k][0] - X) * u - H * D.ratio(k) / 2, Y + (C[k][1] - Y) * u - H / 2 - Math.sin(u * Math.PI) * 30, dr(k, H, true)); }
+      }); return s + vol;
+    },
+    boutons: function (q, e) { return e.la.length > 2 && e.la.length < q.liste.length ? [{ i: 0, mot: 'Et tous les autres !' }] : []; },
+    touche: function (q, e, k, Z) { if (e.la.indexOf(k) >= 0) return; e.vole = k; Z.bruit('roule'); Z.anime(650, function (u) { e.u = u; }, function () { e.vole = null; e.la.push(k); Z.bruit('pose'); if (e.la.length === q.liste.length) Z.fini(q.oui); else Z.dit(q.dits && q.dits[k] || q.noms[k] + ' !'); }); },
+    presse: function (q, e, i, Z) { var l = q.liste.filter(function (k) { return e.la.indexOf(k) < 0; }), n = 0; Z.anime(220 * l.length, function (u) { while (n < Math.floor(u * l.length + 0.001)) { e.la.push(l[n++]); Z.bruit('pose'); } }, function () { while (n < l.length) e.la.push(l[n++]); Z.fini(q.oui); }); },
+    coup: function (q, e) { var k = q.liste.filter(function (k) { return e.la.indexOf(k) < 0; })[0]; return e.la.length > 2 ? { b: 0 } : { g: k }; }
   };
   G.outils = { borne: borne, fond: fond, colline: colline, nuage: nuage, etiquette: etiquette, ombre: ombre, terre: terre };
   R.Gestes = G; if (node && typeof module !== 'undefined') module.exports = G;

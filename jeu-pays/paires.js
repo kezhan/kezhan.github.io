@@ -1,10 +1,11 @@
-/* Les voyages. Un voyage : { id, a, b, titre, pas: [six pas { nom, etapes }] } ; une étape : un geste de gestes.js et ses données.
+/* Les voyages. Un voyage : { id, a, b, titre, pas: [six pas { nom, etapes }, et un septième ajouté par compare.js] } ; une étape : un geste de gestes.js et ses données.
  * Un texte écrit en liste va du plus simple au plus fouillé : [on montre, on lit un peu, on cherche les raisons]. min / max : pour quels niveaux l'étape existe.
  * « suite » : la question qui donne envie d'aller plus loin ; elle est écrite sur le bouton. Chaque fait et son année : SOURCES.md. */
 (function (R) {
   'use strict';
   var node = typeof require !== 'undefined', D = R.Dessins || node && require('./dessins.js'), X = R.Scenes || node && require('./scenes.js'), ONDES = R.Ondes || node && require('./ondes.js'), V = { liste: [] };
-  V.un = function (id) { return V.liste.filter(function (x) { return x.id === id; })[0]; };
+  V.toutes = function () { return (V.carte ? [V.carte] : []).concat(V.liste); };      // la carte des familles (familles.js), puis les voyages
+  V.un = function (id) { return V.toutes().filter(function (x) { return x.id === id; })[0]; };
   V.noms = ['Les drapeaux', 'Les deux pays', 'Les capitales', 'Remonter le temps', 'Les hymnes', 'La grande famille'];
   V.ajouter = function (x) { x.pas = x.pas.map(function (l, i) { return { nom: V.noms[i], etapes: l }; }); V.liste.push(x); };
   V.PARI = [{ mot: 'Un hasard', ico: 'des' }, { mot: 'La même famille', ico: 'famille' }, { mot: 'Une copie', ico: 'copie' }];
