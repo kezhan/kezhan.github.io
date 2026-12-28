@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 120 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 121 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -36,7 +36,7 @@
 - `jeu-planetes` (Sciences) Les planètes, la gravité, le jour et la nuit.
 - `jeu-corps` (Sciences) Les sens, le squelette, le cœur, la digestion.
 - `jeu-lumiere` (Sciences) D’où viennent les ombres et les couleurs.
-- `jeu-meteo` (Sciences) Lire un thermomètre, suivre le cycle de l’eau.
+- `jeu-engrenages` (Techniques et numérique) Transmettre un mouvement, soulever avec moins d’effort.
 - `jeu-3d-corps` (Sciences) Suivre le sang, l’air et les aliments dans le corps.
 - `jeu-microscope` (Sciences) Du visible à l’invisible : les cellules.
 - `jeu-3d-fusee` (Sciences) Construire une fusée par étages, tourner autour de la Terre.
@@ -66,6 +66,7 @@
 - `jeu-3d-abeilles` (Sciences) La vie de la ruche et la pollinisation.
 - `jeu-3d-safari` (Sciences) Observer les animaux dans leur milieu.
 - `jeu-gardiens` (Sciences) Trier, économiser, protéger.
+- `jeu-meteo` (Sciences) Lire un thermomètre, suivre le cycle de l’eau.
 - `jeu-3d-ocean` (Sciences) Les animaux de la surface aux abysses.
 - `jeu-3d-volcan` (Sciences) Pourquoi un volcan entre en éruption.
 - `jeu-3d-dinos` (Sciences) Remonter un squelette, lire les fossiles, comparer des tailles.
@@ -130,11 +131,11 @@
 - `jeu-pixel` (Formes et espace) Copier sur un quadrillage, faire une symétrie.
 - `jeu-artistes` (Musique et arts) Peindre à la manière des artistes.
 - `jeu-films` (Musique et arts) Voir une œuvre de près, faire bouger une idée, ou comprendre un arc-en-ciel.
+- `jeu-scene` (Vivre et grandir) Jouer une scène, danser un rythme, faire parler une image. Au-delà du programme.
 - `jeu-grandes-oeuvres` (Techniques et numérique) Fouiller une œuvre à la loupe, en suivre les lignes, la refaire. Au-delà du programme.
 - `jeu-studio` (Musique et arts) Fabriquer un dessin animé image par image.
 - `jeu-robot` (Techniques et numérique) Donner des ordres précis, corriger ses erreurs.
 - `jeu-atelier-robot` (Techniques et numérique) Prévoir un trajet, programmer un robot en blocs et en Python, trouver l’erreur.
-- `jeu-engrenages` (Techniques et numérique) Transmettre un mouvement, soulever avec moins d’effort.
 - `jeu-3d-chantier` (Techniques et numérique) Construire une école : leviers, poulies, plans et étapes.
 
 ## Voyager
@@ -177,6 +178,7 @@
 - **relier** `jeu-solfege`, `jeu-melodies`, `jeu-rythmes`, `jeu-orchestre`, `partitions`, `jeu-carnet-musique`, `jeu-instruments`, `jeu-son`, `jeu-notes` : Lire les notes, entendre les hauteurs, tenir le rythme, diriger, jouer au piano, au xylophone, à la batterie, à la flûte, au ukulélé et à la guitare, le carnet pour préparer son cours, le labo pour comprendre le son, et la note en vrai pour la fabriquer à la maison et la faire entendre au micro : un seul chemin de musique (ticket K17).
 - **relier** `jeu-frise`, `jeu-histoire`, `jeu-musee`, `jeu-mythes` : La grande frise montre cinq parties du monde qui avancent ensemble, et fait agir sur une cause ; la machine range les objets de six époques, le musée montre les œuvres, le théâtre joue les récits. La frise mène aux trois.
 - **relier** `jeu-origines`, `jeu-frise`, `jeu-langues` : La malle part d’un mot ou d’un objet de tous les jours et remonte à sa raison ; la frise montre les époques, l’école des langues apprend à parler. La malle mène aux deux.
+- **relier** `jeu-scene`, `jeu-films`, `jeu-danse`, `jeu-raconter` : La scène fait agir : dire deux mots de six façons, placer des acteurs et une lampe, frapper le rythme de six danses du monde et en faire les pas, tenir la caméra, monter trois images. Le petit cinéma raconte une œuvre en mouvement, le studio de danse apprend des chorégraphies entières, « À toi de raconter » prépare une histoire à dire.
 - **relier** `jeu-grandes-oeuvres`, `jeu-films`, `jeu-musee`, `jeu-artistes`, `jeu-regards` : Les grandes œuvres fait agir sur une vraie image : la loupe, les lignes cachées, la lumière ou la couleur que l’on éteint, le cadre, l’arche à monter, sa propre version ; le petit cinéma raconte une œuvre en mouvement, le musée en montre soixante, l’atelier des artistes fait peindre à leur manière, celui des regards change de façon de voir une pomme. Le jeu reprend les images du cinéma et du musée, sans les copier.
 - **relier** `jeu-grandes-musiques`, `jeu-melodies`, `jeu-regards`, `jeu-notes` : Les grandes musiques fait entrer dans une œuvre précise : l’écouter en entier, en suivre l’air, en séparer les voix, la diriger, la changer, la rejouer, et lire son histoire ; la boîte à mélodies fait inventer, l’atelier des regards va du battement au style avec un seul air, la note en vrai se fabrique à la maison. Le jeu mène à tous.
 - **relier** `jeu-recits`, `jeu-mythes`, `jeu-riviere`, `jeu-histoires`, `jeu-raconter`, `jeu-spectacle` : Entre dans l’histoire fait vivre une scène d’un livre précis, puis lire et dire le vrai passage ; le théâtre des mythes joue les récits des peuples, la rivière change la façon d’écrire, la fabrique invente, le petit théâtre fait raconter à quelqu’un, le spectacle montre la scène. Le jeu mène à tous.

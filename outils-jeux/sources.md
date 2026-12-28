@@ -807,6 +807,7 @@ Avant cette date, les sites officiels étaient fermés à nos essais et les sour
 - Même texte, partie CE1 : les 15 lignes des nombres jusqu'à mille ont été relues dans le texte entier. **Les autres parties (à partir des fractions) n'ont été lues que par extraits, le 27 décembre 2026** : le site du ministère était fermé à cette session. Les extraits viennent d'une recherche, dans l'[annexe 4](https://www.education.gouv.fr/sites/default/files/document/Annexe%204%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20du%20cycle%202-403821.pdf), dans une [copie du CE1 seul](https://rep49.home.blog/wp-content/uploads/2024/11/prog-maths-2024-ce1.pdf), dans le [calcul mental du CE1 de la circonscription de Crest](https://ien-crest.web.ac-grenoble.fr/sites/default/files/Media/document/CE1%20Exercices%20mathsmentales%20et%20programmes2025.pdf) et dans la [synthèse de l'académie de Toulouse](https://pedagogie.ac-toulouse.fr/prim46/system/files/2025-01/Synth%C3%A8se%20Programmes%20math%C3%A9matiques%20cycle%202.pdf). Le cahier le dit au parent, et ces parties portent `extrait: true`. À faire quand le PDF s'ouvre : `lignes.js fr-ce1-maths texte.txt`, corriger, puis enlever `extrait`.
 - Même texte, partie CE2 : **toutes les lignes n’ont été lues que par extraits, le 27 décembre 2026** (site du ministère fermé à cette session). Chaque partie porte `extrait: true` et le cahier le dit au parent ; quand la fin d’une ligne restait incertaine, elle commence par « À relire dans le texte officiel : » et n’est pas une citation. Extraits de l’[annexe 4](https://www.education.gouv.fr/sites/default/files/document/Annexe%204%20%E2%80%93%20Programme%20de%20math%C3%A9matiques%20du%20cycle%202-403821.pdf), d’une [copie du CE2 seul](https://rep49.home.blog/wp-content/uploads/2024/11/prog-maths-2024-ce2.pdf), du [récapitulatif du cycle 2 de la circonscription Besançon 4](https://besancon4.circo25.ac-besancon.fr/wp-content/uploads/sites/3/2024/11/PROG-Recapitulatif-C2-Maths.pdf), du [référentiel Teetsh](https://teetsh.com/referentiels/france/cycle2/mathematiques/), d’un [résumé par niveaux](https://maitresselunicole.fr/wp-content/uploads/2025/03/resume-par-niveaux-programme-de-mathematiques-cycle-2-2024-1.pdf) et de la [synthèse de l’académie de Toulouse](https://pedagogie.ac-toulouse.fr/prim46/system/files/2025-01/Synth%C3%A8se%20Programmes%20math%C3%A9matiques%20cycle%202.pdf). Rien trouvé pour le repérage dans l’espace ni pour les nombres ordinaux au CE2, et d’autres lignes de monnaie dont le niveau restait incertain : elles ne sont pas dans le cahier. À faire quand le PDF s’ouvre : `lignes.js fr-ce2-maths texte.txt`, corriger, compléter, puis enlever `extrait`.
 - France, mathématiques du cycle 3 (arrêté du 10 avril 2025, BO n° 16 du 17 avril 2025, appliqué en CM1 depuis la rentrée 2025), partie CM1 : **toutes les lignes n’ont été lues que par extraits de recherche** (site du ministère fermé à cette session). Chaque ligne de `jeu-programme/programmes/fr-cm1-maths.js` commence donc par « À relire dans le texte officiel : » et n’est pas une citation. Extraits du [programme de cycle 3](https://www.education.gouv.fr/sites/default/files/programme-de-math-matiques-pour-le-cycle-3-439827.pdf), d’une [copie](https://reforme.education/app/uploads/2025/04/Programme-maths-cycle-3.pdf), du [référentiel Teetsh](https://teetsh.com/referentiels/france/cycle3/mathematiques/) et du [tableau de géométrie de l’académie de Bordeaux](https://ent2d.ac-bordeaux.fr/disciplines/mathematiques/wp-content/uploads/sites/3/2025/06/Géométrie-plane-Cycle-3-2025-Tableau-synoptique.pdf). **La moyenne et le rapporteur n’ont pas été vus dans la partie CM1 : ils n’ont pas de ligne.** À vérifier dans le texte entier.
+- Même texte (cycle 3), partie CM2 : le nouveau programme s’applique au CM2 **depuis la rentrée 2026-2027** (au CM1 et en 6e depuis 2025) : [BO n° 16 du 17 avril 2025](https://education.gouv.fr/bo/2025/Hebdo16/MENE2504620A), [Éduscol](https://eduscol.education.gouv.fr/5712/ressources-d-accompagnement-du-programme-de-mathematiques-au-cycle-3). **Aucune page officielle n’a pu être ouverte, le 28 décembre 2026** : les 76 lignes de `jeu-programme/programmes/fr-cm2-maths.js` viennent d’extraits de recherche, commencent par « À relire dans le texte officiel : » et ne sont pas des citations. Extraits du [livret d’accompagnement du CM2](https://eduscol.education.gouv.fr/sites/default/files/document/2026-livret-accompagnement-mathematiques-cm2-128556.pdf), des [exemples de mise en œuvre](https://eduscol.education.gouv.fr/sites/default/files/document/exemplesmiseenoeuvrecm2-mathpdf-111537.pdf), de [SOS Cartables](https://sos-cartables.fr/nouveaux-programmes-mathematiques-cm2/), de [La salle des maitres](https://www.lasalledesmaitres.com/progression-maths-cm2/) et de [Caméléo](https://cameleo-studio.com/cm2/mathematiques/). Vu dans ces extraits : les nombres jusqu’à 999 999 999, les fractions, les décimaux jusqu’aux millièmes, le décimal fois un entier, la division décimale, les aires, le volume en cm³, les durées avec les secondes, la proportionnalité par le raisonnement, « a chances sur b », les programmes de calcul. **Pas vu, et dit au parent dans la ligne (« sans doute » ou « peut-être plus loin que le CM2 »)** : le décimal fois un décimal, les pourcentages, les échelles, la vitesse, la longueur du cercle, la moyenne, le diagramme en secteurs. Le rapporteur : les extraits se contredisent.
 - Téléchargés, pas encore découpés : mathématiques des cycles 1 et 3, français des cycles 2 et 3, BO n° 22 et n° 24 de 2026, plan d'études luxembourgeois 2026, National Curriculum anglais (primaire).
 
 ### Le cahier, mathématiques du CM1 : les petites histoires (ticket P4)
@@ -819,6 +820,25 @@ Consulté le 28 décembre 2026.
 | Le mètre : décidé en 1791 comme la dix-millionième partie du quart du tour de la Terre ; Delambre et Méchain mesurent de 1792 à 1798 | confirmé | [Springer](https://link.springer.com/article/10.1007/s13137-023-00218-9) ; [National Geographic](https://www.nationalgeographic.com/history/history-magazine/article/french-revolution-toppled-king-forged-metric-system) | extrait |
 | « Calcul » vient du latin *calculus*, petit caillou | confirmé | [Larousse](https://www.larousse.fr/encyclopedie/philosophie/calcul/191299) ; [Académie française](https://dictionnaire-academie.fr/article/DNP0615) | extrait |
 | Pascal et Fermat s’écrivent en 1654 sur le partage d’un jeu interrompu | confirmé | [American Physical Society](https://www.aps.org/apsnews/2009/07/pascal-letters-fermat-points) ; [Problem of points](https://en.wikipedia.org/wiki/Problem_of_points) | extrait |
+
+### Le cahier, mathématiques du CM2 : les petites histoires (ticket P4)
+Consulté le 28 décembre 2026. Tout est lu en extraits de recherche ; les adresses d’Etymonline, World History, York et McGill sont notées de mémoire, la page exacte est à retrouver. De mémoire aussi : les faits simples des exercices (masses, longueurs, prix imaginés).
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| « Million » vient de l’italien *millione*, grand mille ; les Romains disaient *decies centena milia* | confirmé | [Etymonline](https://www.etymonline.com/word/million) ; [Observatoire de Paris](https://dictionary.obspm.fr/terms/million) | extrait |
+| Le papyrus Rhind, copié par Ahmès : ses premiers problèmes partagent des pains entre dix hommes | confirmé ; la date varie, de 1650 à 1550 avant notre ère : le cahier dit « plus de 3 500 ans » | [Rhind Mathematical Papyrus](https://en.wikipedia.org/wiki/Rhind_Mathematical_Papyrus) | extrait |
+| Stevin, 1585, *La Disme* : des petits numéros entourés, pas de virgule | confirmé | [MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Stevin/) | extrait |
+| Recorde, 1557 : le signe =, deux parallèles, « rien ne peut être plus égal » | confirmé | [MacTutor](https://mathshistory.st-andrews.ac.uk/Miller/mathsym/operation/) ; [Robert Recorde](https://en.wikipedia.org/wiki/Robert_Recorde) | extrait |
+| × chez Oughtred (1631), ÷ chez Rahn (1659) | confirmé pour ces livres ; le cahier ne dit pas « le premier » | [MacTutor](https://mathshistory.st-andrews.ac.uk/Miller/mathsym/operation/) | extrait |
+| Le loup, la chèvre et le chou, dans un recueil du 9e siècle attribué à Alcuin | confirmé ; l’auteur est discuté | [Wolf, goat and cabbage](https://en.wikipedia.org/wiki/Wolf,_goat_and_cabbage_problem) | extrait |
+| % vient de *per cento*, raccourci peu à peu | confirmé | [Shady Characters](https://shadycharacters.co.uk/2015/03/percent-sign/) ; [Percent sign](https://en.wikipedia.org/wiki/Percent_sign) | extrait |
+| Archimède : 96 côtés, pi entre 3 + 10/71 et 3 + 1/7 | confirmé | [Measurement of a Circle](https://en.wikipedia.org/wiki/Measurement_of_a_Circle), l’adresse est de mémoire | extrait |
+| Le kilogramme : un litre d’eau, le modèle en platine de 1799, plus aucun objet depuis 2019 | confirmé | [Kilogram](https://en.wikipedia.org/wiki/Kilogram) | extrait |
+| Ératosthène : 7,2 degrés, un cinquantième du tour | confirmé ; le récit nous vient d’auteurs plus tardifs | [World History](https://www.worldhistory.org/Eratosthenes/) | extrait |
+| Euler, lettre du 14 novembre 1750 : faces + sommets − arêtes = 2 ; Descartes, plus tôt, sans le publier | confirmé | [arXiv 1710.03982](https://arxiv.org/pdf/1710.03982) | extrait |
+| Nightingale, 1858 : le disque des causes de mort des soldats | confirmé | [York](https://www.york.ac.uk/depts/maths/histstat/) ; [McGill](https://www.mcgill.ca/oss/) | extrait |
+| « Algorithme » vient du nom d’al-Khwarizmi | confirmé | NPR et université de Melbourne, pages non notées | extrait |
 
 ### Le cahier, sciences du CP au CE2 (ticket P9)
 Consulté le 28 décembre 2026. **Aucune page officielle n'a pu être ouverte** (site du ministère fermé à cette session) : tout vient d'extraits de recherche. Chaque ligne de `fr-cp-sciences.js`, `fr-ce1-sciences.js` et `fr-ce2-sciences.js` commence donc par « À relire dans le texte officiel : » et n'est pas une citation ; le découpage en lignes est le nôtre.
@@ -1377,6 +1397,19 @@ Six phrases ajoutées à `joueurs/citations.js`, lues par extraits de recherche 
 - Rabindranath Tagore, « Gitanjali », 35 : [Poetry Foundation](https://www.poetryfoundation.org/poems/45668/gitanjali-35).
 
 Écartées, faute d'avoir pu confirmer le texte : Malala Yousafzai (Nations unies, 2013), Ibn al-Haytham (« Doutes sur Ptolémée »).
+
+Dix de plus, le 28 décembre 2026. **Neuf ont été lues dans le texte entier de l'œuvre** (copies publiques de Project Gutenberg et de Standard Ebooks), puis traduites par nous quand elles sont en anglais :
+
+- La Fontaine, « Le Lion et le Rat », livre II, fable 11, 1668, le vers 2 et les deux derniers : [Fables](https://www.gutenberg.org/ebooks/56327).
+- L. M. Montgomery, *Anne of Green Gables*, 1908, ch. 21 : « isn't it nice to think that tomorrow is a new day with no mistakes in it yet? » : [texte](https://www.gutenberg.org/ebooks/45).
+- L. M. Alcott, *Little Women*, seconde partie, 1869, ch. 44 : « I'm not afraid of storms, for I'm learning how to sail my ship » : [texte](https://www.gutenberg.org/ebooks/514). C'est Amy qui parle.
+- K. Gibran, *The Prophet*, 1923 : « It is when you give of yourself that you truly give » (On Giving) et « in the dew of little things the heart finds its morning and is refreshed » (On Friendship) : [texte](https://www.gutenberg.org/ebooks/58585).
+- L. Carroll, *Alice*, 1865, ch. 10 : « it's no use going back to yesterday, because I was a different person then » : [texte](https://www.gutenberg.org/ebooks/11).
+- H. Keller, *The Story of My Life*, 1903, ch. 4 : « Everything had a name, and each name gave birth to a new thought » : [texte](https://www.gutenberg.org/ebooks/2397).
+- M. Wollstonecraft, *A Vindication of the Rights of Woman*, 1792, ch. 4 : « I do not wish them to have power over men; but over themselves » : [texte](https://www.gutenberg.org/ebooks/3420).
+- La dixième, al-Kindi, *Sur la philosophie première*, n'a été lue que par extrait de recherche : « We must not be ashamed to admire the truth or to acquire it, from wherever it comes » : [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/al-kindi/). À relire en entier.
+
+Écartées aussi : Maryam Mirzakhani (deux dates se contredisent), George Sand (lettre de 1862 non retrouvée), Wisława Szymborska et Christine de Pizan (texte exact non lu).
 
 ## Le labo du vivant (`jeu-vivant`)
 Ticket K12, 27 décembre 2026. Les pages n’ont pas pu être ouvertes depuis l’environnement de travail : tout a été lu par **extraits de recherche** seulement. Une exception : les lettres d’ADN, qui sont de vraies données, lues en entier.
@@ -2525,9 +2558,35 @@ Lu en résumé de recherche, pas page entière.
 - GPS : premier satellite en 1978, pleine capacité déclarée le 27 avril 1995 (U.S. Air Force) ; la NASA écrit 1993 : https://media.defense.gov/2023/Feb/10/2003159890/-1/-1/1/GPS%20FACTSHEET.PDF . Gladys West : https://spectrum.ieee.org/gladys-west-hidden-figure-gps
 - Calculé : 360 ÷ 24 = 15° par heure ; 4 s font 1 minute d’angle, soit 1 mille marin (1 852 m) à l’équateur ; la lumière fait 300 km en 1 ms.
 
+## La scène (`jeu-scene`), vérifié le 28 décembre 2026
+
+**Les faits** ont été lus dans des extraits de recherche web, presque jamais en page entière. **Les dessins**, les décors, les marionnettes et le visage de pierre sont les nôtres, calculés par le jeu. **Les sons** aussi : tambours, mains, guitare, grelots et bruitages sont calculés, aucun n’est un enregistrement. **Les images vraies** viennent du Cleveland Museum of Art (CC0), chacune regardée ; deux photos sont lues dans `jeu-musee`, avec leur crédit.
+
+- **Viens ici !** Confirmé : Jakobson rapporte l’acteur et les quarante « Ce soir » (« Linguistics and Poetics ») ; c’est un récit de seconde main, et c’est dit.
+- **Les ombres**. Confirmé : wayang, dalang et Unesco (ich.unesco.org) ; Karagöz inscrit en 2009, la mosquée de Bursa donnée comme une légende (yakegm.ktb.gov.tr). Le chat et la souris sont des marionnettes inventées pour le jeu : aucun personnage du wayang ni de Karagöz n’est copié. La taille de l’ombre est un vrai calcul. Photo : `jeu-musee`, FaizAttariqi, CC BY-SA 4.0.
+- **Sans visage**. Confirmé : *terasu* et *kumorasu* (nohgaku.or.jp) ; canevas de la commedia, Isabella Andreini, des femmes en scène dès les années 1560. Images : no-femme.webp (clevelandart.org/art/1955.557), okina.webp (1977.33), no-beshimi.webp (1972.70), pantalon.webp (1948.54), colombine.webp (1927.327).
+- **Le metteur en scène**. Confirmé : la salle des Tuileries, 1770 à 1782 ; l’origine de « cour » et « jardin » est écrite au conditionnel.
+- **À deux voix**. *Le poumon !* est un court extrait du *Malade imaginaire*, acte III, scène 10, Molière, 1673 (domaine public ; theatre-classique.fr, toutmoliere.net). *La clé* et *Qui a mangé la lune ?* sont écrites pour ce jeu. Confirmé : 17 février 1673, quatrième représentation, mort chez lui ; « mort sur scène » est donné comme faux.
+- **La valse**. Confirmé : l’indignation du *Times* en juillet 1816 ; *Le Beau Danube bleu*, 15 février 1867 (vol.at). Air du domaine public.
+- **La danse du lion**. Confirmé : le poème de Bai Juyi, la salade et la fortune (scmp.com, roots.gov.sg). Nian : donné comme une légende. Le rythme est simplifié, sans nom d’école.
+- **Le samba de roda**. Confirmé : Recôncavo, umbigada, *miudinho*, Unesco 2005 (ich.unesco.org). Le trois-trois-deux est une forme simple parmi d’autres.
+- **Le sabar**. Confirmé : tambour, danse et fête ; Doudou Ndiaye Rose, 1930-2015, et les Rosettes ; syllabes et *ceebu jën* (en.wikipedia.org/wiki/Sabar, drumlanguages.sites.uu.nl, MIT). Le rythme du jeu est simplifié : il ne porte pas le nom d’un vrai rythme.
+- **Le flamenco**. Confirmé : douze temps, accents 3, 6, 8, 10 et 12 ; Unesco 2010. Photo : `jeu-musee`, Nxr-at, CC BY-SA 4.0.
+- **Le kathak**. Confirmé : *katha* ; tintal, seize temps, on frappe 1, 5 et 13, 9 est vide. Image : kotah.webp (clevelandart.org/art/2008.297) ; le nom de la danse peinte n’est pas connu, et c’est dit.
+- **Quelle danse ?** Confirmé : Zentner et Eerola, 2010, *PNAS*, bébés de 5 à 24 mois.
+- **Ma danse**. Confirmé : Feuillet, 1700, une écriture mise au point par Beauchamp.
+- **Ça bouge !** Confirmé : Muybridge, 1872 et 1887 ; zootrope vers 1834. Discuté : qui a inventé le thaumatrope. Image : chien.webp, douze photos de « Dread » découpées dans la planche (clevelandart.org/art/1978.97).
+- **Une seule lampe**. Confirmé : des visages familiers moins bien reconnus quand la lumière vient d’en bas (Johnston, Hill et Carman, 1992).
+- **La caméra**. Confirmé : *Citizen Kane*, plancher ouvert et plafonds de tissu (tcm.com, rogerebert.com).
+- **Le bruiteur**. Confirmé : Jack Foley, 1891-1967 (npr.org).
+- **Le montage**. Confirmé en substance : Hitchcock et la bombe sous la table, d’après ses entretiens avec Truffaut ; les durées changent d’un récit à l’autre.
+- **Que ressent-elle ?** Discuté, et dit discuté : la pellicule de Koulechov est perdue, les récits divergent ; un effet plus petit a été retrouvé en 2016. Image : fayoum.webp (clevelandart.org/art/1971.137), un portrait posé sur une momie, au lieu de l’acteur.
+
+**De mémoire**, sans extrait : les notes de l’air de Strauss ; les syllabes du kathak et la forme de ses quatre pas ; la noix de coco, la cellophane, la fécule et la plaque de métal des bruiteurs ; la place des familles gitanes dans le flamenco ; les demi-masques et l’allure de Pantalon, d’Arlequin et de Colombine ; les trois coups ; le fauteuil gardé à la Comédie-Française ; le compte de la soleá ; la cire chaude des portraits du Fayoum ; les lions offerts aux empereurs de Chine ; « dix images par seconde ». Le texte de Molière est lu dans des manuels et n’a pas été comparé mot à mot à une édition savante. Personne qui danse le sabar, le samba, le flamenco, le kathak ou le lion n’a encore relu ces pas.
+
 ## Les grandes œuvres (`jeu-grandes-oeuvres`), vérifié le 28 décembre 2026
 
-**Les images.** Onze œuvres, toutes de vraies images, regardées une par une. Celles du Cleveland Museum of Art et de l’Art Institute of Chicago ont été prises chez eux, sous licence CC0. Les autres sont lues dans `jeu-films/vraies` et `jeu-musee/vraies`, avec leur crédit, sans copie. Aucune œuvre encore protégée. **Les faits** ont été lus dans des extraits de recherche web, jamais en page entière. Les lignes à suivre et les détails à trouver sont notre regard : ils ont été posés sur l’image à la main, puis contrôlés à l’œil.
+**Les images.** Quinze œuvres, toutes de vraies images, regardées une par une. Celles du Cleveland Museum of Art et de l’Art Institute of Chicago ont été prises chez eux, sous licence CC0. Les autres sont lues dans `jeu-films/vraies` et `jeu-musee/vraies`, avec leur crédit, sans copie. Aucune œuvre encore protégée. **Les faits** ont été lus dans des extraits de recherche web, jamais en page entière. Les lignes à suivre et les détails à trouver sont notre regard : ils ont été posés sur l’image à la main, puis contrôlés à l’œil.
 
 - **La grande vague** (Hokusai). Image : `jeu-films`. Faits confirmés : lettre 676 de Van Gogh à Theo, 8 septembre 1888, les vagues sont des griffes, le bateau est pris (vangoghletters.org) ; le prix d’un bol de nouilles (British Museum) ; des milliers de tirages, nombre incertain ; barques qui portaient le poisson à Edo. Discuté : l’influence sur *La Nuit étoilée* (The Art Newspaper).
 - **Rue de Paris, temps de pluie** (Caillebotte, 1877). Image : artic.edu/artworks/20684, CC0. Faits confirmés : montrée à l’exposition impressionniste de 1877 ; legs de 1894, une quarantaine d’œuvres acceptées (musee-orsay.fr). Discuté : l’aide d’une photo ou d’une chambre claire. La mesure de la dame du fond est prise sur l’image.
@@ -2540,9 +2599,14 @@ Lu en résumé de recherche, pas page entière.
 - **La tunique aux visages** (Pérou, Wari). Image : clevelandart.org, CC0. Faits confirmés : jusqu’à une trentaine de kilomètres de fil, cochenille (metmuseum.org) ; tisserands inconnus (Dumbarton Oaks).
 - **La rivière en fête** (Zhang Zeduan, début du 12e siècle). Image : `jeu-films`. Faits confirmés : 25,5 cm sur 5,25 m, musée du Palais à Pékin. Discuté : le nombre de personnages, 814 est souvent cité (smarthistory.org) ; le sens du titre (Harvard).
 - **Le pont du Gard**. Image : `jeu-musee`. Faits confirmés : 50 km, 12,6 m de descente, 48,77 m de haut, pierres à sec sauf en haut, patrimoine mondial ; le lièvre et le diable, donné comme une légende (pontdugard.fr). L’arche à monter est un dessin, avec onze pierres : elle n’est pas une copie d’une arche du pont.
+- **Rostam attrape Rakhsh** (page d’un *Livre des rois*, sans doute Hérat). Image : clevelandart.org/art/1971.305, CC0. Date discutée : les notices vues hésitent entre la fin des années 1400 et les années 1500 ; la page dit « les années 1500 ». Faits confirmés : le prix de Rakhsh est l’Iran, la prise à la corde, Rakhsh qui veille sur Rostam (Smithsonian, asia-archive.si.edu/learn/shahnama) ; pas de perspective ni d’ombres dans la miniature persane (worldhistory.org/article/1811, Wikipédia). **Montage** : le cheval a été découpé et le pré repeint derrière lui par nos soins (`rakhsh-cheval.webp`, `rakhsh-fond.webp`), pour l’atelier seulement ; la page le dit. La vraie image reste entière partout ailleurs.
+- **Le bouquetin de pierre** (mosaïque, nord de la Syrie, années 400). Images : clevelandart.org/art/1969.114 et /1969.113 (le bélier, pour comparer), CC0. Faits confirmés : deux morceaux d’un même sol d’église (Cleveland) ; pierres posées en suivant le contour (Wikipédia, *Andamento*). « Plus de quatre mille pierres » : compté sur l’image, environ 70 par rangée. Discuté, et dit discuté : le sens des animaux.
+- **L’antilope qui pèse l’or** (poids akan, Ghana, années 1800). Images : clevelandart.org/art/1935.306, /1961.399 (poisson) et /1969.265 (carré), CC0. Faits confirmés : paiement en poudre d’or, chacun ses poids et sa balance (metmuseum.org, Penn Museum) ; interdits par les Britanniques en 1896 (JSTOR Daily) ; proverbe « had I known » (Cleveland, British Museum) ; le mot asante *adwene*, poisson et sagesse (Cleveland). Le Met note que ce sont surtout les poids géométriques qui auraient servi à peser. **Inventés** : les masses 1, 2 et 4, et le dessin de la balance ; la page le dit.
+- **La couverture aux losanges** (tisserande navajo, vers 1890 à 1910). Image : clevelandart.org/art/1921.565, CC0, laine et coton. Faits confirmés : portée sur les épaules, les demi-losanges se rejoignent devant (RISD Museum, McDaniel College) ; échangée avec les peuples des Plaines, d’où le mot « chef » ; Femme-Araignée, tradition orale des Diné (Hood Museum) ; apprentissage auprès des Pueblo selon les historiens. `couverture-2.webp` est l’image **redressée** par nos soins pour l’enrouler. Le mannequin est un dessin.
 
-**Œuvres montrées seulement pour comparer** : *La Jeune Fille à la perle*, la Victoire de Samothrace, la tête d’Ife, une maison ndébélé, Great Zimbabwe, avec les images et les crédits de `jeu-films` et de `jeu-musee`.
-**De mémoire**, sans extrait : les 3 776 m du Fuji ; Cassatt qui achète des estampes et apprend à graver ; Hokusai qui change de nom ; Van Gogh qui couvre ses murs d’estampes ; le moko longtemps méprisé ; des temples d’Inde qui retrouvent leurs statues, des musées qui en rendent ; la peinture ndébélé apprise de mère en fille ; Great Zimbabwe et les ancêtres des Shona ; l’oiseau et les visages d’une couronne yoruba ; la signature et la date de La Tour ; les pierres romaines marquées de chiffres ; le sens de lecture de droite à gauche ; l’image fantôme dans l’œil ; le rouleau que l’on déroule d’une main à l’autre.
+**Œuvres montrées seulement pour comparer** : *La Jeune Fille à la perle*, la Victoire de Samothrace, la tête d’Ife, une maison ndébélé, Great Zimbabwe, avec les images et les crédits de `jeu-films` et de `jeu-musee` ; le bélier et le poisson, avec ceux de Cleveland.
+**Écartées** : les tissus kuba (ils accompagnent les morts : dans le doute, non) ; un kente de Cleveland (encore protégé) ; la girafe en mosaïque de Chicago (image trop petite pour la loupe).
+**De mémoire**, sans extrait : les 3 776 m du Fuji ; Cassatt qui achète des estampes et apprend à graver ; Hokusai qui change de nom ; Van Gogh qui couvre ses murs d’estampes ; le moko longtemps méprisé ; des temples d’Inde qui retrouvent leurs statues, des musées qui en rendent ; la peinture ndébélé apprise de mère en fille ; Great Zimbabwe et les ancêtres des Shona ; l’oiseau et les visages d’une couronne yoruba ; la signature et la date de La Tour ; les pierres romaines marquées de chiffres ; le sens de lecture de droite à gauche ; l’image fantôme dans l’œil ; le rouleau que l’on déroule d’une main à l’autre ; le combat de Rakhsh contre le lion et la date de fin du *Livre des rois* ; « plus haut veut dire plus loin » ; le contour posé d’abord par les mosaïstes ; les mosaïques d’aujourd’hui en Syrie ; les étapes de la cire perdue ; la laine arrivée par le train et vendue en tapis.
 
 ## Les grandes musiques (`jeu-grandes-musiques`), vérifié le 28 décembre 2026
 
@@ -2664,6 +2728,53 @@ Les histoires derrière les mots :
 
 **De mémoire, à recouper** : l’origine des mots « génocide » (Raphael Lemkin, 1944), « menhir », « alphabet », « Moyen Âge », juillet et aout ; les dates simples des exercices (règnes, guerres, traités, lois de 1841, 1864, 1884 et 1974, inventions). `outils/refaire-hg.js` refait chaque réponse depuis une liste de faits écrite à part, mais par la même main : il attrape les fautes de frappe et les doubles réponses, pas une erreur de savoir.
 
+## Cinq familles de plus dans la carte des idées (`jeu-notions/{fractions,mesure,figures,hasard,suites}.js`, ticket K2)
+
+Ticket K2, 28 décembre 2026. Aucune page n'a été ouverte : tout a été lu par **extraits de recherche**. Les calculs, les aires et les probabilités montrés sont refaits autrement par `jeu-notions/verifier-maths.js`.
+
+| Ce que dit le jeu | État | Source |
+|---|---|---|
+| Le hamburger d'un tiers de livre, jugé plus petit qu'un quart (A&W, années 1980) | confirmé comme récit de l'entreprise ; aucune étude publiée retrouvée | [Third-pound burger](https://en.wikipedia.org/wiki/Third-pound_burger), [Snopes](https://www.snopes.com), [A&W](https://awrestaurants.com) |
+| Ahmès, les pains à partager, le papyrus Rhind | confirmé | [Rhind Mathematical Papyrus](https://en.wikipedia.org/wiki/Rhind_Mathematical_Papyrus) |
+| La barre de fraction : al-Hassar au XIIe siècle, Fibonacci en 1202 | confirmé | [Al-Hassar](https://en.wikipedia.org/wiki/Al-Hassar), [MAA](https://old.maa.org) |
+| Une feuille A4 pliée garde sa forme : lettre de Lichtenberg, 25 octobre 1786 | confirmé | [Markus Kuhn, Cambridge](https://www.cl.cam.ac.uk/~mgk25/iso-paper.html) |
+| La coudée royale égyptienne | confirmé | [Cubit](https://en.wikipedia.org/wiki/Cubit), [Monnier et al., JAEA](https://revistaselectronicas.ujaen.es) |
+| Didon et la peau de bœuf, dite comme une légende | confirmé | [Byrsa](https://en.wikipedia.org/wiki/Byrsa), [Livius](https://www.livius.org) |
+| Zu Geng compare les solides par tranches, bien avant Cavalieri | confirmé ; la date de 1635 est de mémoire | [MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Zu_Geng/) |
+| La lettre π : William Jones en 1706, puis Euler | confirmé | [History Today](https://www.historytoday.com), [William Jones](https://en.wikipedia.org/wiki/William_Jones_(mathematician)) |
+| Le signe ∫ : Leibniz, 29 octobre 1675 | confirmé | [MacTutor](https://mathshistory.st-andrews.ac.uk) |
+| Ikaria et Kimberella, les premiers animaux à deux côtés pareils | confirmé ; le plus ancien reste discuté | [PMC7149385](https://pmc.ncbi.nlm.nih.gov/articles/PMC7149385/) |
+| Kepler et le flocon à six branches, 1611 | confirmé | [Nature](https://www.nature.com/articles/432953a) |
+| Pascal enfant et les angles du triangle | confirmé comme récit de sa sœur | [MacTutor](https://mathshistory.st-andrews.ac.uk/Extras/Pascal_life/) |
+| La tablette Plimpton 322 | confirmé ; son usage reste discuté | [Plimpton 322](https://en.wikipedia.org/wiki/Plimpton_322), [ISAW](https://isaw.nyu.edu) |
+| « Hasard », sans doute de l'arabe, par un jeu de dés | origine discutée, dite comme telle | [Académie française](https://www.dictionnaire-academie.fr/article/A9H0231) |
+| Kerrich : 10 000 lancers, 5 067 faces | confirmé | [John Edmund Kerrich](https://en.wikipedia.org/wiki/John_Edmund_Kerrich) |
+| Monte-Carlo, 18 août 1913 : le noir 26 fois de suite | confirmé | [Gambler's fallacy](https://en.wikipedia.org/wiki/Gambler%27s_fallacy) |
+| Galilée compte les façons de faire 9 et 10 avec trois dés | confirmé | [Université d'York](https://www.york.ac.uk/depts/maths/histstat/galileo.htm) |
+| Perles de Blombos, dessin de 73 000 ans | confirmé pour le dessin ; le nombre de coquillages est de mémoire | [PubMed 30209394](https://pubmed.ncbi.nlm.nih.gov/30209394/) |
+| « Calcul » vient de *calculus*, petit caillou | confirmé | [Académie française](https://www.dictionnaire-academie.fr/article/A9C0271) |
+| Sissa et l'échiquier, dit comme une légende ; écrit en 1256 | confirmé | [Wheat and chessboard problem](https://en.wikipedia.org/wiki/Wheat_and_chessboard_problem) |
+| Oresme dessine ce qui change | confirmé ; « l'aire est le chemin » est de mémoire | [Nicole Oresme](https://en.wikipedia.org/wiki/Nicole_Oresme) |
+| Zénon : la moitié, puis la moitié du reste | confirmé | [IEP](https://iep.utm.edu/zenos-paradoxes/) |
+
+**De mémoire, à recouper** : « fraction » de *frangere* (briser) ; d'Alembert et ses trois cas pour deux lancers ; Eric Christensen, le compagnon de Kerrich ; un grain de blé d'environ 0,05 g et une récolte mondiale d'environ 800 millions de tonnes par an ; les cailloux des élèves de Pythagore ; les petites choses de la vraie vie (encadré « Dans la vraie vie »). **Les années du programme** : les lignes marquées « relire » n'ont pas été relues dans les textes officiels, et la page le dit.
+
+### Cinq idées de plus (ticket K22)
+
+Même règle : lu par **extraits de recherche**, aucune page ouverte ; les calculs sont refaits par `jeu-notions/verifier-maths.js`.
+
+| Ce que dit le jeu | État | Source |
+|---|---|---|
+| La part d'une part, la moyenne : les deux lignes de l'année 6 | vues en extrait | [NCETM](https://ncetm.org.uk/in-the-classroom/national-curriculum-resource-tool), [guide de l'année 6](https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/1017433/Maths_guidance_year_6.pdf) |
+| Des pennies d'argent coupés en deux et en quatre ; « farthing » ; les farthings ronds de 1279 | confirmé | [Royal Mint Museum](https://www.royalmintmuseum.org.uk) |
+| L'autel de Délos, dit comme une légende | confirmé | [Doubling the cube](https://en.wikipedia.org/wiki/Doubling_the_cube), [MathWorld](https://mathworld.wolfram.com/CubeDuplication.html) |
+| Marjorie Rice, quatre familles de pentagones ; quinze en tout ; Michaël Rao, 2017 | confirmé | [Quanta](https://www.quantamagazine.org), [Pentagonal tiling](https://en.wikipedia.org/wiki/Pentagonal_tiling) |
+| Baldwin Street 34,8 % et Ffordd Pen Llech 28,6 %, mesurées au milieu de la rue | confirmé | [Guinness World Records](https://www.guinnessworldrecords.com) |
+| Galton : 787 billets, milieu 1 207 livres, bœuf 1 198 livres | confirmé | [galton.org](https://galton.org), article de *Nature*, 1907 |
+| La moyenne des billets, encore plus proche (1 197) | source secondaire seulement : la page dit « on raconte » | — |
+
+**De mémoire, à recouper** : Wantzel, 1837 ; la foire de 1906 ; la croix des pennies ; l'éléphant et ses pattes (Galilée) ; les abeilles et la cire ; la pente d'un panneau de route ; Marjorie Rice sans études de mathématiques après le lycée.
+
 ## « Voler » (`cartes/objets/voler.js`, 28/12/2026)
 - Cerf-volant, Chine, premières traces écrites vers 200 av. J.-C. ; signaux et distances : https://blogs.loc.gov/folklife/2017/03/kites-rise-on-the-wind/ , https://www.guinnessworldrecords.com/world-records/760239-first-kites , https://www.kite.org/about-kites/history-of-kites/ . L’oiseau de bois de Lu Ban : tradition discutée, la carte le dit.
 - Versailles, 19 septembre 1783 (mouton, canard, coq), puis 21 novembre, 25 minutes : https://en.chateauversailles.fr/discover/history/key-dates/first-hot-air-balloon-flight et https://www.aps.org/apsnews/2006/11/this-month-in-physics-history
@@ -2681,6 +2792,9 @@ Les histoires derrière les mots :
 - Birmingham 1984, Shanghai 2004, 603 km/h le 21 avril 2015 : https://en.wikipedia.org/wiki/Maglev . L’attraction à Shanghai, le réglage par ordinateur et la longue ligne japonaise : de mémoire, à recouper.
 - Drais, 12 juin 1817 : https://artsandculture.google.com/story/xgVhIoWklpvSLQ ; pédales, années 1860, même exposition ; Rover de Starley, 1885 : https://collection.sciencemuseumgroup.org.uk/objects/co25833/rover-safety-bicycle-1885
 - Simplifié pour le jeu, et non mesuré : 4 personnes par pierre au sec, 2 au mouillé ; les wagons de couleur ne sont pas ceux de 1804 ; une roue de vélo de 2 mètres de tour (en vrai, un peu plus) ; les aimants du jeu se repoussent.
+
+## Les liens entre objets, gens et moments (`cartes/objets/liens.js`, 28/12/2026)
+- Chaque raison reprend ce que disent déjà, avec leur source, `cartes/objets/donnees.js`, `univers/geants.js` et `univers/epoques.js`. De mémoire, à recouper : les horloges des satellites tiennent compte de la relativité d’Einstein.
 
 ## La calligraphie corrigée : la plume, le pinceau, 永 (`ecriture/`, `jeu-ecriture/belle.html`), ticket A15
 

@@ -75,8 +75,8 @@
   };
   X.droiteM = function (k) {
     var p = [10, 1, 100, 10, 1][k], o = k === 0 ? r(1, 8) * 100 : k === 1 ? r(11, 98) * 10 : k === 2 ? 0 : k === 3 ? r(11, 89) * 10 : r(111, 985), i = jusqua(function () { return r(2, 9); }, function (x) { return k > 2 || x !== 5; }), n = o + i * p, s = trait(12, 60, 392, 60, E, 4) + '<path d="M392 52l12 8-12 8z" fill="' + E + '"/>', lire = k === 4 || k === 2 && r(0, 1);
-    for (var j = 0; j <= 10; j++) { var x = 20 + j * 36, ecrit = j === 0 || k > 2 && j === 1 || k < 3 && j === 10 || k < 2 && j === 5, d = trait(x, 46, x, 74, E, j % 5 ? 3 : 5) + (ecrit ? mot(x, 98 + (k > 2 && j === 1 ? 20 : 0), o + j * p, 18) : ''); s += lire ? d + (j === i ? '<path d="M' + x + ' 42l-9-15h18z" fill="' + C[0] + '"/>' : '') : cible(o + j * p, 'trait ' + j, x - 18, 14, 36, 106, d); }
-    var aide = 'D’un trait au suivant, on avance de ' + p + '. On part de ' + o + ', ' + i + ' traits plus loin : ' + n + '.'; return lire ? nombre(n, 'Quel nombre montre la flèche rouge ?', O.svg(410, 124, s), aide) : { type: 'touche', bon: n, dit: 'Touche la place de ' + n + '.', vue: O.svg(410, 124, s), aide: aide };
+    for (var j = 0; j <= 10; j++) { var x = 20 + j * 36, ecrit = j === 0 || k > 2 && j === 1 || k < 3 && j === 10 || k < 2 && j === 5, d = trait(x, 46, x, 74, E, j % 5 ? 3 : 5) + (ecrit ? mot(x, 98 + (k > 2 && j === 1 ? 20 : 0), o + j * p, 18) : ''); if (lire) s += d + (j === i ? '<path d="M' + x + ' 42l-9-15h18z" fill="' + C[0] + '"/>' : ''); }
+    var aide = 'D’un trait au suivant, on avance de ' + p + '. On part de ' + o + ', ' + i + ' traits plus loin : ' + n + '.'; return lire ? nombre(n, 'Quel nombre montre la flèche rouge ?', O.svg(410, 124, s), aide) : { type: 'placer', n: 10, grand: 5, noms: serie(11, function (j) { return j === 0 || j === 10 && k < 3 || j === 5 && k < 2 || j === 1 && k > 2 ? o + j * p : ''; }), valeurs: serie(11, function (j) { return o + j * p; }), bon: i, dit: 'Plante le drapeau sur ' + n + '.', piste: 'D’un trait au suivant, on avance de ' + p + '.', aide: aide };
   };
   // cent sièges numérotés par rang : dix par ligne
   function sieges(n, f) { return O.svg(392, Math.ceil(n / 10) * 38 + 4, serie(n, function (i) { var x = 6 + (i % 10) * 38, y = 2 + Math.floor(i / 10) * 38; return f(i + 1, x, y); }).join('')); }
@@ -107,7 +107,7 @@
 
   /* ===== les fractions ===== */
   var NOMS_D = { 2: 'demi', 3: 'tiers', 4: 'quart', 5: 'cinquième', 6: 'sixième', 8: 'huitième', 10: 'dixième', 7: 'septième', 9: 'neuvième', 12: 'douzième' };
-  O.fraction = function (n, d) { var m = NOMS_D[d] || rang(d); return L(n) + ' ' + m + (n > 1 && d !== 3 ? 's' : ''); };
+  O.fraction = function (n, d) { var m = NOMS_D[d] || (d === 1000 ? 'millième' : rang(d)); return L(n) + ' ' + m + (n > 1 && d !== 3 ? 's' : ''); };
   function fr(n, d) { return n + '/' + d; }
   function pile(n, d) { return '<span class="frac"><b>' + n + '</b><b>' + d + '</b></span>'; }
   function frac(n, d) { return { v: pile(n, d), n: O.fraction(n, d) }; }

@@ -11,14 +11,12 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## D’urgence (demandé le 26 décembre)
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
-- [E5](tickets/E5.md) Les cartes d’objets qui évoluent vers un but : boulier, calculatrice, ordinateur (juste après les lieux plus grands de D6)
 - [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments, le dehors et les six épreuves sont faits ; reste l’essai sur une vraie tablette, avec l’auteur)
 
 ## Les activités de la vraie vie
 - [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (fait ; attend un essai sur une vraie tablette avec l'auteur)
 
 ## D’abord
-- [H1](tickets/H1.md) Une citation pour réfléchir
 
 ## Les grands schémas : du plus simple au plus savant, une matière à la fois
 
@@ -30,14 +28,12 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [W1](tickets/W1.md) Penser à tout : ce qui manque encore
 
 ## Mathématiques et logique
-- [K2](tickets/K2.md) Carte des idées : les autres notions
 
 ## Sciences
 - [H8](tickets/H8.md) Les grandes découvertes
 
 ## Culture, au-delà du programme
 - [H4](tickets/H4.md) Philosophie
-- [H9](tickets/H9.md) Théâtre, danse, cinéma
 
 ## Musique et empathie
 - [M2](tickets/M2.md) Jouer ensemble
@@ -64,6 +60,10 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [P13](tickets/P13.md) Cahier : de plus grandes figures sur tablette
+- [GR17](tickets/GR17.md) La scène, plus loin : visages vus d’en bas, vraies marionnettes, d’autres danses
+- [M6](tickets/M6.md) La scène : faire relire les six danses par des personnes qui les dansent
+- [K23](tickets/K23.md) Carte des idées : relire les lignes du programme des cinq familles de K2
 - [A17](tickets/A17.md) calligraphie au pinceau : essayer avec de vraies mains, et mieux voir le crochet oublié
 - [M5](tickets/M5.md) Les cordes, plus loin
 - [H16](tickets/H16.md) Les grandes œuvres : une meilleure photo, un personnage à déplacer
@@ -72,7 +72,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H14](tickets/H14.md) Les grands récits : relire cinq extraits sur le livre, et trouver trois images
 - [K20](tickets/K20.md) Le fil des années : relire les programmes officiels, puis le collège
 - [GR10](tickets/GR10.md) Les animaux du safari vus de près
-- [A4](tickets/A4.md) Le labo des cristaux
 - [GR6](tickets/GR6.md) Philosophie : cinq portraits à poser
 - [Q4](tickets/Q4.md) Les deux sites d'anglais : tout se dit, et se réécoute
 - [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout
