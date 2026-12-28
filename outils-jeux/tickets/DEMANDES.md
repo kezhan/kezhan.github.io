@@ -4,6 +4,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 
 | Demande | Où elle en est |
 |---|---|
+| Calligraphie : aider à corriger, en comparant le tracé au modèle, et dire où ce n'est pas bien fait (28 décembre) | En cours : [A14](A14.md). C'est possible sur un site statique : tout se calcule dans la page |
 | Académia devient l'univers où le personnage va d'île en île ; et l'on peut aussi choisir vite sa destination, sans marcher : garder les deux (27 décembre) | Fait, pas encore dans `master` : [D8](FAIT.md) |
 | Un autre compte travaille aussi : créer un système de tickets, comme dans les autres dépôts, pour que chaque session traite les siens sans gêner les autres (27 décembre) | Fait : [REGLES](REGLES.md), « Travailler à plusieurs », et `outils-jeux/tickets.js` |
 | Le jeu des ponts, sur un téléphone tenu debout : du vide partout et tout coincé en bas ; vérifier la mise en page de tous les jeux dans ce sens | Fait le 27/12 : les ponts, le corps humain et les planètes, après avoir regardé les 92 pages , puis les écrans suivants, et sept autres jeux agrandis : [D7](D7.md) |
