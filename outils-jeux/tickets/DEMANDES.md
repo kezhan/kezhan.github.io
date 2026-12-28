@@ -34,7 +34,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Vidéos éducatives ; petits films à la manière de 3Blue1Brown | En partie : six films à faire bouger dans `jeu-films` (la salle des pourquoi), ticket [D1](FAIT.md) ; les vidéos : [X3](X3.md) |
 | Des films qui font le lien entre la théorie, dans le livre, et la pratique : une expérience pour vraiment se rendre compte ; l’enfant réagit et écrit à la main (27 décembre) | Fait, pas encore dans `master` : chaque film de la salle des pourquoi finit par une expérience à la maison, le jeu qui l’entraîne et l’idée du livre, ticket [D1](FAIT.md) |
 | Le graphisme change avec le niveau | À faire : [K3](K3.md) |
-| Quel jeu acheter, les jouets que l'on a | À faire : [V2](V2.md), [V3](V3.md) |
+| Quel jeu acheter, les jouets que l'on a | Fait : « Nos jouets » et « Quoi acheter ? » dans l’espace des parents, « Avec nos jouets » pour l’enfant (`joueurs/jouets.js`), [V2 et V3](FAIT.md) |
 | Plus de « 4 ans », « 7 ans » : des niveaux | À finir : [D3](FAIT.md) |
 | Points : tâches de la vraie vie, retraits par le parent, vœux, boutique, comptes, historique, sauvegarde | Fait : [FAIT](FAIT.md) |
 | Changer de joueur ; accueil refait ; univers centré sur « Moi » ; combats où l'on apprend ; trésors des personnages ; spectacles ; dragon chinois | Fait : [FAIT](FAIT.md) |

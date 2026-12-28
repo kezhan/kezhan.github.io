@@ -31,7 +31,7 @@
       var f = $('familles'); f.textContent = '';
       M.FAMILLES.forEach(function (x) { if (!M.liste(j.id, x[0]).length) return; var b = bouton('', function () { famille = x[0]; peindre(); dire(x[1] + '.'); }); b.dataset.famille = x[0]; b.appendChild(image(x[2])); b.appendChild(creer('span', x[1])); b.setAttribute('aria-pressed', String(x[0] === famille)); f.appendChild(b); });
       if (!f.querySelector('[aria-pressed="true"]') && f.firstChild) { famille = f.firstChild.dataset.famille; f.firstChild.setAttribute('aria-pressed', 'true'); }
-      peindreRendezvous(); var z = $('cartes'); z.textContent = ''; var deja = M.rendezvous(j.id).ici.map(function (m) { return m.i; }); M.liste(j.id, famille).forEach(function (m) { if (deja.indexOf(m.i) < 0) z.appendChild(carte(m)); }); peindreMur();
+      peindreRendezvous(); var z = $('cartes'); z.textContent = ''; var deja = M.rendezvous(j.id).ici.map(function (m) { return m.i; }); M.liste(j.id, famille).forEach(function (m) { if (deja.indexOf(m.i) < 0) z.appendChild(carte(m)); }); if (window.NosJouets) NosJouets.enfant($('jouets'), j.id, ouvrirJouet); peindreMur();
     } else if (vue === 'depenser') {
       var q = $('boutique'); q.textContent = ''; M.liste(j.id, 'boutique').sort(function (a, b) { return a.p - b.p; }).forEach(function (m) { q.appendChild(carte(m)); });
     } else if (vue === 'voeux') peindreVoeux();
@@ -115,6 +115,14 @@
     if (achat) b.push(bouton(m.voeu ? 'Enlever de mes vœux' : 'Dans mes vœux', function () { M.viser(j.id, i); fermer(); if (!m.voeu) vue = 'voeux'; peindre(); window.scrollTo(0, 0); }, libre < m.p && !m.voeu ? 'fort' : ''));
     if (!achat && (M.GUIDE || []).indexOf(i) >= 0) { var g = creer('a', 'Le faire avec moi', 'bouton'); g.href = '../jeu-maison/vrai.html?tache=' + i; b.push(g); }
     b.push(ferme); var t = (achat ? 'Prix : ' + pts(m.p) + '. ' + (libre < m.p ? 'Il t’en manque ' + (m.p - libre) + '. ' : 'Après, il t’en restera ' + (libre - m.p) + '. ') : 'Pour ' + pts(m.p) + '. ') + (m.c || ''); montrer(m.d, m.n, t.trim(), b); dire(m.n + '. ' + t);
+  }
+  // un essai avec un jouet de la maison (jouets.js) : on devine, on fait, on dit ce qu'on a vu ; un parent dit oui
+  function ouvrirJouet(x) {
+    if (x.attend) { ouvrir(x.i); return; } var im = window.Jouets.dessin(x.t), un = x.e[4] ? ' À faire avec un grand.' : '';
+    function suite() { montrer('etoile', x.e[1], x.e[3] + un, [bouton('Je l’ai essayé !', constat, 'fort'), bouton('Plus tard', fermer)]); $('fImage').innerHTML = im; dire(x.e[3] + un); }
+    function constat() { montrer('etoile', x.e[1], 'Alors, avant d’essayer, tu avais deviné ?', [['Oui, juste !', 1], ['Presque', 2], ['Non, surprise !', 3]].map(function (r) { return bouton(r[0], function () { fini(r[1]); }); })); $('fImage').innerHTML = im; dire('Alors, tu avais deviné ?'); }
+    function fini(r) { var ok = M.essayer(j.id, x.i, x.e[1], x.e[3], r), n = x.fois ? 5 : 15; peindre(); montrer(ok ? 0 : 'etoile', ok ? 'Bravo !' : 'Attends un peu', ok ? 'Montre-le à un grand : il te donnera ' + pts(n) + '.' : 'Il y a déjà trop de choses à montrer. Va d’abord voir un grand.', [lien('Je suis un grand', 'bouton'), bouton('D’accord', fermer, 'fort')], ok ? 'fete' : ''); dire(ok ? 'Bravo ! Montre-le à un grand.' : 'Va d’abord voir un grand.'); }
+    montrer('etoile', x.e[1], x.e[2] + ' Dis ton idée à voix haute.', [bouton('J’ai mon idée', suite, 'fort'), bouton('Fermer', fermer)]); $('fImage').innerHTML = im; dire(x.e[1] + '. ' + x.e[2]);
   }
   function annoncer() {
     var l = M.nouvelles(j.id), prix = l.filter(function (x) { return x.v === 'prix'; }), fini = l.filter(function (x) { return x.v === 'non'; }); if (!l.length) return; l = l.filter(function (x) { return !x.v; }); var oui = l.filter(function (x) { return x.oui && x.p > 0; }), achats = l.filter(function (x) { return x.oui && x.p < 0; }), non = l.filter(function (x) { return !x.oui; }), t = [];
