@@ -56,3 +56,4 @@
   /* le tableau se met debout, à côté de la courbe */
   .t-courbe { gap: 10px !important; } .t-courbe .vue { flex: none; } .t-courbe .donnees2 tbody { display: flex; } .t-courbe .donnees2 tr { display: flex; flex-direction: column; } .t-courbe .donnees2 th, .t-courbe .donnees2 td { height: 32px; min-width: 44px; } .t-courbe .cote { flex: none !important; width: 176px !important; } .t-courbe .cote .outils b { width: 62px; }
 }
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) { :is(.t-divise, .t-produit) .reponse { justify-content: center; gap: 34px !important; } :is(.t-divise, .t-produit) .reponse > .tout { flex: none; width: 260px; } :is(.t-divise, .t-produit) .reponse > .tout + .cote { flex: 0 0 310px; } }
