@@ -1,0 +1,25 @@
+{
+ "jeu": "jeu-potager",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Semer, arroser, attendre le soleil, cueillir : on voit la racine sous la terre. À prolonger avec un vrai pot de radis.",
+ "ensemble": [
+  "Semer"
+ ],
+ "defauts": [
+  {
+   "ou": "Choisis un carré du potager",
+   "quoi": "seize carrés d’un coup, avec la même pousse dessinée partout : un petit ne sait pas lequel prendre",
+   "fait": "rien changé, le premier est entouré"
+  }
+ ]
+}

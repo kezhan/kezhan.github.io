@@ -1,0 +1,30 @@
+{
+ "jeu": "jeu-tables",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Compter, doubler, partager, puis les tables par des rectangles qu’on voit : on comprend avant d’apprendre par cœur.",
+ "ensemble": [
+  "Partager"
+ ],
+ "defauts": [
+  {
+   "ou": "Compter les ingrédients",
+   "quoi": "les « lucioles » étaient dessinées comme des abeilles rayées, et la plume verte ressemblait à la feuille",
+   "fait": "corrigé : une vraie luciole au ventre qui brille, une plume rose"
+  },
+  {
+   "ou": "La table de 9 avec les doigts",
+   "quoi": "l’astuce se comprend mieux avec ses vraies mains",
+   "fait": "rien changé"
+  }
+ ]
+}

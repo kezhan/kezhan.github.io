@@ -1,0 +1,30 @@
+{
+ "jeu": "jeu-dessin",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Un vrai cours de dessin, du rond au portrait, et le dessin s’anime à la fin. Même un trait qui tremble est accepté.",
+ "ensemble": [
+  "Sur du papier"
+ ],
+ "defauts": [
+  {
+   "ou": "Le gâteau",
+   "quoi": "« cette forme s’appelle un trapèze » est un mot de trop à 4 ans",
+   "fait": "rien changé, dit après avoir réussi"
+  },
+  {
+   "ou": "Leçons des 9 ans et plus",
+   "quoi": "tracer au doigt une ellipse ou un cheval est difficile sur tablette",
+   "fait": "rien changé, un stylet aide"
+  }
+ ]
+}

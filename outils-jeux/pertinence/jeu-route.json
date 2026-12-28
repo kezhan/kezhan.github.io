@@ -1,0 +1,25 @@
+{
+ "jeu": "jeu-route",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "cote"
+ },
+ "pourquoi": "Trottoir, bonhomme vert, ceinture : les bonnes règles. Un jeu ne remplace pas la vraie rue, à refaire main dans la main.",
+ "ensemble": [
+  "Gauche, droite, gauche",
+  "En voiture"
+ ],
+ "defauts": [
+  {
+   "ou": "Gauche, droite, gauche",
+   "quoi": "réussir à l’écran peut faire croire qu’on sait traverser seul",
+   "fait": "rien changé, le jeu répète « je traverse toujours avec un grand » ; dit au parent"
+  }
+ ]
+}

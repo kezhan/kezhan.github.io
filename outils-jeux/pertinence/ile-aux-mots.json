@@ -1,0 +1,32 @@
+{
+ "jeu": "ile-aux-mots",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "cote",
+  "7": "cote"
+ },
+ "pourquoi": "Quarante petits jeux tout en anglais, chinois, allemand ou luxembourgeois. Images et voix guident, un adulte rassure au début.",
+ "ensemble": [
+  "Simon says",
+  "Musical statues",
+  "Say it!"
+ ],
+ "defauts": [
+  {
+   "ou": "True or false?, The Maze, Colouring, Word Machine, Picture Bingo",
+   "quoi": "tablette couchée : les réponses ou les flèches étaient sous le bas de l’écran",
+   "fait": "corrigé : tout tient sans faire défiler"
+  },
+  {
+   "ou": "Toutes les îles",
+   "quoi": "aucune aide en français : un débutant peut ne pas savoir quoi faire",
+   "fait": "rien changé, c’est voulu ; d’où « à côté »"
+  }
+ ]
+}

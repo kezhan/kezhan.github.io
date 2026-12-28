@@ -1,0 +1,30 @@
+{
+ "jeu": "jeu-lumiere",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "On déplace la lampe, l’ombre grandit : on voit la réponse. À refaire le soir avec une vraie lampe de poche.",
+ "ensemble": [
+  "La grande ombre"
+ ],
+ "defauts": [
+  {
+   "ou": "Le jour et la nuit",
+   "quoi": "faire tourner la Terre vue de l’espace reste abstrait à 4 ans",
+   "fait": "rien changé, l’enfant réussit en essayant"
+  },
+  {
+   "ou": "Le cadran solaire",
+   "quoi": "explication finale longue : quatre lignes serrées",
+   "fait": "rien changé, elle se réécoute"
+  }
+ ]
+}

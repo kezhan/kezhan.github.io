@@ -1,0 +1,25 @@
+{
+ "jeu": "jeu-echecs",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "cote"
+ },
+ "pourquoi": "Une pièce à la fois, des étoiles à attraper : l’enfant apprend les règles sans perdre une partie. Puis on joue à deux.",
+ "ensemble": [
+  "Une vraie partie"
+ ],
+ "defauts": [
+  {
+   "ou": "Qui est qui ?",
+   "quoi": "neuf fois de suite la même question sur trois pièces : un peu long après une erreur",
+   "fait": "rien changé"
+  }
+ ]
+}
