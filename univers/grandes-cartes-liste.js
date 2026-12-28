@@ -386,7 +386,10 @@
           ['Et quand frappent-ils ensemble ?', 'Tous les six temps. Six est le premier nombre à la fois dans la table de 2 et dans celle de 3.', '']], 'Ghana'],
         ['silence', 'Le silence', 'm:pause', 'Un silence s’écrit, et il se joue.', J + 'rythmes/', [
           ['À quoi sert-il ?', 'Il fait attendre la suite. Sans lui, la musique ne respire pas.', 'Il sert à tourner la page. On ne le compte pas.'],
-          ['Et peut-on en faire toute une œuvre ?', 'John Cage l’a fait en 1952 : 4 minutes 33 sans jouer. On écoute la salle.', '']]]]],
+          ['Et peut-on en faire toute une œuvre ?', 'John Cage l’a fait en 1952 : 4 minutes 33 sans jouer. On écoute la salle.', '']]],
+        ['vitesse', 'La vitesse', 'q:montagne', 'Chez les trolls de Grieg, un seul petit air, toujours plus vite.', J + 'grandes-musiques/#montagne', [
+          ['Pourquoi cela fait-il peur ?', 'Tout grandit ensemble : plus vite, plus fort, plus haut. On sent que cela va éclater.', 'Parce que l’air change sans arrêt. On ne reconnaît plus jamais rien.', 'https://en.wikipedia.org/wiki/In_the_Hall_of_the_Mountain_King'],
+          ['Et si on le joue lentement ?', 'C’est le même air, mais il se promène. La vitesse change l’humeur.', '']], 'Norvège']]],
       ['melodie', 'Mélodie', 'c:objet-partition', '#2f8fd0', 'Un chemin qui monte et qui descend.', [
         ['aigu', 'Grave, aigu', 's:demitons', 'Du ronron du chat au chant du merle.', J + 'notes/', [
           ['Qu’est-ce qu’un son aigu ?', 'Un son qui tremble vite. Le la du diapason : 440 fois par seconde.', 'Un son très fort. On l’entend de l’autre côté de la rue.'],
@@ -396,7 +399,10 @@
           ['Et do ? Et si ?', 'Ut se chante mal, alors on a dit do. Le si est venu bien plus tard.', '']]],
         ['cinq', 'Cinq notes', 'q:jasmin', 'La fleur de jasmin, une chanson de Chine : cinq notes suffisent.', J + 'grandes-musiques/#jasmin', [
           ['Est-ce seulement en Chine ?', 'Non. On les trouve aussi en Écosse, en Afrique de l’Ouest et dans le blues.', 'Oui. Partout ailleurs, il faut au moins douze notes pour chanter.'],
-          ['Et pourquoi sonnent-elles bien ensemble ?', 'Dans cette gamme, aucune n’est collée à sa voisine. Rien ne frotte.', '']]]]],
+          ['Et pourquoi sonnent-elles bien ensemble ?', 'Dans cette gamme, aucune n’est collée à sa voisine. Rien ne frotte.', '']]],
+        ['motif', 'Le motif', 'q:cinquieme', 'Ta-ta-ta-taaa : quatre notes de Beethoven, et tout un orage.', J + 'grandes-musiques/#cinquieme', [
+          ['Comment en faire toute une musique ?', 'On les répète partout, plus haut, plus bas, plus doux. On les reconnaît toujours.', 'On les joue une seule fois, au début. Ensuite, tout est nouveau.', 'https://en.wikipedia.org/wiki/Symphony_No._5_(Beethoven)'],
+          ['Et si on les tape sur une table ?', 'On les reconnaît encore ! Il n’y a plus de hauteur, mais le rythme suffit.', '']], 'Autriche']]],
       ['ensemble', 'Ensemble', 's:accord', '#d23f6b', 'Plusieurs sons à la fois.', [
         ['quinte', 'La quinte', 's:rapports', 'Do et sol, ensemble : c’est large et calme.', S + 'quinte', [
           ['Pourquoi vont-elles si bien ensemble ?', 'Quand l’une tremble deux fois, l’autre tremble trois fois. Elles se retrouvent sans cesse.', 'Elles ont la même couleur sur le piano. Une blanche va avec une blanche.'],
@@ -407,7 +413,10 @@
           ['Et pourquoi est-ce si difficile ?', 'Douze quintes justes dépassent un peu sept octaves. Il faut bien cacher ce petit reste.', '']]],
         ['orchestre', 'L’orchestre', 'e:cinquieme', 'La Cinquième de Beethoven : quatre notes, et tout l’orchestre répond.', J + 'musee/#cinquieme', [
           ['Comment jouer à cent sans se perdre ?', 'On écoute les autres, et on suit le chef. Sa main dit quand, et comment.', 'Chacun joue à son tour, du plus petit au plus grand.'],
-          ['Et comment Beethoven a-t-il fait, en perdant l’ouïe ?', 'Il entendait dans sa tête. Et il essayait ses idées dans des carnets, encore et encore.', '', 'https://en.wikipedia.org/wiki/Beethoven%27s_compositional_method']]]]],
+          ['Et comment Beethoven a-t-il fait, en perdant l’ouïe ?', 'Il entendait dans sa tête. Et il essayait ses idées dans des carnets, encore et encore.', '', 'https://en.wikipedia.org/wiki/Beethoven%27s_compositional_method']]],
+        ['trio', 'Le trio', 'q:clara', 'Un piano, un violon, un violoncelle : Clara Schumann les fait parler.', J + 'grandes-musiques/#clara', [
+          ['Comment savoir qui joue ?', 'À la couleur du son. La même note n’a pas le même goût au piano et au violon.', 'À la force. Le violon joue toujours plus fort que le piano.'],
+          ['Et sans chef, comment partir ensemble ?', 'On se regarde, et on respire en même temps. Un signe de tête suffit.', '']], 'Allemagne']]],
       ['instruments', 'Instruments', 'i:guitare', '#2f9d63', 'Trois façons de faire trembler l’air.', [
         ['cordes', 'Les cordes', 'i:erhu', 'L’erhu de Chine, le violon, la kora : une corde et une caisse.', J + 'instruments/cordes.html', [
           ['À quoi sert la caisse ?', 'Une corde seule pousse très peu d’air. La caisse en pousse beaucoup.', 'À ranger l’archet. Sans elle, le son serait le même.'],
