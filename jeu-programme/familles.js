@@ -1,7 +1,7 @@
 /* La vue d'ensemble du cahier, et ce qui se relie. Rien ici ne change le programme : on range ses parties, on ne les réécrit pas.
  *   branches : par programme, trois à cinq grandes familles d'un mot, chacune avec le numéro de ses parties (dans l'ordre de programmes/). Un programme absent d'ici, ou court, montre ses parties telles quelles.
  *   ponts    : [une ligne, une autre, la phrase qui dit pourquoi elles s'éclairent]. Seulement ce qui est vrai pour ces deux lignes ; l'autre bout peut être dans une autre matière.
- * Une partie ou une ligne ajoutée au programme se range ici ; ../verifier.js dit ce qui manque ou ne mène nulle part. */
+ * Une partie ou une ligne ajoutée au programme se range ici ; verifier.js dit ce qui manque ou ne mène nulle part. */
 (function (monde) {
   'use strict';
   var B = {

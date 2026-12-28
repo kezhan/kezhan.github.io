@@ -17,7 +17,7 @@
   function tour(a, x, y, d) { return '<g transform="rotate(' + a + ' ' + x + ' ' + y + ')">' + d + '</g>'; }
   // toute l'encre est ici : un dessin a la même allure partout, sans rien attendre du style de la page
   function encre(d) { return '<g fill="none" stroke="' + C.k + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</g>'; }
-  function svg(l, h, d, cl) { return '<svg class="dessin' + (cl ? ' ' + cl : '') + '" viewBox="0 0 ' + l + ' ' + h + '" aria-hidden="true">' + encre(d) + '</svg>'; }
+  function svg(l, h, d, cl) { return '<svg class="dessin' + (cl ? ' ' + cl : '') + '" viewBox="0 0 ' + l + ' ' + h + '" aria-hidden="true"' + (cl === 'reglable' ? ' style="--r:' + (l / h).toFixed(3) + '"' : '') + '>' + encre(d) + '</svg>'; }
 
   var D = {
     /* la matière */
