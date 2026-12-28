@@ -28,6 +28,24 @@ Tous les nombres sont refaits par `outils/preuves.js`, sans les formules du jeu 
 | Moitié de corde, octave ; deux tiers, quinte ; « les Grecs en parlaient déjà » | loi des cordes ([Mersenne](https://en.wikipedia.org/wiki/Mersenne%27s_laws)) et la tradition de Pythagore, lues en extrait. Vrai à tension égale : un vrai élastique se tend un peu quand on le soulève, le jeu ne promet donc que « plus aigu » sur la boîte |
 
 
+## Le robot, c'est un grand (ticket H26, 28 décembre 2026)
+Où le robot s'arrête, quelle brique répare la rangée, combien de briques au moins pour un chemin : tout est refait par `outils/preuves-robot.js`, avec un autre robot et en essayant toutes les rangées plus courtes. Aucun matériel n'est nommé : on ne connaît pas celui de la maison.
+
+Les pages des sources n'ont pas pu être ouvertes (réseau fermé) : tout ce tableau est **lu en extrait de recherche, à relire en entier**.
+
+| Ce que le jeu dit | D'où |
+|---|---|
+| Le métier de Jacquard : un trou, le crochet lève le fil ; une carte par rang | [Scientific American](https://www.scientificamerican.com/article/the-mechanical-loom/), [Science History Institute](https://www.sciencehistory.org/stories/magazine/the-french-connection/) |
+| Son portrait tissé, environ 24 000 cartes | [Science History Institute](https://www.sciencehistory.org/stories/magazine/the-french-connection/) et [History Today](https://www.historytoday.com/archive/months-past/jacquard-patents-his-first-loom), d'accord |
+| Des visiteurs le prenaient pour une gravure | raconté chez Babbage ([même article](https://www.sciencehistory.org/distillations/magazine/the-french-connection)) : le jeu dit « on raconte » |
+| « Il y a deux cents ans, à Lyon » | les brevets sont du début du XIXe siècle (History Today) ; Lyon : connaissance générale, à relire |
+| 1843, Ada Lovelace : la machine « tisse des motifs algébriques, comme le métier de Jacquard tisse des fleurs et des feuilles » | note A, recopiée par [Yale](https://www.cs.yale.edu/homes/tap/Files/ada-lovelace-notes.html) et [St Andrews](https://mathshistory.st-andrews.ac.uk/Biographies/Lovelace/quotations/) ; traduit ici |
+| La machine jamais finie ; « le premier programme », discuté par les historiens | [Computer History Museum](https://www.computerhistory.org/babbage/adalovelace/) ; la part discutée : `outils-jeux/sources.md`, « La machine obéit » |
+| 9 septembre 1947, Harvard Mark II : un papillon de nuit, collé dans le cahier, « first actual case of bug being found » | [Smithsonian](https://www.si.edu/object/log-book-computer-bug:nmah_334663), [Computer History Museum](https://www.computerhistory.org/tdih/september/9/) |
+| « Bug » se disait déjà pour une panne | la phrase du cahier elle-même, et `outils-jeux/sources.md` |
+| Grace Hopper l'aurait trouvé elle-même | seulement raconté : le Smithsonian écrit que le cahier n'était sans doute pas le sien. Le jeu le dit |
+| Une roue avance, l'autre recule : il pivote ; un triangle : 120 degrés à chaque coin | calculé (deux roues, sans glissade) ; en vrai, le sol et les roues font un écart, le jeu le dit |
+
 ## Ce que le calcul simplifie
 - Les livres sont rigides, pareils, et ne glissent pas. En vrai, on s'arrête avant la limite, les bords sont ronds, le dos est plus lourd : ces écarts sont la dernière question de l'essai.
 - Une vraie brique posée sur le côté garde ses plots d'un côté : le milieu de son poids n'est pas tout à fait au centre. À essayer.
