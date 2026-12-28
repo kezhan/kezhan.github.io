@@ -86,7 +86,7 @@
     if (relie) dit.push(relie.dit); if (fil) { var fb = bouton('fil', '', function () { duo(avant, ici, null, fb); }); met(d, met(fb, astre(X.ordre(avant, ici)[0], null, false), astre(X.ordre(avant, ici)[1], null, false), el('span', 'mots', fil))); fb.setAttribute('aria-haspopup', 'dialog'); dit.push(fil); } else if (neuf && chemin.length === 1 && depart) dit.push('');
     var h = el('h1', '', e.nom), t = phrases(), long = e.sorte === 'savoir' ? e.plus : e.texte && e.texte[1] !== e.texte[0]; h.tabIndex = -1; met(d, el('p', 'quoi', sorte(e)[1] + (e.quand ? ', ' + e.quand.charAt(0).toLowerCase() + e.quand.slice(1) : '')), h, el('p', 'texte', t)); dit.push(e.nom + '.', t);
     if (e.livre) { met(d, plus('Dans le livre', e.livre)); dit.push('Dans le livre : ' + e.livre); } if (e.essai) { met(d, plus('En vrai', e.essai)); dit.push('En vrai : ' + e.essai); }
-    var r = el('div', 'rang'), a; if (e.lien) { a = el('a', 'gros or', OUVRIR[e.sorte]); a.href = e.lien; r.appendChild(a); }
+    var r = el('div', 'rang'), a; if (e.lien) { a = el('a', 'gros or', e.film ? 'Voir le film' : OUVRIR[e.sorte]); a.href = e.lien; r.appendChild(a); }
     if (v.pages > 1) r.appendChild(petitBouton('D’autres voisines', 'autres', function () { tour++; dessiner(false); dire('Voici d’autres voisines : ' + voisines().map(function (x) { return T[x.id].nom; }).join(', ') + '.'); }));
     if (petit && long && !plusLong) r.appendChild(petitBouton('Plus loin', 'loin', function () { plusLong = true; dessiner(false); dire(phrases()); }));
     var f = petitBouton('Sa famille', 'famille', function () { location.hash = 'famille-' + e.dom; }); f.setAttribute('aria-label', insec('Sa famille : ' + L.domaines[e.dom])); r.appendChild(f); d.appendChild(r);

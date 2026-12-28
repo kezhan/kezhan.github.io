@@ -4,6 +4,7 @@
  *   P.pas(u, a, b)                   0 avant a, 1 après b, en douceur entre les deux
  *   P.image(c, nom, x, y, l, h, f)   un dessin gardé en mémoire : f(c) le peint une seule fois par finesse, dans un cadre l × h
  *   P.texte, P.fraction, P.bulle ; P.tarte, P.assiette, P.tete, P.oeuf, P.boite, P.renard, P.soleil, P.etoiles, P.paysage, P.planches…
+ *   P.photo(c, id, x, y, l, h)       une vraie image (images.js), rognée pour remplir le cadre ; rend faux tant qu'elle n'est pas arrivée (P.charger(id, fini) la demande)
  * Un dessin ne calcule rien : les nombres et les angles viennent du film, et le vérificateur les refait. */
 (function (racine) {
   'use strict';
@@ -20,6 +21,8 @@
     var T = [0.35, 0.5, 0.75, 1, 1.5, 2, 3, 4], e = T[T.length - 1], i; for (i = 0; i < T.length; i++) if (T[i] >= P.k * 0.98) { e = T[i]; break; }
     var cle = nom + '@' + e, k = garde[cle]; if (!k) { k = toile(l * e, h * e); var d = k.getContext('2d'); d.scale(e, e); f(d); ranger(cle, k); } c.drawImage(k, x, y, l, h);
   }
+  var vraies = {}; function charger(id, fini) { if (!DOC || !racine.Images || !racine.Images[id]) return null; var i = vraies[id]; if (!i) { i = vraies[id] = new Image(); i.decoding = 'async'; i.src = racine.Images.adresse(id); } if (fini) { if (i.complete && i.naturalWidth) fini(); else i.addEventListener('load', fini); } return i; }
+  function photo(c, id, x, y, l, h) { var i = charger(id), z, w, v; if (!i || !i.complete || !i.naturalWidth) return false; z = Math.max(l / i.naturalWidth, h / i.naturalHeight); w = l / z; v = h / z; c.drawImage(i, (i.naturalWidth - w) / 2, (i.naturalHeight - v) / 2, w, v, x, y, l, h); return true; }
   function rond(c, x, y, l, h, r) { r = Math.min(r, l / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + l, y, x + l, y + h, r); c.arcTo(x + l, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + l, y, r); c.closePath(); }
   function disque(c, x, y, r, coul) { c.beginPath(); c.arc(x, y, Math.max(0, r), 0, TAU); if (coul) { c.fillStyle = coul; c.fill(); } }
   function ovale(c, x, y, a, b, coul, t) { c.beginPath(); c.ellipse(x, y, Math.max(0, a), Math.max(0, b), t || 0, 0, TAU); if (coul) { c.fillStyle = coul; c.fill(); } }
@@ -139,6 +142,6 @@
     c.fillStyle = vert('#fff1d8', '#caa98a'); c.fillRect(-36, -42, 72, 46); c.fillStyle = vert('#d9543a', '#8f3c33'); c.beginPath(); c.moveTo(-46, -40); c.lineTo(0, -80); c.lineTo(46, -40); c.fill(); c.fillStyle = vert('#8a5a34', '#57382a'); c.fillRect(-9, -20, 18, 24); c.fillStyle = K.nuit > 0.3 || K.soir > 0.5 ? '#ffd873' : vert('#9fd6ea', '#7f8ba0'); [-25, 13].forEach(function (f) { c.fillRect(f, -32, 13, 13); }); if (q.neige) { c.fillStyle = 'rgba(255,255,255,' + 0.95 * q.neige + ')'; c.beginPath(); c.moveTo(-49, -38); c.lineTo(0, -83); c.lineTo(49, -38); c.lineTo(38, -40); c.quadraticCurveTo(0, -66, -38, -40); c.fill(); } c.restore();
     if (q.neige) { c.globalAlpha = q.neige; for (i = 0; i < 40; i++) disque(c, x + l * ((alea(i) + (t || 0) * 0.02 * (0.5 + alea(i + 3))) % 1), y + h * ((alea(i + 50) + (t || 0) * 0.06 * (0.6 + alea(i + 7))) % 1), h * 0.006 * (0.6 + alea(i + 9)), '#fff'); c.globalAlpha = 1; }
   }
-  var P = { k: 1, TAU: TAU, borne: borne, pas: pas, entre: entre, alea: alea, scene: scene, image: image, rond: rond, disque: disque, ovale: ovale, trait: trait, radial: radial, droit: droit, ombre: ombre, fond: fond, decor: decor, planches: planches, etoiles: etoiles, texte: texte, fraction: fraction, etiquette: etiquette, tarte: tarteEntiere, part: part, assiette: assiette, tete: tete, renard: renard, oeuf: oeuf, creux: creux, boite: boite, poule: poule, soleil: soleil, ciel: ciel, paysage: paysage, mele: mele, AMIS: AMIS };
+  var P = { k: 1, photo: photo, charger: charger, TAU: TAU, borne: borne, pas: pas, entre: entre, alea: alea, scene: scene, image: image, rond: rond, disque: disque, ovale: ovale, trait: trait, radial: radial, droit: droit, ombre: ombre, fond: fond, decor: decor, planches: planches, etoiles: etoiles, texte: texte, fraction: fraction, etiquette: etiquette, tarte: tarteEntiere, part: part, assiette: assiette, tete: tete, renard: renard, oeuf: oeuf, creux: creux, boite: boite, poule: poule, soleil: soleil, ciel: ciel, paysage: paysage, mele: mele, AMIS: AMIS };
   if (typeof module !== 'undefined') module.exports = P; else racine.Pinceau = P;
 })(typeof window === 'undefined' ? this : window);

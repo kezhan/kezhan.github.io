@@ -1217,6 +1217,25 @@
   de('j:jeu-solfege', {
     'r:rythme': 'Sur une partition, la forme de la note dit combien de temps elle dure : c’est ainsi qu’un rythme s’écrit.'
   });
+  /* ---------- un film de tous les jours ---------- */
+  de('v:bateau', {
+    'j:jeu-films': 'Une boule de pâte coule, une coque de la même pâte flotte. Au petit cinéma, c’est toi qui changes sa forme.'
+  });
+  de('v:lune', {
+    'j:jeu-films': 'La Lune est toujours à moitié éclairée. Au petit cinéma, fais-la tourner, et vois pourquoi un soir elle n’est qu’un croissant.'
+  });
+  de('v:arc', {
+    'j:jeu-films': 'Pour voir un arc-en-ciel, on a la pluie devant soi et le Soleil dans le dos. Au petit cinéma, entre dans une goutte.'
+  });
+  de('v:boeuf', {
+    'j:jeu-films': 'Retourne un A : tu vois deux cornes et un museau. Au petit cinéma, suis cette tête de bœuf jusqu’à ta lettre.'
+  });
+  de('v:hanzi', {
+    'j:jeu-films': 'Un rond avec un point voulait dire Soleil. Au petit cinéma, regarde ce dessin devenir un caractère au pinceau.'
+  });
+  de('v:enclos', {
+    'j:jeu-films': 'Avec une ficelle nouée, fais un carré, puis un rectangle tout fin : même tour, moins de place dedans. Le petit cinéma le montre.'
+  });
   /* ---------- une idée et un jeu ---------- */
   de('s:trajet', {
     'j:jeu-3d-corps': 'La pomme passe par la bouche, l’estomac, puis l’intestin. En voyage dans le corps, tu suis le même tuyau.',
