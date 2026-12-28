@@ -19,7 +19,8 @@ async function ouvrir(nav, l, h, base, o = {}) {
     if (c.b !== undefined) return p.locator('#outils .gros').nth(c.b).click(); if (c.g) { const q = await A.centre('[data-g="' + c.g + '"]'); return p.mouse.click(q[0], q[1]); }
     const a = await A.centre('[data-p="' + c.p + '"]');
     if (glisse) { const b = await A.centre('[data-z="' + c.z + '"]'); await p.mouse.move(a[0], a[1]); await p.mouse.down(); await p.mouse.move((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, { steps: 2 }); await p.mouse.move(b[0], b[1], { steps: 2 }); return p.mouse.up(); }
-    const b = await A.libre(c.z); if (!b) { ok(false, t + 'endroit entièrement couvert ' + JSON.stringify(c)); return A.geste(c, true); } await p.touchscreen.tap(a[0], a[1]); await p.waitForFunction(q => Decide.etat().main === q, c.p); await p.touchscreen.tap(b[0], b[1]);
+    const b = await A.libre(c.z); if (!b) { ok(false, t + 'endroit entièrement couvert ' + JSON.stringify(c)); return A.geste(c, true); } if ((await A.etat()).main !== c.p) { await p.touchscreen.tap(a[0], a[1]); await p.waitForFunction(q => Decide.etat().main === q, c.p); }      // déjà en main : la toucher encore la reposerait
+    await p.touchscreen.tap(b[0], b[1]);
   };
   A.regarder = async nom => {      // rien ne déborde, tout se touche, rien n'est coupé
     await p.waitForTimeout(40); const e = await p.evaluate(() => {
