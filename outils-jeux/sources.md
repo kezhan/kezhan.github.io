@@ -3213,3 +3213,30 @@ Lu dans les résultats d’une recherche sur le web, ce jour-là ; les pages ell
 | KidZania : Mexico, septembre 1999, « La Ciudad de los Niños » | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/KidZania) |
 
 De mémoire, sans source ouverte : les allumeurs de réverbères, les premiers gestes de l’escalade (pousser sur les jambes, bras tendus), la pâte qui lève la nuit. Le grimpeur et le carrefour sont des modèles à nous, simplifiés : la force des bras dépend de l’endroit où se trouve le ventre, par rapport aux pieds et au mur ; les voitures suivent, freinent et attendent. Les murs « L’échelle », « Le poteau »… n’imitent aucune salle.
+
+## Les coulisses (jeu-coulisses), Pokémon, vérifié le 28 décembre 2026
+
+Lu dans les résultats d’une recherche sur le web, ce jour-là : les pages elles-mêmes ne s’ouvrent pas depuis nos machines.
+
+| Ce que dit le jeu | État | Source |
+| --- | --- | --- |
+| Satoshi Tajiri grandit à Machida, collectionne les insectes, « Dr. Bug » ; les mares remplacées par des immeubles | confirmé | [TIME, 1999](https://time.com/archive/6951818/the-ultimate-game-freak), [Wikipedia](https://en.wikipedia.org/wiki/Satoshi_Tajiri) |
+| Le journal Game Freak : 1983, écrit à la main, agrafé ; Ken Sugimori le trouve et l’illustre ; société en 1989 | confirmé (une source fait commencer le journal en 1981) | [Wikipedia](https://en.wikipedia.org/wiki/Game_Freak), [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Game_Freak) |
+| L’idée en 1990, le câble et les insectes qui passent ; six ans ; l’argent qui manque, un vote en 1993 | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Satoshi_Tajiri), [TechRaptor](https://techraptor.net/content/game-changers-pokemon), [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_Red_and_Green_beta) |
+| Sortie au Japon le 27 février 1996 ; début calme | confirmé | [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/History_of_Pok%C3%A9mon), [Smithsonian](https://www.smithsonianmag.com/smithsonian-institution/nintendo-released-its-first-pokemon-games-30-years-ago-heres-how-the-beloved-catchable-pocket-monsters-became-the-worlds-biggest-media-franchise-180988271/) |
+| Un million « vers septembre » 1996 | une seule source, un blog | [Nerdy Niche](https://nerdyniche.blogspot.com/2023/07/pokemon-history-1996-thru-1998.html) |
+| La créature ajoutée au dernier moment par Shigeki Morimoto ; 20 gagnants, 78 000 demandes | confirmé | [Iwata demande](https://nintendo.co.uk/Iwata-Asks/Iwata-Asks-Pokemon-HeartGold-Version-SoulSilver-Version/Iwata-Asks-Pokemon-HeartGold-Version-SoulSilver-Version/1-Just-Making-The-Last-Train/1-Just-Making-The-Last-Train-225842.html), [GameSpot](https://www.gamespot.com/articles/how-mew-saved-pokemon/1100-6490812) |
+| Game Boy : 1989, quatre teintes ; image de 56 × 56, 784 octets | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Game_Boy), [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_by_sprite_size_in_Generation_I) |
+| Rimokon, pasokon : mots coupés ; konbini et Pokémon : même règle, de mémoire | confirmé pour les deux premiers | [Wikipedia](https://en.wikipedia.org/wiki/Japanese_abbreviated_and_contracted_words) |
+| Julien Bardakoff, les noms français des 251 premières ; Bulbizarre = bulbe + bizarre | confirmé | [L’Éclaireur Fnac](https://leclaireur.fnac.com/article/324679-salameche-canarticho-carapuce-linventeur-des-noms-de-pokemons-nous-revele-les-secrets-de-leur-creation/), [Poképédia](https://www.pokepedia.fr/) |
+| « Évolution » du jeu = métamorphose, Matan Shelomi | confirmé | [Science News Explores](https://www.snexplores.org/article/pokemon-metamorphosis-not-evolution) |
+| Près de 387 000 espèces de coléoptères décrites (« des centaines de milliers ») | confirmé | [PNAS, Stork 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4475949) |
+| 515 millions de jeux en mars 2026 ; 85 milliards de cartes en tout | presse, qui cite la société ; un site parle de 85 milliards en un an : c’est le total | [VGChartz](https://www.vgchartz.com/article/467940/pokemon-series-has-sold-over-515-million-units/) |
+| 1 025 créatures en 2026 | confirmé | [Dexerto](https://www.dexerto.com/pokemon/how-many-pokemon-are-there-1821308/) |
+| Luxembourg : 690 959 habitants au 1er janvier 2026 | presse, qui cite le STATEC | [Chronicle](https://chronicle.lu/category/surveys-reports/61042-luxembourgs-population-reaches-690-959-fertility-rate-hits-record-low) |
+| La société créée en avril 1998 par Nintendo, Creatures et Game Freak | confirmé | [The Pokémon Company](https://corporate.pokemon.co.jp/en/aboutus/history/) |
+| Nintendo : Kyoto, 1889, cartes hanafuda | confirmé | [Nintendo](https://www.nintendo.co.jp/corporate/en/history/index.html) |
+| Kanto, Kalos, Galar, Paldea, Alola et leurs vrais pays | confirmé pour les pays ; ville par ville, ce sont des suppositions | [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Pok%C3%A9mon_world_in_relation_to_the_real_world) |
+| Les jeux sur Switch, de 2018 à 2025 ; Vents et Vagues annoncés pour 2027 | confirmé ; à relire en 2027 | [pokemon.com](https://www.pokemon.com/us/pokemon-video-games/all-pokemon-games), [Nintendo](https://www.nintendo.com/fr-be/Jeux/Jeux-Nintendo-Switch-2/Pokemon-Vagues-3039100.html) |
+
+De mémoire : l’huile en feu et l’eau, les métamorphoses et les exemples d’évolution (chiens, baleines, oiseaux, pinsons), environ 8 milliards d’humains. Les créatures, les consoles et les insectes dessinés sont à nous.

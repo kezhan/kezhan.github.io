@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 125 jeux sur 13 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 126 jeux sur 13 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -112,6 +112,7 @@
 - `jeu-raconter` (Français) Préparer une blague ou une histoire vraie, puis la dire à quelqu’un.
 - `jeu-recits` (Français) Vivre une scène d’un grand récit, en lire un passage, le dire. Au-delà du programme.
 - `jeu-mythes` (Histoire et géographie) Jouer huit récits du monde et comprendre leur sens. Au-delà du programme.
+- `jeu-coulisses` (Vivre et grandir) Chercher qui a créé ce que l’on aime, comment, et ce que cela apprend ; mener l’enquête sur un livre. Au-delà du programme.
 
 ## Le village
 
@@ -176,6 +177,7 @@
 - **garder** `jeu-calcul`, `jeu-3d-sentier`, `jeu-train`, `jeu-tables`, `jeu-algebre` : Astuces de calcul, entraînement au bon niveau, sens de la multiplication, tables par cœur, et le nombre inconnu sur la balance.
 - **relier** `jeu-defi`, `jeu-son`, `jeu-matiere`, `jeu-experiences` : Le défi du jour se fait en vrai, court et de tous les domaines, et change chaque matin ; le labo à la maison garde les grandes expériences, avec leurs recettes. Le défi mène ensuite au jeu qui creuse l’idée. Les missions du jour d’Académia sont des exercices choisis pour l’enfant : rien ne se répète.
 - **relier** `jeu-raconter`, `jeu-histoires`, `jeu-spectacle`, `jeu-riviere` : Le petit théâtre fait dire à voix haute, à de vraies personnes : blagues, devinettes, histoires vraies ; les histoires se comprennent et s’inventent, le carnet de spectacles se regarde, la rivière montre les façons d’écrire. Le petit théâtre mène aux jeux qui creusent chaque histoire vraie.
+- **relier** `jeu-coulisses`, `jeu-recits`, `jeu-pixel`, `jeu-vivant` : Les coulisses partent de ce que l’enfant aime déjà, un univers ou un livre, et cherchent qui l’a fait, comment, et ce que cela apprend. Les grands récits entrent dans l’histoire elle-même ; l’atelier des pixels et le labo du vivant creusent.
 - **relier** `jeu-sorties`, `jeu-spectacle`, `jeu-experiences`, `jeu-metiers`, `jeu-route` : Le carnet de sorties part des vrais lieux : on s’y prépare, on y relève un défi, on garde sa photo, puis on cherche ce qu’il y a derrière. Le carnet de spectacles fait de même pour la scène, le labo pour la cuisine. La ville des métiers et le chemin de l’école creusent.
 - **relier** `jeu-village`, `jeu-philo`, `jeu-gazette`, `jeu-metiers` : Le village fait agir ensemble : une règle, un vote, un budget, un droit. Le carrefour discute de ce qui est juste, la gazette sonde et dessine, la ville montre les métiers. Le village mène à tous.
 - **relier** `jeu-philo`, `jeu-enquetes`, `jeu-emotions`, `jeu-mythes` : Le carrefour pose des questions sans réponse unique et fait entendre plusieurs penseurs ; le bureau des enquêtes apprend à prouver, les émotions à nommer ce que l’on ressent, les mythes à lire un récit. Le carrefour mène aux trois.
