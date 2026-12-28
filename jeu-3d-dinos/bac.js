@@ -11,16 +11,23 @@ export function creeBac(THREE, { T, haut, calme = false, fin = true }) {
   // ---- le grain du sable : une petite image grise, répétée
   const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'); x.fillStyle = '#bcbcbc'; x.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 9000; i++) { const g = 120 + Math.floor(al() * 135); x.fillStyle = `rgba(${g},${g},${g},.6)`; const t = i % 40 ? 1 + al() * 1.5 : 2 + al() * 3; x.fillRect(al() * 256, al() * 256, t, t); }
-  const grain = new THREE.CanvasTexture(cv); grain.wrapS = grain.wrapT = THREE.RepeatWrapping; grain.anisotropy = 4;
+  const grain = new THREE.CanvasTexture(cv); grain.wrapS = grain.wrapT = THREE.RepeatWrapping; 
   /** La couleur ne dépend que de la profondeur : chaque couche a la sienne, au pinceau comme sur la tranche. */
-  const terre = lam({ side: THREE.DoubleSide }); terre.customProgramCacheKey = () => 'bacDinos';
+  const terre = lam({}); terre.customProgramCacheKey = () => 'bacDinos';
+  const leger = x => { terre.defines = x ? { LEGER: 1 } : {}; terre.needsUpdate = true; grain.anisotropy = x ? 1 : 4; grain.minFilter = x ? THREE.LinearMipmapNearestFilter : THREE.LinearMipmapLinearFilter; grain.needsUpdate = true; }; leger(!fin);
   terre.onBeforeCompile = s => { s.uniforms.uGrain = { value: grain }; s.uniforms.uH = { value: haut }; s.uniforms.uT = { value: T };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvT = position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vT; uniform sampler2D uGrain; uniform float uH, uT;').replace('#include <color_fragment>', `
+
+#ifdef LEGER
+  { float p = 1.0 - vT.y / uH; vec3 c = p < .19 ? vec3(.78, .56, .28) : p < .47 ? vec3(.55, .27, .09) : p < .76 ? vec3(.31, .10, .045) : vec3(.17, .165, .19); diffuseColor.rgb = c * (.45 + .78 * texture2D(uGrain, vT.xz * 5.0 / uT).r); }
+#else
   { vec2 q = (vT.xz + vec2(vT.y, vT.y * .7) * 1.0) / uT; float g = texture2D(uGrain, q * 5.0).r, g2 = texture2D(uGrain, q * 1.3 + .3).r, onde = sin(q.x * 9.0 + 1.0) * .035 + sin(q.y * 7.0) * .03 + (g2 - .7) * .12, p = clamp(1.0 - vT.y / uH, 0.0, 1.0) + onde * step(.001, 1.0 - vT.y / uH);
     vec3 c = vec3(.78, .56, .28); c = mix(c, vec3(.55, .27, .09), smoothstep(.17, .2, p)); c = mix(c, vec3(.31, .10, .045), smoothstep(.45, .48, p)); c = mix(c, vec3(.17, .165, .19), smoothstep(.74, .77, p));
     c *= 1.0 - .35 * (smoothstep(.15, .175, p) * (1.0 - smoothstep(.185, .21, p)) + smoothstep(.43, .455, p) * (1.0 - smoothstep(.465, .49, p)) + smoothstep(.72, .745, p) * (1.0 - smoothstep(.755, .78, p)));
-    diffuseColor.rgb = c * (.45 + .78 * g); }`); };
+    diffuseColor.rgb = c * (.45 + .78 * g); }
+#endif
+`); };
 
   // ---- la nappe de sable : sa hauteur est calculée ici, le fossile sort donc vraiment de terre
   const bosses = new Float32Array(m * m), vise = new Float32Array(m * m), la = new Float32Array(m * m), pos = new Float32Array(m * m * 3), nor = new Float32Array(m * m * 3), I = [];
@@ -33,7 +40,7 @@ export function creeBac(THREE, { T, haut, calme = false, fin = true }) {
     for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const k = j * m + i, gx = pos[(j * m + Math.max(0, i - 1)) * 3 + 1] - pos[(j * m + Math.min(n, i + 1)) * 3 + 1], gz = pos[(Math.max(0, j - 1) * m + i) * 3 + 1] - pos[(Math.min(n, j + 1) * m + i) * 3 + 1], l = Math.hypot(gx, d, gz); nor[k * 3] = gx / l; nor[k * 3 + 1] = d / l; nor[k * 3 + 2] = gz / l; }
     aP.needsUpdate = aN.needsUpdate = true;
   };
-  forme(); const sable = new THREE.Mesh(geo, terre); sable.frustumCulled = false; sable.receiveShadow = true; sable.castShadow = true; groupe.add(sable);
+  forme(); const sable = new THREE.Mesh(geo, terre); sable.frustumCulled = false; sable.receiveShadow = true; sable.castShadow = true; sable.renderOrder = -1; groupe.add(sable);      // dessiné d'abord : le terrain caché dessous ne coûte rien
   // la tranche du bac : les couches bien à plat, comme sur le bord d'un vrai chantier
   { const P = [], N = [], J = []; for (const [cx, cz] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) { const b = P.length / 3; for (let i = 0; i <= 16; i++) for (const h of [-.05, haut]) { const t = (i / 16 - .5) * T; P.push(cx ? cx * T / 2 : t * cz, h, cz ? cz * T / 2 : -t * cx); N.push(cx, 0, cz); } for (let i = 0; i < 16; i++) { const a = b + i * 2; J.push(a, a + 2, a + 3, a, a + 3, a + 1); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(J); groupe.add(new THREE.Mesh(g, terre)); }
@@ -63,6 +70,8 @@ export function creeBac(THREE, { T, haut, calme = false, fin = true }) {
   let actif = false;
   return {
     groupe, hauteur,
+    /** 0 : l'appareil peine, une matière plus simple (les couches restent). */
+    detail(x) { leger(x <= 0); },
     /** Le fossile se lève : on enlève les cordes et les piquets. */
     ote() { cordes.visible = false; },
     cadre(couche) { petits.position.set(couche ? u * .06 : 0, 0, couche ? u * .46 : 0); petits.rotation.y = couche ? Math.PI / 2 : 0; petits.scale.setScalar(couche ? .92 : 1); },

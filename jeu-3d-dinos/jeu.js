@@ -112,7 +112,7 @@ function prDeBase() { const d = window.devicePixelRatio || 1; return Math.max(Ma
 function regleQualite() {
   const Q_ = NIVEAUX[qualite.niveau = borne(qualite.niveau, 0, NIVEAUX.length - 1)];
   qualite.pr = Math.max(Math.min(Q_.bas || .6, prDeBase()), prDeBase() * Q_.k);
-  rendu.setPixelRatio(qualite.pr); N.detail(Q_.nature); if (salle) salle.detail(Q_.nature);
+  rendu.setPixelRatio(qualite.pr); N.detail(Q_.nature); if (salle) salle.detail(Q_.nature); if (bac) bac.detail(Q_.nature);
   if (Q_.ombres !== qualite.ombres) {
     qualite.ombres = Q_.ombres;
     soleil.castShadow = Q_.ombres > 0;
