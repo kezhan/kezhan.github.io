@@ -329,7 +329,7 @@ async function jouerAge(p, age, taille, complet) {
   for (let i = 0; i < n; i++) {
     const id = IDS[age][i], nom = age + ' ans, mission ' + (i + 1) + ' (' + id + ')';
     await p.waitForSelector('body[data-ecran="carte"]');
-    if (i + 1 < n && !(await p.locator('.mission').nth(i + 1).isDisabled())) souci(nom + ' : la mission suivante est ouverte avant la réussite');
+    if (await p.locator('.mission:disabled').count()) souci(nom + ' : une mission est fermée, alors que tout doit être ouvert');
     await toucher(p, '.mission[data-i="' + i + '"]');
     let J, avant = await album(p, age), dejaGagne = false;
     if (complet) {
@@ -339,7 +339,7 @@ async function jouerAge(p, age, taille, complet) {
       await voir(p, J, J.attendues ? 'bravo-erreurs' : 'a-refaire', true);
       if (!J.attendues) {
         const m = await progres(p); if ((m && m[age] && m[age][id]) || J.paquet || await album(p, age) !== avant) souci(nom + ' : mission ratée mais gardée comme réussie ou récompensée');
-        if (i + 1 < n) { await toucher(p, '#maison'); await p.waitForSelector('body[data-ecran="carte"]'); if (!(await p.locator('.mission').nth(i + 1).isDisabled())) souci(nom + ' : ratée, mais la suivante est ouverte'); await toucher(p, '.mission[data-i="' + i + '"]'); }
+        if (i + 1 < n) { await toucher(p, '#maison'); await p.waitForSelector('body[data-ecran="carte"]'); if (await p.locator('.mission:disabled').count()) souci(nom + ' : ratée, et une mission s’est fermée'); await toucher(p, '.mission[data-i="' + i + '"]'); }
         else await toucher(p, '#refaire');
       } else { dejaGagne = true; if (!J.paquet || await album(p, age) !== avant + 1) souci(nom + ' : pas de paquet à la première réussite'); await toucher(p, '#refaire'); }
       const J1 = J; J = await jouer(p, age, i, 'parfait'); if (J.bloque) { await p.evaluate(a => Jeu.choisirAge(a), age); continue; }

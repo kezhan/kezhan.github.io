@@ -3,7 +3,8 @@
  *   v.etat({ faits: ['rues', …], suivante: 'energie', numero: 2, nouveau: 'rues' });  v.marche(true);  v.fermer();
  * On tourne l'île en glissant le doigt, le personnage va où l'on touche, la bulle jaune ouvre la mission suivante.
  * Tout est dessiné ici, sans modèle à télécharger (sauf le personnage du joueur). L'état de la ville vient de jeu.js, comme pour le dessin plat. */
-import { THREE as T, creer, tache, nouveauRendu } from '../joueurs/perso3d.js';
+import { THREE as T, tache, nouveauRendu } from '../joueurs/perso3d.js';
+import { entier } from '../joueurs/entier3d.js';
 import { mergeGeometries } from '../ile-des-jeux/lib/BufferGeometryUtils.js';
 
 const PI = Math.PI, V = (x, y, z) => new T.Vector3(x, y, z), borne = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -182,7 +183,7 @@ export async function ouvrir(o) {
 
   /* ---------- Le personnage : il va où l'on touche ---------- */
   const heros = new T.Group(), HAUT = 0.56; heros.position.set(1.7, 0, 6.3); heros.scale.setScalar(HAUT); scene.add(heros); let perso = null;
-  creer({ perso: o.joueur && o.joueur.perso || 'renard', couleur: o.joueur && o.joueur.couleur, tenue: o.joueur && o.joueur.tenue }, { ombres: false, calme: o.calme }).then(p => { perso = p; heros.add(p.objet, tache(0.75)); p.jouer('salue'); }).catch(() => { /* sans personnage, la ville reste */ });
+  entier({ perso: o.joueur && o.joueur.perso || 'renard', couleur: o.joueur && o.joueur.couleur, tenue: o.joueur && o.joueur.tenue }, { ombres: false, calme: o.calme, maille: 2 }).then(p => { perso = p; p.allure(2.7 / HAUT); heros.add(p.objet, tache(0.75)); p.jouer('salue'); }).catch(() => { /* sans personnage, la ville reste */ });
   let but = null, file = [], bloque = 0; const repere = new T.Mesh(new T.RingGeometry(0.26, 0.36, 32), new T.MeshBasicMaterial({ color: '#ffcf4a', transparent: true, depthWrite: false })); repere.rotation.x = -PI / 2; repere.visible = false; scene.add(repere);
   const surPont = (x, z) => x > 5.3 && x < 8.2 && Math.abs(z) < 0.62, OBST = [[ROUTE.x, -0.05, 4.35, 2.75], [USINE.x - 0.25, USINE.z, 2.1, 1.35], [MARE.x, MARE.z, 1.75, 1.35], [-2.55, 7.6, 1.0, 0.6]];
   function libre(p) {      // ramène un point hors de l'eau, des murs et du vide ; vrai si le point a dû bouger
