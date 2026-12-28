@@ -2209,3 +2209,31 @@ Les images : `jeu-films/images.js` (auteur, licence, page), toutes de Wikimedia 
 | `corde` | corde deux fois plus courte, aussi tendue : fréquence double, une octave | [HyperPhysics](https://hyperphysics.gsu.edu/hbase/Waves/string.html) ; [Wikipedia, String vibration](https://en.wikipedia.org/wiki/String_vibration) | extrait |
 | `corde` | la du diapason : 440 hertz ; on entend à partir de 16 à 20 hertz environ | [Larousse, diapason](https://www.larousse.fr/encyclopedie/musdico/diapason/167216) ; [Universalis, audition](https://www.universalis.fr/encyclopedie/audition-psycho-acoustique/2-aire-d-audition-sonie-et-hauteur-des-sons-purs/) | extrait |
 | `corde` | contrebasse : environ 1,80 m ; dessinée trois fois plus haute que le violon (la hauteur du violon, environ 60 cm, n’a pas été trouvée dans une source) | [Universalis, contrebasse](https://www.universalis.fr/encyclopedie/contrebasse-en-bref/) | extrait |
+
+## Les fils de l’univers (`univers/fils.js`), vérifié le 28 décembre 2026
+
+Un fil ne dit en principe que ce que ses deux étoiles disent déjà, avec leurs sources ci-dessus. Voici ce qui a été ajouté. Seulement des extraits de recherche : aucune page n’a été lue en entier.
+
+| Fait | Verdict | Source | Lu |
+|---|---|---|---|
+| Octave vient du latin octavus, « huitième », de octo, huit, comme octobre | confirmé | [etymonline](https://www.etymonline.com/fr/word/octave) ; [La langue française](https://www.lalanguefrancaise.com/dictionnaire/definition/octave) | extrait |
+| Axolotl est un mot nahuatl | confirmé | [Wiktionary](https://en.wiktionary.org/wiki/axolotl) ; [Nahuatl Dictionary](https://nahuatl.wired-humanities.org/content/axolotl) | extrait |
+| L’ohm porte le nom de Georg Simon Ohm | confirmé | [Larousse](https://www.larousse.fr/encyclopedie/personnage/Georg_Simon_Ohm/135942) ; [Futura](https://www.futura-sciences.com/sciences/definitions/physique-ohm-361/) | extrait |
+| Wombat et quokka sont des marsupiaux d’Australie, avec une poche | confirmé | [CSIRO](https://www.csiro.au/en/news/all/articles/2017/january/quick-facts-marsupials) ; [Australian Museum](https://australian.museum/Quokka) ; [Discover Wildlife](https://www.discoverwildlife.com/mammals/wombat-facts) | extrait |
+| Le poisson-archer doit tenir compte de la réfraction | confirmé | [eLife](https://elifesciences.org/articles/92909) | extrait |
+| Entre les continents, presque tout internet passe par des câbles sous-marins en fibre optique (« le plus souvent en lumière ») | confirmé | [Orange](https://hellofuture.orange.com/en/submarine-cables-global-highways-information) ; [Internet Society](https://www.internetsociety.org/wp-content/uploads/2025/11/Enhancing_the_Resilience_of_Submarine_Internet_Infrastructure-FR.pdf) | extrait |
+| La fourrure du renne, aux poils creux, l’isole du froid | confirmé | [Futura](https://www.futura-sciences.com/planete/definitions/zoologie-renne-8688/) | extrait |
+| Sans pollinisateurs, courgettes et melons donnent peu ou pas de fruits (la tomate, elle, compte surtout sur les bourdons) | confirmé | [INRAE](https://hal.inrae.fr/hal-04635134/document) ; [Réussir](https://www.reussir.fr/connaitre-les-conditions-optimales-de-la-pollinisation-des-melons-et-courgettes) | extrait |
+
+Le hertz, les mots du calendrier, le cœur gros comme le poing : déjà plus haut.
+
+## « Voir petit » (`cartes/objets/petit.js`, 28/12/2026)
+Lu en résumé de recherche, pas page entière.
+- Pierres de lecture ; Roger Bacon, 1267, un verre bombé grossit les lettres ; lunettes en Italie vers 1285 : https://www.encyclopedia.com/science/encyclopedias-almanacs-transcripts-and-maps/invention-spectacles ; https://en.wikipedia.org/wiki/Reading_stone
+- Van Leeuwenhoek : marchand de tissu, une seule bille, environ 266 fois (selon les sources, de 50 à 300), lettre du 7 septembre 1674 sur l’eau d’un lac : https://ucmp.berkeley.edu/history/leeuwenhoek.html ; https://ebsco.com/research-starters/history/antoni-van-leeuwenhoek
+- Hooke, 1665, les cases du liège nommées « cellules » : https://ucmp.berkeley.edu/history/hooke.html
+- Lister, 1830, des verres sans bords colorés : https://www.whipplemuseum.cam.ac.uk/explore-whipple-collections/microscopes/problems-lenses-and-19th-century-solution
+- Ruska et Knoll, 1931, environ 16 fois ; mieux que la lumière en 1933 ; Nobel 1986 : https://www.ebsco.com/research-starters/history/first-electron-microscope-constructed ; https://www.nobelprize.org/prizes/physics/1986/ruska/biographical/
+- Binnig et Rohrer, 1981 ; Eigler, 1989, 35 atomes de xénon, 22 heures : https://www.ibm.com/history/scanning-tunneling-microscope
+- Calculé par nous : loupe de 12 cm de foyer, grossissement 12 ÷ (12 − distance) ; bille de verre, environ 320 ÷ diamètre en millimètres.
+- Écrit de mémoire, à recouper : les microscopes en papier à bille, la limite d’environ 1 000 fois avec la lumière, la taille des grains de pollen et du cheveu (ordres de grandeur), des centaines de lettres de van Leeuwenhoek.

@@ -11,11 +11,11 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Une carte qui évolue en algèbre : groupe, puis groupe commutatif, puis anneau (on ajoute la multiplication), puis corps (on peut aussi diviser, sauf par zéro) ; prolonger la carte du groupe de cartes/evolutions.js, sans la doubler | Fait le 27/12 : [E5](E5.md), [K8](FAIT.md) |
 | Quand le héros va vers le haut, la créature qui le suit reste de profil : la voir de dos, avec ses pattes qui marchent | Fait le 27/12 en 3D ([D5](D5.md)) |
 | Bâtiments encore plus grands, cartes (lieux où l'on marche) un peu plus grandes | Fait le 27/12 : le village, le Dojo (un jardin devant), Albion (une ville de port devant) ; puis Germania, le Duché, le Jardin et l'Observatoire : [D6](D6.md) |
-| Une collection de cartes d'objets (boulier, balance…) qui évoluent vers un but : boulier, puis calculatrice… | Fait pour six buts : écrire, voir loin, s’éclairer, calculer, peser, mesurer le temps (29 objets à essayer). La suite est dans [E5](E5.md) |
+| Une collection de cartes d'objets (boulier, balance…) qui évoluent vers un but : boulier, puis calculatrice… | Fait pour sept buts : voir petit, écrire, voir loin, s’éclairer, calculer, peser, mesurer le temps (34 objets à essayer, avec les règles du calcul et les moteurs). La suite est dans [E5](E5.md) |
 | Entrer tout de suite, poser les questions tout de suite, jamais « fais d'abord… » | Fait le 27/12 dans les maisons d'Académia |
 | Les animaux glissent en marchant | Fait le 27/12 en 3D, puis en 2D : une vraie marche de profil, de face et de dos, pour les compagnons et les Ombres |
 | Expliquer vite le groupe, l'anneau (on ajoute la multiplication) et d'où vient le mot « anneau » | Fait le 27/12 : [E5](E5.md), [K8](FAIT.md) |
-| Académia en volume, des parcours dans chaque bâtiment | Les six bâtiments et le dehors sont faits, une épreuve de poids et un monte-charge devant le Dojo ; d'autres épreuves restent : [D6](D6.md) |
+| Académia en volume, des parcours dans chaque bâtiment | Les six bâtiments et le dehors sont faits, une épreuve de poids et un monte-charge devant le Dojo, une balance au Duché, un bac sur une ligne de nombres à Albion ; d'autres épreuves restent : [D6](D6.md) |
 | Personnages et animations bien plus beaux, style pour enfants, modèles libres existants ; une 2D plus soignée | Commencé : [D5](D5.md) |
 | Dire dans les jeux quelle carte approche ou se gagne | Fait le 27/12 : tous les jeux donnent des cartes ([E4](E4.md)) |
 | Cartes très fines ; images par Gemini plus tard | Commencé : [E4](E4.md) |
@@ -56,3 +56,5 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Derrière chaque note, sa fréquence : la dire, l’expliquer, trouver ce qui sonne à peu près pareil dans la vraie vie, puis la fabriquer (corde, bouteilles), et vérifier au piano ou au micro (27 décembre) | Fait : `jeu-notes`, ticket [M4](FAIT.md) |
 | Les petites histoires derrière les mots et les choses de tous les jours : septembre qui n’est plus le septième mois, et beaucoup d’autres, en profondeur, dans un jeu et ailleurs sur le site (27 décembre) | Fait : `jeu-origines`, et une histoire au retour d’un jeu, ticket [H13](FAIT.md) |
 | Pour l’art, des animations vidéo qui expliquent, comme sur YouTube, mais interactives le plus possible : l’enfant réagit, et écrit à la main de temps en temps (27 décembre) | Fait, pas encore dans `master` : sept films dans `jeu-films`, ticket [D10](FAIT.md) ; le moteur de films a servi à [D1](FAIT.md) |
+| Le grand réseau des savoirs, relié à la vie de tous les jours : clair, bien rangé, une étoile à la fois, et chaque fil qui dit pourquoi (27 décembre) | Fait : `univers`, ticket [K19](FAIT.md) |
+| Le lien entre la théorie et la pratique : de l’idée du livre à l’essai, et de l’essai à l’idée (27 décembre) | Fait : `univers`, et un tableau des idées sans essai dans `node univers/verifier-reseau.js`, ticket [K19](FAIT.md) |
