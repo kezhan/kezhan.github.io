@@ -130,7 +130,7 @@
 - `jeu-pixel` (Formes et espace) Copier sur un quadrillage, faire une symétrie.
 - `jeu-artistes` (Musique et arts) Peindre à la manière des artistes.
 - `jeu-films` (Musique et arts) Voir une œuvre de près, faire bouger une idée, ou comprendre un arc-en-ciel.
-- `jeu-grandes-oeuvres` (Techniques et numérique) Entrer dans une œuvre : la chercher à la loupe, en suivre les lignes, la refaire. Au-delà du programme.
+- `jeu-grandes-oeuvres` (Techniques et numérique) Fouiller une œuvre à la loupe, en suivre les lignes, la refaire. Au-delà du programme.
 - `jeu-studio` (Musique et arts) Fabriquer un dessin animé image par image.
 - `jeu-robot` (Techniques et numérique) Donner des ordres précis, corriger ses erreurs.
 - `jeu-atelier-robot` (Techniques et numérique) Prévoir un trajet, programmer un robot en blocs et en Python, trouver l’erreur.
