@@ -12,10 +12,11 @@
   "7": "seul",
   "9": "seul"
  },
- "pourquoi": "On comprend la blague, on s’exerce au silence avant la fin, puis on va la raconter : il faut quelqu’un pour écouter.",
- "parent": "Vous êtes le public. Riez à la chute, puis racontez la vôtre.",
+ "pourquoi": "On prépare une blague ou une phrase célèbre, on la comprend, on la sait par cœur, puis on va la dire : il faut quelqu’un pour écouter.",
+ "parent": "Vous êtes le public. Riez à la chute, puis racontez la vôtre. Pour une phrase célèbre, demandez un exemple de sa vie à lui.",
  "ensemble": [
-  "Raconter pour de vrai (« C’est prêt ! À qui ? »)"
+  "Raconter pour de vrai (« C’est prêt ! À qui ? »)",
+  "Réciter une phrase célèbre, et l’expliquer avec un exemple de sa vie"
  ],
  "defauts": [
   {
@@ -27,6 +28,11 @@
    "ou": "Les grands récits (Le Corbeau et le Renard, Cyrano…)",
    "quoi": "trois phrases à retenir devant la même image de livre vert : rien à regarder pour s’en souvenir",
    "fait": "rien changé, « Revivre la scène » mène aux vraies images"
+  },
+  {
+   "ou": "Phrases célèbres (« Phrases célèbres », K42)",
+   "quoi": "l’enfant dit lui-même s’il savait la phrase : le jeu ne l’entend pas",
+   "fait": "voulu, rien n’est enregistré ; un parent confirme quand elle est récitée"
   }
  ]
 }

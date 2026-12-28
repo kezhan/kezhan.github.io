@@ -96,7 +96,7 @@ module.exports = {
   'jeu-espagnol': ['premiers mots d’espagnol', 'Écouter, toucher l’image et chanter à la fête du village : les premiers mots d’espagnol, puis lire, écrire, compter et commander au marché.'],
   'jeu-chinois': ['écrire les caractères chinois', 'Tracer soixante caractères chinois au pinceau, trait après trait, comprendre leur sens, et découvrir le pinyin et les quatre tons.'],
   'jeu-origines': ['l’origine des mots', 'Pourquoi septembre n’est-il pas le septième mois ? D’où viennent le sandwich, la poubelle ou OK ? Trente-huit petites enquêtes sur les mots.'],
-  'jeu-raconter': ['blagues, devinettes et virelangues', 'Préparer une blague, une devinette, un virelangue ou une histoire vraie, tenir le silence avant la chute, puis aller la raconter à quelqu’un.'],
+  'jeu-raconter': ['blagues, devinettes et citations célèbres', 'Préparer une blague, une devinette ou une histoire vraie, apprendre par cœur une citation célèbre ou un proverbe, puis aller le raconter à quelqu’un.'],
   'jeu-recits': ['contes et grands classiques', 'Jouer une scène du Petit Poucet, du Corbeau et du Renard, d’Ali Baba ou de Cosette, puis lire à voix haute un court passage du livre.'],
   'jeu-mythes': ['mythologie grecque, égyptienne et du monde', 'Jouer huit mythes en théâtre d’ombres : le fil d’Ariane, Isis et Osiris, Hanuman, Ananse, Thor, les jumeaux mayas et Māui.'],
   'jeu-coulisses': ['l’histoire derrière Pokémon et les livres', 'Qui a créé Pokémon, comment, et avec quels souvenirs d’enfance ? Puis une enquête à mener sur les livres que l’on aime.'],
