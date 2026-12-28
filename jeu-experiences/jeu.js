@@ -17,7 +17,8 @@
   function propre(h) { return h.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
   var voix = null; function choisir() { try { voix = speechSynthesis.getVoices().filter(function (v) { return /^fr/i.test(v.lang); })[0] || null; } catch (e) { /* sans voix */ } } choisir(); try { speechSynthesis.addEventListener('voiceschanged', choisir); } catch (e) { /* vieux navigateur */ }
   function taire() { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } }
-  function dire(t) { taire(); if (memo.muet || document.hidden || !window.SpeechSynthesisUtterance) return; try { var u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.93; speechSynthesis.speak(u); } catch (e) { /* on lit */ } }
+  var dernier = '';
+  function dire(t) { taire(); dernier = t; if (memo.muet || document.hidden || !window.SpeechSynthesisUtterance) return; try { var u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.93; speechSynthesis.speak(u); } catch (e) { /* on lit */ } }
   window.addEventListener('pagehide', taire); document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); });
   function page(nom, titre, html) { taire(); clearInterval(compte); ecran = nom; P.innerHTML = propre(html); P.scrollTop = 0; $('#titre').textContent = titre; $('#maison').hidden = nom === 'accueil'; $('#retour').hidden = nom !== 'accueil'; P.focus({ preventScroll: true }); }
   function clic(s, f) { P.querySelectorAll(s).forEach(function (b) { b.addEventListener('click', function () { f(b); }); }); }
@@ -37,7 +38,7 @@
       $('#grille').innerHTML = propre(L.filter(function (y) { return !sorte || y.d === sorte || sorte === 'seul' && !y.g; }).map(function (y) { var n = fois(y.i); return '<button type="button" class="carte" data-i="' + y.i + '">' + D.etape(y.i, y.e.length - 1) + (n ? '<i>' + (n > 1 ? n + ' fois' : 'Fait') + '</i>' : '') + '<b>' + y.n + '</b><span>' + (y.long ? 'À suivre plusieurs ' + (y.i === 'sel' ? 'jours' : 'heures') : y.t + ' minutes') + (y.g ? '<br><span class="grand" style="padding:0">Avec un grand</span>' : '') + '</span></button>'; }).join(''));
       clic('[data-i]', function (b) { fiche(une(b.dataset.i)); });
     }
-    clic('[data-s]', function (b) { sorte = b.dataset.s; peindre(); }); $('#carnet').onclick = carnet; if (x) $('#reprise').onclick = function () { if (c.e >= x.e.length) observer(x); else if (c.d >= 0) etape(x, c.e || 0); else deviner(x); }; peindre();
+    clic('[data-s]', function (b) { sorte = b.dataset.s; peindre(); }); $('#carnet').onclick = carnet; if (x) $('#reprise').onclick = function () { if (c.e >= x.e.length) observer(x); else if (c.d >= 0) etape(x, c.e || 0); else deviner(x); }; peindre(); dire('Des expériences à faire en vrai. Devine, essaie, regarde bien, puis note ce que tu as vu. ' + (x ? 'Ton expérience t’attend : ' + x.n + '.' : 'Choisis une expérience.'));
   }
   function fiche(x) {
     page('fiche', x.n, '<div class="scene"><div class="image">' + D.etape(x.i, x.e.length - 1, x.n) + '</div><div class="dire">'
@@ -102,9 +103,9 @@
     z.innerHTML = propre('<p class="garde">' + (fait ? 'Bravo, savant ! Raconte ton expérience à un grand : quand il dira oui, tu gagneras ' + p + ' points.' : deja && deja.attend ? 'Cette expérience attend déjà le oui d’un grand. Raconte-la-lui !' : 'Il y a déjà beaucoup de choses à montrer. Va d’abord voir un grand.') + ' <a href="../joueurs/parents.html">Je suis un grand</a></p>');
   }
   function carnet() {
-    page('carnet', 'Mon carnet', '<div class="milieu"><h1>Mon carnet de savant</h1>' + (memo.notes.length ? memo.notes.map(function (n, k) { var x = une(n.i), a = choix(x, n.v); return '<div class="fiche">' + (n.s && n.s.length ? traits(n.s) : D.etape(x.i, 0)) + '<div><h3>' + x.n + '</h3><p class="petit">Le ' + quand(n.t) + (n.v === null ? '' : '. ' + x.v[n.v][0]) + '</p><p>J’avais deviné : ' + (a[n.d] || '?') + '</p><p>J’ai vu : <b>' + a[n.o] + '</b></p>' + (n.mot ? '<p><q>' + esc(n.mot) + '</q></p>' : '') + '<div class="rang"><button type="button" class="gros" data-refaire="' + k + '">Refaire</button></div></div></div>'; }).reverse().join('') : '<p>Ton carnet est vide. Fais une première expérience !</p>') + '</div>');
+    page('carnet', 'Mon carnet', '<div class="milieu"><h1>Mon carnet de savant</h1>' + (memo.notes.length ? memo.notes.map(function (n, k) { var x = une(n.i), a = choix(x, n.v); return '<div class="fiche">' + (n.s && n.s.length ? traits(n.s) : D.etape(x.i, 0)) + '<div><h3>' + x.n + '</h3><p class="petit">Le ' + quand(n.t) + (n.v === null ? '' : '. ' + x.v[n.v][0]) + '</p><p>J’avais deviné : ' + (a[n.d] || '?') + '</p><p>J’ai vu : <b>' + a[n.o] + '</b></p>' + (n.mot ? '<p><q>' + esc(n.mot) + '</q></p>' : '') + '<div class="rang"><button type="button" class="gros" data-refaire="' + k + '">Refaire</button></div></div></div>'; }).reverse().join('') : '<p>Ton carnet est vide. Fais une première expérience !</p>') + '</div>'); dire('Mon carnet de savant. ' + (memo.notes.length ? memo.notes.slice().reverse().slice(0, 3).map(function (n) { var x = une(n.i); return x.n + '. J’ai vu : ' + choix(x, n.v)[n.o] + '.'; }).join(' ') : 'Ton carnet est vide. Fais une première expérience !'));
     clic('[data-refaire]', function (b) { fiche(une(memo.notes[+b.dataset.refaire].i)); });
   }
-  $('#maison').onclick = accueil; var son = $('#son'); son.setAttribute('aria-pressed', String(memo.muet)); son.onclick = function () { memo.muet = !memo.muet; son.setAttribute('aria-pressed', String(memo.muet)); garder(); taire(); };
+  $('#maison').onclick = accueil; $('#reecouter').onclick = function () { if (memo.muet) $('#son').onclick(); dire(dernier); }; var son = $('#son'); son.setAttribute('aria-pressed', String(memo.muet)); son.onclick = function () { memo.muet = !memo.muet; son.setAttribute('aria-pressed', String(memo.muet)); garder(); taire(); };
   window.Labo = { etat: function () { return { ecran: ecran, memo: memo }; } }; accueil(); var h = une(location.hash.slice(1)); if (h) fiche(h);
 })();

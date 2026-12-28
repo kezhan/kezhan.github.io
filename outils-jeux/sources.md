@@ -2092,6 +2092,39 @@ Recherches faites ce jour-là ; textes et dessins à nous. Rien ne se goûte, pa
 - Poivre et savon : https://www.scientificamerican.com/article/use-surface-tension-to-make-pepper-dance/ ; pendule : https://aps.org/learning-resources/swinging-science
 - Le verre retourné, le pont, le bateau, l'arc-en-ciel, le téléphone, l'électricité statique, la capillarité, les cristaux : physique d'école, écrite de mémoire, pas recoupée par une page précise. À vérifier si l'une d'elles surprend.
 
+## À toi de raconter (jeu-raconter), vérifié le 27 décembre 2026
+Recherches web faites ce jour-là, lues **en extraits seulement**, jamais la page entière. Blagues, devinettes et virelangues : patrimoine commun, sans auteur connu, ou écrits ici ; aucun recueil n’a été ouvert. Mots, dessins et explications à nous.
+
+Les histoires vraies :
+- wombat : crottes en cubes, intestin raide par endroits et souple à d’autres, prix Ig Nobel : https://www.smithsonianmag.com/smart-news/scientists-have-solved-mystery-how-wombats-poop-cubes-180976898/ ; https://www.utas.edu.au/news/2021/1/28/1109-scientists-get-to-the-bottom-of-wombat-cubed-poo-mystery/
+- venus : 243 jours terrestres pour un tour sur elle-même, 225 pour un tour du Soleil. C’est le tour complet ; d’un lever de Soleil au suivant, il faut environ 117 jours : https://spaceplace.nasa.gov/all-about-venus/
+- eiffel : le fer s’allonge à la chaleur ; les chiffres diffèrent selon les sources, le jeu dit « quelques centimètres » : https://www.futura-sciences.com/planete/questions-reponses/monuments-tour-eiffel-change-t-elle-taille-12124/
+- flamant : gris à la naissance, rose par sa nourriture : https://www.futura-sciences.com/planete/questions-reponses/oiseaux-flamant-rose-pourrait-il-perdre-couleur-jour-lendemain-k2m6-25723/
+- girafe : sept vertèbres dans le cou, comme nous : https://www.snopes.com/fact-check/giraffes-neck-bones-humans/ ; https://pmc.ncbi.nlm.nih.gov/articles/PMC4547811
+- mouton : mouton, canard et coq, Versailles, 19 septembre 1783 : https://en.chateauversailles.fr/discover/history/key-dates/first-hot-air-balloon-flight ; https://www.herodote.net/21_novembre_1783-evenement-17831121.php
+- banane : la banane est une baie, la fraise non : https://www.livescience.com/57477-why-are-bananas-considered-berries.html ; https://www.mcgill.ca/oss/node/6843
+- velcro : George de Mestral, son chien et la bardane : https://www.wipo.int/fr/web/ip-advantage/w/stories/the-velcro-ip-story ; https://en.wikipedia.org/wiki/George_de_Mestral
+- neuvieme : Beethoven sourd, qu’on tourne vers le public. Le moment exact est discuté par les historiens : https://www.larousse.fr/encyclopedie/oeuvre/wd/135067
+- bikila : marathon de Rome, 1960, pieds nus : https://olympics.com/en/news/barefooted-bikila-steps-in-for-heroic-marathon-triumph ; https://worldathletics.org/heritage/news/abebe-bikila-1960-olympic-marathon-victory
+- muraille : on ne la voit pas à l’œil nu depuis la Lune : https://www.nasa.gov/image-article/great-wall ; https://www.scientificamerican.com/article/is-chinas-great-wall-visible-from-space/
+- manchot : le mâle couve l’œuf sur ses pattes : https://www.larousse.fr/encyclopedie/vie-sauvage/manchot/178190 ; https://fr.vikidia.org/wiki/Manchot_empereur
+- cheval : somnole debout, se couche pour rêver : https://www.scientificamerican.com/article/horses-stand-up-to-sleep-but-lie-down-perchance-to-dream/ ; https://www.livescience.com/animals/land-mammals/why-do-horses-sleep-standing-up
+- astronaute : quelques centimètres de plus dans l’espace : https://scientificamerican.com/article/astronauts-get-taller-in-space ; https://esa.int/kids/en/learn/Life_in_Space/Living_in_space/Growing_in_space
+- eclair : environ cinq fois plus chaud que la surface du Soleil : https://weather.gov/safety/lightning-temperature ; https://www.nssl.noaa.gov/education/svrwx101/lightning/
+- trex : plus de temps entre le stégosaure et lui qu’entre lui et nous : https://pubs.usgs.gov/gip/dinosaurs/together.html ; https://www.smithsonianmag.com/science-nature/on-dinosaur-time-65556840/
+- ornithorynque : des savants ont cru à une farce : https://www.discovermagazine.com/planet-earth/when-scientists-believed-the-adorable-platypus-was-a-hoax ; https://wifi.nhm.ac.uk/discover/the-platypus-puzzle.html
+- liberte : arrivée en morceaux, dans plus de deux cents caisses : https://www.nps.gov/parkhistory/online_books/hh/11/hh11j.htm ; https://www.smithsonianmag.com/smart-news/statue-liberty-arrived-350-pieces-180955920/
+- papillon : il goûte avec ses pattes : https://www.floridamuseum.ufl.edu/exhibits/blog/butterfly-moment-how-do-they-taste/ ; https://carleton.ca/biology/cu-faq/do-butterflies-really-taste-through-their-feet/
+- empreinte : des millions d’années, faute de vent et de pluie : https://space.com/14740-footprints-moon.html ; https://www.nbcnews.com/news/amp/wbna44429642
+- cleopatre : plus proche de la Lune que des pyramides : https://www.worldatlas.com/articles/so-cleopatra-lived-closer-in-time-to-the-first-lunar-landing-than-the-great-pyramids.html
+- moisi : Fleming, au retour de vacances, 1928 ; le jour exact est incertain : https://blog.sciencemuseum.org.uk/wonderful-things-penicillin-powder ; https://www.sciencehistory.org/historical-profile/alexander-fleming
+- pieuvre : trois cœurs, dont deux pour les branchies ; sang bleu, à cause du cuivre : https://www.smithsonianmag.com/science-nature/ten-wild-facts-about-octopuses-they-have-three-hearts-big-brains-and-blue-blood-7625828/ ; https://www.livescience.com/how-many-hearts-does-an-octopus-have
+- bebe : environ 270 os à la naissance, 206 adulte : voir plus haut, « Le corps » (même fait, déjà relu).
+
+Les tours : la flèche dans le verre d’eau ( https://letstalkscience.ca/volunteer-hands-on-activities/optical-inversion ) ; le verre retourné ( https://www.sfu.ca/physics/demos/demos-experiments/card-glass-burnaby.html ; https://scienceinschool.org/wp-content/uploads/2021/03/Issue52_FantasticFeats.pdf : l’air pousse sous la carte ; l’eau qui colle un peu à la carte aide aussi, le jeu ne le dit pas) ; le crayon mou ( https://www.livescience.com/rubber-pencil-illusion.html : l’explication complète est encore étudiée). Le nombre deviné se calcule : ((n + 4) × 2 − 6) ÷ 2 − n = 1, refait par verifier.js. **Non cherchés** : le trou dans la main et la feuille en accordéon, connus de tous et faciles à essayer.
+
+**Langage oral.** Le site du ministère n’a pas pu être ouvert. Des extraits d’Éduscol et d’une académie parlent, au cycle 2, de raconter, de décrire et de dire un texte en pensant à ceux qui écoutent ( https://maromme.circonscription.ac-normandie.fr/IMG/pdf/progressivite_oral_c2.pdf ). Le jeu ne cite donc aucune ligne officielle d’oral ; il est relié à celle, déjà relue, sur la chronologie d’un récit.
+
 ## « Écrire » (`cartes/objets/ecrire.js`, 27/12/2026)
 Lu en résumé de recherche, pas page entière.
 - Uruk, premières tablettes, surtout des comptes (vers 3350-3000 avant J.-C., « vers 3300 » est une date d’usage) : https://www.metmuseum.org/en/essays/the-origins-of-writing ; https://en.wikipedia.org/wiki/Proto-cuneiform
@@ -2135,6 +2168,31 @@ Lu en résumé de recherche, pas page entière.
 
 - Dessinés pour le jeu, pas historiques : les gestes, les cartes de géographie simplifiées, le journal de Boston, la scène de théâtre.
 - Les liens entre histoires (`LIENS`) ne disent que des faits du tableau. Les essais en vrai (`ESSAIS`) sont des gestes courants, sans source cherchée : les bosses du poing pour les mois de 31 jours, et les douze morceaux de doigts, qui restent une idée et non la preuve de l’origine de soixante.
+
+## Le petit cinéma (`jeu-films`), vérifié le 27 décembre 2026
+**Aucune page n’a été ouverte en entier** : le réseau ne laissait passer que les images. Tout vient d’extraits de recherche, les musées d’abord. Ce qui se voit dans l’image (qui regarde où, une main qui tient une pièce, le mât, l’homme sur le toit) a été regardé dans l’image, pas lu. Les couleurs changées, la flamme, la lumière qui bouge et le vent qui tourne sont des jeux sur l’image : l’œuvre entière et vraie revient toujours à la fin.
+
+| Film | Vérification | Source | Lu |
+|---|---|---|---|
+| `vague` | vers 1830-1832, 25 cm sur 38, bleu de Prusse, trois bateaux de pêche | [Met, notice](https://www.metmuseum.org/art/collection/search/45434) ; [Met, essai](https://www.metmuseum.org/en/essays/hokusai-great-wave) | extrait |
+| `vague` | bateaux rapides (oshiokuri) pour le poisson frais ; rameurs | [Wikipedia](https://en.wikipedia.com/wiki/Great_Wave_off_Kanagawa) ; [National Gallery of Victoria](https://www.ngv.vic.gov.au/essay/the-old-man-mount-fuji-and-the-sea/) | extrait |
+| `vague` | la page où il écrit « avant soixante-dix ans » et « cent dix ans » : elle suit les Cent vues du mont Fuji, un peu plus tard que la vague ; le film dit « plus tard » | [British Museum](https://www.britishmuseum.org/blog/hokusai-old-master) ; [Musée Hokusai, Tokyo](https://hokusai-museum.jp/modules/Page/pages/view/402) | extrait |
+| `nuit` | lettre 777 à Théo : l’étoile du matin, vue de la fenêtre, « avait l’air très grande » ; on y reconnaît Vénus | [Lettres de Van Gogh](https://vangoghletters.org/vg/letters/let777/letter.html) | extrait |
+| `nuit` | le village ne se voyait pas de la fenêtre ; mémoire et imagination | [MoMA](https://www.moma.org/collection/works/79802) | extrait |
+| `perle` | lapis-lazuli de l’actuel Afghanistan, long à préparer, plus précieux que l’or ; de l’outremer aussi dans la veste jaune | [Mauritshuis, le bleu](https://mauritshuis.nl/en/our-collection/restoration-and-research/closer-to-vermeer-and-the-girl/girl-with-a-blog/blue-pigment-girl-with-a-pearl-earring-vermeer) | extrait |
+| `perle` | rideau vert disparu ; signature IVMeer en haut à gauche, presque invisible à l’œil | [Mauritshuis, le fond](https://www.mauritshuis.nl/en/our-collection/restoration-and-research/closer-to-vermeer-and-the-girl/girl-with-a-blog/background-girl-with-a-pearl-earring-vermeer) ; [Mauritshuis, la notice](https://www.mauritshuis.nl/en/our-collection/artworks/670-girl-with-a-pearl-earring) | extrait |
+| `chauvet` | environ 36 000 ans ; charbon étalé au doigt ; grotte fermée, copie ouverte en 2015 ; trouvée le 18 décembre 1994 par Chauvet, Brunel et Hillaire | [Ministère de la Culture](https://archeologie.culture.gouv.fr/en/chauvet-cave) ; [la découverte](https://www.culture.gouv.fr/actualites/grotte-chauvet-retour-sur-la-decouverte-du-premier-chef-d-aeuvre-de-l-humanite) ; [Bradshaw Foundation](https://www.bradshawfoundation.com/chauvet/chauvet_cave_art/11text_large.php) | extrait |
+| `chauvet` | entrée bouchée environ 21 000 ans | Futura-Sciences | extrait |
+| `chauvet` | un seul animal qui bouge, comme un dessin animé : idée de Marc Azéma, discutée, dite comme une idée | [NPR](https://www.npr.org/transcripts/155169614) | extrait |
+| `pont` | plus de cinq mètres, début du 12e siècle ; le mât, les cris, la fin qu’on ne voit pas | [Smarthistory](https://smarthistory.org/?p=61959) | extrait |
+| `pont` | 814 personnes : un compte parmi d’autres, les chiffres varient ; le film dit « on a compté » | [Shine](https://shine.cn/feature/art-culture/1710185102) | extrait |
+| `echecs` | 1555, Lucia, Minerva, Europa et une servante ; la peintre a environ 23 ans ; l’inscription latine sur le bord du jeu (lue aussi dans l’image) | [Smarthistory](https://smarthistory.org/?p=13107) ; [Wikipedia](https://en.wikipedia.org/wiki/The_Game_of_Chess_(Sofonisba_Anguissola)) | extrait |
+| `echecs` | la cour d’Espagne ; la visite de Van Dyck en 1624 | [Prado](https://www.museodelprado.es/en/the-collection/artist/anguissola-sofonisba/d3c474ef-a960-4f9e-b9af-4ace52588da2) | extrait |
+| `joconde` | regard mesuré à environ 15 degrés vers la droite de qui regarde, 24 personnes, 2019 ; les yeux qui suivent s’expliquent par l’image plate | [Horstmann et Loth](https://pmc.ncbi.nlm.nih.gov/articles/PMC6327345) ; [Université de Bielefeld](https://blogs.uni-bielefeld.de/blog/uninews/entry/myth_of_mona_lisa_s) | extrait |
+| `joconde` | 77 cm de haut ; Lisa Gherardini ; ombres fondues | [Louvre](https://collections.louvre.fr/en/ark:/53355/cl010067266) | extrait |
+| `joconde` | volée le 21 août 1911, quatre crochets, la foule devant le mur vide, retrouvée en décembre 1913 | [NPR](https://www.npr.org/2011/07/30/138800110/the-theft-that-made-the-mona-lisa-a-masterpiece) ; [History](https://www.history.com/this-day-in-history/August-22/theft-of-mona-lisa-is-discovered) | extrait |
+
+Les images : `jeu-films/images.js` (auteur, licence, page), toutes de Wikimedia Commons, réduites et converties, rien d’autre de changé.
 
 ## Les fils de l’univers (`univers/fils.js`), vérifié le 28 décembre 2026
 
