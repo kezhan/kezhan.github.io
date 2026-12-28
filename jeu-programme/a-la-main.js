@@ -3,6 +3,7 @@
  *   Gestes.aLaMain(q, prog) : les réponses à écrire (la première est la bonne), ou null quand la question ne s'y prête pas ou que la réponse est longue
  *   Gestes.ecrireALaMain(zone, reponse, o) : l'invitation à écrire, à la place du clavier ; reponse(texte, r) quand l'enfant valide ce que le cahier a lu.
  *     o : bons, consigne, voix, image, autre (le nom du clavier), clavier (oui : le clavier d'abord), choisi(oui : le clavier), bas (où poser le petit bouton), dire, actif, tic
+ *     oral (oui : un enfant qui ne lit pas : des dessins sans mots, la voix dit le reste)
  *     r (../ecriture/lire.js) : sens « juste » ou « faux », forme { ch, texte } ou null. Ce que le module n'arrive pas à lire n'arrive jamais ici.
  *   Gestes.montrerLettre(lieu, r, dire) : après une réponse juste, le geste de la lettre la moins réussie, et de quoi la refaire
  * Le module ../ecriture/ (environ 200 Ko) ne se charge que lorsque l'enfant touche le crayon. */
@@ -35,13 +36,14 @@
 
   G.ecrireALaMain = function (zone, reponse, o) {
     var P = document.createElement('div'), bas = null, fini = false, r = null, occupe = false; P.className = 'main'; zone.insertBefore(P, zone.firstChild);
-    function b(cls, ic, t, f) { var x = document.createElement('button'); x.type = 'button'; x.className = 'btn ' + cls; x.innerHTML = ic + '<span>' + t + '</span>'; x.addEventListener('click', function (e) { e.stopPropagation(); if (o.actif() && !occupe) f(); }); return x; }
+    function b(cls, ic, t, f) { var x = document.createElement('button'); x.type = 'button'; x.className = 'btn ' + cls; x.innerHTML = ic + (o.oral ? '' : '<span>' + t + '</span>'); if (o.oral) x.setAttribute('aria-label', t); x.addEventListener('click', function (e) { e.stopPropagation(); if (o.actif() && !occupe) f(); }); return x; }
     function peint(etat, note) {
+      if (!P.isConnected && !fini) zone.insertBefore(P, zone.firstChild);      // un geste qui se redessine (les étiquettes d'un mot) vide la zone
       P.innerHTML = ''; if (bas) { bas.remove(); bas = null; } zone.classList.toggle('a-la-main', etat !== 'clavier'); document.getElementById('scene').classList.toggle('ecrit-main', etat !== 'clavier'); if (o.change) o.change(etat !== 'clavier'); if (fini) return;
       if (etat === 'clavier') { bas = b('clair crayon', CRAYON, 'À la main', function () { o.choisi(false); peint('invite'); ecrire(); }); o.bas.appendChild(bas); return; }
-      if (note) { var n = document.createElement('p'); n.className = 'petit'; n.textContent = note; P.appendChild(n); }
+      if (note && !o.oral) { var n = document.createElement('p'); n.className = 'petit'; n.textContent = note; P.appendChild(n); }
       if (etat === 'lu') {
-        var d = document.createElement('div'); d.className = 'lu'; d.innerHTML = encre(r.traits) + '<p>J’ai lu : <b>' + ech(r.lu) + '</b></p>'; P.appendChild(d); P.appendChild(b('valide', OUI, 'Vérifier', valider)); P.appendChild(b('clair crayon', CRAYON, 'Réécrire', ecrire));
+        var d = document.createElement('div'); d.className = 'lu'; d.innerHTML = encre(r.traits) + '<p>' + (o.oral ? '' : 'J’ai lu : ') + '<b>' + ech(r.lu) + '</b></p>'; P.appendChild(d); P.appendChild(b('valide', OUI, 'Vérifier', valider)); P.appendChild(b('clair crayon', CRAYON, 'Réécrire', ecrire));
       } else P.appendChild(b('or crayon grand', CRAYON, note ? 'Réécris-le' : 'Écris ta réponse', ecrire));
       P.appendChild(b('clair auclavier', TOUCHES, o.autre, function () { o.tic(); o.choisi(true); peint('clavier'); }));
     }

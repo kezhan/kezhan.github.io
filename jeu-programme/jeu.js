@@ -143,9 +143,9 @@
     var texte = Gestes.consigneMain(q.dit), dit = function (v) { return Array.isArray(v) ? v.map(function (m) { return m[0]; }).join(' ') : v; }, voixMain = q.type === 'choix' ? texte : Gestes.consigneMain(dit(q.voix || q.dit)), clavierDabord = memo.main ? memo.main === 'clavier' : !Gestes.tactile();
     parMain = Gestes.ecrireALaMain(z, function (t, r) { ecrite = r; z.ecrit(t); ecrite = null; }, {
       bons: bons, consigne: propre(memo.muet || !voix ? q.secours || texte : texte), voix: parle(voixMain), image: q.type === 'poser' && (q.vue || '').split('<svg').length === 2 ? q.vue.slice(q.vue.indexOf('<svg'), q.vue.indexOf('</svg>') + 6) : '', petit: oral() || undefined,
-      autre: q.type === 'poser' ? 'Avec les étiquettes' : q.type === 'choix' ? 'Avec les cartes' : 'Au clavier', clavier: clavierDabord, bas: $('#bas'), dire: dire, tic: SON.tic, actif: function () { return !!q && !$('#scene').classList.contains('finie'); },
+      autre: q.type === 'poser' ? 'Avec les étiquettes' : q.type === 'choix' ? 'Avec les cartes' : 'Au clavier', clavier: clavierDabord, oral: oral(), bas: $('#bas'), dire: dire, tic: SON.tic, actif: function () { return !!q && !$('#scene').classList.contains('finie'); },
       choisi: function (clavier) { memo.main = clavier ? 'clavier' : 'main'; garder(); }, change: function (main) { aRedire = main ? voixMain : q.voix || null; if (main && !essais) { if (texte !== q.dit) $('#dit').textContent = propre(texte); consigne(); } else if (!main) { $('#dit').textContent = propre(q.dit); consigne(); } }
-    }); dire(clavierDabord ? q.voix || q.dit : voixMain); return true;
+    }); dire(clavierDabord ? q.voix || q.dit : voixMain + (oral() ? ' Touche le crayon.' : '')); return true;
   }
   // quand on n'entend rien (son coupé, ou pas de voix française), la consigne écrite dit ce que la voix aurait dit
   var aRedire = null;

@@ -27,7 +27,7 @@ function regarde(o) {
   }
   Cahier.lignes().forEach(function (l) {
     if (o.ligne && l.id !== o.ligne) return;
-    for (var i = 0; i < o.tirages; i++) { Cahier.commencer(l.cle); if (i) Cahier.passer(i); n++; var ou = l.cle + ' à ' + innerWidth + 'x' + innerHeight; coupes(document.getElementById('jeu'), ou); if (!document.querySelector('.main')) centre(ou); }
+    for (var i = 0; i < o.tirages; i++) { Cahier.commencer(l.cle); if (i) Cahier.passer(i % 5); n++; var ou = l.cle + ' à ' + innerWidth + 'x' + innerHeight; coupes(document.getElementById('jeu'), ou); if (!document.querySelector('.main')) centre(ou); }
   });
   return { maux: maux.filter(function (m, i) { return maux.indexOf(m) === i; }), n: n, traits: traits };
 }
