@@ -39,12 +39,15 @@ function accueil() {
 const aller = id => { if (location.hash.slice(1) === id) ouvrir(); else location.hash = id; };
 function ouvrir() { if (!pret) return; const e = TOUS.find(x => x.id === location.hash.slice(1)); if (e) essayer(e); else accueil(); }
 
+// ce qu'il fait au combat : un cran plus fort à chaque évolution (objets/pouvoirs.js)
+const pouvoir = id => { const o = ObjetsPouvoirs.tresor(id); return o ? '<a class="au-combat" href="duel.html"><b>Au combat : ' + T(o.effet) + '</b><span>' + T(o.dit) + '</span></a>' : ''; };
+
 function essayer(e, vient) {
   const moi = ++tour, f = FAB[e.id], suite = e.ligne.etapes, prochain = TOUS.find(x => x.ligne === e.ligne && x.i === e.i + 1), t = niveau(e.id), defis = f.defis(t).concat({ q: e.q, fin: 1 }), deja = fois(e.id) > 0, eue = trouve(e.id); let n = 0, o = null;
   A.taire(); if (!vient) fermer(), tour = moi;
   const garder = vient ? A.un('.scene3d', zone) : null; zone.className = 'obj atelier';
   zone.innerHTML = '<nav class="file-obj" aria-label="' + T(e.ligne.nom) + '"><button type="button" class="petit revenir" aria-label="Tous les objets">‹</button>' + suite.map((x, i) => (i ? x.branche ? '<b class="ou">ou</b>' : '<i aria-hidden="true">›</i>' : '') + '<button type="button" data-id="' + x.id + '" class="' + (trouve(x.id) ? '' : 'ombre') + (e.ligne.nuit ? ' nuit' : '') + '"' + (x.id === e.id ? ' aria-current="step"' : '') + ' aria-label="' + T(x.nom) + '"><img src="' + image(x.id) + '" alt=""></button>').join('') + '</nav>' +
-    '<div class="scene3d"></div><div class="panneau"><h2>' + T(e.nom) + '</h2><p class="quand">' + T(e.quand) + '</p><div class="demande" aria-live="polite"></div><p class="mieux">' + T(e.apporte) + '</p>' + histoire(e.id) + '<details><summary>Son histoire</summary><p>' + T(e.garde) + '</p><p>' + T(e.fait) + '</p>' + (e.loin ? '<p><b>Plus loin.</b> ' + T(e.loin) + '</p>' : '') + '<a href="' + T(e.source) + '" target="_blank" rel="noopener">Source</a>' + (e.plus ? '<a href="' + T(e.plus[1]) + '">' + T(e.plus[0]) + '</a>' : '') + '</details></div>';
+    '<div class="scene3d"></div><div class="panneau"><h2>' + T(e.nom) + '</h2><p class="quand">' + T(e.quand) + '</p><div class="demande" aria-live="polite"></div><p class="mieux">' + T(e.apporte) + '</p>' + pouvoir(e.id) + histoire(e.id) + '<details><summary>Son histoire</summary><p>' + T(e.garde) + '</p><p>' + T(e.fait) + '</p>' + (e.loin ? '<p><b>Plus loin.</b> ' + T(e.loin) + '</p>' : '') + '<a href="' + T(e.source) + '" target="_blank" rel="noopener">Source</a>' + (e.plus ? '<a href="' + T(e.plus[1]) + '">' + T(e.plus[0]) + '</a>' : '') + '</details></div>';
   if (garder) A.un('.scene3d', zone).replaceWith(garder);
   A.un('.revenir', zone).onclick = () => aller(''); A.tous('.file-obj [data-id]', zone).forEach(b => { b.onclick = () => { if (b.dataset.id !== e.id) aller(b.dataset.id); }; });
   const cadre = A.un('.scene3d', zone), dem = A.un('.demande', zone);
