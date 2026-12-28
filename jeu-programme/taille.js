@@ -24,11 +24,19 @@
       if (r < 0.56) e.style.whiteSpace = 'normal'; else if (r < 1) e.style.fontSize = Math.floor(parseFloat(getComputedStyle(e).fontSize) * r * 0.98) + 'px';
     });
   }
+  // un mot plus large que son bouton (« hélicoptère ») : toutes les étiquettes baissent ensemble, pour que la taille ne souffle pas la réponse
+  function motsEntiers() {
+    scene.querySelectorAll('.choix').forEach(function (z) {
+      if (z.dataset.serre) return; var B = [].slice.call(z.querySelectorAll('button')), k = 1;
+      B.forEach(function (b) { var g = document.createRange(), l; g.selectNodeContents(b); l = g.getBoundingClientRect().width; if (b.textContent.trim() && l > b.clientWidth - 4) k = Math.min(k, (b.clientWidth - 14) / l); });
+      if (k < 1) { z.dataset.serre = 1; B.forEach(function (b) { var e = b.querySelector('.mot') || b; e.style.fontSize = Math.floor(parseFloat(getComputedStyle(e).fontSize) * k * 10) / 10 + 'px'; }); }
+    });
+  }
   function embleme() { var e = scene.querySelector('.embleme'); if (e && !GRAND.matches && deborde()) e.remove(); }
   function basse() { if (!GRAND.matches && !scene.classList.contains('compacte') && R.scrollHeight > R.clientHeight + 2 && scene.querySelector('.boites, .suivi, .signe, .relier')) scene.classList.add('compacte'); }      // sur un téléphone, une page trop pleine abaisse les casiers et les marches (parlants.css)
-  function serrer() { if (zone.hidden) return; embleme(); basse(); if (!GRAND.matches) return; uneLigne(); while (n < PAS.length - 1 && deborde()) { n++; mettre(); } }
+  function serrer() { if (zone.hidden) return; embleme(); basse(); if (!GRAND.matches) return; uneLigne(); while (n < PAS.length - 1 && deborde()) { n++; mettre(); } motsEntiers(); }
   function neuve() { n = UN; mettre(); if (GRAND.matches && !zone.hidden) { grandir(); } serrer(); }
   new MutationObserver(function () { if (zone.hidden && n !== UN) neuve(); else serrer(); }).observe(zone, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
-  window.addEventListener('resize', function () { zone.querySelectorAll('.vue > .grand').forEach(function (e) { e.style.whiteSpace = e.style.fontSize = ''; }); scene.classList.remove('compacte'); neuve(); });
+  window.addEventListener('resize', function () { zone.querySelectorAll('.vue > .grand').forEach(function (e) { e.style.whiteSpace = e.style.fontSize = ''; }); zone.querySelectorAll('.choix[data-serre]').forEach(function (z) { delete z.dataset.serre; z.querySelectorAll('button, .mot').forEach(function (b) { b.style.fontSize = ''; }); }); scene.classList.remove('compacte'); neuve(); });
   window.Taille = { neuve: neuve, pas: function () { return PAS[n][0]; } };
 })();

@@ -14,7 +14,11 @@
   var NIVEAUX = { '4': [3, 3.3, 3.6, 3.9, 4.2, 4.5, 4.8, 5.1, 5.4, 5.7], '7': [6, 6.3, 6.6, 6.9, 7.2, 7.5, 7.8, 8.1, 8.4, 8.7], '9': [8.8, 9.3, 9.8, 10.3, 10.8, 11.2, 11.7, 12.2, 12.7, 13.3] };
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (x) { return null; } }
   function cran() { return joueur() ? JR.difficulte() : 0; }
-  function finie(a) { return memo.fait[a] >= D[a].length; }
+  /* Le plan des défis (../joueurs/plan.js) : on voit tout avant d'entrer, dans l'ordre que l'on veut. reste : le premier défi pas encore réussi, ou -1. */
+  var PLAN = window.PlanDuJeu;
+  function reussis(a) { return PLAN ? PLAN.faits('jeu-lumiere', a, memo.fait[a]) : []; }
+  function reste(a) { return PLAN ? PLAN.manque(reussis(a), D[a].length, dAvance(a)) : -1; }
+  function finie(a) { return memo.fait[a] >= D[a].length && reste(a) < 0; }
   function choisirPorte(p) { return p === '7' && joueur() && (cran() >= 8.8 || finie('7') || cran() >= 8.2 && memo.fait['9'] > 0) ? '9' : p; }
   function dAvance(a) {
     if (!joueur()) return 0;
@@ -241,17 +245,18 @@
     son('bravo');
     eclats(r.left + r.width / 2, r.top + r.height * 0.45, 40, true);
     plusTard(function () { eclats(r.left + r.width * 0.3, r.top + r.height * 0.4, 24, true); eclats(r.left + r.width * 0.7, r.top + r.height * 0.4, 24, true); }, 260);
-    if (joueur() && num >= memo.fait[age]) JR.resultat(fautes < 2);      // un défi déjà réussi ne compte pas deux fois
+    var deja = PLAN ? reussis(age).indexOf(num) >= 0 : num < memo.fait[age]; if (PLAN) PLAN.noter('jeu-lumiere', age, num, memo.fait[age]);
+    if (joueur() && !deja) JR.resultat(fautes < 2);      // un défi déjà réussi ne compte pas deux fois
     if (memo.fait[age] < num + 1) { memo.fait[age] = num + 1; garde(); }
     majFil(num); construitChoix();
-    bandeau('bravo', defi.bravo, dernier ? 'Voir le phare' : 'Défi suivant');
+    bandeau('bravo', defi.bravo, !dernier ? 'Défi suivant' : reste(age) >= 0 ? 'Voir le plan' : 'Voir le phare');
     if (age === '4') dire(defi.bravo + ' Touche le bouton pour continuer.');
     demande();
   }
   bd.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b || !scene) return;
     if (b.id === 'compris') { fermeAide(); return; }
-    if (env.fini) { if (num === D[age].length - 1) final(); else charge(num + 1); return; }
+    if (env.fini) { if (num === D[age].length - 1) { if (reste(age) >= 0) voirPlan(age); else final(); } else charge(num + 1); return; }
     // étape suivante du même défi
     attente = false; etape++; rates = 0; bd.hidden = true; verrouille();
     env.quiz = !!quiz(); if (scene.etape) scene.etape(etape);
@@ -333,9 +338,9 @@
     fil.innerHTML = s;
   }
   function majFil(pop) {
+    var l = PLAN ? reussis(age) : null;
     $$('.pas', fil).forEach(function (b, k) {
-      b.classList.toggle('on', k < memo.fait[age]); b.classList.toggle('ici', k === num);
-      b.disabled = k > ouverts();
+      b.classList.toggle('on', l ? l.indexOf(k) >= 0 : k < memo.fait[age]); b.classList.toggle('ici', k === num);
       if (k === pop) { b.classList.add('pop'); setTimeout(function () { b.classList.remove('pop'); }, 800); }
     });
   }
@@ -354,10 +359,24 @@
     taille(); demande();
     if (age === '4') dire(consigneDite());
   }
-  function commence(a) {
+  // la vraie scène de chaque défi, en petit
+  function miniature(d) {
+    var cv = document.createElement('canvas'), c, e = 0.32; cv.width = Math.round(L.W * e); cv.height = Math.round(L.H * e); c = cv.getContext('2d');
+    try { c.setTransform(e, 0, 0, e, 0, 0); S[d.type](d, { age: d.serie, actif: false, fini: false, quiz: false }).dessine(c, { x0: 0, y0: 0, x1: L.W, y1: L.H, ech: e, ox: 0, oy: 0, dpr: 1, vite: true }); } catch (x) { /* la carte garde son nom */ }
+    return cv;
+  }
+  function voirPlan(a) {
+    var l = reussis(a), mot = 'Voici tous les défis. Touche une image : celle qui brille est la prochaine.'; toutArreter(); lachePrise();
+    PLAN.ouvrir({ titre: 'Les défis du phare', phrase: mot, fond: 'linear-gradient(#0b1030,#3b3a7c)', faits: l, suite: reste(a),
+      series: [['4', 'Ombres et reflets'], ['7', 'Miroirs et prisme'], ['9', 'Grand laboratoire']].map(function (s) { return { nom: s[1], ici: s[0] === a, ouvrir: function () { voirPlan(s[0]); } }; }),
+      missions: D[a].map(function (m) { var d = D.tirer(m); d.serie = a; return { nom: typo(d.titre), image: miniature(d) }; }),
+      choisir: function (i) { audio(); commence(a, i); }, retour: accueil });
+    if (a === '4') dire(mot);
+  }
+  function commence(a, rang) {
     age = a; document.body.setAttribute('data-age', a);
     construitFil();
-    charge(finie(a) ? 0 : ouverts());
+    charge(rang >= 0 ? rang : finie(a) ? 0 : ouverts());
   }
   var tFeux = [];
   function final() {
@@ -382,7 +401,7 @@
   }
   function majAccueil() {
     ['4', '7'].forEach(function (a) {
-      var b = choisirPorte(a), n = memo.fait[b], t = D[b].length;
+      var b = choisirPorte(a), n = PLAN ? reussis(b).length : memo.fait[b], t = D[b].length;
       $('[data-fait="' + a + '"]').textContent = typo(n >= t ? 'Tous les défis sont réussis !' : n ? n + ' défi' + (n > 1 ? 's' : '') + ' sur ' + t : '');
     });
   }
@@ -424,9 +443,9 @@
   }
 
   /* ------------------------------------------------------------------ boutons et démarrage */
-  $$('.age').forEach(function (b) { b.addEventListener('click', function () { audio(); commence(choisirPorte(b.getAttribute('data-age'))); }); });
+  $$('.age').forEach(function (b) { b.addEventListener('click', function () { audio(); var s = choisirPorte(b.getAttribute('data-age')); if (PLAN && !PLAN.direct()) voirPlan(s); else commence(s); }); });
   [['#plusFacile', -1], ['#plusDifficile', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(age) + x[1]]; if (s) { audio(); commence(s); } }); });
-  $('#maison').addEventListener('click', accueil);
+  $('#maison').addEventListener('click', function () { if (PLAN && !PLAN.direct() && document.body.getAttribute('data-ecran') === 'jeu') voirPlan(age); else accueil(); });
   $('#rejouer').addEventListener('click', function () { charge(0); });
   $('#changer').addEventListener('click', accueil);
   $('#refaire').addEventListener('click', function () { if (defi) { son('pose'); charge(num); } });

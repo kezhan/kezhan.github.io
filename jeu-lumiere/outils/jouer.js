@@ -67,6 +67,7 @@ async function ouvrir(nav, base, o) {
   page.on('requestfailed', function (r) { if (!/fonts\.g/.test(r.url()) && !(o.sansPaquet && /paquet\.js/.test(r.url()))) j.erreurs.push('requête en échec : ' + r.url()); });
   page.on('response', function (r) { if (r.status() >= 400 && !(o.sansPaquet && /paquet\.js/.test(r.url()))) j.erreurs.push('réponse ' + r.status() + ' : ' + r.url()); });
   if (o.sansPaquet) await page.route('**/cartes/paquet.js', function (r) { r.fulfill({ status: 404, body: 'absent' }); });
+  await page.addInitScript(function () { window.PLAN_DIRECT = true; });      // le plan des défis a son robot : joueurs/outils/plan.js
   if (!o.sansVoix) await page.addInitScript(function () {     // une fausse voix française : Chromium sans écran n'en a aucune
     window.__dit = [];
     var faux = { getVoices: function () { return [{ lang: 'fr-FR', localService: true, name: 'essai' }]; }, speak: function (u) { window.__dit.push(u.text); }, cancel: function () {}, addEventListener: function () {}, removeEventListener: function () {} };

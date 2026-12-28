@@ -8,6 +8,7 @@ Certains postes préparent leur travail dans un autre dépôt, puis le publient 
 - Tout ce que l'auteur a demandé, et où cela en est : [DEMANDES](DEMANDES.md). La liste des tickets : `node outils-jeux/tickets.js`.
 - D'où vient chaque fait, chaque image, chaque modèle 3D, et sa licence : `outils-jeux/sources.md`.
 - La carte des jeux et ce qui se ressemble : `outils-jeux/CARTE.md`. Les images à refaire avec Gemini : `outils-jeux/images-gemini.md`.
+- Les idées et réflexions de l'auteur, datées, reformulées et sans rien de personnel : [creation](../../creation/LISEZ-MOI.md). Ce qui parle aux parents va aussi dans `joueurs/pourquoi.html`.
 
 ## Les consignes permanentes de l'auteur
 - Répondre en français, simplement et brièvement. Continuer sans attendre, sauf si l'auteur ou sa session de coordination dit « stop » ou « pause » ; alors pousser ce qui marche, noter où l'on en est dans le ticket, s'arrêter.
