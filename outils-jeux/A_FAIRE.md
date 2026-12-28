@@ -9,7 +9,7 @@ Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. U
 - [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments, le dehors et les six épreuves sont faits ; reste l’essai sur une vraie tablette, avec l’auteur)
 
 ## Les activités de la vraie vie
-- [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (demandé le 26 décembre, prioritaire)
+- [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (fait ; attend un essai sur une vraie tablette avec l'auteur)
 - [A3](tickets/A3.md) Le carnet du cours de musique
 - [A4](tickets/A4.md) Le labo des cristaux
 - [A5](tickets/A5.md) Des robots en briques au vrai code
