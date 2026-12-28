@@ -2718,6 +2718,8 @@ Les notes ont été lues par un programme dans des partitions déjà écrites, p
 - **L’Agbadza, relue** : la cloche 2+2+1+2+2+2+1 et le rôle du kidi, qui répond au tambour maître, sont confirmés ; **ni ses frappes, ni le coup grave de la cloche**. L’édition critique de David Locke (sites.tufts.edu) n’a pas pu être ouverte. Le kidi reste donc absent, et la cloche garde un seul son.
 - **Les mots** : jasmin, du persan par l’arabe (Wiktionary, Merriam-Webster) ; mouachah, rapproché de *wichah*, la ceinture ornée, discuté (Wikipédia) ; aloha (Merriam-Webster, Wikipédia) ; sonate, de l’italien *sonata* (Larousse).
 
+L’écoute par le calcul (`outils/ecouter.js`) vérifie que chaque note rendue est à sa hauteur, à son moment ; elle a montré que les notes sous un point d’orgue s’éteignaient trop tôt, ce qui est corrigé. **Personne n’a encore écouté ces trois musiques d’une vraie oreille.**
+
 De mémoire : la fin de la Cinquième en do majeur ; « téléphone », la voix au loin ; la sonate opposée à la cantate ; le timbre, l’octave deux fois plus rapide.
 
 ## Entre dans l’histoire (`jeu-recits`), vérifié le 28 décembre 2026
