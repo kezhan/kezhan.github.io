@@ -14,7 +14,7 @@ module.exports = {
   'jeu-3d-sentier': ['jeu de calcul en 3D', 'Un personnage saute d’île en île en 3D : dix calculs à la fois, qui suivent le niveau de l’enfant, avec l’explication après une erreur.'],
   'jeu-hasard': ['probabilités et graphiques, primaire', 'Trier, compter, lire un diagramme, puis parier et lancer : sûr, possible ou impossible ? Une première approche des probabilités et des graphiques.'],
   'jeu-programme': ['exercices du programme, maternelle à CM2', 'Une mission courte pour chaque ligne du programme officiel : maths, français, sciences, histoire-géographie. De la petite section au CM2, avec un essai en vrai.'],
-  'jeu-notions': ['comprendre les maths et les sciences', 'Voir une même idée grandir, dessin après dessin : l’addition, les fractions, le hasard, la force ou la lumière, de la maternelle à l’université.'],
+  'jeu-notions': ['comprendre les maths et les sciences', 'Voir une même idée grandir, dessin après dessin : l’addition, les fractions, le hasard, la force, la lumière ou l’infini, de la maternelle à l’université.'],
   /* lire et écrire */
   'jeu-lettres': ['tracer les lettres en maternelle', 'Apprendre à tracer les lignes, les boucles, les chiffres et les lettres au doigt, dans le bon sens, en suivant une coccinelle. Puis de petits mots attachés.'],
   'jeu-lecture': ['apprendre à lire au CP', 'Apprendre à lire pas à pas : le son des lettres, les syllabes à souder, les sons complexes, les mots, puis les phrases. Tout est dit à voix haute.'],

@@ -110,7 +110,7 @@ window.Entree = function (A) {
     if (!$('#bout').hidden) { A.dire(B.lien); return; } var p = B.pas[pas]; A.dire(trouve ? p.oh : p.q + ' ' + p.fais);
   }
   window.addEventListener('resize', placer); if (document.fonts && document.fonts.ready) document.fonts.ready.then(placer);
-  return { monde: monde, partir: partir, aller: aller, quitter: function () { ranger(); }, retour: retour, redire: redire, niveau: niveau, etat: function () { return { balade: B && B.id, pas: pas, trouve: trouve, bout: !$('#bout').hidden }; } };
+  return { monde: monde, partir: partir, aller: aller, quitter: function () { ranger(); }, retour: retour, redire: redire, cherche: function () { return !!B && !trouve && $('#bout').hidden; }, niveau: niveau, etat: function () { return { balade: B && B.id, pas: pas, trouve: trouve, bout: !$('#bout').hidden }; } };
 };
 // la mémoire peut être abîmée : on n'en garde que les balades qui existent
 window.Entree.relire = function (o) { var r = {}; if (o && typeof o === 'object') window.Balades.forEach(function (m) { m.forEach(function (b) { if (o[b.id]) r[b.id] = 1; }); }); return r; };

@@ -3707,3 +3707,14 @@ Ticket K42, 28 décembre 2026. **Aucune page n’a été ouverte en entier** : l
 - **Écartée : Saint-Exupéry**, « On ne voit bien qu’avec le cœur ». Dans le domaine public presque partout depuis 2015, mais encore protégé en France (2032 ou 2033 selon les sources, « mort pour la France ») et aux États-Unis : [Slate](https://www.slate.fr/story/97573/saint-exupery-domaine-public).
 - **Phrases courtes d’auteurs encore protégés** (Mandela, King, Malala, Armstrong) : une seule phrase, avec son auteur, sa source et son explication.
 - **Inventé ici** : les petites scènes, les sens, les moments. La journée de Marie Curie dans son hangar et le Pakistan de Malala sont dits de mémoire : à relire.
+
+## L’infini, dans La carte des idées (`encoreun`, `paires`, `hotel`, `liste`)
+
+Ticket K45, 28 décembre 2026. **Aucune page n’a pu être ouverte** : l’accès aux sites était fermé, tout vient d’extraits de recherche. À relire dans les textes.
+
+- **Archimède, L’Arénaire** : [Wikipédia](https://en.wikipedia.org/wiki/The_Sand_Reckoner), [traduction sur ucolick.org](https://www.ucolick.org/~laugh/reckoner.shtml), [université Trent](http://euclid.trentu.ca/math/sb/history/Fall-2009/The-Sand-Reckoner.pdf). Extrait : l’adresse au roi Gélon, ceux qui croient le sable infini, l’univers rempli de sable, environ 10^63 grains (8 × 10^63 selon certains).
+- **Galilée, 1638** : [le paradoxe de Galilée](https://en.wikipedia.org/wiki/Galileo%27s_paradox). Extrait : les carrés et les nombres, première journée des *Deux sciences nouvelles*. Il parlait des carrés ; les doubles sont notre choix.
+- **L’hôtel** : qui l’a raconté le premier ? [Helge Kragh, 2014](https://arxiv.org/abs/1403.0059), [John Norton](https://sites.pitt.edu/~jdnorton/teaching/paradox/chapters/infinity_paradox/infinity_paradox.html), [Wikipédia](https://en.wikipedia.org/wiki/Hilbert's_paradox_of_the_Grand_Hotel), [arXiv 2509.01366](https://arxiv.org/html/2509.01366v1). Extraits : David Hilbert, dans un cours de l’hiver 1924-1925, longtemps resté inédit (imprimé en 2013) ; George Gamow le fait connaître en 1947 dans *One Two Three… Infinity*. Les dates du cours varient (1924, janvier 1925) : la page le dit. Le car sans fin n’est attribué à personne dans le jeu.
+- **Cantor, 1874 et 1891** : [la diagonale](https://en.wikipedia.org/wiki/Cantor%27s_diagonal_argument). Extrait : deux signes, des suites sans fin. Les colliers sont notre image.
+- **De mémoire, à relire** : chaque reflet entre deux miroirs perd un peu de lumière ; l’idée de Cantor a choqué certains savants.
+- Vérifié par le calcul (`jeu-notions/verifier-infini.js`) : un de plus, les doubles, les chambres sans jamais deux voyageurs, le collier absent de toute liste.

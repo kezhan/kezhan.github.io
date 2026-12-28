@@ -1914,13 +1914,34 @@
     'j:jeu-hasard': 'À la fête foraine, regarde dans le sac avant de parier : la couleur la plus nombreuse a le plus de chances.',
     'j:jeu-foire': 'À la foire, une roue tourne sous un drap. On ne voit pas ses couleurs, mais chaque tirage aide à deviner, comme pour un sac fermé.'
   });
+  de('s:encoreun', {
+    's:paires': 'Après chaque nombre, il y en a encore un. C’est pour cela que chacun trouve toujours son double, même très loin.',
+    'j:jeu-calcul': 'À la course, chaque bonne réponse fait avancer d’un pas. Pour les nombres aussi, un pas de plus est toujours possible.'
+  });
+  de('s:paires', {
+    's:hotel': 'Chaque nombre a son double, et personne ne reste seul. À l’hôtel, chaque voyageur va dans cette chambre double.',
+    'j:jeu-tables': 'Trouver le double, c’est réciter la table de deux. Ici, elle ne s’arrête pas à vingt : elle continue sans fin.'
+  });
+  de('s:hotel', {
+    's:liste': 'À l’hôtel sans dernière chambre, un car sans fin trouve encore de la place. Les colliers sans fin, eux, sont trop nombreux.',
+    's:sansfin': 'L’hôtel a une infinité de chambres. Le carré a une infinité de morceaux, et pourtant il tient sur une feuille.',
+    'j:jeu-logique': 'Une seule règle, et tout le monde a sa chambre : comme dans une énigme, il faut trouver l’idée avant de bouger.',
+    'j:jeu-enquetes': 'Une file de dominos sans fin, un hôtel sans fin : on ne vérifie pas tout, on trouve une règle qui marche pour chacun.'
+  });
+  de('s:liste', {
+    'j:jeu-codes': 'Avec deux signes, on écrit tous les messages. Mais les messages sans fin ne tiennent dans aucune liste, même codée.'
+  });
   de('s:collier', {
+    's:encoreun': 'Et après la perle bleue ? On le sait grâce à la règle. Et après un nombre ? Encore un nombre, toujours !',
     's:impairs': 'Le collier répète toujours le même morceau. Les coins du carré, eux, grandissent, mais ils suivent une règle aussi.',
     'j:jeu-rythmes': 'Fort, doux, doux, fort, doux, doux : un rythme est un collier de sons, avec un morceau qui revient.',
     'j:jeu-programme': 'Trouver ce qui se répète, dire la règle, continuer : c’est une ligne du cahier de l’école, en grande section.'
   });
   de('s:paquets', {
     's:impairs': 'Quatre paquets de quatre font un beau carré. On peut aussi le bâtir coin après coin : un, trois, cinq, puis sept.'
+  });
+  de('s:paquets', {
+    's:paires': 'Un double, c’est deux paquets pareils : deux fois cinq, dix. Chaque nombre peut faire deux paquets, même le plus géant.'
   });
   de('s:impairs', {
     's:doubler': 'D’un coin du carré au suivant, on ajoute toujours deux. Sur l’échiquier, on double, et là, plus rien n’arrête la montagne de grains.',

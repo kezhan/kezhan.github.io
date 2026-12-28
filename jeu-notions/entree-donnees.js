@@ -21,7 +21,8 @@
       { id: 'oeuf', terre: 'Sciences de la vie', decor: 'vie', image: { j: 20 }, vie: ['j', 0, 21], pas: [
         { c: 'poussin', q: 'Qui se cache dans l’œuf ?', fais: 'Garde-le bien au chaud.', outils: [[], [0]], but: function (e) { return e.j === 21; }, oh: 'Toc toc, un poussin ! Il a grandi trois semaines, bien au chaud.' },
         { c: 'graine', q: 'Une graine est là, dans la terre. Va-t-elle se réveiller aussi ?', fais: 'Elle a soif ! Donne-lui de l’eau, puis attends.', e: { eau: 0 }, outils: [[], [1, 0]], but: function (e) { return e.j === 14 && e.eau === 1; }, oh: 'Avec de l’eau et de la chaleur, elle devient une plante !' },
-        { c: 'reunir', q: 'Des coccinelles se posent sur les feuilles. Combien sont-elles ?', fais: 'Réunis-les, puis compte-les.', outils: [[], [0, 1]], but: t, oh: 'Trois et deux, ensemble : cinq coccinelles !' }],
+        { c: 'reunir', q: 'Des coccinelles se posent sur les feuilles. Combien sont-elles ?', fais: 'Réunis-les, puis compte-les.', outils: [[], [0, 1]], but: t, oh: 'Trois et deux, ensemble : cinq coccinelles !' },
+        { c: 'encoreun', q: 'Cinq ! Et le plus grand nombre du monde, tu le connais ?', fais: 'Dis un nombre. Essaie de battre la coccinelle !', vu: { i: 0, c: 1, t: 1 }, but: function (e) { return e.c >= 3 && t(e); }, oh: 'Elle a toujours un de plus ! Il n’y a pas de plus grand nombre : on peut toujours en ajouter un.' }],
         lien: 'L’œuf et la graine attendaient la même chose : un peu de chaleur, pour grandir.' },
       { id: 'tambour', terre: 'Les signes', decor: 'signes', image: { f: 4, t: 0.12 }, vie: ['t', 0.02, 0.5], pas: [
         { c: 'trembler', q: 'Qu’est-ce qui fait boum dans le tambour ?', fais: 'Tape, et regarde les grains de riz.', but: t, oh: 'La peau tremble, et les grains sautent. Un son, c’est quelque chose qui tremble !' },
