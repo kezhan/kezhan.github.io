@@ -1086,3 +1086,12 @@ Lu en résumé de recherche, pas page entière.
 - Harrison, essai en Jamaïque en 1761 : https://www.rmg.co.uk/stories/time/harrisons-clocks-longitude-problem . Fin de H4 : 1759 ou 1760 selon les sources, la date n’est donc pas donnée. Erreur de 5,1 s à l’arrivée : https://pro.unibz.it/staff2/fzavatti/corso/harrison.html
 - GPS : premier satellite en 1978, pleine capacité déclarée le 27 avril 1995 (U.S. Air Force) ; la NASA écrit 1993 : https://media.defense.gov/2023/Feb/10/2003159890/-1/-1/1/GPS%20FACTSHEET.PDF . Gladys West : https://spectrum.ieee.org/gladys-west-hidden-figure-gps
 - Calculé : 360 ÷ 24 = 15° par heure ; 4 s font 1 minute d’angle, soit 1 mille marin (1 852 m) à l’équateur ; la lumière fait 300 km en 1 ms.
+
+## « Aller sur l’eau » (`cartes/objets/naviguer.js`, 28/12/2026)
+- Pirogue de Pesse, vers 8000 av. J.-C. (8250-7510 selon les sources), 2,98 m, pin, trouvée en 1955 sous une route en travaux : https://www.livescience.com/archaeology/when-were-boats-invented et https://en.wikipedia.org/wiki/Pesse_canoe
+- Pirogue de Dufuna, 1987, environ 8 000 ans, 8,4 m : https://en.wikipedia.org/wiki/Dufuna_canoe
+- Voile gravée du Wadi of the Horus Qa-a (fin de Nagada II), « apparemment la plus ancienne image connue d’une voile » : https://egyptology.yale.edu/expeditions/past-and-joint-projects/theban-desert-road-survey-yale-toshka-desert-survey/alamat-tal/wadi-of-the-horus-qa-a . Vent du nord et courant vers le nord sur le Nil : de mémoire, à recouper.
+- Pyroscaphe, 15 juillet 1783, un quart d’heure environ sur la Saône : https://en.wikipedia.org/wiki/Pyroscaphe et https://www.guinnessworldrecords.com/world-records/first-powered-vessels . Fulton, New York-Albany en 32 heures, 1807 : https://lemelson.mit.edu/resources/robert-fulton
+- Ideal X, 26 avril 1956, 58 conteneurs (56 selon une source) : https://porthouston.com/ideal-x/ et https://en.wikipedia.org/wiki/SS_Ideal_X
+- Drebbel, vers 1620, et le Trieste, 1960 (« près de 11 kilomètres ») : https://www.history.com/articles/9-groundbreaking-early-submarines et https://www.history.navy.mil/content/history/museums/nmusn/explore/prior-exhibits/2020/trieste.html . On ne sait pas bien comment Drebbel plongeait : la carte ne le dit pas.
+- Calculé : 1 bar de plus tous les 10 mètres d’eau (environ) ; conteneur de 20 pieds, 6,06 m, arrondi à 6 m.
