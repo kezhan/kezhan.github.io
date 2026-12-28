@@ -1,7 +1,7 @@
 /* Le kiosque des instruments : les écrans et le jeu. La théorie est dans musique.js, les chansons dans chansons.js (tirées de partitions/).
  * Gardé sur l'appareil :
  *   instruments-v1          { etoiles: { 'xylo-frere_jacques-n1': 3 } } : ce qui est réussi (joueurs.js en fait des points)
- *   instruments-v1-journal  les réglages : son, langue des paroles, sorte de flûte, dernière chanson et dernier niveau de chaque instrument
+ *   instruments-v1-journal  les réglages : son, langue des paroles, sorte de flûte, dernière chanson et dernier niveau de chaque instrument ; cordes : le carnet de cordes.js, gardé tel quel
  * Deux façons de jouer : la chanson attend l'enfant (il se trompe sans rien perdre), ou elle avance toute seule (niveaux « en rythme », et « Écouter »). */
 (function () {
   'use strict';
@@ -16,7 +16,7 @@
 
   /* ---------- la mémoire ---------- */
   var LANGUES = { fr: 'Français', en: 'English', de: 'Deutsch', it: 'Italiano', lb: 'Lëtzebuergesch', zh: '中文' };
-  var etoiles = {}, J = (function (l) { return { muet: !!l.muet, langue: LANGUES[l.langue] ? l.langue : '', allemande: !!l.allemande, ou: objet(l.ou) }; })(lire(JOURNAL));
+  var etoiles = {}, J = (function (l) { return { muet: !!l.muet, langue: LANGUES[l.langue] ? l.langue : '', allemande: !!l.allemande, ou: objet(l.ou), cordes: objet(l.cordes) }; })(lire(JOURNAL));
   (function (e) { Object.keys(e).forEach(function (k) { if (e[k] === 1 || e[k] === 2 || e[k] === 3) etoiles[k] = e[k]; }); })(objet(lire(CLE).etoiles));
   function garder() { ecrire(JOURNAL, J); }
   function cle(ins, c, k) { return ins + '-' + c.id + '-n' + (k + 1); }

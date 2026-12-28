@@ -19,6 +19,7 @@
     sitar: { geste: 'pincer', jawari: true, dure: 3.4, v: 0.62 },
     berimbau: { geste: 'frapper', dure: 1.5, clair: 0.9, doux: 0.16, place: 0.2, coup: 0.3, caisse: [[200, 9, 2], [400, 8, 1], [800, 5, 0.5]], sec: 0.55, v: 0.82 },
     piano: { geste: 'frapper', marteau: true, v: 0.85 },
+    jumelle: { geste: 'frotter', caisse: [[290, 6, 1], [600, 3, 0.8]], sec: 0.5, vib: 0, souffle: 0, pente: 1.5, v: 0.4 },      // deux cordes jumelles, sans vibrato : les battements s'entendent seuls
     // l'atelier : une corde seule sur un cadre, presque muette ; la même sur une petite caisse, puis sur une grande
     nue: { geste: 'pincer', dure: 4, clair: 0.4, doux: 0.35, place: 0.25, maigre: 380, caisse: [], sec: 1, v: 0.16 },
     petite: { geste: 'pincer', dure: 2.6, clair: 0.42, doux: 0.4, place: 0.25, caisse: [[290, 7, 1.7], [480, 7, 1.4], [1000, 3, 0.6]], sec: 0.5, v: 0.72 },
@@ -56,7 +57,7 @@
   F.boucle = function (sr, nom, f) {
     var v = F.VOIX[nom], tours = Math.round(1.5 * f), n = Math.round(tours * sr / f), T = 4096, t = new Float32Array(T + 1), o = new Float32Array(n), i, k, K = Math.min(40, Math.floor(9000 / f));
     for (k = 1; k <= K; k++) { var a = Math.pow(k, -v.pente) * Math.min(1, (K + 1 - k) / 4) * (k % 5 ? 1 : 0.55); for (i = 0; i <= T; i++) t[i] += a * Math.sin(TAU * k * i / T); }      // l'archet près du chevalet, au cinquième de la corde : un son caché sur cinq faiblit
-    for (i = 0; i < n; i++) { var u = TAU * 8 * i / n, p = tours * i / n + v.vib * tours / 8 / TAU * (1 - Math.cos(u)), x = (p - Math.floor(p)) * T, j = x | 0; o[i] = (t[j] + (t[j + 1] - t[j]) * (x - j)) * (1 + 0.06 * Math.sin(u)); }      // huit balancements du doigt : le vibrato
+    for (i = 0; i < n; i++) { var u = TAU * 8 * i / n, p = tours * i / n + v.vib * tours / 8 / TAU * (1 - Math.cos(u)), x = (p - Math.floor(p)) * T, j = x | 0; o[i] = (t[j] + (t[j + 1] - t[j]) * (x - j)) * (1 + (v.vib ? 0.06 : 0) * Math.sin(u)); }      // huit balancements du doigt : le vibrato
     var r = hasard(99), b = new Float32Array(n), y = 0, z = 0; for (i = 0; i < n; i++) b[i] = r(); for (k = 0; k < 2; k++) for (i = 0; i < n; i++) { y += 0.35 * (b[i] - y); z += 0.05 * (y - z); if (k) o[i] += (y - z) * v.souffle * 9; }      // les crins
     o = caisse(o, sr, v, 2); var m = 0, s = 0; for (i = 0; i < n; i++) s += o[i] / n; for (i = 0; i < n; i++) { o[i] -= s; m = Math.max(m, Math.abs(o[i])); } for (i = 0; i < n; i++) o[i] *= v.v / m; return o;
   };
