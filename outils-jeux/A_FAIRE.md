@@ -51,12 +51,14 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [V6](tickets/V6.md) Fewer deployments: collect in pre-prod, go online twice a day
+- [K43](tickets/K43.md) Seed: who decides the price? Several sellers
+- [K44](tickets/K44.md) Seed: can you think it without the word?
+- [K45](tickets/K45.md) Seed: is there a biggest number? Infinity
+- [K42](tickets/K42.md) Famous quotes a child can remember
+- [V5](tickets/V5.md) Drapeaux jumeaux : relire les sources en entier, et de vraies photos
 - [H27](tickets/H27.md) Et avec tes briques ? La suite : balance, plan incliné, voûte, village, fractions, symétrie
 - [GR35](tickets/GR35.md) Jouer ensemble : faire relire les instruments du monde
-- [H26](tickets/H26.md) Programmer avec des briques et un moteur
-- [V3](tickets/V3.md) Drapeaux jumeaux : d'autres pays, et une vue d'ensemble
-- [GR33](tickets/GR33.md) Atelier des histoires : l’écran reste vide sur une tablette
-- [GR34](tickets/GR34.md) Le musée et les mille regards : l'image à mi-largeur sur une tablette debout
 - [S1](tickets/S1.md) À l'auteur : un site dédié aux jeux, se faire connaître, et plus tard la publicité
 - [GR26](tickets/GR26.md) Le safari : ce qui reste après GR23, et retrouver de la marge
 - [M10](tickets/M10.md) L’horloge : la dernière phrase coupée par le bravo

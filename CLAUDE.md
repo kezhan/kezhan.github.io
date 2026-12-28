@@ -7,6 +7,8 @@ Plusieurs sessions, de plusieurs comptes, travaillent en même temps sur ce dép
 3. Avant de toucher à un jeu : `node outils-jeux/tickets.js qui jeu-route`.
 4. À la fin : `finir A8 "…"`, ou `rendre A8 "où j'en suis"`.
 
+**Ne jamais pousser sur `master` : chaque envoi déploie le site, et il y en avait trop.** Le travail fini et vérifié va dans la branche `pre-prod` (`bash outils-jeux/publier.sh`) ; elle part en ligne deux fois par jour au plus. Le chemin : `outils-jeux/tickets/V6.md`.
+
 Une demande de l'auteur s'écrit d'abord dans `outils-jeux/tickets/DEMANDES.md`, avec son ticket. Les règles : `outils-jeux/tickets/REGLES.md`. Le dépôt et le site sont publics : rien de personnel, aucun code secret.
 
 Ce que veut l'auteur, comment vérifier et publier, les questions ouvertes : `outils-jeux/tickets/CONSIGNES.md`. Le métier : `SAVOIR.md`. Le rôle que l'on tient : `roles/`.

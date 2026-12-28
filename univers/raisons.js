@@ -1081,6 +1081,15 @@
   de('p:verifier', {
     'j:jeu-philo': 'On te l’a dit, tu l’as lu, tu l’as vu : au carrefour, on compare ces trois façons de savoir.'
   });
+  de('p:revient', {
+    'j:jeu-philo': 'L’hiver revient, ton anniversaire aussi. Mais toi, tu as grandi ! Au carrefour, cherche ce qui revient pareil, et ce qui a changé.'
+  });
+  de('p:crue', {
+    'j:jeu-philo': 'Un fleuve monte, puis monte encore, cent ans plus tard. Au carrefour, on se demande si la première fois aide pour la suivante.'
+  });
+  de('p:histoire', {
+    'j:jeu-philo': 'Un cercle, une flèche ou une spirale ? Au carrefour, donne une forme à l’histoire, écoute trois penseurs, puis dis ton avis.'
+  });
   de('p:puits', {
     'j:jeu-philo': 'Un petit va tomber dans un puits, et tout le monde court l’aider. Pourquoi ? Au carrefour, on cherche d’où vient cet élan.'
   });

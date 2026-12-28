@@ -9,6 +9,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
 <link rel="stylesheet" href="partitions.css?v=n12">
 <link rel="stylesheet" href="points.css?v=n12">
+<style>
+/* sur une tablette, un rayon court (anglais, allemand, Noël) remplit l'écran avec de grandes tuiles */
+@media (min-width: 700px) and (min-height: 600px) { .tuiles:has([data-rayon="francais"][hidden]) { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; } .tuiles:has([data-rayon="francais"][hidden]) .tuile { min-height: 146px; font-size: 21px; } .tuiles:has([data-rayon="francais"][hidden]) .dessin { font-size: 64px; } }
+</style>
 </head>
 <body class="accueil">
 <main>

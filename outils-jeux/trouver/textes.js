@@ -83,10 +83,10 @@ module.exports = {
   'jeu-ludotheque': ['jeux de société à deux', 'Morpion, dominos, petits chevaux, quatre en ligne, dames, awalé, moulin : les jeux de société de toujours, à deux sur le même écran ou contre l’ordinateur.'],
   'jeu-codes': ['messages secrets à déchiffrer', 'Suites, intrus et coffres à code pour les petits ; miroir, roue à décoder et morse ensuite, puis son propre message secret à envoyer.'],
   'jeu-echecs': ['apprendre les échecs aux enfants', 'Apprendre à jouer aux échecs pièce par pièce, de la tour au mat en deux coups, avec des étoiles à attraper, puis de vraies parties.'],
-  'jeu-philo': ['philosophie pour enfants', 'Dix-sept grandes questions à essayer avec les mains : le bateau dont on change les planches, le gâteau à partager. Pour en parler à deux.'],
+  'jeu-philo': ['philosophie pour enfants', 'Vingt grandes questions à essayer avec les mains : le bateau dont on change les planches, le gâteau à partager. Pour en parler à deux.'],
   'jeu-regards': ['les styles en peinture', 'La même pomme vue comme en Égypte, en Chine, par les cubistes ou Mondrian : l’enfant la fait de ses doigts, puis regarde la vraie œuvre.'],
   'jeu-ponts': ['construction et équilibre', 'Poser des planches, des poutres, des câbles et des triangles pour faire traverser la rivière aux animaux : comprendre l’équilibre et ce qui rend solide.'],
-  'jeu-briques': ['idées de construction en briques', 'Dire quelles briques l’on a, voir ce que l’on peut construire avec, suivre le modèle pas à pas en 3D, puis le refaire sur la table et comprendre pourquoi il tient.'],
+  'jeu-briques': ['idées de construction, programmer avec des briques', 'Voir ce que l’on peut construire avec ses briques, le monter pas à pas ; et programmer sans écran : des briques sont des ordres, un parent joue le robot.'],
   'jeu-circuits': ['électricité : pile et ampoule', 'Poser des fils, des piles, des interrupteurs et des ampoules pour voir quand le courant passe : comprendre un circuit électrique.'],
   /* langues */
   'ile-aux-mots': ['anglais, allemand, chinois, luxembourgeois', 'Quarante petits jeux dans quatre langues : écouter, toucher l’image, répéter. Les voix et les dessins guident, un parent rassure au début.'],
@@ -136,7 +136,7 @@ module.exports = {
   'jeu-calendrier': ['jours, mois et saisons', 'Se repérer dans le temps : matin, midi et soir, les jours de la semaine, les mois, les saisons, puis le calendrier, avec un petit loir.'],
   /* bouger, sortir */
   'jeu-sorties': ['idées de sorties avec les enfants', 'S’exercer avant une vraie sortie (grimper, découvrir des métiers, régler un carrefour), relever un défi sur place, puis garder sa photo.'],
-  'jeu-3d-luxembourg': ['pont Adolphe, casemates, Vianden et Mullerthal en 3D', 'Se promener au pont Adolphe, dans les casemates du Bock, au château de Vianden et dans la gorge du Mullerthal en vraie grandeur, bâtir une arche sans colle, sortir d’un labyrinthe.'],
+  'jeu-3d-luxembourg': ['pont Adolphe, Bock, Vianden et Mullerthal en 3D', 'Visiter en vraie grandeur le pont Adolphe, les casemates du Bock, le château de Vianden et le Mullerthal, bâtir une arche sans colle, sortir d’un labyrinthe.'],
   'jeu-3d-tour': ['la tour Eiffel en 3D', 'Visiter la tour Eiffel en vraie grandeur : la mesurer avec un bâton et son ombre, comprendre pourquoi un triangle est solide, monter aux trois étages.'],
   'jeu-spectacle': ['Casse-Noisette raconté aux enfants', 'Avant ou après un spectacle : Casse-Noisette raconté en huit scènes, la comédie musicale expliquée, et sa propre critique à écrire.'],
   'jeu-sports': ['sports du monde, gestes et histoire', 'Huit sports de huit pays à essayer du doigt : l’équilibre, l’élan, la rotation, la glisse ; d’où ils viennent, et ce que veut dire fair-play.'],

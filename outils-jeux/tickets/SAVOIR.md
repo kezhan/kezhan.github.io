@@ -19,6 +19,7 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 |---|---|
 | L'accueil, de la terre au jeu et retour | `node jeux/outils/accueil.js [dossier]` |
 | Voir plusieurs jeux d'un coup | `node outils-jeux/captures.js DOSSIER jeu-a jeu-b --dedans`, puis `mosaique.js` |
+| Trouver les écrans pleins de vide, tablette debout et couchée | `node outils-jeux/vide.js jeu-a jeu-b` ; tous les jeux : sept minutes, à couper avec `--part=1/3` |
 | Tous les jeux, réseau coupé | `node jeux/outils/hors-ligne.js` |
 | Les trois tons, textes lisibles | `node joueurs/outils/ton.js` |
 | Le mot « +4 points » et la pastille d'entrée ne cachent rien | `node outils-jeux/bulle.js` (un échantillon, une minute), `--tous --part=1/8` pour tous les jeux |
@@ -37,7 +38,7 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 | Titres, descriptions, plan du site, pages pour les parents : le contrôle | `node outils-jeux/trouver.js`, `--ecrire` pour refaire les pages |
 | L'icône de l'application | `node jeux/outils/icone.js ilot-nature` |
 | Sculpter une créature | `academia/outils3d/creatures.py` : son en-tête dit tout, avec `MESHOPT` |
-- « Et avec tes briques ? » : un essai se décrit dans `joueurs/briques.js` (l'idée, ce qui remplace les briques, les jeux qui en parlent) et se joue dans `jeu-briques/essais.js` ou `pile.js` (`Aide.demander`, `marche`, `table`). `joueurs.js` le propose au retour du jeu, `fil.js` dans la grande question. Ses nombres se prouvent dans `jeu-briques/outils/preuves.js`.
+- « Et avec tes briques ? » : un essai se décrit dans `joueurs/briques.js` (l'idée, ce qui remplace les briques, les jeux qui en parlent) et se joue dans `jeu-briques/essais.js` ou `pile.js` (`Aide.demander`, `marche`, `table`), ou `robot.js` (sans 3D : `E.robot.plat = true`, il dessine dans `#tapis`). `joueurs.js` le propose au retour du jeu, `fil.js` dans la grande question. Ses nombres se prouvent dans `jeu-briques/outils/preuves.js`.
 
 ## Les pièges déjà rencontrés
 - La partie complète de `jeu-mesures/outils/jouer.js` est très longue : `--vite` suffit. Les vérificateurs des langues tirent des millions de questions : les lancer en arrière-plan.

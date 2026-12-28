@@ -1,4 +1,4 @@
-// node jeu-philo/verifier.js : relit les dix-sept questions et les penseurs, joue chacune sans écran, refait les calculs par un autre chemin, et prouve qu'un avis n'est jamais corrigé ni gardé. Quelques secondes.
+// node jeu-philo/verifier.js : relit les vingt questions et les penseurs, joue chacune sans écran, refait les calculs par un autre chemin, et prouve qu'un avis n'est jamais corrigé ni gardé. Quelques secondes.
 'use strict';
 const X = require('./questions.js'), D = require('./dessins.js'), T = require('./penseurs.js'), jouer = require('./outils/gestes.js'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'); let n = 0, ko = 0;
 const ok = (v, t) => { n++; if (!v && ko++ < 40) console.log('✗ ' + t); }, lu = f => fs.readFileSync(path.join(__dirname, f), 'utf8'), sain = t => !/NaN|undefined|null|Infinity/.test(t), hasard = g => { let a = g * 7919 + 1; return () => (a = a * 16807 % 2147483647) / 2147483647; };
@@ -6,13 +6,14 @@ function phrase(t, x, max = 240) { ok(typeof t === 'string' && /[.!?…]( »)?$/
 
 /* ---------- la fiche de chaque question ---------- */
 const L = X.liste, id = l => l.map(x => x.id), Z = { dire(t) { phrase(t, 'conseil', 130); }, bruit() {}, anime(ms, f) { f(0.4); f(1); } };
-ok(L.length === 17 && new Set(id(L)).size === 17 && X.ST.length === 5 && X.ST.every((_, i) => L.filter(x => x.st === i).length >= 3), 'dix-sept questions, cinq routes'); ok(L.every((x, i) => !i || x.st > L[i - 1].st || x.st === L[i - 1].st && x.niv >= L[i - 1].niv), 'du plus simple au plus savant sur chaque route');
+ok(L.length === 20 && new Set(id(L)).size === 20 && X.ST.length === 5 && X.ST.every((_, i) => L.filter(x => x.st === i).length >= 3), 'vingt questions, cinq routes'); ok(L.every((x, i) => !i || x.st > L[i - 1].st || x.st === L[i - 1].st && x.niv >= L[i - 1].niv), 'du plus simple au plus savant sur chaque route');
 const vus = new Set(), reponses = {};
 L.forEach(x => {
   const E = x.etapes, avis = E.filter(q => q.avis && !q.pari), der = E[E.length - 1], qui = E.filter(q => q.qui), i1 = E.findIndex(q => q.si), i2 = E.findIndex(q => q.qui);
   ok(D.icone(x.id).length > 150 && x.titre.length <= 32 && /\?$/.test(x.titre) && /\?$/.test(x.retiens) && x.niv >= 3 && x.niv <= 9 && x.liens.length > 0, x.id + ' : fiche entière'); [[x.retiens, 130], [x.dit1, 100], [x.dit2, 100], [x.loin, 340]].forEach(q => phrase(q[0], x.id, q[1]));
   // l'expérience avant les penseurs, au moins deux voix, et l'avis demandé avant puis après
-  ok(i1 >= 0 && i1 < i2 && qui.length >= 2 && new Set(qui.map(q => q.qui[0])).size === qui.length, x.id + ' : on essaie d’abord, puis deux voix au moins'); ok(qui.every((q, i) => (q.qui[1] || '') === (i ? qui[i - 1].qui[0] : '')), x.id + ' : chacun répond au précédent'); qui.forEach(q => { ok(T.tous[q.qui[0]], x.id + ' : penseur ' + q.qui[0]); vus.add(q.qui[0]); });
+  if (x.voix) ok(i1 === 0 && !qui.length && x.voix.length === 2 && x.niv <= 4, x.id + ' : sans penseur, deux enfants parlent'); else ok(i1 >= 0 && i1 < i2 && qui.length >= 2 && new Set(qui.map(q => q.qui[0])).size === qui.length, x.id + ' : on essaie d’abord, puis deux voix au moins'); ok(qui.every((q, i) => (q.qui[1] || '') === (i ? qui[i - 1].qui[0] : '')), x.id + ' : chacun répond au précédent'); qui.forEach(q => { ok(T.tous[q.qui[0]], x.id + ' : penseur ' + q.qui[0]); vus.add(q.qui[0]); });
+  if (x.vrai) phrase(x.vrai, x.id, 170); if (x.plus) { const y = L.find(q => q.id === x.plus); ok(y && y.niv > x.niv && y.st === x.st, x.id + ' : la question qui creuse est plus savante'); }
   ok(avis.length === 2 && der === avis[1], x.id + ' : l’avis, une fois avant, une fois à la fin'); if (x.id !== 'caverne') ok(x.id === 'verifier' || avis[0].avis.join() === der.avis.join(), x.id + ' : c’est le même avis, que l’on peut changer');
   E.forEach((q, i) => { ok([q.si, q.avis, q.qui, q.choix].filter(Boolean).length === 1, x.id + ' étape ' + (i + 1) + ' : un seul genre'); if (q.avis || q.qui) ok(!q.oui && !q.non, x.id + ' étape ' + (i + 1) + ' : un avis n’est ni juste ni faux'); });
   ok(E.filter(q => q.choix).length >= 2, x.id + ' : deux choses à vérifier au moins');
@@ -43,7 +44,7 @@ P.forEach(k => {
 const src = fs.readFileSync(path.join(R, 'outils-jeux/sources.md'), 'utf8'), ici = (src.split(/^## /m).find(s => /jeu-philo/.test(s.split('\n')[0])) || '').toLowerCase(); ok(ici.length > 2000, 'sources.md : la section du jeu'); P.forEach(k => ok(ici.includes(T.court(k).replace(/^(Le |Les penseurs |M\. |S\. de |Mary |Ifeanyi |Kwame |Amartya |Benjamin )/, '').toLowerCase()), 'sources.md parle de ' + T.court(k)));
 
 /* ---------- les citations : seulement celles que les sources donnent ---------- */
-const CITEES = ['Je pense, donc je suis.', 'Nul homme n’a droit à la vérité qui nuit à autrui.', 'Ce qui trouble les hommes, ce ne sont pas les choses, mais leurs opinions sur les choses.', 'l’existence précède l’essence']; CITEES.forEach(c => { ok(JSON.stringify(L, (k, v) => typeof v === 'function' ? String(v) : v).includes('« ' + c + ' »'), 'citation employée : ' + c); ok(ici.includes(c.toLowerCase().replace(/\.$/, '')), 'sources.md donne la source de : ' + c); });
+const CITEES = ['Je pense, donc je suis.', 'Nul homme n’a droit à la vérité qui nuit à autrui.', 'Ce qui trouble les hommes, ce ne sont pas les choses, mais leurs opinions sur les choses.', 'l’existence précède l’essence', 'la première fois comme tragédie, la seconde fois comme farce', 'L’histoire ne se répète pas, elle rime.']; CITEES.forEach(c => { ok(JSON.stringify(L, (k, v) => typeof v === 'function' ? String(v) : v).includes('« ' + c + ' »'), 'citation employée : ' + c); ok(ici.includes(c.toLowerCase().replace(/\.$/, '')), 'sources.md donne la source de : ' + c); });
 
 /* ---------- rien ne sort, aucun avis gardé, pas d'âge ---------- */
 ['voix.js', 'dessins.js', 'questions.js', 'penseurs.js', 'jeu.js', 'index.html', 'style.css'].forEach(f => { const t = lu(f), nu = t.replace(/\/\*[\s\S]*?\*\/|\/\/ .*/g, ''); ok(!/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|getUserMedia/.test(t) && (f === 'penseurs.js' ? t.match(/https?:\/\//g).length === 1 : !/https?:\/\//.test(t.replace('http://www.w3.org/2000/svg', ''))), f + ' : rien ne sort'); if (f !== 'penseurs.js') ok(!/\bâge\b|\d+ ans\b(?! plus t)/.test(nu), f + ' : pas d’âge ' + (/.{20}(\bâge\b|\d+ ans\b).{20}/.exec(nu) || '')); });
