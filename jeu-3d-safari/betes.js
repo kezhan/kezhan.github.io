@@ -9,19 +9,19 @@
 /** genre : la matière ; grain : la taille du détail (mètres) ; iris, œil : prunelle [largeur, hauteur], paupière haute au repos ; poils : [nombre, longueur, largeur, ce qui les couche, relief] */
 const ESPECES = {
   lion: { genre: 'poil', grain: 1, iris: '#d9992e', fond: '#8a5414', prunelle: [.36, .36], lourde: .34, poils: { n: 1500, long: .15, large: .034, ou: 'criniere' } },
-  zebre: { genre: 'raie', grain: 1, iris: '#3a2416', fond: '#1c100a', prunelle: [.62, .42], lourde: .5 },
-  girafe: { genre: 'tache', grain: 1.6, iris: '#3a2416', fond: '#1a0e08', prunelle: [.62, .42], lourde: .4, cils: 1 },
-  elephant: { genre: 'ride', grain: 1, iris: '#8a5a26', fond: '#4a2c10', prunelle: [.42, .42], lourde: .36, cils: 1 },
+  zebre: { genre: 'raie', grain: 1, iris: '#3a2416', fond: '#1c100a', prunelle: [.62, .42], lourde: .52, paupiere: '#332a26' },
+  girafe: { genre: 'tache', grain: 1.6, iris: '#3a2416', fond: '#1a0e08', prunelle: [.62, .42], lourde: .4, cils: 1, paupiere: '#8a6240' },
+  elephant: { genre: 'ride', grain: 1, iris: '#8a5a26', fond: '#4a2c10', prunelle: [.42, .42], lourde: .50, cils: 1 },
   elephanteau: { genre: 'ride', grain: .42, iris: '#6a4420', fond: '#3a220c', prunelle: [.46, .46], lourde: .45, cils: 1, poils: { n: 520, long: .030, large: .0045, ou: 'duvet' } },
-  jaguar: { genre: 'rosette', grain: .8, iris: '#d8c23a', fond: '#7a7a1c', prunelle: [.36, .36], lourde: .52 },
+  jaguar: { genre: 'rosette', grain: .8, iris: '#e0b432', fond: '#8a7a1c', prunelle: [.34, .34], lourde: .56, bord: '#120c0a', paupiere: '#3a2414' },
   toucan: { genre: 'plume', grain: .25, iris: '#5a4028', fond: '#1c120c', prunelle: [.5, .5], lourde: .9, bord: '#2a4a9a', paupiere: '#3a6ed0' },
-  capucin: { genre: 'poil', grain: .4, iris: '#7a4a1c', fond: '#3a200c', prunelle: [.46, .46], lourde: .5, paupiere: '#c99a78', poils: { n: 3200, long: .023, large: .0062, ventre: .45, couche: .55 } },
+  capucin: { genre: 'poil', grain: .4, iris: '#7a4a1c', fond: '#3a200c', prunelle: [.46, .46], lourde: .62, paupiere: '#b98a6c', poils: { n: 3200, long: .023, large: .0062, ventre: .45, couche: .55 } },
   caiman: { genre: 'ecaille', grain: .055, plein: 1, iris: '#c8b23c', fond: '#7a7420', prunelle: [.13, .62], lourde: .45 },
-  ours: { genre: 'poil', grain: 1.3, iris: '#3a2416', fond: '#150c08', prunelle: [.55, .55], lourde: .45, bord: '#1c1614', poils: { n: 1900, long: .085, large: .04, clair: .55 } },
-  ourson: { genre: 'poil', grain: .6, iris: '#3a2416', fond: '#150c08', prunelle: [.58, .58], lourde: .6, bord: '#1c1614', poils: { n: 1500, long: .040, large: .019, clair: .55 } },
+  ours: { genre: 'poil', grain: 1.3, iris: '#3a2416', fond: '#150c08', prunelle: [.55, .55], lourde: .45, bord: '#1c1614', paupiere: '#8d857c', poils: { n: 1900, long: .085, large: .04, clair: .55 } },
+  ourson: { genre: 'poil', grain: .6, iris: '#3a2416', fond: '#150c08', prunelle: [.58, .58], lourde: .55, bord: '#1c1614', paupiere: '#8d857c', poils: { n: 1500, long: .040, large: .019, clair: .55 } },
   phoque: { genre: 'anneau', grain: .5, plein: 1, iris: '#2a1a12', fond: '#0c0706', prunelle: [.7, .7], lourde: .75, bord: '#1a1816' },
-  renard: { genre: 'poil', grain: .42, plein: 1, iris: '#a8742c', fond: '#4a2c10', prunelle: [.26, .5], lourde: .42, bord: '#1c1614', poils: { n: 1900, long: .034, large: .014, clair: .8 } },
-  dromadaire: { genre: 'poil', grain: 1.2, iris: '#3a2414', fond: '#1a0e08', prunelle: [.66, .4], lourde: .3, cils: 1, poils: { n: 900, long: .085, large: .036, ou: 'laine' } },
+  renard: { genre: 'poil', grain: .42, plein: 1, iris: '#a8742c', fond: '#4a2c10', prunelle: [.26, .5], lourde: .58, bord: '#1c1614', paupiere: '#d2cbc2', poils: { n: 1900, long: .034, large: .014, clair: .8 } },
+  dromadaire: { genre: 'poil', grain: 1.2, iris: '#3a2414', fond: '#1a0e08', prunelle: [.66, .4], lourde: .36, cils: 1, paupiere: '#8a5e34', poils: { n: 900, long: .085, large: .036, ou: 'laine' } },
   fennec: { genre: 'poil', grain: .34, plein: 1, iris: '#5a3616', fond: '#241206', prunelle: [.3, .52], lourde: .6, bord: '#241610', poils: { n: 1600, long: .016, large: .0072, ventre: .5 } },
   vipere: { genre: 'serpent', grain: .0085, plein: 1, iris: '#cfa456', fond: '#8a6430', prunelle: [.12, .7], lourde: 1.1, sansPaupiere: 1 }      // un serpent n'a pas de paupières : il ne cligne jamais
 };
@@ -137,8 +137,8 @@ export function creeBetes(THREE, N, { calme = false } = {}) {
       s.fragmentShader = f;
     });
   }
-  // de longs cils, pour ceux qui en ont : un éventail de brins au bord de la paupière haute
-  const cils = (() => { const P = [], n = 11; for (let i = 0; i < n; i++) { const a = (i / (n - 1) - .5) * 1.9, y = .42 - a * a * .32, x = Math.sqrt(Math.max(.05, 1 - y * y - Math.sin(a) ** 2 * .75)), z = Math.sin(a) * .86, L = .62; for (const [u, w] of [[0, -.045], [0, .045], [1, 0]]) P.push(x * 1.01 + u * L * .82, y + .02 - u * L * .16 + u * u * .1, z * (1 + u * .35) + w); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g; })();
+  // de longs cils, pour ceux qui en ont : deux rangs de brins au bord de la paupière haute, qui tombent puis se relèvent
+  const cils = (() => { const P = [], n = 13; for (const rang of [0, 1]) for (let i = 0; i < n - rang; i++) { const a = ((i + rang * .5) / (n - 1) - .5) * 1.7, z = Math.sin(a) * .84, y = .40 + rang * .07 - z * z * .5, x = Math.sqrt(Math.max(.05, 1 - y * y - z * z)), L = (rang ? .50 : .68) * (.82 + .18 * Math.cos(i * 2.4)); const pt = (u, w) => [x * 1.01 + u * L * .84, y + .02 + L * (-.42 * u + .62 * u * u), z * (1 + u * .5) + w]; P.push(...pt(0, -.030), ...pt(0, .030), ...pt(.5, -.022), ...pt(.5, -.022), ...pt(0, .030), ...pt(.5, .022), ...pt(.5, -.022), ...pt(.5, .022), ...pt(1, 0)); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.computeVertexNormals(); return g; })();
   const matCils = N.habille(new THREE.MeshLambertMaterial({ color: 0x120c0a, side: THREE.DoubleSide }));
 
   // ---------------------------------------------------------------- les poils : des cartes, chacune une mèche d'une dizaine de brins
@@ -177,7 +177,7 @@ export function creeBetes(THREE, N, { calme = false } = {}) {
       const x = al() * total; let lo = 0, hi = T - 1; while (lo < hi) { const z = lo + hi >> 1; if (aire[z] < x) lo = z + 1; else hi = z; }
       let u = al(), w = al(); if (u + w > 1) { u = 1 - u; w = 1 - w; } const I = [0, 1, 2].map(j => ix.getX(lo * 3 + j)), B = [1 - u - w, u, w]; v.set(0, 0, 0); n.set(0, 0, 0); k.setRGB(0, 0, 0);
       I.forEach((i, j) => { v.addScaledVector(q.fromBufferAttribute(p, i), B[j]); n.addScaledVector(q.fromBufferAttribute(nn, i), B[j]); k.r += c.getX(i) * B[j]; k.g += c.getY(i) * B[j]; k.b += c.getZ(i) * B[j]; }); n.normalize();
-      let o = 9; for (const y of yeux) o = Math.min(o, y.distanceTo(v) / L); const f = fn(v, b, o, k, av(v), P); if (f <= 0) continue; const ras = n.y < -.15 ? P.ventre || 1 : 1, i = I[B.indexOf(Math.max(...B))], ore = oreille[si.getComponent(i, 0)] ? .3 : 1, long = P.long * f * ras * ore * (.7 + al() * .6), large = P.large * ore * (.45 + f * .55) * (.8 + al() * .4), bas = v.y < b.min.y + (b.max.y - b.min.y) * .4;
+      let o = 9; for (const y of yeux) o = Math.min(o, y.distanceTo(v) / L); const f = fn(v, b, o, k, av(v), P); if (f <= 0) continue; const ras = n.y < -.15 ? P.ventre || 1 : 1, i = I[B.indexOf(Math.max(...B))], ore = oreille[si.getComponent(i, 0)] ? .15 : 1, long = P.long * f * ras * ore * (.7 + al() * .6), large = P.large * ore * (.45 + f * .55) * (.8 + al() * .4), bas = v.y < b.min.y + (b.max.y - b.min.y) * .4;
       q.set(-.8 - al() * .3, bas ? -1.1 : -.55, (al() - .5) * .5); const sq = sens[si.getComponent(i, 0)]; if (sq) q.copy(sq).multiplyScalar(1.4).add(e.set((al() - .5) * .3, (al() - .5) * .3, (al() - .5) * .5)); q.addScaledVector(n, -q.dot(n)).normalize().multiplyScalar(.86).addScaledVector(n, (.30 + al() * .16) * (P.couche || 1)).normalize(); e.copy(q).cross(n).normalize(); const f0 = .96 + al() * .1, z = PO.length / 3;
       for (const [t, r] of [[0, .97], [.55, 1], [1, 1.05]]) for (const cote of [-1, 1]) { d.copy(v).addScaledVector(n, -long * .06 + long * .10 * Math.sin(t * 2.6)).addScaledVector(q, long * t).addScaledVector(e, cote * large * (1 - t * t * .62)); d.y -= long * t * t * .14; PO.push(d.x, d.y, d.z); NO.push(n.x + e.x * cote * .18 + q.x * .2 * t, n.y + e.y * cote * .18 + .12 * t, n.z + e.z * cote * .18 + q.z * .2 * t); CO.push(Math.min(1, k.r * f0 * r), Math.min(1, k.g * f0 * r), Math.min(1, k.b * f0 * r)); UV.push(cote > 0 ? 1 : 0, t); for (let j = 0; j < 4; j++) { SI.push(si.getComponent(i, j)); SW.push(sw.getComponent(i, j)); } }
       IX.push(z, z + 1, z + 2, z + 1, z + 3, z + 2, z + 2, z + 3, z + 4, z + 3, z + 5, z + 4);

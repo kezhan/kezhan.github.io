@@ -431,6 +431,8 @@ function ouvreAlbum() {
   $('album').hidden = false; Monde.rythme(3); $('albumRedire').hidden = age !== 4;
   if (age === 4) direAlbum('Voici ton album. Touche une image pour écouter ce qu’elle raconte !');
 }
+/** Un « ! » ou un « : » ne se retrouve jamais seul au début d'une ligne. */
+const typo = t => t.replace(/ ([!?:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
 function fiche(a) {
   const m = MILIEUX[a.milieu], L = [];
   $('ficheImg').src = IMG[a.id]; $('ficheImg').hidden = false; $('ficheNom').textContent = Maj(a.le);
@@ -441,18 +443,20 @@ function fiche(a) {
     if (a.id === 'ours') L.push('Les manchots, eux, vivent au sud de la Terre : ils ne croisent jamais l’ours polaire.');
     setTimeout(() => Son.cri(a.id), 200);
   }
-  $('ficheFaits').innerHTML = L.map(t => `<li>${t}</li>`).join(''); histoire(a); $('fiche').hidden = false;
+  $('ficheFaits').innerHTML = L.map(t => `<li>${typo(t)}</li>`).join(''); histoire(a); $('fiche').hidden = false;
   $('fiche').scrollIntoView({ block: 'nearest', behavior: calme ? 'auto' : 'smooth' });
 }
 /** Une petite histoire vraie : la question d'abord, la réponse ensuite. Rien n'est compté : on a le droit de se tromper. */
 function histoire(a) {
   const z = $('ficheHist'), h = etat.age === 4 ? null : a.histoire; z.hidden = !h; z.innerHTML = ''; if (!h) return;
-  const q = document.createElement('p'), rang = document.createElement('div'); q.innerHTML = '<b>Devine :</b> ' + h.q; rang.className = 'devine';
+  const q = document.createElement('p'), rang = document.createElement('div'); q.innerHTML = typo('<b>Devine :</b> ' + h.q); rang.className = 'devine';
   for (const [t, bon] of h.r.map((t, i) => [t, !i, Math.random()]).sort((x, y) => x[2] - y[2])) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (bon) b.dataset.bon = 1;
     b.onclick = () => {
       Son.pret(); Son.toc(); for (const x of rang.children) { x.disabled = true; x.classList.toggle('bon', !!x.dataset.bon); }
-      const p = document.createElement('p'); p.className = 'puis'; p.setAttribute('role', 'status'); p.textContent = (bon ? 'Oui ! ' : 'Eh non : ' + h.r[0].charAt(0).toLowerCase() + h.r[0].slice(1) + '. ') + h.puis; z.append(p); p.scrollIntoView({ block: 'nearest', behavior: calme ? 'auto' : 'smooth' });
+      const p = document.createElement('p'); p.className = 'puis'; p.setAttribute('role', 'status'); p.textContent = typo((bon ? 'Oui ! ' : 'Eh non : ' + h.r[0].charAt(0).toLowerCase() + h.r[0].slice(1) + '. ') + h.puis); z.append(p);
+      if (h.lien) { const l = document.createElement('a'); l.className = 'suite'; l.href = h.lien[0]; l.textContent = h.lien[1]; z.append(l); }
+      z.lastChild.scrollIntoView({ block: 'nearest', behavior: calme ? 'auto' : 'smooth' });
     };
     rang.append(b);
   }
