@@ -18,7 +18,7 @@
     chevaux: 'On y apprend à compter les cases une par une, et à perdre un cheval avec le sourire.',
     quatre: 'On y apprend à regarder dans tous les sens avant de jouer.',
     dames: 'On y apprend à prévoir la réponse de l’autre avant de bouger.',
-    nim: 'On y apprend qu’un jeu peut cacher un secret : ici, les multiples de 4.',
+    nim: 'On y apprend qu’un jeu peut cacher un secret. Combien de cailloux faut-il laisser à l’autre ?',
     awale: 'On y apprend à compter vite et à prévoir où tombera la dernière graine.',
     moulin: 'On y apprend à préparer un plan en plusieurs coups.'
   };
