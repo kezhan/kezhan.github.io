@@ -52,7 +52,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## Nouveaux, à ranger
 - [GR29](tickets/GR29.md) Cahier : deux pages encore serrées, et les derniers « Effacer » en toutes lettres
 - [P15](tickets/P15.md) Le Moulin et l’Atelier des histoires : les mêmes dessins à refaire
-- [V1](tickets/V1.md) Un pays n'est pas qu'un drapeau
 - [V2](tickets/V2.md) Le poids du site
 - [GR26](tickets/GR26.md) Le safari : ce qui reste après GR23, et retrouver de la marge
 - [Q6](tickets/Q6.md) Pertinence des jeux pour l’âge, lot 2 sur 3

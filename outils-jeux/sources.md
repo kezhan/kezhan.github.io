@@ -3547,3 +3547,6 @@ Lu dans les extraits de recherche, le 28 décembre 2026 : les pages elles-mêmes
 
 - **Connaissances générales, à relire** : la tige se courbe vers la lumière, file dans l'ombre ; les feuilles transpirent.
 - La liste des plantes n'est pas complète, et le jeu dit de chercher le nom de la sienne avec un grand.
+
+## Drapeaux jumeaux (`jeu-pays`)
+Ticket V1, 28 décembre 2026. Le détail, fait par fait, avec l'année des chiffres, est dans [`jeu-pays/SOURCES.md`](../jeu-pays/SOURCES.md). Lu par extraits de recherche seulement : à relire en entier. Drapeaux : country-flags (domaine public). Cartes : Natural Earth (domaine public). Hymnes : huit rejoués ici d'après des partitions MIDI de Maicarons (CC BY 4.0), celui du Luxembourg par l'orchestre de la marine des États-Unis (domaine public) ; ceux du Tchad, du Sénégal et du Mali sont protégés et absents. Photos : Amsterdam, Tobias Niepel, CC BY 2.0 ; Luxembourg, Cro-Cop, CC BY 4.0. Chaque année : revoir les habitants et le chantier de Nusantara.

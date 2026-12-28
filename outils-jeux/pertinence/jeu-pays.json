@@ -1,0 +1,10 @@
+{ "jeu": "jeu-pays", "vu": "2026-12-28", "ages": [4, 7], "verdict": "corrige", "avec": { "4": "cote", "7": "seul" },
+  "pourquoi": "Seul dès que l’enfant lit un peu. Aux plus petits, un parent pas loin : la voix lit tout, mais les pays gagnent à se raconter à deux.",
+  "ensemble": [],
+  "defauts": [
+    { "ou": "Tchad, Sénégal, Mali", "quoi": "le pays était dessiné entouré d’eau, comme une île", "fait": "corrigé : les voisins sont dessinés" },
+    { "ou": "Australie, la nuit", "quoi": "la Croix du Sud « invisible depuis la France », faux à La Réunion", "fait": "corrigé : jamais depuis Paris" },
+    { "ou": "Sénégal et Mali, l’Éthiopie de 1896", "quoi": "le drapeau d’aujourd’hui, avec son étoile, était montré en 1896", "fait": "corrigé : trois bandes simples" },
+    { "ou": "Origine des couleurs du Luxembourg", "quoi": "les historiens ne sont pas d’accord", "fait": "le jeu montre le blason sans affirmer ; doute écrit dans SOURCES.md" },
+    { "ou": "Hymnes", "quoi": "les plus petits écouteront-ils quarante secondes ?", "fait": "la question arrive pendant l’écoute ; seul un vrai enfant tranchera" }
+  ] }
