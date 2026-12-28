@@ -8,6 +8,7 @@
 //     bien    : [{ code, ch, rang, texte }]                       ce qui est réussi, et vrai ; phrase : le premier bien, puis le premier défaut
 //   Maitre.calligraphie(traits, texte, { plume })                 la même chose pour la belle écriture : une aide, jamais une faute
 //   Maitre.chinois(traits, geometrie)                             un caractère, trait contre trait, dans le carré de 1024
+//   Maitre.pinceau(traits, geometrie, { gros })                   le même caractère, écrit librement au pinceau : dans pinceau.js
 //   Maitre.compare(defaut, avant, apres)                          { mieux, texte } : « plus rond qu'avant », seulement si la mesure le montre
 //
 // Même repère que juge.js (la ligne est y = 0, y descend, le corps vaut 100), qui a déjà posé l'encre sur les lettres ; on repart de sa pose.
@@ -250,7 +251,7 @@
   DIT.delie = function (d) { return d.large ? ['le modèle est plus fin : fais glisser le bec dans son sens.', 'plus fin, ici.'] : ['c’est un délié : allège ta main en remontant.', 'tout léger, ici.']; };
   POIDS.plein = 6; POIDS.delie = 5.9; S.gras = 0.44;
   function calligraphie(tr, txt, o) {
-    o = o || {}; var pts = tr.map(function (t) { var r = [], i; for (i = 0; i < t.length; i += 3) r.push({ x: t[i], y: t[i + 1], e: t[i + 2] }); return r; }), v = monde.Juge.mot(pts, txt, { langue: o.langue, detail: true }), R = regarde(pts, txt, { verdict: v });
+    o = o || {}; var pts = tr.map(function (t) { var r = [], i; for (i = 0; i < t.length; i += 3) r.push({ x: t[i], y: t[i + 1], e: t[i + 2] }); return r; }), v = o.verdict && o.verdict.detail ? o.verdict : monde.Juge.mot(pts, txt, { langue: o.langue, detail: true }), R = regarde(pts, txt, { verdict: v });
     // une lettre inventée, ou qu'on ne reconnait pas : elle a le droit d'exister, on ne la compare à rien
     if (!R.sait || v.avis !== 'bien' && v.avis !== 'presque') { R.sait = false; R.defauts = []; R.lettres = []; R.suit = []; R.phrase = 'Cette lettre est à toi : je ne la compare pas au modèle.'; R.court = 'C’est ta lettre à toi !'; return R; }
     var plume = o.plume || 'plume', D = v.detail, n = 0, juste = 0; R.defauts = R.defauts.filter(function (d) { return /^(pente|taille|loin|serre|ligne|haut|bas|jambe|ouvert|maigre)$/.test(d.code); }); R.bien = R.bien.filter(function (b) { return b.code !== 'fil'; });
@@ -297,7 +298,7 @@
     if (droit && ru.every(function (r) { return r / rm > 0.8 && r / rm < 1.25; })) bien.push({ code: 'zlongueurs', rang: -1, ch: '', poids: 2.8, texte: 'Tes traits ont les bonnes longueurs.', court: 'Bravo, les bonnes longueurs !' }); bien.push({ code: 'zordre', rang: -1, ch: '', poids: 1, texte: 'Tous les traits, dans l’ordre.', court: 'Bravo, dans le bon ordre !' });
     // deux traits serrés : on ne redit pas que l'un d'eux est mal placé
     def = def.filter(function (d) { return d.code !== 'zplace' || !def.some(function (e) { return e !== d && e.code !== 'zplace'; }); }).sort(function (a, b) { return b.poids - a.poids; }); bien = bien.filter(function (b) { return !(b.code === 'zlongueurs' && def.some(function (d) { return /court|long/.test(d.code); }) || b.code === 'zcentre' && def.some(function (d) { return /centre|petit/.test(d.code); })); }).sort(function (a, b) { return b.poids - a.poids; });
-    var R = { sait: true, zh: true, defauts: def, bien: bien, mesures: {}, lettres: P.map(function (p, i) { return { ch: '', rang: i, style: 'zh', modele: [p.map(pt)], encre: [U[i].map(pt)] }; }), suit: [], echelle: { k: k, x: cu[0] - cm[0] * k, y: cu[1] - cm[1] * k } };
+    var R = { sait: true, zh: true, defauts: def, bien: bien, mesures: {}, lettres: P.map(function (p, i) { return { ch: '', rang: i, style: 'zh', contour: g.traits && g.traits[i], modele: [p.map(pt)], encre: [U[i].map(pt)] }; }), suit: [], echelle: { k: k, x: cu[0] - cm[0] * k, y: cu[1] - cm[1] * k } };
     U.forEach(function (u, i) { var g = null, m = P[i].map(pt), marque = def.some(function (d) { return d.rang === i && d.code !== 'zcrochet'; }); u.forEach(function (p, j) { var q = pt(p), ok = !marque && auTrait(q, m).d < 52 && !(j > N - 6 && def.some(function (d) { return d.rang === i; })); if (!ok) { g = null; return; } if (!g) { g = []; R.suit.push(g); } g.push(q); }); }); R.suit = R.suit.filter(function (g) { return g.length > 1; });
     return phrase(R, { avis: 'bien' });
   }
@@ -323,5 +324,5 @@
     if (!(eb < ea * 0.7 && ea - eb > PETIT[w.cle])) return { mieux: false, texte: '' }; if (w.cle === 'ouvert' && b.rond > a.rond + 0.06) t = 'Plus rond qu’avant, et mieux fermé !'; if (fem(d.ch)) t = t.replace('posé', 'posée').replace('penché', 'penchée'); return { mieux: true, texte: t };
   }
 
-  monde.Maitre = { regarde: regarde, calligraphie: calligraphie, chinois: chinois, compare: compare, S: S, Z: Z, DIT: DIT, essais: { pose: pose, traits: traits, marques: marques, etendue: etendue, auTrait: auTrait, crochet: crochet } };
+  monde.Maitre = { regarde: regarde, calligraphie: calligraphie, chinois: chinois, compare: compare, S: S, Z: Z, DIT: DIT, outils: { dis: dis, phrase: phrase, mediane: mediane, tendue: tendue }, essais: { pose: pose, traits: traits, marques: marques, etendue: etendue, auTrait: auTrait, crochet: crochet } };
 })();
