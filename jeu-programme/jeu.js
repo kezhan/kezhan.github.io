@@ -232,9 +232,12 @@
   }
 
   // une petite histoire vraie, pour qui veut (programmes/fr-cm1-maths.js : histoires) : d'où vient ce qu'on vient d'apprendre
+  // en maternelle (programmes/fr-gs-francais.js), une question d'abord : h[3] = { q la question, choix [des dessins], bon, scene }. On devine, il n'y a pas de faute, et l'histoire répond
   function histoire(l) {
-    var h = (prog.histoires || {})[l.id], d; if (!h) return; d = document.createElement('div'); d.className = 'vrai histoire'; d.innerHTML = '<h3>Une histoire vraie</h3><p hidden>' + esc(h[0]) + '</p><a class="btn clair" hidden href="' + esc(h[1]) + '">' + esc(h[2]) + '</a>';
-    var b = bouton('Écouter l’histoire', 'clair', function () { b.remove(); $('p', d).hidden = $('a', d).hidden = false; dire(h[0]); }); d.appendChild(b); $('#scene').appendChild(d);
+    var h = (prog.histoires || {})[l.id], d, v; if (!h) return; v = h[3]; d = document.createElement('div'); d.className = 'vrai histoire'; d.innerHTML = '<h3>Une histoire vraie</h3>' + (v ? '<p class="devine" hidden>' + esc(propre(v.q)) + '</p><div class="choix n' + v.choix.length + '" hidden>' + v.choix.map(function (m, i) { return carte({ v: X.svg(100, 100, X.mat.d(m, 4, 4, 92)), n: X.lg.nom(m) }, i); }).join('') + '</div><div class="scenette" hidden>' + (v.scene ? X.lg[v.scene]() : '') + '</div>' : '') + '<p class="recit" hidden>' + esc(propre(h[0])) + '</p><a class="btn clair" hidden href="' + esc(h[1]) + '">' + esc(h[2]) + '</a>';
+    function raconter(debut) { $('.recit', d).hidden = $('a', d).hidden = false; if (v) $('.scenette', d).hidden = !v.scene; dire((debut || '') + h[0]); }
+    var b = bouton('Écouter l’histoire', 'clair', function () { b.remove(); if (!v) { raconter(); return; } $('.devine', d).hidden = $('.choix', d).hidden = false; dire(v.q); }); d.appendChild(b); $('#scene').appendChild(d);
+    if (v) $('.choix', d).addEventListener('click', function (ev) { var c = ev.target.closest('button'); if (!c || c.disabled) return; $$('.choix button', d).forEach(function (x, i) { x.disabled = true; x.classList.toggle('bon', i === v.bon); }); SON.tic(); raconter(+c.dataset.k === v.bon ? 'Bien deviné ! ' : 'Bonne idée, mais écoute. '); });
   }
 
   /* ---------- les façons de répondre ---------- */
