@@ -1,0 +1,36 @@
+{
+ "jeu": "cartes",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "cote",
+  "9": "seul"
+ },
+ "pourquoi": "Une belle récompense qui donne envie de savoir. Mais six onglets et un combat à préparer : un petit a besoin de quelqu’un.",
+ "ensemble": [
+  "Les paires, et le combat à deux"
+ ],
+ "defauts": [
+  {
+   "ou": "Le défi (4 ans)",
+   "quoi": "« Trouve : Hexagone Parfait » entre un trou noir et Brahmagupta : on retient un nom, on n’apprend pas une idée",
+   "fait": "rien changé, le nom est dit à voix haute"
+  },
+  {
+   "ou": "Avant le combat (9 ans)",
+   "quoi": "énergie, carte qui ajoute, qui multiplie, défense, duo : cinq règles d’un coup avant de jouer",
+   "fait": "rien changé, « Conseille-moi » compose tout seul"
+  },
+  {
+   "ou": "Les évolutions",
+   "quoi": "« Maternelle », « CP » écrits au-dessus des idées : un grand peut se vexer de commencer là",
+   "fait": "rien changé, on peut toucher la suite directement"
+  }
+ ]
+}

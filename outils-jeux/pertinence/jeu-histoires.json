@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-histoires",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Deviner la suite, remettre en ordre, dire ce que le héros ressent : on comprend vraiment l’histoire. Un peu long à 7 ans.",
+ "ensemble": [
+  "Raconter l’histoire avec ses mots, le soir"
+ ],
+ "defauts": [
+  {
+   "ou": "Deviner la suite (4 ans)",
+   "quoi": "les mauvaises réponses sont parfois absurdes (une fusée, la lune) : on trouve sans avoir écouté",
+   "fait": "rien changé, cela rassure les plus petits"
+  },
+  {
+   "ou": "Les questions de lecture (7 ans)",
+   "quoi": "huit pages par histoire, et des questions sans image : l’enfant fatigue avant la fin",
+   "fait": "rien changé, on peut s’arrêter et reprendre"
+  }
+ ]
+}

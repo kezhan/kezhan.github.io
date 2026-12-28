@@ -3,7 +3,7 @@
 // dans Blender (outils/*.py -> modeles/*.glb), three.js pour les dessiner (lib/, copié du paquet npm).
 // Une mission est une suite d'étapes : monter un squelette (puis il reprend vie), toucher un animal,
 // choisir une réponse, placer sur la frise, fouiller au pinceau.
-import * as THREE from './lib/three-gltf.min.js';
+import * as THREE from '../jeu-3d-chateau/lib/three-gltf.min.js';
 import { cherche, repos, petiteImage } from './chargeur.js';
 import { ANIMAUX, PERIODES, SALLES, MISSIONS, groupes } from './donnees.js';
 import { M9, SALLES9 } from './donnees9.js';

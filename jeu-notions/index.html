@@ -9,9 +9,10 @@
 <meta name="theme-color" content="#dff1ff">
 <link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=8">
-<link rel="stylesheet" href="carte.css?v=3">
+<link rel="stylesheet" href="carte.css?v=4">
+<link rel="stylesheet" href="entree.css?v=1">
 </head>
-<body data-ton="carte">
+<body data-ton="monde">
 <nav id="barre" aria-label="Commandes">
   <a id="retour" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg><span>Jeux</span></a>
   <button type="button" id="plan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v5M12 9L6 15M12 9l6 6"/><circle cx="12" cy="4.500" r="2"/><circle cx="6" cy="17" r="2.500"/><circle cx="18" cy="17" r="2.500"/></svg><span>La carte</span></button>
@@ -20,9 +21,21 @@
   <button type="button" id="son" aria-label="Couper la voix" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="plein" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12"/><path class="croix" d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></svg></button>
 </nav>
 <main>
-  <section id="carte">
+  <section id="monde" hidden>
+    <h1>Où veux-tu aller&nbsp;?</h1>
+    <div id="mer"><svg id="traversees" aria-hidden="true"></svg></div>
+    <nav id="autres" aria-label="D’autres questions"></nav>
+  </section>
+  <section id="balade" hidden>
+    <div id="traces" role="group" aria-label="Le chemin"></div>
+    <h1 id="demande"></h1>
+    <div id="scene"></div>
+    <div id="guide"><div id="avis"></div><p id="geste"></p><p id="trouve" aria-live="polite"></p><button type="button" id="suite"></button></div>
+    <div id="bout" hidden><h1 id="lien"></h1><div id="vues"></div><p id="ensuite"></p><button type="button" id="rentrer">Retour à la carte</button></div>
+  </section>
+  <section id="carte" hidden>
     <header>
-      <h1>La carte des idées</h1>
+      <h1>Toute la carte</h1>
       <div id="onglets" role="group" aria-label="Les régions de la carte"></div>
       <nav id="matieres" aria-label="Choisir une famille d’idées"></nav>
       <div id="entree"><h2 id="famille"></h2><p id="intro"></p><p id="combien"></p><button type="button" id="prochaine"></button></div>
@@ -54,7 +67,7 @@
 <script src="algebre.js"></script>
 <script src="fractions.js"></script>
 <script src="mesure.js"></script>
-<script src="figures.js"></script>
+<script src="figures.js?v=2"></script>
 <script src="hasard.js"></script>
 <script src="suites.js"></script>
 <script src="mots.js"></script>
@@ -63,8 +76,10 @@
 <script src="plan.js?v=1"></script>
 <script src="decors.js?v=3"></script>
 <script src="carte.js?v=3"></script>
-<script src="planche.js?v=4"></script>
-<script src="jeu.js?v=10"></script>
+<script src="planche.js?v=5"></script>
+<script src="entree-donnees.js?v=1"></script>
+<script src="entree.js?v=1"></script>
+<script src="jeu.js?v=11"></script>
 <!-- la carte est là : les grands dessins des idées arrivent derrière elle -->
 <script src="parents.js?v=2"></script>
 <script src="dessins.js?v=2"></script>
@@ -72,10 +87,10 @@
 <script src="dessins-physique.js"></script>
 <script src="dessins-son.js"></script>
 <script src="dessins-algebre.js"></script>
-<script src="dessins-onde.js?v=2"></script>
+<script src="dessins-onde.js?v=3"></script>
 <script src="dessins-electricite.js"></script>
-<script src="dessins-lumiere.js?v=2"></script>
-<script src="dessins-chaleur.js"></script>
+<script src="dessins-lumiere.js?v=3"></script>
+<script src="dessins-chaleur.js?v=2"></script>
 <script src="dessins-energie.js"></script>
 <script src="dessins-quanta.js"></script>
 <script src="dessins-vie-corps.js?v=2"></script>

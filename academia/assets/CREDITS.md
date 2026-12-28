@@ -29,4 +29,4 @@ three.js r160 (https://threejs.org), licence MIT, copie dans `vendor/three/` ave
 
 ## Carte de la Terre
 
-Les terres de la coupole (`assets/<qualité>/coupole/terre.png`) sont dessinées par `outils/coupole/scripts/terre.py` depuis Natural Earth 1:110m (https://www.naturalearthdata.com), domaine public.
+Les terres de la coupole (`assets/<qualité>/coupole/terre.webp`) sont dessinées par `outils/coupole/scripts/terre.py` depuis Natural Earth 1:110m (https://www.naturalearthdata.com), domaine public.

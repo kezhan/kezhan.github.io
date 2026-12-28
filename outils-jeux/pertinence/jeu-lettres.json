@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-lettres",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Le doigt suit la coccinelle dans le bon sens : le geste de l’école, sans se tromper. À compléter avec un vrai crayon.",
+ "ensemble": [
+  "Écrire la même lettre au crayon, à la même table"
+ ],
+ "defauts": [
+  {
+   "ou": "Le cahier et la page de bravo",
+   "quoi": "un rond ou un zéro qui finit pile sur son départ disparaissait : le dessin de l’enfant devenait un point",
+   "fait": "corrigé : un tracé qui revient à son départ est gardé en entier"
+  },
+  {
+   "ou": "Tous les tracés",
+   "quoi": "écrire au doigt n’apprend pas à tenir un crayon",
+   "fait": "rien changé, dit ici pour les parents"
+  }
+ ]
+}

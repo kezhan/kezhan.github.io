@@ -1,0 +1,27 @@
+{
+ "jeu": "jeu-scene",
+ "vu": "2026-12-28",
+ "ages": [
+  6,
+  8,
+  10
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "6": "cote",
+  "8": "seul"
+ },
+ "pourquoi": "On dit « Viens ici » de six façons, on danse debout, on éclaire. Plus drôle à deux : il y a un vrai texte à se partager.",
+ "ensemble": [
+  "À deux voix",
+  "La valse",
+  "Raconte-la avec tes mains, sur le mur"
+ ],
+ "defauts": [
+  {
+   "ou": "Sans visage, « Qui est-ce ? »",
+   "quoi": "Arlequin, Pantalon ou Colombine : un enfant ne les connait pas, il ne pouvait que toucher au hasard",
+   "fait": "corrigé : la consigne dit comment chacun bouge, et l’enfant regarde"
+  }
+ ]
+}

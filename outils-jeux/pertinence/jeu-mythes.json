@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-mythes",
+ "vu": "2026-12-28",
+ "ages": [
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "7": "cote",
+  "9": "seul"
+ },
+ "pourquoi": "On joue le récit du doigt et les images sont superbes. Des morts et des chagrins : un parent pas loin pour en parler.",
+ "ensemble": [
+  "Raconter à mon tour"
+ ],
+ "defauts": [
+  {
+   "ou": "Le fil d’Ariane, fin",
+   "quoi": "le père se jette de la falaise : fidèle au mythe, mais rude pour un enfant sensible",
+   "fait": "rien changé, d’où « un parent pas loin »"
+  },
+  {
+   "ou": "Isis et Osiris, scènes 2 et 3",
+   "quoi": "le corps coupé en morceaux que l’on recolle : dessiné comme un puzzle, sans rien de cru",
+   "fait": "rien changé"
+  }
+ ]
+}

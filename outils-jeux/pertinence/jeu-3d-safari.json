@@ -1,0 +1,32 @@
+{
+ "jeu": "jeu-3d-safari",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Chercher, écouter, photographier : on regarde vraiment les animaux et leur milieu. L’album donne envie d’y revenir.",
+ "ensemble": [],
+ "defauts": [
+  {
+   "ou": "Le bébé et sa maman (4 ans)",
+   "quoi": "l’enfant est dans le désert et doit trouver l’éléphanteau : il faut changer de milieu tout seul",
+   "fait": "rien changé, après une erreur le bon bouton brille"
+  },
+  {
+   "ou": "Bien équipés pour vivre là (7 ans)",
+   "quoi": "deux devinettes, le dromadaire et le fennec, montraient le portrait de la réponse à côté de la question",
+   "fait": "corrigé : on cherche d’après les mots, comme dans les autres devinettes"
+  },
+  {
+   "ou": "Trouve le caïman, Trouve le phoque",
+   "quoi": "l’animal est petit et sombre au bord de l’eau",
+   "fait": "rien changé, son portrait est montré dans la question"
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 // Le grand safari — le monde en 3D : une piste en anneau qui traverse quatre milieux, la jeep, les animaux.
 // Les modèles viennent de Blender (outils/*.py -> modeles/*.glb) ; le sol, lui, est calculé ici (une fonction de hauteur).
 // Les animaux ont un squelette : la marche, la tête qui se tourne vers la jeep, la queue, les oreilles sont jouées ici, os par os.
-import * as THREE from './lib/three-gltf.min.js';
+import * as THREE from '../jeu-3d-chateau/lib/three-gltf.min.js';
 import { MILIEUX, ANIMAUX } from './donnees.js';
 import { cherche, repos, petiteImage } from './chargeur.js';
 import { creeNature } from '../joueurs/nature3d.js';

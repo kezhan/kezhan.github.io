@@ -7,7 +7,7 @@
    Chaque effet se détruit seul (tweens d'images et particules de Phaser) et rend sa durée en ms. Rien d'effrayant. */
 const IMAGES_EFFETS = ["etoile", "etoile_p", "coeur", "coeur_p", "feuille", "brin", "etincelle", "etincelle_p", "halo", "aura", "point",
   "anneau", "anneau_p", "choc", "choc_p", "bouclier", "bouclier_p", "nuage", "nuage_p",
-  "cube", "chiffre1", "chiffre2", "chiffre3", "plume", "caillou", "pion"].map(n => ({cle: "fx_" + n, fichier: n + ".png"}));   // the last ones: the families' attacks
+  "cube", "chiffre1", "chiffre2", "chiffre3", "plume", "caillou", "pion"].map(n => ({cle: "fx_" + n, fichier: n + ".webp"}));   // the last ones: the families' attacks
 
 // version 'hd' (assets/hd/effets) or 'leger' (assets/leger/effets, half the resolution): same drawing, same code
 function chargerEffetsHD(load, version){

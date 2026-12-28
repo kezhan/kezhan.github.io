@@ -51,12 +51,13 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR32](tickets/GR32.md) Les chansons : une ligne de musique minuscule en haut d'une page vide
+- [GR30](tickets/GR30.md) Le musée et les mille regards : l’image trop petite sur un téléphone debout
+- [GR31](tickets/GR31.md) Le microscope : les nombres à virgule trop tôt
+- [Q9](tickets/Q9.md) Pertinence des jeux : les quinze oubliés entre les lots
 - [GR29](tickets/GR29.md) Cahier : deux pages encore serrées, et les derniers « Effacer » en toutes lettres
 - [P15](tickets/P15.md) Le Moulin et l’Atelier des histoires : les mêmes dessins à refaire
-- [V2](tickets/V2.md) Le poids du site
 - [GR26](tickets/GR26.md) Le safari : ce qui reste après GR23, et retrouver de la marge
-- [Q6](tickets/Q6.md) Pertinence des jeux pour l’âge, lot 2 sur 3
-- [Q7](tickets/Q7.md) Pertinence des jeux pour l’âge, lot 3 sur 3
 - [Q8](tickets/Q8.md) Montrer au parent avec qui chaque jeu se joue
 - [D13](tickets/D13.md) Luxembourg en vrai : ses grands lieux en 3D, avec un secret à trouver sur place
 - [H23](tickets/H23.md) Des briques de construction : que faire avec les pièces que l'on a ?

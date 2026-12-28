@@ -10,7 +10,7 @@
       montre le chemin, la flèche au bord de l'écran puis la main sur le panneau.
    Dessins : outils/village/scripts/quartiers_plan.py, dans assets/<qualité>/quartiers. */
 function chargerSortiesHD(load){
-  const charger = n => { if (!load.textureManager.exists("qv_" + n)) load.image("qv_" + n, dossierQuartiers() + n + ".png"); };
+  const charger = n => { if (!load.textureManager.exists("qv_" + n)) load.image("qv_" + n, dossierQuartiers() + n + ".webp"); };
   SORTIES_VILLAGE.forEach(s => charger("panneau_" + s.id));
   ["plan_village", "plan_bulle"].forEach(charger);
 }

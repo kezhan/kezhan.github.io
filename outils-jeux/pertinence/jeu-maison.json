@@ -1,0 +1,35 @@
+{
+ "jeu": "jeu-maison",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Ranger, s’habiller, mettre la table, préparer le cartable : la vraie journée, avec un geste à refaire ensuite chez soi.",
+ "ensemble": [
+  "Mettre la table pour de vrai",
+  "Préparer le cartable la veille"
+ ],
+ "defauts": [
+  {
+   "ou": "La semaine de Mila, deuxième tour",
+   "quoi": "cinq règles à tenir ensemble (« Poésie pour mercredi : à faire avant ») et des cartes minuscules sur téléphone",
+   "fait": "rien changé, les règles restent affichées et rien n’est perdu quand on se trompe"
+  },
+  {
+   "ou": "Les courses",
+   "quoi": "six rayons et leurs flèches tiennent dans une bande : texte très petit sur téléphone",
+   "fait": "rien changé, les dessins suffisent à reconnaître les rayons"
+  },
+  {
+   "ou": "Les poubelles",
+   "quoi": "les couleurs des bacs changent d’une ville à l’autre",
+   "fait": "rien changé, les bacs portent un dessin ; un parent peut comparer avec les siens"
+  }
+ ]
+}

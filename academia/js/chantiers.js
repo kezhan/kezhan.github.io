@@ -18,7 +18,7 @@ const ETAPES_CHANTIER = [
 const CHANTIER_FINI = ETAPES_CHANTIER.length;
 const PRIX_CHANTIER = {petit: [3, 6, 9, 12], grand: [10, 20, 30, 40]};   // per step, in étincelles (petit: up to 5 years)
 const XP_BRIOCHE = 12;
-// what each finished building makes, to come back for: its drawing (assets/<qualité>/chantiers/<chose>.png), how long
+// what each finished building makes, to come back for: its drawing (assets/<qualité>/chantiers/<chose>.webp), how long
 // it takes (hours of the clock), what it gives (étincelles, or XP for the companion), how the cheffe says it
 const RECOLTES_CHANTIER = {
   moulin: {chose: "farine", heures: 2, etincelles: 2, nom: "le sac de farine", dit: "Le moulin a moulu un sac de farine"},

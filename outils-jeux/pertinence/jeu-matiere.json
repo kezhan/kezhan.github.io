@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-matiere",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "cote"
+ },
+ "pourquoi": "On prévoit, on essaie, on regarde : la vraie démarche. À refaire avec une bassine et un aimant, c’est encore mieux.",
+ "ensemble": [
+  "Flotte ou coule dans une vraie bassine"
+ ],
+ "defauts": [
+  {
+   "ou": "Je conclus (7 ans)",
+   "quoi": "trois phrases serrées et proches à départager, écrites petit : la lecture gêne plus que la science",
+   "fait": "rien changé, chaque phrase est lue à voix haute"
+  },
+  {
+   "ou": "La glace fond, L’eau bout (7 ans)",
+   "quoi": "la courbe de température arrive sans être expliquée",
+   "fait": "rien changé, elle suit le thermomètre dessiné à côté"
+  }
+ ]
+}

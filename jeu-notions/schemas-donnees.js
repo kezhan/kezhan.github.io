@@ -1,5 +1,5 @@
-/* Les grands schémas, les données. Tous ont la même forme : 1. une question d'enfant ; 2. un essai avec les mains ; 3. le mot savant, une fois l'idée comprise ; 4. ce qui la contredit ou l'élargit ; 5. tout au bout.
- * etapes : [la case de la carte des idées, ce qu'on dit]. forme : cinq points dans un cadre de 600 × 160, et le trait du décor. Le dessin, le niveau, la note des parents et ses sources viennent de la case : rien n'est recopié ici. */
+/* Les grands schémas, les données. Tous ont la même forme : une question d'enfant, un essai avec les mains, le mot savant une fois l'idée comprise (motA : le rang de son pas, 2 sinon), ce qui la contredit ou l'élargit, tout au bout. Cinq à neuf pas, et jamais plus d'un niveau sauté.
+ * etapes : [la case de la carte des idées, ce qu'on dit]. temps : le nom de chaque pas, si ce ne sont pas les cinq d'origine. L'image de la question est dans schemas-images.js, sous son id (ou sa classe, pour les schémas d'ailleurs). forme : un point par pas dans un cadre de 600 × 160, et le trait du décor. Le dessin, le niveau, la note des parents et ses sources viennent de la case : rien n'est recopié ici. */
 (function () {
   'use strict';
   window.GrandsSchemas = {
@@ -17,17 +17,24 @@
       ['../jeu-regards/', 'Une pomme, est-ce toujours une pomme ?', 'Regarder', 'd’une main sur un rocher à l’arbre de Mondrian', [[60, 100], [180, 46], [300, 104], [420, 50], [540, 96]], 'fil', 'regards']],
     temps: ['La question', 'Essaie', 'Le mot', 'Et pourtant…', 'Tout au bout'],
     schemas: [
-      { id: 'ajouter', nom: 'Ajouter', question: 'Peut-on additionner autre chose que des nombres ?', mot: 'Un groupe', forme: [[60, 112], [180, 52], [300, 112], [420, 52], [540, 88]], decor: 'fleches',
-        etapes: [['reunir', 'Des coccinelles et des coccinelles : on les réunit, puis on les compte. Mais si on n’a rien à compter, peut-on encore additionner ?'],
-          ['vecteurs', 'Voici deux flèches. On met l’une au bout de l’autre, et l’on obtient une nouvelle flèche. C’est leur somme !'],
-          ['groupe', 'Sur l’horloge aussi, on ajoute, et on peut toujours défaire ce qu’on a fait. Quand tout peut se défaire ainsi, on appelle cela un groupe.'],
+      { id: 'ajouter', nom: 'Ajouter', question: 'Peut-on additionner autre chose que des nombres ?', mot: 'Un groupe', motA: 7, forme: [[54, 120], [116, 40], [177, 120], [238, 40], [300, 120], [362, 40], [423, 120], [484, 40], [546, 120]], decor: 'fleches',
+        temps: ['La question', 'Essaie', 'Des coins', 'Des parts', 'Des pas', 'Des flèches', 'Des courbes', 'Le mot', 'Tout au bout'],
+        etapes: [['reunir', 'Des coccinelles et des coccinelles : on les réunit, puis on les compte. On ajoute toujours des choses pareilles. Et quoi d’autre encore ?'],
+          ['echange', 'Des barres avec des barres, des cubes avec des cubes. Et quand il y a dix cubes, on les échange contre une barre !'],
+          ['impairs', 'On peut ajouter des coins ! Un petit carré, un coin, encore un coin : la forme grandit, et c’est toujours un carré.'],
+          ['fractions', 'On peut ajouter des parts. Mais un demi et un tiers ne sont pas pareils : il faut d’abord recouper en morceaux égaux.'],
+          ['relatifs', 'On peut ajouter des pas : avancer, puis reculer. Ajouter un nombre négatif, c’est marcher dans l’autre sens.'],
+          ['vecteurs', 'Et si l’on marche dans tous les sens ? Voici deux flèches. On met l’une au bout de l’autre, et l’on obtient une nouvelle flèche. C’est leur somme !'],
           ['fonctions', 'Une courbe n’est ni un nombre, ni une flèche. Et pourtant deux courbes s’additionnent, hauteur sur hauteur.'],
+          ['groupe', 'Sur l’horloge aussi, on ajoute, et on peut toujours défaire ce qu’on a fait. Quand tout peut se défaire ainsi, on appelle cela un groupe.'],
           ['espace', 'Flèches, courbes, images : tout cela s’ajoute et s’étire avec les mêmes règles. C’est un espace vectoriel. Ce qu’on y découvre une fois sert partout !']],
         suite: [['schema.html', 'Groupe, anneau, corps, espace'], ['../cartes/objets.html#groupe', 'Le groupe en 3D']] },
-      { id: 'multiplier', nom: 'Multiplier', question: 'Quand on multiplie, est-ce toujours plus grand ?', mot: 'Commutatif', forme: [[52, 124], [160, 114], [280, 100], [406, 82], [538, 62]], decor: 'carres',
+      { id: 'multiplier', nom: 'Multiplier', question: 'Quand on multiplie, est-ce toujours plus grand ?', mot: 'Commutatif', motA: 1, forme: [[58, 126], [154, 107], [250, 88], [346, 69], [442, 50], [538, 31]], decor: 'marches',
+        temps: ['La question', 'Le mot', 'Une surprise', 'Essaie', 'Et pourtant…', 'Tout au bout'],
         etapes: [['paquets', 'Trois paquets de quatre, cela fait beaucoup plus que quatre. On dirait que multiplier agrandit toujours… Tu paries ?'],
-          ['aire', 'Regarde ce rectangle : trois dixièmes, fois quatre dixièmes. Le résultat est plus petit que les deux ! Multiplier par un nombre plus petit que un, c’est ne prendre qu’un morceau.'],
           ['tourner', 'Tourne le potager : les rangées deviennent des colonnes, et il y a autant de salades. L’ordre ne change rien. Le mot savant : la multiplication est commutative.'],
+          ['partdepart', 'Prends la moitié d’un tiers de tablette. C’est une multiplication, et le morceau est plus petit que le tiers ! Pari perdu.'],
+          ['aire', 'Regarde ce rectangle : trois dixièmes, fois quatre dixièmes. Le résultat est plus petit que les deux ! Multiplier par un nombre plus petit que un, c’est ne prendre qu’un morceau.'],
           ['complexes', 'Et pourtant, il existe des nombres avec lesquels multiplier, c’est tourner. On les appelle les nombres complexes.'],
           ['composer', 'Tout au bout, on multiplie des gestes : tourner, puis étirer. Cette fois, l’ordre compte ! Ce qu’on croyait toujours vrai ne l’est plus.']],
         suite: [['../jeu-potager/', 'Le potager'], ['../jeu-tables/', 'Les tables']] },
@@ -38,19 +45,23 @@
           ['systeme', 'Et pourtant, avec deux nombres cachés, une seule égalité ne suffit pas. Il en faut une deuxième : la réponse est là où les deux droites se croisent.'],
           ['matrices', 'Et avec mille nombres cachés ? On range tous les nombres dans un tableau, une matrice, et l’on calcule avec le tableau entier.']],
         suite: [['../jeu-algebre/', 'La balance mystère']] },
-      { id: 'tomber', nom: 'Tomber', question: 'Pourquoi la Lune ne tombe-t-elle pas ?', mot: 'La force', forme: [[62, 118], [166, 58], [300, 36], [434, 58], [538, 118]], decor: 'orbite',
+      { id: 'tomber', nom: 'Tomber', question: 'Pourquoi la Lune ne tombe-t-elle pas ?', mot: 'La force', motA: 3, forme: [[53, 122], [132, 66], [241, 43], [359, 43], [468, 66], [547, 122]], decor: 'orbite',
+        temps: ['La question', 'Essaie', 'La vitesse', 'Le mot', 'La surprise', 'Tout au bout'],
         etapes: [['pousser', 'Pour faire bouger le chariot, il faut le pousser ou le tirer. Et la Lune, là-haut, qui la tire ?'],
           ['aimants', 'Approche les aimants. Ils s’attirent sans se toucher ! On peut donc tirer de loin.'],
+          ['vitesse', 'La Terre tire sur la Lune, de très loin. Mais la Lune avance, et elle va vite ! Regarde ces voitures : la plus rapide va plus loin, pendant le même temps.'],
           ['fleches', 'Ce qui pousse ou ce qui tire s’appelle une force. On la dessine par une flèche : plus la force est grande, plus la flèche est longue.'],
           ['gravitation', 'Surprise : la Lune tombe ! Elle tombe sans arrêt vers la Terre. Mais elle avance si vite de côté qu’elle la manque toujours.'],
           ['generale', 'Einstein a une autre idée : la gravité ne serait pas une force. Ici, deux voyageurs partent tout droit et se rapprochent quand même, parce que le sol est courbe.']],
         suite: [['../jeu-3d-fusee/', 'La fusée'], ['../jeu-planetes/', 'Les planètes']] },
-      { id: 'sonner', nom: 'Sonner bien ensemble', question: 'Pourquoi deux notes vont-elles bien ensemble ?', mot: 'Un intervalle', forme: [[60, 80], [180, 40], [300, 80], [420, 120], [540, 80]], decor: 'onde',
-        etapes: [['hertz', 'Un son, c’est quelque chose qui vibre. Plus cela vibre vite, plus le son est aigu. Mais pourquoi deux sons s’entendent-ils bien ?'],
-          ['fourier', 'Une note n’est jamais toute seule : c’est une addition de vagues. Ajoute-les une par une, et regarde le dessin changer.'],
+      { id: 'sonner', nom: 'Sonner bien ensemble', question: 'Pourquoi deux notes vont-elles bien ensemble ?', mot: 'Un intervalle', motA: 2, forme: [[60, 80], [156, 42], [252, 56], [348, 104], [444, 118], [540, 80]], decor: 'onde',
+        temps: ['La question', 'Essaie', 'Le mot', 'Et pourtant…', 'La petite triche', 'Tout au bout'],
+        etapes: [['aigu', 'Pince la corde. Raccourcis-la, et la note monte ! Deux cordes peuvent donc chanter deux notes. Mais pourquoi certaines vont-elles si bien ensemble ?'],
+          ['hertz', 'Un son, c’est quelque chose qui vibre. Plus cela vibre vite, plus le son est aigu. On peut même compter les vagues !'],
           ['rapports', 'Pendant qu’une note vibre deux fois, l’autre vibre trois fois : elles se retrouvent souvent. La distance entre deux notes s’appelle un intervalle. Celui-ci est la quinte.'],
           ['comma', 'De quinte en quinte, on trouve toutes les notes, et l’on devrait revenir au départ. Et pourtant non : le cercle ne se ferme jamais tout à fait !'],
-          ['douzieme', 'Alors, sur le piano, on triche un tout petit peu : on fait douze pas exactement égaux. Seule l’octave reste parfaite. Les autres sont presque justes, et l’oreille s’en contente !']],
+          ['douzieme', 'Alors, sur le piano, on triche un tout petit peu : on fait douze pas exactement égaux. Seule l’octave reste parfaite. Les autres sont presque justes, et l’oreille s’en contente !'],
+          ['fourier', 'Et chaque note est déjà un mélange : une addition de vagues. Quand deux notes vont bien ensemble, beaucoup de leurs vagues tombent au même endroit.']],
         suite: [['../jeu-son/', 'Le labo des sons'], ['../jeu-instruments/', 'Le kiosque des instruments']] }
     ]
   };

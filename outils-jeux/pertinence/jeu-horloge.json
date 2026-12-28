@@ -1,0 +1,34 @@
+{
+ "jeu": "jeu-horloge",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Tourner une vraie aiguille et sonner la cloche : le geste enseigne. Les heures pile d’abord, puis demies, quarts et minutes.",
+ "ensemble": [
+  "Regarder l’heure ensemble à la pendule"
+ ],
+ "defauts": [
+  {
+   "ou": "L’accueil",
+   "quoi": "« 3 à 5 ans » et « 6 ans et plus » en gros : un grand qui débute n’ose pas prendre la carte des petits",
+   "fait": "pas touché ici : le jeu est en travaux sous le ticket M10"
+  },
+  {
+   "ou": "Les heures pile des petits",
+   "quoi": "lire l’heure n’est pas au programme avant 6 ans : à 5 ans, il suit surtout le chiffre qui brille",
+   "fait": "rien changé, la journée en images est, elle, à sa portée"
+  },
+  {
+   "ou": "Toute l’année",
+   "quoi": "le décor est celui du réveillon, étrange en juillet",
+   "fait": "rien changé, l’horloge sert quand même"
+  }
+ ]
+}

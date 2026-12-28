@@ -1,0 +1,26 @@
+{
+ "jeu": "jeu-metro",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul",
+  "9": "seul"
+ },
+ "pourquoi": "Suivre une ligne du doigt, compter les arrêts, lire un plan : ce sont les vrais gestes du voyageur.",
+ "ensemble": [
+  "Un vrai trajet, le plan à la main"
+ ],
+ "defauts": [
+  {
+   "ou": "Ticket et bons gestes",
+   "quoi": "« On composte son ticket » : dans beaucoup de villes, on passe une carte",
+   "fait": "rien changé, encore vrai dans bien des bus et des gares"
+  }
+ ]
+}

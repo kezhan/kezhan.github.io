@@ -3,7 +3,7 @@
 <!-- outils/voir.html?m=vivants&n=tireur,pharaon&az=.5&el=.2 : les objets d'un fichier de modèles, chacun dans sa case. À servir depuis la racine du site. -->
 <style>html,body{margin:0;height:100%;overflow:hidden}canvas{display:block}</style><canvas id="c"></canvas>
 <script type="module">
-import * as THREE from '../lib/three-gltf.min.js';
+import * as THREE from '../../jeu-3d-chateau/lib/three-gltf.min.js';
 const { matiere, prepare, faitTextures } = await import('../matieres.js');
 const q = new URLSearchParams(location.search), n = (k, d) => q.has(k) ? +q.get(k) : d;
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, preserveDrawingBuffer: true });

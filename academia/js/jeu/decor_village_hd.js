@@ -13,7 +13,7 @@
    palmiers et rochers), le reste (arbres, fleurs, détails du pré, hautes herbes, vent) est celui du village.
    Contrat : IMAGES_VILLAGE, chargerVillageHD(load, version), dessinerVillageHD(scene, carte) qui rend
    {etiquettes, maisons, ecrans, touffes, eau, enseignes, barque}. */
-const IMAGES_VILLAGE = Object.keys(PLANCHES_VILLAGE).map(n => ({cle: "vh_" + n, fichier: n + ".png"}));
+const IMAGES_VILLAGE = Object.keys(PLANCHES_VILLAGE).map(n => ({cle: "vh_" + n, fichier: n + ".webp"}));
 
 // version 'hd' or 'leger': same drawing, same code (already loaded images are skipped)
 function chargerVillageHD(load, version){

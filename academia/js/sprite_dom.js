@@ -7,7 +7,7 @@
 function imageHD(cle, pose, hauteur){
   const d = el("div", "sprite sprite-hd vivant dessin-attente");
   d.style.setProperty("--h", Math.round(hauteur) + "px");
-  const type = typeAtlas(cle), src = `${DOSSIER_HD}/${type}/${cle}.png`;
+  const type = typeAtlas(cle), src = `${DOSSIER_HD}/${type}/${cle}.webp`;
   atlasJSON(cle, type).then(a => {
     const f = a && (a.frames[pose] || a.frames.face);
     if (!f) return d.classList.remove("dessin-attente");
@@ -44,7 +44,7 @@ function pieceVillage(nom, hauteur){
   if (!p) return d;
   const [planche, x, y, w, h] = p, k = hauteur / h;
   Object.assign(d.style, {width: `${w * k}px`, height: `${hauteur}px`, aspectRatio: "auto",
-    backgroundImage: `url(assets/${QUALITE}/village/${planche}.png)`, backgroundSize: `${PLANCHES_VILLAGE[planche] * k}px auto`,
+    backgroundImage: `url(assets/${QUALITE}/village/${planche}.webp)`, backgroundSize: `${PLANCHES_VILLAGE[planche] * k}px auto`,
     backgroundPosition: `${-x * k}px ${-y * k}px`});
   return d;
 }

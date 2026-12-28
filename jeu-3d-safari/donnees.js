@@ -218,7 +218,7 @@ export const MISSIONS = {
       photo(id => A[id].milieu === 0, null, 'Photographie un animal qui vit dans la savane.', 'La savane, c’est la grande plaine d’herbes jaunes, avec les acacias.', 'Bien vu ! La savane est une grande plaine d’herbes, en Afrique.', { non: id => `${Maj(A[id].le)} vit ${MILIEUX[A[id].milieu].dans}, pas dans la savane.` })
     ] },
     { titre: 'Bien équipés pour vivre là', etapes: [
-      photo('dromadaire', null, 'Je peux rester plusieurs jours sans boire, et je porte une bosse. Trouve-moi et photographie-moi.', 'Cherche dans le milieu le plus sec.', 'C’est le dromadaire ! Il n’a qu’une bosse ; le chameau en a deux.'),
+      photo('dromadaire', null, 'Je peux rester plusieurs jours sans boire, et je porte une bosse. Trouve-moi et photographie-moi.', 'Cherche dans le milieu le plus sec.', 'C’est le dromadaire ! Il n’a qu’une bosse ; le chameau en a deux.', { sansImage: true }),
       choix(3, 'Que contient la bosse du dromadaire ?', [
         O('De l’eau', 0, 'Beaucoup de gens le croient, mais non : il n’y a pas de poche d’eau dans la bosse.'),
         O('De la graisse', 1),
@@ -234,7 +234,7 @@ export const MISSIONS = {
         O('À boire sans se baisser', 0, 'Au contraire ! Pour boire, la girafe doit écarter les pattes avant et se pencher très bas.'),
         O('À nager la tête hors de l’eau', 0, 'La girafe ne va presque jamais dans l’eau.')
       ], 'Oui ! Elle mange là où les autres herbivores n’arrivent pas. Et pourtant, son cou n’a que 7 os, comme le tien.', { vedette: 'girafe' }),
-      photo('fennec', null, 'Mes immenses oreilles laissent partir la chaleur de mon corps. Photographie-moi.', 'Cherche un petit renard couleur de sable, dans le désert.', 'C’est le fennec ! Ses oreilles lui servent aussi à entendre les insectes sous le sable.')
+      photo('fennec', null, 'Mes immenses oreilles laissent partir la chaleur de mon corps. Photographie-moi.', 'Cherche un petit renard couleur de sable, dans le désert.', 'C’est le fennec ! Ses oreilles lui servent aussi à entendre les insectes sous le sable.', { sansImage: true })
     ] },
     { titre: 'Qui mange quoi ?', etapes: [
       choix(0, 'Le zèbre broute de l’herbe toute la journée. Il est…', [

@@ -1,0 +1,34 @@
+{
+ "jeu": "jeu-grandes-musiques",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "On entre dans une musique : l’écouter, la dessiner, la diriger. Ce que l’on ressent n’a pas de mauvaise réponse.",
+ "ensemble": [
+  "À toi, chef !"
+ ],
+ "defauts": [
+  {
+   "ou": "L’entrée",
+   "quoi": "quatre ronds reliés à un rond « 13 musiques » : le trait ne veut rien dire pour un enfant, même si les quatre images se touchent sans erreur",
+   "fait": "pas changé, on choisit bien ; le bouton « Toutes les musiques » suffit. À revoir avec un vrai enfant"
+  },
+  {
+   "ou": "En bas de chaque musique",
+   "quoi": "sept petits dessins sans un mot (casque, courbe, baguette…)",
+   "fait": "rien changé, le bouton doré mène au suivant"
+  },
+  {
+   "ou": "La changer",
+   "quoi": "« Assombrir » pour passer en mineur : on l’entend mieux qu’on ne le comprend",
+   "fait": "rien changé"
+  }
+ ]
+}

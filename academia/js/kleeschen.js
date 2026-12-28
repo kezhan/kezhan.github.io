@@ -16,7 +16,7 @@ function annoncerKleeschen(texte){
 function ouvrirKleeschen(){
   const p = P(); if (!p || !momentKleeschen(p)) return;
   montrer("kleeschen");
-  imageReessayee($("kleeschenPortrait"), `${DOSSIER_HD}/portraits/kleeschen.png`);
+  imageReessayee($("kleeschenPortrait"), `${DOSSIER_HD}/portraits/kleeschen.webp`);
   $("panneauKleeschen").classList.add("cache");
   $("kleeschenCadeau").hidden = true; ECRAN_KLEESCHEN.ouvert = false;
   dessinerKleeschen();

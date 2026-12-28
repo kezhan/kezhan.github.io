@@ -1,0 +1,27 @@
+{
+ "jeu": "jeu-3d-dinos",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Dégager le crâne au pinceau, remonter les os, réveiller l’animal : le métier entier, avec des tailles et des dates justes.",
+ "ensemble": [],
+ "defauts": [
+  {
+   "ou": "Quand vivait le ptéranodon ? (7 ans)",
+   "quoi": "rien dans l’image ne dit l’époque : on essaie les trois cases",
+   "fait": "rien changé, l’aide dit « plus tôt » ou « plus tard »"
+  },
+  {
+   "ou": "Remonter le ptéranodon (7 ans)",
+   "quoi": "des os très fins, posés dans l’ombre : on les distingue mal",
+   "fait": "rien changé, la forme qui brille montre la place"
+  }
+ ]
+}

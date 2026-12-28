@@ -69,7 +69,7 @@ const C3 = {
     for (let k = 0; k < 700; k++) { const v = new THREE.Vector3().setFromSphericalCoords(600, Math.acos(2 * hasard(k + 1) - 1), 2 * Math.PI * hasard(k + 1000.5)); pts.push(v.x, v.y, v.z); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
     this.scene.add(new THREE.Points(g, new THREE.PointsMaterial({color: 0xFFFFFF, size: 2.2, sizeAttenuation: false})));
-    const carte = new THREE.TextureLoader().load(`${DOSSIER_HD}/coupole/terre.png`); carte.colorSpace = THREE.SRGBColorSpace;
+    const carte = new THREE.TextureLoader().load(`${DOSSIER_HD}/coupole/terre.webp`); carte.colorSpace = THREE.SRGBColorSpace;
     this.systeme = this.faireSysteme(carte); this.globe = this.faireGlobe(carte);
     this.scene.add(this.systeme.groupe, this.globe.groupe);
     this.azimut = .5; this.hauteur = .8; this.tour = -1.15;   // Luxembourg faces the child, in the day

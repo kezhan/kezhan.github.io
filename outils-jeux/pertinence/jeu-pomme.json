@@ -1,0 +1,27 @@
+{
+ "jeu": "jeu-pomme",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "cote"
+ },
+ "pourquoi": "On parie, on lâche la pomme, on regarde : la bonne façon d’apprendre. Dès la Lune et les atomes, c’est du collège.",
+ "ensemble": [],
+ "defauts": [
+  {
+   "ou": "Un grain à la fois, L’heure de là-haut, La cabine fermée",
+   "quoi": "les électrons, le GPS et Einstein : un petit peut réussir en touchant tout, sans comprendre",
+   "fait": "rien changé, rien n’est fermé et ils viennent à la fin ; à voir avec quelqu’un"
+  },
+  {
+   "ou": "La pomme et la feuille",
+   "quoi": "« 0,64 s » s’affiche dès la première expérience",
+   "fait": "rien changé, on voit très bien qui arrive en premier sans lire le nombre"
+  }
+ ]
+}

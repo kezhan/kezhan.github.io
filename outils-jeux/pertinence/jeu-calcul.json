@@ -1,0 +1,24 @@
+{
+ "jeu": "jeu-calcul",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul",
+  "9": "seul"
+ },
+ "pourquoi": "On remplit la boîte de dix, on compare deux ailes : le calcul se voit avant de s’écrire, et le dragon grandit.",
+ "ensemble": [],
+ "defauts": [
+  {
+   "ou": "Passer par 10, « 6 = 1 + ? »",
+   "quoi": "le calcul en haut change en route (9 + 5, puis 6 = 1 + 5) : un enfant peut perdre le fil",
+   "fait": "rien changé, la boîte dessinée garde le sens"
+  }
+ ]
+}

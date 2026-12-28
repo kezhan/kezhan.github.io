@@ -4,7 +4,7 @@
 <script type="module">
 // outils/voir.html?m=ile&az=30&el=25&d=30&coupe=1 : regarder un modèle seul (az, el en degrés ; d = distance).
 // &o=tortue : ne montrer que cet objet du fichier ; &dossier=… : chercher le fichier ailleurs que dans ../modeles/ ; &fond=223344.
-import * as THREE from '../lib/three-gltf.min.js';
+import * as THREE from '../../jeu-3d-chateau/lib/three-gltf.min.js';
 const Q = new URLSearchParams(location.search), n = k => parseFloat(Q.get(k));
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true, alpha: true });
 r.localClippingEnabled = true;

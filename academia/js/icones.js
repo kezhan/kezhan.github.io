@@ -40,7 +40,7 @@ const MOTIF_ICONES = "(" + Object.keys(EMOJI_ICONES).sort((a, b) => b.length - a
   .map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\uFE0F?";
 const A_ICONE = new RegExp(MOTIF_ICONES, "u");   // a test only: no position kept from one text to the next
 // the picture's address at the game's quality; a region's symbol is maison_<id>, its medal medaille_<id>
-const iconeSrc = nom => `${DOSSIER_HD}/icones/${nom}.png`;
+const iconeSrc = nom => `${DOSSIER_HD}/icones/${nom}.webp`;
 
 // the picture of an icon; asked again once under a new address when the network drops it
 function iconeDom(nom, cls){

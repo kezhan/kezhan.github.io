@@ -12,7 +12,7 @@
    « Guten Appetit! » avant qu'il mange, « Danke! » après (js/mots_du_jeu.js).
    Les règles sont dans js/jardin.js, les dessins dans assets/<qualité>/jardin (outils/village/scripts/jardin.py). */
 if (!ECRANS.includes("jardin")) ECRANS.push("jardin");   // one more screen for montrer() (js/outils.js)
-const srcJardin = nom => `${DOSSIER_HD}/jardin/${nom}.png`;
+const srcJardin = nom => `${DOSSIER_HD}/jardin/${nom}.webp`;
 const JARDIN = {occupe: false, bulle: 0};
 
 function imgJardin(nom, cls){

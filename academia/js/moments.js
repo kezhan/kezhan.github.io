@@ -67,6 +67,6 @@ function ouvrirMoment(theme){
 const fondMoment = () => `<div class="rayons-moment"></div><div class="halo-moment"></div>`;
 // the drawings of the coming moments are asked for at once: on a slow network they are there when their scene comes
 function prechargerMoments(cles, pieces = []){
-  cles.forEach(k => { const t = typeAtlas(k); atlasJSON(k, t); const i = new Image(); i.src = `${DOSSIER_HD}/${t}/${k}.png`; });
+  cles.forEach(k => { const t = typeAtlas(k); atlasJSON(k, t); const i = new Image(); i.src = `${DOSSIER_HD}/${t}/${k}.webp`; });
   pieces.forEach(n => { const i = new Image(); i.src = pieceDom(n); });
 }

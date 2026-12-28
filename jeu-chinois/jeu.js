@@ -279,7 +279,7 @@
     $('retour').hidden = nom !== 'accueil';
     if (nom !== 'jeu') { annule(); T.quitte(); tais(); }
     if (nom === 'accueil') { $('titre').textContent = ''; annonce(); }
-    if (nom === 'carte') $('titre').textContent = joueur() ? { '3': 'Le tout petit chemin', '4': 'Le chemin du panda', '7': 'Le chemin du panda', '9': 'Les grandes missions' }[etat.age] : 'Le chemin des ' + etat.age + ' ans';
+    if (nom === 'carte') $('titre').textContent = { '3': 'Le tout petit chemin', '4': 'Le chemin du panda', '7': 'Le chemin du panda', '9': 'Les grandes missions' }[etat.age];
     if (nom === 'carnet') $('titre').textContent = 'Mon carnet de calligraphie';
     window.scrollTo(0, 0);
   }

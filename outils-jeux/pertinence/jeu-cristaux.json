@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-cristaux",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "cote"
+ },
+ "pourquoi": "Dissoudre le sel, attendre, voir pousser un gros cristal : l’idée est claire. Les mots sont longs, et la vraie expérience se fait à deux.",
+ "ensemble": [
+  "En vrai (le sel, le sucre)"
+ ],
+ "defauts": [
+  {
+   "ou": "Range les particules",
+   "quoi": "le mot « particule » est difficile ; à 5 ans on alterne vert et violet sans savoir ce que c’est",
+   "fait": "rien changé, le geste reste juste ; un adulte dit « de tout petits grains »"
+  },
+  {
+   "ou": "Combien de cristaux ?, L’écran à cristaux liquides",
+   "quoi": "« 36 grammes dans 100 grammes d’eau » et les cristaux liquides sont pour 10 ans et plus",
+   "fait": "rien changé, ces missions viennent après"
+  }
+ ]
+}

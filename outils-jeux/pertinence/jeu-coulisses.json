@@ -1,0 +1,34 @@
+{
+ "jeu": "jeu-coulisses",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "cote"
+ },
+ "pourquoi": "Derrière un jeu qu’il aime, un garçon, des insectes, un journal fait à la main. Beaucoup de lecture, et de quoi parler ensemble.",
+ "ensemble": [
+  "Mes livres"
+ ],
+ "defauts": [
+  {
+   "ou": "De vrais pays cachés, Combien ?",
+   "quoi": "« Kanto, Kalos, Galar » : il faut connaître les jeux et la carte du monde ; les milliards sont pour 9 ans et plus",
+   "fait": "rien changé, l’aide dit « Dis le mot à voix haute »"
+  },
+  {
+   "ou": "À 5 ans",
+   "quoi": "seuls Le garçon aux insectes, Dessine avec peu et Le câble se jouent sans lire",
+   "fait": "rien changé, la première porte est la bonne pour un petit"
+  },
+  {
+   "ou": "Mon enquête sur un livre",
+   "quoi": "écrire plusieurs réponses au clavier",
+   "fait": "rien changé, l’écran propose de dicter à un grand"
+  }
+ ]
+}

@@ -344,7 +344,7 @@ async function messageCombat(texte, min = 1500, max = 5000, qui = null){
 // little one sees whom to choose)
 async function soufflerAstuce({texte, compagnon}){
   const b = $("bulleCombat");
-  const sage = el("img", "portrait-sage"); sage.alt = ""; sage.src = `${DOSSIER_HD}/portraits/sage.png`;
+  const sage = el("img", "portrait-sage"); sage.alt = ""; sage.src = `${DOSSIER_HD}/portraits/sage.webp`;
   await Promise.race([sage.decode().catch(() => {}), wait(800)]);
   $("panneau").classList.add("cache");
   b.textContent = ""; b.classList.add("sage");

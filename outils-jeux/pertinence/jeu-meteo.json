@@ -1,0 +1,31 @@
+{
+ "jeu": "jeu-meteo",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul",
+  "9": "seul"
+ },
+ "pourquoi": "Faire tomber la pluie, habiller Lou, lire un thermomètre : on agit et le ciel répond. Juste, et utile dès le lendemain matin.",
+ "ensemble": [
+  "Regarder le ciel et le thermomètre avant de s’habiller"
+ ],
+ "defauts": [
+  {
+   "ou": "Le thermomètre, températures sous zéro (7 ans)",
+   "quoi": "« Il fait 2 °C, la température baisse de 5 » : les nombres sous zéro ne sont pas encore vus",
+   "fait": "rien changé, l’aide fait descendre degré par degré"
+  },
+  {
+   "ou": "Les nuages",
+   "quoi": "cumulonimbus et cirrus : des mots savants à retenir d’un coup",
+   "fait": "rien changé, chaque dessin est montré avant la question"
+  }
+ ]
+}

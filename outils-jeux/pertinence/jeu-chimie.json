@@ -1,0 +1,23 @@
+{
+ "jeu": "jeu-chimie",
+ "vu": "2026-12-28",
+ "ages": [
+  7,
+  9,
+  12
+ ],
+ "verdict": "bien",
+ "avec": {
+  "7": "cote",
+  "9": "seul"
+ },
+ "pourquoi": "Le zoom, les cuillères et les billes parlent à 7 ans. Dès les atomes, c’est du collège : mieux avec quelqu’un à qui demander.",
+ "ensemble": [],
+ "defauts": [
+  {
+   "ou": "Molécule, atome et noyau (Juste ce qu’il faut, L’horloge des noyaux)",
+   "quoi": "les activités de collège sont offertes comme les autres : un enfant de 7 ans y arrive en deux glissements et lit « C3H8 + O2 »",
+   "fait": "rien changé, c’est la règle « rien n’est fermé » ; la première carte qui brille est la plus simple"
+  }
+ ]
+}

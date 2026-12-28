@@ -19,7 +19,7 @@
    sans leur jour (js/fetes.js) : les autres recettes gardent le village qu'elles connaissent. */
 const LIEUX_SURPRISES = ["village", "ferme", "marche", "ecole", "foret", "plage"];
 const HEURE_DU_SOIR = 17;   // the owl comes from then on
-const srcSurprise = (sorte, id) => `${DOSSIER_HD}/surprises/${sorte}_${id}.png`;
+const srcSurprise = (sorte, id) => `${DOSSIER_HD}/surprises/${sorte}_${id}.webp`;
 const cleTrouvaille = (lieu, id) => `${lieu}:${id}`;
 const numeroJourSurprise = () => { const [a, m, d] = jourMaison().split("-").map(Number); return Math.floor(Date.UTC(a, m - 1, d) / 864e5); };
 function surprisesActives(){

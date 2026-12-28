@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-codes",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Le meilleur du genre : suites, intrus et coffres pour les petits ; miroir, roue, morse, puis son propre message secret.",
+ "ensemble": [
+  "À toi d’écrire ! (un message codé à faire deviner)"
+ ],
+ "defauts": [
+  {
+   "ou": "Enquête 5, Le poisson pressé",
+   "quoi": "le second intrus est seulement tourné de l’autre côté : à 4 ans on le voit mal, on tâtonne",
+   "fait": "rien changé, les cartes fausses s’effacent"
+  },
+  {
+   "ou": "Enquête 7, la roue de trois crans",
+   "quoi": "tourner la roue, lire puis écrire onze lettres : long pour qui lit à peine",
+   "fait": "rien changé, un indice aide lettre par lettre"
+  }
+ ]
+}

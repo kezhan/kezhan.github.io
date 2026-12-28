@@ -1,0 +1,44 @@
+{
+ "jeu": "jeu-ludotheque",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "ensemble",
+  "7": "ensemble"
+ },
+ "pourquoi": "Les vrais jeux de l’étagère, à deux sur le même écran, avec un coup de pouce pour le plus petit. Attendre son tour, savoir perdre.",
+ "ensemble": [
+  "Les paires",
+  "Le morpion",
+  "Les dominos",
+  "Les petits chevaux",
+  "Quatre en ligne",
+  "Les dames"
+ ],
+ "defauts": [
+  {
+   "ou": "Le jeu de Nim",
+   "quoi": "le secret était donné sur la fiche du jeu, avant de chercher : « ici, les multiples de 4 »",
+   "fait": "corrigé : « Combien de cailloux faut-il laisser à l’autre ? »"
+  },
+  {
+   "ou": "Les dominos, téléphone debout",
+   "quoi": "la chaîne est coupée en rangées de deux : on ne voit plus les deux bouts où poser",
+   "fait": "rien changé, la bulle dit quels nombres on peut poser"
+  },
+  {
+   "ou": "Fin de partie",
+   "quoi": "trois textes et trois boutons, à lire par l’adulte",
+   "fait": "rien changé, la phrase importante est en gros"
+  },
+  {
+   "ou": "Seul contre Doudou",
+   "quoi": "un petit gagne souvent contre l’ordinateur, et prend moins l’habitude de perdre que contre quelqu’un",
+   "fait": "rien changé, « À deux » est proposé en premier"
+  }
+ ]
+}

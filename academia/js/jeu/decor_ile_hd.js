@@ -16,11 +16,11 @@ const dossierIle = version => `assets/${version === "leger" ? "leger" : "hd"}/il
 
 // what the island shows (its ground, its sheet of pieces); already loaded images are skipped
 function chargerIleHD(load, version){
-  [...IMAGES_ILE_SOL, "ile"].forEach(n => { if (!load.textureManager.exists("vh_" + n)) load.image("vh_" + n, dossierIle(version) + n + ".png"); });
+  [...IMAGES_ILE_SOL, "ile"].forEach(n => { if (!load.textureManager.exists("vh_" + n)) load.image("vh_" + n, dossierIle(version) + n + ".webp"); });
 }
 // what the crossing shows (js/jeu/traversee.js): its backdrop, the boat seen from the side, the gulls and waves
 function chargerTraverseeHD(load, version){
-  ["traversee_fond", "ile_barque", "ile"].forEach(n => { if (!load.textureManager.exists("vh_" + n)) load.image("vh_" + n, dossierIle(version) + n + ".png"); });
+  ["traversee_fond", "ile_barque", "ile"].forEach(n => { if (!load.textureManager.exists("vh_" + n)) load.image("vh_" + n, dossierIle(version) + n + ".webp"); });
 }
 
 const ILE_HD = (() => {

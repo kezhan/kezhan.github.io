@@ -1,6 +1,6 @@
 // Les secrets de la pyramide — les matières : des textures dessinées ici au chargement (aucune image à télécharger),
 // et la remise en mètres des modèles GLB (écrits serrés par outils/atelier.py).
-import * as THREE from './lib/three-gltf.min.js';
+import * as THREE from '../jeu-3d-chateau/lib/three-gltf.min.js';
 
 export function alea(g) { let s = g >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 export function toile(l, h, f) { const c = document.createElement('canvas'); c.width = l; c.height = h; f(c.getContext('2d'), l, h); return c; }

@@ -22,8 +22,8 @@ for f in sorted(glob.glob(sys.argv[1] + "/*.json")):
             for (n, g, b, s), (x, y) in zip(l, places):
                 a.paste(g, (x, y)); cadres[n] = {"frame": {"x": x, "y": y, "w": g.width, "h": g.height}, "rotated": False, "trimmed": True, "spriteSourceSize": {"x": b[0], "y": b[1], "w": g.width, "h": g.height}, "sourceSize": {"w": s[0], "h": s[1]}}
             os.makedirs(f"{ici}/{q}/accessoires/portes", exist_ok=True); s = f"{ici}/{q}/accessoires/portes/{cle}"
-            imagequant.quantize_pil_image(a, dithering_level=.6, max_colors=256, max_quality=95).save(s + ".png", optimize=True)
-            json.dump({"frames": cadres, "meta": {"image": cle + ".png", "size": {"w": W, "h": H}, "scale": "1", "marge": m / d["h"], "large": d["w"] / d["h"]}}, open(s + ".json", "w"), separators=(",", ":"))
+            imagequant.quantize_pil_image(a, dithering_level=.6, max_colors=256, max_quality=95).convert("RGBA").save(s + ".webp", lossless=True, quality=80, method=5)
+            json.dump({"frames": cadres, "meta": {"image": cle + ".webp", "size": {"w": W, "h": H}, "scale": "1", "marge": m / d["h"], "large": d["w"] / d["h"]}}, open(s + ".json", "w"), separators=(",", ":"))
         continue
     if "marche" in d:      # la marche : petite taille, chaque image rognée, rangées en rayons
         im = {n: Image.open(io.BytesIO(base64.b64decode(p))).convert("RGBa") for n, p in d["marche"].items()}; acc = d["marge"] > 0
@@ -47,8 +47,8 @@ for f in sorted(glob.glob(sys.argv[1] + "/*.json")):
             for (n, g, b, s), (x, y) in zip(l, places):
                 a.paste(g, (x, y)); cadres[n] = {"frame": {"x": x, "y": y, "w": g.width, "h": g.height}, "rotated": False, "trimmed": True, "spriteSourceSize": {"x": b[0], "y": b[1], "w": g.width, "h": g.height}, "sourceSize": {"w": s[0], "h": s[1]}}
             o = f"{ici}/{q}/" + ("accessoires/marches" if acc else "marches"); os.makedirs(o, exist_ok=True); s = f"{o}/{cle}"
-            imagequant.quantize_pil_image(a, dithering_level=.8, max_colors=256, max_quality=95).save(s + ".png", optimize=True)
-            json.dump({"frames": cadres, "meta": {"image": cle + ".png", "size": {"w": W, "h": H}, "scale": "1", "marge": d["marge"] / d["h"], "h": int(PETIT[d["h"]] * k), "foulee": round(d["foulee"], 3), "duree": d["duree"], "pose": {v: round(z, 4) for v, z in pose.items()}}}, open(s + ".json", "w"), separators=(",", ":"))
+            imagequant.quantize_pil_image(a, dithering_level=.8, max_colors=256, max_quality=95).convert("RGBA").save(s + ".webp", lossless=True, quality=80, method=5)
+            json.dump({"frames": cadres, "meta": {"image": cle + ".webp", "size": {"w": W, "h": H}, "scale": "1", "marge": d["marge"] / d["h"], "h": int(PETIT[d["h"]] * k), "foulee": round(d["foulee"], 3), "duree": d["duree"], "pose": {v: round(z, 4) for v, z in pose.items()}}}, open(s + ".json", "w"), separators=(",", ":"))
         continue
     poses = {n: Image.open(io.BytesIO(base64.b64decode(p))).convert("RGBa") for n, p in d["poses"].items()}
     for q, k in (("hd", 1), ("leger", .5)):
@@ -64,5 +64,5 @@ for f in sorted(glob.glob(sys.argv[1] + "/*.json")):
                 cadres[n] = {"frame": {"x": x, "y": y, **t}, "rotated": False, "trimmed": False, "spriteSourceSize": {"x": 0, "y": 0, **t}, "sourceSize": t, "pivot": {"x": .5, "y": 1}}; x += i.width + 2
             y += l[0][1].height + 2
         os.makedirs(f"{ici}/{q}/creatures", exist_ok=True); s = f"{ici}/{q}/creatures/{cle}"
-        imagequant.quantize_pil_image(a, dithering_level=.9, max_colors=256, max_quality=95).save(s + ".png", optimize=True)
-        json.dump({"frames": cadres, "meta": {"image": cle + ".png", "size": {"w": W, "h": H}, "scale": "1", "app": "academia, d'après les modèles 3D (outils3d/dessins.py)"}}, open(s + ".json", "w"), separators=(",", ":"))
+        imagequant.quantize_pil_image(a, dithering_level=.9, max_colors=256, max_quality=95).convert("RGBA").save(s + ".webp", lossless=True, quality=80, method=5)
+        json.dump({"frames": cadres, "meta": {"image": cle + ".webp", "size": {"w": W, "h": H}, "scale": "1", "app": "academia, d'après les modèles 3D (outils3d/dessins.py)"}}, open(s + ".json", "w"), separators=(",", ":"))

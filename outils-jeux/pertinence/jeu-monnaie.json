@@ -1,0 +1,35 @@
+{
+ "jeu": "jeu-monnaie",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Compter, payer, rendre la monnaie avec Marcel : des gestes de tous les jours, et une aide qui montre le calcul à chaque erreur.",
+ "ensemble": [
+  "À toi de vendre ! La petite boutique",
+  "Payer le pain avec de vraies pièces"
+ ],
+ "defauts": [
+  {
+   "ou": "Les étapes des plus grands",
+   "quoi": "« Tu as 55 €… », clavier et calcul posé : on quitte l’épicerie pour un exercice de maths",
+   "fait": "rien changé, le calcul est écrit (« 55 − 31 ») et l’aide le découpe"
+  },
+  {
+   "ou": "Le gros gâteau",
+   "quoi": "6 € dans une étape, 32 € dans une autre : le prix d’une même chose change sans raison",
+   "fait": "rien changé, les prix sont tirés pour l’exercice"
+  },
+  {
+   "ou": "Trier par couleur, petites et grandes",
+   "quoi": "un petit trie des pièces qu’il ne voit presque plus : on paie souvent par carte",
+   "fait": "rien changé, à refaire avec un vrai porte-monnaie"
+  }
+ ]
+}

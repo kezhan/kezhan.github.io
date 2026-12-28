@@ -1,0 +1,35 @@
+{
+ "jeu": "jeu-3d-egypte",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "cote"
+ },
+ "pourquoi": "Se promener au bord du Nil et toucher ce qu’on nomme : clair et beau. Ensuite, de vraies questions (la crue, les blocs) à mener à deux.",
+ "ensemble": [
+  "Ton prénom en hiéroglyphes",
+  "Compter comme un Égyptien"
+ ],
+ "defauts": [
+  {
+   "ou": "Touche le crocodile !, téléphone debout",
+   "quoi": "le crocodile vert sombre se perd dans l’herbe verte, petit et au bord de l’image",
+   "fait": "rien changé, après une erreur un rond le montre ; bien plus facile sur une tablette"
+  },
+  {
+   "ou": "La crue du Nil",
+   "quoi": "« Akhet, Péret, Chémou » : trois noms égyptiens à ranger dès la première mission des lecteurs",
+   "fait": "rien changé, le dessin et la phrase à côté suffisent"
+  },
+  {
+   "ou": "Quel âge a la pyramide ?",
+   "quoi": "« Environ 4 600 ans » : trop grand pour un enfant qui compte jusqu’à 100",
+   "fait": "rien changé, les deux autres réponses sont très loin, et l’erreur explique"
+  }
+ ]
+}

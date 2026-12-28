@@ -18,7 +18,7 @@ const PAPILLONS_QUARTIER = [[4.5, 9.5], [10, 8.2]];   // tiles from the zone's c
 const dossierQuartiers = () => `${DOSSIER_HD}/quartiers/`;
 
 function chargerQuartierHD(load, id){
-  const charger = (cle, fichier) => { if (!load.textureManager.exists(cle)) load.image(cle, dossierQuartiers() + fichier + ".png"); };
+  const charger = (cle, fichier) => { if (!load.textureManager.exists(cle)) load.image(cle, dossierQuartiers() + fichier + ".webp"); };
   charger("qv_" + id, "quartier_" + id);
   QUARTIERS[id].choses.forEach(c => charger(`mi_chose_${id}_${c.id}`, `chose_${id}_${c.id}`));
   if (!load.textureManager.exists("ico_etincelle")) load.image("ico_etincelle", iconeSrc("etincelle"));

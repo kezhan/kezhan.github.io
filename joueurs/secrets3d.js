@@ -87,6 +87,7 @@ export function jouer(D) {
   const marquerSon = () => { $('son').setAttribute('aria-pressed', !muet); $('son').setAttribute('aria-label', muet ? 'Remettre le son' : 'Couper le son'); }; marquerSon(); $('son').onclick = () => { muet = !muet; garder(CLE + '-journal', Object.assign(lire(CLE + '-journal'), { muet: muet ? 1 : 0 })); marquerSon(); if (muet) taire(); else son.touche(); };
   addEventListener('resize', () => setTimeout(ajuster, 60)); if (trouves()) $('intro').textContent = insecable('Tu as déjà trouvé ' + trouves() + (trouves() > 1 ? ' secrets' : ' secret') + ' sur ' + TOUS + '. Chaque secret va aussi plus loin.');
   let joueur = null; try { joueur = J && J.possible ? J.actif() : null; } catch (e) { /* sans joueur */ }
+  dire($('intro').textContent);   // l'arrivée se dit aussi, pour qui ne lit pas encore
   D.ouvrir($('toile'), joueur || { perso: 'renard', couleur: '#e2543b', tenue: {} }, calme, { pres, touche: id => { if (!secret && $('feuille').hidden) ouvrirSecret(id); }, nom: D.nom, image }).then(m => {
     M = m; if (D.pret) D.pret(m); ajuster(); M.plan(D.vue); M.sec(); M.lancer(); const b = $('entrer'); b.disabled = false; b.textContent = 'Entrer'; b.onclick = () => { son.touche(); entrer(); }; if (/[?&]essai/.test(location.search)) window.__lieu = window.__tour = { M, ouvrirSecret, niveau, etat: () => ({ secret: secret && secret.id, niv, etape }) };
   }).catch(e => { console.error(e); $('intro').textContent = T.sans; $('entrer').hidden = true; });

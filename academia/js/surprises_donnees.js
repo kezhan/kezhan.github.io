@@ -1,6 +1,6 @@
 /* Académia : ce que l'enfant trouve au village et dans ses quartiers (ticket surprises, lot 1 ; règles : js/surprises.js).
    TROUVAILLES[lieu] : les trois trésors qui brillent dans l'herbe d'un lieu (le village et ses cinq quartiers,
-   js/quartiers.js), un par jour. Chacun : id (son dessin : assets/<qualité>/surprises/trouvaille_<id>.png), nom (« la
+   js/quartiers.js), un par jour. Chacun : id (son dessin : assets/<qualité>/surprises/trouvaille_<id>.webp), nom (« la
    plume »), mot (une clé de MOTS_DU_JEU, js/mots_du_jeu.js : le mot étranger dit par son enregistrement, dans la langue
    du jour quand elle l'a) et sens quand ce mot n'est pas le nom de la chose (l'épi de blé dit « le pain »), matiere et
    notions (l'exercice proposé, comme pour une chose d'une maison : js/maison_chose.js), dits et petit (des choses

@@ -3,7 +3,7 @@
 // ouverte, la table des roches, les deux plaques. three.js (lib/, copié du paquet npm) les dessine ; ce fichier
 // ajoute la lave animée, les particules (lave, fumée, cendres, vapeur), la caméra qu'on tourne du doigt et le
 // toucher (quel objet y a-t-il sous le doigt ?). Le jeu (jeu.js) pilote tout par l'objet M.
-import * as THREE from './lib/three-gltf.min.js';
+import * as THREE from '../jeu-3d-chateau/lib/three-gltf.min.js';
 import { cherche as telecharge, repos } from './chargeur.js';
 
 const V3 = THREE.Vector3, Coul = THREE.Color;

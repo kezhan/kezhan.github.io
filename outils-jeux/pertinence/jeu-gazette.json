@@ -1,0 +1,30 @@
+{
+ "jeu": "jeu-gazette",
+ "vu": "2026-12-28",
+ "ages": [
+  7,
+  9,
+  11
+ ],
+ "verdict": "bien",
+ "avec": {
+  "7": "cote",
+  "9": "seul"
+ },
+ "pourquoi": "L’enfant mesure lui-même, puis le journal explique. Trier et compter à 7 ans ; moyenne et médiane plutôt vers 10 ans.",
+ "ensemble": [
+  "Enquêter dans le village, puis poser sa question en famille"
+ ],
+ "defauts": [
+  {
+   "ou": "Cinq secondes dans la tête",
+   "quoi": "« Dépasse : 1,35. Manque : 1,35 » : des nombres à virgule que l’on ne lit pas encore à 7 ans",
+   "fait": "rien changé, le geste (niveler les barres) se comprend sans les nombres"
+  },
+  {
+   "ou": "Fin de chaque article",
+   "quoi": "la première question revient mot pour mot : un enfant peut croire à une panne",
+   "fait": "rien changé, c’est annoncé (« Reprenons une question »)"
+  }
+ ]
+}

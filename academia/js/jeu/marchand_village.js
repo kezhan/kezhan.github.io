@@ -3,7 +3,7 @@
    le marchand, et le devant (comptoir et marchandise), devant lui. Un toucher sur le marchand ou son étal : il salue,
    le héros va devant le comptoir, puis la boutique s'ouvre (js/marchand.js) ; le marchand parle avec les mains
    pendant que la voix l'accueille. */
-const srcEtal = nom => `${DOSSIER_HD}/marchand/${nom}.png`;
+const srcEtal = nom => `${DOSSIER_HD}/marchand/${nom}.webp`;
 const HAUT_AUVENT = 1.6;   // the awning rises 1.6 tiles above the stall's first row (outils/personnages/scripts/etal_marchand.py)
 // the merchant's sheet and his stall, loaded with the village (js/jeu/chargement.js); at once if already there
 function chargerMarchandHD(scene){

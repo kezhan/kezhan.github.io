@@ -9,6 +9,9 @@ dix niveaux gravés par LilyPond, les paroles en six langues, les notes pour le 
 
 `frere_jacques.py` est le modèle : paroles en six langues et un niveau 10 écrit à la main.
 
+Dans la page, les pages gravées sont rangées serrées (gzip, puis base64 : 113 Mo pour 64 chansons, 12 Mo ainsi). `gravures.js` les déplie
+au même endroit, au caractère près, avant `partitions.js`. Contrôle : `node partitions/outils/gravures.js`.
+
 ## Les dix niveaux
 
 | n° | nom | contenu |

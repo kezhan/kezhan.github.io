@@ -435,12 +435,12 @@
     if (T.ti >= F.traits.length) return ficheFinie();
     SON.trait(T.ti - 1); encre(); guides();
   }
-  function simplifie(pts, eps) {         // Douglas-Peucker, pour ranger peu de points dans le cahier
+  function simplifie(pts, eps) {         // Douglas-Peucker, pour ranger peu de points dans le cahier ; un rond finit où il commence : on mesure alors depuis ce point, sinon il n'en resterait qu'un point
     if (pts.length < 3) return pts;
     var garde = [], pile = [[0, pts.length - 1]], a, b, i, d, dm, im, s; garde[0] = garde[pts.length - 1] = true;
     while ((s = pile.pop())) {
       a = pts[s[0]]; b = pts[s[1]]; dm = 0; im = -1; var l = dist(a, b) || 1;
-      for (i = s[0] + 1; i < s[1]; i++) { d = Math.abs((b.x - a.x) * (a.y - pts[i].y) - (a.x - pts[i].x) * (b.y - a.y)) / l; if (d > dm) { dm = d; im = i; } }
+      for (i = s[0] + 1; i < s[1]; i++) { d = l < 6 ? dist(a, pts[i]) : Math.abs((b.x - a.x) * (a.y - pts[i].y) - (a.x - pts[i].x) * (b.y - a.y)) / l; if (d > dm) { dm = d; im = i; } }
       if (dm > eps) { garde[im] = true; pile.push([s[0], im], [im, s[1]]); }
     }
     return pts.filter(function (p, k) { return garde[k]; });
