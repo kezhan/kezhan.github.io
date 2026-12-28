@@ -9,6 +9,7 @@ Le site reste la source unique. L'application Android et Apple sera la même cho
 | Le monde | `academia/` | Le village où l'on se promène. Porte d'entrée à terme. |
 | La carte | `univers/carte.js` | La place de chaque jeu dans le monde, son guide et sa phrase d'entrée. |
 | Le réseau des savoirs | `univers/index.html`, `chemin.js` | On entre par une question, puis une étoile à la fois. `ciel.html` montre tout le ciel, `temps.html` le temps. Un seul réseau : `reseau.js`, nourri par `etoiles.js` (lit les jeux) `raisons.js` (la raison écrite de chaque fil que le réseau fabrique) et `fils.js` (les raisons, écrites à la main). `node univers/verifier-reseau.js`, `node univers/outils/chemin.js`. |
+| Les grandes cartes | `univers/grandes-cartes.html` | L'entrée simple : une carte par matière, puis les branches, puis « Et pourquoi ? ». Les textes : `grandes-cartes-liste.js` ; la pièce commune : `grande-carte.js`. `node univers/verifier-cartes.js`, `node univers/outils/cartes.js 390x844`. |
 | L'enfant | `joueurs/` | Personnage, points, niveau, sauvegarde. Un seul pour tous les jeux. |
 | La liste | `ile-des-jeux/jeux.js` | Titres, textes et images des jeux. |
 | Les jeux | `jeu-*/` et les autres | Chacun marche seul : on peut en changer un sans toucher aux autres. |

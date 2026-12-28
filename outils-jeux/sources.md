@@ -3002,3 +3002,22 @@ Lu en extraits de pages :
 Calculs : 330 ÷ 5,5 = 60 ; 8 849 ÷ 330 = 26,8 ; 6 000 ÷ 20 = 300 ; 150 ÷ 6 = 25 ; un million de secondes = 11,57 jours ; un milliard = 31,7 ans.
 
 Ordres de grandeur, sans source : un enfant de 1,10 m et de 20 kg, un chat de 4 kg, une tasse de 10 cm, une chanson de 3 minutes, un étage de 3 m et un peu plus, un pas d'environ un mètre pour un adulte (moins pour un enfant : l'exercice dit « à peu près »).
+
+## Les grandes cartes (univers/grandes-cartes.html, 28 décembre 2026)
+
+Les adresses sont dans `univers/grandes-cartes-liste.js`, à côté de chaque réponse, et l’enfant plus grand les ouvre par « La source ». `node univers/verifier-cartes.js --sans-source` donne la liste des réponses qui n’en ont pas.
+
+Comment c’est vérifié : par des recherches le 28 décembre 2026, en lisant des extraits, pas les pages entières. Sont ainsi confirmés : l’Amazonie qui fait une partie de sa pluie (NASA, JPL) ; les Alpes, l’Afrique contre l’Europe (Futura) ; les quatre plaques du Japon (Live Science) ; le sel de la mer (NOAA, USGS) ; Madagascar seule depuis environ 88 millions d’années, et les radeaux de plantes, une hypothèse (Berkeley, National Geographic) ; la vapeur, environ 1 600 fois plus de place que l’eau (Université de l’Illinois) ; le nid d’abeille (Hales, 1999) ; le chou rouge (ACS, Davidson) ; Ørsted 1820 et Faraday 1831 (APS) ; qui votait à Athènes, l’ostracisme, l’or du Mali contre le sel, l’échange avec l’Amérique, les échecs, la machine à vapeur (World History Encyclopedia) ; les murs du Machu Picchu, presque tous sans mortier (History) ; la mer à traverser pour l’Australie (Université nationale australienne) ; Saint-Domingue 1791, 1793, 1794 (Assemblée nationale) ; la Lune, six fois moins (ESA).
+
+À savoir :
+- « Cinq grandes terres habitées » est un choix, et la carte le dit : ailleurs on en compte six ou sept (https://en.wikipedia.org/wiki/Continent).
+- Les cinq époques sont un découpage d’Europe, et la carte le dit aussi (https://laviedesidees.fr/L-histoire-a-la-decoupe).
+- Machu Picchu, « maison du grand roi » : l’avis le plus courant, sans écrit de l’époque. D’où « sans doute » et « on cherche encore ».
+- L’arrivée en Australie se discute (50 000 à 65 000 ans) : aucune date n’est donnée.
+
+De mémoire, sans page lue pour cette carte :
+- les phrases qui ouvrent les idées et les branches (l’Asie, plus de la moitié des humains ; le Brésil, la plus grande part de l’Amazonie ; le Pacifique) ;
+- les vieilles montagnes usées, la fin des châteaux devant les canons, les traces des premiers feux, les réserves des premiers paysans, les pierres d’un arc ;
+- presque toute la physique, la chimie et les maths, du niveau de l’école et du collège : levier, chute, ombre, arc-en-ciel, son, courant, agitation des atomes, zéro absolu, ocre et fer, levure, H₂O₂, bulle de savon, probabilités. Beaucoup de ces idées ont déjà leur source plus haut, dans le jeu où mène « J’essaie ».
+
+Images : dessins faits ici, et celles d’autres jeux du site, avec leurs crédits (jeu-frise/images/CREDITS.md, cartes, univers/temps). Le contour des pays vient de jeu-tour-du-monde/monde.js.
