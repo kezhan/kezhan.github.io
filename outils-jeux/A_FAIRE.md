@@ -51,6 +51,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR23](tickets/GR23.md) Le safari de près : yeux des neuf autres animaux, renard polaire
 - [K39](tickets/K39.md) Voir l'ensemble, relier, creuser : jeu par jeu
 - [H21](tickets/H21.md) La malle : quatre photos, et les fils des nouveaux mots
 - [W2](tickets/W2.md) Le cahier de l’école : les lignes d’éducation civique, du CP au CM2
@@ -64,7 +65,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [K36](tickets/K36.md) Derrière les livres et les jeux qu'on aime
 - [M8](tickets/M8.md) Signalements déjà là dans six jeux
 - [GR21](tickets/GR21.md) Les grandes cartes : quelques images à faire nous-mêmes
-- [GR22](tickets/GR22.md) Le safari de près, les derniers détails
 - [GR20](tickets/GR20.md) Cahier sur tablette : les pages encore un peu vides
 - [H19](tickets/H19.md) Les grandes découvertes : de vrais portraits
 - [K32](tickets/K32.md) Calculer malin, la suite
