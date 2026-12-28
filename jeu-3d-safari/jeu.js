@@ -452,7 +452,9 @@ function histoire(a) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (bon) b.dataset.bon = 1;
     b.onclick = () => {
       Son.pret(); Son.toc(); for (const x of rang.children) { x.disabled = true; x.classList.toggle('bon', !!x.dataset.bon); }
-      const p = document.createElement('p'); p.className = 'puis'; p.setAttribute('role', 'status'); p.textContent = (bon ? 'Oui ! ' : 'Eh non : ' + h.r[0].charAt(0).toLowerCase() + h.r[0].slice(1) + '. ') + h.puis; z.append(p); p.scrollIntoView({ block: 'nearest', behavior: calme ? 'auto' : 'smooth' });
+      const p = document.createElement('p'); p.className = 'puis'; p.setAttribute('role', 'status'); p.textContent = (bon ? 'Oui ! ' : 'Eh non : ' + h.r[0].charAt(0).toLowerCase() + h.r[0].slice(1) + '. ') + h.puis; z.append(p);
+      if (h.lien) { const l = document.createElement('a'); l.className = 'suite'; l.href = h.lien[0]; l.textContent = h.lien[1]; z.append(l); }
+      p.scrollIntoView({ block: 'nearest', behavior: calme ? 'auto' : 'smooth' });
     };
     rang.append(b);
   }
