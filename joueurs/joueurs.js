@@ -775,7 +775,7 @@
       if (e && la === ou) return; ou = la;      // rien n'a bougé : on n'y touche pas, un doigt est peut-être dessus
       racine.hidden = true; if (!e || !document.body) return; if (!racine.parentNode) document.body.appendChild(racine); racine.hidden = false; if (ask) ask.hidden = fil.hidden = false; lan.style.display = 'inline-flex';
       var c = null, vus = null; [true, false].forEach(function (net) {      // d'abord sans rien couvrir du tout (genants), sinon comme on peut
-        if (!c && ask) ask.hidden = fil.hidden = false; if (!c) lan.style.display = 'inline-flex'; c = c || cherche(net); if (!c && ask) { ask.hidden = true; c = cherche(net); } if (!c && fil) { fil.hidden = true; c = cherche(net); } if (!c && moi) { lan.style.display = 'none'; c = cherche(net); }      // trop serré : le « ? », puis la grande question s'effacent, ils restent dans « Qui joue ? »
+        if (!c && ask) ask.hidden = fil.hidden = false; if (!c) lan.style.display = 'inline-flex'; c = c || cherche(net); if (!c && moi) { lan.style.display = 'none'; c = cherche(net); } if (!c && ask) { ask.hidden = true; c = cherche(net); } if (!c && fil) { fil.hidden = true; c = cherche(net); }      // trop serré : le drapeau, le « ? », puis la grande question s'effacent, ils restent dans « Qui joue ? »
       });
       function propre(q, l) { vus = vus || genants().filter(function (o) { return o[4] > 1; }); return !vus.some(function (o) { return q[0] < o[2] && q[0] + l > o[0] && q[1] < o[3] && q[1] + 44 > o[1]; }); }
       if (!c) { racine.hidden = true; ou = null; return; } racine.style.left = Math.round(c[0]) + 'px'; racine.style.top = Math.round(c[1]) + 'px'; racine.style.visibility = '';
