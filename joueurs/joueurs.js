@@ -706,7 +706,15 @@
     var jourCopie = new Date().toDateString(); if (tout().liste.length && S.getItem('joueurs-copie') !== jourCopie) { copierTout(); ecrire('joueurs-copie', jourCopie); if (window.indexedDB) window.addEventListener('load', function () { var s = document.createElement('script'); s.src = ICI + 'sauvegarde.js'; s.onload = function () { Sauvegarde.noter('jour').catch(function () { /* pas de base : le fichier des parents reste */ }); }; document.head.appendChild(s); }); }     // le cookie repart pour 400 jours
     window.addEventListener('storage', function (e) { if (e.key === CLE && JEU && tout().actif !== actifIci) location.reload(); });
   }
-  var MOI = { possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
+  // jouer sans réseau (jeux/hors-ligne.html) : le gardien du dossier ouvert ; tous les dossiers depuis le sommaire et la page de l'application. Jamais sur un serveur d'essai, sauf demande (« jeux-essai-gardien »)
+  var GARDES = ['jeu', 'joueurs/', 'cartes/', 'univers/', 'ile-des-jeux/', 'calendriers-avent/', 'videos/', 'partitions/'];
+  function horsLigne(tous) {
+    if (!('serviceWorker' in navigator) || location.protocol !== 'https:' && !(S && S.getItem('jeux-essai-gardien'))) return Promise.resolve(0);
+    var base = '/', ici = location.pathname, l = GARDES.filter(function (g) { return tous || ici.indexOf(base + g) === 0; });
+    return Promise.all(l.map(function (g) { return navigator.serviceWorker.register(base + 'jeux-sw.js', { scope: base + g }).then(function () { return 1; }, function () { return 0; }); })).then(function (r) { return r.reduce(function (a, b) { return a + b; }, 0); });
+  }
+  try { if (window.navigator && 'serviceWorker' in navigator && window.top === window) window.addEventListener('load', function () { setTimeout(function () { horsLigne(/^\/jeux\//.test(location.pathname)); }, 2500); }); } catch (e) { /* page encadrée ailleurs */ }
+  var MOI = { horsLigne: horsLigne, possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
     compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, signature: signature, pastille: pastille, quiJoue: quiJoue, mission: mission, annoncer: annoncer, palier: palier, SEUIL: SEUIL, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
     EFFORT: EFFORT, reprise: reprise, sonOuvert: sonOuvert, debuter: debuter, difficulte: difficulte, resultat: resultat, avance: avance, force: force, situer: situer, valeur: valeur, faute: faute, crans: function (id) { var j = un(id); return j ? crans(j) : null; },
     courant: courant, points: points, recompenser: recompenser, miChemin: miChemin, parJeu: parJeu, carteDe: carteDe, album: album, gardee: gardee, partieDe: partieDe, age: function (j) { return +j.age; }, tranche: palier, noterPaquets: function (a, n) { points(20 * n); } };

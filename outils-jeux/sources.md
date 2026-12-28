@@ -3027,3 +3027,8 @@ De mémoire, sans page lue pour cette carte :
 - presque toute la physique, la chimie et les maths, du niveau de l’école et du collège : levier, chute, ombre, arc-en-ciel, son, courant, agitation des atomes, zéro absolu, ocre et fer, levure, H₂O₂, bulle de savon, probabilités. Beaucoup de ces idées ont déjà leur source plus haut, dans le jeu où mène « J’essaie ».
 
 Images : dessins faits ici, et celles d’autres jeux du site, avec leurs crédits (jeu-frise/images/CREDITS.md, cartes, univers/temps). Le contour des pays vient de jeu-tour-du-monde/monde.js.
+
+## L'application (jeux/hors-ligne.html, 28 décembre 2026)
+
+- La mémoire d'un site sur l'écran d'accueil d'un iPad est à part de celle de Safari : lu dans les échanges de WebKit (https://bugs.webkit.org/show_bug.cgi?id=209501, https://bugs.webkit.org/show_bug.cgi?id=237350), non essayé sur un vrai iPad. D'où « peut avoir » et le conseil d'exporter avant.
+- Les règles et les prix des magasins : outils-jeux/tickets/MAGASINS.md, avec ce qui n'a pas pu être lu à la source.
