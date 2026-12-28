@@ -241,7 +241,7 @@
     if (s.paire) return med + '<p class="phrase paire"><span>' + h(s.paire[0]) + '</span><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12h38M30 3l11 9-11 9" fill="none"/></svg><span>' + h(s.paire[1]) + ' <span class="trou" id="trou"></span></span></p>';
     if (s.avant !== undefined) {
       var colle = /’$/.test(s.avant) || s.serre || !s.avant, ponct = !s.apres || /^[.,!?]/.test(s.apres);
-      return med + '<p class="phrase' + (s.serre ? ' serre' : '') + '">' + (s.note ? '<small>' + h(s.note) + '</small>' : '') + h(s.avant) + (colle ? '' : ' ') + '<span class="trou" id="trou"></span>' + (ponct ? '' : ' ') + h(s.apres) + '</p>';
+      return med + '<p class="phrase' + (s.serre ? ' serre' : '') + '">' + (s.note ? '<small>' + h(s.note) + '</small>' : '') + h(s.avant) + (colle ? '' : ' ') + (ponct ? '<span class="ensemble"><span class="trou" id="trou"></span>' + h(s.apres.charAt(0)) + '</span>' + h(s.apres.slice(1)) : '<span class="trou" id="trou"></span> ' + h(s.apres)) + '</p>';
     }
     return (s.img ? '<span class="image">' + G.img(s.img, s.n) + '</span>' : '') + (s.mot ? '<p class="mot' + (s.grand ? ' grand' : '') + '">' + h(s.mot) + '</p>' : '');
   }

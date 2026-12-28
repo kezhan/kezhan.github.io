@@ -318,3 +318,8 @@ body[data-serie="9"] .f-sac .piece .badge { width: max(38px, 48%); height: max(3
 
 /* « En vrai, avec moi » (vrai.html), et le défi coché qui part au carnet des missions */
 #versVrai { font-size: max(17px, calc(var(--u) * 2)); display: inline-flex; align-items: center; justify-content: center; min-height: 48px; text-decoration: none; } .defi .montre { display: block; font-style: normal; font-weight: 800; color: #2c7a43; }
+/* un grand téléphone tenu debout : ce qu'on lit et ce qu'on touche prennent la place */
+@media (orientation: portrait) and (max-width: 520px) and (min-height: 700px) {
+  #scene.t-choix .panneaux:has(> .ptable:only-child) { flex: 1 1 100%; } .panneaux > .ptable:only-child { width: 100%; } .panneaux > .ptable:only-child table { width: 100%; font-size: 21px; }
+  .panneaux > .ptable:only-child thead th { font-size: 18px; } .panneaux > .ptable:only-child :is(th, td) { padding-block: 9px; } .panneaux > .ptable:only-child .im:not(.grand) { width: 42px; height: 42px; }
+}

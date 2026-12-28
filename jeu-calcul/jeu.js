@@ -238,8 +238,13 @@
     vue.innerHTML = h;
     Object.keys(etat.z).forEach(remplir);
     if (source.etapes) { vue.className = 'marches'; vue.innerHTML = '<ol></ol>'; }      // les grandes îles : le calcul en petites étapes, écrites l'une après l'autre
-    else if (!h && etat.age === 7) { $('#plateau').classList.add('tete'); vue.innerHTML = '<button type="button" class="gros clair oeufsBtn" id="avecOeufs">Je veux ' + (q.secours.etapes ? 'les étapes' : q.secours.piste ? 'la droite des nombres' : q.perles ? 'les perles' : 'les œufs') + '</button>'; }
+    else if (!h && etat.age === 7) { $('#plateau').classList.add('tete'); vue.innerHTML = donnees(q) + '<button type="button" class="gros clair oeufsBtn" id="avecOeufs">Je veux ' + (q.secours.etapes ? 'les étapes' : q.secours.piste ? 'la droite des nombres' : q.perles ? 'les perles' : 'les œufs') + '</button>'; }
     ajuster();
+  }
+  // un petit problème : ce que l'histoire donne, et ce qu'on cherche, sans dire s'il faut ajouter ou enlever
+  function donnees(q) {
+    if (!q.vu) return ''; var km = q.histoire === 'vole';
+    return '<div id="donnees">' + [q.a, q.b, '?'].map(function (n, i) { return '<div class="donnee' + (i === 2 ? ' cherche' : '') + '">' + (km ? D.dragon('mousse', 1) : q.perles ? D.perle(i ? 'b' : 'a') : D.oeuf(i ? 'b' : 'a')) + '<b>' + n + (km ? '\u00a0km' : '') + '</b><span>' + q.vu[i] + '</span></div>'; }).join('') + '</div>';
   }
   function zoneHTML(z) {
     var c = colonnes(z), r = z.forme === 'boite10' || z.forme === 'aile' ? 2 : Math.ceil(z.cap / c), cd = z.capd ? Math.min(3, z.capd) : 0, h = '';
@@ -290,7 +295,7 @@
       if (actif) { z.tabIndex = 0; z.setAttribute('role', 'button'); z.setAttribute('aria-label', nommer(id)); } else { z.removeAttribute('tabindex'); z.removeAttribute('role'); z.removeAttribute('aria-label'); }
     });
     if (etat.source && etat.source.etapes) $('#zones ol').innerHTML = (i + 1 < etat.liste.length ? '<li class="but">' + typo(etat.q.calc) + '</li>' : '') + etat.liste.slice(0, i).map(function (x) { return '<li>' + typo(x.calc.replace('?', x.bon)) + '</li>'; }).join('');
-    calcul(); if ($('#avecOeufs')) $('#avecOeufs').hidden = p.t === 'choix';   // d'abord choisir le calcul, ensuite les œufs
+    calcul(); if ($('#avecOeufs')) $('#avecOeufs').hidden = p.t === 'choix'; if ($('#donnees')) $('#donnees').hidden = p.t !== 'choix';   // d'abord choisir le calcul, ensuite les œufs
     if (p.t === 'choix') r.innerHTML = p.o.map(function (v) { return '<button type="button" class="carte ' + (p.forme || 'nombre') + '" data-v="' + v + '" aria-label="' + (p.forme === 'de' ? 'dé ' : p.forme === 'mains' ? 'doigts : ' : '') + v + '">' + (p.forme === 'de' ? D.de(v) : p.forme === 'mains' ? D.mains(v) : p.forme === 'calcul' ? v.replace(/ /g, '\u00a0') : v + '<span class="points" aria-hidden="true">' + new Array(v + 1).join('<i></i>') + '</span>') + '</button>'; }).join('');
     else if (p.t === 'clavier') r.innerHTML = '<div id="clavier">' + (window.matchMedia('(orientation: landscape) and (max-height: 500px)').matches ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 'e', 0, 'ok'] : [1, 2, 3, 4, 5, 'e', 6, 7, 8, 9, 0, 'ok']).map(function (t) { return t === 'e' ? '<button type="button" class="eff" data-t="e" aria-label="Effacer"><svg viewBox="0 0 24 24"><path d="M9 5h12v14H9l-6-7zM12 9l6 6M18 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg></button>' : t === 'ok' ? '<button type="button" class="ok" data-t="ok">OK</button>' : '<button type="button" data-t="' + t + '">' + t + '</button>'; }).join('') + '</div>';
     else if (p.t === 'pierre') { r.innerHTML = ''; poserPierres(p); }

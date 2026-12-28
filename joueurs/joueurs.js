@@ -618,13 +618,14 @@
   /* ---------- l'âge : on entre dans son niveau sans le choisir ----------
    * Avec un joueur, le jeu ne montre que l'entrée qui convient à son âge, avec le mot « Jouer ». Sans joueur (mémoire refusée, lien direct),
    * les deux entrées restent et disent leur vraie étendue : « 3 à 5 ans » et « 6 ans et plus ». */
-  var ENTREES = ':is(.ages,.portes,.choix,#ages,#portes)>', GRAND = ':is([data-age="7"],#age7)', PETIT = ':is([data-age="4"],#age4)';
+  var ENTREES = ':is(.ages,.portes,.choix,#ages,#portes)>', GRAND = ':is([data-age="7"],#age7)', PETIT = ':is([data-age="4"],#age4)',
+    CENTRE = ':is(.ages,.portes,.choix,#ages,#portes):has(>:is([data-entree],[data-age="7"],#age7,[data-age="4"],#age4))>*{margin-inline:auto!important}';      // seulement les portes : beaucoup de jeux nomment aussi « choix » leurs listes de réponses
   // Sans joueur, on commence par lui : une seule porte, « Jouer », passe par « Qui joue ? » (personnage, âge, niveau de début), qui ramène au jeu. « Jouer sans joueur » garde les deux portes.
   // Les robots d'essai (navigator.webdriver) entrent par les deux portes, sauf avec ?accueil=1.
   function aInviter() { try { return !actif() && !sessionStorage.getItem('joueurs-sans') && (!navigator.webdriver || /[?&]accueil=1/.test(location.search)); } catch (e) { return false; } }
   function inviter() {
     var s = document.createElement('style'), vers = function (e) { var b = e.target.closest && e.target.closest(ENTREES + GRAND); if (!b) return; e.stopImmediatePropagation(); if (e.type === 'click') { e.preventDefault(); location.href = ICI + '?jeu=' + JEU; } };
-    s.textContent = ENTREES + PETIT + '{display:none!important}' + ENTREES + '*{margin-inline:auto!important}:is(.ages,.portes,.choix,#ages,#portes):has(>[data-entree]){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important}' + ENTREES + '[data-entree]{flex:0 1 420px!important}'; (document.head || document.documentElement).appendChild(s);
+    s.textContent = ENTREES + PETIT + '{display:none!important}' + CENTRE + ':is(.ages,.portes,.choix,#ages,#portes):has(>[data-entree]){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important}' + ENTREES + '[data-entree]{flex:0 1 420px!important}'; (document.head || document.documentElement).appendChild(s);
     ['click', 'pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach(function (n) { window.addEventListener(n, vers, true); });
   }
   function entrees() {
@@ -653,7 +654,7 @@
       var s = document.createElement('style'), change = document.createElement('button'); (document.head || document.documentElement).appendChild(s);
       montrerEntree = function () {
         p = serieJouee(j); document.documentElement.setAttribute('data-palier', p); change.textContent = p === '4' ? 'Plus difficile' : 'Plus facile';
-        s.textContent = ENTREES + (p === '4' ? GRAND : PETIT) + '{display:none!important}' + ENTREES + '*{margin-inline:auto!important}:is(.ages,.portes,.choix,#ages,#portes):has(>[data-entree]){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important}' + ENTREES + '[data-entree]{flex:0 1 420px!important}';
+        s.textContent = ENTREES + (p === '4' ? GRAND : PETIT) + '{display:none!important}' + CENTRE + ':is(.ages,.portes,.choix,#ages,#portes):has(>[data-entree]){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important}' + ENTREES + '[data-entree]{flex:0 1 420px!important}';
       };
       montrerEntree(); changer(change, function () { try { sessionStorage.setItem('joueurs-serie:' + JEU + ':' + j.id, p === '4' ? '7' : '4'); } catch (e) { /* pas de session */ } montrerEntree(); faire(); });
     }

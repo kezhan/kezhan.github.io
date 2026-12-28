@@ -314,3 +314,9 @@ body:is([data-age="7"], [data-age="9"]) .sacs { grid-template-columns: repeat(4,
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .vedette .ailes, .rayons-fete, .ble, .nuage { animation: none !important; }
 }
+/* un grand téléphone tenu debout : ce qu'on lit et ce qu'on touche prennent la place */
+@media (orientation: portrait) and (max-width: 520px) and (min-height: 700px) {
+  .f-grand .phrase { font-size: clamp(1.7rem, min(8.6vw, 5vh), 2.6rem); } .f-grand .qcm { gap: 5vh; }
+  .f-grand .tuiles { gap: 16px; } .f-grand .tuile { min-height: 76px; font-size: clamp(1.5rem, 7.6vw, 2.2rem); }
+}
+@media (max-height: 520px) and (max-width: 760px) { .pastille.en-jeu i { display: none; } .pastille.en-jeu b { font-size: .9em; } }

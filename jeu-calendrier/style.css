@@ -598,3 +598,8 @@ body[data-age="4"] #aideTexte { font-size: clamp(1.2rem, 2.3vw, 1.5rem); }
   .etape.prochaine { animation: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* un grand téléphone tenu debout : ce qu'on lit et ce qu'on touche prennent la place */
+@media (orientation: portrait) and (max-width: 520px) and (min-height: 700px) {
+  #consigne { padding-block: 10px 12px; } #consigne #texte { font-size: 1.3rem; line-height: 1.25; }
+  #plateau:has(#scene > .grand-timi) .option:not(.image):not(.nue) { min-height: 82px; font-size: 1.4rem; } #plateau:has(#scene > .grand-timi) .options { gap: 14px; }
+}
