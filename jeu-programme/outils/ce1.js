@@ -39,7 +39,7 @@ const JUSTE = {
 const pose = (c, q, p, bien) => (async () => {
   for (let garde = 0; garde < 20; garde++) {
     const e = await p.evaluate(() => ({ i: [...document.querySelectorAll('.places > :not(.muet)')].findIndex(x => x.classList.contains('place')), t: [...document.querySelectorAll('.reserve button')].map(b => [b.dataset.k, b.textContent]) })); if (e.i < 0) break;
-    await c('.reserve [data-k="' + (e.t.find(t => (t[1] === q.bon[e.i]) === bien) || e.t[0])[0] + '"]');
+    await c('.reserve [data-k="' + (e.t.find(t => (q.tuiles[+t[0].slice(1)] === q.bon[e.i]) === bien) || e.t[0])[0] + '"]');
   } await c('#ok');
 })();
 Object.assign(JUSTE, {
