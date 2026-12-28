@@ -1,0 +1,26 @@
+{
+ "jeu": "jeu-mesures",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Balance, sabliers, règle cassée : on manipule avant de compter, et le grand mesure vraiment.",
+ "ensemble": [
+  "Combien de cubes ?",
+  "Le mètre ruban"
+ ],
+ "defauts": [
+  {
+   "ou": "Le circuit de billes",
+   "quoi": "quatre planches de longueurs proches, dessinées en petit : difficile à l’œil pour un petit",
+   "fait": "rien changé, on peut essayer chaque planche"
+  }
+ ]
+}

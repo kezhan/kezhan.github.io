@@ -1,0 +1,30 @@
+{
+ "jeu": "jeu-3d-ocean",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Chercher l’animal montré, descendre sous 200 mètres : la profondeur devient un lieu où l’on va.",
+ "ensemble": [
+  "Trouve le requin !"
+ ],
+ "defauts": [
+  {
+   "ou": "Trouve le requin !",
+   "quoi": "l’animal est loin et plus bas, un petit peut errer",
+   "fait": "rien changé, une flèche vient l’aider"
+  },
+  {
+   "ou": "La grande plongée",
+   "quoi": "l’échelle de profondeur ne parle pas à 4 ans",
+   "fait": "rien changé, elle ne gêne pas"
+  }
+ ]
+}

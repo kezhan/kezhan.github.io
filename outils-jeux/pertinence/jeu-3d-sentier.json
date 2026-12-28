@@ -1,0 +1,22 @@
+{
+ "jeu": "jeu-3d-sentier",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  9,
+  14
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Dix calculs à la bonne hauteur, qui montent tout seuls, avec l’explication après l’erreur. À 5 ans, un adulte console.",
+ "defauts": [
+  {
+   "ou": "Combien d’étoiles ?",
+   "quoi": "à 5 ans, se tromper en comptant retire un point, écrit en rouge à la fin (« −2 perdus »)",
+   "fait": "rien changé, règle voulue (jamais plus d’un point), à revoir si un petit se décourage"
+  }
+ ]
+}

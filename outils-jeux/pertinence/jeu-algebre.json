@@ -1,0 +1,21 @@
+{
+ "jeu": "jeu-algebre",
+ "vu": "2026-12-28",
+ "ages": [
+  6,
+  14
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Une vraie balance qui penche. Seul dès le CP pour les cases vides ; les lettres x et y sont pour les plus grands.",
+ "defauts": [
+  {
+   "ou": "Remplis la case",
+   "quoi": "sous la balance on lit « 5 + ? < 6 » : c’est l’état de la balance, mais un maître écrirait une égalité à trous. Et on peut ajouter des billes sans compter jusqu’à ce qu’elle soit droite",
+   "fait": "pas changé : le signe suit la balance et devient « = » quand elle est droite ; à regarder avec un vrai enfant"
+  }
+ ]
+}

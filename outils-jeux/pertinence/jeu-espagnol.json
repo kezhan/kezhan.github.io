@@ -1,0 +1,21 @@
+{
+ "jeu": "jeu-espagnol",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  12
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "On écoute et on touche l’image : l’enfant joue seul. L’appareil doit avoir une voix espagnole.",
+ "defauts": [
+  {
+   "ou": "Séries des grands",
+   "quoi": "la consigne disait « Lis la fiche avec Luz » : un mot de fabrication",
+   "fait": "corrigé : « Lis la leçon avec Luz »"
+  }
+ ]
+}

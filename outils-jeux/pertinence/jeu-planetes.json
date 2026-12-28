@@ -1,0 +1,25 @@
+{
+ "jeu": "jeu-planetes",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Tourner la Terre fait la nuit, déplacer la Lune fait ses quartiers : on voit enfin pourquoi.",
+ "ensemble": [
+  "Fais lever le Soleil"
+ ],
+ "defauts": [
+  {
+   "ou": "Cap sur la Lune !",
+   "quoi": "tir de fusée au jugé : on tâtonne plus qu’on ne raisonne",
+   "fait": "rien changé, une flèche en pointillé aide après trois essais"
+  }
+ ]
+}

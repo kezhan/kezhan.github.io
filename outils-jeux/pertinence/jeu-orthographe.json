@@ -1,0 +1,21 @@
+{
+ "jeu": "jeu-orthographe",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  12
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Tout est dit à voix haute pour les petits ; à partir du CP l’enfant lit seul de courtes phrases.",
+ "defauts": [
+  {
+   "ou": "La première lettre",
+   "quoi": "la lettre cherchée est écrite en pâle dans le mot : on peut la retrouver en comparant les formes, sans penser au son. C’est voulu au tout début ; doute à lever avec un vrai enfant",
+   "fait": "rien changé"
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "jeu": "jeu-baignade",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "ensemble"
+ },
+ "pourquoi": "Drapeaux, gilet, appeler au lieu de sauter : des gestes justes, à redire au bord de l’eau avec un adulte.",
+ "ensemble": [
+  "Qui regarde ?",
+  "Aider sans sauter",
+  "Allô, les secours ?",
+  "La main de l’eau"
+ ],
+ "defauts": [
+  {
+   "ou": "Savoir nager, au collège",
+   "quoi": "le parcours officiel est loin de la vie d’un petit",
+   "fait": "rien changé, il vient en dernier"
+  },
+  {
+   "ou": "Tout le jeu",
+   "quoi": "un écran ne prouve pas que l’enfant fera le bon geste",
+   "fait": "à rejouer en vrai avec un adulte ; le jeu le dit déjà"
+  }
+ ]
+}

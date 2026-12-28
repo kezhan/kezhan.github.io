@@ -44,6 +44,12 @@
   function finie(a) { return D[a].every(function (_, n) { return note3(a, n); }); }
   function commencee(a) { return memo[a].etoiles.some(Boolean); }
   function choisirPorte(p) { return p === '7' && joueur() && (cran() >= 8.8 || finie(7) || cran() >= 8.2 && commencee(9)) ? '9' : p; }
+  // l'accueil annonce l'établi qui va s'ouvrir : le dernier pose des questions de géométrie, sans pièces à glisser
+  function annoncer() {
+    var grand = choisirPorte('7') === '9';
+    document.querySelector('.age[data-age="7"] span:last-child').textContent = grand ? 'Périmètres, angles, aires et volumes' : 'Tangrams, pavages et mesures';
+    document.querySelector('.histoire').textContent = grand ? 'Mesure, calcule, déplie\u00a0: la géométrie des bâtisseurs\u00a0!' : 'Glisse les pièces, tourne-les, retourne-les\u00a0: tout s’emboîte\u00a0!';
+  }
   function dAvance(age) {
     if (!joueur()) return 0;
     var a = +age, porte = a === 4 ? 4 : 7;
@@ -132,6 +138,7 @@
     $('plan').hidden = ecran === 'accueil' || ecran === 'carte';
     $('consigne').hidden = $('num').hidden = ecran !== 'jeu';
     $('redire').hidden = !window.speechSynthesis;
+    if (ecran === 'accueil') annoncer();
     E.dit = ecran === 'accueil' ? 'L’atelier des formes. Touche une image pour entrer : le bonhomme pour commencer, le renard pour les plus grands.' : '';     // ce que redit le bouton pour réécouter, hors des défis
     $('pieces').className = '';
     heros.marche(ecran === 'accueil');

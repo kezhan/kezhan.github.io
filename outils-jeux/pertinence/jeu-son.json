@@ -1,0 +1,21 @@
+{
+ "jeu": "jeu-son",
+ "vu": "2026-12-28",
+ "ages": [
+  7,
+  14
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "On touche, on écoute, on voit l’onde. Les dernières cartes (Pythagore, gammes) demandent des nombres que l’on apprend au collège.",
+ "defauts": [
+  {
+   "ou": "La spirale de Pythagore, Douze marches égales",
+   "quoi": "hertz et rapports : hors de portée avant 10 ans, sans danger ni blocage",
+   "fait": "rien changé"
+  }
+ ]
+}

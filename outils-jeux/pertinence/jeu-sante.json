@@ -1,0 +1,25 @@
+{
+ "jeu": "jeu-sante",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "ensemble"
+ },
+ "pourquoi": "Se laver, dormir, soigner un bobo, appeler les secours : des gestes justes et prudents, à refaire en vrai avec un adulte.",
+ "ensemble": [
+  "J’appelle à l’aide",
+  "Les petits bobos"
+ ],
+ "defauts": [
+  {
+   "ou": "J’appelle à l’aide",
+   "quoi": "l’enfant compose le 18 sur un faux téléphone : à expliquer pour qu’il n’appelle pas pour s’amuser",
+   "fait": "rien changé, le jeu le dit déjà ; dit au parent"
+  }
+ ]
+}

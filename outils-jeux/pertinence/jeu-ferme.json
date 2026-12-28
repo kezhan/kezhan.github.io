@@ -1,0 +1,25 @@
+{
+ "jeu": "jeu-ferme",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Animaux, récoltes, saisons : une question, trois grandes images. L’enfant seul s’en sort ; en parler devant un vrai marché aide.",
+ "ensemble": [
+  "Le marché"
+ ],
+ "defauts": [
+  {
+   "ou": "Accueil",
+   "quoi": "sans joueur choisi, la page demande « 3 à 5 ans » ou « 6 ans et plus »",
+   "fait": "rien changé, voulu ainsi"
+  }
+ ]
+}

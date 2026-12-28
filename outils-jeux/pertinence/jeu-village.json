@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-village",
+ "vu": "2026-12-28",
+ "ages": [
+  7,
+  9
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "ensemble",
+  "7": "cote"
+ },
+ "pourquoi": "Partager, voter, protéger un secret : de vraies situations de la vie. Les réponses se discutent, mieux à deux.",
+ "ensemble": [
+  "Range la carte"
+ ],
+ "defauts": [
+  {
+   "ou": "Range la carte",
+   "quoi": "on demandait de dessiner des branches et d’y accrocher des détails : c’est le défaut que l’auteur a relevé",
+   "fait": "corrigé : trouver ses grandes idées, puis ranger les détails dessous ; en vrai, raconter sa journée en quatre moments"
+  },
+  {
+   "ou": "Laïcité, droits, réseaux",
+   "quoi": "des sujets sérieux, écrits pour un bon lecteur",
+   "fait": "rien changé, dit au parent"
+  }
+ ]
+}

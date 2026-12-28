@@ -55,7 +55,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [V1](tickets/V1.md) Un pays n'est pas qu'un drapeau
 - [V2](tickets/V2.md) Le poids du site
 - [GR26](tickets/GR26.md) Le safari : ce qui reste après GR23, et retrouver de la marge
-- [Q5](tickets/Q5.md) Pertinence des jeux pour l’âge, lot 1 sur 3
 - [Q6](tickets/Q6.md) Pertinence des jeux pour l’âge, lot 2 sur 3
 - [Q7](tickets/Q7.md) Pertinence des jeux pour l’âge, lot 3 sur 3
 - [Q8](tickets/Q8.md) Montrer au parent avec qui chaque jeu se joue

@@ -1,0 +1,30 @@
+{
+ "jeu": "jeu-decouvertes",
+ "vu": "2026-12-28",
+ "ages": [
+  9,
+  14
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "cote"
+ },
+ "pourquoi": "Parier, changer une seule chose, mesurer : de la vraie science. Beaucoup à lire avant 9 ans, un adulte aide.",
+ "ensemble": [
+  "Le robot tartine",
+  "Deux verres de bouillon"
+ ],
+ "defauts": [
+  {
+   "ou": "Accueil",
+   "quoi": "cinq bulles reliées à une ampoule : c’est un menu, pas une activité, et la liste en dessous dit la même chose",
+   "fait": "rien changé, doute à lever avec un vrai enfant"
+  },
+  {
+   "ou": "Une idée à la fois, Le vieux livre",
+   "quoi": "des mères malades, le paludisme : sujets à accompagner",
+   "fait": "rien changé, dit au parent"
+  }
+ ]
+}
