@@ -33,7 +33,7 @@
   /* ---------- chacun son double : en haut tous les nombres, en bas les nombres pairs, d'abord à leur place, puis en face de leur moitié ---------- */
   D.chacundouble = function () {
     var L = 98, DEPARTS = [1, 7, 50, 995, 12345];
-    return { e: { d: 1, t: 0, s: null }, curseurs: [], boutons: [['Donner son double à chacun', function (e, aller) { e.s = null; aller('t', 1, 1500); }], ['Aller plus loin', function (e) { var i = DEPARTS.indexOf(e.d) + 1; e.s = null; e.d = i && i < DEPARTS.length ? DEPARTS[i] : 100000 + Math.floor(Math.random() * 390000); }], ['Revenir au début', function (e, aller) { e.d = 1; e.s = null; aller('t', 0, 700); }]], aideTirer: 'Touche un nombre pour voir avec qui il est.',
+    return { e: { d: 1, t: 0, s: null }, curseurs: [], boutons: [['Donner son double à chacun', function (e, aller) { e.s = null; aller('t', 1, 1500); }, function (e) { return e.t < 1; }], ['Aller plus loin', function (e) { var i = DEPARTS.indexOf(e.d) + 1; e.s = null; e.d = i && i < DEPARTS.length ? DEPARTS[i] : 100000 + Math.floor(Math.random() * 390000); }, function (e) { return e.t === 1; }], ['Revenir au début', function (e, aller) { e.d = 1; e.s = null; aller('t', 0, 700); }, function (e) { return e.t === 1; }]], aideTirer: 'Touche un nombre pour voir avec qui il est.',
       // h : un nombre du haut, sa place ; b : un nombre du bas, sa place
       toucher: function (e, g) { e.s = g; }, haut: function (e, k) { return e.d + k; },
       bas: function (e, k) { return e.t > 0.98 ? 2 * (e.d + k) : (e.d + k) % 2 ? 0 : e.d + k; },
@@ -54,7 +54,9 @@
     function X(n) { return 52 + (n - 1) * L; }
     function gens(x, y, i, c, t) { return '<g transform="translate(' + f1(x) + ' ' + f1(y) + ')">' + trace('M-19 40Q-20 6 0 5Q20 6 19 40z', c) + rond(0, -8, 13, PEAU[i % 4]) + trace('M-13 -9Q-14 -23 0 -22Q14 -23 13 -9Q6 -15 0 -15Q-7 -15 -13 -9z', CHEV[(i + (i >> 2)) % 4], 'stroke="' + E + '" stroke-width="2"') + rond(-4, -6, 1.5, E, '') + rond(4, -6, 1.5, E, '') + '<path d="M-4 -1q4 3 8 0" fill="none" stroke="' + E + '" stroke-width="1.800"/>' + (t ? txt(0, 32, t, '#fff', 20) : '') + '</g>'; }
     function regle(r) { return function (e, aller) { e.p = 0; e.r = r; e.t = 0; aller('t', 1, 2600, true); }; }
-    return { e: { q: 0, p: 0, r: 0, t: 0 }, curseurs: [], boutons: [['Tous à la chambre d’après', regle(1)], ['Tous à la chambre double', regle(2)], ['Appeler le car sans fin', function (e) { e.q = 1; e.p = e.r = e.t = 0; }], ['Recommencer', function (e) { e.q = e.p = e.r = e.t = 0; }]], aideTirer: '',
+    // les règles arrivent quand on a vu que pousser un par un ne finit jamais ; le car, quand le premier voyageur dort
+    function assez(e) { return e.p > 2 || e.q || e.r; }
+    return { e: { q: 0, p: 0, r: 0, t: 0 }, curseurs: [], boutons: [['Tous à la chambre d’après', regle(1), assez], ['Tous à la chambre double', regle(2), assez], ['Appeler le car sans fin', function (e) { e.q = 1; e.p = e.r = e.t = 0; }, function (e) { return !e.q && e.r && e.t === 1; }], ['Recommencer', function (e) { e.q = e.p = e.r = e.t = 0; }, function (e) { return e.p || e.q || e.r; }]], aideTirer: '',
       // où va celui de la chambre n ; où entre le nouveau numéro j (0 : il reste dehors)
       va: function (e, n) { return e.r === 1 ? n + 1 : e.r === 2 ? 2 * n : n; }, entre: function (e, j) { return e.q ? e.r === 2 ? 2 * j - 1 : e.r === 1 && j === 1 ? 1 : 0 : j === 1 && (e.r || e.p) ? 1 : 0; },
       toucher: function (e) { if (!e.r && !e.q && e.p < 5) e.p++; },
@@ -74,7 +76,7 @@
   /* ---------- le collier oublié. g : six colliers de six perles (0 blanc, 1 bleu) ; k : perles déjà enfilées au nouveau ; n : le collier que l'on compare ---------- */
   D.collierperdu = function () {
     var G = [[1, 0, 1, 1, 0, 0], [0, 0, 1, 0, 1, 1], [1, 1, 1, 0, 0, 1], [0, 1, 0, 1, 0, 1], [1, 1, 0, 0, 0, 0], [0, 1, 1, 0, 1, 1]], T = ['blanche', 'bleue'], C = ['#ffffff', '#2b6cb0'];
-    return { e: { g: G.map(function (l) { return l.slice(); }), k: 0, n: 1 }, curseurs: [['n', 'Comparer avec le collier', 1, 6, 1]], boutons: [['Enfiler une perle', function (e) { if (e.k < 6) { e.k++; e.n = e.k; } }], ['Une autre liste', function (e) { e.g = e.g.map(function (l) { return l.map(function () { return Math.random() < 0.5 ? 1 : 0; }); }); e.k = 0; e.n = 1; }]],
+    return { e: { g: G.map(function (l) { return l.slice(); }), k: 0, n: 1 }, curseurs: [['n', 'Comparer avec le collier', 1, 6, 1, function (e) { return e.k === 6; }]], boutons: [['Enfiler une perle', function (e) { if (e.k < 6) { e.k++; e.n = e.k; } }, function (e) { return e.k < 6; }], ['Une autre liste', function (e) { e.g = e.g.map(function (l) { return l.map(function () { return Math.random() < 0.5 ? 1 : 0; }); }); e.k = 0; e.n = 1; }, function (e) { return e.k === 6; }]],
       // la perle numéro i du nouveau : le contraire de la perle numéro i du collier numéro i
       neuve: function (e, i) { return 1 - e.g[i - 1][i - 1]; },
       vue: function (e) {

@@ -15,7 +15,8 @@
  "pourquoi": "Des îles, une question dessinée sur chacune ; chaque découverte pose la question d’après, et la grande carte attend derrière un bouton.",
  "parent": "Vous laissez l’enfant choisir son île. À la fin, il vous raconte son chemin, image par image.",
  "ensemble": [
-  "Au bout d’une balade, l’enfant raconte son chemin au parent, image par image"
+  "Au bout d’une balade, l’enfant raconte son chemin au parent, image par image",
+  "Avec deux miroirs face à face, compter ensemble les reflets : s’arrêtent-ils vraiment ?"
  ],
  "defauts": [
   {
@@ -37,6 +38,26 @@
    "ou": "La carte, avec un joueur de 4 ans",
    "quoi": "« 13 idées, de la maternelle à l’université », six familles, quatre onglets : trop de choses à lire",
    "fait": "corrigé : quatre images à toucher, dites à voix haute ; la carte entière est derrière un bouton"
+  },
+  {
+   "ou": "« Un de plus », à 5 ans",
+   "quoi": "l’idée était écrite avant que l’enfant ait joué : plus rien à découvrir",
+   "fait": "corrigé : la question et le jeu d’abord, dits à voix haute ; l’idée arrive au troisième essai. À surveiller : au-delà de mille, un enfant de cet âge entend un grand mot plus qu’une quantité"
+  },
+  {
+   "ou": "« Chacun son double », à 8 ans",
+   "quoi": "« il y en a autant » choque, et la réponse « deux fois moins » est juste quand la liste a une fin",
+   "fait": "corrigé : l’enfant cherche lui-même un nombre seul, puis une question montre le sac fini, où il y en a bien deux fois moins"
+  },
+  {
+   "ou": "« L’hôtel sans dernière chambre », à 11 ans",
+   "quoi": "les quatre boutons se voyaient dès le début et donnaient la règle",
+   "fait": "corrigé : on pousse d’abord les voyageurs un par un ; les règles arrivent quand on a vu que cela ne finit pas, le car ensuite"
+  },
+  {
+   "ou": "« Le collier oublié »",
+   "quoi": "trop abstrait avant le collège",
+   "fait": "classé au collège, facultatif ; on n’y tombe pas dans une balade"
   }
  ]
 }

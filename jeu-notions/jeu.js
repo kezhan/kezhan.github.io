@@ -39,8 +39,8 @@
   }
   // d'abord les mains : une question et un geste ; l'idée et le reste de la page viennent avec la découverte, ou avec le bouton (rien n'est fermé)
   function essayer(c) {
-    var z = $('#essai'), vu = {}, oui = !!c.essaie && !memo.vus[c.id]; $('#case').classList.toggle('cherche', oui); z.hidden = !oui; if (!oui) return; z.querySelector('p').textContent = propre(c.essaie[0]); z.querySelector('p + p').textContent = propre(c.essaie[1]);
-    function montrerIdee(seul) { Planche.bouge = null; z.hidden = true; $('#case').classList.remove('cherche'); if (window.innerHeight > window.innerWidth) $('#idee').scrollIntoView({ block: 'center' }); trouvee = seul; dire(c.idee); }
+    var z = $('#essai'), vu = {}, oui = !!c.essaie && !memo.vus[c.id]; $('#case').classList.toggle('cherche', oui); z.hidden = !oui; if (!oui) return; z.querySelector('p').innerHTML = propre(c.essaie[0]).replace(/\S+-\S+/g, '<span>$&</span>'); z.querySelector('p + p').textContent = propre(c.essaie[1]);
+    function montrerIdee(seul) { Planche.bouge = null; z.hidden = true; $('#case').classList.remove('cherche'); var d = document.querySelector('.planche'); if (window.innerHeight > window.innerWidth) window.scrollTo(0, Math.max(0, d.getBoundingClientRect().top + window.scrollY - 76)); else if (d.getBoundingClientRect().top < 0) d.scrollIntoView(); trouvee = seul; dire(c.idee); }
     z.querySelector('button').onclick = function () { montrerIdee(false); }; c.essaie[2](Planche.etat(), '', vu); Planche.bouge = function (e, dit) { if (c.essaie[2](e, dit, vu)) montrerIdee(true); };
   }
   function redire() { dire($('#case').classList.contains('cherche') ? ici.essaie[0] + ' ' + ici.essaie[1] : ici.idee); }

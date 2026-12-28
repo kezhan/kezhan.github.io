@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|
 | Philosophy of history | Does it come back the same? | Turn the wheel of seasons: winter is back, and I have grown | Compare two floods, then prepare the village for the next | Give history a shape: circle, arrow, spiral; change your mind | `jeu-philo` › revient, crue, histoire (new); `jeu-frise` |
 | Limits | Can you add for ever and never overflow? | Eat half the biscuit, then half of what is left… | Colour half a square, then half of the rest | Say how much is missing after 5 steps, after 10 | `jeu-notions` › moitie, sansfin, pente |
-| **Infinity** | Is there a biggest number? | "Say a number: I say one more" | Pair each number with its double: does anyone stay alone? | A full hotel with no last room: can one more guest come in? | **Gap.** Only sums that never end (sansfin) are there |
+| **Infinity** | Is there a biggest number? | "Say a number: I say one more" | Pair each number with its double: does anyone stay alone? | A full hotel with no last room: can one more guest come in? | Planted by K45 in `jeu-notions`: `encoreun`, `paires`, `hotel`, `liste`, then `sansfin`; all five in the path “Compter sans fin” |
 | Probability | Can we know something about chance? | Sure, possible, impossible: draw from a bag | Roll two dice many times: which total wins? | Does a coin remember? Is this one rigged? | `jeu-notions` › sac, millefois, memoire, deuxdes; `jeu-foire` › de, piece, truquee; `jeu-hasard` |
 | Entropy | Why does nothing unmix by itself? | Mix two colours of beads, then try to unmix by shaking | Tidy room, messy room: count the ways to be each | Follow the grains: possible, but so rarely | `jeu-notions` › tiede, entropie |
 | Relativity of motion | Am I moving, or is it the other train? | Drop a ball while walking: where does it land? | From the mast of a moving boat | Two people disagree on "at the same time" | `jeu-pomme` › bateau, calme, ascenseur, horloge; `jeu-notions` › simultane, restreinte |
@@ -41,5 +41,5 @@ Start with two or three, look at how children answer, then go on. Lines worth re
 
 ## What we see
 - Most seeds are planted already, often several times. What is missing is less the game than the thread from one age to the next. The three questions of K41 try one way: at the end of a question, a "Creuser" button leads to the deeper one.
-- Three gaps deserve a ticket: supply (several sellers), language and thought, infinity. They are listed in `outils-jeux/tickets/`.
+- Two gaps deserve a ticket: supply (several sellers), language and thought. They are listed in `outils-jeux/tickets/`.
 - A seed is not an early lesson. If the child only remembers the question, it has worked.
