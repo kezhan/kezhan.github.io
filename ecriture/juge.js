@@ -45,7 +45,7 @@
   }
   // rend une fonction : bout(ms) travaille ce temps-là, puis rend null, ou { r: le résultat } quand c'est fini
   function doucement(f) {
-    var etat = { faits: [], n: 0, fin: 0 }; return function (ms) { var avant = lent; etat.n = 0; etat.fin = maintenant() + ms; lent = etat; try { return { r: f() }; } catch (e) { if (e !== ARRET) throw e; return null; } finally { lent = avant; } };
+    var etat = { faits: [], n: 0, mots: [], m: 0, fin: 0 }; return function (ms) { var avant = lent; etat.n = etat.m = 0; etat.fin = maintenant() + ms; lent = etat; try { return { r: f() }; } catch (e) { if (e !== ARRET) throw e; return null; } finally { lent = avant; } };
   }
   function maintenant() { return typeof performance === 'undefined' ? Date.now() : performance.now(); }
   function aligneTout(Q, lettres, ouvert, ou) {
@@ -224,7 +224,10 @@
   function feminin(ch) { return /^ta /.test(ton(ch)); }
 
   // Le mot entier.
-  function mot(traits, txt, o) {
+  function mot(traits, txt, o) {      // par petits bouts, un mot déjà comparé n'est pas recommencé (lire.js en compare des dizaines)
+    if (!lent || o && o.detail) return motTout(traits, txt, o); var k = lent.m++, e = lent.mots[k]; if (!e) { e = { r: motTout(traits, txt, o) }; e.n = lent.n; lent.mots[k] = e; } lent.n = e.n; return e.r;
+  }
+  function motTout(traits, txt, o) {
     o = o || {}; void ecran; void deux;
     var brut = traits.filter(function (t) { return t && t.length; }).map(function (t) { return t.map(function (p) { return { x: p.x, y: p.y }; }); }), tout = 0, T0 = boite(brut.length ? brut : [[{ x: 0, y: 0 }]]);
     brut.forEach(function (t) { tout += lg(t); });

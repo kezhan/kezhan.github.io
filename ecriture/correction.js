@@ -2,6 +2,7 @@
 // Que du dessin (du SVG). Les mesures sont dans maitre.js, la case d'écriture dans ecriture.js ; la page des parents montre les mêmes dessins.
 //
 //   Correction.pose(R, G, { suit, modele, defauts, choisi, numeros, anime })  ->  le SVG d'un regard, à l'écran (G : l'échelle k et l'origine ox, oy)
+//     plume : (calligraphie) le modèle montre ses vrais pleins et déliés, avec cette plume, et deux petites étiquettes disent où ; en chinois, le vrai contour du trait
 //   Correction.vignette(x)                     ->  un petit SVG tout seul : x = { tr: encre, mo: modèle, ma: endroit, de, ve }, en repère des lettres
 (function () {
   'use strict';
@@ -23,14 +24,33 @@
     for (i = 0; i <= 40; i++) { a = -2 + i / 40 * 6.75; s += (i ? 'L' : 'M') + n1(cx + rx * (1 + 0.002 * i) * Math.cos(a)) + ' ' + n1(cy + ry * (1 + 0.002 * i) * Math.sin(a)); }
     return '<path class="ecr-rond ecr-ici' + (faible ? ' ecr-faible' : '') + '" pathLength="1" d="' + s + '"/>';
   }
+  // le vrai contour d'un trait de caractère (y vers le haut dans les données), posé avec le reste
+  function contour(d, E, G) { var k = G.k * E.k; return '<path class="ecr-contour" transform="translate(' + n1(G.ox + E.x * G.k) + ' ' + n1(G.oy + (E.y + 900 * E.k) * G.k) + ') scale(' + k.toFixed(4) + ' ' + (-k).toFixed(4) + ')" d="' + d + '"/>'; }
+  // une lettre comme la plume l'écrirait : tout le ruban, puis les pleins, plus foncés
+  function encre(x, G, plume, garde) {
+    var tout = '', gros = ''; x.modele.forEach(function (t) { var r = window.Encre.ruban(window.Encre.profil(t, plume, G.k), plume, G.gros || 5, G); garde.push(r); r.forEach(function (s) { tout += s.d; if (s.g > 0.7) gros += s.d; }); }); return '<path class="ecr-ruban" d="' + tout + '"/>' + (gros ? '<path class="ecr-ruban ecr-gras" d="' + gros + '"/>' : '');
+  }
+  // « plein » et « délié » : deux étiquettes au plus, près d'une vraie descente et d'une vraie montée, là où elles ne cachent ni l'encre ni l'endroit montré
+  function etiquettes(rubans, G, defauts) {
+    var h = '', pris = defauts.filter(function (d) { return d && d.trace && d.trace.length; }).map(function (d) { var b = boite(d.trace.concat(d.de ? [d.de] : [], d.vers ? [d.vers] : [])); return [G.ox + b.x0 * G.k - 20, G.oy + b.y0 * G.k - 20, G.ox + b.x1 * G.k + 20, G.oy + b.y1 * G.k + 20]; }), L = 74, H = 26;
+    [['plein', function (s) { return s.g > 0.78; }], ['délié', function (s) { return s.g < 0.34; }]].forEach(function (e) {
+      var l = [], best = null; rubans.forEach(function (r) { var a = 0, i; for (i = 0; i <= r.length; i++) if (i === r.length || !(r[i].g !== undefined && e[1](r[i]))) { if (i - a > 3) l.push({ m: r[(a + i) >> 1], n: r[i - 1].s - r[a].s }); a = i + 1; } });
+      l.filter(function (c) { return c.n > 10; }).forEach(function (c) { [[1, 0], [-1, 0], [0, -1], [0, 1], [0.8, 0.8], [-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8]].forEach(function (v) {
+        var x = c.m.x + v[0] * (L / 2 + c.m.w / 2 + 9), y = c.m.y + v[1] * (H / 2 + c.m.w / 2 + 9), b = [x - L / 2, y - H / 2, x + L / 2, y + H / 2], n = 0; if (b[0] < 4 || b[1] < 4 || b[2] > (G.w || 1e4) - 4 || b[3] > (G.h || 1e4) - 4) return; if (pris.some(function (p) { return b[0] < p[2] && b[2] > p[0] && b[1] < p[3] && b[3] > p[1]; })) return;
+        rubans.forEach(function (r) { r.forEach(function (s, i) { if (i % 2 === 0 && s.x + s.w / 2 > b[0] && s.x - s.w / 2 < b[2] && s.y > b[1] - 3 && s.y < b[3] + 3) n++; }); }); var note = n * 9 - Math.min(60, c.n); if (n < 8 && (!best || note < best.note)) best = { note: note, x: x, y: y, c: c, b: b };
+      }); });
+      if (!best) return; pris.push(best.b); var m = best.c.m, a = Math.atan2(m.v, m.u) * 180 / Math.PI, cx = Math.max(best.b[0], Math.min(best.b[2], m.x)), cy = Math.max(best.b[1], Math.min(best.b[3], m.y));
+      h += '<g class="ecr-mot ecr-mot-' + (e[0] === 'plein' ? 'plein' : 'delie') + '"><path class="ecr-fil" d="M' + n1(cx) + ' ' + n1(cy) + 'L' + n1(m.x) + ' ' + n1(m.y) + '"/><rect x="' + n1(best.b[0]) + '" y="' + n1(best.b[1]) + '" width="' + L + '" height="' + H + '" rx="13"/><path class="ecr-sensmot" transform="translate(' + n1(best.b[0] + 14) + ' ' + n1(best.y) + ') rotate(' + a.toFixed(0) + ')" d="M-7 0H6M1-5L6 0L1 5"/><text x="' + n1(best.x + 10) + '" y="' + n1(best.y + 5) + '">' + e[0] + '</text></g>';
+    }); return h ? '<g class="ecr-mots">' + h + '</g>' : '';
+  }
   function pose(R, G, o) {
-    var h = '', z = 0, l = Math.max(5, (R.zh ? 34 : 13) * G.k * (R.zh ? 1 : Math.max(0.7, Math.min(1.4, R.taille ? 1 / Math.max(0.6, 1 / R.taille) : 1))));
-    if (o.modele !== false) h += '<g class="ecr-modele-pose' + (o.anime ? ' ecr-anime' : '') + '">' + R.lettres.map(function (x) { return '<g style="animation-delay:' + (z++ * Math.min(110, 700 / R.lettres.length)).toFixed(0) + 'ms">' + x.modele.map(function (t) { return '<path stroke-width="' + n1(l) + '" d="' + chemin(t, G) + '"/>'; }).join('') + '</g>'; }).join('') + '</g>';
+    var h = '', rubans = [], z = 0, l = Math.max(5, (R.zh ? 34 : 13) * G.k * (R.zh ? 1 : Math.max(0.7, Math.min(1.4, R.taille ? 1 / Math.max(0.6, 1 / R.taille) : 1))));
+    if (o.modele !== false) h += '<g class="ecr-modele-pose' + (o.anime ? ' ecr-anime' : '') + '">' + R.lettres.map(function (x) { return '<g style="animation-delay:' + (z++ * Math.min(110, 700 / R.lettres.length)).toFixed(0) + 'ms">' + (o.plume && !R.zh ? encre(x, G, o.plume, rubans) : x.contour && R.echelle ? contour(x.contour, R.echelle, G) : x.modele.map(function (t) { return '<path stroke-width="' + n1(l) + '" d="' + chemin(t, G) + '"/>'; }).join('')) + '</g>'; }).join('') + '</g>';
     var apres = o.anime ? Math.min(900, z * 110 + 250) : 0;
-    if (o.suit !== false) h += '<g class="ecr-suit' + (o.anime ? ' ecr-anime' : '') + '" style="animation-delay:' + apres + 'ms">' + R.suit.map(function (t) { return '<path stroke-width="' + n1((G.gros || 5) * 1.9) + '" d="' + chemin(t, G) + '"/>'; }).join('') + '</g>';
+    if (o.suit !== false) h += '<g class="ecr-suit' + (o.anime ? ' ecr-anime' : '') + '" style="animation-delay:' + apres + 'ms">' + R.suit.map(function (t) { return '<path stroke-width="' + n1((G.gros || 5) * (o.plume ? 1.2 : 1.9)) + '" d="' + chemin(t, G) + '"/>'; }).join('') + '</g>';
     var D = o.defauts || [], c = o.choisi || 0; h += '<g class="ecr-reperes' + (o.anime ? ' ecr-anime' : '') + '" style="animation-delay:' + (apres + 150) + 'ms">' + D.map(function (d, i) { return i === c ? '' : repere(d, G, true); }).join('') + (D[c] ? repere(D[c], G) + fleche(D[c], G) : '');
     if (o.numeros) D.forEach(function (d, i) { if (!d.trace || !d.trace.length) return; var b = boite(d.trace), x = G.ox + b.x0 * G.k - 14, y = G.oy + b.y0 * G.k - 14; x = Math.max(13, Math.min((G.w || 1e4) - 13, x)); y = Math.max(13, Math.min((G.h || 1e4) - 13, y)); h += '<g class="ecr-num' + (i === c ? ' ici' : '') + '"><circle cx="' + n1(x) + '" cy="' + n1(y) + '" r="12"/><text x="' + n1(x) + '" y="' + n1(y + 5.5) + '">' + (i + 1) + '</text></g>'; });
-    return h + '</g>';
+    return h + '</g>' + (o.plume && o.legende !== false ? etiquettes(rubans, G, D) : '');
   }
 
   // ---------- la vignette : pour l'avant et l'après, et pour la page des parents ----------
@@ -46,5 +66,5 @@
     return h + '</svg>';
   }
   function court(t, pas) { var r = [], i, a = null; t.forEach(function (p, j) { if (a && j < t.length - 1 && Math.hypot(p.x - a.x, p.y - a.y) < pas) return; r.push(Math.round(p.x), Math.round(p.y)); a = p; }); void i; return r; }      // assez de points pour revoir, pas plus
-  window.Correction = { pose: pose, fleche: fleche, repere: repere, vignette: vignette, court: court, chemin: chemin, boite: boite };
+  window.Correction = { pose: pose, contour: contour, fleche: fleche, repere: repere, vignette: vignette, court: court, chemin: chemin, boite: boite };
 })();

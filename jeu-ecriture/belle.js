@@ -78,7 +78,7 @@
   function grande(c) { var m = window.LettresEcrites.pose(c, 'lie'), k = Math.min(200 / (m.bas - m.haut), 210 / m.l); return m.traits.map(function (t) { return '<path d="M' + t.pts.map(function (p) { return ((p.x - m.l / 2) * k).toFixed(1) + ' ' + ((p.y - (m.haut + m.bas) / 2) * k).toFixed(1); }).join('L') + '"/>'; }).join(''); }
   $('listePlumes').addEventListener('click', function (e) {
     var b = e.target.closest('[data-k]'); if (!b) return; var k = b.dataset.k.split('.'), p = B.PLUMES[+k[0]], m = p.mots[+k[1]];
-    ecrit({ mot: m, langue: p.langue || 'fr', sens: p.langue ? B.SENS[m] : p.geste[0], plume: p.plume, style: p.style, couleur: p.couleur, libre: !p.langue, genre: p.id });
+    ecrit({ mot: m, langue: p.langue || 'fr', sens: p.langue ? B.SENS[m] : p.geste[0], plume: p.plume, style: p.style, couleur: p.couleur, libre: true, genre: p.id });
   });
   $('alphabet').addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (!b) return; etat.lettre = b.dataset.c; garde(); var y = $('alphabet').scrollLeft; lesPlumes(); $('alphabet').scrollLeft = y; dis([[etat.lettre, 'fr']]); });
   $('cadres').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; ecrit({ mot: etat.lettre, langue: 'fr', sens: 'Ma lettrine', plume: 'pointue', style: 'lie', couleur: '#c0392b', libre: true, genre: 'lettrine-' + b.dataset.k, decor: { id: b.dataset.k, svg: B.CADRES[b.dataset.k].svg } }); });

@@ -90,7 +90,7 @@
     }
 
     // 4. la place, la taille, les longueurs, le crochet : le même regard que pour le caractère guidé
-    R = M.chinois(L, g); if (!R.sait) return silence(INCONNU[0], INCONNU[1]); def = def.concat(R.defauts); bien = R.bien.filter(function (x) { return x.code !== 'zordre' || range && !Object.keys(tourne).length; }); c = R.echelle;
+    R = M.chinois(L, g); if (!R.sait) return silence(INCONNU[0], INCONNU[1]); R.defauts.forEach(function (d) { d.tout = d.rang < 0; }); def = def.concat(R.defauts); bien = R.bien.filter(function (x) { return x.code !== 'zordre' || range && !Object.keys(tourne).length; }); c = R.echelle;
 
     // 5. l'équilibre : penché, serré, aplati
     var tu = [].concat.apply([], L), tm = [].concat.apply([], mo), mu = centre(tu), mm = centre(tm), sc = 0, ss = 0; tm.forEach(function (p, i) { var x = p[0] - mm[0], y = p[1] - mm[1], X = tu[i][0] - mu[0], Y = tu[i][1] - mu[1]; sc += x * X + y * Y; ss += x * Y - y * X; });
