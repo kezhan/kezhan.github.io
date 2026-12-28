@@ -11,7 +11,11 @@
     ok: { quoi: "Martin Van Buren, « Old Kinderhook »", par: "Mathew Brady et Levin Handy", lic: "domaine public", page: "https://commons.wikimedia.org/wiki/File:Martin_Van_Buren.jpg", t: [500, 676] },
     chiffres: { quoi: "Nos chiffres, de 9 à 1, dans un livre écrit en Espagne en 976", par: "Codex Vigilanus", lic: "domaine public", page: "https://commons.wikimedia.org/wiki/File:Codex_Vigilanus_Primeros_Numeros_Arabigos.jpg", t: [595, 248] },
     egal: { quoi: "Le premier signe égal imprimé, en 1557 : regarde comme il est long !", par: "Robert Recorde", lic: "domaine public", page: "https://commons.wikimedia.org/wiki/File:First_Equation_Ever.png", t: [784, 83] },
-    notes: { quoi: "Le moine Guido, dans un livre du Moyen Âge", par: "auteur inconnu", lic: "domaine public", page: "https://commons.wikimedia.org/wiki/File:Guido_van_Arezzo.jpg", t: [371, 552] }
+    notes: { quoi: "Le moine Guido, dans un livre du Moyen Âge", par: "auteur inconnu", lic: "domaine public", page: "https://commons.wikimedia.org/wiki/File:Guido_van_Arezzo.jpg", t: [371, 552] },
+    robot: { quoi: "Trois robots, sur la scène, dans la pièce de Karel Čapek", par: "auteur inconnu", lic: "domaine public", page: "https://commons.wikimedia.org/wiki/File:Capek_play.jpg", t: [566, 316] },
+    clavier: { quoi: "Une des premières machines à écrire de Sholes", par: "George Iles", lic: "domaine public", page: "https://commons.wikimedia.org/wiki/File:Sholes_typewriter.jpg", t: [500, 565] },
+    hippopotame: { quoi: "Le rhinocéros de Dürer, en 1515. Il ne l’avait jamais vu !", par: "Albrecht Dürer", lic: "domaine public", page: "https://commons.wikimedia.org/wiki/File:D%C3%BCrer%27s_Rhinoceros,_1515.jpg", t: [500, 396] },
+    girafe: { quoi: "La girafe donnée au roi de France en 1827, sur une image imprimée à Lille", par: "Blocquel et Castiaux, photo Azurfrog", lic: "CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:Girafe_donn%C3%A9e_au_roi_de_France_par_le_Pacha.JPG", t: [500, 750] }
   };
   if (typeof module !== 'undefined') module.exports = V; else racine.Vraies = V;
 })(this);
