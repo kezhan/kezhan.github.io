@@ -2414,10 +2414,14 @@ Lu en résumé de recherche, pas page entière.
 | `hippopotame` | hippos et potamos, rhis et keras ; plus proches parents vivants : les baleines et les dauphins | [etymonline, potamo-](https://www.etymonline.com/fr/word/potamo-) ; [Wiktionnaire](https://fr.wiktionary.org/wiki/rhinoc%C3%A9ros) ; [Penn State](https://science.psu.edu/news/gene-study-shows-whales-are-kin-hippos) | extrait |
 | `girafe` | camelopardalis ; zarafa ; 1827, de Marseille à Paris à pied en 41 jours ; La Rochelle | [Wikipedia, Zarafa](https://en.wikipedia.org/wiki/Zarafa_(giraffe)) ; [Observatoire de Paris](https://dictionary.obspm.fr/terms/camelopardalis) | extrait |
 | `orange` | naranga, narang, naranj, narancia, arancia ; le fruit avant la couleur ; geoluread, « jaune-rouge », en vieil anglais ; l’ierre | [etymonline](https://www.etymonline.com/word/orange) ; [Wikipedia, Orange (word)](https://en.wikipedia.org/wiki/Orange_(word)) ; [La langue française](https://www.lalanguefrancaise.com/dictionnaire/definition/lierre) | extrait |
+| `pizza` | mot écrit en latin médiéval à Gaète en 997, au sens de « fouace, galette » (Alain Rey), douze pizzas dues en redevance ; origine discutée : grec pitta, ou germanique bizzo, « bouchée » ; reine Margherita 1889 : aucun journal de l’époque, lettre contestée ; spaghetti, « petites ficelles », de spago. De mémoire : margherita, la fleur ; maïs et poivron venus d’Amérique, olives, huile et fromage chez les Romains | [Wikimonde, Pizza](https://wikimonde.com/article/Pizza) ; [Fanpage](https://www.fanpage.it/la-pizza-il-piatto-napoletano-per-eccellenza-ma-anche-lorigine-della-parola-lo-e/) ; [National Geographic](https://www.nationalgeographic.com/history/history-magazine/article/pizza-margherita-may-be-fit-for-a-queen-but-was-it-named-after-one) ; [Merriam-Webster, spaghetti](https://www.merriam-webster.com/dictionary/Spaghetti) | extrait |
+| `piano` | piano, « doucement », et forte, « fort » ; Cristofori, inventaire de 1700 ; marteaux ; « gravicembalo col piano, e forte » en 1711 ; latin planus, « plat, uni », puis « doux ». De mémoire : le proverbe « chi va piano… », les nuances p et f, la plume du clavecin. Photo : piano de 1720, [Metropolitan Museum, 89.4.1219](https://www.metmuseum.org/art/collection/search/501788), le plus vieux des trois conservés, accès libre | [Académie française, pianoforte](https://www.dictionnaire-academie.fr/article/A9P2225) ; [Metropolitan Museum](https://www.metmuseum.org/essays/the-piano-the-pianofortes-of-bartolomeo-cristofori-1655-1731) ; [etymonline](https://www.etymonline.com/word/piano) | extrait |
 | `the` | « te » du Fujian par la mer, « cha » par la terre ; exception portugaise, par Macao ; qahwa, kahve, café | [Quartz](https://qz.com/1176962/map-how-the-word-tea-spread-over-land-and-sea-to-conquer-the-world) ; [WALS, chapitre 138](https://wals.info/chapter/138) ; [etymonline, coffee](https://www.etymonline.com/index.php?term=coffee) | extrait |
 
 - Dessinés pour le jeu, pas historiques : les gestes, les cartes de géographie simplifiées, le journal de Boston, la scène de théâtre.
 - Les liens entre histoires (`LIENS`) ne disent que des faits du tableau. Les essais en vrai (`ESSAIS`) sont des gestes courants, sans source cherchée : les bosses du poing pour les mois de 31 jours, et les douze morceaux de doigts, qui restent une idée et non la preuve de l’origine de soixante.
+
+Le sens d’origine des mots voyageurs du cahier (`jeu-programme/mots-fr-cm2.js`, SENSDORIGINE), lu en extraits le 28 décembre 2026 : zéro (sifr, « vide »), magasin (makhazin, « entrepôts »), alcool (al-kuhl, le khôl) dans [Sherpas](https://sherpas.com/blog/mots-arabes-francais/) et [Wiktionnaire](https://fr.wiktionary.org/wiki/alcool) ; balcon (balco, « échafaudage », et le suffixe qui agrandit) dans [etymonline](https://www.etymonline.com/fr/word/balcony) ; opéra (« œuvre ») dans [Merriam-Webster](https://www.merriam-webster.com/dictionary/opera) ; clown (« rustre, paysan », origine plus lointaine inconnue) dans [Oxford University Press](https://blog.oup.com/2016/08/clown-word-origins). Weekend et football se lisent dans les mots eux-mêmes.
 
 ## Safari et dinosaures en 3D (GR1, décembre 2026)
 
@@ -2866,3 +2870,30 @@ Lu dans des extraits de recherche, pas dans les pages entières. Les calculs son
 - **Concorde et l’éclipse** du 30 juin 1973 : 74 minutes, contre 7 minutes 4 secondes au plus au sol. Les sources donnent de 2 200 à 2 519 km/h : on dit « plus de 2 000 » (en.wikipedia.org/wiki/1973_Concorde_eclipse_flight, livescience.com).
 - **La station spatiale**, 27 600 km/h (cnes.fr/dossiers/stations-orbitales) ; **la Terre autour du Soleil**, 107 000 km/h (maths-et-tiques.fr) ; **le guépard**, plus de 110 km/h en pointe (futura-sciences.com).
 - **De mémoire, à recouper** : le TGV à 320 km/h en service, l’escargot à 0,05 km/h, le vélo tranquille à 15 km/h, le terrain de foot d’environ 100 m, le meilleur coureur près de 45 km/h.
+
+## Pourquoi cette année-là ? (jeu-frise/annees.html, 28 décembre 2026)
+
+Douze années, chacune avec deux événements avant et deux après (jeu-frise/liste-annees.js). Les dates ont été contrôlées par des recherches sur Internet, le plus souvent dans des extraits de pages et non dans les pages entières. Un lien par année, montré à la fin de la fiche :
+
+- 1455 (imprimerie) : https://www.ebsco.com/research-starters/history/gutenberg-pioneers-printing-press
+- 1492 (colomb) : https://ebsco.com/research-starters/history/columbus-departs-new-world
+- 1609 (lunette) : https://www.loc.gov/collections/finding-our-place-in-the-cosmos-with-carl-sagan/articles-and-essays/modeling-the-cosmos/galileo-and-the-telescope/
+- 1769 (vapeur) : https://www.worldhistory.org/Watt_Steam_Engine
+- 1789 (revolution) : https://alphahistory.com/frenchrevolution/harvest-failures/
+- 1879 (ampoule) : https://ethw.org/Edison%27s_Incandescent_Lamp
+- 1886 (voiture) : https://dpma.de/english/our_office/publications/ingeniouswomen/berthabenz/index.html
+- 1903 (avion) : https://airandspace.si.edu/researching-wright-way
+- 1928 (penicilline) : https://www.worldhistory.org/article/2490/discovery-of-penicillin/
+- 1948 (droits) : https://www.un.org/en/about-us/udhr/history-of-the-declaration
+- 1969 (lune) : https://millercenter.org/the-presidency/educational-resources/space-race
+- 1989 (web) : https://home.cern/science/computing/the-birth-of-the-web/short-history-web/
+
+Autres pages : Luther et l'imprimerie, https://courses.lumenlearning.com/suny-fmcc-worldhistory/chapter/the-printing-revolution/ ; la course à l'espace, https://courses.lumenlearning.com/atd-herkimer-worldhistory2/chapter/the-space-race ; la locomotive de 1804 et la « Fusée » de 1829, https://courses.lumenlearning.com/suny-worldhistory/chapter/25-5-2-the-first-locomotives/ ; l'iPhone, 29 juin 2007, https://www.history.co.uk/this-day-in-history/29-june/first-generation-iphone-goes-on-sale-in-us
+
+À savoir :
+- Les causes de 1789 se discutent : la fiche le dit. La dette de la guerre d'Amérique n'en est qu'une.
+- Villes avec une imprimerie en 1500 : de 236 à plus de 270 selon les pages ; on écrit « plus de 200 ».
+- 1769 est l'année du brevet de Watt, pas celle de la première machine à vapeur (Newcomen, vers 1712) ; « quatre fois moins de charbon » se compare à celle de Newcomen.
+- 1876 pour le moteur d'Otto et 1712 pour Newcomen : dates d'usage, à recouper.
+- « N fois le temps qui va des parents aux enfants » : on compte 25 ans, un ordre de grandeur.
+- Les mauvaises raisons proposées sont inventées, et choisies pour être fausses sans discussion.
