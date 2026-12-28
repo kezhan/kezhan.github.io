@@ -51,6 +51,8 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [V1](tickets/V1.md) Un pays n'est pas qu'un drapeau
+- [V2](tickets/V2.md) Le poids du site
 - [GR26](tickets/GR26.md) Le safari : ce qui reste après GR23, et retrouver de la marge
 - [Q5](tickets/Q5.md) Pertinence des jeux pour l’âge, lot 1 sur 3
 - [Q6](tickets/Q6.md) Pertinence des jeux pour l’âge, lot 2 sur 3
