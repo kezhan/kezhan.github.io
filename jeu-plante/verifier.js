@@ -1,0 +1,12 @@
+// node jeu-plante/verifier.js : les textes, les dessins et les règles de « Ma plante à moi »
+'use strict';
+const fs = require('fs'), path = require('path'), V = require('./donnees.js'), D = require('./dessins.js'); let n = 0, ko = 0; const ok = (v, t) => { n++; if (!v) { ko++; console.log('✗ ' + t); } }, sec = ['donnees.js', 'jeu.js', 'index.html'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')), L = sec.join('\n');
+const dessin = (o, t) => { const s = D.scene(o) + D.seule(o); ok(!/NaN|undefined|Infinity/.test(s), t + ' : dessin'); ok((s.match(/<g[ >]/g) || []).length === (s.match(/<\/g>/g) || []).length, t + ' : balises'); };
+V.SORTES.forEach(s => V.FEUILLES.forEach(f => dessin(Object.assign({ sorte: s[0], terre: 'seche' }, f[2]), s[0] + '/' + f[0]))); V.TERRES.forEach(t => ok(!/NaN|undefined/.test(D.doigt(t[0])), t[0]));
+const vus = {}; V.CAS.forEach(c => { ok(!vus[c.i], c.i); vus[c.i] = 1; ok(c.r.length === 3 && new Set(c.r).size === 3 && c.q && c.e && c.n, c.i + ' : textes'); ok(V.TERRES.some(t => t[0] === c.t) && c.o.terre === c.t, c.i + ' : la terre du dessin et celle du doigt'); dessin(c.o, c.i); dessin(c.g, c.i + ' guérie');
+  // une seule règle : on n'arrose que si la terre est sèche
+  const eau = /arrose/.test(c.r[0]) && !/n’arrose|moins/i.test(c.r[0]); if (c.t !== 'seche') ok(!eau, c.i + ' : on n’arrose pas une terre humide'); else ok(eau, c.i + ' : la terre est sèche, elle a soif'); });
+V.CARNET.forEach((q, k) => ok(q.r.length === 3 && q.e && q.l.every(d => d > 0 && d < 29), 'énigme ' + k)); const e = l => l.slice(1).map((d, i) => d - l[i]); ok(e(V.CARNET[0].l).every(d => d === 7) && /23/.test(V.CARNET[0].r[0]), 'tous les 7 jours'); ok(e(V.CARNET[1].l).every(d => d === 4) && /4 jours/.test(V.CARNET[1].r[0]), 'tous les 4 jours'); ok(e(V.CARNET[2].l).join() === '5,6,7', 'de moins en moins souvent');
+V.ESSAIS.forEach(x => { ok(x.a.length === 3 && x.p.length === 3 && x.p[x.b] && x.j > 0 && x.e, x.i); dessin(x.o, x.i); }); ['sac', 'bouture'].forEach(i => ok(V.ESSAIS.find(x => x.i === i).g, i + ' : avec un grand'));
+ok(!/\b\d+ ans\b/.test(L), 'pas d’âge'); ok(!/'/.test(JSON.stringify(V)), 'apostrophes courbes'); ok(/8002 5500/.test(L) && /112/.test(L) && /ne goûte jamais/.test(L), 'la sécurité'); ok(!/fetch\(|XMLHttpRequest|sendBeacon/.test(L), 'les photos ne partent pas');
+console.log(n + ' contrôles, ' + ko + ' souci(s).'); process.exit(ko ? 1 : 0);
