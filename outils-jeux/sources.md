@@ -3669,7 +3669,9 @@ Ticket H23, 28 décembre 2026. Le détail est dans [`jeu-briques/SOURCES.md`](..
 | Olympus Mons, environ 22 km ; Mauna Kea, environ 10 km depuis le fond de la mer ; la pesanteur n'est pas la seule cause (la croûte de Mars ne bouge pas) | confirmé ; le jeu dit « à peu près » | [Astronomy](https://www.astronomy.com/science/olympus-mons-mars-mega-volcano-height-formation/), [EarthDate](https://www.earthdate.org/episodes/how-tall-can-earths-mountains-get) |
 | Terre : 6 378,1 et 6 356,8 km de rayon ; Saturne : 60 268 et 54 364 km, un tour en 10,656 h | confirmé | [NASA, Terre](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html), [NASA, Saturne](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html) |
 | La liste des nombres premiers ne finit pas : Euclide, livre IX, proposition 20 | confirmé ; sa preuve part de trois nombres, comme le jeu | [Clark University](https://mathcs.clarku.edu/~djoyce/java/elements/bookIX/propIX20.html) |
+| 1/2 + 1/3 + 1/4 + … dépasse tout : Nicole Oresme, vers 1350, en regroupant les parts | confirmé ; l'année exacte varie, le jeu dit « vers » | [Wikipedia](https://en.wikipedia.org/wiki/Harmonic_series_(mathematics)), [University of Utah](https://www.math.utah.edu/history/oresme.html) |
 
+- **Hasard et fractions** : tout est calculé (1 296, les dix 6 en trop, la cloche de 12 dés, les pizzas pleines à 1/4, 1/11, 1/31 et 1/83) ; les 6 000 essais sont tirés au sort par la page.
 - **Calculé** : `node joueurs/verifier-creuser.js` refait chaque compte. **Simplifié** : la hauteur des montagnes suit seulement le poids ; l'aplatissement de Saturne suit la vitesse au carré, calé sur sa vraie valeur.
 
 ## Les phrases célèbres à savoir par cœur (`joueurs/phrases.js`, `jeu-raconter/parcoeur.js`)
