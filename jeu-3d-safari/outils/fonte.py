@@ -217,13 +217,13 @@ def fabrique_fondu(spec, sortie):
 
 
 # ------------------------------------------------------------------ les oreilles, la bouche
-def pavillon(F, base, d, face, long, larg, profil, creux, dehors, dedans, poids, bord=None, n=7, m=6, ep=.12):
-    """Une oreille creuse : une feuille en cornet, de la base vers d, ouverte vers `face`. profil(s) : la demi-largeur de 0 (base) à 1 (bout) ; creux : la profondeur."""
+def pavillon(F, base, d, face, long, larg, profil, creux, dehors, dedans, poids, bord=None, n=7, m=6, ep=.12, rond=1):
+    """Une oreille creuse : une feuille en cornet, de la base vers d, ouverte vers `face`. profil(s) : la demi-largeur de 0 (base) à 1 (bout) ; creux : la profondeur ; rond > 1 : des rangs plus serrés vers le bout, pour qu'il soit arrondi."""
     d = unit(d); f = unit(np.array(face, float) - d * np.dot(face, d)); s_ = np.cross(d, f); G = []
     for cote, q in ((1, 0), (-1, ep)):
         g = []
         for i in range(m + 1):
-            s = i / m; L = []
+            s = 1 - (1 - i / m) ** rond; L = []
             for j in range(n + 1):
                 t = j / n * 2 - 1; lw = larg * profil(s); pr = creux * (1 - t * t) * math.sin(math.pi * min(1, .25 + s * .75)) ** .8
                 p = np.array(base, float) + d * long * s + s_ * lw * t - f * (pr + q * larg * (1 - t ** 4) * (1 - s ** 6))
@@ -266,6 +266,12 @@ def nez_felin(F, fine, z, l, h, coul, sombre, ep):
     colle(F, fine, p, vers, contour, ep, coul, n=16, m=3, bosse=4)
     paire2 = [(p[0] + ep * .2, sy * l * .62, z - h * .10) for sy in (1, -1)]
     for q in paire2: t, nn = touche(fine, (9, q[1], q[2]), (-1, 0, 0)); boule(F, t + nn * ep * .15, (l * .14, l * .20, h * .15), sombre, {'tete': 1.0}, n=6, m=4, rot=rot_vers((0, 0, 1)))
+
+def vibrisses(F, fine, poils, r, coul, seg=6):
+    """Des moustaches fines et souples : poils = [(x, z, direction, longueur, retombée)], du côté gauche. Une courbe régulière, qui s'affine jusqu'au bout."""
+    for x, z, d, L, bas in poils:
+        p, n = sur_peau(fine, x, z); d = unit(d); ts = [i / seg for i in range(seg + 1)]
+        tube(F, [p + d * L * (t - .02) + np.array((-.18 * t * t * L, 0, -bas * t * t * L)) for t in ts], [r * (1 - t) ** .7 + r * .05 for t in ts], n=3, coul=lambda i, cy, p: coul, poids=lambda i, p: {'tete': 1.0})
 
 def moustaches(F, fine, x, z, L, r, coul, rangs=4, pas=.1):
     """De longs poils raides, plantés dans les babines, qui partent de côté et retombent un peu (le côté gauche)."""

@@ -619,9 +619,8 @@ export async function construit(suivi) {
   jeep.g.name = 'jeep'; M.jeep = jeep.g; M.scene.add(jeep.g);
   // le perchoir du toucan
   const tc = ANIMAUX.find(a => a.perche), pp = lieu(tc.milieu, tc.dr, tc.s);
-  const per = new THREE.Mesh(pieces.perchoir.geometry, matDecor); per.castShadow = true;
-  const th = Math.atan2(pp.z, pp.x);
-  per.rotation.y = -th + Math.PI / 2; per.position.copy(pp).addScaledVector(new V3(-Math.sin(th), 0, Math.cos(th)), 1.2); per.position.y = hauteur(per.position.x, per.position.z) - .05;
+  const th = Math.atan2(pp.z, pp.x), pied = pp.clone().addScaledVector(new V3(-Math.sin(th), 0, Math.cos(th)), 1.2);
+  const per = N.seme(N.plantes.perchoir(), [{ x: pied.x, y: hauteur(pied.x, pied.z) - .05, z: pied.z, r: -th + Math.PI / 2 }], { ombre: true, nom: 'perchoir' });
   groupes[tc.milieu].add(per);
   DEPART.forEach((a, i) => { M.betes[a.id] = new Bete(a, modeles[i]); });
   liste = Object.values(M.betes);
