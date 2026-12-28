@@ -262,5 +262,8 @@ ok(P.ACTIVITES[7].some(function (a) { return a.manches.some(function (m) { retur
 var toutLeTexte = JSON.stringify(P.ACTIVITES);
 ok(!/La Poste|Colissimo|Chronopost|[Ll]ettre verte|Mondial Relay|\bUPS\b|\bDHL\b|FedEx|Amazon/.test(toutLeTexte), 'une marque réelle s’est glissée dans les textes');
 
+// le moment « comprendre l'autre » (autre.html)
+var autre = require('../joueurs/outils/autre-verifier.js')(__dirname); ok(!autre.length, 'le chien qui aboie : ' + autre.join(' ; '));
+
 if (rates.length) { console.log(rates.map(function (r) { return '✗ ' + r; }).join('\n')); console.log('\n' + rates.length + ' défaut(s) sur ' + nb + ' contrôles'); process.exit(1); }
 console.log('Tout est bon : ' + nb + ' contrôles, ' + total + ' manches, ' + (P.ACTIVITES[4].length + P.ACTIVITES[7].length + P.ACTIVITES[9].length) + ' activités, ' + Object.keys(D.G).length + ' dessins.');
