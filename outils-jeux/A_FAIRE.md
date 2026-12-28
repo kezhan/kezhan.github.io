@@ -69,7 +69,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## Nouveaux, à ranger
 - [GR15](tickets/GR15.md) Le petit cinéma : de vraies photos pour le bœuf, et un plus beau paquebot
 - [H14](tickets/H14.md) Les grands récits : relire cinq extraits sur le livre, et trouver trois images
-- [A13](tickets/A13.md) Le cahier écrit aussi à la main, et le niveau de jeu-langues
 - [K20](tickets/K20.md) Le fil des années : relire les programmes officiels, puis le collège
 - [GR9](tickets/GR9.md) Olympiades : le terrain de chaque épreuve
 - [GR10](tickets/GR10.md) Les animaux du safari vus de près
