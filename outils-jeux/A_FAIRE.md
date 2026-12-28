@@ -76,7 +76,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [A17](tickets/A17.md) calligraphie au pinceau : essayer avec de vraies mains, et mieux voir le crochet oublié
 - [H16](tickets/H16.md) Les grandes œuvres : une meilleure photo, un personnage à déplacer
 - [A16](tickets/A16.md) le maître d'écriture, avec de vraies mains
-- [H15](tickets/H15.md) Les grandes musiques : relire un air, en ajouter d’autres
 - [H14](tickets/H14.md) Les grands récits : relire cinq extraits sur le livre, et trouver trois images
 - [K20](tickets/K20.md) Le fil des années : relire les programmes officiels, puis le collège
 - [GR6](tickets/GR6.md) Philosophie : cinq portraits à poser

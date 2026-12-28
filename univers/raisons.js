@@ -1165,6 +1165,15 @@
   de('m:cafard', {
     'j:jeu-grandes-musiques': 'Des papiers découpés dansent au-dessus de la rue. Entre dans le défilé du petit cafard, et mène la fanfare !'
   });
+  de('m:montagne', {
+    'j:jeu-grandes-musiques': 'Des yeux s’allument dans le noir, de plus en plus nombreux. Entre dans la grotte sur la pointe des pieds, et guette la petite marche !'
+  });
+  de('m:cinquieme', {
+    'j:jeu-grandes-musiques': 'Trois fenêtres étroites, une large : court, court, court, long. Entre au théâtre, et tape toi-même les quatre notes.'
+  });
+  de('m:clara', {
+    'j:jeu-grandes-musiques': 'Un ruban de musique passe du piano au violon. Entre dans le salon de Clara, et lève la main quand la chanson change de voix.'
+  });
   de('r:main', {
     'j:jeu-regards': 'Pose la main, souffle la couleur, retire la main : à l’atelier des regards, c’est le vide qui devient l’image.',
     'j:jeu-musee': 'Dans la grotte Chauvet aussi, il y a des mains sur la roche. Elles ont plus de trente mille ans, et l’on voit encore les doigts.'

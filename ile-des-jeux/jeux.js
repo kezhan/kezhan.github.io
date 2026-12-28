@@ -99,7 +99,7 @@ window.ILE_DES_JEUX = {
      texte: "Quel nombre se cache derrière un do ? Glisser du ronron du chat au chant du merle, puis fabriquer la note avec une corde, une bouteille ou une paille : le jeu l'écoute.",
      apercu: '../jeux/apercus/jeu-notes.jpg'},
     {dossier: 'jeu-grandes-musiques', titre: "Les grandes musiques", quartier: 'musique',
-     texte: "Entrer dans dix grandes musiques, de Bach à Joplin, du jasmin de Chine à l’Agbadza des Éwés. On lève la main quand l’air revient, on le suit du doigt, on enlève une voix, on dirige, on change une note, on le joue de mémoire. Et derrière chacune, une vraie histoire.",
+     texte: "Entrer dans treize grandes musiques, de Bach à Beethoven et à Clara Schumann, du jasmin de Chine à l’Agbadza des Éwés. On lève la main quand l’air revient, on le suit du doigt, on enlève une voix, on dirige, on change une note, on le joue de mémoire. Et derrière chacune, une vraie histoire.",
      apercu: '../jeux/apercus/jeu-grandes-musiques.jpg'},
     {dossier: 'jeu-aeroport', titre: "L'aéroport des petits pilotes", quartier: 'sciences', lieu: 'aeroport',
      texte: "Avec Pilou le manchot pilote, découvrir l'air, les ailes, la montgolfière et la tour de contrôle."},
