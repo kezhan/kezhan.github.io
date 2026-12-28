@@ -6,5 +6,9 @@
     { "ou": "Australie, la nuit", "quoi": "la Croix du Sud « invisible depuis la France », faux à La Réunion", "fait": "corrigé : jamais depuis Paris" },
     { "ou": "Sénégal et Mali, l’Éthiopie de 1896", "quoi": "le drapeau d’aujourd’hui, avec son étoile, était montré en 1896", "fait": "corrigé : trois bandes simples" },
     { "ou": "Origine des couleurs du Luxembourg", "quoi": "les historiens ne sont pas d’accord", "fait": "le jeu montre le blason sans affirmer ; doute écrit dans SOURCES.md" },
+    { "ou": "Accueil", "quoi": "six paires de drapeaux, sans rien qui les relie", "fait": "une carte du monde montre d’abord sept familles ; chaque famille a sa raison, et mène à un voyage" },
+    { "ou": "Familles de couleurs", "quoi": "des couleurs communes peuvent faire croire à une parenté (Roumanie et Colombie, Suisse et Danemark)", "fait": "dit dans le jeu : une famille, c’est une histoire en commun, pas une couleur" },
+    { "ou": "Croissant", "quoi": "le croissant passe souvent pour le signe de tous les pays musulmans, et pour né avec l’islam", "fait": "le jeu dit qu’il est plus ancien, et que beaucoup de ces pays n’en ont pas" },
+    { "ou": "Sources", "quoi": "lues par extraits, jamais en entier : les sites sont fermés à la séance", "fait": "dit en tête de SOURCES.md ; une relecture entière reste à faire" },
     { "ou": "Hymnes", "quoi": "les plus petits écouteront-ils quarante secondes ?", "fait": "la question arrive pendant l’écoute ; seul un vrai enfant tranchera" }
   ] }
