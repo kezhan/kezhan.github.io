@@ -1,6 +1,5 @@
-# Le décor du grand safari : la jeep et sa roue, les arbres, les rochers, la glace.   python3 outils/decor.py -> ../modeles/decor.glb
-# Chaque pièce est un petit maillage à facettes, coloré par sommet, posé à l'origine : le jeu en sème des dizaines d'exemplaires.
-# Pas de cactus dans ce désert : le Sahara n'en a pas (les cactus viennent d'Amérique). On y trouve des palmiers dattiers et des buissons secs.
+# Le décor du grand safari : la jeep et sa roue, la termitière, le rocher.   python3 outils/decor.py -> ../modeles/decor.glb
+# Chaque pièce est un petit maillage coloré par sommet, posé à l'origine. Les plantes (et le perchoir du toucan) viennent de ../joueurs/nature3d.js, la glace de monde.js.
 import sys, os, math, random
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -91,30 +90,6 @@ def roue():
 
 
 # ------------------------------------------------------------------ la savane
-def acacia():
-    """L'acacia parasol : un tronc qui se divise, une couronne plate et large."""
-    F = Forme()
-    bois, bois2 = lin('#7a5a3a'), lin('#5a4028')
-    v1, v2 = lin('#7f9a3a'), lin('#4f6e26')
-    branche(F, [(0, 0, 0), (.15, .05, 1.6), (.1, 0, 3.0)], .34, .22, bois, n=6)
-    for a, L, h in ((0.3, 2.6, 5.6), (2.3, 2.9, 5.8), (4.3, 2.4, 5.5), (5.4, 1.4, 6.0)):
-        b = (math.cos(a) * L, math.sin(a) * L, h)
-        branche(F, [(.1, 0, 2.9), (b[0] * .45, b[1] * .45, 4.4), b], .17, .07, bois2, n=5)
-        caillou(F, (b[0], b[1], h + .25), (2.3, 2.3, .55), v1, v2, n=8, m=4, bruit=.18)
-    caillou(F, (0, 0, 6.3), (2.8, 2.8, .6), v1, v2, n=9, m=4, bruit=.18)
-    return F
-
-
-def touffe():
-    F = Forme()
-    c1, c2 = lin('#d9c26a'), lin('#9a8a3a')
-    for i in range(7):
-        a = TAU * i / 7 + rnd.random(); L = .5 + rnd.random() * .5
-        b = (math.cos(a) * L * .5, math.sin(a) * L * .5, L)
-        pointe(F, (math.cos(a) * .08, math.sin(a) * .08, 0), b, .06, c2, n=3, coul2=c1, courbe=(math.cos(a) * .12, math.sin(a) * .12, 0), lisse=False)
-    return F
-
-
 def termitiere():
     F = Forme()
     t1, t2 = lin('#b9683a'), lin('#8a4a2a')
@@ -124,108 +99,16 @@ def termitiere():
     return F
 
 
+def pierre(F, c, r, g, n=10, m=7):
+    """Un bloc usé par le temps : une boule bosselée en grand, lisse au toucher, plus sombre et moussu vers le bas."""
+    d0 = len(F.v); boule(F, c, r, (1, 1, 1), n=n, m=m); c = np.array(c, float); clair, sombre = lin('#b0a79a'), lin('#6f675e')
+    for i in range(d0, len(F.v)):
+        d = unit((np.array(F.v[i]) - c) / r); x, y, z = d; k = 1 + .13 * math.sin(3.1 * x + 2.3 * z + g) + .10 * math.sin(4.3 * y - 2.7 * x + g * 2) + .06 * math.sin(6.1 * z + 5 * y + g * 3) - .10 * doux((z - .55) / .4)      # le dessus un peu plat
+        F.v[i] = tuple(c + d * r * k); F.c[i] = mel(sombre, clair, .5 + .45 * z + .25 * math.sin(5 * x + 7 * y + g))
+
+
 def rocher():
-    F = Forme()
-    caillou(F, (0, 0, .5), (1.3, 1.0, .85), lin('#b0a79a'), lin('#6f675e'), bruit=.3)
-    caillou(F, (.9, .5, .3), (.7, .6, .5), lin('#a59c90'), lin('#6f675e'), bruit=.3)
-    return F
-
-
-# ------------------------------------------------------------------ la forêt
-def arbre():
-    """Un géant de la forêt : un tronc droit à contreforts, une couronne tout en haut, des lianes."""
-    F = Forme()
-    bois, bois2 = lin('#6a5440'), lin('#4a3a2c')
-    v = [lin('#2f7a3a'), lin('#1f5a2c'), lin('#3f8f3f'), lin('#256a36')]
-    branche(F, [(0, 0, 0), (0, 0, 4), (.2, .1, 9), (.1, 0, 13)], .75, .4, bois, n=7)
-    for i in range(5):
-        a = TAU * i / 5 + .3
-        quad(F, [(math.cos(a) * .5, math.sin(a) * .5, 0), (math.cos(a) * 2.0, math.sin(a) * 2.0, 0), (math.cos(a) * .6, math.sin(a) * .6, 2.6)], bois2)
-        quad(F, [(math.cos(a) * .6, math.sin(a) * .6, 2.6), (math.cos(a) * 2.0, math.sin(a) * 2.0, 0), (math.cos(a) * .5, math.sin(a) * .5, 0)], bois2)
-    for k, (x, y, z, r) in enumerate([(0, 0, 14.5, 4.6), (3.2, 1.0, 12.8, 3.2), (-2.8, 1.8, 13.2, 3.4), (.5, -3.2, 12.6, 3.0), (-1.5, -1.5, 16.2, 2.8)]):
-        caillou(F, (x, y, z), (r, r, r * .62), v[k % 4], v[(k + 1) % 4], n=8, m=5, bruit=.22)
-    for a, L in ((1.0, 6.5), (3.4, 8.0), (5.0, 5.0)):
-        x, y = math.cos(a) * 2.6, math.sin(a) * 2.6
-        branche(F, [(x, y, 12.5), (x * 1.05, y * 1.05, 12.5 - L * .5), (x * .95, y * .95, 12.5 - L)], .05, .035, lin('#3f6a2e'), n=3)
-    return F
-
-
-def palmier(dattes=False):
-    F = Forme()
-    bois = lin('#8a6a48') if dattes else lin('#7a6248')
-    v1, v2 = (lin('#6f9a4a'), lin('#4a7434')) if dattes else (lin('#3f9a44'), lin('#27702f'))
-    H = 6.5
-    tronc = [(0.0, 0, 0), (.35, 0, H * .35), (.5, 0, H * .7), (.4, 0, H)]
-    branche(F, tronc, .3, .2, bois, n=6)
-    for i in range(9):
-        a = TAU * i / 9 + .2; L = 3.2 + .5 * (i % 2)
-        dx, dy = math.cos(a), math.sin(a)
-        pts = [(.4 + dx * L * t, dy * L * t, H + 1.1 * math.sin(math.pi * t * .9) - 1.9 * t * t) for t in (0, .25, .5, .75, 1)]
-        tube(F, pts, [.06, .34, .38, .28, .03], [.03, .04, .04, .03, .01], cote=(-dy, dx, 0), n=4, coul=lambda i, cy, p: mel(v2, v1, i / 4), lisse=False)
-    if dattes:
-        for a in (.5, 2.6, 4.4):
-            caillou(F, (.4 + math.cos(a) * .35, math.sin(a) * .35, H - .45), (.2, .2, .32), lin('#c9762a'), lin('#8a4a1a'), n=5, m=3, bruit=.1)
-    return F
-
-
-def fougere():
-    """Une plante basse à grandes feuilles."""
-    F = Forme()
-    v1, v2 = lin('#4fae4a'), lin('#2a7a36')
-    for i in range(8):
-        a = TAU * i / 8 + rnd.random() * .4; L = 1.3 + rnd.random() * .6
-        dx, dy = math.cos(a), math.sin(a)
-        pts = [(dx * L * t, dy * L * t, .15 + 1.3 * math.sin(math.pi * t * .8) * .8) for t in (0, .3, .6, 1)]
-        tube(F, pts, [.05, .3, .26, .02], [.02, .03, .03, .01], cote=(-dy, dx, 0), n=4, coul=lambda i, cy, p: mel(v2, v1, i / 3), lisse=False)
-    return F
-
-
-def perchoir():
-    """Une vieille souche et sa branche : le toucan s'y pose (le dessus de la branche est à 2,2 m, au-dessus de x = 1,2)."""
-    F = Forme()
-    bois, mousse = lin('#6a5440'), lin('#5a8a3a')
-    branche(F, [(0, 0, 0), (.1, 0, 1.4), (0, 0, 2.6)], .34, .2, bois, n=6)
-    branche(F, [(0, 0, 2.0), (.7, 0, 2.12), (1.9, 0, 2.12)], .11, .07, bois, n=6)
-    caillou(F, (0, 0, 2.7), (.42, .42, .3), mousse, lin('#3a6a2a'), n=6, m=4)
-    for a in (0, 2.2, 4.1):
-        pts = [(1.85 + math.cos(a) * .5 * t, math.sin(a) * .5 * t, 2.12 + .3 * t - .5 * t * t) for t in (0, .5, 1)]
-        tube(F, pts, [.03, .14, .02], [.01, .02, .01], cote=(-math.sin(a), math.cos(a), 0), n=4, coul=lambda i, cy, p: lin('#3f9a44'), lisse=False)
-    return F
-
-
-# ------------------------------------------------------------------ la banquise
-def iceberg():
-    F = Forme()
-    g1, g2, g3 = lin('#ffffff'), lin('#d4eefa'), lin('#9fd4ee')
-    for (x, y, r, h, n) in ((0, 0, 3.2, 6.5, 6), (2.6, 1.2, 2.2, 4.0, 5), (-2.4, .8, 2.4, 3.2, 5), (.6, -2.4, 2.0, 2.6, 5)):
-        a0 = rnd.random() * 3
-        base = [(x + math.cos(a0 + TAU * i / n) * r * (.8 + .4 * rnd.random()), y + math.sin(a0 + TAU * i / n) * r * (.8 + .4 * rnd.random()), -.6) for i in range(n)]
-        haut = [(x + (p[0] - x) * .32 + .3, y + (p[1] - y) * .32, h * (.8 + .3 * rnd.random())) for p in base]
-        for i in range(n):
-            j = (i + 1) % n
-            quad(F, [base[i], base[j], haut[j], haut[i]], [g3, g3, g1, g1] if i % 2 else [g2, g2, g1, g1])
-        F.face([F.som(p, g1) for p in haut], False)
-    return F
-
-
-def glacon():
-    """Un bloc de glace posé sur la banquise."""
-    F = Forme()
-    caillou(F, (0, 0, .45), (1.2, .9, .7), lin('#f6fcff'), lin('#9fd0e8'), n=6, m=4, bruit=.3)
-    caillou(F, (.9, .6, .25), (.6, .5, .4), lin('#ffffff'), lin('#b6dcee'), n=5, m=3, bruit=.3)
-    return F
-
-
-# ------------------------------------------------------------------ le désert
-def buisson():
-    F = Forme()
-    b1, b2 = lin('#a89a5a'), lin('#7a6a3a')
-    for i in range(9):
-        a = TAU * i / 9 + rnd.random(); L = .6 + rnd.random() * .5
-        e = .5 + rnd.random() * .5
-        b = (math.cos(a) * L * e, math.sin(a) * L * e, L * (1.2 - e))
-        pointe(F, (0, 0, 0), b, .05, b2, n=3, coul2=b1, courbe=(0, 0, .15), lisse=False)
-    caillou(F, (0, 0, .5), (.55, .55, .35), lin('#9aa05a'), lin('#6a7038'), n=6, m=3, bruit=.3)
+    F = Forme(); pierre(F, (0, 0, .42), np.array((1.3, 1.0, .85)), 1.0); pierre(F, (1.0, .55, .22), np.array((.7, .6, .5)), 4.0, 8, 5)
     return F
 
 
@@ -233,9 +116,7 @@ if __name__ == '__main__':
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mat = materiau('decor', .85)
     stats = {}
-    for nom, F in (('jeep', jeep()), ('roue', roue()), ('acacia', acacia()), ('touffe', touffe()), ('termitiere', termitiere()), ('rocher', rocher()),
-                   ('arbre', arbre()), ('palmier', palmier()), ('dattier', palmier(True)), ('fougere', fougere()), ('perchoir', perchoir()),
-                   ('iceberg', iceberg()), ('glacon', glacon()), ('buisson', buisson())):
+    for nom, F in (('jeep', jeep()), ('roue', roue()), ('termitiere', termitiere()), ('rocher', rocher())):
         F.objet(nom, mat); stats[nom] = F.tris()
     f = os.path.join(ICI, '..', 'modeles', 'decor.glb')
     exporte(f)

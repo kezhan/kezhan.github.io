@@ -4,10 +4,10 @@ Rien ici n'est chargé par le jeu : ce sont les scripts qui ont fabriqué `../mo
 
 ## Les modèles (Blender en Python)
 
-    pip install bpy numpy
+    pip install bpy numpy scipy
     python3 outils/animaux.py            # les 14 animaux, l'éléphanteau et l'ourson -> modeles/*.glb
     python3 outils/animaux.py lion       # un seul
-    python3 outils/decor.py              # la jeep, sa roue, les arbres, les rochers, la glace -> modeles/decor.glb
+    python3 outils/decor.py              # la jeep, sa roue, la termitière, le rocher -> modeles/decor.glb
     python3 outils/allege.py             # à lancer ensuite : couleurs, normales et poids de peau passent en octets (un tiers de moins)
 
 - `safarilib.py` : la bibliothèque (reprise de celle du musée des dinosaures, sans les os). Un animal est décrit par des
@@ -15,7 +15,7 @@ Rien ici n'est chargé par le jeu : ce sont les scripts qui ont fabriqué `../mo
   tire un seul maillage coloré par sommet, avec un squelette et des poids de peau.
 - `animaux.py` : les mesures de chaque animal (tailles vraies, 1 unité = 1 mètre ; le jeu grossit les petits pour qu'on
   les voie de la jeep), leurs couleurs et leurs motifs (rayures, taches).
-- `decor.py` : les pièces du décor, à facettes. Le jeu les sème en instances.
+- `decor.py` : la jeep, la termitière, le rocher. Le jeu les sème en instances. Les plantes et le perchoir du toucan sont dans `joueurs/nature3d.js`.
 - Il n'y a pas d'animation dans les fichiers : la marche, la tête, la queue, les oreilles, la trompe sont jouées par le
   jeu sur les os (`monde.js`, classe `Bete`). Noms des os : `bassin`, `dos`, `poitrine`, `cou1…`, `tete`, `queue1…`,
   `haut_av.G`, `bas_av.G`, `haut_ar.G`… , `oreille.G`, `trompe1…`, `aile.G`, `nageoire.G`.
@@ -26,6 +26,7 @@ Rien ici n'est chargé par le jeu : ce sont les scripts qui ont fabriqué `../mo
 - `fonte.py` : fond les pièces d'un animal en une seule peau, la réduit, puis pose les yeux, la truffe et la bouche sur la peau réduite.
 - `../betes.js` : ce que le jeu ajoute sans rien télécharger : rides, écailles, plumes, taches, touffes de poils, regard, paupières,
   respiration. Aux qualités 3 et 4, l'animal redevient lisse, sans poils.
+- La taille d’un œil (troisième nombre de `yeux`) n’est arrivée au jeu qu’au ticket GR22 : les modèles faits avant (caïman, capucin, dromadaire, girafe, jaguar, ours, ourson, toucan, zèbre) ont encore un œil d’un centième de leur longueur. En refaire un change son œil : le regarder.
 - `outils/pres.js dossier [--animaux=ours,lion] [--q=0] [--calme] [--tete] [--racine=ancienne version]` : une planche de huit vues par animal, ou de la tête seule avec `--tete`.
 - `outils/images.js` : refait les portraits `images/*.webp` de « La piste du ranger » ; à relancer quand un modèle change.
 - Ce qu'un animal peut ajouter à ses mesures : `teinte` (une couleur nette selon l'endroit, posée après le fondu), `tisse` (une peau en anneaux réguliers
