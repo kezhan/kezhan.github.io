@@ -267,7 +267,7 @@
     V.onpointermove = function (ev) { if (cours === null || nb > 140) return; var q = ici(ev), a = cours.split(' '), n = a.length; if (Math.abs(+a[n - 2] - q[0]) + Math.abs(+a[n - 1] - q[1]) < 2) return; cours += ' ' + q.join(' '); nb++; G.innerHTML = traits(d.concat([cours])); };
     V.onpointerup = V.onpointercancel = function () { if (cours === null) return; d.push(cours); cours = null; etat.traits = d.length; };
     var l = document.createElement('label'); l.className = 'phrase'; l.innerHTML = '<span>' + insec('Mon histoire, si je veux l’écrire') + '</span><textarea id="phrase" maxlength="160" rows="3" autocomplete="off"></textarea>'; var A = l.querySelector('textarea'); A.value = insec(debut || '');
-    outils(l, rang(bouton('Je la garde', 'un', function () { var q = A.value.replace(/\s+/g, ' ').trim(); if (!d.length && !q) return dit('Dessine un trait, ou écris un mot !', 'pense'); inventee(poser({ q: q, a: -1, c: 0, d: d })); }), bouton('Reprendre', '', function () { d.pop(); etat.traits = d.length; G.innerHTML = traits(d); })));
+    outils(l, rang(bouton('Je la garde', 'un', function () { var q = A.value.replace(/\s+/g, ' ').trim(); if (!d.length && !q) return dit('Dessine un trait, ou écris un mot !', 'pense'); inventee(poser({ q: q, a: -1, c: 0, d: d })); }), bouton('Reprendre', '', function () { d.pop(); etat.traits = d.length; G.innerHTML = traits(d); }))).className = 'libre';
     dit('Ta page à toi ! Dessine avec ton doigt, ou écris ton histoire.', 'content');
   }
 
