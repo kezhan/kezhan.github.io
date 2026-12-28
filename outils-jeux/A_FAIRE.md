@@ -12,7 +12,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## D’urgence (demandé le 26 décembre)
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
 - [E5](tickets/E5.md) Les cartes d’objets qui évoluent vers un but : boulier, calculatrice, ordinateur (juste après les lieux plus grands de D6)
-- [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments, le dehors et les épreuves du Dojo et du Duché sont faits ; reste une épreuve d’un autre genre dans les quatre autres bâtiments)
+- [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments, le dehors et les épreuves du Dojo, du Duché et d’Albion sont faits ; reste une épreuve d’un autre genre à Germania, au Jardin et à l’Observatoire)
 
 ## Les activités de la vraie vie
 - [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (demandé le 26 décembre, prioritaire)
@@ -61,7 +61,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [C1](tickets/C1.md) Safari : série difficile
 - [C2](tickets/C2.md) Abeilles : série difficile
 - [C3](tickets/C3.md) Sentier : série difficile
-- [D1](tickets/D1.md) Petits films d’explication
 - [D4](tickets/D4.md) L'essai du premier contact, partie cartes
 - [E1](tickets/E1.md) La police dans le site
 - [E2](tickets/E2.md) Jouer sans connexion
@@ -71,12 +70,14 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR10](tickets/GR10.md) Les animaux du safari vus de près
+- [GR11](tickets/GR11.md) Le musée des dinosaures : la rotonde et le bac de fouille
+- [GR12](tickets/GR12.md) Dinosaures : enlever du modèle le vieux paysage, et des plumes là où la science le dit
 - [GR8](tickets/GR8.md) Explorer l’univers : un vrai dessin pour chaque idée
 - [GR7](tickets/GR7.md) La malle aux petites histoires : neuf vraies images à prendre
 - [A12](tickets/A12.md) Écrire à la main partout, et vérifier l’écriture dans toutes les langues
 - [P12](tickets/P12.md) Cahier : français du CE2
 - [A4](tickets/A4.md) Le labo des cristaux
-- [GR1](tickets/GR1.md) Safari et dinosaures en 3D : un vrai paysage
 - [GR2](tickets/GR2.md) Des accueils qui racontent un lieu
 - [GR5](tickets/GR5.md) Le cahier de l’école et la carte des idées : moins de cases, plus d’images
 - [GR6](tickets/GR6.md) Philosophie : cinq portraits à poser

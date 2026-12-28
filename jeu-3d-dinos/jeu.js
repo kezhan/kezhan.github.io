@@ -7,11 +7,16 @@ import * as THREE from './lib/three-gltf.min.js';
 import { cherche, repos, petiteImage } from './chargeur.js';
 import { ANIMAUX, PERIODES, SALLES, MISSIONS, groupes } from './donnees.js';
 import { M9, SALLES9 } from './donnees9.js';
+import { creeNature } from '../joueurs/nature3d.js';
+import { creeForet } from './foret.js';
+import { creePas } from '../joueurs/pas3d.js';
+import { creeAmbiance } from '../joueurs/sons-nature.js';
 
 const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V3 = THREE.Vector3;
+const N = creeNature(THREE, { calme }); let foret = null;      // le ciel, la brume, l'eau, les plantes : ../joueurs/nature3d.js et foret.js
 const SOCLE = 0.5;
 const borne = (x, a, b) => Math.max(a, Math.min(b, x));
 const doux = t => { t = borne(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -57,6 +62,12 @@ const Son = {
   brosse() { this.bruit(.09, 3200 + Math.random() * 1200, .05); },
   toc() { this.note(660, .07, 'sine', .08); }
 };
+// dehors, une forêt humide ; au musée, rien. Des insectes et des grenouilles, oui ; d'oiseaux, seulement au Crétacé
+const Air = creeAmbiance(() => Son.actif && Son.ctx); let tAir = 0;
+function ambianceSonore() {
+  const d = amb.m >= 1, f = foret && foret.nom, a = foret ? foret.averse : 0;
+  Air.regle(!d ? {} : f === 'fouille' ? { vent: .6 } : { vent: .3, criquets: .5 * (1 - a), grenouilles: f === 'trias' || f === 'mixte' ? 0 : .6, gouttes: .6, oiseaux: f === 'cretace' ? .5 * (1 - a) : 0, grave: .8, pluie: a });
+}
 let dernierDit = '';
 const parole = { u: null, fin: null };      // la phrase en cours (gardée : sans cela Chrome l'oublie avant la fin)
 function dire(t, garde = true) {
@@ -94,16 +105,16 @@ try { if (window.MUSEE_GL !== false) rendu = new THREE.WebGLRenderer({ canvas: t
 // Le nombre de points dessinés : jamais plus de 1,75 par point d'écran, ni plus de 2,4 millions en tout (sauf écran géant) ;
 // puis la qualité baisse toute seule si l'appareil peine (voir `mesure`).
 const qualite = { niveau: Q.has('q') ? +Q.get('q') || 0 : 0, fixe: Q.has('q'), pr: 1, n: 0, somme: 0, attente: 0, vite: 0, montees: 0, ombres: 1024 };
-const NIVEAUX = [{ k: 1, ombres: 1024 }, { k: .8, ombres: 1024 }, { k: .65, ombres: 512 }, { k: .5, ombres: 512 }, { k: .5, ombres: 0 }];
+const NIVEAUX = [{ k: 1, ombres: 1024, nature: 1 }, { k: .8, ombres: 1024, nature: .65 }, { k: .65, ombres: 512, nature: .4 }, { k: .5, ombres: 512, nature: .25 }, { k: .5, ombres: 0, nature: 0 }, { k: .4, ombres: 0, nature: 0, bas: .47 }];
 function prDeBase() { const d = window.devicePixelRatio || 1; return Math.max(Math.min(d, 1), Math.min(d, 1.75, Math.sqrt(2.4e6 / Math.max(1, innerWidth * innerHeight)))); }
 function regleQualite() {
-  const N = NIVEAUX[qualite.niveau = borne(qualite.niveau, 0, NIVEAUX.length - 1)];
-  qualite.pr = Math.max(Math.min(.6, prDeBase()), prDeBase() * N.k);
-  rendu.setPixelRatio(qualite.pr);
-  if (N.ombres !== qualite.ombres) {
-    qualite.ombres = N.ombres;
-    soleil.castShadow = N.ombres > 0;
-    if (N.ombres) { soleil.shadow.mapSize.set(N.ombres, N.ombres); if (soleil.shadow.map) { soleil.shadow.map.dispose(); soleil.shadow.map = null; } }
+  const Q_ = NIVEAUX[qualite.niveau = borne(qualite.niveau, 0, NIVEAUX.length - 1)];
+  qualite.pr = Math.max(Math.min(Q_.bas || .6, prDeBase()), prDeBase() * Q_.k);
+  rendu.setPixelRatio(qualite.pr); N.detail(Q_.nature);
+  if (Q_.ombres !== qualite.ombres) {
+    qualite.ombres = Q_.ombres;
+    soleil.castShadow = Q_.ombres > 0;
+    if (Q_.ombres) { soleil.shadow.mapSize.set(Q_.ombres, Q_.ombres); if (soleil.shadow.map) { soleil.shadow.map.dispose(); soleil.shadow.map = null; } }
   }
   qualite.n = qualite.somme = qualite.vite = 0; qualite.attente = performance.now() + 700; sale = 4;
 }
@@ -142,16 +153,11 @@ const mat = {
   fossile: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, color: 0xd8c4a0 }),
   peau: new THREE.MeshLambertMaterial({ vertexColors: true }),
   aile: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
-  objet: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7 }),
+  objet: N.habille(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7 })),
   musee: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
   vitre: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }),
   rayons: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
-  sol: new THREE.MeshLambertMaterial({ vertexColors: true, color: 0xf4f4f4, side: THREE.DoubleSide }),
-  plantes: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
-  lointain: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
-  eau: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .16, metalness: .1 }),
-  // les ombres peintes sous les plantes lointaines (trop loin pour la vraie ombre du soleil) : elles assombrissent le sol
-  ombres: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.MultiplyBlending, premultipliedAlpha: true, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+  sol: N.habille(new THREE.MeshLambertMaterial({ vertexColors: true }), { grain: true, sorte: true }),
   fantome: new THREE.MeshBasicMaterial({ color: 0xcfe9ff, transparent: true, opacity: .2, depthWrite: false }),
   brille: new THREE.MeshBasicMaterial({ color: 0xffe28a, transparent: true, opacity: .5, depthWrite: false })
 };
@@ -164,21 +170,7 @@ const objets = {};                       // enfant, bus, maison
 
 function ombres(o, jette, recoit) { o.traverse(m => { if (m.isMesh) { m.castShadow = jette; m.receiveShadow = recoit; } }); }
 
-function fabriqueCiel() {
-  const R = 3600, g = new THREE.SphereGeometry(R, 32, 24), p = g.attributes.position, c = new Float32Array(p.count * 3);
-  const haut = new THREE.Color('#2f7fdc'), mi = new THREE.Color('#7fbdf0'), bas = new THREE.Color('#cfe6f2'), chaud = new THREE.Color('#f3ead2'), sol = new THREE.Color('#a9c98a'), k = new THREE.Color();
-  for (let i = 0; i < p.count; i++) {
-    const y = p.getY(i) / R;
-    // un bleu profond en haut, plus clair vers l'horizon, et une lueur chaude du côté du soleil
-    if (y >= 0) { k.copy(bas).lerp(mi, Math.pow(Math.min(1, y * 3.2), .7)).lerp(haut, Math.pow(y, .75)); const s = borne((p.getX(i) * .64 + p.getZ(i) * .77) / R, 0, 1); k.lerp(chaud, s * s * Math.pow(1 - y, 6) * .55); }
-    else k.copy(bas).lerp(sol, borne(-y * 6, 0, 1));
-    c.set([k.r, k.g, k.b], i * 3);
-  }
-  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-  ciel = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
-  ciel.renderOrder = 9; ciel.frustumCulled = false;      // dessiné après le reste : le ciel caché par le paysage ne coûte rien
-  scene.add(ciel);
-}
+function fabriqueCiel() { ciel = N.ciel(3600); scene.add(ciel); }
 
 // l'ambiance : 0 = dans le musée, 1 = dans le paysage. Entre les deux, les murs se dissolvent.
 const amb = { m: -1 };
@@ -195,15 +187,16 @@ function ambiance(m) {
   mat.musee.opacity = mat.vitre.opacity = mat.rayons.opacity = 1 - m;
   const f = m >= 1 ? brume : null;
   scene.fog = f;
-  hemi.color.copy(C('#dfe8ff', '#d6ecff', m)); hemi.groundColor.copy(C('#4a4038', '#8f9a62', m)); hemi.intensity = 1.0 - .42 * m;
-  soleil.color.copy(C('#fff4dc', '#fff2cf', m)); soleil.intensity = 3.2 - 1.45 * m;
+  hemi.color.copy(C('#dfe8ff', '#e2f0ea', m)); hemi.groundColor.copy(C('#4a4038', '#7f9468', m)); hemi.intensity = 1.0 + .75 * m;
+  soleil.color.copy(C('#fff4dc', '#ffeec0', m)); soleil.intensity = 3.2 + .5 * m; if (portee) eclaire(soleil.target.position.clone(), portee);
   appoint.intensity = .55 - .25 * m;
 }
 let portee = 10;
 function eclaire(centre, r) {      // le soleil suit ce qu'on regarde, l'ombre couvre un rayon r
   portee = r;
   soleil.target.position.copy(centre);
-  soleil.position.copy(centre).add(new V3(.42, 1, .5).multiplyScalar(r * 2.4));
+  // au musée, les projecteurs ; dehors, le soleil bas derrière les arbres
+  soleil.position.copy(centre).add(new V3(.42, 1, .5).lerp(N.U.nSoleil.value.clone().multiplyScalar(1.17), Math.max(0, amb.m)).multiplyScalar(r * 2.4));
   const c = soleil.shadow.camera;
   c.left = c.bottom = -r * 1.25; c.right = c.top = r * 1.25; c.near = .5; c.far = r * 6; c.updateProjectionMatrix();
   appoint.position.set(-r, r * .8, -r * 1.5);
@@ -228,7 +221,7 @@ function distPour(larg, haut, mx = 1.3, my = 1.6) {
 }
 function taille() {
   const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
-  const pr = Math.max(Math.min(.6, prDeBase()), prDeBase() * NIVEAUX[qualite.niveau].k);
+  const pr = Math.max(Math.min(NIVEAUX[qualite.niveau].bas || .6, prDeBase()), prDeBase() * NIVEAUX[qualite.niveau].k);
   if (Math.abs(pr - qualite.pr) > .01) { qualite.pr = pr; rendu.setPixelRatio(pr); }
   rendu.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); sale = 4;
 }
@@ -293,33 +286,10 @@ function installeDecor(g) {
   const ry = prends('musee_rayons'); ry.material = mat.rayons; ry.renderOrder = 3;
   m.material = mat.musee; v.material = mat.vitre; socle.material = mat.musee; m.receiveShadow = true; socle.receiveShadow = true;
   musee.add(m, v, ry); monde.add(socle);
-  // le paysage : le sol (avec un grain dessiné pour qu'il ne soit jamais un aplat), l'eau, les ombres peintes, les plantes
-  // rangées par secteurs (ceux qui sont hors champ ne sont pas dessinés) et les lointains
-  const sol = prends('sol'), ps = sol.geometry.attributes.position, uv = new Float32Array(ps.count * 2);
-  for (let i = 0; i < ps.count; i++) { uv[i * 2] = ps.getX(i) / 9; uv[i * 2 + 1] = ps.getZ(i) / 9; }
-  sol.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  mat.sol.map = grainDuSol(); sol.material = mat.sol; sol.receiveShadow = true;
-  const eau = prends('eau'); eau.material = mat.eau;
-  const om = prends('ombres'), co = om.geometry.attributes.color, c2 = new Float32Array(co.count * 3);
-  for (let i = 0; i < co.count; i++) { const f = co.getX(i); c2.set([1 - f * 1.05, 1 - f * .8, 1 - f * .95], i * 3); }
-  om.geometry.setAttribute('color', new THREE.BufferAttribute(c2, 3)); om.material = mat.ombres; om.renderOrder = 1;
-  const loin = prends('lointain'); loin.material = mat.lointain;
-  paysage.add(sol, eau, om, loin);
-  for (let i = 0, pl; (pl = prends('plantes' + i)); i++) { pl.material = mat.plantes; paysage.add(pl); }
+  // le paysage : le sol du modèle, et tout ce qui y pousse (foret.js)
+  const sol = prends('sol'); sol.material = mat.sol; sol.receiveShadow = true; paysage.add(sol);
+  foret = creeForet(THREE, N, paysage, sol); N.detail(NIVEAUX[qualite.niveau].nature);
   for (const n of ['enfant', 'bus', 'maison']) { const o = prends(n); o.material = mat.objet; o.castShadow = true; objets[n] = o; reserve.add(o); }
-}
-/** Une petite image qui se répète : des touffes claires et sombres, des brins, des grains de terre. Elle multiplie la couleur du sol. */
-function grainDuSol() {
-  const n = 256, c = document.createElement('canvas'); c.width = c.height = n;
-  const x = c.getContext('2d');
-  x.fillStyle = '#e6e6e6'; x.fillRect(0, 0, n, n);
-  let g = 12345; const h = () => (g = (g * 16807) % 2147483647) / 2147483647;
-  const tache = (px, py, r, coul) => { for (const dx of [-n, 0, n]) for (const dy of [-n, 0, n]) { const d = x.createRadialGradient(px + dx, py + dy, 0, px + dx, py + dy, r); d.addColorStop(0, coul); d.addColorStop(1, coul.replace(/[\d.]+\)$/, '0)')); x.fillStyle = d; x.fillRect(px + dx - r, py + dy - r, 2 * r, 2 * r); } };
-  for (let i = 0; i < 70; i++) tache(h() * n, h() * n, 14 + h() * 30, h() < .5 ? 'rgba(255,255,255,.22)' : 'rgba(150,160,120,.2)');
-  for (let i = 0; i < 900; i++) { const px = h() * n, py = h() * n, l = 2 + h() * 5, a = (h() - .5) * 1.2; x.strokeStyle = h() < .55 ? 'rgba(255,255,240,.28)' : 'rgba(110,130,90,.3)'; x.lineWidth = 1; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.sin(a) * l, py - Math.cos(a) * l); x.stroke(); }
-  for (let i = 0; i < 260; i++) { x.fillStyle = h() < .5 ? 'rgba(120,105,80,.3)' : 'rgba(255,250,225,.3)'; x.fillRect(h() * n, h() * n, 1 + h() * 2, 1 + h() * 2); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
-  return t;
 }
 function installeAnimal(id, g) {
   deplie(g.scene);
@@ -327,13 +297,19 @@ function installeAnimal(id, g) {
   const animal = g.scene.getObjectByName('animal');
   a.racine.add(animal); reserve.add(a.racine);
   // la peau garde l'image de ses motifs (rayures, taches, écailles), qui multiplie les couleurs peintes sur les sommets
-  animal.traverse(o => { if (o.isMesh) { const peau = o.material.map; o.material = (id === 'pteranodon' ? mat.aile : mat.peau).clone(); if (peau) o.material.map = peau; o.frustumCulled = false; o.castShadow = true; a.chair = o; } });
+  animal.traverse(o => { if (o.isMesh) { const peau = o.material.map; o.material = (id === 'pteranodon' ? mat.aile : mat.peau).clone(); if (peau) o.material.map = peau; N.habille(o.material, { peau: { finesse: id === 'pteranodon' ? 1.2 : .55, force: .34 } }); o.frustumCulled = false; o.castShadow = true; o.receiveShadow = false; a.chair = o; } });
   a.paupieres = []; animal.traverse(o => { if (o.isBone && /^paupiere/.test(o.name)) a.paupieres.push(o); });
+  if (!ANIMAUX[id].vol) { a.deux = id === 'trex' || id === 'plateosaure'; a.pieds = creePas(THREE, a.racine, a.chair, { appui: a.deux ? .6 : .64, leve: a.deux ? .16 : .11, ne: a.deux ? /_av/ : null, decale: (av, dr) => dr * .5 + av * .25 }); }
+  a.animal = animal; a.y0 = animal.position.y; a.avance = null;
   a.tClin = 1 + Math.random() * 3; a.clin = 0;
   const b = new THREE.Box3().setFromObject(a.chair);
   a.boite = b; a.L = b.max.x - b.min.x; a.H = b.max.y - Math.min(0, b.min.y); a.W = b.max.z - b.min.z; a.cx = (b.max.x + b.min.x) / 2; a.ymin = b.min.y;
   a.mix = new THREE.AnimationMixer(animal);
   a.act = {}; for (const c of g.animations) a.act[c.name] = a.mix.clipAction(c);
+  // la tête et le cou, pour le regard : seulement les os que toutes les animations remettent en place à chaque image
+  animal.updateMatrixWorld(true); a.nuque = []; const qr = animal.getWorldQuaternion(new THREE.Quaternion()).invert();
+  animal.traverse(o => { if (o.isBone && /^(cou\d|tete)$/.test(o.name) && g.animations.every(c => c.tracks.some(t => t.name === o.name + '.quaternion'))) { const p = o.parent.getWorldQuaternion(new THREE.Quaternion()).premultiply(qr); a.nuque.push({ o, p, i: p.clone().invert() }); } });
+  a.regard = 0; a.tRegard = Math.random() * 9;
   for (const o of [...g.scene.children]) if (o.name.startsWith('os_')) {
     o.material = mat.os; o.castShadow = true; o.userData.maison = o.position.clone();
     a.os[o.name.slice(3)] = o; reserve.add(o);
@@ -365,7 +341,7 @@ async function demarre() {
   toile.addEventListener('webglcontextrestored', () => { clearTimeout(tPerte); $('panne').hidden = true; sale = 8; });
   $('recharge').onclick = $('recharge2').onclick = () => location.reload();
   branche();
-  window.__jeu = { etat, A, vue, THREE, cam, scene, rendu, qualite, soleil, anims: () => anims.length, get ips() { return ips; }, get dessinees() { return nDessin; }, get dessins() { return rendu.info.render; }, get pret() { return tousPrets; } };
+  window.__jeu = { etat, A, marche, vue, THREE, cam, scene, rendu, qualite, soleil, anims: () => anims.length, get ips() { return ips; }, get dessinees() { return nDessin; }, get dessins() { return rendu.info.render; }, get pret() { return tousPrets; } };
   const age = +Q.get('age'), mi = +Q.get('m');
   if (SERIES.includes(age) && MISSIONS[age][mi - 1]) { serie(age); joue(mi - 1); } else accueil();
   reprise();
@@ -377,6 +353,21 @@ function cligne(a, dt) {
   if (a.clin <= 0 && (a.tClin -= dt) < 0 && !calme) { a.clin = .2; a.tClin = 2.2 + Math.random() * 3.5; }
   const f = a.clin > 0 ? Math.sin(Math.PI * (1 - (a.clin -= dt) / .2)) : 0;
   for (const p of a.paupieres) p.scale.setScalar(1 + 1.45 * Math.max(0, f));
+}
+/** De temps en temps, il tourne la tête vers nous, puis regarde ailleurs. */
+const qy = new THREE.Quaternion(), qz = new THREE.Quaternion(), HAUT = new V3(0, 1, 0), oeil = new V3();
+/** Il marche pour de bon : chaque pied reste où il s'est posé (../joueurs/pas3d.js). `devant(s)` : la place de l'animal dans s secondes. Rend sa vitesse, en mètres par seconde. */
+function marche(a, d, cadence, devant) {
+  const clip = a.act.marche.getClip().duration, T = clip / cadence, appui = a.deux ? .6 : .64;
+  a.avance = dt => { a.animal.position.y = a.y0 - a.pieds.pose(dt, { ph: a.act.marche.time / clip - .5 + appui / 2, T, devant }); };
+  return 1.7 * Math.sin(d.pas) * d.jambe / (appui * T);
+}
+function regarde(a, dt) {
+  if (!a.nuque.length || calme) return;
+  a.tRegard += dt; a.racine.worldToLocal(oeil.copy(cam.position)); let v = Math.atan2(-oeil.z, oeil.x); if (Math.abs(v) > 2.3) v = 0;
+  v = borne(v, -.75, .75) * doux((Math.sin(a.tRegard * .45) + .25) * 2) + Math.sin(a.tRegard * .8) * .08; a.regard += (v - a.regard) * Math.min(1, dt * 1.5);
+  qy.setFromAxisAngle(HAUT, a.regard / a.nuque.length);
+  for (const n of a.nuque) n.o.quaternion.premultiply(qz.copy(n.i).multiply(qy).multiply(n.p));
 }
 /** Une petite image de l'animal, prise avec la même 3D (pour la frise et les boutons). */
 function vignette(id) {
@@ -413,7 +404,7 @@ function image(t) {
   }
   if (anims.length) anims = anims.filter(a => !a.mort);
   for (const f of maj) if (f(dt, t / 1000) !== false) bouge = true;
-  for (const id in A) if (A[id].racine.parent !== reserve) { A[id].mix.update(dt); cligne(A[id], dt); bouge = true; }
+  for (const id in A) if (A[id].racine.parent !== reserve) { A[id].mix.update(dt); regarde(A[id], dt); if (A[id].avance) A[id].avance(dt); cligne(A[id], dt); bouge = true; }
   // caméra
   if (vue.suit) vue.b.cible.copy(vue.suit());
   if (vue.auto && !calme && !pointeur.tient) vue.b.az += vue.auto * dt;
@@ -437,7 +428,8 @@ function image(t) {
   }
   if (!bouge && t - tDessin < 500) { suivi = false; return; }
   placeCam();
-  if (ciel.visible) ciel.position.copy(cam.position);
+  if (amb.m >= 0) foret.image(t / 1000, amb.m >= 1); N.image(dt, cam);
+  if (t - tAir > 400) { tAir = t; ambianceSonore(); }
   soleil.shadow.needsUpdate = nDessin % 2 === 0 || sale > 0 || !bouge;
   rendu.render(scene, cam);
   if (suivi) mesure(brut);
@@ -475,7 +467,7 @@ function branche() {
   toile.addEventListener('contextmenu', e => e.preventDefault());
   $('son').onclick = () => {
     Son.actif = !Son.actif; $('son').setAttribute('aria-pressed', Son.actif); $('son').setAttribute('aria-label', Son.actif ? 'Couper le son' : 'Remettre le son');
-    if (!Son.actif) tais(); else Son.toc();
+    ambianceSonore(); if (!Son.actif) tais(); else Son.toc();
   };
   $('redire').onclick = () => { if (dernierDit) dire(dernierDit); };
   $('versPlan').onclick = () => { Son.toc(); plan(); };
@@ -566,7 +558,7 @@ function nettoie() {
     const a = A[id];
     reserve.add(a.racine); a.racine.position.set(0, 0, 0); a.racine.rotation.set(0, 0, 0); a.racine.scale.setScalar(1);
     a.chair.material.opacity = 1; if (a.chair.material.alphaHash) { a.chair.material.alphaHash = false; a.chair.material.needsUpdate = true; }
-    a.mix.stopAllAction();
+    a.mix.stopAllAction(); a.avance = null; a.animal.position.y = a.y0;
     if (mat.os.alphaHash) { mat.os.alphaHash = false; mat.os.opacity = 1; mat.os.needsUpdate = true; }
     for (const n in a.os) { const o = a.os[n]; reserve.add(o); o.position.copy(o.userData.maison); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.visible = true; o.material = mat.os; }
   }
@@ -578,12 +570,17 @@ function nettoie() {
   socle.visible = false; socle.position.set(0, 0, 0); musee.scale.setScalar(1);
   vue.libre = false; vue.auto = 0; vue.suit = null;
   etinc.vie.fill(0); etinc.pos.fill(-999);
-  aide(''); $('choix').hidden = true; $('frise').hidden = true; $('fiche').hidden = true; $('suite').hidden = true; $('suite').classList.remove('appelle'); $('consigne').hidden = true;
+  aide(''); $('choix').hidden = true; $('frise').hidden = true; $('fiche').hidden = true; $('epoques').hidden = true; $('suite').hidden = true; $('suite').classList.remove('appelle'); $('consigne').hidden = true;
   delete document.body.dataset.etape;
   const pin = $('pinceau'); if (pin) pin.remove();
 }
 /** Le paysage grandit avec le sujet (un diplodocus et un platéosaure y ont la même place) ; la brume suit. */
-function echellePaysage(k) { paysage.scale.setScalar(k); brume.near = 40 * k; brume.far = 340 * k; }
+function echellePaysage(k) { paysage.scale.setScalar(k); brume.near = 30 * k; brume.far = 200 * k; if (foret) foret.echelle(k); }
+/** Le paysage prend l'époque des animaux. S'ils n'ont pas vécu ensemble, on le dit, et rien n'y pousse qui ne soit des trois époques. */
+function epoque(ids) {
+  const P = [...new Set(ids.map(i => ANIMAUX[i].periode))]; foret.epoque(P.length > 1 ? 'mixte' : P[0]);
+  $('epoques').hidden = P.length < 2;
+}
 function posePaysage(k, recule = true) { echellePaysage(k); paysage.position.set(0, -.04, recule ? -12 * k : 0); }
 /** Une règle au sol, graduée tous les mètres, avec un trait à chaque bout. */
 function regle(x0, x1, z, z0, z1) {
@@ -873,6 +870,7 @@ async function vie(id, st) {
   for (const n in a.os) a.os[n].visible = false;
   fondOs(1);
   // le musée s'efface
+  epoque([id]);
   const k0 = borne(a.L / 26, .32, 1);
   const R = d.vol ? 7 : Math.max(3.5, a.L * .62);
   echellePaysage(d.vol ? .45 : k0); paysage.position.set(0, -.04, -R);
@@ -889,7 +887,7 @@ async function vie(id, st) {
   pivot.add(st); st.position.set(-a.cx, y1, R);
   if (d.vol) st.rotation.x = -.22;
   const cadence = d.vol ? 1 : .6;
-  const vitesse = d.vol ? 5.5 : 4 * Math.sin(d.pas) * d.jambe / (a.act.marche.getClip().duration / cadence);
+  const vitesse = d.vol ? 5.5 : marche(a, d, cadence, s => { const t = pivot.rotation.y; pivot.rotation.y = t + vitesse / R * s; a.racine.updateWorldMatrix(true, false); const M = a.racine.matrixWorld.clone(); pivot.rotation.y = t; a.racine.updateWorldMatrix(true, false); return M; });
   a.act.marche.reset().setEffectiveTimeScale(cadence).play(); a.act.repos.crossFadeTo(a.act.marche, 1.2, false);
   maj.add(dt => { pivot.rotation.y += vitesse / R * dt; });
   const pm = new V3();
@@ -940,11 +938,11 @@ function anneau(r) {
 }
 ETAPES.touche = async function (e) {
   const age = etat.age, jeton = etat.jeton;
-  ambiance(1);
   for (let mi = 0; mi < e.manches.length; mi++) {
     const M = e.manches[mi];
     if (mi) await fondu(nettoieScene);
     if (jeton !== etat.jeton) return;
+    epoque(M.animaux); ambiance(1);
     // Les animaux se présentent de trois quarts. À la même taille (échelle « comme »), ils se placent en quinconce
     // — l'un devant, l'autre derrière — pour être plus grands à l'écran ; en hauteur (tablette debout), ils s'étagent.
     // À leur vraie taille, ils restent côte à côte, à la même distance : la perspective ne doit pas fausser la comparaison.
@@ -982,7 +980,7 @@ ETAPES.touche = async function (e) {
       eclaire(new V3(0, 0, 0), (large || vraie ? larg * .6 : ref * 1.6) + 2);
       // on mesure à l'écran : les animaux remplissent la place libre sous la consigne, sans qu'un museau ni une queue ne sorte
       const haut = $('consigne').hidden ? 70 : $('consigne').getBoundingClientRect().bottom + 6;
-      const R = { x0: innerWidth * .025, x1: innerWidth * .975, y0: Math.max(haut, innerHeight * (large ? .25 : .2)), y1: innerHeight * (large ? .97 : .95) };      // le haut de l'écran reste au ciel et aux lointains
+      const R = { x0: innerWidth * .025, x1: innerWidth * .975, y0: Math.max(haut, innerHeight * (large ? .25 : .2)), y1: Math.min(innerHeight * (large ? .97 : .95), $('epoques').hidden ? 1e9 : $('epoques').getBoundingClientRect().top - 6) };      // le haut de l'écran reste au ciel et aux lointains
       let dist = distPour(larg, hmax, 1.02, large ? 2.1 : 3);
       const tv = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2), dr = new V3(), up = new V3();
       for (let k = 0; k < 5; k++) {
@@ -1053,7 +1051,7 @@ function poseScene(s) {
     maj.add((dt, t2) => { vue.b.az = .75 + Math.sin(t2 * .5) * .55; });
     vue.auto = 0;
   } else if (s.t === 'animal') {     // l'animal vivant, dans son paysage
-    ambiance(1);
+    epoque([s.a]); ambiance(1);
     const a = A[s.a], d = ANIMAUX[s.a];
     const y = d.vol ? 3 : 0;
     scn.add(a.racine); a.racine.position.set(-a.cx, y, 0);
@@ -1073,7 +1071,7 @@ function poseScene(s) {
     recadre();
     vue.libre = true; vue.auto = s.profil ? 0 : .15;
   } else if (s.t === 'taille') {     // l'animal à côté d'un enfant, d'un bus, d'une maison, à la même échelle
-    ambiance(1);
+    epoque([s.a]); ambiance(1);
     const a = A[s.a], d = ANIMAUX[s.a], y = d.vol ? 9.2 : 0;
     cam.fov = 24; cam.updateProjectionMatrix();          // un téléobjectif : la perspective ne fausse presque plus les longueurs
     scn.add(a.racine); a.racine.position.set(d.vol ? 0 : -a.cx, y, d.vol ? -1 : 0); a.act.repos.reset().play();
@@ -1268,7 +1266,7 @@ ETAPES.frise = async function (e) {
 // ------------------------------------------------------------------ étape : fouiller au pinceau
 ETAPES.fouille = async function (e) {
   const jeton = etat.jeton, a = A[e.a], o = a.os.crane;
-  ambiance(1);
+  foret.epoque('fouille'); ambiance(1);              // on fouille aujourd'hui : du sable, de l'argile et quelques herbes sèches
   posePaysage(.6, false);
   // le fossile, couché sur le côté et un peu écrasé, comme on le trouve dans la roche
   const fos = new THREE.Group(), couche = new THREE.Group();

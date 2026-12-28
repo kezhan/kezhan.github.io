@@ -2,6 +2,7 @@
 // Le monde en 3D est dans monde.js, les animaux et les missions dans donnees.js.
 import { MILIEUX, ANIMAUX, A, ALBUM, MISSIONS } from './donnees.js';
 import * as Monde from './monde.js';
+import { creeAmbiance } from '../joueurs/sons-nature.js';
 const { M } = Monde;
 
 const $ = id => document.getElementById(id);
@@ -77,6 +78,12 @@ const Son = {
     this.moteur.g.gain.value = v * .05; this.moteur.o.frequency.value = 46 + v * 38;
   }
 };
+// ce qu'on entend autour de la jeep : chaque milieu a ses bruits, très doux ; ils se coupent avec le bouton du son
+const Air = creeAmbiance(() => Son.actif && Son.ctx);
+function ambianceSonore() {
+  const { milieux: [sav, jun, ban, des], averse } = Monde.etatAir(), k = etat.ecran === 'jeu' && $('album').hidden ? 1 : .5;
+  Air.regle({ vent: (sav * .35 + jun * .15 + ban * .9 + des * .6) * k, criquets: sav * .8 * k, cigales: jun * .7 * (1 - averse) * k, oiseaux: (sav * .5 + jun) * (1 - averse) * k, grenouilles: jun * .7 * k, gouttes: jun * .5 * k, pluie: averse * k, vagues: ban * .5 * k });
+}
 let dernierDit = '';
 function dire(t, garde = true) {
   if (garde) dernierDit = t;
@@ -449,7 +456,7 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('albu
 $('son').onclick = () => {
   Son.actif = !Son.actif; $('son').setAttribute('aria-pressed', Son.actif); $('son').setAttribute('aria-label', Son.actif ? 'Couper le son' : 'Remettre le son');
   ecris(s => { s.muet = !Son.actif; });
-  if (!Son.actif) { tais(); Son.roule(0); } else { Son.pret(); Son.toc(); }
+  ambianceSonore(); if (!Son.actif) { tais(); Son.roule(0); } else { Son.pret(); Son.toc(); }
 };
 $('redire').onclick = () => { Son.pret(); if (dernierDit) dire(dernierDit); const e = etat.ecran === 'jeu' && etapeIci(); if (e && e.cri && etat.attend === 'photo') setTimeout(() => Son.cri(e.cri), 2200); };
 $('ecoute').onclick = () => { Son.pret(); const e = etapeIci(); if (e && e.cri) Son.cri(e.cri); };
@@ -483,7 +490,7 @@ window.addEventListener('blur', () => { doigt = null; });
 
 // ------------------------------------------------------------------ démarrage
 let tZone = 0;
-M.surImage = (dt, t) => { Son.roule(Monde.etatJeep()); if (t - tZone > .25 || t < tZone) { tZone = t; mesureZone(); } };
+M.surImage = (dt, t) => { Son.roule(Monde.etatJeep()); if (t - tZone > .25 || t < tZone) { tZone = t; mesureZone(); ambianceSonore(); } };
 window.addEventListener('resize', () => setTimeout(mesureZone, 60));
 // la carte graphique a lâché (onglet resté longtemps en arrière-plan, mémoire…) : on attend qu'elle revienne, sinon on propose de recharger
 let tPerte = 0;
