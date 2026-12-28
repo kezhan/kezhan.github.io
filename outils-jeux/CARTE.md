@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 125 jeux sur 13 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 126 jeux sur 13 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -142,6 +142,7 @@
 
 - `jeu-tour-du-monde` (Histoire et géographie) Situer des pays et leurs monuments.
 - `jeu-france` (Histoire et géographie) Les reliefs, les fleuves et les villes de France.
+- `jeu-habiter` (Histoire et géographie) Pourquoi une ville naît quelque part, et quatre façons d’habiter : la ville, la mer, la campagne, la montagne.
 - `jeu-3d-globe` (Histoire et géographie) Continents, océans, jour et nuit sur un globe.
 - `jeu-histoire` (Histoire et géographie) Six époques, leurs objets, et une frise à compléter.
 - `jeu-frise` (Histoire et géographie) Dix-huit étapes à jouer, et ce qui se passait ailleurs au même moment.
@@ -198,6 +199,7 @@
 - **relier** `jeu-regards`, `jeu-musee`, `jeu-artistes`, `jeu-riviere`, `jeu-melodies` : Les mille regards gardent une seule pomme, puis un seul petit air, et changent la façon de les voir et de les entendre ; le musée montre soixante œuvres, l’atelier des artistes fait peindre, la rivière change la façon de raconter, la boîte à mélodies apprend les airs. Les regards réemploient les images du musée et y mènent, comme vers les mélodies.
 - **relier** `jeu-musee`, `jeu-artistes`, `jeu-histoire`, `jeu-mythes` : Le musée du monde fait découvrir soixante œuvres par un geste, sur une frise ; l’atelier des artistes fait peindre, la machine raconte les époques, le théâtre joue les récits. Le musée mène aux trois.
 - **relier** `jeu-histoire`, `jeu-3d-egypte`, `jeu-mythes` : Le passé des hommes sur la frise, la vie en Égypte, et les récits que chaque peuple racontait : le théâtre des mythes mène aux deux autres.
+- **relier** `jeu-habiter`, `jeu-france`, `jeu-village` : Une ville est née ici fait essayer : poser un village, changer une seule chose, laisser passer cent ans. Le tour de France montre où sont les reliefs et les villes, le village fait décider ensemble. Une ville est née ici mène au tour de France et au village.
 - **garder** `jeu-3d-globe`, `jeu-tour-du-monde`, `jeu-france` : La Terre, les pays et leurs fêtes, la France.
 - **garder** `jeu-calendrier`, `jeu-horloge`, `jeu-meteo` : Les jours et les saisons, l’heure, le temps qu’il fait.
 - **relier** `jeu-chimie`, `jeu-matiere`, `jeu-cristaux` : Le labo de la matière descend du verre au noyau, avec les particules et les atomes ; le labo des petits savants fait les expériences de tous les jours, les cristaux un seul rangement.

@@ -20,7 +20,7 @@ Ticket W1, 28 décembre 2026. La colonne « ce qui manque » vient de l'intérie
 | Mathématiques | onze jeux et le cahier | rien de grave |
 | Langues vivantes | `jeu-langues`, `ile-aux-mots`, un jeu par langue | la langue des signes, et le braille (W3) |
 | Questionner le monde, sciences et technologie | plus de trente jeux, le cahier | rien de grave |
-| Histoire et géographie | `jeu-frise`, `jeu-histoire`, `jeu-france`, `jeu-tour-du-monde`, `jeu-3d-globe`, le cahier | habiter : la ville, le littoral, la campagne, au-delà des reliefs (W8) |
+| Histoire et géographie | `jeu-frise`, `jeu-histoire`, `jeu-france`, `jeu-tour-du-monde`, `jeu-3d-globe`, le cahier | habiter : c'est fait ici, `jeu-habiter` (W8). Restent la France et le monde d'aujourd'hui, vus de plus près (métropoles, échanges) |
 | Arts plastiques, histoire des arts, musique | plus de vingt jeux | rien de grave |
 | Éducation physique | comme en maternelle, et `jeu-route` pour le vélo | le savoir-nager, demandé en fin de 6e (W4) |
 | **Enseignement moral et civique** (extrait : du CP à la terminale) | jusqu'ici, des morceaux : la nuit du 4 août et le vote par ordre dans `jeu-frise`, quelques lignes d'histoire dans le cahier, les émotions | **aucun jeu à lui. C'est fait ici : `jeu-village`.** Restent ses lignes dans le cahier (W2) |
