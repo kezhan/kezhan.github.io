@@ -400,7 +400,7 @@
   }
 
   /* ───────────── déplacer : un doigt à la fois, au toucher ou en glissant ───────────── */
-  var prise = null, dernier = 0;
+  var prise = null, leveAvant = -1000;
   function lacherTout() { if (prise) { if (prise.el) { prise.el.classList.remove('porte'); prise.el.style.transform = ''; } prise = null; } tous('.vise').forEach(function (z) { z.classList.remove('vise'); }); }
   function glisse(el, avant) {   // l'objet glisse de son ancienne place à la nouvelle ; rien n'attend la fin de l'animation
     if (CALME.matches || !el.animate) return;
@@ -417,7 +417,7 @@
   function place(vers, k) { var z = etat.z[vers], d = z.def; return z.jetons.filter(function (j) { return j.k === k; }).length < ((k === 'd' ? d.capd : d.forme === 'boite10' || d.forme === 'aile' ? 10 : d.cap) || 0); }
   function deplacer(j, de, vers) {
     var p = etat.pas; if (!place(vers, j.k)) { secoue(zoneEl(vers)); return; }
-    passer(j, de, vers); dernier = Date.now();
+    passer(j, de, vers);
     var n = etat.z[vers].jetons.length; son.pose(n);
     if (p.compte === 1) { j.el.insertAdjacentHTML('beforeend', '<em>' + n + '</em>'); if (etat.age === 4) dire(String(n)); }
     if (!p.bouton && atteint(p)) { etat.verrou = true; plusTard(pasFait, p.compte === 1 ? 700 : 350); }
@@ -459,7 +459,8 @@
     lacherTout();
     if (e.type !== 'pointerup' || etat.verrou) return;
     if (pr.bouge) { if (c) deplacer(pr.j, pr.zone, c); else glisse(pr.el, avant); return; }
-    if (Date.now() - dernier < 230) return;   // double toucher : un seul œuf part
+    // double toucher : un seul œuf part. On compare les instants où le doigt s'est levé, pas ceux où le jeu s'en occupe : une tablette lente les écarte
+    var q = e.timeStamp; if (q - leveAvant < 230) return; leveAvant = q;
     toucheMets(pr.zone, pr.j);
   }
   function toucheMets(zone, j) {

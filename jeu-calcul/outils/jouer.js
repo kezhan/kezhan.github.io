@@ -26,7 +26,7 @@ async function ouvrir(nav, o) {
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, function (r) { if (!POLICES || !/googleapis/.test(r.request().url())) return r.abort(); r.fulfill({ contentType: 'text/css', body: fs.readFileSync(path.join(POLICES, 'b.css'), 'utf8').replace(/file:\/\/[^)]*\//g, 'http://polices.local/') }); });
   await ctx.route(/polices\.local/, function (r) { r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'font/woff2', body: fs.readFileSync(path.join(POLICES, path.basename(r.request().url()))) }); });
   if (o.sansPaquet) await ctx.route(/cartes\/paquet\.js/, function (r) { r.abort(); });
-  if (o.vite) await p.addInitScript(function () { var s = window.setTimeout; window.setTimeout = function (f, ms) { return s(f, (ms || 0) / 4); }; var d = Date.now, d0 = d.call(Date); Date.now = function () { return d0 + (d.call(Date) - d0) * 4; }; });
+  if (o.vite) await p.addInitScript(function () { var s = window.setTimeout; window.setTimeout = function (f, ms) { return s(f, (ms || 0) / 4); }; var d = Date.now, d0 = d.call(Date); Date.now = function () { return d0 + (d.call(Date) - d0) * 4; }; var ts = Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp').get; Object.defineProperty(Event.prototype, 'timeStamp', { configurable: true, get: function () { return ts.call(this) * 4; } }); });
   if (o.avant) await p.addInitScript(o.avant, o.arg);
   await p.goto(URL_JEU, { waitUntil: 'load' }); await pause(150);
   return p;
@@ -134,7 +134,7 @@ async function mission(p, ou, fauter, cap, vues) {
     if (e.attend) {
       await pause(60); await inspecter(p, oq + ' (réussite)'); if ((await p.locator('#aide').textContent()).length < 8) souci(oq + ' : rien à retenir');
       if (cap && ++m === 2) await cap('bravo');
-      var i0 = e.i; try { await p.locator('#suite').tap({ timeout: 700 }); } catch (x) { /* à 4 ans le jeu a pu continuer tout seul */ }
+      var i0 = e.i; try { await p.locator('#suite').tap({ timeout: e.age === 4 ? 700 : 5000 }); } catch (x) { /* à 4 ans le jeu a pu continuer tout seul */ }
       await attendre(p, function (x) { return x.ecran === 'fin' || x.i > i0; }, oq, '« Continuer » ne répond pas'); continue;
     }
     if (e.i !== dernier) { dernier = e.i; if (vues) vues[e.cle] = 1; }
