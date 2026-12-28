@@ -56,7 +56,7 @@
     petit: function () { return ['', 'plus grand !']; }, grand: function () { return ['', 'un peu plus petit !']; }
   };
   var MARQUES = { point: 'le point', trema: 'les deux points', aigu: 'l’accent', grave: 'l’accent', circ: 'le chapeau', tilde: 'la petite vague', barre: 'la barre' };
-  function dis(d) { var t = DIT[d.code](d); if (d.code === 'petit') t[0] = 'Essaie un peu plus grand, jusqu’à la petite ligne.'; else if (d.code === 'grand') t[0] = 'Essaie un peu plus petit, entre les deux lignes.'; else t[0] = 'Ici, ' + t[0]; d.texte = t[0]; d.court = Maj(t[1]); return d; }
+  function dis(d) { var t = DIT[d.code](d); if (d.code === 'petit') t[0] = 'Essaie un peu plus grand, jusqu’à la petite ligne.'; else if (d.code === 'grand') t[0] = 'Essaie un peu plus petit, entre les deux lignes.'; else t[0] = 'Ici, ' + t[0]; d.texte = t[0]; d.court = /^(petit|grand)$/.test(d.code) ? Maj(t[1]) : 'Ici, ' + t[1]; return d; }
 
   // ---------- ce que le modèle d'une lettre a de remarquable : son rond, sa boucle ; calculé une fois ----------
   function traits(x) {
@@ -137,21 +137,21 @@
           deb.forEach(function (p) { var q = auTrait(p, fin); if (!m || q.d < m.d) m = { d: q.d, p: p, q: q }; }); // le début du trait peut aussi être coupé par la fin
           var rond = encreDe(x, Q, e, t.rond), per = 0; for (i = 1; i < rond.length; i++) per += dist(rond[i - 1], rond[i]); var A = Math.abs(aire(rond)), g = m.d / H; mes(x, 'ouvert', g); mes(x, 'rond', per ? 4 * Math.PI * A / Math.pow(per + m.d, 2) : 0);
           if (g > S.ouvert) { var f = fin.reduce(function (a, p) { return dist(p, m.p) < dist(a, m.p) ? p : a; }); mal('ouvert', x, g / S.ouvert, { trace: [m.q, m.p], de: f, vers: m.p, valeur: g, vise: vise('ouvert', 0) }); }
-          else if (g < 13 && M[x.rang].rond > 0.72) bon('rond', x, 3 + 2 * (M[x.rang].rond - 0.72), 'Ton rond ' + du(x.ch) + ' est bien fermé.', 'Bravo pour le rond !');
+          else if (g < 13 && M[x.rang].rond > 0.72) bon('rond', x, 3 + 2 * (M[x.rang].rond - 0.72), 'Ton rond ' + du(x.ch) + ' est bien fermé.', 'Bravo pour ' + nom(x.ch) + ' !');
         }
       }
       t.boucles.forEach(function (b) {
         var g = encreDe(x, Q, b.i + 1, b.j); if (g.length < 5) return; var u = etendue(g), a = aire(g) * (b.a < 0 ? -1 : 1), w = Math.max(a / Math.max(20, u.y1 - u.y0), boucleDe(Q.slice(Math.max(0, x.r.a - 2), x.r.b + 1), b)) / H, r = w / b.l; mes(x, 'boucle', r); mes(x, 'large', w);
         if (r < S.maigre) { var y = (u.y0 + u.y1) / 2, gau = g.slice(0, g.length >> 1).reduce(function (a, p) { return Math.abs(p.y - y) < Math.abs(a.y - y) ? p : a; }), sens = b.haut ? 1 : -1; mal('maigre', x, 1.6 - r / S.maigre * 0.6, { trace: g, de: gau, vers: { x: gau.x + sens * b.l * 0.9 * H, y: gau.y }, valeur: r, vise: vise('boucle', 1) }); }
-        else if (r > 0.72 && r < 1.5 && x.r.rms < 11) bon('boucle', x, 4, 'Ta boucle ' + du(x.ch) + ' est belle.', 'Bravo pour la boucle !');
+        else if (r > 0.72 && r < 1.5 && x.r.rms < 11) bon('boucle', x, 4, 'Ta boucle ' + du(x.ch) + ' est belle.', 'Bravo pour ' + nom(x.ch) + ' !');
       });
       if (!dansMot(x.ch) && !capitale(x.ch)) return;
       var topE = bm.y0, basE = bm.y1, iTop = x.encre.reduce(function (a, p) { return p.y < a.y ? p : a; }), iBas = x.encre.reduce(function (a, p) { return p.y > a.y ? p : a; });
-      function bout(ref, r) { return x.encre.filter(function (p) { return Math.abs(p.y - ref.y) < 26 * H && dist(p, ref) < 60 * H; }).length > 1 ? x.encre.filter(function (p) { return Math.abs(p.y - ref.y) < 26 * H && dist(p, ref) < 60 * H; }) : [ref]; }
+      function bout(ref, r) { return x.encre.filter(function (p) { return Math.abs(p.y - ref.y) < 26 * H && dist(p, ref) < 36 * H; }).length > 1 ? x.encre.filter(function (p) { return Math.abs(p.y - ref.y) < 26 * H && dist(p, ref) < 36 * H; }) : [ref]; }
       // la hampe : elle doit dépasser nettement les petites lettres
-      if (topE < -140 && !capitale(x.ch)) { var att = Math.max(topE, -200) + 100, r = (haut + 100) / att; mes(x, 'haut', -haut); if (r < 1 - S.haut + 0.12 && haut > -100 + att * 0.42) mal('haut', x, (1 - r) / S.haut, { trace: bout(iTop), de: iTop, vers: { x: iTop.x, y: B + H * Math.max(topE, -200) }, valeur: haut, vise: vise('haut', -Math.max(topE, -200)) }); else if (haut < Math.max(topE, -200) * 0.93 && haut > topE * 1.16) bon('haut', x, 2.6, Maj(nom(x.ch)) + ' monte bien haut.', 'Bravo, bien haut !'); }
+      if (topE < -140 && !capitale(x.ch)) { var att = Math.max(topE, -200) + 100, r = (haut + 100) / att; mes(x, 'haut', -haut); if (r < 1 - S.haut + 0.12 && haut > -100 + att * 0.42) mal('haut', x, (1 - r) / S.haut, { trace: bout(iTop), de: iTop, vers: { x: iTop.x, y: B + H * Math.max(topE, -200) }, valeur: haut, vise: vise('haut', -Math.max(topE, -200)) }); else if (haut < Math.max(topE, -200) * 0.93 && haut > topE * 1.16) bon('haut', x, 2.6, Maj(nom(x.ch)) + ' monte bien haut.', 'Bravo pour ' + nom(x.ch) + ' !'); }
       if (petite) mes(x, 'sommet', -haut); if (petite && haut < topE - S.bas) mal('bas', x, (topE - haut) / S.bas, { trace: bout(iTop), de: iTop, vers: { x: iTop.x, y: B + H * topE }, valeur: haut, vise: vise('sommet', -topE) });
-      if (basE > 60) { r = bas / Math.min(basE, 100); mes(x, 'jambe', bas); if (r < S.jambe) mal('jambe', x, 1.5 - r, { trace: bout(iBas), de: iBas, vers: { x: iBas.x, y: B + H * 100 }, valeur: bas, vise: vise('jambe', Math.min(basE, 100)) }); else if (r > 0.9 && r < 2.2) bon('jambe', x, 2.5, 'La queue ' + du(x.ch) + ' descend bien.', 'Bravo, bien descendu !'); }
+      if (basE > 60) { r = bas / Math.min(basE, 100); mes(x, 'jambe', bas); if (r < S.jambe) mal('jambe', x, 1.5 - r, { trace: bout(iBas), de: iBas, vers: { x: iBas.x, y: B + H * 100 }, valeur: bas, vise: vise('jambe', Math.min(basE, 100)) }); else if (r > 0.9 && r < 2.2) bon('jambe', x, 2.5, 'La queue ' + du(x.ch) + ' descend bien.', 'Bravo pour ' + nom(x.ch) + ' !'); }
       // la ligne : par rapport aux autres lettres ET à la ligne de la page
       if (basE < 20 && basE > -12) {
         var page = brut({ x: 0, y: bo.y1 }).y / P.rr.k / H, de = bas - basE; mes(x, 'ligne', de);
@@ -214,7 +214,7 @@
     def = def.filter(function (d) { function a(c) { return def.some(function (e) { return e !== d && e.code === c && e.rang === d.rang; }); } if (d.code === 'taille') return !a('bas') && !a('ligne') && !a('sens'); if (d.code === 'bas') return !a('ligne'); if (d.code === 'serre') return !a('pente') && !a('taille') && !def.some(function (e) { return e.code === 'pente' && e.rang === d.rang - 1; }); if (d.code === 'accent') return !a('pente'); if (d.code === 'pente') return !a('sens') && !a('ouvert') && !a('ligne'); if (d.code === 'ouvert' || d.code === 'maigre') return !a('sens') && !a('loin'); if (d.code === 'haut') return !def.some(function (e) { return e.code === 'bas'; }); return true; });
     def.sort(function (a, b) { return b.poids - a.poids; }); var mauvais = {}; def.forEach(function (d) { mauvais[d.rang] = 1; if (d.rang < 0 || d.code === 'ligne') mauvais.ligne = 1; });
     bien = bien.filter(function (b) { return b.rang >= 0 ? !mauvais[b.rang] : !def.some(function (d) { return { ligne: /ligne|haut|jambe/, pente: /pente/, espace: /loin|serre/, fil: /liaison/ }[b.code].test(d.code); }); }).sort(function (a, b) { return b.poids - a.poids; });
-    var R = { sait: true, verdict: v, defauts: def, bien: bien, mesures: M, lettres: l.filter(function (x) { return x.ok; }).map(function (x) { return { ch: x.ch, rang: x.rang, style: x.x.v.s, modele: modeleDe(x, P, l), encre: morceaux(x, P).map(function (g) { return g.map(brut); }), marques: D.M.attendues.filter(function (a) { return a.i === x.rang && a.o; }).map(function (a) { return a.o.t.map(function (p) { return { x: p.x * k0, y: p.y * k0 + d0 }; }); }) }; }), suit: suit(vus, P, def), taille: P.rr.k * H, ligne: brut({ x: 0, y: B }).y };
+    var R = { sait: true, verdict: v, defauts: def, bien: bien, mesures: M, lettres: l.filter(function (x) { return x.ok; }).map(function (x) { return { ch: x.ch, rang: x.rang, style: x.x.v.s, modele: modeleDe(x, P, l), geste: modeleDe(x, P, [x]), encre: morceaux(x, P).map(function (g) { return g.map(brut); }), marques: D.M.attendues.filter(function (a) { return a.i === x.rang && a.o; }).map(function (a) { return a.o.t.map(function (p) { return { x: p.x * k0, y: p.y * k0 + d0 }; }); }) }; }), suit: suit(vus, P, def), taille: P.rr.k * H, ligne: brut({ x: 0, y: B }).y };
     return phrase(R, v);
   }
   function pente(x, Q) {      // de combien la lettre penche, une fois sa largeur ajustée
@@ -222,7 +222,7 @@
     x.p.forEach(function (p) { var P = x.P[p[1]], a = P.x - mx, b = P.y - my, c = Q[p[0]].x - mq; xx += a * a; yy += b * b; xy += a * b; xq += a * c; yq += b * c; }); xx += 200 * n; var d = xx * yy - xy * xy; return d > 1 ? (yq * xx - xq * xy + 0 * n) / d : 0;
   }
   function phrase(R, v) {
-    var d = R.defauts[0], b = R.bien[0], ok = v.avis === 'bien' || v.avis === 'presque'; R.debut = b ? b.texte : ok ? 'On te lit bien.' : ''; R.phrase = (R.debut + ' ' + (d ? d.texte : '')).trim(); R.court = d ? d.court : b ? b.court : ok ? 'C’est très bien !' : ''; return R;
+    var d = R.defauts[0], b = d && d.ch && R.bien.filter(function (x) { return x.ch !== d.ch; })[0] || R.bien[0], ok = v.avis === 'bien' || v.avis === 'presque'; if (b !== R.bien[0]) R.bien = [b].concat(R.bien.filter(function (x) { return x !== b; }));      /* on félicite une autre lettre que celle qu'on reprend */ R.debut = b ? b.texte : ok ? 'On te lit bien.' : ''; R.phrase = (R.debut + ' ' + (d ? d.texte : '')).trim(); R.court = d ? d.court : b ? b.court : ok ? 'C’est très bien !' : ''; return R;
   }
   function morceaux(x, P) { var g = [], c = null, i; for (i = x.i0; i <= x.i1; i++) { if (!c || P.Q[i].d0) { c = []; g.push(c); } c.push(P.Q[i]); } return g; }
   function modeleDe(x, P, l) {      // les traits du modèle, posés ; dans un mot attaché, le fil continue jusqu'à la lettre suivante

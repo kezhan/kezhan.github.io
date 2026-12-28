@@ -11,7 +11,7 @@
   function boite(l) { var b = { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 }; l.forEach(function (p) { b.x0 = Math.min(b.x0, p.x); b.x1 = Math.max(b.x1, p.x); b.y0 = Math.min(b.y0, p.y); b.y1 = Math.max(b.y1, p.y); }); return b; }
   // la flèche : assez longue pour se voir, elle s'arrête là où il faut aller
   function fleche(d, G) {
-    if (!d.de || !d.vers) return ''; var a = { x: G.ox + d.de.x * G.k, y: G.oy + d.de.y * G.k }, b = { x: G.ox + d.vers.x * G.k, y: G.oy + d.vers.y * G.k }, dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy); if (l < 0.5) return ''; dx /= l; dy /= l; if (l < 30) { a = { x: b.x - dx * 30, y: b.y - dy * 30 }; l = 30; }
+    if (!d.de || !d.vers) return ''; var a = { x: G.ox + d.de.x * G.k, y: G.oy + d.de.y * G.k }, b = { x: G.ox + d.vers.x * G.k, y: G.oy + d.vers.y * G.k }, dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy); if (l < 0.5) return ''; dx /= l; dy /= l; if (/^(ligne|bas|pente|barre)$/.test(d.code)) { var c = G.w && Math.max(a.x, b.x) > G.w - 34 ? -1 : 1; if (Math.abs(dy) > Math.abs(dx)) { a.x += 17 * c; b.x += 17 * c; } else { a.y -= 15; b.y -= 15; } }      /* à côté de l'encre, pour ne pas la cacher */ if (l < 30) { a = { x: b.x - dx * 30, y: b.y - dy * 30 }; l = 30; }
     if (G.w) { a.x = Math.max(8, Math.min(G.w - 8, a.x)); a.y = Math.max(8, Math.min(G.h - 8, a.y)); b.x = Math.max(8, Math.min(G.w - 8, b.x)); b.y = Math.max(8, Math.min(G.h - 8, b.y)); }
     var s = 'M' + n1(a.x) + ' ' + n1(a.y) + 'L' + n1(b.x) + ' ' + n1(b.y) + 'M' + n1(b.x - 10 * dx + 8 * dy) + ' ' + n1(b.y - 10 * dy - 8 * dx) + 'L' + n1(b.x) + ' ' + n1(b.y) + 'L' + n1(b.x - 10 * dx - 8 * dy) + ' ' + n1(b.y - 10 * dy + 8 * dx);
     return '<path class="ecr-fleche ecr-bord" d="' + s + '"/><path class="ecr-fleche" d="' + s + '"/>';

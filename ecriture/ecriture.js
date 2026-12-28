@@ -223,8 +223,8 @@
       } else { l(0, G.oy - 200 * k, w, G.oy - 200 * k, '#ccd3f6', 1.2); l(0, G.oy + 100 * k, w, G.oy + 100 * k, '#ccd3f6', 1.2); }
       if (!o.libre) { cf.fillStyle = 'rgba(246,196,83,.16)'; cf.fillRect(0, G.oy - 100 * k, w, 100 * k); }
       l(0, G.oy - 100 * k, w, G.oy - 100 * k, '#aab4ee', 1.4, style === 'lie' ? [] : [8, 7]); l(0, G.oy, w, G.oy, '#5f6fd6', 2.4);
-      if (at) { l(w / 2, 10, w / 2, h - 10, '#9aa6dc', 2, [3, 9]); cf.setLineDash([]); at.encre.forEach(function (t) { E.trait(cf, t, { plume: plume, couleur: couleur, gros: G.gros, k: G.k, ox: G.og, oy: G.oy }); }); cf.fillStyle = '#4a5174'; cf.font = '700 15px "Baloo 2", Nunito, system-ui, sans-serif'; cf.textAlign = 'center'; cf.fillText('Avant', w / 4, 19); cf.fillText(verdict ? 'Maintenant' : 'À toi, ici', w * 0.75, 19); if (!petit) return; cf.lineCap = cf.lineJoin = 'round'; cf.strokeStyle = 'rgba(60,72,130,.16)'; cf.lineWidth = Math.max(5, 15 * G.k); trace(cf, L.pose(at.mot, at.style).traits.map(function (t) { return t.pts; })); return; }
-      if (guide && !o.cache) modelePale();
+      if (at) { l(w / 2, 10, w / 2, h - 10, '#9aa6dc', 2, [3, 9]); cf.setLineDash([]); at.encre.forEach(function (t) { E.trait(cf, t, { plume: plume, couleur: couleur, gros: G.gros, k: G.k, ox: G.og, oy: G.oy }); }); cf.fillStyle = '#4a5174'; cf.font = '700 15px "Baloo 2", Nunito, system-ui, sans-serif'; cf.textAlign = 'center'; cf.fillText('Avant', w / 4, 19); cf.fillText(verdict ? 'Maintenant' : 'À toi, ici', w * 0.75, 19); if (!petit || verdict) return; cf.lineCap = cf.lineJoin = 'round'; cf.strokeStyle = 'rgba(60,72,130,.16)'; cf.lineWidth = Math.max(5, 15 * G.k); trace(cf, L.pose(at.mot, at.style).traits.map(function (t) { return t.pts; })); return; }
+      if (guide && !o.cache && !(R && verdict)) modelePale();      /* le modèle posé par le maître remplace le modèle pâle */
     }
     function modelePale() {
       var l = L.pose(lignes[li], style).traits.map(function (t) { return t.pts; }), c = cf; c.setLineDash([]);
@@ -304,7 +304,7 @@
     function ici(ev, r) { return { x: ev.clientX - r.left, y: ev.clientY - r.top }; }
     function pression(ev) { return ev.pointerType === 'pen' && ev.pressure > 0 && ev.pressure !== 0.5 ? ev.pressure : 0; }
     function pose(ev) {
-      if (fini || ev.pointerType === 'mouse' && ev.button !== 0) return; if (verdict && (verdict.avis === 'bien' || verdict.avis === 'presque')) { if (tousVus && !at) touche1(ev); return; } if (zh && !o.libre && ti >= H.n) return; if (ev.pointerType === 'pen') dernierStylet = ev.timeStamp;
+      if (fini || ev.pointerType === 'mouse' && ev.button !== 0) return; if (verdict && (verdict.avis === 'bien' || verdict.avis === 'presque')) { if (tousVus && !at) touche1(ev); return; } if (zh && !o.libre && !at && ti >= H.n) return; if (ev.pointerType === 'pen') dernierStylet = ev.timeStamp;
       // la paume : un doigt posé pendant ou juste après le stylet, ou un contact très large, n'écrit pas
       if (ev.pointerType === 'touch' && (ev.timeStamp - dernierStylet < 1500 || ev.width > 64 || ev.height > 64)) return;
       if (course) { if (ev.pointerType === 'pen' && course.type === 'touch' || ev.pointerType === 'touch' && course.type === 'touch' && course.long < 14 && ev.timeStamp - course.t0 > 180) { course = null; encre(); } else return; }
@@ -366,7 +366,7 @@
       } catch (e) { /* la forme ne gêne jamais la réponse */ }
     }
     function reussi(v, m) {
-      verdict = v; choix = 0; tousVus = false; R = m && m.sait ? trie(m) : null; if (!v.conseil) v.conseil = null; etoiles = Math.min(etoiles, v.etoiles - (faux ? 1 : 0)); if (etoiles < 1) etoiles = 1; stop(); marques(); if (R) { noteLettres(R, o.langue); noteAvis(R, lignes[li], traits.map(pts), o.langue); dessus.querySelectorAll('.ecr-maitre').forEach(function (x) { x.remove(); }); montreMaitre(true); }
+      verdict = v; choix = 0; tousVus = false; R = m && m.sait ? trie(m) : null; if (!v.conseil) v.conseil = null; etoiles = Math.min(etoiles, v.etoiles - (faux ? 1 : 0)); if (etoiles < 1) etoiles = 1; stop(); marques(); if (R) { if (guide) reglure(); noteLettres(R, o.langue); noteAvis(R, lignes[li], traits.map(pts), o.langue); dessus.querySelectorAll('.ecr-maitre').forEach(function (x) { x.remove(); }); montreMaitre(true); }
       var b = o.libre ? 'Quelle belle page !' : BRAVO[(essais + o.mot.length) % 3], t = v.conseil && !o.libre ? (petit ? 'Bravo ! ' + (COURT[v.conseil.code] || '') : v.conseil.texte.replace(/^C’est (bien écrit|juste) ! /, '')) : '';
       if (R && !o.libre) {      // le maître a regardé : c'est lui qui parle ; le juge ne garde que ce qui se voit (un sens, un ordre, un accent)
         if (!R.defauts.length && t && /^(marque|espace|sens|ordre|trop)$/.test(v.conseil.code)) t = (R.bien[0] ? (petit ? R.bien[0].court : R.bien[0].texte) + ' ' : '') + (petit ? COURT[v.conseil.code] || '' : v.conseil.texte.replace(/^C’est (bien écrit|juste) ! /, '')); else t = R.defauts.length || R.bien.length ? phraseMaitre() : '';
@@ -384,7 +384,7 @@
     // la calligraphie : une aide, seulement s'il la demande
     function avecMoi() {
       if (!verdict || R || at) return; try { R = trie(window.Maitre.calligraphie(traits, lignes[li], { plume: plume, langue: o.langue })); } catch (e) { R = { sait: false, defauts: [], bien: [], lettres: [], suit: [], phrase: 'Je regarde, et je trouve ça beau.', court: 'C’est beau !' }; }
-      choix = 0; tousVus = false; dessus.querySelectorAll('.ecr-maitre').forEach(function (x) { x.remove(); }); if (R.sait) { noteAvis(R, lignes[li], traits.map(pts), o.langue); montreMaitre(true); } var t = phraseMaitre(); conseil(t, '', 'ecr-or'); boutons(); direTout([[dire1(t), 'fr']]); try { $('suite').focus({ preventScroll: true }); } catch (e) { }
+      choix = 0; tousVus = false; dessus.querySelectorAll('.ecr-maitre').forEach(function (x) { x.remove(); }); if (R.sait) { if (!o.decor) reglure(); noteAvis(R, lignes[li], traits.map(pts), o.langue); montreMaitre(true); } var t = phraseMaitre(); conseil(t, '', 'ecr-or'); boutons(); direTout([[dire1(t), 'fr']]); try { $('suite').focus({ preventScroll: true }); } catch (e) { }
     }
 
     // ---------- l'atelier : refaire juste cet endroit, sa lettre d'avant à côté ----------
@@ -393,14 +393,14 @@
       if (!d || !R || at) return; var avant = { d: d, R: R, traits: traits, verdict: verdict, seul: !!seul, style: style };
       if (zh) { avant.zh = true; avant.geste = [R.lettres[d.rang].modele[0]]; avant.modele = R.lettres[d.rang].modele[0]; }
       else {
-        var deux = /^(loin|serre|liaison)$/.test(d.code), l = R.lettres.filter(function (x) { return x.rang === d.rang || deux && x.rang === d.rang - 1; }), e = [], g = []; if (!l.length) return; l.forEach(function (x) { e = e.concat(x.encre, x.marques || []); g = g.concat(x.modele); }); if (deux && l.length < 2) deux = false;
+        var deux = /^(loin|serre|liaison)$/.test(d.code), l = R.lettres.filter(function (x) { return x.rang === d.rang || deux && x.rang === d.rang - 1; }), e = [], g = []; if (!l.length) return; l.forEach(function (x) { e = e.concat(x.encre, x.marques || []); g = g.concat(deux ? x.modele : x.geste); }); if (deux && l.length < 2) deux = false;
         avant.mot = l.map(function (x) { return x.ch; }).join(''); avant.style = l[0].style; avant.encre = grosseur(e.filter(function (t) { return t.length; }), traits); avant.geste = g; avant.boite = window.Correction.boite([].concat.apply([], e.concat(g))); avant.gros = G.gros / G.k; avant.deux = deux;
       }
       stop(); at = avant; at.essais = 0; verdict = null; tousVus = false; if (zh) { traits = traits.filter(function (_, i) { return i !== d.rang; }); } else traits = []; vers++; haut(); redessine(); debutAtelier();
     }
-    function debutAtelier() { var t = petit ? 'Regarde le geste, puis fais-le à côté.' : zh ? 'Regarde ce trait, puis refais-le, lui seul.' : 'Regarde le geste sur ta lettre, puis refais-la à droite.'; if (zh && petit) t = 'Regarde, puis refais ce trait.'; conseil(t, ''); boutons(); direTout([[t, 'fr']]); montre(); }
+    function debutAtelier() { var t = petit ? 'Regarde le geste, puis fais-le à côté.' : zh ? 'Regarde ce trait, puis refais-le, lui seul.' : 'Regarde le geste sur ta lettre, puis refais-la à droite.'; if (zh && petit) t = 'Regarde, puis refais ce trait.'; conseil(t, '', 'ecr-note'); boutons(); direTout([[t, 'fr']]); montre(); }
     function montreAtelier() {
-      var V = { k: G.k, ox: G.og, oy: G.oy, w: G.w, h: G.h, gros: G.gros }, l = at.R.lettres.filter(function (x) { return x.rang === at.d.rang || at.deux && x.rang === at.d.rang - 1; }), h = window.Correction.pose({ lettres: l, suit: [], taille: at.R.taille }, V, { defauts: [at.d], anime: false });
+      var V = { k: G.k, ox: G.og, oy: G.oy, w: G.w, h: G.h, gros: G.gros }, l = at.R.lettres.filter(function (x) { return x.rang === at.d.rang || at.deux && x.rang === at.d.rang - 1; }), h = window.Correction.pose({ lettres: l.map(function (x) { return { modele: at.deux ? x.modele : x.geste }; }), suit: [], taille: at.R.taille }, V, { defauts: [at.d], anime: false });
       if (at.apres && at.apres.sait) h += window.Correction.pose(at.apres, { k: G.k, ox: G.ox, oy: G.oy, w: G.w, h: G.h, gros: G.gros }, { defauts: [], anime: !CALME }); dessus.insertAdjacentHTML('beforeend', '<g class="ecr-maitre">' + h + '</g>');
     }
     function regardeAtelier() {
@@ -409,7 +409,7 @@
         if (!at) return; B.classList.remove('ecr-lit'); var v = z.v, r = z.R, d = at.d, oui = v.avis === 'bien' || v.avis === 'presque', t; if (o.libre && oui) try { r = window.Maitre.calligraphie(traits, at.mot, { plume: plume, langue: o.langue }); } catch (e) { } if (r) { r.verdict = v; trie(r); }
         if (!oui) { verdict = { avis: 'refaire', conseil: null, etoiles: 0 }; at.apres = null; t = petit ? 'Regarde encore, et recommence.' : 'Regarde encore le geste, tout doucement, et recommence.'; doux(); }
         else { var c = window.Maitre.compare(d, at.R, r), encore = r && r.defauts.some(function (x) { return x.code === d.code; }); at.apres = r; verdict = { avis: 'bien', conseil: null, etoiles: 3 }; at.essais++; t = c.mieux ? c.texte : encore ? (petit ? 'Tu y es presque. Regarde encore le geste.' : 'Tu y es presque : regarde encore le geste, à gauche.') : petit ? 'Bien écrit !' : at.deux ? 'Ces deux lettres sont bien écrites.' : 'Cette lettre est bien écrite.'; at.mieux = c.mieux; if (c.mieux || !encore) fete(); else doux(); }
-        reglure(); marques(); conseil(t, '', oui ? 'ecr-or' : ''); boutons(); direTout([[t, 'fr']]);
+        reglure(); marques(); conseil(t, '', oui ? 'ecr-or' : 'ecr-note'); boutons(); direTout([[t, 'fr']]);
       });
     }
     function refaitChinois() {
