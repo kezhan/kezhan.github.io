@@ -135,7 +135,7 @@
     if (!a) ATTR.set(e, a = {}); a[n] = [s, r]; nPoser.call(e, n, r); if (n === 'aria-label') nPoser.call(e, 'data-fr', s);
   }
   function racine(e) { for (var p = e.nodeType === 1 ? e.parentNode : null, k = 0; p && p.nodeType === 1 && k < 3 && DANS.test(e.nodeName); p = p.parentNode, k++) { if (phrase(p)) e = p; else if (!DANS.test(p.nodeName)) break; } return e; }
-  function dehors(e) { for (; e && e.nodeType === 1; e = e.parentNode) if (etranger(e)) return true; return false; }
+  function dehors(e) { for (; e; e = e.parentNode || e.host) if (e.nodeType === 1 && etranger(e)) return true; return false; }
   function passer(n) { var e = n.nodeType === 3 ? n.parentNode : n; if (!e || dehors(e)) return; if (n.nodeType === 3 && e.nodeType === 1 && !phrase(e) && !phrase(racine(e))) { texte(n); return; } traiter(e.nodeType === 1 ? racine(e) : e); }
   function voir(l) {
     var s = new Set(); l.forEach(function (m) { if (m.type === 'attributes') { if (!dehors(m.target)) attribut(m.target, m.attributeName); } else if (m.type === 'characterData') s.add(m.target); else { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1 || n.nodeType === 3) s.add(n); }); if (m.removedNodes.length && !m.addedNodes.length && m.target.nodeType === 1 && phrase(m.target)) s.add(m.target); } });

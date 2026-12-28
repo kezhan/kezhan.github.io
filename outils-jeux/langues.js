@@ -53,7 +53,9 @@ const entites = t => t.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&
 function duHtml(h) { const l = []; h.replace(/<!--[\s\S]*?-->/g, '').replace(/^"[^<>]*="([^"<>]*)$/, '$1').replace(/(?:aria-label|title|alt|placeholder)="([^"]*)"/g, (m, a) => { l.push(a); return m; }).split(/<[^>]*>/).forEach(t => l.push(t)); return l.map(entites); }
 function code(noms) {      // { f, t } pour chaque texte trouvé
   const l = []; for (const f of noms) { const s = fs.readFileSync(path.join(R, f), 'utf8'); if (/\.html$/.test(f)) { const js = []; const h = s.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<noscript[\s\S]*?<\/noscript>/g, '').replace(/<meta[^>]*>/g, '').replace(/<script[^>]*>([\s\S]*?)<\/script>/g, (m, a) => { js.push(a); return ''; }); duHtml(h).concat(js.flatMap(chaines).flatMap(t => /<\w/.test(t) ? duHtml(t) : [t])).forEach(t => l.push({ f, t })); } else chaines(s).flatMap(t => /<\w|>|="/.test(t) ? duHtml(t) : [t]).forEach(t => l.push({ f, t })); }
-  return l.map(x => ({ f: x.f, t: propre(entites(x.t)) })).filter(x => x.t);
+  // « titre: 'Deux convois' » : ce que porte une telle clé se montre, même sans accent ni petit mot
+  for (const f of noms) if (!/\.html$/.test(f)) for (const m of fs.readFileSync(path.join(R, f), 'utf8').matchAll(/["']?\b(?:titre|phrase|texte|consigne|question)["']?\s*:\s*(["'])((?:\\.|(?!\1)[^\\\n])+)\1/g)) { const t = m[2].replace(/\\u([0-9a-f]{4})/gi, (z, h) => String.fromCharCode(parseInt(h, 16))).replace(/\\(.)/g, '$1'); if (/^[A-ZÀ-Ý][a-zà-ÿ’]+( |$)/.test(t)) duHtml(t).forEach(u => l.push({ f, t: u, vu: true })); }
+  return l.map(x => ({ f: x.f, t: propre(entites(x.t)), vu: x.vu })).filter(x => x.t);
 }
 function fichiersDe(n, plus) {
   if (plus && plus.sources) return plus.sources; const l = [], d = path.join(R, n); if (!fs.existsSync(d)) return l;
@@ -77,7 +79,8 @@ function controler(l, n) {
   }
   if (!P.sansManques) {
     const com = n === 'commun' ? [] : Object.keys(lire(l, 'commun').mots), voisins = (P.avec || []).flatMap(m => Object.keys(lire(l, m).mots)), K = cles.concat(com.map(propre), voisins.map(propre)), sac = '\n' + K.map(k => k.replace(/\{[^}]*\}|<[^>]*>/g, '\n')).join('\n').replace(/ *\n */g, '\n').toLowerCase() + '\n', garde = (P.garde || []).map(propre), ignore = (P.ignore || []).map(r => new RegExp(r)), vus = {}, formes = K.filter(k => /\{/.test(k) && !/<\d/.test(k)).map(k => new RegExp('^' + k.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(=?)([a-z])\w*\}/g, (m, e, c) => c === 'n' && !e ? '[\\d ,]+' : '.+') + '$', 'i'));
-    for (const { f, t } of tout) { if (!francais(t) || formes.some(r => r.test(t)) && !/^\{x\}/.test(t) || garde.includes(t) || ignore.some(r => r.test(t))) continue; for (const p of sac.includes(nu(t).toLowerCase()) ? [] : phrases(t)) { const s = nu(p).toLowerCase(); if (s.length < 2 || !francais(p) || sac.includes(s) || garde.includes(propre(p)) || vus[s]) continue; vus[s] = 1; non.push('sans traduction : « ' + p + ' » (' + f + ')'); } }
+    const entiers = new Set(sac.split('\n').map(nu)), dedans = (s, vu) => vu ? entiers.has(s) : sac.includes(s);
+    for (const { f, t, vu } of tout) { if (!vu && !francais(t) || formes.some(r => r.test(t)) && !/^\{x\}/.test(t) || garde.includes(t) || ignore.some(r => r.test(t))) continue; for (const p of dedans(nu(t).toLowerCase(), vu) ? [] : phrases(t)) { const s = nu(p).toLowerCase(); if (s.length < 2 || !vu && !francais(p) || dedans(s, vu) || garde.includes(propre(p)) || vus[s]) continue; vus[s] = 1; non.push('sans traduction : « ' + p + ' » (' + f + ')'); } }
   }
   return non;
 }

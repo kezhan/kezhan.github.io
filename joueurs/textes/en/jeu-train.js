@@ -68,6 +68,7 @@ Langues.textes('en', 'jeu-train', {
   "Des groupes égaux": "Equal groups",
   "Dizaines et unités": "Tens and ones",
   "Table de {n}": "{n} times table",
+  "Deux convois": "Two trains", "Grands wagons": "Big wagons", "Tout emporter": "Take it all",
   "Wagons fermés : 2, 5 et 10": "Closed wagons: 2, 5 and 10",
   "Défi : wagons fermés, 3 et 4": "Challenge: closed wagons, 3 and 4",
   "Wagons fermés : 6, 7, 8 et 9": "Closed wagons: 6, 7, 8 and 9",
