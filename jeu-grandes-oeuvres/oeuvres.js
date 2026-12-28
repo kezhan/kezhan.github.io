@@ -67,7 +67,7 @@
   // les images que l'on met à côté
   var AUTRES = {
     mere: { nom: 'Une mère et son enfant', qui: 'Kitagawa Utamaro, Japon', img: V + 'mere.webp', L: 620, H: 2600, credit: { par: 'Kitagawa Utamaro, Art Institute of Chicago', lic: 'domaine public (CC0)', page: AIC + '24007/mother-and-child' } },
-    perle: { nom: 'La jeune fille à la perle', qui: 'Johannes Vermeer, Pays-Bas', img: F + 'perle.webp', credit: { par: 'Johannes Vermeer', lic: 'domaine public', page: C + '1665_Girl_with_a_Pearl_Earring.jpg' } },
+    perle: { nom: 'La jeune fille à la perle', qui: 'Johannes Vermeer, Pays-Bas', img: F + 'perle.webp', L: 1280, H: 1184, credit: { par: 'Johannes Vermeer', lic: 'domaine public', page: C + '1665_Girl_with_a_Pearl_Earring.jpg' } },
     samothrace: { nom: 'La Victoire de Samothrace', qui: 'Grèce', img: M + 'samothrace.webp', L: 500, H: 1516, credit: { par: 'photo de Marie-Lan Nguyen', lic: 'domaine public', page: C + 'Nike_of_Samothrake_Louvre_Ma2369_n4.jpg' } },
     ife: { nom: 'Une tête d’Ifè', qui: 'Nigeria', img: M + 'ife.webp', L: 500, H: 1360, credit: { par: 'photo de Ji-Elle', lic: 'CC BY-SA 3.0', page: C + 'T%C3%AAte_Ife-Mus%C3%A9e_ethnologique_de_Berlin.jpg' } },
     ndebele: { nom: 'Un mur peint ndébélé', qui: 'Afrique du Sud', img: M + 'ndebele.webp', L: 960, H: 720, credit: { par: 'photo de Humansdorpie', lic: 'CC BY-SA 3.0', page: C + 'Ndebele-women-loopspruit.jpg' } },
