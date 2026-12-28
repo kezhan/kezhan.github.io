@@ -2000,6 +2000,12 @@
   de('t:kathak', {
     'j:jeu-scene': 'Des grelots aux chevilles, seize temps, et une statue juste sur UN. Entre dans la cour du palais.'
   });
+  de('t:claquettes', {
+    'j:jeu-scene': 'Un fer sous la pointe, un fer sous le talon : tes pieds deviennent un tambour. Entre, le plancher t’attend.'
+  });
+  de('t:bharata', {
+    'j:jeu-scene': 'Des genoux en losange, des mains en fleur, des grelots. Entre dans la salle aux piliers, et frappe.'
+  });
   de('t:devine', {
     'j:jeu-scene': 'Le rideau est fermé, tu n’as que tes oreilles. Entre, et devine quelle danse se cache derrière.'
   });
@@ -2023,6 +2029,39 @@
   });
   de('t:visage', {
     'j:jeu-scene': 'Elle a faim, elle est triste ? Entre dans cette vieille expérience, et regarde bien son visage.'
+  });
+  de('k:terre', {
+    'j:jeu-decouvertes': 'Un bâton planté dans le sable, et voilà la Terre mesurée. Entre, et cherche combien de parts font le tour.'
+  });
+  de('k:chambre', {
+    'j:jeu-decouvertes': 'Une pièce toute noire, un trou, et le monde se retourne. Entre, et devine quelle tache va s’éteindre.'
+  });
+  de('k:prisme', {
+    'j:jeu-decouvertes': 'Le verre fabrique-t-il les couleurs ? Entre, attrape une seule couleur, et donne-lui un second prisme.'
+  });
+  de('k:etoiles', {
+    'j:jeu-decouvertes': 'Une étoile qui brille, pâlit, puis brille encore. Entre, et compte les nuits entre deux éclats.'
+  });
+  de('k:chute', {
+    'j:jeu-decouvertes': 'Bronze contre bois : laquelle arrive la première ? Entre, lâche les boules, et mesure avec de l’eau.'
+  });
+  de('k:ada', {
+    'j:jeu-decouvertes': 'Trois cartes à trous, et la machine fait exactement ce que tu as écrit. Entre, et tourne la manivelle.'
+  });
+  de('k:curie', {
+    'j:jeu-decouvertes': 'Un point de lumière glisse sur une règle : la pierre rayonne. Entre, et trouve où se cache l’inconnu.'
+  });
+  de('k:mains', {
+    'j:jeu-decouvertes': 'Une salle où l’on tombe malade, l’autre non. Entre, et ne change qu’une seule chose à la fois.'
+  });
+  de('k:pois', {
+    'j:jeu-decouvertes': 'Le vert a disparu… pour de bon ? Entre dans le jardin de Mendel, et ouvre les gousses.'
+  });
+  de('k:armoise', {
+    'j:jeu-decouvertes': 'Seize siècles qu’un livre donne le secret, et personne ne l’avait bien lu. Entre dans le laboratoire.'
+  });
+  de('k:bonne', {
+    'j:jeu-decouvertes': 'Trois expériences, une seule qui répond vraiment. Entre, et choisis comme un savant.'
   });
   if (typeof module === 'object' && module.exports) module.exports = RAISONS; else racine.RAISONS = RAISONS;
 })(this);

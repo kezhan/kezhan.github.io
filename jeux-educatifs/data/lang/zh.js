@@ -326,6 +326,7 @@
       footer: '给 5 到 10 岁孩子的免费学习游戏 · 进度只保存在这台设备上。',
       effacer: '🧹 清除我的进度',
       confirmerEffacer: '要清除这台设备上中文游戏的所有星星吗？',
+      autresJeux: '游戏', // retour vers tous les jeux du site
       retourIle: '回到小岛',
       niveau: '级别',
       etoilesJeu: '这个游戏里得到的星星',
