@@ -7,6 +7,7 @@
   var N = typeof require !== 'undefined' && typeof window === 'undefined', D = R.Dessins || (N && require('./dessins.js')), P = R.Compte || (N && require('./compte.js'));
   var a = D.a, p = D.p, t = D.t, c = D.c, r = D.r, x = D.x, el = D.e, S2 = D.S2, S3 = D.S3, V = {}, L = V.liste = [];
   function maj(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function point(t) { return /[.!?]( »)?$/.test(t) ? t : t + '.'; }
   function ico(k, z) { return function () { return D.objet(k, 0, 0, z || 1.5); }; }
   function tete(k, X, Y, z, h) { return a(X, Y, D.tete(k, h, z)); }
   function mix(u, v, k) { return u + (v - u) * k; }
@@ -30,8 +31,8 @@
         else if (e.i >= e.l.length) s += o.fini ? o.fini(e) : a(C.x, C.y, D.fiche(C.l, C.h, '#d3f3d6') + D.coche(0, 0, 1, 16));
         return s;
       },
-      poser: function (e, q, z, Z) { var k = +z.slice(1), f = o.cartes[e.l[e.i]]; if (!f) return; if (f[1] !== k) return f[2]; e.mis[k]++; e.i++; Z.bruit('pose'); if (e.i < e.l.length) Z.dire('Oui ! Et celle-ci ? ' + o.cartes[e.l[e.i]][0], 'content'); },
-      etape: function (dit, oui) { return { dit: dit, ouvre: 'trier', si: function (e) { return e.i >= e.l.length; }, oui: oui, aussi: function (e) { return e.i < e.l.length ? o.cartes[e.l[e.i]][0] : ''; } }; }
+      poser: function (e, q, z, Z) { var k = +z.slice(1), f = o.cartes[e.l[e.i]]; if (!f) return; if (f[1] !== k) return f[2]; e.mis[k]++; e.i++; Z.bruit('pose'); if (e.i < e.l.length) Z.dire('Oui ! Et celle-ci ? ' + point(o.cartes[e.l[e.i]][0]), 'content'); },
+      etape: function (dit, oui) { return { dit: dit, ouvre: 'trier', si: function (e) { return e.i >= e.l.length; }, oui: oui, aussi: function (e) { return e.i < e.l.length ? point(o.cartes[e.l[e.i]][0]) : ''; } }; }
     };
   }
 
@@ -63,7 +64,7 @@
     methode: 'Devant une dispute, cherche la règle qui manque.', maison: 'Invente avec ta famille une règle pour le matin. Dessine-la et accroche-la.', jeux: [['jeu-ludotheque', 'Des jeux et leurs règles'], ['jeu-route', 'Les règles de la route']] });
 
   var BONNE = trieur({ petit: 4, carte: { x: 180, y: 76, l: 250, h: 92, max: 20, t: 17 }, fond: function () { return D.dehors(150); },
-    endroits: [{ nom: 'Elle protège', x: 14, y: 156, l: 160, h: 128, ty: 24, t: 18, f: '#dff5d3', dy: 14, dessin: ico('abri', 1.600) }, { nom: 'Elle embête', x: 186, y: 156, l: 160, h: 128, ty: 24, t: 18, f: '#ffe0d6', dy: 24, dessin: function () { return a(0, 0, D.tete('poule', 'triste', 0.62)); } }],
+    endroits: [{ nom: 'Elle protège', x: 14, y: 156, l: 160, h: 128, ty: 24, t: 18, f: '#dff5d3', dy: 14, dessin: ico('abri', 1.600) }, { nom: 'Elle embête', x: 186, y: 156, l: 160, h: 128, ty: 24, t: 18, f: '#ffe0d6', dy: 12, dessin: function () { return a(0, 0, D.tete('poule', 'triste', 0.62)); } }],
     cartes: [['On ne court pas au bord de la piscine.', 0, 'Le bord est mouillé : si l’on court, on glisse. Cette règle protège.', 'piscine'], ['Interdit de porter du bleu !', 1, 'Qui serait en danger, avec un pull bleu ? Personne !', 'loup'], ['On parle doucement quand un bébé dort.', 0, 'Pense au bébé : cette règle protège son sommeil.', 'repos'], ['Les petits n’ont pas le droit de rire.', 1, 'Rire ne fait de mal à personne. Et pourquoi seulement les petits ?', 'souris'], ['En voiture, on attache sa ceinture.', 0, 'En cas de choc, la ceinture te retient. Elle protège.', 'abri'], ['Le mardi, on marche à reculons.', 1, 'Marcher à reculons n’aide personne, et l’on risque de tomber !', 'canard']] });
   L.push({ id: 'bonne', lieu: 0, niv: 6, titre: 'Bonne règle ?', ico: function () { return a(-14, 2, D.O.abri(), 1.100) + a(20, 4, D.tete('poule', 'triste', 0.42)); }, init: BONNE.init, scene: BONNE.dessin, poser: BONNE.poser,
     etapes: [{ dit: 'Le loup veut écrire toutes les règles. Une règle est-elle toujours bonne ?', pari: ['Oui, toujours', 'Non, pas toujours'] },
@@ -127,7 +128,7 @@
       s += r(-700, 226, 1760, 700, 0, '#231f4d', ' opacity=".55"');
       return s + DROITS.map(function (q, i) { var X = 31 + i * 59.600, d = r(-26, -34, 52, 68, 12, '#fff3c9', S2) + D.objet(q[0], 0, -11, 0.900) + x(0, 26, 14.500, q[1]); return e.l.indexOf(i) < e.i ? '' : e.o.lampes ? D.piece('d' + i, q[2], X, 262, d, 54, 70) : a(X, 262, d); }).join('') + (fini ? a(180, 262, D.panneau(0, 0, 250, 'Tout le village est éclairé !', 0, 17)) : '');
     },
-    poser: function (e, q, z, Z) { var k = +q.slice(1), m = +z.slice(1); if (m !== e.i) return 'Regarde la maison qui clignote : c’est elle qui attend.'; if (e.l[e.i] !== k) return DROITS[e.l[e.i]][4] + ' Quel droit lui manque ?'; e.i++; Z.bruit('droit'); Z.dire(DROITS[k][2] + ' : la fenêtre s’allume ! ' + (e.i < 6 ? DROITS[e.l[e.i]][4] : ''), 'bravo'); },
+    poser: function (e, q, z, Z) { var k = +q.slice(1), m = +z.slice(1); if (m !== e.i) return 'Regarde la maison qui clignote : c’est elle qui attend.'; if (e.l[e.i] !== k) return DROITS[e.l[e.i]][4] + ' Quel droit lui manque ?'; e.i++; Z.bruit('droit'); Z.dire(DROITS[k][2] + ' : la fenêtre s’allume !' + (e.i < 6 ? ' ' + DROITS[e.l[e.i]][4] : ''), 'bravo'); },
     etapes: [{ dit: 'La nuit tombe. Dans six maisons, il manque quelque chose d’important. Un enfant peut-il avoir des droits, comme un grand ?', pari: ['Oui', 'Non, il est trop petit'] },
       { dit: 'Pose la bonne lampe sur la maison qui clignote.', ouvre: 'lampes', si: function (e) { return e.i >= 6; }, oui: 'Toutes les fenêtres brillent !', aussi: function (e) { return e.i < 6 ? DROITS[e.l[e.i]][4] : ''; } },
       { dit: 'Ces droits sont pour quels enfants ?', choix: ['Pour tous les enfants', 'Pour ceux qui sont sages', 'Pour ceux qui sont riches'], oui: 'Oui, tous, sans exception. Un droit ne se gagne pas : on l’a.', non: 'As-tu éteint une seule maison ? Non : la lumière est pour toutes.' }],
@@ -189,7 +190,7 @@
     init: function () { return { ferme: 0, k: 0, res: [], o: {} }; },
     scene: function (e) {
       var s = D.dedans(), i = Math.min(4, Math.floor(e.k * 5)), marche = e.k > 0 && e.k < 1, u = marche ? e.k * 5 - i : 0, l = e.ferme ? V.VRAI : V.PEUR, vus = e.k >= 1 ? 5 : e.k ? i + (u > 0.7 ? 1 : 0) : 0;
-      s += D.pancarte(8, 26, 128, 46, '#ffe0d6') + D.ecrit(72, 49, 17, 'Votez pour MOI !', 20) + D.hab('loup', 62, 236, 1, 'ruse');
+      s += D.pancarte(3, 26, 142, 46, '#ffe0d6') + D.ecrit(74, 49, 16.5, 'Votez pour MOI !', 20) + D.hab('loup', 62, 236, 1, 'ruse');
       s += r(166, 40, 184, 196, 6, '#fff3da', S3) + r(176, 54, 164, 178, 3, '#f0dcb4') + r(222, 178, 72, 9, 3, 'url(#vBois)', S2) + r(230, 187, 7, 46, 1, 'url(#vBois)', S2) + r(279, 187, 7, 46, 1, 'url(#vBois)', S2);
       if (marche) s += a(258 + (u < 0.3 ? (0.3 - u) * 300 : 0), 232, D.bete(VOTANTS[i], e.ferme ? 'content' : 'oh'), 0.86 * D.BETES[VOTANTS[i]].t) + a(258, 172, r(-13, -16, 26, 32, 3, '#fff', S2));
       s += e.ferme ? p('M174 50H342V222Q331 230 321 222T300 222T279 222T258 222T237 222T216 222T195 222T174 222Z', 'url(#vRideau)', S3) + t('M195 56V214M216 56V214M237 56V214M258 56V214M279 56V214M300 56V214M321 56V214', 3, '#3c3385', ' opacity=".45"') : '';
@@ -235,7 +236,7 @@
     init: function () { return { a: DONS.map(function (q) { return q[1]; }), k: 0, o: {} }; },
     scene: function (e) {
       var s = D.dehors(96), n = 16 - P.somme(e.a), k = e.k;
-      s += p('M112 92C126 116 108 136 122 162H238C252 136 234 116 248 92Z', 'url(#vEau)', S2) + t('M140 112q8-5 16 0t16 0M176 134q8-5 16 0t16 0M136 148q8-5 16 0', 2.600, '#d9f3ff') + D.arbre(330, 116, 0.8) + D.arbre(28, 108, 0.7);
+      s += p('M94 128C84 106 116 96 150 98C176 90 214 92 236 102C268 104 280 124 266 142C262 164 226 172 184 170C140 174 92 160 94 128Z', 'url(#vEau)', S2) + t('M140 112q8-5 16 0t16 0M176 134q8-5 16 0t16 0M136 148q8-5 16 0', 2.600, '#d9f3ff') + D.arbre(330, 116, 0.8) + D.arbre(28, 108, 0.7);
       if (k) s += '<g clip-path="inset(0 ' + D.n(100 - k * 100) + '% 0 0)">' + p('M88 124C120 78 240 78 272 124H254C230 100 130 100 106 124Z', '#d9b27c', S3) + t('M98 116V92M138 98V72M180 92V66M222 98V72M262 116V92M98 92Q180 34 262 92', 4, '#8a5a30') + '</g>';
       if (k >= 1) s += D.hab('souris', 180, 92, 0.5, 'bravo') + D.hab('lapin', 142, 98, 0.45, 'bravo') + D.hab('poule', 220, 98, 0.5, 'bravo'); else s += D.hab('poule', 296, 128, 0.52, 'content') + D.panneau(180, 76, 118, 'Prix : ' + PRIX, '#fff', 17);
       s += D.zone('coffre', 'Le coffre du village', 118, 142, 124, 62, a(180, 198, D.coffre(n), 1.200)) + c(226, 160, 18, n >= PRIX ? '#b9f0c8' : '#ffc445', S2) + x(226, 167, 20, n);
@@ -274,8 +275,10 @@
     cartes: [['Qui fait ce choix pour tout le pays ?', 'Chaque année, les députés et les sénateurs discutent et votent la loi de finances : combien on prend, et à quoi cela sert.'], ['Et dans ta commune ?', 'Le conseil municipal se réunit, et il vote le budget de la commune. Ses réunions sont ouvertes : on peut y aller écouter.']],
     methode: 'Avant de dépenser, garde un peu pour l’orage.', maison: 'Avec un grand, partagez dix haricots entre les dépenses de la semaine. Puis enlevez-en trois !', jeux: [['jeu-monnaie', 'Tenir son budget'], ['jeu-ferme', 'Les comptes de la ferme']] });
 
+  V.rendre = function (e, i, Z) { if (!e.m[i]) return; e.m[i]--; e.reste++; Z.bruit('enleve'); };
+
   var QUI = trieur({ carte: { x: 180, y: 52, l: 290, h: 74, max: 22, t: 17 }, fond: function () { return D.dehors(110); },
-    endroits: [{ nom: 'La commune', x: 8, y: 104, l: 168, h: 88, ty: 23, t: 17, f: '#fff0cf', dy: 34, dessin: function () { return a(0, 0, D.maison(-30, 0, 0.62) + D.maison(8, 0, 0.72) + D.maison(42, 0, 0.55)); } }, { nom: 'Le département', x: 184, y: 104, l: 168, h: 88, ty: 23, t: 17, f: '#dff5d3', dy: 36, dessin: function () { return D.arbre(-40, 0, 0.62) + D.maison(-8, 0, 0.6) + D.maison(26, 0, 0.6) + D.arbre(56, 0, 0.5); } }, { nom: 'La région', x: 8, y: 200, l: 168, h: 88, ty: 23, t: 17, f: '#d6ecfb', dy: 34, dessin: function () { return r(-62, -30, 60, 26, 7, '#e8607a', S2) + r(2, -30, 60, 26, 7, '#e8607a', S2) + [-52, -34, 12, 30].map(function (X) { return r(X, -25, 13, 10, 2, '#dff3fb', S2); }).join('') + [-50, -14, 14, 50].map(function (X) { return c(X, -2, 5, '#4a4668', S2); }).join(''); } }, { nom: 'L’État', x: 184, y: 200, l: 168, h: 88, ty: 23, t: 17, f: '#e6e0f8', dy: 36, dessin: function () { return a(0, 0, D.LIEUX.mairie(), 0.560); } }],
+    endroits: [{ nom: 'La commune', x: 8, y: 104, l: 168, h: 88, ty: 23, t: 17, f: '#fff0cf', dy: 34, dessin: function () { return a(0, 0, D.maison(-30, 0, 0.62) + D.maison(8, 0, 0.72) + D.maison(42, 0, 0.55)); } }, { nom: 'Le département', x: 184, y: 104, l: 168, h: 88, ty: 23, t: 17, f: '#dff5d3', dy: 36, dessin: function () { return D.arbre(-40, 0, 0.62) + D.maison(-8, 0, 0.6) + D.maison(26, 0, 0.6) + D.arbre(56, 0, 0.5); } }, { nom: 'La région', x: 8, y: 200, l: 168, h: 88, ty: 23, t: 17, f: '#d6ecfb', dy: 34, dessin: function () { return r(-62, -30, 60, 26, 7, '#e8607a', S2) + r(2, -30, 60, 26, 7, '#e8607a', S2) + [-52, -34, 12, 30].map(function (X) { return r(X, -25, 13, 10, 2, '#dff3fb', S2); }).join('') + [-50, -14, 14, 50].map(function (X) { return c(X, -2, 5, '#4a4668', S2); }).join(''); } }, { nom: 'L’État', x: 184, y: 200, l: 168, h: 88, ty: 23, t: 17, f: '#e6e0f8', dy: 40, dessin: function () { return a(0, 0, D.LIEUX.mairie(), 0.480); } }],
     cartes: [['Les murs de l’école primaire', 0, 'Le bâtiment de ton école est tout près de chez toi : qui est le plus proche ?', 'livre'], ['Les murs du collège', 1, 'Il y a moins de collèges que d’écoles. Un cran au-dessus de la commune !', 'livre'], ['Les murs du lycée', 2, 'École, collège, lycée : on monte d’un cran à chaque fois.', 'livre'], ['L’armée', 3, 'Elle protège tout le pays : il n’y en a qu’une.', 'abri'], ['Se marier à la mairie', 0, 'C’est le maire qui marie, dans sa commune.', 'calin'], ['Le salaire des professeurs de l’école', 3, 'Piège ! Les murs sont à la commune, mais les professeurs sont payés par tout le pays.', 'parole'], ['Les trains régionaux', 2, 'L’indice est dans le nom !', 'valise']] });
   L.push({ id: 'qui', lieu: 3, niv: 9, titre: 'Qui s’en occupe ?', ico: function () { return a(0, 24, D.LIEUX.mairie(), 0.560); }, init: QUI.init, scene: QUI.dessin, poser: QUI.poser,
     etapes: [{ dit: 'Le toit de l’école fuit. Qui faut-il appeler ?', pari: ['Le Président', 'La mairie', 'Le roi'] },
@@ -309,9 +312,9 @@
     methode: 'Pour retenir un ordre, accroche-le à un endroit : le bleu contre le mât.', maison: 'Trouve une mairie ou une école, et compte les signes : drapeau, devise, Marianne.', jeux: [['jeu-tour-du-monde', 'Les drapeaux du monde'], ['jeu-origines', 'D’où viennent les mots']] });
 
   var CROIRE = trieur({ carte: { x: 180, y: 76, l: 270, h: 96, max: 21, t: 17 }, fond: function () { return D.dehors(150); },
-    endroits: [{ nom: 'J’ai le droit', x: 14, y: 156, l: 160, h: 128, ty: 24, t: 18, f: '#dff5d3', dy: 24, dessin: function () { return a(0, 0, D.tete('lapin', 'bravo', 0.620)); } }, { nom: 'Pas le droit', x: 186, y: 156, l: 160, h: 128, ty: 24, t: 18, f: '#ffe0d6', dy: 14, dessin: function () { return c(0, 0, 26, '#e0463f', S3) + r(-16, -5, 32, 10, 2, '#fff'); } }],
+    endroits: [{ nom: 'J’ai le droit', x: 14, y: 156, l: 160, h: 128, ty: 24, t: 18, f: '#dff5d3', dy: 12, dessin: function () { return a(0, 0, D.tete('lapin', 'bravo', 0.620)); } }, { nom: 'Pas le droit', x: 186, y: 156, l: 160, h: 128, ty: 24, t: 18, f: '#ffe0d6', dy: 14, dessin: function () { return c(0, 0, 26, '#e0463f', S3) + r(-16, -5, 32, 10, 2, '#fff'); } }],
     cartes: [['Croire en un dieu', 0, 'Chacun est libre de croire. C’est un droit.', 'chat'], ['Ne croire en aucun dieu', 0, 'Chacun est libre de ne pas croire. C’est un droit aussi.', 'grenouille'], ['Obliger un ami à croire comme moi', 1, 'Il est libre, lui aussi. Personne ne peut l’obliger.', 'loup'], ['Changer d’avis en grandissant', 0, 'Ta pensée est à toi : elle peut changer.', 'canard'], ['Se moquer d’un ami pour ce qu’il croit', 1, 'On peut discuter des idées, mais on respecte la personne.', 'renard'], ['Un maître qui dit : « Ma religion est la meilleure »', 1, 'À l’école, il enseigne à tous : il ne choisit pas à leur place.', 'ours']] });
-  L.push({ id: 'croire', lieu: 4, niv: 9, titre: 'Croire ou ne pas croire', ico: function () { return a(-17, 4, D.tete('chat', 'content', 0.460)) + a(18, 4, D.tete('grenouille', 'content', 0.460)); }, init: CROIRE.init, scene: CROIRE.dessin, poser: CROIRE.poser,
+  L.push({ id: 'croire', lieu: 4, niv: 9, titre: 'Croire ou non', ico: function () { return a(-17, 4, D.tete('chat', 'content', 0.460)) + a(18, 4, D.tete('grenouille', 'content', 0.460)); }, init: CROIRE.init, scene: CROIRE.dessin, poser: CROIRE.poser,
     etapes: [{ dit: 'Sur la place, certains croient en un dieu, d’autres non. Le village doit-il choisir pour eux ?', pari: ['Oui, un seul choix pour tous', 'Non, chacun choisit'] },
       CROIRE.etape('A-t-on le droit, à l’école publique, en France ? Pose chaque carte.', 'Tout est rangé.'),
       { dit: 'Pourquoi l’école publique ne choisit-elle aucune religion ?', choix: ['Pour que chacun s’y sente chez soi', 'Parce que les religions sont interdites', 'Parce qu’on n’a pas le temps'], oui: 'Oui. Elle ne choisit pas, pour que toi, tu sois libre.', non: 'Croire est un droit : tu viens de le ranger du bon côté.' }],
@@ -321,7 +324,7 @@
 
   /* ════════ TOUTE LA CARTE ════════ */
   var CARTE = trieur({ petit: 5, carte: { x: 180, y: 144, l: 128, h: 82, max: 15, t: 15.500, haut: 1 }, fond: function () { return D.dehors(110) + [[62, 60], [298, 60], [62, 234], [298, 234], [180, 40]].map(function (q) { return t('M180 144L' + q[0] + ' ' + q[1], 9, '#f3dcae'); }).join(''); },
-    endroits: V.LIEUX.map(function (q, i) { return { nom: q.nom, x: [6, 242, 124, 6, 242][i], y: [56, 56, 2, 196, 196][i], l: 112, h: 94, ty: 19, t: 15.500, f: '#fff', dy: 34, dessin: function () { return a(0, 0, D.LIEUX[q.id](), [0.560, 0.460, 0.560, 0.620, 0.660][i]); } }; }),
+    endroits: V.LIEUX.map(function (q, i) { return { nom: q.nom, x: [6, 242, 124, 6, 242][i], y: [56, 56, 2, 196, 196][i], l: 112, h: 94, ty: 19, t: 15.500, f: '#fff', dy: 34, dessin: function () { return a(0, 0, D.LIEUX[q.id](), [0.560, 0.460, 0.470, 0.620, 0.660][i]); } }; }),
     cartes: [['Chacun son tour', 0, 'Pense au toboggan !', 'ballon'], ['Être soigné', 1, 'C’est l’une des lampes de la nuit.', 'soin'], ['Voter', 2, 'Où as-tu trouvé l’urne ?', function () { return a(0, 18, D.urne(6), 0.560); }], ['L’impôt', 3, 'Souviens-toi du coffre et du pont.', function () { return D.piecette(1.500); }], ['La devise', 4, 'Liberté, Égalité, Fraternité : elle nous réunit.', 'devise'], ['La loi', 0, 'C’est une règle, pour tout un pays.', 'parchemin'], ['Avoir un nom', 1, 'Chaque enfant y a droit dès sa naissance.', 'nom'], ['Le rideau', 2, 'Il sert à voter sans avoir peur.', function () { return p('M-17-18H17V16Q11 11 6 16T-6 16T-17 16Z', 'url(#vRideau)', S2) + t('M-20-18H20', 4, '#8a5a30'); }], ['Le budget', 3, 'Ce sont les choix faits avec l’argent de tous.', 'caisse'], ['Croire ou non', 4, 'Chacun est libre, sur la même place.', 'parole']] });
   L.push({ id: 'carte', lieu: 5, niv: 7, titre: 'Range la carte', ico: function () { return c(0, 0, 9, '#ffc445', S3) + [[-24, -18], [24, -18], [0, -28], [-22, 20], [22, 20]].map(function (q, i) { return t('M0 0L' + q[0] + ' ' + q[1], 3.500) + c(q[0], q[1], 8, V.LIEUX[i].ton, S2); }).join('') + c(0, 0, 9, '#ffc445', S3); }, init: CARTE.init, scene: CARTE.dessin, poser: CARTE.poser,
     etapes: [CARTE.etape('Où va chaque idée ? Pose-la sur son lieu.', 'Toute la carte est rangée !'),
