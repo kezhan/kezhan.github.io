@@ -6,7 +6,7 @@
   var K = { noir: '#2e2a3b', rouge: '#ef5350', rouge2: '#c23a3a', jaune: '#ffc93c', jaune2: '#e29a12', orange: '#ff8a3c', bleu: '#3f9ad6', bleu2: '#2a6fa5', ciel: '#d6efff',
     vert: '#5fc26b', vert2: '#3b914b', herbe: '#7ccb6a', gris: '#cfd5dd', gris2: '#8d97a6', blanc: '#ffffff', creme: '#fff3dc', bois: '#d9a066', bois2: '#a86f3c', rose: '#f8a9bd', violet: '#9a7fd1',
     piste: '#e0764e', piste2: '#c95f3b', sable: '#f6dc9c', turquoise: '#2fb8ac', or: '#ffc93c', argent: '#cfd5dd', bronze: '#d68b4f' };
-  var T = ' stroke="none"';
+  var T = ' stroke="none"', X = typeof module !== 'undefined' && module.exports ? require('./terrains.js') : window.Terrains;      // X : le sol, la piste, les gradins (terrains.js) ; records.html s'en passe
   function R(x, y, w, h, f, rx, o) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (rx || 0) + '" fill="' + f + '"' + (o || '') + '/>'; }
   function O(cx, cy, rx, ry, f, o) { return '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" fill="' + f + '"' + (o || '') + '/>'; }
   function C(cx, cy, r, f, o) { return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + f + '"' + (o || '') + '/>'; }
@@ -15,7 +15,7 @@
   function L(d, coul, w) { return P(d, 'none', S(coul || K.noir, w || 3)); }
   function ici(x, y, s, quoi, o) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"' + (o || '') + '>' + quoi + '</g>'; }
   function txt(x, y, s, t, coul, o) { return '<text x="' + x + '" y="' + y + '" font-size="' + s + '" text-anchor="middle" font-weight="800" fill="' + (coul || K.noir) + '" stroke="none"' + (o || '') + '>' + t + '</text>'; }
-  var TRAIT = '<g stroke="' + K.noir + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none">';
+  var D, TRAIT = '<g stroke="' + K.noir + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none">';
   function svg(dedans, vb, attr) { return '<svg viewBox="' + (vb || '0 0 100 100') + '" aria-hidden="true"' + (attr || '') + '>' + TRAIT + dedans + '</g></svg>'; }
 
   /* ───────── les animaux ───────── */
@@ -141,55 +141,55 @@
   var VUES = {
     // trois couloirs, une ligne d'arrivée : couloirs = les animaux de haut en bas, ordre = du premier au dernier
     arrivee: function (v) {
-      var X = [163, 112, 58], s = piste(200, 8, 104, 3) + damier(170, 8, 104);
-      v.couloirs.forEach(function (a, i) { var r = v.ordre.indexOf(a), y = 8 + 104 / 6 + i * 104 / 3; s += vent(X[r] - 12, y, 3 - r) + ici(X[r] - 15, y - 16, 0.31, tete(a, r === 0 ? 'joie' : '')); });
+      var ou = [163, 112, 58], s = X.piste({ mur: 10, a: 77, b: 113, n: 4, arrivee: 170 }), t = X.bords(77, 113, 4);
+      v.couloirs.forEach(function (a, i) { var r = v.ordre.indexOf(a), y = t[i + 1] + (t[i + 2] - t[i + 1]) * 0.7, k = [0.27, 0.31, 0.36][i]; s += X.ombre(ou[r], y, 36 * k) + vent(ou[r] - 14, y - 70 * k, 3 - r) + ici(ou[r] - 50 * k, y - 135 * k, k, athlete(a, { h: r === 0 ? 'joie' : '' })); });
       return svg(s, '0 0 200 120');
     },
     // deux coureurs qui passent, l'un vite, l'autre lentement
     course: function (v) {
-      var s = piste(200, 6, 88, 2);
-      [v.a, v.b].forEach(function (a, i) { var vite = v.vite === a; s += '<g class="coureur" style="--d:' + (vite ? 1.5 : 5.5) + 's;--x:' + (vite ? 130 : 30) + 'px">' + (vite ? vent(14, 28 + i * 44, 3) : '') + ici(10, 8 + i * 44, 0.4, tete(a, '')) + '</g>'; });
-      return svg(s, '0 0 200 100', ' class="defile"');
+      var s = X.piste({ mur: 24, a: 74, b: 97, n: 4 });
+      [v.a, v.b].forEach(function (a, i) { var vite = v.vite === a; s += '<g class="coureur" style="--d:' + (vite ? 1.5 : 5.5) + 's;--x:' + (vite ? 130 : 30) + 'px">' + X.ombre(27, 49 + i * 40, 13) + (vite ? vent(14, 26 + i * 40, 3) : '') + ici(10, 3 + i * 40, 0.34, athlete(a, {})) + '</g>'; });
+      return svg(X.ecran(s, 100), '0 0 200 100', ' class="defile"');
     },
     // le ballon et la ligne de touche (foot), ou la balle et la ligne (tennis). ou : 'dedans', 'sur', 'dehors'
     ligne: function (v) {
       var tennis = v.sport === 'tennis', r = tennis ? 9 : 14, x = v.ou === 'dedans' ? 78 : v.ou === 'sur' ? 131 + (tennis ? 6 : 8) : 131 + r + 16;
-      var s = R(0, 6, 200, 108, tennis ? '#62a8dc' : K.herbe, 6) + (tennis ? R(134, 6, 66, 108, K.vert2, 0, T) : R(40, 6, 30, 108, 'rgba(255,255,255,.12)', 0, T)) + R(128, 6, 6, 108, K.blanc, 0, T) +
-        txt(60, 106, 9, 'TERRAIN', 'rgba(255,255,255,.85)') + txt(168, 106, 9, 'DEHORS', 'rgba(255,255,255,.85)');
+      var s = R(0, 6, 200, 108, tennis ? '#4f96cf' : K.herbe, 0, T) + (tennis ? R(134, 6, 66, 108, K.vert2, 0, T) + X.grains(0, 6, 126, 108, '#7fb9e4', 60) : X.tontes(-6, 22, '#fff', '#1f6b2c')) + R(128, 6, 6, 108, K.blanc, 0, T) +
+        txt(60, 104, 10, 'TERRAIN', '#fff', ' style="paint-order:stroke;stroke:#24513a;stroke-width:2.5px"') + txt(166, 104, 10, 'DEHORS', '#fff', ' style="paint-order:stroke;stroke:#24513a;stroke-width:2.5px"') + C(x + 2, 62, r, 'rgba(20,40,30,.3)', T);
       s += tennis ? ici(x - r, 60 - r, r / 50, G.balleTennis) : ici(x - r, 60 - r, r / 50, G.ballonFoot);
-      return svg(s, '0 0 200 120');
+      return svg(X.ecran(s), '0 0 200 120');
     },
     // le panier de basket : le ballon passe dedans, ou rebondit à côté
     panier: function (v) {
-      var s = R(0, 6, 200, 108, K.ciel, 6) + R(140, 14, 10, 66, K.blanc, 2) + R(143, 80, 4, 34, K.gris2, 0) + R(126, 40, 14, 4, K.rouge, 0);
+      var s = R(0, 6, 200, 108, '#cfe6f2', 0, T) + R(0, 78, 200, 14, '#7fb0cf', 0, T) + R(0, 91, 200, 25, '#dfa765', 0, T) + L('M0 91H200', '#a86f3c', 1.6) + L('M0 98H200M0 106H200', '#c98f4f', 0.8) + X.ombre(146, 107, 16) + R(142, 78, 6, 28, K.gris2, 0) + R(134, 104, 24, 5, '#5b6684', 2) + R(140, 14, 10, 66, K.blanc, 2) + L('M145 34V56', K.rouge, 2.5) + R(126, 58, 14, 4, K.rouge, 0);
       var filet = L('M84 60l6 30h24l6-30M92 60l3 30M102 60v30M112 60l-3 30M87 74h30', K.blanc, 2);
       if (v.dedans) s += O(102, 60, 22, 6, 'none', S(K.rouge, 4)) + ici(88, 62, 0.28, G.ballonBasket) + filet + L('M102 18v18M96 30l6 7 6-7', K.noir, 3);
       else s += O(102, 60, 22, 6, 'none', S(K.rouge, 4)) + filet + ici(44, 24, 0.28, G.ballonBasket) + L('M78 50q-8-2-12-10M52 20l-8-8M40 26l-12-2', K.noir, 3);
-      return svg(s, '0 0 200 120');
+      return svg(X.ecran(s), '0 0 200 120');
     },
     // le terrain de basket vu d'en haut : le tireur est avant ou après la grande ligne courbe
     tir: function (v) {
-      var s = R(0, 6, 200, 108, '#f0c48a', 6) + P('M194 14A52 52 0 0 0 194 106', '#e9a964', S(K.blanc, 3)) + R(184, 44, 4, 32, K.blanc, 0, T) + C(176, 60, 7, 'none', S(K.rouge, 3));
-      var x = v.loin ? 70 : 150;
-      s += ici(x - 14, 44, 0.28, tete(v.qui || 'renard', '')) + L('M' + (x + 16) + ' 50q' + ((176 - x - 16) / 2) + '-26 ' + (176 - x - 22) + ' 4', K.noir, 2.5 + '" stroke-dasharray="5 5') + ici(x + 10, 38, 0.1, G.ballonBasket);
-      return svg(s, '0 0 200 120');
+      var s = X.parquet() + P('M200 17H172A61 43 0 0 0 172 103H200', '#d9824a', S(K.blanc, 3) + ' fill-opacity=".75"') + R(158, 44, 44, 32, '#c8603a', 0, S(K.blanc, 2)) + R(184, 46, 4, 28, K.blanc, 0) + C(176, 60, 7, 'none', S(K.rouge, 3));
+      var x = v.loin ? 70 : 132;
+      s += C(x, 60, 15, 'rgba(60,30,10,.22)', T) + ici(x - 14, 44, 0.28, tete(v.qui || 'renard', '')) + L('M' + (x + 18) + ' 46Q' + (x + 176) / 2 + ' ' + (v.loin ? 18 : 28) + ' 173 53', K.noir, 2.5 + '" stroke-dasharray="5 5') + ici(x + 9, 39, 0.12, G.ballonBasket);
+      return svg(X.ecran(s), '0 0 200 120');
     },
     // la planche d'appel du saut en longueur, vue d'en haut : le pied est avant la limite, ou il mord dessus
     planche: function (v) {
       var x = v.mord ? 116 : 96;
-      var s = R(0, 16, 200, 88, K.piste, 6) + R(146, 16, 54, 88, K.sable, 0) + R(110, 16, 26, 88, K.blanc, 0) + R(136, 16, 10, 88, K.rouge, 0) +
-        P('M' + (x - 22) + ' 50q0-12 14-12h14q22 2 22 12t-22 12h-14q-14 0-14-12z', K.bleu) + R(x - 16, 44, 14, 12, K.blanc, 4, T) + txt(173, 100, 9, 'SABLE', K.jaune2);
-      return svg(s, '0 0 200 120');
+      var s = R(0, 6, 200, 108, K.herbe, 0, T) + R(0, 16, 200, 88, K.piste, 0) + X.grains(0, 18, 108, 84, '#f0a07c', 70) + R(146, 16, 54, 88, K.sable, 0) + X.grains(150, 18, 46, 84, '#c79f55', 50) + R(110, 16, 26, 88, K.blanc, 0) + R(136, 16, 10, 88, K.rouge, 0) + '<g transform="translate(3 4)" opacity=".25">' + P('M' + (x - 22) + ' 50q0-12 14-12h14q22 2 22 12t-22 12h-14q-14 0-14-12z', K.noir, T) + '</g>' +
+        P('M' + (x - 22) + ' 50q0-12 14-12h14q22 2 22 12t-22 12h-14q-14 0-14-12z', K.bleu) + R(x - 16, 44, 14, 12, K.blanc, 4, T) + L('M' + (x + 2) + ' 45v10M' + (x + 8) + ' 45v10M' + (x + 14) + ' 46v8', K.blanc, 2.5) + txt(172, 98, 10, 'SABLE', '#7a5a1a');
+      return svg(X.ecran(s), '0 0 200 120');
     },
     // le départ : le feu est rouge ou vert, le coureur est encore dans ses marques ou déjà parti
     depart: function (v) {
-      var s = piste(200, 40, 70, 1) + R(60, 40, 5, 70, K.blanc, 0, T) + R(150, 6, 40, 26, K.noir, 8) + C(162, 19, 8, v.feu === 'rouge' ? K.rouge : '#5b5566') + C(178, 19, 8, v.feu === 'vert' ? K.vert : '#5b5566');
-      s += v.parti ? vent(96, 70, 3) + ici(92, 50, 0.4, tete(v.qui || 'lapin', '')) : ici(16, 50, 0.4, tete(v.qui || 'lapin', ''));
+      var s = X.piste({ mur: 38, a: 92, b: 113, n: 4, depart: 60, chiffres: 76 }) + X.starter(D, 128, 51, 0.27) + X.feu(150, 6, 40, 26, 50) + C(162, 19, 8, v.feu === 'rouge' ? K.rouge : '#5b5566') + C(178, 19, 8, v.feu === 'vert' ? K.vert : '#5b5566');
+      s += X.blocs(20, 103) + X.ombre(v.parti ? 113 : 34, 103, 14) + (v.parti ? vent(94, 78, 3) + ici(94, 53, 0.37, athlete(v.qui || 'lapin', {})) : ici(15, 53, 0.37, athlete(v.qui || 'lapin', {})));
       return svg(s, '0 0 200 120');
     },
     // le bac à sable et la règle : la marque est à v.val mètres
     regle: function (v) {
-      var x = function (m) { return 22 + (m - v.min) / (v.max - v.min) * 176; }, s = R(4, 6, 212, 52, K.sable, 6) + R(4, 64, 212, 40, '#ffe7a3', 5), i, m;
+      var x = function (m) { return 22 + (m - v.min) / (v.max - v.min) * 176; }, s = X.monde(-6) + X.ombre(110, 106, 112) + R(4, 6, 212, 52, K.bois, 3) + R(9, 10, 202, 44, K.sable, 2, S(K.bois2, 1.5)) + L('M14 18h192M14 25h192M14 32h192M14 39h192M14 46h192', '#e3c077', 1.2) + X.grains(12, 12, 196, 40, '#c79f55', 60) + O(x(v.val), 50, 7, 2.6, '#c79f55', T) + R(4, 64, 212, 40, '#ffe7a3', 5), i, m;
       for (i = 0; i <= Math.round((v.max - v.min) * 10); i++) {
         m = v.min + i / 10;
         s += R(x(m) - (i % 10 ? 0.6 : 1), 64, i % 10 ? 1.2 : 2, i % 10 === 0 ? 15 : i % 5 === 0 ? 11 : 7, K.noir, 0, T);
@@ -201,7 +201,7 @@
     // des fiches : un animal et sa marque (un temps, une longueur)
     fiches: function (v) {
       var n = v.qui.length, w = 200 / n, s = '';
-      v.qui.forEach(function (a, i) { var cx = w * i + w / 2; s += R(cx - 28, 6, 56, 88, K.blanc, 8) + ici(cx - 20, 10, 0.4, tete(a, '')) + R(cx - 24, 56, 48, 22, K.creme, 6, S(K.noir, 2)) + txt(cx, 72, v.val[i].length > 6 ? 11 : 13, v.val[i]) + txt(cx, 90, 8, ANIMAUX[a].nom, K.gris2); });
+      v.qui.forEach(function (a, i) { var cx = w * i + w / 2; s += R(cx - 28, 6, 56, 88, K.blanc, 6) + R(cx - 26.5, 7.5, 53, 7, ANIMAUX[a].maillot, 3, T) + [[-22, 11], [22, 11], [-22, 89], [22, 89]].map(function (q) { return C(cx + q[0], q[1], 1.9, K.gris2, S(K.noir, 1)); }).join('') + ici(cx - 20, 10, 0.4, tete(a, '')) + R(cx - 24, 56, 48, 22, K.creme, 6, S(K.noir, 2)) + txt(cx, 72, v.val[i].length > 6 ? 11 : 13, v.val[i]) + txt(cx, 90, 8, ANIMAUX[a].nom, K.gris2); });
       return svg(s, '0 0 200 100');
     },
     // un graphique en barres : une ligne toutes les « pas », dix demi-pas en tout ; sous chaque barre, l'équipe
@@ -221,7 +221,7 @@
     },
     // le coureur aveugle et son guide, reliés par un lien
     guide: function () {
-      var s = piste(200, 60, 50, 1) + ici(40, 6, 0.62, athlete('ours')) + ici(104, 6, 0.62, athlete('renard')) + R(54, 22, 34, 9, K.noir, 3) + L('M96 62q6 8 12 0', K.jaune, 5);
+      var s = X.piste({ mur: 40, a: 78, b: 102, n: 4 }) + X.ombre(71, 90, 22) + X.ombre(135, 90, 22) + ici(40, 6, 0.62, athlete('ours')) + ici(104, 6, 0.62, athlete('renard')) + R(54, 22, 34, 9, K.noir, 3) + L('M96 62q6 8 12 0', K.jaune, 5);
       return svg(s, '0 0 200 120');
     },
     image: function (v) { return svg(G[v.img]); }
@@ -236,23 +236,23 @@
     plots: { entre: ['M100 128V14', 100, 44], autour: ['M100 128Q-14 110 16 50Q30 20 60 14', 20, 66] }
   };
   function parcours(sc, choisi) {
-    var ch = CHEMINS[sc], s = R(0, sc === 'plot' || sc === 'plots' ? 4 : 98, 200, sc === 'plot' || sc === 'plots' ? 132 : 38, K.herbe, 8, T), noms = Object.keys(ch), COUL = [K.bleu2, K.violet, K.rouge2];
-    function trace(k, i) { var on = choisi === k; return P(ch[k][0], 'none', S(on ? K.jaune : COUL[i], on ? 6 : 3.5) + (on ? '' : ' stroke-dasharray="2 9"') + ' class="chemin"'); }
+    var ch = CHEMINS[sc], s = X.monde(sc === 'plot' || sc === 'plots' ? 2 : 76), noms = Object.keys(ch), COUL = [K.bleu2, K.violet, K.rouge2];
+    function trace(k, i) { var on = choisi === k; return P(ch[k][0], 'none', S('#fffef6', on ? 10 : 6.5) + ' opacity=".85"') + P(ch[k][0], 'none', S(on ? K.jaune : COUL[i], on ? 6 : 3.5) + (on ? '' : ' stroke-dasharray="2 9"') + ' class="chemin"'); }
     var derriere = '', devant = '';
     noms.forEach(function (k, i) { if (k === 'autour' && sc === 'haie') devant += trace(k, i); else derriere += trace(k, i); });
-    if (sc === 'haie') s += derriere + R(72, 44, 56, 10, K.blanc, 2) + R(72, 44, 14, 10, K.rouge, 2) + R(100, 44, 14, 10, K.rouge, 2) + L('M76 54v44M124 54v44', K.gris2, 5) + devant;
-    if (sc === 'pont') s += P('M36 100V60Q100 10 164 60V100H140V74Q100 44 60 74V100Z', K.bois) + L('M48 54v12M72 40v12M100 34v12M128 40v12M152 54v12', K.bois2, 3) + derriere;
-    if (sc === 'plot') s += derriere + ici(78, 44, 0.44, G.plot);
-    if (sc === 'plots') s += derriere + ici(46, 30, 0.38, G.plot) + ici(116, 30, 0.38, G.plot);
+    if (sc === 'haie') s += X.ombre(100, 99, 36) + derriere + L('M68 98h16M116 98h16', K.noir, 5) + R(72, 44, 56, 10, K.blanc, 2) + R(72, 44, 14, 10, K.rouge, 2) + R(100, 44, 14, 10, K.rouge, 2) + L('M76 54v44M124 54v44', K.gris2, 5) + devant;
+    if (sc === 'pont') s += X.ombre(100, 101, 78) + P('M36 100V60Q100 10 164 60V100H140V74Q100 44 60 74V100Z', K.bois) + L('M40 63Q100 17 160 63', '#f1cd9b', 3) + L('M48 58v11M60 51v11M72 46v11M86 42v10M100 41v10M114 42v10M128 46v11M140 51v11M152 58v11M38 80h20M142 80h20', K.bois2, 2.4) + derriere;
+    if (sc === 'plot') s += X.ombre(100, 83, 20) + derriere + ici(78, 44, 0.44, G.plot);
+    if (sc === 'plots') s += X.ombre(65, 63, 17) + X.ombre(135, 63, 17) + derriere + ici(46, 30, 0.38, G.plot) + ici(116, 30, 0.38, G.plot);
     var bx = sc === 'plot' || sc === 'plots' ? 100 : sc === 'pont' ? 14 : 30, by = sc === 'plot' || sc === 'plots' ? 122 : 86;
-    s += ici(bx - 13, by - 22, 0.26, bondi(choisi ? 'joie' : ''));
+    s += X.ombre(bx, by + 15, 9) + ici(bx - 13, by - 22, 0.26, bondi(choisi ? 'joie' : ''));
     noms.forEach(function (k, i) {
       s += '<g role="button" tabindex="0" class="pastille" data-r="' + k + '" aria-label="' + k + '">' + C(ch[k][1], ch[k][2], 15, COUL[i], S(K.blanc, 3)) + P('M' + (ch[k][1] - 5) + ' ' + ch[k][2] + 'h9m-4-4 4 4-4 4', 'none', S(K.blanc, 3)) + '</g>';
     });
     return svg(s, '0 -6 200 148');
   }
 
-  var D = { K: K, G: G, ANIMAUX: ANIMAUX, VUES: VUES, CHEMINS: CHEMINS, COULEURS: [K.rouge, K.jaune, K.bleu, K.vert, K.violet, K.orange, K.turquoise],
+  D = { X: X, K: K, G: G, ANIMAUX: ANIMAUX, VUES: VUES, CHEMINS: CHEMINS, COULEURS: [K.rouge, K.jaune, K.bleu, K.vert, K.violet, K.orange, K.turquoise],
     R: R, O: O, C: C, P: P, L: L, S: S, T: T, ici: ici, txt: txt, svg: svg, tete: tete, athlete: athlete, bondi: bondi, vue: vue, parcours: parcours, piste: piste, damier: damier,
     un: function (nom) { return ANIMAUX[nom] ? svg(tete(nom, '')) : svg(G[nom] || ''); } };
   if (typeof window !== 'undefined') window.Dessins = D;
