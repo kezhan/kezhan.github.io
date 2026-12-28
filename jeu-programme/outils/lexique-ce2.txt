@@ -1,81 +1,88 @@
-# Les mots du français du CE2 (mots-fr-ce2.js), passés à un correcteur (dictionnaire Hunspell français) puis relus. Un mot nouveau s’ajoute ici après relecture ; verifier.js refuse les autres.
-a a-t-il aboie abord accent accent-là accroche accueil achète achètent acteur acteurs actrice admiré adresse ai aider aigle aiguilles aigus ail ailes aime aimer ait
-ajourner ajoute ajouter ajoutée al allaient allais allait allaiter aller allez alliez allions allonger allons allume allé alléché allée alors alunir amerrir ami amie amis
-amour ancestral ancêtre animal animaux anne anneau anneaux anniversaire année ans antenne apparait appelait appelle appelles-tu applaudissent apporte appris approche
-approche-t-il après après-midi arbre arbres arc-en-ciel argent arrestation arrive arrivent arriver arrivé arrivés arrose arrêt arrêté arrêtées as as-tu assiette attend
-attend-il attends attention attentive attentivement atterrir attrape au au-dessus aube aujourd’hui aura aurai auras aurez aurons auront automne autour autre autres aux
-avaient avais avait avalé avance avec avez aviez avion avions avocat avoir avons ayant bac bagnole bagnoles bague baignoire bain bal balai balles ballon ballons-là bals
-bananes bananier barbe barbu barrage bas basse bateau bateaux batelier batteur bave beau beaucoup beaux bec belle berce besoin bestiole beurre bibliothèque bien bientôt
-bijou bijoux billes billet billets bise bisous bizarre blague blanc blanche blanches blancheur blanchir blanchit blancs bleu bleue bleus blé bobinette boire bois boit bol
-bon bond bondir bonhomme bonjour bonne bonnet bord bosser bottes bouchon bougent bouger boulanger boulangerie boulangère boule bouquin bourre bout bouteille branche
-branches bras brille brillent briller bruit brulant brun brune brusquement bulles bus but bâille bébé bête cabane cache cacher caché cachée caillou cailloux calcul calme
-calmement camion camionneur camp campagne camper canards caniche car caresses carnaval carnavals carotte carottes carré cartable carte carton casquette casse cassent
-cassera cassé castor cause ce cela celui cent centaine centimètres cerises ces cet cette ceux-là chacun chambre champ champs champêtre change changent chanson chant
-chantaient chantais chantait chantait-elle chantant chante chantent chanter chantera chanterai chanteras chanterez chanterons chanteront chantes chanteur chantez chantiez
-chantions chantons chants chanté chapeau chaperon chapitre chaque charger chasse chat chats chaud chaude chauffe chaussette chaussures chaussures-là chauve-souris chemin
-chenille cher cherche cherchent chercher cherché cherra cheval chevalier chevaux chevelu cheveu cheveux chevillette chez chien chocolat choir chose chou chouette choux
-chrysalide chuchota chuchoter chut chère chèvre ciel cigale cinq cirque citron clair claire classe cligne cloche clou clous clown clé cochons coffre colis colle colline
-collé colosse colère combien comme commencer comment composé compte conduit connait conseil construisent construit construite content contente contiennent contient
-contraire cool coq coquillage coquille corail corbeau corde cordes cornichons corporel corps corpus cou couche couche-t-il couché coudes couette coule couleur coupe coupé
-cour courbe courent courir couronne cours cours-tu course court court-il cousine cousins coussins-là coute couvrait crache crapaud crayons creuse cria crie crie-t
-crie-t-on crier cris crois croissant crème crêpe crêpes cuire cuisine cuit cuivre curieuse curieux célèbre cœur cœurs dame danger dans danse dansent danser danseuse
-dauphin de debout dedans dehors demain demande demander demeurer dentaire dentelle dentifrice dentiste dents depuis derrière des descendre dessert dessin dessine dessiner
-dessins deux devait devant devient deviné devoir dictionnaire dictée digital digitus diner dira dirai dirait diras dire direction directrice direz dirige diriger dirons
-diront dis dis-moi disaient disais disait disait-on discours discutent disent disiez disions disons disparu dit dites dixième doigt doit donc donne donner dorment dormi
-dormir dort douce doucement doudou doux douze dragon droit drôle drôles du dur dure dès découpe défend défenestrer déjà démonter dépourvue déshabiller désolé déterrer
-dévore dévorer eau effrayé eiffel elle elles embrasse embrasser empereur emporte en encore endormie enfants enferme enfermé enfile enfin enfui enfuit enlever ennuie
-enrouée ensuite entend entendons entends entendue enterre enterrer entiers entre entrer enveloppe envers environ envole es escalier escargot escargots espèce est est-ce
-est-elle est-il est-on et eu euros exceptions excuse-moi exercice exprès eût f fabrique fabriquent fabriquer face facile facteur faim faims faire fais faisaient faisais
-faisait faisiez faisions faisons fait fait-il faites famine farine fatigué fausse faut faux façon femme fentes fenêtre fer fera ferai feras ferez ferme fermer fermier
-ferons feront festin festival festivals feu feuille feuilles fidèle fil file file-moi filent fille filles film filou fils fin fini finir finissent finit fins fit fière
-fleur fleurette fleuriste fleurs fleurs-ci fleuve floral flotte fois folle fond fondu font fontaine forestier fort forêt fou fouille fouille-t-il four fourmi fraiche
-frais franc franche franchement français frappe fraîche fredonna fredonner frigo fringues froid froides fromage front fruit frère frères fusée fut futur février fête
-fêtes-tu gagne gagner gagné galop galope galopent galoper gant gants gants-là garde gardent gardien gardienne gardée gare gars garçon garçons gauche genou genoux gens
-gentil gentille gentils girafe girafes glace glaces glacial glisse glisser glissé godasses gorge gourmand gouter goutte gouttes grain graine grains grand grand-mère
-grande grandes grandit grenouille grignote grimpe grimper gris gronda gronde gronder gros grosse grossit grotte grue gueule guider gâteau gâteaux géant généreux habite
-habiter habites-tu haricot haricots haut haute hauteur herbe heure heures heureuse heureusement heureux hibou hiboux hier hippopotame histoire histoires hiver homme
-hospitalier hugo hui huit humeur hurla hurle hurler hérisson hérissons hôpital ici idée idées il illisible ils imite imparfait impossible inquiet insectes intérieur
-invisible inès ira irai iras irez irons iront irrégulier italie jamais jambes jardin jardinage jardine jaune jaunes je jean jeu jeune jeux joie jolie jolies jongle
-jonglent jouaient jouais jouait joue jouent jouer jouera jouerai joueras jouerez jouerons joueront joues jouets jouez jouiez jouions joujou jouons jour journal
-journaliste journaux journée jours joué jouée joyeuse joyeusement joyeux juge juillet jules jus kangourou kangourous kilos l la lac laine laisse lait laitage laiteux
-laitier lampe langage langue lapin lapins large latin lavable lave laver lavée le lent lente lentement lequel les lettre leur leurs lever levé libre lieu lili lille lina
-linge lion lions lire lit livre lièvre loin long longs longtemps longue longuement longues louer loup lourd lourdes lourds lui lumière lunaire lundi lune lunette lunettes
-luné lutin lyon là-haut lèche lève lève-t-elle léger légumes légère légèrement légères léo m ma machine madame magasin mai maigri maillot main mains maintenant maire
-mairie mais maison maisonnette maisons maitre maitresse mal malade malheureux malo mamie mammifère manchot mange mangeable mangent mangeoire mangeons manger mangez mangé
-manquait manteau marbre marche marche-t-il marchent marcher marché mardi mare marin marins maritime marmite mars marée masque match matin matière maçon me ment mer merci
-mes mesure met mets-tu meunier miaule midi miens miettes milieu mille minuscule minute mis moi mois moisson mon monde monsieur monstre montagne monter montre montrer mot
-mots mou moufles mouillé mousse mouton mur murmura murmure murmurer murs museau musique mère mère-grand mètres méchant métal métier même mêmes mûr n nage nager nagé
-navires ne neige neuf nez nid nina nino noir noires noirs nom nombre note notre nourrit nous nouvel noyau nuage nuages nuages-là nuit nuits né nôtre objets occupe occupée
-océan odeur offert oiseau oiseaux oiseaux-là omar on oncle ont oppose or orange oranges orchestre ordre oreilles os ou oublier oubliée oui ours ourson ouverte ouvre
-ouvrent où paie pain palme panier papa papi papillon par par-dessus parapluie parasol paravent parce pareil parents paris parle parle-t-il parler part partent partie
-partir partira-t-il partirai partons partout pas passe passe-t-elle passent passer passé patiemment pattes paul paumé pauvre pays payé peau peindre peine peint peintre
-pelle pendant perché perd perdre perdu personne personnel petit petite petites petits peu peur peut peuvent peux phare pharmacie pianiste piano piaule picore picorent pie
-pied pierre pierres pieuvre pile pilote pin piquants pirate pitié pièce place plage plaie plaine plait planche plante plantent planter plat plein pleine pleurant pleure
-pleurer pleures-tu pleut pli plient plié plomb plombier plonge plongeon plongé pluie plus plusieurs pneu pneus poils poire pois poison poisson poissonnerie poissonnier
-poissons poivre policière pomme pommes pompiers pont portaient portail portais portait porte portent porter portera porterai porteras porterez porterons porteront portes
-portez portiez portions portons portrait porté pose possible possèdent posé pot potion pou poubelle poudre poudroie pouffa pouffer poule poules pour pourquoi pourra
-pourrai pourrait pourras pourrez pourrons pourront pourtant pousse pousse-t-il pousser poussin poussière poussé pouvaient pouvais pouvait pouvez pouviez pouvions pouvoir
-pouvons poète poêle premières prenaient prenais prenait prend prendra prendrai prendras prendre prendrez prendrons prendront prends prends-tu prenez preniez prenions
-prennent prenons presque presser princesse printemps pris promenade promène promènent propre protège prune près pré précuire préfère prénom prépare présent prêt prête pu
-puce puis pull pâte père pères pèse pêcheur quand quartier quatre que quel quelle quelles quelque quelquefois quelques quelqu’un quels qui quitte quoi raconte radio range
-rapide rapidement rappeler rassis rebondissent recouvre redevient refaire refleurir regardaient regardais regardait regarde regardent regarder regardera regarderai
-regarderas regarderez regarderons regarderont regardes regardez regardiez regardions regardons regardé reine remets remplit renard rencontre rendez-vous rentre repas
-repeint ressemblait ressort reste rester resté restée restées retard retarder retenir retrouve retrouver retrouvé reviennent rhinocéros riant rien rient rigoler rire
-ris-tu rit rit-elle rivière robe robes robot rocher rochers roi rond ronde ronfle rose roues rouge rouille roule rousse rousses route rue rugir ruisseau russe rusé règle
-régulier répare répond répondait réponse réussi réveil s sa sac saigne sais saison sait salade salé samedi samia sang sanglota sangloter sanguin sans sauras saut saute
-sauter savon se seau seconde secours secret sel semaines sentent senti sentira sept sera serai seras serez serons seront serpent serrent servent ses seul seule seulement
-seyait si sied siens signe silence sirop six skier soif soin soir soleil solides sombre sommes son sonne sonner sonné sont sont-elles sorcier sorcière sort sorte sortie
-sortir sot souche soudain souffle soulève soupe sourire souris sourit sous sous-marin souvent souverain sport sportif sportive sportivement su suffit suis super sur
-surcharger surpris surprise surveillé sèche sème sérieuse sérieusement sérieux sûr sœur sœurs ta tabac table tablette tante tapis tapisser tard tarte tasse te temporel
-temps tempus tempête tenait tend tendre tendrement tente terre terrestre terrier terrifié texte théâtre tige timbre tint tire tiède toi toit toits toiture tom tomates
-tombe tombent tomber tombera tombé tombée ton tortue touche toucher touchez toujours tour tournent tourner tous tousse tout toute toutes train traineau trait trajet
-tralala tranche tranquille travail travaille travailler travaillé travaux traverse traversent traçaient treize tricote tricycle trois trompée trop trotte trotter trou
-trouille trous trouva trouve trouve-t-elle trouver trouvé truc très trésor tu tête tôt un une us va vacances vache vaches vagues vais vaisselle vallée vapeur vas vas-tu
-venaient venais venait venez veniez venions venir venons vent venteux ventiler venu venue ver verbe verdoie verdure verlaine verra verrai verras verre verrez verrons
+# Les mots du français du CE2 (mots-fr-ce2.js, et ce que les exercices fabriquent), passés à un correcteur (dictionnaire Hunspell français) puis relus. Un mot nouveau s’ajoute ici après relecture ; verifier.js refuse les autres.
+a a-t-il aboie abord accent accent-là accorde accroche accueil achète achètent acteur acteurs actrice adjectif adjectifs admiré adresse ai aider aigle aiguilles aigus ail
+ailes aime aimer ait ajourner ajoutant ajoute ajouter ajoutée al allaient allais allait allaiter aller allez alliez allions allonger allons allume allé alléché allée
+allées allés alors alunir amerrir ami amie amis amour ancestral ancêtre animal animaux anne anneau anneaux anniversaire année ans antenne apparait appelait appelle
+appelles-tu applaudissent apporte appris approche approche-t-il après après-midi arbre arbres arc-en-ciel argent arrestation arrive arrivent arriver arrivé arrivée
+arrivés arrose arrêt arrêter arrêté arrêtées article as as-tu assiette attend attend-il attends attention attentive attentivement atterrir attrape au au-dessus aube aucun
+aujourd’hui aura aurai auras aurez aurons auront automne autour autre autrefois autrement autres aux avaient avais avait avalé avance avant avec avez aviez avion avions
+avocat avoir avons ayant bac bagnole bagnoles bague baignoire bain bal balai balles ballon ballons-là bals bananes bananier barbe barbu barrage bas basse bateau bateaux
+batelier batteur bave beau beaucoup beaux bec belle berce besoin bestiole beurre bibliothèque bien bientôt bijou bijoux billes billet billets bise bisous bizarre blague
+blanc blanche blanches blancheur blanchir blanchit blancs bleu bleue bleus blé bobinette boire bois boit bol bon bond bondir bonhomme bonjour bonne bonnet bord bosser
+bottes bouchon bougent bouger boulanger boulangerie boulangère boule bouquin bourre bout bouteille branche branches bras brille brillent briller bruit brulant brun brune
+brusquement bulles bus but bâille bébé bête cabane cache cacher caché cachée caillou cailloux calcul calme calmement camion camionneur camp campagne camper canards
+caniche car caresses carnaval carnavals carotte carottes carré cartable carte carton casquette casse cassent casser cassera cassé castor cause ce ceci cela celui cent
+centaine centimètres cents cerises ces cessé cet cette ceux-là chacun chambre champ champs champêtre change changent changer chanson chant chantaient chantais chantait
+chantait-elle chantant chante chantent chanter chantera chanterai chanteras chanterez chanterons chanteront chantes chanteur chantez chantiez chantions chantons chants
+chanté chapeau chaperon chapitre chaque charger chasse chat chats chaud chaude chauffe chaussette chaussures chaussures-là chauve-souris chemin chenille cher cherche
+cherchent chercher cherché cherra cheval chevalier chevaux chevelu cheveu cheveux chevillette chez chien chocolat choir choisis choisis-tu chose chou chouette choux
+chrysalide chuchota chuchoter chut chère chèvre ciel cigale cinq circonflexe cirque citron clair claire classe cligne cloche clou clous clown clé cochons coffre colis
+colle colline collé colorie colosse colère combien comme commence commencer commences comment commençant compare complément composé compte conduit conjugue-t-il connait
+conseil construisent construit construite conte content contente contiennent contient contraire cool coq coquillage coquille corail corbeau corde cordes cornichons
+corporel corps corpus corrige cou couche couche-t-il couché coudes couette coule couleur couleurs coupe coupé cour courant courants courbe courent courir couronne cours
+cours-tu course court court-il cousine cousins coussins-là coute couvrait crache crapaud crayon crayons creuse cria crie crie-t crie-t-on crient crier crions cris crois
+croissant crème crêpe crêpes cuire cuisine cuit cuivre curieuse curieux célèbre cœur cœurs dame danger dans danse dansent danser danseuse dansons date dauphin de debout
+dedans dehors demain demande demander demeurer dent dentaire dentelle dentifrice dentiste dents depuis dernière derrière des descendre dessert dessin dessine dessinent
+dessiner dessinons dessins dessous deux devait devant devient devine deviné devoir dictionnaire dictée digital digitus diner dira dirai dirait diras dire direction
+directrice direz dirige diriger dirons diront dis dis-le dis-moi disaient disais disait disait-on discours discutent disent disiez disions disons disparu dit dit-elle
+dites dixième doigt doit donc donne donner dont dorment dormi dormir dort douce doucement doudou doux douze dragon droit droite drôle drôles du dur dure dès déclarative
+découpe défend défenestrer déjà démonter dépend dépourvue déshabiller désolé déterminant déterrer dévore dévorer eau effacé effrayé eiffel elle elles embrasse embrasser
+empereur emporte en encore endormie endroit enfants enferme enfermé enfile enfin enfui enfuit enlever ennuie enrouée ensuite entend entend-on entendons entends entendue
+enterre enterrer entiers entre entrer enveloppe envers environ envole es escalier escargot escargots espèce est est-ce est-elle est-il est-on et eu euros exceptions
+exclamation exclamative excuse-moi exercice expression exprès eût f fabrique fabriquent fabriquer face facile facteur faible faim faims faire fais faisaient faisais
+faisait faisiez faisions faisons fait fait-il faites familier famille famine farine fatigué fausse faut faut-il faux façon femme fentes fenêtre fer fera ferai feras ferez
+ferme fermer fermier ferons feront festin festival festivals feu feuille feuilles fiche fidèle figuré fil file file-moi filent fille filles film filou fils fin fini finir
+finissent finit fins fit fière fleur fleurette fleuriste fleurs fleurs-ci fleuve floral flotte fois folle fond fondu font fontaine forestier forme formes formule fort
+forte fortement forêt fou fouille fouille-t-il four fourmi fraiche frais franc franche franchement français frappe fraîche fredonna fredonner frigo fringues froid froides
+fromage front fruit frère frères fusée fut futur féminin février fête fêtes-tu gagne gagner gagné galop galope galopent galoper gant gants gants-là garde gardent gardien
+gardienne gardé gardée gare gars garçon garçons gauche genou genoux gens gentil gentille gentils girafe girafes glace glaces glacial glisse glisser glissé godasses gorge
+gourmand gouter goutte gouttes grain graine grains grand grand-mère grande grandes grandit grenouille grignote grimpe grimpent grimper grimpons gris gronda gronde gronder
+gros grosse grossit grotte groupe grue gueule guider gâteau gâteaux géant généreux habite habiter habites-tu haricot haricots haut haute hauteur herbe heure heures
+heureuse heureusement heureux hibou hiboux hier hippopotame histoire histoires hiver homme hospitalier hugo hui huit humeur hurla hurle hurler hérisson hérissons hôpital
+ici idée idées il illisible ils image imite imparfait impossible impérative infinitif inquiet insectes interrogative intérieur invisible inès ira irai iras irez irons
+iront irrégulier italie jamais jambes jardin jardinage jardine jaune jaunes je jean jeu jeune jeux joie jolie jolies jongle jonglent jouaient jouais jouait joue jouent
+jouer jouera jouerai joueras jouerez jouerons joueront joues jouets jouez jouiez jouions joujou jouons jour journal journaliste journaux journée jours joué jouée joyeuse
+joyeusement joyeux juge juillet jules jus juste kangourou kangourous kilos l la lac laine laisse lait laitage laiteux laitier lampe langage langue lapin lapins large
+latin lavable lave laver lavée le lent lente lentement lequel les lesquels lettre lettres leur leurs lever levé liaison libre lien lieu lili lille lina linge lion lions
+lire lis lit livre lièvre logique loin long longs longtemps longue longuement longues louer loup lourd lourdes lourds lui lumière lunaire lundi lune lunette lunettes luné
+lus lutin lyon là là-haut lèche lève lève-t-elle léger légumes légère légèrement légères léo m ma machine madame magasin mai maigri maillot main mains maintenant maire
+mairie mais maison maisonnette maisons maitre maitresse majuscule mal malade malheureux malo mamie mammifère manchot mange mangeable mangent mangeoire mangeons manger
+mangez mangé manquait manque manteau marbre marche marche-t-il marchent marcher marchons marché mardi mare marin marins maritime marmite mars marée masculin masque match
+matin matière maçon me ment mer merci mes message mesure met mets mets-tu meunier miaule midi miens miettes mieux milieu mille minuscule minute mis modèle moi mois
+moisson moment mon monde monsieur monstre montagne monter montre montrer morceau mot mots mou moufles mouillé mousse mouton mur murmura murmure murmurer murs museau
+musique mère mère-grand mètres méchant mémoire métal métier même mêmes mûr n nage nagent nageons nager nagé navires ne neige neuf nez ni nid nina nino noir noires noirs
+nom nombre nomme noms note notre nourrit nous nouvel nouvelle noyau nuage nuages nuages-là nuit nuits né nôtre objets occupe occupée océan odeur offert oiseau oiseaux
+oiseaux-là omar on oncle ont oppose or orange oranges orchestre ordonne ordre oreilles os ou oublier oubliée oui ours ourson ouverte ouvre ouvrent où paie pain palme
+panier papa papi papillon par par-dessus parapluie parasol paravent parce pareil parents paris parle parle-t-il parle-t-on parlent parler parlons part partent participe
+partie partir partira-t-il partirai partons partout pas passe passe-t-elle passent passer passé patiemment pattes paul paumé pause pauvre pays payé peau peindre peine
+peint peintre pelle pendant pensant pense perché perd perdre perdu personne personnel petit petite petites petits peu peur peut peut-on peuvent peux phare pharmacie
+phrase phrases pianiste piano piaule picore picorent pie pied pierre pierres pieuvre pile pilote pin piquants pirate pitié pièce place plage plaie plaine plait planche
+plante plantent planter plat plein pleine pleurant pleure pleurer pleures-tu pleut pli plient plié plomb plombier plonge plongeon plongé pluie plus plusieurs pneu pneus
+poils point poire pois poison poisson poissonnerie poissonnier poissons poivre policière pomme pommes pompiers pont portaient portail portais portait porte portent porter
+portera porterai porteras porterez porterons porteront portes portez portiez portions portons portrait porté pose possible possèdent posé pot potion pou poubelle poudre
+poudroie pouffa pouffer poule poules pour pourquoi pourra pourrai pourrait pourras pourrez pourrons pourront pourtant pousse pousse-t-il pousser poussin poussière poussé
+pouvaient pouvais pouvait pouvez pouviez pouvions pouvoir pouvons poème poète poêle premier premières prenaient prenais prenait prend prendra prendrai prendras prendre
+prendrez prendrons prendront prends prends-tu prenez preniez prenions prennent prenons presque presser preuve princesse printemps pris promenade promène promènent pronom
+propre protège prouve prune près pré précis précuire préfère prénom prépare présent prêt prête pu puce puis pull pâte père pères pèse pêcheur quand quartier quatre que
+quel quelle quelles quelque quelquefois quelques quelqu’un quels question qui quitte quoi raconte radio raison range rapide rapidement rappeler rassis rebondissent
+recouvre redevient refaire refleurir regardaient regardais regardait regarde regardent regarder regardera regarderai regarderas regarderez regarderons regarderont
+regardes regardez regardiez regardions regardons regardé reine relie relis remets remplace remplacer remplis remplit renard rencontre rendez-vous rentre repas repeint
+ressemblait ressort reste rester resté restée restées retard retarder retenir retiens retrouve retrouver retrouvé reviennent revoir rhinocéros riant rien rient rigoler
+rime rire ris-tu rit rit-elle rivière robe robes robot rocher rochers roi rond ronde ronfle rose roues rouge rouille roule rousse rousses route rue rugir ruisseau russe
+rusé règle régulier répare répond répondait réponds réponse répéter répétés réussi réveil réveille s sa sac saigne sais saison sait salade salé samedi samia sang sanglota
+sangloter sanguin sans sauras saut saute sauter savon scène se seau seconde secours secret sel semaines sens sentent senti sentira sept sera serai serait seras serez
+serons seront serpent serrent servent ses seul seule seulement seyait si sied siens signature signe silence singulier sirop six skier soif soin soir soleil solides sombre
+sommes son sonne sonner sonné sont sont-elles sorcier sorcière sort sorte sortie sortir sot souche soudain souffle soulève soupe sourire souris sourit sous sous-marin
+souvent souverain sport sportif sportive sportivement su suffit suis suit suite suivent sujet super sur surcharger surpris surprise surveillé sèche sème sérieuse
+sérieusement sérieux sûr sœur sœurs ta tabac table tablette tante tapis tapisser tard tarte tasse te temporel temps tempus tempête tenait tend tendre tendrement tente
+terre terrestre terrier terrifié texte théâtre tige timbre tint tire tiède toi toit toits toiture tom tomates tombe tombent tomber tombera tombé tombée tombées ton tortue
+touche touche-la toucher touchez toujours tour tournent tourner tous tousse tout toute toutes train traineau trait traite trajet tralala tranche tranquille travail
+travaille travailler travaillé travaux traverse traversent traçaient treize tricheur tricote tricycle trois trompée trop trotte trotter trou trouille trous trouva trouve
+trouve-t-elle trouve-t-on trouver trouvé truc très trésor tu tête tôt un une us va vacances vache vaches vagues vais vaisselle vallée vapeur vas vas-tu venaient venais
+venait venez veniez venions venir venons vent venteux ventiler ventre venu venue venus ver verbe verbes verdoie verdure verlaine verra verrai verras verre verrez verrons
 verront vers verse verse-t-elle vert verte vertes verts vestiaire veulent veut veux veux-tu viande victor vide vieille vieilles vieillesse vieillir viendra viendrai
-viendras viendrez viendrons viendront viennent viens viens-tu vient vieux vif village ville vingt vingt-cinq visible vit vite vitesse vitrail vitre vitrine vive vivement
-vocal voici voie voient voilà voir vois vois-tu voisin voisine voisins voit voit-il voiture voitures voix vol vole volent voler volets voleur voleuse volé vont vos votre
-voudra voudrai voudrais voudrait voudras voudrez voudrons voudront voulaient voulais voulait voulez vouliez voulions vouloir voulons voulu vous voyage voyaient voyais
-voyait voyez voyiez voyions voyons vrai vraie vraiment vu vélo vérité vêtement vêtements x y yaourt yeux yoyo z zoé zèbre à âge âne éclate éclater école écorce écoute
-écoute-t-elle écrase écrit écrivaient écureuil édenté égale élèves éléphant énorme épaisse épingles épis étage étaient étais était étale étang état éteint éternue étiez
-étions étoile étoiles étroit été évanouie éventail êtes être ô œil œuf œufs
+viendras viendrez viendrons viendront viennent viens viens-tu vient vieux vif village ville vingt vingt-cinq virgule visible vit vite vitesse vitrail vitre vitrine vive
+vivement vocal voici voie voient voilà voir vois vois-tu voisin voisine voisins voit voit-il voiture voitures voix vol vole volent voler volets voleur voleuse volons volé
+vont vos votre voudra voudrai voudrais voudrait voudras voudrez voudrons voudront voulaient voulais voulait voulez vouliez voulions vouloir voulons voulu vous voyage
+voyaient voyais voyait voyez voyiez voyions voyons vrai vraie vraiment vu vélo vérité vêtement vêtements x y yaourt yeux yoyo z zoé zèbre à âge âne éclair éclate éclater
+école écorce écoute écoute-t-elle écrase écrire écris écris-la écris-le écrit écrivaient écrivait écureuil édenté égale élèves éléphant énorme épaisse épingles épis étage
+étaient étais était étale étang état éteint éternue étiez étions étoile étoiles étroit été évanouie éventail êtes être ô œil œuf œufs

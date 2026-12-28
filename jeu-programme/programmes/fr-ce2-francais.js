@@ -12,7 +12,7 @@
       ['liaisonsF', 'Les liaisons', 'À relire dans le texte officiel : respecter les liaisons quand on lit à voix haute.', 'liaisonsF', 'jeu-lecture', 'Dis « les amis », puis « les hiboux ». Pourquoi le deuxième ne fait-il pas de bruit entre les mots ?'],
       ['tonF', 'Le ton', 'À relire dans le texte officiel : lire avec le ton qui convient, en suivant la ponctuation et le sens.', 'tonF', 'jeu-histoires', 'Lis la même phrase comme un géant, comme une souris, puis comme un robot. Laquelle est la plus drôle ?'],
       ['traite2F', 'Lire d’une traite', 'À relire dans le texte officiel : lire de plus en plus vite, sans perdre le sens (90 mots par minute à la fin du CE2).', 'traite2F', 'jeu-lecture', 'Lis une page à voix haute pendant une minute et compte les mots. Recommence demain avec la même page.'],
-      ['groupeeclairF', 'Plusieurs mots d’un coup d’œil', 'À relire dans le texte officiel : lire les mots par groupes, sans s’arrêter à chacun.', 'groupeeclairF', 'jeu-lecture', 'Dehors, regarde un panneau une seconde, puis ferme les yeux. Qu’y avait-il d’écrit ?'],
+      ['groupeeclairF', 'Plusieurs mots à la fois', 'À relire dans le texte officiel : lire les mots par groupes, sans s’arrêter à chacun.', 'groupeeclairF', 'jeu-lecture', 'Dehors, regarde un panneau une seconde, puis ferme les yeux. Qu’y avait-il d’écrit ?'],
       ['poemeF', 'Un poème et ses rimes', 'À relire dans le texte officiel : lire et dire des poèmes.', 'poemeF', 'jeu-histoires', 'Choisis quatre vers, apprends-les, et dis-les ce soir à table. On peut faire les gestes !'],
       ['lisfaisF', 'Lire, et faire', 'À relire dans le texte officiel : lire seul une consigne et l’appliquer.', 'lisfaisF', 'jeu-histoires', 'Écris trois ordres sur trois papiers, et cache-les. Celui qui les trouve doit faire ce qui est écrit.']
     ] },
@@ -40,7 +40,7 @@
       ['contraire2F', 'Le contraire, ça dépend', 'À relire dans le texte officiel : trouver le contraire d’un mot selon la phrase.', 'contraire2F', 'jeu-grammaire', 'Un vieux monsieur, un vieux pull : quel est le contraire ? Cherche un autre mot à deux contraires.'],
       ['propreF', 'Pour de vrai, ou en image', 'À relire dans le texte officiel : distinguer le sens propre et le sens figuré.', 'propreF', 'jeu-origines', 'Dessine « il pleut des cordes » pour de vrai. Fais deviner l’expression à quelqu’un.'],
       ['expressionsF', 'Les expressions', 'À relire dans le texte officiel : comprendre des expressions imagées courantes.', 'expressionsF', 'jeu-origines', 'Demande à un grand son expression préférée, et ce qu’elle veut dire. Dans une autre langue, ça marche ?'],
-      ['registreF', 'Avec les amis, ou à la directrice', 'À relire dans le texte officiel : reconnaitre un mot familier et un mot courant.', 'registreF', 'jeu-poste', 'Dis à ton doudou « j’ai faim » de trois façons : à un ami, à un voisin, à une reine.']
+      ['registreF', 'À un ami, à la directrice', 'À relire dans le texte officiel : reconnaitre un mot familier et un mot courant.', 'registreF', 'jeu-poste', 'Dis à ton doudou « j’ai faim » de trois façons : à un ami, à un voisin, à une reine.']
     ] },
     { nom: 'La phrase', dessin: 'phrase', extrait: true, lignes: [
       ['typesphraseF', 'Raconter, demander, ordonner', 'À relire dans le texte officiel : reconnaitre les phrases déclaratives, interrogatives et impératives.', 'typesphraseF', 'jeu-grammaire', 'Pendant une minute, on ne se parle qu’avec des questions. Le premier qui répond a perdu !'],
@@ -90,7 +90,7 @@
       ['vieuxsF', 'Le secret du chapeau', 'À relire dans le texte officiel : relier des mots de la même famille pour retenir leur orthographe.', 'vieuxsF', 'jeu-origines', 'En anglais, forêt se dit « forest » et hôpital « hospital ». Que vois-tu sous le chapeau ?'],
       ['accentdoubleF', 'Accent, ou lettre double', 'À relire dans le texte officiel : écrire le bon accent, ou aucun devant une consonne double.', 'accentdoubleF', 'jeu-orthographe', 'Cherche dans la cuisine une assiette, une crème, une poubelle. Lesquelles ont un accent ?'],
       ['pluriel2F', 'Des pluriels bizarres', 'À relire dans le texte officiel : écrire le pluriel des noms, même particuliers.', 'pluriel2F', 'jeu-orthographe', 'Invente une histoire avec un hibou, des bijoux, des cailloux et des genoux. Écris la fin.'],
-      ['invariables2F', 'Les mots qui ne changent jamais', 'À relire dans le texte officiel : écrire de mémoire des mots invariables fréquents.', 'invariables2F', 'jeu-ecriture', 'Écris « aujourd’hui » sur un papier et colle-le sur le frigo. Demain, écris-le sans regarder.'],
+      ['invariables2F', 'Les mots invariables', 'À relire dans le texte officiel : écrire de mémoire des mots invariables fréquents.', 'invariables2F', 'jeu-ecriture', 'Écris « aujourd’hui » sur un papier et colle-le sur le frigo. Demain, écris-le sans regarder.'],
       ['copieF', 'Copier de mémoire', 'À relire dans le texte officiel : copier des mots et des groupes de mots sans erreur.', 'copieF', 'jeu-ecriture', 'Lis une phrase, ferme le livre et écris-la. Rouvre : combien de mots sont exactement pareils ?']
     ] },
     { nom: 'Écrire un texte', dessin: 'ecrire', extrait: true, lignes: [
