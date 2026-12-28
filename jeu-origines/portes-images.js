@@ -67,7 +67,7 @@
   var REPERE = [function () { return p('M-26 0L-4 -36L18 0Z', '#e8c070', '#a8752a', 2) + p('M2 0L14 -20L28 0Z', '#d9ab58', '#a8752a', 2); }, function () { return r(-24, -4, 48, 5, 1, '#f7f0e0', '#a89a7c', 1.6) + suite(4, function (i) { return r(-20 + i * 11.5, -26, 6, 22, 1, '#f7f0e0', '#a89a7c', 1.6); }) + p('M-26 -26L0 -40L26 -26Z', '#f7f0e0', '#a89a7c', 1.8); }, function () { return p('M-24 0V-34H-18V-29H-13V-34H-8V-20H8V-34H13V-29H18V-34H24V0Z', '#b9b4b0', '#6a6460', 1.8) + p('M-5 0V-10Q0 -16 5 -10V0Z', '#5a3820'); }, function () { return D.bateau(0, -4, 0.44); }, function () { return r(-24, -20, 34, 13, 2, '#3f78b8', K, 1.6) + r(-24, -32, 14, 14, 2, '#c23a22', K, 1.6) + r(2, -30, 6, 11, 1, K) + c(6, -36, 4.5, '#eef2f6', '#a9b4c4', 1.2) + c(-16, -4, 5, '#2d3348', K, 1.4) + c(-2, -4, 5, '#2d3348', K, 1.4) + c(12, -4, 5, '#2d3348', K, 1.4) + p('M10 -8H20L24 0H10Z', '#7a8aa0', K, 1.4); }, function () { return p('M0 -44C10 -34 10 -14 7 -6H-7C-10 -14 -10 -34 0 -44Z', '#fffaf0', K, 1.8) + p('M-7 -14L-15 0L-6 -5ZM7 -14L15 0L6 -5Z', '#e2543b', K, 1.6) + c(0, -26, 4, '#5aa9dc', K, 1.6) + p('M-4 -5L0 5L4 -5Z', '#ffb02c'); }];
   I.ligne = function (id, x, vrai, dit) {
     var s = D.fond('lig', ['#cfe9f6', '#fdf3d6']) + D.nuage(58, 34, 0.7) + D.nuage(300, 26, 0.8) + p('M0 214Q60 200 120 212T240 210T360 212V300H0Z', '#a6d68c') + p('M0 240H360', '', '#c98f56', 22) + p('M0 240H360', '', '#f6dfae', 15) + suite(18, function (i) { return p('M' + (i * 20 + 4) + ' 240h9', '', '#d9b06c', 2.4); });
-    s += REP.map(function (q, i) { return en(q[2], 226, 1.02, REPERE[i]()) + t(q[2], 268 + (i % 2) * 19, 14.6, q[1], '#5a4020'); }).join('');
+    s += REP.map(function (q, i) { return en(q[2], 226, 1.02, REPERE[i]()) + t(Math.max(40, q[2]), 268 + (i % 2) * 19, 14.6, q[1], '#5a4020'); }).join('');
     if (vrai !== undefined) s += '<g class="saute">' + p('M' + n(vrai) + ' 240V140', '', '#c23a22', 5) + c(vrai, 240, 9, '#c23a22', '#fff', 3) + '</g>';
     s += p('M' + n(x) + ' 240V112', '', K, vrai === undefined ? 5 : 3, vrai === undefined ? '' : 'opacity=".35"') + (vrai === undefined ? c(x, 240, 9, '#ffd34d', K, 3) : ''); var o = vrai === undefined ? x : vrai, X0 = Math.max(48, Math.min(312, o));
     s += (vrai !== undefined ? '<g class="saute">' : '<g>') + c(X0, 92, 46, '#fffaf0', vrai === undefined ? K : '#c23a22', 4) + en(X0, 90, 0.74, X.un(id)) + '</g>';
@@ -92,6 +92,10 @@
     var s = D.fond('hal', fini ? ['#ffe9b0', '#ffcf7a'] : ['#f3e0bc', '#e6c896']) + suite(9, function (i) { return p('M' + (20 + i * 40) + ' 0V230', '', 'rgba(168,108,62,.13)', 9); }) + r(0, 236, 360, 64, 0, '#b9793e') + p('M0 250H360M0 274H360', '', '#94592c', 2.4) + r(0, 230, 360, 8, 0, '#8a5630');
     s += Object.keys(I.PLACES).map(function (k) { var ouv = ouvertes.indexOf(k) >= 0; return en(I.PLACES[k][0], I.PLACES[k][1], 0.98, feuille(tons[k], ouv, k === 'histoire' || k === 'mot' ? (k === 'mot' ? I.SIGNES.mot() : X.un(id)) : I.SIGNES[k](), I.SIGNES[k](), noms[k])); }).join('');
     return s + e(180, 291, 44, 7, 'rgba(43,35,64,.25)') + en(180, 262, 0.62, X.un(id));
+  };
+  // la question d'une porte : la porte entrouverte, la lumière derrière, l'objet devant
+  I.question = function (id, k, nom, ton) {
+    return D.fond('que', ['#fffaf0', D.mele(ton, '#fff4dc', 0.6)]) + r(0, 244, 360, 56, 0, D.mele(ton, '#5a3820', 0.55)) + en(128, 142, 1.32, feuille(ton, false, '', I.SIGNES[k](), nom)) + e(236, 262, 58, 9, 'rgba(43,35,64,.2)') + en(236, 200, 1.28, X.un(id)) + suite(5, function (i) { return '<text class="flotte" style="animation-delay:-' + i * 0.7 + 's" x="' + [28, 222, 262, 306, 334][i] + '" y="' + [70, 84, 54, 104, 62][i] + '" font-size="' + [30, 28, 40, 32, 26][i] + '" text-anchor="middle" fill="' + ton + '" opacity=".5">?</text>'; });
   };
   // reculer : v de 0 (tout près) à 100 (l'ensemble)
   I.recul = function (id, v, voisin, noms, tons) {

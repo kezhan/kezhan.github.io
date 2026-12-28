@@ -1,7 +1,7 @@
 // Des phrases vraies de vraies personnes, pour réfléchir (outils-jeux/tickets/H1.md). Chacune a sa source ; sans source sûre, on ne la met pas. Les phrases étrangères sont traduites ici.
 //   Citations.html(racine) : la suivante pour ce joueur, avec son portrait et une question sans bonne réponse. Pas de points.
 //   Citations.proposer(j, jeu) : la même, en petite carte, au sommaire ou sur l'île, après trois missions réussies (joueurs.js) ; jamais pendant un jeu. L'enfant peut la garder.
-//     Ou bien, à sa place, la petite histoire du jeu que l'on quitte, avec un lien vers la malle : « jeux » dans ../jeu-origines/histoires.js, où l'on explique comment en ajouter une. Une seule carte à la fois, et jamais deux histoires de suite.
+//     Ou bien, à sa place, la petite histoire du jeu que l'on quitte, avec un lien vers la malle : « jeux » dans ../jeu-origines/histoires.js, où l'on explique comment en ajouter une. Une seule carte à la fois, et jamais deux histoires de suite. L'histoire connue, ses autres portes (../jeu-origines/portes.js) posent leur question aux retours suivants.
 //   Citations.montrer(lieu, id) : celles qu'il a gardées (sa page, et l'espace des parents). Gardé dans « joueurs-citations-ID » : { n: la prochaine, g: [celles qu'il garde], h: [les petites histoires déjà montrées], a: 1 si la dernière carte était une histoire }.
 window.Citations = (function () {
   'use strict';
@@ -47,12 +47,17 @@ window.Citations = (function () {
     var o = lire(j.id), k = (H.href ? 'y:' : 'h:') + H.id, m = su ? (o.r[k] ? o.r[k][0] : 0) + 1 : 0; if (m < ATTENTE.length) o.r[k] = [m, jour() + ATTENTE[m]]; else delete o.r[k]; ecrire(j.id, o);
   }
   function rappel(j) {
-    var o = lire(j.id), n = jour(), k, x; if (o.a) return null; k = Object.keys(o.r).filter(function (q) { return o.r[q][1] <= n; }).sort(function (a, b) { return o.r[a][1] - o.r[b][1]; }); for (var i = 0; i < k.length; i++) { x = k[i][0] === 'y' ? window.Annees && Annees.un(k[i].slice(2)) : window.Petites && Petites.un(k[i].slice(2)); if (x) return k[i][0] === 'y' ? Annees.carte(x) : x; } return null;
+    var o = lire(j.id), n = jour(), k, x; if (o.a) return null; k = Object.keys(o.r).filter(function (q) { return o.r[q][1] <= n; }).sort(function (a, b) { return o.r[a][1] - o.r[b][1]; }); for (var i = 0; i < k.length; i++) { x = k[i][0] === 'y' ? window.Annees && Annees.un(k[i].slice(2)) : window.Petites && Petites.un(k[i].slice(2)) || window.Portes && Portes.carte(k[i].slice(2)); if (x) return k[i][0] === 'y' ? Annees.carte(x) : x; } return null;
   }
   // la petite histoire du jeu que l'on quitte (jeu-origines/histoires.js) : de son niveau, pas encore lue ici ni trouvée dans le jeu, et jamais deux fois de suite à la place d'une phrase
   function petite(j, jeu) {
     var P = window.Petites, o = lire(j.id), faits = {}; if (!P || !jeu || o.a) return null; try { faits = (JSON.parse(localStorage.getItem('origines-v1')) || {}).faits || {}; } catch (e) { /* illisible */ }
-    return P.pour(jeu).filter(function (h) { return h.niv <= Math.max(3, +j.age) && o.h.indexOf(h.id) < 0 && faits[h.id] !== 1; })[0] || null;
+    return P.pour(jeu).filter(function (h) { return h.niv <= Math.max(3, +j.age) && o.h.indexOf(h.id) < 0 && faits[h.id] !== 1; })[0] || porte(j, o, P.pour(jeu), faits);
+  }
+  // puis, l'histoire connue, une question d'une de ses autres portes (jeu-origines/portes.js) : un cran plus loin à chaque retour, et toujours une seule carte
+  function porte(j, o, l, faits) {
+    var Q = window.Portes, vues = {}, i, k; if (!Q) return null; try { vues = (JSON.parse(localStorage.getItem('origines-v1-journal')) || {}).portes || {}; } catch (e) { /* illisible */ }
+    for (i = 0; i < l.length; i++) if (l[i].niv <= Math.max(3, +j.age) && (o.h.indexOf(l[i].id) >= 0 || faits[l[i].id] === 1)) { k = Q.cles(l[i].id).filter(function (q) { return o.h.indexOf(q) < 0 && (!Array.isArray(vues[l[i].id]) || vues[l[i].id].indexOf(q.split('.')[1]) < 0); })[0]; if (k) return Q.carte(k); } return null;
   }
   // une question d'année (jeu-frise/liste-annees.js) : à tour de rôle avec les petites histoires, et jamais avant une première phrase
   function annee(j) {
@@ -87,7 +92,7 @@ window.Citations = (function () {
     // l'étonnement d'abord ; la réponse vient si on la demande, ou se cherche dans le jeu
     function raconter() {
       var C = q('.c'), m = el('div', '', 'pie'), a = el('a', propre('Je cherche !')), t = (R ? 'Tu t’en souviens ? ' : '') + H.etonne; C.setAttribute('aria-label', R ? 'Tu t’en souviens ?' : H.href ? 'Une année à deviner' : 'Une petite histoire'); C.className = 'c'; m.innerHTML = Petites.pie('cherche'); C.insertBefore(m, q('.t')); q('blockquote').textContent = propre(H.etonne); q('.d').textContent = R ? propre('Tu t’en souviens ? Dis-le tout haut, puis regarde.') : ''; q('.d').hidden = !R; q('.q').hidden = true;
-      a.href = ICI + (H.href || '../jeu-origines/#' + H.id); bg.parentNode.insertBefore(a, bg); bg.textContent = R ? 'Je regarde' : 'Dis-moi !'; a.hidden = !!R; bg.onclick = function () { t = H.c + (H.doute ? ' ' + H.doute : ''); q('.q').textContent = propre(t); q('.q').hidden = false; q('.d').hidden = true; bg.remove(); parler(t); if (!R) { noter(j, H, null); a.textContent = propre('Et derrière ?'); a.focus(); return; }
+      a.href = ICI + (H.href || H.vers || '../jeu-origines/#' + H.id); bg.parentNode.insertBefore(a, bg); bg.textContent = R ? 'Je regarde' : 'Dis-moi !'; a.hidden = !!R; bg.onclick = function () { t = H.c + (H.doute ? ' ' + H.doute : ''); q('.q').textContent = propre(t); q('.q').hidden = false; q('.d').hidden = true; bg.remove(); parler(t); if (!R) { noter(j, H, null); a.textContent = propre('Et derrière ?'); a.focus(); return; }
         a.remove(); [['Je le savais', true], ['Pas encore', false]].forEach(function (z, i) { var b = el('button', z[0], 'g'); b.type = 'button'; b.onclick = function () { noter(j, H, z[1]); fermer(); }; q('.b').insertBefore(b, q('.f')); if (!i) b.focus(); }); q('.f').remove(); };
       q('.e').hidden = !window.speechSynthesis; q('.e').onclick = function () { parler(t); }; q('.f').onclick = fermer; document.body.appendChild(h); if (+j.age <= 6) parler(t); return H;
     }
