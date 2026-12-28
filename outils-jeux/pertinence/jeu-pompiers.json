@@ -1,0 +1,35 @@
+{
+ "jeu": "jeu-pompiers",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "cote"
+ },
+ "pourquoi": "Des réflexes qui servent vraiment. Mieux avec un parent pas loin : on en profite pour montrer sa propre maison.",
+ "ensemble": [
+  "Allô, les secours ? (apprendre sa vraie adresse)",
+  "Le plan d’évacuation, à refaire chez soi"
+ ],
+ "defauts": [
+  {
+   "ou": "La maison rangée (4 ans)",
+   "quoi": "l’enfant touche le couteau ou les allumettes pour les montrer, alors qu’en vrai on n’y touche pas",
+   "fait": "rien changé : la phrase dit « montre », et la fin rappelle que ranger est le travail des adultes"
+  },
+  {
+   "ou": "Quel numéro ?",
+   "quoi": "15, 17 et 18 sont les numéros de la France seulement",
+   "fait": "rien changé, le 112 est donné comme bon partout en Europe"
+  },
+  {
+   "ou": "Le triangle du feu, « L’huile d’une poêle prend feu »",
+   "quoi": "le dessin montre une casserole qui fume",
+   "fait": "rien changé, on comprend quand même"
+  }
+ ]
+}

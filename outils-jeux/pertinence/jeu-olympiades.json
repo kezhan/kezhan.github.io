@@ -1,0 +1,36 @@
+{
+ "jeu": "jeu-olympiades",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul",
+  "9": "seul"
+ },
+ "pourquoi": "Courir, sauter, viser au bon moment : court, clair et physique. À compléter dehors, avec un vrai chrono.",
+ "ensemble": [
+  "Le carnet de records (courir et sauter pour de vrai)"
+ ],
+ "defauts": [
+  {
+   "ou": "Le corps à l’effort, L’esprit sportif (7 ans)",
+   "quoi": "« Qu’est-ce qui fait bouger tes jambes ? Les muscles, les dents, les cheveux » : des réponses trop faciles, on réussit sans réfléchir",
+   "fait": "rien changé, trois ou quatre questions seulement"
+  },
+  {
+   "ou": "L’arbitre, football et tennis",
+   "quoi": "les mots TERRAIN et DEHORS écrits sur l’image donnent la réponse",
+   "fait": "rien changé, c’est ce qui apprend la règle à un débutant"
+  },
+  {
+   "ou": "Le chronomètre",
+   "quoi": "13,8 s et 14,2 s : les dixièmes ne sont pas encore vus à 7 ans",
+   "fait": "rien changé, l’erreur est expliquée"
+  }
+ ]
+}
