@@ -2551,6 +2551,31 @@ Lu en résumé de recherche, pas page entière.
 - GPS : premier satellite en 1978, pleine capacité déclarée le 27 avril 1995 (U.S. Air Force) ; la NASA écrit 1993 : https://media.defense.gov/2023/Feb/10/2003159890/-1/-1/1/GPS%20FACTSHEET.PDF . Gladys West : https://spectrum.ieee.org/gladys-west-hidden-figure-gps
 - Calculé : 360 ÷ 24 = 15° par heure ; 4 s font 1 minute d’angle, soit 1 mille marin (1 852 m) à l’équateur ; la lumière fait 300 km en 1 ms.
 
+## Jouer ensemble (`jeu-ensemble`), vérifié le 28 décembre 2026
+
+**Les faits** viennent d’extraits de recherche web : aucune page n’a été lue en entier. Ce qui est de mémoire est marqué. **Les sons** sont tous calculés ; `outils/ecouter.js` les rejoue et mesure leur hauteur, leur force et leur heure. **Les dessins** sont les nôtres, avec le squelette de `jeu-scene`. Le doigté et la tenue des musiciens n’ont été relus par aucun musicien.
+
+**Les morceaux.** Les airs ne sont pas écrits de mémoire : ils sont lus dans des jeux du site qui les ont déjà vérifiés. La basse, les accords, le rythme et la partie facile sont écrits pour ce jeu, et `verifier.js` contrôle les mesures pleines et les notes d’accord.
+
+- Lus dans `jeu-instruments/chansons.js` : `hot_cross_buns`, `frere_jacques`, `summ_summ_summ`, `au_clair_de_la_lune`, `ah_vous_dirai_je_maman`, `row_row_row_your_boat`, `ode_a_la_joie`, `auld_lang_syne` et `canon` (Frère Jacques, décalé de deux mesures).
+- Lus dans `jeu-grandes-musiques` : `cafard` (La cucaracha, le refrain), `jasmin` (La fleur de jasmin) et `agbadza` (la cloche ; le hochet et les mains sont une forme simple, et le tambour kagan aussi). L’orchestre de ce jeu n’est pas celui de ces traditions : violon, contrebasse, timbales et guitare.
+- De mémoire, sans extrait : les petits pains criés dans les rues de Londres ; les douze variations de Mozart ; les violoncelles et contrebasses qui commencent l’Ode à la joie ; les mains qui se tiennent sur Auld lang syne.
+
+**Les petites histoires.**
+
+- `orchestre`. Confirmé : l’orkhêstra était la place où le chœur dansait, d’un verbe grec qui veut dire « danser » (merriam-webster.com/dictionary/orchestra, dictionary.com, wiktionary.org). De mémoire : le passage du lieu aux musiciens.
+- `lela`. Confirmé : 435 en France en 1859, 440 à Londres en 1939, le hautbois dans la plupart des orchestres (en.wikipedia.org/wiki/A440_(pitch_standard), mentalfloss.com/article/547437). « Certains montent un peu » : même source.
+- `chef`. Confirmé : Lully, blessé au pied en battant la mesure le 8 janvier 1687, mort le 22 mars (classicfm.com, operadeparis.fr, en.wikipedia.org/wiki/Jean-Baptiste_Lully). Les récits hésitent entre l’orteil et le pied : le jeu dit « au pied ».
+- `canon`. Confirmé : *kanôn*, la règle ; l’air de Frère Jacques dans un recueil manuscrit français de 1775 à 1785 environ (en.wikipedia.org/wiki/Canon_(music), en.wikipedia.org/wiki/Frère_Jacques). Le jeu dit « des années 1780 ».
+- `quatuor`. Confirmé : des corrections de quelques millièmes de seconde, note après note, et des quatuors avec ou sans meneur (sciencenews.org, « How string quartets stay together » ; aip.org, Inside Science). « Ils respirent ensemble » : un blog de professeur seulement.
+- `gong`. Une seule source, et secondaire : la forme lancaran, seize temps, le grand gong au dernier, les kenong tous les quatre temps, les kempul entre eux (en.wikipedia.org/wiki/Wela et /Colotomy). Le jeu joue ce cycle avec des lames et des gongs calculés, dans notre gamme ; l’air est écrit pour lui, et il le dit. À faire relire par quelqu’un qui joue du gamelan.
+- `griots`. Confirmé : *kumbengo*, le motif qui revient, et *birimintingo*, les traits improvisés (en.wikipedia.org/wiki/Kora_(instrument), thekoracafe.com, afropop.org).
+- `cuisine`. Plus d’eau, note plus grave : déjà vérifié pour `jeu-notes`.
+
+**Comprendre en jouant.** Les battements entre deux sons voisins sont calculés : 440 et 434 tremblent six fois par seconde. L’image montre des vagues très agrandies, pas le nombre vrai. « Beaucoup de chants de travail et de jazz sont bâtis ainsi » : de mémoire. « Chaque partie sert à quelque chose », « la basse change la couleur » : ce que l’enfant entend, pas une loi.
+
+**Le micro.** Il ne s’ouvre que si l’enfant le demande. Rien n’est gardé, rien n’est envoyé : `jeu-notes/ecoute.js` calcule une hauteur, et c’est tout. Il n’a été essayé ici qu’avec un faux micro, jamais avec un vrai instrument dans une vraie pièce.
+
 ## La scène (`jeu-scene`), vérifié le 28 décembre 2026
 
 **Les faits** ont été lus dans des extraits de recherche web, presque jamais en page entière. **Les dessins**, les décors, les marionnettes et le visage de pierre sont les nôtres, calculés par le jeu. **Les sons** aussi : tambours, mains, guitare, grelots et bruitages sont calculés, aucun n’est un enregistrement. **Les images vraies** viennent du Cleveland Museum of Art (CC0), chacune regardée ; deux photos sont lues dans `jeu-musee`, avec leur crédit.

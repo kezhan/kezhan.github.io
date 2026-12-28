@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jouer ensemble</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Un orchestre à la maison, de un à quatre autour du même écran : chacun sa partie, la mélodie, la basse, le rythme ou les accords. Le jeu joue le reste, et la musique attend toujours l’enfant. On peut aussi diriger, ou jouer avec un vrai instrument.">
+<meta name="theme-color" content="#5a1f33">
+<link rel="icon" href="data:,">
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Jeux</span></a>
+  <button type="button" id="maison" hidden aria-label="Revenir à l’accueil du jeu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Accueil</span></button>
+  <b id="titre"></b>
+  <button type="button" class="rond" id="redire" aria-label="Réécouter la phrase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z"/><path d="M8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg></button>
+  <button type="button" class="rond" id="son" aria-pressed="false" aria-label="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path class="ondes" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.600 7.600 0 0 1 0 11"/><path class="croix" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
+</header>
+<main>
+  <p id="bulle" aria-live="polite"></p>
+  <section id="accueil"></section>
+  <section id="choix" hidden></section>
+  <section id="concert" hidden></section>
+</main>
+<div id="feuille" role="dialog" aria-modal="true" aria-label="Le concert est fini" hidden></div>
+<script src="../joueurs/missions.js"></script>
+<script src="../jeu-instruments/chansons.js"></script>
+<script src="../jeu-instruments/fabrique.js"></script>
+<script src="../jeu-grandes-musiques/partitions.js"></script>
+<script src="../jeu-grandes-musiques/morceaux.js"></script>
+<script src="../jeu-scene/corps.js"></script>
+<script src="../jeu-scene/habits.js"></script>
+<script src="../partitions/oreille.js"></script>
+<script src="../jeu-notes/ecoute.js"></script>
+<script src="morceaux.js"></script>
+<script src="moteur.js"></script>
+<script src="textes.js"></script>
+<script src="son.js"></script>
+<script src="dessins.js"></script>
+<script src="portee.js"></script>
+<script src="jeu.js"></script>
+<script src="labos.js"></script>
+</body>
+</html>

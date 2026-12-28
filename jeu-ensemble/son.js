@@ -14,7 +14,7 @@
 
   /* ---------- l'orchestre ---------- */
   // la force de chaque instrument, réglée à l'écoute (outils/ecouter.js) : l'air devant, la basse assez forte pour un petit haut-parleur
-  var FORCE = { violon: 0.72, flute: 0.17, guitare: 0.6, contrebasse: 0.38, timbales: 0.6, cloche: 0.24, hochet: 0.95, tambour: 0.42, mains: 1.3, gong: 0.7 };
+  var FORCE = { violon: 0.72, flute: 0.17, guitare: 0.6, contrebasse: 0.38, timbales: 0.6, cloche: 0.24, hochet: 0.95, tambour: 0.42, mains: 1.3, gong: 0.7, lames: 0.8 };
   S.orchestre = function (c, sortie) {
     var O = {}, sons = {}, bruit = c.createBuffer(1, c.sampleRate, c.sampleRate), d = bruit.getChannelData(0), g = 7, i, maitre = c.createGain(), limite = c.createDynamicsCompressor(), salle = c.createConvolver(), part = c.createGain(), n = c.sampleRate * 0.9 | 0, b = c.createBuffer(2, n, c.sampleRate), k, bas;
     function al() { g = g * 16807 % 2147483647; return g / 1073741824 - 1; }
@@ -37,14 +37,15 @@
       kenong: function (t, v, s) { [[1, 0.6, 1.3], [2.76, 0.16, 0.6], [5.1, 0.05, 0.3]].forEach(function (x) { onde('sine', 349 * x[0], t, x[2], x[1] * v, 0, s); }); }, kempul: function (t, v, s) { [[1, 0.8, 1.7], [1.5, 0.2, 1.1], [2.1, 0.2, 0.9]].forEach(function (x) { onde('sine', 131 * x[0], t, x[2], x[1] * v, 0, s); }); }, ketuk: function (t, v, s) { onde('sine', 415, t, 0.12, 0.4 * v, 392, s); }
     };
     function corde(nomV, m, archet) { var cle = nomV + m, F = R.Fabrique, s, x; if (!sons[cle]) { s = archet ? F.boucle(c.sampleRate, nomV, hz(m)) : F.note(c.sampleRate, nomV, hz(m)); x = c.createBuffer(1, s.length, c.sampleRate); x.getChannelData(0).set(s); sons[cle] = x; } return sons[cle]; }
-    function jouerCorde(nomV, m, archet, t, v) { var s = c.createBufferSource(), x = c.createGain(), y = c.createGain(); s.connect(x); s.buffer = corde(nomV, m, archet); s.loop = archet; x.gain.setValueAtTime(0, t); x.gain.linearRampToValueAtTime(v, t + (archet ? 0.05 : 0.002)); if (archet) { x.gain.setTargetAtTime(v * 0.72, t + 0.12, 0.5); x.gain.setTargetAtTime(v * 0.25, t + 5, 3); } x.connect(y); y.connect(maitre); s.start(t); return garde({ s: [s], g: y, r: archet ? 0.05 : 0.09 }); }
+    function jouerCorde(nomV, m, archet, t, v, doux) { var s = c.createBufferSource(), x = c.createGain(), y = c.createGain(); s.connect(x); s.buffer = corde(nomV, m, archet); s.loop = archet; x.gain.setValueAtTime(0, t); x.gain.linearRampToValueAtTime(v, t + (archet ? 0.05 : 0.004)); if (archet) { x.gain.setTargetAtTime(v * 0.72, t + 0.12, 0.5); x.gain.setTargetAtTime(v * 0.25, t + 5, 3); } if (doux) { var p = c.createBiquadFilter(); p.type = 'lowpass'; p.frequency.value = doux; p.Q.value = 0.5; x.connect(p); p.connect(y); } else x.connect(y); y.connect(maitre); s.start(t); return garde({ s: [s], g: y, r: archet ? 0.05 : 0.09 }); }
     function flute(m, t, v) { var x = c.createGain(), y = c.createGain(), l = [], f = hz(m + 12), vib = c.createOscillator(), vg = c.createGain(); vib.frequency.value = 5; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * 0.004, t + 0.6); vib.connect(vg); vib.start(t); l.push(vib); x.gain.setValueAtTime(0, t); x.gain.linearRampToValueAtTime(v, t + 0.045); x.gain.setTargetAtTime(v * 0.25, t + 5, 3); [[1, 1], [2, 0.18], [3, 0.12], [4, 0.03]].forEach(function (h) { var o = c.createOscillator(), z = c.createGain(); o.frequency.value = f * h[0]; vg.connect(o.frequency); z.gain.value = h[1]; o.connect(z); z.connect(x); o.start(t); l.push(o); }); x.connect(y); y.connect(maitre); souffle('bandpass', f * 2, 1, t, 0.12, 0.12 * v, maitre); return garde({ s: l, g: y, r: 0.045 }); }
     // n : une note de morceaux.js, ou { m }, { coup }, { acc }
     O.joue = function (inst, n, t, force) {
       var v = (FORCE[inst] || 0.4) * (force === undefined ? 1 : force); t = Math.max(t, c.currentTime);
       if (n.coup) { var s = porte(1); COUPS[n.coup](t, v, s); return garde({ s: [], g: s, r: 0.05, coup: true }); }
       if (n.acc) { var l = n.acc.map(function (m, i) { return jouerCorde('guitare', m - (inst === 'guitare' && n.acc.length < 3 ? 0 : 12) + (i ? 0 : 0), false, t + i * 0.016, v * 0.62); }); return { liste: l }; }
-      if (inst === 'violon') return jouerCorde('violon', n.m, true, t, v); if (inst === 'flute') return flute(n.m, t, v); if (inst === 'contrebasse') return jouerCorde('violoncelle', n.m, true, t, v); return jouerCorde('guitare', n.m, false, t, v * 1.7);
+      if (inst === 'lames') { s = porte(1); [[1, 0.5, 1.6], [2.76, 0.12, 0.7], [5.4, 0.04, 0.3]].forEach(function (x) { onde('sine', hz(n.m + 12) * x[0], t, x[2], x[1] * v, 0, s); }); return garde({ s: [], g: s, r: 0.05, coup: true }); }
+      if (inst === 'violon') return jouerCorde('violon', n.m, true, t, v); if (inst === 'flute') return flute(n.m, t, v); if (inst === 'contrebasse') return jouerCorde('violoncelle', n.m, true, t, v); return jouerCorde('guitare', n.m, false, t, v * 1.35, 3200);
     };
     O.finit = function (h, t) { if (!h || h.coup) return; if (h.liste) { h.liste.forEach(function (x) { O.finit(x, t); }); return; } if (h.fini) return; h.fini = true; t = Math.max(t, c.currentTime); try { h.g.gain.setTargetAtTime(0, t, h.r / 2); h.s.forEach(function (s) { s.stop(t + h.r * 5); }); } catch (e) { /* déjà finie */ } };
     O.prepare = function (inst, notes) { notes.forEach(function (n) { if (n.acc) n.acc.forEach(function (m) { corde('guitare', m - (n.acc.length < 3 ? 0 : 12), false); }); else if (n.m) { if (inst === 'violon') corde('violon', n.m, true); else if (inst === 'contrebasse') corde('violoncelle', n.m, true); else if (inst === 'guitare') corde('guitare', n.m, false); } }); };
@@ -55,8 +56,9 @@
 
   /* ---------- la page : un seul contexte, ouvert sur un geste ---------- */
   S.ouvrir = function () { try { if (!ctx) { ctx = new (R.AudioContext || R.webkitAudioContext)({ latencyHint: 'interactive' }); orch = S.orchestre(ctx, ctx.destination); orch.maitre.gain.value = S.muet ? 0 : 0.72; } if (ctx.state !== 'running') ctx.resume(); return true; } catch (e) { ctx = orch = null; return false; } };
-  // l'heure : celle du son ; sans son possible, celle de la page
-  S.heure = function () { return ctx && ctx.state === 'running' ? ctx.currentTime : ctx ? ctx.currentTime : performance.now() / 1000; };
+  // l'heure : celle du son. Si le son ne démarre pas (pas de haut-parleur, page bloquée), celle de la page, et tout se joue en silence
+  var page = false; S.heure = function () { return ctx && !page ? ctx.currentTime : performance.now() / 1000; };
+  S.horloge = function () { page = !ctx || ctx.state !== 'running'; }; S.fige = function () { return page; };
   S.pret = function () { return !ctx || ctx.state === 'running'; };
   S.retard = function () { return ctx ? Math.min(0.25, (ctx.outputLatency || 0) || (ctx.baseLatency || 0)) : 0; };      // ce que l'oreille entend maintenant est parti il y a un peu
   S.O = function () { return orch; }; S.contexte = function () { return ctx; };

@@ -45,10 +45,13 @@
     M.pistes.forEach(function (q, p) { var s = q.tenue; while (q.i < q.l.length && q.l[q.i].b < b) { if (s === undefined || M.sieges[s].seul) { if (q.l[q.i].b >= a - 0.02) joue(p, q.l[q.i]); } q.i++; } });
     M.sieges.forEach(function (q) { while (q.ia < q.aide.length && q.aide[q.ia].b < b) { if (!q.seul && q.aide[q.ia].b >= a - 0.02) joue(q.partie, q.aide[q.ia]); q.ia++; } });
   };
+  // est-ce trop tôt pour la note attendue ? (le micro le demande avant de compter : une note tenue n'est pas une pluie de touchers)
+  P.fenetre = function (s) { var q = this.sieges[s], n = this.attend(s); if (!n) return 0; return q.chef && !q.i ? 1e9 : Math.min((q.chef ? 0.55 : 0.32) * this.v, 0.65 * (n.b - (q.i ? q.l[q.i - 1].b : -1e9))); };
+  P.tropTot = function (s, t) { var n = this.attend(s); return !n || n.b - this.place(t) > this.fenetre(s); };
   P.toucher = function (s, k, t) {
-    var M = this, q = M.sieges[s], n = M.attend(s), p, av, prec, obs, fen, tol; if (!q || M.h === null || M.fini) return { ok: false }; if (!n) return { ok: false, repos: true };
-    p = M.place(t); prec = q.i ? q.l[q.i - 1].b : -1e9; fen = Math.min((q.chef ? 0.55 : 0.32) * M.v, 0.65 * (n.b - prec)); if (q.chef && !q.i) fen = 1e9;
-    if (n.b - p > fen) { q.tot++; return { ok: false, tot: true, n: n }; }
+    var M = this, q = M.sieges[s], n = M.attend(s), p, av, obs, tol; if (!q || M.h === null || M.fini) return { ok: false }; if (!n) return { ok: false, repos: true };
+    p = M.place(t);
+    if (n.b - p > M.fenetre(s)) { q.tot++; return { ok: false, tot: true, n: n }; }
     if (k !== null && k !== undefined && n.k !== undefined && n.k !== k && q.suite < 3) { q.faux++; q.suite++; return { ok: false, faux: true, n: n }; }       // trois fois à côté : n'importe quelle touche va
     q.i++; q.juste++; q.suite = 0; av = p - n.b; tol = 0.1 * M.v; M.ecart = Math.abs(av) > tol ? av - (av > 0 ? tol : -tol) * 0.7 : 0; q.retard = Math.max(q.retard, av / M.v);
     if (q.dernier && n.b > q.dernier.b) { obs = (n.b - q.dernier.b) / Math.max(0.05, t - q.dernier.t); if (obs > M.v * (q.chef ? 0.45 : 0.55) && obs < M.v * (q.chef ? 2.2 : 1.7)) { var w = (q.chef ? 0.55 : 0.3) / (q.chef ? 1 : M.sieges.length); M.v += (obs - M.v) * w; M.v = Math.max(M.base * M.min, Math.min(M.base * M.max, M.v)); } }
