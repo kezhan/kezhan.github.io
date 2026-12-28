@@ -11,6 +11,7 @@ h1 { margin: 0; font-size: 28px; line-height: 1.1; }
 /* l'accueil : l'âge en haut, une tuile par chanson avec son dessin */
 .accueil main { padding: 12px 14px; max-width: 1280px; margin: 0 auto; }
 .accueil header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 12px; }
+.redire { flex: none; display: grid; place-items: center; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%; background: #f8c65b; color: inherit; cursor: pointer; } .redire svg { width: 32px; height: 32px; fill: currentColor; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } .redire:active { transform: translateY(2px); }
 .accueil h1 { flex: 1; white-space: nowrap; }
 .promesse { flex-basis: 100%; margin: 0; font-size: 17px; font-weight: 600; }
 .ages { display: flex; padding: 4px; border-radius: 999px; background: #fff; }

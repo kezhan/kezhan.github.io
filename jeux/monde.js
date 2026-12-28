@@ -3,10 +3,10 @@
  * suites : après ce jeu, un ou deux autres qui prolongent la même idée, avec la phrase dite à l'enfant. Montrées sur l'îlot quand on revient du jeu.
  * jeux : du plus simple à ouvrir au plus riche. Tous les jeux de ile-des-jeux/jeux.js y sont, une fois et une seule (jeux/verifier.js). */
 var MONDE = {
-  lieux: { 'jeu-coulisses': 'histoires', 'jeu-sorties': 'olympiades', 'jeu-notions': 'observatoire', 'jeu-pomme': 'observatoire', 'jeu-decouvertes': 'observatoire', 'jeu-terre': 'globe', 'jeu-programme': 'ecole', 'jeu-carnet-musique': 'kiosque', 'jeu-instruments': 'kiosque', 'jeu-son': 'kiosque', 'jeu-notes': 'kiosque', 'jeu-grandes-musiques': 'kiosque', 'jeu-foire': 'hasard', 'jeu-gazette': 'hasard', 'jeu-enquetes': 'logique', 'jeu-philo': 'ludotheque', 'jeu-village': 'metiers', 'jeu-defi': 'observatoire', 'jeu-raconter': 'histoires', 'jeu-algebre': 'cubes', 'jeu-musee': 'musee', 'jeu-frise': 'musee', 'jeu-riviere': 'histoires', 'jeu-recits': 'histoires', 'jeu-origines': 'histoires', 'jeu-regards': 'artistes', 'jeu-films': 'studio', 'jeu-grandes-oeuvres': 'musee', 'jeu-scene': 'spectacle', 'jeu-ensemble': 'spectacle', 'jeu-cristaux': 'matiere', 'jeu-sports': 'olympiades', 'jeu-vivant': 'microscope', 'jeu-chimie': 'matiere' },
+  lieux: { 'jeu-braille': 'ecole', 'jeu-coulisses': 'histoires', 'jeu-habiter': 'port', 'jeu-sorties': 'olympiades', 'jeu-notions': 'observatoire', 'jeu-pomme': 'observatoire', 'jeu-decouvertes': 'observatoire', 'jeu-terre': 'globe', 'jeu-programme': 'ecole', 'jeu-carnet-musique': 'kiosque', 'jeu-instruments': 'kiosque', 'jeu-son': 'kiosque', 'jeu-notes': 'kiosque', 'jeu-grandes-musiques': 'kiosque', 'jeu-foire': 'hasard', 'jeu-gazette': 'hasard', 'jeu-enquetes': 'logique', 'jeu-philo': 'ludotheque', 'jeu-village': 'metiers', 'jeu-defi': 'observatoire', 'jeu-raconter': 'histoires', 'jeu-algebre': 'cubes', 'jeu-musee': 'musee', 'jeu-frise': 'musee', 'jeu-riviere': 'histoires', 'jeu-recits': 'histoires', 'jeu-origines': 'histoires', 'jeu-regards': 'artistes', 'jeu-films': 'studio', 'jeu-grandes-oeuvres': 'musee', 'jeu-scene': 'spectacle', 'jeu-ensemble': 'spectacle', 'jeu-cristaux': 'matiere', 'jeu-sports': 'olympiades', 'jeu-vivant': 'microscope', 'jeu-chimie': 'matiere' },
   ilots: [
     { id: 'nombres', nom: 'Compter', couleur: '#e8722c', montre: ['horloge', 'monnaie', 'tables', 'calcul', 'fractions'], jeux: ['jeu-calcul', 'jeu-train', 'jeu-monnaie', 'jeu-tables', 'jeu-horloge', 'jeu-fractions', 'jeu-mesures', 'jeu-3d-sentier', 'jeu-hasard', 'jeu-programme', 'jeu-notions'] },
-    { id: 'lettres', nom: 'Lire et écrire', couleur: '#3f78cf', montre: ['lecture', 'ecriture', 'histoires', 'poste', 'grammaire'], jeux: ['jeu-lettres', 'jeu-lecture', 'jeu-ecriture', 'jeu-moulin', 'jeu-orthographe', 'jeu-grammaire', 'jeu-histoires', 'jeu-poste', 'jeu-riviere', 'jeu-spectacle', 'jeu-gazette'] },
+    { id: 'lettres', nom: 'Lire et écrire', couleur: '#3f78cf', montre: ['lecture', 'ecriture', 'histoires', 'poste', 'grammaire'], jeux: ['jeu-lettres', 'jeu-lecture', 'jeu-ecriture', 'jeu-moulin', 'jeu-orthographe', 'jeu-grammaire', 'jeu-histoires', 'jeu-poste', 'jeu-riviere', 'jeu-braille', 'jeu-gazette'] },
     { id: 'sciences', nom: 'Sciences', couleur: '#2b8f86', sol: '#6fc0a2', montre: ['observatoire', 'fusee', 'microscope', 'matiere', 'engrenages'], jeux: ['jeu-matiere', 'jeu-planetes', 'jeu-corps', 'jeu-lumiere', 'jeu-engrenages', 'jeu-3d-corps', 'jeu-microscope', 'jeu-3d-fusee', 'jeu-sante', 'jeu-internet', 'cartes'] },
     { id: 'labos', nom: 'Les labos', couleur: '#4f63c9', sol: '#a9bdf0', montre: ['hasard', 'microscope', 'observatoire', 'logique', 'lumiere'], jeux: ['jeu-defi', 'jeu-experiences', 'jeu-decouvertes', 'jeu-vivant', 'jeu-chimie', 'jeu-pomme', 'jeu-terre', 'jeu-notes', 'jeu-foire', 'jeu-algebre', 'jeu-enquetes'] },
     { id: 'nature', nom: 'Nature', couleur: '#3d9a4a', sol: '#78c25a', montre: ['foret', 'abeilles', 'ferme', 'potager', 'safari'], jeux: ['jeu-ferme', 'jeu-foret', 'jeu-potager', 'jeu-3d-abeilles', 'jeu-3d-safari', 'jeu-gardiens', 'jeu-meteo', 'jeu-3d-ocean', 'jeu-3d-volcan', 'jeu-3d-dinos', 'jeu-cristaux'] },
@@ -15,8 +15,8 @@ var MONDE = {
     { id: 'langues', nom: 'Langues', couleur: '#d2473f', montre: ['langues', 'anglais', 'allemand', 'espagnol', 'chinois'], jeux: ['ile-aux-mots', 'jeu-langues', 'jeu-anglais', 'jeu-allemand', 'jeu-espagnol', 'jeu-chinois', 'jeu-origines', 'jeu-raconter', 'jeu-recits', 'jeu-mythes', 'jeu-coulisses'] },
     { id: 'village', nom: 'Le village', couleur: '#c25a34', montre: ['pompiers', 'patisserie', 'maison', 'emotions', 'metiers'], jeux: ['jeu-patisserie', 'jeu-cuisine', 'jeu-emotions', 'jeu-pompiers', 'jeu-metiers', 'jeu-maison', 'jeu-metro', 'jeu-village'] },
     { id: 'creer', nom: 'Créer', couleur: '#d48a00', sol: '#a2c66a', montre: ['studio', 'chantier', 'artistes', 'robot', 'couleurs'], jeux: ['jeu-couleurs', 'jeu-dessin', 'jeu-pixel', 'jeu-artistes', 'jeu-films', 'jeu-scene', 'jeu-grandes-oeuvres', 'jeu-studio', 'jeu-robot', 'jeu-atelier-robot', 'jeu-3d-chantier'] },
-    { id: 'voyages', nom: 'Voyager', couleur: '#1f7fb5', sol: '#dcc27a', arbres: ['modele_palmier', 'modele_feuillu'], montre: ['chateau', 'egypte', 'ballon', 'globe', 'musee'], jeux: ['jeu-tour-du-monde', 'jeu-france', 'jeu-3d-globe', 'jeu-histoire', 'jeu-frise', 'jeu-aeroport', 'jeu-musee', 'jeu-3d-chateau', 'jeu-3d-egypte', 'jeu-calendrier'] },
-    { id: 'bouger', nom: 'Bouger, sortir', couleur: '#2f8f5b', sol: '#9fce74', montre: ['olympiades', 'route', 'danse', 'metiers', 'ballon'], jeux: ['jeu-sorties', 'jeu-sports', 'jeu-karate', 'jeu-olympiades', 'jeu-route'] }
+    { id: 'voyages', nom: 'Voyager', couleur: '#1f7fb5', sol: '#dcc27a', arbres: ['modele_palmier', 'modele_feuillu'], montre: ['chateau', 'egypte', 'ballon', 'globe', 'musee'], jeux: ['jeu-tour-du-monde', 'jeu-france', 'jeu-habiter', 'jeu-3d-globe', 'jeu-histoire', 'jeu-frise', 'jeu-aeroport', 'jeu-musee', 'jeu-3d-chateau', 'jeu-3d-egypte', 'jeu-calendrier'] },
+    { id: 'bouger', nom: 'Bouger, sortir', couleur: '#2f8f5b', sol: '#9fce74', montre: ['olympiades', 'route', 'danse', 'metiers', 'ballon'], jeux: ['jeu-sorties', 'jeu-spectacle', 'jeu-sports', 'jeu-karate', 'jeu-olympiades', 'jeu-route'] }
   ],
   /* La vue d'ensemble : quatre terres, et les îlots rangés dessus, de gauche à droite. Tous les îlots y sont, une fois. sol : la couleur du sol ; ciel et fort : les deux couleurs de sa partie de l'accueil ; lieux : ce que montre sa grande image (node jeux/outils/maquettes.js terres). */
   terres: [
@@ -35,8 +35,10 @@ var MONDE = {
     { id: 'matiere', nom: 'De quoi sont faites les choses ?', pas: [['jeu-matiere', 'Ça flotte, ça fond, ça bout'], ['jeu-microscope', 'Regarde ce que l’œil ne voit pas'], ['jeu-cristaux', 'Fais pousser un cristal'], ['jeu-chimie', 'Descends jusqu’au noyau de l’atome']] },
     { id: 'raconter', nom: 'Comment raconte-t-on une histoire ?', pas: [['jeu-histoires', 'Remets-la dans l’ordre'], ['jeu-raconter', 'Dis-la à quelqu’un'], ['jeu-recits', 'Entre dans un grand récit'], ['jeu-riviere', 'La même scène, écrite de quatorze façons']] },
     { id: 'machine', nom: 'Comment parle-t-on à une machine ?', pas: [['jeu-robot', 'Donne des ordres au robot'], ['jeu-codes', 'Envoie un message codé'], ['jeu-atelier-robot', 'Écris un vrai programme'], ['jeu-foire', 'Découvre la machine qui apprend']] },
+    { id: 'signes', nom: 'Combien de façons d’écrire ?', pas: [['jeu-lettres', 'Trace les lettres au doigt'], ['jeu-braille', 'Écris tout avec six points'], ['jeu-3d-egypte', 'Lis les signes des pharaons'], ['jeu-codes', 'Cache un message dans un code']] },
     { id: 'autre', nom: 'Et si je voyais avec tes yeux ?', pas: [['jeu-emotions', 'Reconnais ce que l’autre ressent'], ['jeu-mythes', 'Joue les récits d’autres peuples'], ['jeu-regards', 'La même pomme, vue de douze façons'], ['jeu-philo', 'Cherche ce qui est juste']] },
-    { id: 'avant', nom: 'Qu’y avait-il avant nous ?', pas: [['jeu-histoire', 'Remonte jusqu’à la Préhistoire'], ['jeu-3d-dinos', 'Fouille et remonte un squelette'], ['jeu-3d-volcan', 'Descends au cœur de la Terre'], ['jeu-terre', 'De la seconde au milliard d’années']] }
+    { id: 'avant', nom: 'Qu’y avait-il avant nous ?', pas: [['jeu-histoire', 'Remonte jusqu’à la Préhistoire'], ['jeu-3d-dinos', 'Fouille et remonte un squelette'], ['jeu-3d-volcan', 'Descends au cœur de la Terre'], ['jeu-terre', 'De la seconde au milliard d’années']] },
+    { id: 'ville', nom: 'Pourquoi une ville est-elle née ici ?', pas: [['jeu-habiter', 'Pose un village, laisse passer cent ans'], ['jeu-ponts', 'Franchis la rivière'], ['jeu-metro', 'Circule dans la grande ville'], ['jeu-village', 'Décide avec tous les habitants']] }
   ],
   suites: {
     'jeu-programme': [['jeu-notions', 'Suis une idée d’année en année'], ['jeu-defi', 'Un défi pour aujourd’hui']],
@@ -56,6 +58,8 @@ var MONDE = {
     'jeu-france': [['jeu-3d-globe', 'Élargis : le monde entier'], ['jeu-histoire', 'Qui vivait là, avant ?']],
     'jeu-marche-noel': [['jeu-monnaie', 'Rends la monnaie toute l’année'], ['jeu-patisserie', 'Prépare les gâteaux']],
     'jeu-tournee-traineau': [['jeu-robot', 'Donne des ordres à un robot'], ['jeu-atelier-robot', 'Écris un vrai programme']],
+    'jeu-braille': [['jeu-codes', 'Et un vrai code secret ?'], ['jeu-lettres', 'Trace les lettres au doigt']],
+    'jeu-codes': [['jeu-braille', 'Écris tout avec six points']],
     'jeu-lettres': [['jeu-ecriture', 'Écris sur les lignes du cahier'], ['jeu-lecture', 'Écoute le son des lettres']],
     'jeu-ecriture': [['jeu-orthographe', 'Trouve les lettres qui se cachent'], ['jeu-poste', 'Écris une vraie lettre']],
     'jeu-lecture': [['jeu-moulin', 'Joue avec les syllabes et les rimes'], ['jeu-histoires', 'Lis une histoire']],
@@ -134,6 +138,8 @@ var MONDE = {
     'jeu-atelier-robot': [['jeu-engrenages', 'Fais tourner les roues'], ['jeu-circuits', 'Fais passer le courant']],
     'jeu-ponts': [['jeu-3d-chantier', 'Construis une école'], ['jeu-engrenages', 'Fais tourner les roues']],
     'jeu-ferme': [['jeu-potager', 'Fais pousser des légumes'], ['jeu-foret', 'Va voir les animaux de la forêt']],
+    'jeu-france': [['jeu-habiter', 'Pourquoi une ville naît-elle là ?']],
+    'jeu-habiter': [['jeu-france', 'Trouve ces villes sur la carte de France'], ['jeu-village', 'Et maintenant, qui décide ?']],
     'jeu-village': [['jeu-philo', 'Qu’est-ce qui est juste ?'], ['jeu-gazette', 'Sonde un village entier']],
     'jeu-metiers': [['jeu-village', 'Décide avec tout un village'], ['jeu-sorties', 'Et si un métier manquait ?']],
     'jeu-route': [['jeu-sorties', 'Règle toi-même le carrefour']],

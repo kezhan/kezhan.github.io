@@ -11,7 +11,7 @@ const ESPECES = {
   lion: { genre: 'poil', grain: 1, iris: '#d9992e', fond: '#8a5414', prunelle: [.36, .36], lourde: .34, poils: { n: 1500, long: .15, large: .034, ou: 'criniere' } },
   zebre: { genre: 'raie', grain: 1, iris: '#3a2416', fond: '#1c100a', prunelle: [.62, .42], lourde: .5 },
   girafe: { genre: 'tache', grain: 1.6, iris: '#3a2416', fond: '#1a0e08', prunelle: [.62, .42], lourde: .4, cils: 1 },
-  elephant: { genre: 'ride', grain: 1, iris: '#8a5a26', fond: '#4a2c10', prunelle: [.42, .42], lourde: .22, cils: 1 },
+  elephant: { genre: 'ride', grain: 1, iris: '#8a5a26', fond: '#4a2c10', prunelle: [.42, .42], lourde: .36, cils: 1 },
   elephanteau: { genre: 'ride', grain: .42, iris: '#6a4420', fond: '#3a220c', prunelle: [.46, .46], lourde: .45, cils: 1, poils: { n: 520, long: .030, large: .0045, ou: 'duvet' } },
   jaguar: { genre: 'rosette', grain: .8, iris: '#d8c23a', fond: '#7a7a1c', prunelle: [.36, .36], lourde: .52 },
   toucan: { genre: 'plume', grain: .25, iris: '#5a4028', fond: '#1c120c', prunelle: [.5, .5], lourde: .9, bord: '#2a4a9a', paupiere: '#3a6ed0' },
@@ -19,10 +19,10 @@ const ESPECES = {
   caiman: { genre: 'ecaille', grain: .055, plein: 1, iris: '#c8b23c', fond: '#7a7420', prunelle: [.13, .62], lourde: .45 },
   ours: { genre: 'poil', grain: 1.3, iris: '#3a2416', fond: '#150c08', prunelle: [.55, .55], lourde: .45, bord: '#1c1614', poils: { n: 1900, long: .085, large: .04, clair: .55 } },
   ourson: { genre: 'poil', grain: .6, iris: '#3a2416', fond: '#150c08', prunelle: [.58, .58], lourde: .6, bord: '#1c1614', poils: { n: 1500, long: .040, large: .019, clair: .55 } },
-  phoque: { genre: 'anneau', grain: .5, iris: '#2a1a12', fond: '#0c0706', prunelle: [.7, .7], lourde: .75, bord: '#1a1816' },
-  renard: { genre: 'poil', grain: .42, iris: '#c0862c', fond: '#6a4212', prunelle: [.2, .5], lourde: .42, bord: '#1c1614', poils: { n: 1900, long: .034, large: .014, clair: .55 } },
+  phoque: { genre: 'anneau', grain: .5, plein: 1, iris: '#2a1a12', fond: '#0c0706', prunelle: [.7, .7], lourde: .75, bord: '#1a1816' },
+  renard: { genre: 'poil', grain: .42, plein: 1, iris: '#a8742c', fond: '#4a2c10', prunelle: [.26, .5], lourde: .42, bord: '#1c1614', poils: { n: 1900, long: .034, large: .014, clair: .8 } },
   dromadaire: { genre: 'poil', grain: 1.2, iris: '#3a2414', fond: '#1a0e08', prunelle: [.66, .4], lourde: .3, cils: 1, poils: { n: 900, long: .085, large: .036, ou: 'laine' } },
-  fennec: { genre: 'poil', grain: .34, iris: '#5a3616', fond: '#241206', prunelle: [.3, .52], lourde: .6, bord: '#241610', poils: { n: 1600, long: .016, large: .0072, ventre: .5 } },
+  fennec: { genre: 'poil', grain: .34, plein: 1, iris: '#5a3616', fond: '#241206', prunelle: [.3, .52], lourde: .6, bord: '#241610', poils: { n: 1600, long: .016, large: .0072, ventre: .5 } },
   vipere: { genre: 'serpent', grain: .0085, plein: 1, iris: '#cfa456', fond: '#8a6430', prunelle: [.12, .7], lourde: 1.1, sansPaupiere: 1 }      // un serpent n'a pas de paupières : il ne cligne jamais
 };
 
@@ -170,13 +170,14 @@ export function creeBetes(THREE, N, { calme = false } = {}) {
     g.computeBoundingBox(); const b = g.boundingBox, L = b.max.x - b.min.x, A = [new V3(), new V3(), new V3()], aire = new Float32Array(T), k = new THREE.Color(), v = new V3(), n = new V3(), q = new V3(), e = new V3(), d = new V3(), av = q => yeux.length ? (yeux[0].x - q.x) / L : 0; let total = 0;
     for (let t = 0; t < T; t++) { let a = 1; for (let j = 0; j < 3; j++) { const i = ix.getX(t * 3 + j); A[j].fromBufferAttribute(p, i); a = Math.min(a, c.itemSize > 3 ? c.getW(i) : 1); } if (a > .5) { v.copy(A[0]).add(A[1]).add(A[2]).divideScalar(3); const i = ix.getX(t * 3); k.setRGB(c.getX(i), c.getY(i), c.getZ(i)); let o = 9; for (const y of yeux) o = Math.min(o, y.distanceTo(v) / L); const w = fn(v, b, o, k, av(v), P); total += w > 0 ? d.copy(A[1]).sub(A[0]).cross(e.copy(A[2]).sub(A[0])).length() * (.35 + w * .65) : 0; } aire[t] = total; }
     if (!total) return null;
-    const sens = peau.skeleton.bones.map(o => { if (!/^queue/.test(o.name)) return null; const D = new V3(0, 1, 0).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion())).normalize(); return D; });      // sur la queue, les poils se couchent vers son bout
+    const sens = peau.skeleton.bones.map(o => { if (!/^(queue|oreille)/.test(o.name)) return null; const D = new V3(0, 1, 0).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion())).normalize(); return D; });      // sur la queue et l'oreille, les poils se couchent vers le bout
+    const oreille = peau.skeleton.bones.map(o => /^oreille/.test(o.name));      // à l'oreille, un duvet ras : plus long, il ferait des dents au bord
     const PO = [], NO = [], CO = [], UV = [], SI = [], SW = [], IX = [];
     for (let m = 0; m < P.n; m++) {
       const x = al() * total; let lo = 0, hi = T - 1; while (lo < hi) { const z = lo + hi >> 1; if (aire[z] < x) lo = z + 1; else hi = z; }
       let u = al(), w = al(); if (u + w > 1) { u = 1 - u; w = 1 - w; } const I = [0, 1, 2].map(j => ix.getX(lo * 3 + j)), B = [1 - u - w, u, w]; v.set(0, 0, 0); n.set(0, 0, 0); k.setRGB(0, 0, 0);
       I.forEach((i, j) => { v.addScaledVector(q.fromBufferAttribute(p, i), B[j]); n.addScaledVector(q.fromBufferAttribute(nn, i), B[j]); k.r += c.getX(i) * B[j]; k.g += c.getY(i) * B[j]; k.b += c.getZ(i) * B[j]; }); n.normalize();
-      let o = 9; for (const y of yeux) o = Math.min(o, y.distanceTo(v) / L); const f = fn(v, b, o, k, av(v), P); if (f <= 0) continue; const ras = n.y < -.15 ? P.ventre || 1 : 1, i = I[B.indexOf(Math.max(...B))], long = P.long * f * ras * (.7 + al() * .6), large = P.large * (.45 + f * .55) * (.8 + al() * .4), bas = v.y < b.min.y + (b.max.y - b.min.y) * .4;
+      let o = 9; for (const y of yeux) o = Math.min(o, y.distanceTo(v) / L); const f = fn(v, b, o, k, av(v), P); if (f <= 0) continue; const ras = n.y < -.15 ? P.ventre || 1 : 1, i = I[B.indexOf(Math.max(...B))], ore = oreille[si.getComponent(i, 0)] ? .3 : 1, long = P.long * f * ras * ore * (.7 + al() * .6), large = P.large * ore * (.45 + f * .55) * (.8 + al() * .4), bas = v.y < b.min.y + (b.max.y - b.min.y) * .4;
       q.set(-.8 - al() * .3, bas ? -1.1 : -.55, (al() - .5) * .5); const sq = sens[si.getComponent(i, 0)]; if (sq) q.copy(sq).multiplyScalar(1.4).add(e.set((al() - .5) * .3, (al() - .5) * .3, (al() - .5) * .5)); q.addScaledVector(n, -q.dot(n)).normalize().multiplyScalar(.86).addScaledVector(n, (.30 + al() * .16) * (P.couche || 1)).normalize(); e.copy(q).cross(n).normalize(); const f0 = .96 + al() * .1, z = PO.length / 3;
       for (const [t, r] of [[0, .97], [.55, 1], [1, 1.05]]) for (const cote of [-1, 1]) { d.copy(v).addScaledVector(n, -long * .06 + long * .10 * Math.sin(t * 2.6)).addScaledVector(q, long * t).addScaledVector(e, cote * large * (1 - t * t * .62)); d.y -= long * t * t * .14; PO.push(d.x, d.y, d.z); NO.push(n.x + e.x * cote * .18 + q.x * .2 * t, n.y + e.y * cote * .18 + .12 * t, n.z + e.z * cote * .18 + q.z * .2 * t); CO.push(Math.min(1, k.r * f0 * r), Math.min(1, k.g * f0 * r), Math.min(1, k.b * f0 * r)); UV.push(cote > 0 ? 1 : 0, t); for (let j = 0; j < 4; j++) { SI.push(si.getComponent(i, j)); SW.push(sw.getComponent(i, j)); } }
       IX.push(z, z + 1, z + 2, z + 1, z + 3, z + 2, z + 2, z + 3, z + 4, z + 3, z + 5, z + 4);

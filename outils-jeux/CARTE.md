@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 126 jeux sur 13 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 128 jeux sur 13 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -27,7 +27,7 @@
 - `jeu-histoires` (Français) Comprendre une histoire, la remettre en ordre, en inventer une.
 - `jeu-poste` (Français) Trier le courrier et écrire une vraie lettre.
 - `jeu-riviere` (Nombres et calcul) Une même scène, quatorze façons de l’écrire, puis sa page. Au-delà du programme.
-- `jeu-spectacle` (Vivre et grandir) Connaître une œuvre, dire et défendre son avis. Au-delà du programme.
+- `jeu-braille` (Français) Lire et écrire le braille, trouver la règle de son alphabet. Au-delà du programme.
 - `jeu-gazette` (Nombres et calcul) Mesurer, ranger, résumer, démasquer, sonder. En partie au-delà du programme.
 
 ## Sciences
@@ -112,7 +112,7 @@
 - `jeu-raconter` (Français) Préparer une blague ou une histoire vraie, puis la dire à quelqu’un.
 - `jeu-recits` (Français) Vivre une scène d’un grand récit, en lire un passage, le dire. Au-delà du programme.
 - `jeu-mythes` (Histoire et géographie) Jouer huit récits du monde et comprendre leur sens. Au-delà du programme.
-- `jeu-coulisses` (Vivre et grandir) Chercher qui a créé ce que l’on aime, comment, et ce que cela apprend ; mener l’enquête sur un livre. Au-delà du programme.
+- `jeu-coulisses` (Vivre et grandir) Chercher qui a créé ce que l’on aime, et comment. Au-delà du programme.
 
 ## Le village
 
@@ -143,6 +143,7 @@
 
 - `jeu-tour-du-monde` (Histoire et géographie) Situer des pays et leurs monuments.
 - `jeu-france` (Histoire et géographie) Les reliefs, les fleuves et les villes de France.
+- `jeu-habiter` (Histoire et géographie) Pourquoi une ville naît à un endroit, et quatre façons d’habiter.
 - `jeu-3d-globe` (Histoire et géographie) Continents, océans, jour et nuit sur un globe.
 - `jeu-histoire` (Histoire et géographie) Six époques, leurs objets, et une frise à compléter.
 - `jeu-frise` (Histoire et géographie) Dix-huit étapes à jouer, et ce qui se passait ailleurs au même moment.
@@ -154,7 +155,8 @@
 
 ## Bouger, sortir
 
-- `jeu-sorties` (Vivre et grandir) Grimper avec ses pieds, régler un carrefour, voir qui a besoin de qui, puis essayer en vrai. Au-delà du programme.
+- `jeu-sorties` (Vivre et grandir) Grimper avec ses pieds, régler un carrefour, puis essayer en vrai. Au-delà du programme.
+- `jeu-spectacle` (Vivre et grandir) Connaître une œuvre, dire et défendre son avis. Au-delà du programme.
 - `jeu-sports` (Vivre et grandir) Huit sports du monde : le geste, son histoire, le franc jeu. Au-delà du programme.
 - `jeu-karate` (Vivre et grandir) Se tenir, se maîtriser, retenir une suite de gestes. Culture, au-delà du programme.
 - `jeu-olympiades` (Vivre et grandir) Courir, sauter, lancer, et le franc jeu.
@@ -176,6 +178,7 @@
 - **garder** `jeu-lecture`, `jeu-moulin`, `jeu-orthographe`, `jeu-grammaire` : Lire les syllabes, entendre les sons, écrire les mots, construire la phrase : quatre étapes qui se suivent.
 - **garder** `jeu-calcul`, `jeu-3d-sentier`, `jeu-train`, `jeu-tables`, `jeu-algebre` : Astuces de calcul, entraînement au bon niveau, sens de la multiplication, tables par cœur, et le nombre inconnu sur la balance.
 - **relier** `jeu-defi`, `jeu-son`, `jeu-matiere`, `jeu-experiences` : Le défi du jour se fait en vrai, court et de tous les domaines, et change chaque matin ; le labo à la maison garde les grandes expériences, avec leurs recettes. Le défi mène ensuite au jeu qui creuse l’idée. Les missions du jour d’Académia sont des exercices choisis pour l’enfant : rien ne se répète.
+- **relier** `jeu-braille`, `jeu-codes`, `jeu-lettres` : Six points montre une vraie écriture, que tout le monde peut apprendre : elle se pose, se lit du doigt et a sa règle ; l’agence cache un message, l’école des lettres apprend à tracer. Le braille n’est pas un code secret, d’où un jeu à part, qui mène aux deux.
 - **relier** `jeu-raconter`, `jeu-histoires`, `jeu-spectacle`, `jeu-riviere` : Le petit théâtre fait dire à voix haute, à de vraies personnes : blagues, devinettes, histoires vraies ; les histoires se comprennent et s’inventent, le carnet de spectacles se regarde, la rivière montre les façons d’écrire. Le petit théâtre mène aux jeux qui creusent chaque histoire vraie.
 - **relier** `jeu-coulisses`, `jeu-recits`, `jeu-pixel`, `jeu-vivant` : Les coulisses partent de ce que l’enfant aime déjà, un univers ou un livre, et cherchent qui l’a fait, comment, et ce que cela apprend. Les grands récits entrent dans l’histoire elle-même ; l’atelier des pixels et le labo du vivant creusent.
 - **relier** `jeu-sorties`, `jeu-spectacle`, `jeu-experiences`, `jeu-metiers`, `jeu-route` : Le carnet de sorties part des vrais lieux : on s’y prépare, on y relève un défi, on garde sa photo, puis on cherche ce qu’il y a derrière. Le carnet de spectacles fait de même pour la scène, le labo pour la cuisine. La ville des métiers et le chemin de l’école creusent.
@@ -200,6 +203,7 @@
 - **relier** `jeu-regards`, `jeu-musee`, `jeu-artistes`, `jeu-riviere`, `jeu-melodies` : Les mille regards gardent une seule pomme, puis un seul petit air, et changent la façon de les voir et de les entendre ; le musée montre soixante œuvres, l’atelier des artistes fait peindre, la rivière change la façon de raconter, la boîte à mélodies apprend les airs. Les regards réemploient les images du musée et y mènent, comme vers les mélodies.
 - **relier** `jeu-musee`, `jeu-artistes`, `jeu-histoire`, `jeu-mythes` : Le musée du monde fait découvrir soixante œuvres par un geste, sur une frise ; l’atelier des artistes fait peindre, la machine raconte les époques, le théâtre joue les récits. Le musée mène aux trois.
 - **relier** `jeu-histoire`, `jeu-3d-egypte`, `jeu-mythes` : Le passé des hommes sur la frise, la vie en Égypte, et les récits que chaque peuple racontait : le théâtre des mythes mène aux deux autres.
+- **relier** `jeu-habiter`, `jeu-france`, `jeu-village` : Une ville est née ici fait essayer : poser un village, changer une seule chose, laisser passer cent ans. Le tour de France montre où sont les reliefs et les villes, le village fait décider ensemble. Une ville est née ici mène au tour de France et au village.
 - **garder** `jeu-3d-globe`, `jeu-tour-du-monde`, `jeu-france` : La Terre, les pays et leurs fêtes, la France.
 - **garder** `jeu-calendrier`, `jeu-horloge`, `jeu-meteo` : Les jours et les saisons, l’heure, le temps qu’il fait.
 - **relier** `jeu-chimie`, `jeu-matiere`, `jeu-cristaux` : Le labo de la matière descend du verre au noyau, avec les particules et les atomes ; le labo des petits savants fait les expériences de tous les jours, les cristaux un seul rangement.

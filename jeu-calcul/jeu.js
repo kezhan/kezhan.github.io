@@ -182,7 +182,7 @@
     $('#moi').innerHTML = monDragon(); $('#ombre').innerHTML = mem[age].record.length ? monDragon() : ''; duel();
     montrer('jeu'); suivant();
   }
-  function depart() { etat.i = -1; etat.propres = 0; etat.gagnes = 0; etat.extra = 0; $('#dragon').innerHTML = monDragon(); }
+  function depart() { etat.i = -1; etat.propres = 0; etat.gagnes = 0; etat.extra = 0; etat.ruse = null; $('#dragon').innerHTML = monDragon(); }
   // cent mètres par défi, dix de plus à chaque réussite d'affilée ; avec de l'aide on avance quand même
   function maxCourse(age) { var t = 0; for (var i = 0; i < LONGUEUR(age); i++) t += 100 + 10 * i; return t; }
   function duel() {
@@ -328,6 +328,8 @@
     var q = etat.q, net = !etat.rate, c = etat.course, gain = net ? 100 : 60;
     etat.verrou = true; etat.gagnes++; if (net) etat.propres++;
     var su = /^(\d+) ([+−×÷]) (\d+) = \?$/.exec(q.calc || ''); if (su && window.Calcul) Calcul.dit(su[1], su[2], su[3], net);      // les points du joueur dépendent de ce qu'il sait déjà
+    // un calcul raté : à la fin, la ruse qui va bien pour lui (« Calculer malin »)
+    var pc = /^(\d+) % de/.exec(q.calc || ''); if (!su && q.mission === 'reunir' && q.a && q.b) su = [0, q.a, '+', q.b]; if (!net && window.Ruses && (su || pc)) etat.ruse = Ruses.lien((su || pc)[1], su ? su[2] : '%', su ? su[3] : 0, 'jeu-calcul', cran() || etat.age) || etat.ruse;
     if (JR.resultat) JR.resultat(net);
     if (c) { gain = net ? 100 + 10 * c.serie : 50; c.serie = net ? c.serie + 1 : 0; c.total += gain; c.d.push(c.total); duel(); }
     else {
@@ -398,7 +400,7 @@
   }
 
   /* ───────────── déplacer : un doigt à la fois, au toucher ou en glissant ───────────── */
-  var prise = null, dernier = 0;
+  var prise = null, leveAvant = -1000;
   function lacherTout() { if (prise) { if (prise.el) { prise.el.classList.remove('porte'); prise.el.style.transform = ''; } prise = null; } tous('.vise').forEach(function (z) { z.classList.remove('vise'); }); }
   function glisse(el, avant) {   // l'objet glisse de son ancienne place à la nouvelle ; rien n'attend la fin de l'animation
     if (CALME.matches || !el.animate) return;
@@ -415,7 +417,7 @@
   function place(vers, k) { var z = etat.z[vers], d = z.def; return z.jetons.filter(function (j) { return j.k === k; }).length < ((k === 'd' ? d.capd : d.forme === 'boite10' || d.forme === 'aile' ? 10 : d.cap) || 0); }
   function deplacer(j, de, vers) {
     var p = etat.pas; if (!place(vers, j.k)) { secoue(zoneEl(vers)); return; }
-    passer(j, de, vers); dernier = Date.now();
+    passer(j, de, vers);
     var n = etat.z[vers].jetons.length; son.pose(n);
     if (p.compte === 1) { j.el.insertAdjacentHTML('beforeend', '<em>' + n + '</em>'); if (etat.age === 4) dire(String(n)); }
     if (!p.bouton && atteint(p)) { etat.verrou = true; plusTard(pasFait, p.compte === 1 ? 700 : 350); }
@@ -457,7 +459,8 @@
     lacherTout();
     if (e.type !== 'pointerup' || etat.verrou) return;
     if (pr.bouge) { if (c) deplacer(pr.j, pr.zone, c); else glisse(pr.el, avant); return; }
-    if (Date.now() - dernier < 230) return;   // double toucher : un seul œuf part
+    // double toucher : un seul œuf part. On compare les instants où le doigt s'est levé, pas ceux où le jeu s'en occupe : une tablette lente les écarte
+    var q = e.timeStamp; if (q - leveAvant < 230) return; leveAvant = q;
     toucheMets(pr.zone, pr.j);
   }
   function toucheMets(zone, j) {
@@ -537,7 +540,7 @@
     var p = $('#paquet'); p.hidden = !adresse; if (adresse) p.href = adresse;
     $('#encore').hidden = !suite; $('#encore').textContent = 'Mission suivante'; $('#encore').dataset.i = etat.indice + 1;
     (suite ? $('#encore') : $('#versCarte2')).focus({ preventScroll: true });
-    etat.dit = 'Mission réussie ! ' + etat.finTexte + ' À retenir : ' + m.savoir; var dit = etat.dit; plusTard(function () { dire(dit); }, 500);
+    etat.dit = 'Mission réussie ! ' + etat.finTexte + ' À retenir : ' + m.savoir + ditRuse(); var dit = etat.dit; plusTard(function () { dire(dit); }, 500);
   }
   function finCourse() {
     var age = etat.age, c = etat.course, r = mem[age].record, vieux = r.length ? r[r.length - 1] : 0, t = c.total, m = maxCourse(age), titre, texte;
@@ -549,11 +552,13 @@
     else { titre = 'Beau vol !'; texte = metres(t) + '. Ton record reste à ' + metres(vieux) + '.'; }
     ecranFin(titre, texte, age === 4 ? '' : 'Chaque réussite d’affilée donne de l’élan : 10 mètres de plus à chaque fois.', false);
     $('#finEtoiles').innerHTML = ''; $('#paquet').hidden = true; $('#encore').hidden = false; $('#encore').textContent = 'Refaire la course'; $('#encore').dataset.i = 'course'; $('#encore').focus({ preventScroll: true });
-    etat.dit = titre + ' ' + texte; var dit = etat.dit; plusTard(function () { dire(dit); }, 500);
+    etat.dit = titre + ' ' + texte + ditRuse(); var dit = etat.dit; plusTard(function () { dire(dit); }, 500);
   }
+  function ditRuse() { return etat.ruse ? ' ' + etat.ruse.dit : ''; }
   function ecranFin(titre, texte, savoir, grandi) {
     toutArreter(); montrer('fin'); ciel(1);
     $('#finTitre').textContent = typo(titre); $('#finTexte').textContent = typo(texte); $('#finSavoir').hidden = !savoir; $('#finSavoir p').textContent = typo(savoir);
+    var ru = $('#ruse'); ru.hidden = !etat.ruse; if (etat.ruse) { ru.href = etat.ruse.href; ru.querySelector('span').textContent = etat.ruse.texte; }
     var d = $('#finDragon'); d.innerHTML = monDragon('content'); d.classList.remove('grandit'); battre(d); if (grandi) d.classList.add('grandit');
     son.fanfare(); fete();
   }
@@ -646,7 +651,7 @@
 
   // pour les essais automatiques : où en est-on, et quelle est la bonne réponse
   window.Dragons = { etat: function () {
-    var p = etat.pas, q = etat.q; return { ecran: etat.ecran, age: etat.age, mission: etat.mission && etat.mission.id, i: etat.i, n: etat.file.length, cle: q && q.cle, propres: etat.propres, gagnes: etat.gagnes, rate: etat.rate, verrou: etat.verrou, attend: !!etat.attend, ip: etat.ip, secours: etat.secours, nb: etat.liste && etat.liste.length,
+    var p = etat.pas, q = etat.q; return { ecran: etat.ecran, a: q && q.a, b: q && q.b, age: etat.age, mission: etat.mission && etat.mission.id, i: etat.i, n: etat.file.length, cle: q && q.cle, propres: etat.propres, gagnes: etat.gagnes, rate: etat.rate, verrou: etat.verrou, attend: !!etat.attend, ip: etat.ip, secours: etat.secours, nb: etat.liste && etat.liste.length,
       pas: p && { t: p.t, bon: p.bon, de: p.de, vers: p.vers, but: p.but, bouton: p.bouton, bonne: p.bonne, quoi: p.quoi }, z: comptes(), position: etat.position, saisie: etat.saisie, total: etat.course && etat.course.total };
   } };
   accueil();

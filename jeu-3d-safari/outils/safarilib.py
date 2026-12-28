@@ -168,7 +168,7 @@ def pointe(F, a, b, r, coul, poids=None, n=6, courbe=None, coul2=None, lisse=Tru
     cb = np.zeros(3) if courbe is None else np.array(courbe, float)
     ts = [0, 0.35, 0.7, 1.0]
     C = [a + (b - a) * t + cb * math.sin(math.pi * t) for t in ts]
-    W = [r * (1 - t) ** 0.8 + 0.001 for t in ts]
+    W = [r * (1 - t) ** 0.8 + min(.001, r * .06) for t in ts]      # le bout suit la taille : un millimètre, c'est une corne de vipère coupée net
     c2 = coul2 or coul
     tube(F, C, W, [w * aplat for w in W], cote=cote, n=n, coul=lambda i, cy, p: mel(coul, c2, ts[i]), poids=(lambda i, p: poids) if poids else None, lisse=lisse)
 

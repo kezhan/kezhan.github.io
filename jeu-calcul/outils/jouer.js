@@ -26,7 +26,7 @@ async function ouvrir(nav, o) {
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, function (r) { if (!POLICES || !/googleapis/.test(r.request().url())) return r.abort(); r.fulfill({ contentType: 'text/css', body: fs.readFileSync(path.join(POLICES, 'b.css'), 'utf8').replace(/file:\/\/[^)]*\//g, 'http://polices.local/') }); });
   await ctx.route(/polices\.local/, function (r) { r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'font/woff2', body: fs.readFileSync(path.join(POLICES, path.basename(r.request().url()))) }); });
   if (o.sansPaquet) await ctx.route(/cartes\/paquet\.js/, function (r) { r.abort(); });
-  if (o.vite) await p.addInitScript(function () { var s = window.setTimeout; window.setTimeout = function (f, ms) { return s(f, (ms || 0) / 4); }; var d = Date.now, d0 = d.call(Date); Date.now = function () { return d0 + (d.call(Date) - d0) * 4; }; });
+  if (o.vite) await p.addInitScript(function () { var s = window.setTimeout; window.setTimeout = function (f, ms) { return s(f, (ms || 0) / 4); }; var d = Date.now, d0 = d.call(Date); Date.now = function () { return d0 + (d.call(Date) - d0) * 4; }; var ts = Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp').get; Object.defineProperty(Event.prototype, 'timeStamp', { configurable: true, get: function () { return ts.call(this) * 4; } }); });
   if (o.avant) await p.addInitScript(o.avant, o.arg);
   await p.goto(URL_JEU, { waitUntil: 'load' }); await pause(150);
   return p;
@@ -126,7 +126,7 @@ async function etape(p, e, ou, fauter) {
   return false;
 }
 async function mission(p, ou, fauter, cap, vues) {
-  var e, dernier = -1, faute = fauter, n = 0, m = 0;
+  var reunis = null, e, dernier = -1, faute = fauter, n = 0, m = 0;
   for (;;) {
     e = await attendre(p, function (x) { return x.ecran === 'fin' || x.attend || (x.pas && !x.verrou); }, ou, 'le défi n’avance plus');
     if (e.ecran === 'fin') break;
@@ -134,18 +134,24 @@ async function mission(p, ou, fauter, cap, vues) {
     if (e.attend) {
       await pause(60); await inspecter(p, oq + ' (réussite)'); if ((await p.locator('#aide').textContent()).length < 8) souci(oq + ' : rien à retenir');
       if (cap && ++m === 2) await cap('bravo');
-      var i0 = e.i; try { await p.locator('#suite').tap({ timeout: 700 }); } catch (x) { /* à 4 ans le jeu a pu continuer tout seul */ }
+      var i0 = e.i; try { await p.locator('#suite').tap({ timeout: e.age === 4 ? 700 : 5000 }); } catch (x) { /* à 4 ans le jeu a pu continuer tout seul */ }
       await attendre(p, function (x) { return x.ecran === 'fin' || x.i > i0; }, oq, '« Continuer » ne répond pas'); continue;
     }
     if (e.i !== dernier) { dernier = e.i; if (vues) vues[e.cle] = 1; }
     await inspecter(p, oq); if (cap && e.i === 1 && e.ip === 0) await cap('jeu');
     await etape(p, e, oq, faute);
+    if (faute && e.mission === 'reunir') reunis = [e.a, e.b];
     if (faute && cap) await cap('aide');
     if (++n > 90) { souci(ou + ' : mission sans fin'); throw new Error('bloqué'); }
     await attendre(p, function (x) { return x.ecran === 'fin' || x.attend || (!x.verrou && (x.ip !== e.ip || x.i !== e.i || x.secours !== e.secours)); }, oq, 'l’étape n’est pas validée'); if (faute && (await etat(p)).rate) faute = false;   // une étape où l'on ne peut pas se tromper : on se trompe à la suivante
   }
   if (faute) souci(ou + ' : aucune erreur n’a pu être faite');
   await pause(200); await inspecter(p, ou + ' (fin)');
+  // après une erreur sur un calcul : la ruse de « Calculer malin » qui va bien pour lui ; sans erreur, rien
+  var ru = await p.evaluate(function () { var x = document.querySelector('#ruse'); return x.hidden ? null : { h: x.getAttribute('href'), t: x.textContent.trim() }; });
+  // réunir deux petits tas : deux pareils, ou un grand et un petit, ont leur image ; les autres, non
+  if (reunis) { var mi = Math.min(reunis[0], reunis[1]), ma = Math.max(reunis[0], reunis[1]), du = mi === ma ? mi > 1 && ma < 7 && 'p-papillon' : mi < 4 && ma > 3 && 'p-panier'; if (du ? !ru || ru.h.slice(-du.length) !== du : ru) souci(ou + ' : ruse attendue pour ' + reunis.join(' et ') + ' : ' + (du || 'aucune') + ', proposée : ' + (ru && ru.h)); }
+  if (ru) { p.ruses = p.ruses || {}; p.ruses[ru.h] = ru.t; if (!fauter) souci(ou + ' : une ruse est proposée sans aucune erreur'); }
 }
 async function parcours(nav, w, h, age) {
   var ou0 = age + ' ans ' + w + '×' + h, p = await ouvrir(nav, { w: w, h: h, vite: !a('lent') }), vues = {};
@@ -170,6 +176,13 @@ async function parcours(nav, w, h, age) {
     // deux courses : la première avec une erreur, la seconde sans faute bat le record
     for (var c = 0; c < 2; c++) { await toucher(p, c ? '#encore' : '#versCourse', ou0); await mission(p, ou0 + ' course ' + (c + 1), !c, c ? cap.bind(null, 'course') && function (n) { return cap('course-' + n); } : null); var t = await p.locator('#finTitre').textContent(); if (t.indexOf(c ? 'Vol parfait' : 'Quel beau vol') < 0) souci(ou0 + ' course ' + (c + 1) + ' : titre « ' + t + ' »'); }
     await cap('fin-course');
+    // chaque ruse proposée s'ouvre sur le bon calcul, et ramène ici
+    var adr = Object.keys(p.ruses || {}); if (!adr.length && age === 7) souci(ou0 + ' : aucune ruse proposée après les erreurs');
+    for (var ad of adr) {
+      var q = await p.context().newPage(), m = /calcul=(\d+)([pmx])(\d+)/.exec(ad); await q.goto(new URL(ad, URL_JEU).href); await q.waitForSelector('#page button'); var tx = (await q.locator('body').textContent()).replace(/\u00a0/g, ' ');
+      if (!(await q.locator('#maison').isVisible()) || m && (tx.indexOf(m[1]) < 0 || p.ruses[ad].replace(/\u00a0/g, ' ') !== 'Une ruse pour ' + m[1] + { p: ' + ', m: ' − ', x: ' × ' }[m[2]] + m[3])) souci(ou0 + ' : la ruse ne va pas avec le calcul (' + p.ruses[ad] + ', ' + ad + ')');
+      if (await q.locator('#retour').getAttribute('href') !== '../jeu-calcul/') souci(ou0 + ' : la ruse ne ramène pas au jeu'); await q.close();
+    }
     var mem = await p.evaluate(function () { return JSON.parse(localStorage.getItem('course-dragons-1')); });
     if (Object.keys(mem[age].faits).length !== nb) souci(ou0 + ' : sauvegarde incomplète');
     await p.reload(); await pause(150); await toucher(p, '.age[data-age="' + age + '"]', ou0); await pause(100);
@@ -209,6 +222,7 @@ var EPREUVES = {
   reponse: async function (nav) {
     var p = await entrer(nav, 7, 10), e, k; await pause(200);   // double toucher sur OK puis sur Continuer
     for (k = 0; k < 12; k++) { e = await etat(p); if (e.pas.t === 'clavier' && e.ip === e.nb - 1) break; await etape(p, e, 'double OK', false); await attendre(p, function (x) { return !x.verrou || x.attend; }, 'double OK', 'bloqué'); if ((await etat(p)).attend) { await toucher(p, '#suite', 'double OK'); await pause(320); } }
+    await pause(320);   // la question vient d'arriver : le jeu n'écoute rien pendant 260 ms (garde contre le double toucher), un robot irait plus vite que lui
     e = await etat(p); for (var c of String(e.pas.bon)) await toucher(p, '#clavier [data-t="' + c + '"]', 'double OK');
     var b = await p.locator('#clavier .ok').boundingBox(); await p.touchscreen.tap(b.x + 20, b.y + 20); await p.touchscreen.tap(b.x + 20, b.y + 20); await pause(700);
     var f = await etat(p); if (f.gagnes !== e.gagnes + 1 || !f.attend) souci('double toucher sur OK : ' + JSON.stringify(f));

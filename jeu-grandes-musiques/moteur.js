@@ -21,6 +21,7 @@
   G.allure = function (m, t) { return m.allures ? G.force({ nuances: m.allures }, t) : 1; };
   G.pas = function (m, t) { return 15 / (m.tempo * G.allure(m, t)); };      // la durée d'un pas, en secondes
   G.duree = function (m, a, b) { var s = 0, t; for (t = a || 0; t < (b === undefined ? G.lire(m).fin : b); t++) s += G.pas(m, t); return s; };
+  G.tenue = function (m, t, d) { var s = 0, f = t + d, a = t, b; while (a < f - 1e-6) { b = Math.min(f, Math.floor(a + 1e-6) + 1); s += (b - a) * G.pas(m, a); a = b; } return s; };      // la longueur d'une note, en secondes : si la musique s'arrête sous elle (un point d'orgue), la note attend aussi
   // le poids d'un temps : le premier de la mesure s'appuie
   G.poids = function (m, t) { var a = m.appuis || [0], q = ((t - (m.levee || 0)) % m.mesure + m.mesure) % m.mesure; return a.indexOf(q) === 0 ? 1.08 : a.indexOf(q) > 0 ? 1.03 : 0.95; };
 

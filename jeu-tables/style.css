@@ -341,6 +341,7 @@ body[data-age="4"] #consigne { font-size: clamp(19px, 3.200vmin, 32px); }
 .choix button, .choix a { min-height: clamp(52px, 7.400vmin, 62px); padding: 0 22px; border: 3px solid var(--encre); border-radius: 999px; background: #fff; color: var(--encre); box-shadow: 0 4px 0 var(--encre); font: 800 clamp(16px, 2.500vmin, 22px)/1 "Baloo 2", sans-serif; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 10px; }
 .choix svg { flex: none; width: 1.500em; height: 1.500em; fill: #fff; stroke: var(--encre); stroke-width: 2.200; stroke-linecap: round; stroke-linejoin: round; }
 .choix #suite svg { fill: none; stroke-width: 3; }
+.choix #ruse svg { fill: var(--or); }
 .choix #suite { background: var(--or); } .choix #paquet { background: var(--menthe); }
 .choix button:active, .choix a:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); }
 #fete { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }

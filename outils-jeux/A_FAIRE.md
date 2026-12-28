@@ -51,6 +51,8 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR25](tickets/GR25.md) Le petit mot des points ne cache plus la consigne
+- [GR23](tickets/GR23.md) Le safari de près : yeux des neuf autres animaux, renard polaire
 - [K39](tickets/K39.md) Voir l'ensemble, relier, creuser : jeu par jeu
 - [H21](tickets/H21.md) La malle : quatre photos, et les fils des nouveaux mots
 - [W2](tickets/W2.md) Le cahier de l’école : les lignes d’éducation civique, du CP au CM2
@@ -59,15 +61,9 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [W5](tickets/W5.md) Mon corps est à moi : dire non, demander, et les secrets qu’il faut dire
 - [W6](tickets/W6.md) L’image était-elle bien de ce jour-là ? Une enquête entière
 - [W7](tickets/W7.md) La petite boutique : ce que cela coûte, le prix, ce qui reste, et mettre de côté
-- [W8](tickets/W8.md) Habiter : la ville, le bord de mer, la campagne, la montagne
-- [K35](tickets/K35.md) Les lieux où l'on va : jouer, grimper, essayer des métiers
-- [K36](tickets/K36.md) Derrière les livres et les jeux qu'on aime
-- [M8](tickets/M8.md) Signalements déjà là dans six jeux
 - [GR21](tickets/GR21.md) Les grandes cartes : quelques images à faire nous-mêmes
-- [GR22](tickets/GR22.md) Le safari de près, les derniers détails
 - [GR20](tickets/GR20.md) Cahier sur tablette : les pages encore un peu vides
 - [H19](tickets/H19.md) Les grandes découvertes : de vrais portraits
-- [K32](tickets/K32.md) Calculer malin, la suite
 - [GR19](tickets/GR19.md) Jouer ensemble : les instruments de chaque pays
 - [GR18](tickets/GR18.md) La scène : un haka, avec des personnes maories
 - [M7](tickets/M7.md) Les grandes découvertes : relire les faits dits de mémoire
@@ -76,7 +72,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [A17](tickets/A17.md) calligraphie au pinceau : essayer avec de vraies mains, et mieux voir le crochet oublié
 - [H16](tickets/H16.md) Les grandes œuvres : une meilleure photo, un personnage à déplacer
 - [A16](tickets/A16.md) le maître d'écriture, avec de vraies mains
-- [H15](tickets/H15.md) Les grandes musiques : relire un air, en ajouter d’autres
 - [H14](tickets/H14.md) Les grands récits : relire cinq extraits sur le livre, et trouver trois images
 - [K20](tickets/K20.md) Le fil des années : relire les programmes officiels, puis le collège
 - [GR6](tickets/GR6.md) Philosophie : cinq portraits à poser

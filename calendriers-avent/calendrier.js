@@ -39,7 +39,9 @@
   var LANGUES = [['fr', 'Français', 'fr-FR'], ['en', 'Anglais', 'en-GB'], ['de', 'Allemand', 'de-DE'],
                  ['lb', 'Luxembourgeois', ''], ['zh', 'Chinois', 'zh-CN']];
   var carte = document.getElementById('cal-carte');
+  var dernier = null;      // ce qui vient d'être dit : le bouton « Réécouter » le redit
   function dire(m, l) {
+    if (m.garder !== false) dernier = [m, l];
     if (l[0] === 'lb') { if (m.lb_audio) { var a = new Audio(m.lb_audio); a.play().catch(function () {}); } return; }
     if (!window.speechSynthesis) return;
     speechSynthesis.cancel();
@@ -108,7 +110,7 @@
   /* the timer: at midnight the new window opens without reloading the page, and a badge says how long until the next
    * one. Checked every twenty seconds, and again as soon as the page is looked at after a sleep. */
   var compte = document.createElement('p');
-  compte.className = 'cal-compte'; compte.setAttribute('aria-live', 'polite');
+  compte.className = 'cal-compte';      // un minuteur, pas une réponse : il change chaque minute, un lecteur d'écran n'a pas à le crier
   document.body.appendChild(compte);
   function duree(ms) {
     var min = Math.ceil(ms / 60000), j = Math.floor(min / 1440), h = Math.floor(min % 1440 / 60), m = min % 60;
@@ -129,6 +131,16 @@
     compte.hidden = !next || forced;
     if (next && !forced) compte.textContent = (today === 0 ? 'Le calendrier s\'ouvre dans ' : 'Prochaine fenêtre dans ') + duree(next - now);
   }
+  /* à 4 ans on ne lit pas : ce bouton dit quoi faire et dans combien de temps s'ouvre la prochaine fenêtre, ou redit la dernière phrase */
+  var redire = document.createElement('button');
+  redire.type = 'button'; redire.className = 'cal-redire'; redire.setAttribute('aria-label', 'Réécouter la consigne');
+  redire.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none"/></svg>';
+  redire.addEventListener('click', function () {
+    if (dernier) { var d = dernier; dernier = null; dire({ fr: d[0].fr, garder: false }, LANGUES[0]); return; }      // la fois d'après, la consigne revient
+    dire({ fr: (today ? 'Touche un numéro : derrière, il y a un mot.' : 'Le calendrier dort encore.') + (local || compte.hidden || !compte.textContent ? '' : ' ' + compte.textContent.replace(/(\d) h\b/g, '$1 heures').replace(/(\d) min\b/, '$1 minutes') + '.'), garder: false }, LANGUES[0]);
+  });
+  document.body.appendChild(redire);
+  window.addEventListener('pagehide', function () { if (window.speechSynthesis) speechSynthesis.cancel(); });
   tictac();
   setInterval(tictac, 20000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) tictac(); });

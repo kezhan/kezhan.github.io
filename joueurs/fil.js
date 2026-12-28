@@ -5,22 +5,23 @@
   'use strict';
   var M = R.MONDE;
   function insec(t) { return t.replace(/-/g, '-\u2060').replace(/'/g, '’').replace(/ ([?!:;])/g, '\u00a0$1'); }
-  function filDe(d) { return M.fils.filter(function (f) { return f.pas.some(function (p) { return p[0] === d; }); })[0] || null; }
+  function filsDe(d) { return M.fils.filter(function (f) { return f.pas.some(function (p) { return p[0] === d; }); }); }
   function venant(d) { return Object.keys(M.suites).filter(function (k) { return M.suites[k].some(function (s) { return s[0] === d; }); }); }
   function titre(d) { var l = R.ILE_DES_JEUX && R.ILE_DES_JEUX.jeux || [], x = l.filter(function (j) { return j.dossier === d; })[0]; return x ? x.titre : ''; }
   // { q: question ou '', pas: [[dossier, phrase]], ici: rang ou -1, aussi: [[dossier, phrase]] : jamais deux fois le même jeu, trois au plus }
-  function plan(d) {
-    var f = filDe(d), pas = f ? f.pas : [], pris = pas.map(function (p) { return p[0]; }).concat(d), aussi = [];
+  // k : un jeu peut répondre à plusieurs questions ; k dit laquelle, « autre » la suivante
+  function plan(d, k) {
+    var l = filsDe(d), f = l[(k || 0) % (l.length || 1)] || null, pas = f ? f.pas : [], pris = pas.map(function (p) { return p[0]; }).concat(d), aussi = [];
     (M.suites[d] || []).concat(venant(d).map(function (k) { return [k, titre(k)]; })).forEach(function (s) { if (s[1] && pris.indexOf(s[0]) < 0 && aussi.length < 3) { pris.push(s[0]); aussi.push(s); } });
-    return { id: f && f.id, q: f ? f.nom : '', pas: pas, ici: pas.map(function (p) { return p[0]; }).indexOf(d), aussi: aussi };
+    return { autre: l.length > 1 ? l[((k || 0) + 1) % l.length].nom : '', id: f && f.id, q: f ? f.nom : '', pas: pas, ici: pas.map(function (p) { return p[0]; }).indexOf(d), aussi: aussi };
   }
   function vus(J, j) { var v = {}, p; try { p = J.parJeu(j.id); Object.keys(p).forEach(function (k) { if (p[k].points > 0) v[k] = 1; }); } catch (e) { /* sans joueur */ } return v; }
   function apres(d, J, j) {
     var x = plan(d), v = vus(J, j), suite = x.pas.slice(x.ici + 1).concat(x.pas.slice(0, Math.max(x.ici, 0))), n = suite.filter(function (p) { return !v[p[0]]; })[0] || x.aussi[0]; if (!n) return null;
     return { d: n[0], t: n[1], q: x.pas.indexOf(n) >= 0 ? x.q : '' };
   }
-  function ouvrir(d, J, j) {
-    if (document.getElementById('joueurs-fil')) return; var x = plan(d), v = j ? vus(J, j) : {}, I = J.ICI + '../jeux/', hote = document.createElement('div'), avant = document.activeElement, r, voix = null; hote.id = 'joueurs-fil'; hote.style.cssText = 'position:fixed;inset:0;z-index:2147482500'; r = hote.attachShadow ? hote.attachShadow({ mode: 'open' }) : hote;
+  function ouvrir(d, J, j, k) {
+    if (document.getElementById('joueurs-fil')) return; var x = plan(d, k), v = j ? vus(J, j) : {}, I = J.ICI + '../jeux/', hote = document.createElement('div'), avant = document.activeElement, r, voix = null; hote.id = 'joueurs-fil'; hote.style.cssText = 'position:fixed;inset:0;z-index:2147482500'; r = hote.attachShadow ? hote.attachShadow({ mode: 'open' }) : hote;
     function carte(s, i) { var ici = s[0] === d, b = document.createElement(ici ? 'div' : 'a'); b.className = 'k' + (ici ? ' ici' : '') + (v[s[0]] ? ' vu' : ''); if (!ici) { b.href = '../' + s[0] + '/'; b.addEventListener('click', function () { if (x.id && i >= 0) try { sessionStorage.setItem('jeux-fil', x.id); } catch (e) { /* tant pis */ } }); } else b.setAttribute('aria-current', 'step'); b.innerHTML = '<img alt="" src="' + I + 'apercus/' + s[0] + '.jpg">' + (i >= 0 ? '<i>' + (i + 1) + '</i>' : '') + (v[s[0]] ? '<u role="img" aria-label="Déjà joué">✓</u>' : '') + '<span></span>'; b.lastChild.textContent = insec(s[1]); if (ici) { var e = document.createElement('em'); e.textContent = 'Tu es ici'; b.appendChild(e); } return b; }
     r.innerHTML = '<style>.f{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(20,24,50,.74);font:700 19px/1.15 "Baloo 2",Baloo,Nunito,system-ui,sans-serif;color:#1d2340}.b{box-sizing:border-box;width:100%;max-width:940px;max-height:100%;overflow:auto;padding:20px 22px;border-radius:28px;background:#fff8ec;border:3px solid #1d2340}h2{margin:0 0 4px;font-size:30px;line-height:1.1;text-wrap:balance}h3{margin:18px 0 8px;font-size:20px}p{margin:0 0 14px;font-weight:600}'
       + '.c{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;position:relative}.c::before{content:"";position:absolute;left:6%;right:6%;top:58px;border-top:7px dotted #f2a52b}.k{position:relative;display:block;box-sizing:border-box;color:inherit;text-decoration:none;background:#fff;border:3px solid #1d2340;border-radius:20px;overflow:hidden;padding-bottom:10px;min-height:48px}.k img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#dfe5f0}.k span{display:block;padding:9px 12px 0}.k i,.k u{position:absolute;top:7px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-style:normal;text-decoration:none;font-weight:800;border:3px solid #1d2340;box-sizing:content-box}.k i{left:7px;background:#ffe08a}.k u{right:7px;background:#2e9a4b;color:#fff}.k em{display:inline-block;margin:7px 10px 0;padding:3px 12px;border-radius:14px;background:#1d2340;color:#fff;font-style:normal;font-size:16px}.ici{background:#ffe9ae}'
@@ -29,6 +30,7 @@
       + '<div class="f"><div class="b" role="dialog" aria-modal="true" aria-labelledby="h"><h2 id="h"></h2><p></p><div class="c"></div><h3></h3><div class="a"></div><div class="r"><button type="button" class="non">Je continue ici</button><button type="button" class="dit">Écouter</button><a class="u">Son étoile dans l’univers</a></div></div></div>';
     var q = function (s) { return r.querySelector(s); }; q('h2').textContent = insec(x.q || 'Et après ce jeu ?'); q('p').textContent = x.q ? 'Une grande question, quatre jeux qui se répondent : du plus simple au plus profond.' : 'Ces jeux continuent la même idée.';
     if (x.pas.length) x.pas.forEach(function (p, i) { q('.c').appendChild(carte(p, i)); }); else q('.c').remove(); if (x.aussi.length && x.pas.length) q('h3').textContent = 'Ce jeu mène aussi à…'; else q('h3').remove(); if (x.aussi.length) x.aussi.forEach(function (s) { q('.a').appendChild(carte(s, -1)); }); else q('.a').remove(); q('.u').href = '../univers/#j:' + d;
+    if (x.autre) { var au = document.createElement('button'); au.type = 'button'; au.className = 'autre'; au.textContent = insec(x.autre); au.onclick = function () { fermer(); ouvrir(d, J, j, (k || 0) + 1); }; q('.r').insertBefore(au, q('.u')); }
     [].forEach.call(r.querySelectorAll('img'), function (im) { im.onerror = function () { im.style.visibility = 'hidden'; }; });
     function touche(e) { if (e.key === 'Escape') { e.stopPropagation(); fermer(); } else if (e.key === 'Tab') { var l = r.querySelectorAll('a,button'), a = r.activeElement; if (e.shiftKey && a === l[0]) { e.preventDefault(); l[l.length - 1].focus(); } else if (!e.shiftKey && a === l[l.length - 1]) { e.preventDefault(); l[0].focus(); } } }
     function fermer() { document.removeEventListener('keydown', touche, true); if (voix) try { speechSynthesis.cancel(); } catch (e) { /* rien */ } hote.remove(); if (avant && avant.focus) avant.focus(); }

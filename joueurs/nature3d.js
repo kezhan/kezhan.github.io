@@ -287,6 +287,18 @@ void main() {
       for (let i = 0; i < lianes; i++) { const a = al() * TAU, q = r * (.3 + al() * .7), x = Math.cos(a) * q, z = Math.sin(a) * q, y = haut * .75; B.tige([[x, y, z, .025], [x + .2, y - 1.8, z, .02], [x + .1, y - 3.2 - al() * 2, z, .015]], 3, '#4a6a30', .1, .7); }
       return B.fin();
     },
+    /** Un vieux tronc couvert de mousse, sa fougère, et une branche nue où un oiseau se pose : son dessus est à `haut` au-dessus de x = 1,2. */
+    perchoir({ g = 15, haut = 2.12, c = '#4a8a34', bois = '#7a6350' } = {}) {
+      const B = chantier(g), al = B.al, y = haut - .075;
+      B.tige([[0, -.35, 0, .44], [.02, .25, .01, .31], [.06, 1, .03, .25], [.03, 1.8, 0, .24], [-.05, 2.6, -.03, .2], [-.12, 3.5, -.02, .15], [-.1, 4.3, .05, .06]], 11, bois);
+      for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + .5 + al() * .4, x = Math.cos(a), z = Math.sin(a); B.tige([[x * .8, -.3, z * .8, .05], [x * .42, .16, z * .42, .1], [x * .15, .75, z * .15, .12]], 6, bois); }
+      B.tige([[-.02, y - .26, 0, .13], [.3, y - .07, .01, .1], [.7, y, 0, .082], [1.2, y, 0, .075], [1.7, y - .02, .02, .058], [2.15, y + .1, .06, .02]], 8, bois);
+      B.tige([[1.62, y - .02, .02, .04], [1.86, y - .02, .22, .025], [2.05, y + .06, .4, .01]], 5, bois); B.tige([[-.05, 2.6, -.03, .1], [-.5, 3.2, .12, .06], [-.85, 3.9, .2, .02]], 6, bois); B.tige([[-.12, 3.4, -.02, .09], [.1, 3.9, -.4, .05], [.2, 4.4, -.7, .02]], 6, bois);
+      for (const [x, h, z, r] of [[-.85, 4, .2, .8], [.1, 4.6, -.6, .8], [-.2, 4.75, .2, .85]]) B.bouquet([x, h, z], [r, r * .55, r], 15, .8, { cas: 2, c, s: .1, sombre: .4 });
+      B.bouquet([2.12, y + .12, .06], [.22, .14, .22], 5, .42, { cas: 2, c, s: .06, sombre: .6 }); B.bouquet([2.05, y + .1, .42], [.18, .12, .18], 4, .38, { cas: 2, c, s: .06, sombre: .6 });
+      for (let i = 0; i < 7; i++) B.fronde([-.2, 1.72, .1], i * TAU / 7 + al() * .4 + .3, .62 * (.8 + al() * .4), .24, { cas: 1, c: '#5a9a3c', leve: .8, chute: 1.3, seg: 4, pli: .15, bas: .5, s: .3 });      // une fougère posée sur le tronc : elle vit là-haut sans prendre rien à l'arbre
+      return B.fin();
+    },
     /** De grandes feuilles du sous-bois (héliconia, bananier sauvage). */
     grandesFeuilles({ g = 13, n = 7, long = 1.5, c = '#3f8f38' } = {}) { const B = chantier(g); for (let i = 0; i < n; i++) B.fronde([0, 0, 0], i * 2.4, long * (.7 + B.al() * .5), long * .36, { cas: 5, c, leve: 1.7 - (i % 3) * .35, chute: 1.45, seg: 4, pli: .35, bas: .45, s: .7 }); return B.fin(); }
   };
