@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-3d-globe",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Voilà la bonne image de la Terre : un globe que l’on tourne, l’ours en haut, le manchot en bas, la nuit de l’autre côté.",
+ "ensemble": [
+  "Chercher les mêmes endroits sur un vrai globe"
+ ],
+ "defauts": [
+  {
+   "ou": "Trouve la France ! (4 ans)",
+   "quoi": "très petite sur le globe : un doigt de 4 ans touche à côté",
+   "fait": "rien changé, le globe s’approche et le contour brille"
+  },
+  {
+   "ou": "Touche l’océan Indien (7 ans)",
+   "quoi": "les trois océans se ressemblent et se touchent : on répond d’après les terres autour",
+   "fait": "rien changé, l’avion et l’étiquette aident après une erreur"
+  }
+ ]
+}

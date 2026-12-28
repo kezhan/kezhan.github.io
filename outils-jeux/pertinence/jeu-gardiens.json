@@ -1,0 +1,34 @@
+{
+ "jeu": "jeu-gardiens",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "cote"
+ },
+ "pourquoi": "Trier, éteindre, planter : la ville grise reverdit sous les yeux. À 7 ans, de vrais problèmes (énergie, eau), à lire à deux.",
+ "ensemble": [
+  "Trier la vraie poubelle de la maison"
+ ],
+ "defauts": [
+  {
+   "ou": "Trie tout ! (7 ans)",
+   "quoi": "onze objets minuscules en deux rangées et cinq bacs : long, et la moitié se joue de mémoire",
+   "fait": "rien changé, chaque erreur explique où va l’objet"
+  },
+  {
+   "ou": "Le courant de la ville, troisième nuit (7 ans)",
+   "quoi": "il faut trouver seul le bouton « Éteindre ce qui ne sert pas » : beaucoup restent bloqués",
+   "fait": "rien changé, la consigne dit qu’il y a une astuce"
+  },
+  {
+   "ou": "Les déchets de la plage (4 ans)",
+   "quoi": "on ramasse à la main sans adulte ni gants ; ce n’est dit que dans la mission suivante",
+   "fait": "rien changé, dit à la septième mission"
+  }
+ ]
+}

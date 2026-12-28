@@ -1,0 +1,31 @@
+{
+ "jeu": "jeu-metiers",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul",
+  "9": "cote"
+ },
+ "pourquoi": "Qui fait quoi, avec quel outil, et qui a besoin de qui : clair dès 4 ans. À 9 ans, le calcul prend la place du métier.",
+ "ensemble": [
+  "Demander à un grand de raconter son travail"
+ ],
+ "defauts": [
+  {
+   "ou": "Les comptes du fournil, Le plan de vol (9 ans)",
+   "quoi": "« 25 g par kilo et par jour », « 2400 km à 600 km à l’heure » : des problèmes de maths, on n’apprend rien du pilote",
+   "fait": "rien changé, les engrenages et la tournée rattrapent"
+  },
+  {
+   "ou": "Qui suis-je ? (4 ans)",
+   "quoi": "un avion à côté d’un pilote en casquette : l’image donne la réponse",
+   "fait": "rien changé, c’est voulu pour les petits"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-3d-corps",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "On voit à travers le corps : le cœur bat, la pomme descend, le bras se plie. L’image juste, au bon endroit, dès 4 ans.",
+ "ensemble": [
+  "Écouter un vrai cœur, l’oreille sur la poitrine"
+ ],
+ "defauts": [
+  {
+   "ou": "Glisse ton doigt pour attraper cinq bulles bleues (4 ans)",
+   "quoi": "le sang devient un tunnel de course : amusant, mais le lien avec l’air n’est pas compris à 4 ans",
+   "fait": "rien changé, la phrase de fin le redit simplement"
+  },
+  {
+   "ou": "Le cerveau (4 ans)",
+   "quoi": "toucher un cerveau vu à travers le visage peut impressionner",
+   "fait": "rien changé, le visage sourit"
+  }
+ ]
+}

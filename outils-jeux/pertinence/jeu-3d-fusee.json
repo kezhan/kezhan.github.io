@@ -1,0 +1,27 @@
+{
+ "jeu": "jeu-3d-fusee",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "cote"
+ },
+ "pourquoi": "Le plus gros en bas, le chapeau en haut, puis on compte et on part. À 7 ans, on comprend pourquoi on lâche les étages.",
+ "ensemble": [],
+ "defauts": [
+  {
+   "ou": "La combinaison (7 ans)",
+   "quoi": "des questions longues pour toucher une seule pièce : la lecture passe avant le plaisir",
+   "fait": "rien changé, tout est lu à voix haute"
+  },
+  {
+   "ou": "Pourquoi construit-on une fusée en plusieurs étages ?",
+   "quoi": "« Pour faire plus joli » : une mauvaise réponse que personne ne choisit",
+   "fait": "rien changé, il en reste deux vraies"
+  }
+ ]
+}
