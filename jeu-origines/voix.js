@@ -16,7 +16,7 @@ window.Son = (function () {
     non: function () { note(230, 0, 0.16, 0.04, 'triangle'); note(200, 0.1, 0.18, 0.04, 'triangle'); }, juste: function () { [523, 659, 784, 1047].forEach(function (f, i) { note(f, i * 0.09, 0.4, 0.05); }); }
   };
   S.bruit = function (n) { if (!pret()) return; try { BRUITS[n](); } catch (e) { /* sans son */ } };
-  S.note = function (f) { if (!pret()) return; try { note(f, 0, 1.1, 0.09, 'triangle'); note(f * 2, 0, 0.5, 0.025); } catch (e) { /* sans son */ } };
+  S.note = function (f, force) { if (!pret()) return; force = force || 1; try { note(f, 0, 1.1, 0.09 * force, 'triangle'); note(f * 2, 0, 0.5, 0.025 * force * force); } catch (e) { /* sans son */ } };
   window.addEventListener('pagehide', S.taire); document.addEventListener('visibilitychange', function () { if (document.hidden) S.taire(); });
   return S;
 })();
