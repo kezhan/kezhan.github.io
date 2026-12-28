@@ -31,7 +31,7 @@ Ticket W1, 28 décembre 2026. La colonne « ce qui manque » vient de l'intérie
 |---|---|---|
 | Médias et information | `jeu-internet` : qui le dit, quand, qui d'autre ; photo truquée ; publicité ; remonter à la source ; parler à une IA. `jeu-gazette` : les graphiques qui trompent | mener une seule enquête du début à la fin, avec une vraie photo sortie de son jour (W6) |
 | Porter secours | `jeu-pompiers`, `jeu-sante`, `jeu-route` : se protéger, 15, 17, 18, 112, le bon message, les premiers gestes, il ne répond plus | le 114, pour qui ne peut ni entendre ni parler : une question à ajouter (dans W3) |
-| Argent et économie (extrait : passeport en 4e) | `jeu-monnaie`, `jeu-ferme`, `jeu-metiers` : payer, tenir un budget, prix au kilo | tenir une petite boutique : coût, prix, ce qui reste ; épargner pour plus tard (W7) |
+| Argent et économie (extrait : passeport en 4e) | `jeu-monnaie`, `jeu-ferme`, `jeu-metiers` : payer, tenir un budget, prix au kilo ; `jeu-monnaie/boutique.html` : coût, prix, ce qui reste, mettre de côté | la suite, vers le collège : la TVA, un crédit, un taux d’intérêt |
 | Développement durable | `jeu-gardiens`, `jeu-terre`, `jeu-meteo` | rien de grave |
 
 ## Collège (extrait partiel : 26 heures obligatoires de la 5e à la 3e)

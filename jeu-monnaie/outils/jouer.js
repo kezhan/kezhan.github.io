@@ -1,6 +1,7 @@
 // node jeu-monnaie/outils/jouer.js [adresse] [dossier-captures] [tailles] : joue vraiment le jeu dans Chromium (Playwright),
 // par de vrais clics (souris) ou touchers (écrans tactiles), aux cinq tailles : tablette 1180 × 820, tablette-debout 820 × 1180,
-// tablette-4-3 1024 × 768, telephone-couche 844 × 390 et telephone 390 × 844 (les deux dernières au doigt).
+// tablette-4-3 1024 × 768, telephone-couche 844 × 390 et telephone 390 × 844 (les deux dernières au doigt),
+// ou une autre taille : 320x568.
 //   – les dix étapes des deux âges jusqu'au bout, une erreur volontaire par type d'exercice : l'aide doit s'ouvrir et expliquer,
 //     l'étoile ne doit pas venir ; à 4 ans la consigne et l'aide doivent être dites à voix haute ;
 //   – débordements, éléments hors écran, cibles de moins de 44 px, texte coupé, typographie française, erreurs de console ;
@@ -449,7 +450,8 @@ async function divers(nav) {
 
 (async () => {
   const nav = await chromium.launch();
-  const tailles = TAILLES.filter(x => !CHOIX || CHOIX.indexOf(x.nom) >= 0);
+  const autres = (CHOIX || []).filter(c => /^\d+x\d+$/.test(c)).map(c => { const d = c.split('x').map(Number); return { nom: c, w: d[0], h: d[1], tactile: true }; });
+  const tailles = TAILLES.filter(x => !CHOIX || CHOIX.indexOf(x.nom) >= 0).concat(autres);
   const taches = tailles.map(t => parcours(nav, t));
   if (!CHOIX || CHOIX.indexOf('divers') >= 0) taches.push(divers(nav).catch(e => { soucis.push('les essais divers se sont arrêtés : ' + String(e.message).split('\n')[0]); console.error(e); }));
   await Promise.all(taches);
