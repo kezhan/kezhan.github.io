@@ -35,7 +35,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H4](tickets/H4.md) Philosophie
 
 ## Musique et empathie
-- [M2](tickets/M2.md) Jouer ensemble
 - [J2](tickets/J2.md) Empathie dans les autres jeux
 
 ## Vraie vie
@@ -59,6 +58,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR19](tickets/GR19.md) Jouer ensemble : les instruments de chaque pays
 - [K28](tickets/K28.md) Prendre du recul : plusieurs petites histoires autour d’une chose, et des questions
 - [K29](tickets/K29.md) Structurer : la carte d’ensemble d’abord, le détail ensuite
 - [K30](tickets/K30.md) Calculer malin : choisir le chemin court
