@@ -2,7 +2,7 @@
  "jeu": "jeu-philo",
  "vu": "2026-12-28",
  "ages": [
-  7,
+  5,
   14
  ],
  "verdict": "bien",
@@ -19,7 +19,7 @@
   {
    "ou": "Les penseurs",
    "quoi": "deux portraits et deux idées à la suite : long à écouter avant 8 ans",
-   "fait": "rien changé"
+   "fait": "corrigé dans une question : « Est-ce que ça revient pareil ? » se joue sans penseur, avec deux enfants qui ne sont pas d’accord ; les autres restent comme avant"
   }
  ]
 }
