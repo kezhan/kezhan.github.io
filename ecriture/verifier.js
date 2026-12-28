@@ -19,7 +19,7 @@ var MOTS = {
   en: 'cat dog apple queen fox jump yellow zebra house bird milk hand view box Monday six kite please water green'.split(' '),
   es: 'niño señor árbol mañana café pingüino ratón queso casa jirafa luz kilo azúcar ¿Qué? ¡Hola! boca perro zapato examen león'.split(' ')
 };
-var VOISINES = { a: 'ou', o: 'a', n: 'um', u: 'n', b: 'd', d: 'b', c: 'o', e: 'c', m: 'n', p: 'q', q: 'p', h: 'n', l: 'e', g: 'q', r: 'n', i: 'e', s: 'e', t: 'e', v: 'n' };
+var VOISINES = { a: 'ou', o: 'ae', n: 'um', u: 'n', b: 'd', d: 'b', c: 'o', e: 'co', m: 'n', p: 'q', q: 'p', h: 'n', l: 'e', g: 'q', r: 'n', i: 'e', s: 'e', t: 'e', v: 'n' };
 
 var s = 1; function graine(n) { s = (n * 2654435761) >>> 0; } function alea() { s = (s + 0x6D2B79F5) >>> 0; var t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
 function entre(a, b) { return a + (b - a) * alea(); } function gauss() { return (alea() + alea() + alea() + alea() - 2) * 1.2; } function un(l) { return l[Math.floor(alea() * l.length)]; }

@@ -1,7 +1,12 @@
-// Mon cahier d'écriture : les gestes, les fiches et les pages. Les lettres elles-mêmes sont dans ../ecriture/cursive.js (à charger avant),
+// Mon cahier d'écriture : les gestes, les fiches et les pages. Les lettres elles-mêmes sont dans ../ecriture/cursive.js (à charger avant ; sinon, il se charge tout seul),
 // partagées avec le module d'écriture que les autres jeux appellent. Même repère : la ligne est y = 0, un interligne vaut 100.
 (function () {
   'use strict';
+  // une page qui ne charge que ce fichier (jeu-films) : on fait venir les lettres d'abord, puis on revient, avant le script suivant
+  if (!window.Cursive && typeof document !== 'undefined' && document.currentScript && document.readyState === 'loading' && !window.__cursiveDemandee) {
+    var moi = document.currentScript.src; window.__cursiveDemandee = true;
+    document.write('<script src="' + moi.replace(/jeu-ecriture\/modeles\.js.*$/, 'ecriture/cursive.js') + '"><\/script><script src="' + moi + '"><\/script>'); return;
+  }
   var C = window.Cursive, PAS = C.PAS, traits = C.traits, boite = C.boite, decale = C.decale, regulier = C.regulier, mot = C.mot, capitale = C.capitale, capitales = C.capitales,
     CUR = C.CUR, CUR_ACC = C.CUR_ACC, MAJ = C.MAJ, MAJ_ACC = C.MAJ_ACC, CAPS = C.CAPS, CHIFFRES = C.CHIFFRES, SIGNES = C.SIGNES, SANS_ACCENT = C.SANS_ACCENT;
   function suite(n, f) { var s = []; for (var i = 0; i < n; i++) s.push(f(i)); return s; }

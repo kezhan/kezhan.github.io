@@ -2,7 +2,8 @@
  * les caractères chinois sont des traits simples, donnés ici, dans l'ordre où on les apprend.
  *   Ecrit.modele('vent', 'cur' | 'caps' | 'chiffres' | 'chinois') -> { traits: [[{x, y}…]…], b: boîte }   Ecrit.juge(encre, modele, libre) -> { ok, texte }
  * Ici on accueille : le jugement dit s'il manque un bout, si le trait s'éloigne ou s'il est parti à l'envers, et ne bloque jamais.
- * compare() et juge() de jeu-ecriture, comparer() de jeu-chinois sont enfermés dans leur jeu ; le ticket A12 en fera un module commun, qui remplacera juge() ici. */
+ * Les mots (attachés ou en capitales) passent devant le juge commun, ../ecriture/juge.js : il reconnaît les lettres et dit laquelle revoir. Il se charge
+ * tout seul après la page ; quand il hésite, il redemande, et l'enfant peut toujours garder le sien. Tant qu'il n'est pas là, et pour les dates et le chinois, on garde le regard simple ci-dessous. */
 (function (racine) {
   'use strict';
   var CHINOIS = { '人': [[[150, 18], [146, 90], [112, 190], [18, 285]], [[150, 105], [190, 200], [286, 282]]] };
@@ -13,10 +14,21 @@
     if (style === 'chinois') mot.split('').forEach(function (c) { CHINOIS[c].forEach(function (l) { t.push(pas(l.map(function (p) { return { x: p[0] + x, y: p[1] }; }), 6)); }); x += 330; });
     else if (style === 'chiffres') mot.split('').forEach(function (c) { var f = M.serie('chiffre', [c])[0].traits, b = boite(f.map(function (u) { return u.pts; })); f.forEach(function (u) { t.push(u.pts.map(function (p) { return { x: p.x - b.x0 + x, y: p.y }; })); }); x += b.x1 - b.x0 + 60; });
     else t = (style === 'caps' ? M.capitales(mot.toUpperCase()) : M.mot(mot)).traits.map(function (u) { return u.pts; });
-    return { traits: t, b: boite(t) };
+    return { traits: t, b: boite(t), mot: style === 'caps' ? mot.toUpperCase() : mot, style: style };
   }
   // encre : les traits de l'enfant, dans le repère du modèle. libre : écrit à côté, on ramène d'abord l'encre à la place et à la taille du modèle.
   function juge(encre, m, libre) {
+    var r = regard(encre, m, libre), v; if (r.vide || !racine.Juge || !m.mot || m.style !== 'cur' && m.style !== 'caps') return r;
+    try { v = racine.Juge.mot(encre.filter(function (t) { return t.length; }).map(function (t) { return t.map(function (p) { return { x: p.x, y: p.y }; }); }), m.mot, { langue: 'fr' }); } catch (e) { return r; }
+    if (v.avis === 'bien' || v.avis === 'presque') { if (!r.ok) { r.ok = true; r.texte = 'Bien écrit ! On le lit sans hésiter.'; } }
+    else if ((v.avis === 'refaire' || v.avis === 'doute') && v.conseil && v.conseil.texte) { r.ok = false; r.texte = v.conseil.texte; }
+    return r;
+  }
+  function charge() {      // le juge commun, dans l'ordre ; s'il manque un fichier, le film continue sans lui
+    var l = ['cursive', 'regard', 'lettres', 'juge'].filter(function (f) { return !(f === 'cursive' && racine.Cursive); }), ici = (document.currentScript && document.currentScript.src || '').replace(/[^\/]*$/, '');
+    (function un() { var f = l.shift(), s; if (!f) return; s = document.createElement('script'); s.src = ici + '../ecriture/' + f + '.js'; s.onload = un; document.head.appendChild(s); })();
+  }
+  function regard(encre, m, libre) {
     var h = m.b.y1 - m.b.y0, l = m.b.x1 - m.b.x0, tol = Math.max(30, Math.min(h, 330) * 0.15), E = encre.filter(function (t) { return t.length; }).map(function (t) { return pas(t, 8); }), pts = [], long = 0;
     if (!E.length) return { ok: false, vide: true, texte: 'Pose ton doigt sur la feuille, et écris.' };
     if (libre) { var b = boite(E), k = Math.min(4, Math.max(0.2, Math.min(l / Math.max(20, b.x1 - b.x0), h / Math.max(20, b.y1 - b.y0)))), kx = Math.min(k * 1.5, Math.max(k / 1.5, l / Math.max(20, b.x1 - b.x0))), ky = Math.min(k * 1.5, Math.max(k / 1.5, h / Math.max(20, b.y1 - b.y0))); E = E.map(function (t) { return t.map(function (p) { return { x: m.b.x0 + (p.x - b.x0) * kx, y: m.b.y0 + (p.y - b.y0) * ky }; }); }); tol *= 1.5; }
@@ -30,5 +42,5 @@
     else { var part = manque.map(function (x, i) { return total[i] ? x / total[i] : 0; }), pire = part.indexOf(Math.max.apply(null, part)); r.texte = r.loin > 0.45 ? 'Tu as fait à ta façon ! Pour qu’on te lise, passe plus près des pointillés.' : r.couvre < seuil && part[pire] > 0.3 ? ['On devine déjà ! Il manque un peu le début.', 'On devine déjà ! Il manque un peu le milieu.', 'On devine déjà ! Il manque un peu la fin.'][pire] : 'On peut te lire ! Va plus doucement dans les virages, et ce sera parfait.'; }
     return r;
   }
-  var E = { modele: modele, juge: juge, boite: boite, CHINOIS: CHINOIS }; if (typeof module !== 'undefined') module.exports = E; else racine.Ecrit = E;
+  var E = { modele: modele, juge: juge, boite: boite, CHINOIS: CHINOIS }; if (typeof module !== 'undefined') module.exports = E; else { racine.Ecrit = E; charge(); }
 })(typeof window === 'undefined' ? this : window);

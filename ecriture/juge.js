@@ -251,7 +251,9 @@
     if (pire && pire.mal === 'sens') return R1('refaire', 'sens', 'On te lit, mais ' + ton(pire.ch) + ' est tracé' + (feminin(pire.ch) ? 'e' : '') + ' dans l’autre sens. Regarde le geste.', pire);
     if (perdues.length) return R1('refaire', 'manque', 'Il manque une lettre : ' + perdues[0].ch + '.', boiteDe(perdues[0]));
     // 3. une autre lettre à la place ?
-    var autre = null; R.forEach(function (l, k) { if (l.note < 0.12 && A.A.liens[k] < 3.4 && A.A.liens[k + 1] < 3.4) return; var x = autreLettre(R, k, Q); l.autre = x; if (x && x.note < S.juste && (!autre || x.ecart > autre.autre.ecart)) autre = l; });
+    // une lettre fausse peut prendre le bout qui l'arrange et laisser le reste à sa voisine : si la voisine se tord, on regarde quand même
+    function tordue(k) { return !!(R[k - 1] && R[k - 1].note > 0.45 || R[k + 1] && R[k + 1].note > 0.45); }
+    var autre = null; R.forEach(function (l, k) { if (l.note < 0.05 && !tordue(k) && A.A.liens[k] < 3.4 && A.A.liens[k + 1] < 3.4) return; var x = autreLettre(R, k, Q); l.autre = x; if (x && x.note < S.juste && (!autre || x.ecart > autre.autre.ecart)) autre = l; });
     plus.lettres.forEach(function (p, k) { p.autre = R[k].autre ? R[k].autre.ch + ' ' + R[k].autre.ecart.toFixed(2) : ''; });
     if (autre && autre.autre.ecart > S.autre) return R1('refaire', 'autre', Ton(autre.ch) + ' ressemble à un ' + autre.autre.ch + '. ' + (POURQUOI[L.base(autre.ch) + autre.autre.ch] || 'Regarde le modèle, puis refais-l' + (feminin(autre.ch) ? 'a.' : 'e.')), autre);
     var flou = R.slice().sort(function (a, b) { return b.note - a.note; })[0];
@@ -259,7 +261,7 @@
     // 4. les marques
     var mq = marquesDe(M, R, rr, r0); if (mq && mq.sur) return R1('refaire', mq.code, mq.texte, mq.l);
     if (flou.note > S.juste) return R1('doute', 'doute', 'J’hésite sur ' + ton(flou.ch) + '. Tu me le réécris ?', flou);
-    if (autre && autre.autre.ecart > S.autreDoute && autre.note > 0.2) return R1('doute', 'doute', 'J’hésite : est-ce un ' + autre.ch + ' ou un ' + autre.autre.ch + ' ? Refais-l' + (feminin(autre.ch) ? 'a' : 'e') + ' bien lisible.', autre);
+    if (autre && autre.autre.ecart > S.autreDoute && (autre.note > 0.2 || tordue(R.indexOf(autre)))) return R1('doute', 'doute', 'J’hésite : est-ce un ' + autre.ch + ' ou un ' + autre.autre.ch + ' ? Refais-l' + (feminin(autre.ch) ? 'a' : 'e') + ' bien lisible.', autre);
     if (mq) return R1('doute', mq.code, mq.texte, mq.l);
     if (rr.k < 0.42) return R1('refaire', 'petit', 'C’est bien écrit, mais tout petit. Écris plus grand, jusqu’à la petite ligne.');
     // 5. c'est juste : un seul conseil pour écrire encore mieux
