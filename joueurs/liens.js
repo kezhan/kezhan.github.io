@@ -116,7 +116,7 @@
       'jeu-3d-chateau': [6, 'À quoi sert chaque partie d’un château fort.', [], [['h', 'Décrire les fonctions d’un château']], 'donjon'],
       'jeu-3d-globe': [6, 'Continents, océans, jour et nuit sur un globe.', [], [['h', 'Reconnaitre et localiser les continents et les océans sur un planisphère.']], 'continent'],
       'jeu-france': [6, 'Les reliefs, les fleuves et les villes de France.', [], [['h', 'Connaitre les différents types de relief (montagne, plaine, plateau et vallée).']], 'fleuve'],
-      'jeu-habiter': [6, 'Pourquoi une ville naît quelque part, et quatre façons d’habiter : la ville, la mer, la campagne, la montagne.', [], [['h', 'Connaitre les différents types de relief (montagne, plaine, plateau et vallée).']], 'plateau'],
+      'jeu-habiter': [6, 'Pourquoi une ville naît à un endroit, et quatre façons d’habiter.', [], [['h', 'Connaitre les différents types de relief (montagne, plaine, plateau et vallée).']], 'plateau'],
       'jeu-tour-du-monde': [6, 'Situer des pays et leurs monuments.', [], [['h', 'Reconnaitre et localiser les continents et les océans sur un planisphère.']], 'pays'],
       'jeu-metiers': [6, 'Qui fait quoi, et qui a besoin de qui.', [], [['s', 'Identifier des activités de la vie quotidienne faisant appel à des objets techniques répondant à un besoin.']], 'outil'],
 
