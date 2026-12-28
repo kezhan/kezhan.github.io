@@ -57,7 +57,7 @@
   .ecr-haut { grid-column: 1 / -1; } .ecr-quoi { min-height: 48px; padding: 2px 10px; flex-wrap: nowrap; } .ecr-image { width: 40px; height: 40px; } .ecr-modele svg { height: 44px; } .ecr-modele b { font-size: 34px; }
   .ecr-page { grid-column: 2; grid-row: 2; } .ecr-conseil { grid-column: 2; grid-row: 3; padding: 0 12px; min-height: 48px; } .ecr-conseil p { font-size: 16px; } .ecr-palette { grid-column: 2; grid-row: 3; min-height: 48px; } .ecr-lettre svg { height: 40px; }
   .ecr .ecr-outils { grid-column: 1; grid-row: 2 / 4; flex-direction: column; flex-wrap: nowrap; justify-content: center; gap: 5px; } .ecr-outils .ecr-b { width: 100%; font-size: 14px; padding: 2px 6px; min-height: 44px; margin: 0; gap: 4px; } .ecr-outils .ecr-b svg { width: 19px; height: 19px; } .ecr-outils .ecr-fort { font-size: 16px; min-height: 50px; margin: 0; }
-  .ecr[data-main="g"] .ecr-page, .ecr[data-main="g"] .ecr-conseil, .ecr[data-main="g"] .ecr-palette { grid-column: 1; } .ecr[data-main="g"] .ecr-outils { grid-column: 2; }
+  .ecr[data-main="g"] .ecr-page, .ecr[data-main="g"] .ecr-conseil, .ecr[data-main="g"] .ecr-palette { grid-column: 1; } .ecr[data-main="g"] .ecr-outils { grid-column: 2; flex-direction: column; }
 }
 
 /* l'invitation, posée par un jeu sur son écran de fin */

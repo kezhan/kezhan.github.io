@@ -75,7 +75,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [GR11](tickets/GR11.md) Le musée des dinosaures : la rotonde et le bac de fouille
 - [GR12](tickets/GR12.md) Dinosaures : enlever du modèle le vieux paysage, et des plumes là où la science le dit
 - [GR8](tickets/GR8.md) Explorer l’univers : un vrai dessin pour chaque idée
-- [A12](tickets/A12.md) Écrire à la main partout, et vérifier l’écriture dans toutes les langues
 - [A4](tickets/A4.md) Le labo des cristaux
 - [GR5](tickets/GR5.md) Le cahier de l’école et la carte des idées : moins de cases, plus d’images
 - [GR6](tickets/GR6.md) Philosophie : cinq portraits à poser

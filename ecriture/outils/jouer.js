@@ -97,7 +97,7 @@ var E = {
     v = await juge(p); ok(v.avis === 'bien' || v.avis === 'presque', 'au doigt : ' + JSON.stringify(v)); await suite(p);
     // le gaucher : les outils passent de l'autre côté
     await p.evaluate(function () { var m = JSON.parse(localStorage.getItem('cahier-ecriture') || '{}'); m.main = 'g'; localStorage.setItem('cahier-ecriture', JSON.stringify(m)); }); await p.setViewportSize({ width: 667, height: 375 }); await demande(p, { mot: 'lune', langue: 'fr' });
-    ok(await p.evaluate(function () { return document.querySelector('.ecr-outils').getBoundingClientRect().left > document.querySelector('.ecr-page').getBoundingClientRect().right - 2; }), 'gaucher : les outils sont à droite'); await photo(p, 'gaucher');
+    ok(await p.evaluate(function () { return document.querySelector('.ecr-outils').getBoundingClientRect().left > document.querySelector('.ecr-page').getBoundingClientRect().right - 2; }), 'gaucher : les outils sont à droite'); ok(await p.evaluate(function () { var f = document.querySelector('.ecr-page').getBoundingClientRect(); return [].every.call(document.querySelectorAll('.ecr-outils .ecr-b'), function (b) { var r = b.getBoundingClientRect(); return !r.width || (r.left >= f.right - 2 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1); }); }), 'gaucher : chaque bouton est à côté de la feuille, et dans l’écran'); await photo(p, 'gaucher');
     // tourner l'appareil en plein mot : l'encre reste sur ses lignes
     await ecris(p, {}); await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300); v = await juge(p); ok(v.avis === 'bien' || v.avis === 'presque', 'l’appareil tourné en route : ' + JSON.stringify(v)); r = await suite(p); ok(r.bien, 'et le mot compte'); await ferme(p);
   },
