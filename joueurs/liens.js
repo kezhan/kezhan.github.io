@@ -138,7 +138,7 @@
       'jeu-couleurs': [8, 'Mélanger la peinture, puis la lumière.', [], [], 'mélange'],
       'jeu-musee': [8, 'Découvrir soixante œuvres du monde entier, et qui a inspiré qui. Au-delà du programme.', [], [], 'œuvre'],
       'jeu-grandes-oeuvres': [5, 'Fouiller une œuvre à la loupe, en suivre les lignes, la refaire. Au-delà du programme.', [], [], 'œuvre'],
-      'jeu-scene': [9, 'Jouer une scène, danser sur un rythme du monde, faire parler une image de cinéma. Au-delà du programme.', [], [], 'scène'],
+      'jeu-scene': [9, 'Jouer une scène, danser un rythme, faire parler une image. Au-delà du programme.', [], [], 'scène'],
       'jeu-films': [8, 'Voir une œuvre de près, faire bouger une idée, ou comprendre un arc-en-ciel.', [], [['s', 'Interpréter l’alternance du jour et de la nuit du point de vue d’un observateur sur Terre']], 'regard'],
       'jeu-regards': [8, 'Montrer une même pomme de douze façons, changer un même air. Au-delà du programme.', [], [], 'regard'],
       'jeu-artistes': [8, 'Peindre à la manière des artistes.', [], [], 'tableau'],

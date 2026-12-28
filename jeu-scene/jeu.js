@@ -1,7 +1,7 @@
 /* La scène : l'accueil et ses trois salles, puis dix-neuf activités (theatre.js, danse.js, cinema.js). Le cadre commun est dans plateau.js, les phrases dans textes.js, les voisins dans toile.js. */
 (function () {
   'use strict';
-  var K = window.Plateau, W = window.ToileScene, S = K.S, $ = K.$, el = K.el, place = 0; K.memoire();
+  var K = window.Plateau, W = window.ToileScene, S = K.S, $ = K.$, el = K.el, place = 0; K.ETOILE = '../univers/#t:'; K.memoire();
   function conseil() { var n = K.niveau(), l = W.L.filter(function (m) { return !K.memo.faits[m.id]; }); if (n === null || n === undefined) n = 4; return l.filter(function (m) { return m.niv <= n; })[0] || l[0] || null; }
   K.accueil = function (de) {
     if (K.ecranIci() === 'accueil' && de === true) return; K.ecran('accueil', 'La scène', 'danse'); K.V.neuve(); K.adresse(''); var n = W.L.filter(function (m) { return K.memo.faits[m.id]; }).length, c = conseil(), A = $('#accueil'), t = !c ? 'Tu as tout joué, tout dansé, tout filmé ! On recommence ?' : n ? 'Te revoilà ! On joue, on danse, ou on filme ?' : 'Trois salles : on joue, on danse, on filme. Choisis !'; A.innerHTML = '';

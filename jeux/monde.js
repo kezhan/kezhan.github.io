@@ -54,7 +54,7 @@ var MONDE = {
     'jeu-carnet-musique': [['jeu-solfege', 'Lis encore plus de notes'], ['jeu-rythmes', 'Tiens le rythme']],
     'jeu-raconter': [['jeu-histoires', 'Invente une histoire'], ['jeu-scene', 'Joue une vraie scène à deux']],
     'jeu-recits': [['jeu-raconter', 'Va raconter cette histoire'], ['jeu-mythes', 'Joue les récits d’autres peuples']],
-    'jeu-spectacle': [['jeu-orchestre', 'Reconnais les instruments'], ['jeu-danse', 'Apprends des pas']],
+    'jeu-spectacle': [['jeu-raconter', 'Raconte-le à quelqu’un'], ['jeu-orchestre', 'Reconnais les instruments']],
     'jeu-train': [['jeu-calcul', 'Calcule de tête, avec des ruses'], ['jeu-tables', 'Fais des groupes égaux']],
     'jeu-calcul': [['jeu-3d-sentier', 'Calcule en sautant d’île en île'], ['jeu-tables', 'Apprends les tables']],
     'jeu-3d-sentier': [['jeu-tables', 'Apprends les tables'], ['jeu-monnaie', 'Sers-t’en à l’épicerie']],
