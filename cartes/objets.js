@@ -84,4 +84,6 @@ window.addEventListener('hashchange', ouvrir); window.addEventListener('popstate
 document.addEventListener('joueur', () => { if (pret) A.demarrer(ouvrir); });
 A.barre('index.html');
 const police = document.fonts ? Promise.all([document.fonts.load('800 40px "Baloo 2"'), document.fonts.load('700 40px "Baloo 2"')]).catch(() => {}) : Promise.resolve();
-police.then(() => A.demarrer(() => { pret = true; ouvrir(); }));
+// venu pour un objet précis (le ciel, Académia) : il s'ouvre tout de suite ; le paquet de départ attend dans l'album
+const entrer = () => { pret = true; ouvrir(); };
+police.then(() => { if (location.hash.length > 1 && Joueurs.courant()) { document.body.dataset.age = A.age(); entrer(); } else A.demarrer(entrer); });
