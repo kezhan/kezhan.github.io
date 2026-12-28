@@ -22,7 +22,7 @@
     { nom: 'Les êtres vivants', dessin: 'nature', extrait: true, lignes: [
       ['ficheS', 'Fiches d’identité', 'À relire dans le texte officiel : décrire et classer des êtres vivants d’après ce qu’ils ont.', 'ficheS', 'jeu-vivant', 'Fais la fiche d’une petite bête du jardin : pattes, ailes, antennes. Puis laisse-la repartir.'],
       ['muesS', 'Grandir par mues', 'À relire dans le texte officiel : comparer une croissance continue et une croissance par mues.', 'muesS', 'jeu-3d-abeilles', 'Cherche une peau vide sous une feuille ou sur un mur : une araignée ou un insecte a grandi là !'],
-      ['chaineS', 'Qui est mangé par qui ?', 'À relire dans le texte officiel : relier des êtres vivants par leurs relations alimentaires.', 'chaineS', 'jeu-foret', 'Choisis ton gouter et remonte la chaine : qui a mangé quoi ? Arrives-tu toujours à une plante ?'],
+      ['chaineS', 'Qui est mangé par qui ?', 'À relire dans le texte officiel : relier des êtres vivants par leurs relations alimentaires.', 'chaineS', 'jeu-foret', 'Choisis ton gouter et remonte la chaine : qui a mangé quoi ? Arrives-tu toujours à une plante ?'],
       ['milieuS', 'Chacun chez soi', 'À relire dans le texte officiel : relier un être vivant à son milieu, et le protéger.', 'milieuS', 'jeu-3d-ocean', 'Pose un tas de feuilles dans un coin tranquille du jardin. Regarde dans un mois qui s’y est installé.'],
       ['dechetsS', 'Moins de déchets', 'À relire dans le texte officiel : trier, réduire ses déchets, et ne pas gaspiller.', 'dechetsS', 'jeu-gardiens', 'Garde tous les déchets secs d’une journée dans un sac. Lesquels aurait-on pu éviter ?']
     ] },

@@ -14,23 +14,23 @@
   },
   parties: [
     { nom: 'La matière', dessin: 'mesures', extrait: true, lignes: [
-      ['peserS', 'Lourd ou léger ?', 'À relire dans le texte officiel : comparer et mesurer des masses avec une balance.', 'peserS', 'jeu-mesures', 'Prends un cintre et deux sacs : c’est une balance ! Cherche un petit objet plus lourd qu’un gros.'],
+      ['peserS', 'Lourd ou léger ?', 'À relire dans le texte officiel : comparer et mesurer des masses avec une balance.', 'peserS', 'jeu-mesures', 'Prends un cintre et deux sacs : c’est une balance ! Cherche un petit objet plus lourd qu’un gros.'],
       ['thermoS', 'Le thermomètre', 'À relire dans le texte officiel : lire une température sur un thermomètre à liquide.', 'thermoS', 'jeu-meteo', 'Lis la température dehors le matin et le soir, trois jours de suite. Quand fait-il le plus chaud ?'],
-      ['solliqS', 'Solide ou liquide ?', 'À relire dans le texte officiel : reconnaitre un solide à sa forme propre, et un liquide qui prend celle du récipient.', 'solliqS', 'jeu-matiere', 'Verse le même verre d’eau dans un bol, puis dans un plat. Y en a-t-il plus, moins, ou pareil ?'],
+      ['solliqS', 'Solide ou liquide ?', 'À relire dans le texte officiel : reconnaitre un solide à sa forme propre, et un liquide qui prend celle du récipient.', 'solliqS', 'jeu-matiere', 'Verse le même verre d’eau dans un bol, puis dans un plat. Y en a-t-il plus, moins, ou pareil ?'],
       ['glaceS', 'L’eau et la glace', 'À relire dans le texte officiel : reconnaitre l’eau à l’état solide et à l’état liquide, et passer de l’un à l’autre.', 'glaceS', 'jeu-matiere', 'Deux glaçons : l’un dans une assiette, l’autre dans un gant de laine. Lequel fondra le premier ?']
     ] },
     { nom: 'Le vivant', dessin: 'nature', extrait: true, lignes: [
-      ['vivantS', 'Vivant ou pas ?', 'À relire dans le texte officiel : distinguer le vivant, le non-vivant, et ce que fabriquent des êtres vivants.', 'vivantS', 'jeu-vivant', 'Ramasse cinq choses dehors. Sont-elles vivantes, l’ont-elles été, ou jamais ? Fais trois tas.'],
-      ['besoinsS', 'De quoi a-t-il besoin ?', 'À relire dans le texte officiel : connaitre des besoins des plantes et des animaux.', 'besoinsS', 'jeu-ferme', 'Occupe-toi d’une plante toute une semaine. Touche la terre : est-elle sèche ? Alors, elle a soif.']
+      ['vivantS', 'Vivant ou pas ?', 'À relire dans le texte officiel : distinguer le vivant, le non-vivant, et ce que fabriquent des êtres vivants.', 'vivantS', 'jeu-vivant', 'Ramasse cinq choses dehors. Sont-elles vivantes, l’ont-elles été, ou jamais ? Fais trois tas.'],
+      ['besoinsS', 'De quoi a-t-il besoin ?', 'À relire dans le texte officiel : connaitre des besoins des plantes et des animaux.', 'besoinsS', 'jeu-ferme', 'Occupe-toi d’une plante toute une semaine. Touche la terre : est-elle sèche ? Alors, elle a soif.']
     ] },
     { nom: 'Mon corps', dessin: 'corps', extrait: true, lignes: [
-      ['pantinS', 'Où ça se plie ?', 'À relire dans le texte officiel : repérer les articulations et quelques os, et en faire un pantin.', 'pantinS', 'jeu-corps', 'Fabrique un pantin en carton avec des attaches. Peut-il lever le bras et plier le genou comme toi ?'],
-      ['alimentsS', 'D’où vient ce que je mange ?', 'À relire dans le texte officiel : nommer des catégories d’aliments et leur origine.', 'alimentsS', 'jeu-cuisine', 'Choisis un plat du repas et cherche l’origine de chaque ingrédient : un animal, ou une plante ?'],
+      ['pantinS', 'Où ça se plie ?', 'À relire dans le texte officiel : repérer les articulations et quelques os, et en faire un pantin.', 'pantinS', 'jeu-corps', 'Fabrique un pantin en carton avec des attaches. Peut-il lever le bras et plier le genou comme toi ?'],
+      ['alimentsS', 'D’où vient ce que je mange ?', 'À relire dans le texte officiel : nommer des catégories d’aliments et leur origine.', 'alimentsS', 'jeu-cuisine', 'Choisis un plat du repas et cherche l’origine de chaque ingrédient : un animal, ou une plante ?'],
       ['santeS', 'Prendre soin de moi', 'À relire dans le texte officiel : connaitre des règles d’hygiène, et l’importance du sommeil et de l’activité.', 'santeS', 'jeu-sante', 'Mets un peu de paillettes sur tes mains, puis lave-les. Combien de temps faut-il pour tout enlever ?']
     ] },
     { nom: 'Les objets', dessin: 'objets', extrait: true, lignes: [
-      ['besoinobjS', 'À quoi ça sert ?', 'À relire dans le texte officiel : associer un objet technique au besoin auquel il répond.', 'besoinobjS', 'jeu-metiers', 'Choisis un tiroir de la cuisine. Pour chaque objet, dis : « Il sert à… » Y en a-t-il un mystérieux ?'],
-      ['electriqueS', 'Avec ou sans électricité ?', 'À relire dans le texte officiel : distinguer les objets selon qu’ils ont besoin ou non d’énergie électrique.', 'electriqueS', 'jeu-circuits', 'Avec un adulte, compte les objets électriques d’une pièce. Lesquels ont une pile, et non un fil ?']
+      ['besoinobjS', 'À quoi ça sert ?', 'À relire dans le texte officiel : associer un objet technique au besoin auquel il répond.', 'besoinobjS', 'jeu-metiers', 'Choisis un tiroir de la cuisine. Pour chaque objet, dis : « Il sert à… » Y en a-t-il un mystérieux ?'],
+      ['electriqueS', 'Avec ou sans électricité ?', 'À relire dans le texte officiel : distinguer les objets selon qu’ils ont besoin ou non d’énergie électrique.', 'electriqueS', 'jeu-circuits', 'Avec un adulte, compte les objets électriques d’une pièce. Lesquels ont une pile, et non un fil ?']
     ] }
   ]
 });

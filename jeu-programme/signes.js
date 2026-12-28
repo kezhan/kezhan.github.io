@@ -76,7 +76,15 @@
   // les sciences et l'histoire-géographie prennent leurs signes dans dessins-sci.js (« o:caillou ») ou dans les mots du français (« @chat »)
   var S = { peserS: 'o:caillou', thermoS: 'thermo', solliqS: 'o:lait', glaceS: 'o:glacon', vivantS: '@fourmi', besoinsS: 'o:arrosoir', pantinS: 'pantin', alimentsS: 'o:ble', santeS: 'o:savon', besoinobjS: '@marteau', electriqueS: 'o:lampepoche',
     etatsS: 'o:pluie', airS: 'o:ballonb', circuitS: 'o:ampoule', conduireS: 'o:clou', planterS: 'o:germe', regimeS: '@lion', dentsS: '@dent', assietteS: 'o:assiette', grandirS: 'o:enfant',
-    sablierS: 'sablier', ficheS: 'o:scarabee', muesS: 'o:chrysalide', chaineS: '@renard', milieuS: 'o:mare', dechetsS: 'o:poubellejaune', muscleS: 'biceps', robotsS: '@robot', ordiS: 'o:clavier' };
+    sablierS: 'sablier', ficheS: 'o:scarabee', muesS: 'o:chrysalide', chaineS: '@renard', milieuS: 'o:mare', dechetsS: 'o:poubellejaune', muscleS: 'biceps', robotsS: '@robot', ordiS: 'o:clavier',
+    melangeS: 'o:huile', separerS: 'passoire', dissoudreS: 'o:sucre', ombreS: 'ombre', mouvementS: 'o:manege', cleS: 'o:lezard', naitreS: 'o:oeuf', ecosystemeS: 'o:foret', terreS: 'o:volcan', cerveauS: 'cerveau',
+    lumiereS: 'o:lunettes', boucle2S: 'deuxlampes', energieS: 'o:eolienne', luneS: 'o:lune1', naissanceS: 'o:bebe', reseauS: 'reseau', sangS: '@cœur', inventerS: '@crayon', boucleS: 'repeter' };
+  D.passoire = function () { return p('M8 14h32q-2 16-16 16T8 14z', 'g') + fois(6, function (i) { return c(15 + i * 3.6, 18 + i % 2 * 5, 1.2, 'k', ''); }) + l('M40 14h6M18 34v4M24 33v9M30 34v4', 'b'); };
+  D.ombre = function () { return c(14, 14, 5, 'j') + p('M26 37h14l-5-5h-9z', 'g', '') + r(20, 17, 8, 20, 'r', 3) + l('M9 37h31', 'n'); };
+  D.cerveau = function () { return p('M24 10q-6-6-12 0-8 2-6 10-4 8 4 12 2 8 14 6 12 2 14-6 8-4 4-12 2-8-6-10-6-6-12 0z', 'o') + l('M24 10v28M14 16q4 0 4 5M10 26q6-2 8 3M34 16q-4 0-4 5M38 26q-6-2-8 3', 'k', 1.6); };
+  D.deuxlampes = function () { return l('M12 18h24v16H12z', 'k') + c(16, 16, 6, 'j') + c(32, 16, 6, 'j') + r(16, 29, 16, 10, 'j', 2) + r(26, 29, 6, 10, 'k', 1); };
+  D.reseau = function () { return l('M24 10L10 36M24 10l14 26M10 36h28', 'v', 2.4) + c(24, 10, 6, 'o') + c(10, 36, 6, 'v') + c(38, 36, 6, 'n'); };
+  D.repeter = function () { return l('M36 14A15 15 0 1 0 39 26', 'b', 4) + p('M30 14h12V4z', 'b') + T(23, 31, '4', 18); };
   D.thermo = function () { return r(18, 4, 12, 32, 'w', 6) + r(22, 14, 4, 24, 'r', 0, '') + c(24, 38, 6.5, 'r') + l('M33 10h5M33 17h4M33 24h5'); };
   D.sablier = function () { return r(10, 4, 28, 5, 'n', 2) + r(10, 39, 28, 5, 'n', 2) + p('M14 9h20q0 10-8 15 8 5 8 15H14q0-10 8-15-8-5-8-15z', 'c') + p('M17 15h14q-2 5-7 8-5-3-7-8zM15 39q2-7 9-8 7 1 9 8z', 'j', '') + l('M24 23v9', 'j'); };
   D.biceps = function () { return p('M5 38q-1-12 10-13l12 1 5-16q4-6 9 0L36 33q-3 9-14 8z', 't') + p('M13 26q6-8 14 0', 'r'); };

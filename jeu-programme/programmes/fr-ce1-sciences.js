@@ -16,15 +16,15 @@
   parties: [
     { nom: 'La matière et l’air', dessin: 'mesures', extrait: true, lignes: [
       ['etatsS', 'L’eau change d’état', 'À relire dans le texte officiel : connaitre les états physiques de l’eau et leurs changements.', 'etatsS', 'jeu-matiere', 'Trace à la craie le contour d’une flaque, puis reviens une heure après. Où est passée l’eau ?'],
-      ['airS', 'L’air existe !', 'À relire dans le texte officiel : montrer que l’air est de la matière.', 'airS', 'jeu-experiences', 'Colle un papier au fond d’un verre, et enfonce-le tout droit, à l’envers, dans l’évier plein. Est-il mouillé ?']
+      ['airS', 'L’air existe !', 'À relire dans le texte officiel : montrer que l’air est de la matière.', 'airS', 'jeu-experiences', 'Colle un papier au fond d’un verre, et enfonce-le tout droit, à l’envers, dans l’évier plein. Est-il mouillé ?']
     ] },
     { nom: 'L’électricité', dessin: 'electricite', extrait: true, lignes: [
       ['circuitS', 'Allumer une ampoule', 'À relire dans le texte officiel : réaliser un circuit simple avec une pile, un interrupteur et une ampoule.', 'circuitS', 'jeu-circuits', 'Avec un adulte : une pile plate de 4,5 volts et une petite ampoule. Allume-la sans aucun fil !'],
-      ['conduireS', 'Le courant passe-t-il ?', 'À relire dans le texte officiel : distinguer des matériaux conducteurs et isolants.', 'conduireS', 'jeu-circuits', 'Avec un adulte, une pile plate et une ampoule : teste dix objets de ta trousse. Jamais avec une prise !']
+      ['conduireS', 'Le courant passe-t-il ?', 'À relire dans le texte officiel : distinguer des matériaux conducteurs et isolants.', 'conduireS', 'jeu-circuits', 'Avec un adulte, une pile plate et une ampoule : teste dix objets de ta trousse. Jamais avec une prise !']
     ] },
     { nom: 'Le vivant', dessin: 'nature', extrait: true, lignes: [
       ['planterS', 'Ce qu’il faut à une plante', 'À relire dans le texte officiel : trouver par l’expérience ce dont une plante a besoin, en ne changeant qu’une chose.', 'planterS', 'jeu-potager', 'Sème des lentilles sur deux cotons : un mouillé, un sec. Dessine-les chaque jour pendant une semaine.'],
-      ['regimeS', 'Qui mange quoi ?', 'À relire dans le texte officiel : connaitre le régime alimentaire de quelques animaux.', 'regimeS', 'jeu-3d-safari', 'Pose des graines et un bout de pomme dehors. Regarde de loin, sans bouger : qui vient manger quoi ?']
+      ['regimeS', 'Qui mange quoi ?', 'À relire dans le texte officiel : connaitre le régime alimentaire de quelques animaux.', 'regimeS', 'jeu-3d-safari', 'Pose des graines et un bout de pomme dehors. Regarde de loin, sans bouger : qui vient manger quoi ?']
     ] },
     { nom: 'Mon corps', dessin: 'corps', extrait: true, lignes: [
       ['dentsS', 'Mes dents', 'À relire dans le texte officiel : distinguer les dents de lait et les dents définitives, et leur rôle.', 'dentsS', 'jeu-corps', 'Croque dans une tranche de pomme et regarde les traces. Quelles dents l’ont coupée ?'],
