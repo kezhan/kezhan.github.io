@@ -69,6 +69,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [A13](tickets/A13.md) Le cahier écrit aussi à la main, et le niveau de jeu-langues
 - [GR13](tickets/GR13.md) Avant la naissance : une femme enceinte dessinée avec plus de soin
 - [GR9](tickets/GR9.md) Olympiades : le terrain de chaque épreuve
 - [GR10](tickets/GR10.md) Les animaux du safari vus de près
