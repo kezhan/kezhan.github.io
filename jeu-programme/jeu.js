@@ -220,6 +220,12 @@
     var n = [0, 0, 0, 0], R = [['gros cube', 'mille'], ['plaque', 'cent'], ['barre', 'dix'], ['petit cube', 'un']], m = function () { z.innerHTML = '<div class="etabli">' + X.cubes1000(n[0], n[1], n[2], n[3]) + '</div><div class="quatre">' + R.map(function (x, i) { return '<div class="outils"><button type="button" data-k="' + i + '-" aria-label="Enlever : ' + x[0] + '">−</button><b>' + n[i] + ' × ' + x[1] + '</b><button type="button" data-k="' + i + '+" aria-label="Ajouter : ' + x[0] + '">+</button></div>'; }).join('') + '</div>'; };
     m(); verifier(function () { juger(n[0] * 1000 + n[1] * 100 + n[2] * 10 + n[3] === q.bon, function () { n = [1000, 100, 10, 1].map(function (p) { return Math.floor(q.bon / p) % 10; }); m(); }); }); toucher(z, function (k) { n[+k[0]] = Math.max(0, Math.min(9, n[+k[0]] + (k[1] === '+' ? 1 : -1))); SON.tic(); m(); });
   }
+  // un geste redessine souvent ses boutons : au clavier, on retrouve sa place sur le même bouton
+  document.addEventListener('click', function (ev) {
+    var b = ev.detail === 0 && ev.target.closest && ev.target.closest('#scene [data-k], #scene [data-t], #scene [data-g]'); if (!b) return;
+    var c = ['data-k', 'data-t', 'data-g'].filter(function (a) { return b.hasAttribute(a); })[0], v = b.getAttribute(c), ici = b.closest('.vue') ? '.vue' : '.reponse';
+    setTimeout(function () { if (b.isConnected || document.activeElement && document.activeElement !== document.body) return; var n = document.querySelector('#scene ' + ici + ' [' + c + '="' + v + '"]'); if (n && !n.disabled) n.focus({ preventScroll: true }); }, 0);
+  }, true);
   document.addEventListener('keydown', function (ev) { if (document.body.dataset.ecran === 'jeu' && q && (q.type === 'nombre' || /^(mesure|tour|virgule|mesurer|schema|decimal|divise|produit|rapporteur|pourcent|table|remplir|arpenter|partager2|roue)$/.test(q.type)) && clavier.touche && !ev.metaKey && !ev.ctrlKey) clavier.touche(ev); });
   var T = {
     choix: function (z) { z.innerHTML = '<div class="choix n' + q.options.length + (q.options.some(function (o) { return !o.v && o.t.length > 14; }) ? ' longs' : '') + '">' + q.options.map(function (o, i) { return carte(o, i); }).join('') + '</div>'; toucher(z, function (i, b) { if (b.disabled) return; if (+i === q.bon) b.classList.add('bon'); else { b.classList.add('faux'); b.disabled = true; } juger(+i === q.bon, function () { $('[data-k="' + q.bon + '"]', z).classList.add('bon'); }); });
