@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les grandes découvertes</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Comment a-t-on trouvé ? Refais toi-même dix grandes découvertes : mesure la Terre avec une ombre, enferme la lumière dans une chambre noire, fais rouler les billes de Galilée, trie les couleurs avec Newton, programme avec Ada Lovelace, sauve des malades, compte des pois, écoute une pierre, chronomètre les étoiles et retrouve un remède. Tu paries, tu essaies, tu compares, et tu as le droit de changer d’avis.">
+<meta name="theme-color" content="#1d2433">
+<link rel="icon" href="data:,">
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Jeux</span></a>
+  <button type="button" id="maison" hidden aria-label="Revenir aux découvertes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Découvertes</span></button>
+  <div id="titre"><b></b></div>
+  <button type="button" class="rond" id="redire" aria-label="Réécouter la phrase"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z"/><path d="M8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg></button>
+  <button type="button" class="rond" id="son" aria-pressed="false" aria-label="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path class="ondes" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.600 7.600 0 0 1 0 11"/><path class="croix" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
+</header>
+<main>
+  <section id="accueil"></section>
+  <section id="carnet" hidden></section>
+  <section id="jouer" hidden>
+    <div id="scene" role="application" tabindex="0"><canvas id="toile"></canvas></div>
+    <div id="cote"><p id="bulle" aria-live="polite"></p><div id="outils"></div><div id="mesures" aria-label="Tes dernières mesures"></div></div>
+    <div id="livre" hidden></div>
+    <nav id="onglets" aria-label="Façons d’entrer"></nav>
+  </section>
+</main>
+<script src="../jeu-scene/corps.js"></script>
+<script src="../jeu-scene/habits.js"></script>
+<script src="../jeu-scene/son.js"></script>
+<script src="volumes.js"></script>
+<script src="gens.js"></script>
+<script src="lieux.js"></script>
+<script src="calculs.js"></script>
+<script src="textes.js"></script>
+<script src="toile.js"></script>
+<script src="plateau.js"></script>
+<script src="moteur.js"></script>
+<script src="ciel.js"></script>
+<script src="matiere.js"></script>
+<script src="vie.js"></script>
+<script src="signes.js"></script>
+<script src="bonne.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>
