@@ -151,6 +151,16 @@ var BORNES = {
   if (petit) veut(l.length === 4, { cle: m.id }, 'trois défis à 3 ans');
 } }); }); });
 [4, 7].forEach(function (age) { D[age].forEach(function (m, i, l) { veut(m.des >= 3 && m.des <= 12 && (!i || m.des >= l[i - 1].des), { cle: m.id }, 'les âges doivent monter le long de la carte'); veut(D.plan(m) === m.plan, { cle: m.id }, 'sans joueur, le plan ne change pas'); }); });
+// le moment « comprendre l'autre » (autre.html)
+require('../joueurs/outils/autre-verifier.js')(__dirname).forEach(function (t) { souci({ cle: 'autre' }, t); });
+(function () {   // Mousse ôte toujours le petit chiffre du grand : chaque opération montrée est juste, ou fausse exactement comme cela
+  var src = require('fs').readFileSync(require('path').join(__dirname, 'autre.js'), 'utf8'), n = 0, m, re = /'(\d\d)', '(\d\d)', (?:e === 'trouve' \? )?'(\d\d)'/g;
+  function mousse(a, b) { return '' + Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]); }
+  while ((m = re.exec(src))) { n++; veut(m[3] === mousse(m[1], m[2]) || +m[3] === m[1] - m[2], { cle: 'autre' }, m[1] + ' − ' + m[2] + ' = ' + m[3] + ' : ni juste, ni l’erreur de Mousse'); }
+  veut(n >= 9, { cle: 'autre' }, 'opérations de Mousse non relues : ' + n);
+  veut(mousse('63', '27') === '44' && 63 - 27 === 36 && 63 + 27 === 90 && mousse('58', '23') === '35', { cle: 'autre' }, 'les réponses proposées pour 63 − 27');
+})();
+
 console.log(vus + ' défis relus, ' + etapes + ' étapes, ' + etats + ' états explorés.');
 console.log(soucis ? soucis + ' souci(s).' : 'Chaque défi a une solution, et une seule.');
 process.exit(soucis ? 1 : 0);
