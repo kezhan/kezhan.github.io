@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- la police arrive sans retenir l’affichage : sans réseau, le jeu s’ouvre tout de suite avec la police du système -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body data-ecran="accueil">
 
@@ -60,7 +60,7 @@
   <section id="carte" class="panneau" hidden>
     <div class="tete"><h2>Le chemin du royaume</h2><button type="button" id="plusFacile" hidden>Plus facile</button><button type="button" id="plusDifficile" hidden>Plus difficile</button></div>
     <ol id="etapes"></ol>
-    <div class="choix"><button type="button" id="changer">Accueil</button></div>
+    <div class="choix"><button type="button" id="changer">Accueil</button><a class="versAutre" href="autre.html"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 13Q12 3.5 21.500 13 12 21.500 2.500 13Z"/><circle cx="12" cy="13" r="2.600" fill="currentColor"/></svg><span>Le cadeau du cavalier</span></a></div>
   </section>
 
   <section id="jeu" hidden>

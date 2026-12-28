@@ -176,5 +176,17 @@ console.log('\n=== le troisième royaume ===');
   dire(points > 2, 'la grande maîtresse contre le chevalier : ' + points + ' points sur 4 parties');
 })();
 
+// le moment « comprendre l'autre » (autre.html)
+(function () {
+  var l = require('../joueurs/outils/autre-verifier.js')(__dirname); dire(!l.length, 'le cadeau du cavalier' + (l.length ? ' : ' + l.join(' ; ') : ' : le moment est complet'));
+  var s = E.creer(globalThis.Autre.POSITION, { tour: 'b' });
+  function coup(x, de, a) { return E.coups(x).filter(function (m) { return m.de === de && m.a === a; })[0]; }
+  function matEnUn(x) { return E.coups(x).filter(function (m) { var y = E.jouer(x, m); return !E.coups(y).length && E.enEchec(y, y.tour); }); }
+  var prise = coup(s, 3, 27), porte = coup(s, 15, 23); dire(!!prise && !!porte && !E.enEchec(s, 'b'), 'prendre le cavalier, ouvrir la porte : deux coups permis');
+  if (!prise || !porte) return;
+  var m = matEnUn(E.jouer(s, prise)); dire(m.length === 1 && m[0].de === 60 && m[0].a === 4, 'prendre le cavalier : la tour blanche fait mat au fond, et c’est le seul mat');
+  dire(!matEnUn(E.jouer(s, porte)).length, 'le pion avancé : plus aucun mat en un coup');
+})();
+
 console.log(erreurs ? '\n' + erreurs + ' PROBLÈME(S)' : '\nTout est bon.');
 process.exit(erreurs ? 1 : 0);
