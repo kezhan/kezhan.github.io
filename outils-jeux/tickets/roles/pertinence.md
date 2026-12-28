@@ -18,6 +18,7 @@ Un fichier par jeu, `outils-jeux/pertinence/<dossier>.json` :
 { "jeu": "jeu-exemple", "vu": "2026-12-28", "ages": [4, 7], "verdict": "bien", "avec": { "4": "cote", "7": "seul" }, "pourquoi": "une phrase pour le parent, sans jargon : avec qui, et pourquoi",
   "ensemble": ["nom des activités à faire à deux, s'il y en a"], "defauts": [{ "ou": "écran ou activité", "quoi": "ce qui sonne faux pour l'enfant", "fait": "corrigé, ou le numéro du ticket" }] }
 ```
+`parent` : ce que le parent fait pendant le jeu (130 signes, « Vous… »), obligatoire dès qu'un âge est `ensemble` ; c'est aussi ce qui fait proposer le jeu dans « Ce soir, on joue ensemble ». `"soir": false` : ne pas le proposer le soir (baignade, sorties).
 `verdict` : `bien` ; `corrige` (il y avait un défaut, il est réparé) ; `reprendre` (un vrai travail reste, ticket créé) ; `retirer` (n'a pas de sens : expliquer, ne rien supprimer).
 
 Réparer tout de suite ce qui est petit et sûr (une consigne, un mot, une image). Le reste : un ticket précis. Être franc : un verdict « bien » partout n'aide personne, et changer ce qui marche non plus. Un doute s'écrit comme un doute ; seul un vrai enfant tranche.

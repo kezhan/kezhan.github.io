@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-foret",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Chercher la mésange derrière la souche, puis lire des empreintes et dire qui mange qui : de vrais gestes de naturaliste.",
+ "ensemble": [
+  "Chercher des traces dans une vraie forêt"
+ ],
+ "defauts": [
+  {
+   "ou": "Où se cache… ? (4 ans)",
+   "quoi": "la tête dépasse de la cachette : on trouve vite",
+   "fait": "rien changé, c’est ce qui fait rire à cet âge"
+  },
+  {
+   "ou": "Qui mange qui ? (7 ans)",
+   "quoi": "la flèche veut dire « est mangé par », à l’envers de ce qu’on croit",
+   "fait": "rien changé, les mots sont écrits sur la flèche"
+  }
+ ]
+}

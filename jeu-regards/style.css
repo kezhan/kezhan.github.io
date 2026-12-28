@@ -54,6 +54,14 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100
 #montableau { display: flex; flex-direction: column; gap: 12px; } .chevalet { position: sticky; top: 14px; z-index: 2; width: min(100% - 24px, 40dvh); margin: 12px auto 6px; border-radius: 3px; box-shadow: 0 0 0 2px #5c3a0c, 0 0 0 10px #d9a23a, 0 0 0 12px #7a4d12, 0 12px 20px 8px rgba(0, 0, 0, .4); } #libre { display: block; width: 100%; } .reglages { display: grid; gap: 8px; } .reglage > b { display: block; color: #ffe3a0; font-size: 15px; line-height: 1.1; margin-bottom: 3px; } .reglage > div { display: flex; gap: 6px; } .option { flex: 1 1 0; min-width: 0; padding: 4px; font-size: 15px; min-height: 46px; line-height: 1; } .option[aria-pressed="true"] { background: #ffd65c; color: #331f05; box-shadow: 0 4px 0 #a86f0c, inset 0 0 0 3px #a86f0c; } .garde { display: flex; flex-direction: column; gap: 8px; align-items: center; } .petit { min-height: 44px; flex: none; font-size: 16px; }
 
 /* ---------- les tailles d'écran ---------- */
+/* téléphone debout : le mur descend jusqu'au parquet, la toile en haut sous sa lampe, ses deux voisines dessous */
+#voisins { display: none; }
+@media (max-width: 619px) and (min-height: 700px) {
+  body.e-etape { background: linear-gradient(#fff1d0, #fff1d0) 0 calc(100% - 36px) / 100% 7px no-repeat, repeating-linear-gradient(90deg, rgba(70, 38, 12, .4) 0 2px, transparent 2px 74px) 0 100% / 100% 36px no-repeat, linear-gradient(#d9a35c, #a86f36) 0 100% / 100% 36px no-repeat, radial-gradient(80% 34% at 50% 14%, rgba(255, 238, 180, .3), transparent), #23505a radial-gradient(120% 70% at 50% 0, #3d7580, #23505a 60%, #1b414a); }
+  #scene { flex: 0 0 auto; height: calc((100vw - 44px) / 1.2 + 34px); } #scene .tableau { width: calc(100vw - 44px); }
+  #voisins { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: space-evenly; padding: 8px 4px 40px; container-type: size; } #voisins .cadre { width: min(47cqw, (100cqh - 62px) * 1.2); }
+  @container (max-height: 124px) { #voisins .cadre { display: none; } }
+}
 @media (max-width: 380px) { .gros { padding-inline: 9px; font-size: 16px; min-width: 76px; } #bulle { font-size: 16px; } #ami { width: 56px; } .bulle { padding: 6px 11px; } .option { padding: 3px 2px; font-size: 14.500px; min-width: 0; } .carte { font-size: 15px; } .etiquette { padding-inline: 7px; } .toi { width: 76px; } }
 @media (min-width: 620px) { .e-etape main { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(250px, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 14px; } .e-etape #etape { display: contents; } .e-etape #scene { grid-column: 1; grid-row: 1 / span 2; min-height: 0; } .e-etape #parole { grid-column: 2; grid-row: 1; align-self: center; } .e-etape #outils { grid-column: 2; grid-row: 2; }
   .cadres { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px 18px; }

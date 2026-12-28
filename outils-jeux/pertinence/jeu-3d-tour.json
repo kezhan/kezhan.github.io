@@ -1,0 +1,32 @@
+{
+ "jeu": "jeu-3d-tour",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "cote",
+  "9": "seul"
+ },
+ "pourquoi": "La tour en vraie grandeur, et trois secrets : une ombre, un triangle, des noms. Se promener plaît à tous ; les calculs sont pour 9 ans.",
+ "parent": "Vous vous promenez à deux, puis vous construisez le carré de pailles qui se tord.",
+ "ensemble": [
+  "Mesurer un arbre avec son ombre",
+  "Le carré de pailles qui se tord"
+ ],
+ "defauts": [
+  {
+   "ou": "Le bâton",
+   "quoi": "« L’ombre mesure 330 mètres » : un petit ne se représente pas ce nombre",
+   "fait": "rien changé : commencer par le cadre qui bouge, sans aucun nombre"
+  },
+  {
+   "ou": "La longue-vue, troisième question",
+   "quoi": "la taille d’une lettre vue à travers une vitre : du niveau du collège",
+   "fait": "rien changé, on peut la laisser"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-france",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "cote"
+ },
+ "pourquoi": "Où va le dauphin ? Dans le bleu : une première carte. Ensuite villes, fleuves et massifs, ce que l’école apprend plutôt vers 9 ans.",
+ "ensemble": [
+  "Retrouver sur la carte un endroit où l’on est déjà allé"
+ ],
+ "defauts": [
+  {
+   "ou": "Où est Paris ? (4 ans)",
+   "quoi": "trois points rouges sans nom : on ne peut que deviner la première fois",
+   "fait": "rien changé, l’aide montre la ville et son fleuve"
+  },
+  {
+   "ou": "Les grandes villes (6 ans et plus)",
+   "quoi": "huit noms à regarder, puis ils disparaissent : beaucoup d’un coup",
+   "fait": "rien changé : on touche la carte aussi longtemps qu’on veut avant de partir"
+  }
+ ]
+}

@@ -77,3 +77,8 @@ Si la chanson d'origine a plus de syllabes que de notes dans une langue, on adap
 2. Graver, ouvrir la page dans un navigateur (Chromium et Playwright sont installés), regarder **chaque niveau** et **chaque langue** :
    rien ne se chevauche, les syllabes sont sous les bonnes notes, le niveau 10 est lisible. « Écouter » doit sonner juste : relire les accords à l'oreille de la théorie.
 3. Vérifier la mélodie et les paroles d'origine contre ce que l'on sait de la chanson : la source a été extraite automatiquement de l'ancienne page et peut contenir des erreurs.
+
+## « Premières notes » à l'écran
+
+La gravure du niveau 1 est une longue ligne. `disposer()` (`niveaux.js`) la recoupe aux barres de mesure, en autant de lignes qu'il faut pour que les notes soient les plus grosses
+possible sur l'écran du moment, et pose le piano dessous. Rien à changer dans la gravure ni dans le `.html`. Après une nouvelle chanson : `node partitions/outils/premieres.js nom_de_la_chanson`.

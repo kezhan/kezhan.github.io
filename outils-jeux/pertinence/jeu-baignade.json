@@ -12,6 +12,8 @@
   "7": "ensemble"
  },
  "pourquoi": "Drapeaux, gilet, appeler au lieu de sauter : des gestes justes, à redire au bord de l’eau avec un adulte.",
+ "parent": "Vous jouez celui qui appelle au secours, puis celui qui aide. À redire le jour de la baignade.",
+ "soir": false,
  "ensemble": [
   "Qui regarde ?",
   "Aider sans sauter",

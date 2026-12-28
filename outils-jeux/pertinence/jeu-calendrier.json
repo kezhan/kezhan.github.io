@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-calendrier",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Matin, midi, soir, puis les jours en petit train et les saisons. Hier et demain restent difficiles à 4 ans : en parler le soir aide.",
+ "ensemble": [
+  "Dire ensemble ce qu’on a fait hier, ce qu’on fera demain"
+ ],
+ "defauts": [
+  {
+   "ou": "Après une erreur (moments du jour, saisons)",
+   "quoi": "la voix disait « Ça, c’est l’hiver » devant l’image du printemps, la bonne réponse",
+   "fait": "corrigé : « Tu as touché l’hiver », puis comment trouver"
+  },
+  {
+   "ou": "Pourquoi y a-t-il des saisons ? (7 ans)",
+   "quoi": "la Terre penchée autour du Soleil : beaucoup d’adultes hésitent aussi",
+   "fait": "rien changé, l’aide dit quoi regarder"
+  }
+ ]
+}

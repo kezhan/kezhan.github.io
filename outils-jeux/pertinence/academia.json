@@ -1,0 +1,32 @@
+{
+ "jeu": "academia",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Une grande aventure : une bonne réponse donne sa force au compagnon. Un petit s’y perd au début ; un parent l’aide à trouver le chemin.",
+ "ensemble": [],
+ "defauts": [
+  {
+   "ou": "Le premier pas dans le village",
+   "quoi": "la flèche mène à l’herbe, mais on part facilement dans une autre direction",
+   "fait": "rien changé, l’Ombre et sa flèche restent visibles de loin"
+  },
+  {
+   "ou": "Montre un biscuit (5 ans)",
+   "quoi": "l’indice peut servir sans avoir compté : deux réponses s’en vont",
+   "fait": "rien changé, les indices sont comptés"
+  },
+  {
+   "ou": "Les autres langues",
+   "quoi": "allemand et luxembourgeois arrivent sans prévenir pour qui n’en a jamais entendu",
+   "fait": "rien changé, l’image et la voix guident"
+  }
+ ]
+}

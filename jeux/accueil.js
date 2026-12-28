@@ -15,6 +15,9 @@
   // ouvrir un jeu : on le retient, et retour.js saura ramener au même endroit
   function suivre(a, d) { a.href = '../' + d + '/'; a.addEventListener('click', function () { garder('jeux-derniers', [d].concat(derniers().filter(function (x) { return x !== d; })).slice(0, 200)); if (window.RETOUR) RETOUR.noter('sommaire', d); }); return a; }
 
+  // avec qui ce jeu se joue, à l'âge du joueur choisi (joueurs/avec.js) ; sans joueur, comme pour un petit
+  function avecQui(a, d) { var e = window.AVEC && AVEC.etiquette(d, j ? JR.age(j) : 4); if (e) a.appendChild(e); }
+
   /* ---------- la voix, pour qui ne lit pas encore ---------- */
   var parle = false, PORTE = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3.500 9.500h3.600L12 5.400v13.200l-4.900-4.100H3.500z" fill="currentColor"/><path d="M15.400 9.200a4 4 0 0 1 0 5.600M18 6.600a7.600 7.600 0 0 1 0 10.800"/></svg>'; try { parle = !!window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function'; } catch (e) { /* pas de voix */ }
   function dire(t) { if (!parle) return; try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; u.rate = 0.92; speechSynthesis.speak(u); } catch (e) { /* on lit */ } }
@@ -86,12 +89,12 @@
     var z = $('#ilotJeux'), v = derniers(), neuf = x.jeux.filter(function (d) { return v.indexOf(d) < 0; })[0]; $('#ilotNom').textContent = x.nom; $('#ilot').style.setProperty('--c', x.couleur); $('#ilotVue').src = 'monde/ilot-' + x.id + '.webp'; z.textContent = '';
     var r = venu && venu.dossier; if (r && ou[r] === x.id && M.suites[r]) z.appendChild(suiteDe(r));
     var q = M.fils.filter(function (f) { return f.pas.some(function (p) { return ou[p[0]] === x.id; }); }), u = $('#ilotFils ul'); u.textContent = ''; $('#ilotFils').hidden = !q.length; q.slice(0, 3).forEach(function (f) { u.appendChild(carteFil(f)); });
-    x.jeux.forEach(function (d) { var li = el('li'), a = suivre(el('a', d === neuf ? 'ici' : ''), d); a.dataset.jeu = d; a.appendChild(image(maquette(d), 300, 260, true)); if (d === neuf) a.appendChild(el('em', '', v.length ? 'À découvrir' : 'Pour commencer')); a.appendChild(el('b', '', jeu[d].titre)); a.appendChild(el('span', '', jeu[d].texte)); li.appendChild(a); ecoute(li, jeu[d].titre, jeu[d].texte); z.appendChild(li); });
+    x.jeux.forEach(function (d) { var li = el('li'), a = suivre(el('a', d === neuf ? 'ici' : ''), d); a.dataset.jeu = d; a.appendChild(image(maquette(d), 300, 260, true)); if (d === neuf) a.appendChild(el('em', '', v.length ? 'À découvrir' : 'Pour commencer')); a.appendChild(el('b', '', jeu[d].titre)); a.appendChild(el('span', '', jeu[d].texte)); avecQui(a, d); li.appendChild(a); ecoute(li, jeu[d].titre, jeu[d].texte); z.appendChild(li); });
   }
 
   /* ---------- la recherche ---------- */
   var liste = $('#liste'), champ = $('.cherche input'), tuiles = [], la = {};
-  function ranger(li) { var a = li.querySelector('a'), d = a.getAttribute('href').replace(/^\.\.\//, '').replace(/\/$/, ''), t = a.querySelector('b').textContent, p = a.querySelector('span').textContent; suivre(a, d); la[d] = 1; ecoute(li, t, p); tuiles.push({ li: li, mots: ' ' + sansAccent(t + ' ' + p + ' ' + (ou[d] ? ile[ou[d]].nom : '') + ' ' + (jeu[d] && D.lieux[jeu[d].lieu] || '')) }); }
+  function ranger(li) { var a = li.querySelector('a'), d = a.getAttribute('href').replace(/^\.\.\//, '').replace(/\/$/, ''), t = a.querySelector('b').textContent, p = a.querySelector('span').textContent; suivre(a, d); avecQui(a, d); la[d] = 1; ecoute(li, t, p); tuiles.push({ li: li, mots: ' ' + sansAccent(t + ' ' + p + ' ' + (ou[d] ? ile[ou[d]].nom : '') + ' ' + (jeu[d] && D.lieux[jeu[d].lieu] || '')) }); }
   [].slice.call(liste.children).forEach(ranger);
   D.jeux.forEach(function (x) { if (la[x.dossier]) return; var li = el('li'), a = el('a', 'jeu'); a.href = '../' + x.dossier + '/'; a.appendChild(image(x.apercu || 'apercus/' + x.dossier + '.jpg', 640, 360)); a.appendChild(el('b', '', x.titre)); a.appendChild(el('span', '', x.texte)); li.appendChild(a); liste.appendChild(li); ranger(li); });
   function filtrer() { var mots = sansAccent(champ.value).split(/\s+/).filter(Boolean), n = 0; tuiles.forEach(function (t) { var oui = mots.every(function (m) { return t.mots.indexOf(' ' + m.replace(/(.{3})[sx]$/, '$1')) >= 0; }); t.li.hidden = !oui; if (oui) n++; }); $('.trouve').textContent = !mots.length ? '' : n ? n + (n > 1 ? ' jeux trouvés.' : ' jeu trouvé.') : 'Aucun jeu trouvé. Essaie un autre mot, ou choisis une terre.'; }

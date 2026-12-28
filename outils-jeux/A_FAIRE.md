@@ -51,16 +51,16 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
-- [GR32](tickets/GR32.md) Les chansons : une ligne de musique minuscule en haut d'une page vide
-- [GR30](tickets/GR30.md) Le musée et les mille regards : l’image trop petite sur un téléphone debout
-- [GR31](tickets/GR31.md) Le microscope : les nombres à virgule trop tôt
-- [Q9](tickets/Q9.md) Pertinence des jeux : les quinze oubliés entre les lots
-- [GR29](tickets/GR29.md) Cahier : deux pages encore serrées, et les derniers « Effacer » en toutes lettres
-- [P15](tickets/P15.md) Le Moulin et l’Atelier des histoires : les mêmes dessins à refaire
+- [GR35](tickets/GR35.md) Jouer ensemble : faire relire les instruments du monde
+- [H24](tickets/H24.md) « Et avec tes briques ? » : les jeux continuent sur la table
+- [H25](tickets/H25.md) Le sport : on ne le voit pas, et il peut dire bien plus
+- [H26](tickets/H26.md) Programmer avec des briques et un moteur
+- [V3](tickets/V3.md) Drapeaux jumeaux : d'autres pays, et une vue d'ensemble
+- [GR33](tickets/GR33.md) Atelier des histoires : l’écran reste vide sur une tablette
+- [GR34](tickets/GR34.md) Le musée et les mille regards : l'image à mi-largeur sur une tablette debout
+- [S1](tickets/S1.md) À l'auteur : un site dédié aux jeux, se faire connaître, et plus tard la publicité
 - [GR26](tickets/GR26.md) Le safari : ce qui reste après GR23, et retrouver de la marge
-- [Q8](tickets/Q8.md) Montrer au parent avec qui chaque jeu se joue
 - [D13](tickets/D13.md) Luxembourg en vrai : ses grands lieux en 3D, avec un secret à trouver sur place
-- [H23](tickets/H23.md) Des briques de construction : que faire avec les pièces que l'on a ?
 - [M10](tickets/M10.md) L’horloge : la dernière phrase coupée par le bravo
 - [K39](tickets/K39.md) Voir l'ensemble, relier, creuser : jeu par jeu
 - [H21](tickets/H21.md) La malle : quatre photos, et les fils des nouveaux mots
@@ -68,7 +68,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [W3](tickets/W3.md) La langue des signes et le braille : parler avec les mains, lire avec les doigts
 - [W5](tickets/W5.md) Mon corps est à moi : dire non, demander, et les secrets qu’il faut dire
 - [H19](tickets/H19.md) Les grandes découvertes : de vrais portraits
-- [GR19](tickets/GR19.md) Jouer ensemble : les instruments de chaque pays
 - [GR18](tickets/GR18.md) La scène : un haka, avec des personnes maories
 - [M7](tickets/M7.md) Les grandes découvertes : relire les faits dits de mémoire
 - [M6](tickets/M6.md) La scène : faire relire les huit danses par des personnes qui les dansent

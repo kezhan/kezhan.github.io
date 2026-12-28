@@ -12,6 +12,7 @@
   "7": "seul"
  },
  "pourquoi": "On déplace la lampe, l’ombre grandit : on voit la réponse. À refaire le soir avec une vraie lampe de poche.",
+ "parent": "Vous éteignez la lampe et vous tenez la lampe de poche. L’enfant fabrique l’ombre.",
  "ensemble": [
   "La grande ombre"
  ],

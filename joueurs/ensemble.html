@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Parents : jouer ensemble</title>
+<meta name="theme-color" content="#dfe8fb">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="avec.css">
+<link rel="stylesheet" href="ensemble.css">
+<script src="joueurs.js"></script>
+</head>
+<body>
+<main>
+<header><a class="bouton" href="parents.html">← Parents</a><h1>Jouer ensemble</h1></header>
+<div class="rang qui" id="qui" role="group" aria-label="Avec quel enfant ?"></div>
+<section class="carte" id="soir">
+  <div class="rang titre"><h2>Ce soir, on joue ensemble</h2><button type="button" id="autres">D’autres idées</button></div>
+  <ul id="idees" aria-live="polite"></ul>
+</section>
+<section class="carte" id="tous">
+  <h2>Avec qui, jeu par jeu</h2>
+  <div class="rang" id="choix" role="group" aria-label="Avec qui"></div>
+  <p class="note" id="dit" role="status"></p>
+  <ul id="liste"></ul>
+</section>
+<p class="note">Chaque jeu a été essayé, écran par écran, pour des âges différents. C’est un avis : vous connaissez votre enfant mieux que nous.</p>
+</main>
+<script src="../ile-des-jeux/jeux.js"></script>
+<script src="../jeux/monde.js"></script>
+<script src="avec-liste.js"></script>
+<script src="avec-textes.js"></script>
+<script src="avec.js"></script>
+<script src="ensemble.js"></script>
+</body>
+</html>

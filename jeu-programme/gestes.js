@@ -147,7 +147,7 @@
     var t = [], pris = -1, m = function () {
       var d = G.quadrillage(q.l, q.h, t, true, pris, '#e2543b'), i = d.indexOf('<g class="cible'), p = function (x) { return (24 + x % q.l * 48) + ' ' + (24 + Math.floor(x / q.l) * 48); };
       d = d.slice(0, i) + q.deja.map(function (x) { return '<path class="fait" d="M' + p(x[0]) + 'L' + p(x[1]) + '" stroke="#2b3358" stroke-width="6"/>'; }).join('') + '<path class="axe" d="M' + (24 + q.axe * 48) + ' 6v' + (q.h * 48 - 12) + '" stroke="#e2543b" stroke-width="3" stroke-dasharray="9 7"/>' + d.slice(i);
-      z.innerHTML = d + '<button type="button" class="reprendre" data-k="x"' + (t.length || pris >= 0 ? '' : ' disabled') + '>Effacer le dernier trait</button>'; var b = document.getElementById('ok'); if (b) b.disabled = !t.length;
+      z.innerHTML = d + G.signe('x', 'Effacer le dernier trait', !(t.length || pris >= 0)); var b = document.getElementById('ok'); if (b) b.disabled = !t.length;
     };
     g.verifier(function () { var a = G.morceaux(q.l, t), b = G.morceaux(q.l, q.modele), c = G.morceaux(q.l, q.deja), sans = a.filter(function (x) { return c.indexOf(x) < 0; }), bien = sans.join() === b.join(); g.juger(bien, function () { t = q.modele.slice(); pris = -1; m(); }); if (!bien) g.conseil(b.some(function (x) { return a.indexOf(x) < 0; }) ? 'Il manque un trait. Compte les carreaux entre chaque sommet et l’axe.' : 'Il y a un trait de trop. Imagine que tu plies sur l’axe.'); }); m();
     g.toucher(z, function (k) { if (k === 'x') { if (pris >= 0) pris = -1; else t.pop(); } else if (pris < 0) pris = +k; else { if (pris !== +k) t.push([pris, +k]); pris = -1; } g.tic(); m(); });
@@ -186,7 +186,7 @@
     var k1 = g.clavier(z.lastChild, function (n) { g.juger(n === q.bon, function () { k1.mettre(q.bon); }, function () { k1.vider(); }); if (n !== q.bon) g.conseil('Pose la règle sur chacun des ' + N + ' côtés, note sa longueur, puis ajoute-les tous.'); });
   };
   G.tracer = function (z, vue, q, g) {
-    var t = [], pris = -1, m = function () { z.innerHTML = G.quadrillage(q.l, q.h, t, true, pris, '#e2543b') + '<button type="button" class="reprendre" data-k="x"' + (t.length || pris >= 0 ? '' : ' disabled') + '>Effacer le dernier trait</button>'; var b = document.getElementById('ok'); if (b) b.disabled = !t.length; };
+    var t = [], pris = -1, m = function () { z.innerHTML = G.quadrillage(q.l, q.h, t, true, pris, '#e2543b') + G.signe('x', 'Effacer le dernier trait', !(t.length || pris >= 0)); var b = document.getElementById('ok'); if (b) b.disabled = !t.length; };
     vue.hidden = false; vue.innerHTML = G.quadrillage(q.l, q.h, q.modele, false, -1, '#2b3358');
     g.verifier(function () { var a = G.morceaux(q.l, t), b = G.morceaux(q.l, q.modele), bien = a.join() === b.join(); g.juger(bien, function () { t = q.modele.slice(); pris = -1; m(); }); if (!bien) g.conseil(b.some(function (x) { return a.indexOf(x) < 0; }) ? 'Il manque un trait. Compare avec le modèle, carreau par carreau.' : 'Il y a un trait de trop. Compare avec le modèle.'); }); m();
     g.toucher(z, function (k) { if (k === 'x') { if (pris >= 0) pris = -1; else t.pop(); } else if (pris < 0) pris = +k; else { if (pris !== +k) t.push([pris, +k]); pris = -1; } g.tic(); m(); });

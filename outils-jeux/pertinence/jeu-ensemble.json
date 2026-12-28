@@ -10,11 +10,13 @@
   "4": "ensemble",
   "7": "ensemble"
  },
- "pourquoi": "Chacun sa partie autour de l’écran, et l’orchestre attend les retardataires. Seul, on peut essayer ; à deux, c’est un vrai concert.",
+ "pourquoi": "Chacun sa partie, et l’orchestre attend les retardataires. Cinq orchestres du monde montrent aussi pourquoi un instrument sonne ainsi.",
+ "parent": "Vous prenez chacun un instrument à l’écran. Gardez la partie la plus simple : c’est l’enfant qui mène.",
  "ensemble": [
   "Jouer ensemble",
   "Le chef d’orchestre",
-  "Avec ton instrument"
+  "Avec ton instrument",
+  "Le voyage des instruments"
  ],
  "defauts": [
   {
@@ -26,6 +28,11 @@
    "ou": "La mélodie à six touches",
    "quoi": "les touches sont étroites sur un téléphone",
    "fait": "rien changé, « Un seul bouton » est proposé d’abord aux petits"
+  },
+  {
+   "ou": "Le voyage des instruments",
+   "quoi": "des noms nouveaux à chaque musicien : gankogui, guitarrón, kempul",
+   "fait": "on touche, on entend d’abord l’instrument, puis une seule phrase courte est dite aux petits ; les fiches sont pour les plus grands"
   }
  ]
 }

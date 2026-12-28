@@ -3,7 +3,8 @@
 Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d'un compte est écrit dans le dépôt. Les consignes et l'état sont dans [CONSIGNES](CONSIGNES.md) ; ici, le métier. On ajoute une ligne quand on apprend quelque chose qui resservira.
 
 ## Comment le site tient ensemble
-- Tout est statique, sans construction : ce qui est dans le dépôt est ce qui est servi. Un envoi sur `master` publie. Au moment du déploiement, deux programmes de `.github/` ajoutent la mesure d'audience (`ajouter_mesure.py`) et la liste des fichiers à garder sans réseau (`liste_hors_ligne.py`) : une page en ligne a donc toujours une ligne de plus que dans le dépôt, c'est normal.
+- Tout est statique, sans construction : ce qui est dans le dépôt est ce qui est servi. Un envoi sur `master` publie. Au moment du déploiement, trois programmes ajoutent la mesure d'audience (`.github/ajouter_mesure.py`), ce que lit un moteur de recherche (`outils-jeux/trouver.js --poser` : titre, description, partage, plan du site, robots.txt) et la liste des fichiers à garder sans réseau (`.github/liste_hors_ligne.py`) : une page en ligne diffère donc toujours du dépôt, c'est normal.
+- Se faire trouver : l'adresse du site n'est écrite que dans `outils-jeux/trouver/site.json`. Un nouveau jeu ajoute sa ligne à `outils-jeux/trouver/textes.js` (les mots que tape un parent, une description vraie). Les pages pour les parents (`jeux/parents/`) sont fabriquées : on corrige `trouver/pages.js` ou la fiche, puis `node outils-jeux/trouver.js --ecrire` ; sur un conflit, la même commande. Le titre s'écrit « nom du jeu | mots cherchés » : le carnet de points coupe au « | ».
 - `joueurs/joueurs.js` est chargé par tous les jeux. Son en-tête décrit toutes les clés de mémoire. Ce qu'un jeu utilise : `Joueurs.resultat(juste)` après chaque réponse, `Joueurs.difficulte()` pour le niveau, `Joueurs.actif()` pour le joueur ; les points se gagnent tout seuls quand la partie enregistrée avance.
 - Un nouveau jeu garde sa partie sous une seule clé ; il l'ajoute à `PARTIES` (joueurs.js), sinon elle ne suit pas le joueur quand on en change.
 - Le graphisme suit le niveau : `joueurs/ton.js` et `ton.css`. 0 dessins, 1 sobre (vers le collège), 2 nuit et courbes (vers le lycée). Trois listes dans joueurs.js : `TON_SANS` (la scène est le jeu), `TON_NUIT` (titres clairs, donc fond sombre), `TON_COURBES` (où le ton 2 existe). Un nouveau jeu : l'essayer avec `captures.js --decor=1` et `--decor=2`, puis le ranger.
@@ -29,8 +30,11 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 | Le poids du site publié (900 Mo au plus, aucun dossier de captures) | `node outils-jeux/poids.js`, `--fichiers` pour les plus gros ; mesures et suites : `outils-jeux/poids.md` |
 | Une image PNG en WebP, la même au pixel près | `python3 outils-jeux/webp.py fichier.png`, puis changer les appels |
 | Les chansons rangées serrées se déplient à l'identique | `node partitions/outils/gravures.js` |
+| Les premières notes des chansons remplissent la feuille ; après une retouche du code, l'écoute, « À toi ! » et le rythme sont comme avant | `node partitions/outils/premieres.js` ; `--jeux --avant=COPIE --niveaux=0,2,9 chanson` (COPIE : un `git worktree` d'avant) |
+| Le cahier sur téléphone : relier, ranger, trier, ordre et frise tiennent jusqu’à « Vérifier », toutes les étiquettes posées. Mesurer la question remplie : vide, elle tenait souvent, pleine, elle défilait | `node jeu-programme/outils/tient.js` (`--classe=…`, `--tirages=3`) |
 | Chercher et vérifier une vidéo | `python3 outils-jeux/youtube.py "…"` |
 | Les phrases luxembourgeoises et leurs sons | `node jeu-langues/outils/phrases_lod.js` |
+| Titres, descriptions, plan du site, pages pour les parents : le contrôle | `node outils-jeux/trouver.js`, `--ecrire` pour refaire les pages |
 | L'icône de l'application | `node jeux/outils/icone.js ilot-nature` |
 | Sculpter une créature | `academia/outils3d/creatures.py` : son en-tête dit tout, avec `MESHOPT` |
 

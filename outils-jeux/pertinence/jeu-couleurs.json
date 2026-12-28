@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-couleurs",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Verser deux peintures et voir Léon changer de couleur : l’erreur elle-même apprend quelque chose. Puis les gouttes se comptent.",
+ "ensemble": [
+  "Mélanger de vraies peintures"
+ ],
+ "defauts": [
+  {
+   "ou": "Un peu plus clair, un peu plus foncé (4 ans)",
+   "quoi": "« Verse deux gouttes » : il faut compter en plus de choisir",
+   "fait": "rien changé, le pot qui convient brille après une erreur"
+  },
+  {
+   "ou": "Les projecteurs (7 ans)",
+   "quoi": "rouge et vert font jaune : le contraire de la peinture, très étonnant",
+   "fait": "rien changé : une phrase l’annonce, et l’essayer convainc"
+  }
+ ]
+}
