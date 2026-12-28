@@ -60,7 +60,7 @@ function chargerAtlas(scene, cles){
   if (!a.length) return [];
   a.forEach(c => {
     const t = typeAtlas(c), q = ESSAIS[c] ? `?essai=${ESSAIS[c]}` : "";
-    scene.load.atlas("hd_" + c, `${DOSSIER_HD}/${t}/${c}.png${q}`, `${DOSSIER_HD}/${t}/${c}.json${q}`);
+    scene.load.atlas("hd_" + c, `${DOSSIER_HD}/${t}/${c}.webp${q}`, `${DOSSIER_HD}/${t}/${c}.json${q}`);
   });
   scene.load.once("complete", () => {
     const encore = [];

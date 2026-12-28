@@ -26,7 +26,7 @@ function avancerDialogue(){ return dialogueOuvert() && !!DLG.suivante && DLG.sui
 function portraitDialogue(cle){
   const box = $("dlgPortrait"); box.innerHTML = ""; box.hidden = !cle;
   if (!cle) return;
-  if (typeAtlas(cle) === "humains") { const img = el("img"); img.alt = ""; box.append(img); imageReessayee(img, `${DOSSIER_HD}/portraits/${cle}.png`); }
+  if (typeAtlas(cle) === "humains") { const img = el("img"); img.alt = ""; box.append(img); imageReessayee(img, `${DOSSIER_HD}/portraits/${cle}.webp`); }
   else box.append(imageHD(cle, "face", 72));
 }
 

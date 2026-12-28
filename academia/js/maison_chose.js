@@ -14,7 +14,7 @@
    La lunette de l'Observatoire n'a pas cet écran : elle ouvre la coupole (js/coupole.js). */
 if (!ECRANS.includes("chose")) ECRANS.push("chose");   // one more screen for montrer() (js/outils.js)
 const CHOSE = {c: null, occupe: false, tour: 0};
-const srcChose = c => c.image || `${DOSSIER_HD}/${c.dossier || "interieurs"}/chose_${c.region}_${c.id}.png`;
+const srcChose = c => c.image || `${DOSSIER_HD}/${c.dossier || "interieurs"}/chose_${c.region}_${c.id}.webp`;
 // a thing of a quarter of the village (js/quartiers.js) says its own subject, language and resident; a house's thing has the house's
 const matiereChose = c => c.matiere || regionDe(c.region).matiere;
 const habitantChose = c => c.habitant || (MAISONS[c.region] && MAISONS[c.region].habitant) || null;
@@ -59,7 +59,7 @@ function ouvrirChose(c){
   $("choseTitre").textContent = majuscule(c.nom);
   $("choseEtincelles").textContent = p.etincelles;
   const h = habitantChose(c);
-  imageReessayee($("chosePortrait"), `${DOSSIER_HD}/portraits/${h ? h.cle : "sage"}.png`);
+  imageReessayee($("chosePortrait"), `${DOSSIER_HD}/portraits/${h ? h.cle : "sage"}.webp`);
   const i = document.createElement("img");
   i.alt = ""; i.draggable = false; imageReessayee(i, srcChose(c));
   $("choseDessin").replaceChildren(i);

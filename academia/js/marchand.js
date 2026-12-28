@@ -70,7 +70,7 @@ function ouvrirBoutique(){
   const c = actif();
   BOUTIQUE.choix = null; BOUTIQUE.pour = c ? c.famille : null; BOUTIQUE.dernier = null; BOUTIQUE.ouverte = performance.now();
   montrer("boutique");
-  imageReessayee($("portraitMarchand"), `${DOSSIER_HD}/portraits/marchand.png`);
+  imageReessayee($("portraitMarchand"), `${DOSSIER_HD}/portraits/marchand.webp`);
   dessinerBoutique();
   const premiere = !p.histoire.boutique;
   if (premiere) { p.histoire.boutique = new Date().toISOString(); sauver(); }

@@ -16,7 +16,7 @@
    Autocollants : outils/village/scripts/autocollants.py (assets/hd/autocollants, assets/leger/autocollants). */
 if (!ECRANS.includes("missions")) ECRANS.push("missions");   // one more screen for montrer() (js/outils.js)
 const MISSIONS_PAR_JOUR = 3;
-const srcAutocollant = id => `${DOSSIER_HD}/autocollants/${id}.png`;
+const srcAutocollant = id => `${DOSSIER_HD}/autocollants/${id}.webp`;
 // the stickers, the catalogue the album of the bag reads (js/album.js says « L'autocollant ${nom} ») :
 // AUTOCOLLANTS[id] = {nom (« du soleil », after « l'autocollant »), titre (« Le soleil », to show), image (its drawing,
 // in the quality of the game)}
@@ -224,7 +224,7 @@ function dessinMissionDom(m){
   if (c) { f.append(imageHD(cleDe(c), "face", 64)); if (d.icone) f.append(iconeDom(d.icone, "mission-badge")); }
   else if (d.portraits) {   // the villagers to visit, side by side
     const g = el("span", "mission-portraits");
-    d.portraits.forEach(k => { const i = el("img"); i.alt = ""; imageReessayee(i, `${DOSSIER_HD}/portraits/${k}.png`); g.append(i); });
+    d.portraits.forEach(k => { const i = el("img"); i.alt = ""; imageReessayee(i, `${DOSSIER_HD}/portraits/${k}.webp`); g.append(i); });
     f.append(g);
   }
   else if (d.jardin) { const i = el("img", "mission-jardin"); i.alt = ""; i.src = srcJardin(d.jardin); f.append(i); }
@@ -284,7 +284,7 @@ function ouvrirMissions(){
   p.histoire.missions_vues = new Date().toISOString();
   if (mj) p.histoire.jour_dit = p.histoire.missions_vues;   // noted once really said (the recordings' index loaded)
   sauver();
-  imageReessayee($("missionsSage"), `${DOSSIER_HD}/portraits/sage.png`);
+  imageReessayee($("missionsSage"), `${DOSSIER_HD}/portraits/sage.webp`);
   titreMissions();
   dessinerMissions();
   const l = missionsDuJour(), restent = l.filter(m => !m.fait).length;

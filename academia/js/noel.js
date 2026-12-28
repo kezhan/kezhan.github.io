@@ -108,7 +108,7 @@ function annoncerNoel(texte, langue = "lb"){
 const NEIGE_NOEL = {champ: null, image: 0, dernier: 0, k: 1, dessins: null};
 function preparerDecorNoel(){
   if ($("noelDecor")) return;
-  const ecran = $("noel"), d = el("div", "noel-decor"), fonds = n => `${DOSSIER_HD}/fonds/${n}.png`;
+  const ecran = $("noel"), d = el("div", "noel-decor"), fonds = n => `${DOSSIER_HD}/fonds/${n}.webp`;
   d.id = "noelDecor"; d.setAttribute("aria-hidden", "true");
   const image = (classe, nom, style) => { const i = el("img", classe); i.alt = ""; i.src = fonds(nom); if (style) i.style.cssText = style; d.append(i); return i; };
   image("noel-lune", "lune");
@@ -185,8 +185,8 @@ function ouvrirNoel(){
   preparerDecorNoel();
   montrer("noel");
   lancerNeigeNoel();
-  imageReessayee($("noelPortrait"), `${DOSSIER_HD}/portraits/sage.png`);
-  imageReessayee($("noelSapinImage"), `${dossierPlace()}sapin_noel.png`);
+  imageReessayee($("noelPortrait"), `${DOSSIER_HD}/portraits/sage.webp`);
+  imageReessayee($("noelSapinImage"), `${dossierPlace()}sapin_noel.webp`);
   $("panneauNoel").classList.add("cache");
   $("noelCadeau").hidden = true; ECRAN_NOEL.ouvert = false;
   dessinerNoel();
@@ -224,7 +224,7 @@ function dessinerNoel(){
     v.dataset.jour = b.jour; v.dataset.couleur = b.couleur;
     v.style.left = `${hx / 288 * 100}%`; v.style.top = `${hy / NOEL_HAUTEUR * 100}%`;
     v.setAttribute("aria-label", b.accrochee ? `La boule ${BOULE_FEMININ[b.couleur]}` : `La boule du ${b.jour} décembre`);
-    if (b.accrochee) { const im = el("img"); im.alt = ""; im.src = `${dossierPlace()}boule_${b.couleur}.png`; v.append(im); }
+    if (b.accrochee) { const im = el("img"); im.alt = ""; im.src = `${dossierPlace()}boule_${b.couleur}.webp`; v.append(im); }
     v.onclick = () => toucherBoule(i);
     return v;
   }));

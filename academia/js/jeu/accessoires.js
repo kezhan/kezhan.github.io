@@ -52,7 +52,7 @@ function chargerPorte(scene, cle, fini, marche){
   const d = scene.accDemandes || (scene.accDemandes = new Set());
   if (d.has(k)) return;   // asked once per scene at a time (a companion redrawn meanwhile waits for the same sheet)
   d.add(k);
-  scene.load.atlas(k, srcPorte(cle, "png", marche), srcPorte(cle, "json", marche));
+  scene.load.atlas(k, srcPorte(cle, "webp", marche), srcPorte(cle, "json", marche));
   scene.load.once("complete", () => d.delete(k));
   if (!scene.load.isLoading()) scene.load.start();
 }
@@ -109,7 +109,7 @@ function habillerDom(fig, c, acc){
     Object.assign(fig.style, {position: "absolute", left: pc(-x0, lw), top: pc(-y0, lh), width: pc(1, lw), height: pc(1, lh)});
     const S = j.meta.size, d = el("div", "acc-couche"), part = (o, total, cadre) => total > cadre ? 100 * o / (total - cadre) : 0;
     Object.assign(d.style, {left: pc(b[0] - x0, lw), top: pc(b[1] - y0, lh), width: pc(b[2], lw), height: pc(b[3], lh),
-      backgroundImage: `url(${srcPorte(cle, "png")})`, backgroundSize: `${100 * S.w / w}% ${100 * S.h / hh}%`,
+      backgroundImage: `url(${srcPorte(cle, "webp")})`, backgroundSize: `${100 * S.w / w}% ${100 * S.h / hh}%`,
       backgroundPosition: `${part(x, S.w, w)}% ${part(y, S.h, hh)}%`});
     boite.append(d);
   });
@@ -126,7 +126,7 @@ function accessoireDom(id){
     if (!fr) return;
     const {x, y, w, h} = fr.frame, S = j.meta.size, part = (o, total, cadre) => total > cadre ? 100 * o / (total - cadre) : 0;
     d.style.setProperty("--a", (w / h).toFixed(4));
-    Object.assign(d.style, {backgroundImage: `url(${srcAcc("png")})`,
+    Object.assign(d.style, {backgroundImage: `url(${srcAcc("webp")})`,
       backgroundSize: `${100 * S.w / w}% ${100 * S.h / h}%`, backgroundPosition: `${part(x, S.w, w)}% ${part(y, S.h, h)}%`});
   });
   return d;

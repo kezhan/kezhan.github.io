@@ -30,7 +30,7 @@ function imagesChantiers(p = P()){
   });
 }
 function chargerChantiersHD(load, noms = imagesChantiers()){
-  noms.forEach(n => { if (!load.textureManager.exists("ch_" + n)) load.image("ch_" + n, `${DOSSIER_HD}/chantiers/${n}.png`); });
+  noms.forEach(n => { if (!load.textureManager.exists("ch_" + n)) load.image("ch_" + n, `${DOSSIER_HD}/chantiers/${n}.webp`); });
 }
 
 class ChantiersIle {

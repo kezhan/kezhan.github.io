@@ -3,7 +3,7 @@
    volent jusqu'au compteur et le tampon « Erreur réparée ! ». Les mêmes pièces que le jeu (outils/effets/,
    assets/hd/effets ou assets/leger/effets), animées par le navigateur (Web Animations).
    Rien en recette ni pour qui préfère moins de mouvement (calme()) : le compteur compte et le tampon se montre, sans bouger. */
-const pieceDom = nom => `${DOSSIER_HD}/effets/${nom}.png`;
+const pieceDom = nom => `${DOSSIER_HD}/effets/${nom}.webp`;
 const CONFETTIS = ["confetti_rose", "confetti_bleu", "confetti_vert", "confetti_jaune", "confetti_violet"];
 const entreDom = (a, b) => a + Math.random() * (b - a);
 

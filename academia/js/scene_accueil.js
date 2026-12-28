@@ -9,7 +9,7 @@
   if (typeof preparerVitrine === "function") preparerVitrine.fait = true;   // no photo of the village any more
   const scene = document.createElement("div");
   scene.id = "sceneAccueil"; scene.className = hiver ? "hiver" : ""; scene.setAttribute("aria-hidden", "true");
-  const nuages = [1, 2, 3, 4, 1].map((n, i) => `<i class="sc-nuage n${i + 1}" style="background-image:url(${DOSSIER_HD}/fonds/nuage${n}.png)"></i>`).join("");
+  const nuages = [1, 2, 3, 4, 1].map((n, i) => `<i class="sc-nuage n${i + 1}" style="background-image:url(${DOSSIER_HD}/fonds/nuage${n}.webp)"></i>`).join("");
   const flocons = hiver ? `<div class="sc-neige">${Array.from({length: 9}, (_, i) =>
     `<i style="left:${(i * 37 + 5) % 100}%;--d:${9 + (i * 7) % 8}s;--r:${-(i * 13) % 17}s;--t:${6 + (i * 5) % 6}px;--x:${((i * 29) % 90) - 45}px"></i>`).join("")}</div>` : "";
   // devant les Gardiens, un muret de pierres sèches (coiffé de neige l'hiver, de mousse et de fleurs l'été)
@@ -17,10 +17,10 @@
     + (hiver ? `<path d="M-2 30C-4 8 24 2 60 6C110 -2 160 4 205 3C255 -3 300 5 345 3C384 0 406 10 402 31C392 42 380 28 366 30C350 44 336 32 318 30C296 40 280 28 258 31C238 44 220 30 198 31C176 40 160 30 138 30C118 43 100 31 82 31C62 40 48 30 32 31C18 42 4 42 -2 30Z" fill="#BCD7EC"/><path d="M-2 25C-4 4 24 -2 60 2C110 -5 160 0 205 0C255 -5 300 1 345 0C384 -3 406 6 402 26C392 36 380 22 366 24C350 37 336 26 318 24C296 33 280 22 258 25C238 37 220 24 198 25C176 33 160 24 138 24C118 36 100 25 82 25C62 33 48 24 32 25C18 35 4 35 -2 25Z" fill="#FFF"/>`
       : `<path d="M0 26C0 10 14 8 40 9H360C388 7 402 12 400 27C384 34 376 22 360 23C340 34 326 22 300 23C276 30 250 21 226 23C200 34 180 22 150 23C128 30 104 21 84 23C62 33 44 22 28 24C16 32 4 32 0 26Z" fill="#3F9A4B"/>`) + "</svg>";
   // création et choix : des bosquets aux deux coins, au premier plan, à la place du village que la carte cachait
-  const plante = n => `<img src="${DOSSIER_HD}/fonds/${n}.png" alt="">`;
+  const plante = n => `<img src="${DOSSIER_HD}/fonds/${n}.webp" alt="">`;
   const bord = c => `<div class="sc-bord ${c}">${(hiver ? ["sapin_neige", "sapin_neige", "cailloux"] : ["sapin", "sapin", "buisson_fleuri", "fleurs_rose"]).map(plante).join("")}</div>`;
   scene.innerHTML = `<div class="sc-soleil"></div>${nuages}
-    <img class="sc-mont m1" src="${DOSSIER_HD}/fonds/loin_montagne1.png" alt=""><img class="sc-mont m2" src="${DOSSIER_HD}/fonds/loin_montagne2.png" alt="">
+    <img class="sc-mont m1" src="${DOSSIER_HD}/fonds/loin_montagne1.webp" alt=""><img class="sc-mont m2" src="${DOSSIER_HD}/fonds/loin_montagne2.webp" alt="">
     <svg class="sc-colline c1" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 90C200 20 380 10 600 70S1020 120 1200 50V200H0Z"/></svg>
     <svg class="sc-colline c2" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 60C260 0 460 40 660 100S1040 130 1200 90V200H0Z"/></svg>
     <img class="sc-village" src="assets/moderne/village_${hiver ? "hiver" : "ete"}.webp" alt="">

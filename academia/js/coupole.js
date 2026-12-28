@@ -22,7 +22,7 @@ function vuesCoupole(p = P()){ if (!p.coupole) p.coupole = {vues: []}; return p.
 async function ouvrirCoupole(){
   const p = P(); if (!p) return;
   montrer("coupole");
-  imageReessayee($("coupoleSage"), `${DOSSIER_HD}/portraits/sage.png`);
+  imageReessayee($("coupoleSage"), `${DOSSIER_HD}/portraits/sage.webp`);
   $("coupoleEtincelles").textContent = p.etincelles;
   $("panneauCoupole").classList.add("cache");
   $("coupoleNom").hidden = true; COUPOLE.choisie = null;

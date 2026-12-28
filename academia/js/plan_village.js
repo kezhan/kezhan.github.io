@@ -18,14 +18,14 @@ function ouvrirPlan(){
   if (!histoireDe().plan) noterHistoire("plan");   // the little bubble over the board goes
   if (typeof noterJournal === "function") noterJournal("plan", {});
   const petit = p.age <= 5, vus = quartiersDe(p).visites, visiteur = typeof visiteurDuJour === "function" ? visiteurDuJour(p) : null;
-  imageReessayee($("planFond"), `${dossierQuartiers()}plan_fond.png`);
-  imageReessayee($("planPortrait"), `${DOSSIER_HD}/portraits/sage.png`);
+  imageReessayee($("planFond"), `${dossierQuartiers()}plan_fond.webp`);
+  imageReessayee($("planPortrait"), `${DOSSIER_HD}/portraits/sage.webp`);
   $("planLieux").replaceChildren(...Object.keys(PLAN_LIEUX).map(id => {
     const Q = QUARTIERS[id], [x, y] = PLAN_LIEUX[id], b = el("button", "plan-lieu" + (vus[id] ? " vu" : ""));
     b.type = "button"; b.dataset.quartier = id; b.style.setProperty("--x", x); b.style.setProperty("--y", y);   // placed by style_quartiers.css
     b.setAttribute("aria-label", majuscule(Q.nom));
     const i = document.createElement("img");
-    i.alt = ""; i.draggable = false; imageReessayee(i, `${dossierQuartiers()}picto_${id}.png`);
+    i.alt = ""; i.draggable = false; imageReessayee(i, `${dossierQuartiers()}picto_${id}.webp`);
     b.append(i);
     if (!petit) b.append(el("span", "plan-nom", majuscule(Q.nom)));
     if (vus[id]) b.append(iconeDom("coche", "plan-vu"));

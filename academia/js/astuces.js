@@ -14,7 +14,7 @@ function astucePotion(panneau){
   if (!potion || potion.disabled) return null;
   vu.potionMontree = (vu.potionMontree || 0) + 1; sauver();
   const bulle = el("div", "astuce", `<img alt=""><p></p>`);
-  bulle.querySelector("img").src = `${DOSSIER_HD}/portraits/sage.png`;
+  bulle.querySelector("img").src = `${DOSSIER_HD}/portraits/sage.webp`;
   bulle.querySelector("p").textContent = affiche(ASTUCE_POTION);
   bulle.hidden = true; document.body.append(bulle);
   let fini = false;

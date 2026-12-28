@@ -15,7 +15,7 @@ const RESERVE = {id: null, occupe: false};
 function imgLieu(nom, cls){
   const i = document.createElement("img");
   i.className = cls || ""; i.alt = ""; i.draggable = false; i.decoding = "async";
-  imageReessayee(i, `${DOSSIER_HD}/lieux/${nom}.png`);
+  imageReessayee(i, `${DOSSIER_HD}/lieux/${nom}.webp`);
   return i;
 }
 // a line of the sentinel, written in its bubble and said by the voice (a language place's word by its recording)
@@ -32,7 +32,7 @@ function ouvrirLieu(id){
   montrer("reserve");
   $("reserve").dataset.lieu = id;
   $("reserveTitre").textContent = majuscule(LIEUX_RESERVES[id].nom);
-  imageReessayee($("reserveSentinelle"), `${DOSSIER_HD}/lieux/sentinelle.png`);
+  imageReessayee($("reserveSentinelle"), `${DOSSIER_HD}/lieux/sentinelle.webp`);
   $("panneauReserve").classList.add("cache");
   $("reserveDessin").replaceChildren(imgLieu("lieu_" + id, "lieu"));
   voirLieu(id);
