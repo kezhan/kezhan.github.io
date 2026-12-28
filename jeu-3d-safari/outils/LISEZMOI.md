@@ -26,6 +26,7 @@ Rien ici n'est chargé par le jeu : ce sont les scripts qui ont fabriqué `../mo
 - `fonte.py` : fond les pièces d'un animal en une seule peau, la réduit, puis pose les yeux, la truffe et la bouche sur la peau réduite.
 - `../betes.js` : ce que le jeu ajoute sans rien télécharger : rides, écailles, plumes, taches, touffes de poils, regard, paupières,
   respiration. Aux qualités 3 et 4, l'animal redevient lisse, sans poils.
+- La taille d’un œil (troisième nombre de `yeux`) n’est arrivée au jeu qu’au ticket GR22 : les modèles faits avant (caïman, capucin, dromadaire, girafe, jaguar, ours, ourson, toucan, zèbre) ont encore un œil d’un centième de leur longueur. En refaire un change son œil : le regarder.
 - `outils/pres.js dossier [--animaux=ours,lion] [--q=0] [--calme] [--tete] [--racine=ancienne version]` : une planche de huit vues par animal, ou de la tête seule avec `--tete`.
 - `outils/images.js` : refait les portraits `images/*.webp` de « La piste du ranger » ; à relancer quand un modèle change.
 - Ce qu'un animal peut ajouter à ses mesures : `teinte` (une couleur nette selon l'endroit, posée après le fondu), `tisse` (une peau en anneaux réguliers

@@ -206,7 +206,7 @@ def fabrique_fondu(spec, sortie):
     N = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('normal', N); N = N.reshape(-1, 3); N[d0:] = [b[3] for b in B['i']]
     me.normals_split_custom_set_from_vertices(N.tolist()); arm = armature('animal', os); ob.parent = arm
     for i, y in enumerate(spec.get('yeux', [])):
-        for s in 'GD': arm.data.bones[f'oeil.{s}']['r'] = y[2]          # le rayon de l'œil : le jeu pose le globe (betes.js)
+        for s in 'GD': arm.pose.bones[f'oeil.{s}']['r'] = y[2]          # sur l'os de pose, le seul que l'export garde (sinon le jeu prend un centième de la longueur) : le rayon de l'œil : le jeu pose le globe (betes.js)
     m = ob.modifiers.new('Armature', 'ARMATURE'); m.object = arm
     if 'phase' in spec:
         uv = me.uv_layers.new(name='uv'); q = [(a, 1 - b) for a, b in map(spec['phase'], F.v)]      # l'export retourne la seconde valeur

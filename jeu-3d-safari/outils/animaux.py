@@ -74,7 +74,7 @@ LION = dict(
            (-.3, 1.0, .13, .1, .16), (0, 1.02, .2, .17, .25), (.5, 1.0, .21, .16, .26), (.95, 1.02, .23, .19, .34), (1.22, 1.08, .2, .19, .28),
            (1.45, 1.22, .16, .165, .18), (1.66, 1.33, .165, .15, .17, 2.2), (1.81, 1.33, .15, .122, .165, 2.3), (1.95, 1.282, .100, .088, .14, 2.5), (ML(2.06), 1.262, .088, .064, .128, 2.6), (ML(2.13), 1.254, .080, .052, .114, 2.6), (ML(2.165), 1.247, .058, .038, .084, 2.4)],
     os=chaine(['bassin', 'dos', 'poitrine', 'cou1', 'tete'], [6, 7, 8, 9, 11, 16], None) + chaine(['queue1', 'queue2', 'queue3', 'queue4'], [5, 4, 3, 2, 0], 'bassin'),
-    yeux=[(1.9, 1.366, .025, .55, .7, .078)],
+    yeux=[(1.9, 1.366, .034, .404, .7, .078)],
     coul=dict(dos=lin('#c08c3c'), flanc=lin('#d6a552'), ventre=lin('#f0dcae'), patte_sombre=0), peau=lion_peau, teinte=lion_teinte, volumes=lion_volumes, extras=lion_extras,
     pattes=[
         membre_de('felin_ar', 'ar', 'bassin', -.08, .15, .98, serre=.03, bout=COUSSIN(.17, .13, .075, av=.02), dessus=None),
@@ -176,7 +176,7 @@ def elephant(bebe=False):
         S['corps'] = [(rap(x, z)[0], rap(x, z)[1], w * (1.12 if 8 < i < 12 else 1.02), h * (1.1 if 8 < i < 12 else 1), b * (1.08 if 8 < i < 12 else 1)) + tuple(e) for i, (x, z, w, h, b, *e) in enumerate(S['corps'])]
         S['corps'] = [(x * k, z * k, w * k, h * k, b * k) + tuple(e) for x, z, w, h, b, *e in S['corps']]
     S['os'] = chaine(['bassin', 'dos', 'poitrine', 'cou1', 'tete', 'trompe1', 'trompe2', 'trompe3', 'trompe4'], [4, 6, 7, 8, 9, 11, 13, 14, 15, 17], None) + chaine(['queue1', 'queue2'], [3, 2, 0], 'bassin')
-    S['yeux'] = [((1.98 if not bebe else 1.86) * k, (2.93 if not bebe else 3.02) * k, .058 * k * (1.45 if bebe else 1), .45, .35)]
+    S['yeux'] = [((1.98 if not bebe else 1.86) * k, (2.93 if not bebe else 3.02) * k, .066 * k * (.96 if bebe else 1), .56 if bebe else .45, .35)]
     S['peau'] = lambda c, u, cy, p: NOIR if u < .55 else mel(c, rose, .22 * doux((u - 12) / 4))        # la trompe tire un peu sur le rose
     S['coul'] = dict(dos=gris2, flanc=gris, ventre=clair, patte_sombre=.15)
     dz = .1 if bebe else 0; dx = -.09 if bebe else 0
@@ -492,7 +492,7 @@ PHOQUE = dict(
     corps=[(-.6, .105, .05, .03, .035), (-.5, .115, .075, .055, .065), (-.3, .165, .155, .12, .15), (-.05, .205, .215, .165, .195), (.2, .215, .22, .175, .205),
            (.42, .225, .19, .155, .2), (.56, .285, .135, .115, .15), (.64, .36, .105, .09, .11), (.71, .418, .09, .08, .085, 2.1), (.78, .405, .06, .045, .055, 2.2), (.815, .4, .035, .028, .034)],
     os=chaine(['bassin', 'dos', 'poitrine', 'cou1', 'tete'], [3, 4, 5, 6, 7, 10], None) + chaine(['queue1'], [3, 0], 'bassin'),
-    yeux=[(.765, .448, .0205, .5, .9)], phase=lambda v: (1.0, doux((v[2] - .13) / .1) * doux((v[0] + .52) / .1) * (1 - doux((v[0] - .55) / .1)) * (0 if abs(v[1]) > .24 else 1)),
+    yeux=[(.765, .448, .0165, .62, .9)], phase=lambda v: (1.0, doux((v[2] - .13) / .1) * doux((v[0] + .52) / .1) * (1 - doux((v[0] - .55) / .1)) * (0 if abs(v[1]) > .24 else 1)),
     coul=dict(dos=lin('#545c64'), flanc=lin('#7e868c'), ventre=lin('#cdd2d0')), volumes=phoque_volumes, extras=phoque_extras,
     os_plus=[('nageoire.G', (.42, .15, .12), (.46, .32, .02), 'poitrine'), ('nageoire.D', (.42, -.15, .12), (.46, -.32, .02), 'poitrine')],
     pattes=[])
@@ -526,7 +526,7 @@ def renard(nom, k, pal, oreil, queue, corps=1.0, museau=1.0, joue=1.0, peau=None
     return S
 
 RENARD = renard('renard', .95, dict(dos=lin('#fbf9f2'), flanc=lin('#fdfbf4'), ventre=lin('#fdfbf4'), patte_sombre=0, oreille=lin('#ece0d4'), bord=lin('#fdfbf4')),
-                (.048, .030), 1.45, corps=1.22, museau=.60, joue=1.3, profil=lambda s: (1 - s ** 2.6) ** .6, patte=1.25, oeil=lambda k: (.0112 * k, .92, .55, .0315 * k))
+                (.048, .030), 1.45, corps=1.22, museau=.60, joue=1.3, profil=lambda s: (1 - s ** 2.6) ** .6, patte=1.25, oeil=lambda k: (.0126 * k, .74, .55, .0315 * k))
 
 # ================================================================== LE DÉSERT DU SAHARA (Afrique)
 def fennec_peau(c, u, cy, p):
@@ -620,7 +620,7 @@ VIPERE = dict(
     nom='vipere', cible=0,
     corps=[(x, max(b, .0068) if x > .28 else b, w, h, b, 2.15) for x, w, h, b in _V],
     os=chaine(['bassin'] + [f'c{i:02d}' for i in range(1, 18)] + ['cou1', 'tete'], _O + [10.6, 17], None),
-    yeux=[(.2705, .0150, .0024, 1.15, .40)], phase=lambda v: (0, 0), tisse=vipere_tisse,
+    yeux=[(.2705, .0150, .0031, .62, .40)], phase=lambda v: (0, 0), tisse=vipere_tisse,
     coul=dict(dos=lin('#d9b47a'), flanc=lin('#e6c690'), ventre=lin('#f6e8c8')), extras=vipere_extras, pattes=[])
 
 

@@ -12,6 +12,7 @@ export const MILIEUX = [
     arrivee: 'Le désert du Sahara, en Afrique : du sable, des cailloux, presque jamais de pluie.' }
 ];
 
+// histoire : une question posée dans l'album (dès 7 ans), la bonne réponse en premier (le jeu les mélange), puis ce qu'il y a derrière. Sources : outils-jeux/sources.md
 // place : dr = distance à la piste (vers l'extérieur), s = décalage le long de la piste (mètres) ; ech = grossissement dans le jeu
 // tour = le petit circuit que l'animal parcourt (demi-axes en mètres), vit = sa vitesse de marche (m/s)
 export const ANIMAUX = [
@@ -79,6 +80,8 @@ export const ANIMAUX = [
     classe: 'mammifère', regime: 'carnivore', mange: 'Il pêche des poissons et des crevettes sous la glace.',
     signe: 'Le phoque est gris, tout rond, sans pattes : il a des nageoires.',
     fait: 'Il vit dans l’eau mais respire de l’air : il garde des trous ouverts dans la glace pour remonter respirer.',
+    histoire: { q: 'L’eau est toute noire sous la glace. À ton avis, à quoi servent ses moustaches ?', r: ['À sentir l’eau bouger', 'À se tenir chaud', 'À faire joli'],
+      puis: 'Un poisson qui nage laisse derrière lui des remous. Des savants ont bandé les yeux d’un phoque commun, un cousin de celui-ci : il a suivi la trace d’un petit sous-marin. Quand on a couvert ses moustaches, il l’a perdue !' },
     pres: 'Sur la glace, il ne marche pas : il avance sur le ventre, en pliant le dos comme une chenille.',
     menace: 'Il a besoin de la banquise pour mettre son petit à l’abri : sa fonte le menace aussi.', cri: 'aboie', verbe: 'Le phoque pousse des cris qui ressemblent à des aboiements.' },
   { id: 'renard', nom: 'renard polaire', le: 'le renard polaire', du: 'du renard polaire', un: 'un renard polaire', milieu: 2, dr: 7, s: 5, ech: 2.7, tour: [2.3, 1.1], vit: .9, pas: .42,
@@ -98,12 +101,16 @@ export const ANIMAUX = [
     classe: 'mammifère', regime: 'omnivore', mange: 'Il mange des insectes, de petits animaux, des fruits et des racines.',
     signe: 'Le fennec est un petit renard du désert aux très grandes oreilles.',
     fait: 'Ses immenses oreilles laissent partir la chaleur de son corps, et entendent les insectes sous le sable.',
+    histoire: { q: 'Son nom a voyagé avant d’arriver en français. De quelle langue vient « fennec » ?', r: ['De l’arabe', 'Du latin', 'De l’anglais'],
+      puis: 'En arabe, on dit « fanak ». Il y a longtemps, ce mot servait aussi pour d’autres petites bêtes à belle fourrure. Le fennec vit au Sahara, où beaucoup de gens parlent arabe : son nom vient de chez lui.' },
     pres: 'Il a des poils sous les pattes : ils le protègent du sable brûlant.',
     menace: null, cri: 'glapit', verbe: 'Le fennec glapit.' },
   { id: 'vipere', nom: 'vipère à cornes', le: 'la vipère à cornes', du: 'de la vipère à cornes', un: 'une vipère à cornes', court: 'vipère', milieu: 3, dr: 6, s: 6.6, ech: 5, tour: [1.8, 0.7], vit: .25, serpent: true,
     classe: 'reptile', regime: 'carnivore', mange: 'Elle avale des lézards et de petits rongeurs.',
     signe: 'La vipère est un serpent : elle n’a pas de pattes.',
     fait: 'Elle avance de côté sur le sable brûlant et s’y enterre pour se cacher. Attention, son venin est dangereux : on ne touche jamais un serpent.',
+    histoire: { q: 'Ses cornes ne sont pas en os : ce sont deux écailles dressées. À ton avis, à quoi servent-elles ?', r: ['On n’en est pas sûr', 'À se battre', 'À creuser le sable'],
+      puis: 'Les savants ont une idée : les cornes cassent la forme de sa tête, et ses proies la voient moins bien. Mais ce n’est pas encore prouvé, et certaines vipères naissent sans cornes. Il reste des choses à découvrir !' },
     pres: 'Elle n’a pas de paupières : elle ne cligne jamais des yeux. Une écaille transparente les protège.',
     menace: null, cri: 'siffle', verbe: 'La vipère frotte ses écailles : cela fait comme un sifflement.' }
 ];

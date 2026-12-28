@@ -11,7 +11,7 @@ const ESPECES = {
   lion: { genre: 'poil', grain: 1, iris: '#d9992e', fond: '#8a5414', prunelle: [.36, .36], lourde: .34, poils: { n: 1500, long: .15, large: .034, ou: 'criniere' } },
   zebre: { genre: 'raie', grain: 1, iris: '#3a2416', fond: '#1c100a', prunelle: [.62, .42], lourde: .5 },
   girafe: { genre: 'tache', grain: 1.6, iris: '#3a2416', fond: '#1a0e08', prunelle: [.62, .42], lourde: .4, cils: 1 },
-  elephant: { genre: 'ride', grain: 1, iris: '#8a5a26', fond: '#4a2c10', prunelle: [.42, .42], lourde: .22, cils: 1 },
+  elephant: { genre: 'ride', grain: 1, iris: '#8a5a26', fond: '#4a2c10', prunelle: [.42, .42], lourde: .36, cils: 1 },
   elephanteau: { genre: 'ride', grain: .42, iris: '#6a4420', fond: '#3a220c', prunelle: [.46, .46], lourde: .45, cils: 1, poils: { n: 520, long: .030, large: .0045, ou: 'duvet' } },
   jaguar: { genre: 'rosette', grain: .8, iris: '#d8c23a', fond: '#7a7a1c', prunelle: [.36, .36], lourde: .52 },
   toucan: { genre: 'plume', grain: .25, iris: '#5a4028', fond: '#1c120c', prunelle: [.5, .5], lourde: .9, bord: '#2a4a9a', paupiere: '#3a6ed0' },

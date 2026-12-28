@@ -441,10 +441,24 @@ function fiche(a) {
     if (a.id === 'ours') L.push('Les manchots, eux, vivent au sud de la Terre : ils ne croisent jamais l’ours polaire.');
     setTimeout(() => Son.cri(a.id), 200);
   }
-  $('ficheFaits').innerHTML = L.map(t => `<li>${t}</li>`).join(''); $('fiche').hidden = false;
+  $('ficheFaits').innerHTML = L.map(t => `<li>${t}</li>`).join(''); histoire(a); $('fiche').hidden = false;
   $('fiche').scrollIntoView({ block: 'nearest', behavior: calme ? 'auto' : 'smooth' });
 }
-function ficheVide(m) { $('ficheImg').hidden = true; $('ficheNom').textContent = 'À trouver…'; $('ficheFaits').innerHTML = `<li>Cet animal vit ${m.dans}, ${m.ou}. Va le photographier !</li>`; $('fiche').hidden = false; }
+/** Une petite histoire vraie : la question d'abord, la réponse ensuite. Rien n'est compté : on a le droit de se tromper. */
+function histoire(a) {
+  const z = $('ficheHist'), h = etat.age === 4 ? null : a.histoire; z.hidden = !h; z.innerHTML = ''; if (!h) return;
+  const q = document.createElement('p'), rang = document.createElement('div'); q.innerHTML = '<b>Devine :</b> ' + h.q; rang.className = 'devine';
+  for (const [t, bon] of h.r.map((t, i) => [t, !i, Math.random()]).sort((x, y) => x[2] - y[2])) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = t; if (bon) b.dataset.bon = 1;
+    b.onclick = () => {
+      Son.pret(); Son.toc(); for (const x of rang.children) { x.disabled = true; x.classList.toggle('bon', !!x.dataset.bon); }
+      const p = document.createElement('p'); p.className = 'puis'; p.setAttribute('role', 'status'); p.textContent = (bon ? 'Oui ! ' : 'Eh non : ' + h.r[0].charAt(0).toLowerCase() + h.r[0].slice(1) + '. ') + h.puis; z.append(p); p.scrollIntoView({ block: 'nearest', behavior: calme ? 'auto' : 'smooth' });
+    };
+    rang.append(b);
+  }
+  z.append(q, rang);
+}
+function ficheVide(m) { $('ficheHist').hidden = true; $('ficheImg').hidden = true; $('ficheNom').textContent = 'À trouver…'; $('ficheFaits').innerHTML = `<li>Cet animal vit ${m.dans}, ${m.ou}. Va le photographier !</li>`; $('fiche').hidden = false; }
 $('albumRedire').onclick = () => { Son.pret(); if (albumDit) dire(albumDit, false); };
 $('ouvreAlbum').onclick = () => { Son.pret(); Son.toc(); if (M.complet) ouvreAlbum(); else ouvre(() => { plan(); ouvreAlbum(); }); };
 function fermeAlbum() { tais(); $('album').hidden = true; Monde.rythme(etat.ecran === 'jeu' ? 1 : 2); }
