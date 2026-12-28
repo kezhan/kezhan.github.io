@@ -106,7 +106,7 @@
         ['egaux', 'Libres et égaux', 'f:droits1789', 'En France, on écrit que les hommes naissent libres et égaux.', F + 'tetes', [
           ['Qu’est-ce qui n’était pas juste ?', 'Les plus nombreux payaient presque tous les impôts, et comptaient le moins.', 'Tout le monde payait le même impôt, et tout le monde votait.', 'https://alphahistory.com/frenchrevolution/harvest-failures/'],
           ['Et tout le monde a-t-il été libre ?', 'Pas tout de suite. À Saint-Domingue, les esclaves ont dû se libérer eux-mêmes.', '', 'https://www2.assemblee-nationale.fr/15/evenements/2021/abolition-de-l-esclavage-1794-et-1848/1794-la-premiere-abolition']]]]],
-      ['aujourdhui', 'Aujourd’hui', 'c:objet-ordinateur', '#c0405a', 'Les machines, les droits, l’espace. Et toi !', [
+      ['aujourdhui', 'Aujourd’hui', 'm:fusee', '#c0405a', 'Les machines, les droits, l’espace. Et toi !', [
         ['vapeur', 'La vapeur', 't:train', 'L’eau qui bout fait avancer des trains.', F + 'vapeur', [
           ['Qu’est-ce qui pousse le train ?', 'L’eau devient vapeur, et la vapeur veut beaucoup plus de place. Alors elle pousse.', 'Le feu souffle vers l’arrière, comme une fusée. Alors le train avance.', 'https://van.physics.illinois.edu/ask/listing/30776'],
           ['Et qu’est-ce que cela change ?', 'Une machine travaille sans vent, sans rivière et sans cheval. Les usines grandissent.', '', 'https://www.worldhistory.org/article/2166/the-steam-engine-in-the-british-industrial-revolution/']]],
@@ -236,7 +236,7 @@
         ['coudee', 'Bout à bout', 's:boutabout', 'Mesurer, c’est compter des morceaux pareils.', N + 'boutabout', [
           ['Pourquoi pas chacun avec ses pieds ?', 'Nos pieds ne sont pas de la même taille. Il faut un seul modèle pour tous.', 'Les pieds sont trop petits. Pour bien mesurer, il faut un grand bâton.'],
           ['Et les Égyptiens ?', 'Ils avaient une règle modèle, la coudée royale : environ du coude au bout des doigts.', '', 'https://en.wikipedia.org/wiki/Cubit']]],
-        ['soixante', 'Les minutes', 'c:objet-commutatif', 'Une heure a soixante minutes.', O + 'soixante', [
+        ['soixante', 'Les minutes', 'm:minutes', 'Une heure a soixante minutes.', O + 'soixante', [
           ['Pourquoi soixante ?', 'À Babylone, on comptait déjà ainsi. Pourquoi ? Peut-être parce que 60 se partage en 2, 3, 4, 5, 6.', 'C’est le temps d’un tour. Avec cent minutes, le jour serait bien plus long.', 'https://scientificamerican.com/article/experts-time-division-days-hours-minutes'],
           ['Et avant les horloges ?', 'Le jour, une ombre tournait sur un cadran. La nuit, de l’eau coulait d’un vase à un autre.', '', 'https://www.nist.gov/pml/time-and-frequency-division/popular-links/walk-through-time/walk-through-time-early-clocks']]],
         ['cloture', 'Le jardin', 's:carreaux', 'Deux jardins aussi grands peuvent avoir des clôtures différentes.', N + 'carreaux', [

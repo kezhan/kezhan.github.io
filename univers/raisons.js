@@ -2084,5 +2084,156 @@
   de('k:bonne', {
     'j:jeu-decouvertes': 'Trois expériences, une seule qui répond vraiment. Entre, et choisis comme un savant.'
   });
+  /* ---------- écrire, lire, la musique, et cinq idées de lumière et de vie (E4) ---------- */
+  de('s:miroir', {
+    's:stenope': 'Sur le miroir, la lumière va tout droit puis rebondit ; dans la boîte noire, elle va tout droit et se croise au petit trou.'
+  });
+  de('s:noir', {
+    's:imagesbougent': 'L’œil reçoit la lumière et ne lance rien : au cinéma, il reçoit une image, puis une autre, et le cerveau fait le reste.'
+  });
+  de('s:couleurs', {
+    's:arcenciel': 'Trois lampes ajoutées donnent du blanc. Le prisme fait le chemin inverse : il ouvre le blanc et montre ce qu’il y a dedans.'
+  });
+  de('s:troiscellules', {
+    's:neurone': 'Toutes les cellules ont un dedans et un bord. Le neurone aussi, mais il s’étire en un long fil pour porter un message.'
+  });
+  de('s:graine', {
+    's:horlogeplante': 'La graine attend l’eau et la chaleur pour partir. Plus tard, la plante suit aussi une horloge qu’elle porte en elle.'
+  });
+  de('s:quimange', {
+    's:danse': 'L’abeille mange le nectar des fleurs. Encore faut-il les trouver : celle qui sait le danse aux autres.'
+  });
+  de('s:pictos', {
+    's:rebus': 'Le dessin d’un chat veut dire un chat. La ruse du rébus : garder le dessin, et ne prendre que le bruit de son nom.'
+  });
+  de('s:rebus', {
+    's:vingtsix': 'Dès qu’un signe veut dire un son, on n’a plus besoin de mille dessins : une petite poignée de lettres écrit tout.',
+    's:sixpoints': 'La scie ne sert plus qu’à dire « si ». Un signe peut donc avoir n’importe quelle forme, même quelques points sous le doigt.'
+  });
+  de('s:paquets', {
+    's:vingtsix': 'Trois paquets de quatre, c’est trois fois quatre. Vingt-six débuts et vingt-six fins de mot, c’est vingt-six fois vingt-six.',
+    's:tempsfort': 'On range des pommes par paquets de trois. On range aussi des coups par trois : le premier de chaque paquet est le plus fort.'
+  });
+  de('s:vingtsix', {
+    's:imprimer': 'Comme tous les mots partagent les mêmes lettres, quelques blocs de métal suffisent, rangés chaque fois autrement.',
+    's:deuxsignes': 'Moins de signes, des mots plus longs : avec deux signes au lieu de vingt-six, il suffit de cinq places pour chaque lettre.',
+    's:trahit': 'Tous les mots partagent les mêmes lettres, mais pas aussi souvent : le E travaille beaucoup plus que le W.'
+  });
+  de('s:doubler', {
+    's:deuxsignes': 'Une case de plus double les grains de l’échiquier. Une lampe de plus double les messages : 2, 4, 8, 16, 32.'
+  });
+  de('s:millefois', {
+    's:trahit': 'Mille lancers montrent la vraie chance du dé. Mille lettres montrent la vraie place du E, et le code secret ne tient plus.'
+  });
+  de('s:syllabes', {
+    's:sonsmain': 'D’abord on entend les morceaux du mot, puis on cherche quelles lettres s’unissent pour écrire chacun de ces sons.'
+  });
+  de('s:sonsmain', {
+    's:blancs': 'Les lettres se tiennent la main pour faire un son. Les mots, eux, se lâchent la main : entre eux, on laisse un blanc.',
+    's:sixpoints': 'Le « c » et le « h » s’unissent sur le papier. Sous le doigt, ce sont des points qui s’unissent pour faire une lettre.'
+  });
+  de('s:blancs', {
+    's:sauts': 'Les blancs montrent où chaque mot commence : l’œil peut donc sauter loin et se poser au bon endroit.'
+  });
+  de('s:pulsation', {
+    's:tempsfort': 'La pulsation donne des coups tous pareils. Appuie plus fort sur un coup de temps en temps, et les voilà rangés en paquets.',
+    's:rondes': 'Le coup régulier sert de règle : une note dure un coup, deux coups, ou seulement la moitié d’un coup.',
+    's:portee': 'La pulsation avance comme des pas, et la portée les dessine : un pas de plus dans la chanson, un pas de plus vers la droite.'
+  });
+  de('s:moitie', {
+    's:rondes': 'Une brioche se partage en deux moitiés égales. Une ronde aussi : deux blanches, et la durée totale ne change pas.'
+  });
+  de('s:aigu', {
+    's:portee': 'Plus ça tremble vite, plus la note est aiguë. Sur la portée, on n’a plus à compter : plus aigu se dessine plus haut.'
+  });
+  de('s:tempsfort', {
+    's:troisdeux': 'Un paquet de trois dans une main, un paquet de deux dans l’autre : les deux coups forts se retrouvent au début du tour.'
+  });
+  de('s:rondes', {
+    's:troisdeux': 'Couper une ronde en deux est facile. La couper en deux d’une main et en trois de l’autre, voilà le défi.'
+  });
+  de('s:stenope', {
+    'j:jeu-lumiere': 'Au phare, l’ombre et la lumière suivent des lignes droites. Ces mêmes lignes se croisent au petit trou et retournent l’image.',
+    'j:jeu-studio': 'Le studio commence par une image. La première machine à faire des images était une boîte noire avec un petit trou.'
+  });
+  de('s:imagesbougent', {
+    'j:jeu-films': 'Au petit cinéma, tout a l’air de bouger. En vrai, ce sont des images arrêtées qui se suivent très vite.',
+    'j:jeu-dessin': 'Dessine le même bonhomme trois fois, le bras un peu plus haut à chaque fois : montrés vite, tes dessins disent bonjour.'
+  });
+  de('s:arcenciel', {
+    'j:jeu-lumiere': 'Le phare envoie une lumière blanche. Un morceau de verre bien placé montrerait toutes les couleurs qu’elle cache.',
+    'j:jeu-couleurs': 'Mélange toutes les peintures : c’est sombre. Rassemble toutes les couleurs du prisme : c’est blanc !'
+  });
+  de('s:neurone', {
+    'j:jeu-3d-corps': 'Pendant le voyage dans le corps, pense aux longs fils qui préviennent : sans eux, la main ne saurait pas que ça pique.',
+    'j:jeu-corps': 'Le corps est une machine dont les parties se parlent. Les neurones portent les messages de l’une à l’autre.'
+  });
+  de('s:horlogeplante', {
+    'j:jeu-potager': 'Au potager, les plantes suivent les saisons et les jours. Même à l’ombre, leur horloge leur dit que le matin arrive.'
+  });
+  de('s:danse', {
+    'j:jeu-3d-abeilles': 'Dans la ruche en 3D, regarde les murs : ils sont debout. C’est là que l’abeille danse le chemin des fleurs.'
+  });
+  de('s:pictos', {
+    'j:jeu-3d-egypte': 'Sur les murs d’Égypte, un oiseau peut vouloir dire un oiseau : certains signes montrent simplement la chose.'
+  });
+  de('s:rebus', {
+    'j:jeu-3d-egypte': 'Beaucoup de dessins d’Égypte ne montrent pas la chose : ils donnent un son, comme dans un rébus.',
+    'j:jeu-moulin': 'Au moulin, on assemble des morceaux de mots. Dans un rébus aussi, mais chaque morceau est un dessin que l’on dit.'
+  });
+  de('s:vingtsix', {
+    'j:jeu-moulin': 'Le moulin mélange quelques lettres et trouve plein de mots : la preuve que peu de signes suffisent.',
+    'j:jeu-lettres': 'Apprends les vingt-six lettres, et tu tiens les briques de tous les mots, même de ceux qui n’existent pas encore.'
+  });
+  de('s:imprimer', {
+    'j:jeu-moulin': 'Les mêmes lettres, rangées autrement, font un nouveau mot : l’imprimeur le fait avec du métal, et toi au moulin.',
+    'j:jeu-orthographe': 'Une lettre mal rangée dans la presse, et cent copies ont la même faute : l’imprimeur chasse les mots avant d’appuyer.'
+  });
+  de('s:deuxsignes', {
+    'j:jeu-robot': 'Le robot suit des ordres très simples. Tout au fond de lui, chaque ordre est une suite de oui et de non.',
+    'j:jeu-internet': 'Une photo qui voyage sur internet part découpée en petits oui et non, puis elle se recompose à l’arrivée.',
+    'j:jeu-codes': 'Un point, un trait, un silence : avec deux signes et un peu d’ordre, on envoie déjà n’importe quel message.'
+  });
+  de('s:trahit', {
+    'j:jeu-codes': 'À l’agence, le message a l’air perdu. Compte ses lettres : la plus fréquente ouvre la première porte.'
+  });
+  de('s:syllabes', {
+    'j:jeu-lecture': 'Frappe le mot, puis assemble-le à la fabrique : un coup dans les mains, un morceau à écrire.',
+    'j:jeu-rythmes': 'Pa-pi-llon : trois coups. Un mot frappé est déjà un petit rythme, prêt pour le carnaval.'
+  });
+  de('s:sonsmain', {
+    'j:jeu-lecture': 'À la fabrique des syllabes, « ch » et « ou » arrivent déjà main dans la main : deux lettres, un seul son.',
+    'j:jeu-orthographe': '« Oi », « ai », « ou » : on les entend mal séparés, et c’est là que se cachent beaucoup de fautes.'
+  });
+  de('s:blancs', {
+    'j:jeu-lecture': 'Après les syllabes viennent les mots, puis les phrases : les blancs disent où l’on peut souffler.'
+  });
+  de('s:sixpoints', {
+    'j:jeu-braille': 'Six points sous le doigt, et tout l’alphabet : viens les apprendre, rangée par rangée.',
+    'j:jeu-codes': 'Le braille n’est pas un secret, mais c’est un code : chaque dessin de points remplace une lettre.'
+  });
+  de('s:sauts', {
+    'j:jeu-lecture': 'Quand les syllabes sont bien connues, l’œil les prend d’un seul coup et peut sauter plus loin.'
+  });
+  de('s:pulsation', {
+    'j:jeu-rythmes': 'Au carnaval, tout le monde marche sur le même boum : c’est la pulsation qui tient le défilé.'
+  });
+  de('s:tempsfort', {
+    'j:jeu-rythmes': 'Un coup fort tous les deux, et c’est une marche ; tous les trois, et c’est une valse. Au carnaval, choisis.',
+    'j:partitions': 'Sur la partition, une barre se dresse avant chaque coup fort : les paquets se voient d’un coup d’œil.'
+  });
+  de('s:rondes', {
+    'j:jeu-solfege': 'Sur le fil, chaque oiseau est une note, et son dessin dit s’il chante longtemps ou très peu.',
+    'j:jeu-rythmes': 'Deux petites notes tiennent dans une grande : c’est avec ces moitiés que l’on fabrique les rythmes du carnaval.'
+  });
+  de('s:portee', {
+    'j:jeu-solfege': 'Un fil haut, un fil bas : les oiseaux perchés montrent la mélodie avant même que l’on chante.',
+    'j:jeu-melodies': 'Dans la boîte à mélodies, la note qui monte se place plus haut : tu dessines ta chanson en l’inventant.',
+    'j:partitions': 'Une vraie partition se lit comme un paysage : on suit les collines du doigt, et la main suit sur le piano.'
+  });
+  de('s:troisdeux', {
+    'j:jeu-rythmes': 'Une main compte trois, l’autre deux : au carnaval, c’est ainsi que deux tambours se croisent sans se perdre.',
+    'j:jeu-son': 'Au labo des sons, la quinte est faite de trois tremblements pour deux : c’est ce rythme-là, joué bien plus vite.'
+  });
   if (typeof module === 'object' && module.exports) module.exports = RAISONS; else racine.RAISONS = RAISONS;
 })(this);

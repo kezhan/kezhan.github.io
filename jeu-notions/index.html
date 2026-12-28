@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La carte des idées</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Une même idée, de plus en plus loin : l’addition, des coccinelles de la maternelle aux espaces vectoriels ; la multiplication, des paniers de pommes aux tenseurs ; la force, de pousser et tirer à la relativité générale ; le son, de la vibration aux gammes ; l’algèbre, de la boîte mystère aux deux inconnues ; les fractions, d’une brioche coupée en deux aux nombres entre les nombres ; la mesure, des pieds du serpent à l’intégrale ; les figures, du papillon plié à Pythagore ; le hasard, du sac de billes à la pièce sans mémoire ; les suites, d’un collier de perles à la somme qui ne finit jamais ; le son, du tambour aux séries de Fourier ; l’électricité, de la lampe aux équations de Maxwell ; la lumière, de l’ombre du chat aux photons ; la chaleur, du bain du canard à l’entropie ; l’énergie, de la bille et sa cloche à E = mc² ; des grains et des vagues, d’un mur à deux portes aux marches de l’atome ; la vie, d’un oignon à l’ADN : se nourrir, respirer, naître, se défendre, qui mange qui, l’évolution. Un dessin à manipuler à chaque étape, et les liens entre les idées.">
+<meta name="description" content="Une même idée, de plus en plus loin : l’addition, des coccinelles de la maternelle aux espaces vectoriels ; la multiplication, des paniers de pommes aux tenseurs ; la force, de pousser et tirer à la relativité générale ; le son, de la vibration aux gammes ; l’algèbre, de la boîte mystère aux deux inconnues ; les fractions, d’une brioche coupée en deux aux nombres entre les nombres ; la mesure, des pieds du serpent à l’intégrale ; les figures, du papillon plié à Pythagore ; le hasard, du sac de billes à la pièce sans mémoire ; les suites, d’un collier de perles à la somme qui ne finit jamais ; le son, du tambour aux séries de Fourier ; l’électricité, de la lampe aux équations de Maxwell ; la lumière, de l’ombre du chat aux photons ; la chaleur, du bain du canard à l’entropie ; l’énergie, de la bille et sa cloche à E = mc² ; des grains et des vagues, d’un mur à deux portes aux marches de l’atome ; la vie, d’un oignon à l’ADN : se nourrir, respirer, naître, se défendre, qui mange qui, l’évolution ; écrire et lire, d’un dessin qui parle à la lettre qui trahit ; la musique, du cœur de la chanson à trois contre deux. Un dessin à manipuler à chaque étape, et les liens entre les idées.">
 <meta name="theme-color" content="#dff1ff">
 <link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=7">
-<link rel="stylesheet" href="carte.css?v=2">
+<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="carte.css?v=3">
 </head>
 <body data-ton="carte">
 <nav id="barre" aria-label="Commandes">
@@ -34,8 +34,8 @@
   <section id="case" hidden>
     <header><p id="niveau"></p><div id="ou" role="img"></div><div id="titre"><span id="embleme" class="astre" aria-hidden="true"></span><h1 id="nom"></h1></div><p id="sais"></p></header>
     <div class="planche"><svg id="dessin" viewBox="0 0 600 340"></svg><p id="dit" aria-live="polite"></p><p id="consigne"></p><div id="curseurs"></div></div>
-    <div class="texte"><p id="idee"></p><p id="plus"></p><div id="quiz"></div><p id="vie" hidden></p><section id="maison" hidden><h3>À faire à la maison</h3><p id="faire"></p><p id="raconter"></p><button type="button" class="btn">🔊 Écouter</button></section><details id="histoire" hidden><summary></summary><button type="button" class="btn">🔊 Écouter l’histoire</button><p id="recit"></p><p id="doute"></p></details><details id="parents"><summary>Pour les parents</summary><p></p></details></div>
-    <div class="suites"><nav id="avant" aria-label="L’idée vient de là"></nav><nav id="apres" aria-label="On la revoit plus loin"></nav><div id="vrai"></div><div id="jeux"></div><p id="officiel"></p></div>
+    <div class="texte"><p id="idee"></p><p id="plus"></p><div id="quiz"></div><p id="vie" hidden></p><section id="maison" hidden><h3>À faire à la maison</h3><p id="faire"></p><p id="raconter"></p><button type="button" class="btn">🔊 Écouter</button></section><details id="histoire" hidden><summary></summary><button type="button" class="btn">🔊 Écouter l’histoire</button><div id="devine" hidden><p></p><div class="choix"></div></div><p id="recit"></p><p id="doute"></p></details><details id="parents"><summary>Pour les parents</summary><p></p></details></div>
+    <div class="suites"><nav id="avant" aria-label="L’idée vient de là"></nav><nav id="apres" aria-label="On la revoit plus loin"></nav><nav id="pareil" aria-label="Ça ressemble à"></nav><div id="vrai"></div><div id="jeux"></div><p id="officiel"></p></div>
   </section>
 </main>
 <script src="notions.js"></script>
@@ -43,12 +43,12 @@
 <script src="physique.js?v=3"></script>
 <script src="onde.js"></script>
 <script src="electricite.js"></script>
-<script src="lumiere.js"></script>
+<script src="lumiere.js?v=2"></script>
 <script src="chaleur.js"></script>
 <script src="energie.js"></script>
 <script src="quanta.js"></script>
-<script src="vie-corps.js"></script>
-<script src="vie-nature.js"></script>
+<script src="vie-corps.js?v=2"></script>
+<script src="vie-nature.js?v=2"></script>
 <script src="vie-heritage.js"></script>
 <script src="son.js"></script>
 <script src="algebre.js"></script>
@@ -57,12 +57,14 @@
 <script src="figures.js"></script>
 <script src="hasard.js"></script>
 <script src="suites.js"></script>
-<script src="../univers/signes.js?v=2"></script>
+<script src="mots.js"></script>
+<script src="musique.js"></script>
+<script src="../univers/signes.js?v=3"></script>
 <script src="plan.js?v=1"></script>
-<script src="decors.js?v=2"></script>
-<script src="carte.js?v=2"></script>
-<script src="planche.js?v=3"></script>
-<script src="jeu.js?v=9"></script>
+<script src="decors.js?v=3"></script>
+<script src="carte.js?v=3"></script>
+<script src="planche.js?v=4"></script>
+<script src="jeu.js?v=10"></script>
 <!-- la carte est là : les grands dessins des idées arrivent derrière elle -->
 <script src="parents.js?v=2"></script>
 <script src="dessins.js?v=2"></script>
@@ -70,19 +72,21 @@
 <script src="dessins-physique.js"></script>
 <script src="dessins-son.js"></script>
 <script src="dessins-algebre.js"></script>
-<script src="dessins-onde.js"></script>
+<script src="dessins-onde.js?v=2"></script>
 <script src="dessins-electricite.js"></script>
-<script src="dessins-lumiere.js"></script>
+<script src="dessins-lumiere.js?v=2"></script>
 <script src="dessins-chaleur.js"></script>
 <script src="dessins-energie.js"></script>
 <script src="dessins-quanta.js"></script>
-<script src="dessins-vie-corps.js"></script>
-<script src="dessins-vie-nature.js"></script>
+<script src="dessins-vie-corps.js?v=2"></script>
+<script src="dessins-vie-nature.js?v=2"></script>
 <script src="dessins-vie-heritage.js"></script>
 <script src="dessins-fractions.js"></script>
 <script src="dessins-mesure.js"></script>
 <script src="dessins-figures.js"></script>
 <script src="dessins-hasard.js"></script>
 <script src="dessins-suites.js"></script>
+<script src="dessins-mots.js"></script>
+<script src="dessins-musique.js"></script>
 </body>
 </html>

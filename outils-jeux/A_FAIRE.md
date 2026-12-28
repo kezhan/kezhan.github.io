@@ -68,7 +68,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [W2](tickets/W2.md) Le cahier de l’école : les lignes d’éducation civique, du CP au CM2
 - [W3](tickets/W3.md) La langue des signes et le braille : parler avec les mains, lire avec les doigts
 - [W5](tickets/W5.md) Mon corps est à moi : dire non, demander, et les secrets qu’il faut dire
-- [GR21](tickets/GR21.md) Les grandes cartes : quelques images à faire nous-mêmes
 - [H19](tickets/H19.md) Les grandes découvertes : de vrais portraits
 - [GR19](tickets/GR19.md) Jouer ensemble : les instruments de chaque pays
 - [GR18](tickets/GR18.md) La scène : un haka, avec des personnes maories

@@ -3445,6 +3445,42 @@ Ticket W4, 28 décembre 2026. **Aucune page n’a pu être ouverte** : le résea
 - **Laissé dehors, faute d’extrait officiel** : reconnaître un courant à l’œil, la montée soudaine de l’eau sous un barrage, les objets de fortune à lancer, le passage d’un appel du 15 au 18.
 - **Exprès** : aucun exercice où l’on retient son souffle, aucun défi à essayer dans l’eau, aucune image d’enfant en danger.
 
+## Les signes, et cinq idées de lumière et de vie (`jeu-notions`, ticket E4), vérifié le 28 décembre 2026
+
+**Lecture** : seulement des extraits de recherche ; aucune de ces pages n’a été ouverte en entier.
+
+| Ce que dit la carte | Vérification (extraits) | Source |
+|---|---|---|
+| Uruk, il y a plus de 5 000 ans : des dessins et des nombres, de l’orge entrée et sortie | confirmé | [The Met, essai](https://www.metmuseum.org/essays/the-origins-of-writing), [The Met, tablette](https://www.metmuseum.org/art/collection/search/327384) |
+| Narmer : un poisson-chat « nar », un ciseau « mer » | confirmé ; la vraie prononciation n’est pas connue, la carte le dit | [Wikipedia](https://en.wikipedia.org/wiki/Narmer_Palette) |
+| Le bœuf du A, la maison du B, les mines du Sinaï | déjà vérifié plus haut (Serabit el-Khadim) | plus haut |
+| Bi Sheng, le Jikji, Gutenberg | déjà vérifié plus haut | plus haut |
+| Bacon vers 1600, cinq signes A et B ; Leibniz, 1703, les nombres avec 0 et 1 | confirmé | [History of Information](https://www.historyofinformation.com/detail.php?entryid=454), [Wikipedia](https://en.wikipedia.org/wiki/Binary_code) |
+| Al-Kindi, Bagdad, vers 850 : compter les lettres pour lire un code | confirmé, « la plus ancienne connue » | [Wikipedia](https://en.wikipedia.org/wiki/Frequency_analysis), [History of Information](https://www.historyofinformation.com/detail.php?entryid=3605) |
+| Le E, la lettre la plus fréquente en français ; au Scrabble, E vaut 1 et Z vaut 10 | confirmé | [dCode](https://www.dcode.fr/analyse-frequences), [Techno-Science](https://www.techno-science.net/fr/definitions/analyse-frequentielle), [dCode, Scrabble](https://www.dcode.fr/solveur-scrabble), [Universalis](https://www.universalis.fr/encyclopedie/scrabble/) |
+| Sequoyah, 1821, 86 signes puis 85, sa fille Ahyokah | confirmé | [National Geographic](https://education.nationalgeographic.org/resource/sequoyah-and-creation-cherokee-syllabary/), [Smithsonian](https://www.smithsonianmag.com/innovation/man-created-written-language-cherokee-did-efficiently-elegantly-peers-thought-magic-180988850/), [Oklahoma Historical Society](https://www.okhistory.org/publications/enc/entry?entry=SE020) |
+| « Photographie » : Herschel, 1839 ; un journal de Berlin avant lui, en février | confirmé ; le partage est discuté, la carte le dit | [Universalis](https://www.universalis.fr/encyclopedie/photographie-histoire-des-procedes-photographiques/1-le-processus-d-invention/), [Wikipedia](https://www.wikipedia.org/wiki/Photography), [Etymonline](https://www.etymonline.com/index.php?term=photograph) |
+| Les blancs entre les mots : l’Irlande, 7e et 8e siècles ; environ trois siècles pour gagner le continent | thèse de Paul Saenger ; discutée, la carte le dit | [MIT Press Bookstore](https://mitpressbookstore.mit.edu/book/9780804740166), [hellog](https://user.keio.ac.jp/~rhotta/hellog/2014-07-13-1.html) |
+| Braille : douze points, puis six, 1824, 1829 ; Barbier | déjà vérifié plus haut | plus haut |
+| L’œil saute : Hering, et Lamare chez Javal, vers 1880, en écoutant | confirmé ; Javal seul est une erreur souvent répétée | [Wade et Tatler, 2009](https://bop.unibe.ch/JEMR/article/view/2284) |
+| Un arrêt d’environ un quart de seconde, un saut d’environ huit lettres, chez un adulte | confirmé pour l’adulte ; rien trouvé pour qui débute : la carte ne le dit pas | [Wikipedia](https://www.wikipedia.org/wiki/Eye_movement_in_reading), [Université de Pittsburgh](https://sites.pitt.edu/~perfetti/Eye%20Movements%20During%20Reading.htm) |
+| Les nouveau-nés et le coup qui manque, 2009 | étude publiée, discutée depuis : la carte dit « sans doute » | [Winkler et autres](https://pmc.ncbi.nlm.nih.gov/articles/PMC2631079) |
+| « Valse », de walzen, tourner | confirmé ; le Times de 1816 et 1867 sont déjà vérifiés plus haut | [Etymonline](https://www.etymonline.com/fr/word/waltz), [La langue française](https://www.lalanguefrancaise.com/dictionnaire/definition/valse) |
+| Francon de Cologne, entre 1260 et 1280 : la forme de la note dit la durée ; d’abord en trois, puis en deux | confirmé, date hésitante | [Notre Dame](https://www3.nd.edu/~ablachly/MSM60109/MensuralNotation.html), [Wikipedia](https://en.wikipedia.org/wiki/Mensural_notation) |
+| Guido d’Arezzo, vers 1030 : une ligne rouge pour le fa, une jaune pour le do ; la lettre à Michel | confirmé ; il n’est pas le seul | [EBSCO](https://ebsco.com/research-starters/biography/guido-darezzo), [Encyclopedia.com](https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/guido-darezzo) |
+| Trois contre deux joué très vite devient une quinte ; « hémiole », un et demi | confirmé | [Anton Schwartz](https://antonjazz.com/2012/04/harmonic-intervals-from-polyrhythms/), [Wikipedia, polyrythmie](https://www.wikipedia.org/wiki/Polyrhythm), [Wikipedia, hémiole](https://en.wikipedia.org/wiki/Hemiola) |
+| « Camera obscura », la chambre noire ; Mozi et Ibn al-Haytham | le mot est confirmé ; les deux savants sont déjà vérifiés plus haut | [Etymonline](https://www.etymonline.com/word/camera%20obscura), [World Wide Words](https://www.worldwidewords.org/tw-cam1.html) |
+| Phénakistiscope : Plateau et Stampfer, fin 1832 ; « tromper » en grec | confirmé ; la fin du mot est discutée | [History of Information](https://www.historyofinformation.com/detail.php?entryid=4131), [Wikipedia](https://en.wikipedia.org/wiki/Phenakistoscope), [La langue française](https://www.lalanguefrancaise.com/dictionnaire/definition/phenakistiscope) |
+| Dès dix images par seconde environ, on croit voir bouger ; le cinéma en montre 24 | ordre de grandeur ; l’image « qui reste dans l’œil » n’explique pas tout : non dit | [McGill](https://thebrain.mcgill.ca/flash/i/i_02/i_02_s/i_02_s_vis/i_02_s_vis.html), [LaValle](https://lavalle.pl/vr/node176.html) |
+| Newton, vers 1666, deux prismes ; cinq couleurs puis sept, comme les notes | confirmé | [The Scientist](https://www.the-scientist.com/newtons-color-theory-ca-1665-31931), [Cabinet, Oxford](https://www.cabinet.ox.ac.uk/node/4307), [UNSW](https://animations.physics.unsw.edu.au/jw/light/Newtons-prisms.htm) |
+| Golgi et Cajal, prix Nobel 1906, en désaccord ; la vitesse du message dans un nerf | confirmé | [Prix Nobel](https://nobelprize.org/prizes/medicine/1906/speedread), [NCBI](https://ncbi.nlm.nih.gov/books/NBK10921) |
+| Mairan, 1729, la plante dans le noir ; Marchant le raconte | confirmé ; l’espèce n’est pas sûre, la carte le dit | [Scientific American](https://www.scientificamerican.com/blog/a-blog-around-the-clock/clock-classics-it-all-started-with-the-plants/), [Jardin botanique de Cambridge](https://www.botanic.cam.ac.uk/learning/trails/plant-rhythms/sensitive-plant/) |
+| La danse des abeilles, von Frisch, Nobel 1973 | confirmé ; le rôle de l’odeur est encore étudié | [Discours de von Frisch](https://www.nobelprize.org/uploads/2018/06/frisch-lecture.pdf), [NC State](https://content.ces.ncsu.edu/honey-bee-dance-language), [Université du Sussex](https://www.sussex.ac.uk/lasi/documents/pamphlet-dancelanguage-a4-1page-2011.pdf) |
+
+- **Sans ligne de programme** : la plupart de ces idées portent « pour la culture » ; on n’a pas cherché leur ligne officielle.
+- **Simplifié, et choisi** : la fréquence des lettres dans le dessin vient du texte montré, comptée devant l’enfant ; les cinq lampes rangent les lettres dans l’ordre de l’alphabet, ce n’est ni le code de Bacon ni celui des ordinateurs.
+- Les dessins sont tous faits ici ; aucune image extérieure.
+
 ## Les secrets de la tour (jeu-3d-tour, 28 décembre 2026)
 Les pages elles-mêmes sont fermées à cette machine : lues par extraits de recherche.
 
