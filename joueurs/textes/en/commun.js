@@ -1,5 +1,6 @@
 /* Ce que toutes les pages montrent : les boutons des jeux, joueurs.js, plan.js, creuser.js, fil.js. Un jeu qui veut dire autrement un de ces mots l'écrit dans son propre fichier. */
 Langues.textes('en', 'commun', {
+  "Et avec tes briques ?": "And with your bricks?",
   "Jeux": "Games", "Les jeux": "The games", "Retour aux jeux": "Back to the games", "Tous les jeux": "All the games",
   "Accueil": "Home", "Revenir à l’accueil": "Back to the start", "Retour à l’accueil": "Back to the start", "Retour": "Back",
   "Jouer": "Play", "Rejouer": "Play again", "Recommencer": "Start again", "Encore": "Again", "Encore !": "Again!", "Continuer": "Carry on",

@@ -1,5 +1,6 @@
 /* Le petit train des nombres. « wagon » pour les marchandises, « carriage » pour les amis assis ; les caisses sont des crates. */
 Langues.textes('en', 'jeu-train', {
+  "Wagon {n}": "Wagon {n}",
   "Le petit train des nombres": "The little number train",
   "Le petit train <1>des nombres</1>": "The little <1>number train</1>",
   "En voiture !": "All aboard!",

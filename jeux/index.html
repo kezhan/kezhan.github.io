@@ -10,10 +10,10 @@
 <link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icones/icone-180.png"><link rel="icon" href="data:,">
 <link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../joueurs/avec.css">
-<link rel="stylesheet" href="accueil.css?v=8">
+<link rel="stylesheet" href="accueil.css?v=9">
 <link rel="stylesheet" href="../jeu-defi/carte.css">
 <script src="retour.js"></script>
-<script src="monde.js?v=14"></script>
+<script src="monde.js?v=15"></script>
 <noscript><style>#monde { display: none; } #tous { display: block !important; position: static; }</style></noscript>
 </head>
 <body>
@@ -21,7 +21,7 @@
   <div id="mer" aria-hidden="true"><i class="nuage n1"></i><i class="nuage n2"></i><i class="nuage n3"></i></div>
   <header><h1>Jeux</h1><span id="qui"></span><nav aria-label="Autres pages"><button type="button" id="chercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.500 5.500"/></svg><span>Chercher</span></button><a href="programme.html">Parents</a></nav></header>
   <div id="ensemble">
-    <section id="heros" aria-label="Pour jouer tout de suite"><div id="perso"></div><div class="parole"><p id="bonjour"></p><div id="propose"></div><a id="defiJour" data-defi href="../jeu-defi/"><span class="vue"></span><span class="mots"><small>Le défi du jour, en vrai</small><b>Un défi chaque jour</b></span></a></div></section>
+    <section id="heros" aria-label="Pour jouer tout de suite"><div id="perso"></div><div class="parole"><p id="bonjour"></p><div id="propose"></div><a id="defiJour" data-defi href="../jeu-defi/"><span class="vue"></span><span class="mots"><small>Le défi du jour, en vrai</small><b>Un défi chaque jour</b></span></a><button type="button" id="versSport" class="carte"><img src="monde/jeu-olympiades.webp" alt="" width="300" height="260" decoding="async"><span>Sport<small>Bouge, joue, comprends</small></span></button></div></section>
     <ul id="terres" aria-label="Les quatre terres"></ul>
   </div>
   <section id="fils"><h2>Suis une question jusqu’au fond</h2><p>Quatre jeux qui se répondent, du plus simple au plus profond.</p><ul></ul><button type="button" id="plusFils">D’autres questions</button></section>
@@ -47,7 +47,7 @@
   <div class="large" id="ilotFils"><h3>Des questions qui passent par ici</h3><ul></ul></div>
 </section>
 <section id="tous" class="page" role="dialog" aria-modal="true" aria-labelledby="tousNom" hidden>
-  <div class="barre"><button type="button" class="retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Retour</span></button><h2 id="tousNom" tabindex="-1">Tous les jeux</h2><label class="cherche"><span class="cache">Chercher un jeu</span><input type="search" autocomplete="off" enterkeyhint="search" placeholder="chat, heure, piano…"></label></div>
+  <div class="barre"><button type="button" class="retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Retour</span></button><h2 id="tousNom" tabindex="-1">Tous les jeux</h2><label class="cherche"><span class="cache">Chercher un jeu</span><input type="search" autocomplete="off" enterkeyhint="search" placeholder="foot, chat, piano…"></label></div>
   <p class="trouve" role="status"></p>
 <ol id="liste">
   <li><a class="jeu" href="../ile-des-jeux/">
@@ -363,7 +363,7 @@
   <li><a class="jeu" href="../jeu-3d-tour/">
     <img src="apercus/jeu-3d-tour.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Les secrets de la tour</b>
-    <span>La tour Eiffel en 3D, en vraie grandeur. On se promène dans le jardin et aux trois étages, et on trouve huit secrets utiles : mesurer avec une ombre, construire solide, poser un rivet, étudier une chute, voir plus loin, faire grandir le fer.</span>
+    <span>La tour Eiffel en 3D, en vraie grandeur. On se promène dans le jardin et aux trois étages, et on trouve douze secrets utiles : mesurer avec une ombre, construire solide, étudier une chute, empiler des cubes, arrêter la rouille, faire dessiner le sable.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-baignade/">
     <img src="apercus/jeu-baignade.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">

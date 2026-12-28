@@ -1,7 +1,7 @@
 /* La tour et ses alentours, en vraie grandeur (1 = un mètre). La tour n'est pas un modèle téléchargé : elle est calculée ici, barre par barre, à partir de ses mesures.
  * Vrai : les hauteurs, l'écart des pieds, les arches, les noms et leur place, la course du soleil. Arrangé : les rues voisines sont devenues un parc, pour voir l'ombre se poser ; les immeubles et le palais d'en face sont simples. Les étages où l'on monte : etages.js. */
-import { THREE, V, borne, alea, toile, peindre, foret, tache, promenade } from '../joueurs/promenade3d.js?v=3';
-import { NIVEAUX, HAUTS, ARRIVEES, RECULS, niveau, rester, gardes, planchers, objets } from './etages.js?v=1';
+import { THREE, V, borne, alea, toile, peindre, foret, tache, promenade } from '../joueurs/promenade3d.js?v=4';
+import { NIVEAUX, HAUTS, ARRIVEES, RECULS, niveau, rester, gardes, planchers, objets } from './etages.js?v=2';
 export { THREE };
 const S = window.Secrets, { sin, cos, abs, min, max, PI, hypot } = Math;
 export const LIEUX = { ...HAUTS, ombre: V(24, 0, 112), triangle: V(-26, 0, 108), noms: V(0, 0, 125) }, ARBRE = V(37, 0, 108), DEPART = V(4, 0, 142);
@@ -35,7 +35,7 @@ function mailles(l) {
   m.castShadow = true; m.frustumCulled = false; return m;
 }
 function tour(net) {
-  const g = new THREE.Group(), pieces = charpente(); g.add(mailles(pieces)); g.userData.pieces = pieces.length;
+  const g = new THREE.Group(), pieces = charpente(); g.add(mailles(pieces)); g.userData.pieces = pieces.length; g.userData.liste = pieces;
   const fer = new THREE.MeshStandardMaterial({ color: '#8d6646', roughness: .65 }), clair = new THREE.MeshStandardMaterial({ color: '#a98259', roughness: .6 }), verre = new THREE.MeshStandardMaterial({ color: '#4b5f70', roughness: .2, metalness: .3 }), pierre = new THREE.MeshStandardMaterial({ color: '#cfc2a8', roughness: .9 }), boite = (w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
   for (const [y, d, l, h] of [[57.1, 35.4, 11, 1.1], [115.2, 20.5, 8, 1.1]]) for (const s of [-1, 1]) { boite(d * 2, h, l, 0, y, s * (d - l / 2), fer); boite(l, h, (d - l) * 2, s * (d - l / 2), y, 0, fer); }
   for (const s of [-1, 1]) { boite(9, 5, 38, s * 27, 60.8, 0, verre); boite(10.5, .7, 40, s * 27, 63.6, 0, clair); boite(6.4, 3.6, 12, s * 13.4, 117.5, 0, verre); boite(7.4, .4, 13, s * 13.4, 119.5, 0, clair); } g.add(planchers());
@@ -89,7 +89,7 @@ export async function ouvrir(cv, joueur, calme, dire) {
   const cadre = new THREE.Group(), barres = [], C = 1.5; for (let i = 0; i < 4; i++) { const o = new THREE.Mesh(new THREE.BoxGeometry(.11, 1, .07), bois); cadre.add(o); barres.push(o); } const boulons = [0, 1, 2, 3].map(() => { const o = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .14, 14).rotateX(PI / 2), acier); cadre.add(o); return o; }); signes.triangle = cadre;
   tordre = k => { const a = k * .42, P = [[-C / 2, .1], [C / 2, .1], [C / 2 + sin(a) * C, .1 + cos(a) * C], [-C / 2 + sin(a) * C, .1 + cos(a) * C]]; P.forEach((p, i) => { const q = P[(i + 1) % 4], o = barres[i]; o.position.set((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, i % 2 * .05); o.scale.y = C; o.rotation.z = Math.atan2(q[1] - p[1], q[0] - p[0]) - PI / 2; boulons[i].position.set(p[0], p[1], .03); }); }
   const vue = new THREE.Group(), gris = new THREE.MeshStandardMaterial({ color: '#4d6a86', roughness: .35, metalness: .5 }), pied = new THREE.Mesh(new THREE.CylinderGeometry(.09, .2, 1.15, 14), gris), tube = new THREE.Group(), corps = new THREE.Mesh(new THREE.CylinderGeometry(.17, .13, .8, 18).rotateX(-PI / 2), gris), bague = new THREE.Mesh(new THREE.TorusGeometry(.17, .03, 8, 20), acier); bague.position.z = -.4; tube.add(corps, bague); tube.position.y = 1.3; tube.rotation.x = .55; pied.position.y = .57; vue.add(pied, tube); signes.noms = vue;
-  haut = objets(signes, scene); ['ombre', 'triangle', 'noms'].forEach(k => { signes[k].position.copy(LIEUX[k]); scene.add(signes[k]); const t = tache(k === 'ombre' ? .2 : .9); t.position.set(LIEUX[k].x, .012, LIEUX[k].z); scene.add(t); }); cadre.rotation.y = .5;
+  haut = objets(signes, scene, laTour.userData.liste); ['ombre', 'triangle', 'noms'].forEach(k => { signes[k].position.copy(LIEUX[k]); scene.add(signes[k]); const t = tache(k === 'ombre' ? .2 : .9); t.position.set(LIEUX[k].x, .012, LIEUX[k].z); scene.add(t); }); cadre.rotation.y = .5;
   ruban = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).translate(.5, .5, 0), new THREE.MeshBasicMaterial({ color: '#ffd23f' })); ruban.visible = false; scene.add(ruban);
   marques = new THREE.Group(); scene.add(marques); matM = new THREE.MeshBasicMaterial({ color: '#7fe0ff', transparent: true, opacity: .4, depthWrite: false });
     return { signes: LIEUX, depart: DEPART, objets: [sol(), laTour, arbres(), ville()], brume: [900, 2500], etages: true, premiere: { oeil: V(0, 60, 420), regard: V(0, 130, 0) }, ombre: { cadre: { left: -175, right: 175, top: 190, bottom: -230 }, distance: 700, centre: V(0, 150, 0) }, recul: k => RECULS[k] || V(k === 'triangle' ? 2 : -2, 0, 6),

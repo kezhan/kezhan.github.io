@@ -11,7 +11,21 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## D’urgence (demandé le 26 décembre)
 - [B1](tickets/B1.md) Bilingual games: French and English
-- English, about ten games each, in the order of the threads: [B2](tickets/B2.md), [B3](tickets/B3.md), [B4](tickets/B4.md), [B5](tickets/B5.md), [B6](tickets/B6.md), [B7](tickets/B7.md), [B8](tickets/B8.md), [B9](tickets/B9.md), [B10](tickets/B10.md), [B11](tickets/B11.md), [B12](tickets/B12.md), [B13](tickets/B13.md), [B14](tickets/B14.md) ; shared pages left: [B15](tickets/B15.md) ; search engines (hreflang): [B16](tickets/B16.md)
+- [B2](tickets/B2.md) English, games 1: falling and flying, music, times tables, food
+- [B3](tickets/B3.md) English, games 2: food, time, what things are made of
+- [B4](tickets/B4.md) English, games 3: matter, stories, talking to machines, writing
+- [B5](tickets/B5.md) English, games 4: writing, other people’s eyes, the past, the city
+- [B6](tickets/B6.md) English, games 5: the city, staying safe, flags, first numbers
+- [B7](tickets/B7.md) English, games 6: numbers and thinking
+- [B8](tickets/B8.md) English, games 7: reading and writing (games that teach French)
+- [B9](tickets/B9.md) English, games 8: science, body and nature
+- [B10](tickets/B10.md) English, games 9: nature and outdoors
+- [B11](tickets/B11.md) English, games 10: music and stage
+- [B12](tickets/B12.md) English, games 11: art, making, trades
+- [B13](tickets/B13.md) English, games 12: Christmas games, Chinese, and the two big ones
+- [B14](tickets/B14.md) English, games 13: the ten games other sessions held on 28 December
+- [B15](tickets/B15.md) English, the remaining shared pages
+- [B16](tickets/B16.md) English pages found by search engines (hreflang)
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
 - [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments, le dehors et les six épreuves sont faits ; reste l’essai sur une vraie tablette, avec l’auteur)
 
@@ -52,9 +66,8 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [H27](tickets/H27.md) Et avec tes briques ? La suite : balance, plan incliné, voûte, village, fractions, symétrie
 - [GR35](tickets/GR35.md) Jouer ensemble : faire relire les instruments du monde
-- [H24](tickets/H24.md) « Et avec tes briques ? » : les jeux continuent sur la table
-- [H25](tickets/H25.md) Le sport : on ne le voit pas, et il peut dire bien plus
 - [H26](tickets/H26.md) Programmer avec des briques et un moteur
 - [V3](tickets/V3.md) Drapeaux jumeaux : d'autres pays, et une vue d'ensemble
 - [GR33](tickets/GR33.md) Atelier des histoires : l’écran reste vide sur une tablette
@@ -62,7 +75,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [S1](tickets/S1.md) À l'auteur : un site dédié aux jeux, se faire connaître, et plus tard la publicité
 - [GR26](tickets/GR26.md) Le safari : ce qui reste après GR23, et retrouver de la marge
 - [D13](tickets/D13.md) Luxembourg en vrai : ses grands lieux en 3D, avec un secret à trouver sur place
-- [D12](tickets/D12.md) Un vrai lieu en 3D à explorer, plein de secrets utiles
 - [M10](tickets/M10.md) L’horloge : la dernière phrase coupée par le bravo
 - [K39](tickets/K39.md) Voir l'ensemble, relier, creuser : jeu par jeu
 - [H21](tickets/H21.md) La malle : quatre photos, et les fils des nouveaux mots
