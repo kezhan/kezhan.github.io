@@ -8,6 +8,7 @@ window.LANGUES = {
     en: {
       "jeu-3d-cubes/": ["jeu-3d-cubes"],
       "jeu-3d-fusee/": ["jeu-3d-fusee"],
+      "jeu-instruments/": ["jeu-instruments"],
       "jeu-mythes/": ["jeu-mythes","jeux"],
       "jeu-planetes/": ["jeu-planetes"],
       "jeu-pomme/": ["jeu-pomme"],
@@ -29,6 +30,7 @@ window.LANGUES = {
       "defis",
       "jeu-3d-cubes",
       "jeu-3d-fusee",
+      "jeu-instruments",
       "jeu-mythes",
       "jeu-planetes",
       "jeu-pomme",

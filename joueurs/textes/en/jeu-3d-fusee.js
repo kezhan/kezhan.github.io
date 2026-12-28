@@ -445,7 +445,7 @@ Langues.textes('en', 'jeu-3d-fusee', {
   "À {n} km/s, la capsule s’en va et ne revient plus ! Ralentis beaucoup.": "At {n} km/s, the capsule goes away and never comes back! Slow down a lot.",
   "À {n} km/s, elle monte jusqu’à {n2} km : c’est trop vite pour un cercle.": "At {n} km/s, it goes up to {n2} km: that’s too fast for a circle.",
   "Environ 7,7 km/s, c’est-à-dire 28 000 km/h ! La capsule tombe sans arrêt, mais le sol, tout rond, se dérobe sous elle.": "About 7.7 km/s, which is 28,000 km/h! The capsule never stops falling, but the round ground keeps curving away beneath it.",
-  "De l’autre côté de la Terre, un satellite relais t’attend à 10 000 km d’altitude. À quelle vitesse lancer la capsule pour monter jusqu’à lui ?": "On the other side of the Earth, a relay satellite is waiting for you 10,000 km up. How fast should you launch the capsule to climb all the way up to it?",
+  "De l’autre côté de la Terre, un satellite relais t’attend à 10 000 km d’altitude. À quelle vitesse lancer la capsule pour monter jusqu’à lui ?": "A relay satellite is waiting on the other side of the Earth, 10,000 km up. How fast must the capsule go to reach it?",
   "Trop lent : la capsule retombe. Il faut aller plus vite que pour le cercle.": "Too slow: the capsule falls back. You have to go faster than for the circle.",
   "Elle ne monte qu’à {n} km. Un peu plus vite !": "It only goes up to {n} km. A bit faster!",
   "La capsule part pour toujours ! C’est beaucoup trop vite.": "The capsule has gone for ever! That’s much too fast.",
@@ -563,6 +563,7 @@ Langues.textes('en', 'jeu-3d-fusee', {
   "{n} km/s": "{n} km/s",
   "{n} fois moins fort": "{n} times weaker",
   "Relais": "Relay",
+  "Panneaux": "Panels",
   "Terre": "Earth",
   "Lune": "Moon",
   "Mars": "Mars"

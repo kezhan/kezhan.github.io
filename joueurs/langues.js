@@ -68,6 +68,7 @@
     return dit.join(' ');
   }
   var muet = false; function noter(sorte, t) { if (W.LANGUE_JOURNAL && !muet) W.LANGUE_JOURNAL(sorte, propre(t)); }
+  var entiers = [];      // demandés entiers par Langues.t avant d'être coupés en lignes dans un canvas : leurs morceaux sont déjà traduits
   var sortis = new Map();      // ce que l'on a déjà écrit : un jeu qui recopie son écran le redonne
   function traduire(t, sorte) {      // le texte, ses blancs de bord gardés
     var s = String(t), r; if (!s.trim()) return s; r = chercher(s); if (r === null) { if (!sortis.has(propre(s))) noter(sorte || 'texte', s); return s; } if (sortis.size > 9000) sortis.clear(); sortis.set(propre(r).replace(/<[^>]*>/g, ''), propre(s).replace(/<[^>]*>/g, ''));
@@ -170,7 +171,7 @@
     E.setAttribute = function (n, v) { nPoser.apply(this, arguments); if (NOMS.indexOf(n) >= 0 && NOMS.indexOf(n) < 7 && !dehors(this)) attribut(this, n); };
     E.getAttribute = function (n) { var v = nLire.apply(this, arguments), a = ATTR.get(this); return a && a[n] && a[n][1] === v ? a[n][0] : v; };
     Object.defineProperty(D, 'title', { configurable: true, get: function () { var t = D.querySelector('title'); return t ? francais(t).trim() : nTitre.get.call(D); }, set: function (v) { nTitre.set.call(D, v); } });
-    var P = W.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; if (P) ['fillText', 'strokeText', 'measureText'].forEach(function (f) { var o = P[f]; P[f] = function (t) { var a = [].slice.call(arguments); if (utile(t)) a[0] = traduire(t, 'dessin'); return o.apply(this, a); }; });
+    var P = W.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; if (P) ['fillText', 'strokeText', 'measureText'].forEach(function (f) { var o = P[f]; P[f] = function (t) { var a = [].slice.call(arguments); if (utile(t) && !entiers.some(function (x) { return x.indexOf(' ' + t + ' ') >= 0; })) a[0] = traduire(t, 'dessin'); return o.apply(this, a); }; });
   }
 
   /* ---------- la voix ---------- */
@@ -216,7 +217,7 @@
     r.querySelector('.x').onclick = fermer; r.querySelector('.f').onclick = function (e) { if (e.target === this) fermer(); }; D.addEventListener('keydown', touche, true); D.body.appendChild(v); r.querySelector('[aria-pressed=true]').focus();
   }
 
-  W.Langues = { langue: langue, textes: textes, t: function (t) { return actif ? traduire(t) : String(t); }, a: function (n) { return (L.fichiers[langue] || []).indexOf(n) >= 0; }, avec: avec, choisir: choisir, drapeau: drapeau, traduite: function (l, p) { return l === 'fr' || !!(L.pages[l] || {})[p]; }, get active() { return actif; }, affiche: function (n) { return n.nodeType === 3 ? data(n) : nTexte.get.call(n); }, attribut: function (e, n) { return nLire.call(e, n); }, sait: function (t) { return chercher(t) !== null; } };
+  W.Langues = { langue: langue, textes: textes, t: function (t) { if (!actif) return String(t); var r = traduire(t); if (/ /.test(r)) { if (entiers.length > 300) entiers = []; if (entiers.indexOf(' ' + r + ' ') < 0) entiers.push(' ' + r + ' '); } return r; }, a: function (n) { return (L.fichiers[langue] || []).indexOf(n) >= 0; }, avec: avec, choisir: choisir, drapeau: drapeau, traduite: function (l, p) { return l === 'fr' || !!(L.pages[l] || {})[p]; }, get active() { return actif; }, affiche: function (n) { return n.nodeType === 3 ? data(n) : nTexte.get.call(n); }, attribut: function (e, n) { return nLire.call(e, n); }, sait: function (t) { return chercher(t) !== null; } };
   var noms = langue !== 'fr' && fiche && page(); if (!noms) return;
   noms = ['commun'].concat(noms); attendus = noms.length; noms.forEach(function (n) { D.write('<script src="' + demander(n) + '"><\/script>'); });
 })(window);
