@@ -2710,6 +2710,22 @@ Ticket K2, 28 décembre 2026. Aucune page n'a été ouverte : tout a été lu pa
 
 **De mémoire, à recouper** : « fraction » de *frangere* (briser) ; d'Alembert et ses trois cas pour deux lancers ; Eric Christensen, le compagnon de Kerrich ; un grain de blé d'environ 0,05 g et une récolte mondiale d'environ 800 millions de tonnes par an ; les cailloux des élèves de Pythagore ; les petites choses de la vraie vie (encadré « Dans la vraie vie »). **Les années du programme** : les lignes marquées « relire » n'ont pas été relues dans les textes officiels, et la page le dit.
 
+### Cinq idées de plus (ticket K22)
+
+Même règle : lu par **extraits de recherche**, aucune page ouverte ; les calculs sont refaits par `jeu-notions/verifier-maths.js`.
+
+| Ce que dit le jeu | État | Source |
+|---|---|---|
+| La part d'une part, la moyenne : les deux lignes de l'année 6 | vues en extrait | [NCETM](https://ncetm.org.uk/in-the-classroom/national-curriculum-resource-tool), [guide de l'année 6](https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/1017433/Maths_guidance_year_6.pdf) |
+| Des pennies d'argent coupés en deux et en quatre ; « farthing » ; les farthings ronds de 1279 | confirmé | [Royal Mint Museum](https://www.royalmintmuseum.org.uk) |
+| L'autel de Délos, dit comme une légende | confirmé | [Doubling the cube](https://en.wikipedia.org/wiki/Doubling_the_cube), [MathWorld](https://mathworld.wolfram.com/CubeDuplication.html) |
+| Marjorie Rice, quatre familles de pentagones ; quinze en tout ; Michaël Rao, 2017 | confirmé | [Quanta](https://www.quantamagazine.org), [Pentagonal tiling](https://en.wikipedia.org/wiki/Pentagonal_tiling) |
+| Baldwin Street 34,8 % et Ffordd Pen Llech 28,6 %, mesurées au milieu de la rue | confirmé | [Guinness World Records](https://www.guinnessworldrecords.com) |
+| Galton : 787 billets, milieu 1 207 livres, bœuf 1 198 livres | confirmé | [galton.org](https://galton.org), article de *Nature*, 1907 |
+| La moyenne des billets, encore plus proche (1 197) | source secondaire seulement : la page dit « on raconte » | — |
+
+**De mémoire, à recouper** : Wantzel, 1837 ; la foire de 1906 ; la croix des pennies ; l'éléphant et ses pattes (Galilée) ; les abeilles et la cire ; la pente d'un panneau de route ; Marjorie Rice sans études de mathématiques après le lycée.
+
 ## « Voler » (`cartes/objets/voler.js`, 28/12/2026)
 - Cerf-volant, Chine, premières traces écrites vers 200 av. J.-C. ; signaux et distances : https://blogs.loc.gov/folklife/2017/03/kites-rise-on-the-wind/ , https://www.guinnessworldrecords.com/world-records/760239-first-kites , https://www.kite.org/about-kites/history-of-kites/ . L’oiseau de bois de Lu Ban : tradition discutée, la carte le dit.
 - Versailles, 19 septembre 1783 (mouton, canard, coq), puis 21 novembre, 25 minutes : https://en.chateauversailles.fr/discover/history/key-dates/first-hot-air-balloon-flight et https://www.aps.org/apsnews/2006/11/this-month-in-physics-history

@@ -1791,6 +1791,7 @@
   });
   /* ---------- les fractions, la mesure, les figures, le hasard, les suites (K2) ---------- */
   de('s:pareilles', {
+    's:partdepart': 'Plier la feuille coupait chaque part en deux. Couper la tablette dans l’autre sens fait pareil : des cases plus petites, et plus nombreuses.',
     's:fractions': 'Un demi, c’est deux quarts. Pour ajouter un demi et un quart, on change le nom du demi, et tout se compte en quarts.',
     's:entredeux': 'Un demi et deux quarts ont deux noms, mais un seul endroit sur la règle : la puce tombe exactement sur le même point.',
     's:sansfin': 'Une moitié, c’est deux quarts. On peut donc toujours couper en deux ce qui reste, et la feuille n’est jamais tout à fait finie.',
@@ -1804,6 +1805,7 @@
     'j:jeu-formes': 'Un carré, un triangle : fais-les tourner à l’atelier. L’un se retrouve en un quart de tour, l’autre pas encore.'
   });
   de('s:coins', {
+    's:paver': 'Les coins d’un triangle font un demi-tour. Deux triangles en font donc un entier, et l’on peut couvrir tout le sol.',
     's:generale': 'Sur une feuille, les coins d’un triangle font un demi-tour. Sur un ballon, ils font plus : c’est le signe d’un monde courbé.',
     's:pythagore': 'Parmi tous les triangles, certains ont un coin bien droit, comme celui d’une feuille. C’est à eux que la règle de Pythagore s’applique.',
     'j:jeu-formes': 'Pour paver sans trou, les coins doivent s’emboîter. Trois coins d’un triangle font une ligne bien droite : quelle chance !',
@@ -1817,6 +1819,7 @@
     'j:jeu-hasard': 'Une partie se gagne parfois par chance. Joue beaucoup de parties à la fête foraine, et c’est la meilleure idée qui l’emporte.'
   });
   de('s:partager', {
+    's:moyenne': 'Mettre tous les bonbons en commun, puis en donner autant à chacun : ce que chacun reçoit, c’est la moyenne.',
     's:moitie': 'Partager pareil entre deux enfants, c’est donner une fraise à chacun. S’il n’y a qu’une brioche, on la coupe en deux moitiés.'
   });
   de('s:moitie', {
@@ -1843,10 +1846,12 @@
     'j:jeu-programme': 'Choisir une unité, la poser bout à bout, compter : c’est une ligne du cahier de l’école, au CP.'
   });
   de('s:tourner', {
+    's:partdepart': 'Trois colonnes et deux rangées font six cases, comme un potager. Une case sur six : voilà la moitié d’un tiers.',
     's:carreaux': 'Le potager tourné garde ses choux, trois rangs de quatre ou quatre de trois. Douze carreaux peuvent aussi s’étirer en long.',
     's:deuxdes': 'Six rangs de six cases, comme un potager bien carré : on y range toutes les façons de lancer un dé rouge et un dé bleu.'
   });
   de('s:carreaux', {
+    's:agrandir': 'Un carreau deux fois plus large et deux fois plus haut en couvre quatre petits. Avec des cubes, c’est encore plus fort.',
     's:pencher': 'Compter les carreaux marche pour un rectangle. Si la figure penche, on la redresse d’abord, sans rien ajouter ni enlever.',
     's:pythagore': 'Une aire se compte en carreaux. Compte ceux des deux petits carrés de Pythagore : ils remplissent juste le grand.',
     'j:jeu-mesures': 'Le tour d’une planche, ou la surface à peindre ? À l’atelier de Bricole, ce sont deux mesures, et deux outils.',
@@ -1867,11 +1872,13 @@
     'j:jeu-formes': 'Un cercle, un rectangle : on croit que ce sont des formes étrangères. En coupant fin, l’une devient presque l’autre.'
   });
   de('s:sansfin', {
+    's:pente': 'On s’approche de un sans jamais s’arrêter. Rapproche deux points d’une courbe de la même façon, et leur pente s’approche aussi d’un nombre.',
     's:tranches': 'Une infinité de morceaux peut remplir un carré, sans déborder. C’est ce qui permet d’ajouter des tranches de plus en plus fines.',
     'j:jeu-logique': 'Une image qui se contient elle-même, cela ressemble à une énigme du jardin. Pourtant, le compte tombe juste.',
     'j:jeu-3d-sentier': 'Fais la moitié du sentier, puis la moitié du reste, puis encore la moitié : arrives-tu un jour ? Tes jambes savent que oui.'
   });
   de('s:fonctions', {
+    's:pente': 'Une fonction dit à quelle hauteur on est. Sa pente dit si l’on monte ou si l’on descend, et à quel point.',
     's:tranches': 'Une courbe donne une hauteur à chaque endroit. En additionnant toutes ces hauteurs, tranche par tranche, on trouve la surface dessous.'
   });
   de('s:pliage', {
@@ -1884,6 +1891,7 @@
     's:pythagore': 'Un grand carré coupé en quatre, ou rempli de quatre triangles : la surface est la même, et deux façons de compter donnent une règle.'
   });
   de('s:sac', {
+    's:moyenne': 'Tire une bille, remets-la, recommence, et compte les rouges. Chaque série donne un nombre ; leur moyenne, elle, bouge très peu.',
     's:millefois': 'Une bille tirée du sac, on ne peut pas la deviner. Mais si l’on recommence mille fois, on devine très bien combien il y en aura.',
     'j:jeu-hasard': 'À la fête foraine, regarde dans le sac avant de parier : la couleur la plus nombreuse a le plus de chances.',
     'j:jeu-foire': 'À la foire, une roue tourne sous un drap. On ne voit pas ses couleurs, mais chaque tirage aide à deviner, comme pour un sac fermé.'
@@ -1902,6 +1910,7 @@
     'j:jeu-pixel': 'Une mosaïque se construit case par case. Essaie coin par coin : le carré grandit, et il reste toujours carré.'
   });
   de('s:proportion', {
+    's:agrandir': 'Deux fois plus de pain coûte deux fois plus. Mais un cube deux fois plus long ne pèse pas deux fois plus : il pèse huit fois plus !',
     's:doubler': 'Deux fois plus de pain, deux fois plus d’euros : cela monte tout droit. Doubler à chaque case, c’est une tout autre courbe.',
     's:vase': 'Dans un vase bien droit, deux fois plus d’eau monte deux fois plus haut. S’il a un gros ventre, ce n’est plus vrai.'
   });
@@ -1933,8 +1942,30 @@
     'j:jeu-foire': 'Une bille tombe entre des clous, à gauche ou à droite. Le milieu a plus de chemins, comme le sept avec deux dés.'
   });
   de('s:vase', {
+    's:pente': 'Quand le vase se resserre, sa courbe grimpe plus fort. Combien plus fort, juste à cet endroit ? C’est la pente qui le dit.',
     'j:jeu-algebre': 'La machine transforme un nombre en un autre, avec une règle. Le vase change l’eau en hauteur, et sa règle est sa forme.',
     'j:jeu-gazette': 'Dans la gazette, une courbe raconte ce qui a changé. Demande-lui toujours : qu’y a-t-il en bas, et sur le côté ?'
+  });
+  de('s:partdepart', {
+    'j:jeu-fractions': 'Un client ne veut que la moitié de sa part de pizza. Coupe-la encore : quelle part de la pizza entière lui donnes-tu ?',
+    'j:jeu-patisserie': 'La recette demande un demi-verre, et tu fais un gâteau deux fois plus petit : il faut la moitié d’une moitié.'
+  });
+  de('s:agrandir', {
+    'j:jeu-mesures': 'À l’atelier, remplis la caisse de petits cubes, puis imagine-la deux fois plus grande dans tous les sens.',
+    'j:jeu-formes': 'Assemble quatre carrés pareils : tu en obtiens un grand, deux fois plus large. Deux ne suffisent pas.'
+  });
+  de('s:paver', {
+    'j:jeu-formes': 'Triangles, carrés, hexagones : prends les pièces de l’atelier, et cherche celles qui se touchent sans laisser de trou.',
+    'j:jeu-pixel': 'Une mosaïque de petits carrés ne laisse aucun trou, car quatre coins droits ferment juste le tour d’un point.',
+    'j:jeu-grandes-oeuvres': 'Les pierres d’une vraie mosaïque ne sont pas toutes pareilles : entre elles, il reste de petits joints à remplir.'
+  });
+  de('s:moyenne', {
+    'j:jeu-gazette': 'Fais plusieurs essais au chronomètre, puis nivelle-les : ce qui dépasse remplit les trous, et la ligne se pose à la moyenne.',
+    'j:jeu-foire': 'À la foire, des tours de cubes inégales attendent. Prends en haut des grandes, pose sur les petites : la moyenne apparaît.'
+  });
+  de('s:pente', {
+    'j:jeu-gazette': 'Une courbe de journal peut avoir l’air très raide parce qu’on l’a étirée. Lis les nombres avant de croire la pente.',
+    'j:jeu-algebre': 'La machine multiplie un nombre par lui-même. Donne-lui deux nombres voisins, et compare ce qui sort : voilà une pente.'
   });
   de('t:viens', {
     'j:jeu-scene': 'Deux mots, et tout change selon ta voix et tes épaules. Entre, et dis « Viens ici » de six façons.'
