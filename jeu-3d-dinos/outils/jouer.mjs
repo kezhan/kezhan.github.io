@@ -370,7 +370,7 @@ async function limites(b) {
   p = await ouvrir(b, {}, '?q=0', c => c.addInitScript(() => { try { localStorage.setItem('musee-dinos', '{"4":[0,1,2],"7":[0]}'); } catch (e) {} })); await pret(p, false);
   await clic(p, '.age[data-age="4"]'); await p.waitForFunction(() => document.body.dataset.ecran === 'plan');
   M = await p.evaluate(() => [...document.querySelectorAll('.mission')].map(b => (b.classList.contains('faite') ? 'F' : '') + (b.classList.contains('suivante') ? 'S' : '') + (b.disabled ? 'x' : '')));
-  ok(M.join(' ') === 'F F F S x x x x', `progression déjà enregistrée ({"4":[0,1,2]}) relue telle quelle : ${M.join(' ')}`);
+  ok(M.join(',') === 'F,F,F,S,,,,', `progression déjà enregistrée ({"4":[0,1,2]}) relue telle quelle : ${M.join(' ')}`);
   await p.context().close();
 
   // --- sans ../cartes/paquet.js, sans voix

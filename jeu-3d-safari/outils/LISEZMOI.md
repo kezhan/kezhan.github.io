@@ -41,7 +41,7 @@ le même fichier que celui du musée des dinosaures. Rien n'est chargé depuis u
 
 ## Essais
 
-Le jeu accepte `?age=4&m=5` (aller droit à une mission), `?tout` (tout ouvrir), `?q=0…3` (fixer la qualité : 0 = tout,
+Le jeu accepte `?age=4&m=5` (aller droit à une mission), `?tout` (tout ouvrir), `?q=0…4` (fixer la qualité : 0 = tout,
 2 = sans ombres, 3 = image réduite), `?vite` (la jeep fait chaque trajet en une seconde) et `?sansgl=1` (voir le message
 sans WebGL). `window.__safari` donne l'état, le nombre d'images par seconde (`M.ips`), les appels de dessin (`infos()`),
 la place des animaux à l'écran (`ou(id)`) et ce qui les cache éventuellement (`masque(id)`).
