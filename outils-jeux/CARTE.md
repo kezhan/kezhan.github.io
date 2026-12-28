@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 129 jeux sur 13 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 130 jeux sur 13 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -142,12 +142,12 @@
 ## Voyager
 
 - `jeu-tour-du-monde` (Histoire et géographie) Situer des pays et leurs monuments.
+- `jeu-pays` (Histoire et géographie) Six paires de pays aux drapeaux presque pareils : comparer leur taille, leurs habitants, leurs capitales, leur histoire.
 - `jeu-france` (Histoire et géographie) Les reliefs, les fleuves et les villes de France.
 - `jeu-habiter` (Histoire et géographie) Pourquoi une ville naît à un endroit, et quatre façons d’habiter.
 - `jeu-3d-globe` (Histoire et géographie) Continents, océans, jour et nuit sur un globe.
 - `jeu-histoire` (Histoire et géographie) Six époques, leurs objets, et une frise à compléter.
 - `jeu-frise` (Histoire et géographie) Dix-huit étapes à jouer, et ce qui se passait ailleurs au même moment.
-- `jeu-aeroport` (Techniques et numérique) Pourquoi un avion vole, et comment on le guide.
 - `jeu-musee` (Musique et arts) Découvrir soixante œuvres du monde entier, et qui a inspiré qui. Au-delà du programme.
 - `jeu-3d-chateau` (Histoire et géographie) À quoi sert chaque partie d’un château fort.
 - `jeu-3d-egypte` (Histoire et géographie) Le Nil, le chantier d’une pyramide, l’écriture.
@@ -161,6 +161,7 @@
 - `jeu-karate` (Vivre et grandir) Se tenir, se maîtriser, retenir une suite de gestes. Culture, au-delà du programme.
 - `jeu-olympiades` (Vivre et grandir) Courir, sauter, lancer, et le franc jeu.
 - `jeu-route` (Vivre et grandir) Traverser, lire les panneaux, rouler à vélo.
+- `jeu-aeroport` (Techniques et numérique) Pourquoi un avion vole, et comment on le guide.
 - `jeu-baignade` (Vivre et grandir) Cinq eaux, une main de réflexes. Ne remplace pas une leçon de natation.
 
 ## Noël
@@ -207,6 +208,7 @@
 - **relier** `jeu-baignade`, `jeu-maison`, `jeu-route`, `jeu-pompiers` : Les dangers de la maison, la rue, le feu et les secours ont leur jeu ; L’eau sans danger ne parle que de l’eau, du bain au bateau, avec une même main de réflexes. Il mène aux pompiers et au labo où l’on voit ce qui flotte.
 - **relier** `jeu-habiter`, `jeu-france`, `jeu-village` : Une ville est née ici fait essayer : poser un village, changer une seule chose, laisser passer cent ans. Le tour de France montre où sont les reliefs et les villes, le village fait décider ensemble. Une ville est née ici mène au tour de France et au village.
 - **garder** `jeu-3d-globe`, `jeu-tour-du-monde`, `jeu-france` : La Terre, les pays et leurs fêtes, la France.
+- **relier** `jeu-pays`, `jeu-tour-du-monde`, `jeu-3d-globe` : Drapeaux jumeaux compare deux pays à la fois, en partant de l’énigme de leurs drapeaux : place, habitants, capitales, histoire, hymnes. Noël autour du monde raconte les fêtes, le globe montre la Terre entière. Drapeaux jumeaux mène aux deux.
 - **garder** `jeu-calendrier`, `jeu-horloge`, `jeu-meteo` : Les jours et les saisons, l’heure, le temps qu’il fait.
 - **relier** `jeu-chimie`, `jeu-matiere`, `jeu-cristaux` : Le labo de la matière descend du verre au noyau, avec les particules et les atomes ; le labo des petits savants fait les expériences de tous les jours, les cristaux un seul rangement.
 - **relier** `jeu-matiere`, `jeu-cristaux`, `jeu-flocons` : Fondre, geler et mélanger ; puis voir les particules se ranger en cristal ; et découper un flocon à six branches.

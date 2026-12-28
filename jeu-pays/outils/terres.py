@@ -31,7 +31,7 @@ def pays(src, nom):
 def trace(g, tol, mini=0, dec=1):      # un chemin SVG, au dixième de kilomètre ou moins
     s = ''; q = lambda v: ('%.*f' % (dec, v)).rstrip('0').rstrip('.') if dec else '%d' % round(v)
     for p in polys(g.simplify(tol)):
-        if p.area < mini: continue
+        if p.is_empty or p.area < mini: continue
         for r in [p.exterior] + [i for i in p.interiors if Polygon(i).area > max(mini, tol * tol * 12)]:
             s += 'M' + ' '.join(q(x) + ',' + q(y) for x, y in r.coords[:-1]) + 'z'
     return s

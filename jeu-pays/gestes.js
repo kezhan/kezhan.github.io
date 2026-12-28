@@ -243,7 +243,8 @@
       Z.resultat(i === z.bon, !(e.non || []).length); if (i !== z.bon) { e.non = (e.non || []).concat(i); Z.bruit('non'); return Z.dit(z.non); } e.su = e.su || {}; e.su[e.i] = 1; e.non = []; Z.bruit('juste'); if (e.i === e.l.length - 1) { e.fin = true; return Z.fini(z.oui + ' ' + q.oui); } Z.dit(z.oui);
     },
     tire: function (q, e, nom, x, y, S, Z, fin) {
-      var n = e.l.length, X = ruban(q, S, n), pas = (S.w - 80) / Math.max(1, n - 1), but = borne((S.w - 40 - x) / pas, 0, n - 1), im = q.images[e.l[e.i]]; if (im.quiz && !(e.su || {})[e.i]) but = Math.min(but, e.i + 0.3); but = Math.min(but, e.vu + 1);
+      var n = e.l.length, X = ruban(q, S, n), pas = (S.w - 80) / Math.max(1, n - 1), but = borne((S.w - 40 - x) / pas, 0, n - 1), im = q.images[e.l[e.i]]; if (im.quiz && !(e.su || {})[e.i]) but = Math.min(but, e.i + 0.3); if (e.glisse === undefined) e.depart = e.vu; but = Math.min(but, e.depart + 1);      // un geste ne découvre qu'une image à la fois
+     
       e.glisse = S.w - 40 - but * pas; if (fin) e.glisse = undefined; var j = fin ? Math.round(but) : Math.abs(but - Math.round(but)) < 0.25 ? Math.round(but) : e.i; if (j !== e.i && !e.fin) avancer(q, e, Z, j); return but / (n - 1);
     },
     pas: function (q, e, nom, d, Z) { var im = q.images[e.l[e.i]]; if (d < 0) avancer(q, e, Z, e.i - 1); else if (!im.quiz || (e.su || {})[e.i]) avancer(q, e, Z, e.i + 1); },

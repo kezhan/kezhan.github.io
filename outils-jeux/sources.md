@@ -3444,3 +3444,6 @@ Ticket W4, 28 décembre 2026. **Aucune page n’a pu être ouverte** : le résea
 - **Bon sens ou connaissances courantes, sans source cherchée** : laisser partir le ballon et le dire (c’est « demander avant »), l’eau freinée près du bord, les frissons, le liège plein d’air, l’orange qui se voit de loin, la neige fondue des lacs de montagne.
 - **Laissé dehors, faute d’extrait officiel** : reconnaître un courant à l’œil, la montée soudaine de l’eau sous un barrage, les objets de fortune à lancer, le passage d’un appel du 15 au 18.
 - **Exprès** : aucun exercice où l’on retient son souffle, aucun défi à essayer dans l’eau, aucune image d’enfant en danger.
+
+## Drapeaux jumeaux (`jeu-pays`)
+Ticket V1, 28 décembre 2026. Le détail, fait par fait, avec l'année des chiffres, est dans [`jeu-pays/SOURCES.md`](../jeu-pays/SOURCES.md). Lu par extraits de recherche seulement : à relire en entier. Drapeaux : country-flags (domaine public). Cartes : Natural Earth (domaine public). Hymnes : huit rejoués ici d'après des partitions MIDI de Maicarons (CC BY 4.0), celui du Luxembourg par l'orchestre de la marine des États-Unis (domaine public) ; ceux du Tchad, du Sénégal et du Mali sont protégés et absents. Photos : Amsterdam, Tobias Niepel, CC BY 2.0 ; Luxembourg, Cro-Cop, CC BY 4.0. Chaque année : revoir les habitants et le chantier de Nusantara.

@@ -6,7 +6,7 @@ const path = require('path'), C = require('../../outils-jeux/tous.js'), V = ['dr
 const LISTE = V.liste.filter(x => !SEUL || SEUL.split(',').includes(x.id)), ok = (v, t) => { n++; if (!v) { ko++; console.log('✗ ' + t); } };
 async function ouvrir(nav, l, h, base, o = {}) {
   const c = await nav.newContext({ viewport: { width: l, height: h }, hasTouch: true }), p = await c.newPage(), t = l + 'x' + h + ' ' + (o.nom || ''); p.setDefaultTimeout(9000);
-  p.on('pageerror', e => ok(false, t + e.message)); p.on('response', r => { if (r.status() >= 400) ok(false, t + r.status() + ' ' + r.url()); }); p.on('request', r => { if (!r.url().startsWith(base) && !/^(blob|data):/.test(r.url())) ok(false, t + 'sort du site : ' + r.url()); });
+  p.on('pageerror', e => ok(false, t + e.message)); p.on('console', m => { if (m.type() === 'error') ok(false, t + 'console ' + m.text().slice(0, 160)); }); p.on('response', r => { if (r.status() >= 400) ok(false, t + r.status() + ' ' + r.url()); }); p.on('request', r => { if (!r.url().startsWith(base) && !/^(blob|data):/.test(r.url())) ok(false, t + 'sort du site : ' + r.url()); });
   await p.addInitScript(() => { window.__dit = []; window.__tu = 0; window.__son = []; if (window.speechSynthesis) { speechSynthesis.speak = u => __dit.push(u.text); speechSynthesis.cancel = () => { __tu++; }; } });
   if (!o.vraiSon) await p.addInitScript(() => { window.Audio = function (f) { __son.push(f); const a = { duration: 1, currentTime: 0, muted: false, pause() { clearInterval(a.i); }, play() { a.i = setInterval(() => { a.currentTime += 0.34; if (a.currentTime >= 1) { clearInterval(a.i); a.onended && a.onended(); } }, 70); return Promise.resolve(); } }; return a; }; });
   if (o.avant) await p.addInitScript(o.avant);
@@ -37,12 +37,13 @@ async function etape(A, x, soigne) {      // une étape, d'un bout à l'autre
   const { p, t } = A, s0 = await A.etat(), ici = x.id + '-' + (s0.ch + 1) + '-' + (s0.k + 1) + '-' + s0.type; if (soigne) await A.regarder(ici); let garde = 0;
   if (soigne) { const f = await p.evaluate(() => Pays.travers()); if (f) { const av = await A.bulle(); await A.geste(f, tourne++ % 2); const b = await A.etat(); ok(!b.passe, t + ici + ' : une erreur ne finit rien'); ok(await A.bulle() !== av, t + ici + ' : un conseil'); } }
   while (garde++ < 60) {
-    await A.repos(); const s = await A.etat(); if (s.passe) break; const c = await p.evaluate(() => Pays.coup()); if (!c) { ok(false, t + ici + ' : aucun coup'); return false; } const av = JSON.stringify(s.e); await A.geste(c, tourne++ % 2);
+    await A.repos(); const s = await A.etat(); if (s.passe) break; const c = await p.evaluate(() => Pays.coup()); if (!c) { ok(false, t + ici + ' : aucun coup'); return false; } const av = JSON.stringify(s.e); compte[t + x.id + s0.ch] = (compte[t + x.id + s0.ch] || 0) + 1; await A.geste(c, tourne++ % 2);
     const a = await p.waitForFunction(av => { const e = Pays.etat(); return e.passe || JSON.stringify(e.e) !== av; }, av, { timeout: 4000 }).catch(() => 0); if (!a) { ok(false, t + ici + ' : le geste n’agit pas ' + JSON.stringify(c)); return false; }
     if (s.type === 'hymne' && c.g) await p.waitForFunction(() => { const e = Pays.etat(); return e.passe || e.e.entendu; }); if (soigne && (s.type === 'temps' || garde === 1)) { await A.repos(); if (!(await A.etat()).passe) await A.regarder(ici + '-' + garde); }
   }
   ok((await A.etat()).passe, t + ici + ' : menée au bout'); if (soigne) await A.regarder(ici + '-fin'); return true;
 }
+const compte = {};
 async function voyage(A, x, soigne) { const { p, t } = A; await p.evaluate(i => Pays.ouvrir(i, 0), x.id); let g = 0; for (;;) { if (g++ > 40 || !(await etape(A, x, soigne))) return; const s = await A.etat(), der = s.ch === 5 && s.k === s.n - 1; if (der) { ok([0, 1, 2, 3, 4, 5].every(i => s.faits.includes(x.id + '-' + i)), t + x.id + ' : les six pas sont faits'); const av = s.id; await A.clic('.suite'); ok((await A.etat()).id !== av || V.liste.length < 2, t + x.id + ' : la suite mène ailleurs'); return; } await A.clic('.suite'); await p.waitForFunction(([c, k]) => { const e = Pays.etat(); return e.ch !== c || e.k !== k; }, [s.ch, s.k]); } }
 async function partie(nav, l, h, age, base) { const A = await ouvrir(nav, l, h, base, { age, nom: 'âge ' + age + ' ' }); await A.regarder('accueil'); ok(await A.p.locator('.enigme.ici').count() === 1, A.t + 'une énigme brille'); for (const x of LISTE) await voyage(A, x, true); await A.p.evaluate(() => Pays.accueil()); await A.regarder('accueil-fini'); await A.c.close(); }
 async function reste(nav, base) {
@@ -60,5 +61,5 @@ async function reste(nav, base) {
 (async () => {
   const s = await C.serveur(), base = 'http://127.0.0.1:' + s.address().port + '/', nav = await require('playwright').chromium.launch(), T = Q ? [Q] : ['390x844', '844x390', '1024x768', '768x1024'], G = arg('age') ? arg('age').split(',').map(Number) : [5, 8, 11]; if (D) require('fs').mkdirSync(D, { recursive: true });
   const l = []; if (!process.argv.includes('--reste')) T.forEach(q => G.forEach(a => l.push(() => partie(nav, ...q.split('x').map(Number), a, base)))); if (process.argv.includes('--reste') || !Q && !SEUL && !arg('age')) l.push(() => reste(nav, base));
-  await Promise.all([0, 1, 2].map(async () => { let f; while ((f = l.shift())) await f().catch(e => ok(false, String(e).split('\n').slice(0, 3).join(' '))); })); await nav.close(); s.close(); console.log(n + ' contrôles, ' + ko + ' échec(s).'); process.exit(ko ? 1 : 0);
+  await Promise.all([0, 1, 2].map(async () => { let f; while ((f = l.shift())) await f().catch(e => ok(false, String(e).split('\n').slice(0, 3).join(' '))); })); await nav.close(); s.close(); const g = Object.values(compte).sort((a, b) => a - b); if (g.length) console.log('gestes utiles par pas : de ' + g[0] + ' à ' + g[g.length - 1] + ', ' + g[g.length >> 1] + ' au milieu'); console.log(n + ' contrôles, ' + ko + ' échec(s).'); process.exit(ko ? 1 : 0);
 })();
