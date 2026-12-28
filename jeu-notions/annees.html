@@ -5,23 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Une idée au fil des années</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Fractions, addition, multiplication : ce que chaque classe ajoute, et ce qui ne change jamais. Avec les lignes des programmes de France, d’Angleterre et du Luxembourg.">
+<meta name="description" content="Nombres, opérations, fractions, mesures, figures, hasard : un petit jeu par classe pour voir ce que chaque année ajoute. Avec les lignes des programmes de France, d’Angleterre et du Luxembourg.">
 <meta name="theme-color" content="#f3f4f7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="schema.css">
 <link rel="stylesheet" href="annees.css">
 </head>
 <body data-ton="1">
-<nav id="barre" aria-label="Commandes"><a href="./" aria-label="Retour à la carte des idées"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg><span>La carte</span></a></nav>
-<main class="schema">
-  <header><h1>Une idée au fil des années</h1><p>Ce que chaque classe ajoute, et ce qui ne change jamais.</p><nav id="notions" class="puces" aria-label="Choisir une idée"></nav></header>
-  <section class="cle"><p id="toujours"></p></section>
-  <div class="puces" id="pays" role="group" aria-label="Programmes à montrer"></div>
-  <ol id="fil"></ol>
-  <section><h2>D’un pays à l’autre</h2><p id="ecart"></p><p class="note">Les classes sont rapprochées par leur place dans la scolarité. Au Luxembourg, un cycle dure deux ans : une ligne peut se travailler l’une ou l’autre année. Une case vide veut dire que je n’ai rien trouvé sur cette idée dans le texte que j’ai lu.</p><p class="note">Textes : programmes de mathématiques des cycles 1, 2 et 3 en France, National Curriculum en Angleterre (école primaire, jusqu’à la Year 6), plan d’études 2026 au Luxembourg.</p><p><a class="btn" id="loin"></a></p></section>
+<nav id="barre" aria-label="Commandes"><a href="./" aria-label="Retour à la carte des idées"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg><span>La carte</span></a><span class="vide"></span>
+  <button type="button" id="redire" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z"/></svg></button>
+  <button type="button" id="son" aria-label="Couper la voix" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="plein" d="M4 9v6h4l5 4V5L8 9H4z"/><path class="ondes" d="M16 8.500a5 5 0 0 1 0 7M18.500 6a8.500 8.500 0 0 1 0 12"/><path class="croix" d="M16.500 9.500l5 5M21.500 9.500l-5 5"/></svg></button></nav>
+<main class="annees">
+  <header><h1>Une idée au fil des années</h1><nav id="notions" class="glisse" aria-label="Choisir une idée"></nav></header>
+  <nav id="fil" class="glisse" aria-label="Choisir une année"></nav>
+  <section id="scene" aria-labelledby="classe">
+    <p id="quand"><b id="classe"></b> <small id="ailleurs"></small></p>
+    <h2 id="neuf"></h2>
+    <div id="jeu"><svg id="dessin" viewBox="0 0 600 340"></svg>
+      <div id="cote"><p id="but"></p><p id="dit" aria-live="polite"></p><div id="gestes"></div><button type="button" id="verif" class="btn or">C’est ça ?</button><p id="avis" aria-live="polite" hidden></p></div></div>
+    <p id="plus"></p><button type="button" id="longueur" class="btn"></button>
+    <div id="pas"><button type="button" id="vient" class="lien"></button><button type="button" id="mene" class="lien"></button></div>
+  </section>
+  <section id="suite"><h2>Continuer</h2><div id="liens"></div></section>
+  <section class="cle"><h2>Ce qui ne change jamais</h2><p id="toujours"></p><p><a class="btn" id="loin"></a></p></section>
+  <section id="histoire"><h2></h2><p id="recit"></p><p id="doute" class="note"></p><div class="boutons"><button type="button" id="recitPlus" class="btn"></button><button type="button" id="recitDire" class="btn">Écouter l’histoire</button><a id="recitLien" class="btn"></a></div></section>
+  <details id="parents"><summary>Pour les parents : ce que dit le programme</summary>
+    <p id="parent"></p><div class="puces" id="pays" role="group" aria-label="Programmes à montrer"></div><ul id="officiel" class="texteOff"></ul><p><a id="cahier" class="btn"></a></p>
+    <h3>D’un pays à l’autre</h3><p id="ecart"></p>
+    <p class="note">Les classes sont rapprochées par leur place dans la scolarité, pas par l’âge exact : chaque enfant avance à son pas. Au Luxembourg, un cycle dure deux ans. Quand un pays manque, je n’ai rien trouvé sur cette idée dans le texte que j’ai lu.</p>
+    <p class="note">Une phrase entre guillemets est recopiée. « Vue dans un extrait » : les mots viennent d’un extrait, le texte entier reste à relire. « À relire dans le texte officiel » : seulement l’idée, pas les mots du programme.</p>
+    <p class="note">Textes : programmes de mathématiques des cycles 1, 2 et 3 en France, National Curriculum en Angleterre (école primaire), plan d’études 2026 au Luxembourg.</p></details>
 </main>
 <script src="notions.js"></script>
 <script src="multiplication.js"></script>
@@ -39,7 +54,9 @@
 <script src="algebre.js"></script>
 <script src="dessins.js"></script>
 <script src="dessins-multiplication.js"></script>
+<script src="annees-jeux.js"></script>
 <script src="fil.js"></script>
+<script src="fil-suite.js"></script>
 <script src="annees.js"></script>
 </body>
 </html>
