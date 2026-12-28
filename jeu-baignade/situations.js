@@ -313,7 +313,7 @@
       { dit: 'Trois endroits, vus d’en haut. Où poser le parasol ?', ouvre: 'choisir', si: function (e) { return e.s === 2; }, oui: 'Une plage, des drapeaux, un sauveteur : c’est là.' }],
     retenir: 'Une eau lisse peut cacher un courant : je vais là où l’on surveille.',
     cartes: [['Pourquoi l’eau file-t-elle au milieu ?', 'Près du bord, elle frotte contre la terre et les herbes, et cela la ralentit. Au milieu, rien ne la retient.'], ['Peut-on jouer près d’un barrage ?', 'Non. Un barrage crée des remous et des courants très forts, souvent invisibles à la surface. La baignade y est interdite, avant comme après.'], ['Est-ce plus froid qu’une piscine ?', 'Souvent, oui. Une piscine est chauffée, un lac non, et en montagne son eau vient parfois de la neige fondue.']],
-    methode: 'Ne te fie pas à l’apparence : trouve un petit essai qui montre ce qui est caché.', maison: 'Avec un adulte : dans une bassine, faites tourner l’eau, et posez une feuille au bord, puis au milieu. Que font-elles ?', jeux: [['jeu-meteo', 'Le voyage de l’eau'], ['jeu-france', 'Les fleuves de France']] });
+    methode: 'Ne te fie pas à l’apparence : trouve un petit essai qui montre ce qui est caché.', maison: 'Avec un adulte : dans une bassine, faites tourner l’eau. Une feuille file-t-elle plus vite au bord ? Videz-la après.', jeux: [['jeu-meteo', 'Le voyage de l’eau'], ['jeu-france', 'Les fleuves de France']] });
 
   L.push({ id: 'secours', lieu: 3, niv: 5, doigts: [4], titre: 'Aider sans sauter', ico: ico('bouee', 1.500),
     init: function () { return { a: 0, l: 0, k: 0, o: {} }; },
@@ -359,7 +359,7 @@
       { dit: 'Il y a environ 170 ans, avec quoi faisait-on les gilets des sauveteurs ?', choix: ['Du liège, comme les bouchons', 'Du plastique'], oui: 'Oui ! En 1854, un capitaine anglais, John Ross Ward, coud des bandes de liège sur une toile.', non: 'Le plastique n’existait pas. Cherche dans la nature ce qui flotte très bien.' }],
     retenir: 'Sur un bateau, mon gilet est à ma taille, attaché, et je le garde.',
     cartes: [['Le gilet de liège a-t-il servi ?', 'Oui. En 1861, à Whitby, en Angleterre, un canot de sauveteurs se retourne. Le seul survivant, Henry Freeman, était aussi le seul à porter le nouveau gilet. Après cela, beaucoup l’ont voulu.'], ['Pourquoi le liège flotte-t-il ?', 'C’est une écorce d’arbre pleine de minuscules bulles d’air. Il prend beaucoup de place pour un tout petit poids.'], ['Pourquoi sont-ils orange ?', 'Sur une mer bleue ou grise, l’orange se voit de loin. Des bandes brillantes renvoient aussi la lumière.']],
-    methode: 'On se prépare quand tout est calme, pas quand le problème est là.', maison: 'Avec un adulte : dans une bassine, faites flotter un bouchon. Combien de pièces porte-t-il ?', jeux: [['jeu-matiere', 'Ce qui flotte, ce qui coule'], ['jeu-frise', 'Vois les siècles passer']] });
+    methode: 'On se prépare quand tout est calme, pas quand le problème est là.', maison: 'Avec un adulte : dans une bassine, faites flotter un bouchon. Combien de pièces porte-t-il ? Videz-la après.', jeux: [['jeu-matiere', 'Ce qui flotte, ce qui coule'], ['jeu-frise', 'Vois les siècles passer']] });
 
   var DIRE = [['Je m’appelle Sami', 1, 'Qui'], ['Je suis au port, près du phare', 1, 'Où'], ['Quelqu’un est tombé à l’eau', 1, 'Quoi'], ['J’aime bien les glaces', 0]];
   L.push({ id: 'appel', lieu: 4, niv: 5, doigts: [4], titre: 'Allô, les secours ?', ico: ico('allo', 1.150),
