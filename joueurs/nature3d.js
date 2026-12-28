@@ -8,7 +8,7 @@
 //   const sol = N.habille(new THREE.MeshLambertMaterial({ vertexColors: true }), { grain: true });      // un matériau de three.js, plus : grain | vent | feuille | peau
 //   scene.add(N.seme(N.plantes.acacia(), [{ x, y, z, e: 1, r: 0, c: '#fff' }, …]));     // des milliers de plantes en un seul appel de dessin
 //   L'air vit en mètres autour de l'œil ; pour un paysage agrandi k fois : N.air(…).userData.echelle(k). Sa force, de 0 à 1 : userData.force(x).
-//   À chaque image : N.image(dt, camera).   Si l'appareil peine : N.detail(.5) (la moitié des herbes), N.detail(0) (plus d'air ni de rais).
+//   À chaque image : N.image(dt, camera).   Si l'appareil peine : N.detail(.5) (la moitié des herbes), N.detail(0) (plus d'air ni de rais, des matières simples, quatre arbres sur dix en moins).
 //
 // Les unités sont des mètres, y vers le haut. Les plantes poussent à l'origine, sur y = 0.
 // Combien ça coûte : une touffe d'herbe 18 triangles, une fougère 60 à 84, un palmier 280, un grand arbre 300 à 500. Un appel de dessin par sorte de plante.
@@ -78,7 +78,8 @@ export function creeNature(THREE, { calme = false, taille = 128 } = {}) {
   const U = { nHaut: { value: new V3() }, nBas: { value: new V3() }, nLueur: { value: new V3() }, nSoleil: { value: new V3(.5, .5, .5).normalize() }, nTemps: { value: 0 }, nTempsV: { value: 0 }, nVent: { value: 1 }, nBruit: { value: tBruit },
     nNuage: { value: new V3() }, nOmbre: { value: new V3() }, nNuages: { value: .4 }, nRel1: { value: new THREE.Vector4() }, nRel2: { value: new THREE.Vector4() }, nDisque: { value: 1 }, nEau: { value: new V3() }, nReflet: { value: new V3() },
     nPas: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, -999, 0, 1)) }, nCam: { value: new V3() } };
-  const etat = {};
+  const etat = {}, simplifiables = new Set(); let simple = false;
+  const simplifie = m => { simplifiables.add(m); m.defines = m.defines || {}; if (simple) m.defines.SIMPLE_N = 1; else delete m.defines.SIMPLE_N; return m; };
   /** Change l'heure. On peut mêler plusieurs heures : heure([[h1, poids1], [h2, poids2]…]). */
   function heure(h) {
     const L = (Array.isArray(h) ? h : [[h, 1]]).map(([a, k]) => [{ ...HEURE, ...a }, k]);
@@ -115,11 +116,20 @@ export function creeNature(THREE, { calme = false, taille = 128 } = {}) {
   tailleN = length(instanceMatrix[1].xyz);
 #endif
   float sN = souple * tailleN * length(modelMatrix[1].xyz); mvPosition.xyz += souffleN(mvPosition.xyz, sN);
-` + (o.vent === 'herbe' ? `for (int i = 0; i < 6; i++) { vec2 e = mvPosition.xz - nPas[i].xz; float l = length(e), k = clamp(1.0 - l / nPas[i].w, 0.0, 1.0) * step(abs(nPas[i].y - mvPosition.y), 3.0); mvPosition.xz += e / max(l, .05) * k * sN * 1.1; mvPosition.y -= k * sN * .75; }` : '') : '') + `
+` + (o.vent === 'herbe' ? `
+#ifndef SIMPLE_N
+for (int i = 0; i < 6; i++) { vec2 e = mvPosition.xz - nPas[i].xz; float l = length(e), k = clamp(1.0 - l / nPas[i].w, 0.0, 1.0) * step(abs(nPas[i].y - mvPosition.y), 3.0); mvPosition.xz += e / max(l, .05) * k * sN * 1.1; mvPosition.y -= k * sN * .75; }
+#endif
+` : '') : '') + `
   vMondeN = mvPosition.xyz; vDirN = mvPosition.xyz - cameraPosition; mvPosition = viewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition;`);
       f = f.replace('#include <common>', '#include <common>\nvarying vec3 vDirN; varying vec3 vMondeN; uniform sampler2D nBruit;' + GLSL_CIEL + (o.sorte ? 'varying vec3 vSorte;' : '') + (o.peau ? 'varying vec3 vRepos; varying vec3 vNRepos;' : ''));
       f = f.replace('#include <fog_fragment>', '#ifdef USE_FOG\n float bN = smoothstep(fogNear, fogFar, vFogDepth); bN = bN * (2.0 - bN); gl_FragColor.rgb = mix(gl_FragColor.rgb, brumeN(vDirN), bN);\n#endif');
       if (o.grain) f = f.replace('#include <color_fragment>', `#include <color_fragment>
+#ifdef SIMPLE_N
+  { vec2 p = vMondeN.xz; vec4 g1 = texture2D(nBruit, p * .021), g3 = texture2D(nBruit, p * .37); diffuseColor.rgb *= .8 + g1.r * .3 + g3.g * .25;` + (o.sorte ? `
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * .35 + vec3(.6, .66, .76) * (.62 + .22 * g1.r), vSorte.y * .75);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.16, .085, .035), smoothstep(.5, .72, g3.g) * vSorte.z * .5);` : '') + ` }
+#else
   { vec2 p = vMondeN.xz; vec4 g1 = texture2D(nBruit, p * .021), g2 = texture2D(nBruit, p * .13), g3 = texture2D(nBruit, p * .61);
     float pres = 1.0 - smoothstep(12.0, 60.0, length(vDirN)); vec2 so = normalize(nSoleil.xz + 1e-4);
     float bosse = (g3.g - texture2D(nBruit, p * .61 + so * .012).g) * pres;
@@ -128,7 +138,7 @@ export function creeNature(THREE, { calme = false, taille = 128 } = {}) {
     diffuseColor.rgb *= mix(1.0, .86 + .22 * ride, vSorte.x * (.35 + .65 * pres) * smoothstep(.25, .6, g2.a));
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * .35 + vec3(.6, .66, .76) * (.62 + .22 * g1.r + bosse), vSorte.y * .75);
     float eclat = step(.985, fract(sin(dot(floor(p * 22.0), vec2(12.9898, 78.233))) * 43758.5453)) * pres; diffuseColor.rgb += eclat * vSorte.y * .35;
-    float litiere = smoothstep(.5, .72, texture2D(nBruit, p * .37 + 3.0).g) * vSorte.z; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.16, .085, .035) * (.6 + g3.b), litiere * .55);` : '') + ' }');
+    float litiere = smoothstep(.5, .72, texture2D(nBruit, p * .37 + 3.0).g) * vSorte.z; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.16, .085, .035) * (.6 + g3.b), litiere * .55);` : '') + ' }\n#endif');
       if (o.feuille) {
         f = f.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');      // une feuille s'éclaire comme le feuillage entier, pas face par face
         f = f.replace('#include <map_fragment>', '#include <map_fragment>\n#ifdef USE_MAP\n { vec2 t = vMapUv * vec2(1024.0, 512.0); float l = .5 * log2(max(dot(dFdx(t), dFdx(t)), dot(dFdy(t), dFdy(t))) + 1e-6); diffuseColor.a *= 1.0 + max(l, 0.0) * .32; }\n#endif');      // au loin, les feuilles ne s'évaporent pas
@@ -136,14 +146,17 @@ export function creeNature(THREE, { calme = false, taille = 128 } = {}) {
       }
       if (o.peau) {
         f = f.replace('#include <color_fragment>', `#include <color_fragment>
+#ifndef SIMPLE_N
   { vec3 a = abs(normalize(vNRepos)); a /= a.x + a.y + a.z; vec3 q = vRepos * ${(o.peau.finesse || 1.6).toFixed(2)};
     vec4 b = texture2D(nBruit, q.zy * vec2(1.0, .45)) * a.x + texture2D(nBruit, q.xz * vec2(.45, 1.0)) * a.y + texture2D(nBruit, q.xy * vec2(.45, 1.0)) * a.z;
-    diffuseColor.rgb *= 1.0 + (b.b - .5) * ${(o.peau.force || .5).toFixed(2)} + (b.g - .5) * ${((o.peau.force || .5) * .55).toFixed(2)}; }`);
-        f = f.replace('#include <opaque_fragment>', `{ float c = 1.0 - max(dot(normalize(normal), normalize(vViewPosition)), 0.0); float dN = max(dot(normalize(vDirN), nSoleil), 0.0); outgoingLight += (diffuseColor.rgb + .06) * (mix(nBas, nLueur, dN) * (.35 + 1.1 * dN)) * c * c * c; }\n#include <opaque_fragment>`);
+    diffuseColor.rgb *= 1.0 + (b.b - .5) * ${(o.peau.force || .5).toFixed(2)} + (b.g - .5) * ${((o.peau.force || .5) * .55).toFixed(2)}; }
+#endif`);
+        f = f.replace('#include <opaque_fragment>', `#ifndef SIMPLE_N
+{ float c = 1.0 - max(dot(normalize(normal), normalize(vViewPosition)), 0.0); float dN = max(dot(normalize(vDirN), nSoleil), 0.0); outgoingLight += (diffuseColor.rgb + .06) * (mix(nBas, nLueur, dN) * (.35 + 1.1 * dN)) * c * c * c; }\n#endif\n#include <opaque_fragment>`);
       }
       s.vertexShader = v; s.fragmentShader = f;
     };
-    m.needsUpdate = true; return m;
+    simplifie(m); m.needsUpdate = true; return m;
   }
 
   // ---------------------------------------------------------------- le ciel
@@ -151,7 +164,11 @@ export function creeNature(THREE, { calme = false, taille = 128 } = {}) {
     const m = new THREE.Mesh(new THREE.SphereGeometry(R, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U,
       vertexShader: 'varying vec3 d; void main() { d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `varying vec3 d; uniform sampler2D nBruit; uniform vec3 nNuage, nOmbre; uniform float nNuages, nDisque; uniform vec4 nRel1, nRel2;` + GLSL_CIEL + `
+#ifdef SIMPLE_N
+float amas(vec2 p) { return texture2D(nBruit, p).r * .72 + .14; }
+#else
 float amas(vec2 p) { return texture2D(nBruit, p).r * .62 + texture2D(nBruit, p * 2.7 + .3).g * .28 + texture2D(nBruit, p * 7.1).g * .1; }
+#endif
 void main() {
   vec3 v = normalize(d); vec3 c = cielN(v); float s = max(dot(v, nSoleil), 0.0);
   c += nLueur * (pow(s, 6.0) * .22 + pow(s, 48.0) * .4) * nDisque; c = mix(c, vec3(1.0, .98, .9), smoothstep(.99925, .9996, s) * nDisque);
@@ -164,7 +181,7 @@ void main() {
   c = mix(c, mix(b, nRel1.rgb, .42), smoothstep(h1 + .0022, h1 - .0022, v.y) * step(.0001, nRel1.w)); c = mix(c, mix(b, nRel2.rgb, .6 * smoothstep(-.03, h2, v.y)), smoothstep(h2 + .0022, h2 - .0022, v.y) * step(.0001, nRel2.w));
   gl_FragColor = vec4(c, 1.0);
 }` }));
-    m.renderOrder = 9; m.frustumCulled = false; m.name = 'ciel'; m.raycast = () => {};      // dessiné après le reste : le ciel caché par le paysage ne coûte rien
+    simplifie(m.material); m.renderOrder = 9; m.frustumCulled = false; m.name = 'ciel'; m.raycast = () => {};      // dessiné après le reste : le ciel caché par le paysage ne coûte rien
     m.onBeforeRender = (r, s, c) => { m.position.setFromMatrixPosition(c.matrixWorld); if (m.parent) m.parent.worldToLocal(m.position); m.updateMatrixWorld(); m.modelViewMatrix.multiplyMatrices(c.matrixWorldInverse, m.matrixWorld); };
     return m;
   }
@@ -279,13 +296,13 @@ void main() {
   const matHerbe = () => materiaux.h || (materiaux.h = habille(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { vent: 'herbe', feuille: true }));
 
   /** Sème une plante : `places` = [{ x, y, z, e (échelle), ey (échelle en hauteur), r (rotation), c (teinte) }]. `allege` : N.detail en retire si l'appareil peine. */
-  const allegeables = [];
+  const allegeables = [], autres = [];
   function seme(geo, places, { ombre = false, allege = false, nom = 'plante', recoit = true } = {}) {
     const im = new THREE.InstancedMesh(geo, geo.userData.brins ? matHerbe() : matFeuille(), places.length), o = new THREE.Object3D(), k = new THREE.Color();
     places.forEach((p, i) => { o.position.set(p.x, p.y, p.z); o.rotation.set(0, p.r || 0, 0); o.scale.set(p.e || 1, p.ey || p.e || 1, p.e || 1); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, k.set(p.c || '#ffffff')); });
     im.castShadow = ombre; im.receiveShadow = recoit; im.name = nom; im.computeBoundingSphere(); im.userData.tous = places.length;
     if (ombre && !geo.userData.brins) im.customDepthMaterial = materiaux.d || (materiaux.d = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: feuillage(), alphaTest: .42, side: THREE.DoubleSide }));
-    if (allege) { im.raycast = () => {}; allegeables.push(im); } return im;
+    if (allege) { im.raycast = () => {}; allegeables.push(im); } else autres.push(im); return im;
   }
 
   // ---------------------------------------------------------------- l'air
@@ -327,7 +344,7 @@ void main() {
   // ---------------------------------------------------------------- à chaque image
   let vif = 1;
   /** Combien de nature : 1 tout, .5 la moitié des herbes, 0 ni air ni rais et le quart des herbes. */
-  function detail(x) { vif = x; for (const m of allegeables) m.count = Math.ceil(m.userData.tous * Math.max(.22, x)); for (const m of airs) if (x <= 0) m.visible = false; }
+  function detail(x) { vif = x; if ((x <= 0) !== simple) { simple = x <= 0; for (const m of simplifiables) { simplifie(m); m.needsUpdate = true; } } for (const m of allegeables) m.count = Math.ceil(m.userData.tous * Math.max(.22, x)); for (const m of autres) m.count = x > 0 ? m.userData.tous : Math.ceil(m.userData.tous * .6); for (const m of airs) if (x <= 0) m.visible = false; }
   function image(dt, cam) { U.nTemps.value += dt; if (!calme) U.nTempsV.value += dt; if (cam) U.nCam.value.setFromMatrixPosition(cam.matrixWorld); }
   /** Les bêtes couchent l'herbe où elles passent : [{ x, y, z, r }], six au plus. */
   function pas(L) { for (let i = 0; i < 6; i++) { const p = L[i], u = U.nPas.value[i]; if (p) u.set(p.x, p.y, p.z, p.r); else u.set(0, -999, 0, 1); } }

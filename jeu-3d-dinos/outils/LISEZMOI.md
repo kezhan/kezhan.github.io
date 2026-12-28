@@ -43,7 +43,7 @@ triangles, un squelette environ 7 000, le paysage 31 000 en tout dont un tiers �
 Du paysage de `decor.py`, le jeu ne garde que le sol. Le ciel, l'eau, les plantes, la brume, les rais de lumière, l'averse et le désert de la fouille
 viennent de `../foret.js`, avec `../../joueurs/nature3d.js` ; ce qui pousse dépend de l'époque de l'animal. Les pieds se posent grâce à
 `../../joueurs/pas3d.js`, et les bruits du dehors viennent de `../../joueurs/sons-nature.js`.
-Budget à 1024x768, niveau 0 : 125 000 triangles et 40 appels de dessin par image en moyenne. Les niveaux suivants en enlèvent jusqu'à revenir près de l'ancien paysage.
+Budget à 1024x768 : 150 000 triangles et 45 appels de dessin par image au niveau 0, 60 000 et 30 au dernier (matières simples, sans ombres). Le niveau se choisit tout seul.
 
     node outils-jeux/paysage3d.js jeu-3d-dinos --q=0       # triangles, appels de dessin, images par seconde
     node outils-jeux/pieds3d.js jeu-3d-dinos               # les pieds glissent-ils ?
@@ -67,7 +67,7 @@ c'est le même fichier que `jeu-3d-safari/lib/three-gltf.min.js` (807 Ko). La ve
     node jeu-3d-dinos/outils/jouer.mjs               # rejoue tout et affiche OK / ÉCHEC (voir l'en-tête du fichier)
 
 Le jeu accepte `?age=4&m=5` (aller droit à une mission), `?tout` (tout ouvrir), `?sansgl=1` (voir le message sans
-WebGL), `?q=0` à `?q=4` (qualité fixe : 0 = la meilleure ; sans ce paramètre elle s'adapte toute seule à l'appareil) et
+WebGL), `?q=0` à `?q=5` (qualité fixe : 0 = la meilleure ; sans ce paramètre elle s'adapte toute seule à l'appareil) et
 `?vite` (sans temps de lecture). `window.__jeu` donne l'état, le nombre d'images par seconde (`ips`), le rendu, la
 qualité en cours et la place des pièces à l'écran.
 

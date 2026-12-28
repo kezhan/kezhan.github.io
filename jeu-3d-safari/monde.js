@@ -677,11 +677,11 @@ export function saute(id) { const b = M.betes[id]; if (b) { b.saut = 1; b.fige =
 
 // ------------------------------------------------------------------ la boucle
 let nOmbre = 0, tourne = false, dernier = 0, temps = 0, nImg = 0, tIps = 0, lent = 0, pas = 1, tic = 0, ips0 = 0, raf = 0;
-export function qualite(n) {              // 0 : tout ; 1 : moins de points ; 2 : sans ombres ; 3 : image plus petite
-  M.niveau = n = borne(n, 0, 3);
+export function qualite(n) {              // 0 : tout ; 1 : moins de points ; 2 : sans ombres ; 3 : matières simples, image plus petite ; 4 : encore plus petite
+  M.niveau = n = borne(n, 0, 4);
   const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-  M.rendu.setPixelRatio([dpr, Math.min(dpr, 1.25), 1, .7][n]);
-  M.rendu.shadowMap.enabled = n < 2; soleil.castShadow = n < 2; N.detail([1, .6, .35, 0][n]);
+  M.rendu.setPixelRatio([dpr, Math.min(dpr, 1.25), 1, .7, .55][n]);
+  M.rendu.shadowMap.enabled = n < 2; soleil.castShadow = n < 2; N.detail([1, .6, .35, 0, 0][n]);
   for (const x of [matSol, matDecor, matBete, N.matFeuille(), N.matHerbe()]) x.needsUpdate = true;
   taille();
 }
@@ -694,7 +694,7 @@ function image(t) {
   if (t - tIps > 1000) {                                      // on compte les images ; si l'appareil peine, on allège
     M.ips = Math.round(nImg * 1000 / (t - tIps)); nImg = 0; tIps = t;
     if (M.ips < 40 && !M.figeQualite) {
-      if (++lent >= 2 && M.niveau < 3) {
+      if (++lent >= 2 && M.niveau < 4) {
         // un écran bridé à 30 images par seconde n'ira pas plus vite sans ombres : dans ce cas on rend tout et on n'y touche plus
         if (M.niveau === 2 && ips0 >= 26 && Math.abs(M.ips - ips0) <= 3) { qualite(0); M.figeQualite = true; }
         else { if (!M.niveau) ips0 = M.ips; qualite(M.niveau + 1); }

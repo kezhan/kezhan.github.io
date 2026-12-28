@@ -105,11 +105,11 @@ try { if (window.MUSEE_GL !== false) rendu = new THREE.WebGLRenderer({ canvas: t
 // Le nombre de points dessinés : jamais plus de 1,75 par point d'écran, ni plus de 2,4 millions en tout (sauf écran géant) ;
 // puis la qualité baisse toute seule si l'appareil peine (voir `mesure`).
 const qualite = { niveau: Q.has('q') ? +Q.get('q') || 0 : 0, fixe: Q.has('q'), pr: 1, n: 0, somme: 0, attente: 0, vite: 0, montees: 0, ombres: 1024 };
-const NIVEAUX = [{ k: 1, ombres: 1024, nature: 1 }, { k: .8, ombres: 1024, nature: .65 }, { k: .65, ombres: 512, nature: .4 }, { k: .5, ombres: 512, nature: .25 }, { k: .5, ombres: 0, nature: 0 }];
+const NIVEAUX = [{ k: 1, ombres: 1024, nature: 1 }, { k: .8, ombres: 1024, nature: .65 }, { k: .65, ombres: 512, nature: .4 }, { k: .5, ombres: 512, nature: .25 }, { k: .5, ombres: 0, nature: 0 }, { k: .4, ombres: 0, nature: 0, bas: .47 }];
 function prDeBase() { const d = window.devicePixelRatio || 1; return Math.max(Math.min(d, 1), Math.min(d, 1.75, Math.sqrt(2.4e6 / Math.max(1, innerWidth * innerHeight)))); }
 function regleQualite() {
   const Q_ = NIVEAUX[qualite.niveau = borne(qualite.niveau, 0, NIVEAUX.length - 1)];
-  qualite.pr = Math.max(Math.min(.6, prDeBase()), prDeBase() * Q_.k);
+  qualite.pr = Math.max(Math.min(Q_.bas || .6, prDeBase()), prDeBase() * Q_.k);
   rendu.setPixelRatio(qualite.pr); N.detail(Q_.nature);
   if (Q_.ombres !== qualite.ombres) {
     qualite.ombres = Q_.ombres;
@@ -221,7 +221,7 @@ function distPour(larg, haut, mx = 1.3, my = 1.6) {
 }
 function taille() {
   const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
-  const pr = Math.max(Math.min(.6, prDeBase()), prDeBase() * NIVEAUX[qualite.niveau].k);
+  const pr = Math.max(Math.min(NIVEAUX[qualite.niveau].bas || .6, prDeBase()), prDeBase() * NIVEAUX[qualite.niveau].k);
   if (Math.abs(pr - qualite.pr) > .01) { qualite.pr = pr; rendu.setPixelRatio(pr); }
   rendu.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); sale = 4;
 }
