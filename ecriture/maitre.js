@@ -6,9 +6,9 @@
 //     suit    : [[{x, y}, …], …]                                  les morceaux d'encre qui suivent le modèle
 //     defauts : [{ code, ch, rang, trace, de, vers, texte, court }]   le plus utile d'abord ; trace : le morceau de trait, de -> vers : la flèche
 //     bien    : [{ code, ch, rang, texte }]                       ce qui est réussi, et vrai ; phrase : le premier bien, puis le premier défaut
-//   Maitre.calligraphie(traits, texte, { plume, large })          la même chose pour la belle écriture : une aide, jamais une faute
+//   Maitre.calligraphie(traits, texte, { plume })                 la même chose pour la belle écriture : une aide, jamais une faute
 //   Maitre.chinois(traits, geometrie)                             un caractère, trait contre trait, dans le carré de 1024
-//   Maitre.compare(avant, apres, code, ch)                        « plus rond qu'avant » : ce que la mesure permet de dire, ou ''
+//   Maitre.compare(defaut, avant, apres)                          { mieux, texte } : « plus rond qu'avant », seulement si la mesure le montre
 //
 // Même repère que juge.js (la ligne est y = 0, y descend, le corps vaut 100), qui a déjà posé l'encre sur les lettres ; on repart de sa pose.
 // LA RÈGLE : dire à tort « ici, c'est mal fait » décourage. Chaque seuil (S) laisse une zone où le maître se tait ; ils sont réglés par
@@ -214,7 +214,7 @@
     def = def.filter(function (d) { function a(c) { return def.some(function (e) { return e !== d && e.code === c && e.rang === d.rang; }); } if (d.code === 'taille') return !a('bas') && !a('ligne') && !a('sens'); if (d.code === 'bas') return !a('ligne'); if (d.code === 'serre') return !a('pente') && !a('taille') && !def.some(function (e) { return e.code === 'pente' && e.rang === d.rang - 1; }); if (d.code === 'accent') return !a('pente'); if (d.code === 'pente') return !a('sens') && !a('ouvert') && !a('ligne'); if (d.code === 'ouvert' || d.code === 'maigre') return !a('sens') && !a('loin'); if (d.code === 'haut') return !def.some(function (e) { return e.code === 'bas'; }); return true; });
     def.sort(function (a, b) { return b.poids - a.poids; }); var mauvais = {}; def.forEach(function (d) { mauvais[d.rang] = 1; if (d.rang < 0 || d.code === 'ligne') mauvais.ligne = 1; });
     bien = bien.filter(function (b) { return b.rang >= 0 ? !mauvais[b.rang] : !def.some(function (d) { return { ligne: /ligne|haut|jambe/, pente: /pente/, espace: /loin|serre/, fil: /liaison/ }[b.code].test(d.code); }); }).sort(function (a, b) { return b.poids - a.poids; });
-    var R = { sait: true, verdict: v, defauts: def, bien: bien, mesures: M, lettres: l.filter(function (x) { return x.ok; }).map(function (x) { return { ch: x.ch, rang: x.rang, style: x.x.v.s, modele: modeleDe(x, P, l), encre: morceaux(x, P).map(function (g) { return g.map(brut); }) }; }), suit: suit(vus, P, def), taille: P.rr.k * H, ligne: brut({ x: 0, y: B }).y };
+    var R = { sait: true, verdict: v, defauts: def, bien: bien, mesures: M, lettres: l.filter(function (x) { return x.ok; }).map(function (x) { return { ch: x.ch, rang: x.rang, style: x.x.v.s, modele: modeleDe(x, P, l), encre: morceaux(x, P).map(function (g) { return g.map(brut); }), marques: D.M.attendues.filter(function (a) { return a.i === x.rang && a.o; }).map(function (a) { return a.o.t.map(function (p) { return { x: p.x * k0, y: p.y * k0 + d0 }; }); }) }; }), suit: suit(vus, P, def), taille: P.rr.k * H, ligne: brut({ x: 0, y: B }).y };
     return phrase(R, v);
   }
   function pente(x, Q) {      // de combien la lettre penche, une fois sa largeur ajustée
