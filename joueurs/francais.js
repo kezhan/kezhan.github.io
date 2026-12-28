@@ -130,7 +130,7 @@
     d.f = juste ? Math.min(999, d.f + (redite ? 0 : 1)) : 0; range(d, s, e); if (J.actif() && J.actif().id === id) J.resultat(juste);
     if (quoi) { d.r.push(quoi); d.r = d.r.slice(-40); }
     if (!d.e) d.e = { g: 0, p: 0, ok: 0, n: 0, m: '' };
-    d.e.n++; if (juste) d.e.ok++; if (p > 0) d.e.g += p; else d.e.p -= p; d.e.m = (monde.document && document.title || 'Français').split(/ [—–|:·-] /).pop().slice(0, 40);
+    d.e.n++; if (juste) d.e.ok++; if (p > 0) d.e.g += p; else d.e.p -= p; d.e.m = (monde.document && document.title || 'Français').split(' | ')[0].split(/ [—–:·-] /).pop().slice(0, 40);
     J.ecrire(CLE + id, d);
     return { points: p, su: e.m, neuf: juste && avant < 0.8 && e.m >= 0.8, savoir: s };
   }

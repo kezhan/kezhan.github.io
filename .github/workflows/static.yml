@@ -35,6 +35,9 @@ jobs:
         uses: actions/configure-pages@v4
       - name: Add the audience measurement to every page
         run: python3 .github/ajouter_mesure.py .
+      # titles, descriptions, sharing tags, sitemap.xml and robots.txt for the games; it prepares everything before writing, so a failure leaves the site as it was
+      - name: Help search engines find the games
+        run: node outils-jeux/trouver.js --poser . || echo "no search tags this time"
       - name: List what the games need offline
         run: python3 .github/liste_hors_ligne.py . || echo "no offline list this time"
       # GitHub loses the uploaded package, or refuses the deployment, about once in forty ("No artifacts named github-pages were found", "Deployment failed, try again later").
