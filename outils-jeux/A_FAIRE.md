@@ -58,7 +58,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H21](tickets/H21.md) La malle : quatre photos, et les fils des nouveaux mots
 - [W2](tickets/W2.md) Le cahier de l’école : les lignes d’éducation civique, du CP au CM2
 - [W3](tickets/W3.md) La langue des signes et le braille : parler avec les mains, lire avec les doigts
-- [W4](tickets/W4.md) L’eau sans danger : la baignade et le savoir-nager
 - [W5](tickets/W5.md) Mon corps est à moi : dire non, demander, et les secrets qu’il faut dire
 - [GR21](tickets/GR21.md) Les grandes cartes : quelques images à faire nous-mêmes
 - [H19](tickets/H19.md) Les grandes découvertes : de vrais portraits
