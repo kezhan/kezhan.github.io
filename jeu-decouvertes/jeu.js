@@ -1,4 +1,4 @@
-/* Les grandes découvertes : l'accueil et ses familles, le carnet de savant, puis dix découvertes (ciel.js, matiere.js, vie.js) et « La bonne expérience » (bonne.js). Le cadre commun est dans plateau.js et moteur.js, les phrases dans textes.js, les voisins dans toile.js. */
+/* Les grandes découvertes : l'accueil et ses familles, le carnet de savant, puis quatorze découvertes (ciel.js, matiere.js, vie.js, vivant.js, sol.js) et « La bonne expérience » (bonne.js). Le cadre commun est dans plateau.js et moteur.js, les phrases dans textes.js, les voisins dans toile.js. */
 (function () {
   'use strict';
   var K = window.Plateau, W = window.ToileDecouvertes, S = K.S, $ = K.$, el = K.el, place = 0; K.ETOILE = '../univers/#k:'; K.memoire();

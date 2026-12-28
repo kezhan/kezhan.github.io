@@ -2060,6 +2060,18 @@
   de('k:armoise', {
     'j:jeu-decouvertes': 'Seize siècles qu’un livre donne le secret, et personne ne l’avait bien lu. Entre dans le laboratoire.'
   });
+  de('k:pinsons', {
+    'j:jeu-decouvertes': 'Une île sans pluie, et des graines dures comme du bois. Entre, laisse passer un an, et regarde les becs.'
+  });
+  de('k:cygne', {
+    'j:jeu-decouvertes': 'Un ballon au long cou, un bouillon, un mois à attendre. Entre, et cherche ce qui le trouble.'
+  });
+  de('k:dragons', {
+    'j:jeu-decouvertes': 'Huit dragons de bronze, huit boules, et la terre qui tremble au loin. Entre, et devine laquelle tombe.'
+  });
+  de('k:continents', {
+    'j:jeu-decouvertes': 'Deux continents se ressemblent comme deux bouts de papier déchiré. Entre, et fais-les glisser l’un contre l’autre.'
+  });
   de('k:bonne', {
     'j:jeu-decouvertes': 'Trois expériences, une seule qui répond vraiment. Entre, et choisis comme un savant.'
   });
