@@ -143,7 +143,7 @@
 ## Voyager
 
 - `jeu-tour-du-monde` (Histoire et géographie) Situer des pays et leurs monuments.
-- `jeu-pays` (Histoire et géographie) Six paires de pays aux drapeaux presque pareils : comparer leur taille, leurs habitants, leurs capitales, leur histoire.
+- `jeu-pays` (Histoire et géographie) Deux drapeaux presque pareils, puis comparer les pays, les capitales et leur histoire.
 - `jeu-france` (Histoire et géographie) Les reliefs, les fleuves et les villes de France.
 - `jeu-habiter` (Histoire et géographie) Pourquoi une ville naît à un endroit, et quatre façons d’habiter.
 - `jeu-3d-globe` (Histoire et géographie) Continents, océans, jour et nuit sur un globe.
