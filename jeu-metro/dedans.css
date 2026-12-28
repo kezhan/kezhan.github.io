@@ -1,0 +1,24 @@
+/* Le métro, à l'intérieur : chaque voyage est une station du plan, la récompense est un ticket. Les murs et la ligne sont dans dedans.js. */
+#reseau { padding-bottom: calc(var(--bas) + var(--u) * 4); }
+.fronton h2 { padding: 0 .7em; border-radius: 8px; background: #1f5fae; color: #fff; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1f5fae; }
+.fronton .qui { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+#reseau #grade { padding: 1px 12px; border-radius: 99px; background: #fffdf6; }
+#voyages { gap: calc(var(--u) * 2.4) calc(var(--u) * 1); padding: calc(var(--u) * 1) calc(var(--u) * 2); }
+.mission { padding: 0; border-radius: 14px; background: none; box-shadow: none; }
+/* la station : un rond blanc cerclé, posé sur la ligne */
+.mission .image { padding: 0; border-radius: 0; background: radial-gradient(circle closest-side, #fff 0 78%, #3b3350 80% 98%, transparent 100%); } .mission .image svg { transform: scale(.52); }
+.mission .nom { padding: 0 .4em; text-shadow: 0 0 3px #fffdf6, 0 0 3px #fffdf6, 0 0 5px #fffdf6; overflow-wrap: normal; min-height: 2.25em; text-wrap: balance; }
+.mission:focus-visible { outline: none; } .mission:focus-visible .nom { outline: 3px solid #1f5fae; outline-offset: 0; border-radius: 8px; }
+.mission.prochain { box-shadow: none; } .mission.prochain .image { background: radial-gradient(circle closest-side, #fff 0 74%, #3b3350 76% 82%, #ffc93c 84% 98%, transparent 100%); animation: station 1.8s ease-in-out infinite; } @keyframes station { 50% { transform: scale(1.07); } }
+.mission.fait .image { background: radial-gradient(circle closest-side, #fff 0 74%, #2f9a63 76% 98%, transparent 100%); }
+/* tous les ronds à la même hauteur, pour que la ligne soit droite */
+.mission .etoiles3 { position: absolute; bottom: -2px; padding: 0 6px; border-radius: 99px; background: #fffdf6; }
+@media (orientation: portrait) and (max-width: 480px) { #voyages[data-n="11"] .mission .nom, #voyages[data-n="9"] .mission .nom { font-size: 12px; letter-spacing: -.2px; padding: 0; } #voyages { padding-inline: 12px; } }
+@media (orientation: landscape) and (max-height: 560px) { .fronton .qui { flex-direction: row; } #voyages { gap: 12px 4px; padding: 4px 14px; } .mission { padding: 0; } .mission .image { padding: 0; } .mission .nom { font-size: 13px; } }
+
+/* la fête : le carton est un ticket, avec ses deux encoches et sa ligne à détacher */
+.carton { padding-inline: calc(var(--u) * 5); border-radius: 14px; box-shadow: none; filter: drop-shadow(0 10px 12px rgba(40, 30, 60, .35)); background: linear-gradient(90deg, #ffc93c 0 14px, transparent 14px calc(100% - 14px), #ffc93c calc(100% - 14px)), #fffdf6; border-block: 5px solid #ffc93c;
+  -webkit-mask: radial-gradient(circle 15px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 15px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 15px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 15px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; }
+.carton .suite { width: 100%; padding-top: calc(var(--u) * 1.4); border-top: 3px dashed #d5dcec; }
+@media (max-width: 480px) { .carton { padding-inline: 24px; } }
+@media (prefers-reduced-motion: reduce) { .mission.prochain .image { animation: none; } }

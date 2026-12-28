@@ -1,0 +1,22 @@
+/* L'aéroport, à l'intérieur : chaque activité est une porte d'embarquement, son panneau jaune au-dessus de sa vitre ; la fête est une carte d'embarquement. Fonds : dedans.js. */
+#hall { padding-bottom: calc(var(--bas) + var(--u) * 5); }
+.fronton h2 { border-radius: 8px; background: linear-gradient(#2a3f58 0 49%, #0f1c2b 49% 51.500%, #1d2f45 51.500%); color: #fff; }
+.embarq { padding: 0 0 calc(var(--u) * .8); gap: 0; overflow: hidden; border-radius: 12px; border: 4px solid #22364d; background: linear-gradient(#a9dcf9, #eaf7fd 78%, #c9d2dc 78%); box-shadow: 0 8px 14px rgba(40, 30, 60, .35); }
+.embarq .nom { order: -1; display: flex; align-items: center; justify-content: center; flex: none; width: 100%; min-height: max(36px, calc(var(--u) * 5.6)); padding: 2px 6px 3px calc(max(24px, var(--u) * 3.4) + 14px); background: #ffc93c; border-bottom: 4px solid #22364d; font-size: max(13px, calc(var(--u) * 1.9)); text-wrap: balance; }
+.embarq .num { left: 7px; top: calc(max(36px, var(--u) * 5.6) / 2 - max(24px, var(--u) * 3.4) / 2); border-radius: 6px; background: #22364d; color: #ffc93c; }
+.embarq .image { margin-top: calc(var(--u) * .8); max-height: none; }
+.embarq .etoile { top: auto; bottom: 2px; right: 8px; }
+/* le voyant de la porte : vert quand on embarque */
+.embarq::after { content: ""; position: absolute; left: 9px; bottom: 9px; width: 11px; height: 11px; border-radius: 50%; background: #9aa9b8; box-shadow: 0 0 0 3px #22364d; } .embarq.fait::after { background: #58b368; }
+.embarq.prochain { box-shadow: 0 0 0 max(4px, calc(var(--u) * .5)) #ffc93c, 0 8px 14px rgba(40, 30, 60, .35); } .embarq.prochain::after { background: #7be08f; animation: voyant 1s steps(1) infinite; } @keyframes voyant { 50% { background: #2f6b3d; } }
+@media (orientation: portrait) and (max-width: 480px) { #hall { padding-bottom: calc(var(--bas) + 16px); } .fronton { gap: 6px; } .fronton .palier { padding-inline: 9px; font-size: 14px; } .fronton .palier svg { width: 18px; height: 18px; } .embarq { border-width: 3px; } .embarq .nom { min-height: 38px; border-bottom-width: 3px; line-height: 1.02; } .embarq .num { top: 6px; } .embarq .image { margin-top: 3px; } }
+@media (orientation: landscape) and (max-height: 480px) { .embarq .nom { min-height: 38px; font-size: 13px; line-height: 1.02; } .embarq .num { top: 6px; } .embarq { border-width: 3px; } }
+
+/* l'écran de jeu : la vitre de l'aérogare */
+#toile { box-shadow: 0 0 0 5px #22364d, 0 12px 20px rgba(40, 40, 60, .25); }
+
+/* la fête : la carte d'embarquement, avec sa bande, son talon et son code */
+.carton { position: relative; padding-top: calc(var(--u) * 4.6 + 12px); padding-bottom: 46px; border-radius: 16px; background: linear-gradient(#22405e 0 0) 0 0 / 100% calc(var(--u) * 3 + 12px) no-repeat, repeating-linear-gradient(90deg, #22364d 0 3px, transparent 3px 6px, #22364d 6px 8px, transparent 8px 13px, #22364d 13px 18px, transparent 18px 21px) 50% calc(100% - 10px) / 190px 24px no-repeat, #fffdf8; box-shadow: 0 0 0 4px #22405e, 0 14px 24px rgba(30, 40, 70, .35); }
+.carton::before { content: ""; position: absolute; left: 16px; right: 16px; top: calc((var(--u) * 3 + 12px) / 2 - 4px); height: 8px; border-radius: 9px; background: radial-gradient(circle, #ffc93c 0 3.500px, transparent 4px) 0 0 / 18px 8px; }
+.carton .suite { align-self: stretch; justify-content: center; padding-top: 10px; border-top: 3px dashed #c9d2dc; }
+@media (prefers-reduced-motion: reduce) { .embarq::after { animation: none !important; } }

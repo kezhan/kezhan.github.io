@@ -1,0 +1,23 @@
+/* La maison, à l'intérieur : le menu est la maison elle-même, une pièce par activité ; la fête est un mot aimanté sur le réfrigérateur. Murs et toit : dedans.js. */
+#foyer { padding-bottom: calc(var(--bas) + var(--u) * 6); gap: calc(var(--u) * 2.6); }
+.fronton h2 { color: #fff; text-shadow: 0 3px 0 #7d2417, 2px 0 0 #7d2417, -2px 0 0 #7d2417, 0 -2px 0 #7d2417; }
+.fronton .chef { border-radius: 50%; background: #ffe9cf; box-shadow: 0 0 0 3px #3a2e39; padding: 3px; }
+#pieces { gap: max(6px, calc(var(--u) * 1)); }
+.mission { overflow: hidden; border-radius: 3px; padding: calc(var(--u) * 2.4) calc(var(--u) * .8) 0; background: linear-gradient(#00000000 calc(100% - 13px), #fffaf0 calc(100% - 13px) calc(100% - 9px), #a9713f calc(100% - 9px)), repeating-linear-gradient(90deg, transparent 0 14px, rgba(255, 255, 255, .28) 14px 28px), var(--teinte, #ffe); box-shadow: 0 0 0 3px #3a2e39; }
+/* la lampe : éteinte, on y voit quand même ; réussie, elle éclaire la pièce */
+.mission::before { content: ""; position: absolute; left: 50%; top: 0; width: 26px; height: 15px; margin-left: -13px; background: linear-gradient(#3a2e39, #3a2e39) 50% 0 / 2.500px 5px no-repeat, #ef6351; -webkit-clip-path: polygon(46% 0, 54% 0, 54% 34%, 70% 34%, 100% 100%, 0 100%, 30% 34%, 46% 34%); clip-path: polygon(46% 0, 54% 0, 54% 34%, 70% 34%, 100% 100%, 0 100%, 30% 34%, 46% 34%); z-index: 1; }
+.mission::after { content: ""; position: absolute; left: 0; right: 0; top: 14px; bottom: 9px; pointer-events: none; background: linear-gradient(rgba(255, 240, 170, .95), rgba(255, 240, 170, .1)); -webkit-clip-path: polygon(44% 0, 56% 0, 96% 100%, 4% 100%); clip-path: polygon(44% 0, 56% 0, 96% 100%, 4% 100%); opacity: .3; }
+.mission.fait::after { opacity: 1; } .mission.prochain::after { opacity: .85; }
+.mission > * { position: relative; z-index: 1; } .mission .image { filter: drop-shadow(0 4px 2px rgba(60, 40, 40, .3)); }
+.mission .nom { margin-bottom: calc(13px + var(--u) * .8); padding: 1px .6em 2px; border-radius: 6px; background: #fffdf6; box-shadow: 0 0 0 2px #3a2e39; text-wrap: balance; }
+.mission .num { position: absolute; left: 5px; top: 5px; box-shadow: 0 0 0 2px #fffaf0; } .mission .envrai { position: absolute; }
+.mission .etoiles3 { position: absolute; z-index: 2; right: 5px; top: 5px; bottom: auto; padding: 0 5px; border-radius: 99px; background: #3a2e39; font-size: max(13px, calc(var(--u) * 1.6)); } .mission .envrai { top: auto; bottom: 14px; right: 4px; }
+.mission.prochain { box-shadow: 0 0 0 3px #3a2e39, 0 0 0 max(6px, calc(var(--u) * .8)) #ffc94d; }
+@media (orientation: portrait) { #pieces[data-n="10"] .mission { padding: 12px 5px 9px 28px; gap: 4px; background: linear-gradient(#00000000 calc(100% - 9px), #fffaf0 calc(100% - 9px) calc(100% - 6px), #a9713f calc(100% - 6px)), repeating-linear-gradient(90deg, transparent 0 14px, rgba(255, 255, 255, .28) 14px 28px), var(--teinte, #ffe); } #pieces[data-n="10"] .mission .nom { margin: 0; text-align: center; } #pieces[data-n="10"] .etoiles3 { bottom: auto; } #pieces .mission .nom { font-size: max(13px, calc(var(--u) * 2)); } }
+@media (max-width: 420px) { #foyer { gap: 14px; padding-inline: 14px; } .fronton .chef { display: none; } #pieces[data-n="10"] .mission .image { flex-basis: 28%; } #pieces[data-n="10"] .mission .nom { padding-inline: 3px; } }
+@media (orientation: landscape) and (max-height: 560px) { #foyer { gap: 12px; padding-bottom: 20px; } #pieces, #pieces[data-n="10"] { max-width: none; } .mission { flex-direction: column; gap: 2px; padding: 15px 4px 11px; } .mission .nom { flex: none; margin: 0; font-size: 13px; line-height: 1.05; text-align: center; } .mission .num { width: 20px; height: 20px; font-size: 12px; left: 3px; top: 3px; } .mission .image { flex: 1 1 0; height: auto; } }
+
+/* la fête : le mot sur le réfrigérateur, avec ses deux aimants */
+.carton { position: relative; border-radius: 6px; background: repeating-linear-gradient(transparent 0 27px, rgba(74, 163, 223, .16) 27px 29px), #fffdf6; box-shadow: 0 0 0 3px #3a2e39, 0 14px 22px rgba(70, 40, 30, .35); }
+.carton::before, .carton::after { content: ""; position: absolute; top: 10px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #ffb3a4 0 14%, #ef6351 18%); box-shadow: 0 0 0 2.500px #3a2e39, 0 4px 4px rgba(0, 0, 0, .25); } .carton::before { left: 12px; } .carton::after { right: 12px; background: radial-gradient(circle at 34% 30%, #cdeaff 0 14%, #4aa3df 18%); }
+@media (prefers-reduced-motion: reduce) { .mission::after { transition: none; } }

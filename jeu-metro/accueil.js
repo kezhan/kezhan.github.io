@@ -25,6 +25,7 @@ window.AccueilMetro = function (jeu) {
     for (i = 0; i < 2; i++) s += porteRame([140, 446][i], ['lapin', 'grenouille'][i]);
     return s;
   }
+  AccueilMetro.rame = voiture;      // la fête la fait revenir (dedans.js)
   function carreaux(id, x, y) { return '<pattern id="' + id + '" width="' + x + '" height="' + y * 2 + '" patternUnits="userSpaceOnUse"><rect width="' + x + '" height="' + y * 2 + '" fill="#e8f0ee"/><path d="M0 0H' + x + 'M0 ' + y + 'H' + x + 'M0 0V' + y + 'M' + x / 2 + ' ' + y + 'V' + y * 2 + '" stroke="#b6c9cb" stroke-width="2.400"/><path d="M4 4H' + (x - 5) + 'M4 ' + (y + 4) + 'H' + (x / 2 - 4) + 'M' + (x / 2 + 4) + ' ' + (y + 4) + 'H' + (x - 4) + '" stroke="#fff" stroke-width="2.200"/></pattern>'; }
   function affiche(x, y, w, h, sorte) {
     var s = r(x - 5, y - 5, w + 10, h + 10, '#2f7f74', 4);

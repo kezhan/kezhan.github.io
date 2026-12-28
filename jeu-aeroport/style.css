@@ -18,15 +18,8 @@ svg { display: block; width: 100%; height: 100%; overflow: visible; }
 p, h1, h2 { margin: 0; }
 :focus-visible { outline: max(3px, calc(var(--u) * .4)) solid var(--bleu2); outline-offset: 2px; }
 
-/* ───────── le décor : le ciel, trois nuages, l'herbe et la piste ───────── */
-#decor { position: fixed; inset: 0; pointer-events: none; overflow: hidden; background: linear-gradient(#a9dcf9, #d9f1fd 70%); }
-#decor i { position: absolute; }
-#decor .n1, #decor .n2, #decor .n3 { width: calc(var(--u) * 22); height: calc(var(--u) * 7); border-radius: 99px; background: #fff; opacity: .85; box-shadow: calc(var(--u) * 5) calc(var(--u) * -3) 0 calc(var(--u) * -.6) #fff, calc(var(--u) * 11) calc(var(--u) * -1.6) 0 calc(var(--u) * -1.2) #fff; animation: derive 60s linear infinite; }
-#decor .n1 { left: 6%; top: 16%; } #decor .n2 { left: 62%; top: 9%; transform: scale(.7); animation-duration: 90s; } #decor .n3 { left: 40%; top: 34%; transform: scale(.5); opacity: .6; animation-duration: 120s; }
-@keyframes derive { 50% { margin-left: calc(var(--u) * 10); } }
-#decor .sol { left: 0; right: 0; bottom: 0; height: 13%; background: linear-gradient(var(--herbe) 0 30%, #4d5a6b 30% 100%); box-shadow: 0 calc(var(--u) * -.5) 0 var(--herbe2); }
-#decor .sol::after { content: ""; position: absolute; left: 0; right: 0; top: 62%; height: calc(var(--u) * .8); background: repeating-linear-gradient(90deg, #fff 0 calc(var(--u) * 5), transparent calc(var(--u) * 5) calc(var(--u) * 9)); }
-body[data-ecran="jeu"] #decor .sol { display: none; }
+/* ───────── le décor : dessiné dans dedans.js ───────── */
+#decor { position: fixed; inset: 0; pointer-events: none; overflow: hidden; background: #d6effb; }
 
 /* ───────── la barre du haut ───────── */
 #barre { position: fixed; z-index: 30; top: calc(var(--haut) + var(--u) * 1.1); left: calc(var(--u) * 1.4); right: calc(var(--u) * 1.4); display: flex; align-items: center; gap: calc(var(--u) * 1.1); pointer-events: none; }

@@ -34,6 +34,23 @@
     window.addEventListener('resize', bientot); if (window.ResizeObserver) new ResizeObserver(bientot).observe(hote);
     poser(); return poser;
   };
+  /* La suite du lieu, derrière les autres écrans : Lieu.dedans({ bureau: function (T) { return dessin }, jeu: …, fete: … }, '#liste').
+   *   Un seul dessin immobile, refait quand l'écran change. T.boite('#x') : où est un élément de la page, dans la feuille, pour dessiner autour. */
+  Lieu.dedans = function (ecrans, guette) {
+    var fond = document.createElement('div'), fait = '', attente = 0; fond.className = 'dedans'; document.getElementById('decor').appendChild(fond);
+    function poser() {
+      var f = ecrans[document.body.dataset.ecran], w = window.innerWidth, h = window.innerHeight; fond.hidden = !f; if (!f || !w || !h) return;
+      var debout = h > w, k = debout ? Math.max(400 / w, 690 / h) : Math.max(600 / h, 800 / w), T = { W: w * k, H: h * k, debout: debout, px: k, serie: document.body.dataset.serie || document.body.dataset.age };
+      T.boite = function (s) { var e = document.querySelector(s), b = e && e.getBoundingClientRect(); return b && b.width ? { x: b.left * k, y: b.top * k, w: b.width * k, h: b.height * k } : null; };
+      T.boites = function (s) { return [].map.call(document.querySelectorAll(s), function (e) { var b = e.getBoundingClientRect(); return { x: b.left * k, y: b.top * k, w: b.width * k, h: b.height * k }; }); };
+      var d = '<svg viewBox="0 0 ' + T.W + ' ' + T.H + '" focusable="false">' + f(T) + '</svg>'; if (d !== fait) fond.innerHTML = fait = d;
+    }
+    function bientot() { clearTimeout(attente); attente = setTimeout(poser, 40); }
+    new MutationObserver(poser).observe(document.body, { attributes: true, attributeFilter: ['data-ecran'] });
+    var e = guette && document.querySelector(guette); if (e) { new MutationObserver(poser).observe(e, { childList: true }); if (window.ResizeObserver) new ResizeObserver(bientot).observe(e); }
+    window.addEventListener('resize', bientot); if (document.fonts && document.fonts.ready) document.fonts.ready.then(poser);
+    poser();
+  };
   // les outils de dessin communs aux cinq scènes ; l'encre est celle du jeu. Une épaisseur de 0 : pas de contour.
   Lieu.outils = function (E) {
     function S(w) { return ' stroke="' + E + '" stroke-width="' + (w || 3) + '" stroke-linejoin="round" stroke-linecap="round"'; }

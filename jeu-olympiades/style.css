@@ -22,15 +22,8 @@ p, h1, h2, ul { margin: 0; }
 svg [role="button"] { cursor: pointer; outline: none; }
 svg [role="button"]:focus-visible > circle:nth-of-type(2), svg [role="button"]:focus-visible > circle:only-of-type { stroke: var(--encre); stroke-width: 5; }
 
-/* ───────── le décor : le ciel, les gradins et la piste du stade ───────── */
-#decor { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
-.ciel { position: absolute; inset: 0; background: linear-gradient(#bfe6ff, #e9f7ff 62%); }
-.gradins { position: absolute; left: 0; right: 0; bottom: 15%; height: 22%; opacity: .5;
-  background: radial-gradient(circle at 50% 60%, #f7a8b8 0 26%, transparent 28%) 0 0 / calc(var(--u) * 5) calc(var(--u) * 5),
-    radial-gradient(circle at 50% 60%, #ffd76a 0 26%, transparent 28%) calc(var(--u) * 2.5) calc(var(--u) * 2.5) / calc(var(--u) * 5) calc(var(--u) * 5), linear-gradient(#a9cde8, #8fbfe0);
-  border-radius: 50% 50% 0 0 / 30% 30% 0 0; }
-.pelouse { position: absolute; left: 0; right: 0; bottom: 0; height: 16%; background: linear-gradient(#fff 0 calc(var(--u) * .6), var(--piste) calc(var(--u) * .6) 45%, #fff 45% calc(45% + var(--u) * .5), #7ccb6a calc(45% + var(--u) * .5)); }
-body[data-ecran="jeu"] .gradins, body[data-ecran="jeu"] .pelouse { display: none; }
+/* ───────── le décor : dessiné dans dedans.js ───────── */
+#decor { position: fixed; inset: 0; pointer-events: none; overflow: hidden; background: #bfe6ff; }
 
 /* ───────── la barre du haut ───────── */
 #barre { position: fixed; z-index: 30; top: calc(var(--haut) + var(--u) * 1.1); left: calc(var(--u) * 1.4); right: calc(var(--u) * 1.4); display: flex; align-items: center; gap: calc(var(--u) * 1.1); pointer-events: none; }

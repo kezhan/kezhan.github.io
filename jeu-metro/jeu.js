@@ -164,7 +164,7 @@
     missions.forEach(function (m, i) { if (prochain < 0 && !estFait(m)) prochain = i; });
     $('#voyages').innerHTML = missions.map(function (m, i) {
       var fait = estFait(m), etat = fait ? 'fait' : i === prochain ? 'prochain' : ouvert(i) ? 'libre' : 'ferme', e = memo.etoiles[age][m.id] || 0;
-      return '<button type="button" class="mission ' + etat + (nouveau === m.id ? ' nouveau' : '') + '" data-i="' + i + '"' + (etat === 'ferme' ? ' disabled' : '') + ' style="--teinte:' + m.teinte + '"' +
+      return '<button type="button" class="mission ' + etat + (nouveau === m.id ? ' nouveau' : '') + (e ? ' e' + e : '') + '" data-i="' + i + '"' + (etat === 'ferme' ? ' disabled' : '') + ' style="--teinte:' + m.teinte + '"' +
         ' aria-label="' + (i + 1) + '. ' + attr(m.nom) + (fait ? ' (réussi, ' + e + ' étoile' + (e > 1 ? 's' : '') + ')' : etat === 'ferme' ? ' (pas encore ouvert)' : '') + '">' +
         '<span class="image">' + D.un(m.ico) + '</span><span class="nom">' + m.nom + '</span>' +
         (fait ? '<span class="etoiles3" aria-hidden="true">' + [1, 2, 3].map(function (x) { return '<i' + (x <= e ? ' class="or"' : '') + '>★</i>'; }).join('') + '</span>' : etat === 'ferme' ? '<span class="cadenas" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg></span>' : '') + '</button>';

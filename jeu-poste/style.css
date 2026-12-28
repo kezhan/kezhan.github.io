@@ -21,15 +21,8 @@ p, h1, h2, h3 { margin: 0; }
 :focus-visible { outline: max(3px, calc(var(--u) * .4)) solid var(--orange); outline-offset: 2px; }
 .im { display: block; }
 
-/* ───────── le décor : le ciel, les nuages, la colline ───────── */
-#decor { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
-.ciel { position: absolute; inset: 0; background:
-  radial-gradient(ellipse calc(var(--u) * 9) calc(var(--u) * 3.6) at 16% 20%, #fff 98%, transparent), radial-gradient(ellipse calc(var(--u) * 6) calc(var(--u) * 3) at calc(16% + var(--u) * 6) calc(20% - var(--u) * 2.4), #fff 98%, transparent),
-  radial-gradient(ellipse calc(var(--u) * 10) calc(var(--u) * 3.6) at 82% 28%, #fff 98%, transparent), radial-gradient(ellipse calc(var(--u) * 6) calc(var(--u) * 3) at calc(82% - var(--u) * 6) calc(28% - var(--u) * 2.4), #fff 98%, transparent),
-  linear-gradient(#cfe8fa, #eaf6fe 70%); }
-.colline { position: absolute; left: -10%; right: -10%; bottom: -16%; height: 34%; border-radius: 50% 50% 0 0; background: #bfe3a8; box-shadow: inset 0 calc(var(--u) * 1) 0 #d3eebd; }
-body[data-ecran="jeu"] .colline { display: none; }
-body[data-ecran="jeu"] .ciel { background: linear-gradient(#d6ebfa, #eef7fe); }
+/* ───────── le décor : dessiné dans dedans.js ───────── */
+#decor { position: fixed; inset: 0; pointer-events: none; overflow: hidden; background: #f3d297; }
 
 /* ───────── la barre du haut ───────── */
 #barre { position: fixed; z-index: 30; top: 0; left: 0; right: 0; height: calc(var(--barre) + var(--haut)); padding: var(--haut) max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 8px; }

@@ -179,6 +179,7 @@
         im(o ? m.img : 'cadenas') + '<b>' + m.nom + '</b>' + (age !== 4 ? '<span class="quoi">' + m.quoi + '</span>' : '') +
         '<span class="etoiles" aria-hidden="true">' + [1, 2, 3].map(function (x) { return '<i' + (x <= e ? '' : ' class="vide"') + '>★</i>'; }).join('') + '</span></button>';
     }).join('');
+    $('#liste').dataset.n = activites.length;
     ditEcran = 'Touche une image pour choisir ton travail. Les cadenas s’ouvriront plus tard.';
     if (activites.every(function (m, i) { return ouvert(i); })) ditEcran = 'Touche une image pour choisir ton travail.';
     if (age === 4) parler(ditEcran);
