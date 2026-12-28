@@ -64,7 +64,7 @@ const etat = p => p.evaluate(() => {
   const e = JeuMonnaie.etat(), x = JeuMonnaie.exercice();
   return Object.assign(e, { ex: x, dette: e.dette === undefined ? (e.repare ? 1 : 0) : e.dette, bravo: !document.getElementById('bravo').hidden, aide: !document.getElementById('aide').hidden, mot: !document.getElementById('mot').hidden });
 });
-async function clic(p, sel, n = 0) { const l = p.locator(sel).nth(n); if (p.tactile) await l.tap(); else await l.click(); }
+async function clic(p, sel, n = 0) { const l = p.locator(sel).nth(n); if (p.tactile) await l.tap(); else await l.click(); if (sel.startsWith('.age')) await p.waitForTimeout(400); }   // la carte des étapes ignore les touchers pendant 0,35 s
 const marquer = p => p.evaluate(() => { window.__vu = JeuMonnaie.exercice(); });
 const suivant = p => p.waitForFunction(() => (JeuMonnaie.exercice() !== window.__vu && !JeuMonnaie.etat().occupe) || !document.getElementById('bravo').hidden, null, { timeout: 12000 });
 const issue = p => p.waitForFunction(() => !document.getElementById('aide').hidden || !document.getElementById('mot').hidden || !document.getElementById('bravo').hidden, null, { timeout: 6000 });
