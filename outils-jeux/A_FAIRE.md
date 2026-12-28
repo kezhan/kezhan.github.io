@@ -50,6 +50,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR32](tickets/GR32.md) Les chansons : une ligne de musique minuscule en haut d'une page vide
 - [GR30](tickets/GR30.md) Le musée et les mille regards : l’image trop petite sur un téléphone debout
 - [GR31](tickets/GR31.md) Le microscope : les nombres à virgule trop tôt
 - [Q9](tickets/Q9.md) Pertinence des jeux : les quinze oubliés entre les lots
