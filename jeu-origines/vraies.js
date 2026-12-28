@@ -14,6 +14,7 @@
     notes: { quoi: "Le moine Guido, dans un livre du Moyen Âge", par: "auteur inconnu", lic: "domaine public", page: "https://commons.wikimedia.org/wiki/File:Guido_van_Arezzo.jpg", t: [371, 552] },
     robot: { quoi: "Trois robots, sur la scène, dans la pièce de Karel Čapek", par: "auteur inconnu", lic: "domaine public", page: "https://commons.wikimedia.org/wiki/File:Capek_play.jpg", t: [566, 316] },
     clavier: { quoi: "Une des premières machines à écrire de Sholes", par: "George Iles", lic: "domaine public", page: "https://commons.wikimedia.org/wiki/File:Sholes_typewriter.jpg", t: [500, 565] },
+    piano: { quoi: "Les petits marteaux d’un vrai piano de Cristofori, de 1720 : le plus vieux piano conservé au monde. Il est à New York", par: "Metropolitan Museum of Art", lic: "CC0", page: "https://commons.wikimedia.org/wiki/File:Grand_Piano_MET_DP300906.jpg", t: [960, 720] },
     hippopotame: { quoi: "Le rhinocéros de Dürer, en 1515. Il ne l’avait jamais vu !", par: "Albrecht Dürer", lic: "domaine public", page: "https://commons.wikimedia.org/wiki/File:D%C3%BCrer%27s_Rhinoceros,_1515.jpg", t: [500, 396] },
     girafe: { quoi: "La girafe donnée au roi de France en 1827, sur une image imprimée à Lille", par: "Blocquel et Castiaux, photo Azurfrog", lic: "CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:Girafe_donn%C3%A9e_au_roi_de_France_par_le_Pacha.JPG", t: [500, 750] }
   };

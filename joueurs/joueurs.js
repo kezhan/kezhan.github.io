@@ -500,13 +500,13 @@
   }
   if (S && /\/(jeux|ile-des-jeux|academia)\/[^\/]*$/.test(location.pathname)) setTimeout(proposerVideo, /academia/.test(location.pathname) ? 4000 : 1500);
 
-  /* ---------- une phrase pour réfléchir (citations.js) : au retour au sommaire ou à l'île, après trois missions réussies, jamais pendant un jeu ni en même temps qu'une vidéo. À sa place, une fois sur deux au plus, la petite histoire du jeu que l'on quitte (d) : c'est citations.js qui choisit, et il n'y a jamais qu'une carte ---------- */
+  /* ---------- une phrase pour réfléchir (citations.js) : au retour au sommaire ou à l'île, après trois missions réussies, jamais pendant un jeu ni en même temps qu'une vidéo. À sa place, une fois sur deux au plus, la petite histoire du jeu que l'on quitte (d), ou une année à deviner : c'est citations.js qui choisit, et il n'y a jamais qu'une carte ---------- */
   var PENSEE = 'joueurs-pensee';
   function pensee() { try { var o = JSON.parse(sessionStorage.getItem(PENSEE)); return o && o.n > 0 ? o : null; } catch (e) { return null; } }
   function compterPensee(j) { var o = pensee(); try { sessionStorage.setItem(PENSEE, JSON.stringify({ j: j.id, n: (o && o.j === j.id ? o.n : 0) + 1, d: JEU })); } catch (e) { /* mémoire refusée */ } }
   function proposerPensee() {
     var o = pensee(), j = actif(), s; if (!o || o.n < 3 || !j || j.id !== o.j || !document.body || document.querySelector('#cinema,#cinema-carte,#joueurs-qui')) return;
-    ['../jeu-origines/histoires.js', 'citations.js'].forEach(function (f, i) { s = document.createElement('script'); s.async = false; s.src = ICI + f; if (i) s.onload = function () { if (window.Citations && !document.querySelector('#cinema,#cinema-carte') && Citations.proposer(j, o.d)) sessionStorage.removeItem(PENSEE); }; document.head.appendChild(s); });
+    ['../jeu-origines/histoires.js', '../jeu-frise/liste-annees.js', 'citations.js'].forEach(function (f, i) { s = document.createElement('script'); s.async = false; s.src = ICI + f; if (i === 2) s.onload = function () { if (window.Citations && !document.querySelector('#cinema,#cinema-carte') && Citations.proposer(j, o.d)) sessionStorage.removeItem(PENSEE); }; document.head.appendChild(s); });
   }
   if (S && /\/(jeux|ile-des-jeux)\/[^\/]*$/.test(location.pathname)) setTimeout(proposerPensee, 3200);
 

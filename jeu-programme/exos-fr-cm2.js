@@ -15,7 +15,12 @@
   /* ---------- les mots ---------- */
   X.racines5F = K.racines(D.MOTSRACINES, D.RACINES);
   function boites(T, dit, voix, fin) { return function (k) { var b = Object.keys(T), t; b = k < 1 ? b.slice(0, 2) : mel(b).slice(0, 3); t = H.melanges(b.map(function (y) { return T[y]; }), k < 1 ? 3 : 2, k < 1 ? 5 : 6); return H.ranger(b, t, { dit: dit, voix: voix, aide: H.bilan(b, t) + fin }); }; }
-  X.emprunts5F = boites(D.EMPRUNTS, 'De quelle langue vient chaque mot ?', 'Ces mots français ont voyagé. De quelle langue viennent-ils ?', ' Une langue vivante emprunte des mots à ses voisines.');
+  // d'où vient le mot, puis ce qu'il voulait dire chez lui
+  var dou = boites(D.EMPRUNTS, 'De quelle langue vient chaque mot ?', 'Ces mots français ont voyagé. De quelle langue viennent-ils ?', '');
+  X.emprunts5F = function (k) {
+    if (k % 2 === 0 && k < 4) { var q = dou(k), s = D.SENSDORIGINE.filter(function (x) { return q.items.some(function (i) { return i.t === x[0]; }); }).slice(0, 2); q.aide += s.map(function (x) { return ' En ' + x[1] + ', « ' + x[0] + ' » voulait dire « ' + x[2] + ' ».'; }).join('') || ' Une langue vivante emprunte des mots à ses voisines.'; return q; }
+    var t = mel(moyens(k, D.SENSDORIGINE, 6)).slice(0, k < 2 ? 3 : 4); return H.relier(t.map(function (x) { return [x[0] + ' (' + x[1] + ')', x[2]]; }), { classe: 'enmots longs', dit: 'Que voulait dire chaque mot, dans sa langue ? Relie.', aide: t.map(function (x) { return '« ' + x[0].charAt(0).toUpperCase() + x[0].slice(1) + ' », en ' + x[1] + ' : « ' + x[2] + ' ».'; }).join(' ') + ' Un mot emprunté garde souvent un souvenir de son premier sens.' });
+  };
   X.suffixes5F = boites(D.SUFFIXES, 'Que veut dire la fin de chaque mot ?', 'Écoute la fin de chaque mot. Que veut-elle dire ?', ' Un suffixe se met à la fin d’un mot et change son sens.');
   function sens(L, dit, fin) { return function (k) { var x = un(moyens(k, L, 6)), m = /\*([^\s.!,]+)/.exec(x[0])[1]; return choix(x[1], x.slice(2), { phrase: x, dit: dit.replace('#', m), voix: H.sans(x[0]) + ' ' + dit.replace('« # »', m), vue: H.marque(x[0]), aide: guil(x[0].replace('*' + m, x[1])) + fin }); }; }
   X.precis5F = sens(D.PRECIS, 'Quel verbe plus précis remplace « # » ?', ' « Faire », « mettre », « dire » et « avoir » servent à tout : un verbe précis fait mieux voir la scène.');
