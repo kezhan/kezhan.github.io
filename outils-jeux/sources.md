@@ -3574,6 +3574,20 @@ Ticket J2, 28 décembre 2026. Les histoires racontées sont inventées ; les his
 - **De bon sens, sans source cherchée** : ce que « pense » le chien (le jeu dit « peut-être »), et la présentation calme, en laisse, plusieurs matins. Une image médicale faite pendant qu’on bouge est floue.
 - **Académia** (`academia/js/jeu/parler_chef.js`) : le Dragon du Temps est une histoire inventée, sans fait réel.
 
+## Le Luxembourg en vrai : le Mullerthal (jeu-3d-luxembourg, 28 décembre 2026)
+Lu par extraits de recherche.
+
+| Fait | État | Source |
+|---|---|---|
+| La gorge du Loup (Wollefsschlucht, Echternach) : environ 150 m de long sur 10 | sites de tourisme, pas de relevé officiel trouvé | [info-lux](https://www.info-lux.com/wollefsschlucht-gorge-du-loup-echternach/pays/luxembourg-belgique/canton-echternach/echternach-lu/) |
+| Parois de 40 à 50 m : le jeu prend 45 | confirmé | [showcaves](https://showcaves.com/english/lu/gorges/WolfsschluchtEchternach.html), [mullerthal.lu](https://www.mullerthal.lu/place/rock-formation-wollefsschlucht) |
+| Un ancien fond de mer ; les blocs se séparent, puis glissent ou penchent sur les marnes qui gardent l'eau | confirmé | [géoparc](https://www.mullerthal.lu/unesco/mellerdall-unesco-global-geopark/geological-highlights), [brochure du géoparc](https://naturpark-mellerdall.lu/wp-content/uploads/2024/05/5_Geomorphologie_Internet_UGGp_E.pdf) |
+| La Hohllay (Berdorf) : cercle dessiné, meule taillée, rainure, bois sec, puis eau qui le gonfle et décolle la pierre | une source détaillée | [waymarking](https://coord.info/WM16KQ7), [visitluxembourg](https://www.visitluxembourg.com/place/hohllay) |
+| Schéissendëmpel : trois filets d'eau sous un pont de pierre | confirmé ; hauteur (4 m ou autre) et date du pont (1879 ou 1881) incertaines : le jeu n'en parle pas | [visitluxembourg](https://www.visitluxembourg.com/place/schiessentumpel-waterfalls), [waymarking](https://www.waymarking.com/waymarks/WM16MR3_Schissendmpel_Waterfall_Echternach_Luxembourg) |
+
+- **Calculé** : 1 m = 1000 mm ; 45 ÷ 3 ; rayon et tour d'un cercle ; 12 litres et les trois filets de 2, 4 et 3 litres par seconde (`verifier.js`).
+- **Arrangé** : les trois coins sont côte à côte, et la page « À finir sur place » le dit ; les couleurs des couches et leur épaisseur ; la fente d'un millimètre par an ; la largeur des meules (120 cm, aucune mesure trouvée) ; les débits, la hauteur de la chute (3 m), le pont ; « plus de trois baignoires » compte 150 litres par baignoire.
+
 ## Le Luxembourg en vrai : le château de Vianden (jeu-3d-luxembourg, 28 décembre 2026)
 Lu par extraits de recherche : les pages elles-mêmes sont fermées à cette machine.
 
