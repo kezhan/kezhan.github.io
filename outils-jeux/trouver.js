@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'), args = process.argv.slice(2);
 const SITE = require('./trouver/site.json'), TEXTES = require('./trouver/textes.js'), PAGES = require('./trouver/pages.js'), A = SITE.adresse;
-global.window = {}; require('../ile-des-jeux/jeux.js'); require('../joueurs/avec.js'); require('../joueurs/liens.js');
+global.window = { AVEC_LISTE: {} }; require('../ile-des-jeux/jeux.js'); require('../joueurs/avec.js'); require('../joueurs/liens.js');
 const LIENS = globalThis.LiensJeux || window.LiensJeux, ILE = window.ILE_DES_JEUX.jeux, JEUX = ILE.map(j => j.dossier).filter((d, i, l) => l.indexOf(d) === i && fs.existsSync(path.join(R, d, 'index.html')));
 const lire = f => fs.readFileSync(f, 'utf8'), FICHES = {}; JEUX.forEach(d => { const f = path.join(__dirname, 'pertinence', d + '.json'); if (fs.existsSync(f)) FICHES[d] = JSON.parse(lire(f)); });
 const attr = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -59,7 +59,6 @@ function avecQui(d) {   // « Un parent pas loin au début, seul vers 7 ans »
   const petit = { seul: 'seul', cote: 'un parent pas loin', ensemble: 'ensemble' };
   return pas.length === 1 ? MOTS[pas[0][1]] + ', dès ' + min + ' ans' : MOTS[pas[0][1]] + ' vers ' + min + ' ans, ' + pas.slice(1).map(p => petit[p[1]] + ' vers ' + p[0] + ' ans').join(', puis ');
 }
-window.AVEC_LISTE = window.AVEC_LISTE || {};
 function signes() { return '<svg width="0" height="0" aria-hidden="true" style="position:absolute">' + Object.keys(MOTS).map(n => '<symbol id="' + n + '" viewBox="0 0 32 24">' + window.AVEC.signe(n).replace(/^<svg[^>]*>|<\/svg>$/g, '') + '</symbol>').join('') + '</svg>'; }
 const signe = (n, t) => '<p class="avec ' + n + '"><svg width="32" height="24" aria-hidden="true"><use href="#' + n + '"/></svg>' + t + '</p>';
 const img = (d, tot) => '<img src="../../' + image(d) + '" alt="Une image du jeu « ' + attr(nomDe(d)) + ' »" width="640" height="360"' + (tot ? '' : ' loading="lazy"') + '>';
@@ -67,7 +66,7 @@ function carte(p, d) {
   const x = FICHES[d], l = LIENS.jeux[d], n = p.age ? avecA(d, p.age) : avecA(d, des(d));
   let t = '<h3><a href="../../' + d + '/">' + attr(nomDe(d)) + '</a></h3>';
   if (p.age) t += signe(n, MOTS[n]) + '<p>' + attr(x.pourquoi) + '</p>' + (x.parent && n !== 'seul' ? '<p class="vous"><b>Vous</b> ' + attr(x.parent.replace(/^Vous /, '')) + '</p>' : '');
-  else t += '<p>' + attr(l[1]) + '</p>' + signe(n, avecQui(d)) + (l[3][0] ? '<p class="ligne">Au programme : « ' + attr(l[3][0][1].replace(/\.$/, '')) + ' » <small>' + attr(LIENS.textes[l[3][0][0]]) + '</small></p>' : '');
+  else t += '<p>' + attr(TEXTES[d][1]) + '</p>' + signe(n, avecQui(d)) + (l[3][0] ? '<p class="ligne">Au programme : « ' + attr(l[3][0][1].replace(/\.$/, '').replace(/« ?/g, '“').replace(/ ?»/g, '”')) + ' » <small>' + attr(LIENS.textes[l[3][0][0]]) + '</small></p>' : /au-delà du programme/i.test(l[1]) ? '<p class="ligne">Au-delà du programme de l’école.</p>' : '');
   return '<li class="jeu">' + img(d) + '<div>' + t + '</div></li>';
 }
 const CSS = path.join(R, 'jeux/parents/style.css'), v = () => require('crypto').createHash('sha256').update(fs.readFileSync(CSS)).digest('hex').slice(0, 6);
@@ -77,7 +76,7 @@ const autres = p => '<nav class="autres" aria-label="Autres pages pour les paren
 const lien = (p, f) => PAGES.filter(f).map(x => x === p ? '' : '<li><a href="' + x.id + '.html">' + attr(x.court) + '</a></li>').join('');
 function page(p) {
   return tete(p, p.titre) + '<body style="--fort:' + p.couleur + ';--fond:' + p.fond + '">\n' + signes() + '\n<header><div class="large"><nav class="fil" aria-label="Où l’on est"><a href="../">Les jeux</a><a href="./">Pour les parents</a></nav>\n<div class="une"><div><h1>' + attr(p.h1) + '</h1><p class="sous">' + attr(p.sous[0].toUpperCase() + p.sous.slice(1)) + '</p>' + p.intro.map(t => '<p>' + attr(t) + '</p>').join('') + '</div>' + img(p.une, true) + '</div></div></header>\n<main class="large">\n' +
-    p.parties.map((s, i) => '<section' + (p.matiere ? ' class="etape"' : '') + '><h2>' + (p.matiere ? '<span class="n">' + (i + 1) + '</span>' : '') + attr(s.h2) + '</h2><p>' + attr(s.dit) + '</p>\n<ul class="jeux n' + s.jeux.length + '">\n' + s.jeux.map(d => carte(p, d)).join('\n') + '\n</ul></section>\n').join('') +
+    p.parties.map((s, i) => '<section><h2' + (p.matiere ? ' class="etape"><b>' + (i + 1) + '</b><span>' + attr(s.h2) + '</span>' : '>' + attr(s.h2)) + '</h2><p>' + attr(s.dit) + '</p>\n<ul class="jeux n' + s.jeux.length + '">\n' + s.jeux.map(d => carte(p, d)).join('\n') + '\n</ul></section>\n').join('') +
     '<section class="conseils"><h2>Pour aider, sans faire à sa place</h2><ul>' + p.conseils.map(t => '<li>' + attr(t) + '</li>').join('') + '</ul></section>\n' + autres(p) + pied + '</main>\n</body>\n</html>\n';
 }
 function hub() {
@@ -91,7 +90,8 @@ function hub() {
     '<section><h2>Par âge</h2><ul class="jeux n4">' + PAGES.filter(p => p.age).map(tuile).join('\n') + '</ul></section>\n<section><h2>Par matière</h2><ul class="jeux n5">' + PAGES.filter(p => p.matiere).map(tuile).join('\n') + '</ul></section>\n' +
     '<section class="questions"><h2>Ce que les parents demandent</h2>' + q.map(x => '<h3>' + x[0] + '</h3><p>' + x[1] + '</p>').join('') + '<p><a href="../../joueurs/pourquoi.html">Pourquoi ces jeux, et comment un jeu apprend</a></p></section>\n' + pied + '</main>\n</body>\n</html>\n';
 }
-const parents = () => [['index.html', hub()]].concat(PAGES.map(p => [p.id + '.html', page(p)]));
+const insecables = h => h.replace(/>[^<]+/g, t => t.replace(/ (?=[»?!:;])/g, '\u00a0').replace(/« /g, '«\u00a0'));   // jamais un « ? » seul au début d’une ligne
+const parents = () => [['index.html', hub()]].concat(PAGES.map(p => [p.id + '.html', page(p)])).map(([f, h]) => [f, insecables(h)]);
 
 /* ---- écrire, poser ---- */
 if (args[0] === '--ecrire') { parents().forEach(([f, h]) => fs.writeFileSync(path.join(R, 'jeux/parents', f), h)); console.log(PAGES.length + 1 + ' pages pour les parents écrites dans jeux/parents/'); }
@@ -111,6 +111,7 @@ else if (args[0] === '--poser') {
   ok(/^https:\/\/[a-z0-9.-]+\/([\w-]+\/)*$/.test(A), 'trouver/site.json : une adresse en https, finie par /');
   ILE.forEach(j => ok(TEXTES[j.dossier] || !JEUX.includes(j.dossier), j.dossier + ' : pas de titre ni de description, ajouter sa ligne à outils-jeux/trouver/textes.js'));
   Object.keys(TEXTES).forEach(d => ok(JEUX.includes(d), 'trouver/textes.js : ' + d + ' n’est plus un jeu'));
+  JEUX.forEach(d => ok(FICHES[d], d + ' : pas de fiche de pertinence'));
   const carnet = t => clair(t).split(/ [—–|:-] /)[0].slice(0, 60);   // comme titre() de joueurs.js
   cibles().forEach(c => {
     const f = path.join(R, c.f); if (!fs.existsSync(f)) return ok(false, c.f + ' manque (--ecrire)');
@@ -129,12 +130,13 @@ else if (args[0] === '--poser') {
   const P = plan(), L = [...P.matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1]); ok(new Set(L).size === L.length && JEUX.every(d => L.includes(A + d + '/')), 'plan du site : chaque jeu, une fois');
   ok(L.every(u => { const d = u.slice(A.length).split('/')[0]; return d === 'jeux' || JEUX.includes(d); }), 'plan du site : seulement les jeux'); ok(!/disallow/i.test(robots('')) && robots(robots('')) === robots('') && /^x\n\nSitemap/.test(robots('x\n')), 'robots.txt : rien d’interdit');
   // les pages des parents
-  parents().forEach(([f, h]) => { const g = path.join(R, 'jeux/parents', f); ok(fs.existsSync(g) && lire(g) === h, 'jeux/parents/' + f + ' ne suit plus les fiches : node outils-jeux/trouver.js --ecrire');
+  parents().forEach(([f, h]) => { const g = path.join(R, 'jeux/parents', f); ok(fs.existsSync(g) && lire(g) === h, 'jeux/parents/' + f + ' ne suit plus les fiches : node outils-jeux/trouver.js --ecrire'); ok(!/undefined|NaN|\[object/.test(h), 'jeux/parents/' + f + ' : un mot manque');
     [...h.matchAll(/(?:href|src)="(\.[^"#]*|[a-z][^":#]*)"/g)].forEach(m => { const x = path.join(R, 'jeux/parents', m[1].split('?')[0]); ok(fs.existsSync(/\/$/.test(m[1]) ? path.join(x, 'index.html') : x), f + ' : lien mort ' + m[1]); }); });
   fs.readdirSync(path.join(R, 'jeux/parents')).filter(f => /html$/.test(f)).forEach(f => ok(f === 'index.html' || PAGES.some(p => p.id + '.html' === f), 'jeux/parents/' + f + ' n’a plus de page'));
   ['age', 'matiere'].forEach(k => { const l = [].concat(...PAGES.filter(p => p[k]).map(p => [].concat(...p.parties.map(s => s.jeux)))); l.forEach((d, i) => { ok(JEUX.includes(d) && FICHES[d], 'pages.js : ' + d); ok(l.indexOf(d) === i, 'pages.js : ' + d + ' deux fois (' + k + ')'); }); });
   const NB = { dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15 }; PAGES.filter(p => p.age).forEach(p => { const m = p.desc.toLowerCase().match(/\b(dix|onze|douze|treize|quatorze|quinze) (jeux|expériences)/); ok(m && NB[m[1]] === [].concat(...p.parties.map(s => s.jeux)).length, p.id + ' : le nombre de jeux annoncé'); });
   ok(/href="parents\/"/.test(lire(path.join(R, 'jeux/programme.html'))), 'jeux/programme.html mène aux pages des parents');
+  ok(lire(path.join(R, 'joueurs/francais.js')).includes("split(' | ')[0]"), 'joueurs/francais.js garde le nom du jeu, pas les mots de recherche');
   // l'adresse n'est écrite qu'une fois, et le déploiement passe bien par ici
   const hote = A.replace(/^https:\/\/|\/$/g, ''); ['trouver.js', 'trouver/textes.js', 'trouver/pages.js'].map(f => path.join(__dirname, f)).concat(parents().map(x => path.join(R, 'jeux/parents', x[0]))).forEach(f => ok(!fs.existsSync(f) || !lire(f).includes(hote), path.relative(R, f) + ' : l’adresse du site ne s’écrit que dans trouver/site.json'));
   const w = path.join(R, '.github/workflows/static.yml'); if (fs.existsSync(w)) { const y = lire(w), i = y.indexOf('outils-jeux/trouver.js --poser'), j = y.indexOf('liste_hors_ligne.py'); ok(i > 0 && i < j, 'static.yml : les balises se posent avant la liste hors ligne'); }

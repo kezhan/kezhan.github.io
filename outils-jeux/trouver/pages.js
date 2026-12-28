@@ -8,7 +8,7 @@ module.exports = [
     une: 'jeu-ferme',
     intro: ['À cet âge, on apprend avec les mains, les oreilles et quelqu’un à côté. Ces jeux n’ont presque rien à lire : une voix dit la consigne, une image montre quoi faire, et l’enfant touche.', 'Un jeu suffit pour une fois. Quand l’enfant décroche, on s’arrête, et on refait la même chose avec de vrais objets : c’est là que l’idée reste.'],
     parties: [
-      { h2: 'Toucher, ranger, comparer', dit: 'Avant les chiffres, il y a les formes, les tailles et l’ordre des choses.', jeux: ['jeu-formes', 'jeu-ponts', 'jeu-codes'] },
+      { h2: 'Toucher, ranger, comparer', dit: 'Avant les chiffres, il y a les formes, les tailles et l’ordre des choses.', jeux: ['jeu-formes', 'jeu-ponts', 'jeu-engrenages'] },
       { h2: 'Écouter les mots, préparer l’écriture', dit: 'Entendre une syllabe et tenir un trait dans le bon sens : les deux gestes qui préparent le CP.', jeux: ['jeu-lettres', 'jeu-moulin', 'jeu-histoires'] },
       { h2: 'Découvrir le monde autour de soi', dit: 'Les animaux, le temps qu’il fait, son propre corps : ce que l’enfant voit chaque jour.', jeux: ['jeu-ferme', 'jeu-meteo', 'jeu-corps'] },
       { h2: 'Créer et écouter', dit: 'Mélanger, tracer, refaire une petite suite de notes : il n’y a rien à réussir du premier coup.', jeux: ['jeu-couleurs', 'jeu-dessin', 'jeu-orchestre'] },
@@ -18,8 +18,8 @@ module.exports = [
 
   { id: 'cp-ce1', age: 7, court: 'CP et CE1', sous: '6 et 7 ans', couleur: '#1f5fa8', fond: '#e4f0fd', titre: 'Jeux éducatifs CP et CE1, 6 et 7 ans', h1: 'Jeux pour le CP et le CE1',
     desc: 'Lire, écrire, calculer, lire l’heure, traverser la rue : douze jeux gratuits pour les 6 et 7 ans, avec ce que chacun apporte et la place du parent.',
-    une: 'jeu-lecture',
-    intro: ['Au CP et au CE1, l’enfant apprend à lire, à écrire en attaché et à compter dans sa tête. Cela demande de répéter, et répéter lasse : un jeu aide à revenir dix minutes, un autre jour.', 'Le niveau suit l’enfant : quand il réussit, les questions montent ; quand il bloque, elles redescendent.'],
+    une: 'jeu-monnaie',
+    intro: ['Au CP et au CE1, l’enfant apprend à lire, à écrire en attaché et à compter dans sa tête. Cela demande de répéter, et répéter lasse : un jeu aide à revenir dix minutes, un autre jour.', 'Dans la plupart, le niveau suit l’enfant : les questions montent quand il réussit, et une aide arrive quand il se trompe.'],
     parties: [
       { h2: 'Lire et écrire', dit: 'Un peu chaque jour vaut mieux qu’une longue séance. À continuer avec un vrai crayon et un vrai livre.', jeux: ['jeu-lecture', 'jeu-ecriture', 'jeu-orthographe'] },
       { h2: 'Compter, payer, lire l’heure', dit: 'Le nombre sert tout de suite : à la boulangerie, devant l’horloge.', jeux: ['jeu-calcul', 'jeu-monnaie', 'jeu-horloge'] },
@@ -81,7 +81,7 @@ module.exports = [
   { id: 'sciences', matiere: 'Sciences', court: 'Sciences', sous: 'nature, corps, matière, espace', couleur: '#1c7a5a', fond: '#dff5ea', titre: 'Jeux de sciences pour enfants : nature, corps, espace', h1: 'Jouer aux sciences',
     desc: 'Animaux, plantes, corps humain, ombres, électricité, planètes : des jeux de sciences gratuits où l’enfant prévoit, essaie et vérifie, et des expériences à la maison.',
     une: 'jeu-3d-corps',
-    intro: ['Faire des sciences, c’est dire ce que l’on croit, essayer, puis accepter d’être surpris. Tous ces jeux suivent ces trois temps, et beaucoup se refont en vrai avec ce que l’on a à la maison.', 'Choisissez par la question que pose l’enfant en ce moment : c’est elle qui le tiendra, plus que le programme.'],
+    intro: ['Faire des sciences, c’est dire ce que l’on croit, essayer, puis accepter d’être surpris. Beaucoup de ces jeux suivent ces trois temps, et plusieurs se refont en vrai avec ce que l’on a à la maison.', 'Choisissez par la question que pose l’enfant en ce moment : c’est elle qui le tiendra, plus que le programme.'],
     parties: [
       { h2: 'Les animaux et les plantes', dit: 'D’où vient le pain ? Qui a laissé cette trace ? De quoi une graine a-t-elle besoin ?', jeux: ['jeu-ferme', 'jeu-foret', 'jeu-potager', 'jeu-3d-abeilles'] },
       { h2: 'Le corps', dit: 'Où va la pomme quand on l’avale ? Pourquoi le cœur bat-il plus vite ?', jeux: ['jeu-corps', 'jeu-3d-corps', 'jeu-microscope'] },
