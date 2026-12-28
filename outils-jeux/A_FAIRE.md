@@ -43,7 +43,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## Le site
 - [K3](tickets/K3.md) Le graphisme suit le niveau, dans tous les jeux
-- [X5](tickets/X5.md) L’examen, comme dans la vraie vie, avec ou sans temps
 - [X4](tickets/X4.md) Une vraie application, Android et Apple
 - [X3](tickets/X3.md) Vidéos de Khan Academy
 - [C1](tickets/C1.md) Safari : série difficile
