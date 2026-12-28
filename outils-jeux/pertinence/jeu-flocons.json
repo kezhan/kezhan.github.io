@@ -1,0 +1,34 @@
+{
+ "jeu": "jeu-flocons",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Plier, couper, déplier : la surprise du flocon fait comprendre la symétrie. Le jeu ne remplace pas les ciseaux, il en donne envie.",
+ "ensemble": [
+  "Découper un vrai flocon en papier"
+ ],
+ "defauts": [
+  {
+   "ou": "Quel pliage donne ce flocon ? à partir du cinquième",
+   "quoi": "quatre morceaux presque pareils et tout petits : on finit par essayer au hasard",
+   "fait": "rien changé, l’essai montre le flocon obtenu, et « Montrer les axes » aide"
+  },
+  {
+   "ou": "Le modèle",
+   "quoi": "« 4 axes » : mot de classe posé sans explication",
+   "fait": "rien changé, le bouton « Montrer les axes » le fait voir"
+  },
+  {
+   "ou": "L’atelier des petits",
+   "quoi": "des boutons sans mot, dont quatre pliages presque pareils",
+   "fait": "rien changé, chaque essai donne un flocon"
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "jeu": "jeu-programme",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Le programme de la classe, de la petite section au CM2 : des gestes courts, proches du cahier. Un petit a besoin qu’on lise à côté.",
+ "ensemble": [
+  "Une ligne choisie à deux"
+ ],
+ "defauts": [
+  {
+   "ou": "CM2, Suivre un programme",
+   "quoi": "la consigne disait de choisir l’outil, mais le mauvais était déjà choisi : on ratait sans comprendre",
+   "fait": "corrigé : rien n’est choisi, « Choisis : segment ou cercle ? », et un conseil si on touche sans outil"
+  },
+  {
+   "ou": "Tracer les lettres",
+   "quoi": "« Effacer » écrit dans un bouton qu’un petit ne lit pas",
+   "fait": "déjà noté dans le ticket GR29"
+  },
+  {
+   "ou": "La liste d’une classe",
+   "quoi": "des dizaines de lignes, écrites pour un adulte (« Le nombre au service de… »)",
+   "fait": "rien changé, « À toi : … » propose la prochaine à l’enfant"
+  }
+ ]
+}
