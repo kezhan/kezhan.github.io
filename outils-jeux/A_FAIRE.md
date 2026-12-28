@@ -35,7 +35,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [K2](tickets/K2.md) Carte des idées : les autres notions
 
 ## Sciences
-- [S2](tickets/S2.md) Sciences de la vie (SVT)
 - [H8](tickets/H8.md) Les grandes découvertes
 
 ## Culture, au-delà du programme
@@ -70,6 +69,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR13](tickets/GR13.md) Avant la naissance : une femme enceinte dessinée avec plus de soin
 - [GR9](tickets/GR9.md) Olympiades : le terrain de chaque épreuve
 - [GR10](tickets/GR10.md) Les animaux du safari vus de près
 - [GR11](tickets/GR11.md) Le musée des dinosaures : la rotonde et le bac de fouille
