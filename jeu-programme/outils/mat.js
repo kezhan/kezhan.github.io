@@ -61,7 +61,7 @@ srv.listen(0, async () => {
   const doigt = async c => { const p = await ouvrir(768, 1024, c); for (const cle of await lignes(p, c)) { try { await p.evaluate(x => Cahier.commencer(x), cle); await pret(p, 0); const q = await p.evaluate(() => Cahier.question()); if (!/trier|encastrer|panier/.test(q.type)) continue; const N = q.type === 'panier' ? q.bon : q.items.length;
     for (let i = 0; i < N; i++) { if (q.type === 'panier') { await glisser(p, '.reserve [data-g]', '.corbeille'); await p.waitForTimeout(60); ok(await p.locator('.corbeille [data-k]').count() === i + 1, cle + ' : glissé dans le panier'); continue; } const o = q.items[+await p.locator('[data-g]').getAttribute('data-g')]; await glisser(p, '[data-g]', q.type === 'trier' ? '.paniers [data-k="' + o.b + '"]' : await libre(p, q, o.c)); }
     if (q.type === 'panier') await clic(p, '#ok'); await p.waitForSelector('.finie', { timeout: 4000 }); ok(/Bravo|Oui|C’est ça|Bien vu/.test(await dernier(p)), cle + ' : en glissant'); } catch (e) { ok(false, cle + ' glisser : ' + e.message.slice(0, 260)); } } await p.close(); };
-  const T = []; for (const c of CLASSES) { TAILLES.forEach(t => T.push(() => jouer(...t, c))); if (!opt('tailles')) { T.push(() => tromper(c)); T.push(() => doigt(c)); } }
+  const T = []; for (const c of CLASSES) { TAILLES.filter(t => t[0]).forEach(t => T.push(() => jouer(...t, c))); if (!opt('tailles') || opt('tailles') === '0x0') { T.push(() => tromper(c)); T.push(() => doigt(c)); } }
   await Promise.all([0, 1].map(async () => { while (T.length) await T.shift()(); })); await nav.close(); srv.close(); console.log(n + ' contrôles, ' + ko + ' échec(s).'); process.exit(ko ? 1 : 0);
 });
 }
