@@ -116,7 +116,7 @@
       'jeu-histoire': [6, 'Six époques, leurs objets, et une frise à compléter.', ['ordinaux'], [['h', 'Repérer et mémoriser sur une frise les grandes périodes de l’histoire.']], 'frise'],
       'jeu-mythes': [6, 'Jouer huit récits du monde et comprendre leur sens. Au-delà du programme.', [], [], 'récit'],
       'jeu-3d-egypte': [6, 'Le Nil, le chantier d’une pyramide, l’écriture.', [], [['h', 'Utiliser les traces du passé pour le comprendre.']], 'scribe'],
-      'jeu-3d-luxembourg': [1, 'Équilibrer une arche, mesurer avec ses pas ou une chute, sortir d’un labyrinthe.', [], [['s', 'Associer une contrainte à un choix de matériau en fonction de ses propriétés physiques.']], 'pierre'],
+      'jeu-3d-luxembourg': [1, 'Équilibrer une arche, mesurer sans mètre, partager un cercle, sortir d’un labyrinthe.', [], [['s', 'Associer une contrainte à un choix de matériau en fonction de ses propriétés physiques.']], 'pierre'],
       'jeu-3d-tour': [1, 'Mesurer par l’ombre, étudier une chute, compter des cubes, arrêter la rouille.', [], [['s', 'Associer une contrainte à un choix de matériau en fonction de ses propriétés physiques.']], 'triangle'],
       'jeu-3d-chateau': [6, 'À quoi sert chaque partie d’un château fort.', [], [['h', 'Décrire les fonctions d’un château']], 'donjon'],
       'jeu-3d-globe': [6, 'Continents, océans, jour et nuit sur un globe.', [], [['h', 'Reconnaitre et localiser les continents et les océans sur un planisphère.']], 'continent'],
