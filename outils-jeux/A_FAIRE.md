@@ -41,14 +41,12 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## Le site
 - [K3](tickets/K3.md) Le graphisme suit le niveau, dans tous les jeux
-- [X4](tickets/X4.md) Une vraie application, Android et Apple
 - [X3](tickets/X3.md) Vidéos de Khan Academy
 - [C1](tickets/C1.md) Safari : série difficile
 - [C2](tickets/C2.md) Abeilles : série difficile
 - [C3](tickets/C3.md) Sentier : série difficile
 - [D4](tickets/D4.md) L'essai du premier contact, partie cartes
 - [E1](tickets/E1.md) La police dans le site
-- [E2](tickets/E2.md) Jouer sans connexion
 - [E3](tickets/E3.md) La voix du système
 - [F1](tickets/F1.md) Jeux de Noël : séries difficiles
 - [G1](tickets/G1.md) Réécouter les 30 sons chinois (il faut une personne)

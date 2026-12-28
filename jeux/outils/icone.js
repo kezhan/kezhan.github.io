@@ -1,0 +1,4 @@
+// node jeux/outils/icone.js ilot-nature : refait les trois icônes de l’application depuis une île de jeux/monde/
+const {chromium}=require('playwright'),fs=require('fs'),R=require("path").join(__dirname,"../..")+"/";
+(async()=>{const b=await chromium.launch();for(const n of [180,192,512]){const p=await b.newPage({viewport:{width:n,height:n}});const im=f=>'data:image/webp;base64,'+fs.readFileSync(R+'jeux/monde/'+f+'.webp').toString('base64');
+await p.setContent(`<style>body{margin:0;width:100vw;height:100vh;overflow:hidden;background:radial-gradient(circle at 50% 38%,#a9e2f7,#2d9fd3 78%);display:grid;place-items:center}img{width:108vw;transform:translateY(1vw);filter:drop-shadow(0 2vw 2vw rgba(16,60,90,.35))}</style><img src="${im(process.argv[2])}">`);await p.waitForTimeout(200);await p.screenshot({path:R+'jeux/icones/icone-'+n+'.png'})}await b.close()})()

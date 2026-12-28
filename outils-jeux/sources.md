@@ -3069,3 +3069,8 @@ Complété le 28 décembre 2026. Les pages n’ont pas pu être ouvertes en enti
 | jeu-lecture, photo | phôs : « lumière » | [Etymonline, photo-](https://www.etymonline.com/word/photo-) | sûr |
 | jeu-lecture, thermomètre | thermos : « chaud », metron : « mesure » | [Académie française](https://www.dictionnaire-academie.fr/article/A9T1055), [Etymonline](https://www.etymonline.com/de/word/thermometer) | sûr |
 | jeu-lecture, écho | êkhô : « son, bruit répercuté » | [Académie française](https://dictionnaire-academie.fr/article/A9E0210) | sûr |
+
+## L'application (jeux/hors-ligne.html, 28 décembre 2026)
+
+- La mémoire d'un site sur l'écran d'accueil d'un iPad est à part de celle de Safari : lu dans les échanges de WebKit (https://bugs.webkit.org/show_bug.cgi?id=209501, https://bugs.webkit.org/show_bug.cgi?id=237350), non essayé sur un vrai iPad. D'où « peut avoir » et le conseil d'exporter avant.
+- Les règles et les prix des magasins : outils-jeux/tickets/MAGASINS.md, avec ce qui n'a pas pu être lu à la source.

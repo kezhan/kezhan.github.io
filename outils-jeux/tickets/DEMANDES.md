@@ -24,7 +24,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | L'histoire, la frise du temps | Fait le 27/12 : « Le temps » (rivière, lumières, « Ton histoire », étapes du monde entier) |
 | Citations dans les jeux ; empathie | Commencé : [H1](FAIT.md) ; à faire : [J1](FAIT.md), [J2](J2.md) |
 | Examens comme dans la vraie vie, avec un temps | Fait : le contrôle du cahier, avec ou sans chrono, et celui qu’un parent prépare (`joueurs/prepares.js`), [X5](FAIT.md) |
-| Le site devient une application Android et Apple | À faire : [X4](X4.md) |
+| Le site devient une application Android et Apple | Fait : le site s’installe et se joue sans réseau (`jeux/hors-ligne.html`). Pour les magasins, tout est décrit dans [MAGASINS](MAGASINS.md) : c’est à l’auteur de décider |
 | Programmes officiels de plusieurs pays, chaque ligne avec ses jeux, le fil des années | CP et CE1 faits (P2). Suite : [P3](FAIT.md) à [P10](P10.md), [K7](FAIT.md) |
 | Grands schémas : algèbre, physique, chimie, vivant, littérature, philosophie, histoire, musique | Commencé : [K8](FAIT.md) à [K16](FAIT.md) ; faits : la page d’entrée, le son (K17), les données ([N2](FAIT.md)), l’histoire ([K15](FAIT.md)), le vivant ([K12](FAIT.md)), la littérature ([K13](FAIT.md)) |
 | Œuvres importantes, littérature, musique, art | À faire : [H2](FAIT.md) à [H9](FAIT.md) |
@@ -47,7 +47,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | L’avion : pourquoi il vole, niveau par niveau, en questionnant ; la pression, le profil de l’aile, l’énergie conservée, comment on calcule, jusqu’à Navier-Stokes, et le lien entre toutes ces équations (27 décembre) | Fait : [FAIT](FAIT.md) |
 | La voiture et le moteur : comment ça marche, comment l’essence brûle, de plus en plus loin ; l’histoire du moteur en carte qui évolue (vapeur, essence, diesel, électrique), avec des objets qui n’évoluent plus et d’autres beaucoup (27 décembre) | Fait : [FAIT](FAIT.md) ; les autres objets qui évoluent : [E5](FAIT.md) |
 | Des messages pour convaincre les parents (LinkedIn) : apprendre avec des cartes qui évoluent, comme dans les jeux qu’ils aiment (27 décembre) | Brouillons remis à l’auteur : [FAIT](FAIT.md) |
-| Les enfants posent et notent leurs questions, les parents proposent des améliorations ; plus tard, les parents abonnés au vrai jeu les envoient, et le jeu évolue avec elles (27 décembre) | Première partie faite : [FAIT](FAIT.md) ; l’envoi par les parents abonnés attend l’application : [X4](X4.md) |
+| Les enfants posent et notent leurs questions, les parents proposent des améliorations ; plus tard, les parents abonnés au vrai jeu les envoient, et le jeu évolue avec elles (27 décembre) | Première partie faite : [FAIT](FAIT.md) ; l’envoi par les parents abonnés attend l’application : [X4](FAIT.md) |
 | Un théâtre des mythes : jouer un récit par peuple, son sens, les mots qu’il nous a laissés, une question sans bonne réponse (27 décembre) | Fait : `jeu-mythes`, ticket [H7](FAIT.md) |
 | Des expériences à faire en vrai, surtout de physique et un peu de chimie : des recettes, l’enfant fait, gagne des points et note ce qu’il observe (27 décembre) | Fait : [FAIT](FAIT.md) ; les grands cristaux : jeu-cristaux (A4) |
 | Relier la théorie du livre et l’expérience, pour vraiment se rendre compte (27 décembre) | Fait dans `jeu-defi` : chaque défi dit l’idée du livre et y mène, ticket [J3](FAIT.md) |

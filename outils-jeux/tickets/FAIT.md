@@ -209,3 +209,5 @@ Une ligne par ticket fini, le plus récent en bas. Pas besoin de le relire.
 - 28/12/2026 — V3. Quoi acheter ?. Quoi acheter ? : même fichier, espace des parents seulement ; le sujet à revoir au dernier contrôle du cahier vient d'abord.
 - 28/12/2026 — K28. Prendre du recul : plusieurs petites histoires autour d’une chose, et des questions. Dix-sept histoires à quatre portes, dont sept nouvelles ; une question dans le défi du jour et dans la carte du sommaire. Suite : K33.
 - 28/12/2026 — H18. Le sens des mots dans leur langue d’origine. Sens ajouté dans jeu-mythes, jeu-lecture et jeu-origines ; notes sur jeu-programme et les jeux pris. Sources à relire en entier.
+- 28/12/2026 — X4. Une vraie application, Android et Apple. Installation et jeu sans réseau : jeux-sw.js, jeux/hors-ligne.html, liste écrite à chaque publication. Magasins décrits dans MAGASINS.md. Pas essayé sur une vraie tablette.
+- 28/12/2026 — E2. Jouer sans connexion. 182 pages ouvertes serveur éteint : node jeux/outils/hors-ligne.js. Académia et l'Île aux Mots ont leur propre gardien, non essayées ici.

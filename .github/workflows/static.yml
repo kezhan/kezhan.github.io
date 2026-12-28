@@ -35,6 +35,8 @@ jobs:
         uses: actions/configure-pages@v4
       - name: Add the audience measurement to every page
         run: python3 .github/ajouter_mesure.py .
+      - name: List what the games need offline
+        run: python3 .github/liste_hors_ligne.py . || echo "no offline list this time"
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

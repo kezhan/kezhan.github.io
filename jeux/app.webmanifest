@@ -1,0 +1,19 @@
+{
+  "id": "/jeux/",
+  "name": "Jeux pour apprendre en jouant",
+  "short_name": "Jeux",
+  "description": "Compter, lire, découvrir, dessiner, jouer de la musique : des îles de jeux pour apprendre.",
+  "lang": "fr",
+  "start_url": "/jeux/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2d9fd3",
+  "theme_color": "#2d9fd3",
+  "categories": ["education", "kids"],
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
