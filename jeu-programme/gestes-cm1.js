@@ -46,7 +46,6 @@
     z.innerHTML = '<p class="ecran"><output id="ecrit"></output>' + (u ? '<small>' + u + '</small>' : '') + '</p>' + touches(true); ecran = z.querySelector('#ecrit'); ok = z.querySelector('#ok');
     z.querySelector('.touches').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; if (b === ok) valide(); else frappe(b.dataset.t); });
     g.clavier.touche = function (ev) { if (/^\d$/.test(ev.key)) frappe(ev.key); else if (ev.key === ',' || ev.key === '.') frappe('v'); else if (ev.key === 'Backspace') frappe('e'); else if (ev.key === 'Enter' && document.activeElement && !document.activeElement.closest('button')) valide(); };
-    if (G.ecrireALaMain) { var a = document.createElement('button'); a.type = 'button'; a.className = 'reprendre'; a.textContent = 'À la main'; a.addEventListener('click', function () { G.ecrireALaMain(z, function (t) { t = String(t).replace('.', ',').replace(/\s/g, ''); if (!isNaN(G.centiemes(t))) { v = t; m(); } }); }); z.appendChild(a); }
     m(); return { vider: function () { v = ''; m(); }, mettre: function (c) { v = G.ecrit(c, u); m(); } };
   }
   G.virgule = function (z, vue, q, g) { var c = paveVirgule(z, q.u, g, function (n) { g.juger(n === q.bon, function () { c.mettre(q.bon); }, function () { c.vider(); }); if (n !== q.bon) { var p = (q.pieges || []).filter(function (x) { return x[0] === n; })[0]; if (p) g.conseil(p[1]); else if (q.piste) g.conseil(q.piste); } }); };
@@ -267,5 +266,5 @@
     g.toucher(z, function (k) { if (k === 't') { tire = [0, 0]; for (var i = 0; i < 20; i++) tire[Math.random() * (n[0] + n[1]) < n[0] ? 0 : 1]++; g.coup(); } else { tire = null; n[+k[0]] = borne(n[+k[0]] + (k[1] === '+' ? 1 : -1), 0, 9); g.tic(); } m(); });
   };
   // ce que jeu.js ne doit pas prendre pour des façons de répondre
-  G.outils = ['centiemes', 'ecrit', 'lireTableau', 'dessinCarre', 'contour', 'relie', 'dessinAngle', 'rouler', 'fleche', 'arrivee', 'sacJuste', 'outils', 'ecrireALaMain'];
+  G.outils = ['centiemes', 'ecrit', 'lireTableau', 'dessinCarre', 'contour', 'relie', 'dessinAngle', 'rouler', 'fleche', 'arrivee', 'sacJuste', 'outils'];
 })(typeof window === 'undefined' ? global : window);

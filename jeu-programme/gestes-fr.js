@@ -38,6 +38,11 @@
       var faux = pris.filter(function (p, j) { return texte(p) !== q.bon[j]; }).length; g.juger(!faux, mettre, function () { pris = pris.map(function (p, j) { return texte(p) === q.bon[j] ? p : -1; }); m(); });
       if (faux) g.conseil('Ce qui est resté est bien placé. ' + (q.phrase ? 'Continue la phrase.' : 'Écoute encore le mot, et continue.'));
     }); m();
+    // une réponse écrite à la main (a-la-main.js) : le mot entier ; ce qui est juste depuis le début prend sa place dans les cases
+    z.ecrit = function (t) {
+      var i = 0, bon = 0, ok; cases.every(function (c) { var x = c === '?' ? q.bon[bon] : c; if (t.substr(i, x.length) !== x) return false; i += x.length; if (c === '?') bon++; return true; }); ok = bon === q.bon.length && i === t.length;
+      if (ok) mettre(); g.juger(ok, mettre, function () { mettre(); pris = pris.map(function (p, j) { return j < bon ? p : -1; }); m(); }); if (!ok) g.conseil(bon ? 'Le début est juste. Écoute encore le mot, et continue.' : 'Écoute encore le mot, et écris-le doucement.');
+    };
     g.toucher(z, function (k) { var i = +k.slice(1), j; if (k[0] === 'p') pris[i] = -1; else { j = pris.indexOf(-1); if (j < 0) return; pris[j] = i; } g.tic(); m(); });
   };
 

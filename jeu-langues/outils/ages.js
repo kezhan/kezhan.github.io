@@ -23,6 +23,8 @@ async function lecon(J, l, ch, p, erreurs) {
   }
   J.verifie((await voir(J)).ecran === 'fin', 'leçon finie : ' + ou); await J.pause(500); await J.controle('fin ' + ou); J.verifie(await J.eval(function (k) { return EcoleLangues.etat().lecons[k[0]][k[1]] >= 1; }, [l, ch + p]), 'leçon gardée : ' + ou); return faux;
 }
+// ce que le moteur de niveau a gardé pour ce jeu : [niveau, réponses comptées, …]. EcoleLangues.niveau() ne dit rien ici : outils-jeux/ages.js fait toujours lire au jeu le niveau de départ (sauf --vivant).
+function garde(J) { return J.eval(function () { var o = JSON.parse(localStorage.getItem('joueurs-crans-' + Joueurs.courant().id) || '{}'); return o['jeu-langues'] || null; }); }
 module.exports = {
   pret: function () { return !!window.EcoleLangues && !!document.querySelector('.porte img'); },
   partie: async function (J, age) {
@@ -30,10 +32,10 @@ module.exports = {
     await tape(J, '.porte[data-lang="' + JOUE[age][0][0] + '"]'); await J.attendre(function () { return EcoleLangues.ecran() === 'carte'; }, null, 'le chemin'); await J.pause(400); await J.controle('chemin');
     var c = await J.eval(function () { return [].map.call(document.querySelectorAll('.etape'), function (b) { return b.dataset.ch; }); }), v = L.visibles(await J.eval(function () { return EcoleLangues.niveau(); })).map(function (x) { return x.id; }); J.verifie(c.join() === v.join() && (age < 9 || c.length === D.CHAPITRES.length) && (age > 5 || c.indexOf('etre') < 0), 'chapitres à ' + age + ' ans : ' + c);
     if (age >= 6) { await tape(J, '.etape.ici'); await J.pause(300); await J.controle('leçons'); await tape(J, '.ferme'); }
-    var avant = await J.eval(function () { return Joueurs.force(Joueurs.courant()); }), i, x; for (i = 0; i < JOUE[age].length; i++) { x = JOUE[age][i]; await lecon(J, x[0], x[1], x[2], i < 2); J.note(x.join(' ')); }
-    J.verifie(await J.eval(function () { return EcoleLangues.niveau(); }) !== avant, 'le niveau suit les réponses'); J.verifie(await J.eval(function () { return Joueurs.compte(Joueurs.courant().id).solde > 0; }), 'des points gagnés');
+    var avant = await garde(J), i, x; for (i = 0; i < JOUE[age].length; i++) { x = JOUE[age][i]; await lecon(J, x[0], x[1], x[2], i < 2); J.note(x.join(' ')); }
+    var apres = await garde(J); J.verifie(!avant && apres && apres[1] > 10 && apres[0] !== age, 'le niveau suit les réponses : ' + JSON.stringify([avant, apres])); J.verifie(await J.eval(function () { return Joueurs.compte(Joueurs.courant().id).solde > 0; }), 'des points gagnés');
     // une évolution donnée par le toucher, puis l'album des formes
-    await J.eval(function () { var e = EcoleLangues.etat(); e.lecons.zh = { salutZ: 3, nombresZ: 3 }; EcoleLangues.evolue('zh', 1); }); await J.controle('évolution'); for (i = 0; i < 6; i++) await tape(J, '.oeuf');
+    await J.eval(function () { var e = EcoleLangues.etat(); e.lecons.zh = { salutZ: 3, nombresZ: 3 }; EcoleLangues.evolue('zh', 1); }); await J.controle('évolution'); for (i = 0; i < 6 && await J.eval(function () { return !!document.querySelector('button.oeuf'); }); i++) await tape(J, '.oeuf').catch(function () { /* l'œuf s'ouvre aussi tout seul, au bout d'un moment : il a pu partir sous le doigt */ });
     await J.attendre(function () { return !!document.querySelector('#finEvolution'); }, null, 'la nouvelle forme'); await J.pause(1200); await J.controle('évolué'); J.verifie(await J.eval(function () { return /long2/.test(document.querySelector('.neuf img').src); }), 'le dragon a changé de forme'); await tape(J, '#finEvolution');
     await tape(J, '#versCarte'); await J.pause(300); await tape(J, '#evolutions'); await J.pause(300); await J.controle('évolutions'); await tape(J, '.ferme'); await J.controle('chemin après'); if (await J.eval(function () { return !document.querySelector('#ouvrirCarnet').hidden; })) { await tape(J, '#ouvrirCarnet'); await J.pause(300); await J.controle('carnet'); }
     await J.page.reload(); await J.page.waitForFunction(module.exports.pret); x = JOUE[age][0]; J.verifie(await J.eval(function (k) { return EcoleLangues.etat().lecons[k[0]][k[1]] >= 1; }, [x[0], x[1] + x[2]]), 'gardé après un rechargement');
