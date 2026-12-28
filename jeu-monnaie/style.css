@@ -402,3 +402,14 @@ body[data-age="4"] .etape .nom { font-size: clamp(13px, 2vmin, 18px); font-weigh
 @media (orientation: landscape) and (max-height: 480px) { .ages { margin-top: 6px; gap: 10px; } .age { min-height: 78px; padding: 4px 8px 6px; } .age b { font-size: 34px; } #versBoutique { min-height: 56px; } #versBoutique svg { width: 42px; } }
 @media (orientation: portrait) and (max-width: 350px), (orientation: portrait) and (max-height: 600px) { .sur, .histoire { display: none; } .ages { margin-top: 8px; gap: 10px; } .age { min-height: 72px; padding: 4px 8px 6px; } .age b { font-size: 30px; } #versBoutique { min-height: 60px; } #accueil { gap: 6px; } }
 @media (orientation: landscape) and (max-height: 480px) and (max-width: 760px) { .sur { display: none; } .titre h1 { margin: 0 0 4px; font-size: 28px; } .ages { gap: 9px; } .age { min-height: 66px; padding: 2px 8px 4px; } .age b { font-size: 28px; } .age span { margin-top: 0; } }
+/* les plus petits téléphones debout (320 × 568) : la réponse se serre pour laisser voir la scène */
+@media (orientation: portrait) and (max-width: 350px) and (max-height: 640px) {
+  #ardoise, #mot { font-size: 16px; padding: 5px 10px; min-height: 2.4em; margin: 6px 8px; }
+  .touches { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; } .touches button { min-height: 46px; font-size: 24px; border-radius: 14px; } .ecran { font-size: 28px; }
+  .bande { gap: 4px; } .num { aspect-ratio: auto; min-height: 56px; }
+  .plateau { min-height: 92px; } .bourse { min-height: 60px; padding: 5px 5px 12px; --mm: calc(var(--mm0) * .84); }
+  .comptoir { padding-bottom: 14px; } .comptoir::after { height: 16px; } .comptoir .rayons { display: none; }
+  .comptoir:has(.client) .marcel, .etals ~ .marcel { display: none; }
+  .etals .article { padding: 5px 8px 7px; } .etals .article > .objet { width: clamp(30px, 26cqh, 60px); }
+  .carte .etiq b, .carte .etiq.long b { font-size: 16px; padding: 3px 4px 3px 8px; } .carte .etiq { max-width: 100%; padding-right: 4px; }
+}
