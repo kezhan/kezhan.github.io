@@ -38,14 +38,14 @@
     m(); return { vider: function () { v = ''; m(); }, mettre: function (n) { v = G.ecritM(n, u).replace(/\u00a0/g, ''); m(); } };
   }
   // écrire la réponse, avec l'explication des erreurs attendues
-  function ecrire(z, q, g, avant) {
-    var c = pave(z, q.u, g, function (n) { var bien = n === q.bon, p = (q.pieges || []).filter(function (x) { return x[0] === n; })[0]; g.juger(bien, function () { c.mettre(q.bon); }, function () { c.vider(); }); if (!bien) { var t = p ? p[1] : avant && avant(n) || q.piste; if (t) g.conseil(t); } }); return c;
+  function ecrire(z, q, g, avant, montre) {
+    var c = pave(z, q.u, g, function (n) { var bien = n === q.bon, p = (q.pieges || []).filter(function (x) { return x[0] === n; })[0]; g.juger(bien, function () { c.mettre(q.bon); if (montre) montre(); }, function () { c.vider(); }); if (!bien) { var t = p ? p[1] : avant && avant(n) || q.piste; if (t) g.conseil(t); } }); return c;
   }
   G.decimal = function (z, vue, q, g) { ecrire(z, q, g); };
   // la scène des gestes à deux temps : le dessin, puis les boutons à côté
   function scene(z, g, boutons) { g.clavier.touche = null; z.innerHTML = '<div class="tout"></div><div class="cote">' + boutons + '</div>'; return z.firstChild; }
   // le deuxième temps : les boutons laissent la place au clavier
-  function puis(z, q, g, note, avant) { var ok = document.querySelector('#bas #ok'), c = z.querySelector('.cote'), d; if (ok) ok.remove(); c.className = 'cote ecrit2'; c.innerHTML = '<p class="etape">' + note + '</p><div></div>'; d = c.lastChild; return ecrire(d, q, g, avant); }
+  function puis(z, q, g, note, avant, montre) { var ok = document.querySelector('#bas #ok'), c = z.querySelector('.cote'), d; if (ok) ok.remove(); c.className = 'cote ecrit2'; c.innerHTML = '<p class="etape">' + note + '</p><div></div>'; d = c.lastChild; return ecrire(d, q, g, avant, montre); }
   function boutons(t) { return '<div class="outils">' + t.map(function (b) { return '<button type="button" data-k="' + b[0] + '" aria-label="' + b[2] + '">' + b[1] + '</button>'; }).join('') + '</div>'; }
   function outil(moins, nom, plus) { return '<div class="outils"><button type="button" data-k="' + moins[0] + '" aria-label="' + moins[2] + '">' + moins[1] + '</button><b>' + nom + '</b><button type="button" data-k="' + plus[0] + '" aria-label="' + plus[2] + '">' + plus[1] + '</button></div>'; }
 
@@ -127,11 +127,11 @@
   G.colonne = function (v, op, premier) { var n = +op.slice(1); return op[0] === '×' ? v * n : op[0] === '÷' ? v / n : v + premier; };
   G.table = function (z, vue, q, g) {
     var pas = [], fait = false, boite, note, hauts = function () { return pas.reduce(function (t, o) { return t.concat(G.colonne(t[t.length - 1], o, q.depart[0])); }, [q.depart[0]]); }, dire = function (o) { return o[0] === '+' ? '+ 1<sup>re</sup> colonne' : o[0] + ' ' + o.slice(1); };
-    var m = function (fin) { var h = hauts(); boite.innerHTML = '<table class="proportion"><tr><th>' + q.noms[0] + '</th>' + h.map(function (x, i) { return (i ? '<td class="op">' + dire(pas[i - 1]) + '</td>' : '') + '<td' + (x === q.but ? ' class="but"' : '') + '>' + G.ecritM(x * 1000) + '</td>'; }).join('') + '</tr><tr><th>' + q.noms[1] + '</th>' + h.map(function (x, i) { return (i ? '<td class="op">' + dire(pas[i - 1]) + '</td>' : '') + '<td>' + (i ? fin && i === h.length - 1 ? G.ecritM(q.bon, q.u) : '?' : G.ecritM(q.depart[1], q.u)) + '</td>'; }).join('') + '</tr></table>'; };
-    var second = function () { fait = true; m(); return puis(z, q, g, 'Fais la même chose en bas.'); }, texte = function () { return 'En haut, arrive à ' + q.but + '.'; };
+    var m = function (fin) { var h = hauts(); boite.innerHTML = '<table class="proportion' + (h.length > 2 ? ' serre' : '') + '"><tr><th>' + q.noms[0] + '</th>' + h.map(function (x, i) { return (i ? '<td class="op">' + dire(pas[i - 1]) + '</td>' : '') + '<td' + (x === q.but ? ' class="but"' : '') + '>' + G.ecritM(x * 1000) + '</td>'; }).join('') + '</tr><tr><th>' + q.noms[1] + '</th>' + h.map(function (x, i) { return (i ? '<td class="op">' + dire(pas[i - 1]) + '</td>' : '') + '<td>' + (i ? fin && i === h.length - 1 ? G.ecritM(q.bon, q.u) : '?' : G.ecritM(q.depart[1], q.u)) + '</td>'; }).join('') + '</tr></table>'; };
+    var second = function () { fait = true; m(); return puis(z, q, g, 'Fais la même chose en bas.', null, function () { m(true); }); }, texte = function () { return 'En haut, arrive à ' + q.but + '.'; };
     boite = scene(z, g, '<p class="etape"></p><div class="ordres">' + q.ops.map(function (o) { return '<button type="button" class="saut' + (o[0] === '+' ? ' large2' : '') + '" data-k="' + o + '" aria-label="' + (o[0] === '+' ? 'Ajouter la première colonne' : (o[0] === '×' ? 'Multiplier par ' : 'Diviser par ') + o.slice(1)) + '">' + dire(o) + '</button>'; }).join('') + '<button type="button" data-k="x" aria-label="Effacer la dernière colonne">⌫</button></div>'); note = z.querySelector('.etape'); note.textContent = texte(); m();
     g.toucher(z.lastChild, function (k) {
-      if (fait) return; note.textContent = texte(); var h = hauts(), n; if (k === 'x') pas.pop(); else { n = G.colonne(h[h.length - 1], k, q.depart[0]); if (n % 1) { note.textContent = h[h.length - 1] + ' ne se partage pas exactement par ' + k.slice(1) + '.'; g.coup(); return; } if (n > 200 || pas.length > 3) { note.textContent = 'C’est trop loin. Efface, et cherche plus court.'; g.coup(); return; } pas.push(k); } g.tic(); m(); if (n === q.but) second();
+      if (fait) return; note.textContent = texte(); var h = hauts(), n; if (k === 'x') pas.pop(); else { n = G.colonne(h[h.length - 1], k, q.depart[0]); if (n % 1) { note.textContent = h[h.length - 1] + ' ne se partage pas exactement par ' + k.slice(1) + '.'; g.coup(); return; } if (n > 200 || pas.length > 2) { note.textContent = 'C’est trop loin. Efface, et cherche plus court.'; g.coup(); return; } pas.push(k); } g.tic(); m(); if (n === q.but) second();
     });
   };
 
@@ -143,7 +143,7 @@
     s += '<path class="boite" d="M' + p(L, 0, H) + 'L' + p(L, P, H) + 'L' + p(0, P, H) + 'M' + p(L, P, H) + 'L' + p(L, P, 0) + 'M' + p(L, 0, H) + 'L' + p(L, 0, 0) + 'L' + p(L, P, 0) + 'L' + p(0, P, 0) + 'L' + p(0, P, H) + '" fill="none" stroke="' + E + '" stroke-width="2.5"/>'; return X.svg(Math.ceil((L + P) * ux + 12), Math.ceil((L + P) * uy + H * a + 12), s);
   };
   G.remplir = function (z, vue, q, g) {
-    var n = 0, T = q.L * q.P * q.H, B = [[1, 'un cube'], [q.L, 'une rangée'], [q.L * q.P, 'une couche']], boite, fait = false, m = function () { boite.innerHTML = g.X.svg ? G.dessinPave(g.X, q.L, q.P, q.H, n) : ''; }, second = function () { fait = true; n = T; m(); return puis(z, q, g, 'C’est plein ! Combien de cubes de 1 cm³ ?', function (x) { return x === (q.L + q.P + q.H) * 1000 ? 'Tu as additionné les trois longueurs. Compte plutôt les cubes d’une couche, puis les couches.' : ''; }); };
+    var n = 0, T = q.L * q.P * q.H, B = [[1, 'un cube'], [q.L, 'une rangée'], [q.L * q.P, 'une couche']], boite, fait = false, m = function () { boite.innerHTML = g.X.svg ? G.dessinPave(g.X, q.L, q.P, q.H, n) : ''; }, second = function () { fait = true; n = T; m(); return puis(z, q, g, 'C’est plein ! Combien de cubes de 1' + N + 'cm³' + N + '?', function (x) { return x === (q.L + q.P + q.H) * 1000 ? 'Tu as additionné les trois longueurs. Compte plutôt les cubes d’une couche, puis les couches.' : ''; }); };
     boite = scene(z, g, '<p class="etape">Remplis la boite.</p><div class="ordres">' + B.map(function (b) { return '<button type="button" class="saut large2" data-k="' + b[0] + '" data-quoi="' + b[1] + '">+ ' + b[1] + '</button>'; }).join('') + '<button type="button" data-k="x" aria-label="Vider la boite">⌫</button></div>'); m();
     g.toucher(z.lastChild, function (k) { if (fait) return; if (k === 'x') n = 0; else if (n + +k > T) { z.querySelector('.etape').textContent = 'Ça déborde. Prends plus petit.'; g.coup(); return; } else n += +k; z.querySelector('.etape').textContent = n === T ? '' : 'Remplis la boite.'; g.tic(); m(); if (n === T) second(); });
   };
@@ -163,9 +163,9 @@
   };
   function angle(x, y, a, t, L, c) { var A = au(x, y, L, t), B = au(x, y, L, t + a); return '<path class="angle" data-a="' + a + '" data-b="' + t + '" d="M' + A.join(' ') + 'L' + x + ' ' + y + 'L' + B.join(' ') + '" fill="none" stroke="' + (c || ROUGE) + '" stroke-width="4"/>'; }
   G.rapporteur = function (z, vue, q, g) {
-    var t = q.depart, X = 170, Y = 158, boite, m = function () { boite.innerHTML = g.X.svg(340, 204, angle(X, Y, q.bon, q.tourne, 152) + G.dessinRapporteur(X, Y, 128, t)); };
+    var t = q.depart, X = 170, Y = 158, boite, m = function () { boite.innerHTML = g.X.svg(340, Math.max(204, Math.ceil(170 + 128 * Math.sin(q.tourne * RAD))), angle(X, Y, q.bon, q.tourne, 152) + G.dessinRapporteur(X, Y, 128, t)); };
     boite = scene(z, g, outil(['5', '↺', 'Tourner le rapporteur vers la gauche'], 'le rapporteur', ['-5', '↻', 'Tourner le rapporteur vers la droite']) + '<div class="pave3"></div>'); m();
-    ecrire(z.querySelector('.pave3'), { bon: q.bon * 1000, u: '°' }, g, function (n) { return n === (180 - q.bon) * 1000 ? 'Tu as lu l’autre graduation. Cet angle est plus ' + (q.bon < 90 ? 'petit' : 'grand') + ' qu’un angle droit : il fait ' + (q.bon < 90 ? 'moins' : 'plus') + ' de 90°.' : t !== q.tourne && t + 180 !== q.tourne + q.bon ? 'Tourne d’abord le rapporteur : un des zéros doit être sur un côté de l’angle.' : 'Pars du zéro qui est posé sur un côté, et suis cette graduation jusqu’à l’autre côté.'; });
+    ecrire(z.querySelector('.pave3'), { bon: q.bon * 1000, u: '°' }, g, function (n) { return n === (180 - q.bon) * 1000 ? 'Tu as lu l’autre graduation. Cet angle est plus ' + (q.bon < 90 ? 'petit' : 'grand') + ' qu’un angle droit : il fait ' + (q.bon < 90 ? 'moins' : 'plus') + ' de 90°.' : t !== q.tourne && t + 180 !== q.tourne + q.bon ? 'Tourne d’abord le rapporteur : un des zéros doit être sur un côté de l’angle.' : 'Pars du zéro qui est posé sur un côté, et suis cette graduation jusqu’à l’autre côté.'; }, function () { t = q.tourne; m(); });
     g.toucher(z.querySelector('.outils'), function (k) { t = borne(t + +k, -40, 60); g.tic(); m(); });
   };
   G.tracerangle = function (z, vue, q, g) {

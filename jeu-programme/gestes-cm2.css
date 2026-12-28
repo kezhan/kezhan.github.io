@@ -57,3 +57,7 @@
   .t-courbe { gap: 10px !important; } .t-courbe .vue { flex: none; } .t-courbe .donnees2 tbody { display: flex; } .t-courbe .donnees2 tr { display: flex; flex-direction: column; } .t-courbe .donnees2 th, .t-courbe .donnees2 td { height: 32px; min-width: 44px; } .t-courbe .cote { flex: none !important; width: 176px !important; } .t-courbe .cote .outils b { width: 62px; }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 5/4) { :is(.t-divise, .t-produit) .reponse { justify-content: center; gap: 34px !important; } :is(.t-divise, .t-produit) .reponse > .tout { flex: none; width: 260px; } :is(.t-divise, .t-produit) .reponse > .tout + .cote { flex: 0 0 310px; } }
+@media (max-width: 420px), (max-height: 520px) { .proportion.serre { font-size: 16px; } .proportion.serre td { min-width: 34px; padding: 0 3px; } .proportion.serre .op { padding: 0 1px; font-size: 12px; min-width: 0; white-space: normal; max-width: 46px; line-height: 1.05; } .proportion.serre th { font-size: 12px; padding-right: 4px; } }
+/* la réponse est donnée : les consignes et les boutons devenus inutiles s'effacent */
+.finie .cote .etape, .finie .niveaux + .etape, .finie .genre, .finie .listes, .finie .cote .reprendre { display: none; } .cote.ecrit2 { opacity: 1; }
+@media (min-width: 801px) { .rangs:has(th:nth-child(7)) th { font-size: 13px; } }
