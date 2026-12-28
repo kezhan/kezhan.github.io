@@ -191,7 +191,7 @@ def elephant(bebe=False):
                     for j in range(ny + 1):
                         t = j / ny; h = bas + (haut - bas) * t; bord = max(0, s - .75) * 4; ond = .035 * math.sin(t * 13) * s
                         c = mel(mel(gris, rose, .3) if face > 0 else gris, gris2, .55 * (1 - bord) if face > 0 else .3)
-                        p = ob + q * X(-1.18 * s + .12 * (1 - t) * s, .74 * math.sin(s * 1.75) + ond + .10 * doux((t - .82) / .18) * s - (0 if face > 0 else .035 * math.sin(math.pi * min(1, .08 + t * .9)) * (1 - s ** 5)), h)
+                        p = ob + q * X(-1.18 * s + .12 * (1 - t) * s, (.8 if bebe else 1.02) * math.sin(s * 1.75) + ond + .10 * doux((t - .82) / .18) * s - (0 if face > 0 else .035 * math.sin(math.pi * min(1, .08 + t * .9)) * (1 - s ** 5)), h)
                         L.append(F.som(p, c, w if s > .12 else {'oreille.G': .5, 'tete': .5}))
                     g.append(L)
                 G.append(g)
@@ -268,19 +268,21 @@ JAGUAR = dict(
 def capucin_peau(c, u, cy, p):
     brun, sombre, creme = lin('#7a5230'), lin('#2e2018'), lin('#ead6ae')
     if u < 6: return mel(sombre, brun, doux((u - 2) / 4))
+    p = (p[0] + .05, p[1], p[2] + .038) if p[0] > .31 else p
     if p[0] > .36 and p[2] > .36: return mel(creme, sombre, doux((p[2] - .525 + (p[0] - .42) * .35) / .012))      # le visage clair, la calotte sombre
     if p[0] > .27: return mel(brun, creme, .9 * doux((p[0] - .27) / .06) * (1 if cy < .5 else .35))
     return brun
 
+CX = lambda x, y, z: (x - .05, y, z - .038)      # la tête, rentrée dans les épaules
 def capucin_volumes(P, C):
     creme, peau = lin('#ead6ae'), lin('#cfa07e'); sombre = lin('#2e2018')
-    boule_f(P.fondre(), (.425, 0, .487), (.088, .078, .078), (creme), TETE); boule_f(P.fondre(), (.415, 0, .512), (.085, .076, .066), sombre, TETE)
-    boule_f(P.fondre(), (.497, 0, .447), (.03, .034, .027), peau, TETE); P.deux(lambda F: boule_f(F, (.478, .034, .463), (.022, .02, .018), creme, TETE)); boule_f(P.fondre(), (.499, 0, .497), (.016, .042, .012), creme, TETE)      # le museau court, les joues, l'arcade
-    P.deux(lambda F: boule_f(F, (-.09, .036, .30), (.062, .04, .06), lin('#7a5230'), {'bassin': 1.0}))
+    boule_f(P.fondre(), CX(.425, 0, .487), (.088, .078, .078), creme, TETE); boule_f(P.fondre(), CX(.415, 0, .512), (.085, .076, .066), sombre, TETE)
+    boule_f(P.fondre(), CX(.497, 0, .447), (.03, .034, .027), peau, TETE); P.deux(lambda F: boule_f(F, CX(.478, .034, .463), (.022, .02, .018), creme, TETE)); boule_f(P.fondre(), CX(.499, 0, .497), (.016, .042, .012), creme, TETE)      # le museau court, les joues, l'arcade
+    P.deux(lambda F: boule_f(F, (-.09, .036, .30), (.062, .04, .06), lin('#7a5230'), {'bassin': 1.0})); P.deux(lambda F: boule_f(F, (.25, .04, .33), (.05, .035, .055), lin('#7a5230'), {'poitrine': 1.0}))
 
 def capucin_extras(F, C, fine):
-    paire(F, lambda: pavillon(F, (.408, .072, .478), (-.35, .6, .45), (.7, .8, 0), .036, .021, lambda s: math.sin(math.pi * (.28 + .64 * s)) ** .6, .008, lin('#c99a78'), lin('#a06a52'), TETE, n=5, m=4))
-    paire(F, lambda: boule(F, sur_peau(fine, .5215, .457)[0] * (1, 0, 1) + (.0015, .007, .001), (.003, .0035, .0025), lin('#3a2018'), TETE, n=6, m=4)); paire(F, lambda: bouche(F, fine, [(.523, .436), (.514, .434), (.497, .438)], .0022, lin('#4a2a20')))
+    paire(F, lambda: pavillon(F, CX(.408, .072, .478), (-.35, .6, .45), (.7, .8, 0), .036, .021, lambda s: math.sin(math.pi * (.28 + .64 * s)) ** .6, .008, lin('#c99a78'), lin('#a06a52'), TETE, n=5, m=4))
+    paire(F, lambda: boule(F, sur_peau(fine, .4715, .419)[0] * (1, 0, 1) + (.0015, .007, .001), (.003, .0035, .0025), lin('#3a2018'), TETE, n=6, m=4)); paire(F, lambda: bouche(F, fine, [(.473, .398), (.464, .396), (.447, .400)], .0022, lin('#4a2a20')))
 
 def main_(L, l, h, coul):
     def f(F, b, c, w):
@@ -294,9 +296,9 @@ CAPUCIN = dict(
     nom='capucin', cible=1570, rayon=.035, finesse=230, serre=.8,
     corps=[(-.3, .62, .012, .012, .012), (-.38, .56, .014, .014, .014), (-.44, .47, .015, .015, .015), (-.4, .37, .016, .016, .016), (-.3, .31, .018, .018, .018),
            (-.2, .3, .03, .03, .035), (-.1, .31, .064, .055, .07), (.06, .315, .07, .055, .078), (.2, .32, .074, .058, .085), (.28, .355, .058, .055, .064),
-           (.34, .415, .05, .055, .05), (.4, .475, .06, .06, .06), (.45, .475, .05, .05, .05)],
+           (.315, .398, .056, .056, .055), (.35, .437, .06, .06, .06), (.40, .437, .05, .05, .05)],
     os=chaine(['bassin', 'dos', 'poitrine', 'cou1', 'tete'], [6, 7, 8, 9, 10, 12], None) + chaine(['queue1', 'queue2', 'queue3', 'queue4', 'queue5'], [5, 4, 3, 2, 1, 0], 'bassin'),
-    yeux=[(.499, .476, .0135, .5, .9)],
+    yeux=[(.449, .438, .0135, .5, .9)],
     coul=dict(dos=lin('#6e482a'), flanc=lin('#7a5230'), ventre=lin('#a88458'), patte_sombre=0), peau=capucin_peau, peau_patte=lambda c, t, p, pat: mel(c, s_, doux((t - .3) / .5)),
     volumes=capucin_volumes, extras=capucin_extras,
     pattes=[
