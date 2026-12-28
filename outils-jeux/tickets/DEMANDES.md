@@ -49,7 +49,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Des messages pour convaincre les parents (LinkedIn) : apprendre avec des cartes qui évoluent, comme dans les jeux qu’ils aiment (27 décembre) | Brouillons remis à l’auteur : [FAIT](FAIT.md) |
 | Les enfants posent et notent leurs questions, les parents proposent des améliorations ; plus tard, les parents abonnés au vrai jeu les envoient, et le jeu évolue avec elles (27 décembre) | Première partie faite : [FAIT](FAIT.md) ; l’envoi par les parents abonnés attend l’application : [X4](X4.md) |
 | Un théâtre des mythes : jouer un récit par peuple, son sens, les mots qu’il nous a laissés, une question sans bonne réponse (27 décembre) | Fait : `jeu-mythes`, ticket [H7](FAIT.md) |
-| Des expériences à faire en vrai, surtout de physique et un peu de chimie : des recettes, l’enfant fait, gagne des points et note ce qu’il observe (27 décembre) | Fait : [FAIT](FAIT.md) ; les grands cristaux en plus : [A4](A4.md) |
+| Des expériences à faire en vrai, surtout de physique et un peu de chimie : des recettes, l’enfant fait, gagne des points et note ce qu’il observe (27 décembre) | Fait : [FAIT](FAIT.md) ; les grands cristaux : jeu-cristaux (A4) |
 | Relier la théorie du livre et l’expérience, pour vraiment se rendre compte (27 décembre) | Fait dans `jeu-defi` : chaque défi dit l’idée du livre et y mène, ticket [J3](FAIT.md) |
 | Tous les jours, un défi à faire en vrai, comme l’expérience de musique : une corde, des bouteilles, puis on vérifie (27 décembre) | Fait : `jeu-defi`, ticket [J3](FAIT.md) |
 | Des tâches qui reviennent régulièrement, comme ranger sa chambre (27 décembre) | Fait : [FAIT](FAIT.md) |

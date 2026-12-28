@@ -64,7 +64,8 @@ window.Tresors = (function () {
     loupe: () => p('M40 40 57 57', 'none', tr('#7a4a26', 9)) + c(27, 27, 20, '#d8ecff', tr('#5a6784', 5)) + p('M17 24q3-8 10-9', 'none', tr('#fff', 4))
   };
   const dessin = k => '<svg class="tresor" viewBox="0 0 64 64" aria-hidden="true">' + D[k]() + '</svg>';
-  const objet = l => l && { dessin: l[0], nom: l[1], pouvoir: l[2], combien: l[3], dit: l[4], svg: dessin(l[0]), effet: l[2] === 'energie' ? '+ ' + l[3] + ' énergie' + (l[3] > 1 ? 's' : '') : l[2] === 'soin' ? '+ ' + A.nombre(l[3]) + ' vie' : l[2] === 'elan' ? 'frappe + ' + A.nombre(l[3]) : l[2] === 'bouclier' ? 'coup reçu − ' + A.nombre(l[3]) : 'il ne reste que 2 réponses' };
+  const effet = (p, n) => p === 'energie' ? '+ ' + n + ' énergie' + (n > 1 ? 's' : '') : p === 'soin' ? '+ ' + A.nombre(n) + ' vie' : p === 'elan' ? 'frappe + ' + A.nombre(n) : p === 'bouclier' ? 'coup reçu − ' + A.nombre(n) : 'il ne reste que 2 réponses';
+  const objet = l => l && { dessin: l[0], nom: l[1], pouvoir: l[2], combien: l[3], dit: l[4], svg: dessin(l[0]), effet: effet(l[2], l[3]) };
   const tous = id => (id === 'moi' ? MOI.map(x => x[1]) : T[id] || []).map(objet);
   const comprises = () => { const e = A.lire().evo || {}; return Object.keys(e).filter(k => window.Evoluer && Evoluer.savoirs[k]).reduce((s, k) => s + (+e[k] || 0), 0); };
   // ceux que la personne a déjà : autant que d'étapes de sa vie vécues dans l'album
@@ -73,5 +74,5 @@ window.Tresors = (function () {
   // la rangée d'une carte : les trésors gagnés, puis la place des suivants
   const rangee = (id, n) => { const l = tous(id), k = n == null ? combien(id) : n; return l.length ? '<span class="tresors" role="img" aria-label="' + k + ' trésor' + (k > 1 ? 's' : '') + ' sur ' + l.length + '">' + l.map((x, i) => i < k ? x.svg : '<i></i>').join('') + '</span>' : ''; };
   const prochain = () => { const x = MOI.filter(y => y[0] > comprises())[0]; return x ? { nom: x[1][1], reste: x[0] - comprises() } : null; };
-  return { tous, siens, rangee, prochain, a: (id, n) => objet((T[id] || [])[n]), ids: Object.keys(T) };
+  return { effet, tous, siens, rangee, prochain, a: (id, n) => objet((T[id] || [])[n]), ids: Object.keys(T) };
 })();

@@ -30,3 +30,5 @@
 .liens-obj a { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 4px 12px 4px 5px; border-radius: 18px; background: #fff; color: inherit; text-decoration: none; }
 .liens-obj img, .liens-obj svg { width: 50px; height: 50px; flex: none; border-radius: 50%; object-fit: cover; } .liens-obj svg { background: #2f8fd0; fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; padding: 6px; box-sizing: border-box; }
 .liens-obj b { display: block; font-size: 18px; line-height: 1.15; } .liens-obj small { display: block; font-size: 15px; font-weight: 600; line-height: 1.2; }
+
+.au-combat { display: block; padding: 10px 16px; border-radius: 18px; background: #fff0c9; color: inherit; text-decoration: none; line-height: 1.2; } .au-combat b, .au-combat span { display: block; } .au-combat span { font-size: 17px; }
