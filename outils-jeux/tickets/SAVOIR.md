@@ -29,6 +29,7 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 | Le poids du site publié (900 Mo au plus, aucun dossier de captures) | `node outils-jeux/poids.js`, `--fichiers` pour les plus gros ; mesures et suites : `outils-jeux/poids.md` |
 | Une image PNG en WebP, la même au pixel près | `python3 outils-jeux/webp.py fichier.png`, puis changer les appels |
 | Les chansons rangées serrées se déplient à l'identique | `node partitions/outils/gravures.js` |
+| Les premières notes des chansons remplissent la feuille ; après une retouche du code, l'écoute, « À toi ! » et le rythme sont comme avant | `node partitions/outils/premieres.js` ; `--jeux --avant=COPIE --niveaux=0,2,9 chanson` (COPIE : un `git worktree` d'avant) |
 | Chercher et vérifier une vidéo | `python3 outils-jeux/youtube.py "…"` |
 | Les phrases luxembourgeoises et leurs sons | `node jeu-langues/outils/phrases_lod.js` |
 | L'icône de l'application | `node jeux/outils/icone.js ilot-nature` |

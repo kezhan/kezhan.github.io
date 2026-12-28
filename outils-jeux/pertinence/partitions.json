@@ -1,0 +1,39 @@
+{
+ "jeu": "partitions",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  12
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "cote",
+  "7": "cote"
+ },
+ "pourquoi": "Dix niveaux pour chaque chanson, du premier « do » au concert : on écoute, on joue au vrai piano, l’oreille de la page suit. Peu de pages valent celle-ci.",
+ "ensemble": [
+  "Au vrai piano : l’enfant joue les premières notes, le grand chante ou tient la main gauche"
+ ],
+ "defauts": [
+  {
+   "ou": "Premières notes (niveau 1), les 64 chansons",
+   "quoi": "une seule ligne minuscule en haut d’une feuille vide",
+   "fait": "la ligne est recoupée aux barres de mesure en deux ou trois grandes lignes qui remplissent la feuille, avec dessous le piano et ses touches de couleur : la note à jouer s’y allume"
+  },
+  {
+   "ou": "L’en-tête, téléphone debout",
+   "quoi": "le titre cassé mot à mot et des boutons serrés",
+   "fait": "le titre tient sur sa ligne, les boutons sont rangés"
+  },
+  {
+   "ou": "« À toi ! », téléphone couché, niveau 1",
+   "quoi": "la consigne et le piano prennent de la place : la portée reste sur une ligne, plus petite qu’au repos",
+   "fait": "rien changé"
+  },
+  {
+   "ou": "Niveaux 8 à 10",
+   "quoi": "notes très fines sur un téléphone debout",
+   "fait": "rien changé : ce sont de vraies partitions, à lire sur une tablette"
+  }
+ ]
+}

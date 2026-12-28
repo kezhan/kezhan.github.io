@@ -63,7 +63,7 @@ async function partie(nav, port, c, niv, ver, quoi, t) {
   const ctx = await nav.newContext({ viewport: { width: t[0], height: t[1] } }), p = await ctx.newPage(), err = []; await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort()); p.on('pageerror', e => err.push(e.message));
   await p.clock.install({ time: 1e9 }); await p.addInitScript(guetter);
   await p.goto('http://localhost:' + port + '/partitions/' + c + '.html?rythme=' + ver + '#n' + (niv + 1)); await p.clock.pauseAt(1e9 + 20000); await p.clock.runFor(300);   // l'horloge ne tourne plus que quand on le dit : deux parties sont pareilles
-  await p.evaluate(() => { window.TRACE.length = 0; }); const dit = [], fautes = [];
+  await p.evaluate(() => { window.TRACE.length = 0; }); const dit = [], fautes = [], balles = [];
   const T0 = await p.evaluate(() => performance.now());
   if (quoi === 'ecouter') { await p.evaluate(() => document.querySelector('.ecouter').click()); const fin = await p.evaluate(n => Math.max.apply(null, CHANSON.notes[n].map(x => x[0] + x[1])) + 2, niv); await p.clock.runFor(Math.ceil(fin * 1000)); dit.push(await p.evaluate(() => document.querySelector('.ecouter .mot').textContent + ' ' + document.body.classList.contains('plein'))); }
   else {
@@ -75,7 +75,7 @@ async function partie(nav, port, c, niv, ver, quoi, t) {
       if (k) await p.clock.runFor(quoi === 'atoi' ? 60 : Math.round((temps[k] - temps[k - 1]) * 1000));
       if (quoi === 'rythme' && ver !== 'base') {   // la boule est bien au-dessus de la note à jouer
         const b = await p.evaluate(() => { const b = document.querySelector('.balle').getBoundingClientRect(), t = document.querySelector('.page:not([hidden]) .tete.active, .page:not([hidden]) .tete.prete'); if (!t) return null; const u = t.getBoundingClientRect(); return [Math.abs(b.left + b.width / 2 - u.left - u.width / 2), u.top + u.height / 2 - b.top - b.height / 2]; });
-        if (b && (b[0] > 14 || b[1] < (ver === 'b' ? 2 : -14) || b[1] > (ver === 'b' ? 130 : 45))) fautes.push('note ' + (k + 1) + ' : la boule est à ' + b.map(Math.round));
+        if (niv && b) balles.push(b.map(Math.round)); else if (b && (b[0] > 14 || b[1] < (ver === 'b' ? 2 : -14) || b[1] > (ver === 'b' ? 150 : 45))) fautes.push('note ' + (k + 1) + ' : la boule est à ' + b.map(Math.round));
       }
       if (k === 2) { await p.evaluate(() => OR.q.autre(61)); dit.push(await p.evaluate(() => document.querySelector('.entendu').textContent)); }
       if (k === 4) await p.evaluate(() => document.querySelector('.passer').click()); else await p.evaluate(() => OR.q.juste());
@@ -85,7 +85,7 @@ async function partie(nav, port, c, niv, ver, quoi, t) {
     await p.evaluate(() => { const b = document.querySelector('.bravo'); (b.querySelector('.fermer') || b).click(); }); await p.clock.runFor(200); dit.push(await p.evaluate(() => document.body.className));
   }
   const tr = await p.evaluate(() => window.TRACE); await ctx.close();
-  return { tr: tr.map(x => x.replace(/^(\d+) (?=\d+-)/, (_, a) => Math.round((a - T0) / 40) + ' ')), dit, err, fautes };
+  return { tr: tr.map(x => x.replace(/^(\d+) (?=\d+-)/, (_, a) => Math.round((a - T0) / 40) + ' ')), dit, err, fautes, balles };
 }
 async function jeux(nav) {
   if (!AVANT) { console.log('--avant=DOSSIER : une copie du dépôt d’avant'); process.exit(1); }
@@ -96,6 +96,7 @@ async function jeux(nav) {
     try {
       const [a, b] = [await partie(nav, v.address().port, c, k, r, q, t), await partie(nav, s.address().port, c, k, r, q, t)]; b.err.concat(b.fautes).forEach(e => mal(ou + ' : ' + e));
       if (JSON.stringify(a.dit) !== JSON.stringify(b.dit)) { const i = a.dit.findIndex((d, j) => d !== b.dit[j]); mal(ou + ' : dit « ' + b.dit[i] + ' » au lieu de « ' + a.dit[i] + ' »'); }
+      if (a.balles.length !== b.balles.length || a.balles.some((z, i) => Math.hypot(z[0] - b.balles[i][0], z[1] - b.balles[i][1]) > 6)) mal(ou + ' : la balle n’est plus à la même place que dans l’autre copie');
       // note par note : ce que chaque nom et chaque tête a montré, dans l'ordre et à quel moment ; et, à part, les sons et ce que l'oreille attend
       const classer = l => { const o = { sons: [] }; l.forEach(z => { const m = /^(\d+) (\d+-\d+) (nom|tete)(.*)/.exec(z); if (!m) return o.sons.push([0, z]); const c = m[2] + ' ' + m[3], f = o[c] = o[c] || [], d = f[f.length - 1]; if (!d || d[1] !== m[4]) f.push([+m[1], m[4]]); }); return o; };
       const oa = classer(a.tr), ob = classer(b.tr), mots = l => (l || []).map(z => z[1]).join(' > '); sons += b.tr.filter(z => /^son/.test(z)).length;
