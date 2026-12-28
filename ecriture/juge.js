@@ -35,14 +35,29 @@
 
   // Pose l'encre Q sur la suite de lettres. ouvert : les traits tracés à l'envers sont permis aussi, pour les nommer. Un autre ordre reste lisible : il
   // est toujours permis, et vaut un conseil.
+  // Sans Worker, le même calcul se fait par petits bouts (Juge.doucement) : quand le temps donné est passé, on s'arrête au milieu en gardant où l'on en est ;
+  // au bout suivant, tout recommence, mais les alignements déjà faits sont rendus tels quels. Le résultat est le même, au nombre près.
+  var ARRET = { arret: true }, lent = null;
   function aligne(Q, lettres, ouvert) {
+    if (!lent) return aligneTout(Q, lettres, ouvert, null); var e = lent.faits[lent.n] = lent.faits[lent.n] || { fini: false, r: null }; lent.n++;
+    if (!e.fini) { e.r = aligneTout(Q, lettres, ouvert, e); e.fini = true; e.ou = null; } var A = e.r; if (!A) return null;
+    return { cout: A.cout, lien: A.lien, liens: A.liens.slice(), R: A.R.map(function (r) { return { ch: r.ch, i: r.i, a: r.a, b: r.b, v: r.v, paires: r.paires.map(function (p) { return p.slice(); }) }; }) };      // une copie : ceux qui s'en servent écrivent dedans
+  }
+  // rend une fonction : bout(ms) travaille ce temps-là, puis rend null, ou { r: le résultat } quand c'est fini
+  function doucement(f) {
+    var etat = { faits: [], n: 0, mots: [], m: 0, fin: 0 }; return function (ms) { var avant = lent; etat.n = etat.m = 0; etat.fin = maintenant() + ms; lent = etat; try { return { r: f() }; } catch (e) { if (e !== ARRET) throw e; return null; } finally { lent = avant; } };
+  }
+  function maintenant() { return typeof performance === 'undefined' ? Date.now() : performance.now(); }
+  function aligneTout(Q, lettres, ouvert, ou) {
     var T = Q.length, n = lettres.length, NL = 7, etats = [], i, k, t, vs, base = 0, lesV = [];
     for (i = 0; i < n; i++) { vs = variantes(lettres[i]).filter(function (x) { return ouvert || x.v.mal !== 'sens'; }); lesV.push(vs.map(function (x) { var o = { x: x, o: base, i: i }; base += x.n; return o; })); }
     var nP = base, lien0 = nP, fin0 = lien0 + (n + 1) * NL, N = fin0 + n + 1; void etats;      // liens 0..n, puis « fin de la lettre i » (fin0 + i + 1 ; fin0 = avant tout)
     if (!nP) return null;
     var av = new Float64Array(N).fill(INF), ma = new Float64Array(N).fill(INF), bp = [], cout = new Float32Array(1); void cout;
-    av[fin0] = 0; for (i = 1; i <= n; i++) av[fin0 + i] = av[fin0 + i - 1] + S.saut;
-    for (t = 0; t < T; t++) {
+    av[fin0] = 0; for (i = 1; i <= n; i++) av[fin0 + i] = av[fin0 + i - 1] + S.saut; t = 0;
+    if (ou && ou.ou) { t = ou.ou.t; av = ou.ou.av; ma = ou.ou.ma; bp = ou.ou.bp; }
+    for (; t < T; t++) {
+      if (ou && t % 4 === 0 && maintenant() > lent.fin && !(ou.ou && ou.ou.t === t)) { ou.ou = { t: t, av: av, ma: ma, bp: bp }; throw ARRET; }
       var q = Q[t], b = new Int32Array(N).fill(-1), leve = q.d0 && t > 0, qy = q.y, qu = q.u, qv = q.v, qz = !q.u && !q.v, plafond = INF;
       for (i = 0; i < N; i++) if (av[i] < plafond) plafond = av[i]; plafond += S.saut * 1.6 + 6;
       // les liens : l'encre entre deux lettres. Une liaison va vers la droite ; ce qui descend ou recule est plutôt un morceau de lettre
@@ -209,7 +224,10 @@
   function feminin(ch) { return /^ta /.test(ton(ch)); }
 
   // Le mot entier.
-  function mot(traits, txt, o) {
+  function mot(traits, txt, o) {      // par petits bouts, un mot déjà comparé n'est pas recommencé (lire.js en compare des dizaines)
+    if (!lent || o && o.detail) return motTout(traits, txt, o); var k = lent.m++, e = lent.mots[k]; if (!e) { e = { r: motTout(traits, txt, o) }; e.n = lent.n; lent.mots[k] = e; } lent.n = e.n; return e.r;
+  }
+  function motTout(traits, txt, o) {
     o = o || {}; void ecran; void deux;
     var brut = traits.filter(function (t) { return t && t.length; }).map(function (t) { return t.map(function (p) { return { x: p.x, y: p.y }; }); }), tout = 0, T0 = boite(brut.length ? brut : [[{ x: 0, y: 0 }]]);
     brut.forEach(function (t) { tout += lg(t); });
@@ -334,5 +352,5 @@
     l.sort(function (a, b) { return b.poids - a.poids; }); return l[0] || null;
   }
 
-  window.Juge = { mot: mot, S: S, typeDe: typeDe, essais: { aligne: aligne, encre: encre, repere: repere, trie: trie, pose: pose, mesure: mesure } };
+  window.Juge = { mot: mot, doucement: doucement, S: S, typeDe: typeDe, essais: { aligne: aligne, encre: encre, repere: repere, trie: trie, pose: pose, mesure: mesure } };
 })();
