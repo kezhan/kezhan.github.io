@@ -29,6 +29,14 @@
     ['fete', 'v:hanzi', 'Le pinceau et l’encre du peintre sont aussi ceux de l’écriture : en Chine, dessiner et écrire sont voisins.'], ['fete', 'm:jasmin', 'Un rouleau plein de monde, une chanson que tout le monde connaît : deux promenades dans la Chine d’autrefois.'], ['fete', 'gard', 'Deux ponts sans rien au milieu de l’ouverture : ici le bois se croise, là-bas la pierre se coince.'],
     ['gard', 'x:pont', 'Les pierres se poussent pour tenir. Avec une seule feuille de papier, essaie de porter des pièces.'], ['gard', 's:pousser', 'Dans une arche, chaque pierre pousse sa voisine, et la voisine la repousse. Personne ne tombe.'], ['gard', 'f:romain', 'Les bâtisseurs marquaient les pierres et comptaient en chiffres romains. Écris ton année comme eux.']
   ];
-  var O = { L: L, RESUME: RESUME, LIENS: LIENS, un: function (i) { return L.filter(function (m) { return m.id === i; })[0] || null; }, voisins: function (i) { return LIENS.filter(function (k) { return k[0] === i || k[1] === i; }).map(function (k) { return [k[0] === i ? k[1] : k[0], k[2]]; }); } };
+  // les étoiles d'ailleurs que l'on peut ouvrir tout de suite, sans passer par le ciel : [nom, adresse, image]
+  var M = '../jeu-grandes-musiques/', D = '../jeu-regards/', Q = '../jeu-recits/', V = '../jeu-films/';
+  var DEHORS = {
+    'm:aloha': ['Aloha ʻOe, une musique', M + '#aloha', M + 'vignettes/aloha.webp'], 'm:larmes': ['Laisse-moi pleurer, une musique', M + '#larmes', M + 'vignettes/larmes.webp'], 'm:geetham': ['Le premier chant, une musique', M + '#geetham', M + 'vignettes/geetham.webp'], 'm:agbadza': ['L’Agbadza, une musique', M + '#agbadza', M + 'vignettes/agbadza.webp'], 'm:jasmin': ['La fleur de jasmin, une musique', M + '#jasmin', M + 'vignettes/jasmin.webp'],
+    'v:lune': ['La Lune qui change, un film', V + '#lune', V + 'affiches/lune.webp'], 'v:hanzi': ['Le Soleil au pinceau, un film', V + '#hanzi', V + 'affiches/hanzi.webp'],
+    'l:cyclope': ['Ulysse et le Cyclope, un récit', Q + '#cyclope'], 'l:cosette': ['Cosette et le seau, un récit', Q + '#cosette'], 'l:ananse': ['Ananse et la sagesse, un récit', Q + '#ananse'],
+    'r:fuite': ['Creuser le mur, un regard', D + '#fuite', D + 'vignettes/fuite.webp'], 'r:cadre': ['Couper par le bord, un regard', D + '#cadre', D + 'vignettes/cadre.webp'], 'r:lumiere': ['Allumer une bougie, un regard', D + '#lumiere', D + 'vignettes/lumiere.webp'], 'r:touches': ['Des taches de couleur, un regard', D + '#touches', D + 'vignettes/touches.webp'], 'r:force': ['Un visage inventé, un regard', D + '#force', D + 'vignettes/force.webp'], 'r:motif': ['Un trait sans fin, un regard', D + '#motif', D + 'vignettes/motif.webp']
+  };
+  var O = { DEHORS: DEHORS, L: L, RESUME: RESUME, LIENS: LIENS, un: function (i) { return L.filter(function (m) { return m.id === i; })[0] || null; }, voisins: function (i) { return LIENS.filter(function (k) { return k[0] === i || k[1] === i; }).map(function (k) { return [k[0] === i ? k[1] : k[0], k[2]]; }); } };
   R.GrandesOeuvres = O; if (typeof module === 'object' && module.exports) module.exports = O;
 })(typeof window !== 'undefined' ? window : this);
