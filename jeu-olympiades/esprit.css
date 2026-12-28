@@ -3,4 +3,5 @@
 #explique i { display: block; margin-bottom: 6px; font-style: normal; font-weight: 700; color: #2560a8; } #vrai { font-weight: 700; }
 .actions { display: flex; } .actions .action { flex: 1; }
 @media (max-height: 480px) { .actions .action { min-height: 44px; } }
+@media (orientation: landscape) and (max-height: 480px) { #panneau { padding-block: 5px; gap: 4px; } h1 { line-height: 1.05; } #question { line-height: 1.18; } #reponses { gap: 5px; } #reponses button { min-height: 44px; padding-block: 3px; } }      /* la plus longue histoire, avec ses trois réponses, sans défiler */
 @media (orientation: portrait) and (min-width: 641px) { #panneau { gap: 13px; padding: 18px 28px; } }
