@@ -11,6 +11,9 @@ export { THREE };
 export function charger(nom) { return memo[nom] || (memo[nom] = new GLTFLoader().loadAsync(ICI + 'modeles/' + nom + '.glb').catch(e => { delete memo[nom]; throw e; })); }
 const DUR = { noeud: ['noeud_t', 'noeud_f'], echarpe: ['echarpe_t'], medaille: ['medaille_t', 'medaille_f'], cape: ['cape_t', 'cape_col_t', 'cape_f'], ailes: ['ailes_f'], casquette: ['casquette_t', 'casquette_f'], magicien: ['magicien_t', 'magicien_f'], couronne: ['couronne_f'] };
 const matiere = o => new THREE.MeshPhysicalMaterial(Object.assign({ vertexColors: true, roughness: 0.62, metalness: 0, sheen: 0.55, sheenRoughness: 0.55, sheenColor: new THREE.Color('#ffffff') }, o));
+const etoffe = (n, couleur) => { const m = matiere(/_t$/.test(n) ? { color: couleur || '#e2543b' } : /^(couronne|medaille)_f$/.test(n) ? { roughness: 0.28, metalness: 0.35, sheen: 0 } : n === 'ailes_f' ? { emissive: '#9fc4ea', emissiveIntensity: 0.12 } : {}); if (n === 'cape_t') m.side = THREE.DoubleSide; return m; };
+// un habit seul, prêt à poser sur un autre corps (corps3d.js)
+export async function habit(id, couleur) { const h = await charger('habit-' + id), g = new THREE.Group(); DUR[id].forEach(n => { const o = h.scene.getObjectByName(n).clone(true), m = etoffe(n, couleur); o.position.set(0, 0, 0); o.traverse(x => { if (x.isMesh) x.material = m; }); g.add(o); }); return g; }
 const noir = new THREE.MeshPhysicalMaterial({ color: '#15151f', roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 }), blanc = new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.25, clearcoat: 0.6 }), lueur = new THREE.MeshBasicMaterial({ color: '#ffffff' });
 const trait = new THREE.MeshStandardMaterial({ color: '#2a1a1c', roughness: 0.6 }), boule = new THREE.SphereGeometry(1, 28, 20);
 function fil(pts, r, m) { const v = pts.map(p => new THREE.Vector3(...p)), g = new THREE.Group(), c = new THREE.CatmullRomCurve3(v); g.add(new THREE.Mesh(new THREE.TubeGeometry(c, 28, r, 8), m)); [v[0], v[v.length - 1]].forEach(p => { const b = new THREE.Mesh(boule, m); b.position.copy(p); b.scale.setScalar(r); g.add(b); }); return g; }
@@ -74,8 +77,8 @@ export async function creer(j, options = {}) {
         g.add(fil([[a[0].x + R * 0.95, a[0].y + 0.02, z - 0.005], [0, a[0].y + 0.055, z + 0.02], [a[1].x - R * 0.95, a[0].y + 0.02, z - 0.005]], 0.017, m)); T.add(g); portes.push(g); return;
       }
       if (lus[id]) DUR[id].forEach(n => {
-        const o = lus[id].scene.getObjectByName(n).clone(true), or = /^(couronne|medaille)_f$/.test(n), tete = /^(casquette|magicien|couronne)/.test(n);
-        const m = matiere(/_t$/.test(n) ? { color: couleur || '#e2543b' } : or ? { roughness: 0.28, metalness: 0.35, sheen: 0 } : n === 'ailes_f' ? { emissive: '#9fc4ea', emissiveIntensity: 0.12 } : {}); if (n === 'cape_t') m.side = THREE.DoubleSide;
+        const o = lus[id].scene.getObjectByName(n).clone(true), tete = /^(casquette|magicien|couronne)/.test(n);
+        const m = etoffe(n, couleur);
         o.traverse(x => { if (x.isMesh) x.material = m; });
         if (tete) { const c = e.chapeau; o.position.set(c[0], c[1] + (/^casquette/.test(n) ? (e.blanc ? 0.26 : 0.075) : /^magicien/.test(n) ? 0.05 : 0), c[2]); if (e.blanc && /^casquette/.test(n)) o.position.z -= 0.16; if (c[3] !== 1) o.scale.setScalar(c[3]); T.add(o); } else { o.position.set(0, 0, 0); P.corps.add(o); }
         portes.push(o);
