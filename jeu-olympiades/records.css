@@ -30,3 +30,7 @@ main { flex: 1; min-height: 0; } h1 { color: var(--rouge); font-weight: 800; lin
 #bas .reponse { text-align: center; }
 #bas.trois { grid-template-columns: repeat(3, minmax(0, 1fr)); } #bas.trois .carte { padding: 8px 4px; } #bas.trois .carte svg { width: 100%; height: auto; max-height: 13vh; }
 @media (orientation: portrait) and (max-height: 700px) { .panneau { gap: 7px; } .gros { min-height: 50px; font-size: 20px; padding: 4px 22px; } #bas { gap: 7px; } #consigne { padding: 4px 10px; } .pied, .action { min-height: 76px; } }
+/* bouger en vrai : le mot au grand, l'autre façon de faire, le oui d'un parent */
+#grand { max-width: 980px; margin: 0 4px 12px; padding: 9px 16px; border-radius: 18px; background: #fff0c2; font-weight: 600; font-size: 17px; line-height: 1.25; text-wrap: wrap; }
+.autrement { margin-top: 8px !important; padding: 8px 14px; border-radius: 16px; background: #e3f1fb; } #vu { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; border: 3px solid #2f8f4a; } #vu p { flex: 1 1 260px; } #vu .reponse, #vu a { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 4px 20px; border-radius: 26px; background: #2b7f43; color: #fff; font-weight: 800; text-decoration: none; }
+#autre { padding: 0 16px; background: #e3f1fb; font-size: 17px; font-weight: 800; }

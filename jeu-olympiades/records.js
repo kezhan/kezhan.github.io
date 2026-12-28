@@ -26,9 +26,24 @@ var EPREUVES = [
   { id: 'pied', nom: 'Tenir sur un pied', ou: 'vrai', court: 'Avec le chronomètre', haut: 1, dit: function (v) { return virgule(v / 10, 1) + ' s'; }, bornes: [5, 600],
     demande: ['Équilibre', 'Calme'], savoir: 'Tes yeux, le fond de tes oreilles et tes muscles aident ton cerveau à tenir debout. Près d’un mur, avec un adulte, essaie les yeux fermés : c’est bien plus dur !', grands: [] },
   { id: 'navette', nom: 'L’aller-retour', ou: 'vrai', court: 'Avec le chronomètre', dit: function (v) { return virgule(v / 10, 1) + ' s'; }, bornes: [20, 1200],
-    demande: ['Vitesse', 'Souffle', 'Agilité'], savoir: 'Le plus long, ce n’est pas de courir : c’est de freiner et de repartir. Baisse-toi au moment de tourner. Après la course, pose la main sur ton cœur : il bat plus vite !', grands: [] }
+    demande: ['Vitesse', 'Souffle', 'Agilité'], savoir: 'Le plus long, ce n’est pas de courir : c’est de freiner et de repartir. Baisse-toi au moment de tourner. Après la course, pose la main sur ton cœur : il bat plus vite !', grands: [] },
+  { id: 'trente', nom: 'Trente secondes', ou: 'vrai', court: 'Compte tes sauts', haut: 1, duree: 30, crans: [-10, -1, 1, 10], part: 20, dit: function (v) { return v + ' fois'; }, bref: String, bornes: [1, 200],
+    demande: ['Souffle', 'Rythme'], savoir: 'Partir trop vite fatigue trop vite ! Essaie un rythme que tu peux garder jusqu’au bout, comme les coureurs de fond.', grands: [] },
+  { id: 'lancer', nom: 'Le lancer assis', ou: 'vrai', court: 'Des chaussettes en boule', haut: 1, crans: [-100, -10, 10, 100], part: 200, dit: enM, bornes: [10, 2000],
+    demande: ['Force du bras', 'Précision'], savoir: 'Assis, tes jambes ne poussent plus : tout vient du dos et du bras. C’est ainsi que l’on lance dans plusieurs épreuves des Jeux paralympiques.', grands: [] },
+  { id: 'coeur', nom: 'Écouter mon cœur', ou: 'vrai', court: 'Au calme, puis après', neutre: 1, duree: 15, crans: [-5, -1, 1, 5], part: 20, dit: function (v) { return v + ' par minute'; }, bref: String, bornes: [32, 240],
+    demande: ['Calme', 'Patience'], savoir: 'Quand tu bouges, tes muscles demandent plus d’oxygène. Le sang l’apporte, alors le cœur bat plus vite. Chaque cœur a son rythme : il n’y a ni bon ni mauvais nombre.', grands: [] }
 ];
-function meilleur(e, l) { return l.length ? l.reduce(function (a, b) { return (e.haut ? b > a : b < a) ? b : a; }) : null; }
+/* bouger autrement : la même épreuve, assis, en fauteuil, avec un seul bras. Et ce que l'enfant fait, dit à l'enfant. */
+var AUTREMENT = {
+  saut: 'Autrement : en fauteuil ou sur un tapis, donne une seule poussée. Mesure jusqu’où tu glisses.',
+  pied: 'Autrement : assis sans t’appuyer au dossier, lève les bras ou les pieds. Combien de temps tiens-tu ?',
+  navette: 'Autrement : en fauteuil, en marchant ou à quatre pattes. Le même chemin, à ta façon.',
+  trente: 'Autrement : assis, tape dans tes mains ou fais rebondir un ballon. Compte pareil.',
+  lancer: 'Autrement : d’une main ou de l’autre, assis ou couché. Pars toujours du même endroit.',
+  coeur: 'Autrement : bouge comme tu veux. Lève les bras, pousse tes roues, danse sur ta chaise.'
+};
+function meilleur(e, l) { if (e.neutre) return l.length ? l[l.length - 1] : null; return l.length ? l.reduce(function (a, b) { return (e.haut ? b > a : b < a) ? b : a; }) : null; }
 /* le javelot : la même force à chaque fois ; lancé très haut, le bras pousse un peu moins bien. Lâché à 1,8 m du sol. */
 var G = 9.81, H0 = 1.8;
 function elan(a) { return 23 * (1 - 0.0032 * a); }
@@ -39,7 +54,7 @@ function vitesse(x) { return 10.4 * (1 - Math.exp(-x / 7)); }
 function ecartChoix(d, e) {                                 // la bonne différence, et deux erreurs plausibles
   var l = [d, d + (e.id === 'course' ? 100 : 10), d > 10 ? d - 10 : d + 1, d + 1], v = []; l.forEach(function (x) { if (x > 0 && v.indexOf(x) < 0) v.push(x); }); return v.slice(0, 3);
 }
-var api = { EPREUVES: EPREUVES, meilleur: meilleur, portee: portee, vol: vol, vitesse: vitesse, ecartChoix: ecartChoix, MAX: MAX };
+var api = { AUTREMENT: AUTREMENT, EPREUVES: EPREUVES, meilleur: meilleur, portee: portee, vol: vol, vitesse: vitesse, ecartChoix: ecartChoix, MAX: MAX };
 if (typeof document === 'undefined') { module.exports = api; return; }
 
 /* ───── ce qui sert partout ───── */
@@ -87,16 +102,19 @@ var VIGNETTES = {
   reaction: '<rect x="66" y="8" width="68" height="104" rx="22" fill="#2e2a3b"/><circle cx="100" cy="38" r="20" fill="#7b2f33"/><circle cx="100" cy="82" r="20" fill="#5fe07a"/><circle cx="100" cy="82" r="26" fill="none" stroke="#5fe07a" stroke-width="4" opacity=".6"/>',
   saut: '<rect y="94" width="200" height="26" fill="#d9a066"/><path d="M34 84V104" stroke="#ef5350" stroke-width="6" stroke-linecap="round"/>' + ici(110, 86, .52, bondi()) + '<g transform="translate(34 100) scale(1 .6)">' + metre(140) + '</g>',
   pied: '<rect y="98" width="200" height="22" fill="#d9a066"/>' + ici(80, 104, .62, bondi()) + '<g transform="translate(150 52)"><circle r="26" fill="#fff" stroke="#3f9ad6" stroke-width="6"/><path d="M0 4V-15M-5 -38h10" stroke="#ef5350" stroke-width="5" stroke-linecap="round"/></g>',
+  trente: '<rect y="94" width="200" height="26" fill="#d9a066"/><path d="M58 88Q42 56 58 26M142 88Q158 56 142 26" fill="none" stroke="#3f9ad6" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 12"/>' + ici(98, 84, .56, bondi()) + '<g transform="translate(168 34)"><circle r="24" fill="#fff" stroke="#3f9ad6" stroke-width="5"/><text y="8" font-size="22" font-weight="800" text-anchor="middle" fill="#2e2a3b">30</text></g>',
+  lancer: '<rect y="94" width="200" height="26" fill="#d9a066"/><path d="M30 28V96M30 66H74V96" fill="none" stroke="#8a5a34" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(52 92) scale(.52)">' + bondi() + '</g><path d="M80 50Q118 8 152 62" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="3 11" stroke-linecap="round"/><g transform="translate(160 80)"><circle r="16" fill="#ef7a6a" ' + STYLO + '/><path d="M-13 -6Q0 4 14 -5M-12 6Q0 14 12 7" fill="none" stroke="#fff" stroke-width="4"/></g>',
+  coeur: '<rect width="200" height="120" fill="#ffe3e0"/><path d="M100 104C40 66 40 24 72 20C88 18 98 30 100 38C102 30 112 18 128 20C160 24 160 66 100 104Z" fill="#ef5350" ' + STYLO + '/><path d="M8 66H74L86 44L102 84L114 58L122 66H192" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>',
   navette: '<rect y="86" width="200" height="34" fill="#e0764e"/><path d="M26 86V120M174 86V120" stroke="#fff" stroke-width="6"/><path d="M50 22H146m-14-11 14 11-14 11M146 58" fill="none" stroke="#2a6fa5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' + ici(98, 112, .5, bondi())
 };
 function vignette(id) { return '<svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + VIGNETTES[id] + '</svg>'; }
 
 /* ───── les écrans ───── */
-var E = null, S = null, image = 0, minuteurs = [];
+var quand = '', E = null, S = null, image = 0, minuteurs = [];
 function plusTard(f, ms) { minuteurs.push(setTimeout(f, ms)); }
 function arreter() { cancelAnimationFrame(image); minuteurs.forEach(clearTimeout); minuteurs = []; S = null; if (window.speechSynthesis) speechSynthesis.cancel(); }
 function boucle(f) { var moi = S, avant = performance.now(); (function un(t) { if (S !== moi || !S) return; var d = Math.min(.05, Math.max(0, (t - avant) / 1000)); avant = t; if (f(d) !== false && S === moi) image = requestAnimationFrame(un); })(avant); }
-function ecran(n) { ['choix', 'jeu', 'fin'].forEach(function (i) { $(i).hidden = i !== n; }); document.body.dataset.ecran = n; $('retour').lastChild.textContent = n === 'choix' ? 'Retour' : 'Carnet'; document.querySelector('main').scrollTop = 0; }
+function ecran(n) { ['choix', 'jeu', 'fin'].forEach(function (i) { $(i).hidden = i !== n; }); document.body.dataset.ecran = n; $('autre').hidden = true; $('retour').lastChild.textContent = n === 'choix' ? 'Retour' : 'Carnet'; document.querySelector('main').scrollTop = 0; }
 var dernier = '';
 function consigne(t, sorte, sansVoix) { dernier = t; $('dit').innerHTML = typo(t); $('consigne').className = sorte || ''; $('consigne').querySelector('.chef').innerHTML = D.svg(D.tete('grenouille', sorte === 'bien' ? 'joie' : '')); if (!sansVoix) dire(t); }
 function mesure(t) { $('mesure').hidden = !t; $('mesure').textContent = typo(t || ''); }
@@ -105,9 +123,10 @@ function bouton(a, mot, c) { return '<button type="button" class="' + (c || 'rep
 function choix() {
   arreter(); E = null; ecran('choix');
   ['stade', 'vrai'].forEach(function (o) { $(o).innerHTML = EPREUVES.filter(function (e) { return e.ou === o; }).map(function (e) { var m = meilleur(e, valeurs(e)); return '<button type="button" class="epreuve" data-e="' + e.id + '">' + vignette(e.id) + '<b>' + typo(e.nom) + '</b><span>' + typo(e.court) + '</span><i>' + (m === null ? 'À toi !'.replace(' ', '\u00a0') : typo(e.dit(m))) + '</i></button>'; }).join(''); });
+  if (!$('grand')) $('vrai').insertAdjacentHTML('beforebegin', '<p id="grand">' + typo('<b>Pour le grand :</b> un sol sec et dégagé, de la place autour, de l’eau à portée. Restez tout près. On s’arrête dès que quelque chose fait mal ou que la tête tourne. Aucun nombre n’est à atteindre.') + '</p>');
   dernier = 'Choisis une épreuve. Le record à battre, c’est le tien !'; if (petit) dire(dernier);
 }
-function ouvrir(id) { arreter(); E = EPREUVES.filter(function (e) { return e.id === id; })[0]; ecran('jeu'); document.body.dataset.epreuve = id; mesure(''); JOUE[id](); }
+function ouvrir(id) { arreter(); E = EPREUVES.filter(function (e) { return e.id === id; })[0]; ecran('jeu'); document.body.dataset.epreuve = id; $('autre').hidden = !AUTREMENT[id]; mesure(''); JOUE[id](); }
 
 /* ───── sur le stade ───── */
 var M100 = 58;                                             // pixels pour un mètre de piste
@@ -211,21 +230,45 @@ function chrono(t) { S = { etat: 'pret', t: 0 }; cadran(); mesure('0,0 s'); cons
 function cadran() {
   var a = S.t % 60 * 6, r = a * Math.PI / 180; scene(DEFS + '<rect x="-500" y="-400" width="1600" height="1600" fill="#cdeed3"/><rect x="272" y="62" width="56" height="60" rx="12" fill="#8d97a6" ' + STYLO + '/><path d="M452 150l28-28" stroke="#2e2a3b" stroke-width="22" stroke-linecap="round"/><circle cx="300" cy="320" r="206" fill="#fffdf8" stroke="#1f5f93" stroke-width="22"/>' + (S.t > .05 ? '<path d="M300 320V160A160 160 0 ' + (a > 180 ? 1 : 0) + ' 1 ' + r1(300 + Math.sin(r) * 160) + ' ' + r1(320 - Math.cos(r) * 160) + 'Z" fill="#ffe6a3"/>' : '') + rep(60, function (i) { return '<path d="M300 ' + (i % 5 ? 140 : 134) + 'V' + (i % 5 ? 148 : 156) + '" transform="rotate(' + i * 6 + ' 300 320)" stroke="#2e2a3b" stroke-width="' + (i % 5 ? 3 : 6) + '"/>'; }) + rep(12, function (i) { var b = i * Math.PI / 6; return '<text x="' + r1(300 + Math.sin(b) * 138) + '" y="' + r1(330 - Math.cos(b) * 138) + '" font-size="27">' + (i ? i * 5 : 60) + '</text>'; }) + '<path d="M300 344V172" transform="rotate(' + r1(a) + ' 300 320)" stroke="#ef5350" stroke-width="9" stroke-linecap="round"/><circle cx="300" cy="320" r="14" fill="#2e2a3b"/>');
 }
-function go() { S.etat = 'compte'; S.debut = performance.now(); notes([880], 'square', .08); consigne(E.id === 'pied' ? 'Le chronomètre tourne. Regarde un point droit devant toi, sans bouger les yeux.' : 'Cours ! Touche bien chaque ligne.', '', true); bas('<button type="button" class="action" data-a="stop">Stop !</button>'); var n = 0, max = E.bornes[1] / 10; boucle(function () { S.t = Math.min(max, (performance.now() - S.debut) / 1000); mesure(virgule(S.t, 1) + ' s'); if (n++ % 6 === 0) cadran(); if (S.t >= max) { stop(); return false; } }); }
-function stop() { if (!S || S.etat !== 'compte') return; S.t = Math.min(E.bornes[1] / 10, (performance.now() - S.debut) / 1000); S.etat = 'arret'; cadran(); mesure(virgule(S.t, 1) + ' s'); if (S.t * 10 < E.bornes[0]) { consigne('C’est trop court pour compter. On recommence ?', 'non'); return bas('<button type="button" class="action" data-a="go">C’est parti !</button>'); } bien(); consigne(S.t >= 60 && E.id === 'pied' ? 'Une minute entière ! On arrête là, c’est magnifique.' : 'C’est arrêté. On l’écrit dans le carnet ?', 'bien'); bas(bouton('noteChrono', 'Écrire', 'gros') + bouton('refaire', 'Refaire sans écrire')); }
+function go() { S.etat = 'compte'; S.debut = performance.now(); notes([880], 'square', .08); consigne(E.id === 'coeur' ? 'Compte chaque coup, dans ta tête…' : E.id === 'trente' ? 'C’est parti ! Compte bien. Un rythme que tu peux garder…' : E.id === 'pied' ? 'Le chronomètre tourne. Regarde un point droit devant toi, sans bouger les yeux.' : 'Cours ! Touche bien chaque ligne.', '', true); bas('<button type="button" class="action" data-a="stop">Stop !</button>'); var n = 0, max = E.duree || E.bornes[1] / 10; boucle(function () { S.t = Math.min(max, (performance.now() - S.debut) / 1000); mesure(virgule(S.t, 1) + ' s'); if (n++ % 6 === 0) cadran(); if (S.t >= max) { stop(); return false; } }); }
+function stop() { if (!S || S.etat !== 'compte') return; if (E.duree) { if (S.t < E.duree - .05) { clic(); return ouvrir(E.id); } S.t = E.duree; cadran(); bien(); consigne(E.id === 'coeur' ? 'Stop ! Combien de coups as-tu comptés ? Fois quatre, cela fait une minute.' : 'Stop ! Combien en as-tu compté ?', 'bien'); return regle(); } S.t = Math.min(E.bornes[1] / 10, (performance.now() - S.debut) / 1000); S.etat = 'arret'; cadran(); mesure(virgule(S.t, 1) + ' s'); if (S.t * 10 < E.bornes[0]) { consigne('C’est trop court pour compter. On recommence ?', 'non'); return bas('<button type="button" class="action" data-a="go">C’est parti !</button>'); } bien(); consigne(S.t >= 60 && E.id === 'pied' ? 'Une minute entière ! On arrête là, c’est magnifique.' : 'C’est arrêté. On l’écrit dans le carnet ?', 'bien'); bas(bouton('noteChrono', 'Écrire', 'gros') + bouton('refaire', 'Refaire sans écrire')); }
+
+/* compter pendant trente ou quinze secondes, puis écrire son nombre ; ou écrire une longueur mesurée */
+function regle() { S.etat = 'ecrit'; S.v = E.part; bas(E.crans.map(function (d) { return '<button type="button" class="cran" data-cran="' + d + '" aria-label="' + (d < 0 ? 'Enlever ' : 'Ajouter ') + Math.abs(d) + (E.id === 'lancer' ? ' centimètres' : '') + '">' + (d < 0 ? '−' : '+') + Math.abs(d) + '</button>'; }).join('') + bouton('note', 'Écrire', 'gros'), 'regle'); dessineNombre(); }
+function dessineNombre() {
+  if (E.id === 'saut') return dessineSaut(); mesure(E.id === 'coeur' ? S.v + ' × 4 = ' + S.v * 4 : E.dit(S.v));
+  if (E.id === 'lancer') { var x = 170 + S.v / 2000 * 350, h = 60 + S.v / 2000 * 230; return scene(DEFS + '<rect x="-500" y="-400" width="1600" height="850" fill="#ddf0e4"/><rect x="-500" y="450" width="1600" height="700" fill="#d9a066"/><path d="M-500 500H1100M-500 560H1100" stroke="#c48a50" stroke-width="4"/><path d="M58 250V455M58 372H168V455" fill="none" stroke="#8a5a34" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(114 448) scale(1.05)">' + bondi() + '</g><path d="M170 330Q' + r1((170 + x) / 2) + ' ' + r1(330 - h * 1.6) + ' ' + r1(x) + ' 436" fill="none" stroke="#3f9ad6" stroke-width="6" stroke-dasharray="3 14" stroke-linecap="round"/><g transform="translate(' + r1(x) + ' 446)"><circle r="24" fill="#ef7a6a" ' + STYLO + '/><path d="M-19 -8Q0 6 20 -7M-18 9Q0 20 18 10" fill="none" stroke="#fff" stroke-width="5"/></g><g transform="translate(114 492)">' + metre(Math.round(x - 114)) + '</g>'); }
+  scene(DEFS + '<rect x="-500" y="-400" width="1600" height="1600" fill="' + (E.id === 'coeur' ? '#ffe3e0' : '#cdeed3') + '"/>' + (E.id === 'coeur' ? '<path d="M300 520C70 380 70 190 190 170C255 160 292 206 300 240C308 206 345 160 410 170C530 190 530 380 300 520Z" fill="#ef5350" ' + STYLO + '/>' : '<circle cx="300" cy="320" r="190" fill="#fffdf8" stroke="#1f5f93" stroke-width="20"/>') + '<text class="' + (E.id === 'coeur' ? 'clair' : '') + '" x="300" y="368" font-size="130">' + S.v + '</text>');
+}
+function duree(t) { S = { etat: 'pret', t: 0 }; cadran(); mesure(E.duree + ' s'); consigne(t); bas('<button type="button" class="action" data-a="go">C’est parti !</button>'); }
+JOUE.trente = function () { duree('Saute sur place, pieds joints, et compte à voix haute. Le chronomètre s’arrête tout seul.'); };
+JOUE.lancer = function () { S = {}; consigne('Assis contre un mur, lance une paire de chaussettes en boule. Un grand mesure du mur jusqu’à la boule. Combien ?'); regle(); };
+JOUE.coeur = function () { S = { etat: 'choix' }; cadran(); mesure(''); consigne('Pose la main sur ton cœur, ou deux doigts sur ton cou, avec un grand. Es-tu au calme, ou viens-tu de bouger une minute ?'); bas(bouton('calme', 'Au calme') + bouton('bouge', 'J’ai bougé')); };
 
 /* ───── le résultat ───── */
 function fini(v) {
-  v = Math.max(E.bornes[0], Math.min(E.bornes[1], Math.round(v))); var avant = valeurs(E), m = meilleur(E, avant), d = new Date(); essais[E.id].push([v, d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2)]);
+  v = Math.max(E.bornes[0], Math.min(E.bornes[1], Math.round(v))); var avant = valeurs(E), m = meilleur(E, avant), d = new Date(); essais[E.id].push([v, d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2)].concat(E.neutre ? [quand] : []));
   if (essais[E.id].length > MAX) { var i = valeurs(E).indexOf(meilleur(E, valeurs(E))); essais[E.id].splice(i === 0 ? 1 : 0, 1); } garder(); if (faits.indexOf(E.id) < 0) { faits.push(E.id); ecrire('olympiades-v1-carnet', faits); }
   resume(v, avant, m);
 }
 function resume(v, avant, m) {
   var e = E, record = m !== null && (e.haut ? v > m : v < m), der = avant.length ? avant[avant.length - 1] : null; arreter(); ecran('fin');
   var t = m === null ? 'C’est ta première mesure. Voilà ton record à battre !' : record ? 'Nouveau record ! Avant, c’était ' + e.dit(m) + '.' : v === m ? 'Pile ton record !' : 'Ton record reste ' + e.dit(m) + '. Chaque essai compte.';
-  $('fin').innerHTML = '<div class="tableau"><div class="chef">' + D.svg(D.tete('grenouille', 'joie')) + '</div><div><h1>' + typo(e.dit(v)) + '</h1><p>' + typo(t) + '</p></div></div>' + (der !== null && der !== v ? '<div class="bloc" id="question"></div>' : '') + (valeurs(e).length > 1 ? '<div class="bloc"><h2>Mes essais</h2>' + courbe(e) + '</div>' : '') + (e.grands.length ? '<div class="bloc"><h2>' + typo(e.id === 'course' ? 'Quand le guépard arrive, où sont les autres ?' : 'À la même échelle') + '</h2>' + echelle(e, meilleur(e, valeurs(e))) + '</div>' : '')
-    + '<div class="bloc"><h2>Ce que ça demande</h2><p class="demande">' + e.demande.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</p><p>' + typo(e.savoir) + '</p></div><div class="boutons">' + bouton('encore', 'Encore !', 'gros') + bouton('carnet', 'Une autre épreuve', 'gros clair') + '</div>' + (e.ou === 'vrai' ? bouton('efface', 'Je me suis trompé : effacer cette mesure', 'mini') : '');
+  if (e.neutre) t = suiteCoeur(e);
+  $('fin').innerHTML = '<div class="tableau"><div class="chef">' + D.svg(D.tete('grenouille', 'joie')) + '</div><div><h1>' + typo(e.dit(v)) + '</h1><p>' + typo(t) + '</p></div></div>' + (!e.neutre && der !== null && der !== v ? '<div class="bloc" id="question"></div>' : '') + (valeurs(e).length > 1 ? '<div class="bloc"><h2>Mes essais</h2>' + courbe(e) + '</div>' : '') + (e.grands.length ? '<div class="bloc"><h2>' + typo(e.id === 'course' ? 'Quand le guépard arrive, où sont les autres ?' : 'À la même échelle') + '</h2>' + echelle(e, meilleur(e, valeurs(e))) + '</div>' : '')
+    + (e.ou === 'vrai' ? '<div class="bloc" id="vu">' + vu(e) + '</div>' : '') + '<div class="bloc"><h2>Ce que ça demande</h2><p class="demande">' + e.demande.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</p><p>' + typo(e.savoir) + '</p>' + (AUTREMENT[e.id] ? '<p class="autrement">' + typo(AUTREMENT[e.id]) + '</p>' : '') + '</div><div class="boutons">' + bouton('encore', 'Encore !', 'gros') + bouton('carnet', 'Une autre épreuve', 'gros clair') + '</div>' + (e.ou === 'vrai' ? bouton('efface', 'Je me suis trompé : effacer cette mesure', 'mini') : '');
   dernier = e.dit(v) + '. ' + t; if (record || m === null) bien(); dire(dernier); if ($('question')) question(e, v, der);
+}
+function suiteCoeur(e) {
+  var l = essais[e.id], un = function (q) { return l.filter(function (x) { return x[2] === q; }).slice(-1)[0]; }, c = un('calme'), b = un('bouge');
+  return !b ? 'C’est ton cœur au calme. Maintenant, bouge une minute, et recompte tout de suite.' : !c ? 'C’est ton cœur après avoir bougé. Repose-toi un peu, puis recompte au calme.' : 'Au calme : ' + c[0] + '. Après avoir bougé : ' + b[0] + '. ' + (b[0] > c[0] ? 'Il a accéléré pour nourrir tes muscles !' : 'Presque pareil ? Compter son cœur est difficile, essaie encore.');
+}
+/* un parent dit oui (joueurs/missions.js) : les points viennent d'avoir bougé, jamais du nombre obtenu. Une fois par jour et par épreuve. */
+function vu(e) {
+  var M = window.Missions, j = JR && JR.actif(); if (!M || !j) return '<p>' + typo('Montre ta mesure à un grand, et raconte-lui comment tu as fait.') + '</p>';
+  var x = M.une(j.id, 'sport/' + e.id), d = new Date(), matin = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  if (x && x.attend) return '<p>' + typo('Un grand doit encore dire oui. Va lui raconter !') + '</p><a href="../joueurs/parents.html">Je suis un grand</a>'; if (x && x.dernier >= matin) return '<p>' + typo('Cette épreuve est déjà comptée aujourd’hui. Continue pour le plaisir !') + '</p>';
+  return '<p>' + typo('Un grand était là ? Il peut dire oui : ' + (x && x.fois ? 5 : 10) + ' points pour avoir bougé, quel que soit ton nombre.') + '</p>' + bouton('vu', 'Un grand m’a vu');
 }
 /* se comparer à soi : pour un petit, plus ou moins ; pour un grand, de combien */
 function question(e, v, der) {
@@ -246,7 +289,7 @@ function echelle(e, v) {
   return l.map(function (x) { var p = f ? f(x[1]) : x[1] / max; return '<div class="barre' + (x[3] ? ' moi' : '') + '"><span>' + typo(x[0]) + '</span><div><i style="width:' + r1(p * 62) + '%;background:' + x[2] + '"></i><b>' + typo(f ? Math.round(p * 100) + ' m' : e.dit(x[1])) + '</b></div></div>'; }).join('') + (f ? '<p>' + typo('Si chacun garde la même vitesse. Sarah a couru 100 mètres en 5,95 s, Usain Bolt en 9,58 s, et toi en ' + e.dit(v) + '.') + '</p>' : '');
 }
 function courbe(e) {
-  var l = essais[e.id].slice(-8), n = l.length, t = l.map(function (x) { return x[0]; }), m = meilleur(e, t), max = Math.max.apply(null, t), W = 600, L = W / Math.max(4, n); return '<svg class="courbe" viewBox="0 0 600 190" role="img" aria-label="Mes derniers essais"><path d="M0 150H600" stroke="#2e2a3b" stroke-width="3"/>' + l.map(function (x, i) { var h = Math.max(6, x[0] / max * 116), cx = L * (i + .5), b = Math.min(64, L - 14); return '<rect x="' + r1(cx - b / 2) + '" y="' + r1(150 - h) + '" width="' + b + '" height="' + r1(h) + '" rx="9" fill="' + (x[0] === m ? '#ffc93c' : '#8fc4ea') + '" stroke="#2e2a3b" stroke-width="3"/><text x="' + r1(cx) + '" y="' + r1(142 - h) + '">' + typo(e.dit(x[0])) + '</text><text x="' + r1(cx) + '" y="172">' + (+x[1].slice(8)) + '/' + (+x[1].slice(5, 7)) + '</text>'; }).join('') + '</svg><p>' + typo('En jaune, le meilleur' + (e.haut ? ' : le plus grand.' : ' : le temps le plus court.')) + '</p>';
+  var l = essais[e.id].slice(-8), n = l.length, t = l.map(function (x) { return x[0]; }), m = meilleur(e, t), max = Math.max.apply(null, t), W = 600, L = W / Math.max(4, n); return '<svg class="courbe" viewBox="0 0 600 190" role="img" aria-label="Mes derniers essais"><path d="M0 150H600" stroke="#2e2a3b" stroke-width="3"/>' + l.map(function (x, i) { var h = Math.max(6, x[0] / max * 116), cx = L * (i + .5), b = Math.min(64, L - 14); return '<rect x="' + r1(cx - b / 2) + '" y="' + r1(150 - h) + '" width="' + b + '" height="' + r1(h) + '" rx="9" fill="' + (e.neutre ? x[2] === 'calme' ? '#8fc4ea' : '#ef8f80' : x[0] === m ? '#ffc93c' : '#8fc4ea') + '" stroke="#2e2a3b" stroke-width="3"/><text x="' + r1(cx) + '" y="' + r1(142 - h) + '">' + typo((e.bref || e.dit)(x[0])) + '</text><text x="' + r1(cx) + '" y="172">' + (e.neutre ? x[2] === 'calme' ? 'calme' : 'bougé' : (+x[1].slice(8)) + '/' + (+x[1].slice(5, 7))) + '</text>'; }).join('') + '</svg><p>' + typo(e.neutre ? 'En bleu, au calme. En rouge, après avoir bougé.' : 'En jaune, le meilleur' + (e.haut ? ' : le plus grand.' : ' : le temps le plus court.')) + '</p>';
 }
 
 /* ───── les gestes ───── */
@@ -266,9 +309,11 @@ document.addEventListener('click', function (ev) {
   var b = ev.target.closest('button, a'); if (!b) return; var a = b.dataset.a;
   if (b.id === 'retour') { if (E) { ev.preventDefault(); clic(); choix(); } return; }
   if (b.id === 'son') { muet = !muet; garder(); majSon(); if (muet && window.speechSynthesis) speechSynthesis.cancel(); else clic(); return; }
+  if (b.id === 'autre') { clic(); return consigne(AUTREMENT[E.id]); }
   if (b.id === 'dis') return dire(dernier);
   if (b.dataset.e) { clic(); return ouvrir(b.dataset.e); }
   if (a === 'encore') { clic(); return ouvrir(E.id); } if (a === 'carnet') { clic(); return choix(); }
+  if (a === 'vu') { var jo = JR.actif(), ep = E, va = valeurs(ep).slice(-1)[0]; clic(); if (!Missions.essayer(jo.id, 'sport/' + ep.id, ep.nom, 'J’ai mesuré : ' + ep.dit(va) + '.', 0)) { $('vu').innerHTML = '<p>' + typo('Il y a déjà beaucoup de choses à montrer. Va d’abord voir un grand.') + '</p>'; } else $('vu').innerHTML = vu(ep); return dire($('vu').querySelector('p').textContent); }
   if (a === 'efface') { clic(); essais[E.id].pop(); garder(); return choix(); }
   if (!S) return;
   if (b.dataset.pied && ev.detail === 0) return foule(b.dataset.pied);                         // au clavier
@@ -279,7 +324,7 @@ document.addEventListener('click', function (ev) {
   if (b.dataset.angle) { S.angle = +b.dataset.angle; return lancer(); } if (b.dataset.anglePlus) { S.angle = Math.max(5, Math.min(85, S.angle + +b.dataset.anglePlus)); notes([300 + S.angle * 6], 'sine', .06); mesure(S.angle + '°'); return dessineJavelot(); }
   if (a === 'lance') return lancer(); if (a === 'voirJavelot') return fini(Math.max.apply(null, S.lances.map(portee)));
   if (a === 'feu') { clic(); return attendVert(); } if (a === 'voirFeu') return fini(S.v);
-  if (b.dataset.cran) { S.v = Math.max(10, Math.min(400, S.v + +b.dataset.cran)); notes([300 + S.v], 'sine', .06); return dessineSaut(); } if (a === 'note') return fini(S.v);
+  if (b.dataset.cran) { var bas0 = E.id === 'coeur' ? 8 : E.bornes[0], haut0 = E.id === 'coeur' ? 60 : E.bornes[1]; S.v = Math.max(bas0, Math.min(haut0, S.v + +b.dataset.cran)); notes([300 + 400 * S.v / haut0], 'sine', .06); return dessineNombre(); }  if (a === 'calme' || a === 'bouge') { clic(); quand = a; return duree(a === 'calme' ? 'Assieds-toi, souffle doucement. Prêt ? Compte les coups pendant quinze secondes.' : 'Vite, avant qu’il se calme ! Compte les coups pendant quinze secondes.'); } if (a === 'note') return fini(E.id === 'coeur' ? S.v * 4 : S.v);
   if (a === 'go') return go(); if (a === 'stop') return stop(); if (a === 'noteChrono') return fini(S.t * 10); if (a === 'refaire') { clic(); return ouvrir(E.id); }
 });
 function majSon() { $('son').setAttribute('aria-pressed', String(muet)); $('son').setAttribute('aria-label', muet ? 'Remettre le son' : 'Couper le son'); }

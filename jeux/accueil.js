@@ -43,6 +43,7 @@
     var s = surprise(); $('#bonjour').textContent = (j ? 'Bonjour ' + j.nom + ' ! ' : 'Bonjour ! ') + (vus.length ? 'On continue ?' : 'Par quoi commence-t-on ?');
     if (vus.length) propose(vus[0], 'Je continue', true); propose(s, vus.length ? 'À découvrir' : 'Pour commencer', !vus.length); propose('academia', 'La grande aventure');
   }
+  $('#versSport').addEventListener('click', function () { aller('#ile-sport'); });
   if ($('#defiJour')) suivre($('#defiJour'), 'jeu-defi');      // le défi du jour : son titre et son image viennent de jeu-defi/jour.js
   $('#perso').addEventListener('click', function () { if (window.Scene3D && Scene3D.pret()) Scene3D.jouer(['saute', 'danse', 'salue'][Math.floor(Math.random() * 3)]); dire($('#bonjour').textContent); });
   // le personnage en 3D vient ensuite, quand la page est prête ; sans 3D, ou pour économiser les données, le dessin reste
@@ -50,12 +51,13 @@
   window.addEventListener('load', function () { if (!JR || !JR.possible || navigator.connection && navigator.connection.saveData) return; setTimeout(function () { var x = document.createElement('script'); x.type = 'module'; x.src = '../joueurs/scene.js'; document.body.appendChild(x); }, 500); });
 
   /* ---------- les îles ---------- */
+  var BALLON = '<svg class="signe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500" fill="#fff"/><path d="M12 7.800l4 2.900-1.500 4.700h-5L8 10.700z" fill="currentColor"/><path d="M12 7.800V2.800M16 10.700l4.900-1.600M14.500 15.400l3 4M9.500 15.400l-3 4M8 10.700L3.100 9.100"/></svg>';
   var terre = {}, fil = {}, surFil = '';      // surFil : la question suivie en ce moment, pour y revenir après le jeu
   function vuDe(l) { var v = derniers(); return l.filter(function (d) { return v.indexOf(d) >= 0; }).length; }
   function ouvre(h, c) { var b = el('button', c); b.type = 'button'; b.addEventListener('click', function () { aller(h); }); return b; }
   M.terres.forEach(function (t) {
     terre[t.id] = t; var li = el('li'), b = ouvre('#terre-' + t.id, 'grande'), u = el('ul', 'ilots'); li.style.setProperty('--fort', t.fort); b.dataset.terre = t.id; b.appendChild(image('monde/terre-' + t.id + '.webp', 1200, 540, true)); b.appendChild(el('b', '', t.nom)); li.appendChild(b);
-    t.ilots.forEach(function (i) { var l = el('li'), c = ouvre('#ile-' + i); c.dataset.ile = i; c.appendChild(el('span', '', ile[i].nom)); l.appendChild(c); u.appendChild(l); }); li.appendChild(u); $('#terres').appendChild(li);
+    t.ilots.forEach(function (i) { var l = el('li'), c = ouvre('#ile-' + i); c.dataset.ile = i; var nom = el('span', '', ile[i].nom); if (ile[i].signe === 'ballon') nom.insertAdjacentHTML('afterbegin', BALLON); c.appendChild(nom); l.appendChild(c); u.appendChild(l); }); li.appendChild(u); $('#terres').appendChild(li);
   });
   function ouvrirTerre(t) {
     $('#terre').style.setProperty('--c', t.fort); $('#terreNom').textContent = t.nom; $('#terreDit').textContent = t.dit; $('#terreVue').src = 'monde/terre-' + t.id + '.webp'; var z = $('#terreIlots'); z.textContent = '';
@@ -88,13 +90,14 @@
   function ouvrirIle(x) {
     var z = $('#ilotJeux'), v = derniers(), neuf = x.jeux.filter(function (d) { return v.indexOf(d) < 0; })[0]; $('#ilotNom').textContent = x.nom; $('#ilot').style.setProperty('--c', x.couleur); $('#ilotVue').src = 'monde/ilot-' + x.id + '.webp'; z.textContent = '';
     var r = venu && venu.dossier; if (r && ou[r] === x.id && M.suites[r]) z.appendChild(suiteDe(r));
+    (x.portes || []).forEach(function (p) { var li = el('li', 'porte'), a = suivre(el('a'), p[0].split('/')[0]), t = el('span'); a.href = '../' + p[0]; a.dataset.porte = p[0]; a.appendChild(image('monde/' + p[3] + '.webp', 640, 360, true)); t.appendChild(el('b', '', p[1])); t.appendChild(el('small', '', p[2])); a.appendChild(t); li.appendChild(a); ecoute(li, p[1], p[2]); z.appendChild(li); });
     var q = M.fils.filter(function (f) { return f.pas.some(function (p) { return ou[p[0]] === x.id; }); }), u = $('#ilotFils ul'); u.textContent = ''; $('#ilotFils').hidden = !q.length; q.slice(0, 3).forEach(function (f) { u.appendChild(carteFil(f)); });
     x.jeux.forEach(function (d) { var li = el('li'), a = suivre(el('a', d === neuf ? 'ici' : ''), d); a.dataset.jeu = d; a.appendChild(image(maquette(d), 300, 260, true)); if (d === neuf) a.appendChild(el('em', '', v.length ? 'À découvrir' : 'Pour commencer')); a.appendChild(el('b', '', jeu[d].titre)); a.appendChild(el('span', '', jeu[d].texte)); avecQui(a, d); li.appendChild(a); ecoute(li, jeu[d].titre, jeu[d].texte); z.appendChild(li); });
   }
 
   /* ---------- la recherche ---------- */
   var liste = $('#liste'), champ = $('.cherche input'), tuiles = [], la = {};
-  function ranger(li) { var a = li.querySelector('a'), d = a.getAttribute('href').replace(/^\.\.\//, '').replace(/\/$/, ''), t = a.querySelector('b').textContent, p = a.querySelector('span').textContent; suivre(a, d); avecQui(a, d); la[d] = 1; ecoute(li, t, p); tuiles.push({ li: li, mots: ' ' + sansAccent(t + ' ' + p + ' ' + (ou[d] ? ile[ou[d]].nom : '') + ' ' + (jeu[d] && D.lieux[jeu[d].lieu] || '')) }); }
+  function ranger(li) { var a = li.querySelector('a'), d = a.getAttribute('href').replace(/^\.\.\//, '').replace(/\/$/, ''), t = a.querySelector('b').textContent, p = a.querySelector('span').textContent; suivre(a, d); avecQui(a, d); la[d] = 1; ecoute(li, t, p); tuiles.push({ li: li, mots: ' ' + sansAccent(t + ' ' + p + ' ' + (M.mots && M.mots[d] || '') + ' ' + (ou[d] ? ile[ou[d]].nom : '') + ' ' + (jeu[d] && D.lieux[jeu[d].lieu] || '')) }); }
   [].slice.call(liste.children).forEach(ranger);
   D.jeux.forEach(function (x) { if (la[x.dossier]) return; var li = el('li'), a = el('a', 'jeu'); a.href = '../' + x.dossier + '/'; a.appendChild(image(x.apercu || 'apercus/' + x.dossier + '.jpg', 640, 360)); a.appendChild(el('b', '', x.titre)); a.appendChild(el('span', '', x.texte)); li.appendChild(a); liste.appendChild(li); ranger(li); });
   function filtrer() { var mots = sansAccent(champ.value).split(/\s+/).filter(Boolean), n = 0; tuiles.forEach(function (t) { var oui = mots.every(function (m) { return t.mots.indexOf(' ' + m.replace(/(.{3})[sx]$/, '$1')) >= 0; }); t.li.hidden = !oui; if (oui) n++; }); $('.trouve').textContent = !mots.length ? '' : n ? n + (n > 1 ? ' jeux trouvés.' : ' jeu trouvé.') : 'Aucun jeu trouvé. Essaie un autre mot, ou choisis une terre.'; }
