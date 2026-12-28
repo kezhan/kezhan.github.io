@@ -1,6 +1,6 @@
 # La passation
 
-Demande de l'auteur (28 décembre) : le compte qui a mené ce chantier va fermer. Tout ce qu'il savait est ici ou dans les fichiers cités ; rien ne doit dépendre d'un compte. Une session qui reprend lit `CLAUDE.md`, puis [REGLES](REGLES.md), puis cette page.
+Demande de l'auteur (28 décembre) : le compte qui a mené ce chantier va fermer. Tout ce qu'il savait est ici ou dans les fichiers cités ; rien ne doit dépendre d'un compte. Une session qui reprend lit `CLAUDE.md`, puis [REGLES](REGLES.md), puis cette page ; [SAVOIR](SAVOIR.md) dit le métier : comment le site tient, les outils, les pièges, ce qui plaît.
 
 ## Où est quoi
 - Tout ce que l'auteur a demandé, et où cela en est : [DEMANDES](DEMANDES.md). La liste des tickets : `node outils-jeux/tickets.js`.
@@ -31,12 +31,19 @@ Demande de l'auteur (28 décembre) : le compte qui a mené ce chantier va fermer
 ## La tâche de chaque jour
 Le compte qui ferme avait une tâche planifiée à 4 h 34 (Luxembourg), prévue jusqu'au 1er janvier 2027 inclus. Celui qui reprend la recrée s'il le faut, avec ce texte :
 
-> Si la dernière consigne est « stop » ou « pause », ne commence rien. Pars du dernier `origin/master`, lis `outils-jeux/A_FAIRE.md`, prends le premier ticket libre, un seul, finis-le, vérifie-le, publie si tout passe, contrôle le site en ligne, puis fais un compte rendu court en français.
+> Si la dernière consigne est « stop » ou « pause », ne commence rien. Pars du dernier `origin/master`, lance `node outils-jeux/tickets.js`, prends le premier ticket libre, un seul, finis-le, vérifie-le, publie si tout passe, contrôle le site en ligne, puis fais un compte rendu court en français.
 
 ## Le réseau
 L'environnement doit laisser passer, en plus des hôtes habituels : kezhan.github.io, www.youtube.com, www.youtube-nocookie.com, i.ytimg.com, lod.lu, www.lod.lu, www.education.gouv.fr, eduscol.education.gouv.fr, bulletin-officiel-dsfr.education.gouv.fr, script.lu, men.public.lu, www.gov.uk, assets.publishing.service.gov.uk, www.moe.gov.cn. Aucun secret, aucune variable, aucun script d'installation. Wikipédia, Gutenberg et Nobelprize restent fermés aux téléchargements : les textes du domaine public se lisent entiers sur raw.githubusercontent.com (dépôts GITenberg et standardebooks). Des modèles 3D CC0 pour enfants (KayKit, Kenney) : paquet npm `@nice2dev/assets-3d-games` ; c'est une donnée à lire, pas un programme à lancer.
 
+## Où en est le chantier (28 décembre)
+- Toutes les demandes de l'auteur ont été traitées au moins une fois ; ce qui attend est dit ligne par ligne dans DEMANDES. Les deux dernières : l'application (installable, sans réseau ; [MAGASINS](MAGASINS.md) pour la suite) et le graphisme qui suit le niveau.
+- Rien n'a été essayé sur une vraie tablette, ni installé sur un vrai Android ou iPad.
+- Pour la suite, dans l'ordre : D5 et D6 (avec une tablette), E4 et les tickets GR (avec Gemini), puis les autres tickets libres.
+- Les branches `claude/jeu-…`, `claude/qualite-…` et `claude/fusion-…` sont celles d'anciennes sessions : leur travail utile est en principe déjà réuni. Regarder ce qu'elles ont de plus avant de les réunir ou de les laisser ; n'en effacer aucune sans l'accord de l'auteur.
+
 ## Questions posées à l'auteur, encore sans réponse
+- La mesure d'audience (Google Analytics) est aussi sur les pages des enfants : la retirer des jeux, en la gardant sur le reste du site ? À décider avant tout magasin d'applications.
 - « Des cartes plus grandes » : les lieux où l'on marche, ou les cartes à collectionner ?
 - Sur une vraie tablette : la 3D et la marche en 2D sont-elles fluides ? L'écran reste-t-il allumé pendant « En vrai » ? Faut-il y ôter aussi les flèches ?
 - Avec un vrai appareil photo : les coins de la feuille sont-ils bien trouvés ?

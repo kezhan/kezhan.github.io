@@ -34,7 +34,7 @@
     var part = s ? Math.max(3, Math.min(100, Math.round((c.gagne - n.bas) / (s.points - n.bas) * 100))) : 100;
     $('jauge').firstChild.style.width = part + '%'; $('suite').textContent = s ? 'Encore ' + pts(s.reste) + ' à gagner pour ' + s.nom + '.' : 'Tu as gagné tous les habits !';
     $('jauge').setAttribute('aria-label', $('suite').textContent);
-    visages(j); var h = $('habits'); h.textContent = '';
+    visages(j); decors(j); var h = $('habits'); h.textContent = '';
     J.HABITS.forEach(function (x) {
       var ouvert = c.gagne >= x[1], porte = j.tenue[x[4]] === x[2], b = creer('button', '', ouvert ? '' : 'ferme'), t = {}; t[x[4]] = x[2]; b.type = 'button';
       portrait(b, { perso: j.perso, couleur: j.couleur, tenue: t }, 'corps'); b.appendChild(creer('span', ouvert ? x[3].replace(/^(la|le|les) |^l’/, '').replace(/^./, function (m) { return m.toUpperCase(); }) : x[1] + ' points'));
@@ -51,6 +51,11 @@
     var l = $('journal'); l.textContent = '';
     c.lignes.slice(-8).reverse().forEach(function (x) { var li = creer('li'); li.appendChild(creer('b', (x.p > 0 ? '+' : '−') + Math.abs(x.p), x.p > 0 ? 'gain' : 'perte')); li.appendChild(creer('span', x.q === 'annule' ? 'Une erreur corrigée' : x.m || (x.p > 0 ? 'Des points en plus' : 'Des points en moins'))); l.appendChild(li); });
     if (!l.children.length) l.appendChild(creer('li', 'Pas encore de points. Joue à un jeu pour en gagner !'));
+  }
+  // le décor des jeux : tout seul il suit le niveau (ton.js) ; un choix passe avant
+  function decors(j) {
+    var z = $('decors'), c = J.decor(j.id), D = [[null, 'Tout seul', 'Le décor change quand ton niveau monte.'], [0, 'Dessins', 'Des animaux et des paysages, partout.'], [1, 'Simple', 'Un fond uni, pour mieux se concentrer.'], [2, 'Nuit', 'Un fond sombre, et des courbes qui bougent dans les jeux de maths et de sciences.']]; z.textContent = '';
+    D.forEach(function (d) { var b = creer('button', d[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(c === d[0])); if (c === d[0]) $('decorDit').textContent = d[2]; b.onclick = function () { J.decor(j.id, d[0]); decors(j); dire(d[1] + '. ' + d[2]); z.children[D.indexOf(d)].focus({ preventScroll: true }); }; z.appendChild(b); });
   }
   // les émotions : on en touche une, le personnage la montre, et la voix dit à quoi on la reconnaît
   var MINES = [['joie', 'La joie', 'Les coins de la bouche remontent, et les joues avec.'], ['surprise', 'La surprise', 'Les yeux s’ouvrent grand et les sourcils montent.'], ['triste', 'La tristesse', 'Les coins de la bouche descendent, et la tête se baisse.'], ['concentre', 'La concentration', 'Les sourcils se rapprochent : il réfléchit.'], ['effort', 'L’effort', 'Les yeux se plissent et la bouche s’ouvre.'], ['calme', 'Le calme', 'Tout le visage se repose.']], minesDe = '';

@@ -131,7 +131,7 @@
   $('autreSerie').addEventListener('click', function () { audio(); SON.clic(); age = this.dataset.vers; ecran('accueil'); lesPages(); });
   function lesPages() {
     var dejaLa = document.body.dataset.ecran === 'pages';
-    ecran('pages'); craie(petit() ? 'Choisis ta page' : 'Choisis ta page d’écriture', joueur() ? '' : age + ' ans');
+    ecran('pages'); craie(petit() ? 'Choisis ta page' : 'Choisis ta page d’écriture', '');
     var s = ''; suivante = -1;
     if (joueur()) {                      // la première page pas encore finie, à partir du niveau de l'enfant ; les pages d'avant restent là, pour qui veut
       var debut = avanceDe(age), libres = L.PAGES[age].map(function (p, i) { return i; }).filter(function (i) { return !etat.pages[age][L.PAGES[age][i].id]; }), plus = libres.filter(function (i) { return i >= debut; });

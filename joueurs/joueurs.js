@@ -20,6 +20,7 @@
  *   joueurs-liens         { « academia:ID » ou « ile-aux-mots:p7 » : ID } le joueur qui reçoit les points de cet enfant (ailleurs.js)
  *   joueurs-missions-ID   ses missions dans la vraie vie et sa boutique (missions.js)
  *   joueurs-crans-ID      le niveau de l'enfant, jeu par jeu (voir « le niveau »)
+ *   joueurs-decor-ID      le décor qu'il a choisi pour les jeux, 0, 1 ou 2 ; absent, le décor suit le niveau (ton.js)
  *
  * L'âge se choisit de 3 à 12 ans et ne sert qu'à commencer : ensuite, le niveau suit les réussites (voir « le niveau »). Le joueur entre directement dans la série qui convient à son niveau.
  * Les points : une réussite nouvelle dans un jeu = 2, 3 ou 5 selon l'effort qu'elle demande (EFFORT, plus bas), une seule fois même si le jeu recommence à zéro, et moins si elle est trop facile pour le joueur (voir valeur) ; une étoile de plus = 1 ; une mission refaite = 1, une fois par jour, trois fois par mois et par jeu. Les calculs et le français ont leur propre règle (calcul.js, francais.js). */
@@ -238,7 +239,7 @@
   }
   function supprimer(id) {
     var d = tout(), a = d.actif === id; d.liste = d.liste.filter(function (j) { return j.id !== id; }); if (a) d.actif = '';
-    cles().forEach(function (k) { if (k === COMPTE + id || PROPRES.some(function (p) { return k === p + id; }) || k === SAVOIRS + id || k === FRANCAIS + id || k === IMAGE + id || k === ACQUIS + id || k === CRANS + id || k === 'joueurs-citations-' + id || k === 'citations-' + id || k === 'joueurs-missions-' + id || k === 'iam-' + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
+    cles().forEach(function (k) { if (k === COMPTE + id || PROPRES.some(function (p) { return k === p + id; }) || k === SAVOIRS + id || k === FRANCAIS + id || k === IMAGE + id || k === ACQUIS + id || k === CRANS + id || k === 'joueurs-decor-' + id || k === 'joueurs-citations-' + id || k === 'citations-' + id || k === 'joueurs-missions-' + id || k === 'iam-' + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
     var u = lire('univers-temps', null); if (u && typeof u === 'object') { [id, 'lueurs ' + id, 'vie ' + id].forEach(function (k) { delete u[k]; }); S.setItem('univers-temps', JSON.stringify(u)); }      // « Le temps » : son niveau, ses lumières, son histoire
     garder(d); cookie('joueur_' + id, '', 0); if (a && d.liste.length) choisir(d.liste[0].id); if (!d.liste.length) cookie('joueur_actif', '', 0);
   }
@@ -706,6 +707,14 @@
     var jourCopie = new Date().toDateString(); if (tout().liste.length && S.getItem('joueurs-copie') !== jourCopie) { copierTout(); ecrire('joueurs-copie', jourCopie); if (window.indexedDB) window.addEventListener('load', function () { var s = document.createElement('script'); s.src = ICI + 'sauvegarde.js'; s.onload = function () { Sauvegarde.noter('jour').catch(function () { /* pas de base : le fichier des parents reste */ }); }; document.head.appendChild(s); }); }     // le cookie repart pour 400 jours
     window.addEventListener('storage', function (e) { if (e.key === CLE && JEU && tout().actif !== actifIci) location.reload(); });
   }
+  // le graphisme suit le niveau (ton.js) : 0 les dessins, 1 sobre (vers le collège), 2 la nuit et les courbes (vers le lycée). Un choix du joueur passe avant ; la série facile garde ses dessins
+  // TON_SANS : la scène est le jeu (3D, aéroport, maison, métro…), ou le jeu a déjà ses trois tons (notions). TON_NUIT : ses titres sont clairs, son fond uni est donc sombre. TON_COURBES : les seuls où le ton 2 existe ; ailleurs on reste au sobre, car retourner les couleurs y fausserait le sens (les touches d'un piano, un ciel, un jeton jaune)
+  var TON_SANS = /^jeu-(3d-.*|notions|aeroport|allemand|anglais|carnet-musique|chinois|danse|ecriture|emotions|espagnol|ferme|foret|gardiens|horloge|karate|maison|marche-noel|meteo|metro|olympiades|orchestre|planetes|ponts|poste|potager|robot|route|spectacle|tour-du-monde|tournee-traineau|train|tresor)$/,
+    TON_NUIT = /^jeu-(circuits|codes|cristaux|decouvertes|defi|engrenages|enquetes|ensemble|films|flocons|grammaire|grandes-musiques|grandes-oeuvres|histoire|histoires|instruments|internet|lumiere|melodies|microscope|mythes|raconter|recits|regards|scene|sports|tables)$/,
+    TON_COURBES = /^(jeu-(algebre|atelier-robot|calcul|formes|fractions|mesures|son|circuits|codes|decouvertes|engrenages|grammaire|grandes-musiques|histoire|internet|lumiere|melodies|microscope|tables)|)$/;
+  function decor(id, v) { var k = 'joueurs-decor-' + id; if (v === undefined) { v = (lire(k, null) || {}).ton; return v === 0 || v === 1 || v === 2 ? v : null; } if (v === null) S.removeItem(k); else ecrire(k, { ton: v }); }
+  function ton(jeu) { var j = S && actif(), c, f; if (!j) return 0; c = decor(j.id); if (c !== null) return c; if (jeu && serieJouee(j) === '4') return 0; f = force(j, jeu); return f >= 13.5 ? 2 : f >= 10.5 ? 1 : 0; }
+  if (JEU && !TON_SANS.test(JEU) || /\/jeux\/(index\.html)?$/.test(location.pathname)) { var leTon = ton(JEU); if (leTon === 2 && !TON_COURBES.test(JEU)) leTon = 1; if (leTon) { document.documentElement.setAttribute('data-ton', leTon); if (TON_NUIT.test(JEU)) document.documentElement.setAttribute('data-nuit', ''); var sTon = document.createElement('script'); sTon.src = ICI + 'ton.js?v=1'; document.head.appendChild(sTon); } }
   // jouer sans réseau (jeux/hors-ligne.html) : le gardien du dossier ouvert ; tous les dossiers depuis le sommaire et la page de l'application. Jamais sur un serveur d'essai, sauf demande (« jeux-essai-gardien »)
   var GARDES = ['jeu', 'joueurs/', 'cartes/', 'univers/', 'ile-des-jeux/', 'calendriers-avent/', 'videos/', 'partitions/'];
   function horsLigne(tous) {
@@ -714,7 +723,7 @@
     return Promise.all(l.map(function (g) { return navigator.serviceWorker.register(base + 'jeux-sw.js', { scope: base + g }).then(function () { return 1; }, function () { return 0; }); })).then(function (r) { return r.reduce(function (a, b) { return a + b; }, 0); });
   }
   try { if (window.navigator && 'serviceWorker' in navigator && window.top === window) window.addEventListener('load', function () { setTimeout(function () { horsLigne(/^\/jeux\//.test(location.pathname)); }, 2500); }); } catch (e) { /* page encadrée ailleurs */ }
-  var MOI = { horsLigne: horsLigne, possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
+  var MOI = { horsLigne: horsLigne, ton: ton, decor: decor, possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
     compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, signature: signature, pastille: pastille, quiJoue: quiJoue, mission: mission, annoncer: annoncer, palier: palier, SEUIL: SEUIL, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
     EFFORT: EFFORT, reprise: reprise, sonOuvert: sonOuvert, debuter: debuter, difficulte: difficulte, resultat: resultat, avance: avance, force: force, situer: situer, valeur: valeur, faute: faute, crans: function (id) { var j = un(id); return j ? crans(j) : null; },
     courant: courant, points: points, recompenser: recompenser, miChemin: miChemin, parJeu: parJeu, carteDe: carteDe, album: album, gardee: gardee, partieDe: partieDe, age: function (j) { return +j.age; }, tranche: palier, noterPaquets: function (a, n) { points(20 * n); } };

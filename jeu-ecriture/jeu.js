@@ -224,7 +224,7 @@
   function fichesDe(e) { return e.prenom ? fichesPrenom() : e.fiches; }
   function sommaire() {
     document.body.dataset.age = petit() ? '4' : '7';
-    ecran('sommaire'); consigne('Choisis ta page', joueur() ? '' : age + ' ans');      // (« … d’écriture » était coupé sur un téléphone)
+    ecran('sommaire'); consigne('Choisis ta page', '');      // (« … d’écriture » était coupé sur un téléphone)
     var s = '', suivante = -1;
     var debut = avanceDe(age), libres = M.ETAPES[age].map(function (e, i) { return i; }).filter(function (i) { return !etat.fait[age][M.ETAPES[age][i].id]; });
     if (libres.length) suivante = libres.filter(function (i) { return i >= debut; })[0]; if (suivante === undefined) suivante = libres[0];      // les pages d'avant restent là, pour qui veut
@@ -862,7 +862,7 @@
   // ---------- le carnet des plus belles lettres ----------
   function carnet() {
     ecran('carnet'); var c = etat.carnet[age], n = Object.keys(c).length, s = '';
-    consigne('Mon carnet', n ? n + (n > 1 ? ' belles écritures' : ' belle écriture') : joueur() ? '' : age + ' ans');
+    consigne('Mon carnet', n ? n + (n > 1 ? ' belles écritures' : ' belle écriture') : '');
     if (!n) s = '<p class="vide">Ton carnet est tout neuf. Dès que tu écris une lettre, la plus belle vient se ranger ici.</p>';
     M.ETAPES[age].forEach(function (e) {
       var fs = fichesDe(e).filter(function (f) { return c[e.id + '/' + f.id]; }); if (!fs.length) return;

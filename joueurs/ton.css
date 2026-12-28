@@ -1,0 +1,22 @@
+/* Le graphisme suit le niveau (joueurs/ton.js) : ton 1 sobre, ton 2 la nuit. Rien ici ne s'applique au ton 0. */
+html[data-ton="1"], html[data-ton="2"] { background: #f3f4f7 !important; }
+html[data-ton="1"] body, html[data-ton="2"] body { background: transparent !important; }
+/* les décors s'effacent ; la feuille quadrillée du collège les remplace */
+html:is([data-ton="1"], [data-ton="2"]) body > :is(#decor, #fond, #ciel, #etoiles, #calques, #paysage, .ciel, .sol), html:is([data-ton="1"], [data-ton="2"]) #monde > #mer { visibility: hidden !important; background: none !important; }
+html:is([data-ton="1"], [data-ton="2"]) body > :is(#decor, #fond, #ciel, #etoiles, #calques, #paysage) *, html:is([data-ton="1"], [data-ton="2"]) #mer * { visibility: hidden !important; animation: none !important; }
+html:is([data-ton="1"], [data-ton="2"]) body::before { display: none !important; }
+html[data-ton="1"] { background: #f3f4f7 linear-gradient(#dfe4ee 1px, transparent 1px) 0 0 / 32px 32px !important; background-image: linear-gradient(#e2e6ef 1px, transparent 1px), linear-gradient(90deg, #e2e6ef 1px, transparent 1px) !important; }
+html:is([data-ton="1"], [data-ton="2"]) #monde { background: none !important; }
+html:is([data-ton="1"], [data-ton="2"]) #monde h1 { color: #1d2340; text-shadow: none; }
+/* les mascottes laissent leur place ; ce qu'elles disent reste */
+html:is([data-ton="1"], [data-ton="2"]) :is(#ami, #parole > #ami, #accueil .chef, #carte .chef, #mascotte, .fanions, .nappe) { display: none !important; }
+/* la nuit : toute la page est retournée, puis les images et les personnages remis à l'endroit */
+html[data-ton="2"]:not([data-nuit]) { background: #dce4f6 !important; filter: invert(1) hue-rotate(180deg); }
+html[data-ton="2"]:not([data-nuit]) :is(img, video, iframe, #qui-joue svg, #perso svg, #perso canvas, .photo, #scene) { filter: invert(1) hue-rotate(180deg); }
+#ton-toile { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: .6; }
+html:not([data-nuit]) #ton-toile { filter: invert(1) hue-rotate(180deg); }
+/* un jeu aux titres clairs : son fond uni est déjà sombre, rien n'est retourné */
+html[data-ton][data-nuit] { background: #16203a !important; }
+html[data-ton="1"][data-nuit] { background: #22305a linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / 32px 32px !important; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px) !important; }
+html[data-ton="2"][data-nuit] { background: #0f1524 !important; }
+html[data-ton="2"][data-ton] * { text-shadow: none; }
