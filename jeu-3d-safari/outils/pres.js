@@ -16,6 +16,7 @@ const planche = async ([id, L, H]) => {
   const r = M.rendu, toile = r.domElement, pose = (i, az, ht, zoom, tete) => {
     b.g.updateMatrixWorld(true); const c = new V3(), t = b.os.tete && b.os.tete.o.getWorldPosition(new V3()); let R = Math.max(b.haut * .62, b.long * .56 * H / L * (Math.abs(Math.sin(az)) * .7 + .3)) / Math.tan(Math.PI / 12) * zoom; { const bx = new THREE.Box3().setFromObject(b.peau, true); bx.getCenter(c); } if (tete && t) { const f = new V3(1, 0, 0).applyQuaternion(b.os.tete.o.getWorldQuaternion(new THREE.Quaternion()).multiply(b.os.tete.o.quaternion.clone().set(0, 0, 0, 1))); c.copy(t); f.set(Math.cos(b.cap), 0, -Math.sin(b.cap)); c.addScaledVector(f, b.long * .09); R *= .42; }
     const a = b.cap - az; cam.position.set(c.x + Math.cos(a) * Math.cos(ht) * R, c.y + Math.sin(ht) * R, c.z - Math.sin(a) * Math.cos(ht) * R); cam.position.y = Math.max(cam.position.y, S.hauteur(cam.position.x, cam.position.z) + .15); cam.lookAt(c); cam.updateMatrixWorld(true);
+    if (b.vif && b.vif.vu) b.vif.vu(1);      // le jeu juge la distance avec son propre appareil : ici, on est tout près
     r.setPixelRatio(1); r.setSize(L, H, false); r.shadowMap.needsUpdate = true; M.scene.traverse(o => { if (o.isDirectionalLight) o.shadow.needsUpdate = true; }); r.render(M.scene, cam); x.drawImage(toile, i % 4 * L, (i >> 2) * H, L, H);
   };
   for (let i = 0; i < 45; i++) va(0);
