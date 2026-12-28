@@ -2579,3 +2579,19 @@ Les histoires derrière les mots :
 | « Euro » proposé par Germain Pirlot, 1995 | confirmé | [Conseil de l’UE](https://www.consilium.europa.eu), [Wikipédia](https://en.wikipedia.org/wiki/Germain_Pirlot) | extrait |
 
 **De mémoire, à recouper** : l’origine des mots « génocide » (Raphael Lemkin, 1944), « menhir », « alphabet », « Moyen Âge », juillet et aout ; les dates simples des exercices (règnes, guerres, traités, lois de 1841, 1864, 1884 et 1974, inventions). `outils/refaire-hg.js` refait chaque réponse depuis une liste de faits écrite à part, mais par la même main : il attrape les fautes de frappe et les doubles réponses, pas une erreur de savoir.
+
+## La calligraphie corrigée : la plume, le pinceau, 永 (`ecriture/`, `jeu-ecriture/belle.html`), ticket A15
+
+Les pages elles-mêmes n’ont pas pu être ouvertes : seuls des extraits de recherche ont été lus.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Les huit gestes de 永 et leurs vieux noms : 侧, 勒, 努, 趯, 策, 掠, 啄, 磔 | confirmé | [Eight Principles of Yong](https://en.wikipedia.org/wiki/Eight_Principles_of_Yong), [永字八法, zdic](https://www.zdic.net/hant/永字八法) | extrait |
+| Les images (l’oiseau qui se penche, la bride, l’effort, le coup de pied, la cravache, l’oiseau, picorer, s’étaler) | traditionnelles, dites comme des images | [人民号](https://www.peopleapp.com/rmharticle/30016600056), zdic | extrait |
+| Qui a eu l’idée (Wang Xizhi, le moine Zhiyong, Zhang Xu…) | non confirmé : les récits diffèrent ; le jeu dit « personne n’en est sûr » | les mêmes | extrait |
+| 永 : cinq traits à l’école, leur ordre et leur forme | confirmé | [hanzi-writer-data 2.0.1](https://registry.npmjs.org/hanzi-writer-data) | données |
+| 永 veut dire « longtemps, toujours » | confirmé | [永, zdic](https://www.zdic.net/hans/永) | extrait |
+| Plume large : bec plat, angle constant, le sens du trait fait l’épaisseur ; plume pointue : la pression en descendant | confirmé | [Pen nib](https://en.wikipedia.org/wiki/Nib_(pen)), [Scribblers](https://www.scribblers.co.uk) | extrait |
+| Pinceau droit : la pointe au milieu du trait (中锋), des bords nets | confirmé | [人民号](https://www.peopleapp.com/rmharticle/30009936747) | extrait |
+| Liu Gongquan : « le cœur droit, le pinceau droit » | anecdote racontée bien après : dite « on raconte » | recherches en chinois | extrait |
+| Écrire à l’eau sur le sol des parcs (地书) | confirmé ; né dans les années 1980 ou 1990, selon les sources : le jeu ne donne pas de date | [Language Log](https://languagelog.ldc.upenn.edu/nll/?p=13278) | extrait |

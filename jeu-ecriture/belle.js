@@ -66,10 +66,29 @@
     ecrit({ mot: x[0], langue: l, sens: l === 'zh' ? x[1] : l === 'fr' ? '' : x[1], image: image(x[2]), audio: audio(l, x[3]) }, function (r) { if (r.passe) return; var s = $('feuilles').querySelector('.ici'); if (s) s.scrollIntoView({ block: 'nearest', inline: 'center', behavior: CALME ? 'auto' : 'smooth' }); });
   });
 
+  // ---------- les huit gestes de 永, et le secret des outils ----------
+  var geste = 0;
+  function lesHuit() {
+    var z = $('huit'), D = B.HUIT; $('secrets').innerHTML = B.SECRETS.map(function (s, i) { return '<div class="feuille secret"><h2>' + s.nom + '</h2><svg viewBox="0 0 330 126" aria-hidden="true">' + s.svg + '</svg><p>' + s.dit[long()] + '</p><p class="vrai"><b>En vrai</b> ' + s.essai[long()] + '</p><button type="button" class="gros clair" data-secret="' + i + '">Écouter</button></div>'; }).join('');
+    E.charge('zh', D.mot).then(function () {
+      var h = window.HANZI[D.mot]; z.hidden = false; z.innerHTML = '<h2>Les huit gestes de <span lang="zh">' + D.mot + '</span></h2><p class="geste">' + D.dit[long()] + '</p><div class="grille8"><svg id="grand8" viewBox="0 0 1024 1024" role="img" aria-label="Le caractère ' + D.mot + '"><path class="croix8" d="M4 4H1020V1020H4ZM4 512H1020M512 4V1020M4 4L1020 1020M1020 4L4 1020"/><g transform="translate(0 900) scale(1 -1)">' + h.strokes.map(function (d) { return '<path class="trait8" d="' + d + '"/>'; }).join('') + '</g><g id="vif8"></g></svg><div id="les8" role="group" aria-label="Les huit gestes">'
+        + D.gestes.map(function (g, i) { return '<button type="button" data-geste="' + i + '"><b lang="zh">' + g.han + '</b><span>' + g.nom + '</span></button>'; }).join('') + '</div><p id="dit8" role="status"></p></div><div class="boutons"><button type="button" class="gros" id="ecris8">J’écris <span lang="zh">' + D.mot + '</span></button><button type="button" class="gros clair" id="ecoute8">Écouter</button></div>'; choisit(geste, true);
+    }).catch(function () { z.hidden = true; });
+  }
+  function choisit(i, muet) {
+    var g = B.HUIT.gestes[i], h = window.HANZI[B.HUIT.mot], m = h.medians[g.t].slice(g.de, g.a + 1), w = g.nom === 'la glissade à droite' ? 260 : 190; geste = i; if (g.de) { var a = m[0], b = m[1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; m[0] = [a[0] + (b[0] - a[0]) / l * 8, a[1] + (b[1] - a[1]) / l * 8]; }
+    [].forEach.call($('les8').children, function (b, j) { b.setAttribute('aria-pressed', String(j === i)); });
+    $('vif8').innerHTML = '<clipPath id="clip8"><path transform="translate(0 900) scale(1 -1)" d="' + h.strokes[g.t] + '"/></clipPath><g clip-path="url(#clip8)"><path class="encre8" pathLength="1" stroke-width="' + w + '" d="M' + m.map(function (p) { return p[0] + ' ' + (900 - p[1]); }).join('L') + '"/></g>';
+    $('dit8').innerHTML = '<b>' + g.nom.charAt(0).toUpperCase() + g.nom.slice(1) + '</b> <span lang="zh-Latn">' + g.han + ' ' + g.pinyin + '</span><br>' + g.dit[long()]; if (!muet) dis([[g.han, 'zh'], [g.nom + '. ' + g.dit[long()], 'fr']]);
+  }
+  $('huit').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.geste) choisit(+b.dataset.geste); else if (b.id === 'ecoute8') dis([[B.HUIT.mot, 'zh'], [B.HUIT.dit[long()], 'fr']]); else if (b.id === 'ecris8') ecrit({ mot: B.HUIT.mot, langue: 'zh', sens: B.HUIT.sens, plume: 'pinceau', couleur: '#1c1a1a', libre: true, genre: 'huit' }); });
+  $('secrets').addEventListener('click', function (e) { var b = e.target.closest('[data-secret]'); if (!b) return; var s = B.SECRETS[+b.dataset.secret]; dis([[s.dit[long()], 'fr'], ['En vrai. ' + s.essai[long()], 'fr']]); });
+
   // ---------- la calligraphie ----------
   function lesPlumes() {
     $('listePlumes').innerHTML = B.PLUMES.map(function (p, i) { return '<div class="feuille"><h2>' + p.nom + '</h2><p class="geste">' + p.geste[long()] + '</p><div class="rangee">' + p.mots.map(function (m, j) { return carte([m, B.SENS[m] || ''], i + '.' + j, p.id, p.langue || 'fr', p.style); }).join('') + '</div></div>'; }).join('');
     function de(k) { k = k.split('.'); var p = B.PLUMES[+k[0]]; return derniere(p.mots[+k[1]], p.langue || 'fr', p.id); } cartes($('listePlumes'), de);
+    lesHuit();
     $('lettrineDit').textContent = ['Choisis ta lettre et son cadre.', 'Dans les livres d’autrefois, la première lettre d’une page était grande et décorée. Choisis ta lettre, puis son cadre.'][long()];
     $('alphabet').innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(function (c) { return '<button type="button" data-c="' + c + '" aria-pressed="' + (c === etat.lettre) + '">' + c + '</button>'; }).join('');
     $('cadres').innerHTML = Object.keys(B.CADRES).map(function (k) { var p = derniere(etat.lettre, 'fr', 'lettrine-' + k); return '<button type="button" class="carte lettrine' + (p ? ' faite' : '') + '" data-k="' + k + '" aria-label="' + B.CADRES[k].nom + ', lettre ' + etat.lettre + '"><svg viewBox="0 0 400 400" aria-hidden="true">' + B.CADRES[k].svg + (p ? '' : '<g class="pale" transform="translate(200 200)">' + grande(etat.lettre) + '</g>') + '</svg>' + (p ? '<canvas data-m="' + k + '" aria-hidden="true"></canvas>' : '') + '<small>' + B.CADRES[k].nom + '</small></button>'; }).join('');
