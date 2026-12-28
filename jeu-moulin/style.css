@@ -321,3 +321,35 @@ body:is([data-age="7"], [data-age="9"]) .sacs { grid-template-columns: repeat(4,
   .f-grand .tuiles { gap: 16px; } .f-grand .tuile { min-height: 76px; font-size: clamp(1.5rem, 7.6vw, 2.2rem); }
 }
 @media (max-height: 520px) and (max-width: 760px) { .pastille.en-jeu i { display: none; } .pastille.en-jeu b { font-size: .9em; } }
+/* ---------- Tablettes et grands écrans : images, phrases et réponses remplissent la table (GR33) ---------- */
+@media (min-width: 700px) and (min-height: 700px) {
+  :root { --img: min(36vw, 52vh); --ch: min(17vw, 34vh); --ch4: min(23vw, 31vh); --gr: min(20.5vw, 34vh); }
+  .choix-images.n2 .carte-mot { --w: min(25vw, 40vh); } .choix-images.n4 { max-width: calc(var(--ch4) * 2 + 30px); }
+  .tambour { width: min(34vw, 46vh); } .valider { width: 120px; } .coups i { width: 44px; height: 60px; } .coups { min-height: 62px; }
+  .qcm { gap: clamp(24px, 6vh, 64px); } .sc-qcm .carte-mot { --img: min(30vw, 36vh); }
+  .tuiles { width: 100%; max-width: 1080px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } .tuiles.n2, .tuiles.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .f-famille .tuiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tuile, .f-grand .tuile, .f-famille .tuile { min-height: 132px; min-width: 0; padding: .15em .4em; font-size: 2.5rem; line-height: 1.1; border-radius: 26px; }
+  .f-cache .tuiles.n4, .f-lettre .tuiles.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .f-cache .tuile, .f-genre .tuile, .f-fin .tuile { min-width: 0; font-size: 3.6rem; } .f-genre .tuile, .f-fin .tuile { min-height: 190px; font-size: 4.6rem; }
+  .f-lettre .tuiles { width: auto; } .f-lettre .tuile { width: min(19vw, 26vh); min-height: 0; font-size: 6.4rem; padding: 0; }
+  .phrase, .f-grand .phrase { font-size: 3.4rem; line-height: 1.25; } .transfo, .mot-trou { font-size: 4.4rem; }
+  .sc-qcm:not(.avec-image):is(.f-phrase, .f-grand, .f-famille) .tuile { min-height: 168px; font-size: 2.7rem; } .f-cache .carte-mot { --img: 31vh; } .f-cache .qcm { gap: 24px; }
+  .case { height: 2.5em; } .piece { height: 2.5em; min-width: 2.1em; padding: 0 .28em; } .devinette p { font-size: 1.8rem; }
+  .bulle-son { padding: 2vmin 6vmin 4vmin 1vmin; } .sac-img { width: min(52%, 17vh); } .sac-texte b { font-size: 1.55rem; } .sac-texte small { font-size: 1.1rem; }
+}
+/* couchée : la flèche « continuer » garde sa place en bas, les longs mots tiennent dans leur bouton */
+@media (min-width: 700px) and (min-height: 700px) and (orientation: landscape) {
+  .sc-qcm:not(.avec-image) .qcm { padding-bottom: 92px; gap: clamp(20px, 5vh, 56px); } .sc-qcm:not(.avec-image):is(.f-phrase, .f-grand, .f-famille) .tuiles.n4 .tuile { min-height: 118px; } .f-grand .phrase { font-size: 3.1rem; }
+  .sc-qcm.f-grand:not(.avec-image) .tuiles.n3 .tuile { font-size: 2.4rem; } .duo:has(.c5, .c6) { --img: min(30vw, 46vh); } .sc-ordre:not(.f-lettres) .cases.c5 .case { font-size: .84em; height: 2.6em; } .sc-ordre:not(.f-lettres) .cases.c6 .case { font-size: .68em; height: 3.1em; }
+  .f-genre.avec-image .carte-mot { --img: 30vh; } .f-genre.avec-image .qcm { gap: 24px; } .f-genre.avec-image .tuile { min-height: 144px; }
+}
+@media (min-width: 700px) and (min-height: 700px) and (orientation: portrait) {
+  :root { --img: min(56vw, 36vh); --ch: min(28vw, 24vh); --ch4: min(38vw, 20.5vh); --gr: min(38vw, 19.5vh); } .choix-images.n4 { margin-bottom: 6px; } .duo:has(.n4) { --img: min(56vw, 32vh); }
+  .choix-images.n2 .carte-mot { --w: min(40vw, 32vh); } .bulle-son { width: min(30vw, 16vh); } .grille-images.n4 { --gr: min(40vw, 27vh); }
+  .tambour { width: min(52vw, 34vh); } .sc-qcm .carte-mot { --img: min(56vw, 32vh); }
+  .tuiles, .tuiles.n4 { grid-template-columns: minmax(0, 1fr); } .f-cache .tuiles.n4, .f-lettre .tuiles.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; }
+  .tuile, .f-grand .tuile, .f-famille .tuile { min-height: 124px; font-size: 3rem; } .f-genre .tuile, .f-fin .tuile { min-height: 230px; font-size: 5rem; }
+  .sc-qcm:not(.avec-image).f-famille .tuile { min-height: 180px; font-size: 3rem; } .sc-qcm:not(.avec-image):is(.f-phrase, .f-grand) .tuile { min-height: 140px; font-size: 3rem; } .sac-img { width: min(40%, 11vh); } .f-lettre .tuile { width: min(34vw, 21vh); } .f-lettre .tuiles.n3 { grid-template-columns: repeat(3, auto); } .f-lettre .tuiles.n3 .tuile { width: 28vw; }
+  .transfo, .mot-trou { font-size: 5rem; } .cases, .pieces { font-size: 3.1rem; } .f-lettres .cases, .f-lettres .pieces { font-size: 3.6rem; } .devinette p { font-size: 2rem; } .devinette { width: min(88vw, 40rem); }
+  .sc-qcm:not(.avec-image) .qcm { padding-bottom: 96px; gap: 40px; } .sc-qcm:not(.avec-image).f-famille .tuile { min-height: 158px; } .sc-qcm:not(.avec-image):is(.f-phrase, .f-grand) .tuiles.n4 .tuile { min-height: 112px; }
+  .transfo { font-size: 4.2rem; line-height: 1.15; } .f-cache .tuiles.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .f-genre.avec-image .carte-mot { --img: 30vh; } .f-genre.avec-image .mot-trou { font-size: 4.2rem; } .duo:has(.c6, .c7) { --img: 27vh; }
+}
