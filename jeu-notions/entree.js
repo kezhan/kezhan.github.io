@@ -1,13 +1,13 @@
 /* L'entrée de la carte des idées. D'abord le monde : quelques îles, une question sur chacune, et son vrai dessin. Puis la balade : une question, un essai, une découverte, qui ouvre la question suivante. Au bout, ce que ces idées ont en commun ; et de retour sur la carte, le chemin parcouru reste dessiné.
  * Les questions sont dans entree-donnees.js, les dessins dans dessins*.js, la planche dans planche.js. Trois mondes, du plus simple au plus difficile : celui qui s'ouvre suit l'âge du joueur, les autres sont à un bouton. Rien n'est fermé, aucune réponse n'est une faute.
- * Gardé dans « notions-v1 » : balades: { balade: 1 }, monde: 0, 1 ou 2 si l'enfant a choisi. */
+ * Gardé dans « notions-v1 » : balades: { balade: 1 }, monde: '0', '1' ou '2' si l'enfant a choisi (en lettres : un nombre qui monte rapporterait des points). */
 window.Entree = function (A) {
   'use strict';
   var M = window.Balades, $ = function (s) { return document.querySelector(s); }, CALME = window.matchMedia('(prefers-reduced-motion: reduce)'), B = null, pas = 0, etats = [], vu = {}, trouve = false, dite = false, garee = null, danse = 0, neuve = null;
   function el(t, x, c) { var e = document.createElement(t); if (x) e.textContent = x; if (c) e.className = c; return e; }
   // un tiret de question ne se coupe pas en bout de ligne : « sais-tu »
   function propre(t) { return A.propre(t).replace(/-(?=t-|tu\b|ce\b|elles?\b|ils?\b|on\b|vous\b|nous\b)/g, '-\u2060'); }
-  function niveau() { if (A.memo.monde !== undefined) return A.memo.monde; var J = window.Joueurs, j = J && J.actif && J.actif(), a = j ? J.age(j) : 7; return a >= 9 ? 2 : a >= 6 ? 1 : 0; }
+  function niveau() { if (A.memo.monde !== undefined) return +A.memo.monde; var J = window.Joueurs, j = J && J.actif && J.actif(), a = j ? J.age(j) : 7; return a >= 9 ? 2 : a >= 6 ? 1 : 0; }
   function fait(b) { return !!(A.memo.balades && A.memo.balades[b.id]); }
   // un dessin arrêté, tel qu'il est dans sa planche ; il peut arriver après la page
   function dessin(id, e) { var f = window.DessinsNotions && window.DessinsNotions[A.cases[id].dessin]; if (!f) return ''; var d = f(); Object.keys(e || {}).forEach(function (k) { d.e[k] = e[k]; }); return d.vue(d.e); }
@@ -57,7 +57,7 @@ window.Entree = function (A) {
       x.onclick = function () { partir(b, 0); }; z.appendChild(x);
     });
     var a = $('#autres'); a.textContent = ''; function vers(t, c, f) { var b = el(typeof f === 'string' ? 'a' : 'button', t, c); if (typeof f === 'string') b.href = f; else { b.type = 'button'; b.onclick = f; } a.appendChild(b); }
-    function change(n) { return function () { A.memo.monde = n; A.garder(); neuve = null; monde(); A.dire('Où veux-tu aller ?'); }; }
+    function change(n) { return function () { A.memo.monde = String(n); A.garder(); neuve = null; monde(); A.dire('Où veux-tu aller ?'); }; }
     if (k) vers('Plus facile', 'facile', change(k - 1)); vers('Toute la carte', 'toute', A.grande); if (k < 2) vers('Plus difficile', 'dur', change(k + 1)); else vers('Encore plus loin', 'dur', 'schemas.html');
     window.scrollTo(0, 0); placer(); quand(function () { if ($('#monde').hidden) return; M[niveau()].forEach(function (b, i) { var c = z.querySelectorAll('.ile .cadre svg')[i]; if (c && !c.innerHTML) c.innerHTML = dessin(b.pas[0].c, b.image); }); vivre(); });
   }
@@ -65,7 +65,7 @@ window.Entree = function (A) {
   function vivre() {
     cancelAnimationFrame(danse); if (CALME.matches) return; var l = M[niveau()], s = document.querySelectorAll('#mer .ile .cadre svg'), t0 = 0, D = 3200, ici = -1;
     (function tour(t) {
-      if ($('#monde').hidden) return; if (!t0) t0 = t || 0; var u = ((t || 0) - t0) / D, i = Math.floor(u), b = l[i]; if (ici >= 0 && ici !== i && l[ici]) s[ici].innerHTML = dessin(l[ici].pas[0].c, l[ici].image); ici = i; if (i >= l.length) return;
+      if ($('#monde').hidden) return; if (!t0) t0 = t || 0; var u = Math.max(0, (t || 0) - t0) / D, i = Math.floor(u), b = l[i]; if (ici >= 0 && ici !== i && l[ici]) s[ici].innerHTML = dessin(l[ici].pas[0].c, l[ici].image); ici = i; if (i >= l.length) return;
       if (b.vie) { var v = b.vie, e = {}, w = u - i; w = w < 0.5 ? 2 * w : 2 - 2 * w; w = w * w * (3 - 2 * w); for (var k in b.image) e[k] = b.image[k]; e[v[0]] = v[1] + (v[2] - v[1]) * w; if (v[3] || v[0] === 'j' || v[0] === 'z' || v[0] === 'k') e[v[0]] = Math.round(e[v[0]]); s[i].innerHTML = dessin(b.pas[0].c, e); }
       danse = requestAnimationFrame(tour);
     })(performance.now());
@@ -95,11 +95,11 @@ window.Entree = function (A) {
   }
   // la découverte ouvre la question d'après, avec son image ; avant elle, on peut déjà passer
   function suite() {
-    var b = $('#suite'), n = B.pas[pas + 1]; b.textContent = ''; b.className = trouve ? 'prete' : ''; if (trouve) { if (n) b.appendChild(cadre(n.c, n.e)); b.appendChild(el('b', n ? propre(n.q) : 'Voir tout mon chemin')); } else b.appendChild(el('span', n ? 'Passer' : 'Finir')); b.insertAdjacentHTML('beforeend', '<svg class="va" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'); b.onclick = function () { if (n) aller(pas + 1); else bout(); };
+    var b = $('#suite'), n = B.pas[pas + 1]; b.textContent = ''; b.className = trouve ? 'prete' : ''; if (trouve) { if (n) b.appendChild(cadre(n.c, n.vu || n.e, n.coupe)); b.appendChild(el('b', n ? propre(n.q) : 'Voir tout mon chemin')); } else b.appendChild(el('span', n ? 'Passer' : 'Finir')); b.insertAdjacentHTML('beforeend', '<svg class="va" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'); b.onclick = function () { if (n) aller(pas + 1); else bout(); };
   }
-  // au bout : les images de la balade côte à côte, et ce qui les relie ; chacune s'ouvre pour creuser
+  // au bout (la carte retient la balade si l'on a découvert au moins deux choses, pas si l'on a tout passé) : les images de la balade côte à côte, et ce qui les relie ; chacune s'ouvre pour creuser
   function bout() {
-    window.Planche.bouge = null; window.Planche.arreter(); ['#demande', '#scene', '#guide'].forEach(function (s) { $(s).hidden = true; }); $('#bout').hidden = false; if (!A.memo.balades) A.memo.balades = {}; if (!A.memo.balades[B.id]) { A.memo.balades[B.id] = 1; A.garder(); } neuve = B.id; traces();
+    window.Planche.bouge = null; window.Planche.arreter(); ['#demande', '#scene', '#guide'].forEach(function (s) { $(s).hidden = true; }); $('#bout').hidden = false; if (!A.memo.balades) A.memo.balades = {}; if (!A.memo.balades[B.id] && etats.filter(Boolean).length > 1) { A.memo.balades[B.id] = 1; A.garder(); } neuve = B.id; traces();
     $('#lien').textContent = propre(B.lien); $('#ensuite').textContent = propre('Raconte ton chemin à quelqu’un ! Et touche une image pour aller plus loin.'); var v = $('#vues'); v.textContent = ''; B.pas.forEach(function (p, i) { var b = el('button', null, 'vue'); b.type = 'button'; b.dataset.vers = p.c; b.appendChild(cadre(p.c, p.fin || etats[i] || p.e)); b.appendChild(el('b', propre(A.cases[p.c].nom))); b.onclick = function () { A.ouvrir(p.c); }; v.appendChild(b); }); window.scrollTo(0, 0); A.dire(B.lien + ' Raconte ton chemin à quelqu’un !');
   }
   $('#rentrer').onclick = function () { monde(); A.dire('Où veux-tu aller, maintenant ?'); };
