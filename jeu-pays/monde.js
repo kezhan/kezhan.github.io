@@ -28,7 +28,7 @@
     function ff(z) { var v = f(z[0], z[1]); return [tx + v[0] * k, ty + v[1] * k]; } (o.liste || []).forEach(function (c) { if (PETITS[c]) W.centres[c] = ff(PETITS[c]); });
     groupes.forEach(function (g, i) { g.l.forEach(function (c) { rangs[i] += rond(c, g.f); }); }); (o.liste || []).forEach(function (c) { dessus += rond(c, (o.poses || []).indexOf(c) >= 0 ? '#ff9238' : '#ffd98a'); });
     s = '<clipPath id="' + id + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"/></clipPath><g clip-path="url(#' + id + ')"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + (o.mer || 'url(#gCarte)') + '"/><g fill="#f1e6cb" stroke="#c9b88f" stroke-width=".7" stroke-linejoin="round">' + fond + '</g>';
-    return s + dessus + rangs.map(function (r, i) { return o.touche ? '<g data-g="c' + i + '" role="button" tabindex="0" aria-label="' + groupes[i].nom + '">' + r + '</g>' : r; }).join('') + '</g>';
+    return s + dessus + rangs.map(function (r, i) { return o.touche ? '<g data-g="c' + i + '">' + r + '</g>' : r; }).join('') + '</g>';
   };
   // zoom : [ouest, nord, est, sud], en degrés ; allumes : les codes à colorier
   W.svg = function (x, y, w, h, allumes, zoom, ton) {

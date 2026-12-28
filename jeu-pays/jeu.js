@@ -50,7 +50,7 @@
   function preparer(o) { if (!o || typeof o !== 'object') return o; if (Array.isArray(o)) return o.map(preparer); var r = {}, c; for (c in o) r[c] = DESSINE[c] ? o[c] : /^(dit|oui|non|mot|indice|encore|trouve|suite|q|qSerre|ouiSerre|indiceSerre|pose|question)$/.test(c) && (typeof o[c] === 'function' || Array.isArray(o[c]) && typeof o[c][0] === 'string' && c !== 'non') ? mots(o[c]) : preparer(o[c]); return r; }
   function ouvrir(id, pas) {
     var y = V.un(id); if (!y) return accueil(); quitter(); x = y; niv = tranche(); document.body.className = 'e-stand n' + niv + (x === V.carte ? ' e-carte' : ''); document.body.dataset.ecran = id;
-    $('#accueil').hidden = true; $('#stand').hidden = false; $('#maison').hidden = false; $('#retour').hidden = true; $('#titre').textContent = insec(x.titre); entrerPas(pas || 0);
+    $('#accueil').hidden = true; $('#accueil').innerHTML = '';      /* vidé : un drapeau caché garderait ses découpes, et l'Union Jack perdrait ses diagonales rouges */ $('#stand').hidden = false; $('#maison').hidden = false; $('#retour').hidden = true; $('#titre').textContent = insec(x.titre); entrerPas(pas || 0);
   }
   function entrerPas(i) { tour++; S.taire(); ch = i; k = 0; etapes = x.pas[i].etapes.filter(function (z) { return (z.min || 0) <= niv && niv <= (z.max === undefined ? 9 : z.max); }); history.replaceState(null, '', '#' + x.id + '/' + (i + 1)); entrer(); scrollTo(0, 0); }
   function entrer() {
