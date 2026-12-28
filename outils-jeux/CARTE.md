@@ -165,7 +165,7 @@
 ## Sortir
 
 - `jeu-sorties` (Vivre et grandir) Grimper avec ses pieds, régler un carrefour, puis essayer en vrai. Au-delà du programme.
-- `jeu-3d-luxembourg` (Formes et espace) Équilibrer une arche, mesurer avec ses pas ou une chute, sortir d’un labyrinthe.
+- `jeu-3d-luxembourg` (Formes et espace) Équilibrer une arche, mesurer sans mètre, partager un cercle, sortir d’un labyrinthe.
 - `jeu-3d-tour` (Formes et espace) Mesurer par l’ombre, étudier une chute, compter des cubes, arrêter la rouille.
 - `jeu-spectacle` (Vivre et grandir) Connaître une œuvre, dire et défendre son avis. Au-delà du programme.
 - `jeu-route` (Vivre et grandir) Traverser, lire les panneaux, rouler à vélo.

@@ -1,7 +1,7 @@
 /* Les étages de la tour : où l'on marche, les planchers, les garde-corps, et cinq des objets étranges (l'escalier, les rivets, les boules, la table d'horizon, le thermomètre).
  * Vrai : la hauteur des planchers, le grand vide au milieu du premier étage et son bord de verre, la hauteur d'une marche. Arrangé : les pavillons, la place des objets, les canevas au-dessus du vide. */
-import { THREE, V, borne, toile, tache } from '../joueurs/promenade3d.js?v=4';
-import { objetsDerniers } from './derniers.js?v=1';
+import { THREE, V, borne, toile, tache } from '../joueurs/promenade3d.js?v=5';
+import { objetsDerniers } from './derniers.js?v=2';
 const S = window.Secrets, { sin, cos, abs, min, max, PI, hypot } = Math;
 export const NIVEAUX = [{ nom: 'Le jardin', court: 'Jardin', y: 0 }, { nom: 'Le premier étage', court: '1er', y: 57.67 }, { nom: 'Le deuxième étage', court: '2e', y: 115.77 }, { nom: 'Le sommet', court: 'Sommet', y: 276.72 }];
 const Y = NIVEAUX.map(n => n.y);
