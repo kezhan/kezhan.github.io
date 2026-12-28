@@ -1,6 +1,6 @@
 /* Le dojo : les gestes pas à pas, dix fois ensemble, le premier kata, les mots, l'œil du maître, le défi, l'esprit. Les poses et les textes sont dans gestes.js, le corps dans karateka.js.
  * Gardé dans « dojo-karate » : { faits: { id: 1 }, muet }. Chaque chose apprise compte une fois ; la ceinture est celle du jeu, pas la vraie. */
-import { karateka, meler, THREE } from './karateka.js';
+import { karateka, meler, force, charger, partir, PRISE, THREE } from './karateka.js?v=2';
 import { nouveauRendu, studio } from '../joueurs/perso3d.js';
 const G = window.Gestes, JR = window.Joueurs, $ = s => document.querySelector(s), PRESSE = /[?&]presse\b/.test(location.search), CLE = 'dojo-karate', A = G.avec;
 let memo = { faits: {}, muet: false }; try { const l = JSON.parse(localStorage.getItem(CLE)); if (l && l.faits && typeof l.faits === 'object') Object.keys(l.faits).forEach(k => { if (l.faits[k]) memo.faits[k] = 1; }); memo.muet = !!(l && l.muet); } catch (e) { /* on repart à neuf */ }
@@ -52,8 +52,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) taire
 
 /* ---------- jouer une suite de poses ---------- */
 let file = [], de = pose, tps = 0, vite = 1;      // file : [{ p, d, fin }]
-const doux = k => k * k * (3 - 2 * k), vif = k => 1 - Math.pow(1 - k, 3);
-function avancer(dt) { if (!file.length) return; const e = file[0]; tps += dt * (PRESSE ? 40 : vite); const k = Math.min(1, tps / e.d); pose = meler(de, e.p, e.d < 0.36 && vite >= 1 ? vif(k) : doux(k)); if (k >= 1) { de = pose = e.p; tps = 0; file.shift(); if (e.d < 0.36 && vite >= 1) SON.clac(); if (e.fin) e.fin(); } }
+let prise = 0, avantVif = false;      // l'élan : le corps se ramasse avant un geste vif, puis part (elan.js)
+function avancer(dt) { if (!file.length) return; const e = file[0], pas = dt * (PRESSE ? 40 : vite), f = tps || avantVif ? 0 : force(de, e.p, e.d); if (f && prise < PRISE) { prise += pas; const c = Math.min(1, prise / PRISE); pose = charger(de, de, e.p, f * c * c * (3 - 2 * c)); return; }
+  const el = avantVif ? 0 : force(de, e.p, e.d); tps += pas; const k = Math.min(1, tps / e.d); pose = partir(de, e.p, k, e.d, el); if (k >= 1) { avantVif = e.d < 0.36; prise = 0; de = pose = e.p; tps = 0; file.shift(); if (e.d < 0.36 && vite >= 1) SON.clac(); if (e.fin) e.fin(); } }
 function aller(p, d, fin) { if (!file.length) { de = pose; tps = 0; } file.push({ p, d: d || 0.5, fin }); lancer(); }
 let serie = 0, minuteries = []; function arreter() { serie++; minuteries.forEach(clearTimeout); minuteries = []; file = []; de = pose; tps = 0; vite = 1; taire(); $('#grand').hidden = true; } function apres(f, ms) { minuteries.push(setTimeout(f, PRESSE ? 5 : ms)); }
 const lecture = t => 900 + t.length * 58;      // le temps de lire, ou d'écouter
