@@ -24,7 +24,7 @@ function mannequin(base = {}) {
 function element(texte = '') { const e = mannequin({textContent: texte, onclick: null, disabled: false, hidden: false, value: 0, enfants: []}); e.dataset = {}; e.append = (...l) => { e.enfants.push(...l); }; e.querySelectorAll = () => e.enfants.filter(x => x.onclick !== undefined); return e; }
 
 (async () => {
-  const {SIGNES, NOMS, LETTRE, svgSigne, enSignes} = await import('./signes.js'), THREE = await import('./lib/three-gltf.min.js'), V3 = THREE.Vector3, src = lire('missions.js'), scenes = lire('scenes.js'), monde = lire('monde.js'), jeu = lire('jeu.js');
+  const {SIGNES, NOMS, LETTRE, svgSigne, enSignes} = await import('./signes.js'), THREE = await import('../jeu-3d-chateau/lib/three-gltf.min.js'), V3 = THREE.Vector3, src = lire('missions.js'), scenes = lire('scenes.js'), monde = lire('monde.js'), jeu = lire('jeu.js');
   // les noms des objets modelés, lus dans l'en-tête des fichiers .glb
   const modeles = new Set(['decor', 'objets', 'vivants'].flatMap(f => { const b = fs.readFileSync(path.join(__dirname, 'modeles', f + '.glb')), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString()); return j.nodes.map(n => n.name); }));
   const extrait = (s, n) => { const m = s.match(new RegExp('export const ' + n + ' = (.*);')); ok(m, n + ' introuvable'); return new Function('return ' + m[1])(); }, DIEUX = extrait(monde, 'DIEUX'), LIEUX = extrait(monde, 'LIEUX'), CARRE = extrait(monde, 'CARRE'), CLEOPATRE = extrait(scenes, 'CLEOPATRE'), PTOLEMEE = extrait(scenes, 'PTOLEMEE');

@@ -30,7 +30,7 @@ Rien ici n'est chargé par le jeu : ce sont les scripts qui ont fabriqué `../mo
 
 ## three.js
 
-`lib/three-gltf.min.js` est three.js (paquet npm `three`, version 0.188) et son GLTFLoader réunis en un seul module :
+`../jeu-3d-chateau/lib/three-gltf.min.js` (un seul fichier pour tous les jeux 3D) est three.js (paquet npm `three`, version 0.188) et son GLTFLoader réunis en un seul module :
 
     npm install three@0.188.0 esbuild
     echo "export * from 'three'; export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';" > entree.js

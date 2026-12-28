@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>Galerie des modèles</title><style>body{margin:0}canvas{display:block}</style><canvas id="c"></canvas>
 <!-- pour regarder un modèle seul : outils/galerie.html?f=engins&m=pelleteuse&az=30&el=20&z=1 ; &toutes : tous les modèles du fichier en rang -->
 <script type="module">
-import * as T from '../moteur/three.min.js'; import { matiereTout, cielReflets, preparer } from '../matieres.js';
+import * as T from '../../jeu-3d-globe/moteur/three.min.js'; import { matiereTout, cielReflets, preparer } from '../matieres.js';
 const q = new URLSearchParams(location.search), r = new T.WebGLRenderer({canvas: document.getElementById('c'), antialias: true}); r.setSize(innerWidth, innerHeight);
 r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.0; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
 const s = new T.Scene(); s.background = new T.Color(0xbfdcee); s.environment = cielReflets(r); s.environmentIntensity = .55;

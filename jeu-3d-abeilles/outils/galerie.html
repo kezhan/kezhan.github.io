@@ -4,7 +4,7 @@
 <canvas id="c"></canvas>
 <!-- Pour regarder un modèle de modeles/ruche.glb : galerie.html?m=abeille&vue=3q   (vues : 3q, cote, face, haut) -->
 <script type="module">
-import * as T from '../moteur/three.min.js';
+import * as T from '../../jeu-3d-globe/moteur/three.min.js';
 const q = new URLSearchParams(location.search), nom = q.get('m') || 'abeille', vue = q.get('vue') || '3q';
 const rendu = new T.WebGLRenderer({canvas: document.getElementById('c'), antialias: true});
 rendu.setSize(innerWidth, innerHeight, false);

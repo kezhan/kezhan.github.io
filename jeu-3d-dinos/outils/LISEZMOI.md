@@ -66,8 +66,8 @@ Budget à 1024x768 : 150 000 triangles et 50 appels de dessin par image au nivea
 
 ## three.js
 
-`lib/three-gltf.min.js` est three.js (paquet npm `three`, version 0.188) et son GLTFLoader réunis en un seul module, avec tous les noms :
-c'est le même fichier que `jeu-3d-safari/lib/three-gltf.min.js` (807 Ko). La version réduite d'avant n'avait ni les plantes répétées ni les matières de l'eau et du ciel.
+`../jeu-3d-chateau/lib/three-gltf.min.js` (un seul fichier pour tous les jeux 3D) est three.js (paquet npm `three`, version 0.188) et son GLTFLoader réunis en un seul module, avec tous les noms :
+807 Ko. La version réduite d'avant n'avait ni les plantes répétées ni les matières de l'eau et du ciel.
 
 ## Essais
 

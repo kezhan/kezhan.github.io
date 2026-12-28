@@ -4,7 +4,7 @@
 <!-- Outil d'atelier : outils/voir.html?m=corps&vue=face|cote|dos|3q|haut&seul=coeur,poumon_g&sans=peau&zoom=1&verre=peau,cheveux -->
 <style>html,body{margin:0;height:100%;background:#26305a}canvas{display:block}</style>
 <script type="module">
-import * as THREE from '../lib/three-gltf.min.js';
+import * as THREE from '../../jeu-3d-chateau/lib/three-gltf.min.js';
 const q = new URLSearchParams(location.search);
 const liste = k => (q.get(k) || '').split(',').filter(Boolean);
 const r = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});

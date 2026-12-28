@@ -3,7 +3,7 @@
 // le bras (deux os, deux muscles qui tirent) et le tunnel (l'intérieur d'un vaisseau sanguin, que l'on pilote).
 // Les modèles viennent de Blender (outils/modeles.py -> modeles/*.glb), three.js les dessine (lib/).
 // Une mission est une suite d'étapes (donnees.js) : toucher, taper, suivre un trajet, choisir, piloter, faire tirer un muscle.
-import * as THREE from './lib/three-gltf.min.js';
+import * as THREE from '../jeu-3d-chateau/lib/three-gltf.min.js';
 import { CIBLES, COUCHES, MISSIONS, IMAGES } from './donnees.js';
 import { M9, MESURES } from './donnees9.js';
 import { REPERES } from './modeles/reperes.js';

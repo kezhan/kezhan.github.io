@@ -1,7 +1,7 @@
 // Les secrets de la pyramide — le monde en 3D : le rendu, la lumière, la vallée du Nil, le chantier, la pyramide
 // coupée, l'atelier du scribe, le tombeau, le labyrinthe et le carré de fouille. Le jeu (jeu.js) pilote ce monde.
 // Repère : x vers l'est, y vers le haut, z vers le sud, en mètres (les pyramides sont réduites environ quatre fois).
-import * as THREE from './lib/three-gltf.min.js';
+import * as THREE from '../jeu-3d-chateau/lib/three-gltf.min.js';
 import { alea, toile, texture, faitTextures, matiere, prepare } from './matieres.js';
 import { murTombeau, murAtelier, plafond } from './peintures.js';
 import { cherche, repos } from './chargeur.js';

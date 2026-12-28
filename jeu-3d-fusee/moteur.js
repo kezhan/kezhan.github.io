@@ -1,6 +1,6 @@
 // Mission fusée — le moteur : le rendu three.js, la caméra, les animations, les particules, les sons, la voix.
 // Rien ici ne connaît les missions ; monde.js bâtit les lieux, jeu.js raconte l'histoire.
-import * as THREE from './lib/three-gltf.min.js';
+import * as THREE from '../jeu-3d-chateau/lib/three-gltf.min.js';
 
 export { THREE };
 export const $ = id => document.getElementById(id);
