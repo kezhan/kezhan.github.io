@@ -24,3 +24,9 @@
 .demande .actions { flex-wrap: nowrap; } .demande .actions .gros { min-width: 0; flex: 0 1 auto; padding-inline: clamp(12px, 2vw, 30px); } .gain .actions { flex-wrap: wrap; position: static; }
 .carte.s-objet.nuit .image { background: #211d3f; }
 @media (min-width: 701px) and (orientation: portrait) { .atelier { grid-template: auto minmax(300px, 1fr) auto / minmax(0, 1fr); } .panneau { max-height: 46vh; } }
+
+/* les gens et les moments de la grande histoire */
+.liens-obj { display: grid; gap: 6px; } .liens-obj h3 { font-size: 18px; margin: 4px 0 0; }
+.liens-obj a { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 4px 12px 4px 5px; border-radius: 18px; background: #fff; color: inherit; text-decoration: none; }
+.liens-obj img, .liens-obj svg { width: 50px; height: 50px; flex: none; border-radius: 50%; object-fit: cover; } .liens-obj svg { background: #2f8fd0; fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; padding: 6px; box-sizing: border-box; }
+.liens-obj b { display: block; font-size: 18px; line-height: 1.15; } .liens-obj small { display: block; font-size: 15px; font-weight: 600; line-height: 1.2; }
