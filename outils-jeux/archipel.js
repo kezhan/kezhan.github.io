@@ -4,6 +4,7 @@
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const [L, H] = (process.argv[2] || '1024x768').split('x').map(Number), dos = process.argv[3] || '', racine = path.join(__dirname, '..');
 const T = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml', jpg: 'image/jpeg' };
+const PAR_CARTE = require('../jeux/monde.js').ilots.find(r => r.id === 'sciences').jeux[0];   // un jeu d'une autre île que celle du héros
 let bons = 0, rates = 0; const ok = (v, m) => { if (v) bons++; else { rates++; console.log('  ÉCHEC ' + m); } };
 (async () => {
   const srv = http.createServer((q, r) => { let f = path.join(racine, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; if (!f.startsWith(racine) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': T[f.split('.').pop()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0);
@@ -36,7 +37,7 @@ let bons = 0, rates = 0; const ok = (v, m) => { if (v) bons++; else { rates++; c
   await p.tap('.passage-ile[data-ile="nature"]'); await p.waitForTimeout(900); await photo('carte-ile'); ok(await p.locator('.passage').count() === await p.evaluate(() => ileDe('nature').jeux.length), 'carte : jeux de l’île');
   ok(await p.evaluate(() => [...document.querySelectorAll('#passages button:not([hidden])')].every(b => { const r = b.getBoundingClientRect(); return r.width >= 44 && r.height >= 44 && r.left >= -1 && r.right <= innerWidth + 1; })), 'carte : bouton trop petit ou coupé');
   await p.tap('#btnPromener'); await surIle('nature').then(() => ok(true), () => ok(false, 'S’y promener')); await calme(); await photo('nature');
-  await p.tap('#btnCarte'); await p.tap('.passage-ile[data-ile="sciences"]'); await p.tap('.passage[data-jeu="jeu-meteo"]'); await p.waitForTimeout(300); await p.tap('#btnPasser'); await p.waitForURL(u => u.pathname.includes('/jeu-meteo/')).then(() => ok(true), () => ok(false, 'carte : n’entre pas'));
+  await p.tap('#btnCarte'); await p.tap('.passage-ile[data-ile="sciences"]'); await p.tap('.passage[data-jeu="' + PAR_CARTE + '"]'); await p.waitForTimeout(300); await p.tap('#btnPasser'); await p.waitForURL(u => u.pathname.includes('/' + PAR_CARTE + '/')).then(() => ok(true), () => ok(false, 'carte : n’entre pas'));
   await p.waitForLoadState(); await p.evaluate(() => { const a = document.createElement('a'); a.href = '../jeux/'; document.body.append(a); a.click(); }); await p.waitForURL(u => u.pathname.includes('/academia/')); await p.waitForFunction(() => ecranCourant === 'passages' && PASSAGES.ile === 'sciences').then(() => ok(true), () => ok(false, 'retour : pas sur la carte'));
   // the ferryman, the village
   await p.tap('#btnFermerPassages'); await surIle('nature'); await calme(); await p.evaluate(() => { const s = JEU.scene.getScene('monde'); s.parler(s.pnj[0]); }); ok(await p.evaluate(() => dialogueOuvert()), 'le passeur se tait'); await p.evaluate(() => { fermerDialogue(); franchirPorte('village'); }); await p.waitForFunction(() => { const s = JEU.scene.getScene('monde'); return s.lieu === 'village' && s.sys.isActive(); });
