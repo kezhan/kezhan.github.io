@@ -59,7 +59,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [W3](tickets/W3.md) La langue des signes et le braille : parler avec les mains, lire avec les doigts
 - [W4](tickets/W4.md) L’eau sans danger : la baignade et le savoir-nager
 - [W5](tickets/W5.md) Mon corps est à moi : dire non, demander, et les secrets qu’il faut dire
-- [W6](tickets/W6.md) L’image était-elle bien de ce jour-là ? Une enquête entière
 - [GR21](tickets/GR21.md) Les grandes cartes : quelques images à faire nous-mêmes
 - [GR20](tickets/GR20.md) Cahier sur tablette : les pages encore un peu vides
 - [H19](tickets/H19.md) Les grandes découvertes : de vrais portraits
