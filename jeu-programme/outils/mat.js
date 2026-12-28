@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* node jeu-programme/outils/mat.js [--part=1/4] [--classe=fr-ps-maths] [--lignes=voirps] [--tailles=390x844] [--captures=DOSSIER] : la petite et la moyenne section, jouées avec de vrais gestes.
+/* node jeu-programme/outils/mat.js [--part=1/4] [--classe=fr-ps-maths] [--lignes=voirps] [--tailles=390x844] [--captures=DOSSIER] : la petite et la moyenne section, et le langage de la grande, joués avec de vrais gestes.
  * Dans six tailles d'écran : chaque question se joue jusqu'au bout sans faire défiler la page, rien n'est coupé, tout ce qui se touche fait au moins 60 px, rien n'est à lire, et la voix dit chaque consigne.
  * Puis on se trompe : l'aide se dit, la bonne place s'éclaire, l'enfant finit lui-même ; deux erreurs montrent la réponse et on continue. Enfin on glisse au doigt au lieu de toucher.
  * Sans --part, quatre processus se partagent les lignes. */

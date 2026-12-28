@@ -38,6 +38,9 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 - Un déploiement peut rester bloqué une demi-heure et finir seul : attendre, ne rien annuler.
 - Le logiciel de rendu 3D est lent ici : une capture 3D lente n'est pas un jeu lent. Seule une vraie tablette le dit.
 
+- Une voix de synthèse dit mal un son ou une syllabe seuls (« f », « ch »). Passer par de vrais mots : chat et pot font chapeau, noix sans son début donne oie, « le son du début de fusée » (`jeu-programme/exos-lg.js`, contrôlé par son `verifier.js`).
+- Dans le cahier, une vignette « @mot » (`signes.js`) ne connait que les dessins d'`images-fr.js` : un autre mot donne un rond vide. `outils/chemin.js` ne le voit que si deux ronds vides se suivent dans la même classe : regarder la page.
+
 ## Ce qui plaît et ce qui a déplu
 - A plu : les bouliers, la balance, l'avion ; les objets qui évoluent vers un but ; comprendre une date par ce qui l'entoure ; le côté « réseau de savoirs » quand on peut zoomer.
 - A déplu : les têtes trop rondes et les yeux trop gros, les humains réalistes, le combat entre un soleil et un dinosaure, le volcan qui coule dans le mauvais sens, les animaux qui glissent ou restent de profil, les écrans pleins de vide, les phrases « il faut d'abord ».
