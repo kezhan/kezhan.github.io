@@ -673,7 +673,7 @@
   /* ---------- la grande question du jeu (fil.js) : un bouton à l'entrée, et une fois par visite, après la deuxième réussite, le jeu qui continue l'idée ---------- */
   var NOEUDS = '<svg viewBox="0 0 24 24" style="width:28px;height:28px;display:block;fill:none;stroke:#1d2340" fill="none" stroke="#1d2340" stroke-width="2.4" stroke-linecap="round"><path d="M6.500 16.500l3-7M12.500 8.500l3.500 5M8.500 18.500h6.500"/><circle cx="5.500" cy="18.500" r="2.900" fill="#f2a52b"/><circle cx="11" cy="6.500" r="2.900" fill="#5bb5ee"/><circle cx="18" cy="17" r="2.900" fill="#8fd17a"/></svg>', relies = 0, filAttend = null;
   function avecFil(f) {
-    if (window.FilDesJeux) { f(window.FilDesJeux); return; } if (filAttend) { filAttend.push(f); return; } filAttend = [f]; if (window.Langues) window.Langues.avec(['jeux', 'creuser-questions'], venir); else venir();
+    if (window.FilDesJeux) { f(window.FilDesJeux); return; } if (filAttend) { filAttend.push(f); return; } filAttend = [f]; if (window.Langues) window.Langues.avec(['jeux'], venir); else venir();
     function venir() { ['../ile-des-jeux/jeux.js', '../jeux/monde.js', 'fil.js'].forEach(function (u, i) { var s = document.createElement('script'); s.async = false; s.src = ICI + u; if (i === 2) { s.onload = function () { var l = filAttend; filAttend = null; if (window.FilDesJeux) l.forEach(function (g) { g(window.FilDesJeux); }); }; s.onerror = function () { filAttend = null; }; } document.head.appendChild(s); }); }
   }
   function filDuJeu() { avecFil(function (F) { F.ouvrir(JEU, MOI, actif()); }); }

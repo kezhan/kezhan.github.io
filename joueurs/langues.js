@@ -28,7 +28,7 @@
   function rang(n) { try { return new Intl.PluralRules(langue).select(n); } catch (e) { return n === 1 ? 'one' : 'other'; } }
   function modele(cle, valeur) {      // « Encore {n} points » : {n} un nombre, {h} une heure, {d} une date, {x} un texte traduit à son tour, {=x} un texte gardé tel quel
     var noms = [], brut = cle.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(=?)([a-z]\d*)\}/g, function (m, garde, n) { noms.push([n, garde]); return '(' + (garde ? '.+?' : /^n\d*$/.test(n) ? NOMBRE : /^h\d*$/.test(n) ? HEURE : /^d\d*$/.test(n) ? DATE : '.+?') + ')'; });
-    return { re: new RegExp('^' + brut + '$'), noms: noms, v: valeur, poids: cle.replace(/\{[^}]*\}/g, '').length * 4 - noms.length, debut: cle.slice(0, cle.indexOf('{')) };
+    return { re: new RegExp('^' + brut + '$'), large: /\.\+\?.*\.\+\?/.test(brut) ? new RegExp('^' + brut.replace(/\.\+\?/g, '.+') + '$') : null, noms: noms, v: valeur, poids: cle.replace(/\{[^}]*\}/g, '').length * 4 - noms.length, debut: cle.slice(0, cle.indexOf('{')) };
   }
   function remplir(m, r) {
     var v = {}, manque = false; m.noms.forEach(function (n, i) { var t = r[i + 1], x; if (/^n\d*$/.test(n[0])) { v[n[0]] = nombre(t); v['#' + n[0]] = parseFloat(t.replace(/ /g, '').replace(',', '.').replace('\u2212', '-')); } else if (n[1]) v[n[0]] = t; else if (/^h\d*$/.test(n[0])) v[n[0]] = heure(t); else { x = chercher(t); if (x === null) manque = true; v[n[0]] = x === null ? t : x; } });
@@ -42,7 +42,7 @@
     if (t in exact) return exact[t];
     if (!LETTRES.test(t) || FORMULE.test(t)) return nombre(t).replace(/ ([!?:;])/g, '$1');
     if (t in gardes) return t;
-    for (var i = 0; i < modeles.length; i++) { var m = modeles[i], r; if (t.lastIndexOf(m.debut, 0) === 0 && (r = m.re.exec(t)) && (r = remplir(m, r)) !== null) return r; }
+    for (var i = 0; i < modeles.length; i++) { var m = modeles[i], r; if (t.lastIndexOf(m.debut, 0) !== 0 || !(r = m.re.exec(t))) continue; if ((r = remplir(m, r)) !== null || m.large && (r = remplir(m, m.large.exec(t))) !== null) return r; }      // deux {x} de suite : coupés au plus tôt, puis au plus tard
     return LADATE.test(t) ? date(t) : null;
   }
   function chercher(brut) {

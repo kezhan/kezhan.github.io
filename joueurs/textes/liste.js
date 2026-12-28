@@ -19,6 +19,7 @@ window.LANGUES = {
     en: [
       "accueil",
       "commun",
+      "creuser",
       "defis",
       "jeu-3d-cubes",
       "jeu-mythes",
