@@ -5,7 +5,7 @@
  * choisir  { choix: [[texte, réponse]…] }               la suite du film en dépend : les scènes lisent m[id]
  * tracer   { pts: [[x, y]…], tol }                      suivre une ligne, du point clair jusqu'au bout
  * tirer    { de: [x, y], a: [x, y] }                    prendre une poignée et l'amener
- * glisser  { sens: [dx, dy], long }                     glisser n'importe où : long, en parts de la largeur de la scène
+ * glisser  { sens: [dx, dy], long }                     glisser n'importe où : long, en parts de la largeur de la scène (de haut en bas : de la hauteur que l'on voit)
  * eclairer { ou: [[x, y, r]…], rayon }                  promener une lumière, et trouver ce qu'elle cache ; m.lampe suit le doigt
  * bouger   {}                                           se déplacer devant le tableau, à gauche et à droite ; m.biais va de -1 à 1
  * frotter  { zone: [x, y, rx, ry] }                     frotter un endroit du doigt
@@ -66,11 +66,11 @@
       };
     },
     glisser: function (g, A) {
-      var u = 0, avant = null; function L() { return A.large() * (g.long || 0.7); }
+      var u = 0, avant = null; function W() { return g.sens[1] ? Math.min(A.large(), A.milieu()[1] * 2 - 40) : A.large(); } function L() { return W() * (g.long || 0.7); }      /* de haut en bas : la hauteur que l'on voit, pas la largeur */
       return {
         debut: function (p) { avant = p; }, bouge: function (p) { if (!avant) return; var d = ((p[0] - avant[0]) * g.sens[0] + (p[1] - avant[1]) * g.sens[1]) / L(); avant = p; u = Math.max(0, Math.min(1, u + d)); A.avance(u); if (u >= 0.99) { avant = null; A.avance(1); A.fini(true); } }, lache: function () { avant = null; },
         dessine: function (c, t) { if (avant || A.calme()) return; var o = A.milieu(), w = (t * 0.4) % 1.3, l = L() * 0.45; if (w < 1) { c.globalAlpha = Math.min(1, 4 * (1 - w)); doigt(c, [o[0] + g.sens[0] * l * (w - 0.5), o[1] + g.sens[1] * l * (w - 0.5)]); c.globalAlpha = 1; } },
-        montrer: function () { var d = u; anime(A, 2200, function (v) { u = d + (1 - d) * v; A.avance(u); }, function () { A.fini(false); }); }, suite: function () { var o = A.milieu(), l = A.large() * 0.36, a = [], i; for (i = 0; i <= 14; i++) a.push([o[0] + g.sens[0] * l * (i / 7 - 1), o[1] + g.sens[1] * l * (i / 7 - 1)]); return { geste: a }; }
+        montrer: function () { var d = u; anime(A, 2200, function (v) { u = d + (1 - d) * v; A.avance(u); }, function () { A.fini(false); }); }, suite: function () { var o = A.milieu(), l = W() * 0.36, a = [], i; for (i = 0; i <= 14; i++) a.push([o[0] + g.sens[0] * l * (i / 7 - 1), o[1] + g.sens[1] * l * (i / 7 - 1)]); return { geste: a }; }
       };
     },
     eclairer: function (g, A) {
