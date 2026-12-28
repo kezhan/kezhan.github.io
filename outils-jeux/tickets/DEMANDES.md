@@ -4,6 +4,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 
 | Demande | Où elle en est |
 |---|---|
+| Le cahier de l’école : des pages mieux remplies et plus belles, sans texte inutile ; d’abord la vue d’ensemble de chaque classe et de chaque matière (les grandes familles, ce qui est su, ce qui vient), puis entrer ; montrer les liens entre deux lignes quand ils sont vrais (28 décembre) | Fait : [GR20](FAIT.md), la carte des familles et les ponts (`jeu-programme/familles.js`) |
 | Penser à tout : relever la liste officielle des matières, dire ce que le site couvre et ce qui manque, puis combler le premier manque par un jeu neuf (28 décembre) | Fait : [matieres.md](../matieres.md), « Le village qui décide » (`jeu-village`) pour l'enseignement moral et civique, et les tickets W2 à W8 |
 | Calligraphie : aider à corriger, en comparant le tracé au modèle, et dire où ce n'est pas bien fait (28 décembre) | Fait pour les mots : [A14](FAIT.md) ; puis les pleins et les déliés du modèle, et la calligraphie chinoise au pinceau : [A15](FAIT.md). Tout se calcule dans la page |
 | Académia devient l'univers où le personnage va d'île en île ; et l'on peut aussi choisir vite sa destination, sans marcher : garder les deux (27 décembre) | Fait, pas encore dans `master` : [D8](FAIT.md) |

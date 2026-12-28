@@ -3,7 +3,7 @@
  *     (un nombre écrit en cinq mots ou plus ne tiendrait pas sur un téléphone : lui seul peut se couper, et un nombre montré seul, en grand, dès trois mots) ;
  *   - les écrans à clavier (des cases à remplir, une opération posée, un nombre) sont au milieu de leur place : rien de collé à un bord quand il y a du vide de l'autre côté.
  *   - sur une tablette (1024x768, 1180x820, 1366x1024, 768x1024), la question remplit la page : rien ne dépasse ni ne défile, tout ce qui se touche fait 44 px,
- *     la consigne et les touches grandissent avec l'écran, l'ensemble (dessin et réponse) occupe assez de place, et sur un téléphone l'échelle reste à 1.
+ *     la consigne et les touches grandissent avec l'écran, aucun texte ne sort de sa feuille ni de son bouton, l'ensemble (dessin et réponse) occupe assez de place, et sur un téléphone l'échelle reste à 1.
  *   node jeu-programme/outils/mise-en-page.js   [--classe=fr-cm1-maths] [--ligne=pbduree] [--tirages=2] [--part=1/3]
  * Chaque classe a sa page ; trois pages à la fois. */
 'use strict';
@@ -47,6 +47,7 @@ function tablette(o) {
       if (ok && visible(ok) && ok.getBoundingClientRect().bottom > innerHeight) maux.push(ou + ' : le bouton passe sous l’écran');
       [].forEach.call(document.querySelectorAll('#jeu button, #scene .cible .fond'), function (e) { var r = e.getBoundingClientRect(); if (r.width && visible(e) && Math.min(r.width, r.height) < 43.5) maux.push(ou + ' : ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' px pour « ' + (e.getAttribute('aria-label') || e.textContent || (e.closest('[aria-label]') || e.parentNode).getAttribute('aria-label') || 'une cible').slice(0, 24) + ' »'); });
       [].forEach.call(document.querySelectorAll('#scene *'), function (e) { if (!visible(e) || e.closest('svg') && e.tagName.toLowerCase() !== 'svg' || e.children.length && !/^(svg|TABLE|BUTTON)$/i.test(e.tagName)) return; var r = e.getBoundingClientRect(); if (!r.width || !r.height) return; g = Math.min(g, r.left); d = Math.max(d, r.right); h = Math.min(h, r.top); b = Math.max(b, r.bottom); });
+      [].forEach.call(document.querySelectorAll('#scene .vue > .grand, #scene .choix button'), function (e) { if (!visible(e) || !e.textContent.trim()) return; var R1 = document.createRange(), x, z = (e.matches('.grand') ? e.parentNode : e).getBoundingClientRect(); R1.selectNodeContents(e); x = R1.getBoundingClientRect(); if (x.left < z.left - 2 || x.right > z.right + 2) maux.push(ou + ' : le texte sort de sa feuille ou de son bouton : ' + e.textContent.slice(0, 40)); });
       if (d < g) continue; if (g < -1 || d > innerWidth + 1) maux.push(ou + ' : la question sort de l’écran'); large += (d - g) / innerWidth; haut += (b - h) / document.getElementById('scene').clientHeight;
     }
   });

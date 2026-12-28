@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* node jeu-programme/outils/chemin.js [--captures=DOSSIER] : l'accueil du cahier (chemin.js, chemin.css, signes.js), dans toutes les classes et toutes les matières.
  * Chaque ligne a son propre dessin, et deux lignes d'une même partie n'ont pas le même ; rien ne se couvre ni ne se coupe ; un seul fanion, sur la ligne du gros bouton ; la route se dore là où l'on est passé, et suit quand l'écran tourne ;
+ * la carte range chaque partie une seule fois, sans mot coupé, sans rien qui se couvre ; les ponts mènent où ils disent, même dans une autre matière ;
  * tout est ouvert ; les cibles font 44 px ; les textes officiels se lisent encore, repliés pour les grands ; mouvement réduit : rien ne bouge. */
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..'), D = (process.argv.find(x => x.startsWith('--captures=')) || '').slice(11);
@@ -20,6 +21,13 @@ const mesure = () => {
   c.forEach((e, i) => c.slice(i + 1).forEach((f, j) => { if (croise(P[i], P[i + 1 + j])) m.push('se couvrent : ' + t(e) + ' / ' + t(f)); }));
   document.querySelectorAll('#matieres b, #classes b, #suite b').forEach(b => { const e = b.closest('button'), g = document.createRange(); g.selectNodeContents(b); const x = g.getBoundingClientRect(), r = bo(e); if (x.left < r.left || x.right > r.right || x.bottom > r.bottom + 1) m.push('le texte sort de son bouton : ' + t(b)); });
   document.querySelectorAll('.ligne text').forEach(x => { if (/undefined|NaN/.test(x.textContent)) m.push('dessin abîmé'); }); if (/NaN|undefined/.test(document.querySelector('#parties').innerHTML)) m.push('NaN');
+  // la carte : ses médailles, ses noms, et les ponts sous les parties
+  const A = [...document.querySelectorAll('#sommaire a')].map(a => { const g = document.createRange(), b = a.querySelector('b'); g.selectNodeContents(b); return { t: t(b), b, a: bo(a), v: bo(a.querySelector('.medaille')), n: g.getBoundingClientRect(), f: bo(a.closest('.branche')), i: a.dataset.partie }; });
+  if (A.map(x => +x.i).sort((x, y) => x - y).join() !== [...document.querySelectorAll('.partie')].map((x, i) => i).join()) m.push('la carte oublie une partie');
+  A.forEach((a, i) => { if (Math.min(a.v.width, a.v.height) < 43.5) m.push('médaille trop petite : ' + a.t); if (a.n.left < a.f.left - 1 || a.n.right > a.f.right + 1 || bo(a.b).bottom > a.f.bottom + 1) m.push('carte, sort de sa famille : ' + a.t);
+    a.b.textContent.split(/[\s-]+/).forEach(w => { const x = a.b.firstChild, k = x.data.indexOf(w), g = document.createRange(); g.setStart(x, k); g.setEnd(x, k + w.length); if (g.getClientRects().length > 1) m.push('carte, mot coupé : ' + w); });
+    A.slice(i + 1).forEach(b => { if (croise(a.v, b.v) || croise(a.n, b.n) || croise(a.v, b.n) || croise(a.n, b.v)) m.push('carte, se couvrent : ' + a.t + ' / ' + b.t); }); });
+  document.querySelectorAll('.pont').forEach(p => { const P = bo(p), Z = bo(p.closest('.partie')), a = p.querySelector('.arche'); if (P.left < Z.left - 1 || P.right > Z.right + 1 || P.bottom > Z.bottom + 1 || a.scrollWidth > a.clientWidth + 1 || a.scrollHeight > a.clientHeight + 1) m.push('pont coupé : ' + t(a)); });
   if (bo(document.querySelector('#suite')).bottom > innerHeight) m.push('le gros bouton est sous le bord'); return m;
 };
 srv.listen(0, async () => {
@@ -35,8 +43,10 @@ srv.listen(0, async () => {
     const avant = await p.evaluate(() => Chemin.colonnes()); await p.setViewportSize({ width: 1024, height: 768 }); await p.waitForFunction(a => Chemin.colonnes() !== a, avant); const m = await p.evaluate(mesure); ok(!m.length, 'après un tour d’écran : ' + m.slice(0, 3).join(' ; '));
     await p.click('#lestextes summary'); await p.waitForFunction(() => document.querySelector('#textes li')); ok(await p.evaluate(() => document.querySelectorAll('#textes li').length === Cahier.lignes().length && Cahier.lignes().every(l => document.querySelector('#textes').textContent.includes(l.texte))), 'le texte de chaque ligne se lit encore');
     await p.locator('.ligne').nth(9).click(); await p.waitForFunction(() => Cahier.etat().pret); ok(await p.evaluate(() => Cahier.etat().ligne === Cahier.lignes()[9].cle), 'une ligne plus loin s’ouvre aussi'); await p.click('#maison'); await p.click('#suite'); await p.waitForFunction(() => Cahier.etat().pret); ok(await p.evaluate(() => Cahier.etat().ligne === Cahier.lignes()[4].cle), 'le gros bouton ouvre la prochaine'); await p.close();
+    const f = await ouvrir(390, 844, '&classe=fr-cp-sciences'), autre = 'fr-cp-maths/droite'; await f.locator('.ponts .bout[data-cle="' + autre + '"]').first().click(); await f.waitForFunction(() => Cahier.etat().pret); ok(await f.evaluate(() => Cahier.etat().ligne) === autre && await f.evaluate(() => Cahier.programme()) === 'fr-cp-maths', 'un pont mène à une ligne d’une autre matière'); await f.close();
+    const g = await ouvrir(390, 844, '&classe=fr-cm2-maths'); ok(await g.locator('#versCarte').isHidden(), 'la carte est là : pas de bouton pour y revenir'); await g.locator('#sommaire a').last().click(); await g.waitForFunction(() => !document.querySelector('#versCarte').hidden && scrollY > 800); ok(await g.waitForFunction(() => { const r = [...document.querySelectorAll('.partie')].pop().getBoundingClientRect(); return r.top < innerHeight * 0.6 && r.bottom > 0; }).then(() => true, () => false), 'une médaille mène à sa partie'); await g.locator('#versCarte').click(); await g.waitForFunction(() => { const r = document.querySelector('#sommaire').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 80; }); await g.close();
     const c = await ouvrir(390, 844, '', { reducedMotion: 'reduce' }); ok(await c.evaluate(() => getComputedStyle(document.querySelector('.fanion')).animationName) === 'none', 'mouvement réduit : le fanion ne bouge pas'); await c.close();
   };
-  try { await Promise.all([taille(360, 640), taille(667, 375), taille(390, 844), taille(1024, 768), vie()]); } catch (e) { ok(false, e.message.slice(0, 300)); }
+  try { await Promise.all([taille(360, 640), taille(667, 375), taille(390, 844), taille(1024, 768), taille(844, 390), taille(768, 1024), vie()]); } catch (e) { ok(false, e.message.slice(0, 300)); }
   await nav.close(); srv.close(); console.log(n + ' contrôles, ' + ko + ' échec(s).'); process.exit(ko ? 1 : 0);
 });
