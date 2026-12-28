@@ -2,6 +2,7 @@
  * La basse, le rythme et l'accompagnement sont faits pour ce jeu à partir des accords ; verifier.js refait les comptes, outils/ecouter.js les écoute.
  * Tout se compte en noires. Une note : { b: début, d: durée, m: hauteur (60 = do), k: la touche, nom, coup: percussion, acc: [notes de l'accord] }.
  * Une partie : { id, nom, inst, notes (ce que joue l'ordinateur), facile: { touches, notes, aide }, vrai: { touches, notes } }. aide : les petites notes que le jeu ajoute pour un seul doigt.
+ * lieu et orchestres : où l'on joue et avec quels instruments (dessins-monde.js) ; Ensemble.avec(morceau, k) rend le même morceau joué par son k-ième orchestre.
  * temps : la battue (1, ou 1,5 dans les mesures à 6/8). mesure : noires par mesure. levee : ce qui vient avant la première mesure. */
 (function (R) {
   'use strict';
@@ -22,6 +23,7 @@
   function grave(pc) { var m = 36 + pc; return m < 40 ? m + 12 : m; }
 
   /* ---------- d'un air avec ses accords à quatre parties ---------- */
+  var NOTRE = ['violon', 'contrebasse', 'timbales', 'guitare'];
   // accords : [début, durée, fondamentale, notes]
   function arrange(o) {
     var bat = o.temps, mes = o.mesure, lev = o.levee, fin = o.duree, T = o.ton, D = (T + 7) % 12, basse = [], simple = [], acc = [], change = [], rv = [], rf = [], b, i;
@@ -46,12 +48,13 @@
     }
     var tb = touchesDe(basse), ts = touchesDe(simple), racines = []; acc.forEach(function (n) { if (racines.indexOf(n.r) < 0) racines.push(n.r); });
     function deux(n) { return copie(n, { k: n.coup === 'boum' ? 0 : 1 }); }
+    var insts = o.insts || [o.inst || 'violon'].concat(NOTRE.slice(1));
     return {
-      id: o.id, titre: o.titre, pays: o.pays, dit: o.dit, niv: o.niv, tempo: o.tempo, temps: bat, mesure: mes, levee: lev, duree: fin, ton: T, accords: o.accords, air: o.notes, source: o.source,
-      parties: [melodie(o.notes, bat, lev, o.inst || 'violon'),
-        { id: 'basse', nom: 'La basse', inst: 'contrebasse', notes: basse, facile: { touches: ts, notes: range(simple, ts), aide: [] }, vrai: { touches: tb, notes: range(basse, tb) } },
-        { id: 'rythme', nom: 'Le rythme', inst: 'timbales', notes: rv, facile: { touches: [{ nom: 'boum', c: '#c2542b', un: true }], notes: rf, aide: [] }, vrai: { touches: [{ nom: 'boum', c: '#c2542b' }, { nom: 'tchac', c: '#7a5ac2' }], notes: rv.map(deux) } },
-        { id: 'accords', nom: 'Les accords', inst: 'guitare', notes: acc, facile: { touches: [{ nom: '', c: '#2f9e6e', un: true }], notes: change.map(function (n) { return copie(n, { k: 0 }); }), aide: [] }, vrai: { touches: racines.map(function (r) { return { nom: NOMS[r], c: COULEURS[NOMS[r]], accord: true }; }), notes: acc.map(function (n) { return copie(n, { k: racines.indexOf(n.r) }); }) } }]
+      lieu: o.lieu, orchestres: o.orchestres, id: o.id, titre: o.titre, pays: o.pays, dit: o.dit, niv: o.niv, tempo: o.tempo, temps: bat, mesure: mes, levee: lev, duree: fin, ton: T, accords: o.accords, air: o.notes, source: o.source,
+      parties: [melodie(o.notes, bat, lev, insts[0]),
+        { id: 'basse', nom: 'La basse', inst: insts[1], notes: basse, facile: { touches: ts, notes: range(simple, ts), aide: [] }, vrai: { touches: tb, notes: range(basse, tb) } },
+        { id: 'rythme', nom: 'Le rythme', inst: insts[2], notes: rv, facile: { touches: [{ nom: 'boum', c: '#c2542b', un: true }], notes: rf, aide: [] }, vrai: { touches: [{ nom: 'boum', c: '#c2542b' }, { nom: 'tchac', c: '#7a5ac2' }], notes: rv.map(deux) } },
+        { id: 'accords', nom: 'Les accords', inst: insts[3], notes: acc, facile: { touches: [{ nom: '', c: '#2f9e6e', un: true }], notes: change.map(function (n) { return copie(n, { k: 0 }); }), aide: [] }, vrai: { touches: racines.map(function (r) { return { nom: NOMS[r], c: COULEURS[NOMS[r]], accord: true }; }), notes: acc.map(function (n) { return copie(n, { k: racines.indexOf(n.r) }); }) } }]
     };
   }
   function chanson(id, o) {
@@ -71,13 +74,13 @@
     if (!GM) return; var m = GM.un('cafard'), g = m.voix.filter(function (v) { return v.id === 'guitare'; })[0], air = lire(m.voix[0].s, 0, 102), acc = [], i, t = 0, ici = {};
     g.s.split(' ').forEach(function (x) { var p = x.split('/'); if (p[0] !== '-') ici[Math.floor((t - 6) / 12)] = p[0].split('+').indexOf('65') >= 0; t += +p[1]; });
     for (i = 0; i < 8; i++) acc.push(ici[i] ? [1.5 + i * 3, 3, 5, [0, 5, 9]] : [1.5 + i * 3, 3, 0, [0, 4, 7, 10]]);
-    L.push(arrange({ id: 'cafard', titre: 'La cucaracha', pays: 'Mexique', niv: 2, ton: 5, tempo: 132, temps: 1, mesure: 3, levee: 1.5, duree: 25.5, notes: air, accords: acc, inst: 'flute', source: 'jeu-grandes-musiques/morceaux.js', dit: ['Un cafard qui ne veut plus marcher !', 'Un cafard ne peut plus marcher. Boum, tchac, tchac : la danse est à trois temps.'] }));
+    L.push(arrange({ id: 'cafard', titre: 'La cucaracha', pays: 'Mexique', niv: 2, ton: 5, tempo: 132, temps: 1, mesure: 3, levee: 1.5, duree: 25.5, notes: air, accords: acc, lieu: 'mexique', insts: ['trompette', 'guitarron', 'pieds', 'vihuela'], orchestres: [{ q: 'Et avec des trompettes ?', lieu: 'mexique', insts: ['trompette', 'guitarron', 'pieds', 'vihuela'] }, { q: 'Et avec un violon ?', insts: NOTRE }], source: 'jeu-grandes-musiques/morceaux.js', dit: ['Un cafard qui ne veut plus marcher !', 'Un cafard ne peut plus marcher. Boum, tchac, tchac : la danse est à trois temps.'] }));
   })();
   L.push(chanson('ah_vous_dirai_je_maman', { pays: 'France', niv: 2, ton: 0, dit: ['L’air que Mozart a changé douze fois.', 'Mozart a écrit douze variations sur cet air. Écoute la basse : elle monte et descend pendant que l’air répète.'] }));
   L.push(chanson('row_row_row_your_boat', { pays: 'États-Unis', niv: 2, ton: 0, dit: ['Rame, rame : un, deux, un, deux.', 'On rame en mesure : si chacun rame à sa vitesse, la barque tourne en rond.'] }));
   // La fleur de jasmin : le premier couplet, quatorze mesures ; basse et quintes prises dans les cinq notes de l'air
   (function () {
-    if (!PA.jasmin) return; var F = [2, 2, 11, 9, 2, 11, 9, 2, 2, 2, 9, 11, 9, 9], o = arrange({ id: 'jasmin', titre: 'La fleur de jasmin', pays: 'Chine', niv: 2, ton: 2, tempo: 76, temps: 1, mesure: 2, levee: 0, duree: 28, notes: lire(PA.jasmin.air, 0, 112), accords: F.map(function (r, i) { return [i * 2, 2, r, [r, (r + 7) % 12]]; }), inst: 'flute', source: 'jeu-grandes-musiques/partitions.js', dit: ['Cinq notes seulement, et rien ne frotte.', 'L’air n’a que cinq notes. La basse et les cordes les prennent aussi : rien ne frotte.'] });
+    if (!PA.jasmin) return; var F = [2, 2, 11, 9, 2, 11, 9, 2, 2, 2, 9, 11, 9, 9], o = arrange({ id: 'jasmin', titre: 'La fleur de jasmin', pays: 'Chine', niv: 2, ton: 2, tempo: 76, temps: 1, mesure: 2, levee: 0, duree: 28, notes: lire(PA.jasmin.air, 0, 112), accords: F.map(function (r, i) { return [i * 2, 2, r, [r, (r + 7) % 12]]; }), lieu: 'chine', insts: ['dizi', 'ruan', 'guban', 'guzheng'], orchestres: [{ q: 'Et avec un dizi ?', lieu: 'chine', insts: ['dizi', 'ruan', 'guban', 'guzheng'] }, { q: 'Et avec un erhu ?', lieu: 'chine', insts: ['erhu', 'ruan', 'guban', 'guzheng'] }, { q: 'Et avec un violon ?', insts: NOTRE }], source: 'jeu-grandes-musiques/partitions.js', dit: ['Cinq notes seulement, et rien ne frotte.', 'L’air n’a que cinq notes. La basse et les cordes les prennent aussi : rien ne frotte.'] });
     L.push(o);
   })();
   L.push(chanson('ode_a_la_joie', { pays: 'Allemagne', niv: 3, ton: 7, dit: ['Beethoven la donne d’abord aux basses.', 'Dans la symphonie de Beethoven, les violoncelles et les contrebasses la jouent d’abord, tout seuls.'] }));
@@ -94,14 +97,15 @@
     function motif(id) { var v = m.voix.filter(function (x) { return x.id === id; })[0], t = 0, d = null, l = {}; v.s.split(' ').forEach(function (x) { var p = x.split('/'); if (p[0] !== '-') { if (d === null) d = Math.ceil(t / 12) * 12 + 12; if (t >= d && t < d + 12) l[t - d] = p[0]; } t += +p[1]; }); return l; }
     function part(id, nomP, inst, l, coups, touches, facile) { var n = [], f = []; for (i = 0; i < 6; i++) { l.forEach(function (x, j) { n.push({ b: i * 6 + x / 2, d: 0.4, coup: coups[j], k: touches.findIndex(function (t) { return t.coup === coups[j]; }) }); }); facile.forEach(function (x) { f.push({ b: i * 6 + x / 2, d: 0.4, coup: coups[Math.max(0, l.indexOf(x))], k: 0 }); }); } return { id: id, nom: nomP, inst: inst, notes: n, facile: { touches: [touches[0].un ? touches[0] : { nom: touches[0].nom, c: touches[0].c, un: true }], notes: f, aide: [] }, vrai: { touches: touches, notes: n } }; }
     var h = motif('hochet'), k = motif('kagan'), hc = [], kc = []; for (i = 0; i < 12; i++) { if (h[i]) { H.push(i); hc.push(h[i] === 'ti' ? 'ti' : 'pa'); } if (k[i]) { K.push(i); kc.push('kagan'); } }
-    L.push({ id: 'agbadza', titre: 'L’Agbadza', pays: 'Ghana, Togo, Bénin', niv: 3, tempo: 120, temps: 1.5, mesure: 6, levee: 0, duree: 36, rythme: true, cycle: 6, accords: [], source: 'jeu-grandes-musiques/morceaux.js', dit: ['Pas de chef : tout le monde suit la cloche.', 'Chez les Éwés, pas de chef qui bat la mesure : chacun tourne autour de la cloche.'],
-      parties: [part('cloche', 'La cloche', 'cloche', C, C.map(function () { return 'cloche'; }), [{ nom: 'cling', c: '#c98a12', coup: 'cloche', un: true }], [0]), part('mains', 'Les mains', 'mains', M, M.map(function () { return 'mains'; }), [{ nom: 'clap', c: '#c2542b', coup: 'mains', un: true }], M),
-        part('hochet', 'Le hochet', 'hochet', H, hc, [{ nom: 'pa', c: '#3a8f5c', coup: 'pa' }, { nom: 'ti', c: '#7a5ac2', coup: 'ti' }], [0]), part('kagan', 'Le petit tambour', 'tambour', K, kc, [{ nom: 'toum', c: '#b0413e', coup: 'kagan', un: true }], K.filter(function (x) { return x % 3 === 1; }))] });
+    L.push({ id: 'agbadza', lieu: 'ewe', titre: 'L’Agbadza', pays: 'Ghana, Togo, Bénin', niv: 3, tempo: 120, temps: 1.5, mesure: 6, levee: 0, duree: 36, rythme: true, cycle: 6, accords: [], source: 'jeu-grandes-musiques/morceaux.js', dit: ['Pas de chef : tout le monde suit la cloche.', 'Chez les Éwés, pas de chef qui bat la mesure : chacun tourne autour de la cloche.'],
+      parties: [part('cloche', 'La cloche', 'gankogui', C, C.map(function () { return 'cloche'; }), [{ nom: 'cling', c: '#c98a12', coup: 'cloche', un: true }], [0]), part('mains', 'Les mains', 'mainsAssis', M, M.map(function () { return 'mains'; }), [{ nom: 'clap', c: '#c2542b', coup: 'mains', un: true }], M),
+        part('hochet', 'Le hochet', 'axatse', H, hc, [{ nom: 'pa', c: '#3a8f5c', coup: 'pa' }, { nom: 'ti', c: '#7a5ac2', coup: 'ti' }], [0]), part('kagan', 'Le petit tambour', 'kagan', K, kc, [{ nom: 'toum', c: '#b0413e', coup: 'kagan', un: true }], K.filter(function (x) { return x % 3 === 1; }))] });
   })();
   L = L.filter(Boolean); L.sort(function (a, b) { return a.niv - b.niv; });
 
   /* ---------- pour « Comprendre » : trois basses sous le même début de « Ah ! vous dirai-je, maman » ---------- */
   var BASSES = [{ id: 'maison', nom: 'La basse de la maison', l: [48, 48, 41, 48, 41, 48, 43, 48] }, { id: 'triste', nom: 'La basse qui voyage', l: [45, 40, 41, 40, 41, 45, 43, 45] }, { id: 'bourdon', nom: 'Le bourdon', l: [48, 48, 48, 48, 48, 48, 48, 48] }];
-  R.Ensemble = { L: L, un: function (i) { return L.filter(function (m) { return m.id === i; })[0] || null; }, nom: nom, COULEURS: COULEURS, BASSES: BASSES, GONG: { duree: 16, gong: [16], kenong: [4, 8, 12, 16], kempul: [6, 10, 14], ketuk: [1, 3, 5, 7, 9, 11, 13, 15] } };
+  function avec(m, k) { var o = m.orchestres && m.orchestres[k]; return o ? copie(m, { lieu: o.lieu, choix: k, parties: m.parties.map(function (p, i) { return copie(p, { inst: o.insts[i] }); }) }) : m; }
+  R.Ensemble = { avec: avec, L: L, un: function (i) { return L.filter(function (m) { return m.id === i; })[0] || null; }, nom: nom, COULEURS: COULEURS, BASSES: BASSES, GONG: { duree: 16, gong: [16], kenong: [4, 8, 12, 16], kempul: [6, 10, 14], ketuk: [1, 3, 5, 7, 9, 11, 13, 15] } };
   if (typeof module === 'object' && module.exports) module.exports = R.Ensemble;
 })(typeof window !== 'undefined' ? window : global);

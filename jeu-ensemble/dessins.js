@@ -1,5 +1,6 @@
 /* Les dessins. Les musiciens sont ceux de jeu-scene (corps.js, habits.js : un vrai squelette, des mains qui vont où l'on veut) ; les instruments sont dessinés ici, à leur place dans l'espace, devant ou derrière le corps.
  * Dessins.scene(toile) : la salle et quatre musiciens. s.dessine({ musiciens: [{ inst, habit, depuis (secondes depuis la dernière note), tient, sens, dort, moi }], temps (la place, en battues), ombre }) ; s.boites() : où toucher chacun.
+ * s.lieu(id) : où l'on joue, et qui (Dessins.LIEUX, dans dessins-monde.js, comme les instruments d'ailleurs) ; sans rien, le théâtre.
  * Dessins.air(id) : la petite image d'un morceau. Dessins.icone. */
 (function (R) {
   'use strict';
@@ -80,6 +81,8 @@
     chef: function (e) { var b = e.temps || 0, q = b - Math.floor(b), h = 0.16 * (1 - Math.abs(sin(PI * q))) * -1, x = 0.06 * sin(PI * b); return { pose: { tour: 0, mg: [-0.27 + x, -0.02 + h, 0.24], md: [0.3 + x, 0.06 + h, 0.26], dg: 0.7, dd: 0, hp: -0.05 }, l: [[0.34, function (g, cam, w) { trait(g, cam, w([0.3 + x, 1.265 + h, 0.27]), w([0.44 + x, 1.5 + h * 0.6, 0.36]), 0.011, '#fdf6e6'); }]] }; }
   };
 
+  D.INSTRUMENTS = I; D.LIEUX = {}; D.outils = { v: v, axe: axe, trait: trait, bois: bois, corde: corde, frappe: frappe };
+
   /* ---------- la salle ---------- */
   function salle(g, L, H2, sol) {
     var q = g.createLinearGradient(0, 0, 0, sol), i, x; q.addColorStop(0, '#5a1f33'); q.addColorStop(1, '#a23b46'); g.fillStyle = q; g.fillRect(0, 0, L, sol); var n = Math.ceil(L / 46);          // le rideau : des plis, une frange, une lumière douce
@@ -90,20 +93,21 @@
     g.strokeStyle = '#3b1420'; g.lineWidth = 1.5; g.beginPath(); var pas = max(60, L / 9); for (i = 0; i * pas < L + pas; i++) { g.moveTo(i * pas, 2); g.quadraticCurveTo(i * pas + pas / 2, 24, i * pas + pas, 2); } g.stroke(); for (i = 0; i * pas < L + pas; i++) [0.2, 0.5, 0.8].forEach(function (u, j) { var yy = 2 + 44 * u * (1 - u) + 5, xx = (i + u) * pas; g.fillStyle = 'rgba(255,214,120,.25)'; g.beginPath(); g.arc(xx, yy, 9, 0, 7); g.fill(); g.fillStyle = ['#ffd35c', '#ff9b7a', '#9fe3c0'][(i + j) % 3]; g.beginPath(); g.arc(xx, yy, 3.8, 0, 7); g.fill(); });
   }
   D.scene = function (toile, o) {
-    o = o || {}; var S = {}, fond = document.createElement('canvas'), g = toile.getContext('2d'), L = 0, H2 = 0, dpr = 1, cam = null, places = [], N = 4;
+    o = o || {}; var S = {}, fond = document.createElement('canvas'), g = toile.getContext('2d'), L = 0, H2 = 0, dpr = 1, cam = null, places = [], N = 4, lieu = null;
+    S.lieu = function (id) { var x = D.LIEUX[id] || null; if (x === lieu) return; lieu = x; if (cam) S.taille(); };
     S.taille = function (n) {
       N = n || N; var l = toile.clientWidth, h = toile.clientHeight, d = min(2, R.devicePixelRatio || 1); if (!l || !h) return false; L = l; H2 = h; dpr = d; toile.width = l * d; toile.height = h * d; fond.width = l * d; fond.height = h * d;
-      var deux = N > 3 && h / l > 0.72, larg = deux ? 2.3 : 1.02 * N + 0.1, haut = deux ? 3.3 : 2.02, s = min(l / larg, h / haut), dist = 6, f = s * dist / h, yc = deux ? 0.75 : 0.84;
+      var deux = N > 3 && h / l > 0.72, trois = deux && N === 5 && lieu, larg = trois ? 3.15 : deux ? 2.3 : 1.02 * N + 0.1 + (lieu && lieu.marge || 0), haut = deux ? 3.3 : 2.02, s = min(l / larg, h / haut), dist = 6, f = s * dist / h, yc = deux ? 0.75 : 0.84;
       cam = C.camera({ x: 0, y: yc + (deux ? 3.4 : 0.35), z: dist, vx: 0, vy: yc, vz: 0, f: f, L: l, H: h }); places = []; for (var i = 0; i < N; i++) places.push(deux ? { x: (i % 2 ? 0.54 : -0.62), z: i > 1 ? 0.75 : -1.75 } : { x: (i - (N - 1) / 2) * 1.02 + (N === 4 ? [0.03, -0.12, 0.07, 0][i] : 0), z: (i === 0 || i === N - 1) && N > 2 ? 0.12 : -0.12 });
-      if (deux) places = [places[2], places[3], places[1], places[0]].concat(N > 4 ? [{ x: -0.04, z: -3.3 }] : []); var gf = fond.getContext('2d'); gf.setTransform(d, 0, 0, d, 0, 0); salle(gf, l, h, min(h * 0.86, max(h * 0.3, cam.p([0, 0, deux ? -2.6 : -1.1]).y))); return true;
+      if (trois) places = [{ x: -0.68, z: 0.75 }, { x: 0.68, z: 0.75 }, { x: -1.08, z: -1.5 }, { x: 0, z: -1.7 }, { x: 1.08, z: -1.5 }]; else if (deux) places = [places[2], places[3], places[1], places[0]].concat(N > 4 ? [{ x: -0.04, z: -3.3 }] : []); var gf = fond.getContext('2d'); gf.setTransform(d, 0, 0, d, 0, 0); (lieu ? lieu.fond : salle)(gf, l, h, min(h * 0.86, max(h * 0.3, cam.p([0, 0, deux ? -2.6 : -1.1]).y))); return true;
     };
     S.boites = function () { return places.map(function (q) { var a = cam.p([q.x, 1.62, q.z]), b = cam.p([q.x, 0, q.z]), w = 0.86 * b.s; return { x: a.x - w / 2, y: a.y, l: w, h: b.y - a.y }; }); };
     S.dessine = function (e) {
       if (!cam && !S.taille(e.musiciens.length)) return; if (e.musiciens.length !== N) S.taille(e.musiciens.length); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(fond, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0); var gens = [], plus = [];
       e.musiciens.forEach(function (m, i) {
-        var q = places[i], b = e.temps || 0, calme = o.calme && o.calme(), x = { depuis: m.depuis === undefined ? 9 : m.depuis, tient: m.tient, sens: m.sens, coup: m.coup, duree: m.duree, dort: m.dort, t: calme ? 0 : e.t || 0, temps: b }, r = (I[m.inst] || I.mains)(x), p = r.pose, saut = calme || m.dort ? 0 : -0.022 * (1 - Math.abs(cos(PI * b))) - 0.004, tour = (p.tour || 0) + (m.tour || 0);
-        p.py = saut; p.px = (p.px || 0) + (calme || m.dort ? 0 : 0.018 * sin(PI * b / 2 + i)); p.hp = (p.hp || 0) + (calme || m.dort ? 0 : 0.05 * (1 - Math.abs(cos(PI * b)))); ['mg', 'md'].forEach(function (k) { p[k] = [p[k][0] - p.px, p[k][1] - saut, p[k][2]]; }); delete p.tour;
-        gens.push({ x: q.x, z: q.z, tour: tour, e: 1, pose: C.pose(p), habit: H[m.habit || (m.inst === 'chef' ? 'valseur' : D.HABITS[i % 4])], mine: m.dort ? 'dort' : m.mine || (m.moi && x.depuis < 0.5 && m.inst !== 'violon' && m.inst !== 'flute' ? 'joie' : r.souffle ? 'secret' : x.tient ? 'sourire' : 'neutre') });
+        var q = places[i], b = e.temps || 0, calme = o.calme && o.calme(), x = { depuis: m.depuis === undefined ? 9 : m.depuis, tient: m.tient, sens: m.sens, coup: m.coup, duree: m.duree, m: m.m, dort: m.dort, t: calme ? 0 : e.t || 0, temps: b }, r = (I[m.inst] || I.mains)(x), p = r.pose, saut = calme || m.dort ? 0 : -0.022 * (1 - Math.abs(cos(PI * b))) - 0.004, tour = (p.tour || 0) + (m.tour || 0);
+        p.py = (p.py || 0) + saut; p.px = (p.px || 0) + (calme || m.dort ? 0 : 0.018 * sin(PI * b / 2 + i)); p.hp = (p.hp || 0) + (calme || m.dort ? 0 : 0.05 * (1 - Math.abs(cos(PI * b)))); ['mg', 'md'].forEach(function (k) { p[k] = [p[k][0] - p.px, p[k][1] - saut, p[k][2]]; }); delete p.tour;
+        gens.push({ x: q.x, z: q.z, tour: tour, e: 1, pose: C.pose(p), habit: H[m.habit] || lieu && m.inst !== 'chef' && lieu.gens[i % lieu.gens.length] || H[m.inst === 'chef' ? 'valseur' : D.HABITS[i % 4]], mine: m.dort ? 'dort' : m.mine || (m.moi && x.depuis < 0.5 && !/violon|flute|dizi|erhu|trompette/.test(m.inst) ? 'joie' : r.souffle ? 'secret' : x.tient ? 'sourire' : 'neutre') });
         function monde(z) { var c = cos(tour), s = sin(tour); return [q.x + z[0] * c + z[2] * s, z[1], q.z - z[0] * s + z[2] * c]; }
         r.l.forEach(function (z) { plus.push([cam.loin([q.x, 1, q.z]) - z[0], function () { z[1](g, cam, monde); }]); });
         if (m.moi) { var sol = cam.p([q.x, 0, q.z]); g.fillStyle = m.moi; g.globalAlpha = 0.55; g.beginPath(); g.ellipse(sol.x, sol.y, 0.4 * sol.s, 0.09 * sol.s, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
