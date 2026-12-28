@@ -95,7 +95,7 @@
     B.ETAPES.forEach(function (e, i) { var ok = fait[niv]['b-' + e.id], b = bouton('tuile' + (ok ? ' faite' : '') + (suite === e ? ' ici' : ''), '<span class="no">' + (ok ? D.coche : i + 1) + '</span>' + I.ico(e.id) + '<b>' + typo(e.nom) + '</b>', function () { son.clic(); ouvrir(e.id); }, e.nom + (ok ? ', réussie' : '')); b.dataset.id = e.id; t.appendChild(b); });
     ['Facile', 'Moyen', 'Difficile'].forEach(function (m, i) { var b = bouton('niveau', new Array(i + 2).join(I.citron) + '<span>' + m + '</span>', function () { niv = i + 1; journal(); son.clic(); accueil(); }, m); b.setAttribute('aria-pressed', String(niv === i + 1)); b.dataset.niv = i + 1; n.appendChild(b); });
     var lues = B.HISTOIRES.filter(function (h) { return vus[h.id]; }).length, plus = el('div', 'plus');
-    met(plus, bouton('large', I.ico('salaire') + '<span><b>Petites histoires</b><small>' + lues + ' sur ' + B.HISTOIRES.length + '</small></span>', function () { son.clic(); histoires(); }), bouton('large', I.ico('sucre') + '<span><b>En vrai, à la maison</b><small>Une vraie limonade</small></span>', function () { son.clic(); vrai(); }));
+    met(plus, bouton('large', I.ico('salaireQ') + '<span><b>Petites histoires</b><small>' + lues + ' sur ' + B.HISTOIRES.length + '</small></span>', function () { son.clic(); histoires(); }), bouton('large', I.ico('sucre') + '<span><b>En vrai, à la maison</b><small>Une vraie limonade</small></span>', function () { son.clic(); vrai(); }));
     met(a, met(el('div', 'vue'), ensemble(null, true), $('dit')), n, t, plus); p.insertBefore(a, p.firstChild);
     dit('Il entre des pièces, il en sort. Que reste-t-il ?', suite ? 'Touche l’image entourée : ' + suite.nom : 'Tout est réussi ! Choisis une image pour rejouer.');
   }
@@ -356,7 +356,7 @@
     if (x.ph === 'signes') { if (!x.file.length) { x.ph = 'cartes'; x.range = {}; x.file = B.melange(B.CARTES[niv]); etaler(); return une(); } c = x.file[0]; p = [ENSEMBLE.filter(function (q) { return q[0] === c; })[0][1], c]; }
     else { if (!x.file.length) return finir('Tu as refait la carte tout seul !'); c = x.file[0]; p = c; }
     var b = el('button', 'piece grande', I.ico(p[1]) + '<b>' + typo(p[0]) + '</b>'); b.type = 'button'; b.id = 'acarte'; glisser(b, '.boite2', function (z) { if (z) poser(z.dataset.z); else dit('Touche la case où elle va.'); }); o.appendChild(b);
-    dit(x.ph === 'signes' ? (x.file.length === 3 ? 'La carte est vide ! Refais-la. ' : '') + 'Où va « ' + p[0] + ' » ?' : p[0] + ' : cela entre, cela sort, ou cela reste ?');
+    dit(x.ph === 'signes' ? (x.file.length === 3 ? 'La carte est vide ! À toi. ' : '') + 'Où va « ' + p[0] + ' » ?' : p[0] + ' : cela entre, cela sort, ou cela reste ?');
   }
   function poser(z) {
     if (!x.file || !x.file.length) return; var c = x.file[0], bon = x.ph === 'signes' ? c : { e: 'entre', s: 'sort', r: 'reste' }[c[2]], b = document.querySelector('.boite2[data-z="' + z + '"]');
@@ -368,7 +368,7 @@
   function finir(t, j) {
     var e = x.e, n, neuve = !fait[niv]['b-' + e.id], h = B.HISTOIRES.filter(function (q) { return q.id === e.histoire; })[0], i = B.ETAPES.indexOf(e), suite = B.ETAPES[i + 1], adresse = '', o, l;
     if (neuve) { for (n = 1; n <= niv; n++) fait[n]['b-' + e.id] = true; ecrire(CLE, { fait: fait }); try { if (window.Paquet) adresse = window.Paquet.donner(niv === 1 ? '4' : '7', 'boutique-' + niv + '-' + e.id) || ''; } catch (er) { adresse = ''; } }
-    arreter(); gele = Date.now() + 450; x.ph = 'fin'; x.neuve = neuve; document.body.dataset.ecran = 'fin'; $('scene').className = 'fin2'; $('scene').innerHTML = ''; $('scene').appendChild(ensemble(j)); if (!CALME.matches) for (n = 0; n < 9; n++) { l = el('i', 'pluie2', D.sou(n % 3 ? 100 : 200)); l.style.cssText = 'left:' + (4 + n * 11) + '%;animation-delay:' + (n * 0.13).toFixed(2) + 's'; $('scene').appendChild(l); }
+    arreter(); gele = Date.now() + 450; x.ph = 'fin'; x.neuve = neuve; document.body.dataset.ecran = 'fin'; $('scene').className = 'fin2'; $('scene').innerHTML = ''; $('scene').appendChild(ensemble(j)); $('scene').insertAdjacentHTML('beforeend', '<div class="fete2" aria-hidden="true">' + I.ico('citrons') + I.vendeur() + I.ico('verre') + '</div>'); if (!CALME.matches) for (n = 0; n < 9; n++) { l = el('i', 'pluie2', D.sou(n % 3 ? 100 : 200)); l.style.cssText = 'left:' + (4 + n * 11) + '%;animation-delay:' + (n * 0.13).toFixed(2) + 's'; $('scene').appendChild(l); }
     o = vider(); met(o, el('p', 'retiens', typo(e.retiens))); if (adresse) { l = el('a', 'b lien paquet', 'Ouvrir mon paquet de cartes'); l.href = adresse; o.appendChild(l); }
     if (e.id === 'carte') { o.appendChild(liens()); } var p = el('div', 'choix2'); met(p, bouton('b fort', 'Une petite histoire', function () { son.clic(); histoire(h.id, suite); }), suite ? bouton('b', 'La suite', function () { son.clic(); ouvrir(suite.id); }) : bouton('b', 'La boutique', function () { son.clic(); accueil(); })); o.appendChild(p); son.bien();
     dit(t, e.retiens + (adresse ? ' Tu gagnes un paquet de cartes.' : ''));
@@ -378,14 +378,15 @@
 
   /* ---------- les petites histoires ---------- */
   var IMG = { pieces: 'pieces1' };
+  function image(h, su) { var n = IMG[h.id] || h.id; return I.ico(n + (su || h.id === 'etiquette' ? '' : 'Q')); }
   function histoires() {
-    quitterAccueil(); x = null; ecran('histoires', 'Petites histoires'); if (location.hash !== '#histoires') history.replaceState(null, '', '#histoires'); var l = el('div', 'tuiles petites'); B.HISTOIRES.forEach(function (h) { var b = bouton('tuile' + (vus[h.id] ? ' faite' : ''), (vus[h.id] ? '<span class="no">' + D.coche + '</span>' : '') + I.ico(IMG[h.id] || h.id) + '<b>' + typo(h.nom) + '</b>', function () { son.clic(); histoire(h.id); }, h.nom + (vus[h.id] ? ', déjà lue' : '')); b.dataset.id = h.id; l.appendChild(b); }); $('outils').appendChild(l); dit('Chaque mot a une histoire. Laquelle ouvres-tu ?');
+    quitterAccueil(); x = null; ecran('histoires', 'Petites histoires'); if (location.hash !== '#histoires') history.replaceState(null, '', '#histoires'); var l = el('div', 'tuiles petites'); B.HISTOIRES.forEach(function (h) { var b = bouton('tuile' + (vus[h.id] ? ' faite' : ''), (vus[h.id] ? '<span class="no">' + D.coche + '</span>' : '') + image(h, vus[h.id]) + '<b>' + typo(h.nom) + '</b>', function () { son.clic(); histoire(h.id); }, h.nom + (vus[h.id] ? ', déjà lue' : '')); b.dataset.id = h.id; l.appendChild(b); }); $('outils').appendChild(l); dit('Chaque mot a une histoire. Laquelle ouvres-tu ?');
   }
   function histoire(id, suite) {
-    var h = B.HISTOIRES.filter(function (q) { return q.id === id; })[0]; if (!h) return histoires(); quitterAccueil(); ecran('histoire', h.nom); x = { id: 'histoire', h: h, ph: 'question', fautes: 0 }; $('scene').className = 'histoire2'; $('scene').innerHTML = I.ico(IMG[id] || id);
+    var h = B.HISTOIRES.filter(function (q) { return q.id === id; })[0]; if (!h) return histoires(); quitterAccueil(); ecran('histoire', h.nom); x = { id: 'histoire', h: h, ph: 'question', fautes: 0 }; $('scene').className = 'histoire2'; $('scene').innerHTML = image(h, 0);
     var o = $('outils'), l = el('div', 'choix1'); B.melange(h.choix.map(function (t, i) { return [t, i]; })).forEach(function (q) { var b = bouton('b', typo(q[0]), function () { son.clic(); repondre(q[1] === h.bon, q[0]); }); b.dataset.bon = q[1] === h.bon ? 1 : 0; l.appendChild(b); }); o.appendChild(l); dit(h.q, h.choix.join(', ou ') + ' ?');
     function repondre(ok) {
-      x.ph = 'reponse'; vus[id] = 1; journal(); $('scene').insertAdjacentHTML('beforeend', '<span class="date2">' + typo(h.date) + '</span>' + (h.legende ? '<span class="legende2">Légende</span>' : '')); var o = vider(), i = B.HISTOIRES.indexOf(h), pas = B.HISTOIRES.filter(function (q) { return !vus[q.id]; })[0], p = el('div', 'choix2'); gele = Date.now() + 400;
+      x.ph = 'reponse'; vus[id] = 1; journal(); $('scene').innerHTML = image(h, 1); $('scene').insertAdjacentHTML('beforeend', '<span class="date2">' + typo(h.date) + '</span>' + (h.legende ? '<span class="legende2">Légende</span>' : '')); var o = vider(), i = B.HISTOIRES.indexOf(h), pas = B.HISTOIRES.filter(function (q) { return !vus[q.id]; })[0], p = el('div', 'choix2'); gele = Date.now() + 400;
       met(o, el('p', 'plus2', typo(h.plus))); if (niv > 1) { var a = lien(h.src, 'La source'); a.target = '_blank'; a.rel = 'noopener'; a.classList.add('source2'); o.appendChild(a); }
       if (id === 'salaire' && niv > 1) o.appendChild(lien('../univers/grandes-cartes.html#geo.mali', 'De l’or contre du sel, au Mali'));
       met(p, suite ? bouton('b fort', 'La suite', function () { son.clic(); ouvrir(suite.id); }) : pas ? bouton('b fort', 'Une autre', function () { son.clic(); histoire(pas.id); }) : null, bouton('b', suite ? 'La boutique' : 'Toutes', function () { son.clic(); if (suite) accueil(); else histoires(); })); o.appendChild(p); if (ok) son.bien(); dit((ok ? 'Oui ! ' : 'Pas tout à fait. ') + h.rep, h.plus); void i;

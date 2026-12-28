@@ -104,6 +104,14 @@
     pieces1: '<circle cx="50" cy="50" r="42" fill="#e9c65a"' + T + '/><path d="M28 62Q18 40 34 26Q46 16 62 24L58 32Q70 34 78 46L66 50L76 58Q66 66 56 62Q50 74 36 74Z" fill="#c9982f"' + T2 + '/><circle cx="54" cy="40" r="3" fill="' + E + '"/>',
     cent: '<circle cx="50" cy="50" r="42" fill="#fff8ea"' + T + '/>' + txt(50, 66, 48, '%', '#c2452f')
   };
+  // avant la réponse, l'image pose la question sans la donner
+  ICO.boutiqueQ = g(0, 0, 1, '<path d="M30 92Q10 62 24 34H76Q90 62 70 92Z" fill="#d9744a"' + T + '/><path d="M32 34V18H68V34" fill="#d9744a"' + T + '/>') + txt(50, 78, 44, '?', '#fff8ea');
+  ICO.limonadeQ = g(34, 92, 3.300, verre(true)) + txt(82, 66, 48, '?');
+  ICO.beneficeQ = sou(50, 50, 40, '?');
+  ICO.banqueQ = pile(20, 90, 4) + pile(50, 90, 2) + pile(80, 90, 5) + txt(50, 60, 46, '?');
+  ICO.salaireQ = ICO.salaire.replace(/<path d="M64 24L88 48[^>]*>/, txt(76, 50, 44, '?'));
+  ICO.pieces1Q = '<circle cx="50" cy="50" r="42" fill="#e9c65a"' + T + '/><circle cx="50" cy="50" r="33" fill="none" stroke="#c9982f" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/>' + txt(50, 67, 48, '?');
+  ICO.centQ = '<circle cx="50" cy="50" r="42" fill="#fff8ea"' + T + '/>' + txt(50, 66, 46, '%', '#c2452f');
   function ico(n) { return carre(ICO[n] || ICO.citron, 'i-' + n); }
   window.DessinsBoutique = { scene: scene, stand: stand, client: client, vendeur: vendeur, bulle: bulle, pose: pose, ico: ico, citron: carre(ICO.citron), verre: carre(ICO.verre), decor: function () { return DECOR; } };
 })();

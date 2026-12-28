@@ -20,7 +20,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px;
 .b { min-height: var(--t); padding: 4px 14px; border: 3px solid var(--encre); border-radius: 18px; background: #fff; box-shadow: 0 4px 0 var(--encre); font-weight: 800; line-height: 1.1; text-align: center; color: var(--encre); text-decoration: none; }
 .b:active, .piece:active, .tuile:active, .tete:active, .niveau:active, .large:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--encre); } .b:disabled { opacity: .42; box-shadow: 0 1px 0 var(--encre); cursor: default; }
 .fort { background: var(--vert); color: #fff; min-height: max(54px, var(--t)); font-size: 1.12em; } .fort svg { width: 30px; height: 30px; margin: auto; } .fort svg path { stroke: #fff; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
-.lien { display: grid; place-items: center; background: #dceefb; } .paquet { background: var(--or); } .liens { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .liens .lien { font-size: .94em; }
+.lien { display: grid; place-items: center; background: #dceefb; } .paquet { background: var(--or); } .liens { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .liens .lien { font-size: .94em; } .liens .lien:nth-child(3):last-child { grid-column: 1 / -1; }
 .juste, .juste:disabled { background: #bdeccb !important; opacity: 1; box-shadow: 0 4px 0 var(--encre), 0 0 0 5px #3f9d6b !important; }
 .secoue { animation: secoue .4s; } @keyframes secoue { 20% { transform: translateX(-7px); } 45% { transform: translateX(7px); } 70% { transform: translateX(-4px); } }
 
@@ -87,3 +87,11 @@ body[data-ecran="histoires"] #scene { display: none; } body[data-ecran="histoire
 
 /* le décor sobre des plus grands (joueurs/ton.js) : la fête s'efface, le stand reste */
 html[data-ton="1"] :is(.fanions2, .maisons) { display: none; } html[data-ton="1"] :is(.tete, .b:not(.fort), .tuile, .large, .niveau, .piece) { box-shadow: 0 2px 0 var(--encre); border-width: 2px; }
+/* la fin d'une étape : l'ensemble en haut, le marchand content dessous, s'il y a la place */
+#scene.fin2 { container-type: size; } .fete2 { display: none; }
+@container (min-height: 300px) { .fete2 { display: flex; align-items: flex-end; justify-content: center; gap: 4%; align-self: end; width: 100%; padding: 14px 4% 0; border-top: 3px solid var(--encre); background: #f0c987; } .fete2 svg { width: 25%; height: auto; max-width: 130px; margin-bottom: 14px; } .fete2 svg:nth-child(2) { width: 38%; max-width: 210px; margin: -22% 0 -3px; } }
+.tete { display: flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; } .tete[hidden] { display: none; }
+#scene.histoire2 { container-type: size; }
+@container (max-height: 190px) { .histoire2 .ico { margin-top: 30px; height: 68%; } .date2 { top: 6px; bottom: auto; left: 8px; } .legende2 { top: 6px; right: 8px; transform: none; } }
+.bourse2 b { white-space: nowrap; }
+@media (max-width: 360px) { body[data-niv="1"] .prix { display: flex; flex-wrap: wrap; } body[data-niv="1"] .etiq { flex: 1 1 28%; } .rangee { gap: 6px; } .piece { gap: 4px; padding: 5px 3px; } .filet .ico { width: 24px; height: 24px; margin-left: -15px; } body:not([data-niv="1"]) .rangee .piece > .ico { width: 32px; height: 32px; } .moins { width: 48px; } body[data-niv="1"] .moins { width: 60px; } body[data-niv="1"] .bande2 { grid-template-columns: repeat(4, 1fr); } body[data-niv="1"] .num2:nth-child(n+9) { grid-column: span 2; } }
