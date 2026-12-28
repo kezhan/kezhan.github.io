@@ -195,9 +195,12 @@ export function creeBetes(THREE, N, { calme = false } = {}) {
       }
       const poils = E.poils ? seme(id, peau, E.poils, U, yeux) : null; if (poils) { mats.push(poils.material); poils.userData.n = poils.geometry.index.count; }
       const h = { mats, poils, souffle: x => { U.uSouffleB.value = x; }, paupiere: k => { if (E.sansPaupiere) return; UO.uOeil.value.w = k; for (const [c, m] of cilsPoses) { c.matrix.copy(m).multiply(rot.makeRotationZ(-k * .9)); c.matrixWorldNeedsUpdate = true; } }, regard: (x, y) => UO.uRegardO.value.set(x, y) };
+      h.cils = cilsPoses.map(k => k[0]); h.fin = false;
+      // grand = hauteur de l'animal divisée par sa distance : de loin, les poils et les cils ne se voient plus, on ne les dessine pas (une petite marge évite qu'ils clignotent)
+      h.vu = grand => { const seuil = niveau < 2 ? .035 : .12, fin = grand < seuil * (h.fin ? 1.15 : 1); if (fin !== h.fin) { h.fin = fin; regle(h); } };
       tous.push(h); regle(h); return h;
     },
     detail(n) { niveau = n; for (const h of tous) { regle(h); for (const m of h.mats) m.needsUpdate = true; } }
   };
-  function regle(h) { if (!h.poils) return; h.poils.visible = niveau < 3; h.poils.geometry.setDrawRange(0, Math.floor(h.poils.userData.n / 12 * (niveau < 2 ? 1 : .55)) * 12); }
+  function regle(h) { for (const k of h.cils) k.visible = !h.fin; if (!h.poils) return; h.poils.visible = niveau < 3 && !h.fin; h.poils.geometry.setDrawRange(0, Math.floor(h.poils.userData.n / 12 * (niveau < 2 ? 1 : .55)) * 12); }
 }

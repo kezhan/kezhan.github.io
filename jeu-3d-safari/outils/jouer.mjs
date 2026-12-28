@@ -106,6 +106,8 @@ const voir = (p, id) => p.evaluate(id => {
   return { x: e.x, y: e.y, r: e.r, devant: e.devant, visible: b.g.visible, dessus: el ? (el.id || el.tagName) : 'hors écran', masque: s.masque(id),
     dans: e.x > 6 && e.y > 6 && e.x < innerWidth - 6 && e.y < innerHeight - 6, solCam: cam.y - s.Monde.hauteur(cam.x, cam.z) };
 }, id);
+/** Attend que l'appareil ait fini de s'approcher (au plus 25 s) : on juge le gros plan tel que l'enfant le voit, pas le trajet, long quand la machine est lente. */
+async function pose(p, id) { let a = await voir(p, id); for (let i = 0; i < 50; i++) { await dors(500); const b = await voir(p, id); if (Math.hypot(a.x - b.x, a.y - b.y) + Math.abs(a.r - b.r) < 1.5) return; a = b; } }
 const stats = {};      // par taille et par animal : le plus petit rayon vu à l'écran
 async function toucheAnimal(p, id, ou, doitMarcher = true) {
   let pb = '';
@@ -139,7 +141,7 @@ async function allerA(p, k, ou) {
 // ------------------------------------------------------------------ une étape, une mission
 async function joueEtape(p, age, m, i, ou, avecErreur) {
   const e = MISSIONS[age][m].etapes[i];
-  await attend(p, ([m, i]) => __safari.etat.mission === m && __safari.etat.etape === i && __safari.etat.attend && !__safari.M.enRoute, [m, i], 45000);
+  await attend(p, ([m, i]) => __safari.etat.mission === m && __safari.etat.etape === i && __safari.etat.attend && !__safari.M.enRoute, [m, i], 120000);      // sans carte graphique le jeu tourne au ralenti (0,05 s au plus par image) : la jeep met plus d'une minute à faire le tour
   await dors(250);
   await interface_(p, ou);
   if (e.t === 'photo') {
@@ -169,7 +171,7 @@ async function joueEtape(p, age, m, i, ou, avecErreur) {
     } else { await p.screenshot({ path: `${OUT}/echec-${ou.replace(/[^\w]+/g, '-')}.jpg`, type: 'jpeg', quality: 70 }); return false; }
   } else if (e.t === 'choix') {
     if (e.vedette) {                                      // le gros plan : la vedette est-elle bien dans la zone libre ?
-      await dors(1800);
+      await dors(1800); await pose(p, e.vedette);
       const v = await voir(p, e.vedette);
       ok(v.visible && v.dans && v.dessus === 'toile' && !v.masque && v.solCam > .9, `${ou} : gros plan sur ${e.vedette} visible (rayon ${Math.round(v.r)} px${v.dessus !== 'toile' ? ', sous #' + v.dessus : ''}${v.masque ? ', caché par ' + v.masque : ''}${v.dans ? '' : ', hors écran'})`);
     }

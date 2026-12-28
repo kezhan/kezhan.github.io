@@ -383,7 +383,7 @@ class Bete {
     g.position.x += R * (Math.sin(c) - Math.sin(c0)); g.position.z += R * (Math.cos(c) - Math.cos(c0)); g.position.y = solVu(g.position.x, g.position.z); this.cap = c;
   }
   anime(dt, t, oeil) {
-    const d = this.def; t += this.t0;
+    const d = this.def; t += this.t0; this.vif.vu(this.haut / Math.max(1, M.cam.position.distanceTo(this.g.position)));
     // marcher un moment, s'arrêter pour regarder, repartir
     this.chrono -= dt;
     if (this.chrono < 0) { this.veut = this.veut ? 0 : 1; this.chrono = this.veut ? 6 + Math.random() * 6 : 3 + Math.random() * 4; }
@@ -645,7 +645,7 @@ function portraits(id, cote = 220) {
   sc.add(new THREE.HemisphereLight(0xffffff, 0xb0a080, 1.9)); const l = new THREE.DirectionalLight(0xffffff, 2.2); l.position.set(-3, 8, 6); sc.add(l);
   for (const b of [M.betes[id]]) {
     const parent = b.g.parent, p0 = b.g.position.clone(), r0 = b.g.rotation.y, vu = b.g.visible, os = b.noms.map(n => b.os[n].o.quaternion.clone());
-    b.g.visible = true;
+    b.g.visible = true; b.vif.vu(1);
     sc.add(b.g); b.g.position.set(0, 0, 0); b.g.rotation.set(0, 0, 0); b.g.updateMatrixWorld(true);
     for (const n of b.noms) b.os[n].o.quaternion.copy(b.os[n].repos);
     if (b.def.serpent) { const L = ['bassin'].concat(b.anneaux, b.cou); L.forEach((n, i) => b.tourne(n, 0, Math.sin(i * 1.05) * .5, 0)); }
