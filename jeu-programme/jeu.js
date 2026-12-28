@@ -256,6 +256,9 @@
     var n = [0, 0, 0, 0], R = [['gros cube', 'mille'], ['plaque', 'cent'], ['barre', 'dix'], ['petit cube', 'un']], m = function () { z.innerHTML = '<div class="etabli' + (n.some(Number) ? '' : ' vide') + '">' + (n.some(Number) ? X.cubes1000(n[0], n[1], n[2], n[3]) : X.cubes1000(1, 1, 1, 1)) + '</div><div class="quatre">' + R.map(function (x, i) { return '<div class="outils"><button type="button" data-k="' + i + '-" aria-label="Enlever : ' + x[0] + '">−</button><b>' + n[i] + ' × ' + x[1] + '</b><button type="button" data-k="' + i + '+" aria-label="Ajouter : ' + x[0] + '">+</button></div>'; }).join('') + '</div>'; };
     m(); verifier(function () { juger(n[0] * 1000 + n[1] * 100 + n[2] * 10 + n[3] === q.bon, function () { n = [1000, 100, 10, 1].map(function (p) { return Math.floor(q.bon / p) % 10; }); m(); }); }); toucher(z, function (k) { n[+k[0]] = Math.max(0, Math.min(9, n[+k[0]] + (k[1] === '+' ? 1 : -1))); SON.tic(); m(); });
   }
+  // après un glissé vif, Chrome sur téléphone perd le toucher suivant (il croit arrêter un élan) : là où rien ne défile sous le doigt, on lui dit qu'il n'y a pas d'élan
+  var tenu = false; document.addEventListener('touchstart', function (ev) { tenu = false; for (var e = ev.target; e && e.nodeType === 1; e = e.parentNode) if (getComputedStyle(e).touchAction === 'none') { tenu = true; break; } }, { passive: true });
+  document.addEventListener('touchmove', function (ev) { if (tenu && ev.cancelable) ev.preventDefault(); }, { passive: false });
   // un geste redessine souvent ses boutons : au clavier, on retrouve sa place sur le même bouton
   document.addEventListener('click', function (ev) {
     var b = ev.detail === 0 && ev.target.closest && ev.target.closest('#scene [data-k], #scene [data-t], #scene [data-g]'); if (!b) return;

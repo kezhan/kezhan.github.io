@@ -68,6 +68,7 @@
       if (v) { var V = v.getBoundingClientRect(); x = 100 - a; y = (V.top + V.height / 2 - R.top) / R.height * 100; }      // près d'une carte, le fil s'y accroche déjà
       o.fil.setAttribute('d', 'M' + a + ' ' + n(c) + 'C' + n(a + (x - a) * 0.4) + ' ' + n(c + 5) + ' ' + n(a + (x - a) * 0.6) + ' ' + n(y + 5) + ' ' + n(x) + ' ' + n(y)); e.preventDefault();
     });
+    z.addEventListener('touchmove', function (e) { if (o && o.fil && e.cancelable) e.preventDefault(); }, { passive: false });
     z.addEventListener('pointerup', function (e) { if (o && e.pointerId === o.id) lacher(e); }); z.addEventListener('pointercancel', function (e) { lacher(e, true); });
     z.addEventListener('click', function (e) { if (z.dataset.glisse) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   }

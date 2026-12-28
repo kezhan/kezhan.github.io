@@ -1,5 +1,5 @@
 /* Sur une tablette, la question remplit la page sans jamais défiler : on part de la grande taille (--u, tablette.css) ; une question courte grandit encore ; tant que ça dépasse, on baisse par petits pas la hauteur des figures (--f), puis tout le reste (--k).
- * Dans une même question on ne fait que baisser : rien ne bouge sous le doigt. Sur un téléphone, rien ne change de taille ; seul le dessin de la ligne (.embleme) s'en va s'il n'a pas la place. */
+ * Dans une même question on ne fait que baisser : rien ne bouge sous le doigt. Sur un téléphone, rien ne change de taille ; seul le dessin de la ligne (.embleme) s'en va s'il n'a pas la place, et les casiers, les marches et le signe « reprendre » se font plus bas. */
 (function () {
   'use strict';
   var R = document.documentElement, GRAND = window.matchMedia('(min-width: 700px) and (min-height: 650px)'), PAS = [[1.75, 1], [1.6, 1], [1.45, 1], [1.3, 1], [1.15, 1], [1, 1], [1, 0.93], [1, 0.86], [1, 0.8], [0.95, 0.8], [0.9, 0.78], [0.85, 0.75], [0.8, 0.72], [0.75, 0.68], [0.7, 0.64], [0.65, 0.6]], UN = 5, n = UN, zone = document.getElementById('jeu'), scene = document.getElementById('scene');
@@ -25,9 +25,10 @@
     });
   }
   function embleme() { var e = scene.querySelector('.embleme'); if (e && !GRAND.matches && deborde()) e.remove(); }
-  function serrer() { if (zone.hidden) return; embleme(); if (!GRAND.matches) return; uneLigne(); while (n < PAS.length - 1 && deborde()) { n++; mettre(); } }
+  function basse() { if (!GRAND.matches && !scene.classList.contains('compacte') && R.scrollHeight > R.clientHeight + 2 && scene.querySelector('.boites, .suivi, .signe, .relier')) scene.classList.add('compacte'); }      // sur un téléphone, une page trop pleine abaisse les casiers et les marches (parlants.css)
+  function serrer() { if (zone.hidden) return; embleme(); basse(); if (!GRAND.matches) return; uneLigne(); while (n < PAS.length - 1 && deborde()) { n++; mettre(); } }
   function neuve() { n = UN; mettre(); if (GRAND.matches && !zone.hidden) { grandir(); } serrer(); }
   new MutationObserver(function () { if (zone.hidden && n !== UN) neuve(); else serrer(); }).observe(zone, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
-  window.addEventListener('resize', function () { zone.querySelectorAll('.vue > .grand').forEach(function (e) { e.style.whiteSpace = e.style.fontSize = ''; }); neuve(); });
+  window.addEventListener('resize', function () { zone.querySelectorAll('.vue > .grand').forEach(function (e) { e.style.whiteSpace = e.style.fontSize = ''; }); scene.classList.remove('compacte'); neuve(); });
   window.Taille = { neuve: neuve, pas: function () { return PAS[n][0]; } };
 })();
