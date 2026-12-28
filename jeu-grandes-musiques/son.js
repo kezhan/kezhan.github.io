@@ -87,7 +87,7 @@
   };
   function pret() { if (document.hidden) return false; try { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); maitre = table(ctx, ctx.destination); } if (ctx.state === 'suspended') ctx.resume(); return true; } catch (e) { ctx = null; return false; } }
   // ?vite=16 : l'horloge va plus vite, pour outils/jouer.js ; le son est alors coupé
-  var VITE = +(/[?&]vite=(\d+)/.exec(location.search) || [0, 1])[1] || 1;
+  var VITE = +(/[?&]vite=(\d+)/.exec(location.search) || [0, 1])[1] || 1; S.regler = function (v) { if (VITE > 1 && v > 1) VITE = v; };
   function ici() { return performance.now() / 1000 * VITE; }
 
   /* ---------- jouer une partition ---------- */
