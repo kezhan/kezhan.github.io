@@ -34,7 +34,7 @@ window.CarteIdees = function (A) {
     b.appendChild(astre(c.id)); if (A.vu(c.id)) { var e = el('span', null, 'etoile'); e.innerHTML = ETOILE; b.appendChild(e); }
     // une idée préparée par une autre famille seulement : la petite image dit d'où elle vient
     if (!dedans.length && c.avant.length) { var d = astre(c.avant[0]); d.className = 'astre venue'; b.appendChild(d); }
-    p.appendChild(el('b', A.propre(c.nom))); p.appendChild(el('span', A.propre(c.court), 'court')); b.appendChild(p);
+    p.appendChild(el('b', A.propre(c.nom))); p.appendChild(document.createTextNode(' ')); p.appendChild(el('span', A.propre(c.court), 'court')); b.appendChild(p);
     b.appendChild(el('span', '. ' + (A.vu(c.id) ? 'Comprise.' : c === suite ? 'La prochaine à découvrir.' : 'À découvrir.') + (c.avant.length ? ' Vient après : ' + c.avant.map(function (a) { return A.cases[a].nom; }).join(', ') + '.' : ''), 'cache'));
     ['pointerenter', 'focus'].forEach(function (x) { b.addEventListener(x, function () { proches(c.id); }); }); ['pointerleave', 'blur'].forEach(function (x) { b.addEventListener(x, function () { proches(null); }); }); return b;
   }
