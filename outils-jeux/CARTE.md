@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 133 jeux sur 13 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 134 jeux sur 13 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -130,6 +130,7 @@
 
 - `jeu-couleurs` (Musique et arts) Mélanger la peinture, puis la lumière.
 - `jeu-dessin` (Musique et arts) Voir les formes dans un objet, puis dessiner étape par étape.
+- `jeu-briques` (Formes et espace) Construire d’après un modèle en 3D, comprendre ce qui tient, compter des assemblages.
 - `jeu-pixel` (Formes et espace) Copier sur un quadrillage, faire une symétrie.
 - `jeu-artistes` (Musique et arts) Peindre à la manière des artistes.
 - `jeu-films` (Musique et arts) Voir une œuvre de près, faire bouger une idée, ou comprendre un arc-en-ciel.
@@ -214,6 +215,7 @@
 - **relier** `jeu-3d-tour`, `jeu-ponts`, `jeu-lumiere` : Les secrets de la tour se passent dans un seul vrai lieu, à l’échelle, où l’on se promène ; chaque secret est un savoir. Les ponts font construire, la lumière étudie les ombres : la tour mène aux deux.
 - **relier** `jeu-habiter`, `jeu-france`, `jeu-village` : Une ville est née ici fait essayer : poser un village, changer une seule chose, laisser passer cent ans. Le tour de France montre où sont les reliefs et les villes, le village fait décider ensemble. Une ville est née ici mène au tour de France et au village.
 - **garder** `jeu-3d-globe`, `jeu-tour-du-monde`, `jeu-france` : La Terre, les pays et leurs fêtes, la France.
+- **relier** `jeu-briques`, `jeu-3d-cubes`, `jeu-ponts`, `jeu-3d-chantier` : Avec mes briques part des vraies pièces de la maison et cherche ce qui tient : emboîter, croiser, équilibrer. Les cubes de l’architecte lisent des plans et comptent des volumes, les bâtisseurs de ponts étudient poutres et triangles, le chantier montre les métiers et les engins. Il mène aux deux premiers.
 - **relier** `jeu-pays`, `jeu-tour-du-monde`, `jeu-3d-globe` : Drapeaux jumeaux compare deux pays à la fois, en partant de l’énigme de leurs drapeaux : place, habitants, capitales, histoire, hymnes. Noël autour du monde raconte les fêtes, le globe montre la Terre entière. Drapeaux jumeaux mène aux deux.
 - **garder** `jeu-calendrier`, `jeu-horloge`, `jeu-meteo` : Les jours et les saisons, l’heure, le temps qu’il fait.
 - **relier** `jeu-chimie`, `jeu-matiere`, `jeu-cristaux` : Le labo de la matière descend du verre au noyau, avec les particules et les atomes ; le labo des petits savants fait les expériences de tous les jours, les cristaux un seul rangement.

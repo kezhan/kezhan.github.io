@@ -19,6 +19,7 @@ var UNIVERS = {
     'jeu-enquetes': ['jardin', 'Vrai ou faux ? Une détective ne devine pas : elle prouve !'],
     'jeu-defi': ['atelier', 'Un défi neuf chaque matin, à faire pour de vrai. On essaie ?'],
     'jeu-baignade': ['place', 'Plouf ? Pas si vite ! Montre-moi d’abord ta main de l’eau.'],
+    'jeu-briques': ['atelier', 'Deux briques, combien de façons de les accrocher ? Dis un nombre, et viens voir.'],
     'jeu-pays': ['portail', 'Deux drapeaux presque pareils… Un hasard ? Franchis le portail, on enquête !'],
     'jeu-habiter': ['portail', 'De là-haut, je vois tout le pays. Où poserais-tu ton village ?'],
     'jeu-village': ['place', 'Un village, neuf habitants, neuf avis. Et toi, comment décides-tu ?'],

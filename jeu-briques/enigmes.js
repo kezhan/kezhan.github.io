@@ -6,7 +6,7 @@
   var E = monde.Enigmes = {}; E.vrai = {
     mur: 'Monte deux petits murs : l’un aux joints alignés, l’autre croisé. Pousse-les du doigt, au même endroit. Puis, dehors, regarde un mur de briques : où sont les joints ?',
     deux: 'Prends deux briques pareilles. Combien de façons trouves-tu sans l’écran ? Dessine-les pour ne pas compter deux fois la même.',
-    pont: 'Deux piles, un trou, et une pomme. Combien de pommes ton pont porte-t-il ? Essaie ensuite un pont deux fois plus épais.'
+    pont: 'Deux piles, un trou, et une pomme. Garde la main tout près : elle roule ! Et un gros livre, ton pont le porte-t-il ?'
   };
   function P(t, x, z, y, r, c) { return { t: t, x: x, z: z, y: y, r: r, c: c }; }
 
@@ -91,7 +91,8 @@
     X.dit(['Quel pont va porter la pomme ? Touche-le.', 'L’un a une brique de plus, au milieu. Lequel porte une pomme ?', 'Une seule brique de différence, posée sur le joint. Change-t-elle quelque chose ? Choisis le pont qui portera la pomme.'][X.niv], 'cherche');
     function parier(q) {
       if (occupe) return; occupe = true; X.etat.phase = 'pomme'; X.toucher(null); X.outils('', {}); X.resultat(q === 'b'); X.dit('On pose la pomme sur le pont bleu…', 'cherche');
-      v.pomme(5, 12, 1, function () { var m = K.morceaux(A), t = m.filter(function (g) { var c = g.some(function (i) { return A[i].x < 2; }) ? 4.4 : 5.6; return K.aplomb(A, g, [c, 1, E.POMME]) < 0; }); X.S.bruit('non'); v.pommeTombe(); v.chute(t, function (ids) { return [ids.some(function (i) { return A[i].x < 2; }) ? 1 : -1, 0]; }, function () {
+      v.pomme(5, 12, 1, function () { var m = K.morceaux(A), t = m.filter(function (g) { var c = g.some(function (i) { return A[i].x < 2; }) ? 4.4 : 5.6; return K.aplomb(A, g, [c, 1, E.POMME]) < 0; }); X.S.bruit('non'); v.pommeTombe();
+        v.chute(t.map(function (g) { return g.filter(function (i) { return A[i].y === 9; }); }), function (ids) { return [A[ids[0]].x < 4 ? -0.35 : 0.35, 1]; }, function () {      // chaque moitié bascule : ses plots lâchent, la poutre tombe devant sa pile
         X.apres(700, function () { X.dit('Et maintenant, l’autre…', 'cherche'); v.pomme(dx + 5, 15, dz + 1, function () { X.S.bruit('droit'); X.etat.phase = 'vu'; X.outils(X.gros('suite', 'Et si le trou est plus grand ?'), { suite: loin }); X.dit((q === 'b' ? 'Oui ! ' : 'C’est l’autre qui la porte ! ') + ['La brique jaune attache les deux bleues. Elles s’entraident.', 'La jaune est à cheval sur le joint : la pomme appuie sur les deux côtés à la fois.', 'Sans la jaune, deux moitiés qui basculent chacune de leur côté. Avec elle, une seule poutre, posée sur deux piles.'][X.niv], q === 'b' ? 'joie' : 'oups'); }); });
       }); });
     }

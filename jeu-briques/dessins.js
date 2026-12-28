@@ -4,7 +4,7 @@
   var K = monde.Briques, C = { rouge: '#d8352a', jaune: '#f6bd16', bleu: '#1f62c4', vert: '#2f9a48', orange: '#f07f1a', blanc: '#f2efe6', gris: '#8d97a3', marron: '#8a5230', noir: '#2f3440', ciel: '#58b4e8' };
   function teinte(c, k) { return '#' + [1, 3, 5].map(function (i) { var v = parseInt(c.substr(i, 2), 16); v = Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)); return ('0' + v.toString(16)).slice(-2); }).join(''); }
   function P(x, y, z) { return [(x - z) * 17.3, (x + z) * 10 - y * 8.4]; }
-  function poly(l, c) { return '<path d="M' + l.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L') + 'z" fill="' + c + '" stroke="' + c + '" stroke-width=".6" stroke-linejoin="round"/>'; }
+  function poly(l, c, b) { return '<path d="M' + l.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L') + 'z" fill="' + c + '" stroke="' + (b || c) + '" stroke-width=".9" stroke-linejoin="round"/>'; }
   // les faces d'une pièce, chacune une liste de points [x, y, z] ; celles qui tournent le dos à l'œil ne se dessinent pas
   function faces(p) {
     var s = K.taille(p), a = p.x + 0.03, b = p.x + s[0] - 0.03, e = p.z + 0.03, f = p.z + s[1] - 0.03, y = p.y, h = K.haut(p), r = (p.r || 0) % 4;
@@ -14,7 +14,7 @@
     return F.map(function (z) { return z.map(function (v) { if (!Array.isArray(v)) return v; var X = v[0] - cx, Z = v[2] - cz, i; for (i = 0; i < r; i++) { var t = X; X = -Z; Z = t; } return [cx + X, v[1], cz + Z]; }); }).filter(function (z) { var A = P.apply(null, z[0]), B = P.apply(null, z[1]), D = P.apply(null, z[2]); return (B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]) > 0 || false; });
   }
   function une(p) {
-    var c = C[p.c] || C.rouge, g = faces(p).map(function (z) { return poly(z.slice(0, -1).map(function (v) { return P(v[0], v[1], v[2]); }), teinte(c, z[z.length - 1])); }).join(''), h = K.haut(p);
+    var c = C[p.c] || C.rouge, g = faces(p).map(function (z) { return poly(z.slice(0, -1).map(function (v) { return P(v[0], v[1], v[2]); }), teinte(c, z[z.length - 1]), teinte(c, -0.42)); }).join(''), h = K.haut(p);
     return g + K.plots(p).sort(function (a, b) { return a[0] + a[1] - b[0] - b[1]; }).map(function (q) { var a = P(q[0] + 0.5, h, q[1] + 0.5), b = P(q[0] + 0.5, h + 0.55, q[1] + 0.5); return '<path d="M' + (a[0] - 7.2).toFixed(1) + ' ' + b[1].toFixed(1) + 'V' + a[1].toFixed(1) + 'a7.2 4.2 0 0 0 14.400 0V' + b[1].toFixed(1) + 'z" fill="' + teinte(c, -0.2) + '"/><ellipse cx="' + a[0].toFixed(1) + '" cy="' + b[1].toFixed(1) + '" rx="7.200" ry="4.200" fill="' + teinte(c, 0.26) + '"/>'; }).join('');
   }
   // de l'arrière vers l'avant : a se dessine avant b si a est derrière, à gauche ou dessous

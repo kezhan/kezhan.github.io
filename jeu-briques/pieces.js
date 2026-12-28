@@ -13,17 +13,24 @@
   function cases(p) { var s = taille(p), l = [], i, j; for (i = 0; i < s[0]; i++) for (j = 0; j < s[1]; j++) l.push([p.x + i, p.z + j]); return l; }
   // les plots du dessus : tous, sauf sur un toit, où il n'en reste qu'une rangée, du côté haut. r 0 : la pente descend vers +x ; 1 : +z ; 2 : -x ; 3 : -z
   function plots(p) { var l = cases(p); if (!T[p.t].pente) return l; var r = (p.r || 0) % 4, a = r % 2, v = p[a ? 'z' : 'x'] + (r > 1 ? 1 : 0); return l.filter(function (c) { return c[a] === v; }); }
-  function commun(a, b) { var n = 0, l = cases(b); plots(a).forEach(function (c) { if (l.some(function (d) { return d[0] === c[0] && d[1] === c[1]; })) n++; }); return n; }
-  function dessus(a, b) { return cases(a).some(function (c) { return cases(b).some(function (d) { return c[0] === d[0] && c[1] === d[1]; }); }); }      // l'une au-dessus de l'autre, à n'importe quelle hauteur
+  // le nombre de plots de a sous b : deux rectangles qui se croisent (un toit n'a qu'une rangée de plots, réduite d'abord à son rectangle)
+  function croise(ax, aw, bx, bw) { return Math.max(0, Math.min(ax + aw, bx + bw) - Math.max(ax, bx)); }
+  function commun(a, b) {
+    var A = T[a.t], B = T[b.t], ar = a.r % 2, br = b.r % 2, x = a.x, z = a.z, w = ar ? A.d : A.w, d = ar ? A.w : A.d;
+    if (A.pente) { var r = (a.r || 0) % 4; if (ar) { if (r > 1) z++; d = 1; } else { if (r > 1) x++; w = 1; } }
+    return croise(x, w, b.x, br ? B.d : B.w) * croise(z, d, b.z, br ? B.w : B.d);
+  }
+  function dessus(a, b) { var A = T[a.t], B = T[b.t], ar = a.r % 2, br = b.r % 2; return croise(a.x, ar ? A.d : A.w, b.x, br ? B.d : B.w) > 0 && croise(a.z, ar ? A.w : A.d, b.z, br ? B.w : B.d) > 0; }      // l'une au-dessus de l'autre, à n'importe quelle hauteur
   function chevauche(a, b) { return a.y < haut(b) && b.y < haut(a) && dessus(a, b); }
   // les accroches : [en bas, en haut, combien de plots]
-  function liens(l) { var r = []; l.forEach(function (a, i) { l.forEach(function (b, j) { if (i !== j && haut(a) === b.y) { var n = commun(a, b); if (n) r.push([i, j, n]); } }); }); return r; }
+  function liens(l) { var r = [], H = {}, n = l.length, i, k, L, m; for (i = 0; i < n; i++) (H[l[i].y] = H[l[i].y] || []).push(i); for (i = 0; i < n; i++) { L = H[haut(l[i])]; if (L) for (k = 0; k < L.length; k++) if ((m = commun(l[i], l[L[k]]))) r.push([i, L[k], m]); } return r; }
   // les morceaux : des listes d'indices, le plus gros d'abord ; « sans » : une pièce que l'on retire
   function morceaux(l, sans) {
     var g = l.map(function (_, i) { return i; }), r = {}; function de(i) { while (g[i] !== i) i = g[i]; return i; }
     liens(l).forEach(function (e) { if (e[0] !== sans && e[1] !== sans) g[de(e[0])] = de(e[1]); }); l.forEach(function (_, i) { if (i !== sans) (r[de(i)] = r[de(i)] || []).push(i); });
     return Object.keys(r).map(function (k) { return r[k]; }).sort(function (a, b) { return b.length - a.length; });
   }
+  function combien(l) { var g = [], n = l.length, i; for (i = 0; i < l.length; i++) g.push(i); function de(i) { while (g[i] !== i) i = g[i] = g[g[i]]; return i; } liens(l).forEach(function (e) { var a = de(e[0]), b = de(e[1]); if (a !== b) { g[a] = b; n--; } }); return n; }      // seulement leur nombre
   function poids(p) { var t = T[p.t]; return t.w * t.d * t.h * (t.pente ? 0.65 : 1); }
   function enveloppe(P) { P = P.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }); function demi(Q) { var h = []; Q.forEach(function (p) { while (h.length > 1) { var a = h[h.length - 2], b = h[h.length - 1]; if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0) break; h.pop(); } h.push(p); }); h.pop(); return h; } return demi(P).concat(demi(P.reverse())); }
   // de combien de plots le milieu du poids est à l'intérieur de ce qui touche la table (négatif : ça bascule). « charge » : [x, z, poids] posé dessus
@@ -67,7 +74,7 @@
     var vol = 0, a = 0; l.forEach(function (p) { vol += T[p.t].w * T[p.t].d * T[p.t].h; }); ORDRE.forEach(function (t) { a += reserve(t) * T[t].w * T[t].d * T[t].h; }); if (a < vol) return null;
     while (file.length && reste-- > 0) {
       var e = file.pop(), m = manque(e.l, sac), k = Object.keys(m)[0]; if (!k) { if (e.n === 0 || tient(e.l)) return { l: e.l, change: e.n }; continue; }
-      var suite = []; e.l.forEach(function (p, i) { if (p.t !== k) return; coupes(p).forEach(function (q) { var n = e.l.slice(0, i).concat(q.map(function (x) { var y = { e: p.e }; for (var c in x) y[c] = x[c]; return y; }), e.l.slice(i + 1)), cle = n.map(function (x) { return x.t + x.x + ',' + x.z + ',' + x.y + x.r; }).join(' '); if (vus[cle]) return; vus[cle] = 1; var f = manque(n, sac), g = 0; Object.keys(f).forEach(function (t) { g += f[t]; }); suite.push({ l: n, n: e.n + 1, g: g + (morceaux(n).length - 1) * 3 + n.length * 0.01 }); }); });
+      var suite = []; e.l.forEach(function (p, i) { if (p.t !== k) return; coupes(p).forEach(function (q) { var n = e.l.slice(0, i).concat(q.map(function (x) { var y = { e: p.e }; for (var c in x) y[c] = x[c]; return y; }), e.l.slice(i + 1)), cle = n.map(function (x) { return x.t + x.x + ',' + x.z + ',' + x.y + x.r; }).join(' '); if (vus[cle]) return; vus[cle] = 1; var f = manque(n, sac), g = 0; Object.keys(f).forEach(function (t) { g += f[t]; }); suite.push({ l: n, n: e.n + 1, g: g + (combien(n) - 1) * 3 + n.length * 0.01 }); }); });
       suite.sort(function (x, y) { return y.g - x.g; }); file = file.concat(suite.slice(-24));
     }
     return null;
