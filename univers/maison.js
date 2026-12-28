@@ -7,7 +7,13 @@
   'use strict';
   var N = '#1d2342', MUR = '#fff3dc', ASTRE = '<svg class="gc-astre" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6 6.600.900-4.800 4.600 1.200 6.500L12 17.300l-5.900 3.200 1.200-6.500L2.500 9.400l6.600-.900z"/></svg>';
   function el(b, c, t) { var e = document.createElement(b); if (c) e.className = c; if (t != null) e.textContent = t; return e; }
-  function suivre(z, placer) { placer(); if (window.ResizeObserver) { var s = new ResizeObserver(function () { placer(); }); s.observe(z); return function () { s.disconnect(); }; } addEventListener('resize', placer); return function () { removeEventListener('resize', placer); }; }
+  // les noms tiennent dans leur pièce : tous un peu plus petits (jamais sous 15 px), et sur deux lignes si cela ne suffit pas
+  function ajuster(z, nom) {
+    var l = [].slice.call(z.querySelectorAll('.gc-branche')).map(function (b) { var t = b.querySelector('.gc-nom'); t.classList.remove('serre'); return [t, b.clientWidth - 6]; }), k = 1; if (!l.length) return;
+    l.forEach(function (x) { if (x[0].offsetWidth > x[1]) k = Math.min(k, x[1] / x[0].offsetWidth); }); if (k === 1) return; z.style.setProperty('--nom', Math.max(15, Math.floor(nom * k * 10) / 10) + 'px');
+    l.forEach(function (x) { x[0].classList.toggle('serre', x[0].offsetWidth > x[1]); });
+  }
+  function suivre(z, placer) { placer(); if (document.fonts && document.fonts.status === 'loading') document.fonts.ready.then(function () { if (z.isConnected) placer(); }); if (window.ResizeObserver) { var s = new ResizeObserver(function () { placer(); }); s.observe(z); return function () { s.disconnect(); }; } addEventListener('resize', placer); return function () { removeEventListener('resize', placer); }; }
   function bouton(x, z, f) {
     var b = el('button', 'gc-branche' + (x.part >= 1 ? ' gc-pleine' : '')), v = el('span', 'gc-vue'), d = el('span', 'gc-dessin'), n = el('b', 'gc-nom', x.nom); b.type = 'button'; b.dataset.id = x.id; b.style.setProperty('--c', x.coul); d.innerHTML = x.html || ''; v.appendChild(d); b.appendChild(v); b.appendChild(n);
     b.setAttribute('aria-label', x.nom + (x.part >= 1 ? ', tout allumé' : x.part > 0 ? ', commencé' : '')); if (x.part >= 1) n.insertAdjacentHTML('beforeend', ASTRE); b.onclick = function () { f(x.id, b); }; z.appendChild(b); return b;
@@ -32,7 +38,7 @@
     z.appendChild(devant); if (deux) o.noms.forEach(function (n) { var e = el('span', 'ma-enseigne', n); z.appendChild(e); noms.push(e); });
     function poser(x, l, t, w, h, coupe, lampe, ech) { var b = B[x.id], s = b.style; s.left = l + 'px'; s.top = t + 'px'; s.width = w + 'px'; s.height = h + 'px'; s.clipPath = coupe ? 'polygon(' + coupe + ')' : ''; s.setProperty('--ech', ech || 1); s.setProperty('--lh', (lampe ? lampe[1] : 0) + 'px'); s.setProperty('--lx', (lampe ? lampe[0] : 50) + '%'); }
     function placer() {
-      var W = z.clientWidth, H = z.clientHeight; if (!W || !H) return; var couche = W > H * 1.05, bas = H < 330, ep = bas ? 5 : 7, e = Math.max(11, Math.min(22, Math.min(W, H) / 28)), nom = Math.max(15, Math.min(24, Math.min(W, H * 1.2) / 27)), T = e + (bas ? 6 : 12), svg = '', dev = '', L = o.branches, x, l, s, h, b, f, M = [], i, x2, w, p, v;
+      var W = z.clientWidth, H = z.clientHeight; if (!W || !H) return; var couche = W > H * 1.35, bas = H < 330, ep = bas ? 5 : 7, e = Math.max(11, Math.min(22, Math.min(W, H) / 28)), nom = Math.max(15, Math.min(24, Math.min(W, H * 1.2) / 27)), T = e + (bas ? 6 : 12), svg = '', dev = '', L = o.branches, x, l, s, h, b, f, M = [], i, x2, w, p, v;
       z.style.setProperty('--nom', nom.toFixed(1) + 'px'); z.style.setProperty('--t', Math.round(bas ? 62 : Math.min(120, Math.min(W, H) / 5)) + 'px'); z.dataset.sens = couche ? 'couche' : 'debout'; z.classList.toggle('ma-basse', bas);
       if (!deux && !couche) {            // debout : le grenier, puis deux et deux
         s = H - 62; l = Math.min(W - 2 * (e * 1.4 + ep) - 4, (s - T) * 0.86); x = (W - l) / 2; h = s - T; b = T + h * 0.2; f = h * 0.38; i = (s - T - f - 2 * ep) / 2; M = [[x, T, l, b, s, 0]];
@@ -62,12 +68,12 @@
       fond.setAttribute('viewBox', '0 0 ' + W + ' ' + H); devant.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
       fond.innerHTML = sol + ar + M.map(function (m, j) { return maison(m, o.toits[j], e, ep); }).join('') + svg; devant.innerHTML = dev + M.map(function (m, j) { return bordToit(m, o.toits[j], e, ep); }).join('') + (H - s > 24 ? fleurs(14, W, s + 11) : '');
       noms.forEach(function (n, j) { n.style.setProperty('--c', o.toits[j]); n.style.left = M[j][0] + M[j][2] / 2 + 'px'; n.style.top = M[j][1] - e * 0.35 + 'px'; });
-      if (R.quand) R.quand();
+      ajuster(z, nom); if (R.quand) R.quand();
     }
     R.noeud = function (id) { return B[id]; }; R.placer = placer; R.fin = suivre(z, placer); return R;
   };
 
-  window.Maison.outils = { el: el, suivre: suivre, bouton: bouton, clair: clair };
+  window.Maison.outils = { el: el, suivre: suivre, ajuster: ajuster, bouton: bouton, clair: clair };
 
   window.Piece = function (zone, o) {
     var z = el('div', 'gc ma ma-dedans'), f = el('div', 'ma-fond'), B = {}, n = o.branches.length, R = { zone: z }; f.innerHTML = o.fond || ''; z.style.setProperty('--c', o.coul); zone.appendChild(z); z.appendChild(f); o.branches.forEach(function (x) { B[x.id] = bouton(x, z, o.toucher); });

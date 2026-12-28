@@ -81,7 +81,7 @@
   function perdre(c) {
     var faits = objet(memo.ranges[c.id]), x = c.perdus.filter(function (o) { return !faits[o.id]; })[0], pris = false, b; if (!x) return null;
     b = bouton('perdu', '', null); b.dataset.objet = x.id; b.dataset.ou = x.ou; var v = el('span', 'vue'); v.innerHTML = SC.objet(x.id); met(b, v, el('span', '', 'Où ranger ' + x.nom + ' ?')); carteVue.zone.appendChild(b);
-    function placer() { var j = carteVue.jardin, haute; if (!j) return; haute = j[3] > 90; b.classList.toggle('haute', haute); b.style.left = j[0] + j[2] / 2 + 'px'; b.style.bottom = Math.max(3, Math.min(carteVue.zone.clientHeight - b.offsetHeight - 4, carteVue.zone.clientHeight - j[1] - j[3] / 2 - b.offsetHeight / 2)) + 'px'; }
+    function placer() { var j = carteVue.jardin, haute; if (!j) return; haute = j[3] > 90; b.classList.toggle('haute', haute); b.style.fontSize = ''; for (var f = parseFloat(getComputedStyle(b).fontSize); haute && f > 15 && b.lastChild.scrollWidth > j[2] - 26; f--) b.style.fontSize = f - 1 + 'px'; b.style.maxWidth = haute ? j[2] - 4 + 'px' : ''; b.style.left = j[0] + j[2] / 2 + 'px'; b.style.bottom = Math.max(3, Math.min(carteVue.zone.clientHeight - b.offsetHeight - 4, carteVue.zone.clientHeight - j[1] - j[3] / 2 - b.offsetHeight / 2)) + 'px'; }
     carteVue.quand = placer; placer();
     function prendre(oui) { pris = oui; b.classList.toggle('prise', oui); if (oui) dit('Où rangerais-tu ' + x.nom + ' ? Touche une pièce.'); }
     function essayer(id) {

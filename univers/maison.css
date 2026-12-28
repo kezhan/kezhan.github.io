@@ -47,3 +47,4 @@
 @media (min-width: 480px) { .perdu.haute { max-width: 150px; } }
 .fr[data-sens="couche"].fr-epoques .gc-astre { display: none; } .fr[data-sens="couche"].fr-epoques .gc-pleine .gc-nom { padding-right: .6em; background: #ffe27a; }
 @media (max-height: 480px) { .perdu.haute { padding: 5px 9px; gap: 3px; font-size: 16px; } .perdu.haute .vue { width: 44px; height: 44px; } }
+.ma .gc-nom.serre { white-space: normal; width: max-content; max-width: calc(100% - 6px); padding: 1px .3em; line-height: 1.02; text-align: center; border-radius: .7em; }
