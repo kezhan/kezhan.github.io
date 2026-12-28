@@ -1077,3 +1077,12 @@ Lu en résumé de recherche, pas page entière.
 - Binnig et Rohrer, 1981 ; Eigler, 1989, 35 atomes de xénon, 22 heures : https://www.ibm.com/history/scanning-tunneling-microscope
 - Calculé par nous : loupe de 12 cm de foyer, grossissement 12 ÷ (12 − distance) ; bille de verre, environ 320 ÷ diamètre en millimètres.
 - Écrit de mémoire, à recouper : les microscopes en papier à bille, la limite d’environ 1 000 fois avec la lumière, la taille des grains de pollen et du cheveu (ordres de grandeur), des centaines de lettres de van Leeuwenhoek.
+
+## « S’orienter » (`cartes/objets/orienter.js`, 28/12/2026)
+- Hōkūle‘a et Mau Piailug, 1976, d’Hawaï à Tahiti sans instrument, 31 jours : https://hokulea.com/polynesian-wayfinding/ et https://en.wikipedia.org/wiki/Mau_Piailug
+- Étoiles : positions connues (ascension droite, déclinaison) écrites dans `ASTRES`, de mémoire, à recouper ; « environ cinq fois » l’écart de Merak à Dubhe s’en déduit (28,7 ÷ 5,4 = 5,3).
+- Shen Kuo, 1088 (l’aiguille frottée à l’aimant), puis Zhu Yu, 1111-1119 (en mer) : https://en.wikipedia.org/wiki/History_of_the_compass , https://en.wikipedia.org/wiki/Zhu_Yu_(author) et https://spectrum.ieee.org/history-lesson-the-magnetic-compass
+- Octant : Hadley et Godfrey, 1730-1731 ; les deux miroirs doublent l’angle : https://www.mhs.ox.ac.uk/animateit/octant/ et https://en.wikipedia.org/wiki/Octant_(instrument) . Sextant de John Bird, 1757 : une seule source (Wikipédia), d’où « une trentaine d’années après ».
+- Harrison, essai en Jamaïque en 1761 : https://www.rmg.co.uk/stories/time/harrisons-clocks-longitude-problem . Fin de H4 : 1759 ou 1760 selon les sources, la date n’est donc pas donnée. Erreur de 5,1 s à l’arrivée : https://pro.unibz.it/staff2/fzavatti/corso/harrison.html
+- GPS : premier satellite en 1978, pleine capacité déclarée le 27 avril 1995 (U.S. Air Force) ; la NASA écrit 1993 : https://media.defense.gov/2023/Feb/10/2003159890/-1/-1/1/GPS%20FACTSHEET.PDF . Gladys West : https://spectrum.ieee.org/gladys-west-hidden-figure-gps
+- Calculé : 360 ÷ 24 = 15° par heure ; 4 s font 1 minute d’angle, soit 1 mille marin (1 852 m) à l’équateur ; la lumière fait 300 km en 1 ms.
