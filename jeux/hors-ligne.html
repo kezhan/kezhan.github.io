@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’application : installer, jouer sans réseau</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Installer les jeux sur l’écran d’accueil et les garder sur la tablette pour jouer sans réseau.">
+<meta name="theme-color" content="#2d9fd3">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icones/icone-180.png"><link rel="icon" href="icones/icone-192.png">
+<link rel="stylesheet" href="../joueurs/style.css">
+<style>
+.jauge { height: 14px; border-radius: 7px; background: #e6e1d6; overflow: hidden; margin: 10px 0; } .jauge i { display: block; height: 100%; width: 0; background: #3fa66a; } ol { margin: 6px 0 0; padding-left: 26px; } li { margin: 6px 0; } .carte { margin-bottom: 14px; } .carte p { line-height: 1.35; } .icone { width: 84px; border-radius: 20px; float: right; margin: 0 0 8px 12px; } #mot:empty { display: none; }
+</style>
+</head>
+<body>
+<main>
+<header><a class="bouton" href="./">← Jeux</a><h1>L’application</h1></header>
+<p class="carte" id="reseau" role="status" hidden></p>
+<section class="carte"><img class="icone" src="icones/icone-192.png" alt="" width="84" height="84"><h2>1. L’installer</h2>
+  <p id="deja" hidden>L’application est ouverte en ce moment. Tout est prêt.</p>
+  <button type="button" class="fort" id="installer" hidden>Installer sur cet appareil</button>
+  <div id="pomme" hidden><p>Sur un iPad ou un iPhone, dans Safari :</p><ol><li>Avant tout, si un enfant a déjà joué ici : <a href="../joueurs/parents.html">espace des parents</a>, « Exporter tout ».</li><li>Touchez le bouton Partager, le carré avec une flèche vers le haut.</li><li>Choisissez « Sur l’écran d’accueil ».</li><li>Ouvrez l’application. Si les joueurs n’y sont pas, importez le fichier dans l’espace des parents.</li></ol><p class="note">Une application de l’écran d’accueil peut avoir sa propre mémoire, séparée de Safari. Gardez les jeux (étape 2) depuis l’application elle-même.</p></div>
+  <p id="menu" hidden>Dans le menu du navigateur, choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p>
+</section>
+<section class="carte" id="jeux"><h2>2. Garder les jeux</h2><p>Pour la voiture, l’avion ou la campagne. À faire une fois, avec une bonne connexion.</p><p class="etat" role="status">…</p><div class="jauge"><i></i></div><button type="button" class="fort garder">Garder</button><p class="note">Un jeu déjà ouvert une fois avec du réseau est gardé tout seul, en partie. Académia et l’Île aux Mots se gardent à part : ouvrez-les une fois avec du réseau, et laissez-les ouvertes une minute.</p></section>
+<section class="carte" id="piano"><h2>Le piano aussi</h2><p>Toutes les partitions, pour jouer sans réseau.</p><p class="etat" role="status">…</p><div class="jauge"><i></i></div><button type="button" class="garder">Garder</button></section>
+<p class="carte" id="mot" role="status"></p>
+<section class="carte"><h2>Bon à savoir</h2><p>Avec du réseau, on joue toujours à la dernière version. Sans réseau, on joue à celle qui est gardée. Les joueurs, leurs points et leurs badges sont à part : rien ne les efface ici. Sans réseau, les vidéos venues d’ailleurs ne marchent pas, et la voix dépend de l’appareil.</p><button type="button" id="enlever" hidden>Enlever les jeux gardés</button></section>
+</main>
+<script src="hors-ligne.js"></script>
+</body>
+</html>

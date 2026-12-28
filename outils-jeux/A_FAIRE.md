@@ -41,20 +41,20 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## Le site
 - [K3](tickets/K3.md) Le graphisme suit le niveau, dans tous les jeux
-- [X4](tickets/X4.md) Une vraie application, Android et Apple
 - [X3](tickets/X3.md) Vidéos de Khan Academy
 - [C1](tickets/C1.md) Safari : série difficile
 - [C2](tickets/C2.md) Abeilles : série difficile
 - [C3](tickets/C3.md) Sentier : série difficile
 - [D4](tickets/D4.md) L'essai du premier contact, partie cartes
 - [E1](tickets/E1.md) La police dans le site
-- [E2](tickets/E2.md) Jouer sans connexion
 - [E3](tickets/E3.md) La voix du système
 - [F1](tickets/F1.md) Jeux de Noël : séries difficiles
 - [G1](tickets/G1.md) Réécouter les 30 sons chinois (il faut une personne)
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [K33](tickets/K33.md) Les portes des dix-huit autres histoires, et trois mots de plus
+- [M8](tickets/M8.md) Signalements déjà là dans six jeux
 - [K34](tickets/K34.md) Les grandes cartes, la suite : vivant, français, musique, arts
 - [GR21](tickets/GR21.md) Les grandes cartes : quelques images à faire nous-mêmes
 - [GR22](tickets/GR22.md) Le safari de près, les derniers détails
@@ -63,8 +63,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H20](tickets/H20.md) Les grandes découvertes : autour des dix premières
 - [K32](tickets/K32.md) Calculer malin, la suite
 - [GR19](tickets/GR19.md) Jouer ensemble : les instruments de chaque pays
-- [K28](tickets/K28.md) Prendre du recul : plusieurs petites histoires autour d’une chose, et des questions
-- [H18](tickets/H18.md) Le sens des mots dans leur langue d’origine
 - [GR18](tickets/GR18.md) La scène : un haka, avec des personnes maories
 - [M7](tickets/M7.md) Les grandes découvertes : relire les faits dits de mémoire
 - [M6](tickets/M6.md) La scène : faire relire les huit danses par des personnes qui les dansent
