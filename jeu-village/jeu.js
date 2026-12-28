@@ -23,9 +23,10 @@
   $('#son').onclick = function () { S.muet = !S.muet; if (S.muet) S.taire(); garder(JOURNAL, { muet: S.muet }); boutonSon(); };
 
   /* ---------- l'accueil : la carte du village ---------- */
+  // « Range la carte » reprend tout : elle ne brille qu'après cinq situations
   function conseil() {
-    var n = niveau(), l = V.liste.filter(function (x) { return !memo.faits[x.id]; }); if (n === null) return l[0] || null;
-    return l.filter(function (x) { return x.niv >= n - 2; }).sort(function (a, b) { return a.niv - b.niv; })[0] || l[l.length - 1] || null;
+    var n = niveau(), t = V.liste.filter(function (x) { return !memo.faits[x.id]; }), l = t.filter(function (x) { return x.lieu < 5; }), c = t.filter(function (x) { return x.lieu === 5; })[0]; if (c && (!l.length || V.liste.length - t.length === 5)) return c; if (n === null || !l.length) return l[0] || null;
+    l.sort(function (a, b) { return a.niv - b.niv || V.liste.indexOf(a) - V.liste.indexOf(b); }); var m = l[l.length - 1].niv; return l.filter(function (x) { return x.niv >= Math.min(m, n - 2); })[0];
   }
   var lieu = 0;
   function du(i) { return V.liste.filter(function (x) { return x.lieu === i; }); }
