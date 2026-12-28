@@ -60,7 +60,7 @@
     ['Les crêpes', 'Pour commencer, casse deux œufs dans un bol.', 'Ajoute la farine et le lait sur les œufs.', 'Verse ensuite la pâte dans la poêle.', 'Enfin, mange la crêpe bien chaude !'],
     ['Le voyage de l’eau', 'Le soleil chauffe la mer.', 'Un peu d’eau s’envole alors en vapeur.', 'Là-haut, il fait froid : cette vapeur devient un nuage.', 'Quand ses gouttes sont trop lourdes, il pleut.'],
     ['La lettre', 'Nina écrit une lettre à sa cousine.', 'Elle la glisse dans une enveloppe et colle un timbre.', 'Le facteur emporte l’enveloppe loin d’ici.', 'Trois jours plus tard, la cousine répond.'],
-    ['Du blé au pain', 'Le fermier sème le blé.', 'L’été, il coupe les épis bien murs.', 'Le meunier écrase leurs grains : voilà la farine.', 'Avec cette farine, la boulangère fait le pain.']];
+    ['Du blé au pain', 'Le fermier sème le blé.', 'L’été, il coupe les épis tout dorés.', 'Le meunier écrase leurs grains : voilà la farine.', 'Avec cette farine, la boulangère fait le pain.']];
   // un texte court, et la fiche à remplir avec (« * » : une place)
   C.FICHES = [
     ['le castor', 'Avec ses dents orange et solides, le castor coupe des arbres. Il se nourrit de leur écorce. Avec les branches, il construit un barrage sur la rivière.', 'Couleur de ses dents : *. | Il mange : *. | Il construit : *.', ['orange', 'de l’écorce', 'un barrage'], 'du poisson'],
