@@ -231,3 +231,5 @@ h1 { font-weight: 800; font-size: max(27px, calc(var(--u) * 6)); color: var(--ro
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+#versNombres { display: inline-grid; place-items: center; align-self: center; min-height: 52px; padding: 4px 26px; border-radius: 26px; background: #1c5fa8; color: #fff; box-shadow: 0 4px 0 #123f70; font-weight: 800; font-size: 20px; text-decoration: none; }
+@media (max-height: 480px) { #versNombres { min-height: 44px; font-size: 17px; } }
