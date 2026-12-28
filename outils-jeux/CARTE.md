@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 122 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 123 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -27,7 +27,7 @@
 - `jeu-histoires` (Français) Comprendre une histoire, la remettre en ordre, en inventer une.
 - `jeu-poste` (Français) Trier le courrier et écrire une vraie lettre.
 - `jeu-riviere` (Nombres et calcul) Une même scène, quatorze façons de l’écrire, puis sa page. Au-delà du programme.
-- `jeu-recits` (Français) Vivre une scène d’un grand récit, en lire un passage, le dire. Au-delà du programme.
+- `jeu-spectacle` (Vivre et grandir) Connaître une œuvre, dire et défendre son avis. Au-delà du programme.
 - `jeu-gazette` (Nombres et calcul) Mesurer, ranger, résumer, démasquer, sonder. En partie au-delà du programme.
 
 ## Sciences
@@ -80,7 +80,7 @@
 - `jeu-orchestre` (Musique et arts) Reconnaître les instruments et jouer ensemble.
 - `jeu-solfege` (Musique et arts) Lire les notes et les durées.
 - `jeu-danse` (Vivre et grandir) Sentir la pulsation, apprendre des pas, composer. Au-delà du programme.
-- `jeu-spectacle` (Vivre et grandir) Connaître une œuvre, dire et défendre son avis. Au-delà du programme.
+- `jeu-ensemble` (Techniques et numérique) Tenir sa partie dans un orchestre, suivre ou donner le temps. Au-delà du programme.
 - `jeu-carnet-musique` (Musique et arts) Préparer son cours de musique, cinq minutes par jour. Au-delà du programme.
 - `jeu-instruments` (Techniques et numérique) Jouer de huit instruments, et comprendre les cordes du monde. Au-delà du programme.
 - `jeu-son` (Techniques et numérique) Voir et écouter le son : aigu, grave, fort, doux, les gammes. Au-delà du programme.
@@ -110,6 +110,7 @@
 - `jeu-chinois` (Langues) Écrire et dire des caractères chinois.
 - `jeu-origines` (Français) D’où viennent les mots et les choses de tous les jours. Au-delà du programme.
 - `jeu-raconter` (Français) Préparer une blague ou une histoire vraie, puis la dire à quelqu’un.
+- `jeu-recits` (Français) Vivre une scène d’un grand récit, en lire un passage, le dire. Au-delà du programme.
 
 ## Le village
 
@@ -180,6 +181,7 @@
 - **relier** `jeu-solfege`, `jeu-melodies`, `jeu-rythmes`, `jeu-orchestre`, `partitions`, `jeu-carnet-musique`, `jeu-instruments`, `jeu-son`, `jeu-notes` : Lire les notes, entendre les hauteurs, tenir le rythme, diriger, jouer au piano, au xylophone, à la batterie, à la flûte, au ukulélé et à la guitare, le carnet pour préparer son cours, le labo pour comprendre le son, et la note en vrai pour la fabriquer à la maison et la faire entendre au micro : un seul chemin de musique (ticket K17).
 - **relier** `jeu-frise`, `jeu-histoire`, `jeu-musee`, `jeu-mythes` : La grande frise montre cinq parties du monde qui avancent ensemble, et fait agir sur une cause ; la machine range les objets de six époques, le musée montre les œuvres, le théâtre joue les récits. La frise mène aux trois.
 - **relier** `jeu-origines`, `jeu-frise`, `jeu-langues` : La malle part d’un mot ou d’un objet de tous les jours et remonte à sa raison ; la frise montre les époques, l’école des langues apprend à parler. La malle mène aux deux.
+- **relier** `jeu-ensemble`, `jeu-orchestre`, `jeu-grandes-musiques`, `jeu-rythmes`, `jeu-instruments`, `jeu-carnet-musique` : Jouer ensemble met plusieurs personnes autour du même morceau : chacun tient sa partie, la musique attend, un doigt dirige, un vrai instrument se joint. L’orchestre des lutins apprend à reconnaître les instruments et à diriger un défi, les grandes musiques font entrer dans une œuvre, les rythmes entraînent seul, le kiosque fait essayer un instrument, le carnet suit un cours. Le jeu mène à tous.
 - **relier** `jeu-scene`, `jeu-films`, `jeu-danse`, `jeu-raconter` : La scène fait agir : dire deux mots de six façons, placer des acteurs et une lampe, frapper le rythme de huit danses du monde et en faire les pas, tenir la caméra, monter trois images. Le petit cinéma raconte une œuvre en mouvement, le studio de danse apprend des chorégraphies entières, « À toi de raconter » prépare une histoire à dire.
 - **relier** `jeu-grandes-oeuvres`, `jeu-films`, `jeu-musee`, `jeu-artistes`, `jeu-regards` : Les grandes œuvres fait agir sur une vraie image : la loupe, les lignes cachées, la lumière ou la couleur que l’on éteint, le cadre, l’arche à monter, sa propre version ; le petit cinéma raconte une œuvre en mouvement, le musée en montre soixante, l’atelier des artistes fait peindre à leur manière, celui des regards change de façon de voir une pomme. Le jeu reprend les images du cinéma et du musée, sans les copier.
 - **relier** `jeu-grandes-musiques`, `jeu-melodies`, `jeu-regards`, `jeu-notes` : Les grandes musiques fait entrer dans une œuvre précise : l’écouter en entier, en suivre l’air, en séparer les voix, la diriger, la changer, la rejouer, et lire son histoire ; la boîte à mélodies fait inventer, l’atelier des regards va du battement au style avec un seul air, la note en vrai se fabrique à la maison. Le jeu mène à tous.
