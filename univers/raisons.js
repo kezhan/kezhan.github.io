@@ -1957,6 +1957,12 @@
   de('t:kathak', {
     'j:jeu-scene': 'Des grelots aux chevilles, seize temps, et une statue juste sur UN. Entre dans la cour du palais.'
   });
+  de('t:claquettes', {
+    'j:jeu-scene': 'Un fer sous la pointe, un fer sous le talon : tes pieds deviennent un tambour. Entre, le plancher t’attend.'
+  });
+  de('t:bharata', {
+    'j:jeu-scene': 'Des genoux en losange, des mains en fleur, des grelots. Entre dans la salle aux piliers, et frappe.'
+  });
   de('t:devine', {
     'j:jeu-scene': 'Le rideau est fermé, tu n’as que tes oreilles. Entre, et devine quelle danse se cache derrière.'
   });

@@ -191,7 +191,7 @@ window.ILE_DES_JEUX = {
      texte: "Entrer dans onze grandes œuvres, de la vague de Hokusai au pont du Gard, d’une proue māori à une tunique du Pérou. On cherche à la loupe, on trace les lignes cachées, on éteint une lumière, on change le cadre, on bâtit une arche, on refait à sa façon. Et derrière chacune, une vraie histoire.",
      apercu: '../jeux/apercus/jeu-grandes-oeuvres.jpg'},
     {dossier: 'jeu-scene', titre: "La scène", quartier: 'monde',
-     texte: "Trois salles où l’on fait au lieu de regarder. Au théâtre, on dit « Viens ici » de six façons, on place les acteurs et la lampe, on joue Molière à deux. À la danse, on écoute, on frappe et on danse la valse, le samba, le flamenco, le sabar, le lion et le kathak. Au cinéma, on filme, on éclaire, on monte et on invente les bruits.",
+     texte: "Trois salles où l’on fait au lieu de regarder. Au théâtre, on dit « Viens ici » de six façons, on place les acteurs et la lampe, on joue Molière à deux. À la danse, on écoute, on frappe et on danse la valse, le samba, le flamenco, le sabar, le lion, le kathak, les claquettes et le bharatanatyam. Au cinéma, on filme, on éclaire, on monte et on invente les bruits.",
      apercu: '../jeux/apercus/jeu-scene.jpg'},
     {dossier: 'jeu-musee', titre: "Le musée du monde", quartier: 'monde',
      texte: "Une longue frise à faire glisser, avec soixante œuvres du monde entier : livres, tableaux, sculptures, monuments, musiques, théâtre, danse et films. Chacune se découvre par un geste, puis on cherche qui a inspiré qui.",
