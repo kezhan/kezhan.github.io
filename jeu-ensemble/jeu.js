@@ -162,7 +162,7 @@
     function finir() {
       var vrai = M.vraiment(), P = S.O(), t; if (P && !S.fige()) P.bravo(S.heure() + 0.05); if (chef && vrai) reussi('chef'); if (o.mode === 'jouer' && vrai) reussi(m.id); if (o.mode === 'vrai' && o.micro && vrai) reussi('vrai'); t = chef ? T.chefFin : o.mode === 'vrai' ? T.vraiFin : !n ? ['Quel concert dans la cuisine !', 'Quel concert dans la cuisine ! Merci aux casseroles.'] : !vrai ? T.finOrdi : n > 1 ? T.fin : T.finSeul;
       var l = [bouton('Encore', 'fort', function () { S.ouvrir(); concert(o); }, 'encore')]; if (o.mode === 'jouer') l.push(bouton(n > 1 ? 'Échangez vos places' : 'Une autre place', '', function () { places(m); }, 'tourne')); if (o.mode !== 'cuisine') l.push(bouton('Un autre morceau', '', function () { choisir(o.mode); }, 'suite'));
-      feuille(chef ? 'Bravo, chef !' : 'C’était votre concert !', t, l, o.mode === 'vrai' && !o.micro ? function (z2) { z2.appendChild(bouton(T.parent, '', function () { this.disabled = true; parent(z2, 'labo/ensemble/' + m.id.replace(/_/g, '-'), m.titre, 'Jouer « ' + m.titre + ' » sur son instrument avec l’orchestre'); }, 'maison')); } : null, m.dit);
+      feuille(chef ? 'Bravo, chef !' : n === 1 ? 'C’était ton concert !' : 'C’était votre concert !', t, l, o.mode === 'vrai' && !o.micro ? function (z2) { z2.appendChild(bouton(T.parent, '', function () { this.disabled = true; parent(z2, 'labo/ensemble/' + m.id.replace(/_/g, '-'), m.titre, 'Jouer « ' + m.titre + ' » sur son instrument avec l’orchestre'); }, 'maison')); } : null, m.dit);
     }
     X = A; return A;
   }
