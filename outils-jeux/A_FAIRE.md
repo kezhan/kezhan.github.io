@@ -54,8 +54,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [V5](tickets/V5.md) Drapeaux jumeaux : relire les sources en entier, et de vraies photos
 - [H27](tickets/H27.md) Et avec tes briques ? La suite : balance, plan incliné, voûte, village, fractions, symétrie
 - [GR35](tickets/GR35.md) Jouer ensemble : faire relire les instruments du monde
-- [GR33](tickets/GR33.md) Atelier des histoires : l’écran reste vide sur une tablette
-- [GR34](tickets/GR34.md) Le musée et les mille regards : l'image à mi-largeur sur une tablette debout
 - [S1](tickets/S1.md) À l'auteur : un site dédié aux jeux, se faire connaître, et plus tard la publicité
 - [GR26](tickets/GR26.md) Le safari : ce qui reste après GR23, et retrouver de la marge
 - [D13](tickets/D13.md) Luxembourg en vrai : ses grands lieux en 3D, avec un secret à trouver sur place
