@@ -17,7 +17,7 @@
   'use strict';
   var monde = typeof window === 'undefined' ? globalThis : window, L = monde.LettresEcrites, C = monde.Cursive;
   // au-delà, c'est un défaut (en centièmes du corps des petites lettres, sauf rapports et pentes)
-  var S = { ouvert: 31, maigre: 0.42, ligne: 31, haut: 0.7, bas: 44, jambe: 0.5, pente: 0.4, loin: 120, loinLie: 95, serre: -20, serreLie: -44, taille: 0.36, liaison: 30, accent: 52, barre: 14, suit: 17 };
+  var S = { ouvert: 31, maigre: 0.42, ligne: 31, haut: 0.7, bas: 44, jambe: 0.5, pente: 0.37, loin: 120, loinLie: 95, serre: -20, serreLie: -44, taille: 0.36, liaison: 30, accent: 52, barre: 14, suit: 17 };
   var POIDS = { sens: 10, ouvert: 8, haut: 7.2, ligne: 7, jambe: 6.8, maigre: 6, liaison: 5.6, accent: 5.4, bas: 5.2, taille: 5, serre: 4.6, loin: 4.4, pente: 4.2, ordre: 2, petit: 3, grand: 2.5 };
 
   function mediane(a) { a = a.slice().sort(function (x, y) { return x - y; }); var n = a.length; return !n ? 0 : n % 2 ? a[n >> 1] : (a[n / 2 - 1] + a[n / 2]) / 2; }
