@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calculer malin. L’école des petits sorciers</title>
+<script src="../joueurs/joueurs.js"></script>
+<script src="../joueurs/calcul.js"></script>
+<meta name="description" content="9 × 8 ? 10 × 8, moins 8 ! Onze ruses pour calculer de tête : on voit pourquoi elles marchent, on compare les chemins, puis on choisit le plus court.">
+<meta name="theme-color" content="#1d1438">
+<link rel="icon" href="data:,">
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="malin.css">
+</head>
+<body>
+<header>
+  <a id="retour" href="index.html" aria-label="Retour aux potions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Potions</span></a>
+  <button type="button" id="maison" hidden aria-label="La carte des ruses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>La carte</span></button>
+  <b id="titre"></b>
+  <button type="button" class="rond" id="redire" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z"/><path d="M8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg></button>
+  <button type="button" class="rond" id="son" aria-pressed="false" aria-label="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path class="ondes" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.600 7.600 0 0 1 0 11"/><path class="croix" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
+</header>
+<main>
+  <div id="parole"><div id="ami" aria-hidden="true"></div><div class="bulle"><p id="bulle" aria-live="polite"></p><div id="points" role="img" aria-label=""></div></div></div>
+  <section id="page"></section>
+</main>
+<script src="dessin.js"></script>
+<script src="../jeu-frise/voix.js"></script>
+<script src="ruses.js"></script>
+<script src="malin.js"></script>
+</body>
+</html>
