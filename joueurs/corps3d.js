@@ -107,7 +107,7 @@ export async function corps(j, o = {}) {
   objet.traverse(x => { if (x.isMesh) { x.castShadow = x.receiveShadow = true; x.frustumCulled = false; } });
 
   const poser1 = (n, v, q, e) => { os[NO[n]].matrix.compose(v, q, e || UN); }, vers = (q, a, b) => _q.setFromUnitVectors(a, b).clone().multiply(q), demi = (a, b) => a.clone().slerp(b, 0.5);
-  let t = 0, dernierA = 0, actif = 0, coup = 0, avantP = null; if (danse) p.mine('doux'); const rT = ressort(3, 2.6, 0.5), rY = ressort(1, 3.2, 0.35), rA = ressort(1, 2.2, 0.45);
+  let t = 0, dernierA = 0, actif = 0, coup = 0, avantP = null; if (danse) p.mine('doux'); const rT = ressort(3, 2.6, 0.5), rY = ressort(1, 3.2, 0.35), rA = ressort(1, 2.2, 0.45), rB = ressort(2, 5.2, 0.5);      // rB : le buste dépasse un peu, puis se cale
   // le visage suit l'effort : au dojo, il se concentre dès qu'il bouge et ouvre la bouche au moment du coup ; en danse, il sourit, et regarde la main qui monte
   function visage(P, dt) {
     let v = 0, haut = null; ['G', 'D'].forEach(c => { const m = membres[c].m; v = max(v, Math.hypot(m.v[0], m.v[1], m.v[2])); if (avantP) v = max(v, Math.hypot(...[0, 1, 2].map(i => P['p' + c][i] - avantP[c][i])) / dt); if (!haut || m.x[1] > haut.x[1]) haut = m; }); avantP = { G: P.pG.slice(0, 3), D: P.pD.slice(0, 3) };
@@ -116,7 +116,7 @@ export async function corps(j, o = {}) {
     p.mine(actif > 0 ? 'concentre' : 'calme'); if (v > 3.1 && coup < -0.25) { coup = 0.3; p.mine('effort', 0.3); } if (actif > 0) p.regarder(0, 0, 0.4);
   }
   function poser(P, dt = 0) {
-    t += dt; const vie = dt > 0 ? 1 : 0, sou = sin(t * 1.75), b = V(P.b[0] + sin(t * 0.83) * 0.005 * vie, P.b[1] + sou * 0.0035 * vie, P.b[2]), a = P.a, F = Q().setFromAxisAngle(HAUT, a), H = Q().setFromAxisAngle(HAUT, a + P.v), T = H.clone().multiply(_q.setFromAxisAngle(AX, P.p + sou * 0.008 * vie)), B = Q().setFromAxisAngle(HAUT, a + P.v * 0.85), elan = rY.suivre([P.b[1]], dt)[0] - P.b[1], gonfle = 1 + elan * 0.55;
+    t += dt; const vie = dt > 0 ? 1 : 0, sou = sin(t * 1.75), b = V(P.b[0] + sin(t * 0.83) * 0.005 * vie, P.b[1] + sou * 0.0035 * vie, P.b[2]), a = P.a, F = Q().setFromAxisAngle(HAUT, a), bu = rB.suivre([P.v, P.p], dt), H = Q().setFromAxisAngle(HAUT, a + bu[0]), T = H.clone().multiply(_q.setFromAxisAngle(AX, bu[1] + sou * 0.008 * vie)), B = Q().setFromAxisAngle(HAUT, a + P.v * 0.85), elan = rY.suivre([P.b[1]], dt)[0] - P.b[1], gonfle = 1 + elan * 0.55;
     if (abs(a - dernierA) > 3) rA.caler(); dernierA = a; const retard = rA.suivre([a], dt)[0] - a;
     const Ve = demi(B, T), pV = REPOS.ventre.clone().applyQuaternion(Ve).add(b), pP = REPOS.poitrine.clone().applyQuaternion(T).add(b); poser1('bassin', b, B); poser1('ventre', pV, Ve, V(1 / sqrt(gonfle), gonfle, 1 / sqrt(gonfle))); poser1('poitrine', pP, T, V(1 + sou * 0.008 * vie, 1, 1 + sou * 0.02 * vie));
     bassin.position.copy(b); bassin.quaternion.copy(B); buste.position.copy(b); buste.quaternion.copy(T); const rt = rT.suivre([P.t - P.p * 0.25, -P.v * 0.92, 0], dt); tete.rotation.set(rt[0] + sin(t * 0.9) * 0.018 * vie, rt[1] + max(-0.5, min(0.5, retard * 0.35)) + sin(t * 0.47) * 0.045 * vie, sin(t * 0.61) * 0.022 * vie - rT.v[1] * 0.02);

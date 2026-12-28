@@ -2169,6 +2169,20 @@ Lu en résumé de recherche, pas page entière.
 - Dessinés pour le jeu, pas historiques : les gestes, les cartes de géographie simplifiées, le journal de Boston, la scène de théâtre.
 - Les liens entre histoires (`LIENS`) ne disent que des faits du tableau. Les essais en vrai (`ESSAIS`) sont des gestes courants, sans source cherchée : les bosses du poing pour les mois de 31 jours, et les douze morceaux de doigts, qui restent une idée et non la preuve de l’origine de soixante.
 
+## Safari et dinosaures en 3D (GR1, décembre 2026)
+
+Lu en extraits seulement (les résumés d'une recherche), pas les articles entiers.
+
+| Ce que le jeu montre | Ce que disent les sources | Sources | Lu |
+|---|---|---|---|
+| Aucune herbe chez les dinosaures ; un sol de terre, de mousse et de fougères | restes de graminées dans des excréments fossiles de la toute fin du Crétacé, en Inde : l'herbe existait donc à peine, et ce sont les premières traces sûres. Aucune trace d'herbe ni de fleur au Jurassique | [Prasad et collègues, Science, 2005](https://ui.adsabs.harvard.edu/abs/2005Sci...310.1177P/abstract) ; [Nature](https://www.nature.com/news/2005/051114/full/news051114-13.html) ; [National Park Service](https://www.nps.gov/dino/learn/nature/morrison-formation.htm) | extrait |
+| Jurassique : conifères, ginkgos, cycas, fougères arborescentes, prêles | la même liste pour la formation de Morrison (diplodocus, stégosaure). Le milieu était peut-être plus sec et plus ouvert que notre forêt : les chercheurs en discutent | [National Park Service](https://www.nps.gov/dino/learn/nature/morrison-formation.htm) ; [USGS](https://www.usgs.gov/publications/jurassic-savannah-plant-taphonomy-and-climate-morrison-formation-upper-jurassic) | extrait |
+| Crétacé : arbres et buissons à larges feuilles, palmiers, conifères | plantes à fleurs : environ 90 % de la flore de Hell Creek (tyrannosaure, tricératops), avec quelques conifères, fougères et cycas. Palmier : une feuille vendue par un marchand de fossiles, source faible | [Wikipedia, Hell Creek](https://en.wikipedia.org/wiki/Hell_Creek_Formation) ; [GSA 2024](https://gsa.confex.com/gsa/2024AM/webprogram/Paper400635.html) | extrait |
+| Trias : conifères, fougères, prêles, cycas | fougères, prêles et bois de conifères à Ischigualasto, en Argentine. Rien trouvé sur les plantes du platéosaure en Allemagne : non vérifié | [UCMP Berkeley](https://ucmp.berkeley.edu/mesozoic/triassic/ischigualasto.html) ; [Journal of Paleontology](https://www.cambridge.org/core/product/90D282BC758667BC3C1F72DE4C75B4F6) | extrait |
+
+- Imaginé pour le jeu : les couleurs, la place des plantes, les insectes et les grenouilles qu'on entend, le grondement très lointain. Personne n'a entendu un dinosaure.
+- Quand des animaux d'époques différentes sont réunis, l'écran le dit, et seules poussent les plantes communes aux trois époques.
+
 ## Le petit cinéma (`jeu-films`), vérifié le 27 décembre 2026
 **Aucune page n’a été ouverte en entier** : le réseau ne laissait passer que les images. Tout vient d’extraits de recherche, les musées d’abord. Ce qui se voit dans l’image (qui regarde où, une main qui tient une pièce, le mât, l’homme sur le toit) a été regardé dans l’image, pas lu. Les couleurs changées, la flamme, la lumière qui bouge et le vent qui tourne sont des jeux sur l’image : l’œuvre entière et vraie revient toujours à la fin.
 
@@ -2237,3 +2251,12 @@ Lu en résumé de recherche, pas page entière.
 - Binnig et Rohrer, 1981 ; Eigler, 1989, 35 atomes de xénon, 22 heures : https://www.ibm.com/history/scanning-tunneling-microscope
 - Calculé par nous : loupe de 12 cm de foyer, grossissement 12 ÷ (12 − distance) ; bille de verre, environ 320 ÷ diamètre en millimètres.
 - Écrit de mémoire, à recouper : les microscopes en papier à bille, la limite d’environ 1 000 fois avec la lumière, la taille des grains de pollen et du cheveu (ordres de grandeur), des centaines de lettres de van Leeuwenhoek.
+
+## « S’orienter » (`cartes/objets/orienter.js`, 28/12/2026)
+- Hōkūle‘a et Mau Piailug, 1976, d’Hawaï à Tahiti sans instrument, 31 jours : https://hokulea.com/polynesian-wayfinding/ et https://en.wikipedia.org/wiki/Mau_Piailug
+- Étoiles : positions connues (ascension droite, déclinaison) écrites dans `ASTRES`, de mémoire, à recouper ; « environ cinq fois » l’écart de Merak à Dubhe s’en déduit (28,7 ÷ 5,4 = 5,3).
+- Shen Kuo, 1088 (l’aiguille frottée à l’aimant), puis Zhu Yu, 1111-1119 (en mer) : https://en.wikipedia.org/wiki/History_of_the_compass , https://en.wikipedia.org/wiki/Zhu_Yu_(author) et https://spectrum.ieee.org/history-lesson-the-magnetic-compass
+- Octant : Hadley et Godfrey, 1730-1731 ; les deux miroirs doublent l’angle : https://www.mhs.ox.ac.uk/animateit/octant/ et https://en.wikipedia.org/wiki/Octant_(instrument) . Sextant de John Bird, 1757 : une seule source (Wikipédia), d’où « une trentaine d’années après ».
+- Harrison, essai en Jamaïque en 1761 : https://www.rmg.co.uk/stories/time/harrisons-clocks-longitude-problem . Fin de H4 : 1759 ou 1760 selon les sources, la date n’est donc pas donnée. Erreur de 5,1 s à l’arrivée : https://pro.unibz.it/staff2/fzavatti/corso/harrison.html
+- GPS : premier satellite en 1978, pleine capacité déclarée le 27 avril 1995 (U.S. Air Force) ; la NASA écrit 1993 : https://media.defense.gov/2023/Feb/10/2003159890/-1/-1/1/GPS%20FACTSHEET.PDF . Gladys West : https://spectrum.ieee.org/gladys-west-hidden-figure-gps
+- Calculé : 360 ÷ 24 = 15° par heure ; 4 s font 1 minute d’angle, soit 1 mille marin (1 852 m) à l’équateur ; la lumière fait 300 km en 1 ms.
