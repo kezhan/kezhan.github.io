@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 125 jeux sur 13 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 126 jeux sur 13 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -108,6 +108,7 @@
 - `jeu-allemand` (Langues) Premiers mots d’allemand.
 - `jeu-espagnol` (Langues) Premiers mots d’espagnol.
 - `jeu-chinois` (Langues) Écrire et dire des caractères chinois.
+- `jeu-braille` (Français) Lire et écrire le braille, trouver la règle de son alphabet. Au-delà du programme.
 - `jeu-origines` (Français) D’où viennent les mots et les choses de tous les jours. Au-delà du programme.
 - `jeu-raconter` (Français) Préparer une blague ou une histoire vraie, puis la dire à quelqu’un.
 - `jeu-recits` (Français) Vivre une scène d’un grand récit, en lire un passage, le dire. Au-delà du programme.
@@ -153,7 +154,7 @@
 
 ## Bouger, sortir
 
-- `jeu-sorties` (Vivre et grandir) Grimper avec ses pieds, régler un carrefour, voir qui a besoin de qui, puis essayer en vrai. Au-delà du programme.
+- `jeu-sorties` (Vivre et grandir) Grimper avec ses pieds, régler un carrefour, puis essayer en vrai. Au-delà du programme.
 - `jeu-sports` (Vivre et grandir) Huit sports du monde : le geste, son histoire, le franc jeu. Au-delà du programme.
 - `jeu-karate` (Vivre et grandir) Se tenir, se maîtriser, retenir une suite de gestes. Culture, au-delà du programme.
 - `jeu-olympiades` (Vivre et grandir) Courir, sauter, lancer, et le franc jeu.
@@ -175,6 +176,7 @@
 - **garder** `jeu-lecture`, `jeu-moulin`, `jeu-orthographe`, `jeu-grammaire` : Lire les syllabes, entendre les sons, écrire les mots, construire la phrase : quatre étapes qui se suivent.
 - **garder** `jeu-calcul`, `jeu-3d-sentier`, `jeu-train`, `jeu-tables`, `jeu-algebre` : Astuces de calcul, entraînement au bon niveau, sens de la multiplication, tables par cœur, et le nombre inconnu sur la balance.
 - **relier** `jeu-defi`, `jeu-son`, `jeu-matiere`, `jeu-experiences` : Le défi du jour se fait en vrai, court et de tous les domaines, et change chaque matin ; le labo à la maison garde les grandes expériences, avec leurs recettes. Le défi mène ensuite au jeu qui creuse l’idée. Les missions du jour d’Académia sont des exercices choisis pour l’enfant : rien ne se répète.
+- **relier** `jeu-braille`, `jeu-codes`, `jeu-lettres` : Six points montre une vraie écriture, que tout le monde peut apprendre : elle se pose, se lit du doigt et a sa règle ; l’agence cache un message, l’école des lettres apprend à tracer. Le braille n’est pas un code secret, d’où un jeu à part, qui mène aux deux.
 - **relier** `jeu-raconter`, `jeu-histoires`, `jeu-spectacle`, `jeu-riviere` : Le petit théâtre fait dire à voix haute, à de vraies personnes : blagues, devinettes, histoires vraies ; les histoires se comprennent et s’inventent, le carnet de spectacles se regarde, la rivière montre les façons d’écrire. Le petit théâtre mène aux jeux qui creusent chaque histoire vraie.
 - **relier** `jeu-sorties`, `jeu-spectacle`, `jeu-experiences`, `jeu-metiers`, `jeu-route` : Le carnet de sorties part des vrais lieux : on s’y prépare, on y relève un défi, on garde sa photo, puis on cherche ce qu’il y a derrière. Le carnet de spectacles fait de même pour la scène, le labo pour la cuisine. La ville des métiers et le chemin de l’école creusent.
 - **relier** `jeu-village`, `jeu-philo`, `jeu-gazette`, `jeu-metiers` : Le village fait agir ensemble : une règle, un vote, un budget, un droit. Le carrefour discute de ce qui est juste, la gazette sonde et dessine, la ville montre les métiers. Le village mène à tous.

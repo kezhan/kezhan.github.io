@@ -317,6 +317,9 @@ window.ILE_DES_JEUX = {
     /* à venir */
     {dossier: 'jeu-lettres', titre: "L'école des lettres", quartier: 'lettres', lieu: 'poste',
      texte: "Tracer au doigt les lignes, les chiffres et les lettres, puis les lettres attachées."},
+    {dossier: 'jeu-braille', titre: "Six points pour tout écrire", quartier: 'lettres',
+     texte: "Le braille, du bout du doigt : lever six points, découvrir la règle cachée de l’alphabet, écrire son prénom, envoyer un message à deviner, lire sans voir, et fabriquer une lettre avec une boîte à œufs.",
+     apercu: '../jeux/apercus/jeu-braille.jpg'},
     {dossier: 'jeu-moulin', titre: "Le moulin à mots", quartier: 'lettres', lieu: 'moulin',
      texte: "Taper les syllabes, chasser les sons et les rimes, puis remettre lettres et mots en ordre au moulin."},
     {dossier: 'jeu-histoires', titre: "La fabrique d'histoires", quartier: 'lettres', lieu: 'histoires',
