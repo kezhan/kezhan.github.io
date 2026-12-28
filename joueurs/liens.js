@@ -79,7 +79,7 @@
       'jeu-raconter': [3, 'Préparer une blague ou une histoire vraie, puis la dire à quelqu’un.', [], [['f', 'Il construit la chronologie et identifie les lieux évoqués dans un récit.']], 'phrase'],
       'jeu-histoires': [3, 'Comprendre une histoire, la remettre en ordre, en inventer une.', [], [['f', 'Il construit la chronologie et identifie les lieux évoqués dans un récit.'], ['f', 'Il écoute une histoire et est capable d’en inventer la fin.']], 'ordre'],
       'jeu-origines': [3, 'D’où viennent les mots et les choses de tous les jours. Au-delà du programme.', [], [], 'histoire'],
-      'jeu-recits': [3, 'Vivre une scène de huit grands récits, lire un passage du livre, le dire. Au-delà du programme.', [], [], 'livre'],
+      'jeu-recits': [3, 'Vivre une scène d’un grand récit, en lire un passage, le dire. Au-delà du programme.', [], [], 'livre'],
       'jeu-riviere': [0, 'Une même scène, quatorze façons de l’écrire, puis sa page. Au-delà du programme.', [], [], 'page'],
       'jeu-poste': [3, 'Trier le courrier et écrire une vraie lettre.', [], [['f', 'Lire et comprendre en autonomie un texte narratif, informatif ou prescriptif d’une dizaine de lignes.']], 'adresse'],
 

@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 117 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 118 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -27,7 +27,7 @@
 - `jeu-histoires` (Français) Comprendre une histoire, la remettre en ordre, en inventer une.
 - `jeu-poste` (Français) Trier le courrier et écrire une vraie lettre.
 - `jeu-riviere` (Nombres et calcul) Une même scène, quatorze façons de l’écrire, puis sa page. Au-delà du programme.
-- `jeu-origines` (Français) D’où viennent les mots et les choses de tous les jours. Au-delà du programme.
+- `jeu-recits` (Français) Vivre une scène d’un grand récit, en lire un passage, le dire. Au-delà du programme.
 - `jeu-raconter` (Français) Préparer une blague ou une histoire vraie, puis la dire à quelqu’un.
 
 ## Sciences
@@ -105,6 +105,7 @@
 - `jeu-allemand` (Langues) Premiers mots d’allemand.
 - `jeu-espagnol` (Langues) Premiers mots d’espagnol.
 - `jeu-chinois` (Langues) Écrire et dire des caractères chinois.
+- `jeu-origines` (Français) D’où viennent les mots et les choses de tous les jours. Au-delà du programme.
 
 ## Le village
 
@@ -174,6 +175,7 @@
 - **relier** `jeu-solfege`, `jeu-melodies`, `jeu-rythmes`, `jeu-orchestre`, `partitions`, `jeu-carnet-musique`, `jeu-instruments`, `jeu-son`, `jeu-notes` : Lire les notes, entendre les hauteurs, tenir le rythme, diriger, jouer au piano, au xylophone, à la batterie, à la flûte, au ukulélé et à la guitare, le carnet pour préparer son cours, le labo pour comprendre le son, et la note en vrai pour la fabriquer à la maison et la faire entendre au micro : un seul chemin de musique (ticket K17).
 - **relier** `jeu-frise`, `jeu-histoire`, `jeu-musee`, `jeu-mythes` : La grande frise montre cinq parties du monde qui avancent ensemble, et fait agir sur une cause ; la machine range les objets de six époques, le musée montre les œuvres, le théâtre joue les récits. La frise mène aux trois.
 - **relier** `jeu-origines`, `jeu-frise`, `jeu-langues` : La malle part d’un mot ou d’un objet de tous les jours et remonte à sa raison ; la frise montre les époques, l’école des langues apprend à parler. La malle mène aux deux.
+- **relier** `jeu-recits`, `jeu-mythes`, `jeu-riviere`, `jeu-histoires`, `jeu-raconter`, `jeu-spectacle` : Entre dans l’histoire fait vivre une scène d’un livre précis, puis lire et dire le vrai passage ; le théâtre des mythes joue les récits des peuples, la rivière change la façon d’écrire, la fabrique invente, le petit théâtre fait raconter à quelqu’un, le spectacle montre la scène. Le jeu mène à tous.
 - **relier** `jeu-riviere`, `jeu-histoires`, `jeu-musee` : La rivière garde une seule scène, il pleut sur la ville, et change la façon de l’écrire ; la fabrique lit et invente des histoires, le musée montre les livres eux-mêmes. La rivière mène au musée et à la fabrique.
 - **relier** `jeu-films`, `jeu-musee`, `jeu-regards`, `jeu-studio` : Le petit cinéma raconte une seule œuvre par film, avec une voix, et attend l’enfant ; sa seconde salle explique une seule idée de maths ou de sciences par film, puis envoie au jeu qui l’entraîne et à la carte des idées ; le musée en montre soixante, les mille regards font essayer des façons de peindre, le studio fait fabriquer son propre dessin animé. Le moteur de films (jeu-films/moteur.js) sert à tout autre film ; les mots écrits à la main reprennent les modèles du cahier d’écriture.
 - **relier** `jeu-regards`, `jeu-musee`, `jeu-artistes`, `jeu-riviere`, `jeu-melodies` : Les mille regards gardent une seule pomme, puis un seul petit air, et changent la façon de les voir et de les entendre ; le musée montre soixante œuvres, l’atelier des artistes fait peindre, la rivière change la façon de raconter, la boîte à mélodies apprend les airs. Les regards réemploient les images du musée et y mènent, comme vers les mélodies.
