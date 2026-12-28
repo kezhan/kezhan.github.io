@@ -59,6 +59,9 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [K28](tickets/K28.md) Prendre du recul : plusieurs petites histoires autour d’une chose, et des questions
+- [K29](tickets/K29.md) Structurer : la carte d’ensemble d’abord, le détail ensuite
+- [K30](tickets/K30.md) Calculer malin : choisir le chemin court
 - [H18](tickets/H18.md) Le sens des mots dans leur langue d’origine
 - [K27](tickets/K27.md) Sentir les nombres, la suite
 - [GR16](tickets/GR16.md) Le safari de près, la suite : capucin, toucan, vipère, museau du caïman
