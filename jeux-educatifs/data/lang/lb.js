@@ -303,6 +303,7 @@
       footer: 'Gratis Léierspiller fir Kanner vu 5 bis 10 Joer · Däi Fortschrëtt gëtt op dësem Apparat gespäichert.',
       effacer: '🧹 Mäi Fortschrëtt läschen',
       confirmerEffacer: 'All d’Stären an dëser Sprooch op dësem Apparat läschen?',
+      autresJeux: 'Spiller', // retour vers tous les jeux du site
       retourIle: 'Zréck op d’Insel',
       niveau: 'Niveau',
       etoilesJeu: 'Deng Stären an dësem Spill',
