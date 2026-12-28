@@ -380,7 +380,12 @@
         { mot: 'Non, c’est gratuit, même sans crédit', ok: 1 },
         { mot: 'Oui, c’est très cher', aide: 'Non : les numéros d’urgence sont gratuits, avec un téléphone fixe ou un portable.' },
         { mot: 'Ça dépend de l’heure', aide: 'Non : ils sont gratuits, jour et nuit.' }],
-        savoir: 'Les numéros d’urgence sont gratuits, jour et nuit. Il existe aussi le 114, par SMS, pour les personnes sourdes.' },
+        savoir: 'Les numéros d’urgence sont gratuits, jour et nuit.' },
+      { t: 'choix', img: 'telephone', txt: 'Une personne sourde a besoin de secours. Que peut-elle faire ?', options: [
+        { mot: 'Écrire un SMS au 114', ok: 1 },
+        { mot: 'Attendre que quelqu’un passe', aide: 'Elle peut agir seule : un numéro est fait pour cela, et on lui écrit.' },
+        { mot: 'Crier dans le téléphone', aide: 'Elle n’entendrait pas la réponse. Il existe un numéro à qui l’on écrit.' }],
+        savoir: 'Le 114 se contacte par écrit ou en vidéo, jour et nuit. Il est gratuit, pour les personnes sourdes ou qui entendent mal.' },
       { t: 'choix', img: 'telephone', txt: 'Tu as composé le 18 par erreur, et quelqu’un répond. Que fais-tu ?', options: [
         { mot: 'Je reste en ligne et j’explique mon erreur', ok: 1 },
         { mot: 'Je raccroche vite sans rien dire', aide: 'Si tu raccroches, les secours peuvent croire que tu es en danger. On explique simplement l’erreur.' },

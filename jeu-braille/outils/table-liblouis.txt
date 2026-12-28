@@ -1,0 +1,46 @@
+# Table de contrôle : les signes du braille français uniformisé, relevés dans liblouis (paquet npm liblouis-build 3.2.0-rc,
+# tables/fr-bfu-comp6.utb et tables/latinLetterDef6Dots.uti, LGPL 2.1 ou plus). Ce ne sont que des faits : un signe, ses points.
+# Relevé par un programme, jamais recopié à la main. Le jeu ne lit pas ce fichier : seul verifier.js s'en sert.
+Aa 1
+Bb 12
+Cc 14
+Dd 145
+Ee 15
+Ff 124
+Gg 1245
+Hh 125
+Ii 24
+Jj 245
+Kk 13
+Ll 123
+Mm 134
+Nn 1345
+Oo 135
+Pp 1234
+Qq 12345
+Rr 1235
+Ss 234
+Tt 2345
+Uu 136
+Vv 1236
+Ww 2456
+Xx 1346
+Yy 13456
+Zz 1356
+Çç 12346
+Éé 123456
+Àà 12356
+Èè 2346
+Ùù 23456
+Ââ 16
+Êê 126
+Îî 146
+Ôô 1456
+Ûû 156
+Ëë 1246
+Ïï 12456
+Üü 1256
+Œœ 246
+’ 3
+- 36
+majuscule 46
