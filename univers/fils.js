@@ -9,6 +9,33 @@
 (function (racine) {
   'use strict';
   var FILS = [
+    /* ---------- une histoire et son jeu ---------- */
+    ['h:septembre', 'j:jeu-calendrier', 'Septembre veut dire « septième », mais sur la ronde de l’année il est le neuvième : l’année ne commençait pas en janvier.'],
+    ['h:jours', 'j:jeu-planetes', 'Mars dans mardi, Mercure dans mercredi, Jupiter dans jeudi : la semaine est pleine de planètes.'],
+    ['h:soixante', 'j:jeu-horloge', 'Soixante petits traits autour du cadran : une vieille façon de compter vit encore sur l’horloge.'],
+    ['h:fevrier', 'j:jeu-calendrier', 'Sur la ronde de l’année, un seul mois est plus court que tous les autres : février.'],
+    ['h:bissextile', 'j:jeu-planetes', 'Le tour de la Terre autour du Soleil ne dure pas un nombre entier de jours : le 29 février rattrape le retard.'],
+    ['h:sandwich', 'j:jeu-cuisine', 'Un plat porte souvent le nom d’un lieu ou d’une personne : le sandwich a pris le sien à un comte.'],
+    ['h:croissant', 'j:jeu-patisserie', 'De la farine, du beurre, et une forme de lune : le croissant se fait en cuisine, et son nom regarde le ciel.'],
+    ['h:poubelle', 'j:jeu-gardiens', 'Trier ses déchets n’est pas une idée neuve : c’était déjà la règle avec les boîtes de monsieur Poubelle.'],
+    ['h:chocolat', 'j:jeu-patisserie', 'Le chocolat se buvait, sans sucre ; en pâtisserie, il est devenu un gâteau.'],
+    ['h:tomate', 'j:jeu-potager', 'La tomate pousse au potager avec les légumes, et pourtant, pour qui étudie les plantes, c’est un fruit.'],
+    ['h:muscle', 'j:jeu-corps', 'Sous la peau de ton bras, le muscle bouge comme une petite souris : c’est de là que vient son nom.'],
+    ['h:ok', 'j:jeu-anglais', 'Tu dis déjà un mot venu d’Amérique, tous les jours : OK.'],
+    ['h:aujourdhui', 'j:jeu-grammaire', 'Dans « aujourd’hui », il y a plusieurs mots collés : la grammaire apprend à les voir.'],
+    ['h:alphabet', 'j:jeu-lettres', 'Chaque lettre que tu traces a une histoire : le A a d’abord été une tête de bœuf.'],
+    ['h:chiffres', 'j:jeu-codes', 'Un chiffre est un signe que tout le monde a appris ; un code secret, un signe que deux amis seulement connaissent.'],
+    ['h:zero', 'j:jeu-calcul', 'Un zéro de plus à droite, et le nombre devient dix fois plus grand : ce « rien » change tout le calcul.'],
+    ['h:quatrevingts', 'j:jeu-calcul', 'Quatre-vingts cache un calcul : quatre fois vingt.'],
+    ['h:egal', 'j:jeu-algebre', 'Le signe égal dit « pareil des deux côtés » : l’algèbre s’en sert comme d’une balance.'],
+    ['h:notes', 'j:jeu-solfege', 'Do, ré, mi : les notes que lisent les oiseaux ont presque toutes pris leur nom dans un vieux chant.'],
+    ['h:robot', 'j:jeu-robot', 'Le mot robot voulait dire corvée, et c’est bien ce qu’un robot fait : le travail qu’on lui commande.'],
+    ['h:feu', 'j:jeu-route', 'Le feu qui te dit quand traverser a commencé sur les chemins de fer.'],
+    ['h:clavier', 'j:jeu-codes', 'Des lettres mélangées exprès font un code secret ; celles du clavier sont mélangées aussi, mais tout le monde a la même clé.'],
+    ['h:hippopotame', 'j:jeu-3d-safari', 'Des Grecs l’ont appelé « cheval du fleuve » : au safari, cherche-le près de l’eau.'],
+    ['h:girafe', 'j:jeu-3d-safari', 'La girafe du safari vit chez elle ; celle de l’histoire a marché de Marseille à Paris.'],
+    ['h:orange', 'j:jeu-couleurs', 'Le fruit a donné son nom à la couleur : du rouge, du jaune, et voilà l’orange.'],
+    ['h:the', 'j:jeu-chinois', '« Thé » et « tcha » viennent tous les deux de Chine, et du même caractère, dit de deux façons.'],
     /* ---------- le temps, les nombres ---------- */
     ['h:soixante', 's:fractions', 'Soixante se coupe en deux, en trois, en quatre ou en cinq parts égales : voilà pourquoi un quart d’heure tombe juste.', '', 'sert'],
     ['h:soixante', 'j:jeu-fractions', 'Une demi-heure, un quart d’heure : l’horloge se coupe en parts, comme une pizza.'],
