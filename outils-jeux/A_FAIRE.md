@@ -11,14 +11,12 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## D’urgence (demandé le 26 décembre)
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
-- [E5](tickets/E5.md) Les cartes d’objets qui évoluent vers un but : boulier, calculatrice, ordinateur (juste après les lieux plus grands de D6)
 - [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments, le dehors et les six épreuves sont faits ; reste l’essai sur une vraie tablette, avec l’auteur)
 
 ## Les activités de la vraie vie
 - [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (fait ; attend un essai sur une vraie tablette avec l'auteur)
 
 ## D’abord
-- [H1](tickets/H1.md) Une citation pour réfléchir
 
 ## Les grands schémas : du plus simple au plus savant, une matière à la fois
 
