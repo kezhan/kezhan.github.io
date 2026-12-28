@@ -83,8 +83,7 @@
 - `jeu-carnet-musique` (Musique et arts) Préparer son cours de musique, cinq minutes par jour. Au-delà du programme.
 - `jeu-instruments` (Techniques et numérique) Jouer de cinq instruments avec les vrais doigtés. Au-delà du programme.
 - `jeu-son` (Techniques et numérique) Voir et écouter le son : aigu, grave, fort, doux, les gammes. Au-delà du programme.
-- `jeu-grandes-musiques` (Techniques et numérique) Écouter une grande musique, la suivre, la diriger, la changer, la jouer. Au-delà du programme.
-- `jeu-regards` (Musique et arts) Montrer une même pomme de douze façons, changer un même air. Au-delà du programme.
+- `jeu-grandes-musiques` (Techniques et numérique) Écouter une grande musique, la diriger, la jouer. Au-delà du programme.
 
 ## Réfléchir
 
@@ -96,6 +95,7 @@
 - `jeu-codes` (Nombres et calcul) Trouver la règle d’une suite, coder et décoder.
 - `jeu-echecs` (Formes et espace) Prévoir ses coups et se repérer sur un quadrillage.
 - `jeu-philo` (Vivre et grandir) De grandes questions, des arguments, plusieurs voix. Au-delà du programme.
+- `jeu-regards` (Musique et arts) Montrer une même pomme de douze façons, changer un même air. Au-delà du programme.
 - `jeu-ponts` (Formes et espace) Construire, équilibrer, découvrir pourquoi un triangle est solide.
 
 ## Langues
@@ -176,7 +176,7 @@
 - **relier** `jeu-solfege`, `jeu-melodies`, `jeu-rythmes`, `jeu-orchestre`, `partitions`, `jeu-carnet-musique`, `jeu-instruments`, `jeu-son`, `jeu-notes` : Lire les notes, entendre les hauteurs, tenir le rythme, diriger, jouer au piano, au xylophone, à la batterie, à la flûte, au ukulélé et à la guitare, le carnet pour préparer son cours, le labo pour comprendre le son, et la note en vrai pour la fabriquer à la maison et la faire entendre au micro : un seul chemin de musique (ticket K17).
 - **relier** `jeu-frise`, `jeu-histoire`, `jeu-musee`, `jeu-mythes` : La grande frise montre cinq parties du monde qui avancent ensemble, et fait agir sur une cause ; la machine range les objets de six époques, le musée montre les œuvres, le théâtre joue les récits. La frise mène aux trois.
 - **relier** `jeu-origines`, `jeu-frise`, `jeu-langues` : La malle part d’un mot ou d’un objet de tous les jours et remonte à sa raison ; la frise montre les époques, l’école des langues apprend à parler. La malle mène aux deux.
-- **relier** `jeu-grandes-musiques`, `jeu-melodies`, `jeu-orchestre`, `jeu-regards`, `jeu-notions` : Les grandes musiques fait entrer dans une œuvre précise : l’écouter en entier, en suivre l’air, en séparer les voix, la diriger, la changer, la rejouer, et lire son histoire ; la boîte à mélodies fait inventer, l’orchestre présente les instruments, l’atelier des regards va du battement au style avec un seul air, les notions expliquent les vagues. Le jeu mène à tous.
+- **relier** `jeu-grandes-musiques`, `jeu-melodies`, `jeu-regards`, `jeu-notes` : Les grandes musiques fait entrer dans une œuvre précise : l’écouter en entier, en suivre l’air, en séparer les voix, la diriger, la changer, la rejouer, et lire son histoire ; la boîte à mélodies fait inventer, l’atelier des regards va du battement au style avec un seul air, la note en vrai se fabrique à la maison. Le jeu mène à tous.
 - **relier** `jeu-recits`, `jeu-mythes`, `jeu-riviere`, `jeu-histoires`, `jeu-raconter`, `jeu-spectacle` : Entre dans l’histoire fait vivre une scène d’un livre précis, puis lire et dire le vrai passage ; le théâtre des mythes joue les récits des peuples, la rivière change la façon d’écrire, la fabrique invente, le petit théâtre fait raconter à quelqu’un, le spectacle montre la scène. Le jeu mène à tous.
 - **relier** `jeu-riviere`, `jeu-histoires`, `jeu-musee` : La rivière garde une seule scène, il pleut sur la ville, et change la façon de l’écrire ; la fabrique lit et invente des histoires, le musée montre les livres eux-mêmes. La rivière mène au musée et à la fabrique.
 - **relier** `jeu-films`, `jeu-musee`, `jeu-regards`, `jeu-studio` : Le petit cinéma raconte une seule œuvre par film, avec une voix, et attend l’enfant ; sa seconde salle explique une seule idée de maths ou de sciences par film, puis envoie au jeu qui l’entraîne et à la carte des idées ; la troisième parle de ce que l’on croise tous les jours, et finit par une expérience, un défi et une petite histoire vraie ; le musée en montre soixante, les mille regards font essayer des façons de peindre, le studio fait fabriquer son propre dessin animé. Le moteur de films (jeu-films/moteur.js) sert à tout autre film ; les mots écrits à la main reprennent les modèles du cahier d’écriture.

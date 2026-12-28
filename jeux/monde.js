@@ -41,7 +41,7 @@ var MONDE = {
     'jeu-melodies': [['jeu-solfege', 'Lis les notes'], ['partitions', 'Joue une chanson au piano']],
     'jeu-rythmes': [['jeu-danse', 'Danse sur le rythme'], ['jeu-melodies', 'Trouve les notes']],
     'jeu-solfege': [['partitions', 'Joue ces notes au piano'], ['jeu-rythmes', 'Tiens le rythme']],
-    'jeu-orchestre': [['jeu-spectacle', 'Va au spectacle'], ['jeu-solfege', 'Lis les notes']],
+    'jeu-orchestre': [['jeu-spectacle', 'Va au spectacle'], ['jeu-grandes-musiques', 'Entre dans une grande musique']],
     'partitions': [['jeu-solfege', 'Lis les notes plus vite'], ['jeu-orchestre', 'Joue avec tout l’orchestre']],
     'jeu-danse': [['jeu-spectacle', 'Va voir un ballet'], ['jeu-rythmes', 'Tiens le rythme']],
     'jeu-sports': [['jeu-karate', 'Apprends les vrais gestes du karaté'], ['jeu-olympiades', 'Cours, saute et lance avec Bondi']],

@@ -4,7 +4,7 @@
 (function (R) {
   'use strict';
   var S = {}, TAU = Math.PI * 2, OR = '#ffd76a';
-  S.TONS = { jasmin: [OR, '#8fe6c1', '#ff9db4'], agbadza: [OR, '#7fd8e8', '#ff8f6b', '#c6e27a'], geetham: [OR, '#c9a2ff', '#ff9a5c', '#8fdcc0'], lamma: [OR, '#8fe0ff', '#ff9a7a', '#b9a6ff'], prelude: [OR, '#8fd0ff', '#ff9fb8'], aloha: [OR, '#ff9fc0', '#8fe6d0', '#b7b4ff'], feuille: [OR, '#8fd0ff', '#ff9a6b'], etoiles: [OR, '#a9c4ff'], larmes: [OR, '#a9c4ff', '#ff9fb8'], cafard: [OR, '#8fe6d0', '#ff9fc0', '#ff9a5c', '#c6e27a'], destin: [OR, '#8fd0ff', '#c4a5ff', '#ff9a8a'], montagne: [OR, '#9be08a', '#ff9a6b', '#a9b8ff'] };
+  S.TONS = { jasmin: [OR, '#8fe6c1', '#ff9db4'], agbadza: [OR, '#7fd8e8', '#ff8f6b', '#c6e27a'], geetham: [OR, '#c9a2ff', '#ff9a5c', '#8fdcc0'], lamma: [OR, '#8fe0ff', '#ff9a7a', '#b9a6ff'], prelude: [OR, '#8fd0ff', '#ff9fb8'], aloha: [OR, '#ff9fc0', '#8fe6d0', '#b7b4ff'], feuille: [OR, '#8fd0ff', '#ff9a6b'], etoiles: [OR, '#a9c4ff'], larmes: [OR, '#a9c4ff', '#ff9fb8'], cafard: [OR, '#8fe6d0', '#ff9fc0', '#ff9a5c', '#c6e27a'] };
   function hasard(x) { return function () { x = (Math.imul(x, 1103515245) + 12345) & 2147483647; return x / 2147483648; }; }
   function fond(c, W, H, l) { var g = c.createLinearGradient(0, 0, 0, H); l.forEach(function (x, i) { g.addColorStop(i / (l.length - 1), x); }); c.fillStyle = g; c.fillRect(0, 0, W, H); }
   function rond(c, x, y, r, f) { c.fillStyle = f; c.beginPath(); c.arc(x, y, Math.max(0.1, r), 0, TAU); c.fill(); }
@@ -116,27 +116,6 @@
     var r = hasard(23), x = -U * 0.04; while (x < W) { var l = U * (0.15 + r() * 0.08), h = H * (0.13 + r() * 0.12), y = H - h; (function (x, l, h, y, s) { papier(c, U, function () { forme(c, [[x, H], [x, y], [x + l * 0.5, y - U * 0.075], [x + l, y], [x + l, H]], s ? '#141a45' : '#1c2356'); }); })(x, l, h, y, r() < 0.5); var on = Math.floor(x / U * 7) % 2 === 0; c.fillStyle = 'rgba(255,205,110,' + (on ? 0.45 + 0.5 * b.e : 0.14) + ')'; c.fillRect(x + l * 0.36, y + U * 0.03, l * 0.28, U * 0.055); c.fillStyle = '#141a45'; c.fillRect(x + l * 0.49, y + U * 0.03, l * 0.025, U * 0.055); x += l + 1; }
   };
 
-  /* ---------- la Cinquième : l'orage ; quatre coups, et le vent passe de colline en colline ---------- */
-  S.destin = function (c, W, H, E) {
-    var U = u(W, H), T = S.TONS.destin, ids = ['violons1', 'violons2', 'altos', 'graves'], i, j, tout = ids.reduce(function (m, k) { return Math.max(m, v(E, k).e); }, 0), fort = tout * E.force; fond(c, W, H, ['#0e1024', '#2b2146', '#6a3350']); halo(c, W * 0.5, H * 0.1, U * 0.9, '255,220,190', 0.38 * fort * fort);
-    var r = hasard(3); for (i = 0; i < 16; i++) { var x = r() * W, y = H * r() * 0.24, s = U * (0.09 + r() * 0.1); c.globalAlpha = 0.6; rond(c, x + (E.calme ? 0 : Math.sin(E.t * 0.3 + i) * U * 0.03), y, s, i % 2 ? '#191a35' : '#22203f'); } c.globalAlpha = 1;
-    if (fort > 0.42) { c.strokeStyle = 'rgba(255,246,214,' + Math.min(1, fort * 1.1) + ')'; c.lineWidth = U * 0.011; c.lineJoin = 'bevel'; var g = v(E, 'violons1').n % 4; c.beginPath(); x = W * (0.2 + g * 0.2); y = H * 0.12; c.moveTo(x, y); for (i = 1; i < 6; i++) { x += U * (i % 2 ? 0.05 : -0.075); y += H * 0.085; c.lineTo(x, y); } c.stroke(); }
-    // une colline par famille de cordes : elle se soulève quand sa voix joue
-    ids.forEach(function (k, n) { var z = v(E, k), h = 0.05 + 0.035 * z.e, y0 = H * (0.68 + n * 0.075); papier(c, U, function () { c.fillStyle = ['#4b2b55', '#392449', '#281b3a', '#17112a'][n]; c.beginPath(); c.moveTo(-5, H + 5); for (var x = -5; x < W + 9; x += 8) c.lineTo(x, y0 - U * h * (1 + Math.sin(x / U * (5 + n) + n * 2)) - U * 0.02 * z.e); c.lineTo(W + 5, H + 5); c.closePath(); c.fill(); }); c.globalAlpha = 0.25 + 0.75 * z.e; for (j = 0; j < 7; j++) { x = W * ((j + 0.3 + n * 0.23) / 7); var pen = (E.calme ? 0.2 : 0.2 + 0.25 * z.e + 0.05 * Math.sin(E.t * 3 + j)), yy = y0 - U * h * (1 + Math.sin(x / U * (5 + n) + n * 2)) - U * 0.02 * z.e; c.strokeStyle = T[n]; c.lineWidth = 2.5; c.beginPath(); c.moveTo(x, yy + 3); c.quadraticCurveTo(x, yy - U * 0.03, x + U * 0.05 * pen * 2, yy - U * 0.045); c.stroke(); } c.globalAlpha = 1; });
-  };
-
-  /* ---------- le roi de la montagne : une grotte, et de plus en plus d'yeux ---------- */
-  S.montagne = function (c, W, H, E) {
-    var U = u(W, H), ids = ['graves', 'basson', 'violons', 'tambour'], i, tout = Math.max(v(E, 'graves').e, v(E, 'basson').e, v(E, 'violons').e), feu = E.force, tr = E.calme ? 0 : Math.max(0, E.force - 0.72) * U * 0.02 * Math.sin(E.t * 60); fond(c, W, H, ['#0b0f22', '#1d2a3f', '#3a4a45']); c.save(); c.translate(0, tr); halo(c, W * 0.5, H * 0.72, U * (0.3 + 0.55 * feu + 0.06 * tout), '255,150,60', 0.25 + 0.5 * feu);
-    // les stalactites
-    var r = hasard(8); papier(c, U, function () { c.fillStyle = '#0d1120'; c.beginPath(); c.moveTo(-9, -9); c.lineTo(-9, H * 0.2); for (var x = 0; x < W + 20; x += U * 0.075) { c.lineTo(x, H * (0.05 + r() * 0.04)); c.lineTo(x + U * 0.035, H * (0.12 + r() * 0.17)); } c.lineTo(W + 9, -9); c.closePath(); c.fill(); });
-    // la couronne de pierre et le trône du roi, tout au fond
-    papier(c, U, function () { var x = W * 0.5, y = H * 0.8, s = U * 0.13; forme(c, [[x - s, y], [x - s * 1.05, y - s * 1.9], [x - s * 0.55, y - s * 1.45], [x, y - s * 2.3], [x + s * 0.55, y - s * 1.45], [x + s * 1.05, y - s * 1.9], [x + s, y]], '#1a2030'); });
-    // les yeux des trolls : il en vient quand la musique monte. On ne voit que leurs yeux, et c'est bien assez.
-    var n = Math.round(3 + feu * 21); r = hasard(31); for (i = 0; i < 24; i++) { var x = W * (0.04 + r() * 0.92), y = H * (0.34 + r() * 0.42), s = U * (0.009 + r() * 0.01), saut = E.calme ? 0 : (i % 2 ? v(E, 'graves').e : v(E, 'violons').e) * U * 0.014 * feu; if (i >= n) continue; var ferme = !E.calme && (E.t * 0.6 + i * 0.7) % 4 < 0.12; [-1, 1].forEach(function (k) { var ex = x + k * s * 1.5; if (ferme) { c.fillStyle = '#e8d060'; c.fillRect(ex - s, y - saut, s * 2, 2); return; } rond(c, ex, y - saut, s, i % 3 ? '#ffe37a' : '#a9f08a'); rond(c, ex + s * 0.25, y - saut + s * 0.1, s * 0.45, '#10131f'); }); }
-    papier(c, U, function () { c.fillStyle = '#0a0d1a'; c.beginPath(); c.moveTo(-9, H + 9); c.lineTo(-9, H * 0.8); r = hasard(77); for (var x = 0; x < W + 20; x += U * 0.09) { c.lineTo(x, H * (0.8 + r() * 0.05)); c.lineTo(x + U * 0.045, H * (0.75 + r() * 0.06)); } c.lineTo(W + 9, H + 9); c.closePath(); c.fill(); });
-    for (i = 0; i < 6; i++) { var fx = W * (0.08 + i * 0.168), e = i === v(E, ids[i % 3]).n % 6 ? tout : 0; halo(c, fx, H * 0.88, U * (0.05 + 0.06 * feu), '255,170,70', 0.4 + 0.4 * e); forme(c, [[fx - U * 0.013, H * 0.92], [fx - U * 0.022, H * 0.88, fx, H * 0.88 - U * (0.025 + 0.03 * feu + 0.02 * e)], [fx + U * 0.022, H * 0.88, fx + U * 0.013, H * 0.92]], '#ffb84a'); } c.restore();
-  };
   /* ---------- Laisse-moi pleurer : un théâtre à la bougie, un jardin peint, la pluie derrière la grille ---------- */
   S.larmes = function (c, W, H, E) {
     var U = u(W, H), a = v(E, 'chant'), z = v(E, 'violons'), b = v(E, 'basse'), i, j; fond(c, W, H, ['#141433', '#3b2f66', '#7a5a8c']); lune(c, W * 0.66, H * 0.22, U * 0.075); halo(c, W * 0.5, H * 0.5, U * 0.6, '190,170,255', 0.12 + 0.2 * z.e);
