@@ -329,5 +329,7 @@ document.addEventListener('click', function (ev) {
 });
 function majSon() { $('son').setAttribute('aria-pressed', String(muet)); $('son').setAttribute('aria-label', muet ? 'Remettre le son' : 'Couper le son'); }
 api.etat = function () { return S; }; api.essais = essais; window.Records = api;
-document.querySelector('#choix .chef').innerHTML = D.svg(D.tete('grenouille', 'joie')); majSon(); choix();
+document.querySelector('#choix .chef').innerHTML = D.svg(D.tete('grenouille', 'joie')); majSon();
+if (location.hash === '#en-vrai') { var stade = $('stade'), rang = stade.previousElementSibling; $('choix').appendChild(rang); $('choix').appendChild(stade); }      // venu de l'île du sport : les défis en vrai d'abord
+choix();
 })();

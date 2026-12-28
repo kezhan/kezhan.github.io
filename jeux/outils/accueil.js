@@ -24,7 +24,7 @@ srv.listen(0, async () => {
     for (const m of ['foot', 'vélo', 'courir', 'nager', 'judo', 'tennis', 'danser', 'marathon', 'fauteuil']) { await p.fill('.cherche input', m); ok(await p.locator('#liste li:visible').count() > 0, t + 'rien pour « ' + m + ' »'); }
     // le sport : visible sans défiler dès l'accueil (sauf téléphone couché ou minuscule), et un jeu en deux touches
     await p.tap('#tous .retour'); await p.waitForTimeout(250); await p.evaluate(() => scrollTo(0, 0)); if (h > 700) ok(await p.evaluate(() => { const r = document.querySelector('#versSport').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), t + 'le sport se voit sans défiler');
-    await p.tap('#versSport'); await p.waitForTimeout(600); ok(await p.textContent('#ilotNom') === 'Sport' && await p.locator('#ilotJeux a').count() === 7, t + 'l’île du sport s’ouvre'); await taille('le sport', 'sport'); await p.tap('[data-porte*="records"]'); await p.waitForURL(/records/); ok(await p.isVisible('#vrai'), t + 'deux touches jusqu’aux défis en vrai'); await c.close();
+    await p.tap('#versSport'); await p.waitForTimeout(600); ok(await p.textContent('#ilotNom') === 'Sport' && await p.locator('#ilotJeux a').count() === 7, t + 'l’île du sport s’ouvre'); await taille('le sport', 'sport'); await p.tap('[data-porte*="records"]'); await p.waitForURL(/records/); ok(await p.evaluate(() => { const r = document.querySelector('#vrai button, #vrai a').getBoundingClientRect(); return r.height > 0 && r.top < innerHeight; }), t + 'deux touches jusqu’aux défis en vrai, visibles sans défiler'); await c.close();
   } };
   await Promise.all([un(), un(), un()]); await b.close(); srv.close(); console.log(n + ' contrôles, ' + ko + ' échec(s).'); process.exit(ko ? 1 : 0);
 });

@@ -12,9 +12,10 @@
   "7": "seul",
   "9": "seul"
  },
- "pourquoi": "Courir, sauter, viser au bon moment : court, clair et physique. À compléter dehors, avec un vrai chrono.",
+ "pourquoi": "Courir, viser, puis comprendre : pourquoi le ballon tourne, pourquoi le vélo penche. Et six défis à faire en vrai, contre soi.",
  "ensemble": [
-  "Le carnet de records (courir et sauter pour de vrai)"
+  "Le carnet de records : les six défis pour de vrai",
+  "Le secret des champions : essayer, puis « Creuser »"
  ],
  "defauts": [
   {
@@ -31,6 +32,11 @@
    "ou": "Le chronomètre",
    "quoi": "13,8 s et 14,2 s : les dixièmes ne sont pas encore vus à 7 ans",
    "fait": "rien changé, l’erreur est expliquée"
+  },
+  {
+   "ou": "Le tennis, le marathon, les roues qui penchent (moins de 8 ans)",
+   "quoi": "les couches à creuser parlent d’histoire et de nombres : un petit écoute, sans tout suivre",
+   "fait": "une phrase courte et la voix pour les petits, le détail pour les grands ; ce qui est raconté est dit « on raconte »"
   }
  ]
 }
