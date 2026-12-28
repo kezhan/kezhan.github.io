@@ -28,11 +28,11 @@
   const ton = (e, niv) => { e.dataset.ton = NIV[niv][2]; };
 
   // ---- l'accueil : où en est chaque carte
-  const possedees = () => A.persos.filter(c => V.vie(c.id) && A.lire().cartes[c.id]);
+  const possedees = () => CARTES.filter(c => V.vie(c.id) && A.lire().cartes[c.id]);
   function points(n, total) { return '<span class="pas" aria-hidden="true">' + Array.from({ length: total }, (x, i) => '<i' + (i < n ? ' class="ok"' : '') + '></i>').join('') + '</span>'; }
   function accueil() {
     cancelAnimationFrame(boucle); boucle = 0;
-    const gens = A.persos.filter(c => V.vie(c.id)), miens = possedees(), autres = gens.filter(c => !miens.includes(c));
+    const gens = CARTES.filter(c => V.vie(c.id)), miens = possedees(), autres = gens.filter(c => !miens.includes(c));
     zone.innerHTML = '<section><h2>Les savoirs</h2><div class="savoirs"></div></section><section><h2>Les objets</h2><a class="vers-objets" href="objets.html">' + ['cailloux', 'boulier', 'pascaline', 'calculatrice', 'ordinateur'].map(o => '<img src="images/objet-' + o + '.webp" alt="">').join('<i aria-hidden="true">›</i>') + '<b>De mieux en mieux : essaie-les</b></a></section><section><h2>Les personnes et leurs trésors, les animaux et leurs époques</h2><div class="gens"></div></section>';
     Object.keys(V.savoirs).forEach(s => {
       const n = V.savoirs[s], fait = V.ou(s), c = n.cases[Math.min(fait, n.cases.length - 1)], b = document.createElement('button');
@@ -119,7 +119,7 @@
   // ---- la carte se transforme
   function fete(titre, cartes, neuve, suite, raison, neuf) {
     const f = document.createElement('div'); f.className = 'fete'; const ranger = A.fenetre(f, titre, () => fermer()), fermer = () => { ranger(); suite(); };
-    f.innerHTML = '<h2>' + T(titre) + '</h2><div class="scene-evo">' + cartes.map(x => '<div class="mue"><div class="recto">' + A.carte(x.avant) + '</div><div class="verso">' + A.carte(x.apres) + '</div></div>').join('') + (neuve ? '<div class="arrivee">' + A.carte(neuve) + '</div>' : '') + '</div>' + (neuf ? '<div class="coffre neuf">' + neuf.svg + '<p><b>' + T(neuf.nom) + '</b><span>' + T(neuf.dit) + '</span><small>Au combat : ' + T(neuf.effet) + '</small></p></div>' : '') + '<p>' + T(neuf ? 'Il est à ' + cartes[0].apres.nom + ' pour toujours.' : neuve ? neuve.nom + ' rejoint ton album. ' + raison : cartes.length && cartes[0].apres.sorte === 'perso' ? 'Plus de PV, et une nouvelle attaque : ' + cartes[0].apres.attaque + '.' : cartes.length ? 'Ton pouvoir est plus fort.' : 'Tu avances d’une étape.') + '</p><button type="button" class="gros or">Continuer</button>';
+    f.innerHTML = '<h2>' + T(titre) + '</h2><div class="scene-evo">' + cartes.map(x => '<div class="mue"><div class="recto">' + A.carte(x.avant) + '</div><div class="verso">' + A.carte(x.apres) + '</div></div>').join('') + (neuve ? '<div class="arrivee">' + A.carte(neuve) + '</div>' : '') + '</div>' + (neuf ? '<div class="coffre neuf">' + neuf.svg + '<p><b>' + T(neuf.nom) + '</b><span>' + T(neuf.dit) + '</span><small>Au combat : ' + T(neuf.effet) + '</small></p></div>' : '') + '<p>' + T(neuf ? 'Il est à ' + cartes[0].apres.nom + ' pour toujours.' : neuve ? neuve.nom + ' rejoint ton album. ' + raison : cartes.length && cartes[0].apres.sorte === 'perso' ? 'Plus de PV, et une nouvelle attaque : ' + cartes[0].apres.attaque + '.' : cartes.length && cartes[0].apres.effet.energie ? cartes[0].apres.nom + ' change d’âge.' : cartes.length ? 'Ton pouvoir est plus fort.' : 'Tu avances d’une étape.') + '</p><button type="button" class="gros or">Continuer</button>';
     A.son(true); A.un('.gros', f).onclick = fermer; A.un('.gros', f).focus({ preventScroll: true }); A.ecran(titre + ' !');
   }
 

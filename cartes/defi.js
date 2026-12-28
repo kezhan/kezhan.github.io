@@ -12,7 +12,7 @@
       choix: A.melange([c.question.bonne].concat(c.question.fausses)).map(function (t) { return { texte: t, juste: t === c.question.bonne }; }) };
   }
   function qQui(c, trouver) {
-    var autres = parmi(A.persos.filter(function (x) { return x.id !== c.id; }), 2);
+    var autres = parmi(A.secrets.filter(function (x) { return x.id !== c.id; }), 2);
     return { carte: c, enonce: trouver ? 'Trouve : ' + c.nom : 'Qui suis-je ?', indice: trouver ? '' : c.stat, apres: c.nom + ' : ' + c.fait,
       voix: trouver ? 'Trouve la carte : ' + c.nom : 'Qui suis-je ? ' + c.stat,
       choix: A.melange([c].concat(autres)).map(function (x) { return { image: vignette(x), juste: x === c }; }) };
@@ -20,9 +20,9 @@
   // deux questions au niveau du personnage (savoir.js), les autres viennent des cartes
   function qSavoir(mecanique) { var m = Savoir.matiereSuivante(); return { savoir: window.tirer(m, mecanique), titre: Savoir.MATIERES[m].nom, mecanique: mecanique }; }
   function tirer() {
-    var a = A.lire().cartes, miennes = A.persos.filter(function (c) { return a[c.id]; }), autres = A.persos.filter(function (c) { return !a[c.id]; });
-    if (A.age() === '4') return parmi(A.persos, 3).map(function (c) { return qQui(c, true); }).concat(qSavoir('rapide'), qSavoir('rapide'));
-    var connue = parmi(miennes.length ? miennes : A.persos, 2), neuve = parmi(autres.length ? autres : A.persos, 2);
+    var a = A.lire().cartes, miennes = A.secrets.filter(function (c) { return a[c.id]; }), autres = A.secrets.filter(function (c) { return !a[c.id]; });
+    if (A.age() === '4') return parmi(A.secrets, 3).map(function (c) { return qQui(c, true); }).concat(qSavoir('rapide'), qSavoir('rapide'));
+    var connue = parmi(miennes.length ? miennes : A.secrets, 2), neuve = parmi(autres.length ? autres : A.secrets, 2);
     return A.melange([qFait(connue[0]), qFait(neuve[0]), qQui((neuve[1] || connue[1] || connue[0]), false), qSavoir('rapide'), qSavoir('massive')]);
   }
 

@@ -12,9 +12,9 @@ window.Evoluer = (function () {
   function a(id, n) {
     var c = Object.assign({}, BASE[id]), v = vie(id), e = v && v.etapes[n];
     if (e) {
-      ['nom', 'stat', 'attaque', 'decrit', 'fait', 'source'].forEach(function (k) { if (e[k]) c[k] = e[k]; });
+      ['nom', 'stat', 'attaque', 'decrit', 'fait', 'source'].forEach(function (k) { if (e[k] && (k !== 'attaque' || c.pv)) c[k] = e[k]; });
       c.surnom = e.titre; c.question = { q: e.q[0], bonne: e.q[1], fausses: e.q.slice(2) }; c.image = e.image || id + '-' + n; c.etage = [n, v.etapes.length];
-      c.pv = Math.min(9999, Math.round(c.pv * (1 + 0.25 * n) / 100) * 100); if (!n) c.pv = BASE[id].pv;
+      if (c.pv) c.pv = Math.min(9999, Math.round(c.pv * (1 + 0.25 * n) / 100) * 100); if (c.pv && !n) c.pv = BASE[id].pv;
     }
     Object.keys(E.savoirs).forEach(function (s) {
       var f = E.savoirs[s].pouvoirs[id], x; if (!f || !n) return;
