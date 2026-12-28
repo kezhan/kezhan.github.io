@@ -754,6 +754,7 @@
     if (t) { t.textContent = typeof J.ex.rep === 'number' ? J.ex.rep : t.textContent; t.classList.remove('vide'); t.classList.add('bon'); }
     var x = J.ex, su = x.t === 'double' ? [x.n, '+', x.n] : x.t === 'division' ? [x.total, '÷', x.parts] : x.b && /^(groupes|rect|fois|tourne|trou|dizaines|coupe|deux)$/.test(x.t) ? [x.a, '×', x.b] : null;
     if (x.t === 'virgule') su = [x.d / 10, '×', x.b]; if (x.t === 'trou') su = [x.a, '×', x.rep]; if (su && window.Calcul) Calcul.dit(su[0], su[1], su[2], premier && !J.indice);      // les points du joueur dépendent de ce qu'il sait déjà
+    if (su && !premier && window.Ruses) J.ruse = Ruses.lien(su[0], su[1], su[2], 'jeu-tables', cran() || +J.age) || J.ruse;      // un calcul raté : à la fin, la ruse qui va bien pour lui (« Calculer malin »)
     if (JR.resultat) JR.resultat(premier && !J.indice);
     humeur('joie'); $('scene').classList.add('gagne'); taire();
     if (J.mode === 'tableau') { suiteTableau(premier); return; }
@@ -776,10 +777,11 @@
     quandElleSeTait(lire, 6000, gagne ? finEtape : suivant);
   }
   function lancerEtape(i) {
-    J.mode = 'etape'; J.etape = i; J.etoiles = 0; J.dette = 0; J.promesse = false; J.i = 0; J.dernier = null; J.but = T.but(J.age, i, cran());
+    J.mode = 'etape'; J.ruse = null; J.etape = i; J.etoiles = 0; J.dette = 0; J.promesse = false; J.i = 0; J.dernier = null; J.but = T.but(J.age, i, cran());
     ecran('jeu'); delete $('jeu').dataset.mode; $('cote').hidden = true;
     majEtoiles(); suivant();
   }
+  function poserRuse() { var a = $('ruse'); a.hidden = !J.ruse; if (J.ruse) { a.href = J.ruse.href; a.querySelector('span').textContent = J.ruse.texte; } }
   function finEtape() {
     var ici = T.memo(J.age, J.etape), premiereFois = !mem.fait[J.age][ici], avant = depart(), n, adresse = '';
     mem.fait[J.age][ici] = true; garder(); n = etapes(J.age).length;
@@ -794,8 +796,8 @@
     $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
     $('suite').hidden = dernier; $('suiteTexte').textContent = 'Potion suivante';
     $('suite').onclick = function () { fermerBravo(); lancerEtape(J.etape + 1); };
-    $('bravo').hidden = false; son.fanfare(); fete();
-    if (J.age === '4') dire('Bravo ! La potion est réussie.' + (adresse ? ' Tu gagnes un paquet de cartes.' : '') + (dernier ? '' : ' Touche la flèche pour continuer.'));
+    poserRuse(); $('bravo').hidden = false; son.fanfare(); fete();
+    if (J.age === '4') dire('Bravo ! La potion est réussie.' + (adresse ? ' Tu gagnes un paquet de cartes.' : '') + (dernier ? '' : ' Touche la flèche pour continuer.') + (J.ruse ? ' ' + J.ruse.dit : ''));
   }
 
   // ---------- le tableau magique : l'entraînement des 7 ans ----------
@@ -819,7 +821,7 @@
     [ex.a + 'x' + ex.b, ex.b + 'x' + ex.a].forEach(function (k) { var c = $('cote').querySelector('[data-f="' + k + '"]'); if (c) { c.classList.add('ici'); if (!J.fini) c.textContent = '?'; } });
   }
   function ouvrirTableau() {
-    J.mode = 'tableau'; J.session = { n: 0, justes: 0, file: [], total: 10, vus: [] };
+    J.mode = 'tableau'; J.ruse = null; J.session = { n: 0, justes: 0, file: [], total: 10, vus: [] };
     ecran('jeu'); $('jeu').dataset.mode = 'tableau'; $('cote').hidden = false;
     questionTableau();
   }
@@ -851,14 +853,22 @@
     $('bravoTexte').textContent = sus ? sus + (sus > 1 ? ' produits sont presque sus par cœur.' : ' produit est presque su par cœur.') + ' Ceux qui résistent reviendront plus souvent.' : 'Les produits qui résistent reviendront plus souvent.';
     $('paquet').hidden = true; $('suite').hidden = false; $('suiteTexte').textContent = 'Encore dix';
     $('suite').onclick = function () { fermerBravo(); ouvrirTableau(); };
-    $('bravo').hidden = false; son.fanfare(); if (s.justes >= s.n - 1) fete();
+    poserRuse(); $('bravo').hidden = false; son.fanfare(); if (s.justes >= s.n - 1) fete();
   }
 
   // ---------- les écrans ----------
   function finFete() { clearTimeout(finFete.t); $('fete').innerHTML = ''; }
   function fermerBravo() { $('bravo').hidden = true; finFete(); }
   function arreter() { J.gen++; taire(); J.surValider = null; J.surTaille = null; fermerBravo(); }
+  // deux touchers rapides au même endroit : le second appartient encore au premier, il ne choisit rien sur l'écran qui vient d'arriver (sans cela, toucher deux fois son âge lançait une potion au hasard)
+  var dernierClic = null, bascule = null;
+  document.addEventListener('click', function (e) {
+    if (!e.isTrusted || !(e.clientX || e.clientY)) return;
+    if (bascule && Date.now() - bascule.t < 500 && Math.abs(e.clientX - bascule.x) < 16 && Math.abs(e.clientY - bascule.y) < 16) { e.stopPropagation(); e.preventDefault(); return; }
+    dernierClic = { x: e.clientX, y: e.clientY, t: Date.now() };
+  }, true);
   function ecran(nom) {
+    if (corps.dataset.ecran !== nom) bascule = dernierClic && Date.now() - dernierClic.t < 100 ? dernierClic : null;
     corps.dataset.ecran = nom;
     ['accueil', 'carte', 'jeu'].forEach(function (s) { $(s).hidden = s !== nom; });
     $('maison').hidden = nom !== 'jeu'; $('etoiles').hidden = nom !== 'jeu';

@@ -3004,6 +3004,11 @@ Pages lues dans des extraits de recherche.
 - Les scribes d'Égypte multipliaient en doublant ; papyrus Rhind, copié par Ahmès, vers 1650 ou 1550 avant J.-C. selon les pages (le jeu dit « plus de 3 500 ans ») : [MacTutor](https://mathshistory.st-andrews.ac.uk/HistTopics/Egyptian_papyri/). La ressemblance avec les ordinateurs (décaler et ajouter) vient de nos connaissances.
 - Gauss et la somme de 1 à 100 : le premier récit, celui de Sartorius en 1856, ne donne ni ces nombres ni la méthode : [Brian Hayes, American Scientist](https://www.americanscientist.org/article/gausss-day-of-reckoning). Le jeu le dit.
 - Compter, raisonner à partir de ce qu'on sait, puis savoir (Baroody) : c'est l'ordre du jeu ; [revue de la littérature, Everyday Mathematics](https://www.mheducation.com/unitas/school/explore/research/em-review-literature-for-facts-strand.pdf).
+- Le cœur d'un adulte, environ 100 000 battements par jour (à peu près) : [British Heart Foundation](https://www.bhf.org.uk/how-you-can-help/volunteer/volunteer-stories/how-does-a-healthy-heart-work). 70 × 60 × 24 = 100 800 est un calcul à nous.
+- Les prix en 9 paraissent plus petits : [Thomas et Morwitz, 2005](https://ideas.repec.org/a/oup/jconrs/v32y2005i1p54-64.html), et seulement quand le premier chiffre change (2,99 contre 3,00).
+- Le « quarter », 25 cents, un quart de dollar : [United States Mint](https://www.usmint.gov/learn/coins-and-medals/circulating-coins/quarter).
+- 111 × 111, 8 % de 50 et le quart d'heure sont de simples calculs, refaits par outils/malin.js.
+- Les trois images des plus jeunes (petits.js : la boîte de dix, les deux ailes, partir du plus grand) sont celles qu'on voit à l'école ; aucun texte du jeu n'affirme un résultat de recherche à leur sujet. Pages trouvées en cherchant, pas lues en entier : [PMC3392437](https://pmc.ncbi.nlm.nih.gov/articles/PMC3392437), [PMC3880841](https://pmc.ncbi.nlm.nih.gov/articles/PMC3880841).
 
 ## Les meilleures pédagogies (joueurs/pedagogies.html, 28 décembre 2026)
 

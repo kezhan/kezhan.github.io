@@ -123,8 +123,11 @@
   function coller(racine) { var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT), t; while ((t = w.nextNode())) if (/[A-Za-zÀ-ÿœŒ]-[A-Za-zÀ-ÿœŒ]/.test(t.data) && (/\S \S/.test(t.data) || t.data.split('-').length < 3)) t.data = unis(t.data); }
 
   /* ---------- une ligne : cinq questions ---------- */
-  var L = null, q = null, k = 0, essais = 0, fautes = 0, dernier = '', pret = false;
-  function commencer(cle) { rester(); C = null; tourner(); $('#aide').className = ''; L = lignes.filter(function (l) { return l.cle === cle; })[0]; if (!L) return; aMain = { des: 1 + Math.floor(Math.random() * 3), fait: false }; k = 0; fautes = 0; dernier = ''; document.body.dataset.ecran = 'jeu'; $('#cahier').hidden = true; $('#jeu').hidden = false; $('#maison').hidden = $('#redire').hidden = false; $('#titre').textContent = L.nom; document.documentElement.scrollTop = 0; poser(); }
+  var L = null, q = null, k = 0, essais = 0, fautes = 0, dernier = '', pret = false, ruse = null;
+  // une question ratée où un calcul est écrit : la ruse qui va bien pour lui (« Calculer malin ») ; sinon, celle de la ligne, s'il y en a une
+  function classeMaths() { return (/^fr-(\w+)-maths$/.exec(prog.id) || [])[1]; }
+  function chercherRuse() { return window.Ruses && classeMaths() && Ruses.dansTexte(q.dit + ' ; ' + $('#scene .vue').textContent, 'jeu-programme', JR && JR.difficulte && JR.difficulte() || (classeMaths() === 'cp' ? 6 : 8)); }
+  function commencer(cle) { rester(); C = null; tourner(); $('#aide').className = ''; L = lignes.filter(function (l) { return l.cle === cle; })[0]; if (!L) return; aMain = { des: 1 + Math.floor(Math.random() * 3), fait: false }; ruse = null; k = 0; fautes = 0; dernier = ''; document.body.dataset.ecran = 'jeu'; $('#cahier').hidden = true; $('#jeu').hidden = false; $('#maison').hidden = $('#redire').hidden = false; $('#titre').textContent = L.nom; document.documentElement.scrollTop = 0; poser(); }
   function empreinte(x) { return x.dit + (x.vue || '') + (x.options ? '' : JSON.stringify(x.bon || '')) + JSON.stringify(x.sol || x.modele || ''); }
   function poser() {
     arreter(); if (parMain) parMain.finir(); parMain = ecrite = null; if (C) L = C.lignes[k]; var rang = C ? 2 + k % 2 : memo.faits[L.cle] === 3 ? Math.min(4, k + 1) : k, i = 0; do { q = X.X[L.exo](rang); } while (empreinte(q) === dernier && ++i < 20); dernier = empreinte(q); essais = 0; pret = false;
@@ -155,7 +158,7 @@
   function juger(bien, montrer, refaire) {
     if (!pret) return; if (C) { copie(bien); return; } if (!essais && joueur() && !(memo.faits[L.cle] === 3)) JR.resultat(bien); essais++;
     if (bien) { SON.oui(); fin(true); return; }
-    if (essais === 1) fautes++; if (prog.petits) SON.tic(); else SON.non(); $('#scene').classList.remove('non'); void $('#scene').offsetWidth; $('#scene').classList.add('non');
+    if (essais === 1) { fautes++; ruse = chercherRuse() || ruse; } if (prog.petits) SON.tic(); else SON.non(); $('#scene').classList.remove('non'); void $('#scene').offsetWidth; $('#scene').classList.add('non');
     if (essais < 2) { aide((prog.petits ? 'Regarde avec moi. ' : 'Pas encore. ') + piste(q)); if (refaire) refaire(); if (prog.petits) guider(); } else { montrer(); fin(false); }
   }
 
@@ -213,7 +216,7 @@
     arreter(); aRedire = null; var e = fautes ? fautes < 3 ? 2 : 1 : 3, avant = memo.faits[L.cle] || 0, p; if (e > avant) { memo.faits[L.cle] = e; garder(); } p = lignes.slice(lignes.indexOf(L) + 1).filter(function (l) { return !memo.faits[l.cle]; })[0] || prochaine(); SON.fete(); $('#pts').innerHTML = ''; $('#dit').textContent = e === 3 ? 'Parfait, aucune erreur !' : e === 2 ? 'Bien joué, ligne réussie !' : 'Ligne terminée. Tu peux la refaire pour gagner des étoiles.'; $('#aide').hidden = true; $('#bas').innerHTML = '';
     $('#scene').className = 'bilan'; $('#scene').innerHTML = etoiles(e) + '<div class="vrai"><h3>Essaie en vrai</h3><p>' + esc(L.vrai) + '</p><div id="monEssai"></div></div>'; peindreEssai($('#monEssai'), L); histoire(L);
     if (p && p !== L) { var s = bouton('Ligne suivante : ' + p.nom, 'or', function () { commencer(p.cle); }); s.id = 'suivante'; $('#bas').appendChild(s); } $('#bas').appendChild(bouton('Refaire', 'clair', function () { commencer(L.cle); }));
-    var J = window.LiensJeux, autres = J.pour(L.id).filter(function (d) { return d !== L.jeu && d !== 'jeu-notions'; }); if (L.jeu) autres.unshift(L.jeu); autres.slice(0, 2).forEach(function (d) { var a = document.createElement('a'); a.className = 'btn clair autre'; a.href = '../' + d + '/'; a.textContent = J.noms[d] || 'S’entraîner dans un autre jeu'; $('#bas').appendChild(a); }); $('#bas').appendChild(bouton('Mon cahier', 'clair', function () { cahier(); })); dire($('#dit').textContent + ' Essaie en vrai. ' + L.vrai);
+    var J = window.LiensJeux, autres = J.pour(L.id).filter(function (d) { return d !== L.jeu && d !== 'jeu-notions'; }); if (L.jeu) autres.unshift(L.jeu); var ru = ruse || window.Ruses && classeMaths() && Ruses.ligne(classeMaths(), L.id); if (ru) { var r = document.createElement('a'); r.className = 'btn clair autre'; r.id = 'ruse'; r.href = ru.href; r.textContent = ru.texte; $('#bas').appendChild(r); } autres.slice(0, ru ? 1 : 2).forEach(function (d) { var a = document.createElement('a'); a.className = 'btn clair autre'; a.href = '../' + d + '/'; a.textContent = J.noms[d] || 'S’entraîner dans un autre jeu'; $('#bas').appendChild(a); }); $('#bas').appendChild(bouton('Mon cahier', 'clair', function () { cahier(); })); dire($('#dit').textContent + ' Essaie en vrai. ' + L.vrai);
   }
 
   // une petite histoire vraie, pour qui veut (programmes/fr-cm1-maths.js : histoires) : d'où vient ce qu'on vient d'apprendre
