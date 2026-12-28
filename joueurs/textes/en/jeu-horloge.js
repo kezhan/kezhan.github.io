@@ -521,4 +521,4 @@ Langues.textes('en', 'jeu-horloge', {
   "Là-bas, il est plus tard. Au village, il faut donc enlever {n} heures {n2} à {n80} heures.": "It’s later there. So for the village, you need to take {n} hours {n2} minutes away from {n80}:00.",
   "Le repas du réveillon a commencé à {n80} heures. Le dessert arrive {x} plus tard.": "Christmas Eve dinner started at {n80}:00. Pudding comes {x_} later.",
   "{n} × {n2} = {n3} minutes, et minuit moins {x}, cela fait {n80} heures.": "{n} × {n2} = {n3} minutes, and midnight minus {x_} makes {n80}:00."
-}, { composes: ['.'], ignore: ['^Règle l’horloge sur 4 h$'], pareil: ["Mission {n} / {n2}", "{n} minutes", "+ {n} minutes"] });
+}, { css: 'text[x="694"][y="602"] { font-size: 13px; }', composes: ['.'], ignore: ['^Règle l’horloge sur 4 h$'], pareil: ["Mission {n} / {n2}", "{n} minutes", "+ {n} minutes"] });
