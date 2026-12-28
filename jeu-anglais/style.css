@@ -316,3 +316,5 @@ h2 { margin: 4px 0 6px; font-size: clamp(20px, 3vw, 30px); color: var(--nuit); l
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .stim .hp::before { display: none; }
 }
+/* l'invitation à écrire tient à côté des deux autres boutons, téléphone couché */
+@media (orientation: landscape) and (max-height: 430px) { .choix:has(.ecr-invite) { flex-wrap: nowrap; gap: 8px; } .choix:has(.ecr-invite) .gros { flex: 0 1 auto; min-width: 0; padding: 4px 12px; font-size: 15.5px; line-height: 1.1; } .choix .ecr-invite, .choix:has(.ecr-invite) #rejouer { flex: none; } .choix .ecr-invite b { white-space: nowrap; } }
