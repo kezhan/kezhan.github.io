@@ -5,7 +5,7 @@
 (window.Programmes = window.Programmes || []).push({
   id: 'fr-gs-maths', pays: 'France', classe: 'Grande section', matiere: 'Mathématiques', oral: true,
   carte: { dit: 'Tout se dit à voix haute. On compte jusqu’à dix, on compare, on joue avec les formes.', dessin: '<svg viewBox="0 0 80 60" aria-hidden="true"><path fill="#f7cda6" stroke="#8a5a3a" stroke-width="2" stroke-linejoin="round" d="M27 57c-5-7-13-15-15-20-1-4 4-6 7-3l6 6-3-23c0-5 6-6 7-1l3 16 1-21c0-5 7-5 7 0l1 21 4-18c1-5 8-4 7 1l-3 20 5-10c2-4 8-2 7 3-2 8-5 20-10 29z"/><g fill="#e2543b"><circle cx="68" cy="10" r="4.500"/><circle cx="68" cy="22" r="4.500"/><circle cx="68" cy="34" r="4.500"/><circle cx="68" cy="46" r="4.500"/></g><circle cx="9" cy="14" r="4.500" fill="#2f8fd0"/></svg>' },
-  suite: 'La petite et la moyenne section ne sont pas encore dans le cahier.',
+  suite: 'Le langage de la grande section n’est pas encore dans le cahier.',
   source: { titre: 'Programme d’enseignement pour l’acquisition des premiers outils mathématiques du cycle 1, annexe 2 du Bulletin officiel n° 41 du 31 octobre 2024',
     url: 'https://www.education.gouv.fr/sites/default/files/document/Annexe%202%20%E2%80%93%20Programme%20d%E2%80%99enseignement%20pour%20l%E2%80%99acquisition%20des%20premiers%20outils%20math%C3%A9matiques%20du%20cycle%201-403815.pdf' },
   parties: [

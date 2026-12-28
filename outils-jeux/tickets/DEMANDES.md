@@ -84,4 +84,9 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Structurer : d’abord une carte mentale simple et globale, ensuite le détail (28 décembre) | Règle écrite dans [REGLES](REGLES.md) ; ticket [K29](FAIT.md) |
 | Optimiser, apprendre à être efficace, dans la compréhension et dans les méthodes de calcul : 9 × 8, c’est 10 × 8 moins 8 (28 décembre) | Ticket [K30](FAIT.md) |
 | Montrer cette façon de faire aux plus jeunes ; plus tard, la dire de temps en temps, pour que l’enfant la refasse seul devant d’autres problèmes (28 décembre) | Dans les trois tickets ci-dessus |
+<<<<<<< HEAD
 | La vision globale vaut pour toutes les matières, comme une carte du monde : le monde avant les pays, les époques avant les dates, une carte mentale pour la physique et la chimie ; puis faire les liens (géographie et histoire, physique, chimie et maths), puis approfondir n’importe quel sujet, toujours (28 décembre) | Ticket [K29](FAIT.md) |
+=======
+| La vision globale vaut pour toutes les matières, comme une carte du monde : le monde avant les pays, les époques avant les dates, une carte mentale pour la physique et la chimie ; puis faire les liens (géographie et histoire, physique, chimie et maths), puis approfondir n’importe quel sujet, toujours (28 décembre) | Ticket [K29](FAIT.md) |
+| Dans le cahier de l’école, la petite et la moyenne section de maternelle, maths et langage : tout est dit par la voix, de grands dessins, un geste simple, aucune faute punie, et l’aide fait le geste avec l’enfant (28 décembre) | Fait, pas encore dans `master` : 19 lignes en petite section, 20 en moyenne section dans `jeu-programme`, ticket [P4](P4.md) ; le texte officiel reste à relire, et le nouveau programme de 2026 à comparer |
+>>>>>>> origin/claude/ticket-p4d

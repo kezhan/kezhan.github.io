@@ -21,6 +21,7 @@
 
   // la réserve en bas, le panier (ou le train de cubes) en haut : un toucher pose, un toucher reprend. Rien n'est écrit, tout se voit
   G.panier = function (z, vue, q, g) {
+    if (q.petits) { G.servir(z, vue, q, g); return; }
     var mis = [], N = q.reserve, im = function (i) { return '<button type="button" data-k="' + i + '" aria-label="' + (mis.indexOf(i) < 0 ? 'Poser' : 'Reprendre') + '">' + g.X.svg(40, 40, g.X.gs.petit(q.sorte, 0, 0)) + '</button>'; }, tous = function (n) { var t = []; for (var i = 0; i < n; i++) t.push(i); return t; };
     var m = function () {
       var dedans = q.train ? '<div class="rail">' + g.X.svg(320, 74, '<path d="M8 4v66M' + (8 + 30 * q.bon) + ' 4v40" stroke="#b9c6da" stroke-width="2" stroke-dasharray="4 4"/><g transform="translate(8 2)">' + q.objet + '</g>' + mis.map(function (x, i) { return '<rect x="' + (8 + i * 30) + '" y="42" width="30" height="26" rx="4" fill="' + (i % 2 ? '#f7c552' : '#f2a52b') + '" stroke="#2b3358" stroke-width="2"/>'; }).join('')) + '</div>' : '<div class="corbeille">' + mis.map(im).join('') + '</div>';
