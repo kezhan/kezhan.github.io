@@ -32,8 +32,8 @@ aucune image prise ailleurs.
 
 ## three.js
 
-`lib/three-gltf.min.js` est three.js (paquet npm `three`, version 0.188) et son GLTFLoader réunis en un seul
-module, copié de `../jeu-3d-dinos/lib/` :
+`../jeu-3d-chateau/lib/three-gltf.min.js` (un seul fichier pour tous les jeux 3D) est three.js (paquet npm `three`, version 0.188) et son GLTFLoader réunis en un seul
+module, fait ainsi :
 
     npm install three esbuild
     echo "export * from 'three'; export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';" > entree.js

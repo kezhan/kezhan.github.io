@@ -18,7 +18,7 @@ const GUIDE_ATTENTE_PETIT = 9000, GUIDE_ATTENTE = 15000, GUIDE_VOIX_ESPACE = 250
 
 function chargerGuideHD(load, version){
   ["guide_main", "guide_fleche"].forEach(n => {
-    if (!load.textureManager.exists("fx_" + n)) load.image("fx_" + n, `assets/${version === "leger" ? "leger" : "hd"}/effets/${n}.png`);
+    if (!load.textureManager.exists("fx_" + n)) load.image("fx_" + n, `assets/${version === "leger" ? "leger" : "hd"}/effets/${n}.webp`);
   });
 }
 // « La porte du Dojo des Nombres », « la porte de l'Observatoire »...

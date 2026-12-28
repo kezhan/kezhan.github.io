@@ -1,4 +1,4 @@
-/* Académia en 3D : les choses à toucher des cinq quartiers (js/quartiers.js), d'après assets/hd/quartiers/chose_….png : la ferme,
+/* Académia en 3D : les choses à toucher des cinq quartiers (js/quartiers.js), d'après assets/hd/quartiers/chose_….webp : la ferme,
    le marché, l'école, la forêt, la plage. Table QUARTIERS3D : clé de texture (mi_chose_…) → fonction qui remplit un Atelier. */
 import {THREE} from "./commun3d.js";
 import {V, PI, melange, hasard3D, surNuage, touffe, champignon, rond, rect, arche, etoile} from "./decor3d_outils.js";

@@ -8,7 +8,7 @@
  * sommet, pas de texture ; ce fichier les anime (ailes, corolles) et dessine le reste (terrain, herbe, ciel,
  * rayon). Les règles du jeu sont dans jeu.js.
  */
-import * as T from './moteur/three.min.js';
+import * as T from '../jeu-3d-globe/moteur/three.min.js';
 import { cherche } from './chargeur.js';
 
 const TAU = Math.PI * 2;

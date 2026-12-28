@@ -4,10 +4,11 @@
   pip install lilypond                      # la version 2.25.12, une fois
   python3 graver.py frere_jacques           # une chanson (ou plusieurs)
   python3 graver.py --verifier frere_jacques    # contrôle sans graver : mesures, syllabes, étendue des mains
+  python3 graver.py --serrer                # range serrées les pages déjà gravées, sans regraver
   python3 graver.py --tout                  # toutes, et le sommaire index.html
 
 Le format d'une chanson est décrit dans LISEZMOI.md."""
-import glob, html, json, os, re, subprocess, sys, tempfile
+import base64, glob, gzip, html, json, os, re, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction as F
 
@@ -623,6 +624,17 @@ def battue(S, n):
     return {'temps': round(t, 4), 'nombre': nb}
 
 
+PAGES = re.compile(r'(?:<div class="page" data-niveau="\d+" hidden>.*?</svg></div>\n)+', re.S)
+
+
+def serrer(h):
+    """Range les pages gravées en gzip et base64, dix fois plus petites ; gravures.js les déplie à l'identique dans le navigateur."""
+    def sac(m):
+        b = base64.b64encode(gzip.compress(m[0].encode(), 9, mtime=0)).decode()
+        return '<script class="gravures" type="text/plain">%s</script><script src="gravures.js?v=n1"></script>\n' % b
+    return PAGES.sub(sac, h, count=1)
+
+
 def page(S):
     c = S['c']; glyphes, corps, notes = {}, [], []
     with ThreadPoolExecutor() as ex:
@@ -700,6 +712,12 @@ def page(S):
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    if '--serrer' in sys.argv:   # les pages déjà gravées, sans rien regraver
+        for nom in args or sorted(os.path.basename(f)[:-3] for f in glob.glob(ICI + '/chansons/*.py')):
+            f = os.path.join(SITE, os.path.basename(nom).replace('.py', '').replace('.html', '') + '.html')
+            h = open(f, encoding='utf-8', newline='').read()
+            open(f, 'w', encoding='utf-8', newline='').write(serrer(h))
+        return 0
     if '--tout' in sys.argv:
         args = sorted(os.path.basename(f)[:-3] for f in glob.glob(ICI + '/chansons/*.py'))
     if not args:
@@ -714,7 +732,7 @@ def main():
             for x in dit:
                 print('  -', x)
             if '--verifier' not in sys.argv:
-                h = page(S)
+                h = serrer(page(S))
                 open(os.path.join(SITE, nom + '.html'), 'w', encoding='utf-8').write(h)
                 print('  %s.html, %d Ko' % (nom, len(h.encode()) // 1024))
         except Faute as e:

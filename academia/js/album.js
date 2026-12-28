@@ -1,5 +1,5 @@
 /* Académia : les onglets Badges et Album du sac (js/equipe.js ouvre le sac et dessine l'onglet Équipe).
-   1. Badges : la médaille de chaque maison (assets/hd/icones/medaille_*.png), grisée tant que son chef n'est pas battu,
+   1. Badges : la médaille de chaque maison (assets/hd/icones/medaille_*.webp), grisée tant que son chef n'est pas battu,
       avec ses étoiles (une à trois, js/progression.js) ; toucher une médaille dit son nom et sa maison.
    2. Album, en pages : les Ombres consolées (P().album.ombres : silhouette avant, couleur et compteur après),
       les Ombres brillantes (P().album.brillantes), les autocollants des missions du Sage (P().album.autocollants), le

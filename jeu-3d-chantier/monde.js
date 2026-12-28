@@ -4,7 +4,7 @@
  * par morceau, le décor fondu en deux maillages, la poussière, les mottes, la caméra et la qualité qui s'adapte.
  * Les modèles viennent de modeles/*.glb (voir outils/). Les engins articulés sont dans engins.js, les règles dans
  * missions.js. Repère : 1 unité = 1 m, x vers la droite, y vers le haut, z vers l'enfant. L'école est au centre. */
-import * as T from './moteur/three.min.js';
+import * as T from '../jeu-3d-globe/moteur/three.min.js';
 import { matiereTout, cielReflets, preparer } from './matieres.js';
 import { cherche, petiteImage, ajuste } from './chargeur.js';
 

@@ -35,7 +35,7 @@ function tenirImage(src){
   const delai = new Promise((ok, non) => setTimeout(non, DECODE_MAX_MS));
   return Promise.race([i.decode(), delai]).catch(lacher);
 }
-const pngAtlas = cle => `${DOSSIER_HD}/${typeAtlas(cle)}/${cle}.png`;
+const pngAtlas = cle => `${DOSSIER_HD}/${typeAtlas(cle)}/${cle}.webp`;
 // a character's sheet as the menus show it (imageHD): its frames, then its picture, unless the child has left the
 // place meanwhile
 const tenirAtlas = cle => {
@@ -89,7 +89,7 @@ function dessinsEquipe(p){
 }
 // the map of the village: its background and its five rounds (js/plan_village.js)
 const dessinsPlan = () => typeof PLAN_LIEUX === "object"
-  ? ["plan_fond", ...Object.keys(PLAN_LIEUX).map(id => "picto_" + id)].map(n => ({src: `${dossierQuartiers()}${n}.png`})) : [];
+  ? ["plan_fond", ...Object.keys(PLAN_LIEUX).map(id => "picto_" + id)].map(n => ({src: `${dossierQuartiers()}${n}.webp`})) : [];
 // a place answers: what its menus will show, first; what was held for the place before is given back
 function arriveeLieu(){
   const m = JEU.scene.getScene("monde"), p = P();
@@ -99,8 +99,8 @@ function arriveeLieu(){
   const parlent = [...(m.carte.pnj || []).map(n => n.cle), ...(village ? ["passeur"] : []), "sage"].filter(k => typeAtlas(k) === "humains");
   const porte = m.interieur ? CLES_BOSS[m.interieur] : null;
   const liste = [
-    village && typeof etatArbre === "function" ? {src: `${dossierPlace()}arbre_monde_${Math.max(0, etatArbre())}.png`} : null,
-    ...parlent.map(k => ({src: `${DOSSIER_HD}/portraits/${k}.png`})),
+    village && typeof etatArbre === "function" ? {src: `${dossierPlace()}arbre_monde_${Math.max(0, etatArbre())}.webp`} : null,
+    ...parlent.map(k => ({src: `${DOSSIER_HD}/portraits/${k}.webp`})),
     m.interieur ? {atlas: porte} : null,
     ...dessinsEquipe(p), ...(village ? dessinsPlan() : [])];
   const gardees = new Set(liste.filter(Boolean).map(srcPrecharge));

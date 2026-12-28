@@ -21,7 +21,7 @@ function mannequin() {
 }
 
 (async () => {
-  const {MISSIONS, ENGINS} = await import('./donnees.js'), T = await import('./moteur/three.min.js'), {creerMissions} = await import('./missions.js'), TYPES = creerMissions(), jeu = lire('jeu.js'), html = lire('index.html');
+  const {MISSIONS, ENGINS} = await import('./donnees.js'), T = await import('../jeu-3d-globe/moteur/three.min.js'), {creerMissions} = await import('./missions.js'), TYPES = creerMissions(), jeu = lire('jeu.js'), html = lire('index.html');
 
   /* ───── 1. les données ───── */
   const phrase = (t, ou) => { ok(typeof t === 'string' && t.length > 1, ou + ' : texte vide'); t = String(t); ok(!/undefined|NaN|null|\[object/.test(t), ou + ' : « ' + t + ' »'); ok(!/'/.test(t), ou + ' : apostrophe droite dans « ' + t + ' »'); ok(!/ {2}|\s$|^\s/.test(t), ou + ' : espace en trop'); ok(!/\S[!?;»]/.test(t.replace(/[!?…]+[!?]/g, ' !')), ou + ' : espace manquante avant la ponctuation dans « ' + t + ' »'); };

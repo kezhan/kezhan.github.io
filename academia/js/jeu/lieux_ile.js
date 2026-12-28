@@ -15,7 +15,7 @@ function imagesLieux(p = P()){
 }
 // under the buildings' keys (ch_<name>): the harvest bubble is the same for both
 function chargerLieuxHD(load, noms = imagesLieux()){
-  noms.forEach(n => { if (!load.textureManager.exists("ch_" + n)) load.image("ch_" + n, `${DOSSIER_HD}/lieux/${n}.png`); });
+  noms.forEach(n => { if (!load.textureManager.exists("ch_" + n)) load.image("ch_" + n, `${DOSSIER_HD}/lieux/${n}.webp`); });
 }
 
 class ReservesIle {

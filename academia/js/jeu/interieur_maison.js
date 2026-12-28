@@ -37,7 +37,7 @@ function bordsDessin(scene, cle){
 }
 
 function chargerMaisonHD(load, region){
-  const charger = (cle, fichier) => { if (!load.textureManager.exists(cle)) load.image(cle, dossierInterieurs() + fichier + ".png"); };
+  const charger = (cle, fichier) => { if (!load.textureManager.exists(cle)) load.image(cle, dossierInterieurs() + fichier + ".webp"); };
   charger("mi_salle_" + region, "salle_" + region);
   IMAGES_INTERIEUR.forEach(n => charger("mi_" + n, n));
   MAISONS[region].choses.forEach(c => charger(`mi_chose_${region}_${c.id}`, `chose_${region}_${c.id}`));

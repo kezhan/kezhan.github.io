@@ -73,7 +73,7 @@ function imageReessayee(img, url){
 function majBarre(){
   const p = P(); if (!p) return;
   $("gNom").textContent = p.nom; $("gEtincelles").textContent = p.etincelles;
-  imageReessayee($("gPortrait"), `${DOSSIER_HD}/portraits/${herosHD(p)}.png`);
+  imageReessayee($("gPortrait"), `${DOSSIER_HD}/portraits/${herosHD(p)}.webp`);
 }
 
 // through a house's door, one way or the other: the place changes (P().lieu, js/etat.js) and the scene starts again

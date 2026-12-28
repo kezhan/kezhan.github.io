@@ -87,7 +87,7 @@ function demanderMarche(scene, hd){
   if (scene.textures.exists(k) || MARCHES_ABSENTES.has(k)) return;
   MARCHES_ABSENTES.add(k);   // asked once a sitting: without it the creature hops, as before
   scene.textures.once(Phaser.Textures.Events.ADD_KEY + k, t => t.setFilter(Phaser.Textures.FilterMode.LINEAR));
-  scene.load.atlas(k, d + ".png", d + ".json"); if (!scene.load.isLoading()) scene.load.start();
+  scene.load.atlas(k, d + ".webp", d + ".json"); if (!scene.load.isLoading()) scene.load.start();
 }
 // the sheet to show, in the Ombre's own colour; null as long as it is not there (or what the companion wears is not)
 function feuilleMarche(s){

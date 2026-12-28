@@ -4,7 +4,7 @@
 <!-- Outil d'atelier : outils/voir.html?m=trex&vue=cote|face|haut|3q&anim=marche&t=0.3&quoi=chair|os|tout -->
 <style>html,body{margin:0;height:100%;background:#cfd8e6}canvas{display:block}</style>
 <script type="module">
-import * as THREE from '../lib/three-gltf.min.js';
+import * as THREE from '../../jeu-3d-chateau/lib/three-gltf.min.js';
 const q = new URLSearchParams(location.search);
 const r = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
 r.setSize(innerWidth, innerHeight); document.body.appendChild(r.domElement);

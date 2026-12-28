@@ -1,4 +1,4 @@
-/* Académia en 3D : les six maisons du village, d'après la planche assets/hd/village/maisons.png. L'origine est au milieu de
+/* Académia en 3D : les six maisons du village, d'après la planche assets/hd/village/maisons.webp. L'origine est au milieu de
    l'emprise au sol (4 x 3 cases ; 3 x 2 pour le Jardin, 2 x 2 pour l'Observatoire), la porte au milieu de la façade (+z).
    Table MAISONS : nom → fonction qui remplit un Atelier (decor3d_outils.js). Portes et points utiles : decor3d_points.js. */
 import {THREE} from "./commun3d.js";

@@ -5,7 +5,7 @@
 <style>html,body{margin:0;background:#cfd8e6;font:12px sans-serif}#g{display:flex;flex-wrap:wrap}figure{margin:2px;position:relative}figcaption{position:absolute;left:4px;top:2px}</style>
 <div id="g"></div>
 <script type="module">
-import * as THREE from '../lib/three-gltf.min.js';
+import * as THREE from '../../jeu-3d-chateau/lib/three-gltf.min.js';
 const q = new URLSearchParams(location.search), T = +q.get('t') || 300;
 const noms = (q.get('m') || 'lion').split(','), vues = (q.get('vue') || 'cote,3q').split(',');
 const r = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true}); r.setSize(T, T);

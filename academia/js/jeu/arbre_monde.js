@@ -45,9 +45,9 @@ const dossierPlace = () => `assets/${QUALITE === "leger" ? "leger" : "hd"}/place
 // the square's drawings, the icons of the board's missions (js/icones.js), and the tree in the states asked (the next
 // one comes in the background)
 function chargerPlaceHD(load, etats = [arbreVu()]){
-  PLACE_IMAGES.forEach(n => { if (!load.textureManager.exists("pl_" + n)) load.image("pl_" + n, dossierPlace() + n + ".png"); });
+  PLACE_IMAGES.forEach(n => { if (!load.textureManager.exists("pl_" + n)) load.image("pl_" + n, dossierPlace() + n + ".webp"); });
   ["coche", "etoile", "dodo", ...ICONES_MISSIONS].forEach(n => { if (!load.textureManager.exists("ico_" + n)) load.image("ico_" + n, iconeSrc(n)); });
-  etats.forEach(e => { if (e >= 0 && e < ARBRE_ETATS && !load.textureManager.exists("pl_arbre_monde_" + e)) load.image("pl_arbre_monde_" + e, `${dossierPlace()}arbre_monde_${e}.png`); });
+  etats.forEach(e => { if (e >= 0 && e < ARBRE_ETATS && !load.textureManager.exists("pl_arbre_monde_" + e)) load.image("pl_arbre_monde_" + e, `${dossierPlace()}arbre_monde_${e}.webp`); });
 }
 function poserPlace(scene, nom, x, y, prof, echelle = 1){
   const cle = "pl_" + nom; if (!scene.textures.exists(cle)) return null;

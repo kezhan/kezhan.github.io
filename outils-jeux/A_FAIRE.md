@@ -56,7 +56,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [M11](tickets/M11.md) La carte des idées : une entrée pour l’enfant
 - [GR29](tickets/GR29.md) Cahier : deux pages encore serrées, et les derniers « Effacer » en toutes lettres
 - [P15](tickets/P15.md) Le Moulin et l’Atelier des histoires : les mêmes dessins à refaire
-- [V2](tickets/V2.md) Le poids du site
 - [GR26](tickets/GR26.md) Le safari : ce qui reste après GR23, et retrouver de la marge
 - [Q8](tickets/Q8.md) Montrer au parent avec qui chaque jeu se joue
 - [D13](tickets/D13.md) Luxembourg en vrai : ses grands lieux en 3D, avec un secret à trouver sur place

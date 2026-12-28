@@ -13,7 +13,7 @@ const IMAGES_FONDS = ["nuage1", "nuage2", "nuage3", "nuage4", "soleil", "lune", 
   "fontaine", "butte", "observatoire",
   "fleurs_rouge", "fleurs_jaune", "fleurs_blanc", "fleurs_rose", "fleurs_violet", "fleurs_bleu", "cailloux", "coquillage", "etoile_mer",
   "tache1", "tache2"]
-  .map(n => ({cle: "fd_" + n, fichier: n + ".png"}));
+  .map(n => ({cle: "fd_" + n, fichier: n + ".webp"}));
 
 // version 'hd' (assets/hd/fonds) or 'leger' (assets/leger/fonds, half the resolution): same drawing, same code
 function chargerFondsHD(load, version){

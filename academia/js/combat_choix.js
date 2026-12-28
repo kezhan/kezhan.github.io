@@ -72,7 +72,7 @@ function choisirAttaque(panneau, c, {boss = false, premier = false, brillante = 
       const e = el("button", "attaque etoile" + (pret ? " prete" : ""));
       e.setAttribute("aria-label", A[2]);
       e.append(el("img", "", null), pips());
-      e.querySelector("img").src = `${DOSSIER_HD}/effets/etoile.png`; e.querySelector("img").alt = "";
+      e.querySelector("img").src = `${DOSSIER_HD}/effets/etoile.webp`; e.querySelector("img").alt = "";
       e.disabled = !pret;
       if (pret) scintiller(e);
       e.onclick = () => { if (pret) choisir("combo"); };

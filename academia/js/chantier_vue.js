@@ -9,7 +9,7 @@
    3. La quatrième étape : la fête, ce que le bâtiment apporte, et le bouton ramène sur l'île où il est dessiné fini.
    Les règles sont dans js/chantiers.js, les dessins dans assets/<qualité>/chantiers (outils/village/scripts/ile_chantiers.py). */
 if (!ECRANS.includes("chantier")) ECRANS.push("chantier");   // one more screen for montrer() (js/outils.js)
-const srcChantier = nom => `${DOSSIER_HD}/chantiers/${nom}.png`;
+const srcChantier = nom => `${DOSSIER_HD}/chantiers/${nom}.webp`;
 const CHANTIER = {id: null, occupe: false};
 
 function imgChantier(nom, cls){
@@ -29,7 +29,7 @@ function ouvrirChantier(id){
   CHANTIER.id = id;
   montrer("chantier");
   $("chantierTitre").textContent = majuscule(CHANTIERS[id].nom);
-  imageReessayee($("chantierCheffe"), `${DOSSIER_HD}/portraits/cheffe.png`);
+  imageReessayee($("chantierCheffe"), `${DOSSIER_HD}/portraits/cheffe.webp`);
   $("panneauChantier").classList.add("cache");
   dessinerChantier();
   proposerEtape(true);

@@ -26,7 +26,7 @@ const lieuxDeFete = () => typeof noelIci === "function" && noelIci() ? [{type: "
 function chargerNoelHD(load){
   if (typeof noelIci !== "function" || !noelIci()) return;
   ["sapin_noel", "cadeaux_noel", ...COULEURS_BOULES.map(c => "boule_" + c)]
-    .forEach(n => { if (!load.textureManager.exists("pl_" + n)) load.image("pl_" + n, dossierPlace() + n + ".png"); });
+    .forEach(n => { if (!load.textureManager.exists("pl_" + n)) load.image("pl_" + n, dossierPlace() + n + ".webp"); });
 }
 // the evening, for the tree's lights: the game's clock, or the dusk the village has already seen today
 const soirNoel = scene => { const h = heureSurprise(); return h >= HEURE_DU_SOIR || h < HEURE_DU_MATIN || !!(scene.histoire && scene.histoire.voile); };

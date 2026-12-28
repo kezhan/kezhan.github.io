@@ -145,7 +145,7 @@ function choseHabitantIle(id){
   const h = HABITANTS_ILE[id], L = langueHabitantIle(id), s = SUJETS_CHANTIER[id];
   const m = typeof motDuJeu === "function" ? motDuJeu(h.mot, L.langue) : null;
   const matieres = s.matieres.filter(x => notionsDe(x).length), k = HABITANTS_SEANCE.sujets[id] = (HABITANTS_SEANCE.sujets[id] || 0) + 1;
-  return {region: "ile", id: h.cle, nom: h.nom.charAt(0).toLowerCase() + h.nom.slice(1), image: `${DOSSIER_HD}/chantiers/${id}_${CHANTIER_FINI}.png`,
+  return {region: "ile", id: h.cle, nom: h.nom.charAt(0).toLowerCase() + h.nom.slice(1), image: `${DOSSIER_HD}/chantiers/${id}_${CHANTIER_FINI}.webp`,
     matiere: matieres.length ? matieres[k % matieres.length] : s.matieres[0], notions: s.notions || [], habitant: {cle: h.cle},
     dits: h.question, petit: h.questionPetit, langue: L.langue, ...(m ? {mot: m.mot, sens: m.sens} : {}),
     intro: P() && P().age <= 5 ? "Une question pour toi ! " : "J'ai une petite question pour toi ! "};

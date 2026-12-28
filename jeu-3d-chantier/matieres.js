@@ -1,7 +1,7 @@
 /* Le grand chantier : la matière commune à tous les modèles.
  * Une seule matière pour tout : la couleur vient des sommets, et leur canal alpha porte un code
  * (voir outils/atelier.py) : mat ou brillant, métal, lumière, brique, béton, bois. Une pièce = un appel de dessin. */
-import * as T from './moteur/three.min.js';
+import * as T from '../jeu-3d-globe/moteur/three.min.js';
 
 export function matiereTout(options = {}) {
   const m = new T.MeshStandardMaterial(Object.assign({vertexColors: true, roughness: 1, metalness: 1}, options));

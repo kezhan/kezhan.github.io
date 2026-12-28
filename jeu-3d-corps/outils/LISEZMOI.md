@@ -31,8 +31,8 @@ dos, 3q, haut ; `seul=` / `sans=` : débuts de noms séparés par des virgules ;
 
 ## three.js
 
-`lib/three-gltf.min.js` est three.js (paquet npm `three`, version 0.188) et son GLTFLoader réunis en un seul module,
-copié de `jeu-3d-dinos/lib/` (voir son LISEZMOI pour la commande esbuild). Licence MIT dans `lib/LICENSE-three.txt`.
+`../jeu-3d-chateau/lib/three-gltf.min.js` (un seul fichier pour tous les jeux 3D) est three.js (paquet npm `three`, version 0.188) et son GLTFLoader réunis en un seul module,
+fait par esbuild (la commande est dans le LISEZMOI de `jeu-3d-dinos`). Licence MIT dans `lib/LICENSE-three.txt`.
 
 L'export range les couleurs et les normales sur 4 octets (`allege` dans `corpslib.py`), ce que le GLTFLoader sait lire.
 
