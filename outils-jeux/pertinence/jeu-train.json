@@ -1,0 +1,27 @@
+{
+ "jeu": "jeu-train",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Les wagons font voir l’ordre des nombres, puis les dizaines et les tables : l’image porte le calcul, l’erreur se corrige seule.",
+ "ensemble": [],
+ "defauts": [
+  {
+   "ou": "Gares de la Montagne et des Tournesols",
+   "quoi": "le nom débordait du panneau : on lisait « A MONTAGNE » et « ES TOURNESOLS »",
+   "fait": "corrigé, les lettres tiennent dans le panneau"
+  },
+  {
+   "ou": "Les tables (7 ans), dix wagons",
+   "quoi": "à 10 × 2 ou 9 × 3, les caisses deviennent minuscules et ne se comptent plus",
+   "fait": "rien changé, le calcul est écrit en grand"
+  }
+ ]
+}

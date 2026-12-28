@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-pixel",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "cote"
+ },
+ "pourquoi": "Copier, continuer, compter, refléter case par case : simple et calme. À 7 ans, un vrai travail de géométrie, assez long.",
+ "ensemble": [
+  "Refaire une mosaïque sur du papier quadrillé"
+ ],
+ "defauts": [
+  {
+   "ou": "Le sapin deux fois plus grand (7 ans)",
+   "quoi": "des dizaines de cases à poser une par une : long, on s’essouffle",
+   "fait": "rien changé, on peut s’arrêter et reprendre"
+  },
+  {
+   "ou": "Deux miroirs, L’avion file (7 ans)",
+   "quoi": "« axe », « la figure ne tourne pas et ne change pas » : des mots de maths à expliquer",
+   "fait": "rien changé, un petit modèle à côté montre le geste"
+  }
+ ]
+}

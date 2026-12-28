@@ -329,7 +329,7 @@
   function carte() {
     ecran('carte'); enVol = false; messageCarte('');
     var np = prochain();
-    titre(np >= LIEUX.length ? 'Tout le voyage est fait\u00a0!' : 'Où va le ballon\u00a0?', joueur() ? { '3': 'Petit voyage', '4': 'Premier voyage', '7': 'Voyage en ville', '9': 'Dans la grande ville' }[age] : age + ' ans');
+    titre(np >= LIEUX.length ? 'Tout le voyage est fait\u00a0!' : 'Où va le ballon\u00a0?', joueur() ? { '3': 'Petit voyage', '4': 'Premier voyage', '7': 'Voyage en ville', '9': 'Dans la grande ville' }[age] : petit() ? '3 à 5 ans' : '6 ans et plus');
     dessinePlan();
     var q = autrePage(); $('autrePage').hidden = !q; if (q) $('autrePage').textContent = q[1];
     if (np < LIEUX.length && dernier !== np) plusTard(function () { volVers(np); }, 500);

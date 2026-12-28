@@ -1,0 +1,31 @@
+{
+ "jeu": "jeu-films",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul",
+  "9": "seul"
+ },
+ "pourquoi": "On entre dans le tableau : lever la vague, allumer les fenêtres, mélanger le bleu. Court, beau, et l’on finit par créer.",
+ "ensemble": [
+  "À la maison : photographier un saut, dessiner le vent"
+ ],
+ "defauts": [
+  {
+   "ou": "Écris un mot, à la main (4 ans)",
+   "quoi": "écrire EAU ou VENT sur des pointillés : beaucoup de petits de 4 ans ne savent pas encore",
+   "fait": "rien changé, « Montre-moi » aide et le film continue"
+  },
+  {
+   "ou": "Refais le bleu, goutte à goutte",
+   "quoi": "trouver le bon mélange demande plusieurs essais : un petit se lasse",
+   "fait": "rien changé, « Montre-moi » donne la recette"
+  }
+ ]
+}

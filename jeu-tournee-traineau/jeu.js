@@ -130,7 +130,7 @@
   function ouvrirCarte() {
     var age = etat.age, liste = TT.NIVEAUX[age], html = '', prochaine = -1;
     document.body.dataset.age = age;
-    $('#carte-age').textContent = age;
+    $('#carte-age').textContent = age === 4 ? 'La petite tournée' : 'La grande tournée';
     for (var k = 0; k < liste.length; k += 1) if (!(garde.e[age][k] > 0)) { prochaine = k; break; }
     for (var r = 0; r < liste.length; r += 5) {
       html += '<ol class="rang">';

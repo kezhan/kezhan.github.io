@@ -1,0 +1,31 @@
+{
+ "jeu": "jeu-corps",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul",
+  "9": "seul"
+ },
+ "pourquoi": "Toucher, glisser, laver, respirer avec Tom : on apprend son corps avec les mains. Pour 9 ans, seule la carte a été vue ici.",
+ "ensemble": [
+  "Montrer son coude, compter les battements de son cœur"
+ ],
+ "defauts": [
+  {
+   "ou": "Touche le bras de Lina (4 ans)",
+   "quoi": "la Lina en relief ne ressemble pas à la Lina dessinée des écrans suivants",
+   "fait": "rien changé, son nom est redit à chaque fois"
+  },
+  {
+   "ou": "Les os des bras et des jambes (7 ans)",
+   "quoi": "radius, cubitus, tibia, péroné : quatre noms nouveaux d’un coup, et des os qui se ressemblent",
+   "fait": "rien changé, l’os se pose par sa forme"
+  }
+ ]
+}

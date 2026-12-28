@@ -8,7 +8,9 @@ window.CarteIdees = function (A) {
   function el(t, x, c) { var e = document.createElement(t); if (x !== undefined && x !== null) e.textContent = x; if (c) e.className = c; return e; }
   function astre(id) { var e = el('span', null, 'astre'); e.setAttribute('aria-hidden', 'true'); var d = window.SIGNES_IDEES ? window.SIGNES_IDEES.de('s:' + id) : '', x = d ? null : window.Decors.de(A.cases[id].notion.id); e.innerHTML = d || '<svg viewBox="-25 -25 150 150" style="background:' + x.fil + '">' + x.motif() + '</svg>'; return e; }   // une idée qui attend son dessin porte le motif de sa famille
   function compris(n) { return n.cases.filter(function (c) { return A.vu(c.id); }).length; }
-  function suivante(n) { return n.cases.filter(function (c) { return !A.vu(c.id); })[0]; }
+  // l'idée conseillée va avec l'âge du joueur : à 9 ans, on ne commence pas par la maternelle ; les idées d'avant restent ouvertes, et reviennent quand la suite est comprise
+  function classe() { var J = window.Joueurs, j = J && J.actif && J.actif(), a = j ? J.age(j) : 0; return a >= 15 ? 5 : a >= 11 ? 4 : a >= 9 ? 3 : a >= 6 ? 1 : 0; }
+  function suivante(n) { var l = n.cases.filter(function (c) { return !A.vu(c.id); }), k = classe(), rang = N.niveaux.map(function (v) { return v[0]; }); return l.filter(function (c) { return rang.indexOf(c.niv) >= k; })[0] || l[0]; }
 
   /* ---------- les régions et leurs familles ---------- */
   // une région par onglet : on ne montre que les familles de celle où l'on est, la carte reste claire même quand elle grandit. Une famille de maths dit sa région (region) ; les autres suivent leur matière.

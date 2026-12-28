@@ -1,0 +1,26 @@
+{
+ "jeu": "jeu-fractions",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul",
+  "9": "seul"
+ },
+ "pourquoi": "Partager, couper, servir : les gestes de la table portent toute l’idée. À refaire avec une vraie pizza.",
+ "ensemble": [
+  "Partager une vraie pizza ou un gâteau"
+ ],
+ "defauts": [
+  {
+   "ou": "Lire et écrire une fraction",
+   "quoi": "les parts qui restent sont en haut : à 7 ans la phrase va vite, l’enfant peut inverser",
+   "fait": "rien changé, l’erreur montre les parts à compter"
+  }
+ ]
+}

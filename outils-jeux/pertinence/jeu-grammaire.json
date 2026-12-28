@@ -1,0 +1,27 @@
+{
+ "jeu": "jeu-grammaire",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "cote"
+ },
+ "pourquoi": "À 4 ans, ranger, rimer, trouver l’intrus : très bien. À 7 ans, le chapiteau habille des exercices : utile, par petites doses.",
+ "ensemble": [],
+ "defauts": [
+  {
+   "ou": "Numéros 3 à 10 (7 ans)",
+   "quoi": "« Touche le sujet du verbe », « Le mot en couleur est un… » : ce sont des exercices de cahier, sans histoire ni surprise",
+   "fait": "rien changé, un numéro à la fois suffit"
+  },
+  {
+   "ou": "Le sujet : « Un énorme éléphant soulève une petite souris »",
+   "quoi": "le dessin montre la souris, qui n’est pas le sujet : il pousse à se tromper",
+   "fait": "rien changé, l’aide apprend à demander « qui est-ce qui ? »"
+  }
+ ]
+}
