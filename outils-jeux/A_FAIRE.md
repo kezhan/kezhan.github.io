@@ -66,6 +66,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## Nouveaux, à ranger
 - [H28](tickets/H28.md) Et avec tes briques ? Fractions d’une brique, façade en miroir, plan incliné
+- [V6](tickets/V6.md) Fewer deployments: collect in pre-prod, go online twice a day
 - [K43](tickets/K43.md) Seed: who decides the price? Several sellers
 - [K44](tickets/K44.md) Seed: can you think it without the word?
 - [K45](tickets/K45.md) Seed: is there a biggest number? Infinity
