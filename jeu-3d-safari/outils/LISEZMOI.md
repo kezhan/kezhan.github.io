@@ -26,7 +26,10 @@ Rien ici n'est chargé par le jeu : ce sont les scripts qui ont fabriqué `../mo
 - `fonte.py` : fond les pièces d'un animal en une seule peau, la réduit, puis pose les yeux, la truffe et la bouche sur la peau réduite.
 - `../betes.js` : ce que le jeu ajoute sans rien télécharger : rides, écailles, plumes, taches, touffes de poils, regard, paupières,
   respiration. Aux qualités 3 et 4, l'animal redevient lisse, sans poils.
-- `outils/pres.js dossier [--animaux=ours,lion] [--q=0] [--calme] [--racine=ancienne version]` : une planche de huit vues par animal.
+- `outils/pres.js dossier [--animaux=ours,lion] [--q=0] [--calme] [--tete] [--racine=ancienne version]` : une planche de huit vues par animal, ou de la tête seule avec `--tete`.
+- `outils/images.js` : refait les portraits `images/*.webp` de « La piste du ranger » ; à relancer quand un modèle change.
+- Ce qu'un animal peut ajouter à ses mesures : `teinte` (une couleur nette selon l'endroit, posée après le fondu), `tisse` (une peau en anneaux réguliers
+  au lieu d'une peau fondue : la vipère), un sixième nombre dans `yeux` (un œil de face), `F.raye` (une pièce ajoutée qui porte aussi le motif : la crinière du zèbre).
 - `node outils-jeux/pieds3d.js jeu-3d-safari` : de combien les pieds posés glissent dans les virages (2 % au plus en décembre 2026).
 - Budget : un `.glb.gz` ne dépasse pas d'un tiers sa taille d'avant le ticket GR10.
 
@@ -69,7 +72,8 @@ la place des animaux à l'écran (`ou(id)`) et ce qui les cache éventuellement 
   rechargement, mouvement réduit, son coupé, `paquet.js` manquant, deux doigts, onglet caché, écran qui tourne.
 - perf : triangles, appels de dessin, images par seconde, poids du dossier.
 
-`outils/avant-apres/` garde des captures du jeu avant et après la reprise de décembre 2026 (cadrage, modèles).
+`outils/avant-apres/` garde des captures du jeu avant et après la reprise de décembre 2026 (cadrage, modèles), puis d'un ticket à l'autre.
+En webp, 100 Ko au plus chacune : le dossier entier doit rester sous 5 Mo.
 
 ## Ce que le jeu télécharge
 

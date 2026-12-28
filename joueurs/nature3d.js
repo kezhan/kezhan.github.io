@@ -248,12 +248,12 @@ void main() {
     return B;
   }
   const P = {
-    /** L'herbe : des brins pointus en gerbe, plus sombres au pied. haut en mètres ; epi : un épi clair au bout. */
-    herbe({ brins = 5, haut = 1, large = .055, ecart = .22, c = ['#8a7a34', '#e2c878'], g = 3, penche = .35 } = {}) {
+    /** L'herbe : des brins pointus en gerbe, plus sombres au pied. haut en mètres ; loin : un seul triangle par brin, pour les touffes qu'on ne voit jamais de près. */
+    herbe({ brins = 5, haut = 1, large = .055, ecart = .22, c = ['#8a7a34', '#e2c878'], g = 3, penche = .35, loin = false } = {}) {
       const al = graine(g), p = [], n = [], col = [], s = [], ix = [], a = new THREE.Color(c[0]), b = new THREE.Color(c[1]), k = new THREE.Color();
       for (let i = 0; i < brins; i++) { const t = al() * TAU, r = al() * ecart, x = Math.cos(t) * r, z = Math.sin(t) * r, d = al() * TAU, h = haut * (.6 + al() * .4), pe = penche * (.3 + al()) * h, w = large * (.7 + al() * .6), ax = Math.cos(d), az = Math.sin(d), o = p.length / 3;
-        for (const [u, l] of [[0, 1], [.5, .8], [1, 0]]) for (const e of l ? [-1, 1] : [0]) { p.push(x + ax * pe * u * u - az * e * w * l, h * u, z + az * pe * u * u + ax * e * w * l); n.push(ax * .25, 1, az * .25); k.copy(a).lerp(b, u); k.multiplyScalar(.62 + .5 * u); col.push(k.r, k.g, k.b); s.push(u * u * h * .4); }
-        ix.push(o, o + 1, o + 2, o + 1, o + 3, o + 2, o + 2, o + 3, o + 4); }
+        for (const [u, l] of loin ? [[0, 1], [1, 0]] : [[0, 1], [.5, .8], [1, 0]]) for (const e of l ? [-1, 1] : [0]) { p.push(x + ax * pe * u * u - az * e * w * l, h * u, z + az * pe * u * u + ax * e * w * l); n.push(ax * .25, 1, az * .25); k.copy(a).lerp(b, u); k.multiplyScalar(.62 + .5 * u); col.push(k.r, k.g, k.b); s.push(u * u * h * .4); }
+        if (loin) ix.push(o, o + 1, o + 2); else ix.push(o, o + 1, o + 2, o + 1, o + 3, o + 2, o + 2, o + 3, o + 4); }
       const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); q.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); q.setAttribute('souple', new THREE.Float32BufferAttribute(s, 1)); q.setIndex(ix); q.userData.brins = true; return q;
     },
     /** L'acacia parasol (Vachellia tortilis) : un tronc qui fourche bas, des branches en éventail, une cime plate à étages. */
