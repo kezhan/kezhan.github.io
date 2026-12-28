@@ -13,6 +13,7 @@ Langues.textes('en', 'commun', {
   "Rouge": "Red", "Bleu": "Blue", "Jaune": "Yellow", "Vert": "Green", "Orange": "Orange", "Violet": "Purple", "Rose": "Pink", "Marron": "Brown", "Noir": "Black", "Blanc": "White", "Gris": "Grey", "Turquoise": "Turquoise",
   "zéro": "zero", "un": "one", "deux": "two", "trois": "three", "quatre": "four", "cinq": "five", "six": "six", "sept": "seven", "huit": "eight", "neuf": "nine", "dix": "ten",
   "Choisir la langue": "Choose your language",
+  "janvier": "January", "février": "February", "mars": "March", "avril": "April", "mai": "May", "juin": "June", "juillet": "July", "août": "August", "septembre": "September", "octobre": "October", "novembre": "November", "décembre": "December",
 
   "Qui joue ?": "Who is playing?", "Personne": "Nobody", "{=x}. Changer de joueur": "{x}. Change player", "{=x}, {n} points. Changer de joueur": "{x}, {n} {n?point|points}. Change player",
   "{=x} · {n} point": "{x} · {n} point", "{=x} · {n} points": "{x} · {n} points", "point": "point", "points": "points", "{n} point": "{n} point", "{n} points": "{n} points",
