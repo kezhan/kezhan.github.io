@@ -300,7 +300,7 @@
     function majSon() { var s = son(); $('son').setAttribute('aria-label', s ? 'Couper le son' : 'Remettre le son'); $('son').setAttribute('aria-pressed', String(!s)); $('ecoute').hidden = !s || !synth; }
 
     // ---------- le geste montré ----------
-    function stop() { if (demo) cancelAnimationFrame(demo); demo = 0; var x = dessus.querySelector('.ecr-demo'); if (x) x.remove(); B.classList.remove('ecr-montre-en-cours'); }
+    function stop() { if (demo) cancelAnimationFrame(demo); demo = 0; clearTimeout(minute); var x = dessus.querySelector('.ecr-demo'); if (x) x.remove(); B.classList.remove('ecr-montre-en-cours'); }
     // le geste au ralenti. En calligraphie, l'encre pousse sous la plume : le bec large garde son angle, le bec pointu s'ouvre quand on appuie, le pinceau se tient droit et s'écrase
     function montre() {
       stop(); var ox = at && !zh ? G.og : G.ox, beau = o.libre || zh, V = { k: G.k, ox: ox, oy: G.oy }, rg = at ? at.d.rang : 0, l = at ? at.geste : zh ? (o.libre ? H.med : [H.med[Math.min(ti, H.n - 1)]]).map(function (m) { return m.map(function (p) { return { x: p[0], y: p[1] }; }); }) : L.pose(lignes[li], style).traits.map(function (t) { return t.pts; }), g = document.createElementNS('http://www.w3.org/2000/svg', 'g'), tot = 0, h = '', outil = zh ? 'pinceau' : beau ? plume : '';
@@ -530,7 +530,7 @@
     // « refais cette lettre » juste après une réponse (r.forme) : on ouvre sur l'encre qu'il vient d'écrire, pas sur une page vide
     var reprise = o.exercice && !zh && derniere && derniere.ch === o.mot && Date.now() - derniere.t < 6e5 ? derniere : null; if (o.exercice) derniere = null;
     function commence() { lignes = coupe(); if (zh) { guide = petit; } haut(); conseil(''); mesure(); if (reprise) { plume = reprise.plume; R = reprise.R; traits = reprise.encre; G.gros = reprise.gros * G.k; atelier(reprise.d, true); reprise = null; } else { redessine(); boutons(); } majSon(); if (!zh) travailleur(); }
-    var veille = window.ResizeObserver ? new ResizeObserver(function () { if (page.clientWidth !== G.w || page.clientHeight !== G.h) { var d = !!demo; stop(); course = null; redessine(); if (d) montre(); } }) : null;
+    var veille = window.ResizeObserver ? new ResizeObserver(function () { if (page.clientWidth !== G.w || page.clientHeight !== G.h) { var d = !!dessus.querySelector('.ecr-demo'); stop(); course = null; redessine(); if (d) montre(); } }) : null;
     function pret() { commence(); if (veille) veille.observe(page); if (!dedans) try { $('tard').focus({ preventScroll: true }); } catch (e) { } }
     if (css.sheet) pret(); else { var une = false, go = function () { if (!une) { une = true; pret(); } }; css.addEventListener('load', go); css.addEventListener('error', go); setTimeout(go, 1500); }
     if (!at) direTout(question ? [motDit()] : [[o.libre ? 'À toi, avec ta plus belle écriture !' : o.cache ? 'Écoute, puis écris.' : 'Vas-y, écris !', 'fr'], motDit()].concat(petit && o.sens && o.langue !== 'fr' ? [[o.sens, 'fr']] : []));
