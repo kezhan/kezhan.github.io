@@ -53,7 +53,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## Nouveaux, à ranger
 - [GR35](tickets/GR35.md) Jouer ensemble : faire relire les instruments du monde
 - [H24](tickets/H24.md) « Et avec tes briques ? » : les jeux continuent sur la table
-- [H25](tickets/H25.md) Le sport : on ne le voit pas, et il peut dire bien plus
 - [H26](tickets/H26.md) Programmer avec des briques et un moteur
 - [V3](tickets/V3.md) Drapeaux jumeaux : d'autres pays, et une vue d'ensemble
 - [GR33](tickets/GR33.md) Atelier des histoires : l’écran reste vide sur une tablette
