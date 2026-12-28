@@ -2,7 +2,7 @@
  * Tout est calculé d'après liste.js : une classe ajoutée apparaît seule. Couverture.poser(zone, avecAges) ; l'âge n'est écrit que dans l'espace des parents, jamais sur la page de l'enfant. */
 (function () {
   'use strict';
-  var PAYS = window.PaysEcole || [], PROGS = (window.Programmes || []).slice(), MATIERES = ['Mathématiques', 'Français', 'Sciences'];
+  var PAYS = window.PaysEcole || [], PROGS = (window.Programmes || []).slice(), MATIERES = ['Mathématiques', 'Français', 'Sciences', 'Histoire-géographie'];
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function de(p) { return PROGS.filter(function (x) { return x.id.split('-')[0] === p.id; }); }
   function compte(x) { var n = 0, e = 0; x.parties.forEach(function (pa) { n += pa.lignes.length; if (pa.extrait) e += pa.lignes.length; }); return { n: n, extraits: e }; }

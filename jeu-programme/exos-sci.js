@@ -65,6 +65,13 @@
         return fini({ type: 'varier', facteurs: F, temoin: T, teste: teste, depart: dep, dit: dit, aide: aide, piste: 'Change seulement ce que l’on étudie ; tout le reste doit être pareil dans A et dans B.' });
       };
     },
+    // zones : « le nom : sa note » ; choses : « le nom@dessin=rang de la zone »
+    frise: function (dit, zones, choses, nb, aide, piste) {
+      return function () {
+        var Z = coupe(zones).map(function (z) { z = coupe(z, ' : '); return { t: z[0], n: z[1] || '' }; }), t = mel(coupe(choses)).slice(0, nb).map(function (x) { x = coupe(x, '='); var o = chose(x[0]); return { t: o.t, v: o.v || '', b: +x[1] }; });
+        return fini({ type: 'frise', zones: Z, items: t, dit: dit, voix: dit + ' ' + t[0].t + '.', aide: aide, piste: piste });
+      };
+    },
     regler: function (scene, q) { return function () { var v = typeof q === 'function' ? q() : q; v.type = 'regler'; v.scene = scene; return fini(v); }; },
     exo: function (nom, marches) { X[nom] = function (k) { var m = marches[k]; return (Array.isArray(m) ? un(m) : m)(); }; }
   }, R = K.ranger, Q = K.choix, L = K.relier, S = K.ordre, G = K.legender, P = K.prevoir, V = K.varier, E = K.exo;

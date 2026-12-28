@@ -79,6 +79,11 @@
     sablierS: 'sablier', ficheS: 'o:scarabee', muesS: 'o:chrysalide', chaineS: '@renard', milieuS: 'o:mare', dechetsS: 'o:poubellejaune', muscleS: 'biceps', robotsS: '@robot', ordiS: 'o:clavier',
     melangeS: 'o:huile', separerS: 'passoire', dissoudreS: 'o:sucre', ombreS: 'ombre', mouvementS: 'o:manege', cleS: 'o:lezard', naitreS: 'o:oeuf', ecosystemeS: 'o:foret', terreS: 'o:volcan', cerveauS: 'cerveau',
     lumiereS: 'o:lunettes', boucle2S: 'deuxlampes', energieS: 'o:eolienne', luneS: 'o:lune1', naissanceS: 'o:bebe', reseauS: 'reseau', sangS: '@cœur', inventerS: '@crayon', boucleS: 'repeter' };
+  var H = { semaineH: 'o:calendrier', mesurerH: 'sablier', autrefoisH: '@bougie', famillesH: '@mamie', planH: 'o:planclasse', ventsH: 'o:rose', continentsH: 'o:terreglobe',
+    periodesH: 'o:pyramideE', datesH: 'o:frisesigne', tracesH: '@loupe', quartierH: 'o:planville', globeH: 'o:planisphere', mondeH: '@montagne',
+    paleoH: 'o:grotte', neoH: 'o:faucille', antiquiteH: 'o:temple', romeH: 'o:aqueduc', gauleH: 'o:casqueR', fleuvesH: 'o:riviere', reliefsH: 'o:massif', paysagesH: '@phare',
+    villageH: 'o:charrue', chateauH: 'o:chateaufort', roisH: 'o:couronneR', explorerH: 'o:caravelle', an1789H: 'o:cocarde', mangerH: 'o:riz', inegalH: 'o:puits', bougerH: 'o:tramway', internetH: 'o:cable',
+    empireH: 'o:drapeau', republiqueH: 'o:urne', usineH: 'o:usineV', guerre14H: 'o:casquepoilu', guerre39H: 'o:colombe', depuis45H: 'o:satellite', territoireH: 'o:mairie', eauH: 'o:robinet', europeH: 'o:europedrap' };
   D.passoire = function () { return p('M8 14h32q-2 16-16 16T8 14z', 'g') + fois(6, function (i) { return c(15 + i * 3.6, 18 + i % 2 * 5, 1.2, 'k', ''); }) + l('M40 14h6M18 34v4M24 33v9M30 34v4', 'b'); };
   D.ombre = function () { return c(14, 14, 5, 'j') + p('M26 37h14l-5-5h-9z', 'g', '') + r(20, 17, 8, 20, 'r', 3) + l('M9 37h31', 'n'); };
   D.cerveau = function () { return p('M24 10q-6-6-12 0-8 2-6 10-4 8 4 12 2 8 14 6 12 2 14-6 8-4 4-12 2-8-6-10-6-6-12 0z', 'o') + l('M24 10v28M14 16q4 0 4 5M10 26q6-2 8 3M34 16q-4 0-4 5M38 26q-6-2-8 3', 'k', 1.6); };
@@ -94,7 +99,7 @@
     if (cle.slice(0, 2) === 'i:') { var S = monde.SIGNES_IDEES, d = S ? S.de('s:' + cle.slice(2)) || S.de(cle.slice(2)) : ''; return d.replace(/^<svg[^>]*>|<\/svg>$/g, ''); }
     if (cle[0] === '@') return images(cle); if (cle.slice(0, 2) === 't:') return mots(cle.slice(2)); return D[cle] ? D[cle]() : '';
   }
-  var TABLES = { 'Mathématiques': M, 'Français': F, 'Sciences': S }, faits = {};
+  var TABLES = { 'Mathématiques': M, 'Français': F, 'Sciences': S, 'Histoire-géographie': H }, faits = {};
   // une ligne qui change de sens d'une classe à l'autre s'écrit avec sa classe (« fr-cp-maths/mots »)
   // la ligne a son nom (« partager ») ; en français, celui de son exercice (« syllabesF ») ; une ligne sans signe : ''
   function cle(matiere, id, exo, prog) { var t = TABLES[matiere] || {}; return t[prog + '/' + id] || t[id] || t[exo] || (D[id] ? id : ''); }

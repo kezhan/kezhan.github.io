@@ -2494,3 +2494,48 @@ Pour tout relire : télécharger les cinq PDF, `pdftotext`, puis `node jeu-notio
 - Ideal X, 26 avril 1956, 58 conteneurs (56 selon une source) : https://porthouston.com/ideal-x/ et https://en.wikipedia.org/wiki/SS_Ideal_X
 - Drebbel, vers 1620, et le Trieste, 1960 (« près de 11 kilomètres ») : https://www.history.com/articles/9-groundbreaking-early-submarines et https://www.history.navy.mil/content/history/museums/nmusn/explore/prior-exhibits/2020/trieste.html . On ne sait pas bien comment Drebbel plongeait : la carte ne le dit pas.
 - Calculé : 1 bar de plus tous les 10 mètres d’eau (environ) ; conteneur de 20 pieds, 6,06 m, arrondi à 6 m.
+
+## Le cahier, histoire-géographie du CP au CM2 (`jeu-programme/exos-hg.js`, `exos-hg2.js`), vérifié le 28 décembre 2026
+**Le texte officiel n’a pas été ouvert** : education.gouv.fr ne répond pas depuis nos sessions. Tout ce qui suit vient d’extraits rendus par la recherche web, ou de sites qui résument le texte. Dans les données, chaque ligne porte `extrait: true` et dit « À relire dans le texte officiel ». Aucune ligne n’est une citation relue mot pour mot.
+
+Le programme : cycle 2 (arrêté du 22 avril 2026, BO n° 22 du 28 mai 2026, annexe 3) et cycle 3 (annexe 4). Entrée en vigueur : CP et CM1 à la rentrée 2026, CE1, CE2 et CM2 à la rentrée 2027.
+
+| Ce que le cahier en prend | Verdict | Source | Lu |
+|---|---|---|---|
+| CP : calendrier, mesure du temps, générations, plan de la classe, points cardinaux, continents et océans | vu dans des extraits | [BO, référence](https://www.education.gouv.fr/bo/2026/Hebdo22/MENE2608631A), [Fichesequence CP](https://fichesequence.fr/guide/histoire-geographie-cp), [Maximômes](https://www.maximomes.app/programmes-officiels/cycle-2/histoire-et-geographie) | extrait |
+| CE1 : grandes périodes, globe et carte, fleuves et montagnes du monde ; CE2 : Préhistoire, Antiquité, Rome et Gaule romaine, fleuves, reliefs et paysages de France | vu dans des extraits | [CapCRPE](https://capcrpe.com/programmes/cycle-2/histoire-geographie), [Doublecasquette](https://doublecasquette3.eklablog.com/2026/05/histoire-sciences-et-geographie-au-cycle-2.html) | extrait |
+| CM1 : Moyen Âge, monarchie, explorations, 1789 ; se nourrir, inégalités, se déplacer, Internet | vu dans des extraits | [Mon cartable numérique](https://moncartablenumerique.fr/cycle-3/histoire-geographie-cycle-3/), [Fichesequence CM1](https://fichesequence.fr/guide/histoire-geographie-cm1), [SOS cartables, géographie](https://sos-cartables.fr/nouveaux-programmes-geographie-cm1-2026/) | extrait |
+| CM2 : six thèmes de 1792 à nos jours ; territoire français, eau douce, Union européenne | vu dans des extraits | [SOS cartables, histoire](https://sos-cartables.fr/nouveaux-programmes-histoire-cm2-2027/), [géographie](https://sos-cartables.fr/nouveaux-programmes-geographie-cm2-2027/), [La salle des maitres](https://www.lasalledesmaitres.com/programme-geographie-cm1-cm2/) | extrait |
+
+Les cartes (`cartes-hg.js`) sont tracées par `outils/cartes.js` depuis Natural Earth, domaine public. Les zones des massifs sont simplifiées à la main.
+
+Les histoires derrière les mots :
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Calendrier grégorien, 1582 | confirmé | [Hérodote](https://www.herodote.net), [Universalis](https://www.universalis.fr) | extrait |
+| Globe de Behaim, Nuremberg, la « pomme de terre » (Erdapfel) | confirmé ; la date va de 1490 à 1494 selon les sources | [Wikipédia](https://en.wikipedia.org/wiki/Behaim_Globe) | extrait |
+| Lascaux, 1940 ; le chien Robot | l’année est confirmée, le rôle du chien est incertain et dit incertain | [History Today](https://www.historytoday.com), [Hérodote](https://www.herodote.net) | extrait |
+| Everest nommé en 1865 | confirmé | [History](https://www.history.com) | extrait |
+| Boussole chinoise « qui montre le sud » | confirmé ; textes de 70-80 et de 1088 | [Wikipédia](https://en.wikipedia.org/wiki/History_of_the_compass) | extrait |
+| Paris vient des Parisii | confirmé | [Unidivers](https://www.unidivers.fr) | extrait |
+| Nil ou Amazone, le plus long | discuté, et dit discuté | [Atlasocio](https://atlasocio.com), [Techno-science](https://www.techno-science.net) | extrait |
+| Villers-Cotterêts, 1539 | confirmé | [Université Laval](https://www.axl.cefan.ulaval.ca), [Hérodote](https://www.herodote.net) | extrait |
+| « America » sur la carte de 1507 | confirmé | [Library of Congress](https://www.loc.gov) | extrait |
+| Olympe de Gouges, 1791, exécutée en novembre 1793 | confirmé | [Assemblée nationale](https://www.assemblee-nationale.fr), [Universalis](https://www.universalis.fr) | extrait |
+| Le sandwich du comte | un seul témoin d’époque, et c’est dit | [Word Histories](https://wordhistories.net) | extrait |
+| Métro : Londres 1863, Paris 1900 | confirmé | [RATP](https://www.ratp.fr) | extrait |
+| Le « @ » de Tomlinson, 1971 | confirmé | [NPR](https://www.npr.org) | extrait |
+| 2,2 milliards de personnes sans Internet (2025) ; 2,1 milliards sans eau potable sure chez elles | confirmé, arrondi à « environ une sur quatre » | [UIT](https://www.itu.int), [ONU Info](https://news.un.org) | extrait |
+| Calendrier républicain, abandonné le 1er janvier 1806 | confirmé | [Fondation Napoléon](https://www.napoleon.org) | extrait |
+| Esclavage : aboli en 1794, rétabli en 1802, aboli en 1848 | confirmé | [BnF](https://www.bnf.fr) | extrait |
+| Lois Ferry, 1881-1882 | confirmé | [Vie publique](https://www.vie-publique.fr) | extrait |
+| Rainhill, 1829 | confirmé | [Wikipédia](https://en.wikipedia.org/wiki/Rainhill_trials) | extrait |
+| « Poilu », un mot du 19e siècle ; trêve de Noël 1914, en certains endroits seulement | confirmé | [Académie française](https://www.dictionnaire-academie.fr), [National Geographic](https://www.nationalgeographic.com) | extrait |
+| Le Chambon-sur-Lignon | confirmé | [USHMM](https://encyclopedia.ushmm.org) | extrait |
+| Vote des femmes : ordonnance du 21 avril 1944, premier vote le 29 avril 1945 | confirmé | [info.gouv.fr](https://www.info.gouv.fr) | extrait |
+| Départements, 1790, 83, une journée de cheval | confirmé | [FranceArchives](https://francearchives.gouv.fr) | extrait |
+| Fontaines Wallace, 1872 | confirmé | [Paris](https://www.paris.fr) | extrait |
+| « Euro » proposé par Germain Pirlot, 1995 | confirmé | [Conseil de l’UE](https://www.consilium.europa.eu), [Wikipédia](https://en.wikipedia.org/wiki/Germain_Pirlot) | extrait |
+
+**De mémoire, à recouper** : l’origine des mots « génocide » (Raphael Lemkin, 1944), « menhir », « alphabet », « Moyen Âge », juillet et aout ; les dates simples des exercices (règnes, guerres, traités, lois de 1841, 1864, 1884 et 1974, inventions). `outils/refaire-hg.js` refait chaque réponse depuis une liste de faits écrite à part, mais par la même main : il attrape les fautes de frappe et les doubles réponses, pas une erreur de savoir.
