@@ -3036,6 +3036,44 @@ Calculs : 330 ÷ 5,5 = 60 ; 8 849 ÷ 330 = 26,8 ; 6 000 ÷ 20 = 300 ; 150 ÷ 6 =
 
 Ordres de grandeur, sans source : un enfant de 1,10 m et de 20 kg, un chat de 4 kg, une tasse de 10 cm, une chanson de 3 minutes, un étage de 3 m et un peu plus, un pas d'environ un mètre pour un adulte (moins pour un enfant : l'exercice dit « à peu près »).
 
+## Le village qui décide (`jeu-village`), et la liste des matières
+Ticket W1, 28 décembre 2026. Aucune page n’a pu être ouverte : tout a été lu **par extraits de recherche** seulement ; quelques liens mènent à l’accueil du site, faute d’adresse exacte. Les votes et les partages, eux, sont **recalculés** par `node jeu-village/verifier.js`.
+
+| Ce que dit le jeu | Vérification | Source |
+|---|---|---|
+| L’enseignement moral et civique : programme de l’arrêté du 29 mai 2024, du CP à la terminale, en vigueur partout à la rentrée 2026 | confirmé | [Bulletin officiel n° 24, 13 juin 2024](https://www.education.gouv.fr/bo/2024/Hebdo24/MENE2413934A) |
+| « Règle », du latin « regula », barre bien droite | confirmé | [Dictionnaire de l’Académie](https://www.dictionnaire-academie.fr/article/A9R1335) |
+| Les étapes d’une loi, la navette, sept députés et sept sénateurs, le dernier mot possible à l’Assemblée si le gouvernement le demande, la signature du Président, la publication | confirmé ; le jeu simplifie : le Conseil d’État et le Conseil constitutionnel n’y sont pas | [Vie publique](https://www.vie-publique.fr/fiches/19521) |
+| La navette du tisserand donne son nom à celle du Parlement | confirmé | [Académie](https://www.dictionnaire-academie.fr/article/A9N0155) ; [Sénat](https://www.senat.fr) |
+| Le Parlement des enfants, depuis 1994 ; quatre propositions devenues lois ; celle du 30 décembre 1996 sur les frères et sœurs (n° 96-1238) | confirmé | [Assemblée nationale, fiche 21](https://www.assemblee-nationale.fr) ; [eduscol](https://eduscol.education.fr/6156) |
+| Convention des droits de l’enfant : 20 novembre 1989, 54 articles ; nom (7), avis (12), santé (24), école (28), repos et jeu (31) | confirmé ; l’article 19, sur la protection, n’a pas été vu dans un extrait | [UNICEF, histoire](https://www.unicef.org/fr/convention-droits-enfant/histoire-droits-enfants) ; [texte](https://www.unicef.org/fr/convention-droits-enfant/texte-convention) |
+| Eglantyne Jebb rédige un premier texte, adopté à Genève en 1924 par la Société des Nations | confirmé ; le jeu dit « les pays » | [UNICEF](https://www.unicef.org/fr/convention-droits-enfant/histoire-droits-enfants) |
+| Le 119 : jour et nuit, gratuit ; un enfant peut appeler | confirmé | [Service public](https://www.service-public.fr/particuliers/vosdroits/F781) |
+| « Vote », du latin « votum », vœu, par l’anglais | confirmé | [Académie](https://www.dictionnaire-academie.fr/article/A9V1223) |
+| L’urne transparente ; l’isoloir et l’enveloppe, loi de 1913 ; premiers essais à Ivry et à Villejuif | confirmé | Code électoral, articles L62 et L63 ; [Archives du Cantal](https://archives.cantal.fr) |
+| « Candidat », du latin « candidatus », vêtu de blanc : une toge blanchie | confirmé | [Wiktionnaire](https://fr.wiktionary.org/wiki/candidat) |
+| Vote des femmes : Nouvelle-Zélande, 1893 ; France, 1944, premier vote le 29 avril 1945 | confirmé | [Vie publique](https://www.vie-publique.fr/fiches/23925) |
+| Condorcet, 1785 : le livre sur les votes, et le cercle où chacun est battu par un autre | confirmé ; d’autres (Llull, Borda) y avaient pensé : le jeu dit seulement qu’il y a consacré un livre | [Encyclopedia of Mathematics](https://encyclopediaofmath.org/wiki/Condorcet_paradox) |
+| Le président élu en deux tours : plus de la moitié des voix, sinon les deux premiers | confirmé | [Vie publique](https://www.vie-publique.fr/fiches/19427-comment-est-elu-le-president-de-la-republique-et-pour-combien-de-temps) |
+| L’impôt, du latin « imponere », placer sur ; ce qu’il paie ; la loi de finances votée chaque année | confirmé | [Académie](https://www.dictionnaire-academie.fr/article/A9I0445) ; [Ministère de l’Économie](https://www.economie.gouv.fr) |
+| Écoles à la commune, collèges au département, lycées à la région ; l’État paie les professeurs | confirmé | [Vie publique](https://www.vie-publique.fr/fiches/20175) ; [la même, décentralisation](https://www.vie-publique.fr/eclairage/288272-decentralisation-dans-leducation-quelle-repartition-des-competences) |
+| La région organise les trains régionaux (TER) | confirmé | [Vie publique](https://www.vie-publique.fr/fiches/19625-les-competences-des-regions) |
+| Le conseil municipal : séances ouvertes au public | confirmé ; il peut décider un huis clos | [Collectivités locales](https://www.collectivites-locales.gouv.fr/institutions/le-conseil-municipal) |
+| « Maire », du latin « major », plus grand | confirmé | [Larousse](https://www.larousse.fr/encyclopedie/divers/maire/67541) |
+| Un conseil municipal d’enfants à Schiltigheim en 1979 | confirmé ; Vandoncourt en avait eu un dès 1971 : le jeu ne dit pas « le premier » | [Citego](https://www.citego.org/bdf_fiche-document-2907) |
+| Article 2 de la Constitution : la langue, le drapeau, l’hymne, la devise ; Marianne n’y est pas | confirmé | [Vie publique](https://www.vie-publique.fr/fiches/19564) |
+| La Marseillaise, écrite à Strasbourg en avril 1792 ; son nom vient des volontaires de Marseille | confirmé | [Élysée](https://www.elysee.fr) |
+| « République », du latin « res publica », chose publique | confirmé ; le jeu dit « la chose de tous » | [Académie](https://www.dictionnaire-academie.fr/article/A9R1979) |
+| Loi du 9 décembre 1905, articles 1 et 2 ; à l’école publique, chacun est libre de croire ou de ne pas croire, et le personnel reste neutre | confirmé | [Vie publique](https://www.vie-publique.fr/fiches/271400) ; [charte de la laïcité](https://eduscol.education.fr/document/22438) |
+| Le roi est à la tête de l’Église d’Angleterre | confirmé (« Supreme Governor ») | [royal.uk](https://royal.uk/the-king-and-faith) |
+
+Pour [matieres.md](matieres.md), par extraits aussi : la maternelle, https://www.education.gouv.fr/programmes-l-ecole-maternelle-4193 ; la vie affective et relationnelle, https://www.education.gouv.fr/evars ; le savoir-nager, Bulletin officiel n° 9 du 3 mars 2022.
+
+- **Inventé, et dit dans le jeu** : le village, ses habitants, ses votes, ses prix.
+- **Simplifié** : la commune, le département, la région et l’État se partagent bien plus de choses ; Paris, la Corse, l’outre-mer et l’Alsace ont leurs propres règles, dont le droit local des cultes en Alsace et en Moselle.
+- **Sans source cherchée** (connaissances courantes) : la TVA payée par qui achète, le maire qui marie, égalité et équité, la rampe qui sert à plusieurs.
+- Les trois façons de compter : neuf listes inventées exprès pour que les trois méthodes donnent trois gagnants.
+
 ## Nos jouets, quoi acheter ? (joueurs/jouets-liste.js, 28 décembre 2026)
 
 - Aimants avalés : deux ou plus peuvent se coller à travers l'intestin ; consulter aussitôt un médecin : https://www.sante.fr/node/1268419 et https://www.gov.uk/guidance/my-safety-magnets (extraits)
