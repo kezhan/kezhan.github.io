@@ -1,0 +1,33 @@
+#!/usr/bin/env node
+// node jeu-3d-tour/verifier.js : les fichiers, puis chaque réponse recalculée depuis les mesures (le soleil, les charpentes, les noms). Code 1 si un souci.
+'use strict';
+var fs = require('fs'), path = require('path'), S = require('./secrets.js'), n = 0, ko = 0, D = __dirname, lire = function (f) { return fs.readFileSync(path.join(D, f), 'utf8'); };
+function ok(v, t) { n++; if (!v) { ko++; console.log('  ECHEC ' + t); } }
+var html = lire('index.html'), jeu = lire('jeu.js'), monde = lire('monde.js'), sec = lire('secrets.js'), R = Math.PI / 180;
+(html.match(/(?:src|href)="([^"#]+)"/g) || []).forEach(function (m) { var u = m.replace(/^\w+="|"$/g, '').split('?')[0]; if (!/^data:/.test(u)) ok(fs.existsSync(path.join(D, u)), 'fichier absent : ' + u); });
+(jeu + monde).replace(/from '([^']+)'/g, function (_, u) { ok(fs.existsSync(path.join(D, u.split('?')[0])), 'module absent : ' + u); });
+(jeu.match(/\$\('(\w+)'\)/g) || []).forEach(function (m) { var id = m.slice(3, -2); ok(html.indexOf('id="' + id + '"') > 0 || jeu.indexOf('id="' + id + '"') > 0, 'élément absent : ' + id); });
+ok(html.indexOf("jeu.js?v=") > 0 && /monde\.js\?v=(\d+)/.exec(html)[1] === /monde\.js\?v=(\d+)/.exec(jeu)[1], 'même version de monde.js dans la page et dans le jeu');
+
+// le soleil : midi en juin à Paris, 64 à 65 degrés ; l'ombre s'allonge ; elle part du nord et tourne vers l'est
+var midi = S.soleil(0); ok(Math.abs(midi.el / R - (90 - 48.86 + 23.44)) < .01, 'hauteur du soleil à midi'); ok(Math.abs(midi.x - Math.SQRT1_2) < 1e-6 && Math.abs(midi.z + Math.SQRT1_2) < 1e-6, 'à midi, l’ombre va au nord');
+for (var h = 0, avant = 0; h <= 5; h += .1) { var s = S.soleil(h); ok(s.ombre > avant && Math.abs(Math.hypot(s.x, s.z) - 1) < 1e-9, 'l’ombre s’allonge à ' + h.toFixed(1)); avant = s.ombre; }
+[.5, .8, 1].forEach(function (o) { ok(Math.abs(S.soleil(S.heure(o)).ombre - o) < 1e-6, 'l’heure où l’ombre vaut ' + o); });
+var L = S.LISTE, O = L[0].niveaux, T = L[1].niveaux, N = L[2].niveaux;
+ok(O[0].bon === S.HAUT, 'ombre 1'); ok(O[1].bon === S.HAUT * .5, 'ombre 2'); ok(Math.abs(O[2].bon - 9.6 / 1.2 * 1.5) < 1e-9, 'ombre 3'); var cones = JSON.parse(/\[\[1\.3.*?\]\]/.exec(monde)[0]), bout = Math.max.apply(null, cones.map(function (c) { return Math.max(.8 * c[1], .8 * c[0] + c[2]); })); ok(cones[2][1] === O[2].bon && Math.abs(bout - 9.6) < 1e-9, 'le bout de l’ombre du sapin est à 9,60 m : ' + bout);
+
+// les charpentes : sans barre elles plient, avec le compte exact elles tiennent, avec une de moins jamais
+function choix(l, k) { if (!k) return [[]]; if (l.length < k) return []; return choix(l.slice(1), k - 1).map(function (c) { return [l[0]].concat(c); }).concat(choix(l.slice(1), k)); }
+S.CHARPENTES.forEach(function (F, i) {
+  var libres = []; F.n.forEach(function (_, a) { F.n.forEach(function (_, b) { if (a < b && !F.b.some(function (m) { return m.indexOf(a) >= 0 && m.indexOf(b) >= 0; })) libres.push([a, b]); }); });
+  ok(!S.tient(F.n, F.b), 'charpente ' + i + ' : elle plie au départ'); ok(!choix(libres, F.faut - 1).some(function (c) { return S.tient(F.n, F.b.concat(c)); }), 'charpente ' + i + ' : ' + F.faut + ' barres au moins'); var bons = choix(libres, F.faut).filter(function (c) { return S.tient(F.n, F.b.concat(c)); }).length; ok(bons > 0, 'charpente ' + i + ' : une solution'); ok(F.sol.length === 2, 'charpente ' + i + ' : deux appuis'); console.log('charpente ' + (i + 1) + ' : ' + bons + ' façons de la faire tenir'); });
+ok(T[2].puis.bon === 10 - 3 && S.CHARPENTES[2].faut === 6 - 3 && S.CHARPENTES[0].faut === 4 - 3, 'la règle des côtés moins trois');
+
+// les noms : quatre côtés de 18, tous différents, en capitales sans accent
+var tous = []; Object.keys(S.NOMS).forEach(function (c) { ok(S.NOMS[c].length === 18, '18 noms : ' + c); tous = tous.concat(S.NOMS[c]); }); ok(tous.length === N[1].bon && tous.filter(function (x, i) { return tous.indexOf(x) === i; }).length === 72, '72 noms différents'); ok(tous.every(function (x) { return /^[A-Z -]+$/.test(x); }), 'des capitales sans accent'); ok(S.QUI.length === 18 && N[0].bon === 18, 'un métier par nom'); ok(S.NOMS.champ[17] === 'MONGE', 'le dernier nom'); ok(N[2].bon === 600 / 100, 'la lettre vue de loin');
+var p = /noms: V\(0, 0, (\d+)\)/.exec(monde), dist = Math.hypot(54.9 - 1.6, +p[1] - 35.5); ok(dist > 95 && dist < 110, 'la frise est à environ 100 m : ' + dist.toFixed(0)); ok(jeu.indexOf('large(m)') > 0, 'le plan suit le vrai profil');
+
+// les textes : jamais d'âge, la bonne ponctuation, une réponse parmi les choix
+L.forEach(function (s) { ok(s.niveaux.length === 3, s.id + ' : trois étapes'); s.niveaux.forEach(function (x, i) { ok(x.q && x.aide && x.histoire, s.id + i + ' : textes'); if (x.choix) ok(x.choix.indexOf(x.bon) >= 0, s.id + i + ' : la réponse est proposée'); }); });
+ok(!/\b\d+\s*ans\b(?!\. Il a attendu)/.test(sec.replace('2 600 ans', '')), 'pas d’âge'); ok(!/'/.test(L.map(function (s) { return JSON.stringify(s); }).join('')), 'apostrophes courbes'); ok(!/\d [;!?]/.test(html), 'espaces de la page');
+console.log(n + ' contrôles, ' + ko + ' souci' + (ko > 1 ? 's' : '')); process.exit(ko ? 1 : 0);
