@@ -412,4 +412,8 @@ body[data-age="4"] .etape .nom { font-size: clamp(13px, 2vmin, 18px); font-weigh
   .comptoir:has(.client) .marcel, .etals ~ .marcel { display: none; }
   .etals .article { padding: 5px 8px 7px; } .etals .article > .objet { width: clamp(30px, 26cqh, 60px); }
   .carte .etiq b, .carte .etiq.long b { font-size: 16px; padding: 3px 4px 3px 8px; } .carte .etiq { max-width: 100%; padding-right: 4px; }
+  .carte .etiq.long { transform: none; width: 100%; padding: 2px 2px 3px 8px; } .carte .etiq.long b { font-size: 15px; padding: 0; }
+  .etals { gap: 5px; } .etals:has(.bourse-vue) .article, .etals:has(.bourse-vue) .bourse-vue { padding: 3px 5px 6px; } .etals:has(.bourse-vue) { --mm: 1.1px; flex-wrap: nowrap; }
+  .bourse.etale { gap: 0; --mm: calc(var(--mm0) * .92); } .bourse.etale.beaucoup { --mm: calc(var(--mm0) * .9); }
+  .bas:has(.bourse.etale) .gros { padding: 8px 10px; font-size: 19px; } .bas:has(.bourse.etale) .gros svg { display: none; } .bourse.etale { padding-left: 2px; padding-right: 2px; }
 }

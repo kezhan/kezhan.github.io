@@ -301,7 +301,7 @@ async function divers(nav) {
     p = await ouvrir(nav, taille);
     // deux touchers rapprochés sur un âge, une étape, une bonne réponse, « Étape suivante »
     const deux = async sel => { const q = await p.locator(sel).first().boundingBox(), x = q.x + q.width / 2, y = q.y + q.height / 2; if (p.tactile) { await p.touchscreen.tap(x, y); await p.touchscreen.tap(x, y); } else { await p.mouse.click(x, y); await p.mouse.click(x, y); } };
-    await deux('.age[data-age="4"]'); await p.waitForTimeout(150);
+    await deux('.age[data-age="4"]'); await p.waitForTimeout(450);
     R.dit((await etat(p)).ecran === 'carte', taille.nom + ' : double toucher sur « 4 ans » → la carte des étapes, sans entrer dans une étape');
     await deux('.etape[data-k="0"]'); await p.waitForTimeout(500);
     let e = await etat(p);
