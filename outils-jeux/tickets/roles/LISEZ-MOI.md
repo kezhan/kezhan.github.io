@@ -7,4 +7,4 @@ Un compte n'a rien à lui : ce qui le distingue est un rôle, écrit ici et vers
 - Un rôle dit : ce qu'il fait, son texte de tâche planifiée s'il en a une, ce qu'il lui faut (réseau, appareil), et ses consignes propres.
 - Ce projet n'a besoin d'aucune clé ni d'aucun mot de passe.
 
-Les rôles : [ameliorer](ameliorer.md).
+Les rôles : [ameliorer](ameliorer.md), [coordonner](coordonner.md).
