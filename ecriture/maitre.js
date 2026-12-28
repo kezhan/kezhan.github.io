@@ -199,12 +199,17 @@
 
     // 4. ce que le juge a déjà vu : le sens, l'ordre, la taille de tout le mot
     var c = v.conseil, y = c && l.filter(function (z) { return z.rang === c.rang; })[0];
-    if (c && c.code === 'sens' && y && y.r.a >= 0) { if (!y.ok) poseBoite(y, P); var q = Q.slice(y.ok ? y.i0 : y.r.a0, (y.ok ? y.i1 : y.r.b) + 1), h = q.length >> 1; mal('sens', y, 2, { trace: q, de: q[h], vers: q[Math.max(0, h - 4)], vise: vise('sens', 0), valeur: 1 }); }
-    // le juge ne reconnait pas toujours une lettre faite à l'envers : on repose son encre sur les gestes à l'envers, et l'on n'en parle que si c'est net
-    if (!sure && !(c && c.code === 'sens')) l.forEach(function (x) {
-      if (x.r.a < 0 || !(x.r.note > 0.7) || !dansMot(x.ch)) return; var i = x.r.a, j = x.r.b, k = l.indexOf(x), av = l[k - 1], ap = l[k + 1]; while (i > 0 && !Q[i].d0 && !(av && av.r.b >= i - 1)) i--; while (j < Q.length - 1 && !Q[j + 1].d0 && !(ap && ap.r.a >= 0 && ap.r.a <= j + 1)) j++; if (j - i < 9) return;
-      var seg = Q.slice(i, j + 1); seg[0] = Object.assign({}, seg[0], { d0: true }); var A = monde.Juge.essais.aligne(seg, [x.ch], true), z = A && A.R[0]; if (!z || z.a < 0 || z.v.v.mal !== 'sens' || monde.Juge.essais.mesure(z, seg).note > 0.35) return;
-      x.r.a0 = i; x.r.b = j; poseBoite(x, P); var q = x.encre, h = q.length >> 1; mal('sens', x, 2, { trace: q, de: q[h], vers: q[Math.max(0, h - 4)], vise: vise('sens', 0), valeur: x.r.note });
+    // une lettre à l'envers dérange toute la lecture : le juge se trompe parfois de lettre. On repose donc l'encre de chacune sur les gestes à l'envers, et l'on n'en parle que si c'est net
+    function envers(x, i, j) {
+      if (j - i < 9) return false; var seg = Q.slice(i, j + 1); seg[0] = Object.assign({}, seg[0], { d0: true }); var A = monde.Juge.essais.aligne(seg, [x.ch], true), z = A && A.R[0]; if (!z || z.a < 0 || z.v.v.mal !== 'sens') return false; var N = monde.Juge.essais.mesure(z, seg); if (N.note > 0.35 || N.vu < 0.7) return false;
+      var A2 = monde.Juge.essais.aligne(seg, [x.ch]), z2 = A2 && A2.R[0]; if (z2 && z2.a >= 0 && z2.v.v.mal !== 'sens' && monde.Juge.essais.mesure(z2, seg).note < N.note + 0.8) return false;      // le bon geste y ressemble presque autant : on se tait
+      x.r.a0 = i; x.r.b = j; poseBoite(x, P); if (!x.ok) return false; var q = x.encre, h = q.length >> 1; mal('sens', x, 2, { trace: q, de: q[h], vers: q[Math.max(0, h - 4)], vise: vise('sens', 0), valeur: N.note }); return true;
+    }
+    if (!sure || c && c.code === 'sens') l.forEach(function (x, k) {
+      if (!dansMot(x.ch) || def.some(function (d) { return d.code === 'sens'; })) return; var av = l[k - 1], ap = l[k + 1], i = x.r.a, j = x.r.b;
+      if (i >= 0) { if (!(x.r.note > 0.7) && !(c && c.code === 'sens' && c.rang === x.rang)) return; while (i > 0 && !Q[i].d0 && !(av && av.r.b >= i - 1)) i--; while (j < Q.length - 1 && !Q[j + 1].d0 && !(ap && ap.r.a >= 0 && ap.r.a <= j + 1)) j++; envers(x, i, j); return; }
+      // une lettre que le juge n'a pas trouvée : son encre a été prêtée à la suivante
+      if (av && av.r.a < 0 || !ap || ap.r.a < 0) return; i = av ? av.r.b + 1 : 0; while (i < Q.length && !Q[i].d0) i++; for (j = i + 1; j <= ap.r.b; j++) if ((j === Q.length - 1 || Q[j + 1].d0) && envers(x, i, j)) return;
     });
     if (c && c.code === 'ordre' && y && y.ok && !def.length) mal('ordre', y, 1, { trace: y.encre.slice(0, 5), de: y.encre[1], vers: y.placer(y.P[0]), valeur: 1 });
     if (sure && !def.length && P.rr.k * H < 0.44) mal('petit', null, 1, { valeur: P.rr.k * H }); else if (sure && !def.length && P.rr.k * H > 1.9) mal('grand', null, 1, { valeur: P.rr.k * H });

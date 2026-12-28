@@ -42,3 +42,7 @@ main > section { max-width: 1120px; margin: 0 auto; padding: 4px max(12px, env(s
 @media (max-height: 430px) { #onglets { position: static; padding: 8px 10px 4px; } #onglets button { flex-direction: row; min-height: 44px; } }
 @media (max-width: 420px) { #vue .gros { flex: 1 1 100%; } }
 @media (max-height: 430px) { #vue .gros { min-height: 44px; font-size: 16px; padding: 4px 14px; } #vue .cadre { padding: 10px 14px; } #vueToiles { margin-bottom: 8px; } #vueToiles .toile { height: 40vh; } }
+
+/* mes progrès, lettre par lettre */
+#mesLettres { margin-top: 8px; } .tiennent { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; } .tiennent span { position: relative; display: block; padding: 6px 12px; border-radius: 12px; background: #e8f6ee; } .tiennent span > svg:first-child, .revient span svg { display: block; height: 54px; width: auto; fill: none; stroke: #1f2f9c; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; } #mesLettres .lg { stroke: #cfd6f6; stroke-width: 4; } .tiennent .coche { position: absolute; right: -5px; top: -5px; width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: #2fa36b; fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.revient { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 12px; margin-top: 8px; border-radius: 14px; background: #fff6e2; } .revient p { flex: 1 1 170px; margin: 0; font-size: 18px; line-height: 1.25; } .revient .gros { font-size: 18px; padding: 6px 18px; }

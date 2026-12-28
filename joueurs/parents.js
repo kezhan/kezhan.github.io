@@ -71,8 +71,18 @@
     officiel(j);
     savoirs(j, Calcul, 'savoirs', 's', 'calcul', 'Une réponse juste rapporte jusqu’à 5 points quand le calcul est nouveau, puis de moins en moins, et rien quand il est su. Une erreur ne coûte rien quand on apprend, et jusqu’à 3 points (1 avant 6 ans) sur un calcul déjà su.', 'Rien encore : les calculs du Sentier, des dragons et des potions s’inscriront ici.');
     savoirs(j, Francais, 'francais', 'f', 'français', 'La même règle que pour le calcul. Ici, l’enfant choisit parmi plusieurs réponses : il peut tomber juste par hasard. « Sans doute su » veut dire qu’il n’a encore eu qu’une ou deux questions là-dessus.', 'Rien encore : les réponses de La chasse aux mots, de La fabrique des syllabes et du Cirque des mots s’inscriront ici.');
-    reperes(j);
+    reperes(j); maitre(j);
   }
+  // ce que le maître d'écriture a montré à l'enfant (../ecriture/ecriture.js) : le revoir, et dire quand il s'est trompé
+  function maitre(j) {
+    var K = 'cahier-ecriture-avis', a = J.partieDe(j.id, K) || {}, z = $('wListe'), T = a.tus && typeof a.tus === 'object' && !Array.isArray(a.tus) ? a.tus : {}, vus = (Array.isArray(a.vus) ? a.vus : []).filter(function (x) { return x && Array.isArray(x.tr) && x.tr.length && x.tr.every(function (t) { return Array.isArray(t) && t.length > 1 && t.every(isFinite); }) && x.t; });
+    $('wTitre').textContent = 'Les conseils d’écriture de ' + j.nom; z.textContent = ''; if (!vus.length) { z.appendChild(creer('p', 'Rien encore : les conseils donnés sur ses mots écrits à la main viendront ici.')); return; }
+    vus.slice().reverse().forEach(function (x) {
+      var cle = x.c + '|' + (x.ch || ''), tu = !!T[cle], f = creer('figure', undefined, tu ? 'tu' : ''), d = creer('div', undefined, 'trace'), b, l = String(x.d || '').split('-'); try { d.innerHTML = window.Correction.vignette(x, 'Le mot ' + x.m + ', le modèle en vert, l’endroit montré en orange'); } catch (e) { return; } f.appendChild(d);
+      f.appendChild(creer('figcaption', '« ' + x.m + ' »' + (l.length === 3 ? ', le ' + (+l[2] === 1 ? '1er' : +l[2]) + '/' + l[1] : '') + '. ' + x.t)); b = bouton(tu ? 'Il avait raison, en fait' : 'Le maître s’est trompé', function () { var n = J.partieDe(j.id, K) || {}, t = Object.assign({}, n.tus && !Array.isArray(n.tus) ? n.tus : {}), ac = J.actif(); if (tu) delete t[cle]; else t[cle] = 1; n.tus = t; J.ecrire(ac && ac.id === j.id ? K : 'joueurs-sac-' + j.id + ':' + K, n); maitre(j); message(tu ? 'Le maître pourra de nouveau en parler.' : 'Merci. Le maître n’en parlera plus à ' + j.nom + (x.ch ? ' pour la lettre « ' + x.ch + ' ».' : '.')); }); b.setAttribute('aria-pressed', String(tu)); f.appendChild(b); z.appendChild(f);
+    });
+  }
+
   /* ---------- les missions de la vraie vie et la boutique (missions.js) ---------- */
   M.FAMILLES.concat([['boutique', 'La boutique (dépenser)']]).forEach(function (f) { $('mFamille').appendChild(new Option(f[1], f[0])); });
   $('mFamille').onchange = function () { missions(J.un(choisi)); };

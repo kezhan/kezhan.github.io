@@ -154,7 +154,7 @@ function chinois() {
 function maitre(lg) {
   var R = { lg: lg, par: {}, rates: [], refait: { n: 0, vu: 0, faux: 0 } }, MAINS = [{ jeu: 0.5, tremble: 2 }, {}, { taille: 0.7 }, { pente: 0.2 }];
   for (var f = 0; f < FOIS; f++) MOTS[lg].forEach(function (m, i) { STYLES.forEach(function (st, j) { Object.keys(ABIME).forEach(function (nom, k) {
-    var A = ABIME[nom]; if (A.styles && A.styles.indexOf(st) < 0 || A.min && m.length < A.min) return; graine(GRAINE * 9e5 + f * 1e5 + i * 997 + j * 131 + k * 17 + lg.charCodeAt(0) * 7); var h = MAINS[(i + j + k + f) % 4], t = main(m, st, Object.assign({ abime: A.f }, h)); if (!t) return;
+    var A = ABIME[nom]; if ((i + j + k + f) % 2) return;      /* un cas sur deux à chaque tour : --fois=2 les voit tous */ if (A.styles && A.styles.indexOf(st) < 0 || A.min && m.length < A.min) return; graine(GRAINE * 9e5 + f * 1e5 + i * 997 + j * 131 + k * 17 + lg.charCodeAt(0) * 7); var h = MAINS[(i + 2 * j + k + (f >> 1)) % 4], t = main(m, st, Object.assign({ abime: A.f }, h)); if (!t) return;
     var v = J.mot(t, m, { langue: lg, detail: true }), g = G.regarde(t, m, { verdict: v }), o = R.par[nom] = R.par[nom] || { n: 0, nomme: 0, premier: 0, lieu: 0, autre: 0, tait: 0 }; o.n++;
     function bon(d) { return A.codes.indexOf(d.code) >= 0 && d.rang === t.lieu.i; } var w = g.defauts.filter(bon)[0], d0 = g.defauts[0];
     if (w) { o.nomme++; var ou = t.lieu.ou, e = Math.min(G.essais.auTrait(ou, w.trace).d, w.de ? Math.hypot(w.de.x - ou.x, w.de.y - ou.y) : 1e9) / (h.taille || 1); if (e < 45) o.lieu++; else R.rates.push(['mal placé (' + Math.round(e) + ')', nom, m, st, m[t.lieu.i]]); }
