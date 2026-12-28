@@ -3531,3 +3531,19 @@ Les pages elles-mêmes sont fermées à cette machine : lues par extraits de rec
 - **Calculé** : l'arc tient s'il existe un chemin de forces dans l'épaisseur des pierres ; rien n'est écrit d'avance, `verifier.js` cherche les formes et les places qui tiennent.
 - **Arrangé** : la courbe exacte de l'arche et sa flèche (31 m), l'épaisseur des murs, les pentes, le ruisseau, les maisons, la banque et sa tour, le bois de 1901. Les 900 tonnes, les 60 et 10 jours sont des nombres pour compter, et le jeu le dit.
 - À revoir avant d'y envoyer quelqu'un : l'accès à la passerelle et à la vallée (travaux).
+
+## Ma plante à moi (`jeu-plante/`)
+
+Lu dans les extraits de recherche, le 28 décembre 2026 : les pages elles-mêmes ne s'ouvrent pas d'ici.
+
+| Ce que dit le jeu | État | Source |
+|---|---|---|
+| Un doigt dans la terre ; arroser si elle est sèche ; trop d'eau est ce qui tue le plus de plantes | confirmé | [RHS, plante malade](https://www.rhs.org.uk/plants/types/houseplants/how-to-help-a-poorly-houseplant), [RHS, questions 2021](https://www.rhs.org.uk/science/articles/queries-2021) |
+| Molle dans une terre trempée : elle a trop bu, surtout en hiver où elle grandit moins | confirmé | RHS |
+| Dieffenbachia, pothos, spathiphyllum irritent la bouche (cristaux d'oxalate de calcium) | confirmé | [New York Botanical Garden](https://libguides.nybg.org/c.php?g=654990), [MedlinePlus](https://medlineplus.gov/ency/article/002866.htm), [Centre antipoison de Lille](https://www.cap.chu-lille.fr/wp-content/uploads/sites/18/2021/05/CAP-plantes.pdf) |
+| Philodendron, à éviter aussi | une source lue en extrait | à relire sur le site du Centre antipoisons |
+| Centre antipoisons : 8002 5500 (Luxembourg, depuis 2015), 070 245 245 (Belgique), jour et nuit | confirmé | [rapport du Luxembourg](https://santesecu.public.lu/dam-assets/fr/publications/r/rapport-centre-antipoisons-2018/rapport-centre-antipoisons-luxembourg-2018.pdf), [antigifcentrum.be](https://www.antigifcentrum.be/declarations-for-the-grand-duchy-of-luxembourg/) |
+| Bouture dans l'eau : les racines sortent près d'un nœud, en une à trois semaines | confirmé pour le pothos ; le jeu propose la menthe ou le basilic, sans danger | [Espace pour la vie](https://espacepourlavie.ca/bouturage-des-plantes-dinterieur), [Consoglobe](https://www.consoglobe.com/jardin/plantes-interieur/pothos/bouture) |
+
+- **Connaissances générales, à relire** : la tige se courbe vers la lumière, file dans l'ombre ; les feuilles transpirent.
+- La liste des plantes n'est pas complète, et le jeu dit de chercher le nom de la sienne avec un grand.
