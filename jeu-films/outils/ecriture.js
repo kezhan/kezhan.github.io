@@ -1,0 +1,7 @@
+// node jeu-films/outils/ecriture.js : les réponses écrites sans modèle sont-elles bien lues ? Chaque réponse possible de chaque film est écrite cent fois, penchée, étirée, tremblée, petite ou grande. Quelques secondes.
+'use strict';
+const fs = require('fs'), path = require('path'), ici = f => path.join(__dirname, '..', f); global.window = global; require('../../jeu-ecriture/modeles.js'); const E = require('../ecrit.js'); let ko = 0, g = 7; const H = () => (g = (g * 16807) % 2147483647) / 2147483647;
+fs.readdirSync(ici('films')).forEach(f => { const S = require(ici('films/' + f)); Object.keys(S).forEach(k => S[k].scenes.forEach(s => { const q = s.geste; if (!q || !q.parmi) return; const faux = {}; let bon = 0, n = 0;
+  q.parmi.forEach(mot => { const m = E.modele(mot, q.style); for (let i = 0; i < 100; i++) { const p = (H() - 0.5) * 0.5, kx = 0.5 + H() * 0.9, ky = kx * (0.8 + H() * 0.45), a = H() * 6, b = 4 + H() * 9, x0 = H() * 90, y0 = H() * 90, encre = m.traits.map(t => t.filter((_, j) => j % 2 === 0 || j === t.length - 1).map((z, j) => ({ x: (z.x - z.y * p) * kx + b * Math.sin(j * 0.21 + a) + x0, y: z.y * ky + b * Math.cos(j * 0.17 + a) + y0 }))), l = E.lire(encre, q.parmi, q.style); n++; if (l && l.mot === mot) bon++; else { const c = mot + '→' + (l ? l.mot : 'rien'); faux[c] = (faux[c] || 0) + 1; } } });
+  const mal = bon / n < 0.97; ko += mal; console.log((mal ? '✗ ' : '✓ ') + k + '.' + s.id + ' : ' + bon + ' lues sur ' + n + ' ' + (Object.keys(faux).length ? JSON.stringify(faux) : '')); })); });
+process.exit(ko ? 1 : 0);
