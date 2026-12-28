@@ -11,6 +11,9 @@ h1 { flex: 1; min-width: 0; font-size: clamp(20px, 3.4vmin + 8px, 32px); line-he
 .rond { width: 48px; height: 48px; border-radius: 50%; background: #fff; display: grid; place-items: center; flex: none; box-shadow: 0 2px 8px rgba(29, 35, 66, .14); }
 .rond svg { width: 26px; fill: none; stroke: var(--encre); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 #voix { display: flex; gap: 6px; } #voix svg { stroke-width: 2.4; } #son .croix, #son[aria-pressed="true"] .ondes { display: none; } #son[aria-pressed="true"] .croix { display: inline; }
+/* les points gagnés se posent dans l'en-tête, à côté du titre ; sur un petit écran, ils prennent sa place un instant. Rien n'est jamais couvert, rien ne bouge. */
+#gain { display: none; flex: 0 0 min(340px, 42vw); height: 44px; } #gain[data-points="oui"] { display: block; }
+@media (max-width: 700px) { #gain { flex: 1 1 0; min-width: 0; } h1:has(+ #gain[data-points="oui"]) { position: absolute; visibility: hidden; } }
 #dit { padding: 4px 16px 6px; font-size: clamp(18px, 2.6vmin + 6px, 27px); line-height: 1.22; text-align: center; text-wrap: balance; }
 #page { position: relative; min-height: 0; }
 #bas { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 6px 10px max(8px, env(safe-area-inset-bottom)); } #bas:empty { padding: 0 0 max(6px, env(safe-area-inset-bottom)); }
@@ -18,8 +21,8 @@ h1 { flex: 1; min-width: 0; font-size: clamp(20px, 3.4vmin + 8px, 32px); line-he
 .gros svg { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .gros.oui { background: var(--bleu); color: #fff; } .gros:active { transform: translateY(2px); }
 
-/* ---------- l'entrée : quatre cartes, et un pont entre elles ---------- */
-.accueil { position: absolute; inset: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: clamp(8px, 2vmin, 20px); padding: 4px clamp(10px, 3vmin, 32px) 8px; max-width: 1100px; margin: 0 auto; }
+/* ---------- l'entrée : huit cartes d'un seul regard, jamais de liste à faire défiler ---------- */
+.accueil { position: absolute; inset: 0; display: grid; grid-template: repeat(4, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: clamp(7px, 1.8vmin, 18px); padding: 4px clamp(10px, 3vmin, 32px) 8px; max-width: 1100px; margin: 0 auto; }
 .tuile { background: #fff; border-radius: 28px; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; gap: 4px; padding: 10px 8px; box-shadow: 0 5px 18px rgba(29, 35, 66, .12); border-bottom: 7px solid var(--c); min-width: 0; min-height: 0; }
 .tuile .vues { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-height: 0; container-type: size; }
 .tuile .vue { height: min(100cqh, 80cqw); aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 5px solid var(--k, var(--c)); background: #fff6d9; } .tuile .vue + .vue { margin-left: -9cqw; } .tuile .deux .vue { height: min(94cqh, 52cqw); } .tuile .plate { height: auto; width: min(100cqw, 190cqh); aspect-ratio: 360 / 184; border-radius: 20px; }
@@ -29,6 +32,7 @@ h1 { flex: 1; min-width: 0; font-size: clamp(20px, 3.4vmin + 8px, 32px); line-he
 
 /* ---------- une idée : on la voit, puis on creuse ---------- */
 .idee { position: absolute; inset: 0; overflow-y: auto; display: grid; grid-template: minmax(120px, 34%) minmax(0, auto) / minmax(0, 1fr); gap: 12px; padding: 4px 16px 12px; max-width: 1100px; margin: 0 auto; align-content: center; }
+.tableau { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); min-height: 0; min-width: 0; } .credit { min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 15px; line-height: 1.15; color: #4a5578; padding: 0 6px; }
 .images { display: flex; justify-content: center; align-items: center; gap: 4px; min-height: 0; container-type: size; }
 .images .vue { height: min(100cqh, 74cqw); aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 7px solid var(--c); background: #fff6d9; flex: none; } .images.deux .vue { height: min(96cqh, 52cqw); } .images.deux .vue + .vue { margin-left: max(-8cqw, -14cqh); }
 .creuse { background: #fff; border-radius: 26px; padding: 14px 16px 16px; display: grid; gap: 11px; align-content: start; box-shadow: 0 5px 18px rgba(29, 35, 66, .12); border-top: 7px solid var(--c); }
@@ -62,13 +66,14 @@ input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; } 
 .rive.prise .vue { box-shadow: 0 0 0 5px #fff, 0 0 0 11px var(--or); } .rive.reliee .vue { box-shadow: 0 0 20px 6px var(--or); } .rive.secoue { animation: non .4s; }
 .feuille { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(227, 241, 255, .93); padding: 6px 14px; overflow-y: auto; } .feuille > div { width: min(100%, 720px); display: grid; gap: 12px; } .feuille .images { height: clamp(96px, 27vh, 230px); }
 
+@media (orientation: landscape) { .accueil { grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); max-width: 1280px; } }
 @media (orientation: landscape) and (min-width: 640px) {
   .idee { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.15fr); gap: 22px; align-content: stretch; } .creuse { align-self: center; }
   .construire { grid-template: minmax(0, 1fr) / clamp(150px, 19vw, 230px) minmax(0, 1fr); } .construire .carte { grid-area: 1 / 2; } .piece { grid-area: 1 / 1; align-self: center; display: grid; justify-items: center; padding: 10px; border-radius: 28px; text-align: center; gap: 6px; margin: 0 0 0 8px; } .piece .vue { width: clamp(84px, 13vw, 170px); }
   .comparer.avec { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.5fr); }
 }
 @media (orientation: landscape) and (max-height: 480px) {
-  .accueil { grid-template: minmax(0, 1fr) / repeat(4, minmax(0, 1fr)); padding-bottom: 4px; } .tuile { border-radius: 22px; padding: 6px; }
+  .accueil { gap: 7px; padding-bottom: 4px; } .tuile { border-radius: 18px; padding: 4px 6px; gap: 2px; border-bottom-width: 5px; } .tuile .vue { border-width: 3px; } .tuile b { font-size: 17px; } .points i { width: 11px; border-width: 1px; outline-width: 1.5px; }
   #dit { font-size: 18px; padding: 0 14px 3px; } header { padding-top: 4px; padding-bottom: 0; } .rond { width: 44px; height: 44px; } .gros { min-height: 46px; font-size: 18px; } #bas { padding: 3px 10px 5px; } .creuse { gap: 7px; padding: 9px 14px; } .creuse h2, .feuille h2 { font-size: 20px; } .creuse .rep, .feuille .rep { font-size: 18px; } .choix button { min-height: 48px; font-size: 18px; } .feuille > div { gap: 7px; } .feuille .images { height: 76px; }
 }
 @media (orientation: landscape) and (max-height: 480px) {      /* couché, sur un téléphone : le mot à côté du dessin */
