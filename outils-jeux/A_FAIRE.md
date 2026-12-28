@@ -60,7 +60,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [GR22](tickets/GR22.md) Le safari de près, les derniers détails
 - [GR20](tickets/GR20.md) Cahier sur tablette : les pages encore un peu vides
 - [H19](tickets/H19.md) Les grandes découvertes : de vrais portraits
-- [H20](tickets/H20.md) Les grandes découvertes : autour des dix premières
 - [K32](tickets/K32.md) Calculer malin, la suite
 - [GR19](tickets/GR19.md) Jouer ensemble : les instruments de chaque pays
 - [GR18](tickets/GR18.md) La scène : un haka, avec des personnes maories
