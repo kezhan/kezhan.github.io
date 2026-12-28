@@ -1777,6 +1777,18 @@
   de('o:gard', {
     'j:jeu-grandes-oeuvres': 'Monte une arche pierre par pierre, puis enlève le bois. Entre sous le pont du Gard, et regarde-la tenir.'
   });
+  de('o:rakhsh', {
+    'j:jeu-grandes-oeuvres': 'Une corde bien droite, un cheval qui bondit. Entre dans le pré, déplace Rakhsh, et regarde la corde retomber.'
+  });
+  de('o:bouquetin', {
+    'j:jeu-grandes-oeuvres': 'Six grosses pierres, et l’on ne voit rien. Entre, ajoutes-en, puis recule : un bouquetin sort du sol.'
+  });
+  de('o:antilope', {
+    'j:jeu-grandes-oeuvres': 'De la poudre d’or dans un plateau, une petite antilope dans l’autre. Entre, et trouve le poids juste.'
+  });
+  de('o:couverture', {
+    'j:jeu-grandes-oeuvres': 'Un losange coupé en deux, une moitié à chaque bord. Entre, pose la couverture sur des épaules, et recolle-le.'
+  });
   /* ---------- les fractions, la mesure, les figures, le hasard, les suites (K2) ---------- */
   de('s:pareilles', {
     's:fractions': 'Un demi, c’est deux quarts. Pour ajouter un demi et un quart, on change le nom du demi, et tout se compte en quarts.',

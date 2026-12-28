@@ -1,7 +1,7 @@
 /* Les grandes œuvres : ce que l'on montre et où cela se trouve sur l'image. Les phrases sont dans textes.js.
  * Partout, l'unité est le millième de la largeur de l'image : [500, 0] est en haut, au milieu. H : la hauteur dans cette unité.
  * details : ce que l'on cherche à la loupe, [x, y, rayon]. lignes : les traits que le doigt suit ; cadre : la partie de l'image à montrer pendant ce temps.
- * agir : la façon d'entrer propre à cette œuvre (miroir, mesure, cadre, lumiere, couleur, tour, rythme, batir). refaire : l'atelier.
+ * agir : la façon d'entrer propre à cette œuvre (miroir, mesure, cadre, lumiere, couleur, tour, rythme, batir, deplacer, pierres, peser, draper). refaire : l'atelier.
  * Les images de jeu-films et de jeu-musee sont lues là-bas, jamais copiées. */
 (function (R) {
   'use strict';
@@ -62,7 +62,27 @@
       credit: { par: 'photo de Benh Lieu Song', lic: 'CC BY-SA 3.0', page: C + 'Pont_du_Gard_BLS.jpg' },
       details: [[455, 84, 42], [597, 160, 62], [215, 310, 75], [440, 240, 50]], loupe: 1.5,
       lignes: [{ p: [[100, 63], [300, 60], [500, 56], [700, 53], [910, 52]] }, { p: [[555, 180], [556, 150], [570, 126], [597, 114], [625, 124], [642, 148], [645, 185]], cadre: [420, 30, 780, 280] }, { p: [[597, 114], [560, 135], [540, 165], [540, 192]], cadre: [420, 30, 780, 280] }, { p: [[597, 114], [635, 132], [662, 165], [662, 200]], cadre: [420, 30, 780, 280] }],
-      agir: { sorte: 'batir' }, comparer: { avec: 'zimbabwe' }, refaire: { encres: ['#a9803f', '#e0c48a', '#6f8fb0', '#4f6b3a', '#5a4632', '#c9704a'] } }
+      agir: { sorte: 'batir' }, comparer: { avec: 'zimbabwe' }, refaire: { encres: ['#a9803f', '#e0c48a', '#6f8fb0', '#4f6b3a', '#5a4632', '#c9704a'] } },
+    { id: 'rakhsh', nom: 'Rostam attrape Rakhsh', court: 'Rostam et Rakhsh', qui: 'Un peintre persan', ou: 'Perse', quand: 'les années 1500', quoi: 'une page peinte du Livre des rois', niv: 4, ton: '#3f7a5c', img: V + 'rakhsh.webp', L: 1200, H: 1524, mur: [20, 820, 920, 1450],
+      credit: { par: 'Cleveland Museum of Art, 1971.305', lic: 'domaine public (CC0)', page: CLE + '1971.305' },
+      details: [[368, 772, 75], [690, 690, 85], [300, 1085, 55], [570, 1255, 80]],
+      lignes: [{ p: [[358, 1007], [480, 980], [600, 950], [712, 925], [815, 929]], cadre: [60, 780, 960, 1240] }, { p: [[362, 1172], [430, 1100], [475, 1050], [500, 950], [600, 933], [700, 928], [780, 880], [850, 850], [888, 890], [893, 948]], cadre: [60, 780, 960, 1240] }, { p: [[230, 900], [215, 1000], [200, 1100], [140, 1185], [40, 1262]], cadre: [0, 780, 620, 1320] }, { p: [[640, 1205], [540, 1130], [430, 1050], [300, 975]], cadre: [60, 820, 960, 1440] }],
+      agir: { sorte: 'deplacer', fond: V + 'rakhsh-fond.webp', piece: { img: V + 'rakhsh-cheval.webp', boite: [337.5, 830, 917.5, 1186.7], milieu: [640, 1010] }, main: [358, 1007], croupe: [482, 984], vue: [0, 400, 1000, 1500], missions: [{ va: [-95, 5], pres: [48, 75] }, { va: [10, -425], pres: [80, 80] }, { va: [0, 0], pres: [42, 42] }] }, comparer: { avec: 'rue' }, refaire: { encres: ['#26406f', '#2f5a45', '#d08a4e', '#e2551f', '#e6c37a', '#e9e2d0'] } },
+    { id: 'bouquetin', nom: 'Le bouquetin de pierre', qui: 'Des mosaïstes', ou: 'Syrie', quand: 'les années 400', quoi: 'une mosaïque de marbre, large d’environ 90 cm', niv: 3, ton: '#8f7a52', img: V + 'bouquetin.webp', L: 1250, H: 1046, mur: [60, 60, 960, 1000],
+      credit: { par: 'Cleveland Museum of Art, 1969.114', lic: 'domaine public (CC0)', page: CLE + '1969.114' },
+      details: [[812, 225, 45], [630, 225, 80], [400, 250, 105], [640, 860, 100]],
+      lignes: [{ p: [[735, 480], [680, 487], [600, 482], [520, 474], [440, 465], [370, 478], [310, 505], [270, 560], [245, 612]] }, { p: [[745, 225], [690, 198], [620, 192], [545, 198]], cadre: [420, 60, 980, 480] }, { p: [[830, 300], [850, 380], [853, 480], [850, 590], [815, 690]] }, { p: [[685, 570], [682, 680], [692, 800], [690, 945]] }],
+      agir: { sorte: 'pierres', force: 1.9, pas: [6, 10, 16, 26, 44, 70], couleurs: ['#3f3e3c', '#5a4a44', '#8a5f4f', '#8b8272', '#b89a6c', '#dcc79f'] }, comparer: { avec: 'belier' }, refaire: { tissage: true, pierres: true, papier: true, encres: ['#3f3e3c', '#8a5f4f', '#dcc79f', '#5f7f86', '#b8653a', '#7a8c5a'] } },
+    { id: 'antilope', nom: 'L’antilope qui pèse l’or', court: 'L’antilope à peser', qui: 'Un fondeur akan', ou: 'Ghana', quand: 'les années 1800', quoi: 'un poids de métal coulé, haut de 5 cm', niv: 5, ton: '#8a5a34', img: V + 'antilope.webp', L: 1200, H: 1128, mur: [80, 60, 920, 1050],
+      credit: { par: 'Cleveland Museum of Art, 1935.306', lic: 'domaine public (CC0)', page: CLE + '1935.306' },
+      details: [[792, 712, 72], [470, 395, 100], [545, 1003, 80], [275, 652, 45]],
+      lignes: [{ p: [[130, 95], [260, 215], [390, 340], [520, 480], [640, 585], [750, 690], [820, 800], [860, 885]] }, { p: [[270, 650], [340, 585], [430, 542], [530, 530], [620, 548]] }, { p: [[525, 730], [510, 850], [482, 960], [500, 1008], [610, 1010]] }],
+      agir: { sorte: 'peser', poids: [{ m: 1, img: V + 'poids-carre.webp', l: 105, h: 89 }, { m: 2, img: V + 'poids-poisson.webp', l: 190, h: 91 }, { m: 4, img: V + 'poids-antilope.webp', l: 165, h: 208 }], or: [3, 5, 6] }, comparer: { avec: 'poisson' }, refaire: { papier: true, encres: ['#5a3a22', '#a9762f', '#e2bd62', '#2e2a26', '#4f7f6a', '#b8433a'] } },
+    { id: 'couverture', nom: 'La couverture aux losanges', court: 'La couverture', qui: 'Une tisserande navajo', ou: 'États-Unis', quand: 'vers 1900', quoi: 'une couverture de laine et de coton, à porter sur soi', niv: 4, ton: '#b3202a', img: V + 'couverture.webp', L: 1500, H: 738, mur: [55, 15, 930, 705],
+      credit: { par: 'Cleveland Museum of Art, 1921.565', lic: 'domaine public (CC0)', page: CLE + '1921.565' },
+      details: [[482, 388, 85], [95, 385, 70], [895, 372, 70], [85, 70, 60]],
+      lignes: [{ p: [[483, 250], [555, 320], [628, 385], [555, 455], [482, 522], [410, 455], [345, 385], [410, 320], [483, 250]] }, { p: [[58, 252], [125, 320], [195, 385], [125, 452], [60, 520]] }, { p: [[48, 212], [250, 210], [480, 218], [700, 222], [905, 208]] }],
+      agir: { sorte: 'draper', img: V + 'couverture-2.webp', L: 1200, h: 820 }, comparer: { avec: 'tunique' }, refaire: { tissage: true, papier: true, encres: ['#b3202a', '#f0e6cd', '#1f1a22', '#5f7f86', '#d9a520', '#3f6f8a'] } }
   ];
   // les images que l'on met à côté
   var AUTRES = {
@@ -71,7 +91,9 @@
     samothrace: { nom: 'La Victoire de Samothrace', qui: 'Grèce', img: M + 'samothrace.webp', L: 500, H: 1516, credit: { par: 'photo de Marie-Lan Nguyen', lic: 'domaine public', page: C + 'Nike_of_Samothrake_Louvre_Ma2369_n4.jpg' } },
     ife: { nom: 'Une tête d’Ifè', qui: 'Nigeria', img: M + 'ife.webp', L: 500, H: 1360, credit: { par: 'photo de Ji-Elle', lic: 'CC BY-SA 3.0', page: C + 'T%C3%AAte_Ife-Mus%C3%A9e_ethnologique_de_Berlin.jpg' } },
     ndebele: { nom: 'Un mur peint ndébélé', qui: 'Afrique du Sud', img: M + 'ndebele.webp', L: 960, H: 720, credit: { par: 'photo de Humansdorpie', lic: 'CC BY-SA 3.0', page: C + 'Ndebele-women-loopspruit.jpg' } },
-    zimbabwe: { nom: 'Le mur du Grand Zimbabwe', qui: 'Zimbabwe', img: M + 'zimbabwe.webp', L: 450, H: 600, credit: { par: 'photo de Samwise Gamgee', lic: 'CC BY-SA 3.0', page: C + 'Great_Zimbabwe_Closeup.jpg' } }
+    zimbabwe: { nom: 'Le mur du Grand Zimbabwe', qui: 'Zimbabwe', img: M + 'zimbabwe.webp', L: 450, H: 600, credit: { par: 'photo de Samwise Gamgee', lic: 'CC BY-SA 3.0', page: C + 'Great_Zimbabwe_Closeup.jpg' } },
+    belier: { nom: 'Le bélier de pierre', qui: 'Syrie, le même sol', img: V + 'belier.webp', L: 1000, H: 909, credit: { par: 'Cleveland Museum of Art, 1969.113', lic: 'domaine public (CC0)', page: CLE + '1969.113' } },
+    poisson: { nom: 'Le poisson à peser', qui: 'Ghana', img: V + 'poisson.webp', L: 1250, H: 594, credit: { par: 'Cleveland Museum of Art, 1961.399', lic: 'domaine public (CC0)', page: CLE + '1961.399' } }
   };
   function un(i) { return L.filter(function (o) { return o.id === i; })[0] || null; }
   var O = { L: L, AUTRES: AUTRES, un: un, autre: function (i) { return un(i) || AUTRES[i] || null; } };

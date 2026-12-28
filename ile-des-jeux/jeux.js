@@ -188,7 +188,7 @@ window.ILE_DES_JEUX = {
      texte: "Une même pomme, vue de douze façons : des mains de la préhistoire à Mondrian, en passant par l’Égypte, la Chine, l’Iran et le Gabon. On la fait de ses doigts, on regarde la vraie œuvre, puis on peint son propre tableau. Et un même petit air change d’habit, du battement au style.",
      apercu: '../jeux/apercus/jeu-regards.jpg'},
     {dossier: 'jeu-grandes-oeuvres', titre: "Les grandes œuvres", quartier: 'monde',
-     texte: "Entrer dans onze grandes œuvres, de la vague de Hokusai au pont du Gard, d’une proue māori à une tunique du Pérou. On cherche à la loupe, on trace les lignes cachées, on éteint une lumière, on change le cadre, on bâtit une arche, on refait à sa façon. Et derrière chacune, une vraie histoire.",
+     texte: "Entrer dans quinze grandes œuvres, de la vague de Hokusai au pont du Gard, d’une proue māori à une page du Livre des rois. On cherche à la loupe, on trace les lignes cachées, on éteint une lumière, on déplace un cheval, on pèse l’or, on bâtit une arche, on refait à sa façon. Et derrière chacune, une vraie histoire.",
      apercu: '../jeux/apercus/jeu-grandes-oeuvres.jpg'},
     {dossier: 'jeu-scene', titre: "La scène", quartier: 'monde',
      texte: "Trois salles où l’on fait au lieu de regarder. Au théâtre, on dit « Viens ici » de six façons, on place les acteurs et la lampe, on joue Molière à deux. À la danse, on écoute, on frappe et on danse la valse, le samba, le flamenco, le sabar, le lion et le kathak. Au cinéma, on filme, on éclaire, on monte et on invente les bruits.",
