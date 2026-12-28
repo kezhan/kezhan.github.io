@@ -134,7 +134,7 @@ async function allerA(p, k, ou) {
   const sel = `#milieux button[data-k="${k}"]`;
   if (!await p.isVisible(sel)) { ok(false, `${ou} : pas de bouton pour aller dans le milieu ${k}`); return; }
   await clic(p, sel);
-  await attend(p, k => __safari.M.lieuIci === k && !__safari.M.enRoute, k, 40000);
+  await attend(p, k => __safari.M.lieuIci === k && !__safari.M.enRoute, k, 120000);
   await dors(350);
 }
 

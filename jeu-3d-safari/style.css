@@ -93,7 +93,7 @@ body[data-age="4"] #texte { font-size: 1.5em; }
 #image { flex: none; width: 5.2em; height: 5.2em; border-radius: 1em; overflow: hidden; background: #f0e2c0; }
 #image img, #image svg { width: 100%; height: 100%; display: block; }
 #image.trace { background: #f6e6c4; padding: .4em; border: .18em dashed #b89a5a; }
-#ecoute { flex: none; width: 3.6em; height: 3.6em; border-radius: 50%; background: var(--or); box-shadow: 0 .2em 0 #b9861f; display: flex; align-items: center; justify-content: center; animation: bat .9s ease-in-out infinite alternate; }
+#ecoute { flex: none; width: 3.6em; height: 3.6em; min-width: 48px; min-height: 48px; border-radius: 50%; background: var(--or); box-shadow: 0 .2em 0 #b9861f; display: flex; align-items: center; justify-content: center; animation: bat .9s ease-in-out infinite alternate; }
 #ecoute svg { width: 2em; height: 2em; fill: var(--encre); stroke: var(--encre); stroke-width: 2.4; stroke-linecap: round; }
 #aide { max-width: min(34em, 100%); padding: .5em 1.1em .5em 3em; border-radius: 1.3em; font-size: 1.15em; font-weight: 700; line-height: 1.22; position: relative; }
 #aide.aide { background: #fff1b8; box-shadow: 0 .2em 0 #d9b74a, 0 .4em 1em rgba(0, 0, 0, .2); animation: secoue .5s; }
