@@ -70,15 +70,14 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR9](tickets/GR9.md) Olympiades : le terrain de chaque épreuve
 - [GR10](tickets/GR10.md) Les animaux du safari vus de près
 - [GR11](tickets/GR11.md) Le musée des dinosaures : la rotonde et le bac de fouille
 - [GR12](tickets/GR12.md) Dinosaures : enlever du modèle le vieux paysage, et des plumes là où la science le dit
 - [GR8](tickets/GR8.md) Explorer l’univers : un vrai dessin pour chaque idée
-- [GR7](tickets/GR7.md) La malle aux petites histoires : neuf vraies images à prendre
 - [A12](tickets/A12.md) Écrire à la main partout, et vérifier l’écriture dans toutes les langues
 - [P12](tickets/P12.md) Cahier : français du CE2
 - [A4](tickets/A4.md) Le labo des cristaux
-- [GR2](tickets/GR2.md) Des accueils qui racontent un lieu
 - [GR5](tickets/GR5.md) Le cahier de l’école et la carte des idées : moins de cases, plus d’images
 - [GR6](tickets/GR6.md) Philosophie : cinq portraits à poser
 - [Q4](tickets/Q4.md) Les deux sites d'anglais : tout se dit, et se réécoute

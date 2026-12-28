@@ -156,12 +156,13 @@
   function montrer(id) {
     ['accueil', 'bureau', 'jeu', 'fete'].forEach(function (s) { $('#' + s).hidden = s !== id; });
     document.body.dataset.ecran = id;
-    $('#maison').hidden = id === 'accueil'; $('#ou').hidden = id !== 'jeu'; $('#redire').hidden = !(id === 'jeu' || (age === 4 && id !== 'accueil'));
+    $('#maison').hidden = id === 'accueil'; $('#ou').hidden = id !== 'jeu'; $('#redire').hidden = !(id === 'jeu' || id === 'accueil' || age === 4);
     $('#maison').setAttribute('aria-label', id === 'bureau' ? 'Changer d’âge' : 'Revenir au bureau de poste');
   }
   function estFait(m) { return memo.fait[age].indexOf(m.id) >= 0; }
   function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
   function grade() { var g = P.GRADES[age], n = memo.fait[age].length, r = 0; g.forEach(function (x, i) { if (n >= x[0]) r = i; }); return { rang: r, nom: g[r][1] }; }
+  var BONJOUR = 'Bonjour\u00a0! Je suis Plume, le facteur. Le courrier vient d’arriver\u00a0: va à la salle de tri, ou au guichet.';
   function accueil() {
     toutArreter(); montrer('accueil');
     [4, 7].forEach(function (porte) { var a = serieDe(porte), n = memo.fait[a].length, t = P.ACTIVITES[a].length; $('#age' + porte + ' .ou').textContent = n ? n + ' sur ' + t + (n === t ? ' : bravo\u00a0!' : '') : ''; });
@@ -178,6 +179,7 @@
         im(o ? m.img : 'cadenas') + '<b>' + m.nom + '</b>' + (age !== 4 ? '<span class="quoi">' + m.quoi + '</span>' : '') +
         '<span class="etoiles" aria-hidden="true">' + [1, 2, 3].map(function (x) { return '<i' + (x <= e ? '' : ' class="vide"') + '>★</i>'; }).join('') + '</span></button>';
     }).join('');
+    $('#liste').dataset.n = activites.length;
     ditEcran = 'Touche une image pour choisir ton travail. Les cadenas s’ouvriront plus tard.';
     if (activites.every(function (m, i) { return ouvert(i); })) ditEcran = 'Touche une image pour choisir ton travail.';
     if (age === 4) parler(ditEcran);
@@ -228,6 +230,7 @@
   }
   // réécouter : l'aide affichée puis la consigne ; ailleurs, ce que l'écran a dit
   function redire() {
+    if (document.body.dataset.ecran === 'accueil') { audio(); parler(BONJOUR); return; }
     audio(); if (document.body.dataset.ecran !== 'jeu') { parler(ditEcran); return; }
     if (jeu.bloque) return;
     if (jeu.aide) parler(jeu.aide + ' ' + jeu.parle); else { $('#texte').innerHTML = jeu.parle; parler(jeu.parle); }
@@ -769,13 +772,15 @@
   $('#son').addEventListener('click', function () { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) taire(); else { audio(); sons.plop(); } });
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   window.addEventListener('pagehide', taire);
-  document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); });
+  document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { taire(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
 
   /* ───────── au départ ───────── */
-  $('.frise').innerHTML = ['timbre', 'enveloppe', 'colis', 'boiteNuit', 'vCamion', 'maison', 'sac'].map(function (x) { return '<span>' + D.un(x) + '</span>'; }).join('');
-  $('#age4 .dessin').innerHTML = D.un('chariot'); $('#age7 .dessin').innerHTML = D.un('crayon');
-  $('#accueil .chef').innerHTML = D.plume('joie'); $('#bureau .chef').innerHTML = D.plume('');
-  majSon(); accueil();
+  $('#bureau .chef').innerHTML = D.plume('');
+  majSon();
+  AccueilPoste({ sons: sons, note: note, audio: audio, parler: parler, bonjour: function () { parler(BONJOUR); } });
+  accueil();
   // pour les essais automatiques (outils/jouer.js) : où en est-on, et que faut-il toucher ?
   window.PosteEssai = { indice: function () { return jeu.T && !jeu.bloque ? jeu.T.indice() : null; }, etat: function () { return { ecran: document.body.dataset.ecran, age: age, k: jeu.k, i: jeu.i, erreurs: jeu.erreurs, bloque: jeu.bloque, id: jeu.m && jeu.m.id }; } };
 })();

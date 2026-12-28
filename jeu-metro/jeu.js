@@ -123,7 +123,7 @@
     document.body.dataset.ecran = nom;
     ['accueil', 'reseau', 'jeu', 'fete'].forEach(function (k) { $('#' + k).hidden = k !== nom; });
     $('#maison').hidden = nom === 'accueil';
-    $('#redire').hidden = nom !== 'jeu' && (age !== 4 || nom === 'accueil');   // à 4 ans, la carte et la fête se réécoutent aussi
+    $('#redire').hidden = nom !== 'jeu' && nom !== 'accueil' && age !== 4;   // l'accueil se réécoute, et à 4 ans la carte et la fête aussi
     $('#ou').hidden = nom !== 'jeu';
   }
   /* ───────── trois séries, et le niveau qui suit l'enfant (joueurs.js) ───────── */
@@ -143,8 +143,9 @@
   function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
   function grade() { var n = memo.fait[age].length, t = missions.length, r = n >= t ? 4 : n >= Math.ceil(t * 0.7) ? 3 : n >= Math.ceil(t * 0.4) ? 2 : n >= 1 ? 1 : 0; return { rang: r, nom: M.GRADES[r] }; }
 
+  var BONJOUR = 'Bonjour\u00a0! Je suis Pistache, la taupe du métro. Monte dans la rame, ou viens lire le grand plan.';
   function accueil() {
-    toutArreter(); jeu.d = null;
+    toutArreter(); jeu.d = null; hors = BONJOUR;
     [4, 7].forEach(function (p) { var a = serieDe(p); $('#age' + p + ' .ou').textContent = memo.fait[a].length + ' / ' + M.MISSIONS[a].length; });
     montrer('accueil');
   }
@@ -163,7 +164,7 @@
     missions.forEach(function (m, i) { if (prochain < 0 && !estFait(m)) prochain = i; });
     $('#voyages').innerHTML = missions.map(function (m, i) {
       var fait = estFait(m), etat = fait ? 'fait' : i === prochain ? 'prochain' : ouvert(i) ? 'libre' : 'ferme', e = memo.etoiles[age][m.id] || 0;
-      return '<button type="button" class="mission ' + etat + (nouveau === m.id ? ' nouveau' : '') + '" data-i="' + i + '"' + (etat === 'ferme' ? ' disabled' : '') + ' style="--teinte:' + m.teinte + '"' +
+      return '<button type="button" class="mission ' + etat + (nouveau === m.id ? ' nouveau' : '') + (e ? ' e' + e : '') + '" data-i="' + i + '"' + (etat === 'ferme' ? ' disabled' : '') + ' style="--teinte:' + m.teinte + '"' +
         ' aria-label="' + (i + 1) + '. ' + attr(m.nom) + (fait ? ' (réussi, ' + e + ' étoile' + (e > 1 ? 's' : '') + ')' : etat === 'ferme' ? ' (pas encore ouvert)' : '') + '">' +
         '<span class="image">' + D.un(m.ico) + '</span><span class="nom">' + m.nom + '</span>' +
         (fait ? '<span class="etoiles3" aria-hidden="true">' + [1, 2, 3].map(function (x) { return '<i' + (x <= e ? ' class="or"' : '') + '>★</i>'; }).join('') + '</span>' : etat === 'ferme' ? '<span class="cadenas" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg></span>' : '') + '</button>';
@@ -821,13 +822,9 @@
     if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
   });
 
-  // l'accueil : un dessin par âge, Pistache entre les deux, et l'enseigne du métro
-  $('#age4 .dessin').innerHTML = D.un('rame', { coul: '#e5484d', icone: 'pomme' });
-  $('#age7 .dessin').innerHTML = D.un('icoPlan');
-  $('#accueil .chef').innerHTML = D.svg(D.pistache('joie'), '0 0 100 150');
-  $('#accueil .ronde').innerHTML = D.un('logo');
   $('#reseau .chef').innerHTML = D.svg(D.tete('joie'));
   majSon();
+  AccueilMetro({ sons: sons, note: note, audio: audio, dire: dire, bonjour: function () { direHors(BONJOUR); } });
   M.jeu = jeu; M.solution = function () { return jeu.T && jeu.T.solution ? jeu.T.solution(jeu.d) : null; };
   accueil();
   void sel;

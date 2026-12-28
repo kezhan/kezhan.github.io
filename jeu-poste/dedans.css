@@ -1,0 +1,26 @@
+/* La poste, à l'intérieur : le menu est le casier de tri, la fin d'une activité est une lettre qu'on reçoit. Le fond est dans dedans.js. */
+.fronton h2 { padding: .06em .7em .12em; border-radius: 10px; background: #2f4a8a; color: #fff; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #2f4a8a; text-align: center; }
+.fronton #grade { margin-top: 7px; padding: 1px 12px; border-radius: 99px; background: #fffaf0; text-align: center; }
+#liste { padding: 10px; gap: 10px; border: 5px solid #2c3a5e; border-radius: 12px; background: linear-gradient(90deg, #8a5030, #a8673c 8%, #a8673c 92%, #8a5030); box-shadow: 0 7px 0 #5a321d, 0 14px 22px rgba(60, 30, 10, .35); align-content: stretch; grid-auto-rows: minmax(max-content, 1fr); }
+#bureau { padding-bottom: 18px; }
+.mission { padding: 8px 6px 7px; border-radius: 5px; justify-content: flex-end; background: linear-gradient(#8f5a37, #d9a870 16px, #f0cd98 60%, #e6bc82); box-shadow: inset 0 0 0 3px #5a321d, inset 0 12px 14px -4px rgba(70, 35, 12, .55); }
+.mission .im { margin-block: auto; filter: drop-shadow(0 5px 3px rgba(70, 35, 12, .4)); transition: transform .2s; } .mission:not(:disabled):hover .im { transform: translateY(-4px) rotate(-3deg); }
+/* l'étiquette glissée dans son porte-étiquette de laiton */
+.mission b { align-self: stretch; margin: 0 4px; padding: 3px 6px 4px; border-radius: 4px; background: #fffaf0; box-shadow: 0 0 0 2px #c98f2c, 0 0 0 3.500px #5a321d, 0 4px 5px rgba(60, 30, 10, .35); }
+.mission .quoi { color: #4a2a16; margin-top: 5px; padding-inline: 4px; }
+.mission .etoiles { margin-top: 5px; padding: 1px 9px 2px; border-radius: 99px; background: #5a321d; } .etoiles i { color: #ffc94d; } .mission .etoiles i.vide { color: #a97b57; }
+.mission.faite { box-shadow: inset 0 0 0 3px #2c7a45, inset 0 12px 14px -4px rgba(70, 35, 12, .55); } .mission.faite .etoiles { background: #2c6a40; }
+@media (orientation: landscape) { #liste, body:not([data-age="4"]) #liste { grid-template-columns: repeat(5, minmax(0, 1fr)); } #liste[data-n="8"] { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } #liste[data-n="11"], #liste[data-n="12"] { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+@media (orientation: landscape) and (max-height: 480px) { #liste { padding: 6px; gap: 6px; border-width: 4px; } #bureau { padding-bottom: 10px; gap: 6px; } .mission { min-height: 0; padding-block: 6px 5px; } .mission .im { width: 44px; } .mission .quoi { display: none; } .mission b { font-size: 14px; } .fronton h2 { font-size: 18px; } .fronton #grade { margin-top: 5px; } .mission .etoiles { font-size: 12px; margin-top: 4px; padding-block: 0 1px; } }
+@media (max-width: 420px) { #liste { padding: 7px; gap: 8px; border-width: 4px; } }
+
+/* le jeu : le titre est une étiquette, la consigne une feuille posée sur le mur */
+#ou { flex: 0 1 auto; margin-inline: auto; padding: 2px 16px 4px; border-radius: 12px; background: #fffaf0; box-shadow: 0 0 0 2px #c98f2c, 0 3px 6px rgba(70, 35, 12, .25); }
+#consigne { box-shadow: 0 3px 0 #c98a55, 0 6px 10px rgba(90, 50, 20, .2); }
+
+/* la fête : une lettre par avion, avec son cachet */
+.carton { position: relative; border-radius: 10px; border: 10px solid transparent; background: linear-gradient(#fffaf0, #fffaf0) padding-box, repeating-linear-gradient(-45deg, #e2574c 0 16px, #fffaf0 16px 28px, #4aa3df 28px 44px, #fffaf0 44px 56px) border-box; box-shadow: 0 0 0 3px #2c3a5e, 0 14px 24px rgba(70, 35, 12, .35); }
+.carton .haut { padding-right: 84px; } .carton .haut::after { content: "★"; position: absolute; right: 14px; top: 12px; width: 68px; height: 68px; border-radius: 50%; border: 3px double #c23f37; display: grid; place-items: center; font-size: 30px; color: #c23f37; transform: rotate(-14deg); opacity: .8; animation: cachet .5s .5s cubic-bezier(.3, 1.6, .5, 1) backwards; } @keyframes cachet { from { transform: rotate(-14deg) scale(2.200); opacity: 0; } }
+@media (max-width: 420px) { .carton { border-width: 8px; } .carton .haut { padding-right: 52px; } .carton .haut::after { width: 50px; height: 50px; font-size: 22px; right: 6px; top: 6px; } }
+@media (prefers-reduced-motion: reduce) { .carton .haut::after { animation: none; } .mission .im { transition: none; } }
+@media (orientation: landscape) and (max-height: 480px) { .carton { border-width: 7px; } .carton .haut::after { width: 46px; height: 46px; font-size: 20px; right: 8px; top: 6px; } }
