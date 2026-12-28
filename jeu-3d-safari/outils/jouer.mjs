@@ -229,7 +229,7 @@ async function parcours(b, [w, h], vraiTemps) {
       await attend(p, () => document.body.dataset.ecran === 'plan');
       await interface_(p, `${T} ${age} ans plan`);
       const fermees = await p.$$eval('.mission', L => L.map(b => b.disabled));
-      ok(!fermees[0] && fermees.slice(1).every(x => x), `${T} ${age} ans : au départ, seule la mission 1 est ouverte`);
+      ok(fermees.length > 1 && fermees.every(x => !x), `${T} ${age} ans : au départ, toutes les missions sont ouvertes (O1)`);
       await clic(p, '.mission:nth-child(1)');
       for (let m = 0; m < MISSIONS[age].length; m++) {
         const t0 = Date.now();
