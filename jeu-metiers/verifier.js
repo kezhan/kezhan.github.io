@@ -107,5 +107,9 @@ dit(F === H, 'en tout : ' + F + ' femmes, ' + H + ' hommes');
 var hf = D.HEROS.filter(function (h) { return h[1] === 'f'; }).length, pf = D.PASSANTS.filter(function (h) { return h[1] === 'f'; }).length;
 dit(hf * 2 === D.HEROS.length && Math.abs(pf * 2 - D.PASSANTS.length) <= 1, 'à l’accueil ' + hf + ' femmes sur ' + D.HEROS.length + ', dans les rues ' + pf + ' sur ' + D.PASSANTS.length);
 
+// le moment « comprendre l'autre » (autre.html)
+var autre = require('../joueurs/outils/autre-verifier.js')(__dirname);
+dit(!autre.length, 'le moment « La machine qui fait peur »' + (autre.length ? ' : ' + autre.join(' ; ') : ''));
+
 console.log(soucis ? soucis + ' souci(s).' : 'Tout est bon.');
 process.exit(soucis ? 1 : 0);
