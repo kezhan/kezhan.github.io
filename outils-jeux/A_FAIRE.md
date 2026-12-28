@@ -70,6 +70,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR9](tickets/GR9.md) Olympiades : le terrain de chaque épreuve
 - [GR8](tickets/GR8.md) Explorer l’univers : un vrai dessin pour chaque idée
 - [GR7](tickets/GR7.md) La malle aux petites histoires : neuf vraies images à prendre
 - [A12](tickets/A12.md) Écrire à la main partout, et vérifier l’écriture dans toutes les langues
