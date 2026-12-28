@@ -67,6 +67,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [A14](tickets/A14.md) Le maître d'écriture : corriger en posant le modèle sur l'encre
 - [H14](tickets/H14.md) Les grands récits : relire cinq extraits sur le livre, et trouver trois images
 - [K20](tickets/K20.md) Le fil des années : relire les programmes officiels, puis le collège
 - [GR10](tickets/GR10.md) Les animaux du safari vus de près
