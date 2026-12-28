@@ -101,7 +101,7 @@ window.ILE_DES_JEUX = {
     {dossier: 'jeu-aeroport', titre: "L'aéroport des petits pilotes", quartier: 'sciences', lieu: 'aeroport',
      texte: "Avec Pilou le manchot pilote, découvrir l'air, les ailes, la montgolfière et la tour de contrôle."},
     {dossier: 'jeu-notions', titre: "La carte des idées", quartier: 'nombres',
-     texte: "Une même idée, de plus en plus loin : l'addition jusqu'à l'algèbre, la force jusqu'à la relativité. Pour les enfants et leurs parents.",
+     texte: "Une même idée, de plus en plus loin : l'addition jusqu'à l'algèbre, la tarte coupée jusqu'aux courbes, la force jusqu'à la relativité. Pour les enfants et leurs parents.",
      apercu: '../jeux/apercus/jeu-notions.jpg'},
     {dossier: 'jeu-programme', titre: "Le cahier de l'école", quartier: 'nombres',
      texte: "Les lignes du programme : les maths de la grande section au CM1, le français du CP au CE2. Une mission pour chacune, et un essai à faire en vrai.",

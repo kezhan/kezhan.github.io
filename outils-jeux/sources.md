@@ -2611,3 +2611,34 @@ Les histoires derrière les mots :
 | « Euro » proposé par Germain Pirlot, 1995 | confirmé | [Conseil de l’UE](https://www.consilium.europa.eu), [Wikipédia](https://en.wikipedia.org/wiki/Germain_Pirlot) | extrait |
 
 **De mémoire, à recouper** : l’origine des mots « génocide » (Raphael Lemkin, 1944), « menhir », « alphabet », « Moyen Âge », juillet et aout ; les dates simples des exercices (règnes, guerres, traités, lois de 1841, 1864, 1884 et 1974, inventions). `outils/refaire-hg.js` refait chaque réponse depuis une liste de faits écrite à part, mais par la même main : il attrape les fautes de frappe et les doubles réponses, pas une erreur de savoir.
+
+## Cinq familles de plus dans la carte des idées (`jeu-notions/{fractions,mesure,figures,hasard,suites}.js`, ticket K2)
+
+Ticket K2, 28 décembre 2026. Aucune page n'a été ouverte : tout a été lu par **extraits de recherche**. Les calculs, les aires et les probabilités montrés sont refaits autrement par `jeu-notions/verifier-maths.js`.
+
+| Ce que dit le jeu | État | Source |
+|---|---|---|
+| Le hamburger d'un tiers de livre, jugé plus petit qu'un quart (A&W, années 1980) | confirmé comme récit de l'entreprise ; aucune étude publiée retrouvée | [Third-pound burger](https://en.wikipedia.org/wiki/Third-pound_burger), [Snopes](https://www.snopes.com), [A&W](https://awrestaurants.com) |
+| Ahmès, les pains à partager, le papyrus Rhind | confirmé | [Rhind Mathematical Papyrus](https://en.wikipedia.org/wiki/Rhind_Mathematical_Papyrus) |
+| La barre de fraction : al-Hassar au XIIe siècle, Fibonacci en 1202 | confirmé | [Al-Hassar](https://en.wikipedia.org/wiki/Al-Hassar), [MAA](https://old.maa.org) |
+| Une feuille A4 pliée garde sa forme : lettre de Lichtenberg, 25 octobre 1786 | confirmé | [Markus Kuhn, Cambridge](https://www.cl.cam.ac.uk/~mgk25/iso-paper.html) |
+| La coudée royale égyptienne | confirmé | [Cubit](https://en.wikipedia.org/wiki/Cubit), [Monnier et al., JAEA](https://revistaselectronicas.ujaen.es) |
+| Didon et la peau de bœuf, dite comme une légende | confirmé | [Byrsa](https://en.wikipedia.org/wiki/Byrsa), [Livius](https://www.livius.org) |
+| Zu Geng compare les solides par tranches, bien avant Cavalieri | confirmé ; la date de 1635 est de mémoire | [MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Zu_Geng/) |
+| La lettre π : William Jones en 1706, puis Euler | confirmé | [History Today](https://www.historytoday.com), [William Jones](https://en.wikipedia.org/wiki/William_Jones_(mathematician)) |
+| Le signe ∫ : Leibniz, 29 octobre 1675 | confirmé | [MacTutor](https://mathshistory.st-andrews.ac.uk) |
+| Ikaria et Kimberella, les premiers animaux à deux côtés pareils | confirmé ; le plus ancien reste discuté | [PMC7149385](https://pmc.ncbi.nlm.nih.gov/articles/PMC7149385/) |
+| Kepler et le flocon à six branches, 1611 | confirmé | [Nature](https://www.nature.com/articles/432953a) |
+| Pascal enfant et les angles du triangle | confirmé comme récit de sa sœur | [MacTutor](https://mathshistory.st-andrews.ac.uk/Extras/Pascal_life/) |
+| La tablette Plimpton 322 | confirmé ; son usage reste discuté | [Plimpton 322](https://en.wikipedia.org/wiki/Plimpton_322), [ISAW](https://isaw.nyu.edu) |
+| « Hasard », sans doute de l'arabe, par un jeu de dés | origine discutée, dite comme telle | [Académie française](https://www.dictionnaire-academie.fr/article/A9H0231) |
+| Kerrich : 10 000 lancers, 5 067 faces | confirmé | [John Edmund Kerrich](https://en.wikipedia.org/wiki/John_Edmund_Kerrich) |
+| Monte-Carlo, 18 août 1913 : le noir 26 fois de suite | confirmé | [Gambler's fallacy](https://en.wikipedia.org/wiki/Gambler%27s_fallacy) |
+| Galilée compte les façons de faire 9 et 10 avec trois dés | confirmé | [Université d'York](https://www.york.ac.uk/depts/maths/histstat/galileo.htm) |
+| Perles de Blombos, dessin de 73 000 ans | confirmé pour le dessin ; le nombre de coquillages est de mémoire | [PubMed 30209394](https://pubmed.ncbi.nlm.nih.gov/30209394/) |
+| « Calcul » vient de *calculus*, petit caillou | confirmé | [Académie française](https://www.dictionnaire-academie.fr/article/A9C0271) |
+| Sissa et l'échiquier, dit comme une légende ; écrit en 1256 | confirmé | [Wheat and chessboard problem](https://en.wikipedia.org/wiki/Wheat_and_chessboard_problem) |
+| Oresme dessine ce qui change | confirmé ; « l'aire est le chemin » est de mémoire | [Nicole Oresme](https://en.wikipedia.org/wiki/Nicole_Oresme) |
+| Zénon : la moitié, puis la moitié du reste | confirmé | [IEP](https://iep.utm.edu/zenos-paradoxes/) |
+
+**De mémoire, à recouper** : « fraction » de *frangere* (briser) ; d'Alembert et ses trois cas pour deux lancers ; Eric Christensen, le compagnon de Kerrich ; un grain de blé d'environ 0,05 g et une récolte mondiale d'environ 800 millions de tonnes par an ; les cailloux des élèves de Pythagore ; les petites choses de la vraie vie (encadré « Dans la vraie vie »). **Les années du programme** : les lignes marquées « relire » n'ont pas été relues dans les textes officiels, et la page le dit.
