@@ -529,7 +529,7 @@
     var pose = ou !== document.body; p.classList.toggle('loge', pose); if (mot.parentNode === ou) return; if (pose) p.style.left = p.style.top = '';
     mot.style.cssText = pose ? 'display:block;height:100%;pointer-events:none' : 'position:fixed;left:0;right:0;top:0;height:0;z-index:2147483000;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; ou.appendChild(mot);
   }
-  // ce que l'écran montre : [gauche, haut, droite, bas, poids]. 20 : à lire ou à toucher ; 0.15 : une image, le fond d'un texte
+  // ce que l'écran montre : [gauche, haut, droite, bas, poids]. 400 : la maison, le retour, « Fermer » ; 20 : à lire ou à toucher ; 0.15 : une image, le fond d'un texte
   function genants() {
     var W = innerWidth, H = innerHeight, l = [], plage = document.createRange(), TOUCHE = 'button,a[href],input,select,textarea,summary,label,[role=button],[role=slider],[role=switch],[draggable=true]';
     function couvert(e, x, y) {      // rangé derrière un autre écran
@@ -543,7 +543,7 @@
     (function voir(e, k, main) {
       if (e === mot || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|OPTION)$/.test(e.tagName)) return; var s = getComputedStyle(e), r, vu, n, fond; if (s.display === 'none' || +s.opacity < 0.05) return;
       r = e.getBoundingClientRect(); vu = s.visibility === 'visible'; var doigts = /^(pointer|grab|move)$/.test(s.cursor);
-      if (vu && e !== document.body && (e.id === 'joueurs-serie' || e.matches(TOUCHE) || doigts && !main)) { if (r.width * r.height < W * H * 0.08) { ajouter(e, r, k, 20); return; } ajouter(e, r, k, 0.3); }      // une grande zone se touche à travers le mot : seul compte ce qu'elle montre
+      if (vu && e !== document.body && (e.id === 'joueurs-serie' || e.matches(TOUCHE) || doigts && !main)) { if (r.width * r.height < W * H * 0.08) { ajouter(e, r, k, /maison|retour|accueil|ferme|\bjeux\b/i.test([e.id, e.className, e.getAttribute('aria-label'), e.textContent].join(' ')) ? 400 : 20); return; } ajouter(e, r, k, 0.3); }      // une grande zone se touche à travers le mot : seul compte ce qu'elle montre
       if (e.tagName === 'svg') { if (vu) { ajouter(e, r, k, 0.15); [].forEach.call(e.querySelectorAll('text,a,[role=button]'), function (x) { if (x.checkVisibility && !x.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return; var q = x.getBoundingClientRect(); ajouter(x, q, k, x.tagName !== 'text' && q.width * q.height > W * H * 0.08 ? 0.3 : 20); }); } return; }
       if (s.overflowX !== 'visible' && e !== document.body && e !== document.documentElement) k = [Math.max(k[0], r.left), Math.max(k[1], r.top), Math.min(k[2], r.right), Math.min(k[3], r.bottom)]; if (k[2] - k[0] < 3 || k[3] - k[1] < 3) return;
       fond = /^(IMG|CANVAS|VIDEO)$/.test(e.tagName) || !e.firstElementChild && (s.backgroundImage !== 'none' || !/, ?0\)$/.test(s.backgroundColor));

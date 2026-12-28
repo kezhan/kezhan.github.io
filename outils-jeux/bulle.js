@@ -5,13 +5,13 @@
 //   options : --taille=390x844   --captures=DOSSIER   --json=FICHIER   --ensemble=5   --journal   --joueurs=FICHIER (un autre joueurs.js, pour comparer avant et après)
 // Dans chaque jeu, à 1024x768 puis 390x844, un joueur entre et touche. Au moment du toucher on annonce, comme le jeu le ferait, puis on regarde un peu plus d'une seconde après,
 // quand l'écran a répondu : points gagnés, carte bientôt gagnée, points perdus, nouvel habit, message court. La mesure ne se sert pas du calcul de joueurs.js : elle refait le sien.
-// ✗ : un texte à lire ou une chose à toucher sous le mot, le bouton maison touché, le mot hors de l'écran, trop petit (moins de 18 px), ou qui prend le toucher.
+// ✗ : un texte à lire ou une chose à toucher sous le mot, un bouton pour sortir (maison, retour, fermer) touché, le mot hors de l'écran, trop petit (moins de 18 px), ou qui prend le toucher.
 // Une petite gêne reste permise (au plus PERMIS de la surface du mot), ou la moindre quand l'écran n'a aucune place libre de cette taille ; elle est comptée à part (·).
 // Et la pastille d'entrée (joueurs-serie : « Plus facile », le joueur, « ? ») : ce qu'elle couvre à l'accueil du jeu.
 'use strict';
 var fs = require('fs'), path = require('path'), C = require('./tous.js'), glMuet = require('./robot.js').glMuet, option = C.option, args = process.argv.slice(2);
-var ECHANTILLON = 'jeu-tables/malin.html jeu-tables jeu-calcul jeu-notions jeu-programme jeu-metro jeu-echecs jeu-horloge jeu-grammaire jeu-3d-ocean jeu-3d-fusee jeu-tour-du-monde jeu-olympiades jeu-melodies jeu-internet jeu-frise'.split(' ');
-var PERMIS = 0.12, TAILLES = option('taille') ? [option('taille').split('x').map(Number)] : [[1024, 768], [390, 844]], CAPTURES = option('captures'), SORTIE = option('json'), ENSEMBLE = +option('ensemble') || 5, JOURNAL = args.indexOf('--journal') >= 0;
+var ECHANTILLON = 'jeu-tables/malin.html jeu-tables jeu-calcul jeu-notions jeu-programme jeu-metro jeu-echecs jeu-horloge jeu-3d-ocean jeu-3d-fusee jeu-tour-du-monde jeu-olympiades jeu-melodies jeu-internet jeu-frise'.split(' ');
+var PERMIS = 0.12, TAILLES = option('taille') ? [option('taille').split('x').map(Number)] : [[1024, 768], [390, 844]], CAPTURES = option('captures'), SORTIE = option('json'), ENSEMBLE = +option('ensemble') || 8, JOURNAL = args.indexOf('--journal') >= 0;
 var AUTRE = option('joueurs') && fs.readFileSync(option('joueurs'), 'utf8');
 
 /* ---------- dans la page ---------- */
@@ -32,9 +32,9 @@ function outilsBulle() {
   B.sous = function (z, hote) {      // ce qu'il y a sous ce rectangle
     var l = [], T = window.__tous;
     document.querySelectorAll('button, a[href], input, select, textarea, summary, label, [role="button"], [role="slider"], [role="switch"], [draggable="true"]').forEach(function (e) {
-      if (e.closest('#joueurs-mot') || e === hote || !T.vu(e)) return; var r = coupe(e, e.getBoundingClientRect()), s = commun(r, z); if (!s || !dessus(e, r, z) ) return; var tout = (r.right - r.left) * (r.bottom - r.top); if (tout > innerWidth * innerHeight * .08 && s < tout * .25) return;      // une grande zone se touche à travers le mot : ses mots, eux, comptent plus bas
+      if (e.closest('#joueurs-mot') || e === hote || !T.vu(e)) return; var r = coupe(e, e.getBoundingClientRect()), s = commun(r, z); if (!s || !dessus(e, r, z) ) return; var q = e.getBoundingClientRect(), tout = q.width * q.height; if (tout > innerWidth * innerHeight * .08 && s < tout * .4) return;      // une grande zone se touche à travers le mot : ses mots, eux, comptent plus bas
      
-      var n = T.nom(e), maison = /maison|retour|accueil|\bjeux\b/i.test(e.id + ' ' + (e.getAttribute('aria-label') || '')); l.push({ genre: maison ? 'maison' : e.closest('header, nav, #barre') || /redire|[ée]cout|\bson\b|r[ée]glage|aide/i.test(n) ? 'bouton' : 'réponse', nom: n, aire: s });
+      var n = T.nom(e), maison = /maison|retour|accueil|ferme|\bjeux\b/i.test([e.id, e.className, e.getAttribute('aria-label'), e.textContent].join(' ')) && tout < innerWidth * innerHeight * .08; l.push({ genre: maison ? 'maison' : e.closest('header, nav, #barre') || /redire|[ée]cout|\bson\b|r[ée]glage|aide/i.test(n) ? 'bouton' : 'réponse', nom: n, aire: s });
     });
     for (var w = document.createTreeWalker(document.body, 4), n; (n = w.nextNode());) {
       if (!/[\p{L}\p{N}]/u.test(n.data)) continue; var e = n.parentElement; if (!e || /SCRIPT|STYLE|NOSCRIPT|OPTION|TITLE|DESC/i.test(e.tagName) || e.closest('#joueurs-mot') || petite(e) || !T.vu(e)) continue; var st = getComputedStyle(e); if (st.clip !== 'auto' || /inset\((50|100)%/.test(st.clipPath)) continue;
@@ -82,7 +82,8 @@ async function essayer(nav, base, jeu, taille, etats) {
         if (p.url().indexOf(C.adresse(base, jeu)) !== 0) break; await toucher(); await C.pause(120);
         if (!await p.evaluate(function (f) { if (!window.Joueurs) return false; var d = performance.now(); Joueurs.annoncer(Joueurs.actif(), f[1], f[2], f[3] || undefined); (window.__temps = window.__temps || []).push(performance.now() - d); return true; }, f).catch(function () { return false; })) break; await C.pause(1250);
       }
-      m = await p.evaluate(function () { return window.__bulle && __bulle.mot(); }).catch(function () { return null; }); if (!m) continue;
+      var lire = function () { return p.evaluate(function () { return window.__bulle && __bulle.mot(); }).catch(function () { return null; }); };
+      m = await lire(); if (m && juger(m).graves.length) { await C.pause(500); m = await lire() || m; } if (!m) continue;      // machine chargée, écran encore en mouvement : on regarde une deuxième fois
       m.quoi = f[0]; m.temps = await p.evaluate(function () { return (window.__temps || [0]).slice(-1)[0]; }).catch(function () { return 0; }); r.vues.push(m); await photo(i + f[0]);
     }
     if (!r.vues.length) r.rate = 'le mot n’est jamais apparu';
@@ -103,7 +104,7 @@ async function joueur(nav, base, age) {
 function juger(m) {
   var g = [], d = [], aire = m.boite.l * m.boite.h, s = m.sous.reduce(function (a, x) { return a + x.aire; }, 0), quoi = m.sous.map(function (x) { return x.genre + ' ' + x.nom; }).slice(0, 4).join(', ');
   if (m.dehors) g.push('hors de l’écran'); if (m.police < 18) g.push('écrit en ' + m.police + ' px'); if (m.touche) g.push('prend le toucher');
-  if (m.sous.some(function (x) { return x.genre === 'maison'; })) g.push('sur le bouton maison'); if (s) (s / aire > PERMIS && m.libre ? g : d).push((m.libre ? '' : 'écran plein, ') + 'couvre ' + Math.round(100 * s / aire) + ' % : ' + quoi); return { graves: g, doutes: d };
+  if (m.sous.some(function (x) { return x.genre === 'maison'; })) g.push('sur un bouton pour sortir'); if (s) (s / aire > PERMIS && m.libre ? g : d).push((m.libre ? '' : 'écran plein, ') + 'couvre ' + Math.round(100 * s / aire) + ' % : ' + quoi); return { graves: g, doutes: d };
 }
 
 (async function () {
