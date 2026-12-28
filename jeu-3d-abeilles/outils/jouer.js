@@ -87,7 +87,7 @@ var SORTES = {
   }
 };
 async function choisir(J, age) { J.age = age; await J.marque(); await J.touche('.age[data-age="' + age + '"]'); await J.attendre(function () { return __ruche.etat().ecran === 'rayon'; }, null, 'le rayon'); await J.consigne('#rTexte', 'le rayon'); }
-async function mission(J, k) { await J.marque(); await J.touche('.alv[aria-label^="Mission ' + (k + 1) + ' "]'); await J.attendre(function (k) { var e = __ruche.etat(); return e.ecran === 'jeu' && e.iMission === k; }, k, 'mission ' + (k + 1)); }
+async function mission(J, k) { await J.marque(); await J.touche('.alv[aria-label^="Mission ' + (k + 1) + '"]'); await J.attendre(function (k) { var e = __ruche.etat(); return e.ecran === 'jeu' && e.iMission === k; }, k, 'mission ' + (k + 1)); }
 async function partie(J, age) {
   D = D || await import('data:text/javascript;base64,' + fs.readFileSync(path.join(__dirname, '../donnees.js')).toString('base64')); var L = D.MISSIONS[age], N = L.length;
   await J.controle('accueil'); await choisir(J, age); await J.controle('rayon'); J.verifie(await J.eval(function () { return document.querySelectorAll('.alv.fermee').length; }) === 0, 'tout est ouvert dès le début'); await mission(J, 0);
