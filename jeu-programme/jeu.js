@@ -27,7 +27,7 @@
   // ce que la voix dit : les signes en mots
   var UNITES = { km: 'kilomètre', cm: 'centimètre', m: 'mètre', kg: 'kilogramme', g: 'gramme', dm: 'décimètre', mm: 'millimètre', t: 'tonne', L: 'litre', dL: 'décilitre', cL: 'centilitre', h: 'heure', min: 'minute', dam: 'décamètre', hm: 'hectomètre', mg: 'milligramme', mL: 'millilitre', hL: 'hectolitre' };
   function parle(t) {
-    return t.replace(/<[^>]*>/g, ' ').replace(/[\u00a0\u202f]/g, ' ').replace(prog.max > 10000 ? /(^|[^\d ] ?|[^\d] )(\d{1,3}) (\d{3})(?!\d)/g : /(^|[^\d ] ?|[^\d] )(\d{1,2}) (\d{3})(?!\d)/g, '$1$2$3').replace(/(\d+),(\d\d) ?€/g, function (x, e, c) { return e + (+e > 1 ? ' euros ' : ' euro ') + (+c ? 'et ' + +c + (+c > 1 ? ' centimes' : ' centime') : ''); }).replace(/(\d+)\s*€/g, function (x, n) { return n + (+n > 1 ? ' euros' : ' euro'); })
+    return t.replace(/<[^>]*>/g, ' ').replace(/\u2060/g, '').replace(/[\u00a0\u202f]/g, ' ').replace(prog.max > 10000 ? /(^|[^\d ] ?|[^\d] )(\d{1,3}) (\d{3})(?!\d)/g : /(^|[^\d ] ?|[^\d] )(\d{1,2}) (\d{3})(?!\d)/g, '$1$2$3').replace(/(\d+),(\d\d) ?€/g, function (x, e, c) { return e + (+e > 1 ? ' euros ' : ' euro ') + (+c ? 'et ' + +c + (+c > 1 ? ' centimes' : ' centime') : ''); }).replace(/(\d+)\s*€/g, function (x, n) { return n + (+n > 1 ? ' euros' : ' euro'); })
       .replace(/(\d+)\/(\d+)/g, function (x, n, d) { return X.fraction ? X.fraction(+n, +d) : x; }).replace(/ − /g, ' moins ').replace(/ \+ /g, ' plus ').replace(/ × /g, ' fois ').replace(/ ÷ /g, ' divisé par ').replace(/ = /g, ' égale ').replace(/ < /g, ' plus petit que ').replace(/ > /g, ' plus grand que ')
       .replace(/(\d+) cm²/g, function (x, n) { return n + (+n > 1 ? ' centimètres carrés' : ' centimètre carré'); }).replace(/^cm²$/, 'centimètres carrés')
       .replace(/(\d+) (km|hm|dam|dm|cm|mm|m|kg|mg|g|t|hL|dL|cL|mL|L|h|min)(?![\wà-ÿ])/g, function (x, n, u) { return n + ' ' + UNITES[u] + (+n > 1 ? 's' : ''); }).replace(/^(km|hm|dam|dm|cm|mm|m|kg|mg|g|t|hL|dL|cL|mL|L|h|min)$/, function (u) { return UNITES[u]; });
@@ -118,8 +118,12 @@
     var AU = prog.oral ? 'En ' + prog.classe.toLowerCase() : 'Au ' + prog.classe, relues = prog.parties.filter(function (pa) { return !pa.extrait; }).length; $('#recopie').textContent = prog.parties.some(function (pa) { return pa.lignes.some(function (l) { return /^À relire/.test(l[2]); }); }) ? 'les lignes suivent le programme officiel' : 'chaque ligne est recopiée du texte officiel'; $('#extraits').hidden = relues === prog.parties.length; $('#extraits').textContent = relues ? ' ' + AU + ', seules les lignes des nombres jusqu’à mille ont été relues dans le texte entier ; les autres viennent d’extraits et seront relues.' : ' ' + AU + ', le texte entier n’a pas encore pu être relu : les lignes viennent d’extraits. Celles qui commencent par « À relire » disent l’idée, pas les mots exacts.'; $('#source').href = prog.source.url; $('#source').textContent = prog.source.titre; document.documentElement.scrollTop = garderPlace ? haut : 0;
   }
 
-  // les espaces qui ne se coupent pas en fin de ligne
-  function propre(t) { return t.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/ ([?!:;»€])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=(?:km|hm|dam|dm|cm|mm|m|kg|mg|g|t|hL|dL|cL|mL|L|h|min)\b)/g, '$1\u00a0').replace(/(\d\u00a0h) (?=\d)/g, '$1\u00a0').replace(/ ([+−×÷=<>]) (?=\S)/g, '\u00a0$1\u00a0'); }
+  // les espaces et les traits d'union qui ne se coupent pas en fin de ligne (« a-t-on » reste entier : \u2060 colle sans se voir, et parle() l'enlève ; un nombre en cinq mots ou plus ne tiendrait pas : il se coupe)
+  function unis(t) { return t.replace(/[A-Za-zÀ-ÿœŒ]+(?:-[A-Za-zÀ-ÿœŒ]+)+/g, function (m) { return m.split('-').length < 5 ? m.replace(/-/g, '-\u2060') : m; }); }
+  function propre(t) { return unis(t).replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/ ([?!:;»€])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=(?:km|hm|dam|dm|cm|mm|m|kg|mg|g|t|hL|dL|cL|mL|L|h|min)\b)/g, '$1\u00a0').replace(/(\d\u00a0h) (?=\d)/g, '$1\u00a0').replace(/ ([+−×÷=<>]) (?=\S)/g, '\u00a0$1\u00a0'); }
+
+  // la même colle dans les phrases d'une scène (un nombre écrit seul, en trois mots ou plus, peut se couper : il ne tiendrait pas en grand sur un téléphone)
+  function coller(racine) { var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT), t; while ((t = w.nextNode())) if (/[A-Za-zÀ-ÿœŒ]-[A-Za-zÀ-ÿœŒ]/.test(t.data) && (/\S \S/.test(t.data) || t.data.split('-').length < 3)) t.data = unis(t.data); }
 
   /* ---------- une ligne : cinq questions ---------- */
   var L = null, q = null, k = 0, essais = 0, fautes = 0, dernier = '', pret = false;
@@ -129,7 +133,7 @@
     arreter(); if (parMain) parMain.finir(); parMain = ecrite = null; if (C) L = C.lignes[k]; var rang = C ? 2 + k % 2 : memo.faits[L.cle] === 3 ? Math.min(4, k + 1) : k, i = 0; do { q = X.X[L.exo](rang); } while (empreinte(q) === dernier && ++i < 20); dernier = empreinte(q); essais = 0; pret = false;
     $('#pts').innerHTML = C ? '' : [0, 1, 2, 3, 4].map(function (j) { return '<i class="' + (j < k ? 'ok' : j === k ? 'ici' : '') + '"></i>'; }).join(''); if (C) $('#titre').textContent = 'Question ' + (k + 1) + ' sur ' + C.lignes.length;
     $('#dit').textContent = propre(q.dit); $('#aide').hidden = true; $('#aide').textContent = ''; var s = $('#scene'); s.className = (C ? 'muette ' : '') + 't-' + q.type + (q.etroit ? ' etroit' : '') + (q.classe ? ' ' + q.classe : '') + (q.large ? ' large' : '') + (prog.max > 1000 ? ' grands' : ''); s.innerHTML = '<div class="vue">' + (q.vue || '') + '</div><div class="reponse"></div>'; $('#bas').innerHTML = '';
-    if (!q.vue) $('.vue', s).hidden = true; T[q.type]($('.reponse', s), $('.vue', s)); if (q.regle) { var b = bouton(q.geste || 'Poser ' + (q.outil || 'la règle'), 'clair', function () { s.classList.toggle('pose'); }); $('#bas').appendChild(b); }
+    if (!q.vue) $('.vue', s).hidden = true; T[q.type]($('.reponse', s), $('.vue', s)); coller(s); if (q.regle) { var b = bouton(q.geste || 'Poser ' + (q.outil || 'la règle'), 'clair', function () { s.classList.toggle('pose'); }); $('#bas').appendChild(b); }
     consigne(); aRedire = q.voix || null; if (!proposerMain()) dire(q.voix || q.dit); plusTard(function () { pret = true; }, 250); window.scrollTo(0, 0);
   }
   /* Écrire à la main, de temps en temps (a-la-main.js) : une question par feuille au plus, jamais la première (donc jamais deux de suite), jamais au contrôle, et seulement si la réponse est courte. */

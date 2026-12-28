@@ -223,3 +223,5 @@ button.bon { background: #dff5e7 !important; border-color: var(--vert) !importan
 .lettre { height: 78px; width: auto; border-radius: 12px; background: #fff; fill: none; stroke: #1f2f9c; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; } .lettre .lg { stroke: #cfd6f6; stroke-width: 3; } .lettre path:not(.lg) { stroke-dasharray: 1; stroke-dashoffset: 1; animation: geste 1.1s ease-in-out forwards; } @keyframes geste { to { stroke-dashoffset: 0; } }
 @media (max-height: 520px) { .main { gap: 8px 12px; } .main .grand { min-height: 60px; font-size: 20px; } .encre { height: 60px; } .lu p { font-size: 18px; } .lu b { font-size: 26px; } .lettre { height: 54px; } .geste { margin-top: 3px; padding-top: 3px; } }
 @media (prefers-reduced-motion: reduce) { .lettre path:not(.lg) { animation: none; stroke-dashoffset: 0; } .main.charge .crayon svg { animation: none; } }
+/* les cases d'un nombre et leur clavier, côte à côte : ensemble au milieu (la marge « auto » du clavier poussait les cases contre le bord) */
+.t-cases .touches, .t-colonnes .touches { margin: 0; }
