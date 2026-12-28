@@ -46,7 +46,32 @@ Les pages des sources n'ont pas pu être ouvertes (réseau fermé) : tout ce tab
 | Grace Hopper l'aurait trouvé elle-même | seulement raconté : le Smithsonian écrit que le cahier n'était sans doute pas le sien. Le jeu le dit |
 | Une roue avance, l'autre recule : il pivote ; un triangle : 120 degrés à chaque coin | calculé (deux roues, sans glissade) ; en vrai, le sol et les roues font un écart, le jeu le dit |
 
+## La balance et la petite maison (ticket H27, 28 décembre 2026)
+Tout est refait par `outils/preuves-balance.js` et `outils/preuves-maison.js`, sans les formules du jeu. Aucune histoire n'est racontée : les pages n'ont pas pu être ouvertes, et l'on ne raconte que ce que l'on a lu.
+
+| Ce que le jeu dit | D'où |
+|---|---|
+| Deux fois plus loin, deux fois moins lourd ; le côté qui descend | calculé : poids × distance, des deux côtés |
+| Des repères tous les 3 cm, des paquets de deux briques | calculé avec des poids réels : à 2 cm, une erreur d'un repère pouvait laisser la règle à plat sur un appui large. Une brique de 2 × 4 : 2,31 g ; une règle en plastique de 30 cm : environ 25 g. **Lus en extrait de recherche** (une page de mesures, une fiche de vendeur), à peser en vrai |
+| Des murs aux joints alignés : quatre tours séparées ; à cheval : un seul morceau | calculé (`morceaux`), aussi pour les maisons refaites avec les briques de l'enfant |
+| À plat, l'eau reste ; en pente, elle part, et tombe plus loin que le mur | calculé : la pente, et le carton qui dépasse. Le carton boit et une goutte s'accroche : l'écart est dans la dernière question |
+| 4 cm et 3 cm : 5 cm de carton | 4 × 4 + 3 × 3 = 5 × 5 ; l'enfant le mesure sur une feuille |
+| Une gouttière en bas du toit ; un tuyau, un trou ou une pente légère sur un toit plat | connaissance générale : l'enfant est invité à regarder, dehors, si c'est vrai |
+
+## Un pont sans colle (ticket H27, 28 décembre 2026)
+Refait par `outils/preuves-voute.js`. Aucune histoire racontée ici non plus, ni date, ni bâtisseur.
+
+| Ce que le jeu dit | D'où |
+|---|---|
+| Sept pierres en coin tiennent sans colle entre deux blocs, même avec le personnage dessus | calculé : on trouve une ligne de poussée qui reste dans toutes les pierres |
+| Sans les blocs, l'arc s'ouvre | calculé : toutes les lignes possibles poussent chaque pied de côté avec au moins 0,59 fois son poids ; la table du jeu n'en retient que 0,4. Un arc plus haut, ou une table qui accroche plus, pourrait tenir : c'est cet arc-là qui tombe |
+| Deux livres presque droits (70 degrés) tiennent, couchés (33 degrés) ils glissent | calculé avec leur épaisseur, pour des tables de 0,25 à 0,55. La table de l'enfant est l'écart, demandé à la fin |
+| Un demi-livre de poussée, puis un livre entier quand la tente est deux fois moins haute | calculé pour des livres minces : moitié de la largeur ÷ (2 × hauteur) |
+| La pierre du haut s'appelle la clé | mot courant de l'architecture (clé de voûte), à relire dans un dictionnaire |
+
 ## Ce que le calcul simplifie
+- Les pierres de l'arc sont rigides et ne s'écrasent pas ; la chute dessinée est une image, pas un calcul.
+- La maison au vent : le jeu dit ce qui est attaché et ce qui ne l'est pas, pas la force du vent. Des tours séparées peuvent rester debout si l'on souffle doucement.
 - Les livres sont rigides, pareils, et ne glissent pas. En vrai, on s'arrête avant la limite, les bords sont ronds, le dos est plus lourd : ces écarts sont la dernière question de l'essai.
 - Une vraie brique posée sur le côté garde ses plots d'un côté : le milieu de son poids n'est pas tout à fait au centre. À essayer.
 - Le poids d'une pièce suit son volume (une pièce de toit : 65 %). Les vraies sont creuses : c'est proche, pas exact. Le jeu le dit aux parents.
