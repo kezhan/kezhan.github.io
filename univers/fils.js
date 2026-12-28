@@ -383,6 +383,7 @@
     pakicetus: { '3d-dinos': 'Au musée, un os très ancien raconte un animal : le pakicetus en fait partie.', '3d-ocean': 'Les baleines de la plongée ont eu des parents à quatre pattes, comme le pakicetus.' }
   };
   var QUESTIONS = [
+    ['Pourquoi le Corbeau lâche-t-il son fromage ?', 'l:corbeau'], ['Comment un géant peut-il être blessé par « Personne » ?', 'l:cyclope'], ['Qui a caché toute la sagesse du monde dans un pot ?', 'l:ananse'],
     ['Pourquoi septembre veut-il dire sept ?', 'h:septembre'], ['Pourquoi une corde courte sonne-t-elle plus aigu ?', 'n:corde'], ['Pourquoi y a-t-il soixante minutes dans une heure ?', 'h:soixante'], ['Pourquoi le métal paraît-il plus froid que le bois ?', 'f:metal'],
     ['Qui se cache dans le mot « poubelle » ?', 'h:poubelle'], ['Pourquoi un énorme bateau flotte-t-il ?', 'x:bateau'], ['Le Soleil se lèvera-t-il demain ?', 'p:soleil'], ['D’où viennent les couleurs de l’arc-en-ciel ?', 'c:arc-en-ciel'],
     ['Quel animal se cache dans la lettre A ?', 'h:alphabet'], ['Pourquoi le pop-corn éclate-t-il ?', 'c:pop-corn'], ['Peut-on savoir à combien est l’orage ?', 'f:eclair'], ['Qui est arrivé d’abord : l’orange, ou la couleur orange ?', 'h:orange'],

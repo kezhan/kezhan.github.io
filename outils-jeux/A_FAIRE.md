@@ -37,7 +37,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H8](tickets/H8.md) Les grandes découvertes
 
 ## Culture, au-delà du programme
-- [H3](tickets/H3.md) Littérature
 - [H4](tickets/H4.md) Philosophie
 - [H5](tickets/H5.md) Tableaux, sculptures, monuments
 - [H6](tickets/H6.md) Écouter les grandes musiques
@@ -68,6 +67,8 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [D11](tickets/D11.md) Le petit cinéma : six films sur ce qu’on voit tous les jours
+- [H14](tickets/H14.md) Les grands récits : relire cinq extraits sur le livre, et trouver trois images
 - [A13](tickets/A13.md) Le cahier écrit aussi à la main, et le niveau de jeu-langues
 - [GR14](tickets/GR14.md) Le fil des années : une vraie grenouille et un vrai poney
 - [K20](tickets/K20.md) Le fil des années : relire les programmes officiels, puis le collège
