@@ -27,7 +27,8 @@ function entre(a, b) { return a + (b - a) * alea(); } function gauss() { return 
 // une main : chaque lettre reçoit sa petite erreur de taille, de place et de forme ; puis la main entière tremble, penche et change de taille
 function main(txt, style, h) {
   h = Object.assign({ jeu: 1, tremble: 3, taille: 1, pente: 0, leve: 0, base: 5 }, h);
-  var P = L.pose(txt, style), tr = [], a = {}, ph = [entre(0, 6.3), entre(0, 6.3), entre(0, 6.3), entre(0, 6.3)], derive = 0;
+  var P = L.pose(txt, style), lieu = h.abime ? h.abime(P, txt, style) : null, tr = [], a = {}, ph = [entre(0, 6.3), entre(0, 6.3), entre(0, 6.3), entre(0, 6.3)], derive = 0;
+  if (h.abime && !lieu) return null;
   function lettreA(x) { var m = null, d = 1e9; P.lettres.forEach(function (l) { var e = x < l.x0 ? l.x0 - x : x > l.x1 ? x - l.x1 : 0; if (e < d) { d = e; m = l; } }); return m || { i: 0, x0: 0, x1: 1 }; }
   P.lettres.forEach(function (l, k) { derive += style === 'script' ? gauss() * 9 * h.jeu : 0; a[l.i] = { kx: 1 + gauss() * 0.09 * h.jeu, ky: 1 + gauss() * 0.07 * h.jeu, dx: derive, dy: gauss() * h.base * h.jeu, c: (l.x0 + l.x1) / 2, w: [entre(0, 6.3), entre(0, 6.3)], p: gauss() * 0.05 * h.jeu }; });
   function bouge(p, l) { var q = a[l.i], x = q.c + (p.x - q.c) * q.kx, y = p.y * q.ky, am = 4.5 * h.jeu; return { x: x + q.dx + q.p * -y + am * Math.sin(y / 38 + q.w[0]), y: y + q.dy + am * Math.sin(x / 34 + q.w[1]) }; }
@@ -43,8 +44,48 @@ function main(txt, style, h) {
     if (h.leve && !t.m && o.length > 60 && style !== 'script') { var bouts = [], d = 0; while (d < o.length - 1) { var f = Math.min(o.length, d + Math.round(entre(45, 130))); if (o.length - f < 14) f = o.length; bouts.push(o.slice(d, f)); d = f - 1; } bouts.forEach(function (b) { if (b.length > 1) tr.push(b); }); } else tr.push(o);
   });
   if (h.points) tr = tr.map(function (t) { return t.length < 8 ? t : t.filter(function (_, i) { return i % h.points === 0 || i === t.length - 1; }); });
-  return tr.map(function (t) { return t.map(function (p) { return { x: (p.x - p.y * h.pente) * h.taille, y: p.y * h.taille + (h.dy || 0) }; }); });
+  function fin(p) { return { x: (p.x - p.y * h.pente) * h.taille, y: p.y * h.taille + (h.dy || 0) }; }
+  var r = tr.map(function (t) { return t.map(fin); }); if (lieu) { var la = P.lettres.filter(function (l) { return l.i === lieu.i; })[0]; r.lieu = { i: lieu.i, code: lieu.code, ou: fin(la ? bouge(lieu.ou, la) : lieu.ou) }; } return r;
 }
+// ---------- abîmer UN endroit connu : le maître doit le nommer, et le montrer là ----------
+// où est la lettre de rang i dans les traits du modèle : [{ t: trait, a, b }]
+function zone(P, txt, style, i) {
+  if (style === 'script') return P.traits.map(function (t, k) { return { t: k, a: 0, b: t.pts.length - 1, i: t.i, m: t.m }; }).filter(function (z) { return z.i === i && !z.m; });
+  var r = C.mot(txt), n = P.lettres.map(function (l) { return l.i; }).indexOf(i), l = r.lettres[n]; if (!l || l.n) return []; var brut = r.traits[l.ti].pts, T = P.traits[l.ti].pts, f = style === 'court' ? L.court : function (x) { return x; }, B = f(brut), c = [0], d = [0], k;
+  for (k = 1; k < B.length; k++) c[k] = c[k - 1] + Math.hypot(B[k].x - B[k - 1].x, B[k].y - B[k - 1].y); for (k = 1; k < T.length; k++) d[k] = d[k - 1] + Math.hypot(T[k].x - T[k - 1].x, T[k].y - T[k - 1].y);
+  function a(j) { var z = 0; while (z < d.length - 1 && d[z] < c[j]) z++; return z; } var e = C.CUR[l.ch], a0 = l.a, m = 1e9; if (e) { var ox = B[l.b].x; for (k = l.a; k <= l.b; k++) { var q = Math.abs(f([{ x: 0, y: e.e[1] }])[0].y - B[k].y) + (k - l.a) * 0.02; void ox; if (q < m - 0.01 && k < l.a + (l.b - l.a) * 0.45) { m = q; a0 = k; } } }
+  return [{ t: l.ti, a: a(l.a), b: a(l.b), e: a(a0) }];
+}
+function boiteZ(P, Z) { return C.boite(Z.map(function (z) { return P.traits[z.t].pts.slice(z.e === undefined ? z.a : z.e, z.b + 1); })); }
+function change(P, Z, f) { Z.forEach(function (z) { P.traits[z.t].pts = P.traits[z.t].pts.map(function (p, k) { return k >= z.a && k <= z.b ? f(p, k, z) : p; }); }); }
+function pousse(P, Z, i, dx, style) {      // tout ce qui suit la lettre i se décale
+  if (style === 'script') P.traits.forEach(function (t) { if (t.i >= i) t.pts = C.decale(t.pts, dx); });
+  else { var x = boiteZ(P, Z).x0, z = Z[0]; P.traits.forEach(function (t, k) { if (k === z.t) t.pts = t.pts.map(function (p, j) { var u = Math.max(0, Math.min(1, (j - z.a) / Math.max(1, z.e - z.a))); return { x: p.x + dx * u, y: p.y }; }); else if (k > z.t && t.pts[0].x > x - 10) t.pts = C.decale(t.pts, dx); }); }
+  P.lettres.forEach(function (l) { if (l.i >= i) { l.x0 += dx; l.x1 += dx; } });
+}
+function choix(txt, re, min) { var l = []; txt.split('').forEach(function (c, i) { if (i >= (min || 0) && re.test(c)) l.push(i); }); return l.length ? un(l) : -1; }
+function abimeur(re, min, f) { return function (P, txt, style) { var i = choix(txt, re, min); if (i < 0) return null; var Z = zone(P, txt, style, i); if (!Z.length) return null; return f(P, Z, i, boiteZ(P, Z), style, txt); }; }
+var MONTE = /[bdfhklß]/, SANS_MARQUE = /[abcdeghklmnopqrsuvwxyz]/;
+var ABIME = {
+  'rond ouvert': { codes: ['ouvert'], f: abimeur(/[adgqo]/, 0, function (P, Z, i, b, style) {
+    var z = Z[0], T = P.traits[z.t].pts, e = z.e || 0, o = T[e], j = -1, m = 1e9, k; for (k = e + 30; k <= z.b; k++) { var d = Math.hypot(T[k].x - o.x, T[k].y - o.y); if (d < m) { m = d; j = k; } if (m < 9 && d > m + 20) break; } if (j < 0 || m > 26) return null; var ou = { x: o.x, y: o.y };
+    if (P.traits[z.t].pts.length - 1 - j < 8 && style === 'script') { P.traits[z.t].pts = T.slice(0, j - 11); return { i: i, ou: ou }; }      // le o s'arrête trop tôt
+    var dx = 44; P.traits.forEach(function (t, k) { if (k === z.t) t.pts = t.pts.map(function (p, q) { var u = Math.max(0, Math.min(1, (q - (j - 22)) / 18)); return { x: p.x + dx * u, y: p.y }; }); else if (style === 'script' ? t.i >= i && k > z.t : k > z.t && t.pts[0].x > b.x1 - 10) t.pts = C.decale(t.pts, dx); });      // la suite s'écarte du départ
+    P.lettres.forEach(function (l) { if (l.i > i) { l.x0 += dx; l.x1 += dx; } else if (l.i === i) l.x1 += dx; }); return { i: i, ou: { x: ou.x + dx / 2, y: ou.y } }; }) },
+  'boucle écrasée': { styles: ['lie'], codes: ['maigre'], f: abimeur(/[elbhk]/, 0, function (P, Z, i, b) { var z = Z[0], T = P.traits[z.t].pts, h = b.y0, par = []; function au(y) { var l = []; for (var k = z.a; k <= z.b; k++) if (Math.abs(T[k].y - y) < 4) l.push(T[k].x); return l.length ? [Math.min.apply(0, l), Math.max.apply(0, l)] : null; } var bas = h * 0.38; void par; change(P, Z, function (p, k) { if (p.y > bas || k > z.a + (z.b - z.a) * 0.72) return p; var a = au(p.y); if (!a || a[1] - a[0] < 6) return p; var u = Math.min(1, (bas - p.y) / 25), c = a[0] + 5; return { x: p.x + (c + (p.x - c) * 0.06 - p.x) * u, y: p.y }; }); return { i: i, ou: { x: b.x0 + 12, y: h * 0.6 } }; }) },
+  'hampe trop courte': { codes: ['haut', 'autre'], f: abimeur(MONTE, 0, function (P, Z, i, b) { change(P, Z, function (p) { return p.y < -100 ? { x: p.x, y: -100 + (p.y + 100) * 18 / Math.max(20, -100 - b.y0) } : p; }); return { i: i, ou: { x: (b.x0 + b.x1) / 2, y: -118 } }; }) },
+  'queue trop courte': { codes: ['jambe', 'autre'], f: abimeur(/[gjpqy]/, 0, function (P, Z, i, b) { if (b.y1 < 60) return null; change(P, Z, function (p) { return p.y > 0 ? { x: p.x, y: p.y * 26 / b.y1 } : p; }); return { i: i, ou: { x: (b.x0 + b.x1) / 2, y: 24 } }; }) },
+  'sous la ligne': { styles: ['script', 'court'], min: 3, codes: ['ligne'], f: abimeur(/[acemnorsuvwxz]/, 0, function (P, Z, i, b) { change(P, Z, function (p, k, z) { var u = z.e === undefined ? 1 : Math.min(1, Math.min((k - z.a) / Math.max(1, z.e - z.a), (z.b - k) / 8)); return { x: p.x, y: p.y + 46 * u }; }); return { i: i, ou: { x: (b.x0 + b.x1) / 2, y: 46 } }; }) },
+  'qui flotte': { styles: ['script'], min: 3, codes: ['ligne'], f: abimeur(/[acemnorsuvwxz]/, 0, function (P, Z, i, b) { change(P, Z, function (p) { return { x: p.x, y: p.y - 46 }; }); return { i: i, ou: { x: (b.x0 + b.x1) / 2, y: -46 } }; }) },
+  'trop haute': { styles: ['script'], min: 3, codes: ['bas', 'taille'], f: abimeur(/[acemnorsuvwxz]/, 0, function (P, Z, i, b) { change(P, Z, function (p) { return { x: p.x, y: p.y * 1.62 }; }); return { i: i, ou: { x: (b.x0 + b.x1) / 2, y: -162 } }; }) },
+  'plus petite': { styles: ['script'], min: 4, codes: ['taille'], f: abimeur(/[acemnorsuvwxz]/, 0, function (P, Z, i, b) { var c = (b.x0 + b.x1) / 2; change(P, Z, function (p) { return { x: c + (p.x - c) * 0.5, y: p.y * 0.5 }; }); return { i: i, ou: { x: c, y: -40 } }; }) },
+  'penchée autrement': { min: 3, codes: ['pente'], f: abimeur(/[abdhklmnpqu]/, 0, function (P, Z, i, b) { var s = alea() < 0.5 ? 0.62 : -0.62; change(P, Z, function (p, k, z) { var u = z.e === undefined ? 1 : Math.max(0, Math.min(1, (k - z.a) / Math.max(1, z.e - z.a), (z.b - k) / 8)); return { x: p.x - p.y * s * u, y: p.y }; }); return { i: i, ou: { x: (b.x0 + b.x1) / 2 - b.y0 * s * 0.6, y: b.y0 * 0.6 } }; }) },
+  'trop loin': { codes: ['loin'], f: abimeur(/[a-zß]/, 1, function (P, Z, i, b, style, txt) { if (!/[a-zà-ÿœß]/i.test(txt[i - 1])) return null; pousse(P, Z, i, 150, style); return { i: i, ou: { x: b.x0 + 75, y: -40 } }; }) },
+  'trop serrée': { styles: ['script'], codes: ['serre'], f: abimeur(/[abcdeghklmnopqrsu]/, 1, function (P, Z, i, b, style, txt) { if (!/[abcdeghiklmnopqsuv]/.test(txt[i - 1])) return null; pousse(P, Z, i, -62, style); return { i: i, ou: { x: b.x0 - 50, y: -50 } }; }) },
+  'fil coupé': { styles: ['lie', 'court'], min: 4, codes: ['liaison'], f: abimeur(/[eimnrsuvwxyzlbhkt]/, 1, function (P, Z, i, b, style, txt) { if (!/[acdehiklmnortuz]/.test(txt[i - 1])) return null; var z = Z[0], T = P.traits[z.t].pts, m = Math.round((z.a + z.e) / 2), n = 1, x; while (n < 40 && Math.hypot(T[Math.min(T.length - 1, m + n)].x - T[Math.max(0, m - n)].x, T[Math.min(T.length - 1, m + n)].y - T[Math.max(0, m - n)].y) < 54) n++; if (m - n < 4 || m + n > z.b - 6) return null; x = T[m]; P.traits.splice(z.t, 1, { pts: T.slice(0, m - n), m: false }, { pts: T.slice(m + n), m: false }); return { i: i, ou: x }; }) },
+  'accent à côté': { codes: ['accent', 'barre'], f: function (P, txt, style) { var i = choix(txt, /[éèêáóíàâ]/); if (i < 0) return null; var l = P.lettres.filter(function (x) { return x.i === i; })[0], x = (l.x0 + l.x1) / 2, m = P.traits.filter(function (t) { return t.m && t.pts.length > 1 && (style === 'script' ? t.i === i : Math.abs(C.boite([t.pts]).x0 - x) < 75); }); if (m.length !== 1 || !/[bcdefghklmnopqrstuvz]/.test(txt[i + 1] || 'l')) return null; var dx = 78, b = C.boite([m[0].pts]); m[0].pts = C.decale(m[0].pts, dx); return { i: i, ou: { x: (b.x0 + b.x1) / 2 + dx, y: (b.y0 + b.y1) / 2 } }; } },
+  'rond à l’envers': { styles: ['script'], codes: ['sens'], f: abimeur(/[oadgqce]/, 0, function (P, Z, i, b) { var t = P.traits[Z[0].t]; if (t.pts.length < 26) return null; t.pts = t.pts.slice().reverse(); return { i: i, ou: { x: (b.x0 + b.x1) / 2, y: -50 } }; }) }
+};
 // un mot mélangé : chaque lettre en script ou en attaché, posées côte à côte
 function melange(txt, h) { var ox = 0, o = []; txt.split('').forEach(function (ch) { var st = /[a-zà-ÿ]/.test(ch) && alea() < 0.5 ? 'court' : 'script', t = main(ch, st, h), b = C.boite(t); t.forEach(function (x) { o.push(x.map(function (p) { return { x: p.x - b.x0 + ox, y: p.y }; })); }); ox += b.x1 - b.x0 + entre(14, 34); }); return o; }
 
@@ -104,7 +145,7 @@ function chinois() {
   return R;
 }
 function tout(l) { return l === 'zh' ? chinois() : langue(l); }
-if (require.main !== module) { module.exports = { MOTS: MOTS, JUSTES: JUSTES, FAUX: FAUX, STYLES: STYLES, main: main, graine: graine }; return; }
+if (require.main !== module) { module.exports = { MOTS: MOTS, JUSTES: JUSTES, FAUX: FAUX, STYLES: STYLES, ABIME: ABIME, main: main, graine: graine }; return; }
 if (PART) { process.stdout.write(JSON.stringify(PART.split(',').map(tout))); return; }
 
 // ---------- la grille : par langue, ce qu'on exige ----------
