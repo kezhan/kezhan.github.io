@@ -121,9 +121,19 @@ export function taille() {
 }
 
 // ------------------------------------------------------------------ le sol, la piste, l'eau, le ciel
+const solR = [0, 9, 17, 24, 30, 34, 37, 39.5, 41.5, 43, 44.5, 45.6, 46.6, 49.4, 50.4, 51.5, 53, 54.5, 56, 58, 60, 62, 64, 66, 68, 70, 72.5, 75, 78, 82, 86, 91, 97, 104, 112, 121, 132, 145, 160];
+const solNA = 168; let solPos = null;
+/** La hauteur du sol tel qu'on le voit, facette par facette : les pieds des animaux s'y posent sans s'y enfoncer. */
+function solVu(x, z) {
+  const r = Math.hypot(x, z); let a = Math.atan2(z, x) / TAU * solNA; if (a < 0) a += solNA; let i = 0; while (i < solR.length - 2 && solR[i + 1] < r) i++; const j0 = Math.min(solNA - 1, Math.floor(a));
+  const dans = (I, j) => { const L1 = solNA + 1, A = I * L1 + j, B_ = A + L1, C = B_ + 1, D = A + 1, T = (I + j) & 1 ? [[A, D, B_], [D, C, B_]] : [[A, C, B_], [A, D, C]];
+    for (const [p, q, s] of T) { const px = solPos[p * 3], pz = solPos[p * 3 + 2], ux = solPos[q * 3] - px, uz = solPos[q * 3 + 2] - pz, vx = solPos[s * 3] - px, vz = solPos[s * 3 + 2] - pz, n = ux * vz - vx * uz; if (Math.abs(n) < 1e-9) continue; const e = ((x - px) * vz - vx * (z - pz)) / n, f = (ux * (z - pz) - (x - px) * uz) / n; if (e >= -1e-4 && f >= -1e-4 && e + f <= 1.0001) return solPos[p * 3 + 1] * (1 - e - f) + solPos[q * 3 + 1] * e + solPos[s * 3 + 1] * f; }
+    return null; };
+  for (const I of [i, i + 1]) if (I < solR.length - 1) { const y = dans(I, j0); if (y !== null) return y; }      // une corde passe un peu en dedans du cercle : l'anneau d'à côté, au besoin
+  return hauteur(x, z);
+}
 function fabriqueSol() {
-  const R = [0, 9, 17, 24, 30, 34, 37, 39.5, 41.5, 43, 44.5, 45.6, 46.6, 49.4, 50.4, 51.5, 53, 54.5, 56, 58, 60, 62, 64, 66, 68, 70, 72.5, 75, 78, 82, 86, 91, 97, 104, 112, 121, 132, 145, 160];
-  const NA = 168, pos = [], col = [], k = new THREE.Color(), c2 = new THREE.Color(), w = [0, 0, 0, 0];
+  const R = solR, NA = solNA, pos = [], col = [], k = new THREE.Color(), c2 = new THREE.Color(), w = [0, 0, 0, 0];
   const pt = (i, j) => { const a = TAU * j / NA, r = R[i]; const x = r * Math.cos(a), z = r * Math.sin(a); return [x, hauteur(x, z), z]; };
   const coul = (x, y, z, alea) => {
     poids(Math.atan2(z, x), w); k.setRGB(0, 0, 0);
@@ -142,7 +152,7 @@ function fabriqueSol() {
   for (let i = 0; i < R.length; i++) for (let j = 0; j <= NA; j++) {
     const q = pt(i, j % NA), k3 = coul(q[0], q[1], q[2], h2(i, j % NA)); pos.push(...q); col.push(k3.r, k3.g, k3.b); sorte.push(w[3], q[1] > EAU ? w[2] : 0, w[1]);
   }
-  const ix = [], L1 = NA + 1;
+  solPos = pos; const ix = [], L1 = NA + 1;
   for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < NA; j++) {
     const a = i * L1 + j, b = a + L1, c = b + 1, d = a + 1;
     if ((i + j) & 1) ix.push(a, d, b, d, c, b); else ix.push(a, c, b, a, d, c);
@@ -322,7 +332,7 @@ class Bete {
     this.regard = 0; this.saut = 0; this.cap = 0; this.geste = 0; this.baisse = 0;
     // les pieds : l'allure des quadrupèdes va arrière gauche, avant gauche, arrière droite, avant droite ; chez le singe, c'est l'avant opposé qui suit ; chez la girafe et le dromadaire, les deux pattes d'un même côté vont presque ensemble
     const dec = def.id === 'capucin' ? .25 : def.id === 'girafe' || def.id === 'dromadaire' ? -.14 : -.25; this.bond = 0; this.duree = 1;
-    if (this.os.haut_arG) { this.L = this.os.haut_arG.o.getWorldPosition(va).y; this.pieds = creePas(THREE, this.g, this.peau, { decale: (av, dr) => dr * .5 + av * dec, appui: APPUI, ecarte: !!def.bas }); }
+    if (this.os.haut_arG) { this.L = this.os.haut_arG.o.getWorldPosition(va).y; this.pieds = creePas(THREE, this.g, this.peau, { decale: (av, dr) => dr * .5 + av * dec, appui: APPUI, ecarte: !!def.bas, roule: /zebre|girafe/.test(def.id) ? av => av ? 1.25 : .8 : def.id.startsWith('ele') ? av => av ? .75 : .3 : av => av ? .8 : .5 }); }
     this.place(0);
     groupes[def.milieu].add(this.g);
   }
@@ -346,9 +356,9 @@ class Bete {
       this.phi += v * dt * this.tournant(this.phi);
       // un pas complet dure le temps que le corps passe au-dessus d'un pied posé, divisé par la part du temps où il est posé
       if (this.pieds) { this.duree = 2 * this.L * d.ech * Math.sin(d.bas ? .28 : PAS * (d.id === 'fennec' || d.id === 'capucin' ? .65 : .85)) / (APPUI * lent); this.pas += TAU * dt / this.duree * Math.min(1, this.allure * 8); } else this.pas += v * dt / (d.pas * d.ech || 1) * 2.4;
-      this.lieuA(this.phi, g.position); g.position.y = hauteur(g.position.x, g.position.z); this.cap = this.capA(this.phi);
+      this.lieuA(this.phi, g.position); g.position.y = solVu(g.position.x, g.position.z); this.cap = this.capA(this.phi);
     } else {
-      g.position.set(this.c.x, hauteur(this.c.x, this.c.z), this.c.z);
+      g.position.set(this.c.x, solVu(this.c.x, this.c.z), this.c.z);
       this.cap = Math.atan2(this.N.z, -this.N.x) + (d.perche ? .5 : .9);      // tourné vers la piste, un peu de profil
       if (d.perche) g.position.y += 2.12 - .04;
     }
@@ -368,7 +378,7 @@ class Bete {
     // chez la girafe et le dromadaire, les deux pattes d'un même côté vont presque ensemble.
     if (this.os.haut_arG) {
       this.tourne('dos', Math.sin(ph) * .025 * m, Math.sin(ph) * .03 * m, 0);
-      this.arm.position.y = this.armY - this.pieds.pose(dt, { ph: ph / TAU, T: this.duree, m, devant: s => this.bientot(s), sol: (x, z) => hauteur(x, z) + this.bond });
+      this.arm.position.y = this.armY - this.pieds.pose(dt, { ph: ph / TAU, T: this.duree, m, devant: s => this.bientot(s), sol: (x, z) => solVu(x, z) + this.bond });
     }
     // il respire, plus vite quand il est petit
     if (this.os.poitrine) { const r = 1 + Math.sin(t * (this.haut > 2 ? 1.3 : 2.4)) * (calme ? .006 : .013); this.os.poitrine.o.scale.set(1, r, r); }

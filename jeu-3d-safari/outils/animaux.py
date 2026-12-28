@@ -56,12 +56,12 @@ def lion_volumes(P, C):
 def lion_extras(F, C, fine):
     pal = LION['coul']
     paire(F, lambda: pavillon(F, (1.66, .115, 1.40), (-.05, .55, .8), (1, .35, .1), .13, .062, lambda s: math.sin(math.pi * (.3 + .62 * s)) ** .6, .03, pal['dos'], lin('#5a4030'), TETE, bord=pal['flanc']))
-    boule(F, (2.035, 0, 1.238), (.022, .04, .024), nu(lin('#4a2a28')), TETE, n=10, m=6)
+    truffe(F, fine, 1.236, (.022, .042, .026), nu(lin('#5a3430')), 10, 6)
     paire(F, lambda: bouche(F, fine, [(2.035, 1.185), (1.985, 1.165), (1.92, 1.165), (1.86, 1.185)], .007, nu(lin('#2a1814'))))
 
 COUSSIN = lambda L, l, h, c=None, dg=4, av=.0: patte_large(L, l, h, dg, av, c)
 LION = dict(
-    nom='lion', cible=1980, rayon=.045,
+    nom='lion', cible=1750, rayon=.045,
     corps=[(-1.28, .42, .05, .05, .05), (-1.18, .4, .055, .06, .06), (-1.0, .42, .024, .024, .024), (-.72, .58, .026, .026, .026), (-.45, .86, .034, .034, .034),
            (-.3, 1.0, .13, .1, .16), (0, 1.02, .2, .17, .25), (.5, 1.0, .21, .16, .26), (.95, 1.02, .23, .19, .34), (1.22, 1.08, .2, .19, .28),
            (1.45, 1.22, .15, .16, .18), (1.66, 1.32, .15, .145, .16, 2.2), (1.8, 1.31, .125, .115, .15, 2.3), (1.9, 1.255, .08, .075, .115, 2.4), (1.98, 1.235, .066, .05, .09, 2.4), (2.04, 1.222, .045, .03, .06)],
@@ -81,11 +81,10 @@ def zebre_peau(c, u, cy, p):
 
 def zebre_phase(v):
     """Où en est la rayure : en travers du tronc et du cou, couchée sur la croupe, en anneaux sur les pattes. Et de combien elle est peinte."""
-    x, y, z = v; tronc = x * 34
-    if x > 1.15: tronc = 39.1 + ((x - 1.15) * .55 + (z - 1.2) * .83) * 40                  # le cou monte : les rayures suivent
-    if x > 1.76: tronc = 39.1 + ((1.76 - 1.15) * .55 + (z - 1.2) * .83) * 40 + (x - 1.76) * 26     # la face
-    bas = z * 58; k = doux((1.0 - z) / .2); r = doux((.32 - x) / .45) * doux((1.42 - z) / .25)
-    ph = mel1(mel1(tronc, z * 40 + x * 16, r), bas, k); m = 1 - doux((x - 2.1) / .08)
+    x, y, z = v; tronc = min(x, 1.0) * 32 + max(0, min(x, 1.76) - 1.0) * 22 + max(0, x - 1.76) * 26 + doux((x - .7) / .6) * (z - 1.2) * 33                  # le cou monte : les rayures suivent
+    r = doux((.42 - x) / .55); croupe = z * 34 + x * 14 - 39.8      # les deux tracés se valent au milieu du passage : aucune rayure ne se casse
+    ph = mel1(tronc, croupe, r); bas = z * 58 - (62.6 if x < .5 else 17.6); k = doux((1.0 - z) / .2)
+    ph = mel1(ph, bas, k); m = 1 - doux((x - 2.1) / .08)
     if .25 < x < .95 and z < 1.0: m *= doux((z - .9) / .1)                     # le ventre reste blanc
     return (ph, m * doux(z / .12) * (0 if x < -.72 and z < .75 else 1))
 mel1 = lambda a, b, t: a + (b - a) * t
@@ -157,8 +156,8 @@ GIRAFE = dict(
 # ------------------------------------------------------------------ éléphant d'Afrique : 3,2 m au garrot, trompe, défenses, grandes oreilles, deux « doigts » au bout de la trompe
 # Ses pattes sont des colonnes : le genou est bas et plie vers l'avant, comme le nôtre ; pas de jarret haut. Il marche sur la pointe des doigts, posés sur un coussin.
 def elephant(bebe=False):
-    gris, gris2, clair, rose = lin('#8e8780'), lin('#746d67'), lin('#a89f96'), lin('#a88a80')
-    k = .34 if bebe else 1.0; S = dict(nom='elephanteau' if bebe else 'elephant', cible=2120 if bebe else 2160, rayon=.05, finesse=190, serre=.75)
+    gris, gris2, clair, rose = lin('#a09890'), lin('#8a827b'), lin('#b6ada4'), lin('#b89a8e')
+    k = .34 if bebe else 1.0; S = dict(nom='elephanteau' if bebe else 'elephant', cible=1620 if bebe else 1500, rayon=.05, finesse=190, serre=.75)
     S['corps'] = [(-2.5, 1.0, .06, .06, .06), (-2.49, 1.4, .032, .032, .032), (-2.44, 2.1, .05, .05, .05), (-2.32, 2.6, .34, .22, .4),
                   (-1.9, 2.74, .74, .5, .86), (-1.2, 2.72, .92, .5, 1.06), (-.3, 2.68, .96, .5, 1.12), (.45, 2.74, .84, .54, 1.04), (1.0, 2.9, .6, .56, .8),
                   (1.42, 3.06, .5, .56, .66, 2.2), (1.82, 3.0, .46, .5, .62, 2.3), (2.14, 2.66, .3, .28, .36), (2.34, 2.16, .2, .18, .2), (2.43, 1.55, .155, .14, .16),
@@ -169,7 +168,7 @@ def elephant(bebe=False):
         S['corps'] = [(rap(x, z)[0], rap(x, z)[1], w * (1.12 if 8 < i < 12 else 1.02), h * (1.1 if 8 < i < 12 else 1), b * (1.08 if 8 < i < 12 else 1)) + tuple(e) for i, (x, z, w, h, b, *e) in enumerate(S['corps'])]
         S['corps'] = [(x * k, z * k, w * k, h * k, b * k) + tuple(e) for x, z, w, h, b, *e in S['corps']]
     S['os'] = chaine(['bassin', 'dos', 'poitrine', 'cou1', 'tete', 'trompe1', 'trompe2', 'trompe3', 'trompe4'], [4, 6, 7, 8, 9, 11, 13, 14, 15, 17], None) + chaine(['queue1', 'queue2'], [3, 2, 0], 'bassin')
-    S['yeux'] = [((1.98 if not bebe else 1.86) * k, (2.93 if not bebe else 3.02) * k, .052 * k * (1.45 if bebe else 1), .55, .35)]
+    S['yeux'] = [((1.98 if not bebe else 1.86) * k, (2.93 if not bebe else 3.02) * k, .058 * k * (1.45 if bebe else 1), .45, .35)]
     S['peau'] = lambda c, u, cy, p: NOIR if u < .55 else mel(c, rose, .22 * doux((u - 12) / 4))        # la trompe tire un peu sur le rose
     S['coul'] = dict(dos=gris2, flanc=gris, ventre=clair, patte_sombre=.15)
     dz = .1 if bebe else 0; dx = -.09 if bebe else 0
@@ -184,7 +183,7 @@ def elephant(bebe=False):
     ob = X(1.34 + dx, .47, 3.12 + dz)      # l'attache de l'oreille
     def extras(F, C, fine):
         def oreille_g():      # la grande oreille d'Afrique : large en haut, en pointe vers le bas, le bord roulé et ondulé. Une feuille à deux faces.
-            nx, ny = 9, 8; w = {'oreille.G': 1.0}; q = .9 if bebe else 1; G = []
+            nx, ny = 8, 7; w = {'oreille.G': 1.0}; q = .9 if bebe else 1; G = []
             for face in (1, -1):
                 g = []
                 for i in range(nx + 1):
@@ -192,12 +191,12 @@ def elephant(bebe=False):
                     for j in range(ny + 1):
                         t = j / ny; h = bas + (haut - bas) * t; bord = max(0, s - .75) * 4; ond = .035 * math.sin(t * 13) * s
                         c = mel(mel(gris, rose, .3) if face > 0 else gris, gris2, .55 * (1 - bord) if face > 0 else .3)
-                        p = ob + q * X(-1.18 * s + .12 * (1 - t) * s, .30 * math.sin(s * 1.9) + ond + .10 * doux((t - .82) / .18) * s - (0 if face > 0 else .035 * math.sin(math.pi * min(1, .08 + t * .9)) * (1 - s ** 5)), h)
+                        p = ob + q * X(-1.18 * s + .12 * (1 - t) * s, .74 * math.sin(s * 1.75) + ond + .10 * doux((t - .82) / .18) * s - (0 if face > 0 else .035 * math.sin(math.pi * min(1, .08 + t * .9)) * (1 - s ** 5)), h)
                         L.append(F.som(p, c, w if s > .12 else {'oreille.G': .5, 'tete': .5}))
                     g.append(L)
                 G.append(g)
                 for i in range(nx):
-                    for j in range(ny): F.face([g[i][j], g[i][j + 1], g[i + 1][j + 1], g[i + 1][j]][::(-1 if face > 0 else 1)], True, True)
+                    for j in range(ny): F.face([g[i][j], g[i][j + 1], g[i + 1][j + 1], g[i + 1][j]][::(1 if face > 0 else -1)], True, True)
         paire(F, oreille_g, True)
         if not bebe:
             def defense():
@@ -213,7 +212,7 @@ def elephant(bebe=False):
         return f
     def ongles(r, n):
         def f(F, b, w):
-            for i in range(n): a = (i / (n - 1) - .5) * 2.3; boule(F, (b[0] + r * .08 + math.cos(a) * r * 1.1, b[1] + math.sin(a) * r * 1.1, r * .24), (r * .11, r * .24, r * .24), nu(lin('#cfc2a8')), w, n=8, m=5, rot=[[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]])
+            for i in range(n): a = (i / (n - 1) - .5) * 2.3; boule(F, (b[0] + r * .08 + math.cos(a) * r * 1.1, b[1] + math.sin(a) * r * 1.1, r * .24), (r * .11, r * .24, r * .24), nu(lin('#cfc2a8')), w, n=7, m=4, rot=[[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]])
         return f
     r1, r2 = .245 * k, .27 * k; pt = lambda L: [tuple(v * k for v in q) for q in L]
     S['pattes'] = [
@@ -244,7 +243,7 @@ def jaguar_volumes(P, C):
 
 def jaguar_extras(F, C, fine):
     paire(F, lambda: pavillon(F, (1.17, .092, 1.015), (-.12, .5, .85), (1, .4, .1), .085, .046, lambda s: math.sin(math.pi * (.3 + .62 * s)) ** .6, .02, NOIR, lin('#e2c49a'), TETE, bord=lin('#e8b048')))
-    boule(F, (1.482, 0, .882), (.017, .031, .019), nu(lin('#b0605a')), TETE, n=10, m=6)
+    truffe(F, fine, .876, (.017, .032, .020), nu(lin('#a05650')), 10, 6)
     paire(F, lambda: bouche(F, fine, [(1.485, .84), (1.45, .822), (1.40, .82), (1.35, .835)], .0055, nu(lin('#2a1814'))))
     def joue():
         for dx, dz in ((-.012, .012), (.012, .008), (-.004, -.006), (-.03, .002)): p, n = sur_peau(fine, 1.44 + dx, .85 + dz); boule(F, p, (.0042, .003, .0042), NOIR, TETE, n=5, m=3)
@@ -292,7 +291,7 @@ def main_(L, l, h, coul):
 
 s_ = lin('#2e2018')
 CAPUCIN = dict(
-    nom='capucin', cible=1650, rayon=.035, finesse=230, serre=.8,
+    nom='capucin', cible=1570, rayon=.035, finesse=230, serre=.8,
     corps=[(-.3, .62, .012, .012, .012), (-.38, .56, .014, .014, .014), (-.44, .47, .015, .015, .015), (-.4, .37, .016, .016, .016), (-.3, .31, .018, .018, .018),
            (-.2, .3, .03, .03, .035), (-.1, .31, .064, .055, .07), (.06, .315, .07, .055, .078), (.2, .32, .074, .058, .085), (.28, .355, .058, .055, .064),
            (.34, .415, .05, .055, .05), (.4, .475, .06, .06, .06), (.45, .475, .05, .05, .05)],
@@ -322,8 +321,8 @@ def caiman_extras(F, C, fine):
     def rang():
         for off in (.045, .10):                                     # les rangées d'écailles osseuses du dos
             L = []
-            for i in range(19):
-                x = -.28 + i * .062; p, n = sur_dos(fine, x, off * (1 if x < .75 else .8)); L.append((p, n, i % 2))
+            for i in range(16):
+                x = -.28 + i * .074; p, n = sur_dos(fine, x, off * (1 if x < .75 else .8)); L.append((p, n, i % 2))
             for p, n, q in L[::1]: boule(F, p, (.022, .011, .010), d, C.poids(max(4, min(8.4, float(np.interp(p[0], [-.3, -.05, .25, .55, .78], [4, 5, 6, 7, 8]))))), n=5, m=3)
     paire(F, rang)
     def dents():
@@ -331,8 +330,7 @@ def caiman_extras(F, C, fine):
             x = 1.08 + i * .05; p, n = sur_peau(fine, x, .178); pointe(F, p + (0, -.004, .004), p + (0, .003, -.024 - .008 * (i % 3 == 1)), .0065, nu(BLANC), TETE, n=4)
     paire(F, dents); paire(F, lambda: bouche(F, fine, [(1.45, .182), (1.3, .178), (1.1, .178), (.94, .168)], .006, lin('#23240f')))
 
-def sur_dos(fine, x, y):
-    D, N, _ = fine; e = (D[:, 0] - x) ** 2 + (D[:, 1] - y) ** 2 + (N[:, 2] < .2) * 9; L = np.argsort(e)[:8]; return D[L].mean(0), unit(N[L].mean(0))
+def sur_dos(fine, x, y): return touche(fine, (x, y, 9), (0, 0, -1))
 
 def patte_ecartee(L, l, h, coul, r):
     def f(F, b, c, w):
@@ -341,7 +339,7 @@ def patte_ecartee(L, l, h, coul, r):
     return f
 
 CAIMAN = dict(
-    nom='caiman', cible=1880, rayon=.02, finesse=300, serre=.7,
+    nom='caiman', cible=1660, rayon=.02, finesse=300, serre=.7,
     corps=[(-1.5, .13, .008, .02, .015), (-1.2, .14, .02, .06, .05), (-.9, .155, .042, .085, .08), (-.6, .17, .075, .1, .1), (-.3, .18, .12, .1, .12),
            (-.05, .19, .165, .1, .14, 2.3), (.25, .2, .205, .105, .155, 2.5), (.55, .2, .195, .1, .155, 2.5), (.78, .2, .14, .085, .125, 2.3),
            (.9, .205, .13, .07, .095, 2.4), (1.02, .2, .118, .055, .072, 2.6), (1.2, .188, .095, .036, .052, 2.8), (1.36, .184, .086, .028, .044, 2.8), (1.455, .182, .055, .022, .034, 2.4)],
@@ -382,7 +380,7 @@ def serres(F, b, c, w):
     for a in (.35, -.35): tube(F, [(b[0], b[1], .01), (b[0] + .02, b[1] + a * .02, .011), (b[0] + .042, b[1] + a * .045, .004)], [.0062, .006, .0035], n=9, coul=lambda i, cy, p: c, poids=lambda i, p: w); tube(F, [(b[0], b[1], .01), (b[0] - .018, b[1] + a * .03, .010), (b[0] - .036, b[1] + a * .05, .003)], [.0062, .006, .0035], n=9, coul=lambda i, cy, p: c, poids=lambda i, p: w)
 
 TOUCAN = dict(
-    nom='toucan', cible=1080, rayon=.025, finesse=250,
+    nom='toucan', cible=1020, rayon=.025, finesse=250,
     corps=[(x, z - .11, w, h, b) + tuple(e) for x, z, w, h, b, *e in
            [(-.28, .1, .03, .006, .006), (-.2, .14, .04, .012, .012), (-.12, .19, .045, .03, .03), (-.03, .25, .065, .06, .065), (.03, .31, .075, .07, .08),
             (.08, .38, .068, .065, .075), (.115, .44, .05, .05, .055), (.145, .49, .046, .046, .048), (.19, .5, .034, .042, .038, 2.2),
@@ -400,7 +398,7 @@ TOUCAN = dict(
 # ------------------------------------------------------------------ ours polaire : 1,4 m au garrot, long cou, petite tête, petites oreilles ; il marche sur toute la plante du pied
 def ours(bebe=False):
     blanc, creme, ombre = lin('#fbf8ee'), lin('#f1e8d0'), lin('#dccfae'); k = .4 if bebe else 1.0
-    S = dict(nom='ourson' if bebe else 'ours', cible=1560, rayon=.06, serre=.75)
+    S = dict(nom='ourson' if bebe else 'ours', cible=1200, rayon=.06, serre=.75)
     S['corps'] = [(-.96, 1.04, .04, .04, .04), (-.9, 1.1, .12, .11, .12), (-.76, 1.18, .34, .25, .36), (-.4, 1.24, .45, .31, .5), (.15, 1.18, .47, .29, .5),
                   (.66, 1.18, .44, .36, .48), (1.05, 1.2, .36, .3, .4), (1.4, 1.27, .27, .24, .29), (1.68, 1.33, .215, .2, .205, 2.1),
                   (1.86, 1.325, .185, .155, .175, 2.2), (2.02, 1.27, .115, .09, .125, 2.3), (2.18, 1.235, .088, .062, .092, 2.3), (2.26, 1.22, .055, .042, .062)]
@@ -421,12 +419,12 @@ def ours(bebe=False):
     S['volumes'] = volumes
     def extras(F, C, fine):
         paire(F, lambda: boule(F, X(1.654, .152, 1.503), R(.012, .034, .045), lin('#8a7a6c'), TETE, n=9, m=5, rot=[[1, 0, 0], [0, .94, -.34], [0, .34, .94]]))
-        boule(F, X(2.255, 0, 1.252), R(.032, .044, .032), nu(NOIR), TETE, n=12, m=7); a = lambda x, z: X(x, 0, z)[[0, 2]]
+        truffe(F, fine, X(0, 0, 1.246)[2], R(.030, .046, .034), nu(NOIR)); a = lambda x, z: X(x, 0, z)[[0, 2]]
         paire(F, lambda: bouche(F, fine, [a(2.262, 1.187), a(2.2, 1.165), a(2.1, 1.165), a(2.0, 1.185)], .0075 * k * g, nu(lin('#2a2220'))))
     S['extras'] = extras; xs = .86 if bebe else 1; gr = nu(lin('#2a2624')); e = 1.12 if bebe else 1
     S['pattes'] = [
-        membre_de('ours_ar', 'ar', 'bassin', -.46 * k * xs, .26 * k, 1.1 * k, .94 * e, bout=COUSSIN(.40 * k, .27 * k, .13 * k, blanc, 5, .06 * k), dessus=griffes(.40 * k, .27 * k, .13 * k, .05 * k, .013 * k, gr, 5, .06 * k)),
-        membre_de('ours_av', 'av', 'poitrine', .84 * k * xs, .27 * k, 1.1 * k, .94 * e, bout=COUSSIN(.38 * k, .31 * k, .13 * k, blanc, 5, .06 * k), dessus=griffes(.38 * k, .31 * k, .13 * k, .055 * k, .014 * k, gr, 5, .06 * k)),
+        membre_de('ours_ar', 'ar', 'bassin', -.46 * k * xs, .26 * k, 1.1 * k, .94 * e, bout=COUSSIN(.40 * k, .27 * k, .13 * k, blanc, 5, .06 * k), dessus=griffes(.40 * k, .27 * k, .13 * k, .032 * k, .011 * k, gr, 5, .06 * k)),
+        membre_de('ours_av', 'av', 'poitrine', .84 * k * xs, .27 * k, 1.1 * k, .94 * e, bout=COUSSIN(.38 * k, .31 * k, .13 * k, blanc, 5, .06 * k), dessus=griffes(.38 * k, .31 * k, .13 * k, .036 * k, .012 * k, gr, 5, .06 * k)),
     ]
     return S
 
@@ -442,7 +440,7 @@ def phoque_volumes(P, C):
     P.deux(arriere)
 
 def phoque_extras(F, C, fine):
-    boule(F, (.829, 0, .417), (.0105, .018, .012), nu(lin('#1c1816')), TETE, n=10, m=6)
+    truffe(F, fine, .413, (.0095, .017, .0105), nu(lin('#1c1816')), 9, 6)
     def m():
         for i, (dz, a, L) in enumerate([(.012, .05, .085), (.004, -.05, .1), (-.004, -.16, .105), (-.011, -.3, .09)]):
             p, n = sur_peau(fine, .802 - .004 * i, .4 + dz); pointe(F, p, p + unit((.12, 1, a)) * L, .0013, nu(lin('#e8e4d8')), TETE, n=3, courbe=(0, 0, .012))
@@ -452,7 +450,7 @@ def phoque_extras(F, C, fine):
     paire(F, gr, True)
 
 PHOQUE = dict(
-    nom='phoque', cible=1120, rayon=.05, finesse=210, serre=.7,
+    nom='phoque', cible=830, rayon=.05, finesse=210, serre=.7,
     corps=[(-.6, .105, .05, .03, .035), (-.5, .115, .075, .055, .065), (-.3, .165, .155, .12, .15), (-.05, .205, .215, .165, .195), (.2, .215, .22, .175, .205),
            (.42, .225, .19, .155, .2), (.56, .285, .135, .115, .15), (.64, .36, .105, .09, .11), (.71, .418, .09, .08, .085, 2.1), (.78, .405, .06, .045, .055, 2.2), (.815, .4, .035, .028, .034)],
     os=chaine(['bassin', 'dos', 'poitrine', 'cou1', 'tete'], [3, 4, 5, 6, 7, 10], None) + chaine(['queue1'], [3, 0], 'bassin'),
@@ -463,7 +461,7 @@ PHOQUE = dict(
 
 
 # ------------------------------------------------------------------ renards : le renard polaire (28 cm au garrot, tout rond de fourrure) et le fennec (20 cm, d'immenses oreilles)
-def renard(nom, k, pal, oreil, queue, corps=1.0, museau=1.0, joue=1.0, peau=None, cible=1500, profil=None, patte=1.0):
+def renard(nom, k, pal, oreil, queue, corps=1.0, museau=1.0, joue=1.0, peau=None, cible=1375, profil=None, patte=1.0):
     """k : l'échelle ; oreil : (longueur, demi-largeur) ; queue : épaisseur de la queue touffue ; corps : rondeur ; joue : la fourrure des joues."""
     S = dict(nom=nom, cible=cible, rayon=.035, finesse=220, serre=.7); q, m = queue, corps
     base = [(-.60, .17, .014, .014, .014), (-.55, .175, .046 * q, .046 * q, .046 * q), (-.44, .195, .068 * q, .068 * q, .068 * q), (-.32, .24, .056 * q, .056 * q, .056 * q), (-.22, .285, .036, .036, .036),
@@ -476,12 +474,12 @@ def renard(nom, k, pal, oreil, queue, corps=1.0, museau=1.0, joue=1.0, peau=None
     if peau: S['peau'] = peau
     X = lambda x, y, z: np.array([x, y, z]) * k
     def volumes(P, C):
-        cl = pal['ventre']; P.deux(lambda F: boule_f(F, X(.49, .036 * joue, .398), X(.04, .03, .036) * joue, mel(pal['flanc'], cl, .6), TETE)); P.deux(lambda F: boule_f(F, X(.54 + .085 * museau, .009, .376), X(.024, .0125, .0125), cl, TETE)); boule_f(P.fondre(), X(.54 + .06 * museau, 0, .363), X(.035, .013, .009), cl, TETE)
+        cl = pal['ventre']; P.deux(lambda F: boule_f(F, X(.482, .031 * joue, .398), X(.05, .028, .040) * joue, mel(pal['flanc'], cl, .6), TETE)); P.deux(lambda F: boule_f(F, X(.54 + .085 * museau, .009, .376), X(.024, .0125, .0125), cl, TETE)); boule_f(P.fondre(), X(.54 + .06 * museau, 0, .363), X(.035, .013, .009), cl, TETE)
         boule_f(P.fondre(), X(.3, 0, .27), X(.07, .06, .07) * m, cl, {'poitrine': 1.0})
     S['volumes'] = volumes; ho = .458
     def extras(F, C, fine):
         paire(F, lambda: pavillon(F, X(.482, .034, ho), (-.12, .42, 1), (1, .45, .1), oreil[0] * k, oreil[1] * k, profil, oreil[1] * .55 * k, pal['dos'], pal.get('oreille', lin('#f2ddc6')), {'oreille.G': 1.0}, bord=pal.get('bord', pal['ventre']), n=8, m=8), True)
-        boule(F, X(.54 + .121 * museau, 0, .3865), X(.0085, .0095, .0075), nu(NOIR), TETE, n=9, m=6)
+        truffe(F, fine, .3850 * k, X(.0085, .0105, .0085), nu(NOIR), 9, 6)
         paire(F, lambda: bouche(F, fine, [X(.54 + .115 * museau, 0, .371)[[0, 2]], X(.54 + .085 * museau, 0, .3655)[[0, 2]], X(.565, 0, .368)[[0, 2]], X(.54, 0, .376)[[0, 2]]], .0024 * k, nu(lin('#2a201c'))))
     S['extras'] = extras
     S['os_plus'] = [(f'oreille.{s}', X(.482, sy * .034, ho - .008), X(.475, sy * .06, ho + oreil[0]), 'tete') for s, sy in (('G', 1), ('D', -1))]
@@ -523,7 +521,7 @@ def pied_large(L, l, h, coul):
     return f
 
 DROMADAIRE = dict(
-    nom='dromadaire', cible=1950, rayon=.035, finesse=210, serre=.7,
+    nom='dromadaire', cible=1880, rayon=.035, finesse=210, serre=.7,
     corps=[(-1.2, 1.1, .035, .04, .04), (-1.14, 1.35, .022, .022, .022), (-1.08, 1.62, .032, .032, .032), (-1.0, 1.72, .12, .1, .14), (-.8, 1.78, .24, .17, .28),
            (-.4, 1.8, .32, .24, .38), (-.05, 1.84, .35, .4, .44), (.3, 1.86, .35, .58, .5), (.62, 1.82, .33, .29, .52), (.95, 1.72, .26, .2, .42),
            (1.2, 1.6, .17, .16, .26), (1.42, 1.62, .125, .125, .165), (1.6, 1.86, .108, .11, .135), (1.7, 2.12, .098, .1, .115), (1.82, 2.335, .105, .105, .105, 2.1),
@@ -551,7 +549,7 @@ def vipere_extras(F, C, fine):
     paire(F, lambda: bouche(F, fine, [(.292, .0148), (.275, .0135), (.255, .013)], .0008, lin('#6a4a2a')))
 
 VIPERE = dict(
-    nom='vipere', cible=900, rayon=.02, finesse=330, serre=.6,
+    nom='vipere', cible=835, rayon=.02, finesse=330, serre=.6,
     corps=[(-.3, .006, .003, .003, .003)] + [(-.3 + .05 * i, .019 if 2 < i < 11 else .014, w, w * .82, w * .9, 2.3) for i, w in
             ((1, .009), (2, .014), (3, .018), (4, .021), (5, .023), (6, .024), (7, .024), (8, .022), (9, .019), (10, .013))] +
           [(.225, .018, .0125, .009, .011, 2.4), (.25, .0195, .019, .0105, .011, 2.4), (.275, .0185, .0155, .009, .0095, 2.4), (.294, .0165, .0085, .0055, .0065)],

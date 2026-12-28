@@ -297,6 +297,12 @@ def crete(F, C, u0, u1, n, haut, larg, coul, dents=0.0, h0=1.0):
          poids=lambda i, p: C.poids(us[i]))
 
 
+def exporte(sortie):
+    bpy.ops.export_scene.gltf(filepath=sortie, export_format='GLB', export_yup=True, export_apply=False,
+                              export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_skins=True,
+                              export_animations=False, export_cameras=False, export_lights=False, export_texcoords=False)
+
+
 def chaine(noms, idx, parent):
     L = []
     for n, (a, b) in zip(noms, zip(idx, idx[1:])):

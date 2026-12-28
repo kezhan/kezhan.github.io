@@ -5,6 +5,7 @@ import bpy, math
 import numpy as np
 from scipy import sparse
 from scipy.spatial import cKDTree
+from mathutils.bvhtree import BVHTree
 from safarilib import *
 
 
@@ -142,11 +143,20 @@ def fond(P, cible, finesse=170, rayon=.05, net=None):
         part = max(1e-4, min(1, part * cible / n))
     R, RT_ = _applique(ob); bpy.data.objects.remove(ob); dd, ii = cKDTree(D).query(R, k=3); p = 1 / (dd + taille * 1e-4); p /= p.sum(1, keepdims=True)
     n = (N[ii] * p[..., None]).sum(1); n /= np.linalg.norm(n, axis=1, keepdims=True)
-    return dict(V=R, T=RT_, N=n, C=(c[ii] * p[..., None]).sum(1), W=(w[ii] * p[..., None]).sum(1), noms=noms), (D, N, cKDTree(D))
+    return dict(V=R, T=RT_, N=n, C=(c[ii] * p[..., None]).sum(1), W=(w[ii] * p[..., None]).sum(1), noms=noms), (R, n, BVHTree.FromPolygons(R.tolist(), RT_.tolist()))
+
+def touche(fine, o, d):
+    """Le premier point de la peau réduite rencontré depuis o vers d, et sa normale douce ; à défaut, le plus proche de o."""
+    R, N, arbre = fine; p = arbre.ray_cast(o, d)[0]; p = np.array(p if p is not None else arbre.find_nearest(o)[0]); e = ((R - p) ** 2).sum(1); L = np.argsort(e)[:4]; w = 1 / (e[L] + 1e-9); return p, unit((N[L] * w[:, None]).sum(0))
 
 def sur_peau(fine, x, z, cote=1):
-    """Le point de la peau du côté gauche à (x, z), et sa normale : là où se pose un œil."""
-    D, N, _ = fine; k = (D[:, 1] > 0) & (N[:, 1] > .05); e = (D[:, 0] - x) ** 2 + (D[:, 2] - z) ** 2; e = np.where(k, e, 9e9); L = np.argsort(e)[:12]; p = D[L].mean(0); n = N[L].mean(0); return np.array([x, p[1], z]), n / np.linalg.norm(n)
+    """Le point de la peau du côté gauche à (x, z), et sa normale : là où se pose un œil, une narine, le trait de la bouche."""
+    R, N, arbre = fine; q = arbre.ray_cast((x, 9, z), (0, -1, 0))[0]
+    return touche(fine, (x, 9, z), (0, -1, 0)) if q is not None and q[1] > 0 else touche(fine, (x, float(np.ptp(R[:, 1])) * .01, z), (0, 0, 0))
+
+def truffe(F, fine, z, r, coul, n=11, m=7, sort=.35):
+    """Le bout du nez : posé sur la pointe du museau, à la hauteur z, où qu'elle soit après la réduction."""
+    p, _ = touche(fine, (99, 0, z), (-1, 0, 0)); boule(F, (p[0] - r[0] * (1 - 2 * sort), 0, z), r, coul, {'tete': 1.0}, n=n, m=m)
 
 
 def _range(V, T):
@@ -221,7 +231,7 @@ def pavillon(F, base, d, face, long, larg, profil, creux, dehors, dedans, poids,
                 q4 = [g[i][j], g[i][j + 1], g[i + 1][j + 1], g[i + 1][j]]; a, b, c = (np.array(F.v[k]) for k in q4[:3]); nrm = np.cross(b - a, c - a)
                 F.face(q4 if np.dot(nrm, f) * cote > 0 else list(reversed(q4)), True, True)
 
-def bouche(F, fine, pts, r, coul, poids={'tete': 1.0}, enfonce=.5):
+def bouche(F, fine, pts, r, coul, poids={'tete': 1.0}, enfonce=.25):
     """La fente de la bouche : un trait fin qui suit la peau, du coin des lèvres au bout du museau. pts : (x, z)."""
     X = np.array(pts, float); us = np.linspace(0, len(X) - 1, 9); L = []
     for u in us: q = spline(X, u); p, n = sur_peau(fine, q[0], q[1]); L.append(p - n * r * enfonce)
