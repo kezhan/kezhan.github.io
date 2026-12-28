@@ -35,6 +35,13 @@ Demandes de l'auteur (27 décembre) :
 - **Raconter.** Ce qu'on a appris se raconte à quelqu'un ; un parent valide, et les points arrivent.
 - **Le graphisme avance par étapes.** On commence, on publie ce qui est juste et lisible, et une image pas assez belle devient un ticket `GR` au lieu de bloquer le jeu.
 
+## Apprendre à réfléchir : le recul, la structure, l'efficacité
+Demande de l'auteur (28 décembre). À prévoir dans chaque jeu créé ou repris, souvent, pas une fois pour l'exemple :
+- **Prendre du recul.** Autour d'une chose, plusieurs petites histoires et non une seule : d'où vient le mot et ce qu'il veut dire dans sa langue, une date, un événement, ce que cela a changé. On pose d'abord la question à l'enfant ; après sa réponse, on va un cran plus loin et on explique l'effet derrière.
+- **Structurer.** Commencer par une carte simple de l'ensemble (trois à cinq branches, un mot chacune), puis entrer dans le détail, et revenir à la carte. L'enfant sait toujours où il est ; plus grand, il construit la carte lui-même.
+- **Être efficace.** Montrer le chemin court et pourquoi il marche : 9 × 8, c'est 10 × 8, moins 8. Faire comparer deux méthodes, et laisser choisir. Comprendre un truc vaut mieux que l'apprendre par cœur.
+- **Montrer, puis dire.** Aux plus jeunes, on montre seulement. Plus tard, on le dit de temps en temps, en une phrase (« Tu as regardé l'ensemble avant le détail : fais pareil la prochaine fois »), pour que l'enfant le refasse seul devant un autre problème.
+
 ## La vie privée
 Le site et ce dossier sont publics : rien sur les enfants de l'auteur (prénom, âge, école, club, horaires, photo). On écrit « un enfant qui fait du karaté », jamais de qui il s'agit.
 
