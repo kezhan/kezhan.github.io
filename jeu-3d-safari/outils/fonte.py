@@ -126,6 +126,8 @@ def fond(P, cible, finesse=170, rayon=.05, net=None):
     for _ in range(4): D = D + .5 * (A @ D - D)
     for _ in range(22): D = D + .6 * J * (A @ D - D)
     for _ in range(18): w = w + (.08 + .8 * J) * (A @ w - w)
+    if 'tete' in ix:                                   # la face est d'un seul bloc : sinon la peau du museau glisse devant la truffe quand la tête tourne
+        t = w[:, ix['tete']]; n_ = np.clip((t - .12) / .68, 0, 1); r = (1 - n_) / np.maximum(1 - t, 1e-6); w = w * r[:, None]; w[:, ix['tete']] = n_
     if net is None:
         for _ in range(10): c = c + (.05 + .6 * J) * (A @ c - c)
     N = _normales(D, DT); centre = D.mean(0)
@@ -231,8 +233,8 @@ def pavillon(F, base, d, face, long, larg, profil, creux, dehors, dedans, poids,
                 q4 = [g[i][j], g[i][j + 1], g[i + 1][j + 1], g[i + 1][j]]; a, b, c = (np.array(F.v[k]) for k in q4[:3]); nrm = np.cross(b - a, c - a)
                 F.face(q4 if np.dot(nrm, f) * cote > 0 else list(reversed(q4)), True, True)
 
-def bouche(F, fine, pts, r, coul, poids={'tete': 1.0}, enfonce=.25):
+def bouche(F, fine, pts, r, coul, poids={'tete': 1.0}, enfonce=-.3):
     """La fente de la bouche : un trait fin qui suit la peau, du coin des lèvres au bout du museau. pts : (x, z)."""
-    X = np.array(pts, float); us = np.linspace(0, len(X) - 1, 9); L = []
+    X = np.array(pts, float); us = np.linspace(0, len(X) - 1, 11); L = []
     for u in us: q = spline(X, u); p, n = sur_peau(fine, q[0], q[1]); L.append(p - n * r * enfonce)
-    tube(F, L, [r * (.35 + .65 * math.sin(math.pi * (.12 + .8 * i / 8))) for i in range(9)], n=5, coul=lambda i, cy, p: coul, poids=lambda i, p: poids)
+    tube(F, L, [r * (.35 + .65 * math.sin(math.pi * (.12 + .8 * i / 10))) for i in range(11)], n=5, coul=lambda i, cy, p: coul, poids=lambda i, p: poids)

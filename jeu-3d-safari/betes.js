@@ -12,15 +12,15 @@ const ESPECES = {
   zebre: { genre: 'raie', grain: 1, iris: '#3a2416', fond: '#1c100a', prunelle: [.62, .42], lourde: .5 },
   girafe: { genre: 'tache', grain: 1.6, iris: '#3a2416', fond: '#1a0e08', prunelle: [.62, .42], lourde: .4, cils: 1 },
   elephant: { genre: 'ride', grain: 1, iris: '#8a5a26', fond: '#4a2c10', prunelle: [.42, .42], lourde: .22, cils: 1 },
-  elephanteau: { genre: 'ride', grain: .42, iris: '#6a4420', fond: '#3a220c', prunelle: [.46, .46], lourde: .45, cils: 1, poils: { n: 420, long: .034, large: .007, ou: 'duvet' } },
+  elephanteau: { genre: 'ride', grain: .42, iris: '#6a4420', fond: '#3a220c', prunelle: [.46, .46], lourde: .45, cils: 1, poils: { n: 520, long: .030, large: .0045, ou: 'duvet' } },
   jaguar: { genre: 'rosette', grain: .8, iris: '#d8c23a', fond: '#7a7a1c', prunelle: [.36, .36], lourde: .42 },
   toucan: { genre: 'plume', grain: .25, iris: '#3a6ac0', fond: '#1c2c5a', prunelle: [.5, .5], lourde: .8, bord: '#2a4a9a' },
-  capucin: { genre: 'poil', grain: .4, iris: '#7a4a1c', fond: '#3a200c', prunelle: [.46, .46], lourde: .5, paupiere: '#c99a78', poils: { n: 1300, long: .017, large: .0062, ventre: .25 } },
+  capucin: { genre: 'poil', grain: .4, iris: '#7a4a1c', fond: '#3a200c', prunelle: [.46, .46], lourde: .5, paupiere: '#c99a78', poils: { n: 2300, long: .024, large: .0085, ventre: .3 } },
   caiman: { genre: 'ecaille', grain: .055, iris: '#c8b23c', fond: '#7a7420', prunelle: [.13, .62], lourde: .45 },
-  ours: { genre: 'poil', grain: 1.3, iris: '#3a2416', fond: '#150c08', prunelle: [.55, .55], lourde: .45, bord: '#1c1614', poils: { n: 1900, long: .085, large: .04 } },
-  ourson: { genre: 'poil', grain: .6, iris: '#3a2416', fond: '#150c08', prunelle: [.58, .58], lourde: .6, bord: '#1c1614', poils: { n: 1500, long: .040, large: .019 } },
+  ours: { genre: 'poil', grain: 1.3, iris: '#3a2416', fond: '#150c08', prunelle: [.55, .55], lourde: .45, bord: '#1c1614', poils: { n: 1900, long: .085, large: .04, clair: .55 } },
+  ourson: { genre: 'poil', grain: .6, iris: '#3a2416', fond: '#150c08', prunelle: [.58, .58], lourde: .6, bord: '#1c1614', poils: { n: 1500, long: .040, large: .019, clair: .55 } },
   phoque: { genre: 'anneau', grain: .5, iris: '#2a1a12', fond: '#0c0706', prunelle: [.7, .7], lourde: .75, bord: '#1a1816' },
-  renard: { genre: 'poil', grain: .42, iris: '#c0862c', fond: '#6a4212', prunelle: [.2, .5], lourde: .42, bord: '#1c1614', poils: { n: 1900, long: .034, large: .014 } },
+  renard: { genre: 'poil', grain: .42, iris: '#c0862c', fond: '#6a4212', prunelle: [.2, .5], lourde: .42, bord: '#1c1614', poils: { n: 1900, long: .034, large: .014, clair: .55 } },
   dromadaire: { genre: 'poil', grain: 1.2, iris: '#3a2414', fond: '#1a0e08', prunelle: [.66, .4], lourde: .3, cils: 1, poils: { n: 900, long: .085, large: .036, ou: 'laine' } },
   fennec: { genre: 'poil', grain: .34, iris: '#5a3616', fond: '#241206', prunelle: [.3, .52], lourde: .6, bord: '#241610', poils: { n: 1600, long: .016, large: .0072, ventre: .5 } },
   vipere: { genre: 'ecaille', grain: .0085, iris: '#cfa456', fond: '#8a6430', prunelle: [.12, .7], lourde: 1.1, sansPaupiere: 1 }      // un serpent n'a pas de paupières : il ne cligne jamais
@@ -56,10 +56,9 @@ const RELIEFS = {
   poil: g => `vec3 qB = vRepos / ${g}; float jB = smoothstep(.62, .42, vRepos.y * uTailleB); vec4 p1 = mix(triB(qB, aB, vec2(3.2, .55)), triB(qB, aB, vec2(.55, 3.2)), jB), p2 = mix(triB(qB * 2.7, aB, vec2(3.2, .5)), triB(qB * 2.7, aB, vec2(.5, 3.2)), jB);
     hB = (p1.b * .6 + p2.b * .4) * vColor.a; creuxB = mix(1.0, .84 + .32 * hB, vColor.a); forceB = .010 * ${g};`,
   // la peau d'éléphant : un réseau de crevasses, de grands plis en travers de la trompe et des pattes
-  ride: g => { const u = g === '1.00' ? '1.0' : '.34'; return `vec3 qB = vRepos / ${u}; vec4 p1 = triB(qB * .35, aB, vec2(1.0)), p2 = triB(qB * 1.6, aB, vec2(1.0)); vec3 sB = qB * vec3(13.0, 19.0, 13.0) + (p1.rgb - .5) * 3.5; float vuB = 1.0 - smoothstep(.25, .9, fwidth(sB.x) + fwidth(sB.y) + fwidth(sB.z));
-    vec4 kB = cellulesB(sB); float cB = (1.0 - smoothstep(.0, .22, kB.y - kB.x)) * vuB * .5;
-    float trB = smoothstep(2.0, 2.2, qB.x) * smoothstep(2.75, 2.35, qB.y), paB = smoothstep(1.35, .8, qB.y) * (1.0 - trB), ligneB = qB.y * mix(24.0, 38.0, trB) + p1.r * 7.0, plB = (1.0 - pow(abs(sin(ligneB)), .6)) * (1.0 - smoothstep(.6, 1.8, fwidth(ligneB)));
-    cB = min(1.0, cB + plB * max(trB * .8, paB * .3)); hB = -cB * vColor.a; creuxB = (1.0 - .36 * cB * vColor.a) * (.84 + .32 * mix(p1.r, p2.r, .4)); forceB = .008 * ${g};`; },
+  ride: g => { const u = g === '1.00' ? '1.0' : '.34'; return `vec3 qB = vRepos / ${u}; vec4 p1 = triB(qB * .9, aB, vec2(1.0)), p2 = triB(qB * 2.6, aB, vec2(1.1, .8)); float r1 = qB.y * 40.0 + (qB.x + qB.z) * 17.0 + p1.r * 9.0 + p2.r * 1.2, r2 = qB.y * 31.0 - (qB.x - qB.z) * 21.0 + p1.g * 9.0; float cB = ((1.0 - pow(abs(sin(r1)), .55)) * (.35 + p2.g * .8) * (1.0 - smoothstep(.5, 1.7, fwidth(r1))) + (1.0 - pow(abs(sin(r2)), .55)) * (.95 - p2.g * .7) * (1.0 - smoothstep(.5, 1.7, fwidth(r2)))) * .62;
+    float trB = smoothstep(2.0, 2.2, qB.x) * smoothstep(2.75, 2.35, qB.y), paB = smoothstep(1.35, .8, qB.y) * (1.0 - trB), ligneB = qB.y * mix(24.0, 38.0, trB) + p1.r * 5.0, plB = (1.0 - pow(abs(sin(ligneB)), .6)) * (1.0 - smoothstep(.6, 1.8, fwidth(ligneB)));
+    float fB = plB * max(trB * .8, paB * .35); cB *= 1.0 - max(trB, paB * .5); hB = -min(1.0, cB * .7 + fB) * vColor.a; creuxB = (1.0 - .40 * min(1.0, cB + fB) * vColor.a) * (.93 + .14 * p1.r); forceB = .008 * ${g};`; },
   // des écailles en quinconce, chacune un peu bombée, plus grandes sur le dos du caïman
   ecaille: g => `vec2 sB = aB.y > .55 ? vRepos.xz : (aB.x > .6 ? vRepos.zy : vRepos.xy); sB /= ${g}; sB.y *= 1.35; ${E_LOSANGE(g)} vec2 fB = fract(gB) - .5; float dB = max(abs(fB.x) * 1.05, abs(fB.y)); float lB = fwidth(sB.x) + fwidth(sB.y), vuB = 1.0 - smoothstep(.35, 1.1, lB);
     hB = (1.0 - smoothstep(.18, .5, dB)) * vuB; creuxB = 1.0 - .38 * smoothstep(.36, .5, dB) * vuB; creuxB *= .9 + .22 * fract(sin(dot(floor(gB), vec2(12.99, 78.23))) * 437.5) * vuB; forceB = .07 * ${g};`,
@@ -75,14 +74,14 @@ export function creeBetes(THREE, N, { calme = false } = {}) {
   /** Ajoute nos lignes après celles de la nature (brume, bord clair), qui restent les mêmes pour tout le paysage. */
   function ajoute(m, cle, U, f) { const avant = m.onBeforeCompile, k0 = m.customProgramCacheKey.bind(m); m.customProgramCacheKey = () => k0() + cle; m.onBeforeCompile = (s, r) => { avant.call(m, s, r); Object.assign(s.uniforms, U); f(s); }; m.needsUpdate = true; return m; }
   // les flancs qui respirent : le même geste pour la peau et pour ses poils
-  const SOUFFLE = { tete: 'uniform float uSouffleB; uniform vec4 uTroncB;\n', geste: `\n{ vec3 e = (position - uTroncB.xyz) / uTroncB.w; e.y *= 1.6; transformed += normalize(vec3(0.0, normal.y * .5, normal.z)) * uSouffleB * exp(-dot(e, e) * 2.2); }` };
+  const SOUFFLE = { tete: 'uniform float uSouffleB; uniform vec4 uTroncB;\n', geste: `\n{ vec3 e = (position - uTroncB.xyz) / uTroncB.w; e.y *= 1.6; transformed += vec3(0.0, normal.y * .5, normal.z) * uSouffleB * exp(-dot(e, e) * 2.2); }` };
 
   function matierePeau(E, U) {
     const g = E.grain.toFixed(E.grain < .1 ? 4 : 2), rel = E.genre in RELIEFS ? E.genre : DE[E.genre], motif = MOTIFS[E.genre], brille = { poil: .10, ride: .05, ecaille: .16, plume: .28, lisse: .55 }[rel];
     const m = N.habille(new THREE.MeshLambertMaterial({ vertexColors: true }), { peau: { finesse: 1.1, force: .16 } });
     return ajoute(m, 'B' + E.genre + E.grain, U, s => {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + SOUFFLE.tete + (motif ? 'varying vec2 vUvB;' : '')).replace('#include <begin_vertex>', '#include <begin_vertex>' + (motif ? '\nvUvB = uv;' : '') + SOUFFLE.geste);
-      let f = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTailleB; float hB = 0.0, creuxB = 1.0, forceB = 0.0;' + (motif ? 'varying vec2 vUvB;' + '' : '') + ((motif || '').includes('cellulesB') || (motif || '').includes('cellules2B') || rel === 'ride' ? GLSL_CELLULES + GLSL_CELLULES2 : ''));
+      let f = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTailleB; float hB = 0.0, creuxB = 1.0, forceB = 0.0;' + (motif ? 'varying vec2 vUvB;' + '' : '') + ((motif || '').includes('cellulesB') || (motif || '').includes('cellules2B') ? GLSL_CELLULES + GLSL_CELLULES2 : ''));
       f = f.replace('void main() {', GLSL_RELIEF + 'void main() {');
       f = f.replace('#include <color_fragment>', '#include <color_fragment>\n' + (motif || '') + `
 #ifndef SIMPLE_N
@@ -151,22 +150,22 @@ export function creeBetes(THREE, N, { calme = false } = {}) {
   }
   /** Où poussent les longs poils, et de quelle longueur (0 : nulle part). p : un point du modèle au repos (x devant, y en haut) ; b : sa boîte ; oeil : la distance à l'œil le plus proche, en longueurs d'animal. */
   const OU = {
-    partout: (p, b, oeil, c, av) => { const y = (p.y - b.min.y) / (b.max.y - b.min.y); return y < .07 ? 0 : (y < .3 ? .55 : 1) * (oeil < .014 ? 0 : Math.min(1, .3 + oeil * 6)) * Math.min(1, Math.max(0, 1 + av * 22)); },
+    partout: (p, b, oeil, c, av, P) => { if (P.clair && c.g < P.clair) return 0; const y = (p.y - b.min.y) / (b.max.y - b.min.y); return y < .07 ? 0 : (y < .3 ? .55 : 1) * (oeil < .014 ? 0 : Math.min(1, .3 + oeil * 6)) * Math.min(1, Math.max(0, 1 + av * 22)); },
     criniere: (p, b, oeil, c) => c.r < .42 && c.r > c.b * 2.2 && p.x > .85 && p.y > .55 && oeil > .035 ? .55 + .45 * Math.min(1, oeil * 7) : p.x < -1.14 ? .7 : 0,
     laine: (p, b, oeil) => p.x > 1.95 ? 0 : Math.max(0, Math.min(1, (p.y - 1.95) * 4)) * (p.x < 1 ? 1 : .55) + (p.x > 1.15 && p.x < 1.8 && p.y < 1.75 ? .8 : 0),
-    duvet: (p, b, oeil) => p.y > b.min.y + (b.max.y - b.min.y) * .72 && p.x > -.6 ? .8 : 0
+    duvet: (p, b, oeil) => p.y > b.min.y + (b.max.y - b.min.y) * .78 && p.x > -.6 && Math.abs(p.z) < .16 && oeil > .02 ? .8 : 0
   };
   function seme(id, peau, P, U, yeux) {
     const g = peau.geometry, p = g.attributes.position, nn = g.attributes.normal, c = g.attributes.color, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, ix = g.index, T = ix.count / 3, fn = OU[P.ou || 'partout']; let s = id.length * 91 + 7; const al = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     g.computeBoundingBox(); const b = g.boundingBox, L = b.max.x - b.min.x, A = [new V3(), new V3(), new V3()], aire = new Float32Array(T), k = new THREE.Color(), v = new V3(), n = new V3(), q = new V3(), e = new V3(), d = new V3(), av = q => yeux.length ? (yeux[0].x - q.x) / L : 0; let total = 0;
-    for (let t = 0; t < T; t++) { let a = 1; for (let j = 0; j < 3; j++) { const i = ix.getX(t * 3 + j); A[j].fromBufferAttribute(p, i); a = Math.min(a, c.itemSize > 3 ? c.getW(i) : 1); } if (a > .5) { v.copy(A[0]).add(A[1]).add(A[2]).divideScalar(3); const i = ix.getX(t * 3); k.setRGB(c.getX(i), c.getY(i), c.getZ(i)); let o = 9; for (const y of yeux) o = Math.min(o, y.distanceTo(v) / L); const w = fn(v, b, o, k, av(v)); total += w > 0 ? d.copy(A[1]).sub(A[0]).cross(e.copy(A[2]).sub(A[0])).length() * (.35 + w * .65) : 0; } aire[t] = total; }
+    for (let t = 0; t < T; t++) { let a = 1; for (let j = 0; j < 3; j++) { const i = ix.getX(t * 3 + j); A[j].fromBufferAttribute(p, i); a = Math.min(a, c.itemSize > 3 ? c.getW(i) : 1); } if (a > .5) { v.copy(A[0]).add(A[1]).add(A[2]).divideScalar(3); const i = ix.getX(t * 3); k.setRGB(c.getX(i), c.getY(i), c.getZ(i)); let o = 9; for (const y of yeux) o = Math.min(o, y.distanceTo(v) / L); const w = fn(v, b, o, k, av(v), P); total += w > 0 ? d.copy(A[1]).sub(A[0]).cross(e.copy(A[2]).sub(A[0])).length() * (.35 + w * .65) : 0; } aire[t] = total; }
     if (!total) return null;
     const PO = [], NO = [], CO = [], UV = [], SI = [], SW = [], IX = [];
     for (let m = 0; m < P.n; m++) {
       const x = al() * total; let lo = 0, hi = T - 1; while (lo < hi) { const z = lo + hi >> 1; if (aire[z] < x) lo = z + 1; else hi = z; }
       let u = al(), w = al(); if (u + w > 1) { u = 1 - u; w = 1 - w; } const I = [0, 1, 2].map(j => ix.getX(lo * 3 + j)), B = [1 - u - w, u, w]; v.set(0, 0, 0); n.set(0, 0, 0); k.setRGB(0, 0, 0);
       I.forEach((i, j) => { v.addScaledVector(q.fromBufferAttribute(p, i), B[j]); n.addScaledVector(q.fromBufferAttribute(nn, i), B[j]); k.r += c.getX(i) * B[j]; k.g += c.getY(i) * B[j]; k.b += c.getZ(i) * B[j]; }); n.normalize();
-      let o = 9; for (const y of yeux) o = Math.min(o, y.distanceTo(v) / L); const f = fn(v, b, o, k, av(v)); if (f <= 0) continue; const ras = n.y < -.15 ? P.ventre || 1 : 1, i = I[B.indexOf(Math.max(...B))], long = P.long * f * ras * (.7 + al() * .6), large = P.large * (.45 + f * .55) * (.8 + al() * .4), bas = v.y < b.min.y + (b.max.y - b.min.y) * .4;
+      let o = 9; for (const y of yeux) o = Math.min(o, y.distanceTo(v) / L); const f = fn(v, b, o, k, av(v), P); if (f <= 0) continue; const ras = n.y < -.15 ? P.ventre || 1 : 1, i = I[B.indexOf(Math.max(...B))], long = P.long * f * ras * (.7 + al() * .6), large = P.large * (.45 + f * .55) * (.8 + al() * .4), bas = v.y < b.min.y + (b.max.y - b.min.y) * .4;
       q.set(-.8 - al() * .3, bas ? -1.1 : -.55, (al() - .5) * .5); q.addScaledVector(n, -q.dot(n)).normalize().multiplyScalar(.86).addScaledVector(n, .30 + al() * .16).normalize(); e.copy(q).cross(n).normalize(); const f0 = .96 + al() * .1, z = PO.length / 3;
       for (const [t, r] of [[0, .97], [.55, 1], [1, 1.05]]) for (const cote of [-1, 1]) { d.copy(v).addScaledVector(n, -long * .06 + long * .10 * Math.sin(t * 2.6)).addScaledVector(q, long * t).addScaledVector(e, cote * large * (1 - t * .12)); d.y -= long * t * t * .14; PO.push(d.x, d.y, d.z); NO.push(n.x + e.x * cote * .18 + q.x * .2 * t, n.y + e.y * cote * .18 + .12 * t, n.z + e.z * cote * .18 + q.z * .2 * t); CO.push(Math.min(1, k.r * f0 * r), Math.min(1, k.g * f0 * r), Math.min(1, k.b * f0 * r)); UV.push(cote > 0 ? 1 : 0, t); for (let j = 0; j < 4; j++) { SI.push(si.getComponent(i, j)); SW.push(sw.getComponent(i, j)); } }
       IX.push(z, z + 1, z + 2, z + 1, z + 3, z + 2, z + 2, z + 3, z + 4, z + 3, z + 5, z + 4);

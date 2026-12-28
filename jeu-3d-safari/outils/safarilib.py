@@ -156,10 +156,10 @@ def boule(F, c, r, coul, poids=None, n=8, m=5, rot=None, lisse=True):
         ph = math.pi * j / m
         an.append([F.som(pt((math.sin(ph) * math.cos(TAU * k / n), math.sin(ph) * math.sin(TAU * k / n), math.cos(ph))), coul, poids) for k in range(n)])
     for k in range(n):
-        F.face([haut, an[0][k], an[0][(k + 1) % n]], lisse)
-        F.face([bas, an[-1][(k + 1) % n], an[-1][k]], lisse)
+        F.face([haut, an[0][k], an[0][(k + 1) % n]], lisse, True)      # déjà tournée vers le dehors : le recalcul de Blender se trompe sur une boule à demi enfoncée
+        F.face([bas, an[-1][(k + 1) % n], an[-1][k]], lisse, True)
         for j in range(len(an) - 1):
-            F.face([an[j][k], an[j + 1][k], an[j + 1][(k + 1) % n], an[j][(k + 1) % n]], lisse)
+            F.face([an[j][k], an[j + 1][k], an[j + 1][(k + 1) % n], an[j][(k + 1) % n]], lisse, True)
 
 
 def pointe(F, a, b, r, coul, poids=None, n=6, courbe=None, coul2=None, lisse=True, cote=Y, aplat=1.0):

@@ -61,7 +61,7 @@ def lion_extras(F, C, fine):
 
 COUSSIN = lambda L, l, h, c=None, dg=4, av=.0: patte_large(L, l, h, dg, av, c)
 LION = dict(
-    nom='lion', cible=1750, rayon=.045,
+    nom='lion', cible=1735, rayon=.045,
     corps=[(-1.28, .42, .05, .05, .05), (-1.18, .4, .055, .06, .06), (-1.0, .42, .024, .024, .024), (-.72, .58, .026, .026, .026), (-.45, .86, .034, .034, .034),
            (-.3, 1.0, .13, .1, .16), (0, 1.02, .2, .17, .25), (.5, 1.0, .21, .16, .26), (.95, 1.02, .23, .19, .34), (1.22, 1.08, .2, .19, .28),
            (1.45, 1.22, .15, .16, .18), (1.66, 1.32, .15, .145, .16, 2.2), (1.8, 1.31, .125, .115, .15, 2.3), (1.9, 1.255, .08, .075, .115, 2.4), (1.98, 1.235, .066, .05, .09, 2.4), (2.04, 1.222, .045, .03, .06)],
@@ -191,7 +191,7 @@ def elephant(bebe=False):
                     for j in range(ny + 1):
                         t = j / ny; h = bas + (haut - bas) * t; bord = max(0, s - .75) * 4; ond = .035 * math.sin(t * 13) * s
                         c = mel(mel(gris, rose, .3) if face > 0 else gris, gris2, .55 * (1 - bord) if face > 0 else .3)
-                        p = ob + q * X(-1.18 * s + .12 * (1 - t) * s, (.8 if bebe else 1.02) * math.sin(s * 1.75) + ond + .10 * doux((t - .82) / .18) * s - (0 if face > 0 else .035 * math.sin(math.pi * min(1, .08 + t * .9)) * (1 - s ** 5)), h)
+                        p = ob + q * X(-1.18 * s + .12 * (1 - t) * s, (.8 if bebe else 1.12) * math.sin(s * 1.75) ** (1 if bebe else .8) + ond + .10 * doux((t - .82) / .18) * s - (0 if face > 0 else .035 * math.sin(math.pi * min(1, .08 + t * .9)) * (1 - s ** 5)), h)
                         L.append(F.som(p, c, w if s > .12 else {'oreille.G': .5, 'tete': .5}))
                     g.append(L)
                 G.append(g)
@@ -341,7 +341,7 @@ def patte_ecartee(L, l, h, coul, r):
     return f
 
 CAIMAN = dict(
-    nom='caiman', cible=1660, rayon=.02, finesse=300, serre=.7,
+    nom='caiman', cible=1640, rayon=.02, finesse=300, serre=.7,
     corps=[(-1.5, .13, .008, .02, .015), (-1.2, .14, .02, .06, .05), (-.9, .155, .042, .085, .08), (-.6, .17, .075, .1, .1), (-.3, .18, .12, .1, .12),
            (-.05, .19, .165, .1, .14, 2.3), (.25, .2, .205, .105, .155, 2.5), (.55, .2, .195, .1, .155, 2.5), (.78, .2, .14, .085, .125, 2.3),
            (.9, .205, .13, .07, .095, 2.4), (1.02, .2, .118, .055, .072, 2.6), (1.2, .188, .095, .036, .052, 2.8), (1.36, .184, .086, .028, .044, 2.8), (1.455, .182, .055, .022, .034, 2.4)],
@@ -382,7 +382,7 @@ def serres(F, b, c, w):
     for a in (.35, -.35): tube(F, [(b[0], b[1], .01), (b[0] + .02, b[1] + a * .02, .011), (b[0] + .042, b[1] + a * .045, .004)], [.0062, .006, .0035], n=9, coul=lambda i, cy, p: c, poids=lambda i, p: w); tube(F, [(b[0], b[1], .01), (b[0] - .018, b[1] + a * .03, .010), (b[0] - .036, b[1] + a * .05, .003)], [.0062, .006, .0035], n=9, coul=lambda i, cy, p: c, poids=lambda i, p: w)
 
 TOUCAN = dict(
-    nom='toucan', cible=1020, rayon=.025, finesse=250,
+    nom='toucan', cible=990, rayon=.025, finesse=250,
     corps=[(x, z - .11, w, h, b) + tuple(e) for x, z, w, h, b, *e in
            [(-.28, .1, .03, .006, .006), (-.2, .14, .04, .012, .012), (-.12, .19, .045, .03, .03), (-.03, .25, .065, .06, .065), (.03, .31, .075, .07, .08),
             (.08, .38, .068, .065, .075), (.115, .44, .05, .05, .055), (.145, .49, .046, .046, .048), (.19, .5, .034, .042, .038, 2.2),
@@ -400,7 +400,7 @@ TOUCAN = dict(
 # ------------------------------------------------------------------ ours polaire : 1,4 m au garrot, long cou, petite tête, petites oreilles ; il marche sur toute la plante du pied
 def ours(bebe=False):
     blanc, creme, ombre = lin('#fbf8ee'), lin('#f1e8d0'), lin('#dccfae'); k = .4 if bebe else 1.0
-    S = dict(nom='ourson' if bebe else 'ours', cible=1200, rayon=.06, serre=.75)
+    S = dict(nom='ourson' if bebe else 'ours', cible=1190, rayon=.06, serre=.75)
     S['corps'] = [(-.96, 1.04, .04, .04, .04), (-.9, 1.1, .12, .11, .12), (-.76, 1.18, .34, .25, .36), (-.4, 1.24, .45, .31, .5), (.15, 1.18, .47, .29, .5),
                   (.66, 1.18, .44, .36, .48), (1.05, 1.2, .36, .3, .4), (1.4, 1.27, .27, .24, .29), (1.68, 1.33, .215, .2, .205, 2.1),
                   (1.86, 1.325, .185, .155, .175, 2.2), (2.02, 1.27, .115, .09, .125, 2.3), (2.18, 1.235, .088, .062, .092, 2.3), (2.26, 1.22, .055, .042, .062)]
@@ -452,7 +452,7 @@ def phoque_extras(F, C, fine):
     paire(F, gr, True)
 
 PHOQUE = dict(
-    nom='phoque', cible=830, rayon=.05, finesse=210, serre=.7,
+    nom='phoque', cible=815, rayon=.05, finesse=210, serre=.7,
     corps=[(-.6, .105, .05, .03, .035), (-.5, .115, .075, .055, .065), (-.3, .165, .155, .12, .15), (-.05, .205, .215, .165, .195), (.2, .215, .22, .175, .205),
            (.42, .225, .19, .155, .2), (.56, .285, .135, .115, .15), (.64, .36, .105, .09, .11), (.71, .418, .09, .08, .085, 2.1), (.78, .405, .06, .045, .055, 2.2), (.815, .4, .035, .028, .034)],
     os=chaine(['bassin', 'dos', 'poitrine', 'cou1', 'tete'], [3, 4, 5, 6, 7, 10], None) + chaine(['queue1'], [3, 0], 'bassin'),
@@ -463,7 +463,7 @@ PHOQUE = dict(
 
 
 # ------------------------------------------------------------------ renards : le renard polaire (28 cm au garrot, tout rond de fourrure) et le fennec (20 cm, d'immenses oreilles)
-def renard(nom, k, pal, oreil, queue, corps=1.0, museau=1.0, joue=1.0, peau=None, cible=1375, profil=None, patte=1.0):
+def renard(nom, k, pal, oreil, queue, corps=1.0, museau=1.0, joue=1.0, peau=None, cible=1365, profil=None, patte=1.0):
     """k : l'échelle ; oreil : (longueur, demi-largeur) ; queue : épaisseur de la queue touffue ; corps : rondeur ; joue : la fourrure des joues."""
     S = dict(nom=nom, cible=cible, rayon=.035, finesse=220, serre=.7); q, m = queue, corps
     base = [(-.60, .17, .014, .014, .014), (-.55, .175, .046 * q, .046 * q, .046 * q), (-.44, .195, .068 * q, .068 * q, .068 * q), (-.32, .24, .056 * q, .056 * q, .056 * q), (-.22, .285, .036, .036, .036),
@@ -551,7 +551,7 @@ def vipere_extras(F, C, fine):
     paire(F, lambda: bouche(F, fine, [(.292, .0148), (.275, .0135), (.255, .013)], .0008, lin('#6a4a2a')))
 
 VIPERE = dict(
-    nom='vipere', cible=835, rayon=.02, finesse=330, serre=.6,
+    nom='vipere', cible=820, rayon=.02, finesse=330, serre=.6,
     corps=[(-.3, .006, .003, .003, .003)] + [(-.3 + .05 * i, .019 if 2 < i < 11 else .014, w, w * .82, w * .9, 2.3) for i, w in
             ((1, .009), (2, .014), (3, .018), (4, .021), (5, .023), (6, .024), (7, .024), (8, .022), (9, .019), (10, .013))] +
           [(.225, .018, .0125, .009, .011, 2.4), (.25, .0195, .019, .0105, .011, 2.4), (.275, .0185, .0155, .009, .0095, 2.4), (.294, .0165, .0085, .0055, .0065)],
