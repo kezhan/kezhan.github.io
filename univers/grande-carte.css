@@ -1,0 +1,22 @@
+/* La carte simple (grande-carte.js) : le sujet au milieu, trois à cinq branches. --t : la taille d'un rond ; --nom : celle du mot ; --c : la couleur de la branche. */
+.gc { position: absolute; inset: 0; overflow: hidden; }
+.gc > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.gc-branche, .gc-coeur { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 0; padding: 0; margin: 0; border: 0; background: none; color: #1d2342; font: inherit; transition: transform .18s; }
+button.gc-branche, button.gc-coeur { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gc-vue { position: relative; display: block; width: var(--t); height: var(--t); border-radius: 50%; background: var(--c); padding: calc(var(--t) * .055); box-shadow: 0 4px 14px rgba(29, 35, 66, .22); }
+.gc-dessin { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #fff6d9; }
+.gc-dessin img, .gc-dessin svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gc-dessin svg.dessin { fill: none; stroke: #1d2342; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gc-dessin img.objet { object-fit: cover; transform: scale(1.12); }
+.gc-nom { position: relative; margin-top: calc(var(--nom) * -.5); padding: 0 .6em; border-radius: 1em; background: #fff; border: 2.5px solid var(--c); font-size: var(--nom); line-height: 1.35; font-weight: 800; white-space: nowrap; }
+.gc-coeur .gc-vue { width: calc(var(--t) * 1.12); height: calc(var(--t) * 1.12); background: #fff; }
+.gc-coeur .gc-nom { background: var(--c); color: #fff; border-color: #fff; font-size: calc(var(--nom) * 1.1); }
+.gc-large .gc-vue { width: calc(var(--t) * 2.05); height: calc(var(--t) * 1.08); border-radius: calc(var(--t) * .28); } .gc-large .gc-dessin { border-radius: calc(var(--t) * .23); }
+/* ce que l'enfant connaît s'allume : un anneau d'or qui se ferme, puis une étoile */
+.gc-branche .gc-vue::before { content: ""; position: absolute; inset: calc(var(--t) * -.055); border-radius: 50%; background: conic-gradient(#ffc62e calc(var(--part, 0) * 360deg), transparent 0); z-index: -1; }
+.gc-pleine .gc-vue { box-shadow: 0 0 0 3px #fff, 0 0 calc(var(--t) * .3) calc(var(--t) * .07) #ffc62e; }
+.gc-astre { position: absolute; width: 36% !important; height: 36% !important; right: -5%; top: -7%; fill: #ffc62e; stroke: #1d2342; stroke-width: 1.5; stroke-linejoin: round; }
+.gc-ici { animation: gc-ici 1.8s ease-in-out 3; } @keyframes gc-ici { 50% { transform: translate(-50%, -50%) scale(1.07); } }
+button.gc-branche:hover, button.gc-branche:active { transform: translate(-50%, -50%) scale(1.05); }
+.gc-branche:focus-visible, .gc-coeur:focus-visible { outline: none; } .gc-branche:focus-visible .gc-nom, .gc-coeur:focus-visible .gc-nom { outline: 3px solid #1d2342; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .gc-branche { transition: none; } .gc-ici { animation: none; } .gc-ici .gc-vue { box-shadow: 0 0 0 5px #fff, 0 0 0 9px var(--c); } }

@@ -43,7 +43,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## Le site
 - [K3](tickets/K3.md) Le graphisme suit le niveau, dans tous les jeux
-- [X5](tickets/X5.md) L’examen, comme dans la vraie vie, avec ou sans temps
 - [X4](tickets/X4.md) Une vraie application, Android et Apple
 - [X3](tickets/X3.md) Vidéos de Khan Academy
 - [C1](tickets/C1.md) Safari : série difficile
@@ -58,6 +57,8 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [K34](tickets/K34.md) Les grandes cartes, la suite : vivant, français, musique, arts
+- [GR21](tickets/GR21.md) Les grandes cartes : quelques images à faire nous-mêmes
 - [GR22](tickets/GR22.md) Le safari de près, les derniers détails
 - [GR20](tickets/GR20.md) Cahier sur tablette : les pages encore un peu vides
 - [H19](tickets/H19.md) Les grandes découvertes : de vrais portraits
@@ -65,9 +66,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [K32](tickets/K32.md) Calculer malin, la suite
 - [GR19](tickets/GR19.md) Jouer ensemble : les instruments de chaque pays
 - [K28](tickets/K28.md) Prendre du recul : plusieurs petites histoires autour d’une chose, et des questions
-- [K29](tickets/K29.md) Structurer : la carte d’ensemble d’abord, le détail ensuite
 - [H18](tickets/H18.md) Le sens des mots dans leur langue d’origine
-- [K27](tickets/K27.md) Sentir les nombres, la suite
 - [GR18](tickets/GR18.md) La scène : un haka, avec des personnes maories
 - [M7](tickets/M7.md) Les grandes découvertes : relire les faits dits de mémoire
 - [M6](tickets/M6.md) La scène : faire relire les huit danses par des personnes qui les dansent
