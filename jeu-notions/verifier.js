@@ -56,6 +56,8 @@ require('./schemas-donnees.js'); var GS = GrandsSchemas, vusS = {}; GS.ailleurs.
   s.suite.forEach(function (x) { var f = path.join(D, x[0].replace(/#.*/, '')); ok(fs.existsSync(/\/$/.test(x[0]) ? path.join(f, 'index.html') : f), s.id + ' : ' + x[0]); }); });
 // la carte : la place des idées, les routes, les décors
 require('./verifier-carte.js')(ok, N);
+// l'entrée : trois mondes et leurs balades
+require('./verifier-entree.js')(ok, C, N);
 // le fil des années : les petits jeux et leurs textes
 require('./verifier-annees.js')(ok, C, ESSAIS);
 console.log(n + ' contrôles, ' + (ko ? ko + ' ratés' : 'tout est bon')); process.exit(ko ? 1 : 0);
