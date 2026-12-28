@@ -3192,3 +3192,22 @@ Images : 12 dessins faits ici (`univers/grandes-cartes-images.js`), dont le cara
 
 - Les matières des quinze œuvres sont celles de leurs fiches (`jeu-grandes-oeuvres/oeuvres.js`). « Plus de 1 500 ans » pour la pierre : le pont du Gard, les années 50, et la mosaïque, les années 400. La peinture à l’huile qui sèche lentement, le bois que l’on taille et le métal que l’on coule : de mémoire.
 - « À quoi sert une musique ? » est un classement à nous, en trois réponses ; une musique peut en avoir plusieurs. « Écrites pour des élèves » : Bach (1722), Purandara Dasa et Mozart (1788), déjà vérifiés plus haut.
+
+## La petite boutique (`jeu-monnaie/boutique.html`, ticket W7, 28 décembre 2026)
+
+Comment c’est vérifié : par des recherches le 28 décembre 2026. **Aucune page n’a pu être ouverte** (le réseau de l’atelier les refuse) : seulement les extraits et les résumés que donne la recherche. Les journées, les prix et les bénéfices sont inventés pour le jeu, et refaits par `node jeu-monnaie/verifier-boutique.js`.
+
+| Ce que dit le jeu | Vérification | Source (extrait seulement) |
+|---|---|---|
+| « Boutique » : du grec « apothêkê », lieu de dépôt, magasin ; « bouticle » au XIIIe siècle ; « apothicaire » est de la même famille | confirmé ; l’Académie dit « probablement » par le provençal | [Académie](https://dictionnaire-academie.fr/article/A9B1904) ; [Kaikki](https://kaikki.org/dictionary/All%20languages%20combined/meaning/b/bo/boutique.html) |
+| Le prix affiché, le même pour tous, à partir de 1852 chez Aristide Boucicaut ; on peut entrer sans acheter | confirmé ; un autre texte donne la place à Xavier Ruel, en 1856 : le jeu dit que l’on ne sait pas bien qui fut le premier. Le nom du magasin n’est pas écrit : c’est une marque d’aujourd’hui | [Fondation Napoléon](https://www.napoleon.org/histoire-des-2-empires/articles/les-grands-magasins-sous-le-second-empire) ; [EBSCO](https://ebsco.com/research-starters/history/modern-department-store-opens-paris) |
+| Des limonadiers réunis à Paris en 1676, seuls à pouvoir vendre ; un réservoir sur le dos | répété partout, sans texte de l’époque : le jeu écrit « dit-on ». La phrase sur le client qui ne peut plus comparer est à nous | [Wikipedia, Lemonade](https://en.wikipedia.org/wiki/Lemonade) |
+| « Bénéfice » : du latin « beneficium », bienfait (bene, facere) ; XIIIe siècle ; le sens de gain vient du droit | confirmé | [Académie](https://dictionnaire-academie.fr/article/A9B0824) ; [Larousse](https://www.larousse.fr/dictionnaires/francais/benefice) |
+| « Banque » : de l’italien « banca », table du changeur ; fin du XVe siècle | confirmé | [Académie, Dire, ne pas dire](https://dictionnaire-academie.fr/article/DNP0583) ; [Etymonline](https://www.etymonline.com/fr/word/bank) |
+| « Banqueroute » : de « banca rotta », banc rompu | le mot est confirmé ; le banc que l’on brisait vraiment, non : le jeu dit « on raconte » | [Wiktionary](https://en.wiktionary.org/wiki/banqueroute) |
+| **Légende** : les soldats romains payés en sel. Aucun texte ancien ne le dit ; ils recevaient des pièces. Pline rapproche déjà « salarium » de « sal ». « L’argent du sel » vient de dictionnaires des années 1700 | confirmé par plusieurs textes, qui s’appuient surtout sur Peter Gainsford, helléniste | [Kiwi Hellenist](https://kiwihellenist.blogspot.com/2017/01/salt-and-salary.html) |
+| Parmi les plus anciennes pièces connues : la Lydie, or et argent mêlés, une tête de lion, entre 650 et 560 avant notre ère selon les pièces | confirmé ; le jeu dit « environ 2 600 ans », et que l’on ne sait pas qui les a frappées | [World History Encyclopedia](https://www.worldhistory.org/image/5877/the-earliest-coins-from-lydia/) |
+| « % » vient de « per cento » ; aucun signe connu avant 1425 | confirmé | [Wikipedia, Percent sign](https://en.wikipedia.org/wiki/Percent_sign) |
+
+- **Simplifié** : un citron donne un verre ; les mêmes clients reviennent chaque jour, avec la même limite. C’est ce qui permet de comparer deux journées. Une vraie limonade se fait plutôt avec deux citrons par litre (recette courante, sans source).
+- Les ruses de calcul sont recalculées à partir de leur texte. Les personnages viennent de `joueurs/joueurs.js`, le reste est dessiné ici.

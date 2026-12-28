@@ -393,3 +393,10 @@ body[data-age="4"] .etape .nom { font-size: clamp(13px, 2vmin, 18px); font-weigh
   .rayon .objet { width: min(21%, 22cqh); } .rayon .objet:nth-child(n+5) { display: none; }
 }
 @media (orientation: landscape) and (max-height: 480px) { .carte .etiq.long { max-width: 104%; } .carte .etiq.long b { white-space: normal; text-align: center; line-height: 1; font-size: 16px; padding-left: 0; } .carte .etiq.long b i { display: block; font-size: 10px; } }
+
+/* la porte de la petite boutique (boutique.html) */
+#versBoutique { flex: 1 1 100%; max-width: 520px; min-height: 68px; border: 4px solid var(--encre); border-radius: 24px; background: #dceefb; box-shadow: 0 6px 0 var(--encre); color: var(--encre); text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 4px 16px; }
+#versBoutique svg { width: clamp(48px, 9vmin, 76px); aspect-ratio: 1; flex: none; } #versBoutique b { font: 800 clamp(19px, 3.2vmin, 28px)/1.05 "Baloo 2", sans-serif; } #versBoutique i { display: block; font: 700 clamp(14px, 2.2vmin, 19px)/1.15 "Baloo 2", sans-serif; } #versBoutique:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--encre); }
+@media (max-width: 639px) { .ages { gap: 14px 10px; } }
+@media (orientation: portrait) and (max-height: 700px) { .age { min-height: 96px; } .age b { font-size: 40px; } }
+@media (orientation: landscape) and (max-height: 480px) { .ages { margin-top: 6px; gap: 10px; } .age { min-height: 78px; padding: 4px 8px 6px; } .age b { font-size: 34px; } #versBoutique { min-height: 56px; } #versBoutique svg { width: 42px; } }
