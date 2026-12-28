@@ -185,7 +185,7 @@ function versCarte() {
     b.addEventListener('click', function () { sons.clic(); lancer(i); });
     li.appendChild(b); ol.appendChild(li); 
   });
-  if (age === '4') parler(ditCarte = premier ? 'Bravo ! Tu as réussi toutes les missions. Tu peux rejouer celle que tu veux.' : 'Touche la mission qui bouge.');
+  if (age === '4') parler(ditCarte = !reste.length ? 'Bravo ! Tu as réussi toutes les missions. Tu peux rejouer celle que tu veux.' : 'Touche la mission qui bouge.');
 }
 
 /* ───── la boîte à outils d'une mission ───── */
