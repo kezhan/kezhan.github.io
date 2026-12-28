@@ -2415,7 +2415,7 @@ Lu en résumé de recherche, pas page entière.
 | `girafe` | camelopardalis ; zarafa ; 1827, de Marseille à Paris à pied en 41 jours ; La Rochelle | [Wikipedia, Zarafa](https://en.wikipedia.org/wiki/Zarafa_(giraffe)) ; [Observatoire de Paris](https://dictionary.obspm.fr/terms/camelopardalis) | extrait |
 | `orange` | naranga, narang, naranj, narancia, arancia ; le fruit avant la couleur ; geoluread, « jaune-rouge », en vieil anglais ; l’ierre | [etymonline](https://www.etymonline.com/word/orange) ; [Wikipedia, Orange (word)](https://en.wikipedia.org/wiki/Orange_(word)) ; [La langue française](https://www.lalanguefrancaise.com/dictionnaire/definition/lierre) | extrait |
 | `pizza` | mot écrit en latin médiéval à Gaète en 997, au sens de « fouace, galette » (Alain Rey), douze pizzas dues en redevance ; origine discutée : grec pitta, ou germanique bizzo, « bouchée » ; reine Margherita 1889 : aucun journal de l’époque, lettre contestée ; spaghetti, « petites ficelles », de spago. De mémoire : margherita, la fleur ; maïs et poivron venus d’Amérique, olives, huile et fromage chez les Romains | [Wikimonde, Pizza](https://wikimonde.com/article/Pizza) ; [Fanpage](https://www.fanpage.it/la-pizza-il-piatto-napoletano-per-eccellenza-ma-anche-lorigine-della-parola-lo-e/) ; [National Geographic](https://www.nationalgeographic.com/history/history-magazine/article/pizza-margherita-may-be-fit-for-a-queen-but-was-it-named-after-one) ; [Merriam-Webster, spaghetti](https://www.merriam-webster.com/dictionary/Spaghetti) | extrait |
-| `piano` | piano, « doucement », et forte, « fort » ; Cristofori, inventaire de 1700 ; marteaux ; « gravicembalo col piano, e forte » en 1711 ; latin planus, « plat, uni », puis « doux ». De mémoire : le proverbe « chi va piano… », les nuances p et f, la plume du clavecin | [Académie française, pianoforte](https://www.dictionnaire-academie.fr/article/A9P2225) ; [Metropolitan Museum](https://www.metmuseum.org/essays/the-piano-the-pianofortes-of-bartolomeo-cristofori-1655-1731) ; [etymonline](https://www.etymonline.com/word/piano) | extrait |
+| `piano` | piano, « doucement », et forte, « fort » ; Cristofori, inventaire de 1700 ; marteaux ; « gravicembalo col piano, e forte » en 1711 ; latin planus, « plat, uni », puis « doux ». De mémoire : le proverbe « chi va piano… », les nuances p et f, la plume du clavecin. Photo : piano de 1720, [Metropolitan Museum, 89.4.1219](https://www.metmuseum.org/art/collection/search/501788), le plus vieux des trois conservés, accès libre | [Académie française, pianoforte](https://www.dictionnaire-academie.fr/article/A9P2225) ; [Metropolitan Museum](https://www.metmuseum.org/essays/the-piano-the-pianofortes-of-bartolomeo-cristofori-1655-1731) ; [etymonline](https://www.etymonline.com/word/piano) | extrait |
 | `the` | « te » du Fujian par la mer, « cha » par la terre ; exception portugaise, par Macao ; qahwa, kahve, café | [Quartz](https://qz.com/1176962/map-how-the-word-tea-spread-over-land-and-sea-to-conquer-the-world) ; [WALS, chapitre 138](https://wals.info/chapter/138) ; [etymonline, coffee](https://www.etymonline.com/index.php?term=coffee) | extrait |
 
 - Dessinés pour le jeu, pas historiques : les gestes, les cartes de géographie simplifiées, le journal de Boston, la scène de théâtre.
@@ -2854,8 +2854,15 @@ Les pages elles-mêmes n’ont pas pu être ouvertes : seuls des extraits de rec
 - **Compter des pois**. Confirmé : 6 022 jaunes et 2 001 verts, près de 29 000 plantes, Fisher en 1936, les calculs refaits depuis (openstax.org, jic.ac.uk). Calculé : une lettre de chaque parent, au hasard.
 - **Le vieux livre**. Confirmé : Ge Hong vers 340 et « une poignée d’armoise », l’échantillon 191 du 4 octobre 1971, l’essai sur elle-même, 21 malades à Hainan en 1972, le Projet 523, le prix Nobel de 2015 (PMC4966551, PMC6254926, nobelprize.org). Modèle : la courbe de la chaleur et la part des tiges ; le vrai liquide était de l’éther, le jeu dit seulement « un liquide qui bout à 35 degrés », et la maison ne propose que du thé.
 - **La bonne expérience**. Confirmé : Darwin, ses vers, le piano et le basson (darwinproject.ac.uk/earthworms) ; une étude de 2021 sur de très petits vers et le son dans l’air (nationalgeographic.com) ; Pasteur et le ballon à col de cygne ; Zhang Heng, 132, mécanisme inconnu (sciencemuseumgroup.org.uk, scmp.com). L’appareil est dessiné d’après les récits : personne ne sait à quoi il ressemblait vraiment.
+- **Les becs des pinsons**. Confirmé : les oiseaux mal rangés par île, dit par Darwin lui-même (texte du Voyage du Beagle), Gould en 1837, Malthus en octobre 1838, la lettre de Wallace en 1858 (texte de l’Autobiographie), la lecture du 1er juillet 1858 sans aucun des deux ; Daphne Major en 1977, plus de mille oiseaux morts sur mille deux cents, un bec moyen de 9,2, puis 9,9, puis environ 9,7 mm (pbs.org, open.edu). Donné comme une légende : tout comprendre sur place. Modèle : deux cents oiseaux, une chance de vivre qui monte avec l’épaisseur du bec, sept dixièmes d’héritage ; les réglages sont choisis pour retrouver ces trois nombres, et l’intégrale les redonne. Les « petits au hasard » et les « becs tous pareils » n’existent que dans le jeu.
+- **Le col de cygne**. Confirmé : Redi en 1668, Needham, Spallanzani, les ballons de 1860 (la cour tous, le Jura 8, 850 m 5, la Mer de Glace 1 sur 20) (pasteur.fr, artsandculture.google.com), le foin de Pouchet et ses germes résistants, expliqués par Tyndall en 1877. Discuté, et dit discuté : ce que Pasteur aurait dû répondre à Pouchet (Farley et Geison). Pas confirmé, donc pas dit : les ballons d’époque encore clairs aujourd’hui. Modèle : des microbes qui doublent toutes les deux heures ; les jours exacts sont les nôtres. Image : savant.webp (1925.1056), une caricature qui n’est pas Pasteur.
+- **Les huit dragons**. Confirmé : 132, un vase d’environ deux mètres, plus aucun morceau, le poteau debout de Wang Zhenduo en 1951, le poids pendu de Feng Rui, la reconstitution retirée des livres de classe chinois vers 2017 (channelnewsasia.com, en.wikipedia.org/wiki/Zhang_Heng). Discuté : la date du messager (134, 138 ou 143) ; le jeu n’en donne aucune. Modèle : un pendule de trois secondes, le sol qui pousse d’abord d’un seul côté ; en vrai, les premières ondes et leurs directions sont plus compliquées, et le jeu le dit. Le second vase, dans une autre ville, est inventé, et le jeu dit « imagine ». Image : miroir.webp (1915.606).
+- **Le puzzle des continents**. Confirmé : Francfort le 6 janvier 1912, des forces des millions de fois trop faibles, le départ du 1er novembre 1930 avec Villumsen, le corps retrouvé le 12 mai 1931, Marie Tharp en 1952, les ponts de terre, le mésosaure d’eau douce, l’océan ouvert il y a environ 138 millions d’années, quelques centimètres par an (usgs.gov, geolsoc.org.uk, en.wikipedia.org/wiki/Alfred_Wegener). Calculé : les vrais contours de Natural Earth (domaine public, naturalearthdata.com), côtes et bords sous la mer, `outils/continents.js` ; la place trouvée tourne autour d’un pôle à 45° N et 31° O, de 56 degrés, contre 44° N, 30,6° O et 57 degrés pour Bullard en 1965. Le vide moyen est mesuré le long d’un morceau fixe de la côte d’Afrique : un autre choix donnerait d’autres kilomètres. Les cinq endroits où creuser sont placés à la main.
+- **Autour de ces quatre découvertes** (le mot, ce que cela a changé). Lu en extraits : evolutio, dérouler un rouleau, et Darwin qui évitait le mot (blog.oup.com/2015/05/word-evolution-etymology, wordorigins.org) ; les microbes résistants qui se multiplient (cdc.gov/antimicrobial-resistance) ; « microbe », Sédillot, 1878 (PMC9242121 ; un linguiste grec discute la formation du mot) ; Lister en 1867, qui cite « les recherches de Pasteur » (sourcebooks.web.fordham.edu/mod/1867lister.asp) ; houfeng didong yi (ebsco.com, tidsskrift.dk) et l’idée des souffles sous la terre, dite « peut-être » (satyori.com, source faible) ; seismos et graphein (etymonline.com, cnrtl.fr) ; l’onde rapide puis l’onde qui casse, quelques secondes d’avance (usgs.gov, earthquake.ca.gov) ; Pangée, une seule fois dans le livre de 1920 (gsa.confex.com) ; l’Inde et l’Asie, 40 à 50 millions d’années (pubs.usgs.gov/gip/dynamic/himalaya.html).
 
-**De mémoire**, sans extrait : le tour de la Terre par les pôles (40 008 km) ; Archimède qui écrivait à Ératosthène ; les élèves de Mozi et al-Farisi ; Stevin et de Groot en 1586 ; l’erreur de Galilée en 1604, son livre de 1638, le luth et l’hypothèse de Drake ; le marteau et la plume sur la Lune ; les cinq puis sept couleurs, 1704 et la mort de Hooke, les treize pouces un quart de la tache de Newton ; la phrase d’Ada sur la musique, ses sept notes, et la réponse de Turing ; Gordon en 1795 et Holmes en 1843, les mères qui demandaient l’autre salle ; 1866, 1900 et la mort de Mendel ; la valeur 0,9 pour la chalcolite fabriquée, les 400 fois, le Nobel de 1903 et la mort de Marie Curie ; le télescope interdit à Henrietta Leavitt et la pente de sa règle ; le pont d’oxygène et les 35 degrés ; le messager de l’an 138 ; Wegener, cru une trentaine d’années après sa mort. Aucune personne du métier n’a encore relu ce jeu.
+**Relu le 28 décembre 2026** (ticket M7), en extraits et dans quelques vieux textes entiers : la Méthode d’Archimède adressée à Ératosthène ; l’image renversée des élèves de Mozi ; la boule de verre d’al-Farisi ; Stevin et de Groot en 1586 ; l’erreur de Galilée en 1604, son livre de 1638, le luth de son père, l’hypothèse de Drake ; le marteau et la plume en 1971 ; la tache de Newton (treize pouces un quart sur deux et cinq huitièmes, à vingt-deux pieds), cinq puis sept couleurs, 1704 après la mort de Hooke ; les sept notes d’Ada, sa phrase sur la musique et la réponse de Turing ; Gordon en 1795, Holmes en 1843, les mères qui demandaient l’autre salle ; 1866, 1900 et la mort de Mendel ; les 400 fois, le Nobel de 1903, la mort de Marie Curie ; le pont d’oxygène et les 35 degrés. **Corrigé** : le télescope « interdit » à Henrietta Leavitt n’était pas confirmé, la phrase est changée ; le messager n’a plus de date.
+
+**De mémoire**, encore : le tour de la Terre par les pôles (40 008 km) ; la pente exacte de la règle de Leavitt ; la valeur 0,9 pour la chalcolite fabriquée (un extrait dit « environ deux fois et demie moins que l’uranium », ce qui s’accorde) ; les cartes, le globe et les poèmes de Zhang Heng ; la mesure des continents depuis l’espace. Aucune personne du métier n’a encore relu ce jeu.
 
 ## Sentir les nombres : les vitesses (jeu-aeroport/vitesse.html, 28 décembre 2026)
 Lu dans des extraits de recherche, pas dans les pages entières. Les calculs sont refaits par `node jeu-aeroport/verifier-vitesse.js`.
@@ -2864,3 +2871,93 @@ Lu dans des extraits de recherche, pas dans les pages entières. Les calculs son
 - **Concorde et l’éclipse** du 30 juin 1973 : 74 minutes, contre 7 minutes 4 secondes au plus au sol. Les sources donnent de 2 200 à 2 519 km/h : on dit « plus de 2 000 » (en.wikipedia.org/wiki/1973_Concorde_eclipse_flight, livescience.com).
 - **La station spatiale**, 27 600 km/h (cnes.fr/dossiers/stations-orbitales) ; **la Terre autour du Soleil**, 107 000 km/h (maths-et-tiques.fr) ; **le guépard**, plus de 110 km/h en pointe (futura-sciences.com).
 - **De mémoire, à recouper** : le TGV à 320 km/h en service, l’escargot à 0,05 km/h, le vélo tranquille à 15 km/h, le terrain de foot d’environ 100 m, le meilleur coureur près de 45 km/h.
+
+## Pourquoi cette année-là ? (jeu-frise/annees.html, 28 décembre 2026)
+
+Douze années, chacune avec deux événements avant et deux après (jeu-frise/liste-annees.js). Les dates ont été contrôlées par des recherches sur Internet, le plus souvent dans des extraits de pages et non dans les pages entières. Un lien par année, montré à la fin de la fiche :
+
+- 1455 (imprimerie) : https://www.ebsco.com/research-starters/history/gutenberg-pioneers-printing-press
+- 1492 (colomb) : https://ebsco.com/research-starters/history/columbus-departs-new-world
+- 1609 (lunette) : https://www.loc.gov/collections/finding-our-place-in-the-cosmos-with-carl-sagan/articles-and-essays/modeling-the-cosmos/galileo-and-the-telescope/
+- 1769 (vapeur) : https://www.worldhistory.org/Watt_Steam_Engine
+- 1789 (revolution) : https://alphahistory.com/frenchrevolution/harvest-failures/
+- 1879 (ampoule) : https://ethw.org/Edison%27s_Incandescent_Lamp
+- 1886 (voiture) : https://dpma.de/english/our_office/publications/ingeniouswomen/berthabenz/index.html
+- 1903 (avion) : https://airandspace.si.edu/researching-wright-way
+- 1928 (penicilline) : https://www.worldhistory.org/article/2490/discovery-of-penicillin/
+- 1948 (droits) : https://www.un.org/en/about-us/udhr/history-of-the-declaration
+- 1969 (lune) : https://millercenter.org/the-presidency/educational-resources/space-race
+- 1989 (web) : https://home.cern/science/computing/the-birth-of-the-web/short-history-web/
+
+Autres pages : Luther et l'imprimerie, https://courses.lumenlearning.com/suny-fmcc-worldhistory/chapter/the-printing-revolution/ ; la course à l'espace, https://courses.lumenlearning.com/atd-herkimer-worldhistory2/chapter/the-space-race ; la locomotive de 1804 et la « Fusée » de 1829, https://courses.lumenlearning.com/suny-worldhistory/chapter/25-5-2-the-first-locomotives/ ; l'iPhone, 29 juin 2007, https://www.history.co.uk/this-day-in-history/29-june/first-generation-iphone-goes-on-sale-in-us
+
+À savoir :
+- Les causes de 1789 se discutent : la fiche le dit. La dette de la guerre d'Amérique n'en est qu'une.
+- Villes avec une imprimerie en 1500 : de 236 à plus de 270 selon les pages ; on écrit « plus de 200 ».
+- 1769 est l'année du brevet de Watt, pas celle de la première machine à vapeur (Newcomen, vers 1712) ; « quatre fois moins de charbon » se compare à celle de Newcomen.
+- 1876 pour le moteur d'Otto et 1712 pour Newcomen : dates d'usage, à recouper.
+- « N fois le temps qui va des parents aux enfants » : on compte 25 ans, un ordre de grandeur.
+- Les mauvaises raisons proposées sont inventées, et choisies pour être fausses sans discussion.
+
+## Calculer malin (jeu-tables/ruses.js, 28 décembre 2026)
+Pages lues dans des extraits de recherche.
+- « Digit », du latin *digitus*, doigt : [Merriam-Webster](https://www.merriam-webster.com/dictionary/digit). Le lien avec le compte sur les doigts est l'explication courante ; le jeu dit « sans doute ».
+- « Calcul », du latin *calculus*, petit caillou, et les jeunes Romains qui apprenaient à compter avec : [Académie française](https://www.dictionnaire-academie.fr/article/DNP0615).
+- Les scribes d'Égypte multipliaient en doublant ; papyrus Rhind, copié par Ahmès, vers 1650 ou 1550 avant J.-C. selon les pages (le jeu dit « plus de 3 500 ans ») : [MacTutor](https://mathshistory.st-andrews.ac.uk/HistTopics/Egyptian_papyri/). La ressemblance avec les ordinateurs (décaler et ajouter) vient de nos connaissances.
+- Gauss et la somme de 1 à 100 : le premier récit, celui de Sartorius en 1856, ne donne ni ces nombres ni la méthode : [Brian Hayes, American Scientist](https://www.americanscientist.org/article/gausss-day-of-reckoning). Le jeu le dit.
+- Compter, raisonner à partir de ce qu'on sait, puis savoir (Baroody) : c'est l'ordre du jeu ; [revue de la littérature, Everyday Mathematics](https://www.mheducation.com/unitas/school/explore/research/em-review-literature-for-facts-strand.pdf).
+
+## Les meilleures pédagogies (joueurs/pedagogies.html, 28 décembre 2026)
+
+Cherché matière par matière. Presque tout a été lu en extraits ou en résumés, pas en entier. Chaque fiche porte son degré de preuve ; il est de nous.
+
+Dans toutes les matières :
+- Chercher dans sa tête : Dunlosky, 2013, https://www.aft.org/ae/fall2013/dunlosky ; Karpicke et ses collègues, 2016, https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4786565/
+- Revenir plus tard : Dunlosky, 2013, https://www.aft.org/ae/fall2013/dunlosky ; Paul Nation, https://en.wikipedia.org/wiki/Paul_Nation
+- Mélanger les exercices : L’essai de 2020, relu par le ministère américain, https://ies.ed.gov/ncee/wwc/Study/89950 ; L’autre étude, 2023, https://nber.org/system/files/working_papers/w31853/w31853.pdf
+- Comprendre une erreur : Les exemples faux, une étude, https://par.nsf.gov/servlets/purl/10155532 ; Une revue, 2025, https://link.springer.com/article/10.1007/s10648-025-10071-x
+- Prévoir, puis vérifier : Le tableau de l’EEF, https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/metacognition-and-self-regulation
+
+Le calcul :
+- Toucher, dessiner, puis écrire : Fyfe et ses collègues, 2014, https://pc.cogs.indiana.edu/?p=885 ; EEF, les objets à manipuler, https://educationendowmentfoundation.org.uk/early-years/maths/use-manipulatives-and-representations-to-develop-understanding ; La méthode de Singapour, https://wikipedia.com/wiki/Singapore_math
+- Le jeu de l’oie des nombres : Siegler et Ramani, 2008, https://pubmed.ncbi.nlm.nih.gov/18801120/ ; Relu par le ministère américain, https://ies.ed.gov/ncee/WWC/Study/73725
+- Réinventer les mathématiques : L’institut Freudenthal, https://www.uu.nl/en/research/freudenthal-institute/realistic-mathematics-education
+
+La physique et les sciences :
+- La main à la pâte : La main à la pâte, https://journals.openedition.org/ries/708 ; Lazonder et Harmsen, 2016, https://research.utwente.nl/en/publications/meta-analysis-of-inquiry-based-learning-effects-of-guidance/
+- Prévoir, regarder, expliquer : Le NZCER, Nouvelle-Zélande, https://arbs.nzcer.org.nz/node/7187 ; Les idées fausses en sciences, https://ascd.org/el/articles/predicting-student-misconceptions-in-science
+
+L’histoire :
+- Faire comme un historien : Reisman, 2012, https://s3.amazonaws.com/fi-courses/dldl/unit_1/Reisman%202012.pdf
+- Le temps, avec des images et des histoires : Cooper, 2005, https://insight.cumbria.ac.uk/82/1/Cooper_HistoryInPrimary.pdf
+
+L’art :
+- Trois questions devant une image : Housen et Yenawine, le guide, https://sjmusart.org/sites/default/files/uploads/files/Understanding%20Basics.pdf ; En classe, https://www.ascd.org/el/articles/permission-to-ponder
+- Les cent langages : Loris Malaguzzi, https://en.wikipedia.org/wiki/Loris_Malaguzzi
+- Dessiner pour retenir : Université de Waterloo, https://uwaterloo.ca/news/news/need-remember-something-better-draw-it-study-finds
+
+La musique :
+- Chanter avant de lire : Kodály, Orff, Dalcroze, https://nafme.org/blog/kodaly-orff-and-dalcroze-a-whos-who-and-whats-what/ ; L’étude hongroise, 2019, https://real.mtak.hu/115148/1/Lukacs_Honbolygo_2019-Task-dependent_mechanisms_real.pdf
+- Le rythme avec tout le corps : Les approches de la musique, https://courses.lumenlearning.com/suny-music-and-the-child/chapter/chapter-4-approaches-to-music-education-2/
+- Comme une langue maternelle : Les approches de la musique, https://milnepublishing.geneseo.edu/music-and-the-child/chapter/chapter-4/
+
+Lire et écrire :
+- Une lettre, un son, dans l’ordre : National Reading Panel, https://www.nichd.nih.gov/research/supported/nrp ; La note du Conseil scientifique, https://www.csen.education.gouv.fr/wp-content/uploads/2026/03/31567a3b-300a-441a-983c-e0a572156f0f-Note11CSENVersionanglaisdefformateV2.pdf
+- Écrire pour de vrai : Unesco, Célestin Freinet, https://webarchive.unesco.org/web/20191121002118/http://www.ibe.unesco.org/sites/default/files/freinetf.pdf
+
+Les langues :
+- Écouter et bouger d’abord : La méthode d’Asher, https://en.wikipedia.org/wiki/Total_physical_response ; Les gestes et les mots, une revue, https://link.springer.com/article/10.1007%2Fs10648-020-09527-z
+- Quatre parts égales : Paul Nation, https://en.wikipedia.org/wiki/Paul_Nation
+
+Penser et grandir :
+- Aide-moi à faire seul : La revue de 2023, https://pmc.ncbi.nlm.nih.gov/articles/PMC10406168/ ; L’essai de 2025, https://pmc.ncbi.nlm.nih.gov/articles/PMC12582262/
+- Philosopher ensemble : Le second essai, 2021, https://educationendowmentfoundation.org.uk/projects-and-evaluation/projects/philosophy-for-children-effectiveness-trial/ ; Le premier essai, 2015, https://educationendowmentfoundation.org.uk/projects-and-evaluation/projects/philosophy-for-children
+
+À savoir :
+- L'essai sur les exercices mélangés (787 élèves) et l'autre étude (gain plus petit, rien de plus après un an) concernent des enfants plus grands que la plupart des joueurs.
+- Le tableau de l'EEF change : sept ou huit mois pour la métacognition selon les mises à jour.
+- Philosophie pour enfants : le second essai (NFER, 2021, 75 écoles et 123 témoins) ne retrouve pas le gain du premier.
+- Trois questions devant une image, les cent langages, Orff, Dalcroze, Suzuki, Freinet, Freudenthal : pas d'étude indépendante trouvée. Ne pas les dire « prouvés ».
+- Dessiner pour retenir : des adultes, des mots seuls.
+- Tagore, Cuisenaire, Dienes, Froebel, Vygotski, Freire : cherchés trop vite ou pas du tout, donc absents. À ajouter avec leurs sources.
+- 2, 7, 21 et 60 jours : un choix raisonnable, pas un chiffre tiré d'une étude.

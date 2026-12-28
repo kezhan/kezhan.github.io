@@ -131,7 +131,7 @@
     $('#pts').innerHTML = C ? '' : [0, 1, 2, 3, 4].map(function (j) { return '<i class="' + (j < k ? 'ok' : j === k ? 'ici' : '') + '"></i>'; }).join(''); if (C) $('#titre').textContent = 'Question ' + (k + 1) + ' sur ' + C.lignes.length;
     $('#dit').textContent = propre(q.dit); $('#aide').hidden = true; $('#aide').textContent = ''; var s = $('#scene'); s.className = (C ? 'muette ' : '') + 't-' + q.type + (q.etroit ? ' etroit' : '') + (q.classe ? ' ' + q.classe : '') + (q.large ? ' large' : '') + (prog.max > 1000 ? ' grands' : ''); s.innerHTML = '<div class="vue">' + (q.vue || '') + '</div><div class="reponse"></div>'; $('#bas').innerHTML = '';
     if (!q.vue) $('.vue', s).hidden = true; T[q.type]($('.reponse', s), $('.vue', s)); coller(s); if (q.regle) { var b = bouton(q.geste || 'Poser ' + (q.outil || 'la règle'), 'clair', function () { s.classList.toggle('pose'); }); $('#bas').appendChild(b); }
-    consigne(); aRedire = q.voix || null; if (!proposerMain()) dire(q.voix || q.dit); plusTard(function () { pret = true; }, 250); window.scrollTo(0, 0);
+    consigne(); aRedire = q.voix || null; if (!proposerMain()) dire(q.voix || q.dit); plusTard(function () { pret = true; }, 250); window.scrollTo(0, 0); Taille.neuve();
   }
   /* Écrire à la main, de temps en temps (a-la-main.js) : une question par feuille au plus, jamais la première (donc jamais deux de suite), jamais au contrôle, et seulement si la réponse est courte. */
   var aMain = { des: 9, fait: true }, parMain = null, ecrite = null;
