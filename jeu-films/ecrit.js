@@ -14,7 +14,7 @@
     var M = racine.Modeles, t = [], x = 0;
     if (style === 'chinois') mot.split('').forEach(function (c) { CHINOIS[c].forEach(function (l) { t.push(pas(l.map(function (p) { return { x: p[0] + x, y: p[1] }; }), 6)); }); x += 330; });
     else if (style === 'signes') SIGNES[mot].forEach(function (l) { t.push(pas(l.map(function (p) { return { x: p[0], y: p[1] }; }), 6)); });
-    else if (style === 'chiffres') mot.split('').forEach(function (c) { var f = M.serie('chiffre', [c])[0].traits, b = boite(f.map(function (u) { return u.pts; })); f.forEach(function (u) { t.push(u.pts.map(function (p) { return { x: p.x - b.x0 + x, y: p.y }; })); }); x += b.x1 - b.x0 + 60; });
+    else if (style === 'chiffres') mot.split('').forEach(function (c) { if (c === '−') { t.push(pas([{ x: x, y: -150 }, { x: x + 105, y: -150 }], 6)); x += 165; return; } var f = M.serie('chiffre', [c])[0].traits, b = boite(f.map(function (u) { return u.pts; })); f.forEach(function (u) { t.push(u.pts.map(function (p) { return { x: p.x - b.x0 + x, y: p.y }; })); }); x += b.x1 - b.x0 + 60; });
     else t = (style === 'caps' ? M.capitales(mot.toUpperCase()) : M.mot(mot)).traits.map(function (u) { return u.pts; });
     return { traits: t, b: boite(t) };
   }
