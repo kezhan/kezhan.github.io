@@ -1,6 +1,6 @@
 /* « Avec mes briques » : l'accueil (les modèles, les questions), mes briques (on touche, on compte), un modèle à monter en 3D, ses questions (enigmes.js), et la table libre.
  * Les lois des briques : pieces.js ; les modèles : modeles.js ; la 3D : vue.js, chargée seulement quand on ouvre la table ; les dessins plats : dessins.js.
- * « À essayer sur la vraie table » : les six essais de joueurs/briques.js, joués par pile.js et essais.js (deviner, comprendre, faire en vrai, comparer). ?essai=pile ouvre le sien tout de suite.
+ * « À essayer sur la vraie table » : les sept essais de joueurs/briques.js, joués par pile.js, robot.js et essais.js (deviner, comprendre, faire en vrai, comparer). ?essai=pile ouvre le sien tout de suite.
  * Gardé sur l'appareil : briques-v1 { faits: { chien: 1, mur: 1… } } (joueurs.js en fait des points) ; briques-v1-journal { muet, sac: { b24: 6… }, creation: [pièces], vrai: { chien: 1 }, table: { pile: { … } } } (un essai commencé, qui attend d'être fait sur la vraie table).
  * Tout est ouvert, même sans avoir compté ses briques. Le niveau (Joueurs.difficulte), jamais affiché, choisit les mots, l'ordre des modèles, une pièce à la fois ou plusieurs, et la taille des questions. */
 (function () {
@@ -35,7 +35,7 @@
   var vue = null, attente = null, plat = false, gestes = {}, etatJeu = {};
   function montrer(e, titre) {
     tour++; S.taire(); fermer(); ecran = e; gestes = {}; etatJeu = {}; niv = tranche(); var table = e !== 'accueil' && e !== 'sac'; document.body.className = table ? 'e-stand' : ''; document.body.dataset.ecran = e; ['accueil', 'sac', 'stand'].forEach(function (s) { $('#' + s).hidden = s !== (table ? 'stand' : e); });
-    $('#maison').hidden = e === 'accueil'; $('#retour').hidden = e !== 'accueil'; $('#titre').textContent = insec(titre || 'Avec mes briques'); $('#outils').innerHTML = ''; $('#bDessus').setAttribute('aria-pressed', 'false'); scrollTo(0, 0); if (vue) { vue.vider(); vue.plaque(0); vue.ombrePiece(null); vue.evt.touche = vue.evt.saisir = null; vue.bord(null); vue.dezoom(); } if (window.Cordes) window.Cordes.taire();
+    $('#maison').hidden = e === 'accueil'; $('#retour').hidden = e !== 'accueil'; $('#titre').textContent = insec(titre || 'Avec mes briques'); $('#outils').innerHTML = ''; $('#tapis').hidden = true; $('#tapis').innerHTML = ''; $('#bDessus').setAttribute('aria-pressed', 'false'); scrollTo(0, 0); if (vue) { vue.vider(); vue.plaque(0); vue.ombrePiece(null); vue.evt.touche = vue.evt.saisir = null; vue.bord(null); vue.dezoom(); } if (window.Cordes) window.Cordes.taire();
   }
   // la 3D arrive ; en attendant, ou si l'appareil n'en a pas, le dessin plat de « liste » reste là. suite(vue ou null)
   function table(liste, suite) {
@@ -137,9 +137,9 @@
   /* ---------- les essais : deviner, comprendre, faire sur la vraie table, comparer ---------- */
   function essai(i, frais) {
     var e = ESSAIS.filter(function (x) { return x.i === i; })[0], F = window.Essais && window.Essais[i]; if (!e || !F) return accueil(); if (frais) delete enCours[i];
-    montrer(i, nomEssai(e)); if (enCours[i] && [0, 1, 2].indexOf(enCours[i].n) >= 0) niv = enCours[i].n; table([piece(['b24', 0, 0, 0, 0, 'rouge'])], function (v) {
+    montrer(i, nomEssai(e)); if (enCours[i] && [0, 1, 2].indexOf(enCours[i].n) >= 0) niv = enCours[i].n; (F.plat ? function (_, f) { platDe(null); f(null); } : table)([piece(['b24', 0, 0, 0, 0, 'rouge'])], function (v) {
       var X = prete(v, 'e-' + i); X.e = e; X.memo = enCours[i] || null; X.marquer = fait;
-      if (!v) { outils(gros('retour', 'Voir les modèles'), { retour: accueil }); dit('Cet essai se montre en 3D, et cet appareil ne la montre pas. Mais la vraie table suffit : ' + F.court); return; }
+      if (!v && !F.plat) { outils(gros('retour', 'Voir les modèles'), { retour: accueil }); dit('Cet essai se montre en 3D, et cet appareil ne la montre pas. Mais la vraie table suffit : ' + F.court); return; }
       X.garder = function (o) { if (o) { o.n = niv; enCours[i] = o; } else delete enCours[i]; journal(); };
       // ce que l'enfant a constaté va aux missions : un parent dit oui. constat : 1 deviné, 2 presque, 3 surprise
       X.declarer = function (cle, nom, quoi, constat) { vrai['e-' + cle] = 1; X.garder(null); try { return !!(J && J.possible && J.actif() && window.Missions && window.Missions.essayer(J.actif().id, 'labo/briques/' + cle, nom, quoi, constat)); } catch (x) { return false; } };
