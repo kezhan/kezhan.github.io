@@ -1,7 +1,7 @@
 // La lignée « Garder la musique » : la partition, la boîte à musique, le phonographe, le disque de nombres, et l'autre branche, la bande magnétique. Même contrat que calculer.js.
 // Écrire l'ordre des notes, les faire rejouer par une machine, garder la forme d'une voix, la mesurer en nombres, la couper et la recoller.
-import { THREE, M, piece, pave, toile, plat } from './scene.js?v=11';
-import { etiquette, zone, socle, hasard } from './loin.js?v=11';
+import { THREE, M, piece, pave, toile, plat } from './scene.js?v=12';
+import { etiquette, zone, socle, hasard } from './loin.js?v=12';
 const PI = Math.PI, h = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), cyl = (r, l, n = 32, r2) => new THREE.CylinderGeometry(r2 === undefined ? r : r2, r, l, n), boule = (r, n = 24) => new THREE.SphereGeometry(r, n, Math.round(n * .7)), tour = (p, n = 48) => new THREE.LatheGeometry(p.map(q => new THREE.Vector2(...q)), n), nb = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'), s1 = (n, m) => n + ' ' + m + (n > 1 ? 's' : ''), un = l => l[h(0, l.length - 1)], melange = l => { const r = l.slice(); for (let i = r.length - 1; i > 0; i--) { const j = h(0, i); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const NOTES = ['do', 'ré', 'mi', 'fa', 'sol', 'la'], HZ = [523.25, 587.33, 659.26, 698.46, 783.99, 880], TONS = ['#e2543b', '#f08a2c', '#f2c02c', '#3fa66a', '#2f8fd0', '#9b62c9'], TITRE = '"Baloo 2", system-ui, sans-serif';
 
@@ -191,4 +191,5 @@ bande.defis = t => {
     { dire: 'Fabrique une bande de ' + n + ' secondes, pile. Chaque morceau dit combien il dure.', debut: o => o.mettre([]), but: o => o.valeur() === n || (o.valeur() < n ? 'Elle dure ' + s1(o.valeur(), 'seconde') + '. Il en manque ' + (n - o.valeur()) + '.' : 'Elle dure ' + o.valeur() + ' secondes : ' + (o.valeur() - n) + ' de trop.') },
     t < 1 ? { q: ['Un bruit ne nous plaît pas au milieu de la bande. Que fait-on ?', 'On coupe, et on recolle', 'On crie plus fort', 'On jette la machine', 'Des ciseaux, un peu de colle : le mauvais morceau s’en va, et la musique continue.'] } : t < 3 ? { q: ['La bande avance de 19 centimètres par seconde. Quelle longueur pour ' + q + ' secondes ?', 19 * q + ' cm', 19 + q + ' cm', 19 * q + 19 + ' cm', '19 × ' + q + ' = ' + 19 * q + '.'] } : { q: ['La bande avance de 19 centimètres par seconde. Quelle longueur pour ' + k + ' minute' + (k > 1 ? 's' : '') + ' ?', nb(1140 * k) + ' cm', nb(190 * k) + ' cm', nb(1900 * k) + ' cm', k * 60 + ' secondes : 19 × ' + k * 60 + ' = ' + nb(1140 * k) + ' cm, un peu plus de ' + Math.floor(11.4 * k) + ' mètres.'] }];
 };
+export { bouton, appuie };      // sert aussi à voler.js
 export default { partition, boite, phonographe, disque, bande };
