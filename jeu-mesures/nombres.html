@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>C’est combien, en vrai ? L’atelier des mesures</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Soixante girafes pour une tour Eiffel, un million de feuilles haut comme un immeuble : sentir les hauteurs, les poids, les durées, les foules et les grands nombres.">
+<meta name="theme-color" content="#f6e3c3">
+<link rel="icon" href="data:,">
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="nombres.css">
+</head>
+<body>
+<header>
+  <a class="tete" id="retour" href="./">‹ L’atelier</a><button type="button" class="tete" id="maison" hidden>‹ Les questions</button>
+  <b id="titre"></b><button type="button" class="tete rond" id="redire" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z"/></svg></button><button type="button" class="tete rond" id="son" aria-pressed="false" aria-label="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path class="ondes" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.600 7.600 0 0 1 0 11"/><path class="croix" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
+</header>
+<main id="page"><div id="scene"></div><div id="cote"><p id="dit" aria-live="polite"></p><div id="outils"></div></div></main>
+<script src="nombres-donnees.js"></script>
+<script src="nombres.js"></script>
+</body>
+</html>

@@ -2961,3 +2961,19 @@ Penser et grandir :
 - Dessiner pour retenir : des adultes, des mots seuls.
 - Tagore, Cuisenaire, Dienes, Froebel, Vygotski, Freire : cherchés trop vite ou pas du tout, donc absents. À ajouter avec leurs sources.
 - 2, 7, 21 et 60 jours : un choix raisonnable, pas un chiffre tiré d'une étude.
+
+## Sentir les nombres, la suite (jeu-mesures/nombres.html, 28 décembre 2026)
+
+Lu en extraits de pages :
+- Grande girafe, 5,5 m (les mâles : souvent de 4,7 à 5,3 m) : https://www.ifaw.org/au/animals/giraffes
+- Tour Eiffel, 330 m avec les antennes, depuis le 15 mars 2022 : https://sete.toureiffel.paris/sites/default/files/2024-07/TOUR%20EIFFEL%20-%20DOSSIER%20DE%20PRESSE%20JUILLET%202024.pdf
+- Everest, 8 848,86 m, mesure de 2020 : https://www.aljazeera.com/news/2020/12/8/mt-everest-nepal-china-announce-revised-height-at-8848-metres
+- Éléphant de savane mâle, environ 6 tonnes : https://www.wwf.org.uk/node/50661
+- Baleine bleue, de 50 à 150 tonnes le plus souvent, jusqu'à 199 : https://nammco.no/blue-whale/ (« jusqu'à 25 éléphants d'Afrique ») et https://thecanadianencyclopedia.ca/en/article/blue-whale
+- Papier de 80 g, environ 0,1 mm : https://papersizes.org/paper-weights.htm
+- Bord de l'espace, 100 km : une convention, discutée : https://www.space.com/karman-line-where-does-space-begin
+- La ligne des nombres et l'estimation : voir « Les meilleures pédagogies » (Siegler et Ramani).
+
+Calculs : 330 ÷ 5,5 = 60 ; 8 849 ÷ 330 = 26,8 ; 6 000 ÷ 20 = 300 ; 150 ÷ 6 = 25 ; un million de secondes = 11,57 jours ; un milliard = 31,7 ans.
+
+Ordres de grandeur, sans source : un enfant de 1,10 m et de 20 kg, un chat de 4 kg, une tasse de 10 cm, une chanson de 3 minutes, un étage de 3 m et un peu plus, un pas d'environ un mètre pour un adulte (moins pour un enfant : l'exercice dit « à peu près »).
