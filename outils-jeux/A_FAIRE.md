@@ -61,7 +61,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [Q8](tickets/Q8.md) Montrer au parent avec qui chaque jeu se joue
 - [D13](tickets/D13.md) Luxembourg en vrai : ses grands lieux en 3D, avec un secret à trouver sur place
 - [H23](tickets/H23.md) Des briques de construction : que faire avec les pièces que l'on a ?
-- [D12](tickets/D12.md) Un vrai lieu en 3D à explorer, plein de secrets utiles
 - [M10](tickets/M10.md) L’horloge : la dernière phrase coupée par le bravo
 - [K39](tickets/K39.md) Voir l'ensemble, relier, creuser : jeu par jeu
 - [H21](tickets/H21.md) La malle : quatre photos, et les fils des nouveaux mots
