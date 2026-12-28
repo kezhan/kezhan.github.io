@@ -59,6 +59,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR20](tickets/GR20.md) Cahier sur tablette : les pages encore un peu vides
 - [H19](tickets/H19.md) Les grandes découvertes : de vrais portraits
 - [H20](tickets/H20.md) Les grandes découvertes : autour des dix premières
 - [K32](tickets/K32.md) Calculer malin, la suite
@@ -69,7 +70,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [GR16](tickets/GR16.md) Le safari de près, la suite : capucin, toucan, vipère, museau du caïman
 - [GR18](tickets/GR18.md) La scène : un haka, avec des personnes maories
 - [M7](tickets/M7.md) Les grandes découvertes : relire les faits dits de mémoire
-- [P13](tickets/P13.md) Cahier : de plus grandes figures sur tablette
 - [M6](tickets/M6.md) La scène : faire relire les huit danses par des personnes qui les dansent
 - [K23](tickets/K23.md) Carte des idées : relire les lignes du programme des cinq familles de K2
 - [A17](tickets/A17.md) calligraphie au pinceau : essayer avec de vraies mains, et mieux voir le crochet oublié
