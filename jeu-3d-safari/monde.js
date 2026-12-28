@@ -6,6 +6,7 @@ import { MILIEUX, ANIMAUX } from './donnees.js';
 import { cherche, repos, petiteImage } from './chargeur.js';
 import { creeNature } from '../joueurs/nature3d.js';
 import { creePas } from '../joueurs/pas3d.js';
+import { creeBetes } from './betes.js';
 
 export { THREE };
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
@@ -86,8 +87,7 @@ let soleil, hemi, halo;
 const airs = {};                                         // poussière, insectes, neige, pluie, rais : chacun dans son milieu
 const groupes = [0, 1, 2, 3].map(() => new THREE.Group()), herbes = [0, 1, 2, 3].map(() => new THREE.Group());      // les herbes à part : elles ne cachent personne, et la caméra ne les évite pas
 const matDecor = N.habille(new THREE.MeshLambertMaterial({ vertexColors: true }));
-const matBete = N.habille(new THREE.MeshLambertMaterial({ vertexColors: true }), { peau: { finesse: 2.2, force: .42 } });
-const matMeche = N.habille(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { peau: { finesse: 3, force: .5 } });
+const B = creeBetes(THREE, N, { calme });                 // la peau, les yeux et les poils des animaux : voir betes.js
 const matSol = N.habille(new THREE.MeshLambertMaterial({ vertexColors: true }), { grain: true, sorte: true });
 
 export function creeRendu(toile) {
@@ -286,24 +286,6 @@ const qa = new Q4(), qb = new Q4(), eu = new THREE.Euler(), va = new V3(), vb = 
 const BROUTE = { zebre: -.72, dromadaire: -.5, girafe: -.12, renard: -.45, fennec: -.45, ours: -.35, jaguar: -.3 };      // jusqu'où la tête descend, à chaque os du cou
 const dansPeu = new THREE.Matrix4(), HAUT_ = new V3(0, 1, 0);
 const PAS = .37, APPUI = .62;                            // l'ouverture du pas (radians), la part du temps où un pied reste posé
-/** La crinière du lion : des mèches effilées, plantées sur les parties brunes du modèle et couchées vers l'arrière. Elles suivent les mêmes os que la peau. */
-function criniere(peau) {
-  const g = peau.geometry, p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, al = graine(4);
-  const P = [], NO = [], C = [], SI = [], SW = [], ix = [], a = new V3(), d = new V3(), e = new V3(), q = new V3(), k = new THREE.Color(); let lum = 0, nb = 0;
-  g.computeBoundingBox(); const b = g.boundingBox, L = b.max.x - b.min.x, axe = new V3(1, 0, 0);
-  const brun = i => c.getX(i) < .3 && c.getX(i) > c.getZ(i) * 1.8 && p.getX(i) > b.min.x + L * .55 && p.getY(i) > b.min.y + (b.max.y - b.min.y) * .35;
-  for (let i = 0; i < p.count; i++) if (brun(i)) { lum += c.getX(i); nb++; }
-  for (let i = 0; i < p.count; i++) {
-    if (!brun(i) || al() > 900 / nb) continue;
-    a.fromBufferAttribute(p, i); d.fromBufferAttribute(n, i); if (d.x > .45 || a.x > b.max.x - L * .15) continue;      // pas de mèche devant les yeux
-    const long = L * (.05 + al() * .035), large = L * (.011 + al() * .007), o = P.length / 3; q.copy(d).multiplyScalar(.62).addScaledVector(axe, -.62); q.y -= .42; q.normalize(); e.copy(q).cross(d).normalize();
-    k.setRGB(c.getX(i), c.getY(i), c.getZ(i)).multiplyScalar(.85 + al() * .45); a.addScaledVector(d, -L * .008);
-    for (const [u, v, f] of [[0, -1, .7], [0, 1, .7], [.5, -.7, 1], [.5, .7, 1], [1, 0, 1.3]]) { P.push(a.x + q.x * long * u + e.x * large * v + d.x * long * .34 * Math.sin(u * 2.6), a.y + q.y * long * u + e.y * large * v + d.y * long * .34 * Math.sin(u * 2.6), a.z + q.z * long * u + e.z * large * v + d.z * long * .34 * Math.sin(u * 2.6)); NO.push(d.x + e.x * v * .5, d.y + e.y * v * .5, d.z + e.z * v * .5); C.push(k.r * f, k.g * f, k.b * f); for (let j = 0; j < 4; j++) { SI.push(si.getComponent(i, j)); SW.push(sw.getComponent(i, j)); } }
-    ix.push(o, o + 1, o + 2, o + 1, o + 3, o + 2, o + 2, o + 3, o + 4);
-  }
-  const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); h.setAttribute('normal', new THREE.Float32BufferAttribute(NO, 3)); h.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); h.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); h.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4)); h.setIndex(ix);
-  const m = new THREE.SkinnedMesh(h, matMeche); m.bind(peau.skeleton, peau.bindMatrix); m.frustumCulled = false; m.castShadow = true; m.name = 'criniere'; peau.parent.add(m);
-}
 class Bete {
   constructor(def, gltf) {
     this.def = def; this.id = def.id;
@@ -312,13 +294,13 @@ class Bete {
     racine.updateMatrixWorld(true);
     this.os = {};
     racine.traverse(o => {
-      if (o.isSkinnedMesh) { o.material = matBete; o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false; this.peau = o; }
+      if (o.isSkinnedMesh) { o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false; this.peau = o; }
       if (o.isBone) {
         const p = new Q4(); o.parent.getWorldQuaternion(p);
         this.os[o.name] = { o, repos: o.quaternion.clone(), p, pi: p.clone().invert(), y0: o.position.y };
       }
     });
-    if (def.id === 'lion') criniere(this.peau);
+    this.vif = B.habille(def.id, this.peau, Object.fromEntries(Object.entries(this.os).map(([n, b]) => [n, b.o])), racine);      // ses yeux, sa peau, ses poils
     this.noms = Object.keys(this.os);
     this.arm = this.peau.parent; this.armY = this.arm.position.y;
     this.cou = this.noms.filter(n => /^cou\d/.test(n)).sort();
@@ -327,7 +309,7 @@ class Bete {
     this.anneaux = this.noms.filter(n => /^c\d/.test(n)).sort();
     this.g.add(racine);
     this.g.scale.setScalar(def.ech);
-    const b = new THREE.Box3().setFromObject(racine);
+    racine.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(this.peau);
     this.haut = (b.max.y - Math.min(0, b.min.y)) * def.ech; this.long = (b.max.x - b.min.x) * def.ech;
     this.rayon = Math.max(this.haut, this.long * .6) * .5;
     // sa place : le centre de son petit circuit, la tangente et la normale à la piste à cet endroit
@@ -626,7 +608,7 @@ function portraits(id, cote = 220) {
     sc.add(b.g); b.g.position.set(0, 0, 0); b.g.rotation.y = 0; b.g.updateMatrixWorld(true);
     for (const n of b.noms) b.os[n].o.quaternion.copy(b.os[n].repos);
     if (b.def.serpent) { const L = ['bassin'].concat(b.anneaux, b.cou); L.forEach((n, i) => b.tourne(n, 0, Math.sin(i * 1.05) * .5, 0)); }
-    const bo = new THREE.Box3().setFromObject(b.g), c = bo.getCenter(new V3()), d = bo.getSize(new V3());
+    const bo = new THREE.Box3().setFromObject(b.peau), c = bo.getCenter(new V3()), d = bo.getSize(new V3());
     const R = Math.max(d.y * .56, Math.hypot(d.x, d.z) * .42) / Math.tan(THREE.MathUtils.degToRad(15));
     cam.position.set(c.x + R * .62, c.y + R * .22, c.z + R * .76); cam.lookAt(c); cam.far = R * 4; cam.updateProjectionMatrix();
     sc.background = new THREE.Color(MILIEUX[b.def.milieu].coul).lerp(new THREE.Color(0xffffff), .62);
@@ -682,7 +664,8 @@ export function qualite(n) {              // 0 : tout ; 1 : moins de points ; 2 
   const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
   M.rendu.setPixelRatio([dpr, Math.min(dpr, 1.25), 1, .7, .55][n]);
   M.rendu.shadowMap.enabled = n < 2; soleil.castShadow = n < 2; N.detail([1, .6, .35, 0, 0][n]);
-  for (const x of [matSol, matDecor, matBete, N.matFeuille(), N.matHerbe()]) x.needsUpdate = true;
+  for (const x of [matSol, matDecor, N.matFeuille(), N.matHerbe()]) x.needsUpdate = true;
+  B.detail(n);
   taille();
 }
 // derrière un menu ou l'album, une image sur deux ou trois suffit : la tablette chauffe moins
