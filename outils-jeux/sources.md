@@ -911,6 +911,31 @@ Consulté le 28 décembre 2026. **Extraits de recherche seulement** : le minist�
 - **À écouter sur une vraie tablette** : les syllabes dites une à une. La voix lit de petits mots choisis pour sonner juste (« bas, long » pour « ballon ») ; personne ne les a encore entendues.
 - Limites : parler en phrases, soupeser, tracer au crayon ne se font pas à l'écran ; l'essai « en vrai » de chaque ligne prend le relais.
 
+## Le cahier, langage de la grande section de maternelle (jeu-programme/programmes/fr-gs-francais.js, ticket P4)
+Consulté le 28 décembre 2026. **Extraits de recherche seulement** : education.gouv.fr, eduscol et Légifrance refusaient la session. Aucun texte n'a été ouvert, aucun numéro de page n'est donc donné.
+
+- **Quel programme cette année ?** Un nouveau programme de maternelle (arrêté du 16 avril 2026, [BO n° 19 du 7 mai 2026](https://www.education.gouv.fr/bo/2026/Hebdo19/MENE2608627A)) s'applique à la rentrée 2026. La plupart des pages vues, dont [Teetsh](https://teetsh.com/posts/nouveau-programme-2026-cycle1-maternelle/), disent que le langage et les maths y restent ceux du BO n° 41 du 31 octobre 2024 ; une autre page dit le contraire. À trancher dans la [version consolidée](https://eduscol.education.gouv.fr/sites/default/files/document/programme-cycle-1-consolide-127565.pdf).
+- Texte visé : [annexe 1 du BO n° 41 du 31 octobre 2024](https://www.education.gouv.fr/sites/default/files/document/Annexe%201%20%E2%80%93%20Programme%20d%E2%80%98enseignement%20pour%20le%20d%C3%A9veloppement%20et%20la%20structuration%20du%20langage%20oral%20et%20%C3%A9crit%20du%20cycle%201-403812.pdf), objectifs « à partir de cinq ans ».
+
+| Lignes | Ce qui a été lu, et où | État |
+|---|---|---|
+| Les mots de la phrase ; couper, coller, enlever, ajouter, changer | « Supprimer, ajouter, remplacer, inverser, substituer, fusionner les syllabes d'un mot » ; « segmenter l'oral en mots, les mots en syllabes » : [synthèse Nancy-Metz](https://sites.ac-nancy-metz.fr/dsden54-gtd/maternelle54/sites/maternelle54/IMG/pdf/54-synthese_programme_2025_c1_langage.pdf) et annexe 1 | extrait |
+| Ça rime | « repérer et produire des rimes et des assonances » : mêmes extraits | extrait |
+| Les animaux mélangés | l'exemple officiel : le début de POISSON et la fin de SOURIS font POIRIS (annexe 1) | extrait |
+| Le début pareil ; un son en moins, en plus, changé | « entendre, discriminer, manipuler des phonèmes » : mêmes extraits ; enlever ou ajouter le premier son : notre lecture | à relire |
+| Mots longs, mots courts | « Comprendre que l'écrit encode l'oral et que les sons de la langue sont codés par des lettres » : [Teetsh](https://teetsh.com/referentiels/france/cycle1/developpement-et-structuration-du-langage-oral-et-ecrit/) | extrait |
+| Lapin et lapereau ; un mot, deux choses | familles de mots, dérivation, polysémie à cinq ans : [livret Éduscol](https://eduscol.education.gouv.fr/sites/default/files/document/2025livretaccompagnementfraapartirde5anspdf-123043.pdf) | extrait, mots exacts à relire |
+| Les boucles qui se tiennent | l'écriture cursive commence par e et l : [Éduscol](https://eduscol.education.fr/document/69031/download) | extrait |
+| J'écris ce que j'entends | encoder des syllabes et des mots transparents dès la grande section | extrait, mots exacts à relire |
+| Juste avant, juste après | vu « à partir de quatre ans », sans certitude pour l'ordre du temps | à relire |
+| L'histoire ; les temps ; les indices ; les catégories ; le prénom ; les trois écritures ; les capitales | l'idée est connue, aucun mot officiel vu pour cet âge | non confirmé |
+
+Dans le cahier, tout ce qui n'est pas lu mot pour mot commence par « À relire dans le texte officiel : ».
+
+- **Les trois histoires vraies.** *Lapin vient de lapereau* : [Académie française, lapin](https://dictionnaire-academie.fr/article/A9L0316), quinzième siècle, « issu de lapereau » (extrait) ; l'origine plus lointaine est incertaine, le jeu n'en dit rien. *La lettre A, une tête de bœuf* : [Aleph](https://en.wikipedia.org/wiki/Aleph), [Dictionary.com](https://www.dictionary.com/articles/a), vers 1850 avant notre ère (extraits). *Dent-de-lion* : [Etymonline](https://www.etymonline.com/word/dandelion), [Word Histories](https://wordhistories.net/2016/07/21/dandelion-pissenlit/) (extraits).
+- **À écouter par une vraie oreille** : les mots inventés (coton, copain, canton, moupin, poiri, souchon) ; les rébus (pain et seau, pont et pied) ; les sons nommés par un mot (« le son du début de fusée ») ; les paires noix et oie, vache et hache, bœuf et œuf, canne et âne ; les lettres nommées. Le jeu ne dit jamais un son ni une syllabe seuls.
+- L'accent change d'une région à l'autre : on n'a gardé que des rimes et des débuts sans doute possible, et « âne » sort de « canne » même quand on le dit plus long.
+
 ## Le cahier, français du CP (jeu-programme/programmes/fr-cp-francais.js, ticket P8)
 Consulté le 27 décembre 2026. **Extraits de recherche seulement** : ni education.gouv.fr, ni eduscol, ni les copies d'académies ne s'ouvraient depuis la session. Toutes les lignes commencent par « À relire dans le texte officiel : » et disent l'idée du programme, pas ses mots. La liste n'est donc pas garantie complète.
 

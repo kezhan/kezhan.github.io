@@ -107,7 +107,7 @@ window.ILE_DES_JEUX = {
      texte: "Une même idée, de plus en plus loin : l'addition jusqu'à l'algèbre, la tarte coupée jusqu'aux courbes, la force jusqu'à la relativité. Pour les enfants et leurs parents.",
      apercu: '../jeux/apercus/jeu-notions.jpg'},
     {dossier: 'jeu-programme', titre: "Le cahier de l'école", quartier: 'nombres',
-     texte: "Les lignes du programme : les maths de la grande section au CM2, le français du CP au CE2. Une mission pour chacune, et un essai à faire en vrai.",
+     texte: "Les lignes du programme : les maths et le français de la petite section au CM2. Une mission pour chacune, et un essai à faire en vrai.",
      apercu: '../jeux/apercus/jeu-programme.jpg'},
     {dossier: 'jeu-hasard', titre: "La fête foraine du hasard", quartier: 'nombres', lieu: 'hasard',
      texte: "Chez Pompon le lapin forain : trier, compter, construire des diagrammes et apprivoiser le hasard."},
