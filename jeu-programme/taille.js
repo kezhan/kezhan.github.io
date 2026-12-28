@@ -12,15 +12,16 @@
     [].forEach.call(scene.querySelectorAll('.vue > *, .reponse > *'), function (e) { var r = e.getBoundingClientRect(); if (!r.width || !r.height) return; h = Math.min(h, r.top); b = Math.max(b, r.bottom); [].forEach.call(e.children, function (x) { var y = x.getBoundingClientRect(); if (y.width) { g = Math.min(g, y.left); d = Math.max(d, y.right); } }); });
     return b - h > S.height - Math.max(70, S.height * 0.16) || g < S.left + 8 || d > S.right - 8;
   }
+  function serres() { return [].some.call(scene.querySelectorAll('.choix button'), function (b) { return b.scrollWidth > b.clientWidth + 1; }); }      // un mot plus large que son bouton
   function grandir() {
     if (scene.matches('.bilan, .petit-pas')) return; var r0 = rangees().join(), haut = scene.querySelector('.touches, .main') ? 3 : 0;
-    for (n = haut; n < UN; n++) { mettre(); if (!deborde() && !pleine() && rangees().join() === r0) return; } mettre();
+    for (n = haut; n < UN; n++) { mettre(); if (!deborde() && !pleine() && !serres() && rangees().join() === r0) return; } mettre();
   }
-  // une égalité se lit d'un trait : si elle tient sur une ligne en étant un peu moins grosse (pas sous les deux tiers), on la serre ; sinon elle passe à la ligne comme avant
+  // une égalité se lit d'un trait : si elle tient sur une ligne en étant un peu moins grosse (pas sous la moitié), on la serre ; sinon elle passe à la ligne comme avant
   function uneLigne() {
     zone.querySelectorAll('.t-nombre .vue > .grand').forEach(function (e) {
-      if (e.style.whiteSpace) return; var place = e.parentNode.clientWidth, r; e.style.whiteSpace = 'nowrap'; r = place / Math.max(e.scrollWidth, e.offsetWidth);
-      if (r < 0.66) e.style.whiteSpace = 'normal'; else if (r < 1) e.style.fontSize = Math.floor(parseFloat(getComputedStyle(e).fontSize) * r * 0.98) + 'px';
+      if (e.style.whiteSpace) return; var S = getComputedStyle(e.parentNode), place = e.parentNode.clientWidth - parseFloat(S.paddingLeft) - parseFloat(S.paddingRight), g = document.createRange(), r; e.style.whiteSpace = 'nowrap'; g.selectNodeContents(e); r = place / g.getBoundingClientRect().width;      // la place entre les marges de la feuille
+      if (r < 0.56) e.style.whiteSpace = 'normal'; else if (r < 1) e.style.fontSize = Math.floor(parseFloat(getComputedStyle(e).fontSize) * r * 0.98) + 'px';
     });
   }
   function embleme() { var e = scene.querySelector('.embleme'); if (e && !GRAND.matches && deborde()) e.remove(); }
