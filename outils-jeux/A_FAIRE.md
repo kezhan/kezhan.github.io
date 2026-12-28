@@ -50,11 +50,10 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR33](tickets/GR33.md) Atelier des histoires : l’écran reste vide sur une tablette
 - [GR34](tickets/GR34.md) Le musée et les mille regards : l'image à mi-largeur sur une tablette debout
 - [S1](tickets/S1.md) À l'auteur : un site dédié aux jeux, se faire connaître, et plus tard la publicité
 - [S2](tickets/S2.md) Se faire trouver : préparer le référencement des jeux
-- [GR29](tickets/GR29.md) Cahier : deux pages encore serrées, et les derniers « Effacer » en toutes lettres
-- [P15](tickets/P15.md) Le Moulin et l’Atelier des histoires : les mêmes dessins à refaire
 - [GR26](tickets/GR26.md) Le safari : ce qui reste après GR23, et retrouver de la marge
 - [D13](tickets/D13.md) Luxembourg en vrai : ses grands lieux en 3D, avec un secret à trouver sur place
 - [D12](tickets/D12.md) Un vrai lieu en 3D à explorer, plein de secrets utiles
