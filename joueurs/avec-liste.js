@@ -27,6 +27,7 @@ window.AVEC_LISTE = {
 "jeu-atelier-robot": {"4":"cote","7":"seul"},
 "jeu-baignade": {"4":"ensemble","7":"ensemble"},
 "jeu-braille": {"4":"ensemble","7":"seul"},
+"jeu-briques": {"4":"cote","7":"seul"},
 "jeu-calcul": {"4":"seul","7":"seul","9":"seul"},
 "jeu-calendrier": {"4":"cote","7":"seul"},
 "jeu-carnet-musique": {"7":"cote","9":"seul"},

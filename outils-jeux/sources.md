@@ -3572,3 +3572,6 @@ Lu dans les extraits de recherche, le 28 décembre 2026 : les pages elles-mêmes
 
 ## Drapeaux jumeaux (`jeu-pays`)
 Ticket V1, 28 décembre 2026. Le détail, fait par fait, avec l'année des chiffres, est dans [`jeu-pays/SOURCES.md`](../jeu-pays/SOURCES.md). Lu par extraits de recherche seulement : à relire en entier. Drapeaux : country-flags (domaine public). Cartes : Natural Earth (domaine public). Hymnes : huit rejoués ici d'après des partitions MIDI de Maicarons (CC BY 4.0), celui du Luxembourg par l'orchestre de la marine des États-Unis (domaine public) ; ceux du Tchad, du Sénégal et du Mali sont protégés et absents. Photos : Amsterdam, Tobias Niepel, CC BY 2.0 ; Luxembourg, Cro-Cop, CC BY 4.0. Chaque année : revoir les habitants et le chantier de Nusantara.
+
+## Avec mes briques (`jeu-briques`)
+Ticket H23, 28 décembre 2026. Le détail est dans [`jeu-briques/SOURCES.md`](../jeu-briques/SOURCES.md). Les douze modèles sont inventés ici ; `jeu-briques/verifier.js` les remonte pièce par pièce. Calculé ici : 3, 8 et 24 façons d'assembler deux briques. Lu en extrait de recherche seulement : 915 103 765 façons pour six (B. Durhuus et S. Eilers). À relire : ces deux pages en entier. À essayer en vrai : les modèles eux-mêmes.
