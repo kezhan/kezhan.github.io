@@ -699,7 +699,7 @@
   // une fiche : une règle ou une découverte, avec des exemples à écouter
   function jFiche(R) {
     var f = E.FICHAS[R.fiche] || GR.FICHAS[R.fiche], parti = false;
-    consigne('Lis la fiche avec Luz, et touche les exemples pour les écouter.');
+    consigne('Lis la leçon avec Luz, et touche les exemples pour les écouter.');
     zone.innerHTML = '<div class="fiche">' + (f.img ? G.dessin(f.img, f.img === 'farol' ? '#ff8a1f' : null) : '<div class="signes" aria-hidden="true">' + (f.signe ? f.signe : R.fiche === 'signos' ? '¿ ¡' : R.fiche === 'acentos' ? 'á é í ó ú' : 'ser · tener') + '</div>') +
       '<div class="corps"><h3>' + f.titre + '</h3><p>' + f.texte.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»') + '</p><div class="exemples">' + f.ex.map(function (x) { return '<button type="button" class="hp ex" data-dit="' + echappe(x.replace(/[→=]/g, ',')) + '">' + HP + '<span lang="es">' + x + '</span></button>'; }).join('') + '</div></div></div>' +
       '<button type="button" class="gros pret" id="compris">J’ai compris\u00a0!</button>';
@@ -1029,7 +1029,7 @@
     $('finTitre').textContent = !valide ? 'Encore un essai pour bien retenir les mots.' : np >= l.length ? 'Tous les lampions de la fête sont allumés\u00a0!' : 'Un lampion de plus s’allume\u00a0: ' + S.lieu.nom + '\u00a0!';
     for (i = 0; i < 3; i++) h += '<i class="' + (i < etoiles ? 'ok' : '') + '" style="animation-delay:' + (0.3 + i * 0.25) + 's">' + ETOILE + '</i>';
     $('finEtoiles').innerHTML = h; $('finEtoiles').hidden = !valide;
-    $('finMot').textContent = !valide ? (S.fous > S.tours.length ? 'Prends ton temps\u00a0: écoute bien Luz avant de toucher. ' : '') + (age === '4' ? 'Touche tes images pour les réécouter, puis rejoue.' : lot === '9' ? 'Relis la fiche du début, puis rejoue\u00a0: les phrases changent à chaque fois.' : 'Touche les mots pour les réécouter, puis rejoue.')
+    $('finMot').textContent = !valide ? (S.fous > S.tours.length ? 'Prends ton temps\u00a0: écoute bien Luz avant de toucher. ' : '') + (age === '4' ? 'Touche tes images pour les réécouter, puis rejoue.' : lot === '9' ? 'Relis la leçon du début, puis rejoue\u00a0: les phrases changent à chaque fois.' : 'Touche les mots pour les réécouter, puis rejoue.')
       : age === '4' ? 'Touche tes images pour les réécouter.'
       : (etoiles === 3 ? 'Presque sans faute\u00a0: trois étoiles\u00a0!' : etoiles === 2 ? 'Deux étoiles. Rejoue pour en gagner trois\u00a0!' : lot === '9' ? 'Une étoile. Rejoue\u00a0: les phrases changent à chaque fois\u00a0!' : 'Une étoile. Les mots difficiles reviendront\u00a0: rejoue pour les apprendre\u00a0!') + (lot === '9' ? '' : ' Touche un mot pour le réécouter.') + (S.encore ? ' ' + S.encore : '');
     $('finPhrase').innerHTML = valide && age === '7' && S.retiens ? '<span>À retenir\u00a0:</span> ' + S.retiens : ''; $('finPhrase').hidden = !$('finPhrase').innerHTML;

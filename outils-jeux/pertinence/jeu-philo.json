@@ -1,0 +1,24 @@
+{
+ "jeu": "jeu-philo",
+ "vu": "2026-12-28",
+ "ages": [
+  7,
+  14
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "cote"
+ },
+ "pourquoi": "De grandes questions sans bonne réponse : elles valent surtout par ce que l’on se dit après, à deux.",
+ "ensemble": [
+  "Une question à emporter"
+ ],
+ "defauts": [
+  {
+   "ou": "Les penseurs",
+   "quoi": "deux portraits et deux idées à la suite : long à écouter avant 8 ans",
+   "fait": "rien changé"
+  }
+ ]
+}

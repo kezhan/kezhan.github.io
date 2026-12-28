@@ -1,0 +1,18 @@
+{
+ "jeu": "jeu-patisserie",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  12
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "À l’écran, l’enfant joue seul. « Le vrai gâteau » se fait en cuisine, toujours avec un adulte.",
+ "ensemble": [
+  "Le vrai gâteau"
+ ],
+ "defauts": []
+}

@@ -1,0 +1,26 @@
+{
+ "jeu": "jeu-spectacle",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  12
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "cote"
+ },
+ "pourquoi": "Un conte à toucher, puis des questions qui se répondent à plusieurs. Le choix d’un vrai spectacle se fait avec un adulte.",
+ "ensemble": [
+  "Raconte-moi !",
+  "En ce moment",
+  "Ma critique, avant de savoir écrire"
+ ],
+ "defauts": [
+  {
+   "ou": "Ma critique",
+   "quoi": "il faut écrire deux phrases : avant 7 ou 8 ans, l’enfant dicte et un grand écrit",
+   "fait": "rien changé, dit au parent"
+  }
+ ]
+}

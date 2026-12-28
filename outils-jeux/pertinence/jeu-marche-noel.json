@@ -1,0 +1,15 @@
+{
+ "jeu": "jeu-marche-noel",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Remplir le panier, puis rendre la monnaie : le client parle, l’enfant fait.",
+ "defauts": []
+}
