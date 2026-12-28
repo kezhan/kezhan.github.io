@@ -31,7 +31,7 @@
     if (d.reprise) { X.etat.phase = 'reprise'; if (d.scene) d.scene(); X.outils(X.gros('oui', 'Oui, je raconte !') + X.gros('voir', 'Revoir les étapes', 1) + X.gros('debut', 'Depuis le début', 1), { oui: raconter, voir: preparer, debut: X.refaire }); X.dit('Te revoilà ! Alors, tu l’as essayé sur la vraie table ?', 'content'); } else preparer();
   };
   // le passage de l'écran à la table : ce qui a été compris est gardé, même si l'essai attend demain
-  A.versTable = function (X, texte, d) { X.fini(); X.etat.phase = 'compris'; X.S.bruit('juste'); X.outils(X.gros('table', 'À moi, pour de vrai !') + X.gros('refaire', 'Encore une fois', 1), { table: function () { A.table(X, d); }, refaire: X.refaire }); X.dit(texte, 'joie'); };
+  A.versTable = function (X, texte, d, plus) { X.fini(); X.etat.phase = 'compris'; X.S.bruit('juste'); X.outils(X.gros('table', 'À moi, pour de vrai !') + (plus ? X.gros('plus', plus[0], 1) : '') + X.gros('refaire', 'Encore une fois', 1), { table: function () { A.table(X, d); }, plus: plus && plus[1], refaire: X.refaire }); X.dit(texte, 'joie'); };
   A.reprendre = function (X, d) { d.reprise = true; A.table(X, d); d.reprise = false; };
 
   /* ---------- les nombres : dix briques à droite valent une brique à gauche ---------- */
