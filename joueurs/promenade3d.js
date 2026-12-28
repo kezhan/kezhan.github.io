@@ -19,6 +19,7 @@ float dans(float v, float b){ float w = fwidth(v) + .02; return 1. - smoothstep(
 { vec2 p = vP, a = abs(p); float loin = exp(-length(fwidth(p)) * 2.), n = br(p * .09), f = (br(p * 2.3) * .6 + br(p * 11.) * .4 - .5) * loin; vec3 herbe = mix(vec3(.23,.44,.12), vec3(.36,.56,.18), n) * (1. + f * .5), sable = vec3(.78,.67,.50) * (1. + f * .16 + (n - .5) * .08), c = herbe;
 ${couleurs}
 diffuseColor.rgb = c; }`); };
+  m.customProgramCacheKey = () => couleurs + extra;      // sans cela, deux sols différents reçoivent le même dessin
   return m;
 }
 /* des arbres ronds : l = [[x, z, hauteur, sol]…] ; deux instances pour tous */

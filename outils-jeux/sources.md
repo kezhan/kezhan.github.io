@@ -3551,6 +3551,22 @@ Ticket J2, 28 décembre 2026. Les histoires racontées sont inventées ; les his
 - **De bon sens, sans source cherchée** : ce que « pense » le chien (le jeu dit « peut-être »), et la présentation calme, en laisse, plusieurs matins. Une image médicale faite pendant qu’on bouge est floue.
 - **Académia** (`academia/js/jeu/parler_chef.js`) : le Dragon du Temps est une histoire inventée, sans fait réel.
 
+## Le Luxembourg en vrai : le château de Vianden (jeu-3d-luxembourg, 28 décembre 2026)
+Lu par extraits de recherche : les pages elles-mêmes sont fermées à cette machine.
+
+| Fait | État | Source |
+|---|---|---|
+| Le château entier fait 90 m de long | une source | [jengel.lu](https://jengel.lu/unesco/description/index.html) |
+| Salle des Chevaliers : environ 30 m sur 10 | confirmé (30,30 × 9,60 m d'un côté, 30 × 10 m de l'autre) | jengel.lu, [brochure du château](https://castle-vianden.lu/wp-content/uploads/2020/05/brochure_banquets_web.pdf) |
+| Chapelle à dix côtés, deux étages, ouverture à six côtés dans le sol : ceux d'en bas entendaient la messe | confirmé | [Wikipedia, double chapelle](https://en.wikipedia.org/wiki/Double_chapel) |
+| Date de la chapelle | vers 1170 ou début du XIIIe siècle : le jeu dit « plus de huit siècles » | mêmes pages |
+| Galerie aux fenêtres en trèfle, tournée vers la vallée | confirmé ; leur nombre n'est pas trouvé, le jeu n'en donne pas | [castle-vianden.lu](https://castle-vianden.lu/gb/geschichte/) |
+| Vendu par morceaux en 1820 (toit, portes, fenêtres), devenu une ruine ; à l'État en 1977, restauré | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Vianden_Castle), castle-vianden.lu |
+| Le seul télésiège du pays, d'où l'on voit le château | confirmé ; le jeu dit seulement « un télésiège » | mêmes recherches |
+
+- **Calculé** : 360 ÷ 10, ÷ 6 et ÷ 12 ; la pente 2 pour 1 ; 6, 8, 10 ; les pierres jumelles (`verifier.js`).
+- **Arrangé** : la neige du petit toit glisse à partir de 45 degrés (en vrai, cela dépend de la neige et du toit) et le nombre d'ardoises (40 à plat, divisé par le cosinus) ; la place des bâtiments, leurs hauteurs, la terrasse, les pentes, le nombre de fenêtres, le mur aux pierres rouges, l'arche de 25 pierres, le plan à 1 centimètre pour 2 mètres, les dix piliers et l'intérieur de la chapelle.
+
 ## Le Luxembourg en vrai : les casemates du Bock (jeu-3d-luxembourg, 28 décembre 2026)
 Brochures de la ville lues par extraits de recherche. Le contour du pays : [Natural Earth](https://www.naturalearthdata.com/), domaine public.
 
