@@ -4,7 +4,8 @@
 (function (R) {
   'use strict';
   var node = typeof require !== 'undefined', D = R.Dessins || node && require('./dessins.js'), X = R.Scenes || node && require('./scenes.js'), ONDES = R.Ondes || node && require('./ondes.js'), V = { liste: [] };
-  V.un = function (id) { return V.liste.filter(function (x) { return x.id === id; })[0]; };
+  V.toutes = function () { return (V.carte ? [V.carte] : []).concat(V.liste); };      // la carte des familles (familles.js), puis les voyages
+  V.un = function (id) { return V.toutes().filter(function (x) { return x.id === id; })[0]; };
   V.noms = ['Les drapeaux', 'Les deux pays', 'Les capitales', 'Remonter le temps', 'Les hymnes', 'La grande famille'];
   V.ajouter = function (x) { x.pas = x.pas.map(function (l, i) { return { nom: V.noms[i], etapes: l }; }); V.liste.push(x); };
   V.PARI = [{ mot: 'Un hasard', ico: 'des' }, { mot: 'La même famille', ico: 'famille' }, { mot: 'Une copie', ico: 'copie' }];

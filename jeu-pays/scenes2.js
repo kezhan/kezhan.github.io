@@ -66,7 +66,7 @@
     } };
 
   /* ---------- choisir un endroit sur la vraie carte d'un pays ---------- */
-  var LL = { id: [106.8, -6.2], td: [15, 12.1], au: [149.13, -35.28], nz: [174.78, -41.29], sn: [-17.45, 14.7], ml: [-8, 12.65] };
+  var LL = X.LL = { ci: [-5.28, 6.82], dk: [12.57, 55.68], ec: [-78.51, -0.22], id: [106.8, -6.2], td: [15, 12.1], au: [149.13, -35.28], nz: [174.78, -41.29], sn: [-17.45, 14.7], ml: [-8, 12.65] };
   X.surCarte = function (k, o) {      // o : { lieux : [[lon, lat]], bon, nom, vue : [ouest, nord, est, sud], plus(f, S, e) }
     function km(z) { var P = T.pays[k], q = LL[k]; return [P.cap[0] + (z[0] - q[0]) * 111.3 * Math.cos((z[1] + q[1]) / 2 * Math.PI / 180), P.cap[1] - (z[1] - q[1]) * 111]; }
     function vue(S) { var P = T.pays[k], b = o.vue ? [km([o.vue[0], (o.vue[1] + o.vue[3]) / 2])[0], km([o.vue[0], o.vue[1]])[1], km([o.vue[2], (o.vue[1] + o.vue[3]) / 2])[0], km([o.vue[0], o.vue[3]])[1]] : P.b, z = Math.min((S.w - 30) / (b[2] - b[0]), (S.h - 30) / (b[3] - b[1])), x = S.w / 2 - (b[0] + b[2]) / 2 * z, y = S.h / 2 - (b[1] + b[3]) / 2 * z; return { k: z, x: x, y: y, f: function (q) { var m = km(q); return [x + m[0] * z, y + m[1] * z]; } }; }

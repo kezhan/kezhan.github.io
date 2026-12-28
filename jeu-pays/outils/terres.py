@@ -55,10 +55,17 @@ PAYS = {
  'nz': ('New Zealand', (166, -47.6, 179.5, -34), 3.5, 200, ['Waikato'], ['Lake Taupo'], (174.78, -41.29)),
  'sn': ('Senegal', (-18, 12, -11, 17), 2.5, 10, ['Sénégal', 'Senegal', 'Gambia', 'Gambie', 'Casamance'], [], (-17.45, 14.69)),
  'ml': ('Mali', (-13, 10, 5, 26), 5, 10, ['Niger', 'Sénégal', 'Senegal', 'Bani'], [], (-8.0, 12.65)),
+ 'ie': ('Ireland', (-11, 51, -5, 56), 2, 20, ['Shannon'], ['Lough Ree', 'Lough Derg'], (-6.26, 53.35)),
+ 'ci': ('Ivory Coast', (-9, 4, -2, 11), 3, 20, ['Bandama', 'Sassandra', 'Komoé'], ['Lac de Kossou', 'Lac de Buyo'], (-5.28, 6.82)),
+ 'dk': ('Denmark', (7, 54, 15.5, 58), 1.6, 25, [], [], (12.57, 55.68)),
+ 'ch': ('Switzerland', (5, 45, 11, 48), 1.4, 5, ['Rhine', 'Rhein', 'Rhône'], ['Lake Geneva', 'Bodensee'], (7.45, 46.95)),
+ 'co': ('Colombia', (-80, -5, -66, 13), 6, 60, ['Magdalena', 'Cauca'], [], (-74.08, 4.65)),
+ 'ec': ('Ecuador', (-82, -5.1, -75, 2), 4, 60, ['Napo'], [], (-78.51, -0.22)),
 }
-TUILES = {'nl': 'lu', 'no': 'is', 'td': 'ro', 'au': 'nz', 'ml': 'sn'}
+TUILES = {'nl': 'lu', 'no': 'is', 'td': 'ro', 'au': 'nz', 'ml': 'sn', 'ci': 'ie', 'co': 'ec'}
 # les cartes des environs : centre, demi-largeur et demi-hauteur en km, source, tolérance, pays nommés
-ENVIRONS = {'nl-lu': (5.6, 51.3, 420, 420, C10, 1.6), 'no-is': (-2, 64.5, 1500, 1200, C50, 6), 'sn-ml': (-6.5, 16.5, 1500, 1250, C50, 6)}
+ENVIRONS = {'nl-lu': (5.6, 51.3, 420, 420, C10, 1.6), 'no-is': (-2, 64.5, 1500, 1200, C50, 6), 'sn-ml': (-6.5, 16.5, 1500, 1250, C50, 6),
+            'ie-ci': (-3, 31, 2300, 3100, C50, 14), 'dk-ch': (9.5, 51.4, 760, 720, C50, 3), 'co-ec': (-74.5, 4, 1250, 1200, C50, 6)}
 
 def puzzle(terre, part):
     """Des morceaux tous de la même surface : un diagramme de puissance dont on règle les poids. Le dernier est ce qui reste."""
