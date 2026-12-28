@@ -17,6 +17,7 @@
   :is(.t-zoom, .t-pourcent, .t-arpenter, .t-partager2, .t-roue, .t-segment, .t-placer, .t-regler) .tout svg { width: min(100%, calc(680 * var(--u))); max-width: none; max-height: calc(40 * var(--v)); }
   .pile { gap: calc(16 * var(--u)); align-items: center; }
   .reprendre { min-height: max(44px, calc(44 * var(--u))); }
+  .reglage .lu { flex: 0 0 auto; min-width: calc(200 * var(--u)); max-width: 60%; }
   .t-rubans .tout svg, .t-rubans .vue svg { width: min(100%, calc(560 * var(--u))); }
 }
 /* couchée : la figure à gauche, aussi grande que la page le permet ; ce qui la règle à droite */
@@ -52,5 +53,8 @@
   .t-tracer { flex-direction: row !important; } .t-tracer .vue { flex: .6; } .t-tracer .reponse { flex: 1; } .t-tracer .vue svg { height: calc(32 * var(--v)); }
   :is(.t-divise, .t-produit) .reponse { grid-template-columns: auto auto; justify-content: center; column-gap: calc(64 * var(--u)); } :is(.t-divise, .t-produit) .reponse > * { width: auto; } .t-divise .touches { width: calc(350 * var(--u)); }
   .t-colonnes .touches.six, .t-produit .touches.six { grid-template-columns: repeat(3, 1fr); width: calc(270 * var(--u)); gap: calc(8 * var(--u)); } .t-colonnes .reponse { gap: calc(20 * var(--u)) calc(56 * var(--u)); } .t-cases .reponse { column-gap: calc(56 * var(--u)); }
+  .t-nombre .vue { min-width: 0; }
+  /* le comptoir du marchand n'a pas de figure à côté : tout reste au milieu */
+  .t-jetons:has(.caisse) .reponse { display: block; } .t-jetons:has(.caisse) .reponse > * { width: min(100%, calc(560 * var(--u))); margin-inline: auto; }
   .sci.t-ordre .reponse { display: grid; grid-template-columns: 1fr 1fr; gap: calc(20 * var(--u)); width: 100%; } .sci.t-ordre .haut { width: 100%; margin: 0; } .sci.t-ordre .haut > * { width: 100%; }
 }
