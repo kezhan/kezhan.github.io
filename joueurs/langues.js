@@ -48,12 +48,18 @@
   function seul(t) {      // la phrase, ou la même à une majuscule, un point ou deux points près : « La cuisine. », « Rouge : »
     var r = direct(t), m; if (r !== null) return r;
     if (/^[a-zà-ÿ]/.test(t) && (r = direct(t.charAt(0).toUpperCase() + t.slice(1))) !== null) return /^I\b/.test(r) ? r : r.charAt(0).toLowerCase() + r.slice(1);
+    if (/^[A-ZÀ-Ý][a-zà-ÿ’]/.test(t) && (m = t.charAt(0).toLowerCase() + t.slice(1)) in exact) return exact[m].charAt(0).toUpperCase() + exact[m].slice(1);
     if ((m = /^(.*[^.:!?\s])(\.| [:!?])$/.exec(t)) && (r = seul(m[1])) !== null) return r + (/[.!?\u2026]$/.test(r) ? '' : m[2].trim()); return null;
   }
   function chercher(brut) {
     var t = propre(brut); if (t in cache) return cache[t]; if (++taille > 6000) { cache = Object.create(null); taille = 0; }
     var r = seul(t);
-    return cache[t] = r === null ? morceaux(t) : r;
+    if (r === null && (r = morceaux(t)) === null) r = titre(t); return cache[t] = r;
+  }
+  function titre(t) {      // « Un vol de nuit Un avion part à 17 h… » : un titre dit à la suite de son texte, sans point entre les deux
+    var re = /[a-zà-ÿ0-9] (?=[A-ZÀ-Ý])/g, m, a, b; if (t.length < 25 || t.length > 900) return null;
+    while ((m = re.exec(t))) { a = t.slice(0, m.index + 1); b = t.slice(m.index + 2); if (a.length < 4 || !/ \S+ /.test(b) || (a = seul(a) || morceaux(a)) === null || (b = seul(b) || morceaux(b) || titre(b)) === null) continue; return a + (/[.!?\u2026:]$/.test(a) ? ' ' : '. ') + b; }
+    return null;
   }
   function morceaux(t) {      // plusieurs phrases à la suite, chacune connue
     var l = t.match(/[^.!?\u2026:]+(?:[.!?\u2026:]+[\u00bb\u201d)]*|$)(?=\s|$)|\S+/g), i, k, r, dit = []; if (!l || l.length < 2 || l.length > 60) return null;
