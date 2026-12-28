@@ -1,6 +1,6 @@
 /* UNE MAISON ET SES PIÈCES : « ces choses vont ensemble ». On voit la maison coupée en deux ; les pièces se touchent, aucun trait entre elles, aucune n'est la première. Cinq pièces, ou deux maisons qui partagent une pièce (4 + 1 + 3).
  *   var g = Maison(zone, { toits: [couleur] | [couleur, couleur], noms: ['Physique', 'Chimie'] (deux maisons), branches: [{ id, nom, html (la scène), coul, coeur (0, 1, 2 : aux deux), lampes: [true, false…] }], toucher: function (id, bouton) { } });
- * Chaque lampe du plafond est une idée ; elle s'allume quand l'enfant l'a découverte.
+ * Chaque lampe du plafond est une idée ; elle s'allume quand l'enfant l'a découverte. Tant que rien n'est allumé, pas de lampes : éteintes, personne ne les comprend (essai à l'aveugle).
  *   Piece(zone, { fond (la scène), coul, branches: [{ id, nom, html, part }], toucher }) : on est entré ; les idées sont des tableaux au mur.
  * Mêmes réponses que GrandeCarte : noeud, placer, fin ; g.jardin : [x, y, largeur, hauteur], la place libre dehors. Feuille de style : maison.css. */
 (function () {
@@ -28,14 +28,14 @@
 
   window.Maison = function (zone, o) {
     var z = el('div', 'gc ma'), deux = o.toits.length > 1, fond = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), devant = fond.cloneNode(), B = {}, noms = [], R = { zone: z, jardin: null }; fond.setAttribute('aria-hidden', 'true'); devant.setAttribute('aria-hidden', 'true'); devant.setAttribute('class', 'ma-devant'); zone.appendChild(z); z.appendChild(fond);
-    o.branches.forEach(function (x) { var b = B[x.id] = bouton(x, z, o.toucher), g; if (x.lampes) { g = el('span', 'ma-lampes'); x.lampes.forEach(function (y) { g.appendChild(el('i', y ? 'la' : '')); }); b.insertBefore(g, b.lastChild); } });
+    o.branches.forEach(function (x) { var b = B[x.id] = bouton(x, z, o.toucher), g; if (x.lampes && x.lampes.some(Boolean)) { g = el('span', 'ma-lampes'); x.lampes.forEach(function (y) { g.appendChild(el('i', y ? 'la' : '')); }); b.insertBefore(g, b.lastChild); } });
     z.appendChild(devant); if (deux) o.noms.forEach(function (n) { var e = el('span', 'ma-enseigne', n); z.appendChild(e); noms.push(e); });
     function poser(x, l, t, w, h, coupe, lampe, ech) { var b = B[x.id], s = b.style; s.left = l + 'px'; s.top = t + 'px'; s.width = w + 'px'; s.height = h + 'px'; s.clipPath = coupe ? 'polygon(' + coupe + ')' : ''; s.setProperty('--ech', ech || 1); s.setProperty('--lh', (lampe ? lampe[1] : 0) + 'px'); s.setProperty('--lx', (lampe ? lampe[0] : 50) + '%'); }
     function placer() {
       var W = z.clientWidth, H = z.clientHeight; if (!W || !H) return; var couche = W > H * 1.05, bas = H < 330, ep = bas ? 5 : 7, e = Math.max(11, Math.min(22, Math.min(W, H) / 28)), nom = Math.max(15, Math.min(24, Math.min(W, H * 1.2) / 27)), T = e + (bas ? 6 : 12), svg = '', dev = '', L = o.branches, x, l, s, h, b, f, M = [], i, x2, w, p, v;
       z.style.setProperty('--nom', nom.toFixed(1) + 'px'); z.style.setProperty('--t', Math.round(bas ? 62 : Math.min(120, Math.min(W, H) / 5)) + 'px'); z.dataset.sens = couche ? 'couche' : 'debout'; z.classList.toggle('ma-basse', bas);
       if (!deux && !couche) {            // debout : le grenier, puis deux et deux
-        s = H - 58; l = Math.min(W - 2 * (e * 1.4 + ep) - 4, (s - T) * 0.86); x = (W - l) / 2; h = s - T; b = T + h * 0.2; f = h * 0.38; i = (s - T - f - 2 * ep) / 2; M = [[x, T, l, b, s, 0]];
+        s = H - 62; l = Math.min(W - 2 * (e * 1.4 + ep) - 4, (s - T) * 0.86); x = (W - l) / 2; h = s - T; b = T + h * 0.2; f = h * 0.38; i = (s - T - f - 2 * ep) / 2; M = [[x, T, l, b, s, 0]];
         poser(L[2], x, T + e * 0.4, l, f - e * 0.4, '50% 0,100% ' + ((b - T) / f * 100 + 4) + '%,100% 100%,0 100%,0 ' + ((b - T) / f * 100 + 4) + '%', [79, f * 0.42], 0.86);
         [[0, 0, 0], [1, 1, 0], [3, 0, 1], [4, 1, 1]].forEach(function (q) { poser(L[q[0]], x + q[1] * (l + ep) / 2, T + f + ep + q[2] * (i + ep), (l - ep) / 2, i); }); R.jardin = [x, s + 4, l, H - s - 6];
       } else if (!deux) {      // couché : deux sous le toit, trois en bas, et le jardin à droite
@@ -45,8 +45,8 @@
       } else {
         var A = L.filter(function (y) { return y.coeur === 0; }), C = L.filter(function (y) { return y.coeur === 1; }), D = L.filter(function (y) { return y.coeur === 2; })[0];
         if (!couche) {      // debout : deux maisons côte à côte, et le bas est à toutes les deux
-          s = H - 56; T += nom * 0.8; l = Math.min((W - 2 * (e * 1.4 + ep) - 4 - ep * 3) / 2, (s - T) * 0.62); x = (W - 2 * l - 3 * ep) / 2; i = (s - T - 4 * ep) / 5.35; f = i * 1.35; b = T + f * 0.62; x2 = x + l + 3 * ep; var T2 = T + i + ep;
-          M = [[x, T, l, b, s, 0], [x2, T2, l, T2 + f * 0.62, s, 0]]; [[A, x, T], [C, x2, T2]].forEach(function (q) { q[0].forEach(function (y, j) { if (!j) poser(y, q[1], q[2] + e * 0.4, l, f - e * 0.4, '50% 0,100% 64%,100% 100%,0 100%,0 64%', [50, f * 0.17], 0.76); else poser(y, q[1], q[2] + f + ep + (j - 1) * (i + ep), l, i); }); });
+          s = H - 62; T += nom * 0.8; l = Math.min((W - 2 * (e * 1.4 + ep) - 4 - ep * 3) / 2, (s - T) * 0.62); x = (W - 2 * l - 3 * ep) / 2; i = (s - T - 4 * ep) / 5.35; f = i * 1.35; b = T + f * 0.62; x2 = x + l + 3 * ep; var T2 = T + i + ep;
+          M = [[x, T, l, b, s, 0], [x2, T2, l, T2 + f * 0.62, s, 0]]; [[A, x, T], [C, x2, T2]].forEach(function (q) { q[0].forEach(function (y, j) { if (!j) poser(y, q[1], q[2] + e * 0.4, l, f - e * 0.4, '50% 0,100% 64%,100% 100%,0 100%,0 64%', [50, f * 0.17], 0.7); else poser(y, q[1], q[2] + f + ep + (j - 1) * (i + ep), l, i); }); });
           poser(D, x, s - i, 2 * l + 3 * ep, i); R.jardin = [x, s + 4, 2 * l + 3 * ep, H - s - 6];
         } else {            // couché : une maison de chaque côté, la pièce commune entre les deux
           s = H - (bas ? 14 : 40); T += bas ? 6 : nom * 0.7; h = s - T; w = Math.min((W - 2 * (e + ep) - 8 * ep) / 5, h * 0.62 + (bas ? 60 : 0)); l = 2 * w + ep; x = (W - 5 * w - 8 * ep) / 2; x2 = x + l + 6 * ep + w; f = h * 0.52; b = T + h * 0.3; i = l * 0.27;

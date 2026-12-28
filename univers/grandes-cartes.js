@@ -81,7 +81,7 @@
   function perdre(c) {
     var faits = objet(memo.ranges[c.id]), x = c.perdus.filter(function (o) { return !faits[o.id]; })[0], pris = false, b; if (!x) return null;
     b = bouton('perdu', '', null); b.dataset.objet = x.id; b.dataset.ou = x.ou; var v = el('span', 'vue'); v.innerHTML = SC.objet(x.id); met(b, v, el('span', '', 'Où ranger ' + x.nom + ' ?')); carteVue.zone.appendChild(b);
-    function placer() { var j = carteVue.jardin, haute; if (!j) return; haute = j[3] > 90; b.classList.toggle('haute', haute); b.style.left = j[0] + j[2] / 2 + 'px'; b.style.top = Math.min(j[1] + j[3] / 2, carteVue.zone.clientHeight - b.offsetHeight / 2 - 3) + 'px'; }
+    function placer() { var j = carteVue.jardin, haute; if (!j) return; haute = j[3] > 90; b.classList.toggle('haute', haute); b.style.left = j[0] + j[2] / 2 + 'px'; b.style.bottom = Math.max(3, carteVue.zone.clientHeight - j[1] - j[3] / 2 - b.offsetHeight / 2) + 'px'; }
     carteVue.quand = placer; placer();
     function prendre(oui) { pris = oui; b.classList.toggle('prise', oui); if (oui) dit('Où rangerais-tu ' + x.nom + ' ? Touche une pièce.'); }
     function essayer(id) {
@@ -90,7 +90,7 @@
       bas.textContent = ''; met(bas, bouton('gros oui', 'Entrer', function () { location.hash = id; }, S.jouer), bouton('gros', 'Revoir la maison', function () { carte(c); }, S.carte)); dit('Oui ! ' + x.dit); jeu = { range: x.id };
     }
     b.onclick = function (e) { if (e.detail === 0) prendre(!pris); };
-    b.addEventListener('pointerdown', function (e) { e.preventDefault(); var avant = pris; suivre(e, b, function (dx, dy) { if (!pris) prendre(true); b.classList.add('tenue'); b.style.transform = 'translate(-50%,-50%) translate(' + dx + 'px,' + dy + 'px) scale(.8)'; }, function (sur, tire) { b.classList.remove('tenue'); b.style.transform = ''; if (!tire) return prendre(!avant); var k = sous(sur); if (k) essayer(k); }); });
+    b.addEventListener('pointerdown', function (e) { e.preventDefault(); var avant = pris; suivre(e, b, function (dx, dy) { if (!pris) prendre(true); b.classList.add('tenue'); b.style.transform = 'translate(-50%,0) translate(' + dx + 'px,' + dy + 'px) scale(.8)'; }, function (sur, tire) { b.classList.remove('tenue'); b.style.transform = ''; if (!tire) return prendre(!avant); var k = sous(sur); if (k) essayer(k); }); });
     return { pris: function () { return pris; }, essayer: essayer };
   }
 

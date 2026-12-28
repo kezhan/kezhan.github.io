@@ -4,7 +4,7 @@
 window.Frise = function (zone, o) {
   'use strict';
   var U = window.Maison.outils, el = U.el, N = '#1d2342', z = el('div', 'gc ma fr' + (o.entre ? ' fr-epoques' : ' fr-images')), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), B = {}, D = {}, bout = null, n = o.branches.length, R = { zone: z, jardin: null }; svg.setAttribute('aria-hidden', 'true'); zone.appendChild(z); z.appendChild(svg);
-  o.branches.forEach(function (x) { var b = B[x.id] = U.bouton(x, z, o.toucher), g; if (x.lampes) { g = el('span', 'ma-lampes'); x.lampes.forEach(function (y) { g.appendChild(el('i', y ? 'la' : '')); }); b.insertBefore(g, b.lastChild); } if (x.date) { D[x.id] = el('span', 'fr-date', x.date); D[x.id].style.setProperty('--c', x.coul); z.appendChild(D[x.id]); } });
+  o.branches.forEach(function (x) { var b = B[x.id] = U.bouton(x, z, o.toucher), g; if (x.lampes && x.lampes.some(Boolean)) { g = el('span', 'ma-lampes'); x.lampes.forEach(function (y) { g.appendChild(el('i', y ? 'la' : '')); }); b.insertBefore(g, b.lastChild); } if (x.date) { D[x.id] = el('span', 'fr-date', x.date); D[x.id].style.setProperty('--c', x.coul); z.appendChild(D[x.id]); } });
   if (o.bout) { bout = el('span', 'fr-bout'); bout.innerHTML = o.bout.html; bout.appendChild(el('b', '', o.bout.nom)); z.appendChild(bout); }
   function placer() {
     var W = z.clientWidth, H = z.clientHeight; if (!W || !H) return; var couche = W > H * 1.05, bas = H < 330, nom = Math.max(15, Math.min(23, Math.min(W, H * 1.2) / 27)), e = bas ? 30 : Math.max(30, Math.min(46, Math.min(W, H) / 13)), s = '', i, a, l, m, f = e * 1.25;
