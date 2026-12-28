@@ -2135,3 +2135,20 @@ Lu en résumé de recherche, pas page entière.
 
 - Dessinés pour le jeu, pas historiques : les gestes, les cartes de géographie simplifiées, le journal de Boston, la scène de théâtre.
 - Les liens entre histoires (`LIENS`) ne disent que des faits du tableau. Les essais en vrai (`ESSAIS`) sont des gestes courants, sans source cherchée : les bosses du poing pour les mois de 31 jours, et les douze morceaux de doigts, qui restent une idée et non la preuve de l’origine de soixante.
+
+## Les fils de l’univers (`univers/fils.js`), vérifié le 28 décembre 2026
+
+Un fil ne dit en principe que ce que ses deux étoiles disent déjà, avec leurs sources ci-dessus. Voici ce qui a été ajouté. Seulement des extraits de recherche : aucune page n’a été lue en entier.
+
+| Fait | Verdict | Source | Lu |
+|---|---|---|---|
+| Octave vient du latin octavus, « huitième », de octo, huit, comme octobre | confirmé | [etymonline](https://www.etymonline.com/fr/word/octave) ; [La langue française](https://www.lalanguefrancaise.com/dictionnaire/definition/octave) | extrait |
+| Axolotl est un mot nahuatl | confirmé | [Wiktionary](https://en.wiktionary.org/wiki/axolotl) ; [Nahuatl Dictionary](https://nahuatl.wired-humanities.org/content/axolotl) | extrait |
+| L’ohm porte le nom de Georg Simon Ohm | confirmé | [Larousse](https://www.larousse.fr/encyclopedie/personnage/Georg_Simon_Ohm/135942) ; [Futura](https://www.futura-sciences.com/sciences/definitions/physique-ohm-361/) | extrait |
+| Wombat et quokka sont des marsupiaux d’Australie, avec une poche | confirmé | [CSIRO](https://www.csiro.au/en/news/all/articles/2017/january/quick-facts-marsupials) ; [Australian Museum](https://australian.museum/Quokka) ; [Discover Wildlife](https://www.discoverwildlife.com/mammals/wombat-facts) | extrait |
+| Le poisson-archer doit tenir compte de la réfraction | confirmé | [eLife](https://elifesciences.org/articles/92909) | extrait |
+| Entre les continents, presque tout internet passe par des câbles sous-marins en fibre optique (« le plus souvent en lumière ») | confirmé | [Orange](https://hellofuture.orange.com/en/submarine-cables-global-highways-information) ; [Internet Society](https://www.internetsociety.org/wp-content/uploads/2025/11/Enhancing_the_Resilience_of_Submarine_Internet_Infrastructure-FR.pdf) | extrait |
+| La fourrure du renne, aux poils creux, l’isole du froid | confirmé | [Futura](https://www.futura-sciences.com/planete/definitions/zoologie-renne-8688/) | extrait |
+| Sans pollinisateurs, courgettes et melons donnent peu ou pas de fruits (la tomate, elle, compte surtout sur les bourdons) | confirmé | [INRAE](https://hal.inrae.fr/hal-04635134/document) ; [Réussir](https://www.reussir.fr/connaitre-les-conditions-optimales-de-la-pollinisation-des-melons-et-courgettes) | extrait |
+
+Le hertz, les mots du calendrier, le cœur gros comme le poing : déjà plus haut.
