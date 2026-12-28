@@ -192,6 +192,7 @@ body[data-etape] #choix.chaine:not([hidden]) ~ #suite, #choix.chaine:not([hidden
 #fichePeau { font-size: .95em; line-height: 1.15; margin-bottom: .35em; }
 
 /* à l'entrée, le doigt traverse le menu : il fait tourner la salle et touche les vitrines */
+#accueil .histoire, #accueil .sur { background: rgba(43, 42, 58, .6); border-radius: .9em; padding: .1em .7em; }
 #accueil { pointer-events: none; } #accueil a, #accueil button { pointer-events: auto; }
 
 /* la visite de la rotonde */

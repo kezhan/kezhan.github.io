@@ -2,7 +2,7 @@
 // Tout est fabriqué ici, en code : aucun fichier à télécharger. Les faits des vitrines ont leur source dans outils-jeux/sources.md.
 //   const M = creeMusee(THREE, N, { calme });   M.salle : la rotonde (le jeu l'agrandit quand la caméra recule)
 //   M.objets : vitrines, cordon et visiteurs, toujours à leur vraie taille (seulement à l'entrée, sur le plan et pendant la visite)
-//   M.fond(m) : 0 la salle est là, 1 elle a disparu ;  M.detail(x) : 0 = ni poussière ni reflets ;  M.anime(dt, cam) : une image, rend faux si rien ne bouge
+//   M.fond(m) : 0 la salle est là, 1 elle a disparu ;  M.detail(x) : 0 = ni poussière, ni reflets, ni rais de lumière ;  M.anime(dt, cam) : une image, rend faux si rien ne bouge
 import { graine } from '../joueurs/nature3d.js';
 
 const TAU = Math.PI * 2, { sin, cos, max, min, abs, PI, hypot, floor } = Math;
@@ -267,7 +267,7 @@ export function creeMusee(THREE, N, { calme = false } = {}) {
   function anime(dt, cam) { if (calme) return false; temps += dt; uP.t.value += dt; place(cam); return true; }
   const mats = [mur, vitre, salle.userData.sol];
   function fond(m, change) { for (const x of mats) { x.opacity = 1 - m; if (change) { x.alphaHash = m > 0 && m < 1; x.needsUpdate = true; } } rais.opacity = 1 - m; uP.a.value = 1 - m; salle.visible = m < 1; }
-  function detail(x) { uSol.reflet.value = x > 0 ? 1 : 0; poussiere.visible = x > 0; }
+  function detail(x) { uSol.reflet.value = x > 0 ? 1 : 0; poussiere.visible = salle.userData.rais.visible = x > 0; }
   /** Une petite image du fossile d'une vitrine, pour son bouton : le jeu la dessine avec sa propre toile. */
   function fossile(id) { const F = new Forme(); FOSSILES[id](F); return new THREE.Mesh(F.geo(), bois); }
   return { salle, objets, places, anime, fond, detail, fossile };

@@ -30,7 +30,7 @@ async function taille(b, port, t) {
   }
   // au doigt, dans la salle : depuis une vue qui les montre, on touche chaque vitrine
   for (let i = 0; i < faits.length; i++) {
-    const v = await p.evaluate(i => { const V = __jeu.vue, q = __jeu.salle.places[i]; for (const e of ['', 'b']) { const w = e ? V.b : V; w.az = Math.PI / 2 - q.a; w.el = .5; w.dist = 6; w.cible.copy(q.centre); } document.getElementById('vitrineNom').textContent = ''; return new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(__jeu.vitrines()[i])))); }, i);
+    const v = await p.evaluate(i => { const V = __jeu.vue, q = __jeu.salle.places[i]; for (const e of ['', 'b']) { const w = e ? V.b : V; w.az = Math.PI / 2 - q.a; w.el = .5; w.dist = 6; w.cible.copy(q.centre); } document.getElementById('vitrineNom').textContent = ''; return new Promise(r => setTimeout(() => r(__jeu.vitrines()[i]), 700)); }, i);      // sans mouvement, le jeu ne redessine que deux fois par seconde
     await p.touchscreen.tap(v.x, v.y); await p.waitForTimeout(60); ok(net(await p.textContent('#vitrineNom')) === net(faits[i].nom), `${t} ${faits[i].id} : touchée du doigt (${await p.textContent('#vitrineNom')})`);
   }
   const tu = await p.evaluate(() => TU); await p.tap('#finVisite'); ok(await p.evaluate(t => TU > t && document.body.dataset.ecran === 'accueil', tu), t + ' : le retour coupe la voix et ramène à l’entrée');

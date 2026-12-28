@@ -40,7 +40,7 @@ triangles, un squelette environ 7 000.
 
 Tout est fait en code, sans fichier à télécharger. `musee.js` : la salle (`salle`, que le jeu agrandit quand la caméra recule) et, à leur vraie
 taille, les vitrines, le cordon et les visiteurs (`objets`, seulement à l'entrée, derrière le plan et pendant la visite). Le reflet du sol est
-calculé dans la matière, sans redessiner la salle ; les huit visiteurs sont un seul maillage. Au niveau le plus léger : ni reflets, ni poussière.
+calculé dans la matière, sans redessiner la salle ; les huit visiteurs sont un seul maillage. Au niveau le plus léger : ni reflets, ni poussière, ni rais de lumière.
 La visite (bouton « Visiter la rotonde », ou une vitrine touchée à l'entrée) n'est pas une mission : rien n'est noté.
 `bac.js` : un vrai volume de sable. Le pinceau baisse la surface, la couleur dépend de la profondeur (quatre couches). Ce qui compte pour
 réussir n'a pas changé : 80 % des cases au-dessus du fossile.
