@@ -10,7 +10,7 @@
 .t-colonnes .reponse { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 34px; } .colonnes .cases { border-spacing: 4px; } .colonnes .posee td { width: 46px; min-width: 0; height: 34px; } .colonnes .posee td:first-child, .colonnes .posee td.virg { width: 16px; min-width: 0; padding: 0; } .colonnes .case { min-width: 44px; } .colonnes .retenue { height: 44px; }
 .colonnes .echange { display: block; width: 44px; height: 44px; margin: 0 auto; border-radius: 12px; background: #fff; box-shadow: 0 3px 0 var(--bord); color: var(--rouge); font-size: 22px; font-weight: 800; } .colonnes .zero { color: #7d8aa6; } .colonnes .change { color: #c23d26; } .t-colonnes .touches { width: 100%; }
 .aligner { width: max-content; max-width: 100%; margin: 0 auto; padding: 10px; border-radius: 16px; background: #fff; overflow: hidden; } .glissant { display: flex; } .glissant i { width: clamp(24px, 7.4vw, 34px); height: 46px; line-height: 46px; text-align: center; font-style: normal; font-weight: 800; font-size: 32px; border-left: 1px solid #e3eaf4; } .glissant .v { color: var(--rouge); } .bouge i { background: #fff6df; } .t-colonnes .aligner + .outils b { width: 170px; }
-.t-colonnes .reponse > .aligner, .t-colonnes .reponse > .aligner + .outils { flex: 1 0 100%; }
+.t-colonnes .reponse > .aligner { flex: 0 0 auto; } .t-colonnes .reponse > .aligner + .outils { flex: 1 0 100%; }
 .potence { display: flex; justify-content: center; font-size: 28px; font-weight: 800; line-height: 1.2; } .potence .gauche { padding: 4px 16px 4px 8px; min-width: 150px; text-align: right; } .potence .droite { border-left: 4px solid var(--encre); min-width: 110px; } .potence .droite p { padding: 2px 14px; } .potence .quotient { border-top: 4px solid var(--encre); } .potence u { display: inline-block; min-width: 1.1em; margin-left: 2px; border-radius: 8px; background: #fff2c4; box-shadow: inset 0 0 0 2px var(--or); text-align: center; text-decoration: none; } .dividende i { font-style: normal; color: #7d8aa6; } .dividende .pris { color: var(--encre); } .potence ol { list-style: none; margin: 0; padding: 0; font-size: 18px; font-weight: 500; }
 .etape { text-align: center; margin: 6px auto 8px; font-size: 19px; min-height: 2.5em; } .etape b { display: block; color: #1f6b43; } .etape .trop { color: #a93622; } .finie.t-potence .etape { display: none; }
 /* des carreaux, des angles, une règle, deux droites */
@@ -63,3 +63,10 @@
 /* cinq classes côte à côte sur un téléphone couché */
 @media (max-height: 520px) and (min-aspect-ratio: 5/4) { #classes { gap: 8px; min-width: 0; flex: 0 1 auto; } #classes .carte { flex: 0 1 96px; min-width: 62px; } #classes .carte b { font-size: 16px; overflow-wrap: anywhere; } }
 .paire6 .choix.longs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .paire6 .choix.longs button { font-size: 18px; padding: 8px 6px; }
+/* le modèle et la bande de l'enfant ont la même longueur, l'un sous l'autre : sinon on ne peut pas comparer */
+.t-rubans .vue svg { width: min(100%, 460px); }
+.t-ordre button:has(svg [data-a]) { width: clamp(68px, 19vw, 104px); height: clamp(68px, 19vw, 96px); padding: 4px; } .t-ordre button svg:has([data-a]) { width: 100%; height: 100%; }
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) {
+  .t-rubans:has(.vue svg) { flex-direction: column !important; gap: 8px !important; } .t-rubans:has(.vue svg) .vue, .t-rubans:has(.vue svg) .reponse { flex: none; width: 100%; } .t-rubans:has(.vue svg) .reponse { position: relative; display: block; } .t-rubans:has(.vue svg) .tout { display: flex; justify-content: center; } .t-rubans:has(.vue svg) svg { width: 300px !important; max-height: none !important; } .t-rubans:has(.vue svg) .outils { position: absolute; right: 8px; bottom: 0; }
+  .t-ordre button:has(svg [data-a]) { width: 88px; height: 76px; } .t-ordre:has([data-a]) .place { height: 40px; }
+}
