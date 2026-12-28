@@ -155,7 +155,7 @@
     ligne: function (v) {
       var tennis = v.sport === 'tennis', r = tennis ? 9 : 14, x = v.ou === 'dedans' ? 78 : v.ou === 'sur' ? 131 + (tennis ? 6 : 8) : 131 + r + 16;
       var s = R(0, 6, 200, 108, tennis ? '#4f96cf' : K.herbe, 0, T) + (tennis ? R(134, 6, 66, 108, K.vert2, 0, T) + X.grains(0, 6, 126, 108, '#7fb9e4', 60) : X.tontes(-6, 22, '#fff', '#1f6b2c')) + R(128, 6, 6, 108, K.blanc, 0, T) +
-        txt(60, 104, 10, 'TERRAIN', '#fff', ' style="paint-order:stroke;stroke:#24513a;stroke-width:2.5px"') + txt(166, 104, 10, 'DEHORS', '#fff', ' style="paint-order:stroke;stroke:#24513a;stroke-width:2.5px"') + C(x + 2, 62, r, 'rgba(20,40,30,.3)', T);
+        txt(60, 104, 10, 'TERRAIN', '#fff', ' style="paint-order:stroke;stroke:#24513a;stroke-width:2.5px"') + txt(166, 104, 10, 'DEHORS', '#fff', ' style="paint-order:stroke;stroke:#24513a;stroke-width:2.5px"') + C(x + 1.5, 61.5, r, 'rgba(20,40,30,.22)', T);
       s += tennis ? ici(x - r, 60 - r, r / 50, G.balleTennis) : ici(x - r, 60 - r, r / 50, G.ballonFoot);
       return svg(X.ecran(s), '0 0 200 120');
     },
@@ -183,7 +183,7 @@
     },
     // le départ : le feu est rouge ou vert, le coureur est encore dans ses marques ou déjà parti
     depart: function (v) {
-      var s = X.piste({ mur: 38, a: 92, b: 113, n: 4, depart: 60, chiffres: 76 }) + X.starter(D, 128, 51, 0.27) + X.feu(150, 6, 40, 26, 50) + C(162, 19, 8, v.feu === 'rouge' ? K.rouge : '#5b5566') + C(178, 19, 8, v.feu === 'vert' ? K.vert : '#5b5566');
+      var s = X.piste({ mur: 38, a: 92, b: 113, n: 4, depart: 60, chiffres: 152 }) + X.starter(D, 128, 51, 0.27).replace('class="drapeau" id="drapeau"', 'class="drapeau' + (v.feu === 'vert' ? ' leve' : '') + '"') + X.feu(150, 6, 40, 26, 50) + C(162, 19, 8, v.feu === 'rouge' ? K.rouge : '#5b5566') + C(178, 19, 8, v.feu === 'vert' ? K.vert : '#5b5566');
       s += X.blocs(20, 103) + X.ombre(v.parti ? 113 : 34, 103, 14) + (v.parti ? vent(94, 78, 3) + ici(94, 53, 0.37, athlete(v.qui || 'lapin', {})) : ici(15, 53, 0.37, athlete(v.qui || 'lapin', {})));
       return svg(s, '0 0 200 120');
     },
