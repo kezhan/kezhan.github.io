@@ -398,6 +398,54 @@
   };
 
   // la partie finie, sans jouer : pour les images et les vérificateurs
+  G.judo = function () {
+    var ph = 0, der = '', C = { pousser: ['pousser plus fort', 'pousser'], raide: ['rester raide', 'tenir bon'], ceder: ['céder et tourner', 'céder'] }, S = { mur: ['un mur', 62], chemin: ['un chemin', 180], sabre: ['un sabre', 298] };
+    function lutteur(x, y, s, o) { return homme(x, y, s, { habit: '#fbfaf4', ton2: '#fbfaf4', jambes: 1, ceinture: o.ceint, bras: o.bras, peau: o.peau, cheveux: o.chev, coiffe: 'court', bouche: o.bouche, yeux: o.yeux, penche: o.penche }); }
+    function fleche(x, y, l, f) { return p('M' + x + ' ' + y + 'h' + l + 'm' + (l > 0 ? -12 : 12) + ' -11l' + (l > 0 ? 12 : -12) + ' 11l' + (l > 0 ? -12 : 12) + ' 11', '', f, 7); }
+    function signe(k) { return { pousser: fleche(-28, 0, 24, '#c23a22') + fleche(28, 0, -24, '#3f78b8'), raide: r(-15, -20, 30, 40, 4, '#8fa0b4', K, 2.4) + p('M-15 -6H15M-15 8H15M0 -20V-6M-6 -6V8M4 8V20', '', '#5b6a82', 2.4), ceder: p('M-26 14C-20 -20 16 -24 22 2m-13 -5l13 8l8 -13', '', '#2f8a5a', 7) }[k]; }
+    function dessin(k) { return { mur: suite(4, function (j) { return suite(3, function (i) { return r(-38 + i * 25 + (j % 2) * 6, -30 + j * 15, 24, 14, 2, '#c8643c', '#7d3a1c', 2); }); }), chemin: p('M-40 32Q0 -8 -14 -14T10 -32H16Q-2 -18 14 -8T40 32Z', '#f6dfae', '#a8752a', 2.4) + p('M-46 -4Q-30 -22 -14 -14M20 -20Q34 -26 46 -10', '', '#4d9a4a', 6), sabre: p('M-34 26L30 -30L36 -28L-28 32Z', '#dfe6f0', K, 2) + p('M-26 12L-14 26', '', '#a8720c', 6) }[k]; }
+    return jeu({ dit: 'Le grand pousse de toutes ses forces ! Que doit faire le petit pour ne pas tomber ?',
+      svg: function () {
+        var s = D.fond('jud', ['#f6ecd4', '#e8d6ae']) + r(0, 168, 360, 132, 0, '#b9c98a') + suite(4, function (i) { return p('M' + (i * 90 + 40) + ' 168L' + (i * 130 - 20) + ' 300', '', '#8ea05e', 2.4); });
+        if (!ph) { var d = der === 'pousser' ? 26 : 0, q = der === 'raide' ? 16 : 0; return s + lutteur(112 - d, 194, 1.55, { ceint: '#7a4a24', bras: [30, 4], peau: '#eab98f', chev: '#6b3f1e', yeux: 'fermes', penche: 8 }) + D.g('translate(' + (214 - d + q) + ' 194) rotate(' + q + ')', lutteur(0, 0, 1.05, { ceint: '#23263a', bras: [176, 150], peau: '#d99a6c', chev: '#1d1412', bouche: der ? 'oh' : '' })) + fleche(40, 34, 74, '#c23a22') + t(180, 44, 23, 'il pousse !', '#c23a22', 'transform="translate(34 0)"') + Object.keys(C).map(function (k, i) { var x = 62 + i * 118; return r(x - 55, 208, 110, 84, 14, k === der ? '#e9ddc8' : '#fffaf0', K, 2.6) + en(x, 238, 0.95, signe(k)) + t(x, 281, 18, C[k][1]); }).join(''); }
+        s += D.g('translate(154 150) rotate(-96)', lutteur(0, 0, 1.3, { ceint: '#7a4a24', bras: [150, 30], peau: '#eab98f', chev: '#6b3f1e', bouche: 'oh' })) + lutteur(262, 178, 1.12, { ceint: '#23263a', bras: [-130, -50], peau: '#d99a6c', chev: '#1d1412' }) + p('M232 62C196 20 130 24 104 76m-3 -18l3 18l17 -7', '', '#2f8a5a', 7);
+        return s + Object.keys(S).map(function (k) { var x = S[k][1], b = this.fini && k === 'chemin'; return r(x - 55, 196, 110, 94, 14, b ? '#ffe27a' : '#fffaf0', b ? '#c23a22' : K, b ? 5 : 2.6) + en(x, 243, 1.05, dessin(k)); }, this).join('') + (this.fini ? saute(plaque(180, 26, 320, 40, 'ju-do : la voie souple', '#fffaf0', 26, '#a8431c')) : '');
+      },
+      zones: function () { return ph ? Object.keys(S).map(function (k) { return Z(k, S[k][0], S[k][1], 243, 114, 98); }) : Object.keys(C).map(function (k, i) { return Z(k, C[k][0], 62 + i * 118, 250, 114, 88); }); },
+      touche: function (k) {
+        if (!ph) { if (!C[k]) return null; der = k; if (k !== 'ceder') return dire(k === 'pousser' ? 'Pousser plus fort ? Le grand est plus lourd : le petit recule !' : 'Rester raide comme un mur ? Il bascule d’un seul bloc !', 'non'); ph = 1; return dire('Il cède d’un coup, il tourne… et le grand roule par terre ! Ju, c’est la souplesse. Et do ? Do, c’est là où l’on marche longtemps.', 'juste'); }
+        if (!S[k]) return null; if (k !== 'chemin') return dire(k === 'mur' ? 'Un mur, c’est tout raide ! Do, c’est là où l’on avance.' : 'Un sabre ? Au judo, les mains sont vides. Do, c’est là où l’on avance.', 'non'); this.fini = true; return dire('Do, le chemin : la voie de la souplesse !', 'juste');
+      },
+      suite: function () { return ph ? 'chemin' : 'ceder'; } });
+  };
+  G.ballet = function () {
+    var N = [['plie', 'un plié', 'Plié, comme les genoux pliés'], ['jete', 'un jeté', 'Jeté : la jambe se jette en avant'], ['tour', 'une pirouette', '']], X0 = { jete: 62, tour: 180, plie: 298 }, V = [['Paris', 62], ['Moscou', 180], ['Tokyo', 298]], i = 0;
+    return jeu({ dit: 'La maîtresse de danse parle français. « Un plié ! » Qui l’a fait ? Touche la bonne danseuse.',
+      svg: function () {
+        var s = D.fond('bal', ['#fbe4ec', '#eab8cc']) + r(0, 216, 360, 84, 0, '#c98f5a') + suite(6, function (k) { return p('M' + (k * 72) + ' 216L' + (k * 100 - 70) + ' 300', '', '#a8703c', 2.4); }) + p('M0 118H360', '', '#a8703c', 5) + suite(3, function (k) { return r(12 + k * 118, 62, 100, 148, 10, 'rgba(255,255,255,.55)', '#fff', 3); });
+        s += Object.keys(X0).map(function (k, j) { var f = N.slice(0, i).some(function (q) { return q[0] === k; }), w = M.danseuse(X0[k], k === 'jete' ? 190 : 208, 1.02, k, { peau: ['#8a5636', '#f0c4a0', '#d99a6c'][j], habit: ['#5aa9dc', '#ffbe2c', '#e2708a'][j] }); return e(X0[k], 212, 34, 6, 'rgba(43,35,64,.18)') + (f && N[i - 1][0] === k ? saute(w) : w) + (f ? saute(plaque(X0[k], 244, 112, 34, { plie: 'plié', jete: 'jeté', tour: 'pirouette' }[k], '#ffe27a', 21)) : ''); }).join('');
+        return s + r(48, 8, 264, 44, 16, '#fff', K, 2.6) + t(180, 38, 25, this.fini ? 'à Paris, à Tokyo…' : '« ' + N[i][1] + ' ! »', '#b0304e') + V.map(function (v) { return t(v[1], 284, 18, v[0], '#fff'); }).join('');
+      },
+      zones: function () { return Object.keys(X0).filter(function (k) { return !N.slice(0, i).some(function (q) { return q[0] === k; }); }).map(function (k) { return Z(k, { plie: 'la danseuse aux genoux pliés', jete: 'la danseuse qui saute', tour: 'la danseuse qui tourne' }[k], X0[k], 140, 114, 164); }); },
+      touche: function (k) { if (!X0[k] || N.slice(0, i).some(function (q) { return q[0] === k; })) return null; if (k !== N[i][0]) return dire({ plie: 'Celle-ci plie les genoux. ', jete: 'Celle-ci saute, une jambe jetée devant. ', tour: 'Celle-ci tourne sur une jambe. ' }[k] + 'On cherche ' + N[i][1] + '.', 'non'); i++; if (i === 3) { this.fini = true; return dire('Partout, ces pas gardent leur nom français !', 'juste'); } return dire(N[i - 1][2] + ' ! Et maintenant : ' + N[i][1] + '.', 'papier'); },
+      suite: function () { return N[i][0]; } });
+  };
+  G.violoncelle = function () {
+    var ph = 0, L = { ino: ['-ino', 'tout petit'], one: ['-one', 'grand'], cello: ['-cello', 'petit'] };
+    return jeu({ dit: 'Viola, en italien, c’est la viole. Il nous faut une grosse basse. Quel bout de mot la fait grandir ?',
+      svg: function () {
+        var s = D.fond('vio', ['#fdeecb', '#f0cf96']) + r(0, 178, 360, 122, 0, '#c98f56') + r(0, 174, 360, 6, 0, '#a86c3e'), z = [0.72, 1.62, 1.16][ph], y = 192 - 47 * z;
+        s += homme(292, 196, 1.42, { habit: '#3f78b8', peau: '#eab98f', cheveux: '#6b3f1e', coiffe: 'long', bouche: ph === 1 ? 'oh' : '', bras: ph === 2 ? [150, -40] : [150, 60] }) + e(180, 193, 36 * z / 1.1, 6, 'rgba(43,35,64,.2)') + saute(M.violoncelle(180, y, z)) + plaque(82, 40, 148, 46, ['viola', 'violone', 'violoncello'][ph], '#fffaf0', 25, '#a8431c') + t(82, 90, 19, ['la viole', 'grande viole', 'petite grande'][ph]) + (ph === 2 ? t(82, 112, 19, 'viole') : '');
+        return s + Object.keys(L).map(function (k, i) { var x = 62 + i * 118, f = ph > 0 && k === 'one' || ph > 1 && k === 'cello'; return D.op(f && ph < 2 ? 0.45 : 1, r(x - 55, 208, 110, 84, 14, f ? '#ffe27a' : '#fffaf0', K, 2.6) + t(x, 247, 31, L[k][0], '#8a3a6c') + t(x, 277, 19, L[k][1])); }).join('');
+      },
+      zones: function () { return ['ino', 'one', 'cello'].map(function (k, i) { return ph && k === 'one' ? null : Z(k, L[k][0] + ', ' + L[k][1], 62 + i * 118, 250, 114, 88); }).filter(Boolean); },
+      touche: function (k) {
+        if (!L[k] || ph && k === 'one') return null; if (k === 'ino') return dire(ph ? '-ino ? C’est le bout de violino, le violon. Ici, on en a choisi un autre.' : '-ino rapetisse : violino, le violon ! Nous, on veut du gros, du grave.', 'non');
+        if (!ph) { if (k === 'cello') return dire('-cello rapetisse ! Il faut d’abord la faire grandir.', 'non'); ph = 1; return dire('Violone, la grande viole ! Oh là là, elle est énorme. Quel bout la fait redevenir plus petite ?', 'juste'); }
+        ph = 2; this.fini = true; return dire('Violoncello : la petite grande viole !', 'juste');
+      },
+      suite: function () { return ph ? 'cello' : 'one'; } });
+  };
   var O = { G: G, aides: { Z: Z, jeu: jeu, dire: dire, saute: saute, halo: halo, plaque: plaque, borne: borne }, cree: function (id, alea) { return G[id]({ alea: alea || Math.random }); }, avance: function (m) { var s = m.suite(); return typeof s === 'object' ? m.regle(s.v, true) : m.touche(s); }, finie: function (id) { var m = O.cree(id, D.alea(3)), k = 0; while (!m.fini && k++ < 60) O.avance(m); return m; } };
   if (typeof module !== 'undefined') module.exports = O; else racine.Gestes = O;
 })(this);

@@ -25,6 +25,10 @@ IMAGES = {
     'planete': ('Uranus2.jpg', 500, 'La vraie Uranus, vue de près par la sonde Voyager 2, en 1986', 'NASA/JPL-Caltech', 'domaine public'),
     'vaccin': ('The cow pock.jpg', 960, 'En 1802, un dessinateur se moque du vaccin : il fait pousser des vaches sur les gens ! Ce n’était qu’une peur', 'James Gillray', 'domaine public'),
     'algebre': ('Image-Al-Kitāb al-muḫtaṣar fī ḥisāb al-ğabr wa-l-muqābala.jpg', 0, 'La première page du livre d’al-Khwârizmî, dans une copie faite à la main', 'Copiste inconnu', 'domaine public'),
+    'kayak': ('Edward Augustus Inglefield photograph of Inuit man with kayak 1854.jpg', 0, 'Un Inuit et son kayak, photographiés en 1854', 'Edward Augustus Inglefield', 'domaine public'),
+    'ketchup': ('Blue Label Ketchup, 1898.jpg', 0, 'Une réclame pour du ketchup, dans un journal de New York, en 1898', 'auteur inconnu', 'domaine public'),
+    'karate': ('Karate ShuriCastle.jpg', 960, 'Des élèves de karaté devant le château de Shuri, à Okinawa, en 1938', 'Nakasone Genwa', 'domaine public'),
+    'judo': ('Jigoro Kano and Kyuzo Mifune (restoration).jpg', 500, 'Jigoro Kano et son élève Kyuzo Mifune, avant 1938', 'photographe inconnu, photo nettoyée par Jdcollins13', 'domaine public'),
 }
 UA = {'User-Agent': 'JeuxEducatifsStatic/1.0 (non-commercial educational site)'}
 
