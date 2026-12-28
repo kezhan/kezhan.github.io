@@ -40,7 +40,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## Vraie vie
 
 ## Le site
-- [K3](tickets/K3.md) Le graphisme suit le niveau, dans tous les jeux
 - [X3](tickets/X3.md) Vidéos de Khan Academy
 - [C1](tickets/C1.md) Safari : série difficile
 - [C2](tickets/C2.md) Abeilles : série difficile
@@ -53,6 +52,8 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [K35](tickets/K35.md) Les lieux où l'on va : jouer, grimper, essayer des métiers
+- [K36](tickets/K36.md) Derrière les livres et les jeux qu'on aime
 - [M9](tickets/M9.md) Les grandes cartes : relire les faits dits de mémoire
 - [K33](tickets/K33.md) Les portes des dix-huit autres histoires, et trois mots de plus
 - [M8](tickets/M8.md) Signalements déjà là dans six jeux
