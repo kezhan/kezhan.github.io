@@ -10,7 +10,21 @@ Le sommaire seulement : une ligne par ticket, dans l’ordre. Plusieurs sessions
 Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’abord dans `tickets/DEMANDES.md`, puis la traiter. Règles, dont « Travailler à plusieurs » : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
 ## D’urgence (demandé le 26 décembre)
-- [B1](tickets/B1.md) Bilingual games: French and English
+- [B2](tickets/B2.md) English, games 1: falling and flying, music, times tables, food
+- [B3](tickets/B3.md) English, games 2: food, time, what things are made of
+- [B4](tickets/B4.md) English, games 3: matter, stories, talking to machines, writing
+- [B5](tickets/B5.md) English, games 4: writing, other people’s eyes, the past, the city
+- [B6](tickets/B6.md) English, games 5: the city, staying safe, flags, first numbers
+- [B7](tickets/B7.md) English, games 6: numbers and thinking
+- [B8](tickets/B8.md) English, games 7: reading and writing (games that teach French)
+- [B9](tickets/B9.md) English, games 8: science, body and nature
+- [B10](tickets/B10.md) English, games 9: nature and outdoors
+- [B11](tickets/B11.md) English, games 10: music and stage
+- [B12](tickets/B12.md) English, games 11: art, making, trades
+- [B13](tickets/B13.md) English, games 12: Christmas games, Chinese, and the two big ones
+- [B14](tickets/B14.md) English, games 13: the ten games other sessions held on 28 December
+- [B15](tickets/B15.md) English, the remaining shared pages
+- [B16](tickets/B16.md) English pages found by search engines (hreflang)
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
 - [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments, le dehors et les six épreuves sont faits ; reste l’essai sur une vraie tablette, avec l’auteur)
 
