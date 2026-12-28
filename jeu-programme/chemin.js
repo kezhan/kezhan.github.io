@@ -18,7 +18,8 @@
       b.forEach(function (e, i) { var q = place(i); e.style.gridRow = q.r + 1; e.style.gridColumn = q.c + 1; e.classList.toggle('bas1', q.c % 2 === 1); }); l.insertAdjacentHTML('afterbegin', route(b));
     });
   }
-  function largeur() { return zone.clientWidth || document.documentElement.clientWidth - 24; }
+  // en unités du cahier (--u) : sur une tablette tout est plus grand, donc moins de colonnes
+  function largeur() { return (zone.clientWidth || document.documentElement.clientWidth - 24) / (parseFloat(getComputedStyle(zone).fontSize) / 17 || 1); }
   window.addEventListener('resize', function () { if (!zone || !zone.clientWidth) return; var c = colonnes(largeur()); if (c !== C) { C = c; ranger(); } });
   window.Chemin = { poser: function (z) { zone = z; C = colonnes(largeur()); ranger(); }, colonnes: function () { return C; } };
 })();
