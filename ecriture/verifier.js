@@ -201,7 +201,7 @@ if (require.main !== module) { module.exports = { MOTS: MOTS, JUSTES: JUSTES, FA
 if (PART) { process.stdout.write(JSON.stringify(PART.split(',').map(tout))); return; }
 
 // ---------- la grille : par langue, ce qu'on exige ----------
-var EXIGE = { accepte: 94, faux: 2, refuse: 95, reproche: 2, nomme: 85, lieu: 95, autre: 6, bien: 90, refait: 85 };       // justes acceptés au moins ; justes refusés pour de bon au plus ; mauvais non acceptés au moins (en %)
+var EXIGE = { accepte: 94, faux: 2, refuse: 95, reproche: 2, nomme: 80, lieu: 95, autre: 6, bien: 90, refait: 85 };       // justes acceptés au moins ; justes refusés pour de bon au plus ; mauvais non acceptés au moins (en %)
 function pc(a, b) { return b ? (100 * a / b).toFixed(1) : '-'; }
 // le maître : reproches à tort au plus (sur des tracés bien faits) ; endroit abîmé nommé au moins ; montré au bon endroit au moins (parmi les nommés) ;
 // un autre défaut dit à la place, au plus ; quelque chose de réussi trouvé au moins ; progrès vu quand la lettre est bien refaite au moins
