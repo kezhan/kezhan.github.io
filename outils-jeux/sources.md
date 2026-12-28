@@ -2533,6 +2533,19 @@ Pour tout relire : télécharger les cinq PDF, `pdftotext`, puis `node jeu-notio
 - Drebbel, vers 1620, et le Trieste, 1960 (« près de 11 kilomètres ») : https://www.history.com/articles/9-groundbreaking-early-submarines et https://www.history.navy.mil/content/history/museums/nmusn/explore/prior-exhibits/2020/trieste.html . On ne sait pas bien comment Drebbel plongeait : la carte ne le dit pas.
 - Calculé : 1 bar de plus tous les 10 mètres d’eau (environ) ; conteneur de 20 pieds, 6,06 m, arrondi à 6 m.
 
+## « Garder la musique » (`cartes/objets/musique.js`, 28/12/2026)
+- Guido d’Arezzo, premier usage régulier des lignes de la portée, Micrologus vers 1026, noms ut ré mi fa sol la : https://en.wikipedia.org/wiki/Guido_of_Arezzo et https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Guido_of_Arezzo . Il s’appuie sur des travaux plus anciens. « Vers 1025 » : date habituelle, pas un acte daté.
+- Hymne hourrite n° 6, Ougarit, vers 1400 av. J.-C., « plus ancienne œuvre notée à peu près complète » ; plusieurs lectures modernes existent : https://www.worldhistory.org/video/630/the-oldest-known-melody-hurrian-hymn-no6---c1400-b/ et https://www.history.com/articles/oldest-song-in-the-world
+- Banu Musa, Bagdad, vers 850, flûte automatique à cylindre à picots : https://www.historyofinformation.com/detail.php?entryid=699
+- Antoine Favre, lames d’acier, Société des Arts de Genève, début 1796 : https://www.musikautomaten.ch/dam/fr/sd-web/ShQ0MgzlbL3j/klangkunst_-_pionierzeitblueteunduntergangderschweizermusikdosen.pdf
+- Edison, 1877, « Mary had a little lamb », feuille d’étain (le 12 août est la date souvent donnée, la machine marche en décembre) : https://www.nps.gov/edis/learn/historyculture/origins-of-sound-recording-edisons-path-to-the-phonograph.htm et https://www.loc.gov/item/today-in-history/august-12/
+- Scott de Martinville, 1857 et 1860, relu en 2008 : https://www.npr.org/2008/03/27/89148959/sound-recording-predates-edison-phonograph
+- Berliner, disque plat à sillon latéral, 1887 : https://www.dpma.de/en/explore/milestones/inventions-that-made-history/gramophone
+- Disque compact, 44 100 mesures par seconde et par oreille, octobre 1982 au Japon : https://en.wikipedia.org/wiki/Compact_disc
+- Poulsen, 1898, fil d’acier : https://www.computerhistory.org/storageengine/poulsen-records-voice-on-magnetic-wire/ . Pfleumer, 1927 ou 1928 selon les sources : https://tuev-nord.de/explore/en/innovation/a-brief-history-of-sound-recording-part-2
+- Halim El-Dabh, Le Caire, vers 1944 : https://en.wikipedia.org/wiki/Halim_El-Dabh (date discutée ; la carte dit « l’une des toutes premières »).
+- De mémoire, à recouper : 19 centimètres de bande par seconde (vitesse courante des magnétophones), la 440, disques à 33, 45 et 78 tours, oreille jusqu’à 20 000 vibrations environ. Les sons sont tous calculés par le jeu.
+
 ## Le cahier, histoire-géographie du CP au CM2 (`jeu-programme/exos-hg.js`, `exos-hg2.js`), vérifié le 28 décembre 2026
 **Le texte officiel n’a pas été ouvert** : education.gouv.fr ne répond pas depuis nos sessions. Tout ce qui suit vient d’extraits rendus par la recherche web, ou de sites qui résument le texte. Dans les données, chaque ligne porte `extrait: true` et dit « À relire dans le texte officiel ». Aucune ligne n’est une citation relue mot pour mot.
 
