@@ -243,7 +243,7 @@ function dessineNombre() {
 function duree(t) { S = { etat: 'pret', t: 0 }; cadran(); mesure(E.duree + ' s'); consigne(t); bas('<button type="button" class="action" data-a="go">C’est parti !</button>'); }
 JOUE.trente = function () { duree('Saute sur place, pieds joints, et compte à voix haute. Le chronomètre s’arrête tout seul.'); };
 JOUE.lancer = function () { S = {}; consigne('Assis contre un mur, lance une paire de chaussettes en boule. Un grand mesure du mur jusqu’à la boule. Combien ?'); regle(); };
-JOUE.coeur = function () { S = { etat: 'choix' }; cadran(); mesure(''); consigne('Pose la main sur ton cœur, ou deux doigts sur ton cou, avec un grand. Es-tu au calme, ou viens-tu de bouger une minute ?'); bas(bouton('calme', 'Au calme') + bouton('bouge', 'J’ai bougé')); };
+JOUE.coeur = function () { S = { etat: 'choix', t: 0 }; cadran(); mesure(''); consigne('Pose la main sur ton cœur, ou deux doigts sur ton cou, avec un grand. Es-tu au calme, ou viens-tu de bouger une minute ?'); bas(bouton('calme', 'Au calme') + bouton('bouge', 'J’ai bougé')); };
 
 /* ───── le résultat ───── */
 function fini(v) {
