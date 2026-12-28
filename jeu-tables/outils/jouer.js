@@ -3,7 +3,8 @@
 //   dossier-captures : s'il est donné (et existe), une image de chaque écran y est rangée, et tous les textes lus ou dits dans textes-<taille>.txt
 //   quoi : rien (tout), ou une liste séparée par des virgules parmi
 //          tablette (1180 × 820), tablette-debout (820 × 1180), tablette-ancienne (1024 × 768), telephone-couche (844 × 390, tactile),
-//          telephone (390 × 844, tactile) et cas (tous les cas à part, voir plus bas)
+//          telephone (390 × 844, tactile) et cas (tous les cas à part, voir plus bas), ou un seul cas : hasard4, hasard7, double, doigts, abimees, navigation.
+//          Tout d'un coup dure plusieurs minutes : lancer les morceaux côte à côte, trois à la fois, chacun dure environ une minute.
 //   exemples : node jeu-tables/outils/jouer.js
 //              node jeu-tables/outils/jouer.js http://localhost:8765/jeu-tables/ /tmp/captures tablette,cas
 // À chaque taille : chaque étape des deux âges jusqu'au bout, une erreur volontaire par type d'exercice (l'aide doit s'ouvrir, l'étoile ne doit
@@ -195,7 +196,8 @@ async function jouerAge(p, age, taille, types) {
   if (CAP) await p.screenshot({ path: CAP + '/' + taille.nom + '-carte' + age + '-debut.png' });
   if (age === '4') dit((await journal(p, taille.nom + '-carte4')).d.some(x => /Choisis une potion/.test(x)), '4 ans : la carte des potions est annoncée à voix haute');
   for (let i = 0; i < n; i++) {
-    if (i + 1 < n) dit(await p.locator('.potion').nth(i + 1).isDisabled(), age + ' ans, potion ' + (i + 2) + ' fermée tant que la ' + (i + 1) + ' n’est pas réussie');
+    // règle de l'auteur : rien n'est fermé. La potion d'après s'ouvre même si celle-ci n'est pas réussie.
+    if (i + 1 < n) dit(await p.locator('.potion').nth(i + 1).isEnabled() && !(await p.evaluate(a => !!__tables.memoire().fait[a[0]][a[1]], [age, i])), age + ' ans, potion ' + (i + 2) + ' ouverte, avant même que la ' + (i + 1) + ' soit réussie');
     await clic(p, '.potion[data-i="' + i + '"]');
     let tours = 0, aides = 0, premiereVue = {}, dette = false, muets = 0, doux = 0, promis = 0, reste = { j: [], d: [] };
     for (;;) {
@@ -300,11 +302,10 @@ async function jouerTaille(nav, taille) {
 
 // ---------- les cas à part ----------
 const TAB = TAILLES[0];
-async function hasard(nav) {
+async function hasard(nav, age) {
   console.log('au hasard : un robot tape partout, sur chaque étape');
   const liste = [];
-  for (let e = 0; e < 10; e++) liste.push(['4', e]);
-  for (let e = 0; e < 12; e++) liste.push(['7', e]);
+  for (let e = 0; e < (age === '4' ? 10 : 12); e++) liste.push([age, e]);
   // 120 touches au hasard sur tout ce qui se touche. Le hasard peut avoir de la chance une fois : on ne compte un souci que s'il finit l'étape deux fois de suite.
   const un = async ([age, etape]) => {
     let e, taps, erreurs = [], essais = 0;
@@ -329,7 +330,14 @@ async function doubleToucher(nav) {
   console.log('double toucher rapide');
   const p = await ouvrir(nav, TAB, { tactile: true });
   const deuxFois = async sel => { const b = await p.locator(sel).first().boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2; await p.touchscreen.tap(x, y); await p.touchscreen.tap(x, y); };
-  await deuxFois('.age[data-age="4"]'); await p.waitForSelector('.potion');
+  // les deux âges : le second toucher tombe sur la carte des potions qui vient d'arriver, il ne doit rien y lancer
+  for (const age of ['7', '4']) {
+    await deuxFois('.age[data-age="' + age + '"]'); await p.waitForTimeout(150);
+    const ou = await p.evaluate(() => document.body.dataset.ecran); dit(ou === 'carte', 'deux touchers sur l’âge (' + age + ') : la carte des potions, et rien de lancé (' + ou + ')');
+    if (age === '7') { if (ou !== 'carte') await clic(p, '#maison'); await p.waitForTimeout(520); await clic(p, '#changer'); await p.waitForTimeout(520); }
+  }
+  if (await p.evaluate(() => document.body.dataset.ecran) !== 'carte') await clic(p, '#maison');
+  await p.waitForTimeout(520);
   await deuxFois('.potion[data-i="0"]'); await p.waitForSelector('.etagere .ing');
   let e = await etat(p);
   dit(e.i === 1 && e.etoiles === 0, 'deux touchers sur l’âge puis sur une potion : un seul exercice posé');
@@ -431,7 +439,7 @@ async function navigation(nav) {
   await p.reload(); await p.waitForSelector('.age');
   let acc = await p.evaluate(() => document.body.dataset.ecran);
   await clic(p, '.age[data-age="4"]');
-  dit(acc === 'accueil' && await p.locator('.potion.fait').count() === 1 && !(await p.locator('.potion').nth(1).isDisabled()) && await p.locator('.potion').nth(2).isDisabled(), 'rechargement au milieu de la potion 2 : retour à l’accueil, potion 1 gardée, potion 2 ouverte, potion 3 fermée');
+  dit(acc === 'accueil' && await p.locator('.potion.fait').count() === 1 && await p.locator('.potion:disabled').count() === 0 && await p.locator('.potion.ouvert').getAttribute('data-i') === '1', 'rechargement au milieu de la potion 2 : retour à l’accueil, potion 1 gardée, toutes ouvertes, la 2 brille');
   await clic(p, '.potion[data-i="1"]'); await p.waitForSelector('.nombre');
   await p.goto('about:blank'); await p.goBack(); await p.waitForSelector('.age'); await p.evaluate(() => __tables.rythme(0.12));
   await clic(p, '.age[data-age="4"]'); await clic(p, '.potion[data-i="1"]'); const okRetour = await finirEtape(p);
@@ -480,7 +488,9 @@ async function navigation(nav) {
   if (CAP && !fs.existsSync(CAP)) fs.mkdirSync(CAP, { recursive: true });
   const nav = await chromium.launch();
   for (const taille of TAILLES) if (veut(taille.nom)) await jouerTaille(nav, taille);
-  if (veut('cas')) { await hasard(nav); await doubleToucher(nav); await deuxDoigts(nav); await sauvegardes(nav); await navigation(nav); }
+  const CAS = { hasard4: () => hasard(nav, '4'), hasard7: () => hasard(nav, '7'), double: () => doubleToucher(nav), doigts: () => deuxDoigts(nav), abimees: () => sauvegardes(nav), navigation: () => navigation(nav) };
+  // un cas qui se bloque est un souci, il n'empêche plus les suivants de parler
+  for (const c of Object.keys(CAS)) if (veut('cas') || QUOI.indexOf(c) >= 0) try { await CAS[c](); } catch (e) { dit(false, c + ' : PANNE ' + e.message.split('\n').slice(0, 3).join(' ')); }
   await nav.close();
   const uniques = [...new Set(soucis)];
   console.log('\n' + (uniques.length ? uniques.length + ' souci(s) :\n  ' + uniques.join('\n  ') : 'Tout est bon.'));

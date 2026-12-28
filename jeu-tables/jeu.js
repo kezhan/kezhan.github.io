@@ -858,7 +858,15 @@
   function finFete() { clearTimeout(finFete.t); $('fete').innerHTML = ''; }
   function fermerBravo() { $('bravo').hidden = true; finFete(); }
   function arreter() { J.gen++; taire(); J.surValider = null; J.surTaille = null; fermerBravo(); }
+  // deux touchers rapides au même endroit : le second appartient encore au premier, il ne choisit rien sur l'écran qui vient d'arriver (sans cela, toucher deux fois son âge lançait une potion au hasard)
+  var dernierClic = null, bascule = null;
+  document.addEventListener('click', function (e) {
+    if (!e.isTrusted || !(e.clientX || e.clientY)) return;
+    if (bascule && Date.now() - bascule.t < 500 && Math.abs(e.clientX - bascule.x) < 16 && Math.abs(e.clientY - bascule.y) < 16) { e.stopPropagation(); e.preventDefault(); return; }
+    dernierClic = { x: e.clientX, y: e.clientY, t: Date.now() };
+  }, true);
   function ecran(nom) {
+    if (corps.dataset.ecran !== nom) bascule = dernierClic && Date.now() - dernierClic.t < 100 ? dernierClic : null;
     corps.dataset.ecran = nom;
     ['accueil', 'carte', 'jeu'].forEach(function (s) { $(s).hidden = s !== nom; });
     $('maison').hidden = nom !== 'jeu'; $('etoiles').hidden = nom !== 'jeu';
