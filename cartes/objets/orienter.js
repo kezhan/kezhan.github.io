@@ -1,7 +1,7 @@
 // La lignée « S'orienter » : l'étoile Polaire, la boussole, le sextant, la montre de marine, et l'autre branche, les satellites. Même contrat que calculer.js.
 // Le nord, puis la hauteur du Soleil (la latitude), puis l'heure (la longitude), puis des cercles qui se croisent.
-import { THREE, M, piece, pave, toile, plat } from './scene.js?v=11';
-import { regard, etiquette, zone, verre, socle, rayon, hasard } from './loin.js?v=11';
+import { THREE, M, piece, pave, toile, plat } from './scene.js?v=12';
+import { regard, etiquette, zone, verre, socle, rayon, hasard } from './loin.js?v=12';
 const PI = Math.PI, h = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), un = l => l[h(0, l.length - 1)], cyl = (r, l, n = 36, r2) => new THREE.CylinderGeometry(r2 === undefined ? r : r2, r, l, n), boule = (r, n = 32) => new THREE.SphereGeometry(r, n, Math.round(n * .7)), tour = (p, n = 48) => new THREE.LatheGeometry(p.map(q => new THREE.Vector2(...q)), n), V = (...a) => new THREE.Vector3(...a);
 const texte = (x, m, a, b, k, c = '#2b2350', p = '800') => { x.fillStyle = c; x.font = p + ' ' + k + 'px "Baloo 2", system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(m, a, b); }, disque = (r, mat, x, y, z) => { const m = piece(new THREE.CircleGeometry(r, 72), mat, x, y, z); m.castShadow = false; return m; };
 // un petit bateau : la coque, le mât, la voile
