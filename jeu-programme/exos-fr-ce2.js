@@ -187,7 +187,7 @@
   X.quatretempsF = function (k) {
     var v = un(k < 2 ? ['chanter', 'jouer', 'faire', 'prendre'] : ['faire', 'dire', 'pouvoir', 'voir', 'vouloir', 'prendre', 'regarder', 'être', 'avoir']), i = r(0, 5), T = ['p', 'i', 'f', 'c'];
     if (k < 3) { var s0 = C.PERSONNES[i], x = mel(T).slice(0, k < 1 ? 3 : 4).map(function (t) { var f = C.conj(v, i, t); return [C.TEMPS[t], C.je(s0, f) + f]; }); return relier(x, { classe: 'enmots serre', verbe: v, personne: i, dit: 'Relie chaque temps au verbe « ' + v + ' » qui va avec.', aide: x.map(function (y) { return Cap(y[0]) + ' : ' + y[1] + '.'; }).join(' ') }); }
-    var t = un(T), s = sujet(i), f = C.conj(v, i, t), c = un(C.SUITES[v]); return ecrire([f], { verbe: v, personne: i, temps: t, dit: 'Écris le verbe « ' + v + ' » ' + (t === 'i' ? 'à l’' : 'au ') + C.TEMPS[t] + '.', vue: phrase(Cap(C.je(s, f)) + CASE + ' ' + c + '.'), piste: { p: 'Le présent : en ce moment.', i: 'L’imparfait : avant, tous les jours.', f: 'Le futur : demain.', c: 'Le passé composé : deux mots, comme « j’ai joué ».' }[t], aide: guil(Cap(C.je(s, f)) + f + ' ' + c + '.') });
+    var t = un(T), s = sujet(i), f = C.conj(v, i, t), c = un(C.SUITES[v]); return ecrire([f], { verbe: v, personne: i, temps: t, dit: 'Écris le verbe « ' + v + ' » ' + (t === 'i' ? 'à l’' : 'au ') + C.TEMPS[t] + '.', vue: phrase(Cap(C.je(s, f)) + CASE + ' ' + c + '.'), piste: { p: 'Le présent : en ce moment.', i: 'L’imparfait : avant, tous les jours.', f: 'Le futur : ce qui arrivera demain.', c: 'Le passé composé : deux mots, comme « j’ai joué ».' }[t], aide: guil(Cap(C.je(s, f)) + f + ' ' + c + '.') });
   };
 
   /* ---------- l'orthographe ---------- */
