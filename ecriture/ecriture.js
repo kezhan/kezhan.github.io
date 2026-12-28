@@ -34,7 +34,7 @@
 (function () {
   'use strict';
   if (window.Ecriture) return;
-  var ICI = (document.currentScript && document.currentScript.src || '').replace(/[^\/]*$/, ''), V = '?v=3';
+  var ICI = (document.currentScript && document.currentScript.src || '').replace(/[^\/]*$/, ''), V = '?v=4';
   var CALME = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var DOSSIER = (/(?:^|\/)(jeu-[\w-]+)\//.exec(location.pathname) || [])[1] || '';
   var NOMS = { fr: 'français', de: 'allemand', lb: 'luxembourgeois', en: 'anglais', es: 'espagnol', zh: 'chinois' };
@@ -105,7 +105,7 @@
 
   // ---------- petits dessins ----------
   var P = {
-    fermer: '<path d="M6 6l12 12M18 6L6 18"/>', retour: '<path d="M14 5l-7 7 7 7"/>', clavier: '<path d="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M18 10h.01M8 14h8"/>', son: '<path class="plein" d="M4 9v6h4l5 4V5L8 9z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="croix" d="M16 9l6 6M22 9l-6 6"/>',
+    fermer: '<path d="M6 6l12 12M18 6L6 18"/>', retour: '<path d="M14 5l-7 7 7 7"/>', clavier: '<path d="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M18 10h.01M8 14h8"/>', cartes: '<path d="M4 7h9v13H4zM8 7V4h12v13h-7"/>', son: '<path class="plein" d="M4 9v6h4l5 4V5L8 9z"/><path class="ondes" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="croix" d="M16 9l6 6M22 9l-6 6"/>',
     ecoute: '<path d="M4 5h16v11h-8l-5 4v-4H4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01" stroke-width="3"/>', montre: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle class="plein" cx="12" cy="12" r="3"/>',
     annule: '<path d="M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2"/>', efface: '<path d="M8 19h11M5 15l8.5-9.5a2 2 0 0 1 3 0l2.500 2.500a2 2 0 0 1 0 3L12 19H8z"/>', ok: '<path d="M4 13l5 5L20 6"/>', crayon: '<path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/>', suite: '<path d="M5 12h14M13 6l6 6-6 6"/>', refaire: '<path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v5h-5"/>'
   };
@@ -150,7 +150,7 @@
       + '<div class="ecr-page"><canvas class="ecr-fond" aria-hidden="true"></canvas><div class="ecr-decor" aria-hidden="true"></div><canvas class="ecr-encre" role="img" aria-label="La ligne où écrire, au doigt ou au stylet"></canvas><svg class="ecr-dessus" aria-hidden="true"></svg></div>'
       + '<div class="ecr-conseil" role="status"><span class="ecr-lettre" aria-hidden="true"></span><p></p></div>'
       + (o.libre && !zh ? '<div class="ecr-palette" role="group" aria-label="La couleur de l’encre">' + ENCRES.map(function (c) { return '<button type="button" class="ecr-couleur" data-c="' + c[0] + '" aria-label="Encre ' + c[1] + '" style="--c:' + c[0] + '"></button>'; }).join('') + '</div>' : '')
-      + '<div class="ecr-outils">' + (question ? bouton('ecr-clavier', 'clavier', ech(question.autre || 'Au clavier')) : bouton('ecr-montre', 'montre', 'Montre-moi')) + (zh ? '' : bouton('ecr-annule', 'annule', 'Un trait en moins')) + bouton('ecr-efface', 'efface', 'Effacer') + (zh || o.style || o.libre || question ? '' : '<button type="button" class="ecr-b ecr-style"><b></b><span></span></button>') + (o.libre && !zh ? bouton('ecr-plume', 'crayon', 'x') : '') + bouton('ecr-ok ecr-fort', 'ok', 'C’est écrit !') + bouton('ecr-suite ecr-fort', 'suite', 'Continuer') + '</div>';
+      + '<div class="ecr-outils">' + (question ? bouton('ecr-clavier', /clavier/.test(question.autre || 'clavier') ? 'clavier' : 'cartes', ech(question.autre || 'Au clavier')) : bouton('ecr-montre', 'montre', 'Montre-moi')) + (zh ? '' : bouton('ecr-annule', 'annule', 'Un trait en moins')) + bouton('ecr-efface', 'efface', 'Effacer') + (zh || o.style || o.libre || question ? '' : '<button type="button" class="ecr-b ecr-style"><b></b><span></span></button>') + (o.libre && !zh ? bouton('ecr-plume', 'crayon', 'x') : '') + bouton('ecr-ok ecr-fort', 'ok', 'C’est écrit !') + bouton('ecr-suite ecr-fort', 'suite', 'Continuer') + '</div>';
     var $ = function (c) { return B.querySelector('.ecr-' + c); }, page = $('page'), fond = $('fond'), toile = $('encre'), dessus = $('dessus'), c2 = toile.getContext('2d', { desynchronized: true }) || toile.getContext('2d'), cf = fond.getContext('2d'), G = { k: 1, ox: 0, oy: 0, w: 0, h: 0, gros: 5 };
     var lignes = [], li = 0, traits = [], tout = [], course = null, essais = 0, doutes = 0, ratees = 0, verdict = null, guide = (petit || o.libre) && !o.cache, demo = 0, fini = false, dernierStylet = -1e9, dernierCode = '', etoiles = 3, faux = 0, bien = true, dit = [], minute = 0, lisible = true;
     var ci = 0, H = null, reponse = null, ti = 0, malT = 0, nTraces = 0;      // le chinois : caractère, géométrie, trait attendu, erreurs sur ce trait
@@ -354,7 +354,7 @@
     window.addEventListener('keydown', touche, true); B.addEventListener('keydown', function (e) { e.stopPropagation(); });
     ['pointerdown', 'pointerup', 'pointermove', 'touchstart', 'touchend', 'mousedown', 'mouseup'].forEach(function (x) { B.addEventListener(x, function (e) { e.stopPropagation(); }); });      // le jeu, dessous, ne sent rien
     function commence() { lignes = coupe(); if (zh) { guide = petit; } haut(); conseil(''); mesure(); redessine(); boutons(); majSon(); }
-    var veille = window.ResizeObserver ? new ResizeObserver(function () { if (page.clientWidth !== G.w || page.clientHeight !== G.h) { stop(); course = null; redessine(); } }) : null;
+    var veille = window.ResizeObserver ? new ResizeObserver(function () { if (page.clientWidth !== G.w || page.clientHeight !== G.h) { var d = !!demo; stop(); course = null; redessine(); if (d) montre(); } }) : null;
     function pret() { commence(); if (veille) veille.observe(page); if (!dedans) try { $('tard').focus({ preventScroll: true }); } catch (e) { } }
     if (css.sheet) pret(); else { var une = false, go = function () { if (!une) { une = true; pret(); } }; css.addEventListener('load', go); css.addEventListener('error', go); setTimeout(go, 1500); }
     direTout(question ? [motDit()] : [[o.libre ? 'À toi, avec ta plus belle écriture !' : o.cache ? 'Écoute, puis écris.' : 'Vas-y, écris !', 'fr'], motDit()].concat(petit && o.sens && o.langue !== 'fr' ? [[o.sens, 'fr']] : []));

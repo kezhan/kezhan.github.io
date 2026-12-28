@@ -11,7 +11,7 @@
   'use strict';
   var G = monde.Gestes, ICI = typeof document !== 'undefined' && document.currentScript ? document.currentScript.src.replace(/[^\/]*$/, '') : '', charge = null;
   function ech(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
-  var CRAYON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg>', TOUCHES = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M18 10h.01M8 14h8"/></svg>', OUI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
+  var CRAYON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg>', TOUCHES = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M18 10h.01M8 14h8"/></svg>', CARTES = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9v13H4zM8 7V4h12v13h-7"/></svg>', OUI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>';
 
   var LETTRES = /lettres? (manquent|se cache|se tait)|faut-il écrire dans ce (mot|verbe)/;
   G.aLaMain = function (q, prog) {
@@ -45,7 +45,7 @@
       if (etat === 'lu') {
         var d = document.createElement('div'); d.className = 'lu'; d.innerHTML = encre(r.traits) + '<p>' + (o.oral ? '' : 'J’ai lu : ') + '<b>' + ech(r.lu) + '</b></p>'; P.appendChild(d); P.appendChild(b('valide', OUI, 'Vérifier', valider)); P.appendChild(b('clair crayon', CRAYON, 'Réécrire', ecrire));
       } else P.appendChild(b('or crayon grand', CRAYON, note ? 'Réécris-le' : 'Écris ta réponse', ecrire));
-      P.appendChild(b('clair auclavier', TOUCHES, o.autre, function () { o.tic(); o.choisi(true); peint('clavier'); }));
+      P.appendChild(b('clair auclavier', /clavier/.test(o.autre) ? TOUCHES : CARTES, o.autre, function () { o.tic(); o.choisi(true); peint('clavier'); }));
     }
     function ecrire() {
       occupe = true; P.classList.add('charge'); r = null;

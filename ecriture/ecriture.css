@@ -71,3 +71,5 @@
 /* répondre à une question : la consigne à la place du modèle, et l'autre façon de répondre parmi les outils */
 .ecr-question .ecr-sens { font-size: 19px; line-height: 1.15; } @media (max-height: 480px) and (orientation: landscape) { .ecr-question .ecr-sens { font-size: 16px; } }
 .ecr-clavier.ecr-fort { background: #f6c453; color: #3b2f0e; box-shadow: 0 4px 0 #b98a1c; }
+/* la lettre du conseil prend de la place : le texte se serre, et le bandeau garde sa hauteur (sinon la page bouge au moment où l'enfant se remet à écrire) */
+.ecr-lettre { flex: none; } .ecr-lettre:not([hidden]) + p { font-size: 16px; line-height: 1.1; } @media (max-width: 420px) { .ecr-conseil p { font-size: 17px; line-height: 1.1; } .ecr-lettre:not([hidden]) + p { font-size: 15px; line-height: 1.05; } }
