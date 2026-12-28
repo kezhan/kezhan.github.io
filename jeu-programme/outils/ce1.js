@@ -8,7 +8,7 @@ const D = opt('captures'), [PART, SUR] = (opt('part') || '1/1').split('/').map(N
 const CE = opt('classe') || 'fr-ce1-maths', NIVEAU = CE === 'fr-gs-maths' ? 'Grande section' : CE.split('-')[1].toUpperCase(), MAT = { francais: 'Français', sciences: 'Sciences', histgeo: 'Histoire-géographie' }[CE.split('-')[2]], FR = !!MAT; // ce2.js, gs.js, francais.js et sciences.js s'en servent aussi
 // --aussi=LxH,… : chaque question est aussi mesurée à ces tailles, dans la page de même sens (debout ou couchée)
 const AUSSI = (l, h) => opt('aussi').split(',').map(t => t.split('x').map(Number)).filter(t => t[0] > t[1] === l > h);
-const UNE = { 'fr-cp-sciences': 'glaceS', 'fr-ce1-sciences': 'circuitS', 'fr-ce2-sciences': 'muesS', 'fr-cm1-sciences': 'cleS', 'fr-cm2-sciences': 'luneS', 'fr-cp-histgeo': 'ventsH', 'fr-ce1-histgeo': 'periodesH', 'fr-ce2-histgeo': 'fleuvesH', 'fr-cm1-histgeo': 'explorerH', 'fr-cm2-histgeo': 'europeH' }[CE] || (CE === 'fr-gs-maths' ? 'motifs' : CE === 'fr-ce1-francais' ? 'homoaF' : CE === 'fr-ce2-francais' ? 'roleF' : FR ? 'sujetF' : 'relation');
+const UNE = { 'fr-cp-sciences': 'glaceS', 'fr-ce1-sciences': 'circuitS', 'fr-ce2-sciences': 'muesS', 'fr-cm1-sciences': 'cleS', 'fr-cm2-sciences': 'luneS', 'fr-cp-histgeo': 'ventsH', 'fr-ce1-histgeo': 'periodesH', 'fr-ce2-histgeo': 'fleuvesH', 'fr-cm1-histgeo': 'explorerH', 'fr-cm2-histgeo': 'europeH' }[CE] || (CE === 'fr-gs-maths' ? 'motifs' : CE === 'fr-ce1-francais' ? 'homoaF' : CE === 'fr-ce2-francais' ? 'roleF' : CE === 'fr-cm1-francais' ? 'laboF' : FR ? 'sujetF' : 'relation');
 let n = 0, ko = 0; const dits = {}, ok = (v, t) => { n++; if (!v) { ko++; const c = t.replace(/ \d /, ' '); if (!dits[c]) console.log('✗ ' + t); dits[c] = 1; } };
 const srv = http.createServer((q, r) => { let f = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (/\/$/.test(f)) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
 const chiffres = async (c, x) => { for (const d of String(x)) await c('[data-t="' + d + '"]'); };
@@ -119,6 +119,13 @@ Object.assign(JUSTE, {
 const montrer = async (c, p, q) => { ok(!await p.isVisible('.choix') && !await p.textContent('.ciel'), 'éclair : rien à lire avant de toucher'); await c('.volet'); await p.waitForSelector('.reponse:not(.avant)'); ok(!await p.textContent('.ciel'), 'éclair : le mot se cache'); };
 const pas = (q, d) => { const p = q.minutes || 15; return p === 1 && d >= 5 ? 5 : p; };
 // un geste faux
+// le français du CM1
+Object.assign(JUSTE, {
+  reduire: async (c, q, p) => { for (const i of q.bon) await c('.accordeon [data-k="' + i + '"]'); ok((await p.locator('.courte').innerText()).length > 5, 'réduire : la phrase courte se lit'); await c('#ok'); },
+  labo: async (c, q, p) => { for (const e of ['enlever', 'deplacer', 'remplacer']) { await c('[data-k="' + e + '"]'); ok((await p.locator('.essaye').innerText()).replace(/\u00a0/g, ' ').includes(q.essais[e].replace(/\u00a0/g, ' ')), 'labo : l’essai se lit'); } await c('[data-k="f' + q.bon + '"]'); await c('#ok'); },
+  machine: async (c, q, p) => { await c('[data-k="p' + q.bon[0] + '"]'); await c('[data-k="t' + q.bon[1] + '"]'); const l = await p.locator('.cadran').innerText(), f = q.formes[q.temps[q.bon[1]]][q.bon[0]]; ok(l.includes(f) === !!q.voit, 'machine : le verbe ' + (q.voit ? 'se montre' : 'reste caché') + ' : ' + l); await c('#ok'); },
+  recette: async (c, q) => { for (let i = 0; i < q.bon.length; i++) await c('[data-k="' + i + '_' + q.bon[i] + '"]'); await c('#ok'); }
+});
 const FAUX = {
   panier: async (c, q, i) => { if (i) return c('#ok'); await c(q.train ? '[data-k="+"]' : '.reserve [data-k="0"]'); if (q.bon === 1) await c(q.train ? '[data-k="+"]' : '.reserve [data-k="1"]'); await c('#ok'); },
   choix: (c, q, i) => c('.choix [data-k]:not([data-k="' + q.bon + '"]):not([disabled])'), touche: (c, q, i, p) => p.locator('.vue .cible:not([data-k="' + q.bon + '"])').last().click({ timeout: 1500 }), nombre: async (c, q) => { await chiffres(c, q.bon + 1); await c('#ok'); },
@@ -170,6 +177,12 @@ Object.assign(FAUX, {
   table: async (c, q, i, p) => { if (!i) for (const o of q.sol) await c('.ordres [data-k="' + o + '"]'); await ecrit2(c, q, p, q.bon + 1000); }, remplir: async (c, q, i, p) => { if (!i) await REP(c, '.ordres button:nth-child(3)', q.H); await ecrit2(c, q, p, (q.L + q.P + q.H) * 1000 === q.bon ? 1000 : (q.L + q.P + q.H) * 1000); },
   rapporteur: async (c, q) => { await chiffres(c, 180 - q.bon); await c('#ok'); }, chantier: async (c, q, i, p) => { if (!i) { const a = q.etapes[0]; await c('.genre [data-k="' + (a[0] === 's' ? 'c' : 's') + '"]'); await c('.tout [data-k="' + a[1] + '"]'); await c('.tout [data-k="' + a[2] + '"]'); } await c('#ok'); },
   arbre: async (c, q, i) => { if (!i) for (let j = 0; j < q.listes.length; j++) await c('[data-k="' + j + '-0"]'); await c('#ok'); }, condition: async (c, q, i, p) => { if (!i) for (const j of [0, 1]) if (q.sol[j]) await c('.cote [data-k="' + j + (q.sol[j] === 'g' ? 'd' : 'g') + '"]'); await p.waitForFunction(() => !document.querySelector('#ok').disabled); await c('#ok'); await p.waitForFunction(i => Cahier.etat().essais > i, i); }
+});
+Object.assign(FAUX, {
+  reduire: async (c, q, i, p) => { if (i) for (const k of await p.locator('.accordeon .parti2').evaluateAll(e => e.map(b => b.dataset.k))) await c('.accordeon [data-k="' + k + '"]'); await c('.accordeon [data-k="' + q.groupes.findIndex((x, j) => !q.bon.includes(j)) + '"]'); await c('#ok'); },
+  labo: async (c, q, i) => { await c('[data-k="enlever"]'); await c('[data-k="f' + q.options.map((x, j) => j).filter(j => j !== q.bon)[i] + '"]'); await c('#ok'); },
+  machine: async (c, q, i) => { await c('[data-k="p' + (q.bon[0] + 1 + i) % 6 + '"]'); await c('[data-k="t' + q.bon[1] + '"]'); await c('#ok'); },
+  recette: async (c, q, i) => { for (let j = 0; j < 3; j++) await c('[data-k="' + j + '_' + (j === i ? q.lieux[j].findIndex(x => !x.a) : q.bon[j]) + '"]'); await c('#ok'); }
 });
 for (const g of ['pourcent', 'batir', 'tracerangle', 'arcs', 'hauteur', 'niveler', 'courbe', 'arpenter', 'partager2', 'roue']) FAUX[g] = c => c('#ok');
 async function ouvrir(nav, l, h, base) { const t = l + 'x' + h + ' ', p = await nav.newPage({ viewport: { width: l, height: h }, hasTouch: true }); p.setDefaultTimeout(8000); p.on('pageerror', e => ok(false, t + e.message)); await p.goto(base + 'jeu-programme/?presse'); if (FR) await p.click('[data-matiere="' + MAT + '"]'); await p.click('[data-classe="' + CE + '"]'); return p; }

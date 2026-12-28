@@ -1,6 +1,6 @@
 /* Les gestes ajoutés pour le français du CE2. Même contrat que gestes-fr.js : Gestes.nom(z, vue, question, g).
  *   colorier     crayons [noms], mots [textes], bon [rang du crayon, ou -1 : rien à colorier] : on prend un crayon, on touche les mots
- *   ecrire       bons [réponses acceptées, la première est celle qu'on montre], mot : écrire au clavier (celui de l'écran ou un vrai) ; la réponse s'écrit dans le trou de la phrase ; cache : le modèle disparait quand on commence à écrire
+ *   ecrire       pieges [[faute courante, explication]] ; bons [réponses acceptées, la première est celle qu'on montre], mot : écrire au clavier (celui de l'écran ou un vrai) ; la réponse s'écrit dans le trou de la phrase ; cache : le modèle disparait quand on commence à écrire
  *   glisser      morceaux [texte, ou null : une place], etiquettes, bons [les suites acceptées, '' : place vide], vides : des places peuvent rester vides ; on fait glisser l'étiquette, ou on la touche
  *   transformer  mots [avant, après], levier : le rang du mot déjà changé, bon [rangs de ceux qui changent aussi] : on devine, puis la phrase se transforme
  *   faire        l, h, places [noms des cases], objets [{ v, n }], bon [la case de chaque objet, -1 : il reste dehors] : on lit, et on fait ce que le texte dit */
@@ -51,7 +51,7 @@
     function juste() { return q.bons.some(function (b) { return propre(b) === propre(v); }); }
     // après une erreur, ce qui est juste depuis le début reste écrit
     function garde() { return q.bons.map(function (b) { var i = 0; while (i < v.length && v[i] === b[i]) i++; return b.slice(0, i); }).sort(function (a, b) { return b.length - a.length; })[0]; }
-    var b = g.verifier(function () { if (!v.trim()) return; var bien = juste(), k = bien ? '' : garde(); g.juger(bien, function () { v = q.bons[0]; m(); }, function () { v = k; m(); if (modele) modele.classList.remove('cachee'); }); if (!bien) g.conseil((k ? 'Ce qui reste est juste : continue. ' : '') + (q.piste || 'Écoute encore, et écris lettre par lettre.')); });
+    var b = g.verifier(function () { if (!v.trim()) return; var bien = juste(), k = bien ? '' : garde(), piege = (q.pieges || []).filter(function (p) { return propre(p[0]) === propre(v); })[0]; g.juger(bien, function () { v = q.bons[0]; m(); }, function () { v = k; m(); if (modele) modele.classList.remove('cachee'); }); if (!bien) g.conseil(piege ? piege[1] : (k ? 'Ce qui reste est juste : continue. ' : '') + (q.piste || 'Écoute encore, et écris lettre par lettre.')); });
     function frappe(k) { if (k === 'efface') v = v.slice(0, -1); else if (v.length < max) v += k; g.tic(); m(); }
     g.toucher(z, function (k) { if (k === 'revoir') { v = ''; m(); g.tic(); return; } frappe(k); }); m();
     document.addEventListener('keydown', function vrai(e) {
