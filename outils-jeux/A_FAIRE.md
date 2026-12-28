@@ -38,8 +38,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [J2](tickets/J2.md) Empathie dans les autres jeux
 
 ## Vraie vie
-- [V2](tickets/V2.md) Nos jouets
-- [V3](tickets/V3.md) Quoi acheter ?
 
 ## Le site
 - [K3](tickets/K3.md) Le graphisme suit le niveau, dans tous les jeux
