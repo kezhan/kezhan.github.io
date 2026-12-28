@@ -44,6 +44,16 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100
 #outils { flex: none; display: flex; flex-wrap: wrap; gap: 8px; } #outils:empty { display: none; }
 .ombre { opacity: .4; } .fantome { opacity: .2; } .fantome.vise { opacity: .5; } .pouls { animation: pouls 1.3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes pouls { 50% { transform: scale(1.14); } } .chute { animation: chute .42s ease-in forwards; } @keyframes chute { to { transform: translateY(160px) rotate(12deg); opacity: 0; } }
 
+/* téléphone debout : le mur descend jusqu'au parquet, l'œuvre en haut sous sa lampe, ses deux voisines dessous */
+#voisines { display: none; } #voisines .toile svg, #voisines .toile img { pointer-events: none; }
+@media (max-width: 619px) and (min-height: 700px) {
+  #stand { gap: 0; border-radius: 22px; overflow: hidden; box-shadow: 0 4px 0 rgba(60, 35, 10, .3); background: linear-gradient(transparent calc(100% - 46px), #fff1d0 calc(100% - 46px) calc(100% - 38px), transparent calc(100% - 38px)), repeating-linear-gradient(90deg, rgba(70, 38, 12, .4) 0 2px, transparent 2px 74px) 0 100% / 100% 38px no-repeat, linear-gradient(#d9a35c, #a86f36) 0 100% / 100% 38px no-repeat, radial-gradient(75% 46% at 50% 0, rgba(255, 244, 208, .75), transparent), radial-gradient(60% 30% at 50% 76%, rgba(255, 244, 208, .4), transparent), var(--ton); }
+  #scene { flex: 0 0 auto; height: calc((100vw - 40px) / 1.2 + 44px); border-radius: 0; background: none; box-shadow: none; } #scene > svg { width: calc(100vw - 48px); margin: 0; }
+  #outils { padding: 0 12px; }
+  #voisines { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: space-evenly; padding: 6px 10px 50px; container-type: size; } #voisines .cadre { width: min(47cqw, (100cqh - 48px) * 1.2); align-self: center; } #voisines .cadre:not(.faite) .toile svg, #voisines .cadre:not(.faite) .toile img { filter: grayscale(1) sepia(.35) contrast(.8) brightness(1.1); }
+  @container (max-height: 118px) { #voisines .cadre { display: none; } }
+}
+
 /* ---------- la fiche ---------- */
 #feuille { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 10px; background: rgba(43, 27, 14, .66); overflow-y: auto; } .carton { width: 100%; max-width: 640px; max-height: calc(100dvh - 20px); overflow-y: auto; background: var(--papier); border-radius: 26px; padding: 12px 16px 16px; border-top: 10px solid var(--art); box-shadow: 0 16px 40px rgba(0, 0, 0, .5); }
 .haut { display: flex; align-items: center; gap: 14px; } .haut .toile { flex: 0 0 42%; max-width: 230px; } .haut h2 { margin: 0; font-size: clamp(20px, 5.6vw, 28px); line-height: 1.2; } .qui { margin: 6px 0 0; font-size: 16px; line-height: 1.12; color: #5d4a35; }
