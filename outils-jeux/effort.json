@@ -43,7 +43,7 @@
  "jeu-histoire": {"4":{"touchers":8,"reussites":12},"7":{"touchers":13,"reussites":8}},
  "jeu-histoires": {"4":{"touchers":20,"reussites":8},"7":{"touchers":42,"reussites":24}},
  "jeu-horloge": {"4":{"touchers":56,"reussites":3},"7":{"touchers":62,"reussites":4}},
- "jeu-internet": {"4":{"touchers":12,"reussites":8},"7":{"touchers":5,"reussites":18}},
+ "jeu-internet": {"4":{"touchers":11,"reussites":10},"7":{"touchers":10,"reussites":10}},
  "jeu-lecture": {"4":{"touchers":12,"reussites":23},"7":{"touchers":12,"reussites":8}},
  "jeu-lettres": {"4":{"touchers":18,"reussites":44},"7":{"touchers":17,"reussites":8}},
  "jeu-logique": {"4":{"touchers":16,"reussites":16},"7":{"touchers":17,"reussites":8}},
