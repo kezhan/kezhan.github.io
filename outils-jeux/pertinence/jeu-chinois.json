@@ -1,0 +1,34 @@
+{
+ "jeu": "jeu-chinois",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Tracer au doigt un caractère qui ressemble à ce qu’il veut dire (la montagne, le soleil) : patient et beau, trait après trait.",
+ "ensemble": [
+  "Peindre un caractère au vrai pinceau et à l’eau"
+ ],
+ "defauts": [
+  {
+   "ou": "La carte, sans joueur choisi",
+   "quoi": "le titre disait « Le chemin des 4 ans » : un âge affiché, qui vexe un grand débutant",
+   "fait": "corrigé : « Le chemin du panda »"
+  },
+  {
+   "ou": "Encore des gestes",
+   "quoi": "huit gestes sans signification (le point, le coin, le crochet) avant le premier vrai mot",
+   "fait": "rien changé, l’ordre est celui des écoles et chaque geste est court"
+  },
+  {
+   "ou": "Les quatre tons",
+   "quoi": "sans voix chinoise sur l’appareil, on apprend une musique qu’on n’entend pas",
+   "fait": "rien changé, le jeu prévient ; à faire sur un appareil qui parle chinois"
+  }
+ ]
+}
