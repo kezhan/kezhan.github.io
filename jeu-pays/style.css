@@ -7,7 +7,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; padding: 0; 
 :focus-visible { outline: 3px solid #ffd34d; outline-offset: 2px; }
 svg { display: block; } svg text { font-family: "Baloo 2", system-ui, sans-serif; font-weight: 800; pointer-events: none; }
 
-/* ---------- le haut : sortir, les six pas, la voix ---------- */
+/* ---------- le haut : sortir, les sept pas, la voix ---------- */
 header { flex: none; display: flex; align-items: center; gap: 8px; padding: 6px 8px; } header svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 #retour, #maison, .rond { flex: none; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 22px; background: var(--papier); box-shadow: 0 3px 0 var(--ombre); text-decoration: none; color: var(--encre); font-weight: 800; }
 #retour { padding: 0 14px 0 8px; } .rond { width: 44px; } #titre { color: #fff6df; flex: 1; min-width: 0; text-align: center; font-size: clamp(17px, 4.8vw, 26px); font-weight: 800; line-height: 1.05; } .e-stand #titre { display: none; }

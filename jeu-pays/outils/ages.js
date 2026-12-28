@@ -1,11 +1,11 @@
-// Les cinq âges d'essai pour outils-jeux/ages.js : l'accueil, puis trois pas du premier voyage (le drapeau, les deux pays, le temps) joués en entier au niveau de l'enfant.
+// Les cinq âges d'essai pour outils-jeux/ages.js : l'accueil, puis quatre pas du premier voyage (le drapeau, les deux pays, le temps, le tableau) joués en entier au niveau de l'enfant.
 'use strict';
 module.exports = {
   pret: function () { return !!window.Pays; },
   partie: async function (J, age) {
     await J.controle('accueil'); J.verifie(await J.eval(function () { return document.querySelectorAll('.enigme').length === 9 && document.querySelectorAll('.ici').length === 1 && !!document.querySelector('.planete.ici'); }), 'la carte brille, et neuf énigmes');
     J.verifie(await J.eval(function () { return !document.querySelector('.enigme:disabled'); }), 'rien n’est fermé'); await J.clic('.planete.ici'); const niv = await J.eval(function () { return Pays.etat().niv; }); J.note('niveau ' + niv); J.verifie(age <= 5 ? niv === 0 : age === 7 ? niv <= 1 : niv >= 1, age + ' ans : niveau ' + niv);
-    for (const pas of [0, 1, 3]) {
+    for (const pas of [0, 1, 3, 6]) {
       await J.eval(function (i) { Pays.ouvrir('nl-lu', i); }, pas); const n = await J.eval(function () { return Pays.etat().n; });
       for (let k = 0; k < n; k++) {
         await J.controle('pas ' + (pas + 1) + ' étape ' + (k + 1)); J.verifie(String(await J.dit()).length > 10, 'la consigne est dite');

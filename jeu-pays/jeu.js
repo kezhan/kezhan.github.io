@@ -1,4 +1,4 @@
-/* « Drapeaux jumeaux » : l'accueil (la carte des familles de drapeaux, puis neuf énigmes), puis un voyage à la fois. Un voyage a six pas : le drapeau, les deux pays, les capitales, le temps, l'hymne, la famille.
+/* « Drapeaux jumeaux » : l'accueil (la carte des familles de drapeaux, puis neuf énigmes), puis un voyage à la fois. Un voyage a sept pas : le drapeau, les deux pays, les capitales, le temps, l'hymne, la famille, et le tableau (compare.js).
  * La carte (V.carte, familles.js) est un voyage comme les autres : son pas 0 montre le monde entier, puis un pas par famille.
  * Les voyages sont dans paires.js, les gestes dans gestes.js, les dessins dans dessins.js, les cartes dans terres.js et monde.js.
  * Gardé sur l'appareil : pays-v1 { faits: { 'nl-lu-0': 1 } } (un pas mené au bout ; joueurs.js en fait des points) ; pays-v1-journal { muet, paris }.
