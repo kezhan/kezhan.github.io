@@ -10,7 +10,6 @@ Le sommaire seulement : une ligne par ticket, dans l’ordre. Plusieurs sessions
 Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’abord dans `tickets/DEMANDES.md`, puis la traiter. Règles, dont « Travailler à plusieurs » : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
 ## D’urgence (demandé le 26 décembre)
-- [B1](tickets/B1.md) Bilingual games: French and English
 - [B2](tickets/B2.md) English, games 1: falling and flying, music, times tables, food
 - [B3](tickets/B3.md) English, games 2: food, time, what things are made of
 - [B4](tickets/B4.md) English, games 3: matter, stories, talking to machines, writing
