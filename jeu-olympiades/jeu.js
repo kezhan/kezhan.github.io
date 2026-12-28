@@ -119,15 +119,16 @@
     document.body.dataset.ecran = nom;
     ['accueil', 'stade', 'jeu', 'fete'].forEach(function (k) { $('#' + k).hidden = k !== nom; });
     $('#maison').hidden = nom === 'accueil';
-    $('#redire').hidden = nom !== 'jeu' && (age !== 4 || nom === 'accueil');   // à 4 ans, la carte et la fête se réécoutent aussi
+    $('#redire').hidden = nom !== 'jeu' && nom !== 'accueil' && age !== 4;   // l'accueil se réécoute, et à 4 ans la carte et la fête aussi
     $('#ou').hidden = nom !== 'jeu';
   }
   function estFait(m) { return memo.fait[age].indexOf(m.id) >= 0; }
   function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
   function grade() { var nb = memo.fait[age].length, r = Math.floor(nb / missions.length * 4); return { rang: r, nom: M.GRADES[r] }; }
 
+  var BONJOUR = 'Bonjour\u00a0! Je suis Bondi, la grenouille championne. Viens sur la pelouse, ou sur la ligne de départ.';
   function accueil() {
-    toutArreter(); jeu.d = null;
+    toutArreter(); jeu.d = null; hors = BONJOUR;
     [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + M.MISSIONS[a].length; });
     montrer('accueil');
   }
@@ -685,13 +686,9 @@
     if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
   });
 
-  // l'accueil : un dessin par âge, Bondi entre les deux, et les anneaux du stade
-  $('#age4 .dessin').innerHTML = D.un('ballonFoot');
-  $('#age7 .dessin').innerHTML = D.un('chrono');
-  $('#accueil .chef').innerHTML = D.svg(D.bondi('joie'), '0 0 100 150');
-  $('#accueil .ronde').innerHTML = D.un('anneaux');
   $('#stade .chef').innerHTML = D.svg(D.tete('grenouille', 'joie'));
   majSon();
+  AccueilOlympiades({ sons: sons, note: note, audio: audio, dire: dire, bonjour: function () { direHors(BONJOUR); } });
   M.jeu = jeu; M.solution = function () { return jeu.T && jeu.T.solution ? jeu.T.solution(jeu.d) : null; };
   accueil();
 })();

@@ -1,0 +1,29 @@
+/* L'accueil des olympiades (accueil.js) : le titre est une banderole tendue ; les entrées sont des dossards, avec leurs quatre épingles. */
+.lieu h1 { font-size: clamp(21px, calc(var(--k) * 34), 46px); line-height: 1.1; white-space: nowrap; color: #fff; text-shadow: none; padding: .12em 1em .18em; background: #c8323a; -webkit-clip-path: polygon(0 0, 100% 0, calc(100% - .5em) 50%, 100% 100%, 0 100%, .5em 50%); clip-path: polygon(0 0, 100% 0, calc(100% - .5em) 50%, 100% 100%, 0 100%, .5em 50%); }
+.lieu.debout h1 { font-size: calc(var(--k) * 25); }
+.lieu .plaque { align-self: center; padding: 8px 24px 10px; border-radius: 5px; color: #2e2a3b; box-shadow: 0 0 0 3px #2e2a3b, 0 8px 14px rgba(40, 20, 10, .35);
+  background: radial-gradient(circle at 10px 10px, #8f98a8 0 3px, transparent 3.500px), radial-gradient(circle at calc(100% - 10px) 10px, #8f98a8 0 3px, transparent 3.500px), radial-gradient(circle at 10px calc(100% - 10px), #8f98a8 0 3px, transparent 3.500px), radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), #8f98a8 0 3px, transparent 3.500px), #fffef9; }
+.lieu .plaque b { font-size: clamp(20px, calc(var(--k) * 27), 34px); color: #27567f; }
+#age4 .plaque { border-top: 7px solid #3b914b; } #age7 .plaque { border-top: 7px solid #c8323a; }
+.lieu .plaque .jouer { background: #27567f; color: #fff; }
+.lieu .plaque .ou { color: #6a3a24; }
+.lieu .porte:focus-visible { outline: none; } .lieu .porte:focus-visible .plaque { outline: 4px solid #ffc93c; outline-offset: 5px; }
+.lieu .plaque { animation: souffle 3.6s ease-in-out infinite; transform-origin: 50% 0; } #age7 .plaque { animation-delay: -1.8s; } @keyframes souffle { 0%, 60%, 100% { rotate: 0deg; } 70% { rotate: 1.2deg; } 82% { rotate: -1deg; } }
+@media (orientation: portrait) and (max-height: 720px) { #age4 .plaque .quoi { display: none; } #age4 .plaque { padding-block: 4px 6px; } }
+@media (orientation: landscape) and (max-height: 480px) { .lieu .plaque { padding-block: 3px 6px; gap: 1px; } }
+/* les deux autres pages : des panneaux sur le muret de la piste */
+.lieu .ailleurs { position: absolute; z-index: 1; margin: 0; padding: 0; display: flex; gap: 10px; align-items: stretch; justify-content: center; }
+.lieu .ailleurs a { flex: 1 1 0; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 2px 8px; border-radius: 6px; font-size: clamp(15px, calc(var(--k) * 17), 19px); line-height: 1.05; text-align: center; text-wrap: balance; color: #fff; text-decoration: none; font-weight: 800; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .75), 0 0 0 2.500px #2e2a3b; }
+.lieu #versPhysique { background: #b0450f; } .lieu #versEsprit { background: #6b3f9c; }
+
+.public { animation: sinstalle .55s cubic-bezier(.3, 1.5, .5, 1) both; } @keyframes sinstalle { from { opacity: 0; transform: translateY(16%); } }
+.vif .ola { animation: ola .8s ease-in-out; } @keyframes ola { 35% { transform: translateY(-15px); } 70% { transform: translateY(2px); } }
+.lieu .coureur { transform-origin: 50% 95%; animation: sautille 1.9s ease-in-out infinite; } @keyframes sautille { 0%, 60%, 100% { transform: none; } 72% { transform: translateY(-5%) scaleY(1.03); } 84% { transform: scaleY(.97); } }
+.vif .trotte { animation: trotte .3s linear 6; } @keyframes trotte { 25% { transform: translateY(-9px) rotate(-3deg); } 75% { transform: translateY(-9px) rotate(3deg); } } .trotte { transform-box: fill-box; transform-origin: 50% 100%; }
+.lieu .coureur.part { animation: fonce 2.6s ease-in; z-index: 1; } .part .trotte { animation: trotte .24s linear 11; } @keyframes fonce { 0% { transform: none; } 62% { transform: translateY(calc(var(--k) * 330)) scale(2.300); opacity: 1; } 63% { opacity: 0; transform: none; } 80%, 100% { opacity: 1; transform: none; } }
+.compte { opacity: 0; } .vif .compte { animation: compte 1.6s steps(1); } .vif .affiche2 { animation: compte2 1.6s steps(1); } @keyframes compte { 0%, 74% { opacity: 0; } 75%, 100% { opacity: 1; } } @keyframes compte2 { 0%, 74% { opacity: 1; } 75%, 100% { opacity: 0; } }
+.affiche2 { animation: attend 1.6s ease-in-out infinite; } @keyframes attend { 50% { opacity: .75; } }
+.lieu .vit { transform-origin: 50% 97%; animation: grenouille 2.4s ease-in-out infinite; } @keyframes grenouille { 0%, 100% { transform: none; } 50% { transform: scale(1.03, .96); } } .vit.vif { animation: bondit .8s ease-out 2; } @keyframes bondit { 0%, 100% { transform: scale(1.06, .9); } 45% { transform: translateY(-34%); } }
+.vit .joie { display: none; } .vit.vif .joie { display: inline; } .vit.vif .calme { display: none; }
+.vif .rebond { animation: rebondO 1.5s; } @keyframes rebondO { 0%, 40%, 70%, 100% { transform: none; } 20% { transform: translateY(-170px) rotate(30deg); } 55% { transform: translateY(-70px); } }
+.vif .saut { animation: sautO .6s; } @keyframes sautO { 40% { transform: translateY(-26px); } }

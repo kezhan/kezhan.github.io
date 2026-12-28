@@ -11,6 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="../joueurs/lieu.css">
+<link rel="stylesheet" href="accueil.css">
 </head>
 <body data-ecran="accueil" data-age="4">
 
@@ -34,18 +36,13 @@
 
 <main>
   <section id="accueil">
-    <div class="enseigne">
-      <p class="sur">Bienvenue à</p>
-      <h1>L’aéroport des petits pilotes</h1>
-      <p class="dit">Pilou le manchot a des ailes trop petites pour voler… alors il est devenu pilote&nbsp;! Viens découvrir l’air et tout ce qui vole.</p>
-    </div>
+    <div class="titre"><h1>L’aéroport des petits pilotes</h1></div>
     <div class="portes">
-      <button type="button" class="porte" id="age4">
-        <span class="dessin"></span><b>4 ans</b><span class="quoi">Ce qui vole, le vent, la montgolfière, les valises</span><span class="ou"></span>
+      <button type="button" class="porte" id="age4" data-age="4" data-entree="1">
+        <span class="plaque"><b>La montgolfière</b><span class="quoi">Ce qui vole, le vent, les valises</span><span class="va"><span class="jouer">Jouer</span><span class="ou"></span></span></span>
       </button>
-      <div class="chef"></div>
-      <button type="button" class="porte" id="age7">
-        <span class="dessin"></span><b>7 ans</b><span class="quoi">L’aile, les forces, l’avion en papier, la tour de contrôle</span><span class="ou"></span>
+      <button type="button" class="porte" id="age7" data-age="7" data-entree="1">
+        <span class="plaque"><b>La tour de contrôle</b><span class="quoi">L’aile, les forces, les départs</span><span class="va"><span class="jouer">Jouer</span><span class="ou"></span></span></span>
       </button>
     </div>
   </section>
@@ -74,6 +71,8 @@
 <script src="dessins.js"></script>
 <script src="scenes.js"></script>
 <script src="grands.js"></script>
-<script src="jeu.js?v=2"></script>
+<script src="../joueurs/lieu.js"></script>
+<script src="accueil.js"></script>
+<script src="jeu.js?v=3"></script>
 </body>
 </html>
