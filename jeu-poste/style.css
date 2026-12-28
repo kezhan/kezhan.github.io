@@ -352,3 +352,5 @@ body[data-serie="9"] #corps[data-vue="texte"] .carton-lu p:first-of-type { font-
   #impression .feuille { box-shadow: none; min-height: 0; width: 100%; gap: 8mm; padding: 10mm; border: 1px solid #ccd; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   #impression .i-corps { line-height: 1.6; } #impression .i-signe { text-align: right; font-weight: 700; }
 }
+/* l’entrée du moment « comprendre l’autre » (autre.html) */
+a.versAutre { text-decoration: none; } .paliers { flex-wrap: wrap; }

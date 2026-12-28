@@ -258,3 +258,6 @@ h2 { font: 800 clamp(24px, 5vmin, 44px)/1 "Baloo 2", sans-serif; }
   .donnee { flex-direction: row; max-width: none; justify-content: flex-start; gap: 14px; padding: 6px 16px; } .donnee svg { width: clamp(48px, 9vh, 80px); height: clamp(48px, 9vh, 80px); } .donnee b { font-size: clamp(30px, 10vw, 44px); min-width: 1.4em; } .donnee span { font-size: 19px; text-align: left; }
 }
 @media (max-height: 500px) and (orientation: landscape) { .donnee { padding: 5px 6px; gap: 2px; border-radius: 16px; } .donnee svg { width: 38px; height: 38px; } .donnee b { font-size: 26px; } .donnee span { font-size: 14px; } }
+/* l’entrée du moment « comprendre l’autre » (autre.html) */
+a.versAutre { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: var(--encre); text-decoration: none; } body[data-age="4"] a.versAutre { display: none; }
+@media (max-width: 640px) { #carte .boutons { flex-wrap: wrap !important; } #carte .boutons > * { flex: 1 1 40% !important; padding-left: 8px; padding-right: 8px; } }

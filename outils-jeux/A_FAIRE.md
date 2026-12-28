@@ -34,7 +34,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H4](tickets/H4.md) Philosophie
 
 ## Musique et empathie
-- [J2](tickets/J2.md) Empathie dans les autres jeux
 
 ## Vraie vie
 
