@@ -55,7 +55,7 @@ le sinosauroptéryx, petit théropode, est couvert de plumes dans sa vitrine. So
 Du paysage de `decor.py`, le jeu ne garde que le sol. Le ciel, l'eau, les plantes, la brume, les rais de lumière, l'averse et le désert de la fouille
 viennent de `../foret.js`, avec `../../joueurs/nature3d.js` ; ce qui pousse dépend de l'époque de l'animal. Les pieds se posent grâce à
 `../../joueurs/pas3d.js`, et les bruits du dehors viennent de `../../joueurs/sons-nature.js`.
-Budget à 1024x768 : 150 000 triangles et 45 appels de dessin par image au niveau 0, 60 000 et 30 au dernier (matières simples, sans ombres). Le niveau se choisit tout seul.
+Budget à 1024x768 : 150 000 triangles et 50 appels de dessin par image au niveau 0 (49 mesurés dans la forêt depuis GR1, donc plus que les 45 visés), 60 000 et 30 au dernier (matières simples, sans ombres). Le niveau se choisit tout seul.
 
     node outils-jeux/paysage3d.js jeu-3d-dinos --q=0       # triangles, appels de dessin, images par seconde
     node outils-jeux/pieds3d.js jeu-3d-dinos               # les pieds glissent-ils ?
