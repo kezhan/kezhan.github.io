@@ -2340,6 +2340,31 @@ Un fil ne dit en principe que ce que ses deux étoiles disent déjà, avec leurs
 
 Le hertz, les mots du calendrier, le cœur gros comme le poing : déjà plus haut.
 
+## Les raisons des fils (`univers/raisons.js`), 28 décembre 2026
+Lu en résumé de recherche, pas page entière. Le reste des 774 phrases est écrit de mémoire : idées du livre, gestes de tous les jours, et vies dont `univers/geants.js` dit déjà l’essentiel.
+- Dedekind, sans doute le premier à enseigner Galois à l’université : https://mathshistory.st-andrews.ac.uk/Biographies/Dedekind/ ; https://encyclopedia.com/science/dictionaries-thesauruses-pictures-and-press-releases/dedekind-julius-wilhelm-richard
+- L’horloge-éléphant d’Al-Jazari bouge toutes les demi-heures : https://en.wikipedia.org/wiki/Elephant_clock
+- Tu Youyou et ses collègues, premiers à prendre le remède : https://pmc.ncbi.nlm.nih.gov/articles/PMC4966551 ; https://www.nobelprize.org/prizes/medicine/2015/tu/biographical/
+- Wangari Maathai, le figuier coupé et le ruisseau tari : https://en.wikiquote.org/wiki/Wangari_Maathai ; https://dialogue.earth/en/?p=25802
+- Mozart, première symphonie à huit ans, deux hautbois, deux cors et les cordes : https://en.wikipedia.org/wiki/Symphony_No._1_(Mozart)
+- Les miroirs d’Archimède, absents de Polybe, de Tite-Live et de Plutarque : https://math.nyu.edu/Archimedes/Mirrors/legend/legend.html
+- Le calendrier de Zu Chongzhi, adopté en 510, après sa mort : https://mathshistory.st-andrews.ac.uk/Biographies/Zu_Chongzhi/
+- « Pata Pata », nom d’une danse : https://en.wikipedia.org/wiki/Pata_Pata
+- Chauvet, des mains rouges, environ 32 000 ans pour la plupart des dates : https://www.metmuseum.org/essays/chauvet-cave-ca-30000-b-c ; https://www.worldhistory.org/Chauvet_Cave/
+- Les oiseaux de Darwin, reconnus proches parents par John Gould en 1837 : https://darwin-online.org.uk/converted/Ancillary/1982_SullowayFinches_A86.html
+- Max Ernst frotte un plancher et y ajoute bêtes et paysages : https://www.moma.org/collection/works/94245
+- Ge Hong, un livre de soins assez petit pour être emporté : https://digital.lib.washington.edu/researchworks/handle/1773/48661
+- Lagrange, « On ne trouvera point de Figures dans cet Ouvrage » : https://mathshistory.st-andrews.ac.uk/Extras/Lagrange_Analytical_Mechanics/
+- Hokusai et le bleu de Prusse : https://www.metmuseum.org/essays/hokusai-great-wave (les trois bateaux : de mémoire, non trouvés dans l’extrait)
+- Brahmagupta, dette fois dette, et zéro : https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/
+- Liu Hui, l’hexagone doublé, la hauteur de l’île : https://mathshistory.st-andrews.ac.uk/Biographies/Liu_Hui/ (les deux perches : de mémoire)
+- La pomme de Newton, racontée par lui, pas sur la tête : https://www.history.com/articles/did-an-apple-really-fall-on-isaac-newtons-head
+- Les peaux de lynx et de lièvre dans les registres de la Baie d’Hudson : https://oceanservice.noaa.gov/education/marine-ecosystem-modeling-vr/predators-prey/activity-5.html
+- Clara Schumann, une des premières à jouer par cœur en concert ; opus 1 publié en 1831, à onze ans : https://en.wikipedia.org/wiki/4_Polonaises_(Clara_Schumann)
+- Leeuwenhoek, une bille de verre d’un à trois millimètres, la matière de ses dents : https://ucmp.berkeley.edu/history/leeuwenhoek.html
+- Nina Simone, élevée avec Bach : https://www.pbs.org/wnet/americanmasters/how-nina-simone-reinvented-herself-after-a-rejection-from-classical-music-conservatory/16781
+- Katherine Johnson comptait les pas, les marches, la vaisselle : https://www.nasa.gov/learning-resources/for-kids-and-students/who-was-katherine-johnson/
+
 ## « Voir petit » (`cartes/objets/petit.js`, 28/12/2026)
 Lu en résumé de recherche, pas page entière.
 - Pierres de lecture ; Roger Bacon, 1267, un verre bombé grossit les lettres ; lunettes en Italie vers 1285 : https://www.encyclopedia.com/science/encyclopedias-almanacs-transcripts-and-maps/invention-spectacles ; https://en.wikipedia.org/wiki/Reading_stone
