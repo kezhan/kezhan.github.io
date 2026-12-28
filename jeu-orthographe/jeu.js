@@ -544,6 +544,8 @@
       : 'Voici les mots que tu as attrapés avec Pépin :';
     var vus = {}, ul = $('bravoMots'); ul.innerHTML = '';
     etat.q.forEach(function (q) { var g = attrapes(q); if (g) { g.forEach(function (w) { if (!vus[w] && ul.children.length < 6) { vus[w] = 1; ul.appendChild(el('li', '', w)); } }); return; } var w = q.t === 'phrase' ? (q.avant.split(' ').pop() + q.bon + q.apres.split(/[ ,.]/)[0]).toLowerCase() : aff(Mots.ecriture(q)); if (!vus[w]) { vus[w] = 1; ul.appendChild(el('li', '', w)); } });
+    // « Vas-y, écris ! » : de temps en temps, un bouton que l’enfant touche s’il en a envie (../ecriture/ecriture.js)
+    if (window.Ecriture) Ecriture.invite($('continuer').parentNode, { langue: 'fr', petit: petit(), mots: [].map.call(ul.children, function (x) { return { mot: x.textContent }; }) });
     // un seul paquet par mission réussie : la raison empêche de le redonner
     var adresse = '';
     try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(petit() ? '4' : '7', 'chasse-aux-mots-' + age + '-' + m.id) || ''; } catch (e) { adresse = ''; }

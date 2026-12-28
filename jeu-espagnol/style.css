@@ -410,3 +410,5 @@ h2 { margin: 4px 0 6px; font-size: clamp(20px, 3vw, 30px); color: var(--fete); l
 #zone.reponse .grille.etiq.grands { display: flex; justify-content: center; } #zone.reponse .grille.etiq.grands .carte { width: auto; min-width: 150px; max-width: 100%; }
 #zone .stim svg.reloj.grande { width: min(190px, 46vw); height: auto; aspect-ratio: 1; }
 @media (max-height: 520px) { #zone .stim svg.reloj.grande { width: 132px; } }
+/* l'invitation à écrire tient à côté des deux autres boutons, téléphone couché */
+@media (orientation: landscape) and (max-height: 430px) { .choix:has(.ecr-invite) { flex-wrap: nowrap; gap: 8px; } .choix:has(.ecr-invite) .gros { flex: 0 1 auto; min-width: 0; padding: 4px 12px; font-size: 15.5px; line-height: 1.1; } .choix .ecr-invite, .choix:has(.ecr-invite) #rejouer { flex: none; } .choix .ecr-invite b { white-space: nowrap; } }
