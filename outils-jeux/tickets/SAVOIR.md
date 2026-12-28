@@ -18,6 +18,7 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 |---|---|
 | L'accueil, de la terre au jeu et retour | `node jeux/outils/accueil.js [dossier]` |
 | Voir plusieurs jeux d'un coup | `node outils-jeux/captures.js DOSSIER jeu-a jeu-b --dedans`, puis `mosaique.js` |
+| Trouver les écrans pleins de vide, tablette debout et couchée | `node outils-jeux/vide.js jeu-a jeu-b` ; tous les jeux : sept minutes, à couper avec `--part=1/3` |
 | Tous les jeux, réseau coupé | `node jeux/outils/hors-ligne.js` |
 | Les trois tons, textes lisibles | `node joueurs/outils/ton.js` |
 | Le mot « +4 points » et la pastille d'entrée ne cachent rien | `node outils-jeux/bulle.js` (un échantillon, une minute), `--tous --part=1/8` pour tous les jeux |
