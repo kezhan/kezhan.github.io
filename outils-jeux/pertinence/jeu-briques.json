@@ -1,0 +1,10 @@
+{ "jeu": "jeu-briques", "vu": "2026-12-28", "ages": [4, 7], "verdict": "corrige", "avec": { "4": "cote", "7": "seul" },
+  "pourquoi": "Seul dès 7 ans. Aux plus petits, un parent pas loin : les petites pièces s’avalent, et trier les briques va mieux à deux.",
+  "ensemble": ["Sur la table, avec de vraies briques : pousser deux murs, poser une pomme sur un pont"],
+  "defauts": [
+    { "ou": "Quel pont porte une pomme ?", "quoi": "le pont cassé avait encore l’air debout, ses moitiés l’une dans l’autre", "fait": "corrigé : les deux poutres bleues tombent devant leurs piles" },
+    { "ou": "Un modèle refait avec les briques de l’enfant", "quoi": "la phrase parlait de pièces de toit qu’il n’a pas", "fait": "corrigé : le jeu dit seulement que le modèle est fait avec ses briques" },
+    { "ou": "J’invente, téléphone couché", "quoi": "les couleurs et des boutons étaient coupés", "fait": "corrigé" },
+    { "ou": "Mes briques", "quoi": "à 5 ans, touchera-t-on vraiment une fois par brique ?", "fait": "doute : une poignée suffit, et tout s’ouvre sans avoir compté ; seul un vrai enfant tranchera" },
+    { "ou": "Tous les modèles", "quoi": "ils tiennent par calcul, avec un poids approché ; aucun n’a été monté avec de vraies briques", "fait": "doute : à essayer sur une vraie table, le dinosaure et le pont d’abord" }
+  ] }

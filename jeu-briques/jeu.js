@@ -94,7 +94,7 @@
     function sortir() {
       etatJeu.phase = 'sortir'; k = -1; if (vue) { vue.etape(n, false); vue.souligner([]); } else platDe(l); var mq = total() && !f.r ? f.manque : null;
       outils(lots(l, mq) + '<div class="marche">' + gros('go', 'On construit !') + '</div>', { go: function () { avancer(1); } });
-      dit(m.dit[niv] + (mq ? ' Il te manque ' + (f.il > 1 ? f.il + ' pièces' : 'une pièce') + ' : construis-le ici, ou invente autre chose à la place.' : f.r && f.r.change ? ' Il te manquait des pièces : je les ai remplacées par de plus petites, et tout tient.' : ' Sors ces pièces.'));
+      dit((f.r && f.r.change ? m.nom + ', avec tes briques à toi.' : m.dit[niv]) + (mq ? ' Il te manque ' + (f.il > 1 ? f.il + ' pièces' : 'une pièce') + ' : construis-le ici, ou invente autre chose à la place.' : f.r && f.r.change ? ' Il te manquait des pièces : je les ai remplacées par de plus petites, et tout tient.' : ' Sors ces pièces.'));
     }
     function avancer(d) {
       k += d; if (k < 0) return sortir(); if (k >= n) return chercher(); etatJeu.phase = 'pas'; var neuves = l.filter(function (p) { return p.e === k; }), ids = l.map(function (p, i) { return p.e === k ? i : -1; }).filter(function (i) { return i >= 0; }), vues = l.filter(function (p) { return p.e <= k; });
