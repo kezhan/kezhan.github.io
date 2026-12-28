@@ -58,3 +58,27 @@
   .t-jetons:has(.caisse) .reponse { display: block; } .t-jetons:has(.caisse) .reponse > * { width: min(100%, calc(560 * var(--u))); margin-inline: auto; }
   .sci.t-ordre .reponse { display: grid; grid-template-columns: 1fr 1fr; gap: calc(20 * var(--u)); width: 100%; } .sci.t-ordre .haut { width: 100%; margin: 0; } .sci.t-ordre .haut > * { width: 100%; }
 }
+
+/* ---------- des pages pleines : la phrase est écrite sur une feuille de cahier, ce que l'on fabrique est posé sur un établi ---------- */
+.embleme { display: grid; place-items: center; } .embleme .vignette { width: calc(120 * var(--u)); height: calc(120 * var(--u)); padding: calc(6 * var(--u)); background: #fff; box-shadow: 0 calc(5 * var(--u)) 0 rgba(20, 28, 60, .12); } .embleme .vignette svg { border-radius: 50%; background: #fff6d2; width: 100%; max-height: none; }
+@media (max-height: 740px) and (max-width: 699px), (max-height: 649px) { .vue:has(> .embleme) { display: none; } }
+.glisse .colle { white-space: nowrap; }
+@media (min-height: 650px) {
+  #scene .vue:has(> .phraselue, > .grand, > .motsatoucher, > .collees), #scene .reponse > :is(.glisse, .accords) {
+    --ligne: calc(30 * var(--u)); --marge: calc(24 * var(--u)); width: 100%; padding: calc(18 * var(--u)) calc(14 * var(--u)) calc(18 * var(--u)) calc(34 * var(--u)); align-items: center;
+    background: linear-gradient(90deg, transparent var(--marge), #f2b3a8 var(--marge) calc(var(--marge) + 2px), transparent calc(var(--marge) + 2px)), repeating-linear-gradient(#fffefa 0 calc(var(--ligne) - 1.5px), #dfe9f5 calc(var(--ligne) - 1.5px) var(--ligne)); border-radius: calc(16 * var(--u)); box-shadow: 0 calc(5 * var(--u)) 0 var(--bord), var(--ombre); }
+  .motsatoucher button { background: #fff6d2; box-shadow: 0 calc(3 * var(--u)) 0 #e9d48d; }
+}
+.etabli.vide svg { opacity: .26; filter: grayscale(1); }
+@media (min-width: 700px) and (min-height: 650px) {
+  #scene .vue:has(> .phraselue, > .grand, > .motsatoucher, > .collees), #scene .reponse > :is(.glisse, .accords) { --marge: calc(38 * var(--u)); width: fit-content; max-width: 100%; min-width: min(100%, calc(430 * var(--u))); margin-inline: auto; padding: calc(30 * var(--u)) calc(34 * var(--u)) calc(30 * var(--u)) calc(58 * var(--u)); }
+  #scene .reponse > :is(.glisse, .accords) { margin-bottom: calc(26 * var(--u)); } .quatre .outils b { width: calc(84 * var(--u)); font-size: calc(18 * var(--u)); }
+  .t-choix:has(.embleme):has(.choix.longs) .embleme .vignette { width: calc(210 * var(--u)); height: calc(210 * var(--u)); }
+  #scene { gap: calc(26 * var(--u)); }
+  .etabli { min-height: calc(46 * var(--v)); width: 100%; border-radius: calc(22 * var(--u)); border: calc(5 * var(--u)) solid #d9b27c; background: linear-gradient(#e7eef8 1px, transparent 1px) 0 0 / 100% calc(24 * var(--u)), linear-gradient(90deg, #e7eef8 1px, transparent 1px) 0 0 / calc(24 * var(--u)) 100%, #fff; box-shadow: 0 calc(5 * var(--u)) 0 #b98d55, var(--ombre); padding: calc(12 * var(--u)); }
+  .comptoir { background: #fff; border: calc(5 * var(--u)) solid #d9b27c; box-shadow: 0 calc(5 * var(--u)) 0 #b98d55, var(--ombre); } .comptoir p { font-size: calc(18 * var(--u)); }
+}
+@media (min-width: 700px) and (min-height: 650px) and (max-aspect-ratio: 5/4) { .t-construire .etabli { min-height: calc(36 * var(--v)); height: auto; margin-bottom: calc(18 * var(--u)); } .t-construire .etabli svg { height: calc(28 * var(--v)); } }
+/* une figure à régler n'a plus de bande blanche : le cadre épouse le dessin */
+@media (min-width: 700px) and (min-height: 650px) { #scene .tout svg.reglable { width: auto; height: calc(48 * var(--v)); max-height: none; max-width: 100%; } #scene.t-rangees .tout svg { height: calc(42 * var(--v)); max-width: 100%; } #scene.t-rangees .vue svg { height: calc(24 * var(--v)); max-height: none; width: auto; } }
+@media (min-width: 900px) and (min-height: 650px) and (min-aspect-ratio: 5/4) { .t-rangees:has(.vue svg) { flex-direction: row !important; } .t-rangees:has(.vue svg) .vue { flex: .6; } .t-rangees:has(.vue svg) .reponse { flex: 2; } }

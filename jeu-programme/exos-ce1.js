@@ -162,7 +162,9 @@
   };
 
   /* ===== les quatre opérations ===== */
-  O.rectangle = function (l, c, min) { var dx = Math.max(0, (min || 0) - c) * 13, dy = Math.max(0, (min || 0) - l) * 13; return O.svg(c * 26 + 8 + 2 * dx, l * 26 + 8 + 2 * dy, serie(l * c, function (i) { return '<circle class="point" cx="' + (dx + 17 + (i % c) * 26) + '" cy="' + (dy + 17 + Math.floor(i / c) * 26) + '" r="9" fill="' + C[Math.floor(i / c) % 2 ? 1 : 3] + '" stroke="' + E + '" stroke-width="2"/>'; }).join('')); };
+  O.rectangle = function (l, c, min) {      // min : une plaque à trous d'au moins min sur min ; les points s'y posent en partant du coin
+    var a = Math.max(min || 0, c), b = Math.max(min || 0, l), plaque = !min ? '' : '<rect x="1" y="1" width="' + (a * 26 + 6) + '" height="' + (b * 26 + 6) + '" rx="12" fill="#fff" stroke="#d9b27c" stroke-width="2"/>' + serie(a * b, function (i) { return '<circle cx="' + (17 + i % a * 26) + '" cy="' + (17 + Math.floor(i / a) * 26) + '" r="4" fill="#dbe6f2"/>'; }).join('');
+    return O.svg(a * 26 + 8, b * 26 + 8, plaque + serie(l * c, function (i) { return '<circle class="point" cx="' + (17 + (i % c) * 26) + '" cy="' + (17 + Math.floor(i / c) * 26) + '" r="9" fill="' + C[Math.floor(i / c) % 2 ? 1 : 3] + '" stroke="' + E + '" stroke-width="2"/>'; }).join('')); };
   var NOM_CDU = ['centaines', 'dizaines', 'unités'];
   // une opération à poser : t les nombres, moins ou plus. La ligne ronde du haut sert aux retenues, si l'enfant en veut.
   function poser(t, moins) {
