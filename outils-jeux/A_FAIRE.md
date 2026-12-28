@@ -66,7 +66,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [K32](tickets/K32.md) Calculer malin, la suite
 - [GR19](tickets/GR19.md) Jouer ensemble : les instruments de chaque pays
 - [K28](tickets/K28.md) Prendre du recul : plusieurs petites histoires autour d’une chose, et des questions
-- [K29](tickets/K29.md) Structurer : la carte d’ensemble d’abord, le détail ensuite
 - [H18](tickets/H18.md) Le sens des mots dans leur langue d’origine
 - [GR18](tickets/GR18.md) La scène : un haka, avec des personnes maories
 - [M7](tickets/M7.md) Les grandes découvertes : relire les faits dits de mémoire
