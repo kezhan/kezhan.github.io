@@ -18,6 +18,7 @@ IMAGES = {
     'notes': ('Guido van Arezzo.jpg', 0, 'Le moine Guido, dans un livre du Moyen Âge', 'auteur inconnu', 'domaine public'),
     'robot': ('Capek play.jpg', 0, 'Trois robots, sur la scène, dans la pièce de Karel Čapek', 'auteur inconnu', 'domaine public'),
     'clavier': ('Sholes typewriter.jpg', 500, 'Une des premières machines à écrire de Sholes', 'George Iles', 'domaine public'),
+    'piano': ('Grand Piano MET DP300906.jpg', 960, 'Les petits marteaux d’un vrai piano de Cristofori, de 1720 : le plus vieux piano conservé au monde. Il est à New York', 'Metropolitan Museum of Art', 'CC0'),      # prise chez le musée : images.metmuseum.org/CRDImages/mi/original/DP300906.jpg
     'hippopotame': ("Dürer's Rhinoceros, 1515.jpg", 500, 'Le rhinocéros de Dürer, en 1515. Il ne l’avait jamais vu !', 'Albrecht Dürer', 'domaine public'),
     'girafe': ('Girafe donnée au roi de France par le Pacha.JPG', 500, 'La girafe donnée au roi de France en 1827, sur une image imprimée à Lille', 'Blocquel et Castiaux, photo Azurfrog', 'CC BY-SA 4.0'),
 }
