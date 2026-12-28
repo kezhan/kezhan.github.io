@@ -109,7 +109,8 @@ window.Scene = (function () {
     return { e: e, f: f, x: x, y: +t[1] };
   }
   function boite(classe, dans) { var g = doc.createElementNS(SVG, 'g'); if (classe) g.setAttribute('class', classe); dans.appendChild(g); return g; }
-  function mot(o) { var t = o.e.textContent.trim(); return t.length * (o.e.getAttribute('lang') === 'zh' ? 2.6 : 1.2); }   // la largeur d'un mot, à peu près
+  var regleMots = doc.createElement('canvas').getContext('2d'); regleMots.font = '100px serif';
+  function mot(o) { return regleMots.measureText(o.e.textContent.trim()).width * +(o.e.querySelector('text') || o.e).getAttribute('font-size') / 100; }   // la largeur d'un mot
   // une mesure en colonnes : une note (ou un silence) avec tout ce qu'elle porte, ou un groupe de notes sous la même barre. Rapprocher ou écarter les
   // colonnes ne change aucun dessin. m.serre : jusqu'où les rapprocher sans que les mots se touchent, dans aucune langue.
   function colonnes(m) {
@@ -177,6 +178,12 @@ window.Scene = (function () {
       });
       fins.forEach(function (f, j) { var m = mesures[debut + j]; m.y = y; m.parole = Math.max.apply(null, ici.filter(function (o) { return o.c === 'par'; }).map(function (o) { return o.y - y; })); m.fin = f.fin; m.debut = Math.min.apply(null, m.l.filter(function (o) { return !/nom|par/.test(o.c); }).map(function (o) { return o.x; })); m.large = m.fin - m.debut; colonnes(m); });
     });
+    // entre deux mesures : 1,7, ou plus quand le dernier mot et le premier se toucheraient par-dessus la barre
+    mesures.forEach(function (m, i) {
+      var s = mesures[i + 1], c = m.colonnes, a, d; m.apres = 1.7; if (!s) return;
+      a = c[c.length - 2]; d = s.colonnes[0]; if (!a || !d) return;
+      Object.keys(a.mots).forEach(function (l) { if (d.mots[l]) m.apres = Math.max(m.apres, a.mots[l][1] - a.x - (c[c.length - 1].x - a.x) * m.serre - (m.fin - c[c.length - 1].x) + s.debut - d.mots[l][0] + 0.5); });
+    });
     if (!chiffres.length || mesures.some(function (m) { return !m.l.length; })) return false;
     P.haut = -dessus + 1.9; P.bas = parole + 1; P.y0 = centres[0];
     P.cle = cle; P.chiffres = chiffres; P.marge = chiffres[0].x - P.x0; P.entree = P.marge + 3.6;
@@ -195,7 +202,7 @@ window.Scene = (function () {
     var n = P.mesures.length, mieux = null, c, k, r, i, hr = P.haut + P.bas + P.air;
     for (c = 0; c < 1 << (n - 1); c++) {
       r = [[0]]; for (k = 1; k < n; k++) if (c >> (k - 1) & 1) r.push([k]); else r[r.length - 1].push(k);
-      var larges = r.map(function (q, j) { return (j ? P.marge : P.entree) + 1.5 + q.reduce(function (a, m) { return a + P.mesures[m].large * P.mesures[m].serre + 1.7; }, 0); });
+      var larges = r.map(function (q, j) { return (j ? P.marge : P.entree) + 1.5 + q.reduce(function (a, m) { return a + P.mesures[m].large * P.mesures[m].serre + P.mesures[m].apres; }, 0); });
       var grand = Math.max.apply(null, larges), petit = Math.min.apply(null, larges), e = Math.min(26, L / (grand + 1.5), H / (r.length * hr));
       var note = e * (0.86 + 0.14 * petit / grand); for (i = 0; i < r.length; i++) if (r.length > 1 && r[i].reduce(function (a, m) { return a + P.mesures[m].notes; }, 0) < 2) note *= 0.9;
       if (!mieux || note > mieux.note + 1e-6) mieux = { note: note, r: r, larges: larges, e: e, grand: grand };
@@ -209,20 +216,24 @@ window.Scene = (function () {
     if (doc.body.classList.contains('plein') || couche.matches) H = feuille.clientHeight - pad;
     else { H = window.innerHeight - feuille.getBoundingClientRect().top - window.scrollY - pad - 12; if (foret && !foret.hidden) H -= foret.offsetHeight + 12; }
     if (!guide.hidden) H -= guide.offsetHeight + 8;
-    if (piano.offsetHeight) H -= piano.offsetHeight + 10;
-    H = Math.max(H - 2, 200); P.air = doc.body.classList.contains('au-rythme') ? 4 : 1.6;
-    var c = rangees(L, H), h = P.haut + P.bas, k = c.r.length, vue = [L / c.e, H / c.e], pas = Math.min(vue[1] / k, h * 1.45), y = (vue[1] - pas * k) / 2 + (pas - h) / 2 + P.haut, large = Math.min(vue[0] - 1.5, c.grand * 1.6), x0 = (vue[0] - large) / 2, bout = large;
+    piano.style.height = ''; if (piano.offsetHeight) H -= piano.offsetHeight + 10;
+    H = Math.max(H - 2, 150); P.air = doc.body.classList.contains('au-rythme') ? 4 : 1.6;
+    var c = rangees(L, H), h = P.haut + P.bas, k = c.r.length, reste = Math.min(piano.offsetHeight * 0.8, H - k * (h + 3) * c.e);
+    if (reste > 12) { piano.style.height = Math.round(piano.offsetHeight + reste) + 'px'; H -= Math.round(reste); }   // la place qui reste va d'abord au piano
+    var vue = [L / c.e, H / c.e], pas = Math.min(vue[1] / k, h * 1.45), y = (vue[1] - pas * k) / 2 + (pas - h) * (P.air > 2 ? 0.85 : 0.5) + P.haut,   // en rythme, la balle rebondit au-dessus de la ligne
+        large = Math.min(vue[0] - 1.5, c.grand * 1.6), x0 = (vue[0] - large) / 2, bout = large;
     P.lignes.textContent = '';
     c.r.forEach(function (q, j) {
-      var cy = y + j * pas, x = x0 + (j ? P.marge : P.entree) + 1.5, t = boite('', P.lignes), i, ligne;
+      var cy = y + j * pas, x = x0 + (j ? P.marge : P.entree) + 1.5, t = boite('', P.lignes), i, ligne, fin = 0;
       // chaque ligne s'étire pour finir au bord, sans jamais trop écarter les notes
-      var fixe = x - x0 + 1.7 * (q.length - 1), souple = q.reduce(function (a, m) { return a + P.mesures[m].large * P.mesures[m].serre; }, 0), tire = Math.max(1, Math.min(1.9, (bout - fixe) / souple));
-      q.forEach(function (m) { m = P.mesures[m]; var f = m.serre * tire; m.colonnes.forEach(function (z) { z.g.setAttribute('transform', 'translate(' + ((f - 1) * (z.x - m.debut)).toFixed(2) + ' 0)'); }); m.g.setAttribute('transform', 'translate(' + (x - m.debut).toFixed(2) + ' ' + (cy - m.y).toFixed(2) + ')'); x += (m.colonnes[m.colonnes.length - 1].x - m.debut) * f + m.fin - m.colonnes[m.colonnes.length - 1].x + 1.7; });
-      for (i = -2; i < 3; i++) { ligne = t.appendChild(doc.createElementNS(SVG, 'line')); [['x1', x0], ['x2', x - 1.7], ['y1', cy + i], ['y2', cy + i], ['stroke', 'currentColor'], ['stroke-width', 0.1]].forEach(function (a) { ligne.setAttribute(a[0], typeof a[1] === 'number' ? +a[1].toFixed(2) : a[1]); }); }
+      var fixe = x - x0 + q.reduce(function (a, m, i) { return a + (i < q.length - 1 ? P.mesures[m].apres : 0); }, 0), souple = q.reduce(function (a, m) { return a + P.mesures[m].large * P.mesures[m].serre; }, 0), tire = Math.max(1, Math.min(1.9, (bout - fixe) / souple));
+      q.forEach(function (m) { m = P.mesures[m]; var f = m.serre * tire; m.colonnes.forEach(function (z) { z.g.setAttribute('transform', 'translate(' + ((f - 1) * (z.x - m.debut)).toFixed(2) + ' 0)'); }); m.g.setAttribute('transform', 'translate(' + (x - m.debut).toFixed(2) + ' ' + (cy - m.y).toFixed(2) + ')'); x += (m.colonnes[m.colonnes.length - 1].x - m.debut) * f + m.fin - m.colonnes[m.colonnes.length - 1].x + m.apres; fin = m.apres; });
+      for (i = -2; i < 3; i++) { ligne = t.appendChild(doc.createElementNS(SVG, 'line')); [['x1', x0], ['x2', x - fin], ['y1', cy + i], ['y2', cy + i], ['stroke', 'currentColor'], ['stroke-width', 0.1]].forEach(function (a) { ligne.setAttribute(a[0], typeof a[1] === 'number' ? +a[1].toFixed(2) : a[1]); }); }
       var signes = boite('', t); signes.setAttribute('transform', 'translate(' + (x0 + 0.5 - P.x0).toFixed(2) + ' ' + (cy - P.y0).toFixed(2) + ')');
       P.cle.concat(j ? [] : P.chiffres).forEach(function (o) { signes.appendChild(o.e.cloneNode(true)); });
     });
     P.svg.setAttribute('viewBox', '0 0 ' + vue[0].toFixed(2) + ' ' + vue[1].toFixed(2));
+    window.dispatchEvent(new Event('dispose'));
   }
   var couche = window.matchMedia('(orientation: landscape) and (min-width: 820px)'), prevu = 0;
   function bientot() { if (!prevu) prevu = requestAnimationFrame(function () { prevu = 0; disposer(); }); }
@@ -233,7 +244,8 @@ window.Scene = (function () {
   (function () {
     var NOMS = ['do', 'do dièse', 'ré', 'mi bémol', 'mi', 'fa', 'fa dièse', 'sol', 'la bémol', 'la', 'si bémol', 'si'], NOIRE = [1, 3, 6, 8, 10], teintes = {}, h = C.notes[0].map(function (n) { return n[2]; }), a = Math.min.apply(null, h), b = Math.max.apply(null, h), m, x = 0, blanches = '', noires = '';
     C.notes[0].forEach(function (n, j) { var t = un('.tete[data-c="0"][data-n="' + j + '"]'); if (t) teintes[n[2]] = t.getAttribute('color'); });
-    a -= a % 12; b = Math.max(b, a + 12); if (NOIRE.indexOf(b % 12) >= 0) b++;
+    if (b - a + a % 12 > 14) a -= NOIRE.indexOf(a % 12) < 0 ? 0 : 1; else a -= a % 12;
+    b = Math.max(b, a + 12); if (NOIRE.indexOf(b % 12) >= 0) b++;
     function touche(k, noire) { return '<button type="button" data-m="' + k + '" class="' + (noire ? 'noire' : 'blanche') + (teintes[k] ? ' jouee' : '') + '" style="--x:' + x + (teintes[k] ? ';--c:' + teintes[k] : '') + '" aria-label="' + NOMS[k % 12] + '">' + (teintes[k] ? '<span>' + (noire ? '' : NOMS[k % 12]) + '</span>' : '') + '</button>'; }
     for (m = a; m <= b; m++) if (NOIRE.indexOf(m % 12) < 0) { blanches += touche(m, false); x++; } else noires += touche(m, true);
     piano.style.setProperty('--n', x); piano.innerHTML = blanches + noires;

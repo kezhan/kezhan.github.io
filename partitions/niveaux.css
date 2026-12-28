@@ -57,9 +57,9 @@
 @keyframes enfonce { 30% { background: #ffe38a; transform: translateY(3px); } }
 .plein.ecoute .piano, .au-rythme .piano { display: none; }
 [data-niveau="0"].plein .feuille { padding-bottom: 10px; }
-@media (max-height: 480px) { .piano span { width: 32px; height: 32px; font-size: 16px; } .piano .blanche { padding-bottom: 5px; } }
+@media (max-height: 480px) { [data-niveau="0"] .piano { height: 70px; margin-top: 6px; } .piano span { width: 32px; height: 32px; font-size: 16px; } .piano .blanche { padding-bottom: 5px; } }
 @media (prefers-reduced-motion: reduce) { .piano .ici span, .piano .sonne { animation: none; } }
 
 /* en hauteur : le titre garde assez de place pour ne pas se casser mot à mot */
 @media (max-width: 819px), (orientation: portrait) { .commandes h1 { flex: 1 1 min(260px, 34%); } }
-@media (max-width: 600px) { .commandes { gap: 8px; } .commandes h1 { font-size: 22px; } .choix_niveau { flex: 1 1 100%; } .langues { flex: 1 1 100%; } .lancer { flex: 1 1 100%; } .versions, .je_joue { flex: 1; } }
+@media (max-width: 600px) { .commandes { gap: 8px; } .commandes h1 { flex: 1 1 100%; font-size: 22px; } .choix_niveau { flex: 1 1 100%; } .langues { flex: 1 1 100%; } .lancer { flex: 1 1 100%; } .versions, .je_joue { flex: 1; } }

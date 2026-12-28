@@ -407,7 +407,7 @@
     if (Math.abs(dx) > 60) montrer(page + (dx < 0 ? 1 : -1));
   }, { passive: true });
   function duLien() { return Sc.depart(); }
-  window.addEventListener('resize', function () { places = {}; });
+  ['resize', 'dispose'].forEach(function (quand) { window.addEventListener(quand, function () { places = {}; }); });   // « dispose » : les premières notes ont changé de place (niveaux.js)
   Sc.jouer = jouer; Sc.arreter = arreter;
   window.addEventListener('hashchange', function () { choisir(duLien()); });
   choisir(duLien());
