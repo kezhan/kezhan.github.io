@@ -222,6 +222,7 @@ var EPREUVES = {
   reponse: async function (nav) {
     var p = await entrer(nav, 7, 10), e, k; await pause(200);   // double toucher sur OK puis sur Continuer
     for (k = 0; k < 12; k++) { e = await etat(p); if (e.pas.t === 'clavier' && e.ip === e.nb - 1) break; await etape(p, e, 'double OK', false); await attendre(p, function (x) { return !x.verrou || x.attend; }, 'double OK', 'bloqué'); if ((await etat(p)).attend) { await toucher(p, '#suite', 'double OK'); await pause(320); } }
+    await pause(320);   // la question vient d'arriver : le jeu n'écoute rien pendant 260 ms (garde contre le double toucher), un robot irait plus vite que lui
     e = await etat(p); for (var c of String(e.pas.bon)) await toucher(p, '#clavier [data-t="' + c + '"]', 'double OK');
     var b = await p.locator('#clavier .ok').boundingBox(); await p.touchscreen.tap(b.x + 20, b.y + 20); await p.touchscreen.tap(b.x + 20, b.y + 20); await pause(700);
     var f = await etat(p); if (f.gagnes !== e.gagnes + 1 || !f.attend) souci('double toucher sur OK : ' + JSON.stringify(f));
