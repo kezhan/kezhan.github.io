@@ -3328,3 +3328,46 @@ Ticket W8, 28 décembre 2026. Aucune page n’a pu être ouverte (le réseau de 
 - **Inventé, et montré comme une maquette** : le nombre de maisons au bout de cent ans, les clients du marché, les heures de soleil des deux versants, les villages de Montclair, Pontclair et Fontclair. Dans la vraie vie, une ville grandit pour bien d’autres raisons : le jeu le dit dans « Pourquoi ici ? ».
 - **Simplifié** : douze heures entre deux marées basses (en vrai, un peu plus de douze heures vingt) ; un seul château d’eau, une seule station.
 - **Sans source cherchée** (connaissances courantes) : fleuve et rivière, la Lune et les marées, adret et ubac, l’air plus rare en altitude, les commerces près des gares, « Mont- » et « Font- » dans les noms, la hauteur de la tour Eiffel.
+
+## L’œil qui enquête (jeu-internet/image.html), vérifié le 28 décembre 2026
+
+Extraits seulement : ces faits ont été lus dans les résultats d’une recherche sur le web, ce jour-là. Aucune des pages n’a pu être ouverte (réseau fermé) ; elles restent à relire en entier. Seules les notices des images, sur Wikimedia Commons, ont été lues directement.
+
+| Ce que dit le jeu | État | Source |
+| --- | --- | --- |
+| « Photographie » : du grec *phôs*, lumière, et *graphein*, écrire | confirmé, extrait | [Larousse](https://www.larousse.fr/encyclopedie/philosophie/photographie/192001) |
+| John Herschel emploie le mot en 1839, devant la Royal Society (14 mars) | confirmé, extrait | [Etymonline](https://www.etymonline.com/word/photograph) |
+| Hercule Florence, au Brésil, vers 1834 : « l’aurait écrit » dans ses carnets | discuté, dit comme tel | [Wikipedia](https://en.wikipedia.org/wiki/Photography) |
+| « Héliographie », terme concurrent | confirmé, extrait | Universalis |
+| « Cadre » : de l’italien *quadro*, carré ; d’abord une bordure carrée | confirmé, extrait | [Académie française](https://www.dictionnaire-academie.fr/article/A9C0133) |
+| « Légende » : *legenda*, ce qui doit être lu | confirmé, extrait | [Académie française](https://www.dictionnaire-academie.fr/article/A9L0517) |
+| « Canular » : argot d’élèves de l’École normale supérieure, faux latin *canularium* ; 1883, puis *canular* en 1913 chez Péguy | confirmé, extraits | [Académie française](https://www.dictionnaire-academie.fr/article/A9C0578), [La langue française](https://www.lalanguefrancaise.com/) |
+| Niépce, Point de vue du Gras, 1826 ou 1827 ; huit heures selon la tradition, plusieurs jours selon un chercheur qui a refait l’essai | discuté, dit comme tel | [Smarthistory](https://smarthistory.org/joseph-nicephore-niepce-view-from-the-window-at-le-gras/), [Wikipedia](https://en.wikipedia.org/wiki/View_from_the_Window_at_Le_Gras) |
+| Daguerre, boulevard du Temple, printemps 1838 (d’autres disent 1837 ou 1839) ; plusieurs minutes de pose ; un cireur et son client restent visibles | confirmé, date discutée et dite comme telle | [Smithsonian](https://www.smithsonianmag.com/), [Smarthistory](https://smarthistory.org/daguerre-paris-boulevard/), notice de Commons (lue) |
+| « Quarante ans plus tard, un cheval au galop » : Muybridge, 1878 | déjà vérifié plus haut (Le petit musée, La scène) | |
+| Cottingley : 1917, Elsie 16 ans, Frances 9 ans ; dessins découpés, épingles à chapeau ; modèle dans *Princess Mary’s Gift Book*, 1914 ; aveu en 1983 ; Frances dit toujours vraie la cinquième photo | confirmé, extraits | [History](https://www.history.com/articles/cottingley-fairies-altered-photos-hoax), [Wikipedia](https://en.wikipedia.org/wiki/Cottingley_Fairies) |
+| Conan Doyle publie les photos en décembre 1920 (*The Strand Magazine*) | confirmé, extraits | [Science Museum](https://collection.sciencemuseumgroup.org.uk/documents/aa110100330), [Public Domain Review](https://publicdomainreview.org/essay/sir-arthur-and-the-fairies) |
+| « À plus de 70 ans » en 1983 | calculé : 16 et 9 ans en 1917 | |
+| La Ronde de nuit : 1642 ; coupée en 1715 pour tenir entre deux portes, surtout à gauche ; copie attribuée à Gerrit Lundens : deux hommes et un enfant ; bords refaits par ordinateur en 2021 | confirmé, extraits | [Rijksmuseum](https://www.rijksmuseum.nl/), [National Gallery](https://www.nationalgallery.org.uk/paintings/NG289) |
+| Soleil environ 400 fois plus large que la Lune, et environ 400 fois plus loin | confirmé, extrait | [NASA](https://science.nasa.gov/eclipses/geometry/) |
+| En Argentine, juillet est en hiver | confirmé, extrait | [NOAA](https://www.noaa.gov/), [National Geographic](https://education.nationalgeographic.org/resource/season/) |
+
+Calculé par nous, et refait par `jeu-internet/image/verifier.js` : la taille sur l’image (la taille divisée par la distance), les ombres, l’heure du soleil (midi quand il est au plus haut, quinze degrés par heure : un modèle simple, sans saison ni latitude), les parts vues par un cadre, 6 places sur 28.
+
+De mémoire, sans source cherchée : Sherlock Holmes inventé par Conan Doyle, le cadran solaire, le principe de la hauteur d’un arbre au bâton.
+
+Les images des cartes à jouer sont dessinées et inventées : ni vraie personne, ni vraie nouvelle.
+
+### Les vraies images montrées
+
+Notices de Wikimedia Commons lues le 28 décembre 2026 ; chacune y est marquée « domaine public ».
+
+- `vraies/gras.webp` : [Point de vue du Gras](https://commons.wikimedia.org/wiki/File:View_from_the_Window_at_Le_Gras,_Joseph_Nic%C3%A9phore_Ni%C3%A9pce.jpg), Nicéphore Niépce, vers 1827. Version au contraste renforcé vers 1952 par Helmut Gernsheim : le jeu le dit à l’enfant.
+- `vraies/rue.webp`, et le même coin agrandi, `vraies/ruePres.webp` : [Boulevard du Temple](https://commons.wikimedia.org/wiki/File:Boulevard_du_Temple_by_Daguerre.jpg), Louis Daguerre, 1838. La notice situe le cireur et son client en bas à gauche.
+- `vraies/fees.webp` : [le dessin du livre de 1914](https://commons.wikimedia.org/wiki/File:Cottingley_fairies_illustration.jpg) qui a servi de modèle, Claude A. Shepperson (1867-1921), *Princess Mary’s Gift Book*. Les photos des deux cousines ne sont pas montrées : Elsie Wright serait morte en 1988 (de mémoire), leurs droits en Europe ne sont pas sûrs.
+
+### L’image qui manque encore
+
+Wikimedia a refusé le téléchargement (réponse 429), même en espaçant les demandes. À sa place, le musée montre un panneau écrit, jamais une fausse image.
+
+- `ronde` : [La Ronde de nuit](https://commons.wikimedia.org/wiki/File:Rembrandt_-_Nachtwacht_-_SK-C-5.jpg), Rembrandt, 1642, domaine public (notice lue).

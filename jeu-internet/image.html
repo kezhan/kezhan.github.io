@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’œil qui enquête</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Mener l’enquête sur une image : cinq questions sur les cinq doigts, un cadre à agrandir, une légende à changer, un jouet géant, une ombre de trop, et un petit musée d’histoires vraies.">
+<meta name="theme-color" content="#3b3478">
+<link rel="icon" href="data:,">
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="image/style.css?v=1">
+</head>
+<body>
+<div id="decor" aria-hidden="true"></div>
+<header>
+  <a id="retour" href="./" aria-label="Retour à l’internet malin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.500 6.500"/></svg><span>Internet</span></a>
+  <button type="button" id="maison" hidden aria-label="Retour à la main"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.500 6.500"/></svg><span>La main</span></button>
+  <b id="titre"></b>
+  <button type="button" class="rond" id="redire" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg></button>
+  <button type="button" class="rond" id="son" aria-pressed="false" aria-label="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path class="ondes" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/><path class="croix" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg></button>
+</header>
+<main>
+  <div id="parole"><div id="ami" aria-hidden="true"></div><div class="bulle"><p id="bulle" aria-live="polite"></p><div id="points" role="img"></div></div></div>
+  <section id="accueil"></section>
+  <section id="stand" hidden>
+    <div id="scene"></div>
+    <div id="outils"></div>
+  </section>
+</main>
+<div id="feuille" role="dialog" aria-modal="true" aria-label="Ce qu’on retient" hidden></div>
+<script src="../joueurs/missions.js"></script>
+<script src="dessins.js"></script>
+<script>window.Chouette = window.Dessins;</script>
+<script src="../jeu-village/dessins.js"></script>
+<script src="../jeu-village/voix.js"></script>
+<script src="image/optique.js"></script>
+<script src="image/dessins.js"></script>
+<script src="image/cartes.js"></script>
+<script src="image/musee.js"></script>
+<script src="image/jeu.js"></script>
+</body>
+</html>

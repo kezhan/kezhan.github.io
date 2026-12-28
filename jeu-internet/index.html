@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body data-ecran="accueil" data-age="4">
 
@@ -35,12 +35,13 @@
       <button type="button" class="porte" id="age4"><span class="im"></span><span class="mots"><b>4 ans</b><i>Les machines, les mots doux, la pause</i><em></em></span></button>
       <button type="button" class="porte" id="age7"><span class="im"></span><span class="mots"><b>7 ans</b><i>Le réseau, les enquêtes, les secrets</i><em></em></span></button>
     </div>
+    <a class="versOeil" href="image.html"><svg viewBox="0 0 48 40" aria-hidden="true"><rect x="3" y="7" width="33" height="25" rx="3" fill="#fff"/><path d="M8 27l7-9 5 6 4-4 7 7" fill="#8fd6a4"/><circle cx="28" cy="14" r="3.500" fill="#ffcf4a"/><circle cx="31" cy="22" r="9" fill="#cdeefb" fill-opacity=".85"/><path d="M38 29l7 8" stroke-width="5"/></svg><span><b>L’œil qui enquête</b><i>Une image, cinq questions</i></span></a>
     <div id="facteur" aria-hidden="true"></div>
   </section>
 
   <section id="carte" hidden>
     <div class="rang"><span class="im" aria-hidden="true"></span><p><b id="grade"></b><span id="compte"></span></p><div class="paliers"><button type="button" class="palier" id="plusFacile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h6v5h5v5h5M4 20h16"/></svg><span>Plus facile</span></button>
-      <button type="button" class="palier" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg><span>Plus difficile</span></button></div></div>
+      <button type="button" class="palier" id="plusDifficile" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16h5v-5h5V6h6M4 20h16"/></svg><span>Plus difficile</span></button><a class="palier" id="oeil" href="image.html" aria-label="L’œil qui enquête"><svg viewBox="0 0 48 40" aria-hidden="true"><rect x="3" y="7" width="33" height="25" rx="3" fill="#fff"/><path d="M8 27l7-9 5 6 4-4 7 7" fill="#8fd6a4"/><circle cx="28" cy="14" r="3.500" fill="#ffcf4a"/><circle cx="31" cy="22" r="9" fill="#cdeefb" fill-opacity=".85"/><path d="M38 29l7 8" stroke-width="5"/></svg><span>L’œil</span></a></div></div>
     <div id="plan"><svg id="fils" aria-hidden="true"></svg><div id="missions"></div></div>
   </section>
 

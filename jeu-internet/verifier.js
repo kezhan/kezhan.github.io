@@ -147,7 +147,10 @@ Object.keys(R).forEach(function (k) { sur(distincts(R[k].map(function (x) { retu
   sur(!/<input|<textarea|contenteditable|prompt\(|fetch\(|XMLHttpRequest|sendBeacon/i.test(s), f, 'champ de saisie ou envoi');
 });
 
+/* ── la deuxième page, « L’œil qui enquête » ── */
+var oeil = require('./image/verifier.js')(); oeil.fautes.forEach(function (f) { ko('image.html', f); });
+
 console.log('Preuves par sorte de manche (' + GRAINES + ' tirages par manche) :'); Object.keys(preuves).sort().forEach(function (k) { console.log('  ' + k + ' : ' + preuves[k]); });
-console.log(textes + ' textes relus, ' + (M.MISSIONS[4].length + M.MISSIONS[7].length + M.MISSIONS[9].length) + ' missions.');
+console.log('L’œil qui enquête : ' + oeil.cartes + ' cartes, ' + oeil.textes + ' textes, ' + oeil.images + ' vraie(s) image(s).'); console.log(textes + ' textes relus, ' + (M.MISSIONS[4].length + M.MISSIONS[7].length + M.MISSIONS[9].length) + ' missions.');
 if (nFautes) { console.log('\n' + nFautes + ' problème(s) :'); Object.keys(fautes).forEach(function (f) { console.log('  - ' + f); }); process.exit(1); }
 console.log('Tout est bon : chaque question a une seule bonne réponse.');
