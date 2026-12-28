@@ -2433,6 +2433,9 @@ Lu en résumé de recherche, pas page entière.
 | `ketchup` | hokkien, saumure de poisson, sans doute par le malais ; chemin discuté, on le dit ; champignons, noix, anchois chez les Anglais ; James Mease, 1812, « love apples ». Les années du curseur avant 1812 donnent un ordre, pas des dates exactes. De mémoire : le garum des Romains, le ketchup qui coule quand on le secoue | [Wiktionary](https://en.wiktionary.org/wiki/ketchup) ; [NPR](https://www.npr.org/sections/codeswitch/2013/12/02/248195661/ketchup-the-all-american-condiment-that-comes-from-asia) ; [Wikipedia, James Mease](https://en.wikipedia.org/wiki/James_Mease) ; [National Geographic](https://www.nationalgeographic.com/culture/article/how-was-ketchup-invented) | extrait |
 | `karate` | kara écrit « Chine », puis « vide » ; réunion d’octobre 1936 à Naha ; Funakoshi à Tokyo en 1922 ; aux Jeux de Tokyo en 2021 ; judo, « voie de la souplesse », Kano, 1882, Jeux de 1964 ; karaoké, kara « vide » et oke, « orchestre » | [Wikipedia, Karate](https://en.wikipedia.org/wiki/Karate) ; [Keio](https://www.keio.ac.jp/en/about/public-relations/mita-hyoron/other/202205-1) ; [nippon.com](https://www.nippon.com/en/views/b06601/) ; [Smithsonian](https://www.smithsonianmag.com/arts-culture/centuries-old-sport-karate-history-olympics-180977941/) ; [IJF](https://www.ijf.org/history/judo-corner) ; [Merriam-Webster](https://www.merriam-webster.com/dictionary/karaoke) | extrait |
 | `vaccin` | vacca, « vache » ; 14 mai 1796, James Phipps, huit ans, Sarah Nelmes ; variolisation plus ancienne en Chine, en Inde et en Turquie ; variole déclarée disparue le 8 mai 1980. L’image de 1802 est une moquerie de James Gillray, dite comme telle | [Universalis](https://www.universalis.fr/encyclopedie/vaccins/) ; [OMS](https://www.who.int/news/item/08-05-2020-commemorating-smallpox-eradication-a-legacy-of-hope-for-covid-19-and-other-diseases) ; [NLM](https://www.nlm.nih.gov/exhibition/smallpox/sp_variolation.html) ; [CDC](https://wwwnc.cdc.gov/eid/article/32/10/26-0729_article) | extrait |
+| `judo` | ju « souplesse », do « voie » ; Jigoro Kano, 1882, douze tapis, synthèse du jujutsu ; ceintures de couleur à Londres (Budokwai, vers 1926) puis à Paris (Kawaishi, 1935), le premier est discuté. Le saule sous la neige : légende de l’école Yoshin-ryu, sans preuve ; elle parle du jujutsu, pas du judo lui-même. De mémoire : Kano enfant petit et léger, kendo, aïkido | [Fédération internationale de judo](https://www.ijf.org/history/judo-corner) ; [Wikipedia, Judo](https://en.wikipedia.org/wiki/Judo) ; [Wikipedia, Kawaishi](https://en.wikipedia.org/wiki/Mikinosuke_Kawaishi) ; [Wikipedia, Yoshin-ryu](https://en.wikipedia.org/wiki/Yoshin-ryu) | extrait |
+| `ballet` | balletto, « petite danse », de ballo ; Académie royale de danse, 1661 ; vocabulaire français dans le monde entier ; Marie Taglioni, La Sylphide, 1832 ; pas de chat : petit saut de côté, une jambe pliée puis l’autre. De mémoire : l’âge du roi, le rôle du Soleil, les talons et les lourds costumes | [etymonline](https://www.etymonline.com/fr/word/ballet) ; [Wikipedia, Ballet](https://en.wikipedia.org/wiki/Ballet) ; [PBS](https://www.pbs.org/wnet/americanmasters/american-ballet-theatre-the-language-of-ballet-french-and-fit-for-a-king/3863) ; [Kennedy Center](https://www.kennedy-center.org/education/resources-for-educators/classroom-resources/lessons-and-activities/lessons/6-8/ballet-positions-and-movements/) ; [Wikipedia, La Sylphide](https://en.wikipedia.org/wiki/La_Sylphide) ; [Merriam-Webster](https://www.merriam-webster.com/dictionary/pas%20de%20chat) | extrait |
+| `violoncelle` | viola, violone (grande viole), violoncello (diminutif de violone) ; mot imprimé en 1665, Arresti, Venise ; cordes filées : hypothèse de Stephen Bonta ; basses recoupées ; la pique popularisée par Servais, son invention est discutée. De mémoire : violino, gattino | [Merriam-Webster](https://merriam-webster.com/dictionary/violoncello) ; [Wiktionary](https://en.wiktionary.org/wiki/violoncello) ; [Internet Cello Society](https://ics.cellobello.org/Newsletter/Articles/celloetymology.htm) ; [Wikipedia, Bass violin](https://en.wikipedia.org/wiki/Bass_violin) ; [Wikipedia, Servais](https://en.wikipedia.org/wiki/Adrien-Fran%C3%A7ois_Servais) ; [Wikipedia, Endpin](https://en.wikipedia.org/wiki/Endpin) | extrait |
 | `ecole` | skholê, « loisir » ; latin schola ; vieux français escole ; gratuité en 1881, instruction obligatoire de six à treize ans le 28 mars 1882. De mémoire : esclaves et filles en Grèce, élève venu d’élever, les enfants au travail avant 1882 | [Académie française](https://www.dictionnaire-academie.fr/article/A9E0279) ; [Larousse](https://www.larousse.fr/dictionnaires/francais/%C3%A9cole/27609) ; [etymonline](https://www.etymonline.com/fr/word/school) ; [Vie publique](https://www.vie-publique.fr/fiches/293492-ecole-les-lois-ferry-de-1881-et-1882) | extrait |
 | `algebre` | al-jabr, « remettre en place », dit aussi d’un os ; vers 820, à Bagdad ; Robert de Chester, Ségovie, 1145 ; algebrista, le rebouteux, dans Don Quichotte ; algorithme, du nom du savant | [American Heritage](https://www.ahdictionary.com/word/search.html?q=algebra) ; [Observatoire de Paris](https://dictionary.obspm.fr/terms/algebra/) ; [Wikipedia, Robert of Chester](https://en.wikipedia.org/wiki/Robert_of_Chester) ; [RAE](https://www.rae.es/tdhle/algebrista) | extrait |
 
@@ -2440,12 +2443,31 @@ Lu en résumé de recherche, pas page entière.
 - Les liens entre histoires (`LIENS`) ne disent que des faits du tableau. Les essais en vrai (`ESSAIS`) sont des gestes courants, sans source cherchée : les bosses du poing pour les mois de 31 jours, et les douze morceaux de doigts, qui restent une idée et non la preuve de l’origine de soixante.
 
 ### Les quatre portes (`jeu-origines/portes.js`), lu en extraits le 28 décembre 2026
-Le mot, l’histoire, le moment, l’effet, pour dix-sept histoires. Les faits déjà dans le tableau ci-dessus ne sont pas répétés ; pour les sept dernières histoires, tout est dans leur ligne.
+Le mot, l’histoire, le moment, l’effet, pour les trente-huit histoires. Les faits déjà dans le tableau ci-dessus ne sont pas répétés ; pour kayak, karaté, ketchup, école, planète, algèbre et vaccin, tout est dans leur ligne.
 - sandwich : la ville, de sand, « sable », et wic, « lieu de marché, port » : [Wiktionary](https://en.wiktionary.org/wiki/Sandwich).
 - poubelle : les « boîtes Poubelle » du Figaro, le mot dans le supplément du Grand Dictionnaire universel en 1890, le ramassage organisé en mars 1884 : [Wikipedia](https://en.wikipedia.org/wiki/Eug%C3%A8ne_Poubelle), [Paris ZigZag](https://www.pariszigzag.fr/?p=118358).
 - robot : Unimate, 1961, une usine de General Motors : [Wikipedia](https://en.wikipedia.org/wiki/Unimate), [IEEE](https://spectrum.ieee.org/unimation-robot). La première de la pièce, en janvier 1921, a deux dates possibles : on dit « au début de 1921 ».
 - notes : la lettre de Guido au frère Michel, les élèves qui chantent à vue : [Christian History](https://christianhistoryinstitute.org/magazine/article/the-original-do--re--mi), [Wikipedia](https://en.wikipedia.org/wiki/Guido_of_Arezzo).
 - pizza : les pizzerias de New York vers 1905 ; la toute première est contestée, on ne la nomme pas : [NPR](https://www.npr.org/2011/08/15/139640932/for-slice-of-fame-pizzerias-spar-over-oldest-title).
+- jours : le dimanche chômé en 321, sous Constantin ; la semaine de dix jours, de 1793 à la fin de 1805 : [Hérodote](https://www.herodote.net/Sacre_dimanche_-synthese-1863.php), [Fondation Napoléon](https://napoleon.org/fr/essentiels/calendrier/index.asp), [Wikipedia](https://en.wikipedia.org/wiki/French_Republican_calendar).
+- soixante : l’horloge à pendule de Huygens, 1656 ; l’heure de Londres dans les gares du Great Western en 1840 (un musée dit 1841) : [Wikipedia](https://en.wikipedia.org/wiki/Pendulum_clock), [Network Rail](https://www.networkrail.co.uk/stories/180-years-of-railway-time/), [Wikipedia, Railway time](https://en.wikipedia.org/wiki/Railway_time).
+- février : februare, « purifier » ; Sacrobosco, vers 1235 (d’autres disent 1232) : [Académie française](https://dictionnaire-academie.fr/article/A9F0632), [Wikipedia](https://en.wikipedia.org/wiki/Johannes_de_Sacrobosco). Quatre semaines tout rondes : calcul.
+- 29 février : Sosigène, l’année de 445 jours, la réforme de 1582 : [Hérodote](https://www.herodote.net/1er_janvier_45_avant_JC-evenement--450101.php), [Wikipedia](https://en.wikipedia.org/wiki/Sosigenes_(astronomer)). Noël en été : notre calcul, 750 ans fois 0,2422 jour, soit 182 jours. De mémoire : les pays qui ont changé en premier et en dernier.
+- croissant : la pâte feuilletée dans les recettes vers 1905 : [Wikipedia](https://en.wikipedia.org/wiki/Croissant), [Europeana](https://europeana.eu/mt/stories/the-history-of-the-croissant).
+- chocolat : traces de cacao d’il y a environ 5 300 ans à Santa Ana-La Florida, en Équateur ; l’histoire du mot est discutée ; la tablette de Fry en 1847, « la première » est discuté : [PubMed](https://www.pubmed.gov/30374172/), [Ancient Mesoamerica](https://www.cambridge.org/core/journals/ancient-mesoamerica/article/history-of-the-word-for-cacao-in-ancient-mesoamerica/FE4A2AE4F9D0C1EDCFB583DB315907E4), [Wikipedia](https://en.wikipedia.org/wiki/J._S._Fry_%26_Sons).
+- tomate : Mattioli, 1544 : [PeerJ](https://peerj.com/articles/12790). De mémoire : les plantes et les bêtes passées d’un côté à l’autre de l’océan.
+- muscle : Vésale, 1543 ; Galien et les animaux : [Berkeley](https://evolution.berkeley.edu/the-history-of-evolutionary-thought/pre-1800/comparative-anatomy-andreas-vesalius), [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC3483767). De mémoire : l’effort, manger, dormir.
+- aujourd’hui : « au jour d’ui », XIIe siècle : [Académie française](https://dictionnaire-academie.fr/article/A9A3151).
+- chiffres : sifr, cifra, chiffre ; Fibonacci, 1202 : [Académie française](https://dictionnaire-academie.fr/article/A9C2008), [Nos langues](https://nos-langues.canada.ca/fr/cles-de-la-redaction/zero-histoire-du-mot).
+- égal : aequus, « plat, uni » ; Recorde, 1557 : [Académie française](https://dictionnaire-academie.fr/article/A9E0529), [etymonline](https://www.etymonline.com/fr/word/equality).
+- feu : focus, « le foyer » : [Académie française](https://dictionnaire-academie.fr/article/A9F0588).
+- clavier : clavis, « la clé » ; la machine de Sholes et Glidden vendue en 1874 ; environ 60 000 femmes dactylos en 1888 : [La langue française](https://www.lalanguefrancaise.com/dictionnaire/definition/clavier), [Wikipedia](https://en.wikipedia.org/wiki/Sholes_and_Glidden_typewriter). De mémoire : elles étaient souvent moins payées.
+- hippopotame : Obaysch à Londres en 1850 ; les crottes portent l’herbe à la rivière, et trop de crottes prennent l’air de l’eau : [Zoo de Londres](https://londonzoo.org/zoo-stories/history-of-london-zoo/famous-animals-london-zoo/obaysch-hippo), [Smithsonian](https://www.smithsonianmag.com/smart-news/east-africa-relies-hippo-poop-transport-key-nutrient-180972086/), [Nature Communications](https://ui.adsabs.harvard.edu/abs/2018NatCo...9.1951D/abstract). On ne dit pas que cela nourrit les poissons : pas prouvé.
+- girafe : Zarafa présentée au roi en juillet 1827, et la mode qui a suivi : [Wikipedia](https://en.wikipedia.org/wiki/Zarafa_(giraffe)), [The Paris Review](https://www.theparisreview.org/blog/?p=105990), [V&A](https://collections.vam.ac.uk/item/O287276/zarafa-the-giraffe-furnishing-fabric-unknown).
+- orange : l’Orangerie de Versailles, 1684 à 1686 ; l’orange de Noël, rare et chère : [Wikipedia](https://en.wikipedia.org/wiki/Versailles_Orangerie), [Consoglobe](https://www.consoglobe.com/traditions-de-noel-cg).
+- thé : vers 1610 en Europe (une autre date dit 1609) ; Boston, 1773, 340 ou 342 caisses : [Wikipedia](https://en.wikipedia.org/wiki/History_of_tea), [Massachusetts Historical Society](https://masshist.org/features/boston-tea-party), [National Park Service](https://home.nps.gov/articles/000/boston-tea-party-in-real-time.htm).
+- violoncelle : Pablo Casals, treize ans, à Barcelone en 1890 : [Wikipedia](https://en.wikipedia.org/wiki/Pablo_Casals), [The Strad](https://www.thestrad.com/for-subscribers/pablo-casals-and-the-bach-cello-suites-journey-to-a-masterpiece/16957.article).
+- Le geste « l’intrus » ajoute exprès un moment inventé, et dit aussitôt pourquoi il est faux.
 - De mémoire, sans source cherchée : le sens du chant de saint Jean, Mozart né en 1756, Beethoven et Chopin, Daguerre en 1839, la tour Eiffel en 1889, Louis XV, Napoléon, Charlemagne mort en 814, les 0 et les 1 de l’ordinateur, les centaines de signes égyptiens, la tomate dans la cuisine pauvre de Naples, les pyramides plus vieilles de six cents ans que l’alphabet, la vaccine sans connaître les microbes, Pasteur.
 - La ligne du temps n’est pas à l’échelle, et les plus grands le lisent. Ses six repères : pyramides vers 2600 avant J.-C., Rome, châteaux, caravelles vers 1492, premiers trains, fusées. Les images « avant » et « après » sont des dessins, pas des documents.
 
@@ -3041,6 +3063,44 @@ Calculs : 330 ÷ 5,5 = 60 ; 8 849 ÷ 330 = 26,8 ; 6 000 ÷ 20 = 300 ; 150 ÷ 6 =
 
 Ordres de grandeur, sans source : un enfant de 1,10 m et de 20 kg, un chat de 4 kg, une tasse de 10 cm, une chanson de 3 minutes, un étage de 3 m et un peu plus, un pas d'environ un mètre pour un adulte (moins pour un enfant : l'exercice dit « à peu près »).
 
+## Le village qui décide (`jeu-village`), et la liste des matières
+Ticket W1, 28 décembre 2026. Aucune page n’a pu être ouverte : tout a été lu **par extraits de recherche** seulement ; quelques liens mènent à l’accueil du site, faute d’adresse exacte. Les votes et les partages, eux, sont **recalculés** par `node jeu-village/verifier.js`.
+
+| Ce que dit le jeu | Vérification | Source |
+|---|---|---|
+| L’enseignement moral et civique : programme de l’arrêté du 29 mai 2024, du CP à la terminale, en vigueur partout à la rentrée 2026 | confirmé | [Bulletin officiel n° 24, 13 juin 2024](https://www.education.gouv.fr/bo/2024/Hebdo24/MENE2413934A) |
+| « Règle », du latin « regula », barre bien droite | confirmé | [Dictionnaire de l’Académie](https://www.dictionnaire-academie.fr/article/A9R1335) |
+| Les étapes d’une loi, la navette, sept députés et sept sénateurs, le dernier mot possible à l’Assemblée si le gouvernement le demande, la signature du Président, la publication | confirmé ; le jeu simplifie : le Conseil d’État et le Conseil constitutionnel n’y sont pas | [Vie publique](https://www.vie-publique.fr/fiches/19521) |
+| La navette du tisserand donne son nom à celle du Parlement | confirmé | [Académie](https://www.dictionnaire-academie.fr/article/A9N0155) ; [Sénat](https://www.senat.fr) |
+| Le Parlement des enfants, depuis 1994 ; quatre propositions devenues lois ; celle du 30 décembre 1996 sur les frères et sœurs (n° 96-1238) | confirmé | [Assemblée nationale, fiche 21](https://www.assemblee-nationale.fr) ; [eduscol](https://eduscol.education.fr/6156) |
+| Convention des droits de l’enfant : 20 novembre 1989, 54 articles ; nom (7), avis (12), santé (24), école (28), repos et jeu (31) | confirmé ; l’article 19, sur la protection, n’a pas été vu dans un extrait | [UNICEF, histoire](https://www.unicef.org/fr/convention-droits-enfant/histoire-droits-enfants) ; [texte](https://www.unicef.org/fr/convention-droits-enfant/texte-convention) |
+| Eglantyne Jebb rédige un premier texte, adopté à Genève en 1924 par la Société des Nations | confirmé ; le jeu dit « les pays » | [UNICEF](https://www.unicef.org/fr/convention-droits-enfant/histoire-droits-enfants) |
+| Le 119 : jour et nuit, gratuit ; un enfant peut appeler | confirmé | [Service public](https://www.service-public.fr/particuliers/vosdroits/F781) |
+| « Vote », du latin « votum », vœu, par l’anglais | confirmé | [Académie](https://www.dictionnaire-academie.fr/article/A9V1223) |
+| L’urne transparente ; l’isoloir et l’enveloppe, loi de 1913 ; premiers essais à Ivry et à Villejuif | confirmé | Code électoral, articles L62 et L63 ; [Archives du Cantal](https://archives.cantal.fr) |
+| « Candidat », du latin « candidatus », vêtu de blanc : une toge blanchie | confirmé | [Wiktionnaire](https://fr.wiktionary.org/wiki/candidat) |
+| Vote des femmes : Nouvelle-Zélande, 1893 ; France, 1944, premier vote le 29 avril 1945 | confirmé | [Vie publique](https://www.vie-publique.fr/fiches/23925) |
+| Condorcet, 1785 : le livre sur les votes, et le cercle où chacun est battu par un autre | confirmé ; d’autres (Llull, Borda) y avaient pensé : le jeu dit seulement qu’il y a consacré un livre | [Encyclopedia of Mathematics](https://encyclopediaofmath.org/wiki/Condorcet_paradox) |
+| Le président élu en deux tours : plus de la moitié des voix, sinon les deux premiers | confirmé | [Vie publique](https://www.vie-publique.fr/fiches/19427-comment-est-elu-le-president-de-la-republique-et-pour-combien-de-temps) |
+| L’impôt, du latin « imponere », placer sur ; ce qu’il paie ; la loi de finances votée chaque année | confirmé | [Académie](https://www.dictionnaire-academie.fr/article/A9I0445) ; [Ministère de l’Économie](https://www.economie.gouv.fr) |
+| Écoles à la commune, collèges au département, lycées à la région ; l’État paie les professeurs | confirmé | [Vie publique](https://www.vie-publique.fr/fiches/20175) ; [la même, décentralisation](https://www.vie-publique.fr/eclairage/288272-decentralisation-dans-leducation-quelle-repartition-des-competences) |
+| La région organise les trains régionaux (TER) | confirmé | [Vie publique](https://www.vie-publique.fr/fiches/19625-les-competences-des-regions) |
+| Le conseil municipal : séances ouvertes au public | confirmé ; il peut décider un huis clos | [Collectivités locales](https://www.collectivites-locales.gouv.fr/institutions/le-conseil-municipal) |
+| « Maire », du latin « major », plus grand | confirmé | [Larousse](https://www.larousse.fr/encyclopedie/divers/maire/67541) |
+| Un conseil municipal d’enfants à Schiltigheim en 1979 | confirmé ; Vandoncourt en avait eu un dès 1971 : le jeu ne dit pas « le premier » | [Citego](https://www.citego.org/bdf_fiche-document-2907) |
+| Article 2 de la Constitution : la langue, le drapeau, l’hymne, la devise ; Marianne n’y est pas | confirmé | [Vie publique](https://www.vie-publique.fr/fiches/19564) |
+| La Marseillaise, écrite à Strasbourg en avril 1792 ; son nom vient des volontaires de Marseille | confirmé | [Élysée](https://www.elysee.fr) |
+| « République », du latin « res publica », chose publique | confirmé ; le jeu dit « la chose de tous » | [Académie](https://www.dictionnaire-academie.fr/article/A9R1979) |
+| Loi du 9 décembre 1905, articles 1 et 2 ; à l’école publique, chacun est libre de croire ou de ne pas croire, et le personnel reste neutre | confirmé | [Vie publique](https://www.vie-publique.fr/fiches/271400) ; [charte de la laïcité](https://eduscol.education.fr/document/22438) |
+| Le roi est à la tête de l’Église d’Angleterre | confirmé (« Supreme Governor ») | [royal.uk](https://royal.uk/the-king-and-faith) |
+
+Pour [matieres.md](matieres.md), par extraits aussi : la maternelle, https://www.education.gouv.fr/programmes-l-ecole-maternelle-4193 ; la vie affective et relationnelle, https://www.education.gouv.fr/evars ; le savoir-nager, Bulletin officiel n° 9 du 3 mars 2022.
+
+- **Inventé, et dit dans le jeu** : le village, ses habitants, ses votes, ses prix.
+- **Simplifié** : la commune, le département, la région et l’État se partagent bien plus de choses ; Paris, la Corse, l’outre-mer et l’Alsace ont leurs propres règles, dont le droit local des cultes en Alsace et en Moselle.
+- **Sans source cherchée** (connaissances courantes) : la TVA payée par qui achète, le maire qui marie, égalité et équité, la rampe qui sert à plusieurs.
+- Les trois façons de compter : neuf listes inventées exprès pour que les trois méthodes donnent trois gagnants.
+
 ## Nos jouets, quoi acheter ? (joueurs/jouets-liste.js, 28 décembre 2026)
 
 - Aimants avalés : deux ou plus peuvent se coller à travers l'intestin ; consulter aussitôt un médecin : https://www.sante.fr/node/1268419 et https://www.gov.uk/guidance/my-safety-magnets (extraits)
@@ -3049,7 +3109,7 @@ Ordres de grandeur, sans source : un enfant de 1,10 m et de 20 kg, un chat de 4 
 
 ## Les grandes cartes (univers/grandes-cartes.html, 28 décembre 2026)
 
-Les adresses sont dans `univers/grandes-cartes-liste.js`, à côté de chaque réponse, et l’enfant plus grand les ouvre par « La source ». `node univers/verifier-cartes.js --sans-source` donne la liste des réponses qui n’en ont pas.
+Les adresses sont dans `univers/grandes-cartes-liste.js`, à côté de chaque réponse, et l’enfant plus grand les ouvre par « La source ». `node univers/verifier-cartes.js --sans-source` donne la liste des réponses qui n’ont ni adresse, ni calcul, ni marque d’évidence : il n’y en a plus.
 
 Comment c’est vérifié : par des recherches le 28 décembre 2026, en lisant des extraits, pas les pages entières. Sont ainsi confirmés : l’Amazonie qui fait une partie de sa pluie (NASA, JPL) ; les Alpes, l’Afrique contre l’Europe (Futura) ; les quatre plaques du Japon (Live Science) ; le sel de la mer (NOAA, USGS) ; Madagascar seule depuis environ 88 millions d’années, et les radeaux de plantes, une hypothèse (Berkeley, National Geographic) ; la vapeur, environ 1 600 fois plus de place que l’eau (Université de l’Illinois) ; le nid d’abeille (Hales, 1999) ; le chou rouge (ACS, Davidson) ; Ørsted 1820 et Faraday 1831 (APS) ; qui votait à Athènes, l’ostracisme, l’or du Mali contre le sel, l’échange avec l’Amérique, les échecs, la machine à vapeur (World History Encyclopedia) ; les murs du Machu Picchu, presque tous sans mortier (History) ; la mer à traverser pour l’Australie (Université nationale australienne) ; Saint-Domingue 1791, 1793, 1794 (Assemblée nationale) ; la Lune, six fois moins (ESA).
 
@@ -3059,10 +3119,38 @@ Comment c’est vérifié : par des recherches le 28 décembre 2026, en lisant d
 - Machu Picchu, « maison du grand roi » : l’avis le plus courant, sans écrit de l’époque. D’où « sans doute » et « on cherche encore ».
 - L’arrivée en Australie se discute (50 000 à 65 000 ans) : aucune date n’est donnée.
 
-De mémoire, sans page lue pour cette carte :
-- les phrases qui ouvrent les idées et les branches (l’Asie, plus de la moitié des humains ; le Brésil, la plus grande part de l’Amazonie ; le Pacifique) ;
-- les vieilles montagnes usées, la fin des châteaux devant les canons, les traces des premiers feux, les réserves des premiers paysans, les pierres d’un arc ;
-- presque toute la physique, la chimie et les maths, du niveau de l’école et du collège : levier, chute, ombre, arc-en-ciel, son, courant, agitation des atomes, zéro absolu, ocre et fer, levure, H₂O₂, bulle de savon, probabilités. Beaucoup de ces idées ont déjà leur source plus haut, dans le jeu où mène « J’essaie ».
+Relecture du 28 décembre 2026 (M9), pour les huit cartes. Il restait 196 réponses sans adresse, écrites de mémoire :
+- 163 ont maintenant leur adresse. **Aucune de ces pages n’a été ouverte** : le réseau de l’atelier les refusait. On a lu les extraits et les résumés que donne la recherche. Pour quelques-unes, le lien entre la phrase et la page vient du titre de la page. À relire en entier, un jour, depuis un ordinateur libre ;
+- 28 se calculent : `univers/verifier-cartes.js` refait le calcul chaque fois (`univers/outils/cartes-evidences.js`). La Lune qui tomberait en cinq jours : son tour, 27,32 jours, divisé par 4√2, soit 4,8 jours ;
+- 5 sont des évidences, marquées ainsi au même endroit : H₂O, les pieds inégaux, le chien et le chat, la virgule, les mots collés.
+
+Corrigé, parce que c’était faux, trop sûr ou trop vague : 22 réponses et 2 phrases d’ouverture.
+
+| Réponse | Avant | Maintenant |
+|---|---|---|
+| Mexique, un seul épi | des plants « tous pareils » | trop proches, de moins en moins solides |
+| Nouvelle-Zélande | l’étoile Polaire « ne bouge pas » | « ne bouge presque pas » |
+| Le foyer | des cendres et des os très vieux, sans un doute | pour les plus anciens, on discute encore |
+| La vapeur | le gaz du charbon « reste dans l’air », sans nuance | une partie y reste des siècles |
+| Soixante | la raison du 60 était dite sûre ; l’heure, seulement au soleil | « peut-être » ; le soleil le jour, l’eau la nuit |
+| La plaie | les cellules du bord se multiplient, et c’est tout | d’autres avancent aussi depuis le bord |
+| Les becs | « toute l’île change » d’année en année | un bec utile devient plus courant |
+| Le petit cœur | il « doit brûler plus » (explication discutée) | un tout petit corps perd vite sa chaleur |
+| Le vaccin | les bébés « à l’abri » | ils « risquent moins » |
+| La buse | plus de petits, puis moins de souris, « en balançoire » | plus de petits dans certains pays : les études ne disent pas toutes pareil |
+| Le A | origine dite sûre, sans les Étrusques | « sans doute », et les Étrusques sont là |
+| La montagne 山 | deux personnes qui parlent très différemment lisent « la même page » : idée reçue | à l’école, on apprend la même écriture |
+| Do et si | ni nom, ni date | Doni, dans les années 1600 ; le si, bien après |
+| Le griot | l’enfance de Soundjata racontée comme un fait | dite comme une légende |
+| La nuit étoilée | jaune et bleu | jaune orangé et bleu : ce sont eux, les opposés |
+| Les points | les points se fondent, dans l’œil | ils se fondent un peu, dans l’œil et le cerveau |
+| La Joconde | des bords flous, l’œil devine | du coin de l’œil, elle sourit ; de face, le sourire s’en va |
+| L’antilope | cire modelée « dans de l’argile » | la cire d’abord, l’argile autour ensuite |
+| La tour Eiffel | des « triangles » (non retrouvé) | des poutres de fer croisées |
+| Le masque de nô | un pas lent, un silence (non retrouvés) | la main devant les yeux, qui veut dire pleurer |
+| Phrases d’ouverture | tennis, sûr ; le Taj Mahal, « un palais » | « sans doute » ; « un monument » |
+
+Restent de mémoire, sans page lue pour cette carte : les phrases qui ouvrent les idées et les branches, les mauvaises réponses, et les réponses des ponts. L’adresse de l’USGS sur les séismes a été écrite de mémoire, sans être ouverte.
 
 Images : dessins faits ici, et celles d’autres jeux du site, avec leurs crédits (jeu-frise/images/CREDITS.md, cartes, univers/temps). Le contour des pays vient de jeu-tour-du-monde/monde.js.
 
@@ -3084,3 +3172,28 @@ Complété le 28 décembre 2026. Les pages n’ont pas pu être ouvertes en enti
 
 - La mémoire d'un site sur l'écran d'accueil d'un iPad est à part de celle de Safari : lu dans les échanges de WebKit (https://bugs.webkit.org/show_bug.cgi?id=209501, https://bugs.webkit.org/show_bug.cgi?id=237350), non essayé sur un vrai iPad. D'où « peut avoir » et le conseil d'exporter avant.
 - Les règles et les prix des magasins : outils-jeux/tickets/MAGASINS.md, avec ce qui n'a pas pu être lu à la source.
+
+### Les quatre cartes de plus : le vivant, le français et les langues, la musique, les arts (K34, 28 décembre 2026)
+
+Comment c’est vérifié : comme les quatre premières, par des recherches le 28 décembre 2026, en lisant des extraits, pas les pages entières. L’adresse est à côté de chaque réponse, dans `univers/grandes-cartes-liste.js`.
+
+Confirmés par une recherche :
+- Le vivant : environ 200 sortes de cellules, et leur nombre dans un corps ; Hooke et le mot « cellule » ; le saule de Van Helmont (environ 74 kg de plus, presque pas de terre en moins) ; le papillon qui se souvient d’une odeur apprise chenille (Blackiston, 2008) ; les becs mesurés par les Grant après la sécheresse de 1977 ; les loutres, les oursins et le kelp (Estes, USGS) ; les feuilles d’automne ; « vaccin » qui vient de « vacca », la vache (CDC).
+- Les langues : plus de 7 000 langues, une vingtaine pour la moitié des humains (Ethnologue) ; plus de 800 en Papouasie-Nouvelle-Guinée ; « thé » et « tcha » (WALS) ; environ huit caractères chinois sur dix disent un sens et un son ; les textes anciens sans espaces.
+- La musique : « haut » et « bas » ne se disent pas ainsi partout ; les Tsimane et les accords (Nature, 2016) ; les ouïes du violon (MIT, 2015) ; les flûtes en os, « au moins 35 000 ans » ; Aloha ʻOe et la reine Liliʻuokalani ; les cahiers de brouillon de Beethoven.
+- Les arts : l’outremer de synthèse, 1826 (Guimet) ; le lapis-lazuli de Vermeer (Mauritshuis) ; la nuit étoilée peinte de mémoire (MoMA) ; la perspective, vers 1420 (MacTutor) ; les couches très fines de la Joconde (ESRF) ; la main de la Victoire de Samothrace (Louvre) ; les têtes d’Ifè et ce que Frobenius en a cru ; le Taj Mahal, où la tombe de l’empereur n’est pas au milieu ; dix-sept façons de répéter un motif (Fedorov, 1891) ; la tour Eiffel ; Muybridge.
+
+À savoir :
+- « Tennis » qui vient de « tenez » : l’origine la plus admise, sans preuve écrite directe. La carte dit « sans doute ».
+- Aloha ʻOe est d’abord un chant d’adieu entre amoureux. Le lien avec la perte du royaume, en 1893, est venu après, et la carte le dit.
+- La carte ne dit pas que l’Alhambra contient les dix-sept motifs : on en discute.
+- Le grand nombre de langues en Papouasie a plusieurs causes ; le relief n’en est qu’une.
+
+Relues ensuite (M9) : voir plus haut, « Relecture du 28 décembre 2026 ».
+
+Images : 12 dessins faits ici (`univers/grandes-cartes-images.js`), dont le caractère 山, la montagne, et le A. Les vraies œuvres viennent de jeu-musee, jeu-grandes-oeuvres, jeu-films et jeu-scene ; leur auteur et leur licence s’affichent sous l’image, avec le lien, et `verifier-cartes.js` compare chaque crédit à celui du jeu d’origine.
+
+### La petite carte à l’entrée des Grandes œuvres et des Grandes musiques
+
+- Les matières des quinze œuvres sont celles de leurs fiches (`jeu-grandes-oeuvres/oeuvres.js`). « Plus de 1 500 ans » pour la pierre : le pont du Gard, les années 50, et la mosaïque, les années 400. La peinture à l’huile qui sèche lentement, le bois que l’on taille et le métal que l’on coule : de mémoire.
+- « À quoi sert une musique ? » est un classement à nous, en trois réponses ; une musique peut en avoir plusieurs. « Écrites pour des élèves » : Bach (1722), Purandara Dasa et Mozart (1788), déjà vérifiés plus haut.

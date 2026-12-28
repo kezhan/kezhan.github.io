@@ -9,4 +9,6 @@ Plusieurs sessions, de plusieurs comptes, travaillent en même temps sur ce dép
 
 Une demande de l'auteur s'écrit d'abord dans `outils-jeux/tickets/DEMANDES.md`, avec son ticket. Les règles : `outils-jeux/tickets/REGLES.md`. Le dépôt et le site sont publics : rien de personnel, aucun code secret.
 
-Reprendre le chantier (consignes de l'auteur, façon de vérifier et de publier, questions ouvertes) : `outils-jeux/tickets/PASSATION.md`. Rien ne dépend d'un compte.
+Ce que veut l'auteur, comment vérifier et publier, les questions ouvertes : `outils-jeux/tickets/CONSIGNES.md`. Le métier : `SAVOIR.md`. Le rôle que l'on tient : `roles/`.
+
+Aucun compte n'est indispensable : toute consigne, tout outil utile, tout texte de tâche planifiée est écrit ici et envoyé dans la même séance. Rien ne reste dans la mémoire d'un compte ou d'une session.

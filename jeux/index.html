@@ -5,29 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jeux pour apprendre en jouant</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="124 jeux en français pour apprendre en jouant, rangés sur onze îles : compter, lire, sciences, nature, musique, langues, voyages…">
+<meta name="description" content="125 jeux en français pour apprendre en jouant, rangés en quatre terres et onze îles : compter, lire, sciences, nature, musique, langues, voyages…">
 <meta name="theme-color" content="#2d9fd3">
 <link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icones/icone-180.png"><link rel="icon" href="data:,">
 <link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="accueil.css?v=6">
+<link rel="stylesheet" href="accueil.css?v=7">
 <link rel="stylesheet" href="../jeu-defi/carte.css">
 <script src="retour.js"></script>
-<script src="monde.js?v=6"></script>
+<script src="monde.js?v=7"></script>
 <noscript><style>#monde { display: none; } #tous { display: block !important; position: static; }</style></noscript>
 </head>
 <body>
 <main id="monde">
-  <header><h1>Jeux</h1><span id="qui"></span><nav aria-label="Autres pages"><button type="button" id="chercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.500 5.500"/></svg><span>Chercher</span></button><a href="../univers/" class="large univers">L’univers</a><a href="../ile-des-jeux/" class="large">L’île en 3D</a><a href="noel.html">Noël</a><a href="programme.html">Parents</a></nav></header>
   <div id="mer" aria-hidden="true"><i class="nuage n1"></i><i class="nuage n2"></i><i class="nuage n3"></i></div>
-  <section id="heros" aria-label="Pour jouer tout de suite"><div id="perso"></div><div class="parole"><p id="bonjour"></p><div id="propose"></div><a id="defiJour" data-defi href="../jeu-defi/"><span class="vue"></span><span class="mots"><small>Le défi du jour, en vrai</small><b>Un défi chaque jour</b></span></a></div></section>
-  <ul id="ilots" aria-label="Les îles"></ul>
+  <header><h1>Jeux</h1><span id="qui"></span><nav aria-label="Autres pages"><button type="button" id="chercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.500 5.500"/></svg><span>Chercher</span></button><a href="programme.html">Parents</a></nav></header>
+  <div id="ensemble">
+    <section id="heros" aria-label="Pour jouer tout de suite"><div id="perso"></div><div class="parole"><p id="bonjour"></p><div id="propose"></div><a id="defiJour" data-defi href="../jeu-defi/"><span class="vue"></span><span class="mots"><small>Le défi du jour, en vrai</small><b>Un défi chaque jour</b></span></a></div></section>
+    <ul id="terres" aria-label="Les quatre terres"></ul>
+  </div>
+  <section id="fils"><h2>Suis une question jusqu’au fond</h2><p>Quatre jeux qui se répondent, du plus simple au plus profond.</p><ul></ul><button type="button" id="plusFils">D’autres questions</button></section>
+  <section id="vues"><h2>Vois comment tout se relie</h2><ul>
+    <li><a href="../univers/"><img src="monde/vue-univers.webp" alt="" width="640" height="360" loading="lazy"><b>L’univers des savoirs</b><span>Chaque idée est une étoile, reliée à celles qu’elle ouvre.</span></a></li>
+    <li><a href="../univers/temps.html"><img src="monde/vue-temps.webp" alt="" width="640" height="360" loading="lazy"><b>Le ruban du temps</b><span>Qui a trouvé quoi, et ce qui se passait au même moment.</span></a></li>
+    <li><a href="../univers/grandes-cartes.html"><img src="monde/vue-cartes.webp" alt="" width="640" height="360" loading="lazy"><b>Les grandes cartes</b><span>Un sujet entier sur une seule page, puis chaque détail.</span></a></li>
+    <li><a href="../ile-des-jeux/"><img src="apercus/ile-des-jeux.jpg" alt="" width="640" height="360" loading="lazy"><b>L’île en 3D</b><span>Tourne autour de l’île et envole-toi vers un jeu.</span></a></li>
+    <li><a href="noel.html"><img src="apercus/jeu-tour-du-monde.jpg" alt="" width="640" height="360" loading="lazy"><b>Le coin de Noël</b><span>Les jeux de l’hiver, ouverts toute l’année.</span></a></li>
+  </ul></section>
 </main>
+<section id="terre" class="page" role="dialog" aria-modal="true" aria-labelledby="terreNom" hidden>
+  <div class="barre"><button type="button" class="retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Retour</span></button><h2 id="terreNom" class="nomC" tabindex="-1"></h2></div>
+  <div class="large"><img id="terreVue" alt="" width="1200" height="540"><p id="terreDit"></p><ul id="terreIlots"></ul></div>
+</section>
+<section id="fil" class="page" role="dialog" aria-modal="true" aria-labelledby="filNom" hidden>
+  <div class="barre"><button type="button" class="retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Retour</span></button><h2 id="filNom" tabindex="-1"></h2></div>
+  <div class="large"><ol id="filPas"></ol><h3 id="autresNom">D’autres questions</h3><ul id="autres"></ul></div>
+</section>
 <section id="ilot" class="page" role="dialog" aria-modal="true" aria-labelledby="ilotNom" hidden>
-  <div class="barre"><button type="button" class="retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Les îles</span></button><h2 id="ilotNom" tabindex="-1"></h2></div>
+  <div class="barre"><button type="button" class="retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Retour</span></button><h2 id="ilotNom" class="nomC" tabindex="-1"></h2></div>
   <div class="dedans"><img id="ilotVue" alt="" width="640" height="480"><ul id="ilotJeux" class="maquettes"></ul></div>
+  <div class="large" id="ilotFils"><h3>Des questions qui passent par ici</h3><ul></ul></div>
 </section>
 <section id="tous" class="page" role="dialog" aria-modal="true" aria-labelledby="tousNom" hidden>
-  <div class="barre"><button type="button" class="retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Les îles</span></button><h2 id="tousNom" tabindex="-1">Tous les jeux</h2><label class="cherche"><span class="cache">Chercher un jeu</span><input type="search" autocomplete="off" enterkeyhint="search" placeholder="chat, heure, piano…"></label></div>
+  <div class="barre"><button type="button" class="retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Retour</span></button><h2 id="tousNom" tabindex="-1">Tous les jeux</h2><label class="cherche"><span class="cache">Chercher un jeu</span><input type="search" autocomplete="off" enterkeyhint="search" placeholder="chat, heure, piano…"></label></div>
   <p class="trouve" role="status"></p>
 <ol id="liste">
   <li><a class="jeu" href="../ile-des-jeux/">
@@ -239,6 +258,11 @@
     <img src="apercus/jeu-chinois.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le pinceau du panda</b>
     <span>Écrire en chinois : les huit gestes du pinceau, 60 caractères dans le bon ordre des traits, les tons et les premiers mots.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-village/">
+    <img src="apercus/jeu-village.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Le village qui décide</b>
+    <span>Quinze situations dans un village inventé, avec Olive la tortue : à quoi sert une règle, les droits de l’enfant, voter en secret, compter les voix de trois façons, partager huit pièces, la devise et la laïcité.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-emotions/">
     <img src="apercus/jeu-emotions.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
@@ -608,7 +632,7 @@
   <li><a class="jeu" href="../jeu-origines/">
     <img src="apercus/jeu-origines.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La malle aux petites histoires</b>
-    <span>Pourquoi septembre n’est-il pas le septième mois ? Qui se cache dans la poubelle, le muscle ou OK ? Trente-cinq petites histoires derrière les mots et les choses : on devine, on trouve la raison avec ses mains, puis on creuse encore derrière, et l’on démasque les légendes.</span>
+    <span>Pourquoi septembre n’est-il pas le septième mois ? Qui se cache dans la poubelle, le muscle ou OK ? Trente-huit petites histoires derrière les mots et les choses : on devine, on trouve la raison avec ses mains, puis on creuse encore derrière, et l’on démasque les légendes.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-recits/">
     <img src="apercus/jeu-recits.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
@@ -628,7 +652,7 @@
 </ol>
 </section>
 <script src="../ile-des-jeux/jeux.js"></script>
-<script src="accueil.js?v=6"></script>
+<script src="accueil.js?v=7"></script>
 <script src="../jeu-defi/jour.js" defer></script>
 </body>
 </html>

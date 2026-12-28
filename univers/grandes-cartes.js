@@ -11,7 +11,7 @@
   var lu = {}; try { lu = objet(JSON.parse(localStorage.getItem(CLE))); } catch (e) { /* sans mémoire */ }
   var memo = { idees: objet(lu.idees), ponts: objet(lu.ponts), faites: objet(lu.faites), papier: objet(lu.papier) }, ON = {}, ici = {}, carteVue = null, jeu = null, phrase = 0;
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* on joue sans mémoire */ } }
-  var N = (function () { try { var d = J && J.actif() && J.difficulte ? J.difficulte() : null; return d === null || isNaN(d) ? 7 : +d; } catch (e) { return 7; } })(), petit = N < 6.5;
+  var N = (function () { try { var d = J && J.actif() && J.difficulte ? J.difficulte() : null; return d === null || isNaN(d) ? 7 : +d; } catch (e) { return 7; } })(), petit = N < 6.5, grand = N >= 9;
   function insec(t) { return String(t).replace(/ ([?!:;»%])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3})/g, '$1\u00a0'); }
   function el(b, c, t) { var e = document.createElement(b); if (c) e.className = c; if (t != null) e.textContent = insec(t); return e; }
   function bouton(c, t, f, icone) { var b = el('button', c, t); b.type = 'button'; if (icone) b.insertAdjacentHTML('afterbegin', icone); b.onclick = f; return b; }
@@ -40,7 +40,7 @@
   function noeud(b, ou) { return { id: b.id, nom: b.nom, html: I.de(b.img), coul: b.coul, coeur: b.coeur, part: part(b), ici: ou === b.id }; }
   function coeurs(c) { return c.coeurs.map(function (x) { return { nom: x[0], html: I.de(x[1]), coul: x[2] }; }); }
 
-  /* ---------- 1. l'entrée : quatre cartes ---------- */
+  /* ---------- 1. l'entrée : huit cartes, toutes visibles ---------- */
   function accueil() {
     ecran('accueil', 'Les grandes cartes', null); var z = el('div', 'accueil');
     G.cartes.forEach(function (c) {
@@ -71,18 +71,19 @@
   }
 
   /* ---------- 3. une idée, puis « Et pourquoi ? » ---------- */
+  // deux « et pourquoi ? » allument l'idée ; dès 9 ans il y en a parfois un troisième, pour le plaisir d'aller plus loin
   function idee(i) {
-    var c = i.branche.coul, z = el('div', 'idee'), im = el('div', 'images'), d = el('div', 'creuse'), k = 0; ecran('idee', i.nom, i.branche.id); z.style.setProperty('--c', c);
-    im.appendChild(vue(i.img)); if (i.pays && i.img !== 'g:' + i.pays) { im.appendChild(vue('g:' + i.pays)); im.classList.add('deux'); } met(page, met(z, im, d));
-    function pas() { var p = el('div', 'pas'); p.setAttribute('aria-hidden', 'true'); i.pq.forEach(function (x, n) { p.appendChild(el('i', n < k ? 'fait' : n === k ? 'la' : '')); }); return p; }
+    var c = i.branche.coul, z = el('div', 'idee'), im = el('div', 'images'), d = el('div', 'creuse'), k = 0, pq = grand ? i.pq : i.pq.slice(0, 2), qui = I.credit(i.img), vu = met(el('div', 'tableau'), im); ecran('idee', i.nom, i.branche.id); z.style.setProperty('--c', c);
+    im.appendChild(vue(i.img)); if (i.pays && i.img !== 'g:' + i.pays) { im.appendChild(vue('g:' + i.pays)); im.classList.add('deux'); } if (qui) { var a = lienVers('credit', 'Image : ' + qui[0] + ', ' + qui[1], qui[2]); a.target = '_blank'; a.rel = 'noopener'; vu.appendChild(a); } met(page, met(z, vu, d));
+    function pas() { var p = el('div', 'pas'); p.setAttribute('aria-hidden', 'true'); pq.forEach(function (x, n) { p.appendChild(el('i', n < k ? 'fait' : n === k ? 'la' : '')); }); return p; }
     function question(avant) {
-      var q = i.pq[k], r = el('div', q.non ? 'choix' : 'suite'), faute = 0; d.textContent = ''; met(d, pas(), el('h2', 'surgit', q.q), r); jeu = { id: i.id, k: k, bon: q.r, non: q.non };
+      var q = pq[k], r = el('div', q.non ? 'choix' : 'suite'), faute = 0; d.textContent = ''; met(d, pas(), el('h2', 'surgit', q.q), r); jeu = { id: i.id, k: k, bon: q.r, non: q.non };
       if (q.non) { var l = melange([[q.r, 1], [q.non, 0]]); l.forEach(function (x) { var b = bouton('', x[0], function () { if (x[1]) return reponse(true); b.classList.add('non'); b.disabled = true; faute++; V.dire('Pas cette fois. Alors, c’est l’autre ! Touche-la.'); }); b.dataset.bon = x[1]; r.appendChild(b); }); V.dire((avant ? avant + ' ' : '') + q.q + ' ' + l[0][0].replace(/[.!]$/, '') + ' ? Ou bien : ' + l[1][0].replace(/[.!]$/, '') + ' ?'); }
       else { r.appendChild(bouton('gros oui', 'J’ai mon idée : voir', function () { reponse(false); }, S.creuser)); V.dire(q.q + ' Dis ton idée tout haut, puis regarde.'); }
     }
     function reponse(choisi) {
-      var q = i.pq[k], s = el('div', 'suite'), fini, neuf, B = i.branche; k++; fini = k >= i.pq.length; d.textContent = ''; met(d, pas(), el('h2', '', q.q), el('p', 'rep surgit', q.r), s); jeu = { id: i.id, k: k, reponse: 1 };
-      if (k >= (petit ? 1 : i.pq.length) && !memo.idees[i.id]) { memo.idees[i.id] = 1; neuf = 1; garder(); relire(); }
+      var q = pq[k], s = el('div', 'suite'), fini, neuf, B = i.branche; k++; fini = k >= pq.length; d.textContent = ''; met(d, pas(), el('h2', '', q.q), el('p', 'rep surgit', q.r), s); jeu = { id: i.id, k: k, reponse: 1 };
+      if (k >= (petit ? 1 : 2) && !memo.idees[i.id]) { memo.idees[i.id] = 1; neuf = 1; garder(); relire(); }
       if (!fini) s.appendChild(bouton('gros oui', 'Et pourquoi ?', function () { question(); }, S.creuser)); s.appendChild(lienVers('gros' + (fini ? ' oui' : ''), 'J’essaie', i.lien, S.jouer));
       if (fini) s.appendChild(bouton('gros', 'La branche', function () { location.hash = B.id; }, S.carte)); if (fini && !petit) s.appendChild(lienVers('src', 'Ses voisines', './#' + G.etoile(i)));
       if (q.src) { var a = lienVers('src', 'La source', q.src); a.target = '_blank'; a.rel = 'noopener'; s.appendChild(a); }

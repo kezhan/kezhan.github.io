@@ -409,7 +409,7 @@ document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () =>
 /* L'atelier d'un âge */
 const Hub = {
   entrer(fini) {
-    centreBarre.textContent = age + ' ans';
+    centreBarre.textContent = '';
     const liste = memo.fait[age], prochain = Array.from({ length: 10 }, (_, i) => i).find(i => !liste.includes(i));
     $('#hub-ico-use').setAttribute('href', age === 4 ? '#i-miroir' : '#i-etoile');
     $('#hub-titre').textContent = liste.length === 10 ? 'Tous les défis sont réussis\u00a0!' : 'Les défis';

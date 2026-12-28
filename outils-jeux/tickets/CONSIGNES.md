@@ -1,6 +1,8 @@
-# La passation
+# Les consignes
 
-Demande de l'auteur (28 décembre) : le compte qui a mené ce chantier va fermer. Tout ce qu'il savait est ici ou dans les fichiers cités ; rien ne doit dépendre d'un compte. Une session qui reprend lit `CLAUDE.md`, puis [REGLES](REGLES.md), puis cette page.
+Plusieurs comptes travaillent sur ce projet, et aucun n'est indispensable : tout est dans Git, versionné. Un compte peut disparaître à tout moment sans rien emporter, un autre reprend le même [rôle](roles/LISEZ-MOI.md). Une session lit `CLAUDE.md`, puis [REGLES](REGLES.md) (les tickets et la façon de concevoir), puis cette page (ce que veut l'auteur) ; [SAVOIR](SAVOIR.md) dit le métier.
+
+Certains postes préparent leur travail dans un autre dépôt, puis le publient ici. Celui-ci est public et ne dit donc pas tout. Les tickets se prennent quand même ici : c'est ce qui évite que deux postes touchent au même jeu, et c'est l'histoire du projet (`FAIT.md`).
 
 ## Où est quoi
 - Tout ce que l'auteur a demandé, et où cela en est : [DEMANDES](DEMANDES.md). La liste des tickets : `node outils-jeux/tickets.js`.
@@ -28,15 +30,14 @@ Demande de l'auteur (28 décembre) : le compte qui a mené ce chantier va fermer
 4. Un fichier js ou css changé : augmenter son `?v=` dans la page. Académia : lancer `python3 outils3d/version.py` depuis `academia/`. Une liste `jeux:` de `jeu-notions` changée : `node cartes/outils/cartes-des-jeux.js`.
 5. Tout committer, puis `bash outils-jeux/publier.sh` : il réunit `master`, pousse, attend le déploiement et compare avec le site en ligne. Sur un conflit dans `sources.md` ou DEMANDES, garder les deux côtés ; sur les fichiers fabriqués d'Académia, prendre les leurs et relancer `version.py`.
 
-## La tâche de chaque jour
-Le compte qui ferme avait une tâche planifiée à 4 h 34 (Luxembourg), prévue jusqu'au 1er janvier 2027 inclus. Celui qui reprend la recrée s'il le faut, avec ce texte :
-
-> Si la dernière consigne est « stop » ou « pause », ne commence rien. Pars du dernier `origin/master`, lis `outils-jeux/A_FAIRE.md`, prends le premier ticket libre, un seul, finis-le, vérifie-le, publie si tout passe, contrôle le site en ligne, puis fais un compte rendu court en français.
-
-## Le réseau
-L'environnement doit laisser passer, en plus des hôtes habituels : kezhan.github.io, www.youtube.com, www.youtube-nocookie.com, i.ytimg.com, lod.lu, www.lod.lu, www.education.gouv.fr, eduscol.education.gouv.fr, bulletin-officiel-dsfr.education.gouv.fr, script.lu, men.public.lu, www.gov.uk, assets.publishing.service.gov.uk, www.moe.gov.cn. Aucun secret, aucune variable, aucun script d'installation. Wikipédia, Gutenberg et Nobelprize restent fermés aux téléchargements : les textes du domaine public se lisent entiers sur raw.githubusercontent.com (dépôts GITenberg et standardebooks). Des modèles 3D CC0 pour enfants (KayKit, Kenney) : paquet npm `@nice2dev/assets-3d-games` ; c'est une donnée à lire, pas un programme à lancer.
+## Où en est le chantier (28 décembre)
+- Toutes les demandes de l'auteur ont été traitées au moins une fois ; ce qui attend est dit ligne par ligne dans DEMANDES. Les deux dernières : l'application (installable, sans réseau ; [MAGASINS](MAGASINS.md) pour la suite) et le graphisme qui suit le niveau.
+- Rien n'a été essayé sur une vraie tablette, ni installé sur un vrai Android ou iPad.
+- Pour la suite, dans l'ordre : D5 et D6 (avec une tablette), E4 et les tickets GR (avec Gemini), puis les autres tickets libres.
+- Les branches `claude/jeu-…`, `claude/qualite-…` et `claude/fusion-…` sont celles d'anciennes sessions : leur travail utile est en principe déjà réuni. Regarder ce qu'elles ont de plus avant de les réunir ou de les laisser ; n'en effacer aucune sans l'accord de l'auteur.
 
 ## Questions posées à l'auteur, encore sans réponse
+- La mesure d'audience (Google Analytics) est aussi sur les pages des enfants : la retirer des jeux, en la gardant sur le reste du site ? À décider avant tout magasin d'applications.
 - « Des cartes plus grandes » : les lieux où l'on marche, ou les cartes à collectionner ?
 - Sur une vraie tablette : la 3D et la marche en 2D sont-elles fluides ? L'écran reste-t-il allumé pendant « En vrai » ? Faut-il y ôter aussi les flèches ?
 - Avec un vrai appareil photo : les coins de la feuille sont-ils bien trouvés ?
@@ -44,8 +45,4 @@ L'environnement doit laisser passer, en plus des hôtes habituels : kezhan.githu
 - Quels jouets sont à la maison, le nom exact de la boîte Lego, et quel instrument ? La réponse ne s'écrit pas ici si elle dit quelque chose des enfants.
 
 ## Ce qui n'est pas ici, exprès
-Rien sur les enfants ni sur l'auteur : ce dépôt est public. L'auteur le dit lui-même à la session qui reprend.
-
-## Après le départ
-- À refaire chaque mois : les sorties de `jeu-spectacle/musicale.js`.
-- Une branche `claude/…` pas réunie : regarder son ticket avant d'y toucher ; elle est peut-être à une autre session.
+Rien sur les enfants ni sur l'auteur : ce dépôt est public.

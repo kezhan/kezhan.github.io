@@ -1,0 +1,41 @@
+# Ce qu'une session a appris ici
+
+Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d'un compte est écrit dans le dépôt. Les consignes et l'état sont dans [CONSIGNES](CONSIGNES.md) ; ici, le métier. On ajoute une ligne quand on apprend quelque chose qui resservira.
+
+## Comment le site tient ensemble
+- Tout est statique, sans construction : ce qui est dans le dépôt est ce qui est servi. Un envoi sur `master` publie. Au moment du déploiement, deux programmes de `.github/` ajoutent la mesure d'audience (`ajouter_mesure.py`) et la liste des fichiers à garder sans réseau (`liste_hors_ligne.py`) : une page en ligne a donc toujours une ligne de plus que dans le dépôt, c'est normal.
+- `joueurs/joueurs.js` est chargé par tous les jeux. Son en-tête décrit toutes les clés de mémoire. Ce qu'un jeu utilise : `Joueurs.resultat(juste)` après chaque réponse, `Joueurs.difficulte()` pour le niveau, `Joueurs.actif()` pour le joueur ; les points se gagnent tout seuls quand la partie enregistrée avance.
+- Un nouveau jeu garde sa partie sous une seule clé ; il l'ajoute à `PARTIES` (joueurs.js), sinon elle ne suit pas le joueur quand on en change.
+- Le graphisme suit le niveau : `joueurs/ton.js` et `ton.css`. 0 dessins, 1 sobre (vers le collège), 2 nuit et courbes (vers le lycée). Trois listes dans joueurs.js : `TON_SANS` (la scène est le jeu), `TON_NUIT` (titres clairs, donc fond sombre), `TON_COURBES` (où le ton 2 existe). Un nouveau jeu : l'essayer avec `captures.js --decor=1` et `--decor=2`, puis le ranger.
+- Sans réseau : `jeux-sw.js` (réseau d'abord, copie ensuite) et `jeux/hors-ligne.html`. Académia et l'Île aux Mots ont chacune leur gardien. Un nouveau dossier qui ne commence pas par `jeu` s'ajoute à `A_GARDER`, à `GARDES` (joueurs.js) et à `liste_hors_ligne.py`.
+
+- L'accueil (`jeux/`) suit la règle « voir l'ensemble, relier, creuser » : quatre terres, onze îles, puis des fils (une question, quatre jeux qui se répondent). Tout est dans `jeux/monde.js` : `terres`, `ilots`, `fils`, `suites`. Un jeu qui arrive y trouve son île, et si possible un fil.
+
+## Les outils
+| Pour | Commande |
+|---|---|
+| L'accueil, de la terre au jeu et retour | `node jeux/outils/accueil.js [dossier]` |
+| Voir plusieurs jeux d'un coup | `node outils-jeux/captures.js DOSSIER jeu-a jeu-b --dedans`, puis `mosaique.js` |
+| Tous les jeux, réseau coupé | `node jeux/outils/hors-ligne.js` |
+| Les trois tons, textes lisibles | `node joueurs/outils/ton.js` |
+| L'espace des parents, les missions, les jouets, les contrôles préparés | `node joueurs/outils/{missions,jouets,prepares,questions}.js` |
+| Changer de joueur sans rien perdre | `node joueurs/outils/changer.js` |
+| Chercher et vérifier une vidéo | `python3 outils-jeux/youtube.py "…"` |
+| Les phrases luxembourgeoises et leurs sons | `node jeu-langues/outils/phrases_lod.js` |
+| L'icône de l'application | `node jeux/outils/icone.js ilot-nature` |
+| Sculpter une créature | `academia/outils3d/creatures.py` : son en-tête dit tout, avec `MESHOPT` |
+
+## Les pièges déjà rencontrés
+- La partie complète de `jeu-mesures/outils/jouer.js` est très longue : `--vite` suffit. Les vérificateurs des langues tirent des millions de questions : les lancer en arrière-plan.
+- `Joueurs.lire` ne rend que des objets : une valeur simple se garde dans un objet (`{ ton: 1 }`).
+- Un `id` en double dans `parents.html` casse un bouton sans rien dire : le robot des jouets le contrôle.
+- Un décor sombre enlevé laisse des titres blancs sur du blanc. Et retourner les couleurs change le sens : un jeton jaune devient brun, les touches du piano s'inversent.
+- Un lien vers une source est petit au doigt : lui donner la forme d'un bouton.
+- Sur 360 × 640, presque toute nouvelle page déborde au premier essai : commencer par là.
+- Un déploiement peut rester bloqué une demi-heure et finir seul : attendre, ne rien annuler.
+- Le logiciel de rendu 3D est lent ici : une capture 3D lente n'est pas un jeu lent. Seule une vraie tablette le dit.
+
+## Ce qui plaît et ce qui a déplu
+- A plu : les bouliers, la balance, l'avion ; les objets qui évoluent vers un but ; comprendre une date par ce qui l'entoure ; le côté « réseau de savoirs » quand on peut zoomer.
+- A déplu : les têtes trop rondes et les yeux trop gros, les humains réalistes, le combat entre un soleil et un dinosaure, le volcan qui coule dans le mauvais sens, les animaux qui glissent ou restent de profil, les écrans pleins de vide, les phrases « il faut d'abord ».
+- L'auteur veut du beau et du fin, et le dit franchement. Mieux vaut montrer une chose juste et finie que dix à moitié.

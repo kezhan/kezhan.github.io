@@ -877,7 +877,7 @@
   function ouvrirCarte() {
     arreter(); ecran('carte'); corps.dataset.age = J.age;
     var l = etapes(J.age), avant = depart(), fait = mem.fait[J.age], o = $('potions'); o.innerHTML = '';
-    $('carteTitre').innerHTML = joueur ? 'Tes potions' : J.age === '4' ? 'Les potions des <b>4 ans</b>' : 'Les potions des <b>7 ans</b>';
+    $('carteTitre').innerHTML = joueur ? 'Tes potions' : J.age === '4' ? 'Les petites potions' : 'Les grandes potions';
     // tout est ouvert ; celle qui brille : la première à faire, à partir de celle qui convient au joueur
     var reste = l.map(function (e, i) { return i; }).filter(function (i) { return !fait[T.memo(J.age, i)]; }), prochaine = reste.filter(function (i) { return i >= avant; }).concat(reste)[0];
     l.forEach(function (e, i) {
