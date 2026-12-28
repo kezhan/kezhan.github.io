@@ -76,7 +76,7 @@
   function reponses(q) { return '<div class="choix n' + q.options.length + (q.options.some(function (o) { return !o.v && o.t.length > 14; }) ? ' longs' : '') + '">' + q.options.map(function (o, i) { return '<button type="button" data-k="' + i + '"' + (o.v ? ' class="img" aria-label="' + o.n + '"' : '') + '>' + (o.v || o.t) + '</button>'; }).join('') + '</div>'; }
 
   G.eclair = function (z, vue, q, g) {
-    z.innerHTML = '<div class="ciel" aria-live="off">' + monde.Exos.image('eclair-orage') + '<b></b></div><button type="button" class="volet" data-k="v">Montre-moi le mot</button>' + reponses(q); z.classList.add('avant');
+    z.innerHTML = '<div class="ciel" aria-live="off">' + monde.Exos.image('eclair-orage') + '<b></b></div><button type="button" class="volet" data-k="v">' + (q.montre || 'Montre-moi le mot') + '</button>' + reponses(q); z.classList.add('avant');
     var ciel = $('.ciel', z), volet = $('.volet', z), tour = 0;
     function voir(oui) { $('b', ciel).textContent = oui ? q.mot : ''; ciel.classList.toggle('vu', oui); }
     g.toucher(z, function (k, b) {
