@@ -238,7 +238,7 @@ async function parcours(b) {
     await prise(p, `${age}ans-accueil`); await verifEcran(p, 'accueil');
     await clic(p, `.age[data-age="${age}"]`); await p.waitForFunction(() => document.body.dataset.ecran === 'plan');
     let M = await p.evaluate(() => [...document.querySelectorAll('.mission')].map(b => !b.disabled));
-    ok(M.join() === 'true,false,false,false,false,false,false,false', 'plan : seule la mission 1 est ouverte au début');
+    ok(M.length === 8 && M.every(Boolean), 'plan : les huit missions sont ouvertes dès le début');
     await prise(p, `${age}ans-plan`); await verifEcran(p, 'plan');
     for (let i = 0; i < 8; i++) {
       await clic(p, `.mission >> nth=${i}`);
@@ -262,6 +262,7 @@ async function parcours(b) {
     ok(fin === 'fin' && !f.paquet && f.n === 2, 'rejouer une salle finie ne redonne pas de paquet (toujours 2)');
     // le rechargement garde la progression ; le lien retour mène aux jeux
     await p.reload(); await pret(p, false); await clic(p, `.age[data-age="${age}"]`); await p.waitForFunction(() => document.body.dataset.ecran === 'plan');
+    if (age === 7) { ok(await p.evaluate(() => __jeu.etat.age) === 9, 'la série des 7 ans finie, la porte ouvre la série difficile'); await clic(p, '.plusFacile'); }
     ok(await p.evaluate(() => document.querySelectorAll('.mission.faite').length) === 8, 'après rechargement : les 8 missions sont toujours réussies');
     ok(await p.evaluate(() => document.getElementById('retour').getAttribute('href')) === '../jeux/', 'le lien retour mène à ../jeux/');
     sansErreur(p, `parcours ${age} ans`);

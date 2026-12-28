@@ -11,7 +11,7 @@ const doux = t => { t = max(0, min(1, t)); return t * t * (3 - 2 * t); };
 /** Les six vitrines. `dit` est affiché et lu à voix haute. Le Sinosauroptéryx est le seul animal du musée dont on connaît un peu la couleur. */
 export const VITRINES = [
   { id: 'ammonite', nom: 'L’ammonite', dit: 'Cousine des pieuvres et des calmars, elle vivait dans la mer. Sa coquille était divisée en petites chambres : du gaz dedans l’aidait à flotter.' },
-  { id: 'trilobite', nom: 'Le trilobite', dit: 'Son nom veut dire « trois lobes » : regarde les trois bandes de son dos. Il vivait au fond des mers, bien avant les dinosaures.' },
+  { id: 'trilobite', nom: 'Le trilobite', dit: 'Son nom veut dire « trois lobes » : regarde les trois bandes de son dos. Il vivait dans la mer, bien avant les dinosaures.' },
   { id: 'plumes', nom: 'Le sinosauroptéryx', dit: 'Un petit dinosaure à plumes, gros comme une dinde. Ses fossiles gardent la trace du duvet, et sa queue était sans doute rayée de brun-roux et de blanc. Ses autres couleurs sont imaginées.' },
   { id: 'oeuf', nom: 'Les œufs', dit: 'Même les géants sortaient d’un œuf ! Ceux-ci mesurent 30 centimètres : on pense que l’animal adulte mesurait 12 mètres.' },
   { id: 'dent', nom: 'La dent de tyrannosaure', dit: 'Elle mesure 30 centimètres avec sa racine. Ses bords sont dentelés, comme un couteau à viande.' },
@@ -65,20 +65,20 @@ export function creeMusee(THREE, N, { calme = false } = {}) {
     const pierre = '#d9c19a', pierre2 = '#a98c66', basMur = '#4a3325', mi = '#7d5f45', haut = '#a5835f';
     // le sol : des dalles en rosace, plus sombres loin du centre
     const ray = [0, 4.5, 9, 13, 17.5, 22, 26, 30, 34];
-    for (let i = 0; i < 8; i++) for (let k = 0; k < 48; k++) { const a0 = TAU * k / 48, a1 = TAU * (k + 1) / 48, f = 1 - .5 * doux(ray[i + 1] / 34), c = C(i === 3 || i === 6 ? '#7a4a34' : (i + (k >> 1)) % 2 ? '#c9ab80' : '#a9875f').multiplyScalar(f); S.quad(pol(ray[i], a0, 0), pol(ray[i], a1, 0), pol(ray[i + 1], a1, 0), pol(ray[i + 1], a0, 0), c); }
+    for (let i = 0; i < 8; i++) for (let k = 0; k < 48; k++) { const a0 = TAU * k / 48, a1 = TAU * (k + 1) / 48, f = 1 - .5 * doux(ray[i + 1] / 34), c = C(i === 3 || i === 6 ? '#5e3626' : (i + (k >> 1)) % 2 ? '#a3835c' : '#7f6042').multiplyScalar(f); S.quad(pol(ray[i], a0, 0), pol(ray[i], a1, 0), pol(ray[i + 1], a1, 0), pol(ray[i + 1], a0, 0), c); }
     for (let k = 0; k < NB; k++) {
       const a0 = TAU * k / NB, a1 = TAU * (k + 1) / NB, am = (a0 + a1) / 2;
       F.quad(pol(R, a0, 0), pol(R, a1, 0), pol(R, a1, 1.7), pol(R, a0, 1.7), basMur, '#5c4230');
       F.quad(pol(R, a0, 1.7), pol(R, a1, 1.7), pol(R, a1, H), pol(R, a0, H), mi, haut);
       if (k % 2 === 0) {                       // une haute fenêtre en arc
-        const da = (a1 - a0) * .3, r = R - .15, l = r * da, c = V.som(...pol(r, am, 8.8), '#ffe6b0'), arc = [];
+        const da = (a1 - a0) * .3, r = R - .5, l = r * da, c = V.som(...pol(r, am, 8.8), '#ffe6b0'), arc = [];
         V.quad(pol(r, am - da, 2.6), pol(r, am + da, 2.6), pol(r, am + da, 8.8), pol(r, am - da, 8.8), '#ffc977', '#ffe6b0');
         for (let j = 0; j <= 8; j++) { const t = PI * j / 8; arc.push(V.som(...pol(r, am + da * cos(t), 8.8 + l * sin(t)), '#fff3d2')); } for (let j = 0; j < 8; j++) V.i.push(c, arc[j], arc[j + 1]);
         for (const s of [-1, 0, 1]) F.quad(pol(r - .12, am + s * da - .008, 2.4), pol(r - .12, am + s * da + .008, 2.4), pol(r - .12, am + s * da + .008, 8.8 + (s ? 0 : l)), pol(r - .12, am + s * da - .008, 8.8 + (s ? 0 : l)), pierre);
         for (const y of [2.4, 4.6, 6.7, 8.8]) F.quad(pol(r - .12, am - da, y), pol(r - .12, am + da, y), pol(r - .12, am + da, y + .18), pol(r - .12, am - da, y + .18), pierre);
         for (const s of [-1, 1]) { const o = [Ry.som(...pol(r - .3, am, 9.6), '#4a3414'), Ry.som(...pol(r - .3, am + s * da, 9.2), '#000000'), Ry.som(...pol(r - 13, am + s * da * 1.9, .05), '#000000'), Ry.som(...pol(r - 13, am, .05), '#000000'), Ry.som(...pol(r - 6, am, 5.2), '#33230d')]; Ry.i.push(o[0], o[1], o[4], o[1], o[2], o[4], o[2], o[3], o[4]); }
       } else {                                 // une bannière aux couleurs des trois périodes du jeu
-        const da = (a1 - a0) * .16, r = R - .25, c = ['#8a4f9a', '#2f8fb0', '#5f9a3a', '#b4552d'][(k >> 1) % 4], s = mel(c, '#000000', .35);
+        const da = (a1 - a0) * .16, r = R - .5, c = ['#8a4f9a', '#2f8fb0', '#5f9a3a', '#b4552d'][(k >> 1) % 4], s = mel(c, '#000000', .35);
         F.quad(pol(r, am - da, 8.2), pol(r, am + da, 8.2), pol(r, am + da, 11.6), pol(r, am - da, 11.6), s, c); F.i.push(F.som(...pol(r, am - da, 8.2), s), F.som(...pol(r, am + da, 8.2), s), F.som(...pol(r, am, 7.4), s));
       }
       // la coupole de plâtre, à caissons, puis la verrière et ses nervures de fer

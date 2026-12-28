@@ -7,7 +7,7 @@ Rien ici n'est chargé par le jeu : ce sont les scripts qui ont fabriqué `../mo
     pip install bpy numpy
     python3 outils/dinos.py            # les six animaux -> modeles/*.glb
     python3 outils/dinos.py trex       # un seul
-    python3 outils/decor.py            # musée, socle, paysage, enfant, bus, maison -> modeles/decor.glb
+    python3 outils/decor.py            # socle, sol, enfant, bus, maison -> modeles/decor.glb
     python3 outils/alleger.py          # TOUJOURS ensuite : nombres courts (positions 16 bits, normales et couleurs 8 bits), -40 % d'octets
 
 (Marche aussi avec `blender --background --python outils/dinos.py`. Vérifié avec le module bpy de Blender 5.3.)
@@ -17,7 +17,7 @@ même chose dans voir.html).
 Budget des modèles seuls (sans la forêt, voir plus bas) : pas plus de 45 000 triangles par image en moyenne et 40 appels de dessin (l'ombre du soleil n'est
 recalculée qu'une image sur deux, voir `image` dans jeu.js ; une image avec ombre peut monter à 53 000 triangles quand
 trois animaux sont à l'écran), 2,8 Mo de modèles, 5 Mo pour tout le dossier. Un animal vivant fait 3 400 à 5 900
-triangles, un squelette environ 7 000, le paysage 31 000 en tout dont un tiers à peine est dessiné à la fois.
+triangles, un squelette environ 7 000.
 
 - `dinolib.py` : la bibliothèque. Un animal est décrit par des « stations » le long de la colonne (position, largeur,
   hauteur) ; elle en tire la chair (un seul maillage, squelette d'animation, animations `marche` et `repos`) et les os
@@ -30,13 +30,25 @@ triangles, un squelette environ 7 000, le paysage 31 000 en tout dont un tiers �
   Les yeux ont un iris, une pupille, un reflet et une paupière : l'os `paupiere.G/.D` grossit pour fermer l'œil
   (`cligne` dans jeu.js).
 - `dinos.py` : les mesures de chaque animal (longueurs vraies : 1 unité = 1 mètre), ses bosses, ses couleurs, son motif.
-- `decor.py` : la rotonde du musée et le paysage du Mésozoïque (pas d'herbe ni de fleurs : fougères, prêles, cycas,
-  fougères arborescentes, ginkgos, araucarias). Le paysage sort en plusieurs objets : `sol`, `eau`, `ombres` (des ombres
-  peintes sous les plantes trop lointaines pour la vraie ombre), `lointain` (lisière, collines, volcan, nuages) et
-  `plantes0` (la clairière) à `plantes8` (le tour, par quartiers : le jeu ne dessine que ceux qui sont dans le champ).
+- `decor.py` : le socle, le relief du sol et les repères de taille. L'ancienne rotonde, les plantes, l'eau, le lointain et les ombres
+  peintes en ont été retirés (GR12) : de 671 à 85 Ko, 327 Ko à télécharger devenus 37. Les objets gardés n'ont pas bougé d'un point.
   Une allée reste libre au milieu (|y| < 3,4) : c'est là que se tiennent les animaux, le bus et la maison.
 - Axes : dans Blender x vers l'avant, z vers le haut ; dans le jeu +X vers l'avant, Y vers le haut (y de Blender = -Z
   du jeu : le lac, à y = +62, est au fond de l'image).
+
+## La rotonde (`../musee.js`) et le bac de fouille (`../bac.js`)
+
+Tout est fait en code, sans fichier à télécharger. `musee.js` : la salle (`salle`, que le jeu agrandit quand la caméra recule) et, à leur vraie
+taille, les vitrines, le cordon et les visiteurs (`objets`, seulement à l'entrée, derrière le plan et pendant la visite). Le reflet du sol est
+calculé dans la matière, sans redessiner la salle ; les huit visiteurs sont un seul maillage. Au niveau le plus léger : ni reflets, ni poussière.
+La visite (bouton « Visiter la rotonde », ou une vitrine touchée à l'entrée) n'est pas une mission : rien n'est noté.
+`bac.js` : un vrai volume de sable. Le pinceau baisse la surface, la couleur dépend de la profondeur (quatre couches). Ce qui compte pour
+réussir n'a pas changé : 80 % des cases au-dessus du fossile.
+
+Plumes et écailles : le tyrannosaure garde ses écailles (des empreintes en montrent), et sa fiche dit que la question des plumes est discutée ;
+le sinosauroptéryx, petit théropode, est couvert de plumes dans sa vitrine. Sources : `outils-jeux/sources.md`, « Les vitrines de la rotonde ».
+
+    node jeu-3d-dinos/outils/visite.js               # la visite et la fouille au doigt, aux quatre tailles (--taille=390x844, --calme, --images=dossier)
 
 ## Le paysage vivant (`../foret.js`)
 
