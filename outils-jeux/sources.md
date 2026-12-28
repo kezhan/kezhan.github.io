@@ -3585,6 +3585,7 @@ Ticket V1, 28 décembre 2026. Le détail, fait par fait, avec l'année des chiff
 
 ## Avec mes briques (`jeu-briques`)
 Ticket H23, 28 décembre 2026. Le détail est dans [`jeu-briques/SOURCES.md`](../jeu-briques/SOURCES.md). Les douze modèles sont inventés ici ; `jeu-briques/verifier.js` les remonte pièce par pièce. Calculé ici : 3, 8 et 24 façons d'assembler deux briques. Lu en extrait de recherche seulement : 915 103 765 façons pour six (B. Durhuus et S. Eilers). À relire : ces deux pages en entier. À essayer en vrai : les modèles eux-mêmes.
+
 ## Creuser (`joueurs/creuser.js`, `joueurs/creuser-idees.js`)
 
 | Ce que l'on dit | État | Sources |
