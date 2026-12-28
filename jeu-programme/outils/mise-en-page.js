@@ -2,12 +2,15 @@
  *   - un mot à trait d'union (« a-t-on », « est-il ») ne se coupe jamais en fin de ligne, et la voix dit la même chose qu'avant
  *     (un nombre écrit en cinq mots ou plus ne tiendrait pas sur un téléphone : lui seul peut se couper, et un nombre montré seul, en grand, dès trois mots) ;
  *   - les écrans à clavier (des cases à remplir, une opération posée, un nombre) sont au milieu de leur place : rien de collé à un bord quand il y a du vide de l'autre côté.
- *   node jeu-programme/outils/mise-en-page.js   [--classe=fr-cm1-maths] [--ligne=pbduree] [--tirages=2]
+ *   - sur une tablette (1024x768, 1180x820, 1366x1024, 768x1024), la question remplit la page : rien ne dépasse ni ne défile, tout ce qui se touche fait 44 px,
+ *     la consigne et les touches grandissent avec l'écran, l'ensemble (dessin et réponse) occupe assez de place, et sur un téléphone l'échelle reste à 1.
+ *   node jeu-programme/outils/mise-en-page.js   [--classe=fr-cm1-maths] [--ligne=pbduree] [--tirages=2] [--part=1/3]
  * Chaque classe a sa page ; trois pages à la fois. */
 'use strict';
 var fs = require('fs'), path = require('path'), TOUS = require('../../outils-jeux/tous.js'), DIR = path.join(__dirname, '..');
 function opt(n, d) { var a = process.argv.filter(function (x) { return x.indexOf('--' + n + '=') === 0; })[0]; return a ? a.split('=')[1] : d; }
-var TAILLES = [[1024, 768], [360, 640], [390, 844], [667, 375]], TIRAGES = +opt('tirages', 2), CLASSE = opt('classe', ''), LIGNE = opt('ligne', '');
+var TABLETTES = [[1024, 768], [1180, 820], [1366, 1024], [768, 1024]], PLACE = {};
+var TAILLES = [[1024, 768], [360, 640], [390, 844], [667, 375]], TIRAGES = +opt('tirages', 2), CLASSE = opt('classe', ''), LIGNE = opt('ligne', ''), PART = opt('part', '1/1').split('/').map(Number), ENTIER = PART[1] === 1;
 
 // dans la page : toutes les lignes de la classe, et ce qui ne va pas
 function regarde(o) {
@@ -31,6 +34,24 @@ function regarde(o) {
   });
   return { maux: maux.filter(function (m, i) { return maux.indexOf(m) === i; }), n: n, traits: traits };
 }
+// dans la page, sur une tablette : la place occupée, le défilement, la taille de ce qu'on touche
+function tablette(o) {
+  var maux = [], n = 0, large = 0, haut = 0, R = document.documentElement, u = parseFloat(getComputedStyle(document.body).fontSize) / 17, T = innerWidth + 'x' + innerHeight;
+  function visible(e) { return e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'; }
+  if (u < 1.3) maux.push('à ' + T + ', l’échelle n’est que de ' + u.toFixed(2));
+  Cahier.lignes().forEach(function (l) {
+    if (o.ligne && l.id !== o.ligne) return;
+    for (var i = 0; i < 5; i++) {
+      Cahier.commencer(l.cle); if (i) Cahier.passer(i); n++; var ou = l.cle + ' ' + i + ' à ' + T, g = 1e9, d = -1e9, h = 1e9, b = -1e9, ok = document.getElementById('ok') || document.querySelector('#bas button');
+      if (R.scrollHeight > R.clientHeight || R.scrollWidth > R.clientWidth) maux.push(ou + ' : ça défile de ' + (R.scrollHeight - R.clientHeight) + ' px en hauteur, ' + (R.scrollWidth - R.clientWidth) + ' en largeur');
+      if (ok && visible(ok) && ok.getBoundingClientRect().bottom > innerHeight) maux.push(ou + ' : le bouton passe sous l’écran');
+      [].forEach.call(document.querySelectorAll('#jeu button, #scene .cible .fond'), function (e) { var r = e.getBoundingClientRect(); if (r.width && visible(e) && Math.min(r.width, r.height) < 43.5) maux.push(ou + ' : ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' px pour « ' + (e.getAttribute('aria-label') || e.textContent || (e.closest('[aria-label]') || e.parentNode).getAttribute('aria-label') || 'une cible').slice(0, 24) + ' »'); });
+      [].forEach.call(document.querySelectorAll('#scene *'), function (e) { if (!visible(e) || e.closest('svg') && e.tagName.toLowerCase() !== 'svg' || e.children.length && !/^(svg|TABLE|BUTTON)$/i.test(e.tagName)) return; var r = e.getBoundingClientRect(); if (!r.width || !r.height) return; g = Math.min(g, r.left); d = Math.max(d, r.right); h = Math.min(h, r.top); b = Math.max(b, r.bottom); });
+      if (d < g) continue; if (g < -1 || d > innerWidth + 1) maux.push(ou + ' : la question sort de l’écran'); large += (d - g) / innerWidth; haut += (b - h) / document.getElementById('scene').clientHeight;
+    }
+  });
+  return { maux: maux.filter(function (m, i) { return maux.indexOf(m) === i; }), n: n, large: large, haut: haut };
+}
 // dans la page : les consignes qui ont un trait d'union, serrées à toutes les largeurs
 function serre(o) {
   var maux = [], n = 0, vus = {}, dit = document.getElementById('dit');
@@ -46,16 +67,20 @@ function voix(o) {
 
 (async function () {
   var s = await TOUS.serveur(), base = 'http://127.0.0.1:' + s.address().port, nav = await require('playwright').chromium.launch(), echecs = [], total = 0, traits = 0, t0 = Date.now();
-  var classes = fs.readdirSync(path.join(DIR, 'programmes')).map(function (f) { return f.replace(/\.js$/, ''); }).filter(function (c) { return !CLASSE || c === CLASSE; }), file = classes.slice();
+  var classes = fs.readdirSync(path.join(DIR, 'programmes')).map(function (f) { return f.replace(/\.js$/, ''); }).filter(function (c) { return !CLASSE || c === CLASSE; }).filter(function (c, i) { return i % PART[1] === PART[0] - 1; }), file = classes.slice();
   async function ouvrier() {
     var c; while ((c = file.shift())) {
       var p = await nav.newPage({ viewport: { width: 1024, height: 768 } }); p.on('pageerror', function (e) { echecs.push(c + ' : ' + e.message); }); await p.goto(base + '/jeu-programme/?presse&classe=' + c); await p.waitForFunction(function () { return window.Cahier; }); await p.evaluate(function () { return document.fonts.ready; });
       for (var i = 0; i < TAILLES.length; i++) { await p.setViewportSize({ width: TAILLES[i][0], height: TAILLES[i][1] }); var r = await p.evaluate(regarde, { tirages: TIRAGES, ligne: LIGNE }); total += r.n; traits += r.traits; echecs = echecs.concat(r.maux); }
+      for (i = 0; i < TABLETTES.length; i++) { await p.setViewportSize({ width: TABLETTES[i][0], height: TABLETTES[i][1] }); r = await p.evaluate(tablette, { ligne: LIGNE }); total += r.n; echecs = echecs.concat(r.maux); var P = PLACE[TABLETTES[i].join('x')] = PLACE[TABLETTES[i].join('x')] || [0, 0, 0]; P[0] += r.n; P[1] += r.large; P[2] += r.haut; }
+      if (!LIGNE) for (i of [[360, 640], [844, 390]]) { await p.setViewportSize({ width: i[0], height: i[1] }); var e1 = await p.evaluate(function () { return getComputedStyle(document.body).fontSize + ' ' + document.documentElement.style.cssText; }); if (e1 !== '17px ') echecs.push(c + ' : sur un téléphone, l’échelle a bougé (' + e1 + ')'); }
       if (!LIGNE) { await p.setViewportSize({ width: 390, height: 844 }); var x = await p.evaluate(serre, { tirages: 4 }); traits += x.n; echecs = echecs.concat(x.maux); var v = await p.evaluate(voix); if (v.dites.length) echecs.push(c + ' : la voix lit un signe caché : ' + JSON.stringify(v.dites)); if (v.n && !v.total) echecs.push(c + ' : la voix n’a rien dit'); }
       await p.close();
     }
   }
   await Promise.all([ouvrier(), ouvrier(), ouvrier()]); await nav.close(); s.close();
-  if (!LIGNE && !CLASSE && traits < 100) echecs.push('trop peu de traits d’union regardés (' + traits + ')');
+  if (ENTIER && !LIGNE && !CLASSE && traits < 100) echecs.push('trop peu de traits d’union regardés (' + traits + ')');
+  // avant l'échelle commune, une question prenait 58 % de la largeur et 50 % de la hauteur à 1024x768
+  Object.keys(PLACE).forEach(function (t) { var P = PLACE[t], l = Math.round(100 * P[1] / P[0]), h = Math.round(100 * P[2] / P[0]), debout = +t.split('x')[0] < +t.split('x')[1]; console.log(t + ' : en moyenne ' + l + ' % de la largeur, ' + h + ' % de la hauteur'); if (!LIGNE && !CLASSE && (l < 66 || h < (debout ? 48 : 60))) echecs.push(t + ' : la question ne remplit pas assez la page (' + l + ' %, ' + h + ' %)'); });
   console.log(total + ' questions, ' + traits + ' traits d’union regardés, ' + Math.round((Date.now() - t0) / 1000) + ' s'); if (echecs.length) { console.log(echecs.length + ' échec(s) :\n  ' + echecs.join('\n  ')); process.exit(1); } console.log('Tout est bon.');
 })();
