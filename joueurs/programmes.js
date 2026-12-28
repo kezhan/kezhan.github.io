@@ -168,9 +168,9 @@
       g('internet', 'Internet', 'jeu-internet') ] },
     { id: 'monde', nom: 'Le monde', mesure: false, notions: [
       g('temps', 'Le jour, l’heure et le calendrier', 'jeu-horloge jeu-calendrier calendriers-avent', { F: [CE2, 'cycle 2', 'fm', 'le jour et la nuit, lire l’heure et les dates'] }),
-      g('cartes', 'Se repérer sur un plan, une carte, un globe', 'jeu-tresor jeu-metro jeu-3d-globe jeu-france', { F: [CE2, 'cycle 2', 'fm', 'situer un lieu sur une carte ou un globe'] }),
+      g('cartes', 'Se repérer sur un plan, une carte, un globe', 'jeu-tresor jeu-metro jeu-3d-globe jeu-france jeu-habiter', { F: [CE2, 'cycle 2', 'fm', 'situer un lieu sur une carte ou un globe'] }),
       g('histoire', 'Le passé des hommes', 'jeu-histoire jeu-frise jeu-3d-egypte jeu-3d-chateau jeu-mythes'),
-      g('pays', 'Les pays et leurs habitudes', 'jeu-tour-du-monde jeu-cuisine jeu-3d-safari jeu-olympiades jeu-karate jeu-sports jeu-sorties jeu-coulisses'),
+      g('pays', 'Les pays et leurs habitudes', 'jeu-tour-du-monde jeu-habiter jeu-cuisine jeu-3d-safari jeu-olympiades jeu-karate jeu-sports jeu-sorties jeu-coulisses'),
       g('ensemble', 'Vivre ensemble', 'jeu-village jeu-emotions jeu-philo jeu-route jeu-maison jeu-metiers jeu-pompiers jeu-sorties'),
       g('arts', 'Dessiner et regarder des œuvres', 'jeu-dessin jeu-artistes jeu-regards jeu-films jeu-scene jeu-grandes-oeuvres jeu-musee jeu-studio') ] },
     { id: 'musique', nom: 'Musique', mesure: false, notions: [

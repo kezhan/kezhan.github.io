@@ -18,6 +18,7 @@ var UNIVERS = {
     'jeu-foire': ['dojo', 'Mille lancers d’un coup ? Parie d’abord, on regarde après !'],
     'jeu-enquetes': ['jardin', 'Vrai ou faux ? Une détective ne devine pas : elle prouve !'],
     'jeu-defi': ['atelier', 'Un défi neuf chaque matin, à faire pour de vrai. On essaie ?'],
+    'jeu-habiter': ['portail', 'De là-haut, je vois tout le pays. Où poserais-tu ton village ?'],
     'jeu-village': ['place', 'Un village, neuf habitants, neuf avis. Et toi, comment décides-tu ?'],
     'jeu-philo': ['jardin', 'Une question peut ouvrir cinq chemins. Lequel prends-tu ?'],
     'jeu-algebre': ['dojo', 'Que cache cette boîte ? La balance le sait. Viens la faire parler !'],
