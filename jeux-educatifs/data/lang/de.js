@@ -311,6 +311,7 @@
       footer: 'Kostenlose Lernspiele für Kinder von 5 bis 10 Jahren · Dein Fortschritt wird auf diesem Gerät gespeichert.',
       effacer: '🧹 Meinen Fortschritt löschen',
       confirmerEffacer: 'Alle Sterne löschen, die du in dieser Sprache auf diesem Gerät gesammelt hast?',
+      autresJeux: 'Spiele', // retour vers tous les jeux du site
       retourIle: 'Zurück zur Insel',
       niveau: 'Stufe',
       etoilesJeu: 'In diesem Spiel gesammelte Sterne',

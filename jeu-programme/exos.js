@@ -136,9 +136,8 @@
       return { type: 'ordre', items: t.map(function (x) { return { t: String(x) }; }), bon: bon, dit: dec ? 'Range du plus grand au plus petit : c’est l’ordre décroissant.' : 'Range du plus petit au plus grand : c’est l’ordre croissant.', aide: 'Compare d’abord les dizaines. L’ordre est : ' + bon.map(function (i) { return t[i]; }).join(', ') + '.' };
     },
     droite: function (k) {
-      var o = k < 1 ? 0 : k < 3 ? r(1, 8) * 10 : r(11, 88), n = o + jusqua(function () { return r(1, 9); }, function (x) { return k > 2 || x !== 5; }), s = trait(12, 60, 392, 60, E, 4) + forme('M392 52l12 8-12 8z', E);
-      for (var i = 0; i <= 10; i++) { var x = 20 + i * 36, ecrit = i === 0 || k < 3 && i === 10 || k < 2 && i === 5 || k > 2 && i === 1; s += cible(o + i, 'trait ' + i, x - 18, 14, 36, 92, trait(x, 46, x, 74, E, i % 5 ? 3 : 5) + (ecrit ? mot(x, 98, o + i, 20) : '')); }
-      return { type: 'touche', bon: n, dit: 'Touche la place de ' + n + '.', vue: svg(410, 112, s), aide: 'Chaque trait, c’est un de plus. On part de ' + o + ' et on avance de ' + (n - o) + ' : voilà ' + n + '.' };
+      var o = k < 1 ? 0 : k < 3 ? r(1, 8) * 10 : r(11, 88), i = jusqua(function () { return r(k > 2 ? 2 : 1, 9); }, function (x) { return k > 2 || x !== 5; }), n = o + i;
+      return { type: 'placer', n: 10, grand: 5, noms: serie(11, function (j) { return j === 0 || k < 3 && j === 10 || k < 2 && j === 5 || k > 2 && j === 1 ? o + j : ''; }), valeurs: serie(11, function (j) { return o + j; }), bon: i, dit: 'Plante le drapeau sur ' + n + '.', piste: 'Chaque trait, c’est un de plus.', aide: 'Chaque trait, c’est un de plus. On part de ' + o + ' et on avance de ' + i + ' : voilà ' + n + '.' };
     },
     ordinaux: function (k) { var n = [6, 10, 14, 20, 20][k], b = k < 1 ? r(2, 5) : r(Math.max(2, n - 9), n - 1), cs = serie(n, function () { return un(C); }); if (k > 2 && r(0, 2) === 0) b = 20; return { type: 'touche', bon: b, dit: 'Touche la ' + rang(b, 1) + ' voiture. La première est en haut à gauche.', vue: rangees(n, 5, 66, 58, function (i, x, y) { return cible(i + 1, 'voiture', x + 2, y + 2, 62, 54, voiture(x + 3, y + 12, cs[i]) + (i ? '' : mot(x + 33, y + 14, '1re', 13))); }), aide: 'On compte depuis la première, ligne par ligne : la ' + rang(b, 1) + ' est entourée.' }; },
     gobelets: function (k) {

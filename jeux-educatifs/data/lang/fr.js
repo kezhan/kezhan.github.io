@@ -282,6 +282,7 @@
       footer: 'Jeux éducatifs libres pour les enfants de 5 à 10 ans · progression enregistrée sur cet appareil.',
       effacer: '🧹 Effacer ma progression',
       confirmerEffacer: 'Effacer toutes les étoiles gagnées dans cette langue sur cet appareil ?',
+      autresJeux: 'Jeux', // retour vers tous les jeux du site
       retourIle: 'Retour à l’île',
       niveau: 'Niveau',
       etoilesJeu: 'Étoiles gagnées dans ce jeu',

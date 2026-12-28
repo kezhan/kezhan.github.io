@@ -9,20 +9,20 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Un autre compte travaille aussi : créer un système de tickets, comme dans les autres dépôts, pour que chaque session traite les siens sans gêner les autres (27 décembre) | Fait : [REGLES](REGLES.md), « Travailler à plusieurs », et `outils-jeux/tickets.js` |
 | Le jeu des ponts, sur un téléphone tenu debout : du vide partout et tout coincé en bas ; vérifier la mise en page de tous les jeux dans ce sens | Fait le 27/12 : les ponts, le corps humain et les planètes, après avoir regardé les 92 pages , puis les écrans suivants, et sept autres jeux agrandis : [D7](D7.md) |
 | Académia en 3D sur un ordinateur : les flèches dessinées à l'écran ne sont peut-être pas nécessaires, et ne marchent pas toujours ; à la souris, cela doit marcher | Fait le 27/12 : elles ne se montrent plus qu'au doigt ; un appui bref fait un pas. Contrôle : `node outils-jeux/souris3d.js` |
-| Une carte qui évolue en algèbre : groupe, puis groupe commutatif, puis anneau (on ajoute la multiplication), puis corps (on peut aussi diviser, sauf par zéro) ; prolonger la carte du groupe de cartes/evolutions.js, sans la doubler | Fait le 27/12 : [E5](E5.md), [K8](FAIT.md) |
+| Une carte qui évolue en algèbre : groupe, puis groupe commutatif, puis anneau (on ajoute la multiplication), puis corps (on peut aussi diviser, sauf par zéro) ; prolonger la carte du groupe de cartes/evolutions.js, sans la doubler | Fait le 27/12 : [E5](FAIT.md), [K8](FAIT.md) |
 | Quand le héros va vers le haut, la créature qui le suit reste de profil : la voir de dos, avec ses pattes qui marchent | Fait le 27/12 en 3D ([D5](D5.md)) |
 | Bâtiments encore plus grands, cartes (lieux où l'on marche) un peu plus grandes | Fait le 27/12 : le village, le Dojo (un jardin devant), Albion (une ville de port devant) ; puis Germania, le Duché, le Jardin et l'Observatoire : [D6](D6.md) |
-| Une collection de cartes d'objets (boulier, balance…) qui évoluent vers un but : boulier, puis calculatrice… | Fait pour neuf buts : aller sur l’eau, s’orienter, voir petit, écrire, voir loin, s’éclairer, calculer, peser, mesurer le temps (44 objets à essayer, avec les règles du calcul et les moteurs). La suite est dans [E5](E5.md) |
+| Une collection de cartes d'objets (boulier, balance…) qui évoluent vers un but : boulier, puis calculatrice… | Fait pour neuf buts : aller sur l’eau, s’orienter, voir petit, écrire, voir loin, s’éclairer, calculer, peser, mesurer le temps (44 objets à essayer, avec les règles du calcul et les moteurs). La suite est dans [E5](FAIT.md) |
 | Entrer tout de suite, poser les questions tout de suite, jamais « fais d'abord… » | Fait le 27/12 dans les maisons d'Académia |
 | Les animaux glissent en marchant | Fait le 27/12 en 3D, puis en 2D : une vraie marche de profil, de face et de dos, pour les compagnons et les Ombres |
-| Expliquer vite le groupe, l'anneau (on ajoute la multiplication) et d'où vient le mot « anneau » | Fait le 27/12 : [E5](E5.md), [K8](FAIT.md) |
+| Expliquer vite le groupe, l'anneau (on ajoute la multiplication) et d'où vient le mot « anneau » | Fait le 27/12 : [E5](FAIT.md), [K8](FAIT.md) |
 | Académia en volume, des parcours dans chaque bâtiment | Les six bâtiments et le dehors sont faits, une épreuve de poids et un monte-charge devant le Dojo, une balance au Duché, un bac sur une ligne de nombres à Albion, une horloge à régler à Germania, un parterre à planter en rangées au Jardin, un robot à programmer à l'Observatoire ; reste l'essai sur une vraie tablette : [D6](D6.md) |
 | Personnages et animations bien plus beaux, style pour enfants, modèles libres existants ; une 2D plus soignée | Fait le 28/12, reste l'essai sur une vraie tablette : [D5](D5.md) |
 | Dire dans les jeux quelle carte approche ou se gagne | Fait le 27/12 : tous les jeux donnent des cartes ([E4](E4.md)) |
 | Cartes très fines ; images par Gemini plus tard | Commencé : [E4](E4.md) |
 | Ranger tous les jeux, sans mélange d'anciens et de nouveaux | Fait le 27/12 : [CARTE](../CARTE.md), et les jeux les plus faibles repris un par un |
 | L'histoire, la frise du temps | Fait le 27/12 : « Le temps » (rivière, lumières, « Ton histoire », étapes du monde entier) |
-| Citations dans les jeux ; empathie | Commencé : [H1](H1.md) ; à faire : [J1](FAIT.md), [J2](J2.md) |
+| Citations dans les jeux ; empathie | Commencé : [H1](FAIT.md) ; à faire : [J1](FAIT.md), [J2](J2.md) |
 | Examens comme dans la vraie vie, avec un temps | À faire : [X5](X5.md) |
 | Le site devient une application Android et Apple | À faire : [X4](X4.md) |
 | Programmes officiels de plusieurs pays, chaque ligne avec ses jeux, le fil des années | CP et CE1 faits (P2). Suite : [P3](FAIT.md) à [P10](P10.md), [K7](FAIT.md) |
@@ -45,7 +45,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Le code de la route : aussi les symboles peints par terre (27 décembre) | Fait : `jeu-route/sol.html` |
 | Pâtisserie : bien indiquer ce qui se fait avec les parents (27 décembre) | Fait : [FAIT](FAIT.md) |
 | L’avion : pourquoi il vole, niveau par niveau, en questionnant ; la pression, le profil de l’aile, l’énergie conservée, comment on calcule, jusqu’à Navier-Stokes, et le lien entre toutes ces équations (27 décembre) | Fait : [FAIT](FAIT.md) |
-| La voiture et le moteur : comment ça marche, comment l’essence brûle, de plus en plus loin ; l’histoire du moteur en carte qui évolue (vapeur, essence, diesel, électrique), avec des objets qui n’évoluent plus et d’autres beaucoup (27 décembre) | Fait : [FAIT](FAIT.md) ; les autres objets qui évoluent : [E5](E5.md) |
+| La voiture et le moteur : comment ça marche, comment l’essence brûle, de plus en plus loin ; l’histoire du moteur en carte qui évolue (vapeur, essence, diesel, électrique), avec des objets qui n’évoluent plus et d’autres beaucoup (27 décembre) | Fait : [FAIT](FAIT.md) ; les autres objets qui évoluent : [E5](FAIT.md) |
 | Des messages pour convaincre les parents (LinkedIn) : apprendre avec des cartes qui évoluent, comme dans les jeux qu’ils aiment (27 décembre) | Brouillons remis à l’auteur : [FAIT](FAIT.md) |
 | Les enfants posent et notent leurs questions, les parents proposent des améliorations ; plus tard, les parents abonnés au vrai jeu les envoient, et le jeu évolue avec elles (27 décembre) | Première partie faite : [FAIT](FAIT.md) ; l’envoi par les parents abonnés attend l’application : [X4](X4.md) |
 | Un théâtre des mythes : jouer un récit par peuple, son sens, les mots qu’il nous a laissés, une question sans bonne réponse (27 décembre) | Fait : `jeu-mythes`, ticket [H7](FAIT.md) |

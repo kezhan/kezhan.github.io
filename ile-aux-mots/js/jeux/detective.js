@@ -129,7 +129,7 @@ registerGame({id:"detective", em:"🕵️", name:"Détective", desc:"Qui a mang�
     grid.innerHTML = ""; grid.style.setProperty("--c", cs.sus.length <= 4 ? 2 : cs.sus.length <= 9 ? 3 : 4);
     cs.sus.forEach(s => {
       const b = el("button", "dt-s" + (cs.out.has(s) ? " out" : ""), `${face(s)}<span class="dt-nm">${nameOf(s)}</span>`);
-      b.style.setProperty("--d", -rnd(40) / 10 + "s"); b.setAttribute("aria-label", nameOf(s));
+      b.style.setProperty("--d", -rnd(40) / 10 + "s"); b.setAttribute("aria-label", nameOf(s)); b.dataset.dit = nameOf(s);
       b.onpointerdown = () => move(b.firstChild, [{transform:"scale(1)"}, {transform:"scale(1.08,.86)"}, {transform:"scale(1)"}], {duration:170});
       b.onclick = () => tap(s);
       s.b = b; grid.append(b);

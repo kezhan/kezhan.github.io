@@ -10,6 +10,7 @@ window.CONNUES = function (X) {
   [['h:', 'origines-v1'], ['n:', 'notes-v1'], ['p:', 'philo-v1'], ['r:', 'regards-v1'], ['l:', 'recits-v1'], ['m:', 'musiques-v1'], ['o:', 'oeuvres-v1'], ['t:', 'scene-v1'], ['v:', 'films-v1']].forEach(function (x) { var f = lire(x[1]).faits || {}; Object.keys(f).forEach(function (k) { if (f[k]) faits[x[0] + k] = 1; }); });
   Object.keys(lire('defis-v1').faits || {}).forEach(function (k) { faits['f:' + k.split(' ').pop()] = 1; });
   var notes = lire('labo-maison-journal').notes; if (Array.isArray(notes)) notes.forEach(function (n) { if (n && n.i) faits['x:' + n.i] = 1; });
+  [album.objets, album.trouves].forEach(function (o) { if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { if (o[k] > 0) faits['b:' + k] = 1; }); });      // un objet essayé en 3D, ou touché dans Académia
   Object.keys(T).forEach(function (i) { var e = T[i], k = i.slice(2); if (faits[i] || e.sorte === 'jeu' && points[k] && points[k].points > 0 || e.sorte === 'savoir' && vus[k] || e.carte && gagnees[e.carte]) on[i] = 1; });
   Object.keys(T).forEach(function (i) { if (T[i].sorte === 'domaine' && V[i].some(function (v) { return on[v.vers]; })) on[i] = 1; });
   return { on: on, moi: moi, points: points, album: album, gagnees: gagnees };

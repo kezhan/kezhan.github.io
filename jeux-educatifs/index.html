@@ -13,6 +13,7 @@
   <nav class="lang-bar" id="langs" aria-label="Language · 语言 · Sprache · Sprooch · Langue"></nav>
 
   <header class="hero">
+    <a class="btn hero__retour" id="retour-jeux" href="../jeux/"></a>
     <div class="topbar__sons hero__sons">
       <span id="place-reecouter"></span>
       <button type="button" class="icon-btn" id="sonBtn" data-ile-mute></button>
@@ -89,6 +90,7 @@
         $('site-title').textContent = t('titreSite');
         $('site-tagline').textContent = t('accroche');
         $('choix-niveau').textContent = t('choisisGrade');
+        $('retour-jeux').textContent = '← ' + t('autresJeux');
         $('surprise').textContent = t('surprise');
         $('games-title').textContent = t('lesJeux');
         $('footer-text').textContent = t('footer');
