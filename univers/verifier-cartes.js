@@ -1,5 +1,6 @@
 /* node univers/verifier-cartes.js : « Les grandes cartes » tiennent debout. Peu de branches, peu de mots, de vraies images, des liens qui ouvrent bien l'expérience, des étoiles du vrai réseau, des ponts entre deux matières.
- * --sans-source : la liste des réponses sans adresse, celles que sources.md doit dire « de mémoire ». */
+ * --sans-source : la liste des réponses sans adresse, celles que sources.md doit dire « de mémoire ».
+ * Une réponse qui se calcule est recalculée, une évidence est marquée comme telle : univers/outils/cartes-evidences.js. */
 'use strict';
 const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'), rate = []; let n = 0;
 const ok = (v, t) => { n++; if (!v) rate.push(t); }, court = (t, max, ou) => ok(t && t.length <= max, ou + ' : ' + (t ? t.length + ' signes, ' + max + ' au plus : ' + t : 'vide'));
@@ -21,7 +22,7 @@ function image(k, ou) {
   else if (s === 't:') ok(fs.existsSync(path.join(__dirname, 'temps', v + '.webp')) || global.DESSINS_TEMPS && DESSINS_TEMPS(v), ou + ' : dessin du temps absent ' + k);
   else ok(s === 'g:', ou + ' : image inconnue ' + k);      // les pays du globe se contrôlent dans la page : univers/outils/cartes.js
 }
-const ids = new Set(), neuf = i => { ok(!ids.has(i), 'nom en double ' + i); ids.add(i); }, sans = [];
+const ids = new Set(), neuf = i => { ok(!ids.has(i), 'nom en double ' + i); ids.add(i); }, sans = [], E = require('./outils/cartes-evidences.js'), vus = new Set(); let evid = 0;
 const phrases = t => t.split(/[.!?…]+/).filter(x => x.trim()).length;
 ok(G.cartes.length === 8, 'huit cartes'); ok(G.ponts.length >= 27, 'douze nouveaux ponts au moins');
 for (const c of G.cartes) {
@@ -36,7 +37,7 @@ for (const c of G.cartes) {
       const e = G.etoile(i); ok(etoiles[e], i.id + ' : étoile absente du réseau ' + e);
       i.pq.forEach((q, k) => {
         const ou = i.id + ' ' + (k + 1); court(q.q, 70, ou); court(q.r, 100, ou); ok(phrases(q.r) <= 4, ou + ' : trop de phrases'); if (q.non) { court(q.non, 100, ou); ok(q.non !== q.r, ou + ' : deux fois la même réponse'); if (q.r.length > 40) ok(q.r.length < 2 * q.non.length, ou + ' : la bonne réponse se devine à sa longueur'); }
-        if (q.src) ok(/^https:\/\//.test(q.src), ou + ' : source sans https'); else sans.push(ou + ' | ' + q.r); for (const t of [q.q, q.r, q.non]) ok(!/—|–/.test(t) && !/'/.test(t), ou + ' : ponctuation');
+        if (q.src) ok(/^https:\/\//.test(q.src), ou + ' : source sans https'); else if (E.CALCULS[ou]) { vus.add(ou); let m; try { m = E.CALCULS[ou](); } catch (e) { m = null; ok(0, ou + ' : calcul faux, ' + e.message); } if (m) for (const x of m) ok(q.r.includes(x), ou + ' : le calcul donne « ' + x + ' », la réponse dit : ' + q.r); } else if (E.EVIDENCES[ou]) { vus.add(ou); evid++; ok(q.r.includes(E.EVIDENCES[ou][0]), ou + ' : la réponse a changé, est-ce encore une évidence ?'); } else sans.push(ou + ' | ' + q.r); for (const t of [q.q, q.r, q.non]) ok(!/—|–/.test(t) && !/'/.test(t), ou + ' : ponctuation');
       });
       ok(i.pq[0].non, i.id + ' : la première question se touche');
     }
@@ -46,5 +47,6 @@ ok(G.ponts.length % 3 === 0, 'trois ponts par planche'); G.ponts.forEach((p, k) 
   const a = G.idee[p.a], b = G.idee[p.b]; ok(a && b, 'pont vers rien ' + p.id); if (!a || !b) return; ok(a.carte !== b.carte, p.id + ' : les deux idées sont de la même matière'); court(p.q, 75, p.id); court(p.r, 45, p.id); court(p.non, 45, p.id); court(p.dit, 130, p.id);
   const l = G.ponts.slice(k - k % 3, k - k % 3 + 3); ok(new Set(l.flatMap(x => [x.a, x.b])).size === 6, p.id + ' : la même idée deux fois sur la planche');
 });
+for (const k of [...Object.keys(E.CALCULS), ...Object.keys(E.EVIDENCES)]) ok(vus.has(k), k + ' : dans cartes-evidences.js, mais la réponse n’existe plus ou a une adresse');
 if (process.argv.includes('--sans-source')) sans.forEach(x => console.log(x));
-rate.forEach(r => console.log('RATÉ ' + r)); console.log(G.cartes.length + ' cartes, ' + Object.keys(G.branche).length + ' branches, ' + Object.keys(G.idee).length + ' idées, ' + G.ponts.length + ' ponts ; ' + sans.length + ' réponses sans adresse ; ' + n + ' contrôles, ' + rate.length + ' ratés'); process.exit(rate.length ? 1 : 0);
+rate.forEach(r => console.log('RATÉ ' + r)); console.log(G.cartes.length + ' cartes, ' + Object.keys(G.branche).length + ' branches, ' + Object.keys(G.idee).length + ' idées, ' + G.ponts.length + ' ponts ; ' + (vus.size - evid) + ' réponses recalculées, ' + evid + ' évidences, ' + sans.length + ' réponses sans adresse ; ' + n + ' contrôles, ' + rate.length + ' ratés'); process.exit(rate.length ? 1 : 0);
