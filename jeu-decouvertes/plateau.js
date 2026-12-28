@@ -19,7 +19,7 @@
   function el(b, cl, t) { var x = document.createElement(b); if (cl) x.className = cl; if (t !== undefined) x.textContent = insec(t); return x; } K.el = el;
   K.bouton = function (t, cl, f, id) { var b = el('button', 'gros ' + (cl || ''), t); b.type = 'button'; b.onclick = f; if (id) b.id = id; return b; };
   function niveau() { try { return J && J.difficulte ? J.difficulte() : null; } catch (e) { return null; } } K.niveau = niveau;
-  K.court = function () { var n = niveau(); return n === null || n === undefined || n <= 6; }; K.long = function (t) { return Array.isArray(t) ? t[K.court() ? 0 : 1] : t; };
+  K.court = function () { var n = niveau(); return n === null || n === undefined || n <= 6; }; K.long = function (t) { return Array.isArray(t) ? t[K.court() ? 0 : 1] || t[0] : t; };
   function svg(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; } K.svg = svg;
   K.icone = function (d, nom, f, id) { var b = K.bouton('', 'petit', f, id); b.innerHTML = svg(d); b.setAttribute('aria-label', nom); return b; };
   var ICONES = { enigme: '<path d="M9 9a3.200 3.200 0 1 1 4.500 3c-1 .6-1.500 1.200-1.500 2.500M12 18.500h.01"/>', essai: '<path d="M10 3h4M11 3v6l-5.500 9.500a1.500 1.500 0 0 0 1.300 2.300h10.400a1.500 1.500 0 0 0 1.300-2.300L13 9V3M8 15h8"/>', derriere: '<path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>' };

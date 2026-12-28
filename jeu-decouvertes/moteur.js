@@ -61,7 +61,7 @@
       function note(foc) {
         var ici = E.cours, avant = E.hist.filter(function (h) { return pareils(h.r, ici.r).length; }).slice(-1)[0] || null, encore = E.hist.length && !pareils(E.hist[E.hist.length - 1].r, ici.r).length, ch = avant ? pareils(avant.r, ici.r) : [], msg = '', but = null; E.hist.push(ici);
         var l = D.dit(ici.r, ici.res), M = K.carnet.mesures[id] = (K.carnet.mesures[id] || []).concat([l]).slice(-6); K.garde(); K.mesures(M);
-        if (ch.length > 1) msg = ['Deux choses ont changé ! Laquelle a compté ? Change une seule chose.', 'Deux choses ont changé d’un coup. Laquelle a compté ? Impossible à savoir. Change une seule chose.'][K.court() ? 0 : 1];
+        if (ch.length > 1) msg = ['Deux choses ont changé ! Laquelle a compté ? Change une seule chose.', 'Deux choses ont changé d’un coup. Laquelle a compté ? N’en change qu’une.'][K.court() ? 0 : 1];
         else { var q = D.but ? D.but(ch[0] || null, ici, avant, E) : ch[0] || null; if (q && q.dit) msg = K.long(q.dit); else but = q; }
         S.bruit('pose', 0.3); V.sale = true;
         if (but && t.buts[but] && !E.buts[but]) { E.buts[but] = 1; vu(but); return; } if (but && t.vu[but] && !E.vus[but]) { vu(but); return; }
