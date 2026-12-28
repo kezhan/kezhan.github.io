@@ -372,7 +372,31 @@
     ['h:tomate', 's:fleurfruit', 'Pour un botaniste, la tomate est un fruit : elle vient d’une fleur, et elle garde des graines.'],
     ['s:milliards', 'p:bateau', 'Beaucoup de tes cellules sont remplacées pendant ta vie, comme les planches du bateau : es-tu toujours toi ?'],
     ['s:ensemble', 'p:ubuntu', 'Se protéger, c’est aussi protéger les autres : on va bien ensemble, pas tout seul.'],
-    ['s:feuillemorte', 'p:sable', 'La feuille ne dure pas, mais rien n’est perdu : elle nourrit déjà les plantes d’après.']
+    ['s:feuillemorte', 'p:sable', 'La feuille ne dure pas, mais rien n’est perdu : elle nourrit déjà les plantes d’après.'],
+    /* ---------- les fractions, la mesure, les figures, le hasard, les suites (K2) ---------- */
+    ['f:tache', 's:pliage', 'Une goutte d’encre, une feuille pliée : la tache se réveille avec deux côtés jumeaux, comme les ailes d’un papillon.', '', 'sert'],
+    ['f:flocon', 's:toupie', 'Compte les branches d’un flocon : toujours six. En le tournant d’une branche à l’autre, on ne voit aucune différence.', '', 'sert'],
+    ['f:angle', 's:pythagore', 'Pour savoir si un coin est vraiment droit, on peut mesurer trois, quatre et cinq : c’est la règle de Pythagore qui répond.', '', 'sert'],
+    ['f:plis', 's:doubler', 'Chaque pli double les épaisseurs de papier. Au septième, la feuille résiste, comme l’échiquier déborde de grains.', '', 'sert'],
+    ['f:pomme', 's:toupie', 'Coupe une pomme en travers : une étoile à cinq branches s’y cache. Elle se retrouve cinq fois en un tour, comme l’étoile de mer.', '', 'sert'],
+    ['v:enclos', 's:carreaux', 'Dans le film, deux enclos ont le même tour, mais pas la même herbe. Ici, c’est l’herbe qui reste, et le tour qui s’allonge.'],
+    ['p:gateau', 's:moitie', 'Une moitié, ce sont deux parts égales. Mais partager le gâteau, faut-il que ce soit toujours pareil pour tous ?'],
+    ['p:soleil', 's:memoire', 'Le Soleil s’est levé hier, donc on l’attend demain. La pièce a fait pile hier, et cela ne dit rien. Quelle est la différence ?'],
+    ['p:verifier', 's:millefois', 'Un dé est-il honnête ? Le regarder ne suffit pas : il faut le lancer beaucoup de fois, et compter.'],
+    ['c:pliage', 's:doubler', 'La carte du pliage et l’échiquier racontent la même surprise : doubler paraît lent, puis tout explose.'],
+    ['c:miroir', 's:pliage', 'Un miroir montre une image retournée. Le pli du papillon fait la même chose : chaque point a son jumeau en face.', '', 'sert'],
+    ['c:hexagone', 's:toupie', 'L’hexagone se retrouve six fois en un tour, comme le flocon : ses six côtés sont tous pareils.', '', 'sert'],
+    ['g:ahmes', 's:moitie', 'Ahmès a recopié des problèmes de partage sur un papyrus : neuf pains pour dix hommes, avec des parts bien égales.'],
+    ['g:fibonacci', 's:entredeux', 'Fibonacci a appris à calculer en Afrique du Nord, et son livre écrit les fractions avec un trait, comme sur la règle de la puce.'],
+    ['g:zu', 's:pencher', 'Zu Chongzhi et son fils comparaient des solides tranche par tranche, comme des piles de cartes que l’on pousse.'],
+    ['g:archimede', 's:disque', 'Archimède a serré le nombre π entre des polygones ; en coupant la pizza très fin, on voit ce même nombre apparaître.', '', 'sert'],
+    ['g:kepler', 's:toupie', 'Kepler a offert un petit livre sur les flocons : pourquoi six branches ? Il a cherché longtemps, et avoué ne pas savoir.'],
+    ['g:euclide', 's:coins', 'Le livre d’Euclide prouve que les trois coins d’un triangle font toujours un demi-tour. Le papier déchiré le montre.', '', 'sert'],
+    ['g:galilee', 's:deuxdes', 'Des joueurs se demandaient quel total de dés sort le plus. Galilée a compté toutes les façons, une par une.', '', 'sert'],
+    ['g:descartes', 's:vase', 'Descartes a relié les courbes et les calculs. La courbe du vase dit, point après point, la hauteur de l’eau.', '', 'sert'],
+    ['g:newton', 's:tranches', 'Newton a compris comment additionner une infinité de tranches minuscules. Leibniz aussi, de son côté.'],
+    ['r:rythme', 's:collier', 'Un rythme est un collier de sons : quand on a trouvé le morceau qui revient, on sait déjà ce qui vient après.'],
+    ['r:motif', 's:collier', 'Une forme qui se répète sur un mur, trois perles qui se répètent sur un fil : il suffit de connaître le morceau qui revient.']
   ];
   var CARTES = {
     tardigrade: { microscope: 'Le tardigrade mesure moins de 1,5 millimètre : il faut un microscope pour bien le voir.', vivant: 'Petit comme il est, le tardigrade a huit pattes et des griffes : tout un être vivant.' },
@@ -428,7 +452,8 @@
     ['Que buvait-on avant le chocolat en tablette ?', 'h:chocolat'], ['Quel âge a cet arbre ?', 'f:arbre'], ['Pourquoi un son est-il fort, ou doux ?', 's:fort'], ['Pourquoi le thé s’appelle-t-il « thé », ou « tcha » ?', 'h:the'],
     ['Le papier peut-il porter un livre ?', 'x:pont'], ['Est-ce que les animaux ont des prénoms ?', 'c:dauphin'], ['Faut-il croire ses yeux ?', 'p:verifier'], ['Hippopotame : pourquoi un nom si long ?', 'h:hippopotame'],
     ['Une plante mange-t-elle la terre ?', 's:saule'], ['Pourquoi le pain moisit-il ?', 'x:moisi'], ['L’homme descend-il du singe ?', 's:cousins'], ['Où vont les feuilles mortes ?', 's:feuillemorte'], ['Pourquoi ton cœur bat-il plus vite quand tu cours ?', 's:pouls'],
-    ['La chauve-souris est-elle un oiseau ?', 's:ranger'], ['Pourquoi se laver les mains quand elles ont l’air propres ?', 's:mains'], ['De quoi une graine a-t-elle besoin pour se réveiller ?', 'x:haricot'], ['Pourquoi un chaton ressemble-t-il un peu à ses deux parents ?', 's:ressembler'], ['Comment un vaccin prépare-t-il le corps ?', 's:vaccin']
+    ['La chauve-souris est-elle un oiseau ?', 's:ranger'], ['Pourquoi se laver les mains quand elles ont l’air propres ?', 's:mains'], ['De quoi une graine a-t-elle besoin pour se réveiller ?', 'x:haricot'], ['Pourquoi un chaton ressemble-t-il un peu à ses deux parents ?', 's:ressembler'], ['Comment un vaccin prépare-t-il le corps ?', 's:vaccin'],
+    ['Un quart de tarte est-il plus gros qu’un tiers ?', 's:pluspetit'], ['Après cinq piles de suite, face est-elle obligée ?', 's:memoire'], ['Une pizza deux fois plus large, c’est combien de pizza ?', 's:disque'], ['Avec quoi mesurait-on avant le mètre ?', 's:boutabout'], ['Pourquoi le sept sort-il si souvent avec deux dés ?', 's:deuxdes'], ['Peut-on ajouter sans fin sans jamais dépasser un ?', 's:sansfin'], ['Ton visage est-il pareil des deux côtés ?', 's:pliage'], ['Combien de grains de blé sur un échiquier ?', 's:doubler']
   ];
   var O = { fils: FILS, cartes: CARTES, questions: QUESTIONS }; if (typeof module === 'object' && module.exports) module.exports = O; else racine.FILS = O;
 })(this);
