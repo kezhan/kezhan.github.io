@@ -2210,3 +2210,14 @@ Un fil ne dit en principe que ce que ses deux étoiles disent déjà, avec leurs
 | Sans pollinisateurs, courgettes et melons donnent peu ou pas de fruits (la tomate, elle, compte surtout sur les bourdons) | confirmé | [INRAE](https://hal.inrae.fr/hal-04635134/document) ; [Réussir](https://www.reussir.fr/connaitre-les-conditions-optimales-de-la-pollinisation-des-melons-et-courgettes) | extrait |
 
 Le hertz, les mots du calendrier, le cœur gros comme le poing : déjà plus haut.
+
+## « Voir petit » (`cartes/objets/petit.js`, 28/12/2026)
+Lu en résumé de recherche, pas page entière.
+- Pierres de lecture ; Roger Bacon, 1267, un verre bombé grossit les lettres ; lunettes en Italie vers 1285 : https://www.encyclopedia.com/science/encyclopedias-almanacs-transcripts-and-maps/invention-spectacles ; https://en.wikipedia.org/wiki/Reading_stone
+- Van Leeuwenhoek : marchand de tissu, une seule bille, environ 266 fois (selon les sources, de 50 à 300), lettre du 7 septembre 1674 sur l’eau d’un lac : https://ucmp.berkeley.edu/history/leeuwenhoek.html ; https://ebsco.com/research-starters/history/antoni-van-leeuwenhoek
+- Hooke, 1665, les cases du liège nommées « cellules » : https://ucmp.berkeley.edu/history/hooke.html
+- Lister, 1830, des verres sans bords colorés : https://www.whipplemuseum.cam.ac.uk/explore-whipple-collections/microscopes/problems-lenses-and-19th-century-solution
+- Ruska et Knoll, 1931, environ 16 fois ; mieux que la lumière en 1933 ; Nobel 1986 : https://www.ebsco.com/research-starters/history/first-electron-microscope-constructed ; https://www.nobelprize.org/prizes/physics/1986/ruska/biographical/
+- Binnig et Rohrer, 1981 ; Eigler, 1989, 35 atomes de xénon, 22 heures : https://www.ibm.com/history/scanning-tunneling-microscope
+- Calculé par nous : loupe de 12 cm de foyer, grossissement 12 ÷ (12 − distance) ; bille de verre, environ 320 ÷ diamètre en millimètres.
+- Écrit de mémoire, à recouper : les microscopes en papier à bille, la limite d’environ 1 000 fois avec la lumière, la taille des grains de pollen et du cheveu (ordres de grandeur), des centaines de lettres de van Leeuwenhoek.
