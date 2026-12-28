@@ -50,6 +50,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [V3](tickets/V3.md) Drapeaux jumeaux : d'autres pays, et une vue d'ensemble
 - [GR33](tickets/GR33.md) Atelier des histoires : l’écran reste vide sur une tablette
 - [GR34](tickets/GR34.md) Le musée et les mille regards : l'image à mi-largeur sur une tablette debout
 - [S1](tickets/S1.md) À l'auteur : un site dédié aux jeux, se faire connaître, et plus tard la publicité
