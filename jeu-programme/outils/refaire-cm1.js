@@ -235,3 +235,4 @@ R.boucleQ = function (k, q) {
   var s = q.corps.join(''), p = q.depart, i, T = [], dedans = function (z) { return z[0] >= 0 && z[1] >= 0 && z[0] < q.l && z[1] < q.h; }, r = p.slice(), ok = dedans(p); fois(s, q.fois).split('').forEach(function (c) { r = marche(r, c); if (!dedans(r)) ok = false; });
   for (i = 1; i < 7; i++) { var f = marche(p, fois(s, i)); if (f[0] === q.but[0] && f[1] === q.but[1]) T.push(i); } var g = q.foisFixe ? nb(q.dit)[0] === q.foisFixe && q.foisFixe === q.fois : true; return [[q.but, true, true, true], [r.slice(0, 2), ok, g && q.corps.length < 5 && q.fois < 7, q.libre || T.length === 1 && T[0] > 1]];
 };
+Object.defineProperty(R, 'outils1', { value: { net: net, nb: nb, vrai: vrai, pres: pres, val: val, ev: ev, enLettres: enLettres, ordre: ordre, fracs: fracs, calcVue: calcVue, bande: bande, ruban: ruban, graduee: graduee, un: un, comparer: comparer } });      // pour refaire-cm2.js

@@ -107,7 +107,7 @@
 
   /* ===== les fractions ===== */
   var NOMS_D = { 2: 'demi', 3: 'tiers', 4: 'quart', 5: 'cinquième', 6: 'sixième', 8: 'huitième', 10: 'dixième', 7: 'septième', 9: 'neuvième', 12: 'douzième' };
-  O.fraction = function (n, d) { var m = NOMS_D[d] || rang(d); return L(n) + ' ' + m + (n > 1 && d !== 3 ? 's' : ''); };
+  O.fraction = function (n, d) { var m = NOMS_D[d] || (d === 1000 ? 'millième' : rang(d)); return L(n) + ' ' + m + (n > 1 && d !== 3 ? 's' : ''); };
   function fr(n, d) { return n + '/' + d; }
   function pile(n, d) { return '<span class="frac"><b>' + n + '</b><b>' + d + '</b></span>'; }
   function frac(n, d) { return { v: pile(n, d), n: O.fraction(n, d) }; }

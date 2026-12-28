@@ -20,7 +20,7 @@
 (function (monde) {
   'use strict';
   var G = monde.Gestes, E = '#2b3358', N = '\u00a0';
-  var RANG = { 5: 'centaines de milliers', 4: 'dizaines de milliers', 3: 'milliers', 2: 'centaines', 1: 'dizaines', 0: 'unités', '-1': 'dixièmes', '-2': 'centièmes' };
+  var RANG = { 5: 'centaines de milliers', 4: 'dizaines de milliers', 3: 'milliers', 2: 'centaines', 1: 'dizaines', 0: 'unités', '-1': 'dixièmes', '-2': 'centièmes', '-3': 'millièmes' };
   function borne(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function pluriel(n, m) { return n + N + m + (n > 1 ? 's' : ''); }
   // une ligne « moins, nom, plus »
@@ -103,7 +103,7 @@
   /* ---------- poser une addition ou une soustraction ---------- */
   function coupe(t) { var p = String(t).split(','); return [p[0], p[1] || '']; }
   G.colonnes = function (z, vue, q, g) {
-    var P = q.nombres.map(coupe), moins = q.op === '−', c = q.nombres.map(G.centiemes), res = coupe((function (n) { return G.ecrit(n).replace(/\u00a0/g, ''); })(moins ? c[0] - c[1] : c.reduce(function (a, b) { return a + b; }))), D = Math.max.apply(null, P.map(function (p) { return p[1].length; })), W = Math.max.apply(null, P.concat([res]).map(function (p) { return p[0].length; })), col = W + D;
+    var P = q.nombres.map(coupe), moins = q.op === '−', c = q.nombres.map(q.mil ? G.milliemes : G.centiemes), res = coupe((function (n) { return (q.mil ? G.ecritM : G.ecrit)(n).replace(/\u00a0/g, ''); })(moins ? c[0] - c[1] : c.reduce(function (a, b) { return a + b; }))), D = Math.max.apply(null, P.map(function (p) { return p[1].length; })), W = Math.max.apply(null, P.concat([res]).map(function (p) { return p[0].length; })), col = W + D;
     var chiffres = function (p, plein) { var t = [], i; for (i = 0; i < W; i++) t.push(p[0][i - W + p[0].length] || ''); for (i = 0; i < D; i++) t.push(p[1][i] || (plein ? '0' : '')); return t; };
     var haut = chiffres(P[0], true).map(function (x) { return x === '' ? 0 : +x; }), top = haut.slice(), rep = new Array(col + 1).join(' ').split(' ').slice(0, col).map(function () { return ''; }), ret = rep.slice(), ici = col - 1, but = chiffres(res, true), nom = function (i) { return RANG[W - 1 - i]; };
     var virg = function (h) { return h.length > W ? h.slice(0, W).join('') + '<td class="virg">' + (D ? ',' : '') + '</td>' + h.slice(W).join('') : h.join(''); };
@@ -266,5 +266,6 @@
     g.toucher(z, function (k) { if (k === 't') { tire = [0, 0]; for (var i = 0; i < 20; i++) tire[Math.random() * (n[0] + n[1]) < n[0] ? 0 : 1]++; g.coup(); } else { tire = null; n[+k[0]] = borne(n[+k[0]] + (k[1] === '+' ? 1 : -1), 0, 9); g.tic(); } m(); });
   };
   // ce que jeu.js ne doit pas prendre pour des façons de répondre
-  G.outils = ['centiemes', 'ecrit', 'lireTableau', 'dessinCarre', 'contour', 'relie', 'dessinAngle', 'rouler', 'fleche', 'arrivee', 'sacJuste', 'outils'];
+  G.interne = { borne: borne, pluriel: pluriel, compteur: compteur, touches: touches, trait: trait, mot: mot, tirer: tirer };      // pour gestes-cm2.js
+  G.outils = ['interne', 'centiemes', 'ecrit', 'lireTableau', 'dessinCarre', 'contour', 'relie', 'dessinAngle', 'rouler', 'fleche', 'arrivee', 'sacJuste', 'outils'];
 })(typeof window === 'undefined' ? global : window);
