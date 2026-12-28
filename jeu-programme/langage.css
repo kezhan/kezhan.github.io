@@ -1,0 +1,17 @@
+/* Le langage de la grande section (exos-lg.js) : ce qui se découvre une fois la question finie. La page ne bouge pas : l'effet se joue là où l'enfant regarde déjà. */
+#scene .apres { display: none; } #scene.finie .apres { display: inline; animation: decouvre .5s ease-out; } #scene.finie .avant, #scene.finie .avantrime { display: none; }
+#scene.finie .tombe { animation: tombe .8s ease-in forwards; } #scene.finie .attache { opacity: 0; } #scene.finie .arrive { animation: accroche .6s ease-out; } #scene.finie .avance { animation: accroche .6s ease-out; }
+@keyframes decouvre { from { opacity: 0; } } @keyframes tombe { 30% { transform: translateY(-6px); } to { transform: translateY(70px); opacity: 0; } } @keyframes accroche { 50% { transform: translateX(12px); } 75% { transform: translateX(-2px); } }
+/* les étiquettes : trois mots l'un sous l'autre sur un écran debout, côte à côte sur un écran couché */
+#scene.etiquettes .choix { flex-direction: column; align-items: center; gap: calc(8 * var(--u)); } #scene.etiquettes .choix .img { width: min(66vw, calc(300 * var(--u))); padding: calc(4 * var(--u)); } #scene.etiquettes .choix .img svg, #scene.etiquettes .modele svg { display: block; width: 100%; height: max(56px, min(calc(9 * var(--v, 1vh)), calc(96 * var(--u)))); margin: 0 auto; }
+#scene.etiquettes .modele { width: min(62vw, calc(290 * var(--u))); margin: 0 auto; } #scene.etiquettes .vue > svg { max-height: calc(17 * var(--v, 1vh)); }
+#scene.paires .choix { flex-wrap: wrap; } #scene.paires .choix .img { width: min(44vw, calc(250 * var(--u))); }
+#scene.quatre .places > *, #scene.quatre .reserve > * { width: min(20vw, calc(130 * var(--u))) !important; height: min(20vw, calc(130 * var(--u))) !important; }
+@media (min-aspect-ratio: 5/4) { #scene.etiquettes .choix { flex-direction: row; justify-content: center; } #scene.etiquettes .choix .img { width: min(29vw, calc(270 * var(--u))); } #scene.etiquettes .choix .img svg { height: max(56px, min(calc(18 * var(--v, 1vh)), calc(100 * var(--u)))); } #scene.etiquettes .vue > svg { max-height: calc(26 * var(--v, 1vh)); } }
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) { #scene.quatre .places > *, #scene.quatre .reserve > * { width: 74px !important; height: 74px !important; } #scene.paires .choix .img { width: 150px; } }
+@media (max-height: 700px) { #scene.etiquettes.finie .choix button:not(.bon), #scene.paires.finie .choix button:not(.bon) { display: none; } #scene.paires.finie .vue svg { max-height: 24vh; } }
+#scene.epeler .vue svg { max-height: calc(20 * var(--v, 1vh)); } #scene.quatre .places, #scene.quatre .reserve { flex-wrap: nowrap; max-width: none; }
+@media (min-aspect-ratio: 5/4) { #scene.etiquettes .modele svg { height: max(56px, min(calc(15 * var(--v, 1vh)), calc(100 * var(--u)))); } #scene.etiquettes.finie .choix .img svg { height: max(56px, min(calc(13 * var(--v, 1vh)), calc(100 * var(--u)))); } }
+/* deviner, puis écouter : aucune réponse n'est une faute */
+.histoire .choix { margin: 0 auto calc(10 * var(--u)); } .histoire .choix[hidden], .histoire .scenette[hidden] { display: none; } .histoire .choix .img { min-width: 72px; width: min(24vw, calc(130 * var(--u))) !important; } .histoire .scenette svg { display: block; width: min(100%, calc(360 * var(--u))); height: auto; margin: 0 auto calc(10 * var(--u)); }
+@media (prefers-reduced-motion: reduce) { #scene.finie .apres, #scene.finie .arrive, #scene.finie .avance { animation: none; } #scene.finie .tombe { animation: none; opacity: 0; } }
