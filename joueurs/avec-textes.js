@@ -88,7 +88,7 @@ window.AVEC_TEXTES = {
 "jeu-meteo": ["Faire tomber la pluie, habiller Lou, lire un thermomètre : on agit et le ciel répond. Juste, et utile dès le lendemain matin.","",["Regarder le ciel et le thermomètre avant de s’habiller"],1],
 "jeu-metiers": ["Qui fait quoi, avec quel outil, et qui a besoin de qui : clair dès 4 ans. À 9 ans, le calcul prend la place du métier.","",["Demander à un grand de raconter son travail"],1],
 "jeu-metro": ["Suivre une ligne du doigt, compter les arrêts, lire un plan : ce sont les vrais gestes du voyageur.","",["Un vrai trajet, le plan à la main"],1],
-"jeu-microscope": ["La loupe, la paramécie qu’on suit du doigt, la feuille où l’on plonge : superbe. Et la série des 6 ans et plus compte en nombres entiers.","",["Regarder un pain moisi ou un tissu avec une vraie loupe"],1],
+"jeu-microscope": ["La loupe, la paramécie qu’on suit du doigt, la feuille où l’on plonge : superbe. Tout se compte en nombres entiers jusqu’à 9 ans.","",["Regarder un pain moisi ou un tissu avec une vraie loupe"],1],
 "jeu-monnaie": ["Compter, payer, rendre la monnaie avec Marcel : des gestes de tous les jours, et une aide qui montre le calcul à chaque erreur.","Vous êtes le client de la petite boutique. Payez avec trop d’argent : combien rend-il ?",["À toi de vendre ! La petite boutique","Payer le pain avec de vraies pièces"],1],
 "jeu-moulin": ["Taper les syllabes sur un tambour, trouver la rime : exactement ce qui prépare à lire. À dire à voix haute ensemble.","",["Tape les syllabes","Ça rime !"],1],
 "jeu-musee": ["Éclairer la grotte, remonter la statue, remettre la fable en ordre : chaque œuvre a son geste, puis on voit la vraie.","",["Qui a inspiré qui ?"],1],
