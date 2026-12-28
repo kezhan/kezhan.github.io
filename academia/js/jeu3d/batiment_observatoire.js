@@ -2,6 +2,7 @@
    saisons autour), la lune qui roule devant la porte, la Terre qui s'ouvre et montre ses couches, l'escalier d'os de dinosaure, puis le toit :
    l'éolienne, le panneau solaire, la petite coupole et la fusée. Quand le trésor est gagné, la fusée décolle. */
 import {THREE, melange, hasard3D, PI, piece, coffre, marches, plein, porteChef, prix, modele, etoile, V} from "./batiment_outils.js";
+import {champDuRobot} from "./batiment_robot.js";
 export const THEME = {ciel: "#35397F", mur: "#DCD5F4", bois: "#6A5A9C", boisClair: "#A79BD6", vif: "#8C7BD8", planche: ["#4A549C", "#434C92", "#525DA8"], pierre: "#B9AEDD", or: "#F5B94B", os: "#FFF3DC"};
 const TAU = PI * 2, blanc = "#FFFFFF", noir = "#23264F", fer = "#8E97B4";
 const VERT = {bas: "#2F7A5E", base: "#4C9E72", haut: "#8FD09A"};
@@ -25,7 +26,7 @@ export const CHOSES = {
 
 export async function construire(B){
   const {G, T, poser, sensible, part} = B, H = 2.4, R = hasard3D(33);
-  espace(B); aimantGeant(B); cour(B, R);
+  espace(B); champDuRobot(B); aimantGeant(B); cour(B, R);
 
   /* the front of the observatory; it steps down when the hero is inside */
   const F = new THREE.Group(), Fh = new THREE.Group(); F.position.z = 24.2; F.add(Fh); poser(F); let e = 1; B.suivre(o => { e = o.va(e, o.heros.z < 24.2 && o.heros.z > 12 ? .16 : 1, 7); F.scale.y = e; Fh.visible = e > .5; });
@@ -93,7 +94,7 @@ function cour(B, R){
     for (const [a, b] of [[8, 20.6], [23.4, 36]]) { A.boite((a + b) / 2, 0, 36.4, b - a, .6, .5, T.mur, {b: .06}).boite((a + b) / 2, .6, 36.4, b - a, .12, .64, T.vif, {b: .04}); for (let x = a + .4; x < b; x += 2.4) A.boule(x, .88, 36.4, .17, "#FFE9A8", {n: 2, mat: "lueur"}); }
     // spring, summer, autumn, winter
     [[10.4, 33.6, {bas: "#E070A8", base: "#F9A2CA", haut: "#FFD9EA"}], [10.4, 27.4, VERT], [33.6, 27.4, {bas: "#C9602E", base: "#EC8B3C", haut: "#FBC265"}], [33.6, 33.6, null]].forEach(([x, z, c], i) => { A.cyl(x, 0, z, .8, .4, blanc, {n: 18, dessus: i === 3 ? blanc : i === 2 ? "#E8A045" : "#63B56E"}); arbre(A, x, z, 1.25, c, .3); });
-    for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const x = 22 + s * (3.4 + i * 2.3), z = 43.4 + (i % 2) * 2.4; A.cyl(x, -.02, z, .05, .75, T.or, {n: 7}); astreA(A, x, .95, z, .3, i % 2 ? "#FFE27A" : "#BFD0FF"); }
+    for (const s of [-1]) for (let i = 0; i < 5; i++) { const x = 22 + s * (3.4 + i * 2.3), z = 43.4 + (i % 2) * 2.4; A.cyl(x, -.02, z, .05, .75, T.or, {n: 7}); astreA(A, x, .95, z, .3, i % 2 ? "#FFE27A" : "#BFD0FF"); }
   }));
   const soleil = piece(A => { A.boule(0, 0, 0, .78, "#FFC83D", {n: 3, haut: "#FFE58A", mat: "lueur"}); for (let i = 0; i < 12; i++) { const a = i * TAU / 12; A.dans({r: [0, 0, a]}, () => A.tour(0, .84, 0, [[.13, 0], [0, i % 2 ? .28 : .42]], 6, "#FFB02E", {mat: "lueur"})); } [-1, 1].forEach(s => A.boule(s * .24, .1, .72, [.07, .1, .05], noir, {n: 1}).boule(s * .42, -.12, .64, [.11, .07, .05], "#FF9A5C", {n: 1})); A.tube([[-.18, -.14, .76], [0, -.24, .77], [.18, -.14, .76]], .028, noir, {n: 5, seg: 8}); }, {jette: false}); soleil.position.set(cx, 1.62, cz); poser(soleil);
   const pl = [[2.6, .2, .5, "#C9B7A4"], [3.7, .3, .32, "terre"], [4.9, .42, .17, "saturne"]].map(([r, t, v, c], i) => { const g = piece(A => { if (c === "terre") globe(A, 0, 0, 0, t); else A.boule(0, 0, 0, t, c === "saturne" ? "#F2C987" : c, {n: 2, haut: c === "saturne" ? "#FFE5B0" : blanc}); if (c === "saturne") A.tour(0, 0, 0, [[t * 1.35, -.01], [t * 2, 0], [t * 1.35, .012]], 34, ["#D9B2FF", "#E8D3FF"], {r: [.3, 0, .2]}); }); poser(g); return {g, r, v, i}; });

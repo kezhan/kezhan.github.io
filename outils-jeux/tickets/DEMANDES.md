@@ -4,6 +4,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 
 | Demande | Où elle en est |
 |---|---|
+| Calligraphie : aider à corriger, en comparant le tracé au modèle, et dire où ce n'est pas bien fait (28 décembre) | En cours : [A14](A14.md). C'est possible sur un site statique : tout se calcule dans la page |
 | Académia devient l'univers où le personnage va d'île en île ; et l'on peut aussi choisir vite sa destination, sans marcher : garder les deux (27 décembre) | Fait, pas encore dans `master` : [D8](FAIT.md) |
 | Un autre compte travaille aussi : créer un système de tickets, comme dans les autres dépôts, pour que chaque session traite les siens sans gêner les autres (27 décembre) | Fait : [REGLES](REGLES.md), « Travailler à plusieurs », et `outils-jeux/tickets.js` |
 | Le jeu des ponts, sur un téléphone tenu debout : du vide partout et tout coincé en bas ; vérifier la mise en page de tous les jeux dans ce sens | Fait le 27/12 : les ponts, le corps humain et les planètes, après avoir regardé les 92 pages , puis les écrans suivants, et sept autres jeux agrandis : [D7](D7.md) |
@@ -11,11 +12,11 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Une carte qui évolue en algèbre : groupe, puis groupe commutatif, puis anneau (on ajoute la multiplication), puis corps (on peut aussi diviser, sauf par zéro) ; prolonger la carte du groupe de cartes/evolutions.js, sans la doubler | Fait le 27/12 : [E5](E5.md), [K8](FAIT.md) |
 | Quand le héros va vers le haut, la créature qui le suit reste de profil : la voir de dos, avec ses pattes qui marchent | Fait le 27/12 en 3D ([D5](D5.md)) |
 | Bâtiments encore plus grands, cartes (lieux où l'on marche) un peu plus grandes | Fait le 27/12 : le village, le Dojo (un jardin devant), Albion (une ville de port devant) ; puis Germania, le Duché, le Jardin et l'Observatoire : [D6](D6.md) |
-| Une collection de cartes d'objets (boulier, balance…) qui évoluent vers un but : boulier, puis calculatrice… | Fait pour huit buts : s’orienter, voir petit, écrire, voir loin, s’éclairer, calculer, peser, mesurer le temps (39 objets à essayer, avec les règles du calcul et les moteurs). La suite est dans [E5](E5.md) |
+| Une collection de cartes d'objets (boulier, balance…) qui évoluent vers un but : boulier, puis calculatrice… | Fait pour neuf buts : aller sur l’eau, s’orienter, voir petit, écrire, voir loin, s’éclairer, calculer, peser, mesurer le temps (44 objets à essayer, avec les règles du calcul et les moteurs). La suite est dans [E5](E5.md) |
 | Entrer tout de suite, poser les questions tout de suite, jamais « fais d'abord… » | Fait le 27/12 dans les maisons d'Académia |
 | Les animaux glissent en marchant | Fait le 27/12 en 3D, puis en 2D : une vraie marche de profil, de face et de dos, pour les compagnons et les Ombres |
 | Expliquer vite le groupe, l'anneau (on ajoute la multiplication) et d'où vient le mot « anneau » | Fait le 27/12 : [E5](E5.md), [K8](FAIT.md) |
-| Académia en volume, des parcours dans chaque bâtiment | Les six bâtiments et le dehors sont faits, une épreuve de poids et un monte-charge devant le Dojo, une balance au Duché, un bac sur une ligne de nombres à Albion ; d'autres épreuves restent : [D6](D6.md) |
+| Académia en volume, des parcours dans chaque bâtiment | Les six bâtiments et le dehors sont faits, une épreuve de poids et un monte-charge devant le Dojo, une balance au Duché, un bac sur une ligne de nombres à Albion, une horloge à régler à Germania, un parterre à planter en rangées au Jardin, un robot à programmer à l'Observatoire ; reste l'essai sur une vraie tablette : [D6](D6.md) |
 | Personnages et animations bien plus beaux, style pour enfants, modèles libres existants ; une 2D plus soignée | Commencé : [D5](D5.md) |
 | Dire dans les jeux quelle carte approche ou se gagne | Fait le 27/12 : tous les jeux donnent des cartes ([E4](E4.md)) |
 | Cartes très fines ; images par Gemini plus tard | Commencé : [E4](E4.md) |
@@ -64,3 +65,4 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | La littérature : entrer dans la scène d’un grand récit, agir et choisir, puis lire un court extrait exact du vrai livre ; dire le texte à voix haute, compter les pieds, jouer à deux voix, le raconter ; et l’histoire derrière l’histoire (28 décembre) | Fait : `jeu-recits`, huit récits (H3). Cinq extraits restent à relire sur le livre, et trois images à trouver : un ticket les demande |
 | Des films sur ce que l’on croise tous les jours, où l’enfant agit autant qu’il regarde : le bateau de fer, la Lune, l’arc-en-ciel, la lettre A, un caractère chinois, l’aire et le tour (28 décembre) | Fait, pas encore dans `master` : la salle de tous les jours de `jeu-films`, ticket [D11](FAIT.md) |
 | Les mathématiques du CM1 dans le cahier, avec la même méthode que le CE2 : comprendre en faisant, chaque réponse recalculée, les petites histoires vraies derrière les idées (28 décembre) | Fait, pas encore dans `master` : 73 lignes dans `jeu-programme` ; restent le CM2, la petite et la moyenne section : [P4](P4.md) |
+| Dans le cahier du programme, écrire à la main de temps en temps, au doigt ou au stylet, et vérifier si l’enfant écrit bien (28 décembre) | Fait, pas encore dans `master` : `jeu-programme/a-la-main.js`, ticket [A13](FAIT.md) |

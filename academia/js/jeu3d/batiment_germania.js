@@ -3,6 +3,7 @@
    Les deux cadrans donnent l'heure qu'il est vraiment. Locomotives et wagon de bois : Kenney Train Kit, CC0 (assets/3d/train_*.glb). */
 import {THREE, melange, hasard3D, rond, PI, piece, planches, rampe, coffre, marches, plein, porteChef, prix, modele} from "./batiment_outils.js";
 import {charger, mergeGeometries} from "./commun3d.js";
+import {horloge} from "./batiment_horloge.js";
 export const THEME = {ciel: "#B9E2F8", mur: "#FBEFD8", bois: "#6B4029", boisClair: "#A8683C", vif: "#2F8F6B", planche: ["#D9A36B", "#CF975E", "#E1AE78"], pierre: "#B7B4C4", or: "#F0B93A", cuivre: "#D9814A", acier: "#8FA3C4", rouge: "#D8463C"};
 const TAU = PI * 2, blanc = "#FFFFFF";
 // a toothed wheel, standing, facing +z: its outline, then its rings
@@ -56,7 +57,7 @@ export const CHOSES = {
 
 export async function construire(B){
   const {G, T, poser, sensible, part, cotes} = B, H = 2.4;
-  alpes(B); await gare(B);
+  alpes(B); await gare(B); horloge(B);
 
   /* the ground of the house: the yard, the workshop, the pit, the high terrace */
   poser(piece(A => {
@@ -181,10 +182,10 @@ async function gare(B){
     // the station on the near bank: a shelter with its clock, a bench, milk churns, a cow, a stall of bretzels
     A.dans({x: 11.2, z: 44.6}, () => { [[-1.5, -.7], [1.5, -.7], [-1.5, .9], [1.5, .9]].forEach(([x, z]) => A.boite(x, 0, z, .18, 2.1, .18, T.vif, {b: .02})); A.boite(0, 0, -.75, 3, 1.7, .1, T.boisClair, {b: .02}); [-1, 1].forEach(s => A.surface((u, v) => { const t = s > 0 ? v : 1 - v; return [(u - .5) * 3.7 * s, 2.75 - t * .7, .1 + s * t * 1.15]; }, 8, 2, (u) => Math.round(u * 8) % 2 ? T.rouge : blanc, {dos: T.bois})); A.boite(0, .5, -.3, 2.2, .1, .55, T.bois, {b: .02}); [-.9, .9].forEach(x => A.boite(x, 0, -.3, .12, .5, .5, T.bois, {b: .01})); });
     [[13.6, 45.6, 0], [14.2, 45.3, 1]].forEach(([x, z]) => A.tour(x, 0, z, [[.24, 0], [.25, .5], [.13, .68], [.17, .8], [.16, .86]], 14, ["#C9D6EA", "#DDE6F3", "#B4C2DA", "#B4C2DA"]));
-    vache(A, 31, 46, -.5); vache(A, 34.4, 43.9, .8, "#B5713F");
-    A.dans({x: 29, z: 44}, () => { A.boite(0, 0, 0, 2, .85, .8, T.boisClair, {b: .03}).boite(0, .85, 0, 2.2, .08, 1, T.bois, {b: .02}); [-1, 1].forEach(s => A.boite(s * 1, .9, -.35, .1, 1.35, .1, T.bois, {b: .01})); A.surface((u, v) => [(u - .5) * 2.5, 2.35 - v * -.25 - .3, .65 - v * 1.15], 8, 1, (u) => Math.round(u * 8) % 2 ? "#5C8FD6" : blanc, {dos: true}); [-.65, 0, .65].forEach(x => A.dans({x, y: 1.12, z: .08, r: [-.5, 0, 0], e: .62}, () => A.tube([[-.1, -.3, .02], [.2, 0, .05], [.36, .22, 0], [.2, .4, 0], [.02, .2, 0], [-.02, .2, .06], [-.2, .4, 0], [-.36, .22, 0], [-.2, 0, 0], [.1, -.3, .06]], .075, "#A9602C", {n: 6, seg: 30}))); });
+    vache(A, 38, 45, -2.4); vache(A, 5.9, 46.6, -.5, "#B5713F");
+    A.dans({x: 16, z: 44}, () => { A.boite(0, 0, 0, 2, .85, .8, T.boisClair, {b: .03}).boite(0, .85, 0, 2.2, .08, 1, T.bois, {b: .02}); [-1, 1].forEach(s => A.boite(s * 1, .9, -.35, .1, 1.35, .1, T.bois, {b: .01})); A.surface((u, v) => [(u - .5) * 2.5, 2.35 - v * -.25 - .3, .65 - v * 1.15], 8, 1, (u) => Math.round(u * 8) % 2 ? "#5C8FD6" : blanc, {dos: true}); [-.65, 0, .65].forEach(x => A.dans({x, y: 1.12, z: .08, r: [-.5, 0, 0], e: .62}, () => A.tube([[-.1, -.3, .02], [.2, 0, .05], [.36, .22, 0], [.2, .4, 0], [.02, .2, 0], [-.02, .2, .06], [-.2, .4, 0], [-.36, .22, 0], [-.2, 0, 0], [.1, -.3, .06]], .075, "#A9602C", {n: 6, seg: 30}))); });
     // lamps, a signpost of the mountain
-    [[18.5, 33.5], [25.5, 33.5], [18.5, 43.5], [25.5, 43.5], [18.5, 47.5], [25.5, 47.5]].forEach(([x, z]) => { A.cyl(x, 0, z, .18, .24, T.bois).cyl(x, .2, z, .07, 2.4, T.bois).boite(x, 2.55, z, .38, .42, .38, "#FFE39A", {b: 0, mat: "lueur"}).tour(x, 2.96, z, [[.36, 0], [.05, .28]], 4, T.vif).tour(x, 1.9, z, [[.1, 0], [.3, .1], [.3, .16]], 10, T.bois); for (let k = 0; k < 5; k++) A.boule(x + Math.cos(k * 1.26) * .2, 2.12, z + Math.sin(k * 1.26) * .2, .12, k % 2 ? "#E2433C" : "#F48FB1", {n: 1}); });
+    [[18.5, 33.5], [25.5, 33.5], [18.5, 43.5], [18.5, 47.5], [35.5, 47.5]].forEach(([x, z]) => { A.cyl(x, 0, z, .18, .24, T.bois).cyl(x, .2, z, .07, 2.4, T.bois).boite(x, 2.55, z, .38, .42, .38, "#FFE39A", {b: 0, mat: "lueur"}).tour(x, 2.96, z, [[.36, 0], [.05, .28]], 4, T.vif).tour(x, 1.9, z, [[.1, 0], [.3, .1], [.3, .16]], 10, T.bois); for (let k = 0; k < 5; k++) A.boule(x + Math.cos(k * 1.26) * .2, 2.12, z + Math.sin(k * 1.26) * .2, .12, k % 2 ? "#E2433C" : "#F48FB1", {n: 1}); });
     [[8, 20.5], [23.5, 36]].forEach(([a, b]) => { for (let x = a; x <= b + .01; x += .5) A.boite(x, 0, 49.6, .16, .7, .1, T.boisClair, {b: .02}); [.2, .48].forEach(y => A.boite((a + b) / 2, y, 49.55, b - a, .09, .07, T.bois, {b: 0})); });
     for (let i = 0; i < 46; i++) { const x = i % 2 ? 37 + H() * 9 : 7 - H() * 9, z = 26 + H() * 24; if (z > 36 && z < 43) continue; A.fleurette([x, .05, z], [0, 1, .3], .16, ["#FFFFFF", "#FFD54A", "#7FA8F0"][i % 3]); }
   }));

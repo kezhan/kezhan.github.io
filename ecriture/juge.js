@@ -4,6 +4,7 @@
 //   Juge.mot(traits, 'garçon', { langue: 'fr' })  ->  { avis, conseil, lettres, etoiles, ... }
 //     traits : [[{x, y}, …], …] dans l'ordre où ils ont été tracés ; la ligne est y = 0, y descend, le corps des petites lettres vaut 100
 //     avis : 'bien' | 'presque' (juste, avec un conseil) | 'refaire' | 'doute' (on redemande, sans compter faux) | 'rien' (presque pas d'encre)
+//     o.vite : seulement « cout », l'écart entre l'encre et le mot (moins de 0,2 : c'est bien lui), sans avis ni conseil
 //     conseil : { code, texte, ch, rang, boite } ou null ; boite : où le montrer sur le tracé, dans le même repère
 //
 // La méthode : l'encre est posée le long de toutes les façons correctes d'écrire chaque lettre (lettres.js), et l'on garde le chemin qui coûte le
@@ -137,12 +138,12 @@
   var NOM = { point: 'le point', trema: 'les deux points', aigu: 'l’accent aigu', grave: 'l’accent grave', circ: 'l’accent circonflexe', tilde: 'la petite vague (le tilde)', barre: 'la barre', cedille: 'la cédille' };
 
   // Met de côté les petites marques avant de lire le corps des lettres. fx : la place de chaque lettre dans le mot, de 0 à 1.
-  function trie(tr, txt) {
-    var bo = boite(tr), W = Math.max(60, bo.x1 - bo.x0), mod = L.pose(txt, 'script'), att = [], corps = [], marques = [], h = [];
+  function trie(tr, txt) {               // un chiffre n'en a pas : la barre du 5 et celle du 7 font partie du chiffre
+    var bo = boite(tr), W = Math.max(60, bo.x1 - bo.x0), mod = L.pose(txt, 'script'), chiffres = /^[0-9 ]+$/.test(txt), att = [], corps = [], marques = [], h = [];
     mod.lettres.forEach(function (l) { var b = L.base(l.ch); L.marques(l.ch).forEach(function (m) { var f = ((l.x0 + l.x1) / 2) / Math.max(1, mod.l), n = m === 'trema' ? 2 : 1; for (var k = 0; k < n; k++) att.push({ i: l.i, m: m, f: f, b: b }); }); });
     tr.forEach(function (t, k) {
       var b = boite([t]), w = b.x1 - b.x0, hh = b.y1 - b.y0, x = (b.x0 + b.x1) / 2, y = (b.y0 + b.y1) / 2, o = { k: k, t: t, b: b, x: x, y: y, f: (x - bo.x0) / W, g: '', type: typeDe(t), taille: Math.max(w, hh) };
-      if (b.y1 < -96 && w < 85 && hh < 72 && y < -108) o.g = 'haut'; else if (w > 16 && hh < 0.6 * w && w < 190 && y < -50 && y > -185) o.g = 'barre'; else if (b.y0 > -22 && b.y1 > 12 && w < 62 && hh < 85) o.g = 'bas'; h.push(o);
+      if (chiffres) ; else if (b.y1 < -96 && w < 85 && hh < 72 && y < -108) o.g = 'haut'; else if (w > 16 && hh < 0.6 * w && w < 190 && y < -50 && y > -185) o.g = 'barre'; else if (b.y0 > -22 && b.y1 > 12 && w < 62 && hh < 85) o.g = 'bas'; h.push(o);
     });
     var pris = {}, pour = [];
     ['bas', 'barre', 'haut'].forEach(function (g) {
@@ -228,8 +229,9 @@
     txt.split('').forEach(function (ch, i) { if (ch !== ' ') { noms.push(ch); idx.push(i); } });
     var R = A.A.R.map(function (l, k) { mesure(l, Q); l.i = idx[k]; l.boite = l.a >= 0 ? boiteLettre(l, Q, rr) : null; return l; });
     var n = R.length, faibles = R.filter(function (l) { return l.note > S.juste; }), perdues = R.filter(function (l) { return l.a < 0; }), moyenne = 0; R.forEach(function (l) { moyenne += Math.min(4, l.note); }); moyenne /= n;
-    var plus = { mal: null, lettres: R.map(function (l) { return { ch: l.ch, rang: l.i, note: +l.note.toFixed(2), boite: l.boite, style: l.v ? l.v.v.s : '' }; }), note: +moyenne.toFixed(3), taille: rr.k, pente: rr.p, lien: A.A.lien / Q.length };
+    var plus = { mal: null, lettres: R.map(function (l) { return { ch: l.ch, rang: l.i, note: +l.note.toFixed(2), boite: l.boite, style: l.v ? l.v.v.s : '' }; }), note: +moyenne.toFixed(3), cout: +mieux.n.toFixed(4), taille: rr.k, pente: rr.p, lien: A.A.lien / Q.length };
     function R1(avis, code, texte, l) { return rend(avis, code, texte, l, plus); }
+    if (o.vite) return R1('doute');      // lire.js compare beaucoup de lectures : le coût lui suffit
     function boiteDe(l) { if (l.boite) return l; var k = R.indexOf(l), g = k > 0 && R[k - 1].boite, d = k < n - 1 && R[k + 1].boite, x = g ? g.x1 : d ? d.x0 - 40 : plein.x0; l.boite = { x0: x - 10, x1: x + 40, y0: -100 * rr.k + rr.d, y1: rr.d }; return l; }
 
     // 1. rien à voir avec le mot ?

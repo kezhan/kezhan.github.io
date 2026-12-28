@@ -12,7 +12,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## D’urgence (demandé le 26 décembre)
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
 - [E5](tickets/E5.md) Les cartes d’objets qui évoluent vers un but : boulier, calculatrice, ordinateur (juste après les lieux plus grands de D6)
-- [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments, le dehors et les épreuves du Dojo, du Duché et d’Albion sont faits ; reste une épreuve d’un autre genre à Germania, au Jardin et à l’Observatoire)
+- [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments, le dehors et les six épreuves sont faits ; reste l’essai sur une vraie tablette, avec l’auteur)
 
 ## Les activités de la vraie vie
 - [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (demandé le 26 décembre, prioritaire)
@@ -67,11 +67,8 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
-- [GR15](tickets/GR15.md) Le petit cinéma : de vraies photos pour le bœuf, et un plus beau paquebot
 - [H14](tickets/H14.md) Les grands récits : relire cinq extraits sur le livre, et trouver trois images
-- [A13](tickets/A13.md) Le cahier écrit aussi à la main, et le niveau de jeu-langues
 - [K20](tickets/K20.md) Le fil des années : relire les programmes officiels, puis le collège
-- [GR9](tickets/GR9.md) Olympiades : le terrain de chaque épreuve
 - [GR10](tickets/GR10.md) Les animaux du safari vus de près
 - [GR11](tickets/GR11.md) Le musée des dinosaures : la rotonde et le bac de fouille
 - [GR12](tickets/GR12.md) Dinosaures : enlever du modèle le vieux paysage, et des plumes là où la science le dit
