@@ -21,6 +21,7 @@ var ETIQUETTE = /(^|\D)[47][ \u00a0]ans/, ABIME = /undefined|\bNaN\b|\bnull\b|\[
     p.on('pageerror', function (e) { echec('exception : ' + String(e.stack || e).split('\n').slice(0, 2).join(' ')); });
     p.on('console', function (m) { if (m.type() === 'error' && !/net::ERR_FAILED/.test(m.text())) echec('console : ' + m.text().slice(0, 160)); });
     var cdp = await ctx.newCDPSession(p); await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', { playbackRate: VITE });
+    await p.addInitScript(function () { window.PLAN_DIRECT = true; });      // le plan des missions a son robot : joueurs/outils/plan.js
     await p.addInitScript(function (a) { try { if (!localStorage.getItem('joueurs-v1')) localStorage.setItem('joueurs-v1', JSON.stringify({ actif: 'essai1', liste: [{ id: 'essai1', nom: 'Essai', perso: 'chat', couleur: '#e2543b', age: String(a), tenue: {} }] })); } catch (e) { /* rien */ } }, x.age);
     // le niveau suit les réussites, vite : un robot de 3 ans qui réussit tout quitterait les missions des 3 ans avant de les avoir toutes jouées. Ici, le jeu lit donc toujours le niveau de départ ;
     // les réussites restent notées. Avec --vivant, le niveau bouge comme pour un enfant.

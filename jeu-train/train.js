@@ -768,12 +768,12 @@ function poser() {
   if (J.age === '4') dire(J.consigne);
 }
 // Le voyage en cours est gardé dans le navigateur (l'âge et la gare) : après un rechargement, on peut le continuer.
-function garder() { try { if (J.etape > 0) localStorage.setItem('train-voyage', JSON.stringify({ age: J.age, etape: J.etape, debut: J.debut })); } catch (e) { /* pas de mémoire : on repartira du début */ } }
+function garder() { try { if (J.etape > 0) localStorage.setItem('train-voyage', JSON.stringify({ age: J.age, etape: J.etape, debut: J.debut, vus: 1 })); } catch (e) { /* pas de mémoire : on repartira du début */ } }
 function oublier() { try { localStorage.removeItem('train-voyage'); } catch (e) { /* rien à oublier */ } }
 function garde() {
   try { var v = JSON.parse(localStorage.getItem('train-voyage') || 'null');
     if (v && (v.age === '4' || v.age === '7') && v.etape === Math.floor(v.etape) && v.etape >= 1 && v.etape <= 9) {
-      if (!joueur() || v.debut !== Math.floor(v.debut) || v.debut < 0 || v.debut > SUITES[v.age].length - 10) v.debut = BASE[v.age];      // un voyage gardé par l'ancienne version : ses étapes d'origine
+      if (v.debut !== Math.floor(v.debut) || v.debut < 0 || v.debut > SUITES[v.age].length - 10) v.debut = BASE[v.age];      // un voyage gardé par l'ancienne version : ses étapes d'origine
       return v; }      // même si l'enfant a changé de niveau en route : un voyage commencé se finit
   } catch (e) { /* illisible : comme s'il n'y avait rien */ }
   return null;
@@ -823,6 +823,7 @@ function confettis(n) {
 function arrivee(i) {
   var g = GARES[i], li = $('ligne').children[i - 1], timbre = $('timbre'), gare = $('gare' + i);
   cam = i * D; placerPays();
+  if (PLAN) { if (!PLAN.direct()) trouvees(J.age, J.debut); PLAN.noter('jeu-train', J.age, J.debut + i - 1, 0); }
   sons.sifflet(); apres(500, function () { sons.fanfare(); dire(g.nom + '\u00a0!'); });
   if (gare) gare.classList.add('fete-gare'); confettis(i === 10 ? 60 : 32);
   timbre.className = ''; timbre.style.transform = ''; timbre.firstElementChild.innerHTML = medaillon(i); timbre.lastElementChild.innerHTML = '<span>' + g.nom + '</span>'; timbre.hidden = false;
@@ -833,7 +834,7 @@ function arrivee(i) {
   });
   apres(3300, function () {
     timbre.hidden = true; if (gare) gare.classList.remove('fete-gare');
-    if (i === 10) { fin(); return; }
+    if (i === 10) { var m = reste(J.age, J.debut); if (m < 0) { fin(); return; } J.etape = m; if (m) garder(); else oublier(); voirPlan(J.age, J.debut); return; }
     J.etape = i; preparerEtape();
   });
 }
@@ -852,12 +853,33 @@ function fin() {
   J.consigne = 'Terminus\u00a0! Bravo, tu as découvert tout le pays.' + (adr ? ' Touche le bouton jaune pour ouvrir ton paquet de cartes.' : ' Touche le bouton bleu pour refaire le voyage.');
   dire(J.consigne);
 }
+/* Le plan du voyage (../joueurs/plan.js) : les dix gares, leur trésor et ce qu'on y compte. Les gares réussies sont notées par leur rang dans SUITES, pour qu'un voyage qui
+ * commence plus loin les retrouve. Le voyage finit quand les dix gares sont réussies. */
+var PLAN = window.PlanDuJeu;
+function trouvees(age, debut) {
+  if (!PLAN) return suite(0, J.etape - 1);
+  var v = garde(), i; if (v && !v.vus && v.age === age && v.debut === debut) for (i = 0; i < v.etape; i++) PLAN.noter('jeu-train', age, debut + i, 0);      // un voyage gardé avant le plan
+  return PLAN.faits('jeu-train', age, 0).map(function (k) { return k - debut; }).filter(function (k) { return k >= 0 && k < 10; });
+}
+function reste(age, debut) { return PLAN && !PLAN.direct() ? PLAN.manque(trouvees(age, debut), 10) : -1; }
+function nomEtape(e) { var q = e.pool[e.pool.length - 1], n = q.total || q.a; return e.titre || (q.t === 'ordre' ? 'Ranger de 1 à ' + n : q.t === 'manque' ? 'Le wagon perdu, jusqu’à ' + n : 'Compléter à ' + n); }
+function voirPlan(age, debut) {
+  toutArreter(); if (debut == null) { var g = garde(); debut = g && g.age === age ? g.debut : debutDe(age); }
+  var v = garde(), l = trouvees(age, debut), mot = 'Voici le voyage. Touche une gare\u00a0: celle qui brille est la prochaine.', s = [['4', BASE['4'], 'Premiers nombres'], ['7', 0, 'Tables et dizaines'], ['7', SUITES['7'].length - 10, 'Grands calculs']], prochaine = PLAN.manque(l, 10);
+  if (v && v.age === age && v.debut === debut && l.indexOf(v.etape) < 0) prochaine = v.etape;
+  if (!s.some(function (x) { return x[0] === age && x[1] === debut; })) s.unshift([age, debut, 'Mon voyage']);
+  PLAN.ouvrir({ titre: 'Le plan du voyage', phrase: mot, fond: 'linear-gradient(#1f6f86,#2f7f58)', faits: l, suite: prochaine,
+    series: s.map(function (x) { return { nom: x[2], ici: x[0] === age && x[1] === debut, ouvrir: function () { voirPlan(x[0], x[1]); } }; }),
+    missions: suite(0, 9).map(function (i) { return { nom: nomEtape(SUITES[age][debut + i]), quoi: 'vers la ' + GARES[i + 1].nom.replace('Gare', 'gare'), image: medaillon(i + 1).replace('<svg ', '<svg class="c" ') }; }),
+    choisir: function (i) { demarrer(age, i, debut); }, retour: accueil });
+  if (age === '4') dire(mot);
+}
 function demarrer(age, etape, debut) {
   toutArreter();
   J.age = age; J.etape = etape || 0; J.debut = debut == null ? debutDe(age) : debut; J.revoir = []; cam = J.etape * D; placerPays();
   corps.dataset.age = age; corps.dataset.ecran = 'jeu';
   $('accueil').hidden = true; $('final').hidden = true; $('maison').hidden = false;
-  [].forEach.call($('ligne').children, function (li, i) { li.classList.toggle('vu', i < J.etape); });
+  var l = trouvees(J.age, J.debut); [].forEach.call($('ligne').children, function (li, i) { li.classList.toggle('vu', i < J.etape && l.indexOf(i) >= 0); });
   [].forEach.call(decor.querySelectorAll('.fete-gare'), function (x) { x.classList.remove('fete-gare'); });
   audio(); sons.sifflet();
   preparerEtape();
@@ -908,11 +930,11 @@ rame.addEventListener('click', function (e) { var w = e.target.closest('.veh.tou
 
 $('redire').addEventListener('click', function () { audio(); dire(J.consigne); });
 $('redire-fin').addEventListener('click', function () { audio(); dire(J.consigne); });
-$('maison').addEventListener('click', accueil);
+$('maison').addEventListener('click', function () { if (PLAN && !PLAN.direct() && corps.dataset.ecran === 'jeu') { carte.hidden = true; voirPlan(J.age, J.debut); } else accueil(); });
 $('rejouer').addEventListener('click', function () { demarrer(J.age); });
 $('changer').addEventListener('click', accueil);
 $('reprendre').addEventListener('click', function () { var v = garde(); if (v) demarrer(v.age, v.etape, v.debut); else accueil(); });
-[].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { demarrer(b.dataset.age); }); });
+[].forEach.call(document.querySelectorAll('.age'), function (b) { b.addEventListener('click', function () { if (PLAN && !PLAN.direct()) { audio(); voirPlan(b.dataset.age); } else demarrer(b.dataset.age); }); });
 function majSon() { $('son').setAttribute('aria-pressed', muet ? 'true' : 'false'); $('son').setAttribute('aria-label', muet ? 'Remettre le son' : 'Couper le son'); }
 $('son').addEventListener('click', function () {
   muet = !muet; majSon();
@@ -941,5 +963,5 @@ document.addEventListener('visibilitychange', function () {      // onglet cach�
 setInterval(function () { if (document.hidden) return; if (corps.dataset.ecran !== 'jeu' || !rame.classList.contains('roule')) fumer(); }, 1700);
 
 // pour les essais automatiques (aucune donnée ne sort de la page)
-window.__train = { etat: J, aller: function (etape, seule) { toutArreter(); J.etape = etape; J.revoir = []; cam = etape * D; placerPays(); [].forEach.call($('ligne').children, function (li, i) { li.classList.toggle('vu', i < etape); }); preparerEtape(seule); } };
+window.__train = { etat: J, aller: function (etape, seule) { toutArreter(); if (PLAN) suite(0, etape - 1).forEach(function (i) { PLAN.noter('jeu-train', J.age, J.debut + i, 0); }); J.etape = etape; J.revoir = []; cam = etape * D; placerPays(); [].forEach.call($('ligne').children, function (li, i) { li.classList.toggle('vu', i < etape); }); preparerEtape(seule); } };
 })();

@@ -51,7 +51,7 @@ function examiner() {
   async function ouvrir(taille, options) {
     options = options || {};
     var ctx = await nav.newContext({ viewport: { width: taille[0], height: taille[1] }, hasTouch: true });
-    var p = await ctx.newPage();
+    var p = await ctx.newPage(); await p.addInitScript(function () { window.PLAN_DIRECT = true; });      // le plan des missions a son robot : joueurs/outils/plan.js
     p.on('pageerror', function (e) { erreurs.push(e.message); });
     p.on('console', function (m) { if (m.type() === 'error' && !/fonts\.g|ERR_|Failed to load resource/.test(m.text())) erreurs.push(m.text()); });
     await p.route(/fonts\.(googleapis|gstatic)\.com/, function (r) { r.abort(); });   // la police vient d'ailleurs : on teste avec celle de secours

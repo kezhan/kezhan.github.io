@@ -122,6 +122,7 @@ async function ouvrir(taille, opt) {
     window.__dit = [];
     if (window.speechSynthesis) { try { window.speechSynthesis.speak = function (u) { window.__dit.push(u.text); }; } catch (e) { /* tant pis */ } }
   });
+  await page.addInitScript(() => { window.PLAN_DIRECT = true; });      // le plan du voyage a son robot : joueurs/outils/plan.js
   if (opt.init) await page.addInitScript(opt.init);
   await page.goto(ADRESSE + (opt.chemin || ''));
   await page.waitForFunction(() => window.__train && document.querySelector('#rame .veh'));
@@ -567,7 +568,7 @@ async function fluidite(taux) {
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   const page = await ctx.newPage(), res = {};
   await page.addInitScript(() => {
-    const M = window.__mes = { images: [], longues: [], reactions: [] };
+    window.PLAN_DIRECT = true; const M = window.__mes = { images: [], longues: [], reactions: [] };
     try { new PerformanceObserver(l => l.getEntries().forEach(e => M.longues.push([e.startTime, e.duration]))).observe({ entryTypes: ['longtask'] }); } catch (e) { /* pas de mesure */ }
     const pas = t => { M.images.push(t); requestAnimationFrame(pas); }; requestAnimationFrame(pas);
     addEventListener('pointerdown', () => { M.dernier = performance.now(); M.attend = true; }, true);
