@@ -84,7 +84,7 @@
   }
 
   /* ---------- les pages ---------- */
-  function page(i, titre) { ecran('page', x.nom, x.ton); m = null; pas(x.moments.length + i); window.scrollTo(0, 0); var P = $('#page'), C = el('div', 'papier'); P.innerHTML = ''; P.appendChild(C); C.appendChild(el('h2', '', titre)); return C; }
+  function page(i, titre) { ecran('page', x.nom, x.ton); m = null; pas(x.moments.length + i); window.scrollTo(0, 0); var P = $('#page'), C = el('div', 'papier'); P.innerHTML = ''; P.appendChild(C); if (i) { var b = el('div', 'bandeau'); b.innerHTML = couverture(x.id); C.appendChild(b); } C.appendChild(el('h2', '', titre)); return C; }
   function pied(C, l) { var r = el('div', 'rang pied'); l.forEach(function (b) { r.appendChild(b); }); C.appendChild(r); return r; }
 
   // le vrai texte : une ligne se touche et se lit, un mot difficile s'explique

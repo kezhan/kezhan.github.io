@@ -24,7 +24,9 @@
   function mien(id) { return livre.miens.filter(function (m) { return m.i === id; })[0] || null; }
   // les petites histoires derrière les mots viennent de jeu-origines : on les lit là-bas, sans copie ; sans ce fichier, le jeu s'en passe
   function mot(id) { var P = window.Petites, h = P && P.un && /^mot-/.test(id) ? P.un(id.slice(4)) : null; return h && h.nom && h.etonne && h.c ? { id: id, g: 'mot', t: h.nom, im: ['bavard', 'reflechir', 'livre'], m: [h.etonne, h.c], mot: true, va: '../jeu-origines/#' + id.slice(4) } : null; }
-  function num(id) { var n = N.un(id) || mot(id), m = n ? null : mien(id); if (n) return n; if (!m) return null; var a = m.a >= 0 ? N.ATELIER[m.a] : null; return { id: m.i, g: 'mienne', t: a ? 'Ma blague : ' + a[0] : 'Mon histoire à moi', im: a ? [a[1], a[3]] : [], moi: m, m: a ? [a[2] + ' rencontre ' + a[4] + '.', 'Elle lui dit :', a[5][m.c]].map(function (q, i) { return i === 1 && !/^Une/.test(a[2]) ? 'Il lui dit :' : q; }) : m.q ? [m.q] : [] }; }
+  // les grands récits de jeu-recits, en trois phrases à retenir : lus là-bas aussi
+  function grandRecit(id) { var Q = window.Recits, h = Q && Q.un && /^recit-/.test(id) ? Q.un(id.slice(6)) : null; return h && h.nom && h.raconte ? { id: id, g: 'recit', t: h.nom, im: ['livre', 'reflechir', 'bavard'], m: h.raconte, mot: true, va: '../jeu-recits/#' + id.slice(6) } : null; }
+  function num(id) { var n = N.un(id) || mot(id) || grandRecit(id), m = n ? null : mien(id); if (n) return n; if (!m) return null; var a = m.a >= 0 ? N.ATELIER[m.a] : null; return { id: m.i, g: 'mienne', t: a ? 'Ma blague : ' + a[0] : 'Mon histoire à moi', im: a ? [a[1], a[3]] : [], moi: m, m: a ? [a[2] + ' rencontre ' + a[4] + '.', 'Elle lui dit :', a[5][m.c]].map(function (q, i) { return i === 1 && !/^Une/.test(a[2]) ? 'Il lui dit :' : q; }) : m.q ? [m.q] : [] }; }
   function niveau() { try { var n = J && J.difficulte ? J.difficulte() : null; return n === null || n === undefined ? 4 : n; } catch (e) { return 4; } }
   function grand() { return niveau() >= 7; }
   function textes(n) { return grand() && n.L ? n.L : n.m; }
@@ -60,7 +62,7 @@
   function combien(g) { return N.L.filter(function (n) { return n.g === g && memo.faits[n.id]; }).length; }
   // le chapeau qui brille : celui où l'enfant a le moins puisé, parmi ce qui est à sa portée
   function conseil() { var v = niveau(), l = N.GENRES.map(function (g) { return g[0]; }).filter(function (g) { return N.L.some(function (n) { return n.g === g && n.niv <= v + 1 && !memo.faits[n.id]; }); }); return l.sort(function (a, b) { return combien(a) - combien(b); })[0] || 'blague'; }
-  function prets() { return N.L.filter(function (n) { return memo.faits[n.id]; }).concat(livre.miens.map(function (m) { return num(m.i); })).concat(Object.keys(livre.dits).filter(function (i) { return /^mot-/.test(i); }).map(num)).filter(Boolean); }
+  function prets() { return N.L.filter(function (n) { return memo.faits[n.id]; }).concat(livre.miens.map(function (m) { return num(m.i); })).concat(Object.keys(livre.dits).filter(function (i) { return /^(mot|recit)-/.test(i); }).map(num)).filter(Boolean); }
   function vraiPublic(id) { var d = livre.dits[id] || {}; return Object.keys(d).filter(function (q) { return q !== 'doudou'; }); }
   function accueil() {
     quitter(); ecran('accueil', 'À toi de raconter !', false); adresse(''); var ici = conseil(), P = prets(), a = P.filter(function (n) { return !vraiPublic(n.id).length; });
@@ -91,6 +93,13 @@
   function tirerMot() {
     var v = niveau(), l = Petites.L.filter(function (h) { return !(h.niv > v + 1) && mot('mot-' + h.id); }), r, n; if (!l.length) l = Petites.L; r = l.filter(function (h) { return !livre.dits['mot-' + h.id] && vus.indexOf('mot-' + h.id) < 0; }); if (!r.length) { vus = []; r = l; } n = mot('mot-' + r[Math.floor(alea() * r.length)].id); if (!n) return accueil();
     quitter(); vus.push(n.id); etat = { tire: n.id, e: 'mot' }; ecran('mot', 'L’histoire d’un mot', true); scene(T.numero('livre', 'parle'), n.t); var a = document.createElement('a'), p = document.createElement('p'); a.className = 'gros'; a.href = n.va; a.textContent = insec('Voir son histoire'); p.className = 'recit'; p.textContent = insec(n.m[1]); outils(p, rang(bouton('C’est raconté !', 'un', function () { raconter(n.id); }), bouton('Une autre', '', function () { S.bruit('chapeau'); tirerMot(); }), a)); dit(n.m[0], 'parle', n.m[1]);
+  }
+
+  // un grand récit, vécu dans « Entre dans l'histoire » : trois phrases, l'une après l'autre, puis on va le raconter
+  function redire(id) {
+    var n = grandRecit(id); if (!n) return accueil(); quitter(); etat = { tire: n.id, e: 'recit' }; ecran('mot', n.t, true); adresse(id); scene(T.numero('livre', 'parle'), n.t); var p = document.createElement('p'), a = document.createElement('a'), i = 0; p.className = 'recit'; a.className = 'gros'; a.href = n.va; a.textContent = insec('Revivre la scène');
+    var b = bouton('Et après ?', 'un', function () { S.bruit('pose'); i++; montre(); }); b.id = 'apres'; function montre() { p.textContent = insec(n.m[i]); if (i === n.m.length - 1) { b.textContent = insec('C’est raconté !'); b.dataset.dit = 'C’est raconté !'; b.onclick = function () { raconter(id); }; dit('Et voilà la fin. À toi : raconte-la avec tes mots !', 'parle', n.m[i]); } else dit(i ? 'Et ensuite…' : 'Trois phrases à retenir. Voici la première !', 'parle', n.m[i]); }
+    outils(p, rang(b, a)); montre();
   }
 
   /* ---------- préparer un numéro ---------- */
@@ -266,7 +275,7 @@
   var zone = $('#scene'); function geste(g) { if (etat.touche) etat.touche(g ? +g.dataset.p : -1); }
   zone.addEventListener('click', function (ev) { var g = ev.target.closest('[data-p]'); if (g || etat.e === 'silence') geste(g); });
   zone.addEventListener('keydown', function (ev) { var g = ev.target.closest('[data-p]'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); geste(g); } });
-  function route() { var h = location.hash.slice(1); if (h === 'carnet') carnet(); else if (h === 'atelier') atelier(); else if (N.un(h)) ouvrir(h); else accueil(); }
+  function route() { var h = location.hash.slice(1); if (h === 'carnet') carnet(); else if (h === 'atelier') atelier(); else if (N.un(h)) ouvrir(h); else if (grandRecit(h)) redire(h); else accueil(); }
   window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (h && (!x || x.id !== h)) route(); });
   window.Raconter = { ouvrir: ouvrir, accueil: accueil, tirer: tirer, raconter: raconter, conseil: conseil, groupes: groupes, etat: function () { return { ecran: document.body.dataset.ecran, id: x && x.id, tire: etat.tire || '', k: k, n: etapes.length, e: etat.e || '', i: etat.i || 0, phase: etat.phase || '', or: !!etat.or, su: !!etat.su, fini: !!etat.fini, verrou: !!etat.verrou, m: etat.m || '', p: etat.p || 0, traits: etat.traits || 0, faits: memo.faits, dits: livre.dits, miens: livre.miens, fin: !$('#feuille').hidden }; } };
   route();
