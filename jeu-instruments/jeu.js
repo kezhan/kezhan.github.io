@@ -62,12 +62,12 @@
   /* ---------- le ruban : ce qui vient ---------- */
   function langue() { return J.langue || (LANGUES[G.c.origine] ? G.c.origine : 'fr'); }
   function ruban() {
-    var x = 0, h = '', syl = G.c.paroles[langue()].split(' '), p = G.N.lire === 'portee', b = G.ins === 'batterie'; G.x = [];
+    var x = 0, h = '', syl = G.c.paroles[langue()].split(' '), p = G.N.lire === 'portee', b = G.ins === 'batterie', signe = p ? M.signes(G.P) : []; G.x = [];
     $('#ruban').className = b ? 'coups' : p ? 'lignes' : G.N.jeu ? 'grille' : G.N.lire === 'tablature' ? 'tab t' + G.corde.vide.length : ''; if (G.N.jeu) { grille(); return; }
     G.P.forEach(function (n, i) {
       var s = b ? '' : M.syllabe(syl[n.i] || '_'), a = b ? null : M.fiche(n.m), large = Math.max(b ? 40 : 44, n.d * 42, s.length * (langue() === 'zh' ? 20 : 9) + 12); G.x.push(x + large / 2);
       if (b) h += '<div class="n" style="left:' + x + 'px;width:' + large + 'px">' + n.p.split('').map(function (q) { return '<i class="p-' + q + '"></i>'; }).join('') + '</div>';
-      else if (p) h += '<div class="n" style="left:' + x + 'px;width:' + large + 'px">' + D.noteEcrite(M.degre(n.m), n.d) + '<span>' + esc(s) + '</span></div>';
+      else if (p) h += '<div class="n" style="left:' + x + 'px;width:' + large + 'px">' + D.noteEcrite(M.degre(n.m), n.d, signe[i]) + '<span>' + esc(s) + '</span></div>';
       else if (G.N.lire === 'tablature') h += '<div class="n" style="left:' + x + 'px;width:' + large + 'px"><i style="--r:' + (G.corde.vide.length - 1 - n.c) + '">' + n.f + '</i><span lang="' + langue() + '">' + esc(s) + '</span></div>';
       else h += '<div class="n" style="left:' + x + 'px;width:' + large + 'px"><i style="--c:' + a.c + '">' + a.nom + (a.haut ? '<sup>+</sup>' : '') + '</i><span lang="' + langue() + '">' + esc(s) + '</span></div>';
       x += large;
@@ -115,6 +115,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !feuille.hidden) { fermer(); return; } if (!G || !feuille.hidden || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; var k = e.key.toLowerCase(), n = /^\d$/.test(k) ? +k : -1;
     if (G.ins === 'xylo' && n >= 1 && n <= 8) jouerNote(M.NOTES[n - 1].m); if (G.ins === 'flute' && n >= 0 && n <= 7) boucher(n); if (G.ins === 'flute' && k === 's') souffler(); if (G.N.jeu && k === 'g') gratter();
+    if (G.corde && G.corde.voix) { var r = -1, f = -1; [/^Digit([1-9])$/, /^Key([QWERT])$/, /^Key([ASDFG])$/, /^Key([ZXCVB])$/].forEach(function (x, i) { var q = x.exec(e.code); if (q) { r = i; f = i ? ['QWERT', 'ASDFG', 'ZXCVB'][i - 1].indexOf(q[1]) : q[1] - 1; } }); var b = r < 0 ? null : $(G.corde.appui ? '.case[data-c="' + f + '"][data-f="' + r + '"]' : '.case[data-c="' + r + '"][data-f="' + f + '"]'); if (b) appuyer(+b.dataset.c, +b.dataset.f); }      // une rangée du clavier par corde, une touche par doigt ; au guzheng, la rangée d'en haut pince, celle du dessous appuie
     if (G.ins === 'batterie') { var p = { f: 'g', j: 'c', k: 'h', t: 't', y: 'y' }[k]; if (p) frapper(p); }
   });
   function eclat(b, cl) { if (!b) return; b.classList.remove(cl); void b.offsetWidth; b.classList.add(cl); }
@@ -165,9 +166,9 @@
   function sonner(a) { return G.corde.vide.map(function (v, c) { return a.cases[c] < 0 ? 0 : v + G.pose[c]; }); }
   function vibrer(c) { tous('.fil[data-c="' + c + '"]').forEach(function (x) { eclat(x, 'vibre'); }); }
   function appuyer(c, f) {
-    if (!G || G.auto || G.N.jeu === 'gratte') return; var k = M.monte(G.ins, c, f), m = G.corde.vide[c] + k, n = G.P[G.i]; vibrer(c);
+    if (!G || G.auto || G.N.jeu === 'gratte') return; var k = M.monte(G.ins, c, f), m = G.corde.vide[c] + k, n = G.P[G.i]; vibrer(c); if (G.marche) n = viser(function (x) { return x.m === m; }, 'm') || n;
     if (G.N.jeu) { if (G.fini) return; G.pose[c] = G.pose[c] === f ? 0 : f; S.corde(G.ins, c, G.corde.vide[c] + G.pose[c], 0, 0.45); montrer(); return; }
-    S.corde(G.ins, c, m, 0, 1, { duree: n ? seconde(n.d) : 0.6, monte: G.corde.appui && k }); if (G.corde.archet) eclat($('.crin'), 'tire'); eclat($('.case[data-c="' + c + '"][data-f="' + f + '"]'), 'tape'); if (G.fini) return;
+    S.corde(G.ins, c, m, 0, 1, { duree: !n ? 0.6 : G.marche ? n.d * G.pas * 0.94 : seconde(n.d), monte: G.corde.appui && k }); if (G.corde.archet) eclat($('.crin'), 'tire'); eclat($('.case[data-c="' + c + '"][data-f="' + f + '"]'), 'tape'); if (G.fini || G.marche || G.N.tempo) return;
     if (n.m === m) reussi(); else rate('Ça, c’est ' + M.nommer(m) + '. Cherche ' + M.dire(n.m) + ' : regarde ce qui brille.');
   }
   function gratter() {
@@ -191,7 +192,7 @@
   /* ---------- la chanson avance toute seule : en rythme, ou « Écouter » ---------- */
   function arreter() { if (!G) return; clearInterval(G.min); cancelAnimationFrame(G.raf); G.marche = G.auto = false; G.G = null; boutonEcouter(); }
   function defiler(auto) {
-    arreter(); recommencer(); S.silence(); $('#partir').hidden = true; G.marche = true; G.auto = auto; G.strays = 0; boutonEcouter(); montrer(true); if (!auto) dit('Écoute les petits coups, puis joue avec la musique !', 'chante', true);
+    arreter(); recommencer(); S.silence(); $('#partir').hidden = true; G.marche = true; G.auto = auto; G.strays = 0; G.lueur = null; boutonEcouter(); montrer(true); if (!auto) dit('Écoute les petits coups, puis joue avec la musique !', 'chante', true);
     var bpm = G.c.tempo * (auto ? (G.N.tempo ? G.N.tempo : 0.75) : G.N.tempo) * PRESSE, mes = M.mesure(G.c), pas = 60 / bpm, avant = auto ? 1 : Math.max(3, mes), t0 = performance.now() / 1000 + avant * pas, file = [], moi = G, k = 0, fin1 = G.P[G.P.length - 1], bout = fin1.t + fin1.d, b = G.ins === 'batterie', j = !!G.N.jeu;
     moi.pas = pas; moi.t0 = t0; moi.reste = 0;
     function mettre(t, f) { file.push([t, f]); }
@@ -213,12 +214,12 @@
   }
   function eclairer(t) {      // en rythme, l'instrument s'éclaire juste avant
     if (G.N.jeu) { var p = G.P.filter(function (n) { return n.t - t < 0.45; }).pop() || G.P[0], u = G.P.some(function (n) { return !n.passe && !n.fait && Math.abs(n.t - t) < 0.25; }); if (p.a !== G.G) { G.G = p.a; manche(p, false); } $('#gratte').classList.toggle('brille', u); return; }
-    var l = G.P.filter(function (n) { return !n.passe && (n.fait || '').length < (n.p ? n.p.length : 1) && n.t - t < 0.55 && n.t - t > -0.25; })[0], s = l ? (l.p || String(l.m)) : ''; if (s === G.lueur) return; G.lueur = s;
+    var l = G.P.filter(function (n) { return !n.passe && (n.fait || '').length < (n.p ? n.p.length : 1) && n.t - t < 0.55 && n.t - t > -0.25; })[0], s = l ? (l.p || String(l.m)) : ''; if (s === G.lueur) return; G.lueur = s; if (G.corde) { manche(l || G.P[0], !!l); return; }
     tous('.lame').forEach(function (b) { b.classList.toggle('brille', b.dataset.m === s); }); tous('.piece').forEach(function (b) { b.classList.toggle('brille', s.indexOf(b.dataset.p) >= 0); });
   }
   function viser(bon, quoi) {
     var t = performance.now() / 1000, mieux = null; G.P.forEach(function (n, i) { if (!bon(n) || quoi === 'm' && n.fait) return; var e = Math.abs(t - G.t0 - n.t * G.pas); if (e <= M.JUSTE && (!mieux || e < mieux.e)) mieux = { n: n, i: i, e: e }; });
-    if (!mieux) { if (t > G.t0 - M.JUSTE) G.strays++; return; } mieux.n.fait = (mieux.n.fait || '') + quoi; G.bons++; if (mieux.n.fait.length >= (mieux.n.p ? mieux.n.p.length : 1)) G.el[mieux.i].classList.add('bon');
+    if (!mieux) { if (t > G.t0 - M.JUSTE) G.strays++; return null; } mieux.n.fait = (mieux.n.fait || '') + quoi; G.bons++; if (mieux.n.fait.length >= (mieux.n.p ? mieux.n.p.length : 1)) G.el[mieux.i].classList.add('bon'); return mieux.n;
   }
   function voirJouer(n, i) {
     G.el.forEach(function (e, j) { e.classList.toggle('ici', j === i); if (j < i) e.classList.add('bon'); });
