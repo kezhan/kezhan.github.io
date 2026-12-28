@@ -337,7 +337,7 @@ async function limites(b) {
   await cache(false); await dors(900); const i2 = await image();
   ok(i1 === i0 && i2 > i1, `onglet caché : la boucle s'arrête (${i1 - i0} image) puis reprend (${i2 - i1} images)`);
   // --- derrière un menu, une image sur deux
-  await p.goto(URL0 + 'index.html?age=4&q=2'); await pret(p); await dors(500);
+  await p.goto(URL0 + 'index.html?age=4&q=2'); await pret(p); await attend(p, () => __safari.M.complet); await dors(500);      // les portraits de l'album se dessinent pendant le chargement : ils ne comptent pas
   const mes = () => p.evaluate(() => new Promise(fin => { const f0 = __safari.M.rendu.info.render.frame; let n = 0; const t = () => { if (++n < 40) requestAnimationFrame(t); else fin((__safari.M.rendu.info.render.frame - f0) / n); }; requestAnimationFrame(t); }));
   const partPlan = await mes(); await clic(p, '.mission:nth-child(1)'); await dors(600); const partJeu = await mes();
   ok(partPlan < .6 && partJeu > .9, `derrière le plan des missions, une image sur deux est rendue (${Math.round(partPlan * 100)} % des battements de l'écran, contre ${Math.round(partJeu * 100)} % en jeu)`);

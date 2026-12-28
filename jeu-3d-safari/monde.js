@@ -676,7 +676,7 @@ export function montre(id) { halo.userData.id = id || null; halo.visible = !!id;
 export function saute(id) { const b = M.betes[id]; if (b) { b.saut = 1; b.fige = 2.5; } }
 
 // ------------------------------------------------------------------ la boucle
-let tourne = false, dernier = 0, temps = 0, nImg = 0, tIps = 0, lent = 0, pas = 1, tic = 0, ips0 = 0, raf = 0;
+let nOmbre = 0, tourne = false, dernier = 0, temps = 0, nImg = 0, tIps = 0, lent = 0, pas = 1, tic = 0, ips0 = 0, raf = 0;
 export function qualite(n) {              // 0 : tout ; 1 : moins de points ; 2 : sans ombres ; 3 : image plus petite
   M.niveau = n = borne(n, 0, 3);
   const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
@@ -713,7 +713,7 @@ function image(t) {
   }
   N.pas(liste.filter(b => b.g.visible).map(b => ({ x: b.g.position.x, y: b.g.position.y, z: b.g.position.z, r: Math.max(.7, b.long * .5) })));
   N.image(dt, M.cam);
-  soleil.shadow.needsUpdate = nImg % 2 === 0 || M.enRoute || vue.bouge;
+  soleil.shadow.needsUpdate = ++nOmbre % 2 === 0 || M.enRoute || vue.bouge;
   M.rendu.render(M.scene, M.cam);
   M.surImage && M.surImage(dt, temps);
 }
