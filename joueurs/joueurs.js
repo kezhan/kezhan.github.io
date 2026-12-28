@@ -518,7 +518,7 @@
   function annoncer(j, points, n, texte) {
     if (!document.body) return;
     if (points > 0 && JEU) preparerVideo(j);
-    if (points > 0 && j.id) carteApres(j, points);
+    if (points > 0 && j.id) { carteApres(j, points); relierApres(j); }
     if (!mot) {
       mot = document.createElement('div'); mot.id = 'joueurs-mot'; mot.setAttribute('role', 'status'); var place = document.querySelector('[data-points]'); mot.style.cssText = place ? 'display:block;height:100%;pointer-events:none;container-type:inline-size' : 'position:fixed;left:0;right:0;top:0;height:0;z-index:2147483000;pointer-events:none';
       (mot.attachShadow ? mot.attachShadow({ mode: 'open' }) : mot).innerHTML = '<style>p{position:absolute;left:50%;top:max(66px,env(safe-area-inset-top));margin:0;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:5px 18px 5px 8px;border-radius:40px;background:#fff8ec;border:3px solid #1d2340;'
@@ -592,6 +592,19 @@
     p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; montrerMot(c.gagne ? 5000 : 3600);
   }
 
+  /* ---------- la grande question du jeu (fil.js) : un bouton à l'entrée, et une fois par visite, après la deuxième réussite, le jeu qui continue l'idée ---------- */
+  var NOEUDS = '<svg viewBox="0 0 24 24" style="width:28px;height:28px;display:block;fill:none;stroke:#1d2340" fill="none" stroke="#1d2340" stroke-width="2.4" stroke-linecap="round"><path d="M6.500 16.500l3-7M12.500 8.500l3.500 5M8.500 18.500h6.500"/><circle cx="5.500" cy="18.500" r="2.900" fill="#f2a52b"/><circle cx="11" cy="6.500" r="2.900" fill="#5bb5ee"/><circle cx="18" cy="17" r="2.900" fill="#8fd17a"/></svg>', relies = 0, filAttend = null;
+  function avecFil(f) {
+    if (window.FilDesJeux) { f(window.FilDesJeux); return; } if (filAttend) { filAttend.push(f); return; } filAttend = [f];
+    ['../ile-des-jeux/jeux.js', '../jeux/monde.js', 'fil.js'].forEach(function (u, i) { var s = document.createElement('script'); s.async = false; s.src = ICI + u; if (i === 2) { s.onload = function () { var l = filAttend; filAttend = null; if (window.FilDesJeux) l.forEach(function (g) { g(window.FilDesJeux); }); }; s.onerror = function () { filAttend = null; }; } document.head.appendChild(s); });
+  }
+  function filDuJeu() { avecFil(function (F) { F.ouvrir(JEU, MOI, actif()); }); }
+  function boutonFil() { var b = document.createElement('button'); b.type = 'button'; b.className = 'fil'; b.innerHTML = NOEUDS; b.setAttribute('aria-label', 'La grande question de ce jeu'); b.onclick = filDuJeu; return b; }
+  function relierApres(j) {
+    if (!JEU || !document.head || ++relies !== 2) return; avecFil(function (F) { var n = F.apres(JEU, MOI, j), im; if (!n) return; im = new Image(); im.alt = ''; im.onload = function () { (function montrer() { if (mot && !mot.hidden) { setTimeout(montrer, 400); return; } montrerSuite(n, im); })(); }; setTimeout(function () { im.src = ICI + '../jeux/apercus/' + n.d + '.jpg'; }, 6800); });
+  }
+  function montrerSuite(n, im) { if (!mot) return; var p = (mot.shadowRoot || mot).querySelector('p'), d = document.createElement('span'), t = document.createElement('small'); p.className = 'carte suite'; p.textContent = ''; p.appendChild(im); t.textContent = 'L’idée continue ailleurs\u00a0:'; t.style.display = 'block'; d.appendChild(t); d.appendChild(document.createTextNode(n.t)); p.appendChild(d); montrerMot(5000); }
+
   /* ---------- la pastille « qui joue » (sommaire, île) ---------- */
   function pastille(lieu) {
     if (!S || !lieu) return; var a = document.createElement('a'), j = actif();
@@ -615,7 +628,7 @@
       b.onclick = function () { if (a && a.id === j.id) { fermer(); return; } if (choisir(j.id)) location.reload(); }; z.appendChild(b);
     });
     if (tout().liste.length < 8) { var n = document.createElement('a'); n.href = ICI + '?nouveau=1' + (/^jeu-/.test(JEU || '') ? '&jeu=' + JEU : ''); n.innerHTML = '<i>+</i><span>Nouveau</span>'; z.appendChild(n); }
-    var m = r.querySelector('.p a'); if (a) { var qu = document.createElement('a'); qu.href = ICI + 'questions.html' + (JEU ? '?jeu=' + JEU : ''); qu.textContent = 'J’ai une question\u00a0!'; qu.className = 'question'; m.parentNode.insertBefore(qu, m); } m.href = ICI; m.textContent = a ? 'Le personnage de ' + a.nom : 'Mon personnage'; r.querySelector('.non').onclick = fermer; r.querySelector('.f').onclick = function (e) { if (e.target === this) fermer(); };
+    var m = r.querySelector('.p a'); if (a) { var qu = document.createElement('a'); qu.href = ICI + 'questions.html' + (JEU ? '?jeu=' + JEU : ''); qu.textContent = 'J’ai une question\u00a0!'; qu.className = 'question'; m.parentNode.insertBefore(qu, m); if (/^jeu-/.test(JEU || '')) { var fi = document.createElement('button'); fi.type = 'button'; fi.className = 'fil'; fi.innerHTML = NOEUDS + '<span style="margin-left:8px">La grande question</span>'; fi.onclick = function () { fermer(); filDuJeu(); }; m.parentNode.insertBefore(fi, qu); } } m.href = ICI; m.textContent = a ? 'Le personnage de ' + a.nom : 'Mon personnage'; r.querySelector('.non').onclick = fermer; r.querySelector('.f').onclick = function (e) { if (e.target === this) fermer(); };
     document.addEventListener('keydown', touche, true); document.body.appendChild(v); (r.querySelector('[aria-pressed=true]') || r.querySelector('button')).focus();
   }
 
@@ -671,8 +684,8 @@
   function changer(b, agir) { window.addEventListener('load', function () {
     var racine = document.createElement('div');
     racine.style.cssText = 'position:fixed;z-index:2147480000;width:max-content;height:44px'; racine.hidden = true; racine.id = 'joueurs-serie'; b.type = 'button'; b.onclick = agir;
-    var o = racine.attachShadow ? racine.attachShadow({ mode: 'open' }) : racine; o.innerHTML = '<style>:host{display:flex;gap:8px}i{display:block;width:32px;height:36px}svg{width:100%;height:100%}.moi{display:inline-flex;align-items:center;gap:6px;padding:0 14px 0 6px;max-width:170px}.moi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}button{height:44px;padding:0 16px;border:3px solid #1d2340;border-radius:24px;background:#fff8ec;color:#1d2340;font:800 17px/1 "Baloo 2",system-ui,sans-serif;cursor:pointer}button:focus-visible{outline:4px solid #f2a52b}button[hidden]{display:none}:host([hidden]){display:none}</style>'; o.appendChild(b);
-    var qui = document.createElement('button'), moi = actif(), ask = null; if (moi) { qui.type = 'button'; qui.className = 'moi'; qui.innerHTML = '<i>' + dessin(moi, 'tete') + '</i><span></span>'; qui.lastChild.textContent = moi.nom; qui.setAttribute('aria-label', moi.nom + '. Changer de joueur'); qui.onclick = quiJoue; o.insertBefore(qui, b); ask = document.createElement('button'); ask.type = 'button'; ask.className = 'ask'; ask.textContent = '?'; ask.style.cssText = 'width:44px;padding:0;font-size:26px;background:#ffe08a'; ask.setAttribute('aria-label', 'J’ai une question !'); ask.onclick = function () { location.href = ICI + 'questions.html?jeu=' + JEU; }; o.insertBefore(ask, b); }
+    var o = racine.attachShadow ? racine.attachShadow({ mode: 'open' }) : racine; o.innerHTML = '<style>:host{display:flex;gap:8px}i{display:block;width:32px;height:36px}svg{width:100%;height:100%}.moi{display:inline-flex;align-items:center;gap:6px;padding:0 14px 0 6px;max-width:170px}.moi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}button{height:44px;padding:0 16px;border:3px solid #1d2340;border-radius:24px;background:#fff8ec;color:#1d2340;font:800 17px/1 "Baloo 2",system-ui,sans-serif;cursor:pointer}button:focus-visible{outline:4px solid #f2a52b}button[hidden]{display:none!important}:host([hidden]){display:none}</style>'; o.appendChild(b);
+    var qui = document.createElement('button'), moi = actif(), ask = null, fil = null; if (moi) { qui.type = 'button'; qui.className = 'moi'; qui.innerHTML = '<i>' + dessin(moi, 'tete') + '</i><span></span>'; qui.lastChild.textContent = moi.nom; qui.setAttribute('aria-label', moi.nom + '. Changer de joueur'); qui.onclick = quiJoue; o.insertBefore(qui, b); ask = document.createElement('button'); ask.type = 'button'; ask.className = 'ask'; ask.textContent = '?'; ask.style.cssText = 'width:44px;padding:0;font-size:26px;background:#ffe08a'; ask.setAttribute('aria-label', 'J’ai une question !'); ask.onclick = function () { location.href = ICI + 'questions.html?jeu=' + JEU; }; o.insertBefore(ask, b); fil = boutonFil(); fil.style.cssText = 'width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:#fff'; o.insertBefore(fil, b); }
     function visible(e) { var r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, h = r.width && x > 0 && y > 0 && x < innerWidth && y < innerHeight && document.elementFromPoint(x, y); return !!h && (e.contains(h) || h.contains(e) && !/position:\s*fixed/.test(h.style.cssText)); }
     function libre(x, y, l) {      // rien à toucher ni à lire sous ce rectangle
       for (var i = 0; i <= 6; i++) for (var k = 0; k <= 2; k++) { var e = document.elementFromPoint(x + l * i / 6, y + 22 * k); if (e && e !== racine && (e.closest('button,a,input,select,label,[role=button],h1,h2,h3,p,li') || [].some.call(e.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); }))) return false; } return true;
@@ -681,8 +694,8 @@
     function placer() {
       var e = [].filter.call(document.querySelectorAll(ENTREES + '[data-entree]'), visible)[0], q0 = e && e.getBoundingClientRect(), la = e ? [q0.left, q0.top, q0.width, q0.height, innerWidth, innerHeight, b.textContent].map(function (v) { return typeof v === 'number' ? Math.round(v / 4) : v; }).join() : '';
       if (e && la === ou) return; ou = la;      // rien n'a bougé : on n'y touche pas, un doigt est peut-être dessus
-      racine.hidden = true; if (!e || !document.body) return; if (!racine.parentNode) document.body.appendChild(racine); racine.hidden = false; if (ask) ask.hidden = false;
-      var c = cherche(); if (!c && ask) { ask.hidden = true; c = cherche(); }      // trop serré : le « ? » s'efface, il reste dans « Qui joue ? »
+      racine.hidden = true; if (!e || !document.body) return; if (!racine.parentNode) document.body.appendChild(racine); racine.hidden = false; if (ask) ask.hidden = fil.hidden = false;
+      var c = cherche(); if (!c && ask) { ask.hidden = true; c = cherche(); } if (!c && fil) { fil.hidden = true; c = cherche(); }      // trop serré : le « ? », puis la grande question s'effacent, ils restent dans « Qui joue ? »
       if (!c) { racine.hidden = true; ou = null; return; } racine.style.left = Math.round(c[0]) + 'px'; racine.style.top = Math.round(c[1]) + 'px'; racine.style.visibility = '';
       function cherche() { var l = racine.offsetWidth || 140, w = innerWidth, h = innerHeight, r = e.getBoundingClientRect(), m = r.left + r.width / 2 - l / 2; racine.style.visibility = 'hidden';
       return [[m, r.bottom + 8], [w - l - 10, h - 54], [10, h - 54], [m, h - 54], [m, r.top - 52], [w - l - 10, 74], [10, 74], [r.right + 8, r.top + r.height / 2 - 22], [r.left - l - 8, r.top + r.height / 2 - 22]].filter(function (q) { return q[0] >= 4 && q[1] >= 4 && q[0] + l <= w - 4 && q[1] + 44 <= h - 4 && libre(q[0], q[1], l); })[0]; }
@@ -703,6 +716,7 @@
     var r = document.getElementById('retour'), j = actif(), b; if (!r || !j || document.querySelector('[data-entree]')) return;
     b = document.createElement('button'); b.type = 'button'; b.id = 'qui-joue'; b.setAttribute('aria-label', j.nom + '. Changer de joueur'); b.style.cssText = 'flex:none;box-sizing:border-box;width:48px;height:48px;min-width:48px;min-height:48px;padding:3px;border:3px solid #1d2340;border-radius:50%;background:#fff8ec;display:inline-flex;align-items:center;justify-content:center;cursor:pointer';
     b.innerHTML = dessin(j, 'tete').replace('<svg', '<svg style="width:34px;height:36px;display:block;fill:revert;stroke:revert"'); b.onclick = quiJoue; r.parentNode.insertBefore(b, r.nextSibling);
+    if (innerWidth >= 700) { var f = boutonFil(); f.id = 'le-fil'; f.className = ''; f.style.cssText = b.style.cssText; b.parentNode.insertBefore(f, b.nextSibling); }      // sur un téléphone, il est dans « Qui joue ? »
   }, 1700); });
   if (S && JEU && actif()) { var suite = lire('jeux-derniers', []); ecrire('jeux-derniers', [JEU].concat((Array.isArray(suite) ? suite : []).filter(function (x) { return x !== JEU; })).slice(0, 9)); }      // d'où qu'on vienne (île, liste, page des joueurs), le sommaire sait où reprendre
   if (S) {
@@ -727,7 +741,7 @@
   }
   try { if (window.navigator && 'serviceWorker' in navigator && window.top === window) window.addEventListener('load', function () { setTimeout(function () { horsLigne(/^\/jeux\//.test(location.pathname)); }, 2500); }); } catch (e) { /* page encadrée ailleurs */ }
   var MOI = { horsLigne: horsLigne, ton: ton, decor: decor, possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
-    compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, signature: signature, pastille: pastille, quiJoue: quiJoue, mission: mission, annoncer: annoncer, palier: palier, SEUIL: SEUIL, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
+    compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, signature: signature, pastille: pastille, quiJoue: quiJoue, filDuJeu: filDuJeu, mission: mission, annoncer: annoncer, palier: palier, SEUIL: SEUIL, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
     EFFORT: EFFORT, reprise: reprise, sonOuvert: sonOuvert, debuter: debuter, difficulte: difficulte, resultat: resultat, avance: avance, force: force, situer: situer, valeur: valeur, faute: faute, crans: function (id) { var j = un(id); return j ? crans(j) : null; },
     courant: courant, points: points, recompenser: recompenser, miChemin: miChemin, parJeu: parJeu, carteDe: carteDe, album: album, gardee: gardee, partieDe: partieDe, age: function (j) { return +j.age; }, tranche: palier, noterPaquets: function (a, n) { points(20 * n); } };
   // un seul système de joueurs : un vieux cartes/paquet.js qui voudrait poser le sien à la place est ignoré
