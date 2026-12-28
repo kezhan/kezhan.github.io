@@ -150,7 +150,7 @@ R.quadriV = function (k, q) {
 R.cercleV = function (k, q) {
   var v = nb(q.dit), g; if (k === 0) return [v[0] * 2, q.bon]; if (k === 1) return [v[0] * 500, q.bon];
   if (k === 2) { g = /<(?:line|path)[^>]*class="rouge"[^>]*>/.exec(q.vue)[0]; g = (g.match(/(?:x1|y1|x2|y2)="[^"]+"/g) || []).map(function (x) { return +/"(.+)"/.exec(x)[1]; }); if (!g.length) g = nb(/d="([^"]+)"/.exec(/<path[^>]*class="rouge"[^>]*>/.exec(q.vue)[0])[1]); var au = function (x, y) { return Math.hypot(x - 120, y - 75) < 1; }, dist = Math.abs((g[2] - g[0]) * (75 - g[1]) - (120 - g[0]) * (g[3] - g[1])) / Math.hypot(g[2] - g[0], g[3] - g[1]); return [au(g[0], g[1]) || au(g[2], g[3]) ? 'rayon' : dist < 1.5 ? 'diamètre' : 'corde', nom(q)]; }
-  if (k === 3) { var X = function (i) { return [i % q.l, Math.floor(i / q.l)]; }, o = X(q.sol[0]), p = X(q.sol[1]); return [[v[0], v[1]], [Math.hypot(o[0] - p[0], o[1] - p[1]), o[0] + 1]]; } return [v[1] < v[0] ? 'à l’intérieur du cercle' : v[1] === v[0] ? 'sur le cercle' : 'à l’extérieur du cercle', nom(q)];
+  if (k === 3) { var X = function (i) { return [i % q.l, Math.floor(i / q.l)]; }, o = X(q.sol[0]), p = X(q.sol[1]); return [[v[0], q.croix], [Math.hypot(o[0] - p[0], o[1] - p[1]), [q.sol[0]]]]; } return [v[1] < v[0] ? 'à l’intérieur du cercle' : v[1] === v[0] ? 'sur le cercle' : 'à l’extérieur du cercle', nom(q)];
 };
 R.construireV = function (k, q) {
   var P = {}, X = function (i) { return [i % q.l, Math.floor(i / q.l)]; }, t = [], bien = true; q.pts.forEach(function (p) { P[p[0]] = p[1]; }); var s = function (a, b) { t.push('s' + [P[a], P[b]].sort(function (x, y) { return x - y; }).join('-')); };
