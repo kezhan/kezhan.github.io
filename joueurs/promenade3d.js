@@ -1,6 +1,6 @@
 /* La promenade en 3D, commune à tous les vrais lieux (jeu-3d-tour, jeu-3d-luxembourg) : un personnage qui marche au doigt dans un lieu à l'échelle (1 = un mètre), une caméra qui le suit ou se pose, des signes que l'on approche.
  * promenade(cv, joueur, calme, dire, preparer) ; preparer(outils) rend le lieu :
- *   { signes: { id: Vector3 }, depart, objets: [Object3D], anime(t, dt, calme), borner(p), obstacles(p, dx, dz, pas), recul(id), lacet, tangage, ombre: { cadre: { left… }, distance, centre }, brume: [debut, fin], premiere: { oeil, regard } }
+ *   { signes: { id: Vector3 }, depart, objets: [Object3D], anime(t, dt, calme), borner(p), obstacles(p, dx, dz, pas), recul(id), lacet, tangage, ombre: { cadre: { left… }, distance, centre }, brume: [debut, fin], premiere: { oeil, regard }, jour: [soleil, ciel, couleur du ciel, couleur du sol] (la force des deux lumières), tenirCamera(o, pos) (pour ne pas traverser un mur) }
  * dire : { pres(id ou null), touche(id), nom(n), image(t) }. Le sol où l'on marche est plat, à la hauteur 0. */
 import { THREE, nouveauRendu, studio, tache } from './perso3d.js';
 import { entier } from './entier3d.js';
@@ -43,7 +43,7 @@ export async function promenade(cv, joueur, calme, dire, preparer) {
   const rendu = nouveauRendu(cv, { alpha: false, powerPreference: 'high-performance' }); let net = min(devicePixelRatio || 1, 1.75); rendu.setPixelRatio(net); rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFSoftShadowMap; rendu.shadowMap.autoUpdate = false;
   const heros = await entier(joueur, { calme, maille: 1.6, ombres: false }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, .3, 5000), vers = V(0, 1, 0), fin = rendu.capabilities.maxTextureSize; scene.environment = studio(rendu); scene.environmentIntensity = .55;
   const lieu = await preparer({ scene, heros, texture: min(4096, fin), calme }); scene.fog = new THREE.Fog('#cfe3f0', ...lieu.brume);
-  const dome = ciel(vers), lampe = new THREE.DirectionalLight('#fff1d6', 2.7), doux = new THREE.HemisphereLight('#cfe6ff', '#8c8a62', 1.1); dome.renderOrder = -2; lampe.castShadow = true; const finesse = min(navigator.maxTouchPoints ? 2048 : 4096, fin); lampe.shadow.mapSize.set(finesse, finesse); lampe.shadow.bias = -.0004; lampe.shadow.normalBias = .1; Object.assign(lampe.shadow.camera, { near: 50, far: 1400 }, lieu.ombre.cadre);
+  const dome = ciel(vers), lampe = new THREE.DirectionalLight('#fff1d6', 2.7), doux = new THREE.HemisphereLight('#cfe6ff', '#8c8a62', 1.1); if (lieu.jour) { lampe.intensity = lieu.jour[0]; doux.intensity = lieu.jour[1]; if (lieu.jour[2]) { doux.color.set(lieu.jour[2]); doux.groundColor.set(lieu.jour[3]); } } dome.renderOrder = -2; lampe.castShadow = true; const finesse = min(navigator.maxTouchPoints ? 2048 : 4096, fin); lampe.shadow.mapSize.set(finesse, finesse); lampe.shadow.bias = -.0004; lampe.shadow.normalBias = .1; Object.assign(lampe.shadow.camera, { near: 50, far: 1400 }, lieu.ombre.cadre);
   scene.add(dome, ...lieu.objets, doux, lampe, lampe.target, heros.objet); heros.objet.scale.setScalar(ECHELLE); const sousPieds = tache(.55); sousPieds.renderOrder = 1; scene.add(sousPieds);
   const rond = new THREE.Mesh(new THREE.RingGeometry(.32, .45, 32).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false })); rond.position.y = .03; rond.visible = false; scene.add(rond);
   // la lumière vient de la direction d ; les ombres sont recalculées une seule fois
@@ -56,7 +56,7 @@ export async function promenade(cv, joueur, calme, dire, preparer) {
   function cadrer({ c, d, l, h, f = 40 }) { const t = tan(f * PI / 360), k = max(h / (t * libre.h / H), l / (t * (W / H) * libre.w / W)); return { oeil: c.clone().addScaledVector(d.clone().normalize(), k), vise: c.clone(), f }; }
   function camera(dt) {
     let o, v, f; if (plan) { const p = plan.vue ? plan.vue(infos()) : cadrer(plan); o = p.oeil; v = p.vise; f = p.f; }
-    else { const c = cos(tangage); dir.set(sin(lacet) * c, sin(tangage), -cos(lacet) * c); o = V(pos.x - dir.x * recul, max(.45, pos.y + 1.15 - dir.y * recul), pos.z - dir.z * recul); v = o.clone().addScaledVector(dir, 20); f = W < H ? 66 : 55; }
+    else { const c = cos(tangage); dir.set(sin(lacet) * c, sin(tangage), -cos(lacet) * c); o = V(pos.x - dir.x * recul, max(.45, pos.y + 1.15 - dir.y * recul), pos.z - dir.z * recul); if (lieu.tenirCamera) lieu.tenirCamera(o, pos); v = o.clone().addScaledVector(dir, 20); f = W < H ? 66 : 55; }
     const k = dt >= 1 ? 1 : 1 - Math.exp(-dt * (plan ? 3.2 : fixe ? 3 : 14)); if (!plan && fixe && oeil.distanceTo(o) < .4) fixe = false; oeil.lerp(o, k); regard.lerp(v, k); champ += (f - champ) * k; cam.fov = champ; cam.position.copy(oeil); cam.lookAt(regard);
     if (plan) cam.setViewOffset(W, H, W / 2 - (libre.x + libre.w / 2), H / 2 - (libre.y + libre.h / 2), W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); dome.position.set(oeil.x, 0, oeil.z);
   }

@@ -260,7 +260,7 @@ window.ILE_DES_JEUX = {
      texte: "S’occuper d’une vraie plante : regarder ses feuilles, toucher la terre, décider s’il faut l’arroser, la photographier et la voir grandir. Avec un docteur des plantes et quatre essais à faire en vrai.",
      apercu: '../jeux/apercus/jeu-plante.jpg'},
     {dossier: 'jeu-3d-luxembourg', titre: "Le Luxembourg en vrai", quartier: 'monde',
-     texte: "De vrais lieux du Luxembourg en 3D, à l’échelle. Le premier : le pont Adolphe. Monter une arche sans colle, construire deux arches avec un seul bois, mesurer avec ses pas, puis finir la découverte sur place.",
+     texte: "De vrais lieux du Luxembourg en 3D, à l’échelle. Une carte du pays pour choisir : le pont Adolphe et les casemates du Bock. Monter une arche sans colle, mesurer un puits avec une pierre, sortir d’un labyrinthe dans le noir, puis finir la découverte sur place.",
      apercu: '../jeux/apercus/jeu-3d-luxembourg.jpg'},
     {dossier: 'jeu-3d-tour', titre: "Les secrets de la tour", quartier: 'monde',
      texte: "La tour Eiffel en 3D, en vraie grandeur. On s’y promène librement et on trouve des secrets utiles : mesurer une tour avec un bâton, construire solide, lire les noms écrits en or.",

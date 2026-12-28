@@ -3515,7 +3515,20 @@ Ticket J2, 28 décembre 2026. Les histoires racontées sont inventées ; les his
 - **De bon sens, sans source cherchée** : ce que « pense » le chien (le jeu dit « peut-être »), et la présentation calme, en laisse, plusieurs matins. Une image médicale faite pendant qu’on bouge est floue.
 - **Académia** (`academia/js/jeu/parler_chef.js`) : le Dragon du Temps est une histoire inventée, sans fait réel.
 
-## Le Luxembourg en vrai (jeu-3d-luxembourg, 28 décembre 2026)
+## Le Luxembourg en vrai : les casemates du Bock (jeu-3d-luxembourg, 28 décembre 2026)
+Brochures de la ville lues par extraits de recherche. Le contour du pays : [Natural Earth](https://www.naturalearthdata.com/), domaine public.
+
+| Fait | État | Source |
+|---|---|---|
+| Galerie principale de 110 m sur 7 m ; puits de 47 m | confirmé | [brochure de la ville, 2019](https://www.luxembourg-city.com/media/229705f0-3745-4035-ad54-a9f0f1685eef/casemates-bock-2019-en.pdf), [autre brochure](https://assets.prod.app.luxembourg-city.com/data/media/7579aef3-f17f-43e4-bc23-d7ea7185875f.pdf) |
+| 25 places de canon : 13 au sud, 12 au nord | une source | [Wikipédia](https://en.wikipedia.org/wiki/Bock_(Luxembourg)) |
+| 23 km de galeries, dont 17 restent ; démontage à partir de 1867, ouvertures agrandies | confirmé | brochures de la ville |
+| Un abri pour 35 000 personnes | non confirmé : le jeu ne le dit pas | |
+
+- **Calculé** : la chute (4,905 × t², puis le son à 340 m/s : 3,1 s, « environ 3 ») ; la règle « 5 × t × t » donne 45 m, et le jeu dit que le vrai puits en fait 47 ; ce que l'on voit par le trou ; les deux labyrinthes, résolus par `verifier.js` (la main droite sort du premier et tourne en rond dans le second ; la craie sort toujours).
+- **Arrangé** : la place du puits dans la galerie, la hauteur de la voûte, la forme des ouvertures, les canons (presque toutes les places sont vides aujourd'hui), les lampes, le village en bas, le petit trou, le couloir noir et ses labyrinthes.
+
+## Le Luxembourg en vrai : le pont Adolphe (jeu-3d-luxembourg, 28 décembre 2026)
 Les pages elles-mêmes sont fermées à cette machine : lues par extraits de recherche. **Le pont Adolphe** :
 
 | Fait | État | Source |

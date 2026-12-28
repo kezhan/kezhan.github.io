@@ -1,13 +1,20 @@
 #!/usr/bin/env node
 // node jeu-3d-luxembourg/verifier.js : les fichiers, puis chaque réponse recalculée depuis les mesures ; l'arc de pierre est vérifié par le calcul des forces. Code 1 si un souci.
 'use strict';
-var fs = require('fs'), path = require('path'), S = require('./secrets.js'), n = 0, ko = 0, D = __dirname, lire = function (f) { return fs.readFileSync(path.join(D, f), 'utf8'); };
+var fs = require('fs'), path = require('path'), S = require('./secrets-pont.js'), B = require('./secrets-bock.js'), n = 0, ko = 0, D = __dirname, lire = function (f) { return fs.readFileSync(path.join(D, f), 'utf8'); };
 function ok(v, t) { n++; if (!v) { ko++; console.log('  ECHEC ' + t); } }
-var html = lire('index.html'), propre = lire('jeu.js'), jeu = propre + lire('../joueurs/secrets3d.js'), monde = lire('monde.js'), sec = lire('secrets.js'), L = S.LISTE;
+var html = lire('index.html'), carte = lire('jeu.js'), propre = lire('pont.js') + lire('bock.js') + lire('surplace.js'), jeu = propre + carte + lire('../joueurs/secrets3d.js'), monde = lire('monde-pont.js') + lire('monde-bock.js'), sec = lire('secrets-pont.js') + lire('secrets-bock.js'), L = S.LISTE;
 (html.match(/(?:src|href)="([^"#]+)"/g) || []).forEach(function (m) { var u = m.replace(/^\w+="|"$/g, '').split('?')[0]; if (!/^data:/.test(u)) ok(fs.existsSync(path.join(D, u)), 'fichier absent : ' + u); });
 (propre + monde).replace(/from '([^']+)'/g, function (_, u) { ok(fs.existsSync(path.join(D, u.split('?')[0])), 'module absent : ' + u); });
 (jeu.match(/\$\('(\w+)'\)/g) || []).forEach(function (m) { var id = m.slice(3, -2); ok(html.indexOf('id="' + id + '"') > 0 || jeu.indexOf('id="' + id + '"') > 0, 'élément absent : ' + id); });
-ok(/monde\.js\?v=(\d+)/.exec(html)[1] === /monde\.js\?v=(\d+)/.exec(propre)[1], 'même version de monde.js');
+ok(monde.match(/promenade3d\.js\?v=\d+/g).every(function (v) { return html.indexOf(v) > 0; }), 'même version de promenade3d.js');
+[['pont', S], ['bock', B]].forEach(function (l) { ['secrets-' + l[0] + '.js', 'monde-' + l[0] + '.js', l[0] + '.js', 'images/' + l[0] + '.webp'].forEach(function (f) { ok(fs.existsSync(path.join(D, f)), f); }); ok(carte.indexOf("secrets: ['" + l[1].LISTE.map(function (s) { return s.id; }).join("', '") + "']") > 0, 'la carte connaît les secrets de ' + l[0]); });
+// les casemates : le puits, le petit trou, les labyrinthes
+ok(Math.round(B.temps) === 3 && Math.round(B.temps + B.PUITS / B.SON) === 3 && B.LISTE[0].niveaux[0].bon === 3, 'la pierre met ' + B.temps.toFixed(2) + ' s'); ok(B.LISTE[0].niveaux[1].bon === 5 * 3 * 3 && Math.abs(45 - B.PUITS) < 3, 'puits 2'); ok(B.LISTE[0].niveaux[2].bon === (5 * 4 * 4) / (5 * 2 * 2), 'puits 3'); ok(Math.abs(Math.sqrt(2 * 1.25 / B.G) - .5) < .02, 'une demi-seconde pour 1,25 m');
+ok(B.vus(3.6) === 1 && B.vus(.95) < 3 && B.vus(.85) === 3 && B.vus(.5) === 3, 'le trou : ' + [3.6, 2, 1, .9, .8, .5].map(B.vus)); ok(B.LISTE[1].niveaux[1].bon === .5 / 1 * 100 && B.LISTE[1].niveaux[2].bon === .5 / .5 * 100, 'trou 2 et 3'); ok(B.LISTE[2].niveaux[2].bon === 2 * 2 * 2 && Math.pow(2, 10) === 1024, 'les chemins');
+var droite = function (L) { var o = L.depart, r = B.couloir(L, o[0], o[1], o[2]), k = 0; while (!r.sortie && k < 60) { k++; r = B.couloir(L, r.x, r.y, B.mainDroite(B.libres(L, r.x, r.y), r.d)); } return r.sortie ? k : 0; }; ok(droite(B.LABY[0]) >= 3 && droite(B.LABY[0]) < 9, 'main droite : la sortie en ' + droite(B.LABY[0])); ok(droite(B.LABY[1]) === 0, 'ici elle tourne en rond');
+var pire = 0; (function va(r, m, k) { if (r.sortie) { pire = Math.max(pire, k); return; } if (k > 30) { pire = 99; return; } var c = function (d) { return r.x + ',' + r.y + ',' + d; }; m = Object.assign({}, m); var e = c((r.d + 2) % 4); m[e] = (m[e] || 0) + 1; var l = B.libres(B.LABY[1], r.x, r.y), min = Math.min.apply(null, l.map(function (d) { return m[c(d)] || 0; })); l.forEach(function (d) { if ((m[c(d)] || 0) !== min) return; var n = Object.assign({}, m); n[c(d)] = (n[c(d)] || 0) + 1; va(B.couloir(B.LABY[1], r.x, r.y, d), n, k + 1); }); })(B.couloir(B.LABY[1], 5, 3, 0), {}, 0); ok(pire > 2 && pire < 13, 'la craie mène toujours dehors, au pire en ' + pire);
+ok(/110 m/.test(propre) && /47 m/.test(propre), 'le plan du Bock');
 // l'arc : complet il tient ; mince, seule une forme proche de la chaîne tient ; un seul sac le fait tomber, deux sacs de part et d'autre le tiennent
 ok(S.chemin(S.faire(0)), 'l’arc épais tient'); var F = S.ARCS[1], bons = []; for (var p = F.min; p <= F.max + 1e-9; p += .05) if (S.chemin(S.faire(1, p))) bons.push(p);
 ok(bons.length > 20 && bons[0] > 1.4 && bons[bons.length - 1] < F.depart - .4, 'des formes tiennent, pas celle du départ : ' + bons[0].toFixed(2) + ' à ' + bons[bons.length - 1].toFixed(2)); ok(Math.abs(bons[bons.length - 1] - bons[0] - .05 * (bons.length - 1)) < .01, 'sans trou'); ok(bons[0] < 2.4 && bons[bons.length - 1] > 2.4, 'le conseil « trop carrée, trop pointue » est juste');
@@ -20,6 +27,6 @@ ok(L[1].niveaux[1].bon === 900 / 3, 'bois 2'); ok(L[1].niveaux[2].bon === 60 + 4
 ok(S.juger(308, 50).bien && S.juger(280, 55).bien && !S.juger(308, 70).bien && S.juger(308, 70).trop && !S.juger(150, 50).trop, 'la mesure faite sur place');
 ok(S.ARCHE + 2 * S.COTE < S.LONG && S.VIDE >= S.PLANCHER && S.LARGE > S.LARGE0, 'les mesures vont ensemble'); ok(/153 m/.test(propre) && /42 m/.test(propre) && /85 m/.test(propre), 'le plan');
 // les textes
-L.forEach(function (s) { ok(s.niveaux.length === 3, s.id); s.niveaux.forEach(function (x, i) { ok(x.q && x.aide && x.histoire && (x.formule || s.formule), s.id + i + ' : textes'); if (x.choix) ok(x.choix.indexOf(x.bon) >= 0, s.id + i + ' : la réponse est proposée'); }); });
-ok(!/\b\d+\s*ans\b/.test(sec + propre), 'pas d’âge'); ok(!/'/.test(JSON.stringify(L)), 'apostrophes courbes');
+L.concat(B.LISTE).forEach(function (s) { ok(s.niveaux.length === 3, s.id); s.niveaux.forEach(function (x, i) { ok(x.q && x.aide && x.histoire && (x.formule || s.formule), s.id + i + ' : textes'); if (x.choix) ok(x.choix.indexOf(x.bon) >= 0, s.id + i + ' : la réponse est proposée'); }); });
+ok(!/\b\d+\s*ans\b/.test(sec + propre), 'pas d’âge'); ok(!/'/.test(JSON.stringify(L.concat(B.LISTE))), 'apostrophes courbes');
 console.log(n + ' contrôles, ' + ko + ' souci' + (ko > 1 ? 's' : '') + ' ; places du sac : ' + pl + ' ; formes : ' + bons[0].toFixed(2) + ' à ' + bons[bons.length - 1].toFixed(2)); process.exit(ko ? 1 : 0);
