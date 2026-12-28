@@ -8,7 +8,7 @@
   function moyens(k, L, a) { return k < 2 ? L.slice(0, a) : L; }
 
   /* ---------- lire et comprendre ---------- */
-  K.traite = function (L) { return function (k) { var x = L[Math.min(L.length - 1, [0, 1, r(1, 2), r(2, 3), r(3, L.length - 1)][k])]; return choix(x[2], x.slice(3), { type: 'lecture', texte: x[0], question: x[1], dit: 'Lis ce texte d’une traite. Il va se cacher !', aide: x[1] + ' ' + Cap(x[2]) + '.' }); }; };
+  K.traite = function (L) { return function (k) { var x = L[Math.min(L.length - 1, [0, 1, r(1, 2), r(2, 3), r(3, L.length - 1)][k])]; return choix(x[2], x.slice(3), { type: 'lecture', texte: x[0], question: x[1], dit: 'Lis ce texte d’une traite. Il va se cacher !', aide: x[1] + ' ' + Cap(x[2]).replace(/\.$/, '') + '.' }); }; };
   K.preuve = function (L) { return function (k) { var x = un(moyens(k, L, 4)), p = un(x.preuves); return { type: 'touche', bon: p[1], recit: x, dit: 'Quelle phrase montre ceci : « ' + p[0].replace(/\.$/, '') + ' » ?', voix: 'Lis l’histoire. Quelle phrase le prouve : ' + p[0] + ' Touche-la.', vue: H.boutons(x.t, ' phrases'), aide: 'La preuve : ' + guil(x.t[p[1]]) }; }; };
   K.question = function (L, champ) { return function (k) { var x = un(moyens(k, L, 4)), o = x[champ]; return H.surtexte([x.t.join(' ')], o[1], o.slice(2, 4), o[0], Cap(point(o[1])) + ' ' + o[4], { recit: x }); }; };
   K.resume = function (L) { return function (k) { var x = un(moyens(k, L, 5)); return choix(H.enphrase(x.res[0]), x.res.slice(1).map(H.enphrase), { classe: 'enphrases avectexte ce1', recit: x, dit: 'Quelle phrase résume toute l’histoire ?', voix: 'Lis l’histoire. Quelle phrase la résume en entier ?', vue: H.texte([x.t.join(' ')]), aide: guil(x.res[0]) + ' Les autres phrases disent un détail, ou une chose fausse.' }); }; };
