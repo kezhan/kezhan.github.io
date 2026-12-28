@@ -628,6 +628,8 @@ export async function construit(suivi) {
   soleil.shadow.needsUpdate = true; M.rendu.compile(M.scene, M.cam);
   suivi(1); M.pret = true;
 }
+// Quand la qualité change, les matières se préparent d'avance, à côté : sinon l'image se fige quand la jeep arrive devant un animal.
+function prepare(o) { M.rendu.compileAsync(o, M.cam, M.scene).catch(() => {}); }
 /** Les animaux des autres milieux : ils arrivent pendant que l'enfant choisit son âge et sa mission. Rend les portraits de tous. */
 export async function construitSuite(suivi) {
   const modeles = await charge(AILLEURS.map(fichier), 'suite', v => suivi(v * .8));
@@ -642,6 +644,7 @@ export async function construitSuite(suivi) {
 function portraits(id, cote = 220) {
   const r = M.rendu, sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 200), sortie = {};
   r.shadowMap.enabled = false;
+  sc.fog = new THREE.Fog(0xffffff, 900, 1000);                  // une brume qui ne se voit pas : ainsi l'animal garde la même matière que dans le paysage, rien à préparer deux fois
   sc.add(new THREE.HemisphereLight(0xffffff, 0xb0a080, 1.9)); const l = new THREE.DirectionalLight(0xffffff, 2.2); l.position.set(-3, 8, 6); sc.add(l);
   for (const b of [M.betes[id]]) {
     const parent = b.g.parent, p0 = b.g.position.clone(), r0 = b.g.rotation.y, vu = b.g.visible, os = b.noms.map(n => b.os[n].o.quaternion.clone());
@@ -649,9 +652,16 @@ function portraits(id, cote = 220) {
     sc.add(b.g); b.g.position.set(0, 0, 0); b.g.rotation.set(0, 0, 0); b.g.updateMatrixWorld(true);
     for (const n of b.noms) b.os[n].o.quaternion.copy(b.os[n].repos);
     if (b.def.serpent) { const L = ['bassin'].concat(b.anneaux, b.cou); L.forEach((n, i) => b.tourne(n, 0, Math.sin(i * 1.05) * .5, 0)); }
-    const bo = new THREE.Box3().setFromObject(b.peau), c = bo.getCenter(new V3()), d = bo.getSize(new V3());
-    const R = Math.max(d.y * .56, Math.hypot(d.x, d.z) * .42) / Math.tan(THREE.MathUtils.degToRad(15));
-    cam.position.set(c.x + R * .62, c.y + R * .22, c.z + R * .76); cam.lookAt(c); cam.far = R * 4; cam.updateProjectionMatrix();
+    // l'appareil se cale sur l'animal tel qu'il pose, museau et queue compris
+    b.g.updateMatrixWorld(true); b.peau.skeleton.update(); const po = b.peau.geometry.attributes.position, L = [], bo = new THREE.Box3();
+    for (let i = 0; i < po.count; i += 4) { const q = new V3().fromBufferAttribute(po, i); b.peau.applyBoneTransform(i, q); bo.expandByPoint(q.applyMatrix4(b.peau.matrixWorld)); L.push(q); }
+    const c = bo.getCenter(new V3()), tan = Math.tan(THREE.MathUtils.degToRad(15)), vise = new V3(.62, .22, .76).normalize(); let R = bo.getSize(new V3()).length() / tan;
+    for (let k = 0; k < 4; k++) {
+      cam.position.copy(c).addScaledVector(vise, R); cam.lookAt(c); cam.near = .1; cam.far = R * 4; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+      let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const q of L) { va.copy(q).project(cam); x0 = Math.min(x0, va.x); x1 = Math.max(x1, va.x); y0 = Math.min(y0, va.y); y1 = Math.max(y1, va.y); }
+      c.addScaledVector(vb.setFromMatrixColumn(cam.matrixWorld, 0), (x0 + x1) / 2 * R * tan).addScaledVector(vb.setFromMatrixColumn(cam.matrixWorld, 1), (y0 + y1) / 2 * R * tan); R *= Math.max(x1 - x0, y1 - y0) / 1.8;
+    }
+    cam.position.copy(c).addScaledVector(vise, R); cam.lookAt(c);
     sc.background = new THREE.Color(MILIEUX[b.def.milieu].coul).lerp(new THREE.Color(0xffffff), .62);
     sortie[b.id] = petiteImage(r, cote, cote, () => r.render(sc, cam), 'image/jpeg', .82);
     parent.add(b.g); b.g.position.copy(p0); b.g.rotation.y = r0; b.g.visible = vu; b.noms.forEach((n, i) => b.os[n].o.quaternion.copy(os[i]));
@@ -708,6 +718,7 @@ export function qualite(n) {              // 0 : tout ; 1 : moins de points ; 2 
   for (const x of [matSol, matDecor, N.matFeuille(), N.matHerbe()]) x.needsUpdate = true;
   B.detail(n);
   taille();
+  if (M.complet) for (const b of liste) prepare(b.g);
 }
 // derrière un menu ou l'album, une image sur deux ou trois suffit : la tablette chauffe moins
 export function rythme(n) { pas = borne(n | 0, 1, 4); }

@@ -77,20 +77,21 @@ export function creeBetes(THREE, N, { calme = false } = {}) {
   const SOUFFLE = { tete: 'uniform float uSouffleB; uniform vec4 uTroncB;\n', geste: `\n{ vec3 e = (position - uTroncB.xyz) / uTroncB.w; e.y *= 1.6; transformed += vec3(0.0, normal.y * .5, normal.z) * uSouffleB * exp(-dot(e, e) * 2.2); }` };
 
   function matierePeau(E, U) {
-    const g = E.grain.toFixed(E.grain < .1 ? 4 : 2), rel = E.genre in RELIEFS ? E.genre : DE[E.genre], motif = MOTIFS[E.genre], brille = { poil: .10, ride: .05, ecaille: .16, plume: .28, lisse: .55 }[rel];
+    const seule = E.genre === 'poil', g = seule ? 'uGrainB' : E.grain.toFixed(E.grain < .1 ? 4 : 2), rel = E.genre in RELIEFS ? E.genre : DE[E.genre], motif = MOTIFS[E.genre], brille = { poil: .10, ride: .05, ecaille: .16, plume: .28, lisse: .55 }[rel];
     const m = N.habille(new THREE.MeshLambertMaterial({ vertexColors: true }), { peau: { finesse: 1.1, force: .16 } });
-    return ajoute(m, 'B' + E.genre + E.grain, U, s => {
+    U.uGrainB = { value: E.grain };      // tous les pelages unis partagent la même matière : moins à préparer au démarrage
+    return ajoute(m, 'B' + E.genre + (seule ? '' : E.grain), U, s => {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + SOUFFLE.tete + (motif ? 'varying vec2 vUvB;' : '')).replace('#include <begin_vertex>', '#include <begin_vertex>' + (motif ? '\nvUvB = uv;' : '') + SOUFFLE.geste);
-      let f = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTailleB; float hB = 0.0, creuxB = 1.0, forceB = 0.0;' + (motif ? 'varying vec2 vUvB;' + '' : '') + ((motif || '').includes('cellulesB') || (motif || '').includes('cellules2B') ? GLSL_CELLULES + GLSL_CELLULES2 : ''));
+      let f = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTailleB; uniform float uGrainB; float hB = 0.0, creuxB = 1.0, forceB = 0.0;' + (motif ? 'varying vec2 vUvB;' + '' : '') + ((motif || '').includes('cellulesB') || (motif || '').includes('cellules2B') ? GLSL_CELLULES + GLSL_CELLULES2 : ''));
       f = f.replace('void main() {', GLSL_RELIEF + 'void main() {');
       f = f.replace('#include <color_fragment>', '#include <color_fragment>\n' + (motif || '') + `
 #ifndef SIMPLE_N
-  { vec3 aB = abs(normalize(vNRepos)); aB = aB * aB; aB /= aB.x + aB.y + aB.z; ${RELIEFS[rel](g)} diffuseColor.rgb *= creuxB; }
+  if (vViewPosition.z < 26.0) { vec3 aB = abs(normalize(vNRepos)); aB = aB * aB; aB /= aB.x + aB.y + aB.z; ${RELIEFS[rel](g)} diffuseColor.rgb *= mix(creuxB, 1.0, smoothstep(17.0, 26.0, vViewPosition.z)); }      // plus loin, le relief ne se voit pas : on ne le calcule pas
 #endif
 `);
       f = f.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 #ifndef SIMPLE_N
-  normal = bosseB(normal, hB, forceB * (1.0 - smoothstep(9.0, 26.0, vViewPosition.z)));
+  if (vViewPosition.z < 26.0) normal = bosseB(normal, hB, forceB * (1.0 - smoothstep(9.0, 26.0, vViewPosition.z)));
 #endif
 `);
       // le luisant : un peu sur le poil, beaucoup sur la truffe, l'ongle, la peau mouillée du phoque

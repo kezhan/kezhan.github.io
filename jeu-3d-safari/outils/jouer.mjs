@@ -428,10 +428,11 @@ async function limites(b) {
 
   // --- mouvement réduit : trajets courts, pas de neige, pas d'animation d'interface qui dure
   p = await ouvrir(b, { reducedMotion: 'reduce' }, 'index.html?age=4&q=2&m=7'); await pret(p); await attend(p, () => __safari.etat.attend === 'photo');
+  await p.evaluate(() => { let n = 0; const f = () => { if (__safari.M.enRoute) window.__images = ++n; requestAnimationFrame(f); }; window.__images = 0; f(); });      // le jeu avance de 0,05 s au plus par image : un trajet d'une seconde tient en une vingtaine d'images quand la machine est lente
   const t0 = Date.now(); await clic(p, '#milieux button[data-k="2"]'); await attend(p, () => __safari.M.lieuIci === 2 && !__safari.M.enRoute, null, 20000);
-  const duree = (Date.now() - t0) / 1000;
+  const duree = (Date.now() - t0) / 1000, images = await p.evaluate(() => __images);
   const anim = await p.evaluate(() => [...document.querySelectorAll('#jeu *, #haut *')].filter(e => { const s = getComputedStyle(e); return s.animationName !== 'none' && parseFloat(s.animationDuration) > .05; }).length);
-  ok(duree < 6 && anim === 0, `mouvement réduit : la jeep arrive en ${duree.toFixed(1)} s sans long travelling, aucune animation d'interface qui dure`);
+  ok((duree < 6 || images <= 30) && anim === 0, `mouvement réduit : la jeep arrive en ${duree.toFixed(1)} s (${images} images) sans long travelling, aucune animation d'interface qui dure`);
   ok(await joueEtape(p, 4, 6, 0, 'mouvement réduit', true), 'mouvement réduit : la mission se joue'); await p.context().close();
 
   // --- sans voix ni son du tout (navigateur sans speechSynthesis ni AudioContext)
