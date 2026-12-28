@@ -21,5 +21,6 @@ noms.forEach(k => {
   });
 });
 Object.keys(S).filter(k => S[k].vues).forEach(k => S[k].vues.forEach(i => ok(fs.readFileSync(ici('films/' + k + '.js'), 'utf8').includes("'" + i + "', "), k + ' : la photo ' + i + ' n’est jamais montrée')));
+const LISTE = require('./liste.js').L, jours = noms.filter(k => S[k].salle === 'jours'); ok(LISTE.map(v => v.id).sort().join() === jours.slice().sort().join(), 'liste.js, pour l’univers, ne dit pas les mêmes films'); LISTE.forEach(v => ok(S[v.id] && S[v.id].titre === v.nom && fs.existsSync(ici('affiches/' + v.id + '.webp')), v.id + ' : liste.js dit « ' + v.nom + ' »'));
 const calculs = require('./outils/preuves.js')(S, crayon, ok); ok(noms.filter(k => S[k].peint).length >= 6, 'six films qui expliquent'); ok(traits > 1000, 'les dessins n’ont pas été vus'); ok(!/https?:\/\/(?!commons|www\.w3)/.test(['moteur.js', 'pinceau.js', 'globe.js', 'toile.js', 'son.js', 'gestes.js', 'ecrit.js', 'jeu.js', 'index.html', 'style.css'].map(lu).join('')), 'rien ne vient d’ailleurs'); ok(!/<video|\.mp4|\.webm|\.mp3/.test(page + lu('jeu.js') + lu('moteur.js')), 'aucune vidéo');
 console.log((ko ? '✗ ' + ko + ' erreur(s) sur ' : '✓ ') + n + ' vérifications, ' + noms.length + ' films, ' + noms.reduce((a, k) => a + S[k].scenes.length, 0) + ' scènes, ' + calculs + ' égalités refaites'); process.exit(ko ? 1 : 0);
