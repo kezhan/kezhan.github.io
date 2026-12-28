@@ -56,7 +56,7 @@ var MONDE = {
     'jeu-metro': [['jeu-tresor', 'Suis une carte au trésor'], ['jeu-atelier-robot', 'Programme un trajet']],
     'jeu-couleurs': [['jeu-lumiere', 'D’où viennent les couleurs ?'], ['jeu-artistes', 'Vois ce qu’en font les peintres']],
     'jeu-tour-du-monde': [['jeu-3d-globe', 'Retrouve ces pays sur le globe'], ['jeu-langues', 'Dis bonjour dans leurs langues']],
-    'jeu-france': [['jeu-3d-globe', 'Élargis : le monde entier'], ['jeu-habiter', 'Pourquoi une ville naît-elle là ?'], ['jeu-histoire', 'Qui vivait là, avant ?']],
+    'jeu-france': [['jeu-3d-globe', 'Élargis : le monde entier'], ['jeu-habiter', 'Pourquoi une ville naît-elle là ?']],
     'jeu-marche-noel': [['jeu-monnaie', 'Rends la monnaie toute l’année'], ['jeu-patisserie', 'Prépare les gâteaux']],
     'jeu-tournee-traineau': [['jeu-robot', 'Donne des ordres à un robot'], ['jeu-atelier-robot', 'Écris un vrai programme']],
     'jeu-3d-luxembourg': [['jeu-sorties', 'Garde la photo du vrai pont'], ['jeu-3d-tour', 'Un autre vrai lieu : la tour Eiffel']],
