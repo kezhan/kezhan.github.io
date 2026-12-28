@@ -772,7 +772,9 @@
   $('#son').addEventListener('click', function () { memo.muet = !memo.muet; noter(); majSon(); if (memo.muet) taire(); else { audio(); sons.plop(); } });
   if (window.speechSynthesis) { choisirVoix(); if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', choisirVoix); }
   window.addEventListener('pagehide', taire);
-  document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); });
+  document.addEventListener('visibilitychange', function () {      // onglet caché : ni voix ni son ; au retour, le son se rouvre
+    if (document.hidden) { taire(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
+  });
 
   /* ───────── au départ ───────── */
   $('#bureau .chef').innerHTML = D.plume('');

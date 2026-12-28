@@ -13,3 +13,6 @@ Vu le 27 décembre : jeu-poste, jeu-metro, jeu-maison, jeu-aeroport et jeu-olymp
 - Les paysages de l’aéroport ont des collines et de l’herbe tondue.
 - « Le secret des champions » : les réponses se voient sans défiler en 667x375.
 - Règles, questions, points et sauvegardes : inchangés.
+- Poste : onglet caché, le son se ferme et se rouvre au retour.
+- Contrôles : robots des cinq jeux aux quatre tailles, deux tours (séries 4 et 7 ; la 9 à la poste, au métro et à l’aéroport ; à la maison et aux olympiades la 9 passe par ages.js, leur robot ne la connaît pas), verifier.js, tous, voix, petits-ecrans, ages, fluidite.
+- Reste : le terrain des épreuves des olympiades (GR9).
