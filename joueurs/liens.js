@@ -160,7 +160,7 @@
       'jeu-spectacle': [9, 'Connaître une œuvre, dire et défendre son avis. Au-delà du programme.', [], [], 'critique'],
       'jeu-danse': [9, 'Sentir la pulsation, apprendre des pas, composer. Au-delà du programme.', [], [], 'pulsation'],
       'jeu-karate': [9, 'Se tenir, se maîtriser, retenir une suite de gestes. Culture, au-delà du programme.', [], [], 'kata'],
-      'jeu-coulisses': [9, 'Chercher qui a créé ce que l’on aime, comment, et ce que cela apprend ; mener l’enquête sur un livre. Au-delà du programme.', [], [], 'auteur'],
+      'jeu-coulisses': [9, 'Chercher qui a créé ce que l’on aime, et comment. Au-delà du programme.', [], [], 'auteur'],
       'jeu-sorties': [9, 'Grimper avec ses pieds, régler un carrefour, puis essayer en vrai. Au-delà du programme.', [], [], 'escalade'],
       'jeu-sports': [9, 'Huit sports du monde : le geste, son histoire, le franc jeu. Au-delà du programme.', [], [], 'sport'],
       'jeu-olympiades': [9, 'Courir, sauter, lancer, et le franc jeu.', ['ordinaux'], [['e', 'Il comprend l’intérêt de la mesure d’un résultat pour modifier son attitude et son action']], 'médaille'],

@@ -112,7 +112,7 @@
 - `jeu-raconter` (Français) Préparer une blague ou une histoire vraie, puis la dire à quelqu’un.
 - `jeu-recits` (Français) Vivre une scène d’un grand récit, en lire un passage, le dire. Au-delà du programme.
 - `jeu-mythes` (Histoire et géographie) Jouer huit récits du monde et comprendre leur sens. Au-delà du programme.
-- `jeu-coulisses` (Vivre et grandir) Chercher qui a créé ce que l’on aime, comment, et ce que cela apprend ; mener l’enquête sur un livre. Au-delà du programme.
+- `jeu-coulisses` (Vivre et grandir) Chercher qui a créé ce que l’on aime, et comment. Au-delà du programme.
 
 ## Le village
 
