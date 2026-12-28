@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-// node ecriture/verifier.js [--graine=1] [--fois=2] [--langue=de] [--detail] : mesure le juge d'écriture (juge.js), sans navigateur, en trois processus.
+// node ecriture/verifier.js [--graine=1] [--fois=2] [--langue=de] [--detail] : mesure le juge d'écriture (juge.js), et le maître (maitre.js), sans navigateur, en quatre processus au plus (une minute et demie).
 // Des milliers de tracés FABRIQUÉS : aucune main d'enfant, et c'est la limite de cette mesure. Ils sont déformés lettre par lettre (taille, pente,
 // place, ondulation, rondeurs molles), tremblés, levés ou liés, en script, attaché court, attaché Seyès ou mélangé.
 //   justes : doivent être acceptés ('bien' ou 'presque') ; « redemandés » ('doute') n'est pas compté faux, mais ce n'est pas accepté.
 //   faux : ne doivent pas être acceptés.
+// Puis le maître (maitre.js) : sur les mêmes tracés justes, il ne doit presque jamais reprendre ; sur des tracés abîmés à UN endroit connu (ABIME),
+//   il doit nommer ce défaut, le montrer là, ne pas en dire un autre, et voir le progrès une fois la lettre refaite. Chinois et calligraphie compris.
 // La grille de passage est en bas (EXIGE). Une autre graine donne d'autres mains : le résultat doit tenir.
 'use strict';
 var path = require('path'), cp = require('child_process');
