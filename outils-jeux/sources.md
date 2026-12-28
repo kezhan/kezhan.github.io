@@ -2906,3 +2906,58 @@ Pages lues dans des extraits de recherche.
 - Les scribes d'Égypte multipliaient en doublant ; papyrus Rhind, copié par Ahmès, vers 1650 ou 1550 avant J.-C. selon les pages (le jeu dit « plus de 3 500 ans ») : [MacTutor](https://mathshistory.st-andrews.ac.uk/HistTopics/Egyptian_papyri/). La ressemblance avec les ordinateurs (décaler et ajouter) vient de nos connaissances.
 - Gauss et la somme de 1 à 100 : le premier récit, celui de Sartorius en 1856, ne donne ni ces nombres ni la méthode : [Brian Hayes, American Scientist](https://www.americanscientist.org/article/gausss-day-of-reckoning). Le jeu le dit.
 - Compter, raisonner à partir de ce qu'on sait, puis savoir (Baroody) : c'est l'ordre du jeu ; [revue de la littérature, Everyday Mathematics](https://www.mheducation.com/unitas/school/explore/research/em-review-literature-for-facts-strand.pdf).
+
+## Les meilleures pédagogies (joueurs/pedagogies.html, 28 décembre 2026)
+
+Cherché matière par matière. Presque tout a été lu en extraits ou en résumés, pas en entier. Chaque fiche porte son degré de preuve ; il est de nous.
+
+Dans toutes les matières :
+- Chercher dans sa tête : Dunlosky, 2013, https://www.aft.org/ae/fall2013/dunlosky ; Karpicke et ses collègues, 2016, https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4786565/
+- Revenir plus tard : Dunlosky, 2013, https://www.aft.org/ae/fall2013/dunlosky ; Paul Nation, https://en.wikipedia.org/wiki/Paul_Nation
+- Mélanger les exercices : L’essai de 2020, relu par le ministère américain, https://ies.ed.gov/ncee/wwc/Study/89950 ; L’autre étude, 2023, https://nber.org/system/files/working_papers/w31853/w31853.pdf
+- Comprendre une erreur : Les exemples faux, une étude, https://par.nsf.gov/servlets/purl/10155532 ; Une revue, 2025, https://link.springer.com/article/10.1007/s10648-025-10071-x
+- Prévoir, puis vérifier : Le tableau de l’EEF, https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/metacognition-and-self-regulation
+
+Le calcul :
+- Toucher, dessiner, puis écrire : Fyfe et ses collègues, 2014, https://pc.cogs.indiana.edu/?p=885 ; EEF, les objets à manipuler, https://educationendowmentfoundation.org.uk/early-years/maths/use-manipulatives-and-representations-to-develop-understanding ; La méthode de Singapour, https://wikipedia.com/wiki/Singapore_math
+- Le jeu de l’oie des nombres : Siegler et Ramani, 2008, https://pubmed.ncbi.nlm.nih.gov/18801120/ ; Relu par le ministère américain, https://ies.ed.gov/ncee/WWC/Study/73725
+- Réinventer les mathématiques : L’institut Freudenthal, https://www.uu.nl/en/research/freudenthal-institute/realistic-mathematics-education
+
+La physique et les sciences :
+- La main à la pâte : La main à la pâte, https://journals.openedition.org/ries/708 ; Lazonder et Harmsen, 2016, https://research.utwente.nl/en/publications/meta-analysis-of-inquiry-based-learning-effects-of-guidance/
+- Prévoir, regarder, expliquer : Le NZCER, Nouvelle-Zélande, https://arbs.nzcer.org.nz/node/7187 ; Les idées fausses en sciences, https://ascd.org/el/articles/predicting-student-misconceptions-in-science
+
+L’histoire :
+- Faire comme un historien : Reisman, 2012, https://s3.amazonaws.com/fi-courses/dldl/unit_1/Reisman%202012.pdf
+- Le temps, avec des images et des histoires : Cooper, 2005, https://insight.cumbria.ac.uk/82/1/Cooper_HistoryInPrimary.pdf
+
+L’art :
+- Trois questions devant une image : Housen et Yenawine, le guide, https://sjmusart.org/sites/default/files/uploads/files/Understanding%20Basics.pdf ; En classe, https://www.ascd.org/el/articles/permission-to-ponder
+- Les cent langages : Loris Malaguzzi, https://en.wikipedia.org/wiki/Loris_Malaguzzi
+- Dessiner pour retenir : Université de Waterloo, https://uwaterloo.ca/news/news/need-remember-something-better-draw-it-study-finds
+
+La musique :
+- Chanter avant de lire : Kodály, Orff, Dalcroze, https://nafme.org/blog/kodaly-orff-and-dalcroze-a-whos-who-and-whats-what/ ; L’étude hongroise, 2019, https://real.mtak.hu/115148/1/Lukacs_Honbolygo_2019-Task-dependent_mechanisms_real.pdf
+- Le rythme avec tout le corps : Les approches de la musique, https://courses.lumenlearning.com/suny-music-and-the-child/chapter/chapter-4-approaches-to-music-education-2/
+- Comme une langue maternelle : Les approches de la musique, https://milnepublishing.geneseo.edu/music-and-the-child/chapter/chapter-4/
+
+Lire et écrire :
+- Une lettre, un son, dans l’ordre : National Reading Panel, https://www.nichd.nih.gov/research/supported/nrp ; La note du Conseil scientifique, https://www.csen.education.gouv.fr/wp-content/uploads/2026/03/31567a3b-300a-441a-983c-e0a572156f0f-Note11CSENVersionanglaisdefformateV2.pdf
+- Écrire pour de vrai : Unesco, Célestin Freinet, https://webarchive.unesco.org/web/20191121002118/http://www.ibe.unesco.org/sites/default/files/freinetf.pdf
+
+Les langues :
+- Écouter et bouger d’abord : La méthode d’Asher, https://en.wikipedia.org/wiki/Total_physical_response ; Les gestes et les mots, une revue, https://link.springer.com/article/10.1007%2Fs10648-020-09527-z
+- Quatre parts égales : Paul Nation, https://en.wikipedia.org/wiki/Paul_Nation
+
+Penser et grandir :
+- Aide-moi à faire seul : La revue de 2023, https://pmc.ncbi.nlm.nih.gov/articles/PMC10406168/ ; L’essai de 2025, https://pmc.ncbi.nlm.nih.gov/articles/PMC12582262/
+- Philosopher ensemble : Le second essai, 2021, https://educationendowmentfoundation.org.uk/projects-and-evaluation/projects/philosophy-for-children-effectiveness-trial/ ; Le premier essai, 2015, https://educationendowmentfoundation.org.uk/projects-and-evaluation/projects/philosophy-for-children
+
+À savoir :
+- L'essai sur les exercices mélangés (787 élèves) et l'autre étude (gain plus petit, rien de plus après un an) concernent des enfants plus grands que la plupart des joueurs.
+- Le tableau de l'EEF change : sept ou huit mois pour la métacognition selon les mises à jour.
+- Philosophie pour enfants : le second essai (NFER, 2021, 75 écoles et 123 témoins) ne retrouve pas le gain du premier.
+- Trois questions devant une image, les cent langages, Orff, Dalcroze, Suzuki, Freinet, Freudenthal : pas d'étude indépendante trouvée. Ne pas les dire « prouvés ».
+- Dessiner pour retenir : des adultes, des mots seuls.
+- Tagore, Cuisenaire, Dienes, Froebel, Vygotski, Freire : cherchés trop vite ou pas du tout, donc absents. À ajouter avec leurs sources.
+- 2, 7, 21 et 60 jours : un choix raisonnable, pas un chiffre tiré d'une étude.

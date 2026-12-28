@@ -67,7 +67,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H18](tickets/H18.md) Le sens des mots dans leur langue d’origine
 - [K27](tickets/K27.md) Sentir les nombres, la suite
 - [GR16](tickets/GR16.md) Le safari de près, la suite : capucin, toucan, vipère, museau du caïman
-- [K26](tickets/K26.md) Les meilleures pédagogies
 - [GR18](tickets/GR18.md) La scène : un haka, avec des personnes maories
 - [M7](tickets/M7.md) Les grandes découvertes : relire les faits dits de mémoire
 - [P13](tickets/P13.md) Cahier : de plus grandes figures sur tablette
