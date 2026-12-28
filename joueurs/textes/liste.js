@@ -7,6 +7,7 @@ window.LANGUES = {
   pages: {
     en: {
       "jeu-3d-cubes/": ["jeu-3d-cubes"],
+      "jeu-chimie/": ["jeu-chimie"],
       "jeu-cristaux/": ["jeu-cristaux"],
       "jeu-mythes/": ["jeu-mythes","jeux"],
       "jeu-train/": ["jeu-train"],
@@ -24,6 +25,7 @@ window.LANGUES = {
       "creuser",
       "defis",
       "jeu-3d-cubes",
+      "jeu-chimie",
       "jeu-cristaux",
       "jeu-mythes",
       "jeu-train",
