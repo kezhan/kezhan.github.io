@@ -43,6 +43,7 @@ main { padding-top: var(--haut); min-height: 100%; }
 .gros.clair { background: #fff; color: var(--encre); box-shadow: 0 5px 0 #c3c9e6, 0 8px 16px rgba(10, 15, 40, .3); }
 .gros:disabled { opacity: .45; }
 .gros svg { width: 26px; height: 26px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.versBelle { text-decoration: none; } #accueil .versBelle { margin: 4px 0 12px; }
 .petit { font-size: 15px; opacity: .8; margin: 0; }
 
 /* ----- accueil : le cahier, la trousse, les deux âges ----- */

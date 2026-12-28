@@ -60,6 +60,12 @@
     ['h:chiffres', 'f:romain', 'La même année s’écrit en lettres romaines ou avec nos dix chiffres : compare la longueur !'],
     ['h:egal', 's:equilibre', 'Le signe égal est une balance bien droite : autant d’un côté que de l’autre.'],
     ['h:egal', 'p:gateau', 'Deux traits égaux, deux parts égales. Mais égal, est-ce toujours juste ?'],
+    ['h:zero', 's:decimaux', 'Dans 2,05, le zéro dit qu’il n’y a aucun dixième : après la virgule aussi, il garde la place.'],
+    ['h:septembre', 's:partager', 'Partager 30 jours en semaines de 7 laisse un reste de 2 : le mois suivant commence un autre jour.'],
+    ['f:arbre', 'g:archimede', 'Le tour d’un tronc rond fait un peu plus de trois fois sa largeur : c’est pi, qu’Archimède a cherché.'],
+    ['f:angle', 'g:euclide', 'Une feuille pliée deux fois donne un angle droit : une figure qu’Euclide explique avec des raisons.'],
+    ['x:sel', 'j:jeu-3d-cubes', 'Un cristal de sel est souvent un petit cube : six faces carrées, comme les blocs de l’architecte.'],
+    ['f:flocon', 'j:jeu-formes', 'Un flocon a presque toujours six côtés : dans l’atelier des formes, cette figure s’appelle un hexagone.'],
     ['h:quatrevingts', 's:paquets', 'Quatre-vingts, c’est quatre paquets de vingt : une multiplication se cache dans le mot.'],
     ['h:poubelle', 's:hertz', 'Monsieur Poubelle, Monsieur Hertz : le nom d’une personne est devenu un mot de tous les jours.'],
     ['h:sandwich', 's:ohm', 'Le comte de Sandwich, le savant Georg Ohm : chacun a donné son nom à quelque chose.'],
@@ -382,6 +388,7 @@
     pakicetus: { '3d-dinos': 'Au musée, un os très ancien raconte un animal : le pakicetus en fait partie.', '3d-ocean': 'Les baleines de la plongée ont eu des parents à quatre pattes, comme le pakicetus.' }
   };
   var QUESTIONS = [
+    ['Pourquoi le Corbeau lâche-t-il son fromage ?', 'l:corbeau'], ['Comment un géant peut-il être blessé par « Personne » ?', 'l:cyclope'], ['Qui a caché toute la sagesse du monde dans un pot ?', 'l:ananse'],
     ['Pourquoi septembre veut-il dire sept ?', 'h:septembre'], ['Pourquoi une corde courte sonne-t-elle plus aigu ?', 'n:corde'], ['Pourquoi y a-t-il soixante minutes dans une heure ?', 'h:soixante'], ['Pourquoi le métal paraît-il plus froid que le bois ?', 'f:metal'],
     ['Qui se cache dans le mot « poubelle » ?', 'h:poubelle'], ['Pourquoi un énorme bateau flotte-t-il ?', 'x:bateau'], ['Le Soleil se lèvera-t-il demain ?', 'p:soleil'], ['D’où viennent les couleurs de l’arc-en-ciel ?', 'c:arc-en-ciel'],
     ['Quel animal se cache dans la lettre A ?', 'h:alphabet'], ['Pourquoi le pop-corn éclate-t-il ?', 'c:pop-corn'], ['Peut-on savoir à combien est l’orage ?', 'f:eclair'], ['Qui est arrivé d’abord : l’orange, ou la couleur orange ?', 'h:orange'],

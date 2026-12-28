@@ -1,0 +1,44 @@
+/* Le cahier de belle écriture : les mêmes bois, papier et encre que le cahier d'écriture (style.css), en feuilles que l'on tourne. */
+#consigne { margin: 0; font-size: inherit; }
+body[data-ecran] { overflow-x: hidden; } body.fige { overflow: hidden; }
+#onglets { position: sticky; z-index: 4; top: 0; margin-top: var(--haut); display: flex; justify-content: center; gap: 8px; padding: 12px max(10px, env(safe-area-inset-right)) 8px max(10px, env(safe-area-inset-left)); background: linear-gradient(180deg, #2f4372 70%, rgba(47, 67, 114, 0)); }
+body #regle + #onglets { top: var(--haut); } main { padding-top: 0; }
+#onglets button { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 16px; border-radius: 24px; background: rgba(255, 255, 255, .14); color: #fff; font-weight: 800; font-size: 17px; line-height: 1.05; }
+#onglets svg { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#onglets [aria-pressed="true"] { background: #fffdf6; color: #1f2f9c; box-shadow: 0 3px 0 #f2c75c; }
+main > section { max-width: 1120px; margin: 0 auto; padding: 4px max(12px, env(safe-area-inset-right)) calc(40px + var(--bas)) max(12px, env(safe-area-inset-left)); }
+#langues { display: flex; gap: 8px; overflow-x: auto; padding: 6px 2px 12px; scrollbar-width: none; } #langues::-webkit-scrollbar { display: none; }
+#langues button { flex: none; min-height: 46px; min-width: 60px; padding: 4px 16px; border-radius: 12px 12px 4px 4px; background: #d9b78a; color: #3b2f0e; font-weight: 800; font-size: 17px; } #langues [aria-pressed="true"] { background: #fffdf6; color: #1f2f9c; box-shadow: 0 5px 0 #e2574c; }
+#sansVoix { margin: 0 0 10px; color: #dfe5ff; font-size: 16px; }
+
+.feuille { margin: 0 0 16px; padding: 12px 16px 16px; border-radius: 14px; background: linear-gradient(90deg, transparent 0 7px, rgba(240, 141, 141, .55) 7px 9px, transparent 9px), var(--papier); box-shadow: 0 6px 18px rgba(8, 12, 34, .35); }
+.feuille h2, #mur h2 { margin: 0 0 10px; font-size: 21px; line-height: 1.15; font-weight: 800; color: #27348b; } .feuille h2 em { font-style: normal; font-weight: 700; font-size: 16px; color: #1f7a4e; } #mur h2 { color: #fff; margin: 14px 0 10px; }
+.geste { margin: -4px 0 12px; font-size: 17px; line-height: 1.3; max-width: 62ch; }
+.rangee { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; } .rangee.large { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.carte { position: relative; display: grid; grid-template-rows: 1fr auto; align-items: center; justify-items: center; min-height: 116px; padding: 10px 10px 6px; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 2px #d3d9f8, 0 3px 0 #d3d9f8; overflow: hidden; color: #2a2f4a; }
+.carte:active { transform: translateY(2px); } .carte .im { width: 52px; height: 52px; } .carte .im svg, .carte .im img { width: 100%; height: 100%; } .carte:has(.im) { grid-template-rows: auto 1fr auto; }
+.carte .ecrit { width: 100%; height: 56px; display: flex; align-items: center; justify-content: center; } .carte .ecrit > svg { max-width: 100%; max-height: 100%; height: 56px; }
+.ecrit > svg, .collage svg { fill: none; stroke: #1f2f9c; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; } .ecrit > svg .lg, .collage svg .lg { stroke: #d3d9f8; stroke-width: 4; }
+.carte canvas { width: 100%; height: 56px; } .carte .han { font: 400 44px/1 "Kaiti SC", KaiTi, STKaiti, "Noto Serif SC", serif; color: #1f2f9c; }
+.carte small, .page small { min-height: 18px; font-size: 15px; font-weight: 500; line-height: 1.15; color: #4a5174; }
+.carte .et { position: absolute; top: 5px; right: 9px; font-style: normal; font-size: 17px; letter-spacing: -1px; color: #d99a10; }
+.carte.faite { box-shadow: inset 0 0 0 2px #9fd8b8, 0 3px 0 #9fd8b8; } .carte.ici { box-shadow: inset 0 0 0 4px #e2574c, 0 4px 0 #a93a31; }
+#alphabet { display: grid; grid-template-columns: repeat(13, minmax(44px, 1fr)); gap: 6px; margin: 0 0 14px; } #alphabet button { height: 44px; min-width: 44px; border-radius: 10px; background: #eef0fc; color: #27348b; font-weight: 800; font-size: 19px; padding: 0; } #alphabet [aria-pressed="true"] { background: #e2574c; color: #fff; }
+.lettrine { padding: 8px 8px 6px; } .lettrine > svg, .lettrine canvas { grid-area: 1 / 1; width: 100%; height: auto; aspect-ratio: 1; } .lettrine .pale { fill: none; stroke: #c9cfe8; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+
+#histoires:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 14px; padding-top: 6px; } #histoires .feuille { margin: 0; display: flex; flex-direction: column; } #histoires p { margin: 0 0 14px; font-size: 18px; line-height: 1.35; flex: 1; }
+.collage { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 12px; } .collage svg { height: 92px; width: auto; } .collage b { font-size: 28px; color: #e2574c; } .collage .ne svg { stroke: #c0392b; height: 112px; }
+.boutons { display: flex; flex-wrap: wrap; gap: 10px; } .histoire .gros { font-size: 18px; padding: 6px 18px; }
+
+#bilan { margin: 6px 0 4px; color: #fff; font-size: 19px; line-height: 1.3; }
+.page { display: flex; flex-direction: column; justify-content: center; gap: 4px; align-items: center; padding: 8px; border-radius: 12px; background: var(--papier); box-shadow: 0 5px 14px rgba(8, 12, 34, .35); } .page .toile { height: 116px; } .page.carre .toile { height: auto; aspect-ratio: 1; width: 100%; }
+.toile { position: relative; display: block; width: 100%; } .toile canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .toile > svg { width: 100%; height: 100%; }
+#vue { position: fixed; z-index: 30; inset: 0; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(16, 22, 48, .78); }
+#vue .cadre { width: min(860px, 100%); max-height: 100%; overflow: auto; padding: 16px 18px 20px; border-radius: 18px; background: var(--papier); } #vueTitre { margin: 0 0 8px; font-size: 24px; color: #27348b; }
+#vueToiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin-bottom: 16px; } #vueToiles figure { margin: 0; } #vueToiles .toile { height: min(34vh, 240px); background: #fff; border-radius: 10px; box-shadow: inset 0 0 0 2px #d3d9f8; } #vueToiles .toile.carre { height: min(46vh, 340px); width: min(46vh, 340px); margin: 0 auto; max-width: 100%; } figcaption { margin-top: 4px; text-align: center; font-size: 16px; }
+
+@media (max-width: 760px) { #onglets { gap: 6px; } #onglets button { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 2px; padding: 5px 4px; border-radius: 14px; font-size: 13px; text-align: center; } #onglets svg { width: 22px; height: 22px; } #alphabet { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); } }
+@media (max-width: 420px) { .rangee, .rangee.large { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .feuille { padding: 10px 12px 14px 16px; } }
+@media (max-height: 430px) { #onglets { position: static; padding: 8px 10px 4px; } #onglets button { flex-direction: row; min-height: 44px; } }
+@media (max-width: 420px) { #vue .gros { flex: 1 1 100%; } }
+@media (max-height: 430px) { #vue .gros { min-height: 44px; font-size: 16px; padding: 4px 14px; } #vue .cadre { padding: 10px 14px; } #vueToiles { margin-bottom: 8px; } #vueToiles .toile { height: 40vh; } }

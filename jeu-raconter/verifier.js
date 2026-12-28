@@ -42,6 +42,8 @@ const mi = fs.readFileSync(path.join(R, 'joueurs/missions.js'), 'utf8'), motif =
 
 /* ---------- les petites histoires des mots, lues chez jeu-origines ---------- */
 if (fs.existsSync(path.join(R, 'jeu-origines/histoires.js'))) { const P = (m => m.Petites || m)(require('../jeu-origines/histoires.js')); ok(P.L.length > 9 && P.L.every(h => re.test('raconter/mot-' + h.id + '/parent') && ('Raconter : ' + h.nom).length <= 60 && h.etonne && h.c), 'chacune peut se raconter'); }
+/* ---------- les grands récits, lus chez jeu-recits ---------- */
+if (fs.existsSync(path.join(R, 'jeu-recits/recits.js'))) { const Q = (m => m.Recits || m)(require('../jeu-recits/recits.js')); ok(Q.L.length >= 7 && Q.L.every(h => re.test('raconter/recit-' + h.id + '/parent') && ('Raconter : ' + h.nom).length <= 60 && h.raconte.length === 3 && h.raconte.every(t => t.length <= 175)), 'chaque grand récit peut se raconter'); }
 
 /* ---------- les sources ---------- */
 const src = fs.readFileSync(path.join(R, 'outils-jeux/sources.md'), 'utf8'), ici = src.split(/^## /m).find(s => /jeu-raconter/.test(s.split('\n')[0])) || ''; ok(/extraits seulement/.test(ici), 'sources.md dit ce qui a été lu'); de('vrai').forEach(x => ok(new RegExp('^- ' + x.id + ' : .+(https?://|déjà relu)', 'm').test(ici), 'sources.md : ' + x.id));
