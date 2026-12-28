@@ -293,6 +293,11 @@
     ['v:enclos', 's:replis', 'Avec le même tour, l’aire change beaucoup ; ton corps replie ses surfaces pour en loger énormément.'],
     /* ---------- d'un jeu à l'autre ---------- */
     ['j:academia', 'j:jeu-programme', 'Ce que l’on apprend au cahier de l’école sert à rallumer les lumières d’Académia.'],
+    ['g:stevin', 'j:jeu-programme', 'Dans le cahier, 3 et 6 dixièmes devient 3,6 : c’est l’idée que Stevin a répandue en Europe.'],
+    ['s:decimaux', 'j:jeu-programme', 'Dans le cahier, on colorie des dixièmes et des centièmes : la virgule arrive après, pour l’écrire plus vite.'],
+    ['h:soixante', 'j:jeu-programme', 'De 9 h 45 à 11 h, le cahier passe par l’heure pile, car une heure est pleine à soixante minutes.'],
+    ['j:jeu-films', 'j:jeu-programme', 'Le film montre pourquoi on pose une retenue, et le cahier la fait écrire colonne par colonne.'],
+    ['j:jeu-hasard', 'j:jeu-programme', 'Dans le cahier, on remplit un sac de boules pour régler ses chances ; le jeu du hasard les met à l’épreuve.'],
     ['j:jeu-notions', 'j:jeu-programme', 'La carte montre comment une idée grandit, le cahier la travaille ligne par ligne.'],
     ['j:cartes', 'j:jeu-experiences', 'Une carte des sciences étonne, une expérience à la maison permet d’essayer.'],
     ['j:academia', 'j:jeu-echecs', 'Un combat d’Académia, une partie d’échecs : réfléchis d’abord, attaque ensuite.'],
