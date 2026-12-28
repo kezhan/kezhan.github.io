@@ -418,6 +418,8 @@
     ['g:euclide', 's:coins', 'Le livre d’Euclide prouve que les trois coins d’un triangle font toujours un demi-tour. Le papier déchiré le montre.', '', 'sert'],
     ['g:galilee', 's:deuxdes', 'Des joueurs se demandaient quel total de dés sort le plus. Galilée a compté toutes les façons, une par une.', '', 'sert'],
     ['g:descartes', 's:vase', 'Descartes a relié les courbes et les calculs. La courbe du vase dit, point après point, la hauteur de l’eau.', '', 'sert'],
+    ['g:archimede', 's:encoreun', 'Archimède a inventé des noms pour des nombres géants, assez grands pour compter tout le sable du monde.', '', 'sert'],
+    ['g:galilee', 's:paires', 'Galilée a donné à chaque nombre son carré, et personne ne restait seul. C’est la même surprise qu’avec les doubles.', '', 'sert'],
     ['g:newton', 's:tranches', 'Newton a compris comment additionner une infinité de tranches minuscules. Leibniz aussi, de son côté.'],
     ['r:rythme', 's:collier', 'Un rythme est un collier de sons : quand on a trouvé le morceau qui revient, on sait déjà ce qui vient après.'],
     ['r:motif', 's:collier', 'Une forme qui se répète sur un mur, trois perles qui se répètent sur un fil : il suffit de connaître le morceau qui revient.']
@@ -477,7 +479,7 @@
     ['Le papier peut-il porter un livre ?', 'x:pont'], ['Est-ce que les animaux ont des prénoms ?', 'c:dauphin'], ['Faut-il croire ses yeux ?', 'p:verifier'], ['Hippopotame : pourquoi un nom si long ?', 'h:hippopotame'],
     ['Une plante mange-t-elle la terre ?', 's:saule'], ['Pourquoi le pain moisit-il ?', 'x:moisi'], ['L’homme descend-il du singe ?', 's:cousins'], ['Où vont les feuilles mortes ?', 's:feuillemorte'], ['Pourquoi ton cœur bat-il plus vite quand tu cours ?', 's:pouls'],
     ['La chauve-souris est-elle un oiseau ?', 's:ranger'], ['Pourquoi se laver les mains quand elles ont l’air propres ?', 's:mains'], ['De quoi une graine a-t-elle besoin pour se réveiller ?', 'x:haricot'], ['Pourquoi un chaton ressemble-t-il un peu à ses deux parents ?', 's:ressembler'], ['Comment un vaccin prépare-t-il le corps ?', 's:vaccin'],
-    ['Un quart de tarte est-il plus gros qu’un tiers ?', 's:pluspetit'], ['Après cinq piles de suite, face est-elle obligée ?', 's:memoire'], ['Une pizza deux fois plus large, c’est combien de pizza ?', 's:disque'], ['Avec quoi mesurait-on avant le mètre ?', 's:boutabout'], ['Pourquoi le sept sort-il si souvent avec deux dés ?', 's:deuxdes'], ['Peut-on ajouter sans fin sans jamais dépasser un ?', 's:sansfin'], ['Ton visage est-il pareil des deux côtés ?', 's:pliage'], ['Combien de grains de blé sur un échiquier ?', 's:doubler'],
+    ['Un quart de tarte est-il plus gros qu’un tiers ?', 's:pluspetit'], ['Après cinq piles de suite, face est-elle obligée ?', 's:memoire'], ['Une pizza deux fois plus large, c’est combien de pizza ?', 's:disque'], ['Avec quoi mesurait-on avant le mètre ?', 's:boutabout'], ['Pourquoi le sept sort-il si souvent avec deux dés ?', 's:deuxdes'], ['Y a-t-il un plus grand nombre ?', 's:encoreun'], ['Peut-on ajouter sans fin sans jamais dépasser un ?', 's:sansfin'], ['Ton visage est-il pareil des deux côtés ?', 's:pliage'], ['Combien de grains de blé sur un échiquier ?', 's:doubler'],
     ['Pourquoi une photo est-elle à l’envers dans la boîte noire ?', 's:stenope'],
     ['Combien de lettres faut-il pour écrire tous les mots ?', 's:vingtsix'],
     ['Ton œil glisse-t-il ou saute-t-il quand tu lis ?', 's:sauts'],
