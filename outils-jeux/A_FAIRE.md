@@ -11,6 +11,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## D’urgence (demandé le 26 décembre)
 - [B1](tickets/B1.md) Bilingual games: French and English
+- English, about ten games each, in the order of the threads: [B2](tickets/B2.md), [B3](tickets/B3.md), [B4](tickets/B4.md), [B5](tickets/B5.md), [B6](tickets/B6.md), [B7](tickets/B7.md), [B8](tickets/B8.md), [B9](tickets/B9.md), [B10](tickets/B10.md), [B11](tickets/B11.md), [B12](tickets/B12.md), [B13](tickets/B13.md), [B14](tickets/B14.md) ; shared pages left: [B15](tickets/B15.md) ; search engines (hreflang): [B16](tickets/B16.md)
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
 - [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments, le dehors et les six épreuves sont faits ; reste l’essai sur une vraie tablette, avec l’auteur)
 

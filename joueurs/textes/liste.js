@@ -18,6 +18,7 @@ window.LANGUES = {
   fichiers: {
     en: [
       "accueil",
+      "cartes",
       "commun",
       "creuser",
       "defis",

@@ -35,10 +35,27 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 | Chercher et vérifier une vidéo | `python3 outils-jeux/youtube.py "…"` |
 | Les phrases luxembourgeoises et leurs sons | `node jeu-langues/outils/phrases_lod.js` |
 | Titres, descriptions, plan du site, pages pour les parents : le contrôle | `node outils-jeux/trouver.js`, `--ecrire` pour refaire les pages |
+| Les textes des autres langues : rien d'oublié, rien d'orphelin, rien qui déborde | `node outils-jeux/langues.js`, `… ecrans jeu-x`, `… jouer jeu-x/outils/jouer.js` |
 | L'icône de l'application | `node jeux/outils/icone.js ilot-nature` |
 | Sculpter une créature | `academia/outils3d/creatures.py` : son en-tête dit tout, avec `MESHOPT` |
 
+## Traduire un jeu
+Le jeu reste écrit en français, on n'y touche pas. `joueurs/langues.js` remplace à l'écran, dans la voix et dans les `canvas` chaque phrase française par celle du fichier de la langue ; le code du jeu, lui, relit toujours du français (`textContent`, `getAttribute`…).
+1. `node outils-jeux/langues.js extraire jeu-x` : les phrases du jeu. Les écrire dans `joueurs/textes/en/jeu-x.js`, `"phrase française": "English sentence"`. Modèles : `jeu-train.js`, `jeu-mythes.js`, `jeu-3d-cubes.js`. Les mots de tous les jeux (Jouer, Bravo…) sont dans `commun.js`.
+2. Une phrase assemblée est un modèle : `"Encore {n} points"`. `{n}` nombre, `{h}` heure, `{d}` date, `{x}` texte traduit à son tour, `{=x}` gardé tel quel (un prénom). À droite : `{n?point|points}` accorde, `{x^}` met une majuscule, `{x_}` une minuscule.
+3. Une phrase avec du gras se traduit entière, ses balises numérotées : `"Il reste <1>{n}</1> pommes"`. Plusieurs phrases connues à la suite se traduisent une par une.
+4. On écrit pour un enfant : court, naturel, orthographe britannique. Une blague, une rime, l'origine d'un mot s'adaptent. Un jeu qui apprend le français garde ses mots français : `garde: ['chat', …]` ; dans la page, tout ce qui porte `lang="fr"` reste tel quel, écrit et dit.
+5. Autres réglages, à la fin du fichier : `avec: ['jeux']` (un autre fichier en plus), `pareil: [...]` (identique exprès), `composes: ['^Et ']` (morceau que le contrôle ne retrouve pas dans le code), `ignore`, `css` (un détail pour cette langue seule).
+6. `node outils-jeux/langues.js --ecrire` refait `joueurs/textes/liste.js` (sur un conflit : la même commande). C'est là que la page devient traduite ; avant, elle reste entièrement en français.
+7. `node outils-jeux/langues.js jeu-x` : une phrase sans traduction, ou dont le français a changé. Le jeu change sa phrase ? On change la clé.
+8. `node outils-jeux/langues.js ecrans jeu-x` : français resté à l'écran, texte qui déborde plus qu'en français. `node outils-jeux/langues.js jouer jeu-x/outils/jouer.js …` : le robot du jeu en anglais ; il compare du français, et finit par la liste des phrases oubliées.
+9. Regarder : `/jeu-x/?langue=en`. Une phrase oubliée se montre en français, entière, jamais une clé ni un blanc.
+10. Une autre langue (allemand, chinois…) : un dossier `joueurs/textes/de/` avec `fiche.json` (nom, drapeau, voix, nombres, heures) et ses fichiers. Aucun code à changer. Le luxembourgeois n'a pas de `voix` dans sa fiche : l'appareil ne parle jamais à sa place.
+
+Le choix est gardé par enfant dans `joueurs-langue-ID` ; sans joueur, dans `joueurs-langue`. Une nouvelle page reçoit le drapeau avec `<header data-langue>` ; les jeux l'ont déjà, à l'entrée.
+
 ## Les pièges déjà rencontrés
+- Un robot qui lit le texte par Playwright (`locator.textContent()`) voit l'anglais ; par `page.evaluate`, le français.
 - La partie complète de `jeu-mesures/outils/jouer.js` est très longue : `--vite` suffit. Les vérificateurs des langues tirent des millions de questions : les lancer en arrière-plan.
 - `Joueurs.lire` ne rend que des objets : une valeur simple se garde dans un objet (`{ ton: 1 }`).
 - Un `id` en double dans `parents.html` casse un bouton sans rien dire : le robot des jouets le contrôle.
