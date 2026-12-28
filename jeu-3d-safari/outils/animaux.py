@@ -42,32 +42,39 @@ def membre_de(profil, nom, parent, x, y, H, gros=1.0, serre=0.0, **k):
 # ------------------------------------------------------------------ lion : 1,1 m au garrot, une crinière
 def lion_peau(c, u, cy, p):
     if u < 0.9: return mel(lin('#3a2414'), c, doux((u - 0.5) / 0.4))        # le pinceau de la queue
-    if p[0] > 1.86 and p[2] < 1.235: return mel(c, BLANC, .8 * doux((p[0] - 1.86) / .05))             # les babines et le menton clairs
     return c
 
 def lion_volumes(P, C):
     pal = P.spec['coul']; f, cl = pal['flanc'], lin('#f3e6cc'); cr, cr2 = lin('#8a4f1c'), lin('#4a2810')
-    P.deux(lambda F: boule_f(F, (1.965, .036, 1.185), (.075, .05, .046), cl, TETE)); boule_f(P.fondre(), (1.93, 0, 1.13), (.07, .055, .04), cl, TETE)
-    P.deux(lambda F: boule_f(F, (1.80, .085, 1.24), (.09, .06, .09), f, TETE)); P.deux(lambda F: boule_f(F, (1.845, .06, 1.385), (.045, .038, .026), pal['dos'], TETE))
-    F = P.fondre(); L = [(.92, .92, .2, .30), (1.08, 1.02, .30, .40), (1.26, 1.10, .345, .43), (1.44, 1.17, .335, .40), (1.58, 1.255, .285, .32), (1.70, 1.30, .215, .235)]      # la crinière : elle descend sur la poitrine et encadre la face
+    P.deux(lambda F: boule_f(F, (2.075, .048, 1.195), (.090, .060, .058), cl, TETE)); boule_f(P.fondre(), (2.075, 0, 1.115), (.080, .064, .046), cl, TETE)      # les grosses babines, le menton
+    P.deux(lambda F: boule_f(F, (1.85, .105, 1.255), (.10, .068, .10), f, TETE)); P.deux(lambda F: boule_f(F, (1.885, .072, 1.422), (.055, .042, .026), pal['dos'], TETE)); boule_f(P.fondre(), (2.02, 0, 1.315), (.13, .052, .030), f, TETE)      # les pommettes, l'arcade, le nez long et large
+    F = P.fondre(); L = [(.92, .92, .2, .30), (1.08, 1.02, .30, .40), (1.26, 1.10, .345, .43), (1.44, 1.17, .345, .41), (1.58, 1.255, .305, .335), (1.71, 1.31, .235, .25)]      # la crinière : elle descend sur la poitrine et encadre la face
     us = np.linspace(0, 5, 26); L = np.array(L); V = np.array([spline(L, u) for u in us])
     tube(F, [(v[0], 0, v[1]) for v in V], V[:, 2], V[:, 3], n=30, coul=lambda i, cy, p: mel(mel(cr2, cr, .55 + .45 * cy), lin('#b87a34'), .7 * doux((p[0] - 1.6) / .1)), poids=lambda i, p: {'poitrine': 1 - doux((p[0] - 1.0) / .3), 'cou1': doux((p[0] - 1.0) / .3) * (1 - doux((p[0] - 1.45) / .2)), 'tete': doux((p[0] - 1.45) / .2)})
 
+def lion_teinte(c, p):
+    x, y, z = p; y = abs(y)
+    if x < 1.8: return c
+    b = doux((x - 1.93) / .06) * doux((1.262 - z - .3 * max(0, y - .05)) / .035); c = np.append(mel(c, BLANC, .85 * b), c[3])                       # les babines et le menton clairs
+    o = math.exp(-((y - .072) ** 2 + (z - 1.345) ** 2 * 2) / .0009); return np.append(mel(c, BLANC, .55 * o), c[3])      # un croissant clair sous l'œil
+
 def lion_extras(F, C, fine):
-    pal = LION['coul']
-    paire(F, lambda: pavillon(F, (1.66, .115, 1.40), (-.05, .55, .8), (1, .35, .1), .13, .062, lambda s: math.sin(math.pi * (.3 + .62 * s)) ** .6, .03, pal['dos'], lin('#5a4030'), TETE, bord=pal['flanc']))
-    truffe(F, fine, 1.236, (.022, .042, .026), nu(lin('#5a3430')), 10, 6)
-    paire(F, lambda: bouche(F, fine, [(2.035, 1.185), (1.985, 1.165), (1.92, 1.165), (1.86, 1.185)], .007, nu(lin('#2a1814'))))
+    pal = LION['coul']; tr = nu(lin('#2a1814'))
+    paire(F, lambda: pavillon(F, (1.655, .125, 1.435), (-.05, .55, .8), (1, .35, .1), .125, .064, lambda s: math.sin(math.pi * (.3 + .62 * s)) ** .6, .03, pal['dos'], lin('#5a4030'), TETE, bord=pal['flanc']))
+    nez_felin(F, fine, 1.262, .050, .040, nu(lin('#7a4a42')), nu(lin('#1c100e')), .011)
+    trait(F, fine, [(2.17, 0, 1.225), (2.17, 0, 1.195), (2.16, 0, 1.172)], .0055, tr, n=4)
+    paire(F, lambda: trait(F, fine, [(2.16, .002, 1.172), (2.14, .045, 1.152), (2.05, .085, 1.150), (1.95, .095, 1.172)], .0065, tr, n=9))
+    paire(F, lambda: moustaches(F, fine, 2.085, 1.225, .20, .0022, nu(lin('#fbf6ea')), 4))
 
 COUSSIN = lambda L, l, h, c=None, dg=4, av=.0: patte_large(L, l, h, dg, av, c)
 LION = dict(
-    nom='lion', cible=1735, rayon=.045,
+    nom='lion', cible=1560, rayon=.045,
     corps=[(-1.28, .42, .05, .05, .05), (-1.18, .4, .055, .06, .06), (-1.0, .42, .024, .024, .024), (-.72, .58, .026, .026, .026), (-.45, .86, .034, .034, .034),
            (-.3, 1.0, .13, .1, .16), (0, 1.02, .2, .17, .25), (.5, 1.0, .21, .16, .26), (.95, 1.02, .23, .19, .34), (1.22, 1.08, .2, .19, .28),
-           (1.45, 1.22, .15, .16, .18), (1.66, 1.32, .15, .145, .16, 2.2), (1.8, 1.31, .125, .115, .15, 2.3), (1.9, 1.255, .08, .075, .115, 2.4), (1.98, 1.235, .066, .05, .09, 2.4), (2.04, 1.222, .045, .03, .06)],
-    os=chaine(['bassin', 'dos', 'poitrine', 'cou1', 'tete'], [6, 7, 8, 9, 11, 15], None) + chaine(['queue1', 'queue2', 'queue3', 'queue4'], [5, 4, 3, 2, 0], 'bassin'),
-    yeux=[(1.875, 1.325, .023, .5, .5)],
-    coul=dict(dos=lin('#c08c3c'), flanc=lin('#d6a552'), ventre=lin('#f0dcae'), patte_sombre=0), peau=lion_peau, volumes=lion_volumes, extras=lion_extras,
+           (1.45, 1.22, .16, .165, .18), (1.66, 1.33, .165, .15, .17, 2.2), (1.81, 1.33, .15, .122, .165, 2.3), (1.95, 1.282, .100, .088, .14, 2.5), (2.06, 1.262, .086, .062, .125, 2.6), (2.13, 1.252, .078, .046, .108, 2.6), (2.165, 1.245, .055, .032, .078, 2.4)],
+    os=chaine(['bassin', 'dos', 'poitrine', 'cou1', 'tete'], [6, 7, 8, 9, 11, 16], None) + chaine(['queue1', 'queue2', 'queue3', 'queue4'], [5, 4, 3, 2, 0], 'bassin'),
+    yeux=[(1.9, 1.366, .025, .55, .7, .078)],
+    coul=dict(dos=lin('#c08c3c'), flanc=lin('#d6a552'), ventre=lin('#f0dcae'), patte_sombre=0), peau=lion_peau, teinte=lion_teinte, volumes=lion_volumes, extras=lion_extras,
     pattes=[
         membre_de('felin_ar', 'ar', 'bassin', -.08, .15, .98, serre=.03, bout=COUSSIN(.17, .13, .075, av=.02), dessus=None),
         membre_de('felin_av', 'av', 'poitrine', 1.1, .16, .98, serre=.03, bout=COUSSIN(.19, .15, .08, av=.02), dessus=None),
@@ -95,7 +102,7 @@ def zebre_volumes(P, C):
 
 def zebre_extras(F, C, fine):
     n = 26; d0 = len(F.v)
-    crete(F, C, 8.7, 11.75, n, .12, .026, lambda t, cy: (NOIR if math.sin(t * 34) > -.1 else BLANC) if cy < .6 else NOIR, h0=.98, dents=.12)      # la crinière dressée, courte comme une brosse
+    crete(F, C, 8.7, 11.75, n, .12, .026, lambda t, cy: BLANC if cy < .8 else NOIR, h0=.98, dents=.06); F.raye = range(d0, len(F.v))      # la crinière dressée, courte comme une brosse : les rayures du cou y montent
     paire(F, lambda: pavillon(F, (1.70, .055, 1.955), (-.18, .32, 1), (1, .5, .2), .17, .045, lambda s: math.sin(math.pi * (.24 + .72 * s)) ** .75, .03, BLANC, lin('#3a2c28'), TETE, bord=NOIR))
     paire(F, lambda: boule(F, sur_peau(fine, 2.27, 1.575)[0] + (.004, -.004, 0), (.016, .008, .012), nu(lin('#0c0808')), TETE, n=8, m=5))
     paire(F, lambda: bouche(F, fine, [(2.275, 1.51), (2.22, 1.495), (2.15, 1.51)], .005, nu(lin('#0c0808'))))
@@ -129,12 +136,12 @@ def girafe_phase(v):
 def girafe_volumes(P, C):
     c = lin('#f0dcae'); m = lin('#9a7a62'); P.deux(lambda F: boule_f(F, (1.84, .055, 5.30), (.1, .04, .085), c, TETE)); P.deux(lambda F: boule_f(F, (2.22, .03, 5.115), (.055, .032, .04), m, TETE)); boule_f(P.fondre(), (2.2, 0, 5.045), (.06, .04, .028), m, TETE)
     P.deux(lambda F: boule_f(F, (-.68, .17, 2.4), (.36, .16, .42), c, {'bassin': 1.0})); P.deux(lambda F: boule_f(F, (.52, .17, 2.75), (.26, .13, .42), c, {'poitrine': 1.0}))
-    P.deux(lambda F: tube(F, [(1.70, .055, 5.36), (1.665, .062, 5.5), (1.655, .064, 5.565)], [.03, .021, .024], n=16, coul=lambda i, cy, p: mel(c, NOIR, i / 2), poids=lambda i, p: TETE))        # deux cornes couvertes de peau : les ossicônes
+    P.deux(lambda F: tube(F, [(1.70, .052, 5.35), (1.672, .060, 5.45), (1.658, .064, 5.525)], [.040, .031, .032], n=16, coul=lambda i, cy, p: mel(c, NOIR, i / 2), poids=lambda i, p: TETE))        # deux cornes couvertes de peau : les ossicônes
 
 def girafe_extras(F, C, fine):
     crete(F, C, 9.2, 14.6, 30, .085, .024, lin('#8a4f22'), h0=.98, dents=.12)
     paire(F, lambda: pavillon(F, (1.70, .085, 5.33), (-.35, 1, .22), (1, .3, .1), .2, .05, lambda s: math.sin(math.pi * (.2 + .76 * s)) ** .8, .03, lin('#e6cf9c'), lin('#7a5c4c'), TETE))
-    paire(F, lambda: boule(F, (1.655, .064, 5.575), (.028, .028, .02), NOIR, TETE, n=8, m=5))
+    paire(F, lambda: boule(F, (1.655, .065, 5.530), (.036, .035, .024), NOIR, TETE, n=8, m=5))
     paire(F, lambda: boule(F, sur_peau(fine, 2.265, 5.13)[0], (.018, .006, .008), nu(lin('#2a1a16')), TETE, n=7, m=4)); paire(F, lambda: bouche(F, fine, [(2.28, 5.075), (2.22, 5.065), (2.12, 5.085)], .006, nu(lin('#3a2420'))))
 
 GIRAFE = dict(
@@ -228,35 +235,41 @@ def elephant(bebe=False):
 def jaguar_peau(c, u, cy, p):
     if u < 0.6: return NOIR
     if u < 4.6: return mel(c, NOIR, doux(math.sin(u * 8.5 + .6) * 2.2 - .4))     # la queue : des anneaux, le bout noir
-    if p[0] > 1.32 and p[2] < .885: return mel(c, lin('#fbf4e2'), .85 * doux((p[0] - 1.32) / .05))      # les babines claires
     return c
 
 def jaguar_phase(v):
-    x, y, z = v; t = max(doux((x - .92) / .2), doux((.5 - z) / .15))
-    return (1 - t, (0 if x < -.27 else 1) * (1 - doux((x - 1.37) / .05)) * doux((z - .05) / .05))          # des rosettes sur le tronc (1), des points pleins sur la tête et les pattes (0)
+    x, y, z = v; t = max(doux((x - .80) / .14), doux((.54 - z) / .13))
+    return (1 - t, (0 if x < -.27 else 1) * (1 - doux((x - 1.419) / .05) * doux((.90 - z) / .03)) * (1 - doux((x - 1.469) / .03)) * doux((z - .05) / .05))          # des rosettes sur le tronc (1), des points pleins sur la tête et les pattes (0)
 
 def jaguar_volumes(P, C):
     f, cl = JAGUAR['coul']['flanc'], lin('#fbf4e2')
-    P.deux(lambda F: boule_f(F, (1.432, .032, .842), (.056, .042, .036), cl, TETE)); boule_f(P.fondre(), (1.40, 0, .795), (.058, .048, .032), cl, TETE)
-    P.deux(lambda F: boule_f(F, (1.24, .085, .875), (.085, .062, .085), f, TETE)); P.deux(lambda F: boule_f(F, (1.315, .05, .982), (.036, .032, .02), f, TETE))
+    P.deux(lambda F: boule_f(F, (1.468, .040, .828), (.064, .050, .042), cl, TETE)); boule_f(P.fondre(), (1.457, 0, .782), (.060, .054, .032), cl, TETE)
+    P.deux(lambda F: boule_f(F, (1.27, .098, .868), (.09, .062, .09), f, TETE)); P.deux(lambda F: boule_f(F, (1.335, .062, 1.000), (.044, .036, .020), f, TETE)); boule_f(P.fondre(), (1.419, 0, .920), (.10, .042, .024), f, TETE)
     P.deux(lambda F: boule_f(F, (-.02, .11, .68), (.21, .1, .2), f, {'bassin': 1.0})); P.deux(lambda F: boule_f(F, (.8, .12, .66), (.17, .09, .22), f, {'poitrine': 1.0}))
 
+def jaguar_teinte(c, p):
+    x, y, z = p; y = abs(y); cl = lin('#fbf4e2')
+    if x < 1.2: return c
+    b = doux((x - 1.368) / .05) * doux((.880 - z - .3 * max(0, y - .04)) / .03); o = math.exp(-((y - .060) ** 2 + (z - .935) ** 2 * 2) / .0006); return np.append(mel(c, cl, max(.9 * b, .6 * o)), c[3])      # les babines claires, un croissant sous l'œil
+
 def jaguar_extras(F, C, fine):
-    paire(F, lambda: pavillon(F, (1.17, .092, 1.015), (-.12, .5, .85), (1, .4, .1), .085, .046, lambda s: math.sin(math.pi * (.3 + .62 * s)) ** .6, .02, NOIR, lin('#e2c49a'), TETE, bord=lin('#e8b048')))
-    truffe(F, fine, .876, (.017, .032, .020), nu(lin('#a05650')), 10, 6)
-    paire(F, lambda: bouche(F, fine, [(1.485, .84), (1.45, .822), (1.40, .82), (1.35, .835)], .0055, nu(lin('#2a1814'))))
+    tr = nu(lin('#2a1814'))
+    paire(F, lambda: pavillon(F, (1.175, .100, 1.018), (-.12, .6, .75), (1, .4, .1), .072, .046, lambda s: math.sin(math.pi * (.3 + .62 * s)) ** .5, .02, NOIR, lin('#e2c49a'), TETE, bord=lin('#e8b048')))
+    nez_felin(F, fine, .876, .038, .030, nu(lin('#a8625a')), nu(lin('#1c100e')), .009)
+    trait(F, fine, [(1.520, 0, .848), (1.520, 0, .828), (1.511, 0, .812)], .0045, tr, n=4)
+    paire(F, lambda: trait(F, fine, [(1.511, .002, .812), (1.499, .035, .800), (1.436, .076, .798), (1.368, .085, .816)], .0055, tr, n=9))
     def joue():
-        for dx, dz in ((-.012, .012), (.012, .008), (-.004, -.006), (-.03, .002)): p, n = sur_peau(fine, 1.44 + dx, .85 + dz); boule(F, p, (.0042, .003, .0042), NOIR, TETE, n=5, m=3)
-    paire(F, joue)
+        for dx, dz in ((-.002, .012), (.022, .006), (-.018, -.004), (.008, -.010)): p, n = sur_peau(fine, 1.465 + dx, .838 + dz); boule(F, p, (.0042, .003, .0042), NOIR, TETE, n=5, m=3)
+    paire(F, joue); paire(F, lambda: moustaches(F, fine, 1.478, .848, .16, .0018, nu(lin('#fbf6ea')), 4))
 
 JAGUAR = dict(
     nom='jaguar', cible=2250, rayon=.045,
     corps=[(-.86, .34, .026, .026, .026), (-.78, .3, .032, .032, .032), (-.6, .3, .034, .034, .034), (-.42, .44, .038, .038, .038), (-.31, .6, .048, .046, .048),
            (-.23, .7, .12, .09, .13), (0, .74, .195, .14, .23), (.36, .715, .215, .14, .26), (.7, .73, .22, .165, .29), (.89, .78, .18, .16, .23),
-           (1.03, .86, .145, .145, .16), (1.17, .92, .14, .125, .14, 2.2), (1.29, .915, .122, .1, .13, 2.3), (1.375, .875, .08, .062, .1, 2.4), (1.445, .862, .058, .036, .068, 2.4), (1.485, .855, .036, .024, .046)],
-    os=chaine(['bassin', 'dos', 'poitrine', 'cou1', 'tete'], [6, 7, 8, 9, 11, 15], None) + chaine(['queue1', 'queue2', 'queue3', 'queue4'], [5, 4, 3, 2, 0], 'bassin'),
-    yeux=[(1.352, .935, .0215, .5, .5)], phase=jaguar_phase,
-    coul=dict(dos=lin('#d2902c'), flanc=lin('#e4a842'), ventre=lin('#f8eed6'), patte_sombre=.05), peau=jaguar_peau,
+           (1.03, .86, .152, .15, .165), (1.17, .925, .155, .13, .15, 2.2), (1.285, .922, .142, .102, .145, 2.3), (1.381, .885, .096, .068, .122, 2.5), (1.452, .868, .078, .048, .102, 2.6), (1.499, .860, .068, .036, .086, 2.6), (1.521, .855, .046, .026, .06, 2.4)],
+    os=chaine(['bassin', 'dos', 'poitrine', 'cou1', 'tete'], [6, 7, 8, 9, 11, 16], None) + chaine(['queue1', 'queue2', 'queue3', 'queue4'], [5, 4, 3, 2, 0], 'bassin'),
+    yeux=[(1.352, .960, .0215, .55, .7, .066)], phase=jaguar_phase,
+    coul=dict(dos=lin('#d2902c'), flanc=lin('#e4a842'), ventre=lin('#f8eed6'), patte_sombre=.05), peau=jaguar_peau, teinte=jaguar_teinte,
     peau_patte=lambda c, t, p, pat: mel(c, lin('#f8eed6'), .35 * (p[1] < pat['pts'][0][1] - .03)), volumes=jaguar_volumes, extras=jaguar_extras,
     pattes=[
         membre_de('felin_ar', 'ar', 'bassin', -.04, .13, .72, 1.12, serre=.02, bout=COUSSIN(.15, .125, .068, av=.02)),
@@ -265,24 +278,29 @@ JAGUAR = dict(
 
 
 # ------------------------------------------------------------------ singe capucin : 45 cm, une longue queue qui s'enroule, des mains et des pieds qui attrapent, posés à plat
-def capucin_peau(c, u, cy, p):
-    brun, sombre, creme = lin('#7a5230'), lin('#2e2018'), lin('#ead6ae')
-    if u < 6: return mel(sombre, brun, doux((u - 2) / 4))
-    p = (p[0] + .05, p[1], p[2] + .038) if p[0] > .31 else p
-    if p[0] > .36 and p[2] > .36: return mel(creme, sombre, doux((p[2] - .525 + (p[0] - .42) * .35) / .012))      # le visage clair, la calotte sombre
-    if p[0] > .27: return mel(brun, creme, .9 * doux((p[0] - .27) / .06) * (1 if cy < .5 else .35))
-    return brun
+def capucin_peau(c, u, cy, p): return mel(lin('#2e2018'), lin('#7a5230'), doux((u - 7) / 5)) if u < 13 else lin('#7a5230')
 
-CX = lambda x, y, z: (x - .05, y, z - .038)      # la tête, rentrée dans les épaules
+def capucin_teinte(c, p):
+    """La face nue et claire, un tour de poils crème, la calotte sombre qui descend en pointe sur le front ; les épaules et la gorge crème."""
+    x, y, z = p; y = abs(y); brun, sombre, creme, peau = lin('#7a5230'), lin('#2a1c14'), lin('#efdfba'), lin('#dfb094'); a = c[3]
+    if x < .16 or z < .17: return c
+    t = doux((x - .275) / .05) * doux((z - .33) / .05); k = doux((x - .19) / .07) * (.85 if z < .36 else .7) * doux((z - .2) / .06); r = mel(tuple(c[:3]), creme, max(t, k))
+    zc = .478 + min(y, .04) * .42 - max(0, .41 - x) * .55; r = mel(r, sombre, doux((x - .262) / .03) * doux((z - .40) / .02) * doux((z - zc) / .010 + .5))      # la calotte
+    if x > .40: d = math.hypot(y / .043, (z - .436) / (.040 if z > .436 else .050)); f = 1 - doux((d - .92) / .16); f *= 1 - doux((z - zc) / .010 + .5); r = mel(r, peau, .9 * f); a = 1 - .6 * f
+    return np.array(tuple(r) + (a,))
+
 def capucin_volumes(P, C):
-    creme, peau = lin('#ead6ae'), lin('#cfa07e'); sombre = lin('#2e2018')
-    boule_f(P.fondre(), CX(.425, 0, .487), (.088, .078, .078), creme, TETE); boule_f(P.fondre(), CX(.415, 0, .512), (.085, .076, .066), sombre, TETE)
-    boule_f(P.fondre(), CX(.497, 0, .447), (.03, .034, .027), peau, TETE); P.deux(lambda F: boule_f(F, CX(.478, .034, .463), (.022, .02, .018), creme, TETE)); boule_f(P.fondre(), CX(.499, 0, .497), (.016, .042, .012), creme, TETE)      # le museau court, les joues, l'arcade
-    P.deux(lambda F: boule_f(F, (-.09, .036, .30), (.062, .04, .06), lin('#7a5230'), {'bassin': 1.0})); P.deux(lambda F: boule_f(F, (.25, .04, .33), (.05, .035, .055), lin('#7a5230'), {'poitrine': 1.0}))
+    creme, peau, sombre, brun = lin('#efdfba'), lin('#dfb094'), lin('#2e2018'), lin('#7a5230')
+    boule_f(P.fondre(), (.368, 0, .462), (.074, .066, .064), sombre, TETE); boule_f(P.fondre(), (.405, 0, .440), (.040, .052, .050), peau, TETE); P.deux(lambda F: boule_f(F, (.388, .040, .424), (.036, .024, .040), creme, TETE))      # le crâne rond, la face plate, les joues poilues
+    P.deux(lambda F: boule_f(F, (.436, .021, .4695), (.013, .021, .008), peau, TETE)); boule_f(P.fondre(), (.446, 0, .416), (.030, .0285, .022), peau, TETE); boule_f(P.fondre(), (.440, 0, .397), (.024, .022, .014), peau, TETE)      # l'arcade, le museau court, le menton
+    boule_f(P.fondre(), (.452, 0, .444), (.014, .0075, .022), peau, TETE); boule_f(P.fondre(), (.470, 0, .4315), (.009, .0145, .0075), peau, TETE)      # l'arête du nez, le nez large et plat
+    P.deux(lambda F: boule_f(F, (-.09, .036, .30), (.062, .04, .06), brun, {'bassin': 1.0})); P.deux(lambda F: boule_f(F, (.25, .04, .33), (.05, .035, .055), brun, {'poitrine': 1.0}))
 
 def capucin_extras(F, C, fine):
-    paire(F, lambda: pavillon(F, CX(.408, .072, .478), (-.35, .6, .45), (.7, .8, 0), .036, .021, lambda s: math.sin(math.pi * (.28 + .64 * s)) ** .6, .008, lin('#c99a78'), lin('#a06a52'), TETE, n=5, m=4))
-    paire(F, lambda: boule(F, sur_peau(fine, .4715, .419)[0] * (1, 0, 1) + (.0015, .007, .001), (.003, .0035, .0025), lin('#3a2018'), TETE, n=6, m=4)); paire(F, lambda: bouche(F, fine, [(.473, .398), (.464, .396), (.447, .400)], .0022, lin('#4a2a20')))
+    s2 = lin('#4a2a20')
+    paire(F, lambda: pavillon(F, (.372, .060, .448), (-.45, .55, .35), (.75, .75, 0), .030, .019, lambda s: math.sin(math.pi * (.28 + .64 * s)) ** .5, .007, lin('#c99a78'), lin('#b07a60'), TETE, n=5, m=4))
+    def narine(): p, n = touche(fine, (9, .0095, .4285), (-1, 0, 0)); boule(F, p, (.0025, .0036, .0024), lin('#3a2018'), TETE, n=6, m=4)      # les narines des singes d'Amérique, écartées, ouvertes sur le côté
+    paire(F, narine); paire(F, lambda: trait(F, fine, [(.476, 0, .4045), (.470, .012, .4035), (.455, .024, .4055), (.440, .031, .411)], .0016, s2, n=7))
 
 def main_(L, l, h, coul):
     def f(F, b, c, w):
@@ -293,13 +311,14 @@ def main_(L, l, h, coul):
 
 s_ = lin('#2e2018')
 CAPUCIN = dict(
-    nom='capucin', cible=1570, rayon=.035, finesse=230, serre=.8,
-    corps=[(-.3, .62, .012, .012, .012), (-.38, .56, .014, .014, .014), (-.44, .47, .015, .015, .015), (-.4, .37, .016, .016, .016), (-.3, .31, .018, .018, .018),
+    nom='capucin', cible=1560, rayon=.03, finesse=290, serre=.8,
+    corps=[(-.335, .492, .009, .009, .009), (-.352, .470, .0105, .0105, .0105), (-.335, .447, .0115, .0115, .0115), (-.298, .455, .012, .012, .012), (-.282, .498, .0125, .0125, .0125), (-.304, .545, .013, .013, .013),
+           (-.358, .568, .0135, .0135, .0135), (-.42, .548, .014, .014, .014), (-.456, .485, .0145, .0145, .0145), (-.445, .405, .015, .015, .015), (-.385, .338, .0165, .0165, .0165), (-.3, .305, .019, .019, .019),
            (-.2, .3, .03, .03, .035), (-.1, .31, .064, .055, .07), (.06, .315, .07, .055, .078), (.2, .32, .074, .058, .085), (.28, .355, .058, .055, .064),
-           (.315, .398, .056, .056, .055), (.35, .437, .06, .06, .06), (.40, .437, .05, .05, .05)],
-    os=chaine(['bassin', 'dos', 'poitrine', 'cou1', 'tete'], [6, 7, 8, 9, 10, 12], None) + chaine(['queue1', 'queue2', 'queue3', 'queue4', 'queue5'], [5, 4, 3, 2, 1, 0], 'bassin'),
-    yeux=[(.449, .438, .0135, .5, .9)],
-    coul=dict(dos=lin('#6e482a'), flanc=lin('#7a5230'), ventre=lin('#a88458'), patte_sombre=0), peau=capucin_peau, peau_patte=lambda c, t, p, pat: mel(c, s_, doux((t - .3) / .5)),
+           (.315, .398, .054, .054, .054), (.35, .430, .055, .055, .055), (.39, .435, .044, .044, .044)],
+    os=chaine(['bassin', 'dos', 'poitrine', 'cou1', 'tete'], [13, 14, 15, 16, 17, 19], None) + chaine(['queue1', 'queue2', 'queue3', 'queue4', 'queue5'], [12, 9.6, 7.4, 5, 2.6, 0], 'bassin'),
+    yeux=[(.449, .452, .0112, .62, 1.4, .0215)],
+    coul=dict(dos=lin('#6e482a'), flanc=lin('#7a5230'), ventre=lin('#a88458'), patte_sombre=0), peau=capucin_peau, teinte=capucin_teinte, peau_patte=lambda c, t, p, pat: mel(c, s_, doux((t - .3) / .5)),
     volumes=capucin_volumes, extras=capucin_extras,
     pattes=[
         membre('ar', 'bassin', [(-.09, .048, .30, .058, .042), (-.055, .058, .245, .047, .038), (-.02, .064, .185, .034, .03), (-.045, .062, .125, .026, .024), (-.09, .058, .055, .019, .019), (-.075, .058, .03, .019, .02), (-.055, .058, .02, .018, .022)], bout=main_(.105, .05, .026, s_)),
@@ -314,8 +333,9 @@ def caiman_peau(c, u, cy, p):
 
 def caiman_volumes(P, C):
     d, f = CAIMAN['coul']['dos'], CAIMAN['coul']['flanc']
-    P.deux(lambda F: boule_f(F, (.955, .062, .272), (.062, .036, .036), d, TETE)); boule_f(P.fondre(), (1.02, 0, .265), (.02, .05, .012), d, TETE)       # les yeux haut perchés, l'arête entre les deux (« à lunettes »)
-    P.deux(lambda F: boule_f(F, (1.405, .02, .218), (.028, .018, .014), d, TETE)); P.deux(lambda F: boule_f(F, (.88, .11, .18), (.11, .05, .06), f, TETE))      # les narines, la mâchoire
+    P.deux(lambda F: boule_f(F, (.975, .072, .274), (.060, .036, .034), d, TETE)); boule_f(P.fondre(), (1.045, 0, .258), (.018, .062, .012), d, TETE)       # les yeux haut perchés, l'arête entre les deux (« à lunettes »)
+    P.deux(lambda F: boule_f(F, (1.362, .024, .216), (.030, .020, .014), d, TETE)); P.deux(lambda F: boule_f(F, (.88, .118, .175), (.12, .052, .062), f, TETE))      # les narines, la mâchoire large
+    P.deux(lambda F: boule_f(F, (1.275, .082, .192), (.05, .034, .026), d, TETE)); P.deux(lambda F: boule_f(F, (1.10, .098, .19), (.06, .030, .028), d, TETE))       # le bord du museau ondule
 
 def caiman_extras(F, C, fine):
     d = lin('#2c3a22')
@@ -329,8 +349,8 @@ def caiman_extras(F, C, fine):
     paire(F, rang)
     def dents():
         for i in range(8):
-            x = 1.08 + i * .05; p, n = sur_peau(fine, x, .178); pointe(F, p + (0, -.004, .004), p + (0, .003, -.024 - .008 * (i % 3 == 1)), .0065, nu(BLANC), TETE, n=4)
-    paire(F, dents); paire(F, lambda: bouche(F, fine, [(1.45, .182), (1.3, .178), (1.1, .178), (.94, .168)], .006, lin('#23240f')))
+            x = (1.385, 1.36, 1.325, 1.29, 1.255, 1.20, 1.15, 1.10)[i]; p, n = sur_peau(fine, x, .180); pointe(F, p - n * .004 + (0, 0, .004), p + n * .003 + (0, 0, -(.013, .015, .019, .026, .016, .015, .018, .013)[i]), .0062, nu(BLANC), TETE, n=4)
+    paire(F, dents); paire(F, lambda: bouche(F, fine, [(1.41, .180), (1.385, .180), (1.33, .176), (1.27, .172), (1.19, .181), (1.10, .174), (1.0, .176), (.90, .160)], .0055, n=17, coul=lin('#23240f')))
 
 def sur_dos(fine, x, y): return touche(fine, (x, y, 9), (0, 0, -1))
 
@@ -341,12 +361,12 @@ def patte_ecartee(L, l, h, coul, r):
     return f
 
 CAIMAN = dict(
-    nom='caiman', cible=1640, rayon=.02, finesse=300, serre=.7,
+    nom='caiman', cible=1590, rayon=.02, finesse=300, serre=.7,
     corps=[(-1.5, .13, .008, .02, .015), (-1.2, .14, .02, .06, .05), (-.9, .155, .042, .085, .08), (-.6, .17, .075, .1, .1), (-.3, .18, .12, .1, .12),
-           (-.05, .19, .165, .1, .14, 2.3), (.25, .2, .205, .105, .155, 2.5), (.55, .2, .195, .1, .155, 2.5), (.78, .2, .14, .085, .125, 2.3),
-           (.9, .205, .13, .07, .095, 2.4), (1.02, .2, .118, .055, .072, 2.6), (1.2, .188, .095, .036, .052, 2.8), (1.36, .184, .086, .028, .044, 2.8), (1.455, .182, .055, .022, .034, 2.4)],
-    os=chaine(['bassin', 'dos', 'poitrine', 'cou1', 'tete'], [5, 6, 7, 8, 9, 13], None) + chaine(['queue1', 'queue2', 'queue3', 'queue4', 'queue5'], [5, 4, 3, 2, 1, 0], 'bassin'),
-    yeux=[(.965, .278, .021, .55, .3)],
+           (-.05, .19, .165, .1, .14, 2.3), (.25, .2, .205, .105, .155, 2.5), (.55, .2, .195, .1, .155, 2.5), (.78, .2, .145, .09, .125, 2.3),
+           (.9, .207, .142, .076, .10, 2.4), (1.0, .204, .136, .060, .080, 2.6), (1.12, .195, .120, .050, .068, 2.8), (1.24, .190, .110, .040, .061, 2.9), (1.33, .187, .100, .036, .055, 2.8), (1.385, .185, .074, .031, .043, 2.5), (1.412, .183, .036, .016, .02)],
+    os=chaine(['bassin', 'dos', 'poitrine', 'cou1', 'tete'], [5, 6, 7, 8, 9, 16], None) + chaine(['queue1', 'queue2', 'queue3', 'queue4', 'queue5'], [5, 4, 3, 2, 1, 0], 'bassin'),
+    yeux=[(.985, .283, .021, .55, .3)],
     coul=dict(dos=lin('#3a4a2a'), flanc=lin('#56683a'), ventre=lin('#d6d2a0'), patte_sombre=.3), peau=caiman_peau, volumes=caiman_volumes, extras=caiman_extras,
     pattes=[
         membre('ar', 'bassin', [(-.03, .11, .2, .085, .06), (-.03, .18, .2, .07, .055), (-.05, .245, .185, .052, .045), (-.09, .265, .125, .04, .036), (-.12, .265, .06, .03, .03), (-.09, .27, .035, .028, .03), (-.06, .275, .025, .025, .03)], bout=patte_ecartee(.12, .07, .03, lin('#22281a'), .017)),
@@ -354,42 +374,55 @@ CAIMAN = dict(
     ])
 
 
-# ------------------------------------------------------------------ toucan toco : 55 cm, un bec énorme mais léger, la peau orange autour de l'œil bleu
-def toucan_peau(c, u, cy, p):
-    noir, blanc, orange, jaune = lin('#17161a'), lin('#fbf6e6'), lin('#f08a1a'), lin('#ffb62e')
-    if u > 8.0:                                      # le bec : orange, jaune dessus, une tache noire au bout, un trait noir à la base
-        c = mel(orange, jaune, doux(cy * 0.8 + 0.3))
-        if u > 10.2: c = mel(c, noir, doux((u - 10.25) / 0.16) * doux((cy + 1.2) / .5))
-        return nu(noir if u < 8.17 else c)
-    if 5.2 < u <= 8.0 and cy < 0.25: return blanc     # la gorge blanche
-    if u < 2.6 and cy < -0.3 and u > 1.4: return lin('#d83a2a')   # le dessous de la queue, rouge
-    if 2.2 < u < 3.0 and cy > 0.5: return blanc      # le croupion blanc
-    return noir
+# ------------------------------------------------------------------ toucan toco : 55 cm, un bec énorme mais léger, la peau orange autour de l'œil cerclé de bleu
+def toucan_peau(c, u, cy, p): return lin('#17161a')
+
+def toucan_teinte(c, p):
+    """Noir ; la gorge et la poitrine blanches, ourlées de rouge ; le croupion blanc ; le dessous de la queue rouge."""
+    x, y, z = p; noir, blanc, rouge = lin('#17161a'), lin('#fbf6e6'), lin('#d83a2a')
+    if c[3] < .5 or z < .06 and x > -.05 and abs(y) > .02: return c
+    s = (x - .03) * .75 + (z - .20) * .66; t = (x - .03) * .66 - (z - .20) * .75; ax = float(np.interp(z, [.14, .20, .27, .33, .38], [-.03, .03, .08, .115, .150]))      # s : le long du corps, vers la tête ; t : vers le ventre
+    dev = doux((x - ax - .002) / .008) * (1 - doux((z - .374) / .006)); w = dev * doux((s - .064) / .007); o = dev * doux((s - .052) / .005) * (1 - w) * (1 - doux((abs(y) - .030) / .02))
+    r = mel(mel(noir, rouge, o * .85), blanc, w)
+    r = mel(r, blanc, doux((-t - .028) / .010) * doux((s + .175) / .012) * (1 - doux((s + .085) / .012)))      # le croupion
+    r = mel(r, rouge, doux((t - .010) / .010) * doux((s + .20) / .015) * (1 - doux((s + .105) / .015))); return np.array(r + (1.0,))
 
 def toucan_extras(F, C, fine):
-    noir = lin('#17161a')
-    def aile():                                      # l'aile pliée : trois rangs de plumes qui se couvrent, les longues dessous
-        for r, (n, L, l, z) in enumerate([(5, .15, .026, -.03), (5, .115, .026, -.005), (4, .08, .028, .022)]):
+    noir, orange, jaune, feu = lin('#141318'), lin('#f58f16'), lin('#ffb52a'), lin('#e2560e'); W = {'aile.G': 1.0}
+    # le bec : deux moitiés, chacune un cornet ; celle du haut, plus haute, se courbe et finit en crochet sous une tache noire
+    us = [0, .065, .066, .16, .26, .36, .46, .55, .64, .72, .731, .80, .87, .93, .98, 1]
+    hautL = np.array([(.176, .423), (.215, .4335), (.262, .4335), (.305, .422), (.342, .398), (.368, .362), (.381, .322)]); milL = np.array([(.176, .371), (.215, .376), (.262, .3755), (.305, .3645), (.342, .345), (.365, .328), (.379, .317)]); basL = np.array([(.176, .339), (.215, .3425), (.262, .3445), (.305, .339), (.342, .3275), (.362, .319), (.371, .3165)]); LG = [.0275, .0275, .0255, .0225, .018, .011, .002]
+    def moitie(A, B, k, e, teinte):
+        P_ = [(spline(A, u * 6), spline(B, u * 6), float(np.interp(u * 6, range(7), LG))) for u in us]
+        tube(F, [((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2) for a, b, w in P_], [max(.0012, w * k) for a, b, w in P_], [max(.0012, np.hypot(*(a - b)) / 2) for a, b, w in P_], n=12, e=e, coul=lambda i, cy, p: nu(teinte(us[i], cy)), poids=lambda i, p: TETE)
+    moitie(hautL, milL, 1, 2.9, lambda u, cy: noir if u <= .065 or u >= .731 and (cy > -.75 or u > .95) else lin('#7a2c08') if cy < -.9 else mel(mel(orange, feu, doux((-cy - .1) / .8) * .75), jaune, doux((cy - .35) / .5)))
+    moitie(milL + (0, .0012), basL, .92, 2.9, lambda u, cy: noir if u <= .065 else lin('#7a2c08') if cy > .9 else mel(orange, feu, .35 + .4 * u))
+    def aile():      # l'aile pliée : une coque posée sur le flanc, puis quatre rangs de plumes qui se couvrent comme des tuiles
+        def pose(s, t, e):      # s : le long de l'aile, de l'épaule (0) au bout (1) ; t : en travers, du bord du bas (-1) au dos (1)
+            x, z = .088 - .215 * s, .262 - .178 * s; l = .044 * math.sin(math.pi * min(1, .16 + s * .72)) ** .6; x, z = x - .64 * l * t, z + .77 * l * t; p, n = sur_peau(fine, x, z); n = unit((n[0] * .3, max(n[1], .5), n[2] * .3)); return np.array((x, max(p[1], .016), z)) + n * e
+        nx, ny = 7, 5; G = [[F.som(pose(i / nx * .72, j / ny * 2 - 1, .0015 + .0085 * (1 - (j / ny * 2 - 1) ** 4) * math.sin(math.pi * min(1, .12 + i / nx * .8)) ** .5), mel(noir, lin('#2c2a33'), .6) + (.8,), W) for j in range(ny + 1)] for i in range(nx + 1)]
+        def tourne(q): A = [np.array(F.v[k]) for k in q[:3]]; F.face(q if np.dot(np.cross(A[1] - A[0], A[2] - A[0]), (.1, 1, .1)) > 0 else q[::-1], True, True)
+        for i in range(nx):
+            for j in range(ny): tourne([G[i][j], G[i + 1][j], G[i + 1][j + 1], G[i][j + 1]])
+        for r, (n, s0, L, l, e) in enumerate([(5, .56, .48, .21, .0055), (5, .40, .34, .22, .0085), (5, .24, .25, .22, .0110), (4, .10, .22, .26, .0125)]):
             for i in range(n):
-                t = i / (n - 1); a = np.array([.075 - r * .004, .062 - abs(t - .4) * .012 + r * .004, .235 + z - t * .075 + r * .012]); d = unit((-1, -.16, -.72 - .22 * (1 - t))); p, L_ = a, L * (1 - .25 * t)
-                co = mel(noir, lin('#34343e'), .25 + .5 * (i % 2)); nr = unit((.12, 1, .08)); s_ = np.cross(d, nr); A = [F.som(p + d * L_ * u + s_ * l * w + nr * (.006 * math.sin(u * 3)), co, {'aile.G': 1.0}) for u, w in ((0, -.5), (0, .5), (.55, -.85), (.55, .85), (.9, -.5), (.9, .5), (1, 0))]
-                for q in ((0, 1, 2), (1, 3, 2), (2, 3, 4), (3, 5, 4), (4, 5, 6)): m = [A[k] for k in q]; a_, b_, c_ = (np.array(F.v[k]) for k in m); F.face(m if np.dot(np.cross(b_ - a_, c_ - a_), nr) > 0 else m[::-1], True, True)
+                t = -.82 + 1.62 * i / (n - 1); a = s0 + .06 * (1 - t * t); L_ = L * (1 + (.18 * -t if r == 0 else 0)); b0, b1 = mel(noir, lin('#26252e'), .6), lin('#5e5d70'); T_ = t * (.8 if r == 0 else 1); A = []
+                for u, w, k in ((0, -.8, 0), (0, .8, 0), (.6, -1, .35), (.6, 0, .1), (.6, 1, .35), (.88, -.72, .9), (.9, 0, .35), (.88, .72, .9), (1, 0, 1)): A.append(F.som(pose(a + L_ * u, max(-1.15, min(1.05, T_ * (1 - .25 * u * (r == 0)) + l * w)), e + .0022 * (u - .5) + .0014 * (1 - abs(w)) + .0006 * (i % 2)), mel(b0, b1, k) + (.8,), W))
+                for q in ((0, 2, 3), (0, 3, 1), (1, 3, 4), (2, 5, 6), (2, 6, 3), (3, 6, 7), (3, 7, 4), (5, 8, 6), (6, 8, 7)): tourne([A[k] for k in q])
     paire(F, aile, True)
-    def rond(): p, n = sur_peau(fine, .163, .398); boule(F, p - n * .007, (.021, .021, .0095), nu(lin('#f08a1a')), TETE, n=14, m=6, rot=rot_vers(n))
-    paire(F, rond); paire(F, lambda: bouche(F, fine, [(.368, .322), (.33, .345), (.26, .368), (.2, .376)], .0022, nu(lin('#8a4a10'))))
+    paire(F, lambda: colle(F, fine, (.158, .04, .392), (.12, 1, .10), lambda a: (math.cos(a) * (.0215 + .004 * (math.cos(a) < 0)), math.sin(a) * .0195), .0016, lambda k, a: nu(lin('#f7941c') if k > .62 else lin('#3a6ed0')), n=16, m=[.3, .56, .66, 1], bosse=6, bord=.0006))      # la peau nue : orange, avec un anneau bleu au ras de l'œil
 
 def serres(F, b, c, w):
     for a in (.35, -.35): tube(F, [(b[0], b[1], .01), (b[0] + .02, b[1] + a * .02, .011), (b[0] + .042, b[1] + a * .045, .004)], [.0062, .006, .0035], n=9, coul=lambda i, cy, p: c, poids=lambda i, p: w); tube(F, [(b[0], b[1], .01), (b[0] - .018, b[1] + a * .03, .010), (b[0] - .036, b[1] + a * .05, .003)], [.0062, .006, .0035], n=9, coul=lambda i, cy, p: c, poids=lambda i, p: w)
 
 TOUCAN = dict(
-    nom='toucan', cible=990, rayon=.025, finesse=250,
+    nom='toucan', cible=560, rayon=.025, finesse=250, serre=.35,
     corps=[(x, z - .11, w, h, b) + tuple(e) for x, z, w, h, b, *e in
-           [(-.28, .1, .03, .006, .006), (-.2, .14, .04, .012, .012), (-.12, .19, .045, .03, .03), (-.03, .25, .065, .06, .065), (.03, .31, .075, .07, .08),
-            (.08, .38, .068, .065, .075), (.115, .44, .05, .05, .055), (.145, .49, .046, .046, .048), (.19, .5, .034, .042, .038, 2.2),
-            (.26, .49, .028, .04, .035), (.33, .465, .023, .032, .027), (.38, .425, .01, .014, .012)]],
-    os=chaine(['bassin', 'dos', 'cou1', 'tete'], [3, 4, 5, 7, 11], None) + chaine(['queue1'], [3, 0], 'bassin'),
-    yeux=[(.163, .398, .0115, .1)],
-    coul=dict(dos=lin('#17161a'), flanc=lin('#17161a'), ventre=lin('#17161a'), patte_sombre=0), peau=toucan_peau,
+           [(-.285, .098, .034, .005, .005), (-.2, .14, .036, .011, .012), (-.12, .19, .042, .028, .03), (-.03, .25, .065, .06, .065), (.03, .31, .075, .07, .08),
+            (.08, .38, .068, .063, .075), (.115, .44, .052, .05, .055), (.145, .488, .046, .046, .046), (.172, .492, .036, .042, .042), (.186, .492, .022, .028, .028)]],
+    os=chaine(['bassin', 'dos', 'cou1', 'tete'], [3, 4, 5, 7, 9], None) + chaine(['queue1'], [3, 0], 'bassin'),
+    yeux=[(.158, .392, .0095, .35)],
+    coul=dict(dos=lin('#17161a'), flanc=lin('#17161a'), ventre=lin('#17161a'), patte_sombre=0), peau=toucan_peau, teinte=toucan_teinte,
     peau_patte=lambda c, t, p, pat: lin('#17161a') if t < .3 else nu(lin('#5a7a9a')), extras=toucan_extras,
     os_plus=[('aile.G', (.07, .06, .25), (-.08, .08, .11), 'dos'), ('aile.D', (.07, -.06, .25), (-.08, -.08, .11), 'dos')],
     pattes=[membre('ar', 'bassin', [(.0, .036, .13, .034, .026), (.012, .038, .105, .026, .02), (.02, .04, .08, .015, .013), (.01, .04, .062, .0085, .0085), (.0, .04, .045, .0072, .0072), (.008, .04, .027, .0066, .0066), (.014, .04, .012, .007, .007)], bout=serres)])
@@ -403,7 +436,7 @@ def ours(bebe=False):
     S = dict(nom='ourson' if bebe else 'ours', cible=1190, rayon=.06, serre=.75)
     S['corps'] = [(-.96, 1.04, .04, .04, .04), (-.9, 1.1, .12, .11, .12), (-.76, 1.18, .34, .25, .36), (-.4, 1.24, .45, .31, .5), (.15, 1.18, .47, .29, .5),
                   (.66, 1.18, .44, .36, .48), (1.05, 1.2, .36, .3, .4), (1.4, 1.27, .27, .24, .29), (1.68, 1.33, .215, .2, .205, 2.1),
-                  (1.86, 1.325, .185, .155, .175, 2.2), (2.02, 1.27, .115, .09, .125, 2.3), (2.18, 1.235, .088, .062, .092, 2.3), (2.26, 1.22, .055, .042, .062)]
+                  (1.86, 1.325, .185, .155, .175, 2.2), (2.02, 1.27, .115, .09, .125, 2.3), (2.18, 1.235, .094, .064, .098, 2.4), (2.27, 1.222, .070, .046, .076, 2.4)]
     g = 1.3 if bebe else 1
     T = lambda x, z: ((x if x < 1.68 else 1.68 + (x - 1.68) * (.84 if bebe else 1)), 1.33 + (z - 1.33) * g + (.09 if bebe else 0))      # la tête, plus grosse et plus ronde chez le petit, le museau plus court
     if bebe: S['corps'] = [((T(x, z)[0] if i > 7 else x) * .86, T(x, z)[1] if i > 7 else z + (.05 if i == 7 else 0), w * (g if i > 7 else 1.1), h * (g if i > 7 else 1.06), b * (g if i > 7 else 1.06)) + tuple(e) for i, (x, z, w, h, b, *e) in enumerate(S['corps'])]
@@ -422,7 +455,7 @@ def ours(bebe=False):
     def extras(F, C, fine):
         paire(F, lambda: boule(F, X(1.654, .152, 1.503), R(.012, .034, .045), lin('#8a7a6c'), TETE, n=9, m=5, rot=[[1, 0, 0], [0, .94, -.34], [0, .34, .94]]))
         truffe(F, fine, X(0, 0, 1.246)[2], R(.030, .046, .034), nu(NOIR)); a = lambda x, z: X(x, 0, z)[[0, 2]]
-        paire(F, lambda: bouche(F, fine, [a(2.262, 1.187), a(2.2, 1.165), a(2.1, 1.165), a(2.0, 1.185)], .0075 * k * g, nu(lin('#2a2220'))))
+        paire(F, lambda: bouche(F, fine, [a(2.27, 1.178), a(2.235, 1.166), a(2.14, 1.158), a(2.03, 1.178)], .0070 * k * g, nu(lin('#2a2220')))); trait(F, fine, [X(2.29, 0, 1.232), X(2.29, 0, 1.205), X(2.28, 0, 1.178)], .006 * k * g, nu(lin('#2a2220')), n=4)
     S['extras'] = extras; xs = .86 if bebe else 1; gr = nu(lin('#2a2624')); e = 1.12 if bebe else 1
     S['pattes'] = [
         membre_de('ours_ar', 'ar', 'bassin', -.46 * k * xs, .26 * k, 1.1 * k, .94 * e, bout=COUSSIN(.40 * k, .27 * k, .13 * k, blanc, 5, .06 * k), dessus=griffes(.40 * k, .27 * k, .13 * k, .032 * k, .011 * k, gr, 5, .06 * k)),
@@ -509,12 +542,12 @@ def dromadaire_peau(c, u, cy, p):
 
 def dromadaire_volumes(P, C):
     f = DROMADAIRE['coul']['flanc']; cl = lin('#d8b888')
-    P.deux(lambda F: boule_f(F, (2.345, .036, 2.185), (.065, .04, .055), cl, TETE)); boule_f(P.fondre(), (2.33, 0, 2.105), (.07, .05, .034), cl, TETE); P.deux(lambda F: boule_f(F, (1.95, .06, 2.29), (.1, .05, .085), f, TETE)); P.deux(lambda F: boule_f(F, (2.03, .07, 2.415), (.06, .03, .025), f, TETE))
+    P.deux(lambda F: boule_f(F, (2.345, .038, 2.178), (.070, .043, .058), cl, TETE)); boule_f(P.fondre(), (2.345, 0, 2.098), (.068, .052, .036), cl, TETE); P.deux(lambda F: boule_f(F, (1.95, .06, 2.29), (.1, .05, .085), f, TETE)); P.deux(lambda F: boule_f(F, (2.03, .07, 2.415), (.06, .03, .025), f, TETE))
     P.deux(lambda F: boule_f(F, (-.62, .15, 1.62), (.27, .13, .32), f, {'bassin': 1.0})); P.deux(lambda F: boule_f(F, (.92, .15, 1.58), (.23, .12, .32), f, {'poitrine': 1.0})); boule_f(P.fondre(), (.84, 0, 1.24), (.12, .1, .08), lin('#a88a5c'), {'poitrine': 1.0})      # le coussin de la poitrine, sur lequel il se couche
 
 def dromadaire_extras(F, C, fine):
     paire(F, lambda: pavillon(F, (1.83, .085, 2.425), (-.35, .5, .8), (1, .5, .1), .1, .034, lambda s: math.sin(math.pi * (.26 + .68 * s)) ** .7, .022, DROMADAIRE['coul']['dos'], lin('#8a6a4a'), TETE))
-    paire(F, lambda: boule(F, sur_peau(fine, 2.375, 2.215)[0], (.024, .005, .007), nu(lin('#2a1a12')), TETE, n=8, m=4, rot=[[.86, 0, .5], [0, 1, 0], [-.5, 0, .86]])); paire(F, lambda: bouche(F, fine, [(2.405, 2.145), (2.34, 2.13), (2.24, 2.145), (2.16, 2.175)], .0065, nu(lin('#3a2418'))))
+    paire(F, lambda: boule(F, sur_peau(fine, 2.375, 2.215)[0], (.024, .005, .007), nu(lin('#2a1a12')), TETE, n=8, m=4, rot=[[.86, 0, .5], [0, 1, 0], [-.5, 0, .86]])); paire(F, lambda: bouche(F, fine, [(2.41, 2.142), (2.37, 2.130), (2.27, 2.134), (2.17, 2.172)], .0060, nu(lin('#3a2418')))); trait(F, fine, [(2.43, 0, 2.198), (2.43, 0, 2.17), (2.42, 0, 2.142)], .0045, nu(lin('#3a2418')), n=4)      # la lèvre du haut est fendue
 
 def pied_large(L, l, h, coul):
     def f(F, b, c, w):
@@ -538,26 +571,54 @@ DROMADAIRE = dict(
 
 
 # ------------------------------------------------------------------ vipère à cornes : 60 cm, la tête en triangle, deux petites cornes au-dessus des yeux
-def vipere_peau(c, u, cy, p):
-    if cy > -0.1: c = mel(c, lin('#8a6238'), .8 * doux(math.sin(u * 7.2) * 2.4 - .5) * doux((cy + .1) / .5))   # des taches brunes en travers du dos
-    if u > 11 and abs(p[2] - .0195) < .0035 and u > 11.9: c = mel(c, lin('#7a5632'), .7)         # le trait qui part de l'œil
-    return c
+NB_ECAILLES = 32      # le tour du corps, en demi-écailles : le même nombre partout, elles rétrécissent donc avec la queue
+def vipere_tisse(S, C):
+    """La peau du serpent n'est pas fondue mais tissée : des anneaux réguliers, un quadrillage qui suit le corps (uv) où le jeu peint des écailles égales. Rend ce que rend fond()."""
+    n = 16; K = C.K; us = np.r_[np.linspace(0, 1, 5)[:-1], np.linspace(1, 9, 31)[:-1], np.linspace(9, K - 1, 19)]; V, N, col, W, UV, A = [], [], [], [], [], []; noms = [o[0] for o in S['os']]; v_ = 0; avant = None
+    def pt(u, a): p = C.surface(u, a); return p + vipere_relief(p, u, a)
+    for i, u in enumerate(us):
+        c = C.centre(u); w = C.val(u)[2]
+        if avant is not None: v_ += np.linalg.norm(c - avant) / (max(w, .006) * TAU / NB_ECAILLES * 1.25)
+        avant = c; po = C.poids(u); po = {k: x for k, x in po.items()}; L = []
+        for k in range(n + 1):      # la couture est sous le ventre
+            a = -90 + 360 * k / n; p = pt(u, a); d = .01; e1 = pt(min(u + d, K - 1), a) - pt(max(u - d, 0), a); e2 = pt(u, a + 3) - pt(u, a - 3); m = np.cross(e2, e1); m = -m if np.dot(m, p - c) < 0 else m
+            L.append(len(V)); V.append(p); N.append(unit(m) if np.linalg.norm(m) > 1e-12 else unit(p - c)); col.append(vipere_couleur(p, u, math.sin(math.radians(a)))); W.append([po.get(q, 0) for q in noms]); UV.append((NB_ECAILLES * k / n, v_))
+        A.append(L)
+    T = []
+    for i in range(len(A) - 1):
+        for k in range(n): a, b, c, d = A[i][k], A[i][k + 1], A[i + 1][k + 1], A[i + 1][k]; T += [(a, b, c), (a, c, d)] if k < n // 2 else [(a, b, d), (b, c, d)]
+    for L, s in ((A[0], -1), (A[-1], 1)):      # les deux bouts, fermés
+        m = len(V); V.append(np.mean([V[k] for k in L[:-1]], 0)); N.append(np.array((float(s), 0, 0))); col.append(col[L[0]]); W.append(W[L[0]]); UV.append((NB_ECAILLES / 2, UV[L[0]][1])); T += [(L[k], L[k + 1], m) for k in range(n)]
+    V, T, N = np.array(V), np.array(T), np.array(N); q = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); r = (q * N[T].mean(1)).sum(1) < 0; T[r] = T[r][:, ::-1]
+    return dict(V=V, T=T, N=N, C=np.array(col), W=np.array(W, float), noms=noms, uv=np.array(UV)), (V, N, BVHTree.FromPolygons(V.tolist(), T.tolist()))
 
-def vipere_volumes(P, C):
-    c = VIPERE['coul']['flanc']; P.deux(lambda F: boule_f(F, (.243, .0125, .0165), (.017, .0115, .0085), c, TETE)); P.deux(lambda F: boule_f(F, (.268, .0112, .0255), (.0095, .0052, .0042), c, TETE))        # les glandes à venin, l'arcade
+def vipere_relief(p, u, a):
+    """L'arcade au-dessus de l'œil, les joues gonflées par les glandes à venin, le bout du museau relevé."""
+    if u < 10.5: return np.zeros(3)
+    x, y, z = p; s = 1 if y >= 0 else -1; g = lambda x0, y0, z0, r: math.exp(-((x - x0) ** 2 * .6 + (abs(y) - y0) ** 2 + (z - z0) ** 2) / r ** 2)
+    return np.array((0, s * .0022 * g(.244, .021, .012, .010), 0)) + np.array((0, s * .0012, .0024)) * g(.268, .012, .0215, .0065) - np.array((0, s * .0010, 0)) * g(.268, .017, .0165, .005)
+
+def vipere_couleur(p, u, cy):
+    dos, flanc, ventre = lin('#d6ae74'), lin('#e6c690'), lin('#f6ead0'); t = (cy + 1) / 2; c = mel(ventre, flanc, doux(t / .4)) if t < .4 else mel(flanc, dos, doux((t - .4) / .4))
+    if u > 10.6 and p[0] < .268: c = mel(c, lin('#8a6238'), .75 * math.exp(-((p[2] - .0165 + (.268 - p[0]) * .25) / .0022) ** 2))      # le trait sombre qui part de l'œil
+    if p[0] > .287: c = mel(c, flanc, doux((p[0] - .287) / .006))
+    return tuple(c) + (1.0,)
 
 def vipere_extras(F, C, fine):
-    paire(F, lambda: pointe(F, (.267, .0108, .027), (.262, .0135, .043), .0028, lin('#c9a060'), TETE, n=6, coul2=lin('#7a5632'), courbe=(-.002, 0, 0)))
-    paire(F, lambda: bouche(F, fine, [(.292, .0148), (.275, .0135), (.255, .013)], .0008, lin('#6a4a2a')))
+    def corne(): p, n = touche(fine, (.2675, .0118, 9), (0, 0, -1)); a = p - (0, 0, .0012); pointe(F, a, a + (-.0030, .0028, .0118), .0021, nu(lin('#d8b47c')), TETE, n=6, coul2=nu(lin('#a07a48')), courbe=(-.0008, 0, 0))      # une seule écaille dressée au-dessus de chaque œil
+    paire(F, corne); paire(F, lambda: trait(F, fine, [(.2968, 0, .0062), (.291, .0075, .0060), (.276, .0145, .0068), (.258, .0195, .0058), (.250, .0205, .0052)], .0006, lin('#6a4a2a'), n=10))
+    def narine(): p, n = sur_peau(fine, .2915, .0095); boule(F, p, (.0008, .0006, .0007), nu(lin('#3a2616')), TETE, n=5, m=3)
+    paire(F, narine)
 
+_V = [(-.3, .0022, .0022, .0022), (-.262, .0062, .0056, .0056), (-.215, .0108, .0098, .0094), (-.165, .0158, .0142, .0135), (-.105, .0205, .0180, .0170), (-.04, .0232, .0202, .0190), (.03, .0236, .0205, .0192), (.095, .0218, .0190, .0178), (.150, .0178, .0156, .0148), (.190, .0132, .0118, .0112),
+      (.214, .0118, .0104, .0098), (.231, .0170, .0114, .0098), (.246, .0222, .0126, .0098), (.260, .0208, .0126, .0094), (.274, .0166, .0112, .0086), (.286, .0120, .0088, .0072), (.294, .0084, .0058, .0056), (.2975, .0048, .0032, .0036)]
+_O = [round(x, 2) for x in np.linspace(0, 9.6, 19)]      # beaucoup d'os courts : le corps plie en rond, sans angle
 VIPERE = dict(
-    nom='vipere', cible=820, rayon=.02, finesse=330, serre=.6,
-    corps=[(-.3, .006, .003, .003, .003)] + [(-.3 + .05 * i, .019 if 2 < i < 11 else .014, w, w * .82, w * .9, 2.3) for i, w in
-            ((1, .009), (2, .014), (3, .018), (4, .021), (5, .023), (6, .024), (7, .024), (8, .022), (9, .019), (10, .013))] +
-          [(.225, .018, .0125, .009, .011, 2.4), (.25, .0195, .019, .0105, .011, 2.4), (.275, .0185, .0155, .009, .0095, 2.4), (.294, .0165, .0085, .0055, .0065)],
-    os=chaine(['bassin', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'cou1', 'tete'], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14], None),
-    yeux=[(.2755, .0222, .0036, .5, .4)],
-    coul=dict(dos=lin('#d9b47a'), flanc=lin('#e6c690'), ventre=lin('#f6e8c8')), peau=vipere_peau, volumes=vipere_volumes, extras=vipere_extras, pattes=[])
+    nom='vipere', cible=0,
+    corps=[(x, max(b, .0068) if x > .28 else b, w, h, b, 2.15) for x, w, h, b in _V],
+    os=chaine(['bassin'] + [f'c{i:02d}' for i in range(1, 18)] + ['cou1', 'tete'], _O + [10.6, 17], None),
+    yeux=[(.2710, .0158, .0029, 1.0, .45)], phase=lambda v: (0, 0), tisse=vipere_tisse,
+    coul=dict(dos=lin('#d9b47a'), flanc=lin('#e6c690'), ventre=lin('#f6e8c8')), extras=vipere_extras, pattes=[])
 
 
 TOUS = [LION, ZEBRE, GIRAFE, elephant(), elephant(True), JAGUAR, CAPUCIN, CAIMAN, TOUCAN, ours(), ours(True), PHOQUE, RENARD, DROMADAIRE, FENNEC, VIPERE]

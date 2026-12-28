@@ -285,9 +285,10 @@ function semeHerbes(al) {
       const y = hauteur(p.x, p.z); if (y < EAU + .06) continue;
       if (petits.some(a => a.milieu === m && Math.hypot(a.dr - dr, a.s - s) < (a.tour ? a.tour[0] : 1.2) + .5)) continue;
       const clair = Math.abs(s) < 15 && dr > -14 && dr < 21, e = (sorte === 2 && clair ? .55 : clair && dr > 0 ? .72 : 1) * (.7 + al() * .6);
-      L.push({ x: p.x, y: y - .02, z: p.z, e, r: al() * TAU, c: teintes[Math.floor(al() * teintes.length)] });
+      L.push({ loin: sorte !== 3 && (sorte === 2 || Math.abs(dr) > 7 && Math.hypot(dr + 10, s) > 16), x: p.x, y: y - .02, z: p.z, e, r: al() * TAU, c: teintes[Math.floor(al() * teintes.length)] });
     }
-    const im = N.seme(N.plantes.herbe(forme), L, { allege: true, nom: 'herbe' }); herbes[m].add(im);
+    // de loin (l'appareil se tient en dedans de la piste, à l'affût), un brin n'est qu'un trait : un triangle suffit. Au bord de la piste, tous restent entiers.
+    const loin = L.filter(p => p.loin), pres = L.filter(p => !p.loin); if (loin.length) herbes[m].add(N.seme(N.plantes.herbe({ ...forme, large: forme.large * .85, loin: true }), loin, { allege: true, nom: 'herbe' })); if (pres.length) herbes[m].add(N.seme(N.plantes.herbe(forme), pres, { allege: true, nom: 'herbe' }));
   }
 }
 
@@ -442,9 +443,10 @@ class Bete {
     // le serpent ondule de la queue à la tête
     if (d.serpent) {
       const L = this.anneaux.concat(this.cou);
-      L.forEach((n, i) => this.tourne(n, 0, Math.sin(t * 2.2 - i * 1.05) * .5 * (i < L.length - 1 ? 1 : .5), 0));
-      this.tourne('bassin', 0, Math.sin(t * 2.2 + 1.05) * .5, 0);
-      this.tourne('tete', 0, -Math.sin(t * 2.2 - L.length * 1.05) * .35, 0);
+      const k = 10 / L.length, de = 1.05 * k;      // plus il a d'os, moins chacun plie : la même onde, en plus rond
+      L.forEach((n, i) => this.tourne(n, 0, Math.sin(t * 2.2 - i * de) * .5 * k * (i < L.length - 1 ? 1 : .5), 0));
+      this.tourne('bassin', 0, Math.sin(t * 2.2 + de) * .5 * k, 0);
+      this.tourne('tete', 0, -Math.sin(t * 2.2 - L.length * de) * .35, 0);
     }
   }
   centre(sortie) { return sortie.copy(this.g.position).setY(this.g.position.y + this.haut * (this.def.bas || this.def.couche || this.def.serpent ? .5 : .55)); }
