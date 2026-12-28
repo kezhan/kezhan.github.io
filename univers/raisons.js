@@ -368,6 +368,7 @@
     's:adn': 'Feuille, animal ou bactérie : chaque sorte de cellule a son plan, écrit avec les quatre mêmes lettres.'
   });
   de('s:milliards', {
+    's:ensemble': 'Une cellule en fait deux, puis quatre, puis huit. Une maladie peut se répandre de la même façon : protéger beaucoup de monde casse la chaîne.',
     's:geante': 'Pour grandir, ton corps fabrique surtout plus de cellules, pas des cellules énormes : une géante aurait faim en son milieu.',
     's:adn': 'Quand une cellule se partage, chaque moitié reçoit le plan entier. Il s’ouvre comme une fermeture éclair, puis se recopie.'
   });
@@ -407,10 +408,6 @@
   });
   de('s:vaccin', {
     's:ensemble': 'Un vaccin protège celui qui le reçoit. Si presque toute la classe est protégée, la maladie ne trouve plus par où passer.'
-  });
-  de('s:puissance', {
-    's:ensemble': 'La puissance dit à quelle allure on prend l’énergie. Pour une maladie aussi, l’allure compte : la ralentir laisse le temps de soigner.',
-    's:derivegenes': 'Une petite lampe oubliée dix heures compte autant qu’une bouilloire. Un petit hasard, répété à chaque naissance, finit aussi par compter.'
   });
   de('s:graine', {
     's:saule': 'La graine démarre avec ses réserves. Ensuite, l’arbre ne se construit pas avec la terre du pot, mais surtout avec l’air et l’eau.',
