@@ -14,7 +14,7 @@ var midi = S.soleil(0); ok(Math.abs(midi.el / R - (90 - 48.86 + 23.44)) < .01, '
 for (var h = 0, avant = 0; h <= 5; h += .1) { var s = S.soleil(h); ok(s.ombre > avant && Math.abs(Math.hypot(s.x, s.z) - 1) < 1e-9, 'l’ombre s’allonge à ' + h.toFixed(1)); avant = s.ombre; }
 [.5, .8, 1].forEach(function (o) { ok(Math.abs(S.soleil(S.heure(o)).ombre - o) < 1e-6, 'l’heure où l’ombre vaut ' + o); });
 var L = S.LISTE, O = L[0].niveaux, T = L[1].niveaux, N = L[2].niveaux;
-ok(O[0].bon === S.HAUT, 'ombre 1'); ok(O[1].bon === S.HAUT * .5, 'ombre 2'); ok(Math.abs(O[2].bon - 9.6 / 1.2 * 1.5) < 1e-9, 'ombre 3'); ok(/ARBRE.z, 12\]/.test(monde), 'l’arbre mesure 12 m dans le décor');
+ok(O[0].bon === S.HAUT, 'ombre 1'); ok(O[1].bon === S.HAUT * .5, 'ombre 2'); ok(Math.abs(O[2].bon - 9.6 / 1.2 * 1.5) < 1e-9, 'ombre 3'); var cones = JSON.parse(/\[\[1\.3.*?\]\]/.exec(monde)[0]), bout = Math.max.apply(null, cones.map(function (c) { return Math.max(.8 * c[1], .8 * c[0] + c[2]); })); ok(cones[2][1] === O[2].bon && Math.abs(bout - 9.6) < 1e-9, 'le bout de l’ombre du sapin est à 9,60 m : ' + bout);
 
 // les charpentes : sans barre elles plient, avec le compte exact elles tiennent, avec une de moins jamais
 function choix(l, k) { if (!k) return [[]]; if (l.length < k) return []; return choix(l.slice(1), k - 1).map(function (c) { return [l[0]].concat(c); }).concat(choix(l.slice(1), k)); }

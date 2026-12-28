@@ -99,7 +99,7 @@ const JEUX = {
       const s = M.soleil(S.heure(.5)); M.long(1); M.plan(zoom(s, 1)); $('geste').innerHTML = etiqs(1, '0,50\u00a0m'); const l = $('geste').firstChild; l.insertAdjacentHTML('beforeend', '<div>La tour<b>330\u00a0m</b></div><div>Son ombre<b>?</b></div>'); minute(() => { M.plan(loin(s)); etiquette($('etiq2'), '330 m'); suivre = [[$('etiq2'), V(0, 345, 0)]]; }, 3800);
       demander(n.q, Object.assign({}, n, { apres: () => { M.plan(loin(s)); $('question').textContent = 'Vérifions avec le ruban…'; ajuster(); deruler(V(0, 0, 0), vers(s), 165, 5, [$('etiq2'), V(0, 345, 0)], () => minute(reussir, 900)); } }));
     } else {
-      const s = M.soleil(S.heure(.8)), d = vers(s); M.long(1.5); M.plan(zoom(s, 1.5)); $('geste').innerHTML = etiqs(1.5, '1,20\u00a0m'); $('geste').firstChild.insertAdjacentHTML('beforeend', '<div>L’arbre<b>?</b></div><div>Son ombre<b>9,60\u00a0m</b></div>');
+      const s = M.soleil(S.heure(.8)), d = vers(s); M.long(1.5); M.plan(zoom(s, 1.5)); $('geste').innerHTML = etiqs(1.5, '1,20\u00a0m'); $('geste').firstChild.insertAdjacentHTML('beforeend', '<div>Le sapin<b>?</b></div><div>Son ombre<b>9,60\u00a0m</b></div>');
       minute(() => { M.plan({ c: ARBRE.clone().addScaledVector(d, 2.6).add(V(0, 5.2, 0)), d: cote(d).add(V(0, .3, 0)), l: 8.5, h: 7.4 }); minute(() => deruler(ARBRE.clone(), d, 9.6, .22, null, () => {}), 900); }, 3600); demander(n.q, n);
     }
   },
