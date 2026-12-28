@@ -73,11 +73,20 @@
     return L.map(function (x, i) { var y = n(y0 + i * h); return '<text x="24" y="' + y + '" font-size="' + n(s) + '" text-anchor="middle" font-weight="800" stroke="none" fill="' + C.k + '">' + x.split('*').map(function (m, j) { if (j) etoile = !etoile; return m ? '<tspan' + (etoile ? ' fill="#c43c22"' : '') + '>' + m.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</tspan>' : ''; }).join('') + '</text>'; }).join('');
   }
   function images(t) { var I = monde.ImagesFr || {}, m = t.split(' ').map(function (x) { return x.slice(1); }); return m.map(function (x, i) { var v = I[x], a = m.length > 1 ? 21 : 32, X = m.length > 1 ? 2.500 + i * 22 : 8, Y = m.length > 1 ? 13.500 : 8; return v ? '<svg x="' + X + '" y="' + Y + '" width="' + a + '" height="' + a + '" viewBox="' + v[0] + '">' + v[1] + '</svg>' : ''; }).join(''); }
+  // les sciences et l'histoire-géographie prennent leurs signes dans dessins-sci.js (« o:caillou ») ou dans les mots du français (« @chat »)
+  var S = { peserS: 'o:caillou', thermoS: 'thermo', solliqS: 'o:lait', glaceS: 'o:glacon', vivantS: '@fourmi', besoinsS: 'o:arrosoir', pantinS: 'pantin', alimentsS: 'o:ble', santeS: 'o:savon', besoinobjS: '@marteau', electriqueS: 'o:lampepoche',
+    etatsS: 'o:pluie', airS: 'o:ballonb', circuitS: 'o:ampoule', conduireS: 'o:clou', planterS: 'o:germe', regimeS: '@lion', dentsS: '@dent', assietteS: 'o:assiette', grandirS: 'o:enfant',
+    sablierS: 'sablier', ficheS: 'o:scarabee', muesS: 'o:chrysalide', chaineS: '@renard', milieuS: 'o:mare', dechetsS: 'o:poubellejaune', muscleS: 'biceps', robotsS: '@robot', ordiS: 'o:clavier' };
+  D.thermo = function () { return r(18, 4, 12, 32, 'w', 6) + r(22, 14, 4, 24, 'r', 0, '') + c(24, 38, 6.5, 'r') + l('M33 10h5M33 17h4M33 24h5'); };
+  D.sablier = function () { return r(10, 4, 28, 5, 'n', 2) + r(10, 39, 28, 5, 'n', 2) + p('M14 9h20q0 10-8 15 8 5 8 15H14q0-10 8-15-8-5-8-15z', 'c') + p('M17 15h14q-2 5-7 8-5-3-7-8zM15 39q2-7 9-8 7 1 9 8z', 'j', '') + l('M24 23v9', 'j'); };
+  D.biceps = function () { return p('M5 38q-1-12 10-13l12 1 5-16q4-6 9 0L36 33q-3 9-14 8z', 't') + p('M13 26q6-8 14 0', 'r'); };
+  D.pantin = function () { return c(24, 10, 7, 't') + l('M24 17v14M24 20L10 25l-3 9M24 20l14 5 3-9M24 31l-8 5v8M24 31l8 5v8', 'b', 4) + c(24, 20, 2.500, 'j') + c(10, 25, 2.500, 'j') + c(38, 25, 2.500, 'j') + c(24, 31, 2.500, 'j') + c(16, 36, 2.500, 'j') + c(32, 36, 2.500, 'j'); };
   function dessin(cle) {
+    if (cle.slice(0, 2) === 'o:') { var O = monde.Exos; return O && O.objet ? O.objet(cle.slice(2)).replace(/^<svg[^>]*>|<\/svg>$/g, '') : ''; }
     if (cle.slice(0, 2) === 'i:') { var S = monde.SIGNES_IDEES, d = S ? S.de('s:' + cle.slice(2)) || S.de(cle.slice(2)) : ''; return d.replace(/^<svg[^>]*>|<\/svg>$/g, ''); }
     if (cle[0] === '@') return images(cle); if (cle.slice(0, 2) === 't:') return mots(cle.slice(2)); return D[cle] ? D[cle]() : '';
   }
-  var TABLES = { 'Mathématiques': M, 'Français': F }, faits = {};
+  var TABLES = { 'Mathématiques': M, 'Français': F, 'Sciences': S }, faits = {};
   // une ligne qui change de sens d'une classe à l'autre s'écrit avec sa classe (« fr-cp-maths/mots »)
   // la ligne a son nom (« partager ») ; en français, celui de son exercice (« syllabesF ») ; une ligne sans signe : ''
   function cle(matiere, id, exo, prog) { var t = TABLES[matiere] || {}; return t[prog + '/' + id] || t[id] || t[exo] || (D[id] ? id : ''); }

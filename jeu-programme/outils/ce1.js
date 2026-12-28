@@ -5,10 +5,10 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..'), opt = n => (process.argv.find(a => a.startsWith('--' + n + '=')) || '').slice(n.length + 3);
 const D = opt('captures'), [PART, SUR] = (opt('part') || '1/1').split('/').map(Number), SEULES = opt('lignes') ? opt('lignes').split(',') : null, TAILLES = (opt('tailles') || '390x844,844x390,1024x768,360x640,667x375').split(',').map(t => t.split('x').map(Number));
-const CE = opt('classe') || 'fr-ce1-maths', NIVEAU = CE === 'fr-gs-maths' ? 'Grande section' : CE.split('-')[1].toUpperCase(), FR = /francais$/.test(CE); // ce2.js, gs.js et francais.js s'en servent aussi
+const CE = opt('classe') || 'fr-ce1-maths', NIVEAU = CE === 'fr-gs-maths' ? 'Grande section' : CE.split('-')[1].toUpperCase(), MAT = { francais: 'Français', sciences: 'Sciences', histgeo: 'Histoire-géographie' }[CE.split('-')[2]], FR = !!MAT; // ce2.js, gs.js, francais.js et sciences.js s'en servent aussi
 // --aussi=LxH,… : chaque question est aussi mesurée à ces tailles, dans la page de même sens (debout ou couchée)
 const AUSSI = (l, h) => opt('aussi').split(',').map(t => t.split('x').map(Number)).filter(t => t[0] > t[1] === l > h);
-const UNE = CE === 'fr-gs-maths' ? 'motifs' : CE === 'fr-ce1-francais' ? 'homoaF' : CE === 'fr-ce2-francais' ? 'roleF' : FR ? 'sujetF' : 'relation';
+const UNE = { 'fr-cp-sciences': 'glaceS', 'fr-ce1-sciences': 'circuitS', 'fr-ce2-sciences': 'muesS' }[CE] || (CE === 'fr-gs-maths' ? 'motifs' : CE === 'fr-ce1-francais' ? 'homoaF' : CE === 'fr-ce2-francais' ? 'roleF' : FR ? 'sujetF' : 'relation');
 let n = 0, ko = 0; const dits = {}, ok = (v, t) => { n++; if (!v) { ko++; const c = t.replace(/ \d /, ' '); if (!dits[c]) console.log('✗ ' + t); dits[c] = 1; } };
 const srv = http.createServer((q, r) => { let f = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (/\/$/.test(f)) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
 const chiffres = async (c, x) => { for (const d of String(x)) await c('[data-t="' + d + '"]'); };
@@ -85,6 +85,15 @@ Object.assign(JUSTE, {
   pivoter: async (c, q) => { const d = ((q.droite + (q.sorte === 'perp' ? 90 : 0) - q.depart) % 180 + 180) % 180; await REP(c, '.reponse [data-k="' + (d < 90 ? 5 : -5) + '"]', (d < 90 ? d : 180 - d) / 5); await c('#ok'); },
   reflet: (c, q) => JUSTE.miroir(c, q), sac: async (c, q) => { await REP(c, '[data-k="0+"]', q.sol[0]); await REP(c, '[data-k="1+"]', q.sol[1]); await c('[data-k="t"]'); await c('#ok'); }
 });
+// les gestes des sciences et de l'histoire-géographie (gestes-sci.js). La prévision n'est jamais jugée : on la fait exprès fausse une fois sur deux, sans rien perdre
+const prevu = async (c, q, p) => { if (!await p.isVisible('.idees')) return; await c('[data-k="i' + q.dit.length % q.idees.length + '"]'); await p.waitForSelector('.conclure .choix'); ok((await p.textContent('.constate')).includes(q.resultat) && await p.locator('.paillasse.vu').count() === 1 && await p.evaluate(() => Cahier.etat().essais) === 0, 'prévoir : on voit le résultat, et la prévision ne compte pas'); };
+const regle = async (c, q, v, d) => { let r = v - d; for (const g of [q.grand, q.pas]) if (g) for (; Math.abs(r) >= g; r -= Math.sign(r) * g) await c('.reglage [data-k="' + Math.sign(r) * g + '"]'); };
+Object.assign(JUSTE, {
+  prevoir: async (c, q, p) => { await prevu(c, q, p); await c('.conclure [data-k="' + q.bon + '"]'); },
+  varier: async (c, q) => { for (let i = 0; i < q.facteurs.length; i++) if ((q.depart[i] !== q.temoin[i]) !== (i === q.teste)) await c('[data-k="' + i + '"]'); await c('#ok'); },
+  legender: async (c, q) => { for (const j of q.bon) await c('.rond[data-k="' + j + '"]'); await c('#ok'); }, frise: async (c, q) => { for (const o of q.items) await c('.frise [data-k="' + o.b + '"]'); await c('#ok'); },
+  regler: async (c, q) => { await regle(c, q, q.bons[0], q.depart); await c('#ok'); }, brancher: async (c, q, p) => { for (const f of q.sol) for (const i of f) await c('.borne[data-k="' + i + '"]'); await c('#ok'); ok(await p.locator('.marche .fil').count() === q.sol.length, 'brancher : le courant passe'); }
+});
 const montrer = async (c, p, q) => { ok(!await p.isVisible('.choix') && !await p.textContent('.ciel'), 'éclair : rien à lire avant de toucher'); await c('.volet'); await p.waitForSelector('.reponse:not(.avant)'); ok(!await p.textContent('.ciel'), 'éclair : le mot se cache'); };
 const pas = (q, d) => { const p = q.minutes || 15; return p === 1 && d >= 5 ? 5 : p; };
 // un geste faux
@@ -125,7 +134,14 @@ Object.assign(FAUX, {
   boucle: async (c, q, i) => { if (q.libre && !i) await c('.ordres [data-k="g"]'); await c('#ok'); }, pivoter: c => c('#ok'), reflet: async c => { await c('.reponse [data-k="0"]'); await c('.reponse [data-k="' + 1 + '"]'); await c('#ok'); },
   sac: async (c, q, i) => { if (!i) { const r = q.veut; await c(r[0] === 'impossible' || r[0] === 'moins' ? '[data-k="0+"]' : '[data-k="1+"]'); } await c('#ok'); }
 });
-async function ouvrir(nav, l, h, base) { const t = l + 'x' + h + ' ', p = await nav.newPage({ viewport: { width: l, height: h }, hasTouch: true }); p.setDefaultTimeout(8000); p.on('pageerror', e => ok(false, t + e.message)); await p.goto(base + 'jeu-programme/?presse'); if (FR) await p.click('[data-matiere="Français"]'); await p.click('[data-classe="' + CE + '"]'); return p; }
+Object.assign(FAUX, {
+  prevoir: async (c, q, i, p) => { await prevu(c, q, p); await c('.conclure [data-k]:not([data-k="' + q.bon + '"]):not([disabled])'); }, varier: async (c, q, i) => { if (!i && q.depart.join() === q.temoin.join()) await c('[data-k="' + (q.teste + 1) % 3 + '"]'); await c('#ok'); },
+  // tout décaler d'une place ; à la deuxième fois, ce qui était juste est resté posé
+  legender: async (c, q, i, p) => { for (let j = 0; j < 9 && await reste(p, '.legende .ici'); j++) { const libres = await p.locator('.rond:not(.mis)').evaluateAll(e => e.map(x => +x.dataset.k)), m = q.mots.indexOf(await p.textContent('.legende .ici')); await c('.rond[data-k="' + (libres.find(x => x !== q.bon[m]) ?? libres[0]) + '"]'); } await c('#ok'); },
+  frise: async (c, q, i, p) => { for (let j = 0; j < 9; j++) { const t = await p.locator('.etiquette b').textContent().catch(() => ''), o = q.items.find(x => x.t === t); if (!o) break; await c('.frise [data-k="' + (o.b + 1) % q.zones.length + '"]'); if (await p.isEnabled('#ok')) break; } await c('#ok'); },
+  regler: c => c('#ok'), brancher: async (c, q, i) => { if (!i) { await c('.borne[data-k="0"]'); await c('.borne[data-k="1"]'); await c('.borne[data-k="2"]'); await c('.borne[data-k="3"]'); } await c('#ok'); }
+});
+async function ouvrir(nav, l, h, base) { const t = l + 'x' + h + ' ', p = await nav.newPage({ viewport: { width: l, height: h }, hasTouch: true }); p.setDefaultTimeout(8000); p.on('pageerror', e => ok(false, t + e.message)); await p.goto(base + 'jeu-programme/?presse'); if (FR) await p.click('[data-matiere="' + MAT + '"]'); await p.click('[data-classe="' + CE + '"]'); return p; }
 async function lignes(nav, l, h, base, L) {
   const p = await ouvrir(nav, l, h, base), t = l + 'x' + h + ' ', c = s => p.locator(s).first().click();
   const mesure = async x => { const T = x.t || t; const m = await p.evaluate(neuf => { const petits = !neuf ? [] : [...document.querySelectorAll('#jeu button, #scene:not(.finie) .cible .fond')].map(b => [b, b.getBoundingClientRect()]).filter(([b, r]) => r.width && Math.min(r.width, r.height) < 43.5).map(([b, r]) => (b.getAttribute('aria-label') || b.textContent || b.parentNode.dataset.k) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); return { large: document.documentElement.scrollWidth <= innerWidth + 1, petits: petits.slice(0, 3), haut: document.documentElement.scrollHeight - innerHeight, pareil: (() => { const v = document.querySelector('.t-rubans .vue svg'), m = document.querySelector('.t-rubans .tout svg'); if (!v || !m) return true; const A = v.getBoundingClientRect(), B = m.getBoundingClientRect(); return Math.abs(A.width - B.width) < 2 && Math.abs(A.left - B.left) < 2 && B.top >= A.bottom - 1; })() }; }, L.find(y => y.id === x.id).neuf); ok(m.large, T + x.id + ' ' + x.k + ' déborde en largeur'); ok(m.pareil, T + x.id + ' ' + x.k + ' : les deux bandes n’ont pas la même longueur'); ok(!m.petits.length, T + x.id + ' ' + x.k + ' cible trop petite : ' + m.petits); if (x.debut) ok(!L.find(y => y.id === x.id).neuf || m.haut < 60, T + x.id + ' ' + x.k + ' : il faut faire défiler de ' + m.haut + ' px'); };
