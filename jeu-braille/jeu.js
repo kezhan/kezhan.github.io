@@ -85,7 +85,7 @@
 
   /* ---------- un chemin, pas à pas ---------- */
   var chemin = null, liste = [], k = 0, pas = null, faute = false, fini = false, cell = null, leves = [], trouves = [], sousPas = 0;
-  function ouvrir(id, a) { chemin = L.un(id); liste = L.pas(id, niveau()); k = 0; if (a) liste.forEach(function (x, i) { if (x.t === a) k = i; }); S.bruit('pas'); montrer(); }
+  function ouvrir(id, a) { document.body.setAttribute('data-age', niveau() <= 5 ? 4 : 7); chemin = L.un(id); liste = L.pas(id, niveau()); k = 0; if (a) liste.forEach(function (x, i) { if (x.t === a) k = i; }); S.bruit('pas'); montrer(); }
   function avancer() { var z = $('avance'); vider(z); liste.forEach(function (x, i) { z.appendChild(el('i', i < k ? 'fait' : i === k ? 'ici' : '')); }); z.setAttribute('aria-label', chemin.nom + ' : pas ' + (k + 1) + ' sur ' + liste.length); }
   function montrer() { pas = liste[k]; faute = fini = false; cell = null; leves = []; ecran('pas'); avancer(); vue(pas.vue); $('table').className = 't-' + pas.t; PAS[pas.t](pas); $('bulle').focus({ preventScroll: true }); }
   function suite() { S.bruit('pas'); if (k + 1 < liste.length) { k++; montrer(); } else fin(); }

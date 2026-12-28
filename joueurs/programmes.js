@@ -151,6 +151,7 @@
       g('sons', 'Lire les lettres et les sons', 'jeu-lettres jeu-lecture', { F: [CP, 'CP', 'ff', 'lire tous les sons, même les plus complexes'], L: [8, 'cycle 2', 'l26', 'langue d’alphabétisation au choix : allemand ou français'] }),
       g('fluence', 'Lire un texte', 'ile-aux-mots academia jeu-histoires', { F: [CE1, 'CE1', 'ff', '90 mots par minute (30 en fin de CP)'], L: [8, 'cycle 2', 'l26', 'niveau A1.2 dans la langue d’alphabétisation'] }),
       g('raconter', 'Les façons de raconter, et la littérature', 'jeu-riviere jeu-recits jeu-histoires jeu-raconter jeu-mythes jeu-origines'),
+      g('braille', 'Lire et écrire avec les doigts', 'jeu-braille'),
       g('ecrire', 'Écrire à la main', 'jeu-ecriture', { F: [CE1, 'CE1', 'ff', 'copier trois ou quatre phrases lisibles'] }),
       g('hanzi', 'Lire et tracer les caractères chinois', 'jeu-chinois', { C: [8, '1re et 2e années', 'cy', 'reconnaître 1 600 caractères, en écrire 800'] }),
       g('orthographe', 'Orthographe, grammaire et mots', 'jeu-orthographe jeu-grammaire jeu-moulin'),
@@ -169,8 +170,8 @@
       g('temps', 'Le jour, l’heure et le calendrier', 'jeu-horloge jeu-calendrier calendriers-avent', { F: [CE2, 'cycle 2', 'fm', 'le jour et la nuit, lire l’heure et les dates'] }),
       g('cartes', 'Se repérer sur un plan, une carte, un globe', 'jeu-tresor jeu-metro jeu-3d-globe jeu-france', { F: [CE2, 'cycle 2', 'fm', 'situer un lieu sur une carte ou un globe'] }),
       g('histoire', 'Le passé des hommes', 'jeu-histoire jeu-frise jeu-3d-egypte jeu-3d-chateau jeu-mythes'),
-      g('pays', 'Les pays et leurs habitudes', 'jeu-tour-du-monde jeu-cuisine jeu-3d-safari jeu-olympiades jeu-karate jeu-sports'),
-      g('ensemble', 'Vivre ensemble', 'jeu-village jeu-emotions jeu-philo jeu-route jeu-maison jeu-metiers jeu-pompiers'),
+      g('pays', 'Les pays et leurs habitudes', 'jeu-tour-du-monde jeu-cuisine jeu-3d-safari jeu-olympiades jeu-karate jeu-sports jeu-sorties'),
+      g('ensemble', 'Vivre ensemble', 'jeu-village jeu-emotions jeu-philo jeu-route jeu-maison jeu-metiers jeu-pompiers jeu-sorties'),
       g('arts', 'Dessiner et regarder des œuvres', 'jeu-dessin jeu-artistes jeu-regards jeu-films jeu-scene jeu-grandes-oeuvres jeu-musee jeu-studio') ] },
     { id: 'musique', nom: 'Musique', mesure: false, notions: [
       g('ecouter', 'Écouter la musique et en parler', 'jeu-orchestre jeu-melodies jeu-spectacle', { F: [12, 'cycle 3', 'fm', 'dire et défendre son avis sur une musique'] }),

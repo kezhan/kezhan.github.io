@@ -29,7 +29,7 @@
       'jeu-espagnol': '¡Hola! La fiesta des mots', 'jeu-chinois': 'Le pinceau du panda', 'jeu-solfege': 'Les oiseaux sur le fil', 'jeu-rythmes': 'Le carnaval des rythmes', 'jeu-melodies': 'La boîte à mélodies',
       'jeu-orchestre': 'L’orchestre des lutins', 'jeu-couleurs': 'Le labo des couleurs', 'jeu-artistes': 'L’atelier des artistes', 'jeu-regards': 'L’atelier des mille regards', 'jeu-films': 'Le petit cinéma', 'jeu-dessin': 'J’apprends à dessiner', 'jeu-studio': 'Le studio de dessin animé',
       'jeu-emotions': 'Le pays des émotions', 'jeu-village': 'Le village qui décide', 'jeu-raconter': 'À toi de raconter !', 'jeu-sante': 'Les petits docteurs', 'jeu-maison': 'La maison des grands', 'jeu-route': 'Le chemin de l’école', 'jeu-pompiers': 'La caserne des pompiers',
-      'jeu-defi': 'Un défi chaque jour', 'jeu-atelier-robot': 'L’atelier du robot', 'jeu-vivant': 'Le labo du vivant', 'jeu-chimie': 'Le labo de la matière', 'jeu-algebre': 'La balance mystère', 'jeu-olympiades': 'Les olympiades des animaux', 'jeu-karate': 'Le dojo de karaté', 'jeu-sports': 'Le tour du monde des sports', 'jeu-danse': 'Le studio de danse', 'jeu-spectacle': 'Le carnet de spectacles', 'jeu-carnet-musique': 'Le carnet de musique', 'jeu-instruments': 'Le kiosque des instruments', 'jeu-son': 'Le labo des sons', 'jeu-notes': 'La note en vrai', 'jeu-foire': 'La foire aux mille lancers', 'jeu-gazette': 'La gazette des chiffres', 'jeu-enquetes': 'Le bureau des enquêtes', 'jeu-philo': 'Le carrefour des questions', 'jeu-flocons': 'La fabrique de flocons', 'jeu-marche-noel': 'Le marché de Noël', 'jeu-tournee-traineau': 'La tournée du traîneau'
+      'jeu-defi': 'Un défi chaque jour', 'jeu-atelier-robot': 'L’atelier du robot', 'jeu-vivant': 'Le labo du vivant', 'jeu-chimie': 'Le labo de la matière', 'jeu-algebre': 'La balance mystère', 'jeu-olympiades': 'Les olympiades des animaux', 'jeu-karate': 'Le dojo de karaté', 'jeu-sorties': 'Le carnet de sorties', 'jeu-sports': 'Le tour du monde des sports', 'jeu-danse': 'Le studio de danse', 'jeu-spectacle': 'Le carnet de spectacles', 'jeu-carnet-musique': 'Le carnet de musique', 'jeu-instruments': 'Le kiosque des instruments', 'jeu-son': 'Le labo des sons', 'jeu-notes': 'La note en vrai', 'jeu-foire': 'La foire aux mille lancers', 'jeu-gazette': 'La gazette des chiffres', 'jeu-enquetes': 'Le bureau des enquêtes', 'jeu-philo': 'Le carrefour des questions', 'jeu-flocons': 'La fabrique de flocons', 'jeu-marche-noel': 'Le marché de Noël', 'jeu-tournee-traineau': 'La tournée du traîneau'
     },
     jeux: {
       'jeu-programme': [0, 'Les lignes de l’école : maths, français, sciences, histoire-géographie.', [], [], 'Le cahier'],
@@ -79,7 +79,7 @@
       'jeu-raconter': [3, 'Préparer une blague ou une histoire vraie, puis la dire à quelqu’un.', [], [['f', 'Il construit la chronologie et identifie les lieux évoqués dans un récit.']], 'phrase'],
       'jeu-histoires': [3, 'Comprendre une histoire, la remettre en ordre, en inventer une.', [], [['f', 'Il construit la chronologie et identifie les lieux évoqués dans un récit.'], ['f', 'Il écoute une histoire et est capable d’en inventer la fin.']], 'ordre'],
       'jeu-origines': [3, 'D’où viennent les mots et les choses de tous les jours. Au-delà du programme.', [], [], 'histoire'],
-      'jeu-braille': [3, 'Lire et écrire le braille, trouver la règle de son alphabet. Culture, au-delà du programme.', [], [], 'regle'],
+      'jeu-braille': [3, 'Lire et écrire le braille, trouver la règle de son alphabet. Au-delà du programme.', [], [], 'regle'],
       'jeu-recits': [3, 'Vivre une scène d’un grand récit, en lire un passage, le dire. Au-delà du programme.', [], [], 'livre'],
       'jeu-riviere': [0, 'Une même scène, quatorze façons de l’écrire, puis sa page. Au-delà du programme.', [], [], 'page'],
       'jeu-poste': [3, 'Trier le courrier et écrire une vraie lettre.', [], [['f', 'Lire et comprendre en autonomie un texte narratif, informatif ou prescriptif d’une dizaine de lignes.']], 'adresse'],
@@ -159,6 +159,7 @@
       'jeu-spectacle': [9, 'Connaître une œuvre, dire et défendre son avis. Au-delà du programme.', [], [], 'critique'],
       'jeu-danse': [9, 'Sentir la pulsation, apprendre des pas, composer. Au-delà du programme.', [], [], 'pulsation'],
       'jeu-karate': [9, 'Se tenir, se maîtriser, retenir une suite de gestes. Culture, au-delà du programme.', [], [], 'kata'],
+      'jeu-sorties': [9, 'Grimper avec ses pieds, régler un carrefour, voir qui a besoin de qui, puis essayer en vrai. Au-delà du programme.', [], [], 'escalade'],
       'jeu-sports': [9, 'Huit sports du monde : le geste, son histoire, le franc jeu. Au-delà du programme.', [], [], 'sport'],
       'jeu-olympiades': [9, 'Courir, sauter, lancer, et le franc jeu.', ['ordinaux'], [['e', 'Il comprend l’intérêt de la mesure d’un résultat pour modifier son attitude et son action']], 'médaille'],
 

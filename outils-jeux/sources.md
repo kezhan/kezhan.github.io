@@ -3208,3 +3208,24 @@ Images : 12 dessins faits ici (`univers/grandes-cartes-images.js`), dont le cara
 - **La langue des signes** : « reconnue comme une langue à part entière », article L. 312-9-1 du code de l’éducation, loi du 11 février 2005 (https://questions.assemblee-nationale.fr/dyn/15/questions/QANR5L15QE41216.pdf) ; sa grammaire, et ce qui change d’un pays à l’autre : https://lejournal.cnrs.fr/print/4012 et un mémoire (https://dumas.ccsd.cnrs.fr/dumas-00506440/document), extraits. Aucun signe n’est dessiné.
 - **Le 114** (`jeu-pompiers`, « Quel numéro ? ») : gratuit, jour et nuit, par SMS, tchat, vidéo ou application, pour les personnes sourdes, sourdaveugles, malentendantes ou aphasiques : https://www.service-public.gouv.fr/particuliers/vosdroits/F33954 et https://www.gendarmerie.interieur.gouv.fr/gendinfo/actualites/2024/journee-mondiale-des-sourds-le-114-est-leur-numero-d-urgence, sites officiels, extraits concordants.
 - Dessins, sons et textes : faits ici. La boîte de médicament est inventée ; son braille dit « sirop ».
+
+## Le carnet de sorties (jeu-sorties), vérifié le 28 décembre 2026
+
+Lu dans les résultats d’une recherche sur le web, ce jour-là ; les pages elles-mêmes n’ont pas toutes été ouvertes.
+
+| Ce que dit le jeu | État | Source |
+| --- | --- | --- |
+| Mont Aiguille, juin 1492, Antoine de Ville, sur ordre de Charles VIII, échelles et cordes ; remonté en 1834 | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Mont_Aiguille), [ExplorersWeb](https://explorersweb.com/mont-aiguille-first-ascent-1492/) |
+| Fontainebleau, 1947, premier circuit peint, Fred Bernick, au Cuvier Rempart | confirmé par une source | [Wikipedia](https://en.wikipedia.org/wiki/Fontainebleau_rock_climbing) |
+| Mur de l’université de Leeds, 1964, Don Robinson, des pierres dans le mur d’un couloir | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/Climbing_wall) |
+| Lynn Hill, le Nose en libre avec Brooke Sandahl, du 13 au 16 septembre 1993 ; en 23 heures l’année suivante | confirmé | [Guinness](https://www.guinnessworldrecords.com/world-records/691895), [Wikipedia](https://en.wikipedia.org/wiki/The_Nose_(El_Capitan)) |
+| Vitesse, 15 mètres : Sam Watson, 4,64 s à Bali en mai 2025 | confirmé ; aucun temps plus récent trouvé, d’où la date écrite dans le jeu | [NBC Sports](https://www.nbcsports.com/olympics/news/sam-watson-world-record-speed-climbing-2025), [IFSC](https://www.ifsc-climbing.org/news/watson-smashes-world-record-on-way-to-bali-gold) |
+| L’escalade aux Jeux olympiques depuis Tokyo | confirmé | [olympics.com](https://olympics.com/en/news/sam-watson-breaks-own-world-record-speed-climbing-quarter-finals-paris-2024-olympics) |
+| Gecko : des poils microscopiques, et les forces entre molécules proches (van der Waals) | confirmé ; aucun nombre donné, les sources diffèrent | [PNAS](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC129431/) |
+| Premier feu : Londres, décembre 1868, John Peake Knight, bras le jour, lampes à gaz la nuit ; explosion en janvier 1869, un policier blessé | confirmé | [Smithsonian](https://www.smithsonianmag.com/innovation/a-brief-history-of-the-traffic-light-1123018/), [Londonist](https://londonist.com/) |
+| Garrett Morgan, brevet de 1923, une position qui arrête tout le monde | confirmé | [Smithsonian](https://www.smithsonianmag.com/) |
+| Petites routes pour enfants : Mansfield (Ohio) dès 1937 ; Pays-Bas et Danemark, années 1950 | 1937 : une seule source, le jeu écrit « on en cite une » | [Wikipedia](https://en.wikipedia.org/wiki/Traffic_park) |
+| Vitesse doublée : environ quatre fois plus de place pour freiner (sans le temps de réaction) | confirmé | [Ornikar](https://www.ornikar.com/code/cours/circulation/vitesse/distance-freinage), [Vroomly](https://www.vroomly.com/blog/distance-de-freinage-definition-reglementation-et-calcul/) |
+| KidZania : Mexico, septembre 1999, « La Ciudad de los Niños » | confirmé | [Wikipedia](https://en.wikipedia.org/wiki/KidZania) |
+
+De mémoire, sans source ouverte : les allumeurs de réverbères, les premiers gestes de l’escalade (pousser sur les jambes, bras tendus), la pâte qui lève la nuit. Le grimpeur et le carrefour sont des modèles à nous, simplifiés : la force des bras dépend de l’endroit où se trouve le ventre, par rapport aux pieds et au mur ; les voitures suivent, freinent et attendent. Les murs « L’échelle », « Le poteau »… n’imitent aucune salle.
