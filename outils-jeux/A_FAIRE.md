@@ -30,7 +30,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## Mathématiques et logique
 
 ## Sciences
-- [H8](tickets/H8.md) Les grandes découvertes
 
 ## Culture, au-delà du programme
 - [H4](tickets/H4.md) Philosophie
@@ -61,6 +60,8 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## Nouveaux, à ranger
 - [GR18](tickets/GR18.md) La scène : un haka, avec des personnes maories
+- [H17](tickets/H17.md) Les grandes découvertes, la suite : Darwin, Pasteur, Zhang Heng, Wegener
+- [M7](tickets/M7.md) Les grandes découvertes : relire les faits dits de mémoire
 - [P13](tickets/P13.md) Cahier : de plus grandes figures sur tablette
 - [M6](tickets/M6.md) La scène : faire relire les huit danses par des personnes qui les dansent
 - [K23](tickets/K23.md) Carte des idées : relire les lignes du programme des cinq familles de K2
