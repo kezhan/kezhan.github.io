@@ -136,7 +136,7 @@ module.exports = {
   'jeu-calendrier': ['jours, mois et saisons', 'Se repérer dans le temps : matin, midi et soir, les jours de la semaine, les mois, les saisons, puis le calendrier, avec un petit loir.'],
   /* bouger, sortir */
   'jeu-sorties': ['idées de sorties avec les enfants', 'S’exercer avant une vraie sortie (grimper, découvrir des métiers, régler un carrefour), relever un défi sur place, puis garder sa photo.'],
-  'jeu-3d-luxembourg': ['pont Adolphe, casemates et château de Vianden en 3D', 'Se promener au pont Adolphe, dans les casemates du Bock et au château de Vianden en vraie grandeur, bâtir une arche sans colle, sortir d’un labyrinthe.'],
+  'jeu-3d-luxembourg': ['pont Adolphe, casemates, Vianden et Mullerthal en 3D', 'Se promener au pont Adolphe, dans les casemates du Bock, au château de Vianden et dans la gorge du Mullerthal en vraie grandeur, bâtir une arche sans colle, sortir d’un labyrinthe.'],
   'jeu-3d-tour': ['la tour Eiffel en 3D', 'Visiter la tour Eiffel en vraie grandeur : la mesurer avec un bâton et son ombre, comprendre pourquoi un triangle est solide, monter aux trois étages.'],
   'jeu-spectacle': ['Casse-Noisette raconté aux enfants', 'Avant ou après un spectacle : Casse-Noisette raconté en huit scènes, la comédie musicale expliquée, et sa propre critique à écrire.'],
   'jeu-sports': ['sports du monde, gestes et histoire', 'Huit sports de huit pays à essayer du doigt : l’équilibre, l’élan, la rotation, la glisse ; d’où ils viennent, et ce que veut dire fair-play.'],
