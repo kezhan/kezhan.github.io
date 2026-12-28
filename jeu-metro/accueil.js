@@ -48,7 +48,7 @@ window.AccueilMetro = function (jeu) {
   function dessine(T) {
     var W = T.W, H = T.H, f = '', o = [], places, P;
     if (T.debout) {
-      var z = H / 711, haut = 56 * T.px, u = W / 400;
+      var z = H / 711, haut = T.barre, u = W / 400;
       P = { voute: haut + 62, bord: 352 * z, rame: [-250 * u, 352 * z - 168 * z + 4, 168 * z / 230], ecran: [W * 0.5 - 118, haut + 58, 236], plan: [W * 0.4, 466 * z, W * 0.55, 98 * z], pied: 612 * z, pist: [6, 466 * z, 150 * z], banc: null };
       P.rame[0] = W - 20 - 740 * P.rame[2] + 130 * z;
       places = { '.titre': [6, haut, W - 12, 50], '#age4': [10, 184 * z, W - 20, 270 * z], '#age7': [10, 464 * z, W - 20, H - 12 - 464 * z] };

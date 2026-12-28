@@ -1,6 +1,7 @@
 /* L'accueil des olympiades (accueil.js) : le titre est une banderole tendue ; les entrées sont des dossards, avec leurs quatre épingles. */
-.lieu h1 { font-size: clamp(21px, calc(var(--k) * 34), 46px); line-height: 1.1; white-space: nowrap; color: #fff; text-shadow: none; padding: .12em 1em .18em; background: #c8323a; -webkit-clip-path: polygon(0 0, 100% 0, calc(100% - .5em) 50%, 100% 100%, 0 100%, .5em 50%); clip-path: polygon(0 0, 100% 0, calc(100% - .5em) 50%, 100% 100%, 0 100%, .5em 50%); }
-.lieu.debout h1 { font-size: calc(var(--k) * 25); }
+.lieu h1 { font-size: clamp(21px, calc(var(--k) * 30), 46px); line-height: 1.1; white-space: nowrap; color: #fff; text-shadow: none; padding: .12em 1em .18em; background: #c8323a; -webkit-clip-path: polygon(0 0, 100% 0, calc(100% - .5em) 50%, 100% 100%, 0 100%, .5em 50%); clip-path: polygon(0 0, 100% 0, calc(100% - .5em) 50%, 100% 100%, 0 100%, .5em 50%); }
+.lieu.debout h1 { font-size: calc(var(--k) * 24); }
+.lieu.debout .plaque { margin: 3px 5px; }
 .lieu .plaque { align-self: center; padding: 8px 24px 10px; border-radius: 5px; color: #2e2a3b; box-shadow: 0 0 0 3px #2e2a3b, 0 8px 14px rgba(40, 20, 10, .35);
   background: radial-gradient(circle at 10px 10px, #8f98a8 0 3px, transparent 3.500px), radial-gradient(circle at calc(100% - 10px) 10px, #8f98a8 0 3px, transparent 3.500px), radial-gradient(circle at 10px calc(100% - 10px), #8f98a8 0 3px, transparent 3.500px), radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), #8f98a8 0 3px, transparent 3.500px), #fffef9; }
 .lieu .plaque b { font-size: clamp(20px, calc(var(--k) * 27), 34px); color: #27567f; }
@@ -8,8 +9,8 @@
 .lieu .plaque .jouer { background: #27567f; color: #fff; }
 .lieu .plaque .ou { color: #6a3a24; }
 .lieu .porte:focus-visible { outline: none; } .lieu .porte:focus-visible .plaque { outline: 4px solid #ffc93c; outline-offset: 5px; }
-.lieu .plaque { animation: souffle 3.6s ease-in-out infinite; transform-origin: 50% 0; } #age7 .plaque { animation-delay: -1.8s; } @keyframes souffle { 0%, 60%, 100% { rotate: 0deg; } 70% { rotate: 1.2deg; } 82% { rotate: -1deg; } }
-@media (orientation: portrait) and (max-height: 720px) { #age4 .plaque .quoi { display: none; } #age4 .plaque { padding-block: 4px 6px; } }
+.lieu .plaque { animation: souffle 3.6s ease-in-out infinite; transform-origin: 50% 0; } #age7 .plaque { animation-delay: -1.8s; } @keyframes souffle { 0%, 60%, 100% { rotate: 0deg; } 70% { rotate: .8deg; } 82% { rotate: -.6deg; } }
+@media (orientation: portrait) and (max-width: 480px) { #age4 .plaque .quoi { display: none; } #age4 .plaque { padding-block: 4px 6px; } }
 @media (orientation: landscape) and (max-height: 480px) { .lieu .plaque { padding-block: 3px 6px; gap: 1px; } }
 /* les deux autres pages : des panneaux sur le muret de la piste */
 .lieu .ailleurs { position: absolute; z-index: 1; margin: 0; padding: 0; display: flex; gap: 10px; align-items: stretch; justify-content: center; }

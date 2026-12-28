@@ -46,7 +46,7 @@ window.AccueilPoste = function (jeu) {
   function dessine(T) {
     var W = T.W, H = T.H, f = '', d = '', o = [], places = {}, P;
     if (T.debout) {
-      var z = H / 711, haut = 56 * T.px, tz = haut + 56, u = W / 400, pp = 128 * Math.min(z, 1.3) * u;
+      var z = H / 711, haut = T.barre, tz = haut + 56, u = W / 400, pp = 128 * Math.min(z, 1.3) * u;
       P = { sol: 452 * z, fen: [26, tz, W * 0.6, 218 * z - tz], pend: [W - 106, tz - 4, 80], tapis: [-20, 272 * z, W + 40], bacs: [W * 0.06, 284 * z, 74 * Math.min(z, 1.2), W * 0.32], cas: [W * 0.4, 470 * z, W * 0.56, 92 * z, 5, 2], compt: [0, 580 * z, W], plume: [14, 582 * z - pp * 0.95, pp], outils: [[W * 0.46, 56], [W * 0.65, 56], [W * 0.83, 50]], lampes: [[W * 0.3, tz - 32], [W * 0.87, tz - 48]], tas: null };
       places = { '.titre': [6, haut, W - 12, 50], '#age4': [10, 240 * z, W - 20, 220 * z], '#age7': [10, 474 * z, W - 20, H - 12 - 474 * z] };
     } else {

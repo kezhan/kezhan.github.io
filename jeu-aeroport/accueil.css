@@ -1,7 +1,7 @@
 /* L'accueil de l'aéroport (accueil.js) : le titre est un afficheur à volets ; les entrées sont les panneaux jaunes qu'on suit dans un aéroport. */
-.lieu h1 { padding: .1em .7em .16em; border-radius: 8px; font-size: clamp(21px, calc(var(--k) * 34), 46px); line-height: 1.1; white-space: nowrap; color: #fff; letter-spacing: .01em;
+.lieu h1 { padding: .1em .7em .16em; border-radius: 8px; font-size: clamp(21px, calc(var(--k) * 30), 46px); line-height: 1.1; white-space: nowrap; color: #fff; letter-spacing: .01em;
   background: linear-gradient(#2a3f58 0 49%, #0f1c2b 49% 51.500%, #1d2f45 51.500%); box-shadow: 0 0 0 4px #0f1c2b, 0 9px 16px rgba(60, 30, 60, .35); }
-.lieu.debout h1 { font-size: calc(var(--k) * 27); }
+.lieu.debout h1 { font-size: calc(var(--k) * 25); }
 .lieu .plaque { align-self: center; padding: 8px 18px 11px; border-radius: 10px; background: #ffc93c; color: #22364d; box-shadow: 0 0 0 4px #22364d, 0 10px 16px rgba(30, 20, 50, .4); }
 .lieu .plaque b { font-size: clamp(20px, calc(var(--k) * 27), 34px); color: #22364d; }
 .lieu .plaque .jouer { background: #22364d; color: #fff; } .lieu .plaque .jouer::before { border-left-color: #ffc93c; }

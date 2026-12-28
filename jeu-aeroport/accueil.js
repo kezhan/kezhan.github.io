@@ -46,7 +46,7 @@ window.AccueilAeroport = function (jeu) {
   function dessine(T) {
     var W = T.W, H = T.H, f = '', o = [], places, P, i;
     if (T.debout) {
-      var z = H / 711, haut = 56 * T.px, u = W / 400, bas = H - 72 * T.px;
+      var z = H / 711, haut = T.barre, u = W / 400, bas = H - 72 * T.px;
       P = { hor: 322 * z, aero: [W * 0.27, 226 * z, W * 0.5, 100 * z], ballon: [4, 128 * z, 152 * Math.min(z, 1.15)], tour: [W - 122 * u, 112 * z, 250 * z], avion: [W * 0.04, 318 * z, 330 * u], pilou: [W / 2 - 62, 400 * z - 8, 104 * Math.min(z, 1.2)], bag: null };
       places = { '.titre': [6, haut, W - 12, 50], '#age4': [4, 470 * z, W / 2 - 7, bas - 470 * z], '#age7': [W / 2 + 3, 470 * z, W / 2 - 7, bas - 470 * z] };
     } else {

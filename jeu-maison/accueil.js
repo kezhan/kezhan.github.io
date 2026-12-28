@@ -43,7 +43,7 @@ window.AccueilMaison = function (jeu) {
   function dessine(T) {
     var W = T.W, H = T.H, f = '', o = [], places, m = {}, i, X;
     if (T.debout) {
-      var z = H / 711, haut = 56 * T.px, e0 = 100 * z;
+      var z = H / 711, haut = T.barre, e0 = 100 * z;
       m = { x: 26, w: W - 52, faite: haut + 60, sol: 498 * z, etage: e0 };
       m.toit = m.sol - 3 * e0; m.plan = [['noe', 'mila'], ['bain', 'salon'], ['entree', 'cuisine']]; m.parts = [[0.5, 0.5], [0.42, 0.58], [0.4, 0.6]];
       places = { '.titre': [6, haut, W - 12, 50], '#age4': [4, 504 * z, W - 12, (H - 520 * z) / 2 - 2], '#age7': [8, 504 * z + (H - 520 * z) / 2 + 2, W - 12, (H - 520 * z) / 2 - 2] };

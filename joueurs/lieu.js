@@ -1,7 +1,7 @@
 /* Un accueil qui est un lieu : la scène remplit l'écran, les entrées sont des choses de la scène, et l'on touche le reste pour voir ce qui se passe.
  * Chaque jeu dessine le sien (jeu-X/accueil.js) ; ici, seulement ce qui est commun : la taille, les couches, le toucher.
  *   Lieu({ dessine: function (T) { return { fond, objets, devant, places } }, touche: function (nom, elt) {} })
- *   T : { W, H, debout, bas }, une feuille de 600 de haut couchée, 400 de large debout, étirée à l'écran sans rien couper.
+ *   T : { W, H, debout, px, barre }, une feuille de 600 de haut couchée, 400 de large debout, étirée à l'écran sans rien couper.
  *   objets : { n: nom à toucher (sans nom : décor), x, y, w, h, vb, s: dessin, c: classe d'animation, st: style, duree: de la réponse }. Chacun est sa propre couche :
  *   une vieille tablette ne redessine pas toute la scène quand un colis avance.
  *   places : { sélecteur: [x, y, w, h] }, pour le titre et les entrées, qui restent du vrai texte et de vrais boutons. */
@@ -14,7 +14,8 @@
     hote.insertBefore(derriere, hote.firstChild); hote.appendChild(devant);
     function poser() {
       var w = hote.clientWidth, h = hote.clientHeight; if (!w || !h || taille === w + 'x' + h) return; taille = w + 'x' + h;
-      var debout = h > w, k = debout ? Math.max(400 / w, 690 / h) : Math.max(600 / h, 800 / w), T = { W: w * k, H: h * k, debout: debout, px: k };
+      var debout = h > w, k = debout ? Math.max(400 / w, 690 / h) : Math.max(600 / h, 800 / w), T = { W: w * k, H: h * k, debout: debout, px: k }, barre = document.getElementById('barre');
+      T.barre = Math.max(56, barre ? barre.getBoundingClientRect().bottom + 6 : 0) * k;      // sous les boutons du haut
       function pc(b) { return 'left:' + b[0] / T.W * 100 + '%;top:' + b[1] / T.H * 100 + '%;width:' + b[2] / T.W * 100 + '%;height:' + b[3] / T.H * 100 + '%'; }
       function plan(s) { return s ? '<svg class="lieu-plan" viewBox="0 0 ' + T.W + ' ' + T.H + '" focusable="false">' + s + '</svg>' : ''; }
       function objet(q) { return '<svg class="o' + (q.c ? ' ' + q.c : '') + (q.n ? '' : ' muet') + '"' + (q.n ? ' data-o="' + q.n + '"' + (q.duree ? ' data-duree="' + q.duree + '"' : '') : '') + ' viewBox="' + (q.vb || '0 0 100 100') + '" focusable="false" style="' + pc([q.x, q.y, q.w, q.h]) + (q.st ? ';' + q.st : '') + '">' + q.s + '</svg>'; }

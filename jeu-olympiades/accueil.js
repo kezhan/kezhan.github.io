@@ -17,7 +17,7 @@ window.AccueilOlympiades = function (jeu) {
   function dessine(T) {
     var W = T.W, H = T.H, f = '', o = [], P, places, i, j, n;
     if (T.debout) {
-      var z = H / 711, haut = 56 * T.px, lien = Math.max(46 * T.px, 46);
+      var z = H / 711, haut = T.barre, lien = Math.max(46 * T.px, 46);
       P = { haut: 128 * z, bas: 236 * z, hz: 236 * z + lien - 4, fuite: 40, dep: 574 * z, xa: 2, xb: W - 22, ath: 74, ecran: [W * 0.27, 106 * z, W * 0.46], podium: [W * 0.6, 396 * z, 132], bondi: 82 * z, blocs: 6 };
       places = { '.titre': [6, haut, W - 12, 50], '.ailleurs': [6, 236 * z - 6, W - 12, lien], '#age4': [W * 0.44, 300 * z, W * 0.55, 186 * z], '#age7': [8, 500 * z, W - 16, H - 12 - 500 * z] };
     } else {
