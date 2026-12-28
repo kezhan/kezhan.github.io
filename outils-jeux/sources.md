@@ -3014,6 +3014,12 @@ Calculs : 330 ÷ 5,5 = 60 ; 8 849 ÷ 330 = 26,8 ; 6 000 ÷ 20 = 300 ; 150 ÷ 6 =
 
 Ordres de grandeur, sans source : un enfant de 1,10 m et de 20 kg, un chat de 4 kg, une tasse de 10 cm, une chanson de 3 minutes, un étage de 3 m et un peu plus, un pas d'environ un mètre pour un adulte (moins pour un enfant : l'exercice dit « à peu près »).
 
+## Nos jouets, quoi acheter ? (joueurs/jouets-liste.js, 28 décembre 2026)
+
+- Aimants avalés : deux ou plus peuvent se coller à travers l'intestin ; consulter aussitôt un médecin : https://www.sante.fr/node/1268419 et https://www.gov.uk/guidance/my-safety-magnets (extraits)
+- Petites pièces et moins de 3 ans, piles boutons : https://www.economie.gouv.fr/dgccrf/Publications/Vie-pratique/Fiches-pratiques/Securite-des-jouets et https://www.economie.gouv.fr/node/3114237 (extraits)
+- Ce que chaque jouet fait travailler, ses remplaçants gratuits et ses essais : écrits par nous, sans étude citée ; ce ne sont pas des preuves d'efficacité.
+
 ## Les grandes cartes (univers/grandes-cartes.html, 28 décembre 2026)
 
 Les adresses sont dans `univers/grandes-cartes-liste.js`, à côté de chaque réponse, et l’enfant plus grand les ouvre par « La source ». `node univers/verifier-cartes.js --sans-source` donne la liste des réponses qui n’en ont pas.
