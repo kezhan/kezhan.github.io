@@ -51,8 +51,8 @@
   function bras2(n) { var q = miroir(avec(DEBOUT, bras(n))); return { mG: q.mG, mD: q.mD, cG: q.cG, cD: q.cD }; }
   var ORDRE = ['marche', 'cote', 'vague', 'tour', 'plie', 'releve', 'tendu', 'saute', 'degage', 'reverence']; ORDRE.forEach(function (id) { PAS[id].id = id; });
 
-  // la pose d'un pas au temps t (0 à 8). mel(A, B, k) vient de karateka.js
-  function a(pas, t, mel) { var e = pas.e, i = 0; t = Math.max(0, Math.min(8, t)); while (i < e.length - 2 && t >= e[i + 1][0]) i++; var d = e[i + 1][0] - e[i][0], k = Math.min(1, (t - e[i][0]) / d * (d > 1.5 ? 1.15 : 1)); k = k * k * (3 - 2 * k); return mel(e[i][1], e[i + 1][1], k); }
+  // la pose d'un pas au temps t (0 à 8). enDanse (jeu-karate/elan.js) reçoit la liste, le rang, l'avancée et la durée d'un temps
+  function a(pas, t, enDanse, s) { var e = pas.e, i = 0; t = Math.max(0, Math.min(8, t)); while (i < e.length - 2 && t >= e[i + 1][0]) i++; return enDanse(e, i, Math.min(1, (t - e[i][0]) / (e[i + 1][0] - e[i][0])), s || 0.6); }
 
   var MONDE = [
     { n: 'Le flamenco', ou: 'Andalousie, dans le sud de l’Espagne', t: 'On tape des pieds et des mains, et les bras tournent comme des flammes. Chant, guitare et danse vont ensemble. L’UNESCO l’a inscrit au patrimoine de l’humanité en 2010.', q: 'Peux-tu raconter une colère seulement avec tes pieds ?' },
