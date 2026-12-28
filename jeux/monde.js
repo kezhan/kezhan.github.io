@@ -3,15 +3,15 @@
  * suites : après ce jeu, un ou deux autres qui prolongent la même idée, avec la phrase dite à l'enfant. Montrées sur l'îlot quand on revient du jeu.
  * jeux : du plus simple à ouvrir au plus riche. Tous les jeux de ile-des-jeux/jeux.js y sont, une fois et une seule (jeux/verifier.js). */
 var MONDE = {
-  lieux: { 'jeu-notions': 'observatoire', 'jeu-pomme': 'observatoire', 'jeu-terre': 'globe', 'jeu-programme': 'ecole', 'jeu-carnet-musique': 'kiosque', 'jeu-instruments': 'kiosque', 'jeu-son': 'kiosque', 'jeu-notes': 'kiosque', 'jeu-foire': 'hasard', 'jeu-gazette': 'hasard', 'jeu-enquetes': 'logique', 'jeu-philo': 'ludotheque', 'jeu-defi': 'observatoire', 'jeu-raconter': 'histoires', 'jeu-algebre': 'cubes', 'jeu-musee': 'musee', 'jeu-frise': 'musee', 'jeu-riviere': 'histoires', 'jeu-recits': 'histoires', 'jeu-origines': 'histoires', 'jeu-regards': 'artistes', 'jeu-films': 'studio', 'jeu-cristaux': 'matiere', 'jeu-sports': 'olympiades', 'jeu-vivant': 'microscope', 'jeu-chimie': 'matiere' },
+  lieux: { 'jeu-notions': 'observatoire', 'jeu-pomme': 'observatoire', 'jeu-terre': 'globe', 'jeu-programme': 'ecole', 'jeu-carnet-musique': 'kiosque', 'jeu-instruments': 'kiosque', 'jeu-son': 'kiosque', 'jeu-notes': 'kiosque', 'jeu-grandes-musiques': 'kiosque', 'jeu-foire': 'hasard', 'jeu-gazette': 'hasard', 'jeu-enquetes': 'logique', 'jeu-philo': 'ludotheque', 'jeu-defi': 'observatoire', 'jeu-raconter': 'histoires', 'jeu-algebre': 'cubes', 'jeu-musee': 'musee', 'jeu-frise': 'musee', 'jeu-riviere': 'histoires', 'jeu-recits': 'histoires', 'jeu-origines': 'histoires', 'jeu-regards': 'artistes', 'jeu-films': 'studio', 'jeu-cristaux': 'matiere', 'jeu-sports': 'olympiades', 'jeu-vivant': 'microscope', 'jeu-chimie': 'matiere' },
   ilots: [
     { id: 'nombres', nom: 'Compter', couleur: '#e8722c', montre: ['horloge', 'monnaie', 'tables', 'calcul', 'fractions'], jeux: ['jeu-calcul', 'jeu-train', 'jeu-monnaie', 'jeu-tables', 'jeu-horloge', 'jeu-fractions', 'jeu-mesures', 'jeu-3d-sentier', 'jeu-hasard', 'jeu-programme', 'jeu-notions'] },
     { id: 'lettres', nom: 'Lire et écrire', couleur: '#3f78cf', montre: ['lecture', 'ecriture', 'histoires', 'poste', 'grammaire'], jeux: ['jeu-lettres', 'jeu-lecture', 'jeu-ecriture', 'jeu-moulin', 'jeu-orthographe', 'jeu-grammaire', 'jeu-histoires', 'jeu-poste', 'jeu-riviere', 'jeu-recits', 'jeu-raconter'] },
     { id: 'sciences', nom: 'Sciences', couleur: '#2b8f86', sol: '#6fc0a2', montre: ['observatoire', 'fusee', 'microscope', 'matiere', 'meteo'], jeux: ['jeu-matiere', 'jeu-planetes', 'jeu-corps', 'jeu-lumiere', 'jeu-meteo', 'jeu-3d-corps', 'jeu-microscope', 'jeu-3d-fusee', 'jeu-sante', 'jeu-internet', 'cartes'] },
     { id: 'labos', nom: 'Les labos', couleur: '#4f63c9', sol: '#a9bdf0', montre: ['hasard', 'microscope', 'observatoire', 'logique', 'lumiere'], jeux: ['jeu-defi', 'jeu-experiences', 'jeu-vivant', 'jeu-chimie', 'jeu-pomme', 'jeu-terre', 'jeu-notes', 'jeu-gazette', 'jeu-foire', 'jeu-algebre', 'jeu-enquetes'] },
     { id: 'nature', nom: 'Nature', couleur: '#3d9a4a', sol: '#78c25a', montre: ['foret', 'abeilles', 'ferme', 'potager', 'safari'], jeux: ['jeu-ferme', 'jeu-foret', 'jeu-potager', 'jeu-3d-abeilles', 'jeu-3d-safari', 'jeu-gardiens', 'jeu-3d-ocean', 'jeu-3d-volcan', 'jeu-3d-dinos', 'jeu-cristaux'] },
-    { id: 'musique', nom: 'Musique', couleur: '#b04b9c', sol: '#93c979', montre: ['kiosque', 'piano', 'spectacle', 'danse', 'melodies'], jeux: ['jeu-melodies', 'jeu-rythmes', 'partitions', 'jeu-orchestre', 'jeu-solfege', 'jeu-danse', 'jeu-spectacle', 'jeu-carnet-musique', 'jeu-instruments', 'jeu-son', 'jeu-regards'] },
-    { id: 'logique', nom: 'Réfléchir', couleur: '#7657c4', sol: '#86c47c', montre: ['cubes', 'tresor', 'ludotheque', 'logique', 'echecs'], jeux: ['jeu-formes', 'jeu-logique', 'jeu-3d-cubes', 'jeu-tresor', 'jeu-ludotheque', 'jeu-codes', 'jeu-echecs', 'jeu-philo', 'jeu-ponts'] },
+    { id: 'musique', nom: 'Musique', couleur: '#b04b9c', sol: '#93c979', montre: ['kiosque', 'piano', 'spectacle', 'danse', 'melodies'], jeux: ['jeu-melodies', 'jeu-rythmes', 'partitions', 'jeu-orchestre', 'jeu-solfege', 'jeu-danse', 'jeu-spectacle', 'jeu-carnet-musique', 'jeu-instruments', 'jeu-son', 'jeu-grandes-musiques'] },
+    { id: 'logique', nom: 'Réfléchir', couleur: '#7657c4', sol: '#86c47c', montre: ['cubes', 'tresor', 'ludotheque', 'logique', 'echecs'], jeux: ['jeu-formes', 'jeu-logique', 'jeu-3d-cubes', 'jeu-tresor', 'jeu-ludotheque', 'jeu-codes', 'jeu-echecs', 'jeu-philo', 'jeu-regards', 'jeu-ponts'] },
     { id: 'langues', nom: 'Langues', couleur: '#d2473f', montre: ['langues', 'anglais', 'allemand', 'espagnol', 'chinois'], jeux: ['ile-aux-mots', 'jeu-langues', 'jeu-anglais', 'jeu-allemand', 'jeu-espagnol', 'jeu-chinois', 'jeu-origines'] },
     { id: 'village', nom: 'Le village', couleur: '#c25a34', montre: ['pompiers', 'patisserie', 'maison', 'emotions', 'metiers'], jeux: ['jeu-patisserie', 'jeu-cuisine', 'jeu-emotions', 'jeu-pompiers', 'jeu-metiers', 'jeu-maison', 'jeu-route', 'jeu-metro', 'jeu-aeroport', 'jeu-karate', 'jeu-olympiades'] },
     { id: 'creer', nom: 'Créer', couleur: '#d48a00', sol: '#a2c66a', montre: ['engrenages', 'chantier', 'artistes', 'robot', 'couleurs'], jeux: ['jeu-couleurs', 'jeu-dessin', 'jeu-pixel', 'jeu-artistes', 'jeu-films', 'jeu-studio', 'jeu-robot', 'jeu-atelier-robot', 'jeu-circuits', 'jeu-engrenages', 'jeu-3d-chantier'] },
@@ -41,7 +41,7 @@ var MONDE = {
     'jeu-melodies': [['jeu-solfege', 'Lis les notes'], ['partitions', 'Joue une chanson au piano']],
     'jeu-rythmes': [['jeu-danse', 'Danse sur le rythme'], ['jeu-melodies', 'Trouve les notes']],
     'jeu-solfege': [['partitions', 'Joue ces notes au piano'], ['jeu-rythmes', 'Tiens le rythme']],
-    'jeu-orchestre': [['jeu-spectacle', 'Va au spectacle'], ['jeu-solfege', 'Lis les notes']],
+    'jeu-orchestre': [['jeu-spectacle', 'Va au spectacle'], ['jeu-grandes-musiques', 'Entre dans une grande musique']],
     'partitions': [['jeu-solfege', 'Lis les notes plus vite'], ['jeu-orchestre', 'Joue avec tout l’orchestre']],
     'jeu-danse': [['jeu-spectacle', 'Va voir un ballet'], ['jeu-rythmes', 'Tiens le rythme']],
     'jeu-sports': [['jeu-karate', 'Apprends les vrais gestes du karaté'], ['jeu-olympiades', 'Cours, saute et lance avec Bondi']],
@@ -49,6 +49,7 @@ var MONDE = {
     'jeu-cristaux': [['jeu-matiere', 'Essaie d’autres expériences'], ['jeu-flocons', 'Découpe un flocon à six branches']],
     'jeu-instruments': [['partitions', 'Joue ces chansons au piano'], ['jeu-solfege', 'Lis encore plus de notes']],
     'jeu-son': [['jeu-notes', 'Fabrique un do pour de vrai'], ['jeu-instruments', 'Joue avec de vrais doigtés']],
+    'jeu-grandes-musiques': [['jeu-notes', 'Fabrique une note pour de vrai'], ['jeu-melodies', 'Invente ta musique à toi']],
     'jeu-notes': [['jeu-son', 'Regarde le son de tout près'], ['jeu-solfege', 'Écris les notes que tu entends']],
     'jeu-carnet-musique': [['jeu-solfege', 'Lis encore plus de notes'], ['jeu-rythmes', 'Tiens le rythme']],
     'jeu-raconter': [['jeu-histoires', 'Invente une histoire'], ['jeu-spectacle', 'Va au spectacle']],

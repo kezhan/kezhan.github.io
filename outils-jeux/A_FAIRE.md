@@ -39,7 +39,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## Culture, au-delà du programme
 - [H4](tickets/H4.md) Philosophie
 - [H5](tickets/H5.md) Tableaux, sculptures, monuments
-- [H6](tickets/H6.md) Écouter les grandes musiques
 - [H9](tickets/H9.md) Théâtre, danse, cinéma
 
 ## Musique et empathie
@@ -67,6 +66,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [H15](tickets/H15.md) Les grandes musiques : relire un air, en ajouter d’autres
 - [A14](tickets/A14.md) Le maître d'écriture : corriger en posant le modèle sur l'encre
 - [H14](tickets/H14.md) Les grands récits : relire cinq extraits sur le livre, et trouver trois images
 - [K20](tickets/K20.md) Le fil des années : relire les programmes officiels, puis le collège
