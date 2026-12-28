@@ -82,7 +82,8 @@ Object.assign(FAUX, {
   ecrire: async (c, q) => { await c('.lettres28 [data-k="' + (q.bons[0][0] === 'z' ? 'e' : 'z') + '"]').catch(() => c('.lettres28 button')); await c('#ok'); },
   // on remplit les places en évitant toutes les réponses acceptées
   glisser: async (c, q, i, p) => { for (let j = 0; j < q.bons[0].length; j++) if (await reste(p, '.creux[data-k="p' + j + '"]')) { const t = await p.locator('.etiquettes button').evaluateAll(e => e.map(b => [b.dataset.k, b.textContent])), f = t.find(x => !q.bons.some(b => b[j] === x[1])) || t[t.length - 1]; await c('[data-k="p' + j + '"]'); await c('[data-k="' + f[0] + '"]'); } await c('#ok'); },
-  transformer: async (c, q) => { const f = q.mots.findIndex((m, i) => i !== q.levier && !q.bon.includes(i)); await c('.machine [data-k="' + (f < 0 ? q.bon[0] : f) + '"]'); await c('#ok'); },
+  // quand tous les mots changent, on n'en donne qu'un ; à la deuxième fois, il est resté choisi
+  transformer: async (c, q, i, p) => { const f = q.mots.findIndex((m, i) => i !== q.levier && !q.bon.includes(i)), x = '.machine [data-k="' + (f < 0 ? q.bon[0] : f) + '"]'; if (await p.getAttribute(x, 'aria-pressed') !== 'true') await c(x); await c('#ok'); },
   faire: async (c, q, i, p) => { const o = q.bon.findIndex((b, j) => b >= 0); if (await reste(p, '[data-k="o' + o + '"]')) { await c('[data-k="o' + o + '"]'); await c('[data-k="p' + q.places.findIndex((x, j) => !q.bon.includes(j)) + '"]'); } await c('#ok'); }
 });
 async function ouvrir(nav, l, h, base) { const t = l + 'x' + h + ' ', p = await nav.newPage({ viewport: { width: l, height: h }, hasTouch: true }); p.setDefaultTimeout(8000); p.on('pageerror', e => ok(false, t + e.message)); await p.goto(base + 'jeu-programme/?presse'); if (FR) await p.click('[data-matiere="Français"]'); await p.click('[data-classe="' + CE + '"]'); return p; }

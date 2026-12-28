@@ -64,7 +64,7 @@
   // un texte court, et la fiche à remplir avec (« * » : une place)
   C.FICHES = [
     ['le castor', 'Avec ses dents orange et solides, le castor coupe des arbres. Il se nourrit de leur écorce. Avec les branches, il construit un barrage sur la rivière.', 'Couleur de ses dents : *. | Il mange : *. | Il construit : *.', ['orange', 'de l’écorce', 'un barrage'], 'du poisson'],
-    ['le manchot empereur', 'Le manchot empereur vit au pays des glaces. Ses ailes ne servent pas à voler, mais à nager. En hiver, le père garde l’œuf sur ses pattes.', 'Il vit : *. | Ses ailes servent : *. | Le père garde l’œuf : *.', ['dans les glaces', 'à nager', 'sur ses pattes'], 'à voler'],
+    ['le manchot empereur', 'Le manchot empereur vit au pays des glaces. Ses ailes ne servent pas à voler, mais à nager. En hiver, le père garde l’œuf sur ses pattes.', 'Il vit : *. | Ses ailes servent : *. | L’œuf est : *.', ['dans les glaces', 'à nager', 'sur ses pattes'], 'à voler'],
     ['la chauve-souris', 'La chauve-souris attrape des insectes en plein vol. Elle chasse la nuit. Le jour, elle dort, la tête en bas.', 'Elle mange : *. | Elle chasse : *. | Elle dort : *.', ['des insectes', 'la nuit', 'la tête en bas'], 'des souris'],
     ['la pieuvre', 'La pieuvre vit dans la mer. Elle a huit bras et trois cœurs. Son sang n’est pas rouge comme le nôtre : il est bleu.', 'Nombre de bras : *. | Nombre de cœurs : *. | Couleur du sang : *.', ['huit', 'trois', 'bleu'], 'rouge'],
     ['la tour Eiffel', 'La tour Eiffel se trouve à Paris. Elle est en fer. On la repeint tous les sept ans environ, pour que le fer ne rouille pas.', 'Ville : *. | Matière : *. | Travail à refaire : *.', ['Paris', 'le fer', 'la peindre'], 'le bois']];
