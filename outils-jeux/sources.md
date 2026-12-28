@@ -2528,6 +2528,8 @@ Le programme : cycle 2 (arrêté du 22 avril 2026, BO n° 22 du 28 mai 2026, ann
 
 Les cartes (`cartes-hg.js`) sont tracées par `outils/cartes.js` depuis Natural Earth, domaine public. Les zones des massifs sont simplifiées à la main.
 
+Les cinq vraies images viennent de `jeu-frise/images` ; auteurs et licences : [CREDITS](../jeu-frise/images/CREDITS.md).
+
 Les histoires derrière les mots :
 
 | Affirmation | Verdict | Source | Lu |
