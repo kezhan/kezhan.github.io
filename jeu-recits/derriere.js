@@ -34,7 +34,7 @@
     cyrano: [
       ['La peur du premier soir', 'Le 28 décembre 1897, Edmond Rostand a si peur que sa pièce soit un désastre qu’il demande pardon à l’acteur ! Ce fut un triomphe.', 'Le 28 décembre 1897, avant le lever du rideau, Rostand, persuadé d’un désastre, demande pardon à l’acteur Coquelin de l’avoir entraîné dans cette aventure. Quelques heures plus tard, la salle debout applaudit sans fin.'],
       ['Il y a eu un vrai Cyrano', 'Un vrai Cyrano de Bergerac a vécu, vers 1640. Il écrivait des voyages dans la Lune ! Mais le Cyrano de la pièce est surtout inventé.', 'Savinien de Cyrano de Bergerac, né en 1619, était soldat et écrivain. Il a imaginé des voyages vers la Lune et le Soleil. Le duel en vers et l’amour secret pour Roxane, eux, sont de Rostand.'],
-      ['Avait-il un si grand nez ?', 'Sur son portrait, le vrai Cyrano a un nez assez grand. Mais aussi énorme que celui du théâtre ? Rien ne le prouve !', 'Son portrait montre un nez assez grand, pas monstrueux. Dans son voyage sur la Lune, les habitants trouvent qu’un grand nez annonce quelqu’un de spirituel et de généreux ! A-t-il plaisanté sur le sien ? On en discute.', 'debat']]
+      ['Avait-il un si grand nez ?', 'Sur son portrait, le vrai Cyrano a un nez assez grand. Mais aussi énorme que celui du théâtre ? Rien ne le prouve !', 'Son portrait montre un nez assez grand, pas monstrueux. Dans son voyage sur la Lune, les habitants trouvent qu’un grand nez annonce quelqu’un de spirituel et de généreux ! Certains livres disent même que Rostand l’a inventé : on en discute.', 'debat']]
   };
   R.Derriere = B; if (typeof module === 'object') module.exports = B;
 })(typeof window === 'object' ? window : global);
