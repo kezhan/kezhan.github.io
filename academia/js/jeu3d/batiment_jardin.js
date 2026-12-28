@@ -2,6 +2,7 @@
    ronde fermée par une rose géante, le grand échiquier dont les pièces s'écartent à leur façon, les fleurs-marches qui poussent dans l'ordre
    d'une suite, puis la terrasse aux cristaux et le kiosque. Quand le trésor est gagné : un arc-en-ciel et des papillons. */
 import {THREE, melange, hasard3D, PI, piece, coffre, plein, porteChef, prix, eau, modele, etoile} from "./batiment_outils.js";
+import {parterre} from "./batiment_parterre.js";
 export const THEME = {ciel: "#CDEBFB", mur: "#FFF1F4", bois: "#9A6240", boisClair: "#D29A68", vif: "#F07FB4", planche: ["#E8BE92", "#DEB284", "#F0CAA0"], pierre: "#E7DCEC", or: "#F2BC3D", haie: "#4E9F58", haieC: "#86CB6C", rose: "#FF8DBF", violet: "#A98BEA", sable: "#F6E2C6"};
 const TAU = PI * 2, blanc = "#FFFFFF", noir = "#2B2733", FLEURS = ["#FF7FB6", "#FFD54A", "#FFFFFF", "#B79CFF", "#FF9A5C"];
 const VERT = {bas: "#3C8A4E", base: "#5BB061", haut: "#A5DB83"}, ROSE = {bas: "#E070A8", base: "#F9A2CA", haut: "#FFD9EA"};
@@ -51,13 +52,13 @@ export const CHOSES = {
 export async function construire(B){
   const {G, T, poser, sensible, part} = B, H = 2.4, R = hasard3D(21);
   const flocon = (A, x, z, y, r) => { const c = FLEURS[Math.floor(R() * 5)]; A.fleurette([x, y, z], [0, 1, .5], r, c, c === "#FFD54A" ? "#FFFFFF" : "#FFD54A"); };
-  campagne(B);
+  campagne(B); parterre(B);
   /* the ground of each part, and the garden around it */
   poser(piece(A => {
     A.boite(22, -.03, 45.6, 4, .025, 7, T.sable, {b: 0}).boite(22, -.02, 39.5, 2.2, .018, 5.4, T.sable, {b: 0}); for (let i = 0; i < 26; i++) { const z = 37 + R() * 11.6, l = z > 42 ? 3.4 : 1.7; A.boule(22 + (R() - .5) * l, 0, z, [.14, .02, .1], melange(T.sable, "#D9B98F", R()), {n: 1}); }
     A.boite(22, -.3, 49.5, 2.4, .3, 1, T.pierre, {b: .03}).boite(22, .005, 49.45, 1.7, .05, .8, T.vif, {b: .02}).forme([[-.25, .1], [.25, .1], [0, -.2]], blanc, {ep: .02, x: 22, y: .06, z: 49.45, r: [-PI / 2, 0, 0]});
     // the great flower beds of the entrance
-    for (const s of [-1, 1]) { for (let r = 0; r < 3; r++) { const z = 43.2 + r * 1.9; A.boite(22 + s * 8, -.02, z, 10.6, .16, 1, "#9C6B4A", {b: .05}); for (let i = 0; i < 17; i++) for (const d of [-.24, .24]) { const x = 22 + s * (3.05 + i * .61), c = FLEURS[(r + (i % 3)) % 5]; A.boule(x, .2, z + d, [.27, .16, .2], VERT.base, {n: 0, haut: VERT.haut}); A.fleurette([x, .42, z + d + .06], [0, 1, .55], .19, c, c === "#FFD54A" ? blanc : "#FFD54A"); } }
+    for (const s of [-1, 1]) { for (let r = 0; r < (s < 0 ? 3 : 0); r++) { const z = 43.2 + r * 1.9; A.boite(22 + s * 8, -.02, z, 10.6, .16, 1, "#9C6B4A", {b: .05}); for (let i = 0; i < 17; i++) for (const d of [-.24, .24]) { const x = 22 + s * (3.05 + i * .61), c = FLEURS[(r + (i % 3)) % 5]; A.boule(x, .2, z + d, [.27, .16, .2], VERT.base, {n: 0, haut: VERT.haut}); A.fleurette([x, .42, z + d + .06], [0, 1, .55], .19, c, c === "#FFD54A" ? blanc : "#FFD54A"); } }
       // the lawn where the rabbits land, a low hedge behind it
       for (let i = 0; i < 9; i++) flocon(A, 22 + s * (2 + R() * 4.6), 37.4 + R() * 4, .06, .15); for (let i = 0; i < 6; i++) A.boule(22 + s * (8 + i * 1.15), .4, 39.4 + (i % 2) * .5, [.8, .62, .95], VERT.base, {n: 1, haut: VERT.haut}); }
   }));
