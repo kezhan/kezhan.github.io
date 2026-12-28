@@ -42,7 +42,7 @@
 (function () {
   'use strict';
   if (window.Ecriture) return;
-  var ICI = (document.currentScript && document.currentScript.src || '').replace(/[^\/]*$/, ''), V = '?v=6';
+  var ICI = (document.currentScript && document.currentScript.src || '').replace(/[^\/]*$/, ''), V = '?v=7';
   var CALME = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   var DOSSIER = (/(?:^|\/)(jeu-[\w-]+)\//.exec(location.pathname) || [])[1] || '';
   var NOMS = { fr: 'français', de: 'allemand', lb: 'luxembourgeois', en: 'anglais', es: 'espagnol', zh: 'chinois' };

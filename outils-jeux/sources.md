@@ -3232,6 +3232,25 @@ Images : 12 dessins faits ici (`univers/grandes-cartes-images.js`), dont le cara
 - **Le 114** (`jeu-pompiers`, « Quel numéro ? ») : gratuit, jour et nuit, par SMS, tchat, vidéo ou application, pour les personnes sourdes, sourdaveugles, malentendantes ou aphasiques : https://www.service-public.gouv.fr/particuliers/vosdroits/F33954 et https://www.gendarmerie.interieur.gouv.fr/gendinfo/actualites/2024/journee-mondiale-des-sourds-le-114-est-leur-numero-d-urgence, sites officiels, extraits concordants.
 - Dessins, sons et textes : faits ici. La boîte de médicament est inventée ; son braille dit « sirop ».
 
+## La petite boutique (`jeu-monnaie/boutique.html`, ticket W7, 28 décembre 2026)
+
+Comment c’est vérifié : par des recherches le 28 décembre 2026. **Aucune page n’a pu être ouverte** (le réseau de l’atelier les refuse) : seulement les extraits et les résumés que donne la recherche. Les journées, les prix et les bénéfices sont inventés pour le jeu, et refaits par `node jeu-monnaie/verifier-boutique.js`.
+
+| Ce que dit le jeu | Vérification | Source (extrait seulement) |
+|---|---|---|
+| « Boutique » : du grec « apothêkê », lieu de dépôt, magasin ; « bouticle » au XIIIe siècle ; « apothicaire » est de la même famille | confirmé ; l’Académie dit « probablement » par le provençal | [Académie](https://dictionnaire-academie.fr/article/A9B1904) ; [Kaikki](https://kaikki.org/dictionary/All%20languages%20combined/meaning/b/bo/boutique.html) |
+| Le prix affiché, le même pour tous, à partir de 1852 chez Aristide Boucicaut ; on peut entrer sans acheter | confirmé ; un autre texte donne la place à Xavier Ruel, en 1856 : le jeu dit que l’on ne sait pas bien qui fut le premier. Le nom du magasin n’est pas écrit : c’est une marque d’aujourd’hui | [Fondation Napoléon](https://www.napoleon.org/histoire-des-2-empires/articles/les-grands-magasins-sous-le-second-empire) ; [EBSCO](https://ebsco.com/research-starters/history/modern-department-store-opens-paris) |
+| Des limonadiers réunis à Paris en 1676, seuls à pouvoir vendre ; un réservoir sur le dos | répété partout, sans texte de l’époque : le jeu écrit « dit-on ». La phrase sur le client qui ne peut plus comparer est à nous | [Wikipedia, Lemonade](https://en.wikipedia.org/wiki/Lemonade) |
+| « Bénéfice » : du latin « beneficium », bienfait (bene, facere) ; XIIIe siècle ; le sens de gain vient du droit | confirmé | [Académie](https://dictionnaire-academie.fr/article/A9B0824) ; [Larousse](https://www.larousse.fr/dictionnaires/francais/benefice) |
+| « Banque » : de l’italien « banca », table du changeur ; fin du XVe siècle | confirmé | [Académie, Dire, ne pas dire](https://dictionnaire-academie.fr/article/DNP0583) ; [Etymonline](https://www.etymonline.com/fr/word/bank) |
+| « Banqueroute » : de « banca rotta », banc rompu | le mot est confirmé ; le banc que l’on brisait vraiment, non : le jeu dit « on raconte » | [Wiktionary](https://en.wiktionary.org/wiki/banqueroute) |
+| **Légende** : les soldats romains payés en sel. Aucun texte ancien ne le dit ; ils recevaient des pièces. Pline rapproche déjà « salarium » de « sal ». « L’argent du sel » vient de dictionnaires des années 1700 | confirmé par plusieurs textes, qui s’appuient surtout sur Peter Gainsford, helléniste | [Kiwi Hellenist](https://kiwihellenist.blogspot.com/2017/01/salt-and-salary.html) |
+| Parmi les plus anciennes pièces connues : la Lydie, or et argent mêlés, une tête de lion, entre 650 et 560 avant notre ère selon les pièces | confirmé ; le jeu dit « environ 2 600 ans », et que l’on ne sait pas qui les a frappées | [World History Encyclopedia](https://www.worldhistory.org/image/5877/the-earliest-coins-from-lydia/) |
+| « % » vient de « per cento » ; aucun signe connu avant 1425 | confirmé | [Wikipedia, Percent sign](https://en.wikipedia.org/wiki/Percent_sign) |
+
+- **Simplifié** : un citron donne un verre ; les mêmes clients reviennent chaque jour, avec la même limite. C’est ce qui permet de comparer deux journées. Une vraie limonade se fait plutôt avec deux citrons par litre (recette courante, sans source).
+- Les ruses de calcul sont recalculées à partir de leur texte. Les personnages viennent de `joueurs/joueurs.js`, le reste est dessiné ici.
+
 ## Le carnet de sorties (jeu-sorties), vérifié le 28 décembre 2026
 
 Lu dans les résultats d’une recherche sur le web, ce jour-là ; les pages elles-mêmes n’ont pas toutes été ouvertes.
@@ -3309,3 +3328,85 @@ Ticket W8, 28 décembre 2026. Aucune page n’a pu être ouverte (le réseau de 
 - **Inventé, et montré comme une maquette** : le nombre de maisons au bout de cent ans, les clients du marché, les heures de soleil des deux versants, les villages de Montclair, Pontclair et Fontclair. Dans la vraie vie, une ville grandit pour bien d’autres raisons : le jeu le dit dans « Pourquoi ici ? ».
 - **Simplifié** : douze heures entre deux marées basses (en vrai, un peu plus de douze heures vingt) ; un seul château d’eau, une seule station.
 - **Sans source cherchée** (connaissances courantes) : fleuve et rivière, la Lune et les marées, adret et ubac, l’air plus rare en altitude, les commerces près des gares, « Mont- » et « Font- » dans les noms, la hauteur de la tour Eiffel.
+
+## L’œil qui enquête (jeu-internet/image.html), vérifié le 28 décembre 2026
+
+Extraits seulement : ces faits ont été lus dans les résultats d’une recherche sur le web, ce jour-là. Aucune des pages n’a pu être ouverte (réseau fermé) ; elles restent à relire en entier. Seules les notices des images, sur Wikimedia Commons, ont été lues directement.
+
+| Ce que dit le jeu | État | Source |
+| --- | --- | --- |
+| « Photographie » : du grec *phôs*, lumière, et *graphein*, écrire | confirmé, extrait | [Larousse](https://www.larousse.fr/encyclopedie/philosophie/photographie/192001) |
+| John Herschel emploie le mot en 1839, devant la Royal Society (14 mars) | confirmé, extrait | [Etymonline](https://www.etymonline.com/word/photograph) |
+| Hercule Florence, au Brésil, vers 1834 : « l’aurait écrit » dans ses carnets | discuté, dit comme tel | [Wikipedia](https://en.wikipedia.org/wiki/Photography) |
+| « Héliographie », terme concurrent | confirmé, extrait | Universalis |
+| « Cadre » : de l’italien *quadro*, carré ; d’abord une bordure carrée | confirmé, extrait | [Académie française](https://www.dictionnaire-academie.fr/article/A9C0133) |
+| « Légende » : *legenda*, ce qui doit être lu | confirmé, extrait | [Académie française](https://www.dictionnaire-academie.fr/article/A9L0517) |
+| « Canular » : argot d’élèves de l’École normale supérieure, faux latin *canularium* ; 1883, puis *canular* en 1913 chez Péguy | confirmé, extraits | [Académie française](https://www.dictionnaire-academie.fr/article/A9C0578), [La langue française](https://www.lalanguefrancaise.com/) |
+| Niépce, Point de vue du Gras, 1826 ou 1827 ; huit heures selon la tradition, plusieurs jours selon un chercheur qui a refait l’essai | discuté, dit comme tel | [Smarthistory](https://smarthistory.org/joseph-nicephore-niepce-view-from-the-window-at-le-gras/), [Wikipedia](https://en.wikipedia.org/wiki/View_from_the_Window_at_Le_Gras) |
+| Daguerre, boulevard du Temple, printemps 1838 (d’autres disent 1837 ou 1839) ; plusieurs minutes de pose ; un cireur et son client restent visibles | confirmé, date discutée et dite comme telle | [Smithsonian](https://www.smithsonianmag.com/), [Smarthistory](https://smarthistory.org/daguerre-paris-boulevard/), notice de Commons (lue) |
+| « Quarante ans plus tard, un cheval au galop » : Muybridge, 1878 | déjà vérifié plus haut (Le petit musée, La scène) | |
+| Cottingley : 1917, Elsie 16 ans, Frances 9 ans ; dessins découpés, épingles à chapeau ; modèle dans *Princess Mary’s Gift Book*, 1914 ; aveu en 1983 ; Frances dit toujours vraie la cinquième photo | confirmé, extraits | [History](https://www.history.com/articles/cottingley-fairies-altered-photos-hoax), [Wikipedia](https://en.wikipedia.org/wiki/Cottingley_Fairies) |
+| Conan Doyle publie les photos en décembre 1920 (*The Strand Magazine*) | confirmé, extraits | [Science Museum](https://collection.sciencemuseumgroup.org.uk/documents/aa110100330), [Public Domain Review](https://publicdomainreview.org/essay/sir-arthur-and-the-fairies) |
+| « À plus de 70 ans » en 1983 | calculé : 16 et 9 ans en 1917 | |
+| La Ronde de nuit : 1642 ; coupée en 1715 pour tenir entre deux portes, surtout à gauche ; copie attribuée à Gerrit Lundens : deux hommes et un enfant ; bords refaits par ordinateur en 2021 | confirmé, extraits | [Rijksmuseum](https://www.rijksmuseum.nl/), [National Gallery](https://www.nationalgallery.org.uk/paintings/NG289) |
+| Soleil environ 400 fois plus large que la Lune, et environ 400 fois plus loin | confirmé, extrait | [NASA](https://science.nasa.gov/eclipses/geometry/) |
+| En Argentine, juillet est en hiver | confirmé, extrait | [NOAA](https://www.noaa.gov/), [National Geographic](https://education.nationalgeographic.org/resource/season/) |
+
+Calculé par nous, et refait par `jeu-internet/image/verifier.js` : la taille sur l’image (la taille divisée par la distance), les ombres, l’heure du soleil (midi quand il est au plus haut, quinze degrés par heure : un modèle simple, sans saison ni latitude), les parts vues par un cadre, 6 places sur 28.
+
+De mémoire, sans source cherchée : Sherlock Holmes inventé par Conan Doyle, le cadran solaire, le principe de la hauteur d’un arbre au bâton.
+
+Les images des cartes à jouer sont dessinées et inventées : ni vraie personne, ni vraie nouvelle.
+
+### Les vraies images montrées
+
+Notices de Wikimedia Commons lues le 28 décembre 2026 ; chacune y est marquée « domaine public ».
+
+- `vraies/gras.webp` : [Point de vue du Gras](https://commons.wikimedia.org/wiki/File:View_from_the_Window_at_Le_Gras,_Joseph_Nic%C3%A9phore_Ni%C3%A9pce.jpg), Nicéphore Niépce, vers 1827. Version au contraste renforcé vers 1952 par Helmut Gernsheim : le jeu le dit à l’enfant.
+- `vraies/rue.webp`, et le même coin agrandi, `vraies/ruePres.webp` : [Boulevard du Temple](https://commons.wikimedia.org/wiki/File:Boulevard_du_Temple_by_Daguerre.jpg), Louis Daguerre, 1838. La notice situe le cireur et son client en bas à gauche.
+- `vraies/fees.webp` : [le dessin du livre de 1914](https://commons.wikimedia.org/wiki/File:Cottingley_fairies_illustration.jpg) qui a servi de modèle, Claude A. Shepperson (1867-1921), *Princess Mary’s Gift Book*. Les photos des deux cousines ne sont pas montrées : Elsie Wright serait morte en 1988 (de mémoire), leurs droits en Europe ne sont pas sûrs.
+
+### L’image qui manque encore
+
+Wikimedia a refusé le téléchargement (réponse 429), même en espaçant les demandes. À sa place, le musée montre un panneau écrit, jamais une fausse image.
+
+- `ronde` : [La Ronde de nuit](https://commons.wikimedia.org/wiki/File:Rembrandt_-_Nachtwacht_-_SK-C-5.jpg), Rembrandt, 1642, domaine public (notice lue).
+
+## L’eau sans danger (`jeu-baignade`)
+Ticket W4, 28 décembre 2026. **Aucune page n’a pu être ouverte** : le réseau de la session refusait ces sites. Tout a été lu **par extraits de recherche** seulement ; à relire en entier dès que possible, les consignes de sécurité d’abord. Une consigne qui n’avait pas d’extrait officiel n’est pas entrée dans le jeu.
+
+### Les consignes de sécurité
+
+| Ce que dit le jeu | Vérification (extraits) | Source |
+|---|---|---|
+| Vert, jaune, rouge ; violet : eau polluée ou animaux dangereux ; deux drapeaux rouge et jaune délimitent la zone surveillée ; damier noir et blanc pour les sports sur l’eau ; poste de secours marqué de rouge et jaune. Changé en mars 2022 : l’orange est devenu jaune, les flammes bleues sont devenues rouge et jaune | confirmé : décret n° 2022-105 du 31 janvier 2022, en vigueur le 1er mars 2022. **Non confirmé : la forme exacte** des drapeaux vert, jaune et rouge ; le jeu n’en dit rien | [Calvados](https://www.calvados.gouv.fr/actions-de-letat/prevention-securite-des-biens-et-des-personnes/securite-civile/prevention/signalisation-des-zones-de-baignade), [Dordogne](https://www.dordogne.gouv.fr/layout/set/print/Actualites/Nouvelle-Signalisation-des-baignades), [SNSM](https://www.snsm.org/conseils/conseils-plage/les-drapeaux-la-plage), [Maire info](https://www.maire-info.com/tourisme/une-nouvelle-signaletique-pour-renforcer-la-securite-sur-les-plages-article-26408) |
+| Un adulte regarde, tout près (un bras de distance pour un petit), sans téléphone ; on choisit un seul adulte et on se relaie ; ni une barrière ni un maître-nageur ne le remplacent ; savoir nager n’en dispense pas ; vingt centimètres d’eau suffisent ; souvent sans un cri | confirmé | [sports.gouv.fr](https://www.sports.gouv.fr/piscine-privee-et-jeunes-enfants-les-regles-de-securite-pour-prevenir-les-noyades-10176), [Affiche du ministère de la Santé, 2023](https://sante.gouv.fr/sites/sante-gouv/files/files-spip/pdf/a3_noyade_enfants-2023.pdf), [sante.gouv.fr](https://sante.gouv.fr/prevention-en-sante/risques-de-la-vie-courante/baignades), [info.gouv.fr](https://www.info.gouv.fr/actualite/comment-prevenir-les-accidents-de-baignade), [Santé publique France](https://www.santepubliquefrance.fr) |
+| Bain : jamais seul, même quelques secondes ; un siège de bain n’est pas un objet de sécurité | confirmé | [ameli.fr](https://www.ameli.fr/assure/sante/bons-gestes/bebe/donner-bain-bebe), [brochure du ministère de la Santé](https://sante.gouv.fr/IMG/pdf/brochurepdf-1b23.pdf) |
+| Bouée et matelas gonflables sont des jouets ; des brassards aident, l’adulte regarde toujours | confirmé | [Haute-Saône](https://www.haute-saone.gouv.fr), [Aude](https://www.aude.gouv.fr) |
+| Mouiller la nuque, les bras, le ventre, puis entrer petit à petit ; ne jeter personne à l’eau ; sortir si l’on a froid | confirmé | [SNSM](https://www.snsm.org/conseil/plage-et-baignade/lhydrocution-ou-choc-thermique-ce-quil-faut-savoir/), [Savoie](https://www.savoie.gouv.fr/actualites/prevention-des-noyades), [baignades.sante.gouv.fr](https://baignades.sante.gouv.fr/baignades/editorial/fr/conseils/noyade_s.html) |
+| Pris par un courant : ne pas lutter, se laisser porter sur le dos, faire signe, appeler ; il faiblit au large, un bon nageur longe alors la plage | confirmé | [SNSM, courants](https://www.snsm.org/conseil/plage-et-baignade/comment-ne-pas-se-laisser-entrainer-par-les-courants/), [SNSM, baïnes](https://www.snsm.org/conseil/plage-et-baignade/phenomene-des-baines-et-recommandations-pour-ne-pas-se-laisser-entrainer-par-ces-courants/), [ministère de l’Intérieur](https://www.interieur.gouv.fr/actualites/actualites-du-ministere/prevention-des-noyades-adopter-bons-comportements-en-baignade) |
+| Lac, rivière, barrage : courants, trous et froid ne se voient pas ; pas de baignade près d’un barrage | confirmé | [Nord](https://www.nord.gouv.fr), [Hauts-de-France, VNF](https://www.prefectures-regions.gouv.fr/hauts-de-france), [mer.gouv.fr, loisirs en eau douce](https://www.mer.gouv.fr) |
+| Quelqu’un en difficulté : appeler, tendre ou lancer (bouée, perche, corde), ne pas sauter, ne pas quitter des yeux, laisser un repère si l’on va chercher de l’aide | confirmé | [Gironde](https://www.gironde.gouv.fr/Actions-de-l-Etat/Securite/Securite-sanitaire/Baignade-sur-le-littoral-et-risques-de-baines/Comment-reagir-lorsqu-une-personne-est-en-difficulte-dans-l-eau), [Gard](https://www.gard.gouv.fr/Actualites/Prevention-noyade-appel-a-la-vigilance) |
+| Numéros : 112 partout en Europe, 196 en mer, 15 le SAMU, 18 les pompiers, 114 par message ; dire qui, où, quoi ; ne pas raccrocher le premier | confirmé | [mer.gouv.fr](https://www.mer.gouv.fr/comment-alerter-les-secours-en-mer), [service-public](https://www.service-public.gouv.fr/particuliers/vosdroits/F33954), [Dordogne](https://www.dordogne.gouv.fr), [info.gouv.fr](https://www.info.gouv.fr/actualite/le-112-le-numero-durgence-europeen) |
+| Le gilet : à la bonne taille, attaché (la sangle passe entre les jambes), porté tout le temps sur l’eau | confirmé | [SNSM, gilet](https://www.snsm.org/conseils/conseils-navigation/pourquoi-porter-un-gilet-de-sauvetage-et-comment-le-choisir), [SNSM, avec des enfants](https://www.snsm.org/conseil/navigation/naviguer-avec-des-enfants/) |
+| Savoir nager en sécurité : le parcours, deux arrêts de quinze secondes, sans lunettes ni appui ; à partir du CM1, au plus souvent avant la fin de la sixième ; valable en piscine ou dans un endroit calme et surveillé | confirmé : arrêté du 28 février 2022 | [Légifrance](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000045269090/), [Éduscol](https://eduscol.education.gouv.fr/5709/), [fiche du test, Moutiers](https://ien-moutiers.web.ac-grenoble.fr) |
+
+### Les petites histoires
+
+| Ce que dit le jeu | Vérification (extraits) | Source |
+|---|---|---|
+| Le 112, décidé ensemble par les pays d’Europe en 1991 | confirmé : décision 91/396/CEE du 29 juillet 1991 | [EUR-Lex](https://eur-lex.europa.eu/eli/dec/1991/396/oj/eng) |
+| « Nager » vient de navigare, aller en bateau ; chez les marins, ramer | confirmé | [Académie](https://www.dictionnaire-academie.fr/article/A9N0017) |
+| « Bouée » : sans doute de boeye, moyen néerlandais ; « signal » | probable, le jeu dit « sans doute » et « peut-être » | [Académie](https://www.dictionnaire-academie.fr/article/A9B1695), [Etymonline](https://www.etymonline.com/word/buoy) |
+| « Piscine » : piscina, d’abord un bassin à poissons | confirmé | [Vikidia](https://fr.vikidia.org/wiki/Piscine), [Wiktionary](https://en.wiktionary.org/wiki/piscina) |
+| « Baïne » : petite bassine, en gascon ; le courant y change avec la marée | confirmé | [Charente-Maritime](https://www.charente-maritime.gouv.fr) |
+| Maîtres-nageurs : fin du XVIIIe siècle ; diplôme depuis 1951 | confirmé : loi du 24 mai 1951 | [FNMNS](https://www.fnmns.com/federation/historique), [Provence 7](https://www.provence7.com) |
+| Les Sauveteurs en Mer : 1967, nés de deux sociétés, dont une de 1865 ; des bénévoles, d’abord des canots à rames | confirmé | [RCF](https://www.rcf.fr/articles/actualite/200-ans-de-sauvetage-en-mer), [Wikipedia](https://en.wikipedia.org/wiki/Soci%C3%A9t%C3%A9_Nationale_de_Sauvetage_en_Mer) |
+| Le gilet de liège de John Ross Ward, 1854 ; Whitby, 1861, Henry Freeman seul survivant et seul à le porter | confirmé. Un gilet de liège se vendait déjà en 1804 : le jeu ne dit pas que c’est le premier | [RNLI](https://rnli.org/about-us/our-history/timeline/1854-first-lifejackets), [HM Coastguard](https://hmcoastguard.uk/news/saving-lives-design-legacy-john-ross-ward) |
+| Le « Eurêka ! » d’Archimède : une légende ; ses deux livres sur ce qui flotte existent | confirmé | [Larousse](https://www.larousse.fr), [Scientific American](https://www.scientificamerican.com/article/fact-or-fiction-archimede) |
+| L’eau prend la chaleur environ vingt-cinq fois plus vite que l’air | ordre de grandeur : de 20 à 30 selon les sources | [Universalis](https://www.universalis.fr), [Figaro Nautisme](https://figaronautisme.meteoconsult.fr) |
+
+- **Inventé, et montré comme une maquette** : les vitesses du courant et de la rivière, la force du nageur, les millilitres de la pâte à modeler (`compte.js`). **La main de l’eau** est une idée de ce jeu, pour se souvenir ; les consignes qu’elle range sont officielles.
+- **Bon sens ou connaissances courantes, sans source cherchée** : laisser partir le ballon et le dire (c’est « demander avant »), l’eau freinée près du bord, les frissons, le liège plein d’air, l’orange qui se voit de loin, la neige fondue des lacs de montagne.
+- **Laissé dehors, faute d’extrait officiel** : reconnaître un courant à l’œil, la montée soudaine de l’eau sous un barrage, les objets de fortune à lancer, le passage d’un appel du 15 au 18.
+- **Exprès** : aucun exercice où l’on retient son souffle, aucun défi à essayer dans l’eau, aucune image d’enfant en danger.

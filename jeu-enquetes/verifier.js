@@ -52,7 +52,7 @@ X.liste.forEach(x => {
       if (q.si) { jouer(x, e, i); ok(q.si(e), x.id + ' étape ' + (i + 1) + ' : impossible à faire'); phrase(v(q.oui), x.id); ok(bon(x.scene(e)) && x.lire(e).length <= 30, x.id + ' étape ' + (i + 1) + ' : dessin après, ' + x.lire(e)); }
     });
   }
-  x.liens.forEach(l => ok(fs.existsSync(path.join(__dirname, l[0], /\.html$/.test(l[0]) ? '' : 'index.html')), x.id + ' : lien ' + l[0]));
+  x.liens.forEach(l => ok(fs.existsSync(path.join(__dirname, l[0].split('#')[0], /\.html$/.test(l[0].split('#')[0]) ? '' : 'index.html')), x.id + ' : lien ' + l[0]));
 });
 // les questions qui dépendent du tirage : la réponse, recalculée à partir du dessin seul
 function juste(x, e, i, c) {

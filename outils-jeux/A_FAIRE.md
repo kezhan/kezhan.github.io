@@ -51,18 +51,15 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
-- [GR25](tickets/GR25.md) Le petit mot des points ne cache plus la consigne
+- [M10](tickets/M10.md) L’horloge : la dernière phrase coupée par le bravo
+- [GR24](tickets/GR24.md) Cahier : ce qui reste un peu sec après GR20
 - [GR23](tickets/GR23.md) Le safari de près : yeux des neuf autres animaux, renard polaire
 - [K39](tickets/K39.md) Voir l'ensemble, relier, creuser : jeu par jeu
 - [H21](tickets/H21.md) La malle : quatre photos, et les fils des nouveaux mots
 - [W2](tickets/W2.md) Le cahier de l’école : les lignes d’éducation civique, du CP au CM2
 - [W3](tickets/W3.md) La langue des signes et le braille : parler avec les mains, lire avec les doigts
-- [W4](tickets/W4.md) L’eau sans danger : la baignade et le savoir-nager
 - [W5](tickets/W5.md) Mon corps est à moi : dire non, demander, et les secrets qu’il faut dire
-- [W6](tickets/W6.md) L’image était-elle bien de ce jour-là ? Une enquête entière
-- [W7](tickets/W7.md) La petite boutique : ce que cela coûte, le prix, ce qui reste, et mettre de côté
 - [GR21](tickets/GR21.md) Les grandes cartes : quelques images à faire nous-mêmes
-- [GR20](tickets/GR20.md) Cahier sur tablette : les pages encore un peu vides
 - [H19](tickets/H19.md) Les grandes découvertes : de vrais portraits
 - [GR19](tickets/GR19.md) Jouer ensemble : les instruments de chaque pays
 - [GR18](tickets/GR18.md) La scène : un haka, avec des personnes maories

@@ -459,9 +459,10 @@
     toutArreter(); montrer('accueil');
   }
   $('#heros').innerHTML = D.devanture() + '<div class="h-marcel">' + D.marchand() + '</div><div class="h-tirelire">' + D.tirelire() + '<i>' + D.sou(100) + '</i><i>' + D.sou(50) + '</i><i>' + D.sou(200) + '</i></div>';
-  $$('.age').forEach(function (b) { b.addEventListener('click', function () { son.clic(); versCarte(+b.dataset.age); }); });
+  $$('.age').forEach(function (b) { b.addEventListener('click', function () { son.clic(); versCarte(+b.dataset.age); carteDes = Date.now() + 350; }); });
+  var carteDes = 0;      // un double toucher sur l'âge ne doit pas entrer dans l'étape qui apparaît dessous
   $('#etapes').addEventListener('click', function (ev) {
-    var b = ev.target.closest('.etape'); if (!b) return;
+    var b = ev.target.closest('.etape'); if (!b || Date.now() < carteDes) return;
     if (b.classList.contains('ferme')) { secoue(b); if (etat.age === 4) dire('Finis d’abord l’étape d’avant.'); return; }
     son.clic(); ouvrirEtape(+b.dataset.k);
   });

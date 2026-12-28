@@ -8,7 +8,7 @@ Ticket W1, 28 décembre 2026. La colonne « ce qui manque » vient de l'intérie
 | Domaine | Ce qui le couvre vraiment | Ce qui manque |
 |---|---|---|
 | Le langage | `jeu-lettres`, `jeu-lecture`, `jeu-moulin`, `jeu-histoires`, `jeu-raconter` | rien de grave |
-| L'activité physique | `jeu-olympiades`, `jeu-danse`, `jeu-karate`, `jeu-sports` | l'eau : se baigner sans danger (W4) |
+| L'activité physique | `jeu-olympiades`, `jeu-danse`, `jeu-karate`, `jeu-sports` | l'eau : c'est fait, `jeu-baignade` (W4) ; nager, cela s'apprend à la piscine |
 | Les activités artistiques | `jeu-couleurs`, `jeu-dessin`, `jeu-melodies`, `jeu-rythmes`, `jeu-scene` | rien de grave |
 | Les premiers outils mathématiques | `jeu-train`, `jeu-formes`, `jeu-mesures`, `jeu-programme` (grande section) | petite et moyenne sections : déjà P4 |
 | Explorer le monde (à relire) | `jeu-ferme`, `jeu-foret`, `jeu-corps`, `jeu-calendrier`, `jeu-maison` | rien de grave |
@@ -22,16 +22,16 @@ Ticket W1, 28 décembre 2026. La colonne « ce qui manque » vient de l'intérie
 | Questionner le monde, sciences et technologie | plus de trente jeux, le cahier | rien de grave |
 | Histoire et géographie | `jeu-frise`, `jeu-histoire`, `jeu-france`, `jeu-tour-du-monde`, `jeu-3d-globe`, le cahier | habiter : c'est fait ici, `jeu-habiter` (W8). Restent la France et le monde d'aujourd'hui, vus de plus près (métropoles, échanges) |
 | Arts plastiques, histoire des arts, musique | plus de vingt jeux | rien de grave |
-| Éducation physique | comme en maternelle, et `jeu-route` pour le vélo | le savoir-nager, demandé en fin de 6e (W4) |
+| Éducation physique | comme en maternelle, et `jeu-route` pour le vélo | le savoir-nager, demandé en fin de 6e : le parcours est montré dans `jeu-baignade` (W4), il se passe à la piscine |
 | **Enseignement moral et civique** (extrait : du CP à la terminale) | jusqu'ici, des morceaux : la nuit du 4 août et le vote par ordre dans `jeu-frise`, quelques lignes d'histoire dans le cahier, les émotions | **aucun jeu à lui. C'est fait ici : `jeu-village`.** Restent ses lignes dans le cahier (W2) |
 | Vie affective et relationnelle (extrait : dès la maternelle, depuis 2025) | `jeu-emotions`, un peu de `jeu-sante` | mon corps est à moi, dire non, les secrets qu'il faut dire (W5) |
 
 ## Les éducations qui traversent les matières
 | Éducation | Ce qui la couvre vraiment | Ce qui manque |
 |---|---|---|
-| Médias et information | `jeu-internet` : qui le dit, quand, qui d'autre ; photo truquée ; publicité ; remonter à la source ; parler à une IA. `jeu-gazette` : les graphiques qui trompent | mener une seule enquête du début à la fin, avec une vraie photo sortie de son jour (W6) |
+| Médias et information | `jeu-internet` : qui le dit, quand, qui d'autre ; photo truquée ; publicité ; remonter à la source ; parler à une IA. `jeu-internet/image.html` : enquêter sur une image avec cinq questions, recadrer, changer la légende, fabriquer un géant, trouver l’ombre de trop, cinq enquêtes entières et un petit musée d’histoires vraies. `jeu-gazette` : les graphiques qui trompent | le son et la vidéo truqués ; la vraie Ronde de nuit au petit musée |
 | Porter secours | `jeu-pompiers`, `jeu-sante`, `jeu-route` : se protéger, 15, 17, 18, 112, le bon message, les premiers gestes, il ne répond plus | le 114, pour qui ne peut ni entendre ni parler : une question à ajouter (dans W3) |
-| Argent et économie (extrait : passeport en 4e) | `jeu-monnaie`, `jeu-ferme`, `jeu-metiers` : payer, tenir un budget, prix au kilo | tenir une petite boutique : coût, prix, ce qui reste ; épargner pour plus tard (W7) |
+| Argent et économie (extrait : passeport en 4e) | `jeu-monnaie`, `jeu-ferme`, `jeu-metiers` : payer, tenir un budget, prix au kilo ; `jeu-monnaie/boutique.html` : coût, prix, ce qui reste, mettre de côté | la suite, vers le collège : la TVA, un crédit, un taux d’intérêt |
 | Développement durable | `jeu-gardiens`, `jeu-terre`, `jeu-meteo` | rien de grave |
 
 ## Collège (extrait partiel : 26 heures obligatoires de la 5e à la 3e)

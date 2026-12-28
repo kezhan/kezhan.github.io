@@ -90,7 +90,7 @@ const ADR = process.argv[2] || 'http://localhost:8765/jeu-monnaie/';
   });
   await libre();
   // la fête : on finit l'étape 1 des 4 ans, puis on regarde la pluie de pièces
-  await tap('#maison'); await tap('#maison'); await tap('.age[data-age="4"]'); await tap('.etape[data-k="0"]'); await pause(800);
+  await tap('#maison'); await tap('#maison'); await tap('.age[data-age="4"]'); await pause(400); await tap('.etape[data-k="0"]'); await pause(800);
   for (let i = 0; i < 2; i++) { await libre(); await tap('.num[data-n="' + await p.evaluate(() => JeuMonnaie.exercice().solution) + '"]'); await pause(2200); }
   await libre();
   await fenetre('la fête de fin d’étape (dernière réponse, bravo, pluie)', 7000, async () => {
