@@ -6,8 +6,8 @@
   'use strict';
   var L = {
     pays: ['fr', 'lu', 'gb', 'cn'],
-    programmes: ['fr-gs-maths', 'fr-cp-maths', 'fr-ce1-maths', 'fr-ce2-maths', 'fr-cp-francais', 'fr-ce1-francais'],
-    exos: ['exos', 'exos-ce1', 'exos-ce2', 'exos-gs', 'gestes', 'images-fr', 'mots-fr', 'exos-fr', 'mots-fr-ce1', 'exos-fr-ce1', 'gestes-fr']
+    programmes: ['fr-gs-maths', 'fr-cp-maths', 'fr-ce1-maths', 'fr-ce2-maths', 'fr-cp-francais', 'fr-ce1-francais', 'fr-ce2-francais'],
+    exos: ['exos', 'exos-ce1', 'exos-ce2', 'exos-gs', 'gestes', 'images-fr', 'mots-fr', 'exos-fr', 'mots-fr-ce1', 'exos-fr-ce1', 'mots-fr-ce2', 'exos-fr-ce2', 'gestes-fr', 'gestes-fr-ce2']
   };
   if (typeof module === 'object' && module.exports) { module.exports = L; return; }
   var moi = document.currentScript, ici = moi.getAttribute('src').replace(/[^\/]*$/, '');
