@@ -116,6 +116,7 @@ body[data-age="7"] #potions { --cols: 6; --tb: 118px; }
 .potion.ferme .pot { opacity: .4; } .potion.ferme .pot .fiole { --b: #8d86a6; } .potion.ferme .pot b { color: #fff; }
 .pot .fiole { width: 100%; height: auto; }
 #versTableau { flex: none; display: flex; align-items: center; gap: 14px; text-align: left; border: 3px solid var(--encre); border-radius: 22px; background: linear-gradient(100deg, #ffe9a8, #c8f7e6); color: var(--encre); box-shadow: 0 5px 0 var(--encre); padding: 10px 16px; margin: 2px 4px 8px; width: calc(100% - 8px); max-width: 1232px; align-self: center; }
+.malin { justify-self: center; align-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; margin: 10px 6px 0; padding: 4px 18px; border: 3px solid var(--encre); border-radius: 24px; background: #c8f7e6; color: var(--encre); box-shadow: 0 4px 0 var(--encre); font: 700 18px/1.1 "Baloo 2", sans-serif; text-decoration: none; } .malin b { color: #b3471b; font-weight: 800; }
 #versTableau:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--encre); }
 #versTableau .txt { display: grid; } #versTableau b { font: 800 clamp(18px, 2.200vw, 26px)/1.1 "Baloo 2", sans-serif; } #versTableau i { font: 500 clamp(13px, 1.500vw, 17px)/1.2 "Baloo 2", sans-serif; font-style: normal; }
 #miniTableau { flex: none; padding: 5px; background: var(--nuit); border-radius: 10px; }
@@ -413,3 +414,5 @@ body[data-age="4"] #consigne { font-size: clamp(19px, 3.200vmin, 32px); }
 }
 /* aide de « encore un » sur un écran étroit : la frise seule sur sa ligne, la phrase dessous */
 @media (max-width: 620px), (max-height: 480px) and (orientation: landscape) { #aide > .frise { display: flex; justify-content: center; margin: 2px 0 5px; } }
+
+@media (orientation: landscape) and (max-height: 480px) { .malin { position: fixed; z-index: 5; top: 5px; left: 50%; transform: translateX(-50%); margin: 0; min-height: 44px; } #accueil[hidden] .malin { display: none; } }

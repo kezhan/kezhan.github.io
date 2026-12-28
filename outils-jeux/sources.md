@@ -2891,3 +2891,11 @@ Autres pages : Luther et l'imprimerie, https://courses.lumenlearning.com/suny-fm
 - 1876 pour le moteur d'Otto et 1712 pour Newcomen : dates d'usage, à recouper.
 - « N fois le temps qui va des parents aux enfants » : on compte 25 ans, un ordre de grandeur.
 - Les mauvaises raisons proposées sont inventées, et choisies pour être fausses sans discussion.
+
+## Calculer malin (jeu-tables/ruses.js, 28 décembre 2026)
+Pages lues dans des extraits de recherche.
+- « Digit », du latin *digitus*, doigt : [Merriam-Webster](https://www.merriam-webster.com/dictionary/digit). Le lien avec le compte sur les doigts est l'explication courante ; le jeu dit « sans doute ».
+- « Calcul », du latin *calculus*, petit caillou, et les jeunes Romains qui apprenaient à compter avec : [Académie française](https://www.dictionnaire-academie.fr/article/DNP0615).
+- Les scribes d'Égypte multipliaient en doublant ; papyrus Rhind, copié par Ahmès, vers 1650 ou 1550 avant J.-C. selon les pages (le jeu dit « plus de 3 500 ans ») : [MacTutor](https://mathshistory.st-andrews.ac.uk/HistTopics/Egyptian_papyri/). La ressemblance avec les ordinateurs (décaler et ajouter) vient de nos connaissances.
+- Gauss et la somme de 1 à 100 : le premier récit, celui de Sartorius en 1856, ne donne ni ces nombres ni la méthode : [Brian Hayes, American Scientist](https://www.americanscientist.org/article/gausss-day-of-reckoning). Le jeu le dit.
+- Compter, raisonner à partir de ce qu'on sait, puis savoir (Baroody) : c'est l'ordre du jeu ; [revue de la littérature, Everyday Mathematics](https://www.mheducation.com/unitas/school/explore/research/em-review-literature-for-facts-strand.pdf).

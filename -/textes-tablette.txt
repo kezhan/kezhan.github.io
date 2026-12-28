@@ -1,0 +1,464 @@
+#accueil | Additions et multiplications
+#accueil | Compter, les doubles, partager
+#accueil | Les tables de multiplication
+#accueil | L’école des petits sorciers
+#accueil | Mirette la grenouille prépare ses potions. Pour chaque recette, il faut bien compter~!
+#bravo | 9 sur 10 du premier coup
+#bravo | Autant que
+#bravo | Combien dans le bocal~?
+#bravo | Compter les ingrédients
+#bravo | Des paquets égaux
+#bravo | Défi~: la table de 9 avec les doigts
+#bravo | Défi~: les tables de 6 à 9 mélangées
+#bravo | Défi~: les tables de 6, 7 et 8
+#bravo | Encore dix
+#bravo | Encore un~!
+#bravo | Entraînement terminé
+#bravo | Le rectangle de cases
+#bravo | Les chaussettes, deux par deux
+#bravo | Les grands doubles
+#bravo | Les nénuphars, de 2 en 2
+#bravo | Les petits doubles
+#bravo | Les produits qui résistent reviendront plus souvent.
+#bravo | Multiplications à trous
+#bravo | On tourne le rectangle
+#bravo | Ouvrir mon paquet de cartes
+#bravo | Partager pareil
+#bravo | Potion 1 réussie~!
+#bravo | Potion 10 réussie~!
+#bravo | Potion 11 réussie~!
+#bravo | Potion 12 réussie~!
+#bravo | Potion 2 réussie~!
+#bravo | Potion 3 réussie~!
+#bravo | Potion 4 réussie~!
+#bravo | Potion 5 réussie~!
+#bravo | Potion 6 réussie~!
+#bravo | Potion 7 réussie~!
+#bravo | Potion 8 réussie~!
+#bravo | Potion 9 réussie~!
+#bravo | Potion suivante
+#bravo | Premières divisions~: partager
+#bravo | Table de 5 avec l’horloge
+#bravo | Tables de 2 et de 10
+#bravo | Tables de 3 et de 4
+#bravo | Te voilà un vrai petit sorcier~!
+#bravo | Toutes les potions
+#bravo | Tu gagnes un paquet de cartes.
+#carte | Autant
+#carte | Calculer malin
+#carte | Changer d’âge
+#carte | Combien~?
+#carte | Compter
+#carte | C’est 10 × 8, moins 8~! Onze ruses à comprendre
+#carte | De 2 en 2
+#carte | Doubles
+#carte | Défi~: 6, 7, 8
+#carte | Défi~: de 6 à 9
+#carte | Défi~: table de 9
+#carte | Encore un
+#carte | Grand grimoire
+#carte | Grande potion
+#carte | Grands doubles
+#carte | Le rectangle
+#carte | Le tableau magique
+#carte | Les potions des 4 ans
+#carte | Les potions des 7 ans
+#carte | On tourne
+#carte | Paquets égaux
+#carte | Par deux
+#carte | Partager
+#carte | S’entraîner~: les produits ratés reviennent plus souvent
+#carte | Table de 5
+#carte | Tables 2 et 10
+#carte | Tables 3 et 4
+#carte | À trous
+aide | 123?5678910Quel nombre vient juste après 3~?
+aide | 5 doigts avant~: 5 dizaines. 4 après~: 4 unités. Écris les deux chiffres.
+aide | Ce n’est pas pareil~: 6 et 0. Reprends un biscuit à celui qui en a le plus.
+aide | Compte de 2 en 2 jusqu’à 12~: combien de paquets~?
+aide | Compte de 5 en 5, une fiole après l’autre.
+aide | Compte en touchant~: 1, 2, 3…
+aide | Compte les doigts depuis la gauche~: 1, 2, 3… et baisse le numéro 6.
+aide | Compte rangée par rangée, de 6 en 6.
+aide | Compte toutes les chaussettes~: 2 à chaque pince.
+aide | Compte toutes les lucioles, des deux côtés.
+aide | Coupe le rectangle~: 5 × 10 = 50, et encore 1 × 10 = 10. Ajoute les deux.
+aide | Coupe le rectangle~: 5 × 8 = 40, et encore 1 × 8 = 8. Ajoute les deux.
+aide | C’est le même rectangle~: en tournant, il ne gagne ni ne perd aucune case. Regarde ce que tu sais déjà.
+aide | Il y a 1 luciole en trop.
+aide | Il y en a 3. C’est trop~: enlève-en 1.
+aide | Saute par-dessus le 1~: après 0, c’est 2.
+aide | Suis les nombres de l’horloge en comptant de 5 en 5~: 5, 10, 15…
+aide | Tu as fait 6 rangées de 3. Il y a autant de cases, mais une rangée va de gauche à droite~: il en faut 3.
+aide | À chaque tour, on donne 1 cristal à chacune des 3 fioles. Combien de tours pour donner les 15~?
+aide | À droite, compte les cases d’une rangée~: on a seulement échangé les deux nombres.
+consigne | 1 et encore 1~: ça fait combien~?
+consigne | 1 plume, et encore 1~! Ça fait combien~?
+consigne | 10 fois 10~: 10 rangées de 10 cases. Combien de cases~?
+consigne | 10 × 4 = 40~: 10 paquets de 4.
+consigne | 10 × 8 = 80, comme 8 × 10~: 8 paquets de 10.
+consigne | 10 × 9 = 9 × 10~: on peut échanger les deux nombres. Trouvé avec l’aide~: l’étoile, ce sera la prochaine fois.
+consigne | 15 cristaux à partager entre 3 fioles, pareil dans chacune. Combien par fiole~?
+consigne | 15 ÷ 3 = 5, car 3 × 5 = 15. Trouvé avec l’aide~: l’étoile, ce sera la prochaine fois.
+consigne | 2 et encore 2~: ça fait combien~?
+consigne | 2 feuilles, et encore 1~! Ça fait combien~?
+consigne | 2 fois 7~: 2 rangées de 7 cases. Combien de cases~?
+consigne | 2 lucioles, et encore 1~! Ça fait combien~?
+consigne | 2 paires. Combien de chaussettes en tout~?
+consigne | 2 × 5 = 10, comme 5 × 2~: 5 paquets de 2.
+consigne | 2 × 6 = 12, comme 6 × 2~: 6 paquets de 2. Trouvé avec l’aide~: l’étoile, ce sera la prochaine fois.
+consigne | 2 × 8 = 16, comme 8 × 2~: 8 paquets de 2.
+consigne | 20 cristaux à partager entre 5 fioles, pareil dans chacune. Combien par fiole~?
+consigne | 20 ÷ 5 = 4, car 5 × 4 = 20.
+consigne | 25 cristaux à partager entre 5 fioles, pareil dans chacune. Combien par fiole~?
+consigne | 25 ÷ 5 = 5, car 5 × 5 = 25.
+consigne | 3 baies, et encore 1~! Ça fait combien~?
+consigne | 3 et encore 3~: ça fait combien~?
+consigne | 3 fioles de 2 bulles. Combien de bulles en tout~?
+consigne | 3 fioles de 3 bulles. Combien de bulles en tout~?
+consigne | 3 fois 2~: 3 × 2 = 6.
+consigne | 3 fois 3~: 3 rangées de 3 cases. Combien de cases~?
+consigne | 3 fois 3~: 3 × 3 = 9.
+consigne | 3 fois 7~: 3 rangées de 7 cases. Combien de cases~?
+consigne | 3 paires. Combien de chaussettes en tout~?
+consigne | 3 rangées de 4~: 3 × 4 = 12.
+consigne | 3 rangées de 4~: combien de cases en tout~?
+consigne | 3 rangées de 6~: 3 × 6 = 18. Trouvé avec l’aide~: l’étoile, ce sera la prochaine fois.
+consigne | 3 rangées de 6~: combien de cases en tout~?
+consigne | 3 × 10 = 10 × 3~: on peut échanger les deux nombres.
+consigne | 3 × 4 = 4 × 3 = 12~: on peut échanger les deux nombres.
+consigne | 3 étoiles, et encore 1~! Ça fait combien~?
+consigne | 4 cristaux à partager entre 2 fioles, pareil dans chacune. Combien par fiole~?
+consigne | 4 et encore 4~: ça fait combien~?
+consigne | 4 fioles de 5 bulles. Combien de bulles en tout~?
+consigne | 4 fois 5~: 4 × 5 = 20.
+consigne | 4 fois 5~: 4 × 5 = 20. Trouvé avec l’aide~: l’étoile, ce sera la prochaine fois.
+consigne | 4 paires. Combien de chaussettes en tout~?
+consigne | 4 rangées de 2~: 4 × 2 = 8.
+consigne | 4 rangées de 2~: combien de cases en tout~?
+consigne | 4 rangées de 5~: 4 × 5 = 20.
+consigne | 4 rangées de 5~: combien de cases en tout~?
+consigne | 4 × 10 = 40, comme 10 × 4~: 10 paquets de 4.
+consigne | 4 × 2 = 8, comme 2 × 4~: 2 paquets de 4.
+consigne | 4 ÷ 2 = 2, car 2 × 2 = 4.
+consigne | 5 et encore 5~: ça fait combien~?
+consigne | 5 fioles de 4 bulles. Combien de bulles en tout~?
+consigne | 5 fois 10~: 5 rangées de 10 cases. Combien de cases~?
+consigne | 5 fois 3~: 5 rangées de 3 cases. Combien de cases~?
+consigne | 5 fois 4~: 5 × 4 = 20.
+consigne | 5 × 7 = 7 × 5~: on peut échanger les deux nombres.
+consigne | 50 cristaux à partager entre 5 fioles, pareil dans chacune. Combien par fiole~?
+consigne | 50 ÷ 5 = 10, car 5 × 10 = 50.
+consigne | 54 cristaux à partager entre 6 fioles, pareil dans chacune. Combien par fiole~?
+consigne | 54 ÷ 6 = 9, car 6 × 9 = 54.
+consigne | 6 cristaux à partager entre 3 fioles, pareil dans chacune. Combien par fiole~?
+consigne | 6 fois 10~: 6 rangées de 10 cases. Combien de cases~?
+consigne | 6 lucioles, et encore 1~! Ça fait combien~?
+consigne | 6 × 10 = 10 × 6 = 60~: on peut échanger les deux nombres. Trouvé avec l’aide~: l’étoile, ce sera la prochaine fois.
+consigne | 6 × 3 = 18, comme 3 × 6~: 3 paquets de 6.
+consigne | 6 ÷ 3 = 2, car 3 × 2 = 6.
+consigne | 7 fois 7~: 7 rangées de 7 cases. Combien de cases~?
+consigne | 7 × 8 = 8 × 7 = 56~: on peut échanger les deux nombres.
+consigne | 8 fois 8~: 8 rangées de 8 cases. Combien de cases~?
+consigne | 8 plumes, et encore 1~! Ça fait combien~?
+consigne | 8 × 3 = 24, comme 3 × 8~: 3 paquets de 8.
+consigne | 9 × 2 = 18~: 1 dizaine et 8 unités.
+consigne | 9 × 4 = 36~: 3 dizaines et 6 unités.
+consigne | 9 × 5 = 45~: 4 dizaines et 5 unités.
+consigne | 9 × 6 = 54~: 5 dizaines et 4 unités. Trouvé avec l’aide~: l’étoile, ce sera la prochaine fois.
+consigne | 9 × 8 = 72~: 7 dizaines et 2 unités.
+consigne | 9 × 9 = 81~: 9 paquets de 9.
+consigne | Avant le doigt baissé~: les dizaines. Après~: les unités. Combien font 9 × 2~?
+consigne | Avant le doigt baissé~: les dizaines. Après~: les unités. Combien font 9 × 4~?
+consigne | Avant le doigt baissé~: les dizaines. Après~: les unités. Combien font 9 × 5~?
+consigne | Avant le doigt baissé~: les dizaines. Après~: les unités. Combien font 9 × 6~?
+consigne | Avant le doigt baissé~: les dizaines. Après~: les unités. Combien font 9 × 8~?
+consigne | Bien partagé~! Combien de biscuits pour chacun~?
+consigne | Bravo, tu as compris~! La prochaine étoile est pour toi.
+consigne | Combien de baies dans le bocal~?
+consigne | Combien de champignons dans le bocal~?
+consigne | Combien de cristaux dans le bocal~?
+consigne | Combien de lucioles dans le bocal~?
+consigne | Combien d’étoiles dans le bocal~?
+consigne | Combien font 10 × 6~?
+consigne | Combien font 10 × 7~?
+consigne | Combien font 2 × 9~?
+consigne | Combien font 3 × 8~?
+consigne | Combien font 4 × 10~?
+consigne | Combien font 4 × 5~?
+consigne | Combien font 4 × 6~?
+consigne | Combien font 4 × 7~?
+consigne | Combien font 4 × 9~?
+consigne | Combien font 5 × 3~?
+consigne | Combien font 5 × 6~?
+consigne | Combien font 6 × 8~?
+consigne | Combien font 7 × 10~?
+consigne | Combien font 7 × 8~?
+consigne | Combien font 8 × 2~?
+consigne | Combien font 8 × 3~?
+consigne | Combien font 8 × 5~?
+consigne | Combien font 9 × 3~?
+consigne | Combien font 9 × 4~?
+consigne | Combien font 9 × 6~?
+consigne | Des paquets de 10~: combien en faut-il pour arriver à 80~?
+consigne | Des paquets de 2~: combien en faut-il pour arriver à 10~?
+consigne | Des paquets de 2~: combien en faut-il pour arriver à 12~?
+consigne | Des paquets de 2~: combien en faut-il pour arriver à 16~?
+consigne | Des paquets de 4~: combien en faut-il pour arriver à 40~?
+consigne | Des paquets de 4~: combien en faut-il pour arriver à 8~?
+consigne | Des paquets de 6~: combien en faut-il pour arriver à 18~?
+consigne | Des paquets de 8~: combien en faut-il pour arriver à 24~?
+consigne | Des paquets de 9~: combien en faut-il pour arriver à 81~?
+consigne | Fabrique un rectangle de 3 rangées de 4 cases~: touche sa dernière case.
+consigne | Fabrique un rectangle de 3 rangées de 6 cases~: touche sa dernière case.
+consigne | Fabrique un rectangle de 4 rangées de 2 cases~: touche sa dernière case.
+consigne | Fabrique un rectangle de 4 rangées de 5 cases~: touche sa dernière case.
+consigne | Fabrique un rectangle de 5 rangées de 2 cases~: touche sa dernière case.
+consigne | La grande aiguille montre le 10. D’un nombre au suivant, il y a 5 minutes~: combien de minutes~?
+consigne | La grande aiguille montre le 11. D’un nombre au suivant, il y a 5 minutes~: combien de minutes~?
+consigne | La grande aiguille montre le 2. D’un nombre au suivant, il y a 5 minutes~: combien de minutes~?
+consigne | La grande aiguille montre le 5. D’un nombre au suivant, il y a 5 minutes~: combien de minutes~?
+consigne | La grande aiguille montre le 9. D’un nombre au suivant, il y a 5 minutes~: combien de minutes~?
+consigne | La grande aiguille sur le 10~: 10 × 5 = 50 minutes.
+consigne | La grande aiguille sur le 11~: 11 × 5 = 55 minutes.
+consigne | La grande aiguille sur le 5~: 5 × 5 = 25 minutes.
+consigne | La grande aiguille sur le 9~: 9 × 5 = 45 minutes. Trouvé avec l’aide~: l’étoile, ce sera la prochaine fois.
+consigne | Le même rectangle, tourné. Quel nombre manque~?
+consigne | Le rectangle tourne~: ses 10 rangées de 6 deviennent 6 rangées de 10. Combien de cases maintenant~?
+consigne | Le rectangle tourne~: ses 4 rangées de 3 deviennent 3 rangées de 4. Combien de cases maintenant~?
+consigne | Le rectangle tourne~: ses 8 rangées de 7 deviennent 7 rangées de 8. Combien de cases maintenant~?
+consigne | L’astuce du 9 × 2~: baisse le doigt numéro 2, en comptant depuis la gauche.
+consigne | L’astuce du 9 × 4~: baisse le doigt numéro 4, en comptant depuis la gauche.
+consigne | L’astuce du 9 × 5~: baisse le doigt numéro 5, en comptant depuis la gauche.
+consigne | L’astuce du 9 × 6~: baisse le doigt numéro 6, en comptant depuis la gauche.
+consigne | L’astuce du 9 × 8~: baisse le doigt numéro 8, en comptant depuis la gauche.
+consigne | Mets 2 baies dans le chaudron.
+consigne | Mets 2 feuilles dans le chaudron.
+consigne | Mets 3 baies dans le chaudron.
+consigne | Mets 3 feuilles dans le chaudron.
+consigne | Mets 4 étoiles dans le chaudron.
+consigne | Mets 5 feuilles dans le chaudron.
+consigne | Mets autant de baies que de feuilles.
+consigne | Mets autant de champignons que de plumes.
+consigne | Mets autant de feuilles que de cristaux.
+consigne | Mets autant de lucioles que d’étoiles.
+consigne | Mets autant de plumes que de champignons.
+consigne | Mets autant d’étoiles que de cristaux.
+consigne | Mets autant d’étoiles que de plumes.
+consigne | Oui~! 1 et 1, ça fait 2.
+consigne | Oui~! 10 biscuits pour 2 hiboux~: 5 chacun.
+consigne | Oui~! 2 baies. On en refait une ensemble.
+consigne | Oui~! 2 et 2, ça fait 4.
+consigne | Oui~! 2 et 2, ça fait 4. On en refait une ensemble.
+consigne | Oui~! 2 et 2~: il y en a autant.
+consigne | Oui~! 2 et encore 1, ça fait 3.
+consigne | Oui~! 2 feuilles.
+consigne | Oui~! 2 paires, ça fait 4 chaussettes.
+consigne | Oui~! 3 baies.
+consigne | Oui~! 3 et 3, ça fait 6.
+consigne | Oui~! 3 et 3~: il y en a autant.
+consigne | Oui~! 3 et encore 1, ça fait 4.
+consigne | Oui~! 3 et encore 1, ça fait 4. On en refait une ensemble.
+consigne | Oui~! 3 paires, ça fait 6 chaussettes.
+consigne | Oui~! 3 paires, ça fait 6 chaussettes. On en refait une ensemble.
+consigne | Oui~! 4 biscuits pour 2 hiboux~: 2 chacun.
+consigne | Oui~! 4 et 4, ça fait 8.
+consigne | Oui~! 4 paires, ça fait 8 chaussettes.
+consigne | Oui~! 4 étoiles.
+consigne | Oui~! 5 et 5, ça fait 10.
+consigne | Oui~! 5 et 5~: il y en a autant.
+consigne | Oui~! 5 feuilles.
+consigne | Oui~! 6 biscuits pour 2 hiboux~: 3 chacun.
+consigne | Oui~! 6 biscuits pour 2 hiboux~: 3 chacun. On en refait une ensemble.
+consigne | Oui~! 6 et 6~: il y en a autant.
+consigne | Oui~! 6 et 6~: il y en a autant. On en refait une ensemble.
+consigne | Oui~! 6 et encore 1, ça fait 7.
+consigne | Oui~! 8 et encore 1, ça fait 9.
+consigne | Oui~! 9 biscuits pour 3 hiboux~: 3 chacun.
+consigne | Oui~! De 2 en 2~: 2, 4, 6, 8, 10, 12.
+consigne | Oui~! De 2 en 2~: 2, 4, 6, 8, 10.
+consigne | Oui~! De 2 en 2~: 2, 4, 6, 8.
+consigne | Oui~! De 2 en 2~: 2, 4, 6.
+consigne | Oui~! De 2 en 2~: 2, 4, 6. On en refait une ensemble.
+consigne | Oui~! Il y a 10 étoiles.
+consigne | Oui~! Il y a 2 lucioles. On en refait une ensemble.
+consigne | Oui~! Il y a 3 étoiles.
+consigne | Oui~! Il y a 4 champignons.
+consigne | Oui~! Il y a 5 baies.
+consigne | Oui~! Il y a 6 étoiles.
+consigne | Partage les 10 biscuits~: pareil pour chaque hibou.
+consigne | Partage les 4 biscuits~: pareil pour chaque hibou.
+consigne | Partage les 6 biscuits~: pareil pour chaque hibou.
+consigne | Partage les 9 biscuits~: pareil pour chaque hibou.
+consigne | Range les chaussettes deux par deux.
+consigne | Saute de 2 en 2 jusqu’au 10.
+consigne | Saute de 2 en 2 jusqu’au 12.
+consigne | Saute de 2 en 2 jusqu’au 6.
+consigne | Saute de 2 en 2 jusqu’au 8.
+consigne | À retenir~: 10 × 10 = 100.
+consigne | À retenir~: 10 × 6 = 60.
+consigne | À retenir~: 10 × 7 = 70.
+consigne | À retenir~: 2 × 7 = 14.
+consigne | À retenir~: 2 × 9 = 18.
+consigne | À retenir~: 3 × 3 = 9.
+consigne | À retenir~: 3 × 7 = 21.
+consigne | À retenir~: 3 × 8 = 24.
+consigne | À retenir~: 4 × 10 = 40.
+consigne | À retenir~: 4 × 5 = 20.
+consigne | À retenir~: 4 × 9 = 36.
+consigne | À retenir~: 5 × 10 = 50.
+consigne | À retenir~: 5 × 3 = 15.
+consigne | À retenir~: 5 × 6 = 30.
+consigne | À retenir~: 6 × 10 = 60. Trouvé avec l’aide~: l’étoile, ce sera la prochaine fois.
+consigne | À retenir~: 7 × 10 = 70.
+consigne | À retenir~: 7 × 7 = 49.
+consigne | À retenir~: 7 × 8 = 56.
+consigne | À retenir~: 8 × 2 = 16.
+consigne | À retenir~: 8 × 3 = 24.
+consigne | À retenir~: 8 × 5 = 40.
+consigne | À retenir~: 8 × 8 = 64.
+consigne | À retenir~: 9 × 3 = 27.
+consigne | À retenir~: 9 × 6 = 54.
+dit | 1 et encore 1. Ça fait combien ?
+dit | 2 et encore 2. Ça fait combien ?
+dit | 2 feuilles, et encore une. Ça fait combien ?
+dit | 2 lucioles, et encore une. Ça fait combien ?
+dit | 2 paires. Combien de chaussettes en tout ?
+dit | 3 baies, et encore une. Ça fait combien ?
+dit | 3 et encore 3. Ça fait combien ?
+dit | 3 paires. Combien de chaussettes en tout ?
+dit | 3 étoiles, et encore une. Ça fait combien ?
+dit | 4 et encore 4. Ça fait combien ?
+dit | 4 paires. Combien de chaussettes en tout ?
+dit | 5 et encore 5. Ça fait combien ?
+dit | 6 lucioles, et encore une. Ça fait combien ?
+dit | 8 plumes, et encore une. Ça fait combien ?
+dit | Bien partagé ! Combien de biscuits pour chacun ?
+dit | Bravo ! La potion est réussie. Tu gagnes un paquet de cartes.
+dit | Bravo ! La potion est réussie. Tu gagnes un paquet de cartes. Touche la flèche pour continuer.
+dit | Bravo, tu as compris ! La prochaine étoile est pour toi.
+dit | Ce n’est pas pareil. Reprends un biscuit à celui qui en a le plus, et donne-le à un autre.
+dit | Choisis une potion.
+dit | Combien de baies dans le bocal ?
+dit | Combien de champignons dans le bocal ?
+dit | Combien de cristaux dans le bocal ?
+dit | Combien de lucioles dans le bocal ?
+dit | Combien d’étoiles dans le bocal ?
+dit | Compte avec moi, en touchant : 1, 2.
+dit | Compte toutes les chaussettes. Il y en a deux à chaque pince.
+dit | Compte toutes les lucioles, des deux côtés.
+dit | Est-ce que c’est pareil pour chaque hibou ? Si oui, touche le bouton.
+dit | Fais sauter Mirette de deux en deux, jusqu’au 10. Touche le nénuphar où elle arrive.
+dit | Fais sauter Mirette de deux en deux, jusqu’au 12. Touche le nénuphar où elle arrive.
+dit | Fais sauter Mirette de deux en deux, jusqu’au 6. Touche le nénuphar où elle arrive.
+dit | Fais sauter Mirette de deux en deux, jusqu’au 8. Touche le nénuphar où elle arrive.
+dit | Il y en a 3. C’est trop : enlève-en une.
+dit | Mets 2 baies dans le chaudron. Quand tu as fini, touche le bouton.
+dit | Mets 2 feuilles dans le chaudron. Quand tu as fini, touche le bouton.
+dit | Mets 3 baies dans le chaudron. Quand tu as fini, touche le bouton.
+dit | Mets 3 feuilles dans le chaudron. Quand tu as fini, touche le bouton.
+dit | Mets 4 étoiles dans le chaudron. Quand tu as fini, touche le bouton.
+dit | Mets 5 feuilles dans le chaudron. Quand tu as fini, touche le bouton.
+dit | Mets autant de baies que de feuilles. Quand tu as fini, touche le bouton.
+dit | Mets autant de champignons que de plumes. Quand tu as fini, touche le bouton.
+dit | Mets autant de feuilles que de cristaux. Quand tu as fini, touche le bouton.
+dit | Mets autant de lucioles que d’étoiles. Quand tu as fini, touche le bouton.
+dit | Mets autant de plumes que de champignons. Quand tu as fini, touche le bouton.
+dit | Mets autant d’étoiles que de cristaux. Quand tu as fini, touche le bouton.
+dit | Mets autant d’étoiles que de plumes. Quand tu as fini, touche le bouton.
+dit | Oui ! 1 et 1, ça fait 2.
+dit | Oui ! 10 biscuits pour 2 hiboux : 5 chacun.
+dit | Oui ! 2 baies. On en refait une ensemble.
+dit | Oui ! 2 et 2 : il y en a autant.
+dit | Oui ! 2 et 2, ça fait 4.
+dit | Oui ! 2 et 2, ça fait 4. On en refait une ensemble.
+dit | Oui ! 2 et encore une, ça fait 3.
+dit | Oui ! 2 feuilles.
+dit | Oui ! 2 paires, ça fait 4 chaussettes.
+dit | Oui ! 3 baies.
+dit | Oui ! 3 et 3 : il y en a autant.
+dit | Oui ! 3 et 3, ça fait 6.
+dit | Oui ! 3 et encore une, ça fait 4.
+dit | Oui ! 3 et encore une, ça fait 4. On en refait une ensemble.
+dit | Oui ! 3 paires, ça fait 6 chaussettes.
+dit | Oui ! 3 paires, ça fait 6 chaussettes. On en refait une ensemble.
+dit | Oui ! 4 biscuits pour 2 hiboux : 2 chacun.
+dit | Oui ! 4 et 4, ça fait 8.
+dit | Oui ! 4 paires, ça fait 8 chaussettes.
+dit | Oui ! 4 étoiles.
+dit | Oui ! 5 et 5 : il y en a autant.
+dit | Oui ! 5 et 5, ça fait 10.
+dit | Oui ! 5 feuilles.
+dit | Oui ! 6 biscuits pour 2 hiboux : 3 chacun.
+dit | Oui ! 6 biscuits pour 2 hiboux : 3 chacun. On en refait une ensemble.
+dit | Oui ! 6 et 6 : il y en a autant.
+dit | Oui ! 6 et 6 : il y en a autant. On en refait une ensemble.
+dit | Oui ! 6 et encore une, ça fait 7.
+dit | Oui ! 8 et encore une, ça fait 9.
+dit | Oui ! 9 biscuits pour 3 hiboux : 3 chacun.
+dit | Oui ! De 2 en 2 : 2, 4, 6, 8, 10, 12.
+dit | Oui ! De 2 en 2 : 2, 4, 6, 8, 10.
+dit | Oui ! De 2 en 2 : 2, 4, 6, 8.
+dit | Oui ! De 2 en 2 : 2, 4, 6.
+dit | Oui ! De 2 en 2 : 2, 4, 6. On en refait une ensemble.
+dit | Oui ! Il y a 10 étoiles.
+dit | Oui ! Il y a 2 lucioles. On en refait une ensemble.
+dit | Oui ! Il y a 3 étoiles.
+dit | Oui ! Il y a 4 champignons.
+dit | Oui ! Il y a 5 baies.
+dit | Oui ! Il y a 6 étoiles.
+dit | Partage les biscuits. Pareil pour chaque hibou. Touche un hibou pour lui donner un biscuit.
+dit | Quel nombre vient juste après 3 ?
+dit | Range les chaussettes deux par deux : touche les deux pareilles.
+dit | Saute par-dessus le 1. Va sur le 2.
+dit | Une luciole pour chaque étoile. Il y en a une en trop.
+dit | Une plume, et encore une. Ça fait combien ?
+etiquette | Le tableau magique
+etiquette | Potion 1 · Des paquets égaux
+etiquette | Potion 10 · Défi~: la table de 9 avec les doigts
+etiquette | Potion 11 · Défi~: les tables de 6 à 9 mélangées
+etiquette | Potion 12 · Le grand grimoire
+etiquette | Potion 2 · Le rectangle de cases
+etiquette | Potion 3 · Tables de 2 et de 10
+etiquette | Potion 4 · Table de 5 avec l’horloge
+etiquette | Potion 5 · On tourne le rectangle
+etiquette | Potion 6 · Tables de 3 et de 4
+etiquette | Potion 7 · Multiplications à trous
+etiquette | Potion 8 · Premières divisions~: partager
+etiquette | Potion 9 · Défi~: les tables de 6, 7 et 8
+scène | 10 rangées de 9
+scène | 10 rangées de …
+scène | 3 rangées de 10
+scène | 4 fois 5, c’est 4 × 5
+scène | 5 fois 4, c’est 5 × 4
+scène | 9 rangées de …
+scène | = 12 cases
+scène | = 18 cases
+scène | = 24 cases
+scène | = 40 cases
+scène | = 8 cases
+scène | = 81 cases
+scène | C’est chercher 3 × ? = 15
+scène | C’est chercher 5 × ? = 50
+scène | C’est chercher 6 × ? = 54
+scène | C’est pareil~?
+scène | Tourner le rectangle
+scène | Tu sais que 10 × 6 = 60
+scène | Tu sais que 8 × 7 = 56
+scène | Voir le rectangle
+scène | Ça y est~!
+étiquette | La prochaine étoile est pour toi
+étiquette | Le tableau magique
+étiquette | On refait ensemble
+étiquette | Potion 1 · Des paquets égaux
+étiquette | Potion 10 · Défi~: la table de 9 avec les doigts
+étiquette | Potion 11 · Défi~: les tables de 6 à 9 mélangées
+étiquette | Potion 12 · Le grand grimoire
+étiquette | Potion 2 · Le rectangle de cases
+étiquette | Potion 3 · Tables de 2 et de 10
+étiquette | Potion 4 · Table de 5 avec l’horloge
+étiquette | Potion 5 · On tourne le rectangle
+étiquette | Potion 6 · Tables de 3 et de 4
+étiquette | Potion 7 · Multiplications à trous
+étiquette | Potion 8 · Premières divisions~: partager
+étiquette | Potion 9 · Défi~: les tables de 6, 7 et 8
