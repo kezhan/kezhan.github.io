@@ -2182,3 +2182,45 @@ Lu en extraits seulement (les résumés d'une recherche), pas les articles entie
 
 - Imaginé pour le jeu : les couleurs, la place des plantes, les insectes et les grenouilles qu'on entend, le grondement très lointain. Personne n'a entendu un dinosaure.
 - Quand des animaux d'époques différentes sont réunis, l'écran le dit, et seules poussent les plantes communes aux trois époques.
+
+## Le petit cinéma (`jeu-films`), vérifié le 27 décembre 2026
+**Aucune page n’a été ouverte en entier** : le réseau ne laissait passer que les images. Tout vient d’extraits de recherche, les musées d’abord. Ce qui se voit dans l’image (qui regarde où, une main qui tient une pièce, le mât, l’homme sur le toit) a été regardé dans l’image, pas lu. Les couleurs changées, la flamme, la lumière qui bouge et le vent qui tourne sont des jeux sur l’image : l’œuvre entière et vraie revient toujours à la fin.
+
+| Film | Vérification | Source | Lu |
+|---|---|---|---|
+| `vague` | vers 1830-1832, 25 cm sur 38, bleu de Prusse, trois bateaux de pêche | [Met, notice](https://www.metmuseum.org/art/collection/search/45434) ; [Met, essai](https://www.metmuseum.org/en/essays/hokusai-great-wave) | extrait |
+| `vague` | bateaux rapides (oshiokuri) pour le poisson frais ; rameurs | [Wikipedia](https://en.wikipedia.com/wiki/Great_Wave_off_Kanagawa) ; [National Gallery of Victoria](https://www.ngv.vic.gov.au/essay/the-old-man-mount-fuji-and-the-sea/) | extrait |
+| `vague` | la page où il écrit « avant soixante-dix ans » et « cent dix ans » : elle suit les Cent vues du mont Fuji, un peu plus tard que la vague ; le film dit « plus tard » | [British Museum](https://www.britishmuseum.org/blog/hokusai-old-master) ; [Musée Hokusai, Tokyo](https://hokusai-museum.jp/modules/Page/pages/view/402) | extrait |
+| `nuit` | lettre 777 à Théo : l’étoile du matin, vue de la fenêtre, « avait l’air très grande » ; on y reconnaît Vénus | [Lettres de Van Gogh](https://vangoghletters.org/vg/letters/let777/letter.html) | extrait |
+| `nuit` | le village ne se voyait pas de la fenêtre ; mémoire et imagination | [MoMA](https://www.moma.org/collection/works/79802) | extrait |
+| `perle` | lapis-lazuli de l’actuel Afghanistan, long à préparer, plus précieux que l’or ; de l’outremer aussi dans la veste jaune | [Mauritshuis, le bleu](https://mauritshuis.nl/en/our-collection/restoration-and-research/closer-to-vermeer-and-the-girl/girl-with-a-blog/blue-pigment-girl-with-a-pearl-earring-vermeer) | extrait |
+| `perle` | rideau vert disparu ; signature IVMeer en haut à gauche, presque invisible à l’œil | [Mauritshuis, le fond](https://www.mauritshuis.nl/en/our-collection/restoration-and-research/closer-to-vermeer-and-the-girl/girl-with-a-blog/background-girl-with-a-pearl-earring-vermeer) ; [Mauritshuis, la notice](https://www.mauritshuis.nl/en/our-collection/artworks/670-girl-with-a-pearl-earring) | extrait |
+| `chauvet` | environ 36 000 ans ; charbon étalé au doigt ; grotte fermée, copie ouverte en 2015 ; trouvée le 18 décembre 1994 par Chauvet, Brunel et Hillaire | [Ministère de la Culture](https://archeologie.culture.gouv.fr/en/chauvet-cave) ; [la découverte](https://www.culture.gouv.fr/actualites/grotte-chauvet-retour-sur-la-decouverte-du-premier-chef-d-aeuvre-de-l-humanite) ; [Bradshaw Foundation](https://www.bradshawfoundation.com/chauvet/chauvet_cave_art/11text_large.php) | extrait |
+| `chauvet` | entrée bouchée environ 21 000 ans | Futura-Sciences | extrait |
+| `chauvet` | un seul animal qui bouge, comme un dessin animé : idée de Marc Azéma, discutée, dite comme une idée | [NPR](https://www.npr.org/transcripts/155169614) | extrait |
+| `pont` | plus de cinq mètres, début du 12e siècle ; le mât, les cris, la fin qu’on ne voit pas | [Smarthistory](https://smarthistory.org/?p=61959) | extrait |
+| `pont` | 814 personnes : un compte parmi d’autres, les chiffres varient ; le film dit « on a compté » | [Shine](https://shine.cn/feature/art-culture/1710185102) | extrait |
+| `echecs` | 1555, Lucia, Minerva, Europa et une servante ; la peintre a environ 23 ans ; l’inscription latine sur le bord du jeu (lue aussi dans l’image) | [Smarthistory](https://smarthistory.org/?p=13107) ; [Wikipedia](https://en.wikipedia.org/wiki/The_Game_of_Chess_(Sofonisba_Anguissola)) | extrait |
+| `echecs` | la cour d’Espagne ; la visite de Van Dyck en 1624 | [Prado](https://www.museodelprado.es/en/the-collection/artist/anguissola-sofonisba/d3c474ef-a960-4f9e-b9af-4ace52588da2) | extrait |
+| `joconde` | regard mesuré à environ 15 degrés vers la droite de qui regarde, 24 personnes, 2019 ; les yeux qui suivent s’expliquent par l’image plate | [Horstmann et Loth](https://pmc.ncbi.nlm.nih.gov/articles/PMC6327345) ; [Université de Bielefeld](https://blogs.uni-bielefeld.de/blog/uninews/entry/myth_of_mona_lisa_s) | extrait |
+| `joconde` | 77 cm de haut ; Lisa Gherardini ; ombres fondues | [Louvre](https://collections.louvre.fr/en/ark:/53355/cl010067266) | extrait |
+| `joconde` | volée le 21 août 1911, quatre crochets, la foule devant le mur vide, retrouvée en décembre 1913 | [NPR](https://www.npr.org/2011/07/30/138800110/the-theft-that-made-the-mona-lisa-a-masterpiece) ; [History](https://www.history.com/this-day-in-history/August-22/theft-of-mona-lisa-is-discovered) | extrait |
+
+Les images : `jeu-films/images.js` (auteur, licence, page), toutes de Wikimedia Commons, réduites et converties, rien d’autre de changé.
+
+## Les fils de l’univers (`univers/fils.js`), vérifié le 28 décembre 2026
+
+Un fil ne dit en principe que ce que ses deux étoiles disent déjà, avec leurs sources ci-dessus. Voici ce qui a été ajouté. Seulement des extraits de recherche : aucune page n’a été lue en entier.
+
+| Fait | Verdict | Source | Lu |
+|---|---|---|---|
+| Octave vient du latin octavus, « huitième », de octo, huit, comme octobre | confirmé | [etymonline](https://www.etymonline.com/fr/word/octave) ; [La langue française](https://www.lalanguefrancaise.com/dictionnaire/definition/octave) | extrait |
+| Axolotl est un mot nahuatl | confirmé | [Wiktionary](https://en.wiktionary.org/wiki/axolotl) ; [Nahuatl Dictionary](https://nahuatl.wired-humanities.org/content/axolotl) | extrait |
+| L’ohm porte le nom de Georg Simon Ohm | confirmé | [Larousse](https://www.larousse.fr/encyclopedie/personnage/Georg_Simon_Ohm/135942) ; [Futura](https://www.futura-sciences.com/sciences/definitions/physique-ohm-361/) | extrait |
+| Wombat et quokka sont des marsupiaux d’Australie, avec une poche | confirmé | [CSIRO](https://www.csiro.au/en/news/all/articles/2017/january/quick-facts-marsupials) ; [Australian Museum](https://australian.museum/Quokka) ; [Discover Wildlife](https://www.discoverwildlife.com/mammals/wombat-facts) | extrait |
+| Le poisson-archer doit tenir compte de la réfraction | confirmé | [eLife](https://elifesciences.org/articles/92909) | extrait |
+| Entre les continents, presque tout internet passe par des câbles sous-marins en fibre optique (« le plus souvent en lumière ») | confirmé | [Orange](https://hellofuture.orange.com/en/submarine-cables-global-highways-information) ; [Internet Society](https://www.internetsociety.org/wp-content/uploads/2025/11/Enhancing_the_Resilience_of_Submarine_Internet_Infrastructure-FR.pdf) | extrait |
+| La fourrure du renne, aux poils creux, l’isole du froid | confirmé | [Futura](https://www.futura-sciences.com/planete/definitions/zoologie-renne-8688/) | extrait |
+| Sans pollinisateurs, courgettes et melons donnent peu ou pas de fruits (la tomate, elle, compte surtout sur les bourdons) | confirmé | [INRAE](https://hal.inrae.fr/hal-04635134/document) ; [Réussir](https://www.reussir.fr/connaitre-les-conditions-optimales-de-la-pollinisation-des-melons-et-courgettes) | extrait |
+
+Le hertz, les mots du calendrier, le cœur gros comme le poing : déjà plus haut.

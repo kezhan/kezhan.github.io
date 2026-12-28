@@ -81,11 +81,29 @@
   T.souffle = function (k, bon) { var q = 9 + 21 * k; return '<g class="souffle" transform="translate(0 -128)">' + t('M180 214Q' + n(174 + 6 * k) + ' 208 180 ' + n(206 - 4 * k), 3) + e(180, 206 - 4 * k - q * 1.05, q, q * 1.1, bon ? '#ffd34d' : '#8ed0f5', S) + e(180 - q * 0.35, 200 - 4 * k - q * 1.4, q * 0.2, q * 0.32, '#fff', ' opacity=".8"') + '</g>'; };
 
   /* ---------- la voix qui monte : des perles sur un fil ---------- */
+  // où écrire chaque morceau : au plus près de sa perle, sans passer sur une perle, sur l'image ni sur un autre morceau
+  function placer(mots, P, image) {
+    var pris = P.map(function (q) { return [q[0] - 19, q[1] - 19, q[0] + 19, q[1] + 19]; }), l = []; if (image) pris.push([298, 144, 354, 200]);
+    mots.forEach(function (m, j) {
+      var q = P[j], w = m.length * 4 + 2, mieux = null;
+      [-27, 37, -44, 54, -61, 71, -78, -95].forEach(function (dy, r) { [0, 16, -16, 40, -40, 70, -70, 100, -100].forEach(function (dx) {
+        var x = Math.max(6 + w, Math.min(354 - w, q[0] + dx)), y = q[1] + dy; if (y < 18 || y > 212) return;
+        var b = [x - w, y - 14, x + w, y + 5], cout = Math.abs(dy - 5) + Math.abs(x - q[0]) * 0.6 + ((r % 2 === 0) === (j % 2 === 0) ? 0 : 6);
+        pris.forEach(function (p) { var L = Math.min(b[2], p[2]) - Math.max(b[0], p[0]), H = Math.min(b[3], p[3]) - Math.max(b[1], p[1]); if (L > 0 && H > 0) cout += 1000 + L * H; });
+        if (!mieux || cout < mieux.cout) mieux = { x: x, y: y, cout: cout, b: b };
+      }); });
+      pris.push(mieux.b); l.push(mieux);
+    });
+    return l;
+  }
+  T.placer = placer;
   T.perles = function (mots, fait, image) {
     var k = mots.length, s = '', x0 = 34, pas = k > 1 ? (image ? 232 : 292) / (k - 1) : 0, i, P = []; for (i = 0; i < k; i++) P.push([x0 + i * pas, 168 - 88 * Math.pow(k > 1 ? i / (k - 1) : 1, 1.35)]);
     s += t('M' + P.map(function (q) { return n(q[0]) + ' ' + n(q[1]); }).join('L') + (image ? 'M' + n(P[k - 1][0] + 20) + ' ' + n(P[k - 1][1]) + 'Q326 84 326 150' : ''), 6, '#ffe08a', ' stroke-dasharray="1 11"');
-    P.forEach(function (q, j) { var haut = j % 2 === 0, y = haut ? q[1] - 27 : q[1] + 37, w = mots[j].length * 4; s += '<g data-p="' + j + '" role="button" tabindex="' + (j === fait ? 0 : -1) + '" aria-label="' + insec(mots[j]).replace(/"/g, '') + '">' + c(q[0], q[1], 26, 'transparent') + c(q[0], q[1], 18, j < fait ? '#ffd34d' : j === fait ? '#fff' : '#8d7fc0', S) + (j < fait ? t('M' + n(q[0] - 7) + ' ' + n(q[1]) + 'l5 6 9-11', 3.6) : j === fait ? '<circle class="appel" cx="' + n(q[0]) + '" cy="' + n(q[1]) + '" r="23" fill="none" stroke="#ffd34d" stroke-width="4"/>' : '') + '</g><text x="' + n(Math.max(8 + w, Math.min((image && !haut ? 294 : 352) - w, q[0] + (haut ? -Math.min(w, 14) : Math.min(w, 16))))) + '" y="' + n(y) + '" font-size="15" text-anchor="middle" fill="#fff" stroke="' + E + '" stroke-width="4" paint-order="stroke">' + insec(mots[j]) + '</text>'; });
+    var textes = '', place = placer(mots, P, image);
+    P.forEach(function (q, j) { var o = place[j]; s += '<g data-p="' + j + '" role="button" tabindex="' + (j === fait ? 0 : -1) + '" aria-label="' + insec(mots[j]).replace(/"/g, '') + '">' + c(q[0], q[1], 26, 'transparent') + c(q[0], q[1], 18, j < fait ? '#ffd34d' : j === fait ? '#fff' : '#8d7fc0', S) + (j < fait ? t('M' + n(q[0] - 7) + ' ' + n(q[1]) + 'l5 6 9-11', 3.6) : j === fait ? '<circle class="appel" cx="' + n(q[0]) + '" cy="' + n(q[1]) + '" r="23" fill="none" stroke="#ffd34d" stroke-width="4"/>' : '') + '</g>'; textes += '<text x="' + n(o.x) + '" y="' + n(o.y) + '" font-size="15" text-anchor="middle" fill="#fff" stroke="' + E + '" stroke-width="4" paint-order="stroke">' + insec(mots[j]) + '</text>'; });
     if (image) s += '<g data-p="' + k + '" role="button" tabindex="' + (k === fait ? 0 : -1) + '" aria-label="La chute">' + c(326, 172, 27, k < fait ? '#ffd34d' : '#fffaf0', S) + T.pose(image, 306, 152, 40) + (k === fait ? '<circle class="appel" cx="326" cy="172" r="32" fill="none" stroke="#ffd34d" stroke-width="4"/>' : '') + '</g>';
+    s += textes;
     return r(-300, -320, 960, 760, 0, '#4a2f7d') + r(-300, 0, 960, 440, 0, 'url(#tFond)') + e(180, 220, 260, 40, 'url(#tHalo)', ' opacity=".5"') + '<g class="centre">' + s + '</g>';
   };
   // trois cadres sur la scène, pour ranger l'histoire ou s'en souvenir. vus : combien sont montrés ; touche : 1 si on peut les toucher ; faits : combien sont dits
