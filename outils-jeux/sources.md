@@ -3104,7 +3104,7 @@ Pour [matieres.md](matieres.md), par extraits aussi : la maternelle, https://www
 
 ## Les grandes cartes (univers/grandes-cartes.html, 28 décembre 2026)
 
-Les adresses sont dans `univers/grandes-cartes-liste.js`, à côté de chaque réponse, et l’enfant plus grand les ouvre par « La source ». `node univers/verifier-cartes.js --sans-source` donne la liste des réponses qui n’en ont pas.
+Les adresses sont dans `univers/grandes-cartes-liste.js`, à côté de chaque réponse, et l’enfant plus grand les ouvre par « La source ». `node univers/verifier-cartes.js --sans-source` donne la liste des réponses qui n’ont ni adresse, ni calcul, ni marque d’évidence : il n’y en a plus.
 
 Comment c’est vérifié : par des recherches le 28 décembre 2026, en lisant des extraits, pas les pages entières. Sont ainsi confirmés : l’Amazonie qui fait une partie de sa pluie (NASA, JPL) ; les Alpes, l’Afrique contre l’Europe (Futura) ; les quatre plaques du Japon (Live Science) ; le sel de la mer (NOAA, USGS) ; Madagascar seule depuis environ 88 millions d’années, et les radeaux de plantes, une hypothèse (Berkeley, National Geographic) ; la vapeur, environ 1 600 fois plus de place que l’eau (Université de l’Illinois) ; le nid d’abeille (Hales, 1999) ; le chou rouge (ACS, Davidson) ; Ørsted 1820 et Faraday 1831 (APS) ; qui votait à Athènes, l’ostracisme, l’or du Mali contre le sel, l’échange avec l’Amérique, les échecs, la machine à vapeur (World History Encyclopedia) ; les murs du Machu Picchu, presque tous sans mortier (History) ; la mer à traverser pour l’Australie (Université nationale australienne) ; Saint-Domingue 1791, 1793, 1794 (Assemblée nationale) ; la Lune, six fois moins (ESA).
 
@@ -3114,10 +3114,37 @@ Comment c’est vérifié : par des recherches le 28 décembre 2026, en lisant d
 - Machu Picchu, « maison du grand roi » : l’avis le plus courant, sans écrit de l’époque. D’où « sans doute » et « on cherche encore ».
 - L’arrivée en Australie se discute (50 000 à 65 000 ans) : aucune date n’est donnée.
 
-De mémoire, sans page lue pour cette carte :
-- les phrases qui ouvrent les idées et les branches (l’Asie, plus de la moitié des humains ; le Brésil, la plus grande part de l’Amazonie ; le Pacifique) ;
-- les vieilles montagnes usées, la fin des châteaux devant les canons, les traces des premiers feux, les réserves des premiers paysans, les pierres d’un arc ;
-- presque toute la physique, la chimie et les maths, du niveau de l’école et du collège : levier, chute, ombre, arc-en-ciel, son, courant, agitation des atomes, zéro absolu, ocre et fer, levure, H₂O₂, bulle de savon, probabilités. Beaucoup de ces idées ont déjà leur source plus haut, dans le jeu où mène « J’essaie ».
+Relecture du 28 décembre 2026 (M9), pour les huit cartes. Il restait 196 réponses sans adresse, écrites de mémoire :
+- 163 ont maintenant leur adresse. **Aucune de ces pages n’a été ouverte** : le réseau de l’atelier les refusait. On a lu les extraits et les résumés que donne la recherche. Pour quelques-unes, le lien entre la phrase et la page vient du titre de la page. À relire en entier, un jour, depuis un ordinateur libre ;
+- 28 se calculent : `univers/verifier-cartes.js` refait le calcul chaque fois (`univers/outils/cartes-evidences.js`). La Lune qui tomberait en cinq jours : son tour, 27,32 jours, divisé par 4√2, soit 4,8 jours ;
+- 5 sont des évidences, marquées ainsi au même endroit : H₂O, les pieds inégaux, le chien et le chat, la virgule, les mots collés.
+
+Corrigé, parce que c’était faux ou trop sûr :
+| Réponse | Avant | Maintenant |
+|---|---|---|
+| Mexique, un seul épi | des plants « tous pareils » | trop proches, de moins en moins solides |
+| Nouvelle-Zélande | l’étoile Polaire « ne bouge pas » | « ne bouge presque pas » |
+| Le foyer | les premiers feux, sûrs | pour les plus anciens, on discute encore |
+| La vapeur | tout le gaz du charbon reste dans l’air | une partie y reste des siècles |
+| Soixante | la raison du 60 était dite sûre ; l’heure, seulement au soleil | « peut-être » ; le soleil le jour, l’eau la nuit |
+| La plaie | les cellules ne faisaient que se partager | elles avancent aussi |
+| Les becs | « toute l’île change » d’année en année | un bec utile devient plus courant |
+| Le petit cœur | il « doit brûler plus » (explication discutée) | un tout petit corps perd vite sa chaleur |
+| Le vaccin | les bébés « à l’abri » | ils « risquent moins » |
+| La buse | plus de petits, partout | dans certains pays : les études ne disent pas toutes pareil |
+| Le A | origine dite sûre, sans les Étrusques | « sans doute », et les Étrusques sont là |
+| La montagne 山 | Pékin et Canton lisent « la même page » : idée reçue | à l’école, on apprend la même écriture |
+| Do et si | la date du do, et le si mal placé | les années 1600, Doni ; le si, bien après |
+| Le griot | l’enfance de Soundjata comme un fait | dite comme une légende |
+| La nuit étoilée | jaune et bleu, couleurs opposées | jaune orangé et bleu |
+| Les points | les couleurs se mélangent tout à fait dans l’œil | elles se fondent un peu, dans l’œil et le cerveau |
+| La Joconde | un effet du seul flou | le coin de l’œil voit mieux les ombres douces |
+| L’antilope | cire modelée « dans de l’argile » | la cire d’abord, l’argile autour ensuite |
+| La tour Eiffel | des « triangles » (non retrouvé) | des poutres de fer croisées |
+| Le masque de nô | un pas lent (non retrouvé) | la main devant les yeux, qui veut dire pleurer |
+| Phrases d’ouverture | tennis, sûr ; le Taj Mahal, « un palais » | « sans doute » ; « un monument » |
+
+Restent de mémoire, sans page lue pour cette carte : les phrases qui ouvrent les idées et les branches, les mauvaises réponses, et les réponses des ponts. L’adresse de l’USGS sur les séismes a été écrite de mémoire, sans être ouverte.
 
 Images : dessins faits ici, et celles d’autres jeux du site, avec leurs crédits (jeu-frise/images/CREDITS.md, cartes, univers/temps). Le contour des pays vient de jeu-tour-du-monde/monde.js.
 
@@ -3156,12 +3183,7 @@ Confirmés par une recherche :
 - La carte ne dit pas que l’Alhambra contient les dix-sept motifs : on en discute.
 - Le grand nombre de langues en Papouasie a plusieurs causes ; le relief n’en est qu’une.
 
-De mémoire, sans page lue pour cette carte (la liste exacte : `node univers/verifier-cartes.js --sans-source`) :
-- le vivant du niveau de l’école et du collège : la cellule qui se partage, l’ADN, les jumeaux, la fleur et le pollen, le cœur, le souffle, la feuille morte, la chaîne alimentaire (« environ un dixième » est un ordre de grandeur) ;
-- les langues : les cordes vocales, les quatre tons (mā, má, mǎ, mà), 媽 fait de la femme et du cheval, Ésope avant La Fontaine, le phénicien aleph et beth, l’ordre des mots en japonais et en latin, la famille indo-européenne, l’hébreu qui revient, « Handschuh » ;
-- la musique : 4 minutes 33 de John Cage (1952), Guido d’Arezzo et « ut », la gamme de cinq notes en Écosse et en Afrique de l’Ouest, le clavier bien tempéré, le ragtime et le jazz ;
-- les arts : les couleurs côte à côte, l’ombre, la cire perdue, le théâtre d’ombres d’Indonésie, le masque de nô (déjà vérifié pour jeu-scene) ;
-- presque tous les troisièmes « et pourquoi ? » ajoutés aux quatre premières cartes, et les réponses des ponts. L’adresse de l’USGS sur les séismes a été écrite de mémoire, sans être ouverte.
+Relues ensuite (M9) : voir plus haut, « Relecture du 28 décembre 2026 ».
 
 Images : 12 dessins faits ici (`univers/grandes-cartes-images.js`), dont le caractère 山, la montagne, et le A. Les vraies œuvres viennent de jeu-musee, jeu-grandes-oeuvres, jeu-films et jeu-scene ; leur auteur et leur licence s’affichent sous l’image, avec le lien, et `verifier-cartes.js` compare chaque crédit à celui du jeu d’origine.
 
