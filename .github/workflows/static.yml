@@ -26,7 +26,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.essai1.outputs.page_url || steps.essai2.outputs.page_url || steps.essai3.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -37,11 +37,53 @@ jobs:
         run: python3 .github/ajouter_mesure.py .
       - name: List what the games need offline
         run: python3 .github/liste_hors_ligne.py . || echo "no offline list this time"
-      - name: Upload artifact
+      # GitHub loses the uploaded package, or refuses the deployment, about once in forty ("No artifacts named github-pages were found", "Deployment failed, try again later").
+      # So we try three times, each with a freshly uploaded package under its own name: re-running a job then never finds two packages with the same name.
+      # Only the third failure turns the run red (and sends an e-mail).
+      - name: Upload the site (try 1)
+        continue-on-error: true
         uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}-1
           # Upload entire repository
           path: '.'
-      - name: Deploy to GitHub Pages
-        id: deployment
+      - name: Deploy to GitHub Pages (try 1)
+        id: essai1
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}-1
+      - name: Wait before try 2
+        if: steps.essai1.outcome == 'failure'
+        run: sleep 30
+      - name: Upload the site (try 2)
+        if: steps.essai1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages-${{ github.run_attempt }}-2
+          # Upload entire repository
+          path: '.'
+      - name: Deploy to GitHub Pages (try 2)
+        id: essai2
+        if: steps.essai1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}-2
+      - name: Wait before try 3
+        if: steps.essai2.outcome == 'failure'
+        run: sleep 120
+      - name: Upload the site (try 3)
+        if: steps.essai2.outcome == 'failure'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages-${{ github.run_attempt }}-3
+          # Upload entire repository
+          path: '.'
+      - name: Deploy to GitHub Pages (try 3)
+        id: essai3
+        if: steps.essai2.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}-3

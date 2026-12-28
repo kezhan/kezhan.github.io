@@ -34,7 +34,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H4](tickets/H4.md) Philosophie
 
 ## Musique et empathie
-- [J2](tickets/J2.md) Empathie dans les autres jeux
 
 ## Vraie vie
 
@@ -51,13 +50,19 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR29](tickets/GR29.md) Cahier : deux pages encore serrées, et les derniers « Effacer » en toutes lettres
+- [P15](tickets/P15.md) Le Moulin et l’Atelier des histoires : les mêmes dessins à refaire
+- [V1](tickets/V1.md) Un pays n'est pas qu'un drapeau
+- [V2](tickets/V2.md) Le poids du site
+- [GR26](tickets/GR26.md) Le safari : ce qui reste après GR23, et retrouver de la marge
+- [Q5](tickets/Q5.md) Pertinence des jeux pour l’âge, lot 1 sur 3
+- [Q6](tickets/Q6.md) Pertinence des jeux pour l’âge, lot 2 sur 3
+- [Q7](tickets/Q7.md) Pertinence des jeux pour l’âge, lot 3 sur 3
+- [Q8](tickets/Q8.md) Montrer au parent avec qui chaque jeu se joue
 - [D13](tickets/D13.md) Luxembourg en vrai : ses grands lieux en 3D, avec un secret à trouver sur place
 - [H23](tickets/H23.md) Des briques de construction : que faire avec les pièces que l'on a ?
-- [P14](tickets/P14.md) Cahier, maternelle : quatre dessins à refaire
 - [D12](tickets/D12.md) Un vrai lieu en 3D à explorer, plein de secrets utiles
 - [M10](tickets/M10.md) L’horloge : la dernière phrase coupée par le bravo
-- [GR24](tickets/GR24.md) Cahier : ce qui reste un peu sec après GR20
-- [GR23](tickets/GR23.md) Le safari de près : yeux des neuf autres animaux, renard polaire
 - [K39](tickets/K39.md) Voir l'ensemble, relier, creuser : jeu par jeu
 - [H21](tickets/H21.md) La malle : quatre photos, et les fils des nouveaux mots
 - [W2](tickets/W2.md) Le cahier de l’école : les lignes d’éducation civique, du CP au CM2

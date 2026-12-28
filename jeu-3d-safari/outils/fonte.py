@@ -157,9 +157,18 @@ def sur_peau(fine, x, z, cote=1):
     R, N, arbre = fine; q = arbre.ray_cast((x, 9, z), (0, -1, 0))[0]
     return touche(fine, (x, 9, z), (0, -1, 0)) if q is not None and q[1] > 0 else touche(fine, (x, float(np.ptp(R[:, 1])) * .01, z), (0, 0, 0))
 
-def truffe(F, fine, z, r, coul, n=11, m=7, sort=.35):
-    """Le bout du nez : posé sur la pointe du museau, à la hauteur z, où qu'elle soit après la réduction."""
-    p, _ = touche(fine, (99, 0, z), (-1, 0, 0)); boule(F, (p[0] - r[0] * (1 - 2 * sort), 0, z), r, coul, {'tete': 1.0}, n=n, m=m)
+def truffe(F, fine, z, r, coul, n=11, m=7, sort=.35, narines=None):
+    """Le bout du nez : posé sur la pointe du museau, à la hauteur z, où qu'elle soit après la réduction. `narines` : leur couleur, deux virgules ouvertes sur les côtés."""
+    p, _ = touche(fine, (99, 0, z), (-1, 0, 0)); c = np.array((p[0] - r[0] * (1 - 2 * sort), 0, z)); r = np.array(r, float); boule(F, c, r, coul, {'tete': 1.0}, n=n, m=m)
+    if narines is not None:
+        for s in (1, -1): d = unit((.80, s * .56, -.10)); boule(F, c + d * r * .93, r * (.20, .24, .25), narines, {'tete': 1.0}, n=6, m=4)
+
+def naseau(F, fine, x, z, long, haut, angle, sombre, bord, vers=None):
+    """Un naseau (le côté gauche) : une fente sombre moulée sur la peau, plus large devant, et l'aile du nez qui la borde. angle : de combien elle monte vers l'avant, en degrés."""
+    p, n = sur_peau(fine, x, z); d = unit(n if vers is None else vers); g = unit(np.cross((0, 0, 1), d)); h = np.cross(d, g); a_ = math.radians(angle); ca, sa = math.cos(a_), math.sin(a_)
+    def contour(a): u, v = math.cos(a) * long, math.sin(a) * haut * (1 - .45 * math.cos(a)); return u * ca + v * sa, v * ca - u * sa      # u va vers l'arrière
+    colle(F, fine, p, d, contour, haut * .10, lambda k, a: sombre if k < .9 else tuple(mel(sombre, bord, .5))[:3] + (sombre[3] if len(sombre) > 3 else 1.0,), n=12, m=[.6, 1], bosse=6, bord=haut * .06)
+    L = [p + g * u * 1.16 + h * v * 1.3 for u, v in (contour(math.radians(t)) for t in (215, 170, 120, 80, 40, 5, -35))]; trait(F, fine, L, haut * .55, bord, enfonce=.25, n=9)
 
 
 def _range(V, T):
@@ -211,14 +220,14 @@ def fabrique_fondu(spec, sortie):
     if 'phase' in spec:
         uv = me.uv_layers.new(name='uv'); q = [(a, 1 - b) for a, b in map(spec['phase'], F.v)]      # l'export retourne la seconde valeur
         if 'uv' in B: q = [(0, 0)] * d0 + [(a, 1 - b) for a, b in B['uv'][vieux]]
-        for l in me.loops: uv.data[l.index].uv = q[l.vertex_index] if l.vertex_index >= d0 or l.vertex_index in getattr(F, 'raye', ()) else (0, 0)      # F.raye : les pièces ajoutées qui portent aussi le motif (une crinière)
+        for l in me.loops: uv.data[l.index].uv = q[l.vertex_index] if l.vertex_index >= d0 or l.vertex_index in getattr(F, 'raye', ()) else (0, 0 if 'uv' in B else 1)      # F.raye : les pièces ajoutées qui portent aussi le motif (une crinière)
     bpy.ops.export_scene.gltf(filepath=sortie, export_format='GLB', export_yup=True, export_apply=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_skins=True, export_animations=False, export_cameras=False, export_lights=False, export_texcoords='phase' in spec, export_extras=True)
     return F.tris(), len(F.v)
 
 
 # ------------------------------------------------------------------ les oreilles, la bouche
-def pavillon(F, base, d, face, long, larg, profil, creux, dehors, dedans, poids, bord=None, n=7, m=6, ep=.12, rond=1):
-    """Une oreille creuse : une feuille en cornet, de la base vers d, ouverte vers `face`. profil(s) : la demi-largeur de 0 (base) à 1 (bout) ; creux : la profondeur ; rond > 1 : des rangs plus serrés vers le bout, pour qu'il soit arrondi."""
+def pavillon(F, base, d, face, long, larg, profil, creux, dehors, dedans, poids, bord=None, n=7, m=6, ep=.12, rond=1, mat=1.0, pointe_=None):
+    """Une oreille creuse : une feuille en cornet, de la base vers d, ouverte vers `face`. profil(s) : la demi-largeur de 0 (base) à 1 (bout) ; creux : la profondeur ; rond > 1 : des rangs plus serrés vers le bout, pour qu'il soit arrondi ; mat < .5 : une oreille nue, où le jeu ne sème pas de poils ; pointe_ : (couleur, où elle commence), le bout de l'oreille."""
     d = unit(d); f = unit(np.array(face, float) - d * np.dot(face, d)); s_ = np.cross(d, f); G = []
     for cote, q in ((1, 0), (-1, ep)):
         g = []
@@ -227,7 +236,7 @@ def pavillon(F, base, d, face, long, larg, profil, creux, dehors, dedans, poids,
             for j in range(n + 1):
                 t = j / n * 2 - 1; lw = larg * profil(s); pr = creux * (1 - t * t) * math.sin(math.pi * min(1, .25 + s * .75)) ** .8
                 p = np.array(base, float) + d * long * s + s_ * lw * t - f * (pr + q * larg * (1 - t ** 4) * (1 - s ** 6))
-                L.append(F.som(p, (mel(dedans, bord or dehors, doux((abs(t) - .55) / .4) if s < .93 else 1) if cote > 0 else dehors) + (1.0,), poids))
+                L.append(F.som(p, (mel(dedans, bord or dehors, doux((abs(t) - .55) / .4) if s < .93 else 1) if cote > 0 else dehors if pointe_ is None else mel(dehors, pointe_[0], doux((s - pointe_[1]) / .12)))[:3] + (mat,), poids))
             g.append(L)
         G.append(g)
         for i in range(m):
@@ -242,6 +251,7 @@ def trait(F, fine, pts, r, coul, poids={'tete': 1.0}, enfonce=.3, n=11, pointu=.
         q = spline(X, u); p = np.array(arbre.find_nearest(q)[0]); L.append(p + (N[np.argmin(((R - p) ** 2).sum(1))]) * r * enfonce)
     L = np.array(L)
     for _ in range(2): L[1:-1] = L[1:-1] * .5 + (L[:-2] + L[2:]) * .25
+    for i in range(n): q, m = arbre.find_nearest(L[i])[:2]; L[i] = np.array(q) + N[np.argmin(((R - np.array(q)) ** 2).sum(1))] * r * enfonce      # le lissage l'avait fait rentrer sous la peau : le trait se coupait
     tube(F, L, [r * (1 - pointu + pointu * math.sin(math.pi * (.12 + .8 * i / (n - 1)))) for i in range(n)], n=4, coul=lambda i, cy, p: coul, poids=lambda i, p: poids)
 
 def bouche(F, fine, pts, r, coul, poids={'tete': 1.0}, enfonce=.3, y=None, n=11):

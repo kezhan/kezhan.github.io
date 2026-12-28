@@ -283,3 +283,5 @@ body.petit .versCarnet { margin-top: 8px; min-height: 48px; padding: 4px 14px; f
 /* le dessin d'un panneau s'appelle aussi « panneau » : il ne prend ni le papier, ni la bordure, ni les marges des cartes de l'écran */
 svg.panneau.panneau.panneau { padding: 0; border: 0; outline: 0; border-radius: 0; background: none; box-shadow: none; animation: none; }
 body.petit:not(.haut) .grosPanneau .panneau { width: 78px; height: 78px; } body.petit:not(.haut) .grosPanneau .poteau { display: none; }
+/* l’entrée du moment « comprendre l’autre » (autre.html) */
+.choix .versAutre { color: var(--encre); text-decoration: none; }

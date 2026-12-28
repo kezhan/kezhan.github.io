@@ -12,7 +12,7 @@ export const MILIEUX = [
     arrivee: 'Le désert du Sahara, en Afrique : du sable, des cailloux, presque jamais de pluie.' }
 ];
 
-// histoire : une question posée dans l'album (dès 7 ans), la bonne réponse en premier (le jeu les mélange), puis ce qu'il y a derrière. Sources : outils-jeux/sources.md
+// histoire : une question posée dans l'album (dès 7 ans), la bonne réponse en premier (le jeu les mélange), puis ce qu'il y a derrière ; lien : un autre jeu qui continue l'histoire, montré après la réponse. Sources : outils-jeux/sources.md
 // place : dr = distance à la piste (vers l'extérieur), s = décalage le long de la piste (mètres) ; ech = grossissement dans le jeu
 // tour = le petit circuit que l'animal parcourt (demi-axes en mètres), vit = sa vitesse de marche (m/s)
 export const ANIMAUX = [
@@ -26,6 +26,8 @@ export const ANIMAUX = [
     classe: 'mammifère', regime: 'herbivore', mange: 'Il broute de l’herbe toute la journée.',
     signe: 'Le zèbre a des rayures noires et blanches.',
     fait: 'Chaque zèbre a ses propres rayures : il n’y en a pas deux pareils, comme tes empreintes de doigts.',
+    histoire: { q: 'Des savants ont mis des manteaux rayés à des chevaux, puis ils les ont filmés. Qu’ont-ils vu, à ton avis ?', r: ['Moins de mouches s’y posent', 'Ils courent plus vite', 'Ils ont moins chaud'],
+      puis: 'Les taons, de grosses mouches qui piquent, se posaient bien moins sur un manteau rayé que sur un noir ou un blanc. Près d’un zèbre, ils arrivent trop vite et se cognent au lieu d’atterrir. En Afrique, des mouches donnent des maladies : voilà peut-être à quoi servent les rayures.' },
     pres: 'Sa patte arrière a l’air de plier à l’envers : cette articulation n’est pas son genou, c’est sa cheville !',
     menace: null, cri: 'hennit', verbe: 'Le zèbre hennit.' },
   { id: 'girafe', nom: 'girafe', le: 'la girafe', du: 'de la girafe', un: 'une girafe', milieu: 0, dr: 18, s: -6, ech: 1, tour: [3.2, 1.9], vit: 1.0, pas: 2.7,
@@ -59,6 +61,8 @@ export const ANIMAUX = [
     classe: 'mammifère', regime: 'omnivore', mange: 'Il mange de tout : des fruits, des noix, des insectes, des œufs.',
     signe: 'Le singe a une longue queue et un visage clair.',
     fait: 'Très malin : certains capucins se servent de pierres comme d’outils pour casser les noix.',
+    histoire: { q: 'On lui a donné le nom de gens qui portaient un capuchon. Lesquels ?', r: ['Des moines', 'Des pirates', 'Des bergers'],
+      puis: 'Les moines capucins ont une robe brune à capuchon. Les poils sombres sur la tête du singe ont fait penser à eux. En italien, un capuchon se dit « cappuccio ». Le café « cappuccino » porte aussi leur nom : il est brun, comme leur robe !' },
     pres: 'Sa queue peut s’accrocher aux branches : elle l’aide à se pencher la tête en bas pour attraper à manger.',
     menace: null, cri: 'crie', verbe: 'Le singe capucin siffle et pousse des cris aigus.' },
   { id: 'caiman', nom: 'caïman', le: 'le caïman', du: 'du caïman', un: 'un caïman', milieu: 1, dr: 8.8, s: 6.5, ech: 1.5, tour: [1.1, 0.45], vit: .35, pas: .5, bas: true,
@@ -72,6 +76,9 @@ export const ANIMAUX = [
     classe: 'mammifère', regime: 'carnivore', mange: 'Il chasse surtout des phoques, depuis la glace.',
     signe: 'L’ours polaire est un très gros ours tout blanc.',
     fait: 'Une épaisse couche de graisse et une fourrure très serrée le protègent du froid. Sous ses poils, sa peau est noire.',
+    histoire: { q: 'L’Arctique, où il vit, porte un nom qui vient du grec « arktos ». Que veut dire « arktos » ?', r: ['Un ours', 'De la glace', 'Le froid'],
+      puis: 'Mais ce n’est pas lui ! Les Grecs parlaient de la Grande Ourse, des étoiles que l’on voit vers le nord : l’Arctique, c’est le pays sous l’Ourse. L’Antarctique est juste à l’opposé, et là-bas il n’y a aucun ours.',
+      lien: ['../jeu-3d-globe/', 'Voir les deux pôles sur le globe'] },
     pres: 'Sous ses pattes, de minuscules bosses l’aident à ne pas glisser sur la glace.',
     menace: 'Menacé : le climat se réchauffe, la banquise fond, et sans glace il ne peut plus chasser les phoques.', cri: 'grogne', verbe: 'L’ours polaire grogne.' },
   { id: 'ourson', modele: 'ourson', bebe: 'ours', nom: 'ourson', le: 'l’ourson', du: 'de l’ourson', un: 'un ourson', milieu: 2, dr: 11, s: 8.4, ech: 1.5, tour: [1.8, 1.1], vit: .6, pas: .55,
@@ -95,6 +102,9 @@ export const ANIMAUX = [
     classe: 'mammifère', regime: 'herbivore', mange: 'Il mange des plantes sèches et épineuses.',
     signe: 'Le dromadaire a une bosse sur le dos.',
     fait: 'Sa bosse n’est pas pleine d’eau : c’est une réserve de graisse. Il peut rester plusieurs jours sans boire. Aujourd’hui, presque tous les dromadaires vivent avec des humains.',
+    histoire: { q: 'Son nom vient du grec « dromas ». Que veut dire ce mot, à ton avis ?', r: ['Celui qui court', 'Celui qui a une bosse', 'Celui qui n’a pas soif'],
+      puis: 'Les Grecs l’appelaient « le chameau coureur ». « Dromos », c’est la course. On retrouve ce petit mot dans « hippodrome », la piste où courent les chevaux.',
+      lien: ['../jeu-origines/#hippopotame', 'Un autre nom d’animal venu du grec'] },
     pres: 'Il a deux rangées de longs cils, qui empêchent le sable d’entrer dans ses yeux.',
     menace: null, cri: 'blatère', verbe: 'Le dromadaire blatère.' },
   { id: 'fennec', nom: 'fennec', le: 'le fennec', du: 'du fennec', un: 'un fennec', milieu: 3, dr: 7, s: -1.3, ech: 3.3, tour: [2.3, 1.1], vit: .9, pas: .3,

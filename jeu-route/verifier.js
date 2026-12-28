@@ -131,6 +131,9 @@ Gr.MISSIONS.forEach(function (m) { var ou = 'série difficile, « ' + m.titre + 
   Object.keys(vus).forEach(function (i) { verif(f.indexOf(i + '.svg') >= 0, 'dessin manquant : ' + i); if (f.indexOf(i + '.svg') < 0) return; var s = lire('signes/' + i + '.svg'); verif(/^<svg/.test(s) && !/<script|<foreignObject|\son\w+=|href="(?!#|data:image\/png;base64,)/.test(s), 'dessin douteux : ' + i); });
 })();
 
+// le moment « comprendre l'autre » (autre.html)
+var autre = require('../joueurs/outils/autre-verifier.js')(__dirname); verif(!autre.length, 'vite, on traverse : ' + autre.join(' ; '));
+
 soucis.forEach(function (s) { console.log('  ECHEC ' + s); });
 console.log(soucis.length ? soucis.length + ' erreur(s) sur ' + n + ' contrôles.' : 'Tout est bon : ' + n + ' contrôles, ' + questions + ' questions.');
 process.exit(soucis.length ? 1 : 0);

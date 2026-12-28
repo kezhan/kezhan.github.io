@@ -43,7 +43,7 @@
   G.legender = function (z, vue, q, g) {
     var ou = q.mots.map(function () { return -1; }), ordre = [], dit = -1, m = function () {
       var i = ou.indexOf(-1), s = q.places.map(function (p, j) { var k = ou.indexOf(j); return '<g class="cible rond' + (k >= 0 ? ' mis' : '') + '" data-k="' + j + '" role="button" tabindex="0" aria-label="' + (k >= 0 ? q.mots[k] : 'endroit ' + (j + 1)) + '"><circle class="fond" cx="' + p[0] + '" cy="' + p[1] + '" r="25.5"/><circle class="pastille" cx="' + p[0] + '" cy="' + p[1] + '" r="13"/><text x="' + p[0] + '" y="' + (p[1] + 5.5) + '" text-anchor="middle">' + (k >= 0 ? k + 1 : '') + '</text></g>'; }).join('');
-      z.innerHTML = '<div class="planche"><svg viewBox="0 0 ' + q.w + ' ' + q.h + '" class="dessin">' + q.image + s + '</svg></div><div class="poses"><p class="etiquette">' + (i < 0 ? 'Tout est posé.' : 'Où ? <b>' + q.mots[i] + '</b>') + '</p><ol class="legende">' + q.mots.map(function (t, j) { return '<li class="' + (ou[j] >= 0 ? 'mis' : j === i ? 'ici' : '') + '">' + t + '</li>'; }).join('') + '</ol><button type="button" class="reprendre" data-k="x"' + (ordre.length ? '' : ' disabled') + '>Reprendre le dernier</button></div>';
+      z.innerHTML = '<div class="planche"><svg viewBox="0 0 ' + q.w + ' ' + q.h + '" class="dessin">' + q.image + s + '</svg></div><div class="poses"><p class="etiquette">' + (i < 0 ? 'Tout est posé.' : 'Où ? <b>' + q.mots[i] + '</b>') + '</p><ol class="legende">' + q.mots.map(function (t, j) { return '<li class="' + (ou[j] >= 0 ? 'mis' : j === i ? 'ici' : '') + '">' + t + '</li>'; }).join('') + '</ol>' + G.signe('x', 'Reprendre le dernier', !ordre.length) + '</div>';
       pret(i < 0); if (i >= 0 && dit >= 0 && dit !== i) g.dire('Où ? ' + q.mots[i]); dit = i;
     };
     g.verifier(function () {
@@ -55,14 +55,14 @@
 
   G.frise = function (z, vue, q, g) {
     var ou = q.items.map(function () { return -1; }), ordre = [], dit = -1, fini = false, m = function () {
-      var i = ou.indexOf(-1), o = q.items[i]; z.innerHTML = '<p class="etiquette' + (o && o.v ? ' img' : '') + '">' + (o ? (o.v || '') + '<b>' + o.t + '</b>' : 'Tout est sur la frise.') + '</p><div class="frise n' + q.zones.length + '">' + q.zones.map(function (b, j) { return '<button type="button" data-k="' + j + '" class="z' + j + '"><b>' + b.t + '</b>' + (b.n ? '<small>' + b.n + '</small>' : '') + '<span>' + q.items.filter(function (x, a) { return ou[a] === j; }).map(function (x) { return '<em>' + (x.court || x.t) + (fini && x.n ? ' <u>' + x.n + '</u>' : '') + '</em>'; }).join('') + '</span></button>'; }).join('') + '</div><button type="button" class="reprendre" data-k="x"' + (ordre.length ? '' : ' disabled') + '>Reprendre le dernier</button>';
+      var i = ou.indexOf(-1), o = q.items[i]; z.innerHTML = '<p class="etiquette' + (o && o.v ? ' img' : '') + '">' + (o ? (o.v || '') + '<b>' + o.t + '</b>' : 'Tout est sur la frise.') + '</p><div class="frise n' + q.zones.length + '">' + q.zones.map(function (b, j) { return '<button type="button" data-k="' + j + '" class="z' + j + '"><b>' + b.t + '</b>' + (b.n ? '<small>' + b.n + '</small>' : '') + '<span>' + q.items.filter(function (x, a) { return ou[a] === j; }).map(function (x) { return '<em>' + (x.court || x.t) + (fini && x.n ? ' <u>' + x.n + '</u>' : '') + '</em>'; }).join('') + '</span></button>'; }).join('') + '</div>' + G.signe('x', 'Reprendre le dernier', !ordre.length);
       pret(i < 0); if (o && dit >= 0 && dit !== i) g.dire(dire(o)); dit = i;
     };
     g.verifier(function () {
       var faux = q.items.filter(function (o, i) { return ou[i] !== o.b; }).length; if (faux) dit = -1; else { fini = true; m(); }
       g.juger(!faux, function () { fini = true; ou = q.items.map(function (o) { return o.b; }); m(); }, function () { ou = ou.map(function (p, i) { return p === q.items[i].b ? p : -1; }); ordre = ordre.filter(function (i) { return ou[i] >= 0; }); m(); }); if (faux) g.conseil('Ce qui est resté sur la frise est bien placé. ' + (q.piste || 'Cherche ce qui vient avant, et ce qui vient après.'));
     }); m();
-    g.toucher(z, function (k) { var i = ou.indexOf(-1); if (k === 'x') { if (ordre.length) ou[ordre.pop()] = -1; } else if (i >= 0) { ou[i] = +k; ordre.push(i); } g.tic(); m(); });
+    g.toucher(z, function (k) { var i = ou.indexOf(-1); if (k === 'x') { if (ordre.length) ou[ordre.pop()] = -1; } else if (i >= 0) { ou[i] = +k; ordre.push(i); } g.tic(); G.garderPlace(z, k, m); });
   };
 
   G.regler = function (z, vue, q, g) {

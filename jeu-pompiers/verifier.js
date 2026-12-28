@@ -233,5 +233,8 @@ function manche(d, ou, age) {
   S.CHEZNOUS.forEach(function (c) { ok(!!G[c[0]], 'chez nous : dessin ' + c[0]); });
 })();
 
+// le moment « comprendre l'autre » (autre.html)
+var autre = require('../joueurs/outils/autre-verifier.js')(__dirname); ok(!autre.length, 'sous le lit : ' + autre.join(' ; '));
+
 console.log(faits + ' contrôles, ' + defauts.length + ' défaut' + (defauts.length > 1 ? 's' : ''));
 if (defauts.length) { console.log(defauts.slice(0, 80).map(function (x) { return ' - ' + x; }).join('\n')); process.exit(1); }
