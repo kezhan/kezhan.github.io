@@ -400,3 +400,5 @@ body[data-age="4"] .etape .nom { font-size: clamp(13px, 2vmin, 18px); font-weigh
 @media (max-width: 639px) { .ages { gap: 14px 10px; } }
 @media (orientation: portrait) and (max-height: 700px) { .age { min-height: 96px; } .age b { font-size: 40px; } }
 @media (orientation: landscape) and (max-height: 480px) { .ages { margin-top: 6px; gap: 10px; } .age { min-height: 78px; padding: 4px 8px 6px; } .age b { font-size: 34px; } #versBoutique { min-height: 56px; } #versBoutique svg { width: 42px; } }
+@media (orientation: portrait) and (max-width: 350px), (orientation: portrait) and (max-height: 600px) { .sur, .histoire { display: none; } .ages { margin-top: 8px; gap: 10px; } .age { min-height: 72px; padding: 4px 8px 6px; } .age b { font-size: 30px; } #versBoutique { min-height: 60px; } #accueil { gap: 6px; } }
+@media (orientation: landscape) and (max-height: 480px) and (max-width: 760px) { .sur { display: none; } .titre h1 { margin: 0 0 4px; font-size: 28px; } .ages { gap: 9px; } .age { min-height: 66px; padding: 2px 8px 4px; } .age b { font-size: 28px; } .age span { margin-top: 0; } }
