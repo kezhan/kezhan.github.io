@@ -37,7 +37,7 @@ async function ouvrir(nav, l, h, base, o = {}) {
   return A;
 }
 async function partie(nav, l, h, base) {
-  const A = await ouvrir(nav, l, h, base), { p, t, clic, etat } = A; await A.regarder('accueil'); ok(await p.locator('.ins').count() === 5, t + 'cinq instruments');
+  const A = await ouvrir(nav, l, h, base), { p, t, clic, etat } = A; await A.regarder('accueil'); ok(await p.locator('.ins[data-i]').count() === 8 && await p.locator('.ins.monde').count() === 1, t + 'huit instruments, et les cordes du monde');
   // le xylophone : un toucher depuis l'accueil, et la première lame répond
   await clic('[data-i="xylo"]'); let e = await etat(); ok(e.ins === 'xylo' && e.k === 0 && e.chanson === 'au_clair_de_la_lune' && e.i === 0, t + 'on joue tout de suite'); ok((await p.evaluate(() => __dit.at(-1))).includes('lame qui brille'), t + 'la consigne est dite'); await A.regarder('xylo1');
   ok(await p.locator('.lame.brille').count() === 1, t + 'une lame brille'); await clic('.lame.brille'); ok((await etat()).i === 1, t + 'un vrai toucher joue la note'); await A.poser('.lame[data-m="60"]'); ok((await etat()).i === 1, t + 'une autre lame n’avance pas'); await A.jouer(); await A.fini(3, 'xylophone, une faute'); await A.regarder('bravo'); ok((await p.evaluate(() => __dit.at(-1))).includes('Trois étoiles'), t + 'les étoiles sont dites');
@@ -67,14 +67,23 @@ async function partie(nav, l, h, base) {
   }
   await p.reload(); await p.waitForFunction('window.Instruments'); e = await etat(); ok(Object.keys(e.etoiles).length >= 9, t + 'les étoiles restent : ' + Object.keys(e.etoiles).length); await A.regarder('accueil-apres'); await clic('[data-i="xylo"]'); ok((await etat()).chanson === 'frere_jacques', t + 'on reprend la dernière chanson'); await A.c.close();
 }
+async function archets(nav, l, h, base) {      // dans une autre page, en même temps que le reste
+  const A = await ouvrir(nav, l, h, base), { p, t, clic, etat } = A; let e;
+  // le violon, l'erhu, le guzheng : le doigt qui brille, toute la chanson, puis sans lumière
+  for (const [i, faux] of [['violon', '[data-c="0"][data-f="1"]'], ['erhu', '[data-c="0"][data-f="2"]'], ['guzheng', '[data-c="6"][data-f="0"]']]) {
+    await clic('[data-i="' + i + '"]'); e = await etat(); ok(e.ins === i && e.k === 0 && e.attendu.f === 0 && await p.locator('.case.brille').count() === 0 + 1, t + i + ' : au clair de la lune commence sans doigt, et ça brille ' + JSON.stringify(e.attendu)); await A.regarder(i + '1'); await clic('.case.brille'); ok((await etat()).i === 1, t + i + ' : un vrai toucher joue la note'); await A.poser('.case' + faux); ok((await etat()).i === 1, t + i + ' : une autre note n’avance pas'); await A.jouer(); await A.fini(3, i + ' 1'); ok(/En vrai/.test(await p.evaluate(() => __dit.at(-1))), t + i + ' : le conseil est dit');
+    await p.evaluate(i => Instruments.entrer(i, 'ah_vous_dirai_je_maman', 1), i); await A.jouer(4); await A.regarder(i + '2'); if (i === 'guzheng') { ok(await p.evaluate(() => new Set([...document.querySelectorAll('.pince')].map(x => Math.round(x.getBoundingClientRect().left))).size) === 7, t + 'guzheng : sept cordes côte à côte'); await A.jouer(3); ok(await p.locator('.appui.brille').count() === 1, t + 'guzheng : le sol se fait en appuyant'); await A.regarder('guzheng-appui'); } await A.jouer(); await A.fini(3, i + ' 2'); await clic('#b-niveau'); ok(await p.locator('.case.brille').count() === 0, t + i + ' : sans lumière'); await A.poser('.case' + faux); ok(await p.locator('.case.brille').count() === 1 && /Cherche/.test(await p.textContent('#bulle')), t + i + ' : l’aide revient'); await A.jouer(); await A.fini(3, i + ' 3'); await clic('#b-encore'); await clic('#demo'); await p.waitForTimeout(1300); await A.regarder(i + '-ecoute'); ok((await etat()).auto, t + i + ' : écouter'); await clic('#demo'); await clic('#maison');
+  }
+  await A.c.close();
+}
 async function memoire(nav, base) {
   let A = await ouvrir(nav, 390, 844, base, { nom: 'joueur ', joueur: 7 }); const solde = () => A.p.evaluate(() => { const j = Joueurs.courant(); return JSON.parse(localStorage.getItem('joueurs-compte-' + j.id) || '{"lignes":[]}').lignes.filter(x => x.j === 'jeu-instruments').map(x => x.p); });
   await A.clic('[data-i="xylo"]'); await A.jouer(); await A.fini(3, 'xylophone'); await A.p.waitForTimeout(700); const s = await solde(); ok(s.length === 1 && s[0] === 5, 'joueur : une chanson nouvelle donne cinq points ' + JSON.stringify(s)); await A.clic('#b-encore'); await A.jouer(); await A.p.waitForTimeout(500); ok((await solde()).length <= 2 && ((await solde())[1] || 0) <= 1, 'joueur : la même chanson n’en redonne pas'); await A.c.close();
-  A = await ouvrir(nav, 390, 844, base, { nom: 'abîmée ', avant: () => { localStorage.setItem('instruments-v1', '{"etoiles":[1,"x"]}'); localStorage.setItem('instruments-v1-journal', '{"ou":{"xylo":{"c":"rien","k":99},"flute":7},"langue":"xx"}'); } }); for (const i of ['xylo', 'flute', 'batterie', 'ukulele', 'guitare']) { await A.clic('[data-i="' + i + '"]'); await A.jouer(2); ok((await A.etat()).i === 2, 'mémoire abîmée : ' + i); await A.clic('#maison'); } await A.c.close();
+  A = await ouvrir(nav, 390, 844, base, { nom: 'abîmée ', avant: () => { localStorage.setItem('instruments-v1', '{"etoiles":[1,"x"]}'); localStorage.setItem('instruments-v1-journal', '{"ou":{"xylo":{"c":"rien","k":99},"flute":7},"langue":"xx"}'); } }); for (const i of ['xylo', 'flute', 'batterie', 'ukulele', 'guitare', 'violon', 'erhu', 'guzheng']) { await A.clic('[data-i="' + i + '"]'); await A.jouer(2); ok((await A.etat()).i === 2, 'mémoire abîmée : ' + i); await A.clic('#maison'); } await A.c.close();
   A = await ouvrir(nav, 390, 844, base, { nom: 'refusée ', avant: () => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('refusé'); } }); } }); await A.clic('[data-i="xylo"]'); await A.jouer(); await A.fini(3, 'sans mémoire'); await A.c.close();
 }
 (async () => {
   const { chromium } = require('playwright'), s = await C.serveur(), base = 'http://127.0.0.1:' + s.address().port + '/', nav = await chromium.launch(), T = Q ? [Q.split('x').map(Number)] : [[360, 640], [667, 375], [390, 844], [1024, 768]];
-  const essai = (f, nom) => f.catch(e => ok(false, nom + ' : ' + e.message.split('\n').slice(0, 3).join(' '))); await Promise.all(T.map(x => essai(partie(nav, x[0], x[1], base), x.join('x'))).concat(essai(memoire(nav, base), 'mémoire')));
+  const essai = (f, nom) => f.catch(e => ok(false, nom + ' : ' + e.message.split('\n').slice(0, 3).join(' '))); await Promise.all(T.map(x => essai(partie(nav, x[0], x[1], base), x.join('x'))).concat(T.map(x => essai(archets(nav, x[0], x[1], base), x.join('x') + ' archets')), essai(memoire(nav, base), 'mémoire')));
   await nav.close(); s.close(); console.log(ko ? ko + ' échec(s) sur ' + n : 'Tout est bon : ' + n + ' contrôles.'); process.exit(ko ? 1 : 0);
 })();

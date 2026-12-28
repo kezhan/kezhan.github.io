@@ -23,7 +23,7 @@
   function total(ins) { return Object.keys(etoiles).reduce(function (n, k) { return n + (k.indexOf(ins + '-') === 0 ? etoiles[k] : 0); }, 0); }
   function trouver(ins, id) { var l = M.chansons(ins, C); return l.filter(function (c) { return c.id === id; })[0] || l.filter(function (c) { return c.id === 'au_clair_de_la_lune'; })[0] || l[0]; }
   S.muet = J.muet;
-  document.body.insertAdjacentHTML('afterbegin', D.defs()); $('#decor').innerHTML = D.decor();
+  document.body.insertAdjacentHTML('afterbegin', D.defs() + window.CordesDessins.defs()); $('#decor').innerHTML = D.decor();
 
   /* ---------- Mimi parle : la bulle et la voix disent la même chose ---------- */
   var dernier = '';
@@ -34,12 +34,12 @@
   // un instrument répond quand le doigt se pose, pas quand il se lève ; plusieurs doigts à la fois sont permis
   function poser(b, f) { var t = -1e9; b.addEventListener('pointerdown', function (e) { if (e.button) return; t = performance.now(); f(e); }); b.addEventListener('click', function (e) { if (performance.now() - t > 700) f(e); t = -1e9; }); }
 
-  /* ---------- l'accueil : cinq instruments, un toucher et l'on joue ---------- */
+  /* ---------- l'accueil : huit instruments, un toucher et l'on joue ---------- */
   var G = null;      // la partie en cours
   function accueil() {
     arreter(); G = null; S.silence(); fermer(); document.body.className = 'e-accueil'; $('#maison').hidden = $('#choix').hidden = true; $('#retour').hidden = false;
-    page.innerHTML = '<div class="tete"><div id="mimi" aria-hidden="true"></div><div><h1>Le kiosque des instruments</h1><p id="bulle"></p></div></div><div class="trois">' + M.INSTRUMENTS.map(function (i) { var n = total(i.id); return '<button type="button" class="ins" data-i="' + i.id + '"><span class="im">' + D.vignette(i.id) + '</span><b>' + i.nom + '</b><span class="nb">' + D.etoile(n > 0) + (n || 'Joue !') + '</span></button>'; }).join('') + '</div><p class="note">39 chansons du monde. Les sons sont fabriqués par l’ordinateur&nbsp;: en vrai, c’est encore plus beau.</p>';
-    tous('.ins').forEach(function (b) { b.onclick = function () { S.ouvrir(); entrer(b.dataset.i); }; }); dit('Choisis un instrument : le xylophone, la batterie, la flûte à bec, le ukulélé ou la guitare !', 'chante');
+    page.innerHTML = '<div class="tete"><div id="mimi" aria-hidden="true"></div><div><h1>Le kiosque des instruments</h1><p id="bulle"></p></div></div><div class="trois">' + M.INSTRUMENTS.map(function (i) { var n = total(i.id); return '<button type="button" class="ins" data-i="' + i.id + '"><span class="im">' + D.vignette(i.id) + '</span><b>' + i.nom + '</b><span class="nb">' + D.etoile(n > 0) + (n || 'Joue !') + '</span></button>'; }).join('') + '<a class="ins monde" href="cordes.html"><span class="im">' + D.vignette('monde') + '</span><b>Les cordes du monde</b><span class="nb">' + D.etoile(total('cordes') > 0) + (total('cordes') || 'Douze instruments') + '</span></a></div><p class="note">39 chansons du monde. Les sons sont fabriqués par l’ordinateur&nbsp;: en vrai, c’est encore plus beau.</p>';
+    tous('.ins').forEach(function (b) { b.onclick = function () { S.ouvrir(); entrer(b.dataset.i); }; }); dit('Choisis un instrument, et joue une chanson !', 'chante');
   }
   $('#maison').onclick = accueil;
 
@@ -47,13 +47,13 @@
   function entrer(ins, id, k) {
     var ou = objet(J.ou[ins]), N = M.instrument(ins).niveaux, c = trouver(ins, id || ou.c); if (k === undefined) k = ou.k >= 0 && ou.k < N.length ? Math.floor(ou.k) : 0;
     J.ou[ins] = { c: c.id, k: k }; garder(); fermer(); arreter(); S.silence();
-    G = { ins: ins, c: c, k: k, N: N[k], P: M.partie(ins, c, k), ton: N[k].jeu ? M.tonAccords(ins, c) : ins === 'flute' && N[k].long === 'debut' ? M.decalage(c) : 0, trous: '00000000', corde: M.CORDES[ins], pose: [] }; dresser(); recommencer(); dit((c.origine === 'fr' ? c.titre + '. ' : '') + G.N.dit + (G.N.tempo ? ' Touche : c’est parti !' : ''));
+    G = { ins: ins, c: c, k: k, N: N[k], P: M.partie(ins, c, k), ton: N[k].jeu ? M.tonAccords(ins, c) : ins === 'flute' && N[k].long === 'debut' ? M.decalage(c) : M.CORDES[ins] && M.CORDES[ins].voix ? M.ton(ins, c, N[k].long === 'debut') : 0, trous: '00000000', corde: M.CORDES[ins], pose: [] }; dresser(); recommencer(); dit((c.origine === 'fr' ? c.titre + '. ' : '') + G.N.dit + (G.N.tempo ? ' Touche : c’est parti !' : ''));
   }
   function dresser() {
     document.body.className = 'e-jeu i-' + G.ins + (G.N.lire === 'portee' ? ' portee' : '') + (G.corde ? ' i-corde' : '') + (G.N.tempo ? ' tempo' : ''); $('#maison').hidden = $('#choix').hidden = false; $('#retour').hidden = true;
     $('#chanson').innerHTML = '<span class="emo" aria-hidden="true">' + G.c.dessin + '</span><b>' + esc(G.c.titre) + '</b><i aria-hidden="true">▾</i>'; $('#chanson').setAttribute('aria-label', 'Chanson : ' + G.c.titre + '. Changer');
     $('#niveau').innerHTML = '<span class="rang">' + (G.k + 1) + '</span><b>' + G.N.nom + '</b><i aria-hidden="true">▾</i>'; $('#niveau').setAttribute('aria-label', 'Niveau ' + (G.k + 1) + ', ' + G.N.nom + '. Changer');
-    page.innerHTML = '<div id="ruban" aria-hidden="true"><div class="trait"></div>' + (G.N.lire === 'portee' ? D.cle() : G.N.lire === 'tablature' ? '<div id="noms">' + G.corde.noms.map(function (n, i) { return '<b style="--r:' + (G.corde.noms.length - 1 - i) + '">' + n + '</b>'; }).join('') + '</div>' : '') + '<div id="bande"></div></div><div id="scene"><div id="cote"><div id="mimi" aria-hidden="true"></div><p id="bulle"></p></div>' + ({ xylo: xylo, batterie: batterie, flute: flute, ukulele: cordes, guitare: cordes })[G.ins]() + '</div><button type="button" id="partir" hidden>' + D.signe('joue') + 'C’est parti !</button>';
+    page.innerHTML = '<div id="ruban" aria-hidden="true"><div class="trait"></div>' + (G.N.lire === 'portee' ? D.cle() : G.N.lire === 'tablature' ? '<div id="noms">' + G.corde.noms.map(function (n, i) { return '<b style="--r:' + (G.corde.noms.length - 1 - i) + '">' + n + '</b>'; }).join('') + '</div>' : '') + '<div id="bande"></div></div><div id="scene"><div id="cote"><div id="mimi" aria-hidden="true"></div><p id="bulle"></p></div>' + ({ xylo: xylo, batterie: batterie, flute: flute, ukulele: cordes, guitare: cordes, violon: cordes, erhu: cordes, guzheng: guzheng })[G.ins]() + '</div><button type="button" id="partir" hidden>' + D.signe('joue') + 'C’est parti !</button>';
     boutonEcouter(); ruban(); brancher(); $('#partir').onclick = function () { S.ouvrir(); S.taire(); defiler(false); };
   }
   function boutonEcouter() { var b = $('#demo'), en = !!(G && G.auto); b.innerHTML = D.signe(en ? 'stop' : 'note') + '<b>' + (en ? 'Arrêter' : 'Montre-moi') + '</b>'; b.setAttribute('aria-label', en ? 'Arrêter la chanson' : 'Montre-moi la chanson'); }
@@ -65,7 +65,7 @@
     var x = 0, h = '', syl = G.c.paroles[langue()].split(' '), p = G.N.lire === 'portee', b = G.ins === 'batterie'; G.x = [];
     $('#ruban').className = b ? 'coups' : p ? 'lignes' : G.N.jeu ? 'grille' : G.N.lire === 'tablature' ? 'tab t' + G.corde.vide.length : ''; if (G.N.jeu) { grille(); return; }
     G.P.forEach(function (n, i) {
-      var s = b ? '' : M.syllabe(syl[n.i] || '_'), a = b ? null : M.note(n.m), large = Math.max(b ? 40 : 44, n.d * 42, s.length * (langue() === 'zh' ? 20 : 9) + 12); G.x.push(x + large / 2);
+      var s = b ? '' : M.syllabe(syl[n.i] || '_'), a = b ? null : M.fiche(n.m), large = Math.max(b ? 40 : 44, n.d * 42, s.length * (langue() === 'zh' ? 20 : 9) + 12); G.x.push(x + large / 2);
       if (b) h += '<div class="n" style="left:' + x + 'px;width:' + large + 'px">' + n.p.split('').map(function (q) { return '<i class="p-' + q + '"></i>'; }).join('') + '</div>';
       else if (p) h += '<div class="n" style="left:' + x + 'px;width:' + large + 'px">' + D.noteEcrite(M.degre(n.m), n.d) + '<span>' + esc(s) + '</span></div>';
       else if (G.N.lire === 'tablature') h += '<div class="n" style="left:' + x + 'px;width:' + large + 'px"><i style="--r:' + (G.corde.vide.length - 1 - n.c) + '">' + n.f + '</i><span lang="' + langue() + '">' + esc(s) + '</span></div>';
@@ -95,11 +95,16 @@
     return '<div class="flute ' + (l ? 'couchee' : 'debout') + '">' + D.flute(!l) + t + '</div><button type="button" id="souffle">' + D.signe('souffle') + '<b>Souffle</b><span id="entendu"></span></button>';
   }
   // le manche, vu comme sur un dessin d'accord : en haut les cordes à vide, puis les cases ; la caisse est dessous (ou à droite, sur un écran bas)
+  // le guzheng, vu de la place du musicien puis redressé : la main gauche appuie en haut, la droite pince en bas ; entre les deux, les chevalets
+  function guzheng() {
+    var I = G.corde, n = I.vide.length, h = ''; [1, 0].forEach(function (f) { h += I.vide.map(function (v, c) { if (f && !I.appui[c]) return '<span class="rien"></span>'; var a = M.fiche(v + M.monte('guzheng', c, f)); return '<button type="button" class="case ' + (f ? 'appui' : 'pince') + '" data-c="' + c + '" data-f="' + f + '" style="--c:' + a.c + '" aria-label="Corde ' + (c + 1) + ', ' + (f ? 'appuyée, ' : '') + M.dire(a.m) + '"><i></i><b>' + a.nom + (a.haut ? '<sup>+</sup>' : '') + '</b></button>'; }).join(''); });
+    return '<div class="cordes gz" style="--n:' + n + ';--f:1"><div class="manche">' + I.vide.map(function (v, c) { return '<span class="fil' + (c === 3 ? ' vert' : '') + '" data-c="' + c + '" style="--k:' + (c + 0.5) / n + ';--e:' + (4 - c * 0.35) + 'px"></span><span class="pont" style="--k:' + (c + 0.5) / n + ';--h:' + (44 - c * 1.6) + '%"></span>'; }).join('') + h + '</div></div>';
+  }
   function cordes() {
-    var I = G.corde, n = I.vide.length, h = '', f, fils = I.vide.map(function (v, c) { return '<span class="fil" data-c="' + c + '" style="--k:' + (c + 0.5) / n + ';--e:' + (n === 6 ? 4.2 - c * 0.5 : [2.4, 3.4, 2.8, 2.2][c]) + 'px"></span>'; }).join('');
-    for (f = 0; f <= I.cases; f++) h += I.vide.map(function (v, c) { return '<button type="button" class="case' + (f ? '' : ' nue') + '" data-c="' + c + '" data-f="' + f + '" style="--c:' + M.couleur(v + f) + '" aria-label="Corde ' + (c + 1) + ', ' + I.noms[c] + ', ' + (f ? 'case ' + f : 'à vide') + '">' + (f ? '' : '<b>' + I.noms[c] + '</b>') + '<i></i></button>'; }).join('');
-    var c = '<span class="table"></span><span class="rosace"></span>' + fils;
-    return '<div class="cordes n' + n + '" style="--n:' + n + ';--f:' + I.cases + '"><div class="manche">' + fils + '' + h + '</div>' + (G.N.jeu ? '<button type="button" class="corps" id="gratte">' + c + '<b>' + D.signe('main') + 'Gratte</b><em id="entendu"></em></button>' : '<div class="corps" aria-hidden="true">' + c + '</div>') + '</div>';
+    var I = G.corde, n = I.vide.length, h = '', f, fils = I.vide.map(function (v, c) { return '<span class="fil" data-c="' + c + '" style="--k:' + (c + 0.5) / n + ';--e:' + (n === 6 || I.archet ? 4.2 - c * 0.5 : [2.4, 3.4, 2.8, 2.2][c]) + 'px"></span>'; }).join('');
+    for (f = 0; f <= I.cases; f++) h += I.vide.map(function (v, c) { return '<button type="button" class="case' + (f ? '' : ' nue') + '" data-c="' + c + '" data-f="' + f + '" style="--c:' + (I.voix ? M.fiche(v + M.monte(G.ins, c, f)).c : M.couleur(v + f)) + '" aria-label="Corde ' + (c + 1) + ', ' + I.noms[c] + ', ' + (f ? (I.voix ? 'doigt ' : 'case ') + f : 'à vide') + '">' + (f ? '' : '<b>' + I.noms[c] + '</b>') + '<i></i></button>'; }).join('');
+    var c = I.archet ? '<span class="table"></span><span class="ouies"></span><span class="pied"></span>' + fils + '<span class="crin"></span>' : '<span class="table"></span><span class="rosace"></span>' + fils;
+    return '<div class="cordes n' + n + (I.archet ? ' lisse c-' + G.ins : '') + '" style="--n:' + n + ';--f:' + I.cases + '"><div class="manche">' + fils + '' + h + '</div>' + (G.N.jeu ? '<button type="button" class="corps" id="gratte">' + c + '<b>' + D.signe('main') + 'Gratte</b><em id="entendu"></em></button>' : '<div class="corps" aria-hidden="true">' + c + '</div>') + '</div>';
   }
   var tourne = 0; window.addEventListener('resize', function () { clearTimeout(tourne); tourne = setTimeout(function () { var f = $('.flute'); if (G && f && f.classList.contains('couchee') !== couche()) { var t = dernier, i = G.i, tr = G.trous; if (G.marche) { arreter(); recommencer(); i = 0; } dresser(); G.trous = tr; G.i = i; dit(t, '', true); montrer(true); } }, 150); });
   function brancher() {
@@ -149,7 +154,7 @@
     tous('.case').forEach(function (b) {
       var c = +b.dataset.c, f = +b.dataset.f, i = b.querySelector('i'), t = '', brille = false, pose = false, leve = false, muette = false;
       if (a) { pose = f > 0 && G.pose[c] === f; brille = lit && !libre && f > 0 && a.cases[c] === f && !pose; leve = lit && pose && a.cases[c] !== f; muette = !f && a.cases[c] < 0 && (lit || libre); t = muette ? '✕' : (brille || pose) && a.cases[c] === f ? a.doigts[c] : ''; if (f) b.setAttribute('aria-pressed', pose); }
-      else if (n && !G.N.jeu) { brille = lit && c === n.c && f === n.f; t = brille && f ? f : ''; }
+      else if (n && !G.N.jeu) { brille = lit && c === n.c && f === n.f; t = brille && f ? (G.corde.appui ? '↓' : f) : ''; }
       i.textContent = t; b.classList.toggle('brille', brille); b.classList.toggle('pose', pose); b.classList.toggle('leve', leve); b.classList.toggle('muette', muette); b.style.setProperty('--d', a && a.doigts[c] ? ['', '#3d6bd6', '#2f9e58', '#d5630f', '#8a4cc8'][a.doigts[c]] : '#5d5470');
     });
     if ($('#gratte')) $('#gratte').classList.toggle('brille', pret && lit);
@@ -160,10 +165,10 @@
   function sonner(a) { return G.corde.vide.map(function (v, c) { return a.cases[c] < 0 ? 0 : v + G.pose[c]; }); }
   function vibrer(c) { tous('.fil[data-c="' + c + '"]').forEach(function (x) { eclat(x, 'vibre'); }); }
   function appuyer(c, f) {
-    if (!G || G.auto || G.N.jeu === 'gratte') return; var m = G.corde.vide[c] + f, n = G.P[G.i]; vibrer(c);
+    if (!G || G.auto || G.N.jeu === 'gratte') return; var k = M.monte(G.ins, c, f), m = G.corde.vide[c] + k, n = G.P[G.i]; vibrer(c);
     if (G.N.jeu) { if (G.fini) return; G.pose[c] = G.pose[c] === f ? 0 : f; S.corde(G.ins, c, G.corde.vide[c] + G.pose[c], 0, 0.45); montrer(); return; }
-    S.corde(G.ins, c, m); eclat($('.case[data-c="' + c + '"][data-f="' + f + '"]'), 'tape'); if (G.fini) return;
-    if (n.m === m) reussi(); else rate('Ça, c’est ' + M.nommer(m) + '. Cherche ' + M.dire(n.m) + ' : regarde, la case brille.');
+    S.corde(G.ins, c, m, 0, 1, { duree: n ? seconde(n.d) : 0.6, monte: G.corde.appui && k }); if (G.corde.archet) eclat($('.crin'), 'tire'); eclat($('.case[data-c="' + c + '"][data-f="' + f + '"]'), 'tape'); if (G.fini) return;
+    if (n.m === m) reussi(); else rate('Ça, c’est ' + M.nommer(m) + '. Cherche ' + M.dire(n.m) + ' : regarde ce qui brille.');
   }
   function gratter() {
     if (!G || G.auto) return; var n = G.P[G.i] || G.P[G.P.length - 1], a = G.marche && G.G || n.a, bon = bonnePose(a); S.gratter(G.ins, sonner(a)); eclat($('#gratte'), 'tape'); a.cases.forEach(function (f, c) { if (f >= 0) vibrer(c); });
@@ -193,7 +198,7 @@
     if (!auto) for (var i = 0; i < avant; i++) (function (i) { mettre(i - avant, function (d) { S.tic(d, i === 0); }); })(i);
     if (b || j) G.c.notes.forEach(function (n) { if (n[0] < bout) mettre(n[0], function (d) { S.chant(n[2] + (j ? G.ton : 0), d, n[1] * pas); }); });
     if (!j) G.c.accords.forEach(function (a) { if (a[0] < bout) mettre(a[0], function (d) { accord(a, d, a[1] * pas, G.corde ? 0.4 : 0.9); }); });
-    if (auto) G.P.forEach(function (n, i) { mettre(n.t, function (d) { if (b) n.p.split('').forEach(function (p) { S.piece(p, d); }); else if (G.ins === 'xylo') S.lame(n.m, d); else if (j) S.gratter(G.ins, G.corde.vide.map(function (v, c) { return n.a.cases[c] < 0 ? 0 : v + n.a.cases[c]; }), d); else if (G.corde) S.corde(G.ins, n.c, n.m, d); else S.flute(n.m, d, n.d * pas * 0.92); setTimeout(function () { if (G === moi && moi.auto && moi.t0 === t0) voirJouer(n, i); }, d * 1000); }); });
+    if (auto) G.P.forEach(function (n, i) { mettre(n.t, function (d) { if (b) n.p.split('').forEach(function (p) { S.piece(p, d); }); else if (G.ins === 'xylo') S.lame(n.m, d); else if (j) S.gratter(G.ins, G.corde.vide.map(function (v, c) { return n.a.cases[c] < 0 ? 0 : v + n.a.cases[c]; }), d); else if (G.corde) S.corde(G.ins, n.c, n.m, d, 1, { duree: n.d * pas * 0.94, monte: G.corde.appui && M.monte(G.ins, n.c, n.f) }); else S.flute(n.m, d, n.d * pas * 0.92); setTimeout(function () { if (G === moi && moi.auto && moi.t0 === t0) voirJouer(n, i); }, d * 1000); }); });
     file.sort(function (a, b) { return a[0] - b[0]; });
     function semer() { var ici = performance.now() / 1000; while (k < file.length && t0 + file[k][0] * pas < ici + 0.13) { file[k][1](Math.max(0, t0 + file[k][0] * pas - ici)); k++; } }
     moi.min = setInterval(semer, 30); semer();
@@ -218,13 +223,13 @@
   function voirJouer(n, i) {
     G.el.forEach(function (e, j) { e.classList.toggle('ici', j === i); if (j < i) e.classList.add('bon'); });
     if (G.ins === 'xylo') { var b = $('.lame[data-m="' + n.m + '"]'); eclat(b, 'tape'); maillet(b, n.main); } if (G.ins === 'batterie') n.p.split('').forEach(function (p) { eclat($('.piece[data-p="' + p + '"]'), 'tape'); eclat($('.kit [data-p="' + p + '"]:not(button)'), 'saute'); });
-    if (G.N.jeu) { G.G = n.a; G.pose = n.a.cases.map(function (f) { return Math.max(0, f); }); manche(n, false); n.a.cases.forEach(function (f, c) { if (f >= 0) vibrer(c); }); eclat($('#gratte'), 'tape'); $('#entendu').textContent = n.a.nom; } else if (G.corde) { G.i = i; manche(n, true); vibrer(n.c); G.i = 0; }
+    if (G.N.jeu) { G.G = n.a; G.pose = n.a.cases.map(function (f) { return Math.max(0, f); }); manche(n, false); n.a.cases.forEach(function (f, c) { if (f >= 0) vibrer(c); }); eclat($('#gratte'), 'tape'); $('#entendu').textContent = n.a.nom; } else if (G.corde) { G.i = i; manche(n, true); vibrer(n.c); if (G.corde.archet) eclat($('.crin'), 'tire'); G.i = 0; }
     if (G.ins === 'flute') { G.trous = M.trous(n.m, J.allemande); trous(''); eclat($('.flute'), 'sonne'); $('#entendu').textContent = M.dire(n.m); }
   }
   S.auDepart = function () { if (G && G.marche) { arreter(); recommencer(); } };
 
   /* ---------- la fin d'une chanson ---------- */
-  var VRAI = { xylo: 'En vrai : écoute cette chanson dans ta tête, et tape son rythme sur la table, du bout des doigts.', batterie: 'En vrai : un coussin, une boîte et deux cuillères en bois font une belle batterie.', flute: 'En vrai : souffle tout doucement, comme pour faire bouger une plume.', ukulele: 'En vrai : appuie du bout du doigt, tout près de la barrette.', guitare: 'En vrai : appuie du bout du doigt, tout près de la barrette.' };
+  var VRAI = { xylo: 'En vrai : écoute cette chanson dans ta tête, et tape son rythme sur la table, du bout des doigts.', batterie: 'En vrai : un coussin, une boîte et deux cuillères en bois font une belle batterie.', flute: 'En vrai : souffle tout doucement, comme pour faire bouger une plume.', ukulele: 'En vrai : appuie du bout du doigt, tout près de la barrette.', guitare: 'En vrai : appuie du bout du doigt, tout près de la barrette.', violon: 'En vrai : ce manche est lisse. Au début, on colle souvent de petites bandes pour trouver la place des doigts.', erhu: 'En vrai : le doigt touche la corde en l’air, sans l’écraser contre le manche.', guzheng: 'En vrai : on porte de petits ongles collés aux doigts pour pincer.' };
   function fin(n) {
     var k = cle(G.ins, G.c, G.k), avant = etoiles[k] || 0, l = M.chansons(G.ins, C), suite = l[(l.indexOf(G.c) + 1) % l.length], N = M.instrument(G.ins).niveaux, t = ['Tu es allé au bout !', 'Bien joué !', 'Magnifique !'][n - 1] + ' ' + ['Une étoile', 'Deux étoiles', 'Trois étoiles'][n - 1] + '. ' + VRAI[G.ins];
     G.fini = true; if (n > avant) { etoiles[k] = n; ecrire(CLE, { etoiles: etoiles }); } S.fete();

@@ -14,15 +14,16 @@
   function frottee(ins) { return F.VOIX[ins].geste === 'frotter'; }
   // un seul endroit pose les notes : le jeu, les airs, et l'oreille (S.rendre) entendent donc la même chose
   function pose(c, dest, ins, m, t, d, v, o) {
-    var g = c.createGain(), s = c.createBufferSource(), f = c.createBiquadFilter(), hz = o && o.hz || (typeof m === 'number' ? F.hz(m) : 0), fin; f.type = 'lowpass'; f.frequency.value = 1400 + 11000 * v;
+    var g = c.createGain(), p = c.createGain(), s = c.createBufferSource(), f = c.createBiquadFilter(), hz = o && o.hz || (typeof m === 'number' ? F.hz(m) : 0), fin; f.type = 'lowpass'; f.frequency.value = 1400 + 11000 * v;
     if (m === 'tch') { s.buffer = tampon(c, 'tch', F.tch); g.gain.setValueAtTime(v, t); fin = t + s.buffer.duration; }
     else if (frottee(ins) && !(o && o.pincer)) {      // l'archet se pose, tient, se lève
       s.buffer = tampon(c, ins + '~' + hz.toFixed(2), function (sr) { return F.boucle(sr, ins, hz); }); s.loop = true; var monte = Math.min(0.07, d * 0.3), bas = Math.max(monte + 0.02, d * 0.94); fin = t + bas + 0.3;
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * 0.92, t + monte); g.gain.linearRampToValueAtTime(v, t + (monte + bas) / 2); g.gain.linearRampToValueAtTime(v * 0.85, t + bas); g.gain.setTargetAtTime(0, t + bas, 0.045);
+      g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * 0.92, t + monte); g.gain.linearRampToValueAtTime(v, t + (monte + bas) / 2); g.gain.linearRampToValueAtTime(v * 0.85, t + bas); g.gain.setTargetAtTime(0, t + bas, 0.045);
     } else { var ou = o && o.place || 0; s.buffer = tampon(c, ins + ':' + hz.toFixed(2) + ':' + (o && o.pincer ? 'p' : '') + ou.toFixed(2), function (sr) { return F.note(sr, ins, hz, ou); }); g.gain.setValueAtTime(v, t); fin = t + s.buffer.duration; if (o && o.coupe) { g.gain.setTargetAtTime(0, t + o.coupe, 0.06); fin = Math.min(fin, t + o.coupe + 0.6); } }
-    s.connect(f); f.connect(g); g.connect(dest); s.start(t); s.stop(fin); return { s: s, g: g, voie: o && o.voie, hz: hz };
+    s.connect(f); f.connect(g); g.connect(p); p.connect(dest); s.start(t); s.stop(fin); return { s: s, p: p, voie: o && o.voie, hz: hz };
   }
-  function taire1(x, t) { try { x.g.gain.cancelScheduledValues(t); x.g.gain.setTargetAtTime(0, t, 0.015); x.s.stop(t + 0.12); } catch (e) { /* déjà finie */ } }
+  // p est une porte à part : couper ne touche pas à la courbe de l'archet, qui sauterait (un clic)
+  function taire1(x, t) { try { x.p.gain.setTargetAtTime(0, t, 0.015); x.s.stop(t + 0.12); } catch (e) { /* déjà finie */ } }
   // une note. o : { d: durée, v: force, hz, place: où l'on pince, voie: la corde (une corde rejouée se tait d'abord), dans: dans combien de secondes, pincer }
   S.jouer = function (ins, m, o) {
     o = o || {}; if (!pret()) return null; var t = ctx.currentTime + 0.008 + (o.dans || 0);
