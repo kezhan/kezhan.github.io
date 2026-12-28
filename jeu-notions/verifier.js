@@ -32,6 +32,7 @@ for (var me = 4; me <= 40; me++) { var rp = X.echantillon().repli(me); for (var 
 X.accord().rapports.forEach(function (r) { ok(r[1] > r[2] && 220 * r[1] / r[2] <= 440 && r[2] <= 16, r[0]); }); ok(dit('accord', { i: 1 }) === 'La quinte : 330 ÷ 220 = 3/2' && dit('hertz', { n: 4 }) === '4 ÷ 0,01 = 400 Hz' && dit('voyage', { f: 1000 }) === 'λ = 340 ÷ 1000 = 0,34 m' && dit('demitons', { n: 12 }) === '220 × 2 = 440 Hz' && /1,0595 /.test(dit('demitons', { n: 1 })) && /silence/.test(dit('superposer', { d: 180 })) && /deux fois/.test(dit('superposer', { d: 0 })) && X.corde().hz(50) === 220, 'phrases des gammes');
 // la suite de la physique (électricité…) : chaque simulation contre une autre méthode
 require('./verifier-suite.js')(ok, pr, dit, X);
+require('./verifier-vie.js')(ok, pr, dit, X);
 // la multiplication
 ok(dit('paniers', { p: 3, q: 6 }) === '18 pommes en haut, 18 pommes en bas' && dit('partager', { n: 11, k: 4, t: 1 }) === '2 pour chacun, il en reste 3' && dit('etirer', { x: 2, y: -1, k: -1.5 }) === '−1,5 · (2 ; −1) = (−3 ; 1,5)' && dit('proportion', { k: 3 }) === '12 pains : 21 €' && / = 10$/.test(dit('scalaire', { a: 60 })) && / = 0$/.test(dit('scalaire', { a: 90 })) && / = −20$/.test(dit('scalaire', { a: 180 })), 'phrases de la multiplication');
 for (var p1 = 1; p1 < 7; p1++) for (var q1 = 1; q1 < 7; q1++) { var dp = X.paniers(); dp.e.p = p1; dp.e.q = q1; ok(dp.vue(dp.e).match(/<circle/g).length === 2 * p1 * q1, 'pommes dessinées ' + p1 + ' ' + q1); }
