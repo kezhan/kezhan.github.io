@@ -197,7 +197,7 @@ async function jouerAge(p, age, taille, types) {
   if (age === '4') dit((await journal(p, taille.nom + '-carte4')).d.some(x => /Choisis une potion/.test(x)), '4 ans : la carte des potions est annoncée à voix haute');
   for (let i = 0; i < n; i++) {
     // règle de l'auteur : rien n'est fermé. La potion d'après s'ouvre même si celle-ci n'est pas réussie.
-    if (i + 1 < n) dit(await p.locator('.potion').nth(i + 1).isEnabled() && !(await p.evaluate(a => !!__tables.memoire().fait[a[0]][a[1]], [age, i])), age + ' ans, potion ' + (i + 2) + ' ouverte, avant même que la ' + (i + 1) + ' soit réussie');
+    if (i + 1 < n) dit(await p.locator('.potion').nth(i + 1).isEnabled() && !(await p.evaluate(a => !!__tables.memoire().fait[a[0]][Tables.memo(a[0], a[1])], [age, i])), age + ' ans, potion ' + (i + 2) + ' ouverte, avant même que la ' + (i + 1) + ' soit réussie');
     await clic(p, '.potion[data-i="' + i + '"]');
     let tours = 0, aides = 0, premiereVue = {}, dette = false, muets = 0, doux = 0, promis = 0, reste = { j: [], d: [] };
     for (;;) {
