@@ -283,3 +283,4 @@ h1 .or { color: var(--or); }
 .versOeil:active { transform: translateY(3px); box-shadow: none; } #oeil { text-decoration: none; background: #ffe7a8; } #oeil svg { width: 36px; height: 30px; fill: none; stroke: #2a2350; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 @media (orientation: portrait) and (max-height: 620px) { #accueil #facteur { display: none; } }
 @media (max-width: 480px) { .paliers { flex-wrap: wrap; } .palier:not([hidden]) + .palier:not([hidden]) + #oeil span { display: none; } }
+@media (orientation: landscape) and (max-height: 500px) { .boite { padding: 5px 10px; gap: 2%; } }
