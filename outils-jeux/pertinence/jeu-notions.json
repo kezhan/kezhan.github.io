@@ -6,15 +6,15 @@
   7,
   9
  ],
- "verdict": "reprendre",
+ "verdict": "corrige",
  "avec": {
-  "4": "ensemble",
-  "7": "ensemble",
-  "9": "cote"
+  "4": "cote",
+  "7": "cote",
+  "9": "seul"
  },
- "pourquoi": "Les planches sont belles et justes, mais l’entrée est faite pour un adulte : un enfant ne sait pas où aller ni pourquoi.",
+ "pourquoi": "Des îles, une question dessinée sur chacune ; chaque découverte pose la question d’après, et la grande carte attend derrière un bouton.",
  "ensemble": [
-  "Une planche choisie par le parent, à manipuler à deux"
+  "Au bout d’une balade, l’enfant raconte son chemin au parent, image par image"
  ],
  "defauts": [
   {
@@ -25,17 +25,17 @@
   {
    "ou": "Les grands schémas, l’entrée",
    "quoi": "des ronds vides reliés par un trait au-dessus de chaque question : le dessin ne montre rien de la question",
-   "fait": "ticket ouvert"
+   "fait": "corrigé : chaque question a son dessin (seize scènes)"
   },
   {
    "ou": "Les grands schémas, « Peut-on additionner autre chose que des nombres ? »",
    "quoi": "on passe des coccinelles de maternelle aux flèches du lycée en un seul pas : aucun enfant ne suit",
-   "fait": "ticket ouvert"
+   "fait": "corrigé : neuf pas au lieu d’un saut, des coccinelles aux flèches"
   },
   {
    "ou": "La carte, avec un joueur de 4 ans",
    "quoi": "« 13 idées, de la maternelle à l’université », six familles, quatre onglets : trop de choses à lire",
-   "fait": "ticket ouvert"
+   "fait": "corrigé : quatre images à toucher, dites à voix haute ; la carte entière est derrière un bouton"
   }
  ]
 }

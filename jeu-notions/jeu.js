@@ -4,7 +4,7 @@
   'use strict';
   var CLE = 'notions-v1', N = window.Notions, $ = function (s) { return document.querySelector(s); }, NIV = {}, CASES = {}, ici = null, memo = { vus: {}, muet: false };
   N.niveaux.forEach(function (n, i) { NIV[n[0]] = { nom: n[1], ton: n[2], rang: i }; }); var notion = N.notions[0]; N.notions.forEach(function (n) { n.cases.forEach(function (c) { CASES[c.id] = c; c.apres = []; c.cousines = []; c.notion = n; }); }); N.notions.forEach(function (n) { n.cases.forEach(function (c) { (c.pareil || []).forEach(function (q) { c.cousines.push(q); CASES[q[0]].cousines.push([c.id, q[1]]); }); }); }); N.notions.forEach(function (n) { n.cases.forEach(function (c) { c.avant.forEach(function (a) { CASES[a].apres.push(c.id); }); }); });
-  try { var lu = JSON.parse(localStorage.getItem(CLE)); if (lu && lu.vus && typeof lu.vus === 'object') Object.keys(lu.vus).forEach(function (k) { if (CASES[k]) memo.vus[k] = 1; }); if (lu) { memo.muet = !!lu.muet; N.notions.forEach(function (n) { if (n.id === lu.notion) { memo.notion = n.id; notion = n; } }); } } catch (e) { /* mémoire refusée ou abîmée */ }
+  try { var lu = JSON.parse(localStorage.getItem(CLE)); if (lu && lu.vus && typeof lu.vus === 'object') Object.keys(lu.vus).forEach(function (k) { if (CASES[k]) memo.vus[k] = 1; }); if (lu) { memo.muet = !!lu.muet; memo.balades = Entree.relire(lu.balades); if (/^[012]$/.test(lu.monde)) memo.monde = String(lu.monde); N.notions.forEach(function (n) { if (n.id === lu.notion) { memo.notion = n.id; notion = n; } }); } } catch (e) { /* mémoire refusée ou abîmée */ }
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(memo)); } catch (e) { /* tant pis */ } }
   function el(t, x, c) { var e = document.createElement(t); if (x !== undefined) e.textContent = x; if (c) e.className = c; return e; }
   function bouton(x, c, f) { var b = el('button', x, c); b.type = 'button'; b.onclick = f; return b; }
@@ -14,12 +14,16 @@
   Planche.fini = function (t) { if (ici && !NIV[ici.niv].ton) dire(t); };      // pour les petits, le résultat se dit aussi
 
   /* ---------- la carte ---------- */
-  function presenter() { dire(notion.nom + '. ' + notion.intro + ' Touche une idée.'); }      // qui ne lit pas encore entend ce qu'il a touché
+  function presenter() { if (!$('#monde').hidden || !$('#balade').hidden) { E.redire(); return; } dire(notion.nom + '. ' + notion.intro + ' Touche une idée.'); }      // qui ne lit pas encore entend ce qu'il a touché
   // « du CE1 au lycée » : du premier au dernier niveau de l'idée
   function etendue(n) { var r = n.cases.map(function (c) { return NIV[c.niv].rang; }), k = Object.keys(NIV), a = k.filter(function (x) { return NIV[x].rang === Math.min.apply(null, r); })[0], b = k.filter(function (x) { return NIV[x].rang === Math.max.apply(null, r); })[0]; return { mat: 'de la maternelle', cp: 'du CP', ce: 'du CE1', cm: 'du CM1', col: 'du collège', lyc: 'du lycée', sup: 'de l’université' }[a] + ' ' + { mat: 'à la maternelle', cp: 'au CP', ce: 'au CE2', cm: 'au CM2', col: 'au collège', lyc: 'au lycée', sup: 'à l’université' }[b]; }
   var retour = 0, C = window.CarteIdees({ N: N, cases: CASES, vu: function (id) { return memo.vus[id] === 1; }, ouvrir: ouvrir, propre: propre, etendue: etendue, choisir: function (n) { notion = n; memo.notion = n.id; garder(); retour = 0; carte(); presenter(); } });
+  // l'entrée : trois mondes de questions et leurs balades (entree.js) ; la grande carte est derrière un bouton, et par l'adresse #carte
+  function montrer(q) { ['monde', 'balade', 'carte', 'case'].forEach(function (x) { $('#' + x).hidden = x !== q; }); $('#plan').hidden = q === 'monde'; $('#plan span').textContent = q === 'carte' ? 'Les questions' : 'La carte'; $('#retour').hidden = q === 'balade'; }
+  var E = window.Entree({ N: N, cases: CASES, memo: memo, garder: garder, dire: dire, propre: propre, astre: C.astre, montrer: montrer, ouvrir: ouvrir, grande: function () { retour = 0; carte(); presenter(); } });
+  function monde() { Planche.arreter(); ici = null; if (location.hash) history.replaceState(null, '', location.pathname + location.search); E.monde(); }
   function carte() {
-    var de = ici; Planche.arreter(); ici = null; document.body.dataset.ton = 'carte'; $('#carte').hidden = false; $('#case').hidden = true; $('#plan').hidden = true; if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    var de = ici; Planche.arreter(); ici = null; document.body.dataset.ton = 'carte'; montrer('carte'); history.replaceState(null, '', '#carte');
     C.peindre(notion); window.scrollTo(0, retour); if (de) C.montrer(de.id);
   }
 
@@ -27,7 +31,7 @@
   // la carte se montre avant que les grands dessins soient tous arrivés : une idée touchée très tôt les attend
   function pret(c) { return document.readyState !== 'loading' || !!(window.NotionsParents && window.DessinsNotions && DessinsNotions[c.dessin]); }
   function ouvrir(id) {
-    var c = CASES[id]; if (!c) return; if (!pret(c)) { document.addEventListener('DOMContentLoaded', function () { ouvrir(id); }, { once: true }); return; } if (!ici) retour = window.scrollY; Planche.arreter(); ici = c; notion = c.notion; var v = NIV[c.niv]; document.body.dataset.ton = v.ton; $('#carte').hidden = true; $('#case').hidden = false; $('#plan').hidden = false; history.replaceState(null, '', '#' + id); $('#niveau').textContent = notion.nom + ' · ' + v.nom; $('#nom').textContent = propre(c.nom); $('#embleme').innerHTML = C.astre(id).innerHTML; C.etapes(c); $('#idee').textContent = propre(c.idee); $('#plus').textContent = propre(c.plus); $('#sais').textContent = propre(window.NotionsParents[id][0]); $('#parents p').textContent = propre(window.NotionsParents[id][1]); $('#parents').open = false;
+    var c = CASES[id]; if (!c) return; if (!pret(c)) { document.addEventListener('DOMContentLoaded', function () { ouvrir(id); }, { once: true }); return; } if (!ici) retour = window.scrollY; Planche.arreter(); ici = c; notion = c.notion; var v = NIV[c.niv]; document.body.dataset.ton = v.ton; E.quitter(); montrer('case'); history.replaceState(null, '', '#' + id); $('#niveau').textContent = notion.nom + ' · ' + v.nom; $('#nom').textContent = propre(c.nom); $('#embleme').innerHTML = C.astre(id).innerHTML; C.etapes(c); $('#idee').textContent = propre(c.idee); $('#plus').textContent = propre(c.plus); $('#sais').textContent = propre(window.NotionsParents[id][0]); $('#parents p').textContent = propre(window.NotionsParents[id][1]); $('#parents').open = false;
     Planche.poser(c.dessin); quiz(c, 0); maison(c); histoire(c); vrai(c); liens('#avant', c.avant, 'L’idée vient de là'); liens('#apres', c.apres, 'On la revoit plus loin'); pareil(c);
     var o = $('#officiel'); o.textContent = ''; if (c.officiel) { o.appendChild(el('b', 'Au programme : ')); o.appendChild(document.createTextNode('« ' + c.officiel[0].replace(/^- /, '').replace(/\.$/, '') + ' ». ' + c.officiel[1] + '.' + (c.officiel[2] ? ' En français : ' + c.officiel[2] + '.' : '') + (c.extrait ? ' Ces mots viennent d’un extrait : le texte entier reste à relire.' : ''))); } else if (c.relire) { o.appendChild(el('b', 'Au programme, à relire dans le texte officiel : ')); o.appendChild(document.createTextNode(c.relire)); } else if (c.audela) o.textContent = 'Une idée pour la culture : nous n’avons pas cherché sa ligne dans les programmes.'; else o.textContent = v.rang <= NIV.cm.rang ? 'Cette étape n’est pas une ligne du programme : elle prépare les suivantes.' : 'Le texte officiel de cette étape n’a pas encore été relu ligne par ligne.';
     var j = $('#jeux'); j.innerHTML = ''; if (c.jeux.length) { j.appendChild(el('h3', 'Jouer avec cette idée')); c.jeux.forEach(function (g) { var a = el('a', g[1], 'btn clair'); a.href = '../' + g[0]; j.appendChild(a); }); } window.scrollTo(0, 0); dire(c.idee);
@@ -54,7 +58,7 @@
   }
 
   function muet() { $('#son').setAttribute('aria-pressed', memo.muet); $('#son').setAttribute('aria-label', memo.muet ? 'Remettre la voix' : 'Couper la voix'); }
-  $('#son').onclick = function () { memo.muet = !memo.muet; if (memo.muet) Planche.taire(); garder(); muet(); }; muet(); $('#plan').onclick = carte; $('#redire').onclick = function () { if (ici) dire(ici.idee + ' ' + ici.plus); else presenter(); };
-  window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (CASES[h]) ouvrir(h); });
-  window.Carte = { ouvrir: ouvrir, carte: carte, etat: function () { return Planche.etat(); }, memo: memo }; if (CASES[location.hash.slice(1)]) { $('#carte').hidden = true; ouvrir(location.hash.slice(1)); } else carte();
+  $('#son').onclick = function () { memo.muet = !memo.muet; if (memo.muet) Planche.taire(); garder(); muet(); }; muet(); $('#plan').onclick = function () { if (!ici) monde(); else if (E.retour()) ici = null; else carte(); }; $('#redire').onclick = function () { if (ici) dire(ici.idee + ' ' + ici.plus); else presenter(); };
+  window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (CASES[h]) ouvrir(h); else if (h === 'carte') carte(); });
+  window.Carte = { ouvrir: ouvrir, carte: carte, monde: monde, entree: E, etat: function () { return Planche.etat(); }, memo: memo }; if (CASES[location.hash.slice(1)]) ouvrir(location.hash.slice(1)); else if (location.hash === '#carte') carte(); else monde();
 })();
