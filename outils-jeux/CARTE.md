@@ -149,7 +149,6 @@
 - `jeu-frise` (Histoire et géographie) Dix-huit étapes à jouer, et ce qui se passait ailleurs au même moment.
 - `jeu-aeroport` (Techniques et numérique) Pourquoi un avion vole, et comment on le guide.
 - `jeu-musee` (Musique et arts) Découvrir soixante œuvres du monde entier, et qui a inspiré qui. Au-delà du programme.
-- `jeu-3d-tour` (Formes et espace) Mesurer avec une ombre, rendre une charpente solide, multiplier pour compter.
 - `jeu-3d-chateau` (Histoire et géographie) À quoi sert chaque partie d’un château fort.
 - `jeu-3d-egypte` (Histoire et géographie) Le Nil, le chantier d’une pyramide, l’écriture.
 - `jeu-calendrier` (Mesurer) Les jours, les mois, les saisons.
@@ -157,6 +156,7 @@
 ## Bouger, sortir
 
 - `jeu-sorties` (Vivre et grandir) Grimper avec ses pieds, régler un carrefour, puis essayer en vrai. Au-delà du programme.
+- `jeu-3d-tour` (Formes et espace) Mesurer avec une ombre, rendre une charpente solide, multiplier pour compter.
 - `jeu-spectacle` (Vivre et grandir) Connaître une œuvre, dire et défendre son avis. Au-delà du programme.
 - `jeu-sports` (Vivre et grandir) Huit sports du monde : le geste, son histoire, le franc jeu. Au-delà du programme.
 - `jeu-karate` (Vivre et grandir) Se tenir, se maîtriser, retenir une suite de gestes. Culture, au-delà du programme.
