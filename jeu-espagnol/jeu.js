@@ -309,7 +309,7 @@
   function carte() {
     ecran('carte'); enVol = false; messageCarte('');
     var np = prochain(), l = etapes();
-    titre(np >= l.length ? 'Toute la fête est allumée\u00a0!' : 'Où va Luz\u00a0?', joueur() ? '' : age + ' ans');
+    titre(np >= l.length ? 'Toute la fête est allumée\u00a0!' : 'Où va Luz\u00a0?', '');
     var b = $('autre'), va = { '9': '7', '7': grands() ? '9' : '', '4': joueur() && (petits() || entame('3')) ? '3' : '', '3': '4' }[lot];      // un bouton discret mène à la série voisine
     b.hidden = !va; b.dataset.lot = va; b.textContent = { '3': 'Petits stands', '4': 'Autres stands', '7': 'Premiers stands', '9': 'Grands stands' }[va] || ''; document.body.classList.toggle('avec-autre', !!va);
     dessinePlace();

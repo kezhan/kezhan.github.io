@@ -25,7 +25,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [P7](tickets/P7.md) Luxembourg, Angleterre, Chine
 - [P10](tickets/P10.md) Corriger les anciennes sources
 - [P5](tickets/P5.md) Safari, Abeilles, Sentier : choisir les lignes
-- [W1](tickets/W1.md) Penser à tout : ce qui manque encore
 
 ## Mathématiques et logique
 
@@ -40,7 +39,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## Vraie vie
 
 ## Le site
-- [K3](tickets/K3.md) Le graphisme suit le niveau, dans tous les jeux
 - [X3](tickets/X3.md) Vidéos de Khan Academy
 - [C1](tickets/C1.md) Safari : série difficile
 - [C2](tickets/C2.md) Abeilles : série difficile
@@ -53,14 +51,22 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [W2](tickets/W2.md) Le cahier de l’école : les lignes d’éducation civique, du CP au CM2
+- [W3](tickets/W3.md) La langue des signes et le braille : parler avec les mains, lire avec les doigts
+- [W4](tickets/W4.md) L’eau sans danger : la baignade et le savoir-nager
+- [W5](tickets/W5.md) Mon corps est à moi : dire non, demander, et les secrets qu’il faut dire
+- [W6](tickets/W6.md) L’image était-elle bien de ce jour-là ? Une enquête entière
+- [W7](tickets/W7.md) La petite boutique : ce que cela coûte, le prix, ce qui reste, et mettre de côté
+- [W8](tickets/W8.md) Habiter : la ville, le bord de mer, la campagne, la montagne
+- [K35](tickets/K35.md) Les lieux où l'on va : jouer, grimper, essayer des métiers
+- [K36](tickets/K36.md) Derrière les livres et les jeux qu'on aime
+- [M9](tickets/M9.md) Les grandes cartes : relire les faits dits de mémoire
 - [K33](tickets/K33.md) Les portes des dix-huit autres histoires, et trois mots de plus
 - [M8](tickets/M8.md) Signalements déjà là dans six jeux
-- [K34](tickets/K34.md) Les grandes cartes, la suite : vivant, français, musique, arts
 - [GR21](tickets/GR21.md) Les grandes cartes : quelques images à faire nous-mêmes
 - [GR22](tickets/GR22.md) Le safari de près, les derniers détails
 - [GR20](tickets/GR20.md) Cahier sur tablette : les pages encore un peu vides
 - [H19](tickets/H19.md) Les grandes découvertes : de vrais portraits
-- [H20](tickets/H20.md) Les grandes découvertes : autour des dix premières
 - [K32](tickets/K32.md) Calculer malin, la suite
 - [GR19](tickets/GR19.md) Jouer ensemble : les instruments de chaque pays
 - [GR18](tickets/GR18.md) La scène : un haka, avec des personnes maories

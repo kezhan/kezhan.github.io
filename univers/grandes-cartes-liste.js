@@ -2,8 +2,9 @@
  * UNE CARTE : { id, nom, forme: 'etoile' | 'ruban' | 'double', coeurs: [[nom, image, couleur]], branches }. Trois à cinq branches par cœur.
  * UNE BRANCHE : [clé, un mot, image, couleur, la phrase, ses idées, cœur (0, 1, ou 2 : les deux)].
  * UNE IDÉE : [clé, son nom, image, la phrase, où l'on fait l'expérience, ses « et pourquoi ? », le pays à montrer].
+ * Deux « et pourquoi ? » pour tous, un troisième dès 9 ans.
  * UN POURQUOI : [la question, la réponse, une mauvaise réponse ('' : on cherche tout haut, puis on ouvre), la source si c'est un fait].
- * UNE IMAGE : c: cartes/images, f: jeu-frise/images, t: univers/temps, s: signes.js, a: jeux/apercus, g: un continent ou un pays sur le globe, m: grandes-cartes-images.js.
+ * UNE IMAGE : c: cartes/images, f: jeu-frise/images, t: univers/temps, s: signes.js, a: jeux/apercus, e: jeu-musee/vraies, o: jeu-grandes-oeuvres/vraies, v: jeu-films/vraies, y: jeu-films/affiches, q: jeu-grandes-musiques/vignettes, r: jeu-recits/vignettes, i: jeu-instruments/tenues, x: jeu-scene/vraies, g: un continent ou un pays sur le globe, m: grandes-cartes-images.js.
  * UN PONT : [une idée, une idée d'une autre matière, la question, la bonne réponse, une mauvaise, pourquoi elles tiennent ensemble]. Trois ponts par planche, sans qu'un autre lien soit aussi bon.
  * Ce qui n'a pas de source écrite ici est dit dans outils-jeux/sources.md, « Les grandes cartes ». node univers/verifier-cartes.js contrôle tout. */
 (function (racine) {
@@ -250,8 +251,260 @@
           ['Et pourquoi croit-on le contraire ?', 'Six pile de suite, c’est rare. Mais les cinq premiers sont déjà faits !', '']]],
         ['des', 'Deux dés', 's:millefois', 'Avec deux dés, c’est le 7 qui sort le plus.', N + 'deuxdes', [
           ['Pourquoi le 7 ?', 'Il y a six façons de le faire, et une seule de faire 12.', 'Le 7 porte bonheur. Les dés tombent mieux dessus.'],
-          ['Et avec un seul dé ?', 'Personne ne gagne : chaque face a une chance sur six.', '']]]]]] }
+          ['Et avec un seul dé ?', 'Personne ne gagne : chaque face a une chance sur six.', '']]]]]] },
+
+    { id: 'vie', nom: 'Le vivant', titre: 'Le vivant', forme: 'etoile', dit: 'Une fourmi, un chêne, toi : tout cela vit. Par où entres-tu ?', coeurs: [['Le vivant', 'c:arbres', '#2f9d63']],
+      plus: ['Qu’est-ce qui vit ?', 'Ce qui se nourrit, grandit, et peut faire des petits. Un caillou ne fait rien de cela. Pour les virus, on discute encore !', ''], branches: [
+      ['cellules', 'Cellules', 's:troiscellules', '#d23f6b', 'Tout ce qui vit est fait de petites cases.', [
+        ['oignon', 'L’oignon', 'c:oignon', 'Une peau d’oignon, au microscope : des cases bien rangées.', N + 'oignon', [
+          ['Et toi, de quoi es-tu fait ?', 'De cellules aussi ! Des milliers de milliards, de près de deux cents sortes.', 'De chair et d’os, sans aucune case. Seules les plantes en ont.', 'https://pubmed.ncbi.nlm.nih.gov/27541692/'],
+          ['Et d’où vient le mot « cellule » ?', 'En 1665, Robert Hooke voit des cases dans du liège. Il pense aux petites chambres des moines.', '', 'https://ucmp.berkeley.edu/history/hooke.html']]],
+        ['deux', 'Une, puis deux', 's:milliards', 'Une cellule se coupe en deux, et en voilà deux entières.', N + 'milliards', [
+          ['Comment un bébé grandit-il ?', 'Ses cellules se multiplient : une, deux, quatre, huit… Et chacune reste petite.', 'Ses cellules gonflent comme des ballons. Leur nombre ne change jamais.'],
+          ['Et quand tu t’écorches ?', 'Les cellules du bord se multiplient, et elles referment le trou.', ''],
+          ['Et pourquoi pas une seule cellule géante ?', 'Tout y entre par le bord. Trop grosse, son milieu manquerait de tout.', '']]],
+        ['adn', 'Le plan', 's:adn', 'Dans presque chaque cellule, il y a un plan écrit avec quatre lettres.', N + 'adn', [
+          ['Que dit ce plan ?', 'Comment fabriquer les pièces du corps. Il se lit trois lettres à la fois.', 'Ce que tu feras demain. Il change chaque jour, avec ton humeur.'],
+          ['Et d’où vient le tien ?', 'De deux personnes, une moitié chacune. Et le mélange est tout neuf : c’est toi.', ''],
+          ['Et les vrais jumeaux ?', 'Au début, ils étaient une seule cellule. Elle a donné deux bébés, avec presque le même plan.', '']]]]],
+      ['plantes', 'Plantes', 's:graine', '#4d9a3a', 'Elles fabriquent leur repas elles-mêmes.', [
+        ['saule', 'Le saule', 's:saule', 'Un arbre est très lourd. D’où vient tout ce bois ?', N + 'saule', [
+          ['Mange-t-il la terre ?', 'Presque pas ! En cinq ans, un saule a pris 74 kilos, et la terre du pot, presque rien perdu.', 'Oui. Ses racines avalent la terre, et le pot se vide un peu chaque année.', 'https://employees.csbsju.edu/SSAUPE/biol115/van_helmont.htm'],
+          ['Alors, de quoi est fait le bois ?', 'Surtout d’air et d’eau. La feuille prend un gaz dans l’air, et la lumière donne la force.', ''],
+          ['Et pourquoi Van Helmont s’est-il trompé ?', 'Il a cru que c’était l’eau, toute seule. Il n’a pas pensé à l’air : on ne le voit pas.', '', 'https://employees.csbsju.edu/SSAUPE/biol115/van_helmont.htm']]],
+        ['feuille', 'La feuille', 's:feuille', 'Une feuille fabrique du sucre avec de la lumière.', N + 'feuille', [
+          ['Pourquoi est-elle verte ?', 'Elle garde surtout le rouge et le bleu. Elle te renvoie du vert.', 'Elle boit le vert dans la terre. C’est l’eau qui est verte.'],
+          ['Et à l’automne ?', 'Le vert disparaît. Le jaune était déjà là, caché dessous.', '', 'https://espacepourlavie.ca/les-couleurs-dautomne-des-arbres'],
+          ['Et pourquoi l’arbre lâche-t-il ses feuilles ?', 'Une feuille perd de l’eau sans arrêt. L’hiver, l’arbre en trouve trop peu pour les garder.', '', 'https://www.waldwissen.net/fr/habitat-forestier/arbres-et-arbustes/le-mystere-des-couleurs-du-feuillage-en-automne']]],
+        ['fleur', 'La fleur', 'c:colibri', 'Une fleur appelle quelqu’un.', N + 'fleurfruit', [
+          ['À quoi sert sa couleur ?', 'À être vue. Une bête vient boire le sucre, et repart avec du pollen.', 'À avoir chaud. Une fleur rouge a plus chaud qu’une fleur blanche.'],
+          ['Et pourquoi transporter du pollen ?', 'Sur une autre fleur, il aide à faire des graines. La plante, elle, ne peut pas marcher.', ''],
+          ['Et les fleurs qu’on ne remarque pas ?', 'Celles de l’herbe comptent sur le vent. Le vent n’a pas d’yeux : pas besoin de couleur !', '']]]]],
+      ['animaux', 'Animaux', 'c:axolotl', '#e2643b', 'Des millions de sortes, une seule grande famille.', [
+        ['papillon', 'Le papillon', 's:deuxvies', 'La chenille et le papillon sont le même animal.', N + 'deuxvies', [
+          ['À quoi bon changer de corps ?', 'La chenille mange des feuilles, le papillon boit aux fleurs. Ils ne se gênent pas.', 'Ce sont deux animaux. Le papillon a mangé la chenille dans son cocon.'],
+          ['Et que se passe-t-il dans la chrysalide ?', 'Une grande partie du corps se défait, puis se reconstruit autrement, avec des ailes.', ''],
+          ['Et se souvient-il d’avoir été chenille ?', 'Un peu, peut-être. Des papillons de nuit évitaient une odeur apprise quand ils étaient chenilles.', '', 'https://pubmed.ncbi.nlm.nih.gov/18320055/']]],
+        ['becs', 'Les becs', 's:becs', 'Aux îles Galápagos, chaque sorte de pinson a son bec.', N + 'becs', [
+          ['Qui a changé les becs ?', 'Personne. Quand il ne reste que de grosses graines, les gros becs survivent mieux.', 'Chaque oiseau a tiré sur son bec, jusqu’à ce qu’il ait la bonne taille.', 'https://www.pbs.org/wgbh/evolution/library/01/6/l_016_01.html'],
+          ['Et les petits ?', 'Leur bec ressemble à celui des parents. D’année en année, toute l’île change un peu.', ''],
+          ['Et l’a-t-on vraiment vu ?', 'Oui. Après la sécheresse de 1977, Rosemary et Peter Grant ont mesuré des becs plus gros.', '', 'https://www.pbs.org/wgbh/evolution/library/01/6/l_016_01.html']]],
+        ['cousins', 'Nos cousins', 's:cousins', 'Le chimpanzé est notre cousin, pas notre grand-père.', N + 'cousins', [
+          ['Qu’est-ce que cela veut dire ?', 'Il y a des millions d’années, nous avions les mêmes ancêtres. Puis chacun a pris son chemin.', 'Un chimpanzé s’est levé un matin, il a marché debout, et il est devenu un humain.'],
+          ['Et avec un arbre ?', 'Cousins aussi, de très loin ! Son plan est écrit avec les mêmes quatre lettres.', ''],
+          ['Et comment le sait-on ?', 'On compare les plans. Moins il y a de différences, plus les cousins sont proches.', '']]]]],
+      ['corps', 'Ton corps', 's:pouls', '#2f8fd0', 'Tout y travaille ensemble, même quand tu dors.', [
+        ['coeur', 'Le cœur', 's:pompes', 'Ton cœur bat environ cent mille fois par jour.', N + 'pouls', [
+          ['Pourquoi va-t-il plus vite quand tu cours ?', 'Tes muscles veulent plus d’oxygène. Le sang doit l’apporter plus vite.', 'Tes pieds tapent le sol, et le cœur copie le bruit de tes pas.'],
+          ['Et pourquoi a-t-il deux côtés ?', 'Un côté envoie le sang aux poumons. L’autre l’envoie partout ailleurs.', ''],
+          ['Et le cœur d’une souris ?', 'Il bat bien plus vite. Un petit corps perd vite sa chaleur : il doit brûler plus.', '']]],
+        ['souffle', 'Le souffle', 's:souffle', 'Tu respires sans y penser.', N + 'souffle', [
+          ['Qui fait entrer l’air ?', 'Un muscle, sous tes poumons. Il descend, la place grandit, et l’air entre.', 'Le vent. Il pousse l’air dans ton nez, et ton ventre le repousse.'],
+          ['Et à quoi sert cet air ?', 'Son oxygène aide à brûler le sucre, tout doucement. Voilà ta force et ta chaleur.', '']]],
+        ['vaccin', 'Le vaccin', 's:vaccin', 'Un vaccin, c’est un entraînement.', N + 'vaccin', [
+          ['À quoi ton corps s’entraîne-t-il ?', 'À reconnaître un microbe. Le jour où il vient, tes gardes sont déjà prêts.', 'À ne plus avoir peur des piqûres. Le microbe, lui, s’en va tout seul.'],
+          ['Et d’où vient ce mot ?', 'Du latin vacca, la vache ! Jenner protégeait les gens avec une maladie des vaches.', '', 'https://wwwnc.cdc.gov/eid/article/17/4/et-1704_article'],
+          ['Et pourquoi à plusieurs ?', 'Si presque tous sont protégés, le microbe ne trouve plus de chemin. Les bébés aussi sont à l’abri.', '']]]]],
+      ['ensemble', 'Vivre ensemble', 's:quimange', '#e0a21b', 'Personne ne vit tout seul.', [
+        ['loutre', 'La loutre', 's:loutre', 'Une loutre protège une forêt, sous la mer.', N + 'loutre', [
+          ['Comment fait-elle ?', 'Elle mange les oursins. Sans elle, ils broutent presque toutes les grandes algues.', 'Elle plante des algues au fond de l’eau, une par une, avec ses pattes.', 'https://usgs.gov/centers/werc/news/emeritus-and-distinguished-alumni-profile-jim-estes-explains-how-sea-otters-run'],
+          ['Et comment l’a-t-on compris ?', 'En comparant deux îles. Avec loutres, une forêt. Sans loutres, des oursins partout.', '', 'https://usgs.gov/centers/werc/news/emeritus-and-distinguished-alumni-profile-jim-estes-explains-how-sea-otters-run']]],
+        ['morte', 'Rien ne se perd', 's:feuillemorte', 'Chaque automne, des feuilles tombent. Le sol ne déborde jamais.', N + 'feuillemorte', [
+          ['Où vont-elles ?', 'Des vers, des champignons et des bactéries les mangent. Il reste de quoi nourrir l’arbre.', 'Le vent les emporte toutes jusqu’à la mer, et les poissons les mangent.'],
+          ['Et si personne ne les mangeait ?', 'Elles s’empileraient, et les plantes n’auraient bientôt plus de quoi pousser.', '']]],
+        ['buse', 'La buse', 's:pyramide', 'Beaucoup d’herbe, moins de souris, très peu de buses.', N + 'pyramide', [
+          ['Pourquoi si peu de buses ?', 'À chaque repas, presque toute l’énergie sert à vivre. Il en passe environ un dixième.', 'Les buses ne s’aiment pas. Chacune chasse toutes les autres de la forêt.'],
+          ['Et d’où vient cette énergie ?', 'Du Soleil ! L’herbe la prend, la souris mange l’herbe, la buse mange la souris.', ''],
+          ['Et s’il y a soudain beaucoup de souris ?', 'Les buses ont plus de petits, puis les souris diminuent. Cela monte et descend, en balançoire.', '']]]]]] },
+
+    { id: 'mots', nom: 'Les mots', titre: 'Français et langues', forme: 'etoile', dit: 'On parle, on écrit, et les mots voyagent. Par où entres-tu ?', coeurs: [['Les mots', 'm:bulles', '#c0405a']],
+      plus: ['Combien de langues ?', 'Environ sept mille. Mais la moitié des gens en parlent une vingtaine. Beaucoup de petites langues ont besoin qu’on les parle.', 'https://ethnologue.com/insights/how-many-languages'], branches: [
+      ['sons', 'Parler', 'm:bouche', '#e2643b', 'Bien avant d’écrire, on a parlé.', [
+        ['voix', 'La voix', 'm:bouche', 'Ta voix est un instrument, et tu l’as toujours sur toi.', S + 'voix', [
+          ['Qu’est-ce qui tremble ?', 'Deux petits plis, dans ta gorge. Pose ta main dessus et dis « aaa » : tu les sens.', 'Tes dents. Si tu les serres très fort, plus aucun son ne sort.'],
+          ['Et comment faire « a », puis « ou » ?', 'Les plis tremblent pareil. C’est ta bouche qui change de forme.', '']]],
+        ['tons', 'Le ton', 'm:tons', 'En chinois, la mélodie change le mot.', J + 'langues/', [
+          ['Que change un ton ?', 'Le sens ! Mā, tout en haut : maman. Mǎ, qui plonge et remonte : cheval.', 'Rien du tout. C’est seulement plus joli quand on chante.'],
+          ['Et en français ?', 'La voix monte aussi, mais pour demander : « Tu viens ? » Le mot, lui, ne change pas.', '']]],
+        ['rime', 'La rime', 'r:corbeau', 'Le Corbeau et le Renard : les fins de vers se répondent.', J + 'recits/#corbeau', [
+          ['À quoi sert une rime ?', 'À retenir. Si un mot t’échappe, le son qui revient t’aide à le retrouver.', 'À écrire plus vite. Un mot qui rime a toujours moins de lettres.'],
+          ['Et La Fontaine a-t-il inventé l’histoire ?', 'Non. Une fable grecque, qu’on dit d’Ésope, la racontait bien avant lui.', '']]]]],
+      ['ecrire', 'Écrire', 'c:objet-plume', '#3f6fd8', 'Dessiner la parole, pour qu’elle reste.', [
+        ['a', 'La lettre A', 'y:boeuf', 'Retourne un A : voilà une tête de bœuf, avec ses cornes.', O + 'alphabet', [
+          ['Pourquoi un bœuf ?', 'Bœuf se disait aleph. Le dessin servait à noter le premier son du mot.', 'Les premiers livres parlaient de bœufs. Il fallait écrire ce mot plus vite.'],
+          ['Et comment est-il arrivé jusqu’ici ?', 'Des Phéniciens aux Grecs, puis aux Romains. En chemin, chacun l’a un peu tourné.', ''],
+          ['Et d’où vient le mot « alphabet » ?', 'Des deux premières lettres grecques, alpha et bêta. Avant elles : aleph et beth, bœuf et maison !', '']]],
+        ['montagne', 'La montagne', 'y:hanzi', 'En chinois, le mot montagne ressemble à une montagne.', J + 'films/#hanzi', [
+          ['Tous les caractères sont-ils des dessins ?', 'Non, très peu. La plupart ont deux parties : une pour le sens, une pour le son.', 'Oui. Il suffit de bien regarder, et on les comprend tous sans apprendre.', 'https://commons.princeton.edu/chinesecharacters/the-6-formation-of-characters/'],
+          ['Et un exemple ?', 'Pour mā, maman : à gauche la femme, pour le sens. À droite le cheval, mǎ, pour le son.', ''],
+          ['Et pourquoi garder ce système ?', 'Deux personnes qui parlent très différemment peuvent lire la même page.', '']]],
+        ['muettes', 'L’orthographe', 'c:objet-machine', 'Vingt-six lettres, et plus de trente sons.', J + 'lecture/', [
+          ['Pourquoi C et H ensemble ?', 'Il manquait une lettre pour ce son. On en a mis deux.', 'C’est une vieille faute que personne n’a corrigée.'],
+          ['Et pourquoi des lettres muettes ?', 'Souvent, on les disait autrefois. Et elles aident : grand, parce qu’on dit grande.', '']]]]],
+      ['phrase', 'La phrase', 'm:ordre', '#2f9d63', 'Des mots bien rangés, et l’on se comprend.', [
+        ['ordre', 'L’ordre', 'm:ordre', 'Le chat suit le chien. Le chien suit le chat.', J + 'grammaire/', [
+          ['Mêmes mots, autre histoire. Pourquoi ?', 'En français, la place dit qui agit. Le premier, c’est lui qui suit.', 'C’est la même histoire. L’ordre sert juste à faire joli.'],
+          ['Et ailleurs ?', 'En japonais, le verbe attend la fin. De petits mots disent qui fait quoi.', ''],
+          ['Et en latin ?', 'La fin du mot dit qui agit. On peut changer l’ordre, et l’histoire reste la même.', '']]],
+        ['accord', 'L’accord', 'm:chats', 'Le petit chat dort. Les petits chats dorment.', J + 'grammaire/', [
+          ['Pourquoi tout change-t-il ensemble ?', 'Les mots qui vont ensemble se font signe. On voit ainsi lequel va avec lequel.', 'Pour rendre la dictée plus difficile. Cela ne sert à rien d’autre.'],
+          ['Et l’entend-on ?', 'Très peu ! Chat et chats se disent pareil. C’est « les » qui prévient ton oreille.', '']]],
+        ['virgule', 'La virgule', 'm:virgule', '« On mange, les enfants ! » « On mange les enfants ! »', J + 'raconter/', [
+          ['Que fait la virgule ?', 'Elle sépare. Avec elle, on parle aux enfants. Sans elle, on les mange !', 'Elle décore. Les deux phrases disent exactement la même chose.'],
+          ['Et avant les virgules ?', 'Les Romains écrivaient souvent sans aucun espace. Pour comprendre, on lisait tout haut.', '', 'https://en.wikipedia.org/wiki/Scriptio_continua']]]]],
+      ['voyage', 'En voyage', 'm:tasse', '#e0a21b', 'Un mot passe les frontières sans passeport.', [
+        ['the', 'Le thé', 'm:tasse', 'Thé, tea, chaï : tous ces mots sont partis de Chine.', O + 'the', [
+          ['Pourquoi deux sortes de noms ?', 'Par la mer, on a surtout pris « té ». Par la terre, plutôt « tcha ».', 'Le thé vert se dit toujours thé, et le noir toujours chaï.', 'https://wals.info/chapter/138'],
+          ['Et pourquoi « té » par la mer ?', 'Les bateaux hollandais l’achetaient dans un coin de Chine où l’on disait té.', '', 'https://wals.info/chapter/138']]],
+        ['orange', 'L’orange', 'm:orange', 'Le fruit est venu d’Asie, avec son nom.', O + 'orange', [
+          ['Le fruit ou la couleur : qui fut le premier ?', 'Le fruit ! Il est arrivé avec son nom, et la couleur le lui a pris.', 'La couleur ! On a nommé le fruit après, parce qu’il était orange.'],
+          ['Et où est passé le n ?', 'En arabe, on dit naranj. En route, le n du début est tombé.', '']]],
+        ['tennis', 'Le tennis', 'm:tennis', 'Un mot parti de France, et revenu d’Angleterre.', J + 'anglais/', [
+          ['Quel mot se cache dans « tennis » ?', '« Tenez ! » C’est sans doute ce qu’on criait en lançant la balle.', '« Dix », en anglais. On jouait à dix, cinq de chaque côté.', 'https://www.etymonline.com/fr/word/tennis'],
+          ['Et pourquoi revient-il changé ?', 'Chacun le dit avec sa bouche. En voyage, un mot s’use comme un galet dans la rivière.', '']]]]],
+      ['familles', 'Familles', 'v:pleinelune', '#8a5bd0', 'Des langues se ressemblent, comme des cousines.', [
+        ['latin', 'Filles du latin', 'v:pleinelune', 'Lune en français, luna en espagnol, luna en italien.', J + 'espagnol/', [
+          ['Pourquoi se ressemblent-elles ?', 'Elles viennent du latin, la langue des Romains. Chacune a changé de son côté.', 'Elles se sont copiées il y a peu, pour aider les voyageurs.'],
+          ['Et moon, Mond ?', 'Une autre branche. L’anglais et l’allemand sont cousins, eux aussi.', ''],
+          ['Et le latin a-t-il des cousins ?', 'Oui : le grec, le russe, l’hindi. Leur ancêtre a des milliers d’années. Personne ne l’a écrit.', '']]],
+        ['gant', 'Mots collés', 'm:gant', 'En allemand, un gant se dit Handschuh : la chaussure de la main !', J + 'allemand/', [
+          ['Pourquoi coller des mots ?', 'On en fabrique un nouveau avec ceux que tout le monde connaît déjà.', 'Pour aller plus vite. Il n’y a pas d’espace sur leurs claviers.'],
+          ['Et en français ?', 'Nous aussi ! Un portemanteau, un tire-bouchon, un arc-en-ciel.', '']]],
+        ['papouasie', '800 langues', 'g:Papouasie-Nouvelle-Guinée', 'Un seul pays, et plus de 800 langues.', J + 'tour-du-monde/', [
+          ['Pourquoi tant de langues ici ?', 'Montagnes et forêts séparent les vallées. Et chaque groupe tient à la sienne.', 'Une loi demande à chaque village d’en inventer une nouvelle.', 'https://www.omniglot.com/language/articles/pnglanguages.htm'],
+          ['Et si plus aucun enfant ne parle une langue ?', 'Elle se tait. Parfois, on la réveille : l’hébreu est redevenu une langue de tous les jours.', '']], 'Papouasie-Nouvelle-Guinée']]]] },
+
+    { id: 'mus', nom: 'La musique', titre: 'Musique', forme: 'etoile', dit: 'Du temps, des sons, et des gens ensemble. Par où entres-tu ?', coeurs: [['La musique', 's:aigu', '#8a5bd0']],
+      plus: ['Et partout sur la Terre ?', 'On chante dans tous les peuples que l’on connaît. Mais les notes, les instruments et les gammes changent beaucoup.', ''], branches: [
+      ['rythme', 'Rythme', 's:trembler', '#e2643b', 'Le temps, découpé en parts.', [
+        ['battement', 'Le battement', 's:pouls', 'Ton pied tape tout seul : c’est le battement.', J + 'regards/#battement', [
+          ['Et si personne ne le joue ?', 'Il continue dans ta tête. Ton cerveau devine le coup suivant.', 'Il s’arrête. Il faut un tambour pour le remettre en marche.'],
+          ['Et le rythme, alors ?', 'Le battement est régulier, comme des pas. Le rythme danse dessus : long, court, silence.', '']]],
+        ['cloche', 'La cloche', 'q:agbadza', 'L’Agbadza, au Ghana et au Togo : une cloche guide tout le monde.', J + 'grandes-musiques/#agbadza', [
+          ['Pourquoi une cloche ?', 'On l’entend au-dessus des tambours. Chacun se cale sur elle.', 'Elle annonce la fin. Quand elle sonne, on range les tambours.'],
+          ['Et comment jouer trois contre deux ?', 'Compte six petits temps. L’un frappe un temps sur deux, l’autre un temps sur trois.', ''],
+          ['Et quand frappent-ils ensemble ?', 'Tous les six temps. Six est le premier nombre à la fois dans la table de 2 et dans celle de 3.', '']], 'Ghana'],
+        ['silence', 'Le silence', 'm:pause', 'Un silence s’écrit, et il se joue.', J + 'rythmes/', [
+          ['À quoi sert-il ?', 'Il fait attendre la suite. Sans lui, la musique ne respire pas.', 'Il sert à tourner la page. On ne le compte pas.'],
+          ['Et peut-on en faire toute une œuvre ?', 'John Cage l’a fait en 1952 : 4 minutes 33 sans jouer. On écoute la salle.', '']]]]],
+      ['melodie', 'Mélodie', 'c:objet-partition', '#2f8fd0', 'Un chemin qui monte et qui descend.', [
+        ['aigu', 'Grave, aigu', 's:demitons', 'Du ronron du chat au chant du merle.', J + 'notes/', [
+          ['Qu’est-ce qu’un son aigu ?', 'Un son qui tremble vite. Le la du diapason : 440 fois par seconde.', 'Un son très fort. On l’entend de l’autre côté de la rue.'],
+          ['Et pourquoi dit-on « haut » ?', 'C’est une image. En persan, on dit plutôt un son mince, et un son épais.', '', 'https://www.psychologicalscience.org/publications/observer/obsonline/metaphors-for-musical-pitch-vary-across-languages-but-the-basic-principles-are-the-same.html']]],
+        ['doremi', 'Do, ré, mi', 'c:objet-partition', 'Ces noms viennent d’un chant, il y a mille ans.', O + 'notes', [
+          ['Comment les a-t-on choisis ?', 'Le début de chaque vers : ut, ré, mi, fa, sol, la. Chaque vers montait d’une note.', 'Le début du prénom de sept musiciens : Dominique, Rémi, Michel…'],
+          ['Et do ? Et si ?', 'Ut se chante mal, alors on a dit do. Le si est venu bien plus tard.', '']]],
+        ['cinq', 'Cinq notes', 'q:jasmin', 'La fleur de jasmin, une chanson de Chine : cinq notes suffisent.', J + 'grandes-musiques/#jasmin', [
+          ['Est-ce seulement en Chine ?', 'Non. On les trouve aussi en Écosse, en Afrique de l’Ouest et dans le blues.', 'Oui. Partout ailleurs, il faut au moins douze notes pour chanter.'],
+          ['Et pourquoi sonnent-elles bien ensemble ?', 'Dans cette gamme, aucune n’est collée à sa voisine. Rien ne frotte.', '']]]]],
+      ['ensemble', 'Ensemble', 's:accord', '#d23f6b', 'Plusieurs sons à la fois.', [
+        ['quinte', 'La quinte', 's:rapports', 'Do et sol, ensemble : c’est large et calme.', S + 'quinte', [
+          ['Pourquoi vont-elles si bien ensemble ?', 'Quand l’une tremble deux fois, l’autre tremble trois fois. Elles se retrouvent sans cesse.', 'Elles ont la même couleur sur le piano. Une blanche va avec une blanche.'],
+          ['Et est-ce vrai pour toutes les oreilles ?', 'Pas tout à fait. En Amazonie, les Tsimane trouvent les sons qui frottent tout aussi beaux.', '', 'https://news.mit.edu/2016/music-tastes-cultural-not-hardwired-brain-0713']]],
+        ['prelude', 'Le prélude', 'e:prelude', 'Bach prend un accord, et joue ses notes une par une.', J + 'grandes-musiques/#prelude', [
+          ['Où est la mélodie ?', 'Presque nulle part ! C’est l’accord qui change, et on a envie de la suite.', 'Elle est cachée. Il faut jouer la page à l’envers pour l’entendre.'],
+          ['Et que veut dire « bien tempéré » ?', 'Bien accordé : on peut jouer dans tous les tons sans que cela sonne faux.', ''],
+          ['Et pourquoi est-ce si difficile ?', 'Douze quintes justes dépassent un peu sept octaves. Il faut bien cacher ce petit reste.', '']]],
+        ['orchestre', 'L’orchestre', 'e:cinquieme', 'La Cinquième de Beethoven : quatre notes, et tout l’orchestre répond.', J + 'musee/#cinquieme', [
+          ['Comment jouer à cent sans se perdre ?', 'On écoute les autres, et on suit le chef. Sa main dit quand, et comment.', 'Chacun joue à son tour, du plus petit au plus grand.'],
+          ['Et comment Beethoven a-t-il fait, en perdant l’ouïe ?', 'Il entendait dans sa tête. Et il essayait ses idées dans des carnets, encore et encore.', '', 'https://en.wikipedia.org/wiki/Beethoven%27s_compositional_method']]]]],
+      ['instruments', 'Instruments', 'i:guitare', '#2f9d63', 'Trois façons de faire trembler l’air.', [
+        ['cordes', 'Les cordes', 'i:erhu', 'L’erhu de Chine, le violon, la kora : une corde et une caisse.', J + 'instruments/cordes.html', [
+          ['À quoi sert la caisse ?', 'Une corde seule pousse très peu d’air. La caisse en pousse beaucoup.', 'À ranger l’archet. Sans elle, le son serait le même.'],
+          ['Et les trous du violon ?', 'L’air de la caisse y passe très vite. Ils renforcent les sons graves.', '', 'https://news.mit.edu/2015/violin-acoustic-power-0210']]],
+        ['flute', 'La flûte', 'n:paille', 'Souffle dans une paille coupée : c’est l’air qui chante.', J + 'melodies/monde.html', [
+          ['Pourquoi un tuyau court est-il aigu ?', 'L’air y fait l’aller et retour plus vite.', 'Il est plus léger, donc le son s’envole.'],
+          ['Et la plus vieille flûte ?', 'On en a trouvé en Allemagne, en os d’oiseau et en ivoire. Elles ont au moins 35 000 ans !', '', 'https://www.nationalgeographic.com/culture/article/bone-flute-is-oldest-instrument--study-says']]],
+        ['tambour', 'Le tambour', 's:trembler', 'On frappe une peau, et elle danse.', N + 'trembler', [
+          ['Pourquoi un grand tambour est-il grave ?', 'Sa peau est large : elle va et vient plus lentement.', 'Il est lourd : le son tombe par terre.'],
+          ['Et si l’on tend la peau ?', 'Elle revient plus vite, et le son monte.', '']]]]],
+      ['monde', 'Dans le monde', 'q:aloha', '#e0a21b', 'Derrière chaque musique, il y a des gens.', [
+        ['aloha', 'Aloha ʻOe', 'q:aloha', 'C’est une future reine d’Hawaï qui a écrit ce chant.', J + 'grandes-musiques/#aloha', [
+          ['De quoi parle-t-il ?', 'D’un au revoir : deux personnes qui s’aiment se serrent une dernière fois.', 'D’une grande bataille : une armée arrive par la mer, sur cent bateaux.', 'https://www.nps.gov/articles/000/queen-lili-uokalani.htm'],
+          ['Et qu’est devenue la reine ?', 'En 1893, on lui a pris son royaume. Depuis, beaucoup y entendent aussi cet adieu.', '', 'https://www.smithsonianmag.com/smart-news/five-things-know-about-liliuokalani-last-queen-hawaii-180967155/']]],
+        ['ragtime', 'Le ragtime', 'q:feuille', 'Scott Joplin, un piano, et l’envie de danser.', J + 'grandes-musiques/#feuille', [
+          ['Pourquoi a-t-on envie de bouger ?', 'La main gauche marche tout droit. La droite tombe à côté, exprès.', 'Les deux mains jouent pareil, de plus en plus fort.'],
+          ['Et qui l’a inventé ?', 'Des musiciens noirs des États-Unis. Le ragtime a ouvert la porte au jazz.', '']]],
+        ['griot', 'Le griot', 'e:soundjata', 'Au Mali, le griot garde l’histoire, en paroles et en musique.', J + 'musee/#soundjata', [
+          ['Pourquoi la chanter ?', 'Longtemps, elle n’a pas eu de livre. La musique aide à retenir, de parent en enfant.', 'Il était interdit de parler devant le roi. On pouvait seulement chanter.'],
+          ['Et que raconte-t-elle ?', 'Soundjata : un enfant qui ne marchait pas, et qui a fondé l’empire du Mali.', '']], 'Mali']]]] },
+
+    { id: 'art', nom: 'Les arts', titre: 'Les arts', forme: 'etoile', dit: 'Peindre, tailler, bâtir, faire bouger. Par où entres-tu ?', coeurs: [['Les arts', 'm:palette', '#e2643b']],
+      plus: ['À quoi sert l’art ?', 'À montrer, à se souvenir, à prier, à rêver, à jouer. Il y a plusieurs bonnes réponses. Quelle est la tienne ?', ''], branches: [
+      ['couleur', 'Couleur', 'e:nuit-p', '#3f6fd8', 'Une couleur change selon sa voisine.', [
+        ['nuit', 'La nuit étoilée', 'v:nuit', 'Van Gogh peint le ciel, et le ciel tourne.', J + 'grandes-oeuvres/#nuit', [
+          ['Pourquoi ces étoiles semblent-elles briller ?', 'Du jaune à côté du bleu : chacune rend l’autre plus vive.', 'De l’or est collé sur la toile, et il brille la nuit.'],
+          ['Et a-t-il vraiment vu cela ?', 'En partie, de sa fenêtre, avant l’aube. Le village, il l’a inventé.', '', 'https://www.moma.org/collection/works/79802']]],
+        ['points', 'Des points', 'e:seurat', 'Seurat : de près, des points. De loin, un dimanche au bord de l’eau.', J + 'artistes/', [
+          ['Qui mélange les couleurs ?', 'Ton œil ! De loin, les petits points se fondent.', 'Le peintre. Il remue tout avec un gros pinceau.'],
+          ['Et ton écran ?', 'Pareil : de minuscules points rouges, verts et bleus.', '']]],
+        ['bleu', 'Le bleu', 'v:perle', 'La Jeune Fille à la perle, de Vermeer. Regarde le turban.', J + 'films/#perle', [
+          ['Pourquoi ce bleu coûtait-il si cher ?', 'On broyait une pierre rare, le lapis-lazuli. Elle venait d’Afghanistan.', 'On pressait des fleurs qui s’ouvrent seulement une nuit par an.', 'https://mauritshuis.nl/en/our-collection/restoration-and-research/closer-to-vermeer-and-the-girl/girl-with-a-blog/blue-pigment-girl-with-a-pearl-earring-vermeer'],
+          ['Et aujourd’hui ?', 'On le fabrique. Guimet a trouvé comment en 1826, et le prix a beaucoup baissé.', '', 'https://www.webexhibits.org/pigments/indiv/history/ultramarine.html']]]]],
+      ['espace', 'Profondeur', 'o:rue', '#5f6f7c', 'Faire entrer le loin dans une image plate.', [
+        ['fuite', 'La rue au loin', 'o:rue', 'La toile est plate, et pourtant cette rue de Paris s’enfonce.', J + 'grandes-oeuvres/#rue', [
+          ['Comment Caillebotte fait-il ?', 'Les lignes filent vers le lointain. Et plus c’est loin, plus c’est petit.', 'La toile est creuse au milieu. On pourrait y passer la main.'],
+          ['Et qui a trouvé la règle ?', 'Brunelleschi, à Florence, vers 1420. Alberti l’a écrite en 1435.', '', 'https://mathshistory.st-andrews.ac.uk/HistTopics/Art/'],
+          ['Et tout le monde dessine-t-il ainsi ?', 'Non. Sur un long rouleau chinois, ton regard se promène : pas de point unique.', '']]],
+        ['lueur', 'Une lueur', 'o:coq', 'La Tour peint la nuit, sauf ce que la lumière touche.', J + 'grandes-oeuvres/#coq', [
+          ['Pourquoi tant de noir ?', 'Ton œil court vers la lumière. Le peintre choisit ce que tu regardes.', 'Il n’avait plus de couleurs. Le noir était la moins chère.'],
+          ['Et comment changer un rond en boule ?', 'Un côté clair, un côté sombre, et une ombre posée par terre. Essaie !', '']]],
+        ['sourire', 'Le sourire', 'v:joconde', 'La Joconde. Regarde ses yeux, puis sa bouche. Sourit-elle ?', J + 'films/#joconde', [
+          ['Pourquoi hésite-t-on ?', 'Les bords sont flous, comme de la fumée. Ton œil doit deviner.', 'La peinture n’est pas sèche. Elle coule un peu chaque jour.'],
+          ['Et comment peindre du flou ?', 'Léonard posait des couches bien plus fines qu’un cheveu, l’une sur l’autre.', '', 'https://www.esrf.fr/news/general-old/general-2010/new-light-on-leonardo-da-vinci2019s-faces']]]]],
+      ['sculpter', 'Sculpter', 'e:samothrace-p', '#a3602c', 'Une œuvre dont on fait le tour.', [
+        ['antilope', 'L’antilope', 'o:antilope', 'Haute comme un pouce, elle servait à peser l’or, au Ghana.', J + 'grandes-oeuvres/#antilope', [
+          ['Comment fait-on si petit, en métal ?', 'On la modèle en cire, dans de l’argile. La cire fond, et le métal prend sa place.', 'On frotte un gros bloc de métal contre une pierre, pendant des années.'],
+          ['Et peut-on en faire deux pareilles ?', 'Non : pour la sortir, il faut casser le moule. Chacune est unique.', '']], 'Ghana'],
+        ['victoire', 'La Victoire', 'e:samothrace', 'Du marbre très lourd, et pourtant elle s’envole.', J + 'musee/#samothrace', [
+          ['D’où vient le vent ?', 'De sa robe ! Les plis se collent au corps et claquent derrière.', 'De la fenêtre. Le musée la laisse ouverte exprès.'],
+          ['Et sa tête, et ses bras ?', 'Perdus. On a retrouvé une main : elle est au Louvre, dans une vitrine tout près.', '', 'https://www.louvre.fr/decouvrir/le-palais/un-escalier-pour-la-victoire']]],
+        ['ife', 'Un visage d’Ifè', 'e:ife', 'Au Nigeria, il y a environ 700 ans, quelqu’un a modelé ce visage.', J + 'musee/#ife', [
+          ['Qu’ont cru des Européens, en 1910 ?', 'Que des Africains n’avaient pas pu faire si beau. C’était faux, et injuste.', 'Que c’était un vrai visage, changé en pierre par un sorcier.', 'https://www.nationalgeographic.com/history/history-magazine/article/nigerian-treasures-ife-heads-bronze'],
+          ['Et comment sait-on qu’ils se trompaient ?', 'On a fouillé, daté, comparé. Les sculpteurs étaient bien les Yorubas d’Ifè.', '', 'https://www.nationalgeographic.com/history/history-magazine/article/nigerian-treasures-ife-heads-bronze']], 'Nigeria']]],
+      ['batir', 'Bâtir', 'e:taj-p', '#2f9d63', 'Un art dans lequel on entre.', [
+        ['taj', 'Le Taj Mahal', 'e:taj', 'En Inde, un palais blanc qui se regarde dans l’eau.', J + 'musee/#taj', [
+          ['Pourquoi semble-t-il si calme ?', 'La gauche répond à la droite. Plie l’image : les moitiés se couvrent.', 'Il est blanc. Un bâtiment blanc a toujours l’air de dormir.'],
+          ['Et pour qui l’a-t-on construit ?', 'Pour Mumtaz Mahal. L’empereur Shah Jahan l’aimait : c’est son tombeau.', '', 'https://www.worldhistory.org/Taj_Mahal/'],
+          ['Qu’est-ce qui n’est pas au milieu ?', 'Le tombeau de Shah Jahan. On l’a ajouté plus tard, à côté du sien.', '', 'https://www.smithsonianmag.com/travel/eight-secrets-taj-mahal-180962168/']], 'Inde'],
+        ['motifs', 'Les motifs', 'e:alhambra', 'À l’Alhambra, en Espagne, des formes couvrent les murs sans fin.', J + 'musee/#alhambra', [
+          ['Comment ne laisser aucun trou ?', 'On répète une forme : on la glisse, on la tourne, on la retourne.', 'On remplit les trous à la fin, avec du sable coloré.'],
+          ['Et combien de façons de répéter ?', 'Dix-sept, pas une de plus ! On l’a prouvé en 1891, bien après ces artisans.', '', 'https://en.wikipedia.org/wiki/Wallpaper_group']], 'Espagne'],
+        ['tour', 'La tour Eiffel', 'e:eiffel', 'Du fer, et surtout beaucoup de vide.', J + 'musee/#eiffel', [
+          ['Pourquoi tant de trous ?', 'Le vent passe à travers. Et des triangles de fer suffisent à la tenir.', 'Il n’y avait pas assez de fer. On devait la finir plus tard.'],
+          ['Et pourquoi grandit-elle un peu l’été ?', 'Le fer chaud prend plus de place : quelques centimètres de plus, tout en haut.', '', 'https://www.futura-sciences.com/planete/questions-reponses/monuments-tour-eiffel-change-t-elle-taille-12124/']]]]],
+      ['scene', 'En mouvement', 'e:wayang-p', '#c0405a', 'L’art qui bouge devant toi.', [
+        ['cheval', 'Le cheval', 'e:cheval', 'Muybridge, 1878 : des photos à la file, et le cheval court.', J + 'scene/#bouge', [
+          ['Pourquoi l’image bouge-t-elle ?', 'Elle ne bouge pas ! Ton cerveau relie des images qui passent vite.', 'Le cheval est vivant, derrière une vitre très fine.'],
+          ['Et que voulait-on savoir ?', 'Si un cheval au galop quitte le sol. Oui : quand ses jambes sont repliées sous lui.', '', 'https://spectrum.ieee.org/consumer-electronics/audiovideo/june-1878-muybridge-photographs-a-galloping-horse']]],
+        ['ombres', 'Les ombres', 'e:wayang', 'En Indonésie, des marionnettes de cuir racontent, toute la nuit.', J + 'scene/#ombres', [
+          ['Comment faire grandir une ombre ?', 'On approche la marionnette de la lampe.', 'On éloigne la marionnette de la lampe.'],
+          ['Et pourquoi le cuir est-il percé ?', 'La lumière passe par les trous : on voit les yeux, les bijoux, les habits.', '']], 'Indonésie'],
+        ['masque', 'Le masque', 'x:no-femme', 'Un vrai masque de nô, au Japon. Il est en bois.', J + 'scene/#masque', [
+          ['Comment peut-il changer de visage ?', 'L’acteur le penche. Vers le haut, il s’éclaire. Vers le bas, il s’assombrit.', 'Il a des fils dans les joues. L’acteur tire dessus avec les dents.'],
+          ['Et comment jouer sans visage ?', 'Avec tout le corps : un pas lent, une main qui monte, un silence.', '']], 'Japon']]]] }
   ];
+
+  // UN CRAN PLUS LOIN, pour les plus grands : le troisième « et pourquoi ? » des quatre premières cartes. Dans les autres, il est écrit avec l'idée.
+  var PLUS = {
+    'geo.mexique': ['Et si l’on gardait un seul épi, le meilleur ?', 'Tous les plants seraient pareils, et une seule maladie pourrait tout prendre.', ''],
+    'geo.zelande': ['Et l’étoile Polaire ?', 'Elle est presque au-dessus du pôle Nord : elle ne bouge pas. Mais d’ici, on ne la voit jamais.', ''],
+    'geo.japon': ['Et peut-on prévoir le jour ?', 'Non. On sait où, mais pas quand. Alors on construit des maisons qui plient sans casser.', '', 'https://www.usgs.gov/faqs/can-you-predict-earthquakes'],
+    'geo.pacifique': ['Et devient-elle de plus en plus salée ?', 'Presque pas. Du sel se dépose aussi au fond. Il en part à peu près autant qu’il en arrive.', '', 'https://www.usgs.gov/water-science-school/science/why-ocean-salty'],
+    'hist.imprimer': ['Et pourquoi était-ce plus long en Chine ?', 'Avec 26 lettres, une petite boîte suffit. En chinois, il faut des milliers de caractères.', ''],
+    'hist.lunette': ['Et l’a-t-on cru ?', 'Pas tout le monde. En 1633, l’Église l’a forcé à dire que la Terre ne bouge pas.', ''],
+    'hist.vapeur': ['Et le prix à payer ?', 'On brûle du charbon. Son gaz reste dans l’air, et il réchauffe encore la Terre.', ''],
+    'phys.levier': ['Et gagne-t-on quelque chose pour rien ?', 'Non. Deux fois moins fort, mais deux fois plus long. L’énergie est la même.', ''],
+    'phys.tourner': ['Et si elle s’arrêtait net ?', 'Elle tomberait droit sur nous, en cinq jours à peu près. Son élan nous protège.', ''],
+    'phys.arc': ['Et que voit ton voisin ?', 'Un autre arc ! D’autres gouttes lui envoient leurs couleurs. Chacun a le sien.', ''],
+    'phys.corde': ['Et si l’on tend la corde ?', 'Elle revient plus vite, et le son monte. Pour une octave, il faut tirer quatre fois plus fort.', ''],
+    'phys.vague': ['Et à quelle distance est l’orage ?', 'Compte les secondes après l’éclair, et divise par trois : voilà les kilomètres.', ''],
+    'phys.etats': ['Et pourquoi la glace flotte-t-elle ?', 'En gelant, ses grains se rangent et laissent des vides. Elle prend plus de place.', ''],
+    'maths.doubler': ['Et sur les 64 cases ?', 'Plus de dix-huit milliards de milliards de grains. Aucun roi ne pourrait payer.', ''],
+    'maths.malin': ['Et 99 × 7 ?', 'Cent fois 7, moins 7 : 693. Le même raccourci, un étage plus haut.', ''],
+    'maths.moitie': ['Et un quart plus un huitième ?', 'Coupe le quart en deux : deux huitièmes. Avec l’autre, cela fait trois huitièmes.', ''],
+    'maths.triangle': ['Et les coins d’un carré ?', 'Coupe-le en deux triangles : deux demi-tours, donc un tour entier. Et avec cinq côtés ?', '']
+  };
 
   var PONTS = [
     ['hist.pyramide', 'maths.coudee', 'Que fallait-il aux bâtisseurs ?', 'Une même mesure pour tous', 'Des pierres toutes rondes', 'Des milliers d’ouvriers, une seule coudée. Sans modèle commun, les côtés ne se rejoignent pas.'],
@@ -272,14 +525,38 @@
 
     ['geo.zelande', 'phys.passe', 'Les marins suivaient des étoiles. Que voyaient-ils ?', 'De la lumière partie bien avant eux', 'De la lumière partie à l’instant', 'Pour trouver une île, ils suivaient une lumière très ancienne. Et ils avaient raison !'],
     ['hist.grotte', 'phys.peinture', 'Avec quoi peindre sur un mur de pierre ?', 'De la terre rouge et un peu d’eau', 'Des crayons de couleur', 'Écraser, mouiller, étaler : les peintres des grottes savaient déjà faire des mélanges.'],
-    ['geo.luxembourg', 'hist.chateau', 'Pourquoi une ville grandit-elle près d’un château ?', 'On y est protégé', 'On y dort mieux', 'Regarde une carte : bien des villes sont nées près d’un château ou d’un pont. Le lieu raconte son histoire.']
+    ['geo.luxembourg', 'hist.chateau', 'Pourquoi une ville grandit-elle près d’un château ?', 'On y est protégé', 'On y dort mieux', 'Regarde une carte : bien des villes sont nées près d’un château ou d’un pont. Le lieu raconte son histoire.'],
+
+    ['mus.quinte', 'maths.moitie', 'On garde deux tiers de la corde. Quelle note entend-on ?', 'La quinte : do devient sol', 'La même note, moins fort', 'La moitié donne l’octave, deux tiers la quinte. Des partages simples, et des notes qui s’entendent bien.'],
+    ['art.bleu', 'phys.tableau', 'Comment faire ce bleu sans la pierre ?', 'Assembler les mêmes atomes', 'Mettre du ciel en bouteille', 'La pierre a sa recette d’atomes. On l’a retrouvée, et ce bleu n’est plus réservé aux riches.'],
+    ['mots.the', 'geo.chine', 'Pourquoi ce mot a-t-il fait le tour du monde ?', 'Il voyageait avec la feuille', 'Il était le plus court', 'Un mot part avec la chose qu’il nomme. Une carte des mots montre d’anciennes routes.'],
+
+    ['vie.adn', 'mots.muettes', 'Quatre lettres, est-ce assez pour écrire un corps ?', 'Oui, si on les combine', 'Non, il en faut des millions', 'Vingt-six lettres font tous les livres. Quatre suffisent pour le plan d’une baleine : tout est dans l’ordre.'],
+    ['art.taj', 'maths.plier', 'Qu’ont en commun ce palais et un papillon ?', 'Un pli au milieu', 'La même taille', 'Une moitié répond à l’autre : c’est la symétrie. Ton œil la trouve très vite, et il aime cela.'],
+    ['mus.cloche', 'maths.soixante', 'L’un frappe tous les 2, l’autre tous les 3. Ensemble, c’est quand ?', 'Tous les 6 temps', 'Tous les 5 temps', 'Six se partage par 2 et par 3. Soixante aussi, et par bien d’autres : voilà pourquoi l’heure l’aime tant.'],
+
+    ['vie.feuille', 'phys.arc', 'La lumière a toutes les couleurs. Que fait la feuille ?', 'Elle te renvoie le vert', 'Elle allume du vert', 'L’arc-en-ciel montre tout ce qui arrive. La feuille en garde une partie pour vivre, et te laisse le vert.'],
+    ['mus.griot', 'hist.ecriture', 'Sans écrire, comment garder une très longue histoire ?', 'En la chantant', 'En la cachant', 'L’argile garde les mots, la voix aussi. Deux mémoires, et l’une n’est pas moins grande que l’autre.'],
+    ['mots.latin', 'hist.aqueduc', 'Qui a porté le latin si loin ?', 'Les Romains, avec leurs routes', 'Les oiseaux, avec leurs plumes', 'Ils ont laissé des ponts, et une langue. L’eau ne coule plus dans l’aqueduc, mais on parle encore leurs mots.'],
+
+    ['art.points', 'vie.oignon', 'De tout près, que voit-on des deux côtés ?', 'De petits morceaux', 'Rien du tout', 'Des points font un dimanche, des cellules font un être vivant. Recule, et tu vois l’ensemble.'],
+    ['mus.tambour', 'phys.trembler', 'Des grains de riz sautent sur la peau. Pourquoi ?', 'La peau tremble', 'Le riz a peur du bruit', 'Ce que tes yeux voient sauter, tes oreilles l’entendent. La musique commence par de la physique.'],
+    ['mots.virgule', 'maths.malin', 'La virgule range une phrase. Qui range un calcul ?', 'Les parenthèses', 'Les gros chiffres', '10 − 3 + 2 = 9, mais 10 − (3 + 2) = 5. Virgule ou parenthèses : un petit signe range les idées.'],
+
+    ['art.motifs', 'maths.paver', 'Que font aussi les abeilles ?', 'Remplir sans laisser de trou', 'Peindre leurs murs', 'Des artisans et des abeilles, face au même problème : couvrir toute la place. Cela s’appelle paver.'],
+    ['vie.coeur', 'mus.battement', 'Quel est ton tout premier tambour ?', 'Un cœur, avant de naître', 'La sonnette de l’école', 'Dans le ventre, un bébé entend battre un cœur. Et une chanson qui bouge va souvent à la vitesse d’un cœur qui court.'],
+    ['mots.papouasie', 'geo.madagascar', 'Tant de langues ici, tant de bêtes rares là. Pourquoi ?', 'Longtemps séparés, on change', 'Il y fait toujours nuit', 'Une vallée, une île : chacun change de son côté. C’est vrai des mots comme des animaux.'],
+
+    ['art.ombres', 'phys.ombre', 'Comment changer une petite marionnette en géant ?', 'La mettre tout près de la lampe', 'La peindre en noir', 'La lumière va tout droit. Près de la lampe, la marionnette en arrête beaucoup plus.'],
+    ['vie.saule', 'maths.coudee', 'Comment savoir si l’arbre mange la terre ?', 'Peser avant, peser après', 'Goûter la terre', 'Van Helmont a mesuré au lieu de deviner. Une balance a répondu à une question vieille de deux mille ans.'],
+    ['mus.flute', 'hist.grotte', 'Que faisaient aussi les gens des grottes ?', 'De la musique', 'Du vélo', 'Des flûtes en os ont plus de 35 000 ans, comme de très vieilles peintures. On peignait, et on jouait.']
   ];
 
   var par = {}, bra = {}, car = {};
   CARTES.forEach(function (c) {
     car[c.id] = c; c.branches = c.branches.map(function (b) {
       var B = { id: c.id + '.' + b[0], carte: c, nom: b[1], img: b[2], coul: b[3], dit: b[4], coeur: b[6] || 0 }; bra[B.id] = B;
-      B.idees = b[5].map(function (i) { var I = { id: c.id + '.' + i[0], carte: c, branche: B, nom: i[1], img: i[2], dit: i[3], lien: i[4], pq: i[5].map(function (q) { return { q: q[0], r: q[1], non: q[2] || '', src: q[3] || '' }; }), pays: i[6] || '' }; if (par[I.id]) throw new Error('idée en double : ' + I.id); par[I.id] = I; return I; });
+      B.idees = b[5].map(function (i) { var I = { id: c.id + '.' + i[0], carte: c, branche: B, nom: i[1], img: i[2], dit: i[3], lien: i[4], pq: i[5].map(function (q) { return { q: q[0], r: q[1], non: q[2] || '', src: q[3] || '' }; }), pays: i[6] || '' }; if (par[I.id]) throw new Error('idée en double : ' + I.id); par[I.id] = I; var p = PLUS[I.id]; if (p) I.pq.push({ q: p[0], r: p[1], non: p[2], src: p[3] || '' }); return I; });
       return B;
     });
   });

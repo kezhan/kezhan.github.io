@@ -168,7 +168,7 @@
     etat.teinte = n < 0 ? Math.floor(Math.random() * 20) : n;
     document.body.dataset.age = age;
     document.documentElement.style.setProperty('--pas', (calme() ? 160 : age === 4 ? 620 : 470) + 'ms');
-    $('#jeu-titre').textContent = (n < 0 ? 'Tournée surprise' : 'Tableau ' + (n + 1) + ' sur ' + TT.NIVEAUX[age].length) + ', ' + age + ' ans';
+    $('#jeu-titre').textContent = (n < 0 ? 'Tournée surprise' : 'Tableau ' + (n + 1) + ' sur ' + TT.NIVEAUX[age].length);
     $('#puces').innerHTML = TT.NIVEAUX[age].map(function (x, i) {
       return i === n ? '<i class="ici">' + (i + 1) + '</i>' : '<i' + (garde.e[age][i] > 0 ? ' class="faite"' : '') + '></i>';
     }).join('') + (n < 0 ? '<i class="ici surprise">' + svg('cadeau') + '</i>' : '');
