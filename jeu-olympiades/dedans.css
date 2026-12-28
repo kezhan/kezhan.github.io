@@ -21,8 +21,9 @@
 @media (prefers-reduced-motion: reduce) { .mission.prochain .image svg { animation: none; } }
 
 /* les petits téléphones : 360 x 640 debout, 667 x 375 couché */
-@media (orientation: portrait) and (max-height: 700px) { .fronton .chef { display: none; } #stade .fronton { gap: 4px 10px; } #stade #versRecords { min-height: 44px; padding: 2px 18px 2px 6px; } #stade #versRecords svg { width: 34px; height: 34px; } #stade #versRecords b + span { display: none; } #epreuves { gap: 4px; } .mission .nom { max-width: 100%; padding-inline: .2em; } .mission .etoiles3 { margin-top: 1px; line-height: 1.1; } }
+@media (orientation: portrait) and (max-height: 700px) { .fronton .chef { display: none; } #stade .fronton { gap: 4px 10px; } #stade #versRecords { min-height: 44px; padding: 2px 18px 2px 6px; } #stade #versRecords svg { width: 34px; height: 34px; } #stade #versRecords b + span { display: none; } .fronton .qui { flex-direction: row; gap: 8px; } #epreuves { gap: 3px 4px; } .mission .image { margin-top: 6px; } .mission .nom { max-width: 100%; padding-inline: .2em; } .mission .etoiles3 { margin-top: 1px; line-height: 1.1; } }
 @media (orientation: landscape) and (max-height: 400px) {
-  .reps { gap: 5px; } .option { padding: 4px 3px; } .gestes { grid-template-columns: repeat(2, minmax(0, 22vh)); } #epreuves { gap: 2px 4px; } .mission .nom { max-width: 100%; padding-inline: .15em; } .mission .etoiles3 { margin-top: 1px; line-height: 1; }
+  .reps { gap: 5px; } .option { padding: 4px 3px; } .gestes { grid-template-columns: repeat(2, minmax(0, 22vh)); } #epreuves { gap: 2px 4px; } .mission .image { margin-top: 3px; } .mission .nom { max-width: 100%; padding-inline: .15em; } .mission .etoiles3 { margin-top: 1px; line-height: 1; }
   .carton { gap: 2px; padding: 4px 14px 6px; border-width: 7px; } .carton .chef { width: 32px; height: 46px; } .recompense { width: 42px; height: 42px; } .carton h2 { font-size: 19px; line-height: 1.1; } .retenir { line-height: 1.15; } .carton .suite { padding-bottom: 4px; }
+  .carton.garni { gap: 2px; padding-block: 2px 4px; } .carton.garni .chef { width: 24px; height: 36px; } .carton.garni .recompense { width: 32px; height: 32px; } .carton.garni .cadeau { padding: 2px 12px; }
 }
