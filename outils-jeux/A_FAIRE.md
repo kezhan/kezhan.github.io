@@ -64,6 +64,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [M5](tickets/M5.md) Les cordes, plus loin
 - [H16](tickets/H16.md) Les grandes œuvres : une meilleure photo, un personnage à déplacer
 - [A15](tickets/A15.md) calligraphie, le modèle posé dessine ses pleins et ses déliés
 - [A16](tickets/A16.md) le maître d'écriture, avec de vraies mains
@@ -74,5 +75,4 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [A4](tickets/A4.md) Le labo des cristaux
 - [GR6](tickets/GR6.md) Philosophie : cinq portraits à poser
 - [Q4](tickets/Q4.md) Les deux sites d'anglais : tout se dit, et se réécoute
-- [M3](tickets/M3.md) Le kiosque des instruments : les cordes
 - [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout

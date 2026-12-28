@@ -33,7 +33,7 @@
       { dit: 'Prends la grosse corde. Écoute la différence.', si: function (e) { return e.gros && /true/.test(e.joue); }, oui: 'La grosse corde est lourde : elle vibre moins vite, c’est grave.' },
       { dit: 'Pose le doigt au milieu : la moitié seulement vibre.', si: function (e) { return e.doigt && /true$/.test(e.joue); }, oui: 'Deux fois plus court, deux fois plus vite !' },
       { dit: 'Défi ! Écoute la cloche, puis fais la même note avec la corde. Les deux ondes doivent avancer ensemble.', debut: function (e) { e.cible = P.corde(1, P.tension([5, 7, 8][h(3)]), 1); e.gros = e.doigt = false; e.crans = 1; e.derniere = 0; }, si: function (e) { return Math.abs(e.derniere / e.cible - 1) < 0.01; }, oui: 'La même note, à l’oreille !' }],
-    idee: 'Une corde chante plus aigu si elle est plus tendue, plus fine ou plus courte.', loin: 'Pour doubler la fréquence, il suffit de couper la longueur en deux, mais il faut tendre quatre fois plus fort : la fréquence suit la racine carrée de la tension. C’est la loi de Mersenne, écrite en 1636.', liens: [['../jeu-instruments/', 'Jouer du ukulélé et de la guitare']] });
+    idee: 'Une corde chante plus aigu si elle est plus tendue, plus fine ou plus courte.', loin: 'Pour doubler la fréquence, il suffit de couper la longueur en deux, mais il faut tendre quatre fois plus fort : la fréquence suit la racine carrée de la tension. C’est la loi de Mersenne, écrite en 1636.', liens: [['../jeu-instruments/cordes.html', 'Pince, frotte et frappe les cordes du monde']] });
 
   var COUL = ['#ff6f9f', '#4aa3ff', '#7cc35a', '#f0893a'];
   function boites(e, l) { e.l = l.map(function (f, i) { return { id: i, f: f, c: COUL[i], su: 0, rang: 0 }; }); e.choisie = null; }
