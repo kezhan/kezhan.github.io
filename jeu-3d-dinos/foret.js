@@ -3,7 +3,7 @@
 // Ce qui pousse quand (sources dans outils-jeux/sources.md, « Safari et dinosaures en 3D ») :
 //   aux trois époques   fougères, prêles, cycas, conifères en cône
 //   au Jurassique       en plus : araucarias, fougères arborescentes, ginkgos
-//   au Crétacé          en plus : les premières plantes à fleurs (parentes des magnolias), des palmiers
+//   au Crétacé          en plus : des plantes à fleurs, arbres et buissons à larges feuilles ; des palmiers
 //   jamais d'herbe      les prairies arrivent bien après les grands dinosaures ; à la fin du Crétacé, les graminées existent à peine
 // Quand des animaux d'époques différentes sont réunis pour être comparés, seules poussent les plantes communes aux trois époques.
 // Tout est rangé en cercles (mètres du paysage) : la clairière (r < 9) et la piste où l'animal marche (13,6 à 19) n'ont que de la mousse et de petites fougères.
@@ -31,7 +31,7 @@ export function creeForet(THREE, N, paysage, sol) {
 
   // ---- le sol : mousse, terre et feuilles mortes ; ou le sable et l'argile du chantier de fouilles
   const g = sol.geometry, sorte = new Float32Array(ps.count * 3), vert = new Float32Array(ps.count * 3), sable = new Float32Array(ps.count * 3), k = new THREE.Color(), al0 = graine(3);
-  const C = c => new THREE.Color(c), v1 = C('#5f8a42'), v2 = C('#48703a'), t1 = C('#7a6444'), s1 = C('#d8b080'), s2 = C('#c48a60'), v = C('#6d7a4a');
+  const C = c => new THREE.Color(c), v1 = C('#77754a'), v2 = C('#566a3c'), t1 = C('#7d6043'), s1 = C('#d8b080'), s2 = C('#c48a60'), v = C('#6d7a4a');
   const onde = (x, z) => .5 + .25 * Math.sin(x * .21 + Math.sin(z * .13) * 2) + .25 * Math.sin(z * .27 + Math.sin(x * .17) * 1.7);
   for (let i = 0; i < ps.count; i++) { const x = ps.getX(i), z = ps.getZ(i), o = onde(x, z), bord = mouille(x, z, 1.35) ? .8 : 0, r = Math.hypot(x, z); k.copy(v1).lerp(v2, o).lerp(t1, Math.max(bord, doux((onde(z + 40, x) - .58) * 3.4) * .75)); if (r > 13 && r < 19.6) k.lerp(t1, .3); k.multiplyScalar(.94 + al0() * .1); vert.set([k.r, k.g, k.b], i * 3); k.copy(s1).lerp(s2, o).lerp(v, onde(z, x + 20) * .15); sable.set([k.r, k.g, k.b], i * 3); sorte.set([0, 0, .75], i * 3); }
   const aV = new THREE.BufferAttribute(vert, 3), aS = new THREE.BufferAttribute(sable, 3); g.setAttribute('color', aV); g.setAttribute('sorte', new THREE.BufferAttribute(sorte, 3));
@@ -57,7 +57,7 @@ export function creeForet(THREE, N, paysage, sol) {
   };
   const V = ['#ffffff', '#e6ffd0', '#cfe8b8', '#f4ffd8'];
   // la clairière et son bord : mousses, petites fougères, prêles basses
-  seme('commun', P.fougere({ g: 14, n: 5, long: .5, c: '#6a9c44' }), 460, [3.6, 34], [.55, 1.3], V, { allege: true, piste: false, allee: 2.9, bouquets: .3, un: true });
+  seme('commun', P.fougere({ g: 14, n: 5, long: .5, c: '#6a9c44' }), 620, [3.6, 34], [.55, 1.3], V, { allege: true, piste: false, allee: 2.9, bouquets: .3, un: true });
   seme('commun', P.fougere({ g: 4, n: 7, long: 1.05, c: '#5a9040' }), 210, [7, 66], [.75, 1.7], V, { ombre: true, allege: true });
   seme('commun', P.prele({ g: 9, n: 7, haut: 1.7 }), 60, [9, 64], [.5, 1.25], V, { allege: true, bouquets: .45 });
   seme('commun', P.cycas({ g: 6 }), 20, [20.5, 70], [.95, 1.7], V, { ombre: true });

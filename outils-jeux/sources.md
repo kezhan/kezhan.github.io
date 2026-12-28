@@ -2168,3 +2168,17 @@ Lu en résumé de recherche, pas page entière.
 
 - Dessinés pour le jeu, pas historiques : les gestes, les cartes de géographie simplifiées, le journal de Boston, la scène de théâtre.
 - Les liens entre histoires (`LIENS`) ne disent que des faits du tableau. Les essais en vrai (`ESSAIS`) sont des gestes courants, sans source cherchée : les bosses du poing pour les mois de 31 jours, et les douze morceaux de doigts, qui restent une idée et non la preuve de l’origine de soixante.
+
+## Safari et dinosaures en 3D (GR1, décembre 2026)
+
+Lu en extraits seulement (les résumés d'une recherche), pas les articles entiers.
+
+| Ce que le jeu montre | Ce que disent les sources | Sources | Lu |
+|---|---|---|---|
+| Aucune herbe chez les dinosaures ; un sol de terre, de mousse et de fougères | restes de graminées dans des excréments fossiles de la toute fin du Crétacé, en Inde : l'herbe existait donc à peine, et ce sont les premières traces sûres. Aucune trace d'herbe ni de fleur au Jurassique | [Prasad et collègues, Science, 2005](https://ui.adsabs.harvard.edu/abs/2005Sci...310.1177P/abstract) ; [Nature](https://www.nature.com/news/2005/051114/full/news051114-13.html) ; [National Park Service](https://www.nps.gov/dino/learn/nature/morrison-formation.htm) | extrait |
+| Jurassique : conifères, ginkgos, cycas, fougères arborescentes, prêles | la même liste pour la formation de Morrison (diplodocus, stégosaure). Le milieu était peut-être plus sec et plus ouvert que notre forêt : les chercheurs en discutent | [National Park Service](https://www.nps.gov/dino/learn/nature/morrison-formation.htm) ; [USGS](https://www.usgs.gov/publications/jurassic-savannah-plant-taphonomy-and-climate-morrison-formation-upper-jurassic) | extrait |
+| Crétacé : arbres et buissons à larges feuilles, palmiers, conifères | plantes à fleurs : environ 90 % de la flore de Hell Creek (tyrannosaure, tricératops), avec quelques conifères, fougères et cycas. Palmier : une feuille vendue par un marchand de fossiles, source faible | [Wikipedia, Hell Creek](https://en.wikipedia.org/wiki/Hell_Creek_Formation) ; [GSA 2024](https://gsa.confex.com/gsa/2024AM/webprogram/Paper400635.html) | extrait |
+| Trias : conifères, fougères, prêles, cycas | fougères, prêles et bois de conifères à Ischigualasto, en Argentine. Rien trouvé sur les plantes du platéosaure en Allemagne : non vérifié | [UCMP Berkeley](https://ucmp.berkeley.edu/mesozoic/triassic/ischigualasto.html) ; [Journal of Paleontology](https://www.cambridge.org/core/product/90D282BC758667BC3C1F72DE4C75B4F6) | extrait |
+
+- Imaginé pour le jeu : les couleurs, la place des plantes, les insectes et les grenouilles qu'on entend, le grondement très lointain. Personne n'a entendu un dinosaure.
+- Quand des animaux d'époques différentes sont réunis, l'écran le dit, et seules poussent les plantes communes aux trois époques.

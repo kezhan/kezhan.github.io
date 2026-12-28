@@ -9,6 +9,7 @@ import { ANIMAUX, PERIODES, SALLES, MISSIONS, groupes } from './donnees.js';
 import { M9, SALLES9 } from './donnees9.js';
 import { creeNature } from '../joueurs/nature3d.js';
 import { creeForet } from './foret.js';
+import { creePas } from '../joueurs/pas3d.js';
 import { creeAmbiance } from '../joueurs/sons-nature.js';
 
 const $ = id => document.getElementById(id);
@@ -298,6 +299,8 @@ function installeAnimal(id, g) {
   // la peau garde l'image de ses motifs (rayures, taches, écailles), qui multiplie les couleurs peintes sur les sommets
   animal.traverse(o => { if (o.isMesh) { const peau = o.material.map; o.material = (id === 'pteranodon' ? mat.aile : mat.peau).clone(); if (peau) o.material.map = peau; N.habille(o.material, { peau: { finesse: id === 'pteranodon' ? 1.2 : .55, force: .34 } }); o.frustumCulled = false; o.castShadow = true; o.receiveShadow = false; a.chair = o; } });
   a.paupieres = []; animal.traverse(o => { if (o.isBone && /^paupiere/.test(o.name)) a.paupieres.push(o); });
+  if (!ANIMAUX[id].vol) { a.deux = id === 'trex' || id === 'plateosaure'; a.pieds = creePas(THREE, a.racine, a.chair, { appui: a.deux ? .6 : .64, leve: a.deux ? .16 : .11, ne: a.deux ? /_av/ : null, decale: (av, dr) => dr * .5 + av * .25 }); }
+  a.animal = animal; a.y0 = animal.position.y; a.avance = null;
   a.tClin = 1 + Math.random() * 3; a.clin = 0;
   const b = new THREE.Box3().setFromObject(a.chair);
   a.boite = b; a.L = b.max.x - b.min.x; a.H = b.max.y - Math.min(0, b.min.y); a.W = b.max.z - b.min.z; a.cx = (b.max.x + b.min.x) / 2; a.ymin = b.min.y;
@@ -338,7 +341,7 @@ async function demarre() {
   toile.addEventListener('webglcontextrestored', () => { clearTimeout(tPerte); $('panne').hidden = true; sale = 8; });
   $('recharge').onclick = $('recharge2').onclick = () => location.reload();
   branche();
-  window.__jeu = { etat, A, vue, THREE, cam, scene, rendu, qualite, soleil, anims: () => anims.length, get ips() { return ips; }, get dessinees() { return nDessin; }, get dessins() { return rendu.info.render; }, get pret() { return tousPrets; } };
+  window.__jeu = { etat, A, marche, vue, THREE, cam, scene, rendu, qualite, soleil, anims: () => anims.length, get ips() { return ips; }, get dessinees() { return nDessin; }, get dessins() { return rendu.info.render; }, get pret() { return tousPrets; } };
   const age = +Q.get('age'), mi = +Q.get('m');
   if (SERIES.includes(age) && MISSIONS[age][mi - 1]) { serie(age); joue(mi - 1); } else accueil();
   reprise();
@@ -353,6 +356,12 @@ function cligne(a, dt) {
 }
 /** De temps en temps, il tourne la tête vers nous, puis regarde ailleurs. */
 const qy = new THREE.Quaternion(), qz = new THREE.Quaternion(), HAUT = new V3(0, 1, 0), oeil = new V3();
+/** Il marche pour de bon : chaque pied reste où il s'est posé (../joueurs/pas3d.js). `devant(s)` : la place de l'animal dans s secondes. Rend sa vitesse, en mètres par seconde. */
+function marche(a, d, cadence, devant) {
+  const clip = a.act.marche.getClip().duration, T = clip / cadence, appui = a.deux ? .6 : .64;
+  a.avance = dt => { a.animal.position.y = a.y0 - a.pieds.pose(dt, { ph: a.act.marche.time / clip - .5 + appui / 2, T, devant }); };
+  return 1.7 * Math.sin(d.pas) * d.jambe / (appui * T);
+}
 function regarde(a, dt) {
   if (!a.nuque.length || calme) return;
   a.tRegard += dt; a.racine.worldToLocal(oeil.copy(cam.position)); let v = Math.atan2(-oeil.z, oeil.x); if (Math.abs(v) > 2.3) v = 0;
@@ -395,7 +404,7 @@ function image(t) {
   }
   if (anims.length) anims = anims.filter(a => !a.mort);
   for (const f of maj) if (f(dt, t / 1000) !== false) bouge = true;
-  for (const id in A) if (A[id].racine.parent !== reserve) { A[id].mix.update(dt); regarde(A[id], dt); cligne(A[id], dt); bouge = true; }
+  for (const id in A) if (A[id].racine.parent !== reserve) { A[id].mix.update(dt); regarde(A[id], dt); if (A[id].avance) A[id].avance(dt); cligne(A[id], dt); bouge = true; }
   // caméra
   if (vue.suit) vue.b.cible.copy(vue.suit());
   if (vue.auto && !calme && !pointeur.tient) vue.b.az += vue.auto * dt;
@@ -549,7 +558,7 @@ function nettoie() {
     const a = A[id];
     reserve.add(a.racine); a.racine.position.set(0, 0, 0); a.racine.rotation.set(0, 0, 0); a.racine.scale.setScalar(1);
     a.chair.material.opacity = 1; if (a.chair.material.alphaHash) { a.chair.material.alphaHash = false; a.chair.material.needsUpdate = true; }
-    a.mix.stopAllAction();
+    a.mix.stopAllAction(); a.avance = null; a.animal.position.y = a.y0;
     if (mat.os.alphaHash) { mat.os.alphaHash = false; mat.os.opacity = 1; mat.os.needsUpdate = true; }
     for (const n in a.os) { const o = a.os[n]; reserve.add(o); o.position.copy(o.userData.maison); o.rotation.set(0, 0, 0); o.scale.setScalar(1); o.visible = true; o.material = mat.os; }
   }
@@ -878,7 +887,7 @@ async function vie(id, st) {
   pivot.add(st); st.position.set(-a.cx, y1, R);
   if (d.vol) st.rotation.x = -.22;
   const cadence = d.vol ? 1 : .6;
-  const vitesse = d.vol ? 5.5 : 4 * Math.sin(d.pas) * d.jambe / (a.act.marche.getClip().duration / cadence);
+  const vitesse = d.vol ? 5.5 : marche(a, d, cadence, s => { const t = pivot.rotation.y; pivot.rotation.y = t + vitesse / R * s; a.racine.updateWorldMatrix(true, false); const M = a.racine.matrixWorld.clone(); pivot.rotation.y = t; a.racine.updateWorldMatrix(true, false); return M; });
   a.act.marche.reset().setEffectiveTimeScale(cadence).play(); a.act.repos.crossFadeTo(a.act.marche, 1.2, false);
   maj.add(dt => { pivot.rotation.y += vitesse / R * dt; });
   const pm = new V3();

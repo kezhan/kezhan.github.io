@@ -14,7 +14,7 @@ Rien ici n'est chargé par le jeu : ce sont les scripts qui ont fabriqué `../mo
 `alleger.py` n'a besoin que de numpy ; le jeu remet les positions en mètres au chargement (`deplie` dans jeu.js,
 même chose dans voir.html).
 
-Budget à tenir : pas plus de 45 000 triangles par image en moyenne et 40 appels de dessin (l'ombre du soleil n'est
+Budget des modèles seuls (sans la forêt, voir plus bas) : pas plus de 45 000 triangles par image en moyenne et 40 appels de dessin (l'ombre du soleil n'est
 recalculée qu'une image sur deux, voir `image` dans jeu.js ; une image avec ombre peut monter à 53 000 triangles quand
 trois animaux sont à l'écran), 2,8 Mo de modèles, 5 Mo pour tout le dossier. Un animal vivant fait 3 400 à 5 900
 triangles, un squelette environ 7 000, le paysage 31 000 en tout dont un tiers à peine est dessiné à la fois.
@@ -38,19 +38,24 @@ triangles, un squelette environ 7 000, le paysage 31 000 en tout dont un tiers �
 - Axes : dans Blender x vers l'avant, z vers le haut ; dans le jeu +X vers l'avant, Y vers le haut (y de Blender = -Z
   du jeu : le lac, à y = +62, est au fond de l'image).
 
+## Le paysage vivant (`../foret.js`)
+
+Du paysage de `decor.py`, le jeu ne garde que le sol. Le ciel, l'eau, les plantes, la brume, les rais de lumière, l'averse et le désert de la fouille
+viennent de `../foret.js`, avec `../../joueurs/nature3d.js` ; ce qui pousse dépend de l'époque de l'animal. Les pieds se posent grâce à
+`../../joueurs/pas3d.js`, et les bruits du dehors viennent de `../../joueurs/sons-nature.js`.
+Budget à 1024x768, niveau 0 : 125 000 triangles et 40 appels de dessin par image en moyenne. Les niveaux suivants en enlèvent jusqu'à revenir près de l'ancien paysage.
+
+    node outils-jeux/paysage3d.js jeu-3d-dinos --q=0       # triangles, appels de dessin, images par seconde
+    node outils-jeux/pieds3d.js jeu-3d-dinos               # les pieds glissent-ils ?
+
 ## Voir un modèle
 
 `outils/voir.html?m=trex&vue=cote&quoi=tout&anim=marche&t=.3` (vues : cote, face, haut, 3q, arr ; quoi : chair, os, tout).
 
 ## three.js
 
-`lib/three-gltf.min.js` est three.js (paquet npm `three`, version 0.188) et son GLTFLoader réunis en un seul module.
-Seuls les noms dont le jeu et voir.html se servent sont gardés (641 Ko au lieu de 807) : si le jeu appelle un jour
-un nouveau `THREE.Truc`, il faut l'ajouter à la liste et refaire le fichier.
-
-    npm install three@0.188.0 esbuild
-    echo "export { ACESFilmicToneMapping, AdditiveBlending, AnimationMixer, BackSide, Box3, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Clock, Color, CylinderGeometry, DirectionalLight, DoubleSide, Float32BufferAttribute, Fog, Group, HemisphereLight, MathUtils, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshStandardMaterial, MultiplyBlending, OrthographicCamera, PCFShadowMap, PerspectiveCamera, Plane, PlaneGeometry, Points, PointsMaterial, Raycaster, RepeatWrapping, RingGeometry, SRGBColorSpace, Scene, SphereGeometry, Vector2, Vector3, WebGLRenderer, Matrix4, Quaternion, Euler, Sphere, Box2, Texture } from 'three'; export { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';" > entree.js
-    npx esbuild entree.js --bundle --format=esm --minify --outfile=three-gltf.min.js
+`lib/three-gltf.min.js` est three.js (paquet npm `three`, version 0.188) et son GLTFLoader réunis en un seul module, avec tous les noms :
+c'est le même fichier que `jeu-3d-safari/lib/three-gltf.min.js` (807 Ko). La version réduite d'avant n'avait ni les plantes répétées ni les matières de l'eau et du ciel.
 
 ## Essais
 

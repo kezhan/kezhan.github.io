@@ -5,6 +5,7 @@ import * as THREE from './lib/three-gltf.min.js';
 import { MILIEUX, ANIMAUX } from './donnees.js';
 import { cherche, repos, petiteImage } from './chargeur.js';
 import { creeNature } from '../joueurs/nature3d.js';
+import { creePas } from '../joueurs/pas3d.js';
 
 export { THREE };
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
@@ -283,6 +284,7 @@ function semeHerbes(al) {
 // ------------------------------------------------------------------ les animaux
 const qa = new Q4(), qb = new Q4(), eu = new THREE.Euler(), va = new V3(), vb = new V3();
 const BROUTE = { zebre: -.72, dromadaire: -.5, girafe: -.12, renard: -.45, fennec: -.45, ours: -.35, jaguar: -.3 };      // jusqu'où la tête descend, à chaque os du cou
+const dansPeu = new THREE.Matrix4(), HAUT_ = new V3(0, 1, 0);
 const PAS = .37, APPUI = .62;                            // l'ouverture du pas (radians), la part du temps où un pied reste posé
 /** La crinière du lion : des mèches effilées, plantées sur les parties brunes du modèle et couchées vers l'arrière. Elles suivent les mêmes os que la peau. */
 function criniere(peau) {
@@ -323,9 +325,6 @@ class Bete {
     this.queue = this.noms.filter(n => /^queue\d/.test(n)).sort();
     this.trompe = this.noms.filter(n => /^trompe\d/.test(n)).sort();
     this.anneaux = this.noms.filter(n => /^c\d/.test(n)).sort();
-    // les longueurs des pattes (hanche, genou, sol) : le pas s'en déduit, et le pied posé ne glisse pas
-    this.jambe = {};
-    for (const n of ['_avG', '_avD', '_arG', '_arD']) if (this.os['haut' + n]) { const h = this.os['haut' + n].o.getWorldPosition(va).y, k = this.os['bas' + n].o.getWorldPosition(vb).y; this.jambe[n] = { L: h, l2: k / h }; }
     this.g.add(racine);
     this.g.scale.setScalar(def.ech);
     const b = new THREE.Box3().setFromObject(racine);
@@ -335,9 +334,13 @@ class Bete {
     this.c = lieu(def.milieu, def.dr, def.s);
     const th = Math.atan2(this.c.z, this.c.x);
     this.N = new V3(Math.cos(th), 0, Math.sin(th)); this.T = new V3(-Math.sin(th), 0, Math.cos(th));
+    if (def.tour) this.ovale = [def.tour[0], def.tour[1] * (def.bas ? 1.7 : 1.3)];           // des virages assez larges pour un corps long
     this.phi = h2(def.id.length, def.id.charCodeAt(0)) * TAU; this.pas = 0; this.allure = 0; this.veut = 1;
     this.chrono = 3 + h2(def.id.charCodeAt(1), 3) * 5; this.t0 = h2(def.id.charCodeAt(0), 9) * 50;
     this.regard = 0; this.saut = 0; this.cap = 0; this.geste = 0; this.baisse = 0;
+    // les pieds : l'allure des quadrupèdes va arrière gauche, avant gauche, arrière droite, avant droite ; chez le singe, c'est l'avant opposé qui suit ; chez la girafe et le dromadaire, les deux pattes d'un même côté vont presque ensemble
+    const dec = def.id === 'capucin' ? .25 : def.id === 'girafe' || def.id === 'dromadaire' ? -.14 : -.25; this.bond = 0; this.duree = 1;
+    if (this.os.haut_arG) { this.L = this.os.haut_arG.o.getWorldPosition(va).y; this.pieds = creePas(THREE, this.g, this.peau, { decale: (av, dr) => dr * .5 + av * dec, appui: APPUI, ecarte: !!def.bas }); }
     this.place(0);
     groupes[def.milieu].add(this.g);
   }
@@ -346,25 +349,29 @@ class Bete {
     qa.setFromEuler(eu.set(rx, ry, rz, 'YZX'));
     b.o.quaternion.copy(b.pi).multiply(qa).multiply(b.p).multiply(b.repos);
   }
+  lieuA(phi, r) { const [a, b] = this.ovale, s = Math.sin(phi), c = Math.cos(phi); return r.set(this.c.x + this.T.x * a * c + this.N.x * b * s, 0, this.c.z + this.T.z * a * c + this.N.z * b * s); }
+  capA(phi) { const [a, b] = this.ovale, s = Math.sin(phi), c = Math.cos(phi); return Math.atan2(this.T.z * a * s - this.N.z * b * c, -this.T.x * a * s + this.N.x * b * c); }
+  /** De combien il avance sur son ovale en un mètre de marche : un animal long ralentit dans les virages serrés, sinon ses pattes ne suivraient pas. */
+  tournant(phi) { const [a, b] = this.ovale, h = Math.hypot(a * Math.sin(phi), b * Math.cos(phi)); return 1 / (h * (1 + .45 * this.long * a * b / (h * h * h))); }
+  bientot(t) {                       // où sera le corps dans t secondes : c'est là que le pied ira se poser
+    let phi = this.phi; for (let i = 0; i < 4; i++) phi += this.v * t / 4 * this.tournant(phi);
+    return dansPeu.compose(this.lieuA(phi, vb), qb.setFromAxisAngle(HAUT_, this.capA(phi)), this.g.scale);
+  }
   place(dt) {
     const d = this.def, g = this.g;
     if (d.tour) {
-      const [a, b] = d.tour, s = Math.sin(this.phi), c = Math.cos(this.phi);
-      const lent = d.vit * (calme ? .6 : 1), v = lent * this.allure;
-      this.phi += v * dt / Math.hypot(a * s, b * c);
-      // pendant l'appui, le pied recule sous le corps exactement aussi vite que le corps avance
-      const J = this.jambe._arG; this.pas += J ? Math.PI * APPUI * (d.serpent ? v : lent * Math.min(1, this.allure * 8)) * dt / (J.L * d.ech * Math.sin(d.bas ? .3 : PAS)) : v * dt / (d.pas * d.ech || 1) * 2.4;
-      const x = this.c.x + this.T.x * a * c + this.N.x * b * s, z = this.c.z + this.T.z * a * c + this.N.z * b * s;
-      const dx = -this.T.x * a * s + this.N.x * b * c, dz = -this.T.z * a * s + this.N.z * b * c;
-      g.position.set(x, hauteur(x, z), z);
-      this.cap = Math.atan2(-dz, dx);
+      const lent = d.vit * (calme ? .6 : 1), v = lent * this.allure; this.v = v;
+      this.phi += v * dt * this.tournant(this.phi);
+      // un pas complet dure le temps que le corps passe au-dessus d'un pied posé, divisé par la part du temps où il est posé
+      if (this.pieds) { this.duree = 2 * this.L * d.ech * Math.sin(d.bas ? .28 : PAS * (d.id === 'fennec' || d.id === 'capucin' ? .65 : .85)) / (APPUI * lent); this.pas += TAU * dt / this.duree * Math.min(1, this.allure * 8); } else this.pas += v * dt / (d.pas * d.ech || 1) * 2.4;
+      this.lieuA(this.phi, g.position); g.position.y = hauteur(g.position.x, g.position.z); this.cap = this.capA(this.phi);
     } else {
       g.position.set(this.c.x, hauteur(this.c.x, this.c.z), this.c.z);
       this.cap = Math.atan2(this.N.z, -this.N.x) + (d.perche ? .5 : .9);      // tourné vers la piste, un peu de profil
       if (d.perche) g.position.y += 2.12 - .04;
     }
     g.rotation.y = this.cap;
-    if (this.saut > 0) { this.saut = Math.max(0, this.saut - dt * 2.2); g.position.y += Math.sin(this.saut * Math.PI) * .35 * Math.min(2, this.haut); }
+    this.bond = 0; if (this.saut > 0) { this.saut = Math.max(0, this.saut - dt * 2.2); this.bond = Math.sin(this.saut * Math.PI) * .35 * Math.min(2, this.haut); g.position.y += this.bond; }
   }
   anime(dt, t, oeil) {
     const d = this.def; t += this.t0;
@@ -378,15 +385,8 @@ class Bete {
     // les pattes (deux os par patte). L'allure des quadrupèdes : arrière gauche, avant gauche, arrière droite, avant droite ; chez les singes, c'est l'avant opposé qui suit ;
     // chez la girafe et le dromadaire, les deux pattes d'un même côté vont presque ensemble.
     if (this.os.haut_arG) {
-      const A = (d.bas ? .3 : PAS) * m, sA = Math.sin(A), haut = Math.cos(A * .55), dec = d.id === 'capucin' ? .25 : d.id === 'girafe' || d.id === 'dromadaire' ? -.14 : -.25;
-      for (const av of [0, 1]) for (const dr of [0, 1]) {
-        const n = (av ? '_av' : '_ar') + (dr ? 'D' : 'G'), J = this.jambe[n]; if (!J) continue; const u = ((ph / TAU + dr * .5 + av * dec) % 1 + 1) % 1; let h, plie;
-        if (u < APPUI) { h = Math.asin(sA * (2 * u / APPUI - 1)); plie = 2 * Math.acos(Math.min(1, haut / Math.cos(h))); }      // posé : le genou plie juste ce qu'il faut pour que le pied reste au sol
-        else { const w = (u - APPUI) / (1 - APPUI); h = A * (1 - 2 * doux(w)); plie = .25 * m + Math.sin(w * Math.PI) * 1.15 * m * (d.bas ? .5 : 1); }                    // levé
-        const b = (av ? -1 : 1) * plie; this.tourne('haut' + n, 0, 0, -(h - J.l2 * b)); this.tourne('bas' + n, 0, 0, -b);
-      }
-      this.arm.position.y = this.armY - this.jambe._arG.L * (1 - haut);
       this.tourne('dos', Math.sin(ph) * .025 * m, Math.sin(ph) * .03 * m, 0);
+      this.arm.position.y = this.armY - this.pieds.pose(dt, { ph: ph / TAU, T: this.duree, m, devant: s => this.bientot(s), sol: (x, z) => hauteur(x, z) + this.bond });
     }
     // il respire, plus vite quand il est petit
     if (this.os.poitrine) { const r = 1 + Math.sin(t * (this.haut > 2 ? 1.3 : 2.4)) * (calme ? .006 : .013); this.os.poitrine.o.scale.set(1, r, r); }
