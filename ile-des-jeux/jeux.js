@@ -87,7 +87,7 @@ window.ILE_DES_JEUX = {
      texte: "Pour ceux qui prennent des cours : cinq minutes par jour, s'accorder, battre la mesure, lire ses notes, et un seul point à améliorer.",
      apercu: '../jeux/apercus/jeu-carnet-musique.jpg'},
     {dossier: 'jeu-instruments', titre: "Le kiosque des instruments", quartier: 'musique',
-     texte: "Jouer du xylophone, de la batterie, de la flûte à bec, du ukulélé et de la guitare : trente-neuf chansons, de la première note aux accords.",
+     texte: "Jouer du xylophone, de la flûte, de la guitare, du violon, de l’erhu, du guzheng… Et pincer, frotter, frapper douze instruments à cordes du monde.",
      apercu: '../jeux/apercus/jeu-instruments.jpg'},
     {dossier: 'jeu-son', titre: "Le labo des sons", quartier: 'musique',
      texte: "Toucher, écouter et voir le son en seize expériences : la règle qui vibre, l'onde, les harmoniques, le cercle de Pythagore, les gammes et les voix.",

@@ -116,6 +116,7 @@
     ['n:corde', 's:aigu', 'Plus la corde est courte, plus elle tremble vite, et plus sa note est aiguë.'],
     ['n:corde', 's:octaves', 'La moitié de la corde fait la même note, plus haut : la fréquence a doublé.'],
     ['n:corde', 'x:pendule', 'Une corde courte, une ficelle courte : toutes les deux vont et viennent plus vite.'],
+    ['n:corde', 'j:jeu-instruments', 'Une corde toute seule chuchote. La harpe, la kora et le violon lui donnent une grande caisse, qui pousse l’air avec elle.'],
     ['n:bouteille', 's:trembler', 'Dans la bouteille, on ne voit rien bouger, et pourtant l’air tremble : ça tremble, alors ça sonne.'],
     ['n:bouteille', 'x:verre', 'Une bouteille vide, un verre vide ? Non : pleins d’air ! L’un le fait chanter, l’autre le garde sous l’eau.'],
     ['n:verre', 'n:bouteille', 'Ajoute de l’eau : le verre que l’on tape devient grave, la bouteille où l’on souffle devient aiguë. Le contraire !'],
