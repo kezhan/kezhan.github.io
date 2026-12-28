@@ -1,0 +1,25 @@
+/* Langage, moyenne section de maternelle, France (même forme que fr-gs-maths.js) : les objectifs du programme de cycle 1 pour cette classe.
+ * Le texte entier n'a pas pu être ouvert depuis cette session : toutes les lignes viennent d'extraits (outils-jeux/sources.md), d'où extrait: true partout.
+ * « À relire dans le texte officiel : … » : l'idée est dans le programme, mais les mots exacts, ou la classe, n'ont pas été vus ; ce n'est pas une citation.
+ * oral : rien à lire, la voix dit tout. petits : pas d'écriture au doigt, des cibles d'au moins 60 px, et l'erreur est suivie du geste fait ensemble. */
+(window.Programmes = window.Programmes || []).push({
+  id: 'fr-ms-francais', pays: 'France', classe: 'Moyenne section', matiere: 'Français', oral: true, petits: true,
+  carte: { dit: 'On tape les syllabes, on écoute des histoires, on trace des vagues et des ponts.', dessin: '<svg viewBox="0 0 80 60" aria-hidden="true"><g class="o" data-m="bateau" transform="translate(2 10) scale(0.4)"><g stroke="#4a3526" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M50 12v50" fill="none" stroke-width="4"/><path d="M55 16 84 54H55Z" fill="#fff"/><path d="M45 24 20 54H45Z" fill="#ffd76a"/><path d="M10 62h80L77 82H23Z" fill="#e5503f"/><path d="M22 70h56" fill="none" stroke="#fff" stroke-width="2"/><path d="M4 91q8-8 15 0t15 0 16 0 15 0 16 0 15 0" fill="none" stroke="#4aa3ea" stroke-width="4"/></g></g><g class="o" data-m="chat" transform="translate(42 14) scale(0.36)"><g stroke="#4a3526" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M22 42 19 12 44 27Z" fill="#f2a443"/><path d="M78 42 81 12 56 27Z" fill="#f2a443"/><ellipse cx="50" cy="56" rx="33" ry="29" fill="#f2a443"/><path d="M43 30v9M50 28v11M57 30v9" fill="none" stroke-width="2"/><circle cx="37" cy="51" r="3.6" fill="#4a3526" stroke="none"/><circle cx="63" cy="51" r="3.6" fill="#4a3526" stroke="none"/><path d="M45.5 60h9l-4.5 5Z" fill="#e8736b" stroke="none"/><path d="M50 65q-5 7-11 2M50 65q5 7 11 2" fill="none"/><path d="M23 59 8 55M23 65 8 68M77 59 92 55M77 65 92 68" fill="none" stroke-width="2"/></g></g></svg>' },
+  suite: 'La suite du langage, en grande section, n’est pas encore dans le cahier. Le français commence au CP.',
+  source: { titre: 'Programme d’enseignement pour le développement et la structuration du langage oral et écrit du cycle 1, annexe 1 du Bulletin officiel n° 41 du 31 octobre 2024',
+    url: 'https://www.education.gouv.fr/sites/default/files/document/Annexe%201%20%E2%80%93%20Programme%20d%E2%80%98enseignement%20pour%20le%20d%C3%A9veloppement%20et%20la%20structuration%20du%20langage%20oral%20et%20%C3%A9crit%20du%20cycle%201-403812.pdf' },
+  parties: [
+    { nom: 'Jouer avec les sons', dessin: 'sons', extrait: true, lignes: [
+      ['syllabesms', 'Les morceaux des mots', 'À relire dans le texte officiel : scander et dénombrer les syllabes d’un mot, puis les fusionner.', 'syllabeMs', '', 'Tape dans tes mains les morceaux des prénoms de la famille. Lequel en a le plus ?'],
+      ['nasalesms', 'Pot ou pont ?', 'Distinguer et produire correctement les nasales : é/in, a/an, o/on.', 'nasaleMs', '', 'Dis lentement : bateau, bâton. Puis pot, pont. Pince ton nez : que se passe-t-il ?'],
+      ['crisms', 'Fais comme les animaux', 'À relire dans le texte officiel : jouer avec sa voix : voix parlée, voix chantée, imitation de sons.', 'criMs', '', 'Dis bonjour avec une voix de géant, puis avec une voix de souris.'] ] },
+    { nom: 'Les mots et les histoires', dessin: 'mots', extrait: true, lignes: [
+      ['placesms', 'Devant, derrière, entre', 'À relire dans le texte officiel : comprendre et employer les mots qui situent dans l’espace : devant, derrière, entre, sur, sous, au-dessus.', 'placeMs', '', 'Cache-toi derrière la porte, puis mets-toi devant, puis entre deux chaises.'],
+      ['contrairesms', 'Le contraire', 'À relire dans le texte officiel : comprendre et employer des mots de sens contraire.', 'contraireMs', '', 'Quel est le contraire de chaud ? De propre ? De vite ? Cherches-en d’autres.'],
+      ['ordrems', 'D’abord, ensuite, à la fin', 'À relire dans le texte officiel : retrouver l’ordre des évènements d’une histoire.', 'histoireMs', '', 'Raconte ta matinée : d’abord, ensuite, à la fin. Un grand la dessine en trois images.'],
+      ['personnagesms', 'Qui est dans l’histoire ?', 'Identifier et décrire le personnage principal et les personnages secondaires.', 'personnageMs', '', 'Après une histoire lue par un grand, dis de qui elle parle surtout. Qui d’autre y était ?'] ] },
+    { nom: 'Vers l’écriture', dessin: 'lettres', extrait: true, lignes: [
+      ['lettresms', 'Les lettres des mots', 'Nommer les lettres de son prénom et quelques lettres de mots connus.', 'lettreMs', 'jeu-lettres', 'Sur une boite de la cuisine, cherche une lettre de ton prénom. Dis son nom.'],
+      ['tracesms', 'Vagues, ponts et boucles', 'À relire dans le texte officiel : tracer des motifs graphiques simples : vagues, ponts, boucles, pointes, spirales.', 'traceMs', '', 'Trace de grandes vagues sur une feuille, puis des ponts, sans lever le crayon.'] ] }
+  ]
+});

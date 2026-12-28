@@ -1,6 +1,6 @@
 /* Le cahier de l'école : la page des lignes du programme, et l'écran où l'on joue une ligne.
  * Gardé dans « cahier-ecole » : { faits: { 'fr-cp-maths/compter': étoiles 1 à 3 }, muet,
- *   controles: [{ t date, p programme, i partie (-1 : toutes), n questions, j justes, s secondes, c 1 si chronométré }], su: { ligne: [date, 1 juste ou 0] } au dernier contrôle,
+ *   controles: [{ t date, p programme, i partie (-1 : toutes ; -2 : préparé par un parent, avec x, nom et r, joueurs/prepares.js), n questions, j justes, s secondes, c 1 si chronométré }], su: { ligne: [date, 1 juste ou 0] } au dernier contrôle,
  *   main: '' (pas encore choisi), 'main' ou 'clavier' : comment l'enfant préfère répondre quand on lui propose d'écrire (a-la-main.js),
  *   classe: la page ouverte, pages: { matière: la page choisie dans cette matière } }. Cinq questions par ligne, de la plus simple à la plus dure.
  * Le premier essai seul compte ; après une erreur on explique, après deux on montre. L'avis va au moteur de niveau (Joueurs.resultat) avant l'écriture de la sauvegarde. */
@@ -94,7 +94,7 @@
     var ici = pays(prog), c = conseil(ici), j = joueur(), ms = matieres(ici); $('#matieres').hidden = ms.length < 2;
     $('#matieres').innerHTML = ms.map(function (m) { var x = MATIERES[m] || [m, '']; return '<button type="button" data-matiere="' + esc(m) + '" aria-pressed="' + (m === prog.matiere) + '" aria-label="' + esc(m) + '">' + x[1] + '<b>' + esc(x[0]) + '</b></button>'; }).join('');
     $('#pays').innerHTML = PAYS.map(function (x) { return '<button type="button" data-pays="' + x.id + '" aria-pressed="' + (x === ici) + '"><i>' + x.drapeau + '</i><span>' + esc(x.nom) + '</span></button>'; }).join('');
-    $('#classes').innerHTML = deCePays(ici).map(function (p) { var pour = p === c; return '<button type="button" class="carte" data-classe="' + p.id + '" aria-pressed="' + (p === prog) + '"' + (pour ? ' aria-label="' + esc(p.classe) + ', ton personnage t’y attend"' : '') + '>' + (pour ? '<i class="tonperso" aria-hidden="true">' + JR.dessin(j, 'tete') + '</i>' : '') + (p.carte ? p.carte.dessin : '') + '<b>' + esc(p.classe) + '</b></button>'; }).join('');
+    $('#classes').innerHTML = deCePays(ici).map(function (p) { var pour = p === c; return '<button type="button" class="carte' + (/section/.test(p.classe) ? ' section' : '') + '" data-classe="' + p.id + '" aria-pressed="' + (p === prog) + '"' + (pour ? ' aria-label="' + esc(p.classe) + ', ton personnage t’y attend"' : '') + '>' + (pour ? '<i class="tonperso" aria-hidden="true">' + JR.dessin(j, 'tete') + '</i>' : '') + (p.carte ? p.carte.dessin : '') + '<b>' + esc(p.classe) + '</b></button>'; }).join('');
   }
   function etoiles(n) { return '<span class="etoiles" aria-label="' + n + ' étoile' + (n > 1 ? 's' : '') + ' sur 3">' + [1, 2, 3].map(function (i) { return '<i class="' + (i <= n ? 'ok' : '') + '">★</i>'; }).join('') + '</span>'; }
   // la prochaine ligne : la première jamais réussie ; sinon la moins bien réussie
@@ -105,13 +105,13 @@
     arreter(); C = null; var n = lignes.filter(function (l) { return memo.faits[l.cle]; }).length, p = prochaine(), haut = document.documentElement.scrollTop;
     document.body.dataset.ecran = 'cahier'; tourner(); $('#jeu').hidden = true; $('#cahier').hidden = false; $('#maison').hidden = true; $('#redire').hidden = false;
     $('#classe').textContent = prog.matiere + ' · ' + prog.classe + ' · ' + prog.pays; $('#fait').style.width = 100 * n / lignes.length + '%'; $('#combien').textContent = n + ' ligne' + (n > 1 ? 's' : '') + ' réussie' + (n > 1 ? 's' : '') + ' sur ' + lignes.length;
-    document.body.classList.toggle('oral', !!prog.oral); document.body.classList.toggle('dessins', !!prog.dessins); peindreChoix(); $('#grand').hidden = !!prog.oral; $('#aVenir').hidden = !prog.suite; $('#aVenir').textContent = prog.suite || '';
+    document.body.classList.toggle('oral', !!prog.oral); document.body.classList.toggle('petits', !!prog.petits); document.body.classList.toggle('dessins', !!prog.dessins); peindreChoix(); $('#grand').hidden = !!prog.oral; $('#aVenir').hidden = !prog.suite; $('#aVenir').textContent = prog.suite || '';
     $('#suite b').textContent = p.nom; $('#suite small').textContent = !n ? 'Commence ici' : n < lignes.length ? 'Continue' : 'Refais-la'; $('#suite i').outerHTML = astre(p); $('#suite').dataset.cle = p.cle; $('#lestextes').open = false; $('#textes').innerHTML = '';
     var parts = prog.parties.map(function (pa, i) { var t = lignes.filter(function (l) { return l.partie === i; }); return { nom: pa.nom, i: i, lignes: t, faites: t.filter(function (l) { return memo.faits[l.cle]; }).length }; });
     $('#sommaire').innerHTML = parts.map(function (x) { return '<a href="#partie' + x.i + '" class="c' + x.i % 6 + (x.faites === x.lignes.length ? ' fini' : '') + (x.i === p.partie ? ' ici' : '') + '" style="--part:' + Math.round(360 * x.faites / x.lignes.length) + 'deg">' + astre(x.lignes[0]) + '<b>' + esc(x.nom) + '</b><small>' + x.faites + '/' + x.lignes.length + '</small></a>'; }).join('');
     $('#parties').innerHTML = parts.map(function (x) {
       return '<section class="partie c' + x.i % 6 + '" id="partie' + x.i + '"><div class="entete"><h2>' + esc(x.nom) + '</h2>' + (prog.oral ? '' : '<button type="button" class="btn clair controler" data-partie="' + x.i + '" aria-label="Faire le contrôle : ' + esc(x.nom) + '">Contrôle</button>') + '</div><div class="lignes">' + x.lignes.map(function (l) { var e = memo.faits[l.cle] || 0, v = essai(l), su = memo.su[l.cle] && memo.su[l.cle][1]; return '<button type="button" class="ligne' + (e ? ' faite' : '') + (l === p ? ' ici' : '') + '" data-cle="' + l.cle + '">' + (l === p ? '<em class="fanion">Par ici !</em>' : '') + astre(l) + '<b>' + esc(l.nom) + '</b><i class="bas">' + (e ? etoiles(e) : '') + (v.attend ? '<em class="attend">À montrer</em>' : v.fois ? '<em>En vrai ✓</em>' : '') + (su ? '<em class="su">Contrôle ✓</em>' : '') + '</i></button>'; }).join('') + '</div></section>';
-    }).join(''); Chemin.poser($('#parties')); var sc = $('#sommaire'), la = $('.ici', sc); sc.scrollLeft = la.offsetLeft - (sc.clientWidth - la.offsetWidth) / 2;
+    }).join(''); peindrePrepares(); Chemin.poser($('#parties')); var sc = $('#sommaire'), la = $('.ici', sc); sc.scrollLeft = la.offsetLeft - (sc.clientWidth - la.offsetWidth) / 2;
     var AU = prog.oral ? 'En ' + prog.classe.toLowerCase() : 'Au ' + prog.classe, relues = prog.parties.filter(function (pa) { return !pa.extrait; }).length; $('#recopie').textContent = prog.parties.some(function (pa) { return pa.lignes.some(function (l) { return /^À relire/.test(l[2]); }); }) ? 'les lignes suivent le programme officiel' : 'chaque ligne est recopiée du texte officiel'; $('#extraits').hidden = relues === prog.parties.length; $('#extraits').textContent = relues ? ' ' + AU + ', seules les lignes des nombres jusqu’à mille ont été relues dans le texte entier ; les autres viennent d’extraits et seront relues.' : ' ' + AU + ', le texte entier n’a pas encore pu être relu : les lignes viennent d’extraits. Celles qui commencent par « À relire » disent l’idée, pas les mots exacts.'; $('#source').href = prog.source.url; $('#source').textContent = prog.source.titre; document.documentElement.scrollTop = garderPlace ? haut : 0;
   }
 
@@ -136,7 +136,7 @@
   /* Écrire à la main, de temps en temps (a-la-main.js) : une question par feuille au plus, jamais la première (donc jamais deux de suite), jamais au contrôle, et seulement si la réponse est courte. */
   var aMain = { des: 9, fait: true }, parMain = null, ecrite = null;
   function proposerMain() {
-    var z = $('#scene .reponse'), bons = !C && !aMain.fait && k >= aMain.des && z.ecrit && Gestes.aLaMain(q, prog); if (!bons) return false; aMain.fait = true;
+    var z = $('#scene .reponse'), bons = !C && !prog.petits && !aMain.fait && k >= aMain.des && z.ecrit && Gestes.aLaMain(q, prog); if (!bons) return false; aMain.fait = true;
     var texte = Gestes.consigneMain(q.dit), dit = function (v) { return Array.isArray(v) ? v.map(function (m) { return m[0]; }).join(' ') : v; }, voixMain = q.type === 'choix' ? texte : Gestes.consigneMain(dit(q.voix || q.dit)), clavierDabord = memo.main ? memo.main === 'clavier' : !Gestes.tactile();
     parMain = Gestes.ecrireALaMain(z, function (t, r) { ecrite = r; z.ecrit(t); ecrite = null; }, {
       bons: bons, consigne: propre(memo.muet || !voix ? q.secours || texte : texte), voix: parle(voixMain), image: q.type === 'poser' && (q.vue || '').split('<svg').length === 2 ? q.vue.slice(q.vue.indexOf('<svg'), q.vue.indexOf('</svg>') + 6) : '', petit: oral() || undefined,
@@ -155,9 +155,12 @@
   function juger(bien, montrer, refaire) {
     if (!pret) return; if (C) { copie(bien); return; } if (!essais && joueur() && !(memo.faits[L.cle] === 3)) JR.resultat(bien); essais++;
     if (bien) { SON.oui(); fin(true); return; }
-    if (essais === 1) fautes++; SON.non(); $('#scene').classList.remove('non'); void $('#scene').offsetWidth; $('#scene').classList.add('non');
-    if (essais < 2) { aide('Pas encore. ' + piste(q)); if (refaire) refaire(); } else { montrer(); fin(false); }
+    if (essais === 1) fautes++; if (prog.petits) SON.tic(); else SON.non(); $('#scene').classList.remove('non'); void $('#scene').offsetWidth; $('#scene').classList.add('non');
+    if (essais < 2) { aide((prog.petits ? 'Regarde avec moi. ' : 'Pas encore. ') + piste(q)); if (refaire) refaire(); if (prog.petits) guider(); } else { montrer(); fin(false); }
   }
+
+  // en petite et en moyenne section, l'erreur ne laisse jamais seul : la bonne réponse s'éclaire, et l'enfant fait le geste avec elle
+  function guider() { if (!/^(choix|touche|ordre)$/.test(q.type)) return; var b = $('#scene [data-k="' + (q.type === 'ordre' ? q.bon[$$('#scene .pose').length] : q.bon) + '"]'); if (b) b.classList.add('guide'); }
 
   /* ---------- le contrôle : comme en classe. Un seul essai, pas d'aide, une note, puis la correction ---------- */
   var C = null, SECONDES = 40;      // par question, quand on choisit le chrono
@@ -167,27 +170,40 @@
     var l = lignes.filter(function (x) { return i < 0 || x.partie === i; }), su = l.filter(function (x) { return memo.faits[x.cle]; }), t = [], g; if (i < 0) { if (su.length >= 10) l = su; g = prog.parties.map(function (p, n) { return melanger(l.filter(function (x) { return x.partie === n; })); }); while (t.length < 10 && g.some(function (x) { return x.length; })) melanger(g).forEach(function (x) { if (x.length && t.length < 10) t.push(x.pop()); }); return t; }
     while (t.length < 10) t = t.concat(melanger(l)); return t.slice(0, 10);
   }
+  /* Les contrôles préparés par un parent (joueurs/prepares.js) : i = -2, et PREP dit lequel. */
+  var PREP = null;
+  function nomControle(i) { return i === -2 ? PREP.nom : i < 0 ? 'Le grand contrôle' : prog.parties[i].nom; }
+  function noteDe(c) { return memo.controles.filter(function (r) { return r.i === -2 && r.x === c.x; }).reduce(function (a, r) { return Math.max(a, r.j / r.n); }, -1); }
+  function peindrePrepares() {
+    var z = $('#prepares'), l = window.Prepares ? Prepares.aVoir().filter(function (c) { return classe(c.p); }) : []; z.hidden = !l.length; z.innerHTML = l.map(function (c) {
+      var p = classe(c.p), n = c.l.filter(function (y) { return memo.faits[c.p + '/' + y]; }).length, m = noteDe(c), q = Prepares.quand(c); return '<section class="prepare"><div><small>Ton contrôle' + (q ? ', ' + q : '') + '</small><b>' + esc(c.nom) + '</b><span>' + esc(p.matiere) + '. ' + (n ? n + ' sur ' + c.l.length + ' déjà réussi' + (n > 1 ? 's' : '') + '.' : c.l.length > 1 ? c.l.length + ' choses à revoir.' : 'Une chose à revoir.') + (m >= 0 ? ' Ta meilleure note : ' + Math.round(m * c.n) + ' sur ' + c.n + '.' : '') + '</span></div><button type="button" class="btn clair" data-entrainer="' + c.x + '">M’entraîner</button><button type="button" class="btn" data-preparer="' + c.x + '">Le contrôle</button></section>';
+    }).join('');
+  }
+  function preparer(x, jouer) {
+    var c = Prepares.aVoir().filter(function (y) { return y.x === x; })[0], l, valeur = function (y) { return (memo.su[y.cle] && memo.su[y.cle][1] ? 10 : 0) + (memo.faits[y.cle] || 0); }; if (!c) { cahier(true); return; } if (prog.id !== c.p) charger(classe(c.p)); PREP = c;
+    if (!jouer) { annoncer(-2); return; } l = lignes.filter(function (y) { return c.l.indexOf(y.id) >= 0; }).sort(function (a, b) { return valeur(a) - valeur(b); }); commencer(l[0].cle);
+  }
   function ecranJeu(titre) { aRedire = null; document.body.dataset.ecran = 'jeu'; $('#cahier').hidden = true; $('#jeu').hidden = false; $('#maison').hidden = $('#redire').hidden = false; $('#titre').textContent = titre; $('#pts').innerHTML = ''; $('#aide').hidden = true; $('#aide').className = ''; $('#bas').innerHTML = ''; document.documentElement.scrollTop = 0; }
   function annoncer(i) {
-    arreter(); C = null; q = null; ecranJeu(i < 0 ? 'Le grand contrôle' : prog.parties[i].nom); $('#dit').textContent = 'Le contrôle'; $('#scene').className = 'bilan';
-    var passes = memo.controles.filter(function (c) { return c.p === prog.id && c.i === i; }), m = passes.reduce(function (a, c) { return Math.max(a, c.j / c.n); }, 0);
-    $('#scene').innerHTML = '<ul class="regles"><li>Dix questions, comme en classe.</li><li>Un seul essai pour chacune, et pas d’aide.</li><li>À la fin : ta note, puis la correction.</li><li>Une erreur n’enlève rien : elle montre ce qu’il faut revoir.</li></ul>' + (passes.length ? '<p class="petit">Ta meilleure note : ' + Math.round(m * 10) + ' sur 10.</p>' : '');
-    $('#bas').appendChild(bouton('Commencer', 'or', function () { debuter(i, false); })); $('#bas').appendChild(bouton('Avec le chrono : ' + Math.round(10 * SECONDES / 60) + ' minutes', 'clair', function () { debuter(i, true); })); $('#bas').appendChild(bouton('Mon cahier', 'clair', function () { cahier(); })); dire('Le contrôle. Dix questions, comme en classe. Un seul essai pour chacune. À la fin, tu verras ta note et la correction.');
+    arreter(); C = null; q = null; var NQ = i === -2 ? PREP.n : 10; ecranJeu(nomControle(i)); $('#dit').textContent = 'Le contrôle'; $('#scene').className = 'bilan';
+    var passes = memo.controles.filter(function (c) { return c.p === prog.id && c.i === i && (i !== -2 || c.x === PREP.x); }), m = passes.reduce(function (a, c) { return Math.max(a, c.j / c.n); }, 0);
+    $('#scene').innerHTML = '<ul class="regles"><li>' + (NQ === 10 ? 'Dix' : NQ) + ' questions, comme en classe.</li><li>Un seul essai pour chacune, et pas d’aide.</li><li>À la fin : ta note, puis la correction.</li><li>Une erreur n’enlève rien : elle montre ce qu’il faut revoir.</li></ul>' + (passes.length ? '<p class="petit">Ta meilleure note : ' + Math.round(m * NQ) + ' sur ' + NQ + '.</p>' : '');
+    $('#bas').appendChild(bouton('Commencer', 'or', function () { debuter(i, false); })); $('#bas').appendChild(bouton('Avec le chrono : ' + Math.round(NQ * SECONDES / 60) + ' minutes', 'clair', function () { debuter(i, true); })); $('#bas').appendChild(bouton('Mon cahier', 'clair', function () { cahier(); })); dire('Le contrôle. ' + (NQ === 10 ? 'Dix' : NQ) + ' questions, comme en classe. Un seul essai pour chacune. À la fin, tu verras ta note et la correction.');
   }
-  function debuter(i, chrono) { rester(); C = { i: i, lignes: tirer(i), rep: [], t: Date.now(), fin: chrono ? Date.now() + 10 * SECONDES * 1000 : 0 }; k = 0; fautes = 0; dernier = ''; ecranJeu(''); poser(); tourner(); }
+  function debuter(i, chrono) { rester(); var l = i === -2 ? Prepares.tirer(PREP, lignes, memo.su, melanger) : tirer(i); C = { i: i, lignes: l, rep: [], t: Date.now(), fin: chrono ? Date.now() + l.length * SECONDES * 1000 : 0 }; k = 0; fautes = 0; dernier = ''; ecranJeu(''); poser(); tourner(); }
   function mmss(s) { return Math.floor(s / 60) + ' min ' + String(s % 60 + 100).slice(1); }
   var tour = null; function tourner() { clearTimeout(tour); var h = $('#horloge'); h.hidden = !(C && C.fin); if (h.hidden) return; var r = Math.max(0, Math.ceil((C.fin - Date.now()) / 1000)); h.textContent = mmss(r); h.classList.toggle('peu', r <= 60); if (!r) { rendre(); return; } tour = setTimeout(tourner, 250); }
   function copie(bien) { if (joueur() && !(memo.faits[L.cle] === 3 && bien)) JR.resultat(bien); C.rep.push({ l: L, q: q, bien: bien }); pret = false; essais = 9; SON.tic(); $$('#scene button, #ok').forEach(function (b) { b.disabled = true; }); taire(); plusTard(function () { if (!C) return; if (++k < C.lignes.length) poser(); else rendre(); }, 350); }
   function reponse(x) { var r = x.type === 'virgule' || x.type === 'decimal' ? Gestes[x.mil ? 'ecritM' : 'ecrit'](x.bon, x.u) + (x.u ? ' ' + x.u : '') : x.type === 'nombre' ? (prog.max > 1000 ? X.nombre(x.bon) : x.bon) + (x.u ? ' ' + x.u : '') : /^(choix|lecture)$/.test(x.type) && !x.options[x.bon].v ? x.options[x.bon].t : x.type === 'ordre' && x.bon.every(function (i) { return !x.items[i].v; }) ? x.bon.map(function (i) { return x.items[i].t; }).join(', ') : ''; return r === '' ? '' : 'La réponse : ' + r + '. '; }
   function rendre() {
-    arreter(); var c = C, n = c.lignes.length, j = c.rep.filter(function (r) { return r.bien; }).length, s = Math.min(Math.round((Date.now() - c.t) / 1000), c.fin ? 10 * SECONDES : 1e6), fini = c.rep.length === n, rates = [], t = Date.now(); C = null; q = null; tourner();
-    c.rep.forEach(function (r) { memo.su[r.l.cle] = [t, r.bien ? 1 : 0]; }); c.rep.forEach(function (r) { if (!r.bien) { memo.su[r.l.cle][1] = 0; if (rates.indexOf(r.l) < 0) rates.push(r.l); } }); memo.controles.push({ t: t, p: prog.id, i: c.i, n: n, j: j, s: s, c: c.fin ? 1 : 0 }); memo.controles = memo.controles.slice(-80); garder();
-    ecranJeu(c.i < 0 ? 'Le grand contrôle' : prog.parties[c.i].nom); $('#redire').hidden = true; if (j >= n * 0.8) SON.fete(); else SON.oui(); var mot = j === n ? 'Tout est juste, bravo !' : j >= n * 0.8 ? 'Contrôle réussi !' : j >= n / 2 ? 'Tu avances bien. Regarde la correction.' : 'Tu sais maintenant ce qu’il faut revoir.'; $('#dit').textContent = mot;
+    arreter(); var c = C, n = c.lignes.length, j = c.rep.filter(function (r) { return r.bien; }).length, s = Math.min(Math.round((Date.now() - c.t) / 1000), c.fin ? n * SECONDES : 1e6), fini = c.rep.length === n, rates = [], t = Date.now(); C = null; q = null; tourner();
+    c.rep.forEach(function (r) { memo.su[r.l.cle] = [t, r.bien ? 1 : 0]; }); c.rep.forEach(function (r) { if (!r.bien) { memo.su[r.l.cle][1] = 0; if (rates.indexOf(r.l) < 0) rates.push(r.l); } }); var note = { t: t, p: prog.id, i: c.i, n: n, j: j, s: s, c: c.fin ? 1 : 0 }; if (c.i === -2) { note.x = PREP.x; note.nom = PREP.nom; note.r = rates.map(function (l) { return l.id; }); } memo.controles.push(note); memo.controles = memo.controles.slice(-80); garder();
+    ecranJeu(nomControle(c.i)); $('#redire').hidden = true; if (j >= n * 0.8) SON.fete(); else SON.oui(); var mot = j === n ? 'Tout est juste, bravo !' : j >= n * 0.8 ? 'Contrôle réussi !' : j >= n / 2 ? 'Tu avances bien. Regarde la correction.' : 'Tu sais maintenant ce qu’il faut revoir.'; $('#dit').textContent = mot;
     $('#scene').className = 'bilan copie'; $('#scene').innerHTML = '<p class="note"><b>' + j + '</b> sur ' + n + '</p><p class="petit">' + (fini ? 'Copie rendue en ' + mmss(s) + '.' : 'Le temps est fini : ' + c.rep.length + ' question' + (c.rep.length > 1 ? 's' : '') + ' faite' + (c.rep.length > 1 ? 's' : '') + ' sur ' + n + '.') + '</p><ol class="correction">' + c.lignes.map(function (l, x) { var r = c.rep[x]; return '<li class="' + (!r ? 'vide' : r.bien ? 'juste' : 'faux') + '"><b>' + esc(l.nom) + '</b><i>' + (!r ? 'Pas faite' : r.bien ? 'Juste' : 'À revoir') + '</i>' + (r && !r.bien ? '<p>' + esc(propre(r.q.dit)) + '</p><p class="rep">' + esc(propre(reponse(r.q) + r.q.aide)) + '</p>' : '') + '</li>'; }).join('') + '</ol>';
-    rates.slice(0, 3).forEach(function (l, x) { $('#bas').appendChild(bouton('Revoir : ' + l.nom, x ? 'clair' : 'or', function () { commencer(l.cle); })); }); $('#bas').appendChild(bouton('Un autre contrôle', 'clair', function () { annoncer(c.i); })); $('#bas').appendChild(bouton('Mon cahier', rates.length ? 'clair' : 'or', function () { cahier(); })); dire(mot + ' ' + j + ' sur ' + n + '.');
+    rates.slice(0, 3).forEach(function (l, x) { $('#bas').appendChild(bouton('Revoir : ' + l.nom, x ? 'clair' : 'or', function () { commencer(l.cle); })); }); $('#bas').appendChild(bouton(c.i === -2 ? 'Le refaire' : 'Un autre contrôle', 'clair', function () { annoncer(c.i); })); $('#bas').appendChild(bouton('Mon cahier', rates.length ? 'clair' : 'or', function () { cahier(); })); dire(mot + ' ' + j + ' sur ' + n + '.');
   }
   // au CM1, ces questions portent leur propre piste (exos-cm1.js) : elle dit où regarder
-  function piste(x) { return x.piste && (x.sh || /^(choix|touche|nombre|ordre|points|virgule)$/.test(x.type)) ? x.piste : /^(choix|touche|eclair|lecture)$/.test(x.type) ? 'Regarde encore, et essaie une autre réponse.' : 'Reprends doucement, tu as un autre essai.'; }
+  function piste(x) { return prog.petits ? x.aide : x.piste && (x.sh || /^(choix|touche|nombre|ordre|points|virgule)$/.test(x.type)) ? x.piste : /^(choix|touche|eclair|lecture)$/.test(x.type) ? 'Regarde encore, et essaie une autre réponse.' : 'Reprends doucement, tu as un autre essai.'; }
   function aide(t, v) { var a = $('#aide'); a.hidden = false; a.textContent = propre(t); if (q && q.voix) aRedire = v || q.voix; dire(v || t); }
   function fin(bien) {
     pret = false; $('#scene').classList.add('finie'); $$('#scene button, #ok').forEach(function (b) { b.disabled = true; }); $('#bas').innerHTML = ''; $('#aide').className = bien ? 'bien' : ''; var mot = bien ? ['Bravo ! ', 'Oui ! ', 'C’est ça ! ', 'Bien vu ! '][Math.floor(Math.random() * 4)] : 'Voici la réponse. '; aide(mot + q.aide, mot + (q.aideVoix || q.aide) + (bien && ecrite ? ' ' + Gestes.motForme(ecrite) : '')); if (!bien && q.aideVue) { var im = document.createElement('div'); im.className = 'enimage'; im.innerHTML = q.aideVue; $('#aide').appendChild(im); }
@@ -233,7 +249,7 @@
     nombre: function (z) { var c = clavier(z, function (n) { juger(n === q.bon, function () { c.mettre(q.bon); }, function () { c.vider(); }); }); z.ecrit = function (t) { c.mettre(t); juger(+t === q.bon, function () { c.mettre(q.bon); }, function () { c.vider(); }); }; },
     touche: function (z, vue) { z.hidden = true; toucher(vue, function (i, g) { var ok = i === String(q.bon); g.classList.add(ok ? 'bon' : 'faux'); juger(ok, function () { $('[data-k="' + q.bon + '"]', vue).classList.add('bon'); }); }); },
     ordre: function (z) {
-      var pris = [], m = function () { z.innerHTML = '<div class="places' + (q.haut ? ' haut' : q.debout ? ' debout' : '') + '">' + q.items.map(function (x, i) { return pris[i] === undefined ? '<span class="place">' + (i + 1) + '</span>' : carte(q.items[pris[i]], pris[i], 'pose'); }).join('') + '</div><div class="reserve' + (q.haut ? ' haut' : q.debout ? ' debout' : '') + '">' + q.items.map(function (x, i) { return pris.indexOf(i) < 0 ? carte(x, i) : ''; }).join('') + '</div>'; $('#ok').disabled = pris.length < q.items.length; };
+      var pris = [], m = function () { z.innerHTML = '<div class="places' + (q.haut ? ' haut' : q.debout ? ' debout' : '') + '">' + q.items.map(function (x, i) { return pris[i] === undefined ? '<span class="place">' + (i + 1) + '</span>' : carte(q.items[pris[i]], pris[i], 'pose'); }).join('') + '</div><div class="reserve' + (q.haut ? ' haut' : q.debout ? ' debout' : '') + '">' + q.items.map(function (x, i) { return pris.indexOf(i) < 0 ? carte(x, i) : ''; }).join('') + '</div>'; $('#ok').disabled = pris.length < q.items.length; if (prog.petits && essais) guider(); };
       verifier(function () { juger(pris.join() === q.bon.join(), function () { pris = q.bon.slice(); m(); }, function () { pris = pris.filter(function (x, i) { return q.bon[i] === x && pris.slice(0, i + 1).join() === q.bon.slice(0, i + 1).join(); }); m(); }); }); m(); toucher(z, function (i) { i = +i; var j = pris.indexOf(i); if (j < 0) pris.push(i); else pris.splice(j, 1); SON.tic(); m(); });
     },
     construire: function (z) {
@@ -284,7 +300,7 @@
 
   // les gestes du CE1 (gestes.js) : partager, poser une opération, peser, tourner les aiguilles…
   Object.keys(window.Gestes || {}).filter(function (n) { return n !== 'morceaux' && n !== 'quadrillage' && n !== 'outils' && (Gestes.outils || []).indexOf(n) < 0; }).forEach(function (n) {
-    T[n] = function (z, vue) { window.Gestes[n](z, vue, q, { X: X, juger: juger, verifier: verifier, toucher: toucher, clavier: clavier, plusTard: plusTard, tic: SON.tic, coup: SON.coup, dire: dire, actif: function () { return pret && !$('#scene').classList.contains('finie'); }, conseil: function (t) { if (essais === 1) aide(t); } }); };
+    T[n] = function (z, vue) { window.Gestes[n](z, vue, q, { X: X, juger: juger, verifier: verifier, toucher: toucher, clavier: clavier, plusTard: plusTard, tic: SON.tic, coup: SON.coup, note: note, muet: function () { return memo.muet; }, dire: dire, actif: function () { return pret && !$('#scene').classList.contains('finie'); }, conseil: function (t) { if (essais === 1) aide(t); } }); };
   });
 
   /* ---------- la barre du haut ---------- */
@@ -292,6 +308,7 @@
   $('#son').addEventListener('click', function () { memo.muet = !memo.muet; if (memo.muet) taire(); garder(); muet(); consigne(); }); muet();
   $('#maison').addEventListener('click', function () { if (C && !confirm('Arrêter le contrôle ? Il ne sera pas noté.')) return; cahier(); }); $('#grand').addEventListener('click', function () { annoncer(-1); }); $('#redire').addEventListener('click', function () { dire(document.body.dataset.ecran === 'cahier' ? presentation() : aRedire || ($('#aide').hidden ? $('#dit').textContent : $('#aide').textContent)); });
   $('#suite').addEventListener('click', function () { commencer(this.dataset.cle); }); $('#parties').addEventListener('click', function (ev) { var c = ev.target.closest('.controler'), b = ev.target.closest('.ligne'); if (c) annoncer(+c.dataset.partie); if (b) commencer(b.dataset.cle); });
+  $('#prepares').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b) preparer(+(b.dataset.preparer || b.dataset.entrainer), !b.dataset.preparer); });
   $('#classes').addEventListener('click', function (ev) { var b = ev.target.closest('[data-classe]'); if (b) choisirClasse(classe(b.dataset.classe)); });
   $('#matieres').addEventListener('click', function (ev) { var b = ev.target.closest('[data-matiere]'); if (b) choisirMatiere(b.dataset.matiere); });
   // un autre pays : la classe du même âge, ou la plus proche

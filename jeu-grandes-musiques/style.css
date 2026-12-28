@@ -23,6 +23,9 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100
 .disque.ici { box-shadow: 0 0 0 4px #ffd34d, 0 0 26px 8px rgba(255, 211, 77, .5); animation: brille 1.9s ease-in-out infinite; } @keyframes brille { 50% { box-shadow: 0 0 0 4px #ffe68a, 0 0 32px 14px rgba(255, 211, 77, .7); } }
 .etoile { position: absolute; right: 6px; top: 6px; width: 32px; } .etoile svg { fill: #fff; stroke: #251c3d; stroke-width: 1.8; stroke-linejoin: round; } .etoile.or svg { fill: #ffd034; }
 
+/* la petite carte de l'entrée : elle tient dans l'écran ; dans un groupe, peu d'images, plus grandes */
+body.e-accueil.carte { height: 100dvh; } body.carte #accueil { flex: 1; min-height: 0; display: flex; flex-direction: column; } .carte .bas { margin-bottom: 6px; } .entree { position: relative; flex: 1; min-height: 0; } #tout-voir { flex: none; align-self: center; margin-top: 6px; }
+@media (min-width: 700px) { .disques.peu { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } }
 /* ---------- dans la musique ---------- */
 body.e-morceau { height: 100dvh; } body.e-morceau main { padding-bottom: 6px; } #morceau { flex: 1; min-height: 0; display: grid; gap: 8px; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); }
 #scene { position: relative; min-height: 0; border-radius: 16px; overflow: hidden; background: #0c0a20; box-shadow: 0 0 0 3px var(--ton), 0 8px 18px rgba(0, 0, 0, .5); touch-action: none; user-select: none; -webkit-user-select: none; } #scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; } #scene.doigt { cursor: pointer; }

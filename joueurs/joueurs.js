@@ -29,7 +29,7 @@
   var REFAIT = 1, REFAIT_MAX = 1, REFAIT_MOIS = 3, AGE_MIN = 3, AGE_MAX = 12, SEUIL = 6, LIGNES_MAX = 3000;
   // les parties à ranger quand on change de joueur : la clé de chaque jeu, seule ou suivie de « -quelque chose ». Rien d'autre sur le site n'est
   // touché (Académia et l'Île aux Mots ont déjà leurs propres enfants). Un nouveau jeu s'ajoute ici ; verifier.js signale un oubli.
-  var PARTIES = {}; ('village-v1 films-v1 defis-v1 raconter-v1 notes-v1 origines-v1 philo-v1 frise-v1 gazette-v1 terre-v1 riviere-v1 recits-v1 musiques-v1 oeuvres-v1 scene-v1 ensemble-v1 decouvertes-v1 regards-v1 musee-v1 pomme-v1 enquetes-v1 foire-v1 atelier-robot-v1 algebre-v1 chimie-v1 mythes-v1 sons-v1 vivant-v1 aeroport-v1 atelier-du-peintre-1 atelier-du-peintre-dessins atelier-du-peintre-feuille atelier-formes cahier-ecole cahier-ecriture dojo-karate studio-danse carnet-spectacles carnet-musique instruments-v1 cristaux-v1 tour-sports-v1 notions-v1 calendrier-avent cartes-age'
+  var PARTIES = {}; ('grandes-cartes-v1 village-v1 films-v1 defis-v1 raconter-v1 notes-v1 origines-v1 philo-v1 frise-v1 gazette-v1 terre-v1 riviere-v1 recits-v1 musiques-v1 oeuvres-v1 scene-v1 ensemble-v1 decouvertes-v1 regards-v1 musee-v1 pomme-v1 enquetes-v1 foire-v1 atelier-robot-v1 algebre-v1 chimie-v1 mythes-v1 sons-v1 vivant-v1 aeroport-v1 atelier-du-peintre-1 atelier-du-peintre-dessins atelier-du-peintre-feuille atelier-formes cahier-ecole cahier-ecriture dojo-karate studio-danse carnet-spectacles carnet-musique instruments-v1 cristaux-v1 tour-sports-v1 notions-v1 calendrier-avent cartes-age'
     + ' chasse-aux-mots chateau-fort circuits-atelier cirque-mots course-dragons-1 cubes-architecte-v1 echecs-royaume ecole-des-lettres ecole-langues-v1 engrenages-atelier fabrique-flocons-v1'
     + ' fabrique-syllabes ferme-quatre-saisons-1 fiesta-des-mots-espagnol fractions-v1 france-progres gardiens-planete hasard-v1 horloge-reveillon-v1 internet-malin-v1'
     + ' jardin-enigmes jeu-3d-abeilles jeu-3d-chantier jeu-3d-egypte jeu-3d-globe jeu-3d-ocean jeu-3d-volcan jeu-artistes jeu-codes jeu-corps jeu-emotions jeu-foret-v1'
@@ -506,27 +506,30 @@
   function compterPensee(j) { var o = pensee(); try { sessionStorage.setItem(PENSEE, JSON.stringify({ j: j.id, n: (o && o.j === j.id ? o.n : 0) + 1, d: JEU })); } catch (e) { /* mémoire refusée */ } }
   function proposerPensee() {
     var o = pensee(), j = actif(), s; if (!o || o.n < 3 || !j || j.id !== o.j || !document.body || document.querySelector('#cinema,#cinema-carte,#joueurs-qui')) return;
-    ['../jeu-origines/histoires.js', '../jeu-frise/liste-annees.js', 'citations.js'].forEach(function (f, i) { s = document.createElement('script'); s.async = false; s.src = ICI + f; if (i === 2) s.onload = function () { if (window.Citations && !document.querySelector('#cinema,#cinema-carte') && Citations.proposer(j, o.d)) sessionStorage.removeItem(PENSEE); }; document.head.appendChild(s); });
+    ['../jeu-origines/histoires.js', '../jeu-origines/portes.js', '../jeu-frise/liste-annees.js', 'citations.js'].forEach(function (f, i) { s = document.createElement('script'); s.async = false; s.src = ICI + f; if (i === 3) s.onload = function () { if (window.Citations && !document.querySelector('#cinema,#cinema-carte') && Citations.proposer(j, o.d)) sessionStorage.removeItem(PENSEE); }; document.head.appendChild(s); });
   }
   if (S && /\/(jeux|ile-des-jeux)\/[^\/]*$/.test(location.pathname)) setTimeout(proposerPensee, 3200);
 
   /* ---------- le petit mot « +10 » : il ne gêne ni les doigts ni la voix ---------- */
+  // Une page peut lui garder une place : un élément [data-points] de 44 px de haut. Le mot s'y pose sans rien couvrir, et data-points vaut « oui » tant qu'il est là.
   var mot = null, finMot = 0;
+  function montrerMot(ms) { var l = mot.parentNode, pose = l !== document.body; mot.hidden = false; if (pose) l.setAttribute('data-points', 'oui'); clearTimeout(finMot); finMot = setTimeout(function () { mot.hidden = true; if (pose) l.setAttribute('data-points', ''); }, ms); }
   function annoncer(j, points, n, texte) {
     if (!document.body) return;
     if (points > 0 && JEU) preparerVideo(j);
     if (points > 0 && j.id) carteApres(j, points);
     if (!mot) {
-      mot = document.createElement('div'); mot.id = 'joueurs-mot'; mot.setAttribute('role', 'status'); mot.style.cssText = 'position:fixed;left:0;right:0;top:0;height:0;z-index:2147483000;pointer-events:none';
+      mot = document.createElement('div'); mot.id = 'joueurs-mot'; mot.setAttribute('role', 'status'); var place = document.querySelector('[data-points]'); mot.style.cssText = place ? 'display:block;height:100%;pointer-events:none;container-type:inline-size' : 'position:fixed;left:0;right:0;top:0;height:0;z-index:2147483000;pointer-events:none';
       (mot.attachShadow ? mot.attachShadow({ mode: 'open' }) : mot).innerHTML = '<style>p{position:absolute;left:50%;top:max(66px,env(safe-area-inset-top));margin:0;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:5px 18px 5px 8px;border-radius:40px;background:#fff8ec;border:3px solid #1d2340;'
-        + 'color:#1d2340;font:800 22px/1.1 "Baloo 2",system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 22px rgba(29,35,64,.3);animation:v .35s ease-out}i{width:44px;height:48px;display:block}svg{width:100%;height:100%}.gagne{white-space:normal;width:max-content;max-width:min(340px,calc(100vw - 24px));box-sizing:border-box;border-radius:28px;background:#ffe7ab}.gagne i{flex:none;width:76px;height:104px}.court i{width:44px;height:48px}.carte{white-space:normal;width:max-content;max-width:min(360px,calc(100vw - 24px));box-sizing:border-box;border-radius:24px;padding:7px 18px 7px 8px;font-size:20px}.carte img{flex:none;width:62px;height:62px;object-fit:cover;border-radius:14px;border:3px solid #1d2340;box-sizing:border-box}.carte b{display:block;height:10px;margin-top:7px;border-radius:6px;background:#dcd3c2;overflow:hidden}.carte u{display:block;height:100%;background:#f2a52b}.carte.a-moi{background:#ffe7ab}.carte.a-moi img{width:92px;height:92px}.court span{display:none}small{font-size:16px;font-weight:700}@keyframes v{from{opacity:0;transform:translate(-50%,-24px)}}@media(prefers-reduced-motion:reduce){p{animation:none}}</style><p></p>';
-      document.body.appendChild(mot);
+        + 'color:#1d2340;font:800 22px/1.1 "Baloo 2",system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 22px rgba(29,35,64,.3);animation:v .35s ease-out}i{width:44px;height:48px;display:block}svg{width:100%;height:100%}.gagne{white-space:normal;width:max-content;max-width:min(340px,calc(100vw - 24px));box-sizing:border-box;border-radius:28px;background:#ffe7ab}.gagne i{flex:none;width:76px;height:104px}.court i{width:44px;height:48px}.carte{white-space:normal;width:max-content;max-width:min(360px,calc(100vw - 24px));box-sizing:border-box;border-radius:24px;padding:7px 18px 7px 8px;font-size:20px}.carte img{flex:none;width:62px;height:62px;object-fit:cover;border-radius:14px;border:3px solid #1d2340;box-sizing:border-box}.carte b{display:block;height:10px;margin-top:7px;border-radius:6px;background:#dcd3c2;overflow:hidden}.carte u{display:block;height:100%;background:#f2a52b}.carte.a-moi{background:#ffe7ab}.carte.a-moi img{width:92px;height:92px}.court span{display:none}small{font-size:16px;font-weight:700}@keyframes v{from{opacity:0;transform:translate(-50%,-24px)}}@media(prefers-reduced-motion:reduce){p{animation:none}}'
+        + (place ? 'p,p.gagne,p.carte{position:static;transform:none;animation:none;width:max-content;max-width:100%;margin:0 auto;height:100%;box-sizing:border-box;padding:0 12px 0 6px;border-radius:22px;border-width:2px;box-shadow:none;font-size:19px;line-height:1.05;gap:7px;overflow:hidden}p i,.gagne i,.court i{flex:none;width:32px;height:36px}p.carte{font-size:15px}.gagne small,small{font-size:15px;line-height:1.05}.carte img,.carte.a-moi img{width:36px;height:36px;border-width:2px;border-radius:9px}.carte b{height:5px;margin-top:3px}@container(max-width:260px){.carte img,.carte.a-moi img,.gagne i{display:none}p.carte,p.gagne{padding-left:12px}}' : '') + '</style><p></p>';
+      (place || document.body).appendChild(mot);
     }
     var h = HABITS.filter(function (x) { return x[0] === n; })[0], p = (mot.shadowRoot || mot).querySelector('p');
     p.className = h ? 'gagne' : ''; p.innerHTML = '<i>' + (h ? dessin(un(j.id) || j) : dessin(j, 'tete')) + '</i>' + '<span>' + (points < 0 ? '−' + -points : '+' + points) + '</span>' + (h ? '<small>Niveau ' + n + ' ! Tu gagnes ' + h[3] + '.</small>' : '<small>' + (Math.abs(points) > 1 ? 'points' : 'point') + (j.id ? ' · ' + compte(j.id).solde + ' en tout' : '') + '</small>');
     if (!points) p.className = texte ? 'gagne court' : p.className, p.lastChild.textContent = texte || j.nom + ' : ' + compte(j.id).solde + (compte(j.id).solde > 1 ? ' points' : ' point'), p.children[1].textContent = '';
     if (h) parler(j, 0, h);
-    mot.hidden = false; clearTimeout(finMot); finMot = setTimeout(function () { mot.hidden = true; }, h || texte ? 5000 : 2600);
+    montrerMot(h || texte ? 5000 : 2600);
   }
 
   /* ---------- la voix : ce qui vient d'être gagné, pour qui ne lit pas encore ----------
@@ -585,7 +588,7 @@
     if (!mot) return; var p = (mot.shadowRoot || mot).querySelector('p'), d = document.createElement('span'); p.className = 'carte' + (c.gagne ? ' a-moi' : ''); p.textContent = ''; p.appendChild(im);
     d.textContent = c.gagne ? 'Carte gagnée\u00a0: ' + c.nom + '\u00a0! Elle t’attend dans ton album.' : 'Encore ' + c.manque + '\u00a0point' + (c.manque > 1 ? 's' : '') + ' pour la carte ' + c.nom;
     if (!c.gagne) { var b = document.createElement('b'); b.innerHTML = '<u style="width:' + Math.round(c.part * 100) + '%"></u>'; d.appendChild(b); } p.appendChild(d);
-    p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; mot.hidden = false; clearTimeout(finMot); finMot = setTimeout(function () { mot.hidden = true; }, c.gagne ? 5000 : 3600);
+    p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; montrerMot(c.gagne ? 5000 : 3600);
   }
 
   /* ---------- la pastille « qui joue » (sommaire, île) ---------- */
@@ -706,7 +709,15 @@
     var jourCopie = new Date().toDateString(); if (tout().liste.length && S.getItem('joueurs-copie') !== jourCopie) { copierTout(); ecrire('joueurs-copie', jourCopie); if (window.indexedDB) window.addEventListener('load', function () { var s = document.createElement('script'); s.src = ICI + 'sauvegarde.js'; s.onload = function () { Sauvegarde.noter('jour').catch(function () { /* pas de base : le fichier des parents reste */ }); }; document.head.appendChild(s); }); }     // le cookie repart pour 400 jours
     window.addEventListener('storage', function (e) { if (e.key === CLE && JEU && tout().actif !== actifIci) location.reload(); });
   }
-  var MOI = { possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
+  // jouer sans réseau (jeux/hors-ligne.html) : le gardien du dossier ouvert ; tous les dossiers depuis le sommaire et la page de l'application. Jamais sur un serveur d'essai, sauf demande (« jeux-essai-gardien »)
+  var GARDES = ['jeu', 'joueurs/', 'cartes/', 'univers/', 'ile-des-jeux/', 'calendriers-avent/', 'videos/', 'partitions/'];
+  function horsLigne(tous) {
+    if (!('serviceWorker' in navigator) || location.protocol !== 'https:' && !(S && S.getItem('jeux-essai-gardien'))) return Promise.resolve(0);
+    var base = '/', ici = location.pathname, l = GARDES.filter(function (g) { return tous || ici.indexOf(base + g) === 0; });
+    return Promise.all(l.map(function (g) { return navigator.serviceWorker.register(base + 'jeux-sw.js', { scope: base + g }).then(function () { return 1; }, function () { return 0; }); })).then(function (r) { return r.reduce(function (a, b) { return a + b; }, 0); });
+  }
+  try { if (window.navigator && 'serviceWorker' in navigator && window.top === window) window.addEventListener('load', function () { setTimeout(function () { horsLigne(/^\/jeux\//.test(location.pathname)); }, 2500); }); } catch (e) { /* page encadrée ailleurs */ }
+  var MOI = { horsLigne: horsLigne, possible: !!S, PERSOS: PERSOS, COULEURS: COULEURS, HABITS: HABITS, ICI: ICI, liste: function () { return tout().liste; }, un: un, actif: actif, creer: creer, choisir: choisir, modifier: modifier, supprimer: supprimer,
     compte: compte, mouvement: mouvement, annuler: annuler, niveau: niveau, dessin: dessin, signature: signature, pastille: pastille, quiJoue: quiJoue, mission: mission, annoncer: annoncer, palier: palier, SEUIL: SEUIL, adresse: adresse, AGE_MIN: AGE_MIN, AGE_MAX: AGE_MAX, retrouver: retrouver, copierTout: copierTout, lire: lire, ecrire: ecrire, partie: partie, _progres: progres,
     EFFORT: EFFORT, reprise: reprise, sonOuvert: sonOuvert, debuter: debuter, difficulte: difficulte, resultat: resultat, avance: avance, force: force, situer: situer, valeur: valeur, faute: faute, crans: function (id) { var j = un(id); return j ? crans(j) : null; },
     courant: courant, points: points, recompenser: recompenser, miChemin: miChemin, parJeu: parJeu, carteDe: carteDe, album: album, gardee: gardee, partieDe: partieDe, age: function (j) { return +j.age; }, tranche: palier, noterPaquets: function (a, n) { points(20 * n); } };

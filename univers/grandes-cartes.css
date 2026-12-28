@@ -1,0 +1,85 @@
+@font-face { font-family: "Baloo 2"; src: url("../ile-des-jeux/lib/baloo2-latin.woff2") format("woff2"); font-weight: 400 800; font-display: swap; }
+* { box-sizing: border-box; }
+:root { --encre: #1d2342; --or: #ffc62e; --bleu: #2f6fd0; }
+html, body { margin: 0; height: 100%; }
+body { font: 600 18px/1.3 "Baloo 2", system-ui, sans-serif; color: var(--encre); background: radial-gradient(circle at 12% 8%, #fff 0, #fff0 38%), radial-gradient(circle at 92% 88%, #ffeec8 0, #ffeec800 45%), linear-gradient(#e3f1ff, #f6f3ea); background-attachment: fixed; display: grid; grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr); height: 100dvh; overflow: hidden; }
+button, a { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; } button { border: 0; cursor: pointer; background: none; padding: 0; } a { text-decoration: none; }
+h1, h2, p { margin: 0; } [hidden] { display: none !important; } h1:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--encre); outline-offset: 2px; }
+header { display: flex; align-items: center; gap: 8px; padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 2px max(8px, env(safe-area-inset-left)); }
+h1 { flex: 1; min-width: 0; font-size: clamp(20px, 3.4vmin + 8px, 32px); line-height: 1.1; font-weight: 800; }
+.rond { width: 48px; height: 48px; border-radius: 50%; background: #fff; display: grid; place-items: center; flex: none; box-shadow: 0 2px 8px rgba(29, 35, 66, .14); }
+.rond svg { width: 26px; fill: none; stroke: var(--encre); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+#voix { display: flex; gap: 6px; } #voix svg { stroke-width: 2.4; } #son .croix, #son[aria-pressed="true"] .ondes { display: none; } #son[aria-pressed="true"] .croix { display: inline; }
+/* les points gagnés se posent dans l'en-tête, à côté du titre ; sur un petit écran, ils prennent sa place un instant. Rien n'est jamais couvert, rien ne bouge. */
+#gain { display: none; flex: 0 0 min(340px, 42vw); height: 44px; } #gain[data-points="oui"] { display: block; }
+@media (max-width: 700px) { #gain { flex: 1 1 0; min-width: 0; } h1:has(+ #gain[data-points="oui"]) { position: absolute; visibility: hidden; } }
+#dit { padding: 4px 16px 6px; font-size: clamp(18px, 2.6vmin + 6px, 27px); line-height: 1.22; text-align: center; text-wrap: balance; }
+#page { position: relative; min-height: 0; }
+#bas { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 6px 10px max(8px, env(safe-area-inset-bottom)); } #bas:empty { padding: 0 0 max(6px, env(safe-area-inset-bottom)); }
+.gros { min-height: 52px; padding: 6px 20px; border-radius: 26px; background: #fff; font-weight: 800; font-size: 19px; line-height: 1.15; display: inline-flex; align-items: center; justify-content: center; gap: 9px; text-align: center; box-shadow: 0 3px 0 rgba(29, 35, 66, .16), 0 0 0 2px rgba(29, 35, 66, .08); }
+.gros svg { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.gros.oui { background: var(--bleu); color: #fff; } .gros:active { transform: translateY(2px); }
+
+/* ---------- l'entrée : huit cartes d'un seul regard, jamais de liste à faire défiler ---------- */
+.accueil { position: absolute; inset: 0; display: grid; grid-template: repeat(4, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: clamp(7px, 1.8vmin, 18px); padding: 4px clamp(10px, 3vmin, 32px) 8px; max-width: 1100px; margin: 0 auto; }
+.tuile { background: #fff; border-radius: 28px; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; gap: 4px; padding: 10px 8px; box-shadow: 0 5px 18px rgba(29, 35, 66, .12); border-bottom: 7px solid var(--c); min-width: 0; min-height: 0; }
+.tuile .vues { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-height: 0; container-type: size; }
+.tuile .vue { height: min(100cqh, 80cqw); aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 5px solid var(--k, var(--c)); background: #fff6d9; } .tuile .vue + .vue { margin-left: -9cqw; } .tuile .deux .vue { height: min(94cqh, 52cqw); } .tuile .plate { height: auto; width: min(100cqw, 190cqh); aspect-ratio: 360 / 184; border-radius: 20px; }
+.tuile b { font-size: clamp(18px, 3.4vmin, 28px); line-height: 1.1; text-align: center; font-weight: 800; }
+.points { display: flex; gap: clamp(3px, 1vmin, 7px); } .points i { width: clamp(12px, 2vmin, 18px); aspect-ratio: 1; border-radius: 50%; background: conic-gradient(var(--or) calc(var(--part) * 360deg), #dfe4ee 0); border: 2px solid #fff; outline: 2px solid var(--k); }
+.vue img, .vue svg { display: block; width: 100%; height: 100%; object-fit: cover; } .vue svg.dessin { fill: none; stroke: var(--encre); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .vue img.objet { transform: scale(1.12); }
+
+/* ---------- une idée : on la voit, puis on creuse ---------- */
+.idee { position: absolute; inset: 0; overflow-y: auto; display: grid; grid-template: minmax(120px, 34%) minmax(0, auto) / minmax(0, 1fr); gap: 12px; padding: 4px 16px 12px; max-width: 1100px; margin: 0 auto; align-content: center; }
+.tableau { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); min-height: 0; min-width: 0; } .credit { min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 15px; line-height: 1.15; color: #4a5578; padding: 0 6px; }
+.images { display: flex; justify-content: center; align-items: center; gap: 4px; min-height: 0; container-type: size; }
+.images .vue { height: min(100cqh, 74cqw); aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 7px solid var(--c); background: #fff6d9; flex: none; } .images.deux .vue { height: min(96cqh, 52cqw); } .images.deux .vue + .vue { margin-left: max(-8cqw, -14cqh); }
+.creuse { background: #fff; border-radius: 26px; padding: 14px 16px 16px; display: grid; gap: 11px; align-content: start; box-shadow: 0 5px 18px rgba(29, 35, 66, .12); border-top: 7px solid var(--c); }
+.creuse h2, .feuille h2 { font-size: clamp(20px, 2.6vmin + 6px, 28px); line-height: 1.16; font-weight: 800; }
+.creuse .rep, .feuille .rep { font-size: clamp(18px, 2.4vmin + 6px, 26px); line-height: 1.27; }
+.pas { display: flex; gap: 7px; align-items: center; } .pas i { width: 30px; height: 9px; border-radius: 5px; background: #dfe4ee; } .pas i.fait { background: var(--or); } .pas i.la { background: var(--c); }
+.choix { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.choix button { min-height: 58px; padding: 8px 16px; border-radius: 20px; background: #eef4ff; box-shadow: inset 0 0 0 2.5px #b9cdf0; font-weight: 700; font-size: 19px; line-height: 1.2; text-align: left; } .choix button.non { background: #f0eef0; box-shadow: none; color: #6b6878; text-decoration: line-through; } .choix button:active { background: #dce8ff; }
+.suite { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } .src { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; padding: 0 8px; font-size: 16px; color: #4a5578; text-decoration: underline; margin-left: auto; }
+.surgit { animation: surgit .28s ease-out; } @keyframes surgit { from { opacity: 0; transform: translateY(10px); } }
+
+/* ---------- construire : une pièce à la fois ---------- */
+.construire { position: absolute; inset: 0; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); } .construire .carte { position: relative; min-height: 0; }
+.piece { justify-self: center; display: flex; align-items: center; gap: 12px; padding: 6px 22px 6px 6px; border-radius: 60px; background: #fff; box-shadow: 0 6px 20px rgba(29, 35, 66, .25); touch-action: none; cursor: grab; font-weight: 800; font-size: 22px; z-index: 5; margin-bottom: 4px; user-select: none; -webkit-user-select: none; line-height: 1.1; max-width: 94%; }
+.piece .vue { width: clamp(64px, 13vmin, 108px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 5px solid var(--encre); background: #fff6d9; flex: none; } .piece.tenue { cursor: grabbing; position: relative; pointer-events: none; }
+.poses { position: absolute; display: flex; left: 50%; top: -9%; transform: translateX(-50%); gap: 0; } .poses span { width: calc(var(--t) * .44); height: calc(var(--t) * .44); border-radius: 50%; overflow: hidden; border: 3px solid #fff; background: #fff6d9; box-shadow: 0 2px 6px rgba(29, 35, 66, .3); animation: surgit .3s; } .poses span + span { margin-left: calc(var(--t) * -.06); }
+.poses img, .poses svg { width: 100%; height: 100%; object-fit: cover; display: block; } .poses svg.dessin { fill: none; stroke: var(--encre); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.non-la .gc-vue { animation: non .4s; } @keyframes non { 25% { transform: translateX(-7px) rotate(-3deg); } 75% { transform: translateX(7px) rotate(3deg); } } .aide .gc-vue { box-shadow: 0 0 0 5px #fff, 0 0 0 11px var(--or); }
+.vide .gc-dessin { display: grid; place-items: center; font-weight: 800; font-size: calc(var(--t) * .5); color: #a9b2c8; background: #fff; }
+.oubli .gc-vue { filter: grayscale(.9) contrast(.45) brightness(1.25); }
+
+/* ---------- sur papier ---------- */
+.papier { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 16px; padding: 8px 20px; overflow-y: auto; } .papier svg.main { width: min(620px, 88vw, 66vh); height: auto; } .papier img.photo { max-width: 100%; max-height: 100%; border-radius: 16px; box-shadow: 0 4px 16px rgba(29, 35, 66, .3); }
+.comparer { position: absolute; inset: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); } .comparer .carte { position: relative; } .comparer.avec { grid-template: minmax(0, 1fr) minmax(0, 1.5fr) / minmax(0, 1fr); } .comparer .photo { place-self: center; max-width: 94%; max-height: 100%; min-height: 0; object-fit: contain; border-radius: 14px; box-shadow: 0 4px 16px rgba(29, 35, 66, .3); }
+input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; } label.gros { cursor: pointer; } input:focus-visible + label { outline: 3px solid var(--encre); outline-offset: 2px; }
+
+/* ---------- les ponts ---------- */
+.ponts { position: absolute; inset: 0; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / minmax(0, 1fr) minmax(0, .55fr) minmax(0, 1fr); grid-auto-flow: column; max-width: 1000px; margin: 0 auto; padding: 0 8px; touch-action: none; } .ponts > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.rive { grid-column: 1; display: grid; justify-items: center; align-content: center; position: relative; z-index: 1; min-width: 0; container-type: size; touch-action: none; user-select: none; -webkit-user-select: none; } .rive.b { grid-column: 3; }
+.rive .vue { height: min(calc(100cqh - 34px), 92cqw); aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 6px solid var(--c); background: #fff6d9; box-shadow: 0 4px 14px rgba(29, 35, 66, .2); pointer-events: none; } .rive b { margin-top: -10px; padding: 0 10px; background: #fff; border: 2.5px solid var(--c); border-radius: 16px; font-size: clamp(16px, 2.6vmin, 22px); line-height: 1.3; z-index: 1; max-width: 100%; white-space: nowrap; pointer-events: none; }
+.rive.prise .vue { box-shadow: 0 0 0 5px #fff, 0 0 0 11px var(--or); } .rive.reliee .vue { box-shadow: 0 0 20px 6px var(--or); } .rive.secoue { animation: non .4s; }
+.feuille { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(227, 241, 255, .93); padding: 6px 14px; overflow-y: auto; } .feuille > div { width: min(100%, 720px); display: grid; gap: 12px; } .feuille .images { height: clamp(96px, 27vh, 230px); }
+
+@media (orientation: landscape) { .accueil { grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); max-width: 1280px; } }
+@media (orientation: landscape) and (min-width: 640px) {
+  .tableau { grid-template-rows: min(calc(100% - 44px), 36vw) auto; align-content: center; } .tableau .images:only-child { grid-row: 1 / 3; } .idee { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.15fr); gap: 22px; align-content: stretch; } .creuse { align-self: center; }
+  .construire { grid-template: minmax(0, 1fr) / clamp(150px, 19vw, 230px) minmax(0, 1fr); } .construire .carte { grid-area: 1 / 2; } .piece { grid-area: 1 / 1; align-self: center; display: grid; justify-items: center; padding: 10px; border-radius: 28px; text-align: center; gap: 6px; margin: 0 0 0 8px; } .piece .vue { width: clamp(84px, 13vw, 170px); }
+  .comparer.avec { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.5fr); }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .accueil { gap: 7px; padding-bottom: 4px; } .tuile { border-radius: 18px; padding: 4px 6px; gap: 2px; border-bottom-width: 5px; } .tuile .vue { border-width: 3px; } .tuile b { font-size: 17px; } .points i { width: 11px; border-width: 1px; outline-width: 1.5px; }
+  #dit { font-size: 18px; padding: 0 14px 3px; } header { padding-top: 4px; padding-bottom: 0; } .rond { width: 44px; height: 44px; } .gros { min-height: 46px; font-size: 18px; } #bas { padding: 3px 10px 5px; } .creuse { gap: 7px; padding: 9px 14px; } .creuse h2, .feuille h2 { font-size: 20px; } .creuse .rep, .feuille .rep { font-size: 18px; } .choix button { min-height: 48px; font-size: 18px; } .feuille > div { gap: 7px; } .feuille .images { height: 76px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {      /* couché, sur un téléphone : le mot à côté du dessin */
+  .rive { grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: end; } .rive .vue { grid-area: 1 / 2; height: min(calc(100cqh - 8px), 50cqw); } .rive b { grid-area: 1 / 1; margin: 0 -10px 0 0; font-size: 18px; } .rive.b { grid-template-columns: auto minmax(0, 1fr); justify-items: start; } .rive.b .vue { grid-area: 1 / 1; } .rive.b b { grid-area: 1 / 2; margin: 0 0 0 -10px; }
+}
+@media (min-width: 700px) and (min-height: 600px) { .choix button { font-size: 23px; min-height: 76px; padding: 12px 20px; } .creuse { padding: 22px 24px 24px; gap: 16px; } .creuse h2, .feuille h2 { font-size: 31px; } .creuse .rep, .feuille .rep { font-size: 26px; } .gros { min-height: 60px; font-size: 22px; padding: 8px 26px; border-radius: 32px; } .piece .vue { width: clamp(110px, 17vmin, 180px); } .piece { font-size: 26px; } }
+@media (orientation: portrait) and (min-width: 700px) { .idee { grid-template-rows: minmax(120px, 44%) minmax(0, auto); } .choix { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { #dit { font-size: 19px; } .rive b { font-size: 16px; padding: 0 6px; } .tuile { border-radius: 24px; } .gros { padding: 6px 16px; font-size: 18px; } }
+@media (prefers-reduced-motion: reduce) { .surgit, .non-la .gc-vue, .poses span, .rive.secoue { animation: none; } }

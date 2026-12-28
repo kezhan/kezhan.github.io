@@ -36,14 +36,30 @@
 
   /* ---------- l'accueil ---------- */
   function conseil() { var n = niveau(), l = L.filter(function (m) { return !memo.faits[m.id]; }); if (n === null || n === undefined) n = 4; return l.filter(function (m) { return m.niv <= n; }).sort(function (a, b) { return b.niv - a.niv; })[0] || l[0] || null; }
-  function accueil(de) {
-    ecran('accueil', 'Les grandes musiques'); x = null; acte = ''; adresse(''); var n = L.filter(function (m) { return memo.faits[m.id]; }).length, c = conseil(), A = $('#accueil'), t = !c ? 'Tu es entré dans toutes les musiques ! Laquelle veux-tu réentendre ?' : n ? 'Te revoilà ! Dans quelle musique entres-tu ?' : 'Touche une musique : tu vas entrer dedans !'; A.innerHTML = '';
-    var h = el('div', 'bas'), p = el('p'), mot = el('p', '', t); mot.id = 'mot'; p.id = 'compte'; p.setAttribute('role', 'img'); p.setAttribute('aria-label', n + ' musiques sur ' + L.length); p.innerHTML = '<span style="width:' + 100 * n / L.length + '%"></span><b>' + n + ' / ' + L.length + '</b>'; h.appendChild(mot); h.appendChild(p); A.appendChild(h);
-    var z = el('div', 'disques'); W.L.forEach(function (w) { var m = un(w.id), b = el('button', 'disque' + (m === c ? ' ici' : '')), k = el('canvas'), q = carnet.vus[m.id], pts = el('span', 'points'); b.type = 'button'; b.dataset.va = m.id; b.style.setProperty('--f', m.ton); k.width = 360; k.height = 240; b.appendChild(k); b.appendChild(el('b', '', m.nom)); b.appendChild(el('small', '', m.qui + ', ' + m.ou)); ACTES.forEach(function (a) { pts.appendChild(el('i', q[a[0]] ? 'vu' : '')); }); b.appendChild(pts); if (memo.faits[m.id]) { var e = el('span', 'etoile' + (memo.faits[m.id + '-clavier'] ? ' or' : '')); e.innerHTML = svg('<path d="M12 2l3 6.600 7 .8-5.200 4.900L18.300 21 12 17.500 5.700 21l1.500-6.700L2 9.400l7-.8z"/>'); b.appendChild(e); b.setAttribute('aria-label', m.nom + ', déjà visitée'); } b.onclick = function () { place = window.scrollY; ouvrir(m.id); }; z.appendChild(b); vignette(k, m); }); A.appendChild(z);
+  // à quoi sert une musique ? trois réponses ; la première du groupe est son image
+  var GROUPES = [
+    { id: 'danser', nom: 'Danser, rire', coul: '#d9542c', de: ['agbadza', 'cafard', 'feuille'], dit: 'Le pied tape tout seul. On danse, on rit, on est ensemble.' },
+    { id: 'apprendre', nom: 'Apprendre', coul: '#2f7fd1', de: ['prelude', 'geetham', 'etoiles'], dit: 'Trois musiques écrites pour des élèves. Elles sont belles quand même !' },
+    { id: 'coeur', nom: 'Dire son cœur', coul: '#c23a68', de: ['aloha', 'jasmin', 'lamma', 'larmes'], dit: 'Aimer, pleurer, dire au revoir : la musique le dit, même sans les mots.' }
+  ];
+  // la petite carte de l'entrée (../univers/grande-carte.js) : les groupes d'abord, puis deux à quatre musiques à la fois ; « tout » les montre ensemble
+  var vue = '', carte = null;
+  function groupe(id) { return GROUPES.filter(function (g) { return g.id === id; })[0]; }
+  function entree(A, c) {
+    var z = el('div', 'entree'); A.appendChild(z); A.appendChild(bouton('Toutes les musiques', '', function () { accueil(false, 'tout'); }, 'tout-voir'));
+    carte = window.GrandeCarte(z, { forme: 'etoile', coeurs: [{ nom: '10 musiques', html: imageDe('jasmin'), coul: '#6a4bc0' }], coeur: function () { accueil(false, 'tout'); }, toucher: function (id) { accueil(false, id); }, branches: GROUPES.map(function (g) { return { id: g.id, nom: g.nom, html: imageDe(g.de[0]), coul: g.coul, ici: !!c && g.de.indexOf(c.id) >= 0, part: g.de.filter(function (i) { return memo.faits[i]; }).length / g.de.length }; }) });
+  }
+  function imageDe(id) { return '<img src="vignettes/' + id + '.webp" alt="" draggable="false">'; }
+  function accueil(de, v) {
+    if (v !== undefined) vue = v; if (carte) { carte.fin(); carte = null; } var gr = groupe(vue);
+    ecran('accueil', gr ? gr.nom : 'Les grandes musiques'); document.body.classList.toggle('carte', !vue); $('#maison').hidden = !vue; $('#retour').hidden = !!vue; x = null; acte = ''; adresse(vue); var ceux = L.filter(function (m) { return !gr || gr.de.indexOf(m.id) >= 0; }), n = ceux.filter(function (m) { return memo.faits[m.id]; }).length, c = conseil(), A = $('#accueil'), t = gr ? gr.dit : !vue ? 'À quoi sert une musique ? Choisis !' : !c ? 'Tu es entré dans toutes les musiques ! Laquelle veux-tu réentendre ?' : n ? 'Te revoilà ! Dans quelle musique entres-tu ?' : 'Touche une musique : tu vas entrer dedans !'; A.innerHTML = '';
+    var h = el('div', 'bas'), p = el('p'), mot = el('p', '', t); mot.id = 'mot'; p.id = 'compte'; p.setAttribute('role', 'img'); p.setAttribute('aria-label', n + ' musiques sur ' + ceux.length); p.innerHTML = '<span style="width:' + 100 * n / ceux.length + '%"></span><b>' + n + ' / ' + ceux.length + '</b>'; h.appendChild(mot); h.appendChild(p); A.appendChild(h); if (!vue) entree(A, c); else {
+    var z = el('div', 'disques'); W.L.filter(function (w) { return !gr || gr.de.indexOf(w.id) >= 0; }).forEach(function (w) { var m = un(w.id), b = el('button', 'disque' + (m === c ? ' ici' : '')), k = el('canvas'), q = carnet.vus[m.id], pts = el('span', 'points'); b.type = 'button'; b.dataset.va = m.id; b.style.setProperty('--f', m.ton); k.width = 360; k.height = 240; b.appendChild(k); b.appendChild(el('b', '', m.nom)); b.appendChild(el('small', '', m.qui + ', ' + m.ou)); ACTES.forEach(function (a) { pts.appendChild(el('i', q[a[0]] ? 'vu' : '')); }); b.appendChild(pts); if (memo.faits[m.id]) { var e = el('span', 'etoile' + (memo.faits[m.id + '-clavier'] ? ' or' : '')); e.innerHTML = svg('<path d="M12 2l3 6.600 7 .8-5.200 4.900L18.300 21 12 17.500 5.700 21l1.500-6.700L2 9.400l7-.8z"/>'); b.appendChild(e); b.setAttribute('aria-label', m.nom + ', déjà visitée'); } b.onclick = function () { place = window.scrollY; ouvrir(m.id); }; z.appendChild(b); vignette(k, m); }); if (gr) z.classList.add('peu'); A.appendChild(z); }
     window.scrollTo(0, de === true ? place : 0); dernier = t; if (de !== 'muet') S.dire(t);
   }
   function vignette(k, m, l, h) { var c = k.getContext('2d'); if (l) { k.width = l; k.height = h; } c.save(); X[m.id](c, k.width, k.height, etat(m, G.lire(m), m.theme.a + 5, true)); c.restore(); }
-  $('#maison').onclick = function () { accueil(true); };
+  function remonter() { if (ici === 'accueil') accueil(false, ''); else accueil(true); }
+  $('#maison').onclick = remonter;
 
   /* ---------- la scène : le décor, le fil de la mélodie, les notes de chaque voix ---------- */
   var toile = $('#toile'), ctx = toile.getContext('2d'), Wc = 1, Hc = 1, image = 0, V = null, t0 = performance.now(), avantImage = 0;
@@ -210,9 +226,9 @@
   };
   function voisin(z, href, m, nom, pourquoi) { var a = el('a', 'voisin'), k = el('canvas'), t = el('span'); a.href = href; if (m) { vignette(k, m, 120, 90); a.appendChild(k); } else { var c = el('span', 'ciel'); c.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 50L22 30M50 50L80 34M50 50L46 82" stroke="#8f9ae0" stroke-width="5"/><circle cx="50" cy="50" r="13" fill="#ffd45c"/><circle cx="22" cy="30" r="8" fill="#fff"/><circle cx="80" cy="34" r="8" fill="#fff"/><circle cx="46" cy="82" r="8" fill="#fff"/></svg>'; a.appendChild(c); } t.appendChild(el('b', '', nom)); t.appendChild(document.createTextNode(insec(pourquoi))); a.appendChild(t); z.appendChild(a); }
 
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && ici !== 'accueil') accueil(true); });
-  function route() { var h = location.hash.slice(1).split('/'); if (un(h[0])) ouvrir(h[0], ACTES.some(function (a) { return a[0] === h[1]; }) ? h[1] : ''); else accueil(); }
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && (ici !== 'accueil' || vue)) remonter(); });
+  function route() { var h = location.hash.slice(1).split('/'); if (un(h[0])) ouvrir(h[0], ACTES.some(function (a) { return a[0] === h[1]; }) ? h[1] : ''); else accueil(false, h[0] === 'tout' || groupe(h[0]) ? h[0] : ''); }
   window.addEventListener('hashchange', route);
-  window.MusiquesJeu = { ouvrir: ouvrir, aller: aller, accueil: accueil, conseil: conseil, compter: compter, touches: touches, vignette: vignette, lieux: function () { return V.perles ? lieux(V.perles) : null; }, etat: function () { return { id: x && x.id, acte: acte, ecran: ici, joue: !!(V && V.joue), vif: S.vif(), pos: S.vif() ? S.ou() : 0, but: V && V.baton ? V.baton.but : '', la: V && V.la, faits: Object.keys(memo.faits), vus: x ? Object.keys(carnet.vus[x.id]) : [], sent: carnet.sent, dernier: dernier, court: court() }; } };
+  window.MusiquesJeu = { GROUPES: GROUPES, ouvrir: ouvrir, aller: aller, accueil: accueil, conseil: conseil, compter: compter, touches: touches, vignette: vignette, lieux: function () { return V.perles ? lieux(V.perles) : null; }, etat: function () { return { id: x && x.id, acte: acte, ecran: ici, vue: vue, joue: !!(V && V.joue), vif: S.vif(), pos: S.vif() ? S.ou() : 0, but: V && V.baton ? V.baton.but : '', la: V && V.la, faits: Object.keys(memo.faits), vus: x ? Object.keys(carnet.vus[x.id]) : [], sent: carnet.sent, dernier: dernier, court: court() }; } };
   route();
 })();

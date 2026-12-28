@@ -46,8 +46,18 @@
     autour(); dire('' + (autre ? 'Voici un autre défi. ' : n === aujourd ? 'Le défi du jour. ' : 'Le défi de ' + (n === aujourd - 1 ? 'la veille. ' : J.enLettres(n) + '. ')) + d.n + '. ' + d.e + ' Il te faut : ' + liste(d.f) + '. ' + d.g + ' ' + d.a); if (muet) S.taire();
   }
   function autour() {
-    var z = $('autour'), n; vider(z); var t = el('div', 'tete'); t.appendChild(el('h2', '', 'Les jours d’avant')); var b = bouton('carnetOuvrir', 'Mon carnet', function () { S.bruit('pas'); location.hash = 'carnet'; }); b.id = 'ouvrirCarnet'; var c = pages().length; if (c) b.appendChild(el('i', '', String(c))); t.appendChild(b); z.appendChild(t);
+    var z = $('autour'), n; vider(z); if (jour === aujourd) motDuJour(z); var t = el('div', 'tete'); t.appendChild(el('h2', '', 'Les jours d’avant')); var b = bouton('carnetOuvrir', 'Mon carnet', function () { S.bruit('pas'); location.hash = 'carnet'; }); b.id = 'ouvrirCarnet'; var c = pages().length; if (c) b.appendChild(el('i', '', String(c))); t.appendChild(b); z.appendChild(t);
     var g = el('div', 'jours'); for (n = aujourd; n >= aujourd - PASSES; n--) if (n !== jour) (function (n) { var d = C.du(n), x = bouton('jour' + (fait(n, d) ? ' fait' : ''), null, function () { S.bruit('pas'); accueil(n); }), v = el('span', 'vue'); v.innerHTML = I.scene(d.i); x.appendChild(v); x.appendChild(el('small', '', nomJour(n))); x.appendChild(el('b', '', d.n)); g.appendChild(x); })(n); z.appendChild(g);
+  }
+
+  // « Derrière un mot » : chaque jour, une seule question d'une porte de la malle (jeu-origines/portes.js), la même pour tous. On devine, puis on va voir. Aux plus petits, on montre seulement. Rien n'est noté.
+  function motDuJour(z) {
+    var s = el('section', 'derriere'); z.appendChild(s); J.charger(window.Portes ? [] : ['../jeu-origines/histoires.js', '../jeu-origines/portes.js'], function () {
+      if (!s.isConnected || !window.Portes || !window.Petites) return; var l = Portes.toutes().map(Portes.carte).filter(function (q) { return q && q.r; }), q = l[(aujourd * 7) % l.length], n = 6; try { n = JR && JR.difficulte ? JR.difficulte() || 6 : 6; } catch (e) { /* sans joueur */ }
+      var m = el('span', 'pie'), t = el('div'), c; m.innerHTML = Petites.pie('cherche'); s.appendChild(m); t.appendChild(el('b', 'moment', 'Derrière un mot')); t.appendChild(el('h2', '', q.etonne)); s.appendChild(t); c = el('div', 'idees'); s.appendChild(c);
+      var e = bouton('clair', 'Écouter', function () { dire(q.etonne + (n > 4 ? ' ' + q.r.join(' ? ') + ' ?' : '')); }); (n > 4 ? q.r : ['Montre-moi !']).forEach(function (r, i) { c.appendChild(bouton('clair pari', r, function () { S.bruit('choix'); repondre(n > 4 ? i : -1); })); }); c.appendChild(e);
+      function repondre(i) { var r = (i === q.j ? 'Tu avais deviné : ' : 'La réponse : ') + q.r[q.j].charAt(0).toLowerCase() + q.r[q.j].slice(1) + (i === q.j ? ' ! ' : '. '), a = el('a', 'clair', 'J’ouvre la porte'), p = el('p', 'reponse'); p.appendChild(el('b', '', r)); p.appendChild(el('span', '', q.c)); a.href = q.vers; vider(c); m.innerHTML = Petites.pie('bravo'); c.appendChild(p); c.appendChild(a); e.onclick = null; dire(r + q.c); a.focus({ preventScroll: true }); }
+    });
   }
 
   /* ---------- les pas du défi ---------- */
