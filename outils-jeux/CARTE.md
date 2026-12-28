@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 121 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 122 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -28,7 +28,7 @@
 - `jeu-poste` (Français) Trier le courrier et écrire une vraie lettre.
 - `jeu-riviere` (Nombres et calcul) Une même scène, quatorze façons de l’écrire, puis sa page. Au-delà du programme.
 - `jeu-recits` (Français) Vivre une scène d’un grand récit, en lire un passage, le dire. Au-delà du programme.
-- `jeu-raconter` (Français) Préparer une blague ou une histoire vraie, puis la dire à quelqu’un.
+- `jeu-gazette` (Nombres et calcul) Mesurer, ranger, résumer, démasquer, sonder. En partie au-delà du programme.
 
 ## Sciences
 
@@ -48,12 +48,12 @@
 
 - `jeu-defi` (Histoire et géographie) Une expérience en vrai par jour : deviner, essayer, observer, comprendre, noter.
 - `jeu-experiences` (Sciences) Deviner, essayer en vrai, observer et noter, comme un savant.
+- `jeu-decouvertes` (Sciences) Parier, ne changer qu’une chose à la fois, mesurer, et accepter de changer d’avis.
 - `jeu-vivant` (Sciences) De la Terre à l’ADN : le vivant, la cellule, la sélection naturelle, la parenté.
 - `jeu-chimie` (Sciences) Du verre au noyau : états, mélanges, molécules, atomes. En partie au-delà du programme.
 - `jeu-pomme` (Nombres et calcul) Chute, orbite, marées, énergie, ondes, atome : parier, puis voir. Au-delà du programme.
 - `jeu-terre` (Sciences) Séismes, roches, eau, climat, âge de la Terre : parier, puis voir.
 - `jeu-notes` (Techniques et numérique) Mesurer une note et la fabriquer pour de vrai. Au-delà du programme.
-- `jeu-gazette` (Nombres et calcul) Mesurer, ranger, résumer, démasquer, sonder. En partie au-delà du programme.
 - `jeu-foire` (Nombres et calcul) Moyenne, médiane, échantillon, hasard, test : parier, puis voir. Au-delà du programme.
 - `jeu-algebre` (Nombres et calcul) Trouver un nombre inconnu : la case vide, la balance, puis la lettre x.
 - `jeu-enquetes` (Nombres et calcul) Raisonner, prouver, reconnaître un mauvais argument. Culture, au-delà du programme.
@@ -109,6 +109,7 @@
 - `jeu-espagnol` (Langues) Premiers mots d’espagnol.
 - `jeu-chinois` (Langues) Écrire et dire des caractères chinois.
 - `jeu-origines` (Français) D’où viennent les mots et les choses de tous les jours. Au-delà du programme.
+- `jeu-raconter` (Français) Préparer une blague ou une histoire vraie, puis la dire à quelqu’un.
 
 ## Le village
 
@@ -171,6 +172,7 @@
 - **relier** `jeu-raconter`, `jeu-histoires`, `jeu-spectacle`, `jeu-riviere` : Le petit théâtre fait dire à voix haute, à de vraies personnes : blagues, devinettes, histoires vraies ; les histoires se comprennent et s’inventent, le carnet de spectacles se regarde, la rivière montre les façons d’écrire. Le petit théâtre mène aux jeux qui creusent chaque histoire vraie.
 - **relier** `jeu-philo`, `jeu-enquetes`, `jeu-emotions`, `jeu-mythes` : Le carrefour pose des questions sans réponse unique et fait entendre plusieurs penseurs ; le bureau des enquêtes apprend à prouver, les émotions à nommer ce que l’on ressent, les mythes à lire un récit. Le carrefour mène aux trois.
 - **relier** `jeu-logique`, `jeu-enquetes`, `jeu-codes` : Le jardin entraîne à déduire sur des grilles, l’agence à coder ; le bureau des enquêtes explique le raisonnement lui-même : et, ou, si… alors, contre-exemple, preuve, mauvais argument. Il mène aux deux autres.
+- **relier** `jeu-decouvertes`, `jeu-experiences`, `jeu-pomme`, `jeu-defi` : Les grandes découvertes fait refaire dix expériences célèbres, chacune avec son pari, ses mesures imparfaites et son histoire ; le labo à la maison donne des recettes à faire en vrai, le labo de la pomme suit une seule question d’Aristote à l’atome, et les défis demandent un seul essai par jour. Le jeu mène à tous par ses liens et par la carte du ciel.
 - **relier** `jeu-pomme`, `jeu-3d-fusee`, `jeu-planetes`, `jeu-son` : Le labo de la pomme suit une seule question, d’Aristote à l’atome, et renvoie vers chacun pour aller plus loin : piloter, visiter, écouter.
 - **relier** `jeu-terre`, `jeu-3d-volcan`, `jeu-3d-globe`, `jeu-meteo`, `jeu-gardiens` : Le labo de la Terre calcule le temps long, les séismes et le climat ; l’île volcan se visite, le globe se tourne, la météo se lit au thermomètre, les gardiens agissent. Le labo mène aux quatre.
 - **relier** `jeu-gazette`, `jeu-foire`, `jeu-hasard` : À la gazette, l’enfant récolte ses propres mesures (réflexe, secondes, visées), démasque des graphiques et sonde un village ; la foire part de données toutes faites et va jusqu’au modèle qui apprend ; Pompon s’adresse aux plus petits. La gazette mène aux stands de la foire.
