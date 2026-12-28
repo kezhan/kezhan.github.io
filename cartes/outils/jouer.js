@@ -27,6 +27,8 @@ const s = http.createServer((q, r) => { let f = path.join(R, decodeURIComponent(
     for (let i = 0; i < 3; i++) { await p.click('.va'); await repondre(false); await p.waitForSelector('.fete'); if (i === 0) await photo('mue'); await p.click('.fete .gros'); }
     e = await p.evaluate(() => ({ n: Evoluer.ou('einstein'), pv: Album.parId.einstein.pv, e: Album.lire().cartes.einstein.e })); ok(e.n === 3 && e.pv > pv && e.e === 1 && !await p.locator('.va').count(), 'Einstein au bout ' + JSON.stringify(e)); await photo('vie-fin');
     await p.goto(B + 'cartes/evolution.html#pakicetus'); await p.waitForSelector('.savoir-tuile'); ok(true, 'une carte non gagnée renvoie à l’accueil');
+    // les points de vie sont pour les personnages seulement : un pouvoir dit ce qu'il fait
+    const faux = await p.evaluate(() => CARTES.filter(c => { const d = document.createElement('div'); d.innerHTML = Album.carte(c); const pv = !!d.querySelector('.pv, .forces'); return c.sorte === 'perso' ? !pv : pv || !d.querySelector('.effet').textContent || /undefined/.test(d.textContent); }).map(c => c.id)); ok(!faux.length, 'des points de vie mal placés : ' + faux);
     await p.goto(B + 'cartes/'); await p.waitForSelector('.carte'); await p.waitForTimeout(400); await photo('album'); await p.click('.carte[data-id=einstein]'); ok(/Son histoire/.test(await p.textContent('.fiche')), 'la fiche mène à l’évolution'); await photo('fiche');
     await p.goto(B + 'cartes/duel.html'); await p.waitForSelector('.lancer'); await photo('combat'); for (const f of ['defi', 'paires', 'progres', 'imprimer']) { await p.goto(B + 'cartes/' + f + '.html'); await p.waitForTimeout(500); }
   } catch (x) { if (!x.fini) { ok(0, x.message.split('\n')[0]); await photo('arret'); } }

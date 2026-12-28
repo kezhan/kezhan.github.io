@@ -2,7 +2,7 @@
 // Et dans l'autre sens : jouer fait gagner les cartes du jeu. 10 points dans un jeu donnent sa première carte, 30 la deuxième, 60 la troisième… Ce qui est donné est noté dans l'album (dons), une carte ne se donne qu'une fois.
 window.Dos = (function () {
   'use strict';
-  var A = window.Album, X = window.reseau(window.LiensJeux, window.Notions, CARTES, window.EVOLUTIONS, window.GEANTS), T = X.etoiles, V = X.voisins;
+  var A = window.Album, X = window.reseau(window.LiensJeux, window.Notions, CARTES, window.EVOLUTIONS, window.GEANTS, { fils: window.FILS }), T = X.etoiles, V = X.voisins;
   function id(c) { return T['g:' + c.id] ? 'g:' + c.id : 'c:' + c.id; }
   function seuil(n) { return 5 * n * (n + 1); }
   function duJeu(d) { return X.cartesDuJeu(d).map(function (c) { return A.parId[c]; }); }
@@ -11,7 +11,7 @@ window.Dos = (function () {
     var i = id(c), l = V[i], gens = l.filter(function (v) { return T[v.vers].sorte === 'gens'; }), idees = l.filter(function (v) { return T[v.vers].sorte === 'savoir'; });
     return '<div class="dos">' + (jeux(c).length ? '<h3>On y joue</h3><div class="ou-jouer">' + jeux(c).slice(0, 3).map(function (e) { return '<a href="' + e.lien + '"><img src="' + e.image + '" alt=""><span>' + A.echappe(e.nom) + '</span></a>'; }).join('') + '</div>' : '') +
       '<h3>Dans l’univers</h3><a class="ciel" href="../univers/#' + i + '"><span class="tetes">' + gens.slice(0, 4).map(function (v) { return '<img src="../univers/' + T[v.vers].image + '" alt="">'; }).join('') + '</span><span>' +
-      (gens.length ? A.echappe(gens[0].fil.suite || i[0] === 'g' ? gens[0].fil.dit : T[gens[0].vers].nom + ' y a réfléchi avant toi.') : idees.length ? A.echappe(idees[0].fil.dit) : l.length + (l.length > 1 ? ' chemins partent' : ' chemin part') + ' de cette carte.') + ' <b>Voir le chemin</b></span></a></div>';
+      (gens.length ? A.echappe(gens[0].fil.suite || i[0] === 'g' ? gens[0].fil.dit : T[gens[0].vers].nom + ' y a réfléchi avant toi.') : idees.length ? A.echappe(idees[0].fil.dit) : l.length ? A.echappe(X.raison(i, l[0].vers)) : '') + ' <b>Voir le chemin</b></span></a></div>';
   }
   // les cartes que les points déjà gagnés ailleurs ont méritées, une par une
   function donner(suite) {

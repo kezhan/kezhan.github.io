@@ -4,7 +4,7 @@
   var A = Album, zone = A.un('.jeu'), tuiles, vues, coups, bloque, dit = '';
 
   function commencer() {
-    var grand = A.age() !== '4', cartes = A.melange(A.persos).slice(0, grand ? 9 : 6);
+    var grand = A.age() !== '4', cartes = A.melange(A.secrets).slice(0, grand ? 9 : 6);
     tuiles = A.melange(cartes.reduce(function (t, c) { return t.concat([{ c: c, image: true }, { c: c, image: !grand }]); }, []));
     vues = []; coups = 0; bloque = false;
     zone.innerHTML = '<div class="grille">' + tuiles.map(function (t, k) {

@@ -14,7 +14,7 @@
   let bilan = [], erreurs = [], dejaPosees = [], tour = 0, partie = 0, moi, lui, kit = null, place = 'perso', scenes = [];
 
   const petit = () => A.age() === '4', attendre = ms => new Promise(ok => setTimeout(ok, ms)), etoiles = c => (A.lire().cartes[c.id] || {}).e || 0;
-  const miennes = () => A.persos.filter(c => A.lire().cartes[c.id]);
+  const miennes = () => A.secrets.filter(c => A.lire().cartes[c.id]);
   // la figurine d'un personnage ; pour « moi », l'enfant choisit la sienne
   const figure = c => c.id === 'moi' ? (ENFANTS.includes(kit && kit.allure) ? kit.allure : 'lina') : c.id;
   const tete = c => '../joueurs/heros/' + figure(c) + '.webp', dessin = c => c.id === 'moi' || E.gens(true).some(g => g.id === c.id) ? tete(c) : 'images/' + A.image(c) + '.webp', image = c => '<img src="' + dessin(c) + '" alt="" draggable="false">';

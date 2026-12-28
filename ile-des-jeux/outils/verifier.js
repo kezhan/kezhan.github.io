@@ -129,7 +129,7 @@ ok(fs.existsSync(copie) && require('zlib').gunzipSync(fs.readFileSync(copie)).eq
 sommaire.forEach((s) => { if (!existe(SITE, 'jeux', s.image)) ok(false, `${s.dossier} : l'image ${s.image} du sommaire manque`); });
 const cartes = vm.runInNewContext(fs.readFileSync(path.join(SITE, 'cartes', 'cartes.js'), 'utf8') + ';CARTES');
 const ratees = cartes.filter((c) => !existe(SITE, 'cartes', 'images', c.id + '.webp') || !c.nom || !c.fait || !c.decrit || !/^https:/.test(c.source) ||
-  (c.sorte === 'perso' ? !(c.pv > 0) || !c.question || new Set([c.question.bonne].concat(c.question.fausses)).size !== 3 : !c.effet));
+  (c.sorte === 'perso' ? !(c.pv > 0) || !c.question || new Set([c.question.bonne].concat(c.question.fausses)).size !== 3 : !c.effet || 'pv' in c || 'attaque' in c));   // les points de vie : aux personnages seulement
 ok(!ratees.length && new Set(cartes.map((c) => c.id)).size === cartes.length, `les ${cartes.length} cartes ont leur image, leur texte, leur source et trois réponses différentes` + (ratees.length ? ' : ' + ratees.map((c) => c.id).join(', ') : ''));
 
 console.log(echecs ? `\n${echecs} ÉCHEC(S)` : '\nTout correspond : ' + D.jeux.length + ' jeux sur l\'île, ' + (sommaire.length - 1) + ' dans les sommaires (hors île).');

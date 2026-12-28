@@ -5,16 +5,16 @@
 window.Equipement = (function () {
   'use strict';
   const A = window.Album, PLACES = 3, PLEIN = 6;
-  const ENERGIES = ['soleil', 'lumiere', 'orage', 'volcan', 'noyau-terre', 'trou-noir', 'aurore', 'arc-en-ciel'], AUTRES_GENS = ['pharaon', 'ninja'];
-  // ce que chaque compagnon apporte, et pourquoi (sa carte le dit)
+  const AUTRES_GENS = ['pharaon', 'ninja'];
+  // ce que chaque animal apporte, et pourquoi (sa carte le dit) ; l'effet d'un pouvoir est sur sa carte (cartes.js)
   const COMPAGNONS = {
     't-rex': [{ plus: 500 }, 'sa mâchoire broie tout'], 'baleine-bleue': [{ plus: 500 }, 'le plus gros animal du monde'], 'calmar-colossal': [{ plus: 400 }, 'ses bras ont des crochets'], quetzalcoatlus: [{ plus: 400 }, 'une ombre géante dans le ciel'], komodo: [{ plus: 400 }, 'sa morsure est venimeuse'],
     'crevette-mante': [{ plus: 300 }, 'le coup le plus rapide de la mer'], faucon: [{ plus: 300 }, 'le plus rapide en piqué'], guepard: [{ plus: 300 }, 'le plus rapide à la course'], 'raie-torpille': [{ plus: 300 }, 'elle envoie des décharges'], narval: [{ plus: 300 }, 'sa longue dent en spirale'],
-    'poisson-archer': [{ plus: 200 }, 'il vise juste'], araignee: [{ plus: 200 }, 'sa soie retient tout'], vampire: [{ plus: 200 }, 'elle sent la chaleur'], dionee: [{ plus: 200 }, 'son piège compte jusqu’à deux'], baudroie: [{ plus: 200 }, 'sa lumière attire'], renne: [{ plus: 200 }, 'ses sabots ne glissent pas'], pakicetus: [{ plus: 200 }, 'l’ancêtre des baleines court vite'], 'pop-corn': [{ plus: 200 }, 'la vapeur le fait éclater'],
-    taupe: [{ plus: 100 }, 'elle creuse un passage'], colibri: [{ plus: 100 }, 'il vole même en arrière'], levure: [{ plus: 100 }, 'elle fait gonfler la pâte'], tartine: [{ plus: 100 }, 'le goûter donne des forces'], pliage: [{ fois: 2 }, 'chaque pliage double'], cerveau: [{ fois: 2 }, 'deux têtes valent mieux qu’une'],
-    scarabee: [{ bouclier: 300 }, 'il porte cent fois son poids'], squelette: [{ bouclier: 300 }, 'une charpente solide'], tardigrade: [{ bouclier: 500 }, 'il résiste à tout'], hexagone: [{ bouclier: 200 }, 'aucun trou entre les cases'], sapin: [{ bouclier: 200 }, 'il tient tout l’hiver'], flocon: [{ bouclier: 100 }, 'six branches de glace'], salamandre: [{ bouclier: 200 }, 'sa peau la protège'],
-    cameleon: [{ esquive: true }, 'on ne le voit plus'], pieuvre: [{ esquive: true }, 'elle se déguise'], seiche: [{ esquive: true }, 'ses couleurs hypnotisent'], 'grenouille-verre': [{ esquive: true }, 'elle est transparente'], 'chauve-souris': [{ esquive: true }, 'elle entend venir le coup'], 'feu-follet': [{ esquive: true }, 'il disparaît'], oignon: [{ esquive: true }, 'il fait pleurer celui d’en face'],
-    axolotl: [{ soin: 500 }, 'il fait repousser ce qui est abîmé'], arbres: [{ soin: 400 }, 'les arbres s’entraident'], dauphin: [{ soin: 300 }, 'il soutient ses amis'], quokka: [{ soin: 300 }, 'son sourire redonne le moral'], 'fou-rire': [{ soin: 300 }, 'rire fait du bien']
+    'poisson-archer': [{ plus: 200 }, 'il vise juste'], araignee: [{ plus: 200 }, 'sa soie retient tout'], vampire: [{ plus: 200 }, 'elle sent la chaleur'], baudroie: [{ plus: 200 }, 'sa lumière attire'], renne: [{ plus: 200 }, 'ses sabots ne glissent pas'], pakicetus: [{ plus: 200 }, 'l’ancêtre des baleines court vite'],
+    taupe: [{ plus: 100 }, 'elle creuse un passage'], colibri: [{ plus: 100 }, 'il vole même en arrière'],
+    scarabee: [{ bouclier: 300 }, 'il porte cent fois son poids'], tardigrade: [{ bouclier: 500 }, 'il résiste à tout'], salamandre: [{ bouclier: 200 }, 'sa peau la protège'],
+    cameleon: [{ esquive: true }, 'on ne le voit plus'], pieuvre: [{ esquive: true }, 'elle se déguise'], seiche: [{ esquive: true }, 'ses couleurs hypnotisent'], 'grenouille-verre': [{ esquive: true }, 'elle est transparente'], 'chauve-souris': [{ esquive: true }, 'elle entend venir le coup'],
+    axolotl: [{ soin: 500 }, 'il fait repousser ce qui est abîmé'], dauphin: [{ soin: 300 }, 'il soutient ses amis'], quokka: [{ soin: 300 }, 'son sourire redonne le moral']
   };
   // des liens vrais, dans l'histoire ou dans la nature. Sources : prisme, Royal Society 1672 ; Stevin, De Beghinselen der Weeghconst, 1586 ; Ahmès, papyrus Rhind ;
   // Brahmagupta, 628 ; Tesla, Colorado Springs, 1899 ; chaleur de la Terre, KamLAND 2011 ; Einstein, 1905 (lumière) et 1915 (gravité).
@@ -37,7 +37,7 @@ window.Equipement = (function () {
   const fort = id => { const s = SAIT[id]; if (!s) return 'ce que tu sais'; const m = Math.max(s.maths, s.logique, s.sciences); return ['maths', 'logique', 'sciences'].filter(k => s[k] === m).slice(0, 2).join(' et '); };
   // sans lumière, un prisme, une loupe ou un miroir ardent ne font que la moitié de leur force
   const LUMIERE = ['soleil', 'lumiere', 'arc-en-ciel', 'orage', 'aurore'], BESOIN = { prisme: LUMIERE, loupe: LUMIERE, 'miroir-archimede': LUMIERE };
-  const estPersonne = c => c.famille === 'savants' || AUTRES_GENS.indexOf(c.id) >= 0, estEnergie = c => ENERGIES.indexOf(c.id) >= 0;
+  const estPersonne = c => c.famille === 'savants' || AUTRES_GENS.indexOf(c.id) >= 0, estEnergie = c => !!(c.effet && c.effet.energie);
 
   // « moi » : le personnage de l'enfant. Il grandit avec les étapes de savoir qu'il a comprises (evolution.html).
   function moi() {
@@ -46,8 +46,8 @@ window.Equipement = (function () {
   }
   const carte = id => id === 'moi' ? moi() : A.parId[id], ai = id => id === 'moi' || !!A.lire().cartes[id];
   const gens = tout => [moi()].concat(A.persos.filter(c => estPersonne(c) && (tout || ai(c.id))));
-  const energies = tout => A.persos.filter(c => estEnergie(c) && (tout || ai(c.id)));
-  const outils = tout => A.atouts.concat(A.persos.filter(c => COMPAGNONS[c.id])).filter(c => tout || ai(c.id));
+  const energies = tout => A.atouts.filter(c => estEnergie(c) && (tout || ai(c.id)));
+  const outils = tout => A.atouts.filter(c => !estEnergie(c)).concat(A.persos.filter(c => COMPAGNONS[c.id])).filter(c => tout || ai(c.id));
   const membres = e => [e.perso, e.energie].concat(e.cartes).filter(Boolean);
   const lien = (a, b) => (DUOS.find(d => (d[0] === a && d[1] === b) || (d[0] === b && d[1] === a)) || [])[2] || '';
   function duo(e, id) { const b = membres(e).filter(x => x !== id && lien(x, id))[0]; return b ? { avec: b, texte: lien(b, id) } : null; }
@@ -58,7 +58,7 @@ window.Equipement = (function () {
   const prix = x => x.fois ? (x.fois > 2 ? 3 : 2) : x.plus ? (x.plus >= 700 ? 4 : x.plus >= 500 ? 3 : x.plus > 200 ? 2 : 1) : x.annule ? 4 : x.esquive ? 3 : 2;
   const cout = (e, id) => Math.max(1, prix(effet(e, id)) - (duo(e, id) ? 1 : 0));
   const court = x => x.plus ? '+ ' + A.nombre(x.plus) : x.fois ? '× ' + x.fois : x.bouclier ? '− ' + A.nombre(x.bouclier) : x.annule ? '× 0' : x.moitie ? '÷ 2' : x.soin ? '+ ' + A.nombre(x.soin) + ' vie' : 'esquive';
-  const pourquoi = c => c.sorte === 'perso' ? COMPAGNONS[c.id][1] : '';
+  const pourquoi = c => c.sorte === 'perso' ? COMPAGNONS[c.id][1] : c.pourquoi || '';
   const force = c => Math.round(c.pv / 1000) * 100, vie = (e, etoiles) => carte(e.perso).pv + 200 * duos(e).length + 100 * (etoiles || 0);
   const enchainer = (n, l) => l.reduce((x, y) => y.plus ? x + y.plus : x * y.fois, n);
   function ordres(l) { return l.length < 2 ? [l] : l.reduce((s, x, i) => s.concat(ordres(l.slice(0, i).concat(l.slice(i + 1))).map(r => [x].concat(r))), []); }

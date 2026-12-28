@@ -10,7 +10,21 @@ Le sommaire seulement : une ligne par ticket, dans l’ordre. Plusieurs sessions
 Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’abord dans `tickets/DEMANDES.md`, puis la traiter. Règles, dont « Travailler à plusieurs » : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
 ## D’urgence (demandé le 26 décembre)
-- [B1](tickets/B1.md) Bilingual games: French and English
+- [B2](tickets/B2.md) English, games 1: falling and flying, music, times tables, food
+- [B3](tickets/B3.md) English, games 2: food, time, what things are made of
+- [B4](tickets/B4.md) English, games 3: matter, stories, talking to machines, writing
+- [B5](tickets/B5.md) English, games 4: writing, other people’s eyes, the past, the city
+- [B6](tickets/B6.md) English, games 5: the city, staying safe, flags, first numbers
+- [B7](tickets/B7.md) English, games 6: numbers and thinking
+- [B8](tickets/B8.md) English, games 7: reading and writing (games that teach French)
+- [B9](tickets/B9.md) English, games 8: science, body and nature
+- [B10](tickets/B10.md) English, games 9: nature and outdoors
+- [B11](tickets/B11.md) English, games 10: music and stage
+- [B12](tickets/B12.md) English, games 11: art, making, trades
+- [B13](tickets/B13.md) English, games 12: Christmas games, Chinese, and the two big ones
+- [B14](tickets/B14.md) English, games 13: the ten games other sessions held on 28 December
+- [B15](tickets/B15.md) English, the remaining shared pages
+- [B16](tickets/B16.md) English pages found by search engines (hreflang)
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
 - [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments, le dehors et les six épreuves sont faits ; reste l’essai sur une vraie tablette, avec l’auteur)
 
@@ -51,13 +65,14 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [D14](tickets/D14.md) The island: a real place, one road, a logic
+- [E7](tickets/E7.md) Big maps: a drawing that says what it means
+- [H28](tickets/H28.md) Et avec tes briques ? Fractions d’une brique, façade en miroir, plan incliné
 - [V6](tickets/V6.md) Fewer deployments: collect in pre-prod, go online twice a day
 - [K43](tickets/K43.md) Seed: who decides the price? Several sellers
 - [K44](tickets/K44.md) Seed: can you think it without the word?
 - [K45](tickets/K45.md) Seed: is there a biggest number? Infinity
-- [K42](tickets/K42.md) Famous quotes a child can remember
 - [V5](tickets/V5.md) Drapeaux jumeaux : relire les sources en entier, et de vraies photos
-- [H27](tickets/H27.md) Et avec tes briques ? La suite : balance, plan incliné, voûte, village, fractions, symétrie
 - [GR35](tickets/GR35.md) Jouer ensemble : faire relire les instruments du monde
 - [S1](tickets/S1.md) À l'auteur : un site dédié aux jeux, se faire connaître, et plus tard la publicité
 - [GR26](tickets/GR26.md) Le safari : ce qui reste après GR23, et retrouver de la marge

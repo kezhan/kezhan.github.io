@@ -44,13 +44,14 @@
   }
   function rarete(c) {
     if (c.sorte === 'perso') return c.pv >= 8000 ? 'legendaire' : c.pv >= 3000 ? 'rare' : 'commune';
-    return c.effet.fois || c.effet.annule || c.effet.moitie ? 'rare' : 'commune';
+    return c.rarete || (c.effet.fois || c.effet.annule || c.effet.moitie ? 'rare' : 'commune');
   }
   var NOM_RARETE = { commune: 'Commune', rare: 'Rare', legendaire: 'Légendaire' }, NOM_SORTE = { pouvoir: 'Pouvoir', outil: 'Outil' };
   function effet(c) {
     var e = c.effet;
-    return e.plus ? '+' + nombre(e.plus) + ' PV à ta carte' : e.fois ? 'PV de ta carte × ' + e.fois : e.bouclier ? '−' + nombre(e.bouclier) + ' PV à la carte adverse' :
-      e.annule ? 'PV de la carte adverse × 0' : e.moitie ? 'PV de la carte adverse ÷ 2' : 'Esquive : la prochaine attaque adverse rate';
+    return e.plus ? '+' + nombre(e.plus) + ' à ta frappe' : e.fois ? 'Ta frappe × ' + e.fois : e.bouclier ? '−' + nombre(e.bouclier) + ' au coup adverse' :
+      e.soin ? 'Rend ' + nombre(e.soin) + ' PV à ton personnage' : e.energie ? 'Donne l’énergie de tes attaques' :
+      e.annule ? 'Coup adverse × 0' : e.moitie ? 'Coup adverse ÷ 2' : 'Esquive : le coup adverse rate';
   }
 
   // L'attaque et la défense d'une carte, d'après ses PV et sa famille : les unes frappent fort, les autres encaissent.
@@ -73,11 +74,11 @@
     var texte = (c.decrit ? '<p class="decrit">' + echappe(c.decrit) + '</p>' : '') + '<p class="fait">' + echappe(c.fait) + '</p>';
     var corps = o.cachee ? '<p class="mystere">' + NOM_RARETE[rarete(c)] + '</p>' :
       (perso ? '<div class="texte"><p class="stat">' + echappe(c.stat) + '</p>' + texte + '</div><p class="attaque">' + echappe(c.attaque) + '</p>'
-             : '<div class="texte"><p class="stat effet">' + echappe(effet(c)) + '</p>' + texte + '</div>');
+             : '<div class="texte"><p class="stat effet">' + echappe(effet(c)) + '</p>' + (c.stat ? '<p class="stat">' + echappe(c.stat) + '</p>' : '') + texte + '</div>');
     return '<article class="' + classes + '" data-id="' + c.id + '"><div class="face">' +
       '<header><b class="nom">' + (o.cachee ? '???' : echappe(c.nom)) + '</b>' + (c.surnom && !o.cachee ? '<small class="surnom">' + echappe(c.surnom) + '</small>' : '') + '</header>' +
       '<div class="image"><img src="images/' + image(c) + '.webp" alt="" loading="lazy" draggable="false" onerror="this.style.visibility=\'hidden\'">' +
-      (o.cachee ? '' : '<span class="type">' + (perso ? echappe(c.type) : NOM_SORTE[c.sorte]) + '</span>') +
+      (o.cachee ? '' : '<span class="type">' + (perso ? echappe(c.type) : c.effet.energie ? 'Énergie' : NOM_SORTE[c.sorte]) + '</span>') +
       (perso && !o.cachee ? '<span class="pv"><small>PV</small> ' + nombre(c.pv) + '</span><span class="forces"><i>⚔️ ' + nombre(forces(c, etoiles).attaque) + '</i><i>🛡️ ' + nombre(forces(c, etoiles).defense) + '</i></span>' : '') + '</div>' + corps +
       '<footer><span>n° ' + c.numero + (o.cachee || !perso || !window.Tresors || !Tresors.a(c.id, 0) ? '' : ' ' + Tresors.rangee(c.id, c.etage ? c.etage[0] + 1 : null)) + (c.etage && !o.cachee && !(window.Tresors && Tresors.a(c.id, 0)) ? ' <b class="pas" aria-label="étape ' + (c.etage[0] + 1) + ' sur ' + c.etage[1] + '">' + '◆'.repeat(Math.min(6, c.etage[0] + 1)) + '◇'.repeat(Math.max(0, Math.min(6, c.etage[1]) - c.etage[0] - 1)) + '</b>' : '') + '</span><span class="etoiles">' + (o.cachee ? '' : '★'.repeat(etoiles) + '<i>' + '★'.repeat(3 - etoiles) + '</i>') + '</span></footer>' +
       '</div></article>';
@@ -110,11 +111,12 @@
   // Ce que fait un pouvoir ou un outil, en mots : « −300 PV » ne se lit pas à 4 ans, et la voix le lirait mal.
   function effetDit(c) {
     var e = c.effet;
-    return e.plus ? 'Elle ajoute ' + e.plus + ' points de vie à ta carte.' : e.fois ? 'Elle multiplie par ' + e.fois + ' les points de vie de ta carte.' :
-      e.bouclier ? 'Elle enlève ' + e.bouclier + ' points de vie à la carte adverse.' : e.annule ? 'Elle enlève tous les points de vie de la carte adverse.' :
-      e.moitie ? 'Elle enlève la moitié des points de vie de la carte adverse.' : 'Elle annule la manche : personne ne marque.';
+    return e.plus ? 'Elle ajoute ' + e.plus + ' à ta frappe.' : e.fois ? 'Elle multiplie ta frappe par ' + e.fois + '.' :
+      e.soin ? 'Elle rend ' + e.soin + ' points de vie à ton personnage.' : e.energie ? 'Elle donne à ton personnage l’énergie de ses attaques.' :
+      e.bouclier ? 'Elle enlève ' + e.bouclier + ' au coup de l’adversaire.' : e.annule ? 'Elle arrête tout le coup de l’adversaire.' :
+      e.moitie ? 'Elle enlève la moitié du coup de l’adversaire.' : 'Le coup de l’adversaire rate.';
   }
-  function carteDite(c) { return c.nom + '. ' + (c.sorte === 'perso' ? c.stat.replace(/[.\s]*$/, '. ') : effetDit(c) + ' ') + (c.decrit ? c.decrit + ' ' : '') + c.fait; }
+  function carteDite(c) { return c.nom + '. ' + (c.sorte === 'perso' ? c.stat.replace(/[.\s]*$/, '. ') : effetDit(c) + ' ' + (c.stat ? c.stat.replace(/[.\s]*$/, '. ') : '')) + (c.decrit ? c.decrit + ' ' : '') + c.fait; }
   function dire(texte) {
     if (muet || !window.speechSynthesis) return;
     texte = texte.replace(/(^|[\s\u00a0])[−-](?=\d)/g, '$1moins ').replace(/\s*×\s*/g, ' fois ').replace(/\s*\+\s*(?=\d)/g, ' plus ');   // « Bouclier −300 », « Puissance ×3 »
@@ -257,5 +259,5 @@
 
   window.Album = { lire: lire, ecrire: ecrire, un: un, tous: tous, nombre: nombre, hasard: hasard, melange: melange, faux: faux, echappe: echappe, age: age, rarete: rarete,
     effet: effet, carte: carte, image: image, dire: dire, ecran: ecran, redire: redire, taire: taire, boutonRedire: boutonRedire, carteDite: carteDite, son: son, gagner: gagner, etoile: etoile, paquets: paquets, ouvrir: ouvrir, fenetre: fenetre, barre: barre, demarrer: demarrer, forces: forces, parId: PAR_ID,
-    persos: CARTES.filter(function (c) { return c.sorte === 'perso'; }), atouts: CARTES.filter(function (c) { return c.sorte !== 'perso'; }) };
+    persos: CARTES.filter(function (c) { return c.sorte === 'perso'; }), secrets: CARTES.filter(function (c) { return c.question; }), atouts: CARTES.filter(function (c) { return c.sorte !== 'perso'; }) };
 })();
