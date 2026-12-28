@@ -897,6 +897,17 @@ Consulté le 27 décembre 2026. **Extraits de recherche seulement** : ni educati
 - 22 lignes, celles « à partir de 5 ans ». Celles qui commencent par « À relire dans le texte officiel : » disent l'idée du programme, pas ses mots ; les autres reprennent des mots lus dans un extrait. La liste n'est donc pas garantie complète.
 - Limites : soupeser, verser, ranger de vrais objets et tracer au crayon ne se font pas à l'écran ; l'essai « en vrai » de chaque ligne prend le relais.
 
+## Le cahier, petite et moyenne section de maternelle (jeu-programme/programmes/fr-ps-*.js et fr-ms-*.js, ticket P4)
+Consulté le 28 décembre 2026. **Extraits de recherche seulement** : le ministère, eduscol, Légifrance et les sites d'académies ne s'ouvraient pas depuis la session. Aucun texte n'a été lu en entier.
+
+- Maths : annexe 2 du BO n° 41 du 31 octobre 2024 (acquisition des premiers outils mathématiques). Langage : annexe 1 du même BO (développement et structuration du langage oral et écrit). Version consolidée : [eduscol](https://eduscol.education.gouv.fr/sites/default/files/document/programme-cycle-1-consolide-127565.pdf).
+- **À relire en premier** : un nouveau programme de maternelle semble avoir paru au [BO n° 19 du 7 mai 2026](https://www.education.gouv.fr/bo/2026/Hebdo19/MENE2608627A) (arrêté du 16 avril 2026). Vu dans des résultats de recherche seulement. S'il change ces deux domaines, les lignes sont à revoir, celles de la grande section aussi.
+- Extraits venus de résumés : [Teetsh](https://teetsh.com/referentiels/france/cycle1/acquisition-des-premiers-outils-mathematiques/), [Maitresse Lunicole](https://maitresselunicole.fr/wp-content/uploads/2024/11/resume-par-tranches-dage-programme-denseignement-pour-lacquisition-des-premiers-outils-mathematiques-du-cycle-1-2024.pdf), et d'autres sites de classe.
+- 19 lignes en petite section, 20 en moyenne section. Les lignes sans mot lu dans un extrait commencent par « À relire dans le texte officiel : ». Le programme parle en âges, pas en sections : le partage entre les deux classes est en partie le nôtre. Les rimes, vues à partir de cinq ans, n'y sont pas.
+- **De mémoire, à relire** : les débuts de comptines traditionnelles.
+- **À écouter sur une vraie tablette** : les syllabes dites une à une. La voix lit de petits mots choisis pour sonner juste (« bas, long » pour « ballon ») ; personne ne les a encore entendues.
+- Limites : parler en phrases, soupeser, tracer au crayon ne se font pas à l'écran ; l'essai « en vrai » de chaque ligne prend le relais.
+
 ## Le cahier, français du CP (jeu-programme/programmes/fr-cp-francais.js, ticket P8)
 Consulté le 27 décembre 2026. **Extraits de recherche seulement** : ni education.gouv.fr, ni eduscol, ni les copies d'académies ne s'ouvraient depuis la session. Toutes les lignes commencent par « À relire dans le texte officiel : » et disent l'idée du programme, pas ses mots. La liste n'est donc pas garantie complète.
 
