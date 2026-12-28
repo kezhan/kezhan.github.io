@@ -211,3 +211,15 @@ button.bon { background: #dff5e7 !important; border-color: var(--vert) !importan
   #choisir { margin-top: 10px; } #classes .carte b { font-size: 17px; } .balances .choix .img { width: 190px; }
   .grandmodele svg { height: 110px; } .bandes .choix .img { width: 300px; padding: 3px; min-height: 44px; } .bandes .choix { gap: 6px; } .avecnombre { flex-direction: row; justify-content: center; } .avecnombre svg:first-child { width: 80px; flex: none; }
 }
+
+/* ---------- répondre à la main (a-la-main.js) : l'invitation prend la place du clavier ---------- */
+.a-la-main > :not(.main), .ecrit-main ~ #bas > #ok { display: none !important; }
+.main { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; width: 100%; } .main:empty { display: none; } .main > .petit { flex: 1 0 100%; margin: 0; text-align: center; font-size: 18px; }
+.crayon svg, .auclavier svg, .valide svg { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.main .grand { min-height: 76px; padding: 10px 28px; border-radius: 38px; font-size: 24px; } .main .grand svg { width: 38px; height: 38px; } .main.charge .crayon svg { animation: ecrit .5s ease-in-out infinite alternate; } @keyframes ecrit { to { transform: translate(4px, -3px) rotate(-8deg); } }
+.lu { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 22px; } .lu p { margin: 0; font-size: 22px; } .lu b { font-size: 32px; } .encre { width: auto; max-width: min(300px, 80%); height: 92px; padding: 6px 12px; border-radius: 14px; background: #fffdf6; box-shadow: inset 0 0 0 2px var(--bord); fill: none; stroke: #1f2f9c; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.main .valide { background: var(--vert); box-shadow: 0 4px 0 #1f6b45, var(--ombre); }
+.geste { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 16px; margin-top: 6px; padding-top: 6px; border-top: 2px dashed #9ed6b5; } .geste p { margin: 0; font-weight: 700; }
+.lettre { height: 78px; width: auto; border-radius: 12px; background: #fff; fill: none; stroke: #1f2f9c; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; } .lettre .lg { stroke: #cfd6f6; stroke-width: 3; } .lettre path:not(.lg) { stroke-dasharray: 1; stroke-dashoffset: 1; animation: geste 1.1s ease-in-out forwards; } @keyframes geste { to { stroke-dashoffset: 0; } }
+@media (max-height: 520px) { .main { gap: 8px 12px; } .main .grand { min-height: 60px; font-size: 20px; } .encre { height: 60px; } .lu p { font-size: 18px; } .lu b { font-size: 26px; } .lettre { height: 54px; } .geste { margin-top: 3px; padding-top: 3px; } }
+@media (prefers-reduced-motion: reduce) { .lettre path:not(.lg) { animation: none; stroke-dashoffset: 0; } .main.charge .crayon svg { animation: none; } }
