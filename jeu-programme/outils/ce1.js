@@ -8,7 +8,7 @@ const D = opt('captures'), [PART, SUR] = (opt('part') || '1/1').split('/').map(N
 const CE = opt('classe') || 'fr-ce1-maths', NIVEAU = CE === 'fr-gs-maths' ? 'Grande section' : CE.split('-')[1].toUpperCase(), FR = /francais$/.test(CE); // ce2.js, gs.js et francais.js s'en servent aussi
 // --aussi=LxH,… : chaque question est aussi mesurée à ces tailles, dans la page de même sens (debout ou couchée)
 const AUSSI = (l, h) => opt('aussi').split(',').map(t => t.split('x').map(Number)).filter(t => t[0] > t[1] === l > h);
-const UNE = CE === 'fr-gs-maths' ? 'motifs' : CE === 'fr-ce1-francais' ? 'homoaF' : FR ? 'sujetF' : 'relation';
+const UNE = CE === 'fr-gs-maths' ? 'motifs' : CE === 'fr-ce1-francais' ? 'homoaF' : CE === 'fr-ce2-francais' ? 'roleF' : FR ? 'sujetF' : 'relation';
 let n = 0, ko = 0; const dits = {}, ok = (v, t) => { n++; if (!v) { ko++; const c = t.replace(/ \d /, ' '); if (!dits[c]) console.log('✗ ' + t); dits[c] = 1; } };
 const srv = http.createServer((q, r) => { let f = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (/\/$/.test(f)) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
 const chiffres = async (c, x) => { for (const d of String(x)) await c('[data-t="' + d + '"]'); };
@@ -47,6 +47,15 @@ Object.assign(JUSTE, {
   // le mot passe, se cache, puis on choisit ; le texte se lit, se cache, puis on répond
   eclair: async (c, q, p) => { await montrer(c, p, q); await c('.choix [data-k="' + q.bon + '"]'); }, lecture: async (c, q, p) => { ok(!await p.isVisible('.choix'), 'lecture : la question attend la fin de la lecture'); await c('[data-k="f"]'); ok(!await p.isVisible('.texte') && (await p.textContent('#dit')).replace(/\u00a0/g, ' ') === q.question, 'lecture : le texte se cache, la question est écrite'); await c('.choix [data-k="' + q.bon + '"]'); }
 });
+// les gestes du CE2 (gestes-fr-ce2.js) : ce qui est déjà posé juste après une erreur reste posé
+const reste = (p, x) => p.locator(x).count();
+Object.assign(JUSTE, {
+  colorier: async (c, q) => { for (let j = 0; j < q.crayons.length; j++) { await c('[data-k="c' + j + '"]'); for (let i = 0; i < q.mots.length; i++) if (q.bon[i] === j) await c('[data-k="m' + i + '"]'); } await c('#ok'); },
+  ecrire: async (c, q) => { for (const l of q.bons[0]) await c('.lettres28 [data-k="' + l + '"]'); await c('#ok'); },
+  glisser: async (c, q, p) => { const b = q.bons[q.bons.length - 1]; for (let j = 0; j < b.length; j++) if (b[j]) { await c('[data-k="p' + j + '"]'); const k = await p.evaluate(t => [...document.querySelectorAll('.etiquettes button')].find(x => x.textContent === t).dataset.k, b[j]); await c('[data-k="' + k + '"]'); } await c('#ok'); },
+  transformer: async (c, q, p) => { for (const i of q.bon) await c('.machine [data-k="' + i + '"]'); await c('#ok'); ok((await p.locator('.machine').innerText()).includes(q.mots[q.bon[0]][1].replace(/ ([?!])/, '\u00a0$1')), 'transformer : la phrase se transforme'); },
+  faire: async (c, q) => { for (let i = 0; i < q.bon.length; i++) if (q.bon[i] >= 0) { await c('[data-k="o' + i + '"]'); await c('[data-k="p' + q.bon[i] + '"]'); } await c('#ok'); }
+});
 const montrer = async (c, p, q) => { ok(!await p.isVisible('.choix') && !await p.textContent('.ciel'), 'éclair : rien à lire avant de toucher'); await c('.volet'); await p.waitForSelector('.reponse:not(.avant)'); ok(!await p.textContent('.ciel'), 'éclair : le mot se cache'); };
 const pas = (q, d) => { const p = q.minutes || 15; return p === 1 && d >= 5 ? 5 : p; };
 // un geste faux
@@ -67,6 +76,14 @@ Object.assign(FAUX, {
   tambour: async (c, q) => { for (let i = 0; i <= q.bon; i++) await c('.tambour'); await c('#ok'); }, fondre: (c, q) => c('.choix [data-k]:not([data-k="' + q.bon + '"]):not([disabled])'), poser: (c, q, i, p) => pose(c, q, p, false), accorder: c => c('#ok'),
   relier: async (c, q) => { for (let i = 0; i < q.bon.length; i++) { await c('[data-k="g' + i + '"]'); await c('[data-k="d' + (q.bon[i] + 1) % q.bon.length + '"]'); } await c('#ok'); }, ranger: async (c, q) => { for (const o of q.items) await c('.boites [data-k="' + (o.b + 1) % q.boites.length + '"]'); await c('#ok'); },
   eclair: async (c, q, i, p) => { if (!i) await montrer(c, p, q); else { await c('.volet'); await p.waitForFunction(() => !document.querySelector('.volet').disabled); } await FAUX.choix(c, q); }, lecture: async (c, q, i) => { if (i) { await c('[data-k="r"]'); } await c('[data-k="f"]'); await FAUX.choix(c, q); }
+});
+Object.assign(FAUX, {
+  colorier: async (c, q, i) => { await c('[data-k="c0"]'); await c('[data-k="m' + q.bon.findIndex(b => b !== 0) + '"]'); await c('#ok'); },
+  ecrire: async (c, q) => { await c('.lettres28 [data-k="' + (q.bons[0][0] === 'z' ? 'e' : 'z') + '"]').catch(() => c('.lettres28 button')); await c('#ok'); },
+  // on remplit les places en évitant toutes les réponses acceptées
+  glisser: async (c, q, i, p) => { for (let j = 0; j < q.bons[0].length; j++) if (await reste(p, '.creux[data-k="p' + j + '"]')) { const t = await p.locator('.etiquettes button').evaluateAll(e => e.map(b => [b.dataset.k, b.textContent])), f = t.find(x => !q.bons.some(b => b[j] === x[1])) || t[t.length - 1]; await c('[data-k="p' + j + '"]'); await c('[data-k="' + f[0] + '"]'); } await c('#ok'); },
+  transformer: async (c, q) => { const f = q.mots.findIndex((m, i) => i !== q.levier && !q.bon.includes(i)); await c('.machine [data-k="' + (f < 0 ? q.bon[0] : f) + '"]'); await c('#ok'); },
+  faire: async (c, q, i, p) => { const o = q.bon.findIndex((b, j) => b >= 0); if (await reste(p, '[data-k="o' + o + '"]')) { await c('[data-k="o' + o + '"]'); await c('[data-k="p' + q.places.findIndex((x, j) => !q.bon.includes(j)) + '"]'); } await c('#ok'); }
 });
 async function ouvrir(nav, l, h, base) { const t = l + 'x' + h + ' ', p = await nav.newPage({ viewport: { width: l, height: h }, hasTouch: true }); p.setDefaultTimeout(8000); p.on('pageerror', e => ok(false, t + e.message)); await p.goto(base + 'jeu-programme/?presse'); if (FR) await p.click('[data-matiere="Français"]'); await p.click('[data-classe="' + CE + '"]'); return p; }
 async function lignes(nav, l, h, base, L) {

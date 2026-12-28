@@ -4,7 +4,7 @@
 (window.Programmes = window.Programmes || []).push({
   id: 'fr-ce1-francais', pays: 'France', classe: 'CE1', matiere: 'Français', dessins: true,
   carte: { dit: 'On lit plus vite, on accorde, on conjugue, on écrit des phrases.', dessin: '<svg viewBox="0 0 80 60" aria-hidden="true"><path fill="#fff" stroke="#2b3358" stroke-width="2.500" stroke-linejoin="round" d="M8 6h48v49H8z"/><path d="M15 18h26M15 29h32M15 40h17" stroke="#8fb4d8" stroke-width="3.500" stroke-linecap="round"/><path d="M15 18h12M15 29h9" stroke="#e2543b" stroke-width="3.500" stroke-linecap="round"/><g transform="rotate(38 58 32)" stroke="#2b3358" stroke-width="2.200" stroke-linejoin="round"><path fill="#f2a52b" d="M53 8h11v34H53z"/><path fill="#f7a7c0" d="M53 3h11v7H53z"/><path fill="#f6dcb4" d="M53 42h11l-5.500 11z"/></g></svg>' },
-  suite: 'Le français du CE2 n’est pas encore dans le cahier. Au CE1, lire à voix haute devant quelqu’un, écrire à la main et parler ne se font pas à l’écran : l’essai en vrai de chaque ligne sert à cela.',
+  suite: 'Au CE1, lire à voix haute devant quelqu’un, écrire à la main et parler ne se font pas à l’écran : l’essai en vrai de chaque ligne sert à cela.',
   source: { titre: 'Programme de français du cycle 2, annexe 3 du Bulletin officiel n° 41 du 31 octobre 2024',
     url: 'https://www.education.gouv.fr/sites/default/files/document/Annexe%203%20%E2%80%93%20Programme%20de%20fran%C3%A7ais%20du%20cycle%202-403818.pdf' },
   parties: [
