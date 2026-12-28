@@ -10,7 +10,7 @@
 .mission .quoi { color: #4a2a16; margin-top: 5px; padding-inline: 4px; }
 .mission .etoiles { margin-top: 5px; padding: 1px 9px 2px; border-radius: 99px; background: #5a321d; } .etoiles i { color: #ffc94d; } .mission .etoiles i.vide { color: #a97b57; }
 .mission.faite { box-shadow: inset 0 0 0 3px #2c7a45, inset 0 12px 14px -4px rgba(70, 35, 12, .55); } .mission.faite .etoiles { background: #2c6a40; }
-@media (orientation: landscape) { #liste, body:not([data-age="4"]) #liste { grid-template-columns: repeat(5, minmax(0, 1fr)); } #liste[data-n="8"] { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } #liste[data-n="9"], #liste[data-n="11"], #liste[data-n="12"] { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } #liste[data-n="9"] { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+@media (orientation: landscape) { #liste, body:not([data-age="4"]) #liste { grid-template-columns: repeat(5, minmax(0, 1fr)); } #liste[data-n="8"] { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } #liste[data-n="11"], #liste[data-n="12"] { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
 @media (orientation: landscape) and (max-height: 480px) { #liste { padding: 6px; gap: 6px; border-width: 4px; } #bureau { padding-bottom: 10px; gap: 6px; } .mission { min-height: 0; padding-block: 6px 5px; } .mission .im { width: 44px; } .mission .quoi { display: none; } .mission b { font-size: 14px; } .fronton h2 { font-size: 18px; } .fronton #grade { margin-top: 5px; } .mission .etoiles { font-size: 12px; margin-top: 4px; padding-block: 0 1px; } }
 @media (max-width: 420px) { #liste { padding: 7px; gap: 8px; border-width: 4px; } }
 
