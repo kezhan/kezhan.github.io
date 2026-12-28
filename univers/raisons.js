@@ -1135,6 +1135,36 @@
   de('l:cyrano', {
     'j:jeu-recits': 'On se moque de son nez ? Cyrano s’en moque bien mieux lui-même. Entre en scène, et essaie ses tons un par un.'
   });
+  de('m:jasmin', {
+    'j:jeu-grandes-musiques': 'Une branche fleurit note après note, au-dessus d’un étang. Entre dans le jardin, et suis la flûte du doigt.'
+  });
+  de('m:agbadza', {
+    'j:jeu-grandes-musiques': 'Douze petits cercles s’allument à tour de rôle. Entre dans la ronde, et prends la place de la cloche.'
+  });
+  de('m:geetham', {
+    'j:jeu-grandes-musiques': 'Des lampes à huile s’allument avec le chant. Entre dans la cour, et enlève le bourdon : que reste-t-il ?'
+  });
+  de('m:lamma', {
+    'j:jeu-grandes-musiques': 'Une cour, des lanternes, une branche de saule. Entre, et essaie de marcher sur dix temps.'
+  });
+  de('m:prelude', {
+    'j:jeu-grandes-musiques': 'Chaque note éclaire un morceau de vitrail. Entre, joue tout ensemble, et entends ce que les perles changeaient.'
+  });
+  de('m:aloha', {
+    'j:jeu-grandes-musiques': 'La mer se soulève avec le refrain. Entre, enlève le chœur, puis fais-le revenir.'
+  });
+  de('m:feuille', {
+    'j:jeu-grandes-musiques': 'Les feuilles d’érable tombent à côté du pas. Entre, remets-les tout droit… et la danse s’arrête !'
+  });
+  de('m:etoiles', {
+    'j:jeu-grandes-musiques': 'Une étoile s’allume à chaque note. Entre sous le ciel de Mozart, et dirige les gammes qui filent.'
+  });
+  de('m:larmes', {
+    'j:jeu-grandes-musiques': 'Un rideau rouge, une grille, des gouttes qui tombent. Entre au théâtre, et écoute les silences.'
+  });
+  de('m:cafard', {
+    'j:jeu-grandes-musiques': 'Des papiers découpés dansent au-dessus de la rue. Entre dans le défilé du petit cafard, et mène la fanfare !'
+  });
   de('r:main', {
     'j:jeu-regards': 'Pose la main, souffle la couleur, retire la main : à l’atelier des regards, c’est le vide qui devient l’image.',
     'j:jeu-musee': 'Dans la grotte Chauvet aussi, il y a des mains sur la roche. Elles ont plus de trente mille ans, et l’on voit encore les doigts.'
