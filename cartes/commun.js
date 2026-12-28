@@ -197,9 +197,10 @@
     var site = location.href.split(/[?#]/)[0].replace(/cartes\/[^\/]*$/, ''), ref = document.referrer, d = ref.indexOf(site) === 0 ? ref.slice(site.length).split('/')[0] : '', v = '';
     try {
       if (/^(jeu-[\w-]+|partitions|calendriers-avent)$/.test(d)) sessionStorage.setItem('cartes-venu-de', ref);
+      else if (d === 'academia') sessionStorage.setItem('cartes-venu-de', site + 'academia/?retour');      // une carte gagnée dans une maison du village : on y revient
       else if (d !== 'cartes') sessionStorage.removeItem('cartes-venu-de');
       v = sessionStorage.getItem('cartes-venu-de') || '';
-    } catch (e) { v = /^(jeu-|partitions|calendriers-avent)/.test(d) ? ref : ''; }
+    } catch (e) { v = d === 'academia' ? site + 'academia/?retour' : /^(jeu-|partitions|calendriers-avent)/.test(d) ? ref : ''; }
     return v.indexOf(site) === 0 ? v : '';
   }
 

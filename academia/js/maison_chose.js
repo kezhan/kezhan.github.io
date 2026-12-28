@@ -52,7 +52,7 @@ function annoncerChose(texte, langue){
 
 function ouvrirChose(c){
   const p = P(); if (!p || !c) return;
-  if (c.lunette && typeof ouvrirCoupole === "function") { voirChose(c); return ouvrirCoupole(); }
+  if (c.lunette && typeof ouvrirCoupole === "function") { voirChose(c); montrerCarteObjet(c, document.querySelector("#coupole .coupole-boutons")); return ouvrirCoupole(); }
   CHOSE.c = c;
   montrer("chose");
   $("chose").dataset.region = c.region;
@@ -66,12 +66,13 @@ function ouvrirChose(c){
   $("panneauChose").classList.add("cache");
   const n = voirChose(c);
   dessinerBoutonChose();
+  const carte = montrerCarteObjet(c, document.querySelector("#chose .chantier-bas"));   // its card (js/cartes_objets.js)
   if (!calme()) i.animate([{transform: "scale(.8)", opacity: .3}, {transform: "scale(1.05)", opacity: 1, offset: .7}, {transform: "scale(1)"}], {duration: 420, easing: "ease-out"});
   if (typeof jouerSon === "function") jouerSon("scintille");
   // its name (in the house's language first), a true thing, then what to do
   const petit = p.age <= 5, dits = (petit && c.petit) || c.dits, dit = dits[(n - 1) % dits.length], m = motChose(c);
   const nom = m ? `« ${m.mot} » : c'est « ${m.sens} », en ${m.nom} ! ` : "";
-  const suite = !etincelleChose(c) ? " Reviens demain : j'aurai une nouvelle étincelle pour toi !"
+  const suite = carte ? " Et tu gagnes sa carte ! Touche-la pour essayer l'objet." : !etincelleChose(c) ? " Reviens demain : j'aurai une nouvelle étincelle pour toi !"
     : petit ? " Touche le gros bouton pour jouer !" : " Un exercice, pour gagner une étincelle ?";
   return annoncerChose((c.intro || "") + nom + dit + suite, m && m.langue);   // intro: a find, a visitor (js/surprises.js)
 }
