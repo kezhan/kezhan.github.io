@@ -3270,14 +3270,16 @@ De mémoire, sans source cherchée : Sherlock Holmes inventé par Conan Doyle, l
 
 Les images des cartes à jouer sont dessinées et inventées : ni vraie personne, ni vraie nouvelle.
 
-### La vraie image montrée
+### Les vraies images montrées
 
-- `vraies/gras.webp` : [Point de vue du Gras](https://commons.wikimedia.org/wiki/File:View_from_the_Window_at_Le_Gras,_Joseph_Nic%C3%A9phore_Ni%C3%A9pce.jpg), Nicéphore Niépce, vers 1827. Notice lue : domaine public ; version au contraste renforcé vers 1952 par Helmut Gernsheim. Le jeu le dit à l’enfant.
+Notices de Wikimedia Commons lues le 28 décembre 2026 ; chacune y est marquée « domaine public ».
 
-### Les images qui manquent encore
+- `vraies/gras.webp` : [Point de vue du Gras](https://commons.wikimedia.org/wiki/File:View_from_the_Window_at_Le_Gras,_Joseph_Nic%C3%A9phore_Ni%C3%A9pce.jpg), Nicéphore Niépce, vers 1827. Version au contraste renforcé vers 1952 par Helmut Gernsheim : le jeu le dit à l’enfant.
+- `vraies/rue.webp`, et le même coin agrandi, `vraies/ruePres.webp` : [Boulevard du Temple](https://commons.wikimedia.org/wiki/File:Boulevard_du_Temple_by_Daguerre.jpg), Louis Daguerre, 1838. La notice situe le cireur et son client en bas à gauche.
+- `vraies/fees.webp` : [le dessin du livre de 1914](https://commons.wikimedia.org/wiki/File:Cottingley_fairies_illustration.jpg) qui a servi de modèle, Claude A. Shepperson (1867-1921), *Princess Mary’s Gift Book*. Les photos des deux cousines ne sont pas montrées : Elsie Wright serait morte en 1988 (de mémoire), leurs droits en Europe ne sont pas sûrs.
 
-Wikimedia a refusé le téléchargement (réponse 429), même en espaçant les demandes. À leur place, le musée montre un panneau écrit, jamais une fausse image.
+### L’image qui manque encore
 
-- `rue` : [Boulevard du Temple](https://commons.wikimedia.org/wiki/File:Boulevard_du_Temple_by_Daguerre.jpg), Daguerre, 1838, domaine public (notice lue).
-- `fees` : [le dessin du livre de 1914](https://commons.wikimedia.org/wiki/File:Cottingley_fairies_illustration.jpg) qui a servi de modèle, Claude A. Shepperson (1867-1921), domaine public (notice lue). Les photos des deux cousines ne sont pas montrées : Elsie Wright serait morte en 1988 (de mémoire), leurs droits en Europe ne sont pas sûrs.
+Wikimedia a refusé le téléchargement (réponse 429), même en espaçant les demandes. À sa place, le musée montre un panneau écrit, jamais une fausse image.
+
 - `ronde` : [La Ronde de nuit](https://commons.wikimedia.org/wiki/File:Rembrandt_-_Nachtwacht_-_SK-C-5.jpg), Rembrandt, 1642, domaine public (notice lue).

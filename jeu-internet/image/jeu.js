@@ -62,7 +62,7 @@
     document.body.className = 'e-stand'; document.body.dataset.ecran = id; $('#accueil').hidden = true; $('#stand').hidden = false; $('#maison').hidden = false; $('#retour').hidden = true; $('#titre').textContent = insec(x.titre); history.replaceState(null, '', '#' + id); entrer(); tout(); scrollTo(0, 0); dit(v(etape().dit, e), 'cherche', aussi());
   }
   function scene() {
-    var z = $('#scene'), a = document.activeElement, f = a && z.contains(a) && a.dataset ? (a.dataset.p ? '[data-p="' + a.dataset.p + '"]' : '[data-g="' + a.dataset.g + '"]') : null, i = x.q === 'musee' && C.IMAGES[x.image];
+    var z = $('#scene'), a = document.activeElement, f = a && z.contains(a) && a.dataset ? (a.dataset.p ? '[data-p="' + a.dataset.p + '"]' : '[data-g="' + a.dataset.g + '"]') : null, i = x.q === 'musee' && e.livre !== false && C.IMAGES[x.image];
     z.innerHTML = '<svg viewBox="0 0 360 300" role="group" aria-label="' + insec(x.titre + (i ? '. ' + i.titre : '')) + '">' + x.scene(e) + '</svg>'; z.classList.toggle('montrer', !!(etape() && etape().touche));
     qsa('[data-g]', z).forEach(function (g) { if (!(etape() && etape().touche) && !x.enquete) { g.removeAttribute('tabindex'); g.removeAttribute('role'); g.removeAttribute('aria-label'); } }); var fige = !etape() || !!(etape().choix || etape().touche); z.classList.toggle('fige', fige); if (fige) qsa('[data-p]', z).forEach(function (g) { g.removeAttribute('tabindex'); g.removeAttribute('role'); g.removeAttribute('data-p'); });
     if (f) { f = z.querySelector(f); if (f) f.focus({ preventScroll: true }); }
