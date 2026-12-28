@@ -24,6 +24,7 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 | L'espace des parents, les missions, les jouets, les contrôles préparés | `node joueurs/outils/{missions,jouets,prepares,questions}.js` |
 | Changer de joueur sans rien perdre | `node joueurs/outils/changer.js` |
 | L'accueil du cahier, sa carte des familles et ses ponts entre lignes (`jeu-programme/familles.js`) | `node jeu-programme/outils/chemin.js` |
+| Les gestes du cahier au vrai doigt : fils tirés, casiers, escalier, signe « reprendre » (`jeu-programme/parlants.css`) | `node jeu-programme/outils/parlants.js` |
 | Chercher et vérifier une vidéo | `python3 outils-jeux/youtube.py "…"` |
 | Les phrases luxembourgeoises et leurs sons | `node jeu-langues/outils/phrases_lod.js` |
 | L'icône de l'application | `node jeux/outils/icone.js ilot-nature` |
@@ -38,6 +39,8 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 - Un cadre dessiné autour d'un texte prend de la place : la mesure « ça tient sur une ligne » doit retirer ses marges.
 - Un lien vers une source est petit au doigt : lui donner la forme d'un bouton.
 - Sur 360 × 640, presque toute nouvelle page déborde au premier essai : commencer par là.
+- Après un glissé vif, Chrome tactile perd le toucher suivant, même sur une page nue : `touch-action: none` ne suffit pas, il faut aussi un `preventDefault` sur `touchmove` (`jeu-programme/jeu.js`). Les clics de souris d'un robot ne le voient pas.
+- `classList.add` d'une classe déjà là réveille quand même un `MutationObserver` : sans `contains` avant, la page tourne en rond.
 - Un déploiement peut rester bloqué une demi-heure et finir seul : attendre, ne rien annuler.
 - Le logiciel de rendu 3D est lent ici : une capture 3D lente n'est pas un jeu lent. Seule une vraie tablette le dit.
 
