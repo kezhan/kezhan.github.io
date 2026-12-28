@@ -1,6 +1,6 @@
 // La lignée « Voir loin » : l'œil, la lunette, le télescope à miroir, le miroir en morceaux, le télescope de l'espace. Même contrat que calculer.js.
 // À côté de chaque objet, une vue ronde montre ce qu'il voit : floue, sombre ou petite tant qu'il est mal réglé.
-import { THREE, M, piece, pave, toile, plat } from './scene.js?v=11';
+import { THREE, M, piece, pave, toile, plat } from './scene.js?v=12';
 const PI = Math.PI, h = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), un = l => l[h(0, l.length - 1)], cyl = (r, l, n = 36, r2) => new THREE.CylinderGeometry(r2 === undefined ? r : r2, r, l, n), boule = (r, n = 32) => new THREE.SphereGeometry(r, n, Math.round(n * .7)), tour = (p, n = 48) => new THREE.LatheGeometry(p.map(q => new THREE.Vector2(...q)), n), V = (...a) => new THREE.Vector3(...a), s1 = (n, mot) => n + ' ' + mot + (n > 1 ? 's' : '');
 const couche = (m, g) => { const t = new THREE.Group(); t.add(m); t.rotation.z = PI / 2; if (g) t.userData.g = g; return t; };   // un cylindre couché selon x
 const zone = (geo, g) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); m.userData.g = g; return m; };
