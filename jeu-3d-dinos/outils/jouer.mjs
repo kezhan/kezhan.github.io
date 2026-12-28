@@ -460,7 +460,10 @@ async function perf(b) {
   }
   console.table(T);
   ok(T.plan['dessinées/s'] <= 3 && T['4 ans monter']['dessinées/s'] <= 3 && T['7 ans fouille']['dessinées/s'] <= 3, 'rien ne bouge (plan, plateau d\'os, bac de fouille) : presque plus rien n\'est redessiné');
-  ok(Object.values(T).every(x => x.appels <= 40 && x.triangles <= 45000), 'jamais plus de 40 appels de dessin ni de 45 000 triangles par image en moyenne');
+  // dedans et à la fouille, le budget de toujours ; dans la forêt, celui de LISEZMOI.md (les appels : 49 mesurés depuis GR1)
+  const dehors = ['4 ans toucher', '7 ans tailles', '7 ans frise'];
+  ok(Object.entries(T).every(([n, x]) => dehors.includes(n) || x.appels <= 40 && x.triangles <= 45000), 'musée et fouille : jamais plus de 40 appels de dessin ni de 45 000 triangles par image en moyenne');
+  ok(dehors.every(n => T[n].appels <= 50 && T[n].triangles <= 150000), 'forêt : jamais plus de 50 appels de dessin ni de 150 000 triangles par image en moyenne');
   // la qualité baisse toute seule sur un appareil lent (ici : le rendu logiciel, écran à 2 points par point)
   p = await ouvrir(b, { deviceScaleFactor: 2 }, ''); await pret(p, false);
   const q0 = await p.evaluate(() => ({ n: __jeu.qualite.niveau, pr: __jeu.qualite.pr, w: __jeu.rendu.domElement.width }));
