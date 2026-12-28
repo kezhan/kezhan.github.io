@@ -1,0 +1,1 @@
+- Les fiches de pertinence, une par jeu : voir `outils-jeux/tickets/roles/pertinence.md`, contrôle `node outils-jeux/pertinence.js`.
