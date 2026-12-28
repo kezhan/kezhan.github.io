@@ -29,6 +29,10 @@
     return en(x, y, s, c(0, 0, 46, 'rgba(255,255,255,.10)') + c(0, 0, 36, ton || '#fffbe2', '', 0, 'opacity=".28"') + r(-26, -30, 52, 60, 9, '#2d3348', '#11152a', 2.4) + p('M-20 -30L-12 -42H12L20 -30Z', '#3d445e', '#11152a', 2.2) + c(0, 0, 19, '#fffbe2', '#11152a', 3) + (ton && !casse ? c(0, 0, 18, ton, '', 0, 'opacity=".93"') + e(-6, -7, 5, 4, '#fff', '', 0, 'opacity=".6"') : '') + (casse ? p('M-18 -4L-9 -7L-13 -13ZM18 6L8 9L13 14ZM2 -18L6 -9L11 -15Z', ton || '#e0322a') + p('M-18 -4L-9 -7M18 6L8 9M2 -18L6 -9', '', '#11152a', 1.4) : '')); };
   M.jarre = function (x, y, s) { return en(x, y, s, p('M-14 -32H14L11 -22C30 -14 32 14 14 32H-14C-32 14 -30 -14 -11 -22Z', '#c8743c', '#7d3f18', 2.4) + p('M-25 -2Q0 6 25 -2M-24 8Q0 16 24 8', '', '#f3dcae', 3) + e(0, -32, 14, 4, '#8f4c22', '#7d3f18', 2)); };
 
+  // une galette vue de trois quarts ; m : ce qu'il y a dessus
+  M.galette = function (x, y, s, m) { return en(x, y, s, e(0, 5, 46, 22, '#a8692a') + e(0, 0, 46, 22, '#e2a656', '#a8692a', 2.2) + e(0, 0, 37, 16, '#f7dba0') + [[-22, -4], [-6, 7], [15, -7], [24, 4], [3, -4]].map(function (q) { return e(q[0], q[1], 3.6, 1.8, '#d99a48'); }).join('') + (m || '')); };
+  M.piano = function (x, y, s) { return en(x, y, s, p('M-44 -8H40V-16C40 -34 22 -28 14 -34C6 -44 -20 -46 -44 -40Z', '#2d3348', '#11152a', 2.4) + p('M-44 -40L-30 -48C0 -50 34 -48 46 -26L40 -16C40 -34 22 -28 14 -34C6 -44 -20 -46 -44 -40Z', '#4b5670', '#11152a', 2) + r(-46, -8, 90, 15, 3, '#3d445e', '#11152a', 2.2) + r(-40, -4, 78, 9, 1, '#fffaf0', '#11152a', 1.4) + suite(12, function (i) { return p('M' + (-33.5 + i * 6.5) + ' -4V5', '', '#8a8fa6', 0.8) + (i % 7 === 2 || i % 7 === 6 ? '' : r(-35.5 + i * 6.5, -4, 4, 5, 0.5, '#11152a')); }) + p('M-36 7V40M34 7V40M4 7V32', '', '#2d3348', 5.5) + c(-36, 42, 3, '#f2b233') + c(34, 42, 3, '#f2b233')); };
+
   /* ---------- un objet par histoire ---------- */
   O.septembre = function () { return c(0, 4, 40, '#fff6dd', '#8a5a24', 3) + suite(12, function (i) { return part(0, 4, 36, -90 + i * 30, -60 + i * 30, i === 8 ? '#e2543b' : ['#a9cfe8', '#bfe0a0', '#ffd67a', '#f0a868'][Math.floor(((i + 1) % 12) / 3)], '#fff6dd', 1.6); }) + c(0, 4, 17, '#fff6dd', '#8a5a24', 2) + t(0, 12, 23, '7', '#c23a22'); };
   O.jours = function () { return c(0, 4, 40, '#1f2f63', '#101a40', 3) + D.en(-12, 6, 1, p('M8 -22A22 22 0 1 0 8 20A17 17 0 1 1 8 -22Z', '#ffe9a6')) + c(20, -12, 8, '#dd6a45') + c(17, 20, 6.500, '#f3cf8a') + e(17, 20, 12, 3, '', '#d8a860', 2.4) + c(2, -26, 2, '#fff') + c(30, 6, 1.8, '#fff') + c(-28, -14, 1.8, '#fff'); };
@@ -55,6 +59,8 @@
   O.hippopotame = function () { return M.hippo(3, 10, 0.98); };
   O.girafe = function () { return M.girafe(-6, 20, 0.64); };
   O.orange = function () { return M.orange(0, 6, 1.05); };
+  O.pizza = function () { return M.galette(0, 14, 1, p('M-32 1C-24 -14 24 -14 32 1C24 14 -24 14 -32 1Z', '#d9482f') + [[-14, -4], [8, 5], [17, -4], [-9, 6]].map(function (q) { return e(q[0], q[1], 7, 3.6, '#fff3dc'); }).join('') + p('M-2 -5Q6 -12 11 -6Q4 -2 -2 -5Z', '#4f9a45')) + p('M-14 -14C-22 -24 -8 -28 -14 -40M10 -14C2 -24 16 -28 10 -40', '', '#b7c2d2', 3.4); };
+  O.piano = function () { return M.piano(1, 4, 0.98); };
   O.the = function () { return p('M-30 -6H22C24 22 14 36 4 40H-12C-22 36 -32 22 -30 -6Z', '#fffaf0', '#3f78b8', 2.6) + p('M22 2C40 -4 42 22 16 24', '', '#3f78b8', 5) + e(-4, -6, 26, 6, '#c98a3a', '#3f78b8', 2.4) + p('M-22 12Q-14 4 -6 12T10 12', '', '#3f78b8', 2.6) + e(-4, 43, 32, 5, '#d8e6f5', '#3f78b8', 2.2) + p('M-14 -16C-22 -26 -8 -30 -14 -42M2 -16C-6 -26 8 -30 2 -42', '', '#b7c2d2', 3.6); };
   var X = { O: O, M: M, un: function (id) { return (O[id] ? O[id]() : ''); } };
   if (typeof module !== 'undefined') module.exports = X; else racine.Objets = X;

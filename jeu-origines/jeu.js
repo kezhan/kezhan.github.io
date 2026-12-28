@@ -77,7 +77,7 @@
 
   function toucher(id) { if (!m || m.fini) return; var r = m.touche(id); if (r) suite(r, false); }
   function suite(r, reste) {
-    var dans = document.activeElement && document.activeElement.closest && document.activeElement.closest('#zones, #outils'), id = dans && document.activeElement.dataset.z; if (r.note) S.note(r.note); else S.bruit(r.bruit);
+    var dans = document.activeElement && document.activeElement.closest && document.activeElement.closest('#zones, #outils'), id = dans && document.activeElement.dataset.z; if (r.note) S.note(r.note, r.force); else S.bruit(r.bruit);
     if (reste) scene(); else { peinture(); if (dans && !m.fini) { var f = (id && document.querySelector('[data-z="' + id + '"]')) || $('#zones button, #outils button, #curseur'); if (f) f.focus({ preventScroll: true }); } }
     if (m.fini) finir(r); else dit(r.bulle, r.bruit === 'non' ? 'cherche' : 'content');
   }
