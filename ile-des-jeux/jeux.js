@@ -263,7 +263,7 @@ window.ILE_DES_JEUX = {
      texte: "De vrais lieux du Luxembourg en 3D, à l’échelle. Une carte du pays pour choisir : le pont Adolphe et les casemates du Bock. Monter une arche sans colle, mesurer un puits avec une pierre, sortir d’un labyrinthe dans le noir, puis finir la découverte sur place.",
      apercu: '../jeux/apercus/jeu-3d-luxembourg.jpg'},
     {dossier: 'jeu-3d-tour', titre: "Les secrets de la tour", quartier: 'monde',
-     texte: "La tour Eiffel en 3D, en vraie grandeur. On se promène dans le jardin et aux trois étages, et on trouve huit secrets utiles : mesurer avec une ombre, construire solide, poser un rivet, étudier une chute, voir plus loin, faire grandir le fer.",
+     texte: "La tour Eiffel en 3D, en vraie grandeur. On se promène dans le jardin et aux trois étages, et on trouve douze secrets utiles : mesurer avec une ombre, construire solide, étudier une chute, empiler des cubes, arrêter la rouille, faire dessiner le sable.",
      apercu: '../jeux/apercus/jeu-3d-tour.jpg'},
     {dossier: 'jeu-baignade', titre: "L’eau sans danger", quartier: 'monde',
      texte: "Avec Ploc la loutre : cinq eaux, une seule main de réflexes. Lire le drapeau, choisir sa plage, comprendre le courant, faire l’étoile, aider sans sauter et appeler les secours.",
