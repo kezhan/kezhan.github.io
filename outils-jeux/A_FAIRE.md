@@ -59,7 +59,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
-- [A19](tickets/A19.md) Écrire sur une vraie feuille, et la prendre en photo
 - [H17](tickets/H17.md) Les grandes découvertes, la suite : Darwin, Pasteur, Zhang Heng, Wegener
 - [M7](tickets/M7.md) Les grandes découvertes : relire les faits dits de mémoire
 - [P13](tickets/P13.md) Cahier : de plus grandes figures sur tablette
