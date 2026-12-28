@@ -51,6 +51,8 @@ window.IMAGES_CARTES = (function () {
   function atome(x, y, r, f) { return c(x, y, r, f) + '<circle cx="' + (x - r * 0.35) + '" cy="' + (y - r * 0.38) + '" r="' + r * 0.22 + '" fill="#fff" opacity=".85"/>'; }
   function trio(x, y, z, a) { return '<g transform="translate(' + x + ' ' + y + ') rotate(' + (a || 0) + ') scale(' + z + ')">' + atome(-17, 14, 11, '#f6f8ff') + atome(17, 14, 11, '#f6f8ff') + atome(0, 0, 18, '#e8504a') + '</g>'; }
   function toile(f, x) { return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="' + f + '"/>' + x + '</svg>'; }
+  function minet(x, y, z, f) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')">' + p('M-15 -3L-16 -19 -6 -13Q0 -15 6 -13L16 -19 15 -3Q17 14 0 15 -17 14 -15 -3Z', f) + c(-6, -1, 2, '#1d2342', 0) + c(6, -1, 2, '#1d2342', 0) + p('M-2.500 4H2.500L0 7ZM0 7Q-3 11 -6 8M0 7Q3 11 6 8', '#ffa3c0', 1.6) + p('M-11 5L-20 3M-11 8L-19 10M11 5L20 3M11 8L19 10', '', 1.3) + '</g>'; }
+  function toutou(x, y, z) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + z + ')">' + p('M-13 -6Q-12 -16 0 -16 12 -16 13 -6 15 14 0 16 -15 14 -13 -6Z', '#f4cda0') + p('M-11 -13Q-20 -14 -20 0 -19 9 -14 6 -11 0 -11 -13ZM11 -13Q20 -14 20 0 19 9 14 6 11 0 11 -13Z', '#a86f3c') + c(-5, -3, 2, '#1d2342', 0) + c(5, -3, 2, '#1d2342', 0) + '<ellipse cx="0" cy="4" rx="4" ry="3" fill="#1d2342"/>' + p('M0 6V9Q-3 13 -6 10M0 9Q3 13 6 10', '', 1.6) + '</g>'; }
   var M = {
     monde: monde,
     ruban: function () { var d = ['M-8 24C10 24 14 30 24 40', 'M24 40C34 50 38 60 50 60', 'M50 60C62 60 62 40 74 40', 'M74 40C86 40 80 74 66 78', 'M66 78C52 82 40 74 24 84'], k = ['#a3602c', '#d08a1e', '#4d7f3a', '#2f7fb0', '#c0405a']; return toile('#fff1d4', d.map(function (x) { return '<path d="' + x + '" fill="none" stroke="#1d2342" stroke-width="21" stroke-linecap="round"/>'; }).join('') + d.map(function (x, i) { return '<path d="' + x + '" fill="none" stroke="' + k[i] + '" stroke-width="16" stroke-linecap="round"/>'; }).join('') + [[12, 28], [37, 53], [62, 50], [78, 62], [40, 80]].map(function (q) { return c(q[0], q[1], 3.6, '#fff'); }).join('')); },
@@ -59,15 +61,55 @@ window.IMAGES_CARTES = (function () {
     eau: function () { return toile('#d9f0f2', trio(50, 44, 1.5)); },
     briques: function () { return toile('#e4eefc', p('M33 33L50 50M67 33L50 50M50 50V72', '', 6) + atome(30, 30, 12, '#3f8fe8') + atome(70, 30, 12, '#ffd23f') + atome(50, 51, 14, '#4d5674') + atome(50, 78, 11, '#e8504a')); },
     tableau: function () { var s = '', i, j, T = ['#ffd23f', '#ff9a3d', '#4fb865', '#3f8fe8', '#8f6be0', '#e8504a'], h = [0, 2, 2, 1, 1, 0]; for (i = 0; i < 6; i++) for (j = h[i]; j < 4; j++) s += '<rect x="' + (17 + i * 11.2) + '" y="' + (28 + j * 11.8) + '" width="9.600" height="10.200" rx="2" fill="' + T[i] + '" stroke="#1d2342" stroke-width="1.600"/>'; return toile('#fff6d9', s); },
+    // les mots : une lettre A et le caractère de la montagne (trois sommets : un trait debout, puis le bas en une fois, puis le trait de droite)
+    bulles: function () { return toile('#fdeef0', p('M12 36Q12 14 37 14 62 14 62 36 62 56 38 56L22 69 25 53Q12 49 12 36Z', '#fff') + p('M27 46L37 23L47 46M31 38H43', '', 5) + p('M90 64Q90 86 66 86 41 86 41 64 41 43 66 43 90 43 90 64Z', '#ffd23f') + p('M66 48V77M54 66V77H78M78 65V79', '', 4)); },
+    bouche: function () { return toile('#ffe6dc', p('M20 46Q30 26 42 32 50 36 58 32 70 26 80 46 72 78 50 78 28 78 20 46Z', '#f0788c', 3) + p('M29 47Q50 38 71 47 66 68 50 68 34 68 29 47Z', '#5b1830', 2.4) + '<path d="M33 46Q50 40 67 46L65 52Q50 48 35 52Z" fill="#fff"/><path d="M38 64Q50 53 62 64 57 67 50 67 43 67 38 64Z" fill="#ff8fa0"/>' + p('M9 40Q5 50 9 60M91 40Q95 50 91 60', '', 3)); },
+    // les quatre tons du chinois, dans l'ordre : haut et plat, qui monte, qui plonge et remonte, qui tombe
+    tons: function () { return toile('#e8f1fd', '<path d="M12 30H88M12 43H88M12 56H88M12 69H88" stroke="#c3d5ee" stroke-width="1.600"/>' + [['M14 30H29', '#e8504a'], ['M35 50L48 30', '#e0951b'], ['M54 57L60 69L69 43', '#2f9d63'], ['M75 30L86 69', '#3f6fd8']].map(function (x) { return p(x[0], '', 9.5) + '<path d="' + x[0] + '" fill="none" stroke="' + x[1] + '" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round"/>'; }).join('')); },
+    ordre: function () { return toile('#e2f5e6', minet(29, 52, 1, '#ff9a3d') + toutou(71, 52, 1) + p('M32 27Q50 13 68 26M61 26.500L68.500 26.500 67 19M68 77Q50 90 32 77M39 77.500L31.500 77 33 84.500', '', 3.4)); },
+    chats: function () { return toile('#fff1d4', minet(50, 32, 0.95, '#8f6be0') + p('M22 55H78', '', 2.4) + minet(33, 75, 0.8, '#8f6be0') + minet(66, 75, 0.8, '#8f6be0')); },
+    virgule: function () { return toile('#e2f5e6', p('M50 22A17 17 0 1 0 52 56Q52 70 36 79 68 76 68 42 67 23 50 22Z', '#2f9d63', 3.4) + '<ellipse cx="44" cy="33" rx="6" ry="4" fill="#fff" opacity=".7" transform="rotate(-30 44 33)"/>'); },
+    tasse: function () { return toile('#fff0d0', p('M70 50H78Q88 50 86 60 84 70 68 69', '', 6) + p('M22 44H74Q74 78 56 80H40Q22 78 22 44Z', '#fff') + '<ellipse cx="48" cy="44" rx="26" ry="7" fill="#c9702a" stroke="#1d2342" stroke-width="2.400"/>' + p('M16 85H80', '', 3.4) + p('M38 32Q32 26 38 20 43 15 38 10M54 32Q48 26 54 20 59 15 54 10', '', 2.6) + p('M40 63Q48 53 58 60 50 70 40 63ZM40 63L52 61', '#4fb865', 2)); },
+    orange: function () { return toile('#e8f6df', c(43, 50, 26, '#ff9a3d') + p('M43 25Q44 18 49 15M45 23Q58 10 69 20 58 31 45 23Z', '#4fb865') + '<ellipse cx="33" cy="39" rx="6" ry="4" fill="#fff" opacity=".7" transform="rotate(-35 33 39)"/>' + c(70, 69, 18, '#ff9a3d') + c(70, 69, 14, '#ffe2a8', 0) + [0, 60, 120, 180, 240, 300].map(function (a) { return '<path d="M70 66.500L65.500 58.500Q70 55.500 74.500 58.500Z" fill="#ffb347" transform="rotate(' + a + ' 70 69)"/>'; }).join('')); },
+    tennis: function () { return toile('#dff3e4', '<g transform="rotate(38 46 44)">' + p('M42 66H50V92Q46 95 42 92Z', '#c0405a') + p('M37 58L43 68H49L55 58', '', 4) + '<ellipse cx="46" cy="38" rx="20" ry="24" fill="#fff" stroke="#1d2342" stroke-width="9"/><ellipse cx="46" cy="38" rx="20" ry="24" fill="none" stroke="#3f8fe8" stroke-width="4.500"/><path d="M34 22V54M42 17V59M50 17V59M58 22V54M29 30H63M28 38H64M29 46H63" stroke="#8a94ab" stroke-width="1.500"/></g>' + c(69, 72, 11, '#dfee3f') + '<path d="M61 65Q68 71 63 80M77 64Q70 71 76 79" fill="none" stroke="#fff" stroke-width="2.400"/>'); },
+    gant: function () { return toile('#efe6fb', p('M31 84V52Q31 47 30 41L28 28Q28 22 33 22 37 22 38 28L41 43 42 20Q43 15 47 15 51 15 51 20L52 42 56 20Q58 15 62 17 65 19 64 24L61 45 66 33Q69 28 73 30 76 32 74 38L68 58Q79 52 82 56 85 61 78 66L66 78V84Z', '#e8504a', 3) + p('M28 80H69V90H28Z', '#fff') + p('M41 52L57 60M57 52L41 60M41 63L57 71M57 63L41 71', '', 2.6) + [[41, 52], [57, 52], [41, 60], [57, 60], [41, 71], [57, 71]].map(function (q) { return c(q[0], q[1], 1.8, '#ffd23f'); }).join('')); },
+    // une portée et une pause : le petit rectangle pend sous la quatrième ligne (on compte depuis le bas)
+    pause: function () { return toile('#e9f2ff', '<rect x="30" y="35" width="40" height="20" rx="9" fill="#ffd23f"/><path d="M8 30H92M8 41H92M8 52H92M8 63H92M8 74H92" stroke="#1d2342" stroke-width="1.800"/><rect x="38" y="41" width="24" height="6.500" fill="#1d2342"/>' + p('M20 30V74M80 30V74', '', 1.8)); },
+    palette: function () { return toile('#ffeadf', p('M50 20C74 20 88 34 86 51 84 64 70 60 64 65 57 71 66 81 52 83 30 85 13 70 14 50 15 32 30 20 50 20Z', '#e8b878', 3) + c(34, 38, 7, '#e8504a') + c(53, 32, 7, '#ffd23f') + c(71, 42, 7, '#3f8fe8') + c(27, 56, 7, '#4fb865') + c(38, 70, 6.5, '#8f6be0') + c(53, 72, 4.500, '#ffeadf') + p('M52 58L84 82', '', 6.5) + '<path d="M56 61L84 82" stroke="#ffd23f" stroke-width="3" stroke-linecap="round"/>' + p('M55 55L49 62Q42 60 39 50 48 50 55 55Z', '#e8504a', 2.4)); },
     chou: function () { function v(x, k) { return '<path d="M' + (x - 9.5) + ' 50H' + (x + 9.5) + 'L' + (x + 8) + ' 78H' + (x - 8) + 'Z" fill="' + k + '"/>' + p('M' + (x - 11) + ' 34L' + (x - 8) + ' 78H' + (x + 8) + 'L' + (x + 11) + ' 34'); } return toile('#f3ecfb', v(23, '#ff7fa8') + v(50, '#8f6be0') + v(77, '#4fb8a0') + p('M12 81H88', '', 3)); }
   };
-  var FONDS = { c: '../cartes/images/', f: '../jeu-frise/images/', a: '../jeux/apercus/' };
+  var FONDS = { c: '../cartes/images/', f: '../jeu-frise/images/', a: '../jeux/apercus/', e: '../jeu-musee/vraies/', o: '../jeu-grandes-oeuvres/vraies/', v: '../jeu-films/vraies/', y: '../jeu-films/affiches/', q: '../jeu-grandes-musiques/vignettes/', r: '../jeu-recits/vignettes/', i: '../jeu-instruments/tenues/', x: '../jeu-scene/vraies/' };
+  // les vraies œuvres et les photos : qui, quelle licence, quelle page. Recopié des jeux qui les montrent ; verifier-cartes.js compare.
+  var CREDITS = {
+    'v:pleinelune': ['NASA, JPL, USGS, sonde Galileo, 7 décembre 1992', 'domaine public', 'https://commons.wikimedia.org/wiki/File:Full_moon.jpeg'],
+    'e:prelude': ['Jean-Sébastien Bach, en 1722', 'domaine public', 'https://commons.wikimedia.org/wiki/File:Bach-wtc1-title-ms.jpg'],
+    'e:cinquieme': ['Joseph Karl Stieler, en 1820', 'domaine public', 'https://commons.wikimedia.org/wiki/File:Beethoven.jpg'],
+    'e:soundjata': ['Eugène Mage', 'domaine public', 'https://commons.wikimedia.org/wiki/File:Griot_de_Niantanso-1872.jpg'],
+    'e:nuit': ['Vincent van Gogh', 'domaine public', 'https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg'],
+    'v:nuit': ['Vincent van Gogh, 1889', 'domaine public', 'https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg'],
+    'e:seurat': ['Georges Seurat', 'domaine public', 'https://commons.wikimedia.org/wiki/File:A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.jpg'],
+    'v:perle': ['Johannes Vermeer, vers 1665', 'domaine public', 'https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg'],
+    'o:rue': ['Gustave Caillebotte, Art Institute of Chicago', 'domaine public (CC0)', 'https://www.artic.edu/artworks/20684/paris-street-rainy-day'],
+    'o:coq': ['Georges de La Tour, Cleveland Museum of Art', 'domaine public (CC0)', 'https://www.clevelandart.org/art/1951.454'],
+    'v:joconde': ['Léonard de Vinci, entre 1503 et 1519', 'domaine public', 'https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg'],
+    'e:samothrace': ['Marie-Lan Nguyen', 'domaine public', 'https://commons.wikimedia.org/wiki/File:Nike_of_Samothrake_Louvre_Ma2369_n4.jpg'],
+    'o:antilope': ['Cleveland Museum of Art, 1935.306', 'domaine public (CC0)', 'https://www.clevelandart.org/art/1935.306'],
+    'e:ife': ['Ji-Elle', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:T%C3%AAte_Ife-Mus%C3%A9e_ethnologique_de_Berlin.jpg'],
+    'e:taj': ['Yann Forget, Jim Carter', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Taj_Mahal_(Edited).jpeg'],
+    'e:alhambra': ['Jebulon', 'CC0', 'https://commons.wikimedia.org/wiki/File:Pavillon_Cour_des_Lions_Alhambra_Granada_Spain.jpg'],
+    'e:eiffel': ['Benh Lieu Song', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons.jpg'],
+    'e:wayang': ['FaizAttariqi', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Pertunjukan_Wayang_Kulit.jpg'],
+    'e:cheval': ['Eadweard Muybridge', 'domaine public', 'https://commons.wikimedia.org/wiki/File:The_Horse_in_Motion_high_res.jpg'],
+    'x:no-femme': ['Cleveland Museum of Art', 'domaine public (CC0)', 'https://www.clevelandart.org/art/1955.557']
+  };
+  function credit(k) { return CREDITS[k.replace(/-p$/, '')] || null; }
+  var CADRE = { 'e:samothrace': '50% 20%', 'e:soundjata': '50% 10%', 'e:cinquieme': '50% 15%', 'e:ife': '50% 25%', 'e:eiffel': '50% 30%', 'e:prelude': '50% 0%', 'v:joconde': '50% 12%', 'v:perle': '50% 40%', 'x:no-femme': '50% 45%', 'i:erhu': '50% 20%', 'i:guitare': '50% 20%' };      // dans un rond, ce qu'il ne faut pas couper (object-position)
   function de(k) {
     var s = k.slice(0, 1), v = k.slice(2), S = window.SIGNES_IDEES, x; if (faits[k]) return faits[k];
     if (s === 'm') x = M[v] ? M[v]() : ''; else if (s === 'g') x = VUES[v] ? continent(v) : pays(v);
     else if (s === 's' || s === 'n') x = S ? S.de(s === 's' ? v : k) : ''; else if (s === 't') { x = (window.DESSINS_TEMPS && window.DESSINS_TEMPS(v) || '').replace('<svg ', '<svg class="scene" preserveAspectRatio="xMidYMid slice" '); if (!x) x = '<img src="temps/' + v + '.webp" alt="" class="objet" draggable="false">'; }
-    else x = '<img src="' + FONDS[s] + v + (s === 'a' ? '.jpg' : '.webp') + '" alt="" draggable="false"' + (/^objet-/.test(v) ? ' class="objet"' : '') + '>';
+    else x = '<img src="' + FONDS[s] + v + (s === 'a' ? '.jpg' : '.webp') + '" alt="" draggable="false"' + (/^objet-/.test(v) ? ' class="objet"' : '') + (CADRE[k] ? ' style="object-position:' + CADRE[k] + '"' : '') + '>';
     return faits[k] = x;
   }
-  return { de: de, pays: pays };
+  return { de: de, pays: pays, credit: credit, credits: CREDITS };
 })();

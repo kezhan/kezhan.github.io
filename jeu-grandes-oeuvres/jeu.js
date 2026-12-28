@@ -40,13 +40,31 @@
   /* ---------- l'accueil : un mur de tableaux ---------- */
   function conseil() { var n = niveau(), l = W.L.filter(function (m) { return !memo.faits[m.id]; }); if (n === null || n === undefined) n = 4; return l.filter(function (m) { return m.niv <= n; })[0] || l[0] || null; }
   function rapport(o) { var m = o.mur; return Math.max(0.74, Math.min(1.5, (m[2] - m[0]) / (m[3] - m[1]))); }
-  function accueil(de) {
-    ecran('accueil', 'Les grandes œuvres'); x = null; acte = ''; V.neuve(); adresse(''); var n = L.filter(function (m) { return memo.faits[m.id]; }).length, c = conseil(), A = $('#accueil'), t = !c ? 'Tu es entré dans toutes les œuvres ! Laquelle veux-tu revoir ?' : n ? 'Te revoilà ! Dans quelle œuvre entres-tu ?' : 'Touche une œuvre : tu vas entrer dedans !'; A.innerHTML = '';
-    var h = el('div', 'bas'), p = el('p', '', n + ' / ' + L.length), mot = el('p', '', t); mot.id = 'mot'; p.id = 'compte'; p.setAttribute('role', 'img'); p.setAttribute('aria-label', n + ' œuvres sur ' + L.length); h.appendChild(mot); h.appendChild(p); A.appendChild(h);
-    var z = el('div', 'mur'); W.L.forEach(function (w) { var o = un(w.id), b = el('button', 'tableau' + (c && o.id === c.id ? ' ici' : '')), k = el('img'), q = carnet.vus[o.id], pts = el('span', 'points'), r = rapport(o); b.type = 'button'; b.dataset.va = o.id; b.style.setProperty('--r', r); k.src = 'vignettes/mur-' + o.id + '.webp'; k.alt = ''; k.width = Math.round(300 * r); k.height = 300; b.appendChild(k); b.appendChild(el('b', '', o.court || o.nom)); b.appendChild(el('small', '', o.qui + ', ' + o.ou)); ACTES.forEach(function (a) { pts.appendChild(el('i', q[a[0]] ? 'vu' : '')); }); b.appendChild(pts); if (memo.faits[o.id]) { b.classList.add('visitee'); b.setAttribute('aria-label', o.nom + ', déjà visitée'); } b.onclick = function () { place = window.scrollY; ouvrir(o.id); }; z.appendChild(b); }); A.appendChild(z);
+  // de quoi est-ce fait ? cinq matières, et ce qu'elles changent ; la première œuvre du groupe est son image
+  var GROUPES = [
+    { id: 'huile', nom: 'Huile', coul: '#2f7fd1', de: ['nuit', 'bain', 'rue', 'coq'], dit: 'De la couleur et de l’huile, sur une toile. Ça sèche lentement : on peut retoucher.' },
+    { id: 'papier', nom: 'Papier, soie', coul: '#c9562b', de: ['vague', 'rakhsh', 'fete'], dit: 'Du papier, ou un rouleau de soie. On les range, et on les emporte.' },
+    { id: 'fil', nom: 'Fil', coul: '#c23a68', de: ['couverture', 'tunique'], dit: 'De la laine et du coton. Chaque couleur est un fil.' },
+    { id: 'pierre', nom: 'Pierre', coul: '#2c8f5b', de: ['gard', 'bouquetin'], dit: 'La pierre dure longtemps. Ces deux œuvres ont plus de 1 500 ans !' },
+    { id: 'bois', nom: 'Bois, métal', coul: '#7a52b8', de: ['danse', 'proue', 'poteau', 'antilope'], dit: 'Le bois se taille : on enlève. Le métal fond : on le coule dans un moule.' }
+  ];
+  // la petite carte de l'entrée (../univers/grande-carte.js) : les groupes d'abord, puis deux à quatre œuvres à la fois ; « tout » les montre ensemble
+  var vue = '', carte = null;
+  function groupe(id) { return GROUPES.filter(function (g) { return g.id === id; })[0]; }
+  function entree(A, c) {
+    var z = el('div', 'entree'); A.appendChild(z); A.appendChild(bouton('Toutes les œuvres', '', function () { accueil(false, 'tout'); }, 'tout-voir'));
+    carte = window.GrandeCarte(z, { forme: 'etoile', coeurs: [{ nom: '15 œuvres', html: imageDe('proue'), coul: '#8a5a14' }], coeur: function () { accueil(false, 'tout'); }, toucher: function (id) { accueil(false, id); }, branches: GROUPES.map(function (g) { return { id: g.id, nom: g.nom, html: imageDe(g.de[0]), coul: g.coul, ici: !!c && g.de.indexOf(c.id) >= 0, part: g.de.filter(function (i) { return memo.faits[i]; }).length / g.de.length }; }) });
+  }
+  function imageDe(id) { return '<img src="vignettes/' + id + '.webp" alt="" draggable="false">'; }
+  function accueil(de, v) {
+    if (v !== undefined) vue = v; if (carte) { carte.fin(); carte = null; } var gr = groupe(vue);
+    ecran('accueil', gr ? gr.nom : 'Les grandes œuvres'); document.body.classList.toggle('carte', !vue); $('#maison').hidden = !vue; $('#retour').hidden = !!vue; x = null; acte = ''; V.neuve(); adresse(vue); var ceux = L.filter(function (m) { return !gr || gr.de.indexOf(m.id) >= 0; }), n = ceux.filter(function (m) { return memo.faits[m.id]; }).length, c = conseil(), A = $('#accueil'), t = gr ? gr.dit : !vue ? 'De quoi est-ce fait ? Choisis !' : !c ? 'Tu es entré dans toutes les œuvres ! Laquelle veux-tu revoir ?' : n ? 'Te revoilà ! Dans quelle œuvre entres-tu ?' : 'Touche une œuvre : tu vas entrer dedans !'; A.innerHTML = '';
+    var h = el('div', 'bas'), p = el('p', '', n + ' / ' + ceux.length), mot = el('p', '', t); mot.id = 'mot'; p.id = 'compte'; p.setAttribute('role', 'img'); p.setAttribute('aria-label', n + ' œuvres sur ' + ceux.length); h.appendChild(mot); h.appendChild(p); A.appendChild(h); if (!vue) entree(A, c); else {
+    var z = el('div', 'mur'); W.L.filter(function (w) { return !gr || gr.de.indexOf(w.id) >= 0; }).forEach(function (w) { var o = un(w.id), b = el('button', 'tableau' + (c && o.id === c.id ? ' ici' : '')), k = el('img'), q = carnet.vus[o.id], pts = el('span', 'points'), r = rapport(o); b.type = 'button'; b.dataset.va = o.id; b.style.setProperty('--r', r); k.src = 'vignettes/mur-' + o.id + '.webp'; k.alt = ''; k.width = Math.round(300 * r); k.height = 300; b.appendChild(k); b.appendChild(el('b', '', o.court || o.nom)); b.appendChild(el('small', '', o.qui + ', ' + o.ou)); ACTES.forEach(function (a) { pts.appendChild(el('i', q[a[0]] ? 'vu' : '')); }); b.appendChild(pts); if (memo.faits[o.id]) { b.classList.add('visitee'); b.setAttribute('aria-label', o.nom + ', déjà visitée'); } b.onclick = function () { place = window.scrollY; ouvrir(o.id); }; z.appendChild(b); }); if (gr) z.classList.add('peu'); A.appendChild(z); }
     window.scrollTo(0, de === true ? place : 0); dernier = t; if (de !== 'muet') S.dire(t);
   }
-  $('#maison').onclick = function () { accueil(true); };
+  function remonter() { if (ici === 'accueil') accueil(false, ''); else accueil(true); }
+  $('#maison').onclick = remonter;
 
   /* ---------- dans l'œuvre ---------- */
   var V = window.Vue($('#toile'), $('#scene'), function () { return calme; }), A = {};
@@ -325,9 +343,9 @@
   };
   function voisin(z, href, m, nom, pourquoi) { var a = el('a', 'voisin'), t = el('span'); a.href = href; if (m) { var k = el('img'); k.src = m; k.alt = ''; k.width = 72; k.height = 60; a.appendChild(k); } else { var c = el('span', 'ciel'); c.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 50L22 30M50 50L80 34M50 50L46 82" stroke="#8f9ae0" stroke-width="5"/><circle cx="50" cy="50" r="13" fill="#ffd45c"/><circle cx="22" cy="30" r="8" fill="#fff"/><circle cx="80" cy="34" r="8" fill="#fff"/><circle cx="46" cy="82" r="8" fill="#fff"/></svg>'; a.appendChild(c); } t.appendChild(el('b', '', nom)); t.appendChild(document.createTextNode(insec(pourquoi))); a.appendChild(t); z.appendChild(a); }
 
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && ici !== 'accueil') accueil(true); });
-  function route() { var h = location.hash.slice(1).split('/'); if (un(h[0])) ouvrir(h[0], ACTES.some(function (a) { return a[0] === h[1]; }) ? h[1] : ''); else accueil(); }
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && (ici !== 'accueil' || vue)) remonter(); });
+  function route() { var h = location.hash.slice(1).split('/'); if (un(h[0])) ouvrir(h[0], ACTES.some(function (a) { return a[0] === h[1]; }) ? h[1] : ''); else accueil(false, h[0] === 'tout' || groupe(h[0]) ? h[0] : ''); }
   window.addEventListener('hashchange', route);
-  window.OeuvresJeu = { ouvrir: ouvrir, aller: aller, accueil: accueil, conseil: conseil, vue: V, acte: function () { return E; }, etat: function () { return { id: x && x.id, acte: acte, ecran: ici, etape: etape, repos: V.repos(), prete: !!(x && images[x.img] && images[x.img].fini), faits: Object.keys(memo.faits), vus: x ? Object.keys(carnet.vus[x.id]) : [], sent: carnet.sent, dernier: dernier, court: court() }; } };
+  window.OeuvresJeu = { GROUPES: GROUPES, ouvrir: ouvrir, aller: aller, accueil: accueil, conseil: conseil, vue: V, acte: function () { return E; }, etat: function () { return { id: x && x.id, acte: acte, ecran: ici, vue: vue, etape: etape, repos: V.repos(), prete: !!(x && images[x.img] && images[x.img].fini), faits: Object.keys(memo.faits), vus: x ? Object.keys(carnet.vus[x.id]) : [], sent: carnet.sent, dernier: dernier, court: court() }; } };
   route();
 })();

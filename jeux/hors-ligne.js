@@ -41,6 +41,6 @@
   $('installer').onclick = function () { if (!invite) return; invite.prompt(); invite = null; installer(); }; installer();
   function reseau() { $('reseau').textContent = navigator.onLine ? '' : 'Pas de réseau en ce moment.'; $('reseau').hidden = navigator.onLine; } addEventListener('online', reseau); addEventListener('offline', reseau); reseau();
 
-  if (peut) caches.open(RESERVE).then(function (r) { return r.match(NOTE); }).then(function (n) { return n ? n.json() : {}; }).then(function (n) { note = n && typeof n === 'object' ? n : {}; peindre(); return fetch('/jeux/hors-ligne.json', { cache: 'no-cache' }); }).then(function (r) { if (!r.ok) throw new Error('absente'); return r.json(); }).then(function (l) { liste = l; peindre(); }).catch(peindre); else peindre();
+  if (peut) caches.open(RESERVE).then(function (r) { return r.match(NOTE); }).then(function (n) { return n ? n.json() : {}; }).then(function (n) { note = n && typeof n === 'object' ? n : {}; peindre(); return fetch('hors-ligne.json', { cache: 'no-cache' }); }).then(function (r) { if (!r.ok) throw new Error('absente'); return r.json(); }).then(function (l) { liste = l; peindre(); }).catch(peindre); else peindre();
   window.HorsLigne = { etat: function () { return { liste: !!liste, enCours: enCours, note: Object.keys(note).length, manque: { jeux: manque('jeux').length, piano: manque('piano').length } }; } };
 })();

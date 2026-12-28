@@ -6,8 +6,15 @@ const ok = (v, t) => { n++; if (!v) rate.push(t); }, court = (t, max, ou) => ok(
 const G = require('./grandes-cartes-liste.js'), C = require('./outils/charger.js')(), etoiles = C.X.etoiles || C.X;
 global.window = global; const SG = require('./signes.js'); require('./temps/dessins.js');
 const src = fs.readFileSync(path.join(__dirname, 'grandes-cartes-images.js'), 'utf8');
+// une vraie œuvre a son auteur, sa licence et sa page, les mêmes que dans le jeu d'où elle vient
+const CREDITS = (new Function('window', src + '; return window.IMAGES_CARTES;'))({}).credits, MUSEE = require('../jeu-musee/vraies.js'), FILMS = require('../jeu-films/images.js'), OEUVRES = require('../jeu-grandes-oeuvres/oeuvres.js');
+function credit(k, ou) {
+  const c = CREDITS[k.replace(/-p$/, '')], v = k.slice(2).replace(/-p$/, ''), o = { e: MUSEE[v], v: FILMS[v], o: (OEUVRES.un(v) || {}).credit }[k[0]]; if (!c) return ok(0, ou + ' : œuvre sans crédit ' + k);
+  ok(c.length === 3 && /domaine public|CC/.test(c[1]) && /^https:/.test(c[2]), ou + ' : crédit incomplet ' + k); if (k[0] !== 'x') ok(o && o.par === c[0] && o.lic === c[1] && o.page === c[2], ou + ' : crédit différent de celui du jeu ' + k);
+}
 function image(k, ou) {
-  const s = k.slice(0, 2), v = k.slice(2), dossier = { 'c:': 'cartes/images', 'f:': 'jeu-frise/images', 'a:': 'jeux/apercus' }[s];
+  const s = k.slice(0, 2), v = k.slice(2), dossier = { 'c:': 'cartes/images', 'f:': 'jeu-frise/images', 'a:': 'jeux/apercus', 'e:': 'jeu-musee/vraies', 'o:': 'jeu-grandes-oeuvres/vraies', 'v:': 'jeu-films/vraies', 'y:': 'jeu-films/affiches', 'q:': 'jeu-grandes-musiques/vignettes', 'r:': 'jeu-recits/vignettes', 'i:': 'jeu-instruments/tenues', 'x:': 'jeu-scene/vraies' }[s];
+  if (/[eovx]:/.test(s)) credit(k, ou);
   if (dossier) ok(fs.existsSync(path.join(R, dossier, v + (s === 'a:' ? '.jpg' : '.webp'))), ou + ' : image absente ' + k);
   else if (s === 's:' || s === 'n:') ok(SG.de(s === 's:' ? v : k), ou + ' : signe absent ' + k);
   else if (s === 'm:') ok(new RegExp('\\b' + v + ': (function|monde)').test(src), ou + ' : dessin absent ' + k);
@@ -16,7 +23,7 @@ function image(k, ou) {
 }
 const ids = new Set(), neuf = i => { ok(!ids.has(i), 'nom en double ' + i); ids.add(i); }, sans = [];
 const phrases = t => t.split(/[.!?…]+/).filter(x => x.trim()).length;
-ok(G.cartes.length >= 4, 'quatre cartes au moins');
+ok(G.cartes.length === 8, 'huit cartes'); ok(G.ponts.length >= 27, 'douze nouveaux ponts au moins');
 for (const c of G.cartes) {
   neuf(c.id); court(c.dit, 100, c.id); court(c.plus[1], 200, c.id + ', le pourquoi'); c.coeurs.forEach(x => { image(x[1], c.id); court(x[0], 14, c.id); });
   c.coeurs.forEach((x, k) => { const l = c.branches.filter(b => b.coeur === 2 || (b.coeur || 0) === k).length; ok(l >= 3 && l <= 5, c.id + ', ' + x[0] + ' : ' + l + ' branches, il en faut trois à cinq'); });
