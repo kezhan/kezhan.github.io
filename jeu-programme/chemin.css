@@ -1,0 +1,46 @@
+/* L'accueil du cahier : choisir sa matière et sa classe d'un coup d'œil, un seul gros bouton, puis le chemin des lignes. Un rond doré : réussi. Rouge, avec un fanion : la prochaine. */
+#classe { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#cahier h1 { font-size: clamp(24px, 4vw, 38px); }
+.vignette { display: block; flex: none; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; background: #fff6d2; pointer-events: none; font-style: normal; }
+.vignette svg.dessin { display: block; width: 100%; height: 100%; max-width: none; max-height: none; fill: none; stroke: #1d2342; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* choisir */
+#ou { flex-wrap: nowrap; } #matieres button { white-space: nowrap; }
+#classes { flex-wrap: nowrap; max-width: 760px; } #classes .carte { flex: 1 1 0; min-width: 0; max-width: 118px; }
+#classes .carte b { text-align: center; overflow-wrap: normal; } #classes [data-classe*="-gs-"] b { font-size: 15px; }
+
+/* le seul gros bouton */
+#suite { max-width: 100%; min-height: 76px; gap: 14px; padding: 6px 20px 6px 8px; border-radius: 44px; text-align: left; margin-top: 4px; }
+#suite .vignette svg { width: 100%; height: 100%; } #suite .vignette { width: 64px; height: 64px; box-shadow: 0 0 0 3px #fff; } #suite span { display: grid; line-height: 1.1; min-width: 0; } #suite small { font-size: 16px; font-weight: 700; } #suite b { font-size: 22px; } #suite > svg { flex: none; width: 34px; height: 34px; }
+.jauge { height: 12px; }
+
+/* les parties : une file de ronds qui glisse sous le doigt */
+#sommaire { position: relative; flex-wrap: nowrap; justify-content: flex-start; width: 100%; overflow-x: auto; gap: 4px; padding: 4px 2px 8px; scrollbar-width: none; } #sommaire::-webkit-scrollbar { display: none; }
+#sommaire a { flex: 0 0 96px; flex-direction: column; justify-content: flex-start; gap: 3px; padding: 6px 4px; border: 0; background: none; text-align: center; font-size: 14.5px; line-height: 1.1; }
+#sommaire a { overflow-wrap: anywhere; } #sommaire a:first-child { margin-left: auto; } #sommaire a:last-child { margin-right: auto; }
+#sommaire .vignette { width: 58px; height: 58px; padding: 5px; background: conic-gradient(var(--or) var(--part, 0deg), #fff 0); box-shadow: 0 2px 6px rgba(20, 28, 60, .2); } #sommaire .vignette svg { border-radius: 50%; background: #fff6d2; } #sommaire b { font-weight: 700; } #sommaire .ici { background: #fff; box-shadow: var(--ombre); }
+
+/* le chemin */
+.partie { margin-top: 18px; padding: 12px 8px 4px; border-radius: 28px; background: color-mix(in srgb, var(--c) 13%, #fff); }
+.partie .entete { padding: 0 6px; flex-wrap: nowrap; } .partie h2 { border: 0; padding: 0; font-size: 21px; line-height: 1.1; } .controler { flex: none; font-size: 15px; padding: 4px 14px; }
+.lignes { --haut: 172px; position: relative; display: grid; grid-template-columns: repeat(var(--col, 3), minmax(0, 1fr)); grid-template-rows: repeat(var(--rangs, 1), var(--haut)); gap: 0; margin-top: 8px; padding: 0; }
+.route { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .route path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; } .route .socle { stroke: #fff; stroke-width: 15px; } .route .reste { stroke: var(--c); stroke-width: 4px; stroke-dasharray: 1px 12px; } .route .fait { stroke: var(--or); stroke-width: 9px; }
+.ligne { position: relative; z-index: 1; min-width: 0; margin: 0 auto; width: 100%; max-width: 168px; height: 156px; padding: 0 2px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0; border: 0; border-radius: 40px 40px 18px 18px; background: none; box-shadow: none; text-align: center; }
+.ligne.bas1 { top: calc(var(--haut) * .09); } .ligne .vignette { width: 78px; height: 78px; margin-top: calc(var(--haut) * .27 - 39px); padding: 4px; background: #fff; box-shadow: 0 4px 0 rgba(20, 28, 60, .18); transition: transform .15s; } .ligne .vignette svg { border-radius: 50%; background: #fff6d2; }
+.ligne b { position: relative; margin-top: -7px; max-width: 100%; padding: 3px 7px 4px; border-radius: 12px; background: #fff; box-shadow: 0 2px 0 rgba(20, 28, 60, .14); font-size: 15px; line-height: 1.08; overflow-wrap: break-word; }
+.ligne .bas { position: relative; width: auto; flex-wrap: nowrap; justify-content: center; gap: 4px; margin-top: 1px; } .ligne .bas em { font-size: 12px; padding: 0 6px; white-space: nowrap; } .ligne .etoiles i { font-size: 15px; } .ligne .bas:has(em) .etoiles i:not(.ok) { display: none; }
+.ligne.faite .vignette { background: var(--or); box-shadow: 0 0 0 2px #fff, 0 0 14px 5px rgba(255, 211, 82, .9); }
+.ligne:hover .vignette, .ligne:active .vignette { transform: scale(1.06); } .ligne:active { transform: none; }
+.ligne.ici { border: 0; } .ligne.ici .vignette { width: 90px; height: 90px; margin-top: calc(var(--haut) * .27 - 45px); background: var(--rouge); box-shadow: 0 0 0 3px #fff, 0 5px 0 3px rgba(20, 28, 60, .2); } .ligne.ici b { box-shadow: 0 0 0 3px var(--rouge); }
+.fanion { position: absolute; z-index: 3; top: -19px; left: 50%; translate: -50% 0; padding: 1px 12px; border-radius: 99px; background: #c43c22; color: #fff; font-style: normal; font-size: 16px; font-weight: 800; white-space: nowrap; animation: saute .9s ease-in-out 6 alternate; } .fanion::after { content: ""; position: absolute; left: 50%; top: 96%; margin-left: -7px; border: 7px solid transparent; border-top-color: #c43c22; border-bottom: 0; } @keyframes saute { to { transform: translateY(-4px); } }
+.lignes:has(.ici) { margin-top: 26px; }
+
+#grand { display: flex; margin: 26px auto 0; } #lestextes, #couvert { margin-top: 18px; } #lestextes summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: center; font-weight: 700; } #textes { font-weight: 500; font-size: 15px; background: #fff; border-radius: 18px; padding: 6px 18px 14px; } #textes h4 { margin: 14px 0 4px; } #textes ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+
+@media (max-width: 420px) {
+  #cahier { padding: 0 10px 40px; } #classes { gap: 6px; } #classes .carte { border-width: 3px; padding: 7px 2px 5px; } #classes .carte > svg { height: 40px; } #classes .carte b { font-size: 16px; } #classes [data-classe*="-gs-"] b { font-size: 13px; line-height: 1; }
+  #ou { gap: 6px; } #matieres { gap: 5px; } #matieres button { flex-direction: column; justify-content: center; gap: 0; width: 68px; white-space: normal; padding: 3px 0; font-size: 13.5px; line-height: 1.05; border-width: 3px; } #matieres svg { height: 29px; } #suite { min-height: 68px; } #suite b { font-size: 19px; } #suite .vignette { width: 56px; height: 56px; }
+}
+@media (min-width: 700px) { .lignes { --haut: 180px; } .ligne { height: 164px; } .ligne b { font-size: 16.5px; } .partie { padding: 14px 16px 6px; } .partie h2 { font-size: 25px; } #sommaire a { flex-basis: 108px; font-size: 15px; } }
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) { #cahier h1 { min-height: 50px; padding-top: 8px; } #ou { flex-direction: row; justify-content: center; width: 100%; align-self: center; margin: 0; } #choisir { flex-direction: column; align-items: center; gap: 6px; margin-top: 0; width: 100%; } #matieres button { min-height: 44px; } #pays button { padding: 4px 8px; } #pays span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #classes { padding-top: 6px; } #classes .carte { flex-direction: row; justify-content: center; gap: 6px; max-width: 134px; padding: 3px 6px; } #classes { width: 100%; justify-content: center; } #classes [data-classe*="-gs-"] b { font-size: 13px; } #classes .carte > svg { width: 34px; height: 30px; flex: none; } #classes [data-classe*="-gs-"] { gap: 3px; } #classes [data-classe*="-gs-"] > svg { width: 27px; } .tonperso { top: -14px; } #suite { min-height: 58px; } #suite .vignette { width: 46px; height: 46px; } #suite small { font-size: 14px; } #suite b { font-size: 19px; } }
+@media (prefers-reduced-motion: reduce) { .fanion { animation: none; } .ligne .vignette { transition: none; } }

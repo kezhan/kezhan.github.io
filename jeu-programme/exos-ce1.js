@@ -634,7 +634,7 @@
   // un programme dit en mots, dessiné avec les flèches des boutons du robot
   function fleches(t) {
     var IC = { a: 'M12 20V5M5 12l7-7 7 7', g: 'M20 19v-6a5 5 0 0 0-5-5H5M10 3L5 8l5 5', d: 'M4 19v-6a5 5 0 0 1 5-5h10M14 3l5 5-5 5' }, p = ''; t.split(', ').forEach(function (o) { var n = /avance de (\d+)/.exec(o); p += n ? new Array(+n[1] + 1).join('a') : /droite/.test(o) ? 'd' : 'g'; });
-    return O.svg(264, 28, p.split('').map(function (c, i) { return '<path data-f="' + c + '" transform="translate(' + (i * 26 + 132 - p.length * 13) + ' 2)" d="' + IC[c] + '" fill="none" stroke="' + (c === 'a' ? E : '#c2412a') + '" stroke-width="3"/>'; }).join('')).replace('<svg', '<svg class="fleches"');
+    var W = Math.max(264, p.length * 26 + 8); return O.svg(W, 28, p.split('').map(function (c, i) { return '<path data-f="' + c + '" transform="translate(' + (i * 26 + W / 2 - p.length * 13) + ' 2)" d="' + IC[c] + '" fill="none" stroke="' + (c === 'a' ? E : '#c2412a') + '" stroke-width="3"/>'; }).join('')).replace('<svg', '<svg class="fleches"');
   }
   X.deplacementM = function (k) {
     var g = chemin2([3, 3, 3, 4, 4][k]), o = D.dictee(g.prog), i;
