@@ -40,7 +40,7 @@
   // la 3D arrive ; en attendant, ou si l'appareil n'en a pas, le dessin plat de « liste » reste là. suite(vue ou null)
   function table(liste, suite) {
     var ici = tour; platDe(vue ? null : liste); if (vue || plat) return suite(vue);
-    attente = attente || import('./vue.js?v=2').then(function (m) { vue = m.creerVue($('#toile'), CALME); }).catch(function (e) { plat = true; $('#toile').hidden = true; $('#coins').hidden = true; if (window.console && !/WebGL/i.test(String(e))) console.warn(e); });
+    attente = attente || import('./vue.js?v=3').then(function (m) { vue = m.creerVue($('#toile'), CALME); }).catch(function (e) { plat = true; $('#toile').hidden = true; $('#coins').hidden = true; if (window.console && !/WebGL/i.test(String(e))) console.warn(e); });
     attente.then(function () { if (ici !== tour) return; if (vue) platDe(null); suite(vue); });
   }
   function platDe(l) { $('#plat').hidden = !l; if (l) $('#plat').innerHTML = D.iso(l); }

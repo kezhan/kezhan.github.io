@@ -49,7 +49,7 @@ export function creerVue(toile, calme) {
   const guet = new ResizeObserver(taille); guet.observe(toile.parentElement); taille();
 
   /* ---------- les pièces ---------- */
-  function vider() { anims = []; contours = []; tout.clear(); O = []; l = []; extra.clear(); }
+  function vider() { if (bras) { bras.userData.ids.forEach(i => O[i] && bras.remove(O[i])); bras.userData.ids = []; } anims = []; contours = []; tout.clear(); O = []; l = []; extra.clear(); }
   function cadrer(liste) { B = K.bornes(liste); eclairer(); bouge(); }
   function poser(liste, cadre) { vider(); l = liste.slice(); O = l.map(brique); O.forEach(o => tout.add(o)); if (l.length || cadre) cadrer(cadre || l); ombrer(); }
   function souligner(ids) { contours.forEach(c => c.parent && c.parent.remove(c)); contours = ids.map(i => { const c = new THREE.LineSegments(contour(l[i].t), TRAIT); O[i].add(c); return c; }); bouge(); }
@@ -84,7 +84,7 @@ export function creerVue(toile, calme) {
   const mat = (c, r = 0.7) => new THREE.MeshStandardMaterial({ color: c, roughness: r }), pave = (x0, x1, y0, y1, z0, z1, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), m); o.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); o.castShadow = o.receiveShadow = true; return o; };
   /* o : { long: longueur d'un objet, z: profondeur, bandes: combien de demi-longueurs sur la règle } ; rien : la table entière revient. La table finit à x = 0 ; la règle part de ce bord, au-dessus du vide */
   function bord(o) {
-    [decor, marques].forEach(g => { g.traverse(x => { if (x.geometry) x.geometry.dispose(); }); g.clear(); }); fil = null; Object.keys(fanions).forEach(k => delete fanions[k]); fond = o ? -5 : 0; sol.position.y = fond; if (!o) { ombrer(); return; }
+    [decor, marques].forEach(g => { g.traverse(x => { if (x.geometry) x.geometry.dispose(); }); g.clear(); }); fil = bras = null; Object.keys(fanions).forEach(k => delete fanions[k]); fond = o ? -5 : 0; sol.position.y = fond; if (!o) { ombrer(); return; }
     const b = mat('#b9793f'), z = o.z; decor.add(pave(-60, 0, -0.9, 0, -1.5, z + 1.5, b), pave(-60, -1.2, -5, -0.9, -0.6, z + 0.6, mat('#8a5528'))); const C = ['#ffffff', '#3f86d8', '#ffffff', '#ef8a2b', '#ffffff', '#3f86d8']; for (let i = 0; i < o.bandes; i++) decor.add(pave(i * o.long / 2 + 0.02, (i + 1) * o.long / 2, -0.62, -0.12, z + 1.5, z + 1.62, mat(C[i], 0.5))); ombrer();
   }
   /* le fil à plomb : il part du milieu du poids (x, y en plaques) et pend jusque sous le bord. e : 'ok', 'juste' ou 'non' ; rien : on l'ôte */
@@ -99,6 +99,18 @@ export function creerVue(toile, calme) {
     const g = new THREE.Group(), pts = [], t = V(), q = new THREE.Quaternion(), axe = V(0, 0, -sens); g.position.set(px, py * H, 0); tout.add(g); ids.forEach(i => { O[i].position.sub(g.position); g.add(O[i]); const s = K.taille(l[i]); for (const x of [0, s[0]]) for (const y of [l[i].y, K.haut(l[i])]) pts.push(V(l[i].x + x - px, (y - py) * H, 0)); }); souligner([]);
     animer(1.15, k => { const a = k < 0.5 ? doux(k * 2) * 0.5 * 1.25 : 0.625 + (k - 0.5) * 2 * 0.95, u = max(0, k - 0.42) / 0.58; q.setFromAxisAngle(axe, a); g.quaternion.copy(q); let bas = 0; pts.forEach(v => { bas = min(bas, t.copy(v).applyQuaternion(q).y); }); g.position.set(px + sens * u * 3.2, max(sens > 0 ? fond - bas : -1e9, py * H - 15 * u * u), 0); }, () => { g.updateMatrixWorld(true); ids.forEach(i => tout.attach(O[i])); tout.remove(g); fin && fin(); });
   }
+
+  /* une règle posée sur un appui, en travers de x = 0. o : { n: pas de chaque côté, pas, long: demi-longueur, y: son dessous en plaques, z0, z1 }. Elle vit dans « decor » : bord(null) l'enlève.
+   * cales(oui) : deux cales la tiennent à plat ; pencher(ids, sens, fin) : elle penche avec les pièces « ids », jusqu'à toucher la table (sens 0 : elle tremble et reste) ; redresser : tout revient */
+  let bras = null; function regle(o) {
+    bord(null); const n = o.n, c = document.createElement('canvas'), k = 62, L = o.long * 2, Z = o.z1 - o.z0; c.width = Math.round(L * k); c.height = Math.round(Z * k); const g = c.getContext('2d'); g.fillStyle = '#f7f3e8'; g.fillRect(0, 0, c.width, c.height); g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let i = -n; i <= n; i++) { const x = (o.long + i * o.pas) * k; g.fillStyle = i ? i % 2 ? '#cfe0f4' : '#ffe3b0' : '#8d97a3'; g.fillRect(x - (i ? o.pas * k / 2 : k * 0.12), 0, i ? o.pas * k : k * 0.24, c.height); if (!i) continue; g.fillStyle = '#1d2440'; g.font = '800 ' + k * 1.7 + 'px "Baloo 2", system-ui, sans-serif'; g.fillText(abs(i), x, c.height - k * 0.82); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const b = mat('#d9c9a0', 0.6), m = new THREE.Mesh(new THREE.BoxGeometry(L, H, Z), [b, b, new THREE.MeshStandardMaterial({ map: t, roughness: 0.55 }), b, b, b]), y = o.y * H; m.position.set(0, H / 2, (o.z0 + o.z1) / 2); m.castShadow = m.receiveShadow = true;
+    bras = new THREE.Group(); bras.position.y = y; bras.add(m); const w = [-1, 1].map(s => pave(s * (o.long - 0.8) - 0.6, s * (o.long - 0.8) + 0.6, 0, y, o.z0 + 0.6, o.z1 - 0.6, mat('#6d7683'))); decor.add(bras, ...w); bras.userData = { w, a: Math.asin(y / o.long), ids: [] }; ombrer();
+  }
+  function cales(oui, sans) { if (bras) { bras.visible = !sans; bras.userData.w.forEach(x => { x.visible = oui; }); } ombrer(); }      // sans : on cache aussi la règle
+  function redresser() { if (!bras) return; finir(); bras.rotation.z = 0; bras.updateMatrixWorld(true); bras.userData.ids.forEach(i => { if (O[i]) { tout.attach(O[i]); place(O[i], l[i]); } }); bras.userData.ids = []; ombrer(); }
+  function pencher(ids, sens, fin) { redresser(); const u = bras.userData, g = bras; u.ids = ids; ids.forEach(i => g.attach(O[i])); animer(sens ? 0.95 : 1.1, k => { g.rotation.z = sens ? -sens * u.a * (k < 0.62 ? (k / 0.62) ** 2 : 1 - sin((k - 0.62) / 0.38 * PI) * 0.12) : sin(k * PI * 4) * 0.035 * (1 - k); }, fin); }
 
   /* une corde tendue de x0 à x1 ; la partie qui chante, de x0 à x, vibre quand on la pince */
   let corde = null; function tendre(o) { extra.clear(); corde = o; const T = 24, un = (a, b, c) => { const g = new THREE.TubeGeometry(new THREE.LineCurve3(V(a, 0, 0), V(b, 0, 0)), T, 0.09, 8), m = new THREE.Mesh(g, mat(c, 0.5)); m.position.set(0, o.y * H + 0.1, o.z); m.castShadow = true; extra.add(m); m.userData.repos = g.attributes.position.array.slice(); return m; }; corde.chante = un(o.x0, o.x, '#d8352a'); corde.muette = un(o.x, o.x1, '#8d97a3'); ombrer(); }
@@ -123,8 +135,8 @@ export function creerVue(toile, calme) {
   toile.addEventListener('webglcontextlost', e => { e.preventDefault(); }); toile.addEventListener('webglcontextrestored', () => ombrer());
   document.addEventListener('visibilitychange', () => { if (!document.hidden) bouge(); });
 
-  return { THREE, evt, bord, aplomb, fanion, basculer, tendre, pincer, poser, etape, cadrer, cote, bonCote, souligner, chute, enlever, remettre, secouer, teindre, glisser, ajouter, pomme, pommeTombe, drapeau, ombrePiece, plaque, vider, finir, animer,
-    dezoom: () => { zoom = 1; bouge(); }, lacet: () => cible.lacet, tangage: () => cible.tangage, bougeEncore: () => anims.length > 0, liste: () => l,
+  return { THREE, evt, regle, cales, pencher, redresser, bord, aplomb, fanion, basculer, tendre, pincer, poser, etape, cadrer, cote, bonCote, souligner, chute, enlever, remettre, secouer, teindre, glisser, ajouter, pomme, pommeTombe, drapeau, ombrePiece, plaque, vider, finir, animer,
+    dezoom: () => { zoom = 1; bouge(); }, serrer: z => { zoom = z; bouge(); }, lacet: () => cible.lacet, tangage: () => cible.tangage, bougeEncore: () => anims.length > 0, liste: () => l,
     ecran: i => { cam.updateMatrixWorld(); const r = toile.getBoundingClientRect(), o = O[i], v = V(); o.updateWorldMatrix(true, false); const q = K.T[l[i].t], L = []; for (let a = 0.5; a < q.w; a++) for (let b = 0.5; b < q.d; b++) L.push([a - q.w / 2, q.h * H * 0.98, b - q.d / 2]); for (let a = 0.5; a < q.w; a++) for (const s of [-1, 1]) L.push([a - q.w / 2, q.h * H / 2, s * q.d / 2 * 0.99]); for (let b = 0.5; b < q.d; b++) for (const s of [-1, 1]) L.push([s * q.w / 2 * 0.99, q.h * H / 3, b - q.d / 2]); for (const c of L) { v.set(...c).applyMatrix4(o.matrixWorld).project(cam); const X = r.left + (v.x + 1) / 2 * r.width, Y = r.top + (1 - v.y) / 2 * r.height, s = sous(X, Y); if (s && s.i === i && document.elementFromPoint(X, Y) === toile) return [X, Y]; } return null; },      // où toucher la pièce i (pour les robots)
     point: (x, y, z) => { cam.updateMatrixWorld(); const r = toile.getBoundingClientRect(), v = V(x, y * H, z).project(cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; },
     photo: (W, Y, fond) => { vuC = null; rendu.setPixelRatio(1); rendu.setSize(W, Y, false); cam.aspect = W / Y; cam.updateProjectionMatrix(); viser(0); rendu.shadowMap.needsUpdate = true; if (fond) scene.background = new THREE.Color(fond); rendu.render(scene, cam); const u = toile.toDataURL('image/png'); scene.background = null; w = 0; taille(); return u; },
