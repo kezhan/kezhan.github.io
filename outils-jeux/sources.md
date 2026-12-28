@@ -1058,6 +1058,42 @@ Lu par extraits de recherche : ces sites ne s'ouvrent pas d'ici. À faire relire
 - Les 39 chansons viennent de `partitions/outils/chansons` par `jeu-instruments/outils/chansons.py` : mêmes notes (déplacées en bloc pour tenir sans dièse ni bémol), mêmes accords, mêmes paroles. Pour Frère Jacques seulement, les deux « sol » graves de la fin sont joués une octave plus haut, comme au niveau 2 du piano. À la flûte, la première phrase se joue dans le ton qui demande le moins de doigts.
 - Dessins et sons faits par le jeu ; le son est de synthèse, et l’accueil le dit.
 
+### Les cordes du kiosque : violon, erhu, guzheng (M3), vérifié le 28 décembre 2026
+« Extrait » : lu dans un extrait de recherche ; ces pages ne s’ouvraient pas depuis la session. Aucune méthode n’a été lue en entier.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Violon, première position en ré : à vide ré, index mi, majeur fa dièse (tout contre l’annulaire), annulaire sol, petit doigt la ; pareil sur la corde de la | confirmé | [Violinspiration](https://violinspiration.com/violin-first-position), [Violin Lounge](https://violinlounge.com/blog/first-notes-you-learn-on-the-violin-as-a-beginner), [MuseScore](https://musescore.com/articles/materials/violin/violin-notes) | extrait |
+| Erhu accordé ré la ; en ré : index mi, majeur fa dièse, annulaire sol, petit doigt la ; sur la corde de la : si, do dièse, ré, mi | confirmé | [Zgmzyq](https://zgmzyq.cn/en/operating-guide/how-to-pull-out-1234567-after-the-erhu-is-tuned-to-da.html), [Tonalics](https://tonalics.com/play/erhu), [Lan Tung](https://www.lantungmusic.com/erhu/for-composers/) (de ré à mi, petit doigt sur la corde de la) | extrait |
+| Guzheng : 21 cordes, ré mi fa dièse la si | confirmé | [Thomann](https://www.thomann.de/ie/artino_marco_polo_chinese_guzheng_ii.htm), [Wikipédia](https://en.wikipedia.org/wiki/Guzheng) | extrait |
+| Guzheng : les cordes de la sont vertes ; sur beaucoup de jeux de cordes, celles de ré sont rouges, ce que le dessin ne montre pas | confirmé | [Thomann, cordes Dunhuang](https://www.thomann.co.uk/dunhuang_type_a_guzheng_strings_set.htm) | extrait |
+| Le sol et le do dièse manquent : la main gauche appuie à gauche du chevalet, sur la corde de fa dièse ou de si | confirmé pour le geste (« fa et ti, en appuyant mi et la ») ; la transposition en ré est faite par nous | [Zgmzyq](https://zgmzyq.cn/en/operating-guide/guzheng-playing-skills.html), [Introduction to Guzheng](https://www.scribd.com/document/261108170/Introduction-to-Guzheng) | extrait |
+
+- Le guzheng du kiosque montre sept cordes sur vingt et une. Le violon, l’erhu et le guzheng jouent la chanson entière un ton plus haut, en ré (au guzheng, là où l’on appuie le moins souvent). `verifier.js` récrit les tableaux de doigtés.
+
+### Les cordes du monde (`jeu-instruments/cordes.html`, M3), vérifié le 28 décembre 2026
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Corde : moitié, l’octave ; deux tiers, la quinte ; quatre fois plus tendue, l’octave ; plus lourde, plus grave (Mersenne, 1636) | confirmé, et recalculé par `outils/verifier-cordes.js` | [Lois de Mersenne](https://www.wikiwand.com/en/articles/Mersenne's_laws) | extrait |
+| Violon : l’archet colle et glisse ; l’âme, un petit bâton, relie les deux tables | confirmé | [UNSW](https://newt.phys.unsw.edu.au/jw/violintro.html) | extrait |
+| Andrea Amati, commande de Charles IX, vers 1560 ; Crémone, patrimoine de l’humanité (2012) | confirmé ; l’année exacte et le nombre d’instruments changent selon les sources | [Met](https://www.metmuseum.org/en/perspectives/amati-family), [Wikipédia](https://en.wikipedia.org/wiki/Andrea_Amati) | extrait |
+| Neuvième Symphonie, Vienne, 7 mai 1824 ; l’air de la joie commence aux cordes graves | confirmé | [Orchestre de Cleveland](https://www.clevelandorchestra.com/works/symphony-no-9-in-d-minor-op-125-choral) | extrait |
+| Torres, guitare de 1862 au dos et aux côtés de papier mâché, musée de la musique de Barcelone | confirmé ; ce qu’il voulait prouver est une tradition, dite « on raconte » | [Wikipédia](https://en.wikipedia.org/wiki/Antonio_de_Torres_Jurado), [Cumpiano](https://cumpiano.com/torres-cardboard-guitar) | extrait |
+| Harpe : 47 cordes, 7 pédales, do rouges, fa noirs ou bleus, sur l’épaule droite, sans le petit doigt ; Érard, 1810 | confirmé | [Philharmonia](https://philharmonia.co.uk/resources/instruments/harp/), [VSL](https://www.vsl.co.at/en/Harp/Range) | extrait |
+| Hochbrucker et les pédales, vers 1720 | les sources divergent : 1697 pour l’une | [Harpe à pédales](https://wikiwand.com/en/Pedal_harp) | extrait |
+| Cristofori, vers 1700 ; piano de 1720, 54 touches ; environ 230 cordes sur un piano d’aujourd’hui | confirmé | [Met](https://www.metmuseum.org/en/essays/the-piano-the-pianofortes-of-bartolomeo-cristofori-1655-1731), [Merriam](https://www.merriammusic.com/pianos/how-many-piano-keys-strings/) | extrait |
+| Kora : 21 cordes (11 à gauche, 10 à droite), pouces et index, calebasse et peau ; familles de jalis ; Sona Jobarteh, première femme de ces familles à en faire son métier, et son école en Gambie | confirmé | [Kora](https://en.wikipedia.org/wiki/Kora_(instrument)), [CBS](https://www.cbsnews.com/news/kora-west-african-instrument-60-minutes-2022-11-13/), [Reverb](https://reverb.com/news/dawda-jobarteh-explains-the-kora) | extrait |
+| Oud : 11 cordes, do fa la ré sol do, sans frettes, joué avec une risha (plume) ; « al-ʿoud », le bois, a donné « luth » | confirmé | [Maqam World](https://maqamworld.com/en/instr/oud.php), [Wikipédia](https://en.wikipedia.org/wiki/Oud) | extrait |
+| Sitar : 18 à 20 cordes, 6 ou 7 jouées, 11 à 13 qui répondent ; mizrab à l’index | confirmé ; le nombre de frettes, non | [Wikipédia](https://en.wikipedia.org/wiki/Sitar), [Darbar](https://darbar.org/the-sitar-and-surbahar-indias-most-famous-instrument-and-its-bass-cousin/) | extrait |
+| Erhu : deux cordes, les crins entre elles, caisse à six ou huit côtés, sur la cuisse gauche, peau de python | confirmé | [Wikipédia](https://en.wikipedia.org/wiki/Erhu), [Huqin](https://en.wikipedia.org/wiki/Huqin) | extrait |
+| Li Si décrit le zheng à Qin, 237 avant notre ère | confirmé | [Zgmzyq](https://www.zgmzyq.cn/en/information/the-origin-and-development-history-of-guzheng.html), [Guzheng Alive](https://guzhengalive.squarespace.com/guzheng-history) | extrait |
+| Morin khuur : deux cordes de crin, tenu entre les jambes, patrimoine de l’humanité (2008) ; Sükhe est une légende, et dite ainsi | confirmé | [Unesco](https://ich.unesco.org/en/RL/traditional-music-of-the-morin-khuur-00068), [Wikipédia](https://en.wikipedia.org/wiki/Morin_khuur) | extrait |
+| Berimbau : petit doigt sous la boucle, pierre, baguette, caxixi ; il mène la ronde ; proche du hungu d’Angola | confirmé ; l’origine précise est discutée | [Wikipédia](https://en.wikipedia.org/wiki/Berimbau), [KCRW](https://www.kcrw.com/stories/the-berimbau-brazils-most-unusual-instrument) | extrait |
+
+- **De mémoire, à relire** : la pique du violoncelle ; le nom « âme » ; Pythagore (dit comme une légende) ; les variations de Mozart K. 265 ; « Ce n’est qu’un au revoir » au violon ; les erhus à peau de synthèse ; la quarte du morin khuur (une seule source).
+- Les sons sont calculés (`fabrique.js`, `cordes-son.js`), jamais enregistrés, et la page le dit. `outils/ecouter-cordes.js` mesure leur justesse, les battements, les clics et la saturation.
+- Dessins faits par nous, d’après ces descriptions ; aucun musicien de ces traditions ne les a relus.
+
 ## Le labo des cristaux (`jeu-cristaux`)
 
 « Extrait » : lu dans les résultats d’une recherche, la page elle-même n’a pas été ouverte. Le verifier du jeu refait les comptes et refait pousser les verres avec plusieurs hasards.

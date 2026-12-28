@@ -53,6 +53,8 @@ window.Dessins = (function () {
       return '<svg viewBox="0 0 200 150"><path d="M6 32L194 66V80L6 50zM6 112L194 84V98L6 130z" fill="#a9683a"/>' + s + '<g stroke-linecap="round"><path d="M92 74L150 142" stroke="#f3d9ae" stroke-width="5"/><circle cx="91" cy="72" r="10" fill="#fff4dc" stroke="#d2ab71" stroke-width="2"/></g></svg>';
     }
     if (id === 'ukulele' || id === 'guitare') return D.guitare(id === 'ukulele');
+    if (id === 'violon' || id === 'erhu' || id === 'guzheng') return window.CordesDessins.instrument(id);
+    if (id === 'monde') return '<svg viewBox="0 0 300 150" aria-hidden="true">' + ['harpe', 'kora', 'sitar', 'berimbau'].map(function (x, i) { return window.CordesDessins.instrument(x).replace('<svg ', '<svg x="' + (i * 72 - 8) + '" y="0" width="100" height="150" '); }).join('') + '</svg>';
     if (id === 'batterie') return '<svg viewBox="0 0 320 240">' + D.batterie(true) + '</svg>';
     return '<svg viewBox="0 0 200 150"><g transform="rotate(-24 100 75) translate(4 57)"><path d="M0 12Q2 4 16 3H42V33H16Q2 32 0 24z" fill="url(#ivH)"/><path d="M42 2H150V34H42z" fill="url(#boisH)"/><path d="M150 0H190Q196 18 190 36H150z" fill="url(#ivH)"/><path d="M24 9h12l-3 9h-9z" fill="#3a2414"/><g fill="#3a1d0c">' + [60, 73, 86, 102, 115, 128, 141].map(function (x) { return '<circle cx="' + x + '" cy="17" r="4"/>'; }).join('') + '</g></g><g fill="#8a4cc8" stroke="#8a4cc8" stroke-width="3.500" transform="translate(-92 -4)"><path d="M150 40V18l14-4v22" fill="none"/><circle cx="146" cy="41" r="5"/><circle cx="160" cy="37" r="5"/></g></svg>';
   };

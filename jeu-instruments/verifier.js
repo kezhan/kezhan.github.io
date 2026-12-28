@@ -30,7 +30,13 @@ C.forEach(function (c) {
 [['au_clair_de_la_lune', '0 0 0 2 4 2 0 4 2 2 0'], ['frere_jacques', '0 2 4 0 0 2 4 0 4 5 7 4 5 7'], ['ah_vous_dirai_je_maman', '0 0 7 7 9 9 7 5 5 4 4 2 2 0'], ['ode_a_la_joie', '0 0 1 3 3 1 0 -2 -4 -4 -2 0 0 -2 -2']].forEach(function (a) { var c = C.filter(function (x) { return x.id === a[0]; })[0], e = a[1].split(' ').map(Number); ok(c && e.every(function (d, i) { return c.notes[i][2] - c.notes[0][2] === d; }), a[0] + ' : ce n’est pas cet air'); });
 
 /* les niveaux */
-ok(M.INSTRUMENTS.length === 5, 'cinq instruments');
+ok(M.INSTRUMENTS.length === 8, 'huit instruments');
+/* violon, erhu, guzheng : ce que chaque doigt donne, récrit ici en toutes lettres d'après les méthodes lues (sources.md), corde par corde ; la machine doit retomber dessus */
+var MAIN = { violon: ['sol la si do ré', 'ré mi fa♯ sol la', 'la si do♯ ré mi', 'mi fa♯ sol♯ la si'], erhu: ['ré mi fa♯ sol la', 'la si do♯ ré mi'] };
+Object.keys(MAIN).forEach(function (id) { MAIN[id].forEach(function (l, c) { l.split(' ').forEach(function (x, f) { ok(M.nommer(M.CORDES[id].vide[c] + M.monte(id, c, f)).replace(' dièse', '♯').replace('la bémol', 'sol♯') === x, id + ' : corde de ' + M.CORDES[id].noms[c] + ', doigt ' + f); }); }); ok(M.CORDES[id].vide.every(function (v, c, t) { return !c || v - t[c - 1] === 7; }), id + ' : les cordes vont de quinte en quinte'); });
+ok(M.CORDES.violon.vide.join() === '55,62,69,76' && M.CORDES.erhu.vide.join() === '62,69' && M.CORDES.guzheng.vide.join() === '62,64,66,69,71,74,76', 'violon, erhu, guzheng : cordes à vide');
+ok(M.nommer(66 + M.monte('guzheng', 2, 1)) === 'sol' && M.nommer(71 + M.monte('guzheng', 4, 1)) === 'do dièse' && M.CORDES.guzheng.vide.every(function (v) { return ['ré', 'mi', 'fa dièse', 'la', 'si'].indexOf(M.nommer(v)) >= 0; }), 'guzheng : cinq notes, et deux en appuyant');
+ok(M.fiche(66).nom === 'fa♯' && M.fiche(73).nom === 'do♯' && M.fiche(76).nom === 'mi' && M.fiche(76).haut && M.dire(66) === 'fa dièse' && M.dire(76) === 'mi aigu' && M.dire(62) === 'ré', 'les noms des notes en ré');
 /* les cordes : l'accord de l'instrument, les accords récrits ici d'après LilyPond (le mi mineur du ukulélé et le la 7 de la guitare d'après chords-db ; sources.md), et chaque dessin donne bien les notes de l'accord */
 var LILY = { ukulele: 'C o;o;o;3-3 C7 o;o;o;1-1 D 2-1;2-2;2-3;o Dm 2-2;2-3;1-1;o E7 1-1;2-2;o;2-3 Em o;4-3;3-2;2-1 F 2-2;o;1-1;o G o;2-1;3-3;2-2 G7 o;2-2;1-1;2-3 Gm o;2-2;3-3;1-1 A 2-2;1-1;o;o A7 o;1-1;o;o Am 2-2;o;o;o', guitare: 'C x;3-3;2-2;o;1-1;o D x;x;o;2-1;3-3;2-2 D7 x;x;o;2-2;1-1;2-3 Dm x;x;o;2-2;3-3;1-1 E o;2-2;2-3;1-1;o;o E7 o;2-2;o;1-1;o;o Em o;2-2;2-3;o;o;o G 3-2;2-1;o;o;o;3-3 G7 3-3;2-2;o;o;o;1-1 A x;o;2-1;2-2;2-3;o A7 x;o;2-2;o;2-3;o Am x;o;2-2;2-3;1-1;o B7 x;2-2;1-1;2-3;o;2-4' };
 ok(M.CORDES.ukulele.vide.join() === '67,60,64,69' && M.CORDES.guitare.vide.join() === '52,57,62,67,71,76', 'cordes à vide');
@@ -54,7 +60,8 @@ M.INSTRUMENTS.forEach(function (I) {
     l.forEach(function (c) {
       var p = M.partie(I.id, c, k), t = -1; ok(p.length >= (N.jeu ? 5 : 6), I.id + ' ' + c.id + ' ' + k + ' : trop court'); p.forEach(function (x) { ok(x.t > t && x.d > 0, I.id + ' ' + c.id + ' ' + k + ' : dans l’ordre'); t = x.t; });
       if (I.id === 'xylo') ok(p.every(function (x, i) { return x.m <= 72 && x.main === (i % 2 ? 'g' : 'd'); }), 'xylophone ' + c.id + ' : une lame manque, ou deux fois la même main');
-      if (M.CORDES[I.id] && !N.jeu) ok(p.every(function (x) { return M.CORDES[I.id].vide[x.c] + x.f === x.m && x.f <= 3 && !(I.id === 'ukulele' && x.c === 0); }), I.id + ' ' + c.id + ' : une case ne donne pas la note');
+      if (M.CORDES[I.id] && !N.jeu) ok(p.every(function (x) { return M.CORDES[I.id].vide[x.c] + M.monte(I.id, x.c, x.f) === x.m && x.f <= (M.CORDES[I.id].voix ? 4 : 3) && !(I.id === 'ukulele' && x.c === 0); }), I.id + ' ' + c.id + ' : une case ne donne pas la note');
+      if (M.CORDES[I.id] && M.CORDES[I.id].voix) { ok(p.every(function (x, i) { return x.m - c.notes[i][2] === p[0].m - c.notes[0][2]; }) && (N.long === 'debut' || I.id === 'guzheng' || p[0].m === c.notes[0][2] + 2), I.id + ' ' + c.id + ' : l’air est changé'); if (c.id === 'au_clair_de_la_lune' && N.long === 'debut') ok(p.every(function (x) { return x.f <= (I.id === 'guzheng' ? 0 : 2); }), I.id + ' : le tout premier air demande trop de doigts'); }
       if (N.jeu) {
         var z = p[p.length - 1], s = M.tonAccords(I.id, c); ok(p.every(function (x, i) { return !i || Math.abs(p[i - 1].t + p[i - 1].d - x.t) < 0.001; }) && (z.t + z.d - c.levee) / M.mesure(c) % 1 < 0.001 || z.t + z.d === c.duree, I.id + ' ' + c.id + ' ' + k + ' : un trou entre deux coups');
         if (N.jeu === 'accords') { c.accords.forEach(function (a) { if (a[0] >= z.t + z.d - 0.01) return; var u = p.filter(function (x) { return x.t <= a[0] + 0.01; }).pop(); ok(u.a.notes.join() === a[3].map(function (n) { return (n + s + 24) % 12; }).sort(function (x, y) { return x - y; }).join(), I.id + ' ' + c.id + ' : l’accord à ' + a[0]); }); ok(p[0].t === 0, I.id + ' ' + c.id + ' : le premier coup');
@@ -68,6 +75,8 @@ M.INSTRUMENTS.forEach(function (I) {
 var rock = M.rythme('4/4', true); ok(rock.length === 8 && rock.every(function (r) { return /h/.test(r[1]); }) && rock.filter(function (r) { return /g/.test(r[1]); }).map(function (r) { return r[0]; }).join() === '0,2' && rock.filter(function (r) { return /c/.test(r[1]); }).map(function (r) { return r[0]; }).join() === '1,3', 'le rythme de base du rock');
 ok(M.etoiles(10, 10) === 3 && M.etoiles(7, 10) === 2 && M.etoiles(0, 10) === 1 && M.etoiles(-4, 10) === 1, 'les étoiles');
 
+/* les cordes du monde ont leur propre vérificateur */
+var suite = cp.spawnSync('node', [path.join(__dirname, 'outils/verifier-cordes.js')], { encoding: 'utf8' }); ok(suite.status === 0, 'outils/verifier-cordes.js : ' + (suite.stdout || suite.stderr).trim()); ok(/href="cordes\.html"/.test(lire('jeu.js')) && /href="\.\/"/.test(lire('cordes.html')), 'le chemin du kiosque aux cordes, et retour');
 /* la page */
 var jeu = lire('jeu.js'), page = lire('index.html'), css = lire('style.css'); ok(/fabriqués par l’ordinateur/.test(jeu), 'on dit que le son est de synthèse'); ok(new RegExp(C.length + ' chansons du monde').test(jeu), 'le nombre de chansons écrit à l’accueil n’est plus ' + C.length); ok(!/https?:\/\//.test((jeu + lire('son.js') + css + page)), 'une adresse hors du site'); ok(/Couper le son/.test(page) && /Réécouter/.test(page), 'réécouter et couper le son');
 ok(!/\d+ ans\b/.test(jeu + page + lire('musique.js')), 'un âge affiché');
