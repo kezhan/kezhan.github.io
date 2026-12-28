@@ -1,6 +1,6 @@
 /* Les petites histoires derrière les mots et les choses de tous les jours. UN SEUL FICHIER : le jeu (jeu-origines) les raconte en entier, et le sommaire en propose une de temps en temps (joueurs/citations.js, au retour d'un jeu).
  *
- * POUR EN AJOUTER UNE (six choses, puis « node jeu-origines/verifier.js » dit ce qui manque) :
+ * POUR EN AJOUTER UNE (sept choses, puis « node jeu-origines/verifier.js » dit ce qui manque) :
  *   1. vérifier le fait dans une source sérieuse (TLFi, Académie, Larousse, Britannica, un musée, une université) et l'écrire dans outils-jeux/sources.md, au titre de ce jeu. Beaucoup d'étymologies célèbres sont fausses. Sans source, pas d'histoire ;
  *   2. l'écrire ici, dans L, à sa famille ;
  *   3. lui donner un geste dans gestes.js, sous le même id : l'enfant trouve la raison avec ses mains ;
@@ -13,6 +13,7 @@
  * sur : 'oui', 'tradition' (on le raconte, sans preuve) ou 'discute' (les savants ne sont pas d'accord) ; doute : la phrase qui le dit ;
  * jeux : au retour de ces jeux-là, elle peut arriver au sommaire.
  *   6. la relier, dans LIENS, à deux autres histoires ou jeux au moins, en disant pourquoi ; et, si l'on peut l'essayer en vrai avec ce qu'on a à la maison, l'écrire dans ESSAIS.
+ *   7. lui donner, si l'on peut, ses quatre portes (portes.js : le mot, l'histoire, le moment, l'effet) et leurs deux images (portes-images.js).
  * L'id et la famille ne changent plus jamais : les points, les adresses (jeu-origines/#id) et les liens s'appuient dessus. */
 (function (racine) {
   'use strict';
@@ -225,7 +226,61 @@
       c: 'En Chine, un même mot se dit « té » au bord de la mer, et « tcha » ailleurs. Le nom raconte donc par où le thé est passé !',
       l: 'En Chine, le même caractère, 茶, se lit « cha » presque partout, mais « te » dans la région côtière du Fujian. Les marchands hollandais y chargeaient leurs bateaux : d’où tea, thé, Tee. Par la terre, sur la route de la soie, c’est « cha » qui a voyagé : chai, çay.',
       encore: [['Y a-t-il des exceptions ?', 'Oui ! Les Portugais sont venus en bateau, et pourtant ils disent « cha ».', 'Oui. Les Portugais sont venus par la mer, mais ils achetaient leur thé à Macao, où l’on dit « cha ». Ils disent donc chá. Ce qui compte, ce n’est pas le bateau : c’est le port !'],
-        ['Et les mots pour dire « café » ?', 'Presque tous viennent de l’arabe qahwa. Un seul chemin, un seul nom !', 'Presque tous viennent de l’arabe qahwa, passé par le turc kahve : café, coffee, Kaffee. Le café est arrivé en Europe par l’Empire ottoman, au dix-septième siècle. Un seul chemin, un seul nom.']] }
+        ['Et les mots pour dire « café » ?', 'Presque tous viennent de l’arabe qahwa. Un seul chemin, un seul nom !', 'Presque tous viennent de l’arabe qahwa, passé par le turc kahve : café, coffee, Kaffee. Le café est arrivé en Europe par l’Empire ottoman, au dix-septième siècle. Un seul chemin, un seul nom.']] },
+    /* ---------- nées avec leurs quatre portes (portes.js) ---------- */
+    { id: 'kayak', fam: 'voyage', niv: 4, nom: 'Le kayak', sur: 'oui', jeux: ['jeu-tour-du-monde', 'jeu-ponts', 'jeu-3d-globe'],
+      etonne: 'Dans le Grand Nord, il n’y a pas d’arbres. Avec quoi les Inuits ont-ils fabriqué leurs kayaks ?', paris: ['Avec de la glace', 'Du bois de la mer, des os et des peaux', 'Avec des pierres'], juste: 1,
+      trouve: 'Du bois apporté par la mer, des os et des peaux : le kayak est prêt !',
+      c: 'La mer apporte des morceaux de bois. On fait un squelette de bois et d’os, puis on tend dessus des peaux de phoque, bien cousues. C’est léger, et l’eau n’entre pas.',
+      l: 'Au nord des forêts, les Inuits ramassaient le bois apporté par la mer. Ils en faisaient un squelette, avec des os, puis tendaient dessus des peaux de phoque cousues serré. Le bateau est léger, silencieux et fermé sur le dessus : on approche un phoque sans bruit.',
+      encore: [['Pourquoi est-il fermé sur le dessus ?', 'Pour rester au sec ! Là-bas, l’eau est glacée.', 'Pour rester au sec : l’eau est si froide qu’il est très dangereux d’y tomber. Le chasseur attachait même son manteau au bord du trou. S’il se retournait, il savait revenir à l’endroit d’un coup de pagaie.'],
+        ['Lis « kayak » à l’envers. Que remarques-tu ?', 'C’est le même mot ! Cela s’appelle un palindrome.', 'C’est le même mot ! Cela s’appelle un palindrome, comme radar ou été. Et dans la langue des Inuits, on écrit qajaq : regarde bien, cela marche encore !'],
+        ['Connais-tu un autre mot des Inuits ?', 'Oui : igloo ! Il veut dire « maison », tout simplement.', 'Oui : igloo ! Dans leur langue, iglu veut dire « maison », en neige ou non. Anorak vient de là aussi : c’est un mot du Groenland.']] },
+    { id: 'planete', fam: 'temps', niv: 5, nom: 'La planète', sur: 'oui', jeux: ['jeu-planetes', 'jeu-3d-fusee'],
+      etonne: 'Il y a très longtemps, cinq lumières du ciel ne faisaient pas comme les autres. Que faisaient-elles ?', paris: ['Elles clignotaient', 'Elles changeaient de place', 'Elles tombaient'], juste: 1,
+      trouve: 'Elle se promène ! En grec, planète veut dire « vagabonde ».',
+      c: 'Nuit après nuit, les étoiles gardent le même dessin. Les planètes, elles, se promènent au milieu. Les Grecs les ont appelées « les vagabondes ».',
+      l: 'Nuit après nuit, les étoiles gardent le même dessin. Cinq lumières, elles, changent de place. Les Grecs les ont appelées « les errantes, les vagabondes » : c’est notre mot planète. Ils ne savaient pas que c’étaient des mondes. Ils avaient seulement bien regardé.',
+      encore: [['Et le mot « comète » ?', 'Il veut dire « chevelue » ! À cause de sa longue queue de lumière.', 'Lui aussi vient du grec, et il veut dire « chevelue ». Près du Soleil, une comète se réchauffe : elle perd de la poussière et du gaz, qui font derrière elle une longue queue de lumière.'],
+        ['Une étoile filante est une étoile qui tombe ?', 'Non ! C’est un petit grain de poussière de l’espace, qui brille en traversant l’air.', 'Non ! Les étoiles sont énormes et très loin. Une étoile filante est un grain de poussière de l’espace, souvent plus petit qu’un pois. Il entre dans l’air si vite qu’il chauffe et brille une seconde.', 1],
+        ['Comment reconnaître une planète, ce soir ?', 'Les étoiles scintillent. Une planète brille sans trembler, ou presque.', 'Les étoiles scintillent, car elles sont si loin qu’on ne voit qu’un point. Une planète, plus proche, brille presque sans trembler. Et si tu reviens quelques semaines plus tard, elle aura bougé !']] },
+    { id: 'ketchup', fam: 'table', niv: 5, nom: 'Le ketchup', sur: 'discute', doute: 'Le chemin exact du mot, de la Chine jusqu’à l’Angleterre, est encore discuté.', jeux: ['jeu-cuisine', 'jeu-potager'],
+      etonne: 'Le tout premier ketchup n’avait pas une seule tomate. Qu’y avait-il dedans ?', paris: ['Du poisson', 'Des fraises', 'Du chocolat'], juste: 0,
+      trouve: 'Du poisson, puis des champignons, et enfin des tomates. Seul le nom est resté !',
+      c: 'Dans le sud de la Chine, c’était une sauce de poisson salé. Des Anglais l’ont goûtée. Chez eux, ils l’ont copiée avec des champignons. La tomate est venue bien après.',
+      l: 'Dans le sud de la Chine et les pays voisins, on préparait une sauce de poisson salé. Des marchands anglais l’ont goûtée, et ont voulu la copier avec ce qu’ils avaient : des champignons, des noix, des anchois. La première recette à la tomate que l’on connaisse date de 1812, en Amérique.',
+      encore: [['Mange-t-on encore de la sauce de poisson ?', 'Oui ! Au Viêt Nam et en Thaïlande, on en met dans beaucoup de plats.', 'Oui ! Au Viêt Nam et en Thaïlande, on en met dans beaucoup de plats. Et les vieux Romains avaient la leur, le garum : ils en versaient presque partout.'],
+        ['Pourquoi le ketchup refuse-t-il de couler, puis arrive tout d’un coup ?', 'Au repos, il est épais. Quand on le secoue, il devient plus coulant !', 'Au repos, il est épais. Quand on le secoue, il devient plus coulant : rien ne vient, puis tout arrive ! La peinture fait pareil : elle glisse sous le pinceau, et ne coule plus une fois sur le mur.']] },
+    { id: 'karate', fam: 'parole', niv: 5, nom: 'Le karaté', sur: 'oui', jeux: ['jeu-karate', 'jeu-sports', 'jeu-olympiades'],
+      etonne: 'Karaté est un mot japonais. « Té », c’est la main. Mais une main comment ?', paris: ['Une main forte', 'Une main rapide', 'Une main vide'], juste: 2,
+      trouve: 'Une main vide ! Aucune arme : seulement son corps.',
+      c: 'Kara veut dire « vide », et té, « main ». Au karaté, on n’a rien dans les mains. On apprend à se défendre, et à rester calme.',
+      l: 'Kara veut dire « vide », et té, « main » : la main vide, sans arme. Autrefois, on écrivait kara avec un autre signe, qui se lit pareil et voulait dire « la Chine ». C’était « la main de Chine ». Des maîtres ont préféré le signe du vide.',
+      encore: [['Et judo ?', 'La voie de la souplesse ! Ju, c’est la souplesse, et do, le chemin.', 'Ju, c’est la souplesse, et do, la voie, le chemin. Jigoro Kano a créé le judo en 1882, à Tokyo. Au lieu de pousser plus fort que l’autre, on se sert de sa force à lui. Le judo est entré aux Jeux olympiques en 1964.'],
+        ['Entends-tu « kara » dans un autre mot japonais ?', 'Dans karaoké ! Kara, « vide », et oké, le début d’orchestre. La place du chanteur est vide : à toi !', 'Dans karaoké ! Kara, « vide », et oké, le début du mot « orchestre » dit à la japonaise. Un orchestre vide : la musique est là, mais la place du chanteur est libre. À toi de chanter !']] },
+    { id: 'vaccin', fam: 'parole', niv: 6, nom: 'Le vaccin', sur: 'oui', jeux: ['jeu-sante', 'jeu-corps', 'jeu-vivant'],
+      etonne: 'La variole rendait très malade. Les fermières qui trayaient les vaches ne l’attrapaient presque jamais. Pourquoi ?', paris: ['Elles buvaient du lait', 'Elles dormaient beaucoup', 'Une petite maladie des vaches les protégeait'], juste: 2,
+      trouve: 'La petite maladie des vaches apprend au corps à se défendre de la grande !',
+      c: 'Les vaches leur donnaient une maladie légère. Ensuite, leur corps savait se défendre de la grande. Un médecin, Edward Jenner, les a écoutées, puis il a essayé : cela marchait.',
+      l: 'En trayant, elles attrapaient la vaccine, une maladie légère des vaches. Leur corps apprenait alors à se défendre aussi de la variole. Edward Jenner, médecin de campagne, les a écoutées. En 1796, il a essayé sur un garçon de huit ans : l’idée marchait.',
+      encore: [['Comment le corps apprend-il à se défendre ?', 'Le vaccin lui montre le microbe sans le danger. Le corps s’entraîne, et s’en souvient.', 'Le vaccin lui montre le microbe, ou un petit bout, sans le danger. Le corps fabrique de quoi se défendre, et il s’en souvient. Le jour où le vrai microbe arrive, il est déjà prêt.'],
+        ['Quelqu’un y avait-il pensé avant Jenner ?', 'Oui ! En Chine, en Inde et en Turquie, on donnait exprès une petite variole. Mais c’était risqué.', 'Oui ! En Chine, en Inde et en Turquie, on donnait exprès un peu de variole, pour éviter la grande. Cela protégeait souvent, mais c’était risqué : on pouvait tomber vraiment malade. L’idée de Jenner était bien plus sûre.'],
+        ['Essayer sur un enfant : en a-t-on le droit ?', 'Aujourd’hui, pas ainsi ! Il faut être d’accord, suivre des règles, et vérifier longtemps avant.', 'Aujourd’hui, pas ainsi ! Il faut que chacun soit d’accord, suivre des règles très strictes, et vérifier longtemps avant. Le garçon, James Phipps, est resté en bonne santé. Mais la question méritait d’être posée.']] },
+    { id: 'ecole', fam: 'ecole', niv: 4, nom: 'L’école', sur: 'oui', jeux: ['jeu-metiers', 'jeu-ecriture', 'jeu-histoire'],
+      etonne: 'Le mot « école » vient de Grèce. Là-bas, il voulait d’abord dire tout autre chose. Quoi ?', paris: ['La punition', 'Le temps libre', 'Le silence'], juste: 1,
+      trouve: 'Le temps libre ! Du temps pour parler, jouer et réfléchir.',
+      c: 'En grec, skholê voulait dire « temps libre ». Quand on n’avait pas à travailler, on pouvait discuter et apprendre. Le mot est resté.',
+      l: 'En grec ancien, skholê voulait dire « loisir, temps libre ». Ceux qui n’étaient pas obligés de travailler se retrouvaient pour discuter et réfléchir. Peu à peu, le mot a désigné ce que l’on faisait de ce temps : étudier. Puis l’endroit où on le fait.',
+      encore: [['Tout le monde avait-il ce temps libre ?', 'Non ! Les esclaves travaillaient sans arrêt, et peu de filles pouvaient étudier.', 'Non ! Les esclaves travaillaient pour les autres, et peu de filles pouvaient étudier. Le temps libre des uns venait du travail des autres. Il a fallu très longtemps pour que l’école soit à tout le monde.'],
+        ['Et le mot « élève » ?', 'Il vient d’élever : faire grandir. Un élève, c’est quelqu’un qui grandit !', 'Il vient du verbe élever, « faire grandir, porter plus haut ». On élève un mur, on élève un enfant. Un élève, c’est donc quelqu’un que l’on aide à grandir.']] },
+    { id: 'algebre', fam: 'ecole', niv: 8, nom: 'L’algèbre', sur: 'oui', jeux: ['jeu-algebre', 'jeu-notions'],
+      etonne: 'Dans « algèbre » se cache un mot arabe, al-jabr. On le disait aussi chez le médecin. Pour faire quoi ?', paris: ['Compter les dents', 'Endormir un malade', 'Remettre un os en place'], juste: 2,
+      trouve: 'Remettre en place ! Un os cassé, ou un nombre qui manque.',
+      c: 'Al-jabr veut dire « remettre en place ». On le disait d’un os cassé. Et un savant l’a dit d’un calcul : on remet ce qui manque, des deux côtés.',
+      l: 'Al-jabr veut dire « remettre en place, réparer » : on le disait d’un os cassé. Vers l’an 820, à Bagdad, le savant al-Khwârizmî le dit d’un calcul. On remet ce qui manque, et l’on ajoute autant de l’autre côté. Le mot de son livre est devenu algèbre.',
+      encore: [['L’os cassé est-il resté dans un autre mot ?', 'Oui, en vieil espagnol ! Un algebrista, c’était celui qui remet les os en place.', 'Oui, en vieil espagnol ! Un algebrista, c’était celui qui remet les os en place. Don Quichotte, le chevalier qui tombe sans arrêt, en a justement besoin d’un.'],
+        ['Et le nom du savant, al-Khwârizmî ?', 'Il a donné un mot, lui aussi : algorithme. Dis-le vite, tu l’entendras !', 'Il a donné un mot, lui aussi : algorithme, une suite d’étapes à suivre dans l’ordre. Dis « al-Khwârizmî » très vite, puis « algorithme ». Un seul savant se cache dans deux grands mots.'],
+        ['Que veut dire ce petit « al » ?', 'Il veut dire « le », ou « la ». Il est resté collé, comme dans alcool.', 'En arabe, al veut dire « le », ou « la ». Les gens d’Europe l’ont pris pour un morceau du mot, et il est resté collé : algèbre, alcool, algorithme.']] }
   ];
   /* Les liens : [une histoire, une autre histoire ou un jeu (jeu-…), pourquoi]. Un lien entre deux histoires vaut dans les deux sens ; la phrase se lit donc des deux côtés. */
   var LIENS = [
@@ -254,10 +309,17 @@
     ['hippopotame', 'girafe', 'Cheval du fleuve, chameau-léopard : deux animaux nommés avec d’autres animaux.'], ['hippopotame', 'jeu-3d-safari', 'Pars les voir dans la savane.'],
     ['girafe', 'zero', 'Girafe et zéro viennent tous les deux de l’arabe.'], ['girafe', 'jeu-3d-safari', 'Rencontre des girafes pendant le safari.'],
     ['orange', 'girafe', 'Ces deux mots sont passés par l’arabe avant d’arriver en français.'], ['orange', 'jeu-couleurs', 'Le fruit a donné son nom à la couleur. Fabrique-la !'],
-    ['the', 'orange', 'Suis les routes d’Asie : les fruits et les boissons voyagent avec leur nom.'], ['the', 'jeu-chinois', 'Trace des caractères chinois au pinceau.']
+    ['the', 'orange', 'Suis les routes d’Asie : les fruits et les boissons voyagent avec leur nom.'], ['the', 'jeu-chinois', 'Trace des caractères chinois au pinceau.'],
+    ['kayak', 'pizza', 'Des os et des peaux, ou de la farine et de l’huile : on invente avec ce qu’on a chez soi.'], ['kayak', 'girafe', 'Kayak et girafe ont voyagé : ils viennent de langues très loin du français.'], ['kayak', 'jeu-tour-du-monde', 'Va dans le Grand Nord, et partout ailleurs.'],
+    ['planete', 'jours', 'Les vagabondes du ciel ont donné leur nom aux jours de la semaine.'], ['planete', 'jeu-planetes', 'Va voir de près ces mondes vagabonds.'],
+    ['ketchup', 'tomate', 'La tomate est arrivée d’Amérique, et a fini par changer le ketchup.'], ['ketchup', 'the', 'Deux mots partis de Chine en bateau.'], ['ketchup', 'jeu-cuisine', 'Passe en cuisine, et goûte les sauces du monde.'],
+    ['karate', 'the', 'En Asie, un même signe se lit de deux façons, et un même son s’écrit de deux façons.'], ['karate', 'jeu-karate', 'Entre au dojo, les mains vides !'],
+    ['vaccin', 'muscle', 'Une vache, une souris : des animaux se cachent dans les mots du corps.'], ['vaccin', 'jeu-sante', 'Joue au petit docteur, et vois comment on soigne.'],
+    ['ecole', 'alphabet', 'Deux mots venus de Grèce, et que l’on retrouve ensemble chaque matin.'], ['ecole', 'jeu-ecriture', 'Prends un peu de temps libre pour ton cahier d’écriture.'],
+    ['algebre', 'egal', 'Réparer un côté, puis l’autre : il faut que cela reste égal.'], ['algebre', 'zero', 'Zéro et algèbre viennent tous les deux de l’arabe.'], ['algebre', 'jeu-algebre', 'Trouve le nombre caché avec la balance.']
   ];
   // les jeux où mènent les liens, avec leur titre
-  var JEUX = { 'jeu-calendrier': 'La ronde du temps', 'jeu-planetes': 'Mission planètes', 'jeu-horloge': 'L’horloge du réveillon', 'jeu-cuisine': 'Les petits chefs du monde', 'jeu-patisserie': 'La petite pâtisserie', 'jeu-gardiens': 'Les gardiens de la planète', 'jeu-potager': 'Le potager des saisons', 'jeu-corps': 'Mon corps, quelle machine !', 'jeu-anglais': 'Hello ! Le voyage en ballon', 'jeu-grammaire': 'Le cirque des mots', 'jeu-lettres': 'L’école des lettres', 'jeu-codes': 'L’agence des codes secrets', 'jeu-calcul': 'La course des dragons', 'jeu-algebre': 'La balance mystère', 'jeu-solfege': 'Les oiseaux sur le fil', 'jeu-instruments': 'Le kiosque des instruments', 'jeu-robot': 'Le robot explorateur', 'jeu-route': 'Le chemin de l’école', 'jeu-3d-safari': 'Le grand safari', 'jeu-couleurs': 'Le labo des couleurs', 'jeu-chinois': 'Le pinceau du panda' };
+  var JEUX = { 'jeu-calendrier': 'La ronde du temps', 'jeu-planetes': 'Mission planètes', 'jeu-horloge': 'L’horloge du réveillon', 'jeu-cuisine': 'Les petits chefs du monde', 'jeu-patisserie': 'La petite pâtisserie', 'jeu-gardiens': 'Les gardiens de la planète', 'jeu-potager': 'Le potager des saisons', 'jeu-corps': 'Mon corps, quelle machine !', 'jeu-anglais': 'Hello ! Le voyage en ballon', 'jeu-grammaire': 'Le cirque des mots', 'jeu-lettres': 'L’école des lettres', 'jeu-codes': 'L’agence des codes secrets', 'jeu-calcul': 'La course des dragons', 'jeu-algebre': 'La balance mystère', 'jeu-solfege': 'Les oiseaux sur le fil', 'jeu-instruments': 'Le kiosque des instruments', 'jeu-robot': 'Le robot explorateur', 'jeu-route': 'Le chemin de l’école', 'jeu-3d-safari': 'Le grand safari', 'jeu-couleurs': 'Le labo des couleurs', 'jeu-chinois': 'Le pinceau du panda', 'jeu-tour-du-monde': 'Noël autour du monde', 'jeu-karate': 'Le dojo de karaté', 'jeu-sante': 'Les petits docteurs', 'jeu-ecriture': 'Mon cahier d’écriture' };
   // À essayer en vrai, avec ce que l'on a à la maison ; une histoire qui ne s'y prête pas n'en a pas
   var ESSAIS = {
     septembre: 'Compte les mois sur tes doigts en partant de mars. Sur quel doigt tombe septembre ?', soixante: 'Avec ton pouce, touche les trois morceaux de chacun des quatre autres doigts. Tu arrives à douze ! Fais-le cinq fois, un doigt de l’autre main à chaque fois : soixante.',
@@ -268,7 +330,9 @@
     quatrevingts: 'Compte les doigts des mains et des pieds de quatre personnes. Combien en trouves-tu ?', egal: 'Trace deux traits exactement pareils, sans règle. Puis mesure-les !', notes: 'Choisis une chanson et garde le premier petit son de chaque ligne. Tu as inventé des noms de notes !',
     feu: 'En promenade avec un grand, regarde les feux. Où est la lumière rouge : en haut ou en bas ?', clavier: 'Sur un vrai clavier, cherche D, F, G, H, J, K, L, M. Quelles lettres manquent ?', hippopotame: 'Colle deux mots pour nommer un animal autrement. Le chat : un « dort-soleil » ?',
     pizza: 'Avec un grand, aplatis un peu de pâte à pain, un filet d’huile dessus, et au four. Voilà une galette d’avant la tomate !', piano: 'Joue une note, ou tape sur la table : une fois piano, une fois forte. Quelqu’un ferme les yeux et devine.',
-    orange: 'Dis très vite, plusieurs fois : « une narange ». Où finit « une », où commence le fruit ?', the: 'Regarde les boîtes de thé à la maison ou au magasin. Lis-tu tea, thé, chai ou cha ?'
+    orange: 'Dis très vite, plusieurs fois : « une narange ». Où finit « une », où commence le fruit ?', the: 'Regarde les boîtes de thé à la maison ou au magasin. Lis-tu tea, thé, chai ou cha ?',
+    kayak: 'Fabrique un petit bateau avec ce que tu trouves autour de toi, sans rien acheter. Flotte-t-il ?', planete: 'Un soir clair, avec un grand, dessine une lumière très brillante et les étoiles autour. Refais le dessin deux semaines plus tard. A-t-elle bougé ?', ketchup: 'Lis l’étiquette du ketchup à la maison. Reste-t-il du poisson ? Qu’a-t-on ajouté ?',
+    karate: 'Paume contre paume avec quelqu’un, pousse doucement. Et si l’un de vous cède au lieu de pousser ? C’est la souplesse du judo.', vaccin: 'Avec un grand, ouvre ton carnet de santé. De quelles maladies ton corps sait-il déjà se défendre ?', ecole: 'Garde dix minutes libres et choisis une question qui t’intrigue. Voilà ta skholê !', algebre: 'Cache des haricots sous un gobelet, poses-en trois à côté, et dis le total. Qui trouve combien sont cachés, sans soulever ?'
   };
   // les voisins d'une histoire : [{ id, jeu : vrai ou faux, nom, dit : pourquoi }], les histoires d'abord
   function liens(id) {
