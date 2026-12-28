@@ -15,7 +15,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments, le dehors et les six épreuves sont faits ; reste l’essai sur une vraie tablette, avec l’auteur)
 
 ## Les activités de la vraie vie
-- [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (demandé le 26 décembre, prioritaire)
+- [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (fait ; attend un essai sur une vraie tablette avec l'auteur)
 
 ## D’abord
 - [H1](tickets/H1.md) Une citation pour réfléchir
