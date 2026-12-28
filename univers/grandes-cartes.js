@@ -23,7 +23,7 @@
   var S = { pont: signe('M2 18h20M4 18v-6M20 18v-6M4 12q8-9 16 0M9 18v-8M15 18v-8'), mains: signe('M12 3v6M12 15v6M4 6l5 4M20 6l-5 4M4 18l5-4M20 18l-5-4M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6'), crayon: signe('M4 20l1-5L16 4l4 4L9 19zM13 7l4 4'), jouer: signe('M7 4l13 8-13 8z'), creuser: signe('M12 3v15M5 12l7 7 7-7'), carte: signe('M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14'), etoile: signe('M12 3l2.600 5.600 6 .7-4.500 4.100 1.200 6L12 16.400l-5.300 3 1.200-6L3.400 9.300l6-.7z'), marches: signe('M3 20h4.500v-4.500H12V11h4.500V6.500H21M4 10l7-7M7 3h4v4'), photo: signe('M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7') };
 
   /* ---------- dire, payer, allumer ---------- */
-  function dit(t, aussi) { document.getElementById('dit').textContent = insec(t); V.dire(t + (aussi ? ' ' + aussi : '')); }
+  function dit(t, aussi) { document.getElementById('dit').textContent = insec(t); if (carteVue && carteVue.placer && carteVue.zone && carteVue.zone.isConnected) carteVue.placer(); V.dire(t + (aussi ? ' ' + aussi : '')); }
   function payer(quoi, motif, n) { try { var j = J && J.actif(); if (j && J.recompenser) return J.recompenser(j.id, 'univers', 'grandes-cartes ' + quoi, 'Toutes les matières : ' + motif, n); } catch (e) { /* sans joueur */ } return null; }
   function relire() {
     var e = {}, v = {}, liens = {}; Object.keys(G.idee).forEach(function (k) { var i = G.idee[k], x = G.etoile(i); if (x[0] === 'j' && i.lien.indexOf('#') > 0) return; e[x] = { sorte: x[0] === 'j' ? 'jeu' : x[0] === 's' ? 'savoir' : 'autre' }; v[x] = []; (liens[x] = liens[x] || []).push(k); });
@@ -81,7 +81,7 @@
   function perdre(c) {
     var faits = objet(memo.ranges[c.id]), x = c.perdus.filter(function (o) { return !faits[o.id]; })[0], pris = false, b; if (!x) return null;
     b = bouton('perdu', '', null); b.dataset.objet = x.id; b.dataset.ou = x.ou; var v = el('span', 'vue'); v.innerHTML = SC.objet(x.id); met(b, v, el('span', '', 'Où ranger ' + x.nom + ' ?')); carteVue.zone.appendChild(b);
-    function placer() { var j = carteVue.jardin, haute; if (!j) return; haute = j[3] > 90; b.classList.toggle('haute', haute); b.style.left = j[0] + j[2] / 2 + 'px'; b.style.bottom = Math.max(3, carteVue.zone.clientHeight - j[1] - j[3] / 2 - b.offsetHeight / 2) + 'px'; }
+    function placer() { var j = carteVue.jardin, haute; if (!j) return; haute = j[3] > 90; b.classList.toggle('haute', haute); b.style.left = j[0] + j[2] / 2 + 'px'; b.style.bottom = Math.max(3, Math.min(carteVue.zone.clientHeight - b.offsetHeight - 4, carteVue.zone.clientHeight - j[1] - j[3] / 2 - b.offsetHeight / 2)) + 'px'; }
     carteVue.quand = placer; placer();
     function prendre(oui) { pris = oui; b.classList.toggle('prise', oui); if (oui) dit('Où rangerais-tu ' + x.nom + ' ? Touche une pièce.'); }
     function essayer(id) {

@@ -46,3 +46,4 @@
 @media (orientation: landscape) and (max-height: 480px) { .tuile b { font-size: 16px; } }
 @media (min-width: 480px) { .perdu.haute { max-width: 150px; } }
 .fr[data-sens="couche"].fr-epoques .gc-astre { display: none; } .fr[data-sens="couche"].fr-epoques .gc-pleine .gc-nom { padding-right: .6em; background: #ffe27a; }
+@media (max-height: 480px) { .perdu.haute { padding: 5px 9px; gap: 3px; font-size: 16px; } .perdu.haute .vue { width: 44px; height: 44px; } }

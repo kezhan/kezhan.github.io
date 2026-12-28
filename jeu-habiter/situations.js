@@ -88,7 +88,7 @@
       { dit: 'Pourquoi la butte a-t-elle gagné ?', choix: ['L’eau est tout près, mais ne monte pas si haut', 'La vue y est plus jolie', 'Personne ne la connaissait'], oui: 'Oui ! Assez près pour boire, assez haut pour rester au sec.', non: 'Pense au pré : que lui a fait la rivière ?' }],
     retenir: 'On s’installe près de l’eau, mais à l’abri des crues.',
     cartes: [['Que veut dire « arriver » ?', 'À l’origine, « toucher la rive » ! Le mot vient du latin « ripa », la rive. On arrivait en bateau.'], ['Et « rival » ?', 'En latin, « rivalis » se disait de deux voisins qui se disputaient l’eau d’une même rivière. L’eau rapproche les gens, et parfois elle les fâche.'], ['Le nombre de maisons est-il vrai ?', 'Non, c’est un modèle : des règles simples, inventées pour comparer. Une vraie ville a bien plus de raisons, et un peu de hasard.']],
-    methode: 'Pour choisir, essaie deux fois et compare.', maison: 'Sur une carte, cherche ta ville ou ton village. Où est l’eau la plus proche ?', jeux: [['jeu-riviere', 'Raconte une rivière'], ['univers/grandes-cartes.html#geo', 'La grande carte du monde']] });
+    methode: 'Pour choisir, essaie deux fois et compare.', maison: 'Sur une carte, cherche ta ville ou ton village. Où est l’eau la plus proche ?', jeux: [['jeu-riviere', 'Raconte une rivière'], ['univers/grandes-cartes.html#geo', 'La carte du monde']] });
 
   /* le croisement : deux chemins, et qui passe devant le marché */
   var CH = [[[-60, 24], [20, 58], [180, 138], [340, 206], [420, 240]], [[-60, 262], [30, 222], [180, 138], [330, 62], [420, 20]]], ETAL = [{ nom: 'Au croisement', x: 180, y: 138 }, { nom: 'Sur le premier chemin', x: 76, y: 86 }, { nom: 'Sur le second chemin', x: 284, y: 85 }, { nom: 'Dans la forêt', x: 180, y: 236 }];
@@ -210,7 +210,7 @@
       { dit: 'La ville s’appelait Lugdunum. En gaulois, que voulait dire « dunum » ?', choix: ['Une hauteur fortifiée', 'Une rivière', 'Un lion'], oui: 'Oui ! Le nom raconte la colline.', non: 'Rappelle-toi où les Romains ont bâti.' }],
     retenir: 'Lyon a grandi avec trois chances : une colline et deux cours d’eau.',
     cartes: [['D’où vient l’eau du robinet, à Lyon ?', 'Surtout de puits creusés près du Rhône. Le sable et les cailloux filtrent déjà l’eau. Les Romains, eux, la faisaient venir de loin, par des aqueducs.'], ['D’autres villes sont-elles nées ainsi ?', 'Oui ! En Allemagne, la Moselle rejoint le Rhin. Les Romains ont appelé leur camp « Confluentes » : c’est devenu Koblenz, Coblence en français.'], ['Et « Lug » ?', 'Ce serait un dieu gaulois. On l’explique souvent ainsi, mais d’autres idées existent : ce n’est pas certain.']],
-    methode: 'Devant une ville, cherche l’eau, puis la hauteur.', maison: 'Verse deux filets d’eau sur un plateau penché : où se rejoignent-ils ?', jeux: [['jeu-frise', 'Le temps des Romains'], ['univers/grandes-cartes.html#geo.france', 'La France sur la grande carte']] });
+    methode: 'Devant une ville, cherche l’eau, puis la hauteur.', maison: 'Verse deux filets d’eau sur un plateau penché : où se rejoignent-ils ?', jeux: [['jeu-frise', 'Le temps des Romains'], ['univers/grandes-cartes.html#geo.france', 'La France sur la carte du monde']] });
   function temple() { return el(0, 0, 26, 4, 'rgba(30,40,50,.22)') + r(-24, -5, 48, 5, 1, 'url(#hPierre)', S1) + [-19, -8, 3, 14].map(function (q) { return r(q, -24, 5, 19, 1, '#fff', S1); }).join('') + r(-24, -28, 48, 4, 1, 'url(#hPierre)', S1) + p('M-26-28L0-42L26-28Z', 'url(#hTuile)', S1); }
 
   /* le tour de l'eau dans la ville */
@@ -286,7 +286,7 @@
       { dit: 'On raconte que Gyptis, fille du roi, tendit sa coupe à Protis, un marin grec, pour l’épouser. Est-ce prouvé ?', choix: ['Non, c’est une légende', 'Oui, on a des photos'], oui: 'Oui, une belle légende. Les traces du port grec, elles, sont bien réelles.', non: 'Des photos, il y a 2 600 ans ? Et le récit a été écrit bien plus tard.' }],
     retenir: 'Un bon port, c’est de l’eau calme, entourée de terre.',
     cartes: [['Comment sait-on que le port était là ?', 'En 1967, on creuse pour bâtir un centre commercial, et l’on trouve les restes du port antique ! Aujourd’hui, on peut les visiter.'], ['Marseille avait-elle assez d’eau à boire ?', 'Non ! Après la sécheresse de 1834, on creuse un canal de 80 kilomètres pour amener l’eau de la Durance. Elle arrive en 1849. La mer est là, mais elle est salée.'], ['Que veut dire « port » ?', 'En latin, « portus » voulait d’abord dire « passage ». C’est un cousin de « porte ». Un port est la porte d’une ville vers la mer.']],
-    methode: 'Une histoire est belle ? Demande quand même : comment le sait-on ?', maison: 'Dans une bassine, fais des vagues. Protège un bouchon avec un mur de cailloux.', jeux: [['jeu-mythes', 'D’autres légendes'], ['univers/grandes-cartes.html#geo.europe', 'La Grèce sur la grande carte']] });
+    methode: 'Une histoire est belle ? Demande quand même : comment le sait-on ?', maison: 'Dans une bassine, fais des vagues. Protège un bouchon avec un mur de cailloux.', jeux: [['jeu-mythes', 'D’autres légendes'], ['univers/grandes-cartes.html#geo.europe', 'La Grèce sur la carte du monde']] });
 
   /* ════════ 4. LA CAMPAGNE ════════ */
   L.push({ id: 'cent', lieu: 3, niv: 6, titre: 'Cent personnes', ico: function () { return D.qui(-13, 17, 0.900, '#3f8fd0') + D.qui(0, 20, 1.060, '#5fa94f', '#9a6240') + D.qui(13, 17, 0.900, '#e8622f', '#f3cba6'); },
@@ -397,7 +397,7 @@
       { dit: 'El Alto est à 4 000 mètres, La Paz à 3 600. Combien de mètres faut-il descendre ?', choix: ['400 mètres', '7 600 mètres', '40 mètres'], oui: 'Oui ! C’est plus que la tour Eiffel.', non: 'On cherche la différence : 4 000 moins 3 600.' }],
     retenir: 'Une montagne peut porter une très grande ville. Chacun s’adapte à son lieu.',
     cartes: [['Ce téléphérique existe-t-il ?', 'Oui ! Il s’appelle Mi Teleférico, « mon téléphérique ». La première ligne a ouvert en 2014. On y monte pour aller au travail, à l’école ou au marché.'], ['Est-ce rapide ?', 'La ligne violette descend d’El Alto à La Paz en huit minutes environ. Sur le réseau, une cabine part toutes les douze secondes : on n’attend presque pas.'], ['Peut-on respirer, si haut ?', 'Oui, mais l’air est plus rare. Les visiteurs sont vite essoufflés. Les habitants, eux, y sont habitués.']],
-    methode: 'Un moyen de transport n’est pas bon ou mauvais : il va bien quelque part.', maison: 'Compte les minutes de ton trajet vers l’école. Et par un autre chemin ?', jeux: [['jeu-3d-globe', 'Trouve la Bolivie sur le globe'], ['jeu-espagnol', 'Quelques mots d’espagnol'], ['univers/grandes-cartes.html#geo.amerique', 'L’Amérique sur la grande carte']] });
+    methode: 'Un moyen de transport n’est pas bon ou mauvais : il va bien quelque part.', maison: 'Compte les minutes de ton trajet vers l’école. Et par un autre chemin ?', jeux: [['jeu-3d-globe', 'Trouve la Bolivie sur le globe'], ['jeu-espagnol', 'Quelques mots d’espagnol'], ['univers/grandes-cartes.html#geo.amerique', 'L’Amérique sur la carte du monde']] });
 
   /* ════════ TOUT LE PAYS ════════ */
   var FACES = [['En ville', 'ville', '#cfe0ea', '#d9d3cc'], ['Au bord de la mer', 'mer', '#d6eefa', '#7cc4e2'], ['À la campagne', 'campagne', '#d6eefa', '#a9d97c'], ['À la montagne', 'montagne', '#dbe6f2', '#e4ecf4']], VIE = [
@@ -436,7 +436,7 @@
       { dit: 'Un très bon endroit devient-il toujours une grande ville ?', choix: ['Non, l’histoire des gens compte aussi', 'Oui, à chaque fois'], oui: 'Oui ! Un lieu rend possible, les gens choisissent.', non: 'Il y a de beaux croisements sans aucune ville. Que manque-t-il ?' }],
     retenir: 'L’eau, le chemin, l’abri : trois questions pour lire n’importe quelle ville.',
     cartes: [['Et la terre ?', 'Bien sûr ! Il faut manger. Une bonne terre autour nourrit la ville. Tu peux l’ajouter à ta carte : une quatrième branche.'], ['Cela marche-t-il encore ?', 'Aujourd’hui, l’eau vient par des tuyaux et la nourriture par camion. On bâtit donc plus loin. Mais les villes sont restées là où elles étaient nées.']],
-    methode: 'Trois mots suffisent pour ranger beaucoup d’idées.', maison: 'Pour ta ville ou ton village, cherche : l’eau ? le chemin ? l’abri ? Raconte-le.', jeux: [['univers/grandes-cartes.html#geo', 'La grande carte du monde'], ['jeu-france', 'Le tour de France'], ['jeu-raconter', 'Raconte-le à quelqu’un']] });
+    methode: 'Trois mots suffisent pour ranger beaucoup d’idées.', maison: 'Pour ta ville ou ton village, cherche : l’eau ? le chemin ? l’abri ? Raconte-le.', jeux: [['univers/grandes-cartes.html#geo', 'La carte du monde'], ['jeu-france', 'Le tour de France'], ['jeu-raconter', 'Raconte-le à quelqu’un']] });
 
   V.trieurs = { PART: PART, RAISON: RAISON }; V.un = function (id) { return L.filter(function (q) { return q.id === id; })[0]; };
   R.Habitat = V; if (typeof module !== 'undefined' && module.exports) module.exports = V;
