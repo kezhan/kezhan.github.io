@@ -239,7 +239,7 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
 #fete.vole { display: block; }
 
 /* ───────── écrans debout (téléphone, tablette tenue en hauteur) : Capucine et sa bulle passent au-dessus ───────── */
-@media (max-width: 760px), (orientation: portrait) and (max-width: 1100px) {
+@media (max-width: 760px) and (min-height: 521px), (orientation: portrait) and (max-width: 1100px) {
   #retour { padding: 0 12px; font-size: 15px; }
   #barre { gap: 6px; } #progres { padding: 5px 8px; } #progres li { min-width: 9px; }
   #accueil { grid-template-columns: 1fr; align-content: safe center; gap: clamp(16px, 2.4vh, 30px); padding-top: 62px; }
@@ -294,7 +294,7 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
 }
 @media (orientation: landscape) and (min-width: 721px) and (max-width: 1100px) and (min-height: 561px) { .age b { font-size: 46px; } }      /* « 6 ans et plus » doit tenir sans faire défiler */
 /* ───────── écrans bas (téléphone couché) ───────── */
-@media (max-height: 520px) and (min-width: 761px) {
+@media (max-height: 520px) and (orientation: landscape) {
   #programme, #piste { top: 60px; grid-template-columns: clamp(150px, 22vw, 220px) minmax(0, 1fr); gap: 12px; }
   .loge { gap: 10px; } .capucine { width: min(100%, 30vh); }
   .bulle { padding: 8px 10px; font-size: 17px; border-width: 3px; } #aide { font-size: 13px; padding: 6px 8px; margin-top: 6px; } #continuer { min-height: 40px; font-size: 17px; margin-top: 6px; } .bulle.longue { padding: 4px 8px; font-size: 15px; } .bulle.longue #aide { padding: 4px 8px; margin-top: 3px; } .bulle.longue #continuer { margin-top: 3px; }
@@ -320,3 +320,9 @@ body[data-age="4"] .mots .option { min-height: clamp(84px, 19vh, 160px); font-si
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* un grand téléphone tenu debout : ce qu'on lit et ce qu'on touche prennent la place */
+@media (orientation: portrait) and (max-width: 520px) and (min-height: 700px) {
+  body:not([data-age="4"]) .mots #support .phrase:only-child { font-size: clamp(28px, 8.8vw, 42px); }
+  body[data-age="7"] .mots .option { min-height: 84px; font-size: clamp(24px, 6.6vw, 32px); } body[data-age="7"] .n4.mots .option { font-size: clamp(22px, 6vw, 30px); }
+}
+.phrase .ensemble { white-space: nowrap; } /* la virgule reste collée au mot à trouver */

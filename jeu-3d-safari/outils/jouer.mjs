@@ -106,6 +106,8 @@ const voir = (p, id) => p.evaluate(id => {
   return { x: e.x, y: e.y, r: e.r, devant: e.devant, visible: b.g.visible, dessus: el ? (el.id || el.tagName) : 'hors écran', masque: s.masque(id),
     dans: e.x > 6 && e.y > 6 && e.x < innerWidth - 6 && e.y < innerHeight - 6, solCam: cam.y - s.Monde.hauteur(cam.x, cam.z) };
 }, id);
+/** Attend que l'appareil ait fini de s'approcher (au plus 25 s) : on juge le gros plan tel que l'enfant le voit, pas le trajet, long quand la machine est lente. */
+async function pose(p, id) { let a = await voir(p, id); for (let i = 0; i < 50; i++) { await dors(500); const b = await voir(p, id); if (Math.hypot(a.x - b.x, a.y - b.y) + Math.abs(a.r - b.r) < 1.5) return; a = b; } }
 const stats = {};      // par taille et par animal : le plus petit rayon vu à l'écran
 async function toucheAnimal(p, id, ou, doitMarcher = true) {
   let pb = '';
@@ -132,14 +134,14 @@ async function allerA(p, k, ou) {
   const sel = `#milieux button[data-k="${k}"]`;
   if (!await p.isVisible(sel)) { ok(false, `${ou} : pas de bouton pour aller dans le milieu ${k}`); return; }
   await clic(p, sel);
-  await attend(p, k => __safari.M.lieuIci === k && !__safari.M.enRoute, k, 40000);
+  await attend(p, k => __safari.M.lieuIci === k && !__safari.M.enRoute, k, 120000);
   await dors(350);
 }
 
 // ------------------------------------------------------------------ une étape, une mission
 async function joueEtape(p, age, m, i, ou, avecErreur) {
   const e = MISSIONS[age][m].etapes[i];
-  await attend(p, ([m, i]) => __safari.etat.mission === m && __safari.etat.etape === i && __safari.etat.attend && !__safari.M.enRoute, [m, i], 45000);
+  await attend(p, ([m, i]) => __safari.etat.mission === m && __safari.etat.etape === i && __safari.etat.attend && !__safari.M.enRoute, [m, i], 120000);      // sans carte graphique le jeu tourne au ralenti (0,05 s au plus par image) : la jeep met plus d'une minute à faire le tour
   await dors(250);
   await interface_(p, ou);
   if (e.t === 'photo') {
@@ -169,7 +171,7 @@ async function joueEtape(p, age, m, i, ou, avecErreur) {
     } else { await p.screenshot({ path: `${OUT}/echec-${ou.replace(/[^\w]+/g, '-')}.jpg`, type: 'jpeg', quality: 70 }); return false; }
   } else if (e.t === 'choix') {
     if (e.vedette) {                                      // le gros plan : la vedette est-elle bien dans la zone libre ?
-      await dors(1800);
+      await dors(1800); await pose(p, e.vedette);
       const v = await voir(p, e.vedette);
       ok(v.visible && v.dans && v.dessus === 'toile' && !v.masque && v.solCam > .9, `${ou} : gros plan sur ${e.vedette} visible (rayon ${Math.round(v.r)} px${v.dessus !== 'toile' ? ', sous #' + v.dessus : ''}${v.masque ? ', caché par ' + v.masque : ''}${v.dans ? '' : ', hors écran'})`);
     }
@@ -229,7 +231,7 @@ async function parcours(b, [w, h], vraiTemps) {
       await attend(p, () => document.body.dataset.ecran === 'plan');
       await interface_(p, `${T} ${age} ans plan`);
       const fermees = await p.$$eval('.mission', L => L.map(b => b.disabled));
-      ok(!fermees[0] && fermees.slice(1).every(x => x), `${T} ${age} ans : au départ, seule la mission 1 est ouverte`);
+      ok(fermees.length > 1 && fermees.every(x => !x), `${T} ${age} ans : au départ, toutes les missions sont ouvertes (O1)`);
       await clic(p, '.mission:nth-child(1)');
       for (let m = 0; m < MISSIONS[age].length; m++) {
         const t0 = Date.now();
@@ -426,10 +428,11 @@ async function limites(b) {
 
   // --- mouvement réduit : trajets courts, pas de neige, pas d'animation d'interface qui dure
   p = await ouvrir(b, { reducedMotion: 'reduce' }, 'index.html?age=4&q=2&m=7'); await pret(p); await attend(p, () => __safari.etat.attend === 'photo');
+  await p.evaluate(() => { let n = 0; const f = () => { if (__safari.M.enRoute) window.__images = ++n; requestAnimationFrame(f); }; window.__images = 0; f(); });      // le jeu avance de 0,05 s au plus par image : un trajet d'une seconde tient en une vingtaine d'images quand la machine est lente
   const t0 = Date.now(); await clic(p, '#milieux button[data-k="2"]'); await attend(p, () => __safari.M.lieuIci === 2 && !__safari.M.enRoute, null, 20000);
-  const duree = (Date.now() - t0) / 1000;
+  const duree = (Date.now() - t0) / 1000, images = await p.evaluate(() => __images);
   const anim = await p.evaluate(() => [...document.querySelectorAll('#jeu *, #haut *')].filter(e => { const s = getComputedStyle(e); return s.animationName !== 'none' && parseFloat(s.animationDuration) > .05; }).length);
-  ok(duree < 6 && anim === 0, `mouvement réduit : la jeep arrive en ${duree.toFixed(1)} s sans long travelling, aucune animation d'interface qui dure`);
+  ok((duree < 6 || images <= 30) && anim === 0, `mouvement réduit : la jeep arrive en ${duree.toFixed(1)} s (${images} images) sans long travelling, aucune animation d'interface qui dure`);
   ok(await joueEtape(p, 4, 6, 0, 'mouvement réduit', true), 'mouvement réduit : la mission se joue'); await p.context().close();
 
   // --- sans voix ni son du tout (navigateur sans speechSynthesis ni AudioContext)

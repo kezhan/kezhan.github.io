@@ -1,0 +1,88 @@
+/* Français, CM2, France (même forme que fr-cm1-francais.js) : les lignes du programme de français du cycle 3, année de CM2. Les exercices : exos-fr-cm2.js ; les mots et les textes : mots-fr-cm2.js.
+ * Le texte officiel n'a pas pu être ouvert depuis cette session : toutes les lignes viennent d'extraits (outils-jeux/sources.md), d'où extrait: true partout.
+ * « À relire dans le texte officiel : … » : l'idée est dans le programme ou dans les repères de l'année, mais les mots exacts n'ont pas été vus ; ce n'est pas une citation. */
+(window.Programmes = window.Programmes || []).push({
+  id: 'fr-cm2-francais', pays: 'France', classe: 'CM2', matiere: 'Français', dessins: true,
+  carte: { dit: 'On change de point de vue, on relie des idées, on cherche à convaincre.', dessin: '<svg viewBox="0 0 80 60" aria-hidden="true"><g stroke="#2b3358" stroke-width="2.500" stroke-linejoin="round"><path fill="#fff" d="M40 16Q24 6 8 12v38q16-6 32 4 16-10 32-4V12q-16-6-32 4z"/><path fill="#cfe7fa" d="M14 19h16v10H14z"/><path fill="#ffe9a8" d="M50 19h16v10H50z"/></g><path d="M40 16v38M14 36q8-2 18 2M14 42q8-2 18 2M48 38q10-4 18-2M48 44q10-4 18-2" fill="none" stroke="#2b3358" stroke-width="2"/></svg>' },
+  suite: 'Lire un livre entier, écrire à la main une histoire longue, réciter et débattre ne se font pas à l’écran : l’essai en vrai de chaque ligne sert à cela.',
+  source: { titre: 'Programme de français du cycle 3, Bulletin officiel n° 16 du 17 avril 2025 (arrêté du 10 avril 2025), en vigueur au CM2 depuis la rentrée 2026', url: 'https://www.education.gouv.fr/sites/default/files/programme-de-fran-ais-pour-le-cycle-3-439824.pdf' },
+  histoires: {
+    traite5F: ['« École » vient d’un mot grec qui voulait d’abord dire « loisir ». Pour les Grecs, avoir du temps libre, c’était pouvoir apprendre.', '../jeu-origines/', 'Ouvrir la malle aux petites histoires'],
+    images5F: ['« Les sanglots longs / Des violons / De l’automne » : en 1866, le poète Paul Verlaine fait pleurer un violon et une saison.', '../jeu-histoires/', 'Lire d’autres histoires'],
+    document5F: ['Un vasistas est une petite fenêtre dans une porte. Son nom vient d’une question en allemand : « Was ist das ? », qu’est-ce que c’est ?', '../jeu-origines/', 'Ouvrir la malle aux petites histoires'],
+    racines5F: ['« Hippopotame » veut dire « cheval du fleuve », en grec. Et « bibliothèque » : le coffre où l’on range les livres.', '../jeu-moulin/', 'Fabriquer des mots au moulin'],
+    emprunts5F: ['« Tennis » nous vient d’Angleterre… qui l’avait pris au français ! Au jeu de paume, on criait sans doute « tenez ! » en lançant la balle. « Budget » a fait le même voyage, depuis « bougette », un petit sac.', '../jeu-origines/', 'Ouvrir la malle aux petites histoires'],
+    paronymes5F: ['« Hôte », « hôtel » et « hôpital » sont de la même famille : ils viennent d’un mot latin pour celui qui accueille, et celui qu’on accueille.', '../jeu-origines/', 'Ouvrir la malle aux petites histoires'],
+    propositions5F: ['Vers 1495, à Venise, l’imprimeur Alde Manuce employa le point-virgule. Quelques années plus tard, il imprima un livre entier en lettres penchées : l’italique.', '../jeu-ecriture/', 'Suivre l’histoire de l’écriture'],
+    present5F: ['« Aujourd’hui » dit deux fois la même chose ! « Hui » voulait déjà dire « ce jour ». Mot à mot, c’est : « au jour de ce jour ».', '../jeu-origines/', 'Ouvrir la malle aux petites histoires'],
+    conditionnel5F: ['Regarde bien : le conditionnel, c’est l’infinitif, et les fins de l’imparfait d’« avoir ». Il est né ainsi, dans le latin que l’on parlait.', '../jeu-orthographe/', 'Partir à la chasse aux mots'],
+    avoir5F: ['Pourquoi accorder avec ce qui est avant ? Vers 1540, le poète Clément Marot expliqua cette règle à ses élèves… en vers, et en prenant modèle sur l’italien.', '../jeu-orthographe/', 'Partir à la chasse aux mots'],
+    quel5F: ['« Rien » voulait dire « une chose », comme en latin. À force de dire « je ne vois rien », le mot a fini par dire le contraire !', '../jeu-origines/', 'Ouvrir la malle aux petites histoires'],
+    adverbes5F: ['« Naguère » cache une phrase entière : « il n’y a guère ». Ce qui s’est passé naguère s’est passé il y a peu de temps.', '../jeu-origines/', 'Ouvrir la malle aux petites histoires'],
+    motsdurs5F: ['Le tréma de « Noël » et de « maïs » porte un nom grec qui veut dire « trou ». Il demande d’entendre chaque voyelle, l’une après l’autre.', '../jeu-ecriture/', 'Suivre l’histoire de l’écriture']
+  },
+  parties: [
+    { nom: 'Lire entre les lignes', dessin: 'texte', extrait: true, lignes: [
+      ['traite5F', 'D’une traite, sans se perdre', 'À relire dans le texte officiel : lire avec aisance un texte long (environ 120 mots par minute à la fin du CM2).', 'traite5F', 'jeu-lecture', 'Lis deux pages à voix haute à quelqu’un, comme à la radio. À quel moment a-t-il eu envie de la suite ?'],
+      ['preuve5F', 'Preuve à l’appui', 'À relire dans le texte officiel : justifier une interprétation en citant le texte.', 'preuve5F', 'jeu-enquetes', 'Affirme une chose sur un héros. Ton adversaire a une minute pour trouver la phrase qui te contredit.'],
+      ['implicite5F', 'Ce que le texte ne dit pas', 'À relire dans le texte officiel : comprendre l’implicite d’un texte.', 'implicite5F', 'jeu-enquetes', 'Décris un métier sans le nommer : seulement des odeurs, des bruits, des gestes. Qui devine ?'],
+      ['sentiment5F', 'Dans la tête du personnage', 'À relire dans le texte officiel : comprendre les pensées et les intentions des personnages.', 'sentiment5F', 'jeu-emotions', 'Dis « bravo » de cinq façons : ravi, jaloux, étonné, moqueur, ému. Fais deviner.'],
+      ['pointdevue5F', 'La même scène, deux voix', 'À relire dans le texte officiel : reconnaitre un point de vue et en changer.', 'pointdevue5F', 'jeu-raconter', 'Demande à deux personnes de raconter le même souvenir. Qu’est-ce que chacune a oublié ?'],
+      ['images5F', 'Les images des poètes', 'À relire dans le texte officiel : lire des poèmes et reconnaitre des images, comme la comparaison ou la métaphore.', 'images5F', 'jeu-histoires', 'Regarde par la fenêtre et décris le ciel sans dire « ciel » ni « nuage ». Note ta plus belle image.'],
+      ['avantapres5F', 'Le récit à l’envers', 'À relire dans le texte officiel : reconstituer l’ordre des évènements d’un récit.', 'avantapres5F', 'jeu-recits', 'Raconte un film en commençant par sa dernière image. Est-ce encore plus mystérieux ?'],
+      ['quiest5F', 'Qui se cache là ?', 'À relire dans le texte officiel : suivre les mots qui reprennent un personnage dans un texte.', 'quiest5F', 'jeu-lecture', 'Écris trois phrases sur ton animal préféré, sans répéter son nom. Combien de façons de le dire ?'],
+      ['document5F', 'Vérifier une information', 'À relire dans le texte officiel : lire des documentaires et vérifier ce qu’ils permettent d’affirmer.', 'document5F', 'jeu-gazette', 'Prends une information surprenante et cherche-la à deux autres endroits. Disent-ils la même chose ?'],
+      ['resume5F', 'L’essentiel, en une phrase', 'À relire dans le texte officiel : résumer un texte.', 'resume5F', 'jeu-recits', 'Après un repas, résume toute la conversation en une phrase. Les autres sont-ils d’accord ?']
+    ] },
+    { nom: 'Les mots, leurs voyages', dessin: 'mots', extrait: true, lignes: [
+      ['racines5F', 'D’autres briques grecques et latines', 'À relire dans le texte officiel : utiliser des racines grecques et latines pour comprendre des mots.', 'racines5F', 'jeu-moulin', 'Chez le médecin ou au musée, attrape un mot savant. Quelles briques reconnais-tu ?'],
+      ['emprunts5F', 'Les mots voyageurs', 'À relire dans le texte officiel : découvrir que des mots viennent d’autres langues.', 'emprunts5F', 'jeu-origines', 'Demande à trois personnes un mot d’une autre langue qu’elles aiment. Écris-les sur une carte.'],
+      ['suffixes5F', 'Ce que disent les fins', 'À relire dans le texte officiel : connaitre le sens des suffixes courants.', 'suffixes5F', 'jeu-moulin', 'Invente trois mots en « able » : dansable, câlinable… Lequel mériterait d’exister ?'],
+      ['precis5F', 'Chasser le verbe usé', 'À relire dans le texte officiel : enrichir son vocabulaire et choisir le mot précis.', 'precis5F', 'jeu-raconter', 'Pendant tout le diner, le verbe « faire » est interdit. Qui tient le plus longtemps ?'],
+      ['expressions5F', 'Au pied de la lettre', 'À relire dans le texte officiel : comprendre des expressions au sens figuré.', 'expressions5F', 'jeu-histoires', 'Mime une expression comme si elle était vraie. Les autres ont trois essais.'],
+      ['paronymes5F', 'Presque pareils, pas jumeaux', 'À relire dans le texte officiel : distinguer des mots de forme proche.', 'paronymes5F', 'jeu-origines', 'Place « éruption » et « irruption » dans une seule histoire, et raconte-la à quelqu’un.'],
+      ['memephrase5F', 'Changer de ton', 'À relire dans le texte officiel : adapter son langage à la situation et à la personne.', 'memephrase5F', 'jeu-poste', 'Écris un mot pour demander un service, une fois à un ami, une fois à la mairie. Compare.']
+    ] },
+    { nom: 'La phrase et ses liens', dessin: 'phrase', extrait: true, lignes: [
+      ['rapetisse5F', 'Jusqu’à l’os', 'À relire dans le texte officiel : distinguer les groupes essentiels et ceux qu’on peut supprimer.', 'rapetisse5F', 'jeu-grammaire', 'Raccourcis un message jusqu’à cinq mots. Dit-il encore la même chose ?'],
+      ['labo5F', 'Le grand laboratoire', 'À relire dans le texte officiel : identifier les fonctions : sujet, objet direct et indirect, attribut, complément de phrase.', 'labo5F', 'jeu-grammaire', 'Choisis une phrase de ton livre et remplace un groupe par « le », « lui » ou « y ». Lequel marche ?'],
+      ['codcoi5F', 'Direct ou indirect', 'À relire dans le texte officiel : distinguer complément d’objet direct et indirect.', 'codcoi5F', 'jeu-grammaire', 'Trouve cinq verbes qui demandent « à » : parler à, penser à… Et cinq qui demandent « de » ?'],
+      ['circonstances5F', 'Où, quand, comment, pourquoi', 'À relire dans le texte officiel : reconnaitre ce qu’exprime un complément de phrase.', 'circonstances5F', 'jeu-grammaire', 'Écris où, quand, comment et avec qui sur des papiers. Pioche, et raconte ta soirée.'],
+      ['expansions5F', 'Le nom déploie ses ailes', 'À relire dans le texte officiel : repérer adjectif, complément du nom et proposition relative.', 'expansions5F', 'jeu-grammaire', 'Décris ta chaussure avec trois morceaux de plus. Vante-la comme dans une publicité !'],
+      ['natures5F', 'Chaque mot a sa sorte', 'À relire dans le texte officiel : identifier la nature des mots, dont la conjonction.', 'natures5F', 'jeu-grammaire', 'Barre tous les adjectifs d’une page de publicité, au crayon. Que reste-t-il ?'],
+      ['propositions5F', 'Accoler, relier, emboiter', 'À relire dans le texte officiel : distinguer juxtaposition, coordination et subordination.', 'propositions5F', 'jeu-grammaire', 'Dis « il pleut » et « je sors » de trois façons. Laquelle explique le mieux ?'],
+      ['relatifs5F', 'Qui, que, où, dont', 'À relire dans le texte officiel : employer les pronoms relatifs.', 'relatifs5F', 'jeu-grammaire', 'Jeu du portrait : « C’est quelqu’un qui… que… dont… » Qui est-ce ?'],
+      ['liens5F', 'Les mots qui relient les idées', 'À relire dans le texte officiel : employer des mots de liaison pour exprimer une cause, un but, une opposition.', 'liens5F', 'jeu-philo', 'Donne une excuse absurde en utilisant « car », « donc » et « bien que ». Reste sérieux !']
+    ] },
+    { nom: 'Le verbe, maitre du temps', dessin: 'temps', extrait: true, lignes: [
+      ['machine5F', 'La machine, quatre temps', 'À relire dans le texte officiel : relier la forme du verbe à la personne et au temps.', 'machine5F', 'jeu-orthographe', 'Un dé pour la personne, un dé pour le temps : invente une phrase drôle à chaque lancer.'],
+      ['present5F', 'Les présents farceurs', 'À relire dans le texte officiel : conjuguer au présent les verbes irréguliers fréquents.', 'present5F', 'jeu-orthographe', 'Colle « j’éteins » près d’un interrupteur, et « je jette » sur la poubelle. Une semaine suffit.'],
+      ['passesimple5F', 'Le passé simple', 'À relire dans le texte officiel : conjuguer au passé simple.', 'passesimple5F', 'jeu-recits', 'Raconte ton gouter comme une épopée : « Je saisis la tartine, je mordis, je triomphai. »'],
+      ['recit5F', 'Le décor et l’action', 'À relire dans le texte officiel : employer l’imparfait et le passé simple dans un récit.', 'recit5F', 'jeu-raconter', 'Écris un début calme à l’imparfait, puis « soudain ». Laisse quelqu’un écrire la suite.'],
+      ['plusqueparfait5F', 'Le passé d’avant', 'À relire dans le texte officiel : conjuguer au plus-que-parfait.', 'plusqueparfait5F', 'jeu-orthographe', 'Quand tu es rentré hier, qu’avait-on déjà fait ? Trouve cinq réponses.'],
+      ['conditionnel5F', 'Si je pouvais…', 'À relire dans le texte officiel : conjuguer au conditionnel présent.', 'conditionnel5F', 'jeu-orthographe', 'Complète à deux, chacun son tour : « Si j’étais un nuage, je… » Le plus loin possible.'],
+      ['futurcond5F', 'Je viendrai, je viendrais', 'À relire dans le texte officiel : distinguer le futur et le conditionnel.', 'futurcond5F', 'jeu-orthographe', 'Écris une promesse et un rêve : l’une au futur, l’autre au conditionnel.'],
+      ['imperatif5F', 'Donner un ordre', 'À relire dans le texte officiel : conjuguer à l’impératif présent.', 'imperatif5F', 'jeu-scene', 'Écris la recette de ton gouter à quelqu’un que tu tutoies. Il la suit, exactement.'],
+      ['auxiliaire5F', '« Être » ou « avoir » ?', 'À relire dans le texte officiel : choisir l’auxiliaire aux temps composés.', 'auxiliaire5F', 'jeu-orthographe', 'Raconte une visite avec « je suis allé, je suis entré, j’ai vu, j’ai touché ». Et toi, lequel gagne ?']
+    ] },
+    { nom: 'L’orthographe des experts', dessin: 'lettres', extrait: true, lignes: [
+      ['chaines5F', 'La chaine s’allonge', 'À relire dans le texte officiel : maitriser les accords, même quand les mots sont éloignés.', 'chaines5F', 'jeu-orthographe', 'Prends la première phrase de ton livre et mets-la au pluriel. Compte ce qui bouge.'],
+      ['sujet5F', 'Le sujet joue à cache-cache', 'À relire dans le texte officiel : accorder le verbe avec le sujet, quelle que soit sa place.', 'sujet5F', 'jeu-orthographe', 'Écris une phrase où dix mots séparent le sujet de son verbe. L’accord tient-il ?'],
+      ['avoir5F', 'Le participe avec « avoir »', 'À relire dans le texte officiel : accorder le participe passé employé avec avoir, dans les cas simples.', 'avoir5F', 'jeu-orthographe', 'Explique cette règle à un adulte, avec des objets : la pomme arrive avant, ou après ?'],
+      ['ces5F', '« ces », « ses » ou « c’est »', 'À relire dans le texte officiel : distinguer des homophones grammaticaux.', 'ces5F', 'jeu-orthographe', 'Invente une phrase avec les quatre. Dicte-la à quelqu’un de courageux.'],
+      ['quel5F', '« quelle » ou « qu’elle »', 'À relire dans le texte officiel : distinguer des homophones grammaticaux.', 'quel5F', 'jeu-orthographe', 'Dans une page, cherche tous les « quel ». Avec quel nom chacun s’accorde-t-il ?'],
+      ['sans5F', '« sans », « s’en » ou « sent »', 'À relire dans le texte officiel : distinguer des homophones grammaticaux.', 'sans5F', 'jeu-orthographe', 'Écris l’histoire d’un chien qui sent cent odeurs, sans se tromper.'],
+      ['peu5F', '« peu », « peut », « peux »', 'À relire dans le texte officiel : distinguer des homophones grammaticaux.', 'peu5F', 'jeu-orthographe', 'Laisse un mot : « Je peux avoir un peu de… ? Papa peut-il m’aider ? »'],
+      ['adverbes5F', 'Les adverbes en « ment »', 'À relire dans le texte officiel : orthographier les adverbes en -ment.', 'adverbes5F', 'jeu-orthographe', 'Traverse la pièce prudemment, puis bruyamment, puis royalement. Les autres écrivent l’adverbe.']
+    ] },
+    { nom: 'Écrire et convaincre', dessin: 'ecrire', extrait: true, lignes: [
+      ['dictee5F', 'La dictée', 'À relire dans le texte officiel : écrire sous la dictée en mobilisant ses connaissances.', 'dictee5F', 'jeu-orthographe', 'Dictée à deux : chacun corrige l’autre, mais il doit dire la règle.'],
+      ['relire5F', 'L’œil du correcteur', 'À relire dans le texte officiel : réviser et corriger un texte.', 'relire5F', 'jeu-gazette', 'Relis un texte d’hier avec trois couleurs : les verbes, les noms, les petits mots.'],
+      ['motsdurs5F', 'Les mots qui résistent', 'À relire dans le texte officiel : mémoriser l’orthographe de mots fréquents.', 'motsdurs5F', 'jeu-orthographe', 'Choisis le mot qui te résiste. Écris-le chaque jour à un endroit nouveau, une semaine.'],
+      ['reecrire5F', 'Réécrire d’un autre point de vue', 'À relire dans le texte officiel : transformer un texte en changeant de personne.', 'reecrire5F', 'jeu-raconter', 'Recopie dix lignes de ton livre en remplaçant le héros par « je ». Que deviens-tu ?'],
+      ['recette5F', 'La recette d’une belle phrase', 'À relire dans le texte officiel : écrire en respectant une consigne, puis enrichir son texte.', 'recette5F', 'jeu-raconter', 'Pars de ta phrase, et écris une page à la main. Lis-la à voix haute avant de la corriger.'],
+      ['convaincre5F', 'Convaincre', 'À relire dans le texte officiel : organiser des arguments, à l’oral et à l’écrit.', 'convaincre5F', 'jeu-scene', 'Debout, devant ta famille, défends une idée pour la maison : deux raisons, une conclusion.'],
+      ['debat5F', 'Le débat', 'À relire dans le texte officiel : participer à un débat, écouter et répondre.', 'debat5F', 'jeu-philo', 'Débattez une minute chacun, puis échangez vos places. As-tu changé d’avis ?']
+    ] }
+  ]
+});

@@ -290,3 +290,8 @@ body.grandes #finMots:not(:empty) { margin-bottom: 58px; } /* le tampon ne cache
   *, *::before, *::after { animation-duration: .01s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01s !important; }
   #petales { display: none; }
 }
+/* un grand téléphone tenu debout : ce qu'on lit et ce qu'on touche prennent la place */
+@media (orientation: portrait) and (max-width: 520px) and (min-height: 700px) {
+  .lecon { gap: 12px; } .lecon .tuile { padding: 12px 4px; row-gap: 6px; } .lecon .signe { width: 62px; height: 62px; } .lecon .signes:has(> :nth-child(2)) .signe { width: 46px; height: 46px; } .lecon .signes:has(> :nth-child(3)) .signe { width: 34px; height: 34px; }
+  .lecon .pinyin { font-size: 21px; } .lecon .tuile small { font-size: 17px; }
+}

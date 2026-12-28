@@ -6,10 +6,10 @@
   'use strict';
   var L = {
     pays: ['fr', 'lu', 'gb', 'cn'],
-    programmes: ['fr-gs-maths', 'fr-cp-maths', 'fr-ce1-maths', 'fr-ce2-maths', 'fr-cm1-maths', 'fr-cm2-maths', 'fr-cp-francais', 'fr-ce1-francais', 'fr-ce2-francais',
+    programmes: ['fr-gs-maths', 'fr-cp-maths', 'fr-ce1-maths', 'fr-ce2-maths', 'fr-cm1-maths', 'fr-cm2-maths', 'fr-cp-francais', 'fr-ce1-francais', 'fr-ce2-francais', 'fr-cm1-francais', 'fr-cm2-francais',
       'fr-cp-sciences', 'fr-ce1-sciences', 'fr-ce2-sciences', 'fr-cm1-sciences', 'fr-cm2-sciences',
       'fr-cp-histgeo', 'fr-ce1-histgeo', 'fr-ce2-histgeo', 'fr-cm1-histgeo', 'fr-cm2-histgeo'],
-    exos: ['exos', 'exos-ce1', 'exos-ce2', 'exos-gs', 'gestes', 'gestes-cm1', 'gestes-cm2', 'a-la-main', 'exos-cm1', 'exos-cm2', 'images-fr', 'mots-fr', 'exos-fr', 'mots-fr-ce1', 'exos-fr-ce1', 'mots-fr-ce2', 'exos-fr-ce2', 'gestes-fr', 'gestes-fr-ce2', 'dessins-sci', 'planches-sci', 'gestes-sci', 'exos-sci', 'exos-sci3', 'cartes-hg', 'planches-hg', 'exos-hg', 'exos-hg2']
+    exos: ['exos', 'exos-ce1', 'exos-ce2', 'exos-gs', 'gestes', 'gestes-cm1', 'gestes-cm2', 'a-la-main', 'exos-cm1', 'exos-cm2', 'images-fr', 'mots-fr', 'exos-fr', 'mots-fr-ce1', 'exos-fr-ce1', 'mots-fr-ce2', 'exos-fr-ce2', 'gestes-fr', 'gestes-fr-ce2', 'mots-fr-cm1', 'exos-fr-cm1', 'mots-fr-cm2', 'exos-fr-cm2', 'gestes-fr-cm1', 'dessins-sci', 'planches-sci', 'gestes-sci', 'exos-sci', 'exos-sci3', 'cartes-hg', 'planches-hg', 'exos-hg', 'exos-hg2']
   };
   if (typeof module === 'object' && module.exports) { module.exports = L; return; }
   var moi = document.currentScript, ici = moi.getAttribute('src').replace(/[^\/]*$/, '');

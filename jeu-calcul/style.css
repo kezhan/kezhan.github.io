@@ -244,3 +244,13 @@ h2 { font: 800 clamp(24px, 5vmin, 44px)/1 "Baloo 2", sans-serif; }
   #fin { padding-top: 58px; } #fin h2 { font-size: 26px; } #finSavoir { font-size: 15px; } #fin .histoire { font-size: 15px; } #finEtoiles { height: 30px; } #fin .gros { min-height: 46px; padding: 4px 14px; font-size: 16px; } #fin .boutons { gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* un petit problème : ce que je sais, ce que je cherche */
+#donnees { display: flex; gap: clamp(8px, 2vmin, 22px); width: 100%; justify-content: center; } #donnees[hidden] { display: none; }
+.donnee { flex: 1 1 0; min-width: 0; max-width: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px 8px; border: 3px solid var(--encre); border-radius: 22px; background: #fff; text-align: center; }
+.donnee svg { width: clamp(44px, 11vmin, 96px); height: clamp(44px, 11vmin, 96px); flex: none; } .donnee b { font: 800 clamp(28px, 6vmin, 56px)/1 "Baloo 2", sans-serif; white-space: nowrap; } .donnee span { font-weight: 700; font-size: clamp(15px, 2.6vmin, 22px); line-height: 1.15; }
+.donnee.cherche { background: #fff3c4; border-style: dashed; } .donnee.cherche svg { opacity: .35; } .donnee.cherche b { color: #7a3fc0; }
+@media (orientation: portrait) and (max-width: 620px) {
+  #plateau.tete:has(#donnees:not([hidden])) #zones { flex: 1; margin: 0; padding: 4px; } #donnees { flex-direction: column; align-self: stretch; gap: 10px; }
+  .donnee { flex-direction: row; max-width: none; justify-content: flex-start; gap: 14px; padding: 6px 16px; } .donnee svg { width: clamp(48px, 9vh, 80px); height: clamp(48px, 9vh, 80px); } .donnee b { font-size: clamp(30px, 10vw, 44px); min-width: 1.4em; } .donnee span { font-size: 19px; text-align: left; }
+}
+@media (max-height: 500px) and (orientation: landscape) { .donnee { padding: 5px 6px; gap: 2px; border-radius: 16px; } .donnee svg { width: 38px; height: 38px; } .donnee b { font-size: 26px; } .donnee span { font-size: 14px; } }

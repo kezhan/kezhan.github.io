@@ -21,6 +21,15 @@ Rien ici n'est chargé par le jeu : ce sont les scripts qui ont fabriqué `../mo
   `haut_av.G`, `bas_av.G`, `haut_ar.G`… , `oreille.G`, `trompe1…`, `aile.G`, `nageoire.G`.
 - Axes : dans Blender x vers l'avant, z vers le haut ; dans le jeu +X vers l'avant, Y vers le haut.
 
+## De près
+
+- `fonte.py` : fond les pièces d'un animal en une seule peau, la réduit, puis pose les yeux, la truffe et la bouche sur la peau réduite.
+- `../betes.js` : ce que le jeu ajoute sans rien télécharger : rides, écailles, plumes, taches, touffes de poils, regard, paupières,
+  respiration. Aux qualités 3 et 4, l'animal redevient lisse, sans poils.
+- `outils/pres.js dossier [--animaux=ours,lion] [--q=0] [--calme] [--racine=ancienne version]` : une planche de huit vues par animal.
+- `node outils-jeux/pieds3d.js jeu-3d-safari` : de combien les pieds posés glissent dans les virages (2 % au plus en décembre 2026).
+- Budget : un `.glb.gz` ne dépasse pas d'un tiers sa taille d'avant le ticket GR10.
+
 ## Voir les modèles
 
 `outils/planche.html?m=lion,zebre,decor:jeep&vue=cote,3q,face&t=300` (vues : cote, face, haut, 3q, arr).

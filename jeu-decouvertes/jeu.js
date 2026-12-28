@@ -1,0 +1,26 @@
+/* Les grandes découvertes : l'accueil et ses familles, le carnet de savant, puis dix découvertes (ciel.js, matiere.js, vie.js) et « La bonne expérience » (bonne.js). Le cadre commun est dans plateau.js et moteur.js, les phrases dans textes.js, les voisins dans toile.js. */
+(function () {
+  'use strict';
+  var K = window.Plateau, W = window.ToileDecouvertes, S = K.S, $ = K.$, el = K.el, place = 0; K.ETOILE = '../univers/#k:'; K.memoire();
+  function conseil() { var n = K.niveau(), l = W.L.filter(function (m) { return !K.memo.faits[m.id]; }); if (n === null || n === undefined) n = 5; return l.filter(function (m) { return m.niv <= n; })[0] || l[0] || null; }
+  K.accueil = function (de) {
+    if (K.ecranIci() === 'accueil' && de === true) return; K.ecran('accueil', 'Les grandes découvertes', 'ciel'); K.V.neuve(); K.adresse(''); var n = W.L.filter(function (m) { return K.memo.faits[m.id]; }).length, c = conseil(), A = $('#accueil'), t = !c ? 'Tu as tout refait ! Ouvre ton carnet : quels paris as-tu changés ?' : n ? 'Te revoilà ! Quelle énigme aujourd’hui ?' : 'Comment a-t-on trouvé ? Choisis une énigme, parie, puis essaie !'; A.innerHTML = '';
+    var h = el('div', 'bas'), p = el('p', '', n + ' / ' + W.L.length), mot = el('p', '', t); mot.id = 'mot'; p.id = 'compte'; p.setAttribute('role', 'img'); p.setAttribute('aria-label', n + ' sur ' + W.L.length); h.appendChild(mot); h.appendChild(p); if (Object.keys(K.carnet.paris).length) { var bc = K.bouton('Mon carnet', 'versCarnet', carnet, 'verscarnet'); h.appendChild(bc); } A.appendChild(h);
+    W.SALLES.forEach(function (s) { var z = el('section', 'salle'), r = el('div', 'rang'); z.style.setProperty('--ton', K.TONS[s[0]]); z.appendChild(el('h2', '', s[1])); W.L.filter(function (m) { return m.salle === s[0]; }).forEach(function (m) { var b = el('button', 'carte' + (c && c.id === m.id ? ' ici' : '') + (K.memo.faits[m.id] ? ' visitee' : '')), q = el('span', 'cadre'), k = el('img'); b.type = 'button'; b.dataset.va = m.id; k.src = 'vignettes/' + m.id + '.webp'; k.alt = ''; k.width = 400; k.height = 300; k.loading = 'lazy'; q.appendChild(k); b.appendChild(q); b.appendChild(el('b', '', m.nom)); b.appendChild(el('small', '', m.quoi)); if (K.memo.faits[m.id]) b.setAttribute('aria-label', m.nom + ', déjà fait'); b.onclick = function () { place = window.scrollY; K.ouvrir(m.id); }; r.appendChild(b); }); z.appendChild(r); A.appendChild(z); });
+    window.scrollTo(0, de === true ? place : 0); K.retiens(t); if (de !== 'muet') S.dire(t);
+  };
+  // le carnet de savant : ce que l'on a parié, ce que l'on a mesuré, ce que l'on pense maintenant
+  function carnet() {
+    K.ecran('carnet', 'Mon carnet de savant', 'carnet'); K.V.neuve(); K.adresse('carnet'); var Z = $('#carnet'), n = 0, ch = 0; Z.innerHTML = ''; window.scrollTo(0, 0); var tete = el('p', '', ''); Z.appendChild(tete);
+    W.L.forEach(function (m) { var T = K.T[m.id], p = K.carnet.paris[m.id], a = K.carnet.avis[m.id], q = K.carnet.mesures[m.id] || []; if (!T || !p && !q.length) return; n++; if (p && a && p !== a) ch++; var s = el('section', 'page'), u = el('ul'); s.appendChild(el('h2', '', m.nom)); if (p) s.appendChild(el('p', 'idee', 'Mon pari : ' + T.paris[p][0] + '.')); if (a) s.appendChild(el('p', 'idee', p === a || !p ? 'Après l’expérience : je le pense toujours.' : 'Après l’expérience, j’ai changé d’avis : ' + T.paris[a][0] + '.')); q.forEach(function (l) { var i = el('li'); i.appendChild(el('span', '', l[0])); i.appendChild(el('b', '', l[1])); u.appendChild(i); }); if (q.length) s.appendChild(u); var b = K.bouton(a ? 'Refaire l’expérience' : 'Faire l’expérience', '', function () { K.ouvrir(m.id, 'essai'); }); b.dataset.refaire = m.id; s.appendChild(b); Z.appendChild(s); });
+    var t = !n ? 'Ton carnet est encore vide. Choisis une énigme, et parie !' : ch ? 'Tu as changé d’avis ' + ch + ' fois. C’est ce que font les savants !' : 'Tes paris et tes mesures sont gardés ici.'; tete.textContent = K.insec(t); Z.appendChild(K.bouton('Une autre découverte', 'un large', function () { K.accueil(true); }, 'autre')); K.retiens(t); S.dire(t);
+  }
+  K.ouvreCarnet = carnet;
+  $('#maison').onclick = function () { K.accueil(true); };
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && K.ecranIci() === 'carnet') K.accueil(true); });
+  function route() { var h = location.hash.slice(1).split('/'); if (h[0] === 'carnet') carnet(); else if (W.un(h[0])) K.ouvrir(h[0], h[1]); else K.accueil(); }
+  window.addEventListener('hashchange', route);
+  window.DecouvertesJeu = { ouvrir: K.ouvrir, aller: K.aller, accueil: K.accueil, carnet: carnet, conseil: conseil, V: K.V, K: K, E: function () { return K.E; }, etat: function () { var i = K.id(), E = K.E || {}; return { id: i, acte: K.acte(), ecran: K.ecranIci(), etape: K.etape, p: E.p, faits: Object.keys(K.memo.faits), vus: i ? Object.keys(K.carnet.vus[i]) : [], buts: Object.keys(E.buts || {}), r: E.r, dernier: K.dernier(), court: K.court() }; },
+    vignette: function (id, l, h) { var c = document.createElement('canvas'), g = c.getContext('2d'), V = K.V, a = [V.W, V.h, V.d]; c.width = l * 2; c.height = h * 2; g.scale(2, 2); V.W = l; V.h = h; V.d = 2; K.A[id].vignette(g, l, h); V.W = a[0]; V.h = a[1]; V.d = a[2]; return c.toDataURL('image/webp', 0.84); } };
+  route();
+})();

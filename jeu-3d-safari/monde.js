@@ -6,6 +6,7 @@ import { MILIEUX, ANIMAUX } from './donnees.js';
 import { cherche, repos, petiteImage } from './chargeur.js';
 import { creeNature } from '../joueurs/nature3d.js';
 import { creePas } from '../joueurs/pas3d.js';
+import { creeBetes } from './betes.js';
 
 export { THREE };
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
@@ -86,8 +87,7 @@ let soleil, hemi, halo;
 const airs = {};                                         // poussière, insectes, neige, pluie, rais : chacun dans son milieu
 const groupes = [0, 1, 2, 3].map(() => new THREE.Group()), herbes = [0, 1, 2, 3].map(() => new THREE.Group());      // les herbes à part : elles ne cachent personne, et la caméra ne les évite pas
 const matDecor = N.habille(new THREE.MeshLambertMaterial({ vertexColors: true }));
-const matBete = N.habille(new THREE.MeshLambertMaterial({ vertexColors: true }), { peau: { finesse: 2.2, force: .42 } });
-const matMeche = N.habille(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { peau: { finesse: 3, force: .5 } });
+const B = creeBetes(THREE, N, { calme });                 // la peau, les yeux et les poils des animaux : voir betes.js
 const matSol = N.habille(new THREE.MeshLambertMaterial({ vertexColors: true }), { grain: true, sorte: true });
 
 export function creeRendu(toile) {
@@ -121,9 +121,19 @@ export function taille() {
 }
 
 // ------------------------------------------------------------------ le sol, la piste, l'eau, le ciel
+const solR = [0, 9, 17, 24, 30, 34, 37, 39.5, 41.5, 43, 44.5, 45.6, 46.6, 49.4, 50.4, 51.5, 53, 54.5, 56, 58, 60, 62, 64, 66, 68, 70, 72.5, 75, 78, 82, 86, 91, 97, 104, 112, 121, 132, 145, 160];
+const solNA = 168; let solPos = null;
+/** La hauteur du sol tel qu'on le voit, facette par facette : les pieds des animaux s'y posent sans s'y enfoncer. */
+export function solVu(x, z) {
+  const r = Math.hypot(x, z); let a = Math.atan2(z, x) / TAU * solNA; if (a < 0) a += solNA; let i = 0; while (i < solR.length - 2 && solR[i + 1] < r) i++; const j0 = Math.min(solNA - 1, Math.floor(a));
+  const dans = (I, j) => { const L1 = solNA + 1, A = I * L1 + j, B_ = A + L1, C = B_ + 1, D = A + 1, T = (I + j) & 1 ? [[A, D, B_], [D, C, B_]] : [[A, C, B_], [A, D, C]];
+    for (const [p, q, s] of T) { const px = solPos[p * 3], pz = solPos[p * 3 + 2], ux = solPos[q * 3] - px, uz = solPos[q * 3 + 2] - pz, vx = solPos[s * 3] - px, vz = solPos[s * 3 + 2] - pz, n = ux * vz - vx * uz; if (Math.abs(n) < 1e-9) continue; const e = ((x - px) * vz - vx * (z - pz)) / n, f = (ux * (z - pz) - (x - px) * uz) / n; if (e >= -1e-4 && f >= -1e-4 && e + f <= 1.0001) return solPos[p * 3 + 1] * (1 - e - f) + solPos[q * 3 + 1] * e + solPos[s * 3 + 1] * f; }
+    return null; };
+  for (const I of [i, i + 1]) if (I < solR.length - 1) { const y = dans(I, j0); if (y !== null) return y; }      // une corde passe un peu en dedans du cercle : l'anneau d'à côté, au besoin
+  return hauteur(x, z);
+}
 function fabriqueSol() {
-  const R = [0, 9, 17, 24, 30, 34, 37, 39.5, 41.5, 43, 44.5, 45.6, 46.6, 49.4, 50.4, 51.5, 53, 54.5, 56, 58, 60, 62, 64, 66, 68, 70, 72.5, 75, 78, 82, 86, 91, 97, 104, 112, 121, 132, 145, 160];
-  const NA = 168, pos = [], col = [], k = new THREE.Color(), c2 = new THREE.Color(), w = [0, 0, 0, 0];
+  const R = solR, NA = solNA, pos = [], col = [], k = new THREE.Color(), c2 = new THREE.Color(), w = [0, 0, 0, 0];
   const pt = (i, j) => { const a = TAU * j / NA, r = R[i]; const x = r * Math.cos(a), z = r * Math.sin(a); return [x, hauteur(x, z), z]; };
   const coul = (x, y, z, alea) => {
     poids(Math.atan2(z, x), w); k.setRGB(0, 0, 0);
@@ -142,7 +152,7 @@ function fabriqueSol() {
   for (let i = 0; i < R.length; i++) for (let j = 0; j <= NA; j++) {
     const q = pt(i, j % NA), k3 = coul(q[0], q[1], q[2], h2(i, j % NA)); pos.push(...q); col.push(k3.r, k3.g, k3.b); sorte.push(w[3], q[1] > EAU ? w[2] : 0, w[1]);
   }
-  const ix = [], L1 = NA + 1;
+  solPos = pos; const ix = [], L1 = NA + 1;
   for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < NA; j++) {
     const a = i * L1 + j, b = a + L1, c = b + 1, d = a + 1;
     if ((i + j) & 1) ix.push(a, d, b, d, c, b); else ix.push(a, c, b, a, d, c);
@@ -286,24 +296,6 @@ const qa = new Q4(), qb = new Q4(), eu = new THREE.Euler(), va = new V3(), vb = 
 const BROUTE = { zebre: -.72, dromadaire: -.5, girafe: -.12, renard: -.45, fennec: -.45, ours: -.35, jaguar: -.3 };      // jusqu'où la tête descend, à chaque os du cou
 const dansPeu = new THREE.Matrix4(), HAUT_ = new V3(0, 1, 0);
 const PAS = .37, APPUI = .62;                            // l'ouverture du pas (radians), la part du temps où un pied reste posé
-/** La crinière du lion : des mèches effilées, plantées sur les parties brunes du modèle et couchées vers l'arrière. Elles suivent les mêmes os que la peau. */
-function criniere(peau) {
-  const g = peau.geometry, p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, al = graine(4);
-  const P = [], NO = [], C = [], SI = [], SW = [], ix = [], a = new V3(), d = new V3(), e = new V3(), q = new V3(), k = new THREE.Color(); let lum = 0, nb = 0;
-  g.computeBoundingBox(); const b = g.boundingBox, L = b.max.x - b.min.x, axe = new V3(1, 0, 0);
-  const brun = i => c.getX(i) < .3 && c.getX(i) > c.getZ(i) * 1.8 && p.getX(i) > b.min.x + L * .55 && p.getY(i) > b.min.y + (b.max.y - b.min.y) * .35;
-  for (let i = 0; i < p.count; i++) if (brun(i)) { lum += c.getX(i); nb++; }
-  for (let i = 0; i < p.count; i++) {
-    if (!brun(i) || al() > 900 / nb) continue;
-    a.fromBufferAttribute(p, i); d.fromBufferAttribute(n, i); if (d.x > .45 || a.x > b.max.x - L * .15) continue;      // pas de mèche devant les yeux
-    const long = L * (.05 + al() * .035), large = L * (.011 + al() * .007), o = P.length / 3; q.copy(d).multiplyScalar(.62).addScaledVector(axe, -.62); q.y -= .42; q.normalize(); e.copy(q).cross(d).normalize();
-    k.setRGB(c.getX(i), c.getY(i), c.getZ(i)).multiplyScalar(.85 + al() * .45); a.addScaledVector(d, -L * .008);
-    for (const [u, v, f] of [[0, -1, .7], [0, 1, .7], [.5, -.7, 1], [.5, .7, 1], [1, 0, 1.3]]) { P.push(a.x + q.x * long * u + e.x * large * v + d.x * long * .34 * Math.sin(u * 2.6), a.y + q.y * long * u + e.y * large * v + d.y * long * .34 * Math.sin(u * 2.6), a.z + q.z * long * u + e.z * large * v + d.z * long * .34 * Math.sin(u * 2.6)); NO.push(d.x + e.x * v * .5, d.y + e.y * v * .5, d.z + e.z * v * .5); C.push(k.r * f, k.g * f, k.b * f); for (let j = 0; j < 4; j++) { SI.push(si.getComponent(i, j)); SW.push(sw.getComponent(i, j)); } }
-    ix.push(o, o + 1, o + 2, o + 1, o + 3, o + 2, o + 2, o + 3, o + 4);
-  }
-  const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); h.setAttribute('normal', new THREE.Float32BufferAttribute(NO, 3)); h.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); h.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); h.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4)); h.setIndex(ix);
-  const m = new THREE.SkinnedMesh(h, matMeche); m.bind(peau.skeleton, peau.bindMatrix); m.frustumCulled = false; m.castShadow = true; m.name = 'criniere'; peau.parent.add(m);
-}
 class Bete {
   constructor(def, gltf) {
     this.def = def; this.id = def.id;
@@ -312,13 +304,13 @@ class Bete {
     racine.updateMatrixWorld(true);
     this.os = {};
     racine.traverse(o => {
-      if (o.isSkinnedMesh) { o.material = matBete; o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false; this.peau = o; }
+      if (o.isSkinnedMesh) { o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false; this.peau = o; }
       if (o.isBone) {
         const p = new Q4(); o.parent.getWorldQuaternion(p);
         this.os[o.name] = { o, repos: o.quaternion.clone(), p, pi: p.clone().invert(), y0: o.position.y };
       }
     });
-    if (def.id === 'lion') criniere(this.peau);
+    this.vif = B.habille(def.id, this.peau, Object.fromEntries(Object.entries(this.os).map(([n, b]) => [n, b.o])), racine);      // ses yeux, sa peau, ses poils
     this.noms = Object.keys(this.os);
     this.arm = this.peau.parent; this.armY = this.arm.position.y;
     this.cou = this.noms.filter(n => /^cou\d/.test(n)).sort();
@@ -327,7 +319,7 @@ class Bete {
     this.anneaux = this.noms.filter(n => /^c\d/.test(n)).sort();
     this.g.add(racine);
     this.g.scale.setScalar(def.ech);
-    const b = new THREE.Box3().setFromObject(racine);
+    racine.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(this.peau);
     this.haut = (b.max.y - Math.min(0, b.min.y)) * def.ech; this.long = (b.max.x - b.min.x) * def.ech;
     this.rayon = Math.max(this.haut, this.long * .6) * .5;
     // sa place : le centre de son petit circuit, la tangente et la normale à la piste à cet endroit
@@ -337,10 +329,12 @@ class Bete {
     if (def.tour) this.ovale = [def.tour[0], def.tour[1] * (def.bas ? 1.7 : 1.3)];           // des virages assez larges pour un corps long
     this.phi = h2(def.id.length, def.id.charCodeAt(0)) * TAU; this.pas = 0; this.allure = 0; this.veut = 1;
     this.chrono = 3 + h2(def.id.charCodeAt(1), 3) * 5; this.t0 = h2(def.id.charCodeAt(0), 9) * 50;
-    this.regard = 0; this.saut = 0; this.cap = 0; this.geste = 0; this.baisse = 0;
+    this.regard = 0; this.saut = 0; this.cap = 0; this.geste = 0; this.baisse = 0; this.tangue = 0; this.penche = 0;
+    this.cligne = 2 + h2(def.id.charCodeAt(1), 5) * 4; this.paup = 0; this.coup = 1; this.mire = { x: 0, y: 0, bx: 0, by: 0, t: 0 }; this.leve = 0; this.guet = { quoi: 'guette', t: 4, a: 0, but: 0, tourne: 0, dort: 0, arc: 0 };
     // les pieds : l'allure des quadrupèdes va arrière gauche, avant gauche, arrière droite, avant droite ; chez le singe, c'est l'avant opposé qui suit ; chez la girafe et le dromadaire, les deux pattes d'un même côté vont presque ensemble
     const dec = def.id === 'capucin' ? .25 : def.id === 'girafe' || def.id === 'dromadaire' ? -.14 : -.25; this.bond = 0; this.duree = 1;
-    if (this.os.haut_arG) { this.L = this.os.haut_arG.o.getWorldPosition(va).y; this.pieds = creePas(THREE, this.g, this.peau, { decale: (av, dr) => dr * .5 + av * dec, appui: APPUI, ecarte: !!def.bas }); }
+    if (this.os.haut_arG) { this.L = this.os.haut_arG.o.getWorldPosition(va).y; this.pieds = creePas(THREE, this.g, this.peau, { decale: (av, dr) => dr * .5 + av * dec, appui: APPUI, ecarte: !!def.bas, roule: /zebre|girafe/.test(def.id) ? av => (av ? 1.25 : .8) * (def.id === 'girafe' ? .7 : 1) : def.id.startsWith('ele') ? av => av ? .75 : .3 : av => av ? .8 : .5, souple: /zebre|girafe|dromadaire/.test(def.id) ? 1 : def.bas || /^our|^ele/.test(def.id) ? .3 : .55 }); this.g.rotation.order = 'YZX';; }
+    if (def.couche) { this.g.rotation.order = 'YZX'; const y = n => this.os[n].o.getWorldPosition(new THREE.Vector3()), B = y('bassin'), D = y('dos'), P = y('poitrine'); this.dosA = B.distanceTo(D) / D.distanceTo(P); }
     this.place(0);
     groupes[def.milieu].add(this.g);
   }
@@ -355,7 +349,7 @@ class Bete {
   tournant(phi) { const [a, b] = this.ovale, h = Math.hypot(a * Math.sin(phi), b * Math.cos(phi)); return 1 / (h * (1 + .45 * this.long * a * b / (h * h * h))); }
   bientot(t) {                       // où sera le corps dans t secondes : c'est là que le pied ira se poser
     let phi = this.phi; for (let i = 0; i < 4; i++) phi += this.v * t / 4 * this.tournant(phi);
-    return dansPeu.compose(this.lieuA(phi, vb), qb.setFromAxisAngle(HAUT_, this.capA(phi)), this.g.scale);
+    return dansPeu.compose(this.lieuA(phi, vb).setY(this.g.position.y), qb.setFromEuler(eu.set(this.penche, this.capA(phi), this.tangue, 'YZX')), this.g.scale);
   }
   place(dt) {
     const d = this.def, g = this.g;
@@ -363,18 +357,33 @@ class Bete {
       const lent = d.vit * (calme ? .6 : 1), v = lent * this.allure; this.v = v;
       this.phi += v * dt * this.tournant(this.phi);
       // un pas complet dure le temps que le corps passe au-dessus d'un pied posé, divisé par la part du temps où il est posé
-      if (this.pieds) { this.duree = 2 * this.L * d.ech * Math.sin(d.bas ? .28 : PAS * (d.id === 'fennec' || d.id === 'capucin' ? .65 : .85)) / (APPUI * lent); this.pas += TAU * dt / this.duree * Math.min(1, this.allure * 8); } else this.pas += v * dt / (d.pas * d.ech || 1) * 2.4;
-      this.lieuA(this.phi, g.position); g.position.y = hauteur(g.position.x, g.position.z); this.cap = this.capA(this.phi);
+      if (this.pieds) { this.duree = 2 * this.L * Math.sin(d.bas ? .28 : PAS * (d.id === 'fennec' || d.id === 'capucin' ? .65 : .85)) / (APPUI * lent); this.pas += TAU * dt / this.duree * Math.min(1, this.allure * 8); } else this.pas += v * dt / (d.pas * d.ech || 1) * 2.4;
+      this.lieuA(this.phi, g.position); g.position.y = solVu(g.position.x, g.position.z); this.cap = this.capA(this.phi);
     } else {
-      g.position.set(this.c.x, hauteur(this.c.x, this.c.z), this.c.z);
       this.cap = Math.atan2(this.N.z, -this.N.x) + (d.perche ? .5 : .9);      // tourné vers la piste, un peu de profil
+      g.position.set(this.c.x, solVu(this.c.x, this.c.z), this.c.z); if (d.couche) this.rampe(dt);
       if (d.perche) g.position.y += 2.12 - .04;
     }
     g.rotation.y = this.cap;
+    if ((d.tour && !d.serpent) || d.couche) {        // sur une pente, le corps s'incline avec le sol : personne ne marche le ventre dans l'herbe
+      const c = Math.cos(this.cap), s = Math.sin(this.cap), p = g.position, l = this.long * (d.bas ? .13 : .3), w = this.long * (d.bas ? .06 : d.couche ? .1 : .18), av = d.bas ? this.long * .08 : 0, k = dt ? Math.min(1, dt * 4) : 1, y = (a, b) => solVu(p.x + c * a + s * b, p.z - s * a + c * b);
+      const y1 = y(av + l, 0), y2 = y(av - l, 0), y3 = y(av, w), y4 = y(av, -w); this.tangue += (borne(Math.atan2(y1 - y2, 2 * l), -.3, .3) - this.tangue) * k; this.penche += (borne(Math.atan2(y4 - y3, 2 * w), -.3, .3) - this.penche) * k; g.rotation.z = this.tangue; g.rotation.x = this.penche; p.y = p.y * .4 + (y1 + y2 + y3 + y4) * .15; if (av) p.y = (y1 + y2 + y3 + y4) / 4 - Math.sin(this.tangue) * av;
+    }
     this.bond = 0; if (this.saut > 0) { this.saut = Math.max(0, this.saut - dt * 2.2); this.bond = Math.sin(this.saut * Math.PI) * .35 * Math.min(2, this.haut); g.position.y += this.bond; }
   }
+  /** Le phoque annelé sur la glace : il somnole, se redresse pour guetter, avance un peu en chenille (le dos s'arque, le ventre glisse, les deux nageoires ensemble), en rond autour de sa place. */
+  rampe(dt) {
+    const G = this.guet, R = .75, vers = (n, b, v) => { G[n] = (G[n] || 0) + (b - (G[n] || 0)) * Math.min(1, dt * v); }; G.t -= dt; const pris = this.fige > 0;
+    if (pris && G.quoi !== 'guette') { G.quoi = 'guette'; G.t = 3; } if (calme && G.quoi === 'avance') { G.quoi = 'guette'; G.t = 5; }
+    if (G.t < 0 && !pris) { const x = Math.random(); if (G.quoi === 'guette') { G.quoi = calme ? 'dort' : x < .5 ? 'avance' : 'dort'; G.t = G.quoi === 'avance' ? 3 + Math.floor(Math.random() * 3) * 1.1 : 6 + Math.random() * 5; } else { G.quoi = 'guette'; G.t = 5 + Math.random() * 4; } G.vu = 0; }
+    vers('haut', G.quoi === 'guette' ? 1 : G.quoi === 'avance' ? .45 : 0, 2.2); vers('dort', G.quoi === 'dort' ? 1 : 0, G.quoi === 'dort' ? .9 : 5); vers('elan', G.quoi === 'avance' ? 1 : 0, 3);
+    G.vu = (G.vu || 0) - dt; if (G.vu < 0) { G.vu = 1.1 + Math.random() * 1.6; G.but = pris ? 0 : (Math.random() - .5) * 1.7; } vers('cote', G.quoi === 'guette' ? G.but : 0, 2.6);      // il regarde d'un côté, s'arrête, puis de l'autre
+    G.a = ((G.a || 0) + dt / 1.1 * Math.min(1, G.elan * 3)) % 1; const u = G.a * TAU; G.arc = (.5 - .5 * Math.cos(u)) * G.elan; G.rame = Math.sin(u) * G.elan;
+    this.v = Math.max(0, Math.sin(u - Math.PI * .9)) * .95 * G.elan; G.tour_ = (G.tour_ || 0) + this.v * dt / R; const c0 = this.cap, c = c0 + G.tour_, g = this.g;      // l'arc se referme : l'avant glisse
+    g.position.x += R * (Math.sin(c) - Math.sin(c0)); g.position.z += R * (Math.cos(c) - Math.cos(c0)); g.position.y = solVu(g.position.x, g.position.z); this.cap = c;
+  }
   anime(dt, t, oeil) {
-    const d = this.def; t += this.t0;
+    const d = this.def; t += this.t0; this.vif.vu(this.haut / Math.max(1, M.cam.position.distanceTo(this.g.position)));
     // marcher un moment, s'arrêter pour regarder, repartir
     this.chrono -= dt;
     if (this.chrono < 0) { this.veut = this.veut ? 0 : 1; this.chrono = this.veut ? 6 + Math.random() * 6 : 3 + Math.random() * 4; }
@@ -386,10 +395,14 @@ class Bete {
     // chez la girafe et le dromadaire, les deux pattes d'un même côté vont presque ensemble.
     if (this.os.haut_arG) {
       this.tourne('dos', Math.sin(ph) * .025 * m, Math.sin(ph) * .03 * m, 0);
-      this.arm.position.y = this.armY - this.pieds.pose(dt, { ph: ph / TAU, T: this.duree, m, devant: s => this.bientot(s), sol: (x, z) => hauteur(x, z) + this.bond });
+      this.arm.position.y = this.armY - this.pieds.pose(dt, { ph: ph / TAU, T: this.duree, m, devant: s => this.bientot(s), sol: (x, z) => solVu(x, z) + this.bond });
     }
     // il respire, plus vite quand il est petit
-    if (this.os.poitrine) { const r = 1 + Math.sin(t * (this.haut > 2 ? 1.3 : 2.4)) * (calme ? .006 : .013); this.os.poitrine.o.scale.set(1, r, r); }
+    const dort = this.guet.dort; this.vif.souffle((Math.sin(t * (this.haut > 2 ? 1.3 : 2.4) * (1 - dort * .45)) * .5 + .5) * this.haut / d.ech * (calme ? .008 : .016 + .008 * dort));
+    // il cligne des yeux, à son rythme, et son regard se pose ici puis là
+    this.cligne -= dt; if (this.cligne < 0) { this.cligne = Math.random() < .2 ? .35 : 2 + Math.random() * 5; this.paup = 1; }
+    this.paup = Math.max(0, this.paup - dt / (this.haut > 2 ? .34 : .2)); if (!d.serpent) this.vif.paupiere(Math.max(Math.sin(this.paup * Math.PI), dort));
+    const o = this.mire; o.t -= dt; if (o.t < 0) { o.t = .7 + Math.random() * 2.4; o.bx = (Math.random() - .5) * .34; o.by = (Math.random() - .5) * .14; } o.x += (o.bx - o.x) * Math.min(1, dt * 14); o.y += (o.by - o.y) * Math.min(1, dt * 14); this.vif.regard(o.x, o.y);
     // à l'arrêt : il broute, il secoue la tête, il écoute
     if (m < .15 && this.veut === 0 && !(this.fige > 0) && !calme) { if (!this.geste) this.geste = BROUTE[d.id] && Math.random() < .65 ? 1 : 2; } else this.geste = 0;
     this.baisse += ((this.geste === 1 ? BROUTE[d.id] : 0) - this.baisse) * Math.min(1, dt * 1.8);
@@ -407,14 +420,24 @@ class Bete {
     this.queue.forEach((n, i) => this.tourne(n, 0, Math.sin(t * (d.id === 'lion' || d.id === 'jaguar' ? 1.4 : 2.2) - i * .8) * (.12 + .1 * i / qb_) + Math.sin(ph - i * .6) * .08 * m, Math.sin(t * .8 - i) * .04));
     // les oreilles, la trompe, les ailes, les nageoires
     if (this.os.oreilleG) {
-      const ele = d.id.startsWith('ele'), k = ele ? Math.sin(t * 1.3) * .28 + .1 : Math.max(0, Math.sin(t * 2.3) - .8) * 1.2;
-      this.tourne('oreilleG', 0, ele ? k : 0, ele ? 0 : -k * .5); this.tourne('oreilleD', 0, ele ? -k : 0, ele ? 0 : k * .5);
+      if (d.id.startsWith('ele')) {        // de grands éventails : quelques battements, une pause, jamais tout à fait ensemble ; elles s'ouvrent quand il s'arrête pour écouter
+        const e = (doux(Math.sin(t * .37) * 1.6 + .5)) * (calme ? .35 : 1), bat = x => .12 + .10 * (1 - m) + (Math.sin(t * 2.6 + x) * .5 + .5) * .42 * e;
+        this.tourne('oreilleG', Math.sin(t * 2.6 - .9) * .06 * e, bat(0), 0); this.tourne('oreilleD', -Math.sin(t * 2.6 - .6) * .06 * e, -bat(.35), 0);
+      } else {                             // chacune écoute de son côté
+        const o1 = Math.max(0, Math.sin(t * 1.9) - .75) * 2, o2 = Math.max(0, Math.sin(t * 1.37 + 2) - .75) * 2; this.tourne('oreilleG', 0, o1 * .8, -o1 * .22); this.tourne('oreilleD', 0, -o2 * .8, -o2 * .22);
+      }
     }
-    this.trompe.forEach((n, i) => this.tourne(n, 0, Math.sin(t * .9 - i * .5) * .1, Math.sin(t * .7 - i * .9) * .12 * (i + 1) / 2));
+    if (this.trompe.length) {              // la trompe : elle se balance au pas ; à l'arrêt, elle se lève pour sentir l'air, ou se replie vers la bouche
+      this.leve += ((m < .2 && !calme ? Math.max(0, Math.sin(t * .42)) : 0) - this.leve) * Math.min(1, dt * 1.6); const bou = Math.sin(t * .21) < -.1, L = this.leve;
+      this.trompe.forEach((n, i) => this.tourne(n, 0, Math.sin(t * .9 - i * .6) * .10 + Math.sin(ph - i * .5) * .05 * m, Math.sin(t * .7 - i * .9) * .07 * (i + 1) / 2 + Math.sin(2 * ph - i * .8) * .035 * m + L * (bou ? [.42, .30, -.75, -1.25] : [.30, .42, .55, .42])[i]));
+    }
     if (this.os.aileG) { const k = Math.max(0, Math.sin(t * .8) - .82) * 5 * Math.abs(Math.sin(t * 14)); this.tourne('aileG', -k, 0, 0); this.tourne('aileD', k, 0, 0); this.tourne('bassin', 0, 0, Math.sin(t * 1.7) * .05); }
     if (this.os.nageoireG) {
-      const k = Math.sin(t * 1.6) * .25; this.tourne('nageoireG', k, 0, 0); this.tourne('nageoireD', -k, 0, 0);
-      this.tourne('cou1', 0, part, .12 + Math.sin(t * .8) * .1); this.tourne('queue1', 0, Math.sin(t * 1.6) * .2, 0);
+      const G = this.guet, a = G.arc, r = G.dort, k = G.rame; this.tourne('nageoireG', .10 * k, 0, k * .35); this.tourne('nageoireD', -.10 * k, 0, k * .35);
+      const l = a * .29, q = -Math.asin(borne(this.dosA * Math.sin(l), -.6, .6));      // le dos s'arque, mais la poitrine et la queue restent sur la glace
+      this.tourne('bassin', 0, 0, l); this.tourne('dos', 0, G.cote * .25, q - l + G.haut * .02); this.tourne('poitrine', 0, G.cote * .2, -q + G.haut * .12);
+      this.tourne('cou1', 0, G.cote * .5, .10 + G.haut * .30 - r * .42 + a * .10 + Math.sin(t * .8) * .03); this.tourne('tete', Math.sin(t * .6) * .05 * (1 - r), G.cote * .55 + part * .5 * (1 - r), -G.haut * .22 - r * .16 - a * .06);
+      this.tourne('queue1', 0, Math.sin(t * 1.1) * .10 * (1 - r), -l - Math.max(0, Math.sin(t * .5) - .7) * .5);
     }
     // le serpent ondule de la queue à la tête
     if (d.serpent) {
@@ -605,6 +628,8 @@ export async function construit(suivi) {
   soleil.shadow.needsUpdate = true; M.rendu.compile(M.scene, M.cam);
   suivi(1); M.pret = true;
 }
+// Quand la qualité change, les matières se préparent d'avance, à côté : sinon l'image se fige quand la jeep arrive devant un animal.
+function prepare(o) { M.rendu.compileAsync(o, M.cam, M.scene).catch(() => {}); }
 /** Les animaux des autres milieux : ils arrivent pendant que l'enfant choisit son âge et sa mission. Rend les portraits de tous. */
 export async function construitSuite(suivi) {
   const modeles = await charge(AILLEURS.map(fichier), 'suite', v => suivi(v * .8));
@@ -619,16 +644,24 @@ export async function construitSuite(suivi) {
 function portraits(id, cote = 220) {
   const r = M.rendu, sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 200), sortie = {};
   r.shadowMap.enabled = false;
+  sc.fog = new THREE.Fog(0xffffff, 900, 1000);                  // une brume qui ne se voit pas : ainsi l'animal garde la même matière que dans le paysage, rien à préparer deux fois
   sc.add(new THREE.HemisphereLight(0xffffff, 0xb0a080, 1.9)); const l = new THREE.DirectionalLight(0xffffff, 2.2); l.position.set(-3, 8, 6); sc.add(l);
   for (const b of [M.betes[id]]) {
     const parent = b.g.parent, p0 = b.g.position.clone(), r0 = b.g.rotation.y, vu = b.g.visible, os = b.noms.map(n => b.os[n].o.quaternion.clone());
-    b.g.visible = true;
-    sc.add(b.g); b.g.position.set(0, 0, 0); b.g.rotation.y = 0; b.g.updateMatrixWorld(true);
+    b.g.visible = true; b.vif.vu(1);
+    sc.add(b.g); b.g.position.set(0, 0, 0); b.g.rotation.set(0, 0, 0); b.g.updateMatrixWorld(true);
     for (const n of b.noms) b.os[n].o.quaternion.copy(b.os[n].repos);
     if (b.def.serpent) { const L = ['bassin'].concat(b.anneaux, b.cou); L.forEach((n, i) => b.tourne(n, 0, Math.sin(i * 1.05) * .5, 0)); }
-    const bo = new THREE.Box3().setFromObject(b.g), c = bo.getCenter(new V3()), d = bo.getSize(new V3());
-    const R = Math.max(d.y * .56, Math.hypot(d.x, d.z) * .42) / Math.tan(THREE.MathUtils.degToRad(15));
-    cam.position.set(c.x + R * .62, c.y + R * .22, c.z + R * .76); cam.lookAt(c); cam.far = R * 4; cam.updateProjectionMatrix();
+    // l'appareil se cale sur l'animal tel qu'il pose, museau et queue compris
+    b.g.updateMatrixWorld(true); b.peau.skeleton.update(); const po = b.peau.geometry.attributes.position, L = [], bo = new THREE.Box3();
+    for (let i = 0; i < po.count; i += 4) { const q = new V3().fromBufferAttribute(po, i); b.peau.applyBoneTransform(i, q); bo.expandByPoint(q.applyMatrix4(b.peau.matrixWorld)); L.push(q); }
+    const c = bo.getCenter(new V3()), tan = Math.tan(THREE.MathUtils.degToRad(15)), vise = new V3(.62, .22, .76).normalize(); let R = bo.getSize(new V3()).length() / tan;
+    for (let k = 0; k < 4; k++) {
+      cam.position.copy(c).addScaledVector(vise, R); cam.lookAt(c); cam.near = .1; cam.far = R * 4; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
+      let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const q of L) { va.copy(q).project(cam); x0 = Math.min(x0, va.x); x1 = Math.max(x1, va.x); y0 = Math.min(y0, va.y); y1 = Math.max(y1, va.y); }
+      c.addScaledVector(vb.setFromMatrixColumn(cam.matrixWorld, 0), (x0 + x1) / 2 * R * tan).addScaledVector(vb.setFromMatrixColumn(cam.matrixWorld, 1), (y0 + y1) / 2 * R * tan); R *= Math.max(x1 - x0, y1 - y0) / 1.8;
+    }
+    cam.position.copy(c).addScaledVector(vise, R); cam.lookAt(c);
     sc.background = new THREE.Color(MILIEUX[b.def.milieu].coul).lerp(new THREE.Color(0xffffff), .62);
     sortie[b.id] = petiteImage(r, cote, cote, () => r.render(sc, cam), 'image/jpeg', .82);
     parent.add(b.g); b.g.position.copy(p0); b.g.rotation.y = r0; b.g.visible = vu; b.noms.forEach((n, i) => b.os[n].o.quaternion.copy(os[i]));
@@ -682,8 +715,10 @@ export function qualite(n) {              // 0 : tout ; 1 : moins de points ; 2 
   const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
   M.rendu.setPixelRatio([dpr, Math.min(dpr, 1.25), 1, .7, .55][n]);
   M.rendu.shadowMap.enabled = n < 2; soleil.castShadow = n < 2; N.detail([1, .6, .35, 0, 0][n]);
-  for (const x of [matSol, matDecor, matBete, N.matFeuille(), N.matHerbe()]) x.needsUpdate = true;
+  for (const x of [matSol, matDecor, N.matFeuille(), N.matHerbe()]) x.needsUpdate = true;
+  B.detail(n);
   taille();
+  if (M.complet) for (const b of liste) prepare(b.g);
 }
 // derrière un menu ou l'album, une image sur deux ou trois suffit : la tablette chauffe moins
 export function rythme(n) { pas = borne(n | 0, 1, 4); }

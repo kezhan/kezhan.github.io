@@ -30,7 +30,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## Mathématiques et logique
 
 ## Sciences
-- [H8](tickets/H8.md) Les grandes découvertes
 
 ## Culture, au-delà du programme
 - [H4](tickets/H4.md) Philosophie
@@ -60,7 +59,14 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [H18](tickets/H18.md) Le sens des mots dans leur langue d’origine
+- [K27](tickets/K27.md) Sentir les nombres, la suite
+- [GR16](tickets/GR16.md) Le safari de près, la suite : capucin, toucan, vipère, museau du caïman
+- [K25](tickets/K25.md) Pourquoi cette année-là
+- [K26](tickets/K26.md) Les meilleures pédagogies
 - [GR18](tickets/GR18.md) La scène : un haka, avec des personnes maories
+- [H17](tickets/H17.md) Les grandes découvertes, la suite : Darwin, Pasteur, Zhang Heng, Wegener
+- [M7](tickets/M7.md) Les grandes découvertes : relire les faits dits de mémoire
 - [P13](tickets/P13.md) Cahier : de plus grandes figures sur tablette
 - [M6](tickets/M6.md) La scène : faire relire les huit danses par des personnes qui les dansent
 - [K23](tickets/K23.md) Carte des idées : relire les lignes du programme des cinq familles de K2
@@ -70,6 +76,4 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H15](tickets/H15.md) Les grandes musiques : relire un air, en ajouter d’autres
 - [H14](tickets/H14.md) Les grands récits : relire cinq extraits sur le livre, et trouver trois images
 - [K20](tickets/K20.md) Le fil des années : relire les programmes officiels, puis le collège
-- [GR10](tickets/GR10.md) Les animaux du safari vus de près
 - [GR6](tickets/GR6.md) Philosophie : cinq portraits à poser
-- [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout
