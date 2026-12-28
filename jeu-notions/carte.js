@@ -1,30 +1,33 @@
-/* La carte : on choisit une famille (son premier dessin la montre, qui ne lit pas la reconnaît), et ses idées forment un chemin qui descend, du plus simple au plus avancé.
+/* La carte : on choisit une région (un onglet), puis une famille (son premier dessin la montre, qui ne lit pas la reconnaît), et ses idées forment un chemin qui descend, du plus simple au plus avancé.
  * Les dessins des idées viennent de ../univers/signes.js, la place de chacune de plan.js, le décor de decors.js. Tout est ouvert : rien n'est gris, rien n'est fermé. Une idée comprise brille ; la prochaine a son fanion.
  * CarteIdees({ N, cases, niv, vu: id => vrai, ouvrir: id, choisir: famille, propre, etendue }) rend { peindre(famille), montrer(id), astre(id), etapes(case) } */
 window.CarteIdees = function (A) {
   'use strict';
-  var N = A.N, $ = function (s) { return document.querySelector(s); }, ici = null, P = null, COURT = { 'Mathématiques': 'Maths', 'Sciences de la vie': 'La vie' }, CALME = window.matchMedia('(prefers-reduced-motion: reduce)'), tuiles = {};
+  var N = A.N, $ = function (s) { return document.querySelector(s); }, ici = null, P = null, COURT = { 'Les nombres': 'Nombres', 'Les formes': 'Formes', 'Sciences de la vie': 'La vie' }, tuiles = {};
   var ETOILE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6.200 6.700.8-5 4.600 1.400 6.700-6-3.400-6 3.400 1.400-6.700-5-4.600 6.700-.8z"/></svg>';
   function el(t, x, c) { var e = document.createElement(t); if (x !== undefined && x !== null) e.textContent = x; if (c) e.className = c; return e; }
   function astre(id) { var e = el('span', null, 'astre'); e.setAttribute('aria-hidden', 'true'); var d = window.SIGNES_IDEES ? window.SIGNES_IDEES.de('s:' + id) : '', x = d ? null : window.Decors.de(A.cases[id].notion.id); e.innerHTML = d || '<svg viewBox="-25 -25 150 150" style="background:' + x.fil + '">' + x.motif() + '</svg>'; return e; }   // une idée qui attend son dessin porte le motif de sa famille
   function compris(n) { return n.cases.filter(function (c) { return A.vu(c.id); }).length; }
   function suivante(n) { return n.cases.filter(function (c) { return !A.vu(c.id); })[0]; }
 
-  /* ---------- les familles ---------- */
+  /* ---------- les régions et leurs familles ---------- */
+  // une région par onglet : on ne montre que les familles de celle où l'on est, la carte reste claire même quand elle grandit. Une famille de maths dit sa région (region) ; les autres suivent leur matière.
+  function region(n) { return n.region || (n.matiere === 'Mathématiques' ? 'Les nombres' : n.matiere); }
+  var REGIONS = N.notions.map(region).filter(function (m, i, l) { return l.indexOf(m) === i; }).sort(function (a, b) { return rang(a) - rang(b); }), groupes = {}, onglets = {};
+  function rang(m) { var i = ['Les nombres', 'Les formes'].indexOf(m); return i < 0 ? 2 : i; }
   function familles() {
-    var z = $('#matieres'), t = $('#onglets'), sujets = N.notions.map(function (x) { return x.matiere; }).filter(function (m, i, l) { return l.indexOf(m) === i; }), file = el('div', null, 'file'); z.appendChild(file);
-    sujets.forEach(function (m) {
-      var g = el('div', null, 'groupe'), o = el('button', COURT[m] || m); g.setAttribute('role', 'group'); g.setAttribute('aria-label', m); g.dataset.sujet = m; g.appendChild(el('h2', m)); var r = el('div', null, 'rang'); g.appendChild(r); file.appendChild(g);
-      N.notions.forEach(function (x) { if (x.matiere !== m) return; var b = el('button', null, 'matiere'); b.type = 'button'; b.dataset.notion = x.id; b.appendChild(astre(x.cases[0].id)); b.appendChild(el('span', x.nom, 'nom')); b.appendChild(el('span', '', 'cache')); b.onclick = function () { A.choisir(x); }; r.appendChild(b); tuiles[x.id] = b; });
-      // un sujet mène à ses familles : la file glisse jusqu'à elles
-      o.type = 'button'; o.dataset.sujet = m; o.setAttribute('aria-label', m + ' : voir ses familles'); o.onclick = function () { file.scrollTo({ left: g.offsetLeft - 12, behavior: CALME.matches ? 'auto' : 'smooth' }); }; t.appendChild(o);
+    var z = $('#matieres'), t = $('#onglets'), file = el('div', null, 'file'); z.appendChild(file);
+    REGIONS.forEach(function (m) {
+      var g = el('div', null, 'groupe'), o = el('button', COURT[m] || m), l = N.notions.filter(function (x) { return region(x) === m; }); g.setAttribute('role', 'group'); g.setAttribute('aria-label', m); g.dataset.sujet = m; file.appendChild(g); groupes[m] = g;
+      l.forEach(function (x) { var b = el('button', null, 'matiere'); b.type = 'button'; b.dataset.notion = x.id; b.appendChild(astre(x.cases[0].id)); b.appendChild(el('span', x.nom, 'nom')); b.appendChild(el('span', '', 'cache')); b.onclick = function () { A.choisir(x); }; g.appendChild(b); tuiles[x.id] = b; });
+      // une région mène à ses familles : on arrive sur la première qui a encore quelque chose à découvrir
+      o.type = 'button'; o.dataset.sujet = m; o.setAttribute('aria-label', m + ', ' + l.length + ' familles'); o.onclick = function () { if (region(ici) !== m) A.choisir(l.filter(suivante)[0] || l[0]); }; t.appendChild(o); onglets[m] = o;
     });
-    file.addEventListener('scroll', function () { onglet(file); }, { passive: true });
   }
-  function onglet(file) { var x = file.scrollLeft + file.clientWidth / 2, g = [].slice.call(file.children), fin = file.scrollLeft + file.clientWidth > file.scrollWidth - 4, k = fin ? g[g.length - 1] : file.scrollLeft < 4 ? g[0] : g.filter(function (e) { return e.offsetLeft <= x; }).pop() || g[0]; document.querySelectorAll('#onglets button').forEach(function (o) { o.classList.toggle('la', o.dataset.sujet === k.dataset.sujet); }); }
   function choisie() {
     N.notions.forEach(function (x) { var b = tuiles[x.id], k = compris(x); b.setAttribute('aria-pressed', String(x === ici)); b.style.setProperty('--part', Math.round(360 * k / x.cases.length) + 'deg'); b.classList.toggle('fini', k === x.cases.length); b.querySelector('.cache').textContent = k ? ', ' + k + ' idée' + (k > 1 ? 's' : '') + ' sur ' + x.cases.length : ''; });
-    var b = tuiles[ici.id], f = b.closest('.file'), r = b.getBoundingClientRect(), R = f.getBoundingClientRect(); if (r.left < R.left + 8 || r.right > R.right - 8) f.scrollLeft += r.left - R.left - (R.width - r.width) / 2; onglet(f);
+    REGIONS.forEach(function (m) { var la = m === region(ici); groupes[m].hidden = !la; onglets[m].classList.toggle('la', la); onglets[m].setAttribute('aria-pressed', String(la)); });
+    var b = tuiles[ici.id], f = b.closest('.file'), r = b.getBoundingClientRect(), R = f.getBoundingClientRect(); if (r.left < R.left + 8 || r.right > R.right - 8) f.scrollLeft += r.left - R.left - (R.width - r.width) / 2;
   }
 
   /* ---------- le chemin ---------- */

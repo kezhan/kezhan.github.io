@@ -34,6 +34,7 @@ X.accord().rapports.forEach(function (r) { ok(r[1] > r[2] && 220 * r[1] / r[2] <
 // la suite de la physique (électricité…) : chaque simulation contre une autre méthode
 require('./verifier-suite.js')(ok, pr, dit, X);
 require('./verifier-vie.js')(ok, pr, dit, X);
+require('./verifier-maths.js')(ok, pr, dit, X, C);
 // la multiplication
 ok(dit('paniers', { p: 3, q: 6 }) === '18 pommes en haut, 18 pommes en bas' && dit('partager', { n: 11, k: 4, t: 1 }) === '2 pour chacun, il en reste 3' && dit('etirer', { x: 2, y: -1, k: -1.5 }) === '−1,5 · (2 ; −1) = (−3 ; 1,5)' && dit('proportion', { k: 3 }) === '12 pains : 21 €' && / = 10$/.test(dit('scalaire', { a: 60 })) && / = 0$/.test(dit('scalaire', { a: 90 })) && / = −20$/.test(dit('scalaire', { a: 180 })), 'phrases de la multiplication');
 for (var p1 = 1; p1 < 7; p1++) for (var q1 = 1; q1 < 7; q1++) { var dp = X.paniers(); dp.e.p = p1; dp.e.q = q1; ok(dp.vue(dp.e).match(/<circle/g).length === 2 * p1 * q1, 'pommes dessinées ' + p1 + ' ' + q1); }

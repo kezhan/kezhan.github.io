@@ -22,9 +22,9 @@
 
   D.invites = function () { return { e: { a: 3, b: 4, t: 0 }, curseurs: [['a', 'Invités à gauche', 2, 10, 1], ['b', 'Invités à droite', 2, 10, 1]], boutons: [['Comparer les parts', function (e, aller) { aller('t', 1, 900); }], ['Reposer', function (e, aller) { aller('t', 0, 700); }]],
     vue: function (e) {
-      function tarte(x, k, c) { var s = '', i, a; for (i = 0; i < k; i++) { a = (i + 0.5) / k * 2 * Math.PI; s += tete(x + 139 * Math.sin(a), 170 - 139 * Math.cos(a), i); } s += '<circle cx="' + x + '" cy="170" r="117" fill="#d79a55" ' + B + '/><circle cx="' + x + '" cy="170" r="104" fill="#f7dfae"/>'; for (i = 0; i < k; i++) s += part(x, 170, 104, i / k, (i + 1) / k, i ? '#f7dfae' : c, 'stroke="#fff" stroke-width="3"'); return s; }
-      var X = mele(446, 154, e.t), s = tarte(154, e.a, V.a) + tarte(446, e.b, e.t > 0.02 ? '#fff3d6' : V.b); if (e.t > 0.02) s += '<g transform="translate(' + (X - 446).toFixed(1) + ' ' + (-40 * Math.sin(Math.PI * e.t)).toFixed(1) + ')">' + part(446, 170, 104, 0, 1 / e.b, V.b, 'stroke="#fff" stroke-width="4" opacity=".85"') + '</g>';
-      return s + txt(154, 262, '1/' + e.a, '#7a3a1f', 30) + txt(446, 262, '1/' + e.b, '#1f4f80', 30); },
+      function tarte(x, k, c) { var s = '', i, a; for (i = 0; i < k; i++) { a = (i + 0.5) / k * 2 * Math.PI; s += tete(x + 135 * Math.sin(a), 170 - 135 * Math.cos(a), i); } s += '<circle cx="' + x + '" cy="170" r="114" fill="#d79a55" ' + B + '/><circle cx="' + x + '" cy="170" r="102" fill="#f7dfae"/>'; for (i = 0; i < k; i++) s += part(x, 170, 102, i / k, (i + 1) / k, i ? '#f7dfae' : c, 'stroke="#fff" stroke-width="3"'); return s; }
+      var X = mele(451, 149, e.t), s = tarte(149, e.a, V.a) + tarte(451, e.b, e.t > 0.02 ? '#fff3d6' : V.b); if (e.t > 0.02) s += '<g transform="translate(' + (X - 451).toFixed(1) + ' ' + (-40 * Math.sin(Math.PI * e.t)).toFixed(1) + ')">' + part(451, 170, 102, 0, 1 / e.b, V.b, 'stroke="#fff" stroke-width="4" opacity=".85"') + '</g>';
+      return s + txt(149, 262, '1/' + e.a, '#7a3a1f', 30) + txt(451, 262, '1/' + e.b, '#1f4f80', 30); },
     dit: function (e) { return e.a === e.b ? 'Autant d’invités, donc des parts pareilles.' : '1/' + Math.min(e.a, e.b) + ' est plus grand que 1/' + Math.max(e.a, e.b); } }; };
 
   D.feuillepliee = function () { return { e: { a: 1, b: 2, k: 1, t: 0 }, curseurs: [['b', 'Colonnes', 2, 5, 1], ['a', 'Colonnes peintes', 1, 5, 1]], boutons: [['Plier encore', function (e, aller) { if (e.k < 4) { e.k++; e.t = 0; aller('t', 1, 1100); } }], ['Tout déplier', function (e) { e.k = 1; e.t = 0; }]],
