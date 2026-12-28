@@ -239,7 +239,7 @@
   }
   function supprimer(id) {
     var d = tout(), a = d.actif === id; d.liste = d.liste.filter(function (j) { return j.id !== id; }); if (a) d.actif = '';
-    cles().forEach(function (k) { if (k === COMPTE + id || PROPRES.some(function (p) { return k === p + id; }) || k === SAVOIRS + id || k === FRANCAIS + id || k === IMAGE + id || k === ACQUIS + id || k === CRANS + id || k === 'joueurs-decor-' + id || k === 'joueurs-citations-' + id || k === 'citations-' + id || k === 'joueurs-missions-' + id || k === 'iam-' + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
+    cles().forEach(function (k) { if (k === COMPTE + id || PROPRES.some(function (p) { return k === p + id; }) || k === SAVOIRS + id || k === FRANCAIS + id || k === IMAGE + id || k === ACQUIS + id || k === CRANS + id || k === 'joueurs-decor-' + id || k === 'joueurs-citations-' + id || k === 'joueurs-briques-' + id || k === 'citations-' + id || k === 'joueurs-missions-' + id || k === 'iam-' + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
     var u = lire('univers-temps', null); if (u && typeof u === 'object') { [id, 'lueurs ' + id, 'vie ' + id].forEach(function (k) { delete u[k]; }); S.setItem('univers-temps', JSON.stringify(u)); }      // « Le temps » : son niveau, ses lumières, son histoire
     garder(d); cookie('joueur_' + id, '', 0); if (a && d.liste.length) choisir(d.liste[0].id); if (!d.liste.length) cookie('joueur_actif', '', 0);
   }
@@ -501,13 +501,13 @@
   }
   if (S && /\/(jeux|ile-des-jeux|academia)\/[^\/]*$/.test(location.pathname)) setTimeout(proposerVideo, /academia/.test(location.pathname) ? 4000 : 1500);
 
-  /* ---------- une phrase pour réfléchir (citations.js) : au retour au sommaire ou à l'île, après trois missions réussies, jamais pendant un jeu ni en même temps qu'une vidéo. À sa place, une fois sur deux au plus, la petite histoire du jeu que l'on quitte (d), ou une année à deviner : c'est citations.js qui choisit, et il n'y a jamais qu'une carte ---------- */
+  /* ---------- une phrase pour réfléchir (citations.js) : au retour au sommaire ou à l'île, après trois missions réussies, jamais pendant un jeu ni en même temps qu'une vidéo. À sa place, une fois sur deux au plus, la petite histoire du jeu que l'on quitte (d), ou une année à deviner : c'est citations.js qui choisit, et il n'y a jamais qu'une carte. Avant tout cela, une fois par jour au plus, « Et avec tes briques ? » (briques.js), si le jeu quitté parle de la même idée qu'un essai ---------- */
   var PENSEE = 'joueurs-pensee';
   function pensee() { try { var o = JSON.parse(sessionStorage.getItem(PENSEE)); return o && o.n > 0 ? o : null; } catch (e) { return null; } }
   function compterPensee(j) { var o = pensee(); try { sessionStorage.setItem(PENSEE, JSON.stringify({ j: j.id, n: (o && o.j === j.id ? o.n : 0) + 1, d: JEU })); } catch (e) { /* mémoire refusée */ } }
   function proposerPensee() {
     var o = pensee(), j = actif(), s; if (!o || o.n < 3 || !j || j.id !== o.j || !document.body || document.querySelector('#cinema,#cinema-carte,#joueurs-qui')) return;
-    ['../jeu-origines/histoires.js', '../jeu-origines/portes.js', '../jeu-frise/liste-annees.js', 'citations.js'].forEach(function (f, i) { s = document.createElement('script'); s.async = false; s.src = ICI + f; if (i === 3) s.onload = function () { if (window.Citations && !document.querySelector('#cinema,#cinema-carte') && Citations.proposer(j, o.d)) sessionStorage.removeItem(PENSEE); }; document.head.appendChild(s); });
+    ['../jeu-origines/histoires.js', '../jeu-origines/portes.js', '../jeu-frise/liste-annees.js', 'briques.js', 'citations.js'].forEach(function (f, i) { s = document.createElement('script'); s.async = false; s.src = ICI + f; if (i === 4) s.onload = function () { if (!document.querySelector('#cinema,#cinema-carte') && (window.EssaisBriques && EssaisBriques.proposer(j, o.d) || window.Citations && Citations.proposer(j, o.d))) sessionStorage.removeItem(PENSEE); }; document.head.appendChild(s); });
   }
   if (S && /\/(jeux|ile-des-jeux)\/[^\/]*$/.test(location.pathname)) setTimeout(proposerPensee, 3200);
 
@@ -650,7 +650,7 @@
   var NOEUDS = '<svg viewBox="0 0 24 24" style="width:28px;height:28px;display:block;fill:none;stroke:#1d2340" fill="none" stroke="#1d2340" stroke-width="2.4" stroke-linecap="round"><path d="M6.500 16.500l3-7M12.500 8.500l3.500 5M8.500 18.500h6.500"/><circle cx="5.500" cy="18.500" r="2.900" fill="#f2a52b"/><circle cx="11" cy="6.500" r="2.900" fill="#5bb5ee"/><circle cx="18" cy="17" r="2.900" fill="#8fd17a"/></svg>', relies = 0, filAttend = null;
   function avecFil(f) {
     if (window.FilDesJeux) { f(window.FilDesJeux); return; } if (filAttend) { filAttend.push(f); return; } filAttend = [f];
-    ['../ile-des-jeux/jeux.js', '../jeux/monde.js', 'fil.js'].forEach(function (u, i) { var s = document.createElement('script'); s.async = false; s.src = ICI + u; if (i === 2) { s.onload = function () { var l = filAttend; filAttend = null; if (window.FilDesJeux) l.forEach(function (g) { g(window.FilDesJeux); }); }; s.onerror = function () { filAttend = null; }; } document.head.appendChild(s); });
+    ['../ile-des-jeux/jeux.js', '../jeux/monde.js', 'briques.js', 'fil.js'].forEach(function (u, i) { var s = document.createElement('script'); s.async = false; s.src = ICI + u; if (i === 3) { s.onload = function () { var l = filAttend; filAttend = null; if (window.FilDesJeux) l.forEach(function (g) { g(window.FilDesJeux); }); }; s.onerror = function () { filAttend = null; }; } document.head.appendChild(s); });
   }
   function filDuJeu() { avecFil(function (F) { F.ouvrir(JEU, MOI, actif()); }); }
   function boutonFil() { var b = document.createElement('button'); b.type = 'button'; b.className = 'fil'; b.innerHTML = NOEUDS; b.setAttribute('aria-label', 'La grande question de ce jeu'); b.onclick = filDuJeu; return b; }

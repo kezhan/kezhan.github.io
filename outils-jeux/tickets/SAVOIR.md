@@ -37,6 +37,7 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 | Titres, descriptions, plan du site, pages pour les parents : le contrôle | `node outils-jeux/trouver.js`, `--ecrire` pour refaire les pages |
 | L'icône de l'application | `node jeux/outils/icone.js ilot-nature` |
 | Sculpter une créature | `academia/outils3d/creatures.py` : son en-tête dit tout, avec `MESHOPT` |
+- « Et avec tes briques ? » : un essai se décrit dans `joueurs/briques.js` (l'idée, ce qui remplace les briques, les jeux qui en parlent) et se joue dans `jeu-briques/essais.js` ou `pile.js` (`Aide.demander`, `marche`, `table`). `joueurs.js` le propose au retour du jeu, `fil.js` dans la grande question. Ses nombres se prouvent dans `jeu-briques/outils/preuves.js`.
 
 ## Les pièges déjà rencontrés
 - La partie complète de `jeu-mesures/outils/jouer.js` est très longue : `--vite` suffit. Les vérificateurs des langues tirent des millions de questions : les lancer en arrière-plan.
@@ -57,6 +58,7 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 
 - Une image nouvelle arrive en WebP, à deux fois sa taille à l'écran, pas plus. Le moteur 3D ne se recopie pas : `jeu-3d-chateau/lib/three-gltf.min.js` ou `ile-des-jeux/lib/` servent à tous.
 - Les captures d'un robot vont dans un dossier hors du dépôt : « - » passé comme dossier a mis 118 Mo en ligne.
+- Un robot qui se trompe exprès fait baisser l'âge des questions, et ses points le font monter : ses réponses attendues ne sont plus les bonnes. Il fixe `Joueurs.difficulte` avant chaque partie (`jeu-briques/outils/essais.js`). Et dans le jeu, un essai commencé puis repris garde le niveau de son début.
 - Un nom de fichier introuvable dans le code n'est pas un fichier inutile : Académia, le musée et les langues fabriquent leurs noms (`chose_${région}_${id}`). Aucun orphelin prouvé le 28 décembre 2026.
 
 ## Ce qui plaît et ce qui a déplu

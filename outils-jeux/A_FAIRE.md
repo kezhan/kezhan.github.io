@@ -51,8 +51,8 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [H27](tickets/H27.md) Et avec tes briques ? La suite : balance, plan incliné, voûte, village, fractions, symétrie
 - [GR35](tickets/GR35.md) Jouer ensemble : faire relire les instruments du monde
-- [H24](tickets/H24.md) « Et avec tes briques ? » : les jeux continuent sur la table
 - [H26](tickets/H26.md) Programmer avec des briques et un moteur
 - [V3](tickets/V3.md) Drapeaux jumeaux : d'autres pays, et une vue d'ensemble
 - [GR33](tickets/GR33.md) Atelier des histoires : l’écran reste vide sur une tablette
