@@ -4,11 +4,7 @@
 #matieres button { display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 4px 18px 4px 10px; border-radius: 18px; background: #fff; border: 4px solid #fff; box-shadow: 0 5px 0 var(--bord), var(--ombre); font-size: 21px; font-weight: 800; }
 #matieres svg { width: 48px; height: 40px; } #matieres [aria-pressed=true] { background: #fff6df; border-color: var(--or); box-shadow: 0 5px 0 var(--or2), var(--ombre); } #matieres button:active { transform: translateY(3px); }
 
-/* les lignes du cahier, avec leur dessin */
-.dessins .vignette { height: 72px; border-radius: 12px; background: #f3f8fd; padding: 6px; overflow: hidden; } .dessins .vignette svg { max-height: 60px; } .dessins .lignes { grid-template-columns: repeat(auto-fill, minmax(min(236px, 100%), 1fr)); }
-.dessins .ligne { min-width: 0; } .dessins .vignette > span { height: auto; align-items: center; } .dessins .ligne span:not(.etoiles):not(.bas) { flex: none; } .dessins .ligne > span:not(.etoiles) { flex: 1; font-size: 12.5px; }
-.vignette .tuiles { gap: 5px; } .vignette .tuiles b { min-width: 34px; padding: 2px 7px; border-radius: 9px; background: #fff; box-shadow: 0 2px 0 var(--bord); font-size: 23px; line-height: 1.25; text-align: center; color: var(--encre); } .vignette .colle { gap: 0; } .vignette .colle b { border-radius: 0; background: #fff2c4; } .vignette .colle b:first-child { border-radius: 9px 0 0 9px; } .vignette .colle b:last-child { border-radius: 0 9px 9px 0; }
-.vignette .phrasette { font-size: 21px !important; font-weight: 700 !important; color: var(--encre) !important; display: inline !important; } mark { background: #ffe27a; color: inherit; border-radius: .25em; padding: 0 .12em; }
+mark { background: #ffe27a; color: inherit; border-radius: .25em; padding: 0 .12em; }
 
 /* lire : les lettres qu'on n'entend pas sont plus claires */
 .muet { font-style: normal; color: #7f89a8; } .atrou, .famille { white-space: nowrap; } .gros { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px; } .gros > svg { width: 190px; height: 190px; max-height: 26vh; }
@@ -55,8 +51,6 @@
 .lire { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; } .etagere { display: grid; grid-template-columns: repeat(3, minmax(0, 130px)); gap: 10px; justify-content: center; width: 100%; } .etagere button { height: 112px; padding: 6px; border-radius: 16px; background: #fff; border: 4px solid transparent; box-shadow: 0 4px 0 var(--bord), var(--ombre); } .etagere svg { width: 100% !important; height: 100%; }
 .histoire .places, .histoire .reserve { min-height: 0; } .histoire .haut > * { width: min(100%, 440px); min-height: 48px; height: auto; font-size: 18px; line-height: 1.15; padding: 6px 12px; } .muettes .famille, .mot.famille { font-size: 28px; color: var(--doux); }
 
-/* téléphone debout : le dessin à gauche, le texte à droite */
-@media (max-width: 620px) { .dessins .ligne { display: grid; grid-template-columns: 108px 1fr; column-gap: 12px; align-items: center; padding: 10px 12px; } .dessins .vignette { grid-row: 1 / 4; height: 88px; padding: 4px; } .dessins .vignette .tuiles { gap: 3px; } .dessins .vignette .tuiles b { min-width: 22px; padding: 1px 4px; font-size: 18px; } .dessins .vignette .colle { gap: 0; } .dessins .vignette:has(svg + .tuiles) { flex-direction: column; gap: 3px; } .vignette:has(svg + .tuiles) svg { height: 46px; flex: none; } .dessins .vignette .phrasette { font-size: 17px !important; text-align: center; } }
 @media (max-width: 420px) {
   #ou { gap: 8px; flex-wrap: nowrap; } #matieres { gap: 7px; } #matieres button { padding: 3px 10px 3px 5px; gap: 4px; font-size: 18px; } #matieres svg { width: 38px; height: 34px; } #pays button { padding: 4px 8px; } #pays span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .relier { grid-template-columns: auto minmax(50px, 1fr) auto; } .places.lettres > * { min-width: 44px; } .t-ranger .boites { gap: 6px; } .t-ranger .boites b { font-size: 17px; } .etagere button { height: 98px; } .texte { padding: 10px 14px; } .wagons b { font-size: 42px; min-width: 60px; } .wagons { gap: 26px; margin-bottom: 12px; }

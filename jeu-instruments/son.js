@@ -60,8 +60,15 @@ window.Son = (function () {
     if (caisses[ins]) return caisses[ins]; var u = ins === 'ukulele', a = ctx.createBiquadFilter(), b = ctx.createBiquadFilter(), g = ctx.createGain(); a.type = b.type = 'peaking';
     a.frequency.value = u ? 420 : 115; a.Q.value = 1.1; a.gain.value = 5; b.frequency.value = u ? 900 : 230; b.Q.value = 1.4; b.gain.value = 4; g.gain.value = 0.5; a.connect(b); b.connect(g); g.connect(sortie); return (caisses[ins] = a);
   }
-  S.corde = function (ins, c, m, d, v) {
-    if (S.muet || !ouvrir()) return; var t = quand(d), k = ins + m, x = ctx.createBufferSource(), g = ctx.createGain(), f = tenues[ins + c]; if (f) try { f.gain.setTargetAtTime(0, t, 0.012); } catch (e) { /* déjà éteinte */ }
+  // violon, erhu, guzheng : les voix de fabrique.js. L'archet tient la note le temps qu'il faut, et une seule corde chante à la fois ; au guzheng, la main qui appuie fait monter la note. La porte p coupe sans toucher à la courbe : pas de clic.
+  function autreCorde(ins, c, m, d, v, o) {
+    var F = window.Fabrique, archet = window.Musique.CORDES[ins].archet, t = quand(d), k = ins + m, x = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createGain(), f = tenues[ins + (archet ? '' : c)], duree = Math.max(0.3, o.duree || 0.6); if (f) try { f.gain.setTargetAtTime(0, t, 0.018); } catch (e) { /* déjà éteinte */ }
+    if (!pincees[k]) { var s = archet ? F.boucle(ctx.sampleRate, ins, hz(m)) : F.note(ctx.sampleRate, ins, hz(m)), b = ctx.createBuffer(1, s.length, ctx.sampleRate); b.getChannelData(0).set(s); pincees[k] = b; }
+    x.buffer = pincees[k]; v = (v || 1) * 0.8; if (archet) { x.loop = true; g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.06); g.gain.linearRampToValueAtTime(v * 0.85, t + duree); g.gain.setTargetAtTime(0, t + duree, 0.05); } else { g.gain.value = v; if (o.monte) { x.playbackRate.setValueAtTime(Math.pow(2, -o.monte / 12), t); x.playbackRate.setTargetAtTime(1, t + 0.09, 0.035); } }
+    x.connect(g); g.connect(p); p.connect(sortie); x.start(t); if (archet) x.stop(t + duree + 0.4); tenues[ins + (archet ? '' : c)] = p; garder(x, p);
+  }
+  S.corde = function (ins, c, m, d, v, o) {
+    if (S.muet || !ouvrir()) return; if (window.Musique.CORDES[ins].voix) { autreCorde(ins, c, m, d, v, o || {}); return; } var t = quand(d), k = ins + m, x = ctx.createBufferSource(), g = ctx.createGain(), f = tenues[ins + c]; if (f) try { f.gain.setTargetAtTime(0, t, 0.012); } catch (e) { /* déjà éteinte */ }
     if (!pincees[k]) { var s = window.Musique.pincer(hz(ins === 'guitare' ? m - 12 : m), ctx.sampleRate, ins === 'guitare' ? 2.4 : 1.6, ins === 'guitare' ? 0.45 : 0.3), b = ctx.createBuffer(1, s.length, ctx.sampleRate); b.getChannelData(0).set(s); pincees[k] = b; }
     x.buffer = pincees[k]; g.gain.setValueAtTime(v || 1, t); x.connect(g); g.connect(caisse(ins)); x.start(t); tenues[ins + c] = g; garder(x, g);
   };

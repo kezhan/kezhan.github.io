@@ -1,0 +1,42 @@
+#!/usr/bin/env node
+/* node jeu-programme/outils/chemin.js [--captures=DOSSIER] : l'accueil du cahier (chemin.js, chemin.css, signes.js), dans toutes les classes et toutes les matières.
+ * Chaque ligne a son propre dessin, et deux lignes d'une même partie n'ont pas le même ; rien ne se couvre ni ne se coupe ; un seul fanion, sur la ligne du gros bouton ; la route se dore là où l'on est passé, et suit quand l'écran tourne ;
+ * tout est ouvert ; les cibles font 44 px ; les textes officiels se lisent encore, repliés pour les grands ; mouvement réduit : rien ne bouge. */
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..'), D = (process.argv.find(x => x.startsWith('--captures=')) || '').slice(11);
+let n = 0, ko = 0; const ok = (v, t) => { n++; if (!v) { ko++; console.log('✗ ' + t); } };
+const srv = http.createServer((q, r) => { let f = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (/\/$/.test(f)) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
+const mesure = () => {
+  const m = [], t = e => (e.textContent || e.id).replace(/\s+/g, ' ').trim().slice(0, 30), croise = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1, bo = e => e.getBoundingClientRect();
+  if (document.documentElement.scrollWidth > innerWidth + 1) m.push('la page déborde');
+  document.querySelectorAll('#cahier button, #sommaire a, #barre button, #barre a, summary').forEach(b => { const r = bo(b); if (r.width && Math.min(r.width, r.height) < 43.5) m.push('trop petit : ' + t(b) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); });
+  [...document.querySelectorAll('.lignes')].forEach(z => {
+    const Z = bo(z.closest('.partie')), L = [...z.querySelectorAll('.ligne')].map(l => ({ t: t(l), r: bo(l), b: bo(l.querySelector('b')), v: bo(l.querySelector('.vignette')), x: l.querySelector('b').scrollWidth - l.querySelector('b').clientWidth, d: l.querySelector('.vignette').innerHTML, f: l.querySelector('.fanion') && bo(l.querySelector('.fanion')) }));
+    const T = bo(z.closest('.partie').querySelector('h2'));
+    L.forEach((a, i) => { if (a.d.length < 60) m.push('sans dessin : ' + a.t); if (a.x > 1) m.push('nom coupé : ' + a.t); if (a.b.bottom > Z.bottom + 1 || a.r.left < Z.left - 1 || a.r.right > Z.right + 1) m.push('sort de sa partie : ' + a.t); if (a.f && croise(a.f, T)) m.push('le fanion couvre le titre'); if (croise(a.v, T)) m.push('un médaillon couvre le titre');
+      L.slice(i + 1).forEach(b => { if (croise(a.v, b.v) || croise(a.b, b.b) || croise(a.b, b.v) || croise(a.v, b.b)) m.push('se couvrent : ' + a.t + ' / ' + b.t); if (a.d === b.d) m.push('même dessin : ' + a.t + ' / ' + b.t); }); });
+    if (z.querySelectorAll('.route').length !== 1) m.push('pas de route'); });
+  const c = [...document.querySelectorAll('#matieres button, #pays button, #classes button, #suite, #barre button, #barre a, h1')].filter(e => bo(e).width), P = c.map(e => { const r = bo(e); if (e.tagName !== 'H1') return r; const g = document.createRange(); g.selectNodeContents(e); const x = g.getBoundingClientRect(), z = x.height * 0.15; return new DOMRect(x.x, x.y + z, x.width, x.height - 2 * z); });      // les lettres seules, sans le blanc de la ligne
+  c.forEach((e, i) => c.slice(i + 1).forEach((f, j) => { if (croise(P[i], P[i + 1 + j])) m.push('se couvrent : ' + t(e) + ' / ' + t(f)); }));
+  document.querySelectorAll('#matieres b, #classes b, #suite b').forEach(b => { const e = b.closest('button'), g = document.createRange(); g.selectNodeContents(b); const x = g.getBoundingClientRect(), r = bo(e); if (x.left < r.left || x.right > r.right || x.bottom > r.bottom + 1) m.push('le texte sort de son bouton : ' + t(b)); });
+  document.querySelectorAll('.ligne text').forEach(x => { if (/undefined|NaN/.test(x.textContent)) m.push('dessin abîmé'); }); if (/NaN|undefined/.test(document.querySelector('#parties').innerHTML)) m.push('NaN');
+  if (bo(document.querySelector('#suite')).bottom > innerHeight) m.push('le gros bouton est sous le bord'); return m;
+};
+srv.listen(0, async () => {
+  const nav = await require('playwright').chromium.launch(), base = 'http://127.0.0.1:' + srv.address().port + '/jeu-programme/?presse', ouvrir = async (l, h, plus, o) => { const p = await nav.newPage({ viewport: { width: l, height: h }, hasTouch: true, ...o }); p.setDefaultTimeout(8000); p.on('pageerror', e => ok(false, l + 'x' + h + ' : ' + e.message)); await p.goto(base + (plus || '')); await p.evaluate(() => document.fonts.ready); return p; };
+  const taille = async (l, h) => { const p = await ouvrir(l, h), ids = await p.evaluate(() => Programmes.map(x => x.id)); for (const id of ids) {
+    await p.evaluate(([id, m]) => { document.querySelector('[data-matiere="' + m + '"]').click(); const c = document.querySelector('[data-classe="' + id + '"]'); if (c) c.click(); }, [id, await p.evaluate(id => Programmes.find(x => x.id === id).matiere, id)]); const t = id + ' ' + l + 'x' + h + ' : ';
+    ok(await p.evaluate(() => Cahier.programme()) === id, t + 'la classe s’ouvre'); const m = await p.evaluate(mesure); ok(!m.length, t + m.slice(0, 4).join(' ; ')); ok(await p.locator('.fanion').count() === 1 && await p.locator('.ligne.ici .fanion').count() === 1, t + 'un seul fanion'); ok(await p.locator('.ligne[disabled]').count() === 0, t + 'tout est ouvert');
+    if (D) { await p.evaluate(() => scrollTo(0, 0)); await p.screenshot({ path: path.join(D, 'accueil-' + id + '-' + l + '.png'), fullPage: true }); } } await p.close(); };
+  const vie = async () => {
+    const p = await ouvrir(390, 844, '&classe=fr-cp-maths'); ok(await p.locator('.route .fait').first().getAttribute('d') === '', 'au début, aucune route dorée');
+    await p.evaluate(() => { const L = Cahier.lignes(); L.slice(0, 4).forEach((l, i) => { Cahier.memo.faits[l.cle] = i % 3 + 1; }); Cahier.memo.classe = 'fr-cp-maths'; localStorage.setItem('cahier-ecole', JSON.stringify(Cahier.memo)); }); await p.reload();
+    ok((await p.locator('.route .fait').first().getAttribute('d')).split('M').length === 5, 'quatre lignes réussies : la route est dorée jusqu’à la cinquième'); ok(await p.evaluate(() => document.querySelector('.ligne.ici').dataset.cle === Cahier.lignes()[4].cle && document.querySelector('#suite').dataset.cle === Cahier.lignes()[4].cle), 'le fanion et le gros bouton montrent la même ligne'); ok(/^Continue/.test(await p.innerText('#suite small')), 'le gros bouton dit « Continue »'); ok(await p.locator('.ligne.faite').count() === 4, 'quatre médaillons dorés');
+    const avant = await p.evaluate(() => Chemin.colonnes()); await p.setViewportSize({ width: 1024, height: 768 }); await p.waitForFunction(a => Chemin.colonnes() !== a, avant); const m = await p.evaluate(mesure); ok(!m.length, 'après un tour d’écran : ' + m.slice(0, 3).join(' ; '));
+    await p.click('#lestextes summary'); await p.waitForFunction(() => document.querySelector('#textes li')); ok(await p.evaluate(() => document.querySelectorAll('#textes li').length === Cahier.lignes().length && Cahier.lignes().every(l => document.querySelector('#textes').textContent.includes(l.texte))), 'le texte de chaque ligne se lit encore');
+    await p.locator('.ligne').nth(9).click(); await p.waitForFunction(() => Cahier.etat().pret); ok(await p.evaluate(() => Cahier.etat().ligne === Cahier.lignes()[9].cle), 'une ligne plus loin s’ouvre aussi'); await p.click('#maison'); await p.click('#suite'); await p.waitForFunction(() => Cahier.etat().pret); ok(await p.evaluate(() => Cahier.etat().ligne === Cahier.lignes()[4].cle), 'le gros bouton ouvre la prochaine'); await p.close();
+    const c = await ouvrir(390, 844, '', { reducedMotion: 'reduce' }); ok(await c.evaluate(() => getComputedStyle(document.querySelector('.fanion')).animationName) === 'none', 'mouvement réduit : le fanion ne bouge pas'); await c.close();
+  };
+  try { await Promise.all([taille(360, 640), taille(667, 375), taille(390, 844), taille(1024, 768), vie()]); } catch (e) { ok(false, e.message.slice(0, 300)); }
+  await nav.close(); srv.close(); console.log(n + ' contrôles, ' + ko + ' échec(s).'); process.exit(ko ? 1 : 0);
+});

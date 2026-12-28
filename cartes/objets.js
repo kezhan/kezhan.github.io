@@ -1,18 +1,21 @@
 // La page des objets : une lignée, son objet en volume que l'on essaie, trois demandes et une question, puis il évolue.
 // Tous les objets s'essaient tout de suite ; la carte de l'objet se gagne en s'en servant. Gardé dans l'album : objets = { <id>: combien de fois réussi }.
-import { etabli } from './objets/scene.js?v=10';
-import calculer from './objets/calculer.js?v=10';
-import peser from './objets/peser.js?v=10';
-import temps from './objets/temps.js?v=10';
-import algebre from './objets/algebre.js?v=10';
-import moteur from './objets/moteur.js?v=10';
-import lumiere from './objets/lumiere.js?v=10';
-import loin from './objets/loin.js?v=10';
-import ecrire from './objets/ecrire.js?v=10';
-import petit from './objets/petit.js?v=10';
-import orienter from './objets/orienter.js?v=10';
-import naviguer from './objets/naviguer.js?v=10';
-const FAB = { ...calculer, ...peser, ...temps, ...algebre, ...moteur, ...lumiere, ...loin, ...petit, ...orienter, ...naviguer, ...ecrire }, A = window.Album, L = window.OBJETS, T = A.echappe, zone = A.un('.obj'), TOUS = L.flatMap(l => l.etapes.map((e, i) => ({ ...e, ligne: l, i })));
+import { etabli } from './objets/scene.js?v=13';
+import calculer from './objets/calculer.js?v=13';
+import peser from './objets/peser.js?v=13';
+import temps from './objets/temps.js?v=13';
+import algebre from './objets/algebre.js?v=13';
+import moteur from './objets/moteur.js?v=13';
+import lumiere from './objets/lumiere.js?v=13';
+import loin from './objets/loin.js?v=13';
+import ecrire from './objets/ecrire.js?v=13';
+import petit from './objets/petit.js?v=13';
+import orienter from './objets/orienter.js?v=13';
+import naviguer from './objets/naviguer.js?v=13';
+import musique from './objets/musique.js?v=13';
+import voler from './objets/voler.js?v=13';
+import rouler from './objets/rouler.js?v=13';
+const FAB = { ...calculer, ...peser, ...temps, ...algebre, ...moteur, ...lumiere, ...loin, ...petit, ...orienter, ...naviguer, ...musique, ...voler, ...rouler, ...ecrire }, A = window.Album, L = window.OBJETS, T = A.echappe, zone = A.un('.obj'), TOUS = L.flatMap(l => l.etapes.map((e, i) => ({ ...e, ligne: l, i })));
 let S = null, pret = false, tour = 0;
 const fois = id => { const o = A.lire().objets; return o && typeof o === 'object' && o[id] > 0 ? Math.floor(o[id]) : 0; };
 const niveau = id => (A.age() === '4' ? 0 : 1) + fois(id);

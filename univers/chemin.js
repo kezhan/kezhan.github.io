@@ -5,13 +5,13 @@
 (function () {
   'use strict';
   var $ = function (s) { return document.querySelector(s); }, page = $('#page'), J = window.Joueurs || {}, G = window.GEANTS, L = window.LiensJeux, FI = window.FILS || { fils: [], cartes: {}, questions: [] };
-  var PHILO = window.Questions && window.Dessins, SA = window.SAVOIRS ? window.SAVOIRS.lire({ noms: L.noms, histoires: window.Petites, defis: window.DEFIS, experiences: window.Experiences, notes: window.RecettesNotes, philo: window.Questions, regards: window.Donnees, recits: window.Recits }) : null;
+  var PHILO = window.Questions && window.Dessins, SA = window.SAVOIRS ? window.SAVOIRS.lire({ noms: L.noms, histoires: window.Petites, defis: window.DEFIS, experiences: window.Experiences, notes: window.RecettesNotes, philo: window.Questions, regards: window.Donnees, recits: window.Recits, musiques: window.GrandesMusiques, oeuvres: window.GrandesOeuvres }) : null;
   var X = window.reseau(L, window.Notions, CARTES, window.EVOLUTIONS, G, { savoirs: SA, fils: FI, raisons: window.RAISONS }), T = X.etoiles, ON = window.CONNUES ? window.CONNUES(X).on : {}, dire = window.VOIX.dire, CALME = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var niveau = null; try { niveau = J.difficulte ? J.difficulte('jeu-origines') : null; } catch (e) { /* sans joueur */ } var petit = !(niveau >= 8);
   var TEINTES = ['#ffb347', '#ff7f9f', '#c79bff', '#ff8f5a', '#5fe0a0', '#5fc8ff', '#e8c07a', '#93adff', '#ff9fe0', '#a8e05f'];
   var FORMES = [['idee', 'Une idée', 'Des idées'], ['essai', 'Un essai à faire en vrai', 'Des essais à faire en vrai'], ['histoire', 'Une histoire', 'Des histoires'], ['gens', 'Une personne', 'Des personnes'], ['jeu', 'Un jeu', 'Des jeux']];
   var COTES = { vient: 'D’où ça vient', sert: 'À quoi ça sert', essai: 'À essayer', pareil: 'Ça ressemble à' };
-  var OUVRIR = { jeu: 'Jouer', savoir: 'Voir l’idée en dessins', carte: 'Voir la carte', gens: 'Voir sa carte', histoire: 'Vivre l’histoire', defi: 'Faire le défi', experience: 'Faire l’expérience', note: 'Fabriquer la note', question: 'Y réfléchir', regard: 'Regarder ainsi', recit: 'Entrer dans l’histoire' };
+  var OUVRIR = { jeu: 'Jouer', savoir: 'Voir l’idée en dessins', carte: 'Voir la carte', gens: 'Voir sa carte', histoire: 'Vivre l’histoire', defi: 'Faire le défi', experience: 'Faire l’expérience', note: 'Fabriquer la note', question: 'Y réfléchir', regard: 'Regarder ainsi', recit: 'Entrer dans l’histoire', musique: 'Entrer dans la musique', oeuvre: 'Entrer dans l’œuvre' };
   function insec(t) { return String(t).replace(/'/g, '’').replace(/ ([;:!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/-(?=(t-)?(il|elle|on|ce|ils|elles|tu|nous|vous|t|là|je)\b)/g, '-\u2060'); }
   function el(b, c, t) { var e = document.createElement(b); if (c) e.className = c; if (t !== undefined && t !== null) e.textContent = insec(t); return e; }
   function bouton(c, t, f) { var b = el('button', c, t); b.type = 'button'; b.addEventListener('click', f); return b; }

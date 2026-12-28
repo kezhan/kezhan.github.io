@@ -79,5 +79,19 @@
     for (j = 0; j < i; j++) if (comparer(U, g.med[j], tol).ok) return 'deja';
     return 'forme';
   }
-  (typeof window === 'undefined' ? globalThis : window).TraitsChinois = { TOL: TOL, comparer: comparer, verdict: verdict, longueur: longueur, reech: reech, dist: dist };
+  // Le contour d'un trait (« M… Q… L… C… Z », y vers le haut), en points dans le carré de 1024, y vers le bas.
+  function contour(d) {
+    var m = String(d).match(/[MLQCZ]|-?\d+(?:\.\d+)?/g) || [], o = [], i = 0, c = '', x = 0, y = 0, k, t, u; function n() { return +m[i++]; }
+    while (i < m.length) {
+      if (/[A-Z]/.test(m[i])) c = m[i++]; if (c === 'Z') continue; if (c === 'M' || c === 'L') { x = n(); y = n(); o.push([x, 900 - y]); continue; }
+      var a = n(), b = n(), e = n(), f = n(), g = c === 'C' ? n() : 0, h = c === 'C' ? n() : 0;
+      for (k = 1; k <= 6; k++) { t = k / 6; u = 1 - t; o.push(c === 'C' ? [u * u * u * x + 3 * u * u * t * a + 3 * u * t * t * e + t * t * t * g, 900 - (u * u * u * y + 3 * u * u * t * b + 3 * u * t * t * f + t * t * t * h)] : [u * u * x + 2 * u * t * a + t * t * e, 900 - (u * u * y + 2 * u * t * b + t * t * f)]); }
+      x = c === 'C' ? g : e; y = c === 'C' ? h : f;
+    } return o;
+  }
+  // l'épaisseur du trait le long de sa médiane : deux fois la distance au bord le plus proche
+  function largeurs(c, med, n) {
+    return reech(med, n).map(function (p) { var m = 1e9, i, a, b, dx, dy, l, u; for (i = 0; i < c.length; i++) { a = c[i]; b = c[(i + 1) % c.length]; dx = b[0] - a[0]; dy = b[1] - a[1]; l = dx * dx + dy * dy; u = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0; m = Math.min(m, dist(p, [a[0] + dx * u, a[1] + dy * u])); } return 2 * m; });
+  }
+  (typeof window === 'undefined' ? globalThis : window).TraitsChinois = { contour: contour, largeurs: largeurs, TOL: TOL, comparer: comparer, verdict: verdict, longueur: longueur, reech: reech, dist: dist };
 })();

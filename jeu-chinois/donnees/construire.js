@@ -1,4 +1,4 @@
-// Reconstruit caracteres.js (les 60 premiers) et caracteres-grands.js (les 74 des grandes missions) à partir du paquet npm hanzi-writer-data (rien n'est inventé ni retouché).
+// Reconstruit caracteres.js (les 60 premiers) et caracteres-grands.js (les 74 des grandes missions) et caracteres-pinceau.js (永) à partir du paquet npm hanzi-writer-data (rien n'est inventé ni retouché).
 //   npm pack hanzi-writer-data && tar xzf hanzi-writer-data-*.tgz
 //   node construire.js chemin/vers/package
 var fs = require('fs'), path = require('path');
@@ -17,4 +17,6 @@ var entete = '// Tracés et médianes des traits, dans l\'ordre : paquet npm han
 fs.writeFileSync(path.join(__dirname, 'caracteres.js'), entete + 'window.HANZI = {\n' + Array.from(liste).map(ligne).join(',\n') + '\n};\n');
 fs.writeFileSync(path.join(__dirname, 'caracteres-grands.js'), entete + '(function (plus) { for (var c in plus) window.HANZI[c] = plus[c]; })({\n' + grands.map(ligne).join(',\n') + '\n});\n' +
   '// Les traits qui forment la clé (radStrokes), numérotés à partir de 0.\nwindow.HANZI_CLES = ' + JSON.stringify(cles.reduce(function (o, c) { o[c] = lire(c).radStrokes; return o; }, {})) + ';\n');
+// 永, pour la page des huit traits du cahier de belle écriture : à part, le jeu lui-même ne l'enseigne pas.
+fs.writeFileSync(path.join(__dirname, 'caracteres-pinceau.js'), entete + '(function (plus) { window.HANZI = window.HANZI || {}; for (var c in plus) window.HANZI[c] = plus[c]; })({\n' + ligne('永') + '\n});\n');
 console.log(Array.from(liste).length + ' et ' + grands.length + ' caractères, version ' + version);

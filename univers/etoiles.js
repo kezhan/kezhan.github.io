@@ -1,6 +1,6 @@
 /* Les étoiles qui viennent des jeux : petites histoires, défis, expériences, notes, questions, regards, grands récits, films. Rien n'est recopié ici : on lit leurs fichiers, et un fichier absent ne casse rien.
  * SAVOIRS.lire(sources) rend { etoiles: [{ id, sorte, forme, nom, dom, niv, texte: [court, long], lien, ... }], fils: [[a, b, raison, raison au retour, option]] }.
- * id : h: histoire (jeu-origines), f: défi à faire (jeu-defi), x: expérience (jeu-experiences), n: note à fabriquer (jeu-notes), p: question (jeu-philo), r: regard (jeu-regards), l: grand récit (jeu-recits), v: film (jeu-films/liste.js ; sa sorte est « histoire », avec film: true).
+ * id : h: histoire (jeu-origines), f: défi à faire (jeu-defi), x: expérience (jeu-experiences), n: note à fabriquer (jeu-notes), p: question (jeu-philo), r: regard (jeu-regards), l: grand récit (jeu-recits), m: grande musique (jeu-grandes-musiques/toile.js), o: grande œuvre (jeu-grandes-oeuvres/toile.js), v: film (jeu-films/liste.js ; sa sorte est « histoire », avec film: true).
  * forme, reconnaissable sans la couleur : idee (rond), essai (hexagone), histoire (bulle), gens (arche), jeu (carré). */
 (function (racine) {
   'use strict';
@@ -32,6 +32,10 @@
       if (r.lien && jeu(r.lien[0])) f('r:' + r.id, 'j:' + r.lien[0], 'Pour continuer, dans « ' + jeu(r.lien[0]) + ' » : ' + bas(r.lien[2]) + '.', 'Une façon de voir qui va avec ce jeu : « ' + r.nom + ' ».', { force: 45, toute: 1 }); });
     if (S.recits) { S.recits.L.forEach(function (r) { var t = S.recits.RESUME[r.id]; e('l:' + r.id, 'recit', 'histoire', r.nom, 3, r.niv, t[0], t[1], '../jeu-recits/#' + r.id, { image: '../jeu-recits/vignettes/' + r.id + '.webp' }); f('l:' + r.id, 'j:jeu-recits', '« ' + r.nom + ' » se vit, puis se lit et se dit, dans « Entre dans l’histoire ».', '', { force: 40, toute: 1 }); });
       S.recits.LIENS.forEach(function (k) { f('l:' + k[0], S.recits.un(k[1]) ? 'l:' + k[1] : k[1], k[2], '', { force: 90 }); }); }
+    if (S.musiques) { S.musiques.L.forEach(function (m) { var t = S.musiques.RESUME[m.id]; e('m:' + m.id, 'musique', 'histoire', m.nom, 8, m.niv, t[0], t[1], '../jeu-grandes-musiques/#' + m.id, { image: '../jeu-grandes-musiques/vignettes/' + m.id + '.webp' }); f('m:' + m.id, 'j:jeu-grandes-musiques', '« ' + m.nom + ' » s’écoute, se dirige et se joue dans « Les grandes musiques ».', '', { force: 40, toute: 1 }); });
+      S.musiques.LIENS.forEach(function (k) { f('m:' + k[0], S.musiques.un(k[1]) ? 'm:' + k[1] : k[1], k[2], '', { force: 90 }); }); }
+    if (S.oeuvres) { S.oeuvres.L.forEach(function (m) { var t = S.oeuvres.RESUME[m.id]; e('o:' + m.id, 'oeuvre', 'histoire', m.nom, 8, m.niv, t[0], t[1], '../jeu-grandes-oeuvres/#' + m.id, { image: '../jeu-grandes-oeuvres/vignettes/' + m.id + '.webp' }); f('o:' + m.id, 'j:jeu-grandes-oeuvres', '« ' + m.nom + ' » se cherche à la loupe et se refait dans « Les grandes œuvres ».', '', { force: 40, toute: 1 }); });
+      S.oeuvres.LIENS.forEach(function (k) { f('o:' + k[0], S.oeuvres.un(k[1]) ? 'o:' + k[1] : k[1], k[2], '', { force: 90 }); }); }
     var films = S.films || (S.sansFilms ? null : racine.FilmsJours);
     if (films) films.L.forEach(function (v) { e('v:' + v.id, 'histoire', 'histoire', v.nom, v.dom, v.niv, v.texte[0], v.texte[1], '../jeu-films/#' + v.id, { film: true, image: '../jeu-films/affiches/' + v.id + '.webp' }); f('v:' + v.id, 'j:jeu-films', '« ' + v.nom + ' » est un film où tu agis, dans la salle de tous les jours du petit cinéma.', '', { force: 40, toute: 1 }); });
     return { etoiles: E, fils: F };

@@ -66,10 +66,29 @@
     ecrit({ mot: x[0], langue: l, sens: l === 'zh' ? x[1] : l === 'fr' ? '' : x[1], image: image(x[2]), audio: audio(l, x[3]) }, function (r) { if (r.passe) return; var s = $('feuilles').querySelector('.ici'); if (s) s.scrollIntoView({ block: 'nearest', inline: 'center', behavior: CALME ? 'auto' : 'smooth' }); });
   });
 
+  // ---------- les huit gestes de 永, et le secret des outils ----------
+  var geste = 0;
+  function lesHuit() {
+    var z = $('huit'), D = B.HUIT; $('secrets').innerHTML = B.SECRETS.map(function (s, i) { return '<div class="feuille secret"><h2>' + s.nom + '</h2><svg viewBox="0 0 330 126" aria-hidden="true">' + s.svg + '</svg><p>' + s.dit[long()] + '</p><p class="vrai"><b>En vrai</b> ' + s.essai[long()] + '</p><button type="button" class="gros clair" data-secret="' + i + '">Écouter</button></div>'; }).join('');
+    E.charge('zh', D.mot).then(function () {
+      var h = window.HANZI[D.mot]; z.hidden = false; z.innerHTML = '<h2>Les huit gestes de <span lang="zh">' + D.mot + '</span></h2><p class="geste">' + D.dit[long()] + '</p><div class="grille8"><svg id="grand8" viewBox="0 0 1024 1024" role="img" aria-label="Le caractère ' + D.mot + '"><path class="croix8" d="M4 4H1020V1020H4ZM4 512H1020M512 4V1020M4 4L1020 1020M1020 4L4 1020"/><g transform="translate(0 900) scale(1 -1)">' + h.strokes.map(function (d) { return '<path class="trait8" d="' + d + '"/>'; }).join('') + '</g><g id="vif8"></g></svg><div id="les8" role="group" aria-label="Les huit gestes">'
+        + D.gestes.map(function (g, i) { return '<button type="button" data-geste="' + i + '"><b lang="zh">' + g.han + '</b><span>' + g.nom + '</span></button>'; }).join('') + '</div><p id="dit8" role="status"></p></div><div class="boutons"><button type="button" class="gros" id="ecris8">J’écris <span lang="zh">' + D.mot + '</span></button><button type="button" class="gros clair" id="ecoute8">Écouter</button></div>'; choisit(geste, true);
+    }).catch(function () { z.hidden = true; });
+  }
+  function choisit(i, muet) {
+    var g = B.HUIT.gestes[i], h = window.HANZI[B.HUIT.mot], m = h.medians[g.t].slice(g.de, g.a + 1), w = g.nom === 'la glissade à droite' ? 260 : 190; geste = i; if (g.de) { var a = m[0], b = m[1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; m[0] = [a[0] + (b[0] - a[0]) / l * 8, a[1] + (b[1] - a[1]) / l * 8]; }
+    [].forEach.call($('les8').children, function (b, j) { b.setAttribute('aria-pressed', String(j === i)); });
+    $('vif8').innerHTML = '<clipPath id="clip8"><path transform="translate(0 900) scale(1 -1)" d="' + h.strokes[g.t] + '"/></clipPath><g clip-path="url(#clip8)"><path class="encre8" pathLength="1" stroke-width="' + w + '" d="M' + m.map(function (p) { return p[0] + ' ' + (900 - p[1]); }).join('L') + '"/></g>';
+    $('dit8').innerHTML = '<b>' + g.nom.charAt(0).toUpperCase() + g.nom.slice(1) + '</b> <span lang="zh-Latn">' + g.han + ' ' + g.pinyin + '</span><br>' + g.dit[long()]; if (!muet) dis([[g.han, 'zh'], [g.nom + '. ' + g.dit[long()], 'fr']]);
+  }
+  $('huit').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; if (b.dataset.geste) choisit(+b.dataset.geste); else if (b.id === 'ecoute8') dis([[B.HUIT.mot, 'zh'], [B.HUIT.dit[long()], 'fr']]); else if (b.id === 'ecris8') ecrit({ mot: B.HUIT.mot, langue: 'zh', sens: B.HUIT.sens, plume: 'pinceau', couleur: '#1c1a1a', libre: true, genre: 'huit' }); });
+  $('secrets').addEventListener('click', function (e) { var b = e.target.closest('[data-secret]'); if (!b) return; var s = B.SECRETS[+b.dataset.secret]; dis([[s.dit[long()], 'fr'], ['En vrai. ' + s.essai[long()], 'fr']]); });
+
   // ---------- la calligraphie ----------
   function lesPlumes() {
     $('listePlumes').innerHTML = B.PLUMES.map(function (p, i) { return '<div class="feuille"><h2>' + p.nom + '</h2><p class="geste">' + p.geste[long()] + '</p><div class="rangee">' + p.mots.map(function (m, j) { return carte([m, B.SENS[m] || ''], i + '.' + j, p.id, p.langue || 'fr', p.style); }).join('') + '</div></div>'; }).join('');
     function de(k) { k = k.split('.'); var p = B.PLUMES[+k[0]]; return derniere(p.mots[+k[1]], p.langue || 'fr', p.id); } cartes($('listePlumes'), de);
+    lesHuit();
     $('lettrineDit').textContent = ['Choisis ta lettre et son cadre.', 'Dans les livres d’autrefois, la première lettre d’une page était grande et décorée. Choisis ta lettre, puis son cadre.'][long()];
     $('alphabet').innerHTML = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(function (c) { return '<button type="button" data-c="' + c + '" aria-pressed="' + (c === etat.lettre) + '">' + c + '</button>'; }).join('');
     $('cadres').innerHTML = Object.keys(B.CADRES).map(function (k) { var p = derniere(etat.lettre, 'fr', 'lettrine-' + k); return '<button type="button" class="carte lettrine' + (p ? ' faite' : '') + '" data-k="' + k + '" aria-label="' + B.CADRES[k].nom + ', lettre ' + etat.lettre + '"><svg viewBox="0 0 400 400" aria-hidden="true">' + B.CADRES[k].svg + (p ? '' : '<g class="pale" transform="translate(200 200)">' + grande(etat.lettre) + '</g>') + '</svg>' + (p ? '<canvas data-m="' + k + '" aria-hidden="true"></canvas>' : '') + '<small>' + B.CADRES[k].nom + '</small></button>'; }).join('');
@@ -78,7 +97,7 @@
   function grande(c) { var m = window.LettresEcrites.pose(c, 'lie'), k = Math.min(200 / (m.bas - m.haut), 210 / m.l); return m.traits.map(function (t) { return '<path d="M' + t.pts.map(function (p) { return ((p.x - m.l / 2) * k).toFixed(1) + ' ' + ((p.y - (m.haut + m.bas) / 2) * k).toFixed(1); }).join('L') + '"/>'; }).join(''); }
   $('listePlumes').addEventListener('click', function (e) {
     var b = e.target.closest('[data-k]'); if (!b) return; var k = b.dataset.k.split('.'), p = B.PLUMES[+k[0]], m = p.mots[+k[1]];
-    ecrit({ mot: m, langue: p.langue || 'fr', sens: p.langue ? B.SENS[m] : p.geste[0], plume: p.plume, style: p.style, couleur: p.couleur, libre: !p.langue, genre: p.id });
+    ecrit({ mot: m, langue: p.langue || 'fr', sens: p.langue ? B.SENS[m] : p.geste[0], plume: p.plume, style: p.style, couleur: p.couleur, libre: true, genre: p.id });
   });
   $('alphabet').addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (!b) return; etat.lettre = b.dataset.c; garde(); var y = $('alphabet').scrollLeft; lesPlumes(); $('alphabet').scrollLeft = y; dis([[etat.lettre, 'fr']]); });
   $('cadres').addEventListener('click', function (e) { var b = e.target.closest('[data-k]'); if (!b) return; ecrit({ mot: etat.lettre, langue: 'fr', sens: 'Ma lettrine', plume: 'pointue', style: 'lie', couleur: '#c0392b', libre: true, genre: 'lettrine-' + b.dataset.k, decor: { id: b.dataset.k, svg: B.CADRES[b.dataset.k].svg } }); });
@@ -94,8 +113,21 @@
 
   // ---------- mes belles pages : d'aujourd'hui à hier, et la première fois à côté de la dernière ----------
   function cejour(d) { var a = new Date(), h = new Date(a.getTime() - 864e5), f = function (x) { return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }; if (d === f(a)) return 'Aujourd’hui'; if (d === f(h)) return 'Hier'; var p = String(d).split('-'); return 'Le ' + (+p[2] === 1 ? '1er' : +p[2]) + ' ' + ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][+p[1] - 1] + (+p[0] === a.getFullYear() ? '' : ' ' + p[0]); }
+  // mes lettres : celles qui tiennent, et celle qui demande encore un peu d'attention ; un petit exercice, si l'on veut
+  var REVIENT = { ouvert: 'ferme bien son rond', maigre: 'ouvre bien sa boucle', ligne: 'pose-le sur la ligne', haut: 'monte plus haut', bas: 'arrête-toi à la petite ligne', jambe: 'descends plus bas', pente: 'penche-le comme les autres', loin: 'plus près de son voisin', serre: 'laisse-lui un petit espace', taille: 'fais-le de la taille des autres', liaison: 'relie-le à son voisin', accent: 'son accent, juste au-dessus', barre: 'sa barre, en travers', sens: 'regarde dans quel sens il tourne', ordre: 'regarde par où il commence' };
+  function bilanLettres() {      // { tient: [lettres], revient: [[lettre, code]] } : trois fois bien de suite, ou deux fois la même chose sur les six dernières
+    var m = E.lettres(), t = [], r = []; Object.keys(m).forEach(function (ch) { var a = Array.isArray(m[ch]) && Array.isArray(m[ch][1]) ? m[ch][1] : [], f = a.slice(-3), n = {}, c = ''; a.slice(-6).forEach(function (x) { if (REVIENT[x]) { n[x] = (n[x] || 0) + 1; if (n[x] > 1 && n[x] > (n[c] || 1)) c = x; } }); if (a.length > 2 && f.every(function (x) { return !x; })) t.push([ch, m[ch][0]]); else if (c) r.push([ch, c, n[c]]); });
+    return { tient: t.sort(function (a, b) { return b[1] - a[1]; }).map(function (x) { return x[0]; }), revient: r.sort(function (a, b) { return b[2] - a[2]; }).slice(0, 2) };
+  }
+  function mesLettres() {
+    var b = bilanLettres(), z = $('mesLettres'); z.hidden = !b.tient.length && !b.revient.length; if (z.hidden) { z.innerHTML = ''; return; }
+    z.innerHTML = '<h2>Mes progrès</h2>' + (b.tient.length ? '<p class="geste">Ces lettres tiennent bien.</p><div class="tiennent">' + b.tient.slice(0, 14).map(function (c) { return '<span>' + E.modele(c, window.LettresEcrites.sait(c, 'lie') ? 'lie' : 'script') + '<svg class="coche" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg></span>'; }).join('') + '</div>' : '')
+      + b.revient.map(function (x) { return '<div class="revient"><span>' + E.modele(x[0], 'lie') + '</span><p>Ton <b>' + ech(x[0]) + '</b> : ' + REVIENT[x[1]] + '.</p><button type="button" class="gros clair" data-trois="' + ech(x[0]) + '">En écrire trois</button></div>'; }).join('');
+  }
+  $('mesLettres').addEventListener('click', function (e) { var b = e.target.closest('[data-trois]'); if (!b) return; var c = b.dataset.trois; dis([]); E.demande({ mot: c + c + c, langue: 'fr', sens: 'Trois, rien que pour s’entrainer.', exercice: true, petit: petit() || undefined }).then(function () { montre('pages', true); }); });
   var groupes = [], vu = -1, toutes = [];
   function lesPages() {
+    mesLettres();
     toutes = E.pages(); var par = {}; groupes = []; toutes.forEach(function (p, i) { var k = p.l + '|' + (p.g || '') + '|' + p.m; if (!par[k]) { par[k] = { i: [] }; groupes.push(par[k]); } par[k].i.push(i); });
     groupes.sort(function (a, b) { return b.i[b.i.length - 1] - a.i[a.i.length - 1]; });
     var l = {}, m = E.mots(), n = Object.keys(m).length; toutes.forEach(function (p) { l[p.l] = 1; }); var nl = Object.keys(l).length;

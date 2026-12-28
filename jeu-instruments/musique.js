@@ -6,7 +6,9 @@
   // les huit lames, du grave à l'aigu ; le ré aigu ne sert qu'à la flûte. Mêmes couleurs que l'orchestre des lutins.
   M.NOTES = [{ m: 60, nom: 'do', c: '#d93a32' }, { m: 62, nom: 'ré', c: '#e8761c' }, { m: 64, nom: 'mi', c: '#e0a400' }, { m: 65, nom: 'fa', c: '#2f9e58' }, { m: 67, nom: 'sol', c: '#1596a8' }, { m: 69, nom: 'la', c: '#3d6bd6' }, { m: 71, nom: 'si', c: '#8a4cc8' }, { m: 72, nom: 'do', c: '#d94a8c', haut: 1 }, { m: 74, nom: 'ré', c: '#b5551a', haut: 1 }];
   M.note = function (m) { return M.NOTES.filter(function (n) { return n.m === m; })[0] || null; };
-  M.dire = function (m) { var n = M.note(m); return n ? n.nom + (n.haut ? ' aigu' : '') : ''; };
+  M.dire = function (m) { var n = M.note(m); return n ? n.nom + (n.haut ? ' aigu' : '') : m > 60 && m < 80 ? M.nommer(m) + (m > 74 ? ' aigu' : '') : ''; };
+  // une note qui n'est pas dans la gamme de do : le fa dièse et le do dièse du violon. La couleur est celle de la lame d'à côté
+  M.fiche = function (m) { return M.note(m) || { m: m, nom: M.nommer(m).replace(' dièse', '♯').replace(' bémol', '♭'), c: M.couleur(M.note(m % 12 + 60) ? m : m - 1), haut: m > 74 ? 1 : 0 }; };
   // la place sur la portée, en demi-interlignes au-dessus du do sous la portée (une ligne supplémentaire) ; le mi, 2, est sur la première ligne
   M.degre = function (m) { return Math.floor(m / 12) * 7 + [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][m % 12] - 35; };
 
@@ -42,7 +44,14 @@
    * Pas d'accord barré, où un doigt écrase plusieurs cordes : trop dur pour une petite main. Une chanson change donc de ton pour les éviter. */
   M.CORDES = {
     ukulele: { cases: 4, vide: [67, 60, 64, 69], noms: ['sol', 'do', 'mi', 'la'], accords: { C: ['0003', '0003'], C7: ['0001', '0001'], D: ['2220', '1230'], Dm: ['2210', '2310'], E7: ['1202', '1203'], Em: ['0432', '0321'], F: ['2010', '2010'], G: ['0232', '0132'], G7: ['0212', '0213'], Gm: ['0231', '0231'], A: ['2100', '2100'], A7: ['0100', '0100'], Am: ['2000', '2000'] } },
-    guitare: { cases: 3, vide: [52, 57, 62, 67, 71, 76], noms: ['mi', 'la', 'ré', 'sol', 'si', 'mi'], accords: { C: ['x32010', '032010'], D: ['xx0232', '000132'], D7: ['xx0212', '000213'], Dm: ['xx0231', '000231'], E: ['022100', '023100'], E7: ['020100', '020100'], Em: ['022000', '023000'], G: ['320003', '210003'], G7: ['320001', '320001'], A: ['x02220', '001230'], A7: ['x02020', '002030'], Am: ['x02210', '002310'], B7: ['x21202', '021304'] } } };
+    guitare: { cases: 3, vide: [52, 57, 62, 67, 71, 76], noms: ['mi', 'la', 'ré', 'sol', 'si', 'mi'], accords: { C: ['x32010', '032010'], D: ['xx0232', '000132'], D7: ['xx0212', '000213'], Dm: ['xx0231', '000231'], E: ['022100', '023100'], E7: ['020100', '020100'], Em: ['022000', '023000'], G: ['320003', '210003'], G7: ['320001', '320001'], A: ['x02220', '001230'], A7: ['x02020', '002030'], Am: ['x02210', '002310'], B7: ['x21202', '021304'] } },
+    /* Violon, erhu, guzheng : pas d'accords ici, et toute la chanson est jouée un ton plus haut (saut), en ré, là où le débutant pose ses premiers doigts. f n'est plus une case, c'est un doigt.
+     * ecarts : ce que chaque doigt ajoute à la corde à vide, en demi-tons. Première position en ré : index +2, majeur +4 (tout contre l'annulaire), annulaire +5, petit doigt +7. Le même écart sert sur les deux cordes du milieu, et sur les deux cordes de l'erhu. */
+    violon: { cases: 4, saut: 2, ecarts: [0, 2, 4, 5, 7], archet: 1, voix: 'violon', vide: [55, 62, 69, 76], noms: ['sol', 'ré', 'la', 'mi'], accords: {} },
+    erhu: { cases: 4, saut: 2, ecarts: [0, 2, 4, 5, 7], archet: 1, voix: 'erhu', vide: [62, 69], noms: ['ré', 'la'], accords: {} },
+    // le guzheng : sept de ses vingt et une cordes. Il n'a ni sol ni do dièse : la main gauche appuie, à gauche du chevalet, sur la corde d'en dessous (appui : corde → demi-tons gagnés)
+    guzheng: { cases: 1, saut: 2, appui: { 2: 1, 4: 2 }, voix: 'guzheng', vide: [62, 64, 66, 69, 71, 74, 76], noms: ['ré', 'mi', 'fa♯', 'la', 'si', 'ré', 'mi'], accords: {} } };
+  M.monte = function (id, c, f) { var I = M.CORDES[id]; return I.appui ? (f ? I.appui[c] || 0 : 0) : I.ecarts ? I.ecarts[f] : f; };      // ce que ce doigt ajoute à cette corde, en demi-tons
   M.QUATRE = ['', 'l’index', 'le majeur', 'l’annulaire', 'le petit doigt'];
   var TOUTES = ['do', 'do dièse', 'ré', 'mi bémol', 'mi', 'fa', 'fa dièse', 'sol', 'la bémol', 'la', 'si bémol', 'si'], LETTRES = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
   M.nommer = function (m) { return TOUTES[m % 12]; };
@@ -61,7 +70,7 @@
   };
   var tons = {};
   // où jouer cette note, tout en haut du manche ; au ukulélé, l'air se joue sur les trois autres cordes, car celle de sol est aiguë
-  M.place = function (id, m) { var I = M.CORDES[id], mieux = null; I.vide.forEach(function (v, c) { var f = m - v; if (f >= 0 && f <= 3 && !(id === 'ukulele' && c === 0) && (!mieux || f < mieux.f)) mieux = { c: c, f: f }; }); return mieux; };
+  M.place = function (id, m) { var I = M.CORDES[id], mieux = null; I.vide.forEach(function (v, c) { for (var f = 0; f <= (I.voix ? I.cases : 3); f++) if (v + M.monte(id, c, f) === m && !(id === 'ukulele' && c === 0) && (!mieux || f < mieux.f)) mieux = { c: c, f: f }; }); return mieux; };
   // une corde pincée, calculée (Karplus et Strong, 1983) : un bruit bref tourne en rond, un peu plus doux à chaque tour. h : hauteur en hertz ; e : échantillons par seconde
   M.pincer = function (h, e, duree, doux) {
     var tour = e / h - 0.5, n = Math.floor(tour - 0.1), reste = tour - n, a = (1 - reste) / (1 + reste), perte = Math.pow(10, -3 / (h * 2.6)), l = Math.floor(e * duree), s = new Float32Array(l), t = new Float32Array(n), i, bas = 0, moy = 0, k = 0, av = 0, px = 0, py = 0, g = 12345, max = 0;
@@ -89,7 +98,11 @@
       { nom: 'Sans lumière', dit: 'Plus de lumière. Lis le nom de la note, trouve les trous, puis souffle.', long: 'tout', lire: 'nom' },
       { nom: 'Sur la portée', dit: 'Lis la note sur la portée, trouve les trous, puis souffle.', long: 'tout', lire: 'portee' }] },
     { id: 'ukulele', nom: 'Le ukulélé', court: 'ukulélé', niveaux: cordes() },
-    { id: 'guitare', nom: 'La guitare', court: 'guitare', niveaux: cordes() }];
+    { id: 'guitare', nom: 'La guitare', court: 'guitare', niveaux: cordes() },
+    { id: 'violon', nom: 'Le violon', court: 'violon', niveaux: doigts3('Touche ce qui brille. Le numéro, c’est ton doigt : 1, c’est l’index.', 'Toute la chanson ! Quand le haut brille, la corde joue à vide, sans doigt.') },
+    { id: 'erhu', nom: 'L’erhu', court: 'erhu', niveaux: doigts3('Deux cordes seulement ! Touche ce qui brille. Le numéro, c’est ton doigt.', 'Toute la chanson ! Quand le haut brille, la corde joue à vide, sans doigt.') },
+    { id: 'guzheng', nom: 'Le guzheng', court: 'guzheng', niveaux: doigts3('Pince la corde qui brille. Si c’est en haut, appuie : la note monte.', 'Toute la chanson ! Quand le haut brille, la main gauche appuie : la note monte.') }];
+  function doigts3(un, deux) { return [{ nom: 'Le début', dit: un, long: 'debut', lumiere: 1, lire: 'nom' }, { nom: 'Toute la chanson', dit: deux, long: 'tout', lumiere: 1, lire: 'nom' }, { nom: 'Sans lumière', dit: 'Plus de lumière. Lis le nom de la note, puis trouve-la.', long: 'tout', lire: 'nom' }]; }
   // jeu : 'accords', on pose les doigts puis on gratte ; 'gratte', les doigts se posent tout seuls
   function cordes() {
     return [
@@ -104,9 +117,16 @@
   M.chansons = function (id, C) {      // celles que cet instrument peut jouer, des plus simples aux plus longues
     if (id === 'xylo') return C.filter(function (c) { return c.notes.every(function (n) { return n[2] <= 72; }); });
     if (id === 'batterie') return C.filter(function (c) { return !c.levee && /^(2|3|4)\/4$|^6\/8$/.test(c.mesure); });
+    if (M.CORDES[id] && M.CORDES[id].voix) return C.filter(function (c) { return c.notes.every(function (n) { return M.place(id, n[2] + M.ton(id, c, false)); }); });
     if (M.CORDES[id]) return C.filter(function (c) { return M.tonAccords(id, c) !== null && c.notes.every(function (n) { return M.place(id, n[2]); }); });
     // la flûte commence par les phrases qui demandent le moins de doigts ; avant toutes, « Au clair de la lune », avec sol, la et si seulement
     return C.map(function (c) { return [c.id === 'au_clair_de_la_lune' ? 0 : doigts(c, M.decalage(c)), c]; }).sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; });
+  };
+  // violon, erhu, guzheng : de combien l'air monte. Pour le début, là où il demande le moins de doigts (« Au clair de la lune » en la, si, do dièse : à vide, un, deux). Pour toute la chanson, un ton (saut) ; au guzheng, là où la main gauche appuie le moins souvent
+  M.ton = function (id, c, debut) {
+    var I = M.CORDES[id], k = id + '+' + c.id + debut, l = debut ? c.notes.slice(0, c.debut) : c.notes, mieux = null, s; if (k in tons) return tons[k]; if (!debut && !I.appui) return (tons[k] = I.saut);
+    for (s = -12; s <= 16; s++) { var p = l.map(function (n) { return M.place(id, n[2] + s); }); if (p.some(function (x) { return !x; })) continue; var prix = p.reduce(function (t, x) { return t + x.f; }, 0) + Math.abs(s - I.saut) / 100; if (!mieux || prix < mieux.prix) mieux = { s: s, prix: prix }; }
+    return (tons[k] = mieux ? mieux.s : I.saut);
   };
   // la première phrase, à la flûte, monte ou descend tout entière là où elle demande le moins de doigts : « Au clair de la lune » en sol, la, si
   function doigts(c, s) { var l = c.notes.slice(0, c.debut); return l.reduce(function (n, x) { return n + M.FLUTE[x[2] + s].replace(/0/g, '').length; }, 0) / l.length; }
@@ -115,7 +135,7 @@
   };
   /* Ce qu'il y a à jouer : { t, d, m } pour une note, { t, d, p: 'hg' } pour la batterie. main : 'd' ou 'g', une main après l'autre. */
   M.partie = function (id, c, k) {
-    var N = M.instrument(id).niveaux[k], l = [], s = id === 'flute' && N.long === 'debut' ? M.decalage(c) : 0;
+    var N = M.instrument(id).niveaux[k], l = [], s = id === 'flute' && N.long === 'debut' ? M.decalage(c) : M.CORDES[id] && M.CORDES[id].voix ? M.ton(id, c, N.long === 'debut') : 0;
     if (N.jeu) return grille(id, c, N);
     if (id !== 'batterie') {
       l = c.notes.slice(0, N.long === 'debut' ? c.debut : c.notes.length).map(function (n, i) { return { t: n[0], d: n[1], m: n[2] + s, i: i, main: i % 2 ? 'g' : 'd' }; });

@@ -261,6 +261,25 @@ Les cinq recettes du « vrai gâteau ». Les quantités ont été lues en extrai
 | Le ptéranodon n’est pas un dinosaure ; pas de dents | confirmé | [Ptéranodon, Vikidia](https://fr.vikidia.org/wiki/Pt%C3%A9ranodon) | extrait |
 | Platéosaure : il y a environ 210 millions d’années | confirmé | [Plateosaurus, Store norske leksikon](https://snl.no/Plateosaurus) | extrait |
 
+### Les vitrines de la rotonde, les couches et les peaux (GR11, GR12)
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Tyrannosaure : empreintes d’écailles au cou, au bassin et à la queue ; des plumes ailleurs ? discuté. Décision : le modèle reste en écailles, et le jeu dit que la question est ouverte | confirmé | [Bell et collègues, 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5493735) ; l’avis contraire : [Scientific American](https://www.scientificamerican.com/blog/laelaps/long-live-the-fuzzy-t-rex/) | extrait |
+| Sinosauroptéryx : petit théropode à plumes (filaments), gros comme une dinde ; queue rayée de brun-roux et de blanc (« sans doute » : un spécialiste trouve la preuve mince) | confirmé, avec réserve | [Zhang et collègues, Nature, 2010](https://www.nature.com/articles/nature08740) ; [National Geographic](https://www.nationalgeographic.com/science/article/what-colours-were-dinosaur-feathers) ; [Bristol](https://www.bristol.ac.uk/news/2010/6806.html) | extrait |
+| Sinosauroptéryx : la forme des mèches, la couleur du dos et du ventre | imaginé, dit dans la vitrine | — | — |
+| Tricératops : peau à écailles | confirmé | [Affiche de la GSA, 2025](https://gsa.confex.com/gsa/2025NE/webprogram/Handout/Paper407707/NEGSA%20Poster%20-%20April%202025.pdf) | extrait |
+| Diplodocus : écailles de plusieurs formes | confirmé | [PeerJ, 2021](https://peerj.com/articles/11202) | extrait |
+| Stégosaure : empreintes d’écailles chez un proche cousin, Hesperosaurus | confirmé | [Christiansen et Tschopp, 2010](https://sjg.springeropen.com/counter/pdf/10.1007/s00015-010-0026-0.pdf) | extrait |
+| Ptéranodon : des ptérosaures portaient de fins filaments ; rien trouvé dans nos lectures sur le ptéranodon lui-même. Décision : modèle sans duvet, le jeu dit « peut-être » | confirmé pour les cousins ; plumes ou non, discuté | [Nature, 2022](https://link.springer.com/10.1038/s41586-022-04622-3) ; [Discover](https://www.discovermagazine.com/pterosaur-feathers-deepen-debate-over-their-evolution-1372) | extrait |
+| Platéosaure : sa peau | non cherché ; le jeu n’en dit rien | — | — |
+| Ammonite : cousine des pieuvres et des calmars, chambres remplies de gaz qui l’aident à flotter | confirmé | [BGS](https://www.bgs.ac.uk/discoveringGeology/time/fossilfocus/ammonite.html) ; [UKRI](https://www.ukri.org/news/neutrons-reveal-ammonites-jetted-around-prehistoric-oceans) | extrait |
+| Trilobite : « trois lobes », il vivait avant les dinosaures (ère primaire) | confirmé | [NHM](https://www.nhm.ac.uk/discover/how-trilobites-conquered-prehistoric-oceans.html) ; [AMNH](https://www.amnh.org/explore/ology/ology-cards/037-trilobites?view=modal) | extrait |
+| Œufs de 30 cm, attribués à un animal de 12 m (Hypselosaurus) | confirmé ; l’attribution est une hypothèse, d’où « on pense » | [Guinness World Records](https://www.guinnessworldrecords.com/world-records/70355-largest-dinosaur-eggs) | extrait |
+| Dent de tyrannosaure : 30 cm avec la racine, bords dentelés | confirmé (la couronne seule : environ 15 cm) | [Australian Museum](https://australian.museum/learn/dinosaurs/fact-sheets/tyrannosaurus-rex/) ; [Redpath](https://www.mcgill.ca/redpath/learning-services/resources/dinosaurs/tyrannosaurus-rex) | extrait |
+| Dans des couches non dérangées, la plus profonde est la plus ancienne | confirmé | [NPS](https://home.nps.gov/articles/geologic-principles-superposition-and-original-horizontality.htm) ; [USGS](https://pubs.usgs.gov/gip/fossils/rocks-layers.html) | extrait |
+| Les couleurs et l’épaisseur des quatre couches du bac | inventé, pour qu’on les voie bien | — | — |
+
 ## jeu-3d-safari
 
 | Affirmation | Verdict | Source | Lu |
@@ -801,6 +820,42 @@ Consulté le 28 décembre 2026.
 | « Calcul » vient du latin *calculus*, petit caillou | confirmé | [Larousse](https://www.larousse.fr/encyclopedie/philosophie/calcul/191299) ; [Académie française](https://dictionnaire-academie.fr/article/DNP0615) | extrait |
 | Pascal et Fermat s’écrivent en 1654 sur le partage d’un jeu interrompu | confirmé | [American Physical Society](https://www.aps.org/apsnews/2009/07/pascal-letters-fermat-points) ; [Problem of points](https://en.wikipedia.org/wiki/Problem_of_points) | extrait |
 
+### Le cahier, sciences du CP au CE2 (ticket P9)
+Consulté le 28 décembre 2026. **Aucune page officielle n'a pu être ouverte** (site du ministère fermé à cette session) : tout vient d'extraits de recherche. Chaque ligne de `fr-cp-sciences.js`, `fr-ce1-sciences.js` et `fr-ce2-sciences.js` commence donc par « À relire dans le texte officiel : » et n'est pas une citation ; le découpage en lignes est le nôtre.
+- Texte : sciences et technologie du cycle 2, arrêté du 5 juin 2026, [BO n° 24 du 11 juin 2026](https://www.education.gouv.fr/bo/2026/Hebdo24/MENE2611650A), [annexe 1](https://www.education.gouv.fr/sites/default/files/document/annexe-1-programme-de-sciences-et-technologie-du-cycle-2-519020.pdf). Appliqué au CP à la rentrée 2026, au CE1 et au CE2 à la rentrée 2027.
+- Extraits lus aussi dans le [Café pédagogique](https://www.cafepedagogique.net/2026/06/23/les-nouveaux-programmes-de-sciences-au-cycle-2-ce-qui-sera-enseigne-en-cp-ce1-et-ce2/), [Maximômes](https://www.maximomes.app/programmes-officiels/cycle-2/sciences-et-technologie), [Prépare mes cours](https://preparemescours.fr/programmes/cycle-2/sciences-et-technologie) et le [projet de juillet 2025](https://www.education.gouv.fr/sites/default/files/document/le-projet-de-programmes-de-sciences-et-technologie-pour-le-cycle-2-477305.pdf) (un projet peut différer du texte final).
+- **De mémoire, à relire** : les faits simples des exercices (régimes alimentaires, os et muscles, états de l'eau, conducteurs). Les durées des déchets dans la nature sont des ordres de grandeur souvent cités, jamais mesurés ; le cahier dit que ce sont des estimations.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Celsius, 1742 : 0 pour l'eau qui bout, 100 pour la glace qui fond, puis l'échelle est retournée | confirmé ; par qui, c'est discuté (Christin 1743, Linné 1745) : le cahier dit « on » | [Uppsala](https://www.uu.se/en/about-uu/history/prominent-people/anders-celsius) ; [Christin](https://en.wikipedia.org/wiki/Jean-Pierre_Christin) ; [EBSCO](https://www.ebsco.com/research-starters/history/celsius-proposes-temperature-scale) | extrait |
+| Semmelweis, Vienne, 1847 : se laver les mains fait chuter les morts ; ses collègues n'y croient guère | confirmé ; les chiffres varient selon les sources, le cahier n'en donne pas | [Science History Institute](https://www.sciencehistory.org/education/scientific-biographies/ignaz-semmelweis/) ; [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC3807776) ; [Universalis](https://www.universalis.fr/encyclopedie/ignac-fulop-semmelweis/) | extrait |
+| Volta, 1800 : des rondelles de cuivre (ou d'argent) et de zinc empilées, d'où le mot « pile » | confirmé | [Larousse](https://www.larousse.fr/encyclopedie/divers/pile/79802) ; [Voltaic pile](https://en.wikipedia.org/wiki/Voltaic_pile) | extrait |
+| Stephen Gray, 1729 : la soie retient l'électricité, le métal la laisse filer | confirmé ; les mots « conducteur » et « isolant » viennent après lui (Desaguliers) | [Stephen Gray](https://en.wikipedia.org/wiki/Stephen_Gray_(scientist)) ; [Linda Hall](https://lindahall.org/about/news/scientist-of-the-day/stephen-gray) | extrait |
+| Otto von Guericke : deux demi-sphères vidées d'air, des chevaux ne les séparent pas | confirmé ; l'année est discutée (1654 à Ratisbonne, 1657 à Magdebourg) : le cahier dit « dans les années 1650 » | [Magdeburg hemispheres](https://en.wikipedia.org/wiki/Magdeburg_hemispheres) ; [Museo Galileo](https://catalogue.museogalileo.it/indepth/MagdeburgHemispheres.html) ; [Physics Today](https://physicstoday.aip.org/backscatter/magdeburg-hemispheres) | extrait |
+| Linné range la baleine avec les mammifères en 1758 | confirmé | [Universalis](https://www.universalis.fr/encyclopedie/cetaces/) ; [Systema Naturae](https://en.wikipedia.org/wiki/10th_edition_of_Systema_Naturae) | extrait |
+| « Muscle » vient de *musculus*, petite souris | confirmé | [Académie française](https://www.dictionnaire-academie.fr/article/DNP0958) ; [Larousse](https://www.larousse.fr/dictionnaires/college/muscle/27158) | extrait |
+| Poubelle, préfet de la Seine, 24 novembre 1883 : des boites par immeuble, et un tri du verre et des coquilles d'huitres | confirmé ; ce tri est vite abandonné | [Hérodote](https://www.herodote.net/almanach-ID-445.php) ; [Paris ZigZag](https://www.pariszigzag.fr/secret/histoire-insolite-paris/eugene-poubelle-ou-linvention-de-la-boite-a-ordures) | extrait |
+| « Robot » : Karel Čapek, *R.U.R.*, 1920 ; le mot vient de son frère Josef et de *robota*, la corvée | confirmé | [MIT Press Reader](https://thereader.mitpress.mit.edu/origin-word-robot-rur) ; [R.U.R.](https://en.wikipedia.org/wiki/R.U.R.) | extrait |
+| « Ordinateur » : Jacques Perret, lettre du 16 avril 1955 à IBM France | confirmé | [OpenEdition](https://books.openedition.org/pupo/36614) ; [Europe 1](https://www.europe1.fr/culture/dou-vient-lorigine-du-mot-ordinateur-3991972) | extrait |
+
+### Le cahier, sciences du CM1 et du CM2 (ticket P9)
+Consulté le 28 décembre 2026. **Aucune page officielle n'a pu être ouverte** : extraits de recherche seulement, et chaque ligne commence par « À relire dans le texte officiel : ».
+- Texte : sciences et technologie du cycle 3, arrêté du 5 juin 2026, [BO n° 24 du 11 juin 2026](https://www.education.gouv.fr/bo/2026/Hebdo24/MENE2611650A), [annexe 2](https://www.education.gouv.fr/sites/default/files/document/annexe-2-programme-de-sciences-et-technologie-du-cycle-3-519023.pdf). Appliqué au CM1 à la rentrée 2026, au CM2 à la rentrée 2027.
+- Extraits lus aussi dans [Maximômes](https://www.maximomes.app/programmes-officiels/cycle-3/sciences-et-technologie), [Fiche séquence, CM1](https://fichesequence.fr/guide/sciences-technologie-cm1), le [Café pédagogique](https://www.cafepedagogique.net/2026/07/01/sciences-et-technologie-au-cycle-3-quoi-de-neuf-en-cm1-cm2-et-6eme/) et [La salle des maitres](https://www.lasalledesmaitres.com/programme-sciences-cm1-cm2/).
+- **Les moins sures** : la ligne « Le sang qui voyage » du CM2 vient du projet, pas du texte final ; « Inventer un objet » et « Lire un programme » sont tirées d'une phrase générale.
+- **De mémoire, à relire** : les faits simples des exercices (durées de gestation, vitesses, organes, propriétés des matières).
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Ibn al-Haytham, *Livre d'optique*, écrit de 1011 à 1021 : la lumière va de l'objet à l'œil | confirmé ; d'autres l'avaient pensé avant lui (Aristote), lui le montre par l'expérience | [Book of Optics](https://en.wikipedia.org/wiki/Book_of_Optics) ; [Nature](https://www.nature.com/articles/518164a) | extrait |
+| George Shaw, 1799 : il cherche les coutures sur la peau de l'ornithorynque | confirmé ; les traces de ciseaux encore visibles sont une légende, on ne la raconte pas | [Discover](https://www.discovermagazine.com/planet-earth/when-scientists-believed-the-adorable-platypus-was-a-hoax) ; [George Shaw](https://en.wikipedia.org/wiki/George_Shaw_(biologist)) | extrait |
+| Wegener, 1912 : les continents se déplacent ; rejeté, puis accepté dans les années 1960 ; mort en 1930 | confirmé ; il avait raison sur le mouvement, pas sur sa cause | [Larousse](https://www.larousse.fr/encyclopedie/personnage/wd/138971) ; [Open University](https://www.open.edu/openlearn/science-maths-technology/geology/plate-tectonics/content-section-2.1) | extrait |
+| Edmond Albius, esclave, douze ans, La Réunion, 1841 : la vanille fécondée à la main ; mort pauvre en 1880 | confirmé ; son maitre et un botaniste ont voulu s'attribuer la découverte | [Archives de La Réunion](https://www.departement974.fr/sites-culturels/index.php/Télécharger-document/431-Edmond-Albius.html) ; [Europeana](https://www.europeana.eu/eu/stories/edmond-albius) ; [Commission européenne](https://agriculture.ec.europa.eu/farming/geographical-indications-and-quality-schemes/geographical-indications-food-and-drink/vanille-de-lile-de-la-reunion-pgi_en) | extrait |
+| Galilée voit des montagnes sur la Lune fin 1609 ; Thomas Harriot l'a regardée à la lunette dès juillet 1609 | confirmé | [Oxford](https://www.cabinet.ox.ac.uk/mountains-moon) ; [Sidereus Nuncius](https://en.wikipedia.org/wiki/Sidereus_Nuncius) | extrait |
+| William Harvey, 1628 : le sang tourne ; Ibn al-Nafis, 13e siècle : le passage par les poumons | confirmé | [De Motu Cordis](https://en.wikipedia.org/wiki/Exercitatio_Anatomica_de_Motu_Cordis_et_Sanguinis_in_Animalibus) ; [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC7926369) | extrait |
+| 1947 : un papillon de nuit dans le Mark II, collé dans le cahier de l'équipe | confirmé ; le mot « bug » pour une panne est plus ancien, le cahier le dit | [Smithsonian](https://www.si.edu/object/log-book-computer-bug:nmah_334663) ; [Computer History Museum](https://www.computerhistory.org/tdih/september/9/) | extrait |
+
 ## Les classes d'un pays à l'autre (jeu-programme/pays/, ticket P6)
 Consulté le 27 décembre 2026. **Extraits de recherche seulement** : aucun de ces sites ne s'ouvrait depuis la session. L'âge est celui qu'ont la plupart des enfants le jour de la rentrée ; il ne sert qu'à ranger les classes et n'est montré qu'aux parents.
 
@@ -1018,6 +1073,42 @@ Lu par extraits de recherche : ces sites ne s'ouvrent pas d'ici. À faire relire
 - Cordes : aucun accord barré. Chaque chanson change donc de ton, d’un bloc, pour demander le moins de doigts possible. Sept chansons ne vont pas au ukulélé (trop aiguës, ou un accord barré) et une ne va pas à la guitare (À la claire fontaine). Le verifier récrit les accords, vérifie que les cases donnent bien les notes, et mesure la justesse du son calculé (moins de trois centièmes de demi-ton).
 - Les 39 chansons viennent de `partitions/outils/chansons` par `jeu-instruments/outils/chansons.py` : mêmes notes (déplacées en bloc pour tenir sans dièse ni bémol), mêmes accords, mêmes paroles. Pour Frère Jacques seulement, les deux « sol » graves de la fin sont joués une octave plus haut, comme au niveau 2 du piano. À la flûte, la première phrase se joue dans le ton qui demande le moins de doigts.
 - Dessins et sons faits par le jeu ; le son est de synthèse, et l’accueil le dit.
+
+### Les cordes du kiosque : violon, erhu, guzheng (M3), vérifié le 28 décembre 2026
+« Extrait » : lu dans un extrait de recherche ; ces pages ne s’ouvraient pas depuis la session. Aucune méthode n’a été lue en entier.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Violon, première position en ré : à vide ré, index mi, majeur fa dièse (tout contre l’annulaire), annulaire sol, petit doigt la ; pareil sur la corde de la | confirmé | [Violinspiration](https://violinspiration.com/violin-first-position), [Violin Lounge](https://violinlounge.com/blog/first-notes-you-learn-on-the-violin-as-a-beginner), [MuseScore](https://musescore.com/articles/materials/violin/violin-notes) | extrait |
+| Erhu accordé ré la ; en ré : index mi, majeur fa dièse, annulaire sol, petit doigt la ; sur la corde de la : si, do dièse, ré, mi | confirmé | [Zgmzyq](https://zgmzyq.cn/en/operating-guide/how-to-pull-out-1234567-after-the-erhu-is-tuned-to-da.html), [Tonalics](https://tonalics.com/play/erhu), [Lan Tung](https://www.lantungmusic.com/erhu/for-composers/) (de ré à mi, petit doigt sur la corde de la) | extrait |
+| Guzheng : 21 cordes, ré mi fa dièse la si | confirmé | [Thomann](https://www.thomann.de/ie/artino_marco_polo_chinese_guzheng_ii.htm), [Wikipédia](https://en.wikipedia.org/wiki/Guzheng) | extrait |
+| Guzheng : les cordes de la sont vertes ; sur beaucoup de jeux de cordes, celles de ré sont rouges, ce que le dessin ne montre pas | confirmé | [Thomann, cordes Dunhuang](https://www.thomann.co.uk/dunhuang_type_a_guzheng_strings_set.htm) | extrait |
+| Le sol et le do dièse manquent : la main gauche appuie à gauche du chevalet, sur la corde de fa dièse ou de si | confirmé pour le geste (« fa et ti, en appuyant mi et la ») ; la transposition en ré est faite par nous | [Zgmzyq](https://zgmzyq.cn/en/operating-guide/guzheng-playing-skills.html), [Introduction to Guzheng](https://www.scribd.com/document/261108170/Introduction-to-Guzheng) | extrait |
+
+- Le guzheng du kiosque montre sept cordes sur vingt et une. Le violon, l’erhu et le guzheng jouent la chanson entière un ton plus haut, en ré (au guzheng, là où l’on appuie le moins souvent). `verifier.js` récrit les tableaux de doigtés.
+
+### Les cordes du monde (`jeu-instruments/cordes.html`, M3), vérifié le 28 décembre 2026
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Corde : moitié, l’octave ; deux tiers, la quinte ; quatre fois plus tendue, l’octave ; plus lourde, plus grave (Mersenne, 1636) | confirmé, et recalculé par `outils/verifier-cordes.js` | [Lois de Mersenne](https://www.wikiwand.com/en/articles/Mersenne's_laws) | extrait |
+| Violon : l’archet colle et glisse ; l’âme, un petit bâton, relie les deux tables | confirmé | [UNSW](https://newt.phys.unsw.edu.au/jw/violintro.html) | extrait |
+| Andrea Amati, commande de Charles IX, vers 1560 ; Crémone, patrimoine de l’humanité (2012) | confirmé ; l’année exacte et le nombre d’instruments changent selon les sources | [Met](https://www.metmuseum.org/en/perspectives/amati-family), [Wikipédia](https://en.wikipedia.org/wiki/Andrea_Amati) | extrait |
+| Neuvième Symphonie, Vienne, 7 mai 1824 ; l’air de la joie commence aux cordes graves | confirmé | [Orchestre de Cleveland](https://www.clevelandorchestra.com/works/symphony-no-9-in-d-minor-op-125-choral) | extrait |
+| Torres, guitare de 1862 au dos et aux côtés de papier mâché, musée de la musique de Barcelone | confirmé ; ce qu’il voulait prouver est une tradition, dite « on raconte » | [Wikipédia](https://en.wikipedia.org/wiki/Antonio_de_Torres_Jurado), [Cumpiano](https://cumpiano.com/torres-cardboard-guitar) | extrait |
+| Harpe : 47 cordes, 7 pédales, do rouges, fa noirs ou bleus, sur l’épaule droite, sans le petit doigt ; Érard, 1810 | confirmé | [Philharmonia](https://philharmonia.co.uk/resources/instruments/harp/), [VSL](https://www.vsl.co.at/en/Harp/Range) | extrait |
+| Hochbrucker et les pédales, vers 1720 | les sources divergent : 1697 pour l’une | [Harpe à pédales](https://wikiwand.com/en/Pedal_harp) | extrait |
+| Cristofori, vers 1700 ; piano de 1720, 54 touches ; environ 230 cordes sur un piano d’aujourd’hui | confirmé | [Met](https://www.metmuseum.org/en/essays/the-piano-the-pianofortes-of-bartolomeo-cristofori-1655-1731), [Merriam](https://www.merriammusic.com/pianos/how-many-piano-keys-strings/) | extrait |
+| Kora : 21 cordes (11 à gauche, 10 à droite), pouces et index, calebasse et peau ; familles de jalis ; Sona Jobarteh, première femme de ces familles à en faire son métier, et son école en Gambie | confirmé | [Kora](https://en.wikipedia.org/wiki/Kora_(instrument)), [CBS](https://www.cbsnews.com/news/kora-west-african-instrument-60-minutes-2022-11-13/), [Reverb](https://reverb.com/news/dawda-jobarteh-explains-the-kora) | extrait |
+| Oud : 11 cordes, do fa la ré sol do, sans frettes, joué avec une risha (plume) ; « al-ʿoud », le bois, a donné « luth » | confirmé | [Maqam World](https://maqamworld.com/en/instr/oud.php), [Wikipédia](https://en.wikipedia.org/wiki/Oud) | extrait |
+| Sitar : 18 à 20 cordes, 6 ou 7 jouées, 11 à 13 qui répondent ; mizrab à l’index | confirmé ; le nombre de frettes, non | [Wikipédia](https://en.wikipedia.org/wiki/Sitar), [Darbar](https://darbar.org/the-sitar-and-surbahar-indias-most-famous-instrument-and-its-bass-cousin/) | extrait |
+| Erhu : deux cordes, les crins entre elles, caisse à six ou huit côtés, sur la cuisse gauche, peau de python | confirmé | [Wikipédia](https://en.wikipedia.org/wiki/Erhu), [Huqin](https://en.wikipedia.org/wiki/Huqin) | extrait |
+| Li Si décrit le zheng à Qin, 237 avant notre ère | confirmé | [Zgmzyq](https://www.zgmzyq.cn/en/information/the-origin-and-development-history-of-guzheng.html), [Guzheng Alive](https://guzhengalive.squarespace.com/guzheng-history) | extrait |
+| Morin khuur : deux cordes de crin, tenu entre les jambes, patrimoine de l’humanité (2008) ; Sükhe est une légende, et dite ainsi | confirmé | [Unesco](https://ich.unesco.org/en/RL/traditional-music-of-the-morin-khuur-00068), [Wikipédia](https://en.wikipedia.org/wiki/Morin_khuur) | extrait |
+| Berimbau : petit doigt sous la boucle, pierre, baguette, caxixi ; il mène la ronde ; proche du hungu d’Angola | confirmé ; l’origine précise est discutée | [Wikipédia](https://en.wikipedia.org/wiki/Berimbau), [KCRW](https://www.kcrw.com/stories/the-berimbau-brazils-most-unusual-instrument) | extrait |
+
+- **De mémoire, à relire** : la pique du violoncelle ; le nom « âme » ; Pythagore (dit comme une légende) ; les variations de Mozart K. 265 ; « Ce n’est qu’un au revoir » au violon ; les erhus à peau de synthèse ; la quarte du morin khuur (une seule source).
+- Les sons sont calculés (`fabrique.js`, `cordes-son.js`), jamais enregistrés, et la page le dit. `outils/ecouter-cordes.js` mesure leur justesse, les battements, les clics et la saturation.
+- Dessins faits par nous, d’après ces descriptions ; aucun musicien de ces traditions ne les a relus.
 
 ## Le labo des cristaux (`jeu-cristaux`)
 
@@ -2434,6 +2525,44 @@ Lu en résumé de recherche, pas page entière.
 - GPS : premier satellite en 1978, pleine capacité déclarée le 27 avril 1995 (U.S. Air Force) ; la NASA écrit 1993 : https://media.defense.gov/2023/Feb/10/2003159890/-1/-1/1/GPS%20FACTSHEET.PDF . Gladys West : https://spectrum.ieee.org/gladys-west-hidden-figure-gps
 - Calculé : 360 ÷ 24 = 15° par heure ; 4 s font 1 minute d’angle, soit 1 mille marin (1 852 m) à l’équateur ; la lumière fait 300 km en 1 ms.
 
+## Les grandes œuvres (`jeu-grandes-oeuvres`), vérifié le 28 décembre 2026
+
+**Les images.** Onze œuvres, toutes de vraies images, regardées une par une. Celles du Cleveland Museum of Art et de l’Art Institute of Chicago ont été prises chez eux, sous licence CC0. Les autres sont lues dans `jeu-films/vraies` et `jeu-musee/vraies`, avec leur crédit, sans copie. Aucune œuvre encore protégée. **Les faits** ont été lus dans des extraits de recherche web, jamais en page entière. Les lignes à suivre et les détails à trouver sont notre regard : ils ont été posés sur l’image à la main, puis contrôlés à l’œil.
+
+- **La grande vague** (Hokusai). Image : `jeu-films`. Faits confirmés : lettre 676 de Van Gogh à Theo, 8 septembre 1888, les vagues sont des griffes, le bateau est pris (vangoghletters.org) ; le prix d’un bol de nouilles (British Museum) ; des milliers de tirages, nombre incertain ; barques qui portaient le poisson à Edo. Discuté : l’influence sur *La Nuit étoilée* (The Art Newspaper).
+- **Rue de Paris, temps de pluie** (Caillebotte, 1877). Image : artic.edu/artworks/20684, CC0. Faits confirmés : montrée à l’exposition impressionniste de 1877 ; legs de 1894, une quarantaine d’œuvres acceptées (musee-orsay.fr). Discuté : l’aide d’une photo ou d’une chambre claire. La mesure de la dame du fond est prise sur l’image.
+- **Le bain de l’enfant** (Mary Cassatt, 1893). Images : artic.edu/artworks/111442 et /24007 (Utamaro, *Mère et enfant*, pour comparer), CC0. Faits confirmés : invitée par Degas en 1877 ; estampes japonaises vues à l’École des Beaux-Arts en 1890 ; achetée par Chicago en 1910 (AIC, smarthistory.org).
+- **Saint Pierre et le coq** (Georges de La Tour, 1645). Image : clevelandart.org/art/1951.454, CC0. Faits confirmés : le peintre oublié, retrouvé en 1915 par Hermann Voss (Wikipédia). Les deux lumières sont ce que l’on observe sur la toile ; les éteindre est un calcul de la page, et non une image du musée.
+- **La nuit étoilée** (Van Gogh, 1889). Image : `jeu-films`. Faits confirmés : lettre à Émile Bernard du 7 juin 1888 (themorgan.org) ; couleurs complémentaires (vangoghmuseum.nl). Discuté : « un seul tableau vendu » (*La Vigne rouge*, Anna Boch, 1890).
+- **Shiva, seigneur de la danse** (pays tamoul, vers l’an 1000). Images : clevelandart.org/art/1930.331, CC0, trois points de vue. Faits confirmés : porté en procession, habillé et fleuri (smarthistory.org) ; le nain est l’ignorance, le pied levé la délivrance (AIC) ; acheté en 1930.
+- **Le poteau du palais** (Olowe d’Isè). Images : artic.edu/artworks/102611, CC0, trois points de vue. Faits confirmés : palais d’Ikere, 1910 à 1914 ; la première épouse derrière le roi ; la porte montrée à Wembley en 1924, échangée contre un trône fait en Angleterre, au British Museum (Smithsonian).
+- **La proue de la pirogue** (māori). Images : clevelandart.org, CC0, quatre points de vue. Faits confirmés : les spirales reprennent le tatouage (Cleveland) ; le moko dit la famille, chacun est unique (Pitt Rivers Museum, NGA) ; yeux en coquille de pāua (Te Ara).
+- **La tunique aux visages** (Pérou, Wari). Image : clevelandart.org, CC0. Faits confirmés : jusqu’à une trentaine de kilomètres de fil, cochenille (metmuseum.org) ; tisserands inconnus (Dumbarton Oaks).
+- **La rivière en fête** (Zhang Zeduan, début du 12e siècle). Image : `jeu-films`. Faits confirmés : 25,5 cm sur 5,25 m, musée du Palais à Pékin. Discuté : le nombre de personnages, 814 est souvent cité (smarthistory.org) ; le sens du titre (Harvard).
+- **Le pont du Gard**. Image : `jeu-musee`. Faits confirmés : 50 km, 12,6 m de descente, 48,77 m de haut, pierres à sec sauf en haut, patrimoine mondial ; le lièvre et le diable, donné comme une légende (pontdugard.fr). L’arche à monter est un dessin, avec onze pierres : elle n’est pas une copie d’une arche du pont.
+
+**Œuvres montrées seulement pour comparer** : *La Jeune Fille à la perle*, la Victoire de Samothrace, la tête d’Ife, une maison ndébélé, Great Zimbabwe, avec les images et les crédits de `jeu-films` et de `jeu-musee`.
+**De mémoire**, sans extrait : les 3 776 m du Fuji ; Cassatt qui achète des estampes et apprend à graver ; Hokusai qui change de nom ; Van Gogh qui couvre ses murs d’estampes ; le moko longtemps méprisé ; des temples d’Inde qui retrouvent leurs statues, des musées qui en rendent ; la peinture ndébélé apprise de mère en fille ; Great Zimbabwe et les ancêtres des Shona ; l’oiseau et les visages d’une couronne yoruba ; la signature et la date de La Tour ; les pierres romaines marquées de chiffres ; le sens de lecture de droite à gauche ; l’image fantôme dans l’œil ; le rouleau que l’on déroule d’une main à l’autre.
+
+## Les grandes musiques (`jeu-grandes-musiques`), vérifié le 28 décembre 2026
+
+Deux sortes de preuves. **Les notes** viennent de partitions déjà codées, livrées avec la bibliothèque libre `music21` 10.5.3 (dossier `corpus`), lues par un programme : aucune n’a été écrite à l’oreille. **Les faits** ont été lus dans des extraits de recherche web, jamais en page entière. Aucun enregistrement : tous les sons sont calculés dans la page, et le jeu le dit.
+Toutes ces œuvres sont dans le domaine public (la plus récente : Joplin, mort en 1917). Le Boléro de Ravel n’a pas été pris, ses droits étant encore discutés selon les pays.
+
+- **La fleur de jasmin** (*Mo Li Hua*). Notes : `essenFolksong/test1.abc`, X:9 « Moli hua », Jiangsu, recopiées sans changement. Le zheng (quintes et octaves) et le violon tenu sont de nous. Faits confirmés : imprimée dans *Travels in China* de John Barrow (1804), ambassade Macartney de 1793, boîte à musique du baron Fassini, *Turandot* 1926 (wikipedia.org/wiki/Mo_Li_Hua ; soundingchina.fas.harvard.edu). Discuté : l’époque Qianlong ou Ming.
+- **La cucaracha**. Notes : `essenFolksong/test0.abc`, X:2 « CUCA 1 », version de la Révolution, refrain et couplet. Tout l’accompagnement est de nous. Faits confirmés : couplets des deux camps après 1910, mention chez Fernández de Lizardi en 1819, origine espagnole probable (wikipedia.org/wiki/La_Cucaracha ; frontera.library.ucla.edu). Une source dit 1818 pour l’arrivée d’Europe. Les paroles d’origine, pour adultes, ne sont pas citées.
+- **La sonate facile** (Mozart, K. 545). Notes : `mozart/k545/movement1_exposition.mxl`, mesures 1 à 12 (tout ce que le fichier contient), puis 1 à 4 ; l’accord final est de nous. Faits confirmés : 26 juin 1788, « pour débutants », même jour que la symphonie nº 39, imprimée en 1805 (wikipedia.org/wiki/Piano_Sonata_No._16_(Mozart) ; préface Henle).
+- **L’Agbadza**. Cloche 2+2+1+2+2+2+1 (David Locke, Tufts) ; hochet « pa ti pa pa ti pa ti pa ti pa pa » (Wikipédia, Ewe music) ; kagan sur les deux petits temps entre les pas (Music Theory Online). Faits confirmés : née de la danse de guerre Atrikpui, devenue danse de fête, Ghana, Togo, Bénin. **Non confirmé** : quel coup de la cloche est grave ou aigu, donc tous ont le même son ; la place du tambour kidi, donc il manque, et la page le dit.
+- **Le premier chant** (geetham « Sri Gananatha », raga Malahari). Notes : les syllabes données par musicianself.com, première partie seulement ; gamme du raga : Wikipédia, Malahari. Le bourdon, le tambour et le violon sont de nous. Faits confirmés : Purandara Dasa (1484-1564 selon une source), « Pitamaha » de la musique carnatique, leçons graduées encore suivies.
+- **Laisse-moi pleurer** (Haendel, *Lascia ch’io pianga*). Notes : `handel/rinaldo/Lascia_chio_pianga.mxl`, mesures 13 à 34, montées de ré à fa majeur (le ton d’origine en fa est **de mémoire**). Faits confirmés : sarabande d’*Almira* (1705, une source dit 1704), « Lascia la spina » 1707, *Rinaldo* 24 février 1711 (wikipedia.org/wiki/Lascia_ch’io_pianga).
+- **Le prélude en do** (Bach, BWV 846). Notes : `bach/bwv846.mxl`, mesures 1 à 19 sur 35 ; l’accord final est de nous. Faits confirmés : manuscrit de 1722, vingt-quatre préludes et fugues, version courte dans le cahier de Wilhelm Friedemann, mélodie de Gounod (1852 ou 1853, *Ave Maria* 1859).
+- **Aloha ʻOe** (Liliʻuokalani). Notes : `liliuokalani/aloha_oe.mxl`, en entier, toutes les voix ; les instruments sont notre choix. Faits confirmés : vers 1877 ou 1878, Maunawili ; recopié pendant sa détention en 1895, d’où la légende (nps.gov ; wikipedia.org/wiki/Aloha_ʻOe). Discuté : le récit de l’adieu, dont il y a plusieurs versions ; la ressemblance avec d’autres airs, que le jeu ne raconte pas.
+- **Quand elle parut** (*Lamma bada yatathanna*). Notes : `essenFolksong/test0.abc`, X:1. **Corrigé** : le fichier perd des octaves après certains si, une ligne a une croche de trop, des bémols ne sont pas répétés ; nous avons remis si et mi bémol partout, fa dièse sauf à la dernière ligne, ôté un la, et descendu d’une octave. À relire sur une partition. Rythme en dix, 3+2+2+3 (AMAR Foundation, Oud for Guitarists). Mode nahawand. Discuté : Ibn al-Khatib ou al-Maslub (Wikipédia, AMAR).
+- **La feuille d’érable** (Joplin, *Maple Leaf Rag*). Notes : `joplin/maple_leaf_rag.mxl`, première partie, deuxième, première. Faits confirmés : contrat du 10 août 1899 avec John Stark, un cent par exemplaire (blogs.loc.gov) ; « never play ragtime fast » vient de *School of Ragtime*, 1908. Discuté : le nom, pris sans doute au Maple Leaf Club de Sedalia.
+
+**De mémoire**, sans extrait : le ton d’origine de l’air de Haendel ; la sarabande appuyée sur le deuxième temps ; les explications de théorie (syncope, arpège, bourdon, basse d’Alberti, tons et demi-tons), qui sont du solfège courant ; l’année de la mort de Mozart (1791) ; « ragged time ».
+**Écarté faute de partition lisible ici** (Wikimedia Commons répondait « trop de demandes ») : les variations de Mozart sur « Ah ! vous dirai-je, maman », la Cinquième de Beethoven, l’antre du roi de la montagne de Grieg, le Carnaval des animaux, *Sobre las olas* de Juventino Rosas. Un air que l’on ne peut pas vérifier n’entre pas.
+
 ## Entre dans l’histoire (`jeu-recits`), vérifié le 28 décembre 2026
 **Ce qui a été lu, et comment.** D’ici, Wikisource, Gutenberg, Gallica, l’Internet Archive et Wikipédia sont fermés ; seul Wikimedia Commons répond, lentement. Un extrait n’est dit « relu » que si le texte du livre numérisé a été lu ici, sur le livre lui-même. Les autres sont cités de mémoire, et les recherches n’en ont montré que des morceaux : ils portent `relu: false` dans `textes.js`, et **la page dit à l’enfant et au parent qu’ils sont à relire**. Pour les relire : ouvrir l’édition citée, comparer lettre à lettre (nous modernisons l’orthographe, pas les mots), passer `relu` à `true`, et écrire ici « relu sur … ». Tous les auteurs et traducteurs cités sont morts depuis plus de 70 ans : La Fontaine 1695, Perrault 1703, Galland 1715, Hugo 1885, Leconte de Lisle 1894, Rostand 1918.
 - `cyrano` Extrait : **relu sur** le texte numérisé de l’édition Fasquelle, « Rostand - Cyrano de Bergerac.djvu », pages 34 et 35 du livre (acte I, scène 4), [Commons](https://commons.wikimedia.org/wiki/File:Rostand_-_Cyrano_de_Bergerac.djvu). Nous sautons des tons, et chaque coupe est marquée […]. Les répliques du vicomte et de Cyrano dites à deux voix viennent de la même page 34. Faits : première le 28 décembre 1897 à la Porte-Saint-Martin (imprimé sur ce livre) ; Rostand demande pardon à Coquelin de l’avoir entraîné dans l’aventure, et triomphe : [Larousse](https://www.larousse.fr/encyclopedie/oeuvre/Cyrano_de_Bergerac/115382), [Hérodote](https://www.herodote.net/Un_Cyrano_de_la_Belle_Epoque-synthese-2468.php?resume=1), extraits. Le vrai Cyrano (1619-1655), son nez « rather large » sur son portrait, et les habitants de la Lune qui y voient un signe d’esprit : [Wikipédia](https://en.wikipedia.org/wiki/Comical_History_of_the_States_and_Empires_of_the_Moon), [Salon](https://www.salon.com/2022/02/27/beyond-cyrano-de-bergeracs-nose--the-real-man-behind-the-swashbuckling-hero_partner/), extraits ; [Encyclopedia.com](https://www.encyclopedia.com/people/literature-and-arts/french-literature-biographies/savinien-cyrano-de-bergerac) dit au contraire que le nez est une invention de Rostand, d’où « on en discute ».
@@ -2474,3 +2603,97 @@ Pour tout relire : télécharger les cinq PDF, `pdftotext`, puis `node jeu-notio
 - Ideal X, 26 avril 1956, 58 conteneurs (56 selon une source) : https://porthouston.com/ideal-x/ et https://en.wikipedia.org/wiki/SS_Ideal_X
 - Drebbel, vers 1620, et le Trieste, 1960 (« près de 11 kilomètres ») : https://www.history.com/articles/9-groundbreaking-early-submarines et https://www.history.navy.mil/content/history/museums/nmusn/explore/prior-exhibits/2020/trieste.html . On ne sait pas bien comment Drebbel plongeait : la carte ne le dit pas.
 - Calculé : 1 bar de plus tous les 10 mètres d’eau (environ) ; conteneur de 20 pieds, 6,06 m, arrondi à 6 m.
+
+## « Garder la musique » (`cartes/objets/musique.js`, 28/12/2026)
+- Guido d’Arezzo, premier usage régulier des lignes de la portée, Micrologus vers 1026, noms ut ré mi fa sol la : https://en.wikipedia.org/wiki/Guido_of_Arezzo et https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Guido_of_Arezzo . Il s’appuie sur des travaux plus anciens. « Vers 1025 » : date habituelle, pas un acte daté.
+- Hymne hourrite n° 6, Ougarit, vers 1400 av. J.-C., « plus ancienne œuvre notée à peu près complète » ; plusieurs lectures modernes existent : https://www.worldhistory.org/video/630/the-oldest-known-melody-hurrian-hymn-no6---c1400-b/ et https://www.history.com/articles/oldest-song-in-the-world
+- Banu Musa, Bagdad, vers 850, flûte automatique à cylindre à picots : https://www.historyofinformation.com/detail.php?entryid=699
+- Antoine Favre, lames d’acier, Société des Arts de Genève, début 1796 : https://www.musikautomaten.ch/dam/fr/sd-web/ShQ0MgzlbL3j/klangkunst_-_pionierzeitblueteunduntergangderschweizermusikdosen.pdf
+- Edison, 1877, « Mary had a little lamb », feuille d’étain (le 12 août est la date souvent donnée, la machine marche en décembre) : https://www.nps.gov/edis/learn/historyculture/origins-of-sound-recording-edisons-path-to-the-phonograph.htm et https://www.loc.gov/item/today-in-history/august-12/
+- Scott de Martinville, 1857 et 1860, relu en 2008 : https://www.npr.org/2008/03/27/89148959/sound-recording-predates-edison-phonograph
+- Berliner, disque plat à sillon latéral, 1887 : https://www.dpma.de/en/explore/milestones/inventions-that-made-history/gramophone
+- Disque compact, 44 100 mesures par seconde et par oreille, octobre 1982 au Japon : https://en.wikipedia.org/wiki/Compact_disc
+- Poulsen, 1898, fil d’acier : https://www.computerhistory.org/storageengine/poulsen-records-voice-on-magnetic-wire/ . Pfleumer, 1927 ou 1928 selon les sources : https://tuev-nord.de/explore/en/innovation/a-brief-history-of-sound-recording-part-2
+- Halim El-Dabh, Le Caire, vers 1944 : https://en.wikipedia.org/wiki/Halim_El-Dabh (date discutée ; la carte dit « l’une des toutes premières »).
+- De mémoire, à recouper : 19 centimètres de bande par seconde (vitesse courante des magnétophones), la 440, disques à 33, 45 et 78 tours, oreille jusqu’à 20 000 vibrations environ. Les sons sont tous calculés par le jeu.
+
+## Le cahier, histoire-géographie du CP au CM2 (`jeu-programme/exos-hg.js`, `exos-hg2.js`), vérifié le 28 décembre 2026
+**Le texte officiel n’a pas été ouvert** : education.gouv.fr ne répond pas depuis nos sessions. Tout ce qui suit vient d’extraits rendus par la recherche web, ou de sites qui résument le texte. Dans les données, chaque ligne porte `extrait: true` et dit « À relire dans le texte officiel ». Aucune ligne n’est une citation relue mot pour mot.
+
+Le programme : cycle 2 (arrêté du 22 avril 2026, BO n° 22 du 28 mai 2026, annexe 3) et cycle 3 (annexe 4). Entrée en vigueur : CP et CM1 à la rentrée 2026, CE1, CE2 et CM2 à la rentrée 2027.
+
+| Ce que le cahier en prend | Verdict | Source | Lu |
+|---|---|---|---|
+| CP : calendrier, mesure du temps, générations, plan de la classe, points cardinaux, continents et océans | vu dans des extraits | [BO, référence](https://www.education.gouv.fr/bo/2026/Hebdo22/MENE2608631A), [Fichesequence CP](https://fichesequence.fr/guide/histoire-geographie-cp), [Maximômes](https://www.maximomes.app/programmes-officiels/cycle-2/histoire-et-geographie) | extrait |
+| CE1 : grandes périodes, globe et carte, fleuves et montagnes du monde ; CE2 : Préhistoire, Antiquité, Rome et Gaule romaine, fleuves, reliefs et paysages de France | vu dans des extraits | [CapCRPE](https://capcrpe.com/programmes/cycle-2/histoire-geographie), [Doublecasquette](https://doublecasquette3.eklablog.com/2026/05/histoire-sciences-et-geographie-au-cycle-2.html) | extrait |
+| CM1 : Moyen Âge, monarchie, explorations, 1789 ; se nourrir, inégalités, se déplacer, Internet | vu dans des extraits | [Mon cartable numérique](https://moncartablenumerique.fr/cycle-3/histoire-geographie-cycle-3/), [Fichesequence CM1](https://fichesequence.fr/guide/histoire-geographie-cm1), [SOS cartables, géographie](https://sos-cartables.fr/nouveaux-programmes-geographie-cm1-2026/) | extrait |
+| CM2 : six thèmes de 1792 à nos jours ; territoire français, eau douce, Union européenne | vu dans des extraits | [SOS cartables, histoire](https://sos-cartables.fr/nouveaux-programmes-histoire-cm2-2027/), [géographie](https://sos-cartables.fr/nouveaux-programmes-geographie-cm2-2027/), [La salle des maitres](https://www.lasalledesmaitres.com/programme-geographie-cm1-cm2/) | extrait |
+
+Les cartes (`cartes-hg.js`) sont tracées par `outils/cartes.js` depuis Natural Earth, domaine public. Les zones des massifs sont simplifiées à la main.
+
+Les cinq vraies images viennent de `jeu-frise/images` ; auteurs et licences : [CREDITS](../jeu-frise/images/CREDITS.md).
+
+Les histoires derrière les mots :
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Calendrier grégorien, 1582 | confirmé | [Hérodote](https://www.herodote.net), [Universalis](https://www.universalis.fr) | extrait |
+| Globe de Behaim, Nuremberg, la « pomme de terre » (Erdapfel) | confirmé ; la date va de 1490 à 1494 selon les sources | [Wikipédia](https://en.wikipedia.org/wiki/Behaim_Globe) | extrait |
+| Lascaux, 1940 ; le chien Robot | l’année est confirmée, le rôle du chien est incertain et dit incertain | [History Today](https://www.historytoday.com), [Hérodote](https://www.herodote.net) | extrait |
+| Everest nommé en 1865 | confirmé | [History](https://www.history.com) | extrait |
+| Boussole chinoise « qui montre le sud » | confirmé ; textes de 70-80 et de 1088 | [Wikipédia](https://en.wikipedia.org/wiki/History_of_the_compass) | extrait |
+| Paris vient des Parisii | confirmé | [Unidivers](https://www.unidivers.fr) | extrait |
+| Nil ou Amazone, le plus long | discuté, et dit discuté | [Atlasocio](https://atlasocio.com), [Techno-science](https://www.techno-science.net) | extrait |
+| Villers-Cotterêts, 1539 | confirmé | [Université Laval](https://www.axl.cefan.ulaval.ca), [Hérodote](https://www.herodote.net) | extrait |
+| « America » sur la carte de 1507 | confirmé | [Library of Congress](https://www.loc.gov) | extrait |
+| Olympe de Gouges, 1791, exécutée en novembre 1793 | confirmé | [Assemblée nationale](https://www.assemblee-nationale.fr), [Universalis](https://www.universalis.fr) | extrait |
+| Le sandwich du comte | un seul témoin d’époque, et c’est dit | [Word Histories](https://wordhistories.net) | extrait |
+| Métro : Londres 1863, Paris 1900 | confirmé | [RATP](https://www.ratp.fr) | extrait |
+| Le « @ » de Tomlinson, 1971 | confirmé | [NPR](https://www.npr.org) | extrait |
+| 2,2 milliards de personnes sans Internet (2025) ; 2,1 milliards sans eau potable sure chez elles | confirmé, arrondi à « environ une sur quatre » | [UIT](https://www.itu.int), [ONU Info](https://news.un.org) | extrait |
+| Calendrier républicain, abandonné le 1er janvier 1806 | confirmé | [Fondation Napoléon](https://www.napoleon.org) | extrait |
+| Esclavage : aboli en 1794, rétabli en 1802, aboli en 1848 | confirmé | [BnF](https://www.bnf.fr) | extrait |
+| Lois Ferry, 1881-1882 | confirmé | [Vie publique](https://www.vie-publique.fr) | extrait |
+| Rainhill, 1829 | confirmé | [Wikipédia](https://en.wikipedia.org/wiki/Rainhill_trials) | extrait |
+| « Poilu », un mot du 19e siècle ; trêve de Noël 1914, en certains endroits seulement | confirmé | [Académie française](https://www.dictionnaire-academie.fr), [National Geographic](https://www.nationalgeographic.com) | extrait |
+| Le Chambon-sur-Lignon | confirmé | [USHMM](https://encyclopedia.ushmm.org) | extrait |
+| Vote des femmes : ordonnance du 21 avril 1944, premier vote le 29 avril 1945 | confirmé | [info.gouv.fr](https://www.info.gouv.fr) | extrait |
+| Départements, 1790, 83, une journée de cheval | confirmé | [FranceArchives](https://francearchives.gouv.fr) | extrait |
+| Fontaines Wallace, 1872 | confirmé | [Paris](https://www.paris.fr) | extrait |
+| « Euro » proposé par Germain Pirlot, 1995 | confirmé | [Conseil de l’UE](https://www.consilium.europa.eu), [Wikipédia](https://en.wikipedia.org/wiki/Germain_Pirlot) | extrait |
+
+**De mémoire, à recouper** : l’origine des mots « génocide » (Raphael Lemkin, 1944), « menhir », « alphabet », « Moyen Âge », juillet et aout ; les dates simples des exercices (règnes, guerres, traités, lois de 1841, 1864, 1884 et 1974, inventions). `outils/refaire-hg.js` refait chaque réponse depuis une liste de faits écrite à part, mais par la même main : il attrape les fautes de frappe et les doubles réponses, pas une erreur de savoir.
+
+## « Voler » (`cartes/objets/voler.js`, 28/12/2026)
+- Cerf-volant, Chine, premières traces écrites vers 200 av. J.-C. ; signaux et distances : https://blogs.loc.gov/folklife/2017/03/kites-rise-on-the-wind/ , https://www.guinnessworldrecords.com/world-records/760239-first-kites , https://www.kite.org/about-kites/history-of-kites/ . L’oiseau de bois de Lu Ban : tradition discutée, la carte le dit.
+- Versailles, 19 septembre 1783 (mouton, canard, coq), puis 21 novembre, 25 minutes : https://en.chateauversailles.fr/discover/history/key-dates/first-hot-air-balloon-flight et https://www.aps.org/apsnews/2006/11/this-month-in-physics-history
+- Lilienthal, plus de 2 000 vols, 1891-1896, jusqu’à 800 pieds : https://lemelson.mit.edu/resources/otto-lilienthal et https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/197546/gliding-pioneer-otto-lilienthal/ . Cayley : https://www.history.com/articles/6-little-known-pioneers-of-aviation
+- Wright, 17 décembre 1903 : 120 pieds (36 m) en 12 secondes, puis 852 pieds en 59 secondes : https://www.nasa.gov/image-article/120th-anniversary-of-the-first-powered-controlled-flight/ et https://www.smithsonianeducation.org/educators/lesson_plans/wright/first_flight.html . Ailes tordues, cerf-volant de 1899 : https://www.nasa.gov/aeronautics/aeronautics-stem/bga/wing-warping/
+- Cornu, 13 novembre 1907, vol discuté ; Sikorsky, VS-300, 14 septembre 1939 : https://migflug.com/afterburner/who-invented-the-helicopter-leonardo-cornu-breguet-focke-sikorsky/ et https://en.wikipedia.org/wiki/Cornu_helicopter
+- Ingenuity, 19 avril 2021, tissu des frères Wright, 2 400 tours par minute environ contre 450 à 500 sur Terre : https://www.jpl.nasa.gov/news/nasas-ingenuity-mars-helicopter-succeeds-in-historic-first-flight/ et https://www.cbsnews.com/news/mars-ingenuity-helicopter-nasa-maiden-flight/
+- Simplifié pour le jeu, et non mesuré : le fil à 30 degrés par vent léger (la moitié de la hauteur) et à 53 degrés par vent fort (le triangle 3, 4, 5) ; un feu par animal ; 4 mètres pour 1 mètre avec l’aile bombée, 2 avec l’aile plate ; l’hélicoptère qui décolle à 2. De mémoire, à recouper : 40 pour 1 chez les très bons planeurs, petit rotor environ 5 fois plus rapide. Calculé : environ 250 grammes portés par mètre cube d’air chauffé vers 100 degrés.
+
+## « Aller sur la terre » (`cartes/objets/rouler.js`, 28/12/2026)
+- Sable mouillé, environ deux fois moins de force ; Djehoutihotep, 172 hommes, vers 1900 av. J.-C. : https://iop.uva.nl/content/news/2014/00/prl-egyptian-pyramids.html et https://www.cbsnews.com/news/the-secret-behind-how-ancient-egyptians-moved-pyramid-stones . Le sens du geste est discuté : https://sites.uwm.edu/nosonovs/?p=665
+- Roue de Ljubljana, 5 100 à 5 350 ans : https://en.wikipedia.org/wiki/Ljubljana_Marshes_Wheel ; pot de Bronocice : https://en.wikipedia.org/wiki/Bronocice_pot
+- Trevithick, 21 février 1804, 10 tonnes, 70 personnes, 5 wagons, environ 8 km/h : https://museum.wales/articles/1012/ et https://www.guinnessworldrecords.com/world-records/454107-first-steam-locomotive-to-run-on-rails
+- Acier sur acier contre pneu sur route : 3 à 5 fois moins selon l’Encyclopedia.com, environ 10 fois moins selon https://www.scienceabc.com/eyeopeners/why-are-train-wheels-metal-and-car-wheels-rubber.html ; la carte dit « plusieurs fois moins, souvent près de dix ».
+- Birmingham 1984, Shanghai 2004, 603 km/h le 21 avril 2015 : https://en.wikipedia.org/wiki/Maglev . L’attraction à Shanghai, le réglage par ordinateur et la longue ligne japonaise : de mémoire, à recouper.
+- Drais, 12 juin 1817 : https://artsandculture.google.com/story/xgVhIoWklpvSLQ ; pédales, années 1860, même exposition ; Rover de Starley, 1885 : https://collection.sciencemuseumgroup.org.uk/objects/co25833/rover-safety-bicycle-1885
+- Simplifié pour le jeu, et non mesuré : 4 personnes par pierre au sec, 2 au mouillé ; les wagons de couleur ne sont pas ceux de 1804 ; une roue de vélo de 2 mètres de tour (en vrai, un peu plus) ; les aimants du jeu se repoussent.
+
+## La calligraphie corrigée : la plume, le pinceau, 永 (`ecriture/`, `jeu-ecriture/belle.html`), ticket A15
+
+Les pages elles-mêmes n’ont pas pu être ouvertes : seuls des extraits de recherche ont été lus.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Les huit gestes de 永 et leurs vieux noms : 侧, 勒, 努, 趯, 策, 掠, 啄, 磔 | confirmé | [Eight Principles of Yong](https://en.wikipedia.org/wiki/Eight_Principles_of_Yong), [永字八法, zdic](https://www.zdic.net/hant/永字八法) | extrait |
+| Les images (l’oiseau qui se penche, la bride, l’effort, le coup de pied, la cravache, l’oiseau, picorer, s’étaler) | traditionnelles, dites comme des images | [人民号](https://www.peopleapp.com/rmharticle/30016600056), zdic | extrait |
+| Qui a eu l’idée (Wang Xizhi, le moine Zhiyong, Zhang Xu…) | non confirmé : les récits diffèrent ; le jeu dit « personne n’en est sûr » | les mêmes | extrait |
+| 永 : cinq traits à l’école, leur ordre et leur forme | confirmé | [hanzi-writer-data 2.0.1](https://registry.npmjs.org/hanzi-writer-data) | données |
+| 永 veut dire « longtemps, toujours » | confirmé | [永, zdic](https://www.zdic.net/hans/永) | extrait |
+| Plume large : bec plat, angle constant, le sens du trait fait l’épaisseur ; plume pointue : la pression en descendant | confirmé | [Pen nib](https://en.wikipedia.org/wiki/Nib_(pen)), [Scribblers](https://www.scribblers.co.uk) | extrait |
+| Pinceau droit : la pointe au milieu du trait (中锋), des bords nets | confirmé | [人民号](https://www.peopleapp.com/rmharticle/30009936747) | extrait |
+| Liu Gongquan : « le cœur droit, le pinceau droit » | anecdote racontée bien après : dite « on raconte » | recherches en chinois | extrait |
+| Écrire à l’eau sur le sol des parcs (地书) | confirmé ; né dans les années 1980 ou 1990, selon les sources : le jeu ne donne pas de date | [Language Log](https://languagelog.ldc.upenn.edu/nll/?p=13278) | extrait |
