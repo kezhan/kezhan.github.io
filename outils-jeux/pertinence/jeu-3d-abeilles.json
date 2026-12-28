@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-3d-abeilles",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "On est l’abeille : butiner, rentrer, nourrir les larves. Une consigne courte, une image, un geste. À 7 ans, on apprend pourquoi.",
+ "ensemble": [
+  "Semer des fleurs pour les abeilles"
+ ],
+ "defauts": [
+  {
+   "ou": "Trouve la reine !",
+   "quoi": "beaucoup d’abeilles qui se ressemblent, et qui bougent",
+   "fait": "rien changé : après une erreur, un rond jaune la montre, avec son point bleu"
+  },
+  {
+   "ou": "Prends du pollen, porte-le (7 ans)",
+   "quoi": "retrouver une fleur de la même espèce demande de la patience",
+   "fait": "rien changé, c’est justement l’idée à comprendre"
+  }
+ ]
+}

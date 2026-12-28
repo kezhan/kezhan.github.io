@@ -105,7 +105,7 @@ const PICTOS = {
   cone: '<path d="M40 10L16 60c0 5 11 9 24 9s24-4 24-9z" fill="#f6c85f"/><path d="M16 60c0 5 11 9 24 9s24-4 24-9" fill="none" stroke="#b98a1e" stroke-width="2.5"/>',
   pyramide: '<path d="M40 10L10 56l24 13 36-15z" fill="#f6c85f"/><path d="M40 10l-6 59" fill="none" stroke="#b98a1e" stroke-width="2.5"/>',
   doigt: '<path d="M30 70V34a6 6 0 0 1 12 0v18l14 3c5 1 8 5 7 10l-2 13H38z" fill="#fff" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/><path d="M22 22a14 14 0 0 1 28 0" fill="none" stroke="#f08a24" stroke-width="4" stroke-linecap="round"/>',
-  copie: '<path d="M6 44l12-5 12 5v14l-12 5-12-5z" fill="#e2483c"/><path d="M6 30l12-5 12 5v14l-12 5-12-5z" fill="#f7be28"/><path d="M36 44h12m-5-5l5 5-5 5" fill="none" stroke="#1d2340" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 44l12-5 12 5v14l-12 5-12-5z" fill="none" stroke="#1d2340" stroke-width="2.5" stroke-dasharray="4 3"/>',
+  copie: '<path d="M4 40h20m-7-7l7 7-7 7" fill="none" stroke="#1d2340" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M55 24l23 12-23 12-23-12z" fill="#f6e3c0"/><path d="M32 36l23 12v7L32 43zM78 36L55 48v7l23-12z" fill="#d9984f"/><path d="M39.700 32l23 12M47.300 28l23 12M62.700 28l-23 12M70.300 32l-23 12" fill="none" stroke="#d9b98a" stroke-width="1.5"/>',
   miroir: '<path d="M8 50l11-5 11 5v13l-11 5-11-5z" fill="#3a86e8"/><path d="M40 12v62" stroke="#8a5a34" stroke-width="4" stroke-linecap="round"/><path d="M50 50l11-5 11 5v13l-11 5-11-5z" fill="none" stroke="#1d2340" stroke-width="2.5" stroke-dasharray="4 3"/>',
   patron: '<g fill="#3cb06e" stroke="#fff" stroke-width="2"><rect x="31" y="8" width="18" height="18"/><rect x="13" y="26" width="18" height="18"/><rect x="31" y="26" width="18" height="18"/><rect x="49" y="26" width="18" height="18"/><rect x="31" y="44" width="18" height="18"/><rect x="31" y="62" width="18" height="14"/></g>'
 };
@@ -119,6 +119,13 @@ function dessinPlan(h) {                    // le plan vu de dessus : le devant 
   h.forEach((r, z) => r.forEach((v, x) => { c += `<rect class="case${v ? ' tour' : ''}" x="${x + 0.04}" y="${z + 0.04}" width=".92" height=".92" rx=".12"/><text x="${x + 0.5}" y="${z + 0.74}" text-anchor="middle">${v}</text>`; }));
   return `<div class="vue plan"><svg viewBox="-.1 -.1 ${W + 0.2} ${D + 0.2}" role="img" aria-label="${typo('Le plan : ' + h.map(r => r.join(' ')).join(', '))}">${c}</svg><b>▲ côté FACE</b></div>`;
 }
+// le modèle à recopier, dessiné comme il est posé sur sa table : les mêmes cubes, la même couleur
+const TEINTES = [['#f2685d', '#e2483c', '#b8352b'], ['#ffd766', '#f7be28', '#cf9812'], ['#6ea7f2', '#3a86e8', '#2766b8'], ['#66cd90', '#3cb06e', '#2a8451'], ['#fab6cc', '#f48cb0', '#cc6388'], ['#ad8bea', '#8c64dc', '#6843b0']];
+const modele = (h, c) => {
+  const [haut, gauche, droite] = TEINTES[c], q = []; let x0 = 99, x1 = -99, y0 = 99, y1 = -99;
+  h.forEach((r, z) => r.forEach((n, x) => { for (let y = 0; y < n; y++) { const X = (x - z) * 14, Y = (x + z) * 7 - y * 16; x0 = Math.min(x0, X - 14); x1 = Math.max(x1, X + 14); y0 = Math.min(y0, Y - 7); y1 = Math.max(y1, Y + 23); q.push(`<path d="M${X} ${Y - 7}l14 7-14 7-14-7z" fill="${haut}" stroke="#fff6e4" stroke-width="1.2" stroke-linejoin="round"/><path d="M${X - 14} ${Y}l14 7v16l-14-7z" fill="${gauche}" stroke="#fff6e4" stroke-width="1.2" stroke-linejoin="round"/><path d="M${X + 14} ${Y}l-14 7v16l14-7z" fill="${droite}" stroke="#fff6e4" stroke-width="1.2" stroke-linejoin="round"/>`); } }));
+  const t = Math.max(x1 - x0, y1 - y0, 60) + 6; return `<svg viewBox="${(x0 + x1 - t) / 2} ${(y0 + y1 - t) / 2} ${t} ${t}" aria-hidden="true">${q.join('')}</svg>`;
+};
 const picto = (...noms) => `<div class="picto">${noms.map(n => `<svg viewBox="0 0 80 80" aria-hidden="true">${PICTOS[n]}</svg>`).join('')}</div>`;
 
 /* ───────── l'état du jeu ───────── */
@@ -180,7 +187,7 @@ function lancer(i) {
   if (d.type === 'copie') {
     monde.preparer({ W: p.W, D: p.D, hmax: p.hmax, mode: 'construire' }); monde.montrerModele(h, i % 6); chantier(true); el.verifier.hidden = false;
     const debut = !garde.faits[age].length;
-    el.contenu.innerHTML = picto('copie'); consigne('Construis la même chose que le modèle.', 'Regarde bien le modèle, et construis la même chose sur ton plateau !' + (debut ? ' Appuie sur une case pour y poser un cube.' : ''));
+    el.contenu.innerHTML = picto('copie').replace('<svg', modele(h, i % 6) + '<svg'); consigne('Construis la même chose que le modèle.', 'Regarde bien le modèle, et construis la même chose sur ton plateau !' + (debut ? ' Appuie sur une case pour y poser un cube.' : ''));
     if (debut) aide('Appuie sur une case : le cube tombe où tu vois le cube clair.');
   } else if (d.type === 'compte' || d.type === 'caches') {
     monde.preparer({ W: p.W, D: p.D, hmax: p.hmax, mode: 'toucher' }); pose({ touchable: d.type === 'compte' }); monde.mode('toucher');

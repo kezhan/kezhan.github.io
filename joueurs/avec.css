@@ -1,0 +1,4 @@
+/* le signe « avec qui » (avec.js) : petit et calme ; seul « ensemble » se remarque un peu */
+.avec.avec { display: inline-flex; align-items: center; gap: 5px; padding: 0; margin: 0; font-size: 14px; line-height: 1.15; font-weight: 700; color: #4b5a72; }
+.avec svg { flex: none; width: 28px; height: 21px; }
+.avec.ensemble { color: #8a4b08; }

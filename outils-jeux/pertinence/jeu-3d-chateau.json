@@ -1,0 +1,34 @@
+{
+ "jeu": "jeu-3d-chateau",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "« Touche le pont-levis », et il se baisse pour le chevalier. À 7 ans, on comprend à quoi sert chaque pierre. L’image est juste.",
+ "ensemble": [
+  "Bâtir un château en cubes, avec un pont qui se lève"
+ ],
+ "defauts": [
+  {
+   "ou": "Chacun à sa place (4 ans)",
+   "quoi": "le forgeron et le cheval sont tout petits dans la cour",
+   "fait": "rien changé, un rond jaune les entoure et leur portrait est dans la question"
+  },
+  {
+   "ou": "À quoi ça sert ? (7 ans)",
+   "quoi": "deux réponses sur trois sont absurdes (« une boîte en plastique ») : on trouve par élimination",
+   "fait": "rien changé, l’explication vient après"
+  },
+  {
+   "ou": "Le mot « châtelet »",
+   "quoi": "nouveau pour presque tous",
+   "fait": "rien changé, la question dit « l’entrée fortifiée »"
+  }
+ ]
+}

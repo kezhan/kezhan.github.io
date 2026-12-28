@@ -351,7 +351,7 @@ body[data-age="4"] #aideTexte { font-size: clamp(1.2rem, 2.3vw, 1.5rem); }
   .options.c4, .options.c5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .option { font-size: 1.08rem; padding: 6px 8px; min-height: 54px; border-radius: 16px; }
   .option.image span { font-size: 1.02rem; }
-  .options.c2 .option.nue svg.vignette { max-height: 18vh; }
+  .options.c2 .option.nue svg.vignette { max-height: 17vh; }
   #plateau[data-forme="large"] .options.c4 .option.image svg { max-height: 17vh; }
   .rail { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
   .rail[style*="--nb:5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -564,6 +564,11 @@ body[data-age="4"] #aideTexte { font-size: clamp(1.2rem, 2.3vw, 1.5rem); }
   .affiche { padding: 22px 26px; }
   .histoire { font-size: 1.25rem; } #aujourdhui { font-size: 1.2rem; }
   .age b { font-size: 2rem; } .age > span:last-child { font-size: 1.15rem; }
+}
+/* la tablette de 10 pouces debout (768 x 1024) est plus basse que 820 x 1180 */
+@media (min-width: 700px) and (max-width: 820px) and (min-height: 600px) and (max-height: 1100px) and (orientation: portrait) {
+  .cadre svg { height: 28vh; } #plateau, #plateau[data-forme="large"] { gap: 18px; }
+  #accueil { gap: 14px; } #grandeRoue { width: min(72vw, 33vh); } .affiche { padding: 16px 26px; }
 }
 /* écrans bas ou étroits : les rangements restent à l'horizontale */
 @media (max-height: 599px) and (min-width: 621px) {

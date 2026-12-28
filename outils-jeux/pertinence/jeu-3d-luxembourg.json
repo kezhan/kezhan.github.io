@@ -1,0 +1,33 @@
+{
+ "jeu": "jeu-3d-luxembourg",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "cote",
+  "9": "seul"
+ },
+ "pourquoi": "Bâtir une arche sans colle, enlever le bois, voir si elle tient : très parlant. Dès le deuxième secret, de vrais calculs.",
+ "parent": "Vous lisez l’énigme. Puis serrez des livres entre vos mains : tiennent-ils en l’air ?",
+ "ensemble": [
+  "Les livres qui tiennent en l’air",
+  "Compter ses pas sur 5 mètres",
+  "À finir sur place"
+ ],
+ "defauts": [
+  {
+   "ou": "Un joueur de 4 ou 5 ans",
+   "quoi": "aucune entrée plus simple : après la première arche, on parle de tonnes, de jours et de 308 pas",
+   "fait": "rien changé : un adulte s’arrête à la première arche et au ruban par terre"
+  },
+  {
+   "ou": "À finir sur place",
+   "quoi": "demande d’aller au pont Adolphe, à Luxembourg",
+   "fait": "rien changé, le reste se joue sans y aller"
+  }
+ ]
+}

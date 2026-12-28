@@ -1,0 +1,29 @@
+{
+ "jeu": "calendriers-avent",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Une porte par jour, un mot en cinq langues à écouter. Joli rendez-vous de décembre ; en dehors, il n’a plus son sens.",
+ "ensemble": [
+  "Ouvrir la porte du jour et répéter les mots ensemble"
+ ],
+ "defauts": [
+  {
+   "ou": "Toucher une porte",
+   "quoi": "les petits numéros se touchent mal tant qu’on n’est pas entré dans un village",
+   "fait": "rien changé, les villages ont de grands boutons en bas"
+  },
+  {
+   "ou": "Les étiquettes des villages",
+   "quoi": "écrites tout petit, dans un style de machine",
+   "fait": "rien changé, un petit ne les lit pas"
+  }
+ ]
+}

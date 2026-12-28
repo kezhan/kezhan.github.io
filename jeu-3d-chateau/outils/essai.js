@@ -243,7 +243,7 @@ const souci = (ou, quoi) => { const s = `[${ou}] ${quoi}`; if (!soucis.includes(
     if ((await T()).ecran === 'plan') {
       await page.waitForTimeout(150); await verifie(ou + ' plan'); if (mi === 0 || mi === 7) await capture('plan');
       const ouvertes = await page.evaluate(() => [...document.querySelectorAll('.mission')].map(b => !b.disabled));
-      if (ouvertes.filter(Boolean).length !== mi + 1) souci(ou, 'missions ouvertes : ' + ouvertes.filter(Boolean).length + ' au lieu de ' + (mi + 1));
+      if (ouvertes.filter(Boolean).length !== 8) souci(ou, 'missions ouvertes : ' + ouvertes.filter(Boolean).length + ' au lieu de 8 : rien n’est fermé');
       await page.evaluate(() => document.querySelector('.mission.suivante').scrollIntoView({ block: 'center' })); await page.waitForTimeout(100); await tapeSur('.mission.suivante');
     }
     await attendsQue(i => { const e = window.chateauTest.etat(); return e.ecran === 'jeu' && e.mission === i + 1; }, mi);
