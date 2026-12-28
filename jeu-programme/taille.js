@@ -41,7 +41,7 @@
     });
   }
   function embleme() { var e = scene.querySelector('.embleme'); if (e && !GRAND.matches && deborde()) e.remove(); }
-  function basse() { if (!GRAND.matches && !scene.classList.contains('compacte') && R.scrollHeight > R.clientHeight + 2 && scene.querySelector('.boites, .suivi, .signe, .relier')) scene.classList.add('compacte'); }      // sur un téléphone, une page trop pleine abaisse les casiers et les marches (parlants.css)
+  function basse() { if (!GRAND.matches && !scene.classList.contains('compacte') && R.scrollHeight > R.clientHeight && scene.querySelector('.boites, .suivi, .signe, .relier')) scene.classList.add('compacte'); }      // sur un téléphone, une page trop pleine abaisse les casiers et les marches (parlants.css)
   function serrer() { if (zone.hidden) return; embleme(); cartesEntieres(); basse(); if (!GRAND.matches) return; uneLigne(); while (n < PAS.length - 1 && deborde()) { n++; mettre(); } motsEntiers(); }
   function neuve() { n = UN; mettre(); if (GRAND.matches && !zone.hidden) { grandir(); } serrer(); }
   new MutationObserver(function () { if (zone.hidden && n !== UN) neuve(); else serrer(); }).observe(zone, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });

@@ -26,6 +26,7 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 | Changer de joueur sans rien perdre | `node joueurs/outils/changer.js` |
 | L'accueil du cahier, sa carte des familles et ses ponts entre lignes (`jeu-programme/familles.js`) | `node jeu-programme/outils/chemin.js` |
 | Les gestes du cahier au vrai doigt : fils tirés, casiers, escalier, signe « reprendre » (`jeu-programme/parlants.css`) | `node jeu-programme/outils/parlants.js` |
+| Le cahier sur téléphone : relier, ranger, trier, ordre et frise tiennent jusqu’à « Vérifier », toutes les étiquettes posées. Mesurer la question remplie : vide, elle tenait souvent, pleine, elle défilait | `node jeu-programme/outils/tient.js` (`--classe=…`, `--tirages=3`) |
 | Chercher et vérifier une vidéo | `python3 outils-jeux/youtube.py "…"` |
 | Les phrases luxembourgeoises et leurs sons | `node jeu-langues/outils/phrases_lod.js` |
 | L'icône de l'application | `node jeux/outils/icone.js ilot-nature` |
