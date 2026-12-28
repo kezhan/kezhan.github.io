@@ -51,6 +51,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [V6](tickets/V6.md) Fewer deployments: collect in pre-prod, go online twice a day
 - [K43](tickets/K43.md) Seed: who decides the price? Several sellers
 - [K44](tickets/K44.md) Seed: can you think it without the word?
 - [K45](tickets/K45.md) Seed: is there a biggest number? Infinity

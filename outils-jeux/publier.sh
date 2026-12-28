@@ -1,17 +1,30 @@
 #!/bin/bash
-# bash outils-jeux/publier.sh : arbre propre exigé. Réunit origin/master (sans rebase), pousse master et la branche du moment, attend le déploiement, compare le site en ligne aux fichiers.
-# N'emploie jamais la force. Demande : git, curl, et gh déjà connecté.
+# bash outils-jeux/publier.sh            : arbre propre exigé. Réunit origin/pre-prod et origin/master (sans rebase), pousse pre-prod et la branche du moment. Rien ne part en ligne.
+# bash outils-jeux/publier.sh en-ligne   : la même réunion, puis pousse master : le site se déploie. Deux fois par jour au plus : refusé si le dernier déploiement a moins de six heures.
+# bash outils-jeux/publier.sh panne      : comme en-ligne, sans attendre. Seulement si le site en ligne est cassé.
+# bash outils-jeux/publier.sh quand      : dit l'âge du dernier déploiement, et ne touche à rien.
+# N'emploie jamais la force. Demande : git, curl, et gh déjà connecté. Pourquoi : outils-jeux/tickets/roles/coordonner.md, « Le chemin vers le site ».
 cd "$(dirname "$0")/.." || exit 1
-R=repos/kezhan/kezhan.github.io/actions; U=https://kezhan.github.io; B=$(git branch --show-current)
+R=repos/kezhan/kezhan.github.io/actions; U=https://kezhan.github.io; B=$(git branch --show-current); MODE=${1:-pre-prod}; ATTENTE=6
+case "$MODE" in pre-prod|en-ligne|panne|quand) ;; *) echo "Inconnu : $MODE. Choix : rien, en-ligne, panne, quand."; exit 1;; esac
+if [ "$MODE" != pre-prod ]; then
+  git fetch -q origin master
+  D=$(gh api "$R/runs?branch=master&per_page=1" --jq '.workflow_runs[0].created_at' 2>/dev/null); T=$(date -d "${D:-x}" +%s 2>/dev/null) || T=$(git log -1 --format=%ct origin/master)
+  M=$(( ($(date +%s) - T) / 60 )); echo "Dernier déploiement : il y a $((M / 60)) h $((M % 60)) min."
+  [ "$MODE" = quand ] && exit 0
+  [ "$MODE" = en-ligne ] && [ $M -lt $((ATTENTE * 60)) ] && { echo "Trop tôt : $ATTENTE heures entre deux déploiements. Le travail attend dans pre-prod (bash outils-jeux/publier.sh)."; exit 1; }
+fi
 [ -z "$(git status --porcelain)" ] || { echo "Il reste des fichiers non commités."; exit 1; }
 for i in 1 2 3; do
-  git fetch -q origin master; A=$(git rev-parse origin/master)
-  git merge -q --no-edit origin/master || { echo "CONFLIT : résoudre, git add, git commit --no-edit, puis relancer."; git status --short | grep '^U\|^.U'; exit 1; }
-  git push -q origin HEAD:master && break
+  git fetch -q origin master; git fetch -q origin pre-prod; A=$(git rev-parse origin/master)
+  for b in pre-prod master; do git merge -q --no-edit "origin/$b" || { echo "CONFLIT avec $b : résoudre, git add, git commit --no-edit, puis relancer."; git status --short | grep '^U\|^.U'; exit 1; }; done
+  git push -q origin HEAD:pre-prod && break
 done
-[ -n "$B" ] && [ "$B" != master ] && git push -q origin "HEAD:$B"
-H=$(git rev-parse HEAD); git fetch -q origin master
-[ "$(git rev-parse origin/master)" = "$H" ] && echo "Poussé : $H" || { echo "master n'est pas à jour."; exit 1; }
+H=$(git rev-parse HEAD); [ -n "$B" ] && [ "$B" != master ] && [ "$B" != pre-prod ] && git push -q origin "HEAD:$B"
+git fetch -q origin pre-prod; [ "$(git rev-parse origin/pre-prod)" = "$H" ] && echo "Dans pre-prod : $H" || { echo "pre-prod n'est pas à jour."; exit 1; }
+[ "$MODE" = pre-prod ] && { echo "Rien n'est parti en ligne."; exit 0; }
+git push -q origin HEAD:master; git fetch -q origin master
+[ "$(git rev-parse origin/master)" = "$H" ] && echo "Poussé en ligne : $H" || { echo "master n'est pas à jour."; exit 1; }
 for i in $(seq 36); do
   r=$(gh api "$R/runs?head_sha=$H&per_page=1" --jq '.workflow_runs[0]|.status+" "+(.conclusion//"")')
   case "$r" in completed*) break;; esac; sleep 12
