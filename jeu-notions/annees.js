@@ -63,7 +63,7 @@
     if (!u.firstChild) u.appendChild(el('li', 'Je n’ai rien trouvé sur cette idée, à cette classe, dans les textes que j’ai lus.'));
   }
   function aller(n, c, parler) {
-    var autre = n !== ici; ici = n; etape = n.etapes.filter(function (e) { return e.c === c; })[0] || n.etapes[0]; rang = etape.c; taire(); if (autre) recit = false; var k = n.etapes.indexOf(etape), cl = X.classes[rang], z = $('#liens');
+    var autre = n !== ici; ici = n; etape = n.etapes.filter(function (e) { return e.c === c; })[0] || n.etapes[0]; rang = etape.c; taire(); if (autre) recit = false; var k = n.etapes.indexOf(etape), cl = X.classes[rang], z = $('#ponts');
     try { history.replaceState(null, '', location.pathname + location.search + '#' + n.id + '-' + rang); } catch (e) { /* adresse gardée */ }
     document.querySelectorAll('#notions button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.n === n.id)); }); if (autre) ruban(); document.querySelectorAll('#fil button').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.c === rang)); });
     $('#classe').textContent = cl[0]; $('#ailleurs').textContent = cl[1] + ' en Angleterre, ' + cl[2] + ' au Luxembourg'; $('#neuf').textContent = joli(etape.neuf); poser(); textes(); voisine($('#vient'), n.etapes[k - 1], 'Ça vient de là. '); voisine($('#mene'), n.etapes[k + 1], 'Et après. ');
