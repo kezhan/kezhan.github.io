@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Avec mes briques</title>
 <script src="../joueurs/joueurs.js"></script>
-<script src="../joueurs/missions.js?v=5"></script>
-<meta name="description" content="Dis quelles briques tu as : le jeu te propose des modèles qui n’utilisent que celles-là, étape par étape, en 3D que l’on tourne. Puis on cherche pourquoi un mur se casse, combien de façons d’assembler deux briques, et comment un pont porte.">
+<script src="../joueurs/missions.js?v=6"></script>
+<meta name="description" content="Dis quelles briques tu as : le jeu te propose des modèles qui n’utilisent que celles-là, étape par étape, en 3D que l’on tourne. Puis on cherche pourquoi un mur se casse, combien de façons d’assembler deux briques, comment un pont porte, jusqu’où une pile peut pencher ; et on essaie sur la vraie table.">
 <meta name="theme-color" content="#2b4f86">
 <link rel="icon" href="data:,">
 <link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body data-ecran="accueil">
 <header>
@@ -32,12 +32,16 @@
   </section>
 </main>
 <div id="feuille" role="dialog" aria-modal="true" hidden><div id="page"></div></div>
-<script src="pieces.js?v=1"></script>
+<script src="../joueurs/briques.js?v=1"></script>
+<script src="pieces.js?v=2"></script>
 <script src="modeles.js?v=1"></script>
 <script src="dessins.js?v=1"></script>
 <script src="../jeu-pays/voix.js?v=1"></script>
 <script src="enigmes.js?v=1"></script>
-<script src="jeu.js?v=1"></script>
+<script src="lois-pile.js?v=1"></script>
+<script src="essais.js?v=1"></script>
+<script src="pile.js?v=1"></script>
+<script src="jeu.js?v=2"></script>
 <noscript><p>Ce jeu a besoin de JavaScript.</p></noscript>
 </body>
 </html>

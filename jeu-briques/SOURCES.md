@@ -14,7 +14,23 @@ Ticket H23, 28 décembre 2026. Aucune marque n'est nommée dans le jeu ; aucun m
 | Avancer pierre par pierre au-dessus du vide s'appelle un encorbellement | définition courante de l'architecture, à relire dans un dictionnaire |
 | Petites pièces : jamais avant 3 ans | la même règle que dans `joueurs/jouets-liste.js` ; c'est l'avertissement habituel des jouets à petits éléments |
 
+## Les six essais sur la vraie table (ticket H24, 28 décembre 2026)
+Tous les nombres sont refaits par `outils/preuves.js`, sans les formules du jeu : en nombres entiers, en essayant toutes les piles.
+
+| Ce que le jeu dit | D'où |
+|---|---|
+| Posés : 1/2, 1/4, 1/6, 1/8 de longueur ; trois livres 11/12, quatre 25/24 | calculé, et retrouvé par recherche complète au vingt-quatrième de livre (un objet par étage). La même suite : [Block-stacking problem](https://en.wikipedia.org/wiki/Block-stacking_problem), lu en extrait |
+| Pour dépasser de deux longueurs, 31 livres ; de trois, 227 | calculé en fractions exactes. Avec plusieurs objets par étage et des contrepoids on va plus loin ([M. Paterson et U. Zwick](https://arxiv.org/pdf/0710.2357), lu en extrait) : le jeu parle d'un seul par étage |
+| Léger en haut, lourd en bas : plus loin ; l'inverse : moins loin | calculé |
+| Emboîtées, un seul corps : 4 plots et un tiers avec trois briques, 5 plots et demi avec quatre | calculé en essayant tous les décalages. Vrai si aucun plot ne lâche ; le jeu le demande après l'essai |
+| 14, 30 et 91 briques ; équerres de 1, 3, 5, 7 | compté |
+| La première grande pyramide d'Égypte : six étages de pierre, à Saqqarah, il y a plus de 4 600 ans | [Larousse](https://www.larousse.fr/encyclopedie/images/Imhotep_pyramide_de_Djoser_Saqqarah/1314794) et [World History Encyclopedia](https://www.worldhistory.org/trans/fr/2-862/pyramide-a-degres-de-djeser-a-saqqarah/), lus en extrait : six degrés confirmés, la date (vers 2670 à 2650 av. J.-C.) à relire. Ses étages sont des rectangles, pas des carrés : le jeu dit « ressemblait à cela » |
+| Moitié de corde, octave ; deux tiers, quinte ; « les Grecs en parlaient déjà » | loi des cordes ([Mersenne](https://en.wikipedia.org/wiki/Mersenne%27s_laws)) et la tradition de Pythagore, lues en extrait. Vrai à tension égale : un vrai élastique se tend un peu quand on le soulève, le jeu ne promet donc que « plus aigu » sur la boîte |
+
+
 ## Ce que le calcul simplifie
+- Les livres sont rigides, pareils, et ne glissent pas. En vrai, on s'arrête avant la limite, les bords sont ronds, le dos est plus lourd : ces écarts sont la dernière question de l'essai.
+- Une vraie brique posée sur le côté garde ses plots d'un côté : le milieu de son poids n'est pas tout à fait au centre. À essayer.
 - Le poids d'une pièce suit son volume (une pièce de toit : 65 %). Les vraies sont creuses : c'est proche, pas exact. Le jeu le dit aux parents.
 - Une pièce qui dépasse de plus de la moitié doit tenir par deux plots au moins. La force d'un plot n'est pas mesurée : ni l'usure des pièces, ni un choc.
 - La pomme pèse comme soixante briques de 2 × 4 (150 g à peu près). Que le pont à la brique jaune la porte en vrai n'a pas été essayé ici.
