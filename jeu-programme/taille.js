@@ -1,5 +1,5 @@
 /* Sur une tablette, la question remplit la page sans jamais défiler : on part de la grande taille (--u, tablette.css) ; une question courte grandit encore ; tant que ça dépasse, on baisse par petits pas la hauteur des figures (--f), puis tout le reste (--k).
- * Dans une même question on ne fait que baisser : rien ne bouge sous le doigt. Sur un téléphone, rien ne change de taille ; seul le dessin de la ligne (.embleme) s'en va s'il n'a pas la place. */
+ * Dans une même question on ne fait que baisser : rien ne bouge sous le doigt. Sur un téléphone, rien ne change de taille ; seul le dessin de la ligne (.embleme) s'en va s'il n'a pas la place, et les casiers, les marches et le signe « reprendre » se font plus bas. */
 (function () {
   'use strict';
   var R = document.documentElement, GRAND = window.matchMedia('(min-width: 700px) and (min-height: 650px)'), PAS = [[1.75, 1], [1.6, 1], [1.45, 1], [1.3, 1], [1.15, 1], [1, 1], [1, 0.93], [1, 0.86], [1, 0.8], [0.95, 0.8], [0.9, 0.78], [0.85, 0.75], [0.8, 0.72], [0.75, 0.68], [0.7, 0.64], [0.65, 0.6]], UN = 5, n = UN, zone = document.getElementById('jeu'), scene = document.getElementById('scene');
@@ -12,7 +12,7 @@
     [].forEach.call(scene.querySelectorAll('.vue > *, .reponse > *'), function (e) { var r = e.getBoundingClientRect(); if (!r.width || !r.height) return; h = Math.min(h, r.top); b = Math.max(b, r.bottom); [].forEach.call(e.children, function (x) { var y = x.getBoundingClientRect(); if (y.width) { g = Math.min(g, y.left); d = Math.max(d, y.right); } }); });
     return b - h > S.height - Math.max(70, S.height * 0.16) || g < S.left + 8 || d > S.right - 8;
   }
-  function serres() { return [].some.call(scene.querySelectorAll('.choix button'), function (b) { return b.scrollWidth > b.clientWidth + 1; }); }      // un mot plus large que son bouton
+  function serres() { return [].some.call(scene.querySelectorAll('.choix button, .relier button'), function (b) { return b.scrollWidth > b.clientWidth + 1; }); }      // un mot plus large que son bouton
   function grandir() {
     if (scene.matches('.bilan, .petit-pas')) return; var r0 = rangees().join(), haut = scene.querySelector('.touches, .main') ? 3 : 0;
     for (n = haut; n < UN; n++) { mettre(); if (!deborde() && !pleine() && !serres() && rangees().join() === r0) return; } mettre();
@@ -33,9 +33,10 @@
     });
   }
   function embleme() { var e = scene.querySelector('.embleme'); if (e && !GRAND.matches && deborde()) e.remove(); }
-  function serrer() { if (zone.hidden) return; embleme(); if (!GRAND.matches) return; uneLigne(); while (n < PAS.length - 1 && deborde()) { n++; mettre(); } motsEntiers(); }
+  function basse() { if (!GRAND.matches && !scene.classList.contains('compacte') && R.scrollHeight > R.clientHeight + 2 && scene.querySelector('.boites, .suivi, .signe, .relier')) scene.classList.add('compacte'); }      // sur un téléphone, une page trop pleine abaisse les casiers et les marches (parlants.css)
+  function serrer() { if (zone.hidden) return; embleme(); basse(); if (!GRAND.matches) return; uneLigne(); while (n < PAS.length - 1 && deborde()) { n++; mettre(); } motsEntiers(); }
   function neuve() { n = UN; mettre(); if (GRAND.matches && !zone.hidden) { grandir(); } serrer(); }
   new MutationObserver(function () { if (zone.hidden && n !== UN) neuve(); else serrer(); }).observe(zone, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
-  window.addEventListener('resize', function () { zone.querySelectorAll('.vue > .grand').forEach(function (e) { e.style.whiteSpace = e.style.fontSize = ''; }); zone.querySelectorAll('.choix[data-serre]').forEach(function (z) { delete z.dataset.serre; z.querySelectorAll('button, .mot').forEach(function (b) { b.style.fontSize = ''; }); }); neuve(); });
+  window.addEventListener('resize', function () { zone.querySelectorAll('.vue > .grand').forEach(function (e) { e.style.whiteSpace = e.style.fontSize = ''; }); zone.querySelectorAll('.choix[data-serre]').forEach(function (z) { delete z.dataset.serre; z.querySelectorAll('button, .mot').forEach(function (b) { b.style.fontSize = ''; }); }); scene.classList.remove('compacte'); neuve(); });
   window.Taille = { neuve: neuve, pas: function () { return PAS[n][0]; } };
 })();

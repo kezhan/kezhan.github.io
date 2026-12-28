@@ -3,7 +3,7 @@
  *   fondre    tuiles [lettres], options, bon : pousser les lettres l'une contre l'autre, puis trouver le dessin qui commence pareil
  *   poser     bon [étiquettes, dans l'ordre], tuiles (avec des intrus), cases [« ? » à remplir, ou une lettre muette déjà posée], phrase : écrire un mot, ou ranger une phrase
  *   accorder  mots [[formes]…], depart, bon : toucher un mot le change
- *   relier    gauche, droite, bon [à quelle étiquette de droite va chaque élément de gauche]
+ *   relier    gauche, droite, bon [à quelle étiquette de droite va chaque élément de gauche] : on tire un fil du doigt, ou on touche une carte, puis l'autre
  *   ranger    boites, items [{ v, t, b }] : une étiquette à la fois, dans la bonne boite ; seul : la voix ne lit pas les étiquettes ; court : ce qui s'écrit dans la boite
  *   eclair    mot, duree (millisecondes), options, bon : le mot passe, puis on le retrouve ; on peut le revoir autant qu'on veut
  *   lecture   texte, question, options, bon : lire d'une traite, le texte se cache, puis répondre ; on peut relire */
@@ -15,7 +15,7 @@
 
   G.tambour = function (z, vue, q, g) {
     var n = 0, m = function () { $('.coups', z).innerHTML = [0, 1, 2, 3, 4].map(function (i) { return '<i class="' + (i < n ? 'ok' : '') + '"></i>'; }).join(''); $('.reprendre', z).disabled = !n; pret(n > 0); };
-    z.innerHTML = '<button type="button" class="tambour" data-k="+" aria-label="Frapper un coup">' + monde.Exos.image('tambour') + '</button><div class="coups" aria-live="polite"></div><button type="button" class="reprendre" data-k="-">Effacer un coup</button>';
+    z.innerHTML = '<button type="button" class="tambour" data-k="+" aria-label="Frapper un coup">' + monde.Exos.image('tambour') + '</button><div class="coups" aria-live="polite"></div>' + G.signe('-', 'Effacer un coup');
     g.verifier(function () { g.juger(n === q.bon, function () { n = q.bon; m(); }, function () { n = 0; m(); }); }); m();
     g.toucher(z, function (k, b) { n = Math.max(0, Math.min(5, n + (k === '+' ? 1 : -1))); if (k === '+') { g.coup(); b.classList.remove('frappe'); void b.offsetWidth; b.classList.add('frappe'); } m(); });
   };
@@ -53,16 +53,42 @@
     g.toucher(z, function (k) { c[+k] = (c[+k] + 1) % q.mots[+k].length; g.tic(); m(); var b = $('[data-k="' + k + '"]', z); if (b) b.focus({ preventScroll: true }); });
   };
 
+  // tirer un fil du doigt, d'une attache jusqu'à une carte d'en face ; sans bouger, c'est un simple toucher. debut(carte), fin(carte, carte d'en face)
+  function tirerFil(z, g, debut, fin) {
+    var o = null, S = 'http://www.w3.org/2000/svg';
+    function vise(e) { var c = document.elementFromPoint(e.clientX, e.clientY); c = c && c.closest('[data-depot]'); return c && z.contains(c) && c.dataset.depot[0] !== o.k[0] ? c : null; }
+    function lacher(e, rien) {
+      if (!o) return; var x = o, c = x.fil && !rien ? vise(e) : null; o = null; if (!x.fil) return; x.fil.remove(); if (x.vu) x.vu.classList.remove('vise'); x.b.classList.remove('tire'); z.dataset.glisse = '1'; setTimeout(function () { delete z.dataset.glisse; }, 0); if (c) fin(x.k, c.dataset.depot);
+    }
+    z.addEventListener('pointerdown', function (e) { var b = e.target.closest('[data-depot]'); if (o || !b || b.disabled || !g.actif()) return; o = { b: b, k: b.dataset.depot, x: e.clientX, y: e.clientY, id: e.pointerId }; });
+    z.addEventListener('pointermove', function (e) {
+      if (!o || e.pointerId !== o.id) return; if (!o.fil) { if (Math.hypot(e.clientX - o.x, e.clientY - o.y) < 9) return; o.svg = $('.relier > svg', z); o.fil = document.createElementNS(S, 'path'); o.fil.setAttribute('class', 'tendu' + (o.k[0] === 'g' ? ' trait' + o.k[1] : '')); o.svg.appendChild(o.fil); o.b.classList.add('tire'); debut(o.k); try { z.setPointerCapture(e.pointerId); } catch (x) { /* souris déjà relâchée */ } }
+      var R = o.svg.getBoundingClientRect(), B = o.b.getBoundingClientRect(), a = o.k[0] === 'g' ? 0 : 100, c = (B.top + B.height / 2 - R.top) / R.height * 100, x = (e.clientX - R.left) / R.width * 100, y = (e.clientY - R.top) / R.height * 100, v = vise(e), n = function (t) { return t.toFixed(2); };
+      if (v !== o.vu) { if (o.vu) o.vu.classList.remove('vise'); if (v) v.classList.add('vise'); o.vu = v; }
+      if (v) { var V = v.getBoundingClientRect(); x = 100 - a; y = (V.top + V.height / 2 - R.top) / R.height * 100; }      // près d'une carte, le fil s'y accroche déjà
+      o.fil.setAttribute('d', 'M' + a + ' ' + n(c) + 'C' + n(a + (x - a) * 0.4) + ' ' + n(c + 5) + ' ' + n(a + (x - a) * 0.6) + ' ' + n(y + 5) + ' ' + n(x) + ' ' + n(y)); e.preventDefault();
+    });
+    z.addEventListener('touchmove', function (e) { if (o && o.fil && e.cancelable) e.preventDefault(); }, { passive: false });
+    z.addEventListener('pointerup', function (e) { if (o && e.pointerId === o.id) lacher(e); }); z.addEventListener('pointercancel', function (e) { lacher(e, true); });
+    z.addEventListener('click', function (e) { if (z.dataset.glisse) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  }
+
   G.relier = function (z, vue, q, g) {
     var liens = q.gauche.map(function () { return -1; }), choisi = null, N = q.gauche.length;
-    function bout(o, k, c) { return '<button type="button" data-k="' + k + '" class="' + c + (o.v ? ' img' : '') + (choisi === k ? ' choisi' : '') + '"' + (o.n ? ' aria-label="' + o.n + '"' : '') + '>' + (o.v || o.t) + '</button>'; }
+    function bout(o, k, c) { return '<button type="button" data-k="' + k + '" class="' + c + (o.v ? ' img' : '') + (choisi === k ? ' choisi' : '') + '"' + (o.n ? ' aria-label="' + o.n + '"' : '') + (k[0] === 'g' ? ' data-g="' + k + '"' : '') + ' data-depot="' + k + '">' + (o.v || uni(o.t)) + '<i class="attache' + (k[0] === 'g' ? ' fil' + k[1] : '') + '"></i></button>'; }
+    function uni(t) { return t.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/([A-Za-zÀ-ÿœ])-(?=[A-Za-zÀ-ÿœ])/g, '$1-\u2060'); }      // rien ne se coupe avant un point d'interrogation ni sur un trait d'union, à chaque nouveau dessin
+    // un vrai fil, un peu détendu, d'une attache à l'autre (x et y en parts de l'entre-deux) ; un élément pas encore relié laisse pendre le début du sien
+    function fil(c, a, x, b) { return '<path class="' + c + '" d="M0 ' + a.toFixed(2) + 'C' + (x * 0.4).toFixed(2) + ' ' + (a + 5).toFixed(2) + ' ' + (x * 0.6).toFixed(2) + ' ' + (b + 5).toFixed(2) + ' ' + x.toFixed(2) + ' ' + b.toFixed(2) + '"/>'; }
+    function rang(i) { return (i + 0.5) * 100 / N; }
     var m = function () {
-      z.innerHTML = '<div class="relier"><div>' + q.gauche.map(function (o, i) { return bout(o, 'g' + i, liens[i] < 0 ? '' : 'lien' + i); }).join('') + '</div><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + liens.map(function (d, i) { return d < 0 ? '' : '<path class="trait' + i + '" d="M0 ' + (i + 0.5) * 100 / N + 'L100 ' + (d + 0.5) * 100 / N + '"/>'; }).join('') + '</svg><div>' + q.droite.map(function (o, j) { var i = liens.indexOf(j); return bout(o, 'd' + j, i < 0 ? '' : 'lien' + i); }).join('') + '</div></div>'; pret(liens.indexOf(-1) < 0);
+      z.innerHTML = '<div class="relier"><div>' + q.gauche.map(function (o, i) { return bout(o, 'g' + i, liens[i] < 0 ? '' : 'lien' + i); }).join('') + '</div><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + liens.map(function (d, i) { return d < 0 ? '<path class="bout trait' + i + '" d="M0 ' + rang(i).toFixed(2) + 'c7 0 7 5 14 4s7-5 12-3"/>' : fil('trait' + i, rang(i), 100, rang(d)); }).join('') + '</svg><div>' + q.droite.map(function (o, j) { var i = liens.indexOf(j); return bout(o, 'd' + j, i < 0 ? '' : 'lien' + i); }).join('') + '</div></div>'; pret(liens.indexOf(-1) < 0); $('.relier', z).classList.toggle('defile', document.documentElement.scrollHeight > document.documentElement.clientHeight + 1);
     };
     g.verifier(function () { var faux = liens.filter(function (d, i) { return d !== q.bon[i]; }).length; g.juger(!faux, function () { liens = q.bon.slice(); m(); }, function () { liens = liens.map(function (d, i) { return d === q.bon[i] ? d : -1; }); m(); }); if (faux) g.conseil('Les traits qui restent sont justes. Cherche les autres.'); }); m();
+    function lier(a, b) { liens = liens.map(function (d, x) { return x === a || d === b ? -1 : d; }); liens[a] = b; choisi = null; }
+    tirerFil(z, g, function (k) { var o = q[k[0] === 'g' ? 'gauche' : 'droite'][+k[1]]; if (o.dit) g.dire(o.dit); }, function (k, l) { lier(+(k[0] === 'g' ? k : l)[1], +(k[0] === 'g' ? l : k)[1]); g.tic(); m(); });
     g.toucher(z, function (k) {
       var i = +k[1], o = q[k[0] === 'g' ? 'gauche' : 'droite'][i]; g.tic();
-      if (choisi && choisi[0] !== k[0]) { var a = k[0] === 'g' ? i : +choisi[1], b = k[0] === 'g' ? +choisi[1] : i; liens = liens.map(function (d, x) { return x === a || d === b ? -1 : d; }); liens[a] = b; choisi = null; } else choisi = choisi === k ? null : k;
+      if (choisi && choisi[0] !== k[0]) { var a = k[0] === 'g' ? i : +choisi[1], b = k[0] === 'g' ? +choisi[1] : i; lier(a, b); } else choisi = choisi === k ? null : k;
       m(); if (o.dit && choisi) g.dire(o.dit); if (liens.indexOf(-1) >= 0) { var f = $('[data-k="' + k + '"]', z); if (f) f.focus({ preventScroll: true }); }
     });
   };
@@ -70,11 +96,11 @@
   G.ranger = function (z, vue, q, g) {
     var ou = q.items.map(function () { return -1; }), ordre = [], dit = -1;
     var m = function () {
-      var i = ou.indexOf(-1), o = q.items[i]; z.innerHTML = '<p class="etiquette' + (o && o.v ? ' img' : '') + '">' + (o ? (o.v || '') + '<b>' + o.t + '</b>' : 'Tout est rangé.') + '</p><div class="boites n' + q.boites.length + '">' + q.boites.map(function (b, j) { return '<button type="button" data-k="' + j + '"><b>' + b.replace('personnification', 'personni&shy;fication') + '</b><span>' + q.items.filter(function (x, a) { return ou[a] === j; }).map(function (x) { return x.v || '<em>' + (x.court || x.t) + '</em>'; }).join('') + '</span></button>'; }).join('') + '</div><button type="button" class="reprendre" data-k="x"' + (ordre.length ? '' : ' disabled') + '>Reprendre le dernier</button>';
+      var i = ou.indexOf(-1), o = q.items[i]; z.innerHTML = '<p class="etiquette' + (o && o.v ? ' img' : '') + '"' + (o ? ' data-g="' + i + '"' : '') + '>' + (o ? (o.v || '') + '<b>' + o.t + '</b>' : 'Tout est rangé.') + '</p><div class="boites n' + q.boites.length + '">' + q.boites.map(function (b, j) { return '<button type="button" data-k="' + j + '" data-depot="' + j + '"><b>' + b.replace('personnification', 'personni&shy;fication') + '</b><span>' + q.items.filter(function (x, a) { return ou[a] === j; }).map(function (x) { return x.v || '<em>' + (x.court || x.t) + '</em>'; }).join('') + '</span></button>'; }).join('') + '</div>' + G.signe('x', 'Reprendre le dernier', !ordre.length);
       pret(i < 0); if (o && !q.seul && dit >= 0 && dit !== i) g.dire(o.dit || o.t); dit = i;
     };
     g.verifier(function () { var faux = q.items.filter(function (o, i) { return ou[i] !== o.b; }).length; if (faux) dit = -1; g.juger(!faux, function () { ou = q.items.map(function (o) { return o.b; }); m(); }, function () { q.items.forEach(function (o, i) { if (ou[i] !== o.b) { ou[i] = -1; ordre = ordre.filter(function (x) { return x !== i; }); } }); m(); }); if (faux) g.conseil(faux > 1 ? faux + ' étiquettes ne sont pas à leur place. Range-les encore.' : 'Une étiquette n’est pas à sa place. Range-la encore.'); }); m();
-    g.toucher(z, function (k) { var i = ou.indexOf(-1); if (k === 'x') { if (ordre.length) ou[ordre.pop()] = -1; } else if (i >= 0) { ou[i] = +k; ordre.push(i); } g.tic(); m(); });
+    g.toucher(z, function (k) { var i = ou.indexOf(-1); if (k === 'x') { if (ordre.length) ou[ordre.pop()] = -1; } else if (i >= 0) { ou[i] = +k; ordre.push(i); } g.tic(); G.garderPlace(z, k, m); }); G.glissable(z, g, function (i, d) { if (d === null || ou[+i] >= 0) return; ou[+i] = +d; ordre.push(+i); g.tic(); m(); });
   };
 
   function choisir(z, q, g, k, b, montrer) { if (b.disabled) return; var ok = +k === q.bon; b.classList.add(ok ? 'bon' : 'faux'); if (!ok) b.disabled = true; g.juger(ok, function () { $('.choix [data-k="' + q.bon + '"]', z).classList.add('bon'); if (montrer) montrer(); }); if (ok && montrer) montrer(); }

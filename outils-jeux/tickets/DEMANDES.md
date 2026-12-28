@@ -4,6 +4,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 
 | Demande | Où elle en est |
 |---|---|
+| Le cahier de l’école : les gestes « un peu secs » deviennent parlants (un fil que l’on tire, de vrais casiers, un escalier ou une frise, un signe pour reprendre) ; et quatre dessins à nommer d’un coup d’œil : nez, canard, souris et rat, souris d’ordinateur (28 décembre) | Fait : tickets [GR24](FAIT.md) et [P14](FAIT.md) |
 | Le cahier de l’école : des pages mieux remplies et plus belles, sans texte inutile ; d’abord la vue d’ensemble de chaque classe et de chaque matière (les grandes familles, ce qui est su, ce qui vient), puis entrer ; montrer les liens entre deux lignes quand ils sont vrais (28 décembre) | Fait : [GR20](FAIT.md), la carte des familles et les ponts (`jeu-programme/familles.js`) |
 | Penser à tout : relever la liste officielle des matières, dire ce que le site couvre et ce qui manque, puis combler le premier manque par un jeu neuf (28 décembre) | Fait : [matieres.md](../matieres.md), « Le village qui décide » (`jeu-village`) pour l'enseignement moral et civique, et les tickets W2 à W8 |
 | Calligraphie : aider à corriger, en comparant le tracé au modèle, et dire où ce n'est pas bien fait (28 décembre) | Fait pour les mots : [A14](FAIT.md) ; puis les pleins et les déliés du modèle, et la calligraphie chinoise au pinceau : [A15](FAIT.md). Tout se calcule dans la page |
