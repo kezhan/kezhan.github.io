@@ -4,5 +4,7 @@
 .actions { display: flex; flex-wrap: wrap; gap: 8px; } .actions .action { flex: 1 1 auto; min-width: 84px; padding: 4px 10px; }
 #carte path { stroke: #fff; stroke-width: 5; fill: none; } #info { min-height: 4.1em; }
 @media (max-height: 480px) { .actions .action { min-height: 44px; padding: 4px 8px; } }
+/* téléphone couché : la question, le réglage et toutes les réponses se voient d'un coup, sans défiler */
+@media (orientation: landscape) and (max-height: 480px) { main { grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); } #panneau { font-size: 16px; padding: 6px 12px; gap: 5px; } h1 { font-size: 19px; line-height: 1.05; } .reglage input { height: 44px; margin-block: -4px; } #reponses { gap: 6px; } #reponses button { min-height: 44px; padding: 3px 11px; } #calcul b.f { font-size: 1.1em; } #calcul, #vrai { padding: 6px 11px; } #suite, #calcul { min-width: 0; } #suite { grid-template-columns: minmax(0, 1fr); } #info { min-height: 2.5em; } }
 @media (orientation: portrait) and (max-height: 700px) { .actions .action { min-height: 44px; padding: 4px 8px; } #info { min-height: 2.6em; } }
 @media (orientation: portrait) and (min-width: 641px) { #panneau { gap: 13px; padding: 18px 28px; } }
