@@ -17,7 +17,7 @@
           ['Comment une herbe devient-elle du maïs ?', 'On sème les plus beaux grains, chaque année. Des milliers d’années plus tard, l’épi est énorme.', 'On l’arrose beaucoup, et elle grandit. En un seul été, l’épi devient énorme.', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2664021'],
           ['Et pourquoi cela marche-t-il ?', 'Les petits ressemblent à leurs parents. Un gros épi donne plus souvent de gros épis.', '']], 'Mexique'],
         ['perou', 'Pérou', 't:machu', 'Une ville de pierre, haut dans la montagne : Machu Picchu.', J + 'musee/#machu', [
-          ['Pourquoi les murs tiennent-ils ?', 'Les pierres sont taillées pour s’emboîter. Rien ne les colle.', 'Les pierres sont collées avec un ciment très dur.', 'https://whc.unesco.org/en/list/274'],
+          ['Pourquoi les murs tiennent-ils ?', 'Les pierres sont taillées pour s’emboîter. Presque rien ne les colle.', 'Les pierres sont collées avec un ciment très dur.', 'https://www.history.com/articles/machu-picchu-construction'],
           ['Et pourquoi construire si haut ?', 'C’était sans doute une maison du grand roi inca, loin de la ville. On cherche encore.', '', 'https://whc.unesco.org/en/list/274']], 'Pérou'],
         ['bresil', 'Brésil', 'g:Brésil', 'La plus grande partie de la forêt d’Amazonie pousse ici.', T + 'goutte', [
           ['Pourquoi y pleut-il autant ?', 'Les arbres boivent par les racines et rendent l’eau à l’air. La forêt aide à faire sa pluie.', 'La forêt est au bord de la mer. Toute la pluie vient des vagues.', 'https://www.jpl.nasa.gov/news/new-study-shows-the-amazon-makes-its-own-rainy-season'],
@@ -28,7 +28,7 @@
           ['Et pourquoi d’autres sont-elles rondes ?', 'Elles sont bien plus vieilles. La pluie, le gel et le vent les usent depuis très longtemps.', '']], 'France'],
         ['grece', 'Grèce', 'f:ostrakon', 'À Athènes, on votait déjà il y a 2 500 ans.', F + 'vote', [
           ['Tout le monde votait-il ?', 'Non. Seulement les hommes citoyens : ni les femmes, ni les esclaves, ni les étrangers.', 'Oui. Tous les habitants : les femmes, les hommes, et même les esclaves.', 'https://www.worldhistory.org/Athenian_Democracy/'],
-          ['Et pourquoi écrire sur un pot cassé ?', 'Un bout de pot ne coûte rien. On y écrivait le nom de celui qui devait quitter la ville.', '', 'https://www.worldhistory.org/article/469/ostracism-selective-voting-in-ancient-athens/']], 'Grèce'],
+          ['Et pourquoi écrire sur un pot cassé ?', 'Un bout de pot ne coûte rien. On y écrivait le nom de celui qui devait quitter la ville.', '', 'https://www.worldhistory.org/Ostracism/']], 'Grèce'],
         ['luxembourg', 'Luxembourg', 'g:Luxembourg', 'Ce petit pays a commencé par un château sur un rocher.', J + '3d-chateau/', [
           ['Pourquoi sur un rocher ?', 'De haut, on voit venir de loin. Et c’est difficile à attaquer.', 'La terre y est très bonne. On y fait pousser beaucoup de blé.'],
           ['Et après le château ?', 'Des gens se sont installés autour. Une ville a grandi, puis un pays.', '', 'https://luxembourg.public.lu/en/society-and-culture/history/fondation-du-luxembourg.html']], 'Luxembourg']]],
@@ -45,7 +45,7 @@
       ['oceanie', 'Océanie', 'g:Océanie', '#8a5bd0', 'Des milliers d’îles, dans le plus grand océan.', [
         ['australie', 'Australie', 't:australie', 'Des gens vivent ici depuis 50 000 ans, peut-être plus.', J + '3d-globe/', [
           ['Comment sont-ils venus ?', 'Par la mer ! Même quand l’eau était plus basse, il restait un bras de mer à traverser.', 'À pied ! La mer était si basse qu’on marchait jusque-là sans se mouiller.', 'https://www.washington.edu/news/2017/07/19/artifacts-suggest-humans-arrived-in-australia-earlier-than-thought/'],
-          ['Et pourquoi l’eau était-elle plus basse ?', 'Il faisait bien plus froid. Beaucoup d’eau était de la glace, posée sur la terre.', '']], 'Australie'],
+          ['Et pourquoi l’eau était-elle plus basse ?', 'Il faisait bien plus froid. Beaucoup d’eau était de la glace, posée sur la terre.', '', 'https://reporter.anu.edu.au/all-stories/study-finds-most-likely-route-of-first-humans-into-australia']], 'Australie'],
         ['zelande', 'Nouvelle-Zélande', 't:pirogue', 'La dernière grande terre que des humains ont trouvée.', F + 'etoiles', [
           ['Comment trouver son chemin sans boussole ?', 'Avec les étoiles, les vagues et les oiseaux. Chaque étoile se lève toujours au même endroit.', 'En restant toujours près de la côte. On ne perdait jamais la terre de vue.', 'https://teara.govt.nz/en/when-was-new-zealand-first-settled'],
           ['Et pourquoi au même endroit ?', 'C’est la Terre qui tourne, toujours pareil. Vues d’ici, les étoiles défilent.', '']], 'Nouvelle-Zélande'],
@@ -57,8 +57,8 @@
           ['Pourquoi si près du fleuve ?', 'Autour, c’est le désert. Le Nil donne l’eau, et on peut y cultiver.', 'Il pleut beaucoup près du fleuve. Ailleurs, il fait trop froid.', 'https://www.cia.gov/the-world-factbook/about/archives/2023/countries/egypt'],
           ['Et le lien avec les pyramides ?', 'De l’eau, donc des champs. Des champs, donc de quoi nourrir des milliers d’ouvriers.', '', 'https://www.worldhistory.org/Great_Pyramid_of_Giza/']], 'Égypte'],
         ['mali', 'Mali', 'f:atlas', 'Un roi du Mali a traversé le désert avec tant d’or qu’on en parle encore.', F + 'or', [
-          ['Pourquoi avait-il tant d’or ?', 'Il y avait des mines au sud. Des marchands traversaient le désert : de l’or contre du sel.', 'Des bateaux d’Europe apportaient l’or, et repartaient avec du sable.', 'https://www.worldhistory.org/article/1342/the-gold-trade-of-ancient--medieval-west-africa/'],
-          ['Et pourquoi vouloir du sel ?', 'Le corps en a besoin, et il garde la viande. Loin de la mer, il est rare, donc cher.', '', 'https://www.worldhistory.org/article/1342/the-gold-trade-of-ancient--medieval-west-africa/']], 'Mali'],
+          ['Pourquoi avait-il tant d’or ?', 'Il y avait des mines au sud. Des marchands traversaient le désert : de l’or contre du sel.', 'Des bateaux d’Europe apportaient l’or, et repartaient avec du sable.', 'https://www.worldhistory.org/article/1383/the-gold-trade-of-ancient--medieval-west-africa'],
+          ['Et pourquoi vouloir du sel ?', 'Le corps en a besoin, et il garde la viande. Loin de la mer, il est rare, donc cher.', '', 'https://www.worldhistory.org/article/1383/the-gold-trade-of-ancient--medieval-west-africa']], 'Mali'],
         ['madagascar', 'Madagascar', 'g:Madagascar', 'Une île pleine d’animaux qui ne vivent nulle part ailleurs, comme les lémuriens.', J + '3d-globe/', [
           ['Pourquoi nulle part ailleurs ?', 'L’île est seule depuis des millions et des millions d’années. Ses animaux ont changé de leur côté.', 'On les a apportés en bateau d’Afrique, puis il n’en est plus resté là-bas.', 'https://evolution.berkeley.edu/evolibrary/news/091001_madagascar'],
           ['Et comment y sont-ils venus ?', 'Sans doute sur des radeaux de plantes, poussés par la mer. Personne ne l’a vu !', '', 'https://www.nationalgeographic.com/animals/article/madagascar-wildlife-lemurs-evolution-rafts']], 'Madagascar']]]] },
@@ -98,22 +98,22 @@
       ['modernes', 'Temps modernes', 'c:boussole', '#2f7fb0', 'On traverse les mers, et on regarde plus loin.', [
         ['rencontre', 'Deux mondes', 'f:america', 'Des bateaux traversent l’océan. Deux mondes se croisent.', F + 'rencontre', [
           ['Qu’est-ce qui a traversé ?', 'La tomate et le maïs dans un sens, le blé et le cheval dans l’autre. Et des maladies.', 'La tomate et le maïs sont partis d’Europe. Le blé et le cheval sont venus d’Amérique.', 'https://www.worldhistory.org/Columbian_Exchange/'],
-          ['Était-ce bien pour tout le monde ?', 'Non. Des millions d’habitants des Amériques sont morts, surtout de maladies, et on a pris leurs terres.', '', 'https://www.worldhistory.org/Columbian_Exchange/']]],
+          ['Était-ce bien pour tout le monde ?', 'Non. En Amérique, des millions de gens sont morts, surtout de maladies. On a pris leurs terres.', '', 'https://www.worldhistory.org/Columbian_Exchange/']]],
         ['lunette', 'La lunette', 'c:objet-lunette', 'Galilée tourne une lunette vers le ciel.', J + 'frise/annees.html#lunette', [
           ['Qu’a-t-il vu ?', 'Des montagnes sur la Lune, et quatre petites lunes autour de Jupiter.', 'Des étoiles aussi grosses que la Lune, et des villes sur Mars.', 'https://www.loc.gov/collections/finding-our-place-in-the-cosmos-with-carl-sagan/articles-and-essays/modeling-the-cosmos/galileo-and-the-telescope/'],
           ['Et pourquoi cela change-t-il tout ?', 'Si des lunes tournent autour de Jupiter, alors tout ne tourne pas autour de la Terre.', '', 'https://www.loc.gov/collections/finding-our-place-in-the-cosmos-with-carl-sagan/articles-and-essays/modeling-the-cosmos/galileo-and-the-telescope/']]],
         ['egaux', 'Libres et égaux', 'f:droits1789', 'En France, on écrit que les hommes naissent libres et égaux.', F + 'tetes', [
           ['Qu’est-ce qui n’était pas juste ?', 'Les plus nombreux payaient presque tous les impôts, et comptaient le moins.', 'Tout le monde payait le même impôt, et tout le monde votait.', 'https://alphahistory.com/frenchrevolution/harvest-failures/'],
-          ['Et tout le monde a-t-il été libre ?', 'Pas tout de suite. À Saint-Domingue, les esclaves ont dû se libérer eux-mêmes.', '']]]]],
+          ['Et tout le monde a-t-il été libre ?', 'Pas tout de suite. À Saint-Domingue, les esclaves ont dû se libérer eux-mêmes.', '', 'https://www2.assemblee-nationale.fr/15/evenements/2021/abolition-de-l-esclavage-1794-et-1848/1794-la-premiere-abolition']]]]],
       ['aujourdhui', 'Aujourd’hui', 'c:objet-ordinateur', '#c0405a', 'Les machines, les droits, l’espace. Et toi !', [
         ['vapeur', 'La vapeur', 't:train', 'L’eau qui bout fait avancer des trains.', F + 'vapeur', [
           ['Qu’est-ce qui pousse le train ?', 'L’eau devient vapeur, et la vapeur veut beaucoup plus de place. Alors elle pousse.', 'Le feu souffle vers l’arrière, comme une fusée. Alors le train avance.', 'https://van.physics.illinois.edu/ask/listing/30776'],
-          ['Et qu’est-ce que cela change ?', 'Une machine travaille sans vent, sans rivière et sans cheval. Les usines grandissent.', '', 'https://www.worldhistory.org/Watt_Steam_Engine']]],
-        ['sel', 'Une poignée de sel', 'f:sel', 'En Inde, des gens marchent vers la mer, sans frapper personne.', F + 'sel', [
+          ['Et qu’est-ce que cela change ?', 'Une machine travaille sans vent, sans rivière et sans cheval. Les usines grandissent.', '', 'https://www.worldhistory.org/article/2166/the-steam-engine-in-the-british-industrial-revolution/']]],
+        ['sel', 'Du sel, à pied', 'f:sel', 'En Inde, des gens marchent vers la mer, sans frapper personne.', F + 'sel', [
           ['Pourquoi du sel ?', 'Tout le monde en mange. Et une loi interdisait aux Indiens de ramasser leur propre sel.', 'Il n’y avait plus de sel en Inde. Il fallait en rapporter pour manger.', 'https://southasia.ucla.edu/history-politics/gandhi/dandi-march'],
           ['Et pourquoi sans frapper ?', 'Frapper quelqu’un qui ne frappe pas, cela se voit. Le monde entier a regardé.', '', 'https://southasia.ucla.edu/history-politics/gandhi/dandi-march']]],
         ['lune', 'Sur la Lune', 't:lune', 'Des humains ont marché sur la Lune.', J + '3d-fusee/', [
-          ['Pourquoi y saute-t-on si haut ?', 'La Lune attire six fois moins fort que la Terre.', 'Sur la Lune, rien ne nous attire du tout.'],
+          ['Pourquoi y saute-t-on si haut ?', 'La Lune attire six fois moins fort que la Terre.', 'Sur la Lune, rien ne nous attire du tout.', 'https://www.esa.int/ESA_Multimedia/Images/2021/09/Moon_facts_Gravity'],
           ['Et qui les a aidés ?', 'Des milliers de gens : ils ont calculé, cousu, vissé, vérifié.', '', 'https://www.nasa.gov/mission/apollo-11/']]]]]] },
 
     { id: 'phys', nom: 'Physique et chimie', titre: 'Physique et chimie', forme: 'double', dit: 'Comment ça marche ? La physique. De quoi c’est fait ? La chimie. Elles se touchent !', coeurs: [['Physique', 's:gravitation', '#3f6fd8'], ['Chimie', 'm:fiole', '#2f9d63']],
@@ -159,7 +159,7 @@
           ['Où s’en sert-on ?', 'Dans les éoliennes et les barrages : le vent ou l’eau font tourner la machine.', 'Dans les bougies et les feux de bois : la flamme fait bouger un aimant.'],
           ['Et qui l’a trouvé ?', 'Faraday. Juste avant, Ørsted avait vu l’inverse : un courant fait bouger une boussole.', '', 'https://aps.org/apsnews/2008/07/1820-oersted-electromagnetism']]]], 0],
       ['chaleur', 'Chaleur', 'c:pop-corn', '#f07a2a', 'Elle est sur les deux cartes !', [
-        ['etats', 'Glace, eau, vapeur', 's:fondre', 'La glace, l’eau et la vapeur : la même matière.', K + 'etats', [
+        ['etats', 'La glace fond', 's:fondre', 'La glace, l’eau et la vapeur : la même matière.', K + 'etats', [
           ['Alors, qu’est-ce qui change ?', 'La façon dont ses grains se tiennent : bien serrés, glissants, ou tout à fait libres.', 'Les grains changent. Il y a des grains de glace, des grains d’eau et des grains de vapeur.'],
           ['Et pourquoi la vapeur soulève-t-elle le couvercle ?', 'Ses grains sont très loin les uns des autres. Il lui faut plus de mille fois plus de place.', '', 'https://van.physics.illinois.edu/ask/listing/30776']]],
         ['pull', 'Le pull', 's:pull', 'Un pull ne chauffe pas !', N + 'pull', [
@@ -212,7 +212,7 @@
           ['1 grain, puis 2, puis 4… Et à la dixième case ?', '512 grains !', '20 grains'],
           ['Et pourquoi si vite ?', 'À chaque case, on ajoute autant que tout ce qu’on avait déjà, et même un de plus.', '']]]]],
       ['calculer', 'Calculer', 'c:addition', '#2f9d63', 'Le chemin court, et pourquoi il marche.', [
-        ['malin', 'Le chemin court', 's:distribuer', 'Un calcul long a souvent un raccourci.', N + 'distribuer', [
+        ['malin', 'Le chemin court', 's:distribuer', 'Un calcul long a souvent un raccourci.', J + 'tables/malin.html#neuf', [
           ['9 × 8, vite ?', '10 × 8, moins 8 : 72.', '10 × 8, plus 8 : 88'],
           ['Et pourquoi a-t-on le droit ?', 'Neuf paquets de huit, c’est dix paquets de huit, moins un paquet.', '']]],
         ['fois', 'Fois', 's:paniers', '3 fois 6, c’est autant que 6 fois 3.', N + 'paniers', [

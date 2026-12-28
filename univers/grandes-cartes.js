@@ -101,7 +101,7 @@
   /* ---------- 4. construire : la carte s'est vidée ---------- */
   function construire(c) {
     ecran('construire', c.titre, c.id); var z = el('div', 'construire'), lieu = el('div', 'carte'), P = el('div', 'piece'), ordre = c.forme === 'ruban', l, n = 0, rate = 0, fautes = 0; page.appendChild(met(z, lieu, P));
-    carteVue = window.GrandeCarte(lieu, { forme: c.forme, coeurs: coeurs(c), branches: c.branches.map(function (b) { return ordre ? { id: b.id, nom: '?', html: '?', coul: '#a9b2c8', coeur: b.coeur } : { id: b.id, nom: b.nom, html: I.de(b.img), coul: b.coul, coeur: b.coeur }; }), toucher: poser });
+    var L = c.branches.map(function (b) { return ordre ? { id: b.id, nom: '?', html: '?', coul: '#a9b2c8', coeur: b.coeur } : { id: b.id, nom: b.nom, html: I.de(b.img), coul: b.coul, coeur: b.coeur }; }); carteVue = window.GrandeCarte(lieu, { forme: c.forme, coeurs: coeurs(c), branches: L, toucher: poser });
     if (ordre) c.branches.forEach(function (b, i) { var e = carteVue.noeud(b.id); e.classList.add('vide'); e.setAttribute('aria-label', 'La place ' + (i + 1)); });
     function idees() { ordre = false; n = 0; l = melange([].concat.apply([], c.branches.map(function (b) { return melange(b.idees).slice(0, petit || c.branches.length > 5 ? 1 : 2); }))); }
     if (ordre) { do { l = melange(c.branches); } while (l[0] === c.branches[0]); } else idees();
@@ -111,7 +111,7 @@
       if (!l || n >= l.length) return; var e = carteVue.noeud(id), x = l[n];
       if (id !== cible()) { rate++; fautes++; e.classList.remove('non-la'); void e.offsetWidth; e.classList.add('non-la'); if (rate > 1) carteVue.noeud(cible()).classList.add('aide'); return dit(x.dit + ' ' + (rate > 1 ? 'Regarde ce qui brille.' : 'Alors, où ?')); }
       e.classList.remove('aide');
-      if (ordre) { e.classList.remove('vide'); e.style.setProperty('--c', x.coul); e.querySelector('.gc-dessin').innerHTML = I.de(x.img); e.querySelector('.gc-nom').textContent = x.nom; e.setAttribute('aria-label', x.nom); }
+      if (ordre) { e.classList.remove('vide'); e.style.setProperty('--c', x.coul); e.querySelector('.gc-dessin').innerHTML = I.de(x.img); e.querySelector('.gc-nom').textContent = x.nom; e.setAttribute('aria-label', x.nom); L.forEach(function (y) { if (y.id === id) y.coul = x.coul; }); carteVue.placer(); }
       else { var q = e.querySelector('.poses') || e.firstChild.appendChild(el('span', 'poses')), s = el('span'); s.innerHTML = I.de(x.img); q.appendChild(s); }
       n++; if (n < l.length) return montrer('Oui !'); if (ordre) { idees(); return montrer('Le ruban est dans l’ordre ! Maintenant, les idées.'); } fini();
     }
