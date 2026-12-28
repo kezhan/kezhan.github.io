@@ -143,3 +143,5 @@ window.NotionsParents = {
   cousins: ['Je sais dire notre lien avec le chimpanzé.', 'La fameuse image des singes en file, qui se redressent un à un, est fausse et tenace. Vos cousins ne sont pas vos grands-parents, mais vous avez les mêmes grands-parents : tout est là.'],
   derivegenes: ['Je sais que le hasard aussi fait évoluer les espèces.', 'Dix billes de deux couleurs dans un sac : tirez-en une, notez, remettez, dix fois. Ces dix notes font le sac suivant. En quelques tours, une couleur a disparu, sans aucune raison.']
 };
+// les familles qui portent leur mot aux parents avec elles (fractions.js et la suite)
+if (window.Notions) window.Notions.notions.forEach(function (n) { n.cases.forEach(function (c) { if (c.parents) window.NotionsParents[c.id] = c.parents; }); });

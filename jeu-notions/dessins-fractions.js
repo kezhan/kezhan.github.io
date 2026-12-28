@@ -1,0 +1,46 @@
+/* Les dessins des fractions (ticket K2) : la brioche, les invités, la feuille pliée, la puce. Même règles que dessins.js ; « clavier » dit ce que font les flèches sur une poignée. Contrôle : verifier-maths.js. */
+(function () {
+  'use strict';
+  var O = window.OutilsDessin, V = O.V, txt = O.txt, rect = O.rect, ligne = O.ligne, mele = O.mele, D = window.DessinsNotions, B = 'stroke="' + V.t + '" stroke-width="3" stroke-linejoin="round"';
+  // une part de tarte : du haut, dans le sens de l'horloge, de la fraction u à la fraction v du tour
+  function part(x, y, r, u, v, c, o) { if (v - u > 0.9999) return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '" ' + (o || '') + '/>'; var a = u * 2 * Math.PI, b = v * 2 * Math.PI, p = function (t) { return (x + r * Math.sin(t)).toFixed(1) + ' ' + (y - r * Math.cos(t)).toFixed(1); }; return '<path d="M' + x + ' ' + y + 'L' + p(a) + 'A' + r + ' ' + r + ' 0 ' + (v - u > 0.5 ? 1 : 0) + ' 1 ' + p(b) + 'z" fill="' + c + '" ' + (o || '') + '/>'; }
+  function borne(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function pgcd(a, b) { return b ? pgcd(b, a % b) : a; }
+  function tete(x, y, i) { return '<g><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="14" fill="#f6cfa4" stroke="' + V.t + '" stroke-width="2.5"/><path d="M' + (x - 13).toFixed(1) + ' ' + (y - 5).toFixed(1) + 'q13 -16 26 0q-13 -5 -26 0z" fill="' + ['#8a5a34', '#33253a', '#d98b2b', '#a8432f'][i % 4] + '"/><circle cx="' + (x - 5).toFixed(1) + '" cy="' + (y + 2).toFixed(1) + '" r="2" fill="#33253a"/><circle cx="' + (x + 5).toFixed(1) + '" cy="' + (y + 2).toFixed(1) + '" r="2" fill="#33253a"/><path d="M' + (x - 4).toFixed(1) + ' ' + (y + 7).toFixed(1) + 'q4 4 8 0" stroke="#33253a" stroke-width="2" fill="none"/></g>'; }
+  window.OutilsDessin.part = part; window.OutilsDessin.borne = borne; window.OutilsDessin.pgcd = pgcd;
+
+  D.brioche = function () { return { e: { x: 4, t: 0 }, curseurs: [], boutons: [['Poser l’une sur l’autre', function (e, aller) { aller('t', 1, 900); }], ['Reposer', function (e, aller) { aller('t', 0, 700); }]],
+    aideTirer: 'Tire le couteau pour couper ailleurs.', tirer: function (e, g, x) { e.x = borne(Math.round((x - 60) / 40), 1, 11); e.t = 0; }, clavier: function (e, g, dx) { e.x = borne(e.x + dx, 1, 11); e.t = 0; },
+    vue: function (e) {
+      var g = e.x * 40, d = 480 - g, y = 150, H = 110, ex = mele(12, 0, e.t), dx = mele(60 + g + 12, 60, e.t), dy = mele(y, y - 6, e.t) - 60 * Math.sin(Math.PI * e.t), o = e.t > 0.98;
+      function pain(x, y, l, c, op) { var s = '<g' + (op ? ' opacity="' + op + '"' : '') + '>' + rect(x, y, l, H, c, B + ' rx="16"') + rect(x + 6, y + 8, l - 12, 30, '#fff', 'rx="13" opacity=".35"'); for (var i = 0; i < Math.round(l / 40); i++) s += '<circle cx="' + (x + 13 + i * 40) + '" cy="' + (y + 56 + (i % 2) * 22) + '" r="4" fill="#fff"/><circle cx="' + (x + 28 + i * 40) + '" cy="' + (y + 84 - (i % 2) * 24) + '" r="3.500" fill="#fff"/>'; return s + '</g>'; }
+      var s = '<ellipse cx="300" cy="272" rx="285" ry="24" fill="' + V.f + '"/>' + pain(60 - ex, y, g, '#e59a4b') + pain(dx, dy, d, '#f0bf6a', o ? 0.8 : 0);
+      if (o && g !== d) s += rect(60 + Math.min(g, d), y - 14, Math.abs(g - d), H + 20, 'none', 'stroke="' + V.a + '" stroke-width="5" stroke-dasharray="4 10" stroke-linecap="round" rx="16"') + txt(60 + (g + d) / 2, y - 26, 'en trop', V.a, 24);
+      if (o && g === d) s += txt(420, 212, 'pareil !', V.c, 34);
+      if (e.t < 0.02) s += '<g data-g="x" class="poignee" role="slider" tabindex="0" aria-label="Le couteau" aria-valuemin="1" aria-valuemax="11" aria-valuenow="' + e.x + '">' + rect(60 + g - 47, 30, 94, 250, 'transparent') + '<path d="M' + (60 + g - 9) + ' 116H' + (60 + g + 9) + 'V262q-2 16 -9 20q-9 -10 -9 -30z" fill="#dfe6ee" stroke="' + V.t + '" stroke-width="3" stroke-linejoin="round"/>' + rect(60 + g - 13, 44, 26, 76, '#b5553d', B + ' rx="11"') + '</g>'; return s; },
+    dit: function (e) { return e.t < 0.95 ? 'Les deux parts sont-elles pareilles ?' : e.x === 6 ? 'Elles se recouvrent : ce sont deux moitiés !' : 'L’une dépasse : ce ne sont pas des moitiés.'; } }; };
+
+  D.invites = function () { return { e: { a: 3, b: 4, t: 0 }, curseurs: [['a', 'Invités à gauche', 2, 10, 1], ['b', 'Invités à droite', 2, 10, 1]], boutons: [['Comparer les parts', function (e, aller) { aller('t', 1, 900); }], ['Reposer', function (e, aller) { aller('t', 0, 700); }]],
+    vue: function (e) {
+      function tarte(x, k, c) { var s = '', i, a; for (i = 0; i < k; i++) { a = (i + 0.5) / k * 2 * Math.PI; s += tete(x + 135 * Math.sin(a), 170 - 135 * Math.cos(a), i); } s += '<circle cx="' + x + '" cy="170" r="114" fill="#d79a55" ' + B + '/><circle cx="' + x + '" cy="170" r="102" fill="#f7dfae"/>'; for (i = 0; i < k; i++) s += part(x, 170, 102, i / k, (i + 1) / k, i ? '#f7dfae' : c, 'stroke="#fff" stroke-width="3"'); return s; }
+      var X = mele(451, 149, e.t), s = tarte(149, e.a, V.a) + tarte(451, e.b, e.t > 0.02 ? '#fff3d6' : V.b); if (e.t > 0.02) s += '<g transform="translate(' + (X - 451).toFixed(1) + ' ' + (-40 * Math.sin(Math.PI * e.t)).toFixed(1) + ')">' + part(451, 170, 102, 0, 1 / e.b, V.b, 'stroke="#fff" stroke-width="4" opacity=".85"') + '</g>';
+      return s + txt(149, 262, '1/' + e.a, '#7a3a1f', 30) + txt(451, 262, '1/' + e.b, '#1f4f80', 30); },
+    dit: function (e) { return e.a === e.b ? 'Autant d’invités, donc des parts pareilles.' : '1/' + Math.min(e.a, e.b) + ' est plus grand que 1/' + Math.max(e.a, e.b); } }; };
+
+  D.feuillepliee = function () { return { e: { a: 1, b: 2, k: 1, t: 0 }, curseurs: [['b', 'Colonnes', 2, 5, 1], ['a', 'Colonnes peintes', 1, 5, 1]], boutons: [['Plier encore', function (e, aller) { if (e.k < 4) { e.k++; e.t = 0; aller('t', 1, 1100); } }], ['Tout déplier', function (e) { e.k = 1; e.t = 0; }]],
+    vue: function (e) {
+      if (e.a > e.b) e.a = e.b; var k = e.t > 0 && e.t < 0.5 ? e.k - 1 : e.k, i, L = 380, H = 270, x = 110, y = 24, p = Math.max(0.12, 1 - 0.88 * Math.sin(Math.PI * e.t)), s = rect(x + 6, y + 8, L, H, V.d, 'opacity=".25" rx="4"') + rect(x, y, L, H, '#fffdf4');
+      s += rect(x, y, L * e.a / e.b, H, V.a, 'opacity=".9"'); for (i = 1; i < e.b; i++) s += ligne(x + L * i / e.b, y, x + L * i / e.b, y + H, '#2b3358', 4); for (i = 1; i < k; i++) s += ligne(x, y + H * i / k, x + L, y + H * i / k, '#2b3358', 3, 'stroke-dasharray="9 8"'); s += rect(x, y, L, H, 'none', B);
+      return '<g transform="translate(0 ' + (159 * (1 - p)).toFixed(1) + ') scale(1 ' + p.toFixed(3) + ')">' + s + '</g>' + txt(55, 150, e.a, V.a, 40) + ligne(33, 164, 77, 164, V.t, 4) + txt(55, 204, e.b, V.t, 40) + (k > 1 && (e.t === 0 || e.t > 0.9) ? txt(545, 150, e.a * k, V.a, 40) + ligne(517, 164, 573, 164, V.t, 4) + txt(545, 204, e.b * k, V.t, 40) : ''); },
+    dit: function (e) { return e.k < 2 ? e.a + '/' + e.b + ' de la feuille est peint' : e.a + '/' + e.b + ' = ' + e.a * e.k + '/' + e.b * e.k + ' : la peinture n’a pas bougé'; } }; };
+
+  D.puce = function () { return { e: { d: 4, n: 3 }, curseurs: [['d', 'Sauts pour aller de 0 à 1', 2, 10, 1], ['n', 'Sauts faits', 0, 20, 1]], boutons: [['Un saut de plus', function (e, aller) { if (e.n < 2 * e.d) aller('n', Math.floor(e.n + 0.001) + 1, 600, true); }], ['Revenir à 0', function (e, aller) { aller('n', 0, 500); }]],
+    vue: function (e) {
+      if (e.n > 2 * e.d) e.n = 2 * e.d; var P = 250 / e.d, i, X = function (k) { return 50 + k * P; }, n = Math.round(e.n), k = Math.floor(e.n), r = e.n - k, h = Math.min(56, P * 0.75), s = '', y = 240;
+      for (i = 0; i < 2 * e.d; i++) { var c = i % (e.d * 2) < e.d ? 0 : 1; s += rect(50 + c * 250 + (i - c * e.d) * P + (c ? 6 : -6), 26, P, 58, i < n ? (c ? V.b : V.a) : V.f, 'stroke="' + V.d + '" stroke-width="2"'); } s += rect(44, 26, 250, 58, 'none', B) + rect(306, 26, 250, 58, 'none', B);
+      s += ligne(24, y, 576, y, V.t, 5); for (i = 0; i <= 2 * e.d; i++) s += ligne(X(i), y - (i % e.d ? 9 : 17), X(i), y + (i % e.d ? 9 : 17), V.t, i % e.d ? 3 : 6); [0, 1, 2].forEach(function (v) { s += txt(50 + 250 * v, y + 52, v, V.t, 34); });
+      for (i = 0; i < k; i++) s += '<path d="M' + X(i).toFixed(1) + ' ' + (y - 14) + 'Q' + X(i + 0.5).toFixed(1) + ' ' + (y - 14 - 2 * h).toFixed(1) + ' ' + X(i + 1).toFixed(1) + ' ' + (y - 14) + '" fill="none" stroke="' + (i < e.d ? V.a : V.b) + '" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/>';
+      var x = X(e.n), Y = y - 24 - 4 * h * r * (1 - r); s += '<g transform="translate(' + x.toFixed(1) + ' ' + Y.toFixed(1) + ')" stroke="#33253a" stroke-width="2.500" stroke-linejoin="round"><path d="M-9 6L-16 16L-9 20M9 6L16 16L9 20" fill="none"/><ellipse rx="15" ry="13" fill="#8a5bd1"/><circle cx="-5" cy="-5" r="4.500" fill="#fff"/><circle cx="6" cy="-5" r="4.500" fill="#fff"/><circle cx="-4" cy="-5" r="1.800" fill="#33253a"/><circle cx="7" cy="-5" r="1.800" fill="#33253a"/><path d="M-4 5q4 4 8 0" fill="none"/></g>';
+      return s + (n % e.d ? txt(x, y + 40, n + '/' + e.d, V.c, 28) : ''); },
+    dit: function (e) { var n = Math.round(e.n), d = e.d; return !n ? 'La puce part de 0.' : n % d === 0 ? n + '/' + d + ' = ' + n / d : n < d ? n + '/' + d + ' : entre 0 et 1' : n + '/' + d + ' = 1 + ' + (n - d) + '/' + d + ' : entre 1 et 2'; } }; };
+})();
