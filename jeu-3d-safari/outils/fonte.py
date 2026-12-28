@@ -211,7 +211,7 @@ def fabrique_fondu(spec, sortie):
     if 'phase' in spec:
         uv = me.uv_layers.new(name='uv'); q = [(a, 1 - b) for a, b in map(spec['phase'], F.v)]      # l'export retourne la seconde valeur
         if 'uv' in B: q = [(0, 0)] * d0 + [(a, 1 - b) for a, b in B['uv'][vieux]]
-        for l in me.loops: uv.data[l.index].uv = q[l.vertex_index] if l.vertex_index >= d0 else (0, 0)
+        for l in me.loops: uv.data[l.index].uv = q[l.vertex_index] if l.vertex_index >= d0 or l.vertex_index in getattr(F, 'raye', ()) else (0, 0)      # F.raye : les pièces ajoutées qui portent aussi le motif (une crinière)
     bpy.ops.export_scene.gltf(filepath=sortie, export_format='GLB', export_yup=True, export_apply=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_skins=True, export_animations=False, export_cameras=False, export_lights=False, export_texcoords='phase' in spec, export_extras=True)
     return F.tris(), len(F.v)
 

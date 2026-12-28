@@ -102,7 +102,7 @@ def zebre_volumes(P, C):
 
 def zebre_extras(F, C, fine):
     n = 26; d0 = len(F.v)
-    crete(F, C, 8.7, 11.75, n, .12, .026, lambda t, cy: (NOIR if math.sin(t * 34) > -.1 else BLANC) if cy < .6 else NOIR, h0=.98, dents=.12)      # la crinière dressée, courte comme une brosse
+    crete(F, C, 8.7, 11.75, n, .12, .026, lambda t, cy: BLANC if cy < .8 else NOIR, h0=.98, dents=.06); F.raye = range(d0, len(F.v))      # la crinière dressée, courte comme une brosse : les rayures du cou y montent
     paire(F, lambda: pavillon(F, (1.70, .055, 1.955), (-.18, .32, 1), (1, .5, .2), .17, .045, lambda s: math.sin(math.pi * (.24 + .72 * s)) ** .75, .03, BLANC, lin('#3a2c28'), TETE, bord=NOIR))
     paire(F, lambda: boule(F, sur_peau(fine, 2.27, 1.575)[0] + (.004, -.004, 0), (.016, .008, .012), nu(lin('#0c0808')), TETE, n=8, m=5))
     paire(F, lambda: bouche(F, fine, [(2.275, 1.51), (2.22, 1.495), (2.15, 1.51)], .005, nu(lin('#0c0808'))))
@@ -136,12 +136,12 @@ def girafe_phase(v):
 def girafe_volumes(P, C):
     c = lin('#f0dcae'); m = lin('#9a7a62'); P.deux(lambda F: boule_f(F, (1.84, .055, 5.30), (.1, .04, .085), c, TETE)); P.deux(lambda F: boule_f(F, (2.22, .03, 5.115), (.055, .032, .04), m, TETE)); boule_f(P.fondre(), (2.2, 0, 5.045), (.06, .04, .028), m, TETE)
     P.deux(lambda F: boule_f(F, (-.68, .17, 2.4), (.36, .16, .42), c, {'bassin': 1.0})); P.deux(lambda F: boule_f(F, (.52, .17, 2.75), (.26, .13, .42), c, {'poitrine': 1.0}))
-    P.deux(lambda F: tube(F, [(1.70, .055, 5.36), (1.665, .062, 5.5), (1.655, .064, 5.565)], [.03, .021, .024], n=16, coul=lambda i, cy, p: mel(c, NOIR, i / 2), poids=lambda i, p: TETE))        # deux cornes couvertes de peau : les ossicônes
+    P.deux(lambda F: tube(F, [(1.70, .052, 5.35), (1.672, .060, 5.45), (1.658, .064, 5.525)], [.040, .031, .032], n=16, coul=lambda i, cy, p: mel(c, NOIR, i / 2), poids=lambda i, p: TETE))        # deux cornes couvertes de peau : les ossicônes
 
 def girafe_extras(F, C, fine):
     crete(F, C, 9.2, 14.6, 30, .085, .024, lin('#8a4f22'), h0=.98, dents=.12)
     paire(F, lambda: pavillon(F, (1.70, .085, 5.33), (-.35, 1, .22), (1, .3, .1), .2, .05, lambda s: math.sin(math.pi * (.2 + .76 * s)) ** .8, .03, lin('#e6cf9c'), lin('#7a5c4c'), TETE))
-    paire(F, lambda: boule(F, (1.655, .064, 5.575), (.028, .028, .02), NOIR, TETE, n=8, m=5))
+    paire(F, lambda: boule(F, (1.655, .065, 5.530), (.036, .035, .024), NOIR, TETE, n=8, m=5))
     paire(F, lambda: boule(F, sur_peau(fine, 2.265, 5.13)[0], (.018, .006, .008), nu(lin('#2a1a16')), TETE, n=7, m=4)); paire(F, lambda: bouche(F, fine, [(2.28, 5.075), (2.22, 5.065), (2.12, 5.085)], .006, nu(lin('#3a2420'))))
 
 GIRAFE = dict(
