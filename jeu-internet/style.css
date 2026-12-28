@@ -282,3 +282,4 @@ h1 .or { color: var(--or); }
 .versOeil svg { width: 62px; height: 50px; flex: none; fill: none; stroke: #2a2350; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .versOeil b { display: block; font-weight: 800; font-size: clamp(19px, calc(var(--u) * 2.8), 30px); line-height: 1.05; } .versOeil i { font-style: normal; font-size: clamp(14px, calc(var(--u) * 1.7), 20px); }
 .versOeil:active { transform: translateY(3px); box-shadow: none; } #oeil { text-decoration: none; background: #ffe7a8; } #oeil svg { width: 36px; height: 30px; fill: none; stroke: #2a2350; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 @media (orientation: portrait) and (max-height: 620px) { #accueil #facteur { display: none; } }
+@media (max-width: 480px) { .paliers { flex-wrap: wrap; } .palier:not([hidden]) + .palier:not([hidden]) + #oeil span { display: none; } }
