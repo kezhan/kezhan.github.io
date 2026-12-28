@@ -1,5 +1,5 @@
 /* L'accueil de la maison (accueil.js) : le titre est peint à la main sur le ciel ; les entrées sont des étiquettes de papier, à côté de l'enfant avec qui l'on joue. */
-.lieu h1 { font-size: clamp(25px, calc(var(--k) * 42), 58px); line-height: 1.05; white-space: nowrap; color: #fff; -webkit-text-stroke: .2em #8f3325; paint-order: stroke fill; text-shadow: 0 .09em 0 #6b2418; }
+.lieu h1 { font-size: clamp(25px, calc(var(--k) * 42), 58px); line-height: 1.24; white-space: nowrap; color: #fff; -webkit-text-stroke: .2em #8f3325; paint-order: stroke fill; text-shadow: 0 .09em 0 #6b2418; }
 .lieu.debout h1 { font-size: calc(var(--k) * 36); }
 .lieu .porte { justify-content: flex-end; padding-bottom: calc(var(--k) * 12); } .lieu.debout .porte { justify-content: center; padding-bottom: 0; }
 #age4 { padding-left: calc(var(--k) * 128); align-items: flex-start; } #age7 { padding-right: calc(var(--k) * 128); align-items: flex-end; }

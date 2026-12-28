@@ -62,7 +62,7 @@ window.AccueilMaison = function (jeu) {
     f += l('M0 ' + (m.sol - 18) + 'H' + (m.x - 8) + 'M' + (m.x + m.w + 8) + ' ' + (m.sol - 18) + 'H' + W, '#fffaf0', 6);
     var ent = m.x + m.w * (T.debout ? 0.2 : 0.48); f += '<path d="M' + (ent - 24) + ' ' + m.sol + 'h48L' + (W / 2 + 62) + ' ' + H + 'H' + (W / 2 - 62) + 'Z" fill="#e6cfa4"/>';
     for (i = 0; i < 26; i++) { var fx = hasard(i) * W, fy = m.sol + 16 + hasard(i + 40) * (H - m.sol - 24); if (Math.abs(fx - W / 2) > 74) f += '<circle cx="' + fx + '" cy="' + fy + '" r="4" fill="' + ['#fffaf0', '#ffc94d', '#f8a9bd'][i % 3] + '"/><circle cx="' + fx + '" cy="' + fy + '" r="1.600" fill="#e19c1c"/>'; }
-    if (!T.debout) o.push({ n: 'arbre', x: -34, y: m.sol - 262, w: 210, h: 262, vb: '0 0 112 100', c: 'arbre', st: 'overflow:visible', s: arbre() });
+    if (!T.debout) o.push({ n: 'arbre', x: 2, y: m.sol - 214, w: 172, h: 214, vb: '0 0 112 100', c: 'arbre', st: 'overflow:visible', s: arbre() });
     // la maison : la cheminée, le toit de tuiles, les murs
     var xg = m.x - 10, xd = m.x + m.w + 10, mil = m.x + m.w / 2, deb = T.debout ? 14 : 30, chx = m.x + m.w * 0.78, pente = (m.toit - m.faite) / (m.w / 2 + 10 + deb);
     f += r(chx, m.faite + (chx - mil) * pente - 26, 34, 70, '#c98d5a') + r(chx - 5, m.faite + (chx - mil) * pente - 34, 44, 12, '#a9713f', 2);
