@@ -61,7 +61,7 @@
   .histoire { margin-top: 8px; } .t-choix .choix button:has(.rep6) { min-width: 150px; }
 }
 /* cinq classes côte à côte sur un téléphone couché */
-@media (max-height: 520px) and (min-aspect-ratio: 5/4) { #classes { gap: 8px; min-width: 0; flex: 0 1 auto; } #classes .carte { flex: 0 1 96px; min-width: 62px; } #classes .carte b { font-size: 16px; overflow-wrap: anywhere; } }
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) { #choisir:has(.carte:nth-child(5)) { margin-top: 8px; align-items: flex-end; } #classes:has(.carte:nth-child(5)) { gap: 6px; min-width: 0; flex: 0 1 auto; } #classes:has(.carte:nth-child(5)) .carte { flex: 0 1 96px; min-width: 64px; padding: 6px 1px 4px; } #classes:has(.carte:nth-child(5)) .carte b { font-size: 15px; line-height: 1.1; overflow-wrap: normal; } }
 .paire6 .choix.longs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .paire6 .choix.longs button { font-size: 18px; padding: 8px 6px; }
 /* le modèle et la bande de l'enfant ont la même longueur, l'un sous l'autre : sinon on ne peut pas comparer */
 .t-rubans .vue svg { width: min(100%, 460px); }
