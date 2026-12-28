@@ -76,8 +76,8 @@
       return pre(178) + D.fleurs([[20, 214], [44, 224], [176, 220], [200, 210], [150, 228]]) + r(236, 128, 124, 112, 3, 'url(#vMur)', S3) + r(262, 160, 34, 40, 4, '#a9dcf2', S2) + t('M279 160V200', 2) + r(226, 124, 140, 9, 2, 'url(#vBois)', S2) + D.hab('ours', 296, 124, 0.84, 'content')
         + a(246, 72, t('M10 6Q22-4 22 12', 5, E) + p('M-10-6H12V18H-10Z', '#4a8fd6', S2) + p('M-10 2L-26-10L-30-4L-10 12Z', '#4a8fd6', S2) + t('M-32-14L-26 0', 5), 1, -18)
         + [[206, 78], [190, 92], [172, 86], [160, 108], [146, 92], [132, 78], [116, 84], [98, 72], [84, 88], [64, 96], [50, 112], [176, 122], [182, 152], [166, 140], [56, 142], [44, 164], [170, 176], [58, 184], [190, 186]].map(function (q) { return goutte(q[0], q[1]); }).join('') + D.hab('chat', 112, 206, 0.76, 'oh') + G.parapluie(124, 128); } },
-    course: { boites: { loup: [92, 84, 74, 122], lapin: [176, 100, 60, 106], arrivee: [262, 40, 90, 170] }, debut: { x: 82, y: 84, l: 172 }, s: function () {
-      return pre(168) + p('M-20 200Q180 184 380 200V226Q180 212-20 226Z', '#e9cf9c', S2) + D.hab('souris', 40, 210, 0.72, 'bravo') + D.hab('loup', 128, 208, 0.88, 'bravo') + D.hab('lapin', 206, 208, 0.84, 'bravo') + t('M88 150h-14M86 166h-20M170 160h-10', 3.400, '#fff')
+    course: { boites: { loup: [74, 84, 74, 122], lapin: [176, 100, 60, 106], arrivee: [262, 44, 94, 84] }, debut: { x: 70, y: 82, l: 180 }, s: function () {
+      return pre(168) + p('M-20 200Q180 184 380 200V226Q180 212-20 226Z', '#e9cf9c', S2) + D.hab('souris', 28, 210, 0.72, 'bravo') + D.hab('loup', 111, 208, 0.88, 'bravo') + D.hab('lapin', 206, 208, 0.84, 'bravo') + t('M70 150h-14M68 166h-20M170 160h-10', 3.400, '#fff')
         + r(268, 60, 6, 150, 2, '#7d7264', S2) + r(344, 60, 6, 150, 2, '#7d7264', S2) + r(262, 44, 94, 30, 6, '#ffcf4a', S3) + x(309, 65, 18, 'Arrivée') + D.hab('poule', 296, 170, 0.5, 'bravo') + D.hab('canard', 326, 170, 0.5, 'bravo'); } },
     salle: { boites: {}, debut: { x: 14, y: 14, l: 148 }, s: function () { return r(-200, -200, 800, 700, 0, '#5b3f7a') + [0, 1, 2, 3].map(function (i) { return r(-200, 66 + i * 50, 800, 8, 0, '#46305f'); }).join('') + G.SIEGES.map(function (q, i) { return siege(q.x, q.y, q.qui, i); }).join(''); } },
     gateau: { boites: { renard: [140, 78, 86, 130], fete: [246, 20, 108, 190] }, debut: { x: 70, y: 70, l: 170 }, s: function () {
@@ -89,11 +89,11 @@
     marche: { boites: { canard: [110, 60, 100, 100], file: [236, 100, 110, 110] }, debut: { x: 60, y: 44, l: 200 }, s: function () {
       return pre(160) + D.maison(44, 176, 0.9) + p('M92 70L108 40H218L234 70Z', '#fff', S3) + p('M92 70L108 40H126L118 70ZM144 70L146 40H164L170 70ZM196 70L182 40H200L222 70Z', '#e8607a') + p('M92 70L108 40H218L234 70Z', 'none', S3) + D.hab('canard', 162, 168, 0.8, 'content2') + r(100, 72, 5, 130, 1, 'url(#vBois)', S2) + r(222, 72, 5, 130, 1, 'url(#vBois)', S2) + r(94, 150, 138, 52, 4, 'url(#vBois)', S3) + a(118, 150, G.gateau(), 0.62) + a(206, 150, G.gateau(), 0.62) + D.hab('souris', 262, 212, 0.74, 'content2') + D.hab('grenouille', 304, 212, 0.74, 'content2') + D.hab('lapin', 342, 212, 0.74, 'content2'); } }
   };
-  G.monde = function (k) { return G.MONDES[k].s(); };
+  G.monde = function (k, avant) { return G.MONDES[k].s(avant); };      // avant : la première copie, celle d’avant la ruse
   // le monde entier, assombri hors du cadre, avec sa poignée
   G.cadrer = function (k, q) {
     var h = O.haut(q); return G.monde(k) + p('M-300-300H700V600H-300ZM' + n(q.x) + ' ' + n(q.y) + 'V' + n(q.y + h) + 'H' + n(q.x + q.l) + 'V' + n(q.y) + 'Z', 'rgba(20,14,55,.66)', ' fill-rule="evenodd"') + '<g data-p="cadre" role="button" tabindex="0" aria-label="Déplacer le cadre">' + r(q.x, q.y, q.l, h, 2, 'rgba(255,255,255,0)', ' stroke="#fff" stroke-width="5"') + t('M' + n(q.x) + ' ' + n(q.y + 22) + 'V' + n(q.y) + 'H' + n(q.x + 22) + 'M' + n(q.x + q.l - 22) + ' ' + n(q.y) + 'H' + n(q.x + q.l) + 'V' + n(q.y + 22) + 'M' + n(q.x) + ' ' + n(q.y + h - 22) + 'V' + n(q.y + h) + 'H' + n(q.x + 22), 7, '#ffcf4a') + '</g>'
-      + '<g data-p="coin" role="button" tabindex="0" aria-label="Agrandir ou rétrécir le cadre" transform="translate(' + n(q.x + q.l - 17) + ' ' + n(q.y + h - 17) + ')">' + r(-31, -31, 62, 62, 14, '#fff', ' fill-opacity="0"') + c(0, 0, 17, '#ffcf4a', S3) + t('M-6-6L6 6M-7-1V-7H-1M7 1V7H1', 3.200) + '</g>';
+      + '<g data-p="coin" role="button" tabindex="0" aria-label="Agrandir ou rétrécir le cadre" transform="translate(' + n(q.x + q.l - 17) + ' ' + n(q.y + h - 17) + ')">' + r(-45, -45, 62, 62, 14, '#fff', ' class="prise" fill-opacity="0"') + c(0, 0, 17, '#ffcf4a', S3) + t('M-6-6L6 6M-7-1V-7H-1M7 1V7H1', 3.200) + '</g>';
   };
   /* ---------- vu de côté, et ce que voit l'appareil ---------- */
   G.X0 = 30; G.xDe = function (d) { return G.X0 + d / 2; }; G.dDe = function (X) { return (X - G.X0) * 2; };

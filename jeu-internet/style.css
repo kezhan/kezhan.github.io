@@ -276,3 +276,9 @@ h1 .or { color: var(--or); }
 .lampe9 small { font-size: clamp(18px, calc(var(--u) * 2.4), 28px); line-height: 1.1; opacity: .75; } .lampe9.allumee { background: #fff3b8; }
 .code9 { flex-direction: row; gap: 1.5%; padding: 4px; } .case9 { display: grid; justify-items: center; width: calc(var(--c) * 1.45); padding: 2px 0; border-radius: 12px; font-size: var(--c); line-height: 1.05; } .case9 i { font-style: normal; font-weight: 800; color: var(--bleu2); border-top: 3px solid var(--bord); width: 80%; } .case9.ici { background: #fff0a8; } .case9.su9 { background: #c9f0c4; }
 .alphabet9 .option { box-shadow: 0 2px 0 var(--bord); } .t-choix.g-adresse .option .mot { overflow-wrap: anywhere; }
+
+/* ───────── la porte de « L’œil qui enquête » (image.html) ───────── */
+.versOeil { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 62px; max-width: 560px; padding: 6px 22px 6px 14px; border-radius: 31px; background: #ffe7a8; color: var(--nuit); border: var(--trait) solid var(--bord); box-shadow: 0 4px 0 var(--bord); text-decoration: none; text-align: left; }
+.versOeil svg { width: 62px; height: 50px; flex: none; fill: none; stroke: #2a2350; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .versOeil b { display: block; font-weight: 800; font-size: clamp(19px, calc(var(--u) * 2.8), 30px); line-height: 1.05; } .versOeil i { font-style: normal; font-size: clamp(14px, calc(var(--u) * 1.7), 20px); }
+.versOeil:active { transform: translateY(3px); box-shadow: none; } #oeil { text-decoration: none; background: #ffe7a8; } #oeil svg { width: 36px; height: 30px; fill: none; stroke: #2a2350; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (orientation: portrait) and (max-height: 620px) { #accueil #facteur { display: none; } }

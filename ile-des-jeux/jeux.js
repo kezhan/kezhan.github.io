@@ -60,7 +60,7 @@ window.ILE_DES_JEUX = {
      texte: "Partir d'un verre de limonade et zoomer jusqu'au noyau de l'atome : chauffer, filtrer, dissoudre, attacher des atomes, peser une réaction, et retrouver soi-même le grand tableau.",
      apercu: '../jeux/apercus/jeu-chimie.jpg'},
     {dossier: 'jeu-internet', titre: "L'internet malin", quartier: 'sciences', lieu: 'internet',
-     texte: "Comprendre comment voyagent les messages et apprendre les bons réflexes en ligne avec la chouette facteur."},
+     texte: "Comprendre comment voyagent les messages, apprendre les bons réflexes en ligne avec la chouette facteur, et mener l'enquête sur une image."},
     {dossier: 'jeu-dessin', titre: "J'apprends à dessiner", quartier: 'monde', lieu: 'dessin',
      texte: "Apprendre vraiment à dessiner, au doigt ou au stylet, étape par étape : chat, voiture, renard, dinosaure."},
     {dossier: 'jeu-calcul', titre: "La course des dragons", quartier: 'nombres', lieu: 'calcul',

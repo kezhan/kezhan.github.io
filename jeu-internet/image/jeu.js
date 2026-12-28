@@ -64,7 +64,8 @@
   function scene() {
     var z = $('#scene'), a = document.activeElement, f = a && z.contains(a) && a.dataset ? (a.dataset.p ? '[data-p="' + a.dataset.p + '"]' : '[data-g="' + a.dataset.g + '"]') : null, i = x.q === 'musee' && C.IMAGES[x.image];
     z.innerHTML = '<svg viewBox="0 0 360 300" role="group" aria-label="' + insec(x.titre + (i ? '. ' + i.titre : '')) + '">' + x.scene(e) + '</svg>'; z.classList.toggle('montrer', !!(etape() && etape().touche));
-    qsa('[data-g]', z).forEach(function (g) { if (!(etape() && etape().touche) && !x.enquete) { g.removeAttribute('tabindex'); g.removeAttribute('role'); g.removeAttribute('aria-label'); } }); if (f) { f = z.querySelector(f); if (f) f.focus({ preventScroll: true }); }
+    qsa('[data-g]', z).forEach(function (g) { if (!(etape() && etape().touche) && !x.enquete) { g.removeAttribute('tabindex'); g.removeAttribute('role'); g.removeAttribute('aria-label'); } }); var fige = !etape() || !!(etape().choix || etape().touche); z.classList.toggle('fige', fige); if (fige) qsa('[data-p]', z).forEach(function (g) { g.removeAttribute('tabindex'); g.removeAttribute('role'); g.removeAttribute('data-p'); });
+    if (f) { f = z.querySelector(f); if (f) f.focus({ preventScroll: true }); }
   }
   function bouton(t, cl, f) { var b = document.createElement('button'); b.type = 'button'; b.className = 'gros ' + (cl || ''); b.textContent = insec(t); b.onclick = f; return b; }
   function outils() {
@@ -106,7 +107,7 @@
   var attend = 0; $('#scene').addEventListener('pointermove', function (ev) { if (!tire || ev.pointerId !== tire.doigt) return; var q = point(ev); x.bouge(e, tire.id, q, tire); if (!attend) attend = requestAnimationFrame(function () { attend = 0; if (x) scene(); }); });
   function lacher(ev) { if (!tire || ev && ev.pointerId !== tire.doigt) return; var id = tire.id; tire = null; $('#scene').classList.remove('tire'); if (!x) return; if (x.lache) x.lache(e, id, Z); agir(); }
   $('#scene').addEventListener('pointerup', lacher); $('#scene').addEventListener('pointercancel', lacher);
-  $('#scene').addEventListener('touchmove', function (ev) { if (ev.cancelable) ev.preventDefault(); }, { passive: false });      // sinon, après un glisser rapide, Chrome avale le toucher suivant
+  $('#scene').addEventListener('touchstart', function (ev) { if (ev.cancelable && ev.target.closest('[data-p]') && etape() && !etape().choix) ev.preventDefault(); }, { passive: false });      // sinon, après un glisser rapide, Chrome croit à un élan et avale le toucher suivant
   $('#scene').addEventListener('click', function (ev) { var g = ev.target.closest('[data-g]'); if (g && x) montrer(g); });
   $('#scene').addEventListener('keydown', function (ev) {
     var g = ev.target.closest && ev.target.closest('[data-g], [data-p]'); if (!g || !x) return; if (g.dataset.g) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); montrer(g); } return; }
