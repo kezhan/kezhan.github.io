@@ -3478,3 +3478,20 @@ Ticket J2, 28 décembre 2026. Les histoires racontées sont inventées ; les his
 - **Vérifié par nous** : la position du cadeau aux échecs (`jeu-echecs/verifier.js` : prendre le cavalier permet un mat en un coup, avancer le pion l’empêche ; à part, une recherche à quatre demi-coups n’a trouvé aucune perte après ce pion) ; les soustractions de Mousse, refaites par `jeu-calcul/verifier.js`.
 - **De bon sens, sans source cherchée** : ce que « pense » le chien (le jeu dit « peut-être »), et la présentation calme, en laisse, plusieurs matins. Une image médicale faite pendant qu’on bouge est floue.
 - **Académia** (`academia/js/jeu/parler_chef.js`) : le Dragon du Temps est une histoire inventée, sans fait réel.
+
+## Le Luxembourg en vrai (jeu-3d-luxembourg, 28 décembre 2026)
+Les pages elles-mêmes sont fermées à cette machine : lues par extraits de recherche. **Le pont Adolphe** :
+
+| Fait | État | Source |
+|---|---|---|
+| Grande arche de 84,65 m ; Paul Séjourné ; 1900 à 1903 | confirmé | [gouvernement](https://gouvernement.lu/dam-assets/fr/actualites/articles/2005/08/04wiseler_pont_adolphe/Dossier-presse-nouveau.pdf), [Musée Dräi Eechelen](https://m3e.public.lu/en/expositions/Archives/Pont-Adolphe-1903.html) |
+| 153 m de long, 42 m de haut | l'office de tourisme ; ailleurs 144 m, et 43 ou 45 m | [visitluxembourg](https://www.visitluxembourg.com/fr/attraction/adolphe-bruecke), [Structurae](https://structurae.net/fr/ouvrages/pont-adolphe) |
+| Deux arches jumelles séparées de 6 m, huit petites arches de 5,40 m, arches de côté de 21,60 m | confirmé | [Chambre des députés](https://wdocs-pub.chd.lu/docs/exped/148/127/114276.pdf), dossier du gouvernement |
+| Trois couches de pierres, le bois ne porte que la première ; le même bois glissé sans le démonter | confirmé | Chambre des députés |
+| Route : 16 m à l'origine, 18,70 m aujourd'hui, pour le tram | confirmé | [Wikipédia](https://fr.wikipedia.org/wiki/Pont_Adolphe) |
+| Passerelle de 154 m, large de 4 m, haute de 3,80 m, suspendue, ouverte en 2017 | confirmé ; 153 m dans une autre source | [Paperjam](https://paperjam.lu/article/news-la-passerelle-suspendue-du-pont-adolphe-se-devoile) |
+| Robert Hooke : la chaîne retournée, 1675 | confirmé, sources secondaires : le jeu dit « vers 1675 » | [Wikipédia](https://en.wikipedia.org/wiki/Catenary) |
+
+- **Calculé** : l'arc tient s'il existe un chemin de forces dans l'épaisseur des pierres ; rien n'est écrit d'avance, `verifier.js` cherche les formes et les places qui tiennent.
+- **Arrangé** : la courbe exacte de l'arche et sa flèche (31 m), l'épaisseur des murs, les pentes, le ruisseau, les maisons, la banque et sa tour, le bois de 1901. Les 900 tonnes, les 60 et 10 jours sont des nombres pour compter, et le jeu le dit.
+- À revoir avant d'y envoyer quelqu'un : l'accès à la passerelle et à la vallée (travaux).

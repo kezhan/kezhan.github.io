@@ -1,0 +1,8 @@
+/* Ce qui est propre au pont ; le reste : joueurs/secrets3d.css */
+.actes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 8px; } .actes .gros { flex: 1 1 40%; padding: 4px 8px; font-size: 19px; } .actes .or { flex-basis: 100%; } .actes .gros:disabled { opacity: .55; }
+#chaine { display: block; width: 100%; height: min(15vh, 110px); }
+#page .plan > svg { height: auto; }
+.place { background: #e1efff; }
+#mesure { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 8px; } #mesure label { font-weight: 800; } #mesure input { display: block; width: 6em; height: 52px; padding: 0 12px; border: 3px solid #1d2340; border-radius: 16px; background: #fff; color: inherit; font: inherit; font-size: 22px; font-weight: 800; }
+.surplace .notes .gros { margin-top: 8px; } .surplace > .rang { margin-top: 12px; }
+@media (orientation: landscape) and (max-height: 560px) { .actes { gap: 6px; margin-bottom: 4px; } .actes .gros { min-height: 44px; font-size: 17px; } #chaine { height: 17vh; } .regle { margin: 0; } #secret:has(#chaine):has(#aide:not([hidden])) #question, #secret:has(#sac):has(#aide:not([hidden])) #question { display: none; } #aide { margin-bottom: 0; padding: 4px 10px; font-size: 16px; line-height: 1.2; } }
