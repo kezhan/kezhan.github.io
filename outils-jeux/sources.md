@@ -1963,7 +1963,7 @@ Ticket K14, 27 décembre 2026. Aucune page d’encyclopédie n’a pu être ouve
 - **À relire par un professeur de philosophie** : tous les résumés, d’abord Kant et le mensonge, Shankara et les jaïns, Menkiti et Gyekye.
 
 ### Ce qui revient : trois questions sur un même fil (`revient`, `crue`, `histoire`, ticket K41, 28 décembre 2026)
-Réseau fermé : marxists.org, plato.stanford.edu, quoteinvestigator.com, Wikipédia, Britannica, NASA et l'OMS n'ont pas pu être ouverts. Tout est lu par **extraits de recherche** ; rien n'est lu en entier. Le village inondé est inventé, et le jeu le dit.
+Réseau fermé : marxists.org, plato.stanford.edu, quoteinvestigator.com, Wikipédia, Britannica, NASA et l'OMS n'ont pas pu être ouverts. Tout est lu par **extraits de recherche** ; rien n'est lu en entier. Le village inondé est inventé, et le jeu le dit. À la demande de l'auteur, « tragédie, puis farce » n'est plus sur le chemin de la question : elle ne se lit que dans « Plus loin ».
 
 | Ce que dit le jeu | Vérification | Source | Lu |
 |---|---|---|---|

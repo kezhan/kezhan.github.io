@@ -21,6 +21,24 @@
 | Growth by doubling | Small, small… then huge? | Fold a sheet: how many layers? | One grain, two, four, eight | When does doubling pass adding 100 each time? | `jeu-notions` › doubler |
 | Structure (groups) | Does the order matter? | Socks, then shoes; shoes, then socks | Turn a square, flip it: same place? | Find the move that undoes another | `jeu-notions` › toupie, composer |
 
+## Where a short question would fit
+The author would like philosophical ways of thinking here and there in the games, not only at the crossroads. One question, at the end of a moment the child has just lived; no mark, no answer given. These are proposals: none is built yet.
+
+| Game › moment | The question |
+|---|---|
+| `jeu-recits` › Le Corbeau et le Renard, the cheese is gone | Is it the fault of the one who tricks, or of the one who believes? |
+| `jeu-raconter` › J'invente ma blague | Can you laugh at everything, with everyone? |
+| `jeu-frise` › Qui a gagné ? | Two people tell the same day differently: must one be lying? |
+| `jeu-frise` › La chaîne de l'été 1914 | If many people push a little, who is responsible? |
+| `jeu-vivant` › Vivant ou pas vivant ? | A flame eats, moves and grows: why is it not alive? |
+| `jeu-village` › Le jeu de la fête (the vote) | The most votes wins: is that always fair to the others? |
+| `jeu-monnaie` › Quel prix ? | Is a price fair because someone accepts it? |
+| `jeu-regards` › Enlever, enlever | How much can you take away before it is no longer the thing? |
+| `jeu-pomme` › La petite et la grosse | You were sure, and you were wrong: how will you know next time? |
+| `jeu-origines` › any word | If everyone decided to call it something else, would it change? |
+
+Start with two or three, look at how children answer, then go on. Lines worth remembering are another ticket (K42).
+
 ## What we see
 - Most seeds are planted already, often several times. What is missing is less the game than the thread from one age to the next. The three questions of K41 try one way: at the end of a question, a "Creuser" button leads to the deeper one.
 - Three gaps deserve a ticket: supply (several sellers), language and thought, infinity. They are listed in `outils-jeux/tickets/`.

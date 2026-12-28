@@ -1088,7 +1088,7 @@
     'j:jeu-philo': 'Un fleuve monte, puis monte encore, cent ans plus tard. Au carrefour, on se demande si la première fois aide pour la suivante.'
   });
   de('p:histoire', {
-    'j:jeu-philo': 'Un cercle, une flèche ou une spirale ? Au carrefour, donne une forme à l’histoire, écoute quatre penseurs, puis dis ton avis.'
+    'j:jeu-philo': 'Un cercle, une flèche ou une spirale ? Au carrefour, donne une forme à l’histoire, écoute trois penseurs, puis dis ton avis.'
   });
   de('p:puits', {
     'j:jeu-philo': 'Un petit va tomber dans un puits, et tout le monde court l’aider. Pourquoi ? Au carrefour, on cherche d’où vient cet élan.'
