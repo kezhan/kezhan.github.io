@@ -2,7 +2,7 @@
  * Corps.camera({ x, y, z, vx, vy, vz, f, L, H, cy }) : l'œil, le point regardé, la focale (en hauteurs d'image), la taille de l'image. cam.p([x, y, z]) rend { x, y, s (pixels par mètre), z (distance) }.
  * Corps.pose(changements) : une pose. Tout est en mètres, dans le repère du personnage : x vers la droite de l'image quand il est de face, y vers le haut, z vers nous.
  *   px py pz : le bassin ; lx lz : le buste penché de côté, en avant ; st pt : épaules et bassin tournés ; hy hp hr : la tête tourne, se baisse, se penche ;
- *   mg md : les mains, depuis la base du cou ; cg cd : vers où pointe le coude ; dg dd : la main ouverte (1) ou fermée (0) ; fg fd : les pieds au sol ; sg sd : la pointe baissée ; og od : le pied tourné dehors ;
+ *   mg md : les mains, depuis la base du cou ; cg cd : vers où pointe le coude ; kg kd : vers où pointe le genou ; dg dd : la main ouverte (1) ou fermée (0) ; fg fd : les pieds au sol ; sg sd : la pointe baissée ; og od : le pied tourné dehors ;
  *   jr jx jz jt : la jupe s'ouvre, traîne, tourne en retard. g : côté gauche de l'image ; d : côté droit.
  * Corps.dessine(ctx, cam, { x, z, tour, e (échelle), pose, habit, mine }) ; Corps.groupe(ctx, cam, liste) : plusieurs personnes, chacune devant ou derrière l'autre. */
 (function (R) {
@@ -23,7 +23,7 @@
 
   /* ---------- le squelette ---------- */
   var T = C.T = { cuisse: 0.38, tibia: 0.37, bras: 0.245, avant: 0.225, buste: 0.43, epaule: 0.14, hanche: 0.08, tete: 0.15, cou: 0.055, bassin: 0.775 };
-  var REPOS = { px: 0, py: 0, pz: 0, lx: 0, lz: 0, st: 0, pt: 0, hy: 0, hp: 0, hr: 0, mg: [-0.23, -0.43, 0.06], md: [0.23, -0.43, 0.06], cg: null, cd: null, dg: 0.45, dd: 0.45, fg: [-0.095, 0, 0], fd: [0.095, 0, 0], sg: 0, sd: 0, og: 0.25, od: 0.25, jr: 1, jx: 0, jz: 0, jt: 0 };
+  var REPOS = { px: 0, py: 0, pz: 0, lx: 0, lz: 0, st: 0, pt: 0, hy: 0, hp: 0, hr: 0, mg: [-0.23, -0.43, 0.06], md: [0.23, -0.43, 0.06], cg: null, cd: null, kg: null, kd: null, dg: 0.45, dd: 0.45, fg: [-0.095, 0, 0], fd: [0.095, 0, 0], sg: 0, sd: 0, og: 0.25, od: 0.25, jr: 1, jx: 0, jz: 0, jt: 0 };
   C.pose = function (o, base) { var p = {}, k, b = base || REPOS; for (k in REPOS) p[k] = o && o[k] !== undefined ? o[k] : b[k]; return p; };
   C.melange = function (a, b, t) { var p = {}, k; for (k in REPOS) p[k] = a[k] === null || b[k] === null ? (t < 0.5 ? a[k] : b[k]) : Array.isArray(a[k]) ? mix3(a[k], b[k], t) : mix(a[k], b[k], t); return p; };
   C.doux = function (t) { t = max(0, min(1, t)); return t * t * (3 - 2 * t); };
@@ -33,7 +33,7 @@
     var bas = [p.px, t.bassin + p.py, p.pz], axe = un([sin(p.lx), cos(p.lx) * cos(p.lz), sin(p.lz)]), cou = add(bas, axe, t.buste), ep = [cos(p.st), -p.lx * 0.6, -sin(p.st)], ha = [cos(p.pt), 0, -sin(p.pt)];
     S.bas = bas; S.cou = cou; S.axe = axe; S.ep = ep; S.ha = ha; S.taille = add(bas, axe, t.buste * 0.36); S.poitrine = add(bas, axe, t.buste * 0.8);
     ['g', 'd'].forEach(function (c) {
-      var s = c === 'g' ? -1 : 1, E = add(add(cou, ep, s * t.epaule), axe, -0.058), M = add(cou, p['m' + c]), b = plie(E, M, t.bras, t.avant, p['c' + c] || [s * 0.55, -0.75, -0.45]), H = add(bas, ha, s * t.hanche), P = p['f' + c], J = plie(H, [P[0], P[1] + 0.055, P[2]], t.cuisse, t.tibia, [s * 0.22, 0, 1]);
+      var s = c === 'g' ? -1 : 1, E = add(add(cou, ep, s * t.epaule), axe, -0.058), M = add(cou, p['m' + c]), b = plie(E, M, t.bras, t.avant, p['c' + c] || [s * 0.55, -0.75, -0.45]), H = add(bas, ha, s * t.hanche), P = p['f' + c], J = plie(H, [P[0], P[1] + 0.055, P[2]], t.cuisse, t.tibia, p['k' + c] || [s * 0.22, 0, 1]);
       S['E' + c] = E; S['C' + c] = b.m; S['M' + c] = b.b; S['H' + c] = H; S['G' + c] = J.m; S['P' + c] = J.b; var o = s * p['o' + c], q = p['s' + c]; S['O' + c] = add(J.b, [sin(o) * cos(q) * 0.13, -sin(q) * 0.13 - 0.03, cos(o) * cos(q) * 0.13]);
     });
     var hy = p.hy + p.st * 0.4, F = [sin(hy) * cos(p.hp), -sin(p.hp), cos(hy) * cos(p.hp)], D = un(vec([0, 1, 0], F)), U = vec(F, D); D = un(add(add([0, 0, 0], D, cos(p.hr)), U, sin(p.hr))); U = vec(F, D); S.tete = add(add(cou, axe, t.cou), U, t.tete * 0.95); S.F = F; S.D = D; S.U = U;

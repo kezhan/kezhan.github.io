@@ -1069,6 +1069,7 @@ Lu par extraits de recherche : ces sites ne s'ouvrent pas d'ici. À faire relire
 | Guzheng : les cordes de la sont vertes ; sur beaucoup de jeux de cordes, celles de ré sont rouges, ce que le dessin ne montre pas | confirmé | [Thomann, cordes Dunhuang](https://www.thomann.co.uk/dunhuang_type_a_guzheng_strings_set.htm) | extrait |
 | Le sol et le do dièse manquent : la main gauche appuie à gauche du chevalet, sur la corde de fa dièse ou de si | confirmé pour le geste (« fa et ti, en appuyant mi et la ») ; la transposition en ré est faite par nous | [Zgmzyq](https://zgmzyq.cn/en/operating-guide/guzheng-playing-skills.html), [Introduction to Guzheng](https://www.scribd.com/document/261108170/Introduction-to-Guzheng) | extrait |
 
+- La portée des cordes (niveau 4, M5) écrit la note jouée, en clé de sol, avec son dièse devant la note et sans armure : c’est un choix pour débuter, une vraie partition en ré met deux dièses au début de la ligne. L’erhu et le guzheng se lisent plus souvent en chiffres (jianpu, [Stanford](https://web.stanford.edu/group/scme/), extrait) ; le jeu ne le montre pas.
 - Le guzheng du kiosque montre sept cordes sur vingt et une. Le violon, l’erhu et le guzheng jouent la chanson entière un ton plus haut, en ré (au guzheng, là où l’on appuie le moins souvent). `verifier.js` récrit les tableaux de doigtés.
 
 ### Les cordes du monde (`jeu-instruments/cordes.html`, M3), vérifié le 28 décembre 2026
@@ -1090,6 +1091,14 @@ Lu par extraits de recherche : ces sites ne s'ouvrent pas d'ici. À faire relire
 | Morin khuur : deux cordes de crin, tenu entre les jambes, patrimoine de l’humanité (2008) ; Sükhe est une légende, et dite ainsi | confirmé | [Unesco](https://ich.unesco.org/en/RL/traditional-music-of-the-morin-khuur-00068), [Wikipédia](https://en.wikipedia.org/wiki/Morin_khuur) | extrait |
 | Berimbau : petit doigt sous la boucle, pierre, baguette, caxixi ; il mène la ronde ; proche du hungu d’Angola | confirmé ; l’origine précise est discutée | [Wikipédia](https://en.wikipedia.org/wiki/Berimbau), [KCRW](https://www.kcrw.com/stories/the-berimbau-brazils-most-unusual-instrument) | extrait |
 
+- **Comment on les tient** (M5, « extrait » : lu dans des extraits de recherche, les pages n’ont pas été ouvertes) :
+  - erhu : caisse sur la cuisse gauche, près du ventre, pouce gauche derrière le manche, crins entre les deux cordes ([Zgmzyq](https://zgmzyq.cn/en/), [collection de Grinnell](https://omeka-s.grinnell.edu/s/MusicalInstruments/item/645)) ;
+  - morin khuur : caisse entre les jambes, manche presque droit, un peu penché vers la gauche, archet tenu par-dessous ([Unesco](https://ich.unesco.org/en/RL/traditional-music-of-the-morin-khuur-00068), [Grinnell](https://omeka-s.grinnell.edu/s/MusicalInstruments/item/1836)) ;
+  - berimbau : auriculaire sous la ficelle, pierre entre le pouce et l’index, calebasse contre le ventre, baguette et caxixi dans l’autre main ([Wikipédia](https://en.wikipedia.org/wiki/Berimbau), [Kalango](https://www.kalango.com/)) ;
+  - sitar : les sources ne sont pas d’accord sur l’appui de la calebasse, le pied gauche ou le genou droit ; le dessin suit le texte du jeu, le pied gauche ([Grinnell](https://omeka-s.grinnell.edu/s/MusicalInstruments/item/631), [New World Encyclopedia](https://www.newworldencyclopedia.org/entry/Sitar)) ;
+  - oud : sur la cuisse droite, l’avant-bras droit sur le bas de la caisse ([Oud for Guitarists](https://oudforguitarists.com/)). L’angle du manche est de mémoire.
+  - **De mémoire** : la tenue de l’archet du violon et du violoncelle, le petit banc sous le pied du guitariste, le bras de chaque côté des cordes de la harpe, les mains de la kora, l’assise du guzheng et du piano ; les habits sont des vêtements d’aujourd’hui ou des coupes simplifiées, pas des costumes exacts.
+  - Dessins : `outils/tenues.js` pose l’instrument à sa taille, les doigts sur les cordes et l’archet à son point de contact, avec le squelette de `jeu-scene`. Aucun musicien de ces traditions ne les a relus.
 - **De mémoire, à relire** : la pique du violoncelle ; le nom « âme » ; Pythagore (dit comme une légende) ; les variations de Mozart K. 265 ; « Ce n’est qu’un au revoir » au violon ; les erhus à peau de synthèse ; la quarte du morin khuur (une seule source).
 - Les sons sont calculés (`fabrique.js`, `cordes-son.js`), jamais enregistrés, et la page le dit. `outils/ecouter-cordes.js` mesure leur justesse, les battements, les clics et la saturation.
 - Dessins faits par nous, d’après ces descriptions ; aucun musicien de ces traditions ne les a relus.
