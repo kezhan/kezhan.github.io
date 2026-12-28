@@ -59,8 +59,8 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [K27](tickets/K27.md) Sentir les nombres, la suite
 - [GR16](tickets/GR16.md) Le safari de près, la suite : capucin, toucan, vipère, museau du caïman
-- [K24](tickets/K24.md) Sentir les nombres
 - [K25](tickets/K25.md) Pourquoi cette année-là
 - [K26](tickets/K26.md) Les meilleures pédagogies
 - [GR18](tickets/GR18.md) La scène : un haka, avec des personnes maories
