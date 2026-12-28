@@ -313,7 +313,7 @@
   function carnet() {
     toutArreter(); etat.phase = 'carnet'; etat.m = null; document.body.dataset.serie = etat.serie; ecran('carnet');
     var liste = missions(), nb = liste.filter(faite).length, tout = nb === liste.length;
-    $('carnetAge').textContent = typo(joueur() ? { 3: 'Les premiers pas', 4: 'Le petit tour', 7: 'Le grand tour', 9: 'Le tour des grands' }[etat.serie] : etat.age + ' ans');
+    $('carnetAge').textContent = typo({ 3: 'Les premiers pas', 4: 'Le petit tour', 7: 'Le grand tour', 9: 'Le tour des grands' }[joueur() ? etat.serie : etat.age] || 'Le tour');
     majAutreSerie();
     $('carnetTexte').textContent = typo(tout ? 'Tous les tampons sont gagnés. Tu peux rejouer les étapes que tu veux !' : (etat.age === '4' ? 'Gagne un tampon à chaque étape.' : 'Gagne un tampon à chaque étape : ' + nb + ' sur ' + liste.length + '.'));
     var prochaine = -1, debut = etat.debut = avance(); liste.forEach(function (m, i) { if (prochaine < 0 && i >= debut && !faite(m)) prochaine = i; }); liste.forEach(function (m, i) { if (prochaine < 0 && !faite(m)) prochaine = i; });

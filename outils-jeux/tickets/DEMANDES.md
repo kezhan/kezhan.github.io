@@ -4,6 +4,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 
 | Demande | Où elle en est |
 |---|---|
+| Penser à tout : relever la liste officielle des matières, dire ce que le site couvre et ce qui manque, puis combler le premier manque par un jeu neuf (28 décembre) | Fait : [matieres.md](../matieres.md), « Le village qui décide » (`jeu-village`) pour l'enseignement moral et civique, et les tickets W2 à W8 |
 | Calligraphie : aider à corriger, en comparant le tracé au modèle, et dire où ce n'est pas bien fait (28 décembre) | Fait pour les mots : [A14](FAIT.md) ; puis les pleins et les déliés du modèle, et la calligraphie chinoise au pinceau : [A15](FAIT.md). Tout se calcule dans la page |
 | Académia devient l'univers où le personnage va d'île en île ; et l'on peut aussi choisir vite sa destination, sans marcher : garder les deux (27 décembre) | Fait, pas encore dans `master` : [D8](FAIT.md) |
 | Un autre compte travaille aussi : créer un système de tickets, comme dans les autres dépôts, pour que chaque session traite les siens sans gêner les autres (27 décembre) | Fait : [REGLES](REGLES.md), « Travailler à plusieurs », et `outils-jeux/tickets.js` |
@@ -33,7 +34,10 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | « Tu dois faire en 3D, bien fait » ; « tu dois mettre des tickets pour le graphisme » : d'abord le safari et les dinosaures (27 décembre) | Fait pour les paysages, la marche et les sons, pas encore dans `master` : [GR1](FAIT.md) ; ce qui reste à embellir a ses tickets GR |
 | Vidéos éducatives ; petits films à la manière de 3Blue1Brown | En partie : six films à faire bouger dans `jeu-films` (la salle des pourquoi), ticket [D1](FAIT.md) ; les vidéos : [X3](X3.md) |
 | Des films qui font le lien entre la théorie, dans le livre, et la pratique : une expérience pour vraiment se rendre compte ; l’enfant réagit et écrit à la main (27 décembre) | Fait, pas encore dans `master` : chaque film de la salle des pourquoi finit par une expérience à la maison, le jeu qui l’entraîne et l’idée du livre, ticket [D1](FAIT.md) |
-| Le graphisme change avec le niveau | À faire : [K3](K3.md) |
+| Le compte qui menait ce chantier ferme bientôt : tout documenter dans le dépôt, même ce qui n'était que dans la mémoire de ce compte (28 décembre, redit le même jour) | Fait : [PASSATION](PASSATION.md) pour les consignes et l'état, [SAVOIR](SAVOIR.md) pour le métier, et deux outils qui n'étaient pas dans le dépôt (`outils-jeux/captures.js`, `youtube.py`) |
+| Relier les jeux aux vrais lieux où l'on va, comme pour les spectacles : un village des métiers, une aire de circulation, l'escalade et ses défis, avec leur histoire, des questions, des points, et une photo du mur réussi ; s'appuyer sur le guide de l'auteur, lux-guide.github.io (28 décembre) | À faire : [K35](K35.md) |
+| Derrière les livres qu'on lit et les univers qu'on aime, la culture : Pokémon d'abord (date, société, créateur, public, jeux), puis les livres que l'auteur donnera (28 décembre) | À faire : [K36](K36.md) |
+| Le graphisme change avec le niveau | Fait : trois tons, dessins, sobre, nuit à courbes (`joueurs/ton.js`), et un choix sur la page des joueurs. Les scènes en 3D et les jeux dont la scène est le jeu gardent leur décor |
 | Quel jeu acheter, les jouets que l'on a | Fait : « Nos jouets » et « Quoi acheter ? » dans l’espace des parents, « Avec nos jouets » pour l’enfant (`joueurs/jouets.js`), [V2 et V3](FAIT.md) |
 | Plus de « 4 ans », « 7 ans » : des niveaux | À finir : [D3](FAIT.md) |
 | Points : tâches de la vraie vie, retraits par le parent, vœux, boutique, comptes, historique, sauvegarde | Fait : [FAIT](FAIT.md) |

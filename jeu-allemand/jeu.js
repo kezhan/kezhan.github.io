@@ -148,7 +148,7 @@
   function choisir() { return joueur() ? CHOISIR + ' Le train t’attend ici : ' + A.GARES[age][courante()].nom + '.' : CHOISIR; }
   $('reecouter').addEventListener('click', function () { audio(); dis(morceaux(choisir())); });
   function carte(depuis) {
-    montre('carte'); enRoute = false; titre('Où va le train ?', joueur() ? '' : age + ' ans'); $('mot').hidden = true;
+    montre('carte'); enRoute = false; titre('Où va le train ?', ''); $('mot').hidden = true;
     var autre = $('autreSerie'); autre.hidden = !(age === 9 || age === 7 && grands() || age === 3 || age === 4 && petits()); autre.textContent = { 3: 'Gares suivantes', 4: 'Petites gares', 7: 'Grandes gares', 9: 'Premières gares' }[age];
     var m = $('monde'), w = m.clientWidth, h = m.clientHeight, i, ici = courante(), yh; ech = Math.max(0.43, Math.min(h / 760, w / (D.PAS * 2.1))); yh = h / ech; var haut = 560 - 0.6 * yh, large = Math.round(D.LARG * ech);
     var cle = [w, h].join(); if (carte.cle !== cle) {

@@ -162,7 +162,7 @@ function ouvrirRayon(parle = true) {
     boite.appendChild(rang);
   });
   const n = faites();
-  $('rSur').textContent = age === 4 ? 'Pour les abeilles de 4 ans' : 'Pour les abeilles de 7 ans';
+  $('rSur').textContent = age === 4 ? 'Pour les jeunes abeilles' : 'Pour les abeilles savantes';
   const texte = n === 0 ? 'Touche l’alvéole qui brille pour commencer !' : n >= L.length ? 'Tout le rayon est plein de miel ! Touche une alvéole pour rejouer.' : 'Déjà ' + n + ' sur ' + L.length + ' ! Touche l’alvéole qui brille pour continuer.';
   ecrire($('rTexte'), texte);
   const ul = $('rFaits'); ul.textContent = '';
