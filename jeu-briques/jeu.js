@@ -1,6 +1,7 @@
 /* « Avec mes briques » : l'accueil (les modèles, les questions), mes briques (on touche, on compte), un modèle à monter en 3D, ses questions (enigmes.js), et la table libre.
  * Les lois des briques : pieces.js ; les modèles : modeles.js ; la 3D : vue.js, chargée seulement quand on ouvre la table ; les dessins plats : dessins.js.
- * Gardé sur l'appareil : briques-v1 { faits: { chien: 1, mur: 1… } } (joueurs.js en fait des points) ; briques-v1-journal { muet, sac: { b24: 6… }, creation: [pièces], vrai: { chien: 1 } }.
+ * « À essayer sur la vraie table » : les six essais de joueurs/briques.js, joués par pile.js et essais.js (deviner, comprendre, faire en vrai, comparer). ?essai=pile ouvre le sien tout de suite.
+ * Gardé sur l'appareil : briques-v1 { faits: { chien: 1, mur: 1… } } (joueurs.js en fait des points) ; briques-v1-journal { muet, sac: { b24: 6… }, creation: [pièces], vrai: { chien: 1 }, table: { pile: { … } } } (un essai commencé, qui attend d'être fait sur la vraie table).
  * Tout est ouvert, même sans avoir compté ses briques. Le niveau (Joueurs.difficulte), jamais affiché, choisit les mots, l'ordre des modèles, une pièce à la fois ou plusieurs, et la taille des questions. */
 (function () {
   'use strict';
@@ -9,12 +10,13 @@
   function insec(t) { return String(t).replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (?=\d{3})/g, '$1\u202f'); }
   function lire(k) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
   function ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* on joue sans mémoire */ } }
-  var QUESTIONS = ['mur', 'deux', 'pont'], memo = { faits: {} }, lu = lire(CLE).faits || {}, jl = lire(JOURNAL), sac = {}, vrai = {};
-  M.liste.map(function (m) { return m.id; }).concat(['q-mur', 'q-deux', 'q-pont', 'cree']).forEach(function (k) { if (lu[k] === 1) memo.faits[k] = 1; if (jl.vrai && jl.vrai[k] === 1) vrai[k] = 1; });
+  var QUESTIONS = ['mur', 'deux', 'pont'], ESSAIS = window.EssaisBriques ? window.EssaisBriques.LISTE : [], enCours = {}, memo = { faits: {} }, lu = lire(CLE).faits || {}, jl = lire(JOURNAL), sac = {}, vrai = {};
+  M.liste.map(function (m) { return m.id; }).concat(['q-mur', 'q-deux', 'q-pont', 'cree', 'e-accroche'], ESSAIS.map(function (e) { return 'e-' + e.i; })).forEach(function (k) { if (lu[k] === 1) memo.faits[k] = 1; if (jl.vrai && jl.vrai[k] === 1) vrai[k] = 1; });
   K.ORDRE.forEach(function (t) { var n = jl.sac && Math.round(+jl.sac[t]); if (n > 0) sac[t] = Math.min(MAXI, n); }); S.muet = jl.muet === true;
+  ESSAIS.forEach(function (e) { var x = jl.table && jl.table[e.i]; if (x && typeof x === 'object' && !Array.isArray(x)) enCours[e.i] = x; });
   var creation = Array.isArray(jl.creation) ? jl.creation.filter(function (p) { return p && K.T[p.t] && D.C[p.c] && [p.x, p.y, p.z, p.r].every(function (v) { return Number.isInteger(v) && Math.abs(v) < 200; }); }).slice(0, 200) : [];
   if (!creation.every(function (p, i) { return !K.refus(creation.slice(0, i), p); })) creation = [];
-  function journal() { ecrire(JOURNAL, { muet: S.muet, sac: sac, creation: creation, vrai: vrai }); }
+  function journal() { ecrire(JOURNAL, { muet: S.muet, sac: sac, creation: creation, vrai: vrai, table: enCours }); }
   function total() { return K.ORDRE.reduce(function (n, t) { return n + (sac[t] || 0); }, 0); }
   function tranche() { var n = null; try { n = J && J.difficulte ? J.difficulte() : null; } catch (e) { /* sans joueur */ } return n === null || n === undefined ? 1 : n < 6.5 ? 0 : n < 9.5 ? 1 : 2; }
   function resultat(v) { try { if (J && J.resultat) J.resultat(v); } catch (e) { /* sans joueur */ } }
@@ -33,12 +35,12 @@
   var vue = null, attente = null, plat = false, gestes = {}, etatJeu = {};
   function montrer(e, titre) {
     tour++; S.taire(); fermer(); ecran = e; gestes = {}; etatJeu = {}; niv = tranche(); var table = e !== 'accueil' && e !== 'sac'; document.body.className = table ? 'e-stand' : ''; document.body.dataset.ecran = e; ['accueil', 'sac', 'stand'].forEach(function (s) { $('#' + s).hidden = s !== (table ? 'stand' : e); });
-    $('#maison').hidden = e === 'accueil'; $('#retour').hidden = e !== 'accueil'; $('#titre').textContent = insec(titre || 'Avec mes briques'); $('#outils').innerHTML = ''; $('#bDessus').setAttribute('aria-pressed', 'false'); scrollTo(0, 0); if (vue) { vue.vider(); vue.plaque(0); vue.ombrePiece(null); vue.evt.touche = null; vue.dezoom(); }
+    $('#maison').hidden = e === 'accueil'; $('#retour').hidden = e !== 'accueil'; $('#titre').textContent = insec(titre || 'Avec mes briques'); $('#outils').innerHTML = ''; $('#bDessus').setAttribute('aria-pressed', 'false'); scrollTo(0, 0); if (vue) { vue.vider(); vue.plaque(0); vue.ombrePiece(null); vue.evt.touche = vue.evt.saisir = null; vue.bord(null); vue.dezoom(); } if (window.Cordes) window.Cordes.taire();
   }
   // la 3D arrive ; en attendant, ou si l'appareil n'en a pas, le dessin plat de « liste » reste là. suite(vue ou null)
   function table(liste, suite) {
     var ici = tour; platDe(vue ? null : liste); if (vue || plat) return suite(vue);
-    attente = attente || import('./vue.js?v=1').then(function (m) { vue = m.creerVue($('#toile'), CALME); }).catch(function (e) { plat = true; $('#toile').hidden = true; $('#coins').hidden = true; if (window.console && !/WebGL/i.test(String(e))) console.warn(e); });
+    attente = attente || import('./vue.js?v=2').then(function (m) { vue = m.creerVue($('#toile'), CALME); }).catch(function (e) { plat = true; $('#toile').hidden = true; $('#coins').hidden = true; if (window.console && !/WebGL/i.test(String(e))) console.warn(e); });
     attente.then(function () { if (ici !== tour) return; if (vue) platDe(null); suite(vue); });
   }
   function platDe(l) { $('#plat').hidden = !l; if (l) $('#plat').innerHTML = D.iso(l); }
@@ -62,10 +64,10 @@
   function accueil() {
     montrer('accueil'); var n = total(), pret = calculer(), l = M.liste.slice().sort(function (a, b) { return rang(a) - rang(b); });
     function rang(m) { return (n && !FAITS[m.id].r ? 10 : 0) + Math.abs(m.niv - niv) * 2 + (memo.faits[m.id] ? 1 : 0) + M.liste.indexOf(m) / 100; }
-    $('#accueil').innerHTML = '<button type="button" class="monsac" data-va="sac"><span class="pile" aria-hidden="true">' + D.piece('b24') + D.piece('b22') + D.piece('b12') + '</span><span>' + (n ? insec('Mes briques : ' + n) + '<small>' + insec(pret > 1 ? pret + ' modèles possibles avec elles.' : pret ? 'Un modèle possible avec elles.' : 'Encore quelques-unes, et un modèle sera possible.') + '</small>' : 'Quelles briques as-tu ?<small>Touche ici, on les compte.</small>') + '</span>' + ic('avant') + '</button><div class="modeles">' + l.map(function (m) {
+    $('#accueil').innerHTML = '<button type="button" class="monsac" data-va="sac"><span class="pile" aria-hidden="true">' + D.piece('b24') + D.piece('b22') + D.piece('b12') + '</span><span>' + (n ? insec('Mes briques : ' + n) + '<small>' + insec(pret > 1 ? pret + ' modèles possibles avec elles.' : pret ? 'Un modèle possible avec elles.' : 'Encore quelques-unes, et un modèle sera possible.') + '</small>' : 'Quelles briques as-tu ?<small>Touche ici, on les compte.</small>') + '</span>' + ic('avant') + '</button><h2>' + insec('Devine, puis essaie sur la vraie table') + '</h2><div class="questions essais">' + ESSAIS.map(function (e) { return '<button type="button" class="question" data-e="' + e.i + '"><img src="images/essai-' + e.i + '.webp?v=1" alt="" width="264" height="198"><span><small>' + insec(enCours[e.i] ? 'Tu l’as essayé ?' : e.m) + '</small>' + insec(e.n) + (memo.faits['e-' + e.i] ? ' <i aria-label="trouvé">★</i>' : '') + '</span></button>'; }).join('') + '</div><h2>' + insec('Avec mes briques, je construis') + '</h2><div class="modeles">' + l.map(function (m) {
       var f = FAITS[m.id], e = !n ? '<span class="etat">' + m.l.length + ' pièces</span>' : f.r ? '<span class="etat oui">' + ic('oui') + 'Tu peux !</span>' : '<span class="etat">manque ' + f.il + '</span>'; return '<button type="button" class="carte' + (memo.faits[m.id] ? ' fait' : '') + '" data-m="' + m.id + '"><img src="images/' + m.id + '.webp?v=1" alt="" width="480" height="360">' + e + '<b>' + insec(m.nom) + '</b></button>';
-    }).join('') + '</div><div class="questions">' + QUESTIONS.map(function (q) { return '<button type="button" class="question" data-q="' + q + '">' + D.iso(ENTREES[q][1].map(piece)) + '<span>' + insec(ENTREES[q][0]) + (memo.faits['q-' + q] ? ' <i aria-label="trouvé">★</i>' : '') + '</span></button>'; }).join('') + '<button type="button" class="question creer" data-va="creer">' + D.iso([['b22', 0, 0, 0, 0, 'vert'], ['b12', 0, 0, 3, 0, 'jaune'], ['b11', 0, 0, 6, 0, 'rouge']].map(piece)) + '<span>' + insec('Et toi, qu’inventes-tu ?') + '</span></button></div><button type="button" class="parents" data-va="parents">Pour les parents</button>';
-    qsa('[data-m]').forEach(function (b) { b.onclick = function () { modele(b.dataset.m); }; }); qsa('[data-q]').forEach(function (b) { b.onclick = function () { question(b.dataset.q); }; }); qsa('[data-va]').forEach(function (b) { b.onclick = function () { ({ sac: monSac, creer: creer, parents: parents })[b.dataset.va](); }; });
+    }).join('') + '</div><h2>' + insec('Et pourquoi ?') + '</h2><div class="questions">' + QUESTIONS.map(function (q) { return '<button type="button" class="question" data-q="' + q + '">' + D.iso(ENTREES[q][1].map(piece)) + '<span>' + insec(ENTREES[q][0]) + (memo.faits['q-' + q] ? ' <i aria-label="trouvé">★</i>' : '') + '</span></button>'; }).join('') + '<button type="button" class="question creer" data-va="creer">' + D.iso([['b22', 0, 0, 0, 0, 'vert'], ['b12', 0, 0, 3, 0, 'jaune'], ['b11', 0, 0, 6, 0, 'rouge']].map(piece)) + '<span>' + insec('Et toi, qu’inventes-tu ?') + '</span></button></div><button type="button" class="parents" data-va="parents">Pour les parents</button>';
+    qsa('[data-m]').forEach(function (b) { b.onclick = function () { modele(b.dataset.m); }; }); qsa('[data-q]').forEach(function (b) { b.onclick = function () { question(b.dataset.q); }; }); qsa('[data-e]').forEach(function (b) { b.onclick = function () { essai(b.dataset.e); }; }); qsa('[data-va]').forEach(function (b) { b.onclick = function () { ({ sac: monSac, creer: creer, parents: parents })[b.dataset.va](); }; });
     dit(!n ? 'Des briques à la maison ? Dis-moi lesquelles, et je te montre quoi construire. Ou choisis tout de suite !' : pret ? 'Avec tes briques, tu peux déjà construire tout ce qui est en vert.' : 'Il me faut encore quelques briques. Tu peux quand même tout essayer ici.');
   }
 
@@ -121,10 +123,26 @@
   }
 
   /* ---------- les questions ---------- */
+  function prete(v, k) {      // tout ce que jeu.js prête à une question ou à un essai
+    return { vue: v, K: K, D: D, S: S, niv: niv, etat: etatJeu, dit: dit, outils: outils, gros: gros, ic: ic, apres: apres, toucher: toucher, gestes: gestes, resultat: resultat, insec: insec, lots: lots, calme: CALME, fini: function () { fait(k); }, modele: modele, question: question, creer: creer, essai: essai };
+  }
   function question(q) {
     montrer(q, ENTREES[q][0]); table(ENTREES[q][1].map(piece), function (v) {
       if (!v) { outils(gros('retour', 'Voir les modèles'), { retour: accueil }); dit('Cette question se joue en 3D, et cet appareil ne la montre pas. Essaie sur la table, avec de vraies briques : ' + window.Enigmes.vrai[q]); fait('q-' + q); return; }
-      window.Enigmes[q]({ vue: v, K: K, D: D, S: S, niv: niv, etat: etatJeu, dit: dit, outils: outils, gros: gros, ic: ic, apres: apres, toucher: toucher, gestes: gestes, resultat: resultat, insec: insec, fini: function () { fait('q-' + q); }, modele: modele, question: question, creer: creer, vrai: function (nom) { enVrai('q-' + q, nom, window.Enigmes.vrai[q]); } });
+      var X = prete(v, 'q-' + q); X.vrai = function (nom) { enVrai('q-' + q, nom, window.Enigmes.vrai[q]); }; window.Enigmes[q](X);
+    });
+  }
+
+  /* ---------- les essais : deviner, comprendre, faire sur la vraie table, comparer ---------- */
+  function essai(i, frais) {
+    var e = ESSAIS.filter(function (x) { return x.i === i; })[0], F = window.Essais && window.Essais[i]; if (!e || !F) return accueil(); if (frais) delete enCours[i];
+    montrer(i, e.n); table([piece(['b24', 0, 0, 0, 0, 'rouge'])], function (v) {
+      var X = prete(v, 'e-' + i); X.e = e; X.memo = enCours[i] || null; X.marquer = fait;
+      if (!v) { outils(gros('retour', 'Voir les modèles'), { retour: accueil }); dit('Cet essai se montre en 3D, et cet appareil ne la montre pas. Mais la vraie table suffit : ' + F.court); return; }
+      X.garder = function (o) { if (o) enCours[i] = o; else delete enCours[i]; journal(); };
+      // ce que l'enfant a constaté va aux missions : un parent dit oui. constat : 1 deviné, 2 presque, 3 surprise
+      X.declarer = function (cle, nom, quoi, constat) { vrai['e-' + cle] = 1; X.garder(null); try { return !!(J && J.possible && J.actif() && window.Missions && window.Missions.essayer(J.actif().id, 'labo/briques/' + cle, nom, quoi, constat)); } catch (x) { return false; } };
+      X.refaire = function () { essai(i, true); }; X.accueil = accueil; F(X);
     });
   }
 
@@ -182,6 +200,6 @@
   }
   function parents() { feuille('<h2>Pour les parents</h2><p>' + insec('Les petites pièces s’avalent. Jamais avant 3 ans, ni à portée d’un tout-petit : on trie sur un plateau, et on compte les pièces en rangeant.') + '</p><p>' + insec('Petites ou grosses briques : les modèles sont les mêmes, tant que les pièces ont ces formes. Les grosses vont mieux aux petites mains. Pas besoin de tout compter, une poignée suffit.') + '</p><p>' + insec('Le jeu vérifie par calcul que chaque modèle s’emboîte et tient. Il pèse les briques à peu près : si la vraie table n’est pas d’accord, c’est elle qui a raison, et c’est une belle question à chercher ensemble.') + '</p><div class="rang2"><button type="button" class="gros" data-ferme data-focus>' + insec('D’accord') + '</button></div>'); }
 
-  window.Briquetier = { accueil: accueil, sac: monSac, modele: modele, question: question, creer: creer, etat: function () { return etatJeu; }, ecran: function () { return ecran; }, vue: function () { return vue; }, memo: memo, remplir: function (s) { sac = s; journal(); }, niv: function () { return niv; } };
-  accueil();
+  window.Briquetier = { essai: essai, accueil: accueil, sac: monSac, modele: modele, question: question, creer: creer, etat: function () { return etatJeu; }, ecran: function () { return ecran; }, vue: function () { return vue; }, memo: memo, remplir: function (s) { sac = s; journal(); }, niv: function () { return niv; } };
+  var voulu = (/[?&]essai=([a-z]+)/.exec(location.search) || [])[1]; if (voulu && ESSAIS.some(function (e) { return e.i === voulu; })) essai(voulu); else accueil();
 })();

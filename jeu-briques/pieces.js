@@ -8,11 +8,12 @@
     b24: { w: 4, d: 2, h: 3, n: 'brique de 2 sur 4' }, b22: { w: 2, d: 2, h: 3, n: 'brique de 2 sur 2' }, b23: { w: 3, d: 2, h: 3, n: 'brique de 2 sur 3' }, b12: { w: 2, d: 1, h: 3, n: 'brique de 1 sur 2' }, b14: { w: 4, d: 1, h: 3, n: 'brique de 1 sur 4' }, b11: { w: 1, d: 1, h: 3, n: 'brique d’un seul plot' },
     s22: { w: 2, d: 2, h: 3, pente: 1, n: 'pièce de toit' }, p24: { w: 4, d: 2, h: 1, n: 'plaque de 2 sur 4' }, p22: { w: 2, d: 2, h: 1, n: 'plaque de 2 sur 2' }, p12: { w: 2, d: 1, h: 1, n: 'plaque de 1 sur 2' }, p14: { w: 4, d: 1, h: 1, n: 'plaque de 1 sur 4' }
   }, ORDRE = Object.keys(T);
+  T.livre = { w: 6, d: 4, h: 2, lisse: 1, n: 'livre' };      // hors du sac : rien ne l'accroche. Il sert à la pile qui penche (pile.js, lois-pile.js)
   function taille(p) { var t = T[p.t]; return p.r % 2 ? [t.d, t.w] : [t.w, t.d]; }
   function haut(p) { return p.y + T[p.t].h; }
   function cases(p) { var s = taille(p), l = [], i, j; for (i = 0; i < s[0]; i++) for (j = 0; j < s[1]; j++) l.push([p.x + i, p.z + j]); return l; }
   // les plots du dessus : tous, sauf sur un toit, où il n'en reste qu'une rangée, du côté haut. r 0 : la pente descend vers +x ; 1 : +z ; 2 : -x ; 3 : -z
-  function plots(p) { var l = cases(p); if (!T[p.t].pente) return l; var r = (p.r || 0) % 4, a = r % 2, v = p[a ? 'z' : 'x'] + (r > 1 ? 1 : 0); return l.filter(function (c) { return c[a] === v; }); }
+  function plots(p) { if (T[p.t].lisse) return []; var l = cases(p); if (!T[p.t].pente) return l; var r = (p.r || 0) % 4, a = r % 2, v = p[a ? 'z' : 'x'] + (r > 1 ? 1 : 0); return l.filter(function (c) { return c[a] === v; }); }
   // le nombre de plots de a sous b : deux rectangles qui se croisent (un toit n'a qu'une rangée de plots, réduite d'abord à son rectangle)
   function croise(ax, aw, bx, bw) { return Math.max(0, Math.min(ax + aw, bx + bw) - Math.max(ax, bx)); }
   function commun(a, b) {
