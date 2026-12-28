@@ -94,8 +94,21 @@
 
   // ---------- mes belles pages : d'aujourd'hui à hier, et la première fois à côté de la dernière ----------
   function cejour(d) { var a = new Date(), h = new Date(a.getTime() - 864e5), f = function (x) { return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }; if (d === f(a)) return 'Aujourd’hui'; if (d === f(h)) return 'Hier'; var p = String(d).split('-'); return 'Le ' + (+p[2] === 1 ? '1er' : +p[2]) + ' ' + ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'][+p[1] - 1] + (+p[0] === a.getFullYear() ? '' : ' ' + p[0]); }
+  // mes lettres : celles qui tiennent, et celle qui demande encore un peu d'attention ; un petit exercice, si l'on veut
+  var REVIENT = { ouvert: 'ferme bien son rond', maigre: 'ouvre bien sa boucle', ligne: 'pose-le sur la ligne', haut: 'monte plus haut', bas: 'arrête-toi à la petite ligne', jambe: 'descends plus bas', pente: 'penche-le comme les autres', loin: 'plus près de son voisin', serre: 'laisse-lui un petit espace', taille: 'fais-le de la taille des autres', liaison: 'relie-le à son voisin', accent: 'son accent, juste au-dessus', barre: 'sa barre, en travers', sens: 'regarde dans quel sens il tourne', ordre: 'regarde par où il commence' };
+  function bilanLettres() {      // { tient: [lettres], revient: [[lettre, code]] } : trois fois bien de suite, ou deux fois la même chose sur les six dernières
+    var m = E.lettres(), t = [], r = []; Object.keys(m).forEach(function (ch) { var a = Array.isArray(m[ch]) && Array.isArray(m[ch][1]) ? m[ch][1] : [], f = a.slice(-3), n = {}, c = ''; a.slice(-6).forEach(function (x) { if (REVIENT[x]) { n[x] = (n[x] || 0) + 1; if (n[x] > 1 && n[x] > (n[c] || 1)) c = x; } }); if (a.length > 2 && f.every(function (x) { return !x; })) t.push([ch, m[ch][0]]); else if (c) r.push([ch, c, n[c]]); });
+    return { tient: t.sort(function (a, b) { return b[1] - a[1]; }).map(function (x) { return x[0]; }), revient: r.sort(function (a, b) { return b[2] - a[2]; }).slice(0, 2) };
+  }
+  function mesLettres() {
+    var b = bilanLettres(), z = $('mesLettres'); z.hidden = !b.tient.length && !b.revient.length; if (z.hidden) { z.innerHTML = ''; return; }
+    z.innerHTML = '<h2>Mes progrès</h2>' + (b.tient.length ? '<p class="geste">Ces lettres tiennent bien.</p><div class="tiennent">' + b.tient.slice(0, 14).map(function (c) { return '<span>' + E.modele(c, window.LettresEcrites.sait(c, 'lie') ? 'lie' : 'script') + '<svg class="coche" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg></span>'; }).join('') + '</div>' : '')
+      + b.revient.map(function (x) { return '<div class="revient"><span>' + E.modele(x[0], 'lie') + '</span><p>Ton <b>' + ech(x[0]) + '</b> : ' + REVIENT[x[1]] + '.</p><button type="button" class="gros clair" data-trois="' + ech(x[0]) + '">En écrire trois</button></div>'; }).join('');
+  }
+  $('mesLettres').addEventListener('click', function (e) { var b = e.target.closest('[data-trois]'); if (!b) return; var c = b.dataset.trois; dis([]); E.demande({ mot: c + c + c, langue: 'fr', sens: 'Trois, rien que pour s’entrainer.', exercice: true, petit: petit() || undefined }).then(function () { montre('pages', true); }); });
   var groupes = [], vu = -1, toutes = [];
   function lesPages() {
+    mesLettres();
     toutes = E.pages(); var par = {}; groupes = []; toutes.forEach(function (p, i) { var k = p.l + '|' + (p.g || '') + '|' + p.m; if (!par[k]) { par[k] = { i: [] }; groupes.push(par[k]); } par[k].i.push(i); });
     groupes.sort(function (a, b) { return b.i[b.i.length - 1] - a.i[a.i.length - 1]; });
     var l = {}, m = E.mots(), n = Object.keys(m).length; toutes.forEach(function (p) { l[p.l] = 1; }); var nl = Object.keys(l).length;
