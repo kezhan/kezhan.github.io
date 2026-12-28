@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Luxembourg en vrai</title>
+<script src="../joueurs/joueurs.js"></script>
+<script src="../joueurs/missions.js?v=5"></script>
+<meta name="description" content="De vrais lieux du Luxembourg en 3D, en vraie grandeur. Le premier : le pont Adolphe. On s’y promène, on y trouve des secrets utiles, et on finit la découverte sur place.">
+<meta name="theme-color" content="#bcdcf2">
+<link rel="icon" href="data:,">
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../joueurs/secrets3d.css?v=1">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-ecran="accueil">
+<canvas id="toile" aria-label="La vallée de la Pétrusse et le pont Adolphe. Touche le sol pour marcher, glisse pour regarder autour."></canvas>
+<header id="haut">
+  <a id="retour" class="rond" href="../jeux/">← Jeux</a>
+  <span class="pousse"></span>
+  <button type="button" id="carte" class="rond" hidden>Le plan <b id="combien"></b></button>
+  <button type="button" id="carnet" class="rond" hidden>Mon carnet</button>
+  <button type="button" id="redire" class="rond ic" aria-label="Réécouter"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><path d="M8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+  <button type="button" id="son" class="rond ic" aria-pressed="true" aria-label="Couper le son"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path class="ondes" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.600 7.600 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/><path class="barre" d="M15.500 9.500l5 5M20.500 9.500l-5 5" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/></svg></button>
+</header>
+<div id="etiq" hidden></div>
+<div id="etiq2" hidden></div>
+<main>
+  <section id="accueil" class="panneau">
+    <h1>Le Luxembourg en vrai</h1>
+    <p id="intro">Voici le pont Adolphe, en vraie grandeur, au fond de sa vallée. Promène-toi où tu veux. Trois choses étranges t’attendent, et d’autres t’attendent là-bas, pour de vrai.</p>
+    <button type="button" id="entrer" class="gros" disabled>Le pont se construit…</button>
+  </section>
+  <section id="mot" class="bandeau" hidden><p id="motTexte" aria-live="polite"></p><button type="button" id="motBouton" class="gros" hidden></button></section>
+  <section id="secret" class="panneau" hidden>
+    <div class="tete"><h2 id="sNom"></h2><div id="sNiveaux" role="group" aria-label="Les trois étapes du secret"></div><button type="button" id="sortir" class="croix" aria-label="Revenir dans la vallée">×</button></div>
+    <p id="question" aria-live="polite"></p>
+    <div id="geste"></div>
+    <p id="aide" role="status" hidden></p>
+    <div id="choix" hidden></div>
+    <div id="clavier" hidden></div>
+  </section>
+</main>
+<div id="feuille" role="dialog" aria-modal="true" hidden><div id="page"></div></div>
+<link rel="modulepreload" href="monde.js?v=1">
+<link rel="modulepreload" href="../joueurs/promenade3d.js?v=1">
+<link rel="modulepreload" href="../joueurs/secrets3d.js?v=1">
+<link rel="modulepreload" href="../joueurs/entier3d.js">
+<link rel="modulepreload" href="../ile-des-jeux/lib/three.module.min.js">
+<script src="secrets.js?v=1"></script>
+<script type="module" src="jeu.js?v=1"></script>
+<noscript><p class="panneau">Ce jeu a besoin de JavaScript.</p></noscript>
+</body>
+</html>

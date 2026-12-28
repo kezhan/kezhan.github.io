@@ -1,11 +1,9 @@
 /* La tour et ses alentours, en vraie grandeur (1 = un mètre). La tour n'est pas un modèle téléchargé : elle est calculée ici, barre par barre, à partir de ses mesures.
  * Vrai : les hauteurs, l'écart des pieds, les arches, les noms et leur place, la course du soleil. Arrangé : les rues voisines sont devenues un parc, pour voir l'ombre se poser ; les immeubles et le palais d'en face sont simples. */
-import { THREE, nouveauRendu, studio, tache } from '../joueurs/perso3d.js';
-import { entier } from '../joueurs/entier3d.js';
+import { THREE, V, borne, alea, toile, peindre, foret, tache, promenade } from '../joueurs/promenade3d.js?v=1';
 export { THREE };
-const S = window.Secrets, V = (x, y, z) => new THREE.Vector3(x, y, z), { sin, cos, tan, abs, min, max, PI, hypot } = Math, borne = (x, a, b) => max(a, min(b, x)), lisse = k => { k = borne(k, 0, 1); return k * k * (3 - 2 * k); };
-let g0 = 7; const alea = () => (g0 = (g0 * 16807) % 2147483647) / 2147483647;
-export const LIEUX = { ombre: V(24, 0, 112), triangle: V(-26, 0, 108), noms: V(0, 0, 125) }, ARBRE = V(37, 0, 108), DEPART = V(4, 0, 142), ECHELLE = .72;
+const S = window.Secrets, { sin, cos, abs, min, max, PI, hypot } = Math;
+export const LIEUX = { ombre: V(24, 0, 112), triangle: V(-26, 0, 108), noms: V(0, 0, 125) }, ARBRE = V(37, 0, 108), DEPART = V(4, 0, 142);
 
 /* ---------- le profil : la demi-largeur à chaque hauteur, et l'épaisseur d'un pilier ---------- */
 const courbe = P => y => { let i = 0; while (i < P.length - 2 && y > P[i + 1][0]) i++; const a = P[i], b = P[i + 1], k = borne((y - a[0]) / (b[0] - a[0]), 0, 1), pente = j => { const u = P[max(0, j - 1)], v = P[min(P.length - 1, j + 1)]; return (Math.log(v[1]) - Math.log(u[1])) / (v[0] - u[0]); }, h = b[0] - a[0], k2 = k * k, k3 = k2 * k;
@@ -35,7 +33,6 @@ function mailles(l) {
   l.forEach(([a, b, e], i) => { d.subVectors(b, a); const L = d.length(); q.setFromUnitVectors(Y, d.divideScalar(L)); M.compose(a.clone().add(b).multiplyScalar(.5), q, V(e, L + e * .5, e)); m.setMatrixAt(i, M); m.setColorAt(i, c.lerpColors(bas, haut, min(1, a.y / 260)).multiplyScalar(.94 + alea() * .12)); });
   m.castShadow = true; m.frustumCulled = false; return m;
 }
-function toile(w, h, dessine) { const c = document.createElement('canvas'); c.width = w; c.height = h; dessine(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 function tour(net) {
   const g = new THREE.Group(), pieces = charpente(); g.add(mailles(pieces)); g.userData.pieces = pieces.length;
   const fer = new THREE.MeshStandardMaterial({ color: '#8d6646', roughness: .65 }), clair = new THREE.MeshStandardMaterial({ color: '#a98259', roughness: .6 }), verre = new THREE.MeshStandardMaterial({ color: '#4b5f70', roughness: .2, metalness: .3 }), pierre = new THREE.MeshStandardMaterial({ color: '#cfc2a8', roughness: .9 }), boite = (w, h, d, x, y, z, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
@@ -56,30 +53,19 @@ function tour(net) {
 
 /* ---------- le sol, dessiné point par point : l'herbe, le parvis, les allées, la Seine ---------- */
 function sol() {
-  const m = new THREE.MeshLambertMaterial({ color: '#ffffff' }); m.onBeforeCompile = s => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = (modelMatrix * vec4(position, 1.)).xz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec2 vP; float ha(vec2 p){ return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.5); } float br(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(ha(i), ha(i+vec2(1,0)), f.x), mix(ha(i+vec2(0,1)), ha(i+vec2(1,1)), f.x), f.y); }
-float dans(float v, float b){ float w = fwidth(v) + .02; return 1. - smoothstep(b - w, b + w, v); }`).replace('#include <color_fragment>', `#include <color_fragment>
-{ vec2 p = vP, a = abs(p); float loin = exp(-length(fwidth(p)) * 2.), n = br(p * .09), f = (br(p * 2.3) * .6 + br(p * 11.) * .4 - .5) * loin; vec3 herbe = mix(vec3(.23,.44,.12), vec3(.36,.56,.18), n) * (1. + f * .5), sable = vec3(.78,.67,.50) * (1. + f * .16 + (n - .5) * .08), c = herbe;
-float al = max(dans(abs(a.x - 39.), 6.), dans(abs(mod(p.y - 40., 96.) - 48.), 4.) * dans(a.x, 45.)); al *= step(88., p.y) * dans(p.y, 690.); float cour = dans(max(a.x, a.y), 88.); float tour = dans(abs(length(p - vec2(0., 20.)) - 205.), 4.) * step(-140., p.y);
+  const o = new THREE.Mesh(new THREE.CircleGeometry(2600, 64), peindre(`float al = max(dans(abs(a.x - 39.), 6.), dans(abs(mod(p.y - 40., 96.) - 48.), 4.) * dans(a.x, 45.)); al *= step(88., p.y) * dans(p.y, 690.); float cour = dans(max(a.x, a.y), 88.); float tour = dans(abs(length(p - vec2(0., 20.)) - 205.), 4.) * step(-140., p.y);
 c = mix(c, sable, max(max(al, cour), tour)); float dalle = max(dans(abs(p.x), 14.), dans(abs(p.y), 14.)) * cour; vec2 g = abs(fract(p / 2.4) - .5); c = mix(c, vec3(.63,.60,.56) * (1. - .22 * loin * step(.485, max(g.x, g.y)) + f * .06), dalle);
 float ville = max(smoothstep(330., 336., a.x), max(step(700., p.y), step(p.y, -330.))); c = mix(c, vec3(.52,.50,.47), ville); float quai = dans(abs(p.y + 232.), 84.); c = mix(c, vec3(.66,.61,.53), quai);
-float eau = dans(abs(p.y + 232.), 68.); c = mix(c, mix(vec3(.10,.25,.27), vec3(.20,.38,.40), br(vec2(p.x * .05, p.y * .16))), eau); float pont = dans(a.x, 17.) * quai; c = mix(c, mix(vec3(.42,.42,.43), vec3(.74,.69,.60), step(11., a.x)), pont); diffuseColor.rgb = c; }`); };
-  const o = new THREE.Mesh(new THREE.CircleGeometry(2600, 64), m); o.rotation.x = -PI / 2; o.receiveShadow = true; return o;
+float eau = dans(abs(p.y + 232.), 68.); c = mix(c, mix(vec3(.10,.25,.27), vec3(.20,.38,.40), br(vec2(p.x * .05, p.y * .16))), eau); float pont = dans(a.x, 17.) * quai; c = mix(c, mix(vec3(.42,.42,.43), vec3(.74,.69,.60), step(11., a.x)), pont);`)); o.rotation.x = -PI / 2; o.receiveShadow = true; return o;
 }
 function arbres() {
   const l = [], libre = (x, z) => Object.values(LIEUX).every(p => hypot(x - p.x, z - p.z) > 11) && hypot(x - ARBRE.x, z - ARBRE.z) > 11;
   for (let z = 100; z < 690; z += 10.5) for (const s of [-1, 1]) for (const x of [50, 60]) if (abs((z - 40) % 96 - 48) > 6) l.push([s * (x + alea() * 2), z + alea() * 2, 10 + alea() * 3]);
   for (let i = 0; i < 520; i++) { const x = (72 + alea() * 250) * (alea() < .5 ? -1 : 1), z = -135 + alea() * 800, r = hypot(x, z - 20); if (abs(r - 205) < 9 || max(abs(x), abs(z)) < 96 || x > 72 && abs(z - x * .55) < 24 + x * .12 || !libre(x, z)) continue; l.push([x, z, 8 + alea() * 7]); }
-  const g = new THREE.Group(); const foret = (l, detail) => { const n = l.length, f = new THREE.IcosahedronGeometry(1, detail), P = f.attributes.position; for (let i = 0; i < P.count; i++) { const v = V().fromBufferAttribute(P, i), k = 1 + .13 * sin(v.x * 7 + v.y * 3) * cos(v.z * 6 + v.y * 5); P.setXYZ(i, v.x * k, v.y * k, v.z * k); } const N = f.attributes.normal; for (let i = 0; i < P.count; i++) { const v = V().fromBufferAttribute(P, i).normalize(); N.setXYZ(i, v.x, v.y, v.z); }
-  const T = new THREE.InstancedMesh(new THREE.CylinderGeometry(.16, .26, 1, 6), new THREE.MeshLambertMaterial({ color: '#6b4d34' }), n), F = new THREE.InstancedMesh(f, new THREE.MeshLambertMaterial(), n * 2), M = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), Y = V(0, 1, 0);
-  l.forEach(([x, z, h], i) => { M.compose(V(x, h * .2, z), q.identity(), V(h / 11, h * .42, h / 11)); T.setMatrixAt(i, M); const r = h * .27; q.setFromAxisAngle(Y, alea() * 6); M.compose(V(x, h * .62, z), q, V(r, h * .38, r)); F.setMatrixAt(i * 2, M); M.compose(V(x + r * .4, h * .5, z + r * .3), q, V(r * .75, h * .22, r * .75)); F.setMatrixAt(i * 2 + 1, M); c.setHSL(.25 + alea() * .05, .42 + alea() * .1, .26 + alea() * .08); F.setColorAt(i * 2, c); F.setColorAt(i * 2 + 1, c.offsetHSL(0, 0, -.03)); });
-  T.castShadow = F.castShadow = true; T.frustumCulled = F.frustumCulled = false; g.add(T, F); }; foret(l, 1); // l'arbre que l'on mesure est un sapin de 12 mètres : c'est sa pointe qui fait le bout de l'ombre (un feuillage rond la ferait plus longue que lui)
+  const g = foret(l); // l'arbre que l'on mesure est un sapin de 12 mètres : c'est sa pointe qui fait le bout de l'ombre (un feuillage rond la ferait plus longue que lui)
   const vert = new THREE.MeshLambertMaterial({ color: '#3f7a3a' }), tronc = new THREE.Mesh(new THREE.CylinderGeometry(.18, .26, 2, 10), new THREE.MeshLambertMaterial({ color: '#6b4d34' })); tronc.position.set(ARBRE.x, 1, ARBRE.z); tronc.castShadow = true; g.add(tronc);
   [[1.3, 6, 2.5], [4, 9, 2], [6.8, 12, 1.4]].forEach(([y0, y1, r]) => { const o = new THREE.Mesh(new THREE.ConeGeometry(r, y1 - y0, 18), vert); o.position.set(ARBRE.x, (y0 + y1) / 2, ARBRE.z); o.castShadow = true; g.add(o); }); return g;
-}
-function ville() {
+}function ville() {
   const g = new THREE.Group(), l = []; const met = (x, z, w, d, h) => l.push([x, z, w, d, h]);
   for (const s of [-1, 1]) for (let i = 0; i < 9; i++) for (let z = -120; z < 1000; z += 58) if (alea() < .94) met(s * (356 + i * 52), z + alea() * 6, 40, 46, 17 + alea() * 6);
   for (let x = -760; x < 780; x += 56) for (let i = 0; i < 5; i++) { if (abs(x) < 230 && i < 3) continue; met(x, -372 - i * 60, 44, 44, 17 + alea() * 7); }
@@ -92,99 +78,29 @@ function ville() {
   for (const s of [-1, 1]) { b(34, 32, 30, s * 48, 16, -540, clair); for (let k = 0; k < 9; k++) { const a = k / 9 * 1.15; b(25, 20, 18, s * (74 + sin(a) * 150), 10, -545 + (1 - cos(a)) * 150, clair, s * -a); } }
   b(150, 18, 26, 0, 9, 745, clair); b(154, 5, 20, 0, 20, 745, zinc); b(34, 26, 32, 0, 13, 742, clair); const d = new THREE.Mesh(new THREE.SphereGeometry(16, 20, 12, 0, 2 * PI, 0, PI / 2), zinc); d.scale.y = 1.25; d.position.set(0, 26, 742); g.add(d); return g;
 }
-function ciel(soleil) {
-  return new THREE.Mesh(new THREE.SphereGeometry(2500, 32, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { s: { value: soleil } }, vertexShader: 'varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `uniform vec3 s; varying vec3 v; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float b(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1,0)), f.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), f.x), f.y); } float n(vec2 p){ return b(p) * .5 + b(p * 2.1) * .26 + b(p * 4.3) * .15 + b(p * 8.9) * .09; }
-void main(){ vec3 d = normalize(v); float y = max(d.y, 0.); vec3 c = mix(vec3(.80,.90,.97), vec3(.25,.53,.86), pow(y, .55)); vec2 q = d.xz / (y + .16) * 1.5; float k = smoothstep(.5, .78, n(q)) * smoothstep(.02, .2, y); vec3 bl = mix(vec3(1.), vec3(.80,.85,.92), smoothstep(.55, .95, n(q + .12))); c = mix(c, bl, k * .85); float e = max(dot(d, s), 0.); c += vec3(1.,.93,.75) * (pow(e, 900.) * 2. + pow(e, 14.) * .16); gl_FragColor = vec4(c, 1.); #include <colorspace_fragment>
-}`.replace(' #include', '\n#include') }));
-}
 
 export async function ouvrir(cv, joueur, calme, dire) {
-  const rendu = nouveauRendu(cv, { alpha: false, powerPreference: 'high-performance' }); let net = min(devicePixelRatio || 1, 1.75); rendu.setPixelRatio(net); rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFSoftShadowMap; rendu.shadowMap.autoUpdate = false;
-  const heros = await entier(joueur, { calme, maille: 1.6, ombres: false }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, .3, 5000); scene.environment = studio(rendu); scene.environmentIntensity = .55; scene.fog = new THREE.Fog('#cfe3f0', 900, 2500);
-  const vers = V(0, 1, 0), laTour = tour(min(4096, rendu.capabilities.maxTextureSize)), dome = ciel(vers); dome.renderOrder = -2; const lampe = new THREE.DirectionalLight('#fff1d6', 2.7), doux = new THREE.HemisphereLight('#cfe6ff', '#8c8a62', 1.1); lampe.castShadow = true; const finesse = min(navigator.maxTouchPoints ? 2048 : 4096, rendu.capabilities.maxTextureSize); lampe.shadow.mapSize.set(finesse, finesse); lampe.shadow.bias = -.0004; lampe.shadow.normalBias = .1; Object.assign(lampe.shadow.camera, { left: -175, right: 175, top: 190, bottom: -230, near: 50, far: 1400 });
-  scene.add(dome, sol(), laTour, arbres(), ville(), doux, lampe, lampe.target, heros.objet); heros.objet.scale.setScalar(ECHELLE); const sousPieds = tache(.55); sousPieds.renderOrder = 1; scene.add(sousPieds);
-
+  let laTour, scene, visee = 0, sun = S.soleil(0), tailleB = 1; const mur = new THREE.Plane(V(0, 0, 1), -35.5), touche = V(), PIED = (S.PIED - (S.PIED - S.ENTRE) / 2) / 2; let baton, ombreB, tordre, ruban, marques, matM;
+  const P = await promenade(cv, joueur, calme, dire, outils => { scene = outils.scene; laTour = tour(outils.texture);
   /* ---------- les trois signes ---------- */
   const signes = {}, bois = new THREE.MeshStandardMaterial({ color: '#c08a4e', roughness: .7 }), acier = new THREE.MeshStandardMaterial({ color: '#d9b04a', roughness: .3, metalness: .6 }), noir = new THREE.MeshBasicMaterial({ color: '#10240c', transparent: true, opacity: .55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  const baton = new THREE.Group(), bande = [new THREE.MeshStandardMaterial({ color: '#e5402f' }), new THREE.MeshStandardMaterial({ color: '#ffffff' })]; for (let i = 0; i < 4; i++) { const o = new THREE.Mesh(new THREE.CylinderGeometry(.034, .034, .25, 12), bande[i % 2]); o.position.y = .125 + i * .25; baton.add(o); } const ombreB = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2).translate(.5, 0, 0), noir); signes.ombre = new THREE.Group(); signes.ombre.add(baton, ombreB); ombreB.position.y = .02;
+  baton = new THREE.Group(); const bande = [new THREE.MeshStandardMaterial({ color: '#e5402f' }), new THREE.MeshStandardMaterial({ color: '#ffffff' })]; for (let i = 0; i < 4; i++) { const o = new THREE.Mesh(new THREE.CylinderGeometry(.034, .034, .25, 12), bande[i % 2]); o.position.y = .125 + i * .25; baton.add(o); } ombreB = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2).translate(.5, 0, 0), noir); signes.ombre = new THREE.Group(); signes.ombre.add(baton, ombreB); ombreB.position.y = .02;
   const cadre = new THREE.Group(), barres = [], C = 1.5; for (let i = 0; i < 4; i++) { const o = new THREE.Mesh(new THREE.BoxGeometry(.11, 1, .07), bois); cadre.add(o); barres.push(o); } const boulons = [0, 1, 2, 3].map(() => { const o = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .14, 14).rotateX(PI / 2), acier); cadre.add(o); return o; }); signes.triangle = cadre;
-  function tordre(k) { const a = k * .42, P = [[-C / 2, .1], [C / 2, .1], [C / 2 + sin(a) * C, .1 + cos(a) * C], [-C / 2 + sin(a) * C, .1 + cos(a) * C]]; P.forEach((p, i) => { const q = P[(i + 1) % 4], o = barres[i]; o.position.set((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, i % 2 * .05); o.scale.y = C; o.rotation.z = Math.atan2(q[1] - p[1], q[0] - p[0]) - PI / 2; boulons[i].position.set(p[0], p[1], .03); }); }
+  tordre = k => { const a = k * .42, P = [[-C / 2, .1], [C / 2, .1], [C / 2 + sin(a) * C, .1 + cos(a) * C], [-C / 2 + sin(a) * C, .1 + cos(a) * C]]; P.forEach((p, i) => { const q = P[(i + 1) % 4], o = barres[i]; o.position.set((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, i % 2 * .05); o.scale.y = C; o.rotation.z = Math.atan2(q[1] - p[1], q[0] - p[0]) - PI / 2; boulons[i].position.set(p[0], p[1], .03); }); }
   const vue = new THREE.Group(), gris = new THREE.MeshStandardMaterial({ color: '#4d6a86', roughness: .35, metalness: .5 }), pied = new THREE.Mesh(new THREE.CylinderGeometry(.09, .2, 1.15, 14), gris), tube = new THREE.Group(), corps = new THREE.Mesh(new THREE.CylinderGeometry(.17, .13, .8, 18).rotateX(-PI / 2), gris), bague = new THREE.Mesh(new THREE.TorusGeometry(.17, .03, 8, 20), acier); bague.position.z = -.4; tube.add(corps, bague); tube.position.y = 1.3; tube.rotation.x = .55; pied.position.y = .57; vue.add(pied, tube); signes.noms = vue;
   Object.keys(signes).forEach(k => { signes[k].position.copy(LIEUX[k]); scene.add(signes[k]); const t = tache(k === 'ombre' ? .2 : .9); t.position.set(LIEUX[k].x, .012, LIEUX[k].z); scene.add(t); }); cadre.rotation.y = .5;
-  const ruban = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).translate(.5, .5, 0), new THREE.MeshBasicMaterial({ color: '#ffd23f' })); ruban.visible = false; scene.add(ruban);
-  const rond = new THREE.Mesh(new THREE.RingGeometry(.32, .45, 32).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false })); rond.position.y = .03; rond.visible = false; scene.add(rond);
-  const marques = new THREE.Group(); scene.add(marques); const matM = new THREE.MeshBasicMaterial({ color: '#7fe0ff', transparent: true, opacity: .4, depthWrite: false });
-
-  let sun = S.soleil(0), tailleB = 1; function soleil(h) { sun = S.soleil(h); const e = cos(sun.el); vers.set(-sun.x * e, sin(sun.el), -sun.z * e).normalize(); lampe.target.position.set(0, 150, 0); lampe.position.copy(vers).multiplyScalar(700).add(lampe.target.position); ombreB.scale.set(sun.ombre * tailleB, 1, .075); ombreB.rotation.y = -Math.atan2(sun.z, sun.x); rendu.shadowMap.needsUpdate = true; return sun; }
+  ruban = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).translate(.5, .5, 0), new THREE.MeshBasicMaterial({ color: '#ffd23f' })); ruban.visible = false; scene.add(ruban);
+  marques = new THREE.Group(); scene.add(marques); matM = new THREE.MeshBasicMaterial({ color: '#7fe0ff', transparent: true, opacity: .4, depthWrite: false });
+    return { signes: LIEUX, depart: DEPART, objets: [sol(), laTour, arbres(), ville()], brume: [900, 2500], premiere: { oeil: V(0, 60, 420), regard: V(0, 130, 0) }, ombre: { cadre: { left: -175, right: 175, top: 190, bottom: -230 }, distance: 700, centre: V(0, 150, 0) }, recul: k => V(k === 'triangle' ? 2 : -2, 0, 6),
+      anime: (t, dt, calme) => { if (!calme) tordre(sin(t * 1.7) * (.6 + .4 * sin(t * .5))); }, borner: p => { p.x = borne(p.x, -325, 325); p.z = borne(p.z, -145, 680); },
+      obstacles: (pos, dx, dz, p) => { for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const x = pos.x - sx * PIED, z = pos.z - sz * PIED, b = 14.4; if (abs(x) < b && abs(z) < b) { if (b - abs(x) < b - abs(z)) { pos.x = sx * PIED + (x < 0 ? -b : b); if (abs(dz) < .5) pos.z += (dz < 0 ? -1 : 1) * p; } else { pos.z = sz * PIED + (z < 0 ? -b : b); if (abs(dx) < .5) pos.x += (dx < 0 ? -1 : 1) * p; } } } } };
+  });
+  function soleil(h) { sun = S.soleil(h); const e = cos(sun.el); P.eclairer(V(-sun.x * e, sin(sun.el), -sun.z * e)); ombreB.scale.set(sun.ombre * tailleB, 1, .075); ombreB.rotation.y = -Math.atan2(sun.z, sun.x); return sun; }
   function long(m) { tailleB = m; baton.scale.y = m; }
   function mesurer(o, d, l, e) { ruban.visible = l > 0; ruban.position.set(o.x, .1, o.z); ruban.scale.set(max(.01, l), e * .1, e); ruban.rotation.y = -Math.atan2(d.z, d.x); }
-
-  /* ---------- la caméra : derrière le personnage, ou posée quelque part pour un secret ---------- */
-  let W = 1, H = 1, libre = { x: 0, y: 0, w: 1, h: 1 }, lacet = 0, tangage = .3, recul = 5, tenu = 0, plan = null, champ = 55; const pos = DEPART.clone(), but = V(), oeil = V(0, 60, 420), regard = V(0, 130, 0), dir = V(); let va = false, vite = 0, cap = PI, arrive = null, fixe = true, touches = {}; const clef = c => touches[c] ? 1 : 0;
-  const PIED = (S.PIED - (S.PIED - S.ENTRE) / 2) / 2;
-  function dimensions() { W = innerWidth; H = innerHeight; rendu.setSize(W, H, false); cam.aspect = W / H; }
-  // un plan : ce qu'il faut voir (centre c, demi-largeur l, demi-hauteur h), et de quel côté (d) ; la distance vient de la place libre
-  function cadrer({ c, d, l, h, f = 40 }) { const t = tan(f * PI / 360), k = max(h / (t * libre.h / H), l / (t * (W / H) * libre.w / W)); return { oeil: c.clone().addScaledVector(d.clone().normalize(), k), vise: c.clone(), f }; }
-  function camera(dt) {
-    let o, v, f; if (plan) { const p = plan.type === 'lunette' ? lunette() : cadrer(plan); o = p.oeil; v = p.vise; f = p.f; }
-    else { const c = cos(tangage); dir.set(sin(lacet) * c, sin(tangage), -cos(lacet) * c); o = V(pos.x - dir.x * recul, max(.45, pos.y + 1.15 - dir.y * recul), pos.z - dir.z * recul); v = o.clone().addScaledVector(dir, 20); f = W < H ? 66 : 55; }
-    const k = dt >= 1 ? 1 : 1 - Math.exp(-dt * (plan ? 3.2 : fixe ? 3 : 14)); if (!plan && fixe && oeil.distanceTo(o) < .4) fixe = false; oeil.lerp(o, k); regard.lerp(v, k); champ += (f - champ) * k; cam.fov = champ; cam.position.copy(oeil); cam.lookAt(regard);
-    if (plan) cam.setViewOffset(W, H, W / 2 - (libre.x + libre.w / 2), H / 2 - (libre.y + libre.h / 2), W, H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); dome.position.set(oeil.x, 0, oeil.z);
-  }
-  let visee = 0; function lunette() { const o = V(LIEUX.noms.x, 1.6, LIEUX.noms.z), d = o.distanceTo(V(0, 54.9, 35.5)), demi = min(8, 5 * W / H * libre.h / H + 2.5); return { oeil: o, vise: V(visee, 54.9, 35.5), f: 2 * Math.atan(demi / d / (W / H * libre.w / W)) * 180 / PI }; }
-  const rayon = new THREE.Raycaster(), souris = new THREE.Vector2(), plat = new THREE.Plane(V(0, 1, 0), 0), mur = new THREE.Plane(V(0, 0, 1), -35.5), touche = V();
-  function vise(x, y) { souris.set(x / W * 2 - 1, 1 - y / H * 2); rayon.setFromCamera(souris, cam); }
-  function pointer(x, y) {
-    vise(x, y); if (plan) { if (plan.type === 'lunette' && rayon.ray.intersectPlane(mur, touche) && abs(touche.y - 54.9) < 3 && abs(touche.x) < 35.5) return Math.floor((touche.x + 35.5) / 71 * 18); return null; }
-    for (const k in signes) { const c = LIEUX[k].clone(); c.y = .8; if (rayon.ray.distanceSqToPoint(c) < 1.1) { aller(k); return k; } }
-    if (!rayon.ray.intersectPlane(plat, touche)) return null; const d = hypot(touche.x - pos.x, touche.z - pos.z); if (d > 160) { touche.sub(pos).multiplyScalar(160 / d).add(pos); touche.y = 0; } marcher(touche); return null;
-  }
-  function marcher(p, fin) { but.set(borne(p.x, -325, 325), 0, borne(p.z, -145, 680)); arrive = fin || null; va = true; vite = pos.distanceTo(but) > 9 ? 7 : 2.6; rond.position.set(but.x, .03, but.z); rond.visible = true; rond.userData.t = 0; bloque = 0; }
-  const devant = k => { const l = LIEUX[k], d = pos.clone().sub(l).setY(0); if (d.length() < .1) d.set(0, 0, 1); return l.clone().add(d.setLength(1.7)); };
-  function aller(k, fin) { if (pos.distanceTo(LIEUX[k]) < 2.4) { if (fin) fin(); dire.touche(k); return; } marcher(devant(k), () => { if (fin) fin(); dire.touche(k); }); }
-  function poser(k) { const p = k ? LIEUX[k].clone().add(V(k === 'triangle' ? 2 : -2, 0, 6)) : DEPART; pos.copy(p); va = false; rond.visible = false; lacet = k ? Math.atan2(LIEUX[k].x - p.x, p.z - LIEUX[k].z) : 0; tangage = k ? .12 : .3; cap = PI + -lacet; fixe = true; }
-  let bloque = 0, avantPos = V();
-  function bouger(dt) {
-    const ax = clef('ArrowRight') + clef('KeyD') - clef('ArrowLeft') - clef('KeyA'), az = clef('ArrowUp') + clef('KeyW') - clef('ArrowDown') - clef('KeyS'); let dx = 0, dz = 0, v = 0;
-    if (!plan && (ax || az)) { va = false; rond.visible = false; const n = hypot(ax, az), a = lacet + Math.atan2(ax, az); dx = sin(a); dz = -cos(a); v = touches.ShiftLeft ? 2.6 : 6; if (!n) v = 0; }
-    else if (va) { dx = but.x - pos.x; dz = but.z - pos.z; const d = hypot(dx, dz); if (d < .12) { va = false; rond.visible = false; const f = arrive; arrive = null; if (f) f(); } else { dx /= d; dz /= d; v = min(vite, max(1.4, d * 3)); } }
-    if (v) { avantPos.copy(pos); const p = min(v * dt, va ? hypot(but.x - pos.x, but.z - pos.z) : 9); pos.x = borne(pos.x + dx * p, -325, 325); pos.z = borne(pos.z + dz * p, -145, 680);
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const x = pos.x - sx * PIED, z = pos.z - sz * PIED, b = 14.4; if (abs(x) < b && abs(z) < b) { if (b - abs(x) < b - abs(z)) { pos.x = sx * PIED + (x < 0 ? -b : b); if (abs(dz) < .5) pos.z += (dz < 0 ? -1 : 1) * p; } else { pos.z = sz * PIED + (z < 0 ? -b : b); if (abs(dx) < .5) pos.x += (dx < 0 ? -1 : 1) * p; } } }
-      for (const k in LIEUX) { const d = hypot(pos.x - LIEUX[k].x, pos.z - LIEUX[k].z); if (d < .95) { pos.x = LIEUX[k].x + (pos.x - LIEUX[k].x) / (d || 1) * .95; pos.z = LIEUX[k].z + (pos.z - LIEUX[k].z) / (d || 1) * .95; } }
-      if (avantPos.distanceTo(pos) < p * .15) { if ((bloque += dt) > 1.2) { va = false; rond.visible = false; arrive = null; } } else bloque = 0;
-      const c = Math.atan2(dx, dz); let e = ((c - cap + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI; cap += e * min(1, dt * 11); heros.allure(v / ECHELLE); heros.jouer('marche');
-      if (!tenu && !plan) { const L = Math.atan2(dx, -dz); let r = ((L - lacet + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI; if (abs(r) < 2.5) lacet += r * min(1, dt * 1.1); }
-    } else if (heros.geste() === 'marche') heros.jouer('attend');
-    heros.objet.position.copy(pos); heros.objet.rotation.y = cap; sousPieds.position.set(pos.x, .02, pos.z);
-  }
-  function tourner(k) { cap = Math.atan2(LIEUX[k].x - pos.x, LIEUX[k].z - pos.z); }
-
-  let t = 0, avant = 0, lents = 0, tourne = false, proche = null, images = 0;
-  function image(m) {
-    if (document.hidden) { tourne = false; return; } const brut = (m - avant) / 1000, dt = min(.05, brut); avant = m; t += dt; images++;
-    if (brut > .042 && brut < 1) { if (++lents > 40 && net > .75) { net = max(.75, net * .78); rendu.setPixelRatio(net); dimensions(); lents = 0; } } else if (lents) lents -= .5;      // tablette lente : une image moins fine, jamais moins de jeu
-    if (tenu > 0) tenu = max(0, tenu - dt); bouger(dt); heros.temps(dt); if (!calme) tordre(sin(t * 1.7) * (.6 + .4 * sin(t * .5))); if (rond.visible) { rond.userData.t += dt; const k = 1 + .2 * sin(rond.userData.t * 7); rond.scale.set(k, 1, k); }
-    let p = null; if (!plan) for (const k in LIEUX) if (hypot(pos.x - LIEUX[k].x, pos.z - LIEUX[k].z) < 6) p = k; if (p !== proche) { proche = p; dire.pres(p); }
-    camera(dt); rendu.render(scene, cam); if (dire.image) dire.image(t); requestAnimationFrame(image);
-  }
-  function lancer() { if (!tourne) { tourne = true; avant = performance.now(); requestAnimationFrame(image); } }
-
-  /* ---------- les doigts : toucher pour marcher, glisser pour regarder, pincer pour s'approcher ---------- */
-  const doigts = new Map(); let bouge = 0, ecart = 0;
-  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); doigts.set(e.pointerId, [e.clientX, e.clientY]); if (doigts.size === 1) bouge = 0; else { bouge = 99; const [a, b] = [...doigts.values()]; ecart = hypot(a[0] - b[0], a[1] - b[1]); } });
-  cv.addEventListener('pointermove', e => { const d = doigts.get(e.pointerId); if (!d) return; const dx = e.clientX - d[0], dy = e.clientY - d[1]; doigts.set(e.pointerId, [e.clientX, e.clientY]);
-    if (doigts.size === 2) { const [a, b] = [...doigts.values()], n = hypot(a[0] - b[0], a[1] - b[1]); if (ecart) recul = borne(recul * ecart / n, 2.4, 16); ecart = n; return; }
-    bouge += abs(dx) + abs(dy); if (bouge < 9) return; if (plan) { if (plan.type === 'lunette') visee = borne(visee - dx * 16 / W, -33, 33); return; } tenu = 2.5; lacet += -dx * .0048; tangage = borne(tangage + dy * .0042, -1.1, 1.15); });
-  const leve = e => { if (!doigts.delete(e.pointerId)) return; if (e.type === 'pointerup' && bouge < 9 && !doigts.size) { const r = pointer(e.clientX, e.clientY); if (typeof r === 'number') dire.nom(r); } }; cv.addEventListener('pointerup', leve); cv.addEventListener('pointercancel', leve);
-  cv.addEventListener('wheel', e => { e.preventDefault(); if (plan) { if (plan.type === 'lunette') visee = borne(visee + (e.deltaY + e.deltaX) * .02, -33, 33); } else recul = borne(recul * (1 + e.deltaY * .001), 2.4, 16); }, { passive: false });
-  addEventListener('keydown', e => { if (/^(Arrow|Key[WASD]|ShiftLeft)/.test(e.code) && !/INPUT|BUTTON/.test(document.activeElement.tagName)) { touches[e.code] = 1; if (/^Arrow/.test(e.code)) e.preventDefault(); if (plan && plan.type === 'lunette' && /Left|Right/.test(e.code)) visee = borne(visee + (/Left/.test(e.code) ? -3 : 3), -33, 33); } }); addEventListener('keyup', e => { delete touches[e.code]; }); addEventListener('blur', () => { touches = {}; });
-  addEventListener('resize', dimensions); document.addEventListener('visibilitychange', () => { if (!document.hidden) lancer(); }); cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => { rendu.shadowMap.needsUpdate = true; lancer(); });
-
-  dimensions(); soleil(2.2); tordre(.6); poser(); libre = { x: 0, y: 0, w: W, h: H }; camera(1); heros.objet.position.copy(pos);
-  const proj = V();
-  return { heros, soleil, long, mesurer, aller, marcher, poser, tourner, lancer, pointer, arret: () => { va = false; rond.visible = false; arrive = null; },
-    cadre: z => { libre = z; }, plan: p => { if (plan && !p) fixe = true; plan = p; if (p) { va = false; rond.visible = false; } }, viser: x => { if (x !== undefined) visee = x; return visee; }, sec: () => { camera(1); },
-    marquer: (i, oui) => { if (i === null) { marques.clear(); return; } const o = marques.getObjectByName('n' + i); if (!oui) { if (o) marques.remove(o); return; } if (o) return; const m = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.9), matM); m.name = 'n' + i; m.position.set(-35.5 + (i + .5) * 71 / 18, 54.9, 35.6); marques.add(m); },
-    ecran: (x, y, z) => { proj.set(x, y, z).project(cam); return { x: (proj.x + 1) / 2 * W, y: (1 - proj.y) / 2 * H, devant: proj.z < 1 }; }, heure: () => sun, ou: () => pos.clone(), etat: () => ({ pieces: laTour.userData.pieces, triangles: rendu.info.render.triangles, appels: rendu.info.render.calls, net, images, va, plan: !!plan }) };
+  // la longue-vue : on glisse le long de la frise, on touche un nom
+  const lunette = { vue: ({ W, H, libre }) => { const o = V(LIEUX.noms.x, 1.6, LIEUX.noms.z), d = o.distanceTo(V(0, 54.9, 35.5)), demi = min(8, 5 * W / H * libre.h / H + 2.5); return { oeil: o, vise: V(visee, 54.9, 35.5), f: 2 * Math.atan(demi / d / (W / H * libre.w / W)) * 180 / PI }; }, glisse: dx => { visee = borne(visee - dx * 16, -33, 33); }, touche: r => r.intersectPlane(mur, touche) && abs(touche.y - 54.9) < 3 && abs(touche.x) < 35.5 ? Math.floor((touche.x + 35.5) / 71 * 18) : null };
+  soleil(2.2); tordre(.6);
+  return Object.assign({}, P, { soleil, long, mesurer, plan: p => P.plan(p && p.type === 'lunette' ? lunette : p), viser: x => { if (x !== undefined) visee = x; return visee; }, heure: () => sun, etat: () => Object.assign({ pieces: laTour.userData.pieces }, P.etat()),
+    marquer: (i, oui) => { if (i === null) { marques.clear(); return; } const o = marques.getObjectByName('n' + i); if (!oui) { if (o) marques.remove(o); return; } if (o) return; const m = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.9), matM); m.name = 'n' + i; m.position.set(-35.5 + (i + .5) * 71 / 18, 54.9, 35.6); marques.add(m); } });
 }

@@ -3,7 +3,7 @@
 'use strict';
 var fs = require('fs'), path = require('path'), S = require('./secrets.js'), n = 0, ko = 0, D = __dirname, lire = function (f) { return fs.readFileSync(path.join(D, f), 'utf8'); };
 function ok(v, t) { n++; if (!v) { ko++; console.log('  ECHEC ' + t); } }
-var html = lire('index.html'), jeu = lire('jeu.js'), monde = lire('monde.js'), sec = lire('secrets.js'), R = Math.PI / 180;
+var html = lire('index.html'), jeu = lire('jeu.js') + lire('../joueurs/secrets3d.js'), monde = lire('monde.js'), sec = lire('secrets.js'), R = Math.PI / 180;
 (html.match(/(?:src|href)="([^"#]+)"/g) || []).forEach(function (m) { var u = m.replace(/^\w+="|"$/g, '').split('?')[0]; if (!/^data:/.test(u)) ok(fs.existsSync(path.join(D, u)), 'fichier absent : ' + u); });
 (jeu + monde).replace(/from '([^']+)'/g, function (_, u) { ok(fs.existsSync(path.join(D, u.split('?')[0])), 'module absent : ' + u); });
 (jeu.match(/\$\('(\w+)'\)/g) || []).forEach(function (m) { var id = m.slice(3, -2); ok(html.indexOf('id="' + id + '"') > 0 || jeu.indexOf('id="' + id + '"') > 0, 'élément absent : ' + id); });
