@@ -24,7 +24,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## L’école : le programme officiel
 - [P4](tickets/P4.md) Cahier : maternelle, CM1, CM2
-- [P9](tickets/P9.md) Cahier : sciences, histoire-géographie
 - [P7](tickets/P7.md) Luxembourg, Angleterre, Chine
 - [P10](tickets/P10.md) Corriger les anciennes sources
 - [P5](tickets/P5.md) Safari, Abeilles, Sentier : choisir les lignes
@@ -71,10 +70,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H14](tickets/H14.md) Les grands récits : relire cinq extraits sur le livre, et trouver trois images
 - [K20](tickets/K20.md) Le fil des années : relire les programmes officiels, puis le collège
 - [GR10](tickets/GR10.md) Les animaux du safari vus de près
-- [GR11](tickets/GR11.md) Le musée des dinosaures : la rotonde et le bac de fouille
-- [GR12](tickets/GR12.md) Dinosaures : enlever du modèle le vieux paysage, et des plumes là où la science le dit
 - [A4](tickets/A4.md) Le labo des cristaux
-- [GR5](tickets/GR5.md) Le cahier de l’école et la carte des idées : moins de cases, plus d’images
 - [GR6](tickets/GR6.md) Philosophie : cinq portraits à poser
 - [Q4](tickets/Q4.md) Les deux sites d'anglais : tout se dit, et se réécoute
 - [M3](tickets/M3.md) Le kiosque des instruments : les cordes
