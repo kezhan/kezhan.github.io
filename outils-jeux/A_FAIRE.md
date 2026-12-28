@@ -63,7 +63,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [A19](tickets/A19.md) Écrire sur une vraie feuille, et la prendre en photo
 - [P13](tickets/P13.md) Cahier : de plus grandes figures sur tablette
 - [GR17](tickets/GR17.md) La scène, plus loin : visages vus d’en bas, vraies marionnettes, d’autres danses
-- [M6](tickets/M6.md) La scène : faire relire les six danses par des personnes qui les dansent
+- [M6](tickets/M6.md) La scène : faire relire les huit danses par des personnes qui les dansent
 - [K23](tickets/K23.md) Carte des idées : relire les lignes du programme des cinq familles de K2
 - [A17](tickets/A17.md) calligraphie au pinceau : essayer avec de vraies mains, et mieux voir le crochet oublié
 - [M5](tickets/M5.md) Les cordes, plus loin

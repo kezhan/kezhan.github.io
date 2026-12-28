@@ -10,7 +10,10 @@
   // une note qui n'est pas dans la gamme de do : le fa dièse et le do dièse du violon. La couleur est celle de la lame d'à côté
   M.fiche = function (m) { return M.note(m) || { m: m, nom: M.nommer(m).replace(' dièse', '♯').replace(' bémol', '♭'), c: M.couleur(M.note(m % 12 + 60) ? m : m - 1), haut: m > 74 ? 1 : 0 }; };
   // la place sur la portée, en demi-interlignes au-dessus du do sous la portée (une ligne supplémentaire) ; le mi, 2, est sur la première ligne
-  M.degre = function (m) { return Math.floor(m / 12) * 7 + [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][m % 12] - 35; };
+  M.degre = function (m) { return Math.floor(m / 12) * 7 + [0, 0, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6][m % 12] - 35; };
+
+  // le signe à écrire devant chaque note d'une partie : '♯', '♭', '♮' (la même ligne portait un signe juste avant), ou rien. Pas d'armure : chaque dièse se voit devant sa note
+  M.signes = function (P) { var vu = {}; return P.map(function (n) { var d = M.degre(n.m), nom = M.nommer(n.m), s = / dièse/.test(nom) ? '♯' : / bémol/.test(nom) ? '♭' : vu[d] ? '♮' : ''; vu[d] = s === '♯' || s === '♭'; return s; }); };
 
   /* La flûte à bec soprano. Trou 0 : le pouce, derrière ; 1 à 3 : main gauche ; 4 à 7 : main droite. 1 = bouché.
    * Doigté baroque : tableau « Recorder in C » du paquet recorder-fingering (A. Munn), recoupé note par note (outils-jeux/sources.md). L'allemand ne change ici que le fa.
@@ -102,7 +105,8 @@
     { id: 'violon', nom: 'Le violon', court: 'violon', niveaux: doigts3('Touche ce qui brille. Le numéro, c’est ton doigt : 1, c’est l’index.', 'Toute la chanson ! Quand le haut brille, la corde joue à vide, sans doigt.') },
     { id: 'erhu', nom: 'L’erhu', court: 'erhu', niveaux: doigts3('Deux cordes seulement ! Touche ce qui brille. Le numéro, c’est ton doigt.', 'Toute la chanson ! Quand le haut brille, la corde joue à vide, sans doigt.') },
     { id: 'guzheng', nom: 'Le guzheng', court: 'guzheng', niveaux: doigts3('Pince la corde qui brille. Si c’est en haut, appuie : la note monte.', 'Toute la chanson ! Quand le haut brille, la main gauche appuie : la note monte.') }];
-  function doigts3(un, deux) { return [{ nom: 'Le début', dit: un, long: 'debut', lumiere: 1, lire: 'nom' }, { nom: 'Toute la chanson', dit: deux, long: 'tout', lumiere: 1, lire: 'nom' }, { nom: 'Sans lumière', dit: 'Plus de lumière. Lis le nom de la note, puis trouve-la.', long: 'tout', lire: 'nom' }]; }
+  function doigts3(un, deux) { return [{ nom: 'Le début', dit: un, long: 'debut', lumiere: 1, lire: 'nom' }, { nom: 'Toute la chanson', dit: deux, long: 'tout', lumiere: 1, lire: 'nom' }, { nom: 'Sans lumière', dit: 'Plus de lumière. Lis le nom de la note, puis trouve-la.', long: 'tout', lire: 'nom' },
+    { nom: 'Sur la portée', dit: 'Lis la note sur la portée, puis joue-la. Le dièse la monte un petit peu.', long: 'tout', lire: 'portee' }, { nom: 'En rythme', dit: 'La musique avance toute seule. Joue quand la note passe sous le trait.', long: 'tout', lumiere: 1, lire: 'nom', tempo: 0.6 }]; }
   // jeu : 'accords', on pose les doigts puis on gratte ; 'gratte', les doigts se posent tout seuls
   function cordes() {
     return [

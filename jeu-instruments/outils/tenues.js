@@ -1,0 +1,12 @@
+#!/usr/bin/env node
+// node jeu-instruments/outils/tenues.js [violon erhu…] [--planche=FICHIER.png] : refait les douze musiciens de « En vrai » (jeu-instruments/tenues/….webp, dessinées en 720 x 840 puis coupées au plus juste, fond transparent). Le dessin est dans tenues-dessin.js.
+'use strict';
+const fs = require('fs'), path = require('path'), C = require('../../outils-jeux/tous.js'), Z = path.join(__dirname, '../tenues'), PL = (process.argv.find(a => a.startsWith('--planche=')) || '').slice(10), QUI = process.argv.slice(2).filter(a => !a.startsWith('--'));
+(async () => {
+  const s = await C.serveur(), n = await require('playwright').chromium.launch(), p = await n.newPage({ viewport: { width: 1500, height: 880 } }), base = 'http://127.0.0.1:' + s.address().port + '/'; p.on('pageerror', e => { console.log('✗ ' + e.message); process.exitCode = 1; });
+  await p.goto(base + 'jeu-instruments/cordes.html'); for (const f of ['jeu-scene/corps.js', 'jeu-scene/habits.js', 'jeu-instruments/outils/tenues-dessin.js']) await p.addScriptTag({ url: base + f });
+  const l = QUI.length ? QUI : await p.evaluate(() => Object.keys(Tenues.T)); fs.mkdirSync(Z, { recursive: true }); let poids = 0; const vues = [];
+  for (const id of l) { const u = await p.evaluate(async i => { const c = document.createElement('canvas'); await Tenues.peint(i, c); const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data; let a = w, b = h, e = 0, f = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 8) { a = Math.min(a, x); b = Math.min(b, y); e = Math.max(e, x); f = Math.max(f, y); } if (!a || !b || e === w - 1 || f === h - 1) throw new Error(i + ' : le dessin touche le bord'); const r = document.createElement('canvas'); r.width = e - a + 9; r.height = f - b + 9; r.getContext('2d').drawImage(c, 4 - a, 4 - b); return r.toDataURL('image/webp', 0.88); }, id), b = Buffer.from(u.split(',')[1], 'base64'); poids += b.length; vues.push(u); if (!PL) fs.writeFileSync(path.join(Z, id + '.webp'), b); }
+  if (PL) { const k = Math.min(3, l.length); await p.setViewportSize({ width: k * 500, height: Math.ceil(l.length / k) * 583 }); await p.setContent('<body style="margin:0;background:#fff6e4;display:flex;flex-wrap:wrap">' + vues.map(u => '<img style="width:500px;height:583px;object-fit:contain" src="' + u + '">').join('')); await p.screenshot({ path: PL }); }
+  await n.close(); s.close(); console.log(l.length + ' musiciens, ' + Math.round(poids / 1024) + ' Ko');
+})();
