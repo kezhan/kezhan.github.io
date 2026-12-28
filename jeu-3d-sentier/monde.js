@@ -44,7 +44,13 @@ export async function ouvrir(toile, joueur, calme) {
     if (k >= 1) cible.copy(c); else cible.lerp(c, k); oeil.set(cible.x - d * 0.10, cible.y + d * 0.20, cible.z + d * 0.97); cam.position.copy(oeil); cam.lookAt(cible);
     cam.setViewOffset(W, H, W / 2 - (libre.x + libre.w / 2), H / 2 - (libre.y + libre.h / 2), W, H); cam.updateProjectionMatrix(); dome.position.copy(cam.position); etoiles.position.copy(cam.position); flocons.position.x = cible.x;
   }
-  function aller(i, points) { return new Promise(ok => { saut = { de: pos.clone(), a: place(i), t: 0, ok, i, points }; perso.jouer('vol'); }); }
+  /* ---------- ce que dit son visage : il s'étonne des cristaux, se concentre, cherche longtemps, se réjouit ---------- */
+  let reve = 0, cherche = false, dernier = 0; const versPanneau = d => { const x = W / 2 - (libre.x + libre.w / 2), y = H / 2 - (libre.y + libre.h / 2); perso.regarder(x / W * 3, -Math.abs(y) / H * 3 - 0.25, d); };
+  function chercher(neuf) { cherche = true; reve = 0; perso.mine('concentre'); if (neuf >= 4 && neuf > dernier && !calme) { perso.mine('surprise', 1.1); perso.jouer('sursaute'); } if (neuf) { dernier = neuf; perso.regarder(0.85, 0.55, 1.3); } else versPanneau(1.5); }
+  function taper() { if (!cherche) return; reve = 0; if (perso.geste() === 'pense') perso.jouer('attend'); versPanneau(1.2); }
+  function humeur(n, d) { cherche = false; perso.mine(n, d); }
+  function songer(dt) { if (!cherche || saut) return; reve += dt; if (reve > 9 && perso.geste() === 'attend') { perso.jouer('pense'); perso.regarder(-0.5, 0.8, 1.6); } }
+  function aller(i, points) { return new Promise(ok => { cherche = false; perso.mine('joie'); perso.mine('effort', 0.3); perso.regarder(0.7, 0.3, 0.9); saut = { de: pos.clone(), a: place(i), t: 0, ok, i, points }; perso.jouer('vol'); }); }
   function poser(i, but_) { but = but_; ici = i; pos.copy(place(i)); for (const [k, o] of iles) if (k < i - 3 || k > i + 6) { groupe.remove(o); iles.delete(k); } for (let k = i - 2; k <= i + 5; k++) if (k >= 0) ile(k, k === but); }
   function effacer() { iles.forEach(o => groupe.remove(o)); iles.clear(); }
   let t = 0, avant = 0, lents = 0, tourne = false, coffre = 0;
@@ -56,11 +62,11 @@ export async function ouvrir(toile, joueur, calme) {
     for (let i = cristaux.length - 1; i >= 0; i--) { const c = cristaux[i]; c.rotation.y = t * 2 + c.userData.k; if (c.userData.pris) { c.userData.f = (c.userData.f || 0) + dt * 2.2; c.position.y += dt * 2.4; c.scale.setScalar(Math.max(0.01, 1 - c.userData.f)); if (c.userData.f >= 1) { groupe.remove(c); cristaux.splice(i, 1); } } else if (!calme) c.position.y = c.userData.y + Math.sin(t * 2.4 + c.userData.k) * 0.06; }
     nuages.forEach(n => { const u = n.userData; u.x -= calme ? 0 : u.v * dt; const x = ((u.x - cible.x * 0.75) % 38 + 38) % 38 - 19; n.position.set(cible.x + x, u.y, u.z); });
     if (flocons.visible) { const a = flocons.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * (0.5 + hasard(i) * 0.5); if (y < -2.5) y = 6.5; a.setY(i, y); a.setX(i, a.getX(i) + Math.sin(t + i) * dt * 0.15); } a.needsUpdate = true; }
-    perso.objet.position.copy(pos); perso.objet.rotation.y += ((saut ? 1.15 : 0.42) - perso.objet.rotation.y) * Math.min(1, dt * 8); perso.temps(dt); const s = iles.get(ici); ombre.position.set(pos.x, (s ? s.position.y : 0) + 0.012, pos.z); ombre.visible = !saut;
+    perso.objet.position.copy(pos); perso.objet.rotation.y += ((saut ? 1.15 : 0.42) - perso.objet.rotation.y) * Math.min(1, dt * 8); songer(dt); perso.temps(dt); const s = iles.get(ici); ombre.position.set(pos.x, (s ? s.position.y : 0) + 0.012, pos.z); ombre.visible = !saut;
     l.position.set(pos.x - 3.2, pos.y + 7, pos.z + 5); l.target.position.set(pos.x + 0.8, pos.y, pos.z); camera(Math.min(1, dt * 4)); rendu.render(scene, cam); requestAnimationFrame(image);
   }
   function lancer() { if (!tourne) { tourne = true; avant = performance.now(); requestAnimationFrame(image); } }
   addEventListener('resize', dimensions); document.addEventListener('visibilitychange', () => { if (!document.hidden) lancer(); }); toile.addEventListener('webglcontextlost', e => { e.preventDefault(); }); toile.addEventListener('webglcontextrestored', lancer);
   dimensions(); habiller(0); poser(0, -1); perso.objet.position.copy(pos); camera(1); lancer();
-  return { perso, habiller, poser, effacer, semer, aller, cadre, coffre: o => { coffre = o ? 1 : 0; }, recadrer: () => camera(1), ou: () => { const p = pos.clone(); p.y += 2.2; p.project(cam); return { x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H }; }, etat: () => ({ ici, saut: !!saut, net }) };
+  return { perso, habiller, poser, effacer, semer, aller, cadre, chercher, taper, humeur, coffre: o => { coffre = o ? 1 : 0; }, recadrer: () => camera(1), ou: () => { const p = pos.clone(); p.y += 2.2; p.project(cam); return { x: (p.x + 1) / 2 * W, y: (1 - p.y) / 2 * H }; }, etat: () => ({ ici, saut: !!saut, net, humeur: perso.humeur(), geste: perso.geste() }) };
 }

@@ -5,19 +5,20 @@ const HAUT = j => { const t = (j.tenue || {}).tete; return t === 'magicien' ? 2.
 
 /* ---------- les portraits : un seul rendu, l'un après l'autre ---------- */
 let atelier = null, file = Promise.resolve(); const vus = new Map();
-function photo(j, cadre) {
+function photo(j, cadre, mine) {
   if (!atelier) { const c = document.createElement('canvas'), r = nouveauRendu(c, { preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(208, 224, false); atelier = { c, r, s: scenePortrait(r, false), cam: new THREE.PerspectiveCamera(20, 208 / 224, 0.1, 40) }; }
   return creer(j, { ombres: false, calme: true }).then(p => {
     const a = atelier, h = HAUT(j), bas = cadre === 'tete' ? 0.80 : -0.05, m = (h + bas) / 2, d = Math.max(h - bas, cadre === 'tete' ? (j.perso === 'lion' ? 1.62 : 1.38) : 1.75) / 2 / Math.tan(Math.PI / 18) * 1.05, dos = j.tenue && j.tenue.dos && cadre !== 'tete';
     if (cadre === 'tete') Object.keys(p.parties).forEach(k => { p.parties[k].visible = k === 'tete'; });
-    p.objet.rotation.y = dos ? 2.5 : -0.3; a.s.add(p.objet); a.cam.position.set(0, m + 0.25, d); a.cam.lookAt(0, m, 0); a.r.render(a.s, a.cam); a.s.remove(p.objet);
+    if (mine) { p.appuyer(1.7); p.mine(mine === 'joie' ? 'rire' : mine); if (mine === 'concentre') p.jouer('pense'); for (let i = 0; i < 20; i++) p.temps(0.05); p.regarder(0, 0, 9); for (let i = 0; i < 6; i++) p.temps(0.02); }
+    p.objet.rotation.y = mine ? -0.12 : dos ? 2.5 : -0.3; a.s.add(p.objet); a.cam.position.set(0, m + 0.25, d); a.cam.lookAt(0, m, 0); a.r.render(a.s, a.cam); a.s.remove(p.objet);
     return a.c.toDataURL('image/webp', 0.86);
   });
 }
-function portrait(j, cadre) {
-  const s = cadre + J.signature(j);
-  if (!vus.has(s)) { vus.set(s, file = file.then(() => photo(j, cadre)).catch(e => { vus.delete(s); return ''; })); }
-  return vus.get(s).then(u => { if (u && j.id && cadre === 'tete') { const g = J.lire('joueurs-image-' + j.id, null); if (!g || g.s !== J.signature(j)) J.ecrire('joueurs-image-' + j.id, { s: J.signature(j), u }); } return u; });
+function portrait(j, cadre, mine) {
+  const s = cadre + (mine || '') + J.signature(j);
+  if (!vus.has(s)) { vus.set(s, file = file.then(() => photo(j, cadre, mine)).catch(e => { vus.delete(s); return ''; })); }
+  return vus.get(s).then(u => { if (u && j.id && cadre === 'tete' && !mine) { const g = J.lire('joueurs-image-' + j.id, null); if (!g || g.s !== J.signature(j)) J.ecrire('joueurs-image-' + j.id, { s: J.signature(j), u }); } return u; });
 }
 
 /* ---------- l'estrade ---------- */
@@ -41,12 +42,21 @@ function image(t) {
 function montrer(lieu, j) {
   if (!e) estrade(); if (e.c.parentNode !== lieu) { lieu.textContent = ''; lieu.appendChild(e.c); taille(); }
   const qui = j.perso, moi = ++demande;
-  if (perso && pour === qui) { perso.vetir(j.tenue, j.couleur); return; }
+  if (perso && pour === qui) { perso.vetir(j.tenue, j.couleur); if (perso.humeur() === 'concentre') perso.mine('calme'); return; }
   creer(j, { calme }).then(p => { if (moi !== demande) return; if (perso) e.s.remove(perso.objet); perso = p; pour = qui; e.s.add(p.objet); lancer(); p.jouer('salue'); }).catch(() => { lieu.innerHTML = J.dessin(j); });
 }
+// une émotion : le visage la garde un moment, et le corps l'accompagne
+const GESTES = { joie: 'saute', surprise: 'sursaute', triste: 'triste', concentre: 'pense', effort: 'attend', calme: 'attend' }; let retour = 0;
+function mine(n) { if (!perso) return; clearTimeout(retour); vise = Math.round(vise / (2 * Math.PI)) * 2 * Math.PI - 0.15; perso.jouer('attend'); if (n !== 'joie' || !calme) perso.jouer(calme && n !== 'concentre' ? 'attend' : GESTES[n]); perso.appuyer(1.6); perso.mine('calme'); perso.mine(n === 'joie' ? 'rire' : n, 5); perso.regarder(0, 0, 2.4); retour = setTimeout(() => { if (perso.geste() === 'pense') perso.jouer('attend'); }, 5000); lancer(); }
+// il s'étonne d'un habit neuf, et regarde où il est posé
+const OU = { tete: [0, 1], yeux: [0, 0.2], cou: [0, -1], dos: [-1, 0] };
+function essayer(place) { if (!perso) return; jouer('sursaute'); perso.mine('joie', 2.4); perso.mine('surprise', 0.9); perso.regarder(...(OU[place] || [0, 0]), 1.1); setTimeout(() => perso.mine('joie', 1.4), 900); }
+// ses yeux suivent le doigt ou la souris, partout sur la page
+function suivre(v) { if (!perso || !vu || !e.c.isConnected) return; const r = e.c.getBoundingClientRect(), x = (v.clientX - r.left - r.width / 2) / Math.max(220, r.width), y = (r.top + r.height * 0.42 - v.clientY) / Math.max(220, r.height), a = Math.cos(angle) < 0.2 ? 0 : 1; perso.regarder(x * 1.6 * a, y * 1.5 * a, 1.6); }
+['pointermove', 'pointerdown'].forEach(n => addEventListener(n, suivre, { passive: true }));
 function jouer(g) { if (perso) { vise = Math.round(vise / (2 * Math.PI)) * 2 * Math.PI - 0.3; perso.jouer(g); lancer(); } }
 
 if (J && J.possible) try {
   const c = document.createElement('canvas'); if (!(c.getContext('webgl2'))) throw new Error('sans 3D');
-  window.Scene3D = { portrait, montrer, jouer, pret: () => !!perso }; document.dispatchEvent(new Event('scene3d'));
+  window.Scene3D = { portrait, montrer, jouer, mine, essayer, pret: () => !!perso, etat: () => perso && ({ humeur: perso.humeur(), geste: perso.geste() }) }; document.dispatchEvent(new Event('scene3d'));
 } catch (x) { /* les dessins plats suffisent */ }

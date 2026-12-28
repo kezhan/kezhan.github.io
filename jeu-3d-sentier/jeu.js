@@ -36,7 +36,7 @@ function poser() {
   const long = (q.texte + q.suite).length; $('question').classList.toggle('long', long > 12); $('question').classList.toggle('phrase', long > 34); affiche();
   // un petit qui sait déjà les décimaux ou les négatifs a le clavier
   const choix = q.petit || (petit && Number.isInteger(q.bon) && q.bon >= 0); $('choix').hidden = !choix; $('clavier').hidden = choix; if (choix) cartes(); else touches();
-  if (monde) { monde.poser(ile, etape * SERIE + SERIE); monde.semer(ile + 1, q.gain); }
+  if (monde) { monde.poser(ile, etape * SERIE + SERIE); monde.semer(ile + 1, q.gain); monde.chercher(q.gain); }
   ajuster(); debut = performance.now(); dire(q.oral);
 }
 // un texte de calcul dans la page : les fractions en deux étages, les puissances en haut ; trou remplace le « ? »
@@ -67,7 +67,7 @@ function cartes() {
 }
 function valeur(s) { const [h, b] = s.replace(',', '.').split('/'); return h === '' || b === '' ? NaN : b === undefined ? +h : +h / +b; }      // « 3/ » ou « 3/0 » : pas encore une réponse
 function taper(t) {
-  if (phase !== 'cherche' && phase !== 'refait') return; son.touche();
+  if (phase !== 'cherche' && phase !== 'refait') return; son.touche(); if (monde) monde.taper();
   if (t === '⌫') saisie = saisie.slice(0, -1); else if (t === 'OK') { const v = valeur(saisie); if (isFinite(v)) repondre(v); return; }
   else if (t === '−') saisie = saisie.charAt(0) === '-' ? saisie.slice(1) : '-' + saisie; else if (t === ',' || t === '/') { if (/\d$/.test(saisie) && !/[,/]/.test(saisie)) saisie += t; } else if (saisie.length < 8) saisie = (saisie === '0' ? '' : saisie) + t;
   affiche();
@@ -86,7 +86,7 @@ async function repondre(v, bouton) {
     justes++; gagne += r.points; li.className = 'bon'; if (bouton) bouton.classList.add('oui'); else affiche('oui'); son.bon(r.points); if (petit) dire(r.points ? 'Bravo !' : 'Oui !'); phase = 'saute';
     if (r.points) { envol(r.points); bourse(); } return avancer(r.points, moment);
   }
-  li.className = 'non'; son.non(); if (monde) { monde.perso.jouer('triste'); monde.semer(ile + 1, 0); }
+  li.className = 'non'; son.non(); if (monde) { monde.humeur('doux'); monde.perso.jouer('triste', () => { if (moment === gen && (phase === 'juge' || phase === 'refait')) monde.chercher(0); }); monde.semer(ile + 1, 0); }
   if (r.points) { perdu -= r.points; if (J.compte(moi.id).solde + gagne - perdu < 0) perdu = J.compte(moi.id).solde + gagne; envol(r.points); bourse(); }
   if (bouton) bouton.classList.add('non'); else affiche('non');
   $('vaut').textContent = petit ? '' : r.points ? pts(r.points).replace('-', '−') : 'Rien de perdu';
@@ -103,7 +103,7 @@ function finir() {
   $('finTitre').textContent = justes === SERIE ? 'Sans faute, ' + moi.nom + ' !' : justes >= 7 ? 'Bravo, ' + moi.nom + ' !' : 'Étape finie, ' + moi.nom + ' !';
   $('comptes').innerHTML = '<div><b>' + justes + ' / ' + SERIE + '</b>justes</div><div><b class="gain">+' + r.gagne + '</b>gagnés</div><div><b class="perte">−' + r.perdu + '</b>perdus</div>';
   const niv = J.niveau(J.compte(moi.id).gagne); $('appris').textContent = (sus.length ? 'Maintenant, tu sais : ' + sus.map(x => x.charAt(0).toLowerCase() + x.slice(1)).join(', ') + '. ' : '') + 'Tu as ' + pts(s) + '.' + (niv.suivant ? ' Encore ' + niv.suivant.reste + ' à gagner pour ' + niv.suivant.nom + '.' : '');
-  ecran('fin'); son.fete(); dire($('finTitre').textContent + ' ' + $('appris').textContent); if (monde) { monde.coffre(true); monde.perso.jouer('danse'); } $('encore').focus({ preventScroll: true });
+  ecran('fin'); son.fete(); dire($('finTitre').textContent + ' ' + $('appris').textContent); if (monde) { monde.coffre(true); const p = monde.perso; monde.humeur('joie'); if (justes === SERIE && !calme) { p.mine('surprise', 0.8); p.regarder(0.8, -0.4, 0.8); p.jouer('sursaute', () => p.jouer('danse')); } else p.jouer('danse'); } $('encore').focus({ preventScroll: true });
 }
 function partir() {
   n = justes = 0; sus = []; $('pas').innerHTML = '<li></li>'.repeat(SERIE); bourse(); ecran('jeu');
@@ -119,6 +119,6 @@ addEventListener('pagehide', taire); document.addEventListener('visibilitychange
 if (!moi) {
   $('jouer').hidden = true; $('inscrire').hidden = !(J && J.possible); $('bonjour').textContent = J && J.possible ? 'Choisis d’abord ton personnage : c’est lui qui saute d’île en île.' : 'Ce navigateur refuse de garder les parties : il n’y a pas de personnage ici.'; dernierDit = $('bonjour').textContent;
 } else { $('bonjour').textContent = 'Bonjour ' + moi.nom + ' ! Prêt pour dix calculs ?'.replace('Prêt pour', 'On y va pour'); bourse(); dernierDit = $('bonjour').textContent + ' Touche le bouton jaune.'; if (petit) $('regle').hidden = true; }
-import('./monde.js').then(m => m.ouvrir($('toile'), moi || { perso: 'renard', couleur: '#e2543b', tenue: {} }, calme)).then(m => { monde = m; if (document.body.dataset.ecran === 'jeu') { monde.habiller(etape); monde.poser(ile, etape * SERIE + SERIE); monde.semer(ile + 1, q ? q.gain : 0); } else monde.perso.jouer('salue'); ajuster(); monde.recadrer(); }).catch(() => { document.body.dataset.sans3d = '1'; });      // sans 3D, les calculs marchent quand même
+import('./monde.js').then(m => m.ouvrir($('toile'), moi || { perso: 'renard', couleur: '#e2543b', tenue: {} }, calme)).then(m => { monde = m; if (document.body.dataset.ecran === 'jeu') { monde.habiller(etape); monde.poser(ile, etape * SERIE + SERIE); monde.semer(ile + 1, q ? q.gain : 0); if (phase === 'cherche' && q) monde.chercher(q.gain); } else monde.perso.jouer('salue'); ajuster(); monde.recadrer(); }).catch(() => { document.body.dataset.sans3d = '1'; });      // sans 3D, les calculs marchent quand même
 ajuster();
 window.Sentier = { etat: () => ({ phase, n, ile, etape, q, monde: monde && monde.etat() }) };

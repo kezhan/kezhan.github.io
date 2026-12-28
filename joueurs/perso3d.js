@@ -1,6 +1,7 @@
 /* Le personnage du joueur en 3D, articulé : page des joueurs et Sentier des calculs.
  *   import { creer } from '../joueurs/perso3d.js';
  *   p.mine('effort', 0.4) : une expression, pour un moment (calme, doux, concentre, effort, joie, surprise, triste) ;  p.regarder(x, y, durée) : de -1 à 1, à sa gauche ou à sa droite, en bas ou en haut.
+ *   p.jouer('pense') : la main au menton, jusqu'au geste suivant ;  p.jouer('sursaute') : un petit bond d'étonnement ;  p.appuyer(1.6) : des expressions plus marquées ;  p.mine('rire') : la joie, les yeux fermés ;  p.humeur() : l'expression du moment.
  *   const p = await creer({ perso: 'chat', couleur: '#2f8fd0', tenue: { tete: 'casquette' } });  scene.add(p.objet);  p.vetir(tenue, couleur);  p.jouer('saute');  p.temps(dt);
  * Les formes viennent de modeles/*.glb (voir outils/modeles.py) ; les yeux, les sourcils, le nez et la bouche sont posés ici, pour cligner, regarder et changer d'expression ; les oreilles suivent avec du retard. */
 import * as THREE from '../ile-des-jeux/lib/three.module.min.js';
@@ -15,7 +16,7 @@ const trait = new THREE.MeshStandardMaterial({ color: '#2a1a1c', roughness: 0.6 
 function fil(pts, r, m) { const v = pts.map(p => new THREE.Vector3(...p)), g = new THREE.Group(), c = new THREE.CatmullRomCurve3(v); g.add(new THREE.Mesh(new THREE.TubeGeometry(c, 28, r, 8), m)); [v[0], v[v.length - 1]].forEach(p => { const b = new THREE.Mesh(boule, m); b.position.copy(p); b.scale.setScalar(r); g.add(b); }); return g; }
 const dedans = new THREE.MeshStandardMaterial({ color: '#6d2028', roughness: 0.7 }), langue = new THREE.MeshStandardMaterial({ color: '#f07f86', roughness: 0.5 });
 // une expression : hauteur des sourcils, leur pente (froncés vers le nez : +), la bouche ouverte, les coins de la bouche (1 : en haut, -1 : en bas), la taille des yeux
-const MINES = { calme: [0, 0, 0, 1, 1], doux: [0.35, -0.25, 0, 1, 1.03], concentre: [-0.35, 0.75, 0, 0.75, 0.9], effort: [-0.55, 1, 0.75, 0.6, 0.84], joie: [0.7, -0.3, 0.8, 1, 1.04], surprise: [1, -0.25, 1, 0.4, 1.14], triste: [0.15, -1, 0, -0.9, 0.95] };
+const MINES = { calme: [0, 0, 0, 1, 1], doux: [0.35, -0.25, 0, 1, 1.03], concentre: [-0.35, 0.75, 0, 0.75, 0.9], effort: [-0.55, 1, 0.75, 0.6, 0.84], joie: [0.7, -0.3, 0.8, 1, 1.04], surprise: [1, -0.25, 1, 0.4, 1.14], triste: [0.15, -1, 0, -0.9, 0.95] }; MINES.rire = MINES.joie;
 // les points de la tête où se posent les sourcils et la bouche ouverte, cherchés une fois par animal ; et l'endroit où commencent les oreilles
 const reliefs = {};
 function relief(nom, tete, e) {
@@ -25,10 +26,10 @@ function relief(nom, tete, e) {
   const sourcils = e.yeux.map(y => { const [x, h] = y.p, s = Math.sign(x), R = y.r, l = e.blanc ? 0.62 : 0.8, p = [-1, -0.4, 0.4, 1].map(k => { const a = x * (e.blanc ? 1 : 1.1) + s * k * R * l, b = h + R * (e.blanc ? 1.62 : 1.72) - k * k * R * 0.22 - (k > 0 ? k * R * 0.1 : 0), z = e.blanc ? null : devant(a, b); return [a, b, z === null ? y.p[2] + R * 0.5 : z + 0.004]; }), c = [0, 1, 2].map(i => (p[1][i] + p[2][i]) / 2); return { s, c, p: p.map(a => a.map((v, i) => v - c[i])) }; });
   let bouche = null; const L = (e.bouche || []).flat(); if (L.length) { const bas = Math.min(...L.map(p => p[1])), large = Math.max(...L.map(p => p[0])), l = Math.min(0.17, Math.max(0.086, large * 0.72)), h = 0.112, y = bas + (large > 0.25 ? 0.004 : 0.016);
     // le relief du menton, sur une petite grille : la bouche ouverte l'épouse
-    const Z = [0, 1, 2, 3].map(a => [0, 1, 2, 3, 4].map(b => devant((b / 2 - 1) * l, y - a / 3 * h))); let zd = L[0][2]; Z.forEach(r => r.forEach((z, b) => { if (z === null) r[b] = zd; else zd = z; }));
-    const prof = (a, b) => { const u = (a / l + 1) * 2, v = -b / h * 3, U = Math.max(0, Math.min(3, Math.floor(u))), W = Math.max(0, Math.min(2, Math.floor(v))), p = Math.max(0, Math.min(1, u - U)), q = Math.max(0, Math.min(1, v - W)); return (Z[W][U] * (1 - p) + Z[W][U + 1] * p) * (1 - q) + (Z[W + 1][U] * (1 - p) + Z[W + 1][U + 1] * p) * q; };
+    const Z = [0, 1, 2, 3, 4, 5, 6].map(a => [0, 1, 2, 3, 4, 5, 6, 7, 8].map(b => devant((b / 4 - 1) * l, y - a / 6 * h))); let zd = L[0][2]; Z.forEach(r => r.forEach((z, b) => { if (z === null) r[b] = zd; else zd = z; }));
+    const prof = (a, b) => { const u = (a / l + 1) * 4, v = -b / h * 6, U = Math.max(0, Math.min(7, Math.floor(u))), W = Math.max(0, Math.min(5, Math.floor(v))), p = Math.max(0, Math.min(1, u - U)), q = Math.max(0, Math.min(1, v - W)); return (Z[W][U] * (1 - p) + Z[W][U + 1] * p) * (1 - q) + (Z[W + 1][U] * (1 - p) + Z[W + 1][U + 1] * p) * q; };
     const forme = (bord, plus) => { const N = 32, P = [], F = [], I = [], c = bord.reduce((s, p) => [s[0] + p[0] / bord.length, s[1] + p[1] / bord.length], [0, 0]); for (let r = 0; r <= 5; r++) for (let i = 0; i < N; i++) { const a = c[0] + (bord[i][0] - c[0]) * r / 5, b = c[1] + (bord[i][1] - c[1]) * r / 5; P.push(a, b, prof(a, b) + plus * (r === 5 ? 0.3 : 1)); F.push(a * 0.85, b * 0.2, prof(a * 0.85, b * 0.2) + plus * (r === 5 ? 0.3 : 1)); if (r < 5) { const k = (i + 1) % N, A = r * N; I.push(A + i, A + N + i, A + k, A + k, A + N + i, A + N + k); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.morphAttributes.position = [new THREE.Float32BufferAttribute(F, 3)]; g.setIndex(I); g.computeVertexNormals(); return g; };      // la même forme, presque fermée : entre les deux, la bouche s'ouvre sans quitter le museau
-    const tour = Array.from({ length: 32 }, (_, i) => { const a = i / 32 * Math.PI * 2, s = Math.sin(a); return [Math.cos(a) * l, s > 0 ? s * 0.006 : s * h * 0.96]; }), rose = Array.from({ length: 32 }, (_, i) => { const a = i / 32 * Math.PI * 2; return [Math.cos(a) * l * 0.55, -h * 0.68 + Math.sin(a) * h * 0.235]; }); bouche = { y, creux: forme(tour, 0.011), langue: forme(rose, 0.016) }; }
+    const tour = Array.from({ length: 32 }, (_, i) => { const a = i / 32 * Math.PI * 2, s = Math.sin(a); return [Math.cos(a) * l, s > 0 ? s * 0.006 : s * h * 0.96]; }), rose = Array.from({ length: 32 }, (_, i) => { const a = i / 32 * Math.PI * 2; return [Math.cos(a) * l * 0.55, -h * 0.68 + Math.sin(a) * h * 0.235]; }); const moue = [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1].map(k => { const a = k * Math.min(0.13, l * 0.8), b = bas + 0.012 - k * k * 0.05, z = devant(a, b); return [a, b, (z === null ? zd : z) + 0.012]; }); bouche = { y, moue, creux: forme(tour, 0.015), langue: forme(rose, 0.02) }; }
   const b = new THREE.Box3().setFromObject(q), y0 = haut(0), oreilles = !e.blanc && b.max.y - y0 > 0.1 ? [y0, b.max.y] : null;
   return reliefs[nom] = { sourcils, bouche, oreilles };
 }
@@ -53,7 +54,7 @@ export async function creer(j, options = {}) {
   // la bouche : un trait, dont les coins montent ou descendent, et une bouche ouverte juste dessous
   const levres = new THREE.Group(), ouverte = new THREE.Group(), B = W.bouche, yb = B ? (e.bouche[0][0][1] + B.y) / 2 : 0; T.add(levres, ouverte); (e.bouche || []).forEach(l => { const f = fil(l, 0.0125, trait); f.position.y = -yb; levres.add(f); }); levres.position.y = yb;
   if (B) { ouverte.position.y = B.y; ouverte.add(new THREE.Mesh(B.creux, dedans), new THREE.Mesh(B.langue, langue)); }
-  ouverte.visible = false;
+  ouverte.visible = false; const moue = new THREE.Group(); if (B) moue.add(fil(B.moue, 0.0135, trait)); moue.visible = false; T.add(moue);      // la moue de la tristesse, posée sur le museau
   if (e.nez) { const m = new THREE.Mesh(boule, new THREE.MeshPhysicalMaterial({ color: e.nez.c, roughness: 0.25, clearcoat: 0.8 })); m.position.set(...e.nez.p); m.scale.set(e.nez.r, e.nez.r * 0.74, e.nez.r * 0.72); T.add(m); }
   if (e.dents) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.075, 0.03), blanc); m.position.set(...e.dents); T.add(m); }
   (e.moustaches || []).forEach((p, i) => { const s = p[0] < 0 ? -1 : 1, bas = i % 2; T.add(fil([p, [p[0] + s * 0.17, p[1] + (bas ? -0.03 : 0.02), p[2] - 0.02], [p[0] + s * 0.33, p[1] + (bas ? -0.09 : 0.02), p[2] - 0.12]], 0.0065, blanc)); });
@@ -85,24 +86,25 @@ export async function creer(j, options = {}) {
   await vetir(j.tenue, j.couleur);
 
   /* ---------- les gestes ---------- */
-  const M = MINES.calme.slice(), regard = [0, 0], cible = [0, 0], tip = new THREE.Vector3(), lent = new THREE.Vector3(), elan = new THREE.Vector3(), q0 = new THREE.Quaternion(); let humeur = 'calme', reste = 0, fond = 'calme', guette = 1.5, neuf = true; const sage = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const M = MINES.calme.slice(), regard = [0, 0], cible = [0, 0], tip = new THREE.Vector3(), lent = new THREE.Vector3(), elan = new THREE.Vector3(), q0 = new THREE.Quaternion(); let humeur = 'calme', reste = 0, fond = 'calme', force = 1, guette = 1.5, neuf = true; const sage = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // une expression pour un moment ; sans durée, elle reste (le fond)
-  function mine(n, d) { if (!MINES[n]) return; if (d) { humeur = n; reste = d; } else { fond = n; if (reste <= 0) humeur = n; } }
+  function mine(n, d) { if (!MINES[n]) return; clin = Math.max(clin, 1); if (d) { humeur = n; reste = d; } else { fond = n; if (reste <= 0) humeur = n; } }
   function regarder(x, y, d = 1.5) { cible[0] = Math.max(-1, Math.min(1, x)); cible[1] = Math.max(-1, Math.min(1, y)); guette = d; }
   function visage(dt) {
     reste -= dt; if (reste <= 0) humeur = fond; const m = MINES[geste === 'triste' ? 'triste' : content > 0 ? 'joie' : humeur], k = 1 - Math.exp(-dt * 13), v = 1 - Math.exp(-dt * 22); for (let i = 0; i < 5; i++) M[i] += (m[i] - M[i]) * k;
     // le regard : il saute d'un point à l'autre, comme un vrai, et revient souvent devant
     guette -= dt; if (guette < 0) { const loin = !sage && Math.random() < 0.5; cible[0] = loin ? Math.random() * 1.6 - 0.8 : 0; cible[1] = loin ? Math.random() * 0.9 - 0.35 : 0; guette = loin ? 0.5 + Math.random() * 0.9 : 1.6 + Math.random() * 2.6; }
     regard[0] += (cible[0] - regard[0]) * v; regard[1] += (cible[1] - regard[1]) * v; iris.forEach(I => { const r = I.userData.r; I.position.set(regard[0] * r, regard[1] * r, 0); I.userData.l.forEach(l => { l.position.x = l.userData.x - regard[0] * r * 0.45; l.position.y = l.userData.y - regard[1] * r * 0.45; }); });
-    sourcils.forEach(g => { const q = g.userData; g.position.y = q.c[1] + M[0] * 0.04 + regard[1] * 0.008; g.position.x = q.c[0] - q.s * Math.max(0, M[1]) * 0.018; g.position.z = q.c[2] + Math.max(0, -M[0]) * 0.022 + Math.abs(M[1]) * 0.012; g.rotation.z = q.s * M[1] * 0.42; });
-    levres.scale.y = Math.abs(M[3]) < 0.12 ? 0.12 : M[3]; const o = M[2]; ouverte.visible = o > 0.06; ouverte.children.forEach(x => { x.morphTargetInfluences[0] = Math.max(0, Math.min(1, (1 - o) / 0.8)); });
+    sourcils.forEach(g => { const q = g.userData, w = pense * (q.s > 0 ? 1 : 0), m1 = M[1] * force * (1 - pense * (q.s > 0 ? 1.1 : 0.5)); g.position.y = q.c[1] + (M[0] * force + w * 1.25) * 0.04 + regard[1] * 0.008; g.position.x = q.c[0] - q.s * Math.max(0, m1) * 0.018; g.position.z = q.c[2] + Math.max(0, -M[0] - w) * 0.022 + Math.abs(m1) * 0.012; g.rotation.z = q.s * m1 * 0.42; });
+    levres.scale.y = Math.max(0.12, M[3]); moue.visible = !!B && M[3] < -0.1; levres.visible = !moue.visible; const o = M[2]; ouverte.visible = o > 0.06; ouverte.children.forEach(x => { x.morphTargetInfluences[0] = Math.max(0, Math.min(1, (1 - o) / 0.8)); });
     // les oreilles restent un peu en arrière quand la tête bouge, puis se balancent
     if (!oreilles) return; tip.set(0, W.oreilles[1], 0); T.localToWorld(tip); if (neuf || dt <= 0 || tip.distanceTo(lent) > 0.7) { lent.copy(tip); elan.set(0, 0, 0); neuf = false; oreilles.value.set(0, 0, 0); return; }
     const n = Math.ceil(dt / 0.008), h = dt / n; for (let i = 0; i < n; i++) { elan.addScaledVector(tip, 420 * h).addScaledVector(lent, -420 * h).multiplyScalar(1 - 13 * h); lent.addScaledVector(elan, h); } T.getWorldQuaternion(q0).invert(); oreilles.value.copy(lent).sub(tip).applyQuaternion(q0).multiplyScalar(sage ? 0 : 0.8).clampLength(0, 0.17); oreilles.value.y *= 0.4;
   }
   let t = Math.random() * 9, geste = 'attend', tg = 0, fin = null, clin = 2, content = 0; const calme = options.calme || false, s = Math.sin;
-  const DUREE = { saute: 0.95, salue: 1.7, triste: 1.5, danse: 2.6 };
-  function jouer(g, apres) { geste = g; tg = 0; fin = apres || null; if (g === 'saute' || g === 'danse' || g === 'salue') content = DUREE[g] + 0.5; }
+  const DUREE = { sursaute: 0.7, saute: 0.95, salue: 1.7, triste: 1.5, danse: 2.6 };
+  let pense = 0;      // la main monte au menton, et redescend quand il fait autre chose
+  function jouer(g, apres) { geste = g; tg = 0; fin = apres || null; content = g === 'saute' || g === 'danse' || g === 'salue' ? DUREE[g] + 0.5 : 0; }
   function temps(dt) {
     dt = Math.min(dt, 0.05); t += dt; tg += dt; clin -= dt; content -= dt; if (clin < -0.14) clin = 1.8 + Math.random() * 3.5;
     let y = 0, ec = 1 + (calme ? 0 : s(t * 2.3) * 0.012), bG = 0.10 + s(t * 2.3) * 0.03, bD = -bG, bGx = 0, bDx = 0, jG = 0, jD = 0, tx = s(t * 1.1) * 0.03, tz = s(t * 0.7) * 0.03, ty = s(t * 0.45) * 0.10, ry = 0, rz = 0, ferme = clin < 0;
@@ -112,13 +114,15 @@ export async function creer(j, options = {}) {
     else if (geste === 'salue') { const m = Math.min(1, tg * 5, (DUREE.salue - tg) * 5); bD = -bG * (1 - m) - m * (2.45 + s(tg * 12) * 0.28); tz = 0.12 * m; ty = 0; }
     else if (geste === 'danse') { const a = s(tg * 8); y = Math.abs(a) * 0.12; rz = a * 0.10; ry = s(tg * 4) * 0.5; bG = 1.6 + a * 0.6; bD = -1.6 + a * 0.6; tz = -a * 0.12; }
     else if (geste === 'triste') { const m = Math.min(1, tg * 4, (DUREE.triste - tg) * 4); tx = 0.34 * m; tz = s(tg * 7) * 0.07 * m; ty = 0; ec = 1 - 0.05 * m; bG = 0.02; bD = -0.02; bGx = bDx = -0.12 * m; }
+    else if (geste === 'sursaute') { const k = tg / DUREE.sursaute, h = s(Math.min(1, k * 1.6) * Math.PI); y = h * 0.16; ec = 1 + 0.06 * s(k * Math.PI * 2) * (1 - k); bG = 0.1 + 0.95 * s(Math.min(1, k * 1.15) * Math.PI); bD = -bG; tx = -0.1 * h; ty = tz = 0; }
+    const vp = geste === 'pense' ? 1 : 0; pense = dt > 0 ? pense + (vp - pense) * (1 - Math.exp(-dt * 7)) : pense; if (pense > 0.01) { const q = pense; bDx = bDx * (1 - q) - 2.05 * q; bD = bD * (1 - q) + 0.62 * q; tz = tz * (1 - q) + (0.13 + s(t * 0.9) * 0.02) * q; tx = tx * (1 - q) + 0.05 * q; ty *= 1 - q * 0.7; }
     axe.position.y = y; axe.rotation.set(0, ry, rz); axe.scale.set(1 / Math.sqrt(ec), ec, 1 / Math.sqrt(ec));
     T.rotation.set(tx, ty, tz); P.brasG.rotation.set(bGx, 0, -bG); P.brasD.rotation.set(bDx, 0, -bD); P.jambeG.rotation.x = jG; P.jambeD.rotation.x = jD;
-    joie.visible = content > 0; face.visible = !joie.visible; yeux.forEach(g => { g.scale.y = ferme ? 0.12 : M[4]; }); visage(dt);
+    joie.visible = content > 0 || humeur === 'rire' && geste !== 'triste'; face.visible = !joie.visible; yeux.forEach(g => { g.scale.y = ferme ? 0.12 : 1 + (M[4] - 1) * (1 + (force - 1) * 1.6); }); visage(dt);
     if (DUREE[geste] && tg >= DUREE[geste]) { const f = fin; geste = 'attend'; fin = null; if (f) f(); }
   }
   temps(0);
-  return { objet, parties: P, vetir, jouer, temps, mine, regarder, geste: () => geste };
+  return { objet, parties: P, vetir, jouer, temps, mine, regarder, geste: () => geste, humeur: () => geste === 'triste' ? 'triste' : content > 0 || humeur === 'rire' ? 'joie' : humeur, appuyer: f => { force = f; } };
 }
 
 // lumière douce de studio, sans image à télécharger : un ciel clair, un sol chaud, deux grandes lampes

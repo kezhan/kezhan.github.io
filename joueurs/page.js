@@ -34,7 +34,7 @@
     var part = s ? Math.max(3, Math.min(100, Math.round((c.gagne - n.bas) / (s.points - n.bas) * 100))) : 100;
     $('jauge').firstChild.style.width = part + '%'; $('suite').textContent = s ? 'Encore ' + pts(s.reste) + ' à gagner pour ' + s.nom + '.' : 'Tu as gagné tous les habits !';
     $('jauge').setAttribute('aria-label', $('suite').textContent);
-    var h = $('habits'); h.textContent = '';
+    visages(j); var h = $('habits'); h.textContent = '';
     J.HABITS.forEach(function (x) {
       var ouvert = c.gagne >= x[1], porte = j.tenue[x[4]] === x[2], b = creer('button', '', ouvert ? '' : 'ferme'), t = {}; t[x[4]] = x[2]; b.type = 'button';
       portrait(b, { perso: j.perso, couleur: j.couleur, tenue: t }, 'corps'); b.appendChild(creer('span', ouvert ? x[3].replace(/^(la|le|les) |^l’/, '').replace(/^./, function (m) { return m.toUpperCase(); }) : x[1] + ' points'));
@@ -42,7 +42,7 @@
       b.onclick = function () {
         if (!ouvert) { dire('Tu gagneras ' + x[3] + ' quand tu auras gagné ' + x[1] + ' points en tout.'); return; }
         var te = {}; Object.keys(j.tenue).forEach(function (k) { te[k] = j.tenue[k]; }); if (porte) delete te[x[4]]; else te[x[4]] = x[2];
-        J.modifier(j.id, { tenue: te }); montrer(); saute();
+        J.modifier(j.id, { tenue: te }); montrer(); if (!porte && window.Scene3D && Scene3D.essayer) Scene3D.essayer(x[4]); else saute();
       };
       h.appendChild(b);
     });
@@ -50,6 +50,14 @@
     var l = $('journal'); l.textContent = '';
     c.lignes.slice(-8).reverse().forEach(function (x) { var li = creer('li'); li.appendChild(creer('b', (x.p > 0 ? '+' : '−') + Math.abs(x.p), x.p > 0 ? 'gain' : 'perte')); li.appendChild(creer('span', x.q === 'annule' ? 'Une erreur corrigée' : x.m || (x.p > 0 ? 'Des points en plus' : 'Des points en moins'))); l.appendChild(li); });
     if (!l.children.length) l.appendChild(creer('li', 'Pas encore de points. Joue à un jeu pour en gagner !'));
+  }
+  // les émotions : on en touche une, le personnage la montre, et la voix dit à quoi on la reconnaît
+  var MINES = [['joie', 'La joie', 'Les coins de la bouche remontent, et les joues avec.'], ['surprise', 'La surprise', 'Les yeux s’ouvrent grand et les sourcils montent.'], ['triste', 'La tristesse', 'Les coins de la bouche descendent, et la tête se baisse.'], ['concentre', 'La concentration', 'Les sourcils se rapprochent : il réfléchit.'], ['effort', 'L’effort', 'Les yeux se plissent et la bouche s’ouvre.'], ['calme', 'Le calme', 'Tout le visage se repose.']], minesDe = '';
+  function visages(j) {
+    var s = window.Scene3D && Scene3D.mine; $('emotions').hidden = !s; if (!s || minesDe === j.perso) return; minesDe = j.perso; var z = $('mines'); z.textContent = ''; $('signe').textContent = 'Touche un visage : ton personnage fait pareil. Et toi, tu sais le faire ?';
+    MINES.forEach(function (m) { var b = creer('button'); b.type = 'button'; b.dataset.mine = m[0]; b.innerHTML = J.dessin(j, 'tete'); b.setAttribute('aria-label', m[1]); b.setAttribute('aria-pressed', 'false');
+      Scene3D.portrait({ perso: j.perso, couleur: j.couleur, tenue: {} }, 'tete', m[0]).then(function (u) { var v = b.firstChild, i; if (!u) return; i = creer('img', '', 'portrait'); i.src = u; i.alt = ''; i.dataset.mine = m[0]; b.replaceChild(i, v); });
+      b.onclick = function () { [].forEach.call(z.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); }); Scene3D.mine(m[0]); dire(m[1] + '. ' + m[2]); $('signe').textContent = ''; $('signe').appendChild(creer('b', m[1] + '. ')); $('signe').appendChild(document.createTextNode(m[2])); if ($('perso').getBoundingClientRect().top < 0) $('perso').scrollIntoView({ block: 'start' }); }; z.appendChild(b); });
   }
   function saute(g) { if (window.Scene3D) { Scene3D.jouer(g || 'saute'); return; } var p = $('perso'); p.classList.remove('saute'); void p.offsetWidth; p.classList.add('saute'); }
   $('perso').onclick = function () { var j = J.actif(), c = J.compte(j.id); saute('salue'); dire('Bonjour ' + j.nom + ' ! Tu as ' + pts(c.solde) + '. ' + $('suite').textContent); };
