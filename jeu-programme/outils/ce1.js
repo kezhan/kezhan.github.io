@@ -12,6 +12,8 @@ const UNE = CE === 'fr-gs-maths' ? 'motifs' : CE === 'fr-ce1-francais' ? 'homoaF
 let n = 0, ko = 0; const dits = {}, ok = (v, t) => { n++; if (!v) { ko++; const c = t.replace(/ \d /, ' '); if (!dits[c]) console.log('✗ ' + t); dits[c] = 1; } };
 const srv = http.createServer((q, r) => { let f = path.join(R, decodeURIComponent(q.url.split('?')[0])); if (/\/$/.test(f)) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
 const chiffres = async (c, x) => { for (const d of String(x)) await c('[data-t="' + d + '"]'); };
+// la question à écrire à la main (une par feuille) : ici, on préfère le clavier ; outils/a-la-main.js écrit pour de bon
+const auClavier = async p => { if (await p.isVisible('.main .auclavier')) await p.click('.main .auclavier'); };
 // un geste juste, par type de question
 const JUSTE = {
   panier: async (c, q) => { for (let i = 0; i < q.bon; i++) await c(q.train ? '[data-k="+"]' : '.reserve [data-k="' + i + '"]'); await c('#ok'); },
@@ -131,7 +133,7 @@ async function lignes(nav, l, h, base, L) {
     await p.evaluate(x => Cahier.commencer(x), cle);
     for (let k = 0; k < 5; k++) {
       await p.waitForFunction(k => Cahier.etat().pret && Cahier.etat().k === k, k); const q = await p.evaluate(() => JSON.parse(JSON.stringify(Cahier.question()))), o = t + id + ' ' + k; await mesure({ id, k, debut: true }); for (const [l2, h2] of opt('aussi') ? AUSSI(l, h) : []) { await p.setViewportSize({ width: l2, height: h2 }); await mesure({ id, k, debut: true, t: l2 + 'x' + h2 + ' (retaillé) ' }); if (D) await p.screenshot({ path: path.join(D, id + k + '-' + l2 + '.png') }); await p.setViewportSize({ width: l, height: h }); } if (D) await p.screenshot({ path: path.join(D, id + k + '-' + l + '.png') });
-      if (!JUSTE[q.type]) { ok(false, o + ' type ' + q.type); break; } await JUSTE[q.type](c, q, p); await p.waitForSelector('#continuer'); ok(await p.locator('#aide.bien').count() === 1, o + ' juste'); await mesure({ id, k }); await p.waitForFunction(() => Cahier.etat().pret); await c('#continuer');
+      await auClavier(p); if (!JUSTE[q.type]) { ok(false, o + ' type ' + q.type); break; } await JUSTE[q.type](c, q, p); await p.waitForSelector('#continuer'); ok(await p.locator('#aide.bien').count() === 1, o + ' juste'); await mesure({ id, k }); await p.waitForFunction(() => Cahier.etat().pret); await c('#continuer');
     }
     ok(await p.evaluate(x => Cahier.memo.faits[x], cle) === 3, t + id + ' trois étoiles');
   } catch (e) { ok(false, t + id + ' ' + e.message.slice(0, 300)); }
@@ -140,8 +142,8 @@ async function lignes(nav, l, h, base, L) {
 async function erreurs(nav, base, L) {
   const p = await ouvrir(nav, 360, 640, base), c = s => p.locator(s).first().click({ timeout: 1500 });
   for (const { id, cle } of L) for (const k of [0, 3]) try {
-    let q; await p.evaluate(x => Cahier.commencer(x), cle); for (let j = 0; j < k; j++) { await p.waitForFunction(j => Cahier.etat().pret && Cahier.etat().k === j, j); await JUSTE[await p.evaluate(() => Cahier.question().type)](c, await p.evaluate(() => JSON.parse(JSON.stringify(Cahier.question()))), p); await p.waitForSelector('#continuer'); await p.waitForFunction(() => Cahier.etat().pret); await c('#continuer'); }
-    await p.waitForFunction(k => Cahier.etat().pret && Cahier.etat().k === k, k); q = await p.evaluate(() => JSON.parse(JSON.stringify(Cahier.question()))); if (q.type === 'choix' && q.options.length < 3) continue; await FAUX[q.type](c, q, 0, p); await p.waitForFunction(() => Cahier.etat().essais === 1); ok((await p.textContent('#aide')).length > 20 && await p.isVisible('#aide') && !await p.locator('#continuer').count(), 'erreur ' + id + ' ' + k + ' : une piste');
+    let q; await p.evaluate(x => Cahier.commencer(x), cle); for (let j = 0; j < k; j++) { await p.waitForFunction(j => Cahier.etat().pret && Cahier.etat().k === j, j); await auClavier(p); await JUSTE[await p.evaluate(() => Cahier.question().type)](c, await p.evaluate(() => JSON.parse(JSON.stringify(Cahier.question()))), p); await p.waitForSelector('#continuer'); await p.waitForFunction(() => Cahier.etat().pret); await c('#continuer'); }
+    await p.waitForFunction(k => Cahier.etat().pret && Cahier.etat().k === k, k); q = await p.evaluate(() => JSON.parse(JSON.stringify(Cahier.question()))); if (q.type === 'choix' && q.options.length < 3) continue; await auClavier(p); await FAUX[q.type](c, q, 0, p); await p.waitForFunction(() => Cahier.etat().essais === 1); ok((await p.textContent('#aide')).length > 20 && await p.isVisible('#aide') && !await p.locator('#continuer').count(), 'erreur ' + id + ' ' + k + ' : une piste');
     if (q.type === 'pliage' && !q.places) continue; /* oui ou non : la deuxième réponse est forcément juste */
     await FAUX[q.type](c, q, 1, p); await p.waitForSelector('#continuer'); ok(/Voici la réponse/.test(await p.textContent('#aide')), 'erreur ' + id + ' ' + k + ' : la réponse'); if (D) await p.screenshot({ path: path.join(D, id + k + '-erreur.png') });
   } catch (e) { ok(false, 'erreur ' + id + ' ' + k + ' : ' + e.message.slice(0, 250)); }

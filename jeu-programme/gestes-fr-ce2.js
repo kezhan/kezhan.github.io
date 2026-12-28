@@ -3,8 +3,7 @@
  *   ecrire       bons [réponses acceptées, la première est celle qu'on montre], mot : écrire au clavier (celui de l'écran ou un vrai) ; la réponse s'écrit dans le trou de la phrase ; cache : le modèle disparait quand on commence à écrire
  *   glisser      morceaux [texte, ou null : une place], etiquettes, bons [les suites acceptées, '' : place vide], vides : des places peuvent rester vides ; on fait glisser l'étiquette, ou on la touche
  *   transformer  mots [avant, après], levier : le rang du mot déjà changé, bon [rangs de ceux qui changent aussi] : on devine, puis la phrase se transforme
- *   faire        l, h, places [noms des cases], objets [{ v, n }], bon [la case de chaque objet, -1 : il reste dehors] : on lit, et on fait ce que le texte dit
- * L'écriture à la main (ticket A12) : quand le module existe, il suffit de donner Gestes.ecrireALaMain = function (zone, reponse) { … reponse(texte) } ; un bouton « À la main » apparait alors sous le clavier. */
+ *   faire        l, h, places [noms des cases], objets [{ v, n }], bon [la case de chaque objet, -1 : il reste dehors] : on lit, et on fait ce que le texte dit */
 (function (monde) {
   'use strict';
   var G = monde.Gestes;
@@ -59,7 +58,7 @@
       if (!document.contains(b) || !z.firstChild) { document.removeEventListener('keydown', vrai); return; } if (!g.actif() || e.metaKey || e.ctrlKey || e.altKey && e.key.length > 1) return;
       if (e.key === 'Backspace') { frappe('efface'); e.preventDefault(); } else if (e.key === 'Enter') { if (!document.activeElement || !document.activeElement.closest('button')) { e.preventDefault(); if (!b.disabled) b.click(); } } else if (e.key === "'" || e.key.length === 1 && /[a-zà-ÿœ’ -]/i.test(e.key)) { if (e.key === ' ' && q.bons[0].indexOf(' ') < 0) return; frappe(e.key === "'" ? '’' : e.key.toLowerCase()); e.preventDefault(); }
     });
-    if (G.ecrireALaMain) { var a = document.createElement('button'); a.type = 'button'; a.className = 'reprendre'; a.textContent = 'À la main'; a.addEventListener('click', function () { G.ecrireALaMain(z, function (t) { v = t; m(); }); }); z.appendChild(a); }
+    z.ecrit = function (t) { v = t; m(); b.click(); };      // une réponse écrite à la main (a-la-main.js)
   };
 
   G.glisser = function (z, vue, q, g) {
