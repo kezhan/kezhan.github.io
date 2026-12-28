@@ -550,10 +550,10 @@ function choisirVoix() {
   voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
 }
 var phrase = function (a, b) { return a + (/[.!?…]$/.test(a) ? ' ' : '. ') + b; };   // un titre sans point : la voix marque quand même la pause
-function dire(txt) {
+function dire(txt, suite) {      // suite : attendre la fin de la phrase d'avant au lieu de la couper
   if (muet || !window.speechSynthesis) return;
   try {
-    speechSynthesis.cancel();
+    if (!suite) speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, '').replace(/½/g, 'une demi').replace(/¼/g, 'un quart').replace(/ h 00/g, ' heures'));
     u.lang = 'fr-FR'; u.rate = .92; u.pitch = 1.08; if (voix) u.voice = voix;
     speechSynthesis.speak(u);
@@ -770,9 +770,9 @@ function reussir() {
   var bravo = BRAVOS[(idx + age) % BRAVOS.length];
   $('#carte').classList.add('bravo');
   $('#titre').textContent = typo(bravo); $('#consigne').textContent = typo(m.bravo);
-  dire(bravo + ' ' + m.bravo);
+  dire(bravo + ' ' + m.bravo, m.type === 'ordre');      // le nom du dernier moment (« Au lit, c’est la nuit ») d'abord
   if (idx + 1 === Math.ceil(missions.length / 2) && !memo.fini[age] && window.Joueurs && Joueurs.miChemin) Joueurs.miChemin(String(age));      // la moitié du chemin rapporte déjà
-  plusTard(function () { idx++; if (idx < missions.length) mission(); else if (PLAN && !PLAN.direct() && PLAN.manque(reussies(), missions.length) >= 0) voirPlan(age, grand, true); else finale(); }, m.grand ? 6500 : 3600);
+  plusTard(function () { idx++; if (idx < missions.length) mission(); else if (PLAN && !PLAN.direct() && PLAN.manque(reussies(), missions.length) >= 0) voirPlan(age, grand, true); else finale(); }, m.grand ? 6500 : m.type === 'ordre' ? 5000 : 3600);
 }
 
 function finale() {
