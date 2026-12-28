@@ -2978,3 +2978,17 @@ Penser et grandir :
 - Dessiner pour retenir : des adultes, des mots seuls.
 - Tagore, Cuisenaire, Dienes, Froebel, Vygotski, Freire : cherchés trop vite ou pas du tout, donc absents. À ajouter avec leurs sources.
 - 2, 7, 21 et 60 jours : un choix raisonnable, pas un chiffre tiré d'une étude.
+
+## Le sens des mots dans leur langue (H18)
+
+Complété le 28 décembre 2026. Les pages n’ont pas pu être ouvertes en entier depuis l’atelier (réseau limité) : ce qui suit est lu dans les résultats de recherche, qui citent ces pages.
+
+| Où | Ce qu’on dit | Source | Certitude |
+|---|---|---|---|
+| jeu-mythes, l’oasis | venu sans doute de l’égyptien ; un mot pareil y veut dire « chaudron » | [Wikipedia, Oasis](https://en.wikipedia.org/wiki/Oasis), [kaikki, oasis](https://kaikki.org/dictionary/All%20languages%20combined/meaning/o/oa/oasis.html) | la parenté des deux mots est discutée : le jeu le dit |
+| jeu-mythes, le cacao | kakaw désigne déjà le cacao | la source du jeu, plus haut | sûr |
+| jeu-mythes, tabou | tapu : « sacré, interdit » | [Wikipedia, Taboo](https://en.wikipedia.org/wiki/Taboo) | sûr |
+| jeu-mythes, tatouage | tatau ; ta : « frapper » | [Wiktionary, tatau](https://en.wiktionary.org/wiki/tatau), [Wordorigins, tattoo](https://www.wordorigins.org/big-list-entries/tattoo) | tatau est sûr ; « frapper » est probable : le jeu dit « on pense que » |
+| jeu-lecture, photo | phôs : « lumière » | [Etymonline, photo-](https://www.etymonline.com/word/photo-) | sûr |
+| jeu-lecture, thermomètre | thermos : « chaud », metron : « mesure » | [Académie française](https://www.dictionnaire-academie.fr/article/A9T1055), [Etymonline](https://www.etymonline.com/de/word/thermometer) | sûr |
+| jeu-lecture, écho | êkhô : « son, bruit répercuté » | [Académie française](https://dictionnaire-academie.fr/article/A9E0210) | sûr |
