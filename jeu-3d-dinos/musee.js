@@ -104,13 +104,14 @@ export function creeMusee(THREE, N, { calme = false } = {}) {
       s.uniforms.uReflet = uSol.reflet;
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSolP, vSolD;').replace('#include <project_vertex>', '#include <project_vertex>\nvSolP = position; vSolD = (modelMatrix * vec4(position, 1.0)).xyz - cameraPosition;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSolP, vSolD; uniform float uReflet;').replace('#include <opaque_fragment>', `
-  { vec2 tache = (vSolP.xz - vec2(4.0, 2.5)) / 13.5; float l = length(tache), nerv = smoothstep(.0, .05, abs(fract(atan(tache.y, tache.x) * 3.8197) - .5) * l); outgoingLight += diffuseColor.rgb * vec3(1.0, .72, .38) * (1.0 - smoothstep(.72, 1.0, l)) * (.55 + .45 * nerv) * .75;
+  { vec2 tache = (vSolP.xz - vec2(4.0, 2.5)) / 13.5; float l = length(tache), nerv = .85; if (uReflet > 0.0) nerv = smoothstep(.0, .05, abs(fract(atan(tache.y, tache.x) * 3.8197) - .5) * l); if (l < 1.0) outgoingLight += diffuseColor.rgb * vec3(1.0, .72, .38) * (1.0 - smoothstep(.72, 1.0, l)) * (.55 + .45 * nerv) * .75;
     if (uReflet > 0.0) { vec3 d = normalize(vSolD); d.y = abs(d.y); vec2 p = vSolP.xz; float a = dot(d.xz, d.xz) + 1e-5, b = dot(p, d.xz), t = (-b + sqrt(max(b * b - a * (dot(p, p) - 1150.0), 0.0))) / a, h = t * d.y, flou = .05 + t * .006;
       vec2 q = p + d.xz * t; float w = abs(fract(atan(q.y, q.x) * 1.909859 - .25 + .5) - .5), fen = (1.0 - smoothstep(.15 - flou * .5, .15 + flou * .5, w)) * smoothstep(1.6, 3.6, h) * (1.0 - smoothstep(9.0, 11.0, h)), col = 1.0 - smoothstep(.03, .06 + flou * .4, abs(w - .5));
       vec3 r = mix(vec3(.10, .055, .03), vec3(.2, .13, .075), smoothstep(0.0, 13.0, h)); r = mix(r, vec3(.36, .26, .16), col * (1.0 - smoothstep(11.0, 14.0, h)) * .7); r = mix(r, vec3(1.0, .68, .32), fen); r = mix(r, vec3(1.0, .82, .52), smoothstep(26.0, 44.0, h));
       float f = .1 + .62 * pow(1.0 - d.y, 4.0); outgoingLight = mix(outgoingLight, r, f * uReflet); } }
 #include <opaque_fragment>`); };
-    const mS = new THREE.Mesh(S.geo(), sol), mM = new THREE.Mesh(F.geo(), mur), mV = new THREE.Mesh(V.geo(), vitre), mR = new THREE.Mesh(Ry.geo(), rais); mS.receiveShadow = true; mR.renderOrder = 3; salle.add(mS, mM, mV, mR); mS.name = 'sol-musee'; salle.userData = { sol, rais: mR };
+    const mS = new THREE.Mesh(S.geo(), sol), mM = new THREE.Mesh(F.geo(), mur), mV = new THREE.Mesh(V.geo(), vitre), mR = new THREE.Mesh(Ry.geo(), rais); mS.receiveShadow = true; mS.renderOrder = 1; mM.renderOrder = mV.renderOrder = 2; mR.renderOrder = 3;      // le squelette et les vitrines d’abord : le mur caché derrière ne coûte rien
+    salle.add(mS, mM, mV, mR); mS.name = 'sol-musee'; salle.userData = { sol, rais: mR };
   }
 
   // ---------------------------------------------------------------- la poussière qui danse dans la lumière
@@ -180,7 +181,7 @@ export function creeMusee(THREE, N, { calme = false } = {}) {
       F.boite(0, 0, 0, l * .92, .1, d * .9, '#2a1a12'); F.boite(0, .1, 0, l * .84, h - .2, d * .8, '#7a4a2c', '#8d5a36'); F.boite(0, h - .1, 0, l, .1, d, '#5c3520', '#3a4a44');
       for (const s of [-1, 1]) F.boite(s * l * .28, .2, d * .4, l * .4, h - .42, .02, '#8f5c38');
       const Hv = .66; for (const sx of [-1, 1]) for (const sz of [-1, 1]) F.boite(sx * (l / 2 - .012), h, sz * (d / 2 - .012), .018, Hv, .018, '#c79a4a'); for (const s of [-1, 1]) { F.boite(0, h + Hv, s * (d / 2 - .012), l, .02, .02, '#c79a4a'); F.boite(s * (l / 2 - .012), h + Hv, 0, .02, .02, d, '#c79a4a'); }
-      F.mat = pose(p).multiply(new THREE.Matrix4().makeTranslation(0, h, 0)); FOSSILES[p.id](F);
+      { const f = new Forme(); FOSSILES[p.id](f); const o = new THREE.Mesh(f.geo(), bois); o.rotation.y = p.tourne; o.position.set(p.x, h, p.z); o.name = 'fossile-' + p.id; objets.add(o); }      // chacun à part : hors de vue, il n'est pas dessiné
       G.mat = pose(p); const y0 = h, y1 = h + Hv, X = l / 2 - .01, Z = d / 2 - .01, c = '#2c2c2a', c2 = '#383429'; G.quad([-X, y0, Z], [X, y0, Z], [X, y1, Z], [-X, y1, Z], '#141312', c); G.quad([-X, y1, Z], [X, y1, Z], [X, y1, -Z], [-X, y1, -Z], c); G.quad([-X * .55, y0, Z + .002], [-X * .3, y0, Z + .002], [X * .12, y1, Z + .002], [-X * .13, y1, Z + .002], '#000000', c2);
       taches.push([p.x, p.z, 1.05, -1]);
     }
@@ -209,6 +210,7 @@ export function creeMusee(THREE, N, { calme = false } = {}) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); objets.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide })));
   }
 
+  let foule = null, debut4 = 0, peu = false;      // au niveau le plus léger : les quatre visiteurs du premier rang seulement
   // ---------------------------------------------------------------- les visiteurs : de toutes sortes, tous dans un seul maillage que la carte graphique fait marcher
   const GENS = [                               // anneau (rayon, sens), place, taille, peau, cheveux, haut, bas, plus
     { r: 10, s: 1, a: .2, t: 1.72, peau: '#8d5a3a', chev: '#1c1614', haut: '#2f8f96', bas: '#33405e' }, { r: 10, s: 1, a: .36, t: 1.14, peau: '#9a6644', chev: '#1c1614', haut: '#f0b842', bas: '#7a3b52', sac: '#d8563c' },
@@ -245,7 +247,7 @@ export function creeMusee(THREE, N, { calme = false } = {}) {
     const g = F.geo('gens'), hauts = GENS.map(q => q.t);
     // l'articulation est donnée pour une personne de 1 m : on la remet à sa taille
     { const A = g.attributes.gens; for (let i = 0; i < A.count; i++) A.setZ(i, A.getZ(i) * hauts[A.getX(i)]); }
-    const m = new THREE.Mesh(g, bouge(lambert(), 'gensMusee')); m.frustumCulled = false; m.raycast = () => {}; m.name = 'visiteurs'; objets.add(m);
+    const m = new THREE.Mesh(g, bouge(lambert(), 'gensMusee')); m.frustumCulled = false; m.raycast = () => {}; m.name = 'visiteurs'; objets.add(m); foule = m; debut4 = g.index.array.findIndex(k => g.attributes.gens.getX(k) > 3);
     const O = new Forme(); for (const [x, z, r, q] of taches) { O.g = [q, 0, 0]; const c = O.som(x, .02, z, '#ffffff'); for (let k = 0; k <= 12; k++) O.som(x + r * cos(TAU * k / 12), .02, z + r * sin(TAU * k / 12), '#000000'); for (let k = 1; k <= 12; k++) O.i.push(c, c + k + 1, c + k); }
     const om = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneMinusSrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, color: 0x999999 });      // assombrit le sol : plus le sommet est clair, plus l'ombre est forte
     const mo = new THREE.Mesh(O.geo('gens'), bouge(om, 'ombresMusee')); mo.frustumCulled = false; mo.renderOrder = 2; mo.raycast = () => {}; objets.add(mo);
@@ -259,6 +261,7 @@ export function creeMusee(THREE, N, { calme = false } = {}) {
     GENS.forEach((g, i) => {
       const t = temps + (g.r > 14 ? 6 : 0), n = floor(t / CY), q = t - n * CY, k = min(q, MA), marche = doux(q / .8) * (1 - doux((q - MA + .8) / .8)), av = n * MA + k, a = g.a + g.s * av * .85 / g.r, x = cos(a) * g.r, z = sin(a) * g.r;
       const long = -a - g.s * PI / 2, vers = PI - a; let d = vers - long; d = Math.atan2(sin(d), cos(d)); const o = uG.ou.value[i]; o.set(x, z, long + d * (1 - doux(q / .8) * (1 - doux((q - MA) / 1))), 1);
+      if (peu && i > 3) o.x += 900;
       if (cam && hypot(cam.position.x - x, cam.position.z - z) < 2.6 && cam.position.y < 3) o.x += 900;      // jamais dans l'œil de la caméra
       uG.pas.value[i].set(av * .85 / (g.t * .42) * PI * .5 + i, g.roues ? 0 : marche);
     });
@@ -267,7 +270,7 @@ export function creeMusee(THREE, N, { calme = false } = {}) {
   function anime(dt, cam) { if (calme) return false; temps += dt; uP.t.value += dt; place(cam); return true; }
   const mats = [mur, vitre, salle.userData.sol];
   function fond(m, change) { for (const x of mats) { x.opacity = 1 - m; if (change) { x.alphaHash = m > 0 && m < 1; x.needsUpdate = true; } } rais.opacity = 1 - m; uP.a.value = 1 - m; salle.visible = m < 1; }
-  function detail(x) { uSol.reflet.value = x > 0 ? 1 : 0; poussiere.visible = salle.userData.rais.visible = x > 0; }
+  function detail(x) { if (peu !== !x) { peu = !x; foule.geometry.setDrawRange(0, peu ? debut4 : Infinity); place(); } uSol.reflet.value = x > 0 ? 1 : 0; poussiere.visible = salle.userData.rais.visible = x > 0; }
   /** Une petite image du fossile d'une vitrine, pour son bouton : le jeu la dessine avec sa propre toile. */
   function fossile(id) { const F = new Forme(); FOSSILES[id](F); return new THREE.Mesh(F.geo(), bois); }
   return { salle, objets, places, anime, fond, detail, fossile };
