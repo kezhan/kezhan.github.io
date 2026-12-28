@@ -65,7 +65,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
-- [C5](tickets/C5.md) Life points only for characters, never for powers
 - [H28](tickets/H28.md) Et avec tes briques ? Fractions d’une brique, façade en miroir, plan incliné
 - [V6](tickets/V6.md) Fewer deployments: collect in pre-prod, go online twice a day
 - [K43](tickets/K43.md) Seed: who decides the price? Several sellers
