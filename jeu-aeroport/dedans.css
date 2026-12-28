@@ -10,7 +10,7 @@
 .embarq::after { content: ""; position: absolute; left: 9px; bottom: 9px; width: 11px; height: 11px; border-radius: 50%; background: #9aa9b8; box-shadow: 0 0 0 3px #22364d; } .embarq.fait::after { background: #58b368; }
 .embarq.prochain { box-shadow: 0 0 0 max(4px, calc(var(--u) * .5)) #ffc93c, 0 8px 14px rgba(40, 30, 60, .35); } .embarq.prochain::after { background: #7be08f; animation: voyant 1s steps(1) infinite; } @keyframes voyant { 50% { background: #2f6b3d; } }
 @media (orientation: portrait) and (max-width: 480px) { #hall { padding-bottom: calc(var(--bas) + 16px); } .fronton { gap: 6px; } .fronton .palier { padding-inline: 9px; font-size: 14px; } .fronton .palier svg { width: 18px; height: 18px; } .embarq { border-width: 3px; } .embarq .nom { min-height: 38px; border-bottom-width: 3px; line-height: 1.02; } .embarq .num { top: 6px; } .embarq .image { margin-top: 3px; } }
-@media (orientation: landscape) and (max-height: 480px) { .embarq .nom { min-height: 38px; font-size: 13px; line-height: 1.02; } .embarq .num { top: 6px; } .embarq { border-width: 3px; } }
+@media (orientation: landscape) and (max-height: 480px) { #portes { max-width: none; } .embarq .nom { min-height: 38px; font-size: 12.5px; letter-spacing: -.2px; padding-inline: 31px 2px; line-height: 1.02; } .embarq .num { top: 6px; } .embarq { border-width: 3px; } }
 
 /* l'écran de jeu : la vitre de l'aérogare */
 #toile { box-shadow: 0 0 0 5px #22364d, 0 12px 20px rgba(40, 40, 60, .25); }
