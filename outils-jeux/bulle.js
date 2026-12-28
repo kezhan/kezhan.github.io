@@ -6,7 +6,7 @@
 // Dans chaque jeu, à 1024x768 puis 390x844, un joueur entre et touche. Au moment du toucher on annonce, comme le jeu le ferait, puis on regarde un peu plus d'une seconde après,
 // quand l'écran a répondu : points gagnés, carte bientôt gagnée, points perdus, nouvel habit, message court. La mesure ne se sert pas du calcul de joueurs.js : elle refait le sien.
 // ✗ : un texte à lire ou une chose à toucher sous le mot, le bouton maison touché, le mot hors de l'écran, trop petit (moins de 18 px), ou qui prend le toucher.
-// Quand l'écran est plein, une petite gêne reste permise (au plus PERMIS de la surface du mot) ; elle est comptée à part (·).
+// Une petite gêne reste permise (au plus PERMIS de la surface du mot), ou la moindre quand l'écran n'a aucune place libre de cette taille ; elle est comptée à part (·).
 // Et la pastille d'entrée (joueurs-serie : « Plus facile », le joueur, « ? ») : ce qu'elle couvre à l'accueil du jeu.
 'use strict';
 var fs = require('fs'), path = require('path'), C = require('./tous.js'), glMuet = require('./robot.js').glMuet, option = C.option, args = process.argv.slice(2);
@@ -28,14 +28,16 @@ function outilsBulle() {
     for (var p = c; p && !p.contains(e);) p = p.parentElement; return !opaque(c, p);
   }
   function coupe(e, r) { for (var p = e.parentElement; p && p !== document.body; p = p.parentElement) if (/hidden|auto|scroll|clip/.test(getComputedStyle(p).overflow)) { var q = p.getBoundingClientRect(); r = { left: Math.max(r.left, q.left), right: Math.min(r.right, q.right), top: Math.max(r.top, q.top), bottom: Math.min(r.bottom, q.bottom) }; } return r; }
+  function petite(e) { var b = e.closest('button, a[href], label, [role="button"]'), r = b && b.getBoundingClientRect(); return !!b && r.width * r.height <= innerWidth * innerHeight * .08; }      // déjà comptée comme chose à toucher
   B.sous = function (z, hote) {      // ce qu'il y a sous ce rectangle
     var l = [], T = window.__tous;
     document.querySelectorAll('button, a[href], input, select, textarea, summary, label, [role="button"], [role="slider"], [role="switch"], [draggable="true"]').forEach(function (e) {
-      if (e.closest('#joueurs-mot') || e === hote || !T.vu(e)) return; var r = coupe(e, e.getBoundingClientRect()), s = commun(r, z); if (!s || !dessus(e, r, z) || e.offsetWidth * e.offsetHeight > innerWidth * innerHeight * .5) return;
+      if (e.closest('#joueurs-mot') || e === hote || !T.vu(e)) return; var r = coupe(e, e.getBoundingClientRect()), s = commun(r, z); if (!s || !dessus(e, r, z) ) return; var tout = (r.right - r.left) * (r.bottom - r.top); if (tout > innerWidth * innerHeight * .08 && s < tout * .25) return;      // une grande zone se touche à travers le mot : ses mots, eux, comptent plus bas
+     
       var n = T.nom(e), maison = /maison|retour|accueil|\bjeux\b/i.test(e.id + ' ' + (e.getAttribute('aria-label') || '')); l.push({ genre: maison ? 'maison' : e.closest('header, nav, #barre') || /redire|[ée]cout|\bson\b|r[ée]glage|aide/i.test(n) ? 'bouton' : 'réponse', nom: n, aire: s });
     });
     for (var w = document.createTreeWalker(document.body, 4), n; (n = w.nextNode());) {
-      if (!/[\p{L}\p{N}]/u.test(n.data)) continue; var e = n.parentElement; if (!e || /SCRIPT|STYLE|NOSCRIPT|OPTION|TITLE|DESC/i.test(e.tagName) || e.closest('#joueurs-mot, button, a[href], label, [role="button"]') || !T.vu(e)) continue; var st = getComputedStyle(e); if (st.clip !== 'auto' || /inset\((50|100)%/.test(st.clipPath)) continue;
+      if (!/[\p{L}\p{N}]/u.test(n.data)) continue; var e = n.parentElement; if (!e || /SCRIPT|STYLE|NOSCRIPT|OPTION|TITLE|DESC/i.test(e.tagName) || e.closest('#joueurs-mot') || petite(e) || !T.vu(e)) continue; var st = getComputedStyle(e); if (st.clip !== 'auto' || /inset\((50|100)%/.test(st.clipPath)) continue;
       var g = document.createRange(); g.selectNodeContents(n); var s = 0, ou = null; [].forEach.call(g.getClientRects(), function (r) { r = coupe(e, r); var a = commun(r, z); if (a && dessus(e, r, z)) { s += a; ou = r; } }); if (!ou) continue;
       var c = e.closest('[id],[class]'), nom = (e.id + ' ' + (e.getAttribute('class') || '') + ' ' + (c ? c.id + ' ' + (c.getAttribute('class') || '') : '')).toLowerCase();
       l.push({ genre: /quest|enonce|calcul|probl|phrase|mot\b/.test(nom) ? 'question' : /consigne|bulle|parole|dit|aide|h1|h2|titre|message/.test(nom + ' ' + e.tagName.toLowerCase()) || e.closest('[aria-live]') ? 'consigne' : 'texte', nom: '« ' + n.data.trim().replace(/\s+/g, ' ').slice(0, 40) + ' »', aire: s });
@@ -46,8 +48,12 @@ function outilsBulle() {
     var m = document.getElementById('joueurs-mot'); if (!m || m.hidden) return null; var p = (m.shadowRoot || m).querySelector('p'), z = p.getBoundingClientRect(), t = 99, touche = false;
     for (var w = document.createTreeWalker(p, 4), n; (n = w.nextNode());) if (n.data.trim() && n.parentElement.getClientRects().length) t = Math.min(t, parseFloat(getComputedStyle(n.parentElement).fontSize));
     [.1, .5, .9].forEach(function (f) { var c = document.elementFromPoint(z.left + z.width * f, z.top + z.height / 2); if (c && (c === m || m.contains(c))) touche = true; });
-    return { boite: boite(z), texte: p.textContent, forme: p.className || 'points', police: t, touche: touche, dehors: z.left < 0 || z.top < 0 || z.right > innerWidth + 1 || z.bottom > innerHeight + 1, sous: B.sous(z, m), reserve: m.parentNode !== document.body };
+    return { boite: boite(z), texte: p.textContent, forme: p.className || 'points', police: t, touche: touche, dehors: z.left < 0 || z.top < 0 || z.right > innerWidth + 1 || z.bottom > innerHeight + 1, sous: B.sous(z, m), reserve: m.parentNode !== document.body, libre: libre(z, m) };
   };
+  function libre(z, m) {      // un écran plein n'a aucune place de cette taille ; sinon, le mot aurait dû la prendre
+    if (B.sous(z, m).length === 0) return true;
+    for (var y = 10; y + z.height < innerHeight - 10; y += 24) for (var i = 0; i <= 4; i++) { var x = 10 + (innerWidth - 20 - z.width) * i / 4; if (!B.sous({ left: x, top: y, right: x + z.width, bottom: y + z.height, width: z.width, height: z.height }, m).length) return true; } return false;
+  }
   B.serie = function () { var m = document.getElementById('joueurs-serie'); if (!m || m.hidden || !m.offsetWidth) return null; var z = m.getBoundingClientRect(); return { boite: boite(z), sous: B.sous(z, m) }; };
 }
 
@@ -63,7 +69,7 @@ async function essayer(nav, base, jeu, taille, etats) {
     var toucher = async function () { var c = await p.evaluate(function () { return __tous.suivant(); }); if (c) await p.touchscreen.tap(c.x, c.y); };
     await p.goto(C.adresse(base, jeu), { waitUntil: 'load', timeout: 60000 });
     await p.waitForFunction(function () { return window.Joueurs && (document.querySelector('[data-entree]') && __tous.vu(document.querySelector('[data-entree]')) || __tous.age(4) || __tous.age(7)); }, null, { timeout: en3d && /data-age|\bage4\b/.test(C.source(jeu)) ? 45000 : 1500, polling: 150 }).catch(function () { });
-    await C.pause(700); r.serie = await p.evaluate(function () { return __bulle.serie(); }); if (en3d) await p.evaluate(function () { window.__dessine = false; });
+    await C.pause(700); r.serie = await p.evaluate(function () { return __bulle.serie(); }); if (r.serie && r.serie.sous.length) await photo('serie'); if (en3d) await p.evaluate(function () { window.__dessine = false; });
     var chemin = C.ENTREES[jeu] || [], i, pt;
     for (i = 0; i < chemin.length; i++) { pt = await (await p.waitForFunction(C.viser, chemin[i], { timeout: 40000, polling: 200 })).jsonValue(); await p.touchscreen.tap(pt.x, pt.y); await C.pause(1200); }
     if (!chemin.length) { pt = await p.evaluate(function () { var e = [].filter.call(document.querySelectorAll('[data-entree]'), __tous.vu)[0] || __tous.age(7) || __tous.age(4); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); var q = __tous.atteint(e); if (!q) e.click(); return q; }); if (pt) await p.touchscreen.tap(pt[0], pt[1]); await C.pause(en3d ? 1500 : 800); }
@@ -97,7 +103,7 @@ async function joueur(nav, base, age) {
 function juger(m) {
   var g = [], d = [], aire = m.boite.l * m.boite.h, s = m.sous.reduce(function (a, x) { return a + x.aire; }, 0), quoi = m.sous.map(function (x) { return x.genre + ' ' + x.nom; }).slice(0, 4).join(', ');
   if (m.dehors) g.push('hors de l’écran'); if (m.police < 18) g.push('écrit en ' + m.police + ' px'); if (m.touche) g.push('prend le toucher');
-  if (m.sous.some(function (x) { return x.genre === 'maison'; })) g.push('sur le bouton maison'); if (s) (s / aire > PERMIS ? g : d).push('couvre ' + Math.round(100 * s / aire) + ' % : ' + quoi); return { graves: g, doutes: d };
+  if (m.sous.some(function (x) { return x.genre === 'maison'; })) g.push('sur le bouton maison'); if (s) (s / aire > PERMIS && m.libre ? g : d).push((m.libre ? '' : 'écran plein, ') + 'couvre ' + Math.round(100 * s / aire) + ' % : ' + quoi); return { graves: g, doutes: d };
 }
 
 (async function () {

@@ -11,6 +11,8 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 
 - L'accueil (`jeux/`) suit la règle « voir l'ensemble, relier, creuser » : quatre terres, onze îles, puis des fils (une question, quatre jeux qui se répondent). Tout est dans `jeux/monde.js` : `terres`, `ilots`, `fils`, `suites`. Un jeu qui arrive y trouve son île, et si possible un fil.
 
+- Le mot des points (`annoncer`, joueurs.js) cherche sa place tout seul : ni sur un texte, ni sur un bouton, près de la place d'avant. Un jeu n'a rien à faire. Pour qu'il le voie, une chose à toucher est un vrai bouton, a un rôle, ou un curseur « pointer » ; un texte dessiné dans un canvas lui échappe. Une page peut aussi lui garder une place avec `[data-points]` (44 px de haut), comme `univers/grandes-cartes.html`.
+
 ## Les outils
 | Pour | Commande |
 |---|---|
@@ -18,6 +20,7 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 | Voir plusieurs jeux d'un coup | `node outils-jeux/captures.js DOSSIER jeu-a jeu-b --dedans`, puis `mosaique.js` |
 | Tous les jeux, réseau coupé | `node jeux/outils/hors-ligne.js` |
 | Les trois tons, textes lisibles | `node joueurs/outils/ton.js` |
+| Le mot « +4 points » et la pastille d'entrée ne cachent rien | `node outils-jeux/bulle.js` (un échantillon, une minute), `--tous --part=1/8` pour tous les jeux |
 | L'espace des parents, les missions, les jouets, les contrôles préparés | `node joueurs/outils/{missions,jouets,prepares,questions}.js` |
 | Changer de joueur sans rien perdre | `node joueurs/outils/changer.js` |
 | Chercher et vérifier une vidéo | `python3 outils-jeux/youtube.py "…"` |

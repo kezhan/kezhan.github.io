@@ -515,13 +515,14 @@
   // Une page peut lui garder une place : un élément [data-points] de 44 px de haut. Le mot s'y pose sans rien couvrir, et data-points vaut « oui » tant qu'il est là.
   // Sinon il cherche la sienne au moment de paraître : ni sur un texte à lire, ni sur une chose à toucher, le plus près possible de sa dernière place (la première fois, en haut au milieu).
   // Rien de libre : il se fait plus petit, puis prend la moindre gêne. Contrôle : outils-jeux/bulle.js.
-  var mot = null, finMot = 0, suiviMot = 0, placeMot = null, doigt = null, FORMES = ['', 'petit', 'petit plat'];
+  var mot = null, finMot = 0, suiviMot = 0, placeMot = null, avantMot = [], doigt = null, FORMES = ['', 'petit', 'petit plat'];
   if (S && document.addEventListener) document.addEventListener('pointerdown', function (e) { doigt = [e.clientX, e.clientY]; }, { capture: true, passive: true });
-  function montrerMot(ms) {
+  function montrerMot(ms, sinon) {
     var place = document.querySelector('[data-points]'), p = (mot.shadowRoot || mot).querySelector('p'); clearTimeout(finMot); clearTimeout(suiviMot); mot.hidden = false; p.classList.remove('petit', 'plat');
-    if (place) { place.setAttribute('data-points', 'oui'); loger(place, p); if (p.scrollHeight > p.clientHeight + 2 || p.scrollWidth > p.clientWidth + 2) { place.setAttribute('data-points', ''); place = null; } }
-    if (!place) { loger(document.body, p); poser(p, false); suivre([600, 1200, 1500]); }
+    if (place) { place.setAttribute('data-points', 'oui'); loger(place, p); if (serre()) p.classList.add('petit'); if (serre()) { place.setAttribute('data-points', ''); place = null; } }      // trop long pour la place gardée : il en cherche une autre
+    if (!place) { loger(document.body, p); if (poser(p, false) > 9000 && sinon) { mot.hidden = true; sinon(); return; } suivre([400, 500, 900, 1500]); }
     finMot = setTimeout(function () { clearTimeout(suiviMot); mot.hidden = true; if (place) place.setAttribute('data-points', ''); }, ms);
+    function serre() { return p.scrollHeight > p.clientHeight + 5 || p.scrollWidth > p.clientWidth + 2; }
     function suivre(l) { suiviMot = setTimeout(function () { poser(p, true); if (l.length > 1) suivre(l.slice(1)); }, l[0]); }      // l'écran a répondu entre-temps : le mot ne bouge que s'il gêne
   }
   function loger(ou, p) {
@@ -542,8 +543,8 @@
     (function voir(e, k, main) {
       if (e === mot || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|OPTION)$/.test(e.tagName)) return; var s = getComputedStyle(e), r, vu, n, fond; if (s.display === 'none' || +s.opacity < 0.05) return;
       r = e.getBoundingClientRect(); vu = s.visibility === 'visible'; var doigts = /^(pointer|grab|move)$/.test(s.cursor);
-      if (vu && e !== document.body && (e.id === 'joueurs-serie' || e.matches(TOUCHE) || doigts && !main) && r.width * r.height < W * H * 0.4) { ajouter(e, r, k, 20); return; }
-      if (e.tagName === 'svg') { if (vu) { ajouter(e, r, k, 0.15); [].forEach.call(e.querySelectorAll('text,a,[role=button]'), function (x) { if (x.checkVisibility && !x.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return; ajouter(x, x.getBoundingClientRect(), k, 20); }); } return; }
+      if (vu && e !== document.body && (e.id === 'joueurs-serie' || e.matches(TOUCHE) || doigts && !main)) { if (r.width * r.height < W * H * 0.08) { ajouter(e, r, k, 20); return; } ajouter(e, r, k, 0.3); }      // une grande zone se touche à travers le mot : seul compte ce qu'elle montre
+      if (e.tagName === 'svg') { if (vu) { ajouter(e, r, k, 0.15); [].forEach.call(e.querySelectorAll('text,a,[role=button]'), function (x) { if (x.checkVisibility && !x.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return; var q = x.getBoundingClientRect(); ajouter(x, q, k, x.tagName !== 'text' && q.width * q.height > W * H * 0.08 ? 0.3 : 20); }); } return; }
       if (s.overflowX !== 'visible' && e !== document.body && e !== document.documentElement) k = [Math.max(k[0], r.left), Math.max(k[1], r.top), Math.min(k[2], r.right), Math.min(k[3], r.bottom)]; if (k[2] - k[0] < 3 || k[3] - k[1] < 3) return;
       fond = /^(IMG|CANVAS|VIDEO)$/.test(e.tagName) || !e.firstElementChild && (s.backgroundImage !== 'none' || !/, ?0\)$/.test(s.backgroundColor));
       for (n = e.firstChild; n; n = n.nextSibling) if (n.nodeType === 1) voir(n, k, doigts); else if (vu && n.nodeType === 3 && n.nodeValue.trim()) { fond = true; plage.selectNodeContents(n); [].forEach.call(plage.getClientRects(), function (q) { ajouter(e, q, k, 20); }); }
@@ -554,18 +555,19 @@
   function poser(p, encore) {
     var W = innerWidth, H = innerHeight, l, z = getComputedStyle(mot), g = Math.max(8, parseFloat(z.paddingLeft) || 0), d = W - Math.max(8, parseFloat(z.paddingRight) || 0), t = Math.max(8, parseFloat(z.paddingTop) || 0), b = H - Math.max(8, parseFloat(z.paddingBottom) || 0), mieux = null, r;
     function gene(x, y, w, h) { for (var i = 0, s = [0, 0]; i < l.length; i++) { var o = l[i], a = Math.min(x + w, o[2]) - Math.max(x, o[0]), c = Math.min(y + h, o[3]) - Math.max(y, o[1]); if (a > 0 && c > 0) s[o[4] < 1 ? 1 : 0] += a * c * o[4]; } return s; }
-    l = genants(); if (doigt) l.push([doigt[0] - 40, doigt[1] - 40, doigt[0] + 40, doigt[1] + 40, 0.9]);
-    if (encore) { r = [p.offsetLeft, p.offsetTop, p.offsetWidth, p.offsetHeight]; r = gene(r[0], r[1], r[2], r[3])[0]; if (!r) return; }
+    l = genants(); r = l.filter(function (o) { return o[4] > 1; }).map(function (o) { return o.slice(0, 4).concat(0.3); }); l = avantMot.reduce(function (a, o) { return a.concat(o); }, l); avantMot = avantMot.concat([r]).slice(-4);      // là où il y avait à lire ou à toucher il y a un instant, cela peut revenir
+    if (doigt) l.push([doigt[0] - 40, doigt[1] - 40, doigt[0] + 40, doigt[1] + 40, 0.9]);
+    if (encore) { r = gene(p.offsetLeft, p.offsetTop, p.offsetWidth, p.offsetHeight)[0]; if (!r) return 0; }
     FORMES.forEach(function (f, rang) {
       if (encore && p.className.indexOf(f) < 0) return; if (!encore) { p.classList.remove('petit', 'plat'); f.split(' ').forEach(function (x) { if (x) p.classList.add(x); }); }
       var w = p.offsetWidth, h = p.offsetHeight, lx = Math.max(0, d - g - w), ly = Math.max(0, b - t - h), x0 = placeMot ? placeMot[0] * lx : lx / 2, y0 = placeMot ? placeMot[1] * ly : Math.min(ly, Math.max(0, 66 - t));
       function essayer(x, y) { var s = gene(g + x, t + y, w, h), n = s[0] + s[1] + rang * 900 + 0.6 * Math.sqrt((x - x0) * (x - x0) + (y - y0) * (y - y0)) + 0.3 * Math.min(y, ly - y) + (x === x0 && y === y0 ? 0 : 60); if (!mieux || n < mieux.n) mieux = { n: n, s: s[0], x: x, y: y, f: f, lx: lx, ly: ly }; }
       essayer(x0, y0); for (var i = 0; i <= 8; i++) for (var y = 0; y < ly + 8; y += 8) essayer(lx * i / 8, Math.min(y, ly));
     });
-    if (encore && mieux.s > r / 2) return;      // pas mieux ailleurs : il reste où il est
+    if (encore && mieux.s > r / 2) return r;      // pas mieux ailleurs : il reste où il est
     if (!encore) { p.classList.remove('petit', 'plat'); mieux.f.split(' ').forEach(function (x) { if (x) p.classList.add(x); }); }
     p.style.left = Math.round(g + mieux.x) + 'px'; p.style.top = Math.round(t + mieux.y) + 'px'; placeMot = [mieux.lx ? mieux.x / mieux.lx : 0.5, mieux.ly ? mieux.y / mieux.ly : 0];
-    if (encore) { p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; }
+    if (encore) { p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; } return mieux.s;
   }
   function annoncer(j, points, n, texte) {
     if (!document.body) return;
@@ -575,7 +577,7 @@
       mot = document.createElement('div'); mot.id = 'joueurs-mot'; mot.setAttribute('role', 'status');
       (mot.attachShadow ? mot.attachShadow({ mode: 'open' }) : mot).innerHTML = '<style>p{position:absolute;margin:0;display:flex;align-items:center;gap:8px;padding:5px 18px 5px 8px;border-radius:40px;background:#fff8ec;border:3px solid #1d2340;width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;'
         + 'color:#1d2340;font:800 22px/1.1 "Baloo 2",system-ui,sans-serif;white-space:nowrap;box-shadow:0 8px 22px rgba(29,35,64,.3);animation:v .35s ease-out}i{width:44px;height:48px;display:block;flex:none}svg{width:100%;height:100%}.gagne{white-space:normal;max-width:min(340px,calc(100vw - 24px));border-radius:28px;background:#ffe7ab}.gagne i{width:76px;height:104px}.court i{width:44px;height:48px}.carte{white-space:normal;max-width:min(360px,calc(100vw - 24px));border-radius:24px;padding:7px 18px 7px 8px;font-size:20px}.carte img{flex:none;width:62px;height:62px;object-fit:cover;border-radius:14px;border:3px solid #1d2340;box-sizing:border-box}.carte b{display:block;height:10px;margin-top:7px;border-radius:6px;background:#dcd3c2;overflow:hidden}.carte u{display:block;height:100%;background:#f2a52b}.carte.a-moi{background:#ffe7ab}.carte.a-moi img{width:92px;height:92px}.court span{display:none}small{font-size:18px;font-weight:700}em{font-style:normal}@keyframes v{from{opacity:0;transform:translateY(-8px)}}@media(prefers-reduced-motion:reduce){p{animation:none}}'
-        + '.petit{gap:6px;padding:2px 14px 2px 6px;font-size:18px;line-height:1.05}.petit i,.gagne.petit i{width:32px;height:36px}.petit em{display:none}.carte.petit img{width:44px;height:44px;border-width:2px;border-radius:10px}.carte.petit b{height:6px;margin-top:3px}.gagne.petit,.carte.petit{max-width:min(300px,calc(100vw - 16px))}.plat{padding:3px 12px}.plat i,.carte.plat img,.carte.plat b{display:none}.gagne.plat,.carte.plat{max-width:min(620px,calc(100vw - 16px))}'
+        + '.petit{gap:6px;padding:4px 14px 4px 6px;font-size:18px;line-height:1.05}.petit i,.gagne.petit i{width:32px;height:36px}.petit em{display:none}.carte.petit img{width:44px;height:44px;border-width:2px;border-radius:10px}.carte.petit b{height:6px;margin-top:3px}.gagne.petit:not(.loge),.carte.petit:not(.loge){max-width:min(300px,calc(100vw - 16px))}.plat{padding:3px 12px}.plat i,.carte.plat img,.carte.plat b{display:none}.gagne.plat:not(.loge),.carte.plat:not(.loge){max-width:min(620px,calc(100vw - 16px))}'
         + 'p.loge{position:static;animation:none;max-width:100%;margin:0 auto;height:100%;padding:0 12px 0 6px;border-radius:22px;border-width:2px;box-shadow:none;font-size:18px;line-height:1.05;gap:7px;overflow:hidden}.loge i,.gagne.loge i{width:32px;height:36px}.carte.loge img{width:36px;height:36px;border-width:2px;border-radius:9px}.loge.carte b{display:none}</style><p></p>';
     }
     var h = HABITS.filter(function (x) { return x[0] === n; })[0], p = (mot.shadowRoot || mot).querySelector('p');
@@ -641,7 +643,7 @@
     if (!mot) return; var p = (mot.shadowRoot || mot).querySelector('p'), d = document.createElement('span'); p.className = 'carte' + (c.gagne ? ' a-moi' : ''); p.textContent = ''; p.appendChild(im);
     d.textContent = c.gagne ? 'Carte gagnée\u00a0: ' + c.nom + '\u00a0! Elle t’attend dans ton album.' : 'Encore ' + c.manque + '\u00a0point' + (c.manque > 1 ? 's' : '') + ' pour la carte ' + c.nom;
     if (!c.gagne) { var b = document.createElement('b'); b.innerHTML = '<u style="width:' + Math.round(c.part * 100) + '%"></u>'; d.appendChild(b); } p.appendChild(d);
-    p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; montrerMot(c.gagne ? 5000 : 3600);
+    p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; montrerMot(c.gagne ? 5000 : 3600, c.gagne ? null : function () { delete dites.debut; delete dites['p' + c.carte]; });      // pas de place pour dire « bientôt » : ce sera pour la prochaine fois
   }
 
   /* ---------- la pastille « qui joue » (sommaire, île) ---------- */
@@ -740,7 +742,8 @@
       function propre(q, l) { vus = vus || genants().filter(function (o) { return o[4] > 1; }); return !vus.some(function (o) { return q[0] < o[2] && q[0] + l > o[0] && q[1] < o[3] && q[1] + 44 > o[1]; }); }
       if (!c) { racine.hidden = true; ou = null; return; } racine.style.left = Math.round(c[0]) + 'px'; racine.style.top = Math.round(c[1]) + 'px'; racine.style.visibility = '';
       function cherche(net) { var l = racine.offsetWidth || 140, w = innerWidth, h = innerHeight, r = e.getBoundingClientRect(), m = r.left + r.width / 2 - l / 2; racine.style.visibility = 'hidden';
-      return [[m, r.bottom + 8], [w - l - 10, h - 54], [10, h - 54], [m, h - 54], [m, r.top - 52], [w - l - 10, 74], [10, 74], [r.right + 8, r.top + r.height / 2 - 22], [r.left - l - 8, r.top + r.height / 2 - 22]].filter(function (q) { return q[0] >= 4 && q[1] >= 4 && q[0] + l <= w - 4 && q[1] + 44 <= h - 4 && libre(q[0], q[1], l) && (!net || propre(q, l)); })[0]; }
+      for (var l0 = [], y = r.top - 72; net && y > 56; y -= 20) l0.push([m, y]); if (net) l0.push([w / 2 - l / 2, 8]);      // plus haut, au-dessus de l'entrée, puis dans la barre
+      return [[m, r.bottom + 8], [w - l - 10, h - 54], [10, h - 54], [m, h - 54], [m, r.top - 52], [w - l - 10, 74], [10, 74], [r.right + 8, r.top + r.height / 2 - 22], [r.left - l - 8, r.top + r.height / 2 - 22]].concat(l0).filter(function (q) { return q[0] >= 4 && q[1] >= 4 && q[0] + l <= w - 4 && q[1] + 44 <= h - 4 && libre(q[0], q[1], l) && (!net || propre(q, l)); })[0]; }
     }
     document.addEventListener('click', function () { setTimeout(placer, 150); }, true);      // l'entrée vient peut-être de se fermer : le bouton s'efface tout de suite
     setTimeout(placer, 300); setInterval(function () { if (!document.hidden) placer(); }, 1000);
