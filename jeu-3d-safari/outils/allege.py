@@ -32,7 +32,8 @@ def allege(f):
     for i, a in enumerate(J['accessors']):
         r = role.get(i); x = None; pas = None
         if r == 'COLOR_0':
-            x = np.clip(np.round(lit(i)[:, :3] * 255), 0, 255).astype(np.uint8); x = np.hstack([x, np.full((len(x), 1), 255, np.uint8)])
+            x = np.clip(np.round(lit(i) * 255), 0, 255).astype(np.uint8)
+            if x.shape[1] < 4: x = np.hstack([x, np.full((len(x), 1), 255, np.uint8)])      # la quatrième valeur dit la matière (1 pelage, 0 truffe et ongles) : voir betes.js
             a.update(componentType=5121, normalized=True, type='VEC4')
         elif r == 'NORMAL':
             x = np.clip(np.round(lit(i) * 127), -127, 127).astype(np.int8); x = np.hstack([x, np.zeros((len(x), 1), np.int8)])
@@ -43,6 +44,9 @@ def allege(f):
             for k in range(len(x)):                       # la somme doit faire exactement 255
                 x[k, int(np.argmax(w[k]))] += 255 - x[k].sum()
             x = x.astype(np.uint8); a.update(componentType=5121, normalized=True)
+        elif r in ('POSITION', 'TEXCOORD_0') and a['componentType'] == 5126:      # toujours des nombres à virgule, mais arrondis (un huit-millième de l'animal) : ils se compressent bien mieux
+            x = lit(i); pas_ = 2.0 ** np.ceil(np.log2(np.abs(x).max() / 8192)) if r == 'POSITION' else 1 / 256; x = (np.round(x / pas_) * pas_).astype(np.float32)
+            if r == 'POSITION': garde = dict(min=[float(v) for v in x.min(0)], max=[float(v) for v in x.max(0)])
         if x is None:                                    # tel quel
             v = J['bufferViews'][a['bufferView']]
             t = np.dtype(TYPES[a['componentType']]); n = NB[a['type']]
@@ -53,6 +57,7 @@ def allege(f):
             brut = x.tobytes(); nv = {'target': 34962}
             if pas: nv['byteStride'] = pas
             a.pop('min', None); a.pop('max', None)
+            if r == 'POSITION': a.update(garde)
         a.pop('byteOffset', None)
         nv.update(buffer=0, byteOffset=pos, byteLength=len(brut))
         a['bufferView'] = len(vues); vues.append(nv)

@@ -436,7 +436,7 @@ function fiche(a) {
   $('ficheImg').src = IMG[a.id]; $('ficheImg').hidden = false; $('ficheNom').textContent = Maj(a.le);
   if (etat.age === 4) { L.push(a.signe, `Il vit ${m.dans} : il y fait ${m.temp}.`.replace(/^Il/, /^la /.test(a.le) ? 'Elle' : 'Il'), a.verbe); direAlbum(`${Maj(a.le)}. ${a.signe} ${a.verbe}`); setTimeout(() => Son.cri(a.id), 300); }
   else {
-    L.push(`<b>Milieu :</b> ${m.nom.toLowerCase()}, ${m.ou}.`, `<b>Groupe :</b> ${a.classe}${a.regime ? ', ' + a.regime : ''}. ${a.mange}`, a.fait, `<b>Cri :</b> ${a.verbe}`);
+    L.push(`<b>Milieu :</b> ${m.nom.toLowerCase()}, ${m.ou}.`, `<b>Groupe :</b> ${a.classe}${a.regime ? ', ' + a.regime : ''}. ${a.mange}`, a.fait, ...(a.pres ? [`<b>De près :</b> ${a.pres}`] : []), `<b>Cri :</b> ${a.verbe}`);
     if (a.menace) L.push(`<b class="alerte">${a.menace}</b>`);
     if (a.id === 'ours') L.push('Les manchots, eux, vivent au sud de la Terre : ils ne croisent jamais l’ours polaire.');
     setTimeout(() => Son.cri(a.id), 200);

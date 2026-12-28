@@ -99,7 +99,7 @@ class Forme:
         bm.to_mesh(me); bm.free()
         me.polygons.foreach_set('use_smooth', s.l)
         col = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
-        for i, c in enumerate(s.c): col.data[i].color = (c[0], c[1], c[2], 1.0)
+        for i, c in enumerate(s.c): col.data[i].color = (c[0], c[1], c[2], c[3] if len(c) > 3 else 1.0)      # la quatrième valeur dit la matière : 1 le pelage, 0 la truffe, l'ongle, le sabot
         me.color_attributes.active_color = col
         me.materials.append(mat)
         ob = bpy.data.objects.new(nom, me)
@@ -156,10 +156,10 @@ def boule(F, c, r, coul, poids=None, n=8, m=5, rot=None, lisse=True):
         ph = math.pi * j / m
         an.append([F.som(pt((math.sin(ph) * math.cos(TAU * k / n), math.sin(ph) * math.sin(TAU * k / n), math.cos(ph))), coul, poids) for k in range(n)])
     for k in range(n):
-        F.face([haut, an[0][k], an[0][(k + 1) % n]], lisse)
-        F.face([bas, an[-1][(k + 1) % n], an[-1][k]], lisse)
+        F.face([haut, an[0][k], an[0][(k + 1) % n]], lisse, True)      # déjà tournée vers le dehors : le recalcul de Blender se trompe sur une boule à demi enfoncée
+        F.face([bas, an[-1][(k + 1) % n], an[-1][k]], lisse, True)
         for j in range(len(an) - 1):
-            F.face([an[j][k], an[j + 1][k], an[j + 1][(k + 1) % n], an[j][(k + 1) % n]], lisse)
+            F.face([an[j][k], an[j + 1][k], an[j + 1][(k + 1) % n], an[j][(k + 1) % n]], lisse, True)
 
 
 def pointe(F, a, b, r, coul, poids=None, n=6, courbe=None, coul2=None, lisse=True, cote=Y, aplat=1.0):
@@ -226,117 +226,6 @@ def couleur_peau(spec, u, cy, p=None):
     c = mel(pal['ventre'], pal['flanc'], doux(t / 0.42)) if t < 0.42 else mel(pal['flanc'], pal['dos'], doux((t - 0.42) / 0.4))
     if 'peau' in spec: c = spec['peau'](c, u, cy, p)
     return c
-
-
-def patte_chair(F, spec, pat, cote):
-    """Une patte du côté gauche (y > 0) ; l'appelant la recopie en miroir."""
-    pal = spec['coul']
-    P = np.array([p[:5] for p in pat['pts']], float)
-    K = len(P)
-    N = pat.get('anneaux', 3 * (K - 1) + 1)
-    us = np.linspace(0, K - 1, N)
-    V = np.array([spline(P, u) for u in us])
-    V[:, 3:] = np.maximum(V[:, 3:], 0.01)
-    if pat.get('arrondi', True):      # le haut de la cuisse s'arrondit et rentre dans le corps
-        d = V[0].copy(); d[2] += d[3] * 0.3; d[1] -= d[4] * 0.3; d[3:] *= 0.55
-        V = np.vstack([d, V]); us = np.concatenate([[0.0], us]); N += 1
-    os = [(f"{b}_{pat['nom']}.G", a, c) for b, a, c in pat['os']]
-    racine = pat.get('racine')
-    def poids(i, p):
-        w = poids_chaine(os, us[i])
-        if racine and us[i] < 0.5:   # le haut de la patte reste accroché au corps
-            k = 1 - us[i] / 0.5
-            w = {n: x * (1 - 0.6 * k) for n, x in w.items()}; w[racine] = 0.6 * k
-        return w
-    sombre = mel(pal['flanc'], pal['dos'], 0.6)
-    def coul(i, cy, p):
-        c = mel(mel(pal['flanc'], pal['ventre'], 0.3 * (p[1] < P[0][1])), sombre, doux(us[i] / (K - 1)) * pal.get('patte_sombre', 0.5))
-        if 'peau_patte' in spec: c = spec['peau_patte'](c, us[i] / (K - 1), p, pat)
-        return c
-    tube(F, V[:, :3], V[:, 4], V[:, 3], cote=Y, n=pat.get('cotes', 10), coul=coul, poids=poids)
-    fin = V[-1]; w_pied = {os[-1][0]: 1.0}
-    c_pied = coul(N - 1, 0, fin)
-    ongle = pal.get('ongle', lin('#3a3230'))
-    r = fin[3]
-    if pat['pied'] == 'rond':
-        boule(F, (fin[0] + r * 0.25, fin[1], r * 0.55), (r * 1.45, r * 1.25, r * 0.6), c_pied, w_pied, n=8, m=4)
-        for k in (-1, 0, 1):
-            boule(F, (fin[0] + r * 1.45 - abs(k) * r * 0.3, fin[1] + k * r * 0.75, r * 0.3), (r * 0.36, r * 0.36, r * 0.32), ongle, w_pied, n=6, m=3)
-    elif pat['pied'] == 'sabot':
-        k = pat.get('sabot', 1.25)
-        tube(F, [(fin[0], fin[1], fin[2] * 0.98), (fin[0] + r * 0.2, fin[1], fin[2] * 0.5), (fin[0] + r * 0.3, fin[1], 0.0)],
-             [fin[4] * 1.02, fin[4] * k, fin[4] * k * 1.08], [r * 1.02, r * k, r * k * 1.1], cote=Y, n=8,
-             coul=lambda i, cy, p: ongle, poids=lambda i, p: w_pied)
-    elif pat['pied'] == 'coussin':
-        k = pat.get('coussin', 1.0)
-        boule(F, (fin[0] + r * 0.7 * k, fin[1], r * 0.5), (r * 1.7 * k, r * 1.25, r * 0.62), pal.get('pied', c_pied), w_pied, n=8, m=4)
-    elif pat['pied'] == 'griffes':
-        L = pat.get('doigt', r * 4)
-        for k in (-1, 0, 1):
-            a = np.array([fin[0], fin[1], max(fin[2], r * 0.7)])
-            b = a + np.array([L * (1 - 0.18 * abs(k)) * math.cos(k * 0.45), L * math.sin(k * 0.45), 0]); b[2] = r * 0.3
-            pointe(F, a, b, r * 0.8, c_pied, w_pied, n=6, coul2=ongle, courbe=(0, 0, r * 0.5))
-        a = np.array([fin[0], fin[1], max(fin[2], r)])
-        pointe(F, a, a + np.array([-L * 0.4, -r, 0.0]), r * 0.5, c_pied, w_pied, n=5, coul2=ongle)
-    elif pat['pied'] == 'main':
-        L = pat.get('doigt', r * 2.5)
-        d = unit(V[-1][:3] - V[-2][:3])
-        for k in pat.get('doigts', (-1, 1)):
-            a = fin[:3]
-            pointe(F, a, a + d * L + Y * k * L * 0.35, r * 0.7, c_pied, w_pied, n=5, coul2=ongle, courbe=(0, 0, -L * 0.25))
-
-
-def chair(spec):
-    C = Corps(spec); F = Forme()
-    pal = spec['coul']
-    N, n = spec.get('anneaux', 40), spec.get('cotes', 12)
-    us = np.linspace(0, C.K - 1, N)
-    an = []
-    ssouf = spec.get('souffle')
-    for u in us:
-        w = C.poids(u)
-        if ssouf and ssouf[0] < u < ssouf[1]:
-            k = 0.5 * math.sin(math.pi * (u - ssouf[0]) / (ssouf[1] - ssouf[0])) ** 2
-            w = {a: b * (1 - k) for a, b in w.items()}; w['souffle'] = k
-        r = []
-        for k in range(n):
-            ang = 360 * k / n
-            cy = math.sin(math.radians(ang))
-            p = C.surface(u, ang)
-            r.append(F.som(p, couleur_peau(spec, u, cy, p), w))
-        an.append(r)
-    for i in range(N - 1):
-        for k in range(n):
-            F.face([an[i][k], an[i][(k + 1) % n], an[i + 1][(k + 1) % n], an[i + 1][k]])
-    F.face(list(reversed(an[0]))); F.face(an[-1])
-    # les yeux, les narines, la bouche
-    noir, blanc = lin('#16110f'), lin('#ffffff')
-    uo, ao, ro = spec['oeil']
-    wt = C.poids(uo)
-    d0 = len(F.v)
-    p = C.surface(uo, ao, 0.97)
-    boule(F, p, ro * 1.25, pal.get('paupiere', mel(pal['dos'], noir, 0.35)), wt, n=8, m=4)      # le tour de l'œil
-    if 'iris' in pal:                                          # un iris de couleur, une pupille noire devant
-        boule(F, p + Y * ro * 0.42, ro, pal['iris'], wt, n=8, m=5)
-        boule(F, p + Y * ro * 0.82 + np.array([ro * 0.12, 0, 0]), ro * 0.62, noir, wt, n=7, m=4)
-    else:
-        boule(F, p + Y * ro * 0.45, ro, noir, wt, n=8, m=5)
-    boule(F, p + np.array([ro * 0.35, ro * 1.1, ro * 0.4]), ro * 0.3, blanc, wt, n=5, m=3)                # le reflet
-    if 'narine' in spec:
-        un, a_n, rn = spec['narine']
-        boule(F, C.surface(un, a_n, 0.98), rn, mel(pal['dos'], noir, 0.7), C.poids(un), n=5, m=3)
-    if 'bouche' in spec:
-        u0, u1, a0, a1, rb = spec['bouche']
-        pts = [C.surface(u0 + (u1 - u0) * i / 7, a0 + (a1 - a0) * (i / 7) ** 1.6, 1.0) for i in range(8)]
-        tube(F, pts, [rb * (0.5 + 0.5 * math.sin(math.pi * (0.15 + 0.85 * i / 7))) for i in range(8)], n=4,
-             coul=lambda i, cy, p: mel(pal['ventre'], noir, 0.72), poids=lambda i, p: C.poids(u0 + (u1 - u0) * i / 7))
-    F.miroir(d0)
-    for pat in spec['pattes']:
-        d0 = len(F.v)
-        (pat.get('chair_fait') or (lambda F, C, pat: patte_chair(F, spec, pat, 1)))(F, C, pat)
-        F.miroir(d0, lambda nom: nom.replace('.G', '.D'))
-    if 'extras' in spec: spec['extras'](F, C, True)
-    return F, C
 
 
 def os_armature(spec, C):
@@ -408,6 +297,12 @@ def crete(F, C, u0, u1, n, haut, larg, coul, dents=0.0, h0=1.0):
          poids=lambda i, p: C.poids(us[i]))
 
 
+def exporte(sortie):
+    bpy.ops.export_scene.gltf(filepath=sortie, export_format='GLB', export_yup=True, export_apply=False,
+                              export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_skins=True,
+                              export_animations=False, export_cameras=False, export_lights=False, export_texcoords=False)
+
+
 def chaine(noms, idx, parent):
     L = []
     for n, (a, b) in zip(noms, zip(idx, idx[1:])):
@@ -420,20 +315,3 @@ def materiau(nom, rug=0.8):
     m.use_nodes = True
     m.node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value = rug
     return m
-
-
-def exporte(sortie):
-    bpy.ops.export_scene.gltf(filepath=sortie, export_format='GLB', export_yup=True, export_apply=False,
-                              export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_skins=True,
-                              export_animations=False, export_cameras=False, export_lights=False, export_texcoords=False)
-
-
-def fabrique(spec, sortie):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    F, C = chair(spec)
-    ob = F.objet('chair', materiau('peau'))
-    arm = armature('animal', os_armature(spec, C))
-    ob.parent = arm
-    mod = ob.modifiers.new('Armature', 'ARMATURE'); mod.object = arm
-    exporte(sortie)
-    return F.tris(), len(F.v)
