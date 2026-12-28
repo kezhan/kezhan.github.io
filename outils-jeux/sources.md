@@ -2849,3 +2849,30 @@ Lu dans des extraits de recherche, pas dans les pages entières. Les calculs son
 - **Concorde et l’éclipse** du 30 juin 1973 : 74 minutes, contre 7 minutes 4 secondes au plus au sol. Les sources donnent de 2 200 à 2 519 km/h : on dit « plus de 2 000 » (en.wikipedia.org/wiki/1973_Concorde_eclipse_flight, livescience.com).
 - **La station spatiale**, 27 600 km/h (cnes.fr/dossiers/stations-orbitales) ; **la Terre autour du Soleil**, 107 000 km/h (maths-et-tiques.fr) ; **le guépard**, plus de 110 km/h en pointe (futura-sciences.com).
 - **De mémoire, à recouper** : le TGV à 320 km/h en service, l’escargot à 0,05 km/h, le vélo tranquille à 15 km/h, le terrain de foot d’environ 100 m, le meilleur coureur près de 45 km/h.
+
+## Pourquoi cette année-là ? (jeu-frise/annees.html, 28 décembre 2026)
+
+Douze années, chacune avec deux événements avant et deux après (jeu-frise/liste-annees.js). Les dates ont été contrôlées par des recherches sur Internet, le plus souvent dans des extraits de pages et non dans les pages entières. Un lien par année, montré à la fin de la fiche :
+
+- 1455 (imprimerie) : https://www.ebsco.com/research-starters/history/gutenberg-pioneers-printing-press
+- 1492 (colomb) : https://ebsco.com/research-starters/history/columbus-departs-new-world
+- 1609 (lunette) : https://www.loc.gov/collections/finding-our-place-in-the-cosmos-with-carl-sagan/articles-and-essays/modeling-the-cosmos/galileo-and-the-telescope/
+- 1769 (vapeur) : https://www.worldhistory.org/Watt_Steam_Engine
+- 1789 (revolution) : https://alphahistory.com/frenchrevolution/harvest-failures/
+- 1879 (ampoule) : https://ethw.org/Edison%27s_Incandescent_Lamp
+- 1886 (voiture) : https://dpma.de/english/our_office/publications/ingeniouswomen/berthabenz/index.html
+- 1903 (avion) : https://airandspace.si.edu/researching-wright-way
+- 1928 (penicilline) : https://www.worldhistory.org/article/2490/discovery-of-penicillin/
+- 1948 (droits) : https://www.un.org/en/about-us/udhr/history-of-the-declaration
+- 1969 (lune) : https://millercenter.org/the-presidency/educational-resources/space-race
+- 1989 (web) : https://home.cern/science/computing/the-birth-of-the-web/short-history-web/
+
+Autres pages : Luther et l'imprimerie, https://courses.lumenlearning.com/suny-fmcc-worldhistory/chapter/the-printing-revolution/ ; la course à l'espace, https://courses.lumenlearning.com/atd-herkimer-worldhistory2/chapter/the-space-race ; la locomotive de 1804 et la « Fusée » de 1829, https://courses.lumenlearning.com/suny-worldhistory/chapter/25-5-2-the-first-locomotives/ ; l'iPhone, 29 juin 2007, https://www.history.co.uk/this-day-in-history/29-june/first-generation-iphone-goes-on-sale-in-us
+
+À savoir :
+- Les causes de 1789 se discutent : la fiche le dit. La dette de la guerre d'Amérique n'en est qu'une.
+- Villes avec une imprimerie en 1500 : de 236 à plus de 270 selon les pages ; on écrit « plus de 200 ».
+- 1769 est l'année du brevet de Watt, pas celle de la première machine à vapeur (Newcomen, vers 1712) ; « quatre fois moins de charbon » se compare à celle de Newcomen.
+- 1876 pour le moteur d'Otto et 1712 pour Newcomen : dates d'usage, à recouper.
+- « N fois le temps qui va des parents aux enfants » : on compte 25 ans, un ordre de grandeur.
+- Les mauvaises raisons proposées sont inventées, et choisies pour être fausses sans discussion.
