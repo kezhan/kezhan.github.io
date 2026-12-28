@@ -653,11 +653,30 @@ function titre() {
   salir();
 }
 
-function commencer(a, force) {
+/* Le plan de la journée (../joueurs/plan.js) : les dix missions d'un coup d'œil, avec leur moment et leur heure. On entre par celle que l'on veut ; celle qui brille est
+ * la première pas encore réussie. La journée finit quand les dix sont réussies : s'il en manque, on revient au plan. */
+var PLAN = window.PlanDuJeu, depuis = 0, complete = false, NOMS = { reveil: 'Le réveil', petitdej: 'Le petit-déjeuner', lutin: 'La sortie', neige: 'Dans la neige', train: 'Le train des jouets', midi: 'Le repas de midi', luge: 'La luge', gouter: 'Le goûter', lanterne: 'Les lanternes', sapin: 'Le sapin', reveillon: 'Le réveillon', dodo: 'Au lit', perenoel: 'Le Père Noël' };
+function serie() { return grand ? 'grands' : String(age); }
+function reussies() { return PLAN ? PLAN.faits('jeu-horloge', serie(), !grand && memo.fini[age] ? 10 : 0) : []; }
+function tirage() { return grand ? HorlogeGrands.tirer(Math.random, enMots, ROUGE) : tirer(age === 4 ? M4 : M7); }
+function voirPlan(a, g, memes) {
+  toutArreter(); cacherAides(); arreterFeu(); choisirVoix(); el.cadeaux.classList.remove('fete'); pTraineau = null; age = a; grand = g; if (!memes) missions = tirage();
+  var l = reussies(), phraseP = 'Voici la journée. Touche une image : celle qui brille est la prochaine.';
+  PLAN.ouvrir({ titre: 'La journée du réveillon', phrase: phraseP, fond: 'linear-gradient(#232c5c,#5a4a86)', faits: l, suite: PLAN.manque(l, missions.length),
+    series: [[4, false, 'Heures pile'], [7, false, 'Demies et quarts'], [7, true, 'Grands calculs']].map(function (s) { return { nom: s[2], ici: s[0] === age && s[1] === grand, ouvrir: function () { voirPlan(s[0], s[1]); } }; }),
+    missions: missions.map(function (m) { return m.type === 'ordre' ? { nom: m.titre, quoi: m.cartes.length + ' images à ranger', image: '<span class="d">' + icone(m.cartes[0]) + icone(m.cartes[m.cartes.length - 1]) + '</span>' }
+      : { nom: NOMS[m.ic] || m.titre, quoi: age === 4 ? m.badge + ' heures' : m.badge, image: icone(m.ic) }; }),
+    choisir: function (i) { commencer(age, grand, i); }, retour: titre });
+  if (age === 4) dire(phraseP);
+}
+function commencer(a, force, rang) {
+  var choisi = typeof rang === 'number';
+  if (!choisi && force === undefined && PLAN && !PLAN.direct()) { audio(); voirPlan(a, a !== 4 && grands()); return; }
   toutArreter(); audio(); choisirVoix();
-  age = a; grand = a !== 4 && (force === true || grands()); missions = grand ? HorlogeGrands.tirer(Math.random, enMots, ROUGE) : tirer(a === 4 ? M4 : M7); idx = 0;
+  if (!choisi) { age = a; grand = a !== 4 && (force === true || force === undefined && grands()); missions = tirage(); }
+  idx = depuis = rang || 0; complete = false;
   T = mod(T + decal, 1440); decal = 0;
-  $$('#guirlande i').forEach(function (b) { b.className = ''; });
+  var dejaL = reussies(); $$('#guirlande i').forEach(function (b, i) { b.className = i < idx && dejaL.indexOf(i) >= 0 ? 'on' : ''; });
   ecran('jeu');
   mission();
 }
@@ -745,6 +764,7 @@ function reussir() {
     decal = T - m.cible; T = m.cible;
     glisser(decal, 0, 900, function (v) { decal = v; });
   }
+  if (PLAN) { var avantL = PLAN.manque(reussies(), missions.length) >= 0; complete = PLAN.manque(PLAN.noter('jeu-horloge', serie(), idx, !grand && memo.fini[age] ? 10 : 0), missions.length) < 0 && (avantL || complete); }
   var b = $$('#guirlande i')[idx];
   if (b) { b.classList.add('on', 'pop'); plusTard(sons.pop, 350); }
   var bravo = BRAVOS[(idx + age) % BRAVOS.length];
@@ -752,12 +772,12 @@ function reussir() {
   $('#titre').textContent = typo(bravo); $('#consigne').textContent = typo(m.bravo);
   dire(bravo + ' ' + m.bravo);
   if (idx + 1 === Math.ceil(missions.length / 2) && !memo.fini[age] && window.Joueurs && Joueurs.miChemin) Joueurs.miChemin(String(age));      // la moitié du chemin rapporte déjà
-  plusTard(function () { idx++; if (idx < missions.length) mission(); else finale(); }, m.grand ? 6500 : 3600);
+  plusTard(function () { idx++; if (idx < missions.length) mission(); else if (PLAN && !PLAN.direct() && PLAN.manque(reussies(), missions.length) >= 0) voirPlan(age, grand, true); else finale(); }, m.grand ? 6500 : 3600);
 }
 
 function finale() {
   ecran('fin'); document.body.dataset.type = '';
-  memo.fini[age]++; noter();
+  if (!depuis || complete) { memo.fini[age]++; noter(); }
   var adresse = paquet(), lien = $('#paquet');
   $('#grands').hidden = age === 4 || grand; lien.hidden = !adresse; if (adresse) lien.href = adresse;
   $('#final .sur').textContent = NOEL ? 'Minuit sonne !' : 'L’horloge est réparée';
@@ -873,9 +893,9 @@ function brancher() {
     dire(a.hidden ? phrase($('#titre').textContent, $('#consigne').textContent) : a.textContent);
   });
   $('#rejouer').addEventListener('click', function () { arreterFeu(); el.cadeaux.classList.remove('fete'); pTraineau = null; commencer(age, grand); });
-  $('#grands').addEventListener('click', function () { arreterFeu(); el.cadeaux.classList.remove('fete'); pTraineau = null; commencer(7, true); });
+  $('#grands').addEventListener('click', function () { arreterFeu(); el.cadeaux.classList.remove('fete'); pTraineau = null; if (PLAN && !PLAN.direct()) voirPlan(7, true); else commencer(7, true); });
   $('#changer').addEventListener('click', titre);
-  $('#maison').addEventListener('click', titre);
+  $('#maison').addEventListener('click', function () { if (PLAN && !PLAN.direct() && phase !== 'fin') voirPlan(age, grand, true); else titre(); });
   $('#son').addEventListener('click', function () {
     muet = !muet; memo.muet = muet; noter(); this.setAttribute('aria-pressed', muet); this.setAttribute('aria-label', muet ? 'Remettre le son' : 'Couper le son');
     if (muet && window.speechSynthesis) speechSynthesis.cancel(); else audio();

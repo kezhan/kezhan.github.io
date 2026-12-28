@@ -373,9 +373,10 @@
     consigne(idx === missions.length - 1 ? 'Dernière mission réussie !' : 'Bravo, capitaine !', m.bravo, null, 'bravo');
     dire(m.bravo + (age === 4 ? ' Touche le bouton vert pour continuer.' : ''));
     tamponner(m.visite || [], p);
-    idx++; route(); if (idx >= missions.length) progres['fini' + age] = 1; retenir(age, idx >= missions.length ? 0 : idx);
+    if (PLAN) PLAN.noter('jeu-planetes', age, idx, ancien(age));
+    idx++; route(); if (idx >= missions.length && !reste(age)) progres['fini' + age] = 1; retenir(age, idx >= missions.length ? 0 : idx);
     var b = $('#suivant');
-    b.querySelector('span').textContent = idx >= missions.length ? 'Voir la fête' : 'Mission suivante';
+    b.querySelector('span').textContent = idx < missions.length ? 'Mission suivante' : reste(age) ? 'Voir le plan' : 'Voir la fête';
     plusTard(function () { b.hidden = false; b.focus({ preventScroll: true }); }, 700);
   }
 
@@ -1033,8 +1034,21 @@
 
   /* ───────────────────────── démarrage et boutons ───────────────────────── */
   function accueil() { feteId++; ecran('titre'); document.body.dataset.type = ''; systeme(false); compte(); }
-  function partir(a, debut) { age = a; missions = a === 4 ? M4 : a === 9 ? M9 : M7; idx = debut ? 0 : finie(a) ? reprise(a) : Math.max(reprise(a), dAvance(a)); if (debut) jugee = {}; if (debut) retenir(a, 0); feteId++; ecran('jeu'); document.body.dataset.age = a === 4 ? 4 : 7; document.body.dataset.serie = a; mission(); }
+  function partir(a, debut, rang) { age = a; missions = a === 4 ? M4 : a === 9 ? M9 : M7; idx = rang >= 0 ? rang : debut ? 0 : finie(a) ? reprise(a) : Math.max(reprise(a), dAvance(a)); if (debut) jugee = {}; if (debut) retenir(a, 0); feteId++; ecran('jeu'); document.body.dataset.age = a === 4 ? 4 : 7; document.body.dataset.serie = a; mission(); }
 
+  /* Le plan des missions (../joueurs/plan.js) : on voit tout le voyage avant de partir. La fête vient quand il ne manque plus rien à partir de l'endroit où l'enfant commence. */
+  var PLAN = window.PlanDuJeu;
+  function ancien(a) { return finie(a) ? 10 : reprise(a); }
+  function reussies(a) { return PLAN ? PLAN.faits('jeu-planetes', a, ancien(a)) : []; }
+  function reste(a) { return !!PLAN && !PLAN.direct() && PLAN.manque(reussies(a), 10, dAvance(a)) >= 0; }
+  function voirPlan(a) {
+    var l = reussies(a), mis = a === 4 ? M4 : a === 9 ? M9 : M7, mot = 'Voici ton voyage. Touche une mission : celle qui brille est la prochaine.'; toutArreter(); feteId++;
+    PLAN.ouvrir({ titre: 'Le plan du voyage', phrase: mot, fond: 'linear-gradient(#151a4d,#4a1f7a)', defs: D.DEFS, faits: l, suite: PLAN.manque(l, 10, dAvance(a)),
+      series: [[4, 'Reconnaître les astres'], [7, 'Planètes et gravité'], [9, 'Grands calculs']].map(function (s) { return { nom: s[1], ici: s[0] === a, ouvrir: function () { SON.tap(); voirPlan(s[0]); } }; }),
+      missions: mis.map(function (m) { return { nom: m.t || m.etapes[0].t, image: '<span class="d">' + (m.img || []).slice(0, 2).map(function (i) { return D.ICONES[i] || D.vignette(i); }).join('') + '</span>' }; }),
+      choisir: function (i) { audio(); SON.tap(); partir(a, false, i); }, retour: function () { SON.tap(); accueil(); } });
+    if (a === 4) dire(mot);
+  }
   window.planetesAller = function (a, i) { partir(a, true); idx = i; mission(); };      // pour regarder une mission (outils)
   $('#defs').firstElementChild.innerHTML = D.DEFS;
   $('#dessin4').innerHTML = D.vignette('lune') + D.ICONES.fusee;
@@ -1049,13 +1063,13 @@
   })();
 
   [].forEach.call(document.querySelectorAll('.age'), function (b) {
-    b.addEventListener('click', function () { audio(); SON.tap(); partir(choisirPorte(+b.dataset.age)); });
+    b.addEventListener('click', function () { audio(); SON.tap(); var s = choisirPorte(+b.dataset.age); if (PLAN && !PLAN.direct()) voirPlan(s); else partir(s); });
   });
   [['#plusFacile', -1], ['#plusDifficile', 1]].forEach(function (x) { $(x[0]).addEventListener('click', function () { var s = SERIES[SERIES.indexOf(age) + x[1]]; if (s) { SON.tap(); partir(s); } }); });
-  $('#suivant').addEventListener('click', function () { SON.tap(); if (idx >= missions.length) finale(); else mission(); });
+  $('#suivant').addEventListener('click', function () { SON.tap(); if (idx < missions.length) mission(); else if (reste(age)) voirPlan(age); else finale(); });
   $('#rejouer').addEventListener('click', function () { SON.tap(); partir(age, true); });
   $('#changer').addEventListener('click', function () { SON.tap(); accueil(); });
-  $('#maison').addEventListener('click', function () { SON.tap(); accueil(); });
+  $('#maison').addEventListener('click', function () { SON.tap(); if (PLAN && !PLAN.direct() && document.body.dataset.ecran === 'jeu') voirPlan(age); else accueil(); });
   $('#redire').addEventListener('click', function () { audio(); dire(dernierDit || ($('#titre').textContent + ' ' + $('#detail').textContent)); });
   $('#carnet').addEventListener('click', function () { SON.tap(); ouvrirJournal(); });
   $('#journalRedire').addEventListener('click', function () { audio(); dire(dernierDit); });

@@ -260,3 +260,13 @@ body[data-age="4"] .entete { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .bloc.actif { transform: none; }
 }
+/* le plan des missions : un numéro, l'île vue de haut, un mot, les étoiles */
+#carte { width: min(1000px, 100%); }
+#balises { max-width: none; }
+#balises button { aspect-ratio: auto; height: 100%; min-height: 132px; padding: 8px 6px; gap: 4px; }
+#balises button b { position: absolute; left: 8px; top: 6px; font-size: 1.35rem; }
+#balises .ile { flex: 1 1 48px; min-height: 44px; max-height: 84px; width: calc(100% - 52px); }
+#balises .nom { flex: none; max-width: 100%; font-weight: 800; font-size: 1.02rem; line-height: 1.08; overflow-wrap: break-word; }
+@media (orientation: portrait) { #balises { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 480px) { #carte { padding-left: 10px; padding-right: 10px; } #balises { gap: 10px 8px; } #balises button { min-height: 108px; border-width: 3px; border-radius: 18px; padding: 6px 3px; } #balises button b { font-size: 1.15rem; left: 6px; top: 4px; } #balises .ile { min-height: 38px; width: calc(100% - 44px); } #balises .nom { font-size: .92rem; } }
+@media (max-height: 480px) and (orientation: landscape) { #carte { padding: 4px 14px 6px; border-width: 4px; } #carte h2 { font-size: 1.15rem; margin: 0; line-height: 1.1; } #balises { margin: 4px auto 8px; gap: 9px 8px; } #balises button { min-height: 0; border-width: 3px; padding: 3px; gap: 1px; } #balises .ile { min-height: 34px; max-height: 40px; flex-basis: 34px; } #balises .nom { font-size: .9rem; line-height: 1; } #carte .et i { width: 12px; height: 12px; } #balises button b { font-size: 1.1rem; } }

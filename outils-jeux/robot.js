@@ -134,6 +134,7 @@ async function lancer(o) {
     p.on('dialog', function (d) { o.echec(ou, 'boîte de dialogue du navigateur : ' + d.message().slice(0, 60)); d.dismiss().catch(function () {}); });
     if (vite > 1) { var cdp = await ctx.newCDPSession(p); await cdp.send('Animation.enable'); await cdp.send('Animation.setPlaybackRate', { playbackRate: vite }); await p.addInitScript(V.presser, vite); }
     if (o.en3d && !DESSIN) await p.addInitScript(glMuet);
+    await p.addInitScript(function () { window.PLAN_DIRECT = true; });      // le plan des missions a son robot : joueurs/outils/plan.js
     await p.addInitScript(C.outilsPage); await p.addInitScript(V.fausseVoix); await p.addInitScript(V.regards); await p.addInitScript(plusDePage);
     await p.goto(base + '/' + o.jeu + '/' + (reglages.adresse || ''), { waitUntil: 'load', timeout: 60000 });
     J = Joueur(o, p, ou, vite); await J.pret(); return J;

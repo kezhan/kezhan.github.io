@@ -176,6 +176,14 @@
   function faits(age) { return Math.max(prochaine(age), memo[age].filter(Boolean).length, avance(age), proposee(age)); }
   // la mission proposée : la première pas encore réussie, à partir de là où la carte s'ouvre pour ce joueur
   function proposee(age) { var i, a = avance(age), n = niveaux(age).length; for (i = a; i < n; i++) if (!et3(age, i)) return i; return prochaine(age); }
+  // l'île de la mission vue de haut, en tout petit : rochers, trous, cristaux, fusée, et le robot
+  function ile(g) {
+    var s = '', w = 0; g.forEach(function (l, y) { w = Math.max(w, l.length); l.split('').forEach(function (c, x) {
+      var X = x * 10, Y = y * 10; if (c === 'o') return;
+      s += '<rect x="' + (X + .5) + '" y="' + (Y + .5) + '" width="9" height="9" rx="2" fill="#f0a26b"/>' + (c === '#' ? '<circle cx="' + (X + 5) + '" cy="' + (Y + 5) + '" r="3.6" fill="#6b5b7d"/>' : c === '*' ? '<path d="M' + (X + 5) + ' ' + (Y + 1) + 'l3 4-3 4-3-4z" fill="#17b3a3"/>' : c === 'B' ? '<path d="M' + (X + 5) + ' ' + (Y + 1) + 'q3 3 2 7h-4q-1-4 2-7z" fill="#e2473b"/>' : '<>v^'.indexOf(c) >= 0 ? '<circle cx="' + (X + 5) + '" cy="' + (Y + 5) + '" r="3.8" fill="#35245c"/><circle cx="' + (X + 5) + '" cy="' + (Y + 5) + '" r="1.6" fill="#fff"/>' : '');
+    }); });
+    return '<svg class="ile" viewBox="0 0 ' + w * 10 + ' ' + g.length * 10 + '" aria-hidden="true">' + s + '</svg>';
+  }
   function carte(sansNoter, page) {
     var liste = $('balises'), niv = niveaux(etat.age), ouvert = faits(etat.age), suite = proposee(etat.age), deux = niv.length > PREMIERES, loin = deux && (typeof page === 'boolean' ? page : suite >= PREMIERES && suite < niv.length);
     $('autrePage').hidden = !deux; $('autrePage').textContent = loin ? 'Premières missions' : 'Grandes missions'; etat.loin = loin;
@@ -184,8 +192,8 @@
       if (deux && loin !== i >= PREMIERES) return;
       var li = document.createElement('li'), b = document.createElement('button'), et = et3(etat.age, i);
       b.type = 'button'; b.className = et ? 'fait' : 'ouvert' + (i !== suite ? ' calme' : ''); b.disabled = false;
-      b.setAttribute('aria-label', 'Mission ' + (i + 1) + (et ? ', réussie' : ''));
-      b.innerHTML = '<b>' + (i + 1) + '</b><span class="et">' + [1, 2, 3].map(function (k) { return '<i' + (k <= et ? ' class="on"' : '') + '></i>'; }).join('') + '</span>' + (v.bogue ? '<em>bogue</em>' : '');
+      b.setAttribute('aria-label', 'Mission ' + (i + 1) + ' : ' + v.titre + (et ? ', réussie' : ''));
+      b.innerHTML = '<b>' + (i + 1) + '</b>' + ile(v.g) + '<span class="nom">' + R.typo(v.titre) + '</span><span class="et">' + [1, 2, 3].map(function (k) { return '<i' + (k <= et ? ' class="on"' : '') + '></i>'; }).join('') + '</span>' + (v.bogue ? '<em>bogue</em>' : '');
       b.addEventListener('click', function () { if (!pret()) return; audio(); son.pose(); ouvrir(i); });
       li.appendChild(b); liste.appendChild(li);
     });
