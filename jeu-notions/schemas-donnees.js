@@ -64,9 +64,9 @@
           ['fourier', 'Et chaque note est déjà un mélange : une addition de vagues. Quand deux notes vont bien ensemble, beaucoup de leurs vagues tombent au même endroit.']],
         suite: [['../jeu-son/', 'Le labo des sons'], ['../jeu-instruments/', 'Le kiosque des instruments']] },
       { id: 'compter', nom: 'Compter sans fin', question: 'Y a-t-il un plus grand nombre ?', mot: 'L’infini', forme: [[60, 110], [180, 50], [300, 110], [420, 50], [540, 110]], decor: 'fil',
-        etapes: [['encoreun', 'Dis le plus grand nombre que tu connais. La coccinelle a toujours un cube de plus ! Peux-tu la battre ?'],
+        etapes: [['encoreun', 'Dis le plus grand nombre que tu connais. La coccinelle répond aussitôt. Peux-tu la battre ?'],
           ['paires', 'Donne à chaque nombre son double. Y a-t-il moins de nombres pairs que de nombres ? Cherche quelqu’un qui reste tout seul, même très loin.'],
-          ['hotel', 'Cet hôtel est plein, et il n’a pas de dernière chambre. Fais avancer tout le monde : une place se libère ! L’infini n’est pas un très grand nombre. C’est ce qui n’a pas de bout.'],
+          ['hotel', 'Cet hôtel est plein, et il n’a pas de dernière chambre. Trouve quand même une place au nouveau voyageur ! L’infini n’est pas un très grand nombre. C’est ce qui n’a pas de bout.'],
           ['sansfin', 'Et pourtant, ce qui ne finit jamais peut être petit. Peins la moitié du carré, puis la moitié du reste, et encore : on ne dépasse jamais le carré.'],
           ['liste', 'Voici une liste de colliers qui ne finit jamais. Enfile les perles une par une : le nouveau collier n’est nulle part dans la liste ! Certains infinis sont donc plus grands que d’autres.']],
         suite: [['../jeu-enquetes/', 'Le bureau des enquêtes'], ['../jeu-calcul/', 'La course des dragons']] }
