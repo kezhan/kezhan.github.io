@@ -8,7 +8,7 @@
   if (W.Langues) return;
   var D = document, L = W.LANGUES || { langues: {}, pages: {}, fichiers: {} }, ICI = D.currentScript ? D.currentScript.src.replace(/langues\.js.*$/, '') : '../joueurs/', J = W.Joueurs;
   var langue = J && J.langue ? J.langue() : 'fr', fiche = L.langues[langue] || null, actif = false, exact = Object.create(null), modeles = [], cache = Object.create(null), taille = 0, attendus = 0, gardes = Object.create(null), charges = {}, entendre = [], prononcer = [];
-  var LETTRES = /[A-Za-z\u00c0-\u024f]{2}|[\u00e0-\u00ff]/, FORMULE = /^[\s\d.,+\u2212\u2013\u00d7\u00f7=%\u20ac()?:<>/-]*(?:km|m|cm|mm|kg|g|mg|l|L|cl|ml|\u00b0C|\u00b0|min|s|h|m\u00b2|cm\u00b2|km\/h|m\/s)?\s*$/;
+  var LETTRES = /[A-Za-z\u00c0-\u024f]{2}|[\u00e0-\u00ff]|\u00c0(?= )/, FORMULE = /^[\s\d.,+\u2212\u2013\u00d7\u00f7=%\u20ac()?:<>/-]*(?:km|m|cm|mm|kg|g|mg|l|L|cl|ml|\u00b0C|\u00b0|min|s|h|m\u00b2|cm\u00b2|km\/h|m\/s)?\s*$/;
   var MOIS = 'janvier février mars avril mai juin juillet août septembre octobre novembre décembre'.split(' '), JOURS = 'dimanche lundi mardi mercredi jeudi vendredi samedi'.split(' ');
   var NOMBRE = '[\u2212-]?\\d+(?: \\d{3})*(?:,\\d+)?', HEURE = '\\d{1,2} ?h(?: ?\\d{2})?', DATE = '(?:(?:' + JOURS.join('|') + ')(?: (?:1er|\\d{1,2}) (?:' + MOIS.join('|') + ')(?: \\d{4})?)?|(?:1er|\\d{1,2}) (?:' + MOIS.join('|') + ')(?: \\d{4})?)', LADATE = new RegExp('^' + DATE + '$', 'i');
 
@@ -16,7 +16,7 @@
   function propre(t) { return String(t).replace(/[\s\u00a0\u202f\u2009]+/g, ' ').replace(/[\u2060\u200b\u00ad]/g, '').replace(/'/g, '\u2019').trim(); }
   function nombre(t) {      // « 1 234,5 » à la façon de la langue
     var f = fiche.nombre || [' ', ','];
-    return t.replace(/(\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?!\d)/g, function (m) { return m.replace(/[ \u00a0\u202f]/g, f[0]); }).replace(/(^|[^\d,])(\d[\d.,\u00a0]*\d|\d),(\d+)(?![\d,])/g, function (m, a, b, c) { return a + b + f[1] + c; }).replace(/(\d)[ \u00a0\u202f]%/g, '$1' + (f[2] === undefined ? '\u00a0' : f[2]) + '%');
+    return t.replace(/(^|[^\d,])(\d[\d.,\u00a0]*\d|\d),(\d+)(?![\d,])/g, function (m, a, b, c) { return a + b + f[1] + c; }).replace(/(\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?!\d)/g, function (m) { return m.replace(/[ \u00a0\u202f]/g, f[0]); }).replace(/(\d)[ \u00a0\u202f]%/g, '$1' + (f[2] === undefined ? '\u00a0' : f[2]) + '%');
   }
   function heure(t) { var m = /^(\d+) ?h(?: ?(\d+))?$/.exec(t); return m ? (fiche.heure || '{h}:{m}').replace('{h}', m[1]).replace('{m}', m[2] || '00') : t; }
   function date(t) {
@@ -48,12 +48,18 @@
   function seul(t) {      // la phrase, ou la même à une majuscule, un point ou deux points près : « La cuisine. », « Rouge : »
     var r = direct(t), m; if (r !== null) return r;
     if (/^[a-zà-ÿ]/.test(t) && (r = direct(t.charAt(0).toUpperCase() + t.slice(1))) !== null) return /^I\b/.test(r) ? r : r.charAt(0).toLowerCase() + r.slice(1);
+    if (/^[A-ZÀ-Ý][a-zà-ÿ’]/.test(t) && (m = t.charAt(0).toLowerCase() + t.slice(1)) in exact) return exact[m].charAt(0).toUpperCase() + exact[m].slice(1);
     if ((m = /^(.*[^.:!?\s])(\.| [:!?])$/.exec(t)) && (r = seul(m[1])) !== null) return r + (/[.!?\u2026]$/.test(r) ? '' : m[2].trim()); return null;
   }
   function chercher(brut) {
     var t = propre(brut); if (t in cache) return cache[t]; if (++taille > 6000) { cache = Object.create(null); taille = 0; }
     var r = seul(t);
-    return cache[t] = r === null ? morceaux(t) : r;
+    if (r === null && (r = morceaux(t)) === null) r = titre(t); return cache[t] = r;
+  }
+  function titre(t) {      // « Un vol de nuit Un avion part à 17 h… » : un titre dit à la suite de son texte, sans point entre les deux
+    var re = /[a-zà-ÿ0-9] (?=[A-ZÀ-Ý])/g, m, a, b; if (t.length < 25 || t.length > 900) return null;
+    while ((m = re.exec(t))) { a = t.slice(0, m.index + 1); b = t.slice(m.index + 2); if (a.length < 4 || !/ \S+ /.test(b) || (a = seul(a) || morceaux(a)) === null || (b = seul(b) || morceaux(b) || titre(b)) === null) continue; return a + (/[.!?\u2026:]$/.test(a) ? ' ' : '. ') + b; }
+    return null;
   }
   function morceaux(t) {      // plusieurs phrases à la suite, chacune connue
     var l = t.match(/[^.!?\u2026:]+(?:[.!?\u2026:]+[\u00bb\u201d)]*|$)(?=\s|$)|\S+/g), i, k, r, dit = []; if (!l || l.length < 2 || l.length > 60) return null;
