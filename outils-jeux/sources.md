@@ -276,7 +276,23 @@ Les cinq recettes du « vrai gâteau ». Les quantités ont été lues en extrai
 | Jaguar : plus grand félin d’Amérique, nage bien | confirmé | [Jaguar, Larousse](https://www.larousse.fr/encyclopedie/vie-sauvage/jaguar/178179) | extrait |
 | Jaguar : de moins en moins nombreux, forêt coupée | confirmé | [Proposition jaguar, Convention sur les espèces migratrices](https://www.cms.int/huemul/sites/default/files/document/cms_cop13_doc.27.1.2_proposal-jaguar_f.pdf) | extrait |
 | Le toucan croasse | non confirmé | aucun extrait clair | — |
-| L’éléphant se rafraîchit avec ses oreilles | non confirmé | aucun extrait clair | — |
+| L’éléphant se rafraîchit avec ses oreilles ; sa peau ridée garde l’eau | confirmé ; la part exacte des oreilles est discutée | [Biomechanics in the Wild, Notre Dame](https://sites.nd.edu/biomechanics-in-the-wild/2021/04/06/how-the-largest-land-animal-stays-cool-and-what-we-can-learn-from-it/) ; [AskNature](https://asknature.org/strategy/skin-fine-tunes-internal-temperature/) | extrait |
+| Éléphant : genou arrière tourné vers l’avant, jambe tendue au repos (forme et marche du modèle) | confirmé | [Cinématique du membre arrière](https://pmc.ncbi.nlm.nih.gov/articles/PMC2048995) ; [Frontiers 2024](https://www.frontiersin.org/articles/10.3389/fvets.2024.1399392/full) | extrait |
+| Éléphant : sur la pointe des doigts, coussin de graisse | confirmé | [Hutchinson 2011, PubMed](https://www.pubmed.gov/22194576/) ; [Phys.org](https://phys.org/news/2011-12-elephants-sixth-toe.html) | extrait |
+| Lion : les points des moustaches diffèrent d’un lion à l’autre | confirmé (les deux rangs du haut) | [Wildlife ACT](https://wildlifeact.com/blog/lion-whisker-spots-identifying-individual-lions) ; [Euronews](https://www.euronews.com/2020/05/29/lions-whiskers-are-as-unique-as-human-fingerprints-say-conservationists) | extrait |
+| Zèbre : ce qui plie « à l’envers » derrière est la cheville (jarret) | confirmé sur le cheval, même famille | [Large Animal Anatomy, université du Minnesota](https://open.lib.umn.edu/largeanimalanatomy/chapter/pelvic-limb/) | extrait |
+| Girafe : pattes d’un même côté presque ensemble au pas | confirmé | [Scientific Reports 2023](https://link.springer.com/10.1038/s41598-023-28677-y) | extrait |
+| Jaguar : points dans les rosettes, très rares chez le léopard | confirmé | [Panthera](https://panthera.org/blog-post/wild-cats-101-jaguars-vs-leopards) ; [National Geographic](https://www.nationalgeographic.com/animals/article/animals-big-cats-jaguars-leopards) | extrait |
+| Toucan : le bec laisse partir la chaleur | confirmé | [Tattersall 2009, Science](https://ui.adsabs.harvard.edu/abs/2009Sci...325..468T/abstract) ; [Science News](https://www.sciencenews.org/article/toucans-bill-gives-big-chill) | extrait |
+| Capucin : la queue s’accroche et l’aide à manger la tête en bas | confirmé ; peu utilisée pour se déplacer (13 %) | [Cebus capucinus, PubMed](https://pubmed.ncbi.nlm.nih.gov/10516564/) ; [étude de 2022, CNR](https://iris.cnr.it/handle/20.500.14243/442221) | extrait |
+| Caïman : dents du bas cachées, gueule fermée | confirmé pour la famille des alligators, dont il fait partie | [PBS Nature](https://www.pbs.org/wnet/nature/blog/alligator-vs-crocodile-whats-the-difference) | extrait |
+| Ours polaire : petites bosses sous les pattes contre la glisse | confirmé | [PubMed 2022](https://www.pubmed.gov/36321372/) ; [Science News](https://www.sciencenews.org/article/polar-bear-paws-traction-snow-microstructures-friction) | extrait |
+| Phoque : avance sur le ventre en pliant le dos | confirmé | [Garrett et Fish 2014](https://www.shoalsmarinelaboratory.org/sites/default/files/media/2026-02/Garrett%26Fish%202014_SML172.pdf) ; [Journal of Experimental Biology](https://cob.silverchair.com/jeb/article-pdf/doi/10.1242/jeb.180117/1903428/jeb180117.pdf) | extrait |
+| Phoque annelé : combien de secondes il guette, combien il dort | non confirmé ; les durées du jeu sont inventées | aucun extrait clair | — |
+| Renard polaire : poils sous les pattes | confirmé | [Arctic fox, Wikipédia](https://en.wikipedia.org/wiki/Arctic_fox) ; [Cool Antarctica](https://www.coolantarctica.com/Antarctica%20fact%20file/wildlife/Arctic_animals/arctic_fox.php) | extrait |
+| Fennec : poils sous les pattes | confirmé | [National Zoo, Smithsonian](https://nationalzoo.si.edu/animals/fennec-fox) ; [National Geographic](https://www.nationalgeographic.com/animals/mammals/f/fennec-fox/) | extrait |
+| Dromadaire : deux rangs de cils contre le sable | confirmé | [Natural History Museum](https://www.nhm.ac.uk/discover/how-do-camels-survive-in-deserts.html) | extrait |
+| Serpents : pas de paupières mobiles, une écaille transparente | confirmé pour les serpents, vipères comprises | [NOVA, PBS](https://www.pbs.org/wgbh/nova/article/frightened-snakes-and-their-blood-filled-spectacles) ; [CORDIS](https://cordis.europa.eu/article/id/436488-why-can-t-snakes-blink) | extrait |
 
 ## jeu-3d-volcan
 

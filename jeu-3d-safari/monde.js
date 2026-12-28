@@ -401,7 +401,7 @@ class Bete {
     const dort = this.guet.dort; this.vif.souffle((Math.sin(t * (this.haut > 2 ? 1.3 : 2.4) * (1 - dort * .45)) * .5 + .5) * this.haut / d.ech * (calme ? .008 : .016 + .008 * dort));
     // il cligne des yeux, à son rythme, et son regard se pose ici puis là
     this.cligne -= dt; if (this.cligne < 0) { this.cligne = Math.random() < .2 ? .35 : 2 + Math.random() * 5; this.paup = 1; }
-    this.paup = Math.max(0, this.paup - dt / (this.haut > 2 ? .34 : .2)); this.vif.paupiere(Math.max(Math.sin(this.paup * Math.PI), dort));
+    this.paup = Math.max(0, this.paup - dt / (this.haut > 2 ? .34 : .2)); if (!d.serpent) this.vif.paupiere(Math.max(Math.sin(this.paup * Math.PI), dort));
     const o = this.mire; o.t -= dt; if (o.t < 0) { o.t = .7 + Math.random() * 2.4; o.bx = (Math.random() - .5) * .34; o.by = (Math.random() - .5) * .14; } o.x += (o.bx - o.x) * Math.min(1, dt * 14); o.y += (o.by - o.y) * Math.min(1, dt * 14); this.vif.regard(o.x, o.y);
     // à l'arrêt : il broute, il secoue la tête, il écoute
     if (m < .15 && this.veut === 0 && !(this.fige > 0) && !calme) { if (!this.geste) this.geste = BROUTE[d.id] && Math.random() < .65 ? 1 : 2; } else this.geste = 0;
