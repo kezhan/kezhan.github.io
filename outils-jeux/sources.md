@@ -3657,3 +3657,39 @@ Ticket H23, 28 décembre 2026. Le détail est dans [`jeu-briques/SOURCES.md`](..
 | La liste des nombres premiers ne finit pas : Euclide, livre IX, proposition 20 | confirmé ; sa preuve part de trois nombres, comme le jeu | [Clark University](https://mathcs.clarku.edu/~djoyce/java/elements/bookIX/propIX20.html) |
 
 - **Calculé** : `node joueurs/verifier-creuser.js` refait chaque compte. **Simplifié** : la hauteur des montagnes suit seulement le poids ; l'aplatissement de Saturne suit la vitesse au carré, calé sur sa vraie valeur.
+
+## Les phrases célèbres à savoir par cœur (`joueurs/phrases.js`, `jeu-raconter/parcoeur.js`)
+Ticket K42, 28 décembre 2026. **Aucune page n’a été ouverte en entier** : l’accès aux sites était fermé, les nouveautés viennent d’extraits de recherche. À relire dans les textes. Les phrases déjà sur les cartes gardent la source et l’état de la section « Les phrases pour réfléchir » ; elles n’ont pas été relues ce jour-là.
+
+| Nom | Phrase | Source | État |
+|---|---|---|---|
+| `fontaine` | « Rien ne sert de courir ; il faut partir à point. », La Fontaine | https://fr.vikidia.org/wiki/Le_Li%C3%A8vre_et_la_Tortue | déjà sur les cartes |
+| `rat` | « On a souvent besoin d’un plus petit que soi. », La Fontaine | https://fr.vikidia.org/wiki/Le_Lion_et_le_Rat | déjà sur les cartes |
+| `tous` | « Tous pour un, un pour tous. », Alexandre Dumas | https://fr.wiktionary.org/wiki/tous_pour_un,_un_pour_tous | extrait : le Wiktionnaire recopie la phrase du chapitre IX, et dit que « un pour tous, tous pour un » est une déformation ; feuilleton du Siècle, 1844 ([Hérodote](https://www.herodote.net/14_mars_1844-evenement-18440314.php)) |
+| `maathai` | « Je serai un colibri. Je ferai de mon mieux. », Wangari Maathai | https://www.greenbeltmovement.org/be-a-hummingbird/ | déjà sur les cartes |
+| `laozi` | « Un voyage de mille lis a commencé par un pas. », Laozi | https://fr.wikisource.org/wiki/Tao_Te_King_(Stanislas_Julien)/Chapitre_64 | déjà sur les cartes |
+| `alcott` | « Je n’ai pas peur des tempêtes, car j’apprends à mener mon bateau. », Louisa May Alcott | https://www.gutenberg.org/ebooks/514 | déjà sur les cartes |
+| `patience` | « Patience et longueur de temps font plus que force ni que rage. », La Fontaine | https://fr.vikidia.org/wiki/Le_Lion_et_le_Rat | déjà sur les cartes |
+| `regle` | « Ce que tu ne veux pas qu’on te fasse, ne le fais pas aux autres. », Confucius | https://www.gutenberg.org/cache/epub/3330/pg3330.html | extrait : livre XV, traduit par nous de l’anglais de James Legge, « What you do not want done to yourself, do not do to others » ([UCLA](https://international.ucla.edu/institute/article/18490)) ; à comparer à une traduction française reconnue |
+| `malala` | « Un enfant, un professeur, un livre et un stylo peuvent changer le monde. », Malala Yousafzai | https://malala.org/newsroom/malala-un-speech | extrait : 12 juillet 2013. Les mots exacts ont été vus dans un article d’agence, pas dans la page de malala.org ; une page donne « one pen and one book » |
+| `montaigne` | « Plutôt la tête bien faite que bien pleine. », Michel de Montaigne | https://hal.univ-reunion.fr/hal-04237278v1/document | déjà sur les cartes |
+| `armstrong` | « C’est un petit pas pour un homme, un bond de géant pour l’humanité. », Neil Armstrong | https://www.nasa.gov/history/alsj/a11/a11.step.html | extrait : le petit « a » ne s’entend pas ; Armstrong disait l’avoir dit ([WHYY](https://whyy.org/articles/armstrongs-famous-one-small-step-quote-explained/)) |
+| `mandela` | « J’ai appris que le courage n’est pas l’absence de peur, mais la capacité de la vaincre. », Nelson Mandela | https://www.mentalfloss.com/article/502551/15-nelson-mandelas-most-inspiring-quotes | déjà sur les cartes |
+| `rire` | « Rire est le propre de l’homme. », François Rabelais | https://www.larousse.fr/encyclopedie/personnage/François_Rabelais/140121 | extrait : « Pour ce que rire est le propre de l’homme », avis en vers au lecteur |
+| `dickinson` | « L’espoir est cette chose qui a des plumes. », Emily Dickinson | https://www.poetryfoundation.org/poems/42889/hope-is-the-thing-with-feathers-314 | déjà sur les cartes |
+| `pense` | « Je pense, donc je suis. », René Descartes | https://fr.wikisource.org/wiki/Discours_de_la_m%C3%A9thode_(%C3%A9d._Cousin)/Quatri%C3%A8me_partie | extrait : quatrième partie |
+| `gouges` | « La femme naît libre et demeure égale à l’homme en droits. », Olympe de Gouges | https://www.universalis.fr/encyclopedie/declaration-des-droits-de-la-femme-et-de-la-citoyenne/ | extrait : article premier ; le texte est aussi à [Villeparisis](https://villeparisis.fr/sites/villeparisis/files/document/Declaration_des_droits_de_la_femme_et_de_la_citoyenne.pdf) |
+| `cesar` | « Je suis venu, j’ai vu, j’ai vaincu. », Jules César | https://en.wikipedia.org/wiki/Veni,_vidi,_vici | extrait : Zéla, 47 avant J.-C. ; Plutarque parle d’une lettre, Suétone d’une pancarte au triomphe |
+| `science` | « Science sans conscience n’est que ruine de l’âme. », François Rabelais | https://www.hatier-clic.fr/20lat127 | extrait : chapitre VIII, lettre de Gargantua |
+| `king` | « Je fais un rêve. », Martin Luther King | https://www.npr.org/2010/01/18/122701268/i-have-a-dream-speech-in-its-entirety | extrait : « I have a dream » |
+| `curie` | « Le chemin du progrès n’est ni rapide ni facile. », Marie Curie | https://history.aip.org/exhibits/curie/brief/06_quotes/quotes_03.html | déjà sur les cartes |
+| `wollstonecraft` | « Je ne souhaite pas qu’elles aient du pouvoir sur les hommes, mais sur elles-mêmes. », Mary Wollstonecraft | https://www.gutenberg.org/ebooks/3420 | déjà sur les cartes |
+| `p-oiseau` | « Petit à petit, l’oiseau fait son nid. », Un proverbe français | https://kaikki.org/dictionary/French/meaning/p/pe/petit%20%C3%A0%20petit%2C%20l%27oiseau%20fait%20son%20nid.html | extrait d’un miroir du Wiktionnaire ; date inconnue |
+| `p-sept` | « Tomber sept fois, se relever huit. », Un proverbe japonais | https://kotowaza.jepang.org/en/proverbs/nana-korobi-ya-oki | extrait ; les nombres ne se prennent pas au pied de la lettre |
+| `p-ubuntu` | « Une personne est une personne grâce aux autres. », Un proverbe zoulou, d’Afrique du Sud | https://iep.utm.edu/hunhu-ubuntu-southern-african-thought/ | extrait ; traduit par nous de l’anglais « a person is a person through other people » |
+
+« Qui l’a vraiment dit ? », en extrait aussi : `holmes` https://quoteinvestigator.com/2016/07/14/watson/ ; `galilee` https://en.wikipedia.org/wiki/And_yet_it_moves ; `brioche` https://en.wikipedia.org/wiki/Let_them_eat_cake ; `gandhi` https://quoteinvestigator.com/2017/10/23/be-change/ ; `socrate` https://en.wikipedia.org/wiki/I_know_that_I_know_nothing ; `voltaire` https://en.wikipedia.org/wiki/Evelyn_Beatrice_Hall.
+
+- **Écartée : Saint-Exupéry**, « On ne voit bien qu’avec le cœur ». Dans le domaine public presque partout depuis 2015, mais encore protégé en France (2032 ou 2033 selon les sources, « mort pour la France ») et aux États-Unis : [Slate](https://www.slate.fr/story/97573/saint-exupery-domaine-public).
+- **Phrases courtes d’auteurs encore protégés** (Mandela, King, Malala, Armstrong) : une seule phrase, avec son auteur, sa source et son explication.
+- **Inventé ici** : les petites scènes, les sens, les moments. La journée de Marie Curie dans son hangar et le Pakistan de Malala sont dits de mémoire : à relire.

@@ -33,6 +33,7 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 | Les chansons rangées serrées se déplient à l'identique | `node partitions/outils/gravures.js` |
 | Les premières notes des chansons remplissent la feuille ; après une retouche du code, l'écoute, « À toi ! » et le rythme sont comme avant | `node partitions/outils/premieres.js` ; `--jeux --avant=COPIE --niveaux=0,2,9 chanson` (COPIE : un `git worktree` d'avant) |
 | Le cahier sur téléphone : relier, ranger, trier, ordre et frise tiennent jusqu’à « Vérifier », toutes les étiquettes posées. Mesurer la question remplie : vide, elle tenait souvent, pleine, elle défilait | `node jeu-programme/outils/tient.js` (`--classe=…`, `--tirages=3`) |
+| Les phrases célèbres : les apprendre, les retrouver, les réciter (`joueurs/phrases.js`, `jeu-raconter/parcoeur.js`) | `node jeu-raconter/outils/phrases.js` (`--tailles=`, `--ages=`, `--captures=`) |
 | Chercher et vérifier une vidéo | `python3 outils-jeux/youtube.py "…"` |
 | Les phrases luxembourgeoises et leurs sons | `node jeu-langues/outils/phrases_lod.js` |
 | Titres, descriptions, plan du site, pages pour les parents : le contrôle | `node outils-jeux/trouver.js`, `--ecrire` pour refaire les pages |
