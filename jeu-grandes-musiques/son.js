@@ -86,13 +86,15 @@
     g.connect(sortie); return { l: l, g: g };
   };
   function pret() { if (document.hidden) return false; try { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); maitre = table(ctx, ctx.destination); } if (ctx.state === 'suspended') ctx.resume(); return true; } catch (e) { ctx = null; return false; } }
-  function ici() { return performance.now() / 1000; }
+  // ?vite=16 : l'horloge va plus vite, pour outils/jouer.js ; le son est alors coupé
+  var VITE = +(/[?&]vite=(\d+)/.exec(location.search) || [0, 1])[1] || 1;
+  function ici() { return performance.now() / 1000 * VITE; }
 
   /* ---------- jouer une partition ---------- */
   // o : { de, a, force: fonction, vite: fonction, muets: {voix:1}, solo, quand: fonction(note), fini: fonction, boucle }
   S.joue = function (P, m, o) {
     S.stop(); o = o || {}; var j = jeu = { P: P, m: m, o: o, pas: o.de || 0, fin: o.a === undefined ? P.fin : o.a, t: ici() + 0.12, traces: [], posees: [], sorties: {}, k: {}, vif: true }; j.traces.push([j.t, j.pas]);
-    P.voix.forEach(function (v) { j.k[v.id] = 0; while (v.ev[j.k[v.id]] && v.ev[j.k[v.id]].t < j.pas - 1e-6) j.k[v.id]++; }); if (!S.muet) brancher(j); avance(); minuteur = setInterval(avance, 40); return j;
+    P.voix.forEach(function (v) { j.k[v.id] = 0; while (v.ev[j.k[v.id]] && v.ev[j.k[v.id]].t < j.pas - 1e-6) j.k[v.id]++; }); if (!S.muet && VITE === 1) brancher(j); avance(); minuteur = setInterval(avance, 40); return j;
   };
   function brancher(j) { if (j.sortie || !pret()) return; j.sortie = ctx.createGain(); j.sortie.gain.value = 1; j.sortie.connect(maitre.e); j.dec = ctx.currentTime - ici(); j.P.voix.forEach(function (v) { var g = ctx.createGain(); g.gain.value = j.o.muets && j.o.muets[v.id] ? 0 : 1; g.connect(j.sortie); j.sorties[v.id] = g; }); }
   function avance() {
@@ -121,7 +123,7 @@
   S.taire = function () { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } };
   S.dire = function (t) { S.taire(); if (S.muet || document.hidden || !window.SpeechSynthesisUtterance) return; try { var u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; if (voixFr) u.voice = voixFr; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) { /* sans voix */ } };
   // couper ou remettre pendant que ça joue : la musique ne perd pas sa place
-  S.couper = function (oui) { S.muet = oui; if (oui) { S.taire(); if (maitre) maitre.f.gain.setTargetAtTime(0, ctx.currentTime, 0.02); } else { if (pret()) maitre.f.gain.setTargetAtTime(0.84, ctx.currentTime, 0.02); if (jeu && jeu.vif) brancher(jeu); } };
+  S.couper = function (oui) { S.muet = oui; if (oui) { S.taire(); if (maitre) maitre.f.gain.setTargetAtTime(0, ctx.currentTime, 0.02); } else { if (pret()) maitre.f.gain.setTargetAtTime(0.84, ctx.currentTime, 0.02); if (jeu && jeu.vif && VITE === 1) brancher(jeu); } };
   function partir() { S.taire(); var v = jeu && jeu.vif; S.stop(); if (v && S.auDepart) S.auDepart(); }
   window.addEventListener('pagehide', partir); document.addEventListener('visibilitychange', function () { if (document.hidden) partir(); });
   racine.Son = S;
