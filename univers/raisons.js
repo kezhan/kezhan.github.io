@@ -1777,5 +1777,209 @@
   de('o:gard', {
     'j:jeu-grandes-oeuvres': 'Monte une arche pierre par pierre, puis enlève le bois. Entre sous le pont du Gard, et regarde-la tenir.'
   });
+  /* ---------- les fractions, la mesure, les figures, le hasard, les suites (K2) ---------- */
+  de('s:pareilles', {
+    's:fractions': 'Un demi, c’est deux quarts. Pour ajouter un demi et un quart, on change le nom du demi, et tout se compte en quarts.',
+    's:entredeux': 'Un demi et deux quarts ont deux noms, mais un seul endroit sur la règle : la puce tombe exactement sur le même point.',
+    's:sansfin': 'Une moitié, c’est deux quarts. On peut donc toujours couper en deux ce qui reste, et la feuille n’est jamais tout à fait finie.',
+    'j:jeu-programme': 'Un demi, deux quarts : la même part a plusieurs noms, et le cahier de l’école en fait une ligne du CE2.',
+    'j:jeu-fractions': 'Il ne reste que des huitièmes de pizza, et l’on te demande une moitié. Combien de parts mets-tu dans la boîte ?'
+  });
+  de('s:toupie', {
+    's:groupe': 'Tourner l’étoile de mer d’un cran, puis de deux : cela fait trois crans. Des gestes qui s’enchaînent et se défont, voilà un groupe.',
+    's:coins': 'Un angle dit de combien on a tourné. Mets bout à bout les trois coins d’un triangle : tu as tourné d’un demi-tour.',
+    'j:jeu-flocons': 'Un flocon se retrouve six fois en un tour. À la fabrique, plie, découpe, déplie, puis fais tourner le tien et compte les clics.',
+    'j:jeu-formes': 'Un carré, un triangle : fais-les tourner à l’atelier. L’un se retrouve en un quart de tour, l’autre pas encore.'
+  });
+  de('s:coins', {
+    's:generale': 'Sur une feuille, les coins d’un triangle font un demi-tour. Sur un ballon, ils font plus : c’est le signe d’un monde courbé.',
+    's:pythagore': 'Parmi tous les triangles, certains ont un coin bien droit, comme celui d’une feuille. C’est à eux que la règle de Pythagore s’applique.',
+    'j:jeu-formes': 'Pour paver sans trou, les coins doivent s’emboîter. Trois coins d’un triangle font une ligne bien droite : quelle chance !',
+    'j:jeu-3d-globe': 'Sur le globe, va du pôle à l’équateur, longe-le, puis remonte : ton triangle a trois coins trop grands pour une feuille.'
+  });
+  de('s:millefois', {
+    's:entropie': 'Mille dés lancés se rangent presque également. Des milliards de grains agités se mélangent aussi, et ne se trient plus jamais seuls.',
+    's:memoire': 'Sur mille lancers, tout s’équilibre à peu près. Ce n’est pas que la pièce se rattrape : elle ne sait même pas ce qui est sorti.',
+    's:deuxdes': 'Avec un dé, chaque face sort autant. Avec deux dés que l’on ajoute, le sept revient bien plus souvent que les autres.',
+    'j:jeu-foire': 'Une machine lance le dé mille fois pour toi : les colonnes sautent, puis se calment, presque à la même hauteur.',
+    'j:jeu-hasard': 'Une partie se gagne parfois par chance. Joue beaucoup de parties à la fête foraine, et c’est la meilleure idée qui l’emporte.'
+  });
+  de('s:partager', {
+    's:moitie': 'Partager pareil entre deux enfants, c’est donner une fraise à chacun. S’il n’y a qu’une brioche, on la coupe en deux moitiés.'
+  });
+  de('s:moitie', {
+    's:pluspetit': 'Une brioche pour deux : chacun en a la moitié. Si un ami arrive, il faut recouper, et toutes les parts rétrécissent.',
+    's:pliage': 'Pour savoir si deux moitiés sont pareilles, on plie. Et si les bords se recouvrent parfaitement, le pli est un axe de symétrie.',
+    'j:jeu-fractions': 'À la pizzeria, un client veut une moitié : coupe, puis vérifie que les deux parts sont vraiment pareilles.',
+    'j:jeu-programme': '« Une moitié, c’est une part sur deux parts égales » : dans le cahier de l’école, une ligne du CP en parle.'
+  });
+  de('s:pluspetit', {
+    's:pareilles': 'Couper plus fin donne des parts plus petites, mais plus nombreuses : deux petits quarts font juste une moitié.',
+    's:disque': 'Plus on coupe la tarte, plus les parts sont fines. Très fines, elles deviennent presque droites, et le disque se range en rectangle.',
+    'j:jeu-fractions': 'Quatre clients ou huit pour la même pizza ? Au comptoir, tu vois tout de suite qui aura la plus petite part.',
+    'j:jeu-patisserie': 'Une tarte à partager attend sur le comptoir : plus il y a d’amis, plus on coupe, et plus la part de chacun est petite.'
+  });
+  de('s:echange', {
+    's:entredeux': 'Dix unités valent une dizaine. De même, quatre sauts d’un quart valent un entier, et la puce peut continuer après.'
+  });
+  de('s:reunir', {
+    's:boutabout': 'Réunir des billes, c’est les compter ensemble. Mesurer un serpent, c’est réunir des pas pareils, bout à bout, et les compter.'
+  });
+  de('s:boutabout', {
+    's:carreaux': 'Pour une longueur, on aligne des pieds. Pour une surface, on pose des carreaux : il faut toujours choisir avec quoi l’on compte.',
+    'j:jeu-mesures': 'Après les pieds de souris et d’ours, prends une vraie règle : à l’atelier, tout le monde mesure avec la même unité.',
+    'j:jeu-programme': 'Choisir une unité, la poser bout à bout, compter : c’est une ligne du cahier de l’école, au CP.'
+  });
+  de('s:tourner', {
+    's:carreaux': 'Le potager tourné garde ses choux, trois rangs de quatre ou quatre de trois. Douze carreaux peuvent aussi s’étirer en long.',
+    's:deuxdes': 'Six rangs de six cases, comme un potager bien carré : on y range toutes les façons de lancer un dé rouge et un dé bleu.'
+  });
+  de('s:carreaux', {
+    's:pencher': 'Compter les carreaux marche pour un rectangle. Si la figure penche, on la redresse d’abord, sans rien ajouter ni enlever.',
+    's:pythagore': 'Une aire se compte en carreaux. Compte ceux des deux petits carrés de Pythagore : ils remplissent juste le grand.',
+    'j:jeu-mesures': 'Le tour d’une planche, ou la surface à peindre ? À l’atelier de Bricole, ce sont deux mesures, et deux outils.',
+    'j:jeu-formes': 'Avec les mêmes pièces, on fait une forme trapue ou toute maigre. La place prise reste la même, pas le tour.',
+    'j:jeu-films': 'Dans un film, deux enclos ont la même clôture, et pourtant l’un a plus d’herbe. Le tour et la surface sont deux choses.'
+  });
+  de('s:aire', {
+    's:pencher': 'L’aire d’un rectangle, c’est sa longueur fois sa largeur. Une pile de cartes qui penche garde la même, car ce sont les mêmes cartes.'
+  });
+  de('s:pencher', {
+    's:disque': 'Les tranches d’une pile glissent sans changer l’aire. Les parts d’une pizza se rangent aussi autrement, et l’on n’en perd pas une miette.',
+    'j:jeu-formes': 'Un triangle est la moitié d’un parallélogramme. À l’atelier des formes, colle deux triangles pareils, et regarde.',
+    'j:jeu-algebre': 'La balance mystère coupe et range des rectangles sans perdre un carreau, comme une pile de cartes que l’on pousse.'
+  });
+  de('s:disque', {
+    's:tranches': 'Pour le disque, on coupe des parts de plus en plus fines. Sous une courbe, on fait pareil avec des rectangles tout minces.',
+    'j:jeu-fractions': 'Une pizza en huit parts, rangées tête-bêche : à la pizzeria, on coupe ; ici, on les déroule pour mesurer le disque.',
+    'j:jeu-formes': 'Un cercle, un rectangle : on croit que ce sont des formes étrangères. En coupant fin, l’une devient presque l’autre.'
+  });
+  de('s:sansfin', {
+    's:tranches': 'Une infinité de morceaux peut remplir un carré, sans déborder. C’est ce qui permet d’ajouter des tranches de plus en plus fines.',
+    'j:jeu-logique': 'Une image qui se contient elle-même, cela ressemble à une énigme du jardin. Pourtant, le compte tombe juste.',
+    'j:jeu-3d-sentier': 'Fais la moitié du sentier, puis la moitié du reste, puis encore la moitié : arrives-tu un jour ? Tes jambes savent que oui.'
+  });
+  de('s:fonctions', {
+    's:tranches': 'Une courbe donne une hauteur à chaque endroit. En additionnant toutes ces hauteurs, tranche par tranche, on trouve la surface dessous.'
+  });
+  de('s:pliage', {
+    's:toupie': 'Le papillon se retrouve quand on le plie, l’étoile de mer quand on la tourne. Voilà deux façons de rester pareil.',
+    'j:jeu-pixel': 'Dans une mosaïque, peins un côté, puis cherche la case jumelle de l’autre côté du pli : l’image devient un papillon.',
+    'j:jeu-flocons': 'Plie, coupe, déplie : un seul coup de ciseaux se retrouve de chaque côté des plis, et le flocon apparaît.',
+    'j:jeu-programme': 'Compléter une figure de l’autre côté d’un pli, sur un quadrillage : c’est une ligne du cahier de l’école, au CE2.'
+  });
+  de('s:carrecoupe', {
+    's:pythagore': 'Un grand carré coupé en quatre, ou rempli de quatre triangles : la surface est la même, et deux façons de compter donnent une règle.'
+  });
+  de('s:sac', {
+    's:millefois': 'Une bille tirée du sac, on ne peut pas la deviner. Mais si l’on recommence mille fois, on devine très bien combien il y en aura.',
+    'j:jeu-hasard': 'À la fête foraine, regarde dans le sac avant de parier : la couleur la plus nombreuse a le plus de chances.',
+    'j:jeu-foire': 'À la foire, une roue tourne sous un drap. On ne voit pas ses couleurs, mais chaque tirage aide à deviner, comme pour un sac fermé.'
+  });
+  de('s:collier', {
+    's:impairs': 'Le collier répète toujours le même morceau. Les coins du carré, eux, grandissent, mais ils suivent une règle aussi.',
+    'j:jeu-rythmes': 'Fort, doux, doux, fort, doux, doux : un rythme est un collier de sons, avec un morceau qui revient.',
+    'j:jeu-programme': 'Trouver ce qui se répète, dire la règle, continuer : c’est une ligne du cahier de l’école, en grande section.'
+  });
+  de('s:paquets', {
+    's:impairs': 'Quatre paquets de quatre font un beau carré. On peut aussi le bâtir coin après coin : un, trois, cinq, puis sept.'
+  });
+  de('s:impairs', {
+    's:doubler': 'D’un coin du carré au suivant, on ajoute toujours deux. Sur l’échiquier, on double, et là, plus rien n’arrête la montagne de grains.',
+    'j:jeu-logique': 'Au jardin des énigmes, une suite cache sa règle. Ici, la règle se voit : chaque coin a deux carreaux de plus.',
+    'j:jeu-pixel': 'Une mosaïque se construit case par case. Essaie coin par coin : le carré grandit, et il reste toujours carré.'
+  });
+  de('s:proportion', {
+    's:doubler': 'Deux fois plus de pain, deux fois plus d’euros : cela monte tout droit. Doubler à chaque case, c’est une tout autre courbe.',
+    's:vase': 'Dans un vase bien droit, deux fois plus d’eau monte deux fois plus haut. S’il a un gros ventre, ce n’est plus vrai.'
+  });
+  de('s:machine', {
+    's:vase': 'La machine avale un nombre et en rend un autre. Le vase aussi : on verse de l’eau, et il répond par une hauteur.'
+  });
+  de('s:doubler', {
+    's:sansfin': 'Doubler mène très vite à des nombres géants. Prendre la moitié, encore et encore, mène tout aussi vite à presque rien.',
+    'j:jeu-echecs': 'Soixante-quatre cases, et une vieille légende : le sage qui offrit ce jeu au roi demanda des grains de blé.',
+    'j:jeu-vivant': 'Au labo, une bactérie se coupe en deux, puis en quatre, puis en huit. L’échiquier de blé grandit de la même façon.'
+  });
+  de('s:entredeux', {
+    'j:jeu-fractions': 'Cinq quarts de pizza, c’est une pizza entière et encore une part : une commande peut dépasser un.',
+    'j:jeu-mesures': 'Entre deux grands traits de la règle, il y en a de petits : mesurer, c’est souvent tomber entre deux nombres.'
+  });
+  de('s:tranches', {
+    'j:jeu-gazette': 'Dans un graphique de journal, des barres côte à côte s’additionnent. Rends-les très fines, et tu mesures sous une courbe.'
+  });
+  de('s:pythagore', {
+    'j:jeu-formes': 'Quatre triangles pareils et un grand carré : une preuve peut être un casse-tête dont les pièces glissent.',
+    'j:jeu-algebre': 'Un carré se découpe en morceaux à la balance mystère. Pythagore joue au même jeu, avec quatre triangles et un trou.'
+  });
+  de('s:memoire', {
+    'j:jeu-foire': 'Cinq piles de suite, et la foire te demande de parier. La pièce a tout oublié ; toi, sauras-tu en faire autant ?',
+    'j:jeu-hasard': 'La roue s’est arrêtée trois fois sur le bleu. Va-t-elle changer ? Elle ne se souvient de rien, et n’a pas d’avis.'
+  });
+  de('s:deuxdes', {
+    'j:jeu-hasard': 'Au stand des dés, trente-six lancers sont possibles : avant de choisir un total, compte de combien de façons il peut sortir.',
+    'j:jeu-foire': 'Une bille tombe entre des clous, à gauche ou à droite. Le milieu a plus de chemins, comme le sept avec deux dés.'
+  });
+  de('s:vase', {
+    'j:jeu-algebre': 'La machine transforme un nombre en un autre, avec une règle. Le vase change l’eau en hauteur, et sa règle est sa forme.',
+    'j:jeu-gazette': 'Dans la gazette, une courbe raconte ce qui a changé. Demande-lui toujours : qu’y a-t-il en bas, et sur le côté ?'
+  });
+  de('t:viens', {
+    'j:jeu-scene': 'Deux mots, et tout change selon ta voix et tes épaules. Entre, et dis « Viens ici » de six façons.'
+  });
+  de('t:ombres', {
+    'j:jeu-scene': 'Une souris plus grande que le chat ? Entre derrière l’écran, et approche-la de la lampe.'
+  });
+  de('t:masque', {
+    'j:jeu-scene': 'Un visage qui ne bouge pas, et pourtant on devine tout. Entre, et fais parler son dos et ses mains.'
+  });
+  de('t:place', {
+    'j:jeu-scene': 'Deux acteurs, un arbre, une lampe. Entre, déplace-les, et regarde ce que le public comprend.'
+  });
+  de('t:piece', {
+    'j:jeu-scene': 'Un faux malade, un faux médecin, et un seul mot : le poumon. Entre, choisis ton rôle, et réponds.'
+  });
+  de('t:valse', {
+    'j:jeu-scene': 'Un, deux, trois, et la salle se met à tourner. Entre dans le bal, et trouve le grand coup.'
+  });
+  de('t:lion', {
+    'j:jeu-scene': 'Dans le lion, il y a deux personnes. Entre dans la fête, et réveille-le au tambour.'
+  });
+  de('t:samba', {
+    'j:jeu-scene': 'On forme un cercle, on tape dans ses mains, et quelqu’un entre au milieu. À toi !'
+  });
+  de('t:sabar', {
+    'j:jeu-scene': 'Le tambour pose une question, et c’est la danseuse qui répond. Entre, et lève les genoux.'
+  });
+  de('t:flamenco', {
+    'j:jeu-scene': 'Douze temps en rond, cinq coups plus forts que les autres. Entre, et trouve-les avec tes mains.'
+  });
+  de('t:kathak', {
+    'j:jeu-scene': 'Des grelots aux chevilles, seize temps, et une statue juste sur UN. Entre dans la cour du palais.'
+  });
+  de('t:devine', {
+    'j:jeu-scene': 'Le rideau est fermé, tu n’as que tes oreilles. Entre, et devine quelle danse se cache derrière.'
+  });
+  de('t:compose', {
+    'j:jeu-scene': 'Quatre cases vides, quatre pas : c’est toi qui décides de l’ordre. Entre, et lève le rideau.'
+  });
+  de('t:bouge', {
+    'j:jeu-scene': 'Un oiseau d’un côté, une cage de l’autre. Entre, fais tourner le disque, et regarde où est l’oiseau.'
+  });
+  de('t:lampe', {
+    'j:jeu-scene': 'Un visage de pierre, une seule lampe. Entre, tourne-la, et fais-en un monstre puis un mystère.'
+  });
+  de('t:cadre', {
+    'j:jeu-scene': 'Léa ne bouge pas, et pourtant elle a l’air perdue, puis géante. Entre, et prends la caméra.'
+  });
+  de('t:bruit', {
+    'j:jeu-scene': 'Au cinéma, le cheval est une noix de coco. Entre chez le bruiteur, et cherche l’objet caché.'
+  });
+  de('t:ordre', {
+    'j:jeu-scene': 'Trois images, et Basile a peur ou devient courageux. Entre, et change-les de place.'
+  });
+  de('t:visage', {
+    'j:jeu-scene': 'Elle a faim, elle est triste ? Entre dans cette vieille expérience, et regarde bien son visage.'
+  });
   if (typeof module === 'object' && module.exports) module.exports = RAISONS; else racine.RAISONS = RAISONS;
 })(this);

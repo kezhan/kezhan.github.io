@@ -123,7 +123,7 @@ dit(pages9 >= 8 && P.length === 6, pages9 + ' grandes pages');
   ['regard', 'chinois', 'lettres'].forEach(function (f) { require(path.join(R, 'ecriture', f + '.js')); });
   var B = require('./belle-donnees.js'), E = global.LettresEcrites || global.window.LettresEcrites, I = require(path.join(R, 'jeu-orthographe', 'images.js')), H = {}, w = { window: {} };
   require('vm').runInNewContext(lit('jeu-anglais/mots.js'), Object.assign(w, { window: w }));
-  H.window = H; require('vm').runInNewContext(lit('jeu-chinois/donnees/caracteres.js'), H); H = H.window ? H.window.HANZI : H.HANZI;
+  H.window = H; require('vm').runInNewContext(lit('jeu-chinois/donnees/caracteres.js'), H); require('vm').runInNewContext(lit('jeu-chinois/donnees/caracteres-pinceau.js'), H); H = H.window ? H.window.HANZI : H.HANZI;
   function sait(t, style, lg) { if (lg === 'zh') return Array.from(t).every(function (c) { return !!H[c]; }); return E.sait(t, style); }
   dit(B.LANGUES.length === 6, 'cahier : six langues');
   B.LANGUES.forEach(function (l) {
@@ -134,6 +134,9 @@ dit(pages9 >= 8 && P.length === 6, pages9 + ' grandes pages');
     }); });
   });
   B.PLUMES.forEach(function (p) { p.mots.forEach(function (m) { dit(sait(m, p.style, p.langue), 'calligraphie « ' + m + ' » : un signe sans modèle'); }); });
+  // les huit gestes de 永 : ils couvrent ses cinq traits, bout à bout, sans trou ; les secrets des outils ont leurs deux longueurs et leur essai
+  (function () { var h = H[B.HUIT.mot], par = {}; dit(!!h && h.strokes.length === 5 && B.HUIT.gestes.length === 8, '永 : cinq traits, huit gestes'); B.HUIT.gestes.forEach(function (g) { dit((par[g.t] || 0) === g.de && g.a > g.de, g.nom + ' : commence où le précédent finit'); par[g.t] = g.a; dit(g.dit.length === 2 && g.dit[0].length < 50 && g.dit[1].length < 130, g.nom + ' : deux longueurs de texte'); }); dit(Object.keys(par).length === 5 && Object.keys(par).every(function (t) { return par[t] >= h.medians[t].length - 1; }), '永 : chaque trait est couvert jusqu’au bout'); })();
+  B.SECRETS.forEach(function (s) { dit(s.dit.length === 2 && s.dit[0].length < 100 && s.dit[1].length < 300 && s.essai.length === 2 && s.essai[0].length < 90 && /<path/.test(s.svg), s.id + ' : textes, essai et dessin'); });
   B.HISTOIRES.forEach(function (h) { dit(h.dit.length === 2 && h.dit[0].length < 80 && h.dit[1].length < 330, h.id + ' : deux longueurs de texte'); dit(sait(h.mot, 'script', h.langue), h.mot + ' : un signe sans modèle'); });
   'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function (c) { dit(sait(c, 'lie') && sait(c, 'script'), 'lettrine ' + c); });
 })();

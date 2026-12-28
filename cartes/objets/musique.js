@@ -1,7 +1,7 @@
 // La lignée « Garder la musique » : la partition, la boîte à musique, le phonographe, le disque de nombres, et l'autre branche, la bande magnétique. Même contrat que calculer.js.
 // Écrire l'ordre des notes, les faire rejouer par une machine, garder la forme d'une voix, la mesurer en nombres, la couper et la recoller.
-import { THREE, M, piece, pave, toile, plat } from './scene.js?v=12';
-import { etiquette, zone, socle, hasard } from './loin.js?v=12';
+import { THREE, M, piece, pave, toile, plat } from './scene.js?v=13';
+import { etiquette, zone, socle, hasard } from './loin.js?v=13';
 const PI = Math.PI, h = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), cyl = (r, l, n = 32, r2) => new THREE.CylinderGeometry(r2 === undefined ? r : r2, r, l, n), boule = (r, n = 24) => new THREE.SphereGeometry(r, n, Math.round(n * .7)), tour = (p, n = 48) => new THREE.LatheGeometry(p.map(q => new THREE.Vector2(...q)), n), nb = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'), s1 = (n, m) => n + ' ' + m + (n > 1 ? 's' : ''), un = l => l[h(0, l.length - 1)], melange = l => { const r = l.slice(); for (let i = r.length - 1; i > 0; i--) { const j = h(0, i); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 const NOTES = ['do', 'ré', 'mi', 'fa', 'sol', 'la'], HZ = [523.25, 587.33, 659.26, 698.46, 783.99, 880], TONS = ['#e2543b', '#f08a2c', '#f2c02c', '#3fa66a', '#2f8fd0', '#9b62c9'], TITRE = '"Baloo 2", system-ui, sans-serif';
 

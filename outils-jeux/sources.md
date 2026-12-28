@@ -2529,6 +2529,32 @@ Lu en résumé de recherche, pas page entière.
 - GPS : premier satellite en 1978, pleine capacité déclarée le 27 avril 1995 (U.S. Air Force) ; la NASA écrit 1993 : https://media.defense.gov/2023/Feb/10/2003159890/-1/-1/1/GPS%20FACTSHEET.PDF . Gladys West : https://spectrum.ieee.org/gladys-west-hidden-figure-gps
 - Calculé : 360 ÷ 24 = 15° par heure ; 4 s font 1 minute d’angle, soit 1 mille marin (1 852 m) à l’équateur ; la lumière fait 300 km en 1 ms.
 
+## La scène (`jeu-scene`), vérifié le 28 décembre 2026
+
+**Les faits** ont été lus dans des extraits de recherche web, presque jamais en page entière. **Les dessins**, les décors, les marionnettes et le visage de pierre sont les nôtres, calculés par le jeu. **Les sons** aussi : tambours, mains, guitare, grelots et bruitages sont calculés, aucun n’est un enregistrement. **Les images vraies** viennent du Cleveland Museum of Art (CC0), chacune regardée ; deux photos sont lues dans `jeu-musee`, avec leur crédit.
+
+- **Viens ici !** Confirmé : Jakobson rapporte l’acteur et les quarante « Ce soir » (« Linguistics and Poetics ») ; c’est un récit de seconde main, et c’est dit.
+- **Les ombres**. Confirmé : wayang, dalang et Unesco (ich.unesco.org) ; Karagöz inscrit en 2009, la mosquée de Bursa donnée comme une légende (yakegm.ktb.gov.tr). Le chat et la souris sont des marionnettes inventées pour le jeu : aucun personnage du wayang ni de Karagöz n’est copié. La taille de l’ombre est un vrai calcul. Photo : `jeu-musee`, FaizAttariqi, CC BY-SA 4.0.
+- **Sans visage**. Confirmé : *terasu* et *kumorasu* (nohgaku.or.jp) ; canevas de la commedia, Isabella Andreini, des femmes en scène dès les années 1560. Images : no-femme.webp (clevelandart.org/art/1955.557), okina.webp (1977.33), no-beshimi.webp (1972.70), pantalon.webp (1948.54), colombine.webp (1927.327).
+- **Le metteur en scène**. Confirmé : la salle des Tuileries, 1770 à 1782 ; l’origine de « cour » et « jardin » est écrite au conditionnel.
+- **À deux voix**. *Le poumon !* est un court extrait du *Malade imaginaire*, acte III, scène 10, Molière, 1673 (domaine public ; theatre-classique.fr, toutmoliere.net). *La clé* et *Qui a mangé la lune ?* sont écrites pour ce jeu. Confirmé : 17 février 1673, quatrième représentation, mort chez lui ; « mort sur scène » est donné comme faux.
+- **La valse**. Confirmé : l’indignation du *Times* en juillet 1816 ; *Le Beau Danube bleu*, 15 février 1867 (vol.at). Air du domaine public.
+- **La danse du lion**. Confirmé : le poème de Bai Juyi, la salade et la fortune (scmp.com, roots.gov.sg). Nian : donné comme une légende. Le rythme est simplifié, sans nom d’école.
+- **Le samba de roda**. Confirmé : Recôncavo, umbigada, *miudinho*, Unesco 2005 (ich.unesco.org). Le trois-trois-deux est une forme simple parmi d’autres.
+- **Le sabar**. Confirmé : tambour, danse et fête ; Doudou Ndiaye Rose, 1930-2015, et les Rosettes ; syllabes et *ceebu jën* (en.wikipedia.org/wiki/Sabar, drumlanguages.sites.uu.nl, MIT). Le rythme du jeu est simplifié : il ne porte pas le nom d’un vrai rythme.
+- **Le flamenco**. Confirmé : douze temps, accents 3, 6, 8, 10 et 12 ; Unesco 2010. Photo : `jeu-musee`, Nxr-at, CC BY-SA 4.0.
+- **Le kathak**. Confirmé : *katha* ; tintal, seize temps, on frappe 1, 5 et 13, 9 est vide. Image : kotah.webp (clevelandart.org/art/2008.297) ; le nom de la danse peinte n’est pas connu, et c’est dit.
+- **Quelle danse ?** Confirmé : Zentner et Eerola, 2010, *PNAS*, bébés de 5 à 24 mois.
+- **Ma danse**. Confirmé : Feuillet, 1700, une écriture mise au point par Beauchamp.
+- **Ça bouge !** Confirmé : Muybridge, 1872 et 1887 ; zootrope vers 1834. Discuté : qui a inventé le thaumatrope. Image : chien.webp, douze photos de « Dread » découpées dans la planche (clevelandart.org/art/1978.97).
+- **Une seule lampe**. Confirmé : des visages familiers moins bien reconnus quand la lumière vient d’en bas (Johnston, Hill et Carman, 1992).
+- **La caméra**. Confirmé : *Citizen Kane*, plancher ouvert et plafonds de tissu (tcm.com, rogerebert.com).
+- **Le bruiteur**. Confirmé : Jack Foley, 1891-1967 (npr.org).
+- **Le montage**. Confirmé en substance : Hitchcock et la bombe sous la table, d’après ses entretiens avec Truffaut ; les durées changent d’un récit à l’autre.
+- **Que ressent-elle ?** Discuté, et dit discuté : la pellicule de Koulechov est perdue, les récits divergent ; un effet plus petit a été retrouvé en 2016. Image : fayoum.webp (clevelandart.org/art/1971.137), un portrait posé sur une momie, au lieu de l’acteur.
+
+**De mémoire**, sans extrait : les notes de l’air de Strauss ; les syllabes du kathak et la forme de ses quatre pas ; la noix de coco, la cellophane, la fécule et la plaque de métal des bruiteurs ; la place des familles gitanes dans le flamenco ; les demi-masques et l’allure de Pantalon, d’Arlequin et de Colombine ; les trois coups ; le fauteuil gardé à la Comédie-Française ; le compte de la soleá ; la cire chaude des portraits du Fayoum ; les lions offerts aux empereurs de Chine ; « dix images par seconde ». Le texte de Molière est lu dans des manuels et n’a pas été comparé mot à mot à une édition savante. Personne qui danse le sabar, le samba, le flamenco, le kathak ou le lion n’a encore relu ces pas.
+
 ## Les grandes œuvres (`jeu-grandes-oeuvres`), vérifié le 28 décembre 2026
 
 **Les images.** Onze œuvres, toutes de vraies images, regardées une par une. Celles du Cleveland Museum of Art et de l’Art Institute of Chicago ont été prises chez eux, sous licence CC0. Les autres sont lues dans `jeu-films/vraies` et `jeu-musee/vraies`, avec leur crédit, sans copie. Aucune œuvre encore protégée. **Les faits** ont été lus dans des extraits de recherche web, jamais en page entière. Les lignes à suivre et les détails à trouver sont notre regard : ils ont été posés sur l’image à la main, puis contrôlés à l’œil.
@@ -2668,6 +2694,37 @@ Les histoires derrière les mots :
 
 **De mémoire, à recouper** : l’origine des mots « génocide » (Raphael Lemkin, 1944), « menhir », « alphabet », « Moyen Âge », juillet et aout ; les dates simples des exercices (règnes, guerres, traités, lois de 1841, 1864, 1884 et 1974, inventions). `outils/refaire-hg.js` refait chaque réponse depuis une liste de faits écrite à part, mais par la même main : il attrape les fautes de frappe et les doubles réponses, pas une erreur de savoir.
 
+## Cinq familles de plus dans la carte des idées (`jeu-notions/{fractions,mesure,figures,hasard,suites}.js`, ticket K2)
+
+Ticket K2, 28 décembre 2026. Aucune page n'a été ouverte : tout a été lu par **extraits de recherche**. Les calculs, les aires et les probabilités montrés sont refaits autrement par `jeu-notions/verifier-maths.js`.
+
+| Ce que dit le jeu | État | Source |
+|---|---|---|
+| Le hamburger d'un tiers de livre, jugé plus petit qu'un quart (A&W, années 1980) | confirmé comme récit de l'entreprise ; aucune étude publiée retrouvée | [Third-pound burger](https://en.wikipedia.org/wiki/Third-pound_burger), [Snopes](https://www.snopes.com), [A&W](https://awrestaurants.com) |
+| Ahmès, les pains à partager, le papyrus Rhind | confirmé | [Rhind Mathematical Papyrus](https://en.wikipedia.org/wiki/Rhind_Mathematical_Papyrus) |
+| La barre de fraction : al-Hassar au XIIe siècle, Fibonacci en 1202 | confirmé | [Al-Hassar](https://en.wikipedia.org/wiki/Al-Hassar), [MAA](https://old.maa.org) |
+| Une feuille A4 pliée garde sa forme : lettre de Lichtenberg, 25 octobre 1786 | confirmé | [Markus Kuhn, Cambridge](https://www.cl.cam.ac.uk/~mgk25/iso-paper.html) |
+| La coudée royale égyptienne | confirmé | [Cubit](https://en.wikipedia.org/wiki/Cubit), [Monnier et al., JAEA](https://revistaselectronicas.ujaen.es) |
+| Didon et la peau de bœuf, dite comme une légende | confirmé | [Byrsa](https://en.wikipedia.org/wiki/Byrsa), [Livius](https://www.livius.org) |
+| Zu Geng compare les solides par tranches, bien avant Cavalieri | confirmé ; la date de 1635 est de mémoire | [MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Zu_Geng/) |
+| La lettre π : William Jones en 1706, puis Euler | confirmé | [History Today](https://www.historytoday.com), [William Jones](https://en.wikipedia.org/wiki/William_Jones_(mathematician)) |
+| Le signe ∫ : Leibniz, 29 octobre 1675 | confirmé | [MacTutor](https://mathshistory.st-andrews.ac.uk) |
+| Ikaria et Kimberella, les premiers animaux à deux côtés pareils | confirmé ; le plus ancien reste discuté | [PMC7149385](https://pmc.ncbi.nlm.nih.gov/articles/PMC7149385/) |
+| Kepler et le flocon à six branches, 1611 | confirmé | [Nature](https://www.nature.com/articles/432953a) |
+| Pascal enfant et les angles du triangle | confirmé comme récit de sa sœur | [MacTutor](https://mathshistory.st-andrews.ac.uk/Extras/Pascal_life/) |
+| La tablette Plimpton 322 | confirmé ; son usage reste discuté | [Plimpton 322](https://en.wikipedia.org/wiki/Plimpton_322), [ISAW](https://isaw.nyu.edu) |
+| « Hasard », sans doute de l'arabe, par un jeu de dés | origine discutée, dite comme telle | [Académie française](https://www.dictionnaire-academie.fr/article/A9H0231) |
+| Kerrich : 10 000 lancers, 5 067 faces | confirmé | [John Edmund Kerrich](https://en.wikipedia.org/wiki/John_Edmund_Kerrich) |
+| Monte-Carlo, 18 août 1913 : le noir 26 fois de suite | confirmé | [Gambler's fallacy](https://en.wikipedia.org/wiki/Gambler%27s_fallacy) |
+| Galilée compte les façons de faire 9 et 10 avec trois dés | confirmé | [Université d'York](https://www.york.ac.uk/depts/maths/histstat/galileo.htm) |
+| Perles de Blombos, dessin de 73 000 ans | confirmé pour le dessin ; le nombre de coquillages est de mémoire | [PubMed 30209394](https://pubmed.ncbi.nlm.nih.gov/30209394/) |
+| « Calcul » vient de *calculus*, petit caillou | confirmé | [Académie française](https://www.dictionnaire-academie.fr/article/A9C0271) |
+| Sissa et l'échiquier, dit comme une légende ; écrit en 1256 | confirmé | [Wheat and chessboard problem](https://en.wikipedia.org/wiki/Wheat_and_chessboard_problem) |
+| Oresme dessine ce qui change | confirmé ; « l'aire est le chemin » est de mémoire | [Nicole Oresme](https://en.wikipedia.org/wiki/Nicole_Oresme) |
+| Zénon : la moitié, puis la moitié du reste | confirmé | [IEP](https://iep.utm.edu/zenos-paradoxes/) |
+
+**De mémoire, à recouper** : « fraction » de *frangere* (briser) ; d'Alembert et ses trois cas pour deux lancers ; Eric Christensen, le compagnon de Kerrich ; un grain de blé d'environ 0,05 g et une récolte mondiale d'environ 800 millions de tonnes par an ; les cailloux des élèves de Pythagore ; les petites choses de la vraie vie (encadré « Dans la vraie vie »). **Les années du programme** : les lignes marquées « relire » n'ont pas été relues dans les textes officiels, et la page le dit.
+
 ## « Voler » (`cartes/objets/voler.js`, 28/12/2026)
 - Cerf-volant, Chine, premières traces écrites vers 200 av. J.-C. ; signaux et distances : https://blogs.loc.gov/folklife/2017/03/kites-rise-on-the-wind/ , https://www.guinnessworldrecords.com/world-records/760239-first-kites , https://www.kite.org/about-kites/history-of-kites/ . L’oiseau de bois de Lu Ban : tradition discutée, la carte le dit.
 - Versailles, 19 septembre 1783 (mouton, canard, coq), puis 21 novembre, 25 minutes : https://en.chateauversailles.fr/discover/history/key-dates/first-hot-air-balloon-flight et https://www.aps.org/apsnews/2006/11/this-month-in-physics-history
@@ -2676,3 +2733,31 @@ Les histoires derrière les mots :
 - Cornu, 13 novembre 1907, vol discuté ; Sikorsky, VS-300, 14 septembre 1939 : https://migflug.com/afterburner/who-invented-the-helicopter-leonardo-cornu-breguet-focke-sikorsky/ et https://en.wikipedia.org/wiki/Cornu_helicopter
 - Ingenuity, 19 avril 2021, tissu des frères Wright, 2 400 tours par minute environ contre 450 à 500 sur Terre : https://www.jpl.nasa.gov/news/nasas-ingenuity-mars-helicopter-succeeds-in-historic-first-flight/ et https://www.cbsnews.com/news/mars-ingenuity-helicopter-nasa-maiden-flight/
 - Simplifié pour le jeu, et non mesuré : le fil à 30 degrés par vent léger (la moitié de la hauteur) et à 53 degrés par vent fort (le triangle 3, 4, 5) ; un feu par animal ; 4 mètres pour 1 mètre avec l’aile bombée, 2 avec l’aile plate ; l’hélicoptère qui décolle à 2. De mémoire, à recouper : 40 pour 1 chez les très bons planeurs, petit rotor environ 5 fois plus rapide. Calculé : environ 250 grammes portés par mètre cube d’air chauffé vers 100 degrés.
+
+## « Aller sur la terre » (`cartes/objets/rouler.js`, 28/12/2026)
+- Sable mouillé, environ deux fois moins de force ; Djehoutihotep, 172 hommes, vers 1900 av. J.-C. : https://iop.uva.nl/content/news/2014/00/prl-egyptian-pyramids.html et https://www.cbsnews.com/news/the-secret-behind-how-ancient-egyptians-moved-pyramid-stones . Le sens du geste est discuté : https://sites.uwm.edu/nosonovs/?p=665
+- Roue de Ljubljana, 5 100 à 5 350 ans : https://en.wikipedia.org/wiki/Ljubljana_Marshes_Wheel ; pot de Bronocice : https://en.wikipedia.org/wiki/Bronocice_pot
+- Trevithick, 21 février 1804, 10 tonnes, 70 personnes, 5 wagons, environ 8 km/h : https://museum.wales/articles/1012/ et https://www.guinnessworldrecords.com/world-records/454107-first-steam-locomotive-to-run-on-rails
+- Acier sur acier contre pneu sur route : 3 à 5 fois moins selon l’Encyclopedia.com, environ 10 fois moins selon https://www.scienceabc.com/eyeopeners/why-are-train-wheels-metal-and-car-wheels-rubber.html ; la carte dit « plusieurs fois moins, souvent près de dix ».
+- Birmingham 1984, Shanghai 2004, 603 km/h le 21 avril 2015 : https://en.wikipedia.org/wiki/Maglev . L’attraction à Shanghai, le réglage par ordinateur et la longue ligne japonaise : de mémoire, à recouper.
+- Drais, 12 juin 1817 : https://artsandculture.google.com/story/xgVhIoWklpvSLQ ; pédales, années 1860, même exposition ; Rover de Starley, 1885 : https://collection.sciencemuseumgroup.org.uk/objects/co25833/rover-safety-bicycle-1885
+- Simplifié pour le jeu, et non mesuré : 4 personnes par pierre au sec, 2 au mouillé ; les wagons de couleur ne sont pas ceux de 1804 ; une roue de vélo de 2 mètres de tour (en vrai, un peu plus) ; les aimants du jeu se repoussent.
+
+## Les liens entre objets, gens et moments (`cartes/objets/liens.js`, 28/12/2026)
+- Chaque raison reprend ce que disent déjà, avec leur source, `cartes/objets/donnees.js`, `univers/geants.js` et `univers/epoques.js`. De mémoire, à recouper : les horloges des satellites tiennent compte de la relativité d’Einstein.
+
+## La calligraphie corrigée : la plume, le pinceau, 永 (`ecriture/`, `jeu-ecriture/belle.html`), ticket A15
+
+Les pages elles-mêmes n’ont pas pu être ouvertes : seuls des extraits de recherche ont été lus.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Les huit gestes de 永 et leurs vieux noms : 侧, 勒, 努, 趯, 策, 掠, 啄, 磔 | confirmé | [Eight Principles of Yong](https://en.wikipedia.org/wiki/Eight_Principles_of_Yong), [永字八法, zdic](https://www.zdic.net/hant/永字八法) | extrait |
+| Les images (l’oiseau qui se penche, la bride, l’effort, le coup de pied, la cravache, l’oiseau, picorer, s’étaler) | traditionnelles, dites comme des images | [人民号](https://www.peopleapp.com/rmharticle/30016600056), zdic | extrait |
+| Qui a eu l’idée (Wang Xizhi, le moine Zhiyong, Zhang Xu…) | non confirmé : les récits diffèrent ; le jeu dit « personne n’en est sûr » | les mêmes | extrait |
+| 永 : cinq traits à l’école, leur ordre et leur forme | confirmé | [hanzi-writer-data 2.0.1](https://registry.npmjs.org/hanzi-writer-data) | données |
+| 永 veut dire « longtemps, toujours » | confirmé | [永, zdic](https://www.zdic.net/hans/永) | extrait |
+| Plume large : bec plat, angle constant, le sens du trait fait l’épaisseur ; plume pointue : la pression en descendant | confirmé | [Pen nib](https://en.wikipedia.org/wiki/Nib_(pen)), [Scribblers](https://www.scribblers.co.uk) | extrait |
+| Pinceau droit : la pointe au milieu du trait (中锋), des bords nets | confirmé | [人民号](https://www.peopleapp.com/rmharticle/30009936747) | extrait |
+| Liu Gongquan : « le cœur droit, le pinceau droit » | anecdote racontée bien après : dite « on raconte » | recherches en chinois | extrait |
+| Écrire à l’eau sur le sol des parcs (地书) | confirmé ; né dans les années 1980 ou 1990, selon les sources : le jeu ne donne pas de date | [Language Log](https://languagelog.ldc.upenn.edu/nll/?p=13278) | extrait |
