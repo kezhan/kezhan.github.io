@@ -30,14 +30,12 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [W1](tickets/W1.md) Penser à tout : ce qui manque encore
 
 ## Mathématiques et logique
-- [K2](tickets/K2.md) Carte des idées : les autres notions
 
 ## Sciences
 - [H8](tickets/H8.md) Les grandes découvertes
 
 ## Culture, au-delà du programme
 - [H4](tickets/H4.md) Philosophie
-- [H9](tickets/H9.md) Théâtre, danse, cinéma
 
 ## Musique et empathie
 - [M2](tickets/M2.md) Jouer ensemble
@@ -64,6 +62,10 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR17](tickets/GR17.md) La scène, plus loin : visages vus d’en bas, vraies marionnettes, d’autres danses
+- [M6](tickets/M6.md) La scène : faire relire les six danses par des personnes qui les dansent
+- [K22](tickets/K22.md) Carte des idées : cinq idées de plus sur les fractions et les formes
+- [K23](tickets/K23.md) Carte des idées : relire les lignes du programme des cinq familles de K2
 - [A17](tickets/A17.md) calligraphie au pinceau : essayer avec de vraies mains, et mieux voir le crochet oublié
 - [M5](tickets/M5.md) Les cordes, plus loin
 - [H16](tickets/H16.md) Les grandes œuvres : une meilleure photo, un personnage à déplacer

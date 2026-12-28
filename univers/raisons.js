@@ -1924,5 +1924,62 @@
     'j:jeu-algebre': 'La machine transforme un nombre en un autre, avec une règle. Le vase change l’eau en hauteur, et sa règle est sa forme.',
     'j:jeu-gazette': 'Dans la gazette, une courbe raconte ce qui a changé. Demande-lui toujours : qu’y a-t-il en bas, et sur le côté ?'
   });
+  de('t:viens', {
+    'j:jeu-scene': 'Deux mots, et tout change selon ta voix et tes épaules. Entre, et dis « Viens ici » de six façons.'
+  });
+  de('t:ombres', {
+    'j:jeu-scene': 'Une souris plus grande que le chat ? Entre derrière l’écran, et approche-la de la lampe.'
+  });
+  de('t:masque', {
+    'j:jeu-scene': 'Un visage qui ne bouge pas, et pourtant on devine tout. Entre, et fais parler son dos et ses mains.'
+  });
+  de('t:place', {
+    'j:jeu-scene': 'Deux acteurs, un arbre, une lampe. Entre, déplace-les, et regarde ce que le public comprend.'
+  });
+  de('t:piece', {
+    'j:jeu-scene': 'Un faux malade, un faux médecin, et un seul mot : le poumon. Entre, choisis ton rôle, et réponds.'
+  });
+  de('t:valse', {
+    'j:jeu-scene': 'Un, deux, trois, et la salle se met à tourner. Entre dans le bal, et trouve le grand coup.'
+  });
+  de('t:lion', {
+    'j:jeu-scene': 'Dans le lion, il y a deux personnes. Entre dans la fête, et réveille-le au tambour.'
+  });
+  de('t:samba', {
+    'j:jeu-scene': 'On forme un cercle, on tape dans ses mains, et quelqu’un entre au milieu. À toi !'
+  });
+  de('t:sabar', {
+    'j:jeu-scene': 'Le tambour pose une question, et c’est la danseuse qui répond. Entre, et lève les genoux.'
+  });
+  de('t:flamenco', {
+    'j:jeu-scene': 'Douze temps en rond, cinq coups plus forts que les autres. Entre, et trouve-les avec tes mains.'
+  });
+  de('t:kathak', {
+    'j:jeu-scene': 'Des grelots aux chevilles, seize temps, et une statue juste sur UN. Entre dans la cour du palais.'
+  });
+  de('t:devine', {
+    'j:jeu-scene': 'Le rideau est fermé, tu n’as que tes oreilles. Entre, et devine quelle danse se cache derrière.'
+  });
+  de('t:compose', {
+    'j:jeu-scene': 'Quatre cases vides, quatre pas : c’est toi qui décides de l’ordre. Entre, et lève le rideau.'
+  });
+  de('t:bouge', {
+    'j:jeu-scene': 'Un oiseau d’un côté, une cage de l’autre. Entre, fais tourner le disque, et regarde où est l’oiseau.'
+  });
+  de('t:lampe', {
+    'j:jeu-scene': 'Un visage de pierre, une seule lampe. Entre, tourne-la, et fais-en un monstre puis un mystère.'
+  });
+  de('t:cadre', {
+    'j:jeu-scene': 'Léa ne bouge pas, et pourtant elle a l’air perdue, puis géante. Entre, et prends la caméra.'
+  });
+  de('t:bruit', {
+    'j:jeu-scene': 'Au cinéma, le cheval est une noix de coco. Entre chez le bruiteur, et cherche l’objet caché.'
+  });
+  de('t:ordre', {
+    'j:jeu-scene': 'Trois images, et Basile a peur ou devient courageux. Entre, et change-les de place.'
+  });
+  de('t:visage', {
+    'j:jeu-scene': 'Elle a faim, elle est triste ? Entre dans cette vieille expérience, et regarde bien son visage.'
+  });
   if (typeof module === 'object' && module.exports) module.exports = RAISONS; else racine.RAISONS = RAISONS;
 })(this);
