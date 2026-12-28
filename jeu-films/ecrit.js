@@ -8,7 +8,10 @@
 (function (racine) {
   'use strict';
   var CHINOIS = { '人': [[[150, 18], [146, 90], [112, 190], [18, 285]], [[150, 105], [190, 200], [286, 282]]] };
-  var SIGNES = { '<': [[[165, -265], [25, -150], [165, -35]]], '>': [[[25, -265], [165, -150], [25, -35]]], '=': [[[20, -200], [180, -200]], [[20, -100], [180, -100]]] };
+  var SIGNES = { '<': [[[165, -265], [25, -150], [165, -35]]], '>': [[[25, -265], [165, -150], [25, -35]]], '=': [[[20, -200], [180, -200]], [[20, -100], [180, -100]]],
+    // la tête de bœuf du Sinaï (les cornes, puis la tête) et l'alef des Phéniciens (la tête couchée, en deux traits, puis la barre) : le film « boeuf »
+    'bœuf': [[[20, -290], [22, -250], [40, -215], [75, -195], [140, -190], [205, -195], [240, -215], [258, -250], [260, -290]], [[75, -195], [85, -130], [110, -60], [140, -15], [170, -60], [195, -130], [205, -195]]],
+    'alef': [[[270, -245], [20, -150]], [[20, -150], [270, -55]], [[165, -285], [165, -15]]] };
   function boite(tr) { var b = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 }; tr.forEach(function (t) { t.forEach(function (p) { b.x0 = Math.min(b.x0, p.x); b.x1 = Math.max(b.x1, p.x); b.y0 = Math.min(b.y0, p.y); b.y1 = Math.max(b.y1, p.y); }); }); return b; }
   function pas(pts, n) { var o = [pts[0]], i, a, b, d, k, j; for (i = 1; i < pts.length; i++) { a = pts[i - 1]; b = pts[i]; d = Math.hypot(b.x - a.x, b.y - a.y); k = Math.max(1, Math.ceil(d / n)); for (j = 1; j <= k; j++) o.push({ x: a.x + (b.x - a.x) * j / k, y: a.y + (b.y - a.y) * j / k }); } return o; }
   function modele(mot, style) {

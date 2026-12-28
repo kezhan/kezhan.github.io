@@ -32,7 +32,7 @@
       'jeu-defi': 'Un défi chaque jour', 'jeu-atelier-robot': 'L’atelier du robot', 'jeu-vivant': 'Le labo du vivant', 'jeu-chimie': 'Le labo de la matière', 'jeu-algebre': 'La balance mystère', 'jeu-olympiades': 'Les olympiades des animaux', 'jeu-karate': 'Le dojo de karaté', 'jeu-sports': 'Le tour du monde des sports', 'jeu-danse': 'Le studio de danse', 'jeu-spectacle': 'Le carnet de spectacles', 'jeu-carnet-musique': 'Le carnet de musique', 'jeu-instruments': 'Le kiosque des instruments', 'jeu-son': 'Le labo des sons', 'jeu-notes': 'La note en vrai', 'jeu-foire': 'La foire aux mille lancers', 'jeu-gazette': 'La gazette des chiffres', 'jeu-enquetes': 'Le bureau des enquêtes', 'jeu-philo': 'Le carrefour des questions', 'jeu-flocons': 'La fabrique de flocons', 'jeu-marche-noel': 'Le marché de Noël', 'jeu-tournee-traineau': 'La tournée du traîneau'
     },
     jeux: {
-      'jeu-programme': [0, 'Les lignes de maths, de la grande section au CE2, et de français, du CP au CE2.', [], [], 'Le cahier'],
+      'jeu-programme': [0, 'Les lignes de maths, de la grande section au CM1, et de français, du CP au CE2.', [], [], 'Le cahier'],
       'jeu-notions': [0, 'Voir une même idée grandir, de la maternelle à l’université.', ['sens', 'fois', 'posee'], [['m2', 'Comprendre le sens de la multiplication.']], 'coccinelle'],
       'academia': [0, 'Une aventure où chaque combat se gagne en répondant juste.', [], [], 'Ombre'],
       'jeu-calcul': [0, 'Le calcul dans la tête, avec des ruses.', ['tables', 'pm2', 'pm10', 'complement', 'plus9', 'doubles'], [], 'dizaine'],
@@ -136,7 +136,7 @@
       'jeu-notes': [5, 'Mesurer une note et la fabriquer pour de vrai. Au-delà du programme.', [], [], 'fréquence'],
       'jeu-couleurs': [8, 'Mélanger la peinture, puis la lumière.', [], [], 'mélange'],
       'jeu-musee': [8, 'Découvrir soixante œuvres du monde entier, et qui a inspiré qui. Au-delà du programme.', [], [], 'œuvre'],
-      'jeu-films': [8, 'Voir une œuvre de près, ou une idée de maths et de sciences que l’on fait bouger.', [], [['s', 'Interpréter l’alternance du jour et de la nuit du point de vue d’un observateur sur Terre']], 'regard'],
+      'jeu-films': [8, 'Voir une œuvre de près, faire bouger une idée, ou comprendre un arc-en-ciel.', [], [['s', 'Interpréter l’alternance du jour et de la nuit du point de vue d’un observateur sur Terre']], 'regard'],
       'jeu-regards': [8, 'Montrer une même pomme de douze façons, changer un même air. Au-delà du programme.', [], [], 'regard'],
       'jeu-artistes': [8, 'Peindre à la manière des artistes.', [], [], 'tableau'],
       'jeu-dessin': [8, 'Voir les formes dans un objet, puis dessiner étape par étape.', ['formes'], [], 'étape'],
@@ -160,14 +160,17 @@
       'jeu-tournee-traineau': [5, 'Préparer tous les ordres avant de faire partir le traîneau.', ['code'], [['s', 'Commander un robot avec des consignes simples en programmant un déplacement.']], 'ordre']
     }
   };
-  // les lignes qui n'existent qu'au CE1 ou au CE2 (cahier de l'école) : les jeux qui les travaillent aussi, en plus de celui écrit à côté de la ligne
+  // les lignes qui n'existent qu'à partir du CE1 (cahier de l'école) : les jeux qui les travaillent aussi, en plus de celui écrit à côté de la ligne
   monde.LiensJeux.suite = {
     egalfrac: ['jeu-fractions', 'jeu-patisserie'], mesfrac: ['jeu-fractions', 'jeu-mesures'], compfrac: ['jeu-fractions', 'jeu-patisserie'], addfrac: ['jeu-fractions', 'jeu-patisserie'],
     foisposee: ['jeu-tables'], division: ['jeu-tables', 'jeu-patisserie'], tablesx: ['jeu-tables', 'jeu-3d-sentier'], fois10: ['jeu-tables'], moins9: ['jeu-3d-sentier', 'jeu-calcul'], fois48: ['jeu-tables'], foisdiz: ['jeu-tables'], produit: ['jeu-tables'],
     pb4: ['jeu-tables', 'jeu-algebre'], pb5: ['jeu-calcul', 'jeu-algebre'], pb6: ['jeu-logique', 'jeu-hasard'], tracerseg: ['jeu-mesures'], perimetre: ['jeu-mesures', 'jeu-formes'], perimregle: ['jeu-mesures', 'jeu-formes'], compas: ['jeu-formes'],
     contenances: ['jeu-mesures', 'jeu-patisserie'], unitescont: ['jeu-mesures', 'jeu-patisserie'], litre: ['jeu-mesures', 'jeu-patisserie'], addeuro: ['jeu-monnaie', 'jeu-marche-noel'], souseuro: ['jeu-monnaie', 'jeu-marche-noel'],
     uniteduree: ['jeu-horloge', 'jeu-calendrier'], durees: ['jeu-horloge', 'jeu-calendrier'], pbduree: ['jeu-horloge'], patron: ['jeu-3d-cubes'],
-    codage: ['jeu-formes'], proprietes: ['jeu-formes', 'jeu-dessin'], axes: ['jeu-flocons', 'jeu-pixel'], symetrie: ['jeu-pixel', 'jeu-flocons'], lirebarres: ['jeu-hasard', 'jeu-meteo'], pbdonnees: ['jeu-hasard']
+    codage: ['jeu-formes'], proprietes: ['jeu-formes', 'jeu-dessin'], axes: ['jeu-flocons', 'jeu-pixel'], symetrie: ['jeu-pixel', 'jeu-flocons'], lirebarres: ['jeu-hasard', 'jeu-meteo'], pbdonnees: ['jeu-hasard'],
+    relation: ['jeu-calcul'], arrondi: ['jeu-calcul'], fracplus: ['jeu-fractions', 'jeu-patisserie'], fracent: ['jeu-fractions'], fracdroite: ['jeu-fractions'], dixiemes: ['jeu-fractions', 'jeu-monnaie'], virgule: ['jeu-monnaie', 'jeu-mesures'], decicomp: ['jeu-monnaie', 'jeu-mesures'], decifois: ['jeu-mesures'],
+    multiples: ['jeu-tables'], deciadd: ['jeu-monnaie'], decisous: ['jeu-monnaie'], divreste: ['jeu-tables', 'jeu-patisserie'], motif: ['jeu-codes', 'jeu-logique'], prop: ['jeu-patisserie', 'jeu-monnaie'], proportion: ['jeu-patisserie', 'jeu-cuisine'],
+    mesurer: ['jeu-mesures'], aire: ['jeu-mesures', 'jeu-pixel'], prix: ['jeu-monnaie', 'jeu-marche-noel'], angles: ['jeu-formes'], perp: ['jeu-formes', 'jeu-dessin'], cercle: ['jeu-formes'], chances: ['jeu-hasard'], boucle: ['jeu-robot', 'jeu-atelier-robot']
   };
   // les jeux d'une ligne du cahier, dans l'ordre du tableau
   monde.LiensJeux.pour = function (ligne) { var J = monde.LiensJeux.jeux; var t = Object.keys(J).filter(function (k) { return J[k][2].indexOf(ligne) >= 0; }); return t.concat((monde.LiensJeux.suite[ligne] || []).filter(function (k) { return t.indexOf(k) < 0; })); };

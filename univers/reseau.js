@@ -2,6 +2,7 @@
  * S (facultatif) : les étoiles des jeux (etoiles.js) et les fils écrits à la main (fils.js). Sans lui, ou s'il manque un fichier, le reste marche.
  * étoiles : d: domaine, j: jeu (joueurs/liens.js), s: savoir-faire (jeu-notions/), c: carte (cartes/cartes.js), g: personne (geants.js), moi : l'enfant.
  * fils : { a, b, dit, retour, force, source } ; « dit » explique le lien de a vers b, « retour » de b vers a (la même phrase si elle est vide). raison(de, vers) rend la bonne.
+ * raisons.js remplace les phrases toutes faites (marque toute: 1) par une raison écrite, sans rien changer d'autre. ordre(x, y) rend les deux étoiles dans le sens où la phrase se lit : « A prépare B » se dessine A puis B, d'où qu'on vienne.
  * Un fil sans raison n'existe pas : une carte et un jeu qui vont ensemble sans phrase écrite (fils.js) servent seulement à gagner la carte (cartesDuJeu).
  * autour(étoile, combien, petit) : les voisines à montrer, sept au plus, trois au plus par place, rangées en quatre places : vient, sert, essai, pareil. chemin(a, b) : le plus court, sans passer par l'enfant ni, si possible, par un domaine. */
 (function () {
@@ -16,21 +17,23 @@
     Object.keys(L.jeux).forEach(function (d) { var x = L.jeux[d]; if (!L.noms[d]) return; etoile('j:' + d, { sorte: 'jeu', nom: L.noms[d], dit: x[1], dom: x[0], lien: '../' + d + '/', image: '../jeux/apercus/' + d + '.jpg' }); fil('d:' + x[0], 'j:' + d, '« ' + L.noms[d] + ' » est rangé dans « ' + L.domaines[x[0]] + ' ».'); });
     N.notions.forEach(function (n) { n.cases.forEach(function (c) { etoile('s:' + c.id, { sorte: 'savoir', nom: c.nom, dit: c.idee, dom: n.matiere === 'Physique' || n.matiere === 'Sciences de la vie' ? 4 : 0, notion: n.nom, niv: c.niv, lien: '../jeu-notions/#' + c.id }); }); });
     N.notions.forEach(function (n) { n.cases.forEach(function (c) {
-      c.avant.forEach(function (a) { fil('s:' + a, 's:' + c.id, '« ' + c.nom + ' » s’appuie sur « ' + T['s:' + a].nom + ' ».', { force: 60, avant: 's:' + a }); });
+      c.avant.forEach(function (a) { fil('s:' + a, 's:' + c.id, '« ' + c.nom + ' » s’appuie sur « ' + T['s:' + a].nom + ' ».', { force: 60, avant: 's:' + a, toute: 1 }); });
       if (!c.avant.length) fil('d:' + T['s:' + c.id].dom, 's:' + c.id, '« ' + n.nom + ' » commence par cette idée : « ' + c.nom + ' ».');
-      (c.jeux || []).forEach(function (j) { var d = 'j:' + j[0].split('/')[0]; if (T[d]) fil('s:' + c.id, d, 'Pour t’entraîner à « ' + c.nom + ' » : joue à « ' + T[d].nom + ' ».', { retour: '« ' + T[d].nom + ' » fait travailler cette idée : « ' + c.nom + ' ».', force: 50 }); });
+      (c.jeux || []).forEach(function (j) { var d = 'j:' + j[0].split('/')[0]; if (T[d]) fil('s:' + c.id, d, 'Pour t’entraîner à « ' + c.nom + ' » : joue à « ' + T[d].nom + ' ».', { retour: '« ' + T[d].nom + ' » fait travailler cette idée : « ' + c.nom + ' ».', force: 50, toute: 1 }); });
     }); });
     C.forEach(function (c) { if (G.gens[c.id]) return; var j = (G.cartes[c.id] || '').split(' ').filter(Boolean); if (!j.length) throw new Error('carte sans jeu : ' + c.id); j = j.map(function (x) { return 'j:jeu-' + x; });
       etoile('c:' + c.id, { sorte: 'carte', nom: c.nom.replace(/'/g, '’'), dit: c.decrit || c.fait, dom: T[j[0]] ? T[j[0]].dom : 4, carte: c.id, lien: '../cartes/#' + c.id, image: '../cartes/images/' + c.id + '.webp' }); j.forEach(function (x) { var dit = (H.cartes[c.id] || {})[x.slice(6)]; if (dit) fil('c:' + c.id, x, dit, { force: 55 }); else pre('c:' + c.id, x); }); });
     var carte = {}; C.forEach(function (c) { carte[c.id] = 1; });
     Object.keys(G.gens).forEach(function (g) { var x = G.gens[g], p = T[x[4][0]]; if (!p) throw new Error('lien perdu : ' + g); etoile('g:' + g, { sorte: 'gens', nom: x[0], an: x[1], quand: x[2], dit: x[3], dom: p.dom, carte: carte[g] ? g : '', lien: carte[g] ? '../cartes/#' + g : '', image: 'visages/' + g + '.webp' }); });
-    Object.keys(G.gens).forEach(function (g) { G.gens[g][4].forEach(function (x) { var q = G.gens[g][0]; fil(x, 'g:' + g, 'Derrière « ' + T[x].nom + ' », il y a quelqu’un : ' + q + '.', { retour: x[0] === 'j' ? 'Dans « ' + T[x].nom + ' », on marche sur les pas de ' + q + '.' : q + ' a ouvert le chemin vers « ' + T[x].nom + ' ».', force: 65 }); }); });
-    Object.keys(E.savoirs).forEach(function (s) { var o = E.savoirs[s]; Object.keys(o.gens).forEach(function (k) { fil('s:' + k, 'g:' + o.gens[k][0], o.gens[k][1]); }); Object.keys(o.pouvoirs).forEach(function (p) { fil('c:' + p, 's:' + N.notions.filter(function (n) { return n.id === s; })[0].cases[0].id, 'La carte « ' + T['c:' + p].nom + ' » devient plus forte quand tu comprends cette idée.', { retour: 'Comprends cette idée, et la carte « ' + T['c:' + p].nom + ' » devient plus forte.', force: 40 }); }); });
+    Object.keys(G.gens).forEach(function (g) { G.gens[g][4].forEach(function (x) { var q = G.gens[g][0]; fil(x, 'g:' + g, 'Derrière « ' + T[x].nom + ' », il y a quelqu’un : ' + q + '.', { retour: x[0] === 'j' ? 'Dans « ' + T[x].nom + ' », on marche sur les pas de ' + q + '.' : q + ' a ouvert le chemin vers « ' + T[x].nom + ' ».', force: 65, toute: 1 }); }); });
+    Object.keys(E.savoirs).forEach(function (s) { var o = E.savoirs[s]; Object.keys(o.gens).forEach(function (k) { fil('s:' + k, 'g:' + o.gens[k][0], o.gens[k][1]); }); Object.keys(o.pouvoirs).forEach(function (p) { fil('c:' + p, 's:' + N.notions.filter(function (n) { return n.id === s; })[0].cases[0].id, 'La carte « ' + T['c:' + p].nom + ' » devient plus forte quand tu comprends cette idée.', { retour: 'Comprends cette idée, et la carte « ' + T['c:' + p].nom + ' » devient plus forte.', force: 40, toute: 1 }); }); });
     G.ponts.forEach(function (x) { fil('j:' + x[0], 'j:' + x[1], x[2], { force: 60 }); });
     G.suites.forEach(function (x) { fil('g:' + x[0], 'g:' + x[1], x[2], { suite: 1, source: x[3], de: 'g:' + x[0], force: 70 }); });
     // les étoiles des jeux, puis les fils écrits à la main : ils remplacent une phrase toute faite, jamais l'inverse
     neuf = 1; if (S && S.savoirs) { S.savoirs.etoiles.forEach(function (x) { etoile(x.id, x); }); S.savoirs.fils.forEach(function (x) { fil(x[0], x[1], x[2], Object.assign({ retour: x[3] }, x[4])); }); }
-    H.fils.forEach(function (x) { fil(x[0], x[1], x[2], { retour: x[3] || '', force: 100, main: 1, sert: x[4] === 'sert' }); });
+    H.fils.forEach(function (x) { fil(x[0], x[1], x[2], { retour: x[3] || '', force: 100, main: 1, toute: 0, sert: x[4] === 'sert' }); });
+    var R = S && S.raisons || {}; Object.keys(R).forEach(function (a) { Object.keys(R[a]).forEach(function (b) { var f = cles[a < b ? a + '|' + b : b + '|' + a]; if (!f || !f.toute) { perdus.push(a + ' - ' + b); return; } f.a = a; f.b = b; f.dit = R[a][b]; f.retour = ''; f.toute = 0; f.ecrit = 1; }); });
+    function ordre(a, b) { var f = cles[a < b ? a + '|' + b : b + '|' + a]; return f && f.a !== a && !f.retour ? [b, a] : [a, b]; }
     function raison(a, b) { var f = cles[a < b ? a + '|' + b : b + '|' + a]; return !f ? '' : f.a === a ? f.dit : f.retour || f.dit; }
     // de quel côté se range y, vu de x : vient (d'où ça vient), sert (à quoi ça sert), essai (à essayer), pareil (ça ressemble à)
     function cote(x, y, f) {
@@ -67,7 +70,7 @@
       }
       return r;
     }
-    return { raison: raison, voisines: voisines, autour: autour, perdus: perdus, cartesDuJeu: cartesDuJeu, etoiles: T, fils: F, voisins: V, fil: fil, etoile: etoile, entre: function (a, b) { return cles[a < b ? a + '|' + b : b + '|' + a]; }, chemin: chemin };
+    return { raison: raison, ordre: ordre, voisines: voisines, autour: autour, perdus: perdus, cartesDuJeu: cartesDuJeu, etoiles: T, fils: F, voisins: V, fil: fil, etoile: etoile, entre: function (a, b) { return cles[a < b ? a + '|' + b : b + '|' + a]; }, chemin: chemin };
   }
   if (typeof module === 'object') module.exports = reseau; if (typeof window === 'object') window.reseau = reseau;
 })();

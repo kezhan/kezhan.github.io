@@ -13,7 +13,7 @@
 - `jeu-mesures` (Mesurer) Mesurer une longueur, peser, verser.
 - `jeu-3d-sentier` (Nombres et calcul) Des calculs qui suivent le niveau, en sautant d’île en île.
 - `jeu-hasard` (Nombres et calcul) Trier, compter, lire un diagramme, comparer des chances.
-- `jeu-programme` (Nombres et calcul) Les lignes de maths, de la grande section au CE2, et de français, du CP au CE2.
+- `jeu-programme` (Nombres et calcul) Les lignes de maths, de la grande section au CM1, et de français, du CP au CE2.
 - `jeu-notions` (Nombres et calcul) Voir une même idée grandir, de la maternelle à l’université.
 
 ## Lire et écrire
@@ -127,7 +127,7 @@
 - `jeu-dessin` (Musique et arts) Voir les formes dans un objet, puis dessiner étape par étape.
 - `jeu-pixel` (Formes et espace) Copier sur un quadrillage, faire une symétrie.
 - `jeu-artistes` (Musique et arts) Peindre à la manière des artistes.
-- `jeu-films` (Musique et arts) Voir une œuvre de près, ou une idée de maths et de sciences que l’on fait bouger.
+- `jeu-films` (Musique et arts) Voir une œuvre de près, faire bouger une idée, ou comprendre un arc-en-ciel.
 - `jeu-studio` (Musique et arts) Fabriquer un dessin animé image par image.
 - `jeu-robot` (Techniques et numérique) Donner des ordres précis, corriger ses erreurs.
 - `jeu-atelier-robot` (Techniques et numérique) Prévoir un trajet, programmer un robot en blocs et en Python, trouver l’erreur.
@@ -177,7 +177,7 @@
 - **relier** `jeu-origines`, `jeu-frise`, `jeu-langues` : La malle part d’un mot ou d’un objet de tous les jours et remonte à sa raison ; la frise montre les époques, l’école des langues apprend à parler. La malle mène aux deux.
 - **relier** `jeu-recits`, `jeu-mythes`, `jeu-riviere`, `jeu-histoires`, `jeu-raconter`, `jeu-spectacle` : Entre dans l’histoire fait vivre une scène d’un livre précis, puis lire et dire le vrai passage ; le théâtre des mythes joue les récits des peuples, la rivière change la façon d’écrire, la fabrique invente, le petit théâtre fait raconter à quelqu’un, le spectacle montre la scène. Le jeu mène à tous.
 - **relier** `jeu-riviere`, `jeu-histoires`, `jeu-musee` : La rivière garde une seule scène, il pleut sur la ville, et change la façon de l’écrire ; la fabrique lit et invente des histoires, le musée montre les livres eux-mêmes. La rivière mène au musée et à la fabrique.
-- **relier** `jeu-films`, `jeu-musee`, `jeu-regards`, `jeu-studio` : Le petit cinéma raconte une seule œuvre par film, avec une voix, et attend l’enfant ; sa seconde salle explique une seule idée de maths ou de sciences par film, puis envoie au jeu qui l’entraîne et à la carte des idées ; le musée en montre soixante, les mille regards font essayer des façons de peindre, le studio fait fabriquer son propre dessin animé. Le moteur de films (jeu-films/moteur.js) sert à tout autre film ; les mots écrits à la main reprennent les modèles du cahier d’écriture.
+- **relier** `jeu-films`, `jeu-musee`, `jeu-regards`, `jeu-studio` : Le petit cinéma raconte une seule œuvre par film, avec une voix, et attend l’enfant ; sa seconde salle explique une seule idée de maths ou de sciences par film, puis envoie au jeu qui l’entraîne et à la carte des idées ; la troisième parle de ce que l’on croise tous les jours, et finit par une expérience, un défi et une petite histoire vraie ; le musée en montre soixante, les mille regards font essayer des façons de peindre, le studio fait fabriquer son propre dessin animé. Le moteur de films (jeu-films/moteur.js) sert à tout autre film ; les mots écrits à la main reprennent les modèles du cahier d’écriture.
 - **relier** `jeu-regards`, `jeu-musee`, `jeu-artistes`, `jeu-riviere`, `jeu-melodies` : Les mille regards gardent une seule pomme, puis un seul petit air, et changent la façon de les voir et de les entendre ; le musée montre soixante œuvres, l’atelier des artistes fait peindre, la rivière change la façon de raconter, la boîte à mélodies apprend les airs. Les regards réemploient les images du musée et y mènent, comme vers les mélodies.
 - **relier** `jeu-musee`, `jeu-artistes`, `jeu-histoire`, `jeu-mythes` : Le musée du monde fait découvrir soixante œuvres par un geste, sur une frise ; l’atelier des artistes fait peindre, la machine raconte les époques, le théâtre joue les récits. Le musée mène aux trois.
 - **relier** `jeu-histoire`, `jeu-3d-egypte`, `jeu-mythes` : Le passé des hommes sur la frise, la vie en Égypte, et les récits que chaque peuple racontait : le théâtre des mythes mène aux deux autres.
