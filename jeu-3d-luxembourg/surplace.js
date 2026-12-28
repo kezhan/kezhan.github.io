@@ -1,0 +1,16 @@
+/* « À finir sur place » : trois choses que l'écran ne peut pas donner. Commun aux lieux du Luxembourg.
+ * surPlace({ cle, E: () => les outils de secrets3d, liste: [[identifiant, titre, consigne]…], ou: où c'est, formulaire: { k, html(v) → les champs, note(p) → { bon, dit, garde, note } ou null } })
+ * Ce que l'enfant déclare avoir fait là-bas est dans cle-journal { vrai }, et attend le oui d'un parent (joueurs/missions.js). */
+export function surPlace({ cle, E, liste, ou, formulaire }) {
+  const vrai = () => { const v = E().lire(cle + '-journal').vrai; return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }, faits = () => liste.filter(([k]) => vrai()[k]).length;
+  function noter(k, v) { const j = E().lire(cle + '-journal'); j.vrai = Object.assign(vrai(), { [k]: v }); E().garder(cle + '-journal', j); }
+  function raconter(k, nom, note) { try { const J = window.Joueurs, a = J && J.possible ? J.actif() : null; if (a && window.Missions) return window.Missions.essayer(a.id, 'labo/luxembourg/' + k, nom, note || '', 0); } catch (e) { /* sans joueur */ } return false; }
+  const oui = ' Raconte-le à un grand : quand il dira oui, tu gagneras des points.';
+  function place(dit) {
+    const v = vrai(), I = E().insecable; E().feuille(`<h2>À finir sur place</h2><p>${I(ou)}</p>${dit ? `<p class="formule" role="status">${I(dit)}</p>` : ''}<div class="notes">${liste.map(([k, n, c]) => `<article><h3>${v[k] ? '★ ' : ''}${n}</h3><p>${I(c)}</p>${formulaire && formulaire.k === k ? `<form id="mesure">${formulaire.html(v)}<button type="submit" class="gros">Calculer</button></form>` : `<button type="button" class="gros ${v[k] ? 'clair' : ''}" data-fait="${k}">${v[k] ? 'Je l’ai refait' : 'Je l’ai fait en vrai'}</button>`}</article>`).join('')}</div><div class="rang"><a class="gros clair" href="../jeu-sorties/">Garder une photo</a><button type="button" class="gros" data-fermer data-focus>Continuer la promenade</button></div>`, 'À finir sur place', 'surplace'); E().dire(dit || 'Trois choses à faire là-bas, avec un grand.');
+  }
+  const p = document.getElementById('page');
+  p.addEventListener('click', e => { if (e.target.closest('[data-place]')) { E().son.touche(); place(); } const f = e.target.closest('[data-fait]'); if (f) { const k = f.dataset.fait, x = liste.find(s => s[0] === k); noter(k, 1); E().son.bon(); place('Bravo, tu l’as vu en vrai !' + (raconter(k, x[1]) ? oui : '')); } });
+  p.addEventListener('submit', e => { e.preventDefault(); const r = formulaire.note(vrai()); if (r.garde) noter(formulaire.k, r.garde); if (r.bon) { E().son.bon(); place(r.dit + (raconter(formulaire.k, liste.find(s => s[0] === formulaire.k)[1], r.note) ? oui : '')); } else { E().son[r.garde ? 'touche' : 'non'](); place(r.dit); } });
+  return () => `<button type="button" class="lieu place" data-place><span class="medaille ${faits() ? 'a' : ''}"><svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><path d="M24 43C14 31 10 25 10 19a14 14 0 0 1 28 0c0 6-4 12-14 24z" fill="none" stroke="#1d2340" stroke-width="4.500" stroke-linejoin="round"/><circle cx="24" cy="19" r="5" fill="#1d2340"/></svg></span><span><b>À finir sur place</b>${faits() ? faits() + ' sur 3 faits en vrai' : 'Trois choses que l’écran ne peut pas te dire.'}</span></button>`;
+}

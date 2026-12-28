@@ -157,7 +157,7 @@
 ## Bouger, sortir
 
 - `jeu-sorties` (Vivre et grandir) Grimper avec ses pieds, régler un carrefour, puis essayer en vrai. Au-delà du programme.
-- `jeu-3d-luxembourg` (Formes et espace) Équilibrer une arche, s’organiser pour construire, mesurer avec ses pas.
+- `jeu-3d-luxembourg` (Formes et espace) Équilibrer une arche, mesurer avec ses pas ou une chute, sortir d’un labyrinthe.
 - `jeu-3d-tour` (Formes et espace) Mesurer avec une ombre, rendre une charpente solide, multiplier pour compter.
 - `jeu-spectacle` (Vivre et grandir) Connaître une œuvre, dire et défendre son avis. Au-delà du programme.
 - `jeu-sports` (Vivre et grandir) Huit sports du monde : le geste, son histoire, le franc jeu. Au-delà du programme.
