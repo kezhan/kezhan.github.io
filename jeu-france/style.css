@@ -301,6 +301,7 @@ body[data-age="4"] .carton .mot { display: none; } body[data-age="4"] .carton .p
   body[data-mode="sans"] #panneau { flex-direction: row; flex-wrap: wrap; align-content: center; } body[data-mode="sans"] #consigne { flex-basis: 100%; }
   body[data-mode="sans"] #choix.scenes, body[data-mode="sans"] #choix.scenes.n3 { grid-template-columns: repeat(4, 1fr); max-width: none; width: auto; flex: 1 1 60%; } body[data-mode="sans"] #choix.scenes.n3 { grid-template-columns: repeat(3, 1fr); max-width: 520px; }
   body[data-mode="sans"] #aide { flex-basis: 100%; }
+  body[data-mode="sans"] #panneau:has(#aide:not([hidden])) #vignette { width: 64px; }      /* une explication sur deux lignes tient sans défiler */
   h1 { font-size: 1.6rem; } h1 span { display: inline; } .titre { padding: 8px 12px 10px; border-radius: 18px; } .histoire { font-size: .9rem; margin: 4px 0 8px; } .ruban { font-size: .7rem; margin-bottom: 2px; }
   .age { padding: 6px; border-radius: 16px; } .age .img { height: 54px; } .age b { font-size: 1.3rem; } .age > span:last-child { font-size: .78rem; }
   #carnet { padding: 8px 12px 10px; } #carnet .histoire { margin: 2px 0 6px; } h2 { font-size: 1.3rem; }
@@ -314,6 +315,7 @@ body[data-age="4"] .carton .mot { display: none; } body[data-age="4"] .carton .p
   .nom { font-size: 34px; } .n-pays { font-size: 34px; } .n-regions, .n-lieux { font-size: 27px; }
 }
 
+@media (max-width: 400px) { #progres { gap: 2px; padding: 0; } #progres li { width: 13px; height: 13px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

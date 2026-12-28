@@ -20,25 +20,29 @@
       'jeu-metro': 'Le métro des explorateurs', 'jeu-ponts': 'Les bâtisseurs de ponts', 'jeu-echecs': 'Le royaume des échecs', 'jeu-ludotheque': 'La ludothèque', 'jeu-3d-chantier': 'Le grand chantier en 3D',
       'jeu-robot': 'Le robot explorateur', 'jeu-engrenages': 'L’atelier des engrenages', 'jeu-circuits': 'L’atelier des guirlandes', 'jeu-internet': 'L’internet malin', 'jeu-aeroport': 'L’aéroport des petits pilotes',
       'jeu-lecture': 'La fabrique des syllabes', 'jeu-moulin': 'Le moulin à mots', 'jeu-lettres': 'L’école des lettres', 'jeu-ecriture': 'Mon cahier d’écriture', 'jeu-orthographe': 'La chasse aux mots',
-      'jeu-grammaire': 'Le cirque des mots', 'jeu-histoires': 'La fabrique d’histoires', 'jeu-poste': 'La poste des petits facteurs', 'jeu-matiere': 'Le labo des petits savants', 'jeu-experiences': 'Le labo à la maison', 'jeu-meteo': 'La station météo',
-      'jeu-lumiere': 'Le phare et les ombres', 'jeu-planetes': 'Mission planètes', 'jeu-3d-fusee': 'Mission fusée', 'jeu-potager': 'Le potager des saisons', 'jeu-foret': 'Les détectives de la forêt',
+      'jeu-grammaire': 'Le cirque des mots', 'jeu-histoires': 'La fabrique d’histoires', 'jeu-poste': 'La poste des petits facteurs', 'jeu-riviere': 'La rivière des histoires', 'jeu-recits': 'Entre dans l’histoire', 'jeu-grandes-musiques': 'Les grandes musiques', 'jeu-origines': 'La malle aux petites histoires', 'jeu-matiere': 'Le labo des petits savants', 'jeu-experiences': 'Le labo à la maison', 'jeu-cristaux': 'Le labo des cristaux', 'jeu-meteo': 'La station météo',
+      'jeu-pomme': 'Le labo de la pomme', 'jeu-terre': 'Le labo de la Terre', 'jeu-lumiere': 'Le phare et les ombres', 'jeu-planetes': 'Mission planètes', 'jeu-3d-fusee': 'Mission fusée', 'jeu-potager': 'Le potager des saisons', 'jeu-foret': 'Les détectives de la forêt',
       'jeu-ferme': 'La ferme des quatre saisons', 'jeu-3d-abeilles': 'La ruche en 3D', 'jeu-3d-safari': 'Le grand safari', 'jeu-3d-ocean': 'La grande plongée', 'jeu-3d-dinos': 'Le musée des dinosaures',
       'jeu-3d-volcan': 'Le volcan et le cœur de la Terre', 'jeu-microscope': 'Le microscope magique', 'jeu-corps': 'Mon corps, quelle machine !', 'jeu-3d-corps': 'Le voyage dans le corps', 'jeu-gardiens': 'Les gardiens de la planète',
-      'jeu-histoire': 'La machine à remonter le temps', 'jeu-3d-egypte': 'Les secrets de la pyramide', 'jeu-3d-chateau': 'Le château fort', 'jeu-3d-globe': 'Le globe des explorateurs', 'jeu-france': 'Le tour de France des explorateurs',
+      'jeu-histoire': 'La machine à remonter le temps', 'jeu-frise': 'La grande frise du monde', 'jeu-mythes': 'Le théâtre des mythes', 'jeu-musee': 'Le musée du monde', 'jeu-3d-egypte': 'Les secrets de la pyramide', 'jeu-3d-chateau': 'Le château fort', 'jeu-3d-globe': 'Le globe des explorateurs', 'jeu-france': 'Le tour de France des explorateurs',
       'jeu-tour-du-monde': 'Noël autour du monde', 'jeu-metiers': 'La ville des métiers', 'jeu-langues': 'L’école des langues', 'jeu-anglais': 'Hello ! Le voyage en ballon', 'jeu-allemand': 'Guten Tag ! Le petit train de la forêt',
       'jeu-espagnol': '¡Hola! La fiesta des mots', 'jeu-chinois': 'Le pinceau du panda', 'jeu-solfege': 'Les oiseaux sur le fil', 'jeu-rythmes': 'Le carnaval des rythmes', 'jeu-melodies': 'La boîte à mélodies',
-      'jeu-orchestre': 'L’orchestre des lutins', 'jeu-couleurs': 'Le labo des couleurs', 'jeu-artistes': 'L’atelier des artistes', 'jeu-dessin': 'J’apprends à dessiner', 'jeu-studio': 'Le studio de dessin animé',
-      'jeu-emotions': 'Le pays des émotions', 'jeu-sante': 'Les petits docteurs', 'jeu-maison': 'La maison des grands', 'jeu-route': 'Le chemin de l’école', 'jeu-pompiers': 'La caserne des pompiers',
-      'jeu-olympiades': 'Les olympiades des animaux', 'jeu-karate': 'Le dojo de karaté', 'jeu-danse': 'Le studio de danse', 'jeu-spectacle': 'Le carnet de spectacles', 'jeu-flocons': 'La fabrique de flocons', 'jeu-marche-noel': 'Le marché de Noël', 'jeu-tournee-traineau': 'La tournée du traîneau'
+      'jeu-orchestre': 'L’orchestre des lutins', 'jeu-couleurs': 'Le labo des couleurs', 'jeu-artistes': 'L’atelier des artistes', 'jeu-regards': 'L’atelier des mille regards', 'jeu-films': 'Le petit cinéma', 'jeu-dessin': 'J’apprends à dessiner', 'jeu-studio': 'Le studio de dessin animé',
+      'jeu-emotions': 'Le pays des émotions', 'jeu-raconter': 'À toi de raconter !', 'jeu-sante': 'Les petits docteurs', 'jeu-maison': 'La maison des grands', 'jeu-route': 'Le chemin de l’école', 'jeu-pompiers': 'La caserne des pompiers',
+      'jeu-defi': 'Un défi chaque jour', 'jeu-atelier-robot': 'L’atelier du robot', 'jeu-vivant': 'Le labo du vivant', 'jeu-chimie': 'Le labo de la matière', 'jeu-algebre': 'La balance mystère', 'jeu-olympiades': 'Les olympiades des animaux', 'jeu-karate': 'Le dojo de karaté', 'jeu-sports': 'Le tour du monde des sports', 'jeu-danse': 'Le studio de danse', 'jeu-spectacle': 'Le carnet de spectacles', 'jeu-carnet-musique': 'Le carnet de musique', 'jeu-instruments': 'Le kiosque des instruments', 'jeu-son': 'Le labo des sons', 'jeu-notes': 'La note en vrai', 'jeu-foire': 'La foire aux mille lancers', 'jeu-gazette': 'La gazette des chiffres', 'jeu-enquetes': 'Le bureau des enquêtes', 'jeu-philo': 'Le carrefour des questions', 'jeu-flocons': 'La fabrique de flocons', 'jeu-marche-noel': 'Le marché de Noël', 'jeu-tournee-traineau': 'La tournée du traîneau'
     },
     jeux: {
-      'jeu-programme': [0, 'Toutes les lignes de maths du CP, une par une.', [], [], 'Le cahier'],
+      'jeu-programme': [0, 'Les lignes de maths, de la grande section au CM1, et de français, du CP au CE2.', [], [], 'Le cahier'],
       'jeu-notions': [0, 'Voir une même idée grandir, de la maternelle à l’université.', ['sens', 'fois', 'posee'], [['m2', 'Comprendre le sens de la multiplication.']], 'coccinelle'],
       'academia': [0, 'Une aventure où chaque combat se gagne en répondant juste.', [], [], 'Ombre'],
       'jeu-calcul': [0, 'Le calcul dans la tête, avec des ruses.', ['tables', 'pm2', 'pm10', 'complement', 'plus9', 'doubles'], [], 'dizaine'],
       'jeu-3d-sentier': [0, 'Des calculs qui suivent le niveau, en sautant d’île en île.', ['tables', 'pm10', 'petit', 'deux'], [], 'île'],
       'jeu-tables': [0, 'Comprendre les tables, puis les retenir.', ['fois', 'doubles', 'pb3'], [['m2', 'Comprendre et savoir que la multiplication est commutative.']], 'fois'],
       'jeu-train': [0, 'Ranger les nombres, compléter à dix, faire des groupes égaux.', ['suite', 'ranger', 'complement', 'fois'], [], 'wagon'],
+      'jeu-gazette': [0, 'Mesurer, ranger, résumer, démasquer, sonder. En partie au-delà du programme.', [], [], 'médiane'],
+      'jeu-foire': [0, 'Moyenne, médiane, échantillon, hasard, test : parier, puis voir. Au-delà du programme.', [], [], 'hasard'],
+      'jeu-enquetes': [0, 'Raisonner, prouver, reconnaître un mauvais argument. Culture, au-delà du programme.', [], [], 'contre-exemple'],
+      'jeu-algebre': [0, 'Trouver un nombre inconnu : la case vide, la balance, puis la lettre x.', [], [], 'équation'],
       'jeu-fractions': [0, 'Partager en parts égales, nommer et comparer les fractions.', ['moitie'], [['m2', 'Connaitre et utiliser les mots « dénominateur » et « numérateur ».'], ['m3', 'Additionner et soustraire des fractions']], 'quart'],
       'jeu-hasard': [0, 'Trier, compter, lire un diagramme, comparer des chances.', ['enquete', 'tableau'], [], 'hasard'],
       'jeu-logique': [0, 'Raisonner pas à pas, prolonger une suite.', ['motifs'], [['m1', 'Prolonger l’amorce d’un motif répétitif et verbaliser la règle de prolongement utilisée.']], 'suite'],
@@ -60,6 +64,7 @@
       'jeu-ludotheque': [1, 'Respecter des règles, attendre son tour, prévoir.', [], [], 'règle'],
       'jeu-3d-chantier': [5, 'Construire une école : leviers, poulies, plans et étapes.', ['cubes'], [['s', 'Identifier les différentes parties d’un objet technique en les caractérisant par leur forme, leur matériau et leur fonction.']], 'poulie'],
       'jeu-robot': [5, 'Donner des ordres précis, corriger ses erreurs.', ['code', 'chemin'], [['s', 'Commander un robot avec des consignes simples en programmant un déplacement.']], 'boucle'],
+      'jeu-atelier-robot': [5, 'Prévoir un trajet, programmer un robot en blocs et en Python, trouver l’erreur.', ['code', 'chemin'], [['s', 'Commander un robot avec des consignes simples en programmant un déplacement.']], 'boucle'],
       'jeu-engrenages': [5, 'Transmettre un mouvement, soulever avec moins d’effort.', [], [['s', 'Décrire à l’aide d’un croquis le fonctionnement d’un objet technique.']], 'poulie'],
       'jeu-circuits': [5, 'Allumer une ampoule : une boucle fermée.', [], [['s', 'Réaliser un circuit électrique à une boucle associant un générateur (pile), un interrupteur, un récepteur (ampoule) pour mettre en évidence la circulation du courant électrique.']], 'pile'],
       'jeu-internet': [5, 'Comment voyage un message, et les bons réflexes en ligne.', [], [['s', 'Identifier les dispositifs permettant la saisie, le traitement et la restitution d’informations (clavier, processeur, écran, etc.).']], 'mot de passe'],
@@ -71,14 +76,21 @@
       'jeu-ecriture': [3, 'Écrire sur des lignes, puis en attaché, puis sous la dictée.', [], [['f', 'Écrire sous la dictée des mots et des phrases.'], ['f', 'Automatiser le geste d’écriture cursive par la copie de textes en temps limité.']], 'dictée'],
       'jeu-orthographe': [3, 'Lettres muettes, o ou eau, et ou est.', [], [['f', 'Écrire des mots dictés avec des lettres muettes apprises']], 'muette'],
       'jeu-grammaire': [3, 'Accorder, conjuguer, trouver le verbe.', [], [['f', 'Réaliser des accords en genre et en nombre dans le groupe nominal (article, nom, adjectif)']], 'pluriel'],
+      'jeu-raconter': [3, 'Préparer une blague ou une histoire vraie, puis la dire à quelqu’un.', [], [['f', 'Il construit la chronologie et identifie les lieux évoqués dans un récit.']], 'phrase'],
       'jeu-histoires': [3, 'Comprendre une histoire, la remettre en ordre, en inventer une.', [], [['f', 'Il construit la chronologie et identifie les lieux évoqués dans un récit.'], ['f', 'Il écoute une histoire et est capable d’en inventer la fin.']], 'ordre'],
+      'jeu-origines': [3, 'D’où viennent les mots et les choses de tous les jours. Au-delà du programme.', [], [], 'histoire'],
+      'jeu-recits': [3, 'Vivre une scène d’un grand récit, en lire un passage, le dire. Au-delà du programme.', [], [], 'livre'],
+      'jeu-riviere': [0, 'Une même scène, quatorze façons de l’écrire, puis sa page. Au-delà du programme.', [], [], 'page'],
       'jeu-poste': [3, 'Trier le courrier et écrire une vraie lettre.', [], [['f', 'Lire et comprendre en autonomie un texte narratif, informatif ou prescriptif d’une dizaine de lignes.']], 'adresse'],
 
       'cartes': [4, 'Des cartes à gagner sur les animaux, l’espace et les savants.', [], [], 'savant'],
       'jeu-experiences': [4, 'Deviner, essayer en vrai, observer et noter, comme un savant.', [], [], 'densité'],
       'jeu-matiere': [4, 'Flotter, fondre, attirer, mélanger : essayer puis comprendre.', [], [['s', 'Reconnaitre et identifier les états solides et liquides de l’eau.'], ['s', 'Distinguer des mélanges homogènes et des mélanges hétérogènes.']], 'glace'],
+      'jeu-cristaux': [4, 'Faire pousser un cristal et voir ses particules se ranger. Au-delà du programme.', [], [], 'cristal'],
       'jeu-meteo': [4, 'Lire un thermomètre, suivre le cycle de l’eau.', [], [['s', 'Lire la valeur de la température avec un thermomètre à liquide.']], 'thermomètre'],
       'jeu-lumiere': [4, 'D’où viennent les ombres et les couleurs.', [], [['s', 'Produire expérimentalement une ombre (déficit de lumière associé à une source) à l’aide d’un objet opaque']], 'ombre'],
+      'jeu-terre': [4, 'Séismes, roches, eau, climat, âge de la Terre : parier, puis voir.', [], [['s', 'Définir la notion de risque naturel et identifier les mesures de prévention et de protection associées, à partir d’un exemple au choix : séisme, éruption volcanique, inondation']], 'séisme'],
+      'jeu-pomme': [0, 'Chute, orbite, marées, énergie, ondes, atome : parier, puis voir. Au-delà du programme.', [], [], 'pomme'],
       'jeu-planetes': [4, 'Les planètes, la gravité, le jour et la nuit.', ['ordinaux'], [['s', 'Interpréter l’alternance du jour et de la nuit du point de vue d’un observateur sur Terre'], ['s', 'Observer, schématiser et nommer les phases de la Lune.']], 'Lune'],
       'jeu-3d-fusee': [4, 'Construire une fusée par étages, tourner autour de la Terre.', [], [['s', 'Observer et identifier le mouvement rectiligne ou circulaire d’un objet, en fonction de l’observateur.']], 'orbite'],
       'jeu-potager': [4, 'Ce dont une plante a besoin pour pousser.', [], [['s', 'Déterminer des besoins essentiels pour la croissance d’une plante (eau et lumière) par une démarche expérimentale.']], 'graine'],
@@ -90,11 +102,15 @@
       'jeu-3d-dinos': [4, 'Remonter un squelette, lire les fossiles, comparer des tailles.', ['objets'], [['s', 'Caractériser des changements de la biodiversité au cours de l’histoire de la Terre par l’exploitation de fossiles.']], 'squelette'],
       'jeu-3d-volcan': [4, 'Pourquoi un volcan entre en éruption.', [], [['s', 'Définir la notion de risque naturel et identifier les mesures de prévention et de protection associées, à partir d’un exemple au choix : séisme, éruption volcanique, inondation']], 'magma'],
       'jeu-microscope': [4, 'Du visible à l’invisible : les cellules.', [], [['s', 'Identifier la cellule comme l’unité structurale commune à tous les êtres vivants.']], 'cellule'],
+      'jeu-chimie': [4, 'Du verre au noyau : états, mélanges, molécules, atomes. En partie au-delà du programme.', [], [['s', 'Distinguer des mélanges homogènes et des mélanges hétérogènes.']], 'molecule'],
+      'jeu-vivant': [4, 'De la Terre à l’ADN : le vivant, la cellule, la sélection naturelle, la parenté.', [], [['s', 'Identifier la cellule comme l’unité structurale commune à tous les êtres vivants.']], 'cellule'],
       'jeu-corps': [4, 'Les sens, le squelette, le cœur, la digestion.', [], [['s', 'Décrire le schéma corporel et nommer les principales articulations et quelques os associés du squelette']], 'squelette'],
       'jeu-3d-corps': [4, 'Suivre le sang, l’air et les aliments dans le corps.', [], [['s', 'Identifier le rôle de la circulation sanguine dans l’approvisionnement des organes en nutriments.'], ['s', 'Identifier et localiser la transformation des aliments dans l’appareil digestif']], 'poumon'],
       'jeu-gardiens': [4, 'Trier, économiser, protéger.', [], [['s', 'Identifier et mettre en œuvre quelques gestes simples favorables à la protection de l’environnement proche de l’école.']], 'trier'],
 
+      'jeu-frise': [6, 'Dix-huit étapes à jouer, et ce qui se passait ailleurs au même moment.', ['ordinaux'], [['h', 'Repérer et mémoriser sur une frise les grandes périodes de l’histoire.']], 'frise'],
       'jeu-histoire': [6, 'Six époques, leurs objets, et une frise à compléter.', ['ordinaux'], [['h', 'Repérer et mémoriser sur une frise les grandes périodes de l’histoire.']], 'frise'],
+      'jeu-mythes': [6, 'Jouer huit récits du monde et comprendre leur sens. Au-delà du programme.', [], [], 'récit'],
       'jeu-3d-egypte': [6, 'Le Nil, le chantier d’une pyramide, l’écriture.', [], [['h', 'Utiliser les traces du passé pour le comprendre.']], 'scribe'],
       'jeu-3d-chateau': [6, 'À quoi sert chaque partie d’un château fort.', [], [['h', 'Décrire les fonctions d’un château']], 'donjon'],
       'jeu-3d-globe': [6, 'Continents, océans, jour et nuit sur un globe.', [], [['h', 'Reconnaitre et localiser les continents et les océans sur un planisphère.']], 'continent'],
@@ -114,11 +130,21 @@
       'jeu-rythmes': [8, 'Tenir une pulsation, lire un rythme.', ['motifs'], [['m1', 'Prolonger l’amorce d’un motif répétitif visuel, sonore ou gestuel en verbalisant sa structure.']], 'croche'],
       'jeu-melodies': [8, 'Écouter, retrouver, inventer une mélodie.', [], [], 'note'],
       'jeu-orchestre': [8, 'Reconnaître les instruments et jouer ensemble.', [], [], 'instrument'],
+      'jeu-carnet-musique': [8, 'Préparer son cours de musique, cinq minutes par jour. Au-delà du programme.', [], [], 'métronome'],
+      'jeu-instruments': [5, 'Jouer de cinq instruments avec les vrais doigtés. Au-delà du programme.', [], [], 'instrument'],
+      'jeu-son': [5, 'Voir et écouter le son : aigu, grave, fort, doux, les gammes. Au-delà du programme.', [], [], 'fréquence'],
+      'jeu-grandes-musiques': [5, 'Écouter une grande musique, la diriger, la jouer. Au-delà du programme.', [], [], 'mélodie'],
+      'jeu-notes': [5, 'Mesurer une note et la fabriquer pour de vrai. Au-delà du programme.', [], [], 'fréquence'],
       'jeu-couleurs': [8, 'Mélanger la peinture, puis la lumière.', [], [], 'mélange'],
+      'jeu-musee': [8, 'Découvrir soixante œuvres du monde entier, et qui a inspiré qui. Au-delà du programme.', [], [], 'œuvre'],
+      'jeu-films': [8, 'Voir une œuvre de près, faire bouger une idée, ou comprendre un arc-en-ciel.', [], [['s', 'Interpréter l’alternance du jour et de la nuit du point de vue d’un observateur sur Terre']], 'regard'],
+      'jeu-regards': [8, 'Montrer une même pomme de douze façons, changer un même air. Au-delà du programme.', [], [], 'regard'],
       'jeu-artistes': [8, 'Peindre à la manière des artistes.', [], [], 'tableau'],
       'jeu-dessin': [8, 'Voir les formes dans un objet, puis dessiner étape par étape.', ['formes'], [], 'étape'],
       'jeu-studio': [8, 'Fabriquer un dessin animé image par image.', [], [], 'image'],
 
+      'jeu-defi': [6, 'Une expérience en vrai par jour : deviner, essayer, observer, comprendre, noter.', [], [], 'lune'],
+      'jeu-philo': [9, 'De grandes questions, des arguments, plusieurs voix. Au-delà du programme.', [], [], 'contradiction'],
       'jeu-emotions': [9, 'Nommer une émotion et trouver ce qui apaise.', [], [['f', 'Il cherche à comprendre les émotions des personnages en s’appuyant sur ses expériences personnelles']], 'colère'],
       'jeu-sante': [9, 'Se laver les mains, dormir, bien manger.', [], [['s', 'Identifier quelques règles d’hygiène de vie au quotidien et les relier à sa santé (sommeil, variété alimentaire, activité physique régulière, repos, lavage des mains et du corps, brossage des dents, limitation des temps d’écran).']], 'dents'],
       'jeu-maison': [9, 'S’habiller, mettre la table, préparer son cartable.', ['mots'], [], 'cartable'],
@@ -127,6 +153,7 @@
       'jeu-spectacle': [9, 'Connaître une œuvre, dire et défendre son avis. Au-delà du programme.', [], [], 'critique'],
       'jeu-danse': [9, 'Sentir la pulsation, apprendre des pas, composer. Au-delà du programme.', [], [], 'pulsation'],
       'jeu-karate': [9, 'Se tenir, se maîtriser, retenir une suite de gestes. Culture, au-delà du programme.', [], [], 'kata'],
+      'jeu-sports': [9, 'Huit sports du monde : le geste, son histoire, le franc jeu. Au-delà du programme.', [], [], 'sport'],
       'jeu-olympiades': [9, 'Courir, sauter, lancer, et le franc jeu.', ['ordinaux'], [['e', 'Il comprend l’intérêt de la mesure d’un résultat pour modifier son attitude et son action']], 'médaille'],
 
       'jeu-flocons': [1, 'Plier, découper et voir la symétrie.', [], [['m3', 'Reconnaître si une figure possède un ou plusieurs axes de symétrie']], 'symétri'],
@@ -134,6 +161,18 @@
       'jeu-tournee-traineau': [5, 'Préparer tous les ordres avant de faire partir le traîneau.', ['code'], [['s', 'Commander un robot avec des consignes simples en programmant un déplacement.']], 'ordre']
     }
   };
-  // les jeux d'une ligne du cahier de CP, dans l'ordre du tableau
-  monde.LiensJeux.pour = function (ligne) { var J = monde.LiensJeux.jeux; return Object.keys(J).filter(function (k) { return J[k][2].indexOf(ligne) >= 0; }); };
+  // les lignes qui n'existent qu'à partir du CE1 (cahier de l'école) : les jeux qui les travaillent aussi, en plus de celui écrit à côté de la ligne
+  monde.LiensJeux.suite = {
+    egalfrac: ['jeu-fractions', 'jeu-patisserie'], mesfrac: ['jeu-fractions', 'jeu-mesures'], compfrac: ['jeu-fractions', 'jeu-patisserie'], addfrac: ['jeu-fractions', 'jeu-patisserie'],
+    foisposee: ['jeu-tables'], division: ['jeu-tables', 'jeu-patisserie'], tablesx: ['jeu-tables', 'jeu-3d-sentier'], fois10: ['jeu-tables'], moins9: ['jeu-3d-sentier', 'jeu-calcul'], fois48: ['jeu-tables'], foisdiz: ['jeu-tables'], produit: ['jeu-tables'],
+    pb4: ['jeu-tables', 'jeu-algebre'], pb5: ['jeu-calcul', 'jeu-algebre'], pb6: ['jeu-logique', 'jeu-hasard'], tracerseg: ['jeu-mesures'], perimetre: ['jeu-mesures', 'jeu-formes'], perimregle: ['jeu-mesures', 'jeu-formes'], compas: ['jeu-formes'],
+    contenances: ['jeu-mesures', 'jeu-patisserie'], unitescont: ['jeu-mesures', 'jeu-patisserie'], litre: ['jeu-mesures', 'jeu-patisserie'], addeuro: ['jeu-monnaie', 'jeu-marche-noel'], souseuro: ['jeu-monnaie', 'jeu-marche-noel'],
+    uniteduree: ['jeu-horloge', 'jeu-calendrier'], durees: ['jeu-horloge', 'jeu-calendrier'], pbduree: ['jeu-horloge'], patron: ['jeu-3d-cubes'],
+    codage: ['jeu-formes'], proprietes: ['jeu-formes', 'jeu-dessin'], axes: ['jeu-flocons', 'jeu-pixel'], symetrie: ['jeu-pixel', 'jeu-flocons'], lirebarres: ['jeu-hasard', 'jeu-meteo'], pbdonnees: ['jeu-hasard'],
+    relation: ['jeu-calcul'], arrondi: ['jeu-calcul'], fracplus: ['jeu-fractions', 'jeu-patisserie'], fracent: ['jeu-fractions'], fracdroite: ['jeu-fractions'], dixiemes: ['jeu-fractions', 'jeu-monnaie'], virgule: ['jeu-monnaie', 'jeu-mesures'], decicomp: ['jeu-monnaie', 'jeu-mesures'], decifois: ['jeu-mesures'],
+    multiples: ['jeu-tables'], deciadd: ['jeu-monnaie'], decisous: ['jeu-monnaie'], divreste: ['jeu-tables', 'jeu-patisserie'], motif: ['jeu-codes', 'jeu-logique'], prop: ['jeu-patisserie', 'jeu-monnaie'], proportion: ['jeu-patisserie', 'jeu-cuisine'],
+    mesurer: ['jeu-mesures'], aire: ['jeu-mesures', 'jeu-pixel'], prix: ['jeu-monnaie', 'jeu-marche-noel'], angles: ['jeu-formes'], perp: ['jeu-formes', 'jeu-dessin'], cercle: ['jeu-formes'], chances: ['jeu-hasard'], boucle: ['jeu-robot', 'jeu-atelier-robot']
+  };
+  // les jeux d'une ligne du cahier, dans l'ordre du tableau
+  monde.LiensJeux.pour = function (ligne) { var J = monde.LiensJeux.jeux; var t = Object.keys(J).filter(function (k) { return J[k][2].indexOf(ligne) >= 0; }); return t.concat((monde.LiensJeux.suite[ligne] || []).filter(function (k) { return t.indexOf(k) < 0; })); };
 })(typeof window === 'undefined' ? globalThis : window);

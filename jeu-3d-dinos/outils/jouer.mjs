@@ -370,7 +370,7 @@ async function limites(b) {
   p = await ouvrir(b, {}, '?q=0', c => c.addInitScript(() => { try { localStorage.setItem('musee-dinos', '{"4":[0,1,2],"7":[0]}'); } catch (e) {} })); await pret(p, false);
   await clic(p, '.age[data-age="4"]'); await p.waitForFunction(() => document.body.dataset.ecran === 'plan');
   M = await p.evaluate(() => [...document.querySelectorAll('.mission')].map(b => (b.classList.contains('faite') ? 'F' : '') + (b.classList.contains('suivante') ? 'S' : '') + (b.disabled ? 'x' : '')));
-  ok(M.join(' ') === 'F F F S x x x x', `progression déjà enregistrée ({"4":[0,1,2]}) relue telle quelle : ${M.join(' ')}`);
+  ok(M.join(',') === 'F,F,F,S,,,,', `progression déjà enregistrée ({"4":[0,1,2]}) relue telle quelle : ${M.join(' ')}`);
   await p.context().close();
 
   // --- sans ../cartes/paquet.js, sans voix
@@ -409,7 +409,7 @@ async function limites(b) {
   sansErreur(p, 'perte du contexte WebGL'); await p.context().close();
 
   // --- un modèle qui n'arrive pas
-  p = await ouvrir(b, {}, '?q=0', c => c.route('**/modeles/stegosaure.glb', r => r.abort())); await pret(p, false);
+  p = await ouvrir(b, {}, '?q=0', c => c.route('**/modeles/stegosaure.suite.glb.gz', r => r.abort())); await pret(p, false);
   await clic(p, '.age[data-age="4"]'); await p.waitForFunction(() => document.body.dataset.ecran === 'plan'); await clic(p, '.mission >> nth=0');
   await p.waitForSelector('#recharge:not([hidden])', { timeout: 20000 });
   ok(/n’a pas pu ouvrir/.test(await p.evaluate(() => document.getElementById('chargeTxt').textContent)), 'un modèle manquant : message clair et bouton « Recharger la page » (pas d\'écran figé)');

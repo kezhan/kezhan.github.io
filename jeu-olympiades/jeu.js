@@ -4,7 +4,7 @@
 // Rien ne sort du navigateur.
 (function () {
   'use strict';
-  var M = window.Olympiades, D = window.Dessins, K = D.K, G = D.G;
+  var M = window.Olympiades, D = window.Dessins, X = window.Terrains, K = D.K, G = D.G;
   var $ = function (s, d) { return (d || document).querySelector(s); };
   var $$ = function (s, d) { return Array.prototype.slice.call((d || document).querySelectorAll(s)); };
   var CALME = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -119,15 +119,16 @@
     document.body.dataset.ecran = nom;
     ['accueil', 'stade', 'jeu', 'fete'].forEach(function (k) { $('#' + k).hidden = k !== nom; });
     $('#maison').hidden = nom === 'accueil';
-    $('#redire').hidden = nom !== 'jeu' && (age !== 4 || nom === 'accueil');   // à 4 ans, la carte et la fête se réécoutent aussi
+    $('#redire').hidden = nom !== 'jeu' && nom !== 'accueil' && age !== 4;   // l'accueil se réécoute, et à 4 ans la carte et la fête aussi
     $('#ou').hidden = nom !== 'jeu';
   }
   function estFait(m) { return memo.fait[age].indexOf(m.id) >= 0; }
   function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
   function grade() { var nb = memo.fait[age].length, r = Math.floor(nb / missions.length * 4); return { rang: r, nom: M.GRADES[r] }; }
 
+  var BONJOUR = 'Bonjour\u00a0! Je suis Bondi, la grenouille championne. Viens sur la pelouse, ou sur la ligne de départ.';
   function accueil() {
-    toutArreter(); jeu.d = null;
+    toutArreter(); jeu.d = null; hors = BONJOUR;
     [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + M.MISSIONS[a].length; });
     montrer('accueil');
   }
@@ -151,7 +152,7 @@
     missions.forEach(function (m, i) { if (prochain < 0 && !estFait(m)) prochain = i; });
     $('#epreuves').innerHTML = missions.map(function (m, i) {
       var fait = estFait(m), etat = fait ? 'fait' : i === prochain ? 'prochain' : ouvert(i) ? 'libre' : 'ferme', e = memo.etoiles[age][m.id] || 0;
-      return '<button type="button" class="mission ' + etat + (nouveau === m.id ? ' nouveau' : '') + '" data-i="' + i + '"' + (etat === 'ferme' ? ' disabled' : '') + ' style="--teinte:' + m.teinte + '"' +
+      return '<button type="button" class="mission ' + etat + (nouveau === m.id ? ' nouveau' : '') + (e ? ' e' + e : '') + '" data-i="' + i + '"' + (etat === 'ferme' ? ' disabled' : '') + ' style="--teinte:' + m.teinte + '"' +
         ' aria-label="' + (i + 1) + '. ' + attr(m.nom) + (fait ? ' (réussie, ' + e + ' étoile' + (e > 1 ? 's' : '') + ')' : etat === 'ferme' ? ' (pas encore ouverte)' : '') + '">' +
         '<span class="image">' + D.un(m.ico) + '</span><span class="nom">' + m.nom + '</span>' +
         (fait ? '<span class="etoiles3" aria-hidden="true">' + [1, 2, 3].map(function (x) { return '<i' + (x <= e ? ' class="or"' : '') + '>★</i>'; }).join('') + '</span>' : etat === 'ferme' ? '<span class="cadenas" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none"/><rect x="5" y="11" width="14" height="10" rx="2.5"/></svg></span>' : '') + '</button>';
@@ -374,11 +375,11 @@
   T.moment = {
     debut: function (d) {
       var S = jeu.S = { large: 1, duree: d.duree, t0: maintenant() + 900, x: -10, fini: false, zc: d.mode === 'relais' ? 112 : d.mode === 'hauteur' ? 86 : 110 }, moi = this;
-      var s = D.R(0, 86, 200, 24, K.piste, 6) + D.R(0, 97, 200, 1.5, K.blanc, 0, D.T);
-      if (d.mode === 'longueur') s += '<rect id="sable" y="86" height="24" fill="' + K.sable + '" rx="4"/><rect id="zone" y="86" height="24" fill="' + K.blanc + '"/><rect id="limite" y="86" height="24" width="4" fill="' + K.rouge + '" stroke="none"/>';
-      if (d.mode === 'hauteur') s += '<rect id="zone" y="86" height="24" fill="' + K.vert + '"/><g id="barre">' + D.L('M0 110V40M26 110V40', K.gris2, 4) + D.L('M0 52H26', K.rouge, 4) + D.R(34, 94, 60, 16, K.bleu, 6) + '</g>';
-      if (d.mode === 'relais') s += '<rect id="zone" y="86" height="24" fill="' + K.jaune + '" opacity=".85"/><g id="ami">' + D.ici(0, 0, 0.38, D.athlete('lapin')) + '</g>';
-      s += '<g id="coureur">' + (d.mode === 'relais' ? D.ici(0, 0, 0.38, D.athlete('renard', { temoin: true })) : D.ici(0, 0, 0.36, D.bondi(''))) + '</g>';
+      var s = d.mode === 'relais' ? X.piste({ mur: 40, a: 86, b: 110, n: 4 }) : X.elan(d.mode);
+      if (d.mode === 'longueur') s += '<rect id="sable" y="84" height="28" fill="url(#t-sable)" stroke="' + K.bois2 + '"/><rect id="zone" y="86" height="24" fill="' + K.blanc + '" stroke="#fffdf6" stroke-width="1.4"/><rect id="limite" y="86" height="24" width="4" fill="' + K.rouge + '" stroke="none"/>';
+      if (d.mode === 'hauteur') s += '<rect id="zone" y="86" height="24" fill="' + K.vert + '" stroke="#fffdf6" stroke-width="1.4"/><g id="barre">' + X.sautoir() + '</g>';
+      if (d.mode === 'relais') s += '<rect id="zone" y="86" height="24" fill="' + K.jaune + '" stroke="#fffdf6" stroke-width="1.4"/><g id="ami">' + X.ombre(19, 52, 13) + D.ici(0, 0, 0.38, D.athlete('lapin')) + '</g>';
+      s += '<g id="ombre">' + X.ombre(0, 100, 13) + '</g><g id="coureur">' + (d.mode === 'relais' ? D.ici(0, 0, 0.38, D.athlete('renard', { temoin: true })) : D.ici(0, 0, 0.36, D.bondi(''))) + '</g>';
       scene.innerHTML = '<div class="vue">' + D.svg(s, '0 0 200 120') + '</div>';
       bas.innerHTML = bouton(d.mode === 'relais' ? 'Donne\u00a0!' : 'Saute\u00a0!');
       this.zone(d);
@@ -398,13 +399,14 @@
         k = borne((t - S.anim.t) / 750, 0, 1);
         if (d.mode === 'relais') { place($('#ami', scene), S.anim.ami + k * 80, 100 - 53); place($('#coureur', scene), S.anim.x + k * 10 - 19, 100 - h); }
         else place($('#coureur', scene), S.anim.x + k * (S.anim.vers - S.anim.x) - 18, 100 - h - Math.sin(k * Math.PI) * (d.mode === 'hauteur' ? 56 : 36) - (d.mode === 'hauteur' ? k * 12 : 0));
+        place($('#ombre', scene), d.mode === 'relais' ? S.anim.x + k * 10 : S.anim.x + k * (S.anim.vers - S.anim.x), d.mode === 'hauteur' ? -k * 10 : 0);
         if (k >= 1) { S.anim = null; S.arret = true; gagne($('#coureur', scene)); }
         return;
       }
       if (S.arret) return;
       var cycle = S.duree + 700, ph = (t - S.t0) % cycle; if (t < S.t0) ph = 0;
       S.x = -10 + Math.min(1, ph / S.duree) * 215;
-      place($('#coureur', scene), S.x - 18, 100 - h - Math.abs(Math.sin(ph / 110)) * 3);
+      place($('#coureur', scene), S.x - 18, 100 - h - Math.abs(Math.sin(ph / 110)) * 3); place($('#ombre', scene), S.x, 0);
     },
     bon: function (d) { var S = jeu.S, z = this.bornes(d); return !S.fini && S.x >= z[0] + 1 && S.x <= z[1] - 1; },
     dedans: function (d) { var S = jeu.S, z = this.bornes(d); return S.x >= z[0] && S.x <= z[1]; },
@@ -412,7 +414,7 @@
       var S = jeu.S, z = this.bornes(d);
       if (jeu.gagnee || S.fini) return;
       if (this.dedans(d)) {
-        S.fini = true; if (d.mode === 'relais') { sons.pose(); $('#ami', scene).innerHTML = D.ici(0, 0, 0.38, D.athlete('lapin', { temoin: true, h: 'joie' })); $('#coureur', scene).innerHTML = D.ici(0, 0, 0.38, D.athlete('renard', { h: 'joie' })); } else sons.saut();
+        S.fini = true; if (d.mode === 'relais') { sons.pose(); $('#ami', scene).innerHTML = X.ombre(19, 52, 13) + D.ici(0, 0, 0.38, D.athlete('lapin', { temoin: true, h: 'joie' })); $('#coureur', scene).innerHTML = D.ici(0, 0, 0.38, D.athlete('renard', { h: 'joie' })); } else sons.saut();
         S.anim = { t: maintenant(), x: S.x, ami: z[1] - 12, vers: d.mode === 'hauteur' ? z[1] + 64 : Math.min(186, z[1] + 34 + (z[1] - S.x)) };
         return;
       }
@@ -429,9 +431,8 @@
   T.lancer = {
     debut: function (d) {
       var S = jeu.S = { tol: d.tol, periode: d.periode, t0: maintenant(), g: 0, vol: null }, moi = this, xT = this.x(d.cible);
-      var s = D.R(0, 98, 200, 16, K.herbe, 6, D.T) + D.ici(4, 46, 0.36, D.bondi('')) +
-        (d.decor === 'seau' ? D.P('M' + (xT - 11) + ' 80h22l-4 20h-14z', K.bleu) + D.O(xT, 80, 11, 3.5, K.bleu2) : D.O(xT, 101, 20, 6, K.rouge) + D.O(xT, 101, 13, 4, K.blanc) + D.O(xT, 101, 6, 2, K.rouge)) +
-        '<g id="balle">' + D.C(0, 0, 5, K.jaune) + '</g>';
+      var seau = d.decor === 'seau' ? X.seau(xT) : null, s = X.lancer(this.x) + D.ici(4, 46, 0.36, D.bondi('')) + (seau ? seau.derriere : X.cible(xT)) +
+        '<g id="balle">' + D.C(0, 0, 5, K.jaune, D.S(K.noir, 2)) + '</g>' + (seau ? seau.devant : '');
       scene.innerHTML = '<div class="vue">' + D.svg(s, '0 0 200 120') + '</div>';
       bas.innerHTML = '<div class="jauge" aria-hidden="true"><i class="doux">doucement</i><i class="fort">fort</i><i class="vert" id="vert"></i><i class="curseur" id="curseur"></i></div>' + bouton('Lance\u00a0!');
       place($('#balle', scene), 34, 66); this.vert(d);
@@ -474,9 +475,9 @@
   T.sprint = {
     debut: function (d) {
       var S = jeu.S = { n: 0, dernier: 0, presse: 0 }, lent = d.mode === 'lent';
-      var s = lent ? D.R(14, 84, 172, 9, K.bois, 3) + D.L('M30 93v17M170 93v17', K.bois2, 6) + D.R(0, 108, 200, 8, K.herbe, 4, D.T)
-        : D.piste(200, 22, 92, 2) + D.damier(176, 22, 92) + '<g id="rival" class="glisse">' + D.ici(0, 0, 0.34, D.athlete('tortue')) + '</g>';
-      s += '<g id="coureur" class="glisse"><g id="tangue">' + D.ici(0, 0, 0.36, D.bondi('')) + '</g></g>';
+      var s = lent ? X.poutre()
+        : X.piste({ mur: 26, a: 99.6, b: 120.6, n: 6, depart: 40, chiffres: 58, arrivee: 176 }) + '<g id="rival" class="glisse">' + X.ombre(17, 46, 12) + D.ici(0, 0, 0.34, D.athlete('tortue')) + '</g>';
+      s += '<g id="coureur" class="glisse">' + (lent ? '' : X.ombre(18, 53, 13)) + '<g id="tangue">' + D.ici(0, 0, 0.36, D.bondi('')) + '</g></g>';
       scene.innerHTML = '<div class="vue">' + D.svg(s, '0 0 200 120') + '</div>';
       bas.innerHTML = bouton(lent ? 'Un pas' : 'Cours\u00a0!');
       this.image(d);
@@ -502,14 +503,14 @@
   T.depart = {
     debut: function (d) {
       jeu.S = { vert: false, id: 0 };
-      var s = D.piste(200, 60, 50, 1) + D.R(52, 60, 5, 50, K.blanc, 0, D.T) + D.R(118, 6, 64, 38, K.noir, 12) + '<circle id="feuR" cx="138" cy="25" r="12" stroke="none"/><circle id="feuV" cx="162" cy="25" r="12" stroke="none"/>' +
-        '<g id="coureur" class="glisse">' + D.ici(0, 0, 0.36, D.bondi('')) + '</g>';
+      var s = X.piste({ mur: 38, a: 92, b: 113, n: 4, depart: 52, chiffres: 72 }) + X.starter(D, 92, 52, 0.29) + X.feu(118, 6, 64, 38, 53) + X.blocs(20, 103) + '<circle id="feuR" cx="138" cy="25" r="12" stroke="none"/><circle id="feuV" cx="162" cy="25" r="12" stroke="none"/>' +
+        '<g id="coureur" class="glisse">' + X.ombre(18, 53, 13) + D.ici(0, 0, 0.36, D.bondi('')) + '</g>';
       scene.innerHTML = '<div class="vue">' + D.svg(s, '0 0 200 120') + '</div>';
       bas.innerHTML = bouton('Pars\u00a0!');
       $('#coureur', scene).style.transform = 'translate(12px, 50px)';
       this.attente();
     },
-    feu: function () { var v = jeu.S.vert; $('#feuR', scene).setAttribute('fill', v ? '#5b5566' : K.rouge); $('#feuV', scene).setAttribute('fill', v ? K.vert : '#5b5566'); },
+    feu: function () { var v = jeu.S.vert; $('#feuR', scene).setAttribute('fill', v ? '#5b5566' : K.rouge); $('#feuV', scene).setAttribute('fill', v ? K.vert : '#5b5566'); $('#drapeau', scene).classList.toggle('leve', v); },
     attente: function () {
       var S = jeu.S, moi = this;
       S.vert = false; this.feu(); clearTimeout(S.id);
@@ -529,7 +530,7 @@
   T.chrono = {
     debut: function (d) {
       var S = jeu.S = { tol: d.tol, etat: 'attente', t0: 0, t: 0 }, moi = this;
-      var s = D.piste(200, 50, 60, 1) + D.damier(168, 50, 60) + '<g id="coureur">' + D.ici(0, 0, 0.36, D.athlete('lapin')) + '</g>';
+      var s = X.piste({ mur: 36, a: 94, b: 116, n: 5, depart: 24, arrivee: 168 }) + '<g id="coureur">' + X.ombre(18, 52, 13) + D.ici(0, 0, 0.36, D.athlete('lapin')) + '</g>';
       scene.innerHTML = '<div class="vue">' + D.svg(s, '0 0 200 120') + '</div><div class="cadran" id="cadran">0,0 s</div>';
       bas.innerHTML = bouton('Stop\u00a0!');
       boucle(S, function (t) { moi.image(d, t); });
@@ -584,7 +585,7 @@
   T.lacets = {
     debut: function (d) { jeu.S = { k: 0 }; this.rendre(d); },
     rendre: function () {
-      var k = jeu.S.k, i, s = D.P('M14 56Q14 16 60 18L112 22Q150 26 150 56Q150 86 112 90L60 94Q14 96 14 56Z', K.rouge) + D.P('M118 24Q150 28 150 56Q150 84 118 88Q132 56 118 24Z', K.blanc) + D.P('M30 56Q30 36 50 34L108 38Q116 56 108 74L50 78Q30 76 30 56Z', K.creme);
+      var k = jeu.S.k, i, s = X.banc() + '<g transform="translate(3 6)" opacity=".28">' + D.P('M9 56Q9 11 60 13L113 17Q156 21 156 56Q156 91 113 95L60 99Q9 101 9 56Z', '#3a1d0c', D.T) + '</g>' + D.P('M9 56Q9 11 60 13L113 17Q156 21 156 56Q156 91 113 95L60 99Q9 101 9 56Z', K.creme) + D.P('M14 56Q14 16 60 18L112 22Q150 26 150 56Q150 86 112 90L60 94Q14 96 14 56Z', K.rouge) + D.L('M22 40Q30 24 60 24L108 28M22 72Q30 88 60 88L108 84', '#ff9a90', 1.6 + '" stroke-dasharray="4 4') + D.P('M118 24Q150 28 150 56Q150 84 118 88Q132 56 118 24Z', K.blanc) + D.L('M134 38Q141 56 134 74', K.gris, 2) + D.P('M30 56Q30 36 50 34L108 38Q116 56 108 74L50 78Q30 76 30 56Z', K.creme) + D.P('M58 45H106Q111 56 106 67H58Q50 56 58 45Z', '#ffe1ad', D.S(K.bois, 1.5));
       for (i = 1; i < k && i < 6; i++) s += D.L('M' + TROUS[i - 1].join(' ') + 'L' + TROUS[i].join(' '), K.blanc, 6) + D.L('M' + TROUS[i - 1].join(' ') + 'L' + TROUS[i].join(' '), K.bleu, 3.5);
       if (k > 6) s += D.P('M114 56q-14-24-22-8q-4 10 22 8q-26 2-22 10q8 14 22-10z', K.bleu) + D.L('M114 56l12-10M114 56l12 10', K.bleu, 4);
       TROUS.forEach(function (t, j) {
@@ -685,13 +686,9 @@
     if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
   });
 
-  // l'accueil : un dessin par âge, Bondi entre les deux, et les anneaux du stade
-  $('#age4 .dessin').innerHTML = D.un('ballonFoot');
-  $('#age7 .dessin').innerHTML = D.un('chrono');
-  $('#accueil .chef').innerHTML = D.svg(D.bondi('joie'), '0 0 100 150');
-  $('#accueil .ronde').innerHTML = D.un('anneaux');
   $('#stade .chef').innerHTML = D.svg(D.tete('grenouille', 'joie'));
   majSon();
+  AccueilOlympiades({ sons: sons, note: note, audio: audio, dire: dire, bonjour: function () { direHors(BONJOUR); } });
   M.jeu = jeu; M.solution = function () { return jeu.T && jeu.T.solution ? jeu.T.solution(jeu.d) : null; };
   accueil();
 })();

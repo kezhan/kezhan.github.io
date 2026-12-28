@@ -8,6 +8,7 @@
 // on choisit chaque âge, on entre dans la première activité et on touche quelques éléments ; rien ne déborde en largeur ;
 // les cibles font au moins 44 px ; aucun texte n'est coupé ; un jeu sonore a son coupe-son. Puis deux épreuves :
 // localStorage abîmé, et localStorage refusé avec le mouvement réduit.
+// Avant les jeux : les modèles 3D compressés sont-ils à jour (partager-glb.js --verifier) ? Sinon ✗ : l'enfant verrait l'ancien modèle.
 // ✗ = grave (erreur, blocage, débordement) ; · = à regarder sur la capture : un signalement automatique n'est pas une preuve.
 'use strict';
 var http = require('http'), fs = require('fs'), path = require('path');
@@ -37,6 +38,27 @@ function serveur() {
     });
     s.listen(0, '127.0.0.1', function () { res(s); });
   });
+}
+// un jeu est un dossier (« jeu-route »), ou un deuxième écran de ce jeu (« jeu-route/panneaux.html »)
+function adresse(base, jeu) { return base + '/' + jeu + (/\.html$/.test(jeu) ? '' : '/'); }
+function nomFichier(jeu) { return jeu.replace(/\.html$/, '').replace(/\//g, '-'); }
+// certains jeux n'ont pas de bouton « 4 ans » : l'âge est celui du joueur choisi sur le site, et l'on entre par quelques gestes précis.
+// Chaque geste est un bouton que l'enfant touche, dans l'ordre ; les contrôles l'attendent, le touchent, et regardent l'écran qui suit.
+var ENTREES = {
+  academia: ['#accueil #btnNouveau', '#heros button:nth-child(2)', '#btnCreer', '#starters .starter', '#starters .starter button']
+};
+// dans la page : le milieu du premier élément visible et actif qui répond à ce choix
+function viser(q) { var e = [].filter.call(document.querySelectorAll(q), function (x) { return __tous.vu(x) && !x.disabled; })[0]; if (!e) return null; e.scrollIntoView({ block: 'nearest' }); var p = __tous.atteint(e); return p && { x: p[0], y: p[1], nom: __tous.nom(e) }; }
+function source(jeu) {           // le code d'un jeu, pour savoir s'il est en 3D : tout le dossier, ou la page et ses propres scripts
+  var lire = function (f) { return fs.readFileSync(f, 'utf8'); };
+  if (/\.html$/.test(jeu)) {
+    var page = path.join(RACINE, jeu), t = lire(page);
+    return t + (t.match(/<script[^>]*\ssrc="[^"]+"/g) || []).map(function (x) { return path.join(path.dirname(page), x.match(/src="([^"?]+)/)[1]); }).filter(function (f) { return !/^joueurs/.test(path.relative(RACINE, f)) && fs.existsSync(f); }).map(lire).join('');
+  }
+  return ['', 'js'].map(function (d) {
+    d = path.join(RACINE, jeu, d); if (!fs.existsSync(d)) return '';
+    return fs.readdirSync(d).filter(function (f) { return /\.(js|html)$/.test(f) && f !== 'verifier.js'; }).map(function (f) { return lire(path.join(d, f)); }).join('');
+  }).join('');
 }
 function pause(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
@@ -92,8 +114,9 @@ function outilsPage() {
     });
     return r;
   };
-  T.retour = function () {
-    return [].some.call(document.querySelectorAll('a[href]'), function (a) { return /\/jeux\/(index\.html|noel\.html)?([?#].*)?$/.test(a.href) && T.vu(a) && a.getBoundingClientRect().top < innerHeight; });
+  T.retour = function () {       // vers le sommaire ; depuis un deuxième écran (page.html), le retour à son propre jeu compte aussi
+    var ici = location.pathname, d = ici.replace(/[^\/]*$/, ''), page = /\.html$/.test(ici) && !/\/index\.html$/.test(ici);
+    return [].some.call(document.querySelectorAll('a[href]'), function (a) { return (/\/jeux\/(index\.html|noel\.html)?([?#].*)?$/.test(a.href) || page && a.pathname.indexOf(d) === 0 && a.pathname !== ici) && T.vu(a) && a.getBoundingClientRect().top < innerHeight; });
   };
   T.coupeSon = function () {
     return [].some.call(document.querySelectorAll('button, [role="button"], [role="switch"], input'), function (e) {
@@ -125,7 +148,7 @@ function outilsPage() {
 async function controler(nav, base, jeu) {
   var graves = {}, doutes = {}, src = '';
   function note(ou, liste, quoi) { (liste[quoi] = liste[quoi] || []).indexOf(ou) < 0 && liste[quoi].push(ou); }
-  fs.readdirSync(path.join(RACINE, jeu)).forEach(function (f) { if (/\.(js|html)$/.test(f) && f !== 'verifier.js') src += fs.readFileSync(path.join(RACINE, jeu, f), 'utf8'); });
+  if (/\.html$/.test(jeu)) src = source(jeu); else fs.readdirSync(path.join(RACINE, jeu)).forEach(function (f) { if (/\.(js|html)$/.test(f) && f !== 'verifier.js') src += fs.readFileSync(path.join(RACINE, jeu, f), 'utf8'); });
   var sonore = /AudioContext|speechSynthesis|new Audio\b/.test(src), en3d = /WebGLRenderer|three(\.|-)/.test(src);
 
   async function ouvrir(ou, w, h, avant, arg, calme) {
@@ -143,7 +166,7 @@ async function controler(nav, base, jeu) {
     p.on('dialog', function (d) { note(ou, doutes, 'boîte de dialogue du navigateur : ' + d.message().slice(0, 60)); d.dismiss().catch(function () {}); });
     await p.addInitScript(outilsPage);
     if (avant) await p.addInitScript(avant, arg);
-    await p.goto(base + '/' + jeu + '/', { waitUntil: 'load', timeout: 45000 });
+    await p.goto(adresse(base, jeu), { waitUntil: 'load', timeout: 45000 });
     // prêt : l'entrée d'âge se voit (la 3D charge ses modèles), sinon on laisse un instant
     await p.waitForFunction(function () { return __tous.age(4) || __tous.age(7); }, null, { timeout: en3d ? 45000 : 4000, polling: 150 }).catch(function () {});
     await pause(en3d ? 600 : 350); return p;
@@ -171,7 +194,7 @@ async function controler(nav, base, jeu) {
     for (var i = 0; i < n; i++) {
       var c = await p.evaluate(function () { return __tous.suivant(); }); if (!c) { await pause(500); continue; }
       touches.push(c.nom); await p.touchscreen.tap(c.x, c.y); await pause(en3d ? 700 : 450);
-      if (p.url().indexOf(base + '/' + jeu + '/') !== 0) { note(ou, doutes, 'le toucher fait quitter le jeu : ' + c.nom); return; }
+      if (p.url().indexOf(adresse(base, jeu)) !== 0) { note(ou, doutes, 'le toucher fait quitter le jeu : ' + c.nom); return; }
       if (i === 1) await examiner(p, ou);
       if (await p.evaluate(function () { return __tous.signature(); }) !== avant) bouge = true;
     }
@@ -188,7 +211,7 @@ async function controler(nav, base, jeu) {
         var p = garder(await ouvrir(ou, w, h));
         if (!a) {
           await image(p, w + '-0'); await examiner(p, w + ' entrée');
-          if (!await p.evaluate(function () { return __tous.retour(); })) note(w + ' entrée', graves, 'pas de retour visible vers ../jeux/');
+          if (!await p.evaluate(function () { return __tous.retour(); })) note(w + ' entrée', graves, 'pas de retour visible' + (/\.html$/.test(jeu) ? '' : ' vers ../jeux/'));
         }
         if (await p.evaluate(function () { return __tous.coupeSon(); })) sonVu = true;
         if (!await choisir(p, age, ou)) { sansAge = true; note(w + ' entrée', doutes, 'pas de bouton « ' + age + ' ans » à l’entrée'); }
@@ -217,12 +240,16 @@ async function controler(nav, base, jeu) {
   return { jeu: jeu, graves: graves, doutes: doutes, sonore: sonore, cles: cles };
 }
 
-if (require.main !== module) { module.exports = { option: option, dossiers: dossiers, serveur: serveur, pause: pause, outilsPage: outilsPage }; return; }   // voix.js s'en sert
+if (require.main !== module) { module.exports = { option: option, dossiers: dossiers, serveur: serveur, pause: pause, adresse: adresse, nomFichier: nomFichier, source: source, ENTREES: ENTREES, viser: viser, outilsPage: outilsPage }; return; }   // voix.js s'en sert
 (async function () {
   var tous = dossiers(), liste = args.filter(function (x) { return x[0] !== '-'; }).map(function (x) { return x.replace(/\/$/, ''); });
   if (!liste.length) liste = tous;
   var part = option('part').split('/').map(Number); if (part[1]) liste = liste.filter(function (_, i) { return i % part[1] === part[0] - 1; });
   if (CAPTURES) fs.mkdirSync(CAPTURES, { recursive: true });
+  // un .glb changé sans relancer partager-glb.js ne se verrait pas à l'écran : on le dit d'abord, quels que soient les jeux demandés
+  var modeles = require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'partager-glb.js'), '--verifier'], { encoding: 'utf8' });
+  if (modeles.status) console.log('✗ modèles 3D compressés pas à jour (node outils-jeux/partager-glb.js <jeu>)\n' + ((modeles.stdout || '').split('\n').filter(function (l) { return /✗/.test(l); }).join('\n') || modeles.stderr));
+  else console.log('✓ modèles 3D compressés à jour');
   var s = await serveur(), base = 'http://127.0.0.1:' + s.address().port, pw = require('playwright'), file = liste.slice(), res = [];
   async function ouvrier() {
     var nav = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -238,5 +265,5 @@ if (require.main !== module) { module.exports = { option: option, dossiers: doss
   }
   await Promise.all(Array.from({ length: Math.min(A_LA_FOIS, file.length) }, ouvrier)); s.close();
   var n = res.filter(function (r) { return Object.keys(r.graves).length; }).length;
-  console.log('\n' + res.length + ' jeux contrôlés, ' + n + ' avec un signalement grave.'); process.exit(n ? 1 : 0);
+  console.log('\n' + res.length + ' jeux contrôlés, ' + n + ' avec un signalement grave' + (modeles.status ? ', et des modèles 3D pas à jour.' : '.')); process.exit(n || modeles.status ? 1 : 0);
 })();

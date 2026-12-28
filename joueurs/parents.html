@@ -8,11 +8,12 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="missions.css?v=2">
+<link rel="stylesheet" href="../jeu-programme/couverture.css">
 <script src="joueurs.js"></script>
 <script src="../jeu-maison/dessins.js"></script>
 <script src="missions.js?v=4"></script>
-<script src="../jeu-programme/programmes/fr-cp-maths.js"></script>
-<script src="../jeu-programme/programmes/fr-ce1-maths.js"></script>
+<script src="../jeu-programme/liste.js"></script>
+<script src="../jeu-programme/couverture.js"></script>
 <script>window.Cahiers = window.Programmes;</script>
 <script src="calcul.js"></script>
 <script src="francais.js"></script>
@@ -91,6 +92,7 @@
     <h2>Questions et idées</h2>
     <p id="qTexte"></p>
     <div id="qListe"></div>
+    <div id="qPhrases" hidden><h3>Les phrases gardées</h3><p class="note">Après quelques missions réussies, une phrase célèbre et une question sans bonne réponse. Voici celles que les enfants ont gardées : de quoi en parler ensemble.</p><div></div></div>
     <h3><label for="qIdee">Votre idée pour améliorer les jeux</label></h3>
     <div class="rang"><textarea id="qIdee" rows="2" maxlength="600" style="flex:1 1 260px;padding:10px 14px;border:3px solid var(--encre);border-radius:16px;font:inherit;color:inherit"></textarea><button type="button" id="qNoter">Noter</button></div>
     <ul class="journal" id="qIdees"></ul>
@@ -119,6 +121,7 @@
 <script src="liens.js"></script>
 <script src="carnet.js?v=11"></script>
 <script src="parents.js"></script>
+<script src="citations.js"></script>
 <script src="parents-questions.js"></script>
 <script>
 (function () {

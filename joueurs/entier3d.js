@@ -54,5 +54,5 @@ export async function entier(j, options = {}) {
     P = N; c.poser(P, dt);
   }
   function jouer(g, apres) { if (g === 'marche' && f.geste() === 'marche') return; f.jouer(g, apres); dernier = ''; tg = 0; }
-  temps(0); return { objet: c.objet, jeter: c.jeter, vetir: c.vetir, jouer, allure: v => { vitesse = v; }, temps, mine: f.mine, regarder: f.regarder, geste: f.geste, humeur: f.humeur, appuyer: f.appuyer };
+  temps(0); return { objet: c.objet, jeter: c.jeter, vetir: c.vetir, habits: c.habits, jouer, allure: v => { vitesse = v; }, temps, mine: f.mine, regarder: f.regarder, geste: f.geste, humeur: f.humeur, appuyer: f.appuyer };
 }

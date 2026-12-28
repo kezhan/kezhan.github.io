@@ -40,6 +40,9 @@ h1,h2,h3{font-family:var(--display); margin:0; text-wrap:balance; line-height:1.
 .chunky:active{transform:translate(3px,4px); box-shadow:0 0 0 var(--ink)}
 
 /* header */
+.vers-jeux{flex:none; display:inline-flex; align-items:center; min-height:44px; padding:0 14px; background:var(--paper); color:var(--ink); font-weight:800; font-size:16px; text-decoration:none; white-space:nowrap}
+body:has(#home[hidden]) .vers-jeux{display:none}   /* pendant un jeu, le bouton du jeu ramène à l'île */
+@media (min-width:960px){ .top:has(~ #home:not([hidden])){gap:10px} .top:has(~ #home:not([hidden])) .brand h1{font-size:32px} }   /* tablette et ordinateur : tout l’en-tête sur une ligne */
 .top{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
 .brand{display:flex; align-items:center; gap:10px}
 .brand h1{font-size:clamp(28px,6vw,44px); color:#fff; text-shadow:3px 3px 0 var(--ink); letter-spacing:.5px}
@@ -140,11 +143,12 @@ h1,h2,h3{font-family:var(--display); margin:0; text-wrap:balance; line-height:1.
 .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
 .parent input[type=text],.parent textarea,.parent select{font:inherit; font-size:16px; padding:10px 12px; border:2px solid var(--ink); border-radius:12px; background:#fff; color:var(--ink); max-width:100%}
 .parent textarea{min-height:90px; width:100%; box-sizing:border-box; resize:vertical}
-.chip{font-weight:800; font-size:14px; padding:7px 12px; border:2px solid var(--ink); border-radius:999px; background:#fff}
+.chip{font-weight:800; font-size:14px; padding:7px 12px; min-width:44px; min-height:44px; border:2px solid var(--ink); border-radius:999px; background:#fff}
+.speak{min-height:44px} label.chip{display:inline-flex; align-items:center}
 .chip[aria-pressed="true"]{background:var(--ink); color:#fff}
 .switch{display:flex; align-items:center; gap:12px; font-weight:800}
-.switch button{width:64px; height:36px; border:3px solid var(--ink); border-radius:999px; background:#fff; position:relative}
-.switch button::after{content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:var(--ink); transition:left .15s}
+.switch button{width:64px; height:44px; border:3px solid var(--ink); border-radius:999px; background:#fff; position:relative}
+.switch button::after{content:""; position:absolute; top:7px; left:3px; width:24px; height:24px; border-radius:50%; background:var(--ink); transition:left .15s}
 .switch button[aria-checked="true"]{background:var(--leaf)}
 .switch button[aria-checked="true"]::after{left:31px; background:#fff}
 .tablebox{overflow-x:auto}
@@ -167,6 +171,7 @@ th{font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--i
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important; animation-iteration-count:1!important; transition:none!important}}
 @media (max-width:520px){
   .kids{grid-template-columns:1fr}
+  .brand{gap:8px} .brand .vers-jeux{padding:0 10px} .brand h1{font-size:23px; white-space:nowrap}
   .map{grid-template-columns:1fr 1fr; gap:12px}
   .spot .em{font-size:44px} .spot h3{font-size:18px}
   .choices{grid-template-columns:1fr 1fr}

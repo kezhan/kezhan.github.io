@@ -26,7 +26,7 @@ module.exports = {
       if (ex.choix && age === 3) J.verifie(ex.choix.length === 2, 'à 3 ans, deux réponses seulement');
     }
     await J.pause(900); await J.controle('bravo'); J.note(n + ' exercices'); if (age === 3) J.verifie(n === 3, 'à 3 ans, trois exercices par potion');
-    var cran = await J.eval(function () { return Joueurs.difficulte(); }); J.verifie(cran > age, 'le cran monte avec les réussites (' + cran + ')');
+    var cran = await J.eval(function () { return Joueurs.force(Joueurs.actif(), 'jeu-tables'); }); J.verifie(cran > age, 'le cran monte avec les réussites (' + cran + ')');
     await J.clic('#versCarte'); if (age < 5 || age === 7) return;
     for (var i = age === 5 ? 3 : 12; i < c.n; i++) {      // les étapes suivantes : l'exercice, puis l'aide après une erreur
       await J.eval(function (i) { __tables.etape(i); }, i); await J.pause(900); await J.controle('potion ' + (i + 1)); ex = await J.eval(function () { return __tables.etat.ex; });

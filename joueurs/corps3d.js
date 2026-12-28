@@ -155,5 +155,5 @@ export async function corps(j, o = {}) {
   if (ville) await vetir(j.tenue, j.couleur);
   // rendre à la carte graphique ce qui n'est qu'à ce corps (les formes communes restent)
   const jeter = () => { const communes = new Set(Object.values(memo).map(x => x.g || x)); objet.traverse(x => { if (!x.isSkinnedMesh) return; x.skeleton.dispose(); if (!communes.has(x.geometry)) x.geometry.dispose(); }); };
-  return { jeter, objet, visage: p, vetir, poser, ceinture: c => cein.color.set(c), sourire: () => p.jouer('saute'), tete };
+  return { jeter, objet, visage: p, vetir, habits: () => portes.length + p.habits(), poser, ceinture: c => cein.color.set(c), sourire: () => p.jouer('saute'), tete };
 }

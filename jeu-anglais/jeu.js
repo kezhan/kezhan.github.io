@@ -800,6 +800,8 @@
     $('confettis').innerHTML = h;
     if (valide) { SON.fete(); dis([EN('Well done! Goodbye!')].concat(parle() ? [FR('Bravo\u00a0! Tu as fini l’escale. Touche le gros bouton pour continuer le voyage.')] : [])); }
     else { SON.carte(); dis([EN('Try again!')].concat(parle() ? [FR('Presque\u00a0! ' + (age === '9' ? 'Réécoute les phrases' : 'Réécoute les mots') + ', puis rejoue.')] : [])); }
+    // « Vas-y, écris ! » : de temps en temps, un bouton que l’enfant touche s’il en a envie (../ecriture/ecriture.js)
+    if (window.Ecriture) Ecriture.invite($('continuer').parentNode, valide && { langue: 'en', petit: petit(), mots: age === '9' ? S.lieu.lecon.map(function (q) { return { mot: q[0], sens: q[1] }; }) : S.mots.filter(function (m) { return M[m]; }).map(function (m) { return { mot: M[m].en, sens: M[m].fr, image: A.dessin(m) }; }) });
   }
   $('finMots').addEventListener('click', function (e) { var b = e.target.closest('.vignette'); if (!b) return; audio(); SON.carte(); dis([EN(b.dataset.dit || M[b.dataset.id].en)]); [].forEach.call($('finMots').children, function (x) { x.classList.toggle('lu', x === b); }); });
   $('continuer').addEventListener('click', function () { if (tropTot()) return; audio(); SON.clic(); recule('jeu', carte); });

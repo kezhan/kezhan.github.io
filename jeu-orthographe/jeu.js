@@ -536,7 +536,7 @@
     var age = etat.age, m = mission(), liste = Mots.M[age], n = etat.fautes <= 1 ? 3 : etat.fautes <= 4 ? 2 : 1;
     mem.p[age][m.id] = Math.max(mem.p[age][m.id] || 0, n); noter();
     var tout = nbFaits(age) === liste.length, dernier = etat.mi === liste.length - 1;
-    toutArreter(); $('bravoEtoiles').hidden = false; $('bravo').className = ''; $('versCarte').textContent = 'Les missions';
+    toutArreter(); $('bravoEtoiles').hidden = false; $('bravo').className = ''; $('autreJeu').hidden = true; $('versCarte').textContent = 'Les missions';
     $('bravoPepin').innerHTML = Images.pepin(true);
     Array.prototype.forEach.call($('bravoEtoiles').children, function (i, j) { i.className = j < n ? 'oui' : ''; i.style.animationDelay = (0.25 + j * 0.25) + 's'; });
     $('bravoTitre').textContent = tout && dernier ? 'Tous les mots sont attrapés\u00a0!' : 'Mission réussie\u00a0!';
@@ -544,6 +544,8 @@
       : 'Voici les mots que tu as attrapés avec Pépin :';
     var vus = {}, ul = $('bravoMots'); ul.innerHTML = '';
     etat.q.forEach(function (q) { var g = attrapes(q); if (g) { g.forEach(function (w) { if (!vus[w] && ul.children.length < 6) { vus[w] = 1; ul.appendChild(el('li', '', w)); } }); return; } var w = q.t === 'phrase' ? (q.avant.split(' ').pop() + q.bon + q.apres.split(/[ ,.]/)[0]).toLowerCase() : aff(Mots.ecriture(q)); if (!vus[w]) { vus[w] = 1; ul.appendChild(el('li', '', w)); } });
+    // « Vas-y, écris ! » : de temps en temps, un bouton que l’enfant touche s’il en a envie (../ecriture/ecriture.js)
+    if (window.Ecriture) Ecriture.invite($('continuer').parentNode, { langue: 'fr', petit: petit(), mots: [].map.call(ul.children, function (x) { return { mot: x.textContent }; }) });
     // un seul paquet par mission réussie : la raison empêche de le redonner
     var adresse = '';
     try { if (window.Paquet && Paquet.donner) adresse = Paquet.donner(petit() ? '4' : '7', 'chasse-aux-mots-' + age + '-' + m.id) || ''; } catch (e) { adresse = ''; }

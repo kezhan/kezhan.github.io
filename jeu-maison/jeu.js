@@ -134,7 +134,7 @@
     document.body.dataset.ecran = nom;
     ['accueil', 'foyer', 'jeu', 'fete', 'defis'].forEach(function (id) { $('#' + id).hidden = id !== nom; });
     $('#maison').hidden = nom === 'accueil';
-    $('#redire').hidden = nom !== 'jeu' && (age !== 4 || nom === 'accueil');   // à 4 ans, la carte et la fête se réécoutent aussi
+    $('#redire').hidden = nom !== 'jeu' && nom !== 'accueil' && age !== 4;   // l'accueil se réécoute, et à 4 ans la carte et la fête aussi
     $('#ou').hidden = nom !== 'jeu';
   }
   function estFait(m) { return memo.fait[age].indexOf(m.id) >= 0; }
@@ -142,8 +142,9 @@
   function grade() { var nb = memo.fait[age].length, r = Math.floor(nb / missions.length * 4); return { rang: r, nom: M.GRADES[age][r] }; }
   function guide() { return age === 4 ? 'noe' : 'mila'; }
 
+  var BONJOUR = 'Bienvenue à la maison\u00a0! Joue avec Noé, ou avec Mila.';
   function accueil() {
-    toutArreter(); jeu.d = null;
+    toutArreter(); jeu.d = null; hors = BONJOUR;
     [4, 7].forEach(function (a) { $('#age' + a + ' .ou').textContent = memo.fait[a].length + ' / ' + M.MISSIONS[a].length; });
     montrer('accueil');
   }
@@ -785,11 +786,8 @@
     if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
   });
 
-  // l'accueil : Noé et Mila sur les deux portes, Praline entre les deux
-  $('#age4 .dessin').innerHTML = D.svg(D.tete('noe', 'joie'));
-  $('#age7 .dessin').innerHTML = D.svg(D.tete('mila', 'joie'));
-  $('#accueil .chef').innerHTML = D.un('chatAssis');
   majSon();
+  AccueilMaison({ sons: sons, note: note, audio: audio, dire: dire, bonjour: function () { direHors(BONJOUR); } });
   M.jeu = jeu; M.solution = function () { return jeu.T && jeu.T.solution ? jeu.T.solution(jeu.d) : null; };
   accueil();
 })();

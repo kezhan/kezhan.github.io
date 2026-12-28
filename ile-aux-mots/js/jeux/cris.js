@@ -357,7 +357,7 @@ addStyle(`
     function blink(){ if (!alive(gen)) return; mas(M, "blink"); loops.push(setTimeout(blink, 2200 + rnd(2600))); }
     function antic(){
       if (!alive(gen)) return;
-      const busy = "speechSynthesis" in window && speechSynthesis.speaking;
+      const busy = parleEncore();
       if (!locked && cards.length && !busy) {
         const c = cards[rnd(cards.length)], e = c.querySelector(".cris-emo");
         if (rnd(3)) {

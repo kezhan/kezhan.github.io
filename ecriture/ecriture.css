@@ -1,0 +1,75 @@
+/* La case d'écriture (ecriture.js) : une page de cahier, une règle de bois clair, des outils à portée de doigt. Tout commence par .ecr pour ne gêner aucun jeu. */
+.ecr, .ecr * { box-sizing: border-box; }
+.ecr [hidden] { display: none !important; }
+.ecr { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 8px; width: 100%; height: 100%; min-height: 0; color: #2a2f4a; font: 700 17px/1.2 "Baloo 2", Nunito, system-ui, sans-serif; text-align: left;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.ecr-plein { position: fixed; inset: 0; z-index: 2147482000; padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  background: radial-gradient(rgba(255, 255, 255, .055) 1.5px, transparent 2px) 0 0 / 22px 22px, radial-gradient(120% 90% at 50% 0, #2f4372, #24345a 55%, #1b2847); animation: ecr-entre .22s ease-out; }
+.ecr-ouverte, .ecr-ouverte body { overflow: hidden !important; overscroll-behavior: none; }
+@keyframes ecr-entre { from { opacity: 0; transform: translateY(14px); } }
+.ecr svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+
+.ecr-haut { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ecr-quoi { flex: 1; min-width: 0; min-height: 60px; display: flex; align-items: center; justify-content: center; gap: 6px 12px; flex-wrap: wrap; padding: 6px 12px; border-radius: 16px; background: linear-gradient(180deg, #f8d87a, #f2c75c 60%, #e6b444); color: #3b2f0e; box-shadow: 0 4px 12px rgba(10, 15, 40, .35); }
+.ecr-image { flex: none; width: 50px; height: 50px; } .ecr-image svg, .ecr-image img { width: 100%; height: 100%; object-fit: contain; }
+.ecr-image .emo { font-size: 38px; line-height: 50px; } .ecr .ecr-image svg { fill: revert; stroke: revert; stroke-width: revert; }
+.ecr-modele { min-width: 0; max-width: 100%; display: flex; gap: 4px; justify-content: center; }
+.ecr-modele svg { height: 58px; max-width: 100%; stroke: #1f2f9c; stroke-width: 11; } .ecr-modele svg .lg { stroke: rgba(90, 60, 0, .28); stroke-width: 2.5; }
+.ecr-modele b { font: 400 40px/1 "Kaiti SC", KaiTi, STKaiti, "Noto Serif SC", serif; opacity: .45; } .ecr-modele b.ici { opacity: 1; color: #1f2f9c; }
+.ecr-sens { font-size: 17px; font-weight: 700; text-align: center; } .ecr-sens i { font-style: normal; color: #7a2c16; } .ecr-sens em { font-style: normal; font-weight: 500; font-size: 15px; opacity: .8; white-space: nowrap; }
+
+.ecr-b { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 48px; min-height: 48px; margin: 0; padding: 4px 14px; border: 0; border-radius: 24px; background: #fff; color: #27348b; font: 800 17px/1.05 "Baloo 2", Nunito, system-ui, sans-serif; cursor: pointer; box-shadow: 0 3px 0 #c3c9e6; touch-action: manipulation; }
+.ecr-b svg { flex: none; width: 24px; height: 24px; } .ecr-b svg .plein { fill: currentColor; } .ecr-b:active { transform: translateY(2px); box-shadow: 0 1px 0 #c3c9e6; }
+.ecr-b:disabled { opacity: .42; cursor: default; }
+.ecr-b:focus-visible, .ecr-invite:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px #27348b; }
+.ecr-ecoute, .ecr-son { padding: 0; width: 48px; } .ecr-son .croix { display: none; } .ecr-son[aria-pressed="true"] .ondes { display: none; } .ecr-son[aria-pressed="true"] .croix { display: inline; }
+.ecr-tard { background: rgba(255, 255, 255, .16); color: #fff; box-shadow: none; }
+.ecr-fort { background: #e2574c; color: #fff; box-shadow: 0 4px 0 #a93a31; min-height: 54px; padding: 6px 22px; border-radius: 27px; font-size: 20px; } .ecr-fort:active { box-shadow: 0 1px 0 #a93a31; } .ecr-fort.ecr-clair { background: #fff; color: #27348b; box-shadow: 0 3px 0 #c3c9e6; font-size: 17px; }
+.ecr-bravo .ecr-suite { background: #2fa36b; box-shadow: 0 4px 0 #1f7a4e; }
+.ecr-lit .ecr-ok svg { animation: ecr-lit .5s linear infinite; } @keyframes ecr-lit { to { transform: rotate(360deg); } }
+.ecr-style b { font-size: 19px; } .ecr-style .ecr-att { font-family: "Segoe Script", "Snell Roundhand", cursive; font-style: italic; }
+
+.ecr-page { position: relative; min-width: 0; min-height: 0; border-radius: 14px; background: #fffdf6; box-shadow: 0 6px 18px rgba(8, 12, 34, .4), inset 0 0 0 1px rgba(120, 130, 190, .25); overflow: hidden; touch-action: none; }
+.ecr-page canvas, .ecr .ecr-dessus { position: absolute; inset: 0; width: 100%; height: 100%; } .ecr-encre { touch-action: none; cursor: crosshair; } .ecr .ecr-dessus { pointer-events: none; }
+.ecr .ecr-rond { stroke: #d9402f; stroke-width: 4; stroke-dasharray: 1; animation: ecr-trace .5s ease-out both; } .ecr .ecr-tendre { stroke: #2fa36b; } .ecr .ecr-fleche { stroke: #d9402f; stroke-width: 4; }
+@keyframes ecr-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.ecr .ecr-demo path { stroke: #2fa36b; } .ecr .ecr-demo circle { fill: rgba(47, 163, 107, .3); stroke: #2fa36b; stroke-width: 3; }
+.ecr .ecr-ombre { fill: #e9e4d8; stroke: none; } .ecr .ecr-ombre.ici { fill: #f6cf7a; }
+.ecr .ecr-etincelle { fill: #f6b93b; stroke: none; opacity: 0; animation: ecr-brille .7s ease-out; } @keyframes ecr-brille { 30% { opacity: 1; } 100% { opacity: 0; } }
+
+.ecr-conseil { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 72px; padding: 4px 14px; border-radius: 16px; background: #fff; border: 3px solid #e2574c; color: #2a2f4a; } .ecr-conseil p { margin: 0; font-size: 18px; line-height: 1.2; } .ecr-conseil.ecr-or { border-color: #2fa36b; } .ecr-conseil.ecr-attend { background: none; border-color: transparent; color: #dfe5ff; } .ecr-attend p { font-size: 16px; font-weight: 500; }
+.ecr-lettre svg { height: 52px; width: auto; stroke: #2fa36b; stroke-width: 13; } .ecr-lettre svg .lg { stroke: #cfd6f6; stroke-width: 3; } .ecr-lettre .ecr-vif path:not(.lg) { stroke-dasharray: 1; animation: ecr-trace 1.3s .3s ease-in-out both; }
+.ecr-saute { animation: ecr-saute .3s ease-out; } @keyframes ecr-saute { from { transform: translateY(8px); } }
+.ecr-outils { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; } .ecr-outils .ecr-fort { margin-left: 8px; }
+.ecr[data-main="g"] .ecr-outils { flex-direction: row-reverse; }
+
+@media (min-width: 700px) and (min-height: 600px) { .ecr-modele svg { height: 84px; } .ecr-quoi { min-height: 100px; } .ecr-image { width: 84px; height: 84px; } .ecr-sens { font-size: 21px; } .ecr-conseil p { font-size: 21px; } .ecr-attend p { font-size: 18px; } }
+.ecr-decor { position: absolute; pointer-events: none; } .ecr .ecr-decor svg { width: 100%; height: 100%; stroke: none; } .ecr .ecr-pale { stroke: rgba(34, 49, 95, .15); }
+.ecr-palette { min-height: 72px; display: flex; align-items: center; justify-content: center; gap: 8px; } .ecr-couleur { width: 46px; height: 46px; padding: 0; margin: 0; border: 4px solid #fff; border-radius: 50%; background: var(--c); cursor: pointer; box-shadow: 0 2px 6px rgba(8, 12, 34, .5); } .ecr-couleur[aria-pressed="true"] { border-color: #f6c453; box-shadow: 0 0 0 4px #f6c453; }
+/* téléphone debout : la règle passe sous les boutons du haut, les outils se serrent */
+@media (max-width: 620px) and (orientation: portrait) {
+  .ecr-haut { flex-wrap: wrap; justify-content: space-between; } .ecr-quoi { order: 5; flex: 1 0 100%; } .ecr-tard { margin-right: auto; }
+  .ecr-outils .ecr-b:not(.ecr-fort) { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 2px; font-size: 13px; padding: 5px 4px; border-radius: 16px; min-height: 54px; } .ecr-outils .ecr-fort { flex: 1 0 100%; margin: 0; }
+}
+/* téléphone couché : les outils sur le côté, du côté de la main qui n'écrit pas */
+@media (max-height: 480px) and (orientation: landscape) {
+  .ecr { grid-template-columns: 118px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px 8px; } .ecr[data-main="g"] { grid-template-columns: minmax(0, 1fr) 118px; }
+  .ecr-haut { grid-column: 1 / -1; } .ecr-quoi { min-height: 48px; padding: 2px 10px; flex-wrap: nowrap; } .ecr-image { width: 40px; height: 40px; } .ecr-modele svg { height: 44px; } .ecr-modele b { font-size: 34px; }
+  .ecr-page { grid-column: 2; grid-row: 2; } .ecr-conseil { grid-column: 2; grid-row: 3; padding: 0 12px; min-height: 48px; } .ecr-conseil p { font-size: 16px; } .ecr-palette { grid-column: 2; grid-row: 3; min-height: 48px; } .ecr-lettre svg { height: 40px; }
+  .ecr .ecr-outils { grid-column: 1; grid-row: 2 / 4; flex-direction: column; flex-wrap: nowrap; justify-content: center; gap: 5px; } .ecr-outils .ecr-b { width: 100%; font-size: 14px; padding: 2px 6px; min-height: 44px; margin: 0; gap: 4px; } .ecr-outils .ecr-b svg { width: 19px; height: 19px; } .ecr-outils .ecr-fort { font-size: 16px; min-height: 50px; margin: 0; }
+  .ecr[data-main="g"] .ecr-page, .ecr[data-main="g"] .ecr-conseil, .ecr[data-main="g"] .ecr-palette { grid-column: 1; } .ecr[data-main="g"] .ecr-outils { grid-column: 2; flex-direction: column; }
+}
+
+/* l'invitation, posée par un jeu sur son écran de fin */
+.ecr-invite { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 56px; max-width: 100%; margin: 8px auto; padding: 8px 22px 8px 16px; border: 3px solid #27348b; border-radius: 20px; cursor: pointer; text-align: left; color: #27348b; font: 800 18px/1.15 "Baloo 2", Nunito, system-ui, sans-serif;
+  background: repeating-linear-gradient(180deg, transparent 0 12px, #d3d9f8 12px 13.5px), #fffdf6; box-shadow: 0 4px 0 #27348b; }
+.ecr-invite:active { transform: translateY(3px); box-shadow: 0 1px 0 #27348b; }
+.ecr-invite svg { flex: none; width: 34px; height: 34px; fill: #f6c453; stroke: #27348b; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .ecr-invite span { display: block; min-width: 0; } .ecr-invite b { display: block; font-weight: 800; color: #c23a2f; } .ecr-invite i { display: block; font-style: normal; font-size: 20px; }
+.ecr-invite.ecr-fait { opacity: 1; cursor: default; border-color: #1f7a4e; box-shadow: none; color: #1f7a4e; } .ecr-invite.ecr-fait svg { fill: none; stroke: #1f7a4e; stroke-width: 3.5; } .ecr-invite.ecr-fait b { color: #1f7a4e; }
+@media (max-height: 430px) { .ecr-invite { min-height: 44px; margin: 0; padding: 2px 16px 2px 12px; gap: 8px; border-radius: 16px; font-size: 15px; } .ecr-invite svg { width: 26px; height: 26px; } .ecr-invite i { font-size: 17px; } }
+@media (prefers-reduced-motion: reduce) { .ecr, .ecr * { animation: none !important; } }
+/* répondre à une question : la consigne à la place du modèle, et l'autre façon de répondre parmi les outils */
+.ecr-question .ecr-sens { font-size: 19px; line-height: 1.15; } @media (max-height: 480px) and (orientation: landscape) { .ecr-question .ecr-sens { font-size: 16px; } }
+.ecr-clavier.ecr-fort { background: #f6c453; color: #3b2f0e; box-shadow: 0 4px 0 #b98a1c; }
+/* la lettre du conseil prend de la place : le texte se serre, et le bandeau garde sa hauteur (sinon la page bouge au moment où l'enfant se remet à écrire) */
+.ecr-lettre { flex: none; } .ecr-lettre:not([hidden]) + p { font-size: 16px; line-height: 1.1; } @media (max-width: 420px) { .ecr-conseil p { font-size: 17px; line-height: 1.1; } .ecr-lettre:not([hidden]) + p { font-size: 15px; line-height: 1.05; } }

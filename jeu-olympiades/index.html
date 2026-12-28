@@ -5,16 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Les olympiades des animaux</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un jeu sur le sport et l’esprit sportif avec Bondi la grenouille : le bon matériel, le podium, sauter, lancer et s’échauffer ; chronomètre, mesures, tableau des médailles, arbitrage, relais, fair-play et Jeux olympiques à 7 ans.">
+<meta name="description" content="Un jeu sur le sport et l’esprit sportif avec Bondi la grenouille : le bon matériel, le podium, sauter, lancer et s’échauffer ; chronomètre, mesures, tableau des médailles, arbitrage, relais, fair-play et Jeux olympiques pour aller plus loin.">
 <meta name="theme-color" content="#cfeeff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="../joueurs/lieu.css">
+<link rel="stylesheet" href="accueil.css">
+<link rel="stylesheet" href="dedans.css">
 </head>
 <body data-ecran="accueil" data-age="4">
 
-<div id="decor" aria-hidden="true"><i class="ciel"></i><i class="gradins"></i><i class="pelouse"></i></div>
+<div id="decor" aria-hidden="true"></div>
 
 <nav id="barre" aria-label="Commandes">
   <a id="retour" href="../jeux/" aria-label="Retour aux jeux">
@@ -34,19 +37,14 @@
 
 <main>
   <section id="accueil">
-    <div class="enseigne">
-      <div class="ronde"></div>
-      <h1>Les olympiades des animaux</h1>
-      <p class="dit">Cours, saute, lance et joue franc jeu avec Bondi, la grenouille championne.</p>
-    </div>
+    <div class="titre"><h1>Les olympiades des animaux</h1></div>
     <p class="ailleurs"><a id="versPhysique" href="physique.html">Le secret des champions</a><a id="versEsprit" href="esprit.html">Histoires vraies</a></p>
     <div class="portes">
-      <button type="button" class="porte" id="age4">
-        <span class="dessin"></span><b>4 ans</b><span class="quoi">Le matériel, le podium, sauter, lancer, s’échauffer</span><span class="ou"></span>
+      <button type="button" class="porte" id="age4" data-age="4" data-entree="1">
+        <span class="plaque"><b>La pelouse</b><span class="quoi">Sauter, lancer, le podium</span><span class="va"><span class="jouer">Jouer</span><span class="ou"></span></span></span>
       </button>
-      <div class="chef"></div>
-      <button type="button" class="porte" id="age7">
-        <span class="dessin"></span><b>7 ans</b><span class="quoi">Chrono, médailles, arbitrage, relais, fair‑play</span><span class="ou"></span>
+      <button type="button" class="porte" id="age7" data-age="7" data-entree="1">
+        <span class="plaque"><b>La ligne de départ</b><span class="quoi">Chrono, relais, arbitrage</span><span class="va"><span class="jouer">Jouer</span><span class="ou"></span></span></span>
       </button>
     </div>
   </section>
@@ -74,7 +72,11 @@
 <script src="../cartes/paquet.js"></script>
 <script src="donnees.js"></script>
 <script src="grands.js"></script>
+<script src="terrains.js"></script>
 <script src="dessins.js"></script>
-<script src="jeu.js?v=2"></script>
+<script src="../joueurs/lieu.js"></script>
+<script src="accueil.js"></script>
+<script src="dedans.js"></script>
+<script src="jeu.js?v=3"></script>
 </body>
 </html>

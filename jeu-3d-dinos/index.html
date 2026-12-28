@@ -8,7 +8,19 @@
 <meta name="description" content="Un musée en 3D : remonte les grands squelettes os par os, puis regarde les dinosaures reprendre vie dans leur paysage, mesure-les et place-les dans le temps. De facile à difficile.">
 <meta name="theme-color" content="#2b2a3a">
 <link rel="preload" href="lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=2">
+<script>
+  // La 3D est-elle possible ? Si oui, on demande tout de suite ce que montre le premier écran ; sinon on ne télécharge rien pour rien.
+  (function () {
+    var ok = false;
+    try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+    if (/[?&]sansgl=1/.test(location.search)) ok = false;
+    window.MUSEE_GL = ok; if (!ok) return;
+    [['modulepreload', 'lib/three-gltf.min.js'], ['modulepreload', 'jeu.js'], ['modulepreload', 'foret.js'], ['modulepreload', '../joueurs/nature3d.js'], ['modulepreload', '../joueurs/pas3d.js'], ['modulepreload', '../joueurs/sons-nature.js'], ['preload', 'modeles/decor.entree.glb.gz'], ['preload', 'modeles/trex.entree.glb.gz']].forEach(function (x) {
+      var l = document.createElement('link'); l.rel = x[0]; if (x[0] === 'preload') { l.as = 'fetch'; l.crossOrigin = 'anonymous'; } l.href = x[1]; document.head.appendChild(l);
+    });
+  })();
+</script>
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body data-ecran="charge">
 
@@ -77,6 +89,7 @@
       <p id="texte"></p>
     </div>
     <p id="aide" role="status" hidden></p>
+    <p id="epoques" hidden>Réunis pour comparer : ils n’ont pas tous vécu à la même époque.</p>
     <div id="frise" hidden></div>
     <div id="choix" hidden></div>
     <aside id="fiche" hidden>
@@ -101,11 +114,7 @@
 <script>
   // Sans WebGL 2, pas de musée : on le dit gentiment, avec le chemin du retour.
   (function () {
-    var ok = false;
-    try { ok = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
-    if (/[?&]sansgl=1/.test(location.search)) ok = false;
-    window.MUSEE_GL = ok;
-    if (!ok) {
+    if (!window.MUSEE_GL) {
       document.body.setAttribute('data-ecran', 'sansgl');
       document.getElementById('charge').hidden = true;
       document.getElementById('sansgl').hidden = false;

@@ -6,6 +6,7 @@
 //   1. servir la racine du site :   python3 -m http.server 8765        (depuis la racine du dépôt)
 //   2. dans un autre terminal :     node ile-des-jeux/outils/essai.js
 //   Autre port :                    PORT=8804 node ile-des-jeux/outils/essai.js
+//   Un seul morceau (1 à 5) :       PARTIE=2 node ile-des-jeux/outils/essai.js
 //   Autre adresse :                 ILE_URL=http://localhost:8804/ile-des-jeux/ node ile-des-jeux/outils/essai.js
 //
 // Chaque ligne commence par OK ou ÉCHEC ; le script sort avec le code 1 au moindre ÉCHEC.
@@ -15,6 +16,8 @@ const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swif
 const URL = process.env.ILE_URL || `http://localhost:${process.env.PORT || 8765}/ile-des-jeux/`;
 const ORIGINE = URL.split('/').slice(0, 3).join('/');
 let echecs = 0;
+// PARTIE=1 à 5 : un seul morceau, pour aller plus vite (1 : le parcours ; 2, 3, 4 : toucher chaque lieu, par taille ; 5 : les cinq tailles). Sans rien : tout.
+const partie = n => !process.env.PARTIE || +process.env.PARTIE === n;
 const ok = (c, m) => { if (!c) echecs++; console.log((c ? 'OK   ' : 'ÉCHEC') + ' ' + m); };
 const titre = (t) => console.log('\n--- ' + t + ' ---');
 const pret = (p) => p.waitForFunction(() => window.ileDesJeux && window.ileDesJeux.etat().images > 3, null, { timeout: 120000 });
@@ -40,6 +43,7 @@ async function ouvrirPage(b, options, avant) {
   p.erreurs = []; p.dehors = []; p.demandes = [];
   p.on('pageerror', e => p.erreurs.push('exception : ' + e.message));
   p.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !/GL Driver Message|GPU stall/.test(m.text())) p.erreurs.push(m.type() + ' : ' + m.text()); });
+  p.on('response', r => { if (r.status() >= 400) p.erreurs.push(r.status() + ' : ' + r.url()); });
   p.on('request', r => { p.demandes.push(r.method() + ' ' + r.url()); if (!r.url().startsWith(ORIGINE) && !/^(data|blob):/.test(r.url())) p.dehors.push(r.url()); });
   return p;
 }
@@ -70,16 +74,17 @@ async function amener(p, nom, l, h) {
   const b = await chromium.launch({ args: ARGS });
 
   // ================= souris, tablette en paysage =================
+  let p, e, L; const nJeux = (() => { const w = {}; new Function('window', require('fs').readFileSync(require('path').join(__dirname, '../jeux.js'), 'utf8'))(w); return w.ILE_DES_JEUX.jeux.length; })();
+  if (partie(1)) {
   titre('souris, 1180 x 820');
-  let p = await ouvrirPage(b);
+  p = await ouvrirPage(b);
   await p.goto(URL); await pret(p);
-  const nJeux = await p.evaluate(() => ILE_DES_JEUX.jeux.length);
   const c = await couleurs(p);
   ok(c.nuances > 150 && c.vert > 0.03 && c.bleu > 0.2, `la scène se dessine : ${c.nuances} nuances, ${(c.vert * 100).toFixed(0)} % de vert, ${(c.bleu * 100).toFixed(0)} % de bleu`);
   console.log('     rendu :', await p.evaluate(() => { const g = ileDesJeux.renderer.getContext(); const e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'inconnu'; }));
   ok(await p.locator('#liste-jeux a.jeu').count() === nJeux, `la liste ordinaire a un lien par jeu : ${await p.locator('#liste-jeux a.jeu').count()} / ${nJeux}`);
-  let L = await p.evaluate(() => ileDesJeux.lieux());
-  ok(L.length === nJeux && L.every(l => l.ouvert), `chaque jeu a son lieu, ouvert : ${L.filter(l => l.ouvert).length} / ${nJeux}`);
+  L = await p.evaluate(() => ileDesJeux.lieux());
+  ok(L.length === (await p.evaluate(() => ILE_DES_JEUX.jeux.filter(j => j.lieu).length)) && L.every(l => l.ouvert), `chaque jeu qui a un lieu l'a, ouvert : ${L.filter(l => l.ouvert).length} / ${nJeux}`);
   ok(p.dehors.length === 0, 'aucune ressource extérieure au site' + (p.dehors.length ? ' : ' + p.dehors.join(', ') : ''));
   ok(p.demandes.filter(d => /ile\.glb/.test(d)).length === 1, 'le modèle n\'est téléchargé qu\'une fois (préchargement utilisé)');
   ok(p.demandes.filter(d => /\.jpg/.test(d)).length === 0, 'tant qu\'on regarde l\'île, aucune image de la liste n\'est téléchargée');
@@ -98,7 +103,7 @@ async function amener(p, nom, l, h) {
   ok(Math.hypot(apres.x - ap2.x, apres.y - ap2.y) > Math.hypot(avant.x - av2.x, avant.y - av2.y) * 1.2, 'la molette rapproche');
   for (let i = 0; i < 8; i++) await p.mouse.wheel(0, -900);
   await p.waitForTimeout(300);
-  let e = await etat(p);
+  e = await etat(p);
   ok(e.dist >= 45 && e.camY > 8, `molette à fond sans lieu choisi : la caméra reste au-dessus des arbres (distance ${e.dist.toFixed(0)}, hauteur ${e.camY.toFixed(0)})`);
   for (let i = 0; i < 8; i++) await p.mouse.wheel(0, 900);
   await p.waitForTimeout(300);
@@ -123,7 +128,7 @@ async function amener(p, nom, l, h) {
   // second clic : ouvre le jeu
   a = await lieu(p, 'horloge');
   await Promise.all([p.waitForURL(/jeu-horloge/, { timeout: 30000 }), p.mouse.click(a.x, a.y)]);
-  ok(/jeu-horloge\/$/.test(p.url()), 'un second clic ouvre le jeu : ' + p.url());
+  ok(/(jeu-horloge\/|joueurs\/\?jeu=jeu-horloge)$/.test(p.url()), 'un second clic ouvre le jeu (en passant par « Qui joue ? » tant que personne n’est inscrit) : ' + p.url());
   await p.goBack(); await pret(p);
   e = await etat(p);
   ok(e.lieu === 'horloge' && await p.locator('#etiquette').isVisible() && e.enMarche, 'bouton retour du navigateur : on retrouve le lieu, son étiquette, et l\'île bouge (' + e.lieu + ')');
@@ -421,12 +426,14 @@ async function amener(p, nom, l, h) {
   ok(p.erreurs.length === 0, 'aucune erreur ni avertissement dans la console' + (p.erreurs.length ? ' : ' + p.erreurs.join(' | ') : ''));
   await p.context().close();
 
+  }
   // ================= chaque lieu, un par un : le toucher ouvre la bonne fiche =================
-  for (const [l, h, auDoigt] of [[1180, 820, false], [820, 1180, true], [390, 844, true]]) {
+  for (const [l, h, auDoigt, morceau] of [[1180, 820, false, 2], [820, 1180, true, 3], [390, 844, true, 4]]) {
+    if (!partie(morceau)) continue;
     titre(`${l} x ${h}, ${auDoigt ? 'au doigt' : 'à la souris'} : toucher chaque lieu, un par un`);
     p = await ouvrirPage(b, { viewport: { width: l, height: h }, reducedMotion: 'reduce', hasTouch: auDoigt, isMobile: auDoigt });
     await p.goto(URL); await pret(p);
-    const jeux = await p.evaluate(() => ILE_DES_JEUX.jeux.map(j => ({ lieu: j.lieu, dossier: j.dossier, titre: j.titre, nom: ILE_DES_JEUX.lieux[j.lieu] })));
+    const jeux = await p.evaluate(() => ILE_DES_JEUX.jeux.filter(j => j.lieu).map(j => ({ lieu: j.lieu, dossier: j.dossier, titre: j.titre, nom: ILE_DES_JEUX.lieux[j.lieu] })));
     const attente = await p.evaluate(() => ILE_DES_JEUX.enAttente || []);
     const rates = []; let approches = 0;
     for (const j of jeux) {
@@ -467,7 +474,7 @@ async function amener(p, nom, l, h) {
   }
 
   // ================= cinq tailles d'écran =================
-  for (const [l, h] of TAILLES) {
+  for (const [l, h] of partie(5) ? TAILLES : []) {
     titre(`${l} x ${h}`);
     const tactile = l < 900 || h < 500;
     p = await ouvrirPage(b, { viewport: { width: l, height: h }, reducedMotion: 'reduce', hasTouch: tactile, isMobile: tactile });

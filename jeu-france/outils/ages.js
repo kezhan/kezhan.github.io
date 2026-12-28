@@ -52,7 +52,7 @@ module.exports = {
       for (var i2 of ['c5', 'c6', 'c7']) await etape(J, L.filter(function (m) { return m.id === i2; })[0]);
     }
     if (age === 5) {      // cinq ans, mais un niveau de dix : les grandes étapes, et tout s'écoute
-      await J.eval(function () { var k = 'joueurs-crans-essai1', c = JSON.parse(localStorage.getItem(k)); c['jeu-france'] = [10.4, 30, 0, '7']; localStorage.setItem(k, JSON.stringify(c)); });
+      await J.eval(function () { var k = 'joueurs-crans-essai1', c = JSON.parse(localStorage.getItem(k)); c['jeu-france'] = [10.4, 30, 0, '7']; localStorage.setItem(k, JSON.stringify(c)); }); await J.vivant();
       await J.page.reload(); await J.page.waitForFunction(module.exports.pret); await J.clic('.age[data-age="7"]'); await J.pause(600); await J.controle('carnet niveau 10');
       J.verifie(await J.eval(function () { return !document.querySelector('#redire').hidden; }), 'le carnet s’écoute');
       await J.eval(function () { __voix.dit.length = 0; }); await J.page.locator('.tampon').nth(1).tap(); await J.pause(700); var e = await etat(J), q = M[9][1].questions.filter(function (x) { return x.id === e.question; })[0];

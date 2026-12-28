@@ -1,4 +1,4 @@
-/* L'accueil : le monde des jeux. Le héros propose une suite, dix îles se touchent, et la recherche trouve tout.
+/* L'accueil : le monde des jeux. Le héros propose une suite, onze îles se touchent, et la recherche trouve tout.
  * Îles et jeux : monde.js ; titres et phrases : ile-des-jeux/jeux.js. Rien à écrire ici quand un jeu arrive. L'adresse dit où l'on est (#ile-musique, #tous) : le bouton « retour » de la tablette marche.
  * Sans script, la liste de tous les jeux reste là. */
 (function () {
@@ -40,6 +40,7 @@
     var s = surprise(); $('#bonjour').textContent = (j ? 'Bonjour ' + j.nom + ' ! ' : 'Bonjour ! ') + (vus.length ? 'On continue ?' : 'Par quoi commence-t-on ?');
     if (vus.length) propose(vus[0], 'Je continue', true); propose(s, vus.length ? 'À découvrir' : 'Pour commencer', !vus.length); propose('academia', 'La grande aventure');
   }
+  if ($('#defiJour')) suivre($('#defiJour'), 'jeu-defi');      // le défi du jour : son titre et son image viennent de jeu-defi/jour.js
   $('#perso').addEventListener('click', function () { if (window.Scene3D && Scene3D.pret()) Scene3D.jouer(['saute', 'danse', 'salue'][Math.floor(Math.random() * 3)]); dire($('#bonjour').textContent); });
   // le personnage en 3D vient ensuite, quand la page est prête ; sans 3D, ou pour économiser les données, le dessin reste
   document.addEventListener('scene3d', function () { Scene3D.montrer($('#perso'), j || { perso: 'renard', couleur: JR.COULEURS[0], tenue: {} }); });

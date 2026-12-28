@@ -1,7 +1,8 @@
 // Les secrets de la pyramide — le moteur : les écrans, les sons et la voix, les doigts, la progression, et les outils
 // dont se servent les missions (missions.js). Le monde en 3D est dans monde.js, les décors des missions dans scenes.js.
-import { THREE, V3, M, calme, borne, vue, creeRendu, construis, regleQualite, taille, image, va, regarde, tourne, zoome, ecran, ombreVers, rayon, surPlan } from './monde.js';
-import { bougeEclats, eclats, vignette } from './scenes.js';
+import { THREE, V3, M, calme, borne, vue, creeRendu, construis, construisSuite, regleQualite, taille, image, va, regarde, tourne, zoome, ecran, ombreVers, rayon, surPlan } from './monde.js';
+import { bougeEclats, chauffe, eclats, vignette } from './scenes.js';
+import { repos, apresAppui } from './chargeur.js';
 import { svgSigne } from './signes.js';
 import { MISSIONS } from './missions.js';
 import { M9 } from './missions9.js';
@@ -227,10 +228,15 @@ function quitte() {
 // ------------------------------------------------------------------ l'accueil, la liste, la mission, la fin
 const ACCUEIL = { l: 'dehors', c: [-20, 6, 4], az: 1.0, el: .17, r: 48, d: { c: [-26, 6, -8], r: 40, az: .95 } };
 function accueil() { quitte(); document.querySelector('.age[data-age="7"] span').textContent = serieDe(7) === 9 ? 'Je calcule, je mesure, je raisonne' : 'Je lis, je cherche, je comprends'; retiens(null); va('dehors'); const debout = innerHeight > innerWidth; montre('accueil'); ombreVers([-12, 0, 20], 78); regarde(debout ? { ...ACCUEIL, ...ACCUEIL.d } : ACCUEIL, 0); }
+// les images du plan : celles qui ne sont pas encore prêtes arrivent une à une, juste après les cartes
+const vues = new Set();
+async function completeVignettes() {
+  for (const im of document.querySelectorAll('#cartes img:not([src])')) { await dodo(0); if (!im.isConnected) return; vues.add(im.dataset.im); im.src = vignette(im.dataset.im); }
+}
 function plan() {
   quitte(); const age = etat.age; retiens(age); const f = faites(age), l = MISSIONS[age], prochaine = l.findIndex((_, i) => !f.includes(i));
-  $('cartes').innerHTML = l.map((m, i) => `<button type="button" class="carte${i === prochaine ? ' suivante' : ''}" data-i="${i}"><span class="im">${m.im ? `<img alt="" src="${vignette(m.im)}">` : svgSigne(m.s, m.co || '#8a4a1c', '#f7d28e')}</span><b>${typo(m.titre)}</b><span class="n">${i + 1}</span>${f.includes(i) ? '<svg class="ok" viewBox="0 0 48 48" role="img" aria-label="réussie"><circle cx="24" cy="24" r="21" fill="#3f9a62" stroke="#fff" stroke-width="3"/><path d="M13 25l8 8 15-17" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</button>`).join('');
-  document.querySelector('.plusFacile').hidden = age === 4; document.querySelector('.plusDifficile').hidden = age === 9; montre('plan'); $('plan').scrollTop = 0; if (age === 4) dire(dernierDit = prochaine < 0 ? 'Tout est réussi ! Choisis une mission pour rejouer.' : 'Touche la mission entourée d’or !');
+  $('cartes').innerHTML = l.map((m, i) => `<button type="button" class="carte${i === prochaine ? ' suivante' : ''}" data-i="${i}"><span class="im">${m.im ? `<img alt="" data-im="${m.im}"${vues.has(m.im) ? ` src="${vignette(m.im)}"` : ''}>` : svgSigne(m.s, m.co || '#8a4a1c', '#f7d28e')}</span><b>${typo(m.titre)}</b><span class="n">${i + 1}</span>${f.includes(i) ? '<svg class="ok" viewBox="0 0 48 48" role="img" aria-label="réussie"><circle cx="24" cy="24" r="21" fill="#3f9a62" stroke="#fff" stroke-width="3"/><path d="M13 25l8 8 15-17" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>' : ''}</button>`).join('');
+  document.querySelector('.plusFacile').hidden = age === 4; document.querySelector('.plusDifficile').hidden = age === 9; montre('plan'); $('plan').scrollTop = 0; completeVignettes(); if (age === 4) dire(dernierDit = prochaine < 0 ? 'Tout est réussi ! Choisis une mission pour rejouer.' : 'Touche la mission entourée d’or !');
 }
 async function lance(i) {
   quitte(); const age = etat.age, m = MISSIONS[age][i], c = etat.course = new Course(age); etat.i = i; faute = false; retiens(age, i + 1);
@@ -260,14 +266,40 @@ function tic(t) {
 }
 
 // ------------------------------------------------------------------ le départ
+let suite = null;
+const jauge = k => { $('jauge').style.width = Math.round(k * 100) + '%'; };
+function rate(e, encore) {                                 // un fichier n'est pas arrivé, même en insistant : un message et un bouton
+  console.error(e); $('chargeTxt').textContent = 'Oh ! Le voyage n’a pas pu commencer. Vérifie la connexion, puis touche le bouton.';
+  document.querySelector('.jauge').hidden = true; $('recharger').hidden = false; $('recharger').onclick = encore;
+}
+function chargeSuite() {
+  jauge(0); suite = construisSuite(jauge);
+  // les vignettes du plan se dessinent d'avance, une à la fois, tant que l'accueil est là ; le plan fait lui-même celles qui lui manquent
+  const accueilVu = () => etat.ecran === 'accueil' && !document.hidden;
+  suite.then(async () => {
+    for (const m of [...MISSIONS[4], ...MISSIONS[7]]) {
+      if (!m.im || vues.has(m.im)) continue;
+      await repos(); if (!accueilVu()) return; await chauffe(m.im); await repos(); if (!accueilVu()) return;
+      vues.add(m.im); vignette(m.im);
+    }
+  }).catch(() => {});
+}
+/** Ouvre un écran qui a besoin de tous les lieux : s'il en manque encore, la jauge revient le temps qu'ils arrivent. */
+async function ouvre(f) {
+  if (!M.complet) {
+    montre('charge'); try { await suite; } catch (e) { rate(e, () => { $('chargeTxt').textContent = 'Le soleil se lève sur le Nil…'; document.querySelector('.jauge').hidden = false; $('recharger').hidden = true; chargeSuite(); ouvre(f); }); return; }
+  }
+  f();
+}
 async function depart() {
   const sans = () => { montre('sansgl'); $('son').hidden = true; };
   if (Q.has('sansgl')) return sans(); try { creeRendu($('toile')); } catch (e) { return sans(); }
-  if (document.fonts && document.fonts.load) await Promise.race([document.fonts.load('800 40px "Baloo 2"').catch(() => {}), dodo(2500)]);
-  try { await construis(k => { $('jauge').style.width = Math.round(k * 100) + '%'; }); regleQualite(Q.has('q') ? +Q.get('q') : (navigator.hardwareConcurrency || 4) <= 2 || (navigator.deviceMemory || 4) <= 2 ? 1 : 0); }
-  catch (e) { console.error(e); $('chargeTxt').textContent = 'Oh ! Le voyage n’a pas pu commencer. Vérifie la connexion, puis touche le bouton.'; document.querySelector('.jauge').hidden = true; $('recharger').hidden = false; $('recharger').onclick = () => location.reload(); return; }
+  const police = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('800 40px "Baloo 2"').catch(() => {}), dodo(2500)]) : null;
+  try { await construis(jauge); await police; regleQualite(Q.has('q') ? +Q.get('q') : (navigator.hardwareConcurrency || 4) <= 2 || (navigator.deviceMemory || 4) <= 2 ? 1 : 0); }
+  catch (e) { rate(e, () => location.reload()); return; }
+  chargeSuite();
   const toile = $('toile'); ecouteDoigts(toile);
-  document.querySelectorAll('.age').forEach(b => { b.onclick = () => { serie(serieDe(+b.dataset.age)); Son.clic(); plan(); }; });
+  document.querySelectorAll('.age').forEach(b => { b.onclick = () => { serie(serieDe(+b.dataset.age)); Son.clic(); apresAppui(b, () => ouvre(plan), Son.actif); }; });
   for (const [s, n] of [['.plusFacile', -1], ['.plusDifficile', 1]]) document.querySelector(s).onclick = () => { serie(SERIES[borne(SERIES.indexOf(etat.age) + n, 0, 2)]); Son.clic(); plan(); };
   $('cartes').addEventListener('click', e => { const c = e.target.closest('.carte'); if (c) { Son.clic(); lance(+c.dataset.i); } });
   $('changerAge').onclick = () => { Son.clic(); accueil(); }; $('versPlan').onclick = $('finPlan').onclick = () => { Son.clic(); plan(); }; $('redire').onclick = () => { if (dernierDit) { Son.pret(); dire(dernierDit); } };
@@ -276,6 +308,6 @@ async function depart() {
   toile.addEventListener('webglcontextlost', e => { e.preventDefault(); $('perdu').hidden = false; tais(); marche(); }); toile.addEventListener('webglcontextrestored', () => { $('perdu').hidden = true; M.ombreSale = 3; marche(); }); $('perduBouton').onclick = () => location.reload();
   document.addEventListener('visibilitychange', () => { marche(); if (document.hidden) { tais(); if (Son.ctx) Son.ctx.suspend().catch(() => {}); } else if (Son.ctx) Son.ctx.resume().catch(() => {}); });
   window.__jeu = { etat, M, Son, MISSIONS, vue, enveloppe, vise, ecran, rayon, surPlan, V3, regleQualite };
-  const age = +Q.get('age'); if (SERIES.includes(age)) { serie(age); const m = +Q.get('m'); if (m >= 1 && m <= MISSIONS[age].length) lance(m - 1); else plan(); } else accueil();
+  const age = +Q.get('age'); if (SERIES.includes(age)) { serie(age); const m = +Q.get('m'); ouvre(() => { if (m >= 1 && m <= MISSIONS[age].length) lance(m - 1); else plan(); }); } else accueil();
 }
 depart();

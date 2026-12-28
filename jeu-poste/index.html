@@ -11,10 +11,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../joueurs/lieu.css">
+<link rel="stylesheet" href="accueil.css">
+<link rel="stylesheet" href="dedans.css">
 </head>
 <body data-ecran="accueil" data-age="4">
 
-<div id="decor" aria-hidden="true"><i class="ciel"></i><i class="colline"></i></div>
+<div id="decor" aria-hidden="true"></div>
 
 <nav id="barre" aria-label="Commandes">
   <a id="retour" href="../jeux/" aria-label="Retour aux jeux">
@@ -34,19 +37,13 @@
 
 <main>
   <section id="accueil">
-    <div class="enseigne">
-      <p class="sur">Bienvenue à</p>
-      <h1>La poste des petits facteurs</h1>
-      <p class="dit">Avec Plume, le pigeon facteur, trie le courrier, lis les adresses et écris de vraies lettres&nbsp;!</p>
-    </div>
-    <div class="frise" aria-hidden="true"></div>
+    <div class="titre"><h1>La poste des petits facteurs</h1></div>
     <div class="portes">
-      <button type="button" class="porte" id="age4">
-        <span class="dessin"></span><b>4 ans</b><span class="quoi">Trier, reconnaître un prénom, coller le timbre</span><span class="ou"></span>
+      <button type="button" class="porte" id="age4" data-age="4" data-entree="1">
+        <span class="plaque"><b>La salle de tri</b><span class="quoi">Trier le courrier, coller le timbre</span><span class="va"><span class="jouer">Jouer</span><span class="ou"></span></span></span>
       </button>
-      <div class="chef"></div>
-      <button type="button" class="porte" id="age7">
-        <span class="dessin"></span><b>7 ans</b><span class="quoi">Adresse, code postal, timbres, carte, lettre</span><span class="ou"></span>
+      <button type="button" class="porte" id="age7" data-age="7" data-entree="1">
+        <span class="plaque"><b>Le guichet</b><span class="quoi">Adresses, timbres, cartes et lettres</span><span class="va"><span class="jouer">Jouer</span><span class="ou"></span></span></span>
       </button>
     </div>
   </section>
@@ -75,6 +72,9 @@
 <script src="donnees.js"></script>
 <script src="grands.js"></script>
 <script src="dessins.js"></script>
-<script src="jeu.js?v=2"></script>
+<script src="../joueurs/lieu.js"></script>
+<script src="accueil.js"></script>
+<script src="dedans.js"></script>
+<script src="jeu.js?v=4"></script>
 </body>
 </html>

@@ -91,7 +91,7 @@ function etape() {
   arrete(); var e = E.pas = E.h.etapes[E.n]; $('bas').innerHTML = ''; $('suite').hidden = true; $('points').innerHTML = E.h.etapes.map(function (_, i) { return '<i class="' + (i < E.n ? 'ok' : i === E.n ? 'la' : '') + '"></i>'; }).join('');
   $('scene').className = ''; peins(e[1]); SORTES[e[0]](e);
 }
-function reussi(t) { bien(); parle(t, 'bien'); $('bas').innerHTML = ''; $('suite').hidden = false; $('suite').focus({ preventScroll: true }); }
+function reussi(t) { bien(); parle(t, 'bien'); dire(t + ' Touche « Continuer ».'); $('bas').innerHTML = ''; $('suite').hidden = false; $('suite').focus({ preventScroll: true }); }
 $('suite').onclick = function () { clic(); E.n++; if (E.n < E.h.etapes.length) etape(); else fin(); };
 
 var SORTES = {

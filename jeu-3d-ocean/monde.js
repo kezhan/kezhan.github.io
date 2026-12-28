@@ -9,6 +9,7 @@
  * Ce fichier dessine ; les règles du jeu sont dans jeu.js.
  */
 import * as T from './moteur/three.min.js';
+import { cherche } from './chargeur.js';
 import { ANIMAUX, FOND, profondeur } from './donnees.js';
 
 const TAU = Math.PI * 2;
@@ -325,9 +326,10 @@ export function creerMonde(toile, opt = {}) {
     const noms = ['sousmarin', 'decor', 'poisson'].concat(ANIMAUX.map(a => a.id));
     const chargeur = new T.GLTFLoader();
     let faits = 0;
-    return Promise.all(noms.map(n => new Promise((ok, rate) => {
-      chargeur.load('modeles/' + n + '.glb', g => { gabarits[n] = {scene: g.scene, anims: g.animations}; progres && progres(++faits / noms.length); ok(); }, undefined, rate);
-    }))).then(() => {
+    return Promise.all(noms.map(async n => {
+      const g = await chargeur.parseAsync(await cherche('modeles/' + n + '.entree.glb.gz'), '');
+      gabarits[n] = {scene: g.scene, anims: g.animations}; progres && progres(++faits / noms.length);
+    })).then(() => {
       construire();
       // tous les programmes sont fabriqués maintenant, pendant l'écran de chargement, et pas au premier animal croisé
       try { rendu.compile(scene, camera); } catch (e) { /* tant pis : ils se feront en route */ }

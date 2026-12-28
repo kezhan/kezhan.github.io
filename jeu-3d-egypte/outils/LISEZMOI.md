@@ -72,3 +72,11 @@ Les robots suspendent le dessin entre deux photos : pour voir les ombres, ouvrir
 | Nord à un dixième de degré | Erreur mesurée : environ 3 à 4 minutes d'arc. |
 | 365 jours, un jour d'écart tous les 4 ans | Année civile égyptienne. |
 | Khéops 4 600 ans, Toutânkhamon 3 350, Cléopâtre 2 050, Champollion 200 | Arrondis. |
+
+## Ce que le jeu télécharge
+
+Le jeu ne lit pas les `.glb` : il lit les `modeles/*.glb.gz`, plus légers, qui en sont tirés sans rien changer aux formes. `entree` est ce que montre le premier écran, `suite` arrive pendant que l'enfant choisit son âge (partage écrit dans `modeles/partage.json`).
+Après chaque export de Blender (et après `alleger-glb.js`), depuis la racine du site :
+
+    node outils-jeux/partager-glb.js jeu-3d-egypte
+    node outils-jeux/partager-glb.js --verifier

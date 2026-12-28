@@ -307,6 +307,10 @@ body[data-age="4"] .bac-nom { font-size: 1rem; }
   .m-titre { display: none; }
 }
 
+/* petits téléphones : tous les objets à trier se voient, bacs et images un peu plus petits ; sinon la scène défile */
+.plateau { align-content: safe center; }
+@media (orientation: portrait) and (max-width: 400px) and (max-height: 700px) { .plateau { flex-shrink: 0; } .objet svg { width: 60%; } .bacs.n5 .bac-img, .bacs.n6 .bac-img { width: 56%; } .note { font-size: .68rem; line-height: 1.1; } }
+@media (orientation: landscape) and (max-width: 760px) and (max-height: 480px) { .plateau { flex-shrink: 0; gap: 5px; } .objet { padding: 3px 3px 2px; } .objet svg { width: 52%; } .bacs.n5 .bac-img, .bacs.n6 .bac-img { width: 56%; } .bac { padding: 0 2px; } .note { font-size: .7rem; line-height: 1; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
 }

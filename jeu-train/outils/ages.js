@@ -22,7 +22,7 @@ module.exports = {
       q = await repondre(J); n++; if (age === 3 && q.t !== 'ordre') J.verifie(q.choix.length <= 2, 'à 3 ans, deux réponses');
       await J.attendre(function (n) { return __train.etat.etape === 1 && !__train.etat.occupe || __train.etat.etape === 0 && __train.etat.qi === n && !__train.etat.occupe; }, n, 'la suite du voyage', 30000);
     }
-    J.verifie(await J.eval(function () { return Joueurs.difficulte(); }) > age, 'le cran monte avec les réussites'); J.verifie(await J.eval(function () { return __train.etat.debut; }) === debut, 'le voyage en cours ne change pas');
+    J.verifie(await J.eval(function () { return Joueurs.force(Joueurs.actif(), 'jeu-train'); }) > age, 'le cran monte avec les réussites'); J.verifie(await J.eval(function () { return __train.etat.debut; }) === debut, 'le voyage en cours ne change pas');
     if (age <= 5) J.verifie((await J.dit()).length > 2, 'la consigne est dite');
     for (i = 1; i < 10; i++) {
       await J.eval(function (i) { __train.aller(i); }, i); await J.attendre(libre, null, 'étape ' + i); q = await J.eval(function () { return JSON.parse(JSON.stringify(__train.etat.q)); }); await J.pause(900); await J.controle('etape' + (debut + i + 1));

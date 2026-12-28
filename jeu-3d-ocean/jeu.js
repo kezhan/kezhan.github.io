@@ -7,6 +7,7 @@
  */
 import { creerMonde, webglPossible } from './monde.js';
 import { M9 } from './donnees9.js';
+import { apresAppui } from './chargeur.js';
 import { ANIMAUX, MISSIONS, ZONES, animal, profondeur, temperature, zoneDe } from './donnees.js';
 
 const $ = id => document.getElementById(id);
@@ -582,7 +583,7 @@ function brancher() {
   addEventListener('keyup', e => { if (dir[e.key]) { delete tenues[e.key]; majTouches(); } });
   addEventListener('blur', () => { for (const k in tenues) delete tenues[k]; majTouches(); });
 
-  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => demarrer(serieDe(+b.dataset.age))));
+  document.querySelectorAll('.age').forEach(b => b.addEventListener('click', () => { amorcerVoix(); apresAppui(b, () => demarrer(serieDe(+b.dataset.age))); }));
   $('redire').onclick = () => { audio(); dire(mission && !libre ? mission.dit : derniereParole); if (mission && mission.rappel && !bloque) montrerAide(mission.rappel, false); };
   $('pRedire').onclick = () => { audio(); dire(derniereParole); };
   $('qRedire').onclick = () => { audio(); dire($('qSuite').hidden ? question.question + (question.choix ? ' ' + question.choix.map(c => c.t).join(' ? ') + ' ?' : '') : question.bravo + puisContinue()); };
@@ -645,5 +646,9 @@ function sansGL() { montrer('sansgl'); }
     // pour outils/jouer.mjs : lire l'état, et sauter à une mission sans rejouer les précédentes
     window.__plongee = {monde, MISSIONS, mesure: () => mesure, etat: () => ({age, iMission, etape, ecran, bloque, erreurs, aideActive, libre, ips: monde.ips, ratio: monde.ratio, niveau: monde.niveau}),
                         aller(i) { if (!age || ecran !== 'jeu') return; toutArreter(); libre = false; $('photo').hidden = $('quiz').hidden = $('carnet').hidden = true; iMission = i; lancerMission(); }};
-  }).catch(() => { sansGL(); });
+  }).catch(err => {      // un modèle n'est pas arrivé, même en insistant : un message, et un bouton pour réessayer
+    console.error(err); montrer('charge');
+    $('chargeSur').hidden = document.querySelector('.barreCharge').hidden = true; $('chargeTxt').hidden = $('chargeEncore').hidden = false;
+    $('bEncore').onclick = () => location.reload();
+  });
 })();

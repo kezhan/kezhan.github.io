@@ -41,7 +41,7 @@ le même fichier que celui du musée des dinosaures. Rien n'est chargé depuis u
 
 ## Essais
 
-Le jeu accepte `?age=4&m=5` (aller droit à une mission), `?tout` (tout ouvrir), `?q=0…3` (fixer la qualité : 0 = tout,
+Le jeu accepte `?age=4&m=5` (aller droit à une mission), `?tout` (tout ouvrir), `?q=0…4` (fixer la qualité : 0 = tout,
 2 = sans ombres, 3 = image réduite), `?vite` (la jeep fait chaque trajet en une seconde) et `?sansgl=1` (voir le message
 sans WebGL). `window.__safari` donne l'état, le nombre d'images par seconde (`M.ips`), les appels de dessin (`infos()`),
 la place des animaux à l'écran (`ou(id)`) et ce qui les cache éventuellement (`masque(id)`).
@@ -61,3 +61,11 @@ la place des animaux à l'écran (`ou(id)`) et ce qui les cache éventuellement 
 - perf : triangles, appels de dessin, images par seconde, poids du dossier.
 
 `outils/avant-apres/` garde des captures du jeu avant et après la reprise de décembre 2026 (cadrage, modèles).
+
+## Ce que le jeu télécharge
+
+Le jeu ne lit pas les `.glb` : il lit les `modeles/*.glb.gz`, plus légers, qui en sont tirés sans rien changer aux formes. `entree` est ce que montre le premier écran, `suite` arrive pendant que l'enfant choisit son âge (partage écrit dans `modeles/partage.json`).
+Après chaque export de Blender (et après `alleger-glb.js`), depuis la racine du site :
+
+    node outils-jeux/partager-glb.js jeu-3d-safari
+    node outils-jeux/partager-glb.js --verifier

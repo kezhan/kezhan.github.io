@@ -22,7 +22,7 @@ const VUE = {
     if (b) b.classList.remove("attend");
   },
   // a house has another map in 3D (js/jeu/grand_batiment.js): it opens again, at its doormat
-  refaire(){ const m = typeof JEU === "object" && JEU.scene.getScene("monde"), p = P(); if (!m || !p || !m.interieur || !GRANDS[m.interieur] || ecranCourant !== "monde") return; if (p.positions) delete p.positions[m.lieu]; entrerMonde(); },
+  refaire(){ const m = typeof JEU === "object" && JEU.scene.getScene("monde"), p = P(); if (m && p && m.archipel && ecranCourant === "monde") { p.lieu = "village"; return entrerMonde(); } if (!m || !p || !m.interieur || !GRANDS[m.interieur] || ecranCourant !== "monde") return; if (p.positions) delete p.positions[m.lieu]; entrerMonde(); },
   renoncer(){ if (this.mode !== "3d") return; this.panne = true; this.mode = "2d"; this.noter(); this.bouton(); if (this.moteur) this.moteur.eteindre(); if (typeof toast === "function") toast("La 3D ne marche pas ici : on reste en 2D.", 4000); this.refaire(); },
   changer(){
     this.mode = this.mode === "3d" ? "2d" : "3d"; this.panne = false; this.noter(); this.bouton(); this.refaire();

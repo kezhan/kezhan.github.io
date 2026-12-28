@@ -1,7 +1,13 @@
 # À faire
 
-Le sommaire seulement : une ligne par ticket, dans l’ordre. Prendre le premier, ouvrir son fichier (`tickets/K5.md`) et lui seul. Fini : vérifier, publier, ajouter une ligne à la fin de `tickets/FAIT.md`, effacer le fichier et sa ligne ici.
-Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. Une demande de l’auteur passe devant : l’écrire d’abord dans `tickets/DEMANDES.md`, puis la traiter. Règles : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
+Le sommaire seulement : une ligne par ticket, dans l’ordre. Plusieurs sessions et plusieurs comptes y travaillent : on ne commence rien sans l’avoir pris.
+
+    node outils-jeux/tickets.js                       ce qui est libre, pris, fini
+    node outils-jeux/tickets.js prendre A8            avant d’écrire la première ligne ; puis lire tickets/A8.md, et lui seul
+    node outils-jeux/tickets.js finir A8 "…"          vérifié et publié
+    node outils-jeux/tickets.js rendre A8 "…"         en pause : où j’en suis
+
+Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’abord dans `tickets/DEMANDES.md`, puis la traiter. Règles, dont « Travailler à plusieurs » : `tickets/REGLES.md`. Questions en attente : `tickets/QUESTIONS.md`.
 
 ## D’urgence (demandé le 26 décembre)
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
@@ -10,36 +16,14 @@ Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. U
 
 ## Les activités de la vraie vie
 - [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (fait ; attend un essai sur une vraie tablette avec l'auteur)
-- [A3](tickets/A3.md) Le carnet du cours de musique
-- [A4](tickets/A4.md) Le labo des cristaux
-- [A5](tickets/A5.md) Des robots en briques au vrai code
 
 ## D’abord
-- [P2](tickets/P2.md) Cahier : maths du CE1
 - [H1](tickets/H1.md) Une citation pour réfléchir
-- [J1](tickets/J1.md) Empathie : se mettre à la place de l’autre
-- [M1](tickets/M1.md) D’autres instruments que le piano
-- [K6](tickets/K6.md) Chimie : « La matière »
-- [N1](tickets/N1.md) Algèbre
-- [H2](tickets/H2.md) Les œuvres à connaître : la liste
-- [P3](tickets/P3.md) Cahier : maths du CE2
-- [P6](tickets/P6.md) Choisir le pays et la classe
 
 ## Les grands schémas : du plus simple au plus savant, une matière à la fois
-- [K8](tickets/K8.md) Les grands schémas : la page d’entrée
-- [K9](tickets/K9.md) Grand schéma : statistique et hasard
-- [K10](tickets/K10.md) Grand schéma : physique
-- [K11](tickets/K11.md) Grand schéma : chimie
-- [K12](tickets/K12.md) Grand schéma : le vivant
-- [K13](tickets/K13.md) Grand schéma : littérature
-- [K14](tickets/K14.md) Grand schéma : philosophie
-- [K15](tickets/K15.md) Grand schéma : histoire
-- [K16](tickets/K16.md) Grands schémas : musique et arts
 
 ## L’école : le programme officiel
 - [P4](tickets/P4.md) Cahier : maternelle, CM1, CM2
-- [K7](tickets/K7.md) Le fil des programmes : les notions suivantes
-- [P8](tickets/P8.md) Cahier : français
 - [P9](tickets/P9.md) Cahier : sciences, histoire-géographie
 - [P7](tickets/P7.md) Luxembourg, Angleterre, Chine
 - [P10](tickets/P10.md) Corriger les anciennes sources
@@ -47,22 +31,14 @@ Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. U
 - [W1](tickets/W1.md) Penser à tout : ce qui manque encore
 
 ## Mathématiques et logique
-- [N2](tickets/N2.md) Statistique et probabilités
-- [N3](tickets/N3.md) Logique et raisonnement
 - [K2](tickets/K2.md) Carte des idées : les autres notions
 
 ## Sciences
-- [S1](tickets/S1.md) Physique : la suite
-- [S2](tickets/S2.md) Sciences de la vie (SVT)
-- [S3](tickets/S3.md) Sciences de la Terre et climat
 - [H8](tickets/H8.md) Les grandes découvertes
 
 ## Culture, au-delà du programme
-- [H3](tickets/H3.md) Littérature
 - [H4](tickets/H4.md) Philosophie
 - [H5](tickets/H5.md) Tableaux, sculptures, monuments
-- [H6](tickets/H6.md) Écouter les grandes musiques
-- [H7](tickets/H7.md) Mythes et récits du monde
 - [H9](tickets/H9.md) Théâtre, danse, cinéma
 
 ## Musique et empathie
@@ -81,9 +57,6 @@ Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. U
 - [C1](tickets/C1.md) Safari : série difficile
 - [C2](tickets/C2.md) Abeilles : série difficile
 - [C3](tickets/C3.md) Sentier : série difficile
-- [D1](tickets/D1.md) Petits films d’explication
-- [D2](tickets/D2.md) L’école des langues sur l’île
-- [D3](tickets/D3.md) Retirer « 4 ans » et « 7 ans » des descriptions
 - [D4](tickets/D4.md) L'essai du premier contact, partie cartes
 - [E1](tickets/E1.md) La police dans le site
 - [E2](tickets/E2.md) Jouer sans connexion
@@ -91,3 +64,18 @@ Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. U
 - [F1](tickets/F1.md) Jeux de Noël : séries difficiles
 - [G1](tickets/G1.md) Réécouter les 30 sons chinois (il faut une personne)
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
+
+## Nouveaux, à ranger
+- [H15](tickets/H15.md) Les grandes musiques : relire un air, en ajouter d’autres
+- [A14](tickets/A14.md) Le maître d'écriture : corriger en posant le modèle sur l'encre
+- [H14](tickets/H14.md) Les grands récits : relire cinq extraits sur le livre, et trouver trois images
+- [K20](tickets/K20.md) Le fil des années : relire les programmes officiels, puis le collège
+- [GR10](tickets/GR10.md) Les animaux du safari vus de près
+- [GR11](tickets/GR11.md) Le musée des dinosaures : la rotonde et le bac de fouille
+- [GR12](tickets/GR12.md) Dinosaures : enlever du modèle le vieux paysage, et des plumes là où la science le dit
+- [A4](tickets/A4.md) Le labo des cristaux
+- [GR5](tickets/GR5.md) Le cahier de l’école et la carte des idées : moins de cases, plus d’images
+- [GR6](tickets/GR6.md) Philosophie : cinq portraits à poser
+- [Q4](tickets/Q4.md) Les deux sites d'anglais : tout se dit, et se réécoute
+- [M3](tickets/M3.md) Le kiosque des instruments : les cordes
+- [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout

@@ -1,6 +1,7 @@
 // Contrôle des jeux sur les petits téléphones : 360x640 (debout) et 667x375 (couché), là où un bouton passe facilement sous l'écran.
 //   node outils-jeux/petits-ecrans.js                          tous les jeux (la liste vient de ile-des-jeux/jeux.js)
 //   node outils-jeux/petits-ecrans.js jeu-metro jeu-olympiades  seulement ceux-là
+//   node outils-jeux/petits-ecrans.js jeu-dessin/papier.html      un deuxième écran d'un jeu
 //   options : --part=1/12 (un douzième de la liste)   --captures=DOSSIER (une image par écran)   --json=FICHIER
 //             --taille=360x640   --joueur=aucun|5|9   --touches=5 (combien de touchers après l'entrée)   --ensemble=6 (pages à la fois)
 // Code de sortie 1 au moindre signalement.
@@ -54,7 +55,13 @@ function outilsPetits() {
   function voile() { var l = document.elementsFromPoint(innerWidth / 2, innerHeight / 2).filter(function (e) { return e.closest('dialog[open], [aria-modal="true"]'); }); return l.length ? l[0].closest('dialog[open], [aria-modal="true"]') : null; }
   // (un lien nu dans une ligne de sources n'est pas pour l'enfant : pas compté comme petite cible)
   P.examiner = function () {
-    var l = __tous.examiner(), v = voile(), r = l.graves.concat(l.doutes.filter(function (t) { return t.indexOf('sort de l’écran') !== 0 && !/^cible de \d+×\d+ : a «/.test(t); })), vus = [];
+    // un clavier AZERTY : dix touches de front ne peuvent pas faire 44 px de large sur un téléphone
+    var azerty = [].filter.call(document.querySelectorAll('button'), function (b) { return /^[A-Z]$/.test(b.textContent.trim()) && b.offsetWidth; }).length >= 20;
+    // de même une rangée d'étapes trop nombreuses pour l'écran : seule leur hauteur compte ; et une grille de six rangées, sur un téléphone couché : 40 px suffisent
+    var serres = [].filter.call(document.querySelectorAll('button'), function (b) {
+      var h = b.offsetHeight, w = b.offsetWidth;
+      return w < 44 && w >= 30 && h >= 44 && b.parentElement.children.length * 44 > innerWidth || h < 44 && h >= 40 && w >= 40 && b.parentElement.parentElement.children.length * 44 > innerHeight - 120; }).map(function (b) { return ' : ' + __tous.nom(b); });
+    var l = __tous.examiner(), v = voile(), r = l.graves.concat(l.doutes.filter(function (t) { return t.indexOf('sort de l’écran') !== 0 && !/^cible de \d+×\d+ : a «/.test(t) && !(t.indexOf('cible de') === 0 && serres.some(function (n) { return t.indexOf(n) > 0; })) && !(azerty && /^cible de \d+×\d+ : button « [A-Z] »/.test(t)) && !/^texte hors de l’écran : [^a-zà-ÿ0-9]*$/i.test(t); })), vus = [];
     document.querySelectorAll(CIBLES).forEach(function (e) {
       if (!__tous.vu(e) || e.disabled || (v && !v.contains(e)) || e.closest('[inert], [aria-hidden="true"]')) return;
       if (e.matches('input') && e.labels && e.labels.length) return;
@@ -88,9 +95,7 @@ function outilsPetits() {
 
 /* ---------- un jeu ---------- */
 function suivre(jeu) {            // ce qu'on sait d'un jeu : il est en 3D ou non, ce qu'on y a vu, les essais qui restent
-  var vus = {}, src = ''; ['', 'js'].forEach(function (d) {
-    d = path.join(RACINE, jeu, d); if (fs.existsSync(d)) fs.readdirSync(d).forEach(function (f) { if (/\.(js|html)$/.test(f) && f !== 'verifier.js') src += fs.readFileSync(path.join(d, f), 'utf8'); });
-  });
+  var vus = {}, src = C.source(jeu);
   function note(ou, quoi) {       // le même défaut à quelques pixels près ne s'écrit qu'une fois
     var cle = quoi.replace(/\d+ px/g, 'N px').replace(/^cible de \d+×\d+/, 'cible'); vus[cle] = vus[cle] || { quoi: quoi, ou: [] }; if (vus[cle].ou.indexOf(ou) < 0) vus[cle].ou.push(ou);
   }
@@ -102,7 +107,7 @@ async function essayer(nav, base, J, taille, age, etats) {
     ctx = await nav.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, storageState: etats[age] });
     await polices(ctx, base); await ctx.addInitScript(C.outilsPage); await ctx.addInitScript(outilsPetits); if (en3d) await ctx.addInitScript(glMuet);
     var p = await ctx.newPage(); p.setDefaultTimeout(20000); p.on('dialog', function (d) { d.dismiss().catch(function () {}); });
-    await p.goto(base + '/' + jeu + '/', { waitUntil: 'load', timeout: 60000 });
+    await p.goto(C.adresse(base, jeu), { waitUntil: 'load', timeout: 60000 });
     await p.waitForFunction(function (a) { return __petit.entree(a); }, age, { timeout: en3d && J.ages ? 60000 : 3000, polling: 150 }).catch(function () {});
     await C.pause(en3d ? 700 : 400);
     var regarder = async function (nom) {
@@ -111,19 +116,24 @@ async function essayer(nav, base, J, taille, age, etats) {
       l.forEach(function (x) { note(ou + ', ' + nom, x); }); J.ecrans++;
       if (CAPTURES) {
         if (en3d) { await p.evaluate(function () { window.__dessine = true; }); await C.pause(700); }
-        await p.screenshot({ path: path.join(CAPTURES, jeu + '_' + w + '_' + (age || 0) + '_' + nom + '.jpg'), type: 'jpeg', quality: 70, timeout: 60000 }).catch(function () {});
+        await p.screenshot({ path: path.join(CAPTURES, C.nomFichier(jeu) + '_' + w + '_' + (age || 0) + '_' + nom + '.jpg'), type: 'jpeg', quality: 70, timeout: 60000 }).catch(function () {});
       }
       if (en3d) await p.evaluate(function () { window.__dessine = false; });
     };
     await regarder('accueil');
     var e = (await p.evaluateHandle(function (a) { return __petit.entree(a); }, age)).asElement(), avant = await p.evaluate(function () { return __petit.ecran(); });
-    if (e) {
+    var chemin = (C.ENTREES[jeu] || []).slice(0, age ? 99 : 1);      // sans joueur, il faudrait écrire son prénom : on s'arrête à cet écran
+    for (var g = 0; g < chemin.length; g++) {
+      var pc = await (await p.waitForFunction(C.viser, chemin[g], { timeout: 60000, polling: 200 })).jsonValue(); await p.touchscreen.tap(pc.x, pc.y); await C.pause(1200);
+      avant = await p.evaluate(function () { return __petit.ecran(); }); await regarder('entree' + (g + 1));
+    }
+    if (e && !chemin.length) {
       await e.evaluate(function (x) { x.scrollIntoView({ block: 'nearest' }); }); var pt = await e.evaluate(function (x) { return __tous.atteint(x); });
       if (pt) await p.touchscreen.tap(pt[0], pt[1]); else await e.evaluate(function (x) { x.click(); });      // hors de l'écran : déjà signalé, on entre quand même pour voir la suite
       await C.pause(en3d ? 1800 : 900);
     }
     for (var i = 0; i <= TOUCHES; i++) {
-      if (p.url().indexOf(base + '/' + jeu + '/') !== 0) break;
+      if (p.url().indexOf(C.adresse(base, jeu)) !== 0) break;
       var la = await p.evaluate(function () { return __petit.ecran(); });
       if (la !== avant) { avant = la; await regarder(i ? 'suite' + i : 'entree'); }
       if (i === TOUCHES) break;

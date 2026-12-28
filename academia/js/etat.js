@@ -36,7 +36,8 @@ function nouveauProfil(nom, age){
 // the two villages, then the room of each house of the first one (js/jeu/carte_maison.js: "maison_<région>")
 // and the quarters around the first village (js/quartiers.js: "quartier_<id>")
 const LIEUX = ["village", "ile", ...["dojo", "albion", "germania", "duche", "jardin", "observatoire"].map(r => "maison_" + r),
-  ...["ecole", "marche", "ferme", "foret", "plage"].map(q => "quartier_" + q)];
+  ...["ecole", "marche", "ferme", "foret", "plage"].map(q => "quartier_" + q),
+  ...(typeof MONDE === "object" ? MONDE.ilots.map(i => "archipel_" + i.id) : [])];   // the islands of games (js/jeu/archipel.js)
 const lieuDe = p => p && LIEUX.includes(p.lieu) ? p.lieu : "village";
 const positionValide = c => !!c && typeof c === "object" && Number.isInteger(c.x) && Number.isInteger(c.y) && c.x >= 0 && c.y >= 0 && c.x < 200 && c.y < 200;
 // where the hero stood in this village (null: never been there, the map's start then)

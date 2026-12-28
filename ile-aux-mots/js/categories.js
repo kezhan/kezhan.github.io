@@ -37,7 +37,7 @@ function renderCategories(map, list, island){
     CATS.filter(c => c.id === "all" || list.some(a => catOf(a) === c.id)).forEach(c => {
       const b = el("button", "cat", `<span>${catLabel(c)}</span>`);
       b.setAttribute("aria-pressed", String(catChosen() === c.id)); b.dataset.cat = c.id;
-      b.onclick = () => { S.prof[S.kid].cat = c.id; saveLocal(); sfx.tap(); renderHome(); };
+      b.onclick = () => { S.prof[S.kid].cat = c.id; saveLocal(); sfx.tap(); renderHome(); sayT(catLabel(c)); };
       bar.append(b);
     });
   }

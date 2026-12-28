@@ -3,6 +3,9 @@
 // Les animaux ont un squelette : la marche, la tête qui se tourne vers la jeep, la queue, les oreilles sont jouées ici, os par os.
 import * as THREE from './lib/three-gltf.min.js';
 import { MILIEUX, ANIMAUX } from './donnees.js';
+import { cherche, repos, petiteImage } from './chargeur.js';
+import { creeNature } from '../joueurs/nature3d.js';
+import { creePas } from '../joueurs/pas3d.js';
 
 export { THREE };
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
@@ -13,6 +16,7 @@ const borne = (x, a, b) => Math.max(a, Math.min(b, x));
 const doux = t => { t = borne(t, 0, 1); return t * t * (3 - 2 * t); };
 const mel = (a, b, t) => a + (b - a) * t;
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const N = creeNature(THREE, { calme });                 // ciel, brume, herbe, arbres, eau, air : voir ../joueurs/nature3d.js
 
 // ------------------------------------------------------------------ hasard reproductible, bruit
 function graine(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -45,11 +49,11 @@ export function hauteur(x, z) {
   const r = Math.hypot(x, z), th = Math.atan2(z, x), w = poids(th, W), d = r - RT, ad = Math.abs(d);
   const n1 = bruit(x * .045 + 20, z * .045 + 20), n2 = bruit(x * .14 + 7, z * .14 + 3);
   const bord = doux((r - 96) / 44), centre = doux((RT - 13 - r) / 24);
-  const hs = .85 + (n1 - .5) * 1.8 + (n2 - .5) * .5 + bord * (7 + n1 * 12) + centre * (4 + n1 * 7);
-  const hj = 1.3 + (n1 - .5) * 2.4 + (n2 - .5) * .9 + bord * (12 + n1 * 14) + centre * (6 + n1 * 8);
+  const hs = .85 + (n1 - .5) * 1.8 + (n2 - .5) * .5 + bord * (.6 + n1 * 4.5) + centre * (4 + n1 * 7);
+  const hj = 1.3 + (n1 - .5) * 2.4 + (n2 - .5) * .9 + bord * (5 + n1 * 8) + centre * (6 + n1 * 8);
   const hb = (n2 - .5) * .4 + .2 - doux((d - 23) / 9) * 3.2 + centre * (5 + n2 * 9) + doux((-d - 14) / 10) * n1 * 3;
   const dune = Math.sin(x * .105 + Math.sin(z * .06) * 2.2) * .5 + .5;
-  const hd = dune * dune * 3.6 * doux((ad - 9) / 14) + .6 + (n1 - .5) * 1.4 + bord * (9 + dune * 9) + centre * (5 + dune * 6);
+  const hd = dune * dune * 3.6 * doux((ad - 9) / 14) + .6 + (n1 - .5) * 1.4 + bord * (2 + dune * 7) + centre * (5 + dune * 6);
   let h = w[0] * hs + w[1] * hj + w[2] * hb + w[3] * hd;
   h *= doux((ad - 2.4) / 5.5);                               // la piste est plate
   // la clairière où vivent les animaux est presque plate : aucune bosse ne cache un animal couché (le caïman, la vipère, le phoque)
@@ -59,14 +63,18 @@ export function hauteur(x, z) {
   return h;
 }
 
-// les couleurs de chaque milieu (sRGB)
+// Chaque milieu a son sol, sa lumière et son heure : la savane en fin d'après-midi, la jungle sous les rais de lumière, la banquise au soleil rasant, le désert au matin.
+// soleil : [azimut, hauteur] en radians ; l'azimut se compte depuis le regard (0 : en face de nous ; PI/2 : sur le côté).
 const TEINTES = [
-  { sol: ['#d9b95c', '#c9a148', '#bfa456', '#a8a04a'], piste: '#b98450', fond: '#8a7a3c', ciel: ['#4a9be8', '#f6dfa6'], brume: '#f2dba4', soleil: '#fff0c8', hemi: ['#fff6da', '#b09a5a'], force: [1.5, 2.5] },
-  { sol: ['#3f8a3a', '#2f7430', '#4a7a34', '#5a6a38'], piste: '#6f5236', fond: '#2a5a2c', ciel: ['#3f9ad8', '#c8ecc0'], brume: '#bfe4b8', soleil: '#f4ffd8', hemi: ['#e4ffd8', '#3a6a34'], force: [1.45, 2.0] },
-  { sol: ['#f4f9fd', '#e4f0f8', '#fbfdff', '#d8eaf6'], piste: '#cfe2f0', fond: '#8ec0dc', ciel: ['#5aa8e6', '#eaf6ff'], brume: '#e6f3fc', soleil: '#ffffff', hemi: ['#ffffff', '#b8d4ea'], force: [1.15, 1.9] },
-  { sol: ['#ecc47c', '#e2b468', '#f2cf8c', '#dba85c'], piste: '#cf9c5a', fond: '#b8905a', ciel: ['#3f95ea', '#fbe2b0'], brume: '#f8ddb0', soleil: '#fff2d0', hemi: ['#fff4dc', '#d8a860'], force: [1.5, 2.6] }
-].map(t => ({ ...t, solC: t.sol.map(c => new THREE.Color(c)), pisteC: new THREE.Color(t.piste), fondC: new THREE.Color(t.fond),
-  cielC: t.ciel.map(c => new THREE.Color(c)), brumeC: new THREE.Color(t.brume), soleilC: new THREE.Color(t.soleil), hemiC: t.hemi.map(c => new THREE.Color(c)) }));
+  { sol: ['#cbb070', '#bd9c5a', '#a9a058', '#94914e'], piste: '#bd8a5e', fond: '#6e5a34', hemi: ['#e8ecf6', '#b8a070'], soleil: '#ffd49a', force: [1.75, 3.5], az: [1.28, .43], brume: [26, 150], air: '#ffe2a4',
+    heure: { haut: '#4b8fd6', bas: '#f4dcae', lueur: '#ffbc66', nuage: '#ffe9c8', ombre: '#c09a94', nuages: .46, relief: [[.062, '#a98a86'], [.03, '#9c8350']], eau: '#2f5a58', reflet: '#7a6a3a' } },
+  { sol: ['#5a8240', '#66743c', '#4a783a', '#786844'], piste: '#8a6a4a', fond: '#3a4a2a', hemi: ['#e4f4e0', '#6a8458'], soleil: '#fff0c0', force: [1.75, 2.8], az: [.95, .95], brume: [16, 112], air: '#f4ffd0',
+    heure: { haut: '#6fb4d8', bas: '#b4d2b0', lueur: '#e6ecb4', nuage: '#f8fff0', ombre: '#a8c0b0', nuages: .5, relief: [[.2, '#6f9a78'], [.11, '#4a7a50']], eau: '#2c5444', reflet: '#2f5a34' } },
+  { sol: ['#f0f5fb', '#dfeaf5', '#f8fbff', '#cfdfee'], piste: '#c4d6e6', fond: '#7ab0cc', hemi: ['#e8f0ff', '#c4d6ea'], soleil: '#ffe6cc', force: [2.1, 2.5], az: [1.15, .36], brume: [34, 165], air: '#ffffff',
+    heure: { haut: '#4f94d4', bas: '#e6e4ee', lueur: '#ffd2ae', nuage: '#ffffff', ombre: '#b4bcd6', nuages: .42, relief: [[.05, '#a8bcd8'], [.022, '#c4d6ea']], eau: '#0f4a68', reflet: '#a8c4d8' } },
+  { sol: ['#e4b87c', '#dba868', '#ecc68c', '#d29a5c'], piste: '#c4946a', fond: '#a07848', hemi: ['#eef0f8', '#d8b080'], soleil: '#ffe6bc', force: [1.65, 3.2], az: [1.75, .58], brume: [34, 160], air: '#ffe0b0',
+    heure: { haut: '#2f78cc', bas: '#f8deb0', lueur: '#ffd890', nuage: '#fff6e6', ombre: '#d8bca0', nuages: .2, relief: [[.075, '#c89a80'], [.036, '#c88c54']], eau: '#1f6470', reflet: '#8a7a3c' } }
+].map(t => ({ ...t, solC: t.sol.map(c => new THREE.Color(c)), pisteC: new THREE.Color(t.piste), fondC: new THREE.Color(t.fond), soleilC: new THREE.Color(t.soleil), hemiC: t.hemi.map(c => new THREE.Color(c)) }));
 
 // ------------------------------------------------------------------ le rendu
 export const M = {
@@ -74,23 +82,26 @@ export const M = {
   betes: {}, jeep: null, niveau: 0, ips: 0,
   theta: 0, lieuIci: 0, enRoute: false, perdu: false, surArrivee: null, surImage: null, surPerte: null, surRetour: null
 };
-let soleil, hemi, ciel, eau, neige, halo, nuages;
-const groupes = [0, 1, 2, 3].map(() => new THREE.Group());
-const matDecor = new THREE.MeshLambertMaterial({ vertexColors: true });
-const matBete = new THREE.MeshLambertMaterial({ vertexColors: true });
-const matSol = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+let soleil, hemi, halo;
+const airs = {};                                         // poussière, insectes, neige, pluie, rais : chacun dans son milieu
+const groupes = [0, 1, 2, 3].map(() => new THREE.Group()), herbes = [0, 1, 2, 3].map(() => new THREE.Group());      // les herbes à part : elles ne cachent personne, et la caméra ne les évite pas
+const matDecor = N.habille(new THREE.MeshLambertMaterial({ vertexColors: true }));
+const matBete = N.habille(new THREE.MeshLambertMaterial({ vertexColors: true }), { peau: { finesse: 2.2, force: .42 } });
+const matMeche = N.habille(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { peau: { finesse: 3, force: .5 } });
+const matSol = N.habille(new THREE.MeshLambertMaterial({ vertexColors: true }), { grain: true, sorte: true });
 
 export function creeRendu(toile) {
   M.toile = toile;
   const r = M.rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, powerPreference: 'high-performance' });
   r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+  r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.12;      // les couleurs restent franches, les blancs ne brûlent pas
   M.scene = new THREE.Scene();
-  M.scene.fog = new THREE.Fog(0xf2dba4, 55, 175);
+  M.scene.fog = new THREE.Fog(0xf2dba4, 26, 150);      // sa couleur vient du ciel (nature3d.js) ; ses distances, de chaque milieu
   M.cam = new THREE.PerspectiveCamera(46, 1, .5, 420);
   hemi = new THREE.HemisphereLight(0xffffff, 0x998866, 1.5); M.scene.add(hemi);
   soleil = new THREE.DirectionalLight(0xffffff, 2.4); soleil.castShadow = true;
-  soleil.shadow.mapSize.set(1024, 1024); soleil.shadow.bias = -.0008; soleil.shadow.normalBias = .06;
+  soleil.shadow.mapSize.set(1024, 1024); soleil.shadow.bias = -.0008; soleil.shadow.normalBias = .06; soleil.shadow.autoUpdate = false;      // l'ombre se refait une image sur deux : c'est invisible, et deux fois moins de travail
   const c = soleil.shadow.camera; c.left = c.bottom = -29; c.right = c.top = 29; c.near = 1; c.far = 170; c.updateProjectionMatrix();
   M.scene.add(soleil, soleil.target);
   taille();
@@ -127,22 +138,20 @@ function fabriqueSol() {
     }
     return k;
   };
-  const tri = (a, b, c, alea) => {
-    const cx = (a[0] + b[0] + c[0]) / 3, cy = (a[1] + b[1] + c[1]) / 3, cz = (a[2] + b[2] + c[2]) / 3;
-    const q = coul(cx, cy, cz, alea);
-    pos.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) col.push(q.r, q.g, q.b);
-  };
-  for (let i = 0; i < R.length - 1; i++) {
-    for (let j = 0; j < NA; j++) {
-      const a = pt(i, j), b = pt(i + 1, j), c = pt(i + 1, j + 1), d = pt(i, j + 1);
-      if (i === 0) { tri(a, c, b, h2(i, j)); continue; }
-      if ((i + j) & 1) { tri(a, d, b, h2(i, j)); tri(d, c, b, h2(j, i + 99)); } else { tri(a, c, b, h2(i, j)); tri(a, d, c, h2(j, i + 99)); }
-    }
+  const sorte = [];
+  for (let i = 0; i < R.length; i++) for (let j = 0; j <= NA; j++) {
+    const q = pt(i, j % NA), k3 = coul(q[0], q[1], q[2], h2(i, j % NA)); pos.push(...q); col.push(k3.r, k3.g, k3.b); sorte.push(w[3], q[1] > EAU ? w[2] : 0, w[1]);
+  }
+  const ix = [], L1 = NA + 1;
+  for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < NA; j++) {
+    const a = i * L1 + j, b = a + L1, c = b + 1, d = a + 1;
+    if ((i + j) & 1) ix.push(a, d, b, d, c, b); else ix.push(a, c, b, a, d, c);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.computeVertexNormals();
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('sorte', new THREE.Float32BufferAttribute(sorte, 3));
+  g.setIndex(ix); g.computeVertexNormals();
+  { const n = g.attributes.normal; for (let i = 0; i < R.length; i++) { const a = i * L1, b = a + NA, x = n.getX(a) + n.getX(b), y = n.getY(a) + n.getY(b), z = n.getZ(a) + n.getZ(b), l = Math.hypot(x, y, z); n.setXYZ(a, x / l, y / l, z / l); n.setXYZ(b, x / l, y / l, z / l); } }      // la couture du tour
   const sol = new THREE.Mesh(g, matSol); sol.receiveShadow = true; sol.name = 'sol';
   M.scene.add(sol);
 
@@ -161,107 +170,140 @@ function fabriqueSol() {
   const gp = new THREE.BufferGeometry();
   gp.setAttribute('position', new THREE.Float32BufferAttribute(pp, 3)); gp.setAttribute('color', new THREE.Float32BufferAttribute(pc, 3)); gp.setIndex(pi);
   gp.computeVertexNormals();
-  const piste = new THREE.Mesh(gp, new THREE.MeshLambertMaterial({ vertexColors: true })); piste.receiveShadow = true;
+  const piste = new THREE.Mesh(gp, N.habille(new THREE.MeshLambertMaterial({ vertexColors: true }), { grain: true })); piste.receiveShadow = true;
   M.scene.add(piste);
 
-  eau = new THREE.Mesh(new THREE.CircleGeometry(170, 40).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x3f9fd0, transparent: true, opacity: .82 }));
-  eau.position.y = EAU; eau.receiveShadow = true; M.scene.add(eau);
+  // l'eau : la mare, le bras de rivière, l'oasis, et la mer autour de la banquise ; la profondeur vient du sol, les bords sont doux
+  const fond = (x, z) => EAU - hauteur(x, z);
+  for (const m of MARES) if (m.k !== 2) { const c = new THREE.RingGeometry(.01, m.R * 1.4, 44, 10).rotateX(-Math.PI / 2).translate(m.x, 0, m.z), e = N.eau(c, fond, { vague: .7 }); e.position.y = EAU; groupes[m.k].add(e); e.raycast = () => {}; }
+  const mer = N.eau(new THREE.RingGeometry(RT + 6, 172, 70, 26, Math.PI * .72, Math.PI * .56).rotateX(-Math.PI / 2), fond, { vague: 1.3 }); mer.position.y = EAU; mer.raycast = () => {}; groupes[2].add(mer);
 
-  // le ciel : un dégradé dont les deux couleurs suivent le milieu traversé
-  ciel = new THREE.Mesh(new THREE.SphereGeometry(380, 24, 12), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { haut: { value: new THREE.Color() }, bas: { value: new THREE.Color() } },
-    vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform vec3 haut; uniform vec3 bas; varying float h; void main(){ float t = pow(clamp(h * 1.15 + .04, 0.0, 1.0), .55); gl_FragColor = vec4(mix(bas, haut, t), 1.0);\n#include <colorspace_fragment>\n}'
-  }));
-  ciel.renderOrder = -2; ciel.frustumCulled = false; M.scene.add(ciel);
-
-  // quelques nuages
-  const gn = new THREE.IcosahedronGeometry(1, 1), al = graine(5);
-  nuages = new THREE.InstancedMesh(gn, new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true, fog: false, transparent: true, opacity: .92 }), 44);
-  const o = new THREE.Object3D(); let n = 0;
-  for (let c = 0; c < 11; c++) {
-    const a = al() * TAU, r = 120 + al() * 110, y = 55 + al() * 40;
-    for (let b = 0; b < 4; b++) {
-      o.position.set(r * Math.cos(a) + (b - 1.5) * 9, y + (b % 2) * 3, r * Math.sin(a) + (al() - .5) * 8);
-      o.scale.set(9 + al() * 6, 4 + al() * 3, 7 + al() * 4); o.rotation.y = a; o.updateMatrix(); nuages.setMatrixAt(n++, o.matrix);
-    }
-  }
-  nuages.frustumCulled = false; M.scene.add(nuages);
-
-  // la neige qui tombe sur la banquise
-  const NN = calme ? 0 : 260, np = new Float32Array(NN * 3);
-  for (let i = 0; i < NN; i++) { np[i * 3] = (al() - .5) * 70; np[i * 3 + 1] = al() * 26; np[i * 3 + 2] = (al() - .5) * 70; }
-  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(np, 3));
-  const cf = document.createElement('canvas'); cf.width = cf.height = 32;        // un flocon rond et doux, pas un carré
-  const xf = cf.getContext('2d'), df = xf.createRadialGradient(16, 16, 0, 16, 16, 16);
-  df.addColorStop(0, 'rgba(255,255,255,1)'); df.addColorStop(.45, 'rgba(255,255,255,.9)'); df.addColorStop(1, 'rgba(255,255,255,0)');
-  xf.fillStyle = df; xf.fillRect(0, 0, 32, 32);
-  neige = new THREE.Points(gg, new THREE.PointsMaterial({ color: 0xffffff, size: .3, map: new THREE.CanvasTexture(cf), transparent: true, opacity: 0, depthWrite: false }));
-  neige.frustumCulled = false; M.scene.add(neige);
+  M.scene.add(N.ciel(380));
+  // l'air de chaque milieu
+  for (const [n, o] of Object.entries({ poussiere: N.air('poussiere'), insectes: N.air('insectes', { base: .3 }), pollen: N.air('pollen'), lucioles: N.air('lucioles', { n: 22 }), neige: N.air('neige'), pluie: N.pluie() })) { airs[n] = o; M.scene.add(o); }
+  const al = graine(8), rs = []; for (let i = 0; i < 14; i++) { const p = lieu(1, 6 + al() * 26, (i + al() - 7) * 3.6); rs.push({ x: p.x, y: hauteur(p.x, p.z), z: p.z, l: .7 + al() * 1.5, h: 17 + al() * 6 }); }
+  airs.rais = N.rais(rs, { force: .15 }); M.scene.add(airs.rais);
+  const vols = N.oiseaux(9, { R: 46, haut: 24 }); lieu(0, 58, 6, vols.position); groupes[0].add(vols);
 
   // le halo qui montre un animal quand on aide l'enfant
-  halo = new THREE.Mesh(new THREE.RingGeometry(.82, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe14a, transparent: true, opacity: .9, depthWrite: false, fog: false }));
+  halo = new THREE.Mesh(new THREE.RingGeometry(.82, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe14a, transparent: true, opacity: .9, depthWrite: false, fog: false, toneMapped: false }));
   halo.visible = false; halo.renderOrder = 3; M.scene.add(halo);
 }
 
 // ------------------------------------------------------------------ le décor semé (instances)
+/** Un bloc de glace : une boule taillée par des plans, comme une vraie cassure. Blanc dessus, bleu profond au ras de l'eau et dans les creux. */
+function bloc(g, haut, plat) {
+  const al = graine(g), P = []; for (let i = 0; i < 11; i++) { const a = al() * TAU, y = al() * 1.1 - .25, n = new V3(Math.cos(a), y, Math.sin(a)).normalize(); P.push([n, .62 + al() * .4]); }
+  P.push([new V3((al() - .5) * .3, 1, (al() - .5) * .3).normalize(), plat]);
+  const q = new THREE.IcosahedronGeometry(1, 3), p = q.attributes.position, v = new V3(), c = new Float32Array(p.count * 3), a = new THREE.Color('#ffffff'), b = new THREE.Color('#6fb2d6'), k = new THREE.Color();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); let r = 1.25; for (const [n, d] of P) { const e = v.dot(n); if (e > .05) r = Math.min(r, d / e); } v.multiplyScalar(r); p.setXYZ(i, v.x * 2.6, v.y * haut + haut * .18, v.z * 2.1); }
+  q.computeVertexNormals(); const n = q.attributes.normal;
+  for (let i = 0; i < p.count; i += 3) { const y = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3 / haut, t = borne(y * .9 + .25 + n.getY(i) * .35, 0, 1); k.copy(b).lerp(a, t); for (let j = 0; j < 3; j++) c.set([k.r, k.g, k.b], (i + j) * 3); }
+  q.setAttribute('color', new THREE.BufferAttribute(c, 3)); return q;
+}
 function seme(pieces) {
   const al = graine(21), o = new THREE.Object3D(), k = new THREE.Color();
-  const libre = (dr, s, gros) => {
+  const libre = (dr, s, gros, haut) => {
     if (Math.abs(dr) < (gros ? 6.5 : 3.6)) return false;                       // pas sur la piste
     if (gros && dr > 0 && dr < 30 && Math.abs(s) < 17) return false;           // la clairière des animaux reste dégagée
+    if (dr > 0 && dr < 15 && Math.abs(s) < 11 && gros === 0 && haut) return false;  // ni un buisson devant les animaux
     if (dr < 0 && dr > -26 && Math.abs(s) < (gros ? 15 : 10)) return false;    // et le point de vue de l'appareil photo aussi
     return true;
   };
+  const pl = N.plantes, glace = [bloc(3, 3.4, .72), bloc(8, 5.2, .9), bloc(5, 1.0, .6)], rocher = pieces.rocher.geometry;
   //    milieu, pièce, nombre, [dr min, dr max], [échelle], teintes, gros ?, dans l'eau ?
   const PLAN = [
-    [0, 'acacia', 13, [-34, 60], [.8, 1.25], ['#ffffff', '#f4f0d0', '#e0f0c0'], 1],
-    [0, 'touffe', 150, [-22, 40], [.8, 1.7], ['#ffffff', '#e8e0a0', '#f8e8b0', '#c8d890'], 0],
-    [0, 'termitiere', 5, [-20, 36], [.8, 1.3], ['#ffffff'], 1],
-    [0, 'rocher', 7, [-24, 44], [.6, 1.4], ['#e8d8b8', '#d8c8a8'], 1],
-    [1, 'arbre', 40, [-36, 62], [.7, 1.2], ['#ffffff', '#e0ffd8', '#d8f0c0', '#f0ffe0'], 1],
-    [1, 'palmier', 14, [-30, 50], [.8, 1.3], ['#ffffff', '#e8ffd8'], 1],
-    [1, 'fougere', 80, [-24, 40], [.7, 1.6], ['#ffffff', '#d8ffc8', '#c8f0d8'], 0],
-    [1, 'rocher', 6, [-20, 36], [.5, 1.1], ['#a8c898', '#98b888'], 1],
-    [2, 'iceberg', 11, [30, 78], [.9, 2.2], ['#ffffff', '#f0f8ff'], 1, 1],
-    [2, 'iceberg', 6, [-40, -20], [.7, 1.3], ['#ffffff'], 1],
-    [2, 'glacon', 30, [-22, 24], [.5, 1.5], ['#ffffff', '#f0f8ff', '#e8f4ff'], 0],
-    [3, 'dattier', 7, [-30, 44], [.8, 1.15], ['#ffffff', '#f8f0d0'], 1],
-    [3, 'buisson', 34, [-22, 40], [.7, 1.5], ['#ffffff', '#f0e0b0', '#e0d8a0'], 0],
-    [3, 'rocher', 12, [-26, 46], [.5, 1.6], ['#f0c890', '#e8b878', '#d8a868'], 1],
-    [3, 'touffe', 26, [-18, 30], [.6, 1.1], ['#e8c880', '#d8b870'], 0]
+    [0, pl.acacia(1), 8, [-34, 62], [.85, 1.35], ['#ffffff', '#f4ecd0', '#e8f0c8'], 1],
+    [0, pl.acacia(5), 8, [-34, 70], [.7, 1.2], ['#ffffff', '#f4e8c0'], 1],
+    [0, pl.buisson({ c: '#9aa050', cas: 2, r: .95, n: 26, t: .75 }), 34, [-26, 60], [.7, 1.6], ['#ffffff', '#f0dca8', '#d8e0a0'], 0],
+    [0, pieces.termitiere.geometry, 6, [-20, 36], [.8, 1.3], ['#ffffff'], 1],
+    [0, rocher, 9, [-24, 44], [.6, 1.5], ['#e8d8b8', '#d8c8a8'], 1],
+    [1, pl.feuillu({ g: 12, haut: 13, r: 3.6, contreforts: 5, boules: 6, n: 20, t: 2.3, lianes: 5, c: '#4a8a34' }), 16, [-36, 62], [.8, 1.25], ['#ffffff', '#e8ffd8', '#d0e8b8'], 1],
+    [1, pl.feuillu({ g: 31, haut: 10, r: 3, boules: 5, n: 18, t: 2, lianes: 3, c: '#3a7a3a' }), 16, [-36, 58], [.8, 1.3], ['#ffffff', '#f0ffd0', '#c8e8c0'], 1],
+    [1, pl.palmier({ haut: 7, c: '#5a9a3c' }), 15, [-30, 48], [.8, 1.25], ['#ffffff', '#e8ffd8'], 1],
+    [1, pl.fougereArbre({}), 12, [-24, 38], [.8, 1.2], ['#ffffff', '#e0ffd0'], 1],
+    [1, pl.grandesFeuilles({}), 90, [-22, 40], [.7, 1.6], ['#ffffff', '#e8ffc8', '#c8f0c8'], 0],
+    [1, pl.fougere({}), 190, [-22, 38], [.7, 1.5], ['#ffffff', '#e0ffc8', '#c8e8b8'], 0],
+    [1, rocher, 7, [-20, 36], [.5, 1.1], ['#a8b890', '#98a888'], 1],
+    [2, glace[0], 9, [30, 90], [1.2, 2.6], ['#ffffff', '#eef6ff'], 1, 1],
+    [2, glace[1], 7, [40, 96], [1.2, 2.8], ['#ffffff', '#f4faff'], 1, 1],
+    [2, glace[0], 6, [-40, -20], [.7, 1.2], ['#ffffff'], 1],
+    [2, glace[2], 34, [-22, 26], [.2, .55], ['#ffffff', '#eef6ff', '#e0f0ff'], 0],
+    [2, glace[2], 26, [24, 60], [.5, 1.5], ['#ffffff', '#eef6ff'], 0, 1],
+    [3, pl.palmier({ g: 3, haut: 6.2, penche: .35, n: 16, long: 2.5, c: '#7a9444', bois: '#9a7850', dattes: 1 }), 7, [-30, 44], [.8, 1.15], ['#ffffff', '#f8f0d0'], 1],
+    [3, pl.buisson({ g: 5, c: '#8f9458', cas: 2, r: .7, n: 20, t: .6 }), 36, [-22, 46], [.7, 1.5], ['#ffffff', '#f0e0b0', '#e0d8a0'], 0],
+    [3, rocher, 14, [-26, 50], [.5, 1.7], ['#f0c890', '#e8b878', '#d8a868'], 1]
   ];
-  for (const [m, nom, n, drs, ech, teintes, gros, mer] of PLAN) {
-    const src = pieces[nom]; if (!src) continue;
-    const im = new THREE.InstancedMesh(src.geometry, matDecor, n + (nom === 'dattier' ? 6 : 0)); im.name = nom;
-    let c = 0, essais = 0;
-    const pose = (x, z, y, e, rot) => {
-      o.position.set(x, y, z); o.rotation.set(0, rot, 0); o.scale.setScalar(e); o.updateMatrix();
-      im.setMatrixAt(c, o.matrix); im.setColorAt(c, k.set(teintes[Math.floor(al() * teintes.length)])); c++;
-    };
-    if (nom === 'dattier') {                               // l'oasis : des palmiers dattiers autour de l'eau
+  for (const [m, geo, n, drs, ech, teintes, gros, mer] of PLAN) {
+    const L = [], pose = (x, z, y, e, rot) => L.push({ x, y, z, e, r: rot, c: teintes[Math.floor(al() * teintes.length)] });
+    let essais = 0;
+    if (m === 3 && n === 7) {                              // l'oasis : des palmiers dattiers autour de l'eau
       const ma = MARES[3];
       for (let i = 0; i < 6; i++) { const a = i * 1.05 + .4, x = ma.x + Math.cos(a) * (ma.R + 1.6), z = ma.z + Math.sin(a) * (ma.R + 1.6); pose(x, z, hauteur(x, z) - .1, .8 + al() * .4, al() * TAU); }
     }
-    while (c < im.count && essais++ < 4000) {
+    const veut = L.length + n;
+    while (L.length < veut && essais++ < 4000) {
       const dr = mel(drs[0], drs[1], al()), s = (al() - .5) * 2 * RT * Math.PI / 4 * (1 + Math.max(0, dr) / RT) * .98;
-      if (!libre(dr, s, gros)) continue;
+      if (!libre(dr, s, gros, m !== 2)) continue;
       const p = lieu(m, dr, s * RT / (RT + dr)), y = hauteur(p.x, p.z);
       if (mer ? y > EAU - .6 : y < EAU + .12) continue;
       if (ANIMAUX.some(a => a.milieu === m && Math.hypot(a.dr - dr, a.s - s) < (a.tour ? a.tour[0] : 1.5) + (gros ? 3 : 1.6))) continue;
       pose(p.x, p.z, mer ? EAU : y - (gros ? .12 : .03), mel(ech[0], ech[1], al()), al() * TAU);
     }
-    im.count = c; im.instanceMatrix.needsUpdate = true; im.instanceColor.needsUpdate = true;
-    im.castShadow = gros && nom !== 'iceberg'; im.receiveShadow = true;
-    im.computeBoundingSphere();
-    groupes[m].add(im);
+    if (geo.attributes.souple) { (gros ? groupes : herbes)[m].add(N.seme(geo, L, { ombre: !!gros || m === 0, allege: !gros, nom: gros ? 'arbre' : 'feuilles' })); continue; }
+    const im = new THREE.InstancedMesh(geo, matDecor, L.length); im.name = 'bloc';
+    L.forEach((p, i) => { o.position.set(p.x, p.y, p.z); o.rotation.set(0, p.r, 0); o.scale.setScalar(p.e); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, k.set(p.c)); });
+    im.castShadow = !!gros && !mer; im.receiveShadow = true; im.computeBoundingSphere(); groupes[m].add(im);
   }
-  for (const g of groupes) M.scene.add(g);
+  semeHerbes(al);
+  for (const g of [...groupes, ...herbes]) M.scene.add(g);
+}
+/** Les herbes, par milliers : hautes et dorées dans la savane, rases et vertes dans la jungle, rares et dures dans le désert. Plus basses là où vivent les animaux. */
+function semeHerbes(al) {
+  const petits = ANIMAUX.filter(a => a.serpent || a.bas || a.couche || a.ech > 2);
+  const LOTS = [
+    [0, { brins: 6, haut: .66, large: .042, ecart: .36, penche: .5, c: ['#b8a468', '#f6e4a8'], g: 3 }, 3800, [-20, 26], 1, ['#ffffff', '#ffe8b8', '#e8e0a0', '#f8d8a0']],
+    [0, { brins: 7, haut: 1.05, large: .055, ecart: .45, penche: .5, c: ['#a8985a', '#f8e6b0'], g: 9 }, 1700, [6, 62], 2, ['#ffffff', '#ffe4b0', '#e4dc98']],
+    [1, { brins: 6, haut: .34, large: .04, ecart: .4, c: ['#4a7a38', '#9ad060'], g: 5, penche: .8 }, 2400, [-18, 30], 1, ['#ffffff', '#e0ffb8', '#c0e0a0']],
+    [3, { brins: 8, haut: .6, large: .018, ecart: .16, c: ['#8a7a40', '#dcc684'], g: 7, penche: .6 }, 240, [-18, 40], 3, ['#ffffff', '#f0e0a8']]
+  ];
+  for (const [m, forme, n, drs, sorte, teintes] of LOTS) {
+    const L = []; let essais = 0;
+    while (L.length < n && essais++ < n * 8) {
+      const dr = mel(drs[0], drs[1], al()), s = (al() - .5) * 2 * RT * Math.PI / 4 * (1 + Math.max(0, dr) / RT); if (Math.abs(dr) < 2.7 + al() * .7) continue;
+      const p = lieu(m, dr, s * RT / (RT + dr)), touffe = bruit(p.x * .16 + 9, p.z * .16 + 4); if (al() > doux((touffe - (sorte === 3 ? .55 : .3)) * 3.2)) continue;
+      const y = hauteur(p.x, p.z); if (y < EAU + .06) continue;
+      if (petits.some(a => a.milieu === m && Math.hypot(a.dr - dr, a.s - s) < (a.tour ? a.tour[0] : 1.2) + .5)) continue;
+      const clair = Math.abs(s) < 15 && dr > -14 && dr < 21, e = (sorte === 2 && clair ? .55 : clair && dr > 0 ? .72 : 1) * (.7 + al() * .6);
+      L.push({ x: p.x, y: y - .02, z: p.z, e, r: al() * TAU, c: teintes[Math.floor(al() * teintes.length)] });
+    }
+    const im = N.seme(N.plantes.herbe(forme), L, { allege: true, nom: 'herbe' }); herbes[m].add(im);
+  }
 }
 
 // ------------------------------------------------------------------ les animaux
 const qa = new Q4(), qb = new Q4(), eu = new THREE.Euler(), va = new V3(), vb = new V3();
+const BROUTE = { zebre: -.72, dromadaire: -.5, girafe: -.12, renard: -.45, fennec: -.45, ours: -.35, jaguar: -.3 };      // jusqu'où la tête descend, à chaque os du cou
+const dansPeu = new THREE.Matrix4(), HAUT_ = new V3(0, 1, 0);
+const PAS = .37, APPUI = .62;                            // l'ouverture du pas (radians), la part du temps où un pied reste posé
+/** La crinière du lion : des mèches effilées, plantées sur les parties brunes du modèle et couchées vers l'arrière. Elles suivent les mêmes os que la peau. */
+function criniere(peau) {
+  const g = peau.geometry, p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, al = graine(4);
+  const P = [], NO = [], C = [], SI = [], SW = [], ix = [], a = new V3(), d = new V3(), e = new V3(), q = new V3(), k = new THREE.Color(); let lum = 0, nb = 0;
+  g.computeBoundingBox(); const b = g.boundingBox, L = b.max.x - b.min.x, axe = new V3(1, 0, 0);
+  const brun = i => c.getX(i) < .3 && c.getX(i) > c.getZ(i) * 1.8 && p.getX(i) > b.min.x + L * .55 && p.getY(i) > b.min.y + (b.max.y - b.min.y) * .35;
+  for (let i = 0; i < p.count; i++) if (brun(i)) { lum += c.getX(i); nb++; }
+  for (let i = 0; i < p.count; i++) {
+    if (!brun(i) || al() > 900 / nb) continue;
+    a.fromBufferAttribute(p, i); d.fromBufferAttribute(n, i); if (d.x > .45 || a.x > b.max.x - L * .15) continue;      // pas de mèche devant les yeux
+    const long = L * (.05 + al() * .035), large = L * (.011 + al() * .007), o = P.length / 3; q.copy(d).multiplyScalar(.62).addScaledVector(axe, -.62); q.y -= .42; q.normalize(); e.copy(q).cross(d).normalize();
+    k.setRGB(c.getX(i), c.getY(i), c.getZ(i)).multiplyScalar(.85 + al() * .45); a.addScaledVector(d, -L * .008);
+    for (const [u, v, f] of [[0, -1, .7], [0, 1, .7], [.5, -.7, 1], [.5, .7, 1], [1, 0, 1.3]]) { P.push(a.x + q.x * long * u + e.x * large * v + d.x * long * .34 * Math.sin(u * 2.6), a.y + q.y * long * u + e.y * large * v + d.y * long * .34 * Math.sin(u * 2.6), a.z + q.z * long * u + e.z * large * v + d.z * long * .34 * Math.sin(u * 2.6)); NO.push(d.x + e.x * v * .5, d.y + e.y * v * .5, d.z + e.z * v * .5); C.push(k.r * f, k.g * f, k.b * f); for (let j = 0; j < 4; j++) { SI.push(si.getComponent(i, j)); SW.push(sw.getComponent(i, j)); } }
+    ix.push(o, o + 1, o + 2, o + 1, o + 3, o + 2, o + 2, o + 3, o + 4);
+  }
+  const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); h.setAttribute('normal', new THREE.Float32BufferAttribute(NO, 3)); h.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); h.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); h.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4)); h.setIndex(ix);
+  const m = new THREE.SkinnedMesh(h, matMeche); m.bind(peau.skeleton, peau.bindMatrix); m.frustumCulled = false; m.castShadow = true; m.name = 'criniere'; peau.parent.add(m);
+}
 class Bete {
   constructor(def, gltf) {
     this.def = def; this.id = def.id;
@@ -276,6 +318,7 @@ class Bete {
         this.os[o.name] = { o, repos: o.quaternion.clone(), p, pi: p.clone().invert(), y0: o.position.y };
       }
     });
+    if (def.id === 'lion') criniere(this.peau);
     this.noms = Object.keys(this.os);
     this.arm = this.peau.parent; this.armY = this.arm.position.y;
     this.cou = this.noms.filter(n => /^cou\d/.test(n)).sort();
@@ -291,9 +334,13 @@ class Bete {
     this.c = lieu(def.milieu, def.dr, def.s);
     const th = Math.atan2(this.c.z, this.c.x);
     this.N = new V3(Math.cos(th), 0, Math.sin(th)); this.T = new V3(-Math.sin(th), 0, Math.cos(th));
+    if (def.tour) this.ovale = [def.tour[0], def.tour[1] * (def.bas ? 1.7 : 1.3)];           // des virages assez larges pour un corps long
     this.phi = h2(def.id.length, def.id.charCodeAt(0)) * TAU; this.pas = 0; this.allure = 0; this.veut = 1;
     this.chrono = 3 + h2(def.id.charCodeAt(1), 3) * 5; this.t0 = h2(def.id.charCodeAt(0), 9) * 50;
-    this.regard = 0; this.saut = 0; this.cap = 0;
+    this.regard = 0; this.saut = 0; this.cap = 0; this.geste = 0; this.baisse = 0;
+    // les pieds : l'allure des quadrupèdes va arrière gauche, avant gauche, arrière droite, avant droite ; chez le singe, c'est l'avant opposé qui suit ; chez la girafe et le dromadaire, les deux pattes d'un même côté vont presque ensemble
+    const dec = def.id === 'capucin' ? .25 : def.id === 'girafe' || def.id === 'dromadaire' ? -.14 : -.25; this.bond = 0; this.duree = 1;
+    if (this.os.haut_arG) { this.L = this.os.haut_arG.o.getWorldPosition(va).y; this.pieds = creePas(THREE, this.g, this.peau, { decale: (av, dr) => dr * .5 + av * dec, appui: APPUI, ecarte: !!def.bas }); }
     this.place(0);
     groupes[def.milieu].add(this.g);
   }
@@ -302,24 +349,29 @@ class Bete {
     qa.setFromEuler(eu.set(rx, ry, rz, 'YZX'));
     b.o.quaternion.copy(b.pi).multiply(qa).multiply(b.p).multiply(b.repos);
   }
+  lieuA(phi, r) { const [a, b] = this.ovale, s = Math.sin(phi), c = Math.cos(phi); return r.set(this.c.x + this.T.x * a * c + this.N.x * b * s, 0, this.c.z + this.T.z * a * c + this.N.z * b * s); }
+  capA(phi) { const [a, b] = this.ovale, s = Math.sin(phi), c = Math.cos(phi); return Math.atan2(this.T.z * a * s - this.N.z * b * c, -this.T.x * a * s + this.N.x * b * c); }
+  /** De combien il avance sur son ovale en un mètre de marche : un animal long ralentit dans les virages serrés, sinon ses pattes ne suivraient pas. */
+  tournant(phi) { const [a, b] = this.ovale, h = Math.hypot(a * Math.sin(phi), b * Math.cos(phi)); return 1 / (h * (1 + .45 * this.long * a * b / (h * h * h))); }
+  bientot(t) {                       // où sera le corps dans t secondes : c'est là que le pied ira se poser
+    let phi = this.phi; for (let i = 0; i < 4; i++) phi += this.v * t / 4 * this.tournant(phi);
+    return dansPeu.compose(this.lieuA(phi, vb), qb.setFromAxisAngle(HAUT_, this.capA(phi)), this.g.scale);
+  }
   place(dt) {
     const d = this.def, g = this.g;
     if (d.tour) {
-      const [a, b] = d.tour, s = Math.sin(this.phi), c = Math.cos(this.phi);
-      const v = d.vit * this.allure * (calme ? .6 : 1);
-      this.phi += v * dt / Math.hypot(a * s, b * c);
-      this.pas += v * dt / (d.pas * d.ech || 1) * 2.4;
-      const x = this.c.x + this.T.x * a * c + this.N.x * b * s, z = this.c.z + this.T.z * a * c + this.N.z * b * s;
-      const dx = -this.T.x * a * s + this.N.x * b * c, dz = -this.T.z * a * s + this.N.z * b * c;
-      g.position.set(x, hauteur(x, z), z);
-      this.cap = Math.atan2(-dz, dx);
+      const lent = d.vit * (calme ? .6 : 1), v = lent * this.allure; this.v = v;
+      this.phi += v * dt * this.tournant(this.phi);
+      // un pas complet dure le temps que le corps passe au-dessus d'un pied posé, divisé par la part du temps où il est posé
+      if (this.pieds) { this.duree = 2 * this.L * d.ech * Math.sin(d.bas ? .28 : PAS * (d.id === 'fennec' || d.id === 'capucin' ? .65 : .85)) / (APPUI * lent); this.pas += TAU * dt / this.duree * Math.min(1, this.allure * 8); } else this.pas += v * dt / (d.pas * d.ech || 1) * 2.4;
+      this.lieuA(this.phi, g.position); g.position.y = hauteur(g.position.x, g.position.z); this.cap = this.capA(this.phi);
     } else {
       g.position.set(this.c.x, hauteur(this.c.x, this.c.z), this.c.z);
       this.cap = Math.atan2(this.N.z, -this.N.x) + (d.perche ? .5 : .9);      // tourné vers la piste, un peu de profil
       if (d.perche) g.position.y += 2.12 - .04;
     }
     g.rotation.y = this.cap;
-    if (this.saut > 0) { this.saut = Math.max(0, this.saut - dt * 2.2); g.position.y += Math.sin(this.saut * Math.PI) * .35 * Math.min(2, this.haut); }
+    this.bond = 0; if (this.saut > 0) { this.saut = Math.max(0, this.saut - dt * 2.2); this.bond = Math.sin(this.saut * Math.PI) * .35 * Math.min(2, this.haut); g.position.y += this.bond; }
   }
   anime(dt, t, oeil) {
     const d = this.def; t += this.t0;
@@ -330,24 +382,26 @@ class Bete {
     this.allure += (this.veut - this.allure) * Math.min(1, dt * 2.5);
     this.place(dt);
     const m = this.allure, ph = this.pas;
-    // les pattes (deux os par patte) : celles d'un même côté se suivent d'un quart de tour
+    // les pattes (deux os par patte). L'allure des quadrupèdes : arrière gauche, avant gauche, arrière droite, avant droite ; chez les singes, c'est l'avant opposé qui suit ;
+    // chez la girafe et le dromadaire, les deux pattes d'un même côté vont presque ensemble.
     if (this.os.haut_arG) {
-      const A = .42 * m * (d.bas ? .7 : 1);
-      for (const av of [0, 1]) for (const dr of [0, 1]) {
-        const p = ph + dr * Math.PI + (av ? Math.PI / 2 : 0), s = Math.sin(p), lever = Math.pow(Math.max(0, Math.cos(p)), 1.5);
-        const h = -A * s, b = (av ? -1 : 1) * 1.5 * A * lever, n = (av ? '_av' : '_ar') + (dr ? 'D' : 'G');
-        this.tourne('haut' + n, 0, 0, -(h - (av ? .3 : .25) * b)); this.tourne('bas' + n, 0, 0, -b);
-      }
-      this.arm.position.y = this.armY - Math.cos(2 * ph) * .012 * m * this.haut / d.ech;
+      this.tourne('dos', Math.sin(ph) * .025 * m, Math.sin(ph) * .03 * m, 0);
+      this.arm.position.y = this.armY - this.pieds.pose(dt, { ph: ph / TAU, T: this.duree, m, devant: s => this.bientot(s), sol: (x, z) => hauteur(x, z) + this.bond });
     }
+    // il respire, plus vite quand il est petit
+    if (this.os.poitrine) { const r = 1 + Math.sin(t * (this.haut > 2 ? 1.3 : 2.4)) * (calme ? .006 : .013); this.os.poitrine.o.scale.set(1, r, r); }
+    // à l'arrêt : il broute, il secoue la tête, il écoute
+    if (m < .15 && this.veut === 0 && !(this.fige > 0) && !calme) { if (!this.geste) this.geste = BROUTE[d.id] && Math.random() < .65 ? 1 : 2; } else this.geste = 0;
+    this.baisse += ((this.geste === 1 ? BROUTE[d.id] : 0) - this.baisse) * Math.min(1, dt * 1.8);
+    const secoue = this.geste === 2 ? Math.max(0, Math.sin(t * .9) - .8) * 5 * Math.sin(t * 17) * .16 : 0;
     // la tête et le cou se tournent vers la jeep quand elle est là
     va.copy(oeil); this.g.worldToLocal(va);
     let vise = Math.atan2(-va.z, va.x); if (Math.abs(vise) > 2.0 || va.length() * d.ech > 45) vise = 0;
     vise = borne(vise, -1.15, 1.15) * (1 - m * .6) + Math.sin(t * .5) * .12;
     this.regard += (vise - this.regard) * Math.min(1, dt * 1.6);
     const nc = this.cou.length, part = this.regard / (nc + 1.4), hoche = Math.sin(2 * ph - 1) * .05 * m + Math.sin(t * .9) * .025;
-    this.cou.forEach((n, i) => this.tourne(n, 0, part * (d.serpent ? 0 : 1), hoche * .4));
-    if (!d.serpent) this.tourne('tete', Math.sin(t * .7) * .04, part * 1.4, hoche + (this.broute || 0));
+    this.cou.forEach((n, i) => this.tourne(n, 0, part * (d.serpent ? 0 : 1), hoche * .4 + this.baisse));
+    if (!d.serpent) this.tourne('tete', Math.sin(t * .7) * .04 + secoue, part * 1.4 + secoue, hoche + this.baisse * .35 + (this.baisse < -.1 ? Math.sin(t * 5) * .04 : 0));
     // la queue se balance
     const qb_ = this.queue.length;
     this.queue.forEach((n, i) => this.tourne(n, 0, Math.sin(t * (d.id === 'lion' || d.id === 'jaguar' ? 1.4 : 2.2) - i * .8) * (.12 + .1 * i / qb_) + Math.sin(ph - i * .6) * .08 * m, Math.sin(t * .8 - i) * .04));
@@ -484,44 +538,53 @@ export function zoomSur(id) { vue.zoom = id && M.betes[id] ? id : null; if (!id)
 
 // l'ambiance suit le chemin : ciel, brume, lumière, neige
 const proche = [true, false, false, false]; let liste = [];
-const amb = { c1: new THREE.Color(), c2: new THREE.Color(), c3: new THREE.Color(), c4: new THREE.Color(), c5: new THREE.Color(), c6: new THREE.Color(), w: [0, 0, 0, 0] };
+const amb = { c4: new THREE.Color(), c5: new THREE.Color(), c6: new THREE.Color(), w: [0, 0, 0, 0], averse: 0 };
+const dirSoleil = new V3();
 function ambiance() {
-  const w = poids(M.theta, amb.w); let f0 = 0, f1 = 0;
-  for (const c of [amb.c1, amb.c2, amb.c3, amb.c4, amb.c5, amb.c6]) c.setRGB(0, 0, 0);
+  const w = poids(M.theta, amb.w); let f0 = 0, f1 = 0, az = 0, ht = 0, b0 = 0, b1 = 0; const L = [];
+  for (const c of [amb.c4, amb.c5, amb.c6]) c.setRGB(0, 0, 0);
   const plus = (c, s, k) => { c.r += s.r * k; c.g += s.g * k; c.b += s.b * k; };
   for (let m = 0; m < 4; m++) {
     const T = TEINTES[m], k = w[m]; if (!k) continue;
-    plus(amb.c1, T.cielC[0], k); plus(amb.c2, T.cielC[1], k); plus(amb.c3, T.brumeC, k); plus(amb.c4, T.soleilC, k); plus(amb.c5, T.hemiC[0], k); plus(amb.c6, T.hemiC[1], k);
-    f0 += T.force[0] * k; f1 += T.force[1] * k;
+    L.push([T.heure, k]); plus(amb.c4, T.soleilC, k); plus(amb.c5, T.hemiC[0], k); plus(amb.c6, T.hemiC[1], k);
+    f0 += T.force[0] * k; f1 += T.force[1] * k; az += T.az[0] * k; ht += T.az[1] * k; b0 += T.brume[0] * k; b1 += T.brume[1] * k;
   }
-  ciel.material.uniforms.haut.value.copy(amb.c1); ciel.material.uniforms.bas.value.copy(amb.c2);
-  M.scene.fog.color.copy(amb.c3); soleil.color.copy(amb.c4); hemi.color.copy(amb.c5); hemi.groundColor.copy(amb.c6);
-  hemi.intensity = f0; soleil.intensity = f1;
-  M.scene.fog.near = 50 - w[1] * 18; M.scene.fog.far = 185 - w[1] * 55;
-  neige.material.opacity = w[2] * .9; neige.visible = w[2] > .02;
+  N.heure(L);
+  // une averse passe de temps en temps sur la jungle : il y pleut souvent
+  const av = amb.averse = w[1] * doux((Math.sin(temps * .085 - 1.9) - .55) / .2) * (calme ? 0 : 1);
+  dirSoleil.set(Math.cos(M.theta + az) * Math.cos(ht), Math.sin(ht), Math.sin(M.theta + az) * Math.cos(ht)); N.U.nSoleil.value.copy(dirSoleil);
+  soleil.color.copy(amb.c4); hemi.color.copy(amb.c5); hemi.groundColor.copy(amb.c6);
+  hemi.intensity = f0; soleil.intensity = f1 * (1 - av * .55);
+  M.scene.fog.near = b0; M.scene.fog.far = b1 * (1 - av * .3);
+  airs.poussiere.userData.force(w[0] * .8 + w[3] * .7); airs.insectes.userData.force(w[0] * .7); airs.pollen.userData.force(w[1] * (1 - av)); airs.lucioles.userData.force(w[1] * .7); airs.neige.userData.force(w[2]); airs.pluie.userData.force(av); airs.rais.userData.force(w[1] * (1 - av * .8));
   // on ne dessine que les milieux proches
   for (let m = 0; m < 4; m++) {
     const d = Math.abs(((M.theta - m * Math.PI / 2) % TAU + TAU + Math.PI) % TAU - Math.PI);
-    groupes[m].visible = d < 1.75; proche[m] = d < 1.0;
+    groupes[m].visible = d < 1.75; proche[m] = herbes[m].visible = d < 1.0;
   }
   const vedette = vue.zoom && !M.enRoute ? M.betes[vue.zoom] : null;   // pendant un gros plan, personne ne passe devant la vedette
   for (const b of liste) b.g.visible = proche[b.def.milieu] && !(vedette && b !== vedette && devant(b, vedette));
   // le soleil suit la jeep : l'ombre couvre la clairière
   surPiste(M.theta, 8, 0, soleil.target.position);
-  va.set(Math.cos(M.theta + .75), 0, Math.sin(M.theta + .75));
-  soleil.position.copy(soleil.target.position).addScaledVector(va, -52).setY(50);
+  soleil.position.copy(soleil.target.position).addScaledVector(dirSoleil, 74);
 }
 
 // ------------------------------------------------------------------ chargement
-const charge = (f, suivi) => new Promise((ok, ko) => new THREE.GLTFLoader().load('modeles/' + f + '.glb', g => { suivi && suivi(); ok(g); }, undefined, ko));
+// les modèles sont dans modeles/*.entree.glb.gz et *.suite.glb.gz (faits par outils-jeux/partager-glb.js)
+async function charge(noms, partie, suivi) {
+  const k = {}, l = new THREE.GLTFLoader();
+  return Promise.all(noms.map(async n => l.parseAsync(await cherche('modeles/' + n + '.' + partie + '.glb.gz', v => { k[n] = v; suivi(noms.reduce((s, q) => s + (k[q] || 0), 0) / noms.length); }), '')));
+}
+const DEPART = ANIMAUX.filter(a => a.milieu === 0), AILLEURS = ANIMAUX.filter(a => a.milieu !== 0), fichier = a => a.modele || a.id;
+/** Tout le parcours et les animaux de la savane, où la jeep attend : ce que montre l'entrée. */
 export async function construit(suivi) {
-  const noms = ANIMAUX.map(a => a.modele || a.id);
-  let fait = 0; const total = noms.length + 2, pas = () => suivi(++fait / total);
-  const [decor, ...modeles] = await Promise.all([charge('decor', pas), ...noms.map(n => charge(n, pas))]);
+  const arrive = charge(['decor', ...DEPART.map(fichier)], 'entree', v => suivi(v * .9)); arrive.catch(() => {});
+  fabriqueSol();
+  const [decor, ...modeles] = await arrive;
   const pieces = {};
   decor.scene.updateMatrixWorld(true);
   decor.scene.traverse(o => { if (o.isMesh) { o.geometry.applyMatrix4(o.matrixWorld); pieces[o.name] = o; } });
-  fabriqueSol(); seme(pieces);
+  seme(pieces);
   // la jeep : sa caisse et quatre roues
   const caisse = new THREE.Mesh(pieces.jeep.geometry, matDecor); caisse.castShadow = true; caisse.position.y = -.47;
   jeep.g.add(caisse);
@@ -535,24 +598,30 @@ export async function construit(suivi) {
   const th = Math.atan2(pp.z, pp.x);
   per.rotation.y = -th + Math.PI / 2; per.position.copy(pp).addScaledVector(new V3(-Math.sin(th), 0, Math.cos(th)), 1.2); per.position.y = hauteur(per.position.x, per.position.z) - .05;
   groupes[tc.milieu].add(per);
-  ANIMAUX.forEach((a, i) => { M.betes[a.id] = new Bete(a, modeles[i]); });
+  DEPART.forEach((a, i) => { M.betes[a.id] = new Bete(a, modeles[i]); });
   liste = Object.values(M.betes);
   M.theta = ARRET / RT; M.lieuIci = 0;
   placeJeep(); ambiance(); cadre(0, true);
-  M.rendu.compile(M.scene, M.cam);
-  pas(); M.pret = true;
+  soleil.shadow.needsUpdate = true; M.rendu.compile(M.scene, M.cam);
+  suivi(1); M.pret = true;
+}
+/** Les animaux des autres milieux : ils arrivent pendant que l'enfant choisit son âge et sa mission. Rend les portraits de tous. */
+export async function construitSuite(suivi) {
+  const modeles = await charge(AILLEURS.map(fichier), 'suite', v => suivi(v * .8));
+  for (const [i, a] of AILLEURS.entries()) { await repos(); if (!M.betes[a.id]) M.betes[a.id] = new Bete(a, modeles[i]); }
+  liste = Object.values(M.betes); const sortie = {}; let n = 0;
+  for (const a of ANIMAUX) { await repos(); Object.assign(sortie, portraits(a.id)); suivi(.8 + ++n / ANIMAUX.length * .2); }     // un à la fois : le doigt reste servi
+  M.complet = true; return sortie;
 }
 
 // ------------------------------------------------------------------ portraits et photos
 // Un portrait : l'animal seul, de trois quarts, sur le fond de son milieu. Il sert aux réponses en images et à l'album.
-export function portraits(cote = 220) {
+function portraits(id, cote = 220) {
   const r = M.rendu, sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 200), sortie = {};
-  const tr = r.getPixelRatio(), sz = r.getSize(new THREE.Vector2());
-  r.setPixelRatio(1); r.setSize(cote, cote, false); r.shadowMap.enabled = false;
+  r.shadowMap.enabled = false;
   sc.add(new THREE.HemisphereLight(0xffffff, 0xb0a080, 1.9)); const l = new THREE.DirectionalLight(0xffffff, 2.2); l.position.set(-3, 8, 6); sc.add(l);
-  const k2 = document.createElement('canvas'); k2.width = k2.height = cote; const x2 = k2.getContext('2d');
-  for (const b of Object.values(M.betes)) {
-    const parent = b.g.parent, p0 = b.g.position.clone(), r0 = b.g.rotation.y, vu = b.g.visible;
+  for (const b of [M.betes[id]]) {
+    const parent = b.g.parent, p0 = b.g.position.clone(), r0 = b.g.rotation.y, vu = b.g.visible, os = b.noms.map(n => b.os[n].o.quaternion.clone());
     b.g.visible = true;
     sc.add(b.g); b.g.position.set(0, 0, 0); b.g.rotation.y = 0; b.g.updateMatrixWorld(true);
     for (const n of b.noms) b.os[n].o.quaternion.copy(b.os[n].repos);
@@ -561,12 +630,11 @@ export function portraits(cote = 220) {
     const R = Math.max(d.y * .56, Math.hypot(d.x, d.z) * .42) / Math.tan(THREE.MathUtils.degToRad(15));
     cam.position.set(c.x + R * .62, c.y + R * .22, c.z + R * .76); cam.lookAt(c); cam.far = R * 4; cam.updateProjectionMatrix();
     sc.background = new THREE.Color(MILIEUX[b.def.milieu].coul).lerp(new THREE.Color(0xffffff), .62);
-    r.render(sc, cam);
-    x2.drawImage(r.domElement, 0, 0, cote, cote);
-    sortie[b.id] = k2.toDataURL('image/jpeg', .82);
-    parent.add(b.g); b.g.position.copy(p0); b.g.rotation.y = r0; b.g.visible = vu;
+    sortie[b.id] = petiteImage(r, cote, cote, () => r.render(sc, cam), 'image/jpeg', .82);
+    parent.add(b.g); b.g.position.copy(p0); b.g.rotation.y = r0; b.g.visible = vu; b.noms.forEach((n, i) => b.os[n].o.quaternion.copy(os[i]));
   }
-  r.setPixelRatio(tr); r.setSize(sz.x, sz.y, false); r.shadowMap.enabled = M.niveau < 2;
+  r.shadowMap.enabled = M.niveau < 2;
+  if (tourne) r.render(M.scene, M.cam);                        // le portrait est resté dans un coin de la toile : on remet le paysage avant qu'elle ne se montre
   return sortie;
 }
 // La photo : ce que l'on voit autour de l'animal, au moment du clic.
@@ -608,13 +676,13 @@ export function montre(id) { halo.userData.id = id || null; halo.visible = !!id;
 export function saute(id) { const b = M.betes[id]; if (b) { b.saut = 1; b.fige = 2.5; } }
 
 // ------------------------------------------------------------------ la boucle
-let tourne = false, dernier = 0, temps = 0, nImg = 0, tIps = 0, lent = 0, pas = 1, tic = 0, ips0 = 0, raf = 0;
-export function qualite(n) {              // 0 : tout ; 1 : moins de points ; 2 : sans ombres ; 3 : image plus petite
-  M.niveau = n = borne(n, 0, 3);
+let nOmbre = 0, tourne = false, dernier = 0, temps = 0, nImg = 0, tIps = 0, lent = 0, pas = 1, tic = 0, ips0 = 0, raf = 0;
+export function qualite(n) {              // 0 : tout ; 1 : moins de points ; 2 : sans ombres ; 3 : matières simples, image plus petite ; 4 : encore plus petite
+  M.niveau = n = borne(n, 0, 4);
   const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-  M.rendu.setPixelRatio([dpr, Math.min(dpr, 1.25), 1, .7][n]);
-  M.rendu.shadowMap.enabled = n < 2; soleil.castShadow = n < 2;
-  matSol.needsUpdate = matDecor.needsUpdate = matBete.needsUpdate = true;
+  M.rendu.setPixelRatio([dpr, Math.min(dpr, 1.25), 1, .7, .55][n]);
+  M.rendu.shadowMap.enabled = n < 2; soleil.castShadow = n < 2; N.detail([1, .6, .35, 0, 0][n]);
+  for (const x of [matSol, matDecor, matBete, N.matFeuille(), N.matHerbe()]) x.needsUpdate = true;
   taille();
 }
 // derrière un menu ou l'album, une image sur deux ou trois suffit : la tablette chauffe moins
@@ -626,7 +694,7 @@ function image(t) {
   if (t - tIps > 1000) {                                      // on compte les images ; si l'appareil peine, on allège
     M.ips = Math.round(nImg * 1000 / (t - tIps)); nImg = 0; tIps = t;
     if (M.ips < 40 && !M.figeQualite) {
-      if (++lent >= 2 && M.niveau < 3) {
+      if (++lent >= 2 && M.niveau < 4) {
         // un écran bridé à 30 images par seconde n'ira pas plus vite sans ombres : dans ce cas on rend tout et on n'y touche plus
         if (M.niveau === 2 && ips0 >= 26 && Math.abs(M.ips - ips0) <= 3) { qualite(0); M.figeQualite = true; }
         else { if (!M.niveau) ips0 = M.ips; qualite(M.niveau + 1); }
@@ -639,17 +707,13 @@ function image(t) {
   avance(dt); placeJeep(); ambiance();
   for (const b of liste) if (b.g.visible) b.anime(dt, temps, jeep.g.position);
   cadre(dt, false);
-  if (neige.visible) {
-    const p = neige.geometry.attributes.position;
-    for (let i = 0; i < p.count; i++) { let y = p.getY(i) - dt * (1.6 + (i % 5) * .3); if (y < 0) y += 26; p.setY(i, y); p.setX(i, p.getX(i) + Math.sin(temps + i) * dt * .4); }
-    p.needsUpdate = true; neige.position.set(M.cam.position.x, 0, M.cam.position.z);
-  }
   if (halo.visible) {
     const b = M.betes[halo.userData.id]; halo.position.copy(b.g.position); halo.position.y += .12;
     const s = Math.max(1.6, b.rayon * 1.5) * (1 + Math.sin(temps * 5) * .1); halo.scale.set(s, 1, s);
   }
-  eau.position.y = EAU + Math.sin(temps * .8) * .03;
-  nuages.rotation.y = temps * .004;
+  N.pas(liste.filter(b => b.g.visible).map(b => ({ x: b.g.position.x, y: b.g.position.y, z: b.g.position.z, r: Math.max(.7, b.long * .5) })));
+  N.image(dt, M.cam);
+  soleil.shadow.needsUpdate = ++nOmbre % 2 === 0 || M.enRoute || vue.bouge;
   M.rendu.render(M.scene, M.cam);
   M.surImage && M.surImage(dt, temps);
 }
@@ -658,3 +722,5 @@ export function marche(oui) {
   if (!oui) { tourne = false; cancelAnimationFrame(raf); }      // jamais deux boucles à la fois
 }
 export const etatJeep = () => jeep.vit;
+/** Ce qu'on entend ici : la part de chaque milieu, et la pluie. */
+export const etatAir = () => ({ milieux: amb.w, averse: amb.averse });

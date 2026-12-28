@@ -1,0 +1,15 @@
+// node jeu-son/outils/images.js : l'aperçu (640 × 360) et la maquette de l'accueil (300 × 260, fond transparent), faits avec les dessins du jeu.
+'use strict';
+const fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..'), D = require('../dessins.js'), P = require('../physique.js');
+const pose = (svg, x, y, l) => svg.replace('<svg ', '<svg x="' + x + '" y="' + y + '" width="' + l + '" height="' + Math.round(l * 146 / 168) + '" '), S = ' stroke="' + D.E + '" stroke-width="3"';
+const onde = (l, x, y, L, a, c, w) => { let d = '', m = 0; for (let i = 0; i <= 300; i++) m = Math.max(m, Math.abs(P.valeur(l, i / 300))); for (let i = 0; i <= 300; i++) d += (i ? 'L' : 'M') + (x + L * i / 300).toFixed(1) + ' ' + (y - a * P.valeur(l, i / 300) / m).toFixed(1); return D.t(d, w || 6, c); };
+const ecran = (x, y, k) => '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')">' + D.r(0, 0, 330, 150, 22, '#43298a', S) + D.r(12, 12, 306, 126, 14, '#173b47') + onde(P.harmoniques(3, [1, 2, 3, 4, 5]), 20, 75, 290, 46, '#8effd8') + onde(P.pur(3), 20, 75, 290, 46, '#ffd75e', 4) + '</g>';
+(async () => {
+  const n = await require('playwright').chromium.launch(), p = await n.newPage({ viewport: { width: 640, height: 360 } });
+  await p.setContent('<style>body{margin:0;overflow:hidden}</style>' + D.defs() + '<svg width="640" height="360" viewBox="0 0 640 360" style="display:block"><rect width="640" height="360" fill="#ffe9c9"/><circle cx="330" cy="150" r="260" fill="#fff6e2"/>' + D.table(276) + '<rect y="272" width="640" height="8" fill="#ffd9a0"/>' + ecran(262, 34, 1.06) + D.diapason(300, 284, 0.9, '#cfd9e8', 'a') + D.diapason(352, 284, 0.74, '#ffc445', 'b') + '<g transform="translate(486 246) scale(.56)">' + D.r(-100, -8, 200, 70, 14, 'url(#sBois)', S) + D.t('M-84 26H84', 5) + D.t(D.ONDE(-84, 84, 26, 13, 1), 4, '#fff3dc') + D.t(D.ONDE(-84, 84, 26, -13, 1), 4, '#fff3dc') + '</g>' + pose(D.echo('bravo'), 2, 72, 262) + '</svg>');
+  fs.writeFileSync(path.join(R, 'jeux/apercus/jeu-son.jpg'), await p.screenshot({ type: 'jpeg', quality: 86 }));
+  await p.setViewportSize({ width: 300, height: 260 });
+  await p.setContent('<style>body{margin:0;overflow:hidden;background:transparent}</style>' + D.defs() + '<svg width="300" height="260" viewBox="0 0 300 260" style="display:block"><ellipse cx="150" cy="212" rx="136" ry="42" fill="#e8c98a"/><ellipse cx="150" cy="204" rx="136" ry="42" fill="#ffeab4"/><ellipse cx="150" cy="198" rx="124" ry="37" fill="#5cb04c"/><ellipse cx="150" cy="194" rx="124" ry="37" fill="#8fdc79"/>' + ecran(112, 54, 0.5) + D.diapason(222, 206, 0.62, '#ffc445', 'a') + pose(D.echo('bravo'), 6, 66, 170) + '</svg>');
+  const b = (await p.screenshot({ omitBackground: true })).toString('base64'), u = await p.evaluate(async b => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = 300; c.height = 260; c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL('image/webp', 0.88); }, b);
+  fs.writeFileSync(path.join(R, 'jeux/monde/jeu-son.webp'), Buffer.from(u.split(',')[1], 'base64')); await n.close();
+})();

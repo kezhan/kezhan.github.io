@@ -5,12 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Le cahier de l’école</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Toutes les lignes du programme officiel de mathématiques du CP, une mission pour chacune : compter, calculer, mesurer, payer, lire l’heure, tracer, se repérer. Et un essai à faire en vrai à la maison.">
+<meta name="description" content="Toutes les lignes du programme officiel de mathématiques de la grande section au CM1, et de français du CP au CE2, une mission pour chacune : compter, mesurer, lire l’heure, écouter les sons, lire, écrire, comprendre. Et un essai à faire en vrai à la maison.">
 <meta name="theme-color" content="#eaf3fb">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="couverture.css">
+<link rel="stylesheet" href="francais.css">
+<link rel="stylesheet" href="francais-ce2.css">
+<link rel="stylesheet" href="gestes-cm1.css">
 </head>
 <body data-ecran="cahier">
 <nav id="barre" aria-label="Commandes">
@@ -23,18 +27,19 @@
 <main>
   <section id="cahier">
     <header>
-      <p id="classe"></p>
       <h1>Le cahier de l’école</h1>
-      <div id="classes" role="group" aria-label="Choisir la classe"></div>
-      <p class="dit">Tout ce qu’on apprend en classe, ligne par ligne. Choisis une ligne, joue, puis essaie en vrai&nbsp;!</p>
+      <p id="classe"></p>
+      <div id="choisir"><div id="ou"><div id="matieres" role="group" aria-label="Choisir la matière"></div><div id="pays" role="group" aria-label="Choisir le pays"></div></div><div id="classes" role="group" aria-label="Choisir la classe"></div></div>
+      <button type="button" id="suite" class="btn or"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.500v13L18.500 12z"/></svg><span>À toi : <b></b></span></button>
       <div class="jauge"><i id="fait"></i></div><p id="combien"></p>
-      <button type="button" id="suite" class="btn or">À toi : <b></b></button>
+      <p class="dit">Tout ce qu’on apprend en classe, ligne par ligne. Choisis une ligne, joue, puis essaie en vrai&nbsp;!</p>
       <button type="button" id="grand" class="btn clair">Le grand contrôle</button>
       <nav id="sommaire" aria-label="Les parties du cahier"></nav>
     </header>
     <div id="parties"></div>
     <p id="aVenir" hidden></p>
-    <footer>Pour les grands : chaque ligne est recopiée du texte officiel. <a id="source" target="_blank" rel="noopener"></a>. <a href="../jeu-notions/annees.html">Voir une idée grandir, année après année</a>.</footer>
+    <details id="couvert"><summary>Pour les grands : ce qui est couvert, et ce qui ne l’est pas encore</summary><div id="tableau"></div></details>
+    <footer>Pour les grands : <span id="recopie">chaque ligne est recopiée du texte officiel</span>. <a id="source" target="_blank" rel="noopener"></a>. <a href="../jeu-notions/annees.html">Voir une idée grandir, année après année</a>.<span id="extraits" hidden></span></footer>
   </section>
   <section id="jeu" hidden>
     <div class="tete"><h2 id="titre"></h2><span id="pts" aria-hidden="true"></span><span id="horloge" role="timer" hidden></span></div>
@@ -44,12 +49,11 @@
     <div id="bas"></div>
   </section>
 </main>
-<script src="programmes/fr-cp-maths.js"></script>
-<script src="programmes/fr-ce1-maths.js"></script>
+<script src="liste.js" data-exos></script>
 <script src="../joueurs/missions.js"></script>
 <script src="../joueurs/liens.js"></script>
-<script src="exos.js"></script>
-<script src="exos-ce1.js"></script>
+<script src="../joueurs/calcul.js"></script>
+<script src="couverture.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
 <title>La chasse aux mots</title>
 <script src="../joueurs/joueurs.js"></script>
 <script src="../joueurs/francais.js"></script>
-<meta name="description" content="Un jeu d’orthographe et de vocabulaire pour les 4 et 7 ans : premières lettres, syllabes, lettres mobiles, sons qui s’écrivent de plusieurs façons, lettres muettes et homophones, avec Pépin l’écureuil.">
+<meta name="description" content="Un jeu d’orthographe et de vocabulaire : premières lettres, syllabes, lettres mobiles, sons qui s’écrivent de plusieurs façons, lettres muettes et homophones, avec Pépin l’écureuil.">
 <meta name="theme-color" content="#bfe6ff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -80,6 +80,7 @@
     <ul id="bravoMots" aria-label="Les mots attrapés"></ul>
     <a id="paquet" href="#" hidden><span class="cartes" aria-hidden="true"><i></i><i></i><i></i></span><span>Tu as gagné un paquet de cartes&nbsp;!<b>Ouvrir mon paquet</b></span></a>
     <div class="choix">
+      <a id="autreJeu" href="../jeux/" hidden>Autre jeu</a>
       <button type="button" id="versCarte">Les missions</button>
       <button type="button" id="continuer" class="gros">Mission suivante</button>
     </div>
@@ -94,7 +95,8 @@
 <script src="petits.js"></script>
 <script src="grands.js"></script>
 <script src="exercices.js"></script>
-<script src="jeu.js?v=2"></script>
+<script src="jeu.js?v=3"></script>
+<script src="../ecriture/ecriture.js" defer></script>
 <script src="entrainement.js"></script>
 </body>
 </html>

@@ -1,0 +1,118 @@
+/* La malle aux petites histoires : les étagères, l'histoire (on devine, on trouve avec ses mains), le carton qui raconte, et « Et encore derrière ? ».
+ * Les histoires sont dans histoires.js, les gestes dans gestes.js, les objets dans objets.js, les vraies images dans vraies.js, la voix dans voix.js.
+ * Gardé sur l'appareil : origines-v1 { faits: { histoire: 1 } } (joueurs.js en fait des points) ; origines-v1-journal { muet, creuse: { histoire: nombre de fonds ouverts } }.
+ * Tout est ouvert. L'objet qui brille et la longueur des textes suivent le niveau (Joueurs.difficulte), jamais affiché. Se tromper en devinant ne compte pas. */
+(function () {
+  'use strict';
+  var H = window.Petites, G = window.Gestes, X = window.Objets, V = window.Vraies, D = window.Dessins, S = window.Son, J = window.Joueurs, CLE = 'origines-v1', JOURNAL = 'origines-v1-journal', graine = /[?&]graine=(\d+)/.exec(location.search);
+  var alea = graine ? D.alea(+graine[1]) : Math.random, $ = function (s) { return document.querySelector(s); };
+  function lire(k) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
+  function garder(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sans mémoire */ } }
+  var memo = { faits: {} }, lu = lire(CLE).faits, lj = lire(JOURNAL), carnet = { muet: lj.muet === true, creuse: {} };
+  H.L.forEach(function (h) { if (lu && lu[h.id] === 1) memo.faits[h.id] = 1; var c = lj.creuse && +lj.creuse[h.id]; if (c > 0) carnet.creuse[h.id] = Math.min(h.encore.length, Math.floor(c)); }); S.muet = carnet.muet;
+  function insec(t) { return String(t).replace(/ ([?!:;»%])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }
+  function el(b, cl, t) { var x = document.createElement(b); if (cl) x.className = cl; if (t !== undefined) x.textContent = insec(t); return x; }
+  function bouton(t, cl, f, id) { var b = el('button', 'gros ' + (cl || ''), t); b.type = 'button'; b.onclick = f; if (id) b.id = id; return b; }
+  function nb() { return Object.keys(memo.faits).length; }
+  function niveau() { try { return J && J.difficulte ? J.difficulte() : null; } catch (e) { return null; } }
+  function court() { var n = niveau(); return n === null || n === undefined || n <= 6; }
+  function fam(h) { return H.FAM.filter(function (f) { return f[0] === h.fam; })[0]; }
+
+  /* ---------- Margot parle ---------- */
+  var dernier = '', humeur = '';
+  function parler(t) { dernier = t; S.dire(t); }
+  function dit(t, h, avant) { $('#bulle').textContent = insec(t); if ((h || 'content') !== humeur) { humeur = h || 'content'; $('#ami').innerHTML = H.pie(humeur); } parler((avant ? avant + ' ' : '') + t); }
+  $('#redire').onclick = function () { S.dire(dernier); };
+  function boutonSon() { $('#son').setAttribute('aria-pressed', S.muet); $('#son').setAttribute('aria-label', S.muet ? 'Remettre le son' : 'Couper le son'); } boutonSon();
+  $('#son').onclick = function () { S.muet = carnet.muet = !S.muet; if (S.muet) S.taire(); garder(JOURNAL, carnet); boutonSon(); };
+
+  var dessins = 0; function propre(s) { var n = '_' + (++dessins); return s.replace(/ id="(\w+)"/g, ' id="$1' + n + '"').replace(/url\(#(\w+)\)/g, 'url(#$1' + n + ')'); }
+  function objet(id) { return '<svg viewBox="-50 -50 100 100" aria-hidden="true">' + propre(X.un(id)) + '</svg>'; }
+  function adresse(h) { try { history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); } catch (e) { /* sans adresse */ } }
+  function ferme() { var F = $('#feuille'); F.hidden = true; F.innerHTML = ''; }
+  function ecran(nom, titre, ton) { S.taire(); ferme(); document.body.className = 'e-' + nom; document.body.dataset.ecran = nom; $('#accueil').hidden = nom !== 'accueil'; $('#histoire').hidden = nom !== 'histoire'; $('#maison').hidden = nom === 'accueil'; $('#retour').hidden = nom !== 'accueil'; $('#titre').textContent = insec(titre); document.body.style.setProperty('--ton', ton || '#7a4a2a'); }
+
+  /* ---------- les étagères ---------- */
+  var x = null, m = null, pari = -1, place = 0;
+  function conseil() { var n = niveau(); if (n === null || n === undefined) n = 5; var l = H.L.filter(function (h) { return !memo.faits[h.id]; }); return l.filter(function (h) { return h.niv <= n && h.niv >= n - 3; })[0] || l.filter(function (h) { return h.niv <= n; })[0] || l[0] || null; }
+  function accueil(de) {
+    ecran('accueil', 'La malle aux petites histoires'); x = m = null; adresse(''); var n = nb(), ici = conseil(), A = $('#accueil'); A.innerHTML = '';
+    var B = el('div', 'bas'), c = el('p'); c.id = 'compte'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', n + ' histoires trouvées sur ' + H.L.length); c.innerHTML = '<span style="width:' + 100 * n / H.L.length + '%"></span><b>' + n + ' / ' + H.L.length + '</b>'; B.appendChild(c); if (ici) B.appendChild(bouton('Raconte-moi !', 'un', function () { ouvrir(ici.id); }, 'raconte')); A.appendChild(B);
+    var M = el('div', 'meuble'); A.appendChild(M);
+    H.FAM.forEach(function (f) { var s = el('section', 'etagere'), g = el('div', 'rayon'); s.style.setProperty('--f', f[2]); s.appendChild(el('h2', '', f[1])); H.L.filter(function (h) { return h.fam === f[0]; }).forEach(function (h) { var b = el('button', 'objet' + (memo.faits[h.id] ? ' fait' : '') + (h === ici ? ' ici' : '')), fond = (carnet.creuse[h.id] || 0) >= h.encore.length; b.type = 'button'; b.dataset.va = h.id; b.innerHTML = '<span>' + objet(h.id) + '</span>' + (memo.faits[h.id] ? '<i class="etoile' + (fond ? ' or' : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.600 7 .8-5.200 4.900L18.300 21 12 17.500 5.700 21l1.500-6.700L2 9.400l7-.8z"/></svg></i>' : ''); b.appendChild(el('b', '', h.nom)); if (memo.faits[h.id]) b.setAttribute('aria-label', h.nom + ', trouvée' + (fond ? ' et creusée jusqu’au fond' : '')); b.onclick = function () { place = window.scrollY; ouvrir(h.id); }; g.appendChild(b); }); s.appendChild(g); M.appendChild(s); });
+    window.scrollTo(0, de ? place : 0);
+    dit(!ici ? 'Tu as trouvé toutes les histoires ! Les étoiles d’or, ce sont celles que tu as creusées jusqu’au fond.' : n ? 'Te revoilà ! Choisis un objet, ou touche « Raconte-moi ! ».' : 'Bonjour, je suis Margot ! Je ramasse les petites histoires cachées dans les mots. Touche un objet !');
+  }
+  $('#maison').onclick = function () { accueil(true); };
+
+  /* ---------- une histoire : l'étonnement, trois idées, puis le geste ---------- */
+  function ouvrir(id) {
+    var h = H.un(id); if (!h) return accueil(); ecran('histoire', h.nom, fam(h)[2]); x = h; m = null; pari = -1; adresse(id); window.scrollTo(0, 0); var A = D.alea(h.id.length * 7 + h.niv), t = fam(h)[2];
+    $('#image').innerHTML = '<svg viewBox="0 0 360 300" aria-hidden="true">' + propre(D.dr('eto', ['#fffaf0', D.mele(t, '#fff4dc', 0.55)], 0.5, 0.45, 0.7) + D.r(0, 0, 360, 300, 0, D.u('eto')) + D.suite(16, function (i) { var a = i * 137.5 * Math.PI / 180, q = 120 + A() * 60; return '<text class="flotte" style="animation-delay:' + D.n(-A() * 4) + 's" x="' + D.n(180 + Math.cos(a) * q) + '" y="' + D.n(160 + Math.sin(a) * q * 0.75) + '" font-size="' + Math.round(20 + A() * 24) + '" text-anchor="middle" fill="' + t + '" opacity="' + D.n(0.18 + A() * 0.3) + '">?</text>'; }) + '<g transform="translate(180 146) scale(2)">' + D.e(0, 48, 40, 6, 'rgba(43,35,64,.18)') + X.un(h.id) + '</g>') + '</svg>'; $('#zones').innerHTML = '';
+    var o = $('#outils'); o.innerHTML = ''; o.className = 'paris'; h.paris.forEach(function (p, i) { var b = bouton(p, 'choix', function () { pari = i; S.bruit('papier'); jouer(h.paris[i] + ' ? Vérifions !'); }); b.dataset.pari = i; o.appendChild(b); });
+    dit(h.etonne, 'cherche'); parler(h.etonne + ' ' + h.paris[0] + ' ? ' + h.paris[1] + ' ? Ou : ' + h.paris[2] + ' ?');
+  }
+  function jouer(avant) { m = G.cree(x.id, alea); peinture(); dit(m.dit, 'cherche', avant); }
+
+  function scene() { $('#image').innerHTML = '<svg viewBox="0 0 360 300" aria-hidden="true">' + propre(m.svg()) + '</svg>'; }
+  function peinture() {
+    scene(); var z = $('#zones'), o = $('#outils'), c = m.curseur(); z.innerHTML = ''; o.innerHTML = ''; o.className = '';
+    m.zones().forEach(function (q) { var b = el('button'); b.type = 'button'; b.dataset.z = q.id; b.setAttribute('aria-label', q.nom); b.style.cssText = 'left:' + (q.x - q.l / 2) / 3.6 + '%;top:' + (q.y - q.h / 2) / 3 + '%;width:' + q.l / 3.6 + '%;height:' + q.h / 3 + '%'; b.onclick = function () { toucher(q.id); }; z.appendChild(b); });
+    m.boutons().forEach(function (q) { var b = bouton(q.nom, q.un ? 'un' : 'choix', function () { toucher(q.id); }); b.dataset.z = q.id; if (q.choisi !== undefined) b.setAttribute('aria-pressed', !!q.choisi); o.appendChild(b); });
+    if (c) glissiere(c, o);
+  }
+  function glissiere(c, o) {
+    var L = el('label', 'glisse' + (c.inverse ? ' inverse' : '')), i = document.createElement('input'), pas = Math.max(1, Math.round((c.max - c.min) / 12)); if (c.max - c.min <= 12) pas = 1; L.appendChild(el('b', '', c.nom)); i.type = 'range'; i.id = 'curseur'; i.min = c.min; i.max = c.max; i.step = 1; i.value = c.v; i.setAttribute('aria-label', c.nom); L.appendChild(i);
+    function va(v, lache) { v = Math.max(c.min, Math.min(c.max, v)); i.value = v; var r = m.regle(v, lache), d = m.curseur(); if (d && d.nom === c.nom) { i.setAttribute('aria-valuetext', d.dit); i.style.setProperty('--v', 100 * (d.v - c.min) / (c.max - c.min) + '%'); } if (r) suite(r, d && d.nom === c.nom); else scene(); }
+    i.oninput = function () { va(+i.value, false); }; i.onchange = function () { va(+i.value, true); }; i.style.setProperty('--v', 100 * (c.v - c.min) / (c.max - c.min) + '%');
+    function cran(s, k, nom) { var b = bouton(s, 'cran', function () { va(+i.value + k * pas, true); var y = document.getElementById(b.id); if (y) y.focus({ preventScroll: true }); }, k < 0 ? 'moins' : 'plus'); b.setAttribute('aria-label', nom); return b; }
+    var a = cran('−', -1, 'Un peu moins'), b = cran('+', 1, 'Un peu plus'), rang = el('div', 'reglage' + (c.inverse ? ' inverse' : '')); rang.appendChild(a); rang.appendChild(L); rang.appendChild(b); o.appendChild(rang);
+    // le doigt peut aussi glisser dans l'image
+    regle = { c: c, va: va, i: i };
+  }
+  var regle = null, doigt = null;
+  $('#scene').addEventListener('pointerdown', function (ev) { if (!m || m.fini || !m.curseur() || !regle || !regle.i.isConnected) return; doigt = { x: ev.clientX, y: ev.clientY, v: +regle.i.value, l: $('#scene .tableau').clientWidth, a: false }; });
+  window.addEventListener('pointermove', function (ev) { if (!doigt || !regle || !regle.i.isConnected) return; var c = regle.c, d = c.sens === 'v' ? doigt.y - ev.clientY : (ev.clientX - doigt.x) * (c.inverse ? -1 : 1); if (Math.abs(d) > 6) doigt.a = true; if (doigt.a) regle.va(Math.round(doigt.v + d / doigt.l * (c.max - c.min) * 1.3), false); });
+  function lever() { if (doigt && doigt.a && regle && regle.i.isConnected) regle.va(+regle.i.value, true); doigt = null; } window.addEventListener('pointerup', lever); window.addEventListener('pointercancel', lever);
+
+  function toucher(id) { if (!m || m.fini) return; var r = m.touche(id); if (r) suite(r, false); }
+  function suite(r, reste) {
+    var dans = document.activeElement && document.activeElement.closest && document.activeElement.closest('#zones, #outils'), id = dans && document.activeElement.dataset.z; if (r.note) S.note(r.note); else S.bruit(r.bruit);
+    if (reste) scene(); else { peinture(); if (dans && !m.fini) { var f = (id && document.querySelector('[data-z="' + id + '"]')) || $('#zones button, #outils button, #curseur'); if (f) f.focus({ preventScroll: true }); } }
+    if (m.fini) finir(r); else dit(r.bulle, r.bruit === 'non' ? 'cherche' : 'content');
+  }
+  function finir(r) { var o = $('#outils'), h = x, b = bouton('L’histoire', 'un', function () { carton(h); }, 'vers-histoire'); if (!memo.faits[h.id]) { memo.faits[h.id] = 1; garder(CLE, memo); } o.innerHTML = ''; o.className = ''; o.appendChild(b); o.appendChild(bouton('Rejouer', '', function () { ouvrir(h.id); }, 'rejouer')); b.focus({ preventScroll: true }); dit(h.trouve, 'bravo', r.bulle); }
+
+  /* ---------- le carton : l'histoire, la vraie image, et ce qu'il y a derrière ---------- */
+  function credit(v) { var s = el('small', 'credit', v.quoi + (/[!?.]$/.test(v.quoi) ? ' ' : '. ') + v.par + ', '), a = el('a', '', v.lic); a.href = v.page; a.target = '_blank'; a.rel = 'noopener'; s.appendChild(a); return s; }
+  function carton(h) {
+    var F = $('#feuille'), C = el('div', 'carton'), t = [], c = court(), v = V[h.id], texte = c ? h.c : h.l, i = 0, bas = el('div', 'rang'), fond = el('div', 'fonds'); F.innerHTML = ''; C.style.setProperty('--ton', fam(h)[2]); F.appendChild(C); F.hidden = false;
+    var P = el('button', 'rond parle'); P.type = 'button'; P.setAttribute('aria-label', 'Réécouter l’histoire'); P.innerHTML = $('#redire').innerHTML; P.onclick = function () { S.dire(dernier); }; C.appendChild(P);
+    var T = el('div', 'tete'), o = el('span', 'grand'); o.innerHTML = objet(h.id); T.appendChild(o); T.appendChild(el('h2', '', h.nom)); C.appendChild(T); t.push(h.nom + '.');
+    if (pari >= 0) { var g = pari === h.juste ? 'Tu avais deviné : ' + h.paris[h.juste].charAt(0).toLowerCase() + h.paris[h.juste].slice(1) + ' !' : 'La réponse : ' + h.paris[h.juste].charAt(0).toLowerCase() + h.paris[h.juste].slice(1) + '.'; C.appendChild(el('p', 'pari', g)); t.push(g); }
+    C.appendChild(el('p', 'texte', texte)); t.push(texte); if (h.doute) { C.appendChild(el('p', 'doute', h.doute)); t.push(h.doute); }
+    if (v) { var f = el('figure', 'vraie'), im = document.createElement('img'); im.src = 'vraies/' + h.id + '.webp'; im.alt = v.quoi; im.width = v.t[0]; im.height = v.t[1]; im.decoding = 'async'; f.appendChild(im); f.appendChild(credit(v)); C.appendChild(f); }
+    C.appendChild(fond); C.appendChild(bas); pied(); C.scrollTop = 0; parler(t.join(' '));
+    function pied() { bas.innerHTML = ''; var b; if (i < h.encore.length) { b = bouton(i ? 'Et encore derrière ?' : 'Et derrière ?', 'un', creuser, 'encore'); bas.appendChild(b); } else { b = bouton('Une autre histoire', 'un', function () { var n = conseil() || H.L[(H.L.indexOf(h) + 1) % H.L.length]; ouvrir(n.id); }, 'autre'); bas.appendChild(b); } bas.appendChild(bouton('Les étagères', '', function () { accueil(true); }, 'fermer')); b.focus({ preventScroll: true }); }
+    function voir(q) { try { C.scrollTo({ top: q.offsetTop - 8, behavior: 'auto' }); } catch (e) { C.scrollTop = q.offsetTop - 8; } }
+    function creuser() {
+      var e = h.encore[i], q = el('section', 'fond'); q.appendChild(el('h3', '', e[0])); fond.appendChild(q);
+      if (e[3]) { q.classList.add('enquete'); var r = el('div', 'rang'); bas.innerHTML = ''; [['Vrai', 0], ['Légende', 1]].forEach(function (k) { r.appendChild(bouton(k[0], 'choix', function () { r.remove(); S.bruit(k[1] ? 'juste' : 'goutte'); repondre(q, e, k[1] ? 'Démasquée !' : 'Beaucoup de gens le croient…'); }, k[1] ? 'legende' : 'vrai')); }); q.appendChild(r); q.classList.add('pose'); voir(q); r.firstChild.focus({ preventScroll: true }); parler(e[0] + ' Vrai, ou légende ?'); }
+      else { S.bruit('papier'); repondre(q, e, ''); }
+    }
+    function repondre(q, e, mot) { var s = e[c ? 1 : 2]; if (mot) q.appendChild(el('p', 'tampon', mot)); q.appendChild(el('p', 'texte', s)); i++; if (i > (carnet.creuse[h.id] || 0)) { carnet.creuse[h.id] = i; garder(JOURNAL, carnet); } var fin = i === h.encore.length ? 'Tu as creusé jusqu’au fond !' : ''; var es = fin && H.ESSAIS[h.id]; if (fin) { fond.appendChild(el('p', 'fini', fin)); aller(es); } pied(); voir(q); parler([mot || e[0], s, fin, es ? 'À essayer en vrai. ' + es : ''].join(' ').trim()); }
+    // tout au fond : l'essai en vrai, puis les histoires et les jeux voisins, et pourquoi
+    function aller(es) {
+      if (es) { var b = el('section', 'fond essai'); b.appendChild(el('h3', '', 'À essayer en vrai')); b.appendChild(el('p', 'texte', es)); fond.appendChild(b); }
+      var d = el('section', 'voisins'); d.appendChild(el('h3', '', 'Et à côté ?')); H.liens(h.id).forEach(function (k) {
+        var a = el('a', 'voisin' + (k.jeu ? ' jeu' : '')), t = el('span', 'dit'), o = el('span', 'petit'); a.href = k.jeu ? '../' + k.id + '/' : '#' + k.id; o.innerHTML = k.jeu ? '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#ffd34d" stroke="#3a2210" stroke-width="5"/><path d="M40 28L74 50L40 72Z" fill="#3a2210"/></svg>' : objet(k.id); a.appendChild(o); t.appendChild(el('b', '', k.nom)); t.appendChild(document.createTextNode(insec(k.dit))); a.appendChild(t); d.appendChild(a); });
+      var u = el('a', 'voisin ciel'), v = el('span', 'dit'), w = el('span', 'petit'); u.href = '../univers/#h:' + h.id; w.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#1c2255"/><path d="M50 50L22 30M50 50L80 34M50 50L46 82" stroke="#8f9ae0" stroke-width="5"/><circle cx="50" cy="50" r="13" fill="#ffd45c"/><circle cx="22" cy="30" r="8" fill="#fff"/><circle cx="80" cy="34" r="8" fill="#fff"/><circle cx="46" cy="82" r="8" fill="#fff"/></svg>'; u.appendChild(w); v.appendChild(el('b', '', 'À quoi ça ressemble ?')); v.appendChild(document.createTextNode('Son étoile, et tout ce qui la touche.')); u.appendChild(v); d.appendChild(u); fond.appendChild(d);
+    }
+  }
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !$('#feuille').hidden) accueil(true); });
+
+  function route() { var h = location.hash.slice(1); if (H.un(h)) ouvrir(h); else accueil(); }
+  window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (h && (!x || x.id !== h)) route(); });
+  window.OriginesJeu = { ouvrir: ouvrir, accueil: accueil, conseil: conseil, etat: function () { return { id: x && x.id, joue: !!m, fini: !!(m && m.fini), suite: m && !m.fini ? m.suite() : null, faits: Object.keys(memo.faits), creuse: carnet.creuse, fiche: !$('#feuille').hidden, dernier: dernier, court: court() }; } };
+  route();
+})();

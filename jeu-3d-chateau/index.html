@@ -11,6 +11,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="lib/three-gltf.min.js">
+<link rel="modulepreload" href="jeu.js">
+<link rel="modulepreload" href="monde.js">
+<link rel="preload" href="modeles/chateau.entree.glb.gz" as="fetch" crossorigin>
 </head>
 <body data-ecran="charge">
 
@@ -40,6 +44,7 @@
     <h1>Le château <span>fort</span></h1>
     <p id="chargeTxt">Les bâtisseurs posent les dernières pierres…</p>
     <div class="jauge"><i id="jauge"></i></div>
+    <button type="button" id="recharger" class="gros" hidden>Réessayer</button>
   </section>
 
   <section id="sansgl" class="voile-plein" hidden>

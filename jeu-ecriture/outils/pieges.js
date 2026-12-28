@@ -11,7 +11,7 @@ function main(P, k) {      // k : pixels par unité du modèle
 }
 (async () => {
   const s = await C.serveur(), nav = await chromium.launch(), r = { bon: [0, 0], pris: 0, piege: [0, 0, 0], detail: {} };
-  const liste = []; global.window = {}; ['../modeles.js', '../petits.js', '../grands.js'].forEach(f => require(f));
+  const liste = []; global.window = {}; ['../../ecriture/cursive.js', '../modeles.js', '../petits.js', '../grands.js'].forEach(f => require(f));
   window.Modeles.ETAPES['9'].forEach(e => e.fiches.forEach((f, i) => { if (f.q && Object.keys(f.q.pieges).length) liste.push([e.id, i, f.txt, Object.keys(f.q.pieges)]); }));
   await Promise.all([0, 1, 2, 3].map(async () => {
     const p = await nav.newPage({ viewport: { width: W, height: H } }); await p.goto('http://127.0.0.1:' + s.address().port + '/jeu-ecriture/'); await p.waitForFunction(() => window.CahierEcriture);

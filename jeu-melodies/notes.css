@@ -6,3 +6,10 @@
 @media (max-height: 480px) { .actions .action { min-width: 72px; padding: 4px 8px; min-height: 44px; } }
 @media (orientation: portrait) and (max-height: 700px) { .actions .action { min-height: 44px; padding: 4px 8px; min-width: 80px; } #info { min-height: 2.6em; } }
 @media (orientation: portrait) and (min-width: 641px) { #panneau { gap: 13px; padding: 18px 28px; } }
+/* une formule ne se coupe pas : elle rétrécit, et n'élargit jamais le panneau */
+#suite { grid-template-columns: minmax(0, 1fr); } #calcul b.f { font-size: min(1.15em, 4.4vw); }
+@media (orientation: portrait) and (max-width: 640px) { #calcul { padding: 10px; } }
+@media (orientation: landscape) { #calcul b.f { font-size: min(1.15em, 2vw); } }
+/* petits écrans : les trois réponses entières, sans défiler */
+@media (max-height: 480px) { #panneau { gap: 4px; padding: 6px 12px; font-size: 16px; line-height: 1.15; } h1 { font-size: 18px; line-height: 1.1; } #reponses { gap: 5px; } #reponses button { min-height: 44px; padding: 2px 10px; line-height: 1.1; } .actions { gap: 5px; } .reglage input { margin: 0; } }
+@media (orientation: portrait) and (max-width: 640px) and (min-height: 701px) { #panneau { gap: 6px; padding: 8px 16px; } }

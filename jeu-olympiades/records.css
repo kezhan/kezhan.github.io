@@ -29,4 +29,4 @@ main { flex: 1; min-height: 0; } h1 { color: var(--rouge); font-weight: 800; lin
 @media (orientation: portrait) and (max-height: 700px) { #jeu { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); } .pied, .action { min-height: 86px; } .cran { height: 48px; } #mesure { font-size: 34px; } }
 #bas .reponse { text-align: center; }
 #bas.trois { grid-template-columns: repeat(3, minmax(0, 1fr)); } #bas.trois .carte { padding: 8px 4px; } #bas.trois .carte svg { width: 100%; height: auto; max-height: 13vh; }
-@media (orientation: portrait) and (max-height: 700px) { .panneau { gap: 7px; } .gros { min-height: 50px; font-size: 20px; padding: 4px 22px; } #bas { gap: 7px; } }
+@media (orientation: portrait) and (max-height: 700px) { .panneau { gap: 7px; } .gros { min-height: 50px; font-size: 20px; padding: 4px 22px; } #bas { gap: 7px; } #consigne { padding: 4px 10px; } .pied, .action { min-height: 76px; } }

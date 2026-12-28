@@ -131,6 +131,7 @@ a { color: inherit; }
   border: 2px solid var(--card-border);
   background: var(--card);
   color: var(--ink);
+  min-height: 44px;
   max-width: 100%;
 }
 
@@ -405,6 +406,7 @@ main#jeu,
 
 /* ---------- Accueil (carte de l'île) ---------- */
 .hero {
+  position: relative;
   text-align: center;
   padding: 28px 16px 8px;
 }
@@ -414,7 +416,7 @@ main#jeu,
   color: #fff;
   text-shadow: 0 3px 0 var(--sea-3), 0 6px 16px rgba(0, 0, 0, 0.25);
 }
-.hero p { margin: 6px 0 0; font-size: 1.15rem; color: #fff; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
+.hero p { margin: 6px 0 0; font-size: 1.15rem; font-weight: 600; color: var(--ink); }
 .hero__island { font-size: clamp(3rem, 12vw, 5rem); animation: ile-float 4s ease-in-out infinite; display: inline-block; }
 @keyframes ile-float {
   0%, 100% { transform: translateY(0); }
@@ -491,8 +493,6 @@ main#jeu,
   body { font-size: 17px; }
   .topbar { padding: 8px 12px; }
   .icon-btn { width: 44px; height: 44px; font-size: 1.3rem; } /* cible tactile d'au moins 44 px */
-  .topbar__tools { width: 100%; justify-content: space-between; }
-  .topbar select { flex: 1; }
   .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .choice { padding: 10px 8px; font-size: 1.15rem; }
   .tile { min-width: 44px; min-height: 50px; font-size: 1.35rem; padding: 4px 8px; }
@@ -552,3 +552,42 @@ main#jeu,
 }
 .settings__lang:hover { background: var(--sand-2); }
 .settings__lang input { width: 24px; height: 24px; accent-color: var(--palm); }
+
+/* ---------- Voix ---------- */
+.reecouter { background: var(--sun); border-color: #e0a800; }
+.lu-voix { outline: 4px solid var(--sun); outline-offset: 3px; border-radius: 12px; }
+/* le navigateur attend un premier toucher pour parler : le bouton appelle */
+.reecouter.appel { animation: ile-appel 1.1s ease-in-out infinite; }
+@keyframes ile-appel { 50% { transform: scale(1.18); box-shadow: 0 0 0 8px rgba(255, 200, 40, 0.45); } }
+
+.result__sons { display: flex; justify-content: flex-end; gap: 8px; margin: -8px -8px 0 0; }
+.topbar__sons { display: flex; gap: 8px; }
+/* petit écran : 🏝️ titre 🔊 🔔 sur la première ligne, les réglages sur la seconde */
+@media (max-width: 760px) and (min-height: 421px) {
+  .topbar__title { flex-basis: 0; }
+  .topbar__tools { order: 1; width: 100%; flex-wrap: nowrap; }
+  .topbar select { flex: 1.2 1 0; min-width: 0; max-width: none; padding: 6px 4px; }
+  .topbar .lang-select { flex-grow: 1; }
+}
+/* téléphone couché : tout sur une ligne, il reste peu de hauteur */
+@media (max-height: 420px) {
+  .topbar { padding: 4px 12px; flex-wrap: nowrap; }
+  .topbar__title { flex-basis: 0; font-size: 1.05rem; line-height: 1.15; }
+  .topbar__tools { flex-wrap: nowrap; }
+  .topbar select { max-width: 8em; }
+  .hero { padding-top: 6px; }
+  .hero__island { font-size: 2.2rem; }
+  .hero h1 { font-size: 2.2rem; }
+}
+.hero__sons { position: absolute; right: 12px; top: 12px; }
+/* une fenêtre plus haute que l'écran défile : ses boutons restent atteignables */
+.result { overflow-y: auto; }
+.result__card { margin: auto; }
+@media (max-height: 420px) {
+  .result { padding: 8px; }
+  .result__card { padding: 14px 20px; }
+  .result__sons { float: right; margin: 0; }
+  .result__stars { font-size: 2rem; }
+  .result__actions { margin-top: 8px; }
+}
+.result__sons { position: sticky; top: 0; z-index: 1; }

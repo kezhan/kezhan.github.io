@@ -293,7 +293,7 @@ body:has(#muet:not([hidden])) #bas:empty { display: block; height: 16px; }
 /* ───────── debout (téléphone ou tablette) ───────── */
 @media (orientation: portrait) {
   .portes { flex-wrap: wrap; gap: calc(var(--u) * 2); } .portes .chef { order: -1; width: 100%; display: flex; justify-content: center; } .portes .chef svg { width: calc(var(--u) * 14); }
-  .porte { width: calc(var(--u) * 23.5); } .porte .dessin { width: calc(var(--u) * 15); height: calc(var(--u) * 15); }
+  .porte { width: min(calc(var(--u) * 23.5), calc(50% - var(--u))); } .porte .dessin { width: calc(var(--u) * 15); height: calc(var(--u) * 15); }
   #chars { grid-template-columns: repeat(2, 1fr); } .char .image { max-height: calc(var(--u) * 13); }
   #scene.t-pulsation { grid-template: "piste" 1fr "jauge" auto "frappe" auto / 1fr; }
   #scene.t-echo { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }

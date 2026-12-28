@@ -23,7 +23,7 @@ addStyle(`.flags{display:flex; gap:8px; flex-wrap:wrap}
     box-shadow:2px 3px 0 var(--ink); cursor:pointer; opacity:.8; transition:transform .15s, opacity .15s}
   .flag svg{width:100%; height:100%; display:block}
   .flag[aria-pressed="true"]{opacity:1; transform:scale(1.12); outline:4px solid var(--sun); outline-offset:1px}
-  @media (max-width:420px){ .flag{width:56px; height:40px} }`);
+  @media (max-width:420px){ .flag{width:56px; height:44px} }`);
 
 function renderFlags(){
   const bar = $("flagBar"); if (!bar) return;

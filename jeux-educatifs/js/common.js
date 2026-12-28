@@ -98,7 +98,7 @@
     store.set('langue', code);
     applyLangToDocument();
     pickVoice();
-    if (canSpeak) { try { window.speechSynthesis.cancel(); } catch (e) { /* rien */ } }
+    taire();
     document.dispatchEvent(new CustomEvent('ile:langue', { detail: { lang: code } }));
   }
   // Masque / affiche une langue. Si la langue courante est masquée, on passe à la première visible.
@@ -340,22 +340,67 @@
     try { window.speechSynthesis.addEventListener('voiceschanged', pickVoice); } catch (e) { /* ancien navigateur */ }
   }
 
-  // Ile.say(texte, { rate?, pitch?, file? }) : lit le texte avec la voix de la langue courante.
-  // Par défaut, coupe la lecture en cours ; file: true met le texte à la suite (sans rien couper).
-  function say(text, opts) {
-    if (!voixDisponible() || muted) return false;
+  // Une seule voix à la fois : une phrase attend la fin de la précédente ; seul un toucher (ou une touche)
+  // de l'enfant donné depuis le début de celle-ci la coupe. La voix se tait quand la page est cachée ou quittée.
+  let file = [];
+  let enCours = null;   // { debut, fini }
+  let toucher = -1;
+  let finVoix = 0;
+  let refusee = false;  // le navigateur refuse la voix avant le premier toucher
+  const dites = [];     // les dernières phrases dites (js/lecture.js ne les répète pas)
+  const instant = () => performance.now();
+  ['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, () => { toucher = instant(); refusee = false; }, true));
+  function suivante() {
+    if (enCours || !file.length) return;
+    const p = file.shift();
+    const moi = enCours = { debut: instant() };
+    let garde = 0;
+    const fin = () => {
+      clearTimeout(garde);
+      if (p.fin) { const f = p.fin; p.fin = null; f(); }
+      if (enCours !== moi) return;
+      enCours = null; finVoix = instant(); suivante();
+    };
+    moi.fin = fin;
     try {
-      if (!(opts && opts.file)) window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = L().tts;
-      if (voice) u.voice = voice;
-      u.rate = (opts && opts.rate) || (L().ttsRate || 0.9);
-      u.pitch = (opts && opts.pitch) || 1.05;
+      const u = new SpeechSynthesisUtterance(p.texte);
+      u.lang = p.tts;
+      if (p.voix) u.voice = p.voix;
+      u.rate = p.rate;
+      u.pitch = p.pitch;
+      u.onend = fin;
+      u.onerror = (e) => {
+        if (e.error === 'not-allowed') { refusee = true; const k = dites.indexOf(p.texte); if (k >= 0) dites.splice(k, 1); file = []; document.dispatchEvent(new CustomEvent('ile:refus')); }
+        fin();
+      };
+      garde = setTimeout(fin, 3000 + p.texte.length * 200 / p.rate); // si le navigateur perd la fin de phrase
       window.speechSynthesis.speak(u);
-      return true;
-    } catch (e) {
-      return false;
-    }
+    } catch (e) { fin(); }
+  }
+  // Fait taire la voix et oublie ce qui attendait.
+  function taire() {
+    const reste = file; const c = enCours;
+    file = []; enCours = null; finVoix = instant();
+    if (canSpeak) { try { window.speechSynthesis.cancel(); } catch (e) { /* rien */ } }
+    if (c) c.fin();
+    reste.forEach((p) => { if (p.fin) p.fin(); });
+  }
+  function parle() { return !!enCours || file.length > 0; }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) taire(); });
+  window.addEventListener('pagehide', taire);
+
+  // Ile.say(texte, { rate?, pitch?, file?, fin? }) : lit le texte avec la voix de la langue courante.
+  // file: true met toujours le texte à la suite ; fin est appelée quand la phrase est finie (ou coupée).
+  function say(text, opts) {
+    const o = opts || {};
+    if (!voixDisponible() || muted || document.hidden) return false;
+    if (!o.file && enCours && enCours.debut < toucher) taire();
+    const texte = String(text).replace(/\u00AD/g, '');
+    dites.push(texte);
+    if (dites.length > 14) dites.shift();
+    file.push({ texte, tts: L().tts, voix: voice, rate: o.rate || L().ttsRate || 0.9, pitch: o.pitch || 1.05, fin: o.fin });
+    suivante();
+    return true;
   }
 
   let audioCtx = null;
@@ -393,11 +438,11 @@
   function setMuted(v) {
     muted = !!v;
     store.set('muet', muted);
-    if (muted && canSpeak) { try { window.speechSynthesis.cancel(); } catch (e) { /* rien */ } }
+    if (muted) taire();
     document.querySelectorAll('[data-ile-mute]').forEach(updateMuteButton);
   }
   function updateMuteButton(btn) {
-    btn.textContent = muted ? '🔇' : '🔊';
+    btn.textContent = muted ? '🔕' : '🔔';
     btn.setAttribute('aria-label', muted ? t('sonActiver') : t('sonCouper'));
     btn.setAttribute('aria-pressed', String(muted));
     btn.title = btn.getAttribute('aria-label');
@@ -506,23 +551,21 @@
         start();
       });
 
-      const muteBtn = el('button', { type: 'button', class: 'icon-btn', 'data-ile-mute': '' });
-      updateMuteButton(muteBtn);
-      muteBtn.addEventListener('click', () => setMuted(!muted));
-
       starsEl = el('span', { class: 'topbar__stars', title: t('etoilesJeu') });
       refreshStars();
 
       header.append(
         el('a', { href: '../index.html', class: 'icon-btn back', 'aria-label': t('retourIle'), title: t('retourIle'), text: '🏝️' }),
         el('h1', { class: 'topbar__title' }, [el('span', { 'aria-hidden': 'true', text: g ? g.emoji + ' ' : '' }), g ? g.titre : '']),
-        el('div', { class: 'topbar__tools' }, [langSelect(), select, starsEl, muteBtn])
+        el('div', { class: 'topbar__tools' }, [langSelect(), select, starsEl]),
+        el('div', { class: 'topbar__sons' }, [reecouteButton(), muteButton()])
       );
     }
 
     function start() {
       closeResult();
-      if (canSpeak) { try { window.speechSynthesis.cancel(); } catch (e) { /* rien */ } }
+      taire();
+      document.dispatchEvent(new CustomEvent('ile:partie'));
       root.innerHTML = '';
       refreshStars();
       if (!gameAvailable(opts.id)) { renderUnavailable(); return; }
@@ -598,6 +641,7 @@
 
     const dialog = el('div', { class: 'result', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'result-title' }, [
       el('div', { class: 'result__card' }, [
+        sonsDialogue(),
         el('h2', { id: 'result-title', text: titres[res.stars] }),
         starsRow,
         el('p', { class: 'result__score', text: opts.scoreTexte || t('score', opts.score, opts.total) }),
@@ -620,9 +664,27 @@
     document.querySelectorAll('.result').forEach((n) => n.remove());
   }
 
+  // Bouton 🔊 « réécouter », sur chaque écran : js/lecture.js redit tout ce qui est écrit.
+  function reecouteButton(dansDialogue) {
+    const b = el('button', { type: 'button', id: dansDialogue ? null : 'reecouter', class: 'icon-btn speak reecouter', 'aria-label': t('reecouter'), title: t('reecouter'), text: '🔊' });
+    b.addEventListener('click', () => { if (Ile.relire) Ile.relire(); });
+    if (!voixDisponible()) b.hidden = true;
+    return b;
+  }
+
+  function muteButton(dansDialogue) {
+    const b = el('button', { type: 'button', id: dansDialogue ? null : 'sonBtn', class: 'icon-btn', 'data-ile-mute': '' });
+    updateMuteButton(b);
+    b.addEventListener('click', () => setMuted(!muted));
+    return b;
+  }
+  // 🔊 et 🔔 dans une fenêtre, qui cache ceux de la barre.
+  function sonsDialogue() { return el('div', { class: 'result__sons' }, [reecouteButton(true), muteButton(true)]); }
+
   // Bouton « écouter » réutilisable.
   function speakButton(text, label) {
     const b = el('button', { type: 'button', class: 'icon-btn speak', 'aria-label': label || t('ecouter'), title: label || t('ecouter'), text: '🔈' });
+    b.ileTexte = () => (typeof text === 'function' ? text() : text);
     b.addEventListener('click', () => { if (!say(typeof text === 'function' ? text() : text)) flash(b, 'bad'); });
     if (!voixDisponible()) b.hidden = true;
     return b;
@@ -639,12 +701,15 @@
     shuffle, pick, randInt, sansAccents, clean, plier, lettresGrille, compare,
     un, le, groupe, aide, pinyin, epeler, motsNiveau, motsPourPartie, ambigu,
     // Son
-    say, voixDisponible, sfx, isMuted, setMuted, updateMuteButton,
+    say, taire, parle, dites, voixDisponible, sfx, isMuted, setMuted, updateMuteButton,
     // Interface
-    confetti, flash, feedback, el, mountGame, progress, showResult, closeResult, speakButton,
+    confetti, flash, feedback, el, mountGame, progress, showResult, closeResult, speakButton, reecouteButton, sonsDialogue,
     reduceMotion,
   };
   // Ile.canSpeak : une voix est-elle disponible pour la langue courante (valeur à jour à chaque lecture).
   Object.defineProperty(Ile, 'canSpeak', { get: voixDisponible, enumerable: true });
+  Object.defineProperty(Ile, 'voixRefusee', { get: () => refusee, enumerable: true });
+  Object.defineProperty(Ile, 'coupable', { get: () => !!enCours && enCours.debut < toucher, enumerable: true });
+  Object.defineProperty(Ile, 'finVoix', { get: () => finVoix, enumerable: true });
   window.Ile = Ile;
 })();

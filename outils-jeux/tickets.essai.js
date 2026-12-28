@@ -1,0 +1,42 @@
+// L'essai des tickets : un faux dépôt, deux comptes, dans un dossier temporaire. Rien ne touche au vrai dépôt.  node outils-jeux/tickets.essai.js
+'use strict';
+const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync, spawn } = require('child_process');
+const D = fs.mkdtempSync(path.join(os.tmpdir(), 'tickets-')), OUTIL = path.join(__dirname, 'tickets.js'); let rates = 0;
+const env = Object.assign({}, process.env, { GIT_CONFIG_GLOBAL: '/dev/null', GIT_AUTHOR_NAME: 'x', GIT_AUTHOR_EMAIL: 'x@x', GIT_COMMITTER_NAME: 'x', GIT_COMMITTER_EMAIL: 'x@x' }); delete env.TICKET_SIGNATURE;
+const git = (d, ...a) => execFileSync('git', a, { cwd: path.join(D, d), encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'] });
+const outil = (d, ...a) => new Promise(ok => { let t = ''; const p = spawn('node', [OUTIL, ...a], { cwd: path.join(D, d), env }); p.stdout.on('data', x => t += x); p.stderr.on('data', x => t += x); p.on('close', code => ok({ code, t })); });
+function ok(v, m, r) { console.log((v ? 'OK    ' : 'RATÉ  ') + m); if (!v) { rates++; if (r) console.log(r.t || r); } }
+const ecrit = (d, f, t) => { f = path.join(D, d, f); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); };
+(async () => {
+  git('.', 'init', '-q', '--bare', '-b', 'master', 'origine.git'); git('.', 'clone', '-q', 'origine.git', 'un'); git('un', 'switch', '-q', '-c', 'master');
+  const R = 'outils-jeux/tickets/';
+  ecrit('un', 'outils-jeux/A_FAIRE.md', '# À faire\n\n## D’abord\n' + ['A1', 'A2', 'A3', 'A4'].map(x => `- [${x}](tickets/${x}.md) Sujet ${x}\n`).join(''));
+  ['A1', 'A2', 'A3', 'A4'].forEach(x => ecrit('un', R + x + '.md', `# ${x}\n`)); ecrit('un', R + 'FAIT.md', '# Fait\n'); ecrit('un', R + 'DEMANDES.md', 'Voir [A1](A1.md) et [A2](A2.md)\n');
+  fs.copyFileSync(path.join(__dirname, '..', '.gitattributes'), path.join(D, 'un', '.gitattributes'));
+  git('un', 'add', '-A'); git('un', 'commit', '-qm', 'départ'); git('un', 'push', '-q', '-u', 'origin', 'master'); git('.', 'clone', '-q', 'origine.git', 'deux');
+  let r = await outil('un', 'prendre', 'A1'); ok(r.code === 1 && /branche à toi/.test(r.t), 'jamais de prise sur master', r);
+  git('un', 'switch', '-q', '-c', 'claude/un'); git('deux', 'switch', '-q', '-c', 'claude/deux');
+  r = await outil('un', 'prendre', 'A1', '--qui=compte un', '--touche=jeu-route'); ok(r.code === 0, 'le premier compte prend A1', r);
+  r = await outil('deux', 'prendre', 'A1'); ok(r.code === 1 && /déjà pris par compte un/.test(r.t), 'le second compte est refusé, et sait par qui', r);
+  r = await outil('deux', 'prendre', 'A2', '--touche=jeu-route/jeu.js'); ok(r.code === 0 && /Attention : A1/.test(r.t), 'il prend A2 ; il est prévenu que le même jeu est touché', r);
+  r = await outil('un'); ok(/PRIS \(2\)/.test(r.t) && /LIBRES \(2\)/.test(r.t), 'la liste montre les deux prises et ce qui reste', r);
+  ecrit('un', 'jeu.txt', 'x'); r = await outil('un', 'finir', 'A1', 'fait'); ok(r.code === 1 && /pas enregistrés/.test(r.t), 'pas fini tant que le travail n’est pas enregistré', r); fs.unlinkSync(path.join(D, 'un', 'jeu.txt'));
+  r = await outil('un', 'finir', 'A1', 'fait, vérifié'); ok(r.code === 0, 'A1 fini', r);
+  r = await outil('deux'); ok(/PRIS \(1\)/.test(r.t) && /FINIS, à réunir dans master \(1\)/.test(r.t), 'l’autre compte voit : fini, à réunir', r);
+  r = await outil('deux', 'prendre', 'A1'); ok(r.code === 1 && /déjà fini/.test(r.t), 'un ticket fini ne se refait pas', r);
+  await outil('deux', 'finir', 'A2', 'fait aussi');
+  git('un', 'fetch', '-q'); git('un', 'merge', '-q', '-m', 'réunit', 'origin/claude/deux'); const F = fs.readFileSync(path.join(D, 'un', R + 'FAIT.md'), 'utf8');
+  ok(/A1\./.test(F) && /A2\./.test(F) && !/<<<</.test(F) && !fs.existsSync(path.join(D, 'un', R + 'A2.md')), 'deux tickets finis chacun de son côté se réunissent sans conflit', F);
+  r = await outil('un', 'ranger'); ok(r.code === 0 && !/A1/.test(fs.readFileSync(path.join(D, 'un', 'outils-jeux/A_FAIRE.md'), 'utf8')), 'après la fusion, le sommaire se range tout seul', r); git('un', 'commit', '-qam', 'range');
+  git('un', 'push', '-q', 'origin', 'HEAD:claude/un', 'HEAD:master'); r = await outil('deux'); ok(!/FINIS/.test(r.t) && /PRIS \(0\)/.test(r.t), 'une fois dans master, plus rien ne traîne', r);
+  git('deux', 'merge', '-q', '--ff-only', 'origin/master'); const [x, y] = await Promise.all([outil('un', 'prendre', 'A3'), outil('deux', 'prendre', 'A3')]);
+  ok(x.code + y.code === 1, 'deux prises au même instant : un seul l’obtient', x.t + y.t);
+  r = await outil('un'); ok(/PRIS \(1\)/.test(r.t), 'et une seule prise reste', r);
+  const g = x.code === 0 ? 'un' : 'deux', p = g === 'un' ? 'deux' : 'un'; r = await outil(g, 'rendre', 'A3', 'la moitié est faite'); r = await outil(p, 'prendre', 'A3'); ok(r.code === 0, 'rendu, puis repris par l’autre', r);
+  await outil(p, 'rendre', 'A3', 'stop'); ecrit(g, 'outils-jeux/tickets/en_cours/A4.md', `# A4\n\nBranche : claude/muette\nPris le : 2020-01-01T00:00Z\n`); git(g, 'switch', '-q', '-c', 'claude/muette'); git(g, 'add', '-A');
+  execFileSync('git', ['commit', '-qm', 'vieux'], { cwd: path.join(D, g), env: Object.assign({}, env, { GIT_COMMITTER_DATE: '2020-01-01T00:00:00Z' }) }); git(g, 'push', '-q', 'origin', 'claude/muette');
+  r = await outil(p, 'prendre', 'A4'); ok(r.code === 0 && /claude\/muette/.test(r.t), 'une branche muette depuis 24 h : le ticket se reprend, et on dit où regarder', r);
+  r = await outil(p, 'nouveau', 'A', 'Un nouveau sujet', 'texte'); ok(r.code === 0 && /A5 est créé/.test(r.t), 'un nouveau ticket prend un numéro jamais servi', r);
+  git(g, 'switch', '-q', '-c', 'claude/' + g + '-suite', 'origin/master'); r = await outil(g, 'prendre', 'A5'); ok(r.code === 0, 'l’autre compte peut le prendre avant toute fusion', r);
+  fs.rmSync(D, { recursive: true, force: true }); console.log(rates ? `${rates} raté(s)` : 'Tout est bon.'); process.exit(rates ? 1 : 0);
+})();

@@ -2,6 +2,17 @@
 
 À lire une fois au début d’une séance, pas à chaque ticket.
 
+## Travailler à plusieurs
+Demande de l'auteur (27 décembre) : plusieurs sessions, de plusieurs comptes, travaillent sur ce dépôt ; chacune traite ses tickets sans gêner les autres. Le modèle est celui de ses autres dépôts : ce qui est pris se voit d'un coup d'œil, et la prise est poussée avant de travailler.
+1. **Rien sans ticket.** `node outils-jeux/tickets.js`, choisir un ticket libre, puis `prendre A8 --qui="mon sujet" --touche=jeu-route`. L'outil écrit la prise sur ta branche et la pousse ; il lit celles de toutes les branches. Il refuse un ticket déjà pris ou déjà fini ailleurs.
+2. **Un ticket, une branche partie de `origin/master`**, et un petit sujet. Plus la branche vit longtemps, plus la réunion est dure.
+3. **Avant de toucher à un jeu** : `node outils-jeux/tickets.js qui jeu-route` dit quelles branches y ont du travail pas encore réuni. S'il y en a, on part de ce travail ou on choisit un autre ticket.
+4. **Fichiers communs** (`joueurs/joueurs.js`, `ile-des-jeux/jeux.js`, `outils-jeux/tous.js`) : de petits changements, poussés vite, et annoncés par `--touche`.
+5. **Pousser souvent.** Une branche muette depuis 24 heures ne tient plus son ticket : une autre session le reprend, après avoir regardé ce qui est fait.
+6. **Finir** : `finir A8 "ce qui est fait, et le contrôle qui le prouve"`. La session n'écrit que ses propres fichiers. Celle qui réunit dans `master` lance ensuite `ranger`, qui met à jour ce sommaire et les renvois.
+7. **On ne touche pas au ticket, à la branche ni aux fichiers en cours d'une autre session.** Une remarque s'écrit dans un nouveau ticket : `nouveau M "titre" "ce qui est demandé"`.
+Contrôle du système : `node outils-jeux/tickets.essai.js`.
+
 ## Le but (dit par l’auteur, 26 décembre 2026)
 Réconcilier la vraie vie, l'apprentissage et les jeux. Il y a trop de jeux dont on ne sait pas s'ils servent à quelque chose, et les parents n'ont pas confiance. Ici, chaque jeu suit un programme, et c'est le programme officiel : l'enfant joue, il apprend en jouant, et le parent voit si le programme est satisfait. Les contrôles existent aussi, parce qu'ils existent dans la vraie vie : une note, un chrono si l'on veut. Comme Khan Academy, mais avec de vrais jeux, plus d'interaction et de la 3D plutôt qu'un tableau noir.
 
@@ -15,6 +26,14 @@ Demande de l'auteur (26 décembre) : aller plus loin que le programme. Culture, 
 - Une citation, une date, un auteur se vérifient dans une source ; sans source, on ne l'écrit pas. Images, textes et musiques : domaine public ou notre propre création.
 - Philosophie et empathie : pas de note, pas de point enlevé, plusieurs réponses peuvent être bonnes.
 - Le monde entier, pas un seul pays.
+
+## Les histoires, la théorie et la pratique
+Demandes de l'auteur (27 décembre) :
+- **L'histoire derrière.** Un mot ou un fait de tous les jours a souvent une petite histoire (septembre veut dire sept, et c'est le neuvième mois) : la raconter, en profondeur, et vérifiée. Une légende est dite comme une légende.
+- **La théorie et la pratique.** L'idée du livre et l'expérience à faire en vrai vont ensemble : une notion mène à un essai avec ce qu'on a à la maison, un essai mène à la notion qui l'explique.
+- **Tout se relie.** Un fait nouveau dit à quoi il ressemble et pourquoi, en une phrase : c'est le réseau des savoirs (`univers/`). Clair et rangé avant d'être grand.
+- **Raconter.** Ce qu'on a appris se raconte à quelqu'un ; un parent valide, et les points arrivent.
+- **Le graphisme avance par étapes.** On commence, on publie ce qui est juste et lisible, et une image pas assez belle devient un ticket `GR` au lieu de bloquer le jeu.
 
 ## La vie privée
 Le site et ce dossier sont publics : rien sur les enfants de l'auteur (prénom, âge, école, club, horaires, photo). On écrit « un enfant qui fait du karaté », jamais de qui il s'agit.

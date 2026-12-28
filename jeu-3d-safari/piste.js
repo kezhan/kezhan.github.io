@@ -8,6 +8,8 @@
   const typo = t => String(t).replace(/ ([!?:;»=×÷])/g, '\u00a0$1').replace(/([«=×÷]) /g, '$1\u00a0').replace(/(\d) (cm|m|kg|fois|ans|lions?|zèbres?)(?![a-zé])/g, '$1\u00a0$2'), borne = (x, a, b) => Math.max(a, Math.min(b, x));
   let muet = lire(CLEJ).muet === true, dernier = '', ctx = null; const faits = {}, g0 = lire(CLE).faits || {};
   function dire(t) { dernier = t; if (muet || !window.speechSynthesis) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g, ' ')); u.lang = 'fr-FR'; u.rate = .97; const v = speechSynthesis.getVoices().find(x => /^fr/i.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { /* sans voix */ } }
+  function seTaire() { if (window.speechSynthesis) speechSynthesis.cancel(); }   // on part, ou une autre page passe devant : la voix s'arrête
+  addEventListener('pagehide', seTaire); document.addEventListener('visibilitychange', () => { if (document.hidden) seTaire(); });
   function notes(l, vol) { if (muet) return; try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); l.forEach((f, i) => { const o = ctx.createOscillator(), v = ctx.createGain(), t = ctx.currentTime + i * .1; o.type = 'triangle'; o.frequency.value = f; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol || .1, t + .02); v.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(v).connect(ctx.destination); o.start(t); o.stop(t + .35); }); } catch (e) { /* sans son */ } }
 
   // ---------- les empreintes, vues de dessus, l'avant vers le haut ; tr trace, dans un carré de 100 de côté

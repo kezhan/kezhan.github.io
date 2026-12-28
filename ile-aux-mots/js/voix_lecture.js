@@ -68,7 +68,7 @@ function playVoix(text, lang, rate, done){
   const next = k => {
     if (tok !== voixTok) return;
     if (k >= urls.length) return end();
-    a.muted = false; a.src = urls[k]; a.defaultPlaybackRate = speed; a.playbackRate = speed; a.preservesPitch = true;
+    a.muted = false; a.dataset.texte = ids.length > 1 ? voixPieces(text)[k] : text; a.src = urls[k]; a.defaultPlaybackRate = speed; a.playbackRate = speed; a.preservesPitch = true;
     const fail = () => { if (tok === voixTok) { if (started) next(k + 1); else giveUp(); } };
     // safety net for a lost "ended": the length of the file once known, 10 s before
     clearTimeout(timer); timer = setTimeout(fail, 10000);

@@ -1,0 +1,29 @@
+/* Les olympiades, à l'intérieur : chaque épreuve est une médaille à gagner (bronze, argent, or selon les étoiles) ; la fête est un diplôme. Le stade : dedans.js. */
+#stade { padding-bottom: calc(var(--bas) + var(--u) * 4); }
+.fronton h2 { padding: 0 1em .06em; background: #c8323a; color: #fff; -webkit-clip-path: polygon(0 0, 100% 0, calc(100% - .5em) 50%, 100% 100%, 0 100%, .5em 50%); clip-path: polygon(0 0, 100% 0, calc(100% - .5em) 50%, 100% 100%, 0 100%, .5em 50%); }
+.fronton .qui { display: flex; flex-direction: column; align-items: center; gap: 4px; } #stade #grade { padding: 1px 12px; border-radius: 99px; background: #fffef9; }
+#epreuves { gap: calc(var(--u) * 1) calc(var(--u) * 1.4); }
+.mission { --disque: #fffef9; --bord-m: #2f7fb8; padding: 0; background: none; box-shadow: none; border-radius: 16px; }
+/* le ruban, puis le disque */
+.mission::before { content: ""; position: absolute; z-index: 0; left: 50%; top: 0; width: max(26px, calc(var(--u) * 4)); height: 46%; transform: translateX(-50%); background: linear-gradient(90deg, #c8323a 0 30%, #fffef9 30% 70%, #27567f 70%); box-shadow: 0 0 0 2.500px #2e2a3b; border-radius: 2px 2px 0 0; }
+.mission .image { position: relative; z-index: 1; margin-top: calc(var(--u) * 1.8); max-height: none; padding: 0; border-radius: 0; background: radial-gradient(circle closest-side, var(--disque) 0 77%, var(--bord-m) 78% 93%, #2e2a3b 94% 99%, transparent 100%); } .mission .image svg { transform: scale(.56); }
+.mission.e1 { --bord-m: #d68b4f; --disque: #fbe6d3; } .mission.e2 { --bord-m: #b9c3cf; --disque: #f3f6fa; } .mission.e3 { --bord-m: #ffc93c; --disque: #fff6d6; }
+.mission .nom { position: relative; z-index: 1; margin-top: calc(var(--u) * .4); padding: 1px .45em 2px; max-width: calc(100% - 5px); border-radius: 7px; background: #fffef9; box-shadow: 0 0 0 2.500px #2e2a3b; text-wrap: balance; }
+.mission .etoiles3 { position: relative; z-index: 1; margin-top: 3px; padding: 0 7px 1px; border-radius: 99px; background: #2e2a3b; } .mission .etoiles3 i { color: #7d788c; }
+.mission.prochain { box-shadow: none; } .mission.prochain .nom { background: #ffc93c; } .mission.prochain .image svg { animation: medaille 1.8s ease-in-out infinite; } @keyframes medaille { 25% { transform: scale(.6) rotate(7deg); } 75% { transform: scale(.6) rotate(-7deg); } }
+#epreuves { padding-bottom: 6px; }
+.mission:focus-visible { outline: none; } .mission:focus-visible .nom { outline: 4px solid #27567f; outline-offset: 3px; }
+@media (max-width: 480px) { .mission .nom { padding-inline: .35em; } }
+@media (orientation: landscape) and (max-height: 560px) { .fronton .qui { flex-direction: row; gap: 12px; } .mission { padding: 0; } .mission .image { padding: 0; } #epreuves { gap: 4px 6px; } .mission .nom { font-size: 13px; padding-inline: .4em; } }
+
+/* la fête : le diplôme */
+.carton { border-radius: 8px; background: linear-gradient(#fffef9, #fffef9) padding-box, linear-gradient(135deg, #ffdf7e, #e2a51f 45%, #fff0b4 55%, #d9981a) border-box; border: 9px solid transparent; box-shadow: 0 0 0 3px #2e2a3b, inset 0 0 0 4px #fffef9, inset 0 0 0 6px #e8bd55, 0 14px 24px rgba(40, 30, 50, .35); }
+@media (prefers-reduced-motion: reduce) { .mission.prochain .image svg { animation: none; } }
+
+/* les petits téléphones : 360 x 640 debout, 667 x 375 couché */
+@media (orientation: portrait) and (max-height: 700px) { .fronton .chef { display: none; } #stade .fronton { gap: 4px 10px; } #stade #versRecords { min-height: 44px; padding: 2px 18px 2px 6px; } #stade #versRecords svg { width: 34px; height: 34px; } #stade #versRecords b + span { display: none; } .fronton .qui { flex-direction: row; gap: 8px; } .fronton .qui > * { white-space: nowrap; } .fronton h2 { font-size: 18px; padding-inline: .8em; } #stade #grade { font-size: 13px; padding-inline: 8px; } #epreuves { gap: 2px 4px; } .mission .image { margin-top: 5px; } .mission .nom { max-width: 100%; padding-inline: .2em; } .mission .etoiles3 { margin-top: 1px; line-height: 1.1; } }
+@media (orientation: landscape) and (max-height: 400px) {
+  .reps { gap: 5px; } .option { padding: 4px 3px; } .gestes { grid-template-columns: repeat(2, minmax(0, 22vh)); } #epreuves { gap: 2px 4px; } .mission .image { margin-top: 3px; } .mission .nom { max-width: 100%; padding-inline: .15em; } .mission .etoiles3 { margin-top: 1px; line-height: 1; }
+  .carton { gap: 2px; padding: 4px 14px 6px; border-width: 7px; } .carton .chef { width: 32px; height: 46px; } .recompense { width: 42px; height: 42px; } .carton h2 { font-size: 19px; line-height: 1.1; } .retenir { line-height: 1.15; } .carton .suite { padding-bottom: 4px; }
+  .carton.garni { gap: 2px; padding-block: 2px 4px; } .carton.garni .chef { width: 24px; height: 36px; } .carton.garni .recompense { width: 32px; height: 32px; } .carton.garni .cadeau { padding: 2px 12px; }
+}

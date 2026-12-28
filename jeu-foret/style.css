@@ -362,6 +362,8 @@ body:has(.voile:not([hidden])) #jeu *, body:has(.voile:not([hidden])) #carte * {
 }
 /* téléphone debout : les trois enquêtes d'une saison tiennent sans faire défiler */
 @media (orientation: portrait) and (max-width: 500px) { .medaillon { width: min(calc(var(--u) * 9.8), 7.2vh); min-width: 46px; } .liste { gap: 4px; padding-block: 6px 8px; } .tampon { font-size: 10.5px; } }
+/* petit téléphone : l'âge laisse la place aux boutons */
+@media (max-width: 380px) { #barre-centre .pastille:not(:has(svg)) { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
   .rayons-fete { display: none; }

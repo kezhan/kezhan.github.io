@@ -5,20 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jeux pour apprendre en jouant</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="93 jeux en français pour apprendre en jouant, rangés sur dix îles : compter, lire, sciences, nature, musique, langues, voyages…">
+<meta name="description" content="120 jeux en français pour apprendre en jouant, rangés sur onze îles : compter, lire, sciences, nature, musique, langues, voyages…">
 <meta name="theme-color" content="#2d9fd3">
 <link rel="icon" href="data:,">
 <link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="accueil.css?v=3">
+<link rel="stylesheet" href="accueil.css?v=6">
+<link rel="stylesheet" href="../jeu-defi/carte.css">
 <script src="retour.js"></script>
-<script src="monde.js?v=3"></script>
+<script src="monde.js?v=6"></script>
 <noscript><style>#monde { display: none; } #tous { display: block !important; position: static; }</style></noscript>
 </head>
 <body>
 <main id="monde">
   <header><h1>Jeux</h1><span id="qui"></span><nav aria-label="Autres pages"><button type="button" id="chercher"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.500 5.500"/></svg><span>Chercher</span></button><a href="../univers/" class="large univers">L’univers</a><a href="../ile-des-jeux/" class="large">L’île en 3D</a><a href="noel.html">Noël</a><a href="programme.html">Parents</a></nav></header>
   <div id="mer" aria-hidden="true"><i class="nuage n1"></i><i class="nuage n2"></i><i class="nuage n3"></i></div>
-  <section id="heros" aria-label="Pour jouer tout de suite"><div id="perso"></div><div class="parole"><p id="bonjour"></p><div id="propose"></div></div></section>
+  <section id="heros" aria-label="Pour jouer tout de suite"><div id="perso"></div><div class="parole"><p id="bonjour"></p><div id="propose"></div><a id="defiJour" data-defi href="../jeu-defi/"><span class="vue"></span><span class="mots"><small>Le défi du jour, en vrai</small><b>Un défi chaque jour</b></span></a></div></section>
   <ul id="ilots" aria-label="Les îles"></ul>
 </main>
 <section id="ilot" class="page" role="dialog" aria-modal="true" aria-labelledby="ilotNom" hidden>
@@ -68,6 +69,11 @@
     <img src="apercus/jeu-patisserie.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La petite pâtisserie</b>
     <span>Verser, peser, couper en parts : mesurer et partager pour remplir la vitrine de gâteaux.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-atelier-robot/">
+    <img src="apercus/jeu-atelier-robot.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>L&#x27;atelier du robot</b>
+    <span>Monter un robot à deux moteurs, prévoir son trajet du doigt, puis le programmer en blocs qui s’écrivent en Python : roues, boucles, capteurs, ligne à suivre et labyrinthe.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-circuits/">
     <img src="apercus/jeu-circuits.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
@@ -174,6 +180,41 @@
     <b>La machine à remonter le temps</b>
     <span>Voyager dans six époques, de la Préhistoire aux premiers trains : objets cachés, intrus, frise et inventions.</span>
   </a></li>
+  <li><a class="jeu" href="../jeu-mythes/">
+    <img src="apercus/jeu-mythes.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Le théâtre des mythes</b>
+    <span>Un théâtre d’ombres et de couleurs où l’on joue huit récits du monde : le fil d’Ariane, Isis et Osiris, Yi, Hanuman, Ananse, Thor, les jumeaux mayas et Māui.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-defi/">
+    <img src="apercus/jeu-defi.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Un défi chaque jour</b>
+    <span>Chaque jour, un défi neuf à faire pour de vrai, avec ce qu’on a à la maison : faire chanter deux verres, chasser un do, mesurer son ombre, dire merci en trois langues. On devine, on essaie, on observe, on comprend, et l’on note dans son carnet.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-philo/">
+    <img src="apercus/jeu-philo.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Le carrefour des questions</b>
+    <span>Un hérisson, cinq routes et dix-sept grandes questions : changer les planches d’un bateau, couper un gâteau sans savoir quelle part on aura, donner une flûte. On essaie, on donne son avis, on rencontre des penseurs du monde entier, et l’on peut changer d’avis.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-musee/">
+    <img src="apercus/jeu-musee.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Le musée du monde</b>
+    <span>Une longue frise à faire glisser, avec soixante œuvres du monde entier : livres, tableaux, sculptures, monuments, musiques, théâtre, danse et films. Chacune se découvre par un geste, puis on cherche qui a inspiré qui.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-frise/">
+    <img src="apercus/jeu-frise.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>La grande frise du monde</b>
+    <span>Cinq rubans qui avancent ensemble, un par morceau du monde, et cinq fils de laine à suivre : se nourrir, se gouverner, échanger, inventer, faire la guerre et la paix. Dix-huit étapes à jouer, de la première graine aux Nations unies, et ce que l’on faisait ailleurs au même moment.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-terre/">
+    <img src="apercus/jeu-terre.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Le labo de la Terre</b>
+    <span>Une Terre coupée en deux et une règle du temps, de la seconde au milliard d’années : pousser deux plaques, trouver d’où vient un séisme, suivre une goutte d’eau, lire la glace et les roches, équilibrer la chaleur. Dix-sept expériences à parier, puis à voir.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-pomme/">
+    <img src="apercus/jeu-pomme.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Le labo de la pomme</b>
+    <span>Une pomme tombe : pourquoi ? Parier, lâcher, lancer jusqu’à tourner autour de la Terre, voler dans la cabine d’Einstein, plonger dans l’atome : dix-sept expériences, d’Aristote à aujourd’hui.</span>
+  </a></li>
   <li><a class="jeu" href="../jeu-lumiere/">
     <img src="apercus/jeu-lumiere.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le phare et les ombres</b>
@@ -192,7 +233,7 @@
   <li><a class="jeu" href="../jeu-emotions/">
     <img src="apercus/jeu-emotions.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le pays des émotions</b>
-    <span>Reconnaître la joie, la colère ou la peur, composer des visages, mesurer une émotion et trouver ce qui aide à se calmer.</span>
+    <span>Reconnaître la joie, la colère ou la peur, trouver ce qui aide à se calmer, puis vivre la même histoire des deux côtés.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-formes/">
     <img src="apercus/jeu-formes.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
@@ -249,10 +290,15 @@
     <b>Le labo des petits savants</b>
     <span>Des expériences : ça flotte ou ça coule, les aimants, la glace qui fond, l&#x27;eau qui bout, les mélanges.</span>
   </a></li>
+  <li><a class="jeu" href="../jeu-cristaux/">
+    <img src="apercus/jeu-cristaux.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Le labo des cristaux</b>
+    <span>Faire pousser un cristal : la chaleur, le temps, le germe, et les particules qui se rangent. Puis les flocons, les diamants et les écrans.</span>
+  </a></li>
   <li><a class="jeu" href="../jeu-experiences/">
     <img src="apercus/jeu-experiences.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le labo à la maison</b>
-    <span>Quinze expériences à faire en vrai : deviner, essayer, noter ce que l’on voit, puis comprendre.</span>
+    <span>Dix-huit expériences à faire en vrai : deviner, essayer, noter ce que l’on voit, puis comprendre.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-calendrier/">
     <img src="apercus/jeu-calendrier.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
@@ -334,6 +380,16 @@
     <b>La fabrique d&#x27;histoires</b>
     <span>Écouter, lire et remettre en ordre douze histoires rigolotes, puis inventer les siennes et les garder.</span>
   </a></li>
+  <li><a class="jeu" href="../jeu-regards/">
+    <img src="apercus/jeu-regards.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>L’atelier des mille regards</b>
+    <span>Une même pomme, vue de douze façons : des mains de la préhistoire à Mondrian, en passant par l’Égypte, la Chine, l’Iran et le Gabon. On la fait de ses doigts, on regarde la vraie œuvre, puis on peint son propre tableau. Et un même petit air change d’habit, du battement au style.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-films/">
+    <img src="apercus/jeu-films.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Le petit cinéma</b>
+    <span>Des films où l’on intervient. Dans une salle, de vraies œuvres : lever la vague, éclairer une grotte, mélanger un bleu. Dans une autre, de vrais pourquoi : où va le Soleil la nuit, pourquoi moins par moins fait plus. Dans la dernière, ce que l’on croise tous les jours : un bateau de fer, la Lune, la lettre A. On devine, on essaie, on écrit à la main, et il reste quelque chose à faire à la maison.</span>
+  </a></li>
   <li><a class="jeu" href="../jeu-artistes/">
     <img src="apercus/jeu-artistes.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>L&#x27;atelier des artistes</b>
@@ -372,12 +428,17 @@
   <li><a class="jeu" href="../jeu-programme/">
     <img src="apercus/jeu-programme.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le cahier de l&#x27;école</b>
-    <span>Les lignes du programme de maths du CP et du CE1, une mission pour chacune, et un essai à faire en vrai.</span>
+    <span>Les lignes du programme : les maths de la grande section au CM1, le français du CP au CE2. Une mission pour chacune, et un essai à faire en vrai.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-hasard/">
     <img src="apercus/jeu-hasard.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La fête foraine du hasard</b>
     <span>Chez Pompon le lapin forain : trier, compter, construire des diagrammes et apprivoiser le hasard.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-sports/">
+    <img src="apercus/jeu-sports.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Le tour du monde des sports</b>
+    <span>Huit sports, huit pays : essayer le geste avec le doigt, l&#x27;équilibre, le levier, l&#x27;effet, l&#x27;élan, puis découvrir d&#x27;où il vient et réfléchir au fair-play.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-karate/">
     <img src="apercus/jeu-karate.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
@@ -393,6 +454,31 @@
     <img src="apercus/jeu-spectacle.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>Le carnet de spectacles</b>
     <span>Revivre un spectacle : Casse-Noisette en huit scènes à toucher, des questions, et sa propre critique à écrire.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-carnet-musique/">
+    <img src="apercus/jeu-carnet-musique.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Le carnet de musique</b>
+    <span>Pour ceux qui prennent des cours : cinq minutes par jour, s&#x27;accorder, battre la mesure, lire ses notes, et un seul point à améliorer.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-instruments/">
+    <img src="apercus/jeu-instruments.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Le kiosque des instruments</b>
+    <span>Jouer du xylophone, de la batterie, de la flûte à bec, du ukulélé et de la guitare : trente-neuf chansons, de la première note aux accords.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-son/">
+    <img src="apercus/jeu-son.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Le labo des sons</b>
+    <span>Toucher, écouter et voir le son en seize expériences : la règle qui vibre, l&#x27;onde, les harmoniques, le cercle de Pythagore, les gammes et les voix.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-notes/">
+    <img src="apercus/jeu-notes.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>La note en vrai</b>
+    <span>Quel nombre se cache derrière un do ? Glisser du ronron du chat au chant du merle, puis fabriquer la note avec une corde, une bouteille ou une paille : le jeu l&#x27;écoute.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-grandes-musiques/">
+    <img src="apercus/jeu-grandes-musiques.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Les grandes musiques</b>
+    <span>Entrer dans dix grandes musiques, de Bach à Joplin, du jasmin de Chine à l’Agbadza des Éwés. On lève la main quand l’air revient, on le suit du doigt, on enlève une voix, on dirige, on change une note, on le joue de mémoire. Et derrière chacune, une vraie histoire.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-aeroport/">
     <img src="apercus/jeu-aeroport.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
@@ -419,10 +505,40 @@
     <b>La course des dragons</b>
     <span>Élever un petit dragon qui grandit et vole plus loin à chaque calcul réussi : les ruses du calcul mental.</span>
   </a></li>
+  <li><a class="jeu" href="../jeu-foire/">
+    <img src="apercus/jeu-foire.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>La foire aux mille lancers</b>
+    <span>Parier, puis essayer pour de vrai, en dix-sept stands : les tours égales, le géant et la moyenne, le dé lancé mille fois, la planche à billes, la pièce suspecte, la machine qui apprend.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-gazette/">
+    <img src="apercus/jeu-gazette.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>La gazette des chiffres</b>
+    <span>Devenir reporter avec Plume la pie : noter les bêtes de la mare, mesurer son réflexe et ses cinq secondes, démasquer une affiche qui trompe, lancer dix mille fois un dé, sonder un village. Douze articles faits avec ses propres mesures.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-enquetes/">
+    <img src="apercus/jeu-enquetes.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Le bureau des enquêtes</b>
+    <span>Parier, essayer, puis voir pourquoi, en seize affaires : et, ou, non, si… alors, le contre-exemple, l’île des menteurs, la preuve par dominos, l’affiche trop belle.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-algebre/">
+    <img src="apercus/jeu-algebre.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>La balance mystère</b>
+    <span>Une balance qui penche vraiment, des boîtes à ouvrir, puis la lettre x : les équations par le geste, des rectangles, une machine à nombres et deux balances à la fois.</span>
+  </a></li>
   <li><a class="jeu" href="../jeu-dessin/">
     <img src="apercus/jeu-dessin.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>J&#x27;apprends à dessiner</b>
     <span>Apprendre vraiment à dessiner, au doigt ou au stylet, étape par étape : chat, voiture, renard, dinosaure.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-vivant/">
+    <img src="apercus/jeu-vivant.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Le labo du vivant</b>
+    <span>Tirer un grand zoom de la Terre à l&#x27;ADN, et quinze expériences : vivant ou pas, nourrir une cellule, trier comme un oiseau, et l&#x27;arbre qui dit qui est cousin de qui.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-chimie/">
+    <img src="apercus/jeu-chimie.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Le labo de la matière</b>
+    <span>Partir d&#x27;un verre de limonade et zoomer jusqu&#x27;au noyau de l&#x27;atome : chauffer, filtrer, dissoudre, attacher des atomes, peser une réaction, et retrouver soi-même le grand tableau.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-internet/">
     <img src="apercus/jeu-internet.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
@@ -459,10 +575,30 @@
     <b>¡Hola! La fiesta des mots</b>
     <span>Faire la fête avec Luz la luciole et découvrir ses premiers mots d&#x27;espagnol, puis de vraies phrases.</span>
   </a></li>
+  <li><a class="jeu" href="../jeu-raconter/">
+    <img src="apercus/jeu-raconter.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>À toi de raconter !</b>
+    <span>Un petit théâtre et six chapeaux : une blague, une devinette, une histoire vraie, un virelangue, un tour… On comprend pourquoi c’est drôle, on tient le silence avant la chute, puis on va la raconter pour de vrai. Un carnet garde ce que l’on sait, et ses propres blagues.</span>
+  </a></li>
   <li><a class="jeu" href="../jeu-poste/">
     <img src="apercus/jeu-poste.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
     <b>La poste des petits facteurs</b>
     <span>Avec Plume le pigeon facteur, trier le courrier, coller les timbres et écrire sa vraie lettre.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-origines/">
+    <img src="apercus/jeu-origines.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>La malle aux petites histoires</b>
+    <span>Pourquoi septembre n’est-il pas le septième mois ? Qui se cache dans la poubelle, le muscle ou OK ? Vingt-six petites histoires vraies derrière les mots et les choses : on devine, on trouve la raison avec ses mains, puis on creuse encore derrière, et l’on démasque les légendes.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-recits/">
+    <img src="apercus/jeu-recits.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>Entre dans l’histoire</b>
+    <span>Entrer dans la scène de huit grands récits, du Cyclope d’Homère au nez de Cyrano, du Petit Poucet au Roi Singe : on agit, on choisit, on se demande ce que ressent chacun. Puis on lit un court passage du livre, on le dit à voix haute, et l’on découvre l’histoire derrière l’histoire.</span>
+  </a></li>
+  <li><a class="jeu" href="../jeu-riviere/">
+    <img src="apercus/jeu-riviere.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
+    <b>La rivière des histoires</b>
+    <span>Il pleut sur la ville : en quatorze escales, du conteur au Nouveau Roman, on transforme la même petite scène en la touchant. Chaque façon d’écrire répond à la précédente, d’autres pays écrivent au même moment, et l’on finit par sa propre page.</span>
   </a></li>
   <li><a class="jeu" href="../jeu-melodies/">
     <img src="apercus/jeu-melodies.jpg" alt="" width="640" height="360" loading="lazy" fetchpriority="low">
@@ -472,6 +608,7 @@
 </ol>
 </section>
 <script src="../ile-des-jeux/jeux.js"></script>
-<script src="accueil.js?v=3"></script>
+<script src="accueil.js?v=6"></script>
+<script src="../jeu-defi/jour.js" defer></script>
 </body>
 </html>

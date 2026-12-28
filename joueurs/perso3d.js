@@ -125,7 +125,7 @@ export async function creer(j, options = {}) {
     if (DUREE[geste] && tg >= DUREE[geste]) { const f = fin; geste = 'attend'; fin = null; if (f) f(); }
   }
   temps(0);
-  return { objet, parties: P, vetir, jouer, temps, mine, regarder, geste: () => geste, humeur: () => geste === 'triste' ? 'triste' : content > 0 || humeur === 'rire' ? 'joie' : humeur, appuyer: f => { force = f; } };
+  return { objet, parties: P, vetir, jouer, temps, mine, regarder, geste: () => geste, habits: () => portes.length, humeur: () => geste === 'triste' ? 'triste' : content > 0 || humeur === 'rire' ? 'joie' : humeur, appuyer: f => { force = f; } };
 }
 
 // lumière douce de studio, sans image à télécharger : un ciel clair, un sol chaud, deux grandes lampes

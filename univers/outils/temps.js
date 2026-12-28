@@ -5,7 +5,7 @@ const s = http.createServer((q, r) => { let f = path.join(R, decodeURIComponent(
   const B = 'http://127.0.0.1:' + s.address().port + '/', nav = await require('playwright').chromium.launch(), p = await nav.newPage({ viewport: { width: L, height: H }, reducedMotion: 'reduce' }); p.setDefaultTimeout(5000); p.on('pageerror', e => ok(0, e.message)); p.on('response', r => { if (r.status() === 404) ok(0, 'introuvable ' + r.url()); });
   const photo = async t => { if (D) await p.screenshot({ path: path.join(D, 'tp-' + t + '-' + L + '.png') }); };
   try {
-    await p.goto(B + 'univers/index.html'); await p.waitForTimeout(500); await photo('ciel'); const deb = await p.evaluate(() => { const r = document.querySelector('header nav').getBoundingClientRect(); return r.right > innerWidth; }); ok(!deb, 'le menu de l’univers déborde');
+    await p.goto(B + 'univers/ciel.html'); await p.waitForTimeout(500); await photo('ciel'); const deb = await p.evaluate(() => { const r = document.querySelector('header nav').getBoundingClientRect(); return r.right > innerWidth; }); ok(!deb, 'le menu de l’univers déborde');
     await p.goto(B + 'univers/temps.html'); await p.waitForTimeout(300); await photo('debut');
     const l = await p.evaluate(() => Temps.L.map(x => ({ k: x.k, age: x.age, jeu: x.jeu, ep: x.ep, x: x.x, h: Temps.dire(x.age) }))); ok(l.length > 60, l.length + ' étapes');
     for (let i = 1; i < l.length; i++) { ok(l[i].age <= l[i - 1].age, 'ordre du temps : ' + l[i].k); ok(l[i].x > l[i - 1].x, 'ordre sur la rivière : ' + l[i].k); }

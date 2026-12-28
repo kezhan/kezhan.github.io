@@ -1,0 +1,58 @@
+# Les mots du français du CE1 (mots-fr-ce1.js), passés à un correcteur (dictionnaire Hunspell français) puis relus. Un mot nouveau s’ajoute ici après relecture ; verifier.js refuse les autres.
+a a-t-il abeille abeilles aboie achète acteur actif actrice addition affamé agrandir ai aie aime aimes aimes-tu air algues allaite allumer allé allés
+alors ami amis amusant animal animaux anniversaire appareil applaudit apprend appuie après arbre argent armoire arrange arrive arrivé arrose arroser
+arroseur arrosé arrête arrête-t-elle as as-tu assiette assise astronautes attend attendre attention attrape au aura aurai auras aurez aurons auront
+aussi automne autour autre aux avaient avais avait avalé avance avances avant avançaient avançons avec aventure avez avez-vous aviez avion avions
+avoir avons bague baguette bain balai balançoire baleine balle ballon banane barbe barbe-molle bas bataille bateau battent bavarde beau beaucoup belle
+bien billes bisou bizarre blanc blanche blanches blancs bleue blouse bocal boire bois boisson boisé boit bol bonbons bonjour bonnet bord bosse bosses
+botte bouche bouchon bouge bougie bouh boulanger boulangère boule boum bourgeon bouteille bouton boutonner boxe bracelet branche bras brillantes
+brille brosse bruit brulé bus butinent bâille bébé béton bête bœuf c cabane cabinet cache cache-cache cache-t-elle cache-t-il cacher café cailloux
+camion canard canards canne capitaine carotte carte carton casse casse-t-elle cassé cassée cause cave ce celui cent cerise cerises cerisier ces cette
+chambre chameau champ champignon champion chance change chanson chant chante chantent chanter chanteur chantons chapeau chaque charger charrette chat
+chaton chats chaud chaude chaudron chaussette chaussettes chaussure chaussures chemin cherche chercher cheval chevalier cheveu chevreuil chez chien
+chienne chouette choux chut château chèvre chêne ciel cils cinéma citron citrouille clair classe classes clique cloche clochette clou clown clé clés
+coccinelle coffre coiffe coiffer coiffeur coiffeuse coiffure collection coller combien commence commencer compote compter connu conseil content
+contente contentes continue copains coq coquelicot coquille coquin corbeille couche coudre couette couleur coupe courent courir couronne cours course
+cousin cousins coussin couteau crabe crache crayons crevettes crie croco crocodile croix croque crème crêpe crêpes cube cuisine cuit culotte d danger
+dans danse dansent danser dansera danseur danseuse de debout dehors demain demande-t-elle dent dentifrice dentiste dents depuis derrière des descend
+dessert dessin dessine dessiner deux deuxième devant difficile dimanche dinde dire discute dit dix docteur domino donc donne donné dorment dormi
+dormir dors dort dos douce doucement douceur doux douze dragon drap droit dromadaire drôle du dune déboiser déborde déboutonner débute décharger
+déchire décoiffer décolle décoller délicieux déplier désert détail dévisser eau elle elles emporter en encore enfants enneigé entend enterrer entrainé
+entre envie envoie envoyé es escalier escargot escargots espace est est-ce est-il est-on et exact exagérer excellent exemple exercice exister
+expliquer fabrique fabriquent facile facteur faim faire fais fait fantôme farine fatigue fatigué faut fauteuil façade façon ferme fermée feu feuille
+feuilles ficelle fille fillette film filou fin finit flammes flaques fleur fleurir fleuriste fleurs fleuve flotte flèche foncé fond font font-elles
+fort forts forêt foule four fourmi fraise framboise français française frappe frites froid fromage frère fumée fusée fée féroce fête fête-t-on gagne
+gagné galaxie galette gants garde-le gare garçon gelée genou gens gentil gentille gentilles gentils girafe glace glaçon glissante glisse glissé gomme
+gonfle gonfler gourmand gourmande gouter graisse grand grande grandir grands grange grenouille grenouilles gribouille grignote grimpe gris grise
+grises gros grosse grosses grotte gueule guirlande guitare guêpe gâteau gémit gémit-il général habitants habite hameçon haut herbe heureuse heureuses
+heureux hiberne hibou hier histoire hiver hop horloge hugo hurle hélas hérisson hôpital ici igloo il ils immense immobile imparfait impatient impoli
+impossible inconnu injuste insectes invente invisible invitation ira j jamais jambe jambon jardin jardiner jardinier je jette jettent jeu jeudi joli
+jolie jolies joue jouent jouer jouons jour journal journée jours joué jouée joyeuse joyeux jupe juste kangourou kiwi klaxon krill l la lac laine lait
+laitage laitier lampe lampion lance lancez lancions langue lançait lançons lapin lapins large lave le lente lentement les leur levure leçon ligne lili
+limace limaces lina lion lionne lions lire lit livre long longs longtemps longue loup loups lourde louve lui lumière lundi lune lunettes là-haut lèche
+légume m ma machine madame magie magique magnifique mains maintenant maire mais maison maisonnette maitre maitresse mal malade malin malo mamie mange
+mangeons manger manges mangez mangé manque manteau marchand marche marcher marcheur marché mardi marin marmite matelots matin matins mauvais maçon mei
+melon mer mercredi merle merveille mes met miam miaule midi miel milliers minuscule miroir mis mixeur mobile moi moment mon monde monstres montage
+montagne monte montre morceau mortes mot mots mou mouton moutons murmure musique méchant médaille mélange n nage nagent nageoire nageons nager nages
+nageur natation ne nectar neige neiger neuf neuve nez nino noir noirs noix nouille nourrit nous novembre nuage nuages nuit objet occupe ogre oiseau
+oiseaux on ont opération or orage orange ordinateur oreille orteil ou oublient oublié ours ourson ouverte ouvre ouvrez où paie paille pain pains
+panier pantalon papa papi papier papillon paquet par par-dessus parapluie parc parce parfait parle parler parles part parti partie partir partis
+partout pas passe passe-t-il passoire patient pauvre pavillon pays peau pelle pendant pense perd perdu perroquet personne petit petite petites petits
+peur peut phare pic picore picorent pieds pigeon pin pince piquants pirate pirates piscine pièce plage plein pleine pleure pleurs pleut plier plié
+plonge plongeait plongent plongeon pluie plume plus plusieurs poils poilu poire poison poisson poissonnerie poissonnier poli pomme pommes pommier
+pommiers pompier pond pondent pondu port portaient portail porte porter possible poste potion pouce poule poules pour pourquoi pousse poêle premier
+première prend prend-elle prends presque presser pressé prince princes princesse printemps pris prix propre protègent prune prépare puce puis punition
+pyjama pâte pâtes pétrit pêche qu quand quatre que quelle qui quille quoi radio rail raison range rangeais rangions rapide rapidement rayé recommencer
+recoudre redire refaire regarde regarder reine relire remplit renard rentrée repart repas reposent requin requins respiration respire respirer
+ressemblent reste rester retard retombe reçoit rhume rien ris ris-tu rit rivière robe robot rocher roi ronfle ronfler ronflé rose roses rouge rousses
+route roux ruche rue rugit ruse russe rusé râteau règle récréation répare réserve réussi réveil réveille s sa sable sac sais saison salade sale sales
+salue sans sapin saute sautent sauter savent saxophone scène se seaux secret sel sera serai seras serez serons seront serpent sert ses seule siffle
+sirène soigne soir sol soleil sombre sommeil sommes son sonne sont sorcier sorcière sort sortir souffle soupe souris sourit sous souvent suis sur
+surface survolé sœur t table taille tait talons tambour tante tapis tard tarte tartine tartines tasse taupe tempête tente terrain terre terrible tes
+texte théâtre tient tigre timbre timide tire tirelire tisane toi toit tomate tomates tombe tomber tombé ton torche tordu tortue toujours tourne tous
+tousse tout toute train travail travaille traverse traverser tremble tricote tricoter triste trois trompette trop trottinette trou trous trouve trouvé
+trouées très trébuche trésor tu tulipe tête têtes un une usine utile va vacances vache vague vais valise vase vend vent venteux ventre verre verse
+vert verte veste veut veux-tu vide vieille vieilles viens viens-tu vient vieux violette visible visite visser vit vite vivent voisin voisine voit
+voiture voix vole voler volé volée vont voulait vous voyagent vélo vêtement vœu wagon y yaourt yeux zoé zèbre à écharpe échelle éclaire école écoute
+écouter écrit écureuil égoutter élève élégante éléphant énorme épinards étaient étais était éteint éternue étiez étions étire étoile étoiles étourdie
+étroit été éventail êtes île œuf œufs

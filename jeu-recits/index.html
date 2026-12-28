@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entre dans l’histoire</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Entre dans la scène des grands récits : le Cyclope, le Corbeau et le Renard, le Petit Poucet, Ali Baba, le Roi Singe, Cosette, Cyrano, Ananse. L’enfant agit et choisit, puis lit et dit un court passage du livre, et découvre l’histoire derrière l’histoire.">
+<meta name="theme-color" content="#4a2436">
+<link rel="icon" href="data:,">
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Jeux</span></a>
+  <button type="button" id="maison" hidden aria-label="Revenir à la bibliothèque"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Livres</span></button>
+  <div id="titre"><b></b><span id="pas" role="img" aria-label=""></span></div>
+  <button type="button" class="rond" id="redire" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z"/><path d="M8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg></button>
+  <button type="button" class="rond" id="son" aria-pressed="false" aria-label="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path class="ondes" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.600 7.600 0 0 1 0 11"/><path class="croix" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
+</header>
+<main>
+  <section id="accueil"></section>
+  <section id="histoire" hidden>
+    <div id="scene"><div class="tableau"><div id="image"></div><div id="zones"></div></div></div>
+    <div id="cote"><div class="bulle"><p id="bulle" aria-live="polite"></p></div><div id="outils"></div></div>
+  </section>
+  <section id="page" hidden></section>
+</main>
+<script src="../jeu-musee/dessins.js"></script>
+<script src="scenes/corbeau.js"></script>
+<script src="scenes/poucet.js"></script>
+<script src="scenes/ananse.js"></script>
+<script src="scenes/cyclope.js"></script>
+<script src="scenes/singe.js"></script>
+<script src="scenes/alibaba.js"></script>
+<script src="scenes/cosette.js"></script>
+<script src="scenes/cyrano.js"></script>
+<script src="recits.js"></script>
+<script src="moments.js"></script>
+<script src="textes.js"></script>
+<script src="derriere.js"></script>
+<script src="vraies.js"></script>
+<script src="voix.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

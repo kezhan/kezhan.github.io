@@ -698,6 +698,12 @@ function brancher() {
 
 /* ---- départ ---- */
 function sansGL() { montrer('sansgl'); }
+/* le modèle n'est pas arrivé, même en insistant : un message, et un bouton pour réessayer */
+function rate(err) {
+  console.error(err); montrer('charge');
+  $('chargeSur').hidden = document.querySelector('.barreCharge').hidden = true; $('chargeTxt').hidden = $('chargeEncore').hidden = false;
+  $('bEncore').onclick = () => location.reload();
+}
 (function depart() {
   if (params.has('sansgl') || !webglPossible()) { sansGL(); return; }
   try { monde = creerMonde($('toile'), opt); }
@@ -728,5 +734,5 @@ function sansGL() { montrer('sansgl'); }
       if (k >= 1 && k <= MISSIONS[a].length) { iMission = k - 1; lancerMission(); } else ouvrirRayon(false);
     } else montrer('accueil');
     marche(!document.hidden);
-  }).catch(() => { sansGL(); });
+  }).catch(rate);
 })();

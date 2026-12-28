@@ -5,12 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mission fusée</title>
 <script src="../joueurs/joueurs.js"></script>
-<meta name="description" content="Un jeu en 3D : assemble ta fusée, décolle, rejoins la station spatiale en orbite autour de la Terre, puis pose-toi sur la Lune. Pour les 4 ans et les 7 ans.">
+<meta name="description" content="Un jeu en 3D : assemble ta fusée, décolle, rejoins la station spatiale en orbite autour de la Terre, puis pose-toi sur la Lune.">
 <meta name="theme-color" content="#131a33">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="lib/three-gltf.min.js">
+<link rel="modulepreload" href="jeu.js">
+<link rel="modulepreload" href="moteur.js">
+<link rel="modulepreload" href="monde.js">
+<link rel="preload" href="modeles/fusee.entree.glb.gz" as="fetch" crossorigin>
+<link rel="preload" href="modeles/decor.entree.glb.gz" as="fetch" crossorigin>
 </head>
 <body data-ecran="charge">
 
@@ -39,6 +45,7 @@
     <h1>Mission <span>fusée</span></h1>
     <p id="chargeTxt">On prépare le pas de tir…</p>
     <div class="jauge"><i id="jauge"></i></div>
+    <button type="button" id="recharger" class="gros" hidden>Réessayer</button>
   </section>
 
   <section id="sansgl" class="plein" hidden>

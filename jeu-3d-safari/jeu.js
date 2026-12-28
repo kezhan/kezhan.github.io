@@ -2,6 +2,7 @@
 // Le monde en 3D est dans monde.js, les animaux et les missions dans donnees.js.
 import { MILIEUX, ANIMAUX, A, ALBUM, MISSIONS } from './donnees.js';
 import * as Monde from './monde.js';
+import { creeAmbiance } from '../joueurs/sons-nature.js';
 const { M } = Monde;
 
 const $ = id => document.getElementById(id);
@@ -77,6 +78,12 @@ const Son = {
     this.moteur.g.gain.value = v * .05; this.moteur.o.frequency.value = 46 + v * 38;
   }
 };
+// ce qu'on entend autour de la jeep : chaque milieu a ses bruits, très doux ; ils se coupent avec le bouton du son
+const Air = creeAmbiance(() => Son.actif && Son.ctx);
+function ambianceSonore() {
+  const { milieux: [sav, jun, ban, des], averse } = Monde.etatAir(), k = etat.ecran === 'jeu' && $('album').hidden ? 1 : .5;
+  Air.regle({ vent: (sav * .35 + jun * .15 + ban * .9 + des * .6) * k, criquets: sav * .8 * k, cigales: jun * .7 * (1 - averse) * k, oiseaux: (sav * .5 + jun) * (1 - averse) * k, grenouilles: jun * .7 * k, gouttes: jun * .5 * k, pluie: averse * k, vagues: ban * .5 * k });
+}
 let dernierDit = '';
 function dire(t, garde = true) {
   if (garde) dernierDit = t;
@@ -167,7 +174,7 @@ function plan() {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'mission' + (f.includes(i) ? ' faite' : '') + (i === prochaine ? ' suivante' : '');
     b.innerHTML = `<b>${i + 1}</b><span>${m.titre}</span><i aria-hidden="true">${f.includes(i) ? '★' : i === prochaine ? '▶' : ''}</i>`;
     b.setAttribute('aria-label', `Mission ${i + 1} : ${m.titre}${f.includes(i) ? ' (réussie)' : ''}`);
-    b.onclick = () => { Son.pret(); Son.toc(); mission(i); };
+    b.onclick = () => { Son.pret(); Son.toc(); ouvre(() => mission(i)); };
     $('missions').append(b);
   });
   majCompte(); ecran('plan');
@@ -439,7 +446,7 @@ function fiche(a) {
 }
 function ficheVide(m) { $('ficheImg').hidden = true; $('ficheNom').textContent = 'À trouver…'; $('ficheFaits').innerHTML = `<li>Cet animal vit ${m.dans}, ${m.ou}. Va le photographier !</li>`; $('fiche').hidden = false; }
 $('albumRedire').onclick = () => { Son.pret(); if (albumDit) dire(albumDit, false); };
-$('ouvreAlbum').onclick = () => { Son.pret(); Son.toc(); ouvreAlbum(); };
+$('ouvreAlbum').onclick = () => { Son.pret(); Son.toc(); if (M.complet) ouvreAlbum(); else ouvre(() => { plan(); ouvreAlbum(); }); };
 function fermeAlbum() { tais(); $('album').hidden = true; Monde.rythme(etat.ecran === 'jeu' ? 1 : 2); }
 $('fermeAlbum').onclick = () => { Son.toc(); fermeAlbum(); };
 $('album').addEventListener('click', ev => { if (ev.target === $('album')) fermeAlbum(); });
@@ -449,7 +456,7 @@ document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('albu
 $('son').onclick = () => {
   Son.actif = !Son.actif; $('son').setAttribute('aria-pressed', Son.actif); $('son').setAttribute('aria-label', Son.actif ? 'Couper le son' : 'Remettre le son');
   ecris(s => { s.muet = !Son.actif; });
-  if (!Son.actif) { tais(); Son.roule(0); } else { Son.pret(); Son.toc(); }
+  ambianceSonore(); if (!Son.actif) { tais(); Son.roule(0); } else { Son.pret(); Son.toc(); }
 };
 $('redire').onclick = () => { Son.pret(); if (dernierDit) dire(dernierDit); const e = etat.ecran === 'jeu' && etapeIci(); if (e && e.cri && etat.attend === 'photo') setTimeout(() => Son.cri(e.cri), 2200); };
 $('ecoute').onclick = () => { Son.pret(); const e = etapeIci(); if (e && e.cri) Son.cri(e.cri); };
@@ -483,7 +490,7 @@ window.addEventListener('blur', () => { doigt = null; });
 
 // ------------------------------------------------------------------ démarrage
 let tZone = 0;
-M.surImage = (dt, t) => { Son.roule(Monde.etatJeep()); if (t - tZone > .25 || t < tZone) { tZone = t; mesureZone(); } };
+M.surImage = (dt, t) => { Son.roule(Monde.etatJeep()); if (t - tZone > .25 || t < tZone) { tZone = t; mesureZone(); ambianceSonore(); } };
 window.addEventListener('resize', () => setTimeout(mesureZone, 60));
 // la carte graphique a lâché (onglet resté longtemps en arrière-plan, mémoire…) : on attend qu'elle revienne, sinon on propose de recharger
 let tPerte = 0;
@@ -491,11 +498,29 @@ M.surPerte = () => { tais(); Son.roule(0); $('perteTxt').textContent = 'Un insta
   clearTimeout(tPerte); tPerte = setTimeout(() => { $('perteTxt').textContent = 'Oh ! L’image du safari s’est arrêtée. Recharge la page : tes photos et tes missions sont gardées.'; $('recharge').hidden = false; }, 4000); };
 M.surRetour = () => { clearTimeout(tPerte); $('perte').hidden = true; if (!document.hidden) Monde.marche(true); };
 $('recharge').onclick = () => location.reload();
-$('reessaie').onclick = () => location.reload();
 function pause() { Monde.marche(false); tais(); Son.roule(0); if (Son.ctx && Son.ctx.state === 'running') Son.ctx.suspend(); }
 function reprise() { if (!M.pret || M.perdu) return; Monde.marche(true); if (Son.ctx && Son.actif) Son.ctx.resume(); }
 document.addEventListener('visibilitychange', () => { document.hidden ? pause() : reprise(); });
 window.addEventListener('pagehide', tais);
+
+let suite = null;
+const jauge = p => { $('jauge').style.width = Math.round(p * 100) + '%'; };
+function rate(err, encore) {                           // un fichier n'est pas arrivé, même en insistant : un message et un bouton
+  console.error(err);
+  $('chargeTxt').textContent = 'Oh ! Le safari n’a pas pu se charger. Vérifie la connexion, puis réessaie.';
+  document.querySelector('#charge .jauge').hidden = true; $('reessaie').hidden = false; $('chargeRetour').hidden = false; $('reessaie').onclick = encore;
+}
+function chargeSuite() { jauge(0); suite = Monde.construitSuite(jauge).then(im => { IMG = im; }); suite.catch(() => {}); }
+/** Ouvre un écran qui a besoin de tous les animaux : s'il en manque encore, la jauge revient le temps qu'ils arrivent. */
+async function ouvre(f) {
+  if (!M.complet) {
+    $('chargeTxt').textContent = 'Les animaux arrivent…'; ecran('charge');
+    try { await suite; } catch (err) {
+      rate(err, () => { document.querySelector('#charge .jauge').hidden = false; $('reessaie').hidden = $('chargeRetour').hidden = true; chargeSuite(); ouvre(f); }); return;
+    }
+  }
+  f();
+}
 
 async function demarre() {
   if (!window.SAFARI_GL) return;
@@ -503,20 +528,14 @@ async function demarre() {
   if (s.muet) { Son.actif = false; $('son').setAttribute('aria-pressed', 'false'); $('son').setAttribute('aria-label', 'Remettre le son'); }
   try {
     Monde.creeRendu(toile);
-    await Monde.construit(p => { $('jauge').style.width = Math.round(p * 100) + '%'; });
-    IMG = Monde.portraits();
-  } catch (err) {
-    console.error(err);
-    $('chargeTxt').textContent = 'Oh ! Le safari n’a pas pu se charger. Vérifie la connexion, puis réessaie.';
-    document.querySelector('#charge .jauge').hidden = true; $('reessaie').hidden = false; $('chargeRetour').hidden = false;
-    return;
-  }
+    await Monde.construit(jauge);
+  } catch (err) { rate(err, () => location.reload()); return; }
   if (Q.has('q')) { Monde.qualite(+Q.get('q')); M.figeQualite = true; }
   if (Q.has('vite')) M.vite = true;                    // pour les essais : la jeep fait le trajet en une seconde
-  Monde.marche(!document.hidden);
+  Monde.marche(!document.hidden); chargeSuite();
   window.__safari = { M, etat, Monde, A, IMG: () => IMG, etapeIci, ou: id => Monde.ecran(id), masque: id => Monde.masque(id), infos: () => M.rendu.info.render, son: Son };
   const age = +Q.get('age');
-  if (age === 4 || age === 7) { etat.age = age; document.body.dataset.age = age; if (Q.has('m')) mission(Math.max(0, Math.min(MISSIONS[age].length - 1, (+Q.get('m') || 1) - 1))); else plan(); }
+  if (age === 4 || age === 7) { etat.age = age; document.body.dataset.age = age; if (Q.has('m')) ouvre(() => mission(Math.max(0, Math.min(MISSIONS[age].length - 1, (+Q.get('m') || 1) - 1)))); else plan(); }
   else if (s.age) { etat.age = s.age; document.body.dataset.age = s.age; plan(); }      // la page a été rechargée : on retrouve ses missions
   else ecran('accueil');
 }

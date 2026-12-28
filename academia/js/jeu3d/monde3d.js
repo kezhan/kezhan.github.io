@@ -207,13 +207,13 @@ function planter(m){
 
 /* ---------- the place ---------- */
 async function monter(scene){
-  const grand = scene.carte.grand ? await (await import("./batiment3d.js")).creerBatiment(scene) : null, im = grand ? null : await photographierSol(scene); if (!scene.sys.isActive() && !scene.sys.isSleeping()) return null;
+  const grand = scene.archipel ? await (await import("./archipel3d.js")).creerArchipel(scene) : scene.carte.grand ? await (await import("./batiment3d.js")).creerBatiment(scene) : null, im = grand ? null : await photographierSol(scene); if (!scene.sys.isActive() && !scene.sys.isSleeping()) return null;
   const s = new THREE.Scene(), soir = typeof vuAujourdhui === "function" && vuAujourdhui("soir") && momentDuJour() === "soir", dedans = !!scene.interieur;
   const ciel = grand ? grand.ciel || "#2E2348" : dedans ? "#6b2f45" : soir ? "#f3b59a" : "#a9dcf7"; s.background = new THREE.Color(ciel); if (!scene.carte.salle) s.fog = new THREE.Fog(ciel, 26, 62);
   const m = {scene, s, grand, salle: grand ? null : scene.carte.salle || null, doubles: new Map(), plantes: new Set(), touchables: [], arbres: [], cam: new THREE.PerspectiveCamera(32, innerWidth / innerHeight, .5, 160), lacet: 0, tangage: .72, zoom: 1, vu: null, equipe: [], trace: []};
   m.lampe = new THREE.DirectionalLight(soir ? "#ffb47a" : "#fff1d6", soir ? 2 : 2.35); m.lampe.castShadow = true; m.lampe.shadow.mapSize.set(2048, 2048); m.lampe.shadow.radius = 4; m.lampe.shadow.bias = -.0008; m.lampe.shadow.normalBias = .03;
   Object.assign(m.lampe.shadow.camera, {left: -15, right: 15, top: 15, bottom: -13, near: 1, far: 60}); s.add(m.lampe, m.lampe.target, new THREE.HemisphereLight(soir ? "#ffd9c8" : "#e8f4ff", soir ? "#7a6a8c" : "#9dbb84", soir ? 1.35 : 1.75));
-  if (grand) { if (grand.ciel) s.fog = new THREE.Fog(ciel, 30, 75); else s.children.forEach(l => { if (l.isHemisphereLight) { l.color.set("#FFF4E6"); l.groundColor.set("#D9A884"); } }); s.add(grand.objet); m.touchables.push(...grand.touchables); m.tangage = .8; } else poserSol(im, m);
+  if (grand) { if (grand.ciel) s.fog = new THREE.Fog(ciel, 30, 75); else s.children.forEach(l => { if (l.isHemisphereLight) { l.color.set("#FFF4E6"); l.groundColor.set("#D9A884"); } }); s.add(grand.objet); m.touchables.push(...grand.touchables); m.tangage = grand.ile ? .66 : .8; } else poserSol(im, m);
   M = m; planter(m); suivre(0, true); cadrer(0, true);
   return m;
 }
@@ -294,7 +294,7 @@ function cadrer(dt, neuf){
   if (S) { x = S.x + S.w / 2; z = S.y + S.h * .56; const t = Math.tan(c.fov * Math.PI / 360); d = Math.max((S.w + .6) / 2 / t / r, S.h * .86 / 2 / t) + S.h * .22; }
   else { x = h.x / U; z = (h.y - 7) / U; d = Math.max(15, Math.min(23, 15 * Math.max(1, .95 / r))) * M.zoom;
     if (M.scene.portes && !M.scene.ile && !G) { const p = devantMaison(x, z) * face; M.recul = M.recul === undefined || neuf ? p : lisser(M.recul, p, 2.2, dt); d *= 1.14 + .42 * M.recul; z -= 2.6 * M.recul; } }
-  if (G) { if (q) { x = q.x + q.w / 2; z = q.y + q.h / 2 + (r > 1 ? 3.6 : 4.4); } else { const w = Math.max(0, Math.min(1, (z - 30) / 3)) * 5; const l = Math.max(0, Math.min(1, (z - 23) / 2)) * (r > 1 ? 5 : 8); x = Math.min(26 + l, Math.max(18 - l, x));      /* in front of the house one walks further to the sides */ z = Math.min(HAUT - (w ? 2.6 : 4.6), Math.max(3.4, z)); dehors = w / 5; M.dehors = M.dehors === undefined || neuf ? dehors : lisser(M.dehors, dehors, 2.2, dt); d *= 1 + .55 * M.dehors; z -= M.dehors * (4.2 - Math.max(0, Math.min(3, z - HAUT + 7)) * (r > 1 ? 1 : .35)); }
+  if (G) { if (q) { x = q.x + q.w / 2; z = q.y + q.h / 2 + (r > 1 ? 3.6 : 4.4); } else if (G.cadre) { const c = G.cadre; x = Math.min(c.x[1], Math.max(c.x[0], x)); z = Math.min(c.z[1], Math.max(c.z[0], z)) - 2.2; d *= 1.95; } else { const w = Math.max(0, Math.min(1, (z - 30) / 3)) * 5; const l = Math.max(0, Math.min(1, (z - 23) / 2)) * (r > 1 ? 5 : 8); x = Math.min(26 + l, Math.max(18 - l, x));      /* in front of the house one walks further to the sides */ z = Math.min(HAUT - (w ? 2.6 : 4.6), Math.max(3.4, z)); dehors = w / 5; M.dehors = M.dehors === undefined || neuf ? dehors : lisser(M.dehors, dehors, 2.2, dt); d *= 1 + .55 * M.dehors; z -= M.dehors * (4.2 - Math.max(0, Math.min(3, z - HAUT + 7)) * (r > 1 ? 1 : .35)); }
     // in front of the weights: all of them in view, with the slab (js/jeu/epreuve_poids.js)
     const e = !q && epreuveDe(M.scene.interieur), k = e && dansCases(e.pres, Math.floor(h.x / U), Math.floor((h.y - 7) / U)) ? 1 : 0; M.epreuve = M.epreuve === undefined || neuf ? k : lisser(M.epreuve, k, 3, dt);
     if (M.epreuve > .001) { const t = Math.tan(c.fov * Math.PI / 360) * 2 * r; if (k) x = e.vue[0]; if (e.recul) z -= e.recul * (r < 1 ? 1 : .5) * M.epreuve; d += Math.max(0, (e.large || 9.9) / t - d) * M.epreuve; } }

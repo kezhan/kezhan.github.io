@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 92 jeux sur 11 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 119 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -13,7 +13,7 @@
 - `jeu-mesures` (Mesurer) Mesurer une longueur, peser, verser.
 - `jeu-3d-sentier` (Nombres et calcul) Des calculs qui suivent le niveau, en sautant d’île en île.
 - `jeu-hasard` (Nombres et calcul) Trier, compter, lire un diagramme, comparer des chances.
-- `jeu-programme` (Nombres et calcul) Toutes les lignes de maths du CP, une par une.
+- `jeu-programme` (Nombres et calcul) Les lignes de maths, de la grande section au CM1, et de français, du CP au CE2.
 - `jeu-notions` (Nombres et calcul) Voir une même idée grandir, de la maternelle à l’université.
 
 ## Lire et écrire
@@ -26,6 +26,9 @@
 - `jeu-grammaire` (Français) Accorder, conjuguer, trouver le verbe.
 - `jeu-histoires` (Français) Comprendre une histoire, la remettre en ordre, en inventer une.
 - `jeu-poste` (Français) Trier le courrier et écrire une vraie lettre.
+- `jeu-riviere` (Nombres et calcul) Une même scène, quatorze façons de l’écrire, puis sa page. Au-delà du programme.
+- `jeu-recits` (Français) Vivre une scène d’un grand récit, en lire un passage, le dire. Au-delà du programme.
+- `jeu-raconter` (Français) Préparer une blague ou une histoire vraie, puis la dire à quelqu’un.
 
 ## Sciences
 
@@ -38,8 +41,22 @@
 - `jeu-microscope` (Sciences) Du visible à l’invisible : les cellules.
 - `jeu-3d-fusee` (Sciences) Construire une fusée par étages, tourner autour de la Terre.
 - `jeu-sante` (Vivre et grandir) Se laver les mains, dormir, bien manger.
-- `jeu-experiences` (Sciences) Deviner, essayer en vrai, observer et noter, comme un savant.
+- `jeu-internet` (Techniques et numérique) Comment voyage un message, et les bons réflexes en ligne.
 - `cartes` (Sciences) Des cartes à gagner sur les animaux, l’espace et les savants.
+
+## Les labos
+
+- `jeu-defi` (Histoire et géographie) Une expérience en vrai par jour : deviner, essayer, observer, comprendre, noter.
+- `jeu-experiences` (Sciences) Deviner, essayer en vrai, observer et noter, comme un savant.
+- `jeu-vivant` (Sciences) De la Terre à l’ADN : le vivant, la cellule, la sélection naturelle, la parenté.
+- `jeu-chimie` (Sciences) Du verre au noyau : états, mélanges, molécules, atomes. En partie au-delà du programme.
+- `jeu-pomme` (Nombres et calcul) Chute, orbite, marées, énergie, ondes, atome : parier, puis voir. Au-delà du programme.
+- `jeu-terre` (Sciences) Séismes, roches, eau, climat, âge de la Terre : parier, puis voir.
+- `jeu-notes` (Techniques et numérique) Mesurer une note et la fabriquer pour de vrai. Au-delà du programme.
+- `jeu-gazette` (Nombres et calcul) Mesurer, ranger, résumer, démasquer, sonder. En partie au-delà du programme.
+- `jeu-foire` (Nombres et calcul) Moyenne, médiane, échantillon, hasard, test : parier, puis voir. Au-delà du programme.
+- `jeu-algebre` (Nombres et calcul) Trouver un nombre inconnu : la case vide, la balance, puis la lettre x.
+- `jeu-enquetes` (Nombres et calcul) Raisonner, prouver, reconnaître un mauvais argument. Culture, au-delà du programme.
 
 ## Nature
 
@@ -52,6 +69,7 @@
 - `jeu-3d-ocean` (Sciences) Les animaux de la surface aux abysses.
 - `jeu-3d-volcan` (Sciences) Pourquoi un volcan entre en éruption.
 - `jeu-3d-dinos` (Sciences) Remonter un squelette, lire les fossiles, comparer des tailles.
+- `jeu-cristaux` (Sciences) Faire pousser un cristal et voir ses particules se ranger. Au-delà du programme.
 
 ## Musique
 
@@ -62,6 +80,10 @@
 - `jeu-solfege` (Musique et arts) Lire les notes et les durées.
 - `jeu-danse` (Vivre et grandir) Sentir la pulsation, apprendre des pas, composer. Au-delà du programme.
 - `jeu-spectacle` (Vivre et grandir) Connaître une œuvre, dire et défendre son avis. Au-delà du programme.
+- `jeu-carnet-musique` (Musique et arts) Préparer son cours de musique, cinq minutes par jour. Au-delà du programme.
+- `jeu-instruments` (Techniques et numérique) Jouer de cinq instruments avec les vrais doigtés. Au-delà du programme.
+- `jeu-son` (Techniques et numérique) Voir et écouter le son : aigu, grave, fort, doux, les gammes. Au-delà du programme.
+- `jeu-grandes-musiques` (Techniques et numérique) Écouter une grande musique, la diriger, la jouer. Au-delà du programme.
 
 ## Réfléchir
 
@@ -72,6 +94,9 @@
 - `jeu-ludotheque` (Formes et espace) Respecter des règles, attendre son tour, prévoir.
 - `jeu-codes` (Nombres et calcul) Trouver la règle d’une suite, coder et décoder.
 - `jeu-echecs` (Formes et espace) Prévoir ses coups et se repérer sur un quadrillage.
+- `jeu-philo` (Vivre et grandir) De grandes questions, des arguments, plusieurs voix. Au-delà du programme.
+- `jeu-regards` (Musique et arts) Montrer une même pomme de douze façons, changer un même air. Au-delà du programme.
+- `jeu-ponts` (Formes et espace) Construire, équilibrer, découvrir pourquoi un triangle est solide.
 
 ## Langues
 
@@ -81,6 +106,7 @@
 - `jeu-allemand` (Langues) Premiers mots d’allemand.
 - `jeu-espagnol` (Langues) Premiers mots d’espagnol.
 - `jeu-chinois` (Langues) Écrire et dire des caractères chinois.
+- `jeu-origines` (Français) D’où viennent les mots et les choses de tous les jours. Au-delà du programme.
 
 ## Le village
 
@@ -102,12 +128,12 @@
 - `jeu-dessin` (Musique et arts) Voir les formes dans un objet, puis dessiner étape par étape.
 - `jeu-pixel` (Formes et espace) Copier sur un quadrillage, faire une symétrie.
 - `jeu-artistes` (Musique et arts) Peindre à la manière des artistes.
+- `jeu-films` (Musique et arts) Voir une œuvre de près, faire bouger une idée, ou comprendre un arc-en-ciel.
 - `jeu-studio` (Musique et arts) Fabriquer un dessin animé image par image.
 - `jeu-robot` (Techniques et numérique) Donner des ordres précis, corriger ses erreurs.
+- `jeu-atelier-robot` (Techniques et numérique) Prévoir un trajet, programmer un robot en blocs et en Python, trouver l’erreur.
 - `jeu-circuits` (Techniques et numérique) Allumer une ampoule : une boucle fermée.
-- `jeu-internet` (Techniques et numérique) Comment voyage un message, et les bons réflexes en ligne.
 - `jeu-engrenages` (Techniques et numérique) Transmettre un mouvement, soulever avec moins d’effort.
-- `jeu-ponts` (Formes et espace) Construire, équilibrer, découvrir pourquoi un triangle est solide.
 - `jeu-3d-chantier` (Techniques et numérique) Construire une école : leviers, poulies, plans et étapes.
 
 ## Voyager
@@ -116,9 +142,13 @@
 - `jeu-france` (Histoire et géographie) Les reliefs, les fleuves et les villes de France.
 - `jeu-3d-globe` (Histoire et géographie) Continents, océans, jour et nuit sur un globe.
 - `jeu-histoire` (Histoire et géographie) Six époques, leurs objets, et une frise à compléter.
+- `jeu-frise` (Histoire et géographie) Dix-huit étapes à jouer, et ce qui se passait ailleurs au même moment.
+- `jeu-mythes` (Histoire et géographie) Jouer huit récits du monde et comprendre leur sens. Au-delà du programme.
+- `jeu-musee` (Musique et arts) Découvrir soixante œuvres du monde entier, et qui a inspiré qui. Au-delà du programme.
 - `jeu-3d-chateau` (Histoire et géographie) À quoi sert chaque partie d’un château fort.
 - `jeu-3d-egypte` (Histoire et géographie) Le Nil, le chantier d’une pyramide, l’écriture.
 - `jeu-calendrier` (Mesurer) Les jours, les mois, les saisons.
+- `jeu-sports` (Vivre et grandir) Huit sports du monde : le geste, son histoire, le franc jeu. Au-delà du programme.
 
 ## Noël
 
@@ -130,14 +160,35 @@
 ## Les jeux qui se ressemblent
 
 - **relier** `jeu-corps`, `jeu-3d-corps` : Le voyage en 3D fait voir le dedans du corps, le jeu plat le fait remonter et mesurer : chacun mène à l’autre.
+- **relier** `jeu-vivant`, `jeu-microscope`, `jeu-3d-dinos` : Le labo du vivant relie les étages, de la Terre à l’ADN, et fait voir la sélection et les parentés ; le microscope montre les cellules, les dinosaures le passé.
 - **relier** `jeu-lettres`, `jeu-ecriture` : D’abord les grands gestes au doigt, puis le cahier, ses lignes et ses phrases : le premier mène au second.
 - **relier** `jeu-langues`, `jeu-anglais`, `jeu-allemand`, `jeu-espagnol`, `jeu-chinois`, `ile-aux-mots` : L’école des langues est le cours, suivi dans l’ordre ; l’Île aux Mots, la cour de récréation pour réviser ; les jeux par langue, le voyage. Chacun mène à un autre.
 - **garder** `jeu-lecture`, `jeu-moulin`, `jeu-orthographe`, `jeu-grammaire` : Lire les syllabes, entendre les sons, écrire les mots, construire la phrase : quatre étapes qui se suivent.
-- **garder** `jeu-calcul`, `jeu-3d-sentier`, `jeu-train`, `jeu-tables` : Astuces de calcul, entraînement au bon niveau, sens de la multiplication, tables par cœur.
-- **relier** `jeu-solfege`, `jeu-melodies`, `jeu-rythmes`, `jeu-orchestre`, `partitions` : Lire les notes, entendre les hauteurs, tenir le rythme, diriger, puis jouer au piano : un seul chemin de musique (ticket K17).
+- **garder** `jeu-calcul`, `jeu-3d-sentier`, `jeu-train`, `jeu-tables`, `jeu-algebre` : Astuces de calcul, entraînement au bon niveau, sens de la multiplication, tables par cœur, et le nombre inconnu sur la balance.
+- **relier** `jeu-defi`, `jeu-son`, `jeu-matiere`, `jeu-experiences` : Le défi du jour se fait en vrai, court et de tous les domaines, et change chaque matin ; le labo à la maison garde les grandes expériences, avec leurs recettes. Le défi mène ensuite au jeu qui creuse l’idée. Les missions du jour d’Académia sont des exercices choisis pour l’enfant : rien ne se répète.
+- **relier** `jeu-raconter`, `jeu-histoires`, `jeu-spectacle`, `jeu-riviere` : Le petit théâtre fait dire à voix haute, à de vraies personnes : blagues, devinettes, histoires vraies ; les histoires se comprennent et s’inventent, le carnet de spectacles se regarde, la rivière montre les façons d’écrire. Le petit théâtre mène aux jeux qui creusent chaque histoire vraie.
+- **relier** `jeu-philo`, `jeu-enquetes`, `jeu-emotions`, `jeu-mythes` : Le carrefour pose des questions sans réponse unique et fait entendre plusieurs penseurs ; le bureau des enquêtes apprend à prouver, les émotions à nommer ce que l’on ressent, les mythes à lire un récit. Le carrefour mène aux trois.
+- **relier** `jeu-logique`, `jeu-enquetes`, `jeu-codes` : Le jardin entraîne à déduire sur des grilles, l’agence à coder ; le bureau des enquêtes explique le raisonnement lui-même : et, ou, si… alors, contre-exemple, preuve, mauvais argument. Il mène aux deux autres.
+- **relier** `jeu-pomme`, `jeu-3d-fusee`, `jeu-planetes`, `jeu-son` : Le labo de la pomme suit une seule question, d’Aristote à l’atome, et renvoie vers chacun pour aller plus loin : piloter, visiter, écouter.
+- **relier** `jeu-terre`, `jeu-3d-volcan`, `jeu-3d-globe`, `jeu-meteo`, `jeu-gardiens` : Le labo de la Terre calcule le temps long, les séismes et le climat ; l’île volcan se visite, le globe se tourne, la météo se lit au thermomètre, les gardiens agissent. Le labo mène aux quatre.
+- **relier** `jeu-gazette`, `jeu-foire`, `jeu-hasard` : À la gazette, l’enfant récolte ses propres mesures (réflexe, secondes, visées), démasque des graphiques et sonde un village ; la foire part de données toutes faites et va jusqu’au modèle qui apprend ; Pompon s’adresse aux plus petits. La gazette mène aux stands de la foire.
+- **relier** `jeu-hasard`, `jeu-foire` : Pompon fait sentir les chances, stand par stand ; la foire aux mille lancers va de la donnée au modèle, avec de vrais tirages et de vrais calculs. La foire mène à Pompon.
+- **relier** `jeu-solfege`, `jeu-melodies`, `jeu-rythmes`, `jeu-orchestre`, `partitions`, `jeu-carnet-musique`, `jeu-instruments`, `jeu-son`, `jeu-notes` : Lire les notes, entendre les hauteurs, tenir le rythme, diriger, jouer au piano, au xylophone, à la batterie, à la flûte, au ukulélé et à la guitare, le carnet pour préparer son cours, le labo pour comprendre le son, et la note en vrai pour la fabriquer à la maison et la faire entendre au micro : un seul chemin de musique (ticket K17).
+- **relier** `jeu-frise`, `jeu-histoire`, `jeu-musee`, `jeu-mythes` : La grande frise montre cinq parties du monde qui avancent ensemble, et fait agir sur une cause ; la machine range les objets de six époques, le musée montre les œuvres, le théâtre joue les récits. La frise mène aux trois.
+- **relier** `jeu-origines`, `jeu-frise`, `jeu-langues` : La malle part d’un mot ou d’un objet de tous les jours et remonte à sa raison ; la frise montre les époques, l’école des langues apprend à parler. La malle mène aux deux.
+- **relier** `jeu-grandes-musiques`, `jeu-melodies`, `jeu-regards`, `jeu-notes` : Les grandes musiques fait entrer dans une œuvre précise : l’écouter en entier, en suivre l’air, en séparer les voix, la diriger, la changer, la rejouer, et lire son histoire ; la boîte à mélodies fait inventer, l’atelier des regards va du battement au style avec un seul air, la note en vrai se fabrique à la maison. Le jeu mène à tous.
+- **relier** `jeu-recits`, `jeu-mythes`, `jeu-riviere`, `jeu-histoires`, `jeu-raconter`, `jeu-spectacle` : Entre dans l’histoire fait vivre une scène d’un livre précis, puis lire et dire le vrai passage ; le théâtre des mythes joue les récits des peuples, la rivière change la façon d’écrire, la fabrique invente, le petit théâtre fait raconter à quelqu’un, le spectacle montre la scène. Le jeu mène à tous.
+- **relier** `jeu-riviere`, `jeu-histoires`, `jeu-musee` : La rivière garde une seule scène, il pleut sur la ville, et change la façon de l’écrire ; la fabrique lit et invente des histoires, le musée montre les livres eux-mêmes. La rivière mène au musée et à la fabrique.
+- **relier** `jeu-films`, `jeu-musee`, `jeu-regards`, `jeu-studio` : Le petit cinéma raconte une seule œuvre par film, avec une voix, et attend l’enfant ; sa seconde salle explique une seule idée de maths ou de sciences par film, puis envoie au jeu qui l’entraîne et à la carte des idées ; la troisième parle de ce que l’on croise tous les jours, et finit par une expérience, un défi et une petite histoire vraie ; le musée en montre soixante, les mille regards font essayer des façons de peindre, le studio fait fabriquer son propre dessin animé. Le moteur de films (jeu-films/moteur.js) sert à tout autre film ; les mots écrits à la main reprennent les modèles du cahier d’écriture.
+- **relier** `jeu-regards`, `jeu-musee`, `jeu-artistes`, `jeu-riviere`, `jeu-melodies` : Les mille regards gardent une seule pomme, puis un seul petit air, et changent la façon de les voir et de les entendre ; le musée montre soixante œuvres, l’atelier des artistes fait peindre, la rivière change la façon de raconter, la boîte à mélodies apprend les airs. Les regards réemploient les images du musée et y mènent, comme vers les mélodies.
+- **relier** `jeu-musee`, `jeu-artistes`, `jeu-histoire`, `jeu-mythes` : Le musée du monde fait découvrir soixante œuvres par un geste, sur une frise ; l’atelier des artistes fait peindre, la machine raconte les époques, le théâtre joue les récits. Le musée mène aux trois.
+- **relier** `jeu-histoire`, `jeu-3d-egypte`, `jeu-mythes` : Le passé des hommes sur la frise, la vie en Égypte, et les récits que chaque peuple racontait : le théâtre des mythes mène aux deux autres.
 - **garder** `jeu-3d-globe`, `jeu-tour-du-monde`, `jeu-france` : La Terre, les pays et leurs fêtes, la France.
 - **garder** `jeu-calendrier`, `jeu-horloge`, `jeu-meteo` : Les jours et les saisons, l’heure, le temps qu’il fait.
-- **garder** `jeu-robot`, `jeu-tournee-traineau`, `jeu-codes` : Programmer, programmer à Noël, les messages secrets.
+- **relier** `jeu-chimie`, `jeu-matiere`, `jeu-cristaux` : Le labo de la matière descend du verre au noyau, avec les particules et les atomes ; le labo des petits savants fait les expériences de tous les jours, les cristaux un seul rangement.
+- **relier** `jeu-matiere`, `jeu-cristaux`, `jeu-flocons` : Fondre, geler et mélanger ; puis voir les particules se ranger en cristal ; et découper un flocon à six branches.
+- **relier** `jeu-sports`, `jeu-karate`, `jeu-olympiades` : La physique et l’histoire de huit sports ; les vrais gestes du karaté, pas à pas ; courir, sauter et lancer avec des mesures. Le tour du monde renvoie aux deux autres.
+- **garder** `jeu-robot`, `jeu-atelier-robot`, `jeu-tournee-traineau`, `jeu-codes` : Programmer case par case ; monter un robot à deux moteurs, avec de vraies roues, des capteurs et le texte Python ; programmer à Noël ; les messages secrets.
 
 ## L’Île aux Mots
 

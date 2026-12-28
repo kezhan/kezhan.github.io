@@ -269,10 +269,8 @@
     }
 
     @media (max-width: 480px) {
-      /* L'en-tête commun fait trois lignes (~200 px) sur téléphone : collé en haut, il cacherait
-         la liste ou la grille. Dans ce jeu, il défile avec la page (voir cadrer() dans le script). */
-      .topbar { position: static; }
-      .panel.mc { padding: 12px 8px 12px; }
+      main.page, main { padding-left: 6px; padding-right: 6px; } /* cases de 44 px à 360 px de large */
+      .panel.mc { padding: 12px 6px 12px; }
       .mc-haut { gap: 8px; margin-bottom: 8px; }
       .mc-haut .progress { gap: 8px; }
       .mc-compteur__titre { display: none; }
@@ -294,6 +292,7 @@
   <script src="../data/lang/lb.js"></script>
   <script src="../data/lang/fr.js"></script>
   <script src="../js/common.js"></script>
+  <script src="../js/lecture.js"></script>
   <script src="mots-caches.js"></script>
 </body>
 </html>

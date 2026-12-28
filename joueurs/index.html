@@ -7,6 +7,7 @@
 <title>Qui joue ?</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../jeu-defi/carte.css">
 <script src="joueurs.js"></script>
 <script src="calcul.js"></script>
 <link rel="stylesheet" href="missions.css?v=2">
@@ -41,11 +42,15 @@
     </div>
   </div>
   <a class="rappel" id="rappel" href="missions.html" hidden></a>
+  <a data-defi href="../jeu-defi/" style="margin:14px 0"><span class="vue"></span><span class="mots"><small>Le défi du jour, en vrai</small><b>Un défi chaque jour</b></span></a>
   <div class="carte"><h2>Mes habits</h2><div class="habits" id="habits"></div></div>
+  <div class="carte" id="phrases" hidden><h2>Mes phrases</h2><div></div></div>
   <div class="carte"><h2>Mes derniers points</h2><ul class="journal" id="journal"></ul><div class="rang" style="margin-top:12px"><a class="bouton" href="missions.html#comptes">Mes comptes</a></div></div>
 </section>
 </main>
+<script src="citations.js"></script>
 <script src="page.js"></script>
+<script src="../jeu-defi/jour.js" defer></script>
 <link fetchpriority="low" rel="modulepreload" href="perso3d.js">
 <link fetchpriority="low" rel="modulepreload" href="../ile-des-jeux/lib/three.module.min.js">
 <link fetchpriority="low" rel="modulepreload" href="../ile-des-jeux/lib/three.core.min.js">

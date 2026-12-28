@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le ciel des savoirs</title>
+<meta name="description" content="Un ciel où tout ce qu’on apprend est relié : les jeux, les idées, les cartes et les gens qui les ont trouvées. On y voyage d’étoile en étoile, jusque sur les épaules des géants.">
+<meta name="theme-color" content="#0a0c22">
+<script src="../joueurs/joueurs.js"></script>
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ciel.css?v=6">
+</head>
+<body>
+<canvas id="ciel" aria-label="Le réseau des savoirs. Glisse pour te déplacer, pince pour approcher, touche une étoile."></canvas>
+<header>
+  <a class="rond" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></a>
+  <nav aria-label="Vues"><a href="index.html" id="explorer">Explorer</a><button type="button" data-vue="tout" aria-pressed="true">Le ciel</button><button type="button" data-vue="geants" aria-pressed="false">Les géants</button><a href="temps.html">Le temps</a><button type="button" id="voyager" aria-expanded="false">Voyager</button></nav>
+  <div id="voix"></div>
+</header>
+<div id="regard" role="group" aria-label="Regarder"><button type="button" id="plus" aria-label="Approcher">+</button><button type="button" id="moins" aria-label="Reculer">−</button><button type="button" id="entier" aria-label="Voir tout l’univers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button type="button" id="chezmoi">Moi</button></div>
+<p id="compte"></p>
+<section id="menu" hidden aria-label="Choisir un voyage"></section>
+<section id="fiche" hidden aria-live="polite"></section>
+<p id="devise"></p>
+<script src="../joueurs/liens.js"></script>
+<script src="../jeu-notions/notions.js"></script>
+<script src="../jeu-notions/multiplication.js"></script>
+<script src="../jeu-notions/physique.js"></script>
+<script src="../jeu-notions/son.js"></script>
+<script src="../jeu-notions/algebre.js"></script>
+<script src="../jeu-notions/onde.js"></script>
+<script src="../jeu-notions/electricite.js"></script>
+<script src="../jeu-notions/lumiere.js"></script>
+<script src="../jeu-notions/chaleur.js"></script>
+<script src="../jeu-notions/energie.js"></script>
+<script src="../jeu-notions/quanta.js"></script>
+<script src="../jeu-notions/vie-corps.js"></script>
+<script src="../jeu-notions/vie-nature.js"></script>
+<script src="../jeu-notions/vie-heritage.js"></script>
+<script src="../cartes/cartes.js?v=e1"></script>
+<script src="../cartes/evolutions.js?v=e1"></script>
+<script src="../jeu-origines/histoires.js"></script>
+<script src="../jeu-defi/defis.js"></script>
+<script src="../jeu-experiences/donnees.js"></script>
+<script src="../jeu-notes/notes.js"></script>
+<script src="../jeu-notes/recettes.js"></script>
+<script src="../jeu-philo/dessins.js"></script>
+<script src="../jeu-philo/questions.js"></script>
+<script src="../jeu-regards/donnees.js"></script>
+<script src="../jeu-recits/recits.js"></script>
+<script src="../jeu-grandes-musiques/toile.js"></script>
+<script src="../jeu-films/liste.js"></script>
+<script src="geants.js?v=6"></script>
+<script src="etoiles.js?v=3"></script>
+<script src="fils.js?v=3"></script>
+<script src="raisons.js?v=1"></script>
+<script src="reseau.js?v=6"></script>
+<script src="connues.js?v=1"></script>
+<script src="voix.js?v=2"></script>
+<script src="ciel.js?v=9"></script>
+</body>
+</html>

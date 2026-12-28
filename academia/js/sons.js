@@ -50,7 +50,7 @@
   const ORDRE_COMBAT = ["fuite", "tampon", "brillante"];
   const MUSIQUES_GARDEES = 2;          // decoded music in memory at most (a 90 s loop, mono, 48 kHz: 17 MB)
 
-  let ctx = null, debloque = false, voulue = null, courante = null, parle = false, fanfares = 0, cible = 1;
+  let ctx = null, sortie = null, debloque = false, voulue = null, courante = null, parle = false, fanfares = 0, cible = 1;
   const canal = {}, tampons = new Map(), prets = new Map(), dernier = {}, sources = {}, joues = [];
   let musiquesDecodees = [];
   const journal = (type, nom) => { joues.push({t: Math.round(performance.now()), type, nom}); if (joues.length > 80) joues.shift(); };
@@ -62,7 +62,7 @@
     try {
       ctx = (typeof audioCtx !== "undefined" && audioCtx) || new (window.AudioContext || window.webkitAudioContext)();
       if (typeof audioCtx !== "undefined") audioCtx = ctx;
-      const sortie = ctx.createGain(); sortie.gain.value = .9; sortie.connect(ctx.destination);
+      sortie = ctx.createGain(); sortie.gain.value = voixCoupee ? 0 : .9; sortie.connect(ctx.destination);
       ["musique", "fanfare", "bruit"].forEach(k => { canal[k] = ctx.createGain(); canal[k].connect(sortie); });
     } catch (e) { ctx = null; }
     return ctx;
@@ -126,6 +126,8 @@
     canal.musique.gain.setTargetAtTime(m, t, parle || fanfares ? .05 : .4);
     canal.fanfare.gain.setTargetAtTime(parle ? .65 : 1, t, .08);
   }
+  // the child cuts or puts back every sound (js/bouton_son.js)
+  document.addEventListener("son", e => { if (ctx && sortie) sortie.gain.setTargetAtTime(e.detail ? .9 : 0, ctx.currentTime, .03); });
   let finVoix = 0;
   document.addEventListener("voix", e => {
     clearTimeout(finVoix);
@@ -170,6 +172,7 @@
   // yet, the caller's bip plays instead (a fanfare not ready comes a moment later)
   function jouer(nom, o = {}){
     const s = SONS[nom];
+    if (voixCoupee) return true;      // cut by the child: neither the sound nor the bip in its place
     if (!s || !debloque || !ctx) return false;
     const t = performance.now();
     if (!o.toujours && t - (dernier[nom] || 0) < 70) return true;

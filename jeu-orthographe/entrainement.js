@@ -75,10 +75,10 @@
   /* ---------- la fin de la série ---------- */
   function bilan() {
     var r = F.solder(moi.id), t = justes + (justes > 1 ? ' réponses justes' : ' réponse juste') + ' sur ' + SERIE + '. ' + (r.gagne ? pts(r.gagne) + (r.gagne > 1 ? ' gagnés' : ' gagné') : 'Pas de nouveau point') + (r.perdu ? ', ' + r.perdu + (r.perdu > 1 ? ' perdus' : ' perdu') : '') + '.';
-    O.toutArreter(); $('bravoPepin').innerHTML = O.pepin(true); $('bravoEtoiles').hidden = true; $('paquet').hidden = true;
+    if (window.Ecriture) Ecriture.invite($('continuer').parentNode, null); O.toutArreter(); $('bravoPepin').innerHTML = O.pepin(true); $('bravoEtoiles').hidden = true; $('paquet').hidden = true;
     $('bravoTitre').textContent = justes >= 8 ? O.typo('Bravo, ' + moi.nom + ' !') : 'Série finie'; $('bravoTexte').textContent = t + (sus.length ? ' Maintenant, tu sais :' : '');
     var ul = $('bravoMots'); ul.innerHTML = ''; sus.forEach(function (s) { ul.appendChild(el('li', '', s)); });
-    $('versCarte').textContent = 'Accueil'; $('continuer').hidden = false; $('continuer').textContent = 'Encore dix questions'; $('bravo').className = 'libre'; $('bravo').hidden = false; O.son.fanfare(); O.retenir(t); if (+moi.age < 6) O.dire(t, true);
+    $('autreJeu').hidden = false; $('versCarte').textContent = 'Accueil'; $('continuer').hidden = false; $('continuer').textContent = 'Encore dix questions'; $('bravo').className = 'libre'; $('bravo').hidden = false; O.son.fanfare(); O.retenir(t); if (+moi.age < 6) O.dire(t, true);
     O.plusTard(function () { try { $('continuer').focus({ preventScroll: true }); } catch (e) { /* rien */ } }, 400);
   }
   // pour outils/jouer.js, en lecture seule

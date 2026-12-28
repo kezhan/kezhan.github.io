@@ -1,0 +1,25 @@
+/* L'accueil de la maison (accueil.js) : le titre est peint à la main sur le ciel ; les entrées sont des étiquettes de papier, à côté de l'enfant avec qui l'on joue. */
+.lieu h1 { font-size: clamp(25px, calc(var(--k) * 42), 58px); line-height: 1.24; white-space: nowrap; color: #fff; -webkit-text-stroke: .2em #8f3325; paint-order: stroke fill; text-shadow: 0 .09em 0 #6b2418; }
+.lieu.debout h1 { font-size: calc(var(--k) * 36); }
+.lieu .porte { justify-content: flex-end; padding-bottom: calc(var(--k) * 12); } .lieu.debout .porte { justify-content: center; padding-bottom: 0; }
+#age4 { padding-left: calc(var(--k) * 128); align-items: flex-start; } #age7 { padding-right: calc(var(--k) * 128); align-items: flex-end; }
+.lieu.debout #age4 { padding-left: calc(var(--k) * 98); } .lieu.debout #age7 { padding-right: calc(var(--k) * 98); }
+.lieu .plaque { padding: 8px 18px 10px; border-radius: 18px 22px 16px 24px; background: #fffaf0; color: #4a2c22; box-shadow: 0 0 0 3px #3a2e39, 0 7px 0 rgba(40, 60, 20, .35); }
+#age4 .plaque { border-bottom: 7px solid #ef6351; transform: rotate(-1.2deg); } #age7 .plaque { border-bottom: 7px solid #9c83d6; transform: rotate(1.2deg); }
+.lieu .plaque b { font-size: clamp(21px, calc(var(--k) * 29), 36px); color: #a83a2a; } #age7 .plaque b { color: #5f449f; }
+.lieu .plaque .jouer { background: #bf3f2c; color: #fff; } #age7 .plaque .jouer { background: #6a4db0; }
+.lieu .plaque .ou { color: #6b5140; }
+.lieu .porte:focus-visible { outline: none; } .lieu .porte:focus-visible .plaque { outline: 4px solid #2d74ad; outline-offset: 5px; }
+.lieu .plaque { animation: papier 4s ease-in-out infinite; } #age7 .plaque { animation-delay: -2s; } @keyframes papier { 0%, 70%, 100% { translate: 0 0; } 80% { translate: 0 -5px; } 90% { translate: 0 1px; } }
+@media (orientation: portrait) and (max-height: 720px) { .lieu .plaque { padding: 4px 18px 6px; } .lieu .plaque .quoi { display: none; } }
+
+.nuit { opacity: 0; transition: opacity .25s; } .eteint .nuit { opacity: .62; } .eteint .ampoule { fill: #6d6a80; }
+.fumee { opacity: 0; animation: fumee 6s linear infinite; } @keyframes fumee { 0% { opacity: 0; transform: translate(0, 20%) scale(.4); } 25% { opacity: .8; } 100% { opacity: 0; transform: translate(90%, -190%) scale(1.7); } }
+.linge { transform-origin: 50% 0; animation: linge 3.4s ease-in-out infinite; } @keyframes linge { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } } .linge.vif { animation: lingeV 1.6s; } @keyframes lingeV { 20% { transform: rotate(26deg); } 50% { transform: rotate(-18deg); } 80% { transform: rotate(8deg); } }
+.arbre { transform-origin: 50% 100%; animation: arbre 6s ease-in-out infinite; } @keyframes arbre { 50% { transform: rotate(1.2deg); } } .arbre.vif { animation: arbreV .5s 2; } @keyframes arbreV { 25% { transform: rotate(-2.4deg); } 75% { transform: rotate(2.4deg); } }
+.lieu .vit { transform-origin: 50% 97%; animation: respire 3.4s ease-in-out infinite; } .v2 { animation-delay: -1.5s !important; } @keyframes respire { 50% { transform: scaleY(1.016); } }
+.vit .joie { display: none; } .vit.vif .joie { display: inline; } .vit.vif .calme { display: none; }
+.lieu .vapeur { animation: vapeur 2.2s ease-in-out infinite; } @keyframes vapeur { 0%, 100% { opacity: .9; transform: none; } 50% { opacity: .3; transform: translateY(-8px); } }
+.vif .tremble { animation: tremble .16s linear 8; } @keyframes tremble { 25% { transform: translate(-2px, 0); } 75% { transform: translate(2px, -2px); } }
+.vif .rebond { animation: rebond 1.4s; } @keyframes rebond { 0%, 40%, 72%, 100% { transform: none; } 20% { transform: translateY(-150px); } 56% { transform: translateY(-70px); } 85% { transform: translateY(-25px); } }
+.vif .saut { animation: sautC .6s ease-out; } @keyframes sautC { 40% { transform: translateY(-26px); } }

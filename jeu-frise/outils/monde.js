@@ -1,0 +1,9 @@
+// node jeu-frise/outils/monde.js : simplifie les terres de jeu-sports/carte.js (Natural Earth 1:110m, domaine public) et écrit jeu-frise/monde.js. x = longitude + 180, y = 90 - latitude.
+'use strict';
+const fs = require('fs'), path = require('path'), R = path.join(__dirname, '../..'), d = /CarteSports = "([^"]+)"/.exec(fs.readFileSync(path.join(R, 'jeu-sports/carte.js'), 'utf8'))[1];
+const anneaux = d.split('Z').filter(Boolean).map(s => s.slice(1).split('L').map(q => q.trim().split(' ').map(Number)));
+const aire = l => Math.abs(l.reduce((s, p, i) => { const q = l[(i + 1) % l.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+function simple(l, e) { if (l.length < 3) return l; const a = l[0], b = l[l.length - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); let m = 0, k = 0; for (let i = 1; i < l.length - 1; i++) { const p = l[i], h = L < 1e-6 ? Math.hypot(p[0] - a[0], p[1] - a[1]) : Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / L; if (h > m) { m = h; k = i; } } return m <= e ? [a, b] : simple(l.slice(0, k + 1), e).slice(0, -1).concat(simple(l.slice(k), e)); }
+const s = anneaux.filter(l => aire(l) > 6 && Math.min(...l.map(p => p[1])) < 145).map(l => { const m = Math.floor(l.length / 2); return simple(l.slice(0, m + 1), 1).slice(0, -1).concat(simple(l.slice(m), 1)); }).filter(l => l.length > 3).map(l => 'M' + l.map(p => p.map(v => Math.round(v * 2) / 2).join(' ')).join('L') + 'Z').join('');
+fs.writeFileSync(path.join(__dirname, '../monde.js'), '/* Écrit par outils/monde.js : ne pas modifier à la main. Terres : Natural Earth 1:110m, domaine public. x = longitude + 180, y = 90 - latitude. */\n(function (R) { var M = "' + s + '"; if (typeof module !== \'undefined\' && module.exports) module.exports = M; else R.Monde = M; })(typeof window !== \'undefined\' ? window : this);\n');
+console.log(s.length + ' octets');

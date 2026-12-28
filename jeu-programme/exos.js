@@ -5,7 +5,8 @@
  *   construire  bon (dizaines et unités à poser)                              monnaie pieces [valeurs offertes], bon (somme), max (nombre de pièces au plus)
  *   points  l, h (quadrillage), traits [[a, b]], n (points à toucher), juste(points), sol (une solution), ferme (figure à fermer)
  *   robot   l, h, depart [x, y, sens], but [x, y], sol (un programme)        barres  noms, bon [hauteurs]
- *   multi   options [{ v, g genre }], bon { genre: combien }                  cubes   modele [hauteurs, 3 sur 3]
+ *           cercle : le premier point est le centre, le deuxième est sur le cercle
+ *   multi   options [{ v, g genre }], bon { genre: combien }                  cubes   modele [hauteurs, 3 sur 3], plan (dessin montré à la place du modèle)
  * Aucune question n'est tirée deux fois de suite dans une mission (jeu.js) ; verifier.js en tire des milliers et refait les calculs. */
 (function (monde) {
   'use strict';
@@ -27,7 +28,7 @@
   /* ---------- les nombres en lettres (orthographe de 1990, comme dans le programme) ---------- */
   var L20 = 'zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf'.split(' '), L10 = ['', '', 'vingt', 'trente', 'quarante', 'cinquante', 'soixante'];
   function lettres(n) {
-    if (n === 1000) return 'mille'; if (n > 99) { var c = Math.floor(n / 100), s = n % 100; return (c > 1 ? L20[c] + '-' : '') + 'cent' + (s ? '-' + lettres(s) : c > 1 ? 's' : ''); } if (n < 20) return L20[n]; var d = Math.floor(n / 10), u = n % 10;
+    if (n > 999) { var g = Math.floor(n / 1000), f = n % 1000; return (g > 1 ? L20[g] + '-' : '') + 'mille' + (f ? '-' + lettres(f) : ''); } if (n > 99) { var c = Math.floor(n / 100), s = n % 100; return (c > 1 ? L20[c] + '-' : '') + 'cent' + (s ? '-' + lettres(s) : c > 1 ? 's' : ''); } if (n < 20) return L20[n]; var d = Math.floor(n / 10), u = n % 10;
     if (n < 70) return L10[d] + (u === 1 ? '-et-un' : u ? '-' + L20[u] : ''); if (n < 80) return 'soixante-' + (u === 1 ? 'et-onze' : L20[10 + u]); return 'quatre-vingt' + (n === 80 ? 's' : '-' + L20[n - 80]);
   }
   var RANGS = 'premier deuxième troisième quatrième cinquième sixième septième huitième neuvième dixième onzième douzième treizième quatorzième quinzième seizième dix-septième dix-huitième dix-neuvième vingtième'.split(' ');
@@ -407,5 +408,6 @@
   function plateau(l, h, dep, but, cases, cib) { var T = 60, s = ''; serie(l * h, function (i) { var x = i % l, y = Math.floor(i / l), d = rect(x * T + 2, y * T + 2, T - 4, T - 4, (x + y) % 2 ? '#eef5e6' : '#e2efd8', '#b9cfa6', 1.5, 6); s += cib ? cible(i, 'case', x * T + 1, y * T + 1, T - 2, T - 2, d) : d; }); if (cases) s += '<path d="M' + cases.map(function (c) { return (c[0] * T + T / 2) + ' ' + (c[1] * T + T / 2); }).join('L') + '" fill="none" stroke="' + C[3] + '" stroke-width="7" stroke-dasharray="2 13"/>'; if (but) s += a(but[0] * T, but[1] * T, trait(22, 12, 22, 50, E, 4) + forme('M22 12l22 9-22 9z', C[0])); return svg(l * T, h * T, s + robotDessin(dep[0], dep[1], dep[2], T)); }
 
   monde.Exos = { X: X, lettres: lettres, rang: rang, svg: svg, piece: piece, vueBourse: vueBourse, cubes10: cubes10, cubesIso: cubesIso, horloge: horloge, plateau: plateau, pas: pas, moins: moins, visible: visible, heures: heures, COULEURS: C,
-    outils: { r: r, un: un, mel: mel, serie: serie, jusqua: jusqua, varies: varies, choix: choix, nombre: nombre, rect: rect, trait: trait, mot: mot, a: a, cible: cible, pl: pl, cap: cap, E: E } };
+    outils: { r: r, un: un, mel: mel, serie: serie, jusqua: jusqua, varies: varies, choix: choix, nombre: nombre, rect: rect, trait: trait, mot: mot, a: a, cible: cible, pl: pl, cap: cap, E: E },
+    dessins: { rond: rond, forme: forme, crayon: crayon, figure: figure, solide: solide, OBJETS: OBJETS, tete: tete, PRENOMS: PRENOMS, diagramme: diagramme, trajet: trajet, dictee: dictee, SENS: SENS, fige: fige } };
 })(typeof window === 'undefined' ? global : window);

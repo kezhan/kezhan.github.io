@@ -23,12 +23,8 @@ svg [role="button"] { cursor: pointer; outline: none; }
 .zone { fill: transparent; stroke: none; }
 svg [role="button"]:focus-visible > .zone { stroke: var(--bleu2); stroke-width: 4; stroke-dasharray: 7 6; }
 
-/* ───────── le décor : le mur carrelé de la station, sa frise et le quai ───────── */
-#decor { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
-.mur { position: absolute; inset: 0; background: linear-gradient(rgba(255, 255, 255, .55) 2px, transparent 2px) 0 0 / calc(var(--u) * 9) calc(var(--u) * 5), linear-gradient(90deg, rgba(255, 255, 255, .55) 2px, transparent 2px) 0 0 / calc(var(--u) * 9) calc(var(--u) * 5), linear-gradient(#d3e6fa, #e9f3fd 70%); }
-.frise { position: absolute; left: 0; right: 0; bottom: 20%; height: calc(var(--u) * 2.4); background: repeating-linear-gradient(90deg, var(--rouge) 0 calc(var(--u) * 9), var(--jaune) 0 calc(var(--u) * 18), var(--bleu) 0 calc(var(--u) * 27), var(--vert) 0 calc(var(--u) * 36)); opacity: .7; }
-.quaid { position: absolute; left: 0; right: 0; bottom: 0; height: 12%; background: linear-gradient(var(--jaune) 0 calc(var(--u) * 1.4), #c9c4d6 calc(var(--u) * 1.4) 55%, #8d879c 55%); }
-body[data-ecran="jeu"] .frise, body[data-ecran="jeu"] .quaid { display: none; }
+/* ───────── le décor : dessiné dans dedans.js ───────── */
+#decor { position: fixed; inset: 0; pointer-events: none; overflow: hidden; background: #dfe9e8; }
 
 /* ───────── la barre du haut ───────── */
 #barre { position: fixed; z-index: 30; top: calc(var(--haut) + var(--u) * 1.1); left: calc(var(--u) * 1.4); right: calc(var(--u) * 1.4); display: flex; align-items: center; gap: calc(var(--u) * 1.1); pointer-events: none; }
@@ -68,32 +64,6 @@ main > section { position: absolute; inset: 0; padding: calc(var(--haut) + var(-
 @keyframes eclat { to { transform: translate(var(--dx), var(--dy)) rotate(260deg); opacity: 0; } }
 .dessin { display: block; }
 
-/* ───────── l'accueil ───────── */
-#accueil { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 2.4); }
-.enseigne { text-align: center; max-width: calc(var(--u) * 86); display: flex; flex-direction: column; align-items: center; }
-.ronde { width: calc(var(--u) * 11); height: calc(var(--u) * 11); }
-h1 { font-weight: 800; font-size: max(26px, calc(var(--u) * 6)); line-height: 1.2; color: var(--marine); text-shadow: 0 2px 0 #fff; }
-.dit { margin-top: calc(var(--u) * .8); font-weight: 500; font-size: max(15px, calc(var(--u) * 2.3)); line-height: 1.25; }
-.portes { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: calc(var(--u) * 2.5); width: min(100%, calc(var(--u) * 92)); }
-.portes .chef { width: calc(var(--u) * 17); height: calc(var(--u) * 25.5); }
-.porte { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * .4); padding: calc(var(--u) * 1.8) calc(var(--u) * 1.6); border-radius: calc(var(--u) * 3.4); background: var(--papier);
-  box-shadow: 0 max(5px, calc(var(--u) * .9)) 0 var(--bord), var(--ombre); transition: transform .15s; }
-.porte:hover { transform: translateY(-3px); } .porte:active { transform: translateY(4px); }
-.porte .dessin { width: calc(var(--u) * 13); height: calc(var(--u) * 13); }
-.porte b { font-weight: 800; font-size: max(22px, calc(var(--u) * 4.4)); line-height: 1.1; color: var(--rouge2); }
-#age7 b { color: var(--bleu2); }
-.porte .quoi { font-weight: 500; font-size: max(13px, calc(var(--u) * 1.75)); line-height: 1.2; }
-.porte .ou { margin-top: calc(var(--u) * .4); padding: 0 calc(var(--u) * 1.4); border-radius: 99px; background: #e3edfb; color: var(--marine); font-size: max(13px, calc(var(--u) * 1.8)); }
-@media (orientation: portrait) {
-  .portes { grid-template-columns: 1fr 1fr; align-items: stretch; }
-  .portes .chef { grid-column: 1 / 3; grid-row: 1; justify-self: center; width: calc(var(--u) * 22); height: calc(var(--u) * 33); }
-  .ronde { width: calc(var(--u) * 14); height: calc(var(--u) * 14); }
-}
-@media (orientation: landscape) and (max-height: 560px) {
-  #accueil { gap: calc(var(--u) * 1); } .ronde { display: none; } h1 { font-size: max(24px, calc(var(--u) * 5)); }
-  .porte { padding: calc(var(--u) * 1) calc(var(--u) * 1.6); } .porte .dessin { width: calc(var(--u) * 10); height: calc(var(--u) * 10); }
-  .portes .chef { width: calc(var(--u) * 15); height: calc(var(--u) * 22.5); }
-}
 
 /* ───────── mes voyages : la liste ───────── */
 #reseau { display: flex; flex-direction: column; gap: calc(var(--u) * 1.6); }

@@ -106,7 +106,7 @@ function controleDansLaPage(MIN) {
     // un dessin doit avoir de la place
     Array.prototype.forEach.call(document.querySelectorAll('#scene .vue, #scene .ecran, #scene .coeur, .option .dessin, .carte .dessin, .bac .dessin'), function (e) { if (!visible(e) || e.closest('.prise')) return; var r = e.getBoundingClientRect(); if (r.width < 34 || r.height < 34) pb.push('dessin écrasé : ' + nom(e) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); });
   }
-  if (document.body.dataset.ecran === 'fete') { var k = document.querySelector('.carton'); if (k && (k.scrollHeight > k.clientHeight + 2)) pb.push('le carton de la fête déborde'); }
+  if (document.body.dataset.ecran === 'fete') { var k = document.querySelector('.carton'); if (k && (k.scrollHeight > k.clientHeight + 2)) pb.push('le carton de la fête déborde : ' + k.scrollHeight + ' px pour ' + k.clientHeight + (k.classList.contains('garni') ? ', avec un paquet' : '') + (k.querySelector('.promu') ? ', avec un grade' : '')); }
   if (document.body.dataset.ecran === 'stade') { var g2 = document.querySelector('#epreuves'); if (g2.scrollHeight > g2.clientHeight + 2) pb.push('la liste des épreuves déborde'); Array.prototype.forEach.call(document.querySelectorAll('.mission .image'), function (e) { var r = e.getBoundingClientRect(); if (r.height < 34) pb.push('image d’épreuve écrasée ' + Math.round(r.height)); }); }
   return pb;
 }
