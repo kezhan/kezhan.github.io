@@ -1,5 +1,5 @@
 // Photographie et compte les mondes en 3D du safari et des dinosaures : la même scène, à la même taille, avant et après un changement.
-//   node outils-jeux/paysage3d.js jeu-3d-safari|jeu-3d-dinos [--images=dossier] [--taille=1024x768,390x844] [--scenes=savane,jungle] [--racine=dossier d'une ancienne version] [--q=0] [--sans-compte] [--calme] [--attente=1200]
+//   node outils-jeux/paysage3d.js jeu-3d-safari|jeu-3d-dinos [--images=dossier] [--taille=1024x768,390x844] [--scenes=savane,jungle] [--racine=dossier d'une ancienne version] [--q=0] [--sans-compte] [--calme] [--attente=1200] [--nu : sans les boutons ni les textes, pour un aperçu]
 // Pour chaque scène : triangles, appels de dessin (la moyenne et le plus, ombres comprises), images par seconde pendant 2,5 secondes, au niveau de détail q.
 // Le navigateur d'essai dessine sans carte graphique : ses images par seconde ne servent qu'à comparer deux versions sur la même machine, sans autre travail en cours.
 'use strict';
@@ -42,6 +42,7 @@ srv.listen(0, async () => {
           if (S.monte) await p.waitForFunction(() => !document.getElementById('fiche').hidden, null, { timeout: 40000 });
         }
         await p.waitForTimeout(attente);
+        if (a('nu')) await p.addStyleTag({ content: 'body *:not(canvas):not(:has(canvas)) { visibility: hidden !important; }' });
         if (dossier) await p.screenshot({ path: path.join(dossier, `${n}-${t}.png`) });
         if (!a('sans-compte')) {
           const r = await p.evaluate(async () => { const R = window.__safari ? __safari.M.rendu : __jeu.rendu, vrai = R.render.bind(R), T = [], D = []; R.render = (s, c) => { vrai(s, c); T.push(R.info.render.triangles); D.push(R.info.render.calls); }; const t0 = performance.now(); await new Promise(r => setTimeout(r, 2500)); const d = performance.now() - t0; R.render = vrai; const m = l => Math.round(l.reduce((x, y) => x + y, 0) / l.length); return { tri: m(T), triMax: Math.max(...T), dessins: m(D), dessinsMax: Math.max(...D), ips: +(T.length * 1000 / d).toFixed(1) }; });
