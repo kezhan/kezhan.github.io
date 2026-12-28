@@ -76,7 +76,7 @@ const RELIEFS = {
 const DE = { raie: 'poil', tache: 'poil', rosette: 'poil', anneau: 'lisse' };
 
 export function creeBetes(THREE, N, { calme = false } = {}) {
-  const V3 = THREE.Vector3, tous = [], rot = new THREE.Matrix4(); let niveau = 0;
+  const V3 = THREE.Vector3, tous = [], rot = new THREE.Matrix4(), rotM = new THREE.Matrix4(); let niveau = 0;
   const lin = c => new THREE.Color(c);
 
   /** Ajoute nos lignes après celles de la nature (brume, bord clair), qui restent les mêmes pour tout le paysage. */
@@ -112,7 +112,7 @@ export function creeBetes(THREE, N, { calme = false } = {}) {
   }
 
   // ---------------------------------------------------------------- les yeux
-  const globe = new THREE.SphereGeometry(1, 26, 18); globe.rotateZ(-Math.PI / 2);      // les pôles vers l'avant : la prunelle est lisse
+  const globe = new THREE.SphereGeometry(1, 24, 10, 0, Math.PI * 2, 0, Math.PI * .6); globe.rotateZ(-Math.PI / 2);      // le pôle vers l'avant : la prunelle est lisse ; l'arrière, enfoncé dans la tête, ne se voit jamais
   /** Un œil : le globe, l'iris rayé, la prunelle, le ciel et le soleil qui s'y reflètent, et deux paupières. x : vers où il regarde, y : le haut. */
   function matiereOeil(E, U) {
     const m = N.habille(new THREE.MeshLambertMaterial({ color: 0xffffff }), { peau: { finesse: .01, force: .0 } }), bi = E.plein ? '1.3' : '.72';      // l'iris d'un reptile remplit tout l'œil : pas de blanc
@@ -149,8 +149,9 @@ export function creeBetes(THREE, N, { calme = false } = {}) {
     for (let y = 0; y < H; y++) for (let x = 0; x < L; x++) { let a = 0, c = .9; const v = y / (H - 1), u = x / (L - 1); for (const [x0, dx, h, l] of B) { const w = l * (1 - v / h * .85), k = Math.max(0, 1 - Math.abs(u - x0 - dx * v * v) / Math.max(w, .001)); if (v < h && k > a) { a = k; c = .88 + .12 * ((x0 * 37) % 1); } } if (v < .12) a = Math.max(a, 1 - Math.abs(u - .5) * 2.1); const i = (y * L + x) * 4; d[i] = d[i + 1] = d[i + 2] = 255 * c; d[i + 3] = Math.min(255, a * 380); }
     brins = new THREE.DataTexture(d, L, H, THREE.RGBAFormat); brins.magFilter = THREE.LinearFilter; brins.minFilter = THREE.LinearMipmapLinearFilter; brins.generateMipmaps = true; brins.needsUpdate = true; return brins;
   }
+  // le bord des mèches est fondu par l'anticrénelage (alphaToCoverage) ; le mélange garde l'opacité de l'image, sinon la page se verrait à travers
   function matierePoils(U) {
-    const m = N.habille(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: textureBrins(), alphaTest: .34, alphaToCoverage: true }), {});
+    const m = N.habille(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: textureBrins(), alphaTest: .34, alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }), {});
     return ajoute(m, 'Bpoils', U, s => {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + SOUFFLE.tete).replace('#include <begin_vertex>', '#include <begin_vertex>' + SOUFFLE.geste);
       s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')      // une mèche s'éclaire comme la peau dessous, pas face par face
@@ -192,20 +193,21 @@ export function creeBetes(THREE, N, { calme = false } = {}) {
       const U = { uSouffleB: { value: 0 }, uTroncB: { value: new THREE.Vector4(v.x, v.y * .92, 0, Math.max(L * .2, .01)) }, uTailleB: { value: 1 / Math.max(.01, v.y) } };
       peau.material = matierePeau(E, U); const mats = [peau.material], yeux = [];
       const UO = { uIris: { value: lin(E.iris) }, uFondO: { value: lin(E.fond) }, uPeauO: { value: new THREE.Color(.2, .2, .2) }, uBordO: { value: lin(E.bord || '#1a1210') }, uOeil: { value: new THREE.Vector4(E.prunelle[0], E.prunelle[1], E.lourde, 0) }, uRegardO: { value: new THREE.Vector2() } }, mo = os.oeilG ? matiereOeil(E, UO) : null; if (mo) mats.push(mo);
-      const cilsPoses = [];
+      const poses = [];
       for (const c of ['G', 'D']) {
         const o = os['oeil' + c]; if (!o) continue; const r = o.userData.r || L * .01, C = o.getWorldPosition(new V3()), D = new V3(0, 1, 0).applyQuaternion(o.getWorldQuaternion(new THREE.Quaternion())).normalize();
-        racine.worldToLocal(C); yeux.push(C.clone()); const H = new V3(0, 1, 0).addScaledVector(D, -D.y).normalize(), Z = new V3().crossVectors(D, H), m = new THREE.Mesh(globe, mo); m.name = 'oeil'; m.castShadow = false; m.raycast = () => {};
-        m.matrixAutoUpdate = false; const place = new THREE.Matrix4().makeBasis(D, H, Z).scale(new V3(r, r, r)).setPosition(C); m.matrix.copy(os.tete.matrixWorld).invert().multiply(racine.matrixWorld).multiply(place); os.tete.add(m);
-        if (E.cils) { const k = new THREE.Mesh(cils, matCils); k.matrixAutoUpdate = false; k.matrix.copy(m.matrix); k.name = 'cils'; k.raycast = () => {}; os.tete.add(k); cilsPoses.push([k, m.matrix.clone()]); }
+        racine.worldToLocal(C); yeux.push(C.clone()); const H = new V3(0, 1, 0).addScaledVector(D, -D.y).normalize(), Z = new V3().crossVectors(D, H), m = new THREE.Matrix4(); const place = new THREE.Matrix4().makeBasis(D, H, Z).scale(new V3(r, r, r)).setPosition(C); m.copy(os.tete.matrixWorld).invert().multiply(racine.matrixWorld).multiply(place); poses.push(m);
       }
+      // les deux yeux se dessinent d'un seul coup, les cils aussi
+      const paire = (geo, mat, nom) => { const m = new THREE.InstancedMesh(geo, mat, poses.length); poses.forEach((p, i) => m.setMatrixAt(i, p)); m.computeBoundingSphere(); m.name = nom; m.castShadow = false; m.raycast = () => {}; os.tete.add(m); return m; };
+      if (poses.length) paire(globe, mo, 'oeil'); const lesCils = E.cils && poses.length ? paire(cils, matCils, 'cils') : null;
       if (yeux.length) {                                       // la paupière prend la couleur de la peau autour de l'œil
         const p = g.attributes.position, c = g.attributes.color; let k = [0, 0, 0], n = 0; const r = (os.oeilG.userData.r || L * .01) * 2.6; for (let i = 0; i < p.count; i++) if (v.fromBufferAttribute(p, i).distanceTo(yeux[0]) < r) { k = [k[0] + c.getX(i), k[1] + c.getY(i), k[2] + c.getZ(i)]; n++; }
         if (E.paupiere) UO.uPeauO.value.set(E.paupiere); else if (n) UO.uPeauO.value.setRGB(k[0] / n, k[1] / n, k[2] / n);
       }
       const poils = E.poils ? seme(id, peau, E.poils, U, yeux) : null; if (poils) { mats.push(poils.material); poils.userData.n = poils.geometry.index.count; }
-      const h = { mats, poils, souffle: x => { U.uSouffleB.value = x; }, paupiere: k => { if (E.sansPaupiere) return; UO.uOeil.value.w = k; for (const [c, m] of cilsPoses) { c.matrix.copy(m).multiply(rot.makeRotationZ(-k * .9)); c.matrixWorldNeedsUpdate = true; } }, regard: (x, y) => UO.uRegardO.value.set(x, y) };
-      h.cils = cilsPoses.map(k => k[0]); h.fin = false; h.cil = true;
+      const h = { mats, poils, souffle: x => { U.uSouffleB.value = x; }, paupiere: k => { if (E.sansPaupiere) return; UO.uOeil.value.w = k; if (lesCils && lesCils.userData.k !== k) { lesCils.userData.k = k; rot.makeRotationZ(-k * .9); poses.forEach((p, i) => lesCils.setMatrixAt(i, rotM.copy(p).multiply(rot))); lesCils.instanceMatrix.needsUpdate = true; } }, regard: (x, y) => UO.uRegardO.value.set(x, y) };
+      h.cils = lesCils ? [lesCils] : []; h.fin = false; h.cil = true;
       // grand = hauteur de l'animal divisée par sa distance : de loin, les poils et les cils ne se voient plus, on ne les dessine pas (une petite marge évite qu'ils clignotent)
       h.vu = grand => { const seuil = niveau < 2 ? .07 : .12, fin = grand < seuil * (h.fin ? 1.15 : 1); if (fin !== h.fin) { h.fin = fin; regle(h); } const c = grand > (h.cil ? .23 : .26); if (c !== h.cil) { h.cil = c; for (const k of h.cils) k.visible = c; } };
       tous.push(h); regle(h); return h;

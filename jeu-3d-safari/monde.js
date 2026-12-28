@@ -285,9 +285,10 @@ function semeHerbes(al) {
       const y = hauteur(p.x, p.z); if (y < EAU + .06) continue;
       if (petits.some(a => a.milieu === m && Math.hypot(a.dr - dr, a.s - s) < (a.tour ? a.tour[0] : 1.2) + .5)) continue;
       const clair = Math.abs(s) < 15 && dr > -14 && dr < 21, e = (sorte === 2 && clair ? .55 : clair && dr > 0 ? .72 : 1) * (.7 + al() * .6);
-      L.push({ x: p.x, y: y - .02, z: p.z, e, r: al() * TAU, c: teintes[Math.floor(al() * teintes.length)] });
+      L.push({ loin: sorte !== 3 && (sorte === 2 || Math.abs(dr) > 7 && Math.hypot(dr + 10, s) > 16), x: p.x, y: y - .02, z: p.z, e, r: al() * TAU, c: teintes[Math.floor(al() * teintes.length)] });
     }
-    const im = N.seme(N.plantes.herbe(forme), L, { allege: true, nom: 'herbe' }); herbes[m].add(im);
+    // de loin (l'appareil se tient en dedans de la piste, à l'affût), un brin n'est qu'un trait : un triangle suffit. Au bord de la piste, tous restent entiers.
+    const loin = L.filter(p => p.loin), pres = L.filter(p => !p.loin); if (loin.length) herbes[m].add(N.seme(N.plantes.herbe({ ...forme, large: forme.large * .85, loin: true }), loin, { allege: true, nom: 'herbe' })); if (pres.length) herbes[m].add(N.seme(N.plantes.herbe(forme), pres, { allege: true, nom: 'herbe' }));
   }
 }
 

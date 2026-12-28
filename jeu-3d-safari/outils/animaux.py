@@ -617,7 +617,7 @@ VIPERE = dict(
     nom='vipere', cible=0,
     corps=[(x, max(b, .0068) if x > .28 else b, w, h, b, 2.15) for x, w, h, b in _V],
     os=chaine(['bassin'] + [f'c{i:02d}' for i in range(1, 18)] + ['cou1', 'tete'], _O + [10.6, 17], None),
-    yeux=[(.2710, .0158, .0031, .66, .45)], phase=lambda v: (0, 0), tisse=vipere_tisse,
+    yeux=[(.2710, .0158, .0029, 1.0, .45)], phase=lambda v: (0, 0), tisse=vipere_tisse,
     coul=dict(dos=lin('#d9b47a'), flanc=lin('#e6c690'), ventre=lin('#f6e8c8')), extras=vipere_extras, pattes=[])
 
 
