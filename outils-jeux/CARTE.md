@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 134 jeux sur 13 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 134 jeux sur 14 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -79,7 +79,6 @@
 - `partitions` (Musique et arts) Jouer une chanson au piano, du plus simple au concert.
 - `jeu-orchestre` (Musique et arts) Reconnaître les instruments et jouer ensemble.
 - `jeu-solfege` (Musique et arts) Lire les notes et les durées.
-- `jeu-danse` (Vivre et grandir) Sentir la pulsation, apprendre des pas, composer. Au-delà du programme.
 - `jeu-ensemble` (Techniques et numérique) Tenir sa partie dans un orchestre, suivre ou donner le temps. Au-delà du programme.
 - `jeu-carnet-musique` (Musique et arts) Préparer son cours de musique, cinq minutes par jour. Au-delà du programme.
 - `jeu-instruments` (Techniques et numérique) Jouer de huit instruments, et comprendre les cordes du monde. Au-delà du programme.
@@ -155,18 +154,22 @@
 - `jeu-3d-egypte` (Histoire et géographie) Le Nil, le chantier d’une pyramide, l’écriture.
 - `jeu-calendrier` (Mesurer) Les jours, les mois, les saisons.
 
-## Bouger, sortir
+## Sport
+
+- `jeu-olympiades` (Vivre et grandir) Courir, sauter, lancer, et le franc jeu.
+- `jeu-sports` (Vivre et grandir) Huit sports du monde : le geste, son histoire, le franc jeu. Au-delà du programme.
+- `jeu-danse` (Vivre et grandir) Sentir la pulsation, apprendre des pas, composer. Au-delà du programme.
+- `jeu-karate` (Vivre et grandir) Se tenir, se maîtriser, retenir une suite de gestes. Culture, au-delà du programme.
+- `jeu-baignade` (Vivre et grandir) Cinq eaux, une main de réflexes. Ne remplace pas une leçon de natation.
+
+## Sortir
 
 - `jeu-sorties` (Vivre et grandir) Grimper avec ses pieds, régler un carrefour, puis essayer en vrai. Au-delà du programme.
 - `jeu-3d-luxembourg` (Formes et espace) Équilibrer une arche, mesurer avec ses pas ou une chute, sortir d’un labyrinthe.
 - `jeu-3d-tour` (Formes et espace) Mesurer par l’ombre ou les marches, étudier une chute, faire grandir le fer.
 - `jeu-spectacle` (Vivre et grandir) Connaître une œuvre, dire et défendre son avis. Au-delà du programme.
-- `jeu-sports` (Vivre et grandir) Huit sports du monde : le geste, son histoire, le franc jeu. Au-delà du programme.
-- `jeu-karate` (Vivre et grandir) Se tenir, se maîtriser, retenir une suite de gestes. Culture, au-delà du programme.
-- `jeu-olympiades` (Vivre et grandir) Courir, sauter, lancer, et le franc jeu.
 - `jeu-route` (Vivre et grandir) Traverser, lire les panneaux, rouler à vélo.
 - `jeu-aeroport` (Techniques et numérique) Pourquoi un avion vole, et comment on le guide.
-- `jeu-baignade` (Vivre et grandir) Cinq eaux, une main de réflexes. Ne remplace pas une leçon de natation.
 
 ## Noël
 
