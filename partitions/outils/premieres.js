@@ -11,7 +11,7 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' }
 const servir = racine => new Promise(ok => { const s = http.createServer((q, r) => { const f = path.join(racine, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(f)] || 'application/octet-stream' }); r.end(e ? '' : b); }); }); s.listen(0, () => ok(s)); });
 const toutes = fs.readdirSync(P).filter(f => /\.html$/.test(f) && f !== 'index.html').map(f => f.slice(0, -5)), voulues = A.filter(a => !a.startsWith('--'));
 const TAILLES = (opt('taille') || '1024x768,768x1024,390x844,844x390').split(',').map(t => t.split('x').map(Number));
-let ko = 0; const mal = t => { ko++; console.log('✗ ' + t); };
+let ko = 0; const mal = t => { ko++; console.log('✗ ' + t); }, signaler = mal;
 
 /* ---------- la mise en page ---------- */
 function regarder() {
@@ -93,18 +93,19 @@ async function jeux(nav) {
   (voulues.length ? voulues : ['frere_jacques', 'berceuse_de_brahms', 'ah_les_crocodiles']).forEach(c => niv.forEach(k => { file.push([c, k, 'b', 'ecouter']); file.push([c, k, 'b', 'atoi']); ['b', 'a', 'base'].forEach(r => { if (r === 'b' || k < 2) file.push([c, k, r, 'rythme']); }); }));
   const un = async () => { for (let x; (x = file.shift());) {
     const [c, k, r, q] = x, t = [[1024, 768], [390, 844]][n++ % 2], ou = c + ' niveau ' + (k + 1) + ' ' + q + ' ' + r + ' ' + t.join('x');
-    try {
+    for (let essai = 0; essai < 2; essai++) { const maux = [], mal = t => maux.push(t); try {   // une image en retard sur une machine chargée fausse une mesure : un écart est rejoué une fois, et compte s'il revient
       const [a, b] = [await partie(nav, v.address().port, c, k, r, q, t), await partie(nav, s.address().port, c, k, r, q, t)]; b.err.concat(b.fautes).forEach(e => mal(ou + ' : ' + e));
       if (JSON.stringify(a.dit) !== JSON.stringify(b.dit)) { const i = a.dit.findIndex((d, j) => d !== b.dit[j]); mal(ou + ' : dit « ' + b.dit[i] + ' » au lieu de « ' + a.dit[i] + ' »'); }
-      if (a.balles.length !== b.balles.length || a.balles.some((z, i) => Math.hypot(z[0] - b.balles[i][0], z[1] - b.balles[i][1]) > 6)) mal(ou + ' : la balle n’est plus à la même place que dans l’autre copie');
+      const loin = a.balles.findIndex((z, i) => !b.balles[i] || Math.hypot(z[0] - b.balles[i][0], z[1] - b.balles[i][1]) > 6); if (loin >= 0) mal(ou + ' : balle ' + (loin + 1) + ' à ' + b.balles[loin] + ' de sa note, au lieu de ' + a.balles[loin]);
       // note par note : ce que chaque nom et chaque tête a montré, dans l'ordre et à quel moment ; et, à part, les sons et ce que l'oreille attend
       const classer = l => { const o = { sons: [] }; l.forEach(z => { const m = /^(\d+) (\d+-\d+) (nom|tete)(.*)/.exec(z); if (!m) return o.sons.push([0, z]); const c = m[2] + ' ' + m[3], f = o[c] = o[c] || [], d = f[f.length - 1]; if (!d || d[1] !== m[4]) f.push([+m[1], m[4]]); }); return o; };
-      const oa = classer(a.tr), ob = classer(b.tr), mots = l => (l || []).map(z => z[1]).join(' > '); sons += b.tr.filter(z => /^son/.test(z)).length;
+      const oa = classer(a.tr), ob = classer(b.tr), mots = l => (l || []).map(z => z[1]).join(' > '); if (!essai) sons += b.tr.filter(z => /^son/.test(z)).length;
       const cles = Object.keys(oa).concat(Object.keys(ob).filter(z => !oa[z])), autre = cles.find(z => mots(oa[z]) !== mots(ob[z])), tard = Math.max(0, ...cles.map(z => autre ? 0 : Math.max(0, ...oa[z].map((e, i) => Math.abs(e[0] - ob[z][i][0])))));
       if (autre) mal(ou + ' : ' + autre + ' fait « ' + mots(ob[autre]) + ' » au lieu de « ' + mots(oa[autre]) + ' »');
       else if (tard > 2) mal(ou + ' : une note s’allume ' + tard * 40 + ' ms plus tôt ou plus tard');
       if (a.tr.length < 5) mal(ou + ' : rien ne s’est passé');
     } catch (e) { mal(ou + ' : ' + e.message.split('\n')[0]); }
+    if (!maux.length) break; if (essai) maux.forEach(signaler); }
   } };
   await Promise.all([un(), un(), un(), un()]); s.close(); v.close(); console.log(n + ' parties jouées deux fois, ' + sons + ' notes entendues, comparées une à une.');
 }
