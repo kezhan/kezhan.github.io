@@ -34,7 +34,7 @@
 
   /* ---------- l'accueil : le défi du jour ---------- */
   function accueil(n, x, muet) {
-    var e = etat().encours, d; jour = n; autre = !!x; d = defi = autre ? C.rechange(n) : C.du(n); ecran('accueil'); titre('Un défi chaque jour');
+    var e = etat().encours, d; jour = n; autre = !!x; d = defi = x && x.i ? x : autre ? C.rechange(n) : C.du(n); ecran('accueil'); titre('Un défi chaque jour');
     var h = phrase('p', 'quand', autre ? 'Un autre défi, pour aujourd’hui' : n === aujourd ? P('Le défi du ' + J.enLettres(n)) : P(nomJour(n) + ' : tu peux le faire aujourd’hui')); h.id = 'quand';
     phrase('h1', '', d.n); phrase('p', 'etonne', d.e);
     var u = el('ul', 'infos'); [['matiere', D.MATIERES[d.m][0]], ['temps', duree(d.t)]].concat(d.g ? [['grand', 'Avec un grand']] : []).forEach(function (z) { u.appendChild(el('li', z[0], z[1])); }); $('texte').appendChild(u);
@@ -161,6 +161,7 @@
     var l = el('div', 'versions'); a = el('div', 'version lo moi'); a.appendChild(el('b', '', 'Et encore plus loin')); a.appendChild(el('span', '', d.lo)); l.appendChild(a); z.appendChild(l);
     a = el('a', 'clair creuser', d.cr[1]); a.href = '../' + d.cr[0] + '/' + (d.cr[2] ? '#' + d.cr[2] : ''); z.appendChild(a);
     if (d.li[1]) { a = el('a', 'clair creuser idee', 'L’idée du livre, en dessins'); a.href = '../jeu-notions/#' + d.li[1]; z.appendChild(a); }
+    a = el('a', 'clair creuser', 'À quoi ça ressemble ?'); a.href = '../univers/#f:' + d.i; z.appendChild(a);
     if (j) { var m = el('div', 'grandvu'); z.appendChild(m); J.charger(window.Missions ? [] : ['../joueurs/missions.js'], function () { if (m.isConnected) montrerGrand(m, j); }); }
     var b = bouton('doux', 'Mon carnet', function () { S.bruit('pas'); location.hash = 'carnet'; }); $('suite').appendChild(b); suivre('Fini !', function () { S.bruit('choix'); location.hash = ''; }); dire('Bravo, défi relevé ! Et encore plus loin : ' + d.lo + (j ? ' Tu peux aussi montrer ton défi à un grand.' : ''));
   }
@@ -186,8 +187,9 @@
   }
 
   /* ---------- aller et venir : le bouton « retour » de la tablette marche ---------- */
-  var ignorer = false, premier = true;
-  function route() { if (ignorer) { ignorer = false; return; } var n = J.numero(new Date()); if (n !== aujourd) { if (jour === aujourd) jour = n; aujourd = n; if (jour < n - PASSES) jour = n; } if (location.hash === '#carnet') relire(); else { if (location.hash === '#faire') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* adresse gardée */ } } accueil(jour, autre, false); } premier = false; }
+  // une adresse #lune ouvre ce défi-là (l'univers y mène) ; en repartant, on retrouve celui du jour
+  var ignorer = false, premier = true, vise = null;
+  function route() { if (ignorer) { ignorer = false; return; } var n = J.numero(new Date()); if (n !== aujourd) { if (jour === aujourd) jour = n; aujourd = n; if (jour < n - PASSES) jour = n; } if (location.hash === '#carnet') relire(); else { if (location.hash === '#faire') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* adresse gardée */ } } var d = D.un(location.hash.slice(1)); if (vise && !d) autre = false; vise = d; accueil(jour, d || autre, false); } premier = false; }
   // la réponse de la page vient sous les yeux, au-dessus des boutons du bas
   $('gestes').addEventListener('click', function () { var r = document.querySelector('#gestes .retour'); if (r && r.textContent && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' }); });
   window.addEventListener('hashchange', route); $('maison').addEventListener('click', function () { S.bruit('pas'); if (location.hash) location.hash = ''; else route(); });

@@ -107,7 +107,14 @@ export async function corps(j, o = {}) {
   objet.traverse(x => { if (x.isMesh) { x.castShadow = x.receiveShadow = true; x.frustumCulled = false; } });
 
   const poser1 = (n, v, q, e) => { os[NO[n]].matrix.compose(v, q, e || UN); }, vers = (q, a, b) => _q.setFromUnitVectors(a, b).clone().multiply(q), demi = (a, b) => a.clone().slerp(b, 0.5);
-  let t = 0, dernierA = 0; const rT = ressort(3, 2.6, 0.5), rY = ressort(1, 3.2, 0.35), rA = ressort(1, 2.2, 0.45);
+  let t = 0, dernierA = 0, actif = 0, coup = 0, avantP = null; if (danse) p.mine('doux'); const rT = ressort(3, 2.6, 0.5), rY = ressort(1, 3.2, 0.35), rA = ressort(1, 2.2, 0.45);
+  // le visage suit l'effort : au dojo, il se concentre dès qu'il bouge et ouvre la bouche au moment du coup ; en danse, il sourit, et regarde la main qui monte
+  function visage(P, dt) {
+    let v = 0, haut = null; ['G', 'D'].forEach(c => { const m = membres[c].m; v = max(v, Math.hypot(m.v[0], m.v[1], m.v[2])); if (avantP) v = max(v, Math.hypot(...[0, 1, 2].map(i => P['p' + c][i] - avantP[c][i])) / dt); if (!haut || m.x[1] > haut.x[1]) haut = m; }); avantP = { G: P.pG.slice(0, 3), D: P.pD.slice(0, 3) };
+    actif = v > 0.5 ? 1.4 : actif - dt; coup -= dt;
+    if (danse) { p.mine(P.b[1] > 1.02 ? 'joie' : 'doux'); if (actif > 0 && haut.x[1] > 0.3) p.regarder(haut.x[0] * 1.6, (haut.x[1] - 0.35) * 1.8, 0.4); return; }
+    p.mine(actif > 0 ? 'concentre' : 'calme'); if (v > 3.1 && coup < -0.25) { coup = 0.3; p.mine('effort', 0.3); } if (actif > 0) p.regarder(0, 0, 0.4);
+  }
   function poser(P, dt = 0) {
     t += dt; const vie = dt > 0 ? 1 : 0, sou = sin(t * 1.75), b = V(P.b[0] + sin(t * 0.83) * 0.005 * vie, P.b[1] + sou * 0.0035 * vie, P.b[2]), a = P.a, F = Q().setFromAxisAngle(HAUT, a), H = Q().setFromAxisAngle(HAUT, a + P.v), T = H.clone().multiply(_q.setFromAxisAngle(AX, P.p + sou * 0.008 * vie)), B = Q().setFromAxisAngle(HAUT, a + P.v * 0.85), elan = rY.suivre([P.b[1]], dt)[0] - P.b[1], gonfle = 1 + elan * 0.55;
     if (abs(a - dernierA) > 3) rA.caler(); dernierA = a; const retard = rA.suivre([a], dt)[0] - a;
@@ -123,7 +130,7 @@ export async function corps(j, o = {}) {
     });
     pans.forEach(m => { const u = m.userData, g = (P.gG && P.pG[1] > 0.1) || (P.gD && P.pD[1] > 0.1) ? 0.5 : 0, r = u.r.suivre([u.s * 0.2 - retard * 1.2, -0.12 - g - elan * 5], dt); m.rotation.set(r[1], 0, r[0]); });
     if (queue) { const q = qd.p, W = B; for (let i = 0; i < q.length; i++) { const rep = V(q[i][0] + sin(t * 1.9 - i * 0.55) * 0.011 * i * vie, q[i][1], q[i][2]).applyQuaternion(W).add(b), n = queue.n[i], v = queue.v[i]; if (rep.y < 0.09) rep.y = 0.09; if (i === 0 || queue.neuf || dt <= 0) { n.copy(rep); v.set(0, 0, 0); } else { const pas = Math.ceil(dt / 0.008), h = dt / pas, w = 26 - i * 2.4; for (let k = 0; k < pas; k++) { v.addScaledVector(_v.copy(rep).sub(n), w * w * h).multiplyScalar(max(0, 1 - 0.75 * w * h)); n.addScaledVector(v, h); } } if (i) { _v.copy(n).sub(queue.n[i - 1]).setLength(queue.L[i]); n.copy(queue.n[i - 1]).add(_v); } } queue.neuf = false; for (let i = 0; i < q.length; i++) { _v.copy(queue.n[max(0, i - 1)]).sub(queue.n[min(q.length - 1, i + 1)]).normalize(); queue.os[i].matrix.compose(queue.n[i], Q().setFromUnitVectors(V(0, 0, 1).applyQuaternion(W), _v).multiply(W), UN); } }
-    p.temps(dt); p.parties.tete.rotation.set(0, 0, 0);
+    if (dt > 0) visage(P, dt); p.temps(dt); p.parties.tete.rotation.set(0, 0, 0);
   }
   return { objet, poser, ceinture: c => cein.color.set(c), sourire: () => p.jouer('saute'), tete };
 }
