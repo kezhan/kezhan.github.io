@@ -26,6 +26,9 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 | Changer de joueur sans rien perdre | `node joueurs/outils/changer.js` |
 | L'accueil du cahier, sa carte des familles et ses ponts entre lignes (`jeu-programme/familles.js`) | `node jeu-programme/outils/chemin.js` |
 | Les gestes du cahier au vrai doigt : fils tirés, casiers, escalier, signe « reprendre » (`jeu-programme/parlants.css`) | `node jeu-programme/outils/parlants.js` |
+| Le poids du site publié (900 Mo au plus, aucun dossier de captures) | `node outils-jeux/poids.js`, `--fichiers` pour les plus gros |
+| Une image PNG en WebP, la même au pixel près | `python3 outils-jeux/webp.py fichier.png`, puis changer les appels |
+| Les chansons rangées serrées se déplient à l'identique | `node partitions/outils/gravures.js` |
 | Chercher et vérifier une vidéo | `python3 outils-jeux/youtube.py "…"` |
 | Les phrases luxembourgeoises et leurs sons | `node jeu-langues/outils/phrases_lod.js` |
 | L'icône de l'application | `node jeux/outils/icone.js ilot-nature` |
@@ -47,6 +50,10 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 
 - Une voix de synthèse dit mal un son ou une syllabe seuls (« f », « ch »). Passer par de vrais mots : chat et pot font chapeau, noix sans son début donne oie, « le son du début de fusée » (`jeu-programme/exos-lg.js`, contrôlé par son `verifier.js`).
 - Dans le cahier, une vignette « @mot » (`signes.js`) ne connait que les dessins d'`images-fr.js` : un autre mot donne un rond vide. `outils/chemin.js` ne le voit que si deux ronds vides se suivent dans la même classe : regarder la page.
+
+- Une image nouvelle arrive en WebP, à deux fois sa taille à l'écran, pas plus. Le moteur 3D ne se recopie pas : `jeu-3d-chateau/lib/three-gltf.min.js` ou `ile-des-jeux/lib/` servent à tous.
+- Les captures d'un robot vont dans un dossier hors du dépôt : « - » passé comme dossier a mis 118 Mo en ligne.
+- Un nom de fichier introuvable dans le code n'est pas un fichier inutile : Académia, le musée et les langues fabriquent leurs noms (`chose_${région}_${id}`). Aucun orphelin prouvé le 28 décembre 2026.
 
 ## Ce qui plaît et ce qui a déplu
 - A plu : les bouliers, la balance, l'avion ; les objets qui évoluent vers un but ; comprendre une date par ce qui l'entoure ; le côté « réseau de savoirs » quand on peut zoomer.
