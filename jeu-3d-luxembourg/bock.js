@@ -1,6 +1,6 @@
 /* Les casemates du Bock : une galerie creusée dans le rocher. Trois secrets : mesurer avec du temps, voir sans être vu, sortir d'un labyrinthe.
  * Le lieu en 3D : monde-bock.js ; les calculs et les textes : secrets-bock.js ; le déroulé commun : joueurs/secrets3d.js. Gardé : comme le pont (luxembourg-v1). */
-import { ouvrir } from './monde-bock.js?v=1';
+import { ouvrir } from './monde-bock.js?v=2';
 import { surPlace } from './surplace.js?v=1';
 import { jouer } from '../joueurs/secrets3d.js?v=2';
 const S = window.Secrets, CLE = 'luxembourg-v1'; let M = null, E = null;

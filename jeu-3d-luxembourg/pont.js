@@ -1,7 +1,7 @@
 /* Le pont Adolphe : au fond de la vallée de la Pétrusse, sous le pont Adolphe. Trois secrets ici, et trois choses à finir sur place.
  * Le lieu en 3D : monde-pont.js ; les calculs et les textes : secrets-pont.js ; le déroulé commun : joueurs/secrets3d.js.
  * Gardé : luxembourg-v1 { faits } ; luxembourg-v1-journal { muet, vrai: { pas: [nombre, centimètres], arches: 1, tram: 1 } }. Ce que l'enfant déclare avoir fait là-bas attend le oui d'un parent (joueurs/missions.js). */
-import { ouvrir, LIEUX, THREE, V } from './monde-pont.js?v=2';
+import { ouvrir, LIEUX, THREE, V } from './monde-pont.js?v=3';
 import { surPlace } from './surplace.js?v=1';
 import { jouer } from '../joueurs/secrets3d.js?v=2';
 const S = window.Secrets, CLE = 'luxembourg-v1'; let M = null, E = null;

@@ -3495,6 +3495,15 @@ Les pages elles-mêmes sont fermées à cette machine : lues par extraits de rec
 | 72 femmes de science proposées en janvier 2026, dont Sophie Germain, absente en 1889 | confirmé ; savoir où cela en est avant d’en dire plus | [toureiffel.paris](https://www.toureiffel.paris/en/news/works/72-names-women-science-proposals-revealed) |
 | Thalès et l’ombre de la pyramide : Pline, Plutarque | une tradition : le jeu dit « on raconte » | [APMEP](https://bibnum.publimath.fr/AAB/AAB21014.pdf) |
 
+| Les étages : grand vide au milieu du premier, bordé d’un plancher de verre large de 1,85 m ; côté 70,69 m, 4 200 m² | confirmé, une source chacun | [Structurae](https://structurae.net/fr/ouvrages/tour-eiffel), [Sud Ouest, repris par la FedEpl](https://lesepl.fr/epl-en-action/du-verre-pour-la-dame-de-fer-2/?pdf=77283) |
+| 327 marches jusqu’au premier étage, 347 jusqu’au deuxième | le site officiel ; ailleurs 328, 345 ou 360 | [toureiffel.paris](https://toureiffel.paris/en/news/visit/take-stairs-and-discover-eiffel-tower-new-way) |
+| Un rivet posé à chaud serre en refroidissant ; quatre ouvriers : chauffer, tenir, former la tête, frapper | confirmé | [toureiffel.paris](https://toureiffel.paris/en/the-monument/history), [Universalis](https://www.universalis.fr/encyclopedie/tour-eiffel/) |
+| Eiffel étudie des chutes le long d’un câble, du deuxième étage (115,7 m), jusqu’à 40 m/s, en 1903 | confirmé ; ailleurs 1903 à 1905 | [Reflets de la physique](https://www.refletsdelaphysique.fr/articles/refdp/pdf/2020/02/refdp202065p30.pdf), [ASME](https://www.asme.org/) |
+| Le fer s’allonge de 12 millionièmes par degré ; la tour grandit de 12 à 15 cm l’été selon une source, 20 selon une autre | le jeu calcule 14 cm pour 300 m de fer et 40 degrés | [Futura](https://www.futura-sciences.com/planete/questions-reponses/monuments-tour-eiffel-change-t-elle-taille-12124/) |
+| Escalier agréable : 2 × hauteur + profondeur = 63 cm (60 à 64) | confirmé ; l’auteur est discuté, le jeu dit « une vieille règle d’architecte » | [Futura](https://www.futura-sciences.com/maison/questions-reponses/maison-choisir-escalier-confortable-9517/) |
+
+- **Calculé pour les étages** : les deux boules de fer (1 et 10 kg) tombent avec le frein de l’air, 4,94 s et 4,90 s ; la caisse de 10 kg sous sa toile (coefficient 1,4) ; l’horizon, 3,57 × racine de la hauteur, sans la réfraction ; la Terre ronde du dessin est bien trop petite, et le jeu le dit.
+- **Arrangé pour les étages** : les pavillons, le vide au milieu du deuxième étage, la potence des boules (dessinées 2,2 fois plus grosses), l’escalier du socle, la table d’horizon, le thermomètre et la tige du sommet.
 - **Calculé** : le soleil d’un jour de juin à 48,86° de latitude ; la solidité des charpentes (rang de la matrice de rigidité) ; `verifier.js` refait tout.
 - **Arrangé** : les rues voisines sont un parc, pour voir l’ombre se poser ; le détail des poutres, les immeubles, le palais et l’École militaire sont simplifiés. Le métier de chaque savant est une connaissance courante, à relire.
 - **De jour seulement** : l’éclairage de nuit de la tour est protégé, on ne l’imite pas.
