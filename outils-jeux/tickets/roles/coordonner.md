@@ -13,6 +13,8 @@ Départ : `claude/sleepy-cerf-iyi4ri` ou `master` ; arrivée : `claude/ticket-xx
 2. `bash outils-jeux/reunion/controles.sh BASE` avec, en plus, les robots du jeu à quatre tailles ; `joueurs/outils/ton.js` si le jeu ou son accueil est nouveau ; `outils-jeux/archipel.js 1024x768`, seul, si les îles changent. Attendre la fin avant de publier : une commande coupée n'a rien prouvé.
 3. Regarder les captures. Relire les corrections de faits. Vérifier la licence de chaque image sur sa page.
 4. `bash outils-jeux/publier.sh`. Là où kezhan.github.io est fermé, sa comparaison finale ne prouve rien : regarder l'état du déploiement.
+   Grouper : réunir plusieurs tickets sur sa branche, puis publier une fois, à peu près une fois par heure au plus (demande de l'auteur, 28 décembre ; il reçoit un courriel à chaque échec). Un seul `git push` sur `master` par publication. Seule une panne en ligne passe avant.
+   Un déploiement en échec : GitHub perd parfois le paquet envoyé (8 passages rouges sur 300 du 24 au 28 décembre). Le déploiement réessaie seul trois fois (`.github/workflows`). S'il reste rouge, attendre la publication suivante ou relancer les travaux en échec ; ne pas pousser un commit vide.
 5. Archiver la session. Dire à l'auteur, en quelques lignes, ce que l'enfant peut faire de nouveau et ce qui n'est pas vérifié.
 
 ## Ce qui a déjà piégé
