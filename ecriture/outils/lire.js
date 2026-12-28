@@ -11,7 +11,9 @@ var MAINS = ['appliqué', 'ordinaire', 'tremblant', 'maladroit', 'petit (6/10)',
 var MOTS = 'chat lune vélo école roi pont loup lapin sapin moulin cadeau fusée maison ruche ours botte bus papi avant sans chez toujours très après longue froides jeux clous nez bijoux chevaux blanches'.split(' ');
 // une feuille de mesure : ce qu'on a écrit, ce qu'on attendait, ce qui a été lu
 function feuille() { return { n: 0, juste: 0, faux: 0, illisible: 0, rates: [], ms: 0 }; }
-function note(R, t, bon, quoi, veut) { var d = Date.now(), r = J.lis(t, bon); R.ms += Date.now() - d; R.n++; R[r.sens === 'rien' ? 'illisible' : r.sens]++; if (r.sens !== veut) R.rates.push(quoi + ' : ' + r.sens + (r.lu ? ' (' + r.lu + ')' : '')); }
+function note(R, t, bon, quoi, veut) { var d = Date.now(), r = J.lis(t, bon); R.ms += Date.now() - d; R.n++; R[r.sens === 'rien' ? 'illisible' : r.sens]++; if (veut === 'juste' && r.sens === 'juste') forme(R, t, r, quoi); if (r.sens !== veut) R.rates.push(quoi + ' : ' + r.sens + (r.lu ? ' (' + r.lu + ')' : '')); }
+// après une réponse juste, le maître regarde la forme (ecriture.js, formeApres) : sur des tracés bien faits, il ne doit presque jamais y trouver à redire, et jamais toucher à « juste »
+function forme(R, t, r, quoi) { var avant = JSON.stringify(r), m = global.Maitre.regarde(t, r.lu, { langue: 'fr' }), d = m.defauts.filter(function (x) { return x.ch && x.trace.length; })[0]; R.formes = (R.formes || 0) + 1; R.repris = (R.repris || 0) + (d ? 1 : 0); R.change = (R.change || 0) + (JSON.stringify(r) !== avant ? 1 : 0); if (d) R.rates.push(quoi + ' : ' + d.texte); }
 function ecrit(m, st, h) { V.graine(g++); return H[h](m, st); }
 function boite(l) { var x0 = 1e9, x1 = -1e9; l.forEach(function (t) { t.forEach(function (p) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); }); }); return [x0, x1]; }
 function enMiroir(l) { var b = boite(l); return l.map(function (t) { return t.map(function (p) { return { x: b[0] + b[1] - p.x, y: p.y }; }); }); }
@@ -50,7 +52,7 @@ var reste = 3, soucis = 0, debut = Date.now(), T = {};
 ['nombres,lettres', 'mots1', 'mots2'].forEach(function (p) {
   var e = cp.spawn(process.execPath, [__filename, '--part=' + p, '--graine=' + GRAINE], { stdio: ['ignore', 'pipe', 'inherit'] }), s = ''; e.stdout.on('data', function (d) { s += d; });
   e.on('close', function (code) {
-    if (code) { soucis++; console.log('✗ mesure interrompue : ' + p); } else JSON.parse(s).forEach(function (o) { Object.keys(o).forEach(function (k) { var a = T[k] = T[k] || feuille(), b = o[k]; Object.keys(b).forEach(function (x) { a[x] = x === 'rates' ? a[x].concat(b[x]) : a[x] + b[x]; }); }); });
+    if (code) { soucis++; console.log('✗ mesure interrompue : ' + p); } else JSON.parse(s).forEach(function (o) { Object.keys(o).forEach(function (k) { var a = T[k] = T[k] || feuille(), b = o[k]; Object.keys(b).forEach(function (x) { a[x] = x === 'rates' ? a[x].concat(b[x]) : (a[x] || 0) + b[x]; }); }); });
     if (!--reste) bilan();
   });
 });
@@ -59,5 +61,6 @@ function bilan() {
     var R = T[k] || feuille(), X = EXIGE[k], pc = function (x) { return R.n ? 100 * R[x] / R.n : 0; }, ok = R.n && (X.juste === undefined || pc('juste') >= X.juste) && (X.jusque === undefined || pc('juste') <= X.jusque) && (X.faux === undefined || pc('faux') <= X.faux) && (X.lus === undefined || pc('faux') >= X.lus); if (!ok) soucis++;
     console.log((ok ? '✓ ' : '✗ ') + k + ' (' + R.n + ') : lus justes ' + pc('juste').toFixed(1) + ' %, lus faux ' + pc('faux').toFixed(1) + ' %, à réécrire ' + pc('illisible').toFixed(1) + ' % ; ' + (R.ms / R.n).toFixed(0) + ' ms'); if (DETAIL || !ok) R.rates.slice(0, DETAIL ? 25 : 6).forEach(function (x) { console.log('     ' + x); });
   });
+  var F = { n: 0, repris: 0, change: 0 }; Object.keys(T).forEach(function (k) { if (!/miroir/.test(k)) { F.n += T[k].formes || 0; F.repris += T[k].repris || 0; F.change += T[k].change || 0; } }); var fb = F.n && 100 * F.repris / F.n <= 3 && !F.change; if (!fb) soucis++; console.log((fb ? '✓ ' : '✗ ') + 'la forme après une réponse juste (' + F.n + ') : reprise à tort ' + (100 * F.repris / F.n).toFixed(1) + ' % (3 au plus), réponse changée ' + F.change);
   console.log((soucis ? '✗ ' + soucis + ' souci(s)' : 'Tout est en ordre') + ', en ' + Math.round((Date.now() - debut) / 1000) + ' s. Tracés fabriqués : aucune vraie main.'); process.exit(soucis ? 1 : 0);
 }

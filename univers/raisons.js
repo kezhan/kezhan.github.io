@@ -1744,5 +1744,38 @@
   de('s:derivegenes', {
     'j:jeu-vivant': 'Tire quelques billes au hasard dans un sac, remplis-le avec les mêmes couleurs, recommence : une couleur finit par disparaître.'
   });
+  de('o:vague', {
+    'j:jeu-grandes-oeuvres': 'Une montagne se cache sous l’écume, minuscule. Entre dans la vague, et retrouve-la à la loupe.'
+  });
+  de('o:rue', {
+    'j:jeu-grandes-oeuvres': 'Tous les toits filent vers un seul point caché. Entre dans cette rue mouillée, et trouve-le du doigt.'
+  });
+  de('o:bain', {
+    'j:jeu-grandes-oeuvres': 'On regarde d’en haut, comme si on était debout à côté. Entre, bouge le cadre, et vois ce qui se perd.'
+  });
+  de('o:coq', {
+    'j:jeu-grandes-oeuvres': 'Une lanterne en bas, et une autre lumière que l’on ne voit pas. Entre, et éteins-les l’une après l’autre.'
+  });
+  de('o:nuit', {
+    'j:jeu-grandes-oeuvres': 'Enlève le jaune, puis le bleu, et regarde ce qui reste du ciel. Entre dans la nuit de Van Gogh.'
+  });
+  de('o:danse', {
+    'j:jeu-grandes-oeuvres': 'Une jambe en l’air, un cercle de feu, et rien ne tombe. Entre, fais le tour, et cherche où va le poids.'
+  });
+  de('o:poteau', {
+    'j:jeu-grandes-oeuvres': 'Une reine porte un roi sans plier. Entre au palais d’Ikere, tourne autour, et cherche qui est le plus grand.'
+  });
+  de('o:proue', {
+    'j:jeu-grandes-oeuvres': 'Un visage regardait la mer, à l’avant d’une pirogue. Entre avec respect, et suis ses spirales du doigt.'
+  });
+  de('o:tunique', {
+    'j:jeu-grandes-oeuvres': 'Des carrés se suivent, et soudain l’un manque. Entre dans ce tissage du Pérou, et retrouve le rythme.'
+  });
+  de('o:fete', {
+    'j:jeu-grandes-oeuvres': 'Des centaines de gens passent le pont, et un bateau est de travers. Entre dans la foule, et choisis ton cadre.'
+  });
+  de('o:gard', {
+    'j:jeu-grandes-oeuvres': 'Monte une arche pierre par pierre, puis enlève le bois. Entre sous le pont du Gard, et regarde-la tenir.'
+  });
   if (typeof module === 'object' && module.exports) module.exports = RAISONS; else racine.RAISONS = RAISONS;
 })(this);

@@ -230,7 +230,8 @@
     var R = A.A.R.map(function (l, k) { mesure(l, Q); l.i = idx[k]; l.boite = l.a >= 0 ? boiteLettre(l, Q, rr) : null; return l; });
     var n = R.length, faibles = R.filter(function (l) { return l.note > S.juste; }), perdues = R.filter(function (l) { return l.a < 0; }), moyenne = 0; R.forEach(function (l) { moyenne += Math.min(4, l.note); }); moyenne /= n;
     var plus = { mal: null, lettres: R.map(function (l) { return { ch: l.ch, rang: l.i, note: +l.note.toFixed(2), boite: l.boite, style: l.v ? l.v.v.s : '' }; }), note: +moyenne.toFixed(3), cout: +mieux.n.toFixed(4), taille: rr.k, pente: rr.p, lien: A.A.lien / Q.length };
-    function R1(avis, code, texte, l) { return rend(avis, code, texte, l, plus); }
+    // o.detail : la pose elle-même (l'encre, les lettres, les marques), pour maitre.js qui la compare au modèle
+    function R1(avis, code, texte, l) { var r = rend(avis, code, texte, l, plus); if (o.detail) r.detail = { R: R, Q: Q, rr: rr, r0: r0, M: M, txt: txt }; return r; }
     if (o.vite) return R1('doute');      // lire.js compare beaucoup de lectures : le coût lui suffit
     function boiteDe(l) { if (l.boite) return l; var k = R.indexOf(l), g = k > 0 && R[k - 1].boite, d = k < n - 1 && R[k + 1].boite, x = g ? g.x1 : d ? d.x0 - 40 : plein.x0; l.boite = { x0: x - 10, x1: x + 40, y0: -100 * rr.k + rr.d, y1: rr.d }; return l; }
 

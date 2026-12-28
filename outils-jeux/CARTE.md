@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 119 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 120 jeux sur 12 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -97,6 +97,7 @@
 - `jeu-philo` (Vivre et grandir) De grandes questions, des arguments, plusieurs voix. Au-delà du programme.
 - `jeu-regards` (Musique et arts) Montrer une même pomme de douze façons, changer un même air. Au-delà du programme.
 - `jeu-ponts` (Formes et espace) Construire, équilibrer, découvrir pourquoi un triangle est solide.
+- `jeu-circuits` (Techniques et numérique) Allumer une ampoule : une boucle fermée.
 
 ## Langues
 
@@ -129,10 +130,10 @@
 - `jeu-pixel` (Formes et espace) Copier sur un quadrillage, faire une symétrie.
 - `jeu-artistes` (Musique et arts) Peindre à la manière des artistes.
 - `jeu-films` (Musique et arts) Voir une œuvre de près, faire bouger une idée, ou comprendre un arc-en-ciel.
+- `jeu-grandes-oeuvres` (Techniques et numérique) Fouiller une œuvre à la loupe, en suivre les lignes, la refaire. Au-delà du programme.
 - `jeu-studio` (Musique et arts) Fabriquer un dessin animé image par image.
 - `jeu-robot` (Techniques et numérique) Donner des ordres précis, corriger ses erreurs.
 - `jeu-atelier-robot` (Techniques et numérique) Prévoir un trajet, programmer un robot en blocs et en Python, trouver l’erreur.
-- `jeu-circuits` (Techniques et numérique) Allumer une ampoule : une boucle fermée.
 - `jeu-engrenages` (Techniques et numérique) Transmettre un mouvement, soulever avec moins d’effort.
 - `jeu-3d-chantier` (Techniques et numérique) Construire une école : leviers, poulies, plans et étapes.
 
@@ -176,6 +177,7 @@
 - **relier** `jeu-solfege`, `jeu-melodies`, `jeu-rythmes`, `jeu-orchestre`, `partitions`, `jeu-carnet-musique`, `jeu-instruments`, `jeu-son`, `jeu-notes` : Lire les notes, entendre les hauteurs, tenir le rythme, diriger, jouer au piano, au xylophone, à la batterie, à la flûte, au ukulélé et à la guitare, le carnet pour préparer son cours, le labo pour comprendre le son, et la note en vrai pour la fabriquer à la maison et la faire entendre au micro : un seul chemin de musique (ticket K17).
 - **relier** `jeu-frise`, `jeu-histoire`, `jeu-musee`, `jeu-mythes` : La grande frise montre cinq parties du monde qui avancent ensemble, et fait agir sur une cause ; la machine range les objets de six époques, le musée montre les œuvres, le théâtre joue les récits. La frise mène aux trois.
 - **relier** `jeu-origines`, `jeu-frise`, `jeu-langues` : La malle part d’un mot ou d’un objet de tous les jours et remonte à sa raison ; la frise montre les époques, l’école des langues apprend à parler. La malle mène aux deux.
+- **relier** `jeu-grandes-oeuvres`, `jeu-films`, `jeu-musee`, `jeu-artistes`, `jeu-regards` : Les grandes œuvres fait agir sur une vraie image : la loupe, les lignes cachées, la lumière ou la couleur que l’on éteint, le cadre, l’arche à monter, sa propre version ; le petit cinéma raconte une œuvre en mouvement, le musée en montre soixante, l’atelier des artistes fait peindre à leur manière, celui des regards change de façon de voir une pomme. Le jeu reprend les images du cinéma et du musée, sans les copier.
 - **relier** `jeu-grandes-musiques`, `jeu-melodies`, `jeu-regards`, `jeu-notes` : Les grandes musiques fait entrer dans une œuvre précise : l’écouter en entier, en suivre l’air, en séparer les voix, la diriger, la changer, la rejouer, et lire son histoire ; la boîte à mélodies fait inventer, l’atelier des regards va du battement au style avec un seul air, la note en vrai se fabrique à la maison. Le jeu mène à tous.
 - **relier** `jeu-recits`, `jeu-mythes`, `jeu-riviere`, `jeu-histoires`, `jeu-raconter`, `jeu-spectacle` : Entre dans l’histoire fait vivre une scène d’un livre précis, puis lire et dire le vrai passage ; le théâtre des mythes joue les récits des peuples, la rivière change la façon d’écrire, la fabrique invente, le petit théâtre fait raconter à quelqu’un, le spectacle montre la scène. Le jeu mène à tous.
 - **relier** `jeu-riviere`, `jeu-histoires`, `jeu-musee` : La rivière garde une seule scène, il pleut sur la ville, et change la façon de l’écrire ; la fabrique lit et invente des histoires, le musée montre les livres eux-mêmes. La rivière mène au musée et à la fabrique.
