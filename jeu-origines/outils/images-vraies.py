@@ -21,6 +21,10 @@ IMAGES = {
     'piano': ('Grand Piano MET DP300906.jpg', 960, 'Les petits marteaux d’un vrai piano de Cristofori, de 1720 : le plus vieux piano conservé au monde. Il est à New York', 'Metropolitan Museum of Art', 'CC0'),      # prise chez le musée : images.metmuseum.org/CRDImages/mi/original/DP300906.jpg
     'hippopotame': ("Dürer's Rhinoceros, 1515.jpg", 500, 'Le rhinocéros de Dürer, en 1515. Il ne l’avait jamais vu !', 'Albrecht Dürer', 'domaine public'),
     'girafe': ('Girafe donnée au roi de France par le Pacha.JPG', 500, 'La girafe donnée au roi de France en 1827, sur une image imprimée à Lille', 'Blocquel et Castiaux, photo Azurfrog', 'CC BY-SA 4.0'),
+    'ecole': ('"The School of Athens" by Raffaello Sanzio da Urbino.jpg', 960, 'L’École d’Athènes. Raphaël a peint les savants grecs en train de discuter, vers 1510', 'Raphaël', 'domaine public'),
+    'planete': ('Uranus2.jpg', 500, 'La vraie Uranus, vue de près par la sonde Voyager 2, en 1986', 'NASA/JPL-Caltech', 'domaine public'),
+    'vaccin': ('The cow pock.jpg', 960, 'En 1802, un dessinateur se moque du vaccin : il fait pousser des vaches sur les gens ! Ce n’était qu’une peur', 'James Gillray', 'domaine public'),
+    'algebre': ('Image-Al-Kitāb al-muḫtaṣar fī ḥisāb al-ğabr wa-l-muqābala.jpg', 0, 'La première page du livre d’al-Khwârizmî, dans une copie faite à la main', 'Copiste inconnu', 'domaine public'),
 }
 UA = {'User-Agent': 'JeuxEducatifsStatic/1.0 (non-commercial educational site)'}
 

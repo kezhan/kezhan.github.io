@@ -55,6 +55,8 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [K33](tickets/K33.md) Les portes des dix-huit autres histoires, et trois mots de plus
+- [M8](tickets/M8.md) Signalements déjà là dans six jeux
 - [K34](tickets/K34.md) Les grandes cartes, la suite : vivant, français, musique, arts
 - [GR21](tickets/GR21.md) Les grandes cartes : quelques images à faire nous-mêmes
 - [GR22](tickets/GR22.md) Le safari de près, les derniers détails
@@ -63,8 +65,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H20](tickets/H20.md) Les grandes découvertes : autour des dix premières
 - [K32](tickets/K32.md) Calculer malin, la suite
 - [GR19](tickets/GR19.md) Jouer ensemble : les instruments de chaque pays
-- [K28](tickets/K28.md) Prendre du recul : plusieurs petites histoires autour d’une chose, et des questions
-- [H18](tickets/H18.md) Le sens des mots dans leur langue d’origine
 - [GR18](tickets/GR18.md) La scène : un haka, avec des personnes maories
 - [M7](tickets/M7.md) Les grandes découvertes : relire les faits dits de mémoire
 - [M6](tickets/M6.md) La scène : faire relire les huit danses par des personnes qui les dansent
