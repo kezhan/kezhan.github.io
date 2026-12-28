@@ -3410,3 +3410,21 @@ Ticket W4, 28 décembre 2026. **Aucune page n’a pu être ouverte** : le résea
 - **Bon sens ou connaissances courantes, sans source cherchée** : laisser partir le ballon et le dire (c’est « demander avant »), l’eau freinée près du bord, les frissons, le liège plein d’air, l’orange qui se voit de loin, la neige fondue des lacs de montagne.
 - **Laissé dehors, faute d’extrait officiel** : reconnaître un courant à l’œil, la montée soudaine de l’eau sous un barrage, les objets de fortune à lancer, le passage d’un appel du 15 au 18.
 - **Exprès** : aucun exercice où l’on retient son souffle, aucun défi à essayer dans l’eau, aucune image d’enfant en danger.
+
+## Les secrets de la tour (jeu-3d-tour, 28 décembre 2026)
+Les pages elles-mêmes sont fermées à cette machine : lues par extraits de recherche.
+
+| Fait | État | Source |
+|---|---|---|
+| 330 m de haut ; 2 500 000 rivets ; charpente de 7 300 t | confirmé | [dossier de presse 2024](https://sete.toureiffel.paris/sites/default/files/2024-07/TOUR%20EIFFEL%20-%20DOSSIER%20DE%20PRESSE%20JUILLET%202024.pdf), [paris.fr](https://www.paris.fr/pages/la-tour-eiffel-fete-ses-130-ans-6554) |
+| 18 038 pièces | confirmé | [chiffres clés](https://www.toureiffel.paris/en/the-monument/key-figures) |
+| Étages à 57,63, 115,73 et 276,13 m | confirmé | [Structurae](https://structurae.net/fr/ouvrages/tour-eiffel) |
+| 124,90 m d’un pied à l’autre, 74,24 m entre les pieds, arches de 39 m de haut et 74 m de large | une source chacun | [techno-science](https://www.techno-science.net/glossaire-definition/Tour-Eiffel.html) |
+| 72 noms, 18 par côté, lettres d’or de 60 cm, sous le premier étage | confirmé | [toureiffel.paris](https://toureiffel.paris/en/news/130-years/whose-are-72-names-inscribed-eiffel-tower-and-why-are-they-there) |
+| L’ordre des noms sur chaque côté, en capitales sans accents | confirmé par une transcription de la planche d’origine (PL-XIX, fig. 1) | code public `c4rl05/pcg-ts`, lu dans la recherche de GitHub |
+| 72 femmes de science proposées en janvier 2026, dont Sophie Germain, absente en 1889 | confirmé ; savoir où cela en est avant d’en dire plus | [toureiffel.paris](https://www.toureiffel.paris/en/news/works/72-names-women-science-proposals-revealed) |
+| Thalès et l’ombre de la pyramide : Pline, Plutarque | une tradition : le jeu dit « on raconte » | [APMEP](https://bibnum.publimath.fr/AAB/AAB21014.pdf) |
+
+- **Calculé** : le soleil d’un jour de juin à 48,86° de latitude ; la solidité des charpentes (rang de la matrice de rigidité) ; `verifier.js` refait tout.
+- **Arrangé** : les rues voisines sont un parc, pour voir l’ombre se poser ; le détail des poutres, les immeubles, le palais et l’École militaire sont simplifiés. Le métier de chaque savant est une connaissance courante, à relire.
+- **De jour seulement** : l’éclairage de nuit de la tour est protégé, on ne l’imite pas.

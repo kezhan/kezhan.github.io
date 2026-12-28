@@ -51,6 +51,9 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [D13](tickets/D13.md) Luxembourg en vrai : ses grands lieux en 3D, avec un secret à trouver sur place
+- [H22](tickets/H22.md) S'occuper d'une vraie plante, la prendre en photo, la voir grandir
+- [H23](tickets/H23.md) Des briques de construction : que faire avec les pièces que l'on a ?
 - [D12](tickets/D12.md) Un vrai lieu en 3D à explorer, plein de secrets utiles
 - [M10](tickets/M10.md) L’horloge : la dernière phrase coupée par le bravo
 - [GR24](tickets/GR24.md) Cahier : ce qui reste un peu sec après GR20
