@@ -58,8 +58,8 @@
     m.debut = m.bouge = m.lache = function () {}; m.boutons = function () { return m.fini ? [] : ['do', 'fa', 'sol'].map(function (k) { return { id: k, nom: ACC[k].nom, ton: ACC[k].t }; }); };
     m.touche = function (k) {
       if (m.fini || !ACC[k]) return; var i = ok.length, d = PAIRES[i], u = i === 3 ? 1 : 2, l = [{ m: midi(d), t: 0, d: 0.45, s: 'boite', v: 0.9 }], f; if (u > 1) l.push({ m: midi(d), t: 0.5, d: 0.45, s: 'boite', v: 0.9 }); l = l.concat(plaque(k, 0, 1.1)); essai = k; f = A.joue(l); var va = ACC[k].d.indexOf(d) >= 0;
-      if (!va) { m.rate = A.horloge(); A.dire('Aïe, ça frotte ! La note ' + NOMS[d] + ' n’est pas dans cet accord. Essaie une autre branche.', 'cherche', f); return; } if (i === 3 && k !== 'do') { A.dire('Joli… mais l’air a encore envie d’avancer. Quelle branche ramène à la maison ?', 'cherche', f); return; }
-      ok.push(k); essai = null; m.avance = ok.length / 4; if (ok.length < 4) { A.dire(['Ça repose ! La note est assise sur son accord. Au suivant.', 'Oui ! Écoute comme c’est plus plein.', 'Ça tire vers la fin… Encore une branche.'][i], 'bravo', f); return; }
+      if (!va) { m.rate = A.horloge(); A.dire('Aïe, ça frotte ! La note ' + NOMS[d] + ' n’est pas dans cet accord. Essaie trois autres notes.', 'cherche', f); return; } if (i === 3 && k !== 'do') { A.dire('Joli… mais l’air a encore envie d’avancer. Quelles notes la ramènent à la maison ?', 'cherche', f); return; }
+      ok.push(k); essai = null; m.avance = ok.length / 4; if (ok.length < 4) { A.dire(['Ça repose ! La note est assise sur son accord. Au suivant.', 'Oui ! Écoute comme c’est plus plein.', 'Ça tire vers la fin… Encore une fois.'][i], 'bravo', f); return; }
       son = []; var t = f + 0.35; ok.forEach(function (k, i) { son.push({ m: midi(PAIRES[i]), t: t, d: 0.42, s: 'boite', v: 0.9, i: i }); if (i < 3) son.push({ m: midi(PAIRES[i]), t: t + 0.45, d: 0.42, s: 'boite', v: 0.9, i: i }); plaque(k, t, i === 3 ? 1.6 : 0.85).forEach(function (q) { son.push(q); }); t += 0.9; }); son.fin = t + 0.7; m.apres = A.joue(son); m.fini = true;
     };
     m.peins = function (c) {

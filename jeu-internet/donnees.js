@@ -21,20 +21,20 @@
     { img: 'thermometre', mot: 'Le thermomètre', bulle: 'fievre', veut: 'Maman veut savoir si Tim a de la fièvre.', aide: 'Pour savoir si on a de la fièvre, on prend sa température.' }
   ];
 
-  /* 4 ans : le vrai animal en photo, ou l'animal de dessin animé */
+  /* 4 ans : l'animal qui existe, ou l'animal inventé. Toutes les images sont dessinées : on ne dit donc jamais « photo ». */
   R.animaux = [
-    { photo: 'chat', bac: 'vrai', mot: 'Un chat gris', aide: 'Regarde ses poils tout fins. C’est une photo d’un vrai chat.' },
-    { photo: 'poussin', bac: 'vrai', mot: 'Un poussin dans l’herbe', aide: 'Regarde son duvet tout doux. C’est une photo d’un vrai poussin.' },
-    { photo: 'lapin', bac: 'vrai', mot: 'Un lapin qui écoute', aide: 'Regarde ses moustaches et son poil. C’est une photo d’un vrai lapin.' },
-    { photo: 'herisson', bac: 'vrai', mot: 'Un hérisson', aide: 'Regarde tous ses piquants. C’est une photo d’un vrai hérisson.' },
-    { photo: 'ours', bac: 'vrai', mot: 'Un ours brun', aide: 'Regarde sa grosse fourrure. C’est une photo d’un vrai ours.' },
-    { photo: 'renard', bac: 'vrai', mot: 'Un renard', aide: 'Regarde son poil roux. C’est une photo d’un vrai renard.' },
-    { img: 'dchat', bac: 'dessin', mot: 'Un chat qui conduit une voiture', aide: 'Un vrai chat ne conduit pas ! C’est un dessin.' },
-    { img: 'dpoisson', bac: 'dessin', mot: 'Un poisson avec un parapluie', aide: 'Un vrai poisson n’a pas de parapluie ! C’est un dessin.' },
-    { img: 'dlapin', bac: 'dessin', mot: 'Un lapin bleu qui jongle', aide: 'Un vrai lapin n’est pas bleu et ne jongle pas ! C’est un dessin.' },
-    { img: 'delephant', bac: 'dessin', mot: 'Un éléphant qui vole avec des ballons', aide: 'Un vrai éléphant ne vole pas ! C’est un dessin.' },
-    { img: 'dours', bac: 'dessin', mot: 'Un ours en pyjama', aide: 'Un vrai ours ne met pas de pyjama ! C’est un dessin.' },
-    { img: 'dtortue', bac: 'dessin', mot: 'Une tortue avec des roulettes', aide: 'Une vraie tortue n’a pas de roulettes ! C’est un dessin.' }
+    { photo: 'chat', bac: 'vrai', mot: 'Un chat gris', aide: 'Regarde ses poils tout fins. Les chats existent.' },
+    { photo: 'poussin', bac: 'vrai', mot: 'Un poussin dans l’herbe', aide: 'Regarde son duvet tout doux. Les poussins existent.' },
+    { photo: 'lapin', bac: 'vrai', mot: 'Un lapin qui écoute', aide: 'Regarde ses moustaches et son poil. Les lapins existent.' },
+    { photo: 'herisson', bac: 'vrai', mot: 'Un hérisson', aide: 'Regarde tous ses piquants. Les hérissons existent.' },
+    { photo: 'ours', bac: 'vrai', mot: 'Un ours brun', aide: 'Regarde sa grosse fourrure. Les ours existent.' },
+    { photo: 'renard', bac: 'vrai', mot: 'Un renard', aide: 'Regarde son poil roux. Les renards existent.' },
+    { img: 'dchat', bac: 'dessin', mot: 'Un chat qui conduit une voiture', aide: 'Un vrai chat ne conduit pas ! C’est inventé.' },
+    { img: 'dpoisson', bac: 'dessin', mot: 'Un poisson avec un parapluie', aide: 'Un vrai poisson n’a pas de parapluie ! C’est inventé.' },
+    { img: 'dlapin', bac: 'dessin', mot: 'Un lapin bleu qui jongle', aide: 'Un vrai lapin n’est pas bleu et ne jongle pas ! C’est inventé.' },
+    { img: 'delephant', bac: 'dessin', mot: 'Un éléphant qui vole avec des ballons', aide: 'Un vrai éléphant ne vole pas ! C’est inventé.' },
+    { img: 'dours', bac: 'dessin', mot: 'Un ours en pyjama', aide: 'Un vrai ours ne met pas de pyjama ! C’est inventé.' },
+    { img: 'dtortue', bac: 'dessin', mot: 'Une tortue avec des roulettes', aide: 'Une vraie tortue n’a pas de roulettes ! C’est inventé.' }
   ];
 
   /* 4 ans : gentil ou pas gentil dans un message */
@@ -364,7 +364,7 @@
 
   /* ═════════ LES MISSIONS ═════════ */
   var B = {
-    vrai: [{ id: 'vrai', img: 'cadre', mot: 'Vrai animal' }, { id: 'dessin', img: 'pinceau', mot: 'Dessin' }],
+    vrai: [{ id: 'vrai', img: 'cadre', mot: 'Il existe' }, { id: 'dessin', img: 'pinceau', mot: 'Inventé' }],
     gentil: [{ id: 'gentil', img: 'boite', mot: 'Gentil' }, { id: 'pas', img: 'corbeille', mot: 'Pas gentil' }],
     demander: [{ id: 'seul', img: 'pouce', mot: 'Je peux' }, { id: 'grand', img: 'cloche', mot: 'Je demande' }],
     ecran: [{ id: 'ecran', img: 'tablette', mot: 'Écran' }, { id: 'sans', img: 'soleil', mot: 'Sans écran' }],
@@ -399,11 +399,11 @@
         { t: 'fenetre', n: 1, etoiles: 4, txt: 'Attrape les étoiles ! Si une fenêtre s’ouvre, sonne la cloche.', savoir: 'Bravo ! Tu as appelé un grand avant de toucher.' },
         { t: 'fenetre', n: 2, etoiles: 6, txt: 'Encore des étoiles. Attention aux fenêtres surprises !', savoir: 'Bravo ! Un grand a fermé la fenêtre, et on rejoue.' },
         { t: 'tri', quoi: 'demander', bacs: B.demander, n: 4, txt: 'Je peux tout seul, ou je demande à un grand ?', savoir: 'Quand on ne sait pas, on demande. C’est très malin !' }] },
-    { id: 'vrai', nom: 'Vrai ou dessin ?', ico: 'dours', teinte: '#8ccf6b', retenir: 'Sur un écran, il y a de vraies photos et des dessins inventés.',
+    { id: 'vrai', nom: 'Vrai ou inventé ?', ico: 'dours', teinte: '#8ccf6b', retenir: 'Sur un écran, on voit des choses qui existent et des choses inventées.',
       parents: { mot: 'Votre enfant sépare la photo du dessin. (Dans ce jeu, même les photos sont peintes !) Refaites-le avec un livre ou un film.', question: 'Dans ton histoire préférée, qu’est-ce qui n’existe pas en vrai ?' },
       manches: [
-        { t: 'tri', quoi: 'animaux', bacs: B.vrai, n: 4, txt: 'Un vrai animal, ou un dessin ?', savoir: 'Bravo ! Les dessins inventent. Les vrais animaux ne conduisent pas !' },
-        { t: 'tri', quoi: 'animaux', bacs: B.vrai, n: 5, txt: 'Encore ! Vrai animal, ou dessin ?', savoir: 'Tu as l’œil ! Le dessin est inventé, la photo montre un animal.' },
+        { t: 'tri', quoi: 'animaux', bacs: B.vrai, n: 4, txt: 'Cet animal existe, ou il est inventé ?', savoir: 'Bravo ! Un dessin peut tout inventer. Les vrais chats ne conduisent pas !' },
+        { t: 'tri', quoi: 'animaux', bacs: B.vrai, n: 5, txt: 'Encore ! Il existe, ou il est inventé ?', savoir: 'Tu as l’œil ! On peut dessiner ce qui existe, et ce qui n’existe pas.' },
         { t: 'quiestvrai', txt: 'Lequel peut vivre pour de vrai ?', savoir: 'Oui ! Celui-là existe. Les autres sont inventés pour rire.' }] },
     { id: 'gentil', nom: 'Les mots doux', ico: 'coeur', teinte: '#ff7b7b', retenir: 'Un message arrive chez une vraie personne. On envoie des mots gentils.',
       parents: { mot: 'Un message écrit ne montre pas la tête de celui qui le lit. Dictez ensemble un mot gentil à quelqu’un de la famille.', question: 'Quel message te ferait plaisir aujourd’hui ?' },

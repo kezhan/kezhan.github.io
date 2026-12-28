@@ -1,0 +1,34 @@
+{
+ "jeu": "jeu-lecture",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Un vrai chemin de lecture : un son, une syllabe, un mot, une phrase, avec à chaque fois quoi retenir. Il faut entendre la voix.",
+ "ensemble": [
+  "Taper les syllabes d’un prénom"
+ ],
+ "defauts": [
+  {
+   "ou": "Sans voix française sur l’appareil",
+   "quoi": "le mot demandé s’écrit en grand : « Où est écrit : bé ? » se réussit en comparant les formes, sans lire",
+   "fait": "rien changé, le message de l’accueil le dit ; mieux vaut un appareil qui parle"
+  },
+  {
+   "ou": "Les voyelles, « île »",
+   "quoi": "l’accent de « î » ne ressemble pas au « i » de la caisse",
+   "fait": "rien changé, le son reste le bon repère"
+  },
+  {
+   "ou": "La fin de chaque machine",
+   "quoi": "trois lignes à lire et quatre boutons pour un enfant qui ne lit pas encore",
+   "fait": "rien changé, la voix les dit"
+  }
+ ]
+}

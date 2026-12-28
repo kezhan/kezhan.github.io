@@ -1,0 +1,34 @@
+{
+ "jeu": "jeu-microscope",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "reprendre",
+ "avec": {
+  "4": "cote",
+  "7": "cote"
+ },
+ "pourquoi": "La loupe, la paramécie qu’on suit du doigt, la feuille où l’on plonge : superbe. Mais la série des 6 ans et plus saute aux décimaux.",
+ "ensemble": [
+  "Regarder un pain moisi ou un tissu avec une vraie loupe"
+ ],
+ "defauts": [
+  {
+   "ou": "L’échelle des tailles, Millièmes de millimètre (6 ans et plus)",
+   "quoi": "« 10 paramécies de 0,2 mm se suivent… Quelle longueur ? » : nombres à virgule et dixièmes, vus en CM1 et CM2",
+   "fait": "pas fait ici : à déplacer vers la série des grands, voir le ticket ouvert"
+  },
+  {
+   "ou": "Prépare ta lame, La mise au point",
+   "quoi": "huit mots d’outils d’un coup (lamelle, objectif, grosse vis, petite vis)",
+   "fait": "rien changé, on les apprend en faisant, avec un grand à côté"
+  },
+  {
+   "ou": "Après une erreur",
+   "quoi": "quatre ou cinq lignes d’explication en petit orange",
+   "fait": "rien changé, la voix peut les lire"
+  }
+ ]
+}

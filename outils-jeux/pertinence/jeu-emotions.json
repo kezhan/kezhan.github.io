@@ -1,0 +1,34 @@
+{
+ "jeu": "jeu-emotions",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "cote"
+ },
+ "pourquoi": "Reconnaître, nommer, dire de quoi on a besoin, souffler avec la fleur. Juste et doux ; vaut surtout pour ce qu’on se raconte après.",
+ "ensemble": [
+  "Les petites histoires"
+ ],
+ "defauts": [
+  {
+   "ou": "Fabrique un visage, au premier tour",
+   "quoi": "neuf morceaux de visage sans mot, et un modèle grand comme un ongle",
+   "fait": "rien changé, le modèle est bien là et les morceaux justes restent en place"
+  },
+  {
+   "ou": "Faire redescendre la colère, téléphone debout",
+   "quoi": "le thermomètre passe devant le personnage et la fleur devient toute petite",
+   "fait": "rien changé, le bouton « Appuie » reste facile à toucher"
+  },
+  {
+   "ou": "Il n’y a qu’une bonne réponse",
+   "quoi": "« Comment se sent-il ? » : devant un orage, un enfant peut être content",
+   "fait": "rien changé, à dire à deux : « et toi ? »"
+  }
+ ]
+}

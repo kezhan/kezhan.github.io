@@ -169,7 +169,7 @@ body[data-age="4"] #suite { min-width: 4.4em; min-height: 3.6em; }
 @media (max-width: 700px) {
   .cartes { grid-template-columns: 1fr; }
   body[data-age="4"] .cartes { grid-template-columns: repeat(3, 1fr); }
-  body[data-age="4"] .carte b { display: none; }
+  body[data-age="4"] .carte b { font-size: .78em; }
   #consigne { font-size: 1.12em; } body[data-age="4"] #consigne { font-size: 1.35em; }
   #choix { grid-template-columns: 1fr; gap: .45em; } .rep { min-height: max(2.9em, 46px); font-size: 1.05em; }
   #choix.chaine { grid-template-columns: 1fr 1fr; }

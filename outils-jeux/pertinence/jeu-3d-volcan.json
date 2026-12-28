@@ -1,0 +1,22 @@
+{
+ "jeu": "jeu-3d-volcan",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Couper le volcan en deux et faire monter le magma : on voit ce qui est caché. À 5 ans, un adulte explique les mots.",
+ "ensemble": [],
+ "defauts": [
+  {
+   "ou": "Les missions, série facile, sur téléphone",
+   "quoi": "neuf dessins sans titre, et deux fois la même île (1 et 7) : ni l’enfant ni le parent ne savaient ce que c’était",
+   "fait": "corrigé : les titres se lisent (« Je coupe le volcan », « L’île grandit »)"
+  }
+ ]
+}

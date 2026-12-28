@@ -1,0 +1,31 @@
+{
+ "jeu": "jeu-ensemble",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "ensemble"
+ },
+ "pourquoi": "Chacun sa partie autour de l’écran, et l’orchestre attend les retardataires. Seul, on peut essayer ; à deux, c’est un vrai concert.",
+ "ensemble": [
+  "Jouer ensemble",
+  "Le chef d’orchestre",
+  "Avec ton instrument"
+ ],
+ "defauts": [
+  {
+   "ou": "Qui joue quoi ?",
+   "quoi": "« accords », « basse », « mélodie » : mots inconnus à 5 ans",
+   "fait": "rien changé, on touche un musicien et on entend ; un adulte montre la première fois"
+  },
+  {
+   "ou": "La mélodie à six touches",
+   "quoi": "les touches sont étroites sur un téléphone",
+   "fait": "rien changé, « Un seul bouton » est proposé d’abord aux petits"
+  }
+ ]
+}

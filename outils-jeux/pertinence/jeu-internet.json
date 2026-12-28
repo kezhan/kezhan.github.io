@@ -1,0 +1,37 @@
+{
+ "jeu": "jeu-internet",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "cote",
+  "7": "ensemble"
+ },
+ "pourquoi": "Demander à un grand, garder ses secrets, vérifier avant de croire : ce qu’il faut savoir tôt. Vaut surtout pour ce qu’on en dit à deux.",
+ "ensemble": [
+  "Une image fait peur",
+  "Le coffre à secrets",
+  "Si on m’embête",
+  "L’œil qui enquête"
+ ],
+ "defauts": [
+  {
+   "ou": "Vrai ou dessin ?, chez les petits",
+   "quoi": "un chat dessiné poil par poil était présenté comme « une photo d’un vrai chat » : l’enfant qui répondait « dessin » avait raison et on lui disait non",
+   "fait": "corrigé : « Cet animal existe, ou il est inventé ? », et plus jamais le mot photo"
+  },
+  {
+   "ou": "À quoi ça sert ?",
+   "quoi": "un téléphone à cadran et une télévision à antennes : un enfant de cinq ans ne les a jamais vus",
+   "fait": "pas fait, demande de nouveaux dessins ; un parent peut raconter"
+  },
+  {
+   "ou": "Le message en paquets, La ville en réseau",
+   "quoi": "relais, serveur, paquets : le jeu est réussi sans savoir ce que cela veut dire",
+   "fait": "rien changé, la fin de chaque mission le dit en une phrase"
+  }
+ ]
+}
