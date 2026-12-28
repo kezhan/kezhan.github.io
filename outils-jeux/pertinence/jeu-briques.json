@@ -1,7 +1,9 @@
 { "jeu": "jeu-briques", "vu": "2026-12-28", "ages": [4, 7], "verdict": "corrige", "avec": { "4": "cote", "7": "seul" },
   "pourquoi": "Seul dès 7 ans. Aux plus petits, un parent pas loin : les petites pièces s’avalent, et trier les briques va mieux à deux.",
-  "ensemble": ["Sur la table, avec de vraies briques : pousser deux murs, poser une pomme sur un pont", "Avec un grand : une boîte, un élastique et deux briques, pour entendre la note monter", "Dos à dos : l’un décrit sa construction, l’autre la refait sans la voir"],
+  "parent": "Vous êtes le robot : l’enfant pose une rangée de briques, vous obéissez exactement, même si c’est absurde.",
+  "ensemble": ["Sur le tapis, avec un grand : des briques de couleur sont des ordres, un adulte les suit, puis on compare avec l’écran", "Sur la table, avec de vraies briques : pousser deux murs, poser une pomme sur un pont", "Avec un grand : une boîte, un élastique et deux briques, pour entendre la note monter", "Dos à dos : l’un décrit sa construction, l’autre la refait sans la voir"],
   "defauts": [
+    { "ou": "Le robot, c’est un grand", "quoi": "aucune famille ne l’a encore joué sur un vrai tapis ; à 5 ans, la gauche et la droite se confondent", "fait": "doute : à 5 ans une seule brique tourne, toujours du même côté ; à essayer avec un enfant" },
     { "ou": "Devine, puis essaie sur la vraie table", "quoi": "au retour de la table, la consigne pouvait être celle d’un autre âge", "fait": "corrigé : l’essai garde les mots avec lesquels il a commencé" },
     { "ou": "La pile qui penche", "quoi": "les longueurs sont calculées et prouvées, mais aucune pile de vrais livres n’a été poussée ici", "fait": "doute : l’écart avec la vraie table est la dernière question du jeu ; à essayer avec un enfant" },
     { "ou": "Des briques couchées", "quoi": "tiennent-elles bien à plat sur leur côté, sans glisser ?", "fait": "doute : les livres sont proposés d’abord" },
