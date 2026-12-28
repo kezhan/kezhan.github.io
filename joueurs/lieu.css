@@ -19,7 +19,7 @@
 .lieu .plaque .ou { margin: 0; padding: 0; background: none; font-size: 15px; font-weight: 700; min-height: 0; } .lieu .plaque .ou:empty { display: none; }
 @media (min-width: 900px) and (min-height: 560px) { .lieu .plaque .quoi, .lieu .plaque .ou { font-size: 17px; } .lieu .plaque .jouer { font-size: 20px; } }
 @media (orientation: landscape) and (max-height: 480px) { .lieu .plaque .quoi { display: none; } }
-@media (prefers-reduced-motion: reduce) { .lieu .o, .lieu .o *, .lieu .plaque, .lieu .plaque::before { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .lieu .o, .lieu .o *, .lieu .plaque, .lieu .plaque *, .lieu .plaque::before { animation: none !important; transition: none !important; } }
 
 /* la suite du lieu, derrière les autres écrans (Lieu.dedans) */
 .dedans, .dedans > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; } .dedans[hidden] { display: none; }

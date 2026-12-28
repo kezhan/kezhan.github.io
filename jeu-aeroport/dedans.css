@@ -20,3 +20,4 @@
 .carton::before { content: ""; position: absolute; left: 16px; right: 16px; top: calc((var(--u) * 3 + 12px) / 2 - 4px); height: 8px; border-radius: 9px; background: radial-gradient(circle, #ffc93c 0 3.500px, transparent 4px) 0 0 / 18px 8px; }
 .carton .suite { align-self: stretch; justify-content: center; padding-top: 10px; border-top: 3px dashed #c9d2dc; }
 @media (prefers-reduced-motion: reduce) { .embarq::after { animation: none !important; } }
+@media (orientation: landscape) and (max-height: 480px) { .carton { padding-bottom: 12px; background: linear-gradient(#22405e 0 0) 0 0 / 100% calc(var(--u) * 3 + 12px) no-repeat, #fffdf8; } }

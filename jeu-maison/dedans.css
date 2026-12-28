@@ -21,3 +21,4 @@
 .carton { position: relative; border-radius: 6px; background: repeating-linear-gradient(transparent 0 27px, rgba(74, 163, 223, .16) 27px 29px), #fffdf6; box-shadow: 0 0 0 3px #3a2e39, 0 14px 22px rgba(70, 40, 30, .35); }
 .carton::before, .carton::after { content: ""; position: absolute; top: 10px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #ffb3a4 0 14%, #ef6351 18%); box-shadow: 0 0 0 2.500px #3a2e39, 0 4px 4px rgba(0, 0, 0, .25); } .carton::before { left: 12px; } .carton::after { right: 12px; background: radial-gradient(circle at 34% 30%, #cdeaff 0 14%, #4aa3df 18%); }
 @media (prefers-reduced-motion: reduce) { .mission::after { transition: none; } }
+@media (max-width: 420px) { .cadeau { flex-wrap: wrap; justify-content: center; } .cadeau p { flex: 1 1 60%; } .carton > * { flex-shrink: 0; } .carton { padding-inline: 14px; } }
