@@ -71,7 +71,30 @@
     officiel(j);
     savoirs(j, Calcul, 'savoirs', 's', 'calcul', 'Une réponse juste rapporte jusqu’à 5 points quand le calcul est nouveau, puis de moins en moins, et rien quand il est su. Une erreur ne coûte rien quand on apprend, et jusqu’à 3 points (1 avant 6 ans) sur un calcul déjà su.', 'Rien encore : les calculs du Sentier, des dragons et des potions s’inscriront ici.');
     savoirs(j, Francais, 'francais', 'f', 'français', 'La même règle que pour le calcul. Ici, l’enfant choisit parmi plusieurs réponses : il peut tomber juste par hasard. « Sans doute su » veut dire qu’il n’a encore eu qu’une ou deux questions là-dessus.', 'Rien encore : les réponses de La chasse aux mots, de La fabrique des syllabes et du Cirque des mots s’inscriront ici.');
-    reperes(j); maitre(j);
+    reperes(j); papiers(j); maitre(j);
+  }
+  /* ---------- les vraies feuilles, prises en photo (../ecriture/feuilles.js) ---------- */
+  var OUTIL = { crayon: 'au crayon', stylo: 'au stylo', feutre: 'au feutre', plume: 'à la plume', pinceau: 'au pinceau' }, RELU = { ligne: 'sur la ligne', lisible: 'lisible', place: 'bonne place', traits: 'tous les traits', milieu: 'bien au milieu', pleins: 'pleins et déliés' }, vues = 12;
+  function emporter(blob, nom) { var a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }
+  function partageable(l) { try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files: l })); } catch (e) { return false; } }
+  function partager(l) { navigator.share({ files: l }).catch(function (e) { if (e && e.name !== 'AbortError') message('Le partage n’a pas marché. Enregistrez plutôt les photos.'); }); }
+  function papiers(j, ouvrir) {
+    var F = window.Feuilles, z = $('hListe'), t = $('hTout'); if (!ouvrir) vues = 12; $('hTitre').textContent = 'Les vraies feuilles de ' + j.nom; if (!F) return;
+    Promise.all([F.ecrits(j.id), F.dessins(j.id)]).then(function (r) {
+      if (choisi !== j.id) return; z.textContent = ''; t.textContent = ''; var l = r[0].map(function (f) { return ['ecrit', f]; }).concat(r[1].map(function (f) { return ['dessin', f]; })).sort(function (a, b) { return b[1].d - a[1].d; });
+      if (!l.length) { z.appendChild(creer('p', 'Aucune feuille encore : les photos viendront ici.')); return; }
+      t.appendChild(bouton('Tout enregistrer (' + l.length + (l.length > 1 ? ' feuilles)' : ' feuille)'), function () { emporter(F.paquet(l.map(function (x) { return x[1]; }), j.nom), 'feuilles-' + j.nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\W+/g, '-') + '-' + new Date().toISOString().slice(0, 10) + '.zip'); message('Les photos et leur description sont dans un fichier .zip, dans les téléchargements.'); }));
+      l.slice(0, vues).forEach(function (x) { z.appendChild(papier1(j, x[0], x[1])); }); if (l.length > vues) z.appendChild(bouton('Voir plus de feuilles', function () { vues += 12; papiers(j, true); }));
+    }, function () { z.textContent = ''; z.appendChild(creer('p', 'Ce navigateur ne peut pas garder de photos.')); });
+  }
+  function papier1(j, sorte, f) {
+    var F = window.Feuilles, e = creer('figure'), im = creer('img'), b, r = Object.keys(f.soi || {}).map(function (k) { return RELU[k]; }).filter(Boolean), mot = creer('input'), rang = creer('div', undefined, 'rang'); im.src = f.net; im.alt = f.m ? 'Écrit à la main : ' + f.m : 'Dessin : ' + f.nom; im.loading = 'lazy'; e.appendChild(im);
+    e.appendChild(creer('figcaption', (f.m ? '« ' + f.m + ' »' + (OUTIL[f.o] ? ', ' + OUTIL[f.o] : '') : f.nom) + ', le ' + new Date(f.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }).replace(/^1 /, '1er ') + '.' + (r.length ? ' ' + j.nom + ' a coché : ' + r.join(', ') + '.' : '')));
+    if (sorte === 'ecrit') { mot.value = f.mot || ''; mot.maxLength = 120; mot.placeholder = 'Un mot pour ' + j.nom; mot.setAttribute('aria-label', 'Un mot pour ' + j.nom); mot.onchange = function () { f.mot = mot.value.trim(); F.note(sorte, f).then(function () { message(f.mot ? j.nom + ' lira ce mot sous sa feuille.' : 'Le mot est enlevé.'); }, function () { message('Le mot n’a pas pu être gardé.'); }); }; e.appendChild(mot); }
+    b = bouton('Voir la photo', function () { var p = im.src === f.net; im.src = p ? f.brut : f.net; b.textContent = p ? 'Voir la feuille blanchie' : 'Voir la photo'; }); rang.appendChild(b);
+    if (!f.bravo) { var v = bouton('Bravo, + 5 points', function () { v.disabled = true; f.bravo = 1; F.note(sorte, f).then(function () { if (J.mouvement(j.id, 5, 'plus', 'Une belle feuille : ' + (f.m || f.nom))) { montrer(); message(j.nom + ' gagne 5 points.'); } }, function () { f.bravo = 0; v.disabled = false; message('Les points n’ont pas pu être donnés.'); }); }); rang.appendChild(v); }
+    rang.appendChild(bouton('Enregistrer', function () { var g = F.image(f, im.src === f.net ? 'net' : 'brut'); emporter(g, g.name); })); if (partageable([F.image(f)])) rang.appendChild(bouton('Partager', function () { partager([F.image(f, im.src === f.net ? 'net' : 'brut')]); }));
+    var o = bouton('Enlever', function () { if (!o.dataset.sur) { o.dataset.sur = 1; o.textContent = 'Enlever pour toujours ?'; return; } F.ote(sorte, f.id).then(function () { papiers(j, true); }); }); rang.appendChild(o); e.appendChild(rang); return e;
   }
   // ce que le maître d'écriture a montré à l'enfant (../ecriture/ecriture.js) : le revoir, et dire quand il s'est trompé
   function maitre(j) {
