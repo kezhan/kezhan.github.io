@@ -358,6 +358,7 @@ body:not([data-ecran="accueil"]) #accueil { display: none; }
   #guirlande { flex-wrap: wrap; height: 88px; top: calc(24vh - 88px); justify-content: flex-start;
     background: linear-gradient(rgba(255, 244, 220, .4), rgba(255, 244, 220, .4)) 0 8px / 100% 3px no-repeat, linear-gradient(rgba(255, 244, 220, .4), rgba(255, 244, 220, .4)) 0 52px / 100% 3px no-repeat; }
   #guirlande svg { display: none; }
+  #tiroir { gap: 5px; } .piece span { font-size: 11px; letter-spacing: -.02em; }      /* six pièces sur une ligne : leur nom ne déborde plus */
   /* les deux boutons de niveau côte à côte, sur deux lignes : empilés, « Plus difficile » couvrait les défis 4 et 5 */
   #series { flex-direction: row; gap: 6px; } #series button { white-space: normal; padding: 0 9px; font-size: 14px; line-height: 1; width: min-content; }
   .lampion { width: 20%; height: 44px; } .lampion::before { top: 5px; } .lampion::after { top: 11px; width: 22px; height: 26px; left: calc(50% - 11px); }

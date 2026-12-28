@@ -291,7 +291,7 @@ body[data-voix="oui"] .caisse.k-image em { display: none; }
   #retour { padding: 0 10px; font-size: 15px; }
   .frappe { display: grid; grid-template-columns: auto auto auto; grid-template-areas: "efface tambour ok" "ecrous ecrous ecrous"; gap: 8px 18px; }
   #efface { grid-area: efface; } #tambour { grid-area: tambour; } #ok { grid-area: ok; } #ecrous { grid-area: ecrous; min-height: 40px; }
-  #etiquette span { display: none; } #etiquette { left: 24px; max-width: calc(100% - 92px); letter-spacing: .05em; } .voyant { right: 30px; }
+  #etiquette span { display: none; } #etiquette { left: 22px; max-width: calc(100% - 84px); letter-spacing: .03em; white-space: normal; text-align: center; border-radius: 14px; padding: 5px 12px 3px; } .voyant { right: 30px; }
   #machines { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(104px, auto); }
   #plan header { flex-wrap: wrap; } .autre { min-height: 44px; }
   .caisse.k-scene { width: 43vw; }
