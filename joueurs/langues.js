@@ -45,21 +45,26 @@
     for (var i = 0; i < modeles.length; i++) { var m = modeles[i], r; if (t.lastIndexOf(m.debut, 0) !== 0 || !(r = m.re.exec(t))) continue; if ((r = remplir(m, r)) !== null || m.large && (r = remplir(m, m.large.exec(t))) !== null) return r; }      // deux {x} de suite : coupés au plus tôt, puis au plus tard
     return LADATE.test(t) ? date(t) : null;
   }
+  function seul(t) {      // la phrase, ou la même à une majuscule, un point ou deux points près : « La cuisine. », « Rouge : »
+    var r = direct(t), m; if (r !== null) return r;
+    if (/^[a-zà-ÿ]/.test(t) && (r = direct(t.charAt(0).toUpperCase() + t.slice(1))) !== null) return /^I\b/.test(r) ? r : r.charAt(0).toLowerCase() + r.slice(1);
+    if ((m = /^(.*[^.:!?\s])(\.| [:!?])$/.exec(t)) && (r = seul(m[1])) !== null) return r + (/[.!?\u2026]$/.test(r) ? '' : m[2].trim()); return null;
+  }
   function chercher(brut) {
     var t = propre(brut); if (t in cache) return cache[t]; if (++taille > 6000) { cache = Object.create(null); taille = 0; }
-    var r = direct(t), g; if (r === null && /^[a-zà-ÿ]/.test(t) && (g = direct(t.charAt(0).toUpperCase() + t.slice(1))) !== null) r = /^I\b/.test(g) ? g : g.charAt(0).toLowerCase() + g.slice(1);
-    if (r === null && /[^.]\.$/.test(t) && (g = direct(t.slice(0, -1))) !== null) r = g + (/[.!?\u2026]$/.test(g) ? '' : '.');      // un nom dit comme une phrase : « La cuisine. »
+    var r = seul(t);
     return cache[t] = r === null ? morceaux(t) : r;
   }
   function morceaux(t) {      // plusieurs phrases à la suite, chacune connue
     var l = t.match(/[^.!?\u2026:]+(?:[.!?\u2026:]+[\u00bb\u201d)]*|$)(?=\s|$)|\S+/g), i, k, r, dit = []; if (!l || l.length < 2 || l.length > 60) return null;
     var p = [], re = /[.!?\u2026:][\u00bb\u201d)]* (?=\S)/g, a = 0, m; while ((m = re.exec(t))) { p.push(t.slice(a, m.index + m[0].length - 1)); a = m.index + m[0].length; } p.push(t.slice(a)); if (p.length < 2) return null;
-    for (i = 0; i < p.length;) { for (k = p.length - (i ? 0 : 1); k > i; k--) { r = direct(p.slice(i, k).join(' ')); if (r !== null) break; } if (k <= i) return null; dit.push(r); i = k; }
+    for (i = 0; i < p.length;) { for (k = p.length - (i ? 0 : 1); k > i; k--) { r = seul(p.slice(i, k).join(' ')); if (r !== null) break; } if (k <= i) return null; dit.push(r); i = k; }
     return dit.join(' ');
   }
-  function noter(sorte, t) { if (W.LANGUE_JOURNAL) W.LANGUE_JOURNAL(sorte, propre(t)); }
+  var muet = false; function noter(sorte, t) { if (W.LANGUE_JOURNAL && !muet) W.LANGUE_JOURNAL(sorte, propre(t)); }
+  var sortis = new Map();      // ce que l'on a déjà écrit : un jeu qui recopie son écran le redonne
   function traduire(t, sorte) {      // le texte, ses blancs de bord gardés
-    var s = String(t), r; if (!s.trim()) return s; r = chercher(s); if (r === null) { noter(sorte || 'texte', s); return s; }
+    var s = String(t), r; if (!s.trim()) return s; r = chercher(s); if (r === null) { if (!sortis.has(propre(s))) noter(sorte || 'texte', s); return s; } if (sortis.size > 9000) sortis.clear(); sortis.set(propre(r).replace(/<[^>]*>/g, ''), propre(s).replace(/<[^>]*>/g, ''));
     return /^\s*/.exec(s)[0] + r + /\s*$/.exec(s)[0];
   }
   function textes(l, nom, mots, plus) {
@@ -144,6 +149,8 @@
   var guet = null, REGARDER = { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: NOMS.slice(0, 7) };
   function utile(v) { return LETTRES.test(v) || /\d,\d|\d[\u00a0\u202f][\d%]/.test(v); }
   function guetter() {
+    // un robot (LANGUE_JOURNAL) lit aussi innerText : on lui redonne le français, comme partout ailleurs
+    if (W.LANGUE_JOURNAL) { var it = Object.getOwnPropertyDescriptor(W.HTMLElement.prototype, 'innerText'); Object.defineProperty(W.HTMLElement.prototype, 'innerText', { configurable: true, set: it.set, get: function () { return it.get.call(this).split('\n').map(function (l) { return sortis.has(propre(l)) ? sortis.get(propre(l)) : l; }).join('\n'); } }); }
     guet = new MutationObserver(voir); guet.observe(D, REGARDER);
     var ombre = E.attachShadow; if (ombre) E.attachShadow = function () { var r = ombre.apply(this, arguments); guet.observe(r, REGARDER); return r; };
     function change(o, p, nat, apres, lit) { Object.defineProperty(o, p, { configurable: true, enumerable: nat.enumerable, get: lit || nat.get, set: function (v) { nat.set.call(this, v); try { apres(this, v); } catch (e) { noter('erreur', e.message); } } }); }
@@ -171,7 +178,7 @@
   function parler() {
     var s = W.speechSynthesis, o; if (!s || !s.speak) return; o = s.speak;
     s.speak = function (u) {
-      if (!/^(fr|$)/i.test(u.lang || '')) return o.call(s, u); var r = parole(u.text); if (r === null) { noter('voix', u.text); return o.call(s, u); } if (propre(u.text) in gardes && LETTRES.test(u.text)) return o.call(s, u);      // un mot français gardé se dit en français
+      if (!/^(fr|$)/i.test(u.lang || '')) return o.call(s, u); var r = parole(u.text); if (r === null) { noter('voix', u.text); return o.call(s, u); } if (W.LANGUE_JOURNAL || propre(u.text) in gardes && LETTRES.test(u.text)) return o.call(s, u);      // un robot compare ce qu'il entend avec le français des boutons ; un mot français gardé se dit en français
       if (!fiche.voix) { setTimeout(function () { try { u.dispatchEvent(new Event('end')); } catch (e) { if (u.onend) u.onend({}); } }, 0); return; }      // une langue sans bonne voix : jamais celle de l'appareil
       u.text = mets(mets(r, prononcer), Object.keys(fiche.dit || {}).map(function (k) { return [k, fiche.dit[k]]; })); u.lang = fiche.voix; try { u.voice = voixDe(fiche.voix, s); } catch (e) { /* l'appareil choisira */ } return o.call(s, u);
     };
@@ -191,7 +198,7 @@
   function drapeau(l) { return (L.langues[l] || L.langues.fr).drapeau; }
   function bonjour(l) { var f = L.langues[l], s = W.speechSynthesis, u; if (!f.voix || !s || !W.SpeechSynthesisUtterance) return; try { s.cancel(); u = new SpeechSynthesisUtterance(f.bonjour); u.lang = f.voix; u.voice = voixDe(f.voix, s); (Object.getPrototypeOf(s).speak || s.speak).call(s, u); } catch (e) { /* pas de voix */ } }
   function choisir() {
-    if (D.getElementById('joueurs-langues')) return; var v = D.createElement('div'), r, avant = D.activeElement, z; v.id = 'joueurs-langues'; v.lang = 'mul'; v.style.cssText = 'position:fixed;inset:0;z-index:2147482600'; r = v.attachShadow ? v.attachShadow({ mode: 'open' }) : v;
+    if (D.getElementById('joueurs-langues')) return; muet = true; var v = D.createElement('div'), r, avant = D.activeElement, z; v.id = 'joueurs-langues'; v.lang = 'mul'; v.style.cssText = 'position:fixed;inset:0;z-index:2147482600'; r = v.attachShadow ? v.attachShadow({ mode: 'open' }) : v;
     function fermer() { D.removeEventListener('keydown', touche, true); v.remove(); if (avant && avant.focus) avant.focus(); } function touche(e) { if (e.key === 'Escape') { e.stopPropagation(); fermer(); } }
     r.innerHTML = '<style>.f{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(20,24,50,.72);font:800 22px/1.15 "Baloo 2",Nunito,system-ui,sans-serif;color:#1d2340}.b{position:relative;box-sizing:border-box;max-width:720px;max-height:100%;overflow:auto;padding:64px 20px 22px;border-radius:28px;background:#fff8ec;border:3px solid #1d2340}.g{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}.g>div{display:flex;flex-direction:column;align-items:center;gap:8px}'
       + 'button{font:inherit;color:inherit;cursor:pointer;min-height:48px;box-sizing:border-box;border:3px solid #1d2340;border-radius:20px;background:#fff}.l{width:158px;padding:14px 10px 10px}.l svg{display:block;width:126px;height:84px;margin:0 auto 8px;border-radius:10px;box-shadow:0 0 0 2px #1d2340}.l[aria-pressed=true]{background:#ffe08a;box-shadow:0 0 0 4px #f2a52b}.v,.x{width:52px;height:48px;padding:0;display:grid;place-items:center}.x{position:absolute;top:10px;right:12px}button:focus-visible{outline:4px solid #f2a52b;outline-offset:2px}@media(max-width:400px){.l{width:138px}.l svg{width:108px;height:72px}}@media(max-height:430px){.b{padding:14px 74px 14px 20px}.l svg{width:96px;height:64px}}</style>'

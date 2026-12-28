@@ -257,6 +257,8 @@ Langues.textes('en', 'jeu-mythes', {
   "Tu as joué les huit récits ! Choisis celui que tu veux rejouer, ou raconter à quelqu’un.": "You have played all eight stories! Choose one to play again, or to tell someone.",
   "Te revoilà ! L’affiche qui brille t’attend, mais tu peux choisir celle que tu veux.": "You’re back! The shining poster is waiting for you, but you can choose any one you like.",
   "Bienvenue au théâtre ! Ici, c’est toi qui joues les histoires du monde. Touche l’affiche qui brille, ou celle que tu veux.": "Welcome to the theatre! Here, you act out stories from around the world. Tap the shining poster, or any one you like.",
+  "Image {n}": "Picture {n}", "Māui": "Māui",
+  "Ce récit est à toi, maintenant.": "This story is yours now.", "Raconte-le à quelqu’un !": "Tell it to someone!", "D’autres versions": "Other versions", "Terminer": "Finish", "Deux saumons": "Two salmon", "Trois tonneaux d’hydromel": "Three barrels of mead", "Thésée": "Theseus",
   "Ce que ce récit voulait dire": "What this story meant",
   "Plus loin": "Going further",
   "Il nous a laissé des mots et des images": "It left us words and pictures",

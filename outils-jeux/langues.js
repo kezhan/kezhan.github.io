@@ -61,8 +61,8 @@ function fichiersDe(n, plus) {
   if (plus && plus.sources) return plus.sources; const l = [], d = path.join(R, n); if (!fs.existsSync(d)) return l;
   (function voir(p) { for (const f of fs.readdirSync(p)) { const g = path.join(p, f); if (fs.statSync(g).isDirectory()) { if (!/^(outils.*|lib|moteur|modeles|images|vendor|textes)$/.test(f)) voir(g); } else if (/\.(js|mjs|html)$/.test(f) && !/^(verif|chargeur)|\.min\.|\.essai\./.test(f)) l.push(path.relative(R, g)); } })(d); return l;
 }
-const MOTS = /(^|[^\wà-ÿ])(le|la|les|un|une|des|du|de|et|est|tu|ton|ta|tes|en|au|aux|pour|dans|sur|avec|il|elle|on|ce|cette|qui|que|se|sont|pas|plus|vers|par|son|sa|ses|je|mon|ma|mes|touche|bravo|encore|c’est|d’abord|voilà)(?=$|[^\wà-ÿ])/i;
-const francais = t => /^[A-ZÀ-Ý][a-zà-ÿ]{3,} ?!$/.test(t) || /[A-Za-zà-ÿ]{2}/.test(t) && !/^[\w-]+$|^[.#[:]|[{}]|^\.\.?\/|https?:|=>|;$/.test(t) && (/[éèêëàâçùûîïôœ]/i.test(t) || /[a-zà-ÿ’] [a-zà-ÿ]/i.test(t) && MOTS.test(t)) || /[éèêëàçùûîïôœ]/i.test(t) && /^[\wà-ÿœ-]+$/i.test(t);
+const MOTS = /(^|[^\wà-ÿ])(le|la|les|un|une|des|du|de|et|est|tu|ton|ta|tes|en|au|aux|pour|dans|sur|avec|il|elle|on|ce|cette|qui|que|se|sont|pas|plus|vers|par|son|sa|ses|je|mon|ma|mes|touche|bravo|encore|c’est|d’abord|voilà|deux|trois|quatre|cinq)(?=$|[^\wà-ÿ])/i;
+const francais = t => /(^| )(?:[dlnsjm]|qu)’[a-zà-ÿ]{2}/i.test(t) || /^[A-ZÀ-Ý][a-zà-ÿ]{3,} ?!$/.test(t) || /[A-Za-zà-ÿ]{2}/.test(t) && !/^[\w-]+$|^[.#[:]|[{}]|^\.\.?\/|https?:|=>|;$/.test(t) && (/[éèêëàâçùûîïôœ]/i.test(t) || /[a-zà-ÿ’] [a-zà-ÿ]/i.test(t) && MOTS.test(t)) || /[éèêëàçùûîïôœ]/i.test(t) && /^[\wà-ÿœ-]+$/i.test(t);
 const morceaux = k => k.split(/\{[^}]*\}|<[^>]*>/).map(propre).filter(Boolean);
 const phrases = t => { const p = []; const re = /[.!?…:][»”)]* (?=\S)/g; let a = 0, m; while ((m = re.exec(t))) { p.push(t.slice(a, m.index + m[0].length - 1)); a = m.index + m[0].length; } p.push(t.slice(a)); return p; };
 const nu = t => t.replace(/^[\s.,:;!?()«»–—-]+|[\s.,:;!?()«»–—-]+$/g, '');
