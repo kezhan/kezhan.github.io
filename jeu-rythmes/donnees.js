@@ -145,8 +145,8 @@ FAB.char = function () {
 FAB.tempo = function () {
   return P.tempo.map(function (p) {
     return { t: 'pulsation', bpm: p.bpm, nom: p.nom, but: 8, tol: 0.24, cache: p.cache || null, strict: true,
-      texte: p.cache ? 'Le métronome se cache par moments' + NB + ': garde la pulsation dans ta tête.' : 'Tempo ' + p.nom + NB + ': ' + p.bpm + ' battements par minute. Frappe 8 pulsations bien régulières.',
-      voix: p.cache ? 'Le métronome se cache par moments. Garde la pulsation dans ta tête, et continue à frapper.' : 'Tempo ' + p.nom + '. Frappe huit pulsations bien régulières, en même temps que le métronome.' };
+      texte: p.cache ? 'Le métronome se cache par moments' + NB + ': garde la pulsation dans ta tête.' : 'Tempo ' + p.nom + '. Frappe 8 coups bien réguliers, avec le métronome.',
+      voix: p.cache ? 'Le métronome se cache par moments. Garde la pulsation dans ta tête, et continue à frapper.' : 'Tempo ' + p.nom + '. Frappe huit coups bien réguliers, en même temps que le métronome.' };
   });
 };
 FAB.fortdoux = function (h) {
