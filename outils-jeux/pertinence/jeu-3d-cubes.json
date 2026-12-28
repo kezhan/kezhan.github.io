@@ -1,0 +1,34 @@
+{
+ "jeu": "jeu-3d-cubes",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Recopier deux cubes, puis trois, et la ville grandit. À 7 ans : ombres, miroir, cubes cachés. À 4 ans, les boutons demandent un coup de main.",
+ "ensemble": [
+  "Refaire le modèle avec de vrais cubes"
+ ],
+ "defauts": [
+  {
+   "ou": "Construis la même chose que le modèle",
+   "quoi": "le dessin de la consigne montrait un cube jaune sur un rouge, alors que le modèle était deux cubes rouges côte à côte : lequel copier ?",
+   "fait": "corrigé : le dessin est le vrai modèle, avec sa forme et sa couleur"
+  },
+  {
+   "ou": "Les boutons du chantier (4 ans)",
+   "quoi": "tourner, annuler, gommer et six couleurs dès le premier défi",
+   "fait": "rien changé, on réussit sans y toucher"
+  },
+  {
+   "ou": "Quel patron se plie en cube ? (7 ans)",
+   "quoi": "plutôt de 9 ans : on essaie tout",
+   "fait": "rien changé, le patron se plie sous les yeux et l’explique"
+  }
+ ]
+}

@@ -13,6 +13,8 @@
   "9": "cote"
  },
  "pourquoi": "On s’exerce ici avant une vraie sortie : grimper, traverser, les métiers. Les défis se font sur place, avec un grand.",
+ "parent": "Vous choisissez la sortie ensemble. Sur place, vous surveillez et vous relevez le défi aussi.",
+ "soir": false,
  "ensemble": [
   "Là-bas : les défis",
   "Le mur d’escalade",

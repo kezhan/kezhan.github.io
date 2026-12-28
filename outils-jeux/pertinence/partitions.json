@@ -1,0 +1,35 @@
+{
+ "jeu": "partitions",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "reprendre",
+ "avec": {
+  "4": "ensemble",
+  "7": "cote"
+ },
+ "pourquoi": "Il faut un vrai piano ou un clavier : l’appareil écoute et montre la note. Au début, quelqu’un place les doigts et règle le micro.",
+ "parent": "Vous montrez la première touche et vous chantez. L’enfant joue, à son allure.",
+ "ensemble": [
+  "Jouer une chanson, l’un au piano, l’autre qui chante"
+ ],
+ "defauts": [
+  {
+   "ou": "À toi !",
+   "quoi": "sans micro permis, rien ne se passe pour l’enfant",
+   "fait": "rien changé : un message demande à un parent de le permettre"
+  },
+  {
+   "ou": "La feuille",
+   "quoi": "une seule ligne de musique en haut d’une grande page blanche",
+   "fait": "GR32"
+  },
+  {
+   "ou": "L’entrée",
+   "quoi": "soixante chansons, et des réglages (FR, EN, Base, A, B) qu’un enfant ne comprend pas",
+   "fait": "rien changé, on peut les ignorer"
+  }
+ ]
+}

@@ -231,7 +231,7 @@ var E4 = [
       var m = autre(c, 4);
       return { type: 'choix', forme: 'cartes', colonnes: 2, texte: 'Touche <b>' + MOM[m].le + '</b>.', dit: (k === 0 && !c.vu ? 'Voici la journée de Timi. ' : '') + 'Touche ' + MOM[m].le + ' : ' + MOM[m].ciel + '.',
         indice: Ds.moment(m, 'ciel'), aideImg: Ds.moment(m, 'tout'),
-        options: melange([0, 1, 2, 3]).map(function (i) { return { img: Ds.moment(i, 'tout'), t: MOM[i].nom, ok: i === m, aide: 'Ça, c’est ' + MOM[i].le + ' : ' + MOM[i].ciel + ' et ' + MOM[i].fait + '. Cherche ' + MOM[m].le + ' : ' + MOM[m].ciel + '.' }; }) };
+        options: melange([0, 1, 2, 3]).map(function (i) { return { img: Ds.moment(i, 'tout'), t: MOM[i].nom, ok: i === m, aide: 'Tu as touché ' + MOM[i].le + ' : ' + MOM[i].ciel + ' et ' + MOM[i].fait + '. Cherche ' + MOM[m].le + ' : ' + MOM[m].ciel + '.' }; }) };
     } },
   { t: 'La journée de Timi', n: 4, retenir: 'On prend le petit déjeuner le matin, on déjeune à midi, on met son pyjama le soir et on dort la nuit.',
     tirer: function (k, c) {
@@ -239,7 +239,7 @@ var E4 = [
       var pourquoi = ['On prend le petit déjeuner le matin, quand on se réveille.', 'On déjeune à midi, au milieu de la journée.', 'On met son pyjama le soir, avant d’aller dormir.', 'On dort la nuit, quand il fait tout noir.'][m];
       return { type: 'choix', colonnes: 2, scene: '<div class="cadre">' + Ds.moment(m, 'activite') + '</div>', texte: quoi + ' <b>C’est quel moment ?</b>', dit: quoi + ' C’est quel moment de la journée ?',
         aideImg: Ds.moment(m, 'ciel'),
-        options: melange([0, 1, 2, 3]).map(function (i) { return { img: Ds.moment(i, 'ciel'), t: MOM[i].nom, ok: i === m, aide: 'Ça, c’est ' + MOM[i].le + ' : ' + MOM[i].ciel + '. ' + pourquoi }; }) };
+        options: melange([0, 1, 2, 3]).map(function (i) { return { img: Ds.moment(i, 'ciel'), t: MOM[i].nom, ok: i === m, aide: 'Tu as touché ' + MOM[i].le + ' : ' + MOM[i].ciel + '. ' + pourquoi }; }) };
     } },
   { t: 'Range la journée', n: 2, retenir: 'La journée va toujours dans le même ordre : le matin, le midi, le soir, puis la nuit. Et le lendemain, ça recommence !',
     tirer: function (k) {
@@ -283,7 +283,7 @@ var E4 = [
       var s = autre(c, 4);
       return { type: 'choix', forme: 'cartes', colonnes: 2, texte: 'Touche <b>' + SAI[s].le + '</b>.', dit: 'Touche ' + SAI[s].le + ' : ' + SAI[s].signe + '.',
         indice: Ds.symbole(s), aideImg: Ds.saison(s),
-        options: melange([0, 1, 2, 3]).map(function (i) { return { img: Ds.saison(i), t: S[i], ok: i === s, aide: 'Ça, c’est ' + SAI[i].le + ' : ' + SAI[i].signe + '. ' + maj(SAI[s].au) + ', ' + SAI[s].signe + '.' }; }) };
+        options: melange([0, 1, 2, 3]).map(function (i) { return { img: Ds.saison(i), t: S[i], ok: i === s, aide: 'Tu as touché ' + SAI[i].le + ' : ' + SAI[i].signe + '. ' + maj(SAI[s].au) + ', ' + SAI[s].signe + '.' }; }) };
     } },
   { t: 'Les habits des saisons', n: 4, retenir: 'Quand il fait froid, on met un manteau, un bonnet et une écharpe. Quand il fait chaud, un short et un chapeau. Quand il pleut, un ciré et des bottes. Et le soir, un pyjama !',
     debut: function (c) { c.cas = melange([0, 1, 2, 3]); },

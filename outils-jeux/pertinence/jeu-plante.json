@@ -1,0 +1,31 @@
+{
+ "jeu": "jeu-plante",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "cote"
+ },
+ "pourquoi": "Une vraie plante à la maison : la regarder, toucher la terre, décider, la photographier. Il faut quelqu’un pour l’eau et la photo.",
+ "parent": "Vous choisissez une plante sans danger, vous versez l’eau et vous tenez l’appareil photo.",
+ "ensemble": [
+  "Adopter une plante",
+  "Quatre essais en vrai"
+ ],
+ "defauts": [
+  {
+   "ou": "Combien mesure-t-elle ?",
+   "quoi": "tenir la règle, lire les centimètres et photographier : trop pour un petit tout seul",
+   "fait": "rien changé, on peut passer cette question"
+  },
+  {
+   "ou": "Elle a soif tous les 9 jours",
+   "quoi": "seul le temps le montre : il faut revenir des semaines",
+   "fait": "rien changé ; seul un vrai enfant dira s’il revient"
+  }
+ ]
+}

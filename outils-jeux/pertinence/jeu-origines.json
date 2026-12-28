@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-origines",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Couper « aujourd’hui » aux ciseaux, démasquer la légende du croissant : une petite enquête par mot. Beaucoup d’histoires à écouter.",
+ "ensemble": [
+  "Raconter une des histoires à table"
+ ],
+ "defauts": [
+  {
+   "ou": "Les dates (1227, 1683, 1938)",
+   "quoi": "un petit range des étiquettes sans se représenter ces nombres",
+   "fait": "rien changé, à partir de 7 ans la frise prend du sens"
+  },
+  {
+   "ou": "L’entrée",
+   "quoi": "trente-huit objets d’un coup, on ne sait lequel prendre",
+   "fait": "rien changé, « Raconte-moi ! » choisit à sa place"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "jeu": "jeu-cuisine",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Reconnaître, trier, remettre la tartine dans l’ordre ; plus tard, lire une recette et la doubler. À prolonger en vrai, à la cuisine.",
+ "parent": "Vous coupez les fruits durs, l’enfant fait le reste de la salade.",
+ "ensemble": [
+  "Préparer la salade de fruits en vrai",
+  "En cuisine, que peux-tu faire seul ?"
+ ],
+ "defauts": [
+  {
+   "ou": "Touche le poireau (4 ans)",
+   "quoi": "les images n’ont pas de nom écrit avant la réponse : sans le son, un petit est perdu",
+   "fait": "rien changé, la consigne se réécoute"
+  },
+  {
+   "ou": "Deux fois plus d’invités (7 ans)",
+   "quoi": "quatre nombres à doubler d’affilée : long pour un début de CP",
+   "fait": "rien changé, « Plus facile » est juste à côté"
+  }
+ ]
+}

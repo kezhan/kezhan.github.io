@@ -1,0 +1,31 @@
+{
+ "jeu": "jeu-braille",
+ "vu": "2026-12-28",
+ "ages": [
+  6,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "seul"
+ },
+ "pourquoi": "Lever des points et découvrir une lettre, puis écrire son prénom. Il faut connaître ses lettres : avant 6 ans, à deux seulement.",
+ "parent": "Vous écrivez un mot en points, l’enfant le déchiffre. Puis on échange.",
+ "ensemble": [
+  "Écrire un message à deviner",
+  "Chercher du braille sur une boîte de médicaments"
+ ],
+ "defauts": [
+  {
+   "ou": "Un joueur de 4 ou 5 ans",
+   "quoi": "« Pose la lettre b » ne dit rien à qui ne connait pas le b",
+   "fait": "rien changé, l’adulte prend le prénom de l’enfant"
+  },
+  {
+   "ou": "Les points sous le doigt",
+   "quoi": "l’écran est lisse : on entend les points, on ne les sent pas",
+   "fait": "rien changé, « En vrai » les fait fabriquer"
+  }
+ ]
+}
