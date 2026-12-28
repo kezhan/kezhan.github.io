@@ -290,6 +290,10 @@
     ['p:libre', 'c:dionee', 'La dionée se referme quand on la touche deux fois : est-ce un choix ? Et les tiens ?'],
     ['p:elephant', 'f:jeu', 'Jouer au jeu préféré de l’autre, c’est voir le monde de son côté.'],
     ['c:axolotl', 'p:bateau', 'L’axolotl refait sa patte : est-ce encore la même ? On se le demande aussi pour le bateau.'],
+    ['p:revient', 'j:jeu-calendrier', 'Les mois font le tour et recommencent. Est-ce que tout revient pareil ? Le calendrier tourne, toi tu grandis.'],
+    ['p:revient', 'f:bourgeon', 'Un bourgeon s’ouvre à chaque printemps. Est-ce que tout revient pareil ? Regarde bien : ce n’est pas la même feuille.'],
+    ['p:crue', 'j:jeu-meteo', 'Un fleuve a débordé, puis encore, bien plus tard. Regarder le ciel et mesurer l’eau aide à se préparer.'],
+    ['p:histoire', 'j:jeu-frise', 'L’histoire se répète-t-elle ? Sur la grande frise, cherche deux moments qui se ressemblent, puis ce qui a changé.'],
     /* ---------- les films de tous les jours ---------- */
     ['v:bateau', 'x:bateau', 'Le film montre l’eau que pousse une coque de pâte ; à la maison, tu modèles la tienne et tu la charges.'],
     ['v:bateau', 'g:archimede', 'Pour comprendre le bateau de fer, il faut la règle d’Archimède : l’eau pousse aussi fort que pèse l’eau déplacée.'],
