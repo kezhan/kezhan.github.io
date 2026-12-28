@@ -92,6 +92,8 @@ const F = E.un('frere_jacques');
 (function chef() {
   function bat(ecart, nb) { const l = []; for (let b = -4; b < 32; b++) l.push({ b, d: 1 }); const M = new Moteur({ parties: F.parties.map(p => p.notes), sieges: [{ partie: -1, notes: l, chef: true }], tempo: 100, debut: -4, fin: 32, min: 0.4, max: 2 }); let t = 0, p = 1, i = 0; M.partir(0); const ev = []; while (!M.fini && t < 90) { M.tic(t).forEach(e => ev.push(e)); if (i < nb && t >= p) { M.toucher(0, null, t); p += typeof ecart === 'function' ? ecart(i) : ecart; i++; } t += 0.016; } return { M, t, ev }; }
   const l = bat(0.9, 99), r = bat(0.45, 99); ok(l.M.fini && l.M.vitesse < 74, 'le chef bat lentement : ' + l.M.vitesse.toFixed(0)); ok(r.M.fini && r.M.vitesse > 120, 'le chef bat vite : ' + r.M.vitesse.toFixed(0)); ok(r.t < l.t * 0.62, 'et cela s’entend');
+  const h = bat(0.6, 99); { let av = 0; const m = bat(i => { const e = ((i * 7919) % 13 - 6) / 6 * 0.09, d = 0.6 + e - av; av = e; return d; }, 99); ok(m.M.fini && Math.abs(m.M.vitesse / h.M.vitesse - 1) < 0.15, 'sa main tremble de 90 ms : le tempo tient, ' + m.M.vitesse.toFixed(0) + ' pour ' + h.M.vitesse.toFixed(0)); }
+  for (const [a, b] of [[0.56, 0.38], [0.6, 0.33], [0.4, 0.8], [0.5, 0.42]]) { const x = bat(i => i < 10 ? a : b, 20), y = x.M.vitesse; ok(Math.abs(y * b / 60 - 1) < 0.12, 'le chef passe d’un coup de ' + a + ' à ' + b + ' s : ' + y.toFixed(0) + ' pour ' + (60 / b).toFixed(0)); }
   const s = bat(0.6, 12); ok(!s.M.fini && s.M.p < 9.2, 'le chef s’arrête : l’orchestre aussi, à ' + s.M.p.toFixed(1)); const c = bat(i => i < 16 ? 0.6 : 0.6 + (i - 16) * 0.05, 99); ok(c.M.fini && c.M.vitesse < 70, 'il ralentit peu à peu : ' + c.M.vitesse.toFixed(0));
 })();
 

@@ -51,14 +51,18 @@
   P.toucher = function (s, k, t) {
     var M = this, q = M.sieges[s], n = M.attend(s), p, av, obs, tol; if (!q || M.h === null || M.fini) return { ok: false }; if (!n) return { ok: false, repos: true };
     p = M.place(t);
-    if (n.b - p > M.fenetre(s)) { q.tot++; return { ok: false, tot: true, n: n }; }
+    if (q.chef && q.dernier) {      // le chef : seul un rebond du doigt est refusé ; s'il presse, on le suit, même un temps et demi devant l'orchestre
+      if (t - q.dernier.t < 0.2) return { ok: false, tot: true, n: n };
+      if (n.b - p > 1.6) { q.dernier = { b: q.dernier.b, t: t }; q.avant = null; q.tot++; return { ok: false, tot: true, n: n }; }
+    } else if (n.b - p > M.fenetre(s)) { q.tot++; return { ok: false, tot: true, n: n }; }
     if (k !== null && k !== undefined && n.k !== undefined && n.k !== k && q.suite < 3) { q.faux++; q.suite++; return { ok: false, faux: true, n: n }; }       // trois fois à côté : n'importe quelle touche va
     q.i++; q.juste++; q.suite = 0; av = p - n.b; tol = 0.1 * M.v; M.ecart = Math.abs(av) > tol ? av - (av > 0 ? tol : -tol) * 0.7 : 0; q.retard = Math.max(q.retard, av / M.v);
-    if (q.dernier && n.b > q.dernier.b) { obs = (n.b - q.dernier.b) / Math.max(0.05, t - q.dernier.t); if (obs > M.v * (q.chef ? 0.45 : 0.55) && obs < M.v * (q.chef ? 2.2 : 1.7)) { var w = (q.chef ? 0.55 : 0.3) / (q.chef ? 1 : M.sieges.length); M.v += (obs - M.v) * w; M.v = Math.max(M.base * M.min, Math.min(M.base * M.max, M.v)); } }
-    q.dernier = { b: n.b, t: t }; if (!q.chef) M.tenues.push({ p: q.partie, n: n, fin: n.b + n.d }); return { ok: true, n: n, av: av / M.v };
+    if (q.dernier && n.b > q.dernier.b) { var de = q.chef && q.avant || q.dernier; obs = (n.b - de.b) / Math.max(0.05, t - de.t);      // le chef : ses deux derniers battements ensemble, un seul geste de travers ne bouscule personne
+      if (obs > M.v * (q.chef ? 0.45 : 0.55) && obs < M.v * (q.chef ? 2.2 : 1.7)) { var w = (q.chef ? 0.55 : 0.3) / (q.chef ? 1 : M.sieges.length); M.v += (obs - M.v) * w; M.v = Math.max(M.base * M.min, Math.min(M.base * M.max, M.v)); } }
+    q.avant = q.dernier; q.dernier = { b: n.b, t: t }; if (!q.chef) M.tenues.push({ p: q.partie, n: n, fin: n.b + n.d }); return { ok: true, n: n, av: av / M.v };
   };
   // l'ordinateur prend la place, ou la rend
-  P.seul = function (s, oui) { var q = this.sieges[s], p = this.p, i; if (!q) return; q.seul = !!oui; if (!oui) { for (i = 0; i < q.l.length && q.l[i].b < p + 0.4 * this.v; i++) { /* on repart plus loin */ } q.i = i; q.dernier = null; q.suite = 0; } };
+  P.seul = function (s, oui) { var q = this.sieges[s], p = this.p, i; if (!q) return; q.seul = !!oui; if (!oui) { for (i = 0; i < q.l.length && q.l[i].b < p + 0.4 * this.v; i++) { /* on repart plus loin */ } q.i = i; q.dernier = q.avant = null; q.suite = 0; } };
   // un morceau est vraiment joué quand presque toutes les notes viennent des doigts, sans tapoter partout. main : ce que les doigts devaient jouer
   P.vraiment = function () { var n = 0, j = 0, x = 0; this.sieges.forEach(function (q) { n += q.l.length; j += q.juste; x += q.tot + q.faux; }); return n > 0 && j >= 0.8 * n && x <= 0.8 * n; };
   Object.defineProperty(P, 'vitesse', { get: function () { return this.v * 60; } });
