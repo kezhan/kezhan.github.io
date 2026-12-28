@@ -140,7 +140,6 @@ var MONDE = {
     'jeu-ponts': [['jeu-3d-chantier', 'Construis une école'], ['jeu-engrenages', 'Fais tourner les roues']],
     'jeu-ferme': [['jeu-potager', 'Fais pousser des légumes'], ['jeu-foret', 'Va voir les animaux de la forêt']],
     'jeu-baignade': [['jeu-matiere', 'Ce qui flotte, ce qui coule'], ['jeu-pompiers', 'Et avec les pompiers ?']],
-    'jeu-maison': [['jeu-baignade', 'Et dans l’eau, quels réflexes ?']],
     'jeu-france': [['jeu-habiter', 'Pourquoi une ville naît-elle là ?']],
     'jeu-habiter': [['jeu-france', 'Trouve ces villes sur la carte de France'], ['jeu-village', 'Et maintenant, qui décide ?']],
     'jeu-village': [['jeu-philo', 'Qu’est-ce qui est juste ?'], ['jeu-gazette', 'Sonde un village entier']],
