@@ -261,6 +261,25 @@ Les cinq recettes du « vrai gâteau ». Les quantités ont été lues en extrai
 | Le ptéranodon n’est pas un dinosaure ; pas de dents | confirmé | [Ptéranodon, Vikidia](https://fr.vikidia.org/wiki/Pt%C3%A9ranodon) | extrait |
 | Platéosaure : il y a environ 210 millions d’années | confirmé | [Plateosaurus, Store norske leksikon](https://snl.no/Plateosaurus) | extrait |
 
+### Les vitrines de la rotonde, les couches et les peaux (GR11, GR12)
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Tyrannosaure : empreintes d’écailles au cou, au bassin et à la queue ; des plumes ailleurs ? discuté. Décision : le modèle reste en écailles, et le jeu dit que la question est ouverte | confirmé | [Bell et collègues, 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5493735) ; l’avis contraire : [Scientific American](https://www.scientificamerican.com/blog/laelaps/long-live-the-fuzzy-t-rex/) | extrait |
+| Sinosauroptéryx : petit théropode à plumes (filaments), gros comme une dinde ; queue rayée de brun-roux et de blanc (« sans doute » : un spécialiste trouve la preuve mince) | confirmé, avec réserve | [Zhang et collègues, Nature, 2010](https://www.nature.com/articles/nature08740) ; [National Geographic](https://www.nationalgeographic.com/science/article/what-colours-were-dinosaur-feathers) ; [Bristol](https://www.bristol.ac.uk/news/2010/6806.html) | extrait |
+| Sinosauroptéryx : la forme des mèches, la couleur du dos et du ventre | imaginé, dit dans la vitrine | — | — |
+| Tricératops : peau à écailles | confirmé | [Affiche de la GSA, 2025](https://gsa.confex.com/gsa/2025NE/webprogram/Handout/Paper407707/NEGSA%20Poster%20-%20April%202025.pdf) | extrait |
+| Diplodocus : écailles de plusieurs formes | confirmé | [PeerJ, 2021](https://peerj.com/articles/11202) | extrait |
+| Stégosaure : empreintes d’écailles chez un proche cousin, Hesperosaurus | confirmé | [Christiansen et Tschopp, 2010](https://sjg.springeropen.com/counter/pdf/10.1007/s00015-010-0026-0.pdf) | extrait |
+| Ptéranodon : des ptérosaures portaient de fins filaments ; rien trouvé dans nos lectures sur le ptéranodon lui-même. Décision : modèle sans duvet, le jeu dit « peut-être » | confirmé pour les cousins ; plumes ou non, discuté | [Nature, 2022](https://link.springer.com/10.1038/s41586-022-04622-3) ; [Discover](https://www.discovermagazine.com/pterosaur-feathers-deepen-debate-over-their-evolution-1372) | extrait |
+| Platéosaure : sa peau | non cherché ; le jeu n’en dit rien | — | — |
+| Ammonite : cousine des pieuvres et des calmars, chambres remplies de gaz qui l’aident à flotter | confirmé | [BGS](https://www.bgs.ac.uk/discoveringGeology/time/fossilfocus/ammonite.html) ; [UKRI](https://www.ukri.org/news/neutrons-reveal-ammonites-jetted-around-prehistoric-oceans) | extrait |
+| Trilobite : « trois lobes », il vivait avant les dinosaures (ère primaire) | confirmé | [NHM](https://www.nhm.ac.uk/discover/how-trilobites-conquered-prehistoric-oceans.html) ; [AMNH](https://www.amnh.org/explore/ology/ology-cards/037-trilobites?view=modal) | extrait |
+| Œufs de 30 cm, attribués à un animal de 12 m (Hypselosaurus) | confirmé ; l’attribution est une hypothèse, d’où « on pense » | [Guinness World Records](https://www.guinnessworldrecords.com/world-records/70355-largest-dinosaur-eggs) | extrait |
+| Dent de tyrannosaure : 30 cm avec la racine, bords dentelés | confirmé (la couronne seule : environ 15 cm) | [Australian Museum](https://australian.museum/learn/dinosaurs/fact-sheets/tyrannosaurus-rex/) ; [Redpath](https://www.mcgill.ca/redpath/learning-services/resources/dinosaurs/tyrannosaurus-rex) | extrait |
+| Dans des couches non dérangées, la plus profonde est la plus ancienne | confirmé | [NPS](https://home.nps.gov/articles/geologic-principles-superposition-and-original-horizontality.htm) ; [USGS](https://pubs.usgs.gov/gip/fossils/rocks-layers.html) | extrait |
+| Les couleurs et l’épaisseur des quatre couches du bac | inventé, pour qu’on les voie bien | — | — |
+
 ## jeu-3d-safari
 
 | Affirmation | Verdict | Source | Lu |
@@ -784,6 +803,42 @@ Consulté le 28 décembre 2026.
 | Le mètre : décidé en 1791 comme la dix-millionième partie du quart du tour de la Terre ; Delambre et Méchain mesurent de 1792 à 1798 | confirmé | [Springer](https://link.springer.com/article/10.1007/s13137-023-00218-9) ; [National Geographic](https://www.nationalgeographic.com/history/history-magazine/article/french-revolution-toppled-king-forged-metric-system) | extrait |
 | « Calcul » vient du latin *calculus*, petit caillou | confirmé | [Larousse](https://www.larousse.fr/encyclopedie/philosophie/calcul/191299) ; [Académie française](https://dictionnaire-academie.fr/article/DNP0615) | extrait |
 | Pascal et Fermat s’écrivent en 1654 sur le partage d’un jeu interrompu | confirmé | [American Physical Society](https://www.aps.org/apsnews/2009/07/pascal-letters-fermat-points) ; [Problem of points](https://en.wikipedia.org/wiki/Problem_of_points) | extrait |
+
+### Le cahier, sciences du CP au CE2 (ticket P9)
+Consulté le 28 décembre 2026. **Aucune page officielle n'a pu être ouverte** (site du ministère fermé à cette session) : tout vient d'extraits de recherche. Chaque ligne de `fr-cp-sciences.js`, `fr-ce1-sciences.js` et `fr-ce2-sciences.js` commence donc par « À relire dans le texte officiel : » et n'est pas une citation ; le découpage en lignes est le nôtre.
+- Texte : sciences et technologie du cycle 2, arrêté du 5 juin 2026, [BO n° 24 du 11 juin 2026](https://www.education.gouv.fr/bo/2026/Hebdo24/MENE2611650A), [annexe 1](https://www.education.gouv.fr/sites/default/files/document/annexe-1-programme-de-sciences-et-technologie-du-cycle-2-519020.pdf). Appliqué au CP à la rentrée 2026, au CE1 et au CE2 à la rentrée 2027.
+- Extraits lus aussi dans le [Café pédagogique](https://www.cafepedagogique.net/2026/06/23/les-nouveaux-programmes-de-sciences-au-cycle-2-ce-qui-sera-enseigne-en-cp-ce1-et-ce2/), [Maximômes](https://www.maximomes.app/programmes-officiels/cycle-2/sciences-et-technologie), [Prépare mes cours](https://preparemescours.fr/programmes/cycle-2/sciences-et-technologie) et le [projet de juillet 2025](https://www.education.gouv.fr/sites/default/files/document/le-projet-de-programmes-de-sciences-et-technologie-pour-le-cycle-2-477305.pdf) (un projet peut différer du texte final).
+- **De mémoire, à relire** : les faits simples des exercices (régimes alimentaires, os et muscles, états de l'eau, conducteurs). Les durées des déchets dans la nature sont des ordres de grandeur souvent cités, jamais mesurés ; le cahier dit que ce sont des estimations.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Celsius, 1742 : 0 pour l'eau qui bout, 100 pour la glace qui fond, puis l'échelle est retournée | confirmé ; par qui, c'est discuté (Christin 1743, Linné 1745) : le cahier dit « on » | [Uppsala](https://www.uu.se/en/about-uu/history/prominent-people/anders-celsius) ; [Christin](https://en.wikipedia.org/wiki/Jean-Pierre_Christin) ; [EBSCO](https://www.ebsco.com/research-starters/history/celsius-proposes-temperature-scale) | extrait |
+| Semmelweis, Vienne, 1847 : se laver les mains fait chuter les morts ; ses collègues n'y croient guère | confirmé ; les chiffres varient selon les sources, le cahier n'en donne pas | [Science History Institute](https://www.sciencehistory.org/education/scientific-biographies/ignaz-semmelweis/) ; [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC3807776) ; [Universalis](https://www.universalis.fr/encyclopedie/ignac-fulop-semmelweis/) | extrait |
+| Volta, 1800 : des rondelles de cuivre (ou d'argent) et de zinc empilées, d'où le mot « pile » | confirmé | [Larousse](https://www.larousse.fr/encyclopedie/divers/pile/79802) ; [Voltaic pile](https://en.wikipedia.org/wiki/Voltaic_pile) | extrait |
+| Stephen Gray, 1729 : la soie retient l'électricité, le métal la laisse filer | confirmé ; les mots « conducteur » et « isolant » viennent après lui (Desaguliers) | [Stephen Gray](https://en.wikipedia.org/wiki/Stephen_Gray_(scientist)) ; [Linda Hall](https://lindahall.org/about/news/scientist-of-the-day/stephen-gray) | extrait |
+| Otto von Guericke : deux demi-sphères vidées d'air, des chevaux ne les séparent pas | confirmé ; l'année est discutée (1654 à Ratisbonne, 1657 à Magdebourg) : le cahier dit « dans les années 1650 » | [Magdeburg hemispheres](https://en.wikipedia.org/wiki/Magdeburg_hemispheres) ; [Museo Galileo](https://catalogue.museogalileo.it/indepth/MagdeburgHemispheres.html) ; [Physics Today](https://physicstoday.aip.org/backscatter/magdeburg-hemispheres) | extrait |
+| Linné range la baleine avec les mammifères en 1758 | confirmé | [Universalis](https://www.universalis.fr/encyclopedie/cetaces/) ; [Systema Naturae](https://en.wikipedia.org/wiki/10th_edition_of_Systema_Naturae) | extrait |
+| « Muscle » vient de *musculus*, petite souris | confirmé | [Académie française](https://www.dictionnaire-academie.fr/article/DNP0958) ; [Larousse](https://www.larousse.fr/dictionnaires/college/muscle/27158) | extrait |
+| Poubelle, préfet de la Seine, 24 novembre 1883 : des boites par immeuble, et un tri du verre et des coquilles d'huitres | confirmé ; ce tri est vite abandonné | [Hérodote](https://www.herodote.net/almanach-ID-445.php) ; [Paris ZigZag](https://www.pariszigzag.fr/secret/histoire-insolite-paris/eugene-poubelle-ou-linvention-de-la-boite-a-ordures) | extrait |
+| « Robot » : Karel Čapek, *R.U.R.*, 1920 ; le mot vient de son frère Josef et de *robota*, la corvée | confirmé | [MIT Press Reader](https://thereader.mitpress.mit.edu/origin-word-robot-rur) ; [R.U.R.](https://en.wikipedia.org/wiki/R.U.R.) | extrait |
+| « Ordinateur » : Jacques Perret, lettre du 16 avril 1955 à IBM France | confirmé | [OpenEdition](https://books.openedition.org/pupo/36614) ; [Europe 1](https://www.europe1.fr/culture/dou-vient-lorigine-du-mot-ordinateur-3991972) | extrait |
+
+### Le cahier, sciences du CM1 et du CM2 (ticket P9)
+Consulté le 28 décembre 2026. **Aucune page officielle n'a pu être ouverte** : extraits de recherche seulement, et chaque ligne commence par « À relire dans le texte officiel : ».
+- Texte : sciences et technologie du cycle 3, arrêté du 5 juin 2026, [BO n° 24 du 11 juin 2026](https://www.education.gouv.fr/bo/2026/Hebdo24/MENE2611650A), [annexe 2](https://www.education.gouv.fr/sites/default/files/document/annexe-2-programme-de-sciences-et-technologie-du-cycle-3-519023.pdf). Appliqué au CM1 à la rentrée 2026, au CM2 à la rentrée 2027.
+- Extraits lus aussi dans [Maximômes](https://www.maximomes.app/programmes-officiels/cycle-3/sciences-et-technologie), [Fiche séquence, CM1](https://fichesequence.fr/guide/sciences-technologie-cm1), le [Café pédagogique](https://www.cafepedagogique.net/2026/07/01/sciences-et-technologie-au-cycle-3-quoi-de-neuf-en-cm1-cm2-et-6eme/) et [La salle des maitres](https://www.lasalledesmaitres.com/programme-sciences-cm1-cm2/).
+- **Les moins sures** : la ligne « Le sang qui voyage » du CM2 vient du projet, pas du texte final ; « Inventer un objet » et « Lire un programme » sont tirées d'une phrase générale.
+- **De mémoire, à relire** : les faits simples des exercices (durées de gestation, vitesses, organes, propriétés des matières).
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Ibn al-Haytham, *Livre d'optique*, écrit de 1011 à 1021 : la lumière va de l'objet à l'œil | confirmé ; d'autres l'avaient pensé avant lui (Aristote), lui le montre par l'expérience | [Book of Optics](https://en.wikipedia.org/wiki/Book_of_Optics) ; [Nature](https://www.nature.com/articles/518164a) | extrait |
+| George Shaw, 1799 : il cherche les coutures sur la peau de l'ornithorynque | confirmé ; les traces de ciseaux encore visibles sont une légende, on ne la raconte pas | [Discover](https://www.discovermagazine.com/planet-earth/when-scientists-believed-the-adorable-platypus-was-a-hoax) ; [George Shaw](https://en.wikipedia.org/wiki/George_Shaw_(biologist)) | extrait |
+| Wegener, 1912 : les continents se déplacent ; rejeté, puis accepté dans les années 1960 ; mort en 1930 | confirmé ; il avait raison sur le mouvement, pas sur sa cause | [Larousse](https://www.larousse.fr/encyclopedie/personnage/wd/138971) ; [Open University](https://www.open.edu/openlearn/science-maths-technology/geology/plate-tectonics/content-section-2.1) | extrait |
+| Edmond Albius, esclave, douze ans, La Réunion, 1841 : la vanille fécondée à la main ; mort pauvre en 1880 | confirmé ; son maitre et un botaniste ont voulu s'attribuer la découverte | [Archives de La Réunion](https://www.departement974.fr/sites-culturels/index.php/Télécharger-document/431-Edmond-Albius.html) ; [Europeana](https://www.europeana.eu/eu/stories/edmond-albius) ; [Commission européenne](https://agriculture.ec.europa.eu/farming/geographical-indications-and-quality-schemes/geographical-indications-food-and-drink/vanille-de-lile-de-la-reunion-pgi_en) | extrait |
+| Galilée voit des montagnes sur la Lune fin 1609 ; Thomas Harriot l'a regardée à la lunette dès juillet 1609 | confirmé | [Oxford](https://www.cabinet.ox.ac.uk/mountains-moon) ; [Sidereus Nuncius](https://en.wikipedia.org/wiki/Sidereus_Nuncius) | extrait |
+| William Harvey, 1628 : le sang tourne ; Ibn al-Nafis, 13e siècle : le passage par les poumons | confirmé | [De Motu Cordis](https://en.wikipedia.org/wiki/Exercitatio_Anatomica_de_Motu_Cordis_et_Sanguinis_in_Animalibus) ; [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC7926369) | extrait |
+| 1947 : un papillon de nuit dans le Mark II, collé dans le cahier de l'équipe | confirmé ; le mot « bug » pour une panne est plus ancien, le cahier le dit | [Smithsonian](https://www.si.edu/object/log-book-computer-bug:nmah_334663) ; [Computer History Museum](https://www.computerhistory.org/tdih/september/9/) | extrait |
 
 ## Les classes d'un pays à l'autre (jeu-programme/pays/, ticket P6)
 Consulté le 27 décembre 2026. **Extraits de recherche seulement** : aucun de ces sites ne s'ouvrait depuis la session. L'âge est celui qu'ont la plupart des enfants le jour de la rentrée ; il ne sert qu'à ranger les classes et n'est montré qu'aux parents.
@@ -2477,3 +2532,50 @@ Pour tout relire : télécharger les cinq PDF, `pdftotext`, puis `node jeu-notio
 - Ideal X, 26 avril 1956, 58 conteneurs (56 selon une source) : https://porthouston.com/ideal-x/ et https://en.wikipedia.org/wiki/SS_Ideal_X
 - Drebbel, vers 1620, et le Trieste, 1960 (« près de 11 kilomètres ») : https://www.history.com/articles/9-groundbreaking-early-submarines et https://www.history.navy.mil/content/history/museums/nmusn/explore/prior-exhibits/2020/trieste.html . On ne sait pas bien comment Drebbel plongeait : la carte ne le dit pas.
 - Calculé : 1 bar de plus tous les 10 mètres d’eau (environ) ; conteneur de 20 pieds, 6,06 m, arrondi à 6 m.
+
+## Le cahier, histoire-géographie du CP au CM2 (`jeu-programme/exos-hg.js`, `exos-hg2.js`), vérifié le 28 décembre 2026
+**Le texte officiel n’a pas été ouvert** : education.gouv.fr ne répond pas depuis nos sessions. Tout ce qui suit vient d’extraits rendus par la recherche web, ou de sites qui résument le texte. Dans les données, chaque ligne porte `extrait: true` et dit « À relire dans le texte officiel ». Aucune ligne n’est une citation relue mot pour mot.
+
+Le programme : cycle 2 (arrêté du 22 avril 2026, BO n° 22 du 28 mai 2026, annexe 3) et cycle 3 (annexe 4). Entrée en vigueur : CP et CM1 à la rentrée 2026, CE1, CE2 et CM2 à la rentrée 2027.
+
+| Ce que le cahier en prend | Verdict | Source | Lu |
+|---|---|---|---|
+| CP : calendrier, mesure du temps, générations, plan de la classe, points cardinaux, continents et océans | vu dans des extraits | [BO, référence](https://www.education.gouv.fr/bo/2026/Hebdo22/MENE2608631A), [Fichesequence CP](https://fichesequence.fr/guide/histoire-geographie-cp), [Maximômes](https://www.maximomes.app/programmes-officiels/cycle-2/histoire-et-geographie) | extrait |
+| CE1 : grandes périodes, globe et carte, fleuves et montagnes du monde ; CE2 : Préhistoire, Antiquité, Rome et Gaule romaine, fleuves, reliefs et paysages de France | vu dans des extraits | [CapCRPE](https://capcrpe.com/programmes/cycle-2/histoire-geographie), [Doublecasquette](https://doublecasquette3.eklablog.com/2026/05/histoire-sciences-et-geographie-au-cycle-2.html) | extrait |
+| CM1 : Moyen Âge, monarchie, explorations, 1789 ; se nourrir, inégalités, se déplacer, Internet | vu dans des extraits | [Mon cartable numérique](https://moncartablenumerique.fr/cycle-3/histoire-geographie-cycle-3/), [Fichesequence CM1](https://fichesequence.fr/guide/histoire-geographie-cm1), [SOS cartables, géographie](https://sos-cartables.fr/nouveaux-programmes-geographie-cm1-2026/) | extrait |
+| CM2 : six thèmes de 1792 à nos jours ; territoire français, eau douce, Union européenne | vu dans des extraits | [SOS cartables, histoire](https://sos-cartables.fr/nouveaux-programmes-histoire-cm2-2027/), [géographie](https://sos-cartables.fr/nouveaux-programmes-geographie-cm2-2027/), [La salle des maitres](https://www.lasalledesmaitres.com/programme-geographie-cm1-cm2/) | extrait |
+
+Les cartes (`cartes-hg.js`) sont tracées par `outils/cartes.js` depuis Natural Earth, domaine public. Les zones des massifs sont simplifiées à la main.
+
+Les cinq vraies images viennent de `jeu-frise/images` ; auteurs et licences : [CREDITS](../jeu-frise/images/CREDITS.md).
+
+Les histoires derrière les mots :
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Calendrier grégorien, 1582 | confirmé | [Hérodote](https://www.herodote.net), [Universalis](https://www.universalis.fr) | extrait |
+| Globe de Behaim, Nuremberg, la « pomme de terre » (Erdapfel) | confirmé ; la date va de 1490 à 1494 selon les sources | [Wikipédia](https://en.wikipedia.org/wiki/Behaim_Globe) | extrait |
+| Lascaux, 1940 ; le chien Robot | l’année est confirmée, le rôle du chien est incertain et dit incertain | [History Today](https://www.historytoday.com), [Hérodote](https://www.herodote.net) | extrait |
+| Everest nommé en 1865 | confirmé | [History](https://www.history.com) | extrait |
+| Boussole chinoise « qui montre le sud » | confirmé ; textes de 70-80 et de 1088 | [Wikipédia](https://en.wikipedia.org/wiki/History_of_the_compass) | extrait |
+| Paris vient des Parisii | confirmé | [Unidivers](https://www.unidivers.fr) | extrait |
+| Nil ou Amazone, le plus long | discuté, et dit discuté | [Atlasocio](https://atlasocio.com), [Techno-science](https://www.techno-science.net) | extrait |
+| Villers-Cotterêts, 1539 | confirmé | [Université Laval](https://www.axl.cefan.ulaval.ca), [Hérodote](https://www.herodote.net) | extrait |
+| « America » sur la carte de 1507 | confirmé | [Library of Congress](https://www.loc.gov) | extrait |
+| Olympe de Gouges, 1791, exécutée en novembre 1793 | confirmé | [Assemblée nationale](https://www.assemblee-nationale.fr), [Universalis](https://www.universalis.fr) | extrait |
+| Le sandwich du comte | un seul témoin d’époque, et c’est dit | [Word Histories](https://wordhistories.net) | extrait |
+| Métro : Londres 1863, Paris 1900 | confirmé | [RATP](https://www.ratp.fr) | extrait |
+| Le « @ » de Tomlinson, 1971 | confirmé | [NPR](https://www.npr.org) | extrait |
+| 2,2 milliards de personnes sans Internet (2025) ; 2,1 milliards sans eau potable sure chez elles | confirmé, arrondi à « environ une sur quatre » | [UIT](https://www.itu.int), [ONU Info](https://news.un.org) | extrait |
+| Calendrier républicain, abandonné le 1er janvier 1806 | confirmé | [Fondation Napoléon](https://www.napoleon.org) | extrait |
+| Esclavage : aboli en 1794, rétabli en 1802, aboli en 1848 | confirmé | [BnF](https://www.bnf.fr) | extrait |
+| Lois Ferry, 1881-1882 | confirmé | [Vie publique](https://www.vie-publique.fr) | extrait |
+| Rainhill, 1829 | confirmé | [Wikipédia](https://en.wikipedia.org/wiki/Rainhill_trials) | extrait |
+| « Poilu », un mot du 19e siècle ; trêve de Noël 1914, en certains endroits seulement | confirmé | [Académie française](https://www.dictionnaire-academie.fr), [National Geographic](https://www.nationalgeographic.com) | extrait |
+| Le Chambon-sur-Lignon | confirmé | [USHMM](https://encyclopedia.ushmm.org) | extrait |
+| Vote des femmes : ordonnance du 21 avril 1944, premier vote le 29 avril 1945 | confirmé | [info.gouv.fr](https://www.info.gouv.fr) | extrait |
+| Départements, 1790, 83, une journée de cheval | confirmé | [FranceArchives](https://francearchives.gouv.fr) | extrait |
+| Fontaines Wallace, 1872 | confirmé | [Paris](https://www.paris.fr) | extrait |
+| « Euro » proposé par Germain Pirlot, 1995 | confirmé | [Conseil de l’UE](https://www.consilium.europa.eu), [Wikipédia](https://en.wikipedia.org/wiki/Germain_Pirlot) | extrait |
+
+**De mémoire, à recouper** : l’origine des mots « génocide » (Raphael Lemkin, 1944), « menhir », « alphabet », « Moyen Âge », juillet et aout ; les dates simples des exercices (règnes, guerres, traités, lois de 1841, 1864, 1884 et 1974, inventions). `outils/refaire-hg.js` refait chaque réponse depuis une liste de faits écrite à part, mais par la même main : il attrape les fautes de frappe et les doubles réponses, pas une erreur de savoir.

@@ -20,7 +20,8 @@ export const ANIMAUX = {
     faits4: [['🌿', 'Il mange des plantes'], ['🦏', 'Il a 3 cornes']],
     faits7: [['📏', '8 à 9 m de long'], ['⏳', 'Crétacé : il y a 68 à 66 millions d’années'], ['🌿', 'Herbivore : un bec pour couper les plantes'], ['💡', 'Son nom veut dire « visage à trois cornes »']],
     dents: 'Un bec pour couper, et des dents serrées au fond pour hacher : il mangeait des plantes.',
-    quand: 'Le tricératops vivait à la fin du Crétacé, il y a 68 à 66 millions d’années.'
+    quand: 'Le tricératops vivait à la fin du Crétacé, il y a 68 à 66 millions d’années.',
+    peau4: 'Sa peau avait des écailles.', peau: 'Sa peau : des empreintes montrent des écailles.'
   },
   trex: {
     nom: 'Tyrannosaure', le: 'le tyrannosaure', periode: 'cretace', jambe: 3.4, pas: .42,
@@ -30,7 +31,8 @@ export const ANIMAUX = {
     faits4: [['🥩', 'Il mange de la viande'], ['🦷', 'De grandes dents pointues']],
     faits7: [['📏', '12 m de long : comme un bus'], ['⏳', 'Crétacé : il y a 68 à 66 millions d’années'], ['🥩', 'Carnivore : il mangeait de la viande'], ['💡', 'De tout petits bras, mais une mâchoire très puissante']],
     dents: 'De grandes dents pointues, pour mordre : il mangeait de la viande.',
-    quand: 'Le tyrannosaure vivait à la fin du Crétacé, il y a 68 à 66 millions d’années.'
+    quand: 'Le tyrannosaure vivait à la fin du Crétacé, il y a 68 à 66 millions d’années.',
+    peau4: 'Des empreintes de sa peau montrent des écailles.', peau: 'Sa peau : des empreintes montrent des écailles. Avait-il des plumes ailleurs ? Les savants en discutent encore.'
   },
   diplodocus: {
     nom: 'Diplodocus', le: 'le diplodocus', periode: 'jurassique', jambe: 3.2, pas: .26,
@@ -40,7 +42,8 @@ export const ANIMAUX = {
     faits4: [['🌿', 'Il mange des plantes'], ['📏', 'Un très long cou']],
     faits7: [['📏', 'Environ 26 m : plus de 2 bus'], ['⏳', 'Jurassique : il y a environ 150 millions d’années'], ['🌿', 'Herbivore : il ratissait les feuilles'], ['💡', 'Sa queue était fine comme un fouet']],
     dents: 'De petites dents fines comme des crayons, seulement à l’avant, pour ratisser les feuilles : il mangeait des plantes.',
-    quand: 'Le diplodocus vivait au Jurassique, il y a environ 150 millions d’années.'
+    quand: 'Le diplodocus vivait au Jurassique, il y a environ 150 millions d’années.',
+    peau4: 'Sa peau avait des écailles.', peau: 'Sa peau : des empreintes montrent des écailles de plusieurs formes.'
   },
   stegosaure: {
     nom: 'Stégosaure', le: 'le stégosaure', periode: 'jurassique', jambe: 1.8, pas: .28,
@@ -50,7 +53,8 @@ export const ANIMAUX = {
     faits4: [['🌿', 'Il mange des plantes'], ['🔶', 'Des plaques sur le dos']],
     faits7: [['📏', 'Jusqu’à 9 m de long'], ['⏳', 'Jurassique : il y a environ 150 millions d’années'], ['🌿', 'Herbivore : il broutait les plantes basses'], ['💡', '17 plaques sur le dos, 4 piques sur la queue']],
     dents: 'Un petit bec et de toutes petites dents : il mangeait des plantes basses.',
-    quand: 'Le stégosaure vivait au Jurassique, il y a environ 150 millions d’années.'
+    quand: 'Le stégosaure vivait au Jurassique, il y a environ 150 millions d’années.',
+    peau4: 'Ses cousins avaient des écailles.', peau: 'Sa peau : un proche cousin a laissé des empreintes d’écailles.'
   },
   pteranodon: {
     nom: 'Ptéranodon', le: 'le ptéranodon', periode: 'cretace', vol: true,
@@ -60,7 +64,8 @@ export const ANIMAUX = {
     faits4: [['🪽', 'Il vole'], ['🐟', 'Il pêche des poissons'], ['❗', 'Ce n’est pas un dinosaure']],
     faits7: [['📏', 'Environ 6 m, les ailes ouvertes'], ['⏳', 'Crétacé : il y a environ 85 millions d’années'], ['🐟', 'Il pêchait des poissons, sans aucune dent'], ['❗', 'Pas un dinosaure : un ptérosaure, reptile volant']],
     dents: 'Un long bec sans aucune dent : il attrapait des poissons.',
-    quand: 'Le ptéranodon vivait au Crétacé, il y a environ 85 millions d’années.'
+    quand: 'Le ptéranodon vivait au Crétacé, il y a environ 85 millions d’années.',
+    peau4: 'Ses cousins avaient un duvet sur le corps.', peau: 'Son corps : des cousins portaient un duvet de fins filaments. Lui aussi, peut-être.'
   },
   plateosaure: {
     nom: 'Platéosaure', le: 'le platéosaure', periode: 'trias', jambe: 1.75, pas: .36,
