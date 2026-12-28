@@ -86,7 +86,7 @@ module.exports = {
   'jeu-philo': ['philosophie pour enfants', 'Dix-sept grandes questions à essayer avec les mains : le bateau dont on change les planches, le gâteau à partager. Pour en parler à deux.'],
   'jeu-regards': ['les styles en peinture', 'La même pomme vue comme en Égypte, en Chine, par les cubistes ou Mondrian : l’enfant la fait de ses doigts, puis regarde la vraie œuvre.'],
   'jeu-ponts': ['construction et équilibre', 'Poser des planches, des poutres, des câbles et des triangles pour faire traverser la rivière aux animaux : comprendre l’équilibre et ce qui rend solide.'],
-  'jeu-briques': ['idées de construction en briques', 'Dire quelles briques l’on a, voir ce que l’on peut construire avec, suivre le modèle pas à pas en 3D, puis le refaire sur la table et comprendre pourquoi il tient.'],
+  'jeu-briques': ['idées de construction, programmer avec des briques', 'Voir ce que l’on peut construire avec ses briques, le monter pas à pas, comprendre pourquoi il tient ; et programmer sans écran : des briques de couleur sont des ordres, un parent joue le robot.'],
   'jeu-circuits': ['électricité : pile et ampoule', 'Poser des fils, des piles, des interrupteurs et des ampoules pour voir quand le courant passe : comprendre un circuit électrique.'],
   /* langues */
   'ile-aux-mots': ['anglais, allemand, chinois, luxembourgeois', 'Quarante petits jeux dans quatre langues : écouter, toucher l’image, répéter. Les voix et les dessins guident, un parent rassure au début.'],
