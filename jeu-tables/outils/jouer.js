@@ -198,7 +198,7 @@ async function jouerAge(p, age, taille, types) {
   for (let i = 0; i < n; i++) {
     // règle de l'auteur : rien n'est fermé. La potion d'après s'ouvre même si celle-ci n'est pas réussie.
     if (i + 1 < n) dit(await p.locator('.potion').nth(i + 1).isEnabled() && !(await p.evaluate(a => !!__tables.memoire().fait[a[0]][Tables.memo(a[0], a[1])], [age, i])), age + ' ans, potion ' + (i + 2) + ' ouverte, avant même que la ' + (i + 1) + ' soit réussie');
-    await clic(p, '.potion[data-i="' + i + '"]');
+    await clic(p, '.potion[data-i="' + i + '"]'); await p.waitForTimeout(520);      // le temps de lire : un second toucher au même endroit, avant une demi-seconde, est avalé exprès (jeu.js, « bascule ») ; sur téléphone, la touche 2 est sous la potion 11
     let tours = 0, aides = 0, premiereVue = {}, dette = false, muets = 0, doux = 0, promis = 0, reste = { j: [], d: [] };
     for (;;) {
       await p.waitForFunction(() => __tables.etat.ex && document.getElementById('vue').children.length > 0 && !__tables.etat.fini);
