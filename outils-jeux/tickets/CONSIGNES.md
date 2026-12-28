@@ -11,7 +11,8 @@ Certains postes préparent leur travail dans un autre dépôt, puis le publient 
 - Les idées et réflexions de l'auteur, datées, reformulées et sans rien de personnel : [creation](../../creation/LISEZ-MOI.md). Ce qui parle aux parents va aussi dans `joueurs/pourquoi.html`.
 
 ## Les consignes permanentes de l'auteur
-- Répondre en français, simplement et brièvement. Continuer sans attendre, sauf si l'auteur ou sa session de coordination dit « stop » ou « pause » ; alors pousser ce qui marche, noter où l'on en est dans le ticket, s'arrêter.
+- **Answer the author in English, always, even when they write in French** (28 December); think in English too, it saves tokens. Simple and brief. Tickets and notes may be written in English. The games themselves become bilingual, French and English (see DEMANDES): never remove the French.
+- Continuer sans attendre, sauf si l'auteur ou sa session de coordination dit « stop » ou « pause » ; alors pousser ce qui marche, noter où l'on en est dans le ticket, s'arrêter.
 - L'auteur autorise la publication directe sur le site public (`master`), une fois tout vérifié. Pas de pull request sans demande, jamais de force-push, jamais d'historique réécrit.
 - Une demande s'écrit d'abord dans DEMANDES, avec son ticket, puis se traite ; elle passe avant la liste.
 - Rester sobre en tokens : pas d'agents ni de sessions en plus sans demande.
