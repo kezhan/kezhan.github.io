@@ -3119,29 +3119,30 @@ Relecture du 28 décembre 2026 (M9), pour les huit cartes. Il restait 196 répon
 - 28 se calculent : `univers/verifier-cartes.js` refait le calcul chaque fois (`univers/outils/cartes-evidences.js`). La Lune qui tomberait en cinq jours : son tour, 27,32 jours, divisé par 4√2, soit 4,8 jours ;
 - 5 sont des évidences, marquées ainsi au même endroit : H₂O, les pieds inégaux, le chien et le chat, la virgule, les mots collés.
 
-Corrigé, parce que c’était faux ou trop sûr :
+Corrigé, parce que c’était faux, trop sûr ou trop vague : 22 réponses et 2 phrases d’ouverture.
+
 | Réponse | Avant | Maintenant |
 |---|---|---|
 | Mexique, un seul épi | des plants « tous pareils » | trop proches, de moins en moins solides |
 | Nouvelle-Zélande | l’étoile Polaire « ne bouge pas » | « ne bouge presque pas » |
-| Le foyer | les premiers feux, sûrs | pour les plus anciens, on discute encore |
-| La vapeur | tout le gaz du charbon reste dans l’air | une partie y reste des siècles |
+| Le foyer | des cendres et des os très vieux, sans un doute | pour les plus anciens, on discute encore |
+| La vapeur | le gaz du charbon « reste dans l’air », sans nuance | une partie y reste des siècles |
 | Soixante | la raison du 60 était dite sûre ; l’heure, seulement au soleil | « peut-être » ; le soleil le jour, l’eau la nuit |
-| La plaie | les cellules ne faisaient que se partager | elles avancent aussi |
+| La plaie | les cellules du bord se multiplient, et c’est tout | d’autres avancent aussi depuis le bord |
 | Les becs | « toute l’île change » d’année en année | un bec utile devient plus courant |
 | Le petit cœur | il « doit brûler plus » (explication discutée) | un tout petit corps perd vite sa chaleur |
 | Le vaccin | les bébés « à l’abri » | ils « risquent moins » |
-| La buse | plus de petits, partout | dans certains pays : les études ne disent pas toutes pareil |
+| La buse | plus de petits, puis moins de souris, « en balançoire » | plus de petits dans certains pays : les études ne disent pas toutes pareil |
 | Le A | origine dite sûre, sans les Étrusques | « sans doute », et les Étrusques sont là |
-| La montagne 山 | Pékin et Canton lisent « la même page » : idée reçue | à l’école, on apprend la même écriture |
-| Do et si | la date du do, et le si mal placé | les années 1600, Doni ; le si, bien après |
-| Le griot | l’enfance de Soundjata comme un fait | dite comme une légende |
-| La nuit étoilée | jaune et bleu, couleurs opposées | jaune orangé et bleu |
-| Les points | les couleurs se mélangent tout à fait dans l’œil | elles se fondent un peu, dans l’œil et le cerveau |
-| La Joconde | un effet du seul flou | le coin de l’œil voit mieux les ombres douces |
+| La montagne 山 | deux personnes qui parlent très différemment lisent « la même page » : idée reçue | à l’école, on apprend la même écriture |
+| Do et si | ni nom, ni date | Doni, dans les années 1600 ; le si, bien après |
+| Le griot | l’enfance de Soundjata racontée comme un fait | dite comme une légende |
+| La nuit étoilée | jaune et bleu | jaune orangé et bleu : ce sont eux, les opposés |
+| Les points | les points se fondent, dans l’œil | ils se fondent un peu, dans l’œil et le cerveau |
+| La Joconde | des bords flous, l’œil devine | du coin de l’œil, elle sourit ; de face, le sourire s’en va |
 | L’antilope | cire modelée « dans de l’argile » | la cire d’abord, l’argile autour ensuite |
 | La tour Eiffel | des « triangles » (non retrouvé) | des poutres de fer croisées |
-| Le masque de nô | un pas lent (non retrouvé) | la main devant les yeux, qui veut dire pleurer |
+| Le masque de nô | un pas lent, un silence (non retrouvés) | la main devant les yeux, qui veut dire pleurer |
 | Phrases d’ouverture | tennis, sûr ; le Taj Mahal, « un palais » | « sans doute » ; « un monument » |
 
 Restent de mémoire, sans page lue pour cette carte : les phrases qui ouvrent les idées et les branches, les mauvaises réponses, et les réponses des ponts. L’adresse de l’USGS sur les séismes a été écrite de mémoire, sans être ouverte.
