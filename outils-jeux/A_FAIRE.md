@@ -51,8 +51,10 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [K43](tickets/K43.md) Seed: who decides the price? Several sellers
+- [K44](tickets/K44.md) Seed: can you think it without the word?
+- [K45](tickets/K45.md) Seed: is there a biggest number? Infinity
 - [K42](tickets/K42.md) Famous quotes a child can remember
-- [K41](tickets/K41.md) Does history repeat itself? Seeds of big ideas, from the youngest age
 - [V5](tickets/V5.md) Drapeaux jumeaux : relire les sources en entier, et de vraies photos
 - [H27](tickets/H27.md) Et avec tes briques ? La suite : balance, plan incliné, voûte, village, fractions, symétrie
 - [GR35](tickets/GR35.md) Jouer ensemble : faire relire les instruments du monde
