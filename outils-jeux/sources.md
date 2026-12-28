@@ -2665,3 +2665,6 @@ Les histoires derrière les mots :
 - Birmingham 1984, Shanghai 2004, 603 km/h le 21 avril 2015 : https://en.wikipedia.org/wiki/Maglev . L’attraction à Shanghai, le réglage par ordinateur et la longue ligne japonaise : de mémoire, à recouper.
 - Drais, 12 juin 1817 : https://artsandculture.google.com/story/xgVhIoWklpvSLQ ; pédales, années 1860, même exposition ; Rover de Starley, 1885 : https://collection.sciencemuseumgroup.org.uk/objects/co25833/rover-safety-bicycle-1885
 - Simplifié pour le jeu, et non mesuré : 4 personnes par pierre au sec, 2 au mouillé ; les wagons de couleur ne sont pas ceux de 1804 ; une roue de vélo de 2 mètres de tour (en vrai, un peu plus) ; les aimants du jeu se repoussent.
+
+## Les liens entre objets, gens et moments (`cartes/objets/liens.js`, 28/12/2026)
+- Chaque raison reprend ce que disent déjà, avec leur source, `cartes/objets/donnees.js`, `univers/geants.js` et `univers/epoques.js`. De mémoire, à recouper : les horloges des satellites tiennent compte de la relativité d’Einstein.
