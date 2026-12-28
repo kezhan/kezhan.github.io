@@ -157,7 +157,7 @@
   R.robot9 = [
     { img: 'planete', dit: 'Vénus est plus chaude que Mercure. J’en suis sûr !', preuve: 'Le livre dit : « Mercure, 430 degrés le jour. Vénus, environ 465 degrés. »', vrai: true, pourquoi: 'C’est juste, et surprenant : l’air épais de Vénus garde la chaleur.' },
     { img: 'velo', dit: 'À 15 km/h, on fait 60 km en 3 heures. J’en suis sûr !', preuve: 'Fais le calcul : 15 × 3.', vrai: false, pourquoi: '15 × 3 = 45. Une machine à phrases peut se tromper même dans un calcul simple.' },
-    { img: 'livre', dit: 'Ce roman date de 1862. Son auteur est né en 1870. J’en suis sûr !', preuve: 'Compare les deux dates.', vrai: false, pourquoi: 'Il aurait écrit avant de naître ! Une réponse bien tournée peut être impossible.' },
+    { img: 'livre', dit: 'Ce roman est de 1862. Son auteur est né en 1870. C’est sûr !', preuve: 'Compare les deux dates.', vrai: false, pourquoi: 'Il aurait écrit avant de naître ! Une réponse bien tournée peut être impossible.' },
     { img: 'carnet', dit: 'Le mot « anticonstitutionnellement » a 25 lettres. J’en suis sûr !', preuve: 'Compte : anti (4), constitution (12), nelle (5), ment (4).', vrai: true, pourquoi: '4 + 12 + 5 + 4 = 25. Cette fois, elle a raison, et tu l’as prouvé.' },
     { img: 'neige', dit: 'L’eau qui gèle prend moins de place. J’en suis sûr !', preuve: 'Le livre dit : « Une bouteille pleine d’eau peut éclater au congélateur. »', vrai: false, pourquoi: 'En gelant, l’eau prend plus de place : c’est elle qui casse la bouteille.' },
     { img: 'calendrier', dit: 'L’an 2100 aura un 29 février. J’en suis sûr !', preuve: 'La règle : une année en 00 n’est bissextile que si elle se divise par 400.', vrai: false, pourquoi: '2100 ne se divise pas par 400. La machine a oublié l’exception.' }
