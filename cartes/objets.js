@@ -25,6 +25,9 @@ const image = id => 'images/objet-' + id + '.webp';
 const carte = (e, cachee) => '<article class="carte s-objet t2' + (e.ligne.nuit ? ' nuit' : '') + (cachee ? ' cachee' : '') + '"><div class="face"><header><b class="nom">' + T(e.nom) + '</b><small class="surnom">' + T(e.ligne.nom) + '</small></header><div class="image"><img src="' + image(e.id) + '" alt="" loading="lazy"></div>' +
   (cachee ? '<p class="mystere">À essayer</p>' : '<div class="texte"><p class="stat">' + T(e.quand) + '</p><p class="decrit">' + T(e.apporte) + '</p><p class="fait">' + T(e.fait) + '</p></div>') + '<footer><span>' + T(e.ligne.nom) + '</span><span class="etoiles">' + '◆'.repeat(e.i + 1) + '<i>' + '◆'.repeat(e.ligne.etapes.length - e.i - 1) + '</i></span></footer></div></article>';
 
+// ceux qui y ont pensé, et le moment où c'est arrivé (liens.js)
+const histoire = id => { const l = window.OBJETS_LIENS.de(id); return l.length ? '<div class="liens-obj"><h3>Dans la grande histoire</h3>' + l.map(x => { const g = x[1].startsWith('g:') && x[1].slice(2); return '<a href="../univers/temps.html#' + encodeURIComponent(x[1]) + '">' + (g ? '<img src="../univers/visages/' + g + '.webp" alt="" loading="lazy">' : '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 30c7-9 13-9 20 0s13 9 20 0M4 18c7-9 13-9 20 0s13 9 20 0"/></svg>') + '<span><b>' + T(window.OBJETS_LIENS.noms.V[x[1]]) + '</b><small>' + T(x[2]) + '</small></span></a>'; }).join('') + '</div>' : ''; };
+
 const fermer = () => { tour++; if (S) { S.fermer(); S = null; } A.taire(); };
 function accueil() {
   fermer(); zone.className = 'obj collection';
@@ -40,7 +43,7 @@ function essayer(e, vient) {
   A.taire(); if (!vient) fermer(), tour = moi;
   const garder = vient ? A.un('.scene3d', zone) : null; zone.className = 'obj atelier';
   zone.innerHTML = '<nav class="file-obj" aria-label="' + T(e.ligne.nom) + '"><button type="button" class="petit revenir" aria-label="Tous les objets">‹</button>' + suite.map((x, i) => (i ? x.branche ? '<b class="ou">ou</b>' : '<i aria-hidden="true">›</i>' : '') + '<button type="button" data-id="' + x.id + '" class="' + (fois(x.id) ? '' : 'ombre') + (e.ligne.nuit ? ' nuit' : '') + '"' + (x.id === e.id ? ' aria-current="step"' : '') + ' aria-label="' + T(x.nom) + '"><img src="' + image(x.id) + '" alt=""></button>').join('') + '</nav>' +
-    '<div class="scene3d"></div><div class="panneau"><h2>' + T(e.nom) + '</h2><p class="quand">' + T(e.quand) + '</p><div class="demande" aria-live="polite"></div><p class="mieux">' + T(e.apporte) + '</p><details><summary>Son histoire</summary><p>' + T(e.garde) + '</p><p>' + T(e.fait) + '</p>' + (e.loin ? '<p><b>Plus loin.</b> ' + T(e.loin) + '</p>' : '') + '<a href="' + T(e.source) + '" target="_blank" rel="noopener">Source</a>' + (e.plus ? '<a href="' + T(e.plus[1]) + '">' + T(e.plus[0]) + '</a>' : '') + '</details></div>';
+    '<div class="scene3d"></div><div class="panneau"><h2>' + T(e.nom) + '</h2><p class="quand">' + T(e.quand) + '</p><div class="demande" aria-live="polite"></div><p class="mieux">' + T(e.apporte) + '</p>' + histoire(e.id) + '<details><summary>Son histoire</summary><p>' + T(e.garde) + '</p><p>' + T(e.fait) + '</p>' + (e.loin ? '<p><b>Plus loin.</b> ' + T(e.loin) + '</p>' : '') + '<a href="' + T(e.source) + '" target="_blank" rel="noopener">Source</a>' + (e.plus ? '<a href="' + T(e.plus[1]) + '">' + T(e.plus[0]) + '</a>' : '') + '</details></div>';
   if (garder) A.un('.scene3d', zone).replaceWith(garder);
   A.un('.revenir', zone).onclick = () => aller(''); A.tous('.file-obj [data-id]', zone).forEach(b => { b.onclick = () => { if (b.dataset.id !== e.id) aller(b.dataset.id); }; });
   const cadre = A.un('.scene3d', zone), dem = A.un('.demande', zone);
