@@ -1,6 +1,7 @@
 // node jeu-monnaie/outils/jouer.js [adresse] [dossier-captures] [tailles] : joue vraiment le jeu dans Chromium (Playwright),
 // par de vrais clics (souris) ou touchers (écrans tactiles), aux cinq tailles : tablette 1180 × 820, tablette-debout 820 × 1180,
-// tablette-4-3 1024 × 768, telephone-couche 844 × 390 et telephone 390 × 844 (les deux dernières au doigt).
+// tablette-4-3 1024 × 768, telephone-couche 844 × 390 et telephone 390 × 844 (les deux dernières au doigt),
+// ou une autre taille : 320x568.
 //   – les dix étapes des deux âges jusqu'au bout, une erreur volontaire par type d'exercice : l'aide doit s'ouvrir et expliquer,
 //     l'étoile ne doit pas venir ; à 4 ans la consigne et l'aide doivent être dites à voix haute ;
 //   – débordements, éléments hors écran, cibles de moins de 44 px, texte coupé, typographie française, erreurs de console ;
@@ -63,7 +64,7 @@ const etat = p => p.evaluate(() => {
   const e = JeuMonnaie.etat(), x = JeuMonnaie.exercice();
   return Object.assign(e, { ex: x, dette: e.dette === undefined ? (e.repare ? 1 : 0) : e.dette, bravo: !document.getElementById('bravo').hidden, aide: !document.getElementById('aide').hidden, mot: !document.getElementById('mot').hidden });
 });
-async function clic(p, sel, n = 0) { const l = p.locator(sel).nth(n); if (p.tactile) await l.tap(); else await l.click(); }
+async function clic(p, sel, n = 0) { const l = p.locator(sel).nth(n); if (p.tactile) await l.tap(); else await l.click(); if (sel.startsWith('.age')) await p.waitForTimeout(400); }   // la carte des étapes ignore les touchers pendant 0,35 s
 const marquer = p => p.evaluate(() => { window.__vu = JeuMonnaie.exercice(); });
 const suivant = p => p.waitForFunction(() => (JeuMonnaie.exercice() !== window.__vu && !JeuMonnaie.etat().occupe) || !document.getElementById('bravo').hidden, null, { timeout: 12000 });
 const issue = p => p.waitForFunction(() => !document.getElementById('aide').hidden || !document.getElementById('mot').hidden || !document.getElementById('bravo').hidden, null, { timeout: 6000 });
@@ -300,7 +301,7 @@ async function divers(nav) {
     p = await ouvrir(nav, taille);
     // deux touchers rapprochés sur un âge, une étape, une bonne réponse, « Étape suivante »
     const deux = async sel => { const q = await p.locator(sel).first().boundingBox(), x = q.x + q.width / 2, y = q.y + q.height / 2; if (p.tactile) { await p.touchscreen.tap(x, y); await p.touchscreen.tap(x, y); } else { await p.mouse.click(x, y); await p.mouse.click(x, y); } };
-    await deux('.age[data-age="4"]'); await p.waitForTimeout(150);
+    await deux('.age[data-age="4"]'); await p.waitForTimeout(450);
     R.dit((await etat(p)).ecran === 'carte', taille.nom + ' : double toucher sur « 4 ans » → la carte des étapes, sans entrer dans une étape');
     await deux('.etape[data-k="0"]'); await p.waitForTimeout(500);
     let e = await etat(p);
@@ -449,7 +450,8 @@ async function divers(nav) {
 
 (async () => {
   const nav = await chromium.launch();
-  const tailles = TAILLES.filter(x => !CHOIX || CHOIX.indexOf(x.nom) >= 0);
+  const autres = (CHOIX || []).filter(c => /^\d+x\d+$/.test(c)).map(c => { const d = c.split('x').map(Number); return { nom: c, w: d[0], h: d[1], tactile: true }; });
+  const tailles = TAILLES.filter(x => !CHOIX || CHOIX.indexOf(x.nom) >= 0).concat(autres);
   const taches = tailles.map(t => parcours(nav, t));
   if (!CHOIX || CHOIX.indexOf('divers') >= 0) taches.push(divers(nav).catch(e => { soucis.push('les essais divers se sont arrêtés : ' + String(e.message).split('\n')[0]); console.error(e); }));
   await Promise.all(taches);

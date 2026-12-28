@@ -217,5 +217,6 @@ var BORNES = {
 for (var kk = 10; kk < 20; kk++) if (M.memo(7, kk) !== kk) { soucis++; console.log('  ECHEC grand marché : case de la sauvegarde'); }
 // chaque étape a un titre et une phrase à retenir, bien typographiés
 [4, 7].forEach(function (age) { M.ETAPES[age].concat(age === 7 ? M.GRANDS : []).forEach(function (e, k) { var m = typoFausse(e.titre + ' | ' + (e.retiens || '')); if (!e.retiens || e.retiens.length < 15 || m) { soucis++; console.log('  ECHEC ' + age + ' ans, étape ' + (k + 1) + ' : phrase à retenir absente ou mal typographiée ' + m); } }); });
+require('./verifier-boutique.js'); if (process.exitCode) soucis++;      // la petite boutique : ses comptes, refaits à part
 console.log(soucis ? soucis + ' exercices en échec sur ' + total : total + ' exercices tirés, tous ont une solution vérifiée.');
 process.exit(soucis ? 1 : 0);

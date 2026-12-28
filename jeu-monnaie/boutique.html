@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La petite boutique. La tirelire et la petite épicerie</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Tenir un stand de limonade : acheter ses citrons, choisir un prix, servir, rendre la monnaie, compter ce qui reste et en mettre de côté.">
+<meta name="theme-color" content="#fdeccb">
+<link rel="icon" href="data:,">
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="boutique.css?v=1">
+</head>
+<body data-ecran="accueil">
+<header>
+  <a class="tete" id="retour" href="./" aria-label="Retour à l’épicerie">‹<span> L’épicerie</span></a><button type="button" class="tete" id="maison" aria-label="Revenir à la boutique" hidden>‹<span> La boutique</span></button>
+  <b id="titre"></b>
+  <button type="button" class="tete rond" id="redire" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z"/></svg></button>
+  <button type="button" class="tete rond" id="son" aria-pressed="false" aria-label="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path class="ondes" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.600 7.600 0 0 1 0 11"/><path class="croix" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
+</header>
+<main id="page">
+  <div id="scene"></div>
+  <div id="cote"><p id="dit" aria-live="polite"></p><div id="outils"></div></div>
+</main>
+<script src="../cartes/paquet.js"></script>
+<script src="dessins.js"></script>
+<script src="boutique-regles.js?v=1"></script>
+<script src="boutique-dessins.js?v=1"></script>
+<script src="boutique.js?v=1"></script>
+</body>
+</html>
