@@ -422,7 +422,7 @@ async function sauvegardes(nav) {
     const p = await ouvrir(nav, TAB, { avant: interdits[nom] });
     await clic(p, '.age[data-age="4"]'); await clic(p, '.potion[data-i="0"]');
     const ok = await finirEtape(p);
-    const lien = await p.locator('#paquet').isVisible(), texte = await p.locator('#bravoTexte').textContent();
+    const lien = await p.locator('#paquet').isVisible(), texte = await p.locator('#bravoTexte').evaluate(e => e.textContent);
     await clic(p, '#suite'); await p.waitForSelector('.nombre');
     const suite = await etat(p);
     await clic(p, '#son');
