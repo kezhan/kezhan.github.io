@@ -59,11 +59,14 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+<<<<<<< HEAD
 - [GR16](tickets/GR16.md) Le safari de près, la suite : capucin, toucan, vipère, museau du caïman
 - [K24](tickets/K24.md) Sentir les nombres
 - [K25](tickets/K25.md) Pourquoi cette année-là
 - [K26](tickets/K26.md) Les meilleures pédagogies
 - [GR18](tickets/GR18.md) La scène : un haka, avec des personnes maories
+=======
+>>>>>>> origin/claude/ticket-h8
 - [H17](tickets/H17.md) Les grandes découvertes, la suite : Darwin, Pasteur, Zhang Heng, Wegener
 - [M7](tickets/M7.md) Les grandes découvertes : relire les faits dits de mémoire
 - [P13](tickets/P13.md) Cahier : de plus grandes figures sur tablette
