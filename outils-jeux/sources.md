@@ -2168,3 +2168,72 @@ Lu en résumé de recherche, pas page entière.
 
 - Dessinés pour le jeu, pas historiques : les gestes, les cartes de géographie simplifiées, le journal de Boston, la scène de théâtre.
 - Les liens entre histoires (`LIENS`) ne disent que des faits du tableau. Les essais en vrai (`ESSAIS`) sont des gestes courants, sans source cherchée : les bosses du poing pour les mois de 31 jours, et les douze morceaux de doigts, qui restent une idée et non la preuve de l’origine de soixante.
+
+## Le petit cinéma (`jeu-films`), vérifié le 27 décembre 2026
+**Aucune page n’a été ouverte en entier** : le réseau ne laissait passer que les images. Tout vient d’extraits de recherche, les musées d’abord. Ce qui se voit dans l’image (qui regarde où, une main qui tient une pièce, le mât, l’homme sur le toit) a été regardé dans l’image, pas lu. Les couleurs changées, la flamme, la lumière qui bouge et le vent qui tourne sont des jeux sur l’image : l’œuvre entière et vraie revient toujours à la fin.
+
+| Film | Vérification | Source | Lu |
+|---|---|---|---|
+| `vague` | vers 1830-1832, 25 cm sur 38, bleu de Prusse, trois bateaux de pêche | [Met, notice](https://www.metmuseum.org/art/collection/search/45434) ; [Met, essai](https://www.metmuseum.org/en/essays/hokusai-great-wave) | extrait |
+| `vague` | bateaux rapides (oshiokuri) pour le poisson frais ; rameurs | [Wikipedia](https://en.wikipedia.com/wiki/Great_Wave_off_Kanagawa) ; [National Gallery of Victoria](https://www.ngv.vic.gov.au/essay/the-old-man-mount-fuji-and-the-sea/) | extrait |
+| `vague` | la page où il écrit « avant soixante-dix ans » et « cent dix ans » : elle suit les Cent vues du mont Fuji, un peu plus tard que la vague ; le film dit « plus tard » | [British Museum](https://www.britishmuseum.org/blog/hokusai-old-master) ; [Musée Hokusai, Tokyo](https://hokusai-museum.jp/modules/Page/pages/view/402) | extrait |
+| `nuit` | lettre 777 à Théo : l’étoile du matin, vue de la fenêtre, « avait l’air très grande » ; on y reconnaît Vénus | [Lettres de Van Gogh](https://vangoghletters.org/vg/letters/let777/letter.html) | extrait |
+| `nuit` | le village ne se voyait pas de la fenêtre ; mémoire et imagination | [MoMA](https://www.moma.org/collection/works/79802) | extrait |
+| `perle` | lapis-lazuli de l’actuel Afghanistan, long à préparer, plus précieux que l’or ; de l’outremer aussi dans la veste jaune | [Mauritshuis, le bleu](https://mauritshuis.nl/en/our-collection/restoration-and-research/closer-to-vermeer-and-the-girl/girl-with-a-blog/blue-pigment-girl-with-a-pearl-earring-vermeer) | extrait |
+| `perle` | rideau vert disparu ; signature IVMeer en haut à gauche, presque invisible à l’œil | [Mauritshuis, le fond](https://www.mauritshuis.nl/en/our-collection/restoration-and-research/closer-to-vermeer-and-the-girl/girl-with-a-blog/background-girl-with-a-pearl-earring-vermeer) ; [Mauritshuis, la notice](https://www.mauritshuis.nl/en/our-collection/artworks/670-girl-with-a-pearl-earring) | extrait |
+| `chauvet` | environ 36 000 ans ; charbon étalé au doigt ; grotte fermée, copie ouverte en 2015 ; trouvée le 18 décembre 1994 par Chauvet, Brunel et Hillaire | [Ministère de la Culture](https://archeologie.culture.gouv.fr/en/chauvet-cave) ; [la découverte](https://www.culture.gouv.fr/actualites/grotte-chauvet-retour-sur-la-decouverte-du-premier-chef-d-aeuvre-de-l-humanite) ; [Bradshaw Foundation](https://www.bradshawfoundation.com/chauvet/chauvet_cave_art/11text_large.php) | extrait |
+| `chauvet` | entrée bouchée environ 21 000 ans | Futura-Sciences | extrait |
+| `chauvet` | un seul animal qui bouge, comme un dessin animé : idée de Marc Azéma, discutée, dite comme une idée | [NPR](https://www.npr.org/transcripts/155169614) | extrait |
+| `pont` | plus de cinq mètres, début du 12e siècle ; le mât, les cris, la fin qu’on ne voit pas | [Smarthistory](https://smarthistory.org/?p=61959) | extrait |
+| `pont` | 814 personnes : un compte parmi d’autres, les chiffres varient ; le film dit « on a compté » | [Shine](https://shine.cn/feature/art-culture/1710185102) | extrait |
+| `echecs` | 1555, Lucia, Minerva, Europa et une servante ; la peintre a environ 23 ans ; l’inscription latine sur le bord du jeu (lue aussi dans l’image) | [Smarthistory](https://smarthistory.org/?p=13107) ; [Wikipedia](https://en.wikipedia.org/wiki/The_Game_of_Chess_(Sofonisba_Anguissola)) | extrait |
+| `echecs` | la cour d’Espagne ; la visite de Van Dyck en 1624 | [Prado](https://www.museodelprado.es/en/the-collection/artist/anguissola-sofonisba/d3c474ef-a960-4f9e-b9af-4ace52588da2) | extrait |
+| `joconde` | regard mesuré à environ 15 degrés vers la droite de qui regarde, 24 personnes, 2019 ; les yeux qui suivent s’expliquent par l’image plate | [Horstmann et Loth](https://pmc.ncbi.nlm.nih.gov/articles/PMC6327345) ; [Université de Bielefeld](https://blogs.uni-bielefeld.de/blog/uninews/entry/myth_of_mona_lisa_s) | extrait |
+| `joconde` | 77 cm de haut ; Lisa Gherardini ; ombres fondues | [Louvre](https://collections.louvre.fr/en/ark:/53355/cl010067266) | extrait |
+| `joconde` | volée le 21 août 1911, quatre crochets, la foule devant le mur vide, retrouvée en décembre 1913 | [NPR](https://www.npr.org/2011/07/30/138800110/the-theft-that-made-the-mona-lisa-a-masterpiece) ; [History](https://www.history.com/this-day-in-history/August-22/theft-of-mona-lisa-is-discovered) | extrait |
+
+Les images : `jeu-films/images.js` (auteur, licence, page), toutes de Wikimedia Commons, réduites et converties, rien d’autre de changé.
+
+### La salle des pourquoi : les films qui expliquent, vérifié le 28 décembre 2026
+**Aucune page n’a été ouverte en entier** : extraits de recherche seulement. Les calculs, les parts, les angles et le nombre d’œufs sont refaits par `jeu-films/outils/preuves.js` à chaque passage de `jeu-films/verifier.js`. Ce qui n’est pas à l’échelle est écrit dans l’image : la taille de la Terre et du Soleil, et leur distance. La Terre dessinée vient des images de `jeu-3d-globe` (Natural Earth, domaine public).
+
+| Film | Vérification | Source | Lu |
+|---|---|---|---|
+| `moitie` | croire qu’un quart est plus grand qu’un demi parce que 4 est plus grand que 2 : une erreur connue et fréquente | [Université de Toronto, OISE](https://www.oise.utoronto.ca/robertson/blog/whole-number-bias-and-3-misconceptions-about-fractions-junior-math-2022-05-26) ; [ERIC, EJ1139514](https://files.eric.ed.gov/fulltext/EJ1139514.pdf) | extrait |
+| `retenue` | « casser une dizaine » : les mots de l’école ; échanger dix unités contre une dizaine | [Éduscol, CE2, poser une soustraction](https://eduscol.education.gouv.fr/sites/default/files/document/2026evaluationdebutce2mathematiquesficheinterventionposereffectueroperations-129532.pdf) ; [Publimath](https://bibnum.publimath.fr/AAA/AAA06014.pdf) | extrait |
+| `jour` | un tour en vingt-quatre heures ; à Hawaï, il est 11 ou 12 heures de moins qu’à Paris : minuit ici, le milieu de la journée là-bas (le film montre un jour d’équinoxe, à l’heure du Soleil) | [État d’Hawaï, table des heures](https://files.hawaii.gov/dbedt/economic/databook/2016-individual/05/050316.pdf) ; [PacIOOS](https://www.pacioos.hawaii.edu/voyager/info/hst.html) ; le globe : calculé | extrait |
+| `ete` | 147 millions de km début janvier, 152 début juillet ; la distance n’explique pas les saisons | [Futura-Sciences](https://www.futura-sciences.com/sciences/questions-reponses/systeme-solaire-terre-plus-proche-soleil-ete-vrai-faux-18942/) ; [IMCCE, périhélie 2025](https://www.imcce.fr/newsletter/medias/2025/01/docs/Perihelie_2025.pdf) ; [Cité des sciences](https://origine.cite-sciences.fr/fileadmin/fileadmin_CSI/fichiers/vous-etes/enseignant/Documents-pedagogiques/_documents/Ressources-en-ligne/Gazette05-Perihelie.pdf) | extrait |
+| `ete` | axe penché de 23,44° (le film dit 23,4) ; saisons opposées dans les deux hémisphères | [Star Walk](https://starwalk.space/fr/news/what-causes-the-seasons-to-change) ; [OpenStax, Astronomy, 4.2](https://query.libretexts.org/Francais/Livre_%3A_Astronomy_(OpenStax)/04%3A_Terre%2C_Lune_et_Ciel/4.02%3A_Les_saisons) | extrait |
+| `ete` | à Paris : Soleil à 65° et 16 h 10 de jour au solstice d’été, 18° et 8 h 14 en hiver ; tache de lumière 2,96 fois plus longue : calculé | [Solstice d’été](https://calendriersolaire.com/solstice-d-ete?city=fr%2Fparis) ; [solstice d’hiver](https://calendriersolaire.com/solstice-d-hiver?city=fr%2Fparis) | extrait |
+| `moins` | la table qui monte toujours du même pas oblige à écrire plus ; **le renard et le film à l’envers sont une image à nous**, pas trouvée dans une source : elle tient parce que vitesse × temps = place | [Illustrative Mathematics](https://tasks.illustrativemathematics.org/content-standards/7/NS/A/2/tasks/1667) ; [The Math Doctors](https://themathdoctors.org/?p=8491) | extrait |
+| `corde` | corde deux fois plus courte, aussi tendue : fréquence double, une octave | [HyperPhysics](https://hyperphysics.gsu.edu/hbase/Waves/string.html) ; [Wikipedia, String vibration](https://en.wikipedia.org/wiki/String_vibration) | extrait |
+| `corde` | la du diapason : 440 hertz ; on entend à partir de 16 à 20 hertz environ | [Larousse, diapason](https://www.larousse.fr/encyclopedie/musdico/diapason/167216) ; [Universalis, audition](https://www.universalis.fr/encyclopedie/audition-psycho-acoustique/2-aire-d-audition-sonie-et-hauteur-des-sons-purs/) | extrait |
+| `corde` | contrebasse : environ 1,80 m ; dessinée trois fois plus haute que le violon (la hauteur du violon, environ 60 cm, n’a pas été trouvée dans une source) | [Universalis, contrebasse](https://www.universalis.fr/encyclopedie/contrebasse-en-bref/) | extrait |
+
+## Les fils de l’univers (`univers/fils.js`), vérifié le 28 décembre 2026
+
+Un fil ne dit en principe que ce que ses deux étoiles disent déjà, avec leurs sources ci-dessus. Voici ce qui a été ajouté. Seulement des extraits de recherche : aucune page n’a été lue en entier.
+
+| Fait | Verdict | Source | Lu |
+|---|---|---|---|
+| Octave vient du latin octavus, « huitième », de octo, huit, comme octobre | confirmé | [etymonline](https://www.etymonline.com/fr/word/octave) ; [La langue française](https://www.lalanguefrancaise.com/dictionnaire/definition/octave) | extrait |
+| Axolotl est un mot nahuatl | confirmé | [Wiktionary](https://en.wiktionary.org/wiki/axolotl) ; [Nahuatl Dictionary](https://nahuatl.wired-humanities.org/content/axolotl) | extrait |
+| L’ohm porte le nom de Georg Simon Ohm | confirmé | [Larousse](https://www.larousse.fr/encyclopedie/personnage/Georg_Simon_Ohm/135942) ; [Futura](https://www.futura-sciences.com/sciences/definitions/physique-ohm-361/) | extrait |
+| Wombat et quokka sont des marsupiaux d’Australie, avec une poche | confirmé | [CSIRO](https://www.csiro.au/en/news/all/articles/2017/january/quick-facts-marsupials) ; [Australian Museum](https://australian.museum/Quokka) ; [Discover Wildlife](https://www.discoverwildlife.com/mammals/wombat-facts) | extrait |
+| Le poisson-archer doit tenir compte de la réfraction | confirmé | [eLife](https://elifesciences.org/articles/92909) | extrait |
+| Entre les continents, presque tout internet passe par des câbles sous-marins en fibre optique (« le plus souvent en lumière ») | confirmé | [Orange](https://hellofuture.orange.com/en/submarine-cables-global-highways-information) ; [Internet Society](https://www.internetsociety.org/wp-content/uploads/2025/11/Enhancing_the_Resilience_of_Submarine_Internet_Infrastructure-FR.pdf) | extrait |
+| La fourrure du renne, aux poils creux, l’isole du froid | confirmé | [Futura](https://www.futura-sciences.com/planete/definitions/zoologie-renne-8688/) | extrait |
+| Sans pollinisateurs, courgettes et melons donnent peu ou pas de fruits (la tomate, elle, compte surtout sur les bourdons) | confirmé | [INRAE](https://hal.inrae.fr/hal-04635134/document) ; [Réussir](https://www.reussir.fr/connaitre-les-conditions-optimales-de-la-pollinisation-des-melons-et-courgettes) | extrait |
+
+Le hertz, les mots du calendrier, le cœur gros comme le poing : déjà plus haut.
+
+## « Voir petit » (`cartes/objets/petit.js`, 28/12/2026)
+Lu en résumé de recherche, pas page entière.
+- Pierres de lecture ; Roger Bacon, 1267, un verre bombé grossit les lettres ; lunettes en Italie vers 1285 : https://www.encyclopedia.com/science/encyclopedias-almanacs-transcripts-and-maps/invention-spectacles ; https://en.wikipedia.org/wiki/Reading_stone
+- Van Leeuwenhoek : marchand de tissu, une seule bille, environ 266 fois (selon les sources, de 50 à 300), lettre du 7 septembre 1674 sur l’eau d’un lac : https://ucmp.berkeley.edu/history/leeuwenhoek.html ; https://ebsco.com/research-starters/history/antoni-van-leeuwenhoek
+- Hooke, 1665, les cases du liège nommées « cellules » : https://ucmp.berkeley.edu/history/hooke.html
+- Lister, 1830, des verres sans bords colorés : https://www.whipplemuseum.cam.ac.uk/explore-whipple-collections/microscopes/problems-lenses-and-19th-century-solution
+- Ruska et Knoll, 1931, environ 16 fois ; mieux que la lumière en 1933 ; Nobel 1986 : https://www.ebsco.com/research-starters/history/first-electron-microscope-constructed ; https://www.nobelprize.org/prizes/physics/1986/ruska/biographical/
+- Binnig et Rohrer, 1981 ; Eigler, 1989, 35 atomes de xénon, 22 heures : https://www.ibm.com/history/scanning-tunneling-microscope
+- Calculé par nous : loupe de 12 cm de foyer, grossissement 12 ÷ (12 − distance) ; bille de verre, environ 320 ÷ diamètre en millimètres.
+- Écrit de mémoire, à recouper : les microscopes en papier à bille, la limite d’environ 1 000 fois avec la lumière, la taille des grains de pollen et du cheveu (ordres de grandeur), des centaines de lettres de van Leeuwenhoek.
