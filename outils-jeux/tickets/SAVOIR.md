@@ -21,6 +21,7 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 | Tous les jeux, réseau coupé | `node jeux/outils/hors-ligne.js` |
 | Les trois tons, textes lisibles | `node joueurs/outils/ton.js` |
 | Le mot « +4 points » et la pastille d'entrée ne cachent rien | `node outils-jeux/bulle.js` (un échantillon, une minute), `--tous --part=1/8` pour tous les jeux |
+| Les moments « comprendre l'autre » (`autre.html` de six jeux, moteur `joueurs/autre.js`) | `node joueurs/outils/autre-verifier.js` (sans navigateur), `node joueurs/outils/autre.js [jeux] [tailles] [captures]` ; le Dragon d'Académia : `node outils-jeux/parler-chef.js` |
 | L'espace des parents, les missions, les jouets, les contrôles préparés | `node joueurs/outils/{missions,jouets,prepares,questions}.js` |
 | Changer de joueur sans rien perdre | `node joueurs/outils/changer.js` |
 | L'accueil du cahier, sa carte des familles et ses ponts entre lignes (`jeu-programme/familles.js`) | `node jeu-programme/outils/chemin.js` |
