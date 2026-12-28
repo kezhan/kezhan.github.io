@@ -37,7 +37,7 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 | Titres, descriptions, plan du site, pages pour les parents : le contrôle | `node outils-jeux/trouver.js`, `--ecrire` pour refaire les pages |
 | L'icône de l'application | `node jeux/outils/icone.js ilot-nature` |
 | Sculpter une créature | `academia/outils3d/creatures.py` : son en-tête dit tout, avec `MESHOPT` |
-- « Et avec tes briques ? » : un essai se décrit dans `joueurs/briques.js` (l'idée, ce qui remplace les briques, les jeux qui en parlent) et se joue dans `jeu-briques/essais.js` ou `pile.js` (`Aide.demander`, `marche`, `table`), ou `robot.js` (sans 3D : `E.robot.plat = true`, il dessine dans `#tapis`). `joueurs.js` le propose au retour du jeu, `fil.js` dans la grande question. Ses nombres se prouvent dans `jeu-briques/outils/preuves.js`.
+- « Et avec tes briques ? » : un essai se décrit dans `joueurs/briques.js` (l'idée, ce qui remplace les briques, les jeux qui en parlent) et se joue dans `jeu-briques/essais.js` ou `pile.js` (`Aide.demander`, `marche`, `table`), ou `robot.js` (sans 3D : `E.robot.plat = true`, il dessine dans `#tapis`). `joueurs.js` le propose au retour du jeu, `fil.js` dans la grande question. Ses nombres se prouvent dans `jeu-briques/outils/preuves*.js`, avec des mesures réelles et leurs écarts (table qui glisse ou accroche, règle qui pèse) : c'est là que l'on découvre qu'un conseil pour la vraie table ne marcherait pas. L'accueil du jeu en montre quatre par âge (`AGE`, jeu.js).
 
 ## Les pièges déjà rencontrés
 - La partie complète de `jeu-mesures/outils/jouer.js` est très longue : `--vite` suffit. Les vérificateurs des langues tirent des millions de questions : les lancer en arrière-plan.

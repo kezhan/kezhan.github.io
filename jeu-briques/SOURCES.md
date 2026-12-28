@@ -58,7 +58,19 @@ Tout est refait par `outils/preuves-balance.js` et `outils/preuves-maison.js`, s
 | 4 cm et 3 cm : 5 cm de carton | 4 × 4 + 3 × 3 = 5 × 5 ; l'enfant le mesure sur une feuille |
 | Une gouttière en bas du toit ; un tuyau, un trou ou une pente légère sur un toit plat | connaissance générale : l'enfant est invité à regarder, dehors, si c'est vrai |
 
+## Un pont sans colle (ticket H27, 28 décembre 2026)
+Refait par `outils/preuves-voute.js`. Aucune histoire racontée ici non plus, ni date, ni bâtisseur.
+
+| Ce que le jeu dit | D'où |
+|---|---|
+| Sept pierres en coin tiennent sans colle entre deux blocs, même avec le personnage dessus | calculé : on trouve une ligne de poussée qui reste dans toutes les pierres |
+| Sans les blocs, l'arc s'ouvre | calculé : toutes les lignes possibles poussent chaque pied de côté avec au moins 0,59 fois son poids ; la table du jeu n'en retient que 0,4. Un arc plus haut, ou une table qui accroche plus, pourrait tenir : c'est cet arc-là qui tombe |
+| Deux livres presque droits (70 degrés) tiennent, couchés (33 degrés) ils glissent | calculé avec leur épaisseur, pour des tables de 0,25 à 0,55. La table de l'enfant est l'écart, demandé à la fin |
+| Un demi-livre de poussée, puis un livre entier quand la tente est deux fois moins haute | calculé pour des livres minces : moitié de la largeur ÷ (2 × hauteur) |
+| La pierre du haut s'appelle la clé | mot courant de l'architecture (clé de voûte), à relire dans un dictionnaire |
+
 ## Ce que le calcul simplifie
+- Les pierres de l'arc sont rigides et ne s'écrasent pas ; la chute dessinée est une image, pas un calcul.
 - La maison au vent : le jeu dit ce qui est attaché et ce qui ne l'est pas, pas la force du vent. Des tours séparées peuvent rester debout si l'on souffle doucement.
 - Les livres sont rigides, pareils, et ne glissent pas. En vrai, on s'arrête avant la limite, les bords sont ronds, le dos est plus lourd : ces écarts sont la dernière question de l'essai.
 - Une vraie brique posée sur le côté garde ses plots d'un côté : le milieu de son poids n'est pas tout à fait au centre. À essayer.
