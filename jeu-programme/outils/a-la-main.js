@@ -15,7 +15,7 @@ async function page(l, h, classe, o = {}) {
 }
 // une question qui se prête à l'écriture, dans cette ligne ; rend la bonne réponse
 async function question(p, cle) {
-  for (let i = 0; i < 40; i++) { await p.evaluate(c => { Cahier.commencer(c); Cahier.aLaMain(); Cahier.passer(1); }, cle); const b = await p.evaluate(() => (Gestes.aLaMain(Cahier.question(), { id: Cahier.programme() }) || [])[0]); if (b) { await p.waitForFunction(() => Cahier.etat().pret); return b; } }
+  for (let i = 0; i < 40; i++) { await p.evaluate(([c, n]) => { Cahier.commencer(c); Cahier.aLaMain(); Cahier.passer(n); }, [cle, 1 + i % 3]); const b = await p.evaluate(() => (Gestes.aLaMain(Cahier.question(), { id: Cahier.programme() }) || [])[0]); if (b) { await p.waitForFunction(() => Cahier.etat().pret); return b; } }
   throw new Error(cle + ' : aucune question à écrire');
 }
 const etat = p => p.evaluate(() => Cahier.etat()), memo = p => p.evaluate(() => JSON.parse(localStorage.getItem('cahier-ecole') || '{}').main || ''), ouverte = p => p.evaluate(() => !!(window.Ecriture && Ecriture.ouverte()));
@@ -44,7 +44,7 @@ async function mesure(p, quoi) {
 const ESSAIS = {
   // une réponse juste : dans chaque classe, un nombre, une lettre ou un mot ; le module ne se charge qu'au crayon
   juste: TAILLES.map(([l, h], j) => async () => {
-    for (const cle of [['fr-gs-maths/chiffres', 'fr-cp-francais/ecrire3F', 'fr-ce1-maths/posee2'], ['fr-gs-maths/suivant', 'fr-cp-maths/deux', 'fr-ce1-francais/dictee'], ['fr-gs-maths/ensemble', 'fr-ce1-maths/doubles', 'fr-ce2-francais/dictee'], ['fr-cp-maths/pm2', 'fr-cm1-maths/tables', 'fr-ce2-maths/tables', 'fr-cm2-maths/motif', 'fr-cm1-francais/finirpresentF']][j]) {
+    for (const cle of [['fr-gs-maths/chiffres', 'fr-cp-francais/ecrire3F', 'fr-ce1-maths/posee2'], ['fr-gs-maths/suivant', 'fr-cp-maths/deux', 'fr-ce1-francais/dictee'], ['fr-gs-maths/ensemble', 'fr-ce1-maths/doubles', 'fr-ce2-francais/dictee'], ['fr-cp-maths/pm2', 'fr-cm1-maths/tables', 'fr-ce2-maths/tables', 'fr-cm2-maths/motif', 'fr-cm1-francais/finirpresentF', 'fr-cm2-francais/present5F']][j]) {
       const p = await page(l, h, cle.split('/')[0]); const vraie = await p.evaluate(c => { const [P, id] = c.split('/'), L = Cahier.lignes(); if (L.some(x => x.cle === c)) return c; for (const x of L) for (let i = 0; i < 6; i++) { Cahier.commencer(x.cle); const b = Gestes.aLaMain(Cahier.question(), { id: P }); if (b && x.id.slice(0, 4) >= id.slice(0, 1)) return x.cle; } return ''; }, cle), t = p.nom + vraie + ' : ';
       const bon = await question(p, vraie); ok(!p.demandes.length, t + 'le module d’écriture est chargé avant le crayon : ' + p.demandes.length); await mesure(p, 'invitation ' + vraie); ok(await p.isVisible('.main .auclavier'), t + 'le clavier est proposé'); ok(!(await p.locator('.touches:visible, .reserve:visible, .choix:visible').count()), t + 'une seule façon de répondre à la fois');
       const consigne = await p.evaluate(() => DIT[DIT.length - 1]); ok(/\S/.test(consigne || ''), t + 'la question est dite'); await crayon(p); ok(p.demandes.length > 3, t + 'le module se charge au crayon'); await mesure(p, 'case ' + vraie); ok(!(await p.textContent('.ecr')).includes('« ' + bon) && !(await p.locator('.ecr-modele svg').count()) && !(await p.locator('.ecr-montre').count()), t + 'le modèle ne donne pas la réponse');
