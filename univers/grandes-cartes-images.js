@@ -45,6 +45,15 @@ window.IMAGES_CARTES = (function () {
     return '<svg class="plat" viewBox="-180 -92 360 184" aria-hidden="true"><rect x="-180" y="-92" width="360" height="184" fill="#a9dcf5"/>' + s + '</svg>';
   }
 
+  // la même terre, sans cadre, pour carte-du-monde.js : seul = un continent en couleur, les autres pâles ; siens = les pays dont on parle, plus foncés
+  function fond(seul, siens) {
+    function trace(l) { return l.map(function (t) { return t.a.map(function (l) { return l.length ? 'M' + l.map(function (p) { return n(p[0]) + ' ' + n(-p[1] * 1.08); }).join('L') + 'Z' : ''; }).join(''); }).join(''); }
+    function chemin(f, l, a) { return '<path fill="' + f + '" stroke="' + (seul ? '#fff' : f) + '" stroke-width="' + (seul ? 1 : 0.6) + '"' + (seul ? ' vector-effect="non-scaling-stroke"' : '') + ' stroke-linejoin="round"' + (a || '') + ' d="' + trace(l) + '"/>'; }
+    var s = chemin('#f6f8fb', lire().filter(function (t) { return !COUL[t.ou]; })); Object.keys(COUL).forEach(function (c) { s += chemin(!seul ? COUL[c] : c === seul ? melange(COUL[c], 0.55) : '#e6ecd9', lire().filter(function (t) { return t.ou === c && (!siens || siens.indexOf(t.nom) < 0); }), seul ? '' : ' data-terre="' + c + '"'); });
+    if (siens) s += chemin(COUL[seul], lire().filter(function (t) { return t.ou === seul && siens.indexOf(t.nom) >= 0; }));
+    return '<svg aria-hidden="true"><g>' + s + '</g></svg>';
+  }
+
   /* ---------- quelques dessins à nous ---------- */
   function c(x, y, r, f, t) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"' + (t === 0 ? '' : ' stroke="#1d2342" stroke-width="2.4"') + '/>'; }
   function p(d, f, w) { return '<path d="' + d + '" fill="' + (f || 'none') + '" stroke="#1d2342" stroke-width="' + (w || 2.4) + '" stroke-linejoin="round" stroke-linecap="round"/>'; }
@@ -111,5 +120,5 @@ window.IMAGES_CARTES = (function () {
     else x = '<img src="' + FONDS[s] + v + (s === 'a' ? '.jpg' : '.webp') + '" alt="" draggable="false"' + (/^objet-/.test(v) ? ' class="objet"' : '') + (CADRE[k] ? ' style="object-position:' + CADRE[k] + '"' : '') + '>';
     return faits[k] = x;
   }
-  return { de: de, pays: pays, credit: credit, credits: CREDITS };
+  return { de: de, pays: pays, fond: fond, credit: credit, credits: CREDITS };
 })();

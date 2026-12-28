@@ -11,7 +11,7 @@
   'use strict';
   var N = '../jeu-notions/#', F = '../jeu-frise/#', X = '../jeu-experiences/#', K = '../jeu-chimie/#', S = '../jeu-son/#', P = '../jeu-pomme/#', T = '../jeu-terre/#', O = '../jeu-origines/#', J = '../jeu-';
   var CARTES = [
-    { id: 'geo', nom: 'Le monde', titre: 'Géographie', forme: 'etoile', dit: 'Voici le monde entier. Cinq grandes terres habitées. Laquelle ouvres-tu ?', coeurs: [['Le monde', 'm:monde', '#2f8fd0']],
+    { id: 'geo', nom: 'Le monde', titre: 'Géographie', forme: 'monde', dit: 'Voici le monde entier. Cinq grandes terres habitées. Laquelle ouvres-tu ?', coeurs: [['Le monde', 'm:monde', '#2f8fd0']],
       plus: ['Pourquoi cinq ?', 'C’est un choix. Ailleurs, on en compte six ou sept. L’Antarctique existe aussi : personne n’y habite toute sa vie.', 'https://en.wikipedia.org/wiki/Continent'], branches: [
       ['amerique', 'Amérique', 'g:Amérique', '#e2643b', 'Une terre toute en longueur, du froid du nord au froid du sud.', [
         ['mexique', 'Mexique', 'f:teosinte', 'Le maïs vient d’ici. Au début, c’était une herbe.', F + 'graine', [
@@ -200,7 +200,7 @@
           ['Comment faire tant de choses avec si peu ?', 'Comme des mots avec vingt-six lettres : on les combine.', 'Chaque chose a ses atomes à elle : l’eau en a un, le pain un autre.', 'https://bio.libretexts.org/Courses/Canada_College/Biol_011%3A_Human_Biology/03%3A_Chemistry_of_Life/3.02%3A_Elements_and_Compounds'],
           ['Et d’où viennent-ils ?', 'Les plus simples, du début de l’Univers. Beaucoup d’autres, du cœur des étoiles.', '', 'https://science.nasa.gov/universe/overview/']]]], 1]] },
 
-    { id: 'maths', nom: 'Les nombres et les formes', titre: 'Maths', forme: 'etoile', dit: 'Compter n’est qu’une branche des maths. Par où entres-tu ?', coeurs: [['Les maths', 'm:maths', '#8a5bd0']],
+    { id: 'maths', nom: 'Les nombres et les formes', titre: 'Maths', forme: 'etoile', dit: 'Compter n’est qu’une partie des maths. Par où entres-tu ?', coeurs: [['Les maths', 'm:maths', '#8a5bd0']],
       plus: ['Et elles servent à quoi ?', 'À toutes les autres cartes ! Mesurer un pays, dater une époque, prévoir une chute : il faut des nombres.', ''], branches: [
       ['compter', 'Compter', 'c:objet-boulier', '#e2643b', 'Combien y en a-t-il ?', [
         ['dix', 'Les dizaines', 's:echange', 'Pour compter loin, on fait des paquets de dix.', N + 'echange', [

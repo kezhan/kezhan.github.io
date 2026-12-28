@@ -35,10 +35,22 @@
   function penser(k) { if (petit) return ''; phrase++; return phrase % 2 ? PENSER[k][Math.floor(phrase / 2) % PENSER[k].length] : ''; }
 
   function ecran(nom, t, monte, dire) {
-    if (carteVue) { carteVue.fin(); carteVue = null; } jeu = null; page.textContent = ''; bas.textContent = ''; document.body.dataset.ecran = nom; titre.textContent = insec(t); retour.href = monte === null ? '../jeux/' : monte ? '#' + monte : '#'; retour.setAttribute('aria-label', monte === null ? 'Retour aux jeux' : monte && monte.indexOf('.') > 0 ? 'Revenir à la branche' : monte ? 'Revenir à la carte' : 'Toutes les cartes'); page.scrollTop = 0;
+    if (carteVue) { carteVue.fin(); carteVue = null; } jeu = null; page.textContent = ''; bas.textContent = ''; document.body.dataset.ecran = nom; titre.textContent = insec(t); retour.href = monte === null ? '../jeux/' : monte ? '#' + monte : '#'; retour.setAttribute('aria-label', monte === null ? 'Retour aux jeux' : monte && monte.indexOf('.') > 0 ? 'Revenir un cran plus haut' : monte ? 'Revenir à la carte' : 'Toutes les cartes'); page.scrollTop = 0;
   }
   function noeud(b, ou) { return { id: b.id, nom: b.nom, html: I.de(b.img), coul: b.coul, coeur: b.coeur, part: part(b), ici: ou === b.id }; }
   function coeurs(c) { return c.coeurs.map(function (x) { return { nom: x[0], html: I.de(x[1]), coul: x[2] }; }); }
+
+  /* ---------- la carte du bon dessin : le monde se montre sur une vraie carte, le reste en étoile, en ruban ou en double ---------- */
+  var MONDE = { cadre: { couche: [-150, 78, 172, -52], debout: [-122, 76, 156, -50] }, lieux: { 'geo.amerique': [-88, 20], 'geo.europe': [14, 53], 'geo.asie': [95, 44], 'geo.oceanie': [134, -25], 'geo.afrique': [20, 9] },
+    pays: { 'geo.mexique': [-102, 23], 'geo.perou': [-75, -10], 'geo.bresil': [-52, -10], 'geo.france': [2.5, 46.8], 'geo.grece': [22, 39.4], 'geo.luxembourg': [6.1, 49.8], 'geo.chine': [104, 35], 'geo.inde': [79, 22], 'geo.japon': [138, 36.5], 'geo.australie': [134, -25], 'geo.zelande': [171.500, -43.500], 'geo.pacifique': [168, -6], 'geo.egypte': [30, 27], 'geo.mali': [-2, 18], 'geo.madagascar': [47, -19] },
+    zooms: { 'geo.amerique': { couche: [-121, 40, -11, -40], debout: [-125, 48, -32, -48] }, 'geo.europe': { couche: [-26, 60, 50, 34], debout: [-14, 64, 32, 30] }, 'geo.asie': { couche: [45, 56, 170, -4], debout: [62, 66, 152, -12] }, 'geo.oceanie': { couche: [90, 8, 206, -52], debout: [102, 26, 194, -74] }, 'geo.afrique': { couche: [-20, 38, 55, -36], debout: [-22, 48, 56, -46] } } };
+  function points(b) { if (!part(b)) return '<span></span>'; return '<span class="gm-points">' + b.idees.map(function (i) { return '<i' + (ON[i.id] ? ' class="la"' : '') + '></i>'; }).join('') + '</span>'; }
+  // muet : pour construire ou comparer, rien n'est encore montré sur les terres
+  function dessiner(zone, c, branches, toucher, coeur, muet) {
+    if (c.forme !== 'monde') return window.GrandeCarte(zone, { forme: c.forme, coeurs: coeurs(c), branches: branches, toucher: toucher, coeur: coeur });
+    branches.forEach(function (x) { x.html = muet ? '<span></span>' : points(G.branche[x.id]); }); return window.CarteDuMonde(zone, { fond: I.fond(), cadre: MONDE.cadre, lieux: MONDE.lieux, branches: branches, toucher: toucher });
+  }
+  function sous(sur) { if (!sur || !sur.closest) return ''; var b = sur.closest('.gc-branche'), t = !b && sur.closest('[data-terre]'); return b ? b.dataset.id : t ? Object.keys(G.branche).filter(function (k) { return G.branche[k].nom === t.dataset.terre; })[0] : ''; }
 
   /* ---------- 1. l'entrée : huit cartes, toutes visibles ---------- */
   function accueil() {
@@ -57,17 +69,18 @@
   function carte(c) {
     ecran('carte', c.titre, ''); var suivante = c.branches.filter(function (b) { return part(b) < 1; })[0];
     function plus() { dit(c.plus[1]); }
-    carteVue = window.GrandeCarte(page, { forme: c.forme, coeurs: coeurs(c), branches: c.branches.map(function (b) { return noeud(b, suivante && suivante.id); }), toucher: function (id) { location.hash = id; }, coeur: plus });
-    page.querySelectorAll('[data-terre]').forEach(function (p) { p.addEventListener('click', function (e) { var b = c.branches.filter(function (x) { return x.nom === p.dataset.terre; })[0]; if (b) { e.stopPropagation(); location.hash = b.id; } }); });
-    met(bas, bouton('gros', c.plus[0], plus), bouton('gros oui', memo.faites[c.id] ? 'La reconstruire' : 'La construire', function () { location.hash = 'construire-' + c.id; }, S.mains)); if (memo.faites[c.id]) bas.appendChild(bouton('gros', 'De mémoire', function () { location.hash = 'papier-' + c.id; }, S.crayon));
-    dit(suivante ? c.dit : 'Toute la carte est allumée ! Sais-tu la refaire toi-même ?');
+    carteVue = dessiner(page, c, c.branches.map(function (b) { return noeud(b, suivante && suivante.id); }), function (id) { location.hash = id; }, plus);
+    met(bas, bouton('gros', c.plus[0], plus), bouton('gros oui', c.forme === 'monde' ? 'Placer les pays' : memo.faites[c.id] ? 'La reconstruire' : 'La construire', function () { location.hash = 'construire-' + c.id; }, S.mains)); if (memo.faites[c.id]) bas.appendChild(bouton('gros', 'De mémoire', function () { location.hash = 'papier-' + c.id; }, S.crayon));
+    dit(suivante ? c.dit : c.forme === 'monde' ? 'Tu as visité toutes les terres ! Sais-tu placer les pays ?' : 'Tu as tout ouvert ! Sais-tu refaire la carte toi-même ?');
   }
 
   /* ---------- une branche : le même dessin, un cran plus près ---------- */
   function branche(b) {
     ecran('branche', b.nom, b.carte.id); var i0 = b.idees.filter(function (i) { return !ON[i.id]; })[0];
-    carteVue = window.GrandeCarte(page, { forme: 'etoile', coeurs: [{ nom: b.nom, html: I.de(b.img), coul: b.coul }], branches: b.idees.map(function (i) { return { id: i.id, nom: i.nom, html: I.de(i.img), coul: b.coul, part: ON[i.id] ? 1 : 0, ici: i === i0 }; }), toucher: function (id) { location.hash = id; }, coeur: function () { location.hash = b.carte.id; } });
-    met(bas, bouton('gros', 'Revenir à la carte', function () { location.hash = b.carte.id; }, S.carte)); dit(b.dit);
+    var L = b.idees.map(function (i) { return { id: i.id, nom: i.nom, html: I.de(i.img), coul: b.coul, part: ON[i.id] ? 1 : 0, ici: i === i0 }; }); function va(id) { location.hash = id; }
+    carteVue = b.carte.forme === 'monde' ? window.CarteDuMonde(page, { fond: I.fond(b.nom, b.idees.map(function (i) { return i.pays; })), cadre: MONDE.zooms[b.id], lieux: MONDE.pays, bulles: true, branches: L, toucher: va })
+      : window.GrandeCarte(page, { forme: 'etoile', coeurs: [{ nom: b.nom, html: I.de(b.img), coul: b.coul }], branches: L, toucher: va, coeur: function () { location.hash = b.carte.id; } });
+    met(bas, bouton('gros', b.carte.forme === 'monde' ? 'Le monde' : 'Revenir à la carte', function () { location.hash = b.carte.id; }, S.carte)); dit(b.dit);
   }
 
   /* ---------- 3. une idée, puis « Et pourquoi ? » ---------- */
@@ -85,9 +98,9 @@
       var q = pq[k], s = el('div', 'suite'), fini, neuf, B = i.branche; k++; fini = k >= pq.length; d.textContent = ''; met(d, pas(), el('h2', '', q.q), el('p', 'rep surgit', q.r), s); jeu = { id: i.id, k: k, reponse: 1 };
       if (k >= (petit ? 1 : 2) && !memo.idees[i.id]) { memo.idees[i.id] = 1; neuf = 1; garder(); relire(); }
       if (!fini) s.appendChild(bouton('gros oui', 'Et pourquoi ?', function () { question(); }, S.creuser)); s.appendChild(lienVers('gros' + (fini ? ' oui' : ''), 'J’essaie', i.lien, S.jouer));
-      if (fini) s.appendChild(bouton('gros', 'La branche', function () { location.hash = B.id; }, S.carte)); if (fini && !petit) s.appendChild(lienVers('src', 'Ses voisines', './#' + G.etoile(i)));
+      if (fini) s.appendChild(bouton('gros', 'La suite', function () { location.hash = B.id; }, S.carte)); if (fini && !petit) s.appendChild(lienVers('src', 'Ses voisines', './#' + G.etoile(i)));
       if (q.src) { var a = lienVers('src', 'La source', q.src); a.target = '_blank'; a.rel = 'noopener'; s.appendChild(a); }
-      var t = (choisi ? 'Oui ! ' : '') + q.r; if (neuf && B.idees.every(function (x) { return memo.idees[x.id]; })) { payer('branche ' + B.id, B.nom, 3); t += ' La branche « ' + B.nom + ' » est toute allumée !'; var m = penser('branche'); if (m) { d.insertBefore(el('p', 'rep', m), s); t += ' ' + m; } } V.dire(t);
+      var t = (choisi ? 'Oui ! ' : '') + q.r; if (neuf && B.idees.every(function (x) { return memo.idees[x.id]; })) { payer('branche ' + B.id, B.nom, 3); t += ' « ' + B.nom + ' » : tu as tout découvert !'; var m = penser('branche'); if (m) { d.insertBefore(el('p', 'rep', m), s); t += ' ' + m; } } V.dire(t);
     }
     document.getElementById('dit').textContent = insec(i.dit); question(i.dit);
   }
@@ -102,12 +115,12 @@
   /* ---------- 4. construire : la carte s'est vidée ---------- */
   function construire(c) {
     ecran('construire', c.titre, c.id); var z = el('div', 'construire'), lieu = el('div', 'carte'), P = el('div', 'piece'), ordre = c.forme === 'ruban', l, n = 0, rate = 0, fautes = 0; page.appendChild(met(z, lieu, P));
-    var L = c.branches.map(function (b) { return ordre ? { id: b.id, nom: '?', html: '?', coul: '#a9b2c8', coeur: b.coeur } : { id: b.id, nom: b.nom, html: I.de(b.img), coul: b.coul, coeur: b.coeur }; }); carteVue = window.GrandeCarte(lieu, { forme: c.forme, coeurs: coeurs(c), branches: L, toucher: poser });
+    var L = c.branches.map(function (b) { return ordre ? { id: b.id, nom: '?', html: '?', coul: '#a9b2c8', coeur: b.coeur } : { id: b.id, nom: b.nom, html: I.de(b.img), coul: b.coul, coeur: b.coeur }; }); carteVue = dessiner(lieu, c, L, poser, null, true);
     if (ordre) c.branches.forEach(function (b, i) { var e = carteVue.noeud(b.id); e.classList.add('vide'); e.setAttribute('aria-label', 'La place ' + (i + 1)); });
     function idees() { ordre = false; n = 0; l = melange([].concat.apply([], c.branches.map(function (b) { return melange(b.idees).slice(0, petit || c.branches.length > 5 ? 1 : 2); }))); }
     if (ordre) { do { l = melange(c.branches); } while (l[0] === c.branches[0]); } else idees();
     function cible() { return ordre ? l[n].id : l[n].branche.id; }
-    function montrer(avant) { rate = 0; var x = l[n]; P.textContent = ''; P.style.transform = ''; met(P, vue(x.img), el('span', '', x.nom)); jeu = { cible: cible(), n: n, sur: l.length }; dit(ordre ? '« ' + x.nom + ' » : où, sur le ruban ? Le plus ancien est au début.' : (n ? '' : 'La carte s’est vidée ! ') + '« ' + x.nom + ' » : sur quelle branche ?'); if (avant) V.dire(avant + ' « ' + x.nom + ' », c’est où ?'); }
+    function montrer(avant) { rate = 0; var x = l[n]; P.textContent = ''; P.style.transform = ''; met(P, vue(x.img), el('span', '', x.nom)); jeu = { cible: cible(), n: n, sur: l.length }; dit(ordre ? '« ' + x.nom + ' » : où, sur le ruban ? Le plus ancien est au début.' : (n || c.forme === 'monde' ? '' : 'La carte s’est vidée ! ') + '« ' + x.nom + ' » : ' + (c.forme === 'monde' ? 'où est-ce, sur la carte du monde ?' : c.forme === 'ruban' ? 'à quelle époque ?' : 'dans quelle famille ?')); if (avant) V.dire(avant + ' « ' + x.nom + ' », c’est où ?'); }
     function poser(id) {
       if (!l || n >= l.length) return; var e = carteVue.noeud(id), x = l[n];
       if (id !== cible()) { rate++; fautes++; e.classList.remove('non-la'); void e.offsetWidth; e.classList.add('non-la'); if (rate > 1) carteVue.noeud(cible()).classList.add('aide'); return dit(x.dit + ' ' + (rate > 1 ? 'Regarde ce qui brille.' : 'Alors, où ?')); }
@@ -118,28 +131,36 @@
     }
     function fini() {
       jeu = { fini: 1 }; P.remove(); z.style.gridTemplate = 'minmax(0, 1fr) / minmax(0, 1fr)'; lieu.style.gridArea = '1 / 1'; memo.faites[c.id] = 1; garder(); payer('construire ' + c.id, c.titre + ', reconstruite', 3); var m = penser('construire');
-      met(bas, bouton('gros oui', 'De mémoire, sur papier', function () { location.hash = 'papier-' + c.id; }, S.crayon), bouton('gros', 'La carte', function () { location.hash = c.id; }, S.carte)); dit((fautes ? 'Ta carte est refaite !' : 'Ta carte est refaite, sans une erreur !') + (m ? ' ' + m : ''));
+      met(bas, bouton('gros oui', 'De mémoire, sur papier', function () { location.hash = 'papier-' + c.id; }, S.crayon), bouton('gros', 'La carte', function () { location.hash = c.id; }, S.carte)); dit((c.forme === 'monde' ? (fautes ? 'Tous les pays sont à leur place !' : 'Tous les pays sont à leur place, sans une erreur !') : fautes ? 'Ta carte est refaite !' : 'Ta carte est refaite, sans une erreur !') + (m ? ' ' + m : ''));
     }
-    P.addEventListener('pointerdown', function (e) { e.preventDefault(); suivre(e, P, function (dx, dy) { P.classList.add('tenue'); P.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(.8)'; }, function (sur) { P.classList.remove('tenue'); P.style.transform = ''; var b = sur && sur.closest && sur.closest('.gc-branche'); if (b) poser(b.dataset.id); }); });
+    P.addEventListener('pointerdown', function (e) { e.preventDefault(); suivre(e, P, function (dx, dy) { P.classList.add('tenue'); P.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(.8)'; }, function (sur) { P.classList.remove('tenue'); P.style.transform = ''; var k = sous(sur); if (k) poser(k); }); });
     montrer();
   }
+
+  var FEUILLE = '<svg class="main" viewBox="0 0 330 220" aria-hidden="true"><path d="M26 14H304V206H26Z" fill="#fff" stroke="#1d2342" stroke-width="4" stroke-linejoin="round"/>', CRAYON = '<path d="M236 154 246 134 296 84Q306 78 312 86 318 94 311 101L260 150Z" fill="#ffc62e" stroke="#1d2342" stroke-width="4" stroke-linejoin="round"/><path d="M236 154 240 145 246 151Z" fill="#1d2342"/></svg>';
+  // des taches d'enfant, chacune à sa place ; ou un ruban coupé en cinq
+  var FEUILLES = {
+    monde: FEUILLE + '<g fill="none" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path stroke="#e2643b" d="M46 52Q66 34 96 48 104 66 86 82 82 92 98 104 116 122 100 144 92 172 84 176 78 150 76 128 70 100 60 84 44 70 46 52Z"/><path stroke="#3f6fd8" d="M142 58Q154 40 174 48 180 64 166 74 148 78 142 58Z"/><path stroke="#2f9d63" d="M146 92Q170 82 186 96 200 112 184 128 182 154 168 158 160 140 158 122 138 112 146 92Z"/><path stroke="#e0a21b" d="M188 50Q222 28 268 46 284 62 262 80 246 104 236 92 226 116 212 96 192 88 188 50Z"/><path stroke="#8a5bd0" stroke-dasharray="2 13" d="M236 152Q226 176 252 180 276 180 274 160 264 146 252 148"/></g>' + CRAYON,
+    ruban: FEUILLE + '<g fill="none" stroke-width="20" stroke-linecap="butt"><path stroke="#a3602c" d="M40 112H88"/><path stroke="#d08a1e" d="M92 112H138"/><path stroke="#4d7f3a" d="M142 112H188"/><path stroke="#2f7fb0" d="M192 112H238"/></g><path d="M242 102H290V122H242" fill="none" stroke="#c0405a" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>' + CRAYON
+  };
 
   /* ---------- 5. de mémoire, sur papier, puis on compare ---------- */
   function papier(c) {
     ecran('papier', c.titre, c.id); var z = el('div', 'papier'), i = el('input'), r = el('label', 'gros', 'Photo de ma feuille'); i.type = 'file'; i.accept = 'image/*'; i.setAttribute('capture', 'environment'); i.id = 'photo'; r.htmlFor = 'photo'; r.insertAdjacentHTML('afterbegin', S.photo);
-    z.innerHTML = '<svg class="main" viewBox="0 0 330 220" aria-hidden="true"><path d="M26 14H304V206H26Z" fill="#fff" stroke="#1d2342" stroke-width="4" stroke-linejoin="round"/><g fill="none" stroke-width="7" stroke-linecap="round"><path stroke="#e2643b" d="M165 110Q120 92 84 60"/><path stroke="#2f9d63" d="M165 110Q212 90 246 58"/><path stroke="#2f8fd0" d="M165 110Q124 138 88 164"/><path stroke="#8a5bd0" stroke-dasharray="2 13" d="M165 110Q206 132 232 150"/></g><g fill="#fff" stroke="#1d2342" stroke-width="4"><circle cx="165" cy="110" r="27"/><circle cx="78" cy="56" r="18"/><circle cx="252" cy="54" r="18"/><circle cx="82" cy="168" r="18"/></g><path d="M236 154 246 134 296 84Q306 78 312 86 318 94 311 101L260 150Z" fill="#ffc62e" stroke="#1d2342" stroke-width="4" stroke-linejoin="round"/><path d="M236 154 240 145 246 151Z" fill="#1d2342"/></svg>';
+    z.innerHTML = FEUILLES[c.forme] || '<svg class="main" viewBox="0 0 330 220" aria-hidden="true"><path d="M26 14H304V206H26Z" fill="#fff" stroke="#1d2342" stroke-width="4" stroke-linejoin="round"/><g fill="none" stroke-width="7" stroke-linecap="round"><path stroke="#e2643b" d="M165 110Q120 92 84 60"/><path stroke="#2f9d63" d="M165 110Q212 90 246 58"/><path stroke="#2f8fd0" d="M165 110Q124 138 88 164"/><path stroke="#8a5bd0" stroke-dasharray="2 13" d="M165 110Q206 132 232 150"/></g><g fill="#fff" stroke="#1d2342" stroke-width="4"><circle cx="165" cy="110" r="27"/><circle cx="78" cy="56" r="18"/><circle cx="252" cy="54" r="18"/><circle cx="82" cy="168" r="18"/></g><path d="M236 154 246 134 296 84Q306 78 312 86 318 94 311 101L260 150Z" fill="#ffc62e" stroke="#1d2342" stroke-width="4" stroke-linejoin="round"/><path d="M236 154 240 145 246 151Z" fill="#1d2342"/></svg>';
     i.onchange = function () { if (i.files && i.files[0]) comparer(c, URL.createObjectURL(i.files[0])); }; page.appendChild(z); met(bas, bouton('gros oui', 'J’ai fini : comparer', function () { comparer(c, ''); }, S.carte), i, r);
-    dit('Prends une feuille. Le sujet au milieu, puis ses branches, de mémoire. Un petit dessin suffit.');
+    dit((petit ? 'Avec un adulte : p' : 'P') + 'rends une feuille. ' + (c.forme === 'monde' ? 'Dessine le monde de mémoire : cinq grosses taches, chacune à sa place. Et le nom à côté.' : c.forme === 'ruban' ? 'Dessine un long ruban, puis tes cinq époques, dans l’ordre.' : c.forme === 'double' ? 'Écris les deux sujets, puis leurs familles autour. Un petit dessin suffit.' : 'Écris « ' + c.coeurs[0][0] + ' » au milieu, puis ses familles autour. Un petit dessin suffit.'));
   }
   function comparer(c, photo) {
+    function pale(id) { if (carteVue.marquer) carteVue.marquer(id, mis[id]); }
     ecran('comparer', c.titre, c.id); var z = el('div', 'comparer' + (photo ? ' avec' : '')), lieu = el('div', 'carte'), mis = {}; if (photo) { var im = el('img', 'photo'); im.src = photo; im.alt = 'Ta feuille'; im.onload = function () { URL.revokeObjectURL(photo); }; z.appendChild(im); } page.appendChild(met(z, lieu));
-    carteVue = window.GrandeCarte(lieu, { forme: c.forme, coeurs: coeurs(c), branches: c.branches.map(function (b) { var x = noeud(b); x.part = 0; return x; }), toucher: function (id, b) { if (mis[id]) delete mis[id]; else mis[id] = 1; b.classList.toggle('oubli', !mis[id]); b.setAttribute('aria-pressed', String(!!mis[id])); } });
-    c.branches.forEach(function (b) { var e = carteVue.noeud(b.id); e.classList.add('oubli'); e.setAttribute('aria-pressed', 'false'); });
+    carteVue = dessiner(lieu, c, c.branches.map(function (b) { var x = noeud(b); x.part = 0; return x; }), function (id, b) { if (mis[id]) delete mis[id]; else mis[id] = 1; b.classList.toggle('oubli', !mis[id]); b.setAttribute('aria-pressed', String(!!mis[id])); pale(id); }, null, true);
+    c.branches.forEach(function (b) { var e = carteVue.noeud(b.id); e.classList.add('oubli'); e.setAttribute('aria-pressed', 'false'); pale(b.id); });
     met(bas, bouton('gros oui', 'Voilà', function () {
       var k = Object.keys(mis).length, n = c.branches.length, o = c.branches.filter(function (b) { return !mis[b.id]; }), avant = memo.papier[c.id] || 0; memo.papier[c.id] = Math.max(k, avant); garder(); bas.textContent = ''; jeu = { fini: 1, k: k };
       if (o.length) bas.appendChild(bouton('gros oui', 'Revoir « ' + o[0].nom + ' »', function () { location.hash = o[0].id; })); met(bas, bouton('gros', 'La carte', function () { location.hash = c.id; }, S.carte));
-      dit(k === n ? 'Toutes les branches ! La carte est dans ta tête.' : 'Tu en avais ' + k + ' sur ' + n + '. ' + (avant && k > avant ? 'C’est plus que la dernière fois ! ' : '') + 'Recommence demain, sans regarder : il en viendra d’autres.');
-    }, S.etoile)); dit('Voici la carte. Touche les branches que tu avais trouvées.');
+      dit(k === n ? 'Tu as tout retrouvé ! La carte est dans ta tête.' : 'Tu en avais ' + k + ' sur ' + n + '. ' + (avant && k > avant ? 'C’est plus que la dernière fois ! ' : '') + 'Recommence demain, sans regarder : il en viendra d’autres.');
+    }, S.etoile)); dit('Voici la carte. Touche ' + (c.forme === 'monde' ? 'les terres' : c.forme === 'ruban' ? 'les époques' : 'les familles') + ' que tu avais dessinées.');
   }
 
   /* ---------- 6. les ponts : l'enfant relie, on demande pourquoi, puis on explique ---------- */
