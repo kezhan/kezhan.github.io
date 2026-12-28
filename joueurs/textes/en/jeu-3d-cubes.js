@@ -13,7 +13,7 @@ Langues.textes('en', 'jeu-3d-cubes', {
   "Les défis": "The challenges",
   "Défi {n}": "Challenge {n}",
   "Défi {n}, réussi": "Challenge {n}, solved",
-  "Défi {n} / {n2}": "Challenge {n} / {n2}",
+  "Défi {n} / {n2}": "Task {n} / {n2}",
   "Tourner le plateau vers la gauche": "Turn the board left",
   "Tourner le plateau vers la droite": "Turn the board right",
   "Annuler le dernier geste": "Undo",

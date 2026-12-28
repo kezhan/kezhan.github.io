@@ -27,13 +27,13 @@
   }
   function rang(n) { try { return new Intl.PluralRules(langue).select(n); } catch (e) { return n === 1 ? 'one' : 'other'; } }
   function modele(cle, valeur) {      // « Encore {n} points » : {n} un nombre, {h} une heure, {d} une date, {x} un texte traduit à son tour, {=x} un texte gardé tel quel
-    var noms = [], brut = cle.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(=?)([a-z]\w*)\}/g, function (m, garde, n) { noms.push([n, garde]); return '(' + (garde ? '.+?' : /^n\d*$/.test(n) ? NOMBRE : /^h\d*$/.test(n) ? HEURE : /^d\d*$/.test(n) ? DATE : '.+?') + ')'; });
+    var noms = [], brut = cle.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(=?)([a-z]\d*)\}/g, function (m, garde, n) { noms.push([n, garde]); return '(' + (garde ? '.+?' : /^n\d*$/.test(n) ? NOMBRE : /^h\d*$/.test(n) ? HEURE : /^d\d*$/.test(n) ? DATE : '.+?') + ')'; });
     return { re: new RegExp('^' + brut + '$'), noms: noms, v: valeur, poids: cle.replace(/\{[^}]*\}/g, '').length * 4 - noms.length, debut: cle.slice(0, cle.indexOf('{')) };
   }
   function remplir(m, r) {
     var v = {}, manque = false; m.noms.forEach(function (n, i) { var t = r[i + 1], x; if (/^n\d*$/.test(n[0])) { v[n[0]] = nombre(t); v['#' + n[0]] = parseFloat(t.replace(/ /g, '').replace(',', '.').replace('\u2212', '-')); } else if (n[1]) v[n[0]] = t; else if (/^h\d*$/.test(n[0])) v[n[0]] = heure(t); else { x = chercher(t); if (x === null) manque = true; v[n[0]] = x === null ? t : x; } });
     if (manque) return null;
-    return m.v.replace(/\{([a-z]\w*)([\^_]?)(?:\?([^}]*))?\}/g, function (s, n, casse, formes) {
+    return m.v.replace(/\{([a-z]\d*)([\^_]?)(?:\?([^}]*))?\}/g, function (s, n, casse, formes) {
       if (formes !== undefined) { var f = formes.split('|'), k = rang(v['#' + n]), l = { 2: ['one', 'other'], 3: ['one', 'few', 'other'], 4: ['one', 'few', 'many', 'other'] }[f.length] || ['other'], i = l.indexOf(k); return f[i < 0 ? f.length - 1 : i]; }
       var t = v[n]; return t === undefined ? s : casse === '^' ? t.charAt(0).toUpperCase() + t.slice(1) : casse === '_' ? t.charAt(0).toLowerCase() + t.slice(1) : t;
     });
@@ -48,6 +48,7 @@
   function chercher(brut) {
     var t = propre(brut); if (t in cache) return cache[t]; if (++taille > 6000) { cache = Object.create(null); taille = 0; }
     var r = direct(t), g; if (r === null && /^[a-zà-ÿ]/.test(t) && (g = direct(t.charAt(0).toUpperCase() + t.slice(1))) !== null) r = /^I\b/.test(g) ? g : g.charAt(0).toLowerCase() + g.slice(1);
+    if (r === null && /[^.]\.$/.test(t) && (g = direct(t.slice(0, -1))) !== null) r = g + (/[.!?\u2026]$/.test(g) ? '' : '.');      // un nom dit comme une phrase : « La cuisine. »
     return cache[t] = r === null ? morceaux(t) : r;
   }
   function morceaux(t) {      // plusieurs phrases à la suite, chacune connue

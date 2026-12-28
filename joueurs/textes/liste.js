@@ -9,17 +9,25 @@ window.LANGUES = {
       "jeu-3d-cubes/": ["jeu-3d-cubes"],
       "jeu-mythes/": ["jeu-mythes","jeux"],
       "jeu-train/": ["jeu-train"],
-      "jeux/": ["accueil","jeux"]
+      "jeux/": ["accueil","jeux","defis"],
+      "joueurs/": ["page-joueurs","missions","defis","jeux"],
+      "joueurs/missions.html": ["page-missions","missions","defis","jeux"],
+      "joueurs/parents.html": ["page-parents","missions","jeux"]
     }
   },
   fichiers: {
     en: [
       "accueil",
       "commun",
+      "defis",
       "jeu-3d-cubes",
       "jeu-mythes",
       "jeu-train",
-      "jeux"
+      "jeux",
+      "missions",
+      "page-joueurs",
+      "page-missions",
+      "page-parents"
     ]
   }
 };

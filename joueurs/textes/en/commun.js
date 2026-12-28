@@ -14,11 +14,11 @@ Langues.textes('en', 'commun', {
   "Choisir la langue": "Choose your language",
 
   "Qui joue ?": "Who is playing?", "Personne": "Nobody", "{=x}. Changer de joueur": "{x}. Change player", "{=x}, {n} points. Changer de joueur": "{x}, {n} {n?point|points}. Change player",
-  "{=x} · {n} point": "{x} · {n} point", "{=x} · {n} points": "{x} · {n} points", "point": "point", "points": "points",
+  "{=x} · {n} point": "{x} · {n} point", "{=x} · {n} points": "{x} · {n} points", "point": "point", "points": "points", "{n} point": "{n} point", "{n} points": "{n} points",
   "point<1> · {n} en tout</1>": "point<1> · {n} altogether</1>", "points<1> · {n} en tout</1>": "points<1> · {n} altogether</1>",
   "<1>Niveau {n} ! </1>Tu gagnes {x}.": "<1>Level {n}! </1>You win {x}.", "Niveau supérieur ! De nouvelles missions t’attendent.": "Level up! New missions are waiting for you.",
   "Tu gagnes {n} point !": "You win {n} point!", "Tu gagnes {n} points !": "You win {n} points!", "Un nouvel habit pour ton personnage : {x} !": "Something new for your character to wear: {x}!",
-  "Le renard": "The fox", "Le chat": "The cat", "Le lapin": "The rabbit", "Le panda": "The panda", "La grenouille": "The frog", "Le lion": "The lion", "Le hibou": "The owl",
+  "L’ours": "The bear", "{=x}, niveau {n}": "{x}, level {n}", "Le renard": "The fox", "Le chat": "The cat", "Le lapin": "The rabbit", "Le panda": "The panda", "La grenouille": "The frog", "Le lion": "The lion", "Le hibou": "The owl",
   "le nœud papillon": "the bow tie", "la casquette": "the cap", "les lunettes": "the glasses", "l’écharpe": "the scarf", "la cape": "the cape", "le chapeau de magicien": "the wizard’s hat", "la médaille": "the medal", "les ailes": "the wings", "la couronne": "the crown",
   "Carte gagnée : {x} ! Elle t’attend dans ton album.": "You won a card: {x}! It’s waiting in your album.", "Encore {n} point pour la carte {x}": "{n} more point for the card {x}", "Encore {n} points pour la carte {x}": "{n} more points for the card {x}",
   "Le personnage de {=x}": "{x}’s character", "Mon personnage": "My character", "J’ai une question !": "I have a question!", "La grande question": "The big question", "La grande question de ce jeu": "The big question in this game", "L’idée continue ailleurs :": "The same idea in other games:",
