@@ -93,3 +93,6 @@
 .ecr .ecr-demo .ecr-poils { fill: #3a3230; stroke: #1c1a1a; stroke-width: 1.2; } .ecr .ecr-empreinte { fill: rgba(28, 26, 26, .28); stroke: none; } .ecr .ecr-demo circle.ecr-appui { fill: rgba(246, 185, 59, .35); stroke: #d99a10; stroke-width: 2; }
 .ecr .ecr-jauge rect { fill: #fffdf6; stroke: #7d5a06; stroke-width: 1.5; } .ecr .ecr-jauge .ecr-poids { fill: #e08a12; stroke: none; }
 .ecr-ecrit #joueurs-mot { display: none !important; }
+
+/* répondre à une question, sur une tablette : la consigne remplit son bandeau, les outils grandissent */
+@media (min-width: 700px) and (min-height: 650px) { .ecr-question .ecr-quoi { min-height: 76px; padding: 8px 20px; } .ecr-question .ecr-sens { font-size: 28px; } .ecr-question .ecr-b { min-height: 62px; min-width: 62px; padding: 6px 20px; border-radius: 31px; font-size: 21px; } .ecr-question .ecr-b svg { width: 30px; height: 30px; } .ecr-question :is(.ecr-ecoute, .ecr-son) { padding: 0; width: 62px; } .ecr-question .ecr-fort { min-height: 70px; font-size: 25px; padding: 6px 30px; border-radius: 35px; } .ecr-question .ecr-conseil p { font-size: 23px; } .ecr-question .ecr-outils { gap: 12px; } }

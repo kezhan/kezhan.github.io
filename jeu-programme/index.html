@@ -19,8 +19,8 @@
 <link rel="stylesheet" href="gestes-cm2.css">
 <link rel="stylesheet" href="gestes-sci.css">
 <link rel="stylesheet" href="gestes-mat.css">
-<link rel="stylesheet" href="chemin.css">
-<link rel="stylesheet" href="tablette.css">
+<link rel="stylesheet" href="chemin.css?v=2">
+<link rel="stylesheet" href="tablette.css?v=2">
 </head>
 <body data-ecran="cahier">
 <nav id="barre" aria-label="Commandes">
@@ -36,13 +36,14 @@
       <h1>Le cahier de l’école</h1>
       <p id="classe"></p>
       <div id="choisir"><div id="ou"><div id="matieres" role="group" aria-label="Choisir la matière"></div><div id="pays" role="group" aria-label="Choisir le pays"></div></div><div id="classes" role="group" aria-label="Choisir la classe"></div></div>
-      <button type="button" id="suite" class="btn or"><i></i><span><small></small><b></b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.500v13L18.500 12z"/></svg></button>
-      <div class="jauge"><i id="fait"></i></div><p id="combien"></p>
-      <nav id="sommaire" aria-label="Les parties du cahier"></nav>
+      <div id="depart"><button type="button" id="suite" class="btn or"><i></i><span><small></small><b></b></span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.500v13L18.500 12z"/></svg></button>
+        <div id="avance"><div class="jauge"><i id="fait"></i></div><p id="combien"></p></div></div>
+      <nav id="sommaire" aria-label="La carte du cahier"></nav>
     </header>
     <div id="prepares" hidden></div>
     <div id="parties"></div>
     <p id="aVenir" hidden></p>
+    <a id="versCarte" href="#sommaire" aria-label="Revenir à la carte" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6v6H4zM14 13h6v6h-6zM12 10V3M8.500 6 12 2.700 15.500 6"/></svg></a>
     <button type="button" id="grand" class="btn clair">Le grand contrôle</button>
     <details id="lestextes"><summary>Pour les grands : le texte de chaque ligne</summary><div id="textes"></div></details>
     <details id="couvert"><summary>Pour les grands : ce qui est couvert, et ce qui ne l’est pas encore</summary><div id="tableau"></div></details>
@@ -64,8 +65,9 @@
 <script src="../joueurs/prepares.js"></script>
 <script src="../univers/signes.js"></script>
 <script src="signes.js"></script>
-<script src="chemin.js"></script>
-<script src="taille.js"></script>
-<script src="jeu.js"></script>
+<script src="familles.js"></script>
+<script src="chemin.js?v=2"></script>
+<script src="taille.js?v=2"></script>
+<script src="jeu.js?v=2"></script>
 </body>
 </html>
