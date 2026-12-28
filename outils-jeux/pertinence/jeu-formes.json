@@ -1,0 +1,30 @@
+{
+ "jeu": "jeu-formes",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Des puzzles en bois à glisser, puis des tangrams, puis de la vraie géométrie. À 4 ans la main comprend avant les mots.",
+ "ensemble": [
+  "Les tangrams"
+ ],
+ "defauts": [
+  {
+   "ou": "Accueil des grands",
+   "quoi": "la carte annonçait des tangrams et des pièces à glisser, puis venaient des questions de périmètre",
+   "fait": "corrigé : l’accueil annonce périmètres, angles, aires et volumes"
+  },
+  {
+   "ou": "Le périmètre",
+   "quoi": "au dernier niveau, quatre réponses à choisir remplacent les pièces : moins amusant que la suite de 7 ans",
+   "fait": "rien changé"
+  }
+ ]
+}

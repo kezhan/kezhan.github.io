@@ -52,10 +52,8 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## Nouveaux, à ranger
 - [GR29](tickets/GR29.md) Cahier : deux pages encore serrées, et les derniers « Effacer » en toutes lettres
 - [P15](tickets/P15.md) Le Moulin et l’Atelier des histoires : les mêmes dessins à refaire
-- [V1](tickets/V1.md) Un pays n'est pas qu'un drapeau
 - [V2](tickets/V2.md) Le poids du site
 - [GR26](tickets/GR26.md) Le safari : ce qui reste après GR23, et retrouver de la marge
-- [Q5](tickets/Q5.md) Pertinence des jeux pour l’âge, lot 1 sur 3
 - [Q6](tickets/Q6.md) Pertinence des jeux pour l’âge, lot 2 sur 3
 - [Q7](tickets/Q7.md) Pertinence des jeux pour l’âge, lot 3 sur 3
 - [Q8](tickets/Q8.md) Montrer au parent avec qui chaque jeu se joue
@@ -68,7 +66,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [W2](tickets/W2.md) Le cahier de l’école : les lignes d’éducation civique, du CP au CM2
 - [W3](tickets/W3.md) La langue des signes et le braille : parler avec les mains, lire avec les doigts
 - [W5](tickets/W5.md) Mon corps est à moi : dire non, demander, et les secrets qu’il faut dire
-- [GR21](tickets/GR21.md) Les grandes cartes : quelques images à faire nous-mêmes
 - [H19](tickets/H19.md) Les grandes découvertes : de vrais portraits
 - [GR19](tickets/GR19.md) Jouer ensemble : les instruments de chaque pays
 - [GR18](tickets/GR18.md) La scène : un haka, avec des personnes maories

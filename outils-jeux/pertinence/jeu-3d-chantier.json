@@ -1,0 +1,26 @@
+{
+ "jeu": "jeu-3d-chantier",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Creuser, benner, poser le toit après les murs : l’école se construit sous ses yeux, dans le bon ordre.",
+ "ensemble": [
+  "Le levier",
+  "Lire le plan"
+ ],
+ "defauts": [
+  {
+   "ou": "Les murs, à la grue",
+   "quoi": "quatre flèches et une hauteur à surveiller : c’est beaucoup pour 4 ans",
+   "fait": "rien changé, le jeu dit « Il faut monter plus haut »"
+  }
+ ]
+}

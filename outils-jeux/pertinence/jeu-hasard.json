@@ -1,0 +1,25 @@
+{
+ "jeu": "jeu-hasard",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Trier, comparer, puis parier et lancer pour voir : le hasard surprend et l’enfant le constate lui-même.",
+ "ensemble": [
+  "La roue de la chance"
+ ],
+ "defauts": [
+  {
+   "ou": "Sûr, impossible, peut-être",
+   "quoi": "« peut-être » est difficile à 4 ans : l’enfant répond ce qu’il souhaite",
+   "fait": "rien changé, l’essai montre la réponse ; à observer avec un vrai enfant"
+  }
+ ]
+}

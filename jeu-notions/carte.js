@@ -3,7 +3,7 @@
  * CarteIdees({ N, cases, niv, vu: id => vrai, ouvrir: id, choisir: famille, propre, etendue }) rend { peindre(famille), montrer(id), astre(id), etapes(case) } */
 window.CarteIdees = function (A) {
   'use strict';
-  var N = A.N, $ = function (s) { return document.querySelector(s); }, ici = null, P = null, COURT = { 'Les nombres': 'Nombres', 'Les formes': 'Formes', 'Sciences de la vie': 'La vie' }, tuiles = {};
+  var N = A.N, $ = function (s) { return document.querySelector(s); }, ici = null, P = null, COURT = { 'Les nombres': 'Nombres', 'Les formes': 'Formes', 'Les signes': 'Signes', 'Sciences de la vie': 'La vie' }, tuiles = {};
   var ETOILE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6.200 6.700.8-5 4.600 1.400 6.700-6-3.400-6 3.400 1.400-6.700-5-4.600 6.700-.8z"/></svg>';
   function el(t, x, c) { var e = document.createElement(t); if (x !== undefined && x !== null) e.textContent = x; if (c) e.className = c; return e; }
   function astre(id) { var e = el('span', null, 'astre'); e.setAttribute('aria-hidden', 'true'); var d = window.SIGNES_IDEES ? window.SIGNES_IDEES.de('s:' + id) : '', x = d ? null : window.Decors.de(A.cases[id].notion.id); e.innerHTML = d || '<svg viewBox="-25 -25 150 150" style="background:' + x.fil + '">' + x.motif() + '</svg>'; return e; }   // une idée qui attend son dessin porte le motif de sa famille

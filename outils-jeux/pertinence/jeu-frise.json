@@ -1,0 +1,31 @@
+{
+ "jeu": "jeu-frise",
+ "vu": "2026-12-28",
+ "ages": [
+  9,
+  14
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "ensemble",
+  "7": "cote"
+ },
+ "pourquoi": "Le monde entier, époque par époque. On y parle aussi de guerre et d’esclavage : un adulte tout près pour en discuter.",
+ "ensemble": [
+  "Se rendre libres",
+  "La chaîne de l’été 1914",
+  "Une ligne sur la carte"
+ ],
+ "defauts": [
+  {
+   "ou": "Trop d’or !, L’eau qui pousse",
+   "quoi": "deux aides disaient « regarde ton curseur » : un mot de fabrication",
+   "fait": "corrigé : « ton réglage », « ton premier geste »"
+  },
+  {
+   "ou": "Toute la frise",
+   "quoi": "dix-huit étapes denses, jusqu’à 1945 : pas pour un enfant de 4 ans, et longue à lire avant 9 ans",
+   "fait": "rien changé, dit au parent"
+  }
+ ]
+}

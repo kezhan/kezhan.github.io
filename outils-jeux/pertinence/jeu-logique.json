@@ -1,0 +1,25 @@
+{
+ "jeu": "jeu-logique",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Grilles d’animaux, labyrinthes, maisons à trouver : on réfléchit au lieu de deviner, et l’aide montre où regarder.",
+ "ensemble": [
+  "La rue des trois maisons"
+ ],
+ "defauts": [
+  {
+   "ou": "La rue des trois maisons",
+   "quoi": "le tableau de croix et de coches surprend la première fois",
+   "fait": "rien changé ; un adulte peut montrer la première croix"
+  }
+ ]
+}

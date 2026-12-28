@@ -1,0 +1,21 @@
+{
+ "jeu": "jeu-foire",
+ "vu": "2026-12-28",
+ "ages": [
+  9,
+  14
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "cote"
+ },
+ "pourquoi": "Parier puis essayer mille fois : très parlant, mais moyenne, médiane et pour cent se comprennent mieux à deux avant 9 ans.",
+ "defauts": [
+  {
+   "ou": "La machine à deviner, Apprendre par cœur",
+   "quoi": "droite de tendance et surapprentissage : pour un grand du collège",
+   "fait": "rien changé"
+  }
+ ]
+}

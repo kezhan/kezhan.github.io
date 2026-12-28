@@ -1,0 +1,25 @@
+{
+ "jeu": "jeu-recits",
+ "vu": "2026-12-28",
+ "ages": [
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "cote"
+ },
+ "pourquoi": "Huit grands récits où l’on choisit, puis « et dans le livre ? ». Cosette et le Petit Poucet dans le noir : à lire à deux.",
+ "ensemble": [
+  "La scène à deux voix",
+  "Raconte-la à quelqu’un"
+ ],
+ "defauts": [
+  {
+   "ou": "Cosette et le seau, Le Petit Poucet",
+   "quoi": "nuit, forêt, enfants laissés seuls : un petit peut avoir peur",
+   "fait": "rien changé, dit au parent"
+  }
+ ]
+}

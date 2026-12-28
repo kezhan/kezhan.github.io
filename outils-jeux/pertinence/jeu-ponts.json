@@ -1,0 +1,25 @@
+{
+ "jeu": "jeu-ponts",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "On pose une planche, le lapin passe ou tombe à l’eau : l’erreur explique tout. La balance et les triangles pour les grands.",
+ "ensemble": [
+  "Le chantier libre"
+ ],
+ "defauts": [
+  {
+   "ou": "Ponts des petits",
+   "quoi": "aucune consigne à l’écran, tout est dit par la voix : son coupé, un petit doit deviner",
+   "fait": "rien changé, la main montre le geste"
+  }
+ ]
+}

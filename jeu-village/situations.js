@@ -331,7 +331,7 @@
       { dit: 'Tu dois tout expliquer à un ami. Par quoi commences-tu ?', choix: ['Par les cinq lieux, puis les détails', 'Par un petit détail', 'Par la fin'], oui: 'Oui ! L’ensemble d’abord : les détails ont alors un endroit où se poser.', non: 'Sans la carte, ton ami ne saura pas où ranger ce détail.' }],
     retenir: 'Des règles, des droits, décider, partager, vivre ensemble : cinq idées qui tiennent un village.',
     cartes: [['Pourquoi est-ce plus facile à retenir ainsi ?', 'Dix idées en vrac, c’est beaucoup. Cinq lieux avec deux idées chacun, c’est simple : on retrouve le lieu, et l’idée revient.']],
-    methode: 'Pour apprendre une leçon : écris d’abord ses trois à cinq grandes parties, puis range les détails dedans.', maison: 'Dessine ta journée en quatre moments, puis ajoute un détail dans chacun. Montre-la à quelqu’un.', jeux: [['univers', 'La grande carte des savoirs'], ['jeu-notions', 'Une idée qui grandit']] });
+    methode: 'Pour apprendre une leçon : trouve d’abord ses trois à cinq grandes idées, puis range les détails dessous.', maison: 'Raconte ta journée en quatre grands moments. Dessine-les et montre-les à quelqu’un.', jeux: [['univers', 'La grande carte des savoirs'], ['jeu-notions', 'Une idée qui grandit']] });
 
   V.QUI = QUI; V.trieurs = { BONNE: BONNE, QUI: QUI, SYMB: SYMB, CROIRE: CROIRE, CARTE: CARTE }; V.ETAPES = ETAPES; V.CHOSES = CHOSES; V.DROITS = DROITS; V.un = function (id) { return L.filter(function (q) { return q.id === id; })[0]; };
   R.Village = V; if (typeof module !== 'undefined' && module.exports) module.exports = V;

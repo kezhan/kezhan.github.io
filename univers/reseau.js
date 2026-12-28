@@ -15,7 +15,7 @@
     function fil(a, b, dit, plus) { var k = a < b ? a + '|' + b : b + '|' + a; if (!T[a] || !T[b]) { if (!neuf) throw new Error('fil perdu : ' + a + ' - ' + b); perdus.push(a + ' - ' + b); return; } pre(a, b); if (cles[k]) { if (plus && (!neuf || (plus.force || 0) >= (cles[k].force || 0))) Object.assign(cles[k], { retour: '' }, plus, { a: a, b: b, dit: dit }); return; } var f = cles[k] = Object.assign({ a: a, b: b, dit: dit }, plus); F.push(f); V[a].push({ vers: b, fil: f }); V[b].push({ vers: a, fil: f }); }
     L.domaines.forEach(function (n, i) { etoile('d:' + i, { sorte: 'domaine', nom: n, dom: i }); });
     Object.keys(L.jeux).forEach(function (d) { var x = L.jeux[d]; if (!L.noms[d]) return; etoile('j:' + d, { sorte: 'jeu', nom: L.noms[d], dit: x[1], dom: x[0], lien: '../' + d + '/', image: '../jeux/apercus/' + d + '.jpg' }); fil('d:' + x[0], 'j:' + d, '« ' + L.noms[d] + ' » est rangé dans « ' + L.domaines[x[0]] + ' ».'); });
-    N.notions.forEach(function (n) { n.cases.forEach(function (c) { etoile('s:' + c.id, { sorte: 'savoir', nom: c.nom, dit: c.idee, dom: n.matiere === 'Physique' || n.matiere === 'Sciences de la vie' ? 4 : 0, notion: n.nom, niv: c.niv, lien: '../jeu-notions/#' + c.id }); }); });
+    N.notions.forEach(function (n) { n.cases.forEach(function (c) { etoile('s:' + c.id, { sorte: 'savoir', nom: c.nom, dit: c.idee, dom: { Physique: 4, 'Sciences de la vie': 4, 'Français': 3, Musique: 8 }[n.matiere] || 0, notion: n.nom, niv: c.niv, lien: '../jeu-notions/#' + c.id }); }); });
     N.notions.forEach(function (n) { n.cases.forEach(function (c) {
       c.avant.forEach(function (a) { fil('s:' + a, 's:' + c.id, '« ' + c.nom + ' » s’appuie sur « ' + T['s:' + a].nom + ' ».', { force: 60, avant: 's:' + a, toute: 1 }); });
       if (!c.avant.length) fil('d:' + T['s:' + c.id].dom, 's:' + c.id, '« ' + n.nom + ' » commence par cette idée : « ' + c.nom + ' ».');
@@ -31,6 +31,8 @@
     G.suites.forEach(function (x) { fil('g:' + x[0], 'g:' + x[1], x[2], { suite: 1, source: x[3], de: 'g:' + x[0], force: 70 }); });
     // les étoiles des jeux, puis les fils écrits à la main : ils remplacent une phrase toute faite, jamais l'inverse
     neuf = 1; if (S && S.savoirs) { S.savoirs.etoiles.forEach(function (x) { etoile(x.id, x); }); S.savoirs.fils.forEach(function (x) { fil(x[0], x[1], x[2], Object.assign({ retour: x[3] }, x[4])); }); }
+    // « ça ressemble à » : écrit avec l'idée (jeu-notions/mots.js), la même raison dans les deux sens
+    N.notions.forEach(function (n) { n.cases.forEach(function (c) { (c.pareil || []).forEach(function (q) { fil('s:' + q[0], 's:' + c.id, q[1], { retour: '', force: 80 }); }); }); });
     H.fils.forEach(function (x) { fil(x[0], x[1], x[2], { retour: x[3] || '', force: 100, main: 1, toute: 0, sert: x[4] === 'sert' }); });
     var R = S && S.raisons || {}; Object.keys(R).forEach(function (a) { Object.keys(R[a]).forEach(function (b) { var f = cles[a < b ? a + '|' + b : b + '|' + a]; if (!f || !f.toute) { perdus.push(a + ' - ' + b); return; } f.a = a; f.b = b; f.dit = R[a][b]; f.retour = ''; f.toute = 0; f.ecrit = 1; }); });
     function ordre(a, b) { var f = cles[a < b ? a + '|' + b : b + '|' + a]; return f && f.a !== a && !f.retour ? [b, a] : [a, b]; }

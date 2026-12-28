@@ -1,0 +1,25 @@
+{
+ "jeu": "jeu-histoire",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Un téléphone chez les mammouths : les petits rient et comprennent. Dates et preuves pour les grands.",
+ "ensemble": [
+  "Le carnet de voyage"
+ ],
+ "defauts": [
+  {
+   "ou": "Lequel est le plus ancien ?",
+   "quoi": "à 4 ans, un livre imprimé et une peinture sur roche se ressemblent dans le temps : l’enfant devine",
+   "fait": "rien changé, l’aide explique ; d’où « à côté »"
+  }
+ ]
+}

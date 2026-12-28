@@ -1,0 +1,21 @@
+{
+ "jeu": "jeu-langues",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  12
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "On écoute, on touche, on répète. Pour un petit, un adulte tout près aide à oser parler et à écrire les premiers mots.",
+ "defauts": [
+  {
+   "ou": "À toi de parler !",
+   "quoi": "personne ne dit si c’est bien prononcé : « Continuer » suffit. L’enfant peut passer sans parler",
+   "fait": "rien changé : aucune écoute automatique n’est sûre ; un adulte qui écoute vaut mieux"
+  }
+ ]
+}

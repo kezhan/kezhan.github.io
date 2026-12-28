@@ -1,0 +1,21 @@
+{
+ "jeu": "jeu-vivant",
+ "vu": "2026-12-28",
+ "ages": [
+  8,
+  14
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "cote"
+ },
+ "pourquoi": "Cellule, protéines, générations : des mots difficiles, avec de vraies expériences. Un adulte tout près aide à les comprendre.",
+ "defauts": [
+  {
+   "ou": "Le plus proche cousin, Compter les différences, Le hasard aussi",
+   "quoi": "trop difficiles avant 9 ou 10 ans : l’enfant réussit en essayant les réponses, sans l’idée derrière",
+   "fait": "rien changé : ces cartes viennent après les faciles"
+  }
+ ]
+}

@@ -10,6 +10,19 @@
 (function (racine) {
   'use strict';
   var FILS = [
+    /* ---------- écrire, lire, la musique, la lumière et le vivant (E4) ---------- */
+    ['s:vingtsix', 'h:alphabet', 'Une tête de bœuf est devenue un A : le dessin a perdu ses yeux, mais le signe sert encore dans presque tous nos mots.', ''],
+    ['s:rebus', 'v:boeuf', 'La scie du rébus ne coupe rien, et le bœuf du A ne laboure plus : tous deux ont laissé leur corps et gardé un son.', ''],
+    ['s:trahit', 'f:code', 'Jules César décalait ses lettres. Mais le E se décale avec les autres, et comme il revient sans cesse, il trahit le message.', ''],
+    ['s:portee', 'h:notes', 'Guido a donné un nom aux notes, et il les a posées sur des lignes : une oreille et un œil pour chaque son.', ''],
+    ['s:arcenciel', 'x:arc', 'Un verre d’eau au soleil fait le travail du prisme : il écarte les couleurs que la lumière blanche cachait.', ''],
+    ['s:arcenciel', 'g:newton', 'Newton a pris une seule couleur sortie du prisme et l’a envoyée dans un autre : elle n’a pas changé.', ''],
+    ['s:stenope', 'g:haytham', 'Ibn al-Haytham s’est servi d’une chambre noire et d’un petit trou pour montrer que la lumière va tout droit.', ''],
+    ['s:tempsfort', 't:valse', 'UN, deux, trois : le coup fort de la valse dit au danseur quand faire son grand pas.', ''],
+    ['s:pulsation', 'f:marche', 'Une musique passe, et tes pieds se posent sur la pulsation sans te demander la permission.', ''],
+    ['s:syllabes', 'f:prenom', 'Frappe ton prénom, un coup par syllabe : voilà déjà ton premier rythme.', ''],
+    ['s:neurone', 'f:reflexe', 'La règle tombe avant que tes doigts se ferment : le message doit courir de l’œil au cerveau, puis jusqu’à la main.', ''],
+    ['s:rondes', 'r:rythme', 'Mêmes notes, mêmes hauteurs : change les rondes en croches, et ce n’est déjà plus le même air.', ''],
     /* ---------- une histoire et son jeu ---------- */
     ['h:septembre', 'j:jeu-calendrier', 'Septembre veut dire « septième », mais sur la ronde de l’année il est le neuvième : l’année ne commençait pas en janvier.'],
     ['h:jours', 'j:jeu-planetes', 'Mars dans mardi, Mercure dans mercredi, Jupiter dans jeudi : la semaine est pleine de planètes.'],
@@ -460,7 +473,14 @@
     ['Le papier peut-il porter un livre ?', 'x:pont'], ['Est-ce que les animaux ont des prénoms ?', 'c:dauphin'], ['Faut-il croire ses yeux ?', 'p:verifier'], ['Hippopotame : pourquoi un nom si long ?', 'h:hippopotame'],
     ['Une plante mange-t-elle la terre ?', 's:saule'], ['Pourquoi le pain moisit-il ?', 'x:moisi'], ['L’homme descend-il du singe ?', 's:cousins'], ['Où vont les feuilles mortes ?', 's:feuillemorte'], ['Pourquoi ton cœur bat-il plus vite quand tu cours ?', 's:pouls'],
     ['La chauve-souris est-elle un oiseau ?', 's:ranger'], ['Pourquoi se laver les mains quand elles ont l’air propres ?', 's:mains'], ['De quoi une graine a-t-elle besoin pour se réveiller ?', 'x:haricot'], ['Pourquoi un chaton ressemble-t-il un peu à ses deux parents ?', 's:ressembler'], ['Comment un vaccin prépare-t-il le corps ?', 's:vaccin'],
-    ['Un quart de tarte est-il plus gros qu’un tiers ?', 's:pluspetit'], ['Après cinq piles de suite, face est-elle obligée ?', 's:memoire'], ['Une pizza deux fois plus large, c’est combien de pizza ?', 's:disque'], ['Avec quoi mesurait-on avant le mètre ?', 's:boutabout'], ['Pourquoi le sept sort-il si souvent avec deux dés ?', 's:deuxdes'], ['Peut-on ajouter sans fin sans jamais dépasser un ?', 's:sansfin'], ['Ton visage est-il pareil des deux côtés ?', 's:pliage'], ['Combien de grains de blé sur un échiquier ?', 's:doubler']
+    ['Un quart de tarte est-il plus gros qu’un tiers ?', 's:pluspetit'], ['Après cinq piles de suite, face est-elle obligée ?', 's:memoire'], ['Une pizza deux fois plus large, c’est combien de pizza ?', 's:disque'], ['Avec quoi mesurait-on avant le mètre ?', 's:boutabout'], ['Pourquoi le sept sort-il si souvent avec deux dés ?', 's:deuxdes'], ['Peut-on ajouter sans fin sans jamais dépasser un ?', 's:sansfin'], ['Ton visage est-il pareil des deux côtés ?', 's:pliage'], ['Combien de grains de blé sur un échiquier ?', 's:doubler'],
+    ['Pourquoi une photo est-elle à l’envers dans la boîte noire ?', 's:stenope'],
+    ['Combien de lettres faut-il pour écrire tous les mots ?', 's:vingtsix'],
+    ['Ton œil glisse-t-il ou saute-t-il quand tu lis ?', 's:sauts'],
+    ['Une plante sait-elle l’heure dans le noir ?', 's:horlogeplante'],
+    ['Comment une abeille dit-elle où sont les fleurs ?', 's:danse'],
+    ['Peut-on lire avec les doigts ?', 's:sixpoints'],
+    ['Pourquoi met-on des blancs entre les mots ?', 's:blancs']
   ];
   var O = { fils: FILS, cartes: CARTES, questions: QUESTIONS }; if (typeof module === 'object' && module.exports) module.exports = O; else racine.FILS = O;
 })(this);

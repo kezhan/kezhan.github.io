@@ -1,0 +1,31 @@
+{
+ "jeu": "jeu-karate",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  12
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "cote"
+ },
+ "pourquoi": "On se lève et on fait les gestes : il faut de la place, et un adulte tout près. Jamais de coup vers quelqu’un.",
+ "ensemble": [
+  "Je commence",
+  "Les gestes",
+  "Le premier kata"
+ ],
+ "defauts": [
+  {
+   "ou": "Les gestes",
+   "quoi": "beaucoup de mots japonais et de consignes écrites, à lire tout en bougeant : difficile seul avant 7 ou 8 ans",
+   "fait": "rien changé, dit au parent"
+  },
+  {
+   "ou": "Le premier kata",
+   "quoi": "le jeu ne voit pas le geste : « Je sais le faire » est une parole d’enfant, pas une preuve",
+   "fait": "rien changé"
+  }
+ ]
+}

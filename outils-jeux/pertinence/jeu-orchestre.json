@@ -1,0 +1,24 @@
+{
+ "jeu": "jeu-orchestre",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Écouter puis refaire, sans rien lire : les lutins, l’escalier et la couleur montrent la note. Son indispensable.",
+ "ensemble": [
+  "Le concert"
+ ],
+ "defauts": [
+  {
+   "ou": "Qui chante ? (ours ou oiseau)",
+   "quoi": "sans le son, la question ne se devine pas",
+   "fait": "rien changé, le jeu est fait pour l’oreille"
+  }
+ ]
+}
