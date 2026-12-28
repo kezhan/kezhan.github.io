@@ -20,6 +20,7 @@
     'fr-ps-maths': [['voirps', 'taperps', 'Trois lapins, trois coups de tambour.']],
     'fr-ps-francais': [['nommerps', 'famillesps', 'Le lapin est un animal.']],
     'fr-ms-maths': [['voirms', 'decomposerms', 'Cinq, c’est deux et encore trois.']],
+    'fr-ms-francais': [['contrairesms', 'placesms', 'Devant, c’est le contraire de derrière.']],
     'fr-gs-maths': [['suivant', 'piste', 'Un de plus, c’est une case plus loin.'], ['composer', 'ensemble', 'Deux et trois font toujours cinq.']],
     'fr-cp-maths': [['bourse', 'compter', 'Un billet de 10 €, c’est un paquet de dix.'], ['balance', 'symboles', 'Une balance bien droite, c’est le signe =.'], ['regle', 'droite', 'Une règle est une ligne des nombres.'], ['fois', 'pb3', 'Trois fois cinq, c’est trois paquets de cinq.']],
     'fr-ce1-maths': [['fracun', 'heure', 'Un quart d’heure, c’est un quart du tour.'], ['centimes', 'relation', 'Cent centimes font un euro, comme cent unités font une centaine.'], ['commut', 'tablesx', '3 × 5 et 5 × 3 : un seul résultat à retenir.']],
