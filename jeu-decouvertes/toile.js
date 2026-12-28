@@ -49,7 +49,7 @@
   ];
   var DEHORS = {}, U = '../univers/';
   function dehors(k, base, sorte, noms, image) { Object.keys(noms).forEach(function (i) { DEHORS[k + ':' + i] = [noms[i] + sorte, base + '#' + i, image ? image(i) : null]; }); }
-  dehors('f', '../jeu-defi/', ', un défi', { ombre: 'L’ombre qui s’enfuit', 'ombre-courte': 'La plus petite ombre de l’année', trente: 'Trente secondes dans le noir' });
+  dehors('f', '../jeu-defi/', ', un défi', { ombre: 'L’ombre qui s’enfuit', 'ombre-courte': 'L’ombre du début de l’été', trente: 'Trente secondes dans le noir' });
   dehors('x', '../jeu-experiences/', ', une expérience', { arc: 'L’arc-en-ciel dans la maison', chute: 'La feuille et la boule', pendule: 'La balançoire du temps', moisi: 'Le pain dans son sac fermé', chou: 'Le jus qui change de couleur', haricot: 'Deux haricots, deux histoires', levure: 'La levure qui gonfle un ballon' });
   dehors('p', '../jeu-philo/', ', une question', { caverne: 'Et si c’était une ombre ?', verifier: 'Faut-il vérifier ?' });
   dehors('v', '../jeu-films/', ', un film', { arc: 'L’arc-en-ciel' }, function (i) { return '../jeu-films/affiches/' + i + '.webp'; });

@@ -1,0 +1,34 @@
+{
+ "jeu": "jeu-circuits",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Tourner les fils jusqu’à ce que l’ampoule brille : on voit qu’il faut un chemin fermé. En vrai : une pile, et un adulte.",
+ "ensemble": [
+  "Essayer en vrai, avec une pile"
+ ],
+ "defauts": [
+  {
+   "ou": "Les premiers défis",
+   "quoi": "en touchant tous les ronds, on allume sans avoir compris",
+   "fait": "rien changé, le bravo dit pourquoi (« Le chemin est fermé ») et les fils à choisir viennent vite"
+  },
+  {
+   "ou": "En dérivation",
+   "quoi": "« Pose les fils à trois branches » : mot du métier, mais juste, la pièce a bien trois bouts",
+   "fait": "rien changé"
+  },
+  {
+   "ou": "Atelier libre, téléphone debout",
+   "quoi": "les pièces sont petites",
+   "fait": "rien changé, plus facile sur une tablette"
+  }
+ ]
+}

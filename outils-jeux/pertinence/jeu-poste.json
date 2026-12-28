@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-poste",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Trier, lire un prénom, coller le timbre en haut à droite, suivre une adresse : tout sert dans la vraie vie, avec une idée à faire après.",
+ "ensemble": [
+  "Poster une vraie lettre"
+ ],
+ "defauts": [
+  {
+   "ou": "L’enveloppe (série des plus grands)",
+   "quoi": "« destinataire » et « expéditeur » dès le premier écran",
+   "fait": "rien changé, les numéros guident, et on se trompe sans dommage"
+  },
+  {
+   "ou": "Les codes postaux",
+   "quoi": "des villes et des départements français, loin d’un enfant qui vit ailleurs",
+   "fait": "rien changé, la règle « les deux premiers chiffres » suffit pour réussir"
+  }
+ ]
+}

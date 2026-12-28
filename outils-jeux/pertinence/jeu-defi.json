@@ -1,0 +1,36 @@
+{
+ "jeu": "jeu-defi",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "ensemble",
+  "7": "ensemble"
+ },
+ "pourquoi": "Un essai par jour, en vrai : deviner, faire, regarder, noter. Il faut des objets, parfois un couteau ou de l’eau : à deux.",
+ "ensemble": [
+  "Tous les défis marqués « Avec un grand »",
+  "Un orage avec les mains",
+  "L’interview du temps d’avant"
+ ],
+ "defauts": [
+  {
+   "ou": "Une dizaine de défis (la pomme, le flocon, la pièce, les raisins, la crème, l’ombre…)",
+   "quoi": "le titre donnait la réponse : « L’étoile dans la pomme », puis « au centre, on voit… un rond, un cœur, une étoile ? »",
+   "fait": "corrigé : les titres et les phrases d’entrée posent l’énigme sans la dire (« Le secret de la pomme »)"
+  },
+  {
+   "ou": "Les mêmes défis, l’image",
+   "quoi": "le dessin montre encore parfois la réponse (l’étoile, les doigts sur les tempes)",
+   "fait": "pas fait : demande de nouveaux dessins ; un parent peut cacher l’écran et poser la question"
+  },
+  {
+   "ou": "Dix étapes pour cinq minutes",
+   "quoi": "long pour un petit, qui a envie de toucher tout de suite",
+   "fait": "rien changé, « Et après ? » va vite"
+  }
+ ]
+}
