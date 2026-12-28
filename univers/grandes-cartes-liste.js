@@ -352,7 +352,7 @@
         ['virgule', 'La virgule', 'm:virgule', '« On mange, les enfants ! » « On mange les enfants ! »', J + 'raconter/', [
           ['Que fait la virgule ?', 'Elle sépare. Avec elle, on parle aux enfants. Sans elle, on les mange !', 'Elle décore. Les deux phrases disent exactement la même chose.'],
           ['Et avant les virgules ?', 'Les Romains écrivaient souvent sans aucun espace. Pour comprendre, on lisait tout haut.', '', 'https://en.wikipedia.org/wiki/Scriptio_continua']]]]],
-      ['voyage', 'Mots voyageurs', 'm:tasse', '#e0a21b', 'Un mot passe les frontières sans passeport.', [
+      ['voyage', 'En voyage', 'm:tasse', '#e0a21b', 'Un mot passe les frontières sans passeport.', [
         ['the', 'Le thé', 'm:tasse', 'Thé, tea, chaï : tous ces mots sont partis de Chine.', O + 'the', [
           ['Pourquoi deux sortes de noms ?', 'Par la mer, on a surtout pris « té ». Par la terre, plutôt « tcha ».', 'Le thé vert se dit toujours thé, et le noir toujours chaï.', 'https://wals.info/chapter/138'],
           ['Et pourquoi « té » par la mer ?', 'Les bateaux hollandais l’achetaient dans un coin de Chine où l’on disait té.', '', 'https://wals.info/chapter/138']]],
