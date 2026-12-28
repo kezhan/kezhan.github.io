@@ -48,7 +48,7 @@
   function annoncer() {
     var grand = choisirPorte('7') === '9';
     document.querySelector('.age[data-age="7"] span:last-child').textContent = grand ? 'Périmètres, angles, aires et volumes' : 'Tangrams, pavages et mesures';
-    document.querySelector('.histoire').textContent = grand ? 'Mesure, calcule, déplie : la géométrie des bâtisseurs !' : 'Glisse les pièces, tourne-les, retourne-les : tout s’emboîte !';
+    document.querySelector('.histoire').textContent = grand ? 'Mesure, calcule, déplie\u00a0: la géométrie des bâtisseurs\u00a0!' : 'Glisse les pièces, tourne-les, retourne-les\u00a0: tout s’emboîte\u00a0!';
   }
   function dAvance(age) {
     if (!joueur()) return 0;

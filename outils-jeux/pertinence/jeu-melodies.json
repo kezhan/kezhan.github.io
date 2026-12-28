@@ -6,7 +6,7 @@
   7,
   9
  ],
- "verdict": "bien",
+ "verdict": "corrige",
  "avec": {
   "4": "cote",
   "7": "seul"
@@ -21,6 +21,11 @@
    "ou": "Le ballon et le toboggan",
    "quoi": "dernière manche : « la plus longue est la plus grave » est une règle à croire, dure à 4 ans",
    "fait": "rien changé, réussie en écoutant"
+  },
+  {
+   "ou": "Le monde, La voix",
+   "quoi": "l’aide « Glisse pour… » cachait la légende du dessin, au bas d’une dizaine d’écrans",
+   "fait": "l’aide se pose en haut, la légende se lit"
   }
  ]
 }

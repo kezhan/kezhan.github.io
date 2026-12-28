@@ -1,0 +1,25 @@
+{
+ "jeu": "jeu-aeroport",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Souffler, lâcher une plume et une pomme, faire monter la montgolfière : on essaie avant d’expliquer.",
+ "ensemble": [
+  "Lourd ou léger ?"
+ ],
+ "defauts": [
+  {
+   "ou": "Lourd ou léger ?",
+   "quoi": "toucher les réponses avant de tout lâcher ne marche pas, un petit peut croire que c’est cassé",
+   "fait": "rien changé, l’aide dit de toucher d’abord le bouton"
+  }
+ ]
+}

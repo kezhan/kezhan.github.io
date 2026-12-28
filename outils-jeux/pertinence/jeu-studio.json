@@ -1,0 +1,25 @@
+{
+ "jeu": "jeu-studio",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Ranger les images d’un film, cacher l’oiseau dans la cage : on comprend le dessin animé en le fabriquant.",
+ "ensemble": [
+  "La séance de cinéma"
+ ],
+ "defauts": [
+  {
+   "ou": "Zootrope et praxinoscope",
+   "quoi": "deux noms savants pour des objets que peu d’enfants ont vus",
+   "fait": "rien changé, le dessin les montre"
+  }
+ ]
+}

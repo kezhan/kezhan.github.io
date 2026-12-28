@@ -1,0 +1,26 @@
+{
+ "jeu": "jeu-moulin",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Taper les syllabes sur un tambour, trouver la rime : exactement ce qui prépare à lire. À dire à voix haute ensemble.",
+ "ensemble": [
+  "Tape les syllabes",
+  "Ça rime !"
+ ],
+ "defauts": [
+  {
+   "ou": "Pareils à l’oreille",
+   "quoi": "l’aide parle de participe et de singulier : utile à l’école, sèche pour qui n’a pas appris ces mots",
+   "fait": "rien changé"
+  }
+ ]
+}
