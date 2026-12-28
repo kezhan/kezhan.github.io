@@ -11,6 +11,11 @@
  * frotter  { zone: [x, y, rx, ry] }                     frotter un endroit du doigt
  * melanger { cible: [r, v, b], pots: [[nom, [r, v, b]]…] }   verser des gouttes jusqu'à la bonne couleur ; elle est gardée dans m[id]
  * ecrire   { mot, style, court: [mot, style] }          écrire à la main ; l'encre est gardée dans m[id]
+ *          cache: 1, parmi: ['3', '4', …], autre: function (lu) → phrase     sans modèle, sauf pour les petits : c'est une réponse ; le film la lit, et dit ce qu'elle donnerait (m[id + 'Lu'])
+ * tourner  { centre: [x, y], rx, ry, de, tour }         mener un rond autour d'un point : de, l'angle de départ ; tour, en tours (négatif : dans le sens contraire des aiguilles d'une montre)
+ * ranger   { objets: [[x, y]…], vers: [x, y, rx, ry], places: [[x, y]…] }   porter chaque objet à sa place (le toucher suffit) ; m[id] = [[x, y, rangé]…]
+ * viser    { de, a, debut, cible, tol, bouton }        poser un repère sur une ligne, puis dire « c'est là » ; m[id] : l'endroit choisi, de 0 à 1
+ * pincer   { corde: [[x0, y], [x1, y]], fois, note }    tirer une corde et la lâcher ; m[id] = { x, a, t } (où, de combien, et quand elle est partie)
  * Le moteur appelle Gestes.creer(g, A) et reçoit : debut, bouge, lache (le doigt, en points d'écran), dessine(c, t), montrer(), suite() (pour les robots).
  * A.avance(0..1) fait bouger l'image avec le geste ; A.fini(seul) le termine ; seul : l'enfant l'a fait lui-même. */
 (function (racine) {
@@ -97,7 +102,7 @@
       }, montrer: function () { A.m[g.id] = g.cible.slice(); coupe.style.background = css(g.cible); A.avance(1); A.fini(false); }, suite: function () { return { pot: meilleur() }; } };
     },
     ecrire: function (g, A) {
-      var petit = A.petit() && g.court, mot = petit ? g.court[0] : g.mot, style = petit ? g.court[1] : g.style || 'cur', libre = A.niveau() >= 9 && style !== 'chinois', M = racine.Ecrit.modele(mot, style), F, c, encre = [], trait = null, k = 1, ox = 0, oy = 0, L = 0, H = 0, attend = 0, juge = null, regle, zone, essais = 0;
+      var petit = A.petit() && g.court, mot = petit ? g.court[0] : g.mot, style = petit ? g.court[1] : g.style || 'cur', cache = g.cache && !A.petit(), libre = cache || A.niveau() >= 9 && style !== 'chinois', M = racine.Ecrit.modele(mot, style), F, c, encre = [], trait = null, k = 1, ox = 0, oy = 0, L = 0, H = 0, attend = 0, juge = null, regle, zone, essais = 0;
       function trace(l, coul, ep, tiret) { c.save(); c.strokeStyle = coul; c.fillStyle = coul; c.lineWidth = ep; c.lineCap = c.lineJoin = 'round'; if (tiret) c.setLineDash(tiret); l.forEach(function (t) { c.beginPath(); if (t.length < 3) { c.arc(t[0].x * k + ox, t[0].y * k + oy, ep * 0.7, 0, 7); c.fill(); return; } t.forEach(function (p) { c.lineTo(p.x * k + ox, p.y * k + oy); }); c.stroke(); }); c.restore(); }
       function peindre() {
         if (!c) return; var d = Math.min(2, racine.devicePixelRatio || 1), r = F.getBoundingClientRect(); if (!r.width) return; L = r.width; H = r.height; if (F.width !== Math.round(L * d)) F.width = Math.round(L * d); if (F.height !== Math.round(H * d)) F.height = Math.round(H * d); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, L, H);
@@ -106,19 +111,64 @@
       }
       function ici(ev) { var r = F.getBoundingClientRect(); return { x: (ev.clientX - r.left - ox) / k, y: (ev.clientY - r.top - oy) / k }; }
       function garder(seul, texte) { clearTimeout(attend); A.m[g.id] = { t: encre.map(function (t) { return t.filter(function (_, i) { return i % 2 === 0 || i === t.length - 1; }).map(function (p) { return [Math.round(p.x), Math.round(p.y)]; }); }), mot: mot }; A.avance(1); A.fini(seul, texte); }
-      function fini() { clearTimeout(attend); trait = null; var r = juge = racine.Ecrit.juge(encre, M, libre); if (r.vide) { juge = null; A.dire(r.texte); return; } if (r.ok) { A.bruit('juste'); return garder(true, r.texte); } essais++; A.dire(r.texte); regle.innerHTML = ''; bouton('Je garde le mien', 'un', function () { garder(true, 'Il est à toi, ce mot. Il entre dans le film.'); }); bouton('Je recommence', '', effacer); peindre(); }
+      function lu() { return racine.Ecrit.lire(encre, g.parmi, style); }
+      function fini() {
+        if (!cache) return juger(); clearTimeout(attend); trait = null; if (!encre.length) return juger(); var l = lu(); if (l && l.mot === mot) { A.bruit('juste'); A.note(true); return garder(true); } essais++; A.note(false); A.m[g.id + 'Lu'] = l ? l.mot : null; A.avance(0.5); var t = l ? 'J’ai lu ' + l.mot + '. ' + g.autre(l.mot) : 'Je n’arrive pas à te lire. Écris bien grand, au milieu de la feuille.';
+        if (essais > 1) { cache = libre = false; t += ' Tiens, suis les pointillés.'; encre = []; boutons(); peindre(); } else { juge = { ok: false }; regle.innerHTML = ''; bouton('Je recommence', 'un', effacer); } A.dire(t);
+      }
+      function juger() { clearTimeout(attend); trait = null; var r = juge = racine.Ecrit.juge(encre, M, libre); if (r.vide) { juge = null; A.dire(r.texte); return; } if (r.ok) { A.bruit('juste'); return garder(true, r.texte); } essais++; A.dire(r.texte); regle.innerHTML = ''; bouton('Je garde le mien', 'un', function () { garder(true, 'Il est à toi, ce mot. Il entre dans le film.'); }); bouton('Je recommence', '', effacer); peindre(); }
       function effacer() { clearTimeout(attend); encre = []; trait = null; juge = null; boutons(); peindre(); }
       function bouton(t, cl, f) { var b = document.createElement('button'); b.type = 'button'; b.className = 'gros ' + cl; b.textContent = t; b.onclick = function () { A.bruit('clic'); f(); }; regle.appendChild(b); return b; }
       function boutons() { regle.innerHTML = ''; bouton('C’est écrit', 'un', fini); bouton('Effacer', '', effacer); }
       return {
         panneau: function (z) {
-          zone = z; var B = document.createElement('div'); B.className = 'feuille'; B.innerHTML = (libre ? '<p class="amodele"></p>' : '') + '<canvas class="papier" role="img"></canvas><div class="rang"></div>'; if (libre) B.querySelector('p').textContent = 'À main levée : ' + mot; F = B.querySelector('canvas'); F.setAttribute('aria-label', 'La feuille où tu écris : ' + mot); regle = B.querySelector('.rang'); c = F.getContext('2d'); z.appendChild(B); boutons(); peindre(); var der = -1e9;
+          zone = z; var B = document.createElement('div'); B.className = 'feuille'; B.innerHTML = (libre ? '<p class="amodele"></p>' : '') + '<canvas class="papier" role="img"></canvas><div class="rang"></div>'; if (libre) B.querySelector('p').textContent = cache ? 'Écris ta réponse' : 'À main levée : ' + mot; F = B.querySelector('canvas'); F.setAttribute('aria-label', cache ? 'La feuille où tu écris ta réponse' : 'La feuille où tu écris : ' + mot); regle = B.querySelector('.rang'); c = F.getContext('2d'); z.appendChild(B); boutons(); peindre(); var der = -1e9;
           F.onpointerdown = function (ev) { if (ev.button > 0 || trait) return; if (ev.pointerType === 'pen') der = ev.timeStamp; if (ev.pointerType === 'touch' && (ev.timeStamp - der < 1500 || ev.width > 70)) return; ev.preventDefault(); clearTimeout(attend); if (juge) { juge = null; boutons(); } try { F.setPointerCapture(ev.pointerId); } catch (e) { /* robot */ } trait = [ici(ev)]; trait.id = ev.pointerId; encre.push(trait); peindre(); };
           F.onpointermove = function (ev) { if (!trait || trait.id !== ev.pointerId) return; var l = ev.getCoalescedEvents ? ev.getCoalescedEvents() : []; (l.length ? l : [ev]).forEach(function (e) { trait.push(ici(e)); }); peindre(); };
-          F.onpointerup = F.onpointercancel = function (ev) { if (!trait || trait.id !== ev.pointerId) return; trait = null; clearTimeout(attend); if (encre.length >= M.traits.length) attend = setTimeout(function () { if (!A.mort && !trait && racine.Ecrit.juge(encre, M, libre).ok) fini(); }, 1100); };
+          F.onpointerup = F.onpointercancel = function (ev) { if (!trait || trait.id !== ev.pointerId) return; trait = null; clearTimeout(attend); if (encre.length >= M.traits.length) attend = setTimeout(function () { if (A.mort || trait) return; if (cache ? (lu() || {}).mot === mot : racine.Ecrit.juge(encre, M, libre).ok) fini(); }, 1100); };
         },
         revoir: peindre, fermer: function () { clearTimeout(attend); }, montrer: function () { encre = M.traits.map(function (t) { return t.slice(); }); garder(false); },
         suite: function () { if (juge) return { bouton: '.feuille .un' }; if (encre.length >= M.traits.length) return { bouton: '.feuille .un' }; var r = F.getBoundingClientRect(), t = M.traits[encre.length], l = []; t.forEach(function (p, i) { if (i % 5 === 0 || i === t.length - 1) l.push([p.x * k + ox + r.left, p.y * k + oy + r.top]); }); return { geste: l, page: true }; }
+      };
+    }
+    ,
+    tourner: function (g, A) {
+      var ry = g.ry || g.rx, u = 0, tient = false, avant = 0, rate = 0, s = g.tour < 0 ? -1 : 1, T = Math.abs(g.tour) * 6.283185; function ou(v) { var a = g.de + s * T * v; return [g.centre[0] + g.rx * Math.cos(a), g.centre[1] + ry * Math.sin(a)]; } function angle(p) { var q = A.point(p[0], p[1]); return Math.atan2((q[1] - g.centre[1]) / ry, (q[0] - g.centre[0]) / g.rx); }
+      return {
+        debut: function (p) { tient = dist(P(A, ou(u)), p) < 60; if (!tient) { rate++; A.aide(rate); } avant = angle(p); },
+        bouge: function (p) { if (!tient) return; var a = angle(p), d = a - avant; while (d > Math.PI) d -= 6.283185; while (d < -Math.PI) d += 6.283185; avant = a; u = Math.max(0, Math.min(1, u + s * d / T)); A.avance(u); if (u > 0.985) { tient = false; A.avance(1); A.fini(true); } }, lache: function () { tient = false; },
+        dessine: function (c, t) { var i, p; c.save(); c.setLineDash([3, 12]); c.lineCap = 'round'; c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 3.5; c.beginPath(); for (i = 0; i <= 40; i++) { p = P(A, ou(u + (1 - u) * i / 40)); c.lineTo(p[0], p[1]); } c.stroke(); c.restore(); p = P(A, ou(u)); halo(c, p, 25, t); if (!tient && !A.calme()) { var w = (t * 0.4) % 1.3; if (w < 1) { c.globalAlpha = Math.min(1, 4 * (1 - w)); doigt(c, P(A, ou(u + (1 - u) * w * 0.35))); c.globalAlpha = 1; } } },
+        montrer: function () { var d = u; anime(A, 3000, function (v) { u = d + (1 - d) * v; A.avance(u); }, function () { A.fini(false); }); }, suite: function () { var l = [], i, n = Math.ceil(T * 9); for (i = 0; i <= n; i++) l.push(P(A, ou(u + (1 - u) * i / n))); return { geste: l }; }
+      };
+    },
+    ranger: function (g, A) {
+      var E = A.m[g.id] = g.objets.map(function (q) { return [q[0], q[1], 0]; }), pris = -1, dep = null, bouge = 0, rate = 0, n = 0, R = g.r || 30; function r() { return Math.max(26, R * A.k()); }
+      function mettre(i, seul) { var q = g.places[n]; E[i] = [q[0], q[1], ++n]; pris = -1; A.bruit('trouve'); A.avance(n / E.length); if (n === E.length) A.fini(seul); }
+      return {
+        debut: function (p) { var i, b = -1, bd = 1e9; for (i = 0; i < E.length; i++) if (!E[i][2]) { var d = dist(P(A, E[i]), p); if (d < r() + 16 && d < bd) { bd = d; b = i; } } pris = b; dep = p; bouge = 0; if (b < 0) { rate++; A.aide(rate); } },
+        bouge: function (p) { if (pris < 0) return; bouge = Math.max(bouge, dist(p, dep)); if (bouge > 8) { var q = A.point(p[0], p[1]); E[pris] = [q[0], q[1], 0]; } },
+        lache: function () { if (pris < 0) return; var q = E[pris], z = g.vers, m = 26 / A.k(), i = pris; if (bouge <= 8 || Math.abs(q[0] - z[0]) < z[2] + m && Math.abs(q[1] - z[1]) < z[3] + m) return mettre(i, true); E[i] = [g.objets[i][0], g.objets[i][1], 0]; pris = -1; A.bruit('non'); },
+        dessine: function (c, t) { if (pris >= 0) { var a = P(A, [g.vers[0] - g.vers[2], g.vers[1] - g.vers[3]]), b = P(A, [g.vers[0] + g.vers[2], g.vers[1] + g.vers[3]]); c.save(); c.setLineDash([7, 9]); c.lineCap = 'round'; c.strokeStyle = OR; c.lineWidth = 3.5; c.strokeRect(a[0] - 6, a[1] - 6, b[0] - a[0] + 12, b[1] - a[1] + 12); c.restore(); return; } E.forEach(function (q, i) { if (!q[2]) halo(c, P(A, q), r(), t + i * 0.2, 0.6); }); if (A.calme()) return; for (var i = 0; i < E.length; i++) if (!E[i][2]) { var w = (t * 0.45) % 1.3, o = P(A, E[i]), z = P(A, g.places[n]); if (w < 1) { c.globalAlpha = Math.min(1, 4 * (1 - w)); doigt(c, [o[0] + (z[0] - o[0]) * w, o[1] + (z[1] - o[1]) * w]); c.globalAlpha = 1; } break; } },
+        montrer: function () { E.forEach(function (q, i) { if (!q[2]) { var z = g.places[n]; E[i] = [z[0], z[1], ++n]; } }); A.bruit('trouve'); A.avance(1); A.fini(false); }, suite: function () { for (var i = 0; i < E.length; i++) if (!E[i][2]) { var a = P(A, E[i]), b = P(A, [g.vers[0], g.vers[1]]), l = [], j; for (j = 0; j <= 8; j++) l.push([a[0] + (b[0] - a[0]) * j / 8, a[1] + (b[1] - a[1]) * j / 8]); return { geste: l }; } }
+      };
+    },
+    viser: function (g, A) {
+      var v = A.m[g.id] = g.debut || 0, tient = false, rate = 0, pose = false, B; function pos(x) { return [g.de[0] + (g.a[0] - g.de[0]) * x, g.de[1] + (g.a[1] - g.de[1]) * x]; } function met(x) { v = A.m[g.id] = Math.max(0, Math.min(1, x)); A.avance(0.5); if (!pose) { pose = true; if (B) B.disabled = false; } }
+      function va(p) { var a = P(A, g.de), b = P(A, g.a), x = b[0] - a[0], y = b[1] - a[1]; met(((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y)); }
+      return {
+        debut: function (p) { var a = P(A, g.de), b = P(A, g.a), x = b[0] - a[0], y = b[1] - a[1], w = Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y))); tient = dist(p, [a[0] + x * w, a[1] + y * w]) < 48 || dist(p, P(A, pos(v))) < 60; if (tient) va(p); else { rate++; A.aide(rate); } }, bouge: function (p) { if (tient) va(p); }, lache: function () { tient = false; },
+        dessine: function (c, t) { var a = P(A, g.de), b = P(A, g.a), o = P(A, pos(v)); c.save(); c.lineCap = 'round'; c.strokeStyle = 'rgba(20,14,8,.5)'; c.lineWidth = 11; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 4; c.stroke(); c.fillStyle = OR; c.strokeStyle = '#4a2412'; c.lineWidth = 3; c.beginPath(); c.arc(o[0], o[1], 19, 0, 7); c.fill(); c.stroke(); c.restore(); if (!tient && !pose) { halo(c, o, 23, t); if (!A.calme()) { var w = Math.sin(t * 1.5) * 0.5 + 0.5, q = P(A, pos(w)); c.globalAlpha = 0.9; doigt(c, q); c.globalAlpha = 1; } } },
+        panneau: function (z) { B = document.createElement('button'); B.type = 'button'; B.className = 'gros un poser'; B.textContent = g.bouton || 'C’est là'; B.disabled = !pose; B.onclick = function () { if (B.disabled) return; B.disabled = true; var j = Math.abs(v - g.cible) <= g.tol; A.note(j); A.bruit(j ? 'juste' : 'clic'); A.avance(1); A.fini(j); }; z.appendChild(B); },
+        montrer: function () { var d = v; if (B) B.disabled = true; anime(A, 1300, function (x) { v = A.m[g.id] = d + (g.cible - d) * x; A.avance(0.5 + 0.5 * x); }, function () { A.fini(false); }); }, suite: function () { if (pose && Math.abs(v - g.cible) <= g.tol * 0.6) return { bouton: '.poser' }; var a = P(A, pos(v)), b = P(A, pos(g.cible)), l = [], i; for (i = 0; i <= 10; i++) l.push([a[0] + (b[0] - a[0]) * i / 10, a[1] + (b[1] - a[1]) * i / 10]); return { geste: l }; }
+      };
+    },
+    pincer: function (g, A) {
+      var n = 0, tient = false, rate = 0, but = g.fois || 1; function long(p) { var a = P(A, g.corde[0]), b = P(A, g.corde[1]); return [(p[0] - a[0]) / (b[0] - a[0]), p[1] - a[1]]; } function va(p) { var q = long(p); A.m[g.id] = { x: Math.max(0.08, Math.min(0.92, q[0])), a: Math.max(-70, Math.min(70, q[1] / A.k())), t: 0 }; }
+      function lacher(seul) { tient = false; A.m[g.id].t = performance.now(); A.bruit('corde:' + g.note); n++; A.avance(n / but); if (n >= but) A.fini(seul); }
+      return {
+        debut: function (p) { var q = long(p); tient = q[0] > -0.03 && q[0] < 1.03 && Math.abs(q[1]) < 56; if (tient) va(p); else { rate++; A.aide(rate); } }, bouge: function (p) { if (tient) va(p); }, lache: function () { if (!tient) return; if (Math.abs(A.m[g.id].a) < 8) A.m[g.id].a = 26; lacher(true); },
+        dessine: function (c, t) { if (tient) return; var a = P(A, g.corde[0]), b = P(A, g.corde[1]), o = [(a[0] * 0.62 + b[0] * 0.38), a[1]]; if (!n || A.attente() > 8) { halo(c, o, 24, t); if (!A.calme()) { var w = (t * 0.7) % 1.5; doigt(c, [o[0], o[1] + 34 * Math.min(1, w) * (w < 1.1 ? 1 : 0)]); } } },
+        montrer: function () { A.m[g.id] = { x: 0.38, a: 40, t: 0 }; n = but - 1; lacher(false); }, suite: function () { var a = P(A, g.corde[0]), b = P(A, g.corde[1]), x = a[0] * 0.6 + b[0] * 0.4; return { geste: [[x, a[1]], [x, a[1] + 14], [x, a[1] + 30]] }; }
       };
     }
   };

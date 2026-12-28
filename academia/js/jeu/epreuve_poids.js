@@ -1,6 +1,8 @@
 /* Académia : les épreuves des poids (ticket D6) : la dalle et son monte-charge devant le Dojo ; la grande balance devant le château du Duché.
    La balance (balance: true) : des sacs à gauche, un poids fixe à droite, et l'enfant ajoute à droite jusqu'à l'égalité (« 7 + 5 = 8 + ? ») ;
    des nénuphars (monte) mènent alors à l'îlot (haut) du roi des grenouilles (cloche). Son volume : js/jeu3d/batiment_balance.js. autre, le plateau des sacs.
+   Le bac (bac: true), à Albion : un bac glisse le long d'une ligne de onze numéros ; l'enfant le mène du numéro de départ (fixe) à celui du drapeau (fixe + but)
+   avec des boutons + et − (« 3 + 5 − 2 = 6 »). Arrivé, il fait le pont (monte : la première des onze places, monteDe donne la bonne). Son volume : batiment_bac.js.
    Au Dojo : Une dalle demande un nombre ; l'enfant y pose des poids, un par un. Quand la somme
    est juste, le monte-charge marche : il s'y tient, la plate-forme monte à la tour, et là-haut une cloche donne le nombre suivant.
    Rien n'est fermé pour autant : l'épreuve est à côté du chemin. On enlève un poids en touchant la dalle, ou sa place vide.
@@ -10,19 +12,23 @@
 const EPREUVES_POIDS = {dojo: {haut: [12, 17, 43, 45], monte: [17, 19, 43, 45], h: 2.4, dalle: [15, 46], devantDalle: [14, 48], places: [[9, 46], [10, 46], [11, 46], [12, 46], [13, 46]], pres: [9, 19, 47, 49], vue: [13.1], cloche: [12, 43, 1, 2], devantCloche: [13, 44],
   pris: [...[11, 12, 13, 14, 15, 16].flatMap(x => [[x, 42], [x, 45]]), [11, 43], [11, 44], [12, 43], [12, 44], [9, 46], [10, 46], [11, 46], [12, 46], [13, 46], [15, 46], [16, 46]]},
   duche: {balance: true, haut: [32, 35, 38, 40], monte: [33, 34, 40, 42], h: 0, dalle: [31, 44], autre: [27, 44], devantDalle: [33, 48], places: [[27, 46], [28, 46], [29, 46], [30, 46], [31, 46]], pres: [24, 35, 47, 49], vue: [29.5], cloche: [33, 38, 1, 1], devantCloche: [32, 38],
-    libre: [24, 35, 42, 49], pris: [[33, 38], ...[26, 27, 28, 29, 30, 31, 32].flatMap(x => [[x, 43], [x, 44]]), [27, 46], [28, 46], [29, 46], [30, 46], [31, 46]]}};
+    libre: [24, 35, 42, 49], pris: [[33, 38], ...[26, 27, 28, 29, 30, 31, 32].flatMap(x => [[x, 43], [x, 44]]), [27, 46], [28, 46], [29, 46], [30, 46], [31, 46]]},
+  albion: {bac: true, haut: [25, 37, 35, 37], monte: [25, 26, 37, 42], h: 0, large: 12.4, dalle: [30, 35], devantDalle: [30, 47], places: [[26, 44], [28, 44], [30, 44], [32, 44], [34, 44]], pres: [24, 37, 45, 49], vue: [30.5], recul: 2.6, cloche: [36, 36, 1, 1], devantCloche: [35, 36],
+    libre: [25, 37, 42, 49], pris: [[36, 36], [36, 47], [27, 35], [33, 35], ...[26, 28, 30, 32, 34].map(x => [x, 44])]}};
+// le bac : [le premier numéro, le pas, peut-on reculer, combien de boutons pour la réponse, combien de boutons donnés]
+const NIVEAUX_BAC = [[0, 1, 0, 1, 3], [0, 1, 0, 2, 4], [0, 1, 1, 1, 4], [0, 1, 1, 2, 5], [0, 10, 1, 2, 5], [-5, 1, 1, 2, 5], [0, .1, 1, 2, 5]];
 // la balance : [le plus grand total, combien de sacs, un poids fixe à droite, combien de poids à ajouter, combien de poids donnés, le pas]
 const NIVEAUX_BALANCE = [[5, 1, 0, 1, 3, 1], [10, 1, 0, 2, 4, 1], [10, 1, 1, 1, 4, 1], [20, 1, 1, 1, 5, 1], [20, 2, 1, 1, 5, 1], [100, 2, 1, 1, 5, 1], [1000, 2, 1, 2, 5, 10]];
 // [le plus grand nombre demandé, combien de poids, en combien de poids la réponse se fait, le pas]
 const NIVEAUX_POIDS = [[5, 3, 2, 1], [10, 4, 2, 1], [20, 5, 3, 1], [50, 5, 3, 1], [100, 5, 3, 1], [1000, 5, 3, 10], [10, 5, 3, .1]];
-const POIDS = {region: null, but: 0, gauche: [], fixe: 0, l: [], coups: 0, h: 0, vers: 0, attend: null};
+const POIDS = {region: null, but: 0, gauche: [], fixe: 0, ligne: [0, 1], l: [], coups: 0, h: 0, vers: 0, attend: null};
 const epreuveDe = region => EPREUVES_POIDS[region] || null;
 const nombrePoids = v => String(Math.round(v * 10) / 10).replace(".", ",");
 const sommePoids = () => Math.round(POIDS.l.reduce((n, p) => n + (p.sur ? p.v : 0), 0) * 10) / 10;
 const suiviPoids = region => { const g = grandDe(region); return g.e = g.e || {niv: Math.max(0, Math.min(6, [0, 0, 0, 0, 0, 1, 1, 2, 3, 4, 5][ageDuJour(P())] ?? 6)), n: 0, suite: 0, juste: false}; };
 function reparerEpreuve(e){
   if (!e || typeof e !== "object") return null; const n = (v, m) => Math.max(0, Math.min(m, Math.floor(Number(v) || 0)));
-  return {niv: n(e.niv, 6), n: n(e.n, 9999), suite: Math.max(-1, Math.min(1, Math.floor(Number(e.suite) || 0))), juste: !!e.juste};
+  return {niv: n(e.niv, 6), n: n(e.n, 9999), suite: Math.max(-1, Math.min(1, Math.floor(Number(e.suite) || 0))), juste: !!e.juste, ...(e.x === undefined ? {} : {x: n(e.x, 10)})};
 }
 // un nombre et ses poids : la réponse se fait avec `part` d'entre eux ; les autres sont là pour choisir. Jamais deux poids pareils
 function tirerPoids(niv, hasard = Math.random){
@@ -50,29 +56,48 @@ function tirerBalance(niv, hasard = Math.random){
   }
   return {but: 2, l: [1, 2, 3, 4, 5].slice(0, combien), gauche: [2], fixe: 0};
 }
+// le bac : départ et arrivée sur la ligne, et des boutons dont les pièges sont l'opposé et les voisins de la réponse
+const net10 = v => Math.round(v * 10) / 10;
+function tirerBac(niv, hasard = Math.random){
+  const [base, pas, recule, part, combien] = NIVEAUX_BAC[niv], R = (a, b) => a + Math.floor(hasard() * (b - a + 1)), dedans = i => i >= 0 && i <= 10;
+  for (let essai = 0; essai < 800; essai++) {
+    const a = recule ? R(0, 10) : R(0, 6), b = R(0, 10), d = b - a; if (!d || (!recule && d < part)) continue; let l = [d];
+    if (part > 1) { const m = recule ? (hasard() < .5 ? 1 : -1) * R(1, 8) : R(1, d - 1), q = d - m; if (!q || q === m || Math.abs(q) > 9 || (recule && m * q > 0) || !dedans(a + m)) continue; l = [m, q]; }
+    for (const v of [recule ? -l[0] : l[0] + 1, l[l.length - 1] + (hasard() < .5 ? 1 : -1)]) if (l.length < combien && v && (recule || v > 0) && !l.includes(v)) l.push(v);
+    for (let k = 0; l.length < combien && k < 60; k++) { const v = R(1, 7) * (recule && hasard() < .5 ? -1 : 1); if (!l.includes(v)) l.push(v); }
+    if (l.length < combien) continue; l.sort((p, q) => p - q); return {but: net10(d * pas), fixe: net10(base + a * pas), l: l.map(v => net10(v * pas)), ligne: [base, pas]};
+  }
+  return {but: net10(2 * pas), fixe: net10(base + pas), l: [1, 2, 3, 4, 5].slice(0, combien).map(v => net10(v * pas)), ligne: [base, pas]};
+}
+const surBac = () => POIDS.l.filter(p => p.sur).sort((a, b) => a.rang - b.rang), signeBac = v => (v < 0 ? "−" : "") + nombrePoids(Math.abs(v)), placeBac = v => Math.round((v - POIDS.ligne[0]) / POIDS.ligne[1]);
+// ce que le panneau écrit : « 3 + 5 − 2 = 6 »
+function ecritureBac(){ const l = surBac(); return signeBac(POIDS.fixe) + l.map(p => (p.v < 0 ? " − " : " + ") + nombrePoids(Math.abs(p.v))).join("") + (l.length ? " = " + signeBac(net10(POIDS.fixe + sommePoids())) : ""); }
+// où se tient la plate-forme : le bac, à la place demandée
+function monteDe(region){ const E = EPREUVES_POIDS[region]; if (!E.bac) return E.monte; const [a, , c, d] = E.monte, i = placeBac(POIDS.fixe + POIDS.but); return [a + i, a + i + 1, c, d]; }
 // ce que le panneau de la balance écrit : [gauche, signe, droite]
 function ecritureBalance(){
   const sur = POIDS.l.filter(p => p.sur).sort((a, b) => a.rang - b.rang).map(p => nombrePoids(p.v)), d = [...(POIDS.fixe ? [nombrePoids(POIDS.fixe)] : []), ...sur], n = sommePoids();
   return [POIDS.gauche.map(nombrePoids).join(" + "), !sur.length || n === POIDS.but ? "=" : n < POIDS.but ? ">" : "<", (sur.length ? d : [...d, "?"]).join(" + ")];
 }
-function nouveauPoids(region){ const s = suiviPoids(region), t = EPREUVES_POIDS[region].balance ? tirerBalance(s.niv) : tirerPoids(s.niv); s.juste = false; Object.assign(POIDS, {region, but: t.but, gauche: t.gauche || [], fixe: t.fixe || 0, coups: 0, vers: 0, l: t.l.map((v, i) => ({v, i, sur: false, rang: 0}))}); }
+function nouveauPoids(region){ const s = suiviPoids(region), E = EPREUVES_POIDS[region], t = E.bac ? tirerBac(s.niv) : E.balance ? tirerBalance(s.niv) : tirerPoids(s.niv); s.juste = false; Object.assign(POIDS, {region, but: t.but, gauche: t.gauche || [], fixe: t.fixe || 0, ligne: t.ligne || [0, 1], coups: 0, vers: 0, l: t.l.map((v, i) => ({v, i, sur: false, rang: 0}))}); }
 // en entrant : un nombre neuf ; si le monte-charge marchait déjà, il marche encore (on peut être resté là-haut)
 function preparerEpreuve(carte, region){
   const E = epreuveDe(region); if (!E) return; const s = suiviPoids(region), marche = s.juste; nouveauPoids(region);
   if (E.libre) for (let y = E.libre[2]; y < E.libre[3]; y++) for (let x = E.libre[0]; x < E.libre[1]; x++) { carte.bloque[y][x] = false; carte.sol[y][x] = "plancher"; }
+  if (marche && E.bac) { const [b, p] = POIDS.ligne, x = s.x || 0, d = x > 2 ? 2 : -2; Object.assign(POIDS, {fixe: net10(b + (x - d) * p), but: net10(d * p)}); }      // le bac est resté à la même place
   if (marche) { s.juste = true; POIDS.l = [{v: POIDS.but, i: 0, sur: true, rang: 1}]; } POIDS.h = 0;
   for (let y = E.haut[2]; y < E.haut[3]; y++) for (let x = E.haut[0]; x < E.haut[1]; x++) { carte.bloque[y][x] = false; carte.sol[y][x] = "plancher"; }
   E.pris.forEach(([x, y]) => { carte.bloque[y][x] = true; }); barrerMonte(carte, region);
 }
-function barrerMonte(carte, region){ const [a, b, c, d] = EPREUVES_POIDS[region].monte, non = !suiviPoids(region).juste; for (let y = c; y < d; y++) for (let x = a; x < b; x++) { carte.bloque[y][x] = non; carte.sol[y][x] = "plancher"; } }
+function barrerMonte(carte, region){ const E = EPREUVES_POIDS[region], [a, b, c, d] = monteDe(region); if (E.bac) for (let y = c; y < d; y++) for (let x = E.monte[0]; x < E.monte[0] + 11; x++) carte.bloque[y][x] = true; const non = !suiviPoids(region).juste; for (let y = c; y < d; y++) for (let x = a; x < b; x++) { carte.bloque[y][x] = non; carte.sol[y][x] = "plancher"; } }
 const dansCases = (r, x, y) => x >= r[0] && x < r[1] && y >= r[2] && y < r[3];
 // la hauteur du sol ici, ou null hors de l'épreuve
-function hauteurEpreuve(region, x, y){ const E = epreuveDe(region); return !E ? null : dansCases(E.monte, x, y) ? POIDS.h : dansCases(E.haut, x, y) ? E.h : null; }
+function hauteurEpreuve(region, x, y){ const E = epreuveDe(region); return !E ? null : dansCases(monteDe(region), x, y) ? POIDS.h : dansCases(E.haut, x, y) ? E.h : null; }
 
 /* ---------- la plate-forme : le héros attend qu'elle soit à sa hauteur, puis il avance (js/jeu/monde.js, pas) ---------- */
 function attendreMonte(m, suiv){
   const E = epreuveDe(m.interieur), a = m.case; if (!E || !suiv) return false;
-  const ici = dansCases(E.monte, a.x, a.y), la = dansCases(E.monte, ...suiv); if (ici === la) return false;
+  const M = monteDe(m.interieur), ici = dansCases(M, a.x, a.y), la = dansCases(M, ...suiv); if (ici === la) return false;
   const autre = ici ? suiv : [a.x, a.y], vers = dansCases(E.haut, ...autre) ? E.h : 0; if (Math.abs(POIDS.h - vers) < .01) return false;
   POIDS.vers = vers; m.enMarche = true; m.arreter(); if (typeof jouerSon === "function") jouerSon("porte");
   const suite = () => { if (!m.sys.isActive()) return; if (Math.abs(POIDS.h - vers) > .01) { POIDS.vers = vers; return m.time.delayedCall(60, suite); } m.pas(); };
@@ -88,14 +113,19 @@ function epreuveSous(region, x, y){
   if (i >= 0 && POIDS.l[i] && !juste) return {devant: E.devantDalle, pres: E.pres, agir: () => bougerPoids(region, POIDS.l[i])};
   if (y === E.dalle[1] && (x === E.dalle[0] || x === E.dalle[0] + 1)) return {devant: E.devantDalle, pres: E.pres, agir: () => toucherDalle(region)};
   if (E.autre && y === E.autre[1] && (x === E.autre[0] || x === E.autre[0] + 1)) return {devant: E.devantDalle, pres: E.pres, agir: () => direPoids(region)};
-  const c = E.cloche; if (juste && x >= c[0] && x < c[0] + c[2] && y >= c[1] && y < c[1] + c[3]) return {devant: E.devantCloche, dir: E.balance ? "droite" : "gauche", agir: () => sonnerCloche(region)};
+  const c = E.cloche; if ((juste || E.bac) && x >= c[0] && x < c[0] + c[2] && y >= c[1] && y < c[1] + c[3]) return {devant: E.devantCloche, dir: E.balance || E.bac ? "droite" : "gauche", agir: () => sonnerCloche(region)};
+  if (E.bac) { const [a, , c0, c1] = E.monte; return !juste && dansCases([a, a + 11, c0, c1], x, y) ? {devant: E.devantDalle, agir: () => direPoids(region)} : null; }
   if (!juste && (dansCases(E.haut, x, y) || dansCases(E.monte, x, y))) return {devant: E.devantDalle, agir: () => direPoids(region)};
   return null;
 }
 const etFin = l => l.length > 1 ? l.slice(0, -1).join(", ") + " et " + l[l.length - 1] : l[0];
 const direBalance = juste => { const g = etFin(POIDS.gauche.map(nombrePoids)); return juste ? "Les deux côtés sont égaux : les nénuphars mènent au roi des grenouilles !" : `À gauche, il y a ${g}. ` + (POIDS.fixe ? `À droite, il y a déjà ${nombrePoids(POIDS.fixe)}. ` : "") + "Ajoute des poids à droite, pour avoir pareil des deux côtés !"; };
-const direPoids = region => annoncerPassage(EPREUVES_POIDS[region].balance ? direBalance(suiviPoids(region).juste) : suiviPoids(region).juste ? "Le monte-charge marche : monte sur la plate-forme !" : `La dalle demande ${nombrePoids(POIDS.but)}. Touche des poids pour les poser dessus !`);
+const direBac = juste => juste ? "Le bac touche les deux quais : traverse, le phoque t'attend !" : `Le bac est au ${direNombre(POIDS.fixe + sommePoids())}. Mène-le au drapeau, au ${direNombre(POIDS.fixe + POIDS.but)} ! ` + (POIDS.l.some(p => p.v < 0) ? "Le bouton bleu avance, le bouton orange recule." : "Chaque bouton le fait avancer.");
+const direNombre = v => (v < 0 ? "moins " : "") + nombrePoids(Math.abs(v));
+const direPoids = region => annoncerPassage(EPREUVES_POIDS[region].bac ? direBac(suiviPoids(region).juste) : EPREUVES_POIDS[region].balance ? direBalance(suiviPoids(region).juste) : suiviPoids(region).juste ? "Le monte-charge marche : monte sur la plate-forme !" : `La dalle demande ${nombrePoids(POIDS.but)}. Touche des poids pour les poser dessus !`);
 function toucherDalle(region){
+  if (EPREUVES_POIDS[region].bac && suiviPoids(region).juste) return dialogue("Le petit bac", "sage", ["Le bac est bien arrivé ! Veux-tu un autre trajet ?"], [
+    {texte: "⛴️ Un autre trajet", dit: "Touche Un autre trajet,", action: () => { nombreSuivant(region); direPoids(region); }}, {texte: "🦭 Je vais voir le phoque", dit: "ou va voir le phoque.", action: () => { const s = JEU.scene.getScene("monde"), d = EPREUVES_POIDS[region].devantCloche; s.allerVers(d[0], d[1]); }}], {quitter: true});
   if (EPREUVES_POIDS[region].balance && suiviPoids(region).juste) return dialogue("La grande balance", "sage", ["Les deux côtés sont égaux ! Veux-tu une autre pesée ?"], [
     {texte: "⚖️ Une autre pesée", dit: "Touche Une autre pesée,", action: () => { nombreSuivant(region); direPoids(region); }}, {texte: "🐸 Je vais voir le roi", dit: "ou va voir le roi des grenouilles.", action: () => { const s = JEU.scene.getScene("monde"), d = EPREUVES_POIDS[region].devantCloche; s.allerVers(d[0], d[1]); }}], {quitter: true});
   if (suiviPoids(region).juste) return dialogue("Le monte-charge", "sage", ["Le monte-charge marche ! Veux-tu un autre nombre ?"], [
@@ -106,14 +136,17 @@ const allerPlateforme = () => { const s = JEU.scene.getScene("monde"), E = epreu
 function nombreSuivant(region){ nouveauPoids(region); barrerMonte(JEU.scene.getScene("monde").carte, region); sauver(); }
 function bougerPoids(region, p){
   const s = suiviPoids(region); if (s.juste) return; p.sur = !p.sur; p.rang = p.sur ? ++POIDS.coups : 0; if (!p.sur) POIDS.coups++;
+  if (EPREUVES_POIDS[region].bac) { const i = placeBac(POIDS.fixe + sommePoids()); if (i < 0 || i > 10) { p.sur = !p.sur; p.rang = p.sur ? POIDS.coups : 0; if (typeof jouerSon === "function") jouerSon("bouton"); return annoncerPassage(`Là, le bac cognerait le bord du bassin ! Il est au ${direNombre(net10(POIDS.fixe + sommePoids()))} : essaie un autre bouton.`); } }
   const n = sommePoids(), l = POIDS.l.filter(q => q.sur).sort((a, b) => a.rang - b.rang).map(q => nombrePoids(q.v)); if (typeof jouerSon === "function") jouerSon(p.sur ? "coup" : "bouton");
+  if (n !== POIDS.but && EPREUVES_POIDS[region].bac) return annoncerPassage(!l.length ? direBac(false) : `Le bac est au ${direNombre(net10(POIDS.fixe + n))}. Le drapeau est au ${direNombre(net10(POIDS.fixe + POIDS.but))} : ${n < POIDS.but ? "il faut encore avancer" : "il est allé trop loin, il faut reculer"} !` + (n > POIDS.but && !POIDS.l.some(q => q.v < 0) ? " Touche un bouton enfoncé pour l'enlever." : ""));
   if (n !== POIDS.but && EPREUVES_POIDS[region].balance) { const g = POIDS.gauche.reduce((a, b) => a + b, 0), d = n + POIDS.fixe; return annoncerPassage(!l.length ? direBalance(false) : `À gauche, ${nombrePoids(g)}. À droite, ${nombrePoids(d)}. ` + (d > g ? "C'est trop lourd à droite : enlève un poids !" : "Il en faut encore à droite !")); }
   if (n !== POIDS.but) return annoncerPassage(!l.length ? `La dalle est vide. Elle demande ${nombrePoids(POIDS.but)}.` : (l.length > 1 ? `${l.join(" et ")}, ça fait ${nombrePoids(n)}. ` : `${nombrePoids(n)}. `) + (n > POIDS.but ? "C'est trop lourd : enlève un poids !" : "Il en faut encore !"));
-  const net = POIDS.coups <= l.length + 1; s.n++; s.juste = true; s.suite = net ? s.suite + 1 : POIDS.coups > l.length * 2 + 4 ? Math.min(0, s.suite) - 1 : 0;
+  const net = POIDS.coups <= l.length + 1; s.n++; s.juste = true; if (EPREUVES_POIDS[region].bac) s.x = placeBac(POIDS.fixe + POIDS.but); s.suite = net ? s.suite + 1 : POIDS.coups > l.length * 2 + 4 ? Math.min(0, s.suite) - 1 : 0;
   if (s.suite >= 2) { s.niv = Math.min(6, s.niv + 1); s.suite = 0; } else if (s.suite <= -2) { s.niv = Math.max(0, s.niv - 1); s.suite = 0; }
   P().etincelles++; if (typeof noterJournal === "function") noterJournal("poids", {m: region, n: s.niv, c: POIDS.coups}); barrerMonte(JEU.scene.getScene("monde").carte, region); sauver(); majBarre(); sfx.niveau();
+  if (EPREUVES_POIDS[region].bac) return annoncerPassage(`${direNombre(POIDS.fixe)}${surBac().map(q => (q.v < 0 ? " moins " : " plus ") + nombrePoids(Math.abs(q.v))).join("")}, égale ${direNombre(net10(POIDS.fixe + n))} ! Le bac est arrivé : traverse dessus, le phoque t'attend !`);
   if (EPREUVES_POIDS[region].balance) return annoncerPassage(`Égal ! ${ecritureBalance().join(" ").replace(/\+/g, "plus").replace("=", "égale")}. Des nénuphars sortent de l'eau : va voir le roi des grenouilles !`);
   return annoncerPassage(`${l.join(" et ")}, ça fait ${nombrePoids(n)} ! Le monte-charge marche : monte dessus, il t'emmène à la tour !`);
 }
 // là-haut : la cloche sonne ; le nombre suivant attend en bas, quand on est redescendu
-function sonnerCloche(region){ POIDS.dong = performance.now(); if (typeof jouerSon === "function") jouerSon("magie"); if (EPREUVES_POIDS[region].balance) return annoncerPassage("Coâ, coâ ! Le roi des grenouilles te salue : tu sais rendre les deux côtés égaux ! Pour une autre pesée, retourne toucher la balance."); return annoncerPassage("Dong ! On t'entend dans tout le jardin. Pour un autre nombre, redescends et touche la dalle !"); }
+function sonnerCloche(region){ POIDS.dong = performance.now(); if (typeof jouerSon === "function") jouerSon("magie"); if (EPREUVES_POIDS[region].bac) return annoncerPassage("Le phoque applaudit ! " + (suiviPoids(region).juste ? "Quel bon capitaine ! Pour un autre trajet, touche le panneau du bac." : "Il aimerait te voir conduire le petit bac.")); if (EPREUVES_POIDS[region].balance) return annoncerPassage("Coâ, coâ ! Le roi des grenouilles te salue : tu sais rendre les deux côtés égaux ! Pour une autre pesée, retourne toucher la balance."); return annoncerPassage("Dong ! On t'entend dans tout le jardin. Pour un autre nombre, redescends et touche la dalle !"); }

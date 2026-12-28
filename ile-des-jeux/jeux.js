@@ -179,7 +179,7 @@ window.ILE_DES_JEUX = {
      texte: "Un hérisson, cinq routes et dix-sept grandes questions : changer les planches d’un bateau, couper un gâteau sans savoir quelle part on aura, donner une flûte. On essaie, on donne son avis, on rencontre des penseurs du monde entier, et l’on peut changer d’avis.",
      apercu: '../jeux/apercus/jeu-philo.jpg'},
     {dossier: 'jeu-films', titre: "Le petit cinéma", quartier: 'monde',
-     texte: "De petits films sur de vraies œuvres, où l’on intervient : lever la vague, réveiller le vent, éclairer une grotte, suivre un regard, mélanger un bleu, dérouler une ville, écrire un mot à la main. À la fin, l’œuvre entière et vraie, et quelque chose à essayer à la maison.",
+     texte: "Des films où l’on intervient. Dans une salle, de vraies œuvres : lever la vague, éclairer une grotte, mélanger un bleu. Dans l’autre, de vrais pourquoi : où va le Soleil la nuit, où va la retenue, pourquoi moins par moins fait plus. On devine, on essaie, on écrit à la main, et il reste quelque chose à faire à la maison.",
      apercu: '../jeux/apercus/jeu-films.jpg'},
     {dossier: 'jeu-regards', titre: "L’atelier des mille regards", quartier: 'monde',
      texte: "Une même pomme, vue de douze façons : des mains de la préhistoire à Mondrian, en passant par l’Égypte, la Chine, l’Iran et le Gabon. On la fait de ses doigts, on regarde la vraie œuvre, puis on peint son propre tableau. Et un même petit air change d’habit, du battement au style.",

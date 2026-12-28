@@ -1,6 +1,7 @@
 /* Académia en 3D : la Maison d'Albion. Dehors, au bord de la mer : le quai, le bateau que la barre rapproche de l'île, la plage,
    les marches du rocher et le phare. Quand le grand coffre est ouvert, le phare s'allume et son rayon balaie le large. */
 import {THREE, melange, etoile, PI, piece, modele, rampe, coffre, levier, marches, plein, porteChef, prix, eau, hasard3D} from "./batiment_outils.js";
+import {bac} from "./batiment_bac.js";
 export const THEME = {ciel: "#A9DCF7", mur: "#F7FAFF", bois: "#6E4A35", boisClair: "#B0794C", vif: "#2F5FB3", planche: ["#D9A873", "#CD9A64", "#E2B580"], pierre: "#AEB4C8", sable: "#F2DBA6", herbe: "#74C465", roche: "#9A94AE"};
 
 export const CHOSES = {
@@ -34,7 +35,7 @@ export async function construire(B){
   eau(B, 22, 26, 120, 112, -.85, "#46B4DC", {houle: 2.4, opacite: .88}); poser(piece(A => A.boite(22, -3, 26, 140, .3, 130, "#2C7FB0", {b: 0}), {jette: false}));
   const planchesDe = (A, x0, x1, z0, z1, y, c = T.planche) => { const H = hasard3D(Math.round(x0 * 5 + z0)); A.boite((x0 + x1) / 2, y - .26, (z0 + z1) / 2, x1 - x0, .2, z1 - z0, T.bois, {b: 0}); let n = 0; for (let z = z0; z < z1 - .01; z += .5, n++) { let x = x0, k = 0; while (x < x1 - .01) { const f = Math.min(x1, x + (k++ ? 2.6 : 1 + (n % 3) * .8)); A.boite((x + f) / 2, y - .07, z + .25, f - x - .025, .07, .475, c[Math.floor(H() * 3)], {b: 0}); x = f; } } };
 
-  port(B);
+  port(B); bac(B);      // the little ferry beside the turning bridge
   /* the quay */
   poser(piece(A => {
     A.boite(22, -2.6, 27.9, 17.4, 2.5, 7.9, T.pierre, {b: 0}); const H = hasard3D(9);
@@ -143,8 +144,8 @@ function port(B){
     pave(4, 40, 31.7, 37); pave(4, 40, 42, 50.2);
     [37, 42].forEach((z, i) => { for (let x = 4.6; x < 40; x += 1.2) A.boite(x, -.06, z + (i ? .12 : -.12), 1.14, .16, .34, melange("#D9DEEA", "#9AA3BC", H() * .5), {b: .04}); });
     // bollards and lamps
-    [[13, 36.4], [17, 36.4], [27, 36.4], [31, 36.4], [13, 42.6], [17, 42.6], [30, 42.6]].forEach(([x, z]) => A.cyl(x, 0, z, .2, .5, "#3B4470", {n: 10}).cyl(x, .48, z, .27, .14, "#4C5894", {n: 10}));
-    [[18.5, 33.5], [25.5, 33.5], [18.5, 43.5], [18.5, 47.5], [25.5, 47.5]].forEach(([x, z]) => { A.cyl(x, 0, z, .18, .24, "#3B4470").cyl(x, .2, z, .07, 2.6, "#3B4470").boite(x, 2.8, z, .36, .42, .36, "#FFE39A", {b: 0, mat: "lueur"}).tour(x, 3.22, z, [[.32, 0], [.06, .24]], 6, "#3B4470").tige([x - .4, 2.3, z], [x + .4, 2.3, z], .03, "#3B4470"); });
+    [[13, 36.4], [17, 36.4], [13, 42.6], [17, 42.6]].forEach(([x, z]) => A.cyl(x, 0, z, .2, .5, "#3B4470", {n: 10}).cyl(x, .48, z, .27, .14, "#4C5894", {n: 10}));
+    [[18.5, 33.5], [25.5, 33.5], [18.5, 43.5], [18.5, 47.5], [36.5, 47.5]].forEach(([x, z]) => { A.cyl(x, 0, z, .18, .24, "#3B4470").cyl(x, .2, z, .07, 2.6, "#3B4470").boite(x, 2.8, z, .36, .42, .36, "#FFE39A", {b: 0, mat: "lueur"}).tour(x, 3.22, z, [[.32, 0], [.06, .24]], 6, "#3B4470").tige([x - .4, 2.3, z], [x + .4, 2.3, z], .03, "#3B4470"); });
     // houses of the port, tall and coloured, side by side
     const maison = (x, z, l, h, c, toit) => { A.boite(x, 0, z, l, h, 2.4, c, {b: .04}); A.surface((u, v) => [x + (u - .5) * (l + .2), h - .05 + v * 1.1, z + 1.32 - v * 1.32], 8, 4, (u, v) => (Math.round(u * 8) + Math.round(v * 4)) % 2 ? toit : melange(toit, "#000000", .12), {dos: T.bois}); A.surface((u, v) => [x + (.5 - u) * (l + .2), h - .05 + v * 1.1, z - 1.32 + v * 1.32], 4, 2, toit, {dos: T.bois});
       [-1, 1].forEach(s => A.forme([[-1.2, 0], [1.2, 0], [0, 1]], c, {ep: .1, x: x + s * (l / 2 - .06), y: h - .05, z, r: [0, PI / 2, 0]}));
@@ -155,17 +156,17 @@ function port(B){
     // the red bus with its two decks, on the near bank
     A.dans({x: 11.5, y: 0, z: 45}, () => { A.boite(0, .32, 0, 4.4, 2.75, 1.5, rouge, {b: .16, haut: "#F0564C"}).boite(0, 1.68, 0, 4.44, .14, 1.54, "#FFF3DC", {b: .02}); [.95, 2].forEach((y, k) => { for (let i = 0; i < 5; i++) { if (!k && i === 4) continue; A.surface((u, v) => [-1.8 + i * .82 + u * .66, y + v * .56, .77], 1, 1, (u, v) => v > .5 ? "#E8F7FF" : "#9FD4F2"); } }); A.boite(1.75, .42, .74, .62, 1.18, .06, "#A9241E", {b: .02}); [-1.4, 1.35].forEach(x => { A.cyl(x, .36, .56, .38, .26, "#2B2733", {n: 18, r: [PI / 2, 0, 0], dessous: true}).cyl(x, .36, .72, .18, .13, "#D9DEEA", {n: 12, r: [PI / 2, 0, 0], dessous: true}); }); A.boule(2.2, .75, .5, .11, "#FFF2A8", {n: 1}); });
     // the telephone box and the letter box
-    A.dans({x: 33.5, z: 46.5}, () => { A.boite(0, 0, 0, .95, 2.3, .95, rouge, {b: .04}).boite(0, 2.3, 0, 1.05, .16, 1.05, rouge, {b: .05}).boule(0, 2.44, 0, [.44, .16, .44], "#F0564C", {n: 2}).boite(0, 2.02, .48, .74, .18, .03, "#FFFFFF", {b: 0}); for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) A.boite(-.25 + i * .25, .42 + j * .39, .48, .2, .32, .02, j > 1 ? "#E8F7FF" : "#BFE4F7", {b: 0}); });
+    A.dans({x: 15.5, z: 46.5}, () => { A.boite(0, 0, 0, .95, 2.3, .95, rouge, {b: .04}).boite(0, 2.3, 0, 1.05, .16, 1.05, rouge, {b: .05}).boule(0, 2.44, 0, [.44, .16, .44], "#F0564C", {n: 2}).boite(0, 2.02, .48, .74, .18, .03, "#FFFFFF", {b: 0}); for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) A.boite(-.25 + i * .25, .42 + j * .39, .48, .2, .32, .02, j > 1 ? "#E8F7FF" : "#BFE4F7", {b: 0}); });
     // crates and barrels waiting at the foot of the crane, its cabin and its mast
-    [[27.5, 0, 43.6, "#E0A65C"], [28.5, 0, 43.7, "#7FB4F0"], [28, .8, 43.6, "#F2795B"]].forEach(([x, y, z, c]) => A.boite(x, y, z, .84, .8, .84, c, {b: .04}).boite(x, y + .32, z, .88, .1, .88, melange(c, "#000000", .2), {b: .01}));
-    A.boite(27.8, 0, 44.6, 1.6, .4, 1, "#3B4470", {b: .05});
+    [[15.3, 0, 43.6, "#E0A65C"], [16.3, 0, 43.7, "#7FB4F0"], [15.8, .8, 43.6, "#F2795B"]].forEach(([x, y, z, c]) => A.boite(x, y, z, .84, .8, .84, c, {b: .04}).boite(x, y + .32, z, .88, .1, .88, melange(c, "#000000", .2), {b: .01}));
+    A.boite(15.6, 0, 44.6, 1.6, .4, 1, "#3B4470", {b: .05});
     // a rowing boat asleep in the dock
     A.dans({x: 12.5, y: -.62, z: 39.6, r: [0, .2, 0]}, () => { [1, -1].forEach(s => A.surface((u, v) => { const x = (s > 0 ? u : 1 - u) * 2 - 1; return [x * 1.7, v * .55 + x * x * .16, s * .62 * (1 - x * x) ** .6 * (.55 + v * .45)]; }, 16, 6, (u, v) => v > .7 ? "#FFFFFF" : "#2F9C8E", {dos: T.boisClair})); [-.6, .4].forEach(x => A.boite(x, .32, 0, .3, .07, 1.05, T.boisClair, {b: .01})); A.surface((u, v) => [(u - .5) * 2.9, .1, (v - .5) * .9], 1, 1, T.bois, {dos: T.bois}); });
     // the round pier the bridge turns on
     A.cyl(22, -2.6, 39.5, .95, 2.36, "#8E95AE", {n: 20}).cyl(22, -.26, 39.5, 1.05, .1, "#C9CEDD", {n: 20});
   }));
   // the crane swings a crate from the ship to the quay
-  const grue = new THREE.Group(); grue.position.set(27.8, .4, 44.6); G.add(grue);
+  const grue = new THREE.Group(); grue.position.set(15.6, .4, 44.6); G.add(grue);
   grue.add(piece(A => { A.boite(0, 0, 0, 1.1, .95, .9, "#F6C445", {b: .06}).surface((u, v) => [-.3 + u * .6, .35 + v * .42, .46], 1, 1, "#BFE4F7"); [[-.22, -.22], [.22, -.22], [-.22, .22], [.22, .22]].forEach(([a, b]) => A.tige([a, .9, b], [a * .5, 4.6, b * .5], .05, "#E0A21E")); for (let i = 0; i < 6; i++) A.tige([i % 2 ? -.2 : .2, 1.1 + i * .6, .2], [i % 2 ? .18 : -.18, 1.7 + i * .55, .18], .03, "#E0A21E"); A.tige([0, 4.5, 0], [0, 5.3, -3.6], .09, "#F6C445").tige([0, 4.5, 0], [0, 4.2, 1.3], .09, "#F6C445").boite(0, 3.7, 1.3, .6, .6, .5, "#3B4470", {b: .04}); }));
   const charge = new THREE.Group(); charge.position.set(0, 5.25, -3.5); grue.add(charge); charge.add(piece(A => A.tige([0, 0, 0], [0, -2.2, 0], .022, "#3B4470").tige([0, -2.2, 0], [-.38, -2.6, 0], .018, "#3B4470").tige([0, -2.2, 0], [.38, -2.6, 0], .018, "#3B4470").boite(0, -3.35, 0, .84, .78, .84, "#4CB46A", {b: .04}).boite(0, -3.02, 0, .88, .1, .88, "#338A4C", {b: .01})));
   B.suivre(o => { const a = o.calme ? .5 : Math.sin(o.t * .28); grue.rotation.y = -.5 + a * .75; charge.rotation.x = o.calme ? 0 : Math.cos(o.t * 1.5) * .05; charge.rotation.z = o.calme ? 0 : Math.sin(o.t * 1.2) * .06; });

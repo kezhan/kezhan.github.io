@@ -24,7 +24,9 @@ window.Son = (function () {
     juste: function (t) { [523, 659, 784, 1047].forEach(function (f, i) { note(f, t + i * 0.08, 0.5, 0.06); }); }, trouve: function (t) { note(784, t, 0.35, 0.07); note(1175, t + 0.07, 0.4, 0.05); }, non: function (t) { note(220, t, 0.2, 0.06, 'triangle'); note(196, t + 0.1, 0.22, 0.05, 'triangle'); },
     clic: function (t) { note(620, t, 0.07, 0.05, 'triangle'); }, goutte: function (t) { note(480, t, 0.2, 0.08).frequency.exponentialRampToValueAtTime(1100, t + 0.09); }, vague: function () { souffle(1.8, 420, 0.22); }, vent: function () { souffle(1.4, 700, 0.12); }, lever: function (t) { [262, 330, 392, 523, 659].forEach(function (f, i) { note(f, t + i * 0.11, 0.8, 0.05, 'sine', null, 0.04); }); }
   };
-  S.bruits = Object.keys(BRUITS); S.bruit = function (n) { if (pret()) try { BRUITS[n](ctx.currentTime); } catch (e) { /* sans son */ } };
+  // une corde pincée : la note, et ses harmoniques de plus en plus faibles, qui s'éteignent les premières
+  BRUITS.corde = function (t, f) { for (var n = 1; n <= 7; n++) if (f * n < 9000) note(f * n, t, 2.6 / Math.sqrt(n), 0.13 / Math.pow(n, 1.25), 'sine', null, 0.004); }; BRUITS.ferme = function (t) { note(150, t, 0.14, 0.12, 'triangle'); note(95, t + 0.02, 0.18, 0.1, 'triangle'); };
+  S.bruits = Object.keys(BRUITS); S.bruit = function (n) { var q = String(n).split(':'); if (pret()) try { BRUITS[q[0]](ctx.currentTime, +q[1] || 220); } catch (e) { /* sans son */ } };
 
   /* ---------- la musique : une note de temps en temps, sur la gamme du film, et un accord long dessous ---------- */
   function alea() { graine = (graine * 16807) % 2147483647; return graine / 2147483647; }

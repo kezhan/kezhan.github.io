@@ -2208,6 +2208,22 @@ Lu en extraits seulement (les résumés d'une recherche), pas les articles entie
 
 Les images : `jeu-films/images.js` (auteur, licence, page), toutes de Wikimedia Commons, réduites et converties, rien d’autre de changé.
 
+### La salle des pourquoi : les films qui expliquent, vérifié le 28 décembre 2026
+**Aucune page n’a été ouverte en entier** : extraits de recherche seulement. Les calculs, les parts, les angles et le nombre d’œufs sont refaits par `jeu-films/outils/preuves.js` à chaque passage de `jeu-films/verifier.js`. Ce qui n’est pas à l’échelle est écrit dans l’image : la taille de la Terre et du Soleil, et leur distance. La Terre dessinée vient des images de `jeu-3d-globe` (Natural Earth, domaine public).
+
+| Film | Vérification | Source | Lu |
+|---|---|---|---|
+| `moitie` | croire qu’un quart est plus grand qu’un demi parce que 4 est plus grand que 2 : une erreur connue et fréquente | [Université de Toronto, OISE](https://www.oise.utoronto.ca/robertson/blog/whole-number-bias-and-3-misconceptions-about-fractions-junior-math-2022-05-26) ; [ERIC, EJ1139514](https://files.eric.ed.gov/fulltext/EJ1139514.pdf) | extrait |
+| `retenue` | « casser une dizaine » : les mots de l’école ; échanger dix unités contre une dizaine | [Éduscol, CE2, poser une soustraction](https://eduscol.education.gouv.fr/sites/default/files/document/2026evaluationdebutce2mathematiquesficheinterventionposereffectueroperations-129532.pdf) ; [Publimath](https://bibnum.publimath.fr/AAA/AAA06014.pdf) | extrait |
+| `jour` | un tour en vingt-quatre heures ; à Hawaï, il est 11 ou 12 heures de moins qu’à Paris : minuit ici, le milieu de la journée là-bas (le film montre un jour d’équinoxe, à l’heure du Soleil) | [État d’Hawaï, table des heures](https://files.hawaii.gov/dbedt/economic/databook/2016-individual/05/050316.pdf) ; [PacIOOS](https://www.pacioos.hawaii.edu/voyager/info/hst.html) ; le globe : calculé | extrait |
+| `ete` | 147 millions de km début janvier, 152 début juillet ; la distance n’explique pas les saisons | [Futura-Sciences](https://www.futura-sciences.com/sciences/questions-reponses/systeme-solaire-terre-plus-proche-soleil-ete-vrai-faux-18942/) ; [IMCCE, périhélie 2025](https://www.imcce.fr/newsletter/medias/2025/01/docs/Perihelie_2025.pdf) ; [Cité des sciences](https://origine.cite-sciences.fr/fileadmin/fileadmin_CSI/fichiers/vous-etes/enseignant/Documents-pedagogiques/_documents/Ressources-en-ligne/Gazette05-Perihelie.pdf) | extrait |
+| `ete` | axe penché de 23,44° (le film dit 23,4) ; saisons opposées dans les deux hémisphères | [Star Walk](https://starwalk.space/fr/news/what-causes-the-seasons-to-change) ; [OpenStax, Astronomy, 4.2](https://query.libretexts.org/Francais/Livre_%3A_Astronomy_(OpenStax)/04%3A_Terre%2C_Lune_et_Ciel/4.02%3A_Les_saisons) | extrait |
+| `ete` | à Paris : Soleil à 65° et 16 h 10 de jour au solstice d’été, 18° et 8 h 14 en hiver ; tache de lumière 2,96 fois plus longue : calculé | [Solstice d’été](https://calendriersolaire.com/solstice-d-ete?city=fr%2Fparis) ; [solstice d’hiver](https://calendriersolaire.com/solstice-d-hiver?city=fr%2Fparis) | extrait |
+| `moins` | la table qui monte toujours du même pas oblige à écrire plus ; **le renard et le film à l’envers sont une image à nous**, pas trouvée dans une source : elle tient parce que vitesse × temps = place | [Illustrative Mathematics](https://tasks.illustrativemathematics.org/content-standards/7/NS/A/2/tasks/1667) ; [The Math Doctors](https://themathdoctors.org/?p=8491) | extrait |
+| `corde` | corde deux fois plus courte, aussi tendue : fréquence double, une octave | [HyperPhysics](https://hyperphysics.gsu.edu/hbase/Waves/string.html) ; [Wikipedia, String vibration](https://en.wikipedia.org/wiki/String_vibration) | extrait |
+| `corde` | la du diapason : 440 hertz ; on entend à partir de 16 à 20 hertz environ | [Larousse, diapason](https://www.larousse.fr/encyclopedie/musdico/diapason/167216) ; [Universalis, audition](https://www.universalis.fr/encyclopedie/audition-psycho-acoustique/2-aire-d-audition-sonie-et-hauteur-des-sons-purs/) | extrait |
+| `corde` | contrebasse : environ 1,80 m ; dessinée trois fois plus haute que le violon (la hauteur du violon, environ 60 cm, n’a pas été trouvée dans une source) | [Universalis, contrebasse](https://www.universalis.fr/encyclopedie/contrebasse-en-bref/) | extrait |
+
 ## Les fils de l’univers (`univers/fils.js`), vérifié le 28 décembre 2026
 
 Un fil ne dit en principe que ce que ses deux étoiles disent déjà, avec leurs sources ci-dessus. Voici ce qui a été ajouté. Seulement des extraits de recherche : aucune page n’a été lue en entier.
@@ -2224,3 +2240,14 @@ Un fil ne dit en principe que ce que ses deux étoiles disent déjà, avec leurs
 | Sans pollinisateurs, courgettes et melons donnent peu ou pas de fruits (la tomate, elle, compte surtout sur les bourdons) | confirmé | [INRAE](https://hal.inrae.fr/hal-04635134/document) ; [Réussir](https://www.reussir.fr/connaitre-les-conditions-optimales-de-la-pollinisation-des-melons-et-courgettes) | extrait |
 
 Le hertz, les mots du calendrier, le cœur gros comme le poing : déjà plus haut.
+
+## « Voir petit » (`cartes/objets/petit.js`, 28/12/2026)
+Lu en résumé de recherche, pas page entière.
+- Pierres de lecture ; Roger Bacon, 1267, un verre bombé grossit les lettres ; lunettes en Italie vers 1285 : https://www.encyclopedia.com/science/encyclopedias-almanacs-transcripts-and-maps/invention-spectacles ; https://en.wikipedia.org/wiki/Reading_stone
+- Van Leeuwenhoek : marchand de tissu, une seule bille, environ 266 fois (selon les sources, de 50 à 300), lettre du 7 septembre 1674 sur l’eau d’un lac : https://ucmp.berkeley.edu/history/leeuwenhoek.html ; https://ebsco.com/research-starters/history/antoni-van-leeuwenhoek
+- Hooke, 1665, les cases du liège nommées « cellules » : https://ucmp.berkeley.edu/history/hooke.html
+- Lister, 1830, des verres sans bords colorés : https://www.whipplemuseum.cam.ac.uk/explore-whipple-collections/microscopes/problems-lenses-and-19th-century-solution
+- Ruska et Knoll, 1931, environ 16 fois ; mieux que la lumière en 1933 ; Nobel 1986 : https://www.ebsco.com/research-starters/history/first-electron-microscope-constructed ; https://www.nobelprize.org/prizes/physics/1986/ruska/biographical/
+- Binnig et Rohrer, 1981 ; Eigler, 1989, 35 atomes de xénon, 22 heures : https://www.ibm.com/history/scanning-tunneling-microscope
+- Calculé par nous : loupe de 12 cm de foyer, grossissement 12 ÷ (12 − distance) ; bille de verre, environ 320 ÷ diamètre en millimètres.
+- Écrit de mémoire, à recouper : les microscopes en papier à bille, la limite d’environ 1 000 fois avec la lumière, la taille des grains de pollen et du cheveu (ordres de grandeur), des centaines de lettres de van Leeuwenhoek.
