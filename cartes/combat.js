@@ -6,10 +6,11 @@
 //   3. À son tour, il pose la question et je réponds : juste, son coup rate ; sinon, une carte de défense peut encore m'aider.
 //      (l'auteur, 27/12/2026 : « quand toi tu attaques, tu poses une question […] à chaque fois, le joueur, il apprend la bonne réponse »)
 //   L'enfant qui ne lit pas encore : pas de questions générales, quatre épreuves en images et en voix sur ses cartes (oreille.js).
+//      Un objet gagné (objets.html, Académia) vient aussi dans le sac, un seul, avec son pouvoir et sa question (objets/pouvoirs.js).
 //   4. Une erreur est expliquée, puis revient : c'est la revanche. Même battu, on gagne son paquet en réparant ses erreurs.
 (function () {
   'use strict';
-  const A = window.Album, E = window.Equipement, zone = A.un('.jeu'), REPARER = 5, ENFANTS = ['lina', 'tom', 'mei', 'sami'], SANS3D = /[?&]plat/.test(location.search);
+  const A = window.Album, E = window.Equipement, O3 = window.ObjetsPouvoirs, zone = A.un('.jeu'), REPARER = 5, ENFANTS = ['lina', 'tom', 'mei', 'sami'], SANS3D = /[?&]plat/.test(location.search);
   let bilan = [], erreurs = [], dejaPosees = [], tour = 0, partie = 0, moi, lui, kit = null, place = 'perso', scenes = [];
 
   const petit = () => A.age() === '4', attendre = ms => new Promise(ok => setTimeout(ok, ms)), etoiles = c => (A.lire().cartes[c.id] || {}).e || 0;
@@ -22,7 +23,7 @@
   const garder = () => { const a = A.lire(); a.kit = kit; A.ecrire(a); };
   function preparer() {
     partie++; fermer3D(); const g = E.gens(), n = E.energies(), o = E.outils(), k = A.lire().kit || {}, ids = l => l.map(c => c.id);
-    kit = { perso: ids(g).includes(k.perso) ? k.perso : g.length > 1 ? g[1].id : 'moi', energie: ids(n).includes(k.energie) ? k.energie : null, cartes: (Array.isArray(k.cartes) ? k.cartes : []).filter((x, i, l) => ids(o).includes(x) && l.indexOf(x) === i).slice(0, E.PLACES), allure: ENFANTS.includes(k.allure) ? k.allure : 'lina' };
+    kit = { perso: ids(g).includes(k.perso) ? k.perso : g.length > 1 ? g[1].id : 'moi', energie: ids(n).includes(k.energie) ? k.energie : null, cartes: (Array.isArray(k.cartes) ? k.cartes : []).filter((x, i, l) => ids(o).includes(x) && l.indexOf(x) === i).slice(0, E.PLACES), allure: ENFANTS.includes(k.allure) ? k.allure : 'lina', objet: k.objet === '' || O3.a(k.objet) ? k.objet : O3.conseil() };
     if (petit() || (!kit.energie && !kit.cartes.length && !k.perso)) Object.assign(kit, E.completer(kit)); place = 'perso'; montrer(); if (petit()) A.dire('Choisis ton personnage. Puis touche le bouton jaune.');
   }
   const texteCarte = c => { const x = E.effet(kit, c.id), p = E.pourquoi(c); return { effet: E.court(x), cout: E.cout(kit, c.id), pourquoi: p }; };
@@ -30,14 +31,15 @@
     const P = E.carte(kit.perso), en = kit.energie && E.carte(kit.energie), b = E.bilan(kit), m = E.meilleure(kit, E.PLEIN), c = E.conseil(kit), mieux = c.carte && E.carte(c.carte);
     const slot = (cle, carte, nom, bas) => '<button type="button" class="place' + (carte ? ' pleine f-' + carte.famille : '') + '" data-place="' + cle + '" aria-pressed="' + (place === cle) + '">' + (carte ? image(carte) : '<span class="vide">+</span>') + '<b>' + A.echappe(carte ? carte.nom : nom) + '</b><small>' + (bas || '&nbsp;') + '</small></button>';
     const cartes = Array.from({ length: E.PLACES }, (_, i) => { const id = kit.cartes[i], x = id && E.carte(id), t = x && texteCarte(x); return slot('c' + i, x, 'Une carte', t && t.effet); }).join('');
-    const liste = place === 'perso' ? E.gens() : place === 'energie' ? E.energies().sort((x, y) => E.noteEnergie(kit, y) - E.noteEnergie(kit, x)) : E.triees({ perso: kit.perso, energie: kit.energie, cartes: kit.cartes.filter((x, i) => 'c' + i !== place) });
-    const choix = liste.map(x => {
+    const liste = place === 'objet' ? [] : place === 'perso' ? E.gens() : place === 'energie' ? E.energies().sort((x, y) => E.noteEnergie(kit, y) - E.noteEnergie(kit, x)) : E.triees({ perso: kit.perso, energie: kit.energie, cartes: kit.cartes.filter((x, i) => 'c' + i !== place) });
+    const mien = kit.objet && O3.tresor(kit.objet), objets = place === 'objet' ? O3.siens() : [];
+    const choix = place === 'objet' ? objets.map(x => '<button type="button" class="choix-carte f-outil" data-id="' + x.id + '" aria-pressed="' + (kit.objet === x.id) + '"><img src="images/objet-' + x.id + '.webp" alt="" draggable="false"><b>' + A.echappe(x.nom) + '</b><small>' + A.echappe(O3.tresor(x.id).effet) + '</small></button>').join('') + '<a class="choix-carte autre-objet" href="objets.html"><span class="vide">+</span><b>' + (objets.length ? 'En gagner un autre' : 'Essaie un objet pour gagner sa carte') + '</b></a>' : liste.map(x => {
       const pris = kit.perso === x.id || kit.energie === x.id || kit.cartes.includes(x.id), d = E.duo(place === 'perso' ? { perso: x.id, energie: kit.energie, cartes: kit.cartes } : place === 'energie' ? { perso: kit.perso, energie: x.id, cartes: kit.cartes } : kit, x.id), t = place[0] === 'c' ? texteCarte(x) : null;
       return '<button type="button" class="choix-carte f-' + (x.famille || 'outil') + '" data-id="' + x.id + '" aria-pressed="' + pris + '">' + image(x) + '<b>' + A.echappe(x.nom) + '</b><small>' + (t ? t.effet : place === 'perso' ? 'fort en ' + E.fort(x.id) : 'énergie') + '</small>' + (d ? '<em>Duo</em>' : '') + '</button>';
     }).join('') || '<p class="rien">Pas encore de carte ici : ouvre des paquets pour en gagner.</p>';
     const allures = place === 'perso' && kit.perso === 'moi' ? '<div class="allures" role="group" aria-label="Ta figurine">' + ENFANTS.map(x => '<button type="button" data-allure="' + x + '" aria-pressed="' + (x === kit.allure) + '" aria-label="Figurine ' + (ENFANTS.indexOf(x) + 1) + '"><img src="../joueurs/heros/' + x + '.webp" alt=""></button>').join('') + '</div>' : '';
     const d = E.duos(kit)[0], O = Tresors.siens(kit.perso), suivant = kit.perso === 'moi' ? Tresors.prochain() : null, plus = Tresors.tous(kit.perso).length - O.length;
-    const coffre = O.length || plus ? '<div class="sac"><b>Ses trésors</b>' + O.map(x => '<span>' + x.svg + '<i>' + A.echappe(x.nom) + '<small>' + A.echappe(x.effet) + '</small></i></span>').join('') + (plus && !petit() ? '<a href="evolution.html' + (kit.perso === 'moi' ? '' : '#' + kit.perso) + '">' + (suivant ? A.echappe(suivant.nom) + ' : encore ' + suivant.reste + ' idée' + (suivant.reste > 1 ? 's' : '') + ' à comprendre' : 'En gagner un autre') + '</a>' : '') + '</div>' : '';
+    const coffre = '<div class="sac"><button type="button" class="mon-objet" data-place="objet" aria-pressed="' + (place === 'objet') + '">' + (mien ? mien.svg : '<span class="vide">+</span>') + '<i>' + A.echappe(mien ? mien.nom : 'Un objet') + '<small>' + A.echappe(mien ? mien.effet : 'il aide une fois') + '</small></i></button>' + (O.length || plus ? '<b>Ses trésors</b>' + O.map(x => '<span>' + x.svg + '<i>' + A.echappe(x.nom) + '<small>' + A.echappe(x.effet) + '</small></i></span>').join('') + (plus && !petit() ? '<a href="evolution.html' + (kit.perso === 'moi' ? '' : '#' + kit.perso) + '">' + (suivant ? A.echappe(suivant.nom) + ' : encore ' + suivant.reste + ' idée' + (suivant.reste > 1 ? 's' : '') + ' à comprendre' : 'En gagner un autre') + '</a>' : '') : '') + '</div>';
     zone.innerHTML = '<div class="prepa"><div class="places">' + slot('perso', P, 'Qui ?', A.nombre(E.vie(kit, etoiles(P))) + ' PV') + slot('energie', en, 'Une énergie', en ? 'énergie' : '') + cartes + '</div>' +
       (petit() ? '' : '<div class="avis"><p class="conseil"><b>' + A.echappe(c.texte) + '</b>' + (mieux ? ' <button type="button" class="ajoute">Mettre ' + A.echappe(mieux.nom) + '</button>' : '') + '</p><ul class="points-kit">' + b.map(x => '<li class="' + (x.ok ? 'ok' : '') + '">' + x.nom + '</li>').join('') + '</ul><p class="frappe">Ta plus belle frappe : <b>' + A.nombre(m.force) + '</b>' + (d ? ' <span class="lien-duo">Duo : ' + A.echappe(d[2]) + '</span>' : '') + '</p></div>') + coffre.replace('Ses trésors', kit.perso === 'moi' ? 'Mes trésors' : 'Ses trésors') + allures +
       '<div class="rang-choix">' + choix + '</div><div class="pied">' + (petit() ? '' : '<button type="button" class="gros auto">Conseille-moi</button>') + '<button type="button" class="gros or lancer">Au combat !</button></div></div>';
@@ -53,7 +55,7 @@
     };
   }
   function poser(id) {      // toucher une carte posée l'enlève
-    if (place === 'perso') kit.perso = id; else if (place === 'energie') kit.energie = kit.energie === id ? null : id;
+    if (place === 'objet') kit.objet = kit.objet === id ? '' : id; else if (place === 'perso') kit.perso = id; else if (place === 'energie') kit.energie = kit.energie === id ? null : id;
     else { const i = +place[1], k = kit.cartes.indexOf(id); if (k >= 0) kit.cartes.splice(k, 1); else if (i < kit.cartes.length) kit.cartes[i] = id; else kit.cartes.push(id); if (k < 0 && kit.cartes.length < E.PLACES) place = 'c' + kit.cartes.length; }
   }
 
@@ -159,16 +161,17 @@
   async function repondre(p) {
     if (petit()) { const l = Oreille.genres(), g = l[(tour + A.hasard(2)) % l.length]; return epreuve(p, g, (z, q) => {
       const faux = () => A.tous('.q-rep', z).filter(b => !b.disabled && b.dataset.v !== q.reponse), o = sac(moi, 'indice')[0]; if (faux().length < 2 || moi.en < 1 && !o) return;
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'indice'; b.setAttribute('aria-label', 'Un indice'); b.innerHTML = '💡' + (o ? o.svg : '<i class="on"></i>'); b.onclick = e => { e.stopPropagation(); if (o) o.servi = true; else donner(moi, 'moi', -1); const f = A.melange(faux()); f.slice(o ? 1 : f.length - 1).forEach(x => { x.disabled = true; x.classList.add('retiree'); }); b.remove(); }; A.un('.q-ligne', z).append(b); }); }
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'indice'; b.setAttribute('aria-label', 'Un indice'); b.innerHTML = '💡' + (o ? o.svg : '<i class="on"></i>'); b.onclick = e => { e.stopPropagation(); if (o) user(o); else donner(moi, 'moi', -1); const f = A.melange(faux()); f.slice(o ? 1 : f.length - 1).forEach(x => { x.disabled = true; x.classList.add('retiree'); }); b.remove(); }; A.un('.q-ligne', z).append(b); }); }
     const forts = Object.keys(Savoir.MATIERES).reduce((l, m) => l.concat(Array(savoirDe(lui, m)).fill(m)), []), m = forts[A.hasard(forts.length)], q = question(m), r = moteur(p, q, { titre: lui.c.nom + ' te demande', mecanique: 'rapide', choisie: true });
     const fausses = () => A.tous('.q-rep', p).filter(b => !b.disabled && b.dataset.v !== q.reponse);
     if (moi.en > 0 && fausses().length > 1) { const b = document.createElement('button'); b.type = 'button'; b.className = 'indice'; b.innerHTML = 'Un indice <i class="on"></i>'; b.onclick = () => { const f = A.melange(fausses())[0]; if (f && moi.en > 0) { f.disabled = true; f.classList.add('retiree'); donner(moi, 'moi', -1); } if (moi.en < 1 || fausses().length < 2) b.remove(); }; A.un('.q-ligne', p).insertBefore(b, A.un('.ecoute', p)); }
-    const o = sac(moi, 'indice')[0]; if (o && fausses().length > 1) { const b = document.createElement('button'); b.type = 'button'; b.className = 'indice sort'; b.innerHTML = o.svg + A.echappe(o.nom); b.onclick = () => { A.melange(fausses()).slice(1).forEach(f => { f.disabled = true; f.classList.add('retiree'); }); o.servi = true; A.tous('.indice', p).forEach(x => x.remove()); }; A.un('.q-ligne', p).insertBefore(b, A.un('.ecoute', p)); }
+    const o = sac(moi, 'indice')[0]; if (o && fausses().length > 1) { const b = document.createElement('button'); b.type = 'button'; b.className = 'indice sort'; b.innerHTML = o.svg + A.echappe(o.nom); b.onclick = () => { A.melange(fausses()).slice(1).forEach(f => { f.disabled = true; f.classList.add('retiree'); }); user(o); A.tous('.indice', p).forEach(x => x.remove()); }; A.un('.q-ligne', p).insertBefore(b, A.un('.ecoute', p)); }
     return r;
   }
   // les trésors encore dans le sac : chacun sert une fois par combat
   const sac = (x, ...pouvoirs) => x.sac.filter(o => !o.servi && pouvoirs.includes(o.pouvoir));
-  function sortir(o) { o.servi = true; joue('moi', 'Interact', 1); if (o.pouvoir === 'energie') donner(moi, 'moi', o.combien); else if (o.pouvoir === 'soin') changerPV(moi, 'moi', moi.pv + o.combien, '+' + A.nombre(o.combien)); else moi.elan += o.combien; }
+  const user = o => { o.fois = (o.fois || 1) - 1; if (o.fois < 1) o.servi = true; };
+  function sortir(o) { user(o); joue('moi', 'Interact', 1); if (o.pouvoir === 'energie') donner(moi, 'moi', o.combien); else if (o.pouvoir === 'soin') changerPV(moi, 'moi', moi.pv + o.combien, '+' + A.nombre(o.combien)); else moi.elan += o.combien; }
   const elan = x => { const n = x.elan; x.elan = 0; return n; };
   // ---- mon tour : une question d'une matière choisie, ou une combinaison
   function choisir(p) {
@@ -176,14 +179,17 @@
     return new Promise(ok => {
       const voir = () => {
         const fx = l.map(id => E.effet(moi.e, id)), pret = attaques.filter(id => E.cout(moi.e, id) <= moi.en);
-        p.innerHTML = '<div class="coups"><h2>' + (l.length || petit() ? 'À toi !' : A.echappe('Quelle question pour ' + lui.c.nom + ' ?')) + '</h2>' + (l.length || petit() ? '' : '<p class="aide-main">Moins d’étoiles : plus de chances que la réponse soit fausse.</p>') + (l.length ? '<p class="chaine">' + A.echappe(petit() ? l.map(id => E.carte(id).nom).join(' et ') : ecrireChaine(base, fx)) + '</p><div class="deux"><button type="button" class="coup-forte" data-fait="combiner">Lancer !</button><button type="button" class="coup-annule" data-fait="annuler">Changer</button></div>'
+        p.innerHTML = '<div class="coups"><h2>' + (l.length || petit() ? 'À toi !' : A.echappe('Quelle question pour ' + lui.c.nom + ' ?')) + '</h2>' + annonce() + (l.length || petit() || dernier ? '' : '<p class="aide-main">Moins d’étoiles : plus de chances que la réponse soit fausse.</p>') + (l.length ? '<p class="chaine">' + A.echappe(petit() ? l.map(id => E.carte(id).nom).join(' et ') : ecrireChaine(base, fx)) + '</p><div class="deux"><button type="button" class="coup-forte" data-fait="combiner">Lancer !</button><button type="button" class="coup-annule" data-fait="annuler">Changer</button></div>'
           : (rev ? '<button type="button" class="coup-revanche" data-fait="revanche"><span>Revanche</span>' + (petit() ? '' : '<small>réponds toi-même : ' + A.nombre(Math.round(base * 1.5)) + ' dégâts</small>') + '</button>' : '') +
             '<div class="matieres' + (petit() ? ' genres' : '') + '">' + (petit() ? Oreille.genres().map(g => '<button type="button" class="genre g-' + g + '" data-fait="epreuve" data-genre="' + g + '">' + Oreille.dessin(g) + '<span>' + Oreille.GENRES[g][0] + '</span></button>').join('') : Object.keys(Savoir.MATIERES).map(m => '<button type="button" data-fait="question" data-matiere="' + m + '"><span>' + Savoir.MATIERES[m].nom + '</span><small aria-label="Niveau : ' + savoirDe(lui, m) + ' sur 3">' + niveaux(savoirDe(lui, m)) + '</small></button>').join('')) + (savoir ? '<button type="button" class="idee" data-fait="savoir"><span>' + A.echappe(savoir.nom.indexOf('L’idée') ? savoir.nom : 'Mon idée') + '</span><small>carte</small></button>' : '') + '</div>') +
           (attaques.length ? '<p class="aide-main">' + (l.length ? 'Ajoute une carte, ou lance.' : pret.length ? 'Ou joue tes pouvoirs :' : 'Il te faut plus d’énergie pour tes cartes.') + '</p><div class="main">' + attaques.map(id => { const c = E.carte(id), i = l.indexOf(id), cher = E.cout(moi.e, id); return '<button type="button" data-carte="' + id + '" aria-pressed="' + (i >= 0) + '"' + (i < 0 && prix() + cher > moi.en ? ' disabled' : '') + '>' + image(c) + '<b>' + A.echappe(E.court(E.effet(moi.e, id))) + '</b><small>' + A.echappe(c.nom) + '</small><span class="cher">' + '<i class="on"></i>'.repeat(cher) + '</span></button>'; }).join('') + '</div>' : '') + tresors() + '</div>';
       };
-      const tresors = () => { const s = l.length ? [] : sac(moi, 'energie', 'soin', 'elan'); return (dernier ? '<p class="tresor-dit">' + dernier.svg + '<span><b>' + A.echappe(dernier.nom) + '.</b> ' + A.echappe(dernier.dit) + (moi.elan ? ' Ta prochaine frappe : + ' + A.nombre(moi.elan) + '.' : '') + '</span></p>' : '') + (s.length ? '<div class="sac-main">' + s.map(o => '<button type="button" data-tresor="' + moi.sac.indexOf(o) + '">' + o.svg + '<span><b>' + A.echappe(o.nom) + '</b><small>' + A.echappe(o.effet) + '</small></span></button>').join('') + '</div>' : ''); };
+      const tresors = () => { const s = l.length ? [] : sac(moi, 'energie', 'soin', 'elan'); return (s.length ? '<div class="sac-main">' + s.map(o => '<button type="button" data-tresor="' + moi.sac.indexOf(o) + '">' + o.svg + '<span><b>' + A.echappe(o.nom) + '</b><small>' + A.echappe(o.effet) + '</small></span></button>').join('') + '</div>' : ''); };
+      const annonce = () => (dernier ? '<p class="tresor-dit">' + dernier.svg + '<span><b>' + A.echappe(dernier.nom) + '.</b> ' + A.echappe(dernier.dit) + (moi.elan ? ' Ta prochaine frappe : + ' + A.nombre(moi.elan) + '.' : '') + '</span></p>' : '');
       voir(); if (petit()) A.dire('À toi ! Choisis une épreuve' + (attaques.some(id => E.cout(moi.e, id) <= moi.en) ? ', ou joue une carte.' : '.'));
-      p.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const id = b.dataset.carte, f = b.dataset.fait; if (b.dataset.tresor) { dernier = moi.sac[+b.dataset.tresor]; sortir(dernier); if (petit()) A.dire(dernier.nom + '. ' + dernier.dit); return voir(); } if (id) { const i = l.indexOf(id); if (i >= 0) l.splice(i, 1); else l.push(id); return voir(); } if (f === 'annuler') { l = []; return voir(); } p.onclick = null; ok({ fait: f, cartes: l, savoir: f === 'savoir' ? savoir : null, matiere: b.dataset.matiere, genre: b.dataset.genre }); };
+      p.onclick = e => { const b = e.target.closest('button'); if (!b || b.disabled) return; const id = b.dataset.carte, f = b.dataset.fait; if (b.dataset.tresor) { const o = moi.sac[+b.dataset.tresor], suivre = p.onclick, fait = () => { dernier = o; sortir(o); if (petit()) A.dire(o.nom + '. ' + o.dit); voir(); }; if (!o.id || petit()) return fait();
+        // un objet : une question d'abord ; après une erreur, il aide quand même, à moitié, et la question reviendra
+        const q = O3.question(o.id, dejaPosees), ici = partie; return demander(p, q).then(r => { if (ici !== partie) return; retenir(q.titre, r.juste, z => demander(z, Object.assign({}, q, { titre: 'Revanche' }))); if (!r.juste) o.combien = O3.moitie(o); fait(); attendre(0).then(() => { p.onclick = suivre; }); }); } if (id) { const i = l.indexOf(id); if (i >= 0) l.splice(i, 1); else l.push(id); return voir(); } if (f === 'annuler') { l = []; return voir(); } p.onclick = null; ok({ fait: f, cartes: l, savoir: f === 'savoir' ? savoir : null, matiere: b.dataset.matiere, genre: b.dataset.genre }); };
     });
   }
   // la combinaison : son calcul, puis la frappe ; et, si un autre ordre frappait plus fort, on le dit
@@ -212,7 +218,7 @@
     });
     let reste = n, soin = 0;
     if (id) {
-      const o = id.indexOf('t:') === 0 ? moi.sac[+id.slice(2)] : null, x = o ? { bouclier: o.combien } : E.effet(moi.e, id), c = o || E.carte(id); if (o) o.servi = true; else donner(moi, 'moi', -E.cout(moi.e, id));
+      const o = id.indexOf('t:') === 0 ? moi.sac[+id.slice(2)] : null, x = o ? { bouclier: o.combien } : E.effet(moi.e, id), c = o || E.carte(id); if (o) user(o); else donner(moi, 'moi', -E.cout(moi.e, id));
       if (x.esquive) reste = 0; else if (x.soin) soin = x.soin; else { const q = questionDefense(n, x, c.nom), juste = petit() || (await demander(p, q)).juste; if (!petit()) retenir(x.bouclier ? 'Soustraire des centaines' : x.annule ? 'Multiplier par zéro' : 'La moitié d’un nombre', juste, z => demander(z, Object.assign(questionDefense(100 * (4 + 2 * A.hasard(4)), x, c.nom), { titre: 'Revanche' }))); if (juste) reste = q.reste; }
       joue('moi', x.esquive ? 'Dodge_Backward' : 'Melee_Block_Hit'); if (soin) changerPV(moi, 'moi', moi.pv + soin, '+' + A.nombre(soin)); if (o) await dire(p, o.nom, o.dit, 2000); else if (E.pourquoi(c) || x.esquive) await dire(p, c.nom + ' !', E.pourquoi(c), 1400, [id]);
     }
@@ -222,13 +228,13 @@
   // l'adversaire : un autre personnage, de vie proche, équipé d'autant de cartes que moi
   function adversaire() {
     const l = E.gens(true).filter(c => c.id !== 'moi' && c.id !== moi.c.id).sort((a, b) => Math.abs(a.pv - moi.c.pv) - Math.abs(b.pv - moi.c.pv)), c = l[A.hasard(6)], x = E.energies(true), e = { perso: c.id, energie: moi.e.energie ? x[A.hasard(x.length)].id : null, cartes: [] };
-    const x2 = combattant(c, moi.e.cartes.length ? E.completer(e, true, moi.e.cartes.length) : e, 0); x2.sac = Tresors.tous(c.id).slice(0, Math.max(1, moi.sac.length)); return x2;
+    const x2 = combattant(c, moi.e.cartes.length ? E.completer(e, true, moi.e.cartes.length) : e, 0); x2.sac = Tresors.tous(c.id).slice(0, Math.max(1, moi.sac.filter(o => !o.id).length)); return x2;
   }
   function combattant(c, e, et) { const v = Math.round(E.vie(e, et) * (petit() ? 0.6 : 0.8) / 100) * 100; return { c, e, pv: v, max: v, force: E.force(c), en: e.energie ? 3 : 1, gain: e.energie ? 2 : 1, elan: 0, sac: Tresors.siens(c.id) }; }
 
   async function combattre() {
     const ici = ++partie, vivant = () => ici === partie; garder(); zone.innerHTML = '<p class="fin">Les personnages arrivent…</p>'; await Question.attendre(zone); if (!vivant()) return;
-    const P = E.carte(kit.perso); moi = combattant(P, { perso: kit.perso, energie: kit.energie, cartes: kit.cartes.slice() }, etoiles(P)); lui = adversaire(); bilan = []; erreurs = []; dejaPosees = []; tour = 0; bonnesDeSuite = 0; const p = arene();
+    const P = E.carte(kit.perso); moi = combattant(P, { perso: kit.perso, energie: kit.energie, cartes: kit.cartes.slice() }, etoiles(P)); if (kit.objet && O3.a(kit.objet)) moi.sac = [O3.tresor(kit.objet)].concat(moi.sac); lui = adversaire(); bilan = []; erreurs = []; dejaPosees = []; tour = 0; bonnesDeSuite = 0; const p = arene();
     await dire(p, moi.c.nom + ' contre ' + lui.c.nom, '', 1700);
     while (vivant()) {
       tour++; const x = await choisir(p); if (!vivant()) return;

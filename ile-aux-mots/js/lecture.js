@@ -66,7 +66,7 @@ const lisible = t => String(t).replace(/\d\ufe0f?\u20e3/g, " ").replace(/[\p{Ext
   .replace(/(\d+)\s*\/\s*(\d+)/g, (m, a, b) => ({en:`${a} of ${b}`, de:`${a} von ${b}`, lb:`${a} vun ${b}`, zh:`${b}之${a}`})[langOf()])
   .replace(/(^|\s)(\d)(?=\p{Lu})/gu, "$1$2. ").replace(/[“”„]/g, "").replace(/\s+/g, " ").trim();
 // not for the child, or already said by the game with its own voice, or a noise drawn in a bubble
-const TAIT = ".speak,.chip,.card,.iconbtn,.stars,.dots,.score,.badge,.dt-s,.dt-say,.lab-alive,.ep-say,.mo-pop,.mo-burp,.tp-bub,.pc-say,.hb-pop,.cris-bub,[data-tait],svg,style";
+const TAIT = ".speak,.chip,.card,.iconbtn,.stars,.dots,.score,.badge,.dt-s.out,.dt-say,.lab-alive,.ep-say,.mo-pop,.mo-burp,.tp-bub,.pc-say,.hb-pop,.cris-bub,[data-tait],svg,style";
 const ADULTE = /^(Grown-up|Eltern|Elteren|家长)/;
 function blocs(){
   const ecran = $(SCREENS.find(s => !$(s).hidden)), l = [], vus = new Set();
@@ -126,7 +126,7 @@ setInterval(() => {
   });
   // the written answers: once per question, not again when the same buttons come back
   const bs = l.filter(x => x.bouton), groupe = bs.map(x => plat(x.t)).sort().join("|");
-  if (!seul && groupe !== dernierGroupe) bs.forEach(x => { if (boutonsLus.get(x.b) !== x.t && !(plat(x.t).length > 12 && dit.includes(plat(x.t)))) aDire.push(x); boutonsLus.set(x.b, x.t); });
+  if (!seul && groupe !== dernierGroupe) bs.forEach(x => { if (boutonsLus.get(x.b) !== x.t && !(x.b.matches(".dt-s") && document.querySelectorAll(".dt-s").length > 6) && !(plat(x.t).length > 12 && dit.includes(plat(x.t)))) aDire.push(x); boutonsLus.set(x.b, x.t); });
   dernierGroupe = groupe;
   if (aDire.length) { lire(aDire); tourLu = lecteur; }
 }, 140);

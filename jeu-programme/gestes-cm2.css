@@ -1,0 +1,63 @@
+/* Les gestes du CM2 (gestes-cm2.js) et les dessins de exos-cm2.js. Mêmes règles que style.css : chaque bouton fait 44 px, tout tient dans la page. */
+/* debout : le dessin en haut, les boutons dessous */
+.deuxtemps, .t-zoom .reponse, .t-divise .reponse, .t-produit .reponse, .t-pourcent .reponse, .t-table .reponse, .t-remplir .reponse, .t-batir .reponse, .t-rapporteur .reponse, .t-tracerangle .reponse, .t-arcs .reponse, .t-hauteur .reponse, .t-chantier .reponse, .t-arbre .reponse, .t-courbe .reponse, .t-condition .reponse, .t-arpenter .reponse, .t-partager2 .reponse, .t-roue .reponse { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+[class*="t-"] .tout + .cote { flex-direction: column; gap: 4px; } .tout + .cote .outils { margin-top: 4px; } .tout + .cote .outils b { width: 170px; }
+.reponse > .tout { width: 100%; } .t-zoom .tout, .t-pourcent .tout, .t-tracerangle .tout, .t-hauteur .tout, .t-courbe .tout { touch-action: pan-y; cursor: grab; }
+:is(.t-zoom, .t-pourcent, .t-arpenter, .t-partager2, .t-roue) .tout svg { width: min(100%, 520px); max-height: 30vh; background: #fff; border-radius: 16px; }
+:is(.t-rapporteur, .t-tracerangle, .t-arcs, .t-hauteur, .t-chantier, .t-courbe) .tout svg { width: min(100%, 460px); max-height: 36vh; background: #fff; border-radius: 16px; } .t-courbe .tout svg { max-height: 30vh; } .t-chantier .tout svg { max-height: 42vh; }
+:is(.t-remplir, .t-batir) .tout svg { width: auto; max-width: 100%; height: 30vh; } .t-condition .tout svg { width: min(100%, 420px); max-height: 36vh; }
+/* le deuxième temps : on écrit le nombre trouvé */
+.cote.ecrit2 { animation: arrive2 .35s ease-out; } .ecrit2 > div { width: 100%; display: flex; flex-direction: column; align-items: center; } .ecrit2 .etape, .cote > .etape { min-height: 1.3em; margin: 2px auto 4px; } .ecrit2 .ecran, .pave3 .ecran { height: 46px; line-height: 46px; font-size: 30px; margin: 0 0 6px; }
+@keyframes arrive2 { from { opacity: 0; transform: translateY(10px); } } @media (prefers-reduced-motion: reduce) { .cote.ecrit2 { animation: none; } }
+.pave3 { width: 100%; display: flex; flex-direction: column; align-items: center; } .pave3 .touches button, .ecrit2 .touches button { height: 48px; }
+/* poser une division, une multiplication */
+.potence .ajout { color: var(--rouge); } .potence .quotient u { text-decoration-thickness: 3px; text-underline-offset: 4px; } .touches .virgule2 { grid-column: 1 / -1; font-size: 19px; } .t-divise .cote .touches { max-width: 350px; }
+.pose2 { width: max-content; max-width: 100%; margin: 0 auto; padding: 8px 18px; border-radius: 16px; background: #fff; font-size: 28px; font-weight: 800; line-height: 1.25; text-align: right; font-variant-numeric: tabular-nums; } .pose2 p { margin: 0; display: flex; align-items: baseline; justify-content: flex-end; gap: 10px; min-width: 210px; } .pose2 p > span:first-child { margin-right: auto; color: var(--doux); }
+.pose2 .trait { border-bottom: 4px solid var(--encre); } .pose2 .dessus { border-top: 3px solid #b9c6da; } .pose2 small { margin-right: auto; font-size: 15px; font-weight: 600; color: var(--doux); } .pose2 b { min-width: 2.2em; border-radius: 8px; letter-spacing: 1px; } .pose2 .ici { background: #fff1bf; box-shadow: 0 0 0 2px #e0b13a; padding: 0 6px; } .pose2 s { text-decoration: none; color: var(--rouge); font-size: 1.35em; line-height: .6; }
+/* le tableau de proportionnalité */
+.proportion { border-collapse: separate; border-spacing: 0 6px; margin: 0 auto; font-size: clamp(17px, 4.8vw, 26px); font-weight: 800; } .proportion th { font-size: clamp(12px, 3.5vw, 17px); font-weight: 700; text-align: right; padding: 0 8px 0 0; } .proportion td { min-width: 44px; height: 48px; padding: 0 6px; text-align: center; background: #fff; border: 2px solid #b9c6da; border-radius: 10px; }
+.proportion .op { background: none; border: 0; min-width: 0; padding: 0 3px; font-size: clamp(12px, 3.3vw, 16px); color: var(--rouge); white-space: nowrap; } .proportion .but { background: #d9f2e2; border-color: var(--vert, #1f9d6b); }
+.cote .ordres { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } .cote .ordres button { width: auto; min-width: 58px; height: 52px; padding: 0 12px; font-size: 21px; } .ordres .large2 { font-size: 18px !important; } .fixe { margin: 6px 0; text-align: center; font-size: 19px; font-weight: 700; }
+/* suivre un programme de construction, trouver tous les cas */
+.genre { display: flex; justify-content: center; gap: 10px; } .genre button, .listes button, .regles2 button { min-width: 52px; min-height: 48px; padding: 4px 16px; border-radius: 14px; background: #fff; font-size: 19px; font-weight: 700; box-shadow: 0 3px 0 var(--bord); } :is(.genre, .listes, .regles2) button[aria-pressed="true"] { background: #ffd97a; box-shadow: 0 0 0 3px #a87512; }
+.listes { display: grid; gap: 8px; } .listes > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; } .issues { display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 6px; min-height: 118px; width: min(100%, 460px); padding: 10px; border: 3px dashed #b9c6da; border-radius: 16px; } .issues i { font-style: normal; font-weight: 700; padding: 4px 10px; border-radius: 10px; background: #fff; font-size: 17px; } .issues em { margin: auto; color: var(--doux); }
+.cote .reprendre { margin: 4px auto 0; }
+/* mettre des piles à niveau */
+.niveaux { display: flex; justify-content: center; align-items: flex-end; gap: 10px; } .niveaux button { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: clamp(58px, 19vw, 92px); padding: 6px 4px; border-radius: 14px; background: #fff; box-shadow: 0 3px 0 var(--bord); } .niveaux span { display: flex; flex-direction: column-reverse; gap: 2px; width: 74%; height: calc(12 * clamp(12px, 2.5vh, 20px)); } .niveaux span i { height: calc(clamp(12px, 2.5vh, 20px) - 2px); border-radius: 4px; background: #f2a52b; border: 1.5px solid var(--encre); } .niveaux b { font-size: 22px; } .niveaux small { font-size: 15px; } .niveaux .mis { background: #fff1bf; box-shadow: 0 0 0 3px #a87512; } .niveaux .mis span i:last-child { background: var(--rouge); transform: translateY(-5px); }
+/* si… alors */
+.regles2 { padding: 6px 14px; border-left: 8px solid #7cc4ee; border-radius: 14px; background: #fff; font-size: 18px; } .regles2 p { margin: 4px 0; } .regles2 > div { display: flex; align-items: center; gap: 8px; margin: 4px 0; } .regles2 span { flex: 1; } .regles2 span i { display: inline-block; width: 18px; height: 18px; border-radius: 50%; vertical-align: -3px; } .regles2 .c0 { background: #ff8a72; } .regles2 .c1 { background: #7cc4ee; } .regles2 button { width: 54px; padding: 4px; background: #eef3fa; } .regles2 button svg { width: 34px; height: 34px; display: block; margin: auto; }
+/* les dessins des questions */
+.camembert6 { display: flex; align-items: center; justify-content: center; gap: 18px; width: 100%; } .camembert6 svg { width: min(46vw, 200px); height: auto; max-height: 30vh; } .legende6 { list-style: none; margin: 0; padding: 0; text-align: left; font-size: 18px; } .legende6 li { display: flex; align-items: center; gap: 8px; margin: 5px 0; } .legende6 i { width: 20px; height: 20px; border-radius: 5px; border: 2px solid var(--encre); flex: none; }
+.courbe6, .courbe6 svg { width: min(100%, 460px); } .courbe6 svg { max-height: 34vh; background: #fff; border-radius: 14px; } .donnees2 { border-collapse: collapse; margin: 0 auto; background: #fff; font-size: 17px; } .donnees2 th, .donnees2 td { border: 2px solid #b9c6da; padding: 4px 9px; text-align: center; }
+.grille6 .reponse svg { background: #fff; border-radius: 14px; }
+
+@media (max-aspect-ratio: 5/4) and (max-height: 700px) {
+  .pave3 .touches button, .ecrit2 .touches button { height: 44px; } .ecrit2 .ecran, .pave3 .ecran { height: 40px; line-height: 40px; font-size: 26px; } .ecrit2 { gap: 0 !important; }
+  :is(.t-zoom, .t-pourcent, .t-arpenter, .t-partager2, .t-roue) .tout svg { max-height: 24vh; } .t-rapporteur .tout svg { max-height: 28vh; } .t-courbe .tout svg { max-height: 30vh; } .cote .ordres button { height: 48px; } .pose2 { font-size: 24px; padding: 4px 14px; } .t-produit .touches button { height: 46px; } .issues { min-height: 90px; }
+}
+/* couché : le dessin à gauche, les boutons à droite */
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) {
+  :is(.t-zoom, .t-divise, .t-produit, .t-pourcent, .t-table, .t-remplir, .t-batir, .t-rapporteur, .t-tracerangle, .t-arcs, .t-hauteur, .t-chantier, .t-arbre, .t-courbe, .t-condition, .t-arpenter, .t-partager2, .t-roue) .reponse { flex-direction: row; gap: 14px; align-items: center; }
+  .reponse > .tout { flex: 1.2; min-width: 0; } .reponse > .tout + .cote { flex: 1; min-width: 0; width: auto; } .reponse > .tout > svg { max-height: 54vh !important; } :is(.t-remplir, .t-batir) .tout svg { height: 50vh; }
+  .tout + .cote .outils { flex-direction: row; gap: 6px; } .tout + .cote .outils b { width: 104px; font-size: 15px; } .tout + .cote .etape { font-size: 16px; margin: 2px auto; }
+  .ecrit2 .touches button, .pave3 .touches button, .t-produit .touches button { height: 44px; } .ecrit2 .ecran, .pave3 .ecran { height: 36px; line-height: 36px; font-size: 24px; margin: 0 0 4px; } .pose2 { font-size: 22px; padding: 4px 12px; } .potence { font-size: 22px; }
+  .niveaux span { height: calc(12 * 11px); } .niveaux span i { height: 9px; border-width: 1px; } .niveaux b { font-size: 17px; line-height: 1; } .niveaux small { font-size: 13px; line-height: 1; } .regles2 { font-size: 16px; } .regles2 button { min-height: 44px; } .issues { min-height: 90px; } .genre button, .listes button { min-height: 44px; }
+  .camembert6 svg { width: 170px; max-height: 50vh; } .courbe6 svg { max-height: 54vh; }
+}
+.t-divise .tout { flex-direction: column; align-items: center; } .cote .ordres .large2 { white-space: nowrap; display: inline-block; } .ordres sup, .proportion sup { font-size: .65em; line-height: 0; }
+/* sept rangs dans un petit écran : les noms se lisent de bas en haut, sans se toucher */
+@media (max-width: 800px) { .rangs:has(th:nth-child(7)) th { writing-mode: vertical-rl; transform: rotate(180deg); height: 88px; font-size: 14px; padding: 2px; border-color: transparent; } }
+@media (max-aspect-ratio: 5/4) and (max-height: 700px) { .t-condition .tout svg { max-height: 29vh; } .regles2 { font-size: 16px; } }
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) {
+  /* un quadrillage à toucher : la consigne et le bouton passent à gauche, le dessin garde toute la hauteur */
+  #jeu:has(.grille6) { display: grid; grid-template-columns: minmax(150px, 1fr) auto; grid-template-rows: auto 1fr auto auto; column-gap: 14px; } #jeu:has(.grille6) > .tete { grid-column: 1 / -1; } #jeu:has(.grille6) > * { grid-column: 1; } #jeu:has(.grille6) > #scene { grid-column: 2; grid-row: 2 / 5; width: auto; } #jeu:has(.grille6) > #dit { align-self: center; }
+  .grille6 .reponse svg { height: min(290px, 78vh); width: auto; max-width: none; max-height: none; }
+  .t-chantier .reponse > .tout > svg { max-height: 236px !important; }
+  /* le tableau se met debout, à côté de la courbe */
+  .t-courbe { gap: 10px !important; } .t-courbe .vue { flex: none; } .t-courbe .donnees2 tbody { display: flex; } .t-courbe .donnees2 tr { display: flex; flex-direction: column; } .t-courbe .donnees2 th, .t-courbe .donnees2 td { height: 32px; min-width: 44px; } .t-courbe .cote { flex: none !important; width: 176px !important; } .t-courbe .cote .outils b { width: 62px; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) { :is(.t-divise, .t-produit) .reponse { justify-content: center; gap: 34px !important; } :is(.t-divise, .t-produit) .reponse > .tout { flex: none; width: 260px; } :is(.t-divise, .t-produit) .reponse > .tout + .cote { flex: 0 0 310px; } }
+@media (max-width: 420px), (max-height: 520px) { .proportion.serre { font-size: 16px; } .proportion.serre td { min-width: 34px; padding: 0 3px; } .proportion.serre .op { padding: 0 1px; font-size: 12px; min-width: 0; white-space: normal; max-width: 46px; line-height: 1.05; } .proportion.serre th { font-size: 12px; padding-right: 4px; } }
+/* la réponse est donnée : les consignes et les boutons devenus inutiles s'effacent */
+.finie .cote .etape, .finie .niveaux + .etape, .finie .genre, .finie .listes, .finie .cote .reprendre { display: none; } .cote.ecrit2 { opacity: 1; }
+@media (min-width: 801px) { .rangs:has(th:nth-child(7)) th { font-size: 13px; } }

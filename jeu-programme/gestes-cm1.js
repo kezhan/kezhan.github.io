@@ -20,7 +20,7 @@
 (function (monde) {
   'use strict';
   var G = monde.Gestes, E = '#2b3358', N = '\u00a0';
-  var RANG = { 5: 'centaines de milliers', 4: 'dizaines de milliers', 3: 'milliers', 2: 'centaines', 1: 'dizaines', 0: 'unités', '-1': 'dixièmes', '-2': 'centièmes' };
+  var RANG = { 5: 'centaines de milliers', 4: 'dizaines de milliers', 3: 'milliers', 2: 'centaines', 1: 'dizaines', 0: 'unités', '-1': 'dixièmes', '-2': 'centièmes', '-3': 'millièmes' };
   function borne(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function pluriel(n, m) { return n + N + m + (n > 1 ? 's' : ''); }
   // une ligne « moins, nom, plus »
@@ -53,7 +53,7 @@
   /* ---------- la droite graduée ---------- */
   G.placer = function (z, vue, q, g) {
     var i = q.depart || 0, L = 440, x0 = q.noms.some(function (x) { return x.length > 5; }) ? 42 : 26, pas = (L - 2 * x0) / q.n, boite, m = function () {
-      var s = trait(12, 74, L - 14, 74, E, 4) + '<path d="M' + (L - 16) + ' 66l13 8-13 8z" fill="' + E + '"/>', j, x; for (j = 0; j <= q.n; j++) { x = x0 + j * pas; s += trait(x, j % q.grand ? 66 : 60, x, j % q.grand ? 82 : 90, E, j % q.grand ? 2 : 4) + (q.noms[j] ? /\//.test(q.noms[j]) ? '<g class="ici">' + mot(x, 106, q.noms[j].split('/')[0], 15) + trait(x - 9, 110, x + 9, 110, E, 2) + mot(x, 124, q.noms[j].split('/')[1], 15) + '</g>' : mot(x, 110, q.noms[j], 17) : ''); }
+      var s = trait(12, 74, L - 14, 74, E, 4) + '<path d="M' + (L - 16) + ' 66l13 8-13 8z" fill="' + E + '"/>', j, x; for (j = 0; j <= q.n; j++) { x = x0 + j * pas; s += trait(x, j % q.grand ? 66 : 60, x, j % q.grand ? 82 : 90, E, j % q.grand ? 2 : 4) + (q.noms[j] || q.noms[j] === 0 ? /\//.test(q.noms[j]) ? '<g class="ici">' + mot(x, 106, q.noms[j].split('/')[0], 15) + trait(x - 9, 110, x + 9, 110, E, 2) + mot(x, 124, q.noms[j].split('/')[1], 15) + '</g>' : mot(x, 110, q.noms[j], 17) : ''); }
       x = x0 + i * pas; boite.innerHTML = g.X.svg(L, 130, s + '<g class="curseur">' + trait(x, 74, x, 14, '#e2543b', 4) + '<path d="M' + x + ' 8h' + (x > L - 50 ? -34 : 34) + 'v26h' + (x > L - 50 ? 34 : -34) + 'z" fill="#e2543b"/><circle cx="' + x + '" cy="74" r="6" fill="#e2543b"/></g>'); boite.setAttribute('aria-label', 'drapeau sur le trait ' + i);
     };
     z.innerHTML = '<div class="tout"></div><div class="reglages">' + (q.n > 12 ? '<div class="outils"><button type="button" data-k="-' + q.grand + '" aria-label="Reculer d’un grand trait">−</button><b>grand trait</b><button type="button" data-k="' + q.grand + '" aria-label="Avancer d’un grand trait">+</button></div>' : '') + '<div class="outils"><button type="button" data-k="-1" aria-label="Reculer d’un petit trait">−</button><b>petit trait</b><button type="button" data-k="1" aria-label="Avancer d’un petit trait">+</button></div></div>'; boite = z.firstChild; m();
@@ -103,7 +103,7 @@
   /* ---------- poser une addition ou une soustraction ---------- */
   function coupe(t) { var p = String(t).split(','); return [p[0], p[1] || '']; }
   G.colonnes = function (z, vue, q, g) {
-    var P = q.nombres.map(coupe), moins = q.op === '−', c = q.nombres.map(G.centiemes), res = coupe((function (n) { return G.ecrit(n).replace(/\u00a0/g, ''); })(moins ? c[0] - c[1] : c.reduce(function (a, b) { return a + b; }))), D = Math.max.apply(null, P.map(function (p) { return p[1].length; })), W = Math.max.apply(null, P.concat([res]).map(function (p) { return p[0].length; })), col = W + D;
+    var P = q.nombres.map(coupe), moins = q.op === '−', c = q.nombres.map(q.mil ? G.milliemes : G.centiemes), res = coupe((function (n) { return (q.mil ? G.ecritM : G.ecrit)(n).replace(/\u00a0/g, ''); })(moins ? c[0] - c[1] : c.reduce(function (a, b) { return a + b; }))), D = Math.max.apply(null, P.map(function (p) { return p[1].length; })), W = Math.max.apply(null, P.concat([res]).map(function (p) { return p[0].length; })), col = W + D;
     var chiffres = function (p, plein) { var t = [], i; for (i = 0; i < W; i++) t.push(p[0][i - W + p[0].length] || ''); for (i = 0; i < D; i++) t.push(p[1][i] || (plein ? '0' : '')); return t; };
     var haut = chiffres(P[0], true).map(function (x) { return x === '' ? 0 : +x; }), top = haut.slice(), rep = new Array(col + 1).join(' ').split(' ').slice(0, col).map(function () { return ''; }), ret = rep.slice(), ici = col - 1, but = chiffres(res, true), nom = function (i) { return RANG[W - 1 - i]; };
     var virg = function (h) { return h.length > W ? h.slice(0, W).join('') + '<td class="virg">' + (D ? ',' : '') + '</td>' + h.slice(W).join('') : h.join(''); };
@@ -266,5 +266,6 @@
     g.toucher(z, function (k) { if (k === 't') { tire = [0, 0]; for (var i = 0; i < 20; i++) tire[Math.random() * (n[0] + n[1]) < n[0] ? 0 : 1]++; g.coup(); } else { tire = null; n[+k[0]] = borne(n[+k[0]] + (k[1] === '+' ? 1 : -1), 0, 9); g.tic(); } m(); });
   };
   // ce que jeu.js ne doit pas prendre pour des façons de répondre
-  G.outils = ['centiemes', 'ecrit', 'lireTableau', 'dessinCarre', 'contour', 'relie', 'dessinAngle', 'rouler', 'fleche', 'arrivee', 'sacJuste', 'outils'];
+  G.interne = { borne: borne, pluriel: pluriel, compteur: compteur, touches: touches, trait: trait, mot: mot, tirer: tirer };      // pour gestes-cm2.js
+  G.outils = ['interne', 'centiemes', 'ecrit', 'lireTableau', 'dessinCarre', 'contour', 'relie', 'dessinAngle', 'rouler', 'fleche', 'arrivee', 'sacJuste', 'outils'];
 })(typeof window === 'undefined' ? global : window);
