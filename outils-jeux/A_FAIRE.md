@@ -6,7 +6,7 @@ Un ticket à la fois ; en pause, noter « Où j’en suis » dans son fichier. U
 ## D’urgence (demandé le 26 décembre)
 - [E4](tickets/E4.md) Les évolutions : illustrations très fines, et le graphique « sur les épaules des géants »
 - [E5](tickets/E5.md) Les cartes d’objets qui évoluent vers un but : boulier, calculatrice, ordinateur (juste après les lieux plus grands de D6)
-- [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments, le dehors et les épreuves du Dojo, du Duché et d’Albion sont faits ; reste une épreuve d’un autre genre à Germania, au Jardin et à l’Observatoire)
+- [D6](tickets/D6.md) Académia vraiment en 3D : volumes, bâtiments où l'on entre, parcours (les six bâtiments, le dehors et les épreuves du Dojo, du Duché, d’Albion et de Germania sont faits ; reste une épreuve d’un autre genre au Jardin et à l’Observatoire)
 
 ## Les activités de la vraie vie
 - [D5](tickets/D5.md) Des personnages et des animations d'un tout autre niveau (demandé le 26 décembre, prioritaire)
