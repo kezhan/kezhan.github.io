@@ -78,5 +78,11 @@
   #scene.compacte:is(.t-ranger, .t-tri) .reponse { position: relative; } #scene.compacte:is(.t-ranger, .t-tri) .etiquette { max-width: calc(100% - 108px); margin-inline: auto; } #scene.compacte:is(.t-ranger, .t-tri) .signe { position: absolute; right: 0; top: 4px; margin: 0; } }
 @media (min-aspect-ratio: 5/4) { #scene.compacte:is(.t-ranger, .t-tri, .t-frise) .etiquette { padding-block: 4px; font-size: 16px; line-height: 1.1; } #scene.compacte:is(.t-ranger, .t-tri, .t-frise) .etiquette svg { height: 46px; } #scene.compacte .boites button { min-height: 96px; } }
 @media (max-width: 400px) and (max-height: 700px) { #scene.compacte .pesees svg { max-height: 96px !important; } #scene.compacte.avectexte .suivi.haut > .place { height: 18px; } #scene.compacte.avectexte .haut > button { min-height: 44px; height: auto; } #scene.compacte .recipients svg { max-height: 62px; } }
+/* et l'on reprend aussi les marges de la page (GR29) */
+#jeu:has(> #scene.compacte) { gap: 5px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); } #jeu:has(> #scene.compacte) #bas { min-height: 0; } #scene.compacte .reserve { margin-bottom: 0; }
+@media (max-aspect-ratio: 5/4) { #scene.compacte.t-frise .reponse { position: relative; } #scene.compacte.t-frise .signe { position: absolute; right: 0; top: 6px; margin: 0; } #scene.compacte.t-frise .etiquette { width: calc(100% - 116px); margin-inline: auto; padding-block: 5px; } #scene.compacte.t-frise .etiquette svg { height: 44px; } }
+/* un long mot à droite : la colonne de gauche lui laisse un peu de place (taille.js) */
+@media (max-width: 520px) { #scene .relier[data-large] { grid-template-columns: minmax(0, .86fr) minmax(40px, 12%) minmax(0, 1.14fr); } }
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) { #jeu:has(> #scene.compacte) { padding-top: 4px; gap: 4px; } #scene.compacte .haut { gap: 3px; } #scene.compacte.t-ordre.avectexte .reponse { flex: 1.7; } }
 @media (max-width: 400px) { .suivi:not(.haut).frisee > :last-child::before { right: -10px; } }
 @media (prefers-reduced-motion: no-preference) { .relier .attache { transition: transform .12s; } }

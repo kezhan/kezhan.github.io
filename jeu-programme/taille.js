@@ -32,11 +32,19 @@
       if (k < 1) { z.dataset.serre = 1; B.forEach(function (b) { var e = b.querySelector('.mot') || b; e.style.fontSize = Math.floor(parseFloat(getComputedStyle(e).fontSize) * k * 10) / 10 + 'px'; }); }
     });
   }
+  // relier : un mot qui ne se coupe pas (« arrière-grand-père ») reste dans sa carte ; sur un téléphone sa colonne s'élargit d'abord, puis toutes ses cartes baissent ensemble
+  function cartesEntieres() {
+    scene.querySelectorAll('.relier').forEach(function (z) {
+      if (z.dataset.serre) return; z.dataset.serre = 1; var C = [].map.call(z.querySelectorAll(':scope > div'), function (c) { return [].slice.call(c.querySelectorAll('button:not(.img), .leg')); });
+      function part(T) { return T.reduce(function (k, e) { var S = getComputedStyle(e), g = document.createRange(), l = e.lastElementChild; g.selectNodeContents(e); if (l && l.matches('.attache')) g.setEndBefore(l); return Math.min(k, (e.clientWidth - parseFloat(S.paddingLeft) - parseFloat(S.paddingRight) + 2) / g.getBoundingClientRect().width); }, 1); }
+      if (part(C[1]) < 0.995) z.dataset.large = 1; C.forEach(function (T) { var k = part(T); if (k < 0.995) T.forEach(function (e) { e.style.fontSize = Math.max(12.5, Math.floor(parseFloat(getComputedStyle(e).fontSize) * k * 10) / 10) + 'px'; }); });
+    });
+  }
   function embleme() { var e = scene.querySelector('.embleme'); if (e && !GRAND.matches && deborde()) e.remove(); }
   function basse() { if (!GRAND.matches && !scene.classList.contains('compacte') && R.scrollHeight > R.clientHeight + 2 && scene.querySelector('.boites, .suivi, .signe, .relier')) scene.classList.add('compacte'); }      // sur un téléphone, une page trop pleine abaisse les casiers et les marches (parlants.css)
-  function serrer() { if (zone.hidden) return; embleme(); basse(); if (!GRAND.matches) return; uneLigne(); while (n < PAS.length - 1 && deborde()) { n++; mettre(); } motsEntiers(); }
+  function serrer() { if (zone.hidden) return; embleme(); cartesEntieres(); basse(); if (!GRAND.matches) return; uneLigne(); while (n < PAS.length - 1 && deborde()) { n++; mettre(); } motsEntiers(); }
   function neuve() { n = UN; mettre(); if (GRAND.matches && !zone.hidden) { grandir(); } serrer(); }
   new MutationObserver(function () { if (zone.hidden && n !== UN) neuve(); else serrer(); }).observe(zone, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
-  window.addEventListener('resize', function () { zone.querySelectorAll('.vue > .grand').forEach(function (e) { e.style.whiteSpace = e.style.fontSize = ''; }); zone.querySelectorAll('.choix[data-serre]').forEach(function (z) { delete z.dataset.serre; z.querySelectorAll('button, .mot').forEach(function (b) { b.style.fontSize = ''; }); }); scene.classList.remove('compacte'); neuve(); });
+  window.addEventListener('resize', function () { zone.querySelectorAll('.vue > .grand').forEach(function (e) { e.style.whiteSpace = e.style.fontSize = ''; }); zone.querySelectorAll('.choix[data-serre]').forEach(function (z) { delete z.dataset.serre; z.querySelectorAll('button, .mot').forEach(function (b) { b.style.fontSize = ''; }); }); zone.querySelectorAll('.relier[data-serre]').forEach(function (z) { delete z.dataset.serre; delete z.dataset.large; z.querySelectorAll('button, .leg').forEach(function (b) { b.style.fontSize = ''; }); }); scene.classList.remove('compacte'); neuve(); });
   window.Taille = { neuve: neuve, pas: function () { return PAS[n][0]; } };
 })();
