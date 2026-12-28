@@ -1,0 +1,25 @@
+{
+ "jeu": "jeu-tresor",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Sur, sous, devant, puis les flèches, le plan, la boussole : une vraie progression, et un trésor gagné à chaque île.",
+ "ensemble": [
+  "Le grand trésor"
+ ],
+ "defauts": [
+  {
+   "ou": "Défi : gauche ou droite ?",
+   "quoi": "gauche et droite ne sont pas acquises à 4 ans",
+   "fait": "rien changé, c’est annoncé comme un défi"
+  }
+ ]
+}
