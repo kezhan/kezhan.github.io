@@ -1,9 +1,11 @@
 /* Les secrets de la tour : on se promène, on remarque une chose étrange, on fait le geste, on trouve.
  * Le lieu en 3D est dans monde.js, les calculs et les textes dans secrets.js, le déroulé commun dans joueurs/secrets3d.js. Ici : les trois gestes et le dessin de la tour coupée. */
-import { ouvrir, large, LIEUX, ARBRE, THREE } from './monde.js?v=2';
-import { jouer } from '../joueurs/secrets3d.js?v=2';
+import { ouvrir, large, LIEUX, ARBRE, THREE } from './monde.js?v=3';
+import { NIVEAUX } from './etages.js?v=1';
+import { gestesHaut } from './gestes-haut.js?v=1';
+import { jouer } from '../joueurs/secrets3d.js?v=3';
 const S = window.Secrets, V = (x, y, z) => new THREE.Vector3(x, y, z); let M = null;
-const DESSINS = { ombre: '<path d="M10 40V8" stroke="#1d2340" stroke-width="5" stroke-linecap="round"/><path d="M10 40H42" stroke="#1d2340" stroke-width="5" stroke-linecap="round" opacity=".45"/><path d="M10 8L42 40" stroke="#1d2340" stroke-width="2.500" stroke-dasharray="3 4"/>', triangle: '<path d="M24 8L42 39H6z" fill="none" stroke="#1d2340" stroke-width="5" stroke-linejoin="round"/><circle cx="24" cy="8" r="4.500"/><circle cx="42" cy="39" r="4.500"/><circle cx="6" cy="39" r="4.500"/>', noms: '<path d="M8 32l26-14 4 8-26 14zM22 32l-4 11M25 30l6 12" fill="none" stroke="#1d2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 8v7M32.500 11.500h7" stroke="#1d2340" stroke-width="3" stroke-linecap="round"/>' };
+const DESSINS = { escalier: '<path d="M6 41h9v-9h9v-9h9v-9h9" fill="none" stroke="#1d2340" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 20L28 7M28 7l-9 .500M28 7l-2.500 8" stroke="#1d2340" stroke-width="3.500" fill="none" stroke-linecap="round"/>', rivets: '<path d="M6 19h36v10H6z" fill="none" stroke="#1d2340" stroke-width="4" stroke-linejoin="round"/><path d="M13 19a11 11 0 0 1 22 0zM13 29a11 11 0 0 0 22 0z" fill="#1d2340"/>', chute: '<circle cx="15" cy="34" r="6" fill="#1d2340"/><circle cx="33" cy="33" r="9.500" fill="#1d2340"/><path d="M15 23V8M27 18V6M38 18V6" stroke="#1d2340" stroke-width="3.500" stroke-linecap="round"/>', horizon: '<path d="M4 38Q24 24 44 38" fill="none" stroke="#1d2340" stroke-width="5" stroke-linecap="round"/><path d="M24 27V10l10 9H24" fill="#1d2340" stroke="#1d2340" stroke-width="3" stroke-linejoin="round"/>', grandir: '<path d="M18 8a5 5 0 0 1 10 0v19a9 9 0 1 1-10 0z" fill="none" stroke="#1d2340" stroke-width="4"/><path d="M23 15v18" stroke="#1d2340" stroke-width="5" stroke-linecap="round"/><path d="M39 22V7M34 12l5-5 5 5" fill="none" stroke="#1d2340" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>', ombre: '<path d="M10 40V8" stroke="#1d2340" stroke-width="5" stroke-linecap="round"/><path d="M10 40H42" stroke="#1d2340" stroke-width="5" stroke-linecap="round" opacity=".45"/><path d="M10 8L42 40" stroke="#1d2340" stroke-width="2.500" stroke-dasharray="3 4"/>', triangle: '<path d="M24 8L42 39H6z" fill="none" stroke="#1d2340" stroke-width="5" stroke-linejoin="round"/><circle cx="24" cy="8" r="4.500"/><circle cx="42" cy="39" r="4.500"/><circle cx="6" cy="39" r="4.500"/>', noms: '<path d="M8 32l26-14 4 8-26 14zM22 32l-4 11M25 30l6 12" fill="none" stroke="#1d2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 8v7M32.500 11.500h7" stroke="#1d2340" stroke-width="3" stroke-linecap="round"/>' };
 
 /* ---------- le plan : la tour coupée, ses hauteurs, et les trois choses étranges ---------- */
 function planche() {
@@ -56,11 +58,16 @@ function gestesDe(E) {
     noms(n) {
       M.long(1); M.soleil(2.2); M.viser(E.niv ? 0 : -29); M.plan({ type: 'lunette' }); $('geste').innerHTML = E.niv === 2 ? '' : '<p id="nomLu">Glisse sur les noms pour les lire.</p>'; comptes = []; demander(n.q, n);
     } };
+  Object.assign(gestes, gestesHaut(E, () => M));
   let comptes = [];
   lireNom = function (i) { if (!E.secret || E.secret.id !== 'noms' || i < 0 || i > 17 || !$('nomLu')) return; const k = comptes.indexOf(i); if (k < 0) { comptes.push(i); note(480 + comptes.length * 24, 0, .1, .04); M.marquer(i, true); } const e = $('nomLu'); e.innerHTML = '<b></b> <span></span>'; e.firstChild.textContent = comptes.length + ' · ' + S.NOMS.champ[i]; e.lastChild.textContent = S.QUI[i]; ajuster(); }
   return gestes;
 }
 let lireNom = null;
-jouer({ cle: 'tour-secrets-v1', S, dessins: DESSINS, planche, ouvrir, vue: { c: V(0, 150, 0), d: V(.35, .12, 1), l: 95, h: 185, f: 45 }, gestes: gestesDe, pret: m => { M = m; }, nom: i => lireNom(i),
-  nettoyer: () => { M.mesurer(V(0, 0, 0), V(1, 0, 0), 0, 1); M.marquer(null); }, repos: () => { M.long(1); M.soleil(2.2); },
-  mots: { plan: 'Le plan du jardin', retour: 'Retour au jardin', revoila: 'Te revoilà ! Le jardin est à toi.', sans: 'La tour ne peut pas se dessiner ici : cet appareil n’affiche pas la 3D, ou le réseau est coupé.' } });
+/* l'ascenseur : quatre boutons, toujours là pendant la promenade */
+const asc = document.getElementById('etages'); asc.innerHTML = NIVEAUX.map((n, i) => `<button type="button" data-e="${i}" aria-label="${n.nom}">${n.court}</button>`).reverse().join('');
+let vu = -1; const marquer = () => { const i = M.niveau(); if (i !== vu) { vu = i; asc.querySelectorAll('button').forEach(b => { if (+b.dataset.e === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); } requestAnimationFrame(marquer); };
+asc.onclick = e => { const b = e.target.closest('button'); if (b) M.etage(+b.dataset.e); };
+jouer({ cle: 'tour-secrets-v1', S, dessins: DESSINS, planche, ouvrir, vue: { c: V(0, 150, 0), d: V(.35, .12, 1), l: 95, h: 185, f: 45 }, gestes: gestesDe, pret: m => { M = m; marquer(); }, nom: i => lireNom(i),
+  nettoyer: () => { M.mesurer(V(0, 0, 0), V(1, 0, 0), 0, 1); M.marquer(null); document.getElementById('geste').onclick = null; document.getElementById('compteur').hidden = true; }, repos: () => { M.long(1); M.soleil(2.2); M.haut.ranger(); const p = M.ou(); if (p.y > 0 && p.y < 3) M.poser('escalier'); },
+  mots: { plan: 'Le plan de la tour', retour: 'Retour à la promenade', revoila: 'Te revoilà ! La tour est à toi.', sans: 'La tour ne peut pas se dessiner ici : cet appareil n’affiche pas la 3D, ou le réseau est coupé.' } });

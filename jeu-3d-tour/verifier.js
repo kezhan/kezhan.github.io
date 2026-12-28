@@ -3,7 +3,7 @@
 'use strict';
 var fs = require('fs'), path = require('path'), S = require('./secrets.js'), n = 0, ko = 0, D = __dirname, lire = function (f) { return fs.readFileSync(path.join(D, f), 'utf8'); };
 function ok(v, t) { n++; if (!v) { ko++; console.log('  ECHEC ' + t); } }
-var html = lire('index.html'), jeu = lire('jeu.js') + lire('../joueurs/secrets3d.js'), monde = lire('monde.js'), sec = lire('secrets.js'), R = Math.PI / 180;
+var html = lire('index.html'), jeu = lire('jeu.js') + lire('gestes-haut.js') + lire('../joueurs/secrets3d.js'), monde = lire('monde.js') + lire('etages.js'), sec = lire('secrets.js'), R = Math.PI / 180;
 (html.match(/(?:src|href)="([^"#]+)"/g) || []).forEach(function (m) { var u = m.replace(/^\w+="|"$/g, '').split('?')[0]; if (!/^data:/.test(u)) ok(fs.existsSync(path.join(D, u)), 'fichier absent : ' + u); });
 (jeu + monde).replace(/from '([^']+)'/g, function (_, u) { ok(fs.existsSync(path.join(D, u.split('?')[0])), 'module absent : ' + u); });
 (jeu.match(/\$\('(\w+)'\)/g) || []).forEach(function (m) { var id = m.slice(3, -2); ok(html.indexOf('id="' + id + '"') > 0 || jeu.indexOf('id="' + id + '"') > 0, 'élément absent : ' + id); });
@@ -26,6 +26,16 @@ ok(T[2].puis.bon === 10 - 3 && S.CHARPENTES[2].faut === 6 - 3 && S.CHARPENTES[0]
 // les noms : quatre côtés de 18, tous différents, en capitales sans accent
 var tous = []; Object.keys(S.NOMS).forEach(function (c) { ok(S.NOMS[c].length === 18, '18 noms : ' + c); tous = tous.concat(S.NOMS[c]); }); ok(tous.length === N[1].bon && tous.filter(function (x, i) { return tous.indexOf(x) === i; }).length === 72, '72 noms différents'); ok(tous.every(function (x) { return /^[A-Z -]+$/.test(x); }), 'des capitales sans accent'); ok(S.QUI.length === 18 && N[0].bon === 18, 'un métier par nom'); ok(S.NOMS.champ[17] === 'MONGE', 'le dernier nom'); ok(N[2].bon === 600 / 100, 'la lettre vue de loin');
 var p = /noms: V\(0, 0, (\d+)\)/.exec(monde), dist = Math.hypot(54.9 - 1.6, +p[1] - 35.5); ok(dist > 95 && dist < 110, 'la frise est à environ 100 m : ' + dist.toFixed(0)); ok(jeu.indexOf('large(m)') > 0, 'le plan suit le vrai profil');
+
+// les étages
+var X = {}; L.forEach(function (s) { X[s.id] = s.niveaux; }); ok(L.length === 8 && L.map(function (s) { return s.groupe; }).filter(function (g, i, t) { return g !== t[i - 1]; }).length === 4, 'huit secrets, quatre étages');
+ok(Math.round(S.MARCHE * 100) === 18 && Math.round(S.MARCHE * 1000) === 176 && X.escalier[0].bon === 18, 'une marche : ' + S.MARCHE.toFixed(3)); ok(X.escalier[1].bon === 15 * 18, 'escalier 2'); ok(2 * 18 + X.escalier[2].bon === 63, 'escalier 3');
+ok(X.rivets[1].bon === 7 * 20 && Math.abs(S.RIVETS / S.PIECES - 140) < 3, 'rivets 2'); ok(X.rivets[2].bon === 18 * 140 && Math.abs(2520 - S.RIVETS / 1000) < 25, 'rivets 3');
+var chute = function (o, H) { while (o.h < H) S.pasChute(o, .001); return o; }, b = S.BOULES.map(function (k) { return chute(S.boule(k), S.ETAGES[1]); }); ok(Math.abs(b[0].t - b[1].t) < .06 && Math.round(b[0].t) === 5 && b[1].t < b[0].t, 'les deux boules : ' + b.map(function (o) { return o.t.toFixed(2); })); ok(X.chute[2].bon === 40 && 40 * 3.6 === 144, 'chute 3');
+ok([1, 2, 3, 4, 4.5].every(function (a) { return S.limite(S.caisse(a)) > S.CAISSE.douce + .02; }) && [5, 6, 8].every(function (a) { return chute(S.caisse(a), 100).v <= S.CAISSE.douce + .02; }), 'la caisse se pose bien avec 5 m² de toile, pas avec 4,5');
+ok(Math.round(S.horizon(69)) === 30 && Math.abs(S.horizon(276) - 60) < 1 && 4 * 69 === 276 && X.horizon[1].bon === 60 && X.horizon[2].bon === 4 * 276 && Math.abs(S.horizon(1104) - 120) < 2, 'l’horizon'); ok(S.bateau(4) === 0 && S.bateau(30) === 1 && S.bateau(S.TERRE.max) === 2, 'le bateau caché, à moitié, visible');
+ok(Math.abs(S.grandit(40) - .144) < 1e-9 && X.grandir[0].bon === 14 && X.grandir[1].bon === 36 && Math.abs(100 * 10 * S.DILATE - .012) < 1e-9 && X.grandir[2].bon === 144, 'le fer grandit');
+ok(monde.match(/etages\.js\?v=\d+/)[0] === html.match(/etages\.js\?v=\d+/)[0] && (jeu.match(/etages\.js\?v=\d+/g) || []).every(function (v) { return html.indexOf(v) > 0; }), 'même version de etages.js');
 
 // les textes : jamais d'âge, la bonne ponctuation, une réponse parmi les choix
 L.forEach(function (s) { ok(s.niveaux.length === 3, s.id + ' : trois étapes'); s.niveaux.forEach(function (x, i) { ok(x.q && x.aide && x.histoire, s.id + i + ' : textes'); if (x.choix) ok(x.choix.indexOf(x.bon) >= 0, s.id + i + ' : la réponse est proposée'); }); });
