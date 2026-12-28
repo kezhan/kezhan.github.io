@@ -405,7 +405,7 @@ async function limites(b) {
     const fini = await joueMission(p, 4, 0, `localStorage ${nom}`, false);
     await clic(p, '#finPlan'); await dors(300);
     const L = await p.$$eval('.mission', L => L.map(b => [b.disabled, b.classList.contains('faite')]));
-    ok(fini && L[0][1] && !L[1][0] && L[2][0] && (await p.textContent('#compte')) === '3' && p.erreurs.length === 0, `localStorage ${nom} : la mission 1 est comptée, la 2 s'ouvre, l'album garde ses 3 photos` + (p.erreurs.length ? ' — ' + p.erreurs[0] : ''));
+    ok(fini && L[0][1] && !L[1][0] && !L[2][0] && (await p.textContent('#compte')) === '3' && p.erreurs.length === 0, `localStorage ${nom} : la mission 1 est comptée, les autres restent ouvertes, l'album garde ses 3 photos` + (p.erreurs.length ? ' — ' + p.erreurs[0] : ''));
     await p.context().close();
   }
 

@@ -30,6 +30,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | D'autres instruments, la physique du son, l'oreille absolue, les voix | La physique du son, les voix, l’oreille et les musiques du monde faites (« D’où viennent les notes ? », « La voix et l’oreille », « Le tour du monde des musiques », et « Le son » dans la carte des idées, jusqu’à Fourier) ; d’autres instruments à faire : [M1](FAIT.md) |
 | Culture du karaté et des autres sports ; cristaux ; robots en briques | Histoire du karaté, dix sports du monde dans le dojo, le tour du monde des sports et cristaux, physique du sport (« Le secret des champions ») et esprit (« Histoires vraies ») faits le 27/12 : [A6](FAIT.md), [A4](FAIT.md). Robots en briques : [A5](FAIT.md) |
 | Vidéos éducatives ; petits films à la manière de 3Blue1Brown | À faire : [X3](X3.md), [D1](D1.md) |
+| « Tu dois faire en 3D, bien fait » ; « tu dois mettre des tickets pour le graphisme » : d'abord le safari et les dinosaures (27 décembre) | Fait pour les paysages, la marche et les sons, pas encore dans `master` : [GR1](GR1.md) ; ce qui reste à embellir a ses tickets GR |
 | Le graphisme change avec le niveau | À faire : [K3](K3.md) |
 | Quel jeu acheter, les jouets que l'on a | À faire : [V2](V2.md), [V3](V3.md) |
 | Plus de « 4 ans », « 7 ans » : des niveaux | À finir : [D3](FAIT.md) |
