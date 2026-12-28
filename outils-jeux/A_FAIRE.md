@@ -37,7 +37,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## Culture, au-delà du programme
 - [H4](tickets/H4.md) Philosophie
-- [H5](tickets/H5.md) Tableaux, sculptures, monuments
 - [H9](tickets/H9.md) Théâtre, danse, cinéma
 
 ## Musique et empathie
@@ -65,13 +64,15 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [M5](tickets/M5.md) Les cordes, plus loin
+- [H16](tickets/H16.md) Les grandes œuvres : une meilleure photo, un personnage à déplacer
+- [A15](tickets/A15.md) calligraphie, le modèle posé dessine ses pleins et ses déliés
+- [A16](tickets/A16.md) le maître d'écriture, avec de vraies mains
 - [H15](tickets/H15.md) Les grandes musiques : relire un air, en ajouter d’autres
-- [A14](tickets/A14.md) Le maître d'écriture : corriger en posant le modèle sur l'encre
 - [H14](tickets/H14.md) Les grands récits : relire cinq extraits sur le livre, et trouver trois images
 - [K20](tickets/K20.md) Le fil des années : relire les programmes officiels, puis le collège
 - [GR10](tickets/GR10.md) Les animaux du safari vus de près
 - [A4](tickets/A4.md) Le labo des cristaux
 - [GR6](tickets/GR6.md) Philosophie : cinq portraits à poser
 - [Q4](tickets/Q4.md) Les deux sites d'anglais : tout se dit, et se réécoute
-- [M3](tickets/M3.md) Le kiosque des instruments : les cordes
 - [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout

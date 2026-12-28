@@ -1,7 +1,7 @@
 // La lignée « Aller sur l'eau » : la pirogue, la voile, le bateau à vapeur, le porte-conteneurs, et l'autre branche, le sous-marin. Même contrat que calculer.js.
 // Flotter (creuser pour porter), avancer contre le vent en zigzag, avancer sans le vent, rester droit, descendre et remonter.
-import { THREE, M, piece, pave, toile, plat } from './scene.js?v=10';
-import { etiquette, zone, verre, socle, hasard } from './loin.js?v=10';
+import { THREE, M, piece, pave, toile, plat } from './scene.js?v=12';
+import { etiquette, zone, verre, socle, hasard } from './loin.js?v=12';
 const PI = Math.PI, h = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), V = (...a) => new THREE.Vector3(...a), cyl = (r, l, n = 32, r2) => new THREE.CylinderGeometry(r2 === undefined ? r : r2, r, l, n), boule = (r, n = 28) => new THREE.SphereGeometry(r, n, Math.round(n * .7)), tour = (p, n = 40) => new THREE.LatheGeometry(p.map(q => new THREE.Vector2(...q)), n), s1 = (n, mot) => n + ' ' + mot + (n > 1 ? 's' : ''), nb = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0'), muet = m => { m.raycast = () => {}; m.castShadow = m.receiveShadow = false; return m; };
 const envol = (m, S, x, y, z, bosse = .8, ms = 480, o) => { const a = m.position.clone(); return S.geste(ms, u => m.position.set(a.x + (x - a.x) * u, a.y + (y - a.y) * u + Math.sin(u * PI) * bosse, a.z + (z - a.z) * u), o); };
 
@@ -186,4 +186,5 @@ sousmarin.defis = t => {
     t < 1 ? { dire: 'Remonte à la hauteur ' + DE(BETES[j]) + '.', debut: o => o.placer(N[i]), but: va(N[j]) } : { dire: 'Le sous-marin est à ' + 10 * a + ' mètres. Remonte de ' + 10 * r + ' mètres.', debut: o => o.placer(a), but: va(a - r) },
     t < 1 ? { q: ['Pour remonter, que met-on dans les réservoirs ?', 'De l’air', 'De l’eau', 'Des cailloux', 'L’air est léger : il chasse l’eau, et le sous-marin remonte.'] } : t < 3 ? { q: ['Il est à ' + d + ' mètres sous l’eau. Il remonte de ' + m + ' mètres. Où est-il ?', 'À ' + (d - m) + ' mètres', 'À ' + (d + m) + ' mètres', 'À ' + (d - m + 10) + ' mètres', 'Remonter, c’est se rapprocher de zéro : ' + d + ' − ' + m + ' = ' + (d - m) + '.'] } : { q: ['À la surface, l’air appuie avec 1 bar. Dans la mer, on ajoute environ 1 bar tous les 10 mètres. Combien à ' + 10 * k + ' mètres ?', k + 1 + ' bars', k + ' bars', 10 * k + ' bars', '1 bar d’air, plus ' + k + ' bars d’eau : ' + (k + 1) + '.'] }];
 };
+export { bonhomme };      // sert aussi à voler.js
 export default { pirogue, voile, aubes: vapeur, conteneurs, sousmarin };

@@ -1058,6 +1058,42 @@ Lu par extraits de recherche : ces sites ne s'ouvrent pas d'ici. À faire relire
 - Les 39 chansons viennent de `partitions/outils/chansons` par `jeu-instruments/outils/chansons.py` : mêmes notes (déplacées en bloc pour tenir sans dièse ni bémol), mêmes accords, mêmes paroles. Pour Frère Jacques seulement, les deux « sol » graves de la fin sont joués une octave plus haut, comme au niveau 2 du piano. À la flûte, la première phrase se joue dans le ton qui demande le moins de doigts.
 - Dessins et sons faits par le jeu ; le son est de synthèse, et l’accueil le dit.
 
+### Les cordes du kiosque : violon, erhu, guzheng (M3), vérifié le 28 décembre 2026
+« Extrait » : lu dans un extrait de recherche ; ces pages ne s’ouvraient pas depuis la session. Aucune méthode n’a été lue en entier.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Violon, première position en ré : à vide ré, index mi, majeur fa dièse (tout contre l’annulaire), annulaire sol, petit doigt la ; pareil sur la corde de la | confirmé | [Violinspiration](https://violinspiration.com/violin-first-position), [Violin Lounge](https://violinlounge.com/blog/first-notes-you-learn-on-the-violin-as-a-beginner), [MuseScore](https://musescore.com/articles/materials/violin/violin-notes) | extrait |
+| Erhu accordé ré la ; en ré : index mi, majeur fa dièse, annulaire sol, petit doigt la ; sur la corde de la : si, do dièse, ré, mi | confirmé | [Zgmzyq](https://zgmzyq.cn/en/operating-guide/how-to-pull-out-1234567-after-the-erhu-is-tuned-to-da.html), [Tonalics](https://tonalics.com/play/erhu), [Lan Tung](https://www.lantungmusic.com/erhu/for-composers/) (de ré à mi, petit doigt sur la corde de la) | extrait |
+| Guzheng : 21 cordes, ré mi fa dièse la si | confirmé | [Thomann](https://www.thomann.de/ie/artino_marco_polo_chinese_guzheng_ii.htm), [Wikipédia](https://en.wikipedia.org/wiki/Guzheng) | extrait |
+| Guzheng : les cordes de la sont vertes ; sur beaucoup de jeux de cordes, celles de ré sont rouges, ce que le dessin ne montre pas | confirmé | [Thomann, cordes Dunhuang](https://www.thomann.co.uk/dunhuang_type_a_guzheng_strings_set.htm) | extrait |
+| Le sol et le do dièse manquent : la main gauche appuie à gauche du chevalet, sur la corde de fa dièse ou de si | confirmé pour le geste (« fa et ti, en appuyant mi et la ») ; la transposition en ré est faite par nous | [Zgmzyq](https://zgmzyq.cn/en/operating-guide/guzheng-playing-skills.html), [Introduction to Guzheng](https://www.scribd.com/document/261108170/Introduction-to-Guzheng) | extrait |
+
+- Le guzheng du kiosque montre sept cordes sur vingt et une. Le violon, l’erhu et le guzheng jouent la chanson entière un ton plus haut, en ré (au guzheng, là où l’on appuie le moins souvent). `verifier.js` récrit les tableaux de doigtés.
+
+### Les cordes du monde (`jeu-instruments/cordes.html`, M3), vérifié le 28 décembre 2026
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Corde : moitié, l’octave ; deux tiers, la quinte ; quatre fois plus tendue, l’octave ; plus lourde, plus grave (Mersenne, 1636) | confirmé, et recalculé par `outils/verifier-cordes.js` | [Lois de Mersenne](https://www.wikiwand.com/en/articles/Mersenne's_laws) | extrait |
+| Violon : l’archet colle et glisse ; l’âme, un petit bâton, relie les deux tables | confirmé | [UNSW](https://newt.phys.unsw.edu.au/jw/violintro.html) | extrait |
+| Andrea Amati, commande de Charles IX, vers 1560 ; Crémone, patrimoine de l’humanité (2012) | confirmé ; l’année exacte et le nombre d’instruments changent selon les sources | [Met](https://www.metmuseum.org/en/perspectives/amati-family), [Wikipédia](https://en.wikipedia.org/wiki/Andrea_Amati) | extrait |
+| Neuvième Symphonie, Vienne, 7 mai 1824 ; l’air de la joie commence aux cordes graves | confirmé | [Orchestre de Cleveland](https://www.clevelandorchestra.com/works/symphony-no-9-in-d-minor-op-125-choral) | extrait |
+| Torres, guitare de 1862 au dos et aux côtés de papier mâché, musée de la musique de Barcelone | confirmé ; ce qu’il voulait prouver est une tradition, dite « on raconte » | [Wikipédia](https://en.wikipedia.org/wiki/Antonio_de_Torres_Jurado), [Cumpiano](https://cumpiano.com/torres-cardboard-guitar) | extrait |
+| Harpe : 47 cordes, 7 pédales, do rouges, fa noirs ou bleus, sur l’épaule droite, sans le petit doigt ; Érard, 1810 | confirmé | [Philharmonia](https://philharmonia.co.uk/resources/instruments/harp/), [VSL](https://www.vsl.co.at/en/Harp/Range) | extrait |
+| Hochbrucker et les pédales, vers 1720 | les sources divergent : 1697 pour l’une | [Harpe à pédales](https://wikiwand.com/en/Pedal_harp) | extrait |
+| Cristofori, vers 1700 ; piano de 1720, 54 touches ; environ 230 cordes sur un piano d’aujourd’hui | confirmé | [Met](https://www.metmuseum.org/en/essays/the-piano-the-pianofortes-of-bartolomeo-cristofori-1655-1731), [Merriam](https://www.merriammusic.com/pianos/how-many-piano-keys-strings/) | extrait |
+| Kora : 21 cordes (11 à gauche, 10 à droite), pouces et index, calebasse et peau ; familles de jalis ; Sona Jobarteh, première femme de ces familles à en faire son métier, et son école en Gambie | confirmé | [Kora](https://en.wikipedia.org/wiki/Kora_(instrument)), [CBS](https://www.cbsnews.com/news/kora-west-african-instrument-60-minutes-2022-11-13/), [Reverb](https://reverb.com/news/dawda-jobarteh-explains-the-kora) | extrait |
+| Oud : 11 cordes, do fa la ré sol do, sans frettes, joué avec une risha (plume) ; « al-ʿoud », le bois, a donné « luth » | confirmé | [Maqam World](https://maqamworld.com/en/instr/oud.php), [Wikipédia](https://en.wikipedia.org/wiki/Oud) | extrait |
+| Sitar : 18 à 20 cordes, 6 ou 7 jouées, 11 à 13 qui répondent ; mizrab à l’index | confirmé ; le nombre de frettes, non | [Wikipédia](https://en.wikipedia.org/wiki/Sitar), [Darbar](https://darbar.org/the-sitar-and-surbahar-indias-most-famous-instrument-and-its-bass-cousin/) | extrait |
+| Erhu : deux cordes, les crins entre elles, caisse à six ou huit côtés, sur la cuisse gauche, peau de python | confirmé | [Wikipédia](https://en.wikipedia.org/wiki/Erhu), [Huqin](https://en.wikipedia.org/wiki/Huqin) | extrait |
+| Li Si décrit le zheng à Qin, 237 avant notre ère | confirmé | [Zgmzyq](https://www.zgmzyq.cn/en/information/the-origin-and-development-history-of-guzheng.html), [Guzheng Alive](https://guzhengalive.squarespace.com/guzheng-history) | extrait |
+| Morin khuur : deux cordes de crin, tenu entre les jambes, patrimoine de l’humanité (2008) ; Sükhe est une légende, et dite ainsi | confirmé | [Unesco](https://ich.unesco.org/en/RL/traditional-music-of-the-morin-khuur-00068), [Wikipédia](https://en.wikipedia.org/wiki/Morin_khuur) | extrait |
+| Berimbau : petit doigt sous la boucle, pierre, baguette, caxixi ; il mène la ronde ; proche du hungu d’Angola | confirmé ; l’origine précise est discutée | [Wikipédia](https://en.wikipedia.org/wiki/Berimbau), [KCRW](https://www.kcrw.com/stories/the-berimbau-brazils-most-unusual-instrument) | extrait |
+
+- **De mémoire, à relire** : la pique du violoncelle ; le nom « âme » ; Pythagore (dit comme une légende) ; les variations de Mozart K. 265 ; « Ce n’est qu’un au revoir » au violon ; les erhus à peau de synthèse ; la quarte du morin khuur (une seule source).
+- Les sons sont calculés (`fabrique.js`, `cordes-son.js`), jamais enregistrés, et la page le dit. `outils/ecouter-cordes.js` mesure leur justesse, les battements, les clics et la saturation.
+- Dessins faits par nous, d’après ces descriptions ; aucun musicien de ces traditions ne les a relus.
+
 ## Le labo des cristaux (`jeu-cristaux`)
 
 « Extrait » : lu dans les résultats d’une recherche, la page elle-même n’a pas été ouverte. Le verifier du jeu refait les comptes et refait pousser les verres avec plusieurs hasards.
@@ -2473,6 +2509,25 @@ Lu en résumé de recherche, pas page entière.
 - GPS : premier satellite en 1978, pleine capacité déclarée le 27 avril 1995 (U.S. Air Force) ; la NASA écrit 1993 : https://media.defense.gov/2023/Feb/10/2003159890/-1/-1/1/GPS%20FACTSHEET.PDF . Gladys West : https://spectrum.ieee.org/gladys-west-hidden-figure-gps
 - Calculé : 360 ÷ 24 = 15° par heure ; 4 s font 1 minute d’angle, soit 1 mille marin (1 852 m) à l’équateur ; la lumière fait 300 km en 1 ms.
 
+## Les grandes œuvres (`jeu-grandes-oeuvres`), vérifié le 28 décembre 2026
+
+**Les images.** Onze œuvres, toutes de vraies images, regardées une par une. Celles du Cleveland Museum of Art et de l’Art Institute of Chicago ont été prises chez eux, sous licence CC0. Les autres sont lues dans `jeu-films/vraies` et `jeu-musee/vraies`, avec leur crédit, sans copie. Aucune œuvre encore protégée. **Les faits** ont été lus dans des extraits de recherche web, jamais en page entière. Les lignes à suivre et les détails à trouver sont notre regard : ils ont été posés sur l’image à la main, puis contrôlés à l’œil.
+
+- **La grande vague** (Hokusai). Image : `jeu-films`. Faits confirmés : lettre 676 de Van Gogh à Theo, 8 septembre 1888, les vagues sont des griffes, le bateau est pris (vangoghletters.org) ; le prix d’un bol de nouilles (British Museum) ; des milliers de tirages, nombre incertain ; barques qui portaient le poisson à Edo. Discuté : l’influence sur *La Nuit étoilée* (The Art Newspaper).
+- **Rue de Paris, temps de pluie** (Caillebotte, 1877). Image : artic.edu/artworks/20684, CC0. Faits confirmés : montrée à l’exposition impressionniste de 1877 ; legs de 1894, une quarantaine d’œuvres acceptées (musee-orsay.fr). Discuté : l’aide d’une photo ou d’une chambre claire. La mesure de la dame du fond est prise sur l’image.
+- **Le bain de l’enfant** (Mary Cassatt, 1893). Images : artic.edu/artworks/111442 et /24007 (Utamaro, *Mère et enfant*, pour comparer), CC0. Faits confirmés : invitée par Degas en 1877 ; estampes japonaises vues à l’École des Beaux-Arts en 1890 ; achetée par Chicago en 1910 (AIC, smarthistory.org).
+- **Saint Pierre et le coq** (Georges de La Tour, 1645). Image : clevelandart.org/art/1951.454, CC0. Faits confirmés : le peintre oublié, retrouvé en 1915 par Hermann Voss (Wikipédia). Les deux lumières sont ce que l’on observe sur la toile ; les éteindre est un calcul de la page, et non une image du musée.
+- **La nuit étoilée** (Van Gogh, 1889). Image : `jeu-films`. Faits confirmés : lettre à Émile Bernard du 7 juin 1888 (themorgan.org) ; couleurs complémentaires (vangoghmuseum.nl). Discuté : « un seul tableau vendu » (*La Vigne rouge*, Anna Boch, 1890).
+- **Shiva, seigneur de la danse** (pays tamoul, vers l’an 1000). Images : clevelandart.org/art/1930.331, CC0, trois points de vue. Faits confirmés : porté en procession, habillé et fleuri (smarthistory.org) ; le nain est l’ignorance, le pied levé la délivrance (AIC) ; acheté en 1930.
+- **Le poteau du palais** (Olowe d’Isè). Images : artic.edu/artworks/102611, CC0, trois points de vue. Faits confirmés : palais d’Ikere, 1910 à 1914 ; la première épouse derrière le roi ; la porte montrée à Wembley en 1924, échangée contre un trône fait en Angleterre, au British Museum (Smithsonian).
+- **La proue de la pirogue** (māori). Images : clevelandart.org, CC0, quatre points de vue. Faits confirmés : les spirales reprennent le tatouage (Cleveland) ; le moko dit la famille, chacun est unique (Pitt Rivers Museum, NGA) ; yeux en coquille de pāua (Te Ara).
+- **La tunique aux visages** (Pérou, Wari). Image : clevelandart.org, CC0. Faits confirmés : jusqu’à une trentaine de kilomètres de fil, cochenille (metmuseum.org) ; tisserands inconnus (Dumbarton Oaks).
+- **La rivière en fête** (Zhang Zeduan, début du 12e siècle). Image : `jeu-films`. Faits confirmés : 25,5 cm sur 5,25 m, musée du Palais à Pékin. Discuté : le nombre de personnages, 814 est souvent cité (smarthistory.org) ; le sens du titre (Harvard).
+- **Le pont du Gard**. Image : `jeu-musee`. Faits confirmés : 50 km, 12,6 m de descente, 48,77 m de haut, pierres à sec sauf en haut, patrimoine mondial ; le lièvre et le diable, donné comme une légende (pontdugard.fr). L’arche à monter est un dessin, avec onze pierres : elle n’est pas une copie d’une arche du pont.
+
+**Œuvres montrées seulement pour comparer** : *La Jeune Fille à la perle*, la Victoire de Samothrace, la tête d’Ife, une maison ndébélé, Great Zimbabwe, avec les images et les crédits de `jeu-films` et de `jeu-musee`.
+**De mémoire**, sans extrait : les 3 776 m du Fuji ; Cassatt qui achète des estampes et apprend à graver ; Hokusai qui change de nom ; Van Gogh qui couvre ses murs d’estampes ; le moko longtemps méprisé ; des temples d’Inde qui retrouvent leurs statues, des musées qui en rendent ; la peinture ndébélé apprise de mère en fille ; Great Zimbabwe et les ancêtres des Shona ; l’oiseau et les visages d’une couronne yoruba ; la signature et la date de La Tour ; les pierres romaines marquées de chiffres ; le sens de lecture de droite à gauche ; l’image fantôme dans l’œil ; le rouleau que l’on déroule d’une main à l’autre.
+
 ## Les grandes musiques (`jeu-grandes-musiques`), vérifié le 28 décembre 2026
 
 Deux sortes de preuves. **Les notes** viennent de partitions déjà codées, livrées avec la bibliothèque libre `music21` 10.5.3 (dossier `corpus`), lues par un programme : aucune n’a été écrite à l’oreille. **Les faits** ont été lus dans des extraits de recherche web, jamais en page entière. Aucun enregistrement : tous les sons sont calculés dans la page, et le jeu le dit.
@@ -2533,6 +2588,19 @@ Pour tout relire : télécharger les cinq PDF, `pdftotext`, puis `node jeu-notio
 - Drebbel, vers 1620, et le Trieste, 1960 (« près de 11 kilomètres ») : https://www.history.com/articles/9-groundbreaking-early-submarines et https://www.history.navy.mil/content/history/museums/nmusn/explore/prior-exhibits/2020/trieste.html . On ne sait pas bien comment Drebbel plongeait : la carte ne le dit pas.
 - Calculé : 1 bar de plus tous les 10 mètres d’eau (environ) ; conteneur de 20 pieds, 6,06 m, arrondi à 6 m.
 
+## « Garder la musique » (`cartes/objets/musique.js`, 28/12/2026)
+- Guido d’Arezzo, premier usage régulier des lignes de la portée, Micrologus vers 1026, noms ut ré mi fa sol la : https://en.wikipedia.org/wiki/Guido_of_Arezzo et https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Guido_of_Arezzo . Il s’appuie sur des travaux plus anciens. « Vers 1025 » : date habituelle, pas un acte daté.
+- Hymne hourrite n° 6, Ougarit, vers 1400 av. J.-C., « plus ancienne œuvre notée à peu près complète » ; plusieurs lectures modernes existent : https://www.worldhistory.org/video/630/the-oldest-known-melody-hurrian-hymn-no6---c1400-b/ et https://www.history.com/articles/oldest-song-in-the-world
+- Banu Musa, Bagdad, vers 850, flûte automatique à cylindre à picots : https://www.historyofinformation.com/detail.php?entryid=699
+- Antoine Favre, lames d’acier, Société des Arts de Genève, début 1796 : https://www.musikautomaten.ch/dam/fr/sd-web/ShQ0MgzlbL3j/klangkunst_-_pionierzeitblueteunduntergangderschweizermusikdosen.pdf
+- Edison, 1877, « Mary had a little lamb », feuille d’étain (le 12 août est la date souvent donnée, la machine marche en décembre) : https://www.nps.gov/edis/learn/historyculture/origins-of-sound-recording-edisons-path-to-the-phonograph.htm et https://www.loc.gov/item/today-in-history/august-12/
+- Scott de Martinville, 1857 et 1860, relu en 2008 : https://www.npr.org/2008/03/27/89148959/sound-recording-predates-edison-phonograph
+- Berliner, disque plat à sillon latéral, 1887 : https://www.dpma.de/en/explore/milestones/inventions-that-made-history/gramophone
+- Disque compact, 44 100 mesures par seconde et par oreille, octobre 1982 au Japon : https://en.wikipedia.org/wiki/Compact_disc
+- Poulsen, 1898, fil d’acier : https://www.computerhistory.org/storageengine/poulsen-records-voice-on-magnetic-wire/ . Pfleumer, 1927 ou 1928 selon les sources : https://tuev-nord.de/explore/en/innovation/a-brief-history-of-sound-recording-part-2
+- Halim El-Dabh, Le Caire, vers 1944 : https://en.wikipedia.org/wiki/Halim_El-Dabh (date discutée ; la carte dit « l’une des toutes premières »).
+- De mémoire, à recouper : 19 centimètres de bande par seconde (vitesse courante des magnétophones), la 440, disques à 33, 45 et 78 tours, oreille jusqu’à 20 000 vibrations environ. Les sons sont tous calculés par le jeu.
+
 ## Le cahier, histoire-géographie du CP au CM2 (`jeu-programme/exos-hg.js`, `exos-hg2.js`), vérifié le 28 décembre 2026
 **Le texte officiel n’a pas été ouvert** : education.gouv.fr ne répond pas depuis nos sessions. Tout ce qui suit vient d’extraits rendus par la recherche web, ou de sites qui résument le texte. Dans les données, chaque ligne porte `extrait: true` et dit « À relire dans le texte officiel ». Aucune ligne n’est une citation relue mot pour mot.
 
@@ -2579,6 +2647,15 @@ Les histoires derrière les mots :
 | « Euro » proposé par Germain Pirlot, 1995 | confirmé | [Conseil de l’UE](https://www.consilium.europa.eu), [Wikipédia](https://en.wikipedia.org/wiki/Germain_Pirlot) | extrait |
 
 **De mémoire, à recouper** : l’origine des mots « génocide » (Raphael Lemkin, 1944), « menhir », « alphabet », « Moyen Âge », juillet et aout ; les dates simples des exercices (règnes, guerres, traités, lois de 1841, 1864, 1884 et 1974, inventions). `outils/refaire-hg.js` refait chaque réponse depuis une liste de faits écrite à part, mais par la même main : il attrape les fautes de frappe et les doubles réponses, pas une erreur de savoir.
+
+## « Voler » (`cartes/objets/voler.js`, 28/12/2026)
+- Cerf-volant, Chine, premières traces écrites vers 200 av. J.-C. ; signaux et distances : https://blogs.loc.gov/folklife/2017/03/kites-rise-on-the-wind/ , https://www.guinnessworldrecords.com/world-records/760239-first-kites , https://www.kite.org/about-kites/history-of-kites/ . L’oiseau de bois de Lu Ban : tradition discutée, la carte le dit.
+- Versailles, 19 septembre 1783 (mouton, canard, coq), puis 21 novembre, 25 minutes : https://en.chateauversailles.fr/discover/history/key-dates/first-hot-air-balloon-flight et https://www.aps.org/apsnews/2006/11/this-month-in-physics-history
+- Lilienthal, plus de 2 000 vols, 1891-1896, jusqu’à 800 pieds : https://lemelson.mit.edu/resources/otto-lilienthal et https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/197546/gliding-pioneer-otto-lilienthal/ . Cayley : https://www.history.com/articles/6-little-known-pioneers-of-aviation
+- Wright, 17 décembre 1903 : 120 pieds (36 m) en 12 secondes, puis 852 pieds en 59 secondes : https://www.nasa.gov/image-article/120th-anniversary-of-the-first-powered-controlled-flight/ et https://www.smithsonianeducation.org/educators/lesson_plans/wright/first_flight.html . Ailes tordues, cerf-volant de 1899 : https://www.nasa.gov/aeronautics/aeronautics-stem/bga/wing-warping/
+- Cornu, 13 novembre 1907, vol discuté ; Sikorsky, VS-300, 14 septembre 1939 : https://migflug.com/afterburner/who-invented-the-helicopter-leonardo-cornu-breguet-focke-sikorsky/ et https://en.wikipedia.org/wiki/Cornu_helicopter
+- Ingenuity, 19 avril 2021, tissu des frères Wright, 2 400 tours par minute environ contre 450 à 500 sur Terre : https://www.jpl.nasa.gov/news/nasas-ingenuity-mars-helicopter-succeeds-in-historic-first-flight/ et https://www.cbsnews.com/news/mars-ingenuity-helicopter-nasa-maiden-flight/
+- Simplifié pour le jeu, et non mesuré : le fil à 30 degrés par vent léger (la moitié de la hauteur) et à 53 degrés par vent fort (le triangle 3, 4, 5) ; un feu par animal ; 4 mètres pour 1 mètre avec l’aile bombée, 2 avec l’aile plate ; l’hélicoptère qui décolle à 2. De mémoire, à recouper : 40 pour 1 chez les très bons planeurs, petit rotor environ 5 fois plus rapide. Calculé : environ 250 grammes portés par mètre cube d’air chauffé vers 100 degrés.
 
 ## La calligraphie corrigée : la plume, le pinceau, 永 (`ecriture/`, `jeu-ecriture/belle.html`), ticket A15
 

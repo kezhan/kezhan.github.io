@@ -1,7 +1,7 @@
 // La lignée « Voir petit » : la loupe, la bille de verre, le microscope à deux verres, les électrons, et l'autre branche, la pointe qui sent les atomes. Même contrat que calculer.js.
 // La vue ronde (loin.js) montre ce que l'on voit ; sous elle, le calcul du grossissement.
-import { THREE, M, piece, pave, toile } from './scene.js?v=10';
-import { regard, etiquette, flouter, couche, zone, verre, socle, rayon, hasard } from './loin.js?v=10';
+import { THREE, M, piece, pave, toile } from './scene.js?v=12';
+import { regard, etiquette, flouter, couche, zone, verre, socle, rayon, hasard } from './loin.js?v=12';
 const PI = Math.PI, h = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), un = l => l[h(0, l.length - 1)], cyl = (r, l, n = 36, r2) => new THREE.CylinderGeometry(r2 === undefined ? r : r2, r, l, n), boule = (r, n = 32) => new THREE.SphereGeometry(r, n, Math.round(n * .7)), tour = (p, n = 48) => new THREE.LatheGeometry(p.map(q => new THREE.Vector2(...q)), n), V = (...a) => new THREE.Vector3(...a);
 const rond = (x, a, b, r, c) => { x.fillStyle = c; x.beginPath(); x.arc(a, b, r, 0, 7); x.fill(); }, oval = (x, a, b, r, s, c, t = 0) => { x.fillStyle = c; x.beginPath(); x.ellipse(a, b, r, s, t, 0, 7); x.fill(); }, bombe = (x, a, b, r, c, o = 'rgba(0,0,0,.35)') => { const g = x.createRadialGradient(a - r * .35, b - r * .4, r * .1, a, b, r); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(.4, 'rgba(255,255,255,0)'); g.addColorStop(1, o); rond(x, a, b, r, c); rond(x, a, b, r, g); };
 const dodo = f => { const c = document.createElement('canvas'); c.width = c.height = 512; f(c.getContext('2d')); return c; }, faux = (i, n) => [h(1, 3), h(4, 7)][i] + n;

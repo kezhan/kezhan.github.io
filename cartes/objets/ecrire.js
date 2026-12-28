@@ -1,5 +1,5 @@
 // La lignée « Écrire » : la tablette d'argile, la plume et l'encre, les lettres mobiles, la machine à écrire, le texte en nombres. Même contrat que calculer.js.
-import { THREE, M, piece, pave, toile, mot, plat } from './scene.js?v=10';
+import { THREE, M, piece, pave, toile, mot, plat } from './scene.js?v=12';
 const PI = Math.PI, h = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), un = l => l[h(0, l.length - 1)], cyl = (r, l, n = 32, r2) => new THREE.CylinderGeometry(r2 === undefined ? r : r2, r, l, n), tour = (p, n = 40) => new THREE.LatheGeometry(p.map(q => new THREE.Vector2(...q)), n), s1 = (n, m) => n + ' ' + m + (n > 1 ? 's' : ''), P = '"Baloo 2", system-ui';
 const zone = (geo, g, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); m.position.set(x, y, z); m.userData.g = g; return m; };
 const melange = l => { l = l.slice(); for (let i = l.length - 1; i > 0; i--) { const j = h(0, i); [l[i], l[j]] = [l[j], l[i]]; } return l; };
