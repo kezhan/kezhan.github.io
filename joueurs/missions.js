@@ -46,6 +46,8 @@
     ['seance', 'escalade', 'Bien grimper toute la séance', 10, 'grimpeur', 'Bois de l’eau et repose tes bras entre deux voies.'],
     ['voie', 'escalade', 'Aller en haut d’une voie', 15, 'sommet', 'Pousse sur tes jambes, garde les bras tendus.'],
     ['couleur', 'escalade', 'Réussir une voie plus dure', 25, 'prises', 'Regarde le chemin d’en bas avant de partir.'],
+    ['poteau', 'escalade', 'Monter sur un poteau', 15, 'grimpeur', 'Une prise à gauche, une à droite. Serre-le près de toi.'],
+    ['peur', 'escalade', 'Monter un peu plus haut que ma peur', 15, 'sommet', 'Même une seule prise de plus. Souffle, puis choisis.'],
     ['bloc', 'escalade', 'Réussir un bloc', 10, 'bloc', 'Pense à la descente : on retombe pieds joints, genoux pliés.'],
     ['reessayer', 'escalade', 'Tomber et réessayer', 10, 'corde', 'Tomber, c’est normal. Change un seul geste et repars.'],
     ['echauffer', 'escalade', 'Bien m’échauffer', 5, 'baskets', 'Les poignets, les épaules, les hanches.'],
