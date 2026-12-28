@@ -1,0 +1,29 @@
+/* L'accueil de l'aéroport (accueil.js) : le titre est un afficheur à volets ; les entrées sont les panneaux jaunes qu'on suit dans un aéroport. */
+.lieu h1 { padding: .1em .7em .16em; border-radius: 8px; font-size: clamp(21px, calc(var(--k) * 30), 46px); line-height: 1.1; white-space: nowrap; color: #fff; letter-spacing: .01em;
+  background: linear-gradient(#2a3f58 0 49%, #0f1c2b 49% 51.500%, #1d2f45 51.500%); box-shadow: 0 0 0 4px #0f1c2b, 0 9px 16px rgba(60, 30, 60, .35); }
+.lieu.debout h1 { font-size: calc(var(--k) * 25); }
+.lieu .plaque { align-self: center; padding: 8px 18px 11px; border-radius: 10px; background: #ffc93c; color: #22364d; box-shadow: 0 0 0 4px #22364d, 0 10px 16px rgba(30, 20, 50, .4); }
+.lieu .plaque b { font-size: clamp(20px, calc(var(--k) * 27), 34px); color: #22364d; }
+.lieu .plaque .jouer { background: #22364d; color: #fff; } .lieu .plaque .jouer::before { border-left-color: #ffc93c; }
+.lieu .plaque .ou { color: #22364d; }
+.lieu.debout .plaque { width: 100%; min-height: calc(var(--k) * 116); padding: 7px 8px 10px; } .lieu.debout .plaque b { font-size: calc(var(--k) * 24); } .lieu.debout .porte { justify-content: flex-end; }
+.lieu.debout .plaque .va { flex-wrap: wrap; row-gap: 0; }
+.lieu .porte:focus-visible { outline: none; } .lieu .porte:focus-visible .plaque { outline: 4px solid #fff; outline-offset: 5px; }
+/* comme les feux d'approche : la lumière court d'un bord à l'autre du panneau */
+.lieu .plaque::before { content: ""; position: absolute; left: 10px; right: 10px; bottom: 4px; height: 4px; border-radius: 2px; background: radial-gradient(circle, #b93c33 0 2px, transparent 2.400px) 0 0 / 14px 4px; -webkit-mask: linear-gradient(90deg, transparent, #000 45%, #000 55%, transparent) 150% 0 / 60% 100% no-repeat; mask: linear-gradient(90deg, transparent, #000 45%, #000 55%, transparent) 150% 0 / 60% 100% no-repeat; animation: approche 2.4s linear infinite; }
+@keyframes approche { from { -webkit-mask-position: -150% 0; mask-position: -150% 0; } to { -webkit-mask-position: 250% 0; mask-position: 250% 0; } }
+
+.decolle { animation: decolle 22s ease-in infinite -9s; } @keyframes decolle { 0% { transform: translate(calc(var(--k) * -300), calc(var(--k) * 190)) scale(.35); opacity: 0; } 6% { opacity: 1; } 60%, 100% { transform: translate(calc(var(--k) * 620), calc(var(--k) * -190)) scale(1.1); } }
+.oiseau { animation: plane 9s ease-in-out infinite; } @keyframes plane { 50% { transform: translate(calc(var(--k) * 46), calc(var(--k) * -14)); } } .oiseau.vif { animation: filer 1.6s ease-in; } @keyframes filer { 70% { transform: translate(calc(var(--k) * 420), calc(var(--k) * -190)); } 71%, 100% { transform: none; } }
+.flotte { animation: flotte 6s ease-in-out infinite; } @keyframes flotte { 50% { transform: translateY(-3.500%) rotate(.8deg); } } .flotte.vif { animation: envol 1.6s ease-in-out; } @keyframes envol { 50% { transform: translateY(-15%); } }
+.flamme { opacity: 0; } .flamme2 { animation: flamme2 1.1s ease-in-out infinite; } @keyframes flamme2 { 50% { opacity: .35; } } .flotte .flamme { mix-blend-mode: screen; } .flotte.vif .flamme { opacity: .8; }
+.feu { animation: feu 1.8s steps(1) infinite; } @keyframes feu { 55% { opacity: .2; } }
+.faisceau { opacity: 0; transform-origin: 77px 8px; } .vif .faisceau { opacity: 1; animation: tourne 1.6s linear; } @keyframes tourne { from { transform: rotate(-20deg); } to { transform: rotate(200deg); } }
+.volet { transform-box: fill-box; transform-origin: 50% 50%; } .vif .volet { animation: volet .5s linear; } .vif .v1 { animation-delay: .12s; } .vif .v2 { animation-delay: .24s; } .vif .v3 { animation-delay: .36s; } @keyframes volet { 25% { transform: scaleY(.05); } 50% { transform: none; } 75% { transform: scaleY(.05); } }
+.monte { animation: monte 4s linear infinite; } @keyframes monte { from { transform: none; opacity: 0; } 10%, 88% { opacity: 1; } to { transform: translate(calc(var(--k) * var(--dx)), calc(var(--k) * var(--dy))); opacity: 0; } }
+.vif .tremble { animation: trembleA .14s linear 11; } @keyframes trembleA { 50% { transform: translateY(-2px); } }
+.lieu .vit { transform-origin: 50% 95%; animation: dandine 3s ease-in-out infinite; } @keyframes dandine { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1.4deg); } }
+.vit .joie { display: none; } .vit.vif .joie { display: inline; } .vit.vif .calme { display: none; }
+.baton { transform-box: fill-box; transform-origin: 50% 100%; } .vif .baton { animation: guide .5s ease-in-out 3; } .vif .baton.d { animation-name: guideD; } @keyframes guide { 50% { transform: rotate(38deg); } } @keyframes guideD { 50% { transform: rotate(-38deg); } }
+.vif .saut { animation: sautA .6s; } @keyframes sautA { 40% { transform: translateY(-18px); } }
+@media (orientation: portrait) and (max-height: 720px) { .lieu .plaque .quoi { display: none; } }

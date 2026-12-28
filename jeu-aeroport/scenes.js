@@ -28,7 +28,13 @@
       return '<g data-id="' + id + '" tabindex="0" role="button" aria-label="' + esc(nom) + '" class="prise ' + (cls || '') + '"><rect class="zone" x="' + n(x - ax) + '" y="' + n(y - ay) + '" width="' + n(w + 2 * ax) + '" height="' + n(h + 2 * ay) + '" rx="14"/>' + dedans + '</g>';
     }
     function Zc(id, nom, cx, cy, w, h, dedans, cls) { return Z(id, nom, cx - w / 2, cy - h / 2, w, h, dedans, cls); }
-    function sol(w, h, y, coul, coul2) { return '<rect x="0" y="' + n(y) + '" width="' + n(w) + '" height="' + n(h - y + 2) + '" fill="' + (coul || C.herbe) + '"/><path d="M0 ' + n(y) + 'H' + n(w) + '" stroke="' + (coul2 || C.herbe2) + '" stroke-width="4"/>'; }
+    // la campagne au bout de la piste : deux rangs de collines dans la brume, puis l'herbe, tondue en bandes
+    function sol(w, h, y, coul, coul2) {
+      var i, m = Math.min(46, y * 0.16), s = '<path d="M0 ' + n(y) + 'V' + n(y - m) + 'Q' + n(w * 0.16) + ' ' + n(y - m * 1.9) + ' ' + n(w * 0.36) + ' ' + n(y - m * 0.9) + 'T' + n(w * 0.7) + ' ' + n(y - m) + 'T' + n(w) + ' ' + n(y - m * 1.2) + 'V' + n(y) + 'z" fill="#a9cfe0"/>' +
+        '<path d="M0 ' + n(y) + 'V' + n(y - m * 0.4) + 'Q' + n(w * 0.24) + ' ' + n(y - m) + ' ' + n(w * 0.5) + ' ' + n(y - m * 0.36) + 'T' + n(w) + ' ' + n(y - m * 0.5) + 'V' + n(y) + 'z" fill="#9ccfa2"/>' + '<rect x="0" y="' + n(y) + '" width="' + n(w) + '" height="' + n(h - y + 2) + '" fill="' + (coul || C.herbe) + '"/>';
+      for (i = -3; i < 4; i += 2) s += '<path d="M' + n(w * (0.5 + i * 0.12)) + ' ' + n(y) + 'h' + n(w * 0.12) + 'L' + n(w * (0.5 + (i + 1) * 0.2)) + ' ' + n(h) + 'h-' + n(w * 0.2) + 'z" fill="#fff" opacity=".12"/>';
+      return s + '<path d="M0 ' + n(y) + 'H' + n(w) + '" stroke="' + (coul2 || C.herbe2) + '" stroke-width="4"/>';
+    }
     function nuages(w, h, dx) {
       var t = Math.min(w, h) * 0.2, s = '';
       [[0.14, 0.16, 1], [0.58, 0.1, 0.7], [0.86, 0.3, 0.85]].forEach(function (k) { var x = ((k[0] * w + (dx || 0) * k[2]) % (w + t) + w + t) % (w + t) - t / 2; s += '<g transform="translate(' + n(x) + ' ' + n(k[1] * h) + ') scale(' + n(t * k[2] / 100) + ') translate(-50 -50)" opacity=".8"><path d="M24 78c-12 0-20-8-20-18c0-9 7-16 16-17c2-14 14-23 28-23c13 0 23 7 27 18c11 0 21 8 21 20c0 11-9 20-21 20z" fill="#fff"/></g>'; });

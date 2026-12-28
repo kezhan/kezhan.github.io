@@ -115,7 +115,7 @@
     document.body.dataset.ecran = nom;
     ['accueil', 'hall', 'jeu', 'fete'].forEach(function (k) { $('#' + k).hidden = k !== nom; });
     $('#maison').hidden = nom === 'accueil';
-    $('#redire').hidden = nom !== 'jeu' && (age !== 4 || nom === 'accueil');   // à 4 ans, la carte et la fête se réécoutent aussi
+    $('#redire').hidden = nom !== 'jeu' && nom !== 'accueil' && age !== 4;   // l'accueil se réécoute, et à 4 ans la carte et la fête aussi
     $('#ou').hidden = nom !== 'jeu';
   }
   /* ───────── trois séries, et le niveau qui suit l'enfant (joueurs.js) ───────── */
@@ -134,8 +134,9 @@
   function estFait(a) { return memo.fait[age].indexOf(a.id) >= 0; }
   function ouvert() { return true; }      // tout est ouvert d’emblée ; la mission conseillée brille, rien n’est à débloquer
 
+  var BONJOUR = 'Bonjour\u00a0! Je suis Pilou, le pilote. Mes ailes sont trop petites pour voler, alors je conduis des avions. Va à la montgolfière, ou à la tour de contrôle.';
   function accueil() {
-    toutArreter(); jeu.d = null;
+    toutArreter(); jeu.d = null; hors = BONJOUR;
     [4, 7].forEach(function (p) { var a = serieDe(p); $('#age' + p + ' .ou').textContent = memo.fait[a].length + ' / ' + A.ACT[a].length; });
     montrer('accueil');
   }
@@ -392,11 +393,8 @@
     if (document.hidden) { if (window.speechSynthesis) speechSynthesis.cancel(); if (ctx && ctx.state === 'running') ctx.suspend(); } else if (ctx && ctx.state === 'suspended') ctx.resume();
   });
 
-  // les portes de l'accueil : un dessin par âge, et Pilou entre les deux
-  $('#age4 .dessin').innerHTML = D.svg(D.act.ballon);
-  $('#age7 .dessin').innerHTML = D.svg(D.act.forces);
-  $('#accueil .chef').innerHTML = D.pilou('');
   majSon();
+  AccueilAeroport({ sons: sons, note: note, audio: audio, dire: dire, bonjour: function () { direHors(BONJOUR); } });
   A.jeu = jeu; A.memo = memo;
   accueil();
 })();

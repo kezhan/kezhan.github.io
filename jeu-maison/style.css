@@ -19,14 +19,8 @@ svg { display: block; width: 100%; height: 100%; overflow: visible; }
 p, h1, h2 { margin: 0; }
 :focus-visible { outline: max(3px, calc(var(--u) * .4)) solid var(--bleu2); outline-offset: 2px; }
 
-/* ───────── le décor : le papier peint de la maison, et son parquet ───────── */
-#decor { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
-.mur { position: absolute; inset: 0; background:
-  radial-gradient(circle at 50% 50%, rgba(239, 99, 81, .10) 0 calc(var(--u) * .7), transparent calc(var(--u) * .75)) 0 0 / calc(var(--u) * 9) calc(var(--u) * 9),
-  radial-gradient(circle at 50% 50%, rgba(59, 184, 176, .10) 0 calc(var(--u) * .7), transparent calc(var(--u) * .75)) calc(var(--u) * 4.5) calc(var(--u) * 4.5) / calc(var(--u) * 9) calc(var(--u) * 9),
-  linear-gradient(#fff5e3, #fbe6c8); }
-.sol { position: absolute; left: 0; right: 0; bottom: 0; height: 10%; background: repeating-linear-gradient(90deg, #dba86c 0 calc(var(--u) * 11.6), #c8935a calc(var(--u) * 11.6) calc(var(--u) * 12)); border-top: calc(var(--u) * .9) solid #fff; box-shadow: 0 calc(var(--u) * -.5) 0 rgba(0, 0, 0, .06); }
-body[data-ecran="jeu"] .sol, body[data-ecran="defis"] .sol { display: none; }
+/* ───────── le décor : dessiné dans dedans.js ───────── */
+#decor { position: fixed; inset: 0; pointer-events: none; overflow: hidden; background: #ffe4b8; }
 
 /* ───────── la barre du haut ───────── */
 #barre { position: fixed; z-index: 30; top: calc(var(--haut) + var(--u) * 1.1); left: calc(var(--u) * 1.4); right: calc(var(--u) * 1.4); display: flex; align-items: center; gap: calc(var(--u) * 1.1); pointer-events: none; }
@@ -69,21 +63,6 @@ main > section { position: absolute; inset: 0; padding: calc(var(--haut) + var(-
 .im { display: block; flex: none; }
 
 /* ───────── l'accueil ───────── */
-#accueil { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 2.6); text-align: center; }
-.enseigne { position: relative; padding: calc(var(--u) * 1.4) calc(var(--u) * 4.5) calc(var(--u) * 1.8); border-radius: calc(var(--u) * 3.4); background: var(--papier); box-shadow: 0 calc(var(--u) * .8) 0 var(--bord), var(--ombre); max-width: 96%;
-  border: max(3px, calc(var(--u) * .5)) solid var(--turq); }
-.enseigne .sur { font-size: max(14px, calc(var(--u) * 2.1)); color: var(--turq2); line-height: 1.2; }
-h1 { font-weight: 800; font-size: max(27px, calc(var(--u) * 6)); color: var(--toit); line-height: 1.25; }
-.enseigne .dit { font-size: max(14px, calc(var(--u) * 2.1)); font-weight: 500; max-width: calc(var(--u) * 62); margin: calc(var(--u) * .4) auto 0; line-height: 1.25; }
-.portes { display: flex; align-items: flex-end; justify-content: center; gap: calc(var(--u) * 3); max-width: 100%; }
-.portes .chef { width: calc(var(--u) * 15); height: calc(var(--u) * 15); flex: none; animation: saute 2.4s ease-in-out infinite; }
-.porte { display: flex; flex-direction: column; align-items: center; width: calc(var(--u) * 27); padding: calc(var(--u) * 1.4) calc(var(--u) * 1.2) calc(var(--u) * 1.6); border-radius: calc(var(--u) * 3); background: var(--papier);
-  box-shadow: 0 calc(var(--u) * .9) 0 var(--bord), var(--ombre); transition: transform .15s; }
-.porte:hover { transform: translateY(-4px); } .porte:active { transform: translateY(3px); }
-.porte .dessin { width: calc(var(--u) * 13); height: calc(var(--u) * 13); }
-.porte b { font-size: max(22px, calc(var(--u) * 4.4)); font-weight: 800; line-height: 1.1; color: var(--toit); } #age7 b { color: var(--bleu2); }
-.porte .quoi { font-size: max(13px, calc(var(--u) * 1.75)); font-weight: 500; line-height: 1.2; min-height: 2.4em; }
-.porte .ou { margin-top: calc(var(--u) * .6); padding: 0 calc(var(--u) * 1.4); border-radius: 99px; background: var(--jaune); font-size: max(13px, calc(var(--u) * 1.8)); }
 
 /* ───────── la maison : le tableau des activités ───────── */
 #foyer { display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.6); }
@@ -295,7 +274,6 @@ body[data-age="4"] .f-bacs .zone > .mot, body[data-age="4"] .f-sac .zone > .mot 
   #jeu { gap: 6px; } #texte { min-height: 2.5em; padding: 4px 14px; } #tete { width: 48px; height: 48px; } #suite { width: 52px; height: 52px; }
   #corps { gap: 10px; } #scene { gap: 8px; }
   .btn { min-height: 44px; padding: 2px 18px; } #corps #valider { margin-bottom: 4px; min-height: 44px; } .f-colonnes .zone { padding: 2px 4px; } .f-colonnes .zones { gap: 4px; }
-  #accueil { gap: 8px; } .enseigne { padding: 4px 22px 6px; } .enseigne .dit { display: none; } .porte { flex-direction: row; flex-wrap: wrap; justify-content: center; width: calc(var(--u) * 34); column-gap: 8px; padding: 6px 8px; } .porte .dessin { width: calc(var(--u) * 10); height: calc(var(--u) * 10); } .porte .quoi { width: 100%; min-height: 0; }
   .carton, .carnet { padding: 8px 18px 10px; gap: 5px; max-width: 98%; } .carton .chef { width: 44px; height: 44px; } .etoiles { font-size: 24px; } .carton h2, .carnet h2 { font-size: 20px; } .suite { margin-top: 2px; gap: 10px; }
   .retenir { padding: 3px 12px; } .defi { min-height: 48px; padding: 3px 10px; }
   .pan { padding: 5px 9px; } .pan.duo .im { width: calc(var(--u) * 17); height: calc(var(--u) * 17); } .pan.duo .objet { width: calc(var(--u) * 14); height: calc(var(--u) * 14); }
@@ -306,7 +284,7 @@ body[data-age="4"] .f-bacs .zone > .mot, body[data-age="4"] .f-sac .zone > .mot 
 
 .zone[data-z="plateau"] { background: #dba86c; box-shadow: inset 0 0 0 3px #a9713f, var(--ombre); } .zone[data-z="plateau"] > .mot { color: #fff; } .zone[data-z="plateau"] .dedans { background: #fff4de; }
 
-@media (orientation: portrait) and (max-width: 560px) { .portes { gap: 6px; } .portes .chef { width: 56px; height: 56px; } .porte { width: auto; flex: 1 1 0; min-width: 0; padding: 8px 4px 10px; } #versDefis { flex-direction: row; gap: .4em; margin-left: 0; } }
+@media (orientation: portrait) and (max-width: 560px) { #versDefis { flex-direction: row; gap: .4em; margin-left: 0; } }
 @media (min-aspect-ratio: 3/2) { .panneaux:has(.emploi) { flex: none; max-width: none; } }
 
 .f-colonnes .zones[data-sens="rangs"] .zone .piece { flex-direction: row; gap: 3px; padding: 2px 4px; } .f-colonnes .zones[data-sens="rangs"] .zone .piece .im { flex: 0 0 34%; height: 80%; } .f-colonnes .zones[data-sens="rangs"] .zone .piece .mot { flex: 1 1 0; min-width: 0; text-align: left; font-size: clamp(11px, calc(var(--ch, 50px) * .26), 15px); }
