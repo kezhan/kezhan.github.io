@@ -1382,6 +1382,19 @@ Six phrases ajoutées à `joueurs/citations.js`, lues par extraits de recherche 
 
 Écartées, faute d'avoir pu confirmer le texte : Malala Yousafzai (Nations unies, 2013), Ibn al-Haytham (« Doutes sur Ptolémée »).
 
+Dix de plus, le 28 décembre 2026. **Neuf ont été lues dans le texte entier de l'œuvre** (copies publiques de Project Gutenberg et de Standard Ebooks), puis traduites par nous quand elles sont en anglais :
+
+- La Fontaine, « Le Lion et le Rat », livre II, fable 11, 1668, le vers 2 et les deux derniers : [Fables](https://www.gutenberg.org/ebooks/56327).
+- L. M. Montgomery, *Anne of Green Gables*, 1908, ch. 21 : « isn't it nice to think that tomorrow is a new day with no mistakes in it yet? » : [texte](https://www.gutenberg.org/ebooks/45).
+- L. M. Alcott, *Little Women*, seconde partie, 1869, ch. 44 : « I'm not afraid of storms, for I'm learning how to sail my ship » : [texte](https://www.gutenberg.org/ebooks/514). C'est Amy qui parle.
+- K. Gibran, *The Prophet*, 1923 : « It is when you give of yourself that you truly give » (On Giving) et « in the dew of little things the heart finds its morning and is refreshed » (On Friendship) : [texte](https://www.gutenberg.org/ebooks/58585).
+- L. Carroll, *Alice*, 1865, ch. 10 : « it's no use going back to yesterday, because I was a different person then » : [texte](https://www.gutenberg.org/ebooks/11).
+- H. Keller, *The Story of My Life*, 1903, ch. 4 : « Everything had a name, and each name gave birth to a new thought » : [texte](https://www.gutenberg.org/ebooks/2397).
+- M. Wollstonecraft, *A Vindication of the Rights of Woman*, 1792, ch. 4 : « I do not wish them to have power over men; but over themselves » : [texte](https://www.gutenberg.org/ebooks/3420).
+- La dixième, al-Kindi, *Sur la philosophie première*, n'a été lue que par extrait de recherche : « We must not be ashamed to admire the truth or to acquire it, from wherever it comes » : [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/al-kindi/). À relire en entier.
+
+Écartées aussi : Maryam Mirzakhani (deux dates se contredisent), George Sand (lettre de 1862 non retrouvée), Wisława Szymborska et Christine de Pizan (texte exact non lu).
+
 ## Le labo du vivant (`jeu-vivant`)
 Ticket K12, 27 décembre 2026. Les pages n’ont pas pu être ouvertes depuis l’environnement de travail : tout a été lu par **extraits de recherche** seulement. Une exception : les lettres d’ADN, qui sont de vraies données, lues en entier.
 
