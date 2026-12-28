@@ -3,7 +3,7 @@
   'use strict';
   var N = typeof require === 'function' && typeof module !== 'undefined', D = racine.Dessins || require('../jeu-musee/dessins.js'), X = racine.Objets || require('./objets.js'), P = racine.Portes || (N && require('./portes.js')), I = racine.PortesImages || (N && require('./portes-images.js')), A = (racine.Gestes || require('./gestes.js')).aides;
   var K = '#2b2340', r = D.r, c = D.c, p = D.p, en = D.en, t = X.M.t, Z = A.Z, dire = A.dire, saute = A.saute, G = {};
-  function lignes(m, max) { var l = ['']; m.split(' ').forEach(function (w) { var d = l[l.length - 1]; if (d && (d + ' ' + w).length > max && !/^[?!:»;]/.test(w)) l.push(w); else l[l.length - 1] = d ? d + ' ' + w : w; }); return l; }
+  function lignes(m, max) { var l = ['']; m.replace(/« /g, '«\u00a0').replace(/ ([»?!:;])/g, '\u00a0$1').split(' ').forEach(function (w) { var d = l[l.length - 1]; if (d && (d + ' ' + w).length > max && !/^[?!:»;]/.test(w)) l.push(w); else l[l.length - 1] = d ? d + ' ' + w : w; }); return l; }
   function maj(m) { return m.charAt(0).toUpperCase() + m.slice(1); }
 
   G.mot = function (id) {
@@ -27,7 +27,7 @@
     return A.jeu({ dit: 'Trois moments mélangés ! Remets-les dans l’ordre. Qu’est-ce qui vient d’abord ?', lire: l.map(function (i) { return q.ordre[i]; }).join('. ') + '.',
       svg: function () {
         var s = D.fond('phi', ['#fdeed8', '#ecc393']) + p('M40 20V286', '', '#b8642a', 7, 'stroke-dasharray="1 14"');
-        return s + l.map(function (i, j) { var y = 54 + j * 96, f = i < n, L = lignes(q.ordre[i], 24), w = r(12, y - 42, 336, 84, 16, f ? '#ffe27a' : '#fffaf0', '#b8642a', 4) + c(46, y, 23, f ? '#b8642a' : '#fff', '#b8642a', 4) + t(46, y + 11, 31, f ? i + 1 : '?', f ? '#fff' : '#b8642a') + L.map(function (m, a) { return t(208, y + 8 + (a - (L.length - 1) / 2) * 25, 21.5, m, K); }).join(''); return f && i === n - 1 ? saute(w) : w; }).join('');
+        return s + l.map(function (i, j) { var y = 54 + j * 96, f = i < n, L = lignes(q.ordre[i], 22), w = r(12, y - 42, 336, 84, 16, f ? '#ffe27a' : '#fffaf0', '#b8642a', 4) + c(46, y, 23, f ? '#b8642a' : '#fff', '#b8642a', 4) + t(46, y + 11, 31, f ? i + 1 : '?', f ? '#fff' : '#b8642a') + L.map(function (m, a) { return t(208, y + 8 + (a - (L.length - 1) / 2) * 25, 21.5, m, K); }).join(''); return f && i === n - 1 ? saute(w) : w; }).join('');
       },
       zones: function () { return l.map(function (i, j) { return i < n ? null : Z(i, q.ordre[i], 180, 54 + j * 96, 340, 88); }).filter(Boolean); },
       touche: function (i) { i = +i; if (!(i >= n && i < 3)) return null; if (i > n) return dire('« ' + q.ordre[i] + ' » : cela vient plus tard. Avant, il a fallu autre chose.', 'non'); n++; if (n === 3) { this.fini = true; return dire('Un, deux, trois : dans l’ordre !', 'juste'); } return dire(q.ordre[i] + '. ' + (n === 1 ? 'Et ensuite ?' : 'Et pour finir ?'), 'papier'); },
