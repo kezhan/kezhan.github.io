@@ -51,8 +51,8 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [M10](tickets/M10.md) L’horloge : la dernière phrase coupée par le bravo
 - [GR24](tickets/GR24.md) Cahier : ce qui reste un peu sec après GR20
-- [GR25](tickets/GR25.md) Le petit mot des points ne cache plus la consigne
 - [GR23](tickets/GR23.md) Le safari de près : yeux des neuf autres animaux, renard polaire
 - [K39](tickets/K39.md) Voir l'ensemble, relier, creuser : jeu par jeu
 - [H21](tickets/H21.md) La malle : quatre photos, et les fils des nouveaux mots
