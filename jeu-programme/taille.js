@@ -12,7 +12,7 @@
     [].forEach.call(scene.querySelectorAll('.vue > *, .reponse > *'), function (e) { var r = e.getBoundingClientRect(); if (!r.width || !r.height) return; h = Math.min(h, r.top); b = Math.max(b, r.bottom); [].forEach.call(e.children, function (x) { var y = x.getBoundingClientRect(); if (y.width) { g = Math.min(g, y.left); d = Math.max(d, y.right); } }); });
     return b - h > S.height - Math.max(70, S.height * 0.16) || g < S.left + 8 || d > S.right - 8;
   }
-  function serres() { return [].some.call(scene.querySelectorAll('.choix button'), function (b) { return b.scrollWidth > b.clientWidth + 1; }); }      // un mot plus large que son bouton
+  function serres() { return [].some.call(scene.querySelectorAll('.choix button, .relier button'), function (b) { return b.scrollWidth > b.clientWidth + 1; }); }      // un mot plus large que son bouton
   function grandir() {
     if (scene.matches('.bilan, .petit-pas')) return; var r0 = rangees().join(), haut = scene.querySelector('.touches, .main') ? 3 : 0;
     for (n = haut; n < UN; n++) { mettre(); if (!deborde() && !pleine() && !serres() && rangees().join() === r0) return; } mettre();

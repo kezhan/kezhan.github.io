@@ -17,6 +17,10 @@
   var G = monde.Gestes = {};
   // une ligne « moins, nom, plus »
   function compteur(k, nom, moins, plus) { return '<div class="outils"><button type="button" data-k="' + k + '-" aria-label="' + moins + '">−</button><b>' + nom + '</b><button type="button" data-k="' + k + '+" aria-label="' + plus + '">+</button></div>'; }
+  // reprendre ou effacer le dernier geste : un signe pour l'œil, son nom pour la voix et le clavier
+  G.signe = function (k, nom, inactif) { return '<button type="button" class="reprendre signe" data-k="' + k + '" aria-label="' + nom + '" title="' + nom + '"' + (inactif ? ' disabled' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 4.5 4.500 9.500l5 5M5 9.500h9a5.500 5.500 0 0 1 0 11h-4"/></svg></button>'; };
+  // un geste redessiné rend le clavier au bouton que l'on vient de toucher, ou au premier qui reste
+  G.garderPlace = function (z, k, m) { var ici = z.contains(document.activeElement); m(); if (!ici) return; var b = z.querySelector('button[data-k="' + k + '"]:not(:disabled)') || z.querySelector('button:not(:disabled)'); if (b) b.focus({ preventScroll: true }); };
   function borne(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
   // la réserve en bas, le panier (ou le train de cubes) en haut : un toucher pose, un toucher reprend. Rien n'est écrit, tout se voit
@@ -104,11 +108,11 @@
 
   G.tri = function (z, vue, q, g) {
     var ou = q.items.map(function () { return -1; }), ordre = [], m = function () {
-      var i = ou.indexOf(-1); z.innerHTML = '<p class="etiquette">' + (i < 0 ? 'Tout est rangé.' : q.items[i].t) + '</p><div class="boites n' + q.boites.length + '">' + q.boites.map(function (b, j) { return '<button type="button" data-k="' + j + '"><b>' + b + '</b>' + q.items.map(function (o, a) { return ou[a] === j ? '<span>' + o.t + '</span>' : ''; }).join('') + '</button>'; }).join('') + '</div><button type="button" class="reprendre" data-k="x"' + (ordre.length ? '' : ' disabled') + '>Reprendre la dernière</button>';
+      var i = ou.indexOf(-1); z.innerHTML = '<p class="etiquette"' + (i < 0 ? '' : ' data-g="' + i + '"') + '>' + (i < 0 ? 'Tout est rangé.' : q.items[i].t) + '</p><div class="boites n' + q.boites.length + '">' + q.boites.map(function (b, j) { return '<button type="button" data-k="' + j + '" data-depot="' + j + '"><b>' + b.replace(/ (\d+)$/, '\u00a0$1') + '</b>' + q.items.map(function (o, a) { return ou[a] === j ? '<span>' + o.t + '</span>' : ''; }).join('') + '</button>'; }).join('') + '</div>' + G.signe('x', 'Reprendre la dernière', !ordre.length);
       var b = document.getElementById('ok'); if (b) b.disabled = i >= 0;
     };
     g.verifier(function () { var faux = q.items.filter(function (o, i) { return ou[i] !== o.b; }).length; g.juger(!faux, function () { ou = q.items.map(function (o) { return o.b; }); m(); }, function () { q.items.forEach(function (o, i) { if (ou[i] !== o.b) { ou[i] = -1; ordre = ordre.filter(function (x) { return x !== i; }); } }); m(); }); if (faux) g.conseil((faux > 1 ? faux + ' étiquettes ne sont pas à leur place' : 'Une étiquette n’est pas à sa place') + ' : range-' + (faux > 1 ? 'les' : 'la') + ' encore.' + (q.piste ? ' ' + q.piste : '')); }); m();
-    g.toucher(z, function (k) { var i = ou.indexOf(-1); if (k === 'x') { if (ordre.length) ou[ordre.pop()] = -1; } else if (i >= 0) { ou[i] = +k; ordre.push(i); } g.tic(); m(); });
+    g.toucher(z, function (k) { var i = ou.indexOf(-1); if (k === 'x') { if (ordre.length) ou[ordre.pop()] = -1; } else if (i >= 0) { ou[i] = +k; ordre.push(i); } g.tic(); G.garderPlace(z, k, m); }); G.glissable(z, g, function (i, d) { if (d === null || ou[+i] >= 0) return; ou[+i] = +d; ordre.push(+i); g.tic(); m(); });
   };
 
   G.jetons = function (z, vue, q, g) {

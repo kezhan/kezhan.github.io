@@ -25,6 +25,8 @@
     z.addEventListener('click', function (e) { if (z.dataset.glisse) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
   }
 
+  G.glissable = glissable; G.outils = (G.outils || []).concat('glissable');
+
   G.colorier = function (z, vue, q, g) {
     var c = q.mots.map(function () { return -1; }), pris = 0;
     var m = function () {

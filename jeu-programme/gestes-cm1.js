@@ -267,5 +267,5 @@
   };
   // ce que jeu.js ne doit pas prendre pour des façons de répondre
   G.interne = { borne: borne, pluriel: pluriel, compteur: compteur, touches: touches, trait: trait, mot: mot, tirer: tirer };      // pour gestes-cm2.js
-  G.outils = ['interne', 'centiemes', 'ecrit', 'lireTableau', 'dessinCarre', 'contour', 'relie', 'dessinAngle', 'rouler', 'fleche', 'arrivee', 'sacJuste', 'outils'];
+  G.outils = ['signe', 'garderPlace', 'interne', 'centiemes', 'ecrit', 'lireTableau', 'dessinCarre', 'contour', 'relie', 'dessinAngle', 'rouler', 'fleche', 'arrivee', 'sacJuste', 'outils'];
 })(typeof window === 'undefined' ? global : window);
