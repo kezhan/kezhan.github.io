@@ -1,0 +1,8 @@
+/* « C'est rapide comment ? » : la feuille de pourquoi.css, plus le chronomètre de « Et toi ? » */
+#panneau > #reponses:empty { display: none; }
+.pas { display: flex; flex-wrap: wrap; gap: 8px; } .pas button { flex: 1 1 80px; min-height: 52px; border-radius: 18px; background: #fff; box-shadow: var(--ombre); font-weight: 800; } .pas button[aria-pressed="true"] { background: #1c5fa8; color: #fff; }
+#chrono { min-height: 76px; border-radius: 24px; background: var(--vert); color: #fff; box-shadow: 0 4px 0 #1d6431; font-weight: 800; font-size: 1.35em; line-height: 1.1; font-variant-numeric: tabular-nums; } #chrono.court { background: var(--rouge); box-shadow: 0 4px 0 #8f2416; }
+.ou { font-weight: 700; } .garde { padding: 8px 14px; border-radius: 18px; background: #fff0c2; line-height: 1.25; }
+.duo #reglages { grid-template-columns: 1fr 1fr; column-gap: 16px; } .duo .reglage { grid-template-columns: 1fr; } .duo .reglage output { text-align: left; color: #1c5fa8; } .duo .action { grid-column: 1 / -1; }
+@media (orientation: portrait) and (max-width: 640px) { h1 { font-size: 22px; } #panneau { gap: 8px; } .duo #reponses:not(.fini) { grid-template-columns: 1fr 1fr; } .duo #reponses button:first-child { grid-column: 1 / -1; } }
+@media (max-height: 480px) { .duo h1 { font-size: 18px; } .duo #reponses:not(.fini) { grid-template-columns: repeat(3, 1fr); } .duo #reponses button { padding: 4px 8px; font-size: 15px; } }

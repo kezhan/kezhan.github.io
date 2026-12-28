@@ -8,3 +8,5 @@ Plusieurs sessions, de plusieurs comptes, travaillent en même temps sur ce dép
 4. À la fin : `finir A8 "…"`, ou `rendre A8 "où j'en suis"`.
 
 Une demande de l'auteur s'écrit d'abord dans `outils-jeux/tickets/DEMANDES.md`, avec son ticket. Les règles : `outils-jeux/tickets/REGLES.md`. Le dépôt et le site sont publics : rien de personnel, aucun code secret.
+
+Reprendre le chantier (consignes de l'auteur, façon de vérifier et de publier, questions ouvertes) : `outils-jeux/tickets/PASSATION.md`. Rien ne dépend d'un compte.

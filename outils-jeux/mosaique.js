@@ -1,0 +1,3 @@
+// Des images côte à côte, sans les déformer : node outils-jeux/mosaique.js sortie.png colonnes largeur images…
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const [o,c,w,...l]=process.argv.slice(2);const b=await chromium.launch(),p=await b.newPage({viewport:{width:c*w,height:600}});
+await p.setContent('<body style="margin:0;display:flex;flex-wrap:wrap;align-items:flex-start">'+l.map(f=>'<img width='+(w-4)+' style="margin:2px" src="data:image/png;base64,'+fs.readFileSync(f).toString('base64')+'">').join(''));await p.screenshot({path:o,fullPage:true});await b.close()})()
