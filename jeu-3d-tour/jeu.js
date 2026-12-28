@@ -1,7 +1,7 @@
 /* Les secrets de la tour : on se promène, on remarque une chose étrange, on fait le geste, on trouve.
  * Le lieu en 3D est dans monde.js, les calculs et les textes dans secrets.js, le déroulé commun dans joueurs/secrets3d.js. Ici : les trois gestes et le dessin de la tour coupée. */
 import { ouvrir, large, LIEUX, ARBRE, THREE } from './monde.js?v=2';
-import { jouer } from '../joueurs/secrets3d.js?v=1';
+import { jouer } from '../joueurs/secrets3d.js?v=2';
 const S = window.Secrets, V = (x, y, z) => new THREE.Vector3(x, y, z); let M = null;
 const DESSINS = { ombre: '<path d="M10 40V8" stroke="#1d2340" stroke-width="5" stroke-linecap="round"/><path d="M10 40H42" stroke="#1d2340" stroke-width="5" stroke-linecap="round" opacity=".45"/><path d="M10 8L42 40" stroke="#1d2340" stroke-width="2.500" stroke-dasharray="3 4"/>', triangle: '<path d="M24 8L42 39H6z" fill="none" stroke="#1d2340" stroke-width="5" stroke-linejoin="round"/><circle cx="24" cy="8" r="4.500"/><circle cx="42" cy="39" r="4.500"/><circle cx="6" cy="39" r="4.500"/>', noms: '<path d="M8 32l26-14 4 8-26 14zM22 32l-4 11M25 30l6 12" fill="none" stroke="#1d2340" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 8v7M32.500 11.500h7" stroke="#1d2340" stroke-width="3" stroke-linecap="round"/>' };
 
