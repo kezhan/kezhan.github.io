@@ -61,7 +61,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [W8](tickets/W8.md) Habiter : la ville, le bord de mer, la campagne, la montagne
 - [K35](tickets/K35.md) Les lieux où l'on va : jouer, grimper, essayer des métiers
 - [K36](tickets/K36.md) Derrière les livres et les jeux qu'on aime
-- [M9](tickets/M9.md) Les grandes cartes : relire les faits dits de mémoire
 - [M8](tickets/M8.md) Signalements déjà là dans six jeux
 - [GR21](tickets/GR21.md) Les grandes cartes : quelques images à faire nous-mêmes
 - [GR22](tickets/GR22.md) Le safari de près, les derniers détails
