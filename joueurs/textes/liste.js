@@ -7,6 +7,7 @@ window.LANGUES = {
   pages: {
     en: {
       "jeu-3d-abeilles/": ["jeu-3d-abeilles"],
+      "jeu-3d-corps/": ["jeu-3d-corps"],
       "jeu-3d-cubes/": ["jeu-3d-cubes"],
       "jeu-ferme/": ["jeu-ferme"],
       "jeu-mythes/": ["jeu-mythes","jeux"],
@@ -26,6 +27,7 @@ window.LANGUES = {
       "creuser",
       "defis",
       "jeu-3d-abeilles",
+      "jeu-3d-corps",
       "jeu-3d-cubes",
       "jeu-ferme",
       "jeu-mythes",
