@@ -48,10 +48,30 @@
   }
   function trait(ctx, t, o) {
     var k = o.k || 1, ox = o.ox || 0, oy = o.oy || 0, g = o.gros || 5, i, s, x = ox + t[0] * k, y = oy + t[1] * k;
-    ctx.strokeStyle = ctx.fillStyle = o.couleur || '#1f2f9c'; point(ctx, o.plume, x, y, g); if (t.length < 6) return;
+    ctx.strokeStyle = ctx.fillStyle = o.couleur || '#1f2f9c'; point(ctx, o.plume, x, y, g); if (t.length < 6) { if (o.plume === 'large') fin(ctx, 'large', { mx: x, my: y, l: 0 }, x, y, g); return; }
     s = { mx: x, my: y, e: t[2] };
     for (i = 3; i < t.length; i += 3) { var bx = ox + t[i] * k, by = oy + t[i + 1] * k; bout(ctx, o.plume, s, x, y, bx, by, t[i + 2], g); x = bx; y = by; }
     fin(ctx, o.plume, s, x, y, g);
+  }
+  // Le modèle, comme la plume choisie l'écrirait : l'épaisseur le long d'un tracé [{x, y}, …], à pas réguliers ; k : pixels par unité. Rend [x, y, e, …]
+  function profil(t, plume, k) {
+    var pas = 4 / (k || 1), o = [t[0].x, t[0].y, plume === 'pinceau' ? 0.6 : 1], e = null, i, a = t[0], lg = 0; for (i = 1; i < t.length; i++) {
+      var dx = t[i].x - a.x, dy = t[i].y - a.y, d = Math.hypot(dx, dy); while (d >= pas) { a = { x: a.x + dx / d * pas, y: a.y + dy / d * pas }; lg += 4; if (e === null) { e = 1; for (var j = 0; j < 9; j++) e = epaisseur(plume, e, dx, dy, d, 1e4, 0, 99); if (plume === 'pinceau') e = 0.6; o[2] = e; } e = epaisseur(plume, e, dx / d * 4, dy / d * 4, 4, plume === 'pinceau' ? 8 : 1e4, 0, lg); o.push(a.x, a.y, e); dx = t[i].x - a.x; dy = t[i].y - a.y; d = Math.hypot(dx, dy); }
+    } if (t.length > 1) { var z = t[t.length - 1]; o.push(z.x, z.y, e === null ? 1 : e); } return o;
+  }
+  // le même tracé en petits morceaux de ruban (du SVG), à l'écran : [{ d, x, y, w, g, s, u, v }] ; w : la largeur, s : le chemin parcouru, (u, v) : le sens,
+  // g : de 0 (un délié) à 1 (un plein), absent pour les plumes qui n'en font pas. Tous les morceaux tournent du même côté : ils se mettent bout à bout en un seul tracé.
+  function ruban(t, plume, gros, G) {
+    var P = PLUMES[plume] || PLUMES.feutre, l = gros * P.gros, an = (P.angle || 0) * Math.PI / 180, nx = Math.cos(an) * l / 2, ny = Math.sin(an) * l / 2, o = [], i, s = 0, n = function (v) { return v.toFixed(1); };
+    function rond(x, y, r) { return 'M' + n(x - r) + ' ' + n(y) + 'a' + n(r) + ' ' + n(r) + ' 0 1 1 ' + n(2 * r) + ' 0a' + n(r) + ' ' + n(r) + ' 0 1 1 ' + n(-2 * r) + ' 0Z'; }
+    function pan(q) { var a = 0, j; for (j = 0; j < 4; j++) a += q[j][0] * q[(j + 1) % 4][1] - q[(j + 1) % 4][0] * q[j][1]; if (a < 0) q.reverse(); return 'M' + q.map(function (p) { return n(p[0]) + ' ' + n(p[1]); }).join('L') + 'Z'; }
+    var x = G.ox + t[0] * G.k, y = G.oy + t[1] * G.k, w = l * t[2]; if (t.length < 9) { var x1 = G.ox + t[t.length - 3] * G.k, y1 = G.oy + t[t.length - 2] * G.k; if (Math.hypot(x1 - x, y1 - y) < l * 0.6) return [{ d: plume === 'large' ? pan([[x - l * 0.38, y], [x, y - l * 0.38], [x + l * 0.38, y], [x, y + l * 0.38]]) : rond(x, y, l * 0.5), x: x, y: y, w: l, s: 1, u: 0, v: 0 }]; }
+    for (i = 3; i < t.length; i += 3) {
+      var X = G.ox + t[i] * G.k, Y = G.oy + t[i + 1] * G.k, W = l * t[i + 2], dx = X - x, dy = Y - y, d = Math.hypot(dx, dy); if (d < 0.05) continue; s += d; dx /= d; dy /= d; var g, c;
+      if (plume === 'large') { g = Math.abs(dx * Math.sin(an) - dy * Math.cos(an)); c = pan([[x - nx, y - ny], [x + nx, y + ny], [X + nx, Y + ny], [X - nx, Y - ny]]); if (g < 0.2) c += pan([[x - dy * l * 0.05, y + dx * l * 0.05], [x + dy * l * 0.05, y - dx * l * 0.05], [X + dy * l * 0.05, Y - dx * l * 0.05], [X - dy * l * 0.05, Y + dx * l * 0.05]]); }
+      else { g = plume === 'pointue' ? (t[i + 2] - 0.25) / 1.4 : plume === 'plume' ? (t[i + 2] - 0.53) / 0.84 : undefined; if (g !== undefined) g = Math.max(0, Math.min(1, g)); c = (o.length ? '' : rond(x, y, w / 2)) + pan([[x - dy * w / 2, y + dx * w / 2], [x + dy * w / 2, y - dx * w / 2], [X + dy * W / 2, Y - dx * W / 2], [X - dy * W / 2, Y + dx * W / 2]]) + rond(X, Y, W / 2); }
+      o.push({ d: c, x: X, y: Y, w: plume === 'large' ? Math.max(1, l * g) : W, g: g, s: s, u: dx, v: dy }); x = X; y = Y; w = W;
+    } return o;
   }
   // pour garder une page : moins de points, des nombres entiers (un mot tient en un kilo-octet)
   function leger(t) {
@@ -59,5 +79,5 @@
     for (i = 3; i < n; i += 3) if (Math.hypot(t[i] - x, t[i + 1] - y) >= 7 || i === n - 3) { x = t[i]; y = t[i + 1]; r.push(Math.round(x), Math.round(y), Math.round(t[i + 2] * 100) / 100); }
     return r;
   }
-  window.Encre = { PLUMES: PLUMES, epaisseur: epaisseur, bout: bout, point: point, fin: fin, trait: trait, leger: leger };
+  window.Encre = { PLUMES: PLUMES, epaisseur: epaisseur, bout: bout, point: point, fin: fin, trait: trait, profil: profil, ruban: ruban, leger: leger };
 })();

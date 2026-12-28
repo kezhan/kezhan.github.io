@@ -9,7 +9,7 @@
 // La grille de passage est en bas (EXIGE). Une autre graine donne d'autres mains : le résultat doit tenir.
 'use strict';
 var path = require('path'), cp = require('child_process');
-global.window = global; ['encre', 'cursive', 'regard', 'chinois', 'lettres', 'juge', 'maitre'].forEach(function (f) { require(path.join(__dirname, f + '.js')); });
+global.window = global; ['encre', 'cursive', 'regard', 'chinois', 'lettres', 'juge', 'maitre', 'pinceau'].forEach(function (f) { require(path.join(__dirname, f + '.js')); });
 var L = global.LettresEcrites, C = global.Cursive, J = global.Juge, TC = global.TraitsChinois, G = global.Maitre, E = global.Encre;
 function opt(n, d) { var a = process.argv.filter(function (x) { return x.indexOf('--' + n + '=') === 0; })[0]; return a ? a.split('=')[1] : d; }
 var GRAINE = +opt('graine', 1), FOIS = +opt('fois', 1), DETAIL = process.argv.indexOf('--detail') >= 0, TOUS = process.argv.indexOf('--tous') >= 0, PART = opt('part', ''), SEULE = opt('langue', '');
@@ -198,7 +198,48 @@ function maitreChinois() {
   });
   return R;
 }
-function tout(l) { return l === 'zh' ? chinois() : l === 'm-zh' ? maitreChinois() : l === 'm-plumes' ? plumes() : l.indexOf('m-') === 0 ? maitre(l.slice(2)) : langue(l); }
+// le pinceau libre : tout le caractère écrit d'un élan, avec l'épaisseur que l'encre de la case lui donne vraiment (encre.js), au doigt (la vitesse) ou au stylet (la pression)
+function pinceau() {
+  var fs = require('fs'), vm = require('vm'); ['caracteres.js', 'caracteres-pinceau.js'].forEach(function (f) { vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', 'jeu-chinois', 'donnees', f), 'utf8')); }); var H = global.HANZI, R = { lg: 'pinceau', par: {}, rates: [], doux: { n: 0, reproches: 0, bien: 0, quoi: [], par: {} }, tait: { n: 0, vu: 0 }, justes: { n: 0, oui: 0 } }, cs = Object.keys(H), GROS = 22.5;
+  function geo(c) { return { n: H[c].medians.length, traits: H[c].strokes, med: H[c].medians.map(function (m) { return m.map(function (p) { return [p[0], 900 - p[1]]; }); }) }; }
+  function bruit(U, a, d) { var p = [entre(0, 6), entre(0, 6)], dx = gauss() * d, dy = gauss() * d; return TC.reech(U, 40).map(function (q, i) { return [q[0] + dx + a * Math.sin(i / 3 + p[0]), q[1] + dy + a * Math.sin(i / 3.4 + p[1])]; }); }
+  function mets(M, k, x, y, ky, tourne) { var c = Math.cos(tourne || 0), s = Math.sin(tourne || 0); return M.map(function (m) { return m.map(function (p) { var a = (p[0] - 512) * k, b = (p[1] - 512) * (ky || k); return [512 + a * c - b * s + x, 512 + a * s + b * c + y]; }); }); }
+  // la main : un point toutes les 16 ms ; prof(t) dit la vitesse (doigt, px/ms) ou la pression (stylet) le long du trait ; ecran : pixels par unité
+  function peint(U, main, w, change) {
+    var ec = main.ecran, tot = TC.longueur(U) * ec, s = 0, o = [], e = 0.5, x = U[0], lg = 0, i, D = [0]; for (i = 1; i < U.length; i++) D.push(D[i - 1] + TC.dist(U[i - 1], U[i]) * ec); function ou(d) { var j = 1; while (j < D.length - 1 && D[j] < d) j++; var f = D[j] > D[j - 1] ? Math.min(1, (d - D[j - 1]) / (D[j] - D[j - 1])) : 0; return [U[j - 1][0] + (U[j][0] - U[j - 1][0]) * f, U[j - 1][1] + (U[j][1] - U[j - 1][1]) * f]; }
+    o.push(x[0], x[1], e); while (s < tot) {
+      var t = tot ? s / tot : 1, m = main.simple ? 1 : w[Math.min(23, Math.round(t * 23))] / w[24], p = 0, v, k = change ? change(t) : 1; if (main.stylet) { p = Math.max(0.04, Math.min(1, (main.appui * Math.min(1.35, m) * k * (1 + main.jeu * gauss() * 0.3)))); v = 0.25; } else { var cible = main.simple ? 1.05 - 0.28 * Math.sin(Math.PI * t) : Math.max(0.42, Math.min(1.1, 0.98 * Math.min(1.15, 0.45 + 0.55 * m) * k)); v = (1.12 - cible) / 0.42 * (1 + main.jeu * gauss() * 0.3); v = Math.max(0.06, v); }
+      s = Math.min(tot, s + Math.max(0.9, v * 16)); var q = ou(s), dx = (q[0] - x[0]) * ec, dy = (q[1] - x[1]) * ec, d = Math.hypot(dx, dy); if (d < 0.8) { if (s >= tot) break; continue; } lg += d; e = E.epaisseur('pinceau', e, dx, dy, d, 16, p, lg); o.push(q[0], q[1], e); x = q;
+    } return o;
+  }
+  function largeurs(g) { return g.med.map(function (m, i) { var w = TC.largeurs(TC.contour(g.traits[i]), m, 24), s = w.slice(6, 18).sort(function (a, b) { return a - b; }); w.push(s[6]); return w; }); }
+  for (var f = 0; f < 4 * FOIS; f++) cs.forEach(function (c, ic) {
+    graine(GRAINE * 8e5 + f * 1000 + ic); var g = geo(c), M = g.med, W = largeurs(g), n = M.length, main = { stylet: (ic + f) % 2, ecran: un([0.26, 0.34, 0.5, 0.7]), appui: entre(0.42, 0.62), jeu: entre(0.3, 1.4) };
+    function ecrit(U, change) { return U.map(function (u, i) { return peint(u, main, W[i], change && change[0] === i ? change[1] : null); }); }
+    var a = [6, 9, 17, 12][f % 4], d = [10, 18, 18, 30][f % 4], t = ecrit(mets(M, entre(0.8, 1.1), gauss() * 25, gauss() * 25, 0, gauss() * 0.045).map(function (m) { return bruit(m, a, d); })), r = G.pinceau(t, g, { gros: GROS }), D = R.doux; D.n++; if (r.bien.length) D.bien++;
+    if (r.defauts.length) { D.reproches++; D.par[r.defauts[0].code] = (D.par[r.defauts[0].code] || 0) + 1; D.quoi.push([c, main.stylet ? 'stylet' : 'doigt', r.defauts[0].code, r.defauts[0].rang, Math.round(100 * r.defauts[0].valeur) / 100].join(' ')); } if (!r.sait) R.rates.push(['bien fait, pas reconnu', c]); R.justes.n++; if (r.juste) R.justes.oui++;
+    // une main qui ne connait rien au pinceau : lente au départ et à l'arrivée, plus vite au milieu, ou toujours la même pression. On ne lui reproche pas de ne pas être un maître
+    main.simple = true; t = ecrit(mets(M, entre(0.8, 1.1), gauss() * 25, gauss() * 25).map(function (m) { return bruit(m, a, d); })); r = G.pinceau(t, g, { gros: GROS }); main.simple = false; D.n++; if (r.bien.length) D.bien++; if (r.defauts.length) { D.reproches++; D.quoi.push(['main simple', c, main.stylet ? 'stylet' : 'doigt', r.defauts[0].code, r.defauts[0].rang, Math.round(100 * r.defauts[0].valeur) / 100].join(' ')); }
+    // un autre caractère, ou un gribouillis : il se tait
+    var z = un(cs); if (z !== c && Math.abs(geo(z).n - n) < 2) { var y = G.pinceau(geo(z).med.map(function (m) { return peint(bruit(m, 8, 14), main, W[0]); }), g, { gros: GROS }); R.tait.n++; if (y.sait) { R.tait.vu++; R.rates.push(['un autre pris pour lui', z + ' pour ' + c]); } }
+    function essai(nom, codes, k, U, change, garde) {
+      U = garde ? U : U.map(function (m) { return bruit(m, 7, 9); }); var t = ecrit(U, change), ordre = null; if (nom === 'dans le désordre') { ordre = t; t = k.ordre.map(function (i) { return ordre[i]; }); k = k.rang; } if (nom === 'un trait oublié') t.splice(k, 1); var r = G.pinceau(t, g, { gros: GROS }), o = R.par[nom] = R.par[nom] || { n: 0, nomme: 0, premier: 0, lieu: 0, autre: 0, tait: 0 }; o.n++;
+      function bon(x) { return codes.indexOf(x.code) >= 0 && (k < 0 || x.rang === k || x.avec === k || x.rang === (k.aussi)); } var w = r.defauts.filter(function (x) { return codes.indexOf(x.code) >= 0; })[0]; if (w) { o.nomme++; if (bon(w)) o.lieu++; else R.rates.push(['au mauvais endroit', nom, c, k, w.rang]); } if (r.defauts[0] && codes.indexOf(r.defauts[0].code) >= 0) o.premier++; else if (r.defauts[0]) { o.autre++; R.rates.push(['autre chose', nom, c, k, r.defauts[0].code, r.defauts[0].rang]); } else { o.tait++; if (TOUS) R.rates.push(['rien', nom, c, k]); }
+    }
+    var l = M.map(function (_, i) { return i; }), grands = l.filter(function (i) { return TC.longueur(M[i]) > 260; }), k, cr = l.filter(function (i) { return G.essais.crochet(TC.reech(M[i], 24)); });
+    function ouvert(i) { return TC.dist(M[i][0], M[i][M[i].length - 1]) > 0.55 * TC.longueur(M[i]); }
+    essai('trop petit', ['zpetit'], -1, mets(M, 0.52, 0, 0)); essai('dans un coin', ['zcentre'], -1, mets(M, 0.8, un([-170, 170]), 30));
+    var b = G.essais.etendue([].concat.apply([], M).map(function (p) { return { x: p[0], y: p[1] }; })); if (Math.min(b.x1 - b.x0, b.y1 - b.y0) > 420) { essai('tout serré', ['zetroit'], -1, mets(M, 0.52, 0, 0, 0.98)); essai('tout aplati', ['zetroit'], -1, mets(M, 0.98, 0, 0, 0.52)); } if (n > 2 && grands.length > 2) essai('penché', ['zpenche'], -1, mets(M, 0.9, 0, 0, 0, un([-1, 1]) * entre(0.29, 0.36)));
+    if (grands.length) { k = un(grands); if (ouvert(k)) essai('un trait à l’envers', ['zsens'], k, M.map(function (m, i) { return i === k ? m.slice().reverse() : m; })); }
+    if (n > 2) { k = Math.floor(alea() * (n - 1)); var or = l.slice(); or[k] = k + 1; or[k + 1] = k; essai('dans le désordre', ['zrang'], { ordre: or, rang: k }, M); if (n > 3) { k = un(l.filter(function (i) { return TC.longueur(M[i]) > 160; })); essai('un trait oublié', ['zmanque'], k, M); } }
+    var droits = grands.filter(function (i) { return TC.longueur(M[i]) > 320 && cr.indexOf(i) < 0; }); if (n > 2 && droits.length) { k = un(droits); essai('trait trop court', ['zcourt'], k, M.map(function (m, i) { if (i !== k) return m; var q = [(m[0][0] + m[m.length - 1][0]) / 2, (m[0][1] + m[m.length - 1][1]) / 2]; return m.map(function (p) { return [q[0] + (p[0] - q[0]) * 0.47, q[1] + (p[1] - q[1]) * 0.47]; }); })); }
+    if (cr.length) { k = un(cr); essai('crochet oublié', ['zcrochet'], k, M.map(function (m, i) { if (i !== k) return m; var h = G.essais.crochet(TC.reech(m, 24)).p, u = TC.reech(m, 40), z = 39, e = 1e9; u.forEach(function (p, n) { if (n > 18 && TC.dist(p, h) < e) { e = TC.dist(p, h); z = n; } }); return u.slice(0, z); })); }
+    // l'épaisseur, au stylet (la pression) : une attaque sans poids, un milieu qui maigrit, une fin écrasée là où le modèle file en pointe
+    if (main.stylet && grands.length) { function z4(i, a, b) { var s = 0, q; for (q = a; q < b; q++) s += W[i][q]; return s / (b - a) / W[i][24]; } var gx = grands.filter(function (i) { return z4(i, 2, 5) > 0.85 && TC.longueur(M[i]) > 380; }); if (gx.length) { k = un(gx); essai('attaque toute fine', ['zattaque'], k, M, [k, function (t) { return t < 0.24 ? 0.08 : 1; }]); } gx = grands.filter(function (i) { return z4(i, 9, 15) > 0.85 * (z4(i, 3, 6) + z4(i, 18, 21)) / 2 && TC.longueur(M[i]) > 380; }); if (gx.length) { k = un(gx); essai('milieu maigre', ['zcorps'], k, M, [k, function (t) { return t > 0.3 && t < 0.68 ? 0.1 : 1.15; }]); } gx = grands.filter(function (i) { return z4(i, 20, 23) < 0.6 && TC.longueur(M[i]) > 380; }); if (gx.length) { k = un(gx); essai('fin écrasée', ['zpointe'], k, M, [k, function (t) { var m = W[k][Math.min(23, Math.round(t * 23))] / W[k][24]; return t > 0.7 ? 1.9 / m : 1; }]); } }
+  });
+  return R;
+}
+function tout(l) { return l === 'm-pinceau' ? pinceau() : l === 'zh' ? chinois() : l === 'm-zh' ? maitreChinois() : l === 'm-plumes' ? plumes() : l.indexOf('m-') === 0 ? maitre(l.slice(2)) : langue(l); }
 if (require.main !== module) { module.exports = { MOTS: MOTS, JUSTES: JUSTES, FAUX: FAUX, STYLES: STYLES, ABIME: ABIME, main: main, graine: graine }; return; }
 if (PART) { process.stdout.write(JSON.stringify(PART.split(',').map(tout))); return; }
 
@@ -207,7 +248,7 @@ var EXIGE = { accepte: 94, faux: 2, refuse: 95, reproche: 2, nomme: 80, lieu: 95
 function pc(a, b) { return b ? (100 * a / b).toFixed(1) : '-'; }
 // le maître : reproches à tort au plus (sur des tracés bien faits) ; endroit abîmé nommé au moins ; montré au bon endroit au moins (parmi les nommés) ;
 // un autre défaut dit à la place, au plus ; quelque chose de réussi trouvé au moins ; progrès vu quand la lettre est bien refaite au moins
-var parts = SEULE ? [SEULE, 'm-' + SEULE] : ['fr', 'de', 'es', 'lb', 'en', 'm-fr', 'm-de', 'm-es', 'm-lb', 'm-en', 'zh', 'm-zh,m-plumes'], res = [], attente = parts.length, soucis = 0, debut = Date.now(), CPUS = Math.min(4, Math.max(2, require('os').cpus().length));
+var parts = SEULE ? SEULE === 'pinceau' ? ['m-pinceau'] : [SEULE, 'm-' + SEULE] : ['fr', 'de', 'es', 'lb', 'en', 'm-fr', 'm-de', 'm-es', 'm-lb', 'm-en', 'zh', 'm-zh,m-plumes', 'm-pinceau'], res = [], attente = parts.length, soucis = 0, debut = Date.now(), CPUS = Math.min(4, Math.max(2, require('os').cpus().length));
 // d'abord : chaque modèle montré à l'enfant doit être accepté tel quel
 Object.keys(MOTS).forEach(function (lg) { MOTS[lg].forEach(function (m) { STYLES.forEach(function (st) { var v = J.mot(L.pose(m, st).traits.map(function (t) { return t.pts; }), m); if (v.avis !== 'bien') { soucis++; console.log('  ✗ le modèle « ' + m + ' » (' + st + ') est jugé ' + v.avis + ' : ' + (v.conseil && v.conseil.texte)); } }); }); });
 var file = parts.slice(); function suivante() {
@@ -215,7 +256,7 @@ var file = parts.slice(); function suivante() {
   e.on('close', function (code) { if (code) { soucis++; console.log('  ✗ mesure interrompue : ' + p); } else JSON.parse(s).forEach(function (x) { x.maitreSeul = /^m-/.test(p); res.push(x); }); suivante(); if (!--attente) bilan(); });
 } for (var np = 0; np < CPUS; np++) suivante();
 function bilan() {
-  var ordre = ['fr', 'de', 'lb', 'en', 'es', 'zh', 'plumes']; res.sort(function (a, b) { return ordre.indexOf(a.lg) - ordre.indexOf(b.lg); });
+  var ordre = ['fr', 'de', 'lb', 'en', 'es', 'zh', 'pinceau', 'plumes']; res.sort(function (a, b) { return ordre.indexOf(a.lg) - ordre.indexOf(b.lg); });
   res.filter(function (R) { return !R.maitreSeul; }).forEach(function (R) {
     ['justes', 'faux'].forEach(function (g) { var t = { oui: 0, doute: 0, non: 0, n: 0 }; Object.keys(R[g]).forEach(function (k) { for (var x in t) t[x] += R[g][k][x]; }); R[g + 'T'] = t; });
     var a = R.justesT, b = R.fauxT, A = 100 * a.oui / a.n, F = 100 * a.non / a.n, B = 100 * (b.n - b.oui) / b.n, ok = A >= EXIGE.accepte && F <= EXIGE.faux && B >= EXIGE.refuse; if (!ok) soucis++;
@@ -225,6 +266,7 @@ function bilan() {
   var X = { n: 0, reproches: 0 }, A = { n: 0, nomme: 0, premier: 0, lieu: 0, autre: 0, tait: 0 }, T = {}, F = { n: 0, vu: 0, faux: 0 }; console.log('— Le maître —');
   res.forEach(function (R) {
     var m = R.maitre || R.doux, bon; if (m) { bon = 100 * m.reproches / m.n <= EXIGE.reproche && 100 * m.bien / m.n >= EXIGE.bien; if (!bon) soucis++; X.n += m.n; X.reproches += m.reproches; console.log((bon ? '✓ ' : '✗ ') + R.lg + ' : sur des tracés bien faits, repris à tort ' + pc(m.reproches, m.n) + ' % (' + m.n + '), quelque chose de réussi trouvé ' + pc(m.bien, m.n) + ' %' + (m.ms ? ' ; ' + (m.ms / m.n).toFixed(1) + ' ms' : '')); if (DETAIL && m.quoi) { console.log('     ' + JSON.stringify(m.par)); m.quoi.slice(0, 12).forEach(function (q) { console.log('       ' + q); }); } }
+    if (R.tait) { bon = 100 * R.tait.vu / R.tait.n <= 5 && 100 * R.justes.oui / R.justes.n >= 90; if (!bon) soucis++; console.log((bon ? '✓ ' : '✗ ') + R.lg + ' : un autre caractère écrit à la place, pris pour lui ' + pc(R.tait.vu, R.tait.n) + ' % (' + R.tait.n + ') ; bien écrit, tous ses traits reconnus dans l’ordre ' + pc(R.justes.oui, R.justes.n) + ' %'); }
     if (!R.par) return; var t = { n: 0, nomme: 0, premier: 0, lieu: 0, autre: 0, tait: 0 }; Object.keys(R.par).forEach(function (k) { var z = T[k] = T[k] || { n: 0, nomme: 0, premier: 0, lieu: 0, autre: 0, tait: 0 }; for (var x in t) { t[x] += R.par[k][x]; z[x] += R.par[k][x]; A[x] += R.par[k][x]; } });
     bon = 100 * t.nomme / t.n >= EXIGE.nomme && 100 * t.lieu / t.nomme >= EXIGE.lieu && 100 * t.autre / t.n <= EXIGE.autre; if (R.refait) { F.n += R.refait.n; F.vu += R.refait.vu; F.faux += R.refait.faux; } if (!bon) soucis++;
     console.log((bon ? '✓ ' : '✗ ') + R.lg + ' : endroit abîmé nommé ' + pc(t.nomme, t.n) + ' %, dont au bon endroit ' + pc(t.lieu, t.nomme) + ' % ; autre chose dit à la place ' + pc(t.autre, t.n) + ' % ; se tait ' + pc(t.tait, t.n) + ' % (' + t.n + ')'); if (DETAIL) R.rates.slice(0, +opt('rates', 14)).forEach(function (x) { console.log('       ' + x.join(' | ')); });

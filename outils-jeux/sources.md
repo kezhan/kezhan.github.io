@@ -2682,3 +2682,28 @@ Les histoires derrière les mots :
 - Cornu, 13 novembre 1907, vol discuté ; Sikorsky, VS-300, 14 septembre 1939 : https://migflug.com/afterburner/who-invented-the-helicopter-leonardo-cornu-breguet-focke-sikorsky/ et https://en.wikipedia.org/wiki/Cornu_helicopter
 - Ingenuity, 19 avril 2021, tissu des frères Wright, 2 400 tours par minute environ contre 450 à 500 sur Terre : https://www.jpl.nasa.gov/news/nasas-ingenuity-mars-helicopter-succeeds-in-historic-first-flight/ et https://www.cbsnews.com/news/mars-ingenuity-helicopter-nasa-maiden-flight/
 - Simplifié pour le jeu, et non mesuré : le fil à 30 degrés par vent léger (la moitié de la hauteur) et à 53 degrés par vent fort (le triangle 3, 4, 5) ; un feu par animal ; 4 mètres pour 1 mètre avec l’aile bombée, 2 avec l’aile plate ; l’hélicoptère qui décolle à 2. De mémoire, à recouper : 40 pour 1 chez les très bons planeurs, petit rotor environ 5 fois plus rapide. Calculé : environ 250 grammes portés par mètre cube d’air chauffé vers 100 degrés.
+
+## « Aller sur la terre » (`cartes/objets/rouler.js`, 28/12/2026)
+- Sable mouillé, environ deux fois moins de force ; Djehoutihotep, 172 hommes, vers 1900 av. J.-C. : https://iop.uva.nl/content/news/2014/00/prl-egyptian-pyramids.html et https://www.cbsnews.com/news/the-secret-behind-how-ancient-egyptians-moved-pyramid-stones . Le sens du geste est discuté : https://sites.uwm.edu/nosonovs/?p=665
+- Roue de Ljubljana, 5 100 à 5 350 ans : https://en.wikipedia.org/wiki/Ljubljana_Marshes_Wheel ; pot de Bronocice : https://en.wikipedia.org/wiki/Bronocice_pot
+- Trevithick, 21 février 1804, 10 tonnes, 70 personnes, 5 wagons, environ 8 km/h : https://museum.wales/articles/1012/ et https://www.guinnessworldrecords.com/world-records/454107-first-steam-locomotive-to-run-on-rails
+- Acier sur acier contre pneu sur route : 3 à 5 fois moins selon l’Encyclopedia.com, environ 10 fois moins selon https://www.scienceabc.com/eyeopeners/why-are-train-wheels-metal-and-car-wheels-rubber.html ; la carte dit « plusieurs fois moins, souvent près de dix ».
+- Birmingham 1984, Shanghai 2004, 603 km/h le 21 avril 2015 : https://en.wikipedia.org/wiki/Maglev . L’attraction à Shanghai, le réglage par ordinateur et la longue ligne japonaise : de mémoire, à recouper.
+- Drais, 12 juin 1817 : https://artsandculture.google.com/story/xgVhIoWklpvSLQ ; pédales, années 1860, même exposition ; Rover de Starley, 1885 : https://collection.sciencemuseumgroup.org.uk/objects/co25833/rover-safety-bicycle-1885
+- Simplifié pour le jeu, et non mesuré : 4 personnes par pierre au sec, 2 au mouillé ; les wagons de couleur ne sont pas ceux de 1804 ; une roue de vélo de 2 mètres de tour (en vrai, un peu plus) ; les aimants du jeu se repoussent.
+
+## La calligraphie corrigée : la plume, le pinceau, 永 (`ecriture/`, `jeu-ecriture/belle.html`), ticket A15
+
+Les pages elles-mêmes n’ont pas pu être ouvertes : seuls des extraits de recherche ont été lus.
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Les huit gestes de 永 et leurs vieux noms : 侧, 勒, 努, 趯, 策, 掠, 啄, 磔 | confirmé | [Eight Principles of Yong](https://en.wikipedia.org/wiki/Eight_Principles_of_Yong), [永字八法, zdic](https://www.zdic.net/hant/永字八法) | extrait |
+| Les images (l’oiseau qui se penche, la bride, l’effort, le coup de pied, la cravache, l’oiseau, picorer, s’étaler) | traditionnelles, dites comme des images | [人民号](https://www.peopleapp.com/rmharticle/30016600056), zdic | extrait |
+| Qui a eu l’idée (Wang Xizhi, le moine Zhiyong, Zhang Xu…) | non confirmé : les récits diffèrent ; le jeu dit « personne n’en est sûr » | les mêmes | extrait |
+| 永 : cinq traits à l’école, leur ordre et leur forme | confirmé | [hanzi-writer-data 2.0.1](https://registry.npmjs.org/hanzi-writer-data) | données |
+| 永 veut dire « longtemps, toujours » | confirmé | [永, zdic](https://www.zdic.net/hans/永) | extrait |
+| Plume large : bec plat, angle constant, le sens du trait fait l’épaisseur ; plume pointue : la pression en descendant | confirmé | [Pen nib](https://en.wikipedia.org/wiki/Nib_(pen)), [Scribblers](https://www.scribblers.co.uk) | extrait |
+| Pinceau droit : la pointe au milieu du trait (中锋), des bords nets | confirmé | [人民号](https://www.peopleapp.com/rmharticle/30009936747) | extrait |
+| Liu Gongquan : « le cœur droit, le pinceau droit » | anecdote racontée bien après : dite « on raconte » | recherches en chinois | extrait |
+| Écrire à l’eau sur le sol des parcs (地书) | confirmé ; né dans les années 1980 ou 1990, selon les sources : le jeu ne donne pas de date | [Language Log](https://languagelog.ldc.upenn.edu/nll/?p=13278) | extrait |

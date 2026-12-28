@@ -64,9 +64,9 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [A17](tickets/A17.md) calligraphie au pinceau : essayer avec de vraies mains, et mieux voir le crochet oublié
 - [M5](tickets/M5.md) Les cordes, plus loin
 - [H16](tickets/H16.md) Les grandes œuvres : une meilleure photo, un personnage à déplacer
-- [A15](tickets/A15.md) calligraphie, le modèle posé dessine ses pleins et ses déliés
 - [A16](tickets/A16.md) le maître d'écriture, avec de vraies mains
 - [H15](tickets/H15.md) Les grandes musiques : relire un air, en ajouter d’autres
 - [H14](tickets/H14.md) Les grands récits : relire cinq extraits sur le livre, et trouver trois images
