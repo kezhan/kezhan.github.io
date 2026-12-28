@@ -52,7 +52,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## Nouveaux, à ranger
 - [D12](tickets/D12.md) Un vrai lieu en 3D à explorer, plein de secrets utiles
-- [K40](tickets/K40.md) Étudier les jeux qui plaisent vraiment aux enfants, et en garder ce qui sert à apprendre
 - [M10](tickets/M10.md) L’horloge : la dernière phrase coupée par le bravo
 - [GR24](tickets/GR24.md) Cahier : ce qui reste un peu sec après GR20
 - [GR23](tickets/GR23.md) Le safari de près : yeux des neuf autres animaux, renard polaire
