@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-tour-du-monde",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "cote"
+ },
+ "pourquoi": "On tourne un vrai globe pour trouver le panda ou un pays : chaque lieu a sa fête, en décembre ou non. L’image est juste.",
+ "ensemble": [
+  "Chercher les mêmes pays sur un globe ou une carte de la maison"
+ ],
+ "defauts": [
+  {
+   "ou": "La carte postale (4 ans)",
+   "quoi": "trois phrases à écouter à chaque arrêt : le petit touche « Dans l’album ! » avant la fin",
+   "fait": "rien changé, la carte se réécoute"
+  },
+  {
+   "ou": "Les indices (7 ans)",
+   "quoi": "écrits petit, avec des mots comme hémisphère : la boussole aide, un adulte aussi",
+   "fait": "rien changé"
+  }
+ ]
+}

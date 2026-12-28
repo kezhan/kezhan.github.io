@@ -195,7 +195,7 @@ function batimentGare(i) {
     '<path d="M-22-10v-56a22 22 0 0 1 44 0v56z" fill="' + g.toit + '"/><rect x="-96" y="-92" width="44" height="50" rx="10" fill="#9bd3e6"/><rect x="52" y="-92" width="44" height="50" rx="10" fill="#9bd3e6"/>' +
     '<rect x="-84" y="-206" width="168" height="86" fill="#ffe9bd"/><path d="M-102-206H102L74-250H-74z" fill="' + g.toit + '"/><path d="M-102-206H102l-6-10H-96z" fill="rgba(0,0,0,.14)"/>' +
     '<circle cx="0" cy="-226" r="15" fill="#fff6e3" stroke="#2b3350" stroke-width="4"/><path d="M0-226v-9M0-226h7" stroke="#2b3350" stroke-width="3" stroke-linecap="round"/>' +
-    '<rect x="-78" y="-196" width="156" height="34" rx="9" fill="#2b3350"/><text x="0" y="-171" text-anchor="middle" font-size="' + (g.court.length > 11 ? 17 : 21) + '" fill="#fff6e3" letter-spacing="1">' + g.court + '</text>' +
+    '<rect x="-78" y="-196" width="156" height="34" rx="9" fill="#2b3350"/><text x="0" y="-171" text-anchor="middle" font-size="' + (g.court.length > 13 ? 15 : g.court.length > 10 ? 17 : 21) + '" fill="#fff6e3" letter-spacing="1">' + g.court + '</text>' +
     '<rect x="-66" y="-154" width="30" height="34" rx="8" fill="#9bd3e6"/><rect x="36" y="-154" width="30" height="34" rx="8" fill="#9bd3e6"/><rect x="-15" y="-154" width="30" height="34" rx="8" fill="#9bd3e6"/>' +
     '<rect x="-136" y="-128" width="272" height="9" rx="3" fill="' + g.toit + '"/><path d="M-130-119v20M-112-119v20M112-119v20M130-119v20" stroke="' + g.toit + '" stroke-width="4"/>' +
     '<path d="M0-250v-30" stroke="#2b3350" stroke-width="3"/><path class="flotte" d="M0-282h26l-8 8 8 8H0z" fill="#f5b93a"/>' +

@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-allemand",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "cote"
+ },
+ "pourquoi": "Un train, des passagers, une phrase entière à chaque fois : on écoute vraiment. À 7 ans, der, die, das se devinent au début.",
+ "ensemble": [
+  "Se saluer en allemand le matin"
+ ],
+ "defauts": [
+  {
+   "ou": "La montagne, « Qui se cache ? » (4 ans)",
+   "quoi": "un nez et un ventre seuls derrière un muret : drôle, mais on les reconnaît mal",
+   "fait": "rien changé, le mot se réécoute"
+  },
+  {
+   "ou": "Dans quel wagon va ce mot ? (7 ans)",
+   "quoi": "on retient par cœur si Reh est der, die ou das : aucune règle à trouver, on essaie d’abord au hasard",
+   "fait": "rien changé, les trois couleurs aident ensuite"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-tournee-traineau",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Un vrai premier pas : prévoir, essayer, corriger. À 4 ans, tourner à la gauche du traîneau est dur dès le quatrième tableau.",
+ "ensemble": [
+  "Jouer le traîneau dans le salon : l’un donne les ordres, l’autre avance"
+ ],
+ "defauts": [
+  {
+   "ou": "La carte des tableaux",
+   "quoi": "le titre disait « 4 ans » ou « 7 ans » : un enfant de 6 ans s’y sentait mal placé",
+   "fait": "corrigé : « La petite tournée » et « La grande tournée »"
+  },
+  {
+   "ou": "Tableaux 8 à 10 des petits",
+   "quoi": "neuf ou dix ordres à prévoir d’un coup, avec des virages : trop long pour rester seul",
+   "fait": "rien changé : on peut essayer un bout du chemin, puis continuer ; mieux avec un parent"
+  }
+ ]
+}

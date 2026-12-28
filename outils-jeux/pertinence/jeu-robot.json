@@ -1,0 +1,34 @@
+{
+ "jeu": "jeu-robot",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "On prépare tout le chemin avant de partir, et l’erreur se voit : on apprend à programmer. Dur pour un petit dès qu’il faut tourner.",
+ "ensemble": [
+  "Jouer au robot dans la maison : trois pas, tourne à gauche…"
+ ],
+ "defauts": [
+  {
+   "ou": "Ça tourne, De l’autre côté (4 ans)",
+   "quoi": "la gauche est celle du robot, sur un sol vu de biais : un petit la confond avec la sienne",
+   "fait": "rien changé, une petite flèche au sol montre où regarde le robot"
+  },
+  {
+   "ou": "Les dernières missions (7 ans)",
+   "quoi": "deux répétitions l’une dans l’autre, puis « Ma fonction » : plutôt 9 ans",
+   "fait": "rien changé, ces missions portent le mot « Défi » et ne bloquent rien"
+  },
+  {
+   "ou": "La consigne en haut",
+   "quoi": "écrite petit pour un enfant qui lit lentement",
+   "fait": "rien changé, elle est lue à voix haute"
+  }
+ ]
+}

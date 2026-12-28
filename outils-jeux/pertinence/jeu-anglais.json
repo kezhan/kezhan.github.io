@@ -1,0 +1,34 @@
+{
+ "jeu": "jeu-anglais",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "corrige",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "On entend le mot, on touche l’image, puis on répond à Kiko : c’est bien l’oreille qui travaille. Il manque de parler soi-même.",
+ "ensemble": [
+  "Dire les mots à voix haute à quelqu’un, puis inverser les rôles"
+ ],
+ "defauts": [
+  {
+   "ou": "La carte, sans joueur choisi",
+   "quoi": "le titre affichait « 4 ans » ou « 7 ans »",
+   "fait": "corrigé : « 3 à 5 ans » et « 6 ans et plus », comme à l’entrée"
+  },
+  {
+   "ou": "Toutes les escales",
+   "quoi": "l’enfant écoute mais ne parle jamais : on ne sait pas s’il sait dire le mot",
+   "fait": "rien changé, à faire à deux"
+  },
+  {
+   "ou": "Lis ce que dit Kiko (7 ans)",
+   "quoi": "« Touch the yellow balloon » : seul le nom de la couleur sert, le reste se devine",
+   "fait": "rien changé, c’est ainsi qu’on commence"
+  }
+ ]
+}

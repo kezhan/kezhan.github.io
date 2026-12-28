@@ -1,0 +1,31 @@
+{
+ "jeu": "jeu-artistes",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7,
+  9
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "cote",
+  "9": "seul"
+ },
+ "pourquoi": "À 4 ans, on fait (points, papillon, collage) : très bien. Plus tard on lit davantage, sur les courants et la perspective.",
+ "ensemble": [
+  "Refaire le tableau sur une vraie feuille, avec de vraies couleurs"
+ ],
+ "defauts": [
+  {
+   "ou": "Les courants de peinture (7 ans)",
+   "quoi": "de longs textes à lire entre deux gestes : un enfant de 7 ans saute des lignes",
+   "fait": "rien changé, tout se fait lire à voix haute"
+  },
+  {
+   "ou": "La perspective et la règle des tiers (9 ans)",
+   "quoi": "sérieux, plus proche d’une leçon que d’un jeu",
+   "fait": "rien changé, le dessin qui bouge montre l’idée"
+  }
+ ]
+}

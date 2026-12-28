@@ -1,0 +1,29 @@
+{
+ "jeu": "jeu-danse",
+ "vu": "2026-12-28",
+ "ages": [
+  4,
+  7
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "On se lève et on danse pour de vrai : positions et pas clairs. Beaucoup de texte à écouter, les petits ont besoin de quelqu’un.",
+ "ensemble": [
+  "Danser ensemble les pas appris, sur une vraie musique"
+ ],
+ "defauts": [
+  {
+   "ou": "La manche de rythme",
+   "quoi": "taper la pulsation sur une tablette est difficile à régler : « Presque. Écoute d’abord un tour, puis tape »",
+   "fait": "rien changé, l’essai se refait sans rien perdre"
+  },
+  {
+   "ou": "Les pages de pas",
+   "quoi": "l’écran ne peut pas voir si l’enfant a dansé : il faut le croire",
+   "fait": "rien changé, un parent qui regarde vaut mieux"
+  }
+ ]
+}
