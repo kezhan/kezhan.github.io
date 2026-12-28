@@ -122,7 +122,7 @@
       'jeu-france': [6, 'Les reliefs, les fleuves et les villes de France.', [], [['h', 'Connaitre les différents types de relief (montagne, plaine, plateau et vallée).']], 'fleuve'],
       'jeu-habiter': [6, 'Pourquoi une ville naît à un endroit, et quatre façons d’habiter.', [], [['h', 'Connaitre les différents types de relief (montagne, plaine, plateau et vallée).']], 'plateau'],
       'jeu-tour-du-monde': [6, 'Situer des pays et leurs monuments.', [], [['h', 'Reconnaitre et localiser les continents et les océans sur un planisphère.']], 'pays'],
-      'jeu-pays': [6, 'Six paires de pays aux drapeaux presque pareils : comparer leur taille, leurs habitants, leurs capitales, leur histoire.', [], [['h', 'Reconnaitre et localiser les continents et les océans sur un planisphère.']], 'pays'],
+      'jeu-pays': [6, 'Deux drapeaux presque pareils, puis comparer les pays, les capitales et leur histoire.', [], [['h', 'Reconnaitre et localiser les continents et les océans sur un planisphère.']], 'pays'],
       'jeu-metiers': [6, 'Qui fait quoi, et qui a besoin de qui.', [], [['s', 'Identifier des activités de la vie quotidienne faisant appel à des objets techniques répondant à un besoin.']], 'outil'],
 
       'jeu-langues': [7, 'Écouter, lire, écrire et parler dans quatre langues.', [], [], 'leçon'],
