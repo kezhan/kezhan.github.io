@@ -26,6 +26,9 @@
     nombres: { ciel: '#e6edff', haut: '#cddaff', bas: '#39498f', fil: '#4456c4',
       scene: function () { var t = ['#f08a6c', '#ffc93c', '#6bb8e8', '#8fce8a']; return nuage(300, 34, 0.9) + nuage(690, 48, 0.7) + fois(4, function (i) { return cubes(196 + i * 25, 118, i + 1, [t[i]]); }) + fois(4, function (i) { return cubes(715 + i * 25, 120, 4 - i, t.slice(i % 4).concat(t)); }); },
       motif: function () { return fois(6, function (i) { return r(12 + (i > 2 ? i > 4 ? 26 : 13 : 0) + (i > 2 ? i > 4 ? 0 : i - 3 : i) * 26, 66 - (i > 2 ? i > 4 ? 52 : 26 : 0), 23, 23, '#fff', ' rx="4"'); }); } },
+    formes: { ciel: '#e3f6f4', haut: '#c6ebe4', bas: '#1f5560', fil: '#1c7f86',
+      scene: function () { return nuage(470, 32, 0.8) + p('M170 118L225 30L280 118z', '#f08a6c') + r(296, 62, 56, 56, '#ffc93c', ' rx="4"') + c(400, 86, 32, '#6bb8e8') + l('M560 118H850', '#fff', 14) + fois(15, function (i) { return l('M' + (566 + i * 20) + ' 112v' + (i % 5 ? -7 : -14), '#2f7f86', 3); }) + p('M640 98L700 18L700 98z', '#8fce8a') + p('M776 98C746 98 742 60 776 40C810 60 806 98 776 98z', '#b79be8') + l('M776 32V104', '#fff', 3, ' stroke-dasharray="4 7"'); },
+      motif: function () { return p('M10 88L42 28L74 88z', '#fff') + c(74, 30, 20, '#fff'); } },
     forces: { ciel: '#e2f3ff', haut: '#c9e8cf', bas: '#23594b', fil: '#23805c',
       scene: function () { return c(770, 38, 20, '#f3eccb') + c(763, 33, 4, '#ddd3a6') + c(777, 44, 3, '#ddd3a6') + nuage(420, 38, 0.8) + p('M150 118Q250 20 350 118z', '#a7d6b0') + c(293, 54, 19, '#e2705b') + l('M306 26q14 5 19 18M318 14q18 8 25 26', '#fff', 5) + p('M656 118L674 84L692 118z', '#8a6a4a') + l('M610 100L738 68', '#b98a5b', 9) + r(604, 74, 30, 24, '#6bb8e8', ' rx="4"') + c(733, 54, 11, '#ffc93c'); },
       motif: function () { return p('M32 84L50 50L68 84z', '#fff') + l('M8 62L92 38', '#fff', 8) + c(16, 44, 13, '#fff') + r(76, 14, 18, 18, '#fff', ' rx="3"'); } },
@@ -55,7 +58,7 @@
       motif: function () { return p('M50 94C10 80 10 34 50 6C90 34 90 80 50 94z', '#fff'); } }
   };
   // quelle famille habite quel décor
-  var CHEZ = { addition: 'nombres', multiplication: 'nombres', algebre: 'nombres', force: 'forces', onde: 'sons', son: 'sons', electricite: 'electricite', lumiere: 'lumiere', chaleur: 'chaleur', energie: 'energie', quanta: 'quanta', cellule: 'corps', nourrir: 'corps', respirer: 'corps', coeur: 'corps', defenses: 'corps', heredite: 'corps', plantes: 'nature', naitre: 'nature', ecosystemes: 'nature', classer: 'nature', evolution: 'nature' };
+  var CHEZ = { addition: 'nombres', multiplication: 'nombres', algebre: 'nombres', parts: 'nombres', suites: 'nombres', hasard: 'nombres', mesure: 'formes', figures: 'formes', force: 'forces', onde: 'sons', son: 'sons', electricite: 'electricite', lumiere: 'lumiere', chaleur: 'chaleur', energie: 'energie', quanta: 'quanta', cellule: 'corps', nourrir: 'corps', respirer: 'corps', coeur: 'corps', defenses: 'corps', heredite: 'corps', plantes: 'nature', naitre: 'nature', ecosystemes: 'nature', classer: 'nature', evolution: 'nature' };
   function mele(a, b, t) { var s = '#', i, x, y; for (i = 1; i < 7; i += 2) { x = parseInt(a.substr(i, 2), 16); y = parseInt(b.substr(i, 2), 16); s += ('0' + Math.round(x + (y - x) * t).toString(16)).slice(-2); } return s; }
   var O = { de: function (id) { return D[CHEZ[id]] || D.nombres; }, liste: D, chez: CHEZ, mele: mele };
   if (typeof module === 'object' && module.exports) module.exports = O; else racine.Decors = O;
