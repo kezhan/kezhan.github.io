@@ -1,6 +1,6 @@
 // J'apprends à dessiner — « Sur du papier » : on dessine sur une vraie feuille, on la prend en photo, on la cadre ; le jeu blanchit la feuille,
 // regarde l'ensemble et donne des points selon ce qu'il peut vraiment mesurer (place, couleurs ou gris, détails, traits). Il ne juge pas si c'est beau et le dit.
-// Tout se passe sur l'appareil : aucune image n'est envoyée. Plus tard : Gemini, avec l'accord d'un parent (outils-jeux/tickets/H11.md).
+// Tout se passe sur l'appareil : aucune image n'est envoyée. Plus tard : Gemini, avec l'accord d'un parent (outils-jeux/tickets/H12.md).
 (function () {
 'use strict';
 var SUJETS = [
@@ -84,6 +84,25 @@ function ecart(a, b) { if (a.length !== b.length) return 999; var n = 0; for (va
 window.Papier = { SUJETS: SUJETS, CRITERES: CRITERES, coins: coins, convexe: convexe, perspective: perspective, redresse: redresse, blanchit: blanchit, regarde: regarde, flou: flou, points: points, empreinte: empreinte, ecart: ecart };
 if (typeof document === 'undefined') return;
 
+/* ───── ce que partage la page « Sur une vraie feuille » du cahier d'écriture (jeu-ecriture/feuille.js) ───── */
+// un fichier d'image devient un canevas, pas plus grand que maxi
+function ouvre(f, maxi, oui, non) { var url = URL.createObjectURL(f), im = new Image(); im.onerror = function () { URL.revokeObjectURL(url); non(); }; im.onload = function () { var k = Math.min(1, maxi / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(2, Math.round(im.naturalWidth * k)); c.height = Math.max(2, Math.round(im.naturalHeight * k)); c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); oui(c); }; im.src = url; }
+function petit(c, g) { var k = g / Math.max(c.width, c.height), p = document.createElement('canvas'); p.width = Math.round(c.width * k); p.height = Math.round(c.height * k); var x = p.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, p.width, p.height); return { d: x.getImageData(0, 0, p.width, p.height).data, w: p.width, h: p.height }; }
+function toile(im) { var c = document.createElement('canvas'); c.width = im.w; c.height = im.h; c.getContext('2d').putImageData(new ImageData(im.d, im.w, im.h), 0, 0); return c; }
+// les quatre ronds à poser sur les coins : E.src (le canevas) et E.q (les coins) ; rend la fonction qui montre une nouvelle photo
+function Cadreur(E) {
+  var $ = function (i) { return document.getElementById(i); };
+  function poseCoins() { $('contour').setAttribute('points', E.q.map(function (p) { return p[0] * 100 + ',' + p[1] * 100; }).join(' ')); Array.prototype.forEach.call(document.querySelectorAll('.coin'), function (c, i) { c.style.left = E.q[i][0] * 100 + '%'; c.style.top = E.q[i][1] * 100 + '%'; }); }
+  Array.prototype.forEach.call(document.querySelectorAll('.coin'), function (c, i) { var pris = false; function va(x, y) { var n = E.q.map(function (p) { return p.slice(); }); n[i] = [Math.max(0, Math.min(1, x)), Math.max(0, Math.min(1, y))]; if (convexe(n) && aire(n) > .03) { E.q = n; poseCoins(); } }
+    c.onpointerdown = function (e) { pris = true; c.setPointerCapture(e.pointerId); e.preventDefault(); }; c.onpointermove = function (e) { if (!pris) return; var r = $('cadre').getBoundingClientRect(); va((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }; c.onpointerup = c.onpointercancel = function () { pris = false; };
+    c.onkeydown = function (e) { var v = { ArrowLeft: [-.01, 0], ArrowRight: [.01, 0], ArrowUp: [0, -.01], ArrowDown: [0, .01] }[e.key]; if (v) { e.preventDefault(); va(E.q[i][0] + v[0], E.q[i][1] + v[1]); } }; });
+  return function () { var p = petit(E.src, 260), v = $('photo'); E.q = coins(p.d, p.w, p.h); v.width = E.src.width; v.height = E.src.height; v.getContext('2d').drawImage(E.src, 0, 0); $('cadre').style.aspectRatio = E.src.width + ' / ' + E.src.height; $('cadre').style.setProperty('--r', E.src.width / E.src.height); poseCoins(); };
+}
+// la feuille redressée, bord rogné d'un cheveu
+function feuille(E, grand) { var c = E.src, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return redresse(d, c.width, c.height, E.q.map(function (p, i) { var o = E.q[(i + 2) % 4]; return [(p[0] + (o[0] - p[0]) * .012) * (c.width - 1), (p[1] + (o[1] - p[1]) * .012) * (c.height - 1)]; }), grand); }
+Object.assign(window.Papier, { ouvre: ouvre, petit: petit, toile: toile, Cadreur: Cadreur, feuille: feuille });
+if (!document.getElementById('sujets')) return;
+
 var D = window.Dessins, JR = window.Joueurs, $ = function (i) { return document.getElementById(i); }, CLE = 'atelier-du-peintre-1-journal', MAXI = 80, PAR_JOUR = 3;
 var qui = JR && JR.actif && JR.actif(), moi = qui ? qui.id : 'seul', J; try { J = JSON.parse(localStorage.getItem(CLE)); } catch (e) { J = null; } if (!J || typeof J !== 'object' || Array.isArray(J)) J = {}; if (!Array.isArray(J.vus)) J.vus = []; J.vus = J.vus.filter(function (v) { return v && typeof v.e === 'string' && isFinite(v.p); });
 function noter() { try { localStorage.setItem(CLE, JSON.stringify(J)); } catch (e) { /* mémoire pleine */ } }
@@ -100,19 +119,14 @@ function sujets() { ecran('sujets'); E.suite = null; mot = 'Prends une feuille e
 function papier(s) { E.sujet = s; ecran('papier'); $('pTitre').textContent = typo(s.nom); $('pImage').innerHTML = D.un(s.ico); $('idees').innerHTML = s.idees.map(function (t) { return '<li>' + typo(t) + '</li>'; }).join(''); $('alerte').textContent = ''; parle(s.nom + '. Dessine sur ta feuille, prends ton temps. Tu peux ajouter : ' + s.idees.join(', ') + '. Quand tu as fini, prends ton dessin en photo.'); }
 
 /* la photo arrive */
-function recoit(input) { var f = input.files && input.files[0]; input.value = ''; if (!f) return; $('alerte').textContent = 'Je regarde ta photo…'; var url = URL.createObjectURL(f), im = new Image(); im.onerror = function () { URL.revokeObjectURL(url); alerte('Je n’arrive pas à ouvrir cette image. Reprends la photo.'); }; im.onload = function () { var k = Math.min(1, 1500 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(2, Math.round(im.naturalWidth * k)); c.height = Math.max(2, Math.round(im.naturalHeight * k)); c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); E.src = c; cadre(); }; im.src = url; }
+function recoit(input) { var f = input.files && input.files[0]; input.value = ''; if (!f) return; $('alerte').textContent = 'Je regarde ta photo…'; ouvre(f, 1500, function (c) { E.src = c; cadre(); }, function () { alerte('Je n’arrive pas à ouvrir cette image. Reprends la photo.'); }); }
 function alerte(t) { $('alerte').textContent = typo(t); parle(t); }
-function petit(c, g) { var k = g / Math.max(c.width, c.height), p = document.createElement('canvas'); p.width = Math.round(c.width * k); p.height = Math.round(c.height * k); var x = p.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, p.width, p.height); return { d: x.getImageData(0, 0, p.width, p.height).data, w: p.width, h: p.height }; }
-function cadre() { var p = petit(E.src, 260); E.q = coins(p.d, p.w, p.h); ecran('cadrage'); $('alerte').textContent = ''; var v = $('photo'); v.width = E.src.width; v.height = E.src.height; v.getContext('2d').drawImage(E.src, 0, 0); $('cadre').style.aspectRatio = E.src.width + ' / ' + E.src.height; $('cadre').style.setProperty('--r', E.src.width / E.src.height); poseCoins(); parle('Mets les quatre ronds sur les coins de ta feuille.'); }
-function poseCoins() { $('contour').setAttribute('points', E.q.map(function (p) { return p[0] * 100 + ',' + p[1] * 100; }).join(' ')); Array.prototype.forEach.call(document.querySelectorAll('.coin'), function (c, i) { c.style.left = E.q[i][0] * 100 + '%'; c.style.top = E.q[i][1] * 100 + '%'; }); }
-Array.prototype.forEach.call(document.querySelectorAll('.coin'), function (c, i) { var pris = false; function va(x, y) { var n = E.q.map(function (p) { return p.slice(); }); n[i] = [Math.max(0, Math.min(1, x)), Math.max(0, Math.min(1, y))]; if (convexe(n) && aire(n) > .03) { E.q = n; poseCoins(); } }
-  c.onpointerdown = function (e) { pris = true; c.setPointerCapture(e.pointerId); e.preventDefault(); }; c.onpointermove = function (e) { if (!pris) return; var r = $('cadre').getBoundingClientRect(); va((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); }; c.onpointerup = c.onpointercancel = function () { pris = false; };
-  c.onkeydown = function (e) { var v = { ArrowLeft: [-.01, 0], ArrowRight: [.01, 0], ArrowUp: [0, -.01], ArrowDown: [0, .01] }[e.key]; if (v) { e.preventDefault(); va(E.q[i][0] + v[0], E.q[i][1] + v[1]); } }; });
+var cadreur = Cadreur(E);
+function cadre() { ecran('cadrage'); $('alerte').textContent = ''; cadreur(); parle('Mets les quatre ronds sur les coins de ta feuille.'); }
 
-function toile(im) { var c = document.createElement('canvas'); c.width = im.w; c.height = im.h; c.getContext('2d').putImageData(new ImageData(im.d, im.w, im.h), 0, 0); return c; }
 function regardeTout() {
   $('cadreOk').disabled = true; $('cadreOk').textContent = 'Je regarde…'; setTimeout(function () {
-    $('cadreOk').disabled = false; $('cadreOk').textContent = 'C’est bien cadré'; var c = E.src, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, brut = redresse(d, c.width, c.height, E.q.map(function (p, i) { var o = E.q[(i + 2) % 4]; return [(p[0] + (o[0] - p[0]) * .012) * (c.width - 1), (p[1] + (o[1] - p[1]) * .012) * (c.height - 1)]; }), 1100), net = blanchit(brut);
+    $('cadreOk').disabled = false; $('cadreOk').textContent = 'C’est bien cadré'; var brut = feuille(E, 1100), net = blanchit(brut);
     var f = JR && JR.difficulte && JR.difficulte(), z = !f ? .8 : f < 5.5 ? .6 : f < 7 ? .72 : f < 9 ? .86 : 1, r = regarde(net, z), p = petit(toile(brut), 500);
     if (r.vide) { papier(E.sujet); alerte('Je ne vois presque pas de trait. Mets la feuille près d’une fenêtre, ou appuie un peu plus sur le crayon.'); return; }
     if (flou(p.d, p.w, p.h) < 26) { papier(E.sujet); alerte('La photo est un peu floue. Tiens la tablette à deux mains et reprends-la.'); return; }

@@ -32,10 +32,11 @@ window.Dessins = (function () {
   // la clé de sol, la même que dans le solfège : elle s'enroule sur la ligne du sol
   D.cle = function () { return '<svg id="cle" viewBox="-20 -50 40 80"><g fill="none" stroke="#2b2140" stroke-width="3.2" stroke-linecap="round"><path d="M-4.6 20.6C-6 27 3.4 29.4 3.2 22L-.6-33C-2-44.5 6.4-49 7.2-39.6C8-30 -1.6-24.6 -7.6-15.4C-14.6-4.6 -10.2 10.2 1 10.2C10.6 10.2 12.2-4.2 4-7.6C-3.2-10.6 -8.6-2.6 -4.4 2.2"/><circle cx="-3.6" cy="20.4" r="2.9" fill="#2b2140"/></g></svg>'; };
   // une note sur la portée (interligne 11, première ligne à 66) : ronde, blanche, noire, croche ; pointée quand elle dure moitié plus
-  D.noteEcrite = function (deg, d) {
+  D.noteEcrite = function (deg, d, signe) {
     var y = 71.5 - deg * 5.5, bas = deg >= 6, pointee = [0.75, 1.5, 3].indexOf(d) >= 0, v = pointee ? d / 1.5 : d, vide = v >= 2, q = v >= 4 ? 0 : v < 0.5 ? 2 : v < 1 ? 1 : 0, x = bas ? 15.5 : 28.5, s = '', i, yb = bas ? y + 34 : y - 34, z = bas ? -1 : 1;
     if (deg === 0) s += '<path d="M10 ' + y + 'H34" stroke-width="1.6"/>'; s += '<ellipse cx="22" cy="' + y + '" rx="' + (vide ? 6.2 : 7) + '" ry="' + (vide ? 4 : 5) + '" transform="rotate(-18 22 ' + y + ')" fill="' + (vide ? 'none' : '#2b2140') + '" stroke-width="2.4"/>';
     if (v < 4) s += '<path d="M' + x + ' ' + (y - z * 1.5) + 'V' + yb + '" stroke-width="2"/>'; for (i = 0; i < q; i++) s += '<path d="M' + x + ' ' + (yb + z * i * 8) + 'q1 ' + z * 8 + ' 8 ' + z * 11 + 'q3 ' + z * 5 + ' 0 ' + z * 11 + '" stroke-width="2.4"/>'; if (pointee) s += '<circle cx="35" cy="' + (y - (deg % 2 ? 0 : 5) - 0) + '" r="2" fill="#2b2140" stroke="none"/>';
+    if (signe) s += '<g transform="translate(9 ' + y + ')">' + ({ '♯': '<path d="M-2 -8V9M2.4 -9.500V7.500" stroke-width="1.500"/><path d="M-5 -1.800L5.400 -4.600M-5 4.600L5.400 1.800" stroke-width="2.800"/>', '♭': '<path d="M-3 -14V5C2 2 4.500 -1 3 -3.500C1.500 -5.500 -2 -4 -3 -1.500" stroke-width="1.700"/>', '♮': '<path d="M-2.600 -10V4.500M2.600 -4.500V10" stroke-width="1.500"/><path d="M-2.600 -2.500L2.600 -4M-2.600 4L2.600 2.500" stroke-width="2.600"/>' })[signe] + '</g>';
     return '<svg class="ecrite" viewBox="0 0 44 100"><g fill="none" stroke="#2b2140" stroke-linecap="round">' + s + '</g></svg>';
   };
   D.etoile = function (ok) { return '<svg class="et' + (ok ? ' ok' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.800l3.100 6.700 7.300.9-5.400 5 1.400 7.300L12 18.100l-6.400 3.600L7 14.400l-5.400-5 7.300-.9z"/></svg>'; };

@@ -60,12 +60,11 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR18](tickets/GR18.md) La scène : un haka, avec des personnes maories
 - [P13](tickets/P13.md) Cahier : de plus grandes figures sur tablette
-- [GR17](tickets/GR17.md) La scène, plus loin : visages vus d’en bas, vraies marionnettes, d’autres danses
-- [M6](tickets/M6.md) La scène : faire relire les six danses par des personnes qui les dansent
+- [M6](tickets/M6.md) La scène : faire relire les huit danses par des personnes qui les dansent
 - [K23](tickets/K23.md) Carte des idées : relire les lignes du programme des cinq familles de K2
 - [A17](tickets/A17.md) calligraphie au pinceau : essayer avec de vraies mains, et mieux voir le crochet oublié
-- [M5](tickets/M5.md) Les cordes, plus loin
 - [H16](tickets/H16.md) Les grandes œuvres : une meilleure photo, un personnage à déplacer
 - [A16](tickets/A16.md) le maître d'écriture, avec de vraies mains
 - [H15](tickets/H15.md) Les grandes musiques : relire un air, en ajouter d’autres
@@ -73,5 +72,4 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [K20](tickets/K20.md) Le fil des années : relire les programmes officiels, puis le collège
 - [GR10](tickets/GR10.md) Les animaux du safari vus de près
 - [GR6](tickets/GR6.md) Philosophie : cinq portraits à poser
-- [Q4](tickets/Q4.md) Les deux sites d'anglais : tout se dit, et se réécoute
 - [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout

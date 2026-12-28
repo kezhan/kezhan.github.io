@@ -38,6 +38,11 @@
   F['tabla-ta'] = function () { return souffle(tin(vide(0.4), 294, 0.22), 0.6, 0.012, 0.8); }; F['tabla-tin'] = function () { return souffle(tin(vide(0.6), 294, 0.5), 0.2, 0.01, 0.6); };
   F['tabla-dha'] = function () { return peau(F['tabla-ta'](), 92, 30, 9, 0.4, 1.5); }; F['tabla-dhin'] = function () { return peau(F['tabla-tin'](), 88, 34, 8, 0.5, 1.5); };
   F.grelots = function () { var d = vide(0.3), r = hasard(12), i; for (i = 0; i < 9; i++) purs(d, 3900 + 900 * r(), [[1, 0.5, 0.1], [1.7, 0.3, 0.07]], 0.02 + i * 0.013); return d; };
+  // un fer sous la chaussure, sur du bois ; un petit piano ; le mridangam, tambour à deux peaux, et les petites cymbales du maître de danse
+  F.fer = function () { return souffle(purs(peau(vide(0.13), 210, 90, 70, 0.05, 0.6), 1870, [[1, 0.6, 0.035], [1.63, 0.5, 0.03], [2.41, 0.35, 0.022]]), 0.9, 0.012, 0.9); };
+  F.piano = function (m) { var f = hz(m); return souffle(purs(vide(1.1), f, [[1, 1, 1], [2.002, 0.5, 0.7], [3.006, 0.28, 0.5], [4.012, 0.16, 0.35], [5.02, 0.09, 0.25], [6.03, 0.05, 0.2]]), 0.12, 0.012, 0.5); };
+  F['mridangam-ta'] = function () { return souffle(tin(vide(0.34), 262, 0.16), 0.7, 0.012, 0.8); }; F['mridangam-tham'] = function () { return peau(souffle(tin(vide(0.55), 262, 0.3), 0.4, 0.012, 0.6), 74, 26, 12, 0.42, 1.7); };
+  F.talam = function () { return purs(vide(0.7), 2480, [[1, 1, 0.6], [1.007, 0.8, 0.5], [2.71, 0.35, 0.25]]); };
   /* ---------- les petits bruits du jeu ---------- */
   F.toc = function () { return F.bois(); }; F.pose = function () { return purs(vide(0.3), 262, [[1, 1, 0.25], [2, 0.3, 0.12]]); }; F.oui = function () { var d = vide(0.9); [523, 659, 784].forEach(function (f, i) { purs(d, f, [[1, 1, 0.5], [2, 0.35, 0.3], [3, 0.12, 0.2]], i * 0.09); }); return d; }; F.non = function () { return purs(vide(0.35), 185, [[1, 1, 0.25], [2, 0.2, 0.12]]); };
   F.troiscoups = function () { var d = vide(2.6); [0, 0.65, 1.3].forEach(function (t) { souffle(peau(d, 85, 60, 40, 0.3, 1, t), 0.5, 0.03, 0.3, t); }); return d; };

@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var K = window.Plateau, D = window.Danses, C = window.Corps, S = K.S, V = K.V, A = K.A, T = K.T, PI = Math.PI;
-  var LIEU = { valse: 'bal', samba: 'bahia', flamenco: 'andalou', sabar: 'fete', lion: 'nouvelan', kathak: 'cour' }, CADRE = { valse: [1.7, 2.05], samba: [2.5, 2.1], flamenco: [1.35, 2.05], sabar: [2.35, 2.25], lion: [2.9, 2.35], kathak: [1.5, 2.05] };
+  var LIEU = { valse: 'bal', samba: 'bahia', flamenco: 'andalou', sabar: 'fete', lion: 'nouvelan', kathak: 'cour', claquettes: 'musichall', bharata: 'mandapa' }, CADRE = { valse: [1.7, 2.05], samba: [2.5, 2.1], flamenco: [1.35, 2.05], sabar: [2.35, 2.25], lion: [2.9, 2.35], kathak: [1.5, 2.05], claquettes: [1.95, 2.2], bharata: [1.45, 2.05] };
   function cam(d, o) { o = o || {}; var q = CADRE[d.id]; return K.cam({ l: q[0], h: q[1], z: 5.4, y: 1.15, cx: o.cx, sol: 0.9, tour: o.tour, W: o.W }); }
   function dessine(g, d, k, t, o) { o = o || {}; var c = o.cam || cam(d, o); if (!o.nu) K.decor(g, LIEU[d.id], o.fond || cam(d, { cx: o.cx, W: o.W })); if (K.calme()) t = Math.floor(t / 2 + 0.001) * 2; var r = d.pas[k].f(t); if (r.lion) { g.save(); if (o.tour) { g.translate(c.L, 0); g.scale(-1, 1); } window.Lion(g, c, r.lion); g.restore(); } else C.groupe(g, c, r); }
   function tour(d) { return d.par * Math.max(1, Math.round(12 / d.par)); }
@@ -24,7 +24,7 @@
 
   D.L.forEach(function (d) {
     var t = T[d.id], E = A[d.id] = { actes: [['ecouter', 'Écouter'], ['frapper', 'Frapper'], ['danser', 'Danser']] };
-    E.vignette = function (g) { dessine(g, d, { valse: 2, samba: 2, flamenco: 0, sabar: 2, lion: 1, kathak: 2 }[d.id], { valse: 0.2, samba: 5, flamenco: 3, sabar: 4.2, lion: 0.5, kathak: 5.3 }[d.id]); };
+    E.vignette = function (g) { dessine(g, d, { valse: 2, samba: 2, flamenco: 0, sabar: 2, lion: 1, kathak: 2, claquettes: 2, bharata: 2 }[d.id], { valse: 0.2, samba: 5, flamenco: 3, sabar: 4.2, lion: 0.5, kathak: 5.3, claquettes: 1.4, bharata: 1.5 }[d.id]); };
     E.ecouter = function () {
       var o = { fige: 0, montre: false, pulse: true }, joue = false; V.peint = avecRoue(d, function (t) { return Math.floor(t / tour(d)) % 4; }, o); V.anime = function () { return S.vif(); }; K.dit(K.court() ? 'Écoute ' + bas(d) + '. Ton corps a envie de bouger ?' : 'Écoute ' + bas(d) + ' et suis l’aiguille : le rythme tourne en rond, et il revient toujours.');
       function go() { S.taire(); S.preparer(d); musique(d); if (!joue) { joue = true; K.etape = 'question'; K.dit(t.question[0], true); question(); } }
@@ -57,7 +57,7 @@
       K.dit(K.court() ? 'Lève-toi ! On apprend quatre pas.' : 'Fais-toi de la place, et lève-toi : quatre pas à apprendre avec ton corps, pas avec tes yeux.'); K.etape = 'avant'; K.outils([K.bouton('Je suis debout', 'un large', function () { pas(0); }, 'go')]); K.viser('go');
     };
   });
-  function bas(d) { return { valse: 'la valse', samba: 'le samba de roda', flamenco: 'le flamenco', sabar: 'le sabar', lion: 'la danse du lion', kathak: 'le kathak' }[d.id]; }
+  function bas(d) { return { valse: 'la valse', samba: 'le samba de roda', flamenco: 'le flamenco', sabar: 'le sabar', lion: 'la danse du lion', kathak: 'le kathak', claquettes: 'les claquettes', bharata: 'le bharatanatyam' }[d.id]; }
 
   /* ---------- reconnaître à l'oreille ---------- */
   function rideau(g, cote) { K.decor(g, 'theatre', K.cam({ l: 3, h: 2.2, z: 5 })); void cote; }

@@ -2,7 +2,7 @@
  * Corps.camera({ x, y, z, vx, vy, vz, f, L, H, cy }) : l'œil, le point regardé, la focale (en hauteurs d'image), la taille de l'image. cam.p([x, y, z]) rend { x, y, s (pixels par mètre), z (distance) }.
  * Corps.pose(changements) : une pose. Tout est en mètres, dans le repère du personnage : x vers la droite de l'image quand il est de face, y vers le haut, z vers nous.
  *   px py pz : le bassin ; lx lz : le buste penché de côté, en avant ; st pt : épaules et bassin tournés ; hy hp hr : la tête tourne, se baisse, se penche ;
- *   mg md : les mains, depuis la base du cou ; cg cd : vers où pointe le coude ; dg dd : la main ouverte (1) ou fermée (0) ; fg fd : les pieds au sol ; sg sd : la pointe baissée ; og od : le pied tourné dehors ;
+ *   mg md : les mains, depuis la base du cou ; cg cd : vers où pointe le coude ; kg kd : vers où pointe le genou ; dg dd : la main ouverte (1) ou fermée (0) ; fg fd : les pieds au sol ; sg sd : la pointe baissée ; og od : le pied tourné dehors ;
  *   jr jx jz jt : la jupe s'ouvre, traîne, tourne en retard. g : côté gauche de l'image ; d : côté droit.
  * Corps.dessine(ctx, cam, { x, z, tour, e (échelle), pose, habit, mine }) ; Corps.groupe(ctx, cam, liste) : plusieurs personnes, chacune devant ou derrière l'autre. */
 (function (R) {
@@ -23,7 +23,7 @@
 
   /* ---------- le squelette ---------- */
   var T = C.T = { cuisse: 0.38, tibia: 0.37, bras: 0.245, avant: 0.225, buste: 0.43, epaule: 0.14, hanche: 0.08, tete: 0.15, cou: 0.055, bassin: 0.775 };
-  var REPOS = { px: 0, py: 0, pz: 0, lx: 0, lz: 0, st: 0, pt: 0, hy: 0, hp: 0, hr: 0, mg: [-0.23, -0.43, 0.06], md: [0.23, -0.43, 0.06], cg: null, cd: null, dg: 0.45, dd: 0.45, fg: [-0.095, 0, 0], fd: [0.095, 0, 0], sg: 0, sd: 0, og: 0.25, od: 0.25, jr: 1, jx: 0, jz: 0, jt: 0 };
+  var REPOS = { px: 0, py: 0, pz: 0, lx: 0, lz: 0, st: 0, pt: 0, hy: 0, hp: 0, hr: 0, mg: [-0.23, -0.43, 0.06], md: [0.23, -0.43, 0.06], cg: null, cd: null, kg: null, kd: null, dg: 0.45, dd: 0.45, fg: [-0.095, 0, 0], fd: [0.095, 0, 0], sg: 0, sd: 0, og: 0.25, od: 0.25, jr: 1, jx: 0, jz: 0, jt: 0 };
   C.pose = function (o, base) { var p = {}, k, b = base || REPOS; for (k in REPOS) p[k] = o && o[k] !== undefined ? o[k] : b[k]; return p; };
   C.melange = function (a, b, t) { var p = {}, k; for (k in REPOS) p[k] = a[k] === null || b[k] === null ? (t < 0.5 ? a[k] : b[k]) : Array.isArray(a[k]) ? mix3(a[k], b[k], t) : mix(a[k], b[k], t); return p; };
   C.doux = function (t) { t = max(0, min(1, t)); return t * t * (3 - 2 * t); };
@@ -33,7 +33,7 @@
     var bas = [p.px, t.bassin + p.py, p.pz], axe = un([sin(p.lx), cos(p.lx) * cos(p.lz), sin(p.lz)]), cou = add(bas, axe, t.buste), ep = [cos(p.st), -p.lx * 0.6, -sin(p.st)], ha = [cos(p.pt), 0, -sin(p.pt)];
     S.bas = bas; S.cou = cou; S.axe = axe; S.ep = ep; S.ha = ha; S.taille = add(bas, axe, t.buste * 0.36); S.poitrine = add(bas, axe, t.buste * 0.8);
     ['g', 'd'].forEach(function (c) {
-      var s = c === 'g' ? -1 : 1, E = add(add(cou, ep, s * t.epaule), axe, -0.058), M = add(cou, p['m' + c]), b = plie(E, M, t.bras, t.avant, p['c' + c] || [s * 0.55, -0.75, -0.45]), H = add(bas, ha, s * t.hanche), P = p['f' + c], J = plie(H, [P[0], P[1] + 0.055, P[2]], t.cuisse, t.tibia, [s * 0.22, 0, 1]);
+      var s = c === 'g' ? -1 : 1, E = add(add(cou, ep, s * t.epaule), axe, -0.058), M = add(cou, p['m' + c]), b = plie(E, M, t.bras, t.avant, p['c' + c] || [s * 0.55, -0.75, -0.45]), H = add(bas, ha, s * t.hanche), P = p['f' + c], J = plie(H, [P[0], P[1] + 0.055, P[2]], t.cuisse, t.tibia, p['k' + c] || [s * 0.22, 0, 1]);
       S['E' + c] = E; S['C' + c] = b.m; S['M' + c] = b.b; S['H' + c] = H; S['G' + c] = J.m; S['P' + c] = J.b; var o = s * p['o' + c], q = p['s' + c]; S['O' + c] = add(J.b, [sin(o) * cos(q) * 0.13, -sin(q) * 0.13 - 0.03, cos(o) * cos(q) * 0.13]);
     });
     var hy = p.hy + p.st * 0.4, F = [sin(hy) * cos(p.hp), -sin(p.hp), cos(hy) * cos(p.hp)], D = un(vec([0, 1, 0], F)), U = vec(F, D); D = un(add(add([0, 0, 0], D, cos(p.hr)), U, sin(p.hr))); U = vec(F, D); S.tete = add(add(cou, axe, t.cou), U, t.tete * 0.95); S.F = F; S.D = D; S.U = U;
@@ -78,13 +78,17 @@
   };
   C.mine = function (m) { return typeof m === 'string' ? MINES[m] || MINES.neutre : m || MINES.neutre; };
   C.melMine = function (a, b, t) { a = C.mine(a); b = C.mine(b); var r = {}; ['so', 'hs', 'oe', 'b', 'o', 'j', 'l', 'rx', 'ry', 'pup'].forEach(function (k) { var d = k === 'l' || k === 'pup' ? 1 : 0; r[k] = mix(a[k] === undefined ? d : a[k], b[k] === undefined ? d : b[k], t); }); r.dents = t > 0.5 ? b.dents : a.dents; return r; };
-  function tete(g, cam, S, h, mine) {
+  function tete(g, cam, S, h, mine, dos) {      // dos : true, seulement les cheveux longs qui passent derrière le cou ; false, tout le reste
     var m = C.mine(mine), Rr = S.t.tete * S.e * (h.tete || 1), O = S.tete, F = S.F, D = S.D, U = S.U, oeil = cam.vers(O), c = cam.p(O), px = c.s * Rr, peau = h.peau;
     function pt(a, e, k) { var ce = cos(e), se = sin(e), lat = ce * sin(a), s = se < 0 ? -se : 0; lat *= 1 - 0.2 * s * s; return add(add(add(O, F, ce * cos(a) * Rr * k * (1 - 0.06 * s)), D, lat * Rr * k), U, se * Rr * 1.07 * k); } C.pt = pt;
     function dir(a, e) { return un(add(add(add([0, 0, 0], F, cos(e) * cos(a)), D, cos(e) * sin(a)), U, sin(e))); }
     function face(a, e, f, k) { var n = dir(a, e), v = dot(n, oeil); if (v < 0.1) return; var P = cam.p(pt(a, e, k || 1)), A = cam.p(pt(a + 0.08, e, k || 1)), B = cam.p(pt(a, e - 0.08, k || 1)); g.save(); g.transform((A.x - P.x) / 0.08, (A.y - P.y) / 0.08, (B.x - P.x) / 0.08, (B.y - P.y) / 0.08, P.x, P.y); f(v); g.restore(); }
-    var boule = [], cheveux = [], i, j; for (i = 0; i < 18; i++) for (j = -4; j <= 5; j++) { var a = i / 18 * 2 * PI, e = j / 5 * PI / 2; boule.push(cam.p(pt(a, e, 1))); var dev = cos(a); if (e > -0.25 - (dev < 0.1 ? (h.nuque === undefined ? 0.8 : h.nuque) : 0) + (dev > 0.35 ? 0.2 : 0)) cheveux.push(cam.p(pt(a, e, h.masse || 1.07))); }
-    if (h.derriere) h.derriere(g, cam, S, Rr);
+    var boule = [], i, j; for (i = 0; i < 18; i++) for (j = -4; j <= 5; j++) { var a = i / 18 * 2 * PI, e = j / 5 * PI / 2; boule.push(cam.p(pt(a, e, 1))); }
+    if (h.derriere && dos !== true) h.derriere(g, cam, S, Rr);
+    // les cheveux : une calotte autour du visage, du front à la nuque. Ce qui nous tourne le dos passe derrière la tête, ce qui nous regarde passe devant : elle est juste vue d'en haut, d'en bas et de dos
+    var calotte = h.cheveux ? coque() : null; if (calotte && dos !== false) { chemins(g, calotte.dos); g.fillStyle = ton(h.cheveux, -0.42); g.fill(); } if (dos === true) return;
+    function coque() { var NP = 54, NU = 14, rangs = [], q = { dos: [], face: [] }, fr = h.ligne || 0.92, nu = PI - 0.25 - (h.nuque === undefined ? 0.8 : h.nuque), m = h.masse || 1.07, a, b; for (a = 0; a <= NU; a++) { var l = []; for (b = 0; b < NP; b++) { var ph = b / NP * 2 * PI, c1 = cos(ph), ro = c1 > 0 ? mix(1.32, fr, Math.pow(c1, 1.4)) : mix(1.32, nu, Math.pow(-c1, 0.8)), w = mix(ro, PI - 0.001, a / NU), x = cos(w), y = sin(w) * sin(ph), z = sin(w) * c1; var A0 = Math.atan2(y, x), E0 = Math.asin(max(-1, min(1, z))), kk = mix(1.015, m, min(1, a / 3)), P0 = pt(A0, E0, kk); if (h.carre && z < 0) { var de = min(1, -E0 / 1.06); P0 = add(pt(A0, 0, mix(kk, m, de) * (1 - 0.06 * de)), [0, -1, 0], h.carre * S.e * Math.pow(de, 0.6)); } l.push(cam.p(P0)); } rangs.push(l); }
+      for (a = 0; a < NU; a++) for (b = 0; b < NP; b++) { var b2 = (b + 1) % NP, A = rangs[a][b], B = rangs[a][b2], E = rangs[a + 1][b2], G = rangs[a + 1][b]; q[(E.x - A.x) * (G.y - B.y) - (E.y - A.y) * (G.x - B.x) > 0 ? 'dos' : 'face'].push([A, B, E, G]); } return q; }
     // les oreilles
     if (!h.sansOreille) [-1, 1].forEach(function (s) { var n = dir(s * PI / 2, -0.05); if (dot(n, oeil) < -0.35) return; var p = cam.p(pt(s * PI / 2, -0.08, 1.02)); g.fillStyle = ton(peau, -0.1); g.beginPath(); g.ellipse(p.x, p.y, px * 0.16, px * 0.22, 0, 0, 7); g.fill(); g.strokeStyle = ton(peau, -0.35); g.lineWidth = max(0.5, px * 0.025); g.stroke(); if (h.boucle && dot(n, oeil) > -0.2) { g.fillStyle = h.boucle; g.beginPath(); g.arc(p.x, p.y + px * 0.3, px * 0.075, 0, 7); g.fill(); } });
     var env = enveloppe(boule); lisse(g, env); var q = g.createRadialGradient(c.x - px * 0.35, c.y - px * 0.35, px * 0.2, c.x, c.y, px * 1.25); q.addColorStop(0, ton(peau, 0.13)); q.addColorStop(0.6, peau); q.addColorStop(1, ton(peau, -0.24)); g.fillStyle = q; g.fill(); g.strokeStyle = ton(peau, -0.4); g.lineWidth = max(0.6, px * 0.03); g.stroke();
@@ -102,11 +106,11 @@
     if (h.front) h.front(g, face);
     // les cheveux, tout autour du visage
     if (h.cheveux) {
-      var l = [], fr = h.ligne || 0.92, vis = dot(F, oeil); for (i = 0; i < 40; i++) { var ph = i / 40 * 2 * PI, s1 = sin(ph), c1 = cos(ph), ro = c1 > 0 ? mix(1.32, fr, Math.pow(c1, 1.4)) : mix(1.32, 1.95, -c1), di = [0, 1, 2].map(function (z) { return F[z] * cos(ro) + D[z] * sin(ro) * s1 + U[z] * sin(ro) * c1; }), v = dot(di, oeil); if (v < 0) { di = un(add(di, oeil, -v)); di = di.map(function (z) { return z * 1.6; }); } var P = add(O, di, Rr * 1.02); l.push(cam.p(P)); }
-      g.save(); if (vis > -0.45) { g.beginPath(); g.rect(-9999, -9999, 29999, 29999); l.forEach(function (p, n) { g[n ? 'lineTo' : 'moveTo'](p.x, p.y); }); g.closePath(); g.clip('evenodd'); } var hc = enveloppe(cheveux); lisse(g, hc); q = g.createRadialGradient(c.x - px * 0.4, c.y - px * 0.6, px * 0.1, c.x, c.y - px * 0.2, px * 1.5); q.addColorStop(0, ton(h.cheveux, 0.24)); q.addColorStop(0.5, h.cheveux); q.addColorStop(1, ton(h.cheveux, -0.35)); g.fillStyle = q; g.fill(); g.restore();
+      chemins(g, calotte.face); q = g.createRadialGradient(c.x - px * 0.4, c.y - px * 0.6, px * 0.1, c.x, c.y - px * 0.2, px * 1.5); q.addColorStop(0, ton(h.cheveux, 0.24)); q.addColorStop(0.5, h.cheveux); q.addColorStop(1, ton(h.cheveux, -0.35)); g.fillStyle = q; g.fill();
     }
     if (h.dessus) h.dessus(g, cam, S, pt, px, face, Rr);
   }
+  function chemins(g, l) { g.beginPath(); l.forEach(function (p) { p.forEach(function (q, i) { g[i ? 'lineTo' : 'moveTo'](q.x, q.y); }); g.closePath(); }); }
   function yeux(g, m, s, h) {
     var o = m.oe === undefined ? 1 : m.oe, w = 0.165, H = 0.225 * max(0.04, o); if (o < 0.12) { g.strokeStyle = '#2a1a22'; g.lineWidth = 0.05; g.lineCap = 'round'; g.beginPath(); g.moveTo(-w, 0); g.quadraticCurveTo(0, 0.1, w, 0); g.stroke(); return; }
     g.save(); g.beginPath(); g.ellipse(0, 0, w, H, 0, 0, 7); g.fillStyle = '#fffdf8'; g.fill(); g.clip(); var x = (m.rx || 0) * 0.08, y = (m.ry || 0) * 0.08, k = m.pup || 1; g.fillStyle = h.iris || '#4a2a18'; g.beginPath(); g.ellipse(x, y, 0.112 * k, 0.14 * k, 0, 0, 7); g.fill(); g.fillStyle = '#130a10'; g.beginPath(); g.ellipse(x, y, 0.062 * k, 0.082 * k, 0, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x - 0.045, y - 0.06, 0.036, 0, 7); g.fill(); g.restore();
@@ -151,7 +155,7 @@
       ['g', 'd'].forEach(function (c) { var E = P('E' + c); g.fillStyle = h.manches === 0 && !h.col ? h.peau : ton(col, c === 'd' ? -0.1 : 0.06); g.beginPath(); g.arc(E.x, E.y, 0.05 * e * E.s, 0, 7); g.fill(); });
       if (h.buste) h.buste(g, cam, S, devant, volume);
     });
-    met(min(cam.loin(S.tete), corps - 0.02) - 0.1, function () { tete(g, cam, S, h, f.mine); });
+    met(min(cam.loin(S.tete), corps - 0.02) - 0.1, function () { tete(g, cam, S, h, f.mine, h.carre ? false : undefined); }); if (h.carre) met(corps + 0.12, function () { tete(g, cam, S, h, f.mine, true); });
     if (h.plus) h.plus(g, cam, S, met, f); f.S = S; return l;
   };
   C.ombre = function (g, cam, f) { var S = f.S || C.squelette(f), l = anneau(cam, [S.bas[0], 0.002, S.bas[2]], [1, 0, 0], [0, 0, 1], (f.habit.jupe ? f.habit.jupe.r * 0.95 : 0.24) * (f.e || 1), 0.17 * (f.e || 1), 20); chemin(g, l); g.fillStyle = 'rgba(20,8,30,' + (f.ombre === undefined ? 0.28 : f.ombre) + ')'; g.fill(); };

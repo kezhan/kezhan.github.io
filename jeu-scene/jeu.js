@@ -1,4 +1,4 @@
-/* La scène : l'accueil et ses trois salles, puis dix-neuf activités (theatre.js, danse.js, cinema.js). Le cadre commun est dans plateau.js, les phrases dans textes.js, les voisins dans toile.js. */
+/* La scène : l'accueil et ses trois salles, puis vingt et une activités (theatre.js, danse.js, cinema.js). Le cadre commun est dans plateau.js, les phrases dans textes.js, les voisins dans toile.js. */
 (function () {
   'use strict';
   var K = window.Plateau, W = window.ToileScene, S = K.S, $ = K.$, el = K.el, place = 0; K.ETOILE = '../univers/#t:'; K.memoire();
