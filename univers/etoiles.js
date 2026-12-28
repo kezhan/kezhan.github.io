@@ -17,23 +17,23 @@
     }
     if (S.defis) S.defis.liste.forEach(function (d) {
       var a = 'f:' + d.i, cr = d.cr || [], li = d.li || []; e(a, 'defi', 'essai', d.n, MAT[d.m], 5, d.e, d.e + ' ' + d.x[0], '../jeu-defi/#' + d.i, { question: d.q, livre: li[0] || '' });
-      if (li[1]) f(a, 's:' + li[1], li[0], '', { force: 95 });
-      if (cr[0] === 'jeu-notes' && cr[2]) f(a, 'n:' + cr[2], 'Pour aller plus loin : ' + bas(cr[1]) + '.', 'Pour commencer plus simplement : ' + bas(d.n) + '.', { force: 70 });
-      else if (cr[0] === 'jeu-experiences' && cr[2]) f(a, 'x:' + cr[2], 'Pour aller plus loin : ' + bas(cr[1]) + '.', 'Un petit défi de la même famille : ' + bas(d.n) + '.', { force: 70 });
-      else if (jeu(cr[0])) f(a, 'j:' + cr[0], 'Après ce défi, dans « ' + jeu(cr[0]) + ' » : ' + bas(cr[1]) + '.', 'À faire en vrai : ' + bas(d.n) + '.', { force: 45 });
+      if (li[1]) f(a, 's:' + li[1], li[0], '', { force: 95, toute: 1 });
+      if (cr[0] === 'jeu-notes' && cr[2]) f(a, 'n:' + cr[2], 'Pour aller plus loin : ' + bas(cr[1]) + '.', 'Pour commencer plus simplement : ' + bas(d.n) + '.', { force: 70, toute: 1 });
+      else if (cr[0] === 'jeu-experiences' && cr[2]) f(a, 'x:' + cr[2], 'Pour aller plus loin : ' + bas(cr[1]) + '.', 'Un petit défi de la même famille : ' + bas(d.n) + '.', { force: 70, toute: 1 });
+      else if (jeu(cr[0])) f(a, 'j:' + cr[0], 'Après ce défi, dans « ' + jeu(cr[0]) + ' » : ' + bas(cr[1]) + '.', 'À faire en vrai : ' + bas(d.n) + '.', { force: 45, toute: 1 });
     });
     (S.experiences || []).forEach(function (x) { var a = 'x:' + x.i; e(a, 'experience', 'essai', x.n, 4, 6, x.p[0], x.p[0] + ' ' + x.p[1], '../jeu-experiences/#' + x.i, { question: x.q });
-      if (x.j && jeu(x.j[0])) f(a, 'j:' + x.j[0], 'Après l’expérience, passe à « ' + jeu(x.j[0]) + ' ».', 'À essayer à la maison : « ' + x.n + ' ».', { force: 45 }); });
-    (S.notes || []).forEach(function (n) { if (!n.id) return; e('n:' + n.id, 'note', 'essai', n.titre, 8, 6, n.but, n.but + ' Il te faut : ' + n.materiel.slice(0, 3).join(', ') + '.', '../jeu-notes/#' + n.id); f('n:' + n.id, 'j:jeu-notes', '« ' + n.titre + ' » se fabrique pas à pas dans « La note en vrai ».', '', { force: 45 }); });
+      if (x.j && jeu(x.j[0])) f(a, 'j:' + x.j[0], 'Après l’expérience, passe à « ' + jeu(x.j[0]) + ' ».', 'À essayer à la maison : « ' + x.n + ' ».', { force: 45, toute: 1 }); });
+    (S.notes || []).forEach(function (n) { if (!n.id) return; e('n:' + n.id, 'note', 'essai', n.titre, 8, 6, n.but, n.but + ' Il te faut : ' + n.materiel.slice(0, 3).join(', ') + '.', '../jeu-notes/#' + n.id); f('n:' + n.id, 'j:jeu-notes', '« ' + n.titre + ' » se fabrique pas à pas dans « La note en vrai ».', '', { force: 45, toute: 1 }); });
     ((S.philo || {}).liste || []).forEach(function (q) { e('p:' + q.id, 'question', 'idee', q.titre, 9, q.niv + 2, q.retiens, q.retiens + ' On peut penser : ' + q.dit1 + ' Ou bien : ' + q.dit2, '../jeu-philo/#' + q.id, { question: q.titre });
-      f('p:' + q.id, 'j:jeu-philo', '« ' + q.titre + ' » se discute au carrefour des questions.', '', { force: 40 }); });
+      f('p:' + q.id, 'j:jeu-philo', '« ' + q.titre + ' » se discute au carrefour des questions.', '', { force: 40, toute: 1 }); });
     if (S.regards) S.regards.L.concat(S.regards.M).forEach(function (r) { e('r:' + r.id, 'regard', 'histoire', r.nom, 8, r.niv + 2, r.bravo, (r.ou ? r.ou + ', ' + r.quand.charAt(0).toLowerCase() + r.quand.slice(1) + '. ' : '') + r.pourquoi, '../jeu-regards/#' + r.id, { image: '../jeu-regards/vignettes/' + r.id + '.webp' });
-      f('r:' + r.id, 'j:jeu-regards', '« ' + r.nom + ' » : une façon de voir à essayer dans l’atelier des mille regards.', '', { force: 40 });
-      if (r.lien && jeu(r.lien[0])) f('r:' + r.id, 'j:' + r.lien[0], 'Pour continuer, dans « ' + jeu(r.lien[0]) + ' » : ' + bas(r.lien[2]) + '.', 'Une façon de voir qui va avec ce jeu : « ' + r.nom + ' ».', { force: 45 }); });
-    if (S.recits) { S.recits.L.forEach(function (r) { var t = S.recits.RESUME[r.id]; e('l:' + r.id, 'recit', 'histoire', r.nom, 3, r.niv, t[0], t[1], '../jeu-recits/#' + r.id, { image: '../jeu-recits/vignettes/' + r.id + '.webp' }); f('l:' + r.id, 'j:jeu-recits', '« ' + r.nom + ' » se vit, puis se lit et se dit, dans « Entre dans l’histoire ».', '', { force: 40 }); });
+      f('r:' + r.id, 'j:jeu-regards', '« ' + r.nom + ' » : une façon de voir à essayer dans l’atelier des mille regards.', '', { force: 40, toute: 1 });
+      if (r.lien && jeu(r.lien[0])) f('r:' + r.id, 'j:' + r.lien[0], 'Pour continuer, dans « ' + jeu(r.lien[0]) + ' » : ' + bas(r.lien[2]) + '.', 'Une façon de voir qui va avec ce jeu : « ' + r.nom + ' ».', { force: 45, toute: 1 }); });
+    if (S.recits) { S.recits.L.forEach(function (r) { var t = S.recits.RESUME[r.id]; e('l:' + r.id, 'recit', 'histoire', r.nom, 3, r.niv, t[0], t[1], '../jeu-recits/#' + r.id, { image: '../jeu-recits/vignettes/' + r.id + '.webp' }); f('l:' + r.id, 'j:jeu-recits', '« ' + r.nom + ' » se vit, puis se lit et se dit, dans « Entre dans l’histoire ».', '', { force: 40, toute: 1 }); });
       S.recits.LIENS.forEach(function (k) { f('l:' + k[0], S.recits.un(k[1]) ? 'l:' + k[1] : k[1], k[2], '', { force: 90 }); }); }
     var films = S.films || (S.sansFilms ? null : racine.FilmsJours);
-    if (films) films.L.forEach(function (v) { e('v:' + v.id, 'histoire', 'histoire', v.nom, v.dom, v.niv, v.texte[0], v.texte[1], '../jeu-films/#' + v.id, { film: true, image: '../jeu-films/affiches/' + v.id + '.webp' }); f('v:' + v.id, 'j:jeu-films', '« ' + v.nom + ' » est un film où tu agis, dans la salle de tous les jours du petit cinéma.', '', { force: 40 }); });
+    if (films) films.L.forEach(function (v) { e('v:' + v.id, 'histoire', 'histoire', v.nom, v.dom, v.niv, v.texte[0], v.texte[1], '../jeu-films/#' + v.id, { film: true, image: '../jeu-films/affiches/' + v.id + '.webp' }); f('v:' + v.id, 'j:jeu-films', '« ' + v.nom + ' » est un film où tu agis, dans la salle de tous les jours du petit cinéma.', '', { force: 40, toute: 1 }); });
     return { etoiles: E, fils: F };
   }
   // une phrase qui continue : la première lettre redevient petite, sauf pour un nom propre

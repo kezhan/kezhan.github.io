@@ -6,5 +6,5 @@ module.exports = function (o) {
   const w = global; w.window = global; require('../../joueurs/liens.js'); ['notions', 'multiplication', 'physique', 'son', 'onde', 'electricite', 'lumiere', 'chaleur', 'energie', 'quanta', 'vie-corps', 'vie-nature', 'vie-heritage', 'algebre'].forEach(f => require('../../jeu-notions/' + f + '.js')); require('../../cartes/evolutions.js');
   const c = {}; vm.runInNewContext(fs.readFileSync(path.join(R, 'cartes/cartes.js'), 'utf8') + ';this.C=CARTES', c); const G = require('../geants.js'), H = require('../fils.js'), S = { noms: LiensJeux.noms, sansFilms: ((o || {}).sans || []).includes('films') };
   Object.keys(FICHIERS).forEach(k => { if (!((o || {}).sans || []).includes(k)) S[k] = require(path.join(R, FICHIERS[k])); });
-  return { G, H, S, X: require('../reseau.js')(LiensJeux, Notions, c.C, EVOLUTIONS, G, { savoirs: require('../etoiles.js').lire(S), fils: H }) };
+  return { G, H, S, R: require('../raisons.js'), X: require('../reseau.js')(LiensJeux, Notions, c.C, EVOLUTIONS, G, { savoirs: require('../etoiles.js').lire(S), fils: H, raisons: require('../raisons.js') }) };
 };
