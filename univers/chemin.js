@@ -79,7 +79,7 @@
     var e = T[ici], z = el('div', 'voir'), s = el('div', ''), d = el('section', ''), v, fil = avant ? X.raison(avant, ici) : '', dit = []; s.id = 'scene'; d.id = 'dire'; combien = 7; page.textContent = ''; page.dataset.ecran = 'etoile'; $('#versciel').href = 'ciel.html#' + ici;
     met(z, relie ? barreRelier() : trace(), s, d); page.appendChild(z);
     // trop serré : les formes rapetissent d'abord, puis on montre une voisine de moins (les autres viennent avec « D'autres voisines »)
-    for (;;) { v = voisines(); peindre(s, v); if (!serre(s)) break; if (!s.classList.contains('mini')) { s.classList.add('mini'); continue; } if (combien <= 2) break; combien = Math.min(combien, v.length) - 1; } if (neuf && !CALME) s.classList.add('arrive');
+    for (;;) { v = voisines(); peindre(s, v); if (!serre(s)) break; if (!s.classList.contains('mini')) { s.classList.add('mini'); continue; } if (combien <= (relie ? 1 : 2)) break; combien = Math.min(combien, v.length) - 1; } if (neuf && !CALME) s.classList.add('arrive');
     if (relie) dit.push(relie.dit); if (fil) { met(d, el('p', 'fil', fil)); dit.push(fil); } else if (neuf && chemin.length === 1 && depart) dit.push('');
     var h = el('h1', '', e.nom), t = phrases(), long = e.sorte === 'savoir' ? e.plus : e.texte && e.texte[1] !== e.texte[0]; h.tabIndex = -1; met(d, el('p', 'quoi', sorte(e)[1] + (e.quand ? ', ' + e.quand.charAt(0).toLowerCase() + e.quand.slice(1) : '')), h, el('p', 'texte', t)); dit.push(e.nom + '.', t);
     if (e.livre) { met(d, plus('Dans le livre', e.livre)); dit.push('Dans le livre : ' + e.livre); } if (e.essai) { met(d, plus('En vrai', e.essai)); dit.push('En vrai : ' + e.essai); }
@@ -207,6 +207,6 @@
     if (clavier && !une(h)) { var t = page.querySelector('h1'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } }
   }
   window.addEventListener('hashchange', route); document.addEventListener('joueur', function () { location.reload(); }); var large = 0; window.addEventListener('resize', function () { clearTimeout(large); large = setTimeout(function () { if (page.dataset.ecran === 'etoile') dessiner(false); }, 120); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (page.dataset.ecran === 'etoile') dessiner(false); });
-  window.Chemin = { reseau: X, questions: QU, aller: aller, trouver: trouver, etat: function () { return { ecran: page.dataset.ecran, ici: ici, avant: avant, chemin: chemin.slice(), relie: relie && { but: relie.but, reste: relie.d[ici] }, petit: petit, connues: Object.keys(ON).length }; } };
+  window.Chemin = { reseau: X, questions: QU, aller: aller, trouver: trouver, viser: function (but) { relie = { but: but, d: distances(but), pas: 0, rate: 0, dit: 'Pas plus près, pas plus loin.' }; }, etat: function () { return { ecran: page.dataset.ecran, ici: ici, avant: avant, chemin: chemin.slice(), relie: relie && { but: relie.but, reste: relie.d[ici] }, petit: petit, connues: Object.keys(ON).length }; } };
   route();
 })();

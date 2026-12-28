@@ -71,6 +71,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR8](tickets/GR8.md) Explorer l’univers : un vrai dessin pour chaque idée
 - [GR7](tickets/GR7.md) La malle aux petites histoires : neuf vraies images à prendre
 - [A12](tickets/A12.md) Écrire à la main partout, et vérifier l’écriture dans toutes les langues
 - [P12](tickets/P12.md) Cahier : français du CE2
@@ -79,7 +80,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [GR2](tickets/GR2.md) Des accueils qui racontent un lieu
 - [GR5](tickets/GR5.md) Le cahier de l’école et la carte des idées : moins de cases, plus d’images
 - [GR6](tickets/GR6.md) Philosophie : cinq portraits à poser
-- [K19](tickets/K19.md) Le grand réseau des savoirs, relié à la vraie vie, clair et bien rangé
 - [Q4](tickets/Q4.md) Les deux sites d'anglais : tout se dit, et se réécoute
 - [M3](tickets/M3.md) Le kiosque des instruments : les cordes
 - [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout
