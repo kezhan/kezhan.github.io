@@ -230,7 +230,7 @@ window.ILE_DES_JEUX = {
      texte: "Faire pousser un cristal : la chaleur, le temps, le germe, et les particules qui se rangent. Puis les flocons, les diamants et les écrans.",
      apercu: '../jeux/apercus/jeu-cristaux.jpg'},
     {dossier: 'jeu-experiences', titre: "Le labo à la maison", quartier: 'sciences',
-     texte: "Quinze expériences à faire en vrai : deviner, essayer, noter ce que l’on voit, puis comprendre.",
+     texte: "Dix-huit expériences à faire en vrai : deviner, essayer, noter ce que l’on voit, puis comprendre.",
      apercu: '../jeux/apercus/jeu-experiences.jpg'},
     {dossier: 'jeu-calendrier', titre: "La ronde du temps", quartier: 'monde', lieu: 'calendrier',
      texte: "Le matin et le soir, les jours, les mois, lire un calendrier, les saisons et pourquoi elles changent."},

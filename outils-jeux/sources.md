@@ -2004,6 +2004,71 @@ Ticket S1, 27 décembre 2026. Lu par **extraits de recherche** seulement, aucune
 
 Simplifié : une boîte à une seule dimension, aux murs infranchissables ; la vague des portes et l'écran sont dessinés sans échelle ; dans « on regarde », les deux fentes sont si proches que leurs taches se confondent.
 
+## « Les sciences de la vie », dans la carte des idées (S2)
+Ticket S2, 28 décembre 2026. Les sites du ministère français et du gouvernement anglais refusent l'accès (403) : **aucun texte officiel n'a été lu en entier, seulement des extraits de recherche**. Les simulations sont recalculées autrement par `jeu-notions/verifier-vie.js`.
+
+### Le programme (toutes ces lignes sont **à relire** sur le texte officiel)
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Cycle 3, « Identifier la cellule comme l'unité structurale commune à tous les êtres vivants » ; programme des cycles 2 et 3 arrêté le 5 juin 2026, BO n° 24 du 11 juin 2026 | extrait, à relire | [BO](https://www.education.gouv.fr/bo/2026/Hebdo24/MENE2611650A) ; [annexe 2, cycle 3](https://www.education.gouv.fr/sites/default/files/document/annexe-2-programme-de-sciences-et-technologie-du-cycle-3-519023.pdf) |
+| « Justifier la place des végétaux… production primaire » : vient du **projet** de juillet 2025, pas du texte arrêté | extrait, à relire | [projet, cycle 3](https://www.education.gouv.fr/sites/default/files/document/Les%20projets%20de%20programmes%20de%20sciences%20et%20technologie%20pour%20le%20cycle%203-477308.pdf) |
+| Cycle 4, « Expliquer les réactions qui permettent à l'organisme de se préserver… » et « Mettre en évidence des faits d'évolution… » : programme de 2020 ; un nouveau projet était en consultation en mai et juin 2026 | extrait, à relire | [Éduscol](https://eduscol.education.gouv.fr/6956/consultation-nationale-sur-des-projets-de-programmes-de-cycle-4-et-de-college) |
+| Angleterre, years 3 à 6 : plantes, sols, digestion, milieux qui changent, cycles de vie, reproduction, circulation, classer, hérédité | extrait de documents d'écoles et d'éditeurs qui recopient le texte ; page officielle à relire | [animaux](https://www.bridgewater.newcastle.sch.uk/wp-content/uploads/2020/09/Progression-Map-Animals-including-humans.pdf) ; [plantes](https://www.bridgewater.newcastle.sch.uk/wp-content/uploads/2020/09/Progression-Map-Plants.pdf) ; [évolution](https://www.bridgewater.newcastle.sch.uk/wp-content/uploads/2020/09/Progression-map-Evolution-and-inheritance.pdf) ; [cycles de vie](https://www.thenational.academy/teachers/curriculum/science-primary/units/reproduction-and-life-cycles-animals) ; [milieux](https://www.thenational.academy/teachers/curriculum/science-primary/units/living-things-and-the-environment) ; [sols](https://www.rhs.org.uk/education-learning/school-gardening/resources/curriculum-linked/rocks-and-soils) ; [year 6](https://study.sagepub.com/node/62693) |
+
+### Le corps
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Cellule d'oignon : environ 0,15 × 0,08 mm ; bactérie : environ 2 millièmes de millimètre | confirmé, extrait ; grande variation d'une cellule à l'autre | [TP, Strasbourg](https://svt.site.ac-strasbourg.fr/aulaboratoire/download/244/211/15) ; [EPFL](https://graphsearch.epfl.ch/concept/4209093) |
+| 30 000 milliards de cellules, 38 000 milliards de bactéries ; le « dix pour un » était faux | confirmé, extrait | [Sender, 2016](https://pubmed.ncbi.nlm.nih.gov/27541692/) |
+| Tube digestif : environ 32 m², la moitié d'un terrain de badminton | confirmé, extrait ; recalculé : longueur × tour × replis donne 30 m² | [Helander et Fändriks, 2014](https://pubmed.ncbi.nlm.nih.gov/24694282/) ; [BioNumbers](https://bionumbers.hms.harvard.edu/bionumber.aspx?id=111126) |
+| Durées de la digestion | confirmé, extrait ; ordres de grandeur | [Vidal](https://www.vidal.fr/sante/nutrition/corps-aliments/digestion-aliments.html) ; [Helsana](https://www.helsana.ch/fr/blog/sujets/connaissances-en-matiere-de-sante/digestion.html) ; [INRAE](https://hal.inrae.fr/hal-02629630/document) |
+| Oxygène : 21 % à l'entrée, environ 16 % à la sortie ; dioxyde de carbone : 0,04 % puis environ 4 % | confirmé, extrait | [SaveMyExams](https://www.savemyexams.com/gcse/biology/wjec/18/revision-notes/1-cells-organ-systems-and-ecosystems/1-2-respiration-and-the-respiratory-system-in-humans/comparing-inspired-and-expired-air) ; [OpenStax](https://openstax.org/books/biology-2e/pages/39-2-gas-exchange-across-respiratory-surfaces) |
+| Un tiers de l'air au sommet de l'Everest | recalculé, couche d'air par couche d'air ; atmosphère standard, connue, non relue | calcul |
+| Cœur : 5 L par minute au repos, environ 20 à l'effort, jusqu'à 40 chez des champions | confirmé, extrait | [NCBI](https://www.ncbi.nlm.nih.gov/books/NBK54473/) ; [université du Minnesota](https://www.vhlab.umn.edu/atlas/physiology-tutorial/cardiovascular-function.shtml) |
+| Deuxième rencontre avec un microbe : réponse plus rapide et plus forte | confirmé, extrait | [OpenStax](https://openstax.org/books/microbiology/pages/18-1-overview-of-specific-adaptive-immunity) |
+| Rougeole : un malade en contamine 12 à 18 ; il faut 92 à 95 % de protégés | confirmé, extrait ; 1 − 1 ÷ R recalculé | [plus.maths](https://plus.maths.org/measles) ; [Scientific American](https://www.scientificamerican.com/blog/roots-of-unity/understand-the-measles-outbreak-with-this-one-weird-number/) |
+
+### Les plantes, les animaux, les milieux
+| Ce qui est dit | État | Source |
+|---|---|---|
+| La lumière n'est pas nécessaire à la germination du haricot ; dans le noir, la tige file et pâlit ; une seule condition changée à la fois | confirmé, extrait | [La main à la pâte](https://fondation-lamap.org/sites/default/files/sequence_pdf/2-de-quoi-a-besoin-une-graine-pour-germer.pdf) ; [Planet-Vie, ENS](https://planet-vie.ens.fr/node/1334/download/pdf) |
+| Des bulles d'oxygène montent d'une plante d'eau éclairée | confirmé, extrait | [TeachEngineering](https://www.teachengineering.org/activities/duk_photo_mary_act) |
+| Poussin : le cœur bat dès le deuxième jour, éclosion au vingt et unième | confirmé, extrait | [Mississippi State University](https://extension.msstate.edu/agriculture/livestock/poultry/stages-chick-embryo-development) |
+| Piéride : œuf, chenille, chrysalide, papillon | confirmé, extrait | [AHDB](https://ahdb.org.uk/knowledge-library/biology-and-management-of-the-large-white-butterfly-on-brassicas) |
+| Bébé avant la naissance : 1,6 cm à 8 semaines, 5,4 à 12, environ 25 à 20 | confirmé, extrait ; à 40 semaines, environ 50 cm : connu, non relu | [UNSW](https://embryology.med.unsw.edu.au/embryology/index.php/Fetal_Development) |
+| Loutres, oursins, algues : Estes et Palmisano, 1974 | confirmé, extrait | [USGS](https://www.usgs.gov/publications/sea-otters-their-role-structuring-nearshore-communities) ; [portrait d'Estes](https://usgs.gov/centers/werc/news/emeritus-and-distinguished-alumni-profile-jim-estes-explains-how-sea-otters-run) |
+| Environ 10 % de l'énergie passe à l'étage suivant, une règle commode | confirmé, extrait | [National Geographic](https://education.nationalgeographic.org/resource/energy-flow-and-10-percent-rule/) |
+| Lynx et lièvres : les registres de fourrures, un cycle d'un peu moins de dix ans ; la cause est encore étudiée | confirmé, extrait | [Memorial University](https://mun.ca/biology/scarr/Hudson_Bay_population_cycles.html) ; [Krebs](https://www.zoology.ubc.ca/~krebs/papers/180.pdf) |
+| Mammifères, tétrapodes, vertébrés ; le crocodile plus proche des oiseaux que du lézard | voir « Le labo du vivant », plus haut | |
+
+### L'hérédité et l'évolution
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Becs : 9,2 mm avant la sécheresse de 1977, environ 9,9 chez les survivants, environ 9,7 chez leurs petits | confirmé, extrait ; le dessin tire au sort autour de ces moyennes | [Open University](https://www.open.edu/openlearn/science-maths-technology/migration/content-section-3.4) ; [Science, 2006](https://eeb.tamu.edu/wp-content/uploads/sites/141/2015/01/Science-2006-Grant-224-6.pdf) |
+| Humain et chimpanzé : ancêtre commun il y a 6 à 7 millions d'années, ADN pareil à près de 99 % | confirmé, extrait ; le nombre dépend de la façon de compter | [AMNH](https://www.amnh.org/exhibitions/permanent/human-origins/understanding-our-past/dna-comparing-humans-and-chimps) ; [NHGRI](https://www.genome.gov/15515096/2005-release-new-genome-comparison-finds-chimps-humans-very-similar-at-dna-level) |
+| Drépanocytose : GAG changé en GTG, Glu devient Val | confirmé, extrait ; table des 64 mots recopiée autrement par le vérificateur | [biology-pages](https://www.biology-pages.info/S/Sickle-cellDisease.html) ; [ClinVar](https://ncbi.nlm.nih.gov/clinvar/RCV000016574.81) |
+| Environ 3 milliards de paires de lettres | connu, non relu | |
+
+### Les histoires
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Leeuwenhoek : lettre de 1676, bactéries des dents en 1683 | confirmé, extrait | [Berkeley](https://ucmp.berkeley.edu/history/leeuwenhoek.html) ; [World History](https://www.worldhistory.org/Antonie_van_Leeuwenhoek/) |
+| Ibn al-Nafis : pas de trous dans le cœur ; texte retrouvé à Berlin en 1924. **Débattu** : l'Europe l'avait-elle lu ? | confirmé, extrait | [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC2612469) ; [Hektoen](https://hekint.org/2017/12/20/ibn-al-nafis-pulmonary-circulation/) ; [Qatar Digital Library](https://www.qdl.qa/ibn-al-nafīs-and-pulmonary-transit) |
+| Jenner, 14 mai 1796 ; variole disparue en 1980 ; Jesty avant lui, et la variolisation bien avant | confirmé, extrait ; Jesty : Wikipédia seulement | [OMS](https://who.int/news-room/spotlight/history-of-vaccination/history-of-smallpox-vaccination) ; [CDC](https://www.cdc.gov/smallpox/history/history.html) ; [NLM](https://nlm.nih.gov/exhibition/smallpox/sp_vaccination.html) |
+| Van Helmont : un saule de 5 livres, 200 livres de terre, cinq ans, 164 livres gagnées. **Débattu** : l'a-t-il fait de bout en bout ? | confirmé, extrait | [IFLScience](https://www.iflscience.com/jan-baptista-van-helmonts-16th-century-willow-tree-experiment-was-one-of-the-first-in-modern-biology-82153) ; [Wikipédia](https://en.wikipedia.org/wiki/Jan_Baptist_van_Helmont) |
+| Mendel : 5 474 rondes, 1 850 ridées ; 1865 et 1866 | confirmé, extrait ; redécouverte de 1900 et nombres « trop proches » (**débattu**) : connus, non relus | [article traduit](https://www.agron.iastate.edu/madan/files/2023/10/Mendels-Seminal-Paper-in-Plant-Hybridization.pdf) ; [John Innes Centre](https://www.jic.ac.uk/research-impact/molecules-from-nature/impact/peas/the-history-of-pea-research-at-the-john-innes-centre/gregor-mendel-the-father-of-genetics/) |
+| Franklin, Gosling et la photo 51 ; la photo montrée « sans son accord » est **débattue** | confirmé, extrait | [Nature, 2023](https://www.nature.com/articles/d41586-023-01313-5) ; [King's College](https://www.kcl.ac.uk/news/rosalind-franklin-deliberately-created-photo-51-after-earlier-photograph-revealed-dnas-structure) ; [NOVA](https://www.pbs.org/wgbh/nova/article/rosalind-franklin-legacy) |
+| Darwin et les pinsons : une légende ; Gould les a reconnus à Londres ; l'expression date de 1936 | confirmé, extrait ; Wallace, 1859 et les Grant dès 1973 : connus, non relus | [Sulloway, 1982](https://darwin-online.org.uk/converted/Ancillary/1982_SullowayFinches_A86.html) ; [van Wyhe, 2012](https://darwin-online.org.uk/converted/Ancillary/2012_van_Wyhe_Darwin's_Finches_A932.html) |
+
+### Les trois essais de `jeu-experiences` (levure, haricot, moisi)
+| Ce qui est dit | État | Source |
+|---|---|---|
+| Levure, sucre, eau tiède : le ballon se redresse en une demi-heure ou plus ; presque rien à l'eau glacée | confirmé, extrait ; pas encore essayé par nous | [INRAE](https://icmpg.hub.inrae.fr/Media/activite-fr/ateliers-second-degre/fiche5_levure-pain_svt_college.pdf) |
+| Moisissure : sac fermé, jamais rouvert, jeté fermé ; mains lavées ; prudence en cas d'asthme ou d'allergie | confirmé, extrait | [CIEC, York](https://www.york.ac.uk/media/ciec/medicinesfrommicrobes/growingmould/notes.pdf) ; [EPA](https://www.epa.gov/sites/default/files/documents/holdthemold.pdf) ; [Penn State](https://www.mrsec.psu.edu/sites/default/files/file_attach/mold_madness.pdf) |
+| Haricots crus : ils rendent malade ; pénicilline issue d'une moisissure ; fils invisibles au-delà de la tache | connu, non relu | |
+
+Nos choix, pas des mesures : la vitesse de lavage des mains, le combat des globules blancs, les courbes d'anticorps, les bulles de la plante d'eau, la réserve de sucre, la vitesse de décomposition, les années des loutres, la forme de la croissance du saule entre les deux pesées, la population de scarabées. Chaque case le dit. Les animaux et les cellules d'une même image ne sont pas à la même échelle, sauf quand un bouton le propose.
+
 ## Un défi chaque jour (`jeu-defi`)
 
 Ticket J3, 27 décembre 2026. Tout a été lu par **extraits de recherche** seulement (aucune page entière ouverte). Les calculs (son, chute, ombres, Lune, doubles, code, chiffres romains, dates) sont refaits par `node jeu-defi/verifier.js`. « Connu, non relu » : savoir courant, sans page lue pour ce ticket.

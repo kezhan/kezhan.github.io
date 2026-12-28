@@ -309,7 +309,36 @@
     ['f:oiseaux', 'c:dauphin', 'Un chant dans l’arbre, un sifflement dans la mer : chacun a sa façon d’appeler les autres.'],
     ['f:mobius', 'r:motif', 'Un ruban sans fin, un trait sans fin : suis-les du doigt, tu ne trouveras pas le bout.'],
     ['f:equilibre', 'f:regle-doigts', 'Ton corps sur un pied, la règle sur deux doigts : cela tient tant que le poids reste au-dessus de l’appui.'],
-    ['j:jeu-anglais', 'h:sandwich', 'Sandwich est un mot anglais que tout le monde comprend : c’en est déjà un de su.']
+    ['j:jeu-anglais', 'h:sandwich', 'Sandwich est un mot anglais que tout le monde comprend : c’en est déjà un de su.'],
+    /* ---------- le vivant : des idées, des essais et des cartes ---------- */
+    ['x:levure', 's:carburant', 'La levure tire son énergie du sucre, comme tes cellules, et elle rejette le même gaz que ton souffle.', '', 'sert'],
+    ['x:levure', 'x:gaz', 'Le même gaz gonfle les deux ballons : le bicarbonate le lâche d’un coup, la levure vivante prend son temps.'],
+    ['x:levure', 'c:levure', 'La levure est un être vivant minuscule : la carte la présente, l’essai la fait souffler dans un ballon.'],
+    ['x:levure', 's:milliards', 'Une levure est une seule cellule, et elle vit très bien. Toi, tu en as des milliers de milliards.'],
+    ['x:haricot', 's:graine', 'Deux pots, une seule différence : l’eau. Tu vérifies en vrai ce que la graine attend pour se réveiller.', '', 'sert'],
+    ['x:haricot', 'f:bourgeon', 'Une graine et un bourgeon attendent tous les deux le bon moment pour pousser.'],
+    ['x:moisi', 's:feuillemorte', 'Sur le pain comme sous les arbres, des champignons minuscules mangent ce qui est mort.', '', 'sert'],
+    ['x:moisi', 's:mains', 'Des vivants trop petits pour être vus se posent partout, sur le pain et sur tes mains : on les lave après l’essai.'],
+    ['x:poivre', 's:mains', 'Le poivre qui fuit est une image : sur tes mains, le savon décroche les microbes, et l’eau les emporte.'],
+    ['f:macher', 's:trajet', 'Mâcher est la première étape du voyage de la pomme : tes dents l’écrasent, ta salive la mouille.', '', 'sert'],
+    ['f:automne', 's:feuille', 'Le squelette d’une feuille, ce sont ses tuyaux : quand elle est verte, ils apportent l’eau à l’usine à lumière.'],
+    ['f:automne', 's:feuillemorte', 'Une feuille tombée ne garde parfois que ses nervures : les petites bêtes du sol ont mangé le reste.'],
+    ['f:arbre', 's:saule', 'Chaque année, l’arbre ajoute un anneau de bois : cette matière vient surtout de l’air et de l’eau.'],
+    ['f:coeur', 's:debit', 'Compte tes battements : multipliés par le sang envoyé à chaque coup, ils donnent le débit du cœur.'],
+    ['f:plis', 's:replis', 'Plier ne change pas la surface : l’intestin plié range une très grande surface dans un petit ventre.'],
+    ['c:oignon', 's:oignon', 'L’oignon qui fait pleurer est aussi parfait pour voir des cellules : sa peau est très fine.'],
+    ['c:arbres', 's:feuille', 'En haut, les feuilles de l’arbre fabriquent du sucre avec la lumière ; en bas, ses racines vivent avec des champignons.'],
+    ['c:soleil', 's:feuille', 'Presque toute l’énergie de nos repas vient du Soleil, attrapée par des feuilles.'],
+    ['c:chauve-souris', 's:ranger', 'Elle vole, et pourtant ce n’est pas un oiseau : la chauve-souris a des poils et nourrit ses petits de lait.'],
+    ['c:dauphin', 's:boites', 'Le dauphin nage comme un poisson, mais sa place est dans la boîte des mammifères.'],
+    ['c:pakicetus', 's:generations', 'Un parent à quatre pattes, des baleines aujourd’hui : de génération en génération, une lignée peut beaucoup changer.'],
+    ['c:t-rex', 's:arbreparente', 'Dans l’arbre des cousins, les oiseaux sont sur la branche des dinosaures : le merle est un cousin du tyrannosaure.'],
+    ['c:cameleon', 's:generations', 'Un caméléon change de couleur lui-même ; un scarabée garde la sienne, et c’est la population qui change.'],
+    ['c:axolotl', 's:deuxvies', 'La chenille change tout en devenant papillon ; l’axolotl, lui, garde toute sa vie une allure de jeune.'],
+    ['h:tomate', 's:fleurfruit', 'Pour un botaniste, la tomate est un fruit : elle vient d’une fleur, et elle garde des graines.'],
+    ['p:bateau', 's:milliards', 'Beaucoup de tes cellules sont remplacées pendant ta vie, comme les planches du bateau : es-tu toujours toi ?'],
+    ['p:ubuntu', 's:ensemble', 'Se protéger, c’est aussi protéger les autres : on va bien ensemble, pas tout seul.'],
+    ['p:sable', 's:feuillemorte', 'La feuille ne dure pas, mais rien n’est perdu : elle nourrit déjà les plantes d’après.']
   ];
   var CARTES = {
     tardigrade: { microscope: 'Le tardigrade mesure moins de 1,5 millimètre : il faut un microscope pour bien le voir.', vivant: 'Petit comme il est, le tardigrade a huit pattes et des griffes : tout un être vivant.' },
@@ -362,7 +391,9 @@
     ['Comment une fusée avance-t-elle ?', 'x:fusee'], ['Qui a inventé le signe égal ?', 'h:egal'], ['Pourquoi le rire passe-t-il de l’un à l’autre ?', 'c:fou-rire'], ['Pourquoi dit-on « OK » partout ?', 'h:ok'],
     ['La lampe mange-t-elle le courant ?', 's:courant'], ['Peut-on dessiner ce que l’on ne voit pas ?', 'r:dedans'], ['Les chiffres arabes viennent-ils d’Arabie ?', 'h:chiffres'], ['Pourquoi la Lune ne tombe-t-elle pas ?', 's:gravitation'],
     ['Que buvait-on avant le chocolat en tablette ?', 'h:chocolat'], ['Quel âge a cet arbre ?', 'f:arbre'], ['Pourquoi un son est-il fort, ou doux ?', 's:fort'], ['Pourquoi le thé s’appelle-t-il « thé », ou « tcha » ?', 'h:the'],
-    ['Le papier peut-il porter un livre ?', 'x:pont'], ['Est-ce que les animaux ont des prénoms ?', 'c:dauphin'], ['Faut-il croire ses yeux ?', 'p:verifier'], ['Hippopotame : pourquoi un nom si long ?', 'h:hippopotame']
+    ['Le papier peut-il porter un livre ?', 'x:pont'], ['Est-ce que les animaux ont des prénoms ?', 'c:dauphin'], ['Faut-il croire ses yeux ?', 'p:verifier'], ['Hippopotame : pourquoi un nom si long ?', 'h:hippopotame'],
+    ['Une plante mange-t-elle la terre ?', 's:saule'], ['Pourquoi le pain moisit-il ?', 'x:moisi'], ['L’homme descend-il du singe ?', 's:cousins'], ['Où vont les feuilles mortes ?', 's:feuillemorte'], ['Pourquoi ton cœur bat-il plus vite quand tu cours ?', 's:pouls'],
+    ['La chauve-souris est-elle un oiseau ?', 's:ranger'], ['Pourquoi se laver les mains quand elles ont l’air propres ?', 's:mains'], ['De quoi une graine a-t-elle besoin pour se réveiller ?', 'x:haricot'], ['Pourquoi un chaton ressemble-t-il un peu à ses deux parents ?', 's:ressembler'], ['Comment un vaccin prépare-t-il le corps ?', 's:vaccin']
   ];
   var O = { fils: FILS, cartes: CARTES, questions: QUESTIONS }; if (typeof module === 'object' && module.exports) module.exports = O; else racine.FILS = O;
 })(this);
