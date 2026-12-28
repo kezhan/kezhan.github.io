@@ -334,6 +334,7 @@ class Bete {
     // les pieds : l'allure des quadrupèdes va arrière gauche, avant gauche, arrière droite, avant droite ; chez le singe, c'est l'avant opposé qui suit ; chez la girafe et le dromadaire, les deux pattes d'un même côté vont presque ensemble
     const dec = def.id === 'capucin' ? .25 : def.id === 'girafe' || def.id === 'dromadaire' ? -.14 : -.25; this.bond = 0; this.duree = 1;
     if (this.os.haut_arG) { this.L = this.os.haut_arG.o.getWorldPosition(va).y; this.pieds = creePas(THREE, this.g, this.peau, { decale: (av, dr) => dr * .5 + av * dec, appui: APPUI, ecarte: !!def.bas, roule: /zebre|girafe/.test(def.id) ? av => (av ? 1.25 : .8) * (def.id === 'girafe' ? .7 : 1) : def.id.startsWith('ele') ? av => av ? .75 : .3 : av => av ? .8 : .5, souple: /zebre|girafe|dromadaire/.test(def.id) ? 1 : def.bas || /^our|^ele/.test(def.id) ? .3 : .55 }); this.g.rotation.order = 'YZX';; }
+    if (def.couche) { this.g.rotation.order = 'YZX'; const y = n => this.os[n].o.getWorldPosition(new THREE.Vector3()), B = y('bassin'), D = y('dos'), P = y('poitrine'); this.dosA = B.distanceTo(D) / D.distanceTo(P); }
     this.place(0);
     groupes[def.milieu].add(this.g);
   }
@@ -364,8 +365,8 @@ class Bete {
       if (d.perche) g.position.y += 2.12 - .04;
     }
     g.rotation.y = this.cap;
-    if (d.tour && !d.serpent) {        // sur une pente, le corps s'incline avec le sol : personne ne marche le ventre dans l'herbe
-      const c = Math.cos(this.cap), s = Math.sin(this.cap), p = g.position, l = this.long * (d.bas ? .13 : .3), w = this.long * (d.bas ? .06 : .18), av = d.bas ? this.long * .08 : 0, k = dt ? Math.min(1, dt * 4) : 1, y = (a, b) => solVu(p.x + c * a + s * b, p.z - s * a + c * b);
+    if ((d.tour && !d.serpent) || d.couche) {        // sur une pente, le corps s'incline avec le sol : personne ne marche le ventre dans l'herbe
+      const c = Math.cos(this.cap), s = Math.sin(this.cap), p = g.position, l = this.long * (d.bas ? .13 : .3), w = this.long * (d.bas ? .06 : d.couche ? .1 : .18), av = d.bas ? this.long * .08 : 0, k = dt ? Math.min(1, dt * 4) : 1, y = (a, b) => solVu(p.x + c * a + s * b, p.z - s * a + c * b);
       const y1 = y(av + l, 0), y2 = y(av - l, 0), y3 = y(av, w), y4 = y(av, -w); this.tangue += (borne(Math.atan2(y1 - y2, 2 * l), -.3, .3) - this.tangue) * k; this.penche += (borne(Math.atan2(y4 - y3, 2 * w), -.3, .3) - this.penche) * k; g.rotation.z = this.tangue; g.rotation.x = this.penche; p.y = p.y * .4 + (y1 + y2 + y3 + y4) * .15; if (av) p.y = (y1 + y2 + y3 + y4) / 4 - Math.sin(this.tangue) * av;
     }
     this.bond = 0; if (this.saut > 0) { this.saut = Math.max(0, this.saut - dt * 2.2); this.bond = Math.sin(this.saut * Math.PI) * .35 * Math.min(2, this.haut); g.position.y += this.bond; }
@@ -432,10 +433,11 @@ class Bete {
     }
     if (this.os.aileG) { const k = Math.max(0, Math.sin(t * .8) - .82) * 5 * Math.abs(Math.sin(t * 14)); this.tourne('aileG', -k, 0, 0); this.tourne('aileD', k, 0, 0); this.tourne('bassin', 0, 0, Math.sin(t * 1.7) * .05); }
     if (this.os.nageoireG) {
-      const G = this.guet, a = G.arc, r = G.dort, k = G.rame; this.tourne('nageoireG', .10 * k, 0, k * .55); this.tourne('nageoireD', -.10 * k, 0, k * .55);
-      this.tourne('bassin', 0, 0, a * .20 - G.haut * .02); this.tourne('dos', 0, G.cote * .25, -a * .34 + G.haut * .05); this.tourne('poitrine', 0, G.cote * .2, a * .10 + G.haut * .10);
+      const G = this.guet, a = G.arc, r = G.dort, k = G.rame; this.tourne('nageoireG', .10 * k, 0, k * .35); this.tourne('nageoireD', -.10 * k, 0, k * .35);
+      const l = a * .29, q = -Math.asin(borne(this.dosA * Math.sin(l), -.6, .6));      // le dos s'arque, mais la poitrine et la queue restent sur la glace
+      this.tourne('bassin', 0, 0, l); this.tourne('dos', 0, G.cote * .25, q - l + G.haut * .02); this.tourne('poitrine', 0, G.cote * .2, -q + G.haut * .12);
       this.tourne('cou1', 0, G.cote * .5, .10 + G.haut * .30 - r * .42 + a * .10 + Math.sin(t * .8) * .03); this.tourne('tete', Math.sin(t * .6) * .05 * (1 - r), G.cote * .55 + part * .5 * (1 - r), -G.haut * .22 - r * .16 - a * .06);
-      this.tourne('queue1', 0, Math.sin(t * 1.1) * .10 * (1 - r), a * .22 + Math.max(0, Math.sin(t * .5) - .7) * .8);
+      this.tourne('queue1', 0, Math.sin(t * 1.1) * .10 * (1 - r), -l - Math.max(0, Math.sin(t * .5) - .7) * .5);
     }
     // le serpent ondule de la queue à la tête
     if (d.serpent) {
