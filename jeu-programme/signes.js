@@ -76,7 +76,14 @@
     racinesF: 't:télé*|phone', cousinsF: '@main', prefixes3F: 't:*re*|lire', derivesF: 't:laver|lav*age*', plusieurssensF: 't:1 mot|3 sens', imagesmotsF: '@glaçon', nuancesF: 't:*•* • ●', registre3F: 't:livre|bouquin', champlexicalF: '@bateau',
     rapetisserF: 't:→ *Il* ←', laboF: 't:*le chat*|⇄', attributF: 't:il est|*beau*', groupenomF: 't:tarte|*aux…*', natures3F: '@crayon @crayon', simplecomplexeF: 't:1 verbe|ou 2 ?', formesF: 't:ne…|*plus*', etirerF: 't:← *Il* →', parolesF: 't:« … »',
     troisgroupesF: 't:1 *2* 3', machineverbeF: '@robot', finirpresentF: 't:fin*issons*', imparfait3F: 't:je|lan*çais*', futur3F: 't:joue*rai*', composeF: 't:j’*ai*|fini', passesimpleF: '@château', chainesF: 't:le*s*|petit*s*', accordgroupeF: 't:rond|rond*es*', sujetverbe3F: 't:où est|*le sujet*', participeetreF: 't:venu*es*', infinitifouF: 't:ferm*er*|ferm*é*', leurF: 't:leur|leurs', ontF: 't:on|ont', sontF: 't:son|sont', lalaF: 't:là|l’a', nomsenteF: 't:beaut*é*',
-    dictee3F: '@oreille', relireF: 'o:lunettes', motsdursF: '@étoile', recetteF: '@marmite', exposeF: 't:Bonjour|à tous !', debattreF: 't:pour|contre'
+    dictee3F: '@oreille', relireF: 'o:lunettes', motsdursF: '@étoile', recetteF: '@marmite', exposeF: 't:Bonjour|à tous !', debattreF: 't:pour|contre',
+    // le CM2
+    traite5F: '@phare', preuve5F: '@loupe', implicite5F: 't:« … » *?*', sentiment5F: '@cœur', pointdevue5F: 't:*je* vois|*il* voit', images5F: 't:*comme*|un miroir', avantapres5F: 't:3 2 *1*', quiest5F: 't:*celui*-ci', document5F: 't:vrai *?*|faux *?*', resume5F: 't:……|*…*',
+    racines5F: 't:biblio|*thèque*', emprunts5F: '@bateau', suffixes5F: 't:lav|*able*', precis5F: 't:faire|*bâtir*', expressions5F: '@chat', paronymes5F: 't:*é*ruption|*i*rruption', memephrase5F: 't:Salut !|*Bonjour*',
+    rapetisse5F: 't:→ *Il* ←', labo5F: 't:*lui*|⇄', codcoi5F: 't:*la* mer|*à* sa mère', circonstances5F: 't:où ?|quand ?', expansions5F: 't:chat|*qui…*', natures5F: '@crayon @crayon', propositions5F: 't:… *et* …|… *;* …', relatifs5F: 't:qui *que*|où *dont*', liens5F: 't:*car*|donc',
+    machine5F: '@robot', present5F: 't:j’étein*s*', passesimple5F: '@château', recit5F: 't:il était|*Soudain*', plusqueparfait5F: 't:j’*avais*|joué', conditionnel5F: 't:je|pour*rais*', futurcond5F: 't:se*rai*|se*rais*', imperatif5F: 't:Va !', auxiliaire5F: 't:être|avoir',
+    chaines5F: 't:le*s*|loup*s*', sujet5F: 't:où est|*le sujet*', avoir5F: 't:a mangé|mangé*e*', ces5F: 't:ces ses|c’est', quel5F: 't:quelle|qu’elle', sans5F: 't:sans|s’en', peu5F: 't:peu|peu*t*', adverbes5F: 't:douce|*ment*',
+    dictee5F: '@oreille', relire5F: 'o:lunettes', motsdurs5F: '@étoile', reecrire5F: 't:il → *je*', recette5F: '@marmite', convaincre5F: 't:D’abord|*ensuite*', debat5F: 't:pour|contre'
   };
 
   // les mots : aussi grands que le rond le permet ; ce qui est entre étoiles est surligné

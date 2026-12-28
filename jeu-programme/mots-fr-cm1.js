@@ -1,5 +1,5 @@
 /* Les mots, les phrases et les textes du français du CM1, et la conjugaison de tout le cours moyen. Les exercices : exos-fr-cm1.js ; tout est refait ou relu à part dans outils/refaire-fr-cm1.js, et chaque mot est dans outils/lexique-cm1.txt.
- * Orthographe de 1990 (maitre, gouter, connaitre). Les histoires sont à nous ; les fables sont celles d'Ésope, redites avec nos mots ; ce que les textes disent du monde est vérifié. */
+ * Orthographe de 1990 (maitre, gouter, connaitre). Les histoires sont à nous ; les fables sont celles d'Ésope, redites avec nos mots ; ce que les textes disent du monde est vérifié (outils-jeux/sources.md). */
 (function (monde) {
   'use strict';
   var D = monde.FrCM1 = {};
@@ -79,7 +79,7 @@
 
   /* ---------- la phrase ---------- */
   // « - » : ce qu'on peut enlever
-  D.RAPETISSER = champs('le chat|-roux|dort|-sur le radiateur\n-ce soir,|la lune|-ronde|brille|-derrière les arbres\nles enfants|-de l’école|fabriquent|un cerf-volant|-pendant la récréation\n-chaque matin,|le boulanger|-du village|ouvre|sa boutique\n-dans la forêt,|un écureuil|-malin|cache|ses noisettes|-avec soin\nla porte|-du grenier|est|fermée|-depuis des années\n-cette année,|la sœur|-de Malo|devient|championne|-de judo\n-soudain,|un éclair|-immense|traverse|le ciel|-noir\nles pirates|-du capitaine Barbe|cherchent|un trésor|-depuis trente ans');
+  D.RAPETISSER = champs('le chat|-roux|dort|-sur le radiateur\n-ce soir,|la lune|-ronde|brille|-derrière les arbres\nles enfants|-de l’école|fabriquent|un cerf-volant|-pendant la récréation\n-chaque matin,|le boulanger|-du village|prépare|ses brioches\n-dans la forêt,|un écureuil|-malin|cache|ses noisettes|-avec soin\nla porte|-du grenier|est|fermée|-depuis des années\n-cette année,|la sœur|-de Malo|devient|championne|-de judo\n-soudain,|un éclair|-immense|traverse|le ciel|-noir\nles pirates|-du capitaine Barbe|cherchent|un trésor|-depuis trente ans');
   // [texte, S sujet, V verbe, O complément d'objet, T moment, L lieu, avec un pronom ou un petit mot à la place]
   D.LABO = [[['Lucie', 'S', 'Elle a vu un hérisson dans le jardin.'], ['a vu', 'V'], ['un hérisson', 'O', 'Lucie l’a vu dans le jardin.'], ['dans le jardin', 'L']], [['Le facteur', 'S', 'Il apporte une lettre chaque matin.'], ['apporte', 'V'], ['une lettre', 'O', 'Le facteur l’apporte chaque matin.'], ['chaque matin', 'T']],
     [['Les pirates', 'S', 'Ils enterrent le trésor sous un palmier.'], ['enterrent', 'V'], ['le trésor', 'O', 'Les pirates l’enterrent sous un palmier.'], ['sous un palmier', 'L']], [['Mon frère', 'S', 'Il range ses billes dans une boite.'], ['range', 'V'], ['ses billes', 'O', 'Mon frère les range dans une boite.'], ['dans une boite', 'L']],
