@@ -43,7 +43,7 @@
       var i = 0, bon = 0, ok; cases.every(function (c) { var x = c === '?' ? q.bon[bon] : c; if (t.substr(i, x.length) !== x) return false; i += x.length; if (c === '?') bon++; return true; }); ok = bon === q.bon.length && i === t.length;
       if (ok) mettre(); g.juger(ok, mettre, function () { mettre(); pris = pris.map(function (p, j) { return j < bon ? p : -1; }); m(); }); if (!ok) g.conseil(bon ? 'Le début est juste. Écoute encore le mot, et continue.' : 'Écoute encore le mot, et écris-le doucement.');
     };
-    g.toucher(z, function (k) { var i = +k.slice(1), j; if (k[0] === 'p') pris[i] = -1; else { j = pris.indexOf(-1); if (j < 0) return; pris[j] = i; } g.tic(); m(); });
+    g.toucher(z, function (k) { var i = +k.slice(1), j; if (k[0] === 'p') pris[i] = -1; else { j = pris.indexOf(-1); if (j < 0) return; pris[j] = i; } g.tic(); var garde = z.contains(document.activeElement); m(); if (garde && document.activeElement === document.body) { var f = z.querySelector('.reserve [data-k="t' + (k[0] === 'p' ? -1 : i) + '"]') || z.querySelector('.reserve button') || z.querySelector('.pose'); if (f) f.focus({ preventScroll: true }); } });      // l'étiquette partie, le clavier passe à la suivante
   };
 
   var TOURNE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg>';
@@ -70,7 +70,7 @@
   G.ranger = function (z, vue, q, g) {
     var ou = q.items.map(function () { return -1; }), ordre = [], dit = -1;
     var m = function () {
-      var i = ou.indexOf(-1), o = q.items[i]; z.innerHTML = '<p class="etiquette' + (o && o.v ? ' img' : '') + '">' + (o ? (o.v || '') + '<b>' + o.t + '</b>' : 'Tout est rangé.') + '</p><div class="boites n' + q.boites.length + '">' + q.boites.map(function (b, j) { return '<button type="button" data-k="' + j + '"><b>' + b + '</b><span>' + q.items.filter(function (x, a) { return ou[a] === j; }).map(function (x) { return x.v || '<em>' + (x.court || x.t) + '</em>'; }).join('') + '</span></button>'; }).join('') + '</div><button type="button" class="reprendre" data-k="x"' + (ordre.length ? '' : ' disabled') + '>Reprendre le dernier</button>';
+      var i = ou.indexOf(-1), o = q.items[i]; z.innerHTML = '<p class="etiquette' + (o && o.v ? ' img' : '') + '">' + (o ? (o.v || '') + '<b>' + o.t + '</b>' : 'Tout est rangé.') + '</p><div class="boites n' + q.boites.length + '">' + q.boites.map(function (b, j) { return '<button type="button" data-k="' + j + '"><b>' + b.replace('personnification', 'personni&shy;fication') + '</b><span>' + q.items.filter(function (x, a) { return ou[a] === j; }).map(function (x) { return x.v || '<em>' + (x.court || x.t) + '</em>'; }).join('') + '</span></button>'; }).join('') + '</div><button type="button" class="reprendre" data-k="x"' + (ordre.length ? '' : ' disabled') + '>Reprendre le dernier</button>';
       pret(i < 0); if (o && !q.seul && dit >= 0 && dit !== i) g.dire(o.dit || o.t); dit = i;
     };
     g.verifier(function () { var faux = q.items.filter(function (o, i) { return ou[i] !== o.b; }).length; if (faux) dit = -1; g.juger(!faux, function () { ou = q.items.map(function (o) { return o.b; }); m(); }, function () { q.items.forEach(function (o, i) { if (ou[i] !== o.b) { ou[i] = -1; ordre = ordre.filter(function (x) { return x !== i; }); } }); m(); }); if (faux) g.conseil(faux > 1 ? faux + ' étiquettes ne sont pas à leur place. Range-les encore.' : 'Une étiquette n’est pas à sa place. Range-la encore.'); }); m();
