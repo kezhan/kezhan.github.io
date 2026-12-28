@@ -47,7 +47,7 @@
     var n = null, l = M.L.filter(function (x) { return !memo.faits[x.id]; }); try { n = J && J.difficulte ? J.difficulte() : null; } catch (e) { /* sans joueur */ } if (n === null || n === undefined) n = 4;
     return l.filter(function (x) { return x.niv >= n - 1; }).sort(function (a, b) { return a.niv - b.niv || a.an - b.an; })[0] || l.slice().sort(function (a, b) { return b.niv - a.niv || a.an - b.an; })[0] || null;
   }
-  function ecran(nom) { quitter(); document.body.className = 'e-' + nom; document.body.dataset.ecran = nom; $('#accueil').hidden = nom !== 'accueil'; $('#stand').hidden = nom !== 'stand'; $('#fils').hidden = nom !== 'fils'; $('#maison').hidden = nom === 'accueil'; $('#retour').hidden = nom !== 'accueil'; if (nom !== 'accueil') $('#accueil').innerHTML = ''; if (nom !== 'fils') $('#fils').innerHTML = ''; if (nom !== 'stand') $('#scene').innerHTML = ''; scrollTo(0, 0); }
+  function ecran(nom) { quitter(); $('#voisines').innerHTML = ''; document.body.className = 'e-' + nom; document.body.dataset.ecran = nom; $('#accueil').hidden = nom !== 'accueil'; $('#stand').hidden = nom !== 'stand'; $('#fils').hidden = nom !== 'fils'; $('#maison').hidden = nom === 'accueil'; $('#retour').hidden = nom !== 'accueil'; if (nom !== 'accueil') $('#accueil').innerHTML = ''; if (nom !== 'fils') $('#fils').innerHTML = ''; if (nom !== 'stand') $('#scene').innerHTML = ''; scrollTo(0, 0); }
   function adresse(h) { try { history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); } catch (e) { /* sans adresse */ } }
   function accueil() {
     ecran('accueil'); adresse(''); var n = trouvees(), ici = conseil(); $('#titre').textContent = 'Le musée du monde';
@@ -86,7 +86,12 @@
   function fort() { try { return J && J.difficulte && J.difficulte() >= x.niv + 3; } catch (e) { return false; } }
   function ouvrir(id) {
     var y = M.un(id); if (!y) return accueil(); ecran('stand'); x = y; fautes = 0; adresse(id); $('#titre').textContent = insec(x.titre); document.body.style.setProperty('--ton', M.ARTS[x.art][1]); $('#scene').setAttribute('aria-label', x.titre + '. Flèches pour bouger, Entrée pour toucher.');
-    m = G[x.geste](R[id], outil(R[id])); peinture(); outils(); dit(R[id].dit, 'cherche'); if (m.debut) m.debut();
+    m = G[x.geste](R[id], outil(R[id])); peinture(); outils(); voisines(); dit(R[id].dit, 'cherche'); if (m.debut) m.debut();
+  }
+  // téléphone debout : sous l'œuvre, le mur continue, avec celle d'avant et celle d'après (style.css les cache ailleurs)
+  function voisines() {
+    var i = M.L.indexOf(x), z = $('#voisines'); z.innerHTML = [i ? i - 1 : 2, i < M.L.length - 1 ? i + 1 : i - 2].sort(function (a, b) { return a - b; }).map(function (k) { return cadre(M.L[k]); }).join('');
+    qsa('.cadre', z).forEach(function (b) { b.onclick = function () { ouvrir(b.dataset.va); }; }); accrocher(z);
   }
   function scene() { if (dessine || !m) return; dessine = true; var f = function () { dessine = false; peinture(); }; if (VITE) f(); else requestAnimationFrame(f); }
   function peinture() { if (!m) return; $('#scene').innerHTML = '<svg viewBox="0 0 360 300" aria-hidden="true">' + propre(m.svg()) + (curseur && !fini ? D.g('translate(' + D.n(curseur[0]) + ' ' + D.n(curseur[1]) + ')', D.c(0, 0, 13, 'none', '#fff', 6) + D.c(0, 0, 13, tenu ? 'rgba(255,207,63,.6)' : 'none', '#1f5fae', 3)) : '') + '</svg>'; }

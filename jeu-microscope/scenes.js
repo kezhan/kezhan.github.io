@@ -9,8 +9,8 @@
   function borne(x, a, b) { return x < a ? a : x > b ? b : x; }
   function virgule(x) { return String(x).replace('.', ','); }
   function rond2(x) { var p = Math.pow(10, Math.floor(Math.log(x) / Math.LN10)); return Math.round(x / p) * p; }
-  function mesure(um) {   // une longueur en clair
-    var x; if (um >= 1e6) x = rond2(um) / 1e6 + ' m'; else if (um >= 1e4) x = Math.round(rond2(um) / 1e4) + ' cm'; else if (um >= 1000) x = Math.round(rond2(um) / 1000) + ' mm'; else x = +(rond2(um) / 1000).toPrecision(1) + ' mm'; return virgule(x);
+  function mesure(um) {   // une longueur en clair ; les nombres à virgule sont pour la troisième série
+    var x; if (um >= 1e6) x = rond2(um) / 1e6 + ' m'; else if (um >= 1e4) x = Math.round(rond2(um) / 1e4) + ' cm'; else if (um >= 1000) x = Math.round(rond2(um) / 1000) + ' mm'; else if (document.body.dataset.serie !== '9') x = rond2(um) + ' millièmes de mm'; else x = +(rond2(um) / 1000).toPrecision(1) + ' mm'; return virgule(x);
   }
 
   /* ───────────── l'oculaire : un canvas rond, bordé de laiton ───────────── */
@@ -40,9 +40,9 @@
   function mettreAuRepos(oui) { var avant = repos; repos = oui; if (avant && !oui) reveiller(); }
 
   function anneau(c, x, y, r, dpr, col) { c.beginPath(); c.arc(x, y, r, 0, PI2); c.strokeStyle = '#0d2b36'; c.lineWidth = 8 * dpr; c.stroke(); c.strokeStyle = col || '#ffd23f'; c.lineWidth = 4.5 * dpr; c.stroke(); }
-  function regle(c, R, champ, dpr) {   // la barre d'échelle, en bas de l'oculaire
-    var um = 1, k = [1, 2, 5], i = 0; while ((um = k[i % 3] * Math.pow(10, Math.floor(i / 3))) < champ * 0.2) i++;
-    var L = um / champ * 2 * R, y = R * 0.8, t = mesure(um), f = Math.max(12 * dpr, R * 0.058); c.font = '800 ' + f + 'px "Baloo 2", sans-serif'; c.textAlign = 'center';
+  function regle(c, R, champ, dpr, fixe) {   // la barre d'échelle, en bas de l'oculaire ; « fixe » : une longueur choisie, dessinée plus haut
+    var um = fixe || 1, k = [1, 2, 5], i = 0; if (!fixe) while ((um = k[i % 3] * Math.pow(10, Math.floor(i / 3))) < champ * 0.2) i++;
+    var L = um / champ * 2 * R, y = R * (fixe ? 0.5 : 0.8), t = mesure(um), f = Math.max(12 * dpr, R * 0.058); c.font = '800 ' + f + 'px "Baloo 2", sans-serif'; c.textAlign = 'center';
     var w = Math.max(L, c.measureText(t).width) + 18 * dpr; c.fillStyle = 'rgba(13,43,54,.82)'; c.beginPath(); c.roundRect(-w / 2, y - f * 1.35, w, f * 1.95, 8 * dpr); c.fill(); c.fillStyle = '#fff'; c.fillText(t, 0, y - f * 0.25); c.fillRect(-L / 2, y + f * 0.12, L, 3 * dpr); c.fillRect(-L / 2, y - f * 0.08, 2.5 * dpr, f * 0.45); c.fillRect(L / 2 - 2.5 * dpr, y - f * 0.08, 2.5 * dpr, f * 0.45);
   }
   // un bouton qui agit tant qu'on le tient, et aussi d'un simple toucher ou au clavier
@@ -281,8 +281,10 @@
   /* ───────────── l'échelle des tailles ───────────── */
   var GRAD = ['1 m', '10 cm', '1 cm', '1 mm', '0,1 mm', '0,01 mm', '0,001 mm'];
   function marche(um) { return Math.floor(6 - Math.log(um) / Math.LN10 + 1e-9); }   // 0 : entre 1 m et 10 cm … 5 : entre 0,01 et 0,001 mm
-  function echelle(hote, t, jeu) {
-    hote.className = 'instrument regle'; var bon = marche(t.taille), choix = -1, champ = 1e6, cible = 1e6, img = null, vue = /^vue:/.test(t.id) ? t.id.slice(4) : '';
+  var ENTIERS = ['10 m', '1 m', '10 cm', '1 cm', '1 mm', 'plus petit'];
+  function echelle(hote, t, jeu) {   // t.entiers : une marche de plus en haut, et une seule sous le millimètre
+    var G = t.entiers ? ENTIERS : GRAD, haut = t.entiers ? 7 : 6, bas = G.length - 2;
+    hote.className = 'instrument regle'; var bon = Math.min(bas, marche(t.taille) + haut - 6), choix = -1, champ = Math.pow(10, haut), cible = champ, img = null, vue = /^vue:/.test(t.id) ? t.id.slice(4) : '';
     if (vue && V.betes.indexOf(vue) < 0) { img = document.createElement('canvas'); img.width = img.height = 400; var k = img.getContext('2d'); k.translate(200, 200); solo(k, vue, 190); }
     else if (!vue) img = objet(t.id, function () { s.redessine(); });
     var s = Champ(hote, function (c, R, tt, dt) {
@@ -290,12 +292,12 @@
       c.fillStyle = '#f7fcf5'; c.fillRect(-R, -R, 2 * R, 2 * R); var p = Math.pow(10, Math.floor(Math.log(champ) / Math.LN10 + 1e-6)), g, x, u;   // papier quadrillé : les petits carreaux deviennent grands
       [[p / 10, 1 - Math.log(champ / p) / Math.LN10], [p, 1]].forEach(function (q) { g = q[0] / champ * 2 * R; if (g < 3) return; c.beginPath(); for (x = 0; x < R; x += g) { c.moveTo(x, -R); c.lineTo(x, R); c.moveTo(-x, -R); c.lineTo(-x, R); c.moveTo(-R, x); c.lineTo(R, x); c.moveTo(-R, -x); c.lineTo(R, -x); } c.strokeStyle = 'rgba(47,127,140,' + 0.35 * q[1] + ')'; c.lineWidth = s.dpr; c.stroke(); });
       u = t.taille / champ * 2 * R; if (u < 2.5 * s.dpr) { c.fillStyle = '#0d2b36'; c.beginPath(); c.arc(0, 0, 1.6 * s.dpr, 0, PI2); c.fill(); c.setLineDash([5 * s.dpr, 5 * s.dpr]); c.beginPath(); c.arc(0, 0, 17 * s.dpr, 0, PI2); c.strokeStyle = '#e0603f'; c.lineWidth = 2.5 * s.dpr; c.stroke(); c.setLineDash([]); }
-      else if (u < R * 40) { if (img) { if (img.complete !== false) c.drawImage(img, -u / 2, -u / 2, u, u); } else V.bete(c, vue, 0, 0, u, 0, 0); }
-      regle(c, R, champ, s.dpr);
+      else if (u < R * 40) for (var n = t.rang || 1, i = 0; i < n; i++) { x = (i - (n - 1) / 2) * u; if (img) { if (img.complete !== false) c.drawImage(img, x - u / 2, -u / 2, u, u); } else V.bete(c, vue, x, 0, u, 0, 0); }   // t.rang : côte à côte, ils font 1 mm
+      regle(c, R, champ, s.dpr, t.entiers && champ < 1900 ? 1000 : 0);
     });
-    var p = el('panneau'), ech = el('echelle', '<div class="marches" role="group" aria-label="L’échelle, du mètre au millième de millimètre">' + [0, 1, 2, 3, 4, 5].map(function (i) { return '<button type="button" class="marche" data-v="' + i + '" aria-pressed="false" aria-label="Entre ' + GRAD[i + 1] + ' et ' + GRAD[i] + '"><b>' + GRAD[i] + '</b><i></i><b>' + GRAD[i + 1] + '</b></button>'; }).join('') + '</div>'), val = el('gros', 'Vérifier', 'button'); val.type = 'button'; val.id = 'verifier'; val.disabled = true;
+    var p = el('panneau'), ech = el('echelle', '<div class="marches" role="group" aria-label="L’échelle, du plus grand au plus petit">' + G.slice(1).map(function (_, i) { return '<button type="button" class="marche" data-v="' + i + '" aria-pressed="false" aria-label="' + (t.entiers && i === bas ? 'Plus petit que ' + G[i] : 'Entre ' + G[i + 1] + ' et ' + G[i]) + '"><b>' + G[i] + '</b><i></i><b>' + G[i + 1] + '</b></button>'; }).join('') + '</div>'), val = el('gros', 'Vérifier', 'button'); val.type = 'button'; val.id = 'verifier'; val.disabled = true;
     p.appendChild(ech); p.appendChild(val); hote.appendChild(p); var B = Array.prototype.slice.call(ech.querySelectorAll('.marche')), id = null;
-    function pose(i) { if (i === choix || jeu.verrou() || B[i].disabled) return; choix = i; B.forEach(function (b, k) { b.classList.toggle('mis', k === i); b.setAttribute('aria-pressed', String(k === i)); }); cible = Math.pow(10, 6 - i); val.disabled = false; jeu.son.clic(); s.anime(true); }
+    function pose(i) { if (i === choix || jeu.verrou() || B[i].disabled) return; choix = i; B.forEach(function (b, k) { b.classList.toggle('mis', k === i); b.setAttribute('aria-pressed', String(k === i)); }); cible = t.entiers && i === bas ? 1250 : Math.pow(10, haut - i); val.disabled = false; jeu.son.clic(); s.anime(true); }
     ech.addEventListener('pointerdown', function (e) { var b = e.target.closest('.marche'); if (id !== null || e.button > 0) return; id = e.pointerId; if (b) pose(+b.dataset.v); try { ech.setPointerCapture(id); } catch (x) { /* rien */ } });
     ech.addEventListener('pointermove', function (e) { if (e.pointerId !== id) return; var u = document.elementFromPoint(e.clientX, e.clientY), b = u && u.closest && u.closest('.marche'); if (b && ech.contains(b)) pose(+b.dataset.v); });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { ech.addEventListener(n, function (e) { if (e.pointerId === id) id = null; }); });

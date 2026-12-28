@@ -1,4 +1,4 @@
-// Le microscope magique : la troisième série, dix missions où l'on mesure, où l'on calcule et où l'on explique.
+// Le microscope magique : la troisième série, douze missions où l'on mesure, où l'on calcule et où l'on explique.
 // Mêmes sortes de manches que missions.js ; verifier.js refait les calculs et relit chaque réponse.
 (function (racine) {
   'use strict';
@@ -41,6 +41,18 @@
   var QUOI = 'Quel instrument faut-il pour voir…', LEG = { 'vue:adn': 'Largeur de l’ADN : 2 nm', 'vue:virus': 'Virus de la grippe : 100 nm', 'vue:bacterie': 'Bactérie : 2 µm', 'vue:sang': 'Globule rouge : 7 µm', 'vue:pollen': 'Grain de pollen : 30 µm', 'vue:paramecie': 'Paramécie : 200 µm', coccinelle: 'Coccinelle : 7 mm' }, RANG = Object.keys(LEG);
   function rang() { var l = M.tire(RANG.slice(2), 2).concat(['vue:virus', au(['vue:adn', 'vue:bacterie'])]).filter(function (x, i, t) { return t.indexOf(x) === i; }).sort(function (a, b) { return RANG.indexOf(a) - RANG.indexOf(b); }), g = {}; l.forEach(function (x) { g[x] = LEG[x]; }); return { type: 'ordre', texte: 'Range du plus petit au plus grand. 1 µm = 1000 nanomètres (nm).', suite: l, legendes: g, fait: 'D’abord les nanomètres (nm), puis les micromètres (µm), puis les millimètres (mm). À chaque unité, c’est 1000 fois plus grand.' }; }
 
+  /* les nombres à virgule : l'échelle jusqu'au millième de millimètre, puis les calculs */
+  function place(id, texte, taille, fait) { return { type: 'echelle', texte: texte + ' Entre quelles graduations ?', id: id, taille: taille, fait: fait }; }
+  var MESURE = { yaourt: ['bactérie du yaourt', '2 millièmes de mm'], levure: ['levure', '5 millièmes de mm'], cellules: ['cellule de feuille', '0,05 mm'], paramecie: ['paramécie', '0,2 mm'], daphnie: ['daphnie', '2 mm'], coccinelle: ['coccinelle', '7 mm'], pomme: ['pomme', '8 cm'] };
+  function maj(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function carteDe(x) { return x === 'pomme' || x === 'coccinelle' ? x : 'vue:' + x; }
+  function rangMm() {
+    var l = ['yaourt', 'levure', 'cellules', 'paramecie', 'daphnie', 'coccinelle', 'pomme'], s;
+    do { s = M.tire(l, 4).sort(function (a, b) { return M.TAILLES[a] - M.TAILLES[b]; }); } while (s.indexOf('yaourt') < 0 && s.indexOf('levure') < 0 || s.indexOf('daphnie') >= 0 && s.indexOf('coccinelle') >= 0);
+    var leg = {}; s.forEach(function (x) { leg[carteDe(x)] = maj(MESURE[x][0]) + ' : ' + MESURE[x][1]; });
+    return { type: 'ordre', texte: 'Range du plus petit au plus grand.', suite: s.map(carteDe), legendes: leg, fait: maj(s.map(function (x) { return MESURE[x][0] + ' : ' + MESURE[x][1]; }).join(' ; ')) + '.' };
+  }
+
   function plante(id, mot, fait) { return trie('Quelle sorte de cellule est-ce ?', id, mot, 'plante', fait); }
   function animal(id, mot, fait) { return trie('Quelle sorte de cellule est-ce ?', id, mot, 'animal', fait); }
 
@@ -49,6 +61,19 @@
       manches: function () { return [gen('champ', champ), gen('photo', photo), gen('conversion', conversion), gen('champ', champ), gen('photo', photo),
         mots('À × 4, la vue mesure 4500 µm de large. On passe à × 40. Combien mesure-t-elle alors ?', 'microscope', '450 µm', ['45 000 µm', '4500 µm', '180 µm'], '40, c’est 10 fois 4. On grossit 10 fois plus, donc on voit une zone 10 fois plus petite : 450 µm.'),
         mots('Oculaire × 10 et objectif × 100 : combien de fois l’image est-elle grossie ?', 'microscope', '1000 fois', ['110 fois', '100 fois', '10 000 fois'], '10 × 100 = 1000. Avec la lumière, on ne grossit guère davantage : au-delà, l’image devient floue.')]; } },
+    { id: 'echelle', titre: 'L’échelle des tailles', icone: 'ballon', but: 7, bilan: 'Du mètre au millième de millimètre, il y a six marches. À chaque marche, tout est dix fois plus petit.',
+      manches: function () { return [
+        place('chat', 'Un chat mesure 50 cm.', 5e5, '50 cm, c’est plus que 10 cm et moins que 1 m.'), place('pomme', 'Une pomme mesure 8 cm.', 8e4, '8 cm, c’est plus que 1 cm et moins que 10 cm.'), place('fraise', 'Une fraise mesure 3 cm.', 3e4, '3 cm, c’est plus que 1 cm et moins que 10 cm.'), place('coccinelle', 'Une coccinelle mesure 7 mm.', 7000, '7 mm, c’est plus que 1 mm et moins que 1 cm, car 1 cm = 10 mm.'), place('vue:daphnie', 'Une daphnie mesure 2 mm.', 2000, '2 mm, c’est plus que 1 mm et moins que 1 cm.'),
+        place('vue:sel', 'Un grain de sel mesure 0,3 mm.', 300, '0,3 mm, c’est trois dixièmes de millimètre : plus que 0,1 mm et moins que 1 mm.'), place('vue:paramecie', 'Une paramécie mesure 0,2 mm.', 200, '0,2 mm, c’est deux dixièmes de millimètre : plus que 0,1 mm et moins que 1 mm.'), place('vue:cellules', 'Une cellule de feuille mesure 50 millièmes de millimètre.', 50, '50 millièmes de millimètre, c’est 0,05 mm : plus que 0,01 mm et moins que 0,1 mm.'), place('vue:pollen', 'Un grain de pollen mesure 30 millièmes de millimètre.', 30, '30 millièmes de millimètre, c’est 0,03 mm : plus que 0,01 mm et moins que 0,1 mm.'),
+        place('vue:levure', 'Une levure mesure 5 millièmes de millimètre.', 5, '5 millièmes de millimètre, c’est 0,005 mm : plus que 0,001 mm et moins que 0,01 mm.'), place('vue:yaourt', 'Une bactérie du yaourt mesure 2 millièmes de millimètre.', 2, '2 millièmes de millimètre, c’est 0,002 mm : plus que 0,001 mm et moins que 0,01 mm.')]; } },
+    { id: 'calculs', titre: 'Millièmes de millimètre', icone: 'vue:levure', but: 6, bilan: '1 mètre = 1000 millimètres. 1 millimètre = 1000 micromètres. Le micromètre est la règle du microscope.',
+      manches: function () { return [
+        mots('Dans 1 mm, combien y a-t-il de millièmes de millimètre ?', 'vue:levure', '1000', ['10', '100', '10 000'], '1 mm = 1000 millièmes de millimètre. Les savants disent : 1000 micromètres.'),
+        mots('Dans 1 mètre, combien y a-t-il de millimètres ?', 'chat', '1000', ['10', '100', '10 000'], '1 m = 100 cm, et 1 cm = 10 mm. Donc 1 m = 1000 mm.'),
+        mots('10 paramécies de 0,2 mm se suivent à la queue leu leu. Quelle longueur ?', 'vue:paramecie', '2 mm', ['2 cm', '12 mm', '0,02 mm'], '10 fois 2 dixièmes de millimètre, cela fait 20 dixièmes : 2 mm.'),
+        mots('20 cellules de 50 millièmes de mm sont côte à côte. Quelle longueur ?', 'vue:cellules', '1 mm', ['1 cm', '10 cm', '0,1 mm'], '20 × 50 = 1000. Et 1000 millièmes de millimètre font 1 mm.'),
+        mots('Une bactérie mesure 2 millièmes de mm. Combien en faut-il, bout à bout, pour faire 1 mm ?', 'vue:yaourt', '500', ['50', '200', '2000'], '500 × 2 = 1000 millièmes de millimètre, donc 1 mm.'),
+        gen('rangMm', rangMm), gen('rangMm', rangMm), gen('rangMm', rangMm)]; } },
     { id: 'deuxmondes', titre: 'Plante ou animal ?', icone: 'vue:animale', but: 7, bilan: 'Les deux ont une membrane et un noyau. Seules les cellules de plantes ont une paroi et, souvent, des chloroplastes.',
       bacs: [{ id: 'plante', nom: 'Cellules de plante', icone: 'vue:plantecellule' }, { id: 'animal', nom: 'Cellules animales', icone: 'vue:animale' }],
       manches: function () { return [

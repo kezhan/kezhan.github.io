@@ -87,7 +87,7 @@ window.AVEC_TEXTES = {
 "jeu-meteo": ["Faire tomber la pluie, habiller Lou, lire un thermomètre : on agit et le ciel répond. Juste, et utile dès le lendemain matin.","",["Regarder le ciel et le thermomètre avant de s’habiller"],1],
 "jeu-metiers": ["Qui fait quoi, avec quel outil, et qui a besoin de qui : clair dès 4 ans. À 9 ans, le calcul prend la place du métier.","",["Demander à un grand de raconter son travail"],1],
 "jeu-metro": ["Suivre une ligne du doigt, compter les arrêts, lire un plan : ce sont les vrais gestes du voyageur.","",["Un vrai trajet, le plan à la main"],1],
-"jeu-microscope": ["La loupe, la paramécie qu’on suit du doigt, la feuille où l’on plonge : superbe. Des nombres à virgule arrivent tôt : un parent aide.","",["Regarder un pain moisi ou un tissu avec une vraie loupe"],0],
+"jeu-microscope": ["La loupe, la paramécie qu’on suit du doigt, la feuille où l’on plonge : superbe. Et la série des 6 ans et plus compte en nombres entiers.","",["Regarder un pain moisi ou un tissu avec une vraie loupe"],1],
 "jeu-monnaie": ["Compter, payer, rendre la monnaie avec Marcel : des gestes de tous les jours, et une aide qui montre le calcul à chaque erreur.","Vous êtes le client de la petite boutique. Payez avec trop d’argent : combien rend-il ?",["À toi de vendre ! La petite boutique","Payer le pain avec de vraies pièces"],1],
 "jeu-moulin": ["Taper les syllabes sur un tambour, trouver la rime : exactement ce qui prépare à lire. À dire à voix haute ensemble.","",["Tape les syllabes","Ça rime !"],1],
 "jeu-musee": ["Éclairer la grotte, remonter la statue, remettre la fable en ordre : chaque œuvre a son geste, puis on voit la vraie.","",["Qui a inspiré qui ?"],1],
@@ -133,5 +133,5 @@ window.AVEC_TEXTES = {
 "jeu-tresor": ["Sur, sous, devant, puis les flèches, le plan, la boussole : une vraie progression, et un trésor gagné à chaque île.","",["Le grand trésor"],1],
 "jeu-village": ["Partager, voter, protéger un secret : de vraies situations de la vie. Les réponses se discutent, mieux à deux.","Vous défendez l’autre avis, exprès. Puis vous cherchez ensemble une règle juste.",["Range la carte"],1],
 "jeu-vivant": ["Cellule, protéines, générations : des mots difficiles, avec de vraies expériences. Un adulte tout près aide à les comprendre.","",[],1],
-"partitions": ["Il faut un vrai piano ou un clavier : l’appareil écoute et montre la note. Au début, quelqu’un place les doigts et règle le micro.","Vous montrez la première touche et vous chantez. L’enfant joue, à son allure.",["Jouer une chanson, l’un au piano, l’autre qui chante"],0]
+"partitions": ["Dix niveaux pour chaque chanson, du premier « do » au concert : on écoute, on joue au vrai piano, l’oreille de la page suit. Peu de pages valent celle-ci.","Vous montrez la première touche et vous chantez. L’enfant joue, à son allure.",["Au vrai piano : l’enfant joue les premières notes, le grand chante ou tient la main gauche"],1]
 };

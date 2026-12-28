@@ -80,7 +80,7 @@
   function nbFaits(age) { return MI[age].filter(function (m) { return mem.faits[age][m.id]; }).length; }
   /* trois séries, et le niveau qui suit l'enfant (joueurs.js) */
   var SERIES = [4, 7, 9], JR = window.Joueurs, ouvertes = {};
-  var NIVEAUX = { 4: [3, 3.3, 3.6, 3.9, 4.2, 4.5, 4.8, 5.1, 5.4, 5.7], 7: [6, 6.3, 6.5, 6.8, 7, 7.3, 7.5, 7.8, 8, 8.3, 8.5, 8.7], 9: [8.8, 9.3, 9.8, 10.3, 10.8, 11.3, 11.8, 12.3, 12.8, 13.3] };
+  var NIVEAUX = { 4: [3, 3.3, 3.6, 3.9, 4.2, 4.5, 4.8, 5.1, 5.4, 5.7], 7: [6, 6.3, 6.5, 6.8, 7, 7.3, 7.5, 7.8, 8, 8.3, 8.5, 8.7], 9: [8.8, 9, 9.2, 9.5, 9.9, 10.3, 10.8, 11.3, 11.8, 12.3, 12.8, 13.3] };
   function joueur() { try { return JR && JR.difficulte && JR.actif() || null; } catch (x) { return null; } }
   function cran() { return joueur() ? JR.difficulte() : 0; }
   function finie(a) { return nbFaits(a) >= MI[a].length; }

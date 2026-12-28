@@ -27,7 +27,7 @@ class Faute(Exception):
 
 
 def version():
-    return os.environ.get('VERSION') or 'n11'
+    return os.environ.get('VERSION') or 'n12'
 
 
 # ---------------------------------------------------------------- lire la notation (un petit morceau de LilyPond, hauteurs absolues)

@@ -61,7 +61,7 @@ async function inspecter(p, ou) {
 async function toucher(p, sel, ou) {
   var h = typeof sel === 'string' ? p.locator(sel).first() : sel;
   try { await h.waitFor({ state: 'visible', timeout: 6000 }); } catch (e) { souci(ou + ' : cible introuvable ' + sel); return false; }
-  if (/tuile/.test(sel)) await h.evaluate(function (x) { x.scrollIntoView({ block: 'center' }); });   // la carte des missions défile sur un petit écran
+  if (/tuile|plusDifficile/.test(sel)) await h.evaluate(function (x) { x.scrollIntoView({ block: 'center' }); });   // la carte des missions défile sur un petit écran
   var b = await h.boundingBox(); if (!b) { souci(ou + ' : cible sans boîte ' + sel); return false; }
   await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); return true;
 }
