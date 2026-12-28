@@ -40,6 +40,13 @@
       var i, x = d.getImageData(0, 0, L, H), q = x.data; for (i = 0; i < q.length; i += 4) { var n = (Math.random() - 0.5) * F[3]; q[i] += n; q[i + 1] += n; q[i + 2] += n; } d.putImageData(x, 0, 0); ranger(cle, k);
     } c.drawImage(k, 0, 0, o.l, o.h);
   }
+  // tout ce qui ne bouge pas (le fond, le bois) : peint une fois à la taille exacte de l'écran, puis recopié d'un bloc tant que la caméra reste en place
+  var pose = { cle: '', k: null, vu: '' };
+  function decor(c, o, nom, f) {
+    if (!DOC) return f(c);
+    var d = c.d || 1, z = o.p(0, 0), cle = [nom, d.toFixed(3), o.l, o.h, o.k.toFixed(4), z[0].toFixed(1), z[1].toFixed(1)].join(' '); if (pose.vu !== cle) { pose.vu = cle; return f(c); }
+    if (pose.cle !== cle) { if (!pose.k) pose.k = toile(1, 1); pose.k.width = Math.round(o.l * d); pose.k.height = Math.round(o.h * d); var q = pose.k.getContext('2d'); q.d = d; q.scale(pose.k.width / o.l, pose.k.height / o.h); f(q); pose.cle = cle; } c.drawImage(pose.k, 0, 0, o.l, o.h);
+  }
   function planches(c, x, y, l, h, nom, teinte) {      // un plateau de bois : des planches, des veines, un bord éclairé
     image(c, 'planches ' + nom, x - 20, y - 20, l + 40, h + 40, function (d) {
       d.save(); if (DOC) { d.shadowColor = 'rgba(20,8,4,.6)'; d.shadowBlur = 16; d.shadowOffsetY = 8; } rond(d, 20, 20, l, h, 26); d.fillStyle = teinte[0]; d.fill(); d.restore(); d.save(); rond(d, 20, 20, l, h, 26); d.clip(); var n = Math.max(2, Math.round(h / 110)), i, j, p = h / n;
@@ -132,6 +139,6 @@
     c.fillStyle = vert('#fff1d8', '#caa98a'); c.fillRect(-36, -42, 72, 46); c.fillStyle = vert('#d9543a', '#8f3c33'); c.beginPath(); c.moveTo(-46, -40); c.lineTo(0, -80); c.lineTo(46, -40); c.fill(); c.fillStyle = vert('#8a5a34', '#57382a'); c.fillRect(-9, -20, 18, 24); c.fillStyle = K.nuit > 0.3 || K.soir > 0.5 ? '#ffd873' : vert('#9fd6ea', '#7f8ba0'); [-25, 13].forEach(function (f) { c.fillRect(f, -32, 13, 13); }); if (q.neige) { c.fillStyle = 'rgba(255,255,255,' + 0.95 * q.neige + ')'; c.beginPath(); c.moveTo(-49, -38); c.lineTo(0, -83); c.lineTo(49, -38); c.lineTo(38, -40); c.quadraticCurveTo(0, -66, -38, -40); c.fill(); } c.restore();
     if (q.neige) { c.globalAlpha = q.neige; for (i = 0; i < 40; i++) disque(c, x + l * ((alea(i) + (t || 0) * 0.02 * (0.5 + alea(i + 3))) % 1), y + h * ((alea(i + 50) + (t || 0) * 0.06 * (0.6 + alea(i + 7))) % 1), h * 0.006 * (0.6 + alea(i + 9)), '#fff'); c.globalAlpha = 1; }
   }
-  var P = { k: 1, TAU: TAU, borne: borne, pas: pas, entre: entre, alea: alea, scene: scene, image: image, rond: rond, disque: disque, ovale: ovale, trait: trait, radial: radial, droit: droit, ombre: ombre, fond: fond, planches: planches, etoiles: etoiles, texte: texte, fraction: fraction, etiquette: etiquette, tarte: tarteEntiere, part: part, assiette: assiette, tete: tete, renard: renard, oeuf: oeuf, creux: creux, boite: boite, poule: poule, soleil: soleil, ciel: ciel, paysage: paysage, mele: mele, AMIS: AMIS };
+  var P = { k: 1, TAU: TAU, borne: borne, pas: pas, entre: entre, alea: alea, scene: scene, image: image, rond: rond, disque: disque, ovale: ovale, trait: trait, radial: radial, droit: droit, ombre: ombre, fond: fond, decor: decor, planches: planches, etoiles: etoiles, texte: texte, fraction: fraction, etiquette: etiquette, tarte: tarteEntiere, part: part, assiette: assiette, tete: tete, renard: renard, oeuf: oeuf, creux: creux, boite: boite, poule: poule, soleil: soleil, ciel: ciel, paysage: paysage, mele: mele, AMIS: AMIS };
   if (typeof module !== 'undefined') module.exports = P; else racine.Pinceau = P;
 })(typeof window === 'undefined' ? this : window);

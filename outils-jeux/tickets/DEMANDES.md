@@ -29,7 +29,8 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Œuvres importantes, littérature, musique, art | À faire : [H2](FAIT.md) à [H9](H9.md) |
 | D'autres instruments, la physique du son, l'oreille absolue, les voix | La physique du son, les voix, l’oreille et les musiques du monde faites (« D’où viennent les notes ? », « La voix et l’oreille », « Le tour du monde des musiques », et « Le son » dans la carte des idées, jusqu’à Fourier) ; d’autres instruments à faire : [M1](FAIT.md) |
 | Culture du karaté et des autres sports ; cristaux ; robots en briques | Histoire du karaté, dix sports du monde dans le dojo, le tour du monde des sports et cristaux, physique du sport (« Le secret des champions ») et esprit (« Histoires vraies ») faits le 27/12 : [A6](FAIT.md), [A4](FAIT.md). Robots en briques : [A5](FAIT.md) |
-| Vidéos éducatives ; petits films à la manière de 3Blue1Brown | À faire : [X3](X3.md), [D1](D1.md) |
+| Vidéos éducatives ; petits films à la manière de 3Blue1Brown | En partie : six films à faire bouger dans `jeu-films` (la salle des pourquoi), ticket [D1](FAIT.md) ; les vidéos : [X3](X3.md) |
+| Des films qui font le lien entre la théorie, dans le livre, et la pratique : une expérience pour vraiment se rendre compte ; l’enfant réagit et écrit à la main (27 décembre) | Fait, pas encore dans `master` : chaque film de la salle des pourquoi finit par une expérience à la maison, le jeu qui l’entraîne et l’idée du livre, ticket [D1](FAIT.md) |
 | Le graphisme change avec le niveau | À faire : [K3](K3.md) |
 | Quel jeu acheter, les jouets que l'on a | À faire : [V2](V2.md), [V3](V3.md) |
 | Plus de « 4 ans », « 7 ans » : des niveaux | À finir : [D3](FAIT.md) |
@@ -54,4 +55,4 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Raconter une blague, une anecdote ou une devinette à ses parents ou à ses amis, puis valider pour gagner des points (27 décembre) | Fait : `jeu-raconter`, ticket [J4](FAIT.md) |
 | Derrière chaque note, sa fréquence : la dire, l’expliquer, trouver ce qui sonne à peu près pareil dans la vraie vie, puis la fabriquer (corde, bouteilles), et vérifier au piano ou au micro (27 décembre) | Fait : `jeu-notes`, ticket [M4](FAIT.md) |
 | Les petites histoires derrière les mots et les choses de tous les jours : septembre qui n’est plus le septième mois, et beaucoup d’autres, en profondeur, dans un jeu et ailleurs sur le site (27 décembre) | Fait : `jeu-origines`, et une histoire au retour d’un jeu, ticket [H13](FAIT.md) |
-| Pour l’art, des animations vidéo qui expliquent, comme sur YouTube, mais interactives le plus possible : l’enfant réagit, et écrit à la main de temps en temps (27 décembre) | Fait, pas encore dans `master` : sept films dans `jeu-films`, ticket [D10](FAIT.md) ; le moteur de films est prêt pour [D1](D1.md) |
+| Pour l’art, des animations vidéo qui expliquent, comme sur YouTube, mais interactives le plus possible : l’enfant réagit, et écrit à la main de temps en temps (27 décembre) | Fait, pas encore dans `master` : sept films dans `jeu-films`, ticket [D10](FAIT.md) ; le moteur de films a servi à [D1](FAIT.md) |

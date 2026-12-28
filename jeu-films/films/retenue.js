@@ -6,9 +6,9 @@
   function rangee(i) { return [112 + i * 158, 300]; } var VIDE = [610, 300];
   function vrac(i, n) { return [760 + (i % 3) * 66, 150 + Math.floor(i / 3) * 78 + (i % 3 === 1 ? 14 : 0)]; }
   function creuxDe(i) { var q = P.creux(i, r); return [VIDE[0] + q[0], VIDE[1] + q[1]]; }
-  function paille(c, o, seul) {
-    P.fond(c, o, 'paille'); P.scene(c, o, function () { P.planches(c, -240, -60, 1440, 860, 'paille', ['#b98a4e', '#cd9f61', '#a57a42', '#6b4520']);
-      P.image(c, 'brins', -240, -60, 1440, 860, function (d) { for (var i = 0; i < 170; i++) { var x = 1440 * P.alea(i), y = 860 * P.alea(i + 400), a = P.alea(i + 800) * 3.1, l = 16 + 34 * P.alea(i + 90); P.trait(d, [[x, y], [x + l * Math.cos(a), y + l * Math.sin(a)]], ['rgba(255,226,140,.5)', 'rgba(240,200,110,.45)', 'rgba(120,80,36,.3)'][i % 3], 3); } }); }); }
+  function paille(c, o) {
+    P.decor(c, o, 'paille', function (c) { P.fond(c, o, 'paille'); P.scene(c, o, function () { P.planches(c, -240, -60, 1440, 860, 'paille', ['#b98a4e', '#cd9f61', '#a57a42', '#6b4520']);
+      P.image(c, 'brins', -240, -60, 1440, 860, function (d) { for (var i = 0; i < 170; i++) { var x = 1440 * P.alea(i), y = 860 * P.alea(i + 400), a = P.alea(i + 800) * 3.1, l = 16 + 34 * P.alea(i + 90); P.trait(d, [[x, y], [x + l * Math.cos(a), y + l * Math.sin(a)]], ['rgba(255,226,140,.5)', 'rgba(240,200,110,.45)', 'rgba(120,80,36,.3)'][i % 3], 3); } }); }); }); }
   function oeufs(c, l, t) { l.forEach(function (q, i) { P.oeuf(c, q[0], q[1], 29, i, (P.alea(i + 4) - 0.5) * 0.7 + (t ? Math.sin(t * 1.7 + i) * 0.05 : 0)); }); }
   function pose(a, b, u) { return [entre(a[0], b[0], u), entre(a[1], b[1], u) - 60 * Math.sin(Math.PI * P.borne(u, 0, 1))]; }
   // le tableau : l'opération en colonnes, à droite de la scène ; q dit ce qui est déjà écrit

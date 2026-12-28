@@ -3,7 +3,7 @@
   'use strict';
   var P = typeof window === 'undefined' ? require('../pinceau.js') : window.Pinceau, pas = P.pas, X = 480, Y = 370, T = 235, TOUT = [40, 0, 920, 740], TABLE = [170, 60, 790, 680], BRUN = '#4a2412', CREME = '#fff3d6';
   var COINS = [['renard', 122, 330], ['ours', 838, 330], ['lapin', 150, 640], ['souris', 810, 640]], RONDE = ['renard', 'ours', 'lapin', 'souris', 'chat', 'herisson', 'grenouille', 'panda'];
-  function table(c, o) { P.fond(c, o, 'table'); P.scene(c, o, function () { P.planches(c, -230, -70, 1420, 900, 'table', ['#c98a50', '#dba169', '#b0713a', '#6d3b1a']); }); }
+  function table(c, o) { P.decor(c, o, 'table', function (c) { P.fond(c, o, 'table'); P.scene(c, o, function () { P.planches(c, -230, -70, 1420, 900, 'table', ['#c98a50', '#dba169', '#b0713a', '#6d3b1a']); }); }); }
   function ami(c, i, a, t, q) { var K = COINS[i]; if (a <= 0) return; var s = i % 2 ? 1 : -1; P.tete(c, K[0], K[1] + s * 130 * (1 - a), K[2], 62 * (0.5 + 0.5 * a), Object.assign({ penche: Math.sin(t * 1.2 + i) * 0.05, clin: (t * 0.3 + i * 0.37) % 1 > 0.96 ? 1 : 0 }, q)); }
   function parts(c, n, e, q) { q = q || {}; for (var i = 0; i < n; i++) P.part(c, X, Y, T, i / n, (i + 1) / n, e, q); }
   function milieu(i, n, d) { var a = (i + 0.5) / n * P.TAU - Math.PI / 2; return [X + d * Math.cos(a), Y + d * Math.sin(a)]; }
