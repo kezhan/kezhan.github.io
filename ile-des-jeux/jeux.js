@@ -239,7 +239,7 @@ window.ILE_DES_JEUX = {
      texte: "Faire pousser un cristal : la chaleur, le temps, le germe, et les particules qui se rangent. Puis les flocons, les diamants et les écrans.",
      apercu: '../jeux/apercus/jeu-cristaux.jpg'},
     {dossier: 'jeu-decouvertes', titre: "Les grandes découvertes", quartier: 'sciences',
-     texte: "Comment a-t-on trouvé ? L’enfant parie, essaie en ne changeant qu’une chose à la fois, puis compare : l’ombre qui mesure la Terre, la chambre noire, le prisme de Newton, la bille de Galilée, le programme d’Ada, les mains lavées, les pois de Mendel, les roches de Marie Curie, les étoiles qui battent, l’armoise de Tu Youyou. Avec un carnet de savant et l’histoire vraie.",
+     texte: "Comment a-t-on trouvé ? L’enfant parie, essaie en ne changeant qu’une chose à la fois, puis compare : l’ombre qui mesure la Terre, la chambre noire, le prisme de Newton, la bille de Galilée, le programme d’Ada, les mains lavées, les pois de Mendel, les roches de Marie Curie, les étoiles qui battent, l’armoise de Tu Youyou, les becs de Darwin, le ballon de Pasteur, les dragons de Zhang Heng, les continents de Wegener. Avec un carnet de savant et l’histoire vraie.",
      apercu: '../jeux/apercus/jeu-decouvertes.jpg'},
     {dossier: 'jeu-experiences', titre: "Le labo à la maison", quartier: 'sciences',
      texte: "Dix-huit expériences à faire en vrai : deviner, essayer, noter ce que l’on voit, puis comprendre.",

@@ -1,5 +1,5 @@
 // node jeu-decouvertes/outils/continents.js DOSSIER : refait jeu-decouvertes/terres.js, les vrais contours de l'Afrique, de l'Amérique du Sud et de l'Australie : la plage, et le bord sous la mer (à 1 000 mètres de fond).
-// DOSSIER contient land50.json (ne_50m_land) et b1000.json (ne_10m_bathymetry_J_1000) de Natural Earth, domaine public : raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/
+// DOSSIER contient land50.json (ne_50m_land), land110.json (ne_110m_land) et b1000.json (ne_10m_bathymetry_J_1000) de Natural Earth, domaine public : raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/
 'use strict';
 const fs = require('fs'), path = require('path'), Z = process.argv[2], lire = f => JSON.parse(fs.readFileSync(path.join(Z, f), 'utf8')).features.flatMap(f => f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).flat();
 // un masque par continent : on coupe à Suez, à Panama, et au nord de l'Australie
@@ -26,5 +26,7 @@ for (const k in MASQUES) {
   const suites = [[]]; for (const p of r) if (dans(p, MASQUES[k])) suites[suites.length - 1].push(p); else if (suites[suites.length - 1].length) suites.push([]); r = suites.filter(l => l.length > 5).flat();
   R[k] = { plage: range(r, 0.3), fond: range(fond(k), 0.4) };
 }
-fs.writeFileSync(path.join(__dirname, '../terres.js'), "/* Les vrais contours de trois continents, en degrés [longitude, latitude] : la plage, et le bord sous la mer, à 1 000 mètres de fond. Natural Earth, domaine public ; fait par outils/continents.js, ne pas retoucher à la main. */\n(function (R) { 'use strict'; var T = " + JSON.stringify(R) + "; R.Terres = T; if (typeof module === 'object' && module.exports) module.exports = T; })(typeof window !== 'undefined' ? window : this);\n");
-for (const k in R) console.log(k, R[k].plage.length, R[k].fond.length); console.log(fs.statSync(path.join(__dirname, '../terres.js')).size);
+// les autres terres, seulement pour habiller la boule : un trait grossier (ne_110m_land)
+R.autres = lire('land110.json').filter(r => r.length > 24).map(r => r.filter(p => !Object.keys(MASQUES).some(k => dans(p, MASQUES[k]) || k === 'australie' && dans(DEDANS[k], r) || k === 'sud' && p[1] < 8 && p[0] < -34 && p[0] > -82 && p[1] > -56))).filter(r => r.length > 12).map(r => range(r, 1.2));
+fs.writeFileSync(path.join(__dirname, '../terres.js'), "/* Les vrais contours de trois continents, en degrés [longitude, latitude] : la plage, et le bord sous la mer, à 1 000 mètres de fond ; autres : le reste du monde, en gros. Natural Earth, domaine public ; fait par outils/continents.js, ne pas retoucher à la main. */\n(function (R) { 'use strict'; var T = " + JSON.stringify(R) + "; R.Terres = T; if (typeof module === 'object' && module.exports) module.exports = T; })(typeof window !== 'undefined' ? window : this);\n");
+for (const k in MASQUES) console.log(k, R[k].plage.length, R[k].fond.length); console.log('autres', R.autres.map(r => r.length).join()); console.log(fs.statSync(path.join(__dirname, '../terres.js')).size);

@@ -33,7 +33,7 @@
   function boutonSon() { $('#son').setAttribute('aria-pressed', S.muet); $('#son').setAttribute('aria-label', S.muet ? 'Remettre le son' : 'Couper le son'); }
   $('#son').onclick = function () { S.couper(!S.muet); carnet.muet = S.muet; K.garde(); boutonSon(); };
   K.adresse = function (h) { try { history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); } catch (e) { /* sans adresse */ } };
-  var TONS = { ciel: '#f2bd52', force: '#f08a5c', vie: '#8fce6a', carnet: '#f2bd52' };
+  var TONS = { ciel: '#f2bd52', force: '#f08a5c', vie: '#8fce6a', sol: '#6fb8dc', carnet: '#f2bd52' };
   K.ecran = function (nom, titre, salle) { minuteurs.forEach(clearTimeout); minuteurs = []; S.taire(); S.silence(); S.stop(); S.auDepart = null; ici = nom; document.body.className = 'e-' + nom; document.body.dataset.ecran = nom; $('#accueil').hidden = nom !== 'accueil'; $('#jouer').hidden = nom !== 'jouer'; $('#carnet').hidden = nom !== 'carnet'; $('#maison').hidden = nom === 'accueil'; $('#retour').hidden = nom !== 'accueil'; $('#titre b').textContent = insec(titre); document.body.style.setProperty('--ton', TONS[salle] || TONS.ciel); };
   K.TONS = TONS;
   K.image = function (src, f) { var q = images[src]; if (!q) { q = images[src] = { im: new Image(), l: [], fini: false }; q.im.onload = q.im.onerror = function () { q.fini = true; V.sale = true; q.l.forEach(function (g) { g(q.im); }); q.l = []; }; q.im.src = src; } if (f) { if (q.fini) f(q.im); else q.l.push(f); } return q.fini && q.im.naturalWidth ? q.im : null; };
@@ -74,7 +74,9 @@
     chambre: [['vraies/bol.webp', 900, 810, 'Un bol peint au Caire, au temps d’Ibn al-Haytham. Regarde : une antilope. Il brille comme du métal.', 'Bol lustré à l’antilope, Fustat, Égypte, onzième siècle. ' + CL, ART + '1944.476']],
     prisme: [['vraies/astrologue.webp', 609, 893, 'L’habit d’un astrologue, imaginé par un graveur au temps de Newton : ceux qui étudiaient le ciel faisaient rire et rêver.', '« Habit d’astrologue », estampe, fin du dix-septième siècle. ' + CL, ART + '2001.13']],
     ada: [['vraies/tissage.webp', 900, 454, 'Rien n’est dessiné : tout est tissé en soie, sur un métier Jacquard. Des cartes trouées lèvent les bons fils. La machine de Babbage devait se servir de cartes comme celles-là.', '« Vue de Coventry », soie tissée, vingtième siècle. ' + CL, ART + '1988.1054']],
-    etoiles: [['vraies/lune.webp', 674, 900, 'La Lune, photographiée à Paris au temps d’Henrietta Leavitt. Elle aussi étudiait le ciel sur des photos.', 'Loewy et Puiseux, « Photographie lunaire », Observatoire de Paris. ' + CL, ART + '2011.172']]
+    etoiles: [['vraies/lune.webp', 674, 900, 'La Lune, photographiée à Paris au temps d’Henrietta Leavitt. Elle aussi étudiait le ciel sur des photos.', 'Loewy et Puiseux, « Photographie lunaire », Observatoire de Paris. ' + CL, ART + '2011.172']],
+    cygne: [['vraies/savant.webp', 735, 893, 'Une image pour rire, du temps où les savants étaient des vedettes : assis sur ses gros livres, celui-ci regarde un ballon de verre. Des oies l’écoutent.', 'Jean Veber, « Le savant », lithographie. ' + CL, ART + '1925.1056']],
+    dragons: [['vraies/miroir.webp', 900, 867, 'Un vrai miroir de bronze, fondu en Chine au temps des Han, comme l’appareil de Zhang Heng. Cherche le dragon et le tigre.', 'Miroir au dragon et au tigre, Chine, dynastie Han. ' + CL, ART + '1915.606']]
   };
   function derriere() {
     var t = K.T[x], m = W.un(x), Z = $('#livre'), P = el('div', 'papier'), prem, HP = svg('<path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.600 7.600 0 0 1 0 11"/>'); Z.innerHTML = ''; Z.appendChild(P); Z.scrollTop = 0; var f = el('p', 'fiche'); f.appendChild(el('b', '', m.nom)); f.appendChild(document.createTextNode(insec(t.ou + '. ' + K.long(W.RESUME[x])))); P.appendChild(f);
