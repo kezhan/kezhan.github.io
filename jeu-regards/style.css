@@ -54,20 +54,33 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100
 #montableau { display: flex; flex-direction: column; gap: 12px; } .chevalet { position: sticky; top: 14px; z-index: 2; width: min(100% - 24px, 40dvh); margin: 12px auto 6px; border-radius: 3px; box-shadow: 0 0 0 2px #5c3a0c, 0 0 0 10px #d9a23a, 0 0 0 12px #7a4d12, 0 12px 20px 8px rgba(0, 0, 0, .4); } #libre { display: block; width: 100%; } .reglages { display: grid; gap: 8px; } .reglage > b { display: block; color: #ffe3a0; font-size: 15px; line-height: 1.1; margin-bottom: 3px; } .reglage > div { display: flex; gap: 6px; } .option { flex: 1 1 0; min-width: 0; padding: 4px; font-size: 15px; min-height: 46px; line-height: 1; } .option[aria-pressed="true"] { background: #ffd65c; color: #331f05; box-shadow: 0 4px 0 #a86f0c, inset 0 0 0 3px #a86f0c; } .garde { display: flex; flex-direction: column; gap: 8px; align-items: center; } .petit { min-height: 44px; flex: none; font-size: 16px; }
 
 /* ---------- les tailles d'écran ---------- */
-/* téléphone debout : le mur descend jusqu'au parquet, la toile en haut sous sa lampe, ses deux voisines dessous */
+/* téléphone et tablette debout : le mur descend jusqu'au parquet, la toile en haut sous sa lampe, ses deux voisines dessous */
 #voisins { display: none; }
-@media (max-width: 619px) and (min-height: 700px) {
+@media (orientation: portrait) and (min-height: 700px) {
   body.e-etape { background: linear-gradient(#fff1d0, #fff1d0) 0 calc(100% - 36px) / 100% 7px no-repeat, repeating-linear-gradient(90deg, rgba(70, 38, 12, .4) 0 2px, transparent 2px 74px) 0 100% / 100% 36px no-repeat, linear-gradient(#d9a35c, #a86f36) 0 100% / 100% 36px no-repeat, radial-gradient(80% 34% at 50% 14%, rgba(255, 238, 180, .3), transparent), #23505a radial-gradient(120% 70% at 50% 0, #3d7580, #23505a 60%, #1b414a); }
   #scene { flex: 0 0 auto; height: calc((100vw - 44px) / 1.2 + 34px); } #scene .tableau { width: calc(100vw - 44px); }
   #voisins { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: space-evenly; padding: 8px 4px 40px; container-type: size; } #voisins .cadre { width: min(47cqw, (100cqh - 62px) * 1.2); }
   @container (max-height: 124px) { #voisins .cadre { display: none; } }
 }
 @media (max-width: 380px) { .gros { padding-inline: 9px; font-size: 16px; min-width: 76px; } #bulle { font-size: 16px; } #ami { width: 56px; } .bulle { padding: 6px 11px; } .option { padding: 3px 2px; font-size: 14.500px; min-width: 0; } .carte { font-size: 15px; } .etiquette { padding-inline: 7px; } .toi { width: 76px; } }
-@media (min-width: 620px) { .e-etape main { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(250px, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 14px; } .e-etape #etape { display: contents; } .e-etape #scene { grid-column: 1; grid-row: 1 / span 2; min-height: 0; } .e-etape #parole { grid-column: 2; grid-row: 1; align-self: center; } .e-etape #outils { grid-column: 2; grid-row: 2; }
+@media (min-width: 620px) and (orientation: landscape) { .e-etape main { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(250px, 1fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 14px; } .e-etape #etape { display: contents; } .e-etape #scene { grid-column: 1; grid-row: 1 / span 2; min-height: 0; } .e-etape #parole { grid-column: 2; grid-row: 1; align-self: center; } .e-etape #outils { grid-column: 2; grid-row: 2; } }
+@media (min-width: 620px) {
   .cadres { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px 18px; }
+}
+@media (min-width: 620px) and (orientation: landscape) {
   #montableau { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; gap: 12px 26px; } .chevalet { grid-column: 1; width: calc(100% - 24px); } .reglages { grid-column: 2; grid-row: 1 / span 2; } .agir { grid-column: 1; } .gardes { grid-column: 1 / -1; }
   #quel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 16px; } .expo .vraie img { max-height: calc(100dvh - 230px); } .carton.large { max-width: 860px; } }
 @media (min-width: 620px) and (max-height: 480px) { header { padding: 4px 8px; } main { padding-bottom: 6px; gap: 6px; } #ami { width: 54px; } #bulle { font-size: 16px; line-height: 1.08; } .bulle { padding: 4px 11px; min-height: 44px; } .gros { min-height: 45px; font-size: 16px; padding: 3px 9px; } #outils { gap: 6px; } #outils .gros { flex: 1 1 76px; min-width: 0; } #compte { height: 30px; } .cadres { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 16px 14px; } .salle { margin: 4px 0 8px; font-size: 18px; } .bois { padding: 6px; } .camille { width: 56px; } .etiquette { margin-top: 6px; padding: 3px 8px 2px; } .etiquette b { font-size: 15px; } .expo .vraie img { max-height: calc(100dvh - 176px); } .carte { padding: 5px; } .option { min-height: 44px; } .reglages { gap: 5px; } .vraie img { max-height: 62dvh; } #grand { padding: 6px; gap: 5px; } #grand .question { font-size: 17px; min-height: 0; } #grand .rang { position: absolute; right: 8px; bottom: 8px; width: 116px; flex-direction: column; } #grand .toute { width: calc(100% - 250px); } }
 @media (min-width: 900px) and (min-height: 600px) { body { font-size: 20px; } .gros { font-size: 20px; min-height: 58px; } #ami { width: 100px; } .etiquette b { font-size: 21px; } .etiquette small { font-size: 16px; } .cadres { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 26px 24px; } .salle, .gardes h2 { font-size: 27px; } .camille { width: 100px; } .carte { font-size: 20px; } .option { font-size: 18px; min-height: 52px; } .reglage > b { font-size: 18px; } .petit { font-size: 18px; min-height: 48px; } .idee { font-size: 20px; } .toi { width: 120px; } #grand .question { font-size: 26px; }
+}
+@media (min-width: 900px) and (min-height: 600px) and (orientation: landscape) {
   .e-etape main { grid-template-columns: minmax(0, 1.8fr) minmax(290px, 1fr); } .e-etape #parole { flex-direction: column; gap: 14px; } .e-etape #ami { width: 170px; } .e-etape .bulle { width: 100%; flex: none; padding: 12px 16px; justify-content: center; text-align: center; } .e-etape .bulle::before { left: calc(50% - 10px); top: -10px; border: 10px solid transparent; border-top: 0; border-bottom-color: var(--papier); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* tablette debout : tout grandit avec l'image */
+@media (min-width: 700px) and (min-height: 900px) and (orientation: portrait) {
+  body { font-size: 22px; } #ami { width: 104px; } .gros { font-size: 22px; min-height: 64px; }
+  #scene { --t: min(100vw - 44px, (100dvh - 510px) * 1.2); height: calc(var(--t) / 1.2 + 34px); } #scene .tableau { width: var(--t); } #voisins .cadre { width: min(40cqw, (100cqh - 62px) * 1.2); } #voisins .etiquette { width: max-content; align-self: center; justify-self: center; white-space: nowrap; max-width: none; }
+  #quel { justify-content: space-evenly; } .expo .vraie img { max-height: 50dvh; } .carte { font-size: 23px; } .carte b { line-height: 1.1; }
+  .chevalet { width: min(100% - 24px, 40dvh); } .reglage > b { font-size: 19px; } .option { font-size: 20px; min-height: 56px; }
+  @container (max-height: 150px) { #voisins .cadre { display: none; } }
+}
