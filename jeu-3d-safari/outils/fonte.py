@@ -130,6 +130,7 @@ def fond(P, cible, finesse=170, rayon=.05, net=None):
         t = w[:, ix['tete']]; n_ = np.clip((t - .12) / .68, 0, 1); r = (1 - n_) / np.maximum(1 - t, 1e-6); w = w * r[:, None]; w[:, ix['tete']] = n_
     if net is None:
         for _ in range(10): c = c + (.05 + .6 * J) * (A @ c - c)
+    if 'teinte' in P.spec: c = np.array([P.spec['teinte'](c[i], D[i]) for i in range(len(D))])      # des limites nettes : un visage, une calotte
     N = _normales(D, DT); centre = D.mean(0)
     if np.sum((D - centre) * N) < 0: N = -N; DT = DT[:, ::-1]
     # la réduction, plus serrée sur la tête et les pieds
@@ -187,10 +188,10 @@ def fabrique_fondu(spec, sortie):
     f.face(list(reversed(an[0]))); f.face(an[-1])
     for pat in spec['pattes']: chair_membre(P, pat)
     if 'volumes' in spec: spec['volumes'](P, C)
-    B, fine = fond(P, spec['cible'], spec.get('finesse', 170), spec.get('rayon', .05), spec.get('net'))
+    B, fine = spec['tisse'](spec, C) if 'tisse' in spec else fond(P, spec['cible'], spec.get('finesse', 170), spec.get('rayon', .05), spec.get('net'))
     os = [(n, a, b, p) for n, a, b, p in os_armature(spec, C)]
-    for i, y in enumerate(spec.get('yeux', [])):      # (x, z, rayon[, enfoncé]) : un os par œil, au centre, dont la longueur est le rayon et la direction le regard
-        x, z, r = y[:3]; p, n = sur_peau(fine, x, z); n = unit(n * (1, 1, .4) + (y[4] if len(y) > 4 else .25, 0, 0)); c = p - n * r * (y[3] if len(y) > 3 else .45)
+    for i, y in enumerate(spec.get('yeux', [])):      # (x, z, rayon[, enfoncé, vers l'avant, y]) : y, pour un œil de face ; un os par œil, au centre, dont la longueur est le rayon et la direction le regard
+        x, z, r = y[:3]; p, n = sur_peau(fine, x, z) if len(y) < 6 else touche(fine, (9, y[5], z), (-1, 0, 0)); n = unit(n * (1, 1, .4) + (y[4] if len(y) > 4 else .25, 0, 0)); c = p - n * r * (y[3] if len(y) > 3 else .45)
         for s, sy in (('G', 1), ('D', -1)): os.append((f'oeil.{s}', c * (1, sy, 1), (c + n * r) * (1, sy, 1), 'tete'))
     if 'extras' in spec: spec['extras'](P.F, C, fine)
     F = P.F; vieux, T = _range(B['V'], B['T'])
@@ -209,6 +210,7 @@ def fabrique_fondu(spec, sortie):
     m = ob.modifiers.new('Armature', 'ARMATURE'); m.object = arm
     if 'phase' in spec:
         uv = me.uv_layers.new(name='uv'); q = [(a, 1 - b) for a, b in map(spec['phase'], F.v)]      # l'export retourne la seconde valeur
+        if 'uv' in B: q = [(0, 0)] * d0 + [(a, 1 - b) for a, b in B['uv'][vieux]]
         for l in me.loops: uv.data[l.index].uv = q[l.vertex_index] if l.vertex_index >= d0 else (0, 0)
     bpy.ops.export_scene.gltf(filepath=sortie, export_format='GLB', export_yup=True, export_apply=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_skins=True, export_animations=False, export_cameras=False, export_lights=False, export_texcoords='phase' in spec, export_extras=True)
     return F.tris(), len(F.v)
@@ -233,8 +235,39 @@ def pavillon(F, base, d, face, long, larg, profil, creux, dehors, dedans, poids,
                 q4 = [g[i][j], g[i][j + 1], g[i + 1][j + 1], g[i + 1][j]]; a, b, c = (np.array(F.v[k]) for k in q4[:3]); nrm = np.cross(b - a, c - a)
                 F.face(q4 if np.dot(nrm, f) * cote > 0 else list(reversed(q4)), True, True)
 
-def bouche(F, fine, pts, r, coul, poids={'tete': 1.0}, enfonce=-.3):
-    """La fente de la bouche : un trait fin qui suit la peau, du coin des lèvres au bout du museau. pts : (x, z)."""
-    X = np.array(pts, float); us = np.linspace(0, len(X) - 1, 11); L = []
-    for u in us: q = spline(X, u); p, n = sur_peau(fine, q[0], q[1]); L.append(p - n * r * enfonce)
-    tube(F, L, [r * (.35 + .65 * math.sin(math.pi * (.12 + .8 * i / 10))) for i in range(11)], n=5, coul=lambda i, cy, p: coul, poids=lambda i, p: poids)
+def trait(F, fine, pts, r, coul, poids={'tete': 1.0}, enfonce=.3, n=11, pointu=.65):
+    """Un trait fin posé sur la peau : pts, des points (x, y, z) à peu près sur elle ; chacun rejoint la peau la plus proche."""
+    X = np.array(pts, float); L = []; R, N, arbre = fine
+    for u in np.linspace(0, len(X) - 1, n):
+        q = spline(X, u); p = np.array(arbre.find_nearest(q)[0]); L.append(p + (N[np.argmin(((R - p) ** 2).sum(1))]) * r * enfonce)
+    L = np.array(L)
+    for _ in range(2): L[1:-1] = L[1:-1] * .5 + (L[:-2] + L[2:]) * .25
+    tube(F, L, [r * (1 - pointu + pointu * math.sin(math.pi * (.12 + .8 * i / (n - 1)))) for i in range(n)], n=4, coul=lambda i, cy, p: coul, poids=lambda i, p: poids)
+
+def bouche(F, fine, pts, r, coul, poids={'tete': 1.0}, enfonce=.3, y=None, n=11):
+    """La fente de la bouche, du milieu du museau (le premier point) au coin des lèvres. pts : (x, z)."""
+    P3 = [(x, 0 if i == 0 else sur_peau(fine, x, z)[0][1], z) for i, (x, z) in enumerate(pts)]; P3[0] = tuple(touche(fine, (99, 0, pts[0][1]), (-1, 0, 0))[0]); trait(F, fine, P3, r, coul, poids, enfonce, n)
+
+def colle(F, fine, centre, vers, contour, ep, coul, poids={'tete': 1.0}, n=12, m=3, bosse=2.0, bord=.0):
+    """Une pièce fine moulée sur la peau (truffe, peau nue autour d'un œil) : contour(a) rend (en travers, en haut) vu depuis `vers` ; ep : son épaisseur au milieu."""
+    c = np.array(centre, float); d = unit(vers); g = unit(np.cross((0, 0, 1), d)); h = np.cross(d, g); an = []
+    def pt(k, a): u, v = contour(a); q = c + g * u * k + h * v * k; p, nn = touche(fine, q + d * .5, -d); return F.som(p + nn * (ep * (1 - k ** bosse) + bord - ep * .15 * (k == 1)), coul(k, a) if callable(coul) else coul, poids)
+    mil = pt(0, 0)
+    if isinstance(m, int): m = [j / m for j in range(1, m + 1)]
+    for k in m: an.append([pt(k, TAU * i / n) for i in range(n)])
+    for i in range(n):
+        F.face([mil, an[0][i], an[0][(i + 1) % n]], True, True)
+        for j in range(len(m) - 1): F.face([an[j][i], an[j + 1][i], an[j + 1][(i + 1) % n], an[j][(i + 1) % n]], True, True)
+
+def nez_felin(F, fine, z, l, h, coul, sombre, ep):
+    """La truffe d'un félin : large en haut, en pointe vers la lèvre, deux narines en virgule sur les côtés."""
+    p, _ = touche(fine, (99, 0, z), (-1, 0, 0)); vers = (1, 0, .35)
+    def contour(a): s = math.sin(a); return math.copysign(abs(math.cos(a)) ** .7, math.cos(a)) * l * (.62 + .38 * s if s > -.2 else .55 * (1 + s) / .8 + .06), s * h * (1 if s < 0 else .72)
+    colle(F, fine, p, vers, contour, ep, coul, n=16, m=3, bosse=4)
+    paire2 = [(p[0] + ep * .2, sy * l * .62, z - h * .10) for sy in (1, -1)]
+    for q in paire2: t, nn = touche(fine, (9, q[1], q[2]), (-1, 0, 0)); boule(F, t + nn * ep * .15, (l * .14, l * .20, h * .15), sombre, {'tete': 1.0}, n=6, m=4, rot=rot_vers((0, 0, 1)))
+
+def moustaches(F, fine, x, z, L, r, coul, rangs=4, pas=.1):
+    """De longs poils raides, plantés dans les babines, qui partent de côté et retombent un peu (le côté gauche)."""
+    for i in range(rangs):
+        p, n = sur_peau(fine, x - (i % 2) * L * .09, z - i * L * pas); d = unit((-.25 - .1 * i, 1, .12 - .16 * i)); tube(F, [p - d * L * .02, p + d * L * .5 + (0, 0, L * .03), p + d * L * (.92 - .08 * i) + (0, 0, -L * .08)], [r, r * .8, r * .15], n=3, coul=lambda i, cy, p: coul, poids=lambda i, p: {'tete': 1.0})

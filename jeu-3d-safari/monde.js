@@ -442,9 +442,10 @@ class Bete {
     // le serpent ondule de la queue à la tête
     if (d.serpent) {
       const L = this.anneaux.concat(this.cou);
-      L.forEach((n, i) => this.tourne(n, 0, Math.sin(t * 2.2 - i * 1.05) * .5 * (i < L.length - 1 ? 1 : .5), 0));
-      this.tourne('bassin', 0, Math.sin(t * 2.2 + 1.05) * .5, 0);
-      this.tourne('tete', 0, -Math.sin(t * 2.2 - L.length * 1.05) * .35, 0);
+      const k = 10 / L.length, de = 1.05 * k;      // plus il a d'os, moins chacun plie : la même onde, en plus rond
+      L.forEach((n, i) => this.tourne(n, 0, Math.sin(t * 2.2 - i * de) * .5 * k * (i < L.length - 1 ? 1 : .5), 0));
+      this.tourne('bassin', 0, Math.sin(t * 2.2 + de) * .5 * k, 0);
+      this.tourne('tete', 0, -Math.sin(t * 2.2 - L.length * de) * .35, 0);
     }
   }
   centre(sortie) { return sortie.copy(this.g.position).setY(this.g.position.y + this.haut * (this.def.bas || this.def.couche || this.def.serpent ? .5 : .55)); }
