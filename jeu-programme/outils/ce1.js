@@ -72,7 +72,7 @@ const poser = async (c, q, p, faux) => {
 };
 Object.assign(JUSTE, {
   virgule: async (c, q) => { await virg(c, q.bon); await c('#ok'); }, colonnes: (c, q, p) => poser(c, q, p),
-  placer: async (c, q) => { const n = q.bon - (q.depart || 0), s = n < 0 ? -1 : 1, g = q.n > 12 ? Math.floor(Math.abs(n) / q.grand) : 0; await REP(c, '.reponse [data-k="' + s * q.grand + '"]', g); await REP(c, '.reponse [data-k="' + s + '"]', Math.abs(n) - g * q.grand); await c('#ok'); },
+  placer: async (c, q, p) => { const lus = await p.locator('.reponse svg text').allTextContents(), plat = s => String(s).replace(/\s/g, ''); q.noms.filter(x => x !== '' && !/\//.test(x)).forEach(x => ok(lus.some(l => plat(l) === plat(x)), 'la droite n’écrit pas ' + x + ' (' + q.dit + ')')); const n = q.bon - (q.depart || 0), s = n < 0 ? -1 : 1, g = q.n > 12 ? Math.floor(Math.abs(n) / q.grand) : 0; await REP(c, '.reponse [data-k="' + s * q.grand + '"]', g); await REP(c, '.reponse [data-k="' + s + '"]', Math.abs(n) - g * q.grand); await c('#ok'); },
   coulisse: async (c, q) => { await REP(c, '.reponse [data-k="' + (q.bon > q.depart ? 1 : -1) + '"]', Math.abs(q.bon - q.depart)); await c('#ok'); },
   rubans: async (c, q) => { if (q.coupe) await REP(c, '[data-k="d+"]', q.bon[1] - 1); for (let i = 0; i < q.bon[0]; i++) if (i % 3) await c('.reponse .part:not(.mise)'); else await c('[data-k="n+"]'); await c('#ok'); },
   carre: async (c, q) => { await REP(c, '[data-k="d+"]', Math.floor(q.bon / 10)); await REP(c, '[data-k="c+"]', q.bon % 10); await c('#ok'); },

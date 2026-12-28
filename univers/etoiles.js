@@ -1,6 +1,6 @@
 /* Les étoiles qui viennent des jeux : petites histoires, défis, expériences, notes, questions, regards, grands récits, films. Rien n'est recopié ici : on lit leurs fichiers, et un fichier absent ne casse rien.
  * SAVOIRS.lire(sources) rend { etoiles: [{ id, sorte, forme, nom, dom, niv, texte: [court, long], lien, ... }], fils: [[a, b, raison, raison au retour, option]] }.
- * id : h: histoire (jeu-origines), f: défi à faire (jeu-defi), x: expérience (jeu-experiences), n: note à fabriquer (jeu-notes), p: question (jeu-philo), r: regard (jeu-regards), l: grand récit (jeu-recits), m: grande musique (jeu-grandes-musiques/toile.js), o: grande œuvre (jeu-grandes-oeuvres/toile.js), t: théâtre, danse ou cinéma (jeu-scene/toile.js), v: film (jeu-films/liste.js ; sa sorte est « histoire », avec film: true).
+ * id : h: histoire (jeu-origines), f: défi à faire (jeu-defi), x: expérience (jeu-experiences), n: note à fabriquer (jeu-notes), p: question (jeu-philo), r: regard (jeu-regards), l: grand récit (jeu-recits), m: grande musique (jeu-grandes-musiques/toile.js), o: grande œuvre (jeu-grandes-oeuvres/toile.js), t: théâtre, danse ou cinéma (jeu-scene/toile.js), b: objet en volume (cartes/objets/ : donnees.js, toile.js, liens.js), v: film (jeu-films/liste.js ; sa sorte est « histoire », avec film: true).
  * forme, reconnaissable sans la couleur : idee (rond), essai (hexagone), histoire (bulle), gens (arche), jeu (carré). */
 (function (racine) {
   'use strict';
@@ -38,6 +38,11 @@
       S.oeuvres.LIENS.forEach(function (k) { f('o:' + k[0], S.oeuvres.un(k[1]) ? 'o:' + k[1] : k[1], k[2], '', { force: 90 }); }); }
     if (S.scene) { S.scene.L.forEach(function (m) { var t = S.scene.RESUME[m.id]; e('t:' + m.id, 'scene', 'histoire', m.nom, 8, m.niv, t[0], t[1], '../jeu-scene/#' + m.id, { image: '../jeu-scene/vignettes/' + m.id + '.webp' }); f('t:' + m.id, 'j:jeu-scene', '« ' + m.nom + ' » se joue pour de vrai dans « La scène ».', '', { force: 40, toute: 1 }); });
       S.scene.LIENS.forEach(function (k) { f('t:' + k[0], S.scene.un(k[1]) ? 't:' + k[1] : k[1], k[2], '', { force: 90 }); }); }
+    if (S.objets && S.toileObjets) { var fam = S.toileObjets.FAMILLES; S.objets.forEach(function (l) { l.etapes.forEach(function (o, i) { var g = fam[l.id] || [5, 5], b = 'b:' + o.id;
+      e(b, 'objet', 'histoire', o.nom, g[0], g[1] + Math.floor(i / 2), o.apporte, o.apporte + ' ' + o.fait, '../cartes/objets.html#' + o.id, { quand: o.quand, quoi: 'Un objet à essayer en 3D', image: '../cartes/images/objet-' + o.id + '.webp' });
+      if (i) f('b:' + l.etapes[i - 1].id, b, o.apporte, 'Un pas avant : ' + l.etapes[i - 1].apporte.charAt(0).toLowerCase() + l.etapes[i - 1].apporte.slice(1), { force: 85, avant: 'b:' + l.etapes[i - 1].id }); }); });
+      S.toileObjets.FILS.forEach(function (k) { f('b:' + k[0], k[1], k[2], '', { force: 90 }); });
+      ((S.liensObjets || {}).liens || []).forEach(function (k) { if (k[1].indexOf('g:') === 0) f('b:' + k[0], k[1], k[2], '', { force: 80 }); }); }
     var films = S.films || (S.sansFilms ? null : racine.FilmsJours);
     if (films) films.L.forEach(function (v) { e('v:' + v.id, 'histoire', 'histoire', v.nom, v.dom, v.niv, v.texte[0], v.texte[1], '../jeu-films/#' + v.id, { film: true, image: '../jeu-films/affiches/' + v.id + '.webp' }); f('v:' + v.id, 'j:jeu-films', '« ' + v.nom + ' » est un film où tu agis, dans la salle de tous les jours du petit cinéma.', '', { force: 40, toute: 1 }); });
     return { etoiles: E, fils: F };
