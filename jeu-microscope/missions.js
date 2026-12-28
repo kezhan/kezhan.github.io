@@ -11,7 +11,7 @@
 //   microscope { texte, prep, fait }                        ×4, ×10, ×40, et la netteté à chaque fois
 //   lame       { texte, prep, ordre:[…], leurre, fait }     préparer la lame, geste après geste
 //   planche    { texte, cible, fait }                       toucher une partie de la cellule
-//   echelle    { texte, id, taille, fait }                  placer un objet entre deux graduations
+//   echelle    { texte, id, taille, fait }                  placer un objet entre deux graduations ; entiers : de 10 m à 1 mm, puis « plus petit »
 // Une mission est gagnée après « but » manches réussies du premier coup ; une manche ratée est expliquée, puis revient plus tard.
 (function (racine) {
   'use strict';
@@ -111,7 +111,7 @@
   function outil(id, mot, bon, fait) { return { type: 'tri', texte: 'Quel est l’instrument le plus simple qui suffit pour voir…', id: id, mot: mot, bon: bon, fait: fait }; }
   var RECETTE = 'Prépare la lame, geste après geste. L’échantillon s’étale dans une goutte, sur le verre, et la lamelle recouvre tout.';
   var INDICES = {   // ce que dit l'habitant, et ce qu'on retient
-    paramecie: ['J’ai une forme de semelle et des cils tout autour. Qui suis-je ?', 'La paramécie mesure environ 0,2 mm. Tout son corps est une seule cellule.'],
+    paramecie: ['J’ai une forme de semelle et des cils tout autour. Qui suis-je ?', 'Tout son corps est une seule cellule. Il tient 5 paramécies, bout à bout, dans 1 mm.'],
     amibe: ['Je n’ai pas de forme fixe : je m’étire pour avancer. Qui suis-je ?', 'L’amibe n’a qu’une seule cellule. Elle s’étire et entoure ce qu’elle mange.'],
     rotifere: ['Mes deux couronnes de cils ont l’air de roues qui tournent. Qui suis-je ?', 'Le rotifère est un animal fait de nombreuses cellules, et pourtant il mesure moins d’un millimètre.'],
     vorticelle: ['Je suis une clochette. Ma tige se replie comme un ressort. Qui suis-je ?', 'La vorticelle n’a qu’une cellule. Ses cils attirent la nourriture vers elle.'],
@@ -125,23 +125,24 @@
   };
   function produit(ob) { var p = 10 * ob, f = [10 + ob, ob, p * 10, p + 10]; return mots('L’oculaire grossit 10 fois et l’objectif ' + ob + ' fois. Combien de fois en tout ?', 'microscope', p + ' fois', sans(f, p).map(function (x) { return x + ' fois'; }), 'On multiplie : 10 × ' + ob + ' = ' + p + '. L’image est grossie ' + p + ' fois.', { sansNom: true }); }
   function range7(id, mot, bon, fait) { return { type: 'tri', texte: 'Dans quelle famille ?', id: id, mot: mot, bon: bon, fait: fait }; }
-  function place(id, texte, taille, fait) { return { type: 'echelle', texte: texte + ' Entre quelles graduations ?', id: id, taille: taille, fait: fait }; }
-  var MESURE = { yaourt: ['bactérie du yaourt', '2 millièmes de mm'], levure: ['levure', '5 millièmes de mm'], cellules: ['cellule de feuille', '0,05 mm'], paramecie: ['paramécie', '0,2 mm'], daphnie: ['daphnie', '2 mm'], coccinelle: ['coccinelle', '7 mm'], pomme: ['pomme', '8 cm'] };
+  // En nombres entiers seulement : sous le millimètre, on dit combien il en tient dans 1 mm. Les nombres à virgule sont dans grands.js.
+  function place(id, texte, fait, rang) { return { type: 'echelle', texte: texte + (rang ? ' Où placer ' + (id === 'vue:sel' ? 'un seul grain' : 'une seule') + ' ?' : ' Où est sa place ?'), id: id, taille: TAILLES[id.replace('vue:', '')], fait: fait, entiers: true, rang: rang }; }
+  var MESURE = { yaourt: ['bactérie', '500 dans 1 mm'], levure: ['levure', '200 dans 1 mm'], cellules: ['cellule', '20 dans 1 mm'], paramecie: ['paramécie', '5 dans 1 mm'], daphnie: ['daphnie', '2 mm'], coccinelle: ['coccinelle', '7 mm'], pomme: ['pomme', '8 cm'] };
   function rang7() {
-    var l = ['yaourt', 'levure', 'cellules', 'paramecie', 'daphnie', 'coccinelle', 'pomme'], s;
+    var l = Object.keys(MESURE), s;
     do { s = tire(l, 4).sort(function (a, b) { return TAILLES[a] - TAILLES[b]; }); } while (s.indexOf('yaourt') < 0 && s.indexOf('levure') < 0 || s.indexOf('daphnie') >= 0 && s.indexOf('coccinelle') >= 0);
     var leg = {}; s.forEach(function (x) { leg[carte7(x)] = maj(MESURE[x][0]) + ' : ' + MESURE[x][1]; });
-    return { type: 'ordre', texte: 'Range du plus petit au plus grand.', suite: s.map(carte7), legendes: leg, fait: maj(s.map(function (x) { return MESURE[x][0] + ' : ' + MESURE[x][1]; }).join(' ; ')) + '.' };
+    return { type: 'ordre', texte: 'Range du plus petit au plus grand.', suite: s.map(carte7), legendes: leg, fait: 'Plus il en tient dans 1 mm, plus c’est petit.' };
   }
   function carte7(x) { return x === 'pomme' || x === 'coccinelle' ? x : 'vue:' + x; }
 
   var ANS7 = [
-    { id: 'instrument', titre: 'Le bon instrument', icone: 'loupe', but: 7, bilan: 'L’œil voit jusqu’à un dixième de millimètre environ. Pour les détails, il y a la loupe ; pour plus petit encore, le microscope.',
+    { id: 'instrument', titre: 'Le bon instrument', icone: 'loupe', but: 7, bilan: 'L’œil suffit pour ce qui est assez grand. Pour les détails, il y a la loupe ; pour plus petit encore, le microscope.',
       bacs: [{ id: 'oeil', nom: 'L’œil', icone: 'oeil' }, { id: 'loupe', nom: 'La loupe', icone: 'loupe' }, { id: 'microscope', nom: 'Le microscope', icone: 'microscope' }],
       manches: function () { return [
         outil('coccinelle', 'une coccinelle (7 mm)', 'oeil', '7 mm, c’est assez grand : l’œil suffit.'), outil('feuille', 'la forme d’une feuille d’arbre', 'oeil', 'Une feuille mesure plusieurs centimètres : l’œil suffit.'), outil('fraise', 'une fraise (3 cm)', 'oeil', '3 cm, c’est assez grand : l’œil suffit.'), outil('chat', 'un chat (50 cm)', 'oeil', '50 cm, c’est bien assez grand : l’œil suffit.'),
-        outil('vue:sel', 'la forme d’un grain de sel (0,3 mm)', 'loupe', 'À l’œil, le grain de sel n’est qu’un point. La loupe montre que c’est un petit cube.'), outil('fourmi', 'les yeux d’une fourmi (0,3 mm)', 'loupe', 'Les yeux d’une fourmi sont des détails : la loupe suffit à les grossir.'), outil('coccinelle', 'les griffes au bout des pattes d’une coccinelle (0,2 mm)', 'loupe', 'Ces griffes sont trop fines pour l’œil seul, mais la loupe suffit.'),
-        outil('vue:cellules', 'les cellules d’une feuille (0,05 mm)', 'microscope', '0,05 mm, c’est trop petit pour la loupe : il faut le microscope.'), outil('vue:levure', 'la levure du pain (0,005 mm)', 'microscope', '0,005 mm, c’est trop petit pour la loupe : il faut le microscope.'), outil('vue:yaourt', 'les bactéries du yaourt (0,002 mm)', 'microscope', 'Une bactérie est encore plus petite qu’une levure : il faut le microscope.'), outil('vue:pollen', 'les piquants d’un grain de pollen (0,03 mm)', 'microscope', 'Un grain de pollen est minuscule, et ses piquants plus encore : il faut le microscope.')]; } },
+        outil('vue:sel', 'la forme d’un grain de sel (3 dans 1 mm)', 'loupe', 'À l’œil, le grain de sel n’est qu’un point. La loupe montre que c’est un petit cube.'), outil('fourmi', 'les yeux d’une fourmi (3 dans 1 mm)', 'loupe', 'Les yeux d’une fourmi sont des détails : la loupe suffit à les grossir.'), outil('coccinelle', 'les griffes d’une coccinelle (5 dans 1 mm)', 'loupe', 'Ces griffes sont trop fines pour l’œil seul, mais la loupe suffit.'),
+        outil('vue:cellules', 'les cellules d’une feuille (20 dans 1 mm)', 'microscope', '20 cellules dans 1 mm, c’est trop petit pour la loupe : il faut le microscope.'), outil('vue:levure', 'la levure du pain (200 dans 1 mm)', 'microscope', '200 levures dans 1 mm, c’est bien trop petit pour la loupe : il faut le microscope.'), outil('vue:yaourt', 'les bactéries du yaourt (500 dans 1 mm)', 'microscope', 'Une bactérie est encore plus petite qu’une levure : il faut le microscope.'), outil('vue:pollen', 'les piquants d’un grain de pollen (30 dans 1 mm)', 'microscope', 'Un grain de pollen est minuscule, et ses piquants plus encore : il faut le microscope.')]; } },
     { id: 'lame', titre: 'Prépare ta lame', icone: 'lame', but: 4, ordonne: true, bilan: 'Lame, goutte d’eau, échantillon très mince, lamelle : la lumière peut traverser la préparation.',
       manches: function () {
         var P = melange([
@@ -203,25 +204,26 @@
         mots('Comment obtenir des cristaux de sel avec de l’eau de mer ?', 'eau', 'On laisse l’eau s’évaporer', ['On filtre l’eau dans un tissu', 'On ajoute du sucre', 'On secoue très fort l’eau'], 'L’eau s’en va dans l’air, le sel reste et se range en cristaux. C’est ainsi que l’on récolte le sel marin.', { sansNom: true }),
         mots('Un cristal peut grandir. Est-il vivant ?', 'vue:flocon', 'Non, il n’est pas vivant', ['Oui, puisqu’il grandit', 'Oui, puisqu’il brille'], 'Un cristal grandit quand de la matière vient se ranger dessus. Il n’a pas de cellules : il n’est pas vivant.', { sansNom: true }),
         mots('Combien de branches a un cristal de neige en étoile ?', 'rosee', '6', ['4', '5', '8'], 'Six branches : c’est la façon dont l’eau se range en gelant.', { sansNom: true })]; } },
-    { id: 'echelle', titre: 'L’échelle des tailles', icone: 'ballon', but: 7, bilan: 'Du mètre au millième de millimètre, il y a six marches. À chaque marche, tout est dix fois plus petit.',
+    { id: 'echelle', titre: 'L’échelle des tailles', icone: 'ballon', but: 7, bilan: 'De la maison à la fourmi, on compte en mètres, en centimètres, en millimètres. Plus petit que 1 mm, c’est le monde du microscope.',
       manches: function () { return [
-        place('chat', 'Un chat mesure 50 cm.', 5e5, '50 cm, c’est plus que 10 cm et moins que 1 m.'), place('pomme', 'Une pomme mesure 8 cm.', 8e4, '8 cm, c’est plus que 1 cm et moins que 10 cm.'), place('fraise', 'Une fraise mesure 3 cm.', 3e4, '3 cm, c’est plus que 1 cm et moins que 10 cm.'), place('coccinelle', 'Une coccinelle mesure 7 mm.', 7000, '7 mm, c’est plus que 1 mm et moins que 1 cm, car 1 cm = 10 mm.'), place('vue:daphnie', 'Une daphnie mesure 2 mm.', 2000, '2 mm, c’est plus que 1 mm et moins que 1 cm.'),
-        place('vue:sel', 'Un grain de sel mesure 0,3 mm.', 300, '0,3 mm, c’est trois dixièmes de millimètre : plus que 0,1 mm et moins que 1 mm.'), place('vue:paramecie', 'Une paramécie mesure 0,2 mm.', 200, '0,2 mm, c’est deux dixièmes de millimètre : plus que 0,1 mm et moins que 1 mm.'), place('vue:cellules', 'Une cellule de feuille mesure 50 millièmes de millimètre.', 50, '50 millièmes de millimètre, c’est 0,05 mm : plus que 0,01 mm et moins que 0,1 mm.'), place('vue:pollen', 'Un grain de pollen mesure 30 millièmes de millimètre.', 30, '30 millièmes de millimètre, c’est 0,03 mm : plus que 0,01 mm et moins que 0,1 mm.'),
-        place('vue:levure', 'Une levure mesure 5 millièmes de millimètre.', 5, '5 millièmes de millimètre, c’est 0,005 mm : plus que 0,001 mm et moins que 0,01 mm.'), place('vue:yaourt', 'Une bactérie du yaourt mesure 2 millièmes de millimètre.', 2, '2 millièmes de millimètre, c’est 0,002 mm : plus que 0,001 mm et moins que 0,01 mm.')]; } },
-    { id: 'calculs', titre: 'Millièmes de millimètre', icone: 'vue:levure', but: 6, bilan: '1 mètre = 1000 millimètres. 1 millimètre = 1000 micromètres. Le micromètre est la règle du microscope.',
+        place('maison', 'Une maison mesure 8 m.', '8 m, c’est plus que 1 m et moins que 10 m.'), place('elephant', 'Un éléphant mesure 3 m.', '3 m, c’est plus que 1 m et moins que 10 m.'), place('chat', 'Un chat mesure 50 cm.', '50 cm, c’est plus que 10 cm et moins que 1 m, car 1 m = 100 cm.'), place('ballon', 'Un ballon mesure 22 cm.', '22 cm, c’est plus que 10 cm et moins que 1 m, car 1 m = 100 cm.'),
+        place('pomme', 'Une pomme mesure 8 cm.', '8 cm, c’est plus que 1 cm et moins que 10 cm.'), place('fraise', 'Une fraise mesure 3 cm.', '3 cm, c’est plus que 1 cm et moins que 10 cm.'), place('coccinelle', 'Une coccinelle mesure 7 mm.', '7 mm, c’est plus que 1 mm et moins que 1 cm, car 1 cm = 10 mm.'), place('fourmi', 'Une fourmi mesure 5 mm.', '5 mm, c’est plus que 1 mm et moins que 1 cm, car 1 cm = 10 mm.'), place('vue:daphnie', 'Une daphnie mesure 2 mm.', '2 mm, c’est plus que 1 mm et moins que 1 cm.'),
+        place('vue:sel', '3 grains de sel tiennent côte à côte dans 1 mm.', 'S’il en tient 3 dans 1 mm, un seul est plus petit que 1 mm.', 3), place('vue:paramecie', '5 paramécies tiennent bout à bout dans 1 mm.', 'S’il en tient 5 dans 1 mm, une seule est plus petite que 1 mm.', 5), place('vue:cellules', '20 cellules de feuille tiennent côte à côte dans 1 mm.', 'S’il en tient 20 dans 1 mm, une seule est bien plus petite que 1 mm.', 20)]; } },
+    { id: 'calculs', titre: 'Combien dans 1 mm ?', icone: 'vue:paramecie', but: 6, bilan: 'Dans 1 mm, il tient 5 paramécies, 20 cellules ou 500 bactéries. Plus il en tient, plus c’est petit.',
       manches: function () { return [
-        mots('Dans 1 mm, combien y a-t-il de millièmes de millimètre ?', 'vue:levure', '1000', ['10', '100', '10 000'], '1 mm = 1000 millièmes de millimètre. Les savants disent : 1000 micromètres.', { sansNom: true }),
-        mots('Dans 1 mètre, combien y a-t-il de millimètres ?', 'chat', '1000', ['10', '100', '10 000'], '1 m = 100 cm, et 1 cm = 10 mm. Donc 1 m = 1000 mm.', { sansNom: true }),
-        mots('10 paramécies de 0,2 mm se suivent à la queue leu leu. Quelle longueur ?', 'vue:paramecie', '2 mm', ['2 cm', '12 mm', '0,02 mm'], '10 fois 2 dixièmes de millimètre, cela fait 20 dixièmes : 2 mm.', { sansNom: true }),
-        mots('20 cellules de 50 millièmes de mm sont côte à côte. Quelle longueur ?', 'vue:cellules', '1 mm', ['1 cm', '10 cm', '0,1 mm'], '20 × 50 = 1000. Et 1000 millièmes de millimètre font 1 mm.', { sansNom: true }),
-        mots('Une bactérie mesure 2 millièmes de mm. Combien en faut-il, bout à bout, pour faire 1 mm ?', 'vue:yaourt', '500', ['50', '200', '2000'], '500 × 2 = 1000 millièmes de millimètre, donc 1 mm.', { sansNom: true }),
+        mots('Dans 1 cm, combien y a-t-il de millimètres ?', 'coccinelle', '10', ['5', '100', '1000'], 'Regarde une règle : d’un centimètre au suivant, on compte 10 millimètres.', { sansNom: true }),
+        mots('Dans 1 mètre, combien y a-t-il de centimètres ?', 'chat', '100', ['10', '50', '1000'], '1 m = 100 cm. Deux chats de 50 cm, l’un derrière l’autre, font 1 mètre.', { sansNom: true }),
+        mots('La coccinelle mesure 7 mm et la fourmi 5 mm. Combien de plus pour la coccinelle ?', 'fourmi', '2 mm', ['5 mm', '7 mm', '12 mm'], 'De 5 à 7, il y a 2 : la coccinelle a 2 mm de plus.', { sansNom: true }),
+        mots('5 daphnies de 2 mm se suivent à la queue leu leu. Quelle longueur ?', 'vue:daphnie', '10 mm', ['7 mm', '5 mm', '20 mm'], '2 + 2 + 2 + 2 + 2 = 10. Et 10 mm font 1 cm.', { sansNom: true }),
+        mots('5 paramécies bout à bout font 1 mm. Combien en faut-il pour faire 2 mm ?', 'vue:paramecie', '10', ['5', '7', '20'], '5 pour le premier millimètre, 5 pour le deuxième : 10 en tout.', { sansNom: true }),
+        mots('Dans 1 mm, il tient 5 paramécies ou 200 levures. Laquelle est la plus petite ?', 'vue:levure', 'La levure', ['La paramécie', 'Elles sont pareilles'], 'Plus il en tient dans 1 mm, plus chacune est petite.', { sansNom: true }),
         { gen: rang7, sorte: 'rang7' }, { gen: rang7, sorte: 'rang7' }, { gen: rang7, sorte: 'rang7' }]; } },
     { id: 'voyage7', titre: 'Le grand voyage', icone: 'vue:mareloin', but: 5, ordonne: true, bilan: 'De la mare à la bactérie, l’image a grossi 20 000 fois. Tu connais maintenant le monde invisible !',
       manches: function () { return [
         { type: 'plongee', monde: 'mare', de: 1200000, a: 30000, texte: 'Plonge vers le nénuphar, puis touche une goutte posée sur la feuille.', cible: 'goutte', fait: 'Cette goutte mesure 5 mm. Elle est pleine de vie !' },
-        { type: 'plongee', monde: 'mare', de: 30000, a: 5000, texte: 'Plonge dans la goutte. La vue mesure alors 5 mm de large. Combien mesure la daphnie de gauche ?', bon: 'environ 1,5 mm', faux: ['environ 1,5 cm', 'environ 5 mm'], fait: 'La daphnie occupe un peu moins du tiers de la vue : environ 1,5 mm.' },
-        { type: 'plongee', monde: 'mare', de: 5000, a: 620, texte: 'Plonge encore, puis touche une paramécie. Pense à sa forme et à ses cils.', cible: 'paramecie', fait: 'La paramécie est là, tout entière en une seule cellule : 0,2 mm.' },
-        { type: 'plongee', monde: 'mare', de: 620, a: 210, texte: 'Plonge toujours, puis touche une algue dorée à la coque de verre.', cible: 'diatomee', fait: 'C’est une diatomée : 0,06 mm environ, aussi petite qu’une cellule de feuille.' },
+        { type: 'plongee', monde: 'mare', de: 30000, a: 5000, texte: 'Plonge dans la goutte. La vue mesure alors 5 mm de large. Combien mesure la daphnie de gauche ?', bon: 'entre 1 et 2 mm', faux: ['entre 1 et 2 cm', '5 mm'], fait: 'Trois daphnies comme elle tiendraient dans les 5 mm de la vue : elle mesure entre 1 et 2 mm.' },
+        { type: 'plongee', monde: 'mare', de: 5000, a: 620, texte: 'Plonge encore, puis touche une paramécie. Pense à sa forme et à ses cils.', cible: 'paramecie', fait: 'La paramécie est là, tout entière en une seule cellule !' },
+        { type: 'plongee', monde: 'mare', de: 620, a: 210, texte: 'Plonge toujours, puis touche une algue dorée à la coque de verre.', cible: 'diatomee', fait: 'C’est une diatomée, aussi petite qu’une cellule de feuille.' },
         { type: 'plongee', monde: 'mare', de: 210, a: 60, texte: 'Dernière plongée ! Touche une bactérie, un petit bâtonnet violet.', cible: 'bacterie', fait: 'Une bactérie : 2 millièmes de millimètre ! Le violet est une couleur ajoutée pour mieux la voir.' }]; } }
   ];
 

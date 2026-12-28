@@ -5,12 +5,12 @@
   5,
   8
  ],
- "verdict": "reprendre",
+ "verdict": "corrige",
  "avec": {
   "4": "cote",
   "7": "cote"
  },
- "pourquoi": "La loupe, la paramécie qu’on suit du doigt, la feuille où l’on plonge : superbe. Mais la série des 6 ans et plus saute aux décimaux.",
+ "pourquoi": "La loupe, la paramécie qu’on suit du doigt, la feuille où l’on plonge : superbe. Et la série des 6 ans et plus compte en nombres entiers.",
  "ensemble": [
   "Regarder un pain moisi ou un tissu avec une vraie loupe"
  ],
@@ -18,7 +18,7 @@
   {
    "ou": "L’échelle des tailles, Millièmes de millimètre (6 ans et plus)",
    "quoi": "« 10 paramécies de 0,2 mm se suivent… Quelle longueur ? » : nombres à virgule et dixièmes, vus en CM1 et CM2",
-   "fait": "pas fait ici : à déplacer vers la série des grands, voir le ticket ouvert"
+   "fait": "échelle de 10 m à 1 mm, puis « combien dans 1 mm ? » (5 paramécies, 20 cellules) ; les nombres à virgule sont passés dans la série des grands, et le vérificateur les refuse avant"
   },
   {
    "ou": "Prépare ta lame, La mise au point",
