@@ -1,0 +1,34 @@
+{
+ "jeu": "jeu-engrenages",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "seul",
+  "7": "seul"
+ },
+ "pourquoi": "Poser une roue et voir le manège repartir : on comprend avec les doigts. Belle montée, de la roue qui manque au palan.",
+ "ensemble": [
+  "Une balançoire et des sacs de poids différents"
+ ],
+ "defauts": [
+  {
+   "ou": "Les leviers",
+   "quoi": "« Poids × distance » et « 3 × 2 + 1 × 3 » : il faut déjà savoir multiplier",
+   "fait": "rien changé, les compteurs calculent à la place de l’enfant et on peut essayer"
+  },
+  {
+   "ou": "Pair ou impair ?",
+   "quoi": "la règle est dite avant qu’il l’ait trouvée (« Astuce : compte-les »)",
+   "fait": "rien changé, il reste à compter"
+  },
+  {
+   "ou": "Dans quel sens ?, chez les petits",
+   "quoi": "deux flèches rondes : une chance sur deux, et droite et gauche se confondent encore",
+   "fait": "rien changé, la roue tourne ensuite et montre la réponse"
+  }
+ ]
+}

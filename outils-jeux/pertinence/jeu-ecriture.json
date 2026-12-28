@@ -1,0 +1,34 @@
+{
+ "jeu": "jeu-ecriture",
+ "vu": "2026-12-28",
+ "ages": [
+  5,
+  8
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "seul"
+ },
+ "pourquoi": "Le bon geste, dans le bon sens, sur un cahier à grands carreaux : la pluie, les ponts, puis les lettres. À continuer au crayon.",
+ "ensemble": [
+  "Refaire la page du jour sur un vrai cahier"
+ ],
+ "defauts": [
+  {
+   "ou": "Tous les tracés",
+   "quoi": "le doigt n’apprend pas à tenir un crayon : on peut réussir ici et peiner sur le papier",
+   "fait": "rien changé ; un stylet aide, et le papier reste nécessaire"
+  },
+  {
+   "ou": "L’escargot",
+   "quoi": "la spirale part du milieu, sens inconnu d’un petit qui commence souvent par le dehors",
+   "fait": "rien changé, « Montre-moi » trace devant lui"
+  },
+  {
+   "ou": "La consigne en haut, téléphone debout",
+   "quoi": "écrite toute petite sur le bandeau doré",
+   "fait": "rien changé, « Écouter » la dit"
+  }
+ ]
+}
