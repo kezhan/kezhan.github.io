@@ -154,7 +154,7 @@
 
 ## Bouger, sortir
 
-- `jeu-sorties` (Vivre et grandir) Grimper avec ses pieds, régler un carrefour, voir qui a besoin de qui, puis essayer en vrai. Au-delà du programme.
+- `jeu-sorties` (Vivre et grandir) Grimper avec ses pieds, régler un carrefour, puis essayer en vrai. Au-delà du programme.
 - `jeu-sports` (Vivre et grandir) Huit sports du monde : le geste, son histoire, le franc jeu. Au-delà du programme.
 - `jeu-karate` (Vivre et grandir) Se tenir, se maîtriser, retenir une suite de gestes. Culture, au-delà du programme.
 - `jeu-olympiades` (Vivre et grandir) Courir, sauter, lancer, et le franc jeu.
