@@ -1,6 +1,6 @@
-/* Les étoiles qui viennent des jeux : petites histoires, défis, expériences, notes, questions, regards. Rien n'est recopié ici : on lit leurs fichiers, et un fichier absent ne casse rien.
+/* Les étoiles qui viennent des jeux : petites histoires, défis, expériences, notes, questions, regards, grands récits. Rien n'est recopié ici : on lit leurs fichiers, et un fichier absent ne casse rien.
  * SAVOIRS.lire(sources) rend { etoiles: [{ id, sorte, forme, nom, dom, niv, texte: [court, long], lien, ... }], fils: [[a, b, raison, raison au retour, option]] }.
- * id : h: histoire (jeu-origines), f: défi à faire (jeu-defi), x: expérience (jeu-experiences), n: note à fabriquer (jeu-notes), p: question (jeu-philo), r: regard (jeu-regards).
+ * id : h: histoire (jeu-origines), f: défi à faire (jeu-defi), x: expérience (jeu-experiences), n: note à fabriquer (jeu-notes), p: question (jeu-philo), r: regard (jeu-regards), l: grand récit (jeu-recits).
  * forme, reconnaissable sans la couleur : idee (rond), essai (hexagone), histoire (bulle), gens (arche), jeu (carré). */
 (function (racine) {
   'use strict';
@@ -30,6 +30,8 @@
     if (S.regards) S.regards.L.concat(S.regards.M).forEach(function (r) { e('r:' + r.id, 'regard', 'histoire', r.nom, 8, r.niv + 2, r.bravo, (r.ou ? r.ou + ', ' + r.quand.charAt(0).toLowerCase() + r.quand.slice(1) + '. ' : '') + r.pourquoi, '../jeu-regards/#' + r.id, { image: '../jeu-regards/vignettes/' + r.id + '.webp' });
       f('r:' + r.id, 'j:jeu-regards', '« ' + r.nom + ' » : une façon de voir à essayer dans l’atelier des mille regards.', '', { force: 40 });
       if (r.lien && jeu(r.lien[0])) f('r:' + r.id, 'j:' + r.lien[0], 'Pour continuer, dans « ' + jeu(r.lien[0]) + ' » : ' + bas(r.lien[2]) + '.', 'Une façon de voir qui va avec ce jeu : « ' + r.nom + ' ».', { force: 45 }); });
+    if (S.recits) { S.recits.L.forEach(function (r) { var t = S.recits.RESUME[r.id]; e('l:' + r.id, 'recit', 'histoire', r.nom, 3, r.niv, t[0], t[1], '../jeu-recits/#' + r.id, { image: '../jeu-recits/vignettes/' + r.id + '.webp' }); f('l:' + r.id, 'j:jeu-recits', '« ' + r.nom + ' » se vit, puis se lit et se dit, dans « Entre dans l’histoire ».', '', { force: 40 }); });
+      S.recits.LIENS.forEach(function (k) { f('l:' + k[0], S.recits.un(k[1]) ? 'l:' + k[1] : k[1], k[2], '', { force: 90 }); }); }
     return { etoiles: E, fils: F };
   }
   // une phrase qui continue : la première lettre redevient petite, sauf pour un nom propre

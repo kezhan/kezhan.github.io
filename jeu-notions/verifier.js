@@ -51,4 +51,6 @@ require('./schemas-donnees.js'); var GS = GrandsSchemas, vusS = {}; GS.ailleurs.
   s.etapes.forEach(function (e, i) { var c = C[e[0]]; ok(c && e[1].length > 60 && e[1].length < 230, s.id + ' ' + (i + 1) + ' : case et longueur'); ok(!/[+×÷=]|\d/.test(e[1]), s.id + ' ' + (i + 1) + ' : se dit à voix haute sans signe'); if (i < 2) ok(e[1].toLowerCase().indexOf(s.mot.toLowerCase().replace(/^une? |^la /, '')) < 0, s.id + ' : le mot savant arrive trop tôt'); if (i === 2) ok(e[1].toLowerCase().indexOf(s.mot.toLowerCase().replace(/^une? |^la /, '').slice(0, 9)) >= 0, s.id + ' : le mot est expliqué'); });
   ok(NIV[C[s.etapes[4][0]].niv] > NIV[C[s.etapes[0][0]].niv], s.id + ' : on arrive plus haut qu’on ne part'); s.forme.forEach(function (p, i) { ok(p[0] > 50 && p[0] < 550 && p[1] > 24 && p[1] < 136, s.id + ' : point dans le cadre'); if (i) ok(Math.hypot(p[0] - s.forme[i - 1][0], p[1] - s.forme[i - 1][1]) > 95, s.id + ' : points écartés'); });
   s.suite.forEach(function (x) { var f = path.join(D, x[0].replace(/#.*/, '')); ok(fs.existsSync(/\/$/.test(x[0]) ? path.join(f, 'index.html') : f), s.id + ' : ' + x[0]); }); });
+// le fil des années : les petits jeux et leurs textes
+require('./verifier-annees.js')(ok, C, ESSAIS);
 console.log(n + ' contrôles, ' + (ko ? ko + ' ratés' : 'tout est bon')); process.exit(ko ? 1 : 0);

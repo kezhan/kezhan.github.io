@@ -24,7 +24,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Citations dans les jeux ; empathie | Commencé : [H1](H1.md) ; à faire : [J1](FAIT.md), [J2](J2.md) |
 | Examens comme dans la vraie vie, avec un temps | À faire : [X5](X5.md) |
 | Le site devient une application Android et Apple | À faire : [X4](X4.md) |
-| Programmes officiels de plusieurs pays, chaque ligne avec ses jeux, le fil des années | CP et CE1 faits (P2). Suite : [P3](FAIT.md) à [P10](P10.md), [K7](K7.md) |
+| Programmes officiels de plusieurs pays, chaque ligne avec ses jeux, le fil des années | CP et CE1 faits (P2). Suite : [P3](FAIT.md) à [P10](P10.md), [K7](FAIT.md) |
 | Grands schémas : algèbre, physique, chimie, vivant, littérature, philosophie, histoire, musique | Commencé : [K8](FAIT.md) à [K16](FAIT.md) ; faits : la page d’entrée, le son (K17), les données ([N2](FAIT.md)), l’histoire ([K15](FAIT.md)), le vivant ([K12](FAIT.md)), la littérature ([K13](FAIT.md)) |
 | Œuvres importantes, littérature, musique, art | À faire : [H2](FAIT.md) à [H9](H9.md) |
 | D'autres instruments, la physique du son, l'oreille absolue, les voix | La physique du son, les voix, l’oreille et les musiques du monde faites (« D’où viennent les notes ? », « La voix et l’oreille », « Le tour du monde des musiques », et « Le son » dans la carte des idées, jusqu’à Fourier) ; d’autres instruments à faire : [M1](FAIT.md) |
@@ -61,3 +61,4 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Pour l’art, des animations vidéo qui expliquent, comme sur YouTube, mais interactives le plus possible : l’enfant réagit, et écrit à la main de temps en temps (27 décembre) | Fait, pas encore dans `master` : sept films dans `jeu-films`, ticket [D10](FAIT.md) ; le moteur de films a servi à [D1](FAIT.md) |
 | Le grand réseau des savoirs, relié à la vie de tous les jours : clair, bien rangé, une étoile à la fois, et chaque fil qui dit pourquoi (27 décembre) | Fait : `univers`, ticket [K19](FAIT.md) |
 | Le lien entre la théorie et la pratique : de l’idée du livre à l’essai, et de l’essai à l’idée (27 décembre) | Fait : `univers`, et un tableau des idées sans essai dans `node univers/verifier-reseau.js`, ticket [K19](FAIT.md) |
+| La littérature : entrer dans la scène d’un grand récit, agir et choisir, puis lire un court extrait exact du vrai livre ; dire le texte à voix haute, compter les pieds, jouer à deux voix, le raconter ; et l’histoire derrière l’histoire (28 décembre) | Fait : `jeu-recits`, huit récits (H3). Cinq extraits restent à relire sur le livre, et trois images à trouver : un ticket les demande |
