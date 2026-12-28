@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node jeu-espagnol/outils/jouer.js [--captures dossier] [--vite] [--age 4|7] [--taille 390x844]
+// node jeu-espagnol/outils/jouer.js [--captures dossier] [--vite] [--scenes : les à-côtés seuls] [--age 4|7] [--taille 390x844]
 // Joue vraiment à « ¡Hola! La fiesta des mots » dans Chromium (Playwright), par des touchers et des clics :
 //   tous les stands aux deux âges, aux quatre tailles d'écran (téléphone debout et couché, tablette tactile, ordinateur à la souris),
 //   avec une voix espagnole puis sans, avec des erreurs volontaires ; la mise en page est mesurée à chaque tour
@@ -281,9 +281,10 @@ async function scenes(nav, base) {
   j = await ouvrir(nav, base, {}); await toucher(j, '#son'); await allerSurLaPlace(j, '4'); await j.page.evaluate(function () { window.__dits.length = 0; }); await toucher(j, '#place .stand[data-i="0"]'); await avance(j, 1500); await toucher(j, '#zone .carte'); await avance(j, 300);
   ok(await j.page.evaluate(function () { return window.__dits.length; }) === 0, 'son coupé : la voix parle encore'); ok(await j.page.locator('#aide .pron').count() === 1, 'son coupé : pas de prononciation écrite');
   s = await sauvegarde(j.page); ok(s && s.son === false, 'son coupé : le choix est gardé'); await j.ctx.close();
-  dit('• stand fermé, retour du navigateur, rechargement');
-  j = await ouvrir(nav, base, { taille: TAILLES[TAILLES.length - 1] }); await allerSurLaPlace(j, '7'); await toucher(j, '#place .stand[data-i="4"]'); await avance(j, 400);
-  ok(await ecran(j.page) === 'carte' && await j.page.evaluate(function () { return !document.getElementById('motCarte').hidden; }), 'stand fermé : on reste sur la place, avec un mot d’explication');
+  dit('• tous les stands ouverts, retour du navigateur, rechargement');
+  j = await ouvrir(nav, base, { taille: TAILLES[TAILLES.length - 1] }); await allerSurLaPlace(j, '7'); await toucher(j, '#place .stand[data-i="4"]'); await attendre(j, function () { return document.body.dataset.ecran === 'jeu'; }, null, 'ouvrir le cinquième stand');
+  ok(await ecran(j.page) === 'jeu', 'un joueur tout neuf entre dans le cinquième stand : rien n’est fermé');
+  await j.page.goBack(); await avance(j, 600); ok(await ecran(j.page) === 'carte' && await j.page.locator('#place .stand.ferme').count() === 0, 'de retour sur la place : aucun stand fermé');
   await avance(j, 800); await toucher(j, '#place .stand[data-i="0"]'); await attendre(j, function () { return document.body.dataset.ecran === 'jeu'; }, null, 'ouvrir le premier stand');
   await j.page.goBack(); await avance(j, 600); ok(await ecran(j.page) === 'carte', 'retour du navigateur : du stand à la place');
   await j.page.reload(); await j.page.waitForFunction(function () { return window.Fiesta; }); await avance(j, 600); ok(await ecran(j.page) === 'carte', 'rechargement : on retrouve la place');
@@ -316,7 +317,7 @@ async function scenes(nav, base) {
   var srv = await servir(), base = 'http://127.0.0.1:' + srv.address().port + '/', nav = await chromium.launch(), k = 0;
   try {
     for (var taille of TAILLES) for (var age of ['4', '7']) {
-      if (AGE && AGE !== age) continue;
+      if (AGE && AGE !== age || ARG.indexOf('--scenes') >= 0) continue;
       // chaque taille et chaque âge : une fois avec la voix espagnole, une fois sans ; les erreurs changent de rythme
       await parcours(nav, base, taille, age, 'deux', k % 2 ? 2 : 3);
       await parcours(nav, base, taille, age, 'fr', k % 2 ? 3 : 2);

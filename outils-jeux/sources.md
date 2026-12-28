@@ -2335,6 +2335,26 @@ Le juge d'écriture (`ecriture/juge.js`) est réglé et mesuré sur des **tracé
 | `corde` | la du diapason : 440 hertz ; on entend à partir de 16 à 20 hertz environ | [Larousse, diapason](https://www.larousse.fr/encyclopedie/musdico/diapason/167216) ; [Universalis, audition](https://www.universalis.fr/encyclopedie/audition-psycho-acoustique/2-aire-d-audition-sonie-et-hauteur-des-sons-purs/) | extrait |
 | `corde` | contrebasse : environ 1,80 m ; dessinée trois fois plus haute que le violon (la hauteur du violon, environ 60 cm, n’a pas été trouvée dans une source) | [Universalis, contrebasse](https://www.universalis.fr/encyclopedie/contrebasse-en-bref/) | extrait |
 
+### La salle de tous les jours : six films, vérifié le 28 décembre 2026
+**Aucune page n’a été ouverte en entier** : extraits de recherche seulement. La poussée, les phases, les angles, les aires et les tours sont refaits par `jeu-films/outils/preuves.js` à chaque passage de `jeu-films/verifier.js`, et mesurés sur le dessin lui-même. Ce qui n’est pas à l’échelle est écrit dans l’image. Les signes du Sinaï et de Phénicie, et les formes anciennes des caractères chinois, sont **redessinés et simplifiés** : ce ne sont pas des photos (aucune photo libre d’une inscription du Sinaï n’a été trouvée). Trois vraies photos, regardées une à une : la Lune, un arc-en-ciel double, un os gravé ; auteurs et licences dans `jeu-films/images.js`.
+
+| Film | Vérification | Source | Lu |
+|---|---|---|---|
+| `bateau` | la marque de Plimsoll, imposée par la loi anglaise de 1876 (sa place exacte est fixée plus tard, vers 1890 ou 1894 : le film ne le dit pas) | [Royal Museums Greenwich](https://www.rmg.co.uk/stories/maritime-history/samuel-plimsoll-ship-safety) ; [Wikipedia, Samuel Plimsoll](https://en.wikipedia.org/wiki/Samuel_Plimsoll) | extrait |
+| `bateau` | la pâte (1,7 g par cm³), les billes de verre (20 g, 8 cm³) et la coque sont **des nombres choisis**, vraisemblables, pas mesurés sur une vraie pâte ; le fer pèse 7,87 fois l’eau (valeur courante, pas trouvée dans une source ; le film dit « presque huit fois ») | connaissance générale, **à sourcer** | non |
+| `bateau` | le bain et « Eurêka » : raconté par Vitruve, deux siècles après, et absent des livres d’Archimède ; la règle de la poussée, elle, est bien de lui | [Scientific American](https://www.scientificamerican.com/article/fact-or-fiction-archimede) ; [Vitruve, université de New York](https://math.nyu.edu/Archimedes/Crown/Vitruvius.html) ; [Museo Galileo](https://exhibits.museogalileo.it/archimedes/section/VitruviusArchimedes.html) | extrait |
+| `lune` | les phases ne sont pas l’ombre de la Terre ; 29 jours et demi ; le plus souvent, la Lune passe au-dessus ou au-dessous de l’ombre (orbite penchée d’environ 5°) | [OpenStax, Astronomy 2e, 4.5](https://openstax.org/books/astronomy-2e/pages/4-5-phases-and-motions-of-the-moon) ; [Astronomy Notes](https://astronomynotes.com/nakedeye/s13.htm) ; [NASA SVS 4158](https://svs.gsfc.nasa.gov/4158/) | extrait |
+| `lune` | éclipses partielles et totales : 84 et 70 par siècle en moyenne, soit une ou deux par an ; quatre dates d’éclipses connues servent à vérifier la Lune « de ce soir » (à moins d’un jour près) | [EclipseWise, statistiques](https://www.eclipsewise.com/lunar/LEhelp/LEstatistics.html) | extrait |
+| `lune` | Galilée dessine la Lune à la fin de 1609 ; les points brillants dans la partie noire ; Thomas Harriot l’avait dessinée avant lui, en juillet, sans rien publier | [Oxford, Mountains on the moon](https://www.cabinet.ox.ac.uk/node/5995) ; [British Astronomical Association](https://britastro.org/?p=619416) ; [Wikipedia, Sidereus Nuncius](https://en.wikipedia.org/wiki/Sidereus_Nuncius) | extrait |
+| `arc` | 42° autour de l’ombre de la tête ; deuxième arc vers 51°, couleurs renversées | [OMM, Atlas des nuages](https://cloudatlas.wmo.int/en/primary-rainbow.html) et [arc secondaire](https://cloudatlas.wmo.int/en/secondary-bow.html) ; [HyperPhysics](https://hyperphysics.gsu.edu/hbase/atmos/rbowpri.html) ; les angles : calculés (indices 1,331 et 1,344) | extrait |
+| `arc` | al-Farisi et Théodoric de Freiberg, vers 1300, chacun de son côté, avec une boule pleine d’eau | [Encyclopedia.com](https://www.encyclopedia.com/science/encyclopedias-almanacs-transcripts-and-maps/theodoric-freiberg-and-kamal-al-din-al-farisi-independently-formulate-correct-qualitative) ; [MacTutor](https://mathshistory.st-andrews.ac.uk/DSB/Al-Farisi.pdf) | extrait |
+| `boeuf` | alp, bet : le premier son du mot ; date discutée, vers 1850 ou vers 1550 avant notre ère ; mineurs ou scribes, discuté (la savante du film est Orly Goldwasser) | [Wikipedia, Proto-Sinaitic script](https://en.wikipedia.org/wiki/Proto-Sinaitic_script) ; [WGBH](https://www.wgbh.org/news/2016-12-30/theres-an-intriguing-theory-that-illiterate-miners-invented-the-alphabet) ; [Goldwasser, réponse et débat](https://repositorio.uca.edu.ar/bitstream/123456789/6787/4/origin-alphabet-goldwasser-hypothesis.pdf) ; et la ligne `alphabet` des petites histoires | extrait |
+| `boeuf` | Hilda et Flinders Petrie, hiver 1904-1905 ou 1905-1906 selon les sources (« vers 1905 ») ; Alan Gardiner, 1916, lit « Baalat », la Dame | [Wikipedia, inscriptions de Serabit el-Khadim](https://en.wikipedia.org/wiki/Serabit_el-Khadim_proto-Sinaitic_inscriptions) ; [Rosetta 9](https://rosetta.bham.ac.uk/wp-content/uploads/2024/02/Simons_Proto-Sinaitic_Rosetta9.pdf) | extrait |
+| `hanzi` | des os gravés de questions aux ancêtres, sous les Shang ; Wang Yirong, 1899, et le remède : raconté partout, peut-être arrangé | [World History Encyclopedia](https://www.worldhistory.org/Oracle_Bones/) ; [Linda Hall Library](https://www.lindahall.org/about/news/scientist-of-the-day/wang-yirong/) ; [China Heritage](https://chinaheritage.net/journal/oracle-bones-that-dangerous-supplement/) | extrait |
+| `hanzi` | la plupart des caractères mêlent un sens et un son (de 58 % à plus de 90 % selon ce que l’on compte : le film ne donne pas de nombre) ; 妈 = 女 + 马, 河 = eau + 可 | [Princeton](https://commons.princeton.edu/chinesecharacters/the-6-formation-of-characters/) ; [Wikipedia, classification](https://en.wikipedia.org/wiki/Chinese_character_classification) ; [Dong Chinese, 妈](https://www.dong-chinese.com/wiki/妈) et [河](https://www.dong-chinese.com/wiki/河) | extrait |
+| `hanzi` | 明 : le Soleil et la Lune, ou une fenêtre et la Lune (朙) ; les deux formes sont anciennes, discuté | [Yang et al., 2018](https://informahealthcare.com/doi/full/10.1080/07268602.2018.1393858) ; [Dong Chinese, 明](https://dong-chinese.com/wiki/明) | extrait |
+| `enclos` | Zénodore, vers 200 à 140 avant notre ère : à tour égal, le rond contient le plus ; preuve complète au 19e siècle | [MacTutor, Zenodorus](https://mathshistory.st-andrews.ac.uk/Biographies/Zenodorus.html) ; les aires : calculées | extrait |
+
 ## Les fils de l’univers (`univers/fils.js`), vérifié le 28 décembre 2026
 
 Un fil ne dit en principe que ce que ses deux étoiles disent déjà, avec leurs sources ci-dessus. Voici ce qui a été ajouté. Seulement des extraits de recherche : aucune page n’a été lue en entier.
@@ -2351,6 +2371,31 @@ Un fil ne dit en principe que ce que ses deux étoiles disent déjà, avec leurs
 | Sans pollinisateurs, courgettes et melons donnent peu ou pas de fruits (la tomate, elle, compte surtout sur les bourdons) | confirmé | [INRAE](https://hal.inrae.fr/hal-04635134/document) ; [Réussir](https://www.reussir.fr/connaitre-les-conditions-optimales-de-la-pollinisation-des-melons-et-courgettes) | extrait |
 
 Le hertz, les mots du calendrier, le cœur gros comme le poing : déjà plus haut.
+
+## Les raisons des fils (`univers/raisons.js`), 28 décembre 2026
+Lu en résumé de recherche, pas page entière. Le reste des 774 phrases est écrit de mémoire : idées du livre, gestes de tous les jours, et vies dont `univers/geants.js` dit déjà l’essentiel.
+- Dedekind, sans doute le premier à enseigner Galois à l’université : https://mathshistory.st-andrews.ac.uk/Biographies/Dedekind/ ; https://encyclopedia.com/science/dictionaries-thesauruses-pictures-and-press-releases/dedekind-julius-wilhelm-richard
+- L’horloge-éléphant d’Al-Jazari bouge toutes les demi-heures : https://en.wikipedia.org/wiki/Elephant_clock
+- Tu Youyou et ses collègues, premiers à prendre le remède : https://pmc.ncbi.nlm.nih.gov/articles/PMC4966551 ; https://www.nobelprize.org/prizes/medicine/2015/tu/biographical/
+- Wangari Maathai, le figuier coupé et le ruisseau tari : https://en.wikiquote.org/wiki/Wangari_Maathai ; https://dialogue.earth/en/?p=25802
+- Mozart, première symphonie à huit ans, deux hautbois, deux cors et les cordes : https://en.wikipedia.org/wiki/Symphony_No._1_(Mozart)
+- Les miroirs d’Archimède, absents de Polybe, de Tite-Live et de Plutarque : https://math.nyu.edu/Archimedes/Mirrors/legend/legend.html
+- Le calendrier de Zu Chongzhi, adopté en 510, après sa mort : https://mathshistory.st-andrews.ac.uk/Biographies/Zu_Chongzhi/
+- « Pata Pata », nom d’une danse : https://en.wikipedia.org/wiki/Pata_Pata
+- Chauvet, des mains rouges, environ 32 000 ans pour la plupart des dates : https://www.metmuseum.org/essays/chauvet-cave-ca-30000-b-c ; https://www.worldhistory.org/Chauvet_Cave/
+- Les oiseaux de Darwin, reconnus proches parents par John Gould en 1837 : https://darwin-online.org.uk/converted/Ancillary/1982_SullowayFinches_A86.html
+- Max Ernst frotte un plancher et y ajoute bêtes et paysages : https://www.moma.org/collection/works/94245
+- Ge Hong, un livre de soins assez petit pour être emporté : https://digital.lib.washington.edu/researchworks/handle/1773/48661
+- Lagrange, « On ne trouvera point de Figures dans cet Ouvrage » : https://mathshistory.st-andrews.ac.uk/Extras/Lagrange_Analytical_Mechanics/
+- Hokusai et le bleu de Prusse : https://www.metmuseum.org/essays/hokusai-great-wave (les trois bateaux : de mémoire, non trouvés dans l’extrait)
+- Brahmagupta, dette fois dette, et zéro : https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/
+- Liu Hui, l’hexagone doublé, la hauteur de l’île : https://mathshistory.st-andrews.ac.uk/Biographies/Liu_Hui/ (les deux perches : de mémoire)
+- La pomme de Newton, racontée par lui, pas sur la tête : https://www.history.com/articles/did-an-apple-really-fall-on-isaac-newtons-head
+- Les peaux de lynx et de lièvre dans les registres de la Baie d’Hudson : https://oceanservice.noaa.gov/education/marine-ecosystem-modeling-vr/predators-prey/activity-5.html
+- Clara Schumann, une des premières à jouer par cœur en concert ; opus 1 publié en 1831, à onze ans : https://en.wikipedia.org/wiki/4_Polonaises_(Clara_Schumann)
+- Leeuwenhoek, une bille de verre d’un à trois millimètres, la matière de ses dents : https://ucmp.berkeley.edu/history/leeuwenhoek.html
+- Nina Simone, élevée avec Bach : https://www.pbs.org/wnet/americanmasters/how-nina-simone-reinvented-herself-after-a-rejection-from-classical-music-conservatory/16781
+- Katherine Johnson comptait les pas, les marches, la vaisselle : https://www.nasa.gov/learning-resources/for-kids-and-students/who-was-katherine-johnson/
 
 ## « Voir petit » (`cartes/objets/petit.js`, 28/12/2026)
 Lu en résumé de recherche, pas page entière.

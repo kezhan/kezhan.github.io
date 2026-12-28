@@ -6,7 +6,7 @@
   'use strict';
   var $ = function (s) { return document.querySelector(s); }, page = $('#page'), J = window.Joueurs || {}, G = window.GEANTS, L = window.LiensJeux, FI = window.FILS || { fils: [], cartes: {}, questions: [] };
   var PHILO = window.Questions && window.Dessins, SA = window.SAVOIRS ? window.SAVOIRS.lire({ noms: L.noms, histoires: window.Petites, defis: window.DEFIS, experiences: window.Experiences, notes: window.RecettesNotes, philo: window.Questions, regards: window.Donnees, recits: window.Recits }) : null;
-  var X = window.reseau(L, window.Notions, CARTES, window.EVOLUTIONS, G, { savoirs: SA, fils: FI }), T = X.etoiles, ON = window.CONNUES ? window.CONNUES(X).on : {}, dire = window.VOIX.dire, CALME = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var X = window.reseau(L, window.Notions, CARTES, window.EVOLUTIONS, G, { savoirs: SA, fils: FI, raisons: window.RAISONS }), T = X.etoiles, ON = window.CONNUES ? window.CONNUES(X).on : {}, dire = window.VOIX.dire, CALME = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var niveau = null; try { niveau = J.difficulte ? J.difficulte('jeu-origines') : null; } catch (e) { /* sans joueur */ } var petit = !(niveau >= 8);
   var TEINTES = ['#ffb347', '#ff7f9f', '#c79bff', '#ff8f5a', '#5fe0a0', '#5fc8ff', '#e8c07a', '#93adff', '#ff9fe0', '#a8e05f'];
   var FORMES = [['idee', 'Une idée', 'Des idées'], ['essai', 'Un essai à faire en vrai', 'Des essais à faire en vrai'], ['histoire', 'Une histoire', 'Des histoires'], ['gens', 'Une personne', 'Des personnes'], ['jeu', 'Un jeu', 'Des jeux']];
@@ -83,10 +83,10 @@
     met(z, relie ? barreRelier() : trace(), s, d); page.appendChild(z);
     // trop serré : les formes rapetissent d'abord, puis on montre une voisine de moins (les autres viennent avec « D'autres voisines »)
     for (;;) { v = voisines(); peindre(s, v); if (!serre(s)) break; if (!s.classList.contains('mini')) { s.classList.add('mini'); continue; } if (combien <= (relie ? 1 : 2)) break; combien = Math.min(combien, v.length) - 1; } if (neuf && !CALME) s.classList.add('arrive'); noeuds(s, v);
-    if (relie) dit.push(relie.dit); if (fil) { var fb = bouton('fil', '', function () { duo(avant, ici, null, fb); }); met(d, met(fb, astre(avant, null, false), astre(ici, null, false), el('span', 'mots', fil))); fb.setAttribute('aria-haspopup', 'dialog'); dit.push(fil); } else if (neuf && chemin.length === 1 && depart) dit.push('');
+    if (relie) dit.push(relie.dit); if (fil) { var fb = bouton('fil', '', function () { duo(avant, ici, null, fb); }); met(d, met(fb, astre(X.ordre(avant, ici)[0], null, false), astre(X.ordre(avant, ici)[1], null, false), el('span', 'mots', fil))); fb.setAttribute('aria-haspopup', 'dialog'); dit.push(fil); } else if (neuf && chemin.length === 1 && depart) dit.push('');
     var h = el('h1', '', e.nom), t = phrases(), long = e.sorte === 'savoir' ? e.plus : e.texte && e.texte[1] !== e.texte[0]; h.tabIndex = -1; met(d, el('p', 'quoi', sorte(e)[1] + (e.quand ? ', ' + e.quand.charAt(0).toLowerCase() + e.quand.slice(1) : '')), h, el('p', 'texte', t)); dit.push(e.nom + '.', t);
     if (e.livre) { met(d, plus('Dans le livre', e.livre)); dit.push('Dans le livre : ' + e.livre); } if (e.essai) { met(d, plus('En vrai', e.essai)); dit.push('En vrai : ' + e.essai); }
-    var r = el('div', 'rang'), a; if (e.lien) { a = el('a', 'gros or', OUVRIR[e.sorte]); a.href = e.lien; r.appendChild(a); }
+    var r = el('div', 'rang'), a; if (e.lien) { a = el('a', 'gros or', e.film ? 'Voir le film' : OUVRIR[e.sorte]); a.href = e.lien; r.appendChild(a); }
     if (v.pages > 1) r.appendChild(petitBouton('D’autres voisines', 'autres', function () { tour++; dessiner(false); dire('Voici d’autres voisines : ' + voisines().map(function (x) { return T[x.id].nom; }).join(', ') + '.'); }));
     if (petit && long && !plusLong) r.appendChild(petitBouton('Plus loin', 'loin', function () { plusLong = true; dessiner(false); dire(phrases()); }));
     var f = petitBouton('Sa famille', 'famille', function () { location.hash = 'famille-' + e.dom; }); f.setAttribute('aria-label', insec('Sa famille : ' + L.domaines[e.dom])); r.appendChild(f); d.appendChild(r);
@@ -143,7 +143,7 @@
   function duo(a, id, b, retour) {
     var z = el('div', 'duo'), c = el('div', 'carte'), p = el('div', 'paire'), r = el('div', 'rang'), voir = page.querySelector('.voir'), t = X.raison(a, id), h = el('h2', '', 'Pourquoi ce fil ?'); if (!voir || page.querySelector('.duo')) return;
     function fermer() { z.remove(); voir.inert = false; window.VOIX.taire(); if (retour.isConnected) retour.focus({ preventScroll: true }); }
-    z.fermer = fermer; z.setAttribute('role', 'dialog'); z.setAttribute('aria-modal', 'true'); h.id = 'duo-titre'; h.tabIndex = -1; z.setAttribute('aria-labelledby', h.id); if (!CALME) z.className += ' vit'; met(p, astre(a), el('i'), astre(id));
+    z.fermer = fermer; z.setAttribute('role', 'dialog'); z.setAttribute('aria-modal', 'true'); h.id = 'duo-titre'; h.tabIndex = -1; z.setAttribute('aria-labelledby', h.id); if (!CALME) z.className += ' vit'; met(p, astre(X.ordre(a, id)[0]), el('i'), astre(X.ordre(a, id)[1]));
     if (b) r.appendChild(bouton('gros or', 'Y aller', function () { fermer(); toucher(b, id); })); r.appendChild(bouton('gros', 'Fermer', fermer)); z.addEventListener('click', function (e) { if (e.target === z) fermer(); });
     met(page, met(z, met(c, h, p, el('p', '', t), r))); voir.inert = true; h.focus({ preventScroll: true }); dire(t);
   }
