@@ -16,7 +16,7 @@
  *   boucle    depart, but, corps, fois, libre : un robot qui répète
  *   pivoter   droite, sorte, point, depart : tourner une droite jusqu'à la perpendiculaire ou la parallèle
  *   reflet    comme miroir, mais l'axe est couché : axe est la ligne du milieu
- *   sac       regle, sol [rouges, bleues] : remplir un sac, tirer vingt fois, et voir */
+ *   sac       veut, sol [rouges, bleues] : remplir un sac, tirer vingt fois, et voir */
 (function (monde) {
   'use strict';
   var G = monde.Gestes, E = '#2b3358', N = '\u00a0';
@@ -38,7 +38,8 @@
   /* ---------- écrire un nombre à virgule ---------- */
   // « 3,5 », « 3,50 », « 03,5 » : 350
   G.centiemes = function (t) { var m = /^(\d+)(?:,(\d{0,2}))?$/.exec(t); return m ? +m[1] * 100 + +((m[2] || '') + '00').slice(0, 2) : NaN; };
-  G.ecrit = function (c) { var e = Math.floor(c / 100), d = c % 100; return String(e).replace(/\B(?=(\d{3})+$)/g, N) + (d ? ',' + (d % 10 ? (d < 10 ? '0' : '') + d : d / 10) : ''); };
+  // une somme en euros garde ses deux chiffres : 11,30 €
+  G.ecrit = function (c, u) { var e = Math.floor(c / 100), d = c % 100; if (u === '€' && d && d % 10 === 0) return G.ecrit(c) + '0'; return String(e).replace(/\B(?=(\d{3})+$)/g, N) + (d ? ',' + (d % 10 ? (d < 10 ? '0' : '') + d : d / 10) : ''); };
   function paveVirgule(z, u, g, fait) {
     var v = '', ecran, ok, m = function () { ecran.textContent = v; ok.disabled = !v || v === ','; }, valide = function () { if (g.actif() && !ok.disabled) fait(G.centiemes(v)); };
     var frappe = function (t) { if (!g.actif()) return; if (t === 'e') v = v.slice(0, -1); else if (t === 'v') { if (v.indexOf(',') < 0) v = (v || '0') + ','; } else { var p = v.split(','); if (p[1] === undefined ? p[0].length < 6 : p[1].length < 2) v = v === '0' ? t : v + t; } g.tic(); m(); };
@@ -46,13 +47,13 @@
     z.querySelector('.touches').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; if (b === ok) valide(); else frappe(b.dataset.t); });
     g.clavier.touche = function (ev) { if (/^\d$/.test(ev.key)) frappe(ev.key); else if (ev.key === ',' || ev.key === '.') frappe('v'); else if (ev.key === 'Backspace') frappe('e'); else if (ev.key === 'Enter' && document.activeElement && !document.activeElement.closest('button')) valide(); };
     if (G.ecrireALaMain) { var a = document.createElement('button'); a.type = 'button'; a.className = 'reprendre'; a.textContent = 'À la main'; a.addEventListener('click', function () { G.ecrireALaMain(z, function (t) { t = String(t).replace('.', ',').replace(/\s/g, ''); if (!isNaN(G.centiemes(t))) { v = t; m(); } }); }); z.appendChild(a); }
-    m(); return { vider: function () { v = ''; m(); }, mettre: function (c) { v = G.ecrit(c); m(); } };
+    m(); return { vider: function () { v = ''; m(); }, mettre: function (c) { v = G.ecrit(c, u); m(); } };
   }
   G.virgule = function (z, vue, q, g) { var c = paveVirgule(z, q.u, g, function (n) { g.juger(n === q.bon, function () { c.mettre(q.bon); }, function () { c.vider(); }); if (n !== q.bon) { var p = (q.pieges || []).filter(function (x) { return x[0] === n; })[0]; if (p) g.conseil(p[1]); else if (q.piste) g.conseil(q.piste); } }); };
 
   /* ---------- la droite graduée ---------- */
   G.placer = function (z, vue, q, g) {
-    var i = q.depart || 0, L = 440, x0 = 26, pas = (L - 2 * x0) / q.n, boite, m = function () {
+    var i = q.depart || 0, L = 440, x0 = q.noms.some(function (x) { return x.length > 5; }) ? 42 : 26, pas = (L - 2 * x0) / q.n, boite, m = function () {
       var s = trait(12, 74, L - 14, 74, E, 4) + '<path d="M' + (L - 16) + ' 66l13 8-13 8z" fill="' + E + '"/>', j, x; for (j = 0; j <= q.n; j++) { x = x0 + j * pas; s += trait(x, j % q.grand ? 66 : 60, x, j % q.grand ? 82 : 90, E, j % q.grand ? 2 : 4) + (q.noms[j] ? /\//.test(q.noms[j]) ? '<g class="ici">' + mot(x, 106, q.noms[j].split('/')[0], 15) + trait(x - 9, 110, x + 9, 110, E, 2) + mot(x, 124, q.noms[j].split('/')[1], 15) + '</g>' : mot(x, 110, q.noms[j], 17) : ''); }
       x = x0 + i * pas; boite.innerHTML = g.X.svg(L, 130, s + '<g class="curseur">' + trait(x, 74, x, 14, '#e2543b', 4) + '<path d="M' + x + ' 8h' + (x > L - 50 ? -34 : 34) + 'v26h' + (x > L - 50 ? 34 : -34) + 'z" fill="#e2543b"/><circle cx="' + x + '" cy="74" r="6" fill="#e2543b"/></g>'); boite.setAttribute('aria-label', 'drapeau sur le trait ' + i);
     };
@@ -208,8 +209,8 @@
       if (!fini) { bas.innerHTML = q.etiquettes.map(function (t, i) { return pose.indexOf(i) < 0 ? '<button type="button" data-k="e' + i + '">' + t + '</button>' : ''; }).join(''); var b = document.getElementById('ok'); if (b) b.disabled = pose.indexOf(-1) >= 0; }
     }, vide = function () { ici = pose.indexOf(-1); };
     z.innerHTML = '<div class="barres5"></div><div class="reserve"></div>'; haut = z.firstChild; bas = z.lastChild;
-    var calcule = function () { fini = true; pose = q.bons.map(function (t) { return q.etiquettes.indexOf(t); }); if (ok) ok.remove(); m(); bas.className = 'calcul'; var c = g.clavier(bas, function (n) { g.juger(n === q.bon, function () { c.mettre(q.bon); }, function () { c.vider(); }); if (n !== q.bon) g.conseil('Le schéma est juste. ' + q.piste); }); };
-    var ok = g.verifier(function () { var faux = pose.map(function (p, i) { return q.etiquettes[p] === q.bons[i] ? -1 : i; }).filter(function (i) { return i >= 0; }); if (!faux.length) { g.tic(); calcule(); return; } g.juger(false, calcule, function () { faux.forEach(function (i) { pose[i] = -1; }); vide(); m(); }); g.conseil((faux.length > 1 ? 'Ces cases sont à revoir : ' : 'Cette case est à revoir : ') + faux.map(function (i) { return q.nomsCases[i]; }).join(', ') + '. Le « ? » va sur ce que l’on cherche.'); }); ok.textContent = 'Mon schéma est prêt';
+    var calcule = function () { fini = true; pose = q.bons.map(function (t) { return q.etiquettes.indexOf(t); }); if (ok) ok.remove(); m(); bas.className = 'calcul'; var c = g.clavier(bas, function (n) { g.juger(n === q.bon, function () { c.mettre(q.bon); }, function () { c.vider(); }); if (n !== q.bon) g.conseil('Le schéma est juste. ' + q.piste); }); return c; };
+    var ok = g.verifier(function () { var montre = function () { calcule().mettre(q.bon); }, faux = pose.map(function (p, i) { return q.etiquettes[p] === q.bons[i] ? -1 : i; }).filter(function (i) { return i >= 0; }); if (!faux.length) { g.tic(); calcule(); return; } g.juger(false, montre, function () { faux.forEach(function (i) { pose[i] = -1; }); vide(); m(); }); g.conseil((faux.length > 1 ? 'Ces cases sont à revoir : ' : 'Cette case est à revoir : ') + faux.map(function (i) { return q.nomsCases[i]; }).join(', ') + '. Le « ? » va sur ce que l’on cherche.'); }); ok.textContent = 'Mon schéma est prêt';
     m(); g.toucher(z, function (k) { if (fini) return; var i = +k.slice(1); if (k[0] === 's') { if (pose[i] >= 0) pose[i] = -1; ici = i; } else if (ici >= 0) { pose[ici] = i; vide(); } g.tic(); m(); });
   };
 
@@ -262,7 +263,7 @@
       if (tire) s += [0, 1].map(function (i) { return '<rect x="230" y="' + (52 + i * 40) + '" width="' + Math.max(2, tire[i] * 4.4) + '" height="28" fill="' + ['#e2543b', '#2f8fd0'][i] + '" stroke="' + E + '" stroke-width="2"/>' + mot(236 + tire[i] * 4.4, 73 + i * 40, tire[i], 19, E, 'start'); }).join('') + mot(285, 34, '20 tirages', 17);
       z.innerHTML = '<div class="tout">' + g.X.svg(350, 140, '<path d="M30 28q-26 54-12 94 4 12 18 12h134q14 0 18-12 14-40-12-94z" fill="#f3e2bd" stroke="#a87512" stroke-width="3"/><path d="M26 28h154" stroke="#7a4a2a" stroke-width="7"/>' + s) + '</div><div class="reglages">' + compteur('0', n[0] + ' rouge' + (n[0] > 1 ? 's' : ''), 'Enlever une boule rouge', 'Mettre une boule rouge') + compteur('1', n[1] + ' bleue' + (n[1] > 1 ? 's' : ''), 'Enlever une boule bleue', 'Mettre une boule bleue') + '</div><button type="button" class="reprendre" data-k="t"' + (n[0] + n[1] ? '' : ' disabled') + '>Tirer 20 fois pour voir</button>'; var b = document.getElementById('ok'); if (b) b.disabled = !(n[0] + n[1]);
     };
-    g.verifier(function () { var bien = G.sacJuste(q.regle, n[0], n[1]); g.juger(bien, function () { n = q.sol.slice(); tire = null; m(); }); if (!bien) g.conseil('Dans ton sac, il y a ' + pluriel(n[0], 'rouge') + ' sur ' + pluriel(n[0] + n[1], 'boule') + '. ' + q.piste); }); m();
+    g.verifier(function () { var bien = G.sacJuste(q.veut, n[0], n[1]); g.juger(bien, function () { n = q.sol.slice(); tire = null; m(); }); if (!bien) g.conseil('Dans ton sac, il y a ' + pluriel(n[0], 'rouge') + ' sur ' + pluriel(n[0] + n[1], 'boule') + '. ' + q.piste); }); m();
     g.toucher(z, function (k) { if (k === 't') { tire = [0, 0]; for (var i = 0; i < 20; i++) tire[Math.random() * (n[0] + n[1]) < n[0] ? 0 : 1]++; g.coup(); } else { tire = null; n[+k[0]] = borne(n[+k[0]] + (k[1] === '+' ? 1 : -1), 0, 9); g.tic(); } m(); });
   };
   // ce que jeu.js ne doit pas prendre pour des façons de répondre
