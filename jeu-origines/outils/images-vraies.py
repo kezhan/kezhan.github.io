@@ -19,7 +19,7 @@ IMAGES = {
     'robot': ('Capek play.jpg', 0, 'Trois robots, sur la scène, dans la pièce de Karel Čapek', 'auteur inconnu', 'domaine public'),
     'clavier': ('Sholes typewriter.jpg', 500, 'Une des premières machines à écrire de Sholes', 'George Iles', 'domaine public'),
     'hippopotame': ("Dürer's Rhinoceros, 1515.jpg", 500, 'Le rhinocéros de Dürer, en 1515. Il ne l’avait jamais vu !', 'Albrecht Dürer', 'domaine public'),
-    'girafe': ('Girafe donnée au roi de France par le Pacha.JPG', 500, 'La vraie girafe de 1827, au muséum de La Rochelle', 'Azurfrog', 'CC BY-SA 4.0'),
+    'girafe': ('Girafe donnée au roi de France par le Pacha.JPG', 500, 'La girafe donnée au roi de France en 1827, sur une image imprimée à Lille', 'Blocquel et Castiaux, photo Azurfrog', 'CC BY-SA 4.0'),
 }
 UA = {'User-Agent': 'JeuxEducatifsStatic/1.0 (non-commercial educational site)'}
 
