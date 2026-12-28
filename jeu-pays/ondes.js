@@ -1,0 +1,2 @@
+/* La forme de chaque musique, pour le dessin. Fabriqué par outils/sons.py : ne pas modifier à la main. */
+(function (R) { R.Ondes = {"lu": [0.21, 0.58, 0.59, 0.75, 0.52, 0.68, 0.55, 0.62, 0.65, 0.52, 0.53, 0.55, 0.46, 0.64, 0.86, 1.0, 0.82, 0.5, 0.42, 0.36, 0.45, 0.31, 0.33, 0.61, 0.63, 0.63, 0.72, 0.78, 0.73, 0.8, 0.81, 0.98, 0.83, 0.69, 0.7, 0.72, 0.63, 0.53, 0.45, 0.43, 0.41, 0.26, 0.13, 0.05]}; if (typeof module !== 'undefined' && module.exports) module.exports = R.Ondes; })(typeof window !== 'undefined' ? window : globalThis);
