@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node outils-jeux/poids.js [--fichiers] : le poids du site publié. GitHub Pages s'arrête à 1 Go (ticket V2).
+// node outils-jeux/poids.js [--fichiers] : le poids du site publié. GitHub Pages s'arrête à 1 Go (mesures et suites : poids.md).
 // Compte ce que git suit (tout est publié, sauf .github), en Mo d'un million d'octets. Dit le total, les dix plus gros dossiers ; --fichiers : aussi les vingt plus gros fichiers.
 // Échec (code 1) : plus de 900 Mo, ou un dossier de captures de robot suivi par git. Une image trop lourde se refait avec outils-jeux/webp.py.
 // Pour l'essayer ailleurs : RACINE=autre/dépôt node outils-jeux/poids.js
@@ -33,7 +33,7 @@ console.log('Site publié : ' + mo(total).trim() + ', ' + tous.length + ' fichie
 gros(Object.entries(dossiers)).slice(0, 10).forEach(([d, o]) => console.log(mo(o) + '  ' + d));
 if (process.argv.includes('--fichiers')) { console.log('Les plus gros fichiers :'); gros([...poids]).slice(0, 20).forEach(([f, o]) => console.log(mo(o) + '  ' + f)); }
 const fautes = [];
-if (total > MAX * 1e6) fautes.push('le site dépasse ' + MAX + ' Mo : alléger avant de publier (outils-jeux/tickets/V2.md dit où).');
+if (total > MAX * 1e6) fautes.push('le site dépasse ' + MAX + ' Mo : alléger avant de publier (outils-jeux/poids.md dit où).');
 for (const [d, n] of Object.entries(nommes)) fautes.push('« ' + d + ' » : ' + n + ' capture(s) de robot. git rm -r --cached -- "./' + d + '", et donner au robot un dossier hors du dépôt.');
 for (const [d, n] of Object.entries(tas)) if (n >= TAS) fautes.push('« ' + d + ' » : ' + n + ' images à la taille d’un écran de robot. Des captures ? Les sortir du dépôt ; voulues, les ajouter à VOULUS.');
 fautes.forEach(x => console.log('✗ ' + x)); console.log(fautes.length ? 'Trop lourd.' : 'Le poids va.'); process.exit(fautes.length ? 1 : 0);

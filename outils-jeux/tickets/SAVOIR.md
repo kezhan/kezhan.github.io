@@ -26,7 +26,7 @@ Demande de l'auteur (28 décembre) : tout ce qui n'était que dans la mémoire d
 | Changer de joueur sans rien perdre | `node joueurs/outils/changer.js` |
 | L'accueil du cahier, sa carte des familles et ses ponts entre lignes (`jeu-programme/familles.js`) | `node jeu-programme/outils/chemin.js` |
 | Les gestes du cahier au vrai doigt : fils tirés, casiers, escalier, signe « reprendre » (`jeu-programme/parlants.css`) | `node jeu-programme/outils/parlants.js` |
-| Le poids du site publié (900 Mo au plus, aucun dossier de captures) | `node outils-jeux/poids.js`, `--fichiers` pour les plus gros |
+| Le poids du site publié (900 Mo au plus, aucun dossier de captures) | `node outils-jeux/poids.js`, `--fichiers` pour les plus gros ; mesures et suites : `outils-jeux/poids.md` |
 | Une image PNG en WebP, la même au pixel près | `python3 outils-jeux/webp.py fichier.png`, puis changer les appels |
 | Les chansons rangées serrées se déplient à l'identique | `node partitions/outils/gravures.js` |
 | Chercher et vérifier une vidéo | `python3 outils-jeux/youtube.py "…"` |
