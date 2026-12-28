@@ -50,11 +50,9 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR34](tickets/GR34.md) Le musée et les mille regards : l'image à mi-largeur sur une tablette debout
 - [S1](tickets/S1.md) À l'auteur : un site dédié aux jeux, se faire connaître, et plus tard la publicité
 - [S2](tickets/S2.md) Se faire trouver : préparer le référencement des jeux
-- [GR32](tickets/GR32.md) Les chansons : une ligne de musique minuscule en haut d'une page vide
-- [GR30](tickets/GR30.md) Le musée et les mille regards : l’image trop petite sur un téléphone debout
-- [GR31](tickets/GR31.md) Le microscope : les nombres à virgule trop tôt
 - [GR29](tickets/GR29.md) Cahier : deux pages encore serrées, et les derniers « Effacer » en toutes lettres
 - [P15](tickets/P15.md) Le Moulin et l’Atelier des histoires : les mêmes dessins à refaire
 - [GR26](tickets/GR26.md) Le safari : ce qui reste après GR23, et retrouver de la marge
