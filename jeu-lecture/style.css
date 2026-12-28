@@ -315,6 +315,7 @@ body[data-voix="oui"] .caisse.k-image em { display: none; }
   #atelier { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 14px; }
   #consigne { grid-column: 1 / -1; min-height: 50px; } #rivette { width: 44px; }
   #etiquette span { display: none; }
+  #etiquette { left: 22px; max-width: calc(100% - 84px); letter-spacing: .03em; white-space: normal; text-align: center; border-radius: 14px; padding: 5px 12px 3px; } .voyant { right: 24px; }      /* un titre long passe sur deux lignes, il n'est plus coupé */
   #tapis { align-self: center; } .galets { display: none; }
   #caisses { gap: 8px 10px; }
   .caisse.k-scene { width: 18.5vw; border-width: 3px; } .caisse.k-image svg { width: var(--c); height: var(--c); }
