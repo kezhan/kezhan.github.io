@@ -2509,6 +2509,32 @@ Lu en résumé de recherche, pas page entière.
 - GPS : premier satellite en 1978, pleine capacité déclarée le 27 avril 1995 (U.S. Air Force) ; la NASA écrit 1993 : https://media.defense.gov/2023/Feb/10/2003159890/-1/-1/1/GPS%20FACTSHEET.PDF . Gladys West : https://spectrum.ieee.org/gladys-west-hidden-figure-gps
 - Calculé : 360 ÷ 24 = 15° par heure ; 4 s font 1 minute d’angle, soit 1 mille marin (1 852 m) à l’équateur ; la lumière fait 300 km en 1 ms.
 
+## La scène (`jeu-scene`), vérifié le 28 décembre 2026
+
+**Les faits** ont été lus dans des extraits de recherche web, presque jamais en page entière. **Les dessins**, les décors, les marionnettes et le visage de pierre sont les nôtres, calculés par le jeu. **Les sons** aussi : tambours, mains, guitare, grelots et bruitages sont calculés, aucun n’est un enregistrement. **Les images vraies** viennent du Cleveland Museum of Art (CC0), chacune regardée ; deux photos sont lues dans `jeu-musee`, avec leur crédit.
+
+- **Viens ici !** Confirmé : Jakobson rapporte l’acteur et les quarante « Ce soir » (« Linguistics and Poetics ») ; c’est un récit de seconde main, et c’est dit.
+- **Les ombres**. Confirmé : wayang, dalang et Unesco (ich.unesco.org) ; Karagöz inscrit en 2009, la mosquée de Bursa donnée comme une légende (yakegm.ktb.gov.tr). Le chat et la souris sont des marionnettes inventées pour le jeu : aucun personnage du wayang ni de Karagöz n’est copié. La taille de l’ombre est un vrai calcul. Photo : `jeu-musee`, FaizAttariqi, CC BY-SA 4.0.
+- **Sans visage**. Confirmé : *terasu* et *kumorasu* (nohgaku.or.jp) ; canevas de la commedia, Isabella Andreini, des femmes en scène dès les années 1560. Images : no-femme.webp (clevelandart.org/art/1955.557), okina.webp (1977.33), no-beshimi.webp (1972.70), pantalon.webp (1948.54), colombine.webp (1927.327).
+- **Le metteur en scène**. Confirmé : la salle des Tuileries, 1770 à 1782 ; l’origine de « cour » et « jardin » est écrite au conditionnel.
+- **À deux voix**. *Le poumon !* est un court extrait du *Malade imaginaire*, acte III, scène 10, Molière, 1673 (domaine public ; theatre-classique.fr, toutmoliere.net). *La clé* et *Qui a mangé la lune ?* sont écrites pour ce jeu. Confirmé : 17 février 1673, quatrième représentation, mort chez lui ; « mort sur scène » est donné comme faux.
+- **La valse**. Confirmé : l’indignation du *Times* en juillet 1816 ; *Le Beau Danube bleu*, 15 février 1867 (vol.at). Air du domaine public.
+- **La danse du lion**. Confirmé : le poème de Bai Juyi, la salade et la fortune (scmp.com, roots.gov.sg). Nian : donné comme une légende. Le rythme est simplifié, sans nom d’école.
+- **Le samba de roda**. Confirmé : Recôncavo, umbigada, *miudinho*, Unesco 2005 (ich.unesco.org). Le trois-trois-deux est une forme simple parmi d’autres.
+- **Le sabar**. Confirmé : tambour, danse et fête ; Doudou Ndiaye Rose, 1930-2015, et les Rosettes ; syllabes et *ceebu jën* (en.wikipedia.org/wiki/Sabar, drumlanguages.sites.uu.nl, MIT). Le rythme du jeu est simplifié : il ne porte pas le nom d’un vrai rythme.
+- **Le flamenco**. Confirmé : douze temps, accents 3, 6, 8, 10 et 12 ; Unesco 2010. Photo : `jeu-musee`, Nxr-at, CC BY-SA 4.0.
+- **Le kathak**. Confirmé : *katha* ; tintal, seize temps, on frappe 1, 5 et 13, 9 est vide. Image : kotah.webp (clevelandart.org/art/2008.297) ; le nom de la danse peinte n’est pas connu, et c’est dit.
+- **Quelle danse ?** Confirmé : Zentner et Eerola, 2010, *PNAS*, bébés de 5 à 24 mois.
+- **Ma danse**. Confirmé : Feuillet, 1700, une écriture mise au point par Beauchamp.
+- **Ça bouge !** Confirmé : Muybridge, 1872 et 1887 ; zootrope vers 1834. Discuté : qui a inventé le thaumatrope. Image : chien.webp, douze photos de « Dread » découpées dans la planche (clevelandart.org/art/1978.97).
+- **Une seule lampe**. Confirmé : des visages familiers moins bien reconnus quand la lumière vient d’en bas (Johnston, Hill et Carman, 1992).
+- **La caméra**. Confirmé : *Citizen Kane*, plancher ouvert et plafonds de tissu (tcm.com, rogerebert.com).
+- **Le bruiteur**. Confirmé : Jack Foley, 1891-1967 (npr.org).
+- **Le montage**. Confirmé en substance : Hitchcock et la bombe sous la table, d’après ses entretiens avec Truffaut ; les durées changent d’un récit à l’autre.
+- **Que ressent-elle ?** Discuté, et dit discuté : la pellicule de Koulechov est perdue, les récits divergent ; un effet plus petit a été retrouvé en 2016. Image : fayoum.webp (clevelandart.org/art/1971.137), un portrait posé sur une momie, au lieu de l’acteur.
+
+**De mémoire**, sans extrait : les notes de l’air de Strauss ; les syllabes du kathak et la forme de ses quatre pas ; la noix de coco, la cellophane, la fécule et la plaque de métal des bruiteurs ; la place des familles gitanes dans le flamenco ; les demi-masques et l’allure de Pantalon, d’Arlequin et de Colombine ; les trois coups ; le fauteuil gardé à la Comédie-Française ; le compte de la soleá ; la cire chaude des portraits du Fayoum ; les lions offerts aux empereurs de Chine ; « dix images par seconde ». Le texte de Molière est lu dans des manuels et n’a pas été comparé mot à mot à une édition savante. Personne qui danse le sabar, le samba, le flamenco, le kathak ou le lion n’a encore relu ces pas.
+
 ## Les grandes œuvres (`jeu-grandes-oeuvres`), vérifié le 28 décembre 2026
 
 **Les images.** Onze œuvres, toutes de vraies images, regardées une par une. Celles du Cleveland Museum of Art et de l’Art Institute of Chicago ont été prises chez eux, sous licence CC0. Les autres sont lues dans `jeu-films/vraies` et `jeu-musee/vraies`, avec leur crédit, sans copie. Aucune œuvre encore protégée. **Les faits** ont été lus dans des extraits de recherche web, jamais en page entière. Les lignes à suivre et les détails à trouver sont notre regard : ils ont été posés sur l’image à la main, puis contrôlés à l’œil.
