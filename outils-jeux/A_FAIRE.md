@@ -61,7 +61,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [W6](tickets/W6.md) L’image était-elle bien de ce jour-là ? Une enquête entière
 - [W7](tickets/W7.md) La petite boutique : ce que cela coûte, le prix, ce qui reste, et mettre de côté
 - [W8](tickets/W8.md) Habiter : la ville, le bord de mer, la campagne, la montagne
-- [K35](tickets/K35.md) Les lieux où l'on va : jouer, grimper, essayer des métiers
 - [K36](tickets/K36.md) Derrière les livres et les jeux qu'on aime
 - [GR21](tickets/GR21.md) Les grandes cartes : quelques images à faire nous-mêmes
 - [GR20](tickets/GR20.md) Cahier sur tablette : les pages encore un peu vides
