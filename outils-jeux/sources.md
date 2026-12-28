@@ -3572,3 +3572,17 @@ Lu dans les extraits de recherche, le 28 décembre 2026 : les pages elles-mêmes
 
 ## Drapeaux jumeaux (`jeu-pays`)
 Ticket V1, 28 décembre 2026. Le détail, fait par fait, avec l'année des chiffres, est dans [`jeu-pays/SOURCES.md`](../jeu-pays/SOURCES.md). Lu par extraits de recherche seulement : à relire en entier. Drapeaux : country-flags (domaine public). Cartes : Natural Earth (domaine public). Hymnes : huit rejoués ici d'après des partitions MIDI de Maicarons (CC BY 4.0), celui du Luxembourg par l'orchestre de la marine des États-Unis (domaine public) ; ceux du Tchad, du Sénégal et du Mali sont protégés et absents. Photos : Amsterdam, Tobias Niepel, CC BY 2.0 ; Luxembourg, Cro-Cop, CC BY 4.0. Chaque année : revoir les habitants et le chantier de Nusantara.
+
+## Creuser (`joueurs/creuser.js`, `joueurs/creuser-idees.js`)
+
+| Ce que l'on dit | État | Sources |
+|---|---|---|
+| Jours de 10 heures et heures de 100 minutes : décret du 5 octobre 1793, abandon le 7 avril 1795 | confirmé | [Napoleon.org](https://www.napoleon.org/histoire-des-2-empires/calendrier-republicain), [article de l'ojs.cvut.cz](https://ojs.cvut.cz/ojs/index.php/ap/article/view/9680) |
+| Compter jusqu'à 12 sur les os des doigts, d'où 60 | une hypothèse : le jeu dit « peut-être, personne n'en est sûr » | [Live Science](https://www.livescience.com/44964-why-60-minutes-in-an-hour.html), [Futura](https://www.futura-sciences.com/sciences/questions-reponses/physique-heure-dure-60-minutes-minute-60-secondes-7338/), [Scientific American](https://www.scientificamerican.com/article/experts-time-division-days-hours-minutes/) |
+| L'ombre de la Lune mesure 57 à 59,5 rayons de la Terre ; la Lune est entre 356 000 et 406 000 km : éclipse totale ou annulaire | confirmé ; le jeu calcule 108 fois la taille, 374 000 km | [IMCCE](https://promenade.imcce.fr/fr/pages3/386.html) |
+| Rond vers 600 km de large pour la roche, 400 pour la glace | un ordre de grandeur, discuté | [Lineweaver et Norman](https://arxiv.org/pdf/1004.1091) |
+| Olympus Mons, environ 22 km ; Mauna Kea, environ 10 km depuis le fond de la mer ; la pesanteur n'est pas la seule cause (la croûte de Mars ne bouge pas) | confirmé ; le jeu dit « à peu près » | [Astronomy](https://www.astronomy.com/science/olympus-mons-mars-mega-volcano-height-formation/), [EarthDate](https://www.earthdate.org/episodes/how-tall-can-earths-mountains-get) |
+| Terre : 6 378,1 et 6 356,8 km de rayon ; Saturne : 60 268 et 54 364 km, un tour en 10,656 h | confirmé | [NASA, Terre](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html), [NASA, Saturne](https://nssdc.gsfc.nasa.gov/planetary/factsheet/saturnfact.html) |
+| La liste des nombres premiers ne finit pas : Euclide, livre IX, proposition 20 | confirmé ; sa preuve part de trois nombres, comme le jeu | [Clark University](https://mathcs.clarku.edu/~djoyce/java/elements/bookIX/propIX20.html) |
+
+- **Calculé** : `node joueurs/verifier-creuser.js` refait chaque compte. **Simplifié** : la hauteur des montagnes suit seulement le poids ; l'aplatissement de Saturne suit la vitesse au carré, calé sur sa vraie valeur.
