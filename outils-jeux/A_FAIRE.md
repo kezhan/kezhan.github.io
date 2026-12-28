@@ -71,7 +71,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [V6](tickets/V6.md) Fewer deployments: collect in pre-prod, go online twice a day
 - [K43](tickets/K43.md) Seed: who decides the price? Several sellers
 - [K44](tickets/K44.md) Seed: can you think it without the word?
-- [K45](tickets/K45.md) Seed: is there a biggest number? Infinity
 - [V5](tickets/V5.md) Drapeaux jumeaux : relire les sources en entier, et de vraies photos
 - [GR35](tickets/GR35.md) Jouer ensemble : faire relire les instruments du monde
 - [S1](tickets/S1.md) À l'auteur : un site dédié aux jeux, se faire connaître, et plus tard la publicité

@@ -378,9 +378,14 @@ function mesurer() {
   return d.filter(function (x, i) { return d.indexOf(x) === i; });
 }
 
+// un texte français, tel que la page doit l'écrire dans sa langue
+const dans = (page, t) => page.evaluate(t => window.Langues && Langues.active ? Langues.t(t) : t, t);
+
 async function ecrans(taille, D, captures) {
   const nom = taille.join('x'), page = await ouvrir(taille, { nom }); let vues = 0;
-  const voir = async (quoi) => { vues++; (await page.evaluate(mesurer)).forEach(d => faute(nom + ', ' + quoi, d)); if (captures) await page.screenshot({ path: path.join(captures, nom + '-' + quoi.replace(/[^a-z0-9]+/gi, '-') + '.png') }); };
+  // le « non » secoue une case de 7 px pendant une demi-seconde : on mesure quand elle a fini de bouger
+  const pose = () => page.waitForFunction(() => { const e = document.getElementById('eq'); return !e || !e.getAnimations({ subtree: true }).some(a => a.playState === 'running'); }, null, { timeout: 3000 });
+  const voir = async (quoi) => { vues++; await pose(); (await page.evaluate(mesurer)).forEach(d => faute(nom + ', ' + quoi, d)); if (captures) await page.screenshot({ path: path.join(captures, nom + '-' + quoi.replace(/[^a-z0-9]+/gi, '-') + '.png') }); };
   await dort(page, 800); await voir('accueil');
   // avec un voyage à reprendre : le bouton en plus doit tenir aussi
   await page.evaluate(() => localStorage.setItem('train-voyage', JSON.stringify({ age: '7', etape: 8 }))); await page.reload(); await page.waitForFunction(() => window.__train); await page.evaluate(() => document.fonts && document.fonts.ready); await dort(page, 800);
@@ -483,7 +488,7 @@ async function accidents(D) {
     await page.waitForFunction(() => document.body.classList.contains('voyage'), null, { timeout: 15000 }); await dort(page, 1800);
     await toucher(page, '#maison'); await dort(page, 300);
     let e = await etat(page); exige(e.ecran === 'titre' && await page.locator('#accueil').isVisible() && !(await page.locator('#carte').isVisible()), ou, 'retour à l’accueil');
-    exige(/4 ans · Gare du Lac/.test(await page.locator('#reprendre').textContent()), ou, 'on peut reprendre à la dernière gare atteinte, pas à la suivante');
+    exige((await page.locator('#reprendre').textContent()).includes(await dans(page, '4 ans · Gare du Lac')), ou, 'on peut reprendre à la dernière gare atteinte, pas à la suivante');
     await choisirAge(page, '7'); await dort(page, 7000); e = await etat(page);
     exige(e.age === '7' && e.etape === 0 && e.ecran === 'jeu' && !e.voyage && await page.locator('#timbre').isHidden(), ou, 'le voyage abandonné ne revient pas (gare ' + (e.etape + 1) + ')');
     exige(await page.locator('#ligne li.vu').count() === 0, ou, 'la ligne des gares repart de zéro');
@@ -499,7 +504,7 @@ async function accidents(D) {
     await choisirAge(page, '7'); await page.evaluate(() => window.__train.aller(4, 0)); await libre(page);      // arrivé à la gare 5
     exige((await page.evaluate(() => window.__dit.length)) === 0, ou, 'son coupé : rien n’est dit');
     await page.reload(); await page.waitForFunction(() => window.__train); await dort(page, 300);
-    exige(await page.locator('#reprendre').isVisible() && /7 ans · Gare de la Forêt/.test(await page.locator('#reprendre').textContent()), ou, 'bouton « Continuer le voyage » : « ' + await page.locator('#reprendre').textContent() + ' »');
+    exige(await page.locator('#reprendre').isVisible() && (await page.locator('#reprendre').textContent()).includes(await dans(page, '7 ans · Gare de la Forêt')), ou, 'bouton « Continuer le voyage » : « ' + await page.locator('#reprendre').textContent() + ' »');
     await toucher(page, '#reprendre'); await libre(page); const e = await etat(page);
     exige(e.age === '7' && e.etape === 4 && e.ecran === 'jeu' && await page.locator('#ligne li.vu').count() === 4, ou, 'le voyage reprend à la gare 5 avec ses quatre trésors');
     exige(JSON.parse(await page.evaluate(() => localStorage.getItem('cartes-album-7'))).cartes.join() === '3,4', ou, 'l’album de cartes n’est pas touché');
