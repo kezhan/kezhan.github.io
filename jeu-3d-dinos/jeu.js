@@ -9,6 +9,8 @@ import { ANIMAUX, PERIODES, SALLES, MISSIONS, groupes } from './donnees.js';
 import { M9, SALLES9 } from './donnees9.js';
 import { creeNature } from '../joueurs/nature3d.js';
 import { creeForet } from './foret.js';
+import { creeMusee, VITRINES } from './musee.js';
+import { creeBac } from './bac.js';
 import { creePas } from '../joueurs/pas3d.js';
 import { creeAmbiance } from '../joueurs/sons-nature.js';
 
@@ -16,7 +18,7 @@ const $ = id => document.getElementById(id);
 const Q = new URLSearchParams(location.search);
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V3 = THREE.Vector3;
-const N = creeNature(THREE, { calme }); let foret = null;      // le ciel, la brume, l'eau, les plantes : ../joueurs/nature3d.js et foret.js
+const N = creeNature(THREE, { calme }); let foret = null, salle = null, bac = null;      // le ciel, la brume, l'eau, les plantes : ../joueurs/nature3d.js et foret.js
 const SOCLE = 0.5;
 const borne = (x, a, b) => Math.max(a, Math.min(b, x));
 const doux = t => { t = borne(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -110,7 +112,7 @@ function prDeBase() { const d = window.devicePixelRatio || 1; return Math.max(Ma
 function regleQualite() {
   const Q_ = NIVEAUX[qualite.niveau = borne(qualite.niveau, 0, NIVEAUX.length - 1)];
   qualite.pr = Math.max(Math.min(Q_.bas || .6, prDeBase()), prDeBase() * Q_.k);
-  rendu.setPixelRatio(qualite.pr); N.detail(Q_.nature);
+  rendu.setPixelRatio(qualite.pr); N.detail(Q_.nature); if (salle) salle.detail(Q_.nature); if (bac) bac.detail(Q_.nature);
   if (Q_.ombres !== qualite.ombres) {
     qualite.ombres = Q_.ombres;
     soleil.castShadow = Q_.ombres > 0;
@@ -154,9 +156,7 @@ const mat = {
   peau: new THREE.MeshLambertMaterial({ vertexColors: true }),
   aile: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
   objet: N.habille(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7 })),
-  musee: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
-  vitre: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }),
-  rayons: new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }),
+  socle: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
   sol: N.habille(new THREE.MeshLambertMaterial({ vertexColors: true }), { grain: true, sorte: true }),
   fantome: new THREE.MeshBasicMaterial({ color: 0xcfe9ff, transparent: true, opacity: .2, depthWrite: false }),
   brille: new THREE.MeshBasicMaterial({ color: 0xffe28a, transparent: true, opacity: .5, depthWrite: false })
@@ -180,15 +180,14 @@ function ambiance(m) {
   sale = 4;
   const entre = m > 0 && m < 1, avant = amb.m > 0 && amb.m < 1;
   amb.m = m;
-  musee.visible = m < 1; paysage.visible = m > 0; ciel.visible = m > 0;
-  if (entre !== avant || mat.musee.alphaHash !== entre) {
-    for (const x of [mat.musee, mat.vitre]) { x.alphaHash = entre; x.needsUpdate = true; }
-  }
-  mat.musee.opacity = mat.vitre.opacity = mat.rayons.opacity = 1 - m;
+  paysage.visible = m > 0; ciel.visible = m > 0;
+  const change = entre !== avant || mat.socle.alphaHash !== entre;
+  if (change) { mat.socle.alphaHash = entre; mat.socle.needsUpdate = true; }
+  mat.socle.opacity = 1 - m; musee.visible = m < 1; salle.fond(m, change); if (m > 0) salle.objets.visible = false;
   const f = m >= 1 ? brume : null;
   scene.fog = f;
-  hemi.color.copy(C('#dfe8ff', '#e2f0ea', m)); hemi.groundColor.copy(C('#4a4038', '#7f9468', m)); hemi.intensity = 1.0 + .75 * m;
-  soleil.color.copy(C('#fff4dc', '#ffeec0', m)); soleil.intensity = 3.2 + .5 * m; if (portee) eclaire(soleil.target.position.clone(), portee);
+  hemi.color.copy(C('#ffe8cc', '#e2f0ea', m)); hemi.groundColor.copy(C('#6a4c36', '#7f9468', m)); hemi.intensity = 1.0 + .75 * m;
+  soleil.color.copy(C('#ffe6bc', '#ffeec0', m)); soleil.intensity = 2.9 + .8 * m; if (portee) eclaire(soleil.target.position.clone(), portee);
   appoint.intensity = .55 - .25 * m;
 }
 let portee = 10;
@@ -282,10 +281,9 @@ function deplie(racine) {
 function installeDecor(g) {
   const d = deplie(g.scene);
   const prends = n => d.getObjectByName(n);
-  const m = prends('musee'), v = prends('musee_vitres'); socle = prends('socle');
-  const ry = prends('musee_rayons'); ry.material = mat.rayons; ry.renderOrder = 3;
-  m.material = mat.musee; v.material = mat.vitre; socle.material = mat.musee; m.receiveShadow = true; socle.receiveShadow = true;
-  musee.add(m, v, ry); monde.add(socle);
+  socle = prends('socle'); socle.material = mat.socle; socle.receiveShadow = true; monde.add(socle);
+  // la rotonde, ses vitrines et ses visiteurs (musee.js)
+  salle = creeMusee(THREE, N, { calme }); salle.detail(NIVEAUX[qualite.niveau].nature); musee.add(salle.salle); monde.add(salle.objets); salle.objets.visible = false;
   // le paysage : le sol du modèle, et tout ce qui y pousse (foret.js)
   const sol = prends('sol'); sol.material = mat.sol; sol.receiveShadow = true; paysage.add(sol);
   foret = creeForet(THREE, N, paysage, sol); N.detail(NIVEAUX[qualite.niveau].nature);
@@ -335,13 +333,14 @@ async function demarre() {
   tous.catch(() => {});
   window.addEventListener('resize', () => { taille(); if (recadre) recadre(); placeCam(); });
   document.addEventListener('visibilitychange', () => { document.hidden ? pause() : reprise(); });
+  window.addEventListener('pagehide', tais);
   // l'affichage 3D peut se perdre (tablette qui manque de mémoire) : s'il ne revient pas tout seul, on propose de recharger
   let tPerte = 0;
   toile.addEventListener('webglcontextlost', e => { e.preventDefault(); clearTimeout(tPerte); tPerte = setTimeout(() => { $('panne').hidden = false; }, 2500); });
   toile.addEventListener('webglcontextrestored', () => { clearTimeout(tPerte); $('panne').hidden = true; sale = 8; });
   $('recharge').onclick = $('recharge2').onclick = () => location.reload();
   branche();
-  window.__jeu = { etat, A, marche, vue, THREE, cam, scene, rendu, qualite, soleil, anims: () => anims.length, get ips() { return ips; }, get dessinees() { return nDessin; }, get dessins() { return rendu.info.render; }, get pret() { return tousPrets; } };
+  window.__jeu = { etat, A, marche, vue, get salle() { return salle; }, THREE, cam, scene, rendu, qualite, soleil, anims: () => anims.length, get ips() { return ips; }, get dessinees() { return nDessin; }, get dessins() { return rendu.info.render; }, get pret() { return tousPrets; } };
   const age = +Q.get('age'), mi = +Q.get('m');
   if (SERIES.includes(age) && MISSIONS[age][mi - 1]) { serie(age); joue(mi - 1); } else accueil();
   reprise();
@@ -471,6 +470,8 @@ function branche() {
   };
   $('redire').onclick = () => { if (dernierDit) dire(dernierDit); };
   $('versPlan').onclick = () => { Son.toc(); plan(); };
+  $('versVisite').onclick = () => { Son.pret(); Son.toc(); visite(); };
+  $('finVisite').onclick = () => { Son.toc(); accueil(); };
   $('changerAge').onclick = () => { Son.toc(); accueil(); };
   document.querySelectorAll('.age').forEach(b => b.onclick = () => { Son.pret(); Son.toc(); serie(serieDe(+b.dataset.age)); plan(); });
   for (const [s, n] of [['.plusFacile', -1], ['.plusDifficile', 1]]) document.querySelector(s).onclick = () => { Son.toc(); serie(SERIES[borne(SERIES.indexOf(etat.age) + n, 0, 2)]); plan(); };
@@ -509,8 +510,8 @@ function note(age, i) {
 
 function montre(ecranNom) {
   document.body.dataset.ecran = ecranNom; delete document.body.dataset.etape;
-  for (const id of ['charge', 'accueil', 'plan', 'jeu', 'fin']) $(id).hidden = id !== ecranNom;
-  $('versPlan').hidden = !(ecranNom === 'jeu' || ecranNom === 'fin'); $('num').hidden = ecranNom !== 'jeu'; $('redire').hidden = ecranNom !== 'jeu' && !(etat.age === 4 && (ecranNom === 'plan' || ecranNom === 'fin'));
+  for (const id of ['charge', 'accueil', 'visite', 'plan', 'jeu', 'fin']) $(id).hidden = id !== ecranNom;
+  $('versPlan').hidden = !(ecranNom === 'jeu' || ecranNom === 'fin'); $('num').hidden = ecranNom !== 'jeu'; $('redire').hidden = ecranNom !== 'jeu' && ecranNom !== 'visite' && !(etat.age === 4 && (ecranNom === 'plan' || ecranNom === 'fin'));
 }
 function consigne(txt, images, parle = true, dit = '') {
   $('texte').textContent = typo(txt);
@@ -564,7 +565,8 @@ function nettoie() {
   }
   for (const n in objets) reserve.add(objets[n]);
   for (const o of [...scn.children]) scn.remove(o);
-  scn.position.set(0, 0, 0);
+  scn.position.set(0, 0, 0); if (bac) { bac.jette(); bac = null; }
+  salle.objets.visible = false; if (cam.view) cam.clearViewOffset();
   paysage.position.set(0, -.04, 0); echellePaysage(1);
   if (cam.fov !== 38) { cam.fov = 38; cam.updateProjectionMatrix(); }
   socle.visible = false; socle.position.set(0, 0, 0); musee.scale.setScalar(1);
@@ -599,7 +601,7 @@ function accueil() {
   document.querySelector('.age[data-age="7"] span').textContent = serieDe(7) === 9 ? 'Mesures, calculs et longues durées' : 'Fouilles, tailles et frise du temps';
   etat.course = (etat.course || 0) + 1;
   nettoie(); tais(); montre('accueil'); ambiance(0);
-  decorAccueil();
+  decorAccueil(); touchesVitrines();
 }
 function decorAccueil(tourne = true) {
   const a = A.trex, st = new THREE.Group();
@@ -616,6 +618,41 @@ function decorAccueil(tourne = true) {
   };
   cadre(true); recadre = () => cadre(false);
   vue.auto = tourne ? .1 : 0; vue.libre = true;
+  salle.objets.visible = true; if (tourne) maj.add(dt => salle.anime(dt, cam));      // derrière le plan, les visiteurs s'arrêtent aussi
+}
+/** La vitrine sous le doigt : la plus proche à l'écran, avec de la marge pour les petits doigts. */
+function touchesVitrines() {
+  geste.touche = (x, y) => {
+    let mieux = -1, dm = 1; const t = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2);
+    salle.places.forEach((p, i) => { const c = ecran(p.centre); if (!c.devant) return; const r = Math.max(36, .85 * innerHeight / (2 * t * cam.position.distanceTo(p.centre))), d = Math.hypot(c.x - x, c.y - y) / r; if (d < dm) { dm = d; mieux = i; } });
+    if (mieux >= 0) visite(mieux);
+  };
+  window.__jeu.vitrines = () => salle.places.map(p => ({ id: p.id, ...ecran(p.centre) }));
+}
+/** La visite : on s'approche d'une vitrine, elle répond par un fait, écrit et dit. Rien n'est noté, il n'y a ni point ni question. */
+function visite(i = 0) {
+  if (document.body.dataset.ecran !== 'visite') {
+    etat.course = (etat.course || 0) + 1; nettoie(); tais(); montre('visite'); ambiance(0); decorAccueil(); touchesVitrines(); vue.auto = 0;
+    if (!$('boutons').children.length) VITRINES.forEach((v, k) => { const b = document.createElement('button'), g = new Image(); b.type = 'button'; g.src = vignetteFossile(v.id); g.alt = ''; b.append(g); b.setAttribute('aria-label', v.nom); b.onclick = () => { Son.pret(); visite(k); }; $('boutons').append(b); });
+  }
+  const p = salle.places[i]; etat.vitrine = i; Son.note(1319, .5, 'sine', .05); Son.note(1976, .6, 'sine', .025, .06);
+  $('vitrineNom').textContent = typo(p.nom); $('vitrineDit').textContent = typo(p.dit); [...$('boutons').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  dire(p.nom + '. ' + p.dit);
+  recadre = () => {                            // la fiche prend le bas (debout) ou la droite (couché) : la vitrine se met au milieu de ce qui reste
+    const L = innerWidth, H = innerHeight, f = $('fichette').getBoundingClientRect(), large = L > H, l = large ? Math.max(120, f.left) : L, h = large ? H : Math.max(120, f.top);
+    cam.setViewOffset(L, H, large ? (L - l) / 2 : 0, large ? 0 : (H - h) / 2 - 14, L, H);
+    const t = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2), dist = Math.max(1.25 / (2 * t * h / H), 1.75 / (2 * t * cam.aspect * l / L));
+    musee.scale.setScalar(1); viser({ az: Math.PI / 2 - p.a + .22, el: .2, dist, cible: p.centre }); vue.dmin = 1.6; vue.dmax = 9;
+  };
+  // on arrive par le tour de la salle, jamais à travers le squelette
+  const az = Math.PI / 2 - p.a + .22; while (vue.az - az > Math.PI) vue.az -= 2 * Math.PI; while (az - vue.az > Math.PI) vue.az += 2 * Math.PI;
+  recadre();
+}
+function vignetteFossile(id) {
+  const o = salle.fossile(id), s = new THREE.Scene(), b = new THREE.Box3().setFromObject(o), c = b.getCenter(new V3()), t = b.getSize(new V3()), r = Math.max(t.x, t.y) * .56;
+  s.background = new THREE.Color('#fff8ec'); s.add(o, new THREE.HemisphereLight(0xffffff, 0x9a8a7a, 2.4)); const l = new THREE.DirectionalLight(0xffffff, 2.2); l.position.set(-3, 5, 4); s.add(l);
+  const k = new THREE.OrthographicCamera(-r, r, r, -r, -5, 9); k.position.copy(c).add(new V3(.12, .3, 1)); k.lookAt(c);
+  const u = petiteImage(rendu, 128, 128, () => rendu.render(s, k), 'image/jpeg', .85); o.geometry.dispose(); placeCam(); rendu.render(scene, cam); return u;
 }
 function plan() {
   etat.course = (etat.course || 0) + 1;
@@ -910,6 +947,7 @@ async function vie(id, st) {
   $('ficheNom').textContent = d.nom;
   $('ficheFaits').innerHTML = '';
   for (const [ico, t] of (age === 4 ? d.faits4 : d.faits7)) { const li = document.createElement('li'); li.innerHTML = `<i>${ico}</i><span></span>`; li.lastChild.textContent = typo(t); $('ficheFaits').append(li); }
+  $('fichePeau').textContent = typo(age === 4 && d.peau4 || d.peau || ''); $('fichePeau').hidden = !d.peau;
   $('fiche').hidden = false;
   dire((age === 4 ? d.vie4 : d.vie7) + ' Ses couleurs sont imaginées : personne ne l’a jamais vu vivant.');
   await bouton('Continuer ➜');
@@ -1275,25 +1313,11 @@ ETAPES.fouille = async function (e) {
   couche.scale.set(1, 1, .2); fos.add(couche); fos.rotation.x = -Math.PI / 2;
   const ep = t.z * .2;
   fos.position.set(0, ep / 2 + .02, 0); scn.add(fos);
-  const T = Math.max(t.x, t.y) * 1.45, ySable = ep + .06;
-  const terre = new THREE.Mesh(new THREE.PlaneGeometry(T, T), new THREE.MeshLambertMaterial({ color: 0x7a5a3e }));
-  terre.rotation.x = -Math.PI / 2; terre.position.y = .01; terre.receiveShadow = true; scn.add(terre);
-  const bois = new THREE.MeshLambertMaterial({ color: 0xb98a55 });
-  for (const [x, z, lx, lz] of [[0, -T / 2, T + .3, .15], [0, T / 2, T + .3, .15], [-T / 2, 0, .15, T + .3], [T / 2, 0, .15, T + .3]]) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(lx * 1.02, ySable + .12, lz), bois); m.position.set(x, (ySable + .12) / 2, z); m.castShadow = true; scn.add(m);
-  }
-  // le sable : une image qu'on efface là où passe le pinceau
-  const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N;
-  const cx = cv.getContext('2d');
-  cx.fillStyle = '#e3c58c'; cx.fillRect(0, 0, N, N);
-  for (let i = 0; i < 2600; i++) { cx.fillStyle = ['#d2b077', '#efd7a4', '#c9a56c', '#f4e2b8'][i % 4]; cx.globalAlpha = .5; cx.fillRect(Math.random() * N, Math.random() * N, 1 + Math.random() * 3, 1 + Math.random() * 2); }
-  cx.globalAlpha = 1;
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-  const sable = new THREE.Mesh(new THREE.PlaneGeometry(T, T), new THREE.MeshLambertMaterial({ map: tex, alphaTest: .5 }));
-  sable.rotation.x = -Math.PI / 2; sable.position.y = ySable; sable.receiveShadow = true; scn.add(sable);
+  const T = Math.max(t.x, t.y) * 1.45, ySable = ep + .06, U = 256;      // U : le carré de sable compté en points, comme le pinceau
+  const lebac = bac = creeBac(THREE, { T, haut: ySable, calme, fin: NIVEAUX[qualite.niveau].nature > 0 }); scn.add(lebac.groupe);
   eclaire(new V3(0, 0, 0), T);
   const estLarge = () => innerWidth >= innerHeight;
-  recadre = () => { const large = estLarge(); viser({ az: 0, el: 1.0, dist: distPour(T, T * .86, large ? 1.2 : 1.22, large ? 1.42 : 1.2), cible: new V3(0, 0, large ? -T * .06 : 0) }, true); };
+  recadre = () => { const large = estLarge(); if (bac) bac.cadre(large); viser({ az: 0, el: 1.0, dist: distPour(T, T * .86, large ? 1.2 : 1.22, large ? 1.42 : 1.2), cible: new V3(0, 0, large ? -T * .06 : 0) }, true); };
   recadre();
   // quelles cases du quadrillage sont au-dessus du fossile ?
   const Gd = 22, masque = new Uint8Array(Gd * Gd), degage = new Uint8Array(Gd * Gd);
@@ -1307,36 +1331,35 @@ ETAPES.fouille = async function (e) {
   const pin = document.createElement('div'); pin.id = 'pinceau'; pin.textContent = '🖌️';
   pin.style.cssText = 'position:fixed;z-index:7;font-size:44px;pointer-events:none;transform:translate(-18%,-88%);display:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))';
   document.body.append(pin);
-  const planS = new THREE.Plane(new V3(0, 1, 0), -ySable), rB = N * .085;
-  let av = null, nb = 0, dernierGeste = performance.now(), fait, tSon = 0;
+  const planS = new THREE.Plane(new V3(0, 1, 0), -ySable), rB = U * .085;
+  let av = null, nb = 0, dernierGeste = performance.now(), fait, tSon = 0, couches = false;
   const fini = new Promise(r => fait = r);
   const efface = (u, v) => {
-    const g = cx.createRadialGradient(u, v, rB * .35, u, v, rB);
-    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    cx.globalCompositeOperation = 'destination-out'; cx.fillStyle = g; cx.beginPath(); cx.arc(u, v, rB, 0, 7); cx.fill(); cx.globalCompositeOperation = 'source-over';
-    const gi = u / N * Gd, gj = v / N * Gd, rr = rB / N * Gd * .8;
+    lebac.creuse(u / U * T - T / 2, v / U * T - T / 2, rB / U * T);
+    const gi = u / U * Gd, gj = v / U * Gd, rr = rB / U * Gd * .8;
     for (let i = Math.max(0, Math.floor(gi - rr)); i <= Math.min(Gd - 1, Math.ceil(gi + rr)); i++)
       for (let j = Math.max(0, Math.floor(gj - rr)); j <= Math.min(Gd - 1, Math.ceil(gj + rr)); j++)
         if (!degage[i + j * Gd] && Math.hypot(i + .5 - gi, j + .5 - gj) < rr) { degage[i + j * Gd] = 1; if (masque[i + j * Gd]) nb++; }
   };
   const brosse = (x, y) => {
     const p = new V3(); if (!rai(x, y).intersectPlane(planS, p)) return;
-    const u = (p.x + T / 2) / T * N, v = (p.z + T / 2) / T * N;
+    const u = (p.x + T / 2) / T * U, v = (p.z + T / 2) / T * U;
     pin.style.display = 'block'; pin.style.left = x + 'px'; pin.style.top = y + 'px';
-    if (u < -rB || v < -rB || u > N + rB || v > N + rB) { av = null; return; }
+    if (u < -rB || v < -rB || u > U + rB || v > U + rB) { av = null; return; }
     const pas = av ? Math.ceil(Math.hypot(u - av.u, v - av.v) / (rB * .4)) : 1;
     for (let i = 1; i <= pas; i++) efface(av ? av.u + (u - av.u) * i / pas : u, av ? av.v + (v - av.v) * i / pas : v);
-    av = { u, v }; tex.needsUpdate = true; dernierGeste = performance.now();
+    av = { u, v }; dernierGeste = performance.now();
     if (performance.now() - tSon > 90) { tSon = performance.now(); Son.brosse(); etincelles(2, p.setY(ySable + .05), new V3(T * .05, 0, T * .05), T * .035, .4, [.9, .78, .5]); }
     if (nb >= total * .8) fait();
+    else if (!couches && nb > total * .3) { couches = true; aide('Regarde les couleurs : ici, la couche du fond est la plus ancienne !'); }
   };
   geste.bas = (x, y) => { av = null; brosse(x, y); return true; };
   geste.bouge = brosse;
   geste.haut = () => { av = null; pin.style.display = 'none'; };
   let degagé = false;
-  maj.add(() => {
+  maj.add(dt => {
     if (!degagé && performance.now() - dernierGeste > 8000) { dernierGeste = performance.now(); aide(nb > 0 ? 'Continue : il reste du sable sur le fossile. Frotte partout !' : 'Pose ton doigt sur le sable et frotte, comme avec un pinceau.'); }
-    return false;
+    return lebac.image(dt);
   });
   window.__jeu.fouille = () => { const a2 = ecran(new V3(-T / 2, ySable, -T / 2)), b2 = ecran(new V3(T / 2, ySable, T / 2)); return { x0: a2.x, y0: a2.y, x1: b2.x, y1: b2.y, reste: 1 - nb / total }; };
   await fini;
@@ -1344,11 +1367,12 @@ ETAPES.fouille = async function (e) {
   degagé = true; geste.bas = geste.bouge = geste.haut = null; pin.remove(); aide('');
   Son.bravo();
   etincelles(50, new V3(0, ySable, 0), new V3(T, .2, T), T * .05);
-  await anime(.8, k => { sable.position.y = ySable - k * .02; cx.globalCompositeOperation = 'destination-out'; cx.fillStyle = 'rgba(0,0,0,.2)'; cx.fillRect(0, 0, N, N); cx.globalCompositeOperation = 'source-over'; tex.needsUpdate = true; });
+  // le reste du sable part au-dessus du fossile ; les bords du trou gardent leurs couches
+  const surOs = (x, z) => { const i0 = Math.round((x / T + .5) * Gd - .5), j0 = Math.round((z / T + .5) * Gd - .5); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = i0 + i, b = j0 + j; if (a >= 0 && b >= 0 && a < Gd && b < Gd && masque[a + b * Gd]) return true; } return false; };
+  lebac.degage(surOs); await anime(.8, () => {});
   if (jeton !== etat.jeton) return;
-  sable.visible = false;
   // le fossile se lève, on peut le tourner
-  const haut = T * .42;
+  const haut = T * .42; lebac.ote();
   anime(1.4, k => { fos.rotation.x = -Math.PI / 2 * (1 - k); couche.scale.z = .2 + .8 * k; fos.position.y = ep / 2 + (haut - ep / 2) * k; });
   recadre = () => { const large = estLarge(); viser({ az: .5, el: .22, dist: distPour(T, T * .7, 1.5, large ? 2.3 : 3), cible: new V3(0, haut * (large ? .7 : .9), 0) }); };
   recadre();

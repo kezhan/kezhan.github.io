@@ -2,7 +2,8 @@
      import {creerHumain, HUMAINS3D} from "./humains3d.js";   const h = await creerHumain("hugo");  scene.add(h.objet);  h.temps(dt);  h.jouer("marche");
    Les formes viennent de assets/3d/humain_*.glb (sculptées par outils3d/humains.py) : des pièces sans couleur, partagées par tous.
    Une fiche dit quelles pièces porte chacun et de quelles couleurs, celles des dessins 2D. Les pièces d'un même membre sont soudées
-   en un seul maillage, une fois par personnage : une dizaine d'objets à dessiner, et deux exemplaires partagent leurs formes. */
+   en un seul maillage, une fois par personnage : une dizaine d'objets à dessiner, et deux exemplaires partagent leurs formes.
+   Les bras et les jambes plient : le coude, le genou et la cheville sont des os, la peau et l'étoffe passent sans cassure (voir assouplir). */
 import {THREE, charger, matiere, calme3D, mergeGeometries} from "./commun3d.js";
 
 /* ---------- les fiches ---------- */
@@ -144,10 +145,53 @@ async function mailler(cle){
       const s = B[fichier][p]; if (!s) throw new Error("pièce absente : " + fichier + "/" + p);
       return c === 0 ? teindre(s, t, 1, [0, .385, 0]) : teindre(s, t, c, piv);
     });
-    G[os] = mergeGeometries(lots); G[os].computeBoundingSphere(); lots.forEach(g => g.dispose());
+    G[os] = mergeGeometries(lots); if (/^(bras|jambe)/.test(os)) G[os] = assouplir(G[os], mesures(f), os.startsWith("jambe")); G[os].computeBoundingSphere(); lots.forEach(g => g.dispose());
   }
   G.haut = G.tete.boundingBox || (G.tete.computeBoundingBox(), G.tete.boundingBox);
   return G;
+}
+
+/* ---------- des membres qui plient ---------- */
+// les jambes et les bras sculptés sont courts et d'un seul bloc : on les allonge au-dessus de la chaussure et de la main, on ajoute des points là où ça plie, et chaque point suit l'os le plus proche
+const PLUS = .17, PLUS_B = .055, CHEVILLE = .14, BIAIS = new THREE.Vector3(-.30, -.94, .10).normalize(), doux = (a, b, x) => { x = borne((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+export const mesures = f => { const plus = f.haut === "manteau" ? 0 : PLUS, L = .36 + plus; return {plus, L, etire: f.pantalon ? .11 : .20, genou: (L - CHEVILLE) / 2, os: (L - CHEVILLE) / 2, coude: f.haut === "manteau" ? .21 : .235}; };
+// on coupe en deux les arêtes trop longues, partout pareil : la peau reste fermée
+function affiner(g, max){
+  const noms = ["position", "normal", "color"], A = noms.map(n => Array.from(g.attributes[n].array)); let I = Array.from(g.index.array);
+  for (let tour = 0; tour < 3; tour++) {
+    const P = A[0], milieu = new Map(), long = (a, b) => Math.hypot(P[a * 3] - P[b * 3], P[a * 3 + 1] - P[b * 3 + 1], P[a * 3 + 2] - P[b * 3 + 2]) > max, R = [];
+    const mi = (a, b) => { const c = a < b ? a + "_" + b : b + "_" + a; if (!milieu.has(c)) { milieu.set(c, P.length / 3); A.forEach(t => { for (let i = 0; i < 3; i++) t.push((t[a * 3 + i] + t[b * 3 + i]) / 2); }); } return milieu.get(c); };
+    for (let i = 0; i < I.length; i += 3) {
+      const [a, b, c] = [I[i], I[i + 1], I[i + 2]], x = long(a, b), y = long(b, c), z = long(c, a), n = x + y + z;
+      if (!n) { R.push(a, b, c); continue; }
+      if (n === 3) { const p = mi(a, b), q = mi(b, c), r = mi(c, a); R.push(a, p, r, p, b, q, r, q, c, p, q, r); continue; }
+      const [u, v, w, s1, s2] = n === 1 ? (x ? [a, b, c, 1, 0] : y ? [b, c, a, 1, 0] : [c, a, b, 1, 0]) : (!z ? [a, b, c, 1, 1] : !x ? [b, c, a, 1, 1] : [c, a, b, 1, 1]), p = mi(u, v);
+      if (s1 && !s2) R.push(u, p, w, p, v, w); else { const q = mi(v, w); R.push(p, v, q, u, p, q, u, q, w); }
+    }
+    I = R; if (!milieu.size) break;
+  }
+  const h = new THREE.BufferGeometry(); noms.forEach((n, i) => h.setAttribute(n, new THREE.Float32BufferAttribute(A[i], 3))); h.setIndex(I); return h;
+}
+function assouplir(g, m, jambe){
+  const h0 = affiner(g, .05); if (jambe && m.plus) { const p = h0.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) - m.plus * borne(-p.getY(i) / m.etire)); }
+  const h = jambe && m.plus ? affiner(h0, .055) : h0, P = h.attributes.position, n = P.count, I = new Uint16Array(n * 4), W = new Float32Array(n * 4), v = new THREE.Vector3(); g.dispose();
+  h.computeBoundingBox(); const dir = BIAIS.clone(); if (h.boundingBox.max.x > -h.boundingBox.min.x) dir.x *= -1;      // de quel côté va ce bras
+  for (let i = 0; i < n; i++) {
+    v.fromBufferAttribute(P, i); let a, b = 0;
+    if (jambe) { a = doux(m.genou - .075, m.genou + .075, -v.y); b = doux(m.L - CHEVILLE - .035, m.L - CHEVILLE + .02, -v.y); }
+    else { const l = v.dot(dir); if (m.plus) v.addScaledVector(dir, PLUS_B * doux(.10, .24, l)); a = doux(m.coude - .07, m.coude + .07, v.dot(dir)); }
+    P.setXYZ(i, v.x, v.y, v.z);
+    // os : 0 le haut, 1 à mi-pli, 2 le bas, 3 le pied
+    const w = a < .5 ? [1 - 2 * a, 2 * a, 0, 0] : [0, 2 - 2 * a, 2 * a - 1, 0]; for (let k = 0; k < 3; k++) w[k] *= 1 - b; w[3] = b; I.set([0, 1, 2, 3], i * 4); W.set(w, i * 4);
+  }
+  h.setAttribute("skinIndex", new THREE.BufferAttribute(I, 4)); h.setAttribute("skinWeight", new THREE.BufferAttribute(W, 4)); h.userData.dir = dir; return h;
+}
+// un membre prêt à plier : plier(coude ou genou, cheville), en angles
+function membre(g, m, mat, jambe){
+  const os = [0, 1, 2, 3].map(() => new THREE.Bone()), x = new THREE.SkinnedMesh(g, mat), c = jambe ? new THREE.Vector3(0, -m.genou, 0) : g.userData.dir.clone().multiplyScalar(m.coude);
+  os[1].position.copy(c); os[2].position.copy(c); os[0].add(os[1], os[2]); os[2].add(os[3]); if (jambe) os[3].position.set(0, -m.os, 0);
+  x.add(os[0]); x.updateMatrixWorld(true); x.bind(new THREE.Skeleton(os)); x.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, -.2, 0), .75); x.castShadow = x.receiveShadow = true;
+  return {x, plier(a, b = 0){ os[1].rotation.x = a / 2; os[2].rotation.x = a; if (jambe) os[3].rotation.x = b; else { os[1].rotation.z = b / 2; os[2].rotation.z = b; } }};
 }
 
 /* ---------- le personnage vivant ---------- */
@@ -160,20 +204,24 @@ export async function creerHumain(cle){
   objet.name = cle; objet.add(axe); axe.add(buste);
   const piece = (os, m = mat, ombre = true) => { const x = new THREE.Mesh(G[os], m); x.castShadow = ombre; x.receiveShadow = ombre; return x; };
   // le buste tourne autour du bassin ; les jambes restent posées
-  buste.position.set(0, .36, 0);
+  const mes = mesures(f), L = mes.L, plis = {}; buste.position.set(0, L, 0);
   for (const os of ["corps", "tete", "brasG", "brasD", "jambeG", "jambeD"]) {
-    const g = new THREE.Group(), [x, y, z] = PIVOTS[os], jambe = os.startsWith("jambe"); g.name = os; g.position.set(x, jambe ? y : y - .36, z); g.add(piece(os)); (jambe ? axe : buste).add(g); P[os] = g;
+    const g = new THREE.Group(), [x, y, z] = PIVOTS[os], jambe = os.startsWith("jambe"); g.name = os; g.position.set(x, jambe ? L : y - .36, z); if (jambe || os.startsWith("bras")) { plis[os] = membre(G[os], mes, mat, jambe); g.add(plis[os].x); } else g.add(piece(os)); (jambe ? axe : buste).add(g); P[os] = g;
   }
   for (const os in PARENT) if (G[os]) {
     const g = new THREE.Group(), [x, y, z] = PIVOTS[os], q = PIVOTS[PARENT[os]]; g.name = os; g.position.set(x - q[0], y - q[1], z - q[2]); g.add(piece(os)); P[PARENT[os]].add(g); P[os] = g;
   }
   const V = f.tete === "f" ? VISAGE_F : VISAGE, visage = {};
   for (const os in V) { const x = piece(os, /yeux|parle/.test(os) ? brillant : mat, false); x.receiveShadow = true; x.position.set(0, V[os] - .80, .30); x.name = os; P.tete.add(x); visage[os] = x; }
-  const taille = f.adulte ? 1.09 : 1; axe.scale.setScalar(taille);
-  const hauteur = (.80 + G.haut.max.y) * taille;
+  const taille = (f.adulte ? 1.09 : 1) * (mes.plus ? .915 : 1); axe.scale.setScalar(taille);
+  const hauteur = (.80 + mes.plus + G.haut.max.y) * taille;
 
   let t = Math.random() * 9, geste = "repos", tg = 0, clin = 1 + Math.random() * 3, bouge = 0, calme = calme3D(), revoir = 1;
-  const pose = {bGz: 0, bDz: 0, bGx: 0, bDx: 0, tx: 0, ty: 0, tz: 0, cx: 0, cy: 0, cz: 0};      // ce qui glisse d'un geste à l'autre
+  const pose = {bGz: 0, bDz: 0, bGx: 0, bDx: 0, tx: 0, ty: 0, tz: 0, cx: 0, cy: 0, cz: 0, eG: 0, eD: 0, ez: 0, y: 0, gz: 0, gy: 0, gp: 0, dz: 0, dy: 0, dp: 0};      // ce qui glisse d'un geste à l'autre ; e : les coudes ; g et d : les pieds, en avant (z), en l'air (y), pointe levée (p)
+  // le pied va où on lui dit ; le genou se plie tout seul, vers l'avant
+  function jambe(nom, y, z, h, p){
+    const os = mes.os, dy = h + CHEVILLE - L - y, l = Math.min(os * 1.998, Math.hypot(z, dy)), a = Math.atan2(z, -dy), b = Math.acos(borne(l / 2 / os, 0, 1)); P[nom].rotation.x = -(a + b); plis[nom].plier(2 * b, -p + a - b);
+  }
   function jouer(g){
     if (!SEULS.has(g)) return;
     if (g === geste && !DUREE[g]) return;
@@ -184,37 +232,35 @@ export async function creerHumain(cle){
     dt = Math.min(dt, .05); t += dt; tg += dt; clin -= dt; if (clin < -.13) clin = 1.6 + Math.random() * 3.6;
     if (DUREE[geste] && tg >= DUREE[geste]) { geste = "repos"; tg = 0; }
     if ((revoir -= dt) < 0) { revoir = 1; calme = calme3D(); }
-    const souffle = calme ? 0 : s(t * 2.2), v = {bGz: .04 + souffle * .03, bDz: .04 + souffle * .03, bGx: 0, bDx: 0, tx: souffle * .012, ty: calme ? 0 : s(t * .45) * .13, tz: calme ? 0 : s(t * .7) * .035, cx: 0, cy: 0, cz: 0};
-    let y = 0, ec = 1 + souffle * .008, jG = 0, jD = 0, lG = 0, z = 0, mine = "sourire", oeil = "ouvert", sour = 0, souci = 0, bouche = 1, allonge = 1, vite = 14;
+    const souffle = calme ? 0 : s(t * 2.2), v = {bGz: .04 + souffle * .03, bDz: .04 + souffle * .03, bGx: 0, bDx: 0, tx: souffle * .012, ty: calme ? 0 : s(t * .45) * .13, tz: calme ? 0 : s(t * .7) * .035, cx: 0, cy: 0, cz: 0, eG: -.28 - souffle * .02, eD: -.28 - souffle * .02, ez: 0, y: -.004 + souffle * .003, gz: 0, gy: 0, gp: 0, dz: 0, dy: 0, dp: 0};
+    let ec = 1 + souffle * .006, z = 0, mine = "sourire", oeil = "ouvert", sour = 0, souci = 0, bouche = 1, allonge = 1, vite = 14;
     if (geste === "marche") {
       // chaque pas est compté sur le chemin parcouru : le pied posé ne glisse pas ; plus vite, on court, les deux pieds en l'air entre deux appuis
-      const d = (chemin === undefined ? dt * 1.7 : chemin) / taille, L = PIVOTS.jambeG[1], pas = 2 * L * s(.72); vit += ((dt > 0 ? d / dt : 0) - vit) * (1 - Math.exp(-dt * (d ? 14 : 3)));
-      const cadence = Math.max(1.3, Math.min(4, vit / (pas / .5))), foulee = Math.max(pas / .56, vit / cadence), appui = pas / foulee; phase += d / foulee;
-      const jambe = i => { const f = phase + i - Math.floor(phase + i); if (f < appui) return {pose: true, z: pas * (.5 - f / appui)}; const k = (f - appui) / (1 - appui); return {k, z: pas * (k * k * (3 - 2 * k) - .5)}; }, G = jambe(0), D = jambe(.5), angle = q => -Math.asin(borne(q.z / L, -.98, .98));
-      jG = angle(G); jD = angle(D); const bas = q => L * (Math.cos(angle(q)) - 1), vol = .5 - appui;      // le corps descend quand la jambe posée est penchée
-      if (G.pose || D.pose) y = Math.max(G.pose ? bas(G) : -1, D.pose ? bas(D) : -1); else { const f = (phase * 2 - Math.floor(phase * 2)) / 2; y = L * (Math.cos(.72) - 1) + s(borne((f - appui) / vol) * Math.PI) * .09 * (calme ? .5 : 1); }
-      lG = [G, D].map(q => q.pose ? 1 : 1 - .3 * s(q.k * Math.PI));
-      const p = jG / .72; v.bGx = -p * .75; v.bDx = p * .75; v.bGz = v.bDz = .10; v.cz = p * .035; v.cy = -p * .10; v.cx = .06; v.tz = -p * .03; v.ty = p * .06; v.tx = -.02; vite = 40;
+      const d = (chemin === undefined ? dt * 1.7 : chemin) / taille; vit += ((dt > 0 ? d / dt : 0) - vit) * (1 - Math.exp(-dt * (d ? 14 : 3)));
+      const r = borne((vit - 1.6) / 1.4), pas = L * (.80 + .14 * r), cadence = Math.max(1.3, Math.min(4, vit / (pas / .5))), foulee = Math.max(pas / .58, vit / cadence), appui = pas / foulee; phase += d / foulee;
+      const pied = i => { const f = phase + i - Math.floor(phase + i); if (f < appui) { const u = f / appui, bout = doux(.6, 1, u); return {z: pas * (.5 - u), y: bout * .045, p: .22 * (1 - doux(0, .18, u)) - bout * .5}; } const k = (f - appui) / (1 - appui); return {z: pas * (doux(0, 1, k) - .5), y: .045 * (1 - k) + s(Math.PI * Math.pow(k, .75)) * L * (.17 + .22 * r), p: -.5 - .45 * r * s(Math.PI * Math.min(1, k * 1.6)) + .72 * doux(.3, 1, k)}; }, G = pied(0), D = pied(.5), p = G.z / pas * 2;
+      const rebond = Math.cos((phase - appui / 2) * Math.PI * 4); v.y = -L * (.10 + .03 * r) + rebond * L * (.025 - .085 * r) * (calme ? .5 : 1); v.gz = G.z; v.gy = G.y; v.gp = G.p; v.dz = D.z; v.dy = D.y; v.dp = D.p;
+      v.bGx = p * (.55 + .25 * r); v.bDx = -p * (.55 + .25 * r); v.bGz = v.bDz = .10; v.eG = v.eD = -.45 - .95 * r; v.cz = p * .03; v.cy = p * (.10 + .08 * r); v.cx = .05 + .11 * r; v.tz = -p * .025; v.ty = -p * .06; v.tx = -.02 - .05 * r; vite = 60;
     } else if (geste === "joie") {
-      const k = tg / DUREE.joie, m = borne(k * 7) * borne((1 - k) * 6), h = Math.abs(s(k * Math.PI * 2)); y = calme ? 0 : h * .20; ec = 1 + (calme ? 0 : (h - .45) * .07); v.bGz = v.bDz = 1.95 * m; v.bGx = v.bDx = -.30 * m; allonge = 1 + .12 * m; v.tx = -.10 * m; v.tz = s(tg * 13) * .07; jG = -h * .20; jD = h * .20; mine = "parle"; oeil = "rieurs"; sour = .02; bouche = 1.12; vite = 26;
+      const k = tg / DUREE.joie, m = borne(k * 7) * borne((1 - k) * 6), h = Math.abs(s(k * Math.PI * 2)), saute = calme ? 0 : h; v.y = calme ? 0 : h * .24 - (1 - h) * .075 * m; v.gy = saute * .25; v.dy = saute * .25; v.gz = saute * -.05; v.dz = saute * .05; v.gp = v.dp = -saute * .55; v.eG = v.eD = -.25; v.ez = .55 * m; ec = 1 + (calme ? 0 : (h - .45) * .04); v.bGz = v.bDz = 1.95 * m; v.bGx = v.bDx = -.30 * m; allonge = 1 + .12 * m; v.tx = -.10 * m; v.tz = s(tg * 13) * .07; mine = "parle"; oeil = "rieurs"; sour = .02; bouche = 1.12; vite = 26;
     } else if (geste === "parle") {
-      const m = borne(tg * 5), a = s(tg * 4.1), b = s(tg * 4.1 + 2.2); v.bGx = -(.55 + .28 * a) * m; v.bDx = -(.55 + .28 * b) * m; v.bGz = (.10 + .16 * borne(a)) * m; v.bDz = (.10 + .16 * borne(b)) * m; v.tx = s(tg * 6.3) * .045; v.tz = s(tg * 2.6) * .06; v.ty = s(tg * 1.7) * .10; v.cz = s(tg * 2.1) * .015;
+      const m = borne(tg * 5), a = s(tg * 4.1), b = s(tg * 4.1 + 2.2); v.bGx = -(.32 + .20 * a) * m; v.bDx = -(.32 + .20 * b) * m; v.eG = -.28 - (.95 + .30 * b) * m; v.eD = -.28 - (.95 + .30 * a) * m; v.bGz = (.10 + .16 * borne(a)) * m; v.bDz = (.10 + .16 * borne(b)) * m; v.tx = s(tg * 6.3) * .045; v.tz = s(tg * 2.6) * .06; v.ty = s(tg * 1.7) * .10; v.cz = s(tg * 2.1) * .015;
       const syl = Math.abs(s(tg * 8.7)) * (.55 + .45 * Math.abs(s(tg * 3.1))); mine = syl > .16 ? "parle" : "sourire"; bouche = .45 + .75 * syl; sour = .012 * (1 + a);
     } else if (geste === "touche") {
-      const k = tg / DUREE.touche, m = s(borne(k * 1.15) * Math.PI); z = -.10 * m; v.cx = -.20 * m; v.tx = -.14 * m; v.tz = calme ? 0 : s(tg * 46) * .06 * (1 - k); v.bGz = v.bDz = .55 * m; v.bGx = v.bDx = -.35 * m; ec = 1 - .05 * m; mine = "moue"; oeil = "clos"; souci = .20; vite = 34;
+      const k = tg / DUREE.touche, m = s(borne(k * 1.15) * Math.PI); z = -.10 * m; v.cx = -.20 * m; v.tx = -.14 * m; v.tz = calme ? 0 : s(tg * 46) * .06 * (1 - k); v.bGz = v.bDz = .55 * m; v.bGx = v.bDx = -.35 * m; v.eG = v.eD = -.28 - .9 * m; v.y = -.05 * m; v.gz = .05 * m; v.dz = .10 * m; v.dp = .3 * m; ec = 1 - .03 * m; mine = "moue"; oeil = "clos"; souci = .20; vite = 34;
     } else if (geste === "fatigue") {
-      v.cx = .13; v.tx = .24 + s(t * 1.5) * .03; v.ty = 0; v.tz = s(t * .8) * .05; v.bGx = v.bDx = -.16; v.bGz = v.bDz = -.02; ec = .985 + s(t * 1.5) * .010; mine = "moue"; oeil = "las"; souci = .26; sour = -.006;
+      v.cx = .13; v.tx = .24 + s(t * 1.5) * .03; v.ty = 0; v.tz = s(t * .8) * .05; v.bGx = v.bDx = -.16; v.bGz = v.bDz = -.02; v.eG = v.eD = -.12; v.y = -.035 + s(t * 1.5) * .008; ec = .99; mine = "moue"; oeil = "las"; souci = .26; sour = -.006;
     } else if (geste === "attaque") {      // il montre du doigt, d'un grand geste : « à toi ! »
-      const k = tg / DUREE.attaque, av = borne(k / .28), fr = borne((k - .28) / .16), re = borne((1 - k) / .28), g = vers(.75 * av, -1.62, fr) * re; v.bDx = g; v.bDz = .10; v.bGx = .35 * fr * re; v.bGz = .22 * re; v.cy = vers(.28 * av, -.34, fr) * re; v.cx = .13 * fr * re; v.ty = -v.cy * .8; z = .10 * fr * re; jG = -.35 * fr * re; jD = .25 * fr * re; mine = "parle"; bouche = .9; sour = -.008; souci = -.10; vite = 45;
+      const k = tg / DUREE.attaque, av = borne(k / .28), fr = borne((k - .28) / .16), re = borne((1 - k) / .28), g = vers(.75 * av, -1.62, fr) * re; v.bDx = g; v.bDz = .10; v.bGx = .35 * fr * re; v.bGz = .22 * re; v.cy = vers(.28 * av, -.34, fr) * re; v.cx = .13 * fr * re; v.ty = -v.cy * .8; z = .10 * fr * re; v.gz = .16 * fr * re; v.dz = -.20 * fr * re; v.dy = .03 * fr * re; v.dp = -.4 * fr * re; v.y = -.055 * fr * re - .03 * av * re; v.eD = vers(-1.0 * av, -.04, fr) * re - .28 * (1 - re); v.eG = -.28 - 1.0 * fr * re; mine = "parle"; bouche = .9; sour = -.008; souci = -.10; vite = 45;
     }
     const q = 1 - Math.exp(-dt * vite); for (const n in pose) pose[n] = vers(pose[n], v[n], q);
-    if (P.crosse) pose.bGz = Math.min(pose.bGz, 1.25);
-    axe.position.set(0, y, z); axe.scale.set(taille / Math.sqrt(ec), taille * ec, taille / Math.sqrt(ec));
+    if (P.crosse) { pose.bGz = Math.min(pose.bGz, 1.25); pose.eG = 0; }
+    axe.position.set(0, 0, z); axe.scale.set(taille / Math.sqrt(ec), taille * ec, taille / Math.sqrt(ec));
+    buste.position.y = P.jambeG.position.y = P.jambeD.position.y = L + pose.y; jambe("jambeG", pose.y, pose.gz, pose.gy, pose.gp); jambe("jambeD", pose.y, pose.dz, pose.dy, pose.dp); plis.brasG.plier(pose.eG, P.crosse ? 0 : -pose.ez); plis.brasD.plier(pose.eD, pose.ez);
     buste.rotation.set(pose.cx, pose.cy, pose.cz); P.tete.rotation.set(pose.tx - pose.cx * .5, pose.ty, pose.tz - pose.cz);
     P.brasG.rotation.set(pose.bGx, 0, -pose.bGz); P.brasD.rotation.set(pose.bDx, 0, pose.bDz); P.brasG.scale.setScalar(allonge); P.brasD.scale.setScalar(allonge);
-    P.jambeG.rotation.x = jG; P.jambeD.rotation.x = jD; P.jambeG.scale.y = lG ? lG[0] : 1; P.jambeD.scale.y = lG ? lG[1] : 1;
     if (P.crosse) P.crosse.quaternion.copy(buste.quaternion).multiply(P.brasG.quaternion).invert();      // le bâton reste droit
-    if (P.couetteG) { const vent = (geste === "marche" ? s(tg * 21) * .10 : souffle * .025) + (y ? -.25 * s(tg * 13) * .5 : 0); bouge = vers(bouge, vent, q); P.couetteG.rotation.set(-pose.tx * .6, 0, -bouge); P.couetteD.rotation.set(-pose.tx * .6, 0, bouge); }
+    if (P.couetteG) { const vent = (geste === "marche" ? s(tg * 21) * .10 : souffle * .025) + (geste === "joie" && !calme ? -.125 * s(tg * 13) : 0); bouge = vers(bouge, vent, q); P.couetteG.rotation.set(-pose.tx * .6, 0, -bouge); P.couetteD.rotation.set(-pose.tx * .6, 0, bouge); }
     // la figure
     const ferme = oeil === "ouvert" || oeil === "las" ? clin < 0 : false, vus = ferme || oeil === "clos" ? "clos" : oeil === "rieurs" ? "rieurs" : "yeux";
     for (const n of ["yeux", "clos", "rieurs"]) visage[n].visible = vus === n;

@@ -261,6 +261,25 @@ Les cinq recettes du « vrai gâteau ». Les quantités ont été lues en extrai
 | Le ptéranodon n’est pas un dinosaure ; pas de dents | confirmé | [Ptéranodon, Vikidia](https://fr.vikidia.org/wiki/Pt%C3%A9ranodon) | extrait |
 | Platéosaure : il y a environ 210 millions d’années | confirmé | [Plateosaurus, Store norske leksikon](https://snl.no/Plateosaurus) | extrait |
 
+### Les vitrines de la rotonde, les couches et les peaux (GR11, GR12)
+
+| Affirmation | Verdict | Source | Lu |
+|---|---|---|---|
+| Tyrannosaure : empreintes d’écailles au cou, au bassin et à la queue ; des plumes ailleurs ? discuté. Décision : le modèle reste en écailles, et le jeu dit que la question est ouverte | confirmé | [Bell et collègues, 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5493735) ; l’avis contraire : [Scientific American](https://www.scientificamerican.com/blog/laelaps/long-live-the-fuzzy-t-rex/) | extrait |
+| Sinosauroptéryx : petit théropode à plumes (filaments), gros comme une dinde ; queue rayée de brun-roux et de blanc (« sans doute » : un spécialiste trouve la preuve mince) | confirmé, avec réserve | [Zhang et collègues, Nature, 2010](https://www.nature.com/articles/nature08740) ; [National Geographic](https://www.nationalgeographic.com/science/article/what-colours-were-dinosaur-feathers) ; [Bristol](https://www.bristol.ac.uk/news/2010/6806.html) | extrait |
+| Sinosauroptéryx : la forme des mèches, la couleur du dos et du ventre | imaginé, dit dans la vitrine | — | — |
+| Tricératops : peau à écailles | confirmé | [Affiche de la GSA, 2025](https://gsa.confex.com/gsa/2025NE/webprogram/Handout/Paper407707/NEGSA%20Poster%20-%20April%202025.pdf) | extrait |
+| Diplodocus : écailles de plusieurs formes | confirmé | [PeerJ, 2021](https://peerj.com/articles/11202) | extrait |
+| Stégosaure : empreintes d’écailles chez un proche cousin, Hesperosaurus | confirmé | [Christiansen et Tschopp, 2010](https://sjg.springeropen.com/counter/pdf/10.1007/s00015-010-0026-0.pdf) | extrait |
+| Ptéranodon : des ptérosaures portaient de fins filaments ; rien trouvé dans nos lectures sur le ptéranodon lui-même. Décision : modèle sans duvet, le jeu dit « peut-être » | confirmé pour les cousins ; plumes ou non, discuté | [Nature, 2022](https://link.springer.com/10.1038/s41586-022-04622-3) ; [Discover](https://www.discovermagazine.com/pterosaur-feathers-deepen-debate-over-their-evolution-1372) | extrait |
+| Platéosaure : sa peau | non cherché ; le jeu n’en dit rien | — | — |
+| Ammonite : cousine des pieuvres et des calmars, chambres remplies de gaz qui l’aident à flotter | confirmé | [BGS](https://www.bgs.ac.uk/discoveringGeology/time/fossilfocus/ammonite.html) ; [UKRI](https://www.ukri.org/news/neutrons-reveal-ammonites-jetted-around-prehistoric-oceans) | extrait |
+| Trilobite : « trois lobes », il vivait avant les dinosaures (ère primaire) | confirmé | [NHM](https://www.nhm.ac.uk/discover/how-trilobites-conquered-prehistoric-oceans.html) ; [AMNH](https://www.amnh.org/explore/ology/ology-cards/037-trilobites?view=modal) | extrait |
+| Œufs de 30 cm, attribués à un animal de 12 m (Hypselosaurus) | confirmé ; l’attribution est une hypothèse, d’où « on pense » | [Guinness World Records](https://www.guinnessworldrecords.com/world-records/70355-largest-dinosaur-eggs) | extrait |
+| Dent de tyrannosaure : 30 cm avec la racine, bords dentelés | confirmé (la couronne seule : environ 15 cm) | [Australian Museum](https://australian.museum/learn/dinosaurs/fact-sheets/tyrannosaurus-rex/) ; [Redpath](https://www.mcgill.ca/redpath/learning-services/resources/dinosaurs/tyrannosaurus-rex) | extrait |
+| Dans des couches non dérangées, la plus profonde est la plus ancienne | confirmé | [NPS](https://home.nps.gov/articles/geologic-principles-superposition-and-original-horizontality.htm) ; [USGS](https://pubs.usgs.gov/gip/fossils/rocks-layers.html) | extrait |
+| Les couleurs et l’épaisseur des quatre couches du bac | inventé, pour qu’on les voie bien | — | — |
+
 ## jeu-3d-safari
 
 | Affirmation | Verdict | Source | Lu |

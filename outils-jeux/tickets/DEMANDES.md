@@ -17,7 +17,7 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Les animaux glissent en marchant | Fait le 27/12 en 3D, puis en 2D : une vraie marche de profil, de face et de dos, pour les compagnons et les Ombres |
 | Expliquer vite le groupe, l'anneau (on ajoute la multiplication) et d'où vient le mot « anneau » | Fait le 27/12 : [E5](E5.md), [K8](FAIT.md) |
 | Académia en volume, des parcours dans chaque bâtiment | Les six bâtiments et le dehors sont faits, une épreuve de poids et un monte-charge devant le Dojo, une balance au Duché, un bac sur une ligne de nombres à Albion, une horloge à régler à Germania, un parterre à planter en rangées au Jardin, un robot à programmer à l'Observatoire ; reste l'essai sur une vraie tablette : [D6](D6.md) |
-| Personnages et animations bien plus beaux, style pour enfants, modèles libres existants ; une 2D plus soignée | Commencé : [D5](D5.md) |
+| Personnages et animations bien plus beaux, style pour enfants, modèles libres existants ; une 2D plus soignée | Fait le 28/12, reste l'essai sur une vraie tablette : [D5](D5.md) |
 | Dire dans les jeux quelle carte approche ou se gagne | Fait le 27/12 : tous les jeux donnent des cartes ([E4](E4.md)) |
 | Cartes très fines ; images par Gemini plus tard | Commencé : [E4](E4.md) |
 | Ranger tous les jeux, sans mélange d'anciens et de nouveaux | Fait le 27/12 : [CARTE](../CARTE.md), et les jeux les plus faibles repris un par un |
