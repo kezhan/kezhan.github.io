@@ -115,7 +115,11 @@ function porteDuChef(regionId){
   const accueil = w ? `« ${w.mot} »${sensADire(w) ? ` : c'est « ${w.sens} », en ${w.nom} !` : ""} ` : "", langue = w ? {langue: w.langue} : {};
   if (P().age <= 5) return dialogue(nom, boss, [`${accueil}🔓 La porte est ouverte : le ${r.boss} t'attend !`],
     [{texte: "⚔️", classe: "epees", aide: "Entrer", dit: "Touche les épées pour entrer !", action: entrer}], {quitter: true, ...langue});
-  dialogue(nom, boss, [`${accueil}🔓 La porte s'ouvre… Le ${r.boss} t'attend derrière !`], [
+  // one chief can be listened to first (js/jeu/parler_chef.js): one more button, after the usual two
+  const parler = typeof peutParlerAuChef === "function" && peutParlerAuChef(regionId), doux = typeof chefAdouci === "function" && chefAdouci(regionId);
+  const revenu = !doux && typeof chefCompris === "function" && chefCompris(regionId);
+  dialogue(nom, boss, [`${accueil}🔓 La porte s'ouvre… ` + (doux ? `Le ${r.boss} t'a écouté : il se battra moins fort.` : revenu ? "« Tu es revenu, comme promis ! »" : `Le ${r.boss} t'attend derrière !`)], [
     {texte: "⚔️ Entrer", dit: "Touche Entrer pour le combattre,", action: entrer},
-    {texte: "↩️ Pas maintenant", dit: "ou Pas maintenant pour rester ici.", action: () => {}}], {quitter: true, ...langue});
+    {texte: "↩️ Pas maintenant", dit: parler ? "Pas maintenant pour rester ici," : "ou Pas maintenant pour rester ici.", action: () => {}},
+    ...(parler ? [{texte: "Lui parler", dit: "ou Lui parler, pour comprendre.", action: () => parlerAuChef(regionId, entrer)}] : [])], {quitter: true, ...langue});
 }

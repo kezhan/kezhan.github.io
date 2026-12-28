@@ -27,6 +27,8 @@ const ETINCELLES_JUSTE = 2;
 async function lancerCombat(regionId, boss, vue0 = null){
   const region = regionDe(regionId), c = actif(), p = P(), petit = p.age <= 5;
   const o = ombre(region, boss, vue0); o.pv = o.pvMax;
+  const doux = boss && typeof chefAdouci === "function" && chefAdouci(regionId);   // the chief who was listened to (js/jeu/parler_chef.js)
+  if (doux) o.pv -= o.coup;
   // its region's colours (gold when shining); its other poses once it has come into the arena
   if (!boss) o.cle = ombreTeinte(o.espece, regionId, {brillante: o.brillante, ensuite: 1200});
   if (o.brillante) { albumDe(p).brillantes[o.espece] = true; sauver(); }        // met: it shines in the album
@@ -61,7 +63,8 @@ async function lancerCombat(regionId, boss, vue0 = null){
     // box with its meaning in small, one second more; the reading of the attacks waits for the word (apresRedit), and
     // the Sage's tip waits 3 s at most so that it does not cut it
     const couleur = boss || typeof couleurOmbre !== "function" ? null : couleurOmbre(regionId);
-    const intro = boss ? `${region.icone} ${o.nom} apparaît ! C'est le chef de la maison !`
+    const intro = doux ? `${region.icone} ${o.nom} baisse un peu ses griffes. Mais il tient encore la bulle !`
+      : boss ? `${region.icone} ${o.nom} apparaît ! C'est le chef de la maison !`
       : `${region.icone} ${region.nom} : une Ombre ${couleur ? couleur.elle + " " : ""}approche, ${o.nom} !`;
     await messageCombat(intro, 1800, 6000);   // said to its end before the choice is read (6 s at most, or a touch)
     if (couleur && !abandon()) {
