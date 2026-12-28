@@ -30,7 +30,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## Mathématiques et logique
 
 ## Sciences
-- [H8](tickets/H8.md) Les grandes découvertes
 
 ## Culture, au-delà du programme
 - [H4](tickets/H4.md) Philosophie
@@ -60,6 +59,9 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [A19](tickets/A19.md) Écrire sur une vraie feuille, et la prendre en photo
+- [H17](tickets/H17.md) Les grandes découvertes, la suite : Darwin, Pasteur, Zhang Heng, Wegener
+- [M7](tickets/M7.md) Les grandes découvertes : relire les faits dits de mémoire
 - [P13](tickets/P13.md) Cahier : de plus grandes figures sur tablette
 - [GR17](tickets/GR17.md) La scène, plus loin : visages vus d’en bas, vraies marionnettes, d’autres danses
 - [M6](tickets/M6.md) La scène : faire relire les six danses par des personnes qui les dansent
@@ -73,5 +75,4 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [K20](tickets/K20.md) Le fil des années : relire les programmes officiels, puis le collège
 - [GR10](tickets/GR10.md) Les animaux du safari vus de près
 - [GR6](tickets/GR6.md) Philosophie : cinq portraits à poser
-- [Q4](tickets/Q4.md) Les deux sites d'anglais : tout se dit, et se réécoute
 - [D7](tickets/D7.md) La mise en page sur un téléphone tenu debout
