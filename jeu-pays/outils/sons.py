@@ -1,11 +1,11 @@
-# Les hymnes : les enregistrements du United States Navy Band (domaine public, voir SOURCES.md), raccourcis, et leur forme pour le dessin.
-# python3 outils/sons.py <dossier des .ogg>  ->  sons/xx.mp3 et ondes.js
+# Les hymnes : ceux que rejoue outils/rejouer.py, et celui du Luxembourg (enregistrement du United States Navy Band, domaine public). Raccourcis, avec leur forme pour le dessin.
+# python3 outils/sons.py <dossier des .wav et .ogg>  ->  sons/xx.mp3 et ondes.js
 import subprocess, sys, struct, os, json
 ICI=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); D=sys.argv[1]
 COUPE=json.load(open(os.path.join(ICI,'outils','sons.json')))      # { code: [début, durée] } en secondes
 o={}
 for k,(a,d) in COUPE.items():
-    f=os.path.join(D,k+'.ogg')
+    f=next((os.path.join(D,k+x) for x in('.wav','.ogg') if os.path.exists(os.path.join(D,k+x))),'')
     if not os.path.exists(f): print('absent',k); continue
     out=os.path.join(ICI,'sons',k+'.mp3')
     subprocess.run(['ffmpeg','-v','error','-y','-ss',str(a),'-t',str(d),'-i',f,'-ac','1','-ar','32000','-af',f'loudnorm=I=-18:TP=-2,afade=t=in:d=0.1,afade=t=out:st={d-2.5}:d=2.5','-b:a','56k','-map_metadata','-1',out],check=True)

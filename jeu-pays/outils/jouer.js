@@ -2,7 +2,7 @@
 // node jeu-pays/outils/jouer.js [LxH] [--age=5|8|11] [--seul=nl-lu,id-mc] [--captures=DOSSIER] [--reste] : un robot fait les voyages du premier au dernier écran avec de vrais gestes (glisser, toucher puis toucher, tirer), se trompe exprès, et regarde chaque écran.
 // --reste : clavier, son, musique, mémoire abîmée ou refusée, points du joueur, retour en arrière. Sans rien : quatre tailles, trois âges, puis le reste. Donner taille et âge pour rester sous la minute.
 'use strict';
-const path = require('path'), C = require('../../outils-jeux/tous.js'), V = require('../paires.js'), arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').slice(k.length + 3), D = arg('captures'), SEUL = arg('seul'), Q = process.argv.find(a => /^\d+x\d+$/.test(a)); let n = 0, ko = 0, tourne = 0;
+const path = require('path'), C = require('../../outils-jeux/tous.js'), V = ['drapeaux', 'terres', 'ondes', 'dessins', 'icones', 'monde', 'gestes', 'scenes', 'scenes2', 'paires', 'paires2'].reduce((_, f) => require('../' + f + '.js'), global.window = global), arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').slice(k.length + 3), D = arg('captures'), SEUL = arg('seul'), Q = process.argv.find(a => /^\d+x\d+$/.test(a)); let n = 0, ko = 0, tourne = 0;
 const LISTE = V.liste.filter(x => !SEUL || SEUL.split(',').includes(x.id)), ok = (v, t) => { n++; if (!v) { ko++; console.log('✗ ' + t); } };
 async function ouvrir(nav, l, h, base, o = {}) {
   const c = await nav.newContext({ viewport: { width: l, height: h }, hasTouch: true }), p = await c.newPage(), t = l + 'x' + h + ' ' + (o.nom || ''); p.setDefaultTimeout(9000);

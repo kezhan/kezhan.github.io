@@ -3,7 +3,7 @@
    python3 jeu-pays/outils/drapeaux.py DOSSIER      DOSSIER contient nl.svg, lu.svg… (dossier svg de ce dépôt)"""
 import json, os, re, sys
 D = sys.argv[1]; ICI = os.path.dirname(os.path.abspath(__file__))
-LISTE = ('nl lu id mc pl no is td ro au nz sn ml '                      # les paires
+LISTE = ('nl lu id mc pl no is td ro au nz sn ml jp ca ch at lv pe ge '                      # les paires
          'dk se fi gb fj tv et gh gn cm bj bf cg gw tg st fr it ie be ru si sk cz bg rs hr jo ae kw ps ye sd tr tn dz pk az my co ec ve hn sv ni gt cr').split()
 out, gros = {}, []
 for k in LISTE:

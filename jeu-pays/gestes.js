@@ -41,7 +41,7 @@
       var H = g.G, x = g.x, y = g.y, wa = H * D.ratio(q.a), wb = H * D.ratio(q.b), cx = x + wa * e.k;
       s += a(x, y, dr(q.b, H, true)) + '<clipPath id="rideau"><rect x="' + x + '" y="' + (y - 4) + '" width="' + D.n(wa * e.k) + '" height="' + (H + 8) + '"/></clipPath><g clip-path="url(#rideau)">' + a(x, y, dr(q.a, H, true)) + '</g>';
       s += toucher('rien', r(x, y, Math.max(wa, wb), H, 0, 'transparent', 0), 'les deux drapeaux');
-      q.diff.forEach(function (d, i) { var z = d.z, X = x + z[0] * wb, l = (z[2] - z[0]) * wb, Y = y + z[1] * H, h = (z[3] - z[1]) * H; if (l < 48) { l = 48; } if (h < 44) { Y -= (44 - h) / 2; h = 44; } if (e.vus.indexOf(i) < 0) s += toucher('d' + i, r(X, Y, l, h, 0, 'transparent', 0), 'ici'); });
+      q.diff.forEach(function (d, i) { var z = d.z, X = x + z[0] * wb, l = (z[2] - z[0]) * wb, Y = y + z[1] * H, h = (z[3] - z[1]) * H; if (l < 48) { l = 48; } if (h < 44) { Y -= (44 - h) / 2; h = 44; } if (e.vus.indexOf(i) < 0) s += toucher('d' + i, r(X, Y, l, h, 0, 'transparent', 0) + (d.aussi || []).map(function (u) { return r(x + u[0] * wb, y + u[1] * H, (u[2] - u[0]) * wb, (u[3] - u[1]) * H, 0, 'transparent', 0); }).join(''), 'ici'); });
       q.diff.forEach(function (d, i) { if (e.vus.indexOf(i) < 0) return; var z = d.z, X = x + z[0] * wb, l = (z[2] - z[0]) * wb; s += r(X - 3, y + z[1] * H - 3, l + 6, (z[3] - z[1]) * H + 6, 8, 'none', 5, ' style="stroke:#ffd34d"') ; });
       q.diff.forEach(function (d, i) { if (e.vus.indexOf(i) < 0) return; var z = d.z, m = borne(S.w / 24, 15, 22), l = d.mot.length * m * 0.56 + 18, X = borne(x + (z[0] + z[2]) / 2 * wb, l / 2 + 6, S.w - l / 2 - 6); s += etiquette(X, borne(d.haut ? y - m * 1.1 : y + (z[1] + z[3]) / 2 * H, m, S.h - m), d.mot, m, '#ffe48c'); });
       s += '<path d="M' + D.n(cx) + ' ' + (y - 8) + 'V' + D.n(y + H + 14) + '" stroke="#1d2440" stroke-width="3" stroke-dasharray="5 6"/>' + poignee('rideau', borne(cx, 26, S.w - 26), y + H + 26, c(0, 0, 21, '#ffd34d') + p('M-5-6l-6 6l6 6M5-6l6 6l-6 6', '', 3.400), 'le rideau');
@@ -50,7 +50,7 @@
     lacher: function (q, e, P, z, Z) { e.pose = true; Z.bruit('pose'); Z.dit(q.trouve); },
     touche: function (q, e, g, Z) {
       if (g === 'rien') { Z.bruit('non'); return Z.dit(aider(e, q.indice)); } var i = +g.slice(1); if (e.vus.indexOf(i) >= 0) return; e.vus.push(i); Z.bruit('droit');
-      if (e.vus.length === q.diff.length) Z.fini(q.oui); else Z.dit(q.diff[i].dit + ' ' + (q.encore || 'Il y a encore autre chose.'));
+      if (e.vus.length === q.diff.length) { e.k = q.mi === undefined ? 0.5 : q.mi; Z.fini(q.oui); } else Z.dit(q.diff[i].dit + ' ' + (q.encore || 'Il y a encore autre chose.'));
     },
     tire: function (q, e, nom, x, y, S) { var g = placeDrap(q, S), wa = g.G * D.ratio(q.a); e.k = borne((x - g.x) / wa, 0, 1); return e.k; },
     pas: function (q, e, nom, d) { e.k = borne(e.k + d * 0.1, 0, 1); },
@@ -117,7 +117,7 @@
       Z.anime(140 * (N - n0) + 200, function (u) { var m = Math.min(N, n0 + Math.floor(u * (N - n0) + 0.001)); if (m > e.n) { e.n = m; Z.bruit('pose'); } }, function () { e.n = N; Z.fini(verdictFois(q, e)); });
     },
     dessin: function (q, e, S) {
-      var v = deuxPays(q.g, q.m, S), A = T.pays[q.g], B = T.pays[q.m], i, s = '<rect width="' + S.w + '" height="' + S.h + '" fill="url(#gCarte)"/><g transform="' + v.pA + '">' + terre(A, '#f7efda', v.k), N = A.tuiles.length;
+      var v = deuxPays(q.g, q.m, S), A = T.pays[q.g], B = T.pays[q.m], i, s = '<rect width="' + S.w + '" height="' + S.h + '" fill="#cfe6df"/><g transform="' + v.pA + '">' + terre(A, '#f7efda', v.k), N = A.tuiles.length;
       for (i = 0; i < e.n; i++) s += '<path d="' + A.tuiles[i] + '" fill="' + (i === N - 1 ? 'url(#gHachure)' : TONS[i % TONS.length]) + '" stroke="' + E + '" stroke-width="' + (1.6 / v.k).toFixed(3) + '" stroke-linejoin="round"/>'; s += '</g>';
       var m = borne(S.w / 26, 15, 21), n = Math.min(e.n, N - 1), bx = S.w - 24 - Math.max(v.b1 / 2, 44); s += zone('grand', Math.max(0, v.A[0] + A.b[0] * v.k), Math.max(0, v.A[1] + A.b[1] * v.k), v.a1, v.a2, q.ng) + etiquette(borne(v.A[0] + (A.b[0] + A.b[2]) / 2 * v.k, 60, S.w - 60), Math.max(m, v.A[1] + A.b[1] * v.k + (S.large ? 4 : 8)), q.ng, m);
       if (e.n) s += c(S.large ? 40 : 36, S.large ? 40 : S.h - 40, 28, '#ffd34d') + t(S.large ? 40 : 36, (S.large ? 40 : S.h - 40) + 10, 29, n);
@@ -132,10 +132,10 @@
 
   /* ---------- les gens : un point, tant d'habitants ; on imagine d'abord, puis on voit ---------- */
   var POINTS = {};
-  function semer(k, N) {      // des points à l'intérieur du pays, toujours les mêmes
+  function semer(k, N, vide) {      // des points à l'intérieur du pays, toujours les mêmes ; vide : [ordonnée, part] : au nord de cette ligne (le désert), presque personne
     var id = k + N; if (POINTS[id]) return POINTS[id]; var P = T.pays[k], g = 7, l = [], cv = typeof document !== 'undefined' && document.createElement('canvas').getContext('2d'), d = cv && new Path2D(P.d), w = cv && P.eau && new Path2D(P.eau), W = P.b[2] - P.b[0], H = P.b[3] - P.b[1], q = 0; if (!cv) return [];
     function al() { g = g * 16807 % 2147483647; return g / 2147483647; }
-    var ec = Math.sqrt(W * H / Math.max(N, 1)) * 0.42; while (l.length < N && q++ < N * 400) { var x = P.b[0] + al() * W, y = P.b[1] + al() * H; if (q % 900 === 0) ec *= 0.85; if (!cv.isPointInPath(d, x, y) || w && cv.isPointInPath(w, x, y)) continue; if (l.some(function (z) { return Math.abs(z[0] - x) < ec && Math.abs(z[1] - y) < ec; })) continue; l.push([x, y]); }
+    var ec = Math.sqrt(W * H / Math.max(N, 1)) * 0.42; while (l.length < N && q++ < N * 400) { var x = P.b[0] + al() * W, y = P.b[1] + al() * H; if (q % 900 === 0) ec *= 0.85; if (vide && y < vide[0] && al() > vide[1]) continue; if (!cv.isPointInPath(d, x, y) || w && cv.isPointInPath(w, x, y)) continue; if (l.some(function (z) { return Math.abs(z[0] - x) < ec && Math.abs(z[1] - y) < ec; })) continue; l.push([x, y]); }
     return POINTS[id] = l;
   }
   G.gens = {
@@ -143,9 +143,9 @@
     boutons: function (q, e) { return e.ph === 0 ? [{ i: 0, mot: 'C’est mon idée', off: e.x < 0.02 }] : []; },
     presse: function (q, e, i, Z) { if (e.ph !== 0 || e.x < 0.02) return; e.ph = 1; e.idee = Math.round(e.x * q.max); verser(q, e, Z); },
     dessin: function (q, e, S) {
-      var bas = e.ph === 0 ? 74 : 40, v = deuxPays(q.g, q.m, S, bas), A = T.pays[q.g], B = T.pays[q.m], n = Math.round(e.x * q.max), rd = borne(S.w / 170, 2.3, 4.4), s = '<rect width="' + S.w + '" height="' + S.h + '" fill="url(#gCarte)"/>';
+      var bas = e.ph === 0 ? 74 : 40, v = deuxPays(q.g, q.m, S, bas), A = T.pays[q.g], B = T.pays[q.m], n = Math.round(e.x * q.max), rd = borne(S.w / 170, 2.3, 4.4), s = '<rect width="' + S.w + '" height="' + S.h + '" fill="#cfe6df"/>';
       function pays(P, tr, O, pts) { return '<g transform="' + tr + '">' + terre(P, '#f7efda', v.k) + '</g><g fill="#d9472f">' + pts.map(function (z) { return '<circle cx="' + D.n(O[0] + z[0] * v.k) + '" cy="' + D.n(O[1] + z[1] * v.k) + '" r="' + rd + '"/>'; }).join('') + '</g>'; }
-      var nm = e.ph === 2 || e.ph === 3 && e.attend ? 0 : q.pm; s += pays(A, v.pA, v.A, semer(q.g, q.max).slice(0, n)) + pays(B, v.pB, v.B, semer(q.m, q.pm).slice(0, nm));
+      var nm = e.ph === 2 || e.ph === 3 && e.attend ? 0 : q.pm; s += pays(A, v.pA, v.A, semer(q.g, q.max, q.vide).slice(0, n)) + pays(B, v.pB, v.B, semer(q.m, q.pm).slice(0, nm));
       var m = borne(S.w / 26, 15, 21), xb = v.B[0] + (B.b[0] + B.b[2]) / 2 * v.k, yb = v.B[1] + B.b[3] * v.k + m * 1.1, xa = borne(v.A[0] + (A.b[0] + A.b[2]) / 2 * v.k, 60, S.w - 60), ya = Math.max(m, v.A[1] + A.b[1] * v.k + (S.large ? 4 : 8));
       s += etiquette(xa, ya, q.ng, m) + etiquette(S.large ? borne(xb, 0, S.w - q.nm.length * m * 0.28 - 14) : xb, yb, q.nm, m);
       if (e.ph === 2 || e.ph === 3) { s += toucher('g', r(Math.max(0, v.A[0] + A.b[0] * v.k), Math.max(0, v.A[1] + A.b[1] * v.k), v.a1, v.a2, 18, 'transparent', 0), q.ng) + toucher('m', r(xb - Math.max(30, v.b1 / 2 + 6), v.B[1] + B.b[1] * v.k - 6, Math.max(60, v.b1 + 12), Math.max(60, v.b2 + 34), 18, 'transparent', 0), q.nm); }
