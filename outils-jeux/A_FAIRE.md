@@ -50,6 +50,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR35](tickets/GR35.md) Jouer ensemble : faire relire les instruments du monde
 - [H24](tickets/H24.md) « Et avec tes briques ? » : les jeux continuent sur la table
 - [H25](tickets/H25.md) Le sport : on ne le voit pas, et il peut dire bien plus
 - [H26](tickets/H26.md) Programmer avec des briques et un moteur
@@ -68,7 +69,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [W3](tickets/W3.md) La langue des signes et le braille : parler avec les mains, lire avec les doigts
 - [W5](tickets/W5.md) Mon corps est à moi : dire non, demander, et les secrets qu’il faut dire
 - [H19](tickets/H19.md) Les grandes découvertes : de vrais portraits
-- [GR19](tickets/GR19.md) Jouer ensemble : les instruments de chaque pays
 - [GR18](tickets/GR18.md) La scène : un haka, avec des personnes maories
 - [M7](tickets/M7.md) Les grandes découvertes : relire les faits dits de mémoire
 - [M6](tickets/M6.md) La scène : faire relire les huit danses par des personnes qui les dansent
