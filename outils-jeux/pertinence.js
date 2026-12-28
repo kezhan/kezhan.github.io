@@ -23,7 +23,7 @@ function lotDe(d, n) { var h = 0; for (var i = 0; i < d.length; i++) h = (h * 31
 function pages() {
   var liste = {}, textes = {}, tete = '/* Fait par « node outils-jeux/pertinence.js --ecrire » d’après outils-jeux/pertinence/. Ne pas corriger ici : corriger la fiche du jeu. */\n';
   function lignes(nom, o) { return tete + 'window.' + nom + ' = {\n' + Object.keys(o).map(function (d) { return JSON.stringify(d) + ': ' + JSON.stringify(o[d]); }).join(',\n') + '\n};\n'; }
-  jeux.filter(function (d) { return fiches[d]; }).sort().forEach(function (d) { var x = fiches[d]; liste[d] = x.avec; textes[d] = [x.pourquoi, x.parent || '', x.ensemble || [], x.soir === false ? 0 : 1]; });
+  jeux.filter(function (d) { return fiches[d]; }).sort().forEach(function (d) { var x = fiches[d]; liste[d] = x.avec; textes[d] = [x.pourquoi, x.parent || '', x.ensemble || [], x.soir === false || x.verdict === 'reprendre' ? 0 : 1]; });
   return { 'avec-liste.js': lignes('AVEC_LISTE', liste), 'avec-textes.js': lignes('AVEC_TEXTES', textes) };
 }
 var lot = (args.filter(function (a) { return /^--lot=/.test(a); })[0] || '').match(/^--lot=(\d+)\/(\d+)$/);

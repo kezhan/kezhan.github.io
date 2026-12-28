@@ -1,0 +1,21 @@
+/* « Jouer ensemble » : la page des parents */
+ul { list-style: none; margin: 0; padding: 0; }
+.qui { margin-bottom: 16px; } .qui button[aria-pressed="true"], #choix button[aria-pressed="true"] { background: var(--or); }
+.qui svg, .qui img { width: 34px; height: 38px; object-fit: contain; }
+.titre { justify-content: space-between; margin-bottom: 14px; } .titre h2 { margin: 0; }
+#idees { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+#idees li { display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; background: #fff; }
+#idees img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #bfe3f2; }
+#idees .mots { display: flex; flex-direction: column; flex: 1; gap: 8px; padding: 12px 16px 16px; }
+#idees h3 { margin: 0; font-size: 21px; line-height: 1.15; } #idees p { margin: 0; font-size: 17px; line-height: 1.32; }
+#idees .vous { padding: 10px 12px; border-radius: 14px; background: #fff1d2; } #idees .vous b { display: block; font-size: 15px; }
+#idees .bouton { margin-top: auto; }
+#choix { margin-bottom: 10px; } #choix .avec { font-size: 17px; color: inherit; }
+#liste li { border-top: 2px solid #eadfc8; } #liste li:first-child { border-top: 0; }
+#liste a { display: grid; grid-template-columns: 112px 1fr; gap: 2px 14px; align-items: start; padding: 12px 0; color: inherit; text-decoration: none; }
+#liste img { grid-row: 1 / 4; width: 112px; height: 63px; border-radius: 12px; object-fit: cover; background: #bfe3f2; }
+#liste b { font-size: 19px; line-height: 1.2; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } #liste span { font-size: 16px; line-height: 1.32; } #liste .deux { color: #8a4b08; }
+@media (max-width: 899px) { #idees { grid-template-columns: 1fr; } }
+@media (min-width: 560px) and (max-width: 899px) { #idees li { flex-direction: row; } #idees img { width: 40%; flex: none; aspect-ratio: auto; } }
+@media (max-width: 559px) { #liste a { grid-template-columns: 84px 1fr; } #liste img { width: 84px; height: 56px; } #choix button { flex: 1 1 100%; justify-content: flex-start; } .titre button { width: 100%; } }
+#choix u { text-decoration: none; opacity: .75; }
