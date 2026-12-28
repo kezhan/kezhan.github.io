@@ -25,7 +25,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [P7](tickets/P7.md) Luxembourg, Angleterre, Chine
 - [P10](tickets/P10.md) Corriger les anciennes sources
 - [P5](tickets/P5.md) Safari, Abeilles, Sentier : choisir les lignes
-- [W1](tickets/W1.md) Penser à tout : ce qui manque encore
 
 ## Mathématiques et logique
 
@@ -52,6 +51,13 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [W2](tickets/W2.md) Le cahier de l’école : les lignes d’éducation civique, du CP au CM2
+- [W3](tickets/W3.md) La langue des signes et le braille : parler avec les mains, lire avec les doigts
+- [W4](tickets/W4.md) L’eau sans danger : la baignade et le savoir-nager
+- [W5](tickets/W5.md) Mon corps est à moi : dire non, demander, et les secrets qu’il faut dire
+- [W6](tickets/W6.md) L’image était-elle bien de ce jour-là ? Une enquête entière
+- [W7](tickets/W7.md) La petite boutique : ce que cela coûte, le prix, ce qui reste, et mettre de côté
+- [W8](tickets/W8.md) Habiter : la ville, le bord de mer, la campagne, la montagne
 - [K35](tickets/K35.md) Les lieux où l'on va : jouer, grimper, essayer des métiers
 - [K36](tickets/K36.md) Derrière les livres et les jeux qu'on aime
 - [M9](tickets/M9.md) Les grandes cartes : relire les faits dits de mémoire
