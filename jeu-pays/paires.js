@@ -1,4 +1,4 @@
-/* Les voyages. Un voyage : { id, a, b, titre, pas: [six pas { nom, etapes }] } ; une étape : un geste de gestes.js et ses données.
+/* Les voyages. Un voyage : { id, a, b, titre, pas: [six pas { nom, etapes }, et un septième ajouté par compare.js] } ; une étape : un geste de gestes.js et ses données.
  * Un texte écrit en liste va du plus simple au plus fouillé : [on montre, on lit un peu, on cherche les raisons]. min / max : pour quels niveaux l'étape existe.
  * « suite » : la question qui donne envie d'aller plus loin ; elle est écrite sur le bouton. Chaque fait et son année : SOURCES.md. */
 (function (R) {

@@ -9,6 +9,7 @@
     { "ou": "Accueil", "quoi": "six paires de drapeaux, sans rien qui les relie", "fait": "une carte du monde montre d’abord sept familles ; chaque famille a sa raison, et mène à un voyage" },
     { "ou": "Familles de couleurs", "quoi": "des couleurs communes peuvent faire croire à une parenté (Roumanie et Colombie, Suisse et Danemark)", "fait": "dit dans le jeu : une famille, c’est une histoire en commun, pas une couleur" },
     { "ou": "Croissant", "quoi": "le croissant passe souvent pour le signe de tous les pays musulmans, et pour né avec l’islam", "fait": "le jeu dit qu’il est plus ancien, et que beaucoup de ces pays n’en ont pas" },
+    { "ou": "Comparer les deux pays", "quoi": "on voyait les différences pas à pas, jamais d’un seul regard, et le lien se perdait", "fait": "un septième pas : la carte (une ou deux selon la distance), un tableau où l’enfant parie « pareil ou pas pareil », puis le lien" },
     { "ou": "Sources", "quoi": "lues par extraits, jamais en entier : les sites sont fermés à la séance", "fait": "dit en tête de SOURCES.md ; une relecture entière reste à faire" },
     { "ou": "Hymnes", "quoi": "les plus petits écouteront-ils quarante secondes ?", "fait": "la question arrive pendant l’écoute ; seul un vrai enfant tranchera" }
   ] }
