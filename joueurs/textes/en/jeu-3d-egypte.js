@@ -86,5 +86,7 @@ var T = {
   Object.keys(N).forEach(function (k) { T[k] = N[k]; (LE[k] || '').split('').forEach(function (l) { T[k.charAt(0).toUpperCase() + k.slice(1) + ' : ' + l + '.'] = 'The' + N[k].slice(3) + ': ' + l + '.'; }); });
   ['L', 'P', 'O'].forEach(function (l) { T['Dans Cléopâtre aussi, il y a un ' + l + '.'] = 'There’s ' + (l === 'P' ? 'a ' : 'an ') + l + ' in Cleopatra too.'; }); delete T['Dans Cléopâtre aussi, il y a un {=x}.'];
 
-  Langues.textes('en', 'jeu-3d-egypte', T, { composes: ['^Ça, c’est une? (carré|triangle|rond|rectangle|étoile) :', '^Cherche le (carré|triangle) :', '^Regarde en haut, dans Ptolémée', '^C’est trop (grand|petit) : combien', '^Dans Cléopâtre aussi'] });
+  T['Après'] = 'After'; T.Mission = 'Mission'; T.OK = 'OK';
+
+  Langues.textes('en', 'jeu-3d-egypte', T, { composes: ['^(Mission|OK|Après)$', '^Ça, c’est une? (carré|triangle|rond|rectangle|étoile) :', '^Cherche le (carré|triangle) :', '^Regarde en haut, dans Ptolémée', '^C’est trop (grand|petit) : combien', '^Dans Cléopâtre aussi'] });
 })();
