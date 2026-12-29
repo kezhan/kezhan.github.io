@@ -31,7 +31,7 @@ Langues.textes('en', 'page-missions', {
   "Tu as déjà beaucoup de vœux": "You already have lots of wishes", "Enlève un vœu auquel tu tiens moins, puis recommence.": "Take away a wish you care about less, then try again.",
   "Ton vœu est noté !": "Your wish is written down!", "Montre-le à un grand : il dira combien de points il faut, et pour quand.": "Show it to a grown-up: they’ll say how many points it takes, and when it’s for.",
   "Ton vœu est noté ! Montre-le à un grand.": "Your wish is written down! Show it to a grown-up.",
-  "Gagnés dans les jeux": "Earned in the games", "Gagnés en vrai": "Earned in real life", "Donnés par un parent": "Given by a parent", "Dépensés": "Spent", "Perdus": "Lost", "Il me reste": "I have left",
+  "Prêtés en caution : ils reviennent": "Left as a deposit: they come back", "Gagnés dans les jeux": "Earned in the games", "Gagnés en vrai": "Earned in real life", "Donnés par un parent": "Given by a parent", "Dépensés": "Spent", "Perdus": "Lost", "Il me reste": "I have left",
   "J’ai gagné {n}, il est sorti {n2} : {n3} − {n4} = {n5}.": "I earned {n}, and {n2} went out: {n3} − {n4} = {n5}.", "J’ai gagné {n}, rien n’est sorti : {n2} − {n3} = {n4}.": "I earned {n}, and nothing went out: {n2} − {n3} = {n4}.",
   "Aujourd’hui": "Today", "Hier": "Yesterday", "Rien encore. Joue, ou fais une mission en vrai !": "Nothing yet. Play, or do a real-life mission!",
   "Montre-le à un grand : c’est lui qui dit oui.": "Show it to a grown-up: they’re the one who says yes.", "Montre-le à un grand.": "Show it to a grown-up.",

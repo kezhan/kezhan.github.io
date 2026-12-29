@@ -216,7 +216,7 @@
   function louer(id, prix, gage, motif) {
     var a = null, b = null; prix = Math.max(0, entier(prix)); gage = Math.max(0, entier(gage));
     if (!S || !un(id) || !(prix + gage) || caution(id) || compte(id).solde < prix + gage) return null;
-    if (prix && !(a = mouvement(id, -prix, 'moins', motif, { u: 'achat', j: JEU }))) return null;
+    if (prix && !(a = mouvement(id, -prix, 'moins', motif || 'Voiture en libre-service', { u: 'achat', j: JEU }))) return null;
     if (gage && !(b = mouvement(id, -gage, 'moins', 'Caution de la voiture : elle revient au retour', { u: 'caution', j: JEU }))) { if (a) annuler(id, a.n); return null; }
     return { prix: prix, caution: gage, n: b ? b.n : 0, solde: compte(id).solde };
   }

@@ -1,5 +1,6 @@
 /* Ce que toutes les pages montrent : les boutons des jeux, joueurs.js, plan.js, creuser.js, fil.js. Un jeu qui veut dire autrement un de ces mots l'écrit dans son propre fichier. */
 Langues.textes('en', 'commun', {
+  "Voiture en libre-service": "Self-service car", "Caution de la voiture : elle revient au retour": "Deposit for the car: it comes back when the car does", "Caution rendue : la voiture est bien rentrée": "Deposit returned: the car is safely back", "Caution : une partie gardée, des erreurs pas rattrapées": "Deposit: part of it kept, for mistakes not made good", "Caution rendue : la voiture est rentrée toute seule": "Deposit returned: the car went home by itself",
   "Et avec tes briques ?": "And with your bricks?",
   "Jeux": "Games", "← Jeux": "← Games", "Les jeux": "The games", "Retour aux jeux": "Back to the games", "Tous les jeux": "All the games",
   "Accueil": "Home", "Revenir à l’accueil": "Back to the start", "Retour à l’accueil": "Back to the start", "Retour": "Back",
