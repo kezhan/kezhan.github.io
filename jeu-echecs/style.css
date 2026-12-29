@@ -334,3 +334,5 @@ body[data-age="9"] #etapes { gap: 7px; } body[data-age="9"] .etape { padding-top
 /* l’entrée du moment « comprendre l’autre » (autre.html) */
 .choix .versAutre { display: inline-flex; align-items: center; gap: 8px; color: var(--encre); text-decoration: none; } body[data-age="4"] .versAutre { display: none; }
 @media (max-width: 480px) { #carte .choix { gap: 8px; flex-wrap: nowrap; } #carte .choix button, #carte .choix a { min-height: 48px; padding: 0 12px; font-size: .95rem; white-space: nowrap; } }
+/* téléphone debout, en plein défi : le retour se réduit à sa flèche, sinon le bouton du son sort de l'écran */
+@media (max-aspect-ratio: 1/1) and (max-width: 480px) { body[data-ecran="jeu"] #retour { font-size: 0; padding: 0; justify-content: center; } body[data-ecran="jeu"] #retour::before { content: "←"; font-size: 1.3rem; } #barre > * { flex: 0 0 auto; } }
