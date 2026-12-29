@@ -19,6 +19,8 @@ export function Sol(v) {
     if (l) for (let i = 0; i < l.length; i++) if (l[i] > r && l[i] < r + 2.2) { r = l[i]; i = -1; } return r;
   }
   const sur = (x, z, y) => { for (const p of v.ponts) if (dedans(p, x, z) && abs(tablier(p, x, z) - y) < 1.4) return p; return null; };
+  // is there a building between two places ? (two lines, so that a corner does not hide somebody by half)
+  const masque = (x, z, X, Z) => { const d = hypot(X - x, Z - z) || 1, u = (X - x) / d, w = (Z - z) / d; for (const k of [-.7, .7]) { let mur = 0; for (let s = 2; s < d - .5 && mur < 2; s += 1) mur = case_(x + u * s - w * k * s / d, z + w * s + u * k * s / d) ? 0 : mur + 1; if (mur < 2) return false; } return true; };
   const ouvert = (x, z) => { const c = case_(x, z); return c > 0 && c < 4; };
   function passe(x, z, y, x2, z2, r = .35, pente = 1.5) {
     if (v.gene && v.gene(x2, z2, min(r, .8))) return false;      // a parked car
@@ -39,5 +41,5 @@ export function Sol(v) {
     const r = [l[0]]; let i = 0; while (i < l.length - 1) { let j = min(l.length - 1, i + 16); for (; j > i + 1; j--) { let [x, z, y0] = l[i]; const [x2, z2] = l[j], n = Math.ceil(hypot(x2 - x, z2 - z)); let bon = true; for (let k = 1; k <= n && bon; k++) { const xx = l[i][0] + (x2 - l[i][0]) * k / n, zz = l[i][1] + (z2 - l[i][1]) * k / n; if (!passe(x, z, y0, xx, zz, .6)) bon = false; else { y0 = haut(xx, zz, y0); x = xx; z = zz; } } if (bon && abs(y0 - l[j][2]) < 1) break; } r.push(l[j]); i = j; } return r;
   }
   const longueur = l => { let s = 0; for (let i = 1; i < l.length; i++) s += hypot(l[i][0] - l[i - 1][0], l[i][1] - l[i - 1][1]); return s; };
-  return { terre, haut, case_, ouvert, passe, route, sur, longueur };
+  return { terre, haut, case_, masque, ouvert, passe, route, sur, longueur };
 }
