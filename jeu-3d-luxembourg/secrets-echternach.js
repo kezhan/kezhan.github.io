@@ -33,7 +33,7 @@
     ['bassin', -84, -127, 'Combien de pelouses autour de ce rond ? J’ai compté trois fois en courant. J’ai trouvé trois nombres. Et toi ?'],
     ['jardin', -62, -168, 'Ce jardin est dessiné comme un tapis. J’ai voulu me rouler dedans. Il pèse un peu lourd.'],
     ['jeux', 24, -188, 'Il y a vraiment une aire de jeux ici. Mais je ne sais pas tout ce qu’on y trouve. Va voir un jour, et raconte-moi !'],
-    ['quai', -70, -266, 'En face, c’est l’Allemagne. J’ai crié « Bonjour ! ». Une souris a répondu « Guten Tag ! ». C’est pareil, avec un autre chapeau.'],
+    ['quai', -70, -266, 'En face, c’est l’Allemagne. J’ai crié bonjour, une souris a répondu Guten Tag. C’est pareil, avec un autre chapeau.'],
     ['parc', 158, -160, 'Un avion a mesuré les arbres au laser : environ mille autour de nous. Moi, je me cache derrière mille et un.']];
 
   S.LISTE = [

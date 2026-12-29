@@ -1,5 +1,11 @@
 /* Le Luxembourg en vrai : six lieux. Echternach : la Mesure = Temperance, la souris = it. campus = campus ; cour = playground ; miettes = crumbs ; décor = set ; le renard et l’éléphanteau = it. */
 Langues.textes('en', 'jeu-3d-luxembourg', {
+  "J’ai crié bonjour, une souris a répondu Guten Tag.": "I shouted bonjour, and a mouse answered Guten Tag.",
+  "Te revoilà ! La ville est à toi.": "You’re back! The town is yours.",
+  "<1>Cache-cache avec la souris</1>{n} sur {n2} cachettes trouvées. Cherche-la partout !": "<1>Hide-and-seek with the mouse</1>{n} out of {n2} hiding places found. Look everywhere!",
+  "Une feuille : devant et derrière": "A leaf: front and back",
+  "Coin-coin ! Oui, dans les deux pays à la fois.": "Quack quack! Yes, in both countries at once.",
+  "Les bâtiments et leurs toits : modèle 3D officiel de l’État du Luxembourg (CC0). Le sol et les arbres : photo aérienne de 2025 et relevé laser de 2019 (data.public.lu). Les chemins : © OpenStreetMap contributors. L’église, l’abbaye, la maison aux arcs, l’Orangerie et le pavillon sont redessinés d’après des photos. Les fenêtres et les couleurs des autres maisons, la forme de la croix et les visages des statues sont imaginés. L’atelier et la souris aussi.": "The buildings and their roofs: official 3D model of the State of Luxembourg (CC0). The ground and the trees: aerial photo from 2025 and laser survey from 2019 (data.public.lu). The paths: © OpenStreetMap contributors. The church, the abbey, the house with the arches, the Orangery and the pavilion are redrawn from photos. The windows and colours of the other houses, the shape of the cross and the faces of the statues are imagined. So are the writing room and the mouse.",
   "pages = feuilles × 2": "pages = leaves × 2",
   "espaces = ouvertures − 1": "spaces = openings − 1",
   "Sept secrets t’attendent.": "Seven secrets are waiting for you.",
@@ -171,8 +177,6 @@ Langues.textes('en', 'jeu-3d-luxembourg', {
   "Mais je ne sais pas tout ce qu’on y trouve.": "But I don’t know everything that is in it.",
   "Va voir un jour, et raconte-moi !": "Go and see one day, and tell me!",
   "En face, c’est l’Allemagne.": "Across the water, that’s Germany.",
-  "J’ai crié « Bonjour !": "I shouted “Bonjour!",
-  "Une souris a répondu « Guten Tag !": "A mouse answered “Guten Tag!",
   "C’est pareil, avec un autre chapeau.": "It’s the same thing in a different hat.",
   "Un avion a mesuré les arbres au laser :": "A plane measured the trees with a laser:",
   "environ mille autour de nous.": "about a thousand around us.",
