@@ -1,9 +1,9 @@
 {
  "jeu": "jeu-3d-luxembourg",
- "vu": "2026-12-28",
+ "vu": "2026-12-29",
  "ages": [
   5,
-  9
+  11
  ],
  "verdict": "bien",
  "avec": {
@@ -11,23 +11,33 @@
   "7": "cote",
   "9": "seul"
  },
- "pourquoi": "Bâtir une arche sans colle, enlever le bois, voir si elle tient : très parlant. Dès le deuxième secret, de vrais calculs.",
+ "pourquoi": "Bâtir une arche sans colle, monter un spectacle, ralentir une balançoire : on touche, on voit pourquoi. Dès le deuxième secret, de vrais calculs.",
  "parent": "Vous lisez l’énigme. Puis serrez des livres entre vos mains : tiennent-ils en l’air ?",
  "ensemble": [
   "Les livres qui tiennent en l’air",
-  "Compter ses pas sur 5 mètres",
+  "Compter les allers-retours d’une vraie balançoire",
   "À finir sur place"
  ],
  "defauts": [
   {
    "ou": "Un joueur de 4 ou 5 ans",
-   "quoi": "aucune entrée plus simple : après la première arche, on parle de tonnes, de jours et de 308 pas",
-   "fait": "rien changé : un adulte s’arrête à la première arche et au ruban par terre"
+   "quoi": "aucune entrée plus simple dans les quatre premiers lieux : après la première arche, on parle de tonnes et de jours",
+   "fait": "le campus commence par des gestes sans calcul : balançoire, bascule, filet, théâtre, et un renard à trouver dix fois"
   },
   {
    "ou": "À finir sur place",
-   "quoi": "demande d’aller au pont Adolphe, à Luxembourg",
-   "fait": "rien changé, le reste se joue sans y aller"
+   "quoi": "demande d’aller à l’endroit même",
+   "fait": "les missions du campus se font dans n’importe quelle aire de jeux ou cour d’école"
+  },
+  {
+   "ou": "Le campus, à 5 ans",
+   "quoi": "les énigmes sont à lire",
+   "fait": "tout est dit à voix haute, et le premier essai est toujours un gros bouton"
+  },
+  {
+   "ou": "Le campus, à 11 ans",
+   "quoi": "les gestes du premier secret sont vite trouvés",
+   "fait": "le troisième demande plus : corde quatre fois plus longue, pente en pour cent, 512 miettes, échelle d’un plan"
   }
  ]
 }
