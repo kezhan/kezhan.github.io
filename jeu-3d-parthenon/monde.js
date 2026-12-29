@@ -1,5 +1,5 @@
 /* The Parthenon to walk in: temple.js (the building), autour.js (the hill and Athens), and what the secrets move. ouvrir(…) gives the walk (joueurs/promenade3d.js) and the views. */
-import { THREE, V, promenade, alea } from '../joueurs/promenade3d.js?v=9';
+import { THREE, V, promenade, alea } from '../joueurs/promenade3d.js?v=10';
 import { matiere, temple } from './temple.js?v=1';
 import * as O from './autour.js?v=1';
 export { V };
@@ -19,7 +19,7 @@ export async function ouvrir(cv, joueur, calme, dire) {
     W.anneaux = new THREE.InstancedMesh(new THREE.TorusGeometry(1.35, .2, 8, 28).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: '#ff9d1c', depthTest: false, transparent: true }), 46); W.anneaux.renderOrder = 5; W.anneaux.count = 0; W.anneaux.frustumCulled = false; W.carreaux = new THREE.Group(); W.carreaux.visible = false;
     for (const k in LIEUX) { const r = reperes[k] = O.repere(); r.s.position.copy(signes[k]); r.s.position.y += 2.3; r.y = r.s.position.y; } refaire(); const dep = V(-66, 0, -27), M = .5;
     const libre = (x, z) => carte.libre(x, z);
-    return { signes, depart: dep, objets: [T.commun, T.ruine, T.entier, A.g, W.grue.g, W.bille, W.tour, W.statue, W.marque, W.minaret, base, W.anneaux, W.carreaux, ...petits, ...Object.values(reperes).map(r => r.s)], brume: [900, 12500], lumiere: SOLEIL, jour: [3.2, 1.9, '#c9d9f0', '#b8a68c'], lacet: 1.96, tangage: .02, direct: true,
+    return { foule: { lieu: 'athenes', n: 90, enfants: .25, pigeons: 10, chiens: 0, chats: 5 }, signes, depart: dep, objets: [T.commun, T.ruine, T.entier, A.g, W.grue.g, W.bille, W.tour, W.statue, W.marque, W.minaret, base, W.anneaux, W.carreaux, ...petits, ...Object.values(reperes).map(r => r.s)], brume: [900, 12500], lumiere: SOLEIL, jour: [3.2, 1.9, '#c9d9f0', '#b8a68c'], lacet: 1.96, tangage: .02, direct: true,
       premiere: { oeil: V(-110, 24, -62), regard: V(0, 8, 0) }, ombre: { cadre: { left: -66, right: 66, top: 52, bottom: -52, near: 20, far: 400 }, distance: 180, centre: V(4, 4, 0) }, sol: P.sol,
       recul: k => ({ bille: V(-5, 0, 3), compte: V(-5, 0, -4), rapport: V(-6, 0, -2.5), grue: V(-5.5, 0, 1.5), couleur: V(6, 0, 3), vies: V(-5, 0, .5), athena: V(7, 0, -1), frise: V(0, 0, 4.8) })[k] || V(-3, 0, 5),
       chemin: (a, b) => carte.route(a[0], a[1], b[0], b[1]), borner: q => { if (libre(q.x, q.z)) return; const p = carte.proche(q.x, q.z); if (p) { q.x = p[0]; q.z = p[1]; } },

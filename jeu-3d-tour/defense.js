@@ -1,7 +1,7 @@
 /* La Défense : les quatre gestes (faire passer sous l'Arche, aligner trois bâtons, démonter une tour, choisir des pieds) et le plan. Le lieu : monde-defense.js ; le déroulé : joueurs/secrets3d.js. */
 import { ouvrir, ARCHE, TOIT, LIEUX, V } from './monde-defense.js?v=3';
 import { planVille } from './ville.js?v=3';
-import { jouer } from '../joueurs/secrets3d.js?v=7';
+import { jouer } from '../joueurs/secrets3d.js?v=8';
 const S = window.Secrets; let M = null; const { sin, cos, abs, PI } = Math;
 const T = (d, e = 4) => `<path d="${d}" fill="none" stroke="#1d2340" stroke-width="${e}" stroke-linejoin="round" stroke-linecap="round"/>`;
 const DESSINS = { cube: T('M8 16l16-8 16 8v18l-16 8-16-8zM8 16l16 8 16-8M24 24v18') + '<path d="M12.500 23l7 3.500v8l-7-3.500z" fill="#1d2340"/>', axe: T('M12 42V14M24 42V9M36 42V5', 5) + T('M4 42h40', 3), verre: T('M12 43V7h24v36M12 16h24M12 25h24M12 34h24') + T('M24 7v36', 6), trois: T('M8 14h32', 7) + T('M13 16L8 42M24 16v26M35 16l5 26') };
