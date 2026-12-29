@@ -337,3 +337,5 @@ body[data-age="9"] #etapes { gap: 7px; } body[data-age="9"] .etape { padding-top
 /* téléphone debout, en plein défi : le retour se réduit à sa flèche, sinon le bouton du son sort de l'écran */
 @media (max-aspect-ratio: 1/1) and (max-width: 480px) { body[data-ecran="jeu"] #retour { font-size: 0; padding: 0; justify-content: center; } body[data-ecran="jeu"] #retour::before { content: "←"; font-size: 1.3rem; } #barre > * { flex: 0 0 auto; } }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) { body[data-age="9"] #etapes { gap: 6px; } body[data-age="9"] .etape { padding-top: 2px; padding-bottom: 3px; } body[data-age="9"] #carte .choix { margin-top: 4px; } }
+/* téléphone étroit (360 px) : en anglais, « Challenge 4 » est plus long que « Défi 4 » */
+@media (max-aspect-ratio: 1/1) and (max-width: 380px) { #barre { left: calc(6px + var(--g)); right: calc(6px + var(--d)); gap: 3px; } #retour, #barre button { min-width: 44px; width: 44px; } body:not([data-ecran="jeu"]) #retour { width: auto; } #num { min-width: 0; padding: 0 7px; font-size: .92rem; } }
