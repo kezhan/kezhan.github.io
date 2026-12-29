@@ -86,7 +86,7 @@
   }
   var voix = null;
   function choisirVoix() {
-    var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
+    var l = window.Langues && Langues.active ? Langues.langue : 'fr', v = speechSynthesis.getVoices().filter(function (x) { return x.lang.slice(0, 2).toLowerCase() === l; });      // la voix de la langue choisie : langues.js traduit ce qu'on dit
     var ici = v.filter(function (x) { return x.localService; });      // une voix de l'appareil, pas un service en ligne
     voix = ici.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || ici[0] || null;
     $('#redire').hidden = !voix;             // pas de voix française sur l'appareil : pas de bouton qui ne ferait rien
@@ -98,7 +98,7 @@
     try {
       speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(t.replace(/’/g, "'").replace(/→/g, ' ').replace(/«|»/g, '').replace(/\u00a0/g, ' ').replace(/\(i, /, '(').replace(/\(r, /, '('));
-      u.voice = voix; u.lang = voix.lang; u.rate = 0.95; u.pitch = 1.1;
+      u.voice = voix; u.lang = /^fr/i.test(voix.lang) ? voix.lang : 'fr-FR'; u.rate = 0.95; u.pitch = 1.1;
       speechSynthesis.speak(u);
     } catch (x) { /* pas de voix : la consigne reste écrite et montrée */ }
   }
