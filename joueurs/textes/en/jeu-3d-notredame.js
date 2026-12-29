@@ -259,7 +259,7 @@ Langues.textes('en', 'jeu-3d-notredame', {
   "Dessine une forme à 6 côtés. Depuis un seul coin, trace des lignes vers les autres coins. Combien de triangles ?": "Draw a shape with 6 sides. From just one corner, draw lines to the other corners. How many triangles?",
   "4 côtés : 1 barre. 5 côtés : 2 barres. Continue la suite.": "4 sides: 1 bar. 5 sides: 2 bars. Carry on the pattern.",
   "3 barres, qui font 4 triangles. Les charpentiers d’aujourd’hui ont refait cette forêt comme autrefois, en taillant beaucoup de poutres à la hache.": "3 bars, making 4 triangles. Today’s carpenters rebuilt this forest the old way, shaping many of the beams with axes.",
-  "Un arbre dessine un anneau par an. Imagine un chêne dont chaque anneau fait 2 millimètres. Du centre jusqu’à l’écorce, il y a 300 millimètres. Combien d’années ?": "A tree draws one ring a year. Imagine an oak whose rings are each 2 millimetres wide. From the centre to the bark, it’s 300 millimetres. How many years?",
+  "Un arbre dessine un anneau par an. Imagine un chêne : anneaux de 2 millimètres, et 300 millimètres du centre à l’écorce. Quel âge a-t-il ?": "A tree draws one ring a year. Imagine an oak: rings 2 millimetres wide, and 300 millimetres from the centre to the bark. How old is it?",
   "âge = rayon ÷ épaisseur d’un anneau": "age = radius ÷ width of one ring",
   "Un arbre écrit son histoire : anneau large, bonne année ; anneau fin, année sèche.": "A tree writes its own story: wide ring, good year; thin ring, dry year.",
   "En promenade, cherche une souche et compte ses anneaux. Quel anneau a ton âge ?": "On a walk, look for a stump and count its rings. Which ring is as old as you?",
