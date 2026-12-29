@@ -4074,3 +4074,28 @@ Tous les personnages sont imaginés. Lu le 29 décembre 2026 en extraits de rech
 - **Les panneaux d'histoire** : [la tour Saint-Jacques, paris.fr](https://www.paris.fr/pages/sept-choses-a-savoir-sur-la-tour-saint-jacques-23432) ; [le Petit-Pont, Dictionnaire des rues de Paris](https://fr.wikisource.org/wiki/Dictionnaire_administratif_et_historique_des_rues_de_Paris_et_de_ses_monuments/Pont_(Petit)) ; [la Sainte-Chapelle, culture.gouv.fr](https://www.culture.gouv.fr/espace-documentation/Repertoire-des-ressources-documentaires/Monuments-nationaux/Sainte-Chapelle) ; [Champollion, Collège de France](https://www.college-de-france.fr/champollion) ; [la Gëlle Fra, luxembourg.public.lu](https://luxembourg.public.lu/en/society-and-culture/history/gelle-fra.html) ; [le palais grand-ducal, monarchie.lu](https://monarchie.lu/en/residences/grand-ducal-palace).
 - **À confirmer** : les phrases en luxembourgeois, japonais et chinois n'ont pas été relues par une personne dont c'est la langue ; certaines dates des monuments de la grande carte viennent de connaissances générales, sans source relevée.
 - **Les créatures cachées** : modèles d'`academia/assets/3d`, réutilisés tels quels.
+
+## Planètes : les vraies photos (`jeu-planetes/astres/`)
+
+Toutes sont dans le domaine public (NASA), prises sur Wikimedia Commons et détourées (`400 × 400`, fond transparent, la Lune un peu éclaircie). Un astre sans photo garde son dessin.
+
+| Astre | Fichier |
+|---|---|
+| Vénus | [Venus-real color.jpg](https://commons.wikimedia.org/wiki/File:Venus-real_color.jpg) |
+| Terre | [The Earth seen from Apollo 17.jpg](https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg) |
+| Lune | [Moon nearside LRO.jpg](https://commons.wikimedia.org/wiki/File:Moon_nearside_LRO.jpg) |
+| Jupiter | [Jupiter and its shrunken Great Red Spot.jpg](https://commons.wikimedia.org/wiki/File:Jupiter_and_its_shrunken_Great_Red_Spot.jpg) |
+| Saturne | [Saturn during Equinox.jpg](https://commons.wikimedia.org/wiki/File:Saturn_during_Equinox.jpg) |
+| Neptune | [Neptune Full.jpg](https://commons.wikimedia.org/wiki/File:Neptune_Full.jpg) ; couleurs renforcées : en vrai, Neptune est d'un bleu plus pâle |
+
+Les diamètres de « Leurs vraies tailles » (`KM` dans `jeu.js`) viennent de connaissances générales (fiches de la NASA), à relire.
+
+## La ville ouverte : le héros, l'accident, le ciel, les moyens de transport (tickets GR52 à GR55)
+
+- **La trottinette électrique en France** (14 ans, 25 km/h) : [service-public.fr](https://www.service-public.gouv.fr/particuliers/vosdroits/F35470/0_0?idFicheParent=F308), [ministère de l'Écologie](https://www.ecologie.gouv.fr/politiques-publiques/trottinettes-electriques-edpm-reglementation-vigueur).
+- **Qui paie l'hôpital** : [Caisse nationale de santé, Luxembourg](https://cns.public.lu/en/assure/remboursements/prestations-remboursees/hospitalisation-cure-reeducation.html). Aucun montant n'est dit dans le jeu.
+- **Les transports gratuits au Luxembourg** (depuis le 1er mars 2020, sauf la première classe) : [transports.public.lu](https://transports.public.lu/en/se-deplacer/transports-publics/mobilite-gratuite.html).
+- **La journée mondiale du nettoyage** (20 septembre) : [Nations unies](https://www.un.org/en/observances/cleanup-day).
+- **Les martinets** : dix mois sans se poser ; on ne sait pas encore s'ils dorment en volant : [Nature](https://www.nature.com/news/record-breaking-common-swifts-fly-for-10-months-without-landing-1.20873), [université de Lund](https://www.lunduniversity.lu.se/article/watch-bird-can-stay-ten-months-air-without-landing).
+- **À confirmer** (connaissances générales) : Röntgen et la lettre X (1895), la loi française de 1985, les animaux de la montgolfière de 1783, −6,5 °C par kilomètre, l'histoire des habits.
+- **L'assurance du jeu n'a pas de nom** : aucune marque à l'écran.

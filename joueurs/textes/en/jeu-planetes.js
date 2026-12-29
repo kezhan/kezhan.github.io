@@ -64,6 +64,9 @@ Langues.textes('en', 'jeu-planetes', {
   "Neptune est la planète la plus éloignée du Soleil. Il y fait très froid.": "Neptune is the planet furthest from the Sun. It is very cold there.",
   "Neptune est la planète la plus éloignée du Soleil : il lui faut 165 ans pour en faire le tour. Ses vents sont les plus rapides du Système solaire.": "Neptune is the planet furthest from the Sun: it takes 165 years to go all the way round. Its winds are the fastest in the Solar System.",
 
+  "Trois ou quatre photos à choisir : ce n’est pas une carte du ciel.": "Three or four photos to choose from: this is not a map of the sky.",
+  "Ici, les tailles sont vraies, comparées entre elles. Les distances, non : il faudrait un écran de plusieurs kilomètres.": "Here the sizes are true, compared with one another. The distances are not: you would need a screen several kilometres wide.",
+  "Leurs vraies tailles": "Their true sizes",
   "Dessin pas à l’échelle : en vrai, les astres sont bien plus éloignés les uns des autres.": "Not to scale: in real life, they are all much further apart.",
   "Tailles rapprochées pour tenir à l’écran : en vrai, le Soleil est 109 fois plus large que la Terre.": "Sizes squeezed to fit the screen: in real life, the Sun is 109 times as wide as the Earth.",
   "Tailles rapprochées pour tenir à l’écran : en vrai, Jupiter est 11 fois plus large que la Terre.": "Sizes squeezed to fit the screen: in real life, Jupiter is 11 times as wide as the Earth.",
@@ -99,7 +102,7 @@ Langues.textes('en', 'jeu-planetes', {
   "Il fait nuit.": "It’s night-time.",
   "Bravo ! La Terre tourne comme une toupie. Face au Soleil, il fait jour. Dos au Soleil, il fait nuit.": "Well done! The Earth spins like a top. Facing the Sun, it is day. Facing away, it is night.",
   "Où est Jupiter ?": "Where is Jupiter?",
-  "Touche la plus grosse planète.": "Tap the biggest planet.",
+  "Touche la planète rayée, avec une tache rouge.": "Touch the striped planet, with a red spot.",
   "Oui, c’est Jupiter, la plus grosse des planètes ! Sa tache rouge est une tempête géante.": "Yes, that’s Jupiter, the biggest planet of all! Its red spot is a giant storm.",
   "Bravo ! Jupiter est énorme : il faudrait plus de mille Terres pour faire une boule aussi grosse.": "Well done! Jupiter is enormous: it would take more than a thousand Earths to make a ball that big.",
   "Envoie la fusée sur la Lune !": "Send the rocket to the Moon!",

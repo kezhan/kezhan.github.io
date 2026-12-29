@@ -20,8 +20,23 @@
   function entrer() { $('porte').hidden = true; $('espace').hidden = false; message(''); var a = J.actif() || J.liste()[0]; if (!J.un(choisi)) choisi = a ? a.id : ''; montrer(); }
   $('porte').onsubmit = function (e) {
     e.preventDefault(); var c = $('code').value.trim().toLowerCase(); $('code').value = ''; $('entrer').disabled = true;      // les téléphones mettent souvent une majuscule au début
-    empreinte(c).then(function (h) { $('entrer').disabled = false; if (h === EMPREINTE) entrer(); else { message('Ce n’est pas le bon code.'); $('code').focus(); } }, function () { $('entrer').disabled = false; message('Ce navigateur ne sait pas vérifier le code. Il faut ouvrir la page en https.'); });
+    empreinte(c).then(function (h) { $('entrer').disabled = false; if (h === EMPREINTE) { donneA = Date.now(); entrer(); } else { message('Ce n’est pas le bon code.'); $('code').focus(); } }, function () { $('entrer').disabled = false; message('Ce navigateur ne sait pas vérifier le code. Il faut ouvrir la page en https.'); });
   };
+
+  // Giving points asks for the code itself: a page left open on the table must not be enough. Typed less than two minutes ago, on this page and in sight, it still holds.
+  var donneA = 0, DUREE = 120000;
+  document.addEventListener('visibilitychange', function () { if (document.hidden) donneA = 0; });
+  function avecCode(quoi, f) {
+    if (Date.now() - donneA < DUREE) { f(); return; }
+    var d = creer('dialog', undefined, 'carte'), g = creer('form'), i = creer('input'), t = creer('p', '', 'note'), l = creer('label', 'Votre code, pour donner des points'), r = creer('div', undefined, 'rang'), ok = creer('button', 'Donner les points', 'fort'), non = bouton('Annuler', function () { d.close(); });
+    d.id = 'redemande'; d.setAttribute('aria-labelledby', 'redemandeTitre'); i.id = 'code2'; i.style.marginTop = '8px'; l.htmlFor = 'code2'; i.type = 'password'; i.autocomplete = 'off'; i.maxLength = 40; i.spellcheck = false; i.setAttribute('autocapitalize', 'none'); ok.type = 'submit'; t.setAttribute('role', 'alert');
+    var h = creer('h2', quoi); h.id = 'redemandeTitre'; r.appendChild(ok); r.appendChild(non); [h, l, i, t, r].forEach(function (e) { g.appendChild(e); }); d.appendChild(g); document.body.appendChild(d); d.onclose = function () { d.remove(); };
+    g.onsubmit = function (e) {
+      e.preventDefault(); var c = i.value.trim().toLowerCase(); i.value = ''; ok.disabled = true;
+      empreinte(c).then(function (x) { ok.disabled = false; if (x === EMPREINTE) { donneA = Date.now(); d.close(); f(); } else { t.textContent = 'Ce n’est pas le bon code.'; i.focus(); } }, function () { ok.disabled = false; t.textContent = 'Ce navigateur ne sait pas vérifier le code. Il faut ouvrir la page en https.'; });
+    };
+    d.showModal(); i.focus();
+  }
 
   /* ---------- les points ---------- */
   var MOTIFS = ['Coup de main à la maison', 'Bien lu, bien écrit', 'Temps d’écran', 'Petit cadeau', 'Règle non respectée'];
@@ -41,7 +56,7 @@
     $('motif').value = ''; mois = ''; montrer();
     message(achat ? j.nom + ' a dépensé ' + pts(n) + '. Solde : ' + x.s + '.' : signe > 0 ? pts(n) + ' de plus pour ' + j.nom + '. Solde : ' + x.s + '.' : (-x.p < n ? j.nom + ' n’avait que ' + pts(avant) + ' : tout a été enlevé. ' : pts(n) + ' de moins pour ' + j.nom + '. ') + 'Solde : ' + x.s + '.');
   }
-  $('ajouter').onclick = function () { operer(1); }; $('enlever').onclick = function () { operer(-1); }; $('acheter').onclick = function () { operer(-1, true); }; $('operation').onsubmit = function (e) { e.preventDefault(); };
+  $('ajouter').onclick = function () { avecCode('Ajouter des points à ' + J.un(choisi).nom, function () { operer(1); }); }; $('enlever').onclick = function () { operer(-1); }; $('acheter').onclick = function () { operer(-1, true); }; $('operation').onsubmit = function (e) { e.preventDefault(); };
 
   /* ---------- le livre de comptes ---------- */
   function cleMois(t) { var d = new Date(t); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
@@ -53,7 +68,7 @@
     if (!z.children.length) { var v = creer('a', 'Créer un joueur', 'bouton fort'); v.href = './'; z.appendChild(v); }
     var j = J.un(choisi); $('livre').hidden = !j; if (!j) return; sur = null;
     var c = J.compte(choisi), t = $('totaux'); $('opTitre').textContent = 'Ajouter ou enlever des points à ' + j.nom; $('cTitre').textContent = 'Les comptes de ' + j.nom; $('supprimer').textContent = 'Supprimer ' + j.nom;
-    var achats = c.lignes.reduce(function (s, x) { return x.u === 'achat' && !x.annulee ? s - x.p : s; }, 0); cautions = c.lignes.reduce(function (s, x) { return x.u === 'caution' && !x.annulee ? s - x.p : s; }, 0); niveaux(j); missions(j);
+    var achats = c.lignes.reduce(function (s, x) { return x.u === 'achat' && !x.annulee ? s - x.p : s; }, 0), cautions = c.lignes.reduce(function (s, x) { return x.u === 'caution' && !x.annulee ? s - x.p : s; }, 0); niveaux(j); missions(j);
     t.textContent = ''; [['Gagnés en jouant', c.jeu], ['Ajoutés par un parent', c.plus], ['Perdus sur des erreurs', c.faute], ['Dépensés en achats', achats], ['Pénalités', c.moins - achats - cautions]].concat(cautions ? [['Prêtés en caution', cautions]] : [], [['Solde', c.solde]]).forEach(function (x) { var d = creer('div', x[0]); d.appendChild(creer('b', String(x[1]))); t.appendChild(d); });
     $('juste').textContent = c.juste ? 'Compte juste : ' + c.jeu + ' + ' + c.plus + ' − ' + c.faute + ' − ' + c.moins + ' = ' + c.solde + '.' : 'Attention : les lignes ne donnent pas le solde attendu. Une partie du compte a été abîmée.'; $('juste').className = c.juste ? 'note' : 'alerte';
     var tous = {}; c.lignes.forEach(function (x) { tous[cleMois(x.t)] = 1; }); var s = $('mois'); s.textContent = ''; s.appendChild(new Option('Tout', '')); Object.keys(tous).sort().reverse().forEach(function (k) { s.appendChild(new Option(nomMois(k), k)); }); s.value = mois;
@@ -92,7 +107,7 @@
     e.appendChild(creer('figcaption', (f.m ? '« ' + f.m + ' »' + (OUTIL[f.o] ? ', ' + OUTIL[f.o] : '') : f.nom) + ', le ' + new Date(f.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }).replace(/^1 /, '1er ') + '.' + (r.length ? ' ' + j.nom + ' a coché : ' + r.join(', ') + '.' : '')));
     if (sorte === 'ecrit') { mot.value = f.mot || ''; mot.maxLength = 120; mot.placeholder = 'Un mot pour ' + j.nom; mot.setAttribute('aria-label', 'Un mot pour ' + j.nom); mot.onchange = function () { f.mot = mot.value.trim(); F.note(sorte, f).then(function () { message(f.mot ? j.nom + ' lira ce mot sous sa feuille.' : 'Le mot est enlevé.'); }, function () { message('Le mot n’a pas pu être gardé.'); }); }; e.appendChild(mot); }
     b = bouton('Voir la photo', function () { var p = im.src === f.net; im.src = p ? f.brut : f.net; b.textContent = p ? 'Voir la feuille blanchie' : 'Voir la photo'; }); rang.appendChild(b);
-    if (!f.bravo) { var v = bouton('Bravo, + 5 points', function () { v.disabled = true; f.bravo = 1; F.note(sorte, f).then(function () { if (J.mouvement(j.id, 5, 'plus', 'Une belle feuille : ' + (f.m || f.nom))) { montrer(); message(j.nom + ' gagne 5 points.'); } }, function () { f.bravo = 0; v.disabled = false; message('Les points n’ont pas pu être donnés.'); }); }); rang.appendChild(v); }
+    if (!f.bravo) { var v = bouton('Bravo, + 5 points', function () { avecCode('Une belle feuille : +5', function () { v.disabled = true; f.bravo = 1; F.note(sorte, f).then(function () { if (J.mouvement(j.id, 5, 'plus', 'Une belle feuille : ' + (f.m || f.nom))) { montrer(); message(j.nom + ' gagne 5 points.'); } }, function () { f.bravo = 0; v.disabled = false; message('Les points n’ont pas pu être donnés.'); }); }); }); rang.appendChild(v); }
     rang.appendChild(bouton('Enregistrer', function () { var g = F.image(f, im.src === f.net ? 'net' : 'brut'); emporter(g, g.name); })); if (partageable([F.image(f)])) rang.appendChild(bouton('Partager', function () { partager([F.image(f, im.src === f.net ? 'net' : 'brut')]); }));
     var o = bouton('Enlever', function () { if (!o.dataset.sur) { o.dataset.sur = 1; o.textContent = 'Enlever pour toujours ?'; return; } F.ote(sorte, f.id).then(function () { papiers(j, true); }); }); rang.appendChild(o); e.appendChild(rang); return e;
   }
@@ -111,7 +126,8 @@
   $('mFamille').onchange = function () { missions(J.un(choisi)); };
   function image(d) { var s = creer('span', undefined, 'dessin'); s.innerHTML = M.dessin(d); return s; }
   function ilya(t) { var d = Math.max(0, Date.now() - t), h = Math.round(d / 36e5); return d < 36e5 ? 'il y a moins d’une heure' : h < 24 ? 'il y a ' + h + (h > 1 ? ' heures' : ' heure') : 'le ' + new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); }
-  function accordee(m, p) {
+  function accordee(m, p) { if (m.f === 'boutique') accorder(m, p); else avecCode(m.n + ' : +' + p, function () { accorder(m, p); }); }
+  function accorder(m, p) {
     var j = J.un(choisi), x = M.valider(choisi, m.i, p); montrer();
     message(!x ? (m.f === 'boutique' ? j.nom + ' n’a pas assez de points : ' + pts(J.compte(choisi).solde) + ' pour ' + m.p + '.' : 'L’opération n’a pas pu être enregistrée.') : m.f === 'boutique' ? j.nom + ' a acheté « ' + m.n + ' » pour ' + pts(-x.p) + '. Solde : ' + x.s + '.' : pts(x.p) + ' de plus pour ' + j.nom + ' : ' + m.n + '. Solde : ' + x.s + '.');
   }

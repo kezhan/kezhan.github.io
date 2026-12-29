@@ -713,6 +713,7 @@
     lieu.appendChild(a); return a;
   }
   // « Qui joue ? » : tous les visages, un seul geste pour changer, sans quitter la page. Chacun retrouve aussitôt ses parties et ses points.
+  function ans(a) { return a + (+a >= AGE_MAX ? ' ans et plus' : ' ans'); }
   function quiJoue() {
     if (!S || !document.body || document.getElementById('joueurs-qui')) return; var v = document.createElement('div'), r, z, a = actif(), avant = document.activeElement; v.id = 'joueurs-qui'; v.style.cssText = 'position:fixed;inset:0;z-index:2147482500';
     function fermer() { document.removeEventListener('keydown', touche, true); v.remove(); if (avant && avant.focus) avant.focus(); } function touche(e) { if (e.key === 'Escape') { e.stopPropagation(); fermer(); } }
@@ -722,11 +723,11 @@
       + '.g [aria-pressed=true]{background:#ffe08a;box-shadow:0 0 0 4px #f2a52b}.p{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}button:focus-visible,a:focus-visible{outline:4px solid #f2a52b;outline-offset:2px}@media(max-height:430px){.b{padding:10px 14px}h2{font-size:21px;margin-bottom:6px}.g{margin-bottom:8px}.g i{width:52px;height:56px;line-height:56px;font-size:40px}}@media(max-width:420px){.g>*{width:calc(50% - 6px)}}</style>'
       + '<div class="f"><div class="b" role="dialog" aria-modal="true" aria-labelledby="h"><h2 id="h">Qui joue ?</h2><div class="g"></div><div class="p"><a></a><button type="button" class="non">Fermer</button></div></div></div>';
     z = r.querySelector('.g'); tout().liste.forEach(function (j) {
-      var b = document.createElement('button'), s = compte(j.id).solde; b.type = 'button'; b.setAttribute('aria-pressed', String(!!a && a.id === j.id)); b.innerHTML = '<i>' + dessin(j, 'tete') + '</i><span></span><small></small>'; b.children[1].textContent = j.nom; b.children[2].textContent = s + (s > 1 ? ' points' : ' point');
+      var b = document.createElement('button'), s = compte(j.id).solde; b.type = 'button'; b.setAttribute('aria-pressed', String(!!a && a.id === j.id)); b.innerHTML = '<i>' + dessin(j, 'tete') + '</i><span></span><small></small><small></small>'; b.children[1].textContent = j.nom; b.children[2].textContent = ans(j.age); b.children[3].textContent = s + (s > 1 ? ' points' : ' point');
       b.onclick = function () { if (a && a.id === j.id) { fermer(); return; } if (choisir(j.id)) location.reload(); }; z.appendChild(b);
     });
     if (tout().liste.length < 8) { var n = document.createElement('a'); n.href = ICI + '?nouveau=1' + (/^jeu-/.test(JEU || '') ? '&jeu=' + JEU : ''); n.innerHTML = '<i>+</i><span>Nouveau</span>'; z.appendChild(n); }
-    var m = r.querySelector('.p a'); if (a) { var qu = document.createElement('a'); qu.href = ICI + 'questions.html' + (JEU ? '?jeu=' + JEU : ''); qu.textContent = 'J’ai une question\u00a0!'; qu.className = 'question'; m.parentNode.insertBefore(qu, m); if (/^jeu-/.test(JEU || '')) { var fi = document.createElement('button'); fi.type = 'button'; fi.className = 'fil'; fi.innerHTML = NOEUDS + '<span style="margin-left:8px">La grande question</span>'; fi.onclick = function () { fermer(); filDuJeu(); }; m.parentNode.insertBefore(fi, qu); } } m.parentNode.insertBefore(boutonLangue(), m); m.href = ICI; m.textContent = a ? 'Le personnage de ' + a.nom : 'Mon personnage'; r.querySelector('.non').onclick = fermer; r.querySelector('.f').onclick = function (e) { if (e.target === this) fermer(); };
+    var m = r.querySelector('.p a'); if (a) { var qu = document.createElement('a'); qu.href = ICI + 'questions.html' + (JEU ? '?jeu=' + JEU : ''); qu.textContent = 'J’ai une question\u00a0!'; qu.className = 'question'; m.parentNode.insertBefore(qu, m); if (/^jeu-/.test(JEU || '')) { var fi = document.createElement('button'); fi.type = 'button'; fi.className = 'fil'; fi.innerHTML = NOEUDS + '<span style="margin-left:8px">La grande question</span>'; fi.onclick = function () { fermer(); filDuJeu(); }; m.parentNode.insertBefore(fi, qu); } } m.parentNode.insertBefore(boutonLangue(), m); m.href = ICI; m.textContent = a ? 'Le personnage de ' + a.nom : 'Mon personnage'; if (a) { var ag = document.createElement('a'); ag.href = ICI + '?age=1'; ag.className = 'age'; ag.textContent = 'Changer l’âge'; m.parentNode.insertBefore(ag, m); } r.querySelector('.non').onclick = fermer; r.querySelector('.f').onclick = function (e) { if (e.target === this) fermer(); };
     document.addEventListener('keydown', touche, true); document.body.appendChild(v); (r.querySelector('[aria-pressed=true]') || r.querySelector('button')).focus();
   }
 
@@ -813,6 +814,18 @@
   }
 
   if (S && /\/jeux\/(?:[\w-]+\.html)?$/.test(location.pathname)) document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href*="jeu-"]'); if (a) a.href = adresse(a.href); }, true);
+  // The games written for teenagers and adults: a younger player is told so before going in, and can still go in with a grown-up.
+  var POUR_GRANDS = { 'jeu-quantique': 12, 'jeu-argent': 12, 'jeu-persuasion': 12, 'jeu-saveurs': 12, 'jeu-chances': 12, 'jeu-sommeil': 12 };
+  function tropGrand() {
+    var j = actif(), v, r, m, CLEG = 'joueurs-grand-' + JEU; if (!j || !POUR_GRANDS[JEU] || +j.age >= POUR_GRANDS[JEU] || !document.body) return; try { if (sessionStorage.getItem(CLEG)) return; } catch (e) { return; }
+    v = document.createElement('div'); v.id = 'joueurs-grand'; v.style.cssText = 'position:fixed;inset:0;z-index:2147482400'; r = v.attachShadow ? v.attachShadow({ mode: 'open' }) : v;
+    r.innerHTML = '<style>.f{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(20,24,50,.86);font:700 20px/1.3 "Baloo 2",Nunito,system-ui,sans-serif;color:#1d2340}.b{box-sizing:border-box;max-width:460px;max-height:100%;overflow:auto;padding:20px;border-radius:28px;background:#fff8ec;border:3px solid #1d2340;text-align:center}h2{margin:0 0 6px;font-size:27px;line-height:1.15}p{margin:0 0 14px}i{display:block;width:84px;height:92px;margin:0 auto 6px}svg{width:100%;height:100%}.p{display:grid;gap:10px}a,button{font:inherit;font-weight:800;color:inherit;cursor:pointer;min-height:50px;box-sizing:border-box;border:3px solid #1d2340;border-radius:20px;background:#fff;padding:8px 18px;text-decoration:none;display:flex;align-items:center;justify-content:center}.fort{background:#f7c85c}a:focus-visible,button:focus-visible{outline:4px solid #f2a52b;outline-offset:2px}@media(max-height:430px){i{display:none}.b{padding:12px 16px}.p{grid-template-columns:1fr 1fr}}</style>'
+      + '<div class="f"><div class="b" role="dialog" aria-modal="true" aria-labelledby="h"><i>' + dessin(j, 'tete') + '</i><h2 id="h">Ce jeu est pour les plus grands</h2><p></p><div class="p"><a class="fort">Un jeu pour mon âge</a><button type="button">J’y vais avec un grand</button><a class="age">Changer mon âge</a></div></div></div>';
+    r.querySelector('p').textContent = 'Il commence vers ' + POUR_GRANDS[JEU] + ' ans. Toi, tu as ' + ans(j.age) + ' : c’est normal si tu ne comprends pas tout.';
+    m = r.querySelectorAll('a'); m[0].href = ICI + '../jeux/'; m[1].href = ICI + '?age=1'; r.querySelector('button').onclick = function () { try { sessionStorage.setItem(CLEG, '1'); } catch (e) { /* pas de session */ } v.remove(); };
+    document.body.appendChild(v); m[0].focus();
+  }
+  if (S && POUR_GRANDS[JEU]) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tropGrand); else tropGrand(); }
   if (S && JEU && PORTE) entrees();
   // venu de la ville ouverte (jeu-ville) : toute sortie vers le sommaire ramène dans la ville, là où l'on était. Au toucher, donc aussi pour un lien créé plus tard ; jeux/retour.js rattrape le reste
   try {

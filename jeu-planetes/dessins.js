@@ -1,5 +1,5 @@
 // Mission planètes : les dessins. Chaque astre est un « autocollant » SVG dessiné sur un rayon de 100,
-// puis mis à la taille voulue. Rien ne vient d'une image : tout est tracé ici.
+// puis mis à la taille voulue. Les astres eux-mêmes sont de vraies photographies de sondes et de télescopes (astres/, sources dans outils-jeux/sources.md) ; le reste est tracé ici.
 (function () {
   'use strict';
   var n = 0;
@@ -92,8 +92,12 @@
   };
 
   // Un astre centré en (0, 0), de rayon r. opt.nu : sans le liseré d'autocollant.
+  // la photo : son rayon dans l'image (cadre 400 × 400) est de 190 pour tous, sauf Saturne, montrée avec ses anneaux
+  var DEMI = { saturne: 238 }, PHOTOS = { venus: 1, terre: 1, lune: 1, jupiter: 1, saturne: 1, neptune: 1 };
   function astre(id, r, opt) {
     opt = opt || {};
+    if (PHOTOS[id] && !opt.trait) { var q = DEMI[id] || 100 * 200 / 190;
+      return '<g class="astre a-' + id + '" transform="scale(' + (r / 100).toFixed(4) + ')">' + (id === 'soleil' ? '<circle r="150" fill="url(#d-halo)"/>' : '') + '<image href="astres/' + id + '.webp" x="' + -q + '" y="' + -q + '" width="' + 2 * q + '" height="' + 2 * q + '"/></g>'; }
     var c = 'da' + (++n), k = r / 100;
     return '<g class="astre a-' + id + '" transform="scale(' + k.toFixed(4) + ')">' +
       (DOS[id] ? DOS[id]() : '') +
@@ -104,7 +108,7 @@
   }
   // Le même dans son propre <svg>, pour les boutons, le journal et les consignes.
   function vignette(id, cls) {
-    var b = id === 'saturne' ? 190 : id === 'soleil' ? 150 : 150;
+    var b = id === 'saturne' ? 215 : id === 'soleil' ? 140 : 112;
     return '<svg class="' + (cls || 'vig') + '" viewBox="' + -b + ' ' + -b + ' ' + 2 * b + ' ' + 2 * b + '" aria-hidden="true">' + astre(id, 100) + '</svg>';
   }
 

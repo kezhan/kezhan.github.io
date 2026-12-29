@@ -127,3 +127,14 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | In that city the games follow the player's age, up to adults of 20 or 30, who learn advanced things (quantum physics) and life; it must be very funny, with challenges (29 December) | Tickets [D18](FAIT.md) (the choice by age) and [K47](FAIT.md) (the grown-ups' challenges) |
 | In that city, let me drive a car and revise the highway code; no stolen cars, self-service ones paid for with points (29 December) | Done, not yet in `master`: ticket [D24](FAIT.md), `jeu-ville` |
 | In the open city: a real compass on the small map (true north, south, east, west), so that the child learns the directions of real life; and since the streets are real, their real names and a bit of their history (29 December) | Done, not yet in `master`: ticket [GR42](FAIT.md), `jeu-ville/rues.js` |
+| The home page should in time turn around the open city; keep the catalogue (« at home, in one's room, one can play every game »); not the priority, but link the games to that frame (29 December) | Ticket on the frame of all the games, category GR |
+| Points for real-life missions (tidying the room…) need a parent's validation, and the parent code to give them (29 December) | Done: `joueurs/parents.js` asks for the code whenever points are given; the parents' page, broken since the deposit line, was repaired online the same day |
+| The avatar can be a human or an animal, as one likes (29 December) | Done: first screen and wardrobe of `jeu-ville` |
+| Show the age of one's character, and change it if needed (29 December) | Done: « Qui joue ? », and the player's page |
+| Games must suit the age: the coffee riddle made no sense (29 December) | Done: the six games for teenagers and adults say so to a younger player first; the riddle is rewritten |
+| « Mesurer un orage » is badly said (29 December) | Done: `jeu-defi`, with three questions that did not say what they were about |
+| Planets: be realistic; when sizes cannot be true, lay out the choices in clear squares (29 December) | Done: photographs, squares, then the true sizes |
+| When something exists in real life, show the real one at some moment, at least on a tap (not needed for cars) (29 December) | Rule; ticket for the other games |
+| Creatures that fly; bus rather than taxi; show the drawing a question speaks about; no floating or buried buildings; no crowds on the cliffs; reach a map point hidden behind another (29 December) | Done: `jeu-ville` |
+| Share with the GeoVision project the realistic buildings made from the same public data, without overloading the game (29 December) | Ticket: only the public sources, nothing copied from the private project |
+| Synchronise real life and the virtual world: the plant, reminders in the game, photograph a plant and learn which one it is (29 December) | Ticket on the real plant in the city |

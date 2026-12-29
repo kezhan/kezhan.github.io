@@ -2,7 +2,7 @@
  * Le lieu en 3D : monde-kinneksbond.js ; les lois et les textes : secrets-kinneksbond.js ; le déroulé commun : joueurs/secrets3d.js. Gardé : comme le pont (luxembourg-v1), et luxembourg-v1-journal { caches: { bateau: 1 } }. */
 import { ouvrir, V, LIEUX } from './monde-kinneksbond.js?v=2';
 import { surPlace } from './surplace.js?v=2';
-import { jouer } from '../joueurs/secrets3d.js?v=8';
+import { jouer } from '../joueurs/secrets3d.js?v=9';
 const S = window.Secrets, CLE = 'luxembourg-v1', $ = id => document.getElementById(id); let M = null, E = null;
 const T = (d, w = 5) => `<path d="${d}" fill="none" stroke="#1d2340" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
 const DESSINS = { balancoire: T('M6 44L16 6h16l10 38M24 6l6 26') + T('M22 34l16-4', 6), glisse: T('M8 44V10M8 12c8 0 10 26 32 28') + T('M8 24h6', 4), bascule: T('M4 34L44 16', 6) + '<path d="M24 26l9 18H15z" fill="#1d2340"/><circle cx="10" cy="21" r="7" fill="#1d2340"/><circle cx="40" cy="9" r="4" fill="#1d2340"/>', filet: T('M10 4v40M24 4v40M38 4v40M4 14h40M4 28h40', 4), echiquier: [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${8 + (i % 4) * 8}" y="${8 + (i >> 2) * 16 + (i % 2) * 8}" width="8" height="8" fill="#1d2340"/>`).join('') + '<rect x="8" y="8" width="32" height="32" fill="none" stroke="#1d2340" stroke-width="3"/>', toits: T('M5 24L24 8l19 16') + T('M12 24v18h24V24', 4) + T('M18 30h12M18 36h12', 3), plan: T('M5 12l12-5 14 5 12-5v29l-12 5-14-5-12 5z', 4) + T('M17 7v29M31 12v29', 3), spectacle: T('M4 6h40', 6) + '<path d="M6 8h12c0 14-4 24-12 34zM42 8H30c0 14 4 24 12 34z" fill="#1d2340"/>' };

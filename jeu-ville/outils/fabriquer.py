@@ -5,7 +5,7 @@
   python3 …/outils-jeux/lieux/extraire.py 6.1215,49.6065,6.1390,49.6148 lux.json          the map (Overture / OpenStreetMap, ODbL)
   python3 …/jeu-ville/outils/batiments-lux.py ; python3 …/jeu-ville/outils/sol-lux.py             Luxembourg: true buildings (State, CC0) and ground by laser
   python3 …/outils-jeux/lieux/extraire.py 2.3300,48.8515,2.3540,48.8630 paris.json ; python3 …/jeu-ville/outils/sol-paris.py
-  python3 …/jeu-ville/outils/fabriquer.py luxembourg paris
+  python3 …/jeu-ville/outils/fabriquer.py luxembourg paris ; python3 …/jeu-ville/outils/poser.py luxembourg paris      (always: sets the walls on the ground)
 
 Metres, x = east, z = south, y = up. A building of Paris whose height nobody wrote gets one by its number of floors, or a common one: never tell it as a fact. villes.json holds the places that open onto games."""
 import sys, os, json, math, gzip, random, struct
