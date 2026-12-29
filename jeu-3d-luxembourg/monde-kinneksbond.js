@@ -1,5 +1,5 @@
 /* Le campus Kinneksbond en 3D : on y marche (campus3d.js), avec ce qui bouge (objets-kinneksbond.js). ouvrir(…) rend la promenade, les objets des secrets et leurs vues. */
-import { THREE, V, promenade } from '../joueurs/promenade3d.js?v=9';
+import { THREE, V, promenade } from '../joueurs/promenade3d.js?v=10';
 import { campus, SOLEIL } from './campus3d.js?v=2';
 import * as O from './objets-kinneksbond.js?v=2';
 export { V };
@@ -13,7 +13,7 @@ export async function ouvrir(cv, joueur, calme, dire) {
     W.th = O.theatre(); W.th.g.position.copy(SCENE); W.th.g.visible = false; W.acteur = fox(); W.th.g.add(W.acteur.g); W.acteur.g.visible = false; const affiche = affichage(); affiche.position.copy(au('spectacle')); affiche.rotation.y = -.75;
     for (const k in LIEUX) { const r = reperes[k] = O.repere(); r.s.position.copy(signes[k]); r.s.position.y += k === 'spectacle' || k === 'plan' ? 3.3 : k === 'filet' ? 4.3 : k === 'balancoire' ? 3.4 : 2.9; r.y = r.s.position.y; }
     const objets = [...C.objets, W.guide.g, W.bal.g, W.tob.g, W.bas.g, W.mie.g, plan, W.perdu.g, W.cache.g, W.grimpe.g, W.renardE.g, W.th.g, affiche, ...Object.values(reperes).map(r => r.s)];
-    return { signes, depart, objets, brume: [130, 620], lumieres: false, lumiere: SOLEIL, jour: [2.4, 1.5], lacet: -.28, tangage: .12, premiere: { oeil: V(-190, 130, 330), regard: V(-70, 0, 100) }, ombre: { cadre: {}, distance: 300, centre: V(0, 0, 0) }, sol,
+    return { foule: { lieu: 'kinneksbond', n: 90, enfants: .78, pigeons: 10, chiens: 0 }, signes, depart, objets, brume: [130, 620], lumieres: false, lumiere: SOLEIL, jour: [2.4, 1.5], lacet: -.28, tangage: .12, premiere: { oeil: V(-190, 130, 330), regard: V(-70, 0, 100) }, ombre: { cadre: {}, distance: 300, centre: V(0, 0, 0) }, sol,
       recul: k => ({ balancoire: V(3.4, 0, 6), glisse: V(4.5, 0, 6.5), bascule: V(-1, 0, 8), filet: V(3, 0, 6.5), echiquier: V(1, 0, 6), toits: V(-5, 0, 6), plan: V(-1.5, 0, 5.5), spectacle: V(-3, 0, 7) })[k],
       chemin: (a, b) => { const l = carte.route(a[0], a[1], b[0], b[1]); if (l && l.length > 1) { const f = l[l.length - 1]; if (!libre(...f)) l.pop(); } return l; }, borner: q => { if (q.y < -20 || libre(q.x, q.z)) return; const p = carte.proche(q.x, q.z); if (p) { q.x = p[0]; q.z = p[1]; } },
       obstacles: (q, dx, dz, p) => { if (libre(q.x, q.z)) return; const x = q.x - dx * p, z = q.z - dz * p; if (libre(q.x, z)) q.z = z; else if (libre(x, q.z)) q.x = x; else { q.x = x; q.z = z; } },

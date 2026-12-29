@@ -4002,3 +4002,13 @@ Faits lus en **extraits de recherche**, pas page par page : les sites refusaient
 - **Imaginé, et dit dans le jeu** : la gargouille au parapluie, l’entrée de la crypte, Quasimodo, les façades des maisons, les arches des ponts. Le chêne aux anneaux de 2 mm est un nombre pour compter, dit aussi.
 - **Photos** (Wikimedia Commons) : tête de roi, Marie-Lan Nguyen, domaine public ; rose nord, Ibex73, CC BY 4.0, recadrée ; cloche Emmanuel, Jason Riedy, CC BY 2.0, recadrée. Aucun modèle 3D repris : tout est calculé par le jeu.
 - **Reste ouvert** : lire les sources en entier ; essayer sur un vrai téléphone (la fluidité n’a été vue que par des robots sans carte graphique). La crypte est annoncée fermée depuis juin 2026 pour quelques mois : le jeu n’invite donc pas à y entrer. Contrôles : `node jeu-3d-notredame/verifier.js`, puis `node jeu-3d-notredame/outils/jouer.js --taille=390x844 --partie=1/4` (2/4, 3/4, 4/4, `marche`).
+
+## Les gens que l’on rencontre dans les vrais lieux (`joueurs/rencontres.js`)
+
+Tous les personnages sont imaginés. Lu le 29 décembre 2026 en extraits de recherche, pas en entier :
+
+- **Victor Hugo à Vianden** : du 8 juin au 22 août 1871, dessins et aquarelle du château : [Michelin](https://www.viamichelin.com/maps/tourist-attractions/poi/vianden-9409-92eb537029d7), [Bridgeman](https://bridgemanimages.com/en-US/noartistknown/title/notechnique/asset/169657). Le château relevé « cent ans plus tard » : déjà dans les sources du Luxembourg.
+- **La procession d’Echternach** : le mardi de la Pentecôte, mouchoirs, même air répété, première trace écrite en 1497, peut-être plus ancienne : [Luxembourg](https://luxembourg.public.lu/en/society-and-culture/festivals-and-traditions/echternach-hopping-procession.html), [UNESCO](https://ich.unesco.org/en/RL/the-echternach-procession-00392). La couleur du mouchoir n’est pas confirmée : elle n’est pas dite.
+- **L’axe de Paris** : la Grande Arche est tournée d’environ 6 degrés, d’où « presque » : [Axe historique](https://en.wikipedia.org/wiki/Axe_historique).
+- **De mémoire, non relu** : les mots de politesse, la tête des pigeons, « shalom » et « salam », la « calligraphie », le ciel bleu.
+- **À Notre-Dame** (`notredame`) : un chantier de près de deux siècles (1163 à 1345, dates habituelles, sues et non relues) ; les verticales qui se rapprochent quand on penche l’appareil photo ; le son qui reste plusieurs secondes sous une grande voûte de pierre.

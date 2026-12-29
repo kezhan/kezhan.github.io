@@ -5,8 +5,14 @@
  * Les parties ne dépendent pas l'une de l'autre ; elles se jouent deux par deux, une minute environ. Code de sortie 1 au moindre souci. */
 'use strict';
 const { chromium } = require('playwright'), arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
-const URL0 = arg('url', 'http://localhost:8123/jeu-ville/'), CAPT = arg('captures', ''), VOULUES = arg('parties', 'gens,maison,auto,plan,petits').split(','), soucis = [];
+const URL0 = arg('url', 'http://localhost:8123/jeu-ville/'), CAPT = arg('captures', ''), VOULUES = arg('parties', 'gens,maison,auto,plan,petits,foule').split(','), soucis = [];
 const PARTIES = {
+  async foule(o) {      // la foule : on rejoint quelqu'un, on parle, il répond ; puis en voiture, tout le monde s'écarte et personne n'est touché
+    const { p, cap, ok } = await o(390, 844, true, 'paris', 30); await p.waitForFunction(() => VILLE.foule && VILLE.foule.etat().gens > 20, null, { timeout: 20000 });
+    await p.evaluate(() => { const F = VILLE.foule, e = VILLE.etat, g = F.gens.filter(g => g.la && !/fuit|poursuit/.test(g.mode)).sort((a, b) => Math.hypot(a.x - e.x, a.z - e.z) - Math.hypot(b.x - e.x, b.z - e.z))[0], d = Math.hypot(g.x - e.x, g.z - e.z); if (d < 2.6) VILLE.rencontrer(g.i); else VILLE.allerA(g.x + (e.x - g.x) / d * 1.5, g.z + (e.z - g.z) / d * 1.5, () => VILLE.rencontrer(g.i)); });
+    await avance(p, 9); await p.waitForSelector('#choix button', { timeout: 20000 }); await cap('rencontre'); const dit = await p.innerText('#texte'); await p.click('#choix button'); ok(await p.innerText('#texte') !== dit, 'personne ne répond'); await p.click('#suite button'); ok(await p.isHidden('#carte'), 'la rencontre ne se ferme pas'); ok(await p.evaluate(() => VILLE.foule.attend() === null), 'la personne reste plantée là');
+    await p.evaluate(() => { window.PRES = 99; window.LIRE = setInterval(() => { const e = VILLE.etat; if (e.enAuto && Math.abs(e.vit) > 2) for (const g of VILLE.foule.gens) if (g.la) PRES = Math.min(PRES, Math.hypot(g.x - e.x, g.z - e.z)); }, 30); }); await p.click('#auto'); await avance(p, 1); await p.evaluate(() => { const q = VILLE.etat.portes.map(d => [Math.hypot(d.x - VILLE.etat.x, d.z - VILLE.etat.z), d]).sort((a, b) => a[0] - b[0]).find(d => d[0] > 40)[1]; VILLE.allerA(q.x, q.z); }); await avance(p, 12); await cap('voiture'); const r = await p.evaluate(() => PRES); ok(r > 1.3, 'quelqu’un est passé à ' + r.toFixed(2) + ' m de la voiture');
+  },
   async gens(o) {
     const { p, cap, ok, E } = await o(390, 844, true, 'luxembourg', 30);
     await p.waitForFunction(() => VILLE.etat.donneurs[0] && VILLE.etat.donneurs[0].p, null, { timeout: 15000 }); await cap('rue');

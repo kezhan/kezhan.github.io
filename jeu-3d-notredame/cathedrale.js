@@ -1,5 +1,5 @@
 /* Notre-Dame seen from outside: the west front and its two towers, the nave, the transept, the choir, the flying buttresses, the roof, the spire. True: the plan, the heights, the number of kings, of buttresses, of statues round the spire. Simplified: the carving. */
-import { THREE, V, toile } from '../joueurs/promenade3d.js?v=9';
+import { THREE, V, toile } from '../joueurs/promenade3d.js?v=10';
 import { tas, pan, ogive, cercle, rect, anneau, pareils, poteau } from './tas.js?v=1';
 const P = window.Mesures, { sin, cos, PI, abs, hypot, atan2, max, min } = Math;
 /* the pale limestone of Paris: courses of blocks, each a little different, a little darker where the rain runs */

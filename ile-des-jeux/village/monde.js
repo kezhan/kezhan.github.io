@@ -158,6 +158,7 @@ void main(){ vec2 p = vP.xz; vec3 c = vC.rgb * vC.rgb; float k = vC.a * 255., l 
   function touche(x, y) {
     const r = cv.getBoundingClientRect(); souris.set((x - r.left) / W * 2 - 1, 1 - (y - r.top) / H * 2); rayon.setFromCamera(souris, cam); const O = rayon.ray.origin, d = rayon.ray.direction; let m = d.y < 0 ? -O.y / d.y : 1e9, id = null; const sol = m;
     for (const b of boites) { const ox = O.x - b.x, oz = O.z - b.z, u = ox * b.c - oz * b.s, v = ox * b.s + oz * b.c, du = d.x * b.c - d.z * b.s, dv = d.x * b.s + d.z * b.c; let a = 0, z = 1e9; for (const [q, w, e0, e1] of [[u, du, -b.l, b.l], [v, dv, -b.p, b.p], [O.y, d.y, 0, b.h]]) { if (abs(w) < 1e-6) { if (q < e0 || q > e1) a = 1e9; continue; } const t1 = (e0 - q) / w, t2 = (e1 - q) / w; a = max(a, min(t1, t2)); z = min(z, max(t1, t2)); } if (a <= z && a < m && a >= 0) { m = a; id = b.id; } }
+    if (o.gens && mode === 'rue') { const i = o.gens(rayon.ray); if (i !== null) return { gens: i }; }
     if (id) return { id }; if (sol > (mode === 'haut' ? 900 : 90)) return null; return { x: O.x + d.x * sol, z: O.z + d.z * sol };
   }
   cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (x) { /* a robot's finger */ } doigts.set(e.pointerId, [e.clientX, e.clientY]); t0 = performance.now(); if (doigts.size === 1) bouge = 0; else { bouge = 99; const [a, b] = [...doigts.values()]; ecart = hypot(a[0] - b[0], a[1] - b[1]); } if (o.doigt) o.doigt('bas', e.clientX, e.clientY); });

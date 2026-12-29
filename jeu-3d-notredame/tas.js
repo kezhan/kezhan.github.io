@@ -1,6 +1,6 @@
 /* Heaps of triangles: everything that shares a material goes in one heap, drawn in one go. Used by cathedrale.js, dedans.js and ile.js.
  * tas() collects; pan(x, y, z, nx, nz) is a wall seen from the front: s to the right, y up, d towards the one who looks. */
-import { THREE, V } from '../joueurs/promenade3d.js?v=9';
+import { THREE, V } from '../joueurs/promenade3d.js?v=10';
 const { sin, cos, asin, PI, hypot } = Math, Y = V(0, 1, 0);
 export const pan = (x, y, z, nx, nz) => new THREE.Matrix4().makeBasis(V(nz, 0, -nx), Y, V(nx, 0, nz)).setPosition(x, y, z);
 export function tas() {

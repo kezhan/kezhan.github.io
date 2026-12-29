@@ -14,11 +14,11 @@ window.LANGUES = {
       "jeu-3d-fusee/": ["jeu-3d-fusee"],
       "jeu-3d-fusee/cabine.html": ["cabine","secrets3d"],
       "jeu-3d-globe/": ["jeu-3d-globe"],
-      "jeu-3d-luxembourg/": ["jeu-3d-luxembourg","secrets3d"],
+      "jeu-3d-luxembourg/": ["jeu-3d-luxembourg","secrets3d","rencontres"],
       "jeu-3d-notredame/": ["jeu-3d-notredame","secrets3d"],
-      "jeu-3d-parthenon/": ["jeu-3d-parthenon","secrets3d"],
+      "jeu-3d-parthenon/": ["jeu-3d-parthenon","secrets3d","rencontres"],
       "jeu-3d-sentier/": ["jeu-3d-sentier","calcul"],
-      "jeu-3d-tour/": ["jeu-3d-tour","secrets3d"],
+      "jeu-3d-tour/": ["jeu-3d-tour","secrets3d","rencontres"],
       "jeu-3d-volcan/": ["jeu-3d-volcan"],
       "jeu-aeroport/": ["jeu-aeroport"],
       "jeu-algebre/": ["jeu-algebre"],
@@ -79,7 +79,7 @@ window.LANGUES = {
       "jeu-train/": ["jeu-train"],
       "jeu-tresor/": ["jeu-tresor"],
       "jeu-village/": ["jeu-village"],
-      "jeu-ville/": ["jeu-ville","jeux","accueil"],
+      "jeu-ville/": ["jeu-ville","jeux","accueil","rencontres"],
       "jeux/": ["accueil","jeux","defis"],
       "joueurs/": ["page-joueurs","missions","defis","jeux"],
       "joueurs/missions.html": ["page-missions","missions","defis","jeux"],
@@ -173,6 +173,7 @@ window.LANGUES = {
       "page-joueurs",
       "page-missions",
       "page-parents",
+      "rencontres",
       "secrets3d"
     ]
   }
