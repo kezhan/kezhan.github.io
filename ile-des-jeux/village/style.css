@@ -1,0 +1,114 @@
+@font-face { font-family: "Baloo 2"; src: url(../lib/baloo2-latin.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+:root { --encre: #1d2340; --creme: #fff8ec; --or: #ffd23f; --brique: #c4502f; --m: max(10px, env(safe-area-inset-left)); }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: #8ccbf2; color: var(--encre); font: 600 19px/1.32 "Baloo 2", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+#toile { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+button, a { font: inherit; color: inherit; touch-action: manipulation; }
+svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.bouton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 50px; min-height: 50px; padding: 0 16px; border: 3px solid var(--encre); border-radius: 28px; background: var(--creme); font-weight: 800; text-decoration: none; cursor: pointer; line-height: 1.1; }
+.bouton:active { transform: translateY(2px); }
+.bouton:focus-visible, .jeu:focus-visible, .carte:focus-visible, .piece:focus-visible, .nom:focus-visible, #main:focus-visible { outline: 4px solid #2f6fd6; outline-offset: 2px; }
+.rond { padding: 0; width: 50px; }
+.petit { min-width: 44px; width: 44px; min-height: 44px; height: 44px; }
+.plein { fill: currentColor; }
+
+#barre { position: fixed; z-index: 5; top: max(8px, env(safe-area-inset-top)); left: var(--m); right: var(--m); display: flex; align-items: center; gap: 8px; pointer-events: none; }
+#barre > * { pointer-events: auto; }
+#barre h1 { font-size: 22px; font-weight: 800; line-height: 1; padding: 0 14px; height: 50px; display: flex; align-items: center; background: var(--creme); border: 3px solid var(--encre); border-radius: 28px; white-space: nowrap; }
+#points { flex: 1; min-width: 0; height: 44px; pointer-events: none; }
+#son .croix, #son[aria-pressed="true"] .ondes { display: none; }
+#son[aria-pressed="true"] .croix { display: block; }
+
+#bulle { position: fixed; z-index: 5; top: calc(max(8px, env(safe-area-inset-top)) + 60px); left: 50%; transform: translateX(-50%); width: min(560px, calc(100vw - 2 * var(--m))); max-height: calc(100dvh - 160px); overflow: auto; padding: 12px 16px 14px; background: var(--creme); border: 3px solid var(--encre); border-radius: 22px; }
+#bulle.reste { padding-right: 62px; }
+#quitter { position: absolute; top: 8px; right: 8px; border-width: 2px; }
+#dit { font-size: 20px; }
+#choix { display: flex; flex-wrap: wrap; gap: 10px; }
+#choix:not(:empty) { margin-top: 12px; }
+#choix .bouton:first-child { background: var(--or); }
+#choix .versjeu { padding: 0 16px 0 0; overflow: hidden; border-radius: 16px; text-align: left; }
+#choix .versjeu img { width: 78px; height: 50px; object-fit: cover; }
+
+#bas { position: fixed; z-index: 4; left: var(--m); right: var(--m); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: end; gap: 10px; pointer-events: none; }
+#bas > * { pointer-events: auto; min-height: 56px; }
+#pain { background: var(--or); }
+#pain svg { width: 32px; height: 32px; }
+#pain .mie { fill: #e5a04c; }
+#plan { margin-left: auto; }
+#entrer { background: #fff; }
+
+#noms { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+#noms svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--encre); stroke-width: 3; } #noms circle { fill: var(--or); stroke-width: 2.5; }
+.nom { position: absolute; left: 0; top: 0; min-height: 44px; min-width: 44px; padding: 0 10px; border: 2px solid var(--encre); border-radius: 14px; background: var(--creme); font-weight: 800; font-size: 16px; line-height: 1; white-space: nowrap; cursor: pointer; pointer-events: auto; }
+.nom:active { background: var(--or); }
+.toi { position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 4px solid #fff; border-radius: 50%; background: #e2433a; outline: 3px solid var(--encre); }
+.route { width: max-content; position: absolute; left: 0; top: 0; font-size: 15px; font-weight: 700; color: #20411c; background: #d9efb9; border-radius: 9px; padding: 1px 7px; white-space: nowrap; }
+
+#main { position: fixed; z-index: 4; left: 0; top: 0; width: 72px; height: 72px; margin: -20px 0 0 -30px; padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 3px 0 #1d234055); touch-action: none; }
+#main svg { width: 72px; height: 72px; fill: #fff; stroke: var(--encre); stroke-width: 3; }
+#main[data-g="coupe"], #main[data-g="tranche"] { animation: coupe 1.7s ease-in-out infinite; }
+#main[data-g="monte"], #main[data-g="pousse"] { animation: monte 1.7s ease-in-out infinite; }
+#main[data-g="tourne"], #main[data-g="horloge"] { animation: tourne 1.9s linear infinite; }
+@keyframes coupe { 0% { translate: -70px 0; } 60%, 100% { translate: 70px 0; } }
+@keyframes monte { 0% { translate: 0 46px; } 60%, 100% { translate: 0 -46px; } }
+@keyframes tourne { from { transform: rotate(0) translateY(-38px) rotate(0); } to { transform: rotate(360deg) translateY(-38px) rotate(-360deg); } }
+#jauge { position: fixed; z-index: 4; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); width: min(340px, 70vw); height: 24px; margin-left: calc(min(340px, 70vw) / -2); border: 3px solid var(--encre); border-radius: 14px; background: var(--creme); overflow: hidden; }
+#jauge i { display: block; width: 100%; height: 100%; background: #63b354; transform-origin: 0 0; transform: scaleX(0); }
+
+#pieces { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); bottom: max(12px, env(safe-area-inset-bottom)); width: min(620px, calc(100vw - 2 * var(--m))); padding: 10px 12px; background: var(--creme); border: 3px solid var(--encre); border-radius: 22px; }
+#pieces .rang { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+#pieces .donne { min-height: 58px; }
+#pieces .donne b { font-size: 18px; }
+.piece { width: 56px; height: 56px; padding: 0; border: 0; background: none; cursor: pointer; }
+.piece svg { width: 56px; height: 56px; stroke: none; }
+.piece text { font: 800 17px "Baloo 2", system-ui, sans-serif; fill: #3a2f12; text-anchor: middle; }
+.donne .piece, .donne .piece svg { width: 46px; height: 46px; }
+#paie { background: var(--or); }
+
+#voile { position: fixed; inset: 0; z-index: 6; background: #1d234066; }
+#porte { position: fixed; z-index: 7; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(720px, calc(100vw - 2 * var(--m))); max-height: calc(100dvh - 24px); overflow: auto; padding: 14px 16px 18px; background: var(--creme); border: 3px solid var(--encre); border-radius: 26px; }
+#porte h2 { font-size: 28px; font-weight: 800; line-height: 1.1; padding-right: 54px; }
+#fermer { position: absolute; right: 12px; top: 12px; }
+#jeux { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 12px; margin-top: 12px; }
+.jeu { display: block; border: 3px solid var(--encre); border-radius: 16px; overflow: hidden; background: #fff; text-decoration: none; font-weight: 800; line-height: 1.15; }
+.jeu img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #dfe9ef; }
+.jeu span { display: block; padding: 8px 10px 10px; }
+#jeux.seul { grid-template-columns: minmax(0, 300px); justify-content: center; }
+
+#chaine { position: fixed; z-index: 4; inset: 0; padding: calc(var(--haut, 200px) + 12px) var(--m) max(14px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; align-items: center; justify-content: safe center; background: #bfe3f4; overflow: auto; }
+#cases, #cartes { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; max-width: 980px; }
+.case, .carte { position: relative; width: min(168px, calc((100vw - 60px) / 3)); aspect-ratio: 4 / 3.7; border-radius: 16px; }
+.case { border: 3px dashed #4a6c80; display: grid; place-items: center; font-size: 34px; font-weight: 800; color: #4a6c80; }
+.carte { padding: 0; border: 3px solid var(--encre); background: #fff; overflow: hidden; cursor: pointer; display: flex; flex-direction: column; font-size: 16px; font-weight: 800; line-height: 1; }
+.carte img { width: 100%; flex: 1; min-height: 0; object-fit: cover; display: block; }
+.carte span { padding: 5px 2px 7px; width: 100%; }
+.case .carte { width: 100%; height: 100%; cursor: default; }
+.carte.non { animation: non .4s; }
+@keyframes non { 25% { translate: -8px 0; } 75% { translate: 8px 0; } }
+#arrive { position: fixed; z-index: 8; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 14px 24px; background: var(--creme); border: 3px solid var(--encre); border-radius: 28px; font-weight: 800; }
+#sansjs { position: fixed; z-index: 9; inset: 30% 20px auto; padding: 20px; background: var(--creme); border-radius: 20px; }
+
+/* without WebGL: the same village as a picture, the same doors */
+#plat { position: fixed; inset: 0; background: #7fc256; overflow: hidden; }
+#plat img { position: absolute; object-fit: cover; }
+#plat.scene { background: #f6e3c4; }
+
+@media (max-width: 480px) { #barre h1 { display: none; } #barre { gap: 6px; } #qui { margin-left: auto; min-width: 0; } @media (max-width: 380px) { #barre { gap: 4px; } #barre .rond { width: 46px; min-width: 46px; } #qui { zoom: .9; } } #points { position: fixed; left: var(--m); right: var(--m); bottom: 84px; } #pain, #plan, #entrer { white-space: nowrap; } #entrer { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); } #bas .bouton { padding: 0 12px; font-size: 17px; } .nom { font-size: 15px; padding: 0 7px; } #dit { font-size: 18px; } }
+@media (orientation: landscape) and (max-height: 540px) {
+  #bulle { left: var(--m); transform: none; width: min(320px, 38vw); max-height: calc(100dvh - 76px); }
+  #bulle.court { max-height: calc(100dvh - 144px); }
+  #dit { font-size: 17px; line-height: 1.25; }
+  .haut #bulle { display: none; }      /* the map takes the whole width; the question has been said, and can be heard again */
+  #jauge { left: 66%; }
+  #pieces { left: auto; right: var(--m); transform: none; width: min(460px, 56vw); padding: 6px 10px; }
+  .piece, .piece svg { width: 46px; height: 46px; }
+  #pieces .donne { min-height: 46px; }
+  #chaine { padding: 66px var(--m) 10px calc(min(320px, 38vw) + 2 * var(--m)); gap: 10px; }
+  .case, .carte { width: calc((100% - 50px) / 5); aspect-ratio: 1; font-size: 14px; }
+  #cases, #cartes { gap: 8px; }
+  #porte { padding: 10px 14px 12px; }
+  #porte h2 { font-size: 23px; } #porteDit { font-size: 17px; }
+  #jeux { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 8px; } #jeux .jeu { font-size: 16px; } #jeux.seul { grid-template-columns: 240px; }
+}
+@media (prefers-reduced-motion: reduce) { #main { animation: none !important; } .carte.non { animation: none; } }

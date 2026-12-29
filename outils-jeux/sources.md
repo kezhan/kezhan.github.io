@@ -1985,6 +1985,28 @@ Réseau fermé : marxists.org, plato.stanford.edu, quoteinvestigator.com, Wikip�
 
 Laissé de côté : Vico (ses « corsi e ricorsi »), faute d'un extrait assez clair. Placer un événement sur une forme n'est jamais corrigé : le jeu dit ce que la forme montre et ce qu'elle cache.
 
+### Les mots et la pensée : trois questions sur un même fil (`mime`, `bleus`, `decoupe`, ticket K44, 29 décembre 2026)
+Réseau fermé : les sept pages essayées (MIT, Stanford, Hope, PMC, Alaska, Wikipédia, Language Log) n'ont pas pu être ouvertes. Tout est lu par **extraits de recherche** ; aucun article ni livre n'est lu en entier. Rien n'est affirmé de l'ancien grec ni des langues dites « sans couleurs ».
+
+| Ce que dit le jeu | Vérification | Source | Lu |
+|---|---|---|---|
+| Russe : goluboï (bleu clair) et siniï (bleu foncé), deux noms ; un mot pour le vert (écrit « vert » dans le jeu, le mot russe n'a pas été retrouvé dans un extrait) | confirmé pour les deux bleus ; la place exacte de la limite est discutée | [Winawer et autres, 2007](https://langcog.stanford.edu/papers/winawer2007.pdf) ; [Paramei et autres, 2017](https://hira.hope.ac.uk/2176/1/Paramei%20et%20al_CRA%202017.pdf) | extrait |
+| Vietnamien : xanh, pour la feuille et pour le ciel, bleu foncé compris ; on précise « de la feuille » (lá cây) ou « du ciel » (da trời) | confirmé ; notre traduction | [Language Log](https://languagelog.ldc.upenn.edu/nll/?p=44569) ; [Omniglot](https://www.omniglot.com/language/colours/vietnamese.php) ; [mémoire de l'université Mahidol, 2005](https://repository.li.mahidol.ac.th/handle/123456789/107742) | extrait |
+| Les traits des trois rangées | **placés à peu près, par nous**, et le jeu le dit | | |
+| Le jeu des trois carrés : plus vite quand les deux bleus ont deux noms, pour ceux qui parlent russe ; rien pour l'anglais | confirmé ; l'avantage disparait quand on occupe la tête avec des mots | [Winawer et autres, PNAS 104, 2007](https://pure.york.ac.uk/portal/en/publications/russian-blues-reveal-effects-of-language-on-color-discrimination/) | extrait (résumé) |
+| « D'autres chercheurs trouvent cet effet fragile » | confirmé : limite moins nette qu'on ne croyait, effets de fréquence et d'ordre, rôle de la clarté ; mais aussi des études qui retrouvent l'effet | [Martinovic, Paramei et MacInnes, 2020](https://hira.hope.ac.uk/3058/1/Martinovic%20Paramei%20MacInnes_Cognition_2020_postprint.pdf) ; [Holmes et Regier, 2016](https://lclab.berkeley.edu/papers/holmes-regier-2016.pdf) | extrait |
+| Des bébés de 4 à 6 mois séparent rouge, jaune, vert, bleu, violet | confirmé | [Skelton et autres, PNAS 114, 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5448184) ; [Medical Xpress](https://medicalxpress.com/news/2017-05-infants-categorization-biological.html) | extrait |
+| Aristote, De l'interprétation, 16a : les mots ne sont pas les mêmes pour tous, ce qui se passe dans l'esprit et les choses, si | confirmé ; « on pense d'abord » est notre résumé | [Elpenor, traduction Edghill](https://www.ellopos.net/elpenor/greek-texts/ancient-greece/aristotle/interpretation.asp) | extrait |
+| Benjamin Lee Whorf (1897-1941) : nous découpons la nature suivant les lignes de notre langue | confirmé (« Science and Linguistics », Technology Review, avril 1940) ; résumé, pas cité | [MIT, le texte](https://www.mit.edu/%7Eallanmc/whorf.scienceandlinguistics.pdf) ; [Stanford](https://plato.stanford.edu/entries/linguistics/whorfianism.html) | extrait |
+| Platon, Cratyle : Socrate compare nommer à couper, selon la nature des choses et non selon son envie | confirmé ; à la fin du dialogue, Socrate tient un peu des deux idées. L'orange est de nous | [MIT, Jowett](https://classics.mit.edu/Plato/cratylus.html) ; [Stanford](https://plato.stanford.edu/archives/win2019/entries/plato-cratylus/) | extrait |
+| Xunzi, chapitre 22 : les noms viennent d'un accord et de l'habitude | confirmé par des études ; la phrase elle-même n'a pas été retrouvée, donc pas citée. Selon lui, ce sont les rois sages qui fixent les noms : le jeu ne le dit pas | [Ryan](https://philarchive.org/archive/RYALTR) ; [université Chengchi](https://ah.lib.nccu.edu.tw/bitstream/140.119/53360/2/fulltext1.pdf) | extrait |
+| « Les limites de mon langage signifient les limites de mon monde. » Wittgenstein, Tractatus, 5.6 (1921) | confirmé : « Die Grenzen meiner Sprache bedeuten die Grenzen meiner Welt. » Traduction française : la nôtre, mot à mot | [Université de la Ruhr](https://ruhr-uni-bochum.de/phil-alt/tagungen/wittgenstein/poster/TractatusZitate.pdf) | extrait |
+| Les « cent mots pour la neige » : quatre mots notés, puis un nombre qui grossit | confirmé comme légende (Boas en donne quatre, Whorf en compte sept ; Laura Martin, 1986 ; Pullum). Le vrai nombre dépend de ce que l'on compte : le jeu n'en donne pas | [Pullum](https://www.morrissey.unibe.ch/lecture/02_Pullum_%281991%29_Eskimo_VocabHoax.pdf) ; [Université d'Alaska](https://www.uaf.edu/anlc/research-and-resources/resources/archives/inuit_snow_terms.php) | extrait |
+| Japon : le feu vert s'appelle « ao », bleu ; ce mot servait aussi pour des verts | confirmé | [Nippon.com](https://www.nippon.com/en/nipponblog/m00121/blue-for-go-exploring-japanese-colors.html) ; [99% Invisible](https://99percentinvisible.org/article/stop-at-red-go-on-grue-how-language-turned-traffic-lights-bleen-in-japan/) | extrait |
+| Nicaragua : des enfants sourds, des gestes, puis une langue des signes faite par les plus jeunes | confirmé | [Senghas, Kita et Özyürek, Science, 2004](https://sites.unimi.it/zucchi/NuoviFile/Senghas04.pdf) ; [Bristol](https://bristol.ac.uk/news/2004/503.html) | extrait |
+
+Inventé : les quatre choses sans nom et leurs trois noms. Les couleurs sont calculées (modèle OKLCH) ; leur clarté monte ou descend toujours, mesurée dans `verifier.js` pour trois sortes de daltonisme et en gris.
+
 ## La rivière des histoires (`jeu-riviere`), vérifié le 27 décembre 2026
 **Aucune page n’a été ouverte en entier** : l’accès aux sites était fermé, tout vient d’extraits de recherche. Toutes les pages « à la manière de » sont écrites pour ce jeu, et le jeu le dit. Les seules citations sont celles de ce tableau : courtes, du domaine public, recopiées d’un extrait qui les montrait. Quand le texte exact n’a été vu qu’en partie, on ne cite que cette partie. Les dates des mouvements sont des repères de manuel ; les sources se contredisent de dix ou vingt ans, et le jeu dit que les courants se mêlent ([Sherpas](https://sherpas.com/blog/nouveau-roman-mouvement-litteraire/)).
 
@@ -3730,3 +3752,26 @@ Lu en extraits de recherche, pas page par page.
 - **La frise n'est pas à l'échelle** : la préhistoire est de loin la plus longue, et le dessin donne la même place à chaque époque.
 - **L'escalier du calcul** (compter, ajouter, multiplier, partager) est recalculé, pas cité : douze pommes, 3 × 4 = 4 + 4 + 4 = 12, 12 ÷ 3 = 4. L'ordre des marches est celui de cette histoire de pommes ; un enfant peut partager avant de savoir multiplier.
 - **Inventé ici** : les scènes des pièces, les objets à ranger, et le rangement lui-même. Une matière pourrait se découper autrement.
+
+## Le marché de la petite boutique (`jeu-monnaie/boutique.html#troc`, `#voisin`, `#rares`, ticket K43, 29 décembre 2026)
+
+Par des recherches le 29 décembre 2026 : extraits et résumés seulement, aucune page ouverte. Les acheteurs, leurs limites et les prix sont inventés pour le jeu ; `node jeu-monnaie/verifier-marche.js` refait chaque journée autrement.
+
+| Ce que dit le jeu | Vérification | Source (extrait seulement) |
+|---|---|---|
+| Hérodote (IV, 196) : des marchands de Carthage posent leurs marchandises sur la plage, font de la fumée ; les habitants posent de l’or ; on attend jusqu’à ce que les deux soient satisfaits | confirmé comme récit ; Hérodote le tient des Carthaginois, et on discute encore de ce qui s’est vraiment passé : le jeu dit qu’il ne l’a pas vu | [Wikipedia, Silent trade](https://en.wikipedia.org/wiki/Silent_trade) ; [texte](https://lexundria.com/hdt/4.196/mcly) |
+| « Concurrence » : du latin « concurrere », courir ensemble ; XIVe siècle, d’abord « rencontre » | confirmé | [Académie](https://www.dictionnaire-academie.fr/article/A9C3420) |
+| L’aluminium, aussi cher que l’or vers 1855 ; en 1886, deux inventeurs trouvent chacun de leur côté comment en faire beaucoup, et le prix tombe | confirmé ; les couverts de Napoléon III sont une histoire souvent répétée et douteuse : le jeu n’en parle pas, et ne donne aucun chiffre | [Science History Institute](https://www.sciencehistory.org/stories/magazine/aluminum-common-metal-uncommon-past/) |
+
+- **Simplifié** : la même limonade aux deux stands, des acheteurs qui voient les deux prix, un seul stand qui change chaque soir. Le jeu le dit au plus grand : dans la vraie vie, la loi, le goût, la distance et l’habitude comptent aussi. Il ne dit pas quelle façon de partager est la bonne.
+
+## Le village de l’île (`ile-des-jeux/village/` ; ticket D14)
+
+Lu en extraits de recherche, pas page par page.
+
+- **Le moulin** : la vanne règle l’eau, la roue entraîne un engrenage (rouet et lanterne), une meule tourne sur une autre qui ne bouge pas : [Vikidia, Moulin à eau](https://fr.vikidia.org/wiki/Moulin_%C3%A0_eau), [Études héraultaises](https://www.etudesheraultaises.fr/wp-content/uploads/atr-1985-02-art03-mecanisme-moulin.pdf).
+- **La levure** se nourrit de sucres et rend du gaz carbonique ; le réseau de la pâte (gluten) retient les bulles : [Inrae](https://icmpg.hub.inrae.fr/Media/activite-fr/ateliers-second-degre/fiche5_levure-pain_svt_college.pdf), [Espace des sciences](https://www.espace-sciences.org/archives/comment-fait-on-le-pain).
+- **Le prix du pain** : le blé compte pour 5 à 6 % environ du prix d’une baguette : [Observatoire des prix et des marges, FranceAgriMer](https://observatoire-prixmarges.franceagrimer.fr/sites/default/files/pictures/12_2026_section_7_pain_v3.pdf), [Réussir](https://www.reussir.fr/6-du-prix-de-la-baguette-provient-du-ble). Le jeu ne donne pas le chiffre : il dit que l’on paie aussi le travail, le four, la boutique.
+- **Non confirmé** : le nombre de grains dans un épi. Le jeu dit « plein de grains », sans nombre.
+- **Inventé ici** : le village, son plan, le prix de sa miche, la recette simplifiée (trois verres de farine, un d’eau, du sel, un sachet de levure).
+- **Les modèles 3D** sont faits ici, avec Blender (`village/outils/*.py`). Personne d’autre n’en a les droits. Les habitants viennent de `joueurs/heros3d.js` (KayKit, CC0, déjà notés) ; les lettres des enseignes, de Baloo 2 (licence OFL).

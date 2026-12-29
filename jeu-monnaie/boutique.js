@@ -1,5 +1,5 @@
 /* « La petite boutique » : l'autre côté du comptoir. Les règles et les textes sont dans boutique-regles.js, les dessins dans boutique-dessins.js.
- * D'abord l'ensemble (ce qui entre, ce qui sort, ce qui reste), puis six étapes ; la dernière refait l'ensemble. Tout est ouvert.
+ * D'abord l'ensemble (ce qui entre, ce qui sort, ce qui reste), puis six étapes ; la dernière refait l'ensemble. Puis « Le marché » (marche.js) : trois étapes avec plusieurs vendeurs. Tout est ouvert.
  * Gardé sur l'appareil : jeu-monnaie-boutique { fait: { 1: { 'b-jour': true } } }, ce qui est réussi, niveau par niveau (une étape réussie compte aussi pour les niveaux plus faciles : aucun point pour une chose déjà maîtrisée) ;
  * jeu-monnaie-journal { muet, niv, cran, vus }, les réglages et les histoires lues, sans points. Parier ne donne ni tort ni point. */
 (function () {
@@ -89,26 +89,27 @@
     return d;
   }
   function accueil() {
-    x = null; ecran('accueil', 'La petite boutique'); if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    quitterAccueil(); x = null; ecran('accueil', 'La petite boutique'); if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     var p = $('page'), a = el('div'); a.id = 'accueil'; if ($('accueil')) $('accueil').remove();
-    var suite = B.ETAPES.filter(function (e) { return !fait[niv]['b-' + e.id]; })[0], t = el('div', 'tuiles'), n = el('div', 'niveaux');
-    B.ETAPES.forEach(function (e, i) { var ok = fait[niv]['b-' + e.id], b = bouton('tuile' + (ok ? ' faite' : '') + (suite === e ? ' ici' : ''), '<span class="no">' + (ok ? D.coche : i + 1) + '</span>' + I.ico(e.id) + '<b>' + typo(e.nom) + '</b>', function () { son.clic(); ouvrir(e.id); }, e.nom + (ok ? ', réussie' : '')); b.dataset.id = e.id; t.appendChild(b); });
+    var suite = B.ETAPES.filter(function (e) { return !fait[niv]['b-' + e.id]; })[0], t = el('div', 'tuiles'), m = el('div', 'tuiles'), n = el('div', 'niveaux');
+    B.ETAPES.forEach(function (e, i) { var ok = fait[niv]['b-' + e.id], b = bouton('tuile' + (ok ? ' faite' : '') + (suite === e ? ' ici' : ''), '<span class="no">' + (ok ? D.coche : i + 1) + '</span>' + I.ico(e.id) + '<b>' + typo(e.nom) + '</b>', function () { son.clic(); ouvrir(e.id); }, e.nom + (ok ? ', réussie' : '')); b.dataset.id = e.id; (e.groupe ? m : t).appendChild(b); });
     ['Facile', 'Moyen', 'Difficile'].forEach(function (m, i) { var b = bouton('niveau', new Array(i + 2).join(I.citron) + '<span>' + m + '</span>', function () { niv = i + 1; journal(); son.clic(); accueil(); }, m); b.setAttribute('aria-pressed', String(niv === i + 1)); b.dataset.niv = i + 1; n.appendChild(b); });
     var lues = B.HISTOIRES.filter(function (h) { return vus[h.id]; }).length, plus = el('div', 'plus');
-    met(plus, bouton('large', I.ico('salaireQ') + '<span><b>Petites histoires</b><small>' + lues + ' sur ' + B.HISTOIRES.length + '</small></span>', function () { son.clic(); histoires(); }), bouton('large', I.ico('sucre') + '<span><b>En vrai, à la maison</b><small>Une vraie limonade</small></span>', function () { son.clic(); vrai(); }));
-    met(a, met(el('div', 'vue'), ensemble(null, true), $('dit')), n, t, plus); p.insertBefore(a, p.firstChild);
+    met(plus, bouton('large', I.ico('salaireQ') + '<span><b>Petites histoires</b><small>' + lues + ' sur ' + B.HISTOIRES.length + '</small></span>', function () { son.clic(); histoires(); }), bouton('large', I.ico('sucre') + '<span><b>En vrai, à la maison</b><small>Une vraie limonade</small></span>', function () { son.clic(); vrai(); }), bouton('large', I.ico('panier') + '<span><b>En vrai, au marché</b><small>Trois stands à comparer</small></span>', function () { son.clic(); vraiMarche(); }));
+    met(a, met(el('div', 'vue'), ensemble(null, true), $('dit')), n, t, met(el('div', 'groupe'), el('h2', 'groupe-nom', typo('Le marché : qui décide du prix ?')), m), plus); p.insertBefore(a, p.firstChild);
     dit('Il entre des pièces, il en sort. Que reste-t-il ?', suite ? 'Touche l’image entourée : ' + suite.nom : 'Tout est réussi ! Choisis une image pour rejouer.');
   }
   function quitterAccueil() { var a = $('accueil'); if (a) { $('cote').insertBefore($('dit'), $('outils')); a.remove(); } }
   function ouvrir(id) {
     var e = B.ETAPES.filter(function (q) { return q.id === id; })[0]; if (!e) return accueil(); quitterAccueil(); ecran('jeu', e.nom); x = { id: id, e: e, fautes: 0, ph: '' }; if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
-    ({ jour: jour, prix: essais, citrons: essais, malin: malin, but: but, carte: carte })[id]();
+    ({ jour: jour, prix: essais, citrons: essais, malin: malin, but: but, carte: carte, troc: MARCHE.troc, voisin: MARCHE.voisin, rares: MARCHE.rares })[id]();
   }
 
   /* ---------- le stand ---------- */
-  function planter(o) { S = { stock: 0, plein: 0, prix: '' }; Object.keys(o || {}).forEach(function (k) { S[k] = o[k]; }); S.vendeur = I.vendeur(); $('scene').className = 'rue'; $('scene').innerHTML = I.scene(S); cadrer(); }
+  var cadre = null;      // le haut et le bas de ce qu'il faut voir, si ce n'est pas le stand seul
+  function planter(o) { cadre = null; S = { stock: 0, plein: 0, prix: '' }; Object.keys(o || {}).forEach(function (k) { S[k] = o[k]; }); S.vendeur = I.vendeur(); $('scene').className = 'rue'; $('scene').innerHTML = I.scene(S); cadrer(); }
   // un écran plus haut que le stand : un tiers de la place en plus va au sol, le reste au ciel
-  function cadrer() { var v = $('bqScene'), r = $('scene').getBoundingClientRect(); if (!v || !r.width) return; var h = Math.max(290, 380 * r.height / r.width), w = Math.max(380, 290 * r.width / r.height), bas = Math.min(80, (h - 290) * 0.4); v.setAttribute('viewBox', ((380 - w) / 2).toFixed(1) + ' ' + (290 + bas - h).toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1)); }
+  function cadrer() { var v = $('bqScene'), r = $('scene').getBoundingClientRect(); if (!v || !r.width) return; var c = cadre || [0, 290], H = c[1] - c[0], h = Math.max(H, 380 * r.height / r.width), w = Math.max(380, H * r.width / r.height), bas = Math.min(80, (h - H) * 0.4); v.setAttribute('viewBox', ((380 - w) / 2).toFixed(1) + ' ' + (c[1] + bas - h).toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1)); }
   if (window.ResizeObserver) new ResizeObserver(cadrer).observe($('scene')); else addEventListener('resize', cadrer);
   function maj() { var s = document.querySelector('#bqScene .stand'); if (s) s.outerHTML = I.stand(S); }
   function gens(h) { var g = $('bqGens'); if (g) g.innerHTML = h || ''; }
@@ -364,17 +365,22 @@
     if (!x.f4) note1(true); son.bien(); x.file.shift(); if (x.ph === 'signes') { x.poses[z] = 1; etaler(true); } else { (x.range[z] = x.range[z] || []).push(c[1]); etaler(); } une();
   }
 
+  /* ---------- 7, 8 et 9. le marché : marche.js, avec les outils d'ici ---------- */
+  var MARCHE = window.EcransMarche({ $: $, $$: $$, el: el, bouton: bouton, met: met, vider: vider, plusTard: plusTard, arreter: arreter, secoue: secoue, voler: voler, note1: note1, dit: dit, typo: typo, son: son, s1: s1, bandeau: bandeau, etiquettes: etiquettes, finir: finir,
+    x: function () { return x; }, niv: function () { return niv; }, cadrer: function (c) { cadre = c; cadrer(); }, attendre: function () { gele = Date.now() + 320; } });
+
   /* ---------- la fin d'une étape : l'ensemble revient, ce qu'on retient, une histoire ---------- */
   function finir(t, j) {
     var e = x.e, n, neuve = !fait[niv]['b-' + e.id], h = B.HISTOIRES.filter(function (q) { return q.id === e.histoire; })[0], i = B.ETAPES.indexOf(e), suite = B.ETAPES[i + 1], adresse = '', o, l;
     if (neuve) { for (n = 1; n <= niv; n++) fait[n]['b-' + e.id] = true; ecrire(CLE, { fait: fait }); try { if (window.Paquet) adresse = window.Paquet.donner(niv === 1 ? '4' : '7', 'boutique-' + niv + '-' + e.id) || ''; } catch (er) { adresse = ''; } }
-    arreter(); gele = Date.now() + 450; x.ph = 'fin'; x.neuve = neuve; document.body.dataset.ecran = 'fin'; $('scene').className = 'fin2'; $('scene').innerHTML = ''; $('scene').appendChild(ensemble(j)); $('scene').insertAdjacentHTML('beforeend', '<div class="fete2" aria-hidden="true">' + I.ico('citrons') + I.vendeur() + I.ico('verre') + '</div>'); if (!CALME.matches) for (n = 0; n < 9; n++) { l = el('i', 'pluie2', D.sou(n % 3 ? 100 : 200)); l.style.cssText = 'left:' + (4 + n * 11) + '%;animation-delay:' + (n * 0.13).toFixed(2) + 's'; $('scene').appendChild(l); }
+    arreter(); gele = Date.now() + 450; x.ph = 'fin'; x.neuve = neuve; document.body.dataset.ecran = 'fin'; $('scene').className = 'fin2'; $('scene').innerHTML = ''; $('scene').appendChild(e.groupe ? MARCHE.ensemble() : ensemble(j)); $('scene').insertAdjacentHTML('beforeend', '<div class="fete2" aria-hidden="true">' + I.ico('citrons') + I.vendeur() + I.ico('verre') + '</div>'); if (!CALME.matches) for (n = 0; n < 9; n++) { l = el('i', 'pluie2', D.sou(n % 3 ? 100 : 200)); l.style.cssText = 'left:' + (4 + n * 11) + '%;animation-delay:' + (n * 0.13).toFixed(2) + 's'; $('scene').appendChild(l); }
     o = vider(); met(o, el('p', 'retiens', typo(e.retiens))); if (adresse) { l = el('a', 'b lien paquet', 'Ouvrir mon paquet de cartes'); l.href = adresse; o.appendChild(l); }
-    if (e.id === 'carte') { o.appendChild(liens()); } var p = el('div', 'choix2'); met(p, bouton('b fort', 'Une petite histoire', function () { son.clic(); histoire(h.id, suite); }), suite ? bouton('b', 'La suite', function () { son.clic(); ouvrir(suite.id); }) : bouton('b', 'La boutique', function () { son.clic(); accueil(); })); o.appendChild(p); son.bien();
+    if (e.id === 'carte') { o.appendChild(liens()); } if (e.id === 'rares') { o.appendChild(liensMarche()); } var p = el('div', 'choix2'); met(p, bouton('b fort', 'Une petite histoire', function () { son.clic(); histoire(h.id, suite); }), suite ? bouton('b', 'La suite', function () { son.clic(); ouvrir(suite.id); }) : bouton('b', 'La boutique', function () { son.clic(); accueil(); })); o.appendChild(p); son.bien();
     dit(t, e.retiens + (adresse ? ' Tu gagnes un paquet de cartes.' : ''));
   }
   function lien(href, t) { var a = el('a', 'b lien', typo(t)); a.href = href; return a; }
   function liens() { return met(el('div', 'liens'), lien('../jeu-tables/malin.html', 'D’autres ruses de calcul'), lien('../jeu-village/#budget', 'Et le budget d’un village ?'), niv > 1 ? lien('../univers/grandes-cartes.html#geo.mali', 'De l’or contre du sel') : null); }
+  function liensMarche() { return met(el('div', 'liens'), lien('../jeu-frise/#or', 'Et si l’or n’était plus rare ? « Trop d’or ! »'), bouton('b lien', 'En vrai, au marché', function () { son.clic(); vraiMarche(); })); }
 
   /* ---------- les petites histoires ---------- */
   var IMG = { pieces: 'pieces1' };
@@ -400,10 +406,17 @@
     dit('Fais une vraie limonade pour ta famille. À faire avec un grand.', $$('.recette li').map(function (q) { return q.textContent; }).join(' '));
   }
 
+  function vraiMarche() {
+    quitterAccueil(); x = null; ecran('vrai', 'En vrai, au marché'); if (location.hash !== '#marche') history.replaceState(null, '', '#marche'); $('scene').className = 'histoire2'; $('scene').innerHTML = I.ico('voisin') + I.ico('panier') + I.ico('leprix');
+    met($('outils'), el('ol', 'recette', (niv === 1 ? ['Avec un grand, choisis un fruit. Cherche le même à deux stands.', 'Devine d’abord : où est-il le moins cher ? Puis lisez les étiquettes.', 'Pourquoi acheter ici plutôt que là ? Le prix, le goût, le sourire ?'] :
+      ['Avec un grand, choisis un fruit vendu au kilo. Devine son prix, puis lis-le à trois stands, et note-le.', niv === 2 ? 'Le même prix partout ? Si non, cherche ce qui change : la taille, le pays, la saison.' : 'Compare le plus cher et le moins cher. Combien d’écart pour un kilo ? Cherche pourquoi : la taille, le pays, la saison.', 'Demande à un vendeur : « Ce prix change-t-il dans l’année ? Quand, et pourquoi ? »']).map(function (t) { return '<li>' + typo(t) + '</li>'; }).join('')), met(el('div', 'liens'), lien('../jeu-frise/#or', 'L’histoire de « Trop d’or ! »')), bouton('b fort', 'La boutique', function () { son.clic(); accueil(); }));
+    dit('Va voir comment sont les prix en vrai. À faire avec un grand.', $$('.recette li').map(function (q) { return q.textContent; }).join(' '));
+  }
+
   /* ---------- départ ---------- */
   $('maison').onclick = function () { son.clic(); if (x && x.id === 'histoire') histoires(); else accueil(); };
   addEventListener('pagehide', taire); document.addEventListener('visibilitychange', function () { if (document.hidden) taire(); });
-  function route() { var h = location.hash.slice(1); if (h === 'histoires') histoires(); else if (h === 'maison') vrai(); else if (B.HISTOIRES.some(function (q) { return 'h-' + q.id === h; })) histoire(h.slice(2)); else if (B.ETAPES.some(function (q) { return q.id === h; })) ouvrir(h); else accueil(); }
+  function route() { var h = location.hash.slice(1); if (h === 'histoires') histoires(); else if (h === 'maison') vrai(); else if (h === 'marche') vraiMarche(); else if (B.HISTOIRES.some(function (q) { return 'h-' + q.id === h; })) histoire(h.slice(2)); else if (B.ETAPES.some(function (q) { return q.id === h; })) ouvrir(h); else accueil(); }
   addEventListener('hashchange', route); majSon(); route();
   window.PageBoutique = { etat: function () { return { x: x, S: S, niv: niv, fait: fait, vus: vus, ecran: document.body.dataset.ecran }; }, ouvrir: ouvrir, histoire: histoire, accueil: accueil, parle: parle };
 })();

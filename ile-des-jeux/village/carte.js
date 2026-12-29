@@ -1,0 +1,23 @@
+/* The village without WebGL: a picture of it seen from above, the same doors, the same story; the scenes are pictures too (images/, made by outils/photos.js).
+ * It answers the same calls as the 3D view made in village.js. */
+export async function creerCarte(boite, o) {
+  const { P, C } = o, img = new Image(), H = document.createElement('i'), lieux = P.batiments.concat(P.lieux), L = await (await fetch(new URL('images/plan.json', import.meta.url))).json(); boite.hidden = false; img.alt = 'Le village vu d’en haut'; img.draggable = false; img.style.pointerEvents = 'none'; boite.append(img, H); H.className = 'toi ici';
+  let z = null, scene = null, x = P.depart[0], y = P.depart[1], jeton = 0, plan = null, R = { x: 0, y: 0, w: 1, h: 1 }, debout = null;
+  const seuil = id => { const l = lieux.find(b => b.id === id); return l.porte ? C.porte(l) : l.p; };
+  // each point of the ground is found in the picture through the camera that took it
+  function surPlan(p) { const m = plan.m, w = m[3] * p[0] + m[11] * p[1] + m[15], u = (m[0] * p[0] + m[8] * p[1] + m[12]) / w, v = (m[1] * p[0] + m[9] * p[1] + m[13]) / w; return { x: R.x + (u + 1) / 2 * R.w, y: R.y + (1 - v) / 2 * R.h }; }
+  function auSol(X, Y) { let a = 14, b = -3; for (let i = 0; i < 40; i++) { const p = surPlan([a, b]), q = surPlan([a + 1, b]), r = surPlan([a, b + 1]), d = (q.x - p.x) * (r.y - p.y) - (r.x - p.x) * (q.y - p.y); if (!d) break; const ex = X - p.x, ey = Y - p.y; a += (ex * (r.y - p.y) - (r.x - p.x) * ey) / d; b += ((q.x - p.x) * ey - ex * (q.y - p.y)) / d; } return [a, b]; }
+  function placer() {
+    const W = innerWidth, h = innerHeight, d = W / h < .95; if (!plan || d !== debout) { debout = d; plan = L[d ? 'debout' : 'couche']; if (!scene) img.src = new URL('images/' + plan.f, import.meta.url).href; }
+    const Z = z || { x: 0, y: 60, w: W, h: h - 120 }, r = scene ? 4 / 3 : plan.w / plan.h; let w = Math.min(Z.w, Z.h * r); if (scene) w = Math.min(w, 900); else w = Math.max(Z.w, Z.h * r) > 1.6 * w ? w * 1.25 : Math.max(Z.w, Z.h * r) * .92; if (!scene) w = Math.min(w, Z.w * 1.12, Z.h * r * 1.12); R = { w, h: w / r }; R.x = Z.x + (Z.w - R.w) / 2; R.y = Z.y + (Z.h - R.h) / 2; Object.assign(img.style, { left: R.x + 'px', top: R.y + 'px', width: R.w + 'px', height: R.h + 'px', borderRadius: scene ? '20px' : '0' });
+    if (!scene) { const p = surPlan([x, y]); H.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)'; } H.hidden = !!scene;
+  }
+  function aller(a, b, f) { const x0 = x, y0 = y, d = Math.hypot(a - x0, b - y0), T = o.calme || window.VITE ? 10 : Math.min(2400, 300 + d * 28), t0 = performance.now(), n = ++jeton; (function pas() { if (n !== jeton) return; const k = Math.min(1, (performance.now() - t0) / T); x = x0 + (a - x0) * k; y = y0 + (b - y0) * k; placer(); if (k < 1) requestAnimationFrame(pas); else if (f) f(); })(); }
+  const guide = document.createElement('i'); guide.className = 'toi'; guide.style.cssText = 'background:#ffd23f;width:40px;height:40px;margin:-20px'; guide.hidden = true; boite.append(guide); let vise = null; const montre = () => { guide.hidden = !vise || !!scene; if (vise) { const p = surPlan(seuil(vise)); guide.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)'; } };
+  boite.style.touchAction = 'none'; const d = (k, e) => { const g = o.geste(); if (g) g.doigt(k, e.clientX, e.clientY); return !!g; };
+  boite.addEventListener('pointerdown', e => { d('bas', e); }); boite.addEventListener('pointermove', e => { d('glisse', e); }); boite.addEventListener('pointerup', e => {
+    if (d('leve', e) || scene) return; const p = auSol(e.clientX, e.clientY); let q = null, D = 9; P.batiments.forEach(b => { const u = surPlan(b.c), r = Math.hypot(u.x - e.clientX, u.y - e.clientY), m = Math.hypot(b.c[0] - p[0], b.c[1] - p[1]); if (r < Math.max(24, D) && m < D) { D = m; q = b.id; } }); o.toucher(q ? { id: q } : { x: p[0], z: p[1] }); });
+  placer(); addEventListener('resize', () => { placer(); montre(); });
+  return { genre: 'plat', lieu: () => ({ x, z: y, a: 0 }), aller: (a, b) => aller(a, b), allerA: (id, f) => { const s = seuil(id); aller(s[0], s[1], f); }, guider: id => { vise = id; montre(); }, porter() {}, cadre(q) { z = q; placer(); montre(); }, carte() {}, surPlan,
+    atelier: async id => { scene = id; img.src = new URL('images/' + id + '.webp', import.meta.url).href; placer(); montre(); return { debut() {}, progres(n, p) { img.style.filter = 'saturate(' + (.55 + .45 * p) + ')'; }, fin() { img.style.filter = ''; }, duree: () => 700, cible: () => ({ x: R.x + R.w / 2, y: R.y + R.h / 2 }) }; }, sortir() { scene = null; plan = null; img.style.filter = ''; placer(); montre(); } };
+}

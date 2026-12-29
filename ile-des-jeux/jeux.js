@@ -182,7 +182,7 @@ window.ILE_DES_JEUX = {
      texte: "Chaque jour, un défi neuf à faire pour de vrai, avec ce qu’on a à la maison : faire chanter deux verres, chasser un do, mesurer son ombre, dire merci en trois langues. On devine, on essaie, on observe, on comprend, et l’on note dans son carnet.",
      apercu: '../jeux/apercus/jeu-defi.jpg'},
     {dossier: 'jeu-philo', titre: "Le carrefour des questions", quartier: 'monde',
-     texte: "Un hérisson, cinq routes et vingt grandes questions : changer les planches d’un bateau, couper un gâteau sans savoir quelle part on aura, donner une flûte. On essaie, on donne son avis, on rencontre des penseurs du monde entier, et l’on peut changer d’avis.",
+     texte: "Un hérisson, cinq routes et vingt-trois grandes questions : changer les planches d’un bateau, couper un gâteau sans savoir quelle part on aura, donner une flûte. On essaie, on donne son avis, on rencontre des penseurs du monde entier, et l’on peut changer d’avis.",
      apercu: '../jeux/apercus/jeu-philo.jpg'},
     {dossier: 'jeu-films', titre: "Le petit cinéma", quartier: 'monde',
      texte: "Des films où l’on intervient. Dans une salle, de vraies œuvres : lever la vague, éclairer une grotte, mélanger un bleu. Dans une autre, de vrais pourquoi : où va le Soleil la nuit, pourquoi moins par moins fait plus. Dans la dernière, ce que l’on croise tous les jours : un bateau de fer, la Lune, la lettre A. On devine, on essaie, on écrit à la main, et il reste quelque chose à faire à la maison.",

@@ -1084,6 +1084,15 @@
   de('p:revient', {
     'j:jeu-philo': 'L’hiver revient, ton anniversaire aussi. Mais toi, tu as grandi ! Au carrefour, cherche ce qui revient pareil, et ce qui a changé.'
   });
+  de('p:mime', {
+    'j:jeu-philo': 'Une drôle de chose, et aucun mot pour la dire. Au carrefour, on la mime, puis on se demande si l’on y pensait déjà.'
+  });
+  de('p:bleus', {
+    'j:jeu-philo': 'Du bleu au vert, pas une seule marche. Au carrefour, pose ton trait, puis regarde où quelqu’un d’autre pose le sien.'
+  });
+  de('p:decoupe', {
+    'j:jeu-philo': 'Une même rangée de couleurs, et trois langues qui la coupent autrement. Au carrefour, écoute deux idées, puis dis la tienne.'
+  });
   de('p:crue', {
     'j:jeu-philo': 'Un fleuve monte, puis monte encore, cent ans plus tard. Au carrefour, on se demande si la première fois aide pour la suivante.'
   });

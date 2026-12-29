@@ -292,6 +292,10 @@
     ['c:axolotl', 'p:bateau', 'L’axolotl refait sa patte : est-ce encore la même ? On se le demande aussi pour le bateau.'],
     ['p:revient', 'j:jeu-calendrier', 'Les mois font le tour et recommencent. Est-ce que tout revient pareil ? Le calendrier tourne, toi tu grandis.'],
     ['p:revient', 'f:bourgeon', 'Un bourgeon s’ouvre à chaque printemps. Est-ce que tout revient pareil ? Regarde bien : ce n’est pas la même feuille.'],
+    ['p:mime', 'j:jeu-emotions', 'Parfois, on sent quelque chose sans avoir le mot. Trouver le mot aide à le dire à quelqu’un.'],
+    ['p:bleus', 'j:jeu-couleurs', 'Entre deux couleurs, on peut toujours en mélanger une autre. Alors, où finit le bleu ?'],
+    ['p:decoupe', 'j:jeu-langues', 'Chaque langue a ses mots, et parfois ses propres limites entre les choses. Écoute-les.'],
+    ['h:orange', 'p:bleus', 'La couleur orange a pris le nom du fruit. Avant lui, où rangeait-on cette couleur ?'],
     ['p:crue', 'j:jeu-meteo', 'Un fleuve a débordé, puis encore, bien plus tard. Regarder le ciel et mesurer l’eau aide à se préparer.'],
     ['p:histoire', 'j:jeu-frise', 'L’histoire se répète-t-elle ? Sur la grande frise, cherche deux moments qui se ressemblent, puis ce qui a changé.'],
     /* ---------- les films de tous les jours ---------- */

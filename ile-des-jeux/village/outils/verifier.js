@@ -1,0 +1,34 @@
+/* Checks that the village holds together: plan, doors, streets, story, weight. In a second, without a browser.
+ *   node ile-des-jeux/village/outils/verifier.js */
+'use strict';
+const fs = require('fs'), path = require('path'), zlib = require('zlib'), V = path.join(__dirname, '..'), R = path.join(V, '../..'), lire = f => fs.readFileSync(path.join(V, f), 'utf8');
+const P = new Function('window', lire('plan.js') + ';return window.VILLAGE')({}), C = require('../chemin.js'), PORTES = require('../portes.js'), H = require('../histoire.js'); let n = 0, ko = 0; const ok = (v, m) => { n++; if (!v) { ko++; console.log('FAILED  ' + m); } };
+const b = zlib.gunzipSync(fs.readFileSync(path.join(V, 'modeles/village.bin.gz'))), carte = C.carte(C.lire(b.buffer.slice(b.byteOffset, b.byteOffset + b.length))), B = P.batiments, lieux = B.concat(P.lieux), seuil = l => l.porte ? C.porte(l) : l.p;
+// 1. every door opens an existing game, under its real title
+const jeux = fs.readFileSync(path.join(R, 'ile-des-jeux/jeux.js'), 'utf8'), vus = {}; const titres = {}; for (const m of jeux.matchAll(/(?:dossier|id|lien)["']?\s*:\s*["'](?:\.\.\/)?(jeu-[\w-]+)\/?["'][^{}]*?(?:titre|nom)["']?\s*:\s*(["'])(.*?)\2/g)) titres[m[1]] = m[3];
+ok(Object.keys(titres).length > 40, 'the list of the games was read (' + Object.keys(titres).length + ')');
+for (const [id, l] of Object.entries(PORTES.lieux)) {
+  const p = lieux.find(x => x.id === id); ok(p && p.nom, id + ': a place of the plan with a name'); ok(/^[A-ZÀÉ].*\.$/.test(l.dit), id + ': a sentence'); ok(String((p && p.jeux || []).slice().sort()) === String(l.jeux.map(j => j[0]).sort()), id + ': same games in plan.js and portes.js');
+  for (const [d, t, a] of l.jeux) { ok(!vus[d], d + ' is behind two doors'); vus[d] = 1; ok(fs.existsSync(path.join(R, d, 'index.html')), d + ' exists'); ok(titres[d] === t, d + ': « ' + t + ' », its title is « ' + titres[d] + ' »'); ok(a >= 3 && a <= 11, d + ': age'); ok(fs.existsSync(path.join(R, /horloge|village|plante/.test(d) ? 'jeux/apercus/' + d + '.jpg' : d + '/apercu.jpg')), d + ': picture'); }
+  if (l.jeux.length) for (let age = 3; age <= 11; age++) { const k = PORTES.choisir(id, age).length; ok(k >= 1 && k <= (age < 6 ? 3 : 4), id + ': ' + k + ' games at ' + age); }
+}
+const portes = B.filter(x => (x.jeux || []).length).length; ok(portes >= 10 && portes <= 14, portes + ' buildings with games'); B.filter(x => x.nom).forEach(x => ok(PORTES.lieux[x.id], x.id + ' has a door'));
+// 2. nothing overlaps: buildings (turned rectangles), roads, river, railway
+const coins = (x, m = 0) => { const a = x.a * Math.PI / 180, u = x.l / 2 + m, v = x.p / 2 + m; return [[-u, -v], [u, -v], [u, v], [-u, v]].map(([p, q]) => [x.c[0] + p * Math.cos(a) + q * Math.sin(a), x.c[1] - p * Math.sin(a) + q * Math.cos(a)]); };
+const separes = (A, D) => [A, D].some(Q => Q.some((p, i) => { const q = Q[(i + 1) % 4], nx = q[1] - p[1], ny = p[0] - q[0], f = Z => Z.map(r => r[0] * nx + r[1] * ny), a = f(A), d = f(D); return Math.max(...a) <= Math.min(...d) + 1e-6 || Math.max(...d) <= Math.min(...a) + 1e-6; }));
+const dehors = (x, p) => { const a = x.a * Math.PI / 180, dx = p[0] - x.c[0], dz = p[1] - x.c[1], u = Math.abs(dx * Math.cos(a) - dz * Math.sin(a)) - x.l / 2, v = Math.abs(dx * Math.sin(a) + dz * Math.cos(a)) - x.p / 2; return Math.max(u, v) <= 0 ? Math.max(u, v) : Math.hypot(Math.max(0, u), Math.max(0, v)); };
+B.forEach((x, i) => { B.slice(i + 1).forEach(y => ok(separes(coins(x), coins(y)), x.id + ' and ' + y.id + ' overlap')); Object.values(P.routes).forEach(r => C.courbe(r.pts, .5).forEach(p => { if (dehors(x, p) < (r.terre ? 1 : r.l / 2)) ok(false, x.id + ' stands on ' + r.nom); })); C.courbe(P.rail.pts, .5).forEach(p => { if (dehors(x, p) < P.rail.l / 2 + .4) ok(false, x.id + ' on the railway'); }); if (x.id !== 'moulin') C.courbe(P.riviere.pts, .5).forEach(p => { if (dehors(x, p) < P.riviere.l / 2) ok(false, x.id + ' in the river'); }); n += 3; });
+{ const m = B.find(x => x.id === 'moulin'), d = Math.min(...C.courbe(P.riviere.pts, .5).map(p => dehors(m, p))) - P.riviere.l / 2; ok(d > -.6 && d < 1.6, 'the mill touches the river: ' + d.toFixed(1)); }
+// 3. every building is on a road, and its door can be reached by the streets
+B.forEach(x => { const s = C.porte(x, .6), d = Math.min(...Object.values(P.routes).flatMap(r => C.courbe(r.pts, .5).map(p => Math.hypot(p[0] - s[0], p[1] - s[1]) - r.l / 2 - r.t))), [a, z, A, Z] = P.place, place = s[0] > a - 1.5 && s[0] < A + 1.5 && s[1] > z - 1.5 && s[1] < Z + 1.5; ok(place || d < 7.5, x.id + ': its door is ' + d.toFixed(1) + ' m from a road'); });
+lieux.concat(P.sorties.map(s => ({ id: s.nom, p: s.p }))).forEach(l => {
+  const s = seuil(l), v = carte.proche(...s); ok(v && Math.hypot(v[0] - s[0], v[1] - s[1]) < 1, l.id + ': one can stand in front of it'); const r = carte.route(P.depart[0], P.depart[1], ...s); ok(r, l.id + ': a way leads there'); if (!r) return; let herbe = 0, tot = 0;
+  r.slice(1).forEach((q, i) => { const p = r[i], L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1e-9; for (let k = 0; k <= L; k += .2) { const t = carte.sorte(p[0] + (q[0] - p[0]) * k / L, p[1] + (q[1] - p[1]) * k / L); tot++; if (t === 4) herbe++; if (!t) ok(false, l.id + ': the way goes through a wall at ' + p); } }); ok(herbe / tot < .22, l.id + ': ' + Math.round(100 * herbe / tot) + ' % of the way is on the grass');
+});
+// 4. the story: places, pictures, games, prices that can be paid
+H.ETAPES.forEach(e => { ok(lieux.find(l => l.id === e.lieu), e.id + ': its place'); ok(fs.existsSync(path.join(V, 'images', e.id + '.webp')), e.id + ': its picture'); ok(/\?$/.test(e.q.trim()), e.id + ': starts with a question'); ok(e.gestes.length && !!e.effet, e.id + ': a gesture and its effect'); });
+for (let a = 3; a <= 11; a++) { const p = H.prix(a), s = new Set([0]); p.pieces.forEach(c => [...s].forEach(x => s.add(x + c))); ok(s.has(p.cents), 'price at ' + a); ok(p.pieces.reduce((x, y) => x + y, 0) > p.cents, 'coins left at ' + a); }
+// 5. weight of what a child downloads (the heroes come after, one by one)
+const poids = f => { const x = path.join(V, f); if (/\.gz$|webp$|woff2$/.test(f)) return fs.statSync(x).size; return zlib.gzipSync(fs.readFileSync(x)).length; }, liste = (d, f) => fs.readdirSync(path.join(V, d)).filter(x => f.test(x)).map(x => path.join(d, x));
+const page = [...liste('.', /\.(js|css|html)$/), ...liste('modeles', /./), ...liste('images', /^(?!plan|porte)/), '../lib/three.module.min.js', '../lib/three.core.min.js', '../lib/baloo2-latin.woff2', '../../joueurs/joueurs.js'].reduce((s, f) => s + poids(f), 0); ok(page < 3e6, 'the village weighs ' + (page / 1e6).toFixed(2) + ' MB without its people');
+ok(!/href="[^"]*essai/.test(lire('index.html')), 'no link to a test page'); console.log(n + ' checks, village ' + (page / 1e6).toFixed(2) + ' MB, ' + portes + ' doors, ' + Object.keys(vus).length + ' games. ' + (ko ? ko + ' FAILED' : 'All good.')); process.exit(ko ? 1 : 0);

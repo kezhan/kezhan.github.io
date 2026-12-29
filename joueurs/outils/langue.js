@@ -24,8 +24,8 @@ async function page(nav, plus) { const c = await nav.newContext({ viewport: { wi
   const anglais = p => p.addInitScript(() => { localStorage.setItem('joueurs-langue', '{"l":"en"}'); });
   async function eclair() {      // aucun mot français, à aucune image
     for (const [u, mots] of [['jeux/', /\bJeux\b|Qui joue|Chercher|Mots et nombres/], ['jeu-train/', /Le petit train|\bJeux\b|Jouer/], ['jeu-mythes/', /Le théâtre|Touche|\bJeux\b/], ['joueurs/', /Qui joue|Nouveau|Joueurs/]]) {
-      const p = await page(nav, async q => { await anglais(q); await q.addInitScript(PEINT); await q.route('**/*', async r => { await new Promise(f => setTimeout(f, 60)); r.continue(); }); }); await p.goto(base + u); await p.waitForTimeout(700);
-      const vu = await p.evaluate(() => __vu), f = vu.map(t => mots.exec(t)).find(Boolean); ok(vu.length > 3 && !f, u + ' : du français avant l’anglais « ' + (f || '') + ' »'); await p.context().close();
+      const p = await page(nav, async q => { await anglais(q); await q.addInitScript(PEINT); await q.route('**/*', async r => { await new Promise(f => setTimeout(f, 60)); r.continue(); }); }); await p.goto(base + u); await p.waitForFunction(() => window.__vu.length > 3, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(700);      // une machine chargée peint moins d'images : on attend d'en avoir vu assez
+      const vu = await p.evaluate(() => __vu), f = vu.map(t => mots.exec(t)).find(Boolean); ok(vu.length > 3, u + ' : assez d’images vues (' + vu.length + ')'); ok(!f, u + ' : du français avant l’anglais « ' + (f || '') + ' »'); await p.context().close();
     }
   }
   async function sansTextes() {
