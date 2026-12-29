@@ -67,7 +67,7 @@ function gestesDe(E) {
 }
 let lireNom = null, toucherVille = null, finVille = null;
 /* l'ascenseur : quatre boutons, toujours là pendant la promenade */
-const asc = document.getElementById('etages'); asc.innerHTML = NIVEAUX.map((n, i) => `<button type="button" data-e="${i}" aria-label="${n.nom}">${n.court}</button>`).reverse().join('');
+const asc = document.getElementById('etages'); asc.innerHTML = NIVEAUX.map((n, i) => `<button type="button" data-e="${i}" aria-label="${n.nom}">${n.court}${n.haut ? `<small>${n.haut}</small>` : ''}</button>`).reverse().join('');
 let vu = -1; const marquer = () => { const i = M.niveau(); if (i !== vu) { vu = i; asc.querySelectorAll('button').forEach(b => { if (+b.dataset.e === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); } requestAnimationFrame(marquer); };
 asc.onclick = e => { const b = e.target.closest('button'); if (b) M.etage(+b.dataset.e); };
 jouer({ cle: 'tour-secrets-v1', S, dessins: DESSINS, planche, ouvrir, vue: { c: V(0, 150, 0), d: V(.35, .12, 1), l: 95, h: 185, f: 45 }, gestes: gestesDe, pret: m => { M = m; marquer(); }, nom: i => typeof i === 'string' ? toucherVille(i.replace('ville:', '')) : lireNom(i), enPlus: () => `<a class="lieu voyage" href="?lieu=defense"><span class="medaille"><svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><path d="M7 7h34v34h-9V16H16v25H7z" fill="#1d2340"/></svg></span><span><b>La Défense</b>Prendre le métro</span></a>`,
