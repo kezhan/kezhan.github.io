@@ -513,7 +513,7 @@ Langues.textes('en', 'jeu-baignade', {
   "Où": "Where",
   "Quelqu’un est tombé à l’eau": "Someone fell in the water",
   "J’aime bien les glaces": "I like ice cream",
-  "Allô, les secours ?": "Hello, emergency?",
+  "Allô, les secours ?": "Calling for help",
   "Dire aux secours": "What to tell the rescuers",
   "Où ?": "Where?",
   "« Restez en ligne »": "“Stay on the line”",

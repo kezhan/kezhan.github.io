@@ -36,6 +36,7 @@ window.LANGUES = {
       "jeu-notes/": ["jeu-notes"],
       "jeu-planetes/": ["jeu-planetes"],
       "jeu-pomme/": ["jeu-pomme"],
+      "jeu-pompiers/": ["jeu-pompiers","autre"],
       "jeu-potager/": ["jeu-potager"],
       "jeu-recits/": ["jeu-recits"],
       "jeu-riviere/": ["jeu-riviere"],
@@ -53,6 +54,7 @@ window.LANGUES = {
   fichiers: {
     en: [
       "accueil",
+      "autre",
       "cartes",
       "commun",
       "creuser",
@@ -87,6 +89,7 @@ window.LANGUES = {
       "jeu-notes",
       "jeu-planetes",
       "jeu-pomme",
+      "jeu-pompiers",
       "jeu-potager",
       "jeu-recits",
       "jeu-riviere",
