@@ -109,7 +109,7 @@ def ouvertures(nom, L, h, n, g, near, cx, cz, yb):
         if h > 9.5 and math.hypot(cx + 74, cz + 70) < 5: return [(L / 2, 0, 3.3, 5.4, 'rond', ('#c9ad84', 'v', 0, 0))], [(h - .3, .3, .25), (6.6, .25, .2)]
         if h < 6: return O, B_
         f = ('#c9ab80', None, 2, 2)
-        for u in col(2.35, .5): O.extend([(u, 2.3, 1, 1.75, 'rect', f), (u, 5.45, 1, 1.75, 'rect', f)])
+        for u in col(2.35, .5): O.extend([(u, 2.3, 1, 1.75, 'rect', f), (u, min(5.45, h - 2.25), 1, 1.75, 'rect', f)])
         return O, [(4.9, .2, .1), (h - .3, .3, .25), (0, 1.6, .06, '#bba888')]
     if nom == 'Abbaye, annexe':
         if h < 6: return O, B_
@@ -135,7 +135,7 @@ def ouvertures(nom, L, h, n, g, near, cx, cz, yb):
         return O, [(5.25, .22, .15), (h - .25, .3, .3), (0, .8, .08, '#d2b679')]
     if nom == 'Pavillon':
         if L < 5 or h < 9: return O, [(5.6, .25, .2), (h - .3, .3, .25)]
-        f = ('#f4f4ec', None, 2, 4); O += [(u, 8, 1.55, 2.7, 'rond', f) for u in rang(2 if L > 9 else 1, 1)] + ([(L / 2, 1, 1.9, 3.3, 'rond', ('#f4f4ec', 'b', 0, 0))] if L < 9 else [(L / 2, 1.3, 1.7, 3, 'rond', f)])
+        f = ('#f4f4ec', None, 2, 4); O += [(u, 8, 1.55, 2.7, 'rond', f) for u in rang(2 if L > 9 else 1, 1)] + ([(L / 2, 1.3, 1.7, 3, 'rond', f)])
         return O, [(5.6, .3, .22), (7.1, .16, .12), (h - .3, .3, .3)] if h < 13 or 1 else []
     if nom in ('Saints-Pierre-et-Paul', 'Chapelle Saint-Nicolas'):
         if h > 18: [O.append((L / 2 + s * .7, h - 4.4, .8, 2.4, 'rond', (PIERRE, 'v', 0, 0))) for s in (-1, 1)]; B_ += [(h - .3, .3, .22)]
@@ -147,7 +147,7 @@ def ouvertures(nom, L, h, n, g, near, cx, cz, yb):
     for k in range(et):
         for i, u in enumerate(us):
             if k == 0 and i == d: O.append((u, .02, 1.05, 2.25, R.choice(['porte', 'porte', 'rond']), (ca, R.choice(['b', 'r', 'w']), 0, 0))); continue
-            O.append((u, .95 + ha * k, .95, min(1.55, ha - 1.35), 'rect', (ca, None, 2, 2, vol if k else None)))
+            O.append((u, .95 + ha * k, .95, min(1.55, ha - 1.35), 'rect', (ca, None, 2, 2, vol if k else None) + (() if near else (0,))))
     return O, [(h - .22, .22, .2)] + ([(0, .75, .06, nuance(ca, .92))] if near else [])
 
 
@@ -167,7 +167,7 @@ def baie(pt, g, u, y, w, h, genre, f):
         return
     for i in range(1, nx): m = u - w / 2 + w * i / nx; trait(m - .035, y, m + .035, top)
     for i in range(1, ny): m = y + h * i / ny; trait(u - w / 2, m - .025, u + w / 2, m + .025)
-    if nx: trait(u - w / 2, y, u + w / 2, y + .07); trait(u - w / 2, y, u - w / 2 + .06, top); trait(u + w / 2 - .06, y, u + w / 2, top)
+    if nx and len(f) < 6: trait(u - w / 2, y, u + w / 2, y + .07); trait(u - w / 2, y, u - w / 2 + .06, top); trait(u + w / 2 - .06, y, u + w / 2, top)
     if len(f) > 4 and f[4]:
         for s in (-1, 1): m = u + s * (w / 2 + .33); PETITS.face([pt(p, q, .1) for p, q in rev([(m - .23, y), (m + .23, y), (m + .23, y + h), (m - .23, y + h)])], f[4])
 
@@ -236,12 +236,15 @@ def toit(q, ho, c, loin):
 PRES = prep(P2.MARCHE.buffer(38)); TRES = prep(P2.MARCHE.buffer(9)); VU = P2.MARCHE
 for bi, b in enumerate(BAT):
     pts = [p for f in b['f'] for p in f[1]]; cx, cz = np.mean([p[0] for p in pts]), np.mean([p[2] for p in pts]); nom = b['n'] or ''; loin = not nom and not PRES.contains(Point(cx, cz)); near = not loin and TRES.contains(Point(cx, cz)); R.seed(bi)
-    c = STYLE.get(nom) or MAISONS[(bi * 7 + int(abs(cx))) % len(MAISONS)]; k = b['c'] or [150, 155, 165]; m = sum(k) / 3; k = [m + (v - m) * 1.25 for v in k]; f_ = 128 / max(90, m); ct = '#' + ''.join('%02x' % int(max(40, min(235, v * (.55 + .45 * f_) * .92))) for v in k)
+    c = STYLE.get(nom) or MAISONS[(bi * 7 + int(abs(cx))) % len(MAISONS)]; k = b['c'] or [150, 155, 165]; m = sum(k) / 3; k = [m + max(-14, min(26 if v == k[0] else 12, (v - m) * 1.1)) for v in k]; f_ = 128 / max(90, m); ct = '#' + ''.join('%02x' % int(max(40, min(235, v * (.55 + .45 * f_) * .92))) for v in k)
     if nom.startswith(('Abb', 'Bas', 'Den', 'Saint', 'Chap')): ct = '#737b88'
     for f in b['f']:
         q = [[p[0], p[1] - Z0, p[2]] for p in f[1]]; ho = [[[p[0], p[1] - Z0, p[2]] for p in h] for h in (f[2] if len(f) > 2 else [])]
         if f[0] == 'W': pied = min(p[1] for p in q); bas = abs(pied - (b['g'] - Z0)) < .6; q = [[p[0], min(p[1], H(p[0], p[2]) - .8) if bas and abs(p[1] - pied) < .05 else p[1], p[2]] for p in q]; mur(q, c, nom, near, loin)
         else: toit(q, ho, ct, loin)
+# the front of the pavilion: the State's model bends it in the middle, so its door and its window are laid by hand
+_e, _n = np.array([.835, 0, .551]), np.array([-.551, 0, .835]); _pt = lambda a, y, k=0.0: vb(136.5 + _e[0] * a + _n[0] * (k + .17), y, -242.55 + _e[2] * a + _n[2] * (k + .17)); _s = H(136, -241)
+baie(_pt, True, 0, _s, 1.9, 3.6, 'rond', ('#f4f4ec', 'b', 0, 0)); baie(_pt, True, 0, _s + 7.4, 1.6, 2.6, 'rond', ('#f4f4ec', None, 2, 4))
 dit('buildings: walls', len(MURS.f), 'roofs', len(TOITS.f), 'panes', len(VERRES.f), 'small', len(PETITS.f), 'far', len(LOIN.f), COMPTE)
 
 # ---------- the ground ----------
@@ -271,10 +274,11 @@ for h, l in MURETS:      # garden walls, at the height the laser saw
         L = math.dist(a, b); n = max(1, round(L / 3))
         for i in range(n):
             x, z = a[0] + (b[0] - a[0]) * (i + .5) / n, a[1] + (b[1] - a[1]) * (i + .5) / n
-            if cache(x, H(x, z) + .5, z): continue
+            if cache(x, H(x, z) + .5, z) or P2.TOUR.distance(Point(x, z)) < 2.6: continue      # a gate where one walks
             en(x, z, math.degrees(math.atan2(-(b[1] - a[1]), b[0] - a[0]))); K.boite('#cbb894', 0, 0, -.6, L / n + .06, .42, h + .5); K.boite('#d9ccb0', 0, 0, h - .12, L / n + .06, .56, .16)
-# the rose garden: low box hedges round the sixteen lawns, a basin in the middle
+# the garden: low box hedges round the lawns, a basin in the middle
 for g in P2.PELOUSES:
+    if g.area < 150 or g.area / g.convex_hull.area < .8: continue
     l = list(rentre(g, .7).simplify(.3).exterior.coords)
     for a, b in zip(l, l[1:]):
         L = math.dist(a, b)
@@ -329,7 +333,19 @@ def souris():
 MODELES = {k: v for k, v in J.MODELES.items() if k not in ('siege', 'nid', 'renard', 'haie')}; MODELES.update(boule=boule, souris=souris); PL.pop('haie')
 
 # ---------- objects, and the picture of the ground ----------
-SORTIE = os.path.join(ICI, '../../modeles'); NB = opt.get('sortie', SORTIE); peint, _, _ = P2.peindre(1.0); peint.save(os.path.join(NB, 'echternach-sol.webp'), quality=86, method=5) if 'rendu' not in opt else None; dit('ground picture', peint.size)
+def plan_vu(k=2.0):
+    """The town from above, for the map of the page: the ground, the trees, the roofs in light and shade."""
+    im, _, _ = P2.peindre(k / P2.PPM); D = ImageDraw.Draw(im); q = lambda x, z: ((x - x0) * k, (z - z0) * k)
+    for l in ('arbre', 'rougeatre', 'arbre_loin'):
+        for a in PL[l]: r = a[3] * .3 * k; c = q(a[0], a[1]); D.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill='#6f9a48'); D.ellipse([c[0] - r, c[1] - r, c[0] + r * .4, c[1] + r * .4], fill='#7fac54')
+    l = []
+    for b in BAT:
+        for f in b['f']:
+            if f[0] != 'R' or len(f[1]) < 3: continue
+            p = np.array(f[1]); n = sum((np.cross(p[i] - p[0], p[(i + 1) % len(p)] - p[0]) for i in range(len(p))), np.zeros(3)); n = n / (np.linalg.norm(n) or 1); n = n if n[1] > 0 else -n; v = .72 + .36 * max(0, float(n @ [-.49, .73, .49])); l.append((p[:, 1].mean(), [q(a[0], a[2]) for a in p], tuple(int(min(255, u * v)) for u in ((132, 140, 154) if n[1] > .2 else (150, 145, 140)))))
+    for _, p, c in sorted(l, key=lambda a: a[0]): D.polygon(p, fill=c)
+    im.save(os.path.join(opt.get('sortie', os.path.join(ICI, '../../modeles')), 'echternach-plan.webp'), quality=80, method=6)
+SORTIE = os.path.join(ICI, '../../modeles'); NB = opt.get('sortie', SORTIE); peint, _, _ = P2.peindre(6 / P2.PPM); peint.save(os.path.join(NB, 'echternach-sol.webp'), quality=86, method=5) if 'rendu' not in opt else None; plan_vu(); dit('ground picture', peint.size)
 O_SOL = SOL.objet('sol', False); O_SOL2 = SOL2.objet('loin', False); O_MAISONS = LOIN.objet('maisons', False); O_MURS = MURS.objet('murs', False); O_VERRES = VERRES.objet('verres', False); O_PETITS = PETITS.objet('petits'); O_TOITS = TOITS.objet('toits', False); O_EAU = RIV.objet('eau', False)
 FEUILLES = ('arbre', 'arbre_moyen', 'arbre_loin', 'rougeatre', 'buisson', 'boule'); MOD = {n: f().objet('m_' + n, lisse=n in FEUILLES + ('souris',)) for n, f in MODELES.items()}
 for ob in MOD.values(): ob.hide_render = True
@@ -356,7 +372,8 @@ def coins(ob): a = np.empty(len(ob.data.loops) * 4, dtype=np.float32); ob.data.c
 O_VERRES.hide_render = True; LX = 1024 if VITE else 2048; LM = 1024 if VITE else 2048
 im, _ = A.cuire_image(O_SOL, LX, LX); A.image(A.plancher(im, .42), os.path.join(NB, 'echternach-lumsol.webp'), ECH, .7, 76); dit('light on the ground', np.median(im)); A.terne(O_SOL)
 O_MURS.data.uv_layers.new(name='UV'); A.seul(O_MURS); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.lightmap_pack(PREF_CONTEXT='ALL_FACES', PREF_PACK_IN_ONE=True, PREF_NEW_UVLAYER=False, PREF_BOX_DIV=24, PREF_MARGIN_DIV=.25); bpy.ops.object.mode_set(mode='OBJECT')
-im, _ = A.cuire_image(O_MURS, LM, LM, 8); A.image(A.plancher(im, .5), os.path.join(NB, 'echternach-lummurs.webp'), ECH, .7, 76); dit('light on the walls')
+O_PETITS.hide_render = True      # the frames of the windows would leave stains on the plaster
+im, _ = A.cuire_image(O_MURS, LM, LM, 8); O_PETITS.hide_render = False; A.image(A.plancher(im, .5), os.path.join(NB, 'echternach-lummurs.webp'), ECH, .7, 76); dit('light on the walls')
 lum = A.cuire_coins(O_PETITS); dit('light on the small things', np.median(lum)); lumT = A.cuire_coins(O_TOITS, .5); dit('light on the roofs', np.median(lumT))
 
 # ---------- write ----------
@@ -375,7 +392,9 @@ def aplat(g, v):
 aplat(P2.MARCHE, 1); aplat(P2.MARCHE.intersection(P2.PARC.union(unary_union(P2.PELOUSES))), 2); aplat(P2.MARCHE.intersection(P2.ALLEES), 1); aplat(unary_union([l for l in P2.rue('secondary', 'primary', 'residential')]).buffer(2.6).intersection(P2.MARCHE).difference(P2.PLACE), 3); aplat(EMP.buffer(.5), 0)
 PIEDS = LineString; [D.line(q(l), fill=0, width=3) for _, l in MURETS]; ch = P2.TOUR.buffer(1.6).difference(EMP.buffer(.5)); aplat(ch, 1)
 for x, z, r in DURS: r += .3; D.ellipse([(x - r - x0) / PAS, (z - r - z0) / PAS, (x + r - x0) / PAS, (z + r - z0) / PAS], fill=0)
-for g in P2.PELOUSES: D.line(q(rentre(g, .7).exterior.coords), fill=0, width=1); aplat(g.buffer(-.7), 0)
+for g in P2.PELOUSES:
+    if g.area < 150 or g.area / g.convex_hull.area < .8: continue
+    D.line(q(rentre(g, .7).exterior.coords), fill=0, width=1); aplat(g.buffer(-.7), 0)
 from scipy import ndimage as N
 g = np.asarray(im).astype(np.uint8).copy(); lab, _ = N.label(g > 0); d = lab[int((DEPART[1] - z0) / PAS), int((DEPART[0] - x0) / PAS)]; assert d, 'the start is not on the ground'; g[lab != d] = 0; dit('one can walk on', round(float((g > 0).sum()) * PAS * PAS), 'm2'); Image.fromarray(g * 80).save(os.path.join(bpy.app.tempdir, 'marche.png')); 'marche' in opt and Image.fromarray(g * 80).save(opt['marche'])
 F.t.update(echelle=ECH, cadre=CADRE, eau=round(NIV, 2), jardin=[round(v, 1) for v in JC], croix=CROIX, plantes={k: [round(v, 2) for a in l for v in (a[0], H(a[0], a[1]) if x0 < a[0] < x1 and z0 < a[1] < z1 else HL(a[0], a[1]), a[1], a[2], a[3], a[3] * a[4])] for k, l in PL.items()})

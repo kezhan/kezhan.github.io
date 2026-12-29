@@ -4,7 +4,7 @@ The lines come from the map (donnees/echternach.json), the colours from the Stat
 import json, math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-from shapely.geometry import LineString, Polygon, Point, box
+from shapely.geometry import LineString, MultiLineString, Polygon, Point, box
 from shapely.ops import unary_union
 ICI = os.path.dirname(os.path.abspath(__file__)); LIEU = json.load(open(os.path.join(ICI, '../../donnees/echternach.json'), encoding='utf8'))
 CADRE = (-235, -335, 250, 150); PPM = 7
@@ -18,9 +18,9 @@ SABLE = unary_union([l.intersection(JARDIN) for l in rue('footway', 'path', 'ped
 PELOUSES = [g for g in getattr(JARDIN.buffer(-2.2).difference(SABLE), 'geoms', []) if g.area > 60]
 JEUX = poly(26)
 # the part of the town that one walks through; no yard of the school, no garden of a house
-VILLE = Polygon([(-212, 25), (-205, 112), (-130, 130), (-75, 122), (-5, 100), (40, 74), (100, 44), (125, 20), (215, 20), (215, -30), (249, -30), (249, -318), (-150, -318), (-150, -200), (-142, -140), (-122, -66), (-118, -40), (-105, 0), (-110, 22), (-150, 30)])
-TOUR = LineString([(-118, -55), (-92, -70), (-69.5, -85.6), (-35, -98), (-4, -144), (10, -172), (5, -190), (20, -195), (27, -196), (45, -205), (67, -214)])      # around the abbey, from the town to the park
-MARCHE = unary_union([unary_union(rue('pedestrian', 'living_street', 'residential', 'secondary', 'primary', 'steps', 'footway', 'path', 'cycleway')).intersection(VILLE).buffer(2.6), PARC.difference(unary_union([poly(i) for i in (27, 28, 30, 31, 32, 34, 35, 36, 38)]).buffer(1)), poly(37).buffer(2)]).intersection(VILLE).difference(poly(24)).union(unary_union([PLACE, COUR, JARDIN, JEUX, TOUR.buffer(2.4), LineString([(-75, -14), (-60, -20)]).buffer(3)])).difference(EAU.buffer(1.2)).difference(poly(17))      # the school keeps its yards and its fields
+VILLE = Polygon([(-212, 25), (-205, 112), (-130, 130), (-75, 122), (-5, 100), (40, 74), (100, 44), (125, 20), (205, -34), (232, -44), (249, -110), (249, -300), (-150, -272), (-150, -200), (-142, -140), (-122, -66), (-118, -40), (-105, 0), (-110, 22), (-150, 30)])
+TOUR = MultiLineString([[(-118, -50), (-116, -57), (-92, -70), (-69.5, -85.6), (-35, -98), (-4, -144), (10, -172), (5, -190), (20, -195), (27, -196), (45, -205), (67, -214)], [(-101, 14), (-104, 2), (-114, -16), (-117, -34), (-118, -52)], [(-106, -82), (-103, -66)], [(-41, -104), (-36, -97)], [(-75, -14), (-60, -20)]])      # from the town to the abbey, and around it to the gardens and the park
+MARCHE = unary_union([unary_union(rue('pedestrian', 'living_street', 'residential', 'secondary', 'primary', 'steps', 'footway', 'path', 'cycleway')).intersection(VILLE).buffer(2.6), PARC.difference(unary_union([poly(i) for i in (27, 28, 30, 31, 32, 34, 35, 36, 38)]).buffer(1)), poly(37).buffer(2)]).intersection(VILLE).difference(poly(24)).union(unary_union([PLACE, COUR, JARDIN, JEUX, TOUR.buffer(2.4)])).difference(EAU.buffer(1.2)).difference(poly(17))      # the school keeps its yards and its fields
 
 
 def peindre(k=1.0):
