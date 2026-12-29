@@ -85,14 +85,15 @@ function ambianceSonore() {
   Air.regle({ vent: (sav * .35 + jun * .15 + ban * .9 + des * .6) * k, criquets: sav * .8 * k, cigales: jun * .7 * (1 - averse) * k, oiseaux: (sav * .5 + jun) * (1 - averse) * k, grenouilles: jun * .7 * k, gouttes: jun * .5 * k, pluie: averse * k, vagues: ban * .5 * k });
 }
 let dernierDit = '';
+const LG = window.Langues && Langues.active ? Langues.langue : 'fr';
 function dire(t, garde = true) {
   if (garde) dernierDit = t;
   if (!Son.actif || !('speechSynthesis' in window)) return;
   try {
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(t.replace(/[«»]/g, '').replace(/PAS/g, 'pas'));
-    u.lang = 'fr-FR'; u.rate = .95;
-    const v = speechSynthesis.getVoices().find(v => /^fr/i.test(v.lang));
+    const u = new SpeechSynthesisUtterance(LG === 'fr' ? t.replace(/[«»]/g, '').replace(/PAS/g, 'pas') : t);
+    u.lang = LG === 'en' ? 'en-GB' : 'fr-FR'; u.rate = .95;
+    const l = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().indexOf(LG) === 0), v = l.find(v => /GB/.test(v.lang)) || l[0];
     if (v) u.voice = v;
     speechSynthesis.speak(u);
   } catch (e) {}
