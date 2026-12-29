@@ -149,11 +149,13 @@
   function retardDoigt(ev) { var l = ev && ev.timeStamp ? (performance.now() - ev.timeStamp) / 1000 : 0; return l > 0 && l < 0.15 ? l : 0; }
 
   /* ───────── la voix ───────── */
-  var voix = null;
+  var voix = null, LG = window.Langues && Langues.active ? Langues.langue : 'fr';
+  // « temps » ne change pas en français, mais ailleurs : 1 beat, 2 beats
+  function motTemps(n) { return LG === 'fr' ? '<b>temps</b>' : '<b translate="no">' + Langues.t(n + ' temps').replace(/^\d+\s*/, '') + '</b>'; }
   function choisirVoix() {
     if (!window.speechSynthesis) return;
-    var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
-    voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null;
+    var v = speechSynthesis.getVoices().filter(function (x) { return x.lang.toLowerCase().indexOf(LG) === 0; });
+    voix = v.filter(function (x) { return /fr[-_]FR|en[-_]GB/i.test(x.lang); })[0] || v[0] || null;
   }
   // dit la phrase ; puis() est appelée quand elle est finie (ou tout de suite s'il n'y a pas de voix)
   var parole = 0;                                        // une phrase remplacée par une autre n'appelle plus rien
@@ -163,8 +165,8 @@
     if (PRESSE || memo.muet || !window.speechSynthesis || !txt) { if (puis) aLHeure(fin, PRESSE ? 60 : 500); return; }
     try {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(String(txt).replace(/<[^>]+>/g, '').replace(/[«»]/g, ''));
-      u.lang = 'fr-FR'; u.rate = 0.92; u.pitch = 1.08; if (voix) u.voice = voix;
+      var u = new SpeechSynthesisUtterance(LG === 'fr' ? String(txt).replace(/<[^>]+>/g, '').replace(/[«»]/g, '') : String(txt));
+      u.lang = LG === 'en' ? 'en-GB' : 'fr-FR'; u.rate = 0.92; u.pitch = 1.08; if (voix) u.voice = voix;
       // la musique attend la vraie fin de la phrase ; si aucune voix ne commence, ou si la fin n'est jamais annoncée, on continue quand même
       u.onstart = function () { parti = true; };
       if (puis) { u.onend = fin; u.onerror = fin; aLHeure(function () { if (!parti) fin(); }, 2000); aLHeure(fin, 3000 + 120 * txt.length); }
@@ -409,7 +411,7 @@
       bouton: function (d, id) { return { nom: id.split('').map(function (x) { return x === 'L' ? 'long' : 'court'; }).join(', '), html: '<span class="img large">' + D.motif(id) + '</span>' }; }
     },
     'fig-nom': { scene: function (d) { return '<div class="grande">' + carteFig(d.figure) + '</div>'; }, bouton: function (d, id) { return { nom: R.FIG[id].court, html: '<b>' + MAJ(R.FIG[id].court) + '</b>' }; } },
-    'fig-temps': { scene: function (d) { return '<div class="grande">' + carteFig(d.figure) + '</div>'; }, bouton: function (d, id) { return { nom: id + ' temps', html: '<b class="chiffre">' + id + '</b><b>temps</b>' }; } },
+    'fig-temps': { scene: function (d) { return '<div class="grande">' + carteFig(d.figure) + '</div>'; }, bouton: function (d, id) { return { nom: id + ' temps', html: '<b class="chiffre">' + id + '</b>' + motTemps(id) }; } },
     'fig-trouver': { scene: function (d) { return '<div class="bulle"><span class="qui">' + D.tete() + '</span><b>' + MAJ(R.FIG[d.figure].court) + '</b></div>'; }, bouton: function (d, id) { return { nom: R.FIG[id].court, html: carteFig(id) }; } },
     'fig-ecrire': { scene: function (d) { return '<div class="bulle"><span class="qui">' + D.tete() + '</span><b>«\u00a0' + R.FIG[d.figure].dit + '\u00a0»</b></div>'; }, bouton: function (d, id) { return { nom: R.FIG[id].court, html: carteFig(id) }; } },
     'fig-entendre': {
@@ -439,7 +441,7 @@
         })(k);
         return n * per + 0.2;
       },
-      bouton: function (d, id) { return { nom: id + ' temps', html: '<b class="chiffre">' + id + '</b><b>temps</b>' }; }
+      bouton: function (d, id) { return { nom: id + ' temps', html: '<b class="chiffre">' + id + '</b>' + motTemps(id) }; }
     },
     'bal-entendre': {
       scene: function () { return '<div class="vedette" id="vedette">' + D.instrument('tambour') + '</div><i class="lampe" id="lampe"></i>'; },
@@ -456,7 +458,7 @@
       bouton: function (d, id) { return { nom: 'en ' + id, html: '<b>en</b><b class="chiffre">' + id + '</b>' }; }
     },
     'chiffre-lire': { scene: function (d) { return mesureHTML(d.mesure, '?', '?'); }, bouton: function (d, id) { var c = id.split('/'); return { nom: c[0] + ' ' + c[1], html: '<span class="chiffrage"><b>' + c[0] + '</b><b>' + c[1] + '</b></span>' }; } },
-    'mes-lire': { scene: function (d) { return mesureHTML(d.mesure, '?'); }, bouton: function (d, id) { return { nom: id + ' temps', html: '<b class="chiffre">' + id + '</b><b>temps</b>' }; } }
+    'mes-lire': { scene: function (d) { return mesureHTML(d.mesure, '?'); }, bouton: function (d, id) { return { nom: id + ' temps', html: '<b class="chiffre">' + id + '</b>' + motTemps(id) }; } }
   };
   T.choix = {
     monter: function (d) {
