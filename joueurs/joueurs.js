@@ -13,6 +13,7 @@
  *   cookie joueur_ID      une copie du personnage et de son solde, gardée 400 jours (le plus long permis) et renouvelée à chaque
  *                         visite ; elle ne part que vers le dossier joueurs/. Elle sert si la mémoire des jeux a été effacée.
  *
+ *   joueurs-corps         la 3D en pied du joueur actif, une image : l'accueil la montre en attendant la vraie (scene.js)
  *   joueurs-image-ID      le portrait en 3D du joueur, fabriqué par la page des joueurs (scene.js) ; sans lui, on montre le dessin plat
  *   joueurs-savoirs-ID    ce que le joueur sait déjà en calcul (calcul.js)
  *   joueurs-francais-ID   ce que le joueur sait déjà en français (francais.js)
@@ -283,7 +284,7 @@
   }
   function supprimer(id) {
     var d = tout(), a = d.actif === id; d.liste = d.liste.filter(function (j) { return j.id !== id; }); if (a) d.actif = '';
-    cles().forEach(function (k) { if (k === COMPTE + id || PROPRES.some(function (p) { return k === p + id; }) || k === SAVOIRS + id || k === FRANCAIS + id || k === IMAGE + id || k === ACQUIS + id || k === CRANS + id || k === 'joueurs-decor-' + id || k === LANGUE + '-' + id || k === 'joueurs-citations-' + id || k === 'joueurs-briques-' + id || k === 'citations-' + id || k === 'joueurs-missions-' + id || k === 'iam-' + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
+    cles().forEach(function (k) { if (k === COMPTE + id || PROPRES.some(function (p) { return k === p + id; }) || k === SAVOIRS + id || k === FRANCAIS + id || k === IMAGE + id || k === 'joueurs-corps' && (lire(k, null) || {}).id === id || k === ACQUIS + id || k === CRANS + id || k === 'joueurs-decor-' + id || k === LANGUE + '-' + id || k === 'joueurs-citations-' + id || k === 'joueurs-briques-' + id || k === 'citations-' + id || k === 'joueurs-missions-' + id || k === 'iam-' + id || k.indexOf(SAC + id + ':') === 0 || a && partie(k)) S.removeItem(k); });
     var u = lire('univers-temps', null); if (u && typeof u === 'object') { [id, 'lueurs ' + id, 'vie ' + id].forEach(function (k) { delete u[k]; }); S.setItem('univers-temps', JSON.stringify(u)); }      // « Le temps » : son niveau, ses lumières, son histoire
     garder(d); cookie('joueur_' + id, '', 0); if (a && d.liste.length) choisir(d.liste[0].id); if (!d.liste.length) cookie('joueur_actif', '', 0);
   }

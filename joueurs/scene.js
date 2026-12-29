@@ -42,10 +42,15 @@ function image(t) {
   const dt = Math.min(0.05, (t - avant) / 1000); avant = t; angle += (vise - angle) * Math.min(1, dt * 9); perso.objet.rotation.y = angle; perso.temps(dt); e.r.render(e.s, e.cam); requestAnimationFrame(image);
 }
 function montrer(lieu, j) {
-  if (!e) estrade(); if (e.c.parentNode !== lieu) { lieu.textContent = ''; lieu.appendChild(e.c); taille(); }
+  if (!e) estrade(); const poser = () => { if (e.c.parentNode !== lieu) { lieu.textContent = ''; lieu.appendChild(e.c); taille(); } }; if (perso) poser(); else if (!lieu.firstChild) lieu.innerHTML = J.dessin(j);      // le dessin reste en place jusqu'à ce que la 3D soit vraiment prête
   const qui = j.perso, moi = ++demande;
   if (perso && pour === qui) { perso.vetir(j.tenue, j.couleur); if (perso.humeur() === 'concentre') perso.mine('calme'); return; }
-  entier(j, { calme }).then(p => { if (moi !== demande) { p.jeter(); return; } if (perso) { e.s.remove(perso.objet); perso.jeter(); } perso = p; pour = qui; e.s.add(p.objet); lancer(); p.jouer('salue'); requestAnimationFrame(() => setTimeout(entrer, 60)); setTimeout(entrer, 600); }).catch(() => { lieu.innerHTML = J.dessin(j); entrer(); });
+  entier(j, { calme }).then(p => { if (moi !== demande) { p.jeter(); return; } if (perso) { e.s.remove(perso.objet); perso.jeter(); } perso = p; pour = qui; e.s.add(p.objet); poser(); memoire(j); lancer(); p.jouer('salue'); requestAnimationFrame(() => setTimeout(entrer, 60)); setTimeout(entrer, 600); }).catch(() => { lieu.innerHTML = J.dessin(j); entrer(); });
+}
+// la photo de la 3D, gardée pour la prochaine visite : l'accueil la montre tout de suite, à la place du dessin plat (une seule, celle du joueur actif)
+function memoire(j) {
+  if (!j.id || !e.c.width || !e.c.height) return; const a = J.lire('joueurs-corps', null), s = J.signature(j); if (a && a.id === j.id && a.s === s) return;
+  try { angle = vise; perso.objet.rotation.y = angle; perso.temps(0); e.r.render(e.s, e.cam); const k = Math.min(1, 420 / e.c.height), c = document.createElement('canvas'); c.width = Math.round(e.c.width * k); c.height = Math.round(e.c.height * k); c.getContext('2d').drawImage(e.c, 0, 0, c.width, c.height); J.ecrire('joueurs-corps', { id: j.id, s, u: c.toDataURL('image/webp', 0.86) }); } catch (x) { /* plus de place : le dessin plat suffira */ }
 }
 // une émotion : le visage la garde un moment, et le corps l'accompagne
 const GESTES = { joie: 'saute', surprise: 'sursaute', triste: 'triste', concentre: 'pense', effort: 'attend', calme: 'attend' }; let retour = 0;
