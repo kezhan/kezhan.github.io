@@ -63,7 +63,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 ## Nouveaux, à ranger
 - [D20](tickets/D20.md) Real places 5: Echternach, the abbey and its writing room
 - [D21](tickets/D21.md) Real places 6: the Parthenon, column by column
-- [D15](tickets/D15.md) Real places 1: the Kinneksbond campus in 3D
 - [D14](tickets/D14.md) The island: a real place, one road, a logic
 - [V6](tickets/V6.md) Fewer deployments: collect in pre-prod, go online twice a day
 - [V5](tickets/V5.md) Drapeaux jumeaux : relire les sources en entier, et de vraies photos
