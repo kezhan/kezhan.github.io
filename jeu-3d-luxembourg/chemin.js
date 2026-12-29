@@ -45,11 +45,17 @@
     }
     return { sorte: sorte, route: route, proche: function (x, z) { var i = proche(x, z); return i < 0 ? null : centre(i); }, droit: droit };
   }
+  // the same map without its edges: ways found there keep one cell away from the walls, so nobody rubs along a corner
+  function large(f) {
+    var g = f.t.grille, d = new Uint8Array(f.tampon, f.base + g.o, g.l * g.h), L = g.l, e = new Uint8Array(L * g.h), i, u, v, o; for (i = L + 1; i < e.length - L - 1; i++) { o = d[i]; for (v = -1; v <= 1 && o; v++) for (u = -1; u <= 1; u++) if (!d[i + v * L + u]) { o = 0; break; } e[i] = o; }
+    var c = carte({ t: { grille: { x: g.x, z: g.z, pas: g.pas, l: L, h: g.h, o: 0 } }, tampon: e.buffer, base: 0 }), tout = carte(f);
+    return function (x0, z0, x1, z1) { var r = c.route(x0, z0, x1, z1), b; if (!r) return tout.route(x0, z0, x1, z1); b = r[r.length - 1]; if ((b[0] !== x1 || b[1] !== z1) && tout.droit(b, [x1, z1]) < 9) r.push([x1, z1]); return r; };
+  }
   // where the door of a building is
   function porte(B, plus) { var a = B.a * Math.PI / 180, u = B.porte[0], v = B.p / 2 + B.porte[1] + (plus || 0); return [B.c[0] + u * Math.cos(a) + v * Math.sin(a), B.c[1] - u * Math.sin(a) + v * Math.cos(a)]; }
   function courbe(p, pas) {
     var o = [], i, j, n = p.length; for (i = 0; i < n - 1; i++) { var a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(n - 1, i + 2)], k = Math.max(2, Math.round(Math.hypot(c[0] - b[0], c[1] - b[1]) / (pas || 1)));
       for (j = 0; j < k; j++) { var t = j / k; o.push([0, 1].map(function (x) { return 0.5 * (2 * b[x] + (c[x] - a[x]) * t + (2 * a[x] - 5 * b[x] + 4 * c[x] - d[x]) * t * t + (3 * b[x] - a[x] - 3 * c[x] + d[x]) * t * t * t); })); } } o.push(p[n - 1]); return o;
   }
-  var C = { lire: lire, carte: carte, porte: porte, courbe: courbe }; if (typeof module !== 'undefined' && module.exports) module.exports = C; else monde.Chemin = C;
+  var C = { lire: lire, carte: carte, large: large, porte: porte, courbe: courbe }; if (typeof module !== 'undefined' && module.exports) module.exports = C; else monde.Chemin = C;
 })(typeof window === 'undefined' ? this : window);
