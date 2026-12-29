@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path'); (async () => {
   let n = 0, ko = 0; const ok = (v, t) => { n++; if (!v) { ko++; console.log('  ✗ ' + t); } }, R = path.join(__dirname, '..');
   const src = fs.readFileSync(path.join(__dirname, 'rencontres.js'), 'utf8'), { RENCONTRES, choisir } = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
-  const LIEUX = ['paris', 'defense', 'athenes', 'kinneksbond', 'echternach', 'vianden', 'bock', 'pont', 'mullerthal', 'village', 'rue'], seen = {};
+  const LIEUX = ['paris', 'defense', 'athenes', 'notredame', 'kinneksbond', 'echternach', 'vianden', 'bock', 'pont', 'mullerthal', 'village', 'rue'], seen = {};
   for (const [id, qui, ou, dit, rep] of RENCONTRES) {
     ok(!seen[id], 'deux fois : ' + id); seen[id] = 1; ok(/^[pgv*]$/.test(qui), id + ' : qui ? ' + qui); ok(!ou || LIEUX.includes(ou), id + ' : lieu inconnu ' + ou);
     ok(dit.length <= 150, id + ' : trop long à écouter (' + dit.length + ')'); ok(rep.length > 1 && rep.length < 4, id + ' : deux ou trois réponses'); ok(new Set(rep.map(r => r[0])).size === rep.length, id + ' : deux fois la même réponse');
@@ -10,7 +10,7 @@ const fs = require('fs'), path = require('path'); (async () => {
     ok(![dit, ...rep.flat()].some(t => /['"]|\.\.\./.test(t)), id + ' : apostrophes, guillemets ou points de suspension droits');
   }
   // every place declares its name, and somebody there has something of that place to say
-  const noms = []; for (const d of ['jeu-3d-tour', 'jeu-3d-parthenon', 'jeu-3d-luxembourg']) for (const f of fs.readdirSync(path.join(R, d)).filter(f => /^monde.*\.js$/.test(f))) { const m = fs.readFileSync(path.join(R, d, f), 'utf8').match(/foule: \{ lieu: '(\w+)'/); ok(m, d + '/' + f + ' : un lieu sans personne'); if (m) noms.push(m[1]); }
+  const noms = []; for (const d of ['jeu-3d-tour', 'jeu-3d-parthenon', 'jeu-3d-notredame', 'jeu-3d-luxembourg']) for (const f of fs.readdirSync(path.join(R, d)).filter(f => /^monde.*\.js$/.test(f))) { const m = fs.readFileSync(path.join(R, d, f), 'utf8').match(/foule: \{ lieu: '(\w+)'/); ok(m, d + '/' + f + ' : un lieu sans personne'); if (m) noms.push(m[1]); }
   noms.forEach(l => { ok(LIEUX.includes(l), 'lieu inconnu : ' + l); ok(RENCONTRES.some(r => r[2] === l), l + ' : personne ne parle de ce lieu'); });
   // meeting everybody: no story twice before all have been heard, and nobody without words
   for (const l of LIEUX) for (const s of [{ id: 'fille', petit: 1 }, { id: 'homme' }, { id: 'mamie', vieux: 1 }]) {

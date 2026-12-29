@@ -155,7 +155,7 @@ Facts marked ● were read in full in the museum's own notes. Those marked ○ c
 - For real: oil and water in a glass: which one floats, and why? Then the visit.
 - Links: `jeu-matiere`, `jeu-chimie`, `jeu-metiers`. Last because the model has to be made by hand.
 
-Left out, though famous: Mont-Saint-Michel and Stonehenge (no usable model), Notre-Dame and Neuschwanstein (good base, fewer secrets checked), the Eiffel Tower and La Défense (D16).
+Left out, though famous: Mont-Saint-Michel and Stonehenge (no usable model), Neuschwanstein (good base, fewer secrets checked), the Eiffel Tower and La Défense (D16). Notre-Dame is **made** since: `jeu-3d-notredame` ([D22](../../outils-jeux/tickets/FAIT.md)).
 
 ## Sources
 - Read in full: the notes of the Apollo 11 scan (« crew compartment », « three couches », « marking the days », « the best ship » and eight others), the records of the models on the Smithsonian server and on Wikimedia Commons.
