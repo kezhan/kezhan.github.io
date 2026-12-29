@@ -39,6 +39,7 @@ svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width:
 #entrer { background: #fff; }
 
 #noms { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+#noms svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: var(--encre); stroke-width: 3; } #noms circle { fill: var(--or); stroke-width: 2.5; }
 .nom { position: absolute; left: 0; top: 0; min-height: 44px; min-width: 44px; padding: 0 10px; border: 2px solid var(--encre); border-radius: 14px; background: var(--creme); font-weight: 800; font-size: 16px; line-height: 1; white-space: nowrap; cursor: pointer; pointer-events: auto; }
 .nom:active { background: var(--or); }
 .toi { position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 4px solid #fff; border-radius: 50%; background: #e2433a; outline: 3px solid var(--encre); }
@@ -93,11 +94,12 @@ svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width:
 #plat img { position: absolute; object-fit: cover; }
 #plat.scene { background: #f6e3c4; }
 
-@media (max-width: 480px) { #barre h1 { display: none; } #qui { margin-left: auto; } #points { position: fixed; left: var(--m); right: var(--m); bottom: 84px; } #pain, #plan { white-space: nowrap; } #bas .bouton { padding: 0 12px; font-size: 17px; } .nom { font-size: 15px; padding: 0 7px; } #dit { font-size: 18px; } }
+@media (max-width: 480px) { #barre h1 { display: none; } #barre { gap: 6px; } #qui { margin-left: auto; min-width: 0; } @media (max-width: 380px) { #barre { gap: 4px; } #barre .rond { width: 46px; min-width: 46px; } #qui { zoom: .9; } } #points { position: fixed; left: var(--m); right: var(--m); bottom: 84px; } #pain, #plan { white-space: nowrap; } #bas .bouton { padding: 0 12px; font-size: 17px; } .nom { font-size: 15px; padding: 0 7px; } #dit { font-size: 18px; } }
 @media (orientation: landscape) and (max-height: 540px) {
   #bulle { left: var(--m); transform: none; width: min(320px, 38vw); max-height: calc(100dvh - 76px); }
   #bulle.court { max-height: calc(100dvh - 144px); }
   #dit { font-size: 17px; line-height: 1.25; }
+  .haut #bulle { display: none; }      /* the map takes the whole width; the question has been said, and can be heard again */
   #jauge { left: 66%; }
   #pieces { left: auto; right: var(--m); transform: none; width: min(460px, 56vw); padding: 6px 10px; }
   .piece, .piece svg { width: 46px; height: 46px; }

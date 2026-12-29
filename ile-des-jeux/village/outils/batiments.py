@@ -280,7 +280,7 @@ def pompiers(K, B):
             P.boite(ROUGE, x, f + .02, 0, 3.2, .1, 3.4); [P.boite(nuance(ROUGE, 1.14), x, f - .05, .15 + i * .82, 3.0, .05, .68) for i in (0, 1, 3)]; [P.boite(VERRE_C, x - 1.05 + i * 1.05, f - .06, 1.86, .85, .06, .55) for i in range(3)]
         else: P.boite('#3b3a42', x, f + .01, 0, 3.2, .04, 3.4); P.boite(ROUGE, x, f - .04, 3.05, 3.2, .12, .35)
     ecriteau(K, 'POMPIERS', -1.75, 3.82, 5.2, ROUGE, y=f, t=.66, h=.76); porte(K, 4.4, '#8f2f26', 1.1, 2.1, f); fenetre(K, 4.4, 3.2, 1.1, 1.05, f)
-    camion(P, -3.7, f - 1.6)
+    camion(P, -3.7, f - .35)
     # the tower where the hoses dry
     o = P.ici, K.m.ici; P.ici = K.m.ici = o[0] @ T(l / 2 - 1.6, p / 2 - 1.6, 0); murs(K, '#d9694a', 2.6, 2.6, 9, coins=False); toit4(K, 2.6, 2.6, 9, 1.6, ARDOISE, .35, n=5); [fenetre(K, 0, z, .8, 1.1, -1.3, rz=a) for z in (5.6, 7.4) for a in (0, pi / 2, -pi / 2, pi)]; P.ici, K.m.ici = o
     for s in (-1, 1): [fenetre(K, y, 1.2, 1.2, 1.3, -l / 2, rz=s * pi / 2) for y in (-2.6, 0)]

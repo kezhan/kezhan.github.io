@@ -22,7 +22,7 @@
     var G = new Float32Array(N), VU = new Int32Array(N), DE = new Int32Array(N), tour = 0;
     // the cost of a straight line, or Infinity if something is in the way
     function droit(a, b) {
-      var L2 = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L2 / 0.2)), s = 0, i, k; for (i = 0; i <= n; i++) { k = sorte(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n); if (!k) return Infinity; s += COUT[k]; } return s / (n + 1) * L2;
+      var L2 = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L2 / 0.04)), s = 0, i, k; for (i = 0; i <= n; i++) { k = sorte(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n); if (!k) return Infinity; s += COUT[k]; } return s / (n + 1) * L2;
     }
     function route(x0, z0, x1, z1) {
       var a = proche(x0, z0), b = proche(x1, z1), tas = [], clef = [], n = 0; if (a < 0 || b < 0) return null; tour++; var bx = b % L, by = Math.floor(b / L);

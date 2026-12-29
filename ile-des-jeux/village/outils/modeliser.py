@@ -115,7 +115,7 @@ def terrain():
         c = sum(P, Vector()) / 3; x, z = c.x, -c.y; d = cote(x, z); k = 1 + .07 * noise.noise((x * .05, z * .05, 1)); r = ecart(x, z, RIV) if dans(x, z, (-10, -115, 90, 100)) else 99
         col = nuance('#86bf57', k)
         if d < .075: col = nuance('#f1dca4', k)
-        if r < DR + 1.1: col = nuance('#b7a273' if r > DR - .2 else '#8d8a63', k)
+        if r < DR + .8: col = nuance('#b7a273' if r > DR - .2 else '#8d8a63', k)
         if c.z > 17 + 5 * noise.noise((x * .08, z * .08, 2)): col = nuance('#9c978f', 1 + .12 * noise.noise((x * .2, z * .2, 5)))
         elif c.z > 8: col = nuance('#6ea355', k)
         if c.z > 39 + 6 * noise.noise((x * .1, z * .1, 4)): col = '#fbfdff'
@@ -153,6 +153,7 @@ def sol():
     for k in ('ferme', 'moulin', 'stade', 'arts', 'ecole', 'gare', 'grande'):
         r = G[k]; e = r['l'] / 2; s.ruban(ROUTES[k], -e, e, '#cfae7c' if r.get('terre') else BIT, 'terre' if r.get('terre') else 'bitume', .05 + .006 * ('ferme moulin stade arts ecole gare grande'.split().index(k)))
     s.rond(51, -9.0, 4.6, '#cfae7c', 'terre', .045, 30, .5); s.rond(77, -13.4, 11.5, '#cfae7c', 'terre', .044, 40, .4)
+    B = next(b for b in BAT if b['id'] == 'maison7'); p = porte(B, -.6); q = min(ROUTES['arts'], key=lambda q: math.dist(p, q)); s.ruban([p, ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), q], -.8, .8, DAL, 'dalle', .04)
     q = CHAMP; s.rect((q[0] - .6, q[1] - .4, q[2] + .6, q[3] + .6), '#c79a4e', 'labour', .03); s.rect(POTAGER, '#8f6a45', 'labour', .03)
     s.ruban(RAIL, -1.35, 1.35, '#a59c8f', 'terre', .06); s.rect((-20, 33.9, 6, 36.2), DAL, 'dalle', .04)
     # paint: middle line, crossings, stop lines, hopscotch
@@ -225,7 +226,7 @@ def rues():
     for x, z, a in ((-20, -3.15, 0), (-29.6, -2.9, 0), (-28.6, 5.6, 180), (3.0, 3.15, 180), (22.6, 3.15, 180), (31.8, -3.15, 0), (8.6, -3.15, 0), (-11.4, -12, 90), (-4.6, -14.2, -90), (-11.4, 14, 90), (-4.7, 20, -90), (-46, 17.6, 135), (-61, 24.6, 135), (46.6, 3.15, 180), (68, 3.2, 180), (-46.6, -18, -90), (6.6, -24.4, 0), (23.4, -24.6, 0), (-13.3, 25.6, 180)): lampadaire(x, z, a)
     # the square: fountain, planes, benches, market stall
     en(14.4, -14.6); P.lathe(PIERRE, [(2.25, 0), (2.25, .5), (2.35, .55), (2.35, .66), (2.0, .66), (1.98, .4), (0.02, .4)], n=24, cols=[PIERRE, PIERRE, '#ded4c2', '#ded4c2', PIERRE, '#58b4dc', '#58b4dc']); P.lathe(PIERRE, [(.42, .4), (.26, .6), (.2, 1.3), (.3, 1.42), (.95, 1.62), (1.0, 1.74), (.8, 1.7), (.02, 1.68)], n=16, cols=[PIERRE, PIERRE, PIERRE, PIERRE, '#ded4c2', '#ded4c2', '#58b4dc', '#58b4dc']); P.lathe(PIERRE, [(.12, 1.6), (.09, 2.1), (.2, 2.2), (.06, 2.42)], n=10); DURS.append((14.4, -14.6, 2.7)); K.reperes.append({'nom': 'jet', 'm': T(14.4, 14.6, 2.35), 'r': 1})
-    for x, z in ((8.0, -8.4), (8.0, -20.8), (21.4, -8.0)): plante('arbre', x, z, 1.15); en(x, z); P.tore(PIERRE, 0, 0, .06, .95, .1, 16, 5); P.cyl('#8f6a45', 0, 0, 0, .9, .08, 16)
+    for x, z in ((8.0, -8.4), (8.0, -20.8), (20.2, -23.0)): plante('arbre', x, z, 1.15); en(x, z); P.tore(PIERRE, 0, 0, .06, .95, .1, 16, 5); P.cyl('#8f6a45', 0, 0, 0, .9, .08, 16)
     for x, z, a in ((8.0, -10.9, 0), (10.3, -14.6, 90), (14.4, -18.8, 180), (8.0, -18.5, 180), (-18, -31.6, 0), (0.9, -31.6, 0), (-12.4, 34.6, 0), (-3.2, 34.6, 0), (47.9, -4.6, 180), (21.6, -5.4, 0)): banc(x, z, a)
     etal(18.6, -10.6, 150); 
     for i, (x, z) in enumerate(((22.4, -20.2), (22.7, -17.4))):      # the tables of the pizzeria
@@ -335,7 +336,7 @@ def semer():
         for s in (-1, 1):
             x, z = l[i][0] + n[i][0] * 5.4 * s, l[i][1] + n[i][1] * 5.4 * s
             if libre(x, z, .8): plante('peuplier', x, z, R.uniform(.9, 1.15))
-    for x, z in ((-20.2, -13.6), (-28.7, -12), (-20.8, 12.6), (-12.3, -14.5), (5, -16), (36, -7.2), (35, 6.6), (46.8, -20.2), (56, -11.6), (-33, 24), (-13, 28.4), (-3.1, 13.6), (5.9, 13.5), (-17.6, 30), (1.6, 30.4), (68, -24), (79, -24.6), (-54, -17), (-52.6, -6), (-41.2, 24)): libre(x, z, -.3) and plante('buisson', x, z, R.uniform(.8, 1.3), .5)
+    for x, z in ((-20.2, -13.6), (-28.7, -12), (-20.8, 12.6), (-13.3, -14.9), (5, -16), (36, -7.2), (35, 6.6), (46.8, -20.2), (56, -11.6), (-33, 24), (-13, 28.4), (-2.5, 14.3), (5.9, 13.5), (-17.6, 30), (1.6, 30.4), (68, -24), (79, -24.6), (-54, -17), (-52.6, -6), (-41.2, 24)): libre(x, z, -.3) and plante('buisson', x, z, R.uniform(.8, 1.3), .5)
     # by the hundred
     for k, nb, dedans in (('arbre', 46, 1), ('buisson', 60, 1), ('arbre_loin', 190, 0), ('sapin', 22, 1), ('sapin_loin', 210, 0)):
         fait = essais = 0
@@ -444,7 +445,7 @@ def ombre(ob, k=.42, nom=''):      # a soft shade towards the foot of what the p
 for n, ob in MOD.items(): F.piece('m_' + n, ob.data, racine(coins(ob) * ombre(ob, .15 if n == 'nuage' else .42, n)), normales=True)
 for n, ob in MOB.items(): F.piece('m_' + n, ob.data, racine(coins(ob)), normales=True)
 def place(m): p = m.to_translation(); d = m.to_3x3() @ Vector((0, -1, 0)); return [round(p.x, 3), round(p.z, 3), round(-p.y, 3), round(math.atan2(d.x, -d.y), 4)]      # x, y, z, the way it faces in the page
-F.t.update(echelle=ECH, cadre=CADRE, sortes=SORTES, plantes={k: [round(v, 2) for a in l for v in a] for k, l in ARBRES.items()}, mobiles={n: place(m) for n, _, m in K.mobiles}, reperes={r['nom']: place(r['m']) + [r['r']] for r in K.reperes}, passages=PASSAGES)
+F.t.update(echelle=ECH, cadre=CADRE, sortes=SORTES, plantes={k: [round(v, 2) for a in l for v in a] for k, l in ARBRES.items()}, mobiles={n: place(m) for n, _, m in K.mobiles}, reperes={r['nom']: place(r['m']) + [r['r']] for r in K.reperes}, passages=PASSAGES, poteaux=[[round(x, 2), round(z, 2)] for x, z, r in DURS if r <= .25])
 g, W, H = grille(); F.t['grille'] = {'l': W, 'h': H, 'pas': PAS, 'x': V['limites'][0], 'z': V['limites'][1], 'o': F.mets(g)}
 o = F.ecrire(os.path.join(SORTIE, 'village.bin')); dit('written', o, 'bytes,', os.path.getsize(os.path.join(SORTIE, 'village.bin.gz')), 'squeezed')
 for k, v in F.t['pieces'].items(): print('  %-16s %6d faces %6d points' % (k, v['i'] / 3, v['n']))
