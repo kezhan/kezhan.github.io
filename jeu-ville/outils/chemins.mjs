@@ -1,0 +1,5 @@
+// node jeu-ville/outils/chemins.mjs : from the start of each city, can one walk to every door and to the portal? Uses the same rules as the page.
+import { readFileSync } from 'fs'; import { gunzipSync } from 'zlib'; import { lire, Sol } from '../sol.js'; let mal = 0;
+for (const c of ['luxembourg', 'paris']) { const b = gunzipSync(readFileSync(new URL('../villes/' + c + '.bin.gz', import.meta.url))), v = lire(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), S = Sol(v); console.log(c);
+  for (const l of [...v.lieux, { id: 'portail', x: v.portail[0], z: v.portail[1], nx: 0, nz: 0 }]) { const t = performance.now(), r = S.route(v.depart, [l.x + l.nx * 3, l.z + l.nz * 3]); if (!r) mal++; const f = r && r[r.length - 1]; console.log('  ', l.id.padEnd(9), r ? Math.round(S.longueur(r)) + ' m, ' + r.length + ' points, ends ' + Math.hypot(f[0] - l.x, f[1] - l.z).toFixed(1) + ' m from the door' : 'NO WAY', Math.round(performance.now() - t) + ' ms', 'climb', r ? Math.round(f[2] - r[0][2]) : ''); } }
+console.log(mal ? mal + ' doors cannot be reached' : 'every door can be reached'); process.exit(mal ? 1 : 0);
