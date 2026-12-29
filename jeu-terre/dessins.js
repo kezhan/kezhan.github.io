@@ -13,7 +13,10 @@
   D.g = function (id, nom, s, tire) { return '<g data-g="' + id + '"' + (tire ? ' data-tire="1"' : '') + ' role="button" tabindex="0" aria-label="' + nom + '">' + s + '</g>'; };      // une partie qui se touche, ou qui se tire
   D.a = function (X, Y, s, k, tour) { return '<g transform="translate(' + n(X) + ' ' + n(Y) + ')' + (tour ? ' rotate(' + n(tour) + ')' : '') + (k && k !== 1 ? ' scale(' + k + ')' : '') + '">' + s + '</g>'; };
   D.fleche = function (x0, y0, x1, y1, coul, l) { var L = Math.hypot(x1 - x0, y1 - y0); if (L < 3) return ''; var u = (x1 - x0) / L, v = (y1 - y0) / L, q = Math.min(11, L * 0.6), a = x1 - u * q, b = y1 - v * q; return t('M' + n(x0) + ' ' + n(y0) + 'L' + n(a) + ' ' + n(b), l || 5, coul) + p('M' + n(x1) + ' ' + n(y1) + 'L' + n(a - v * q * 0.7) + ' ' + n(b + u * q * 0.7) + 'L' + n(a + v * q * 0.7) + ' ' + n(b - u * q * 0.7) + 'Z', coul, ' stroke="' + coul + '" stroke-width="2" stroke-linejoin="round"'); };
-  D.mot = function (X, Y, m, o) { o = o || {}; var s = o.s || 14, w = String(m).length * s * 0.56 + 14; return r(X - w / 2, Y - s * 0.95, w, s * 1.4, s * 0.6, o.f || 'rgba(255,250,240,.92)', o.t ? ' stroke="' + E + '" stroke-width="1.6"' : '') + x(X, Y + s * 0.1, s, m, ' fill="' + (o.c || E) + '"'); };      // un mot sur sa pastille, toujours lisible
+  // la pastille a la taille du mot : on le traduit donc avant de la mesurer
+  function dansLaLangue(m) { var W = R.Langues; return W && W.active ? W.t(String(m)) : String(m); }
+  function deja() { return R.Langues && R.Langues.active ? ' translate="no"' : ''; }
+  D.mot = function (X, Y, m, o) { o = o || {}; m = dansLaLangue(m); var s = o.s || 14, w = String(m).length * s * 0.56 + 14; return r(X - w / 2, Y - s * 0.95, w, s * 1.4, s * 0.6, o.f || 'rgba(255,250,240,.92)', o.t ? ' stroke="' + E + '" stroke-width="1.6"' : '') + x(X, Y + s * 0.1, s, m, ' fill="' + (o.c || E) + '"' + deja()); };      // un mot sur sa pastille, toujours lisible
   D.ROCHE = '#a86b45'; D.CROUTE = '#b98455'; D.MANTEAU = '#c9603f'; D.MERC = '#2f8fc4';
   var T1 = function (k, l) { return ' stroke="' + k + '" stroke-width="' + (l || 1.6) + '" stroke-linejoin="round" stroke-linecap="round"'; };
   D.T1 = T1;
@@ -100,7 +103,7 @@
   ];
   D.visage = function (i) { return c(0, 0, 47, '#fffaf0', S) + '<g clip-path="url(#tRond)">' + c(0, 0, 44, D.TONS[i], ' opacity=".38"') + SIGNES[i]() + '</g>' + c(0, 0, 43, 'none', S2); };
   D.medaillon = function (i, X, Y) { return D.a(X || 29, Y || 29, D.visage(i), 0.52); };
-  D.plaque = function (lire) { var m = String(lire).length, w = Math.min(340, m * 8.6 + 30); return r(180 - w / 2, 266, w, 29, 12, '#fffaf0', S2) + x(180, 286.5, 16.5, lire); };
+  D.plaque = function (lire) { lire = dansLaLangue(lire); var m = lire.length, w = Math.min(340, m * 8.6 + 30); return r(180 - w / 2, 266, w, 29, 12, '#fffaf0', S2) + x(180, 286.5, 16.5, lire, ' fill="' + E + '"' + deja()); };
   D.cadre = function (i, lire, dedans, decor) { return (decor === undefined ? D.decors[i]() : decor) + dedans + D.medaillon(i) + (lire ? D.plaque(lire) : ''); };
 
   /* ---------- les vignettes de l'accueil : 100 × 80 ---------- */

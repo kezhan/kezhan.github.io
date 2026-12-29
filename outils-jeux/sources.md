@@ -1880,6 +1880,7 @@ Ticket S3, 27 décembre 2026. Aucune page n’a pu être ouverte : tout a été 
 - **Simplifié, et dit dans le jeu** : la croûte trop épaisse, la montagne étirée en hauteur, la courbe de la carotte, la couverture de gaz en une seule couche.
 - **Nos choix, pas des mesures** : la ville inventée (24 °C en été, écart de 4 °C), la carte aux trois stations, les immeubles à un seul ressort, 70 m d’eau à réchauffer pour le bilan d’énergie, une plaque de 600 km de large.
 - **À relire par quelqu’un du métier** : la fiche « Petit ou grand effet ? » (ordres de grandeur de pays riches) et les 0,45 °C, à retrouver dans le rapport du GIEC lui-même.
+- **In English**: the 2-euro coin (25.75 mm) becomes a 10p coin (24.5 mm), closer still to the 2.5 centimetres a year. Common knowledge, no page opened.
 
 ## L’atelier des mille regards (`jeu-regards`), vérifié le 27 décembre 2026
 **Aucune page de musée n’a été ouverte en entier** : l’accès aux sites était fermé, les faits viennent d’extraits de recherche. Seules les pages des fichiers de Wikimedia Commons ont été lues. Les images que l’enfant fabrique sont calculées par le jeu ; elles s’inspirent d’une façon de voir, elles ne copient aucune œuvre. La colonne « on pourrait croire » est de nous : ce n’est pas une citation.
