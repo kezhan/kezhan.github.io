@@ -2,7 +2,7 @@
 
 29 December 2026. The author's wish: always real places, so that the child recognises them, and the same for all historic monuments; 3D models exist already. Ticket [D17](../../outils-jeux/tickets/D17.md).
 
-**In short.** Yes, and more easily than expected. Three free sources can really be used from our sessions: the scans of the Smithsonian (one true *inside*, the Apollo 11 cabin), the State's 3D buildings of Luxembourg, and the outlines of OpenStreetMap, where volunteers have drawn the Parthenon column by column. First three to build: [Apollo 11](../../outils-jeux/tickets/D19.md), [Echternach](../../outils-jeux/tickets/D20.md), [the Parthenon](../../outils-jeux/tickets/D21.md).
+**In short.** Yes, and more easily than expected. Three free sources can really be used from our sessions: the scans of the Smithsonian (one true *inside*, the Apollo 11 cabin), the State's 3D buildings of Luxembourg, and the outlines of OpenStreetMap, where volunteers have drawn the Parthenon column by column. First three to build: [Apollo 11](../../outils-jeux/tickets/FAIT.md), [Echternach](../../outils-jeux/tickets/D20.md), [the Parthenon](../../outils-jeux/tickets/D21.md).
 
 ![The renders](vrais-lieux.jpg)
 
@@ -16,7 +16,7 @@
 | `jeu-3d-egypte`, the Nile and a pyramid | Giza: Khufu's pyramid is already named. Khafre's has an inside we can draw | Give the site its true plan (our map data has Giza) |
 | `jeu-3d-volcan`, an island volcano | Stromboli or Etna, to be chosen with a relief we may use | Keep the cut-open model (it explains one idea); the island around it could be true |
 | `jeu-3d-dinos`, a museum | The Natural History Museum of Luxembourg, in the Grund (its building is in our data) | Real outside; the rooms stay ours, and we say so |
-| `jeu-3d-fusee`, station and Moon | The real Apollo 11 cabin | **Done**, [D19](../../outils-jeux/tickets/D19.md): `jeu-3d-fusee/cabine.html` |
+| `jeu-3d-fusee`, station and Moon | The real Apollo 11 cabin | **Done**, [D19](../../outils-jeux/tickets/FAIT.md): `jeu-3d-fusee/cabine.html` |
 | `jeu-3d-ocean`, a slice of sea | None | Stays: from the reef to the abyss in one view exists nowhere |
 | `jeu-3d-safari`, four countries on one ring | Four named parks, one per country | Stays one ring; name each stop once its animals are checked there |
 | `jeu-3d-abeilles`, meadow and hive | None | Stays: seen at the size of a bee |
@@ -95,7 +95,7 @@ Sketchfab, Thingiverse, MyMiniFactory, the Smithsonian's own site, NIH 3D, Three
 
 Facts marked ● were read in full in the museum's own notes. Those marked ○ come from **search extracts only**: read the source before writing a line of a game.
 
-**1. The Apollo 11 cabin** (ticket [D19](../../outils-jeux/tickets/D19.md)), age 6 to 12
+**1. The Apollo 11 cabin** (ticket [D19](../../outils-jeux/tickets/FAIT.md)), age 6 to 12
 - First question: « Trois personnes vont vivre ici huit jours. Où dormir, où manger, où se tenir debout ? »
 - Secrets: ● about 6 m³ free for three, and a middle seat that comes out to make room to stand; ● a small calendar drawn on the wall by Michael Collins, every day crossed out except the last; ○ a computer with no letters, which takes orders by numbers: a verb, a noun.
 - For real: mark the cabin on the floor with string, sit three in it.

@@ -176,3 +176,5 @@ Un vrai lieu, dans sa propre page : le scan CC0 du Smithsonian, allégé et écl
 - Le modèle est dans `modeles/cabine/` : `partager-glb.js` efface tout `.glb.gz` qu’il ne connait pas dans `modeles/`.
 - `cabine-vues.js` dit d’où l’on regarde chaque chose ; la 3D, les images de secours et les gestes s’en servent tous.
 - L’image n’est redessinée que si quelque chose bouge. `?essai` ouvre `window.__lieu` ; `?net=.4` fixe la finesse (robots) ; `?sansgl` montre les images.
+
+Reste à faire, rien ne bloque : relire en entier les pages de la NASA, du MIT et du Smithsonian, vues seulement en extraits ; regarder la fluidité sur un vrai téléphone (mesurée ici en rendu logiciel seulement).
