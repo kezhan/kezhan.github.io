@@ -16,7 +16,7 @@
   /* écrire */
   "La page du cahier où écrire": "The page to write on", "Je cache": "Hide it", "Montre-moi": "Show me", "Effacer": "Rub out", "Passer": "Skip",
   "Je repasse": "I trace", "Je copie": "I copy", "Tout seul": "On my own", "J’écoute, j’écris": "I listen, I write", "Je réfléchis": "I think", "Je lis, je cache": "I read, I hide",
-  "Le chiffre {=a}": "The number {a}", "La lettre {=a}": "The letter “{a}”", "La majuscule {=a}": "Capital “{a}”", "Les lettres {=a}": "The letters “{a}”", "La syllabe {=a}": "The syllable “{a}”", "Le mot {=a}": "The word “{a}”", "La phrase": "The sentence", "La dictée": "Dictation",
+  "Le chiffre {=a}": "The number {a}", "La lettre {=a}": "The letter “{a}”", "La majuscule {=a}": "Capital “{a}”", "La syllabe {=a}": "The syllable “{a}”", "Le mot {=a}": "The word “{a}”", "La phrase": "The sentence", "La dictée": "Dictation",
   "Ton prénom : {=a}.": "Your name: {a}.", "Trouve le mot, puis écris-le en attaché.": "Find the word, then write it joined-up.", "Lis bien. Quand tu as retenu, cache et écris.": "Read it carefully. When you know it, hide it and write.",
   "Écris de mémoire, en attaché.": "Write it from memory, joined-up.", "Repasse sur les pointillés. Pars du point vert.": "Trace the dotted lines. Start at the green dot.", "Repasse sur les pointillés, en partant du point vert.": "Trace the dotted lines, starting at the green dot.",
   "Copie le modèle sur la ligne du dessous.": "Copy the example on the line below.", "Écris à côté du modèle. Pars du point vert.": "Write next to the example. Start at the green dot.", "Maintenant sans modèle. Tu t’en souviens ?": "Now with no example. Do you remember?",
@@ -185,9 +185,10 @@
   });
   // les mots et les phrases que l'on écrit : la voix dit le mot, puis la consigne
   'le il un ma ti de ou on oi ve wa la mi ro tu che pou lune ami papa chat vélo école livre maman forêt garçon'.split(' ').forEach(function (m) { T[m + '.'] = '“' + m + '.”'; });
+  'le il un ma ti de ou on oi ve vr br bl wa'.split(' ').forEach(function (x) { T['Les lettres ' + x] = 'The letters “' + x + '”'; });
   // « La lettre i. De mémoire maintenant… » : la consigne écrite avec, pour que le modèle n'avale pas la suite
   ['Repasse sur les pointillés. Pars du point vert.', 'Repasse sur les pointillés, en partant du point vert.', 'Copie le modèle sur la ligne du dessous.', 'Écris à côté du modèle. Pars du point vert.', 'Maintenant sans modèle. Tu t’en souviens ?', 'De mémoire maintenant : le modèle est caché.'].forEach(function (c) {
-    ['Le chiffre {=a}', 'La lettre {=a}', 'La majuscule {=a}', 'Les lettres {=a}', 'La syllabe {=a}', 'Le mot {=a}', 'Ton prénom : {=a}.', 'Les lettres {=a} et {=b}, attachées.', 'La lettre {=a}, accent aigu.', 'La lettre {=a}, accent grave.', 'La lettre {=a}, accent circonflexe.', 'La lettre c, cédille.', 'La lettre e, tréma.'].forEach(function (p) { T[p.replace(/\.$/, '') + '. ' + c] = T[p].replace(/\.$/, '') + '. ' + T[c]; });
+    ['Le chiffre {=a}', 'La lettre {=a}', 'La majuscule {=a}', 'La syllabe {=a}', 'Le mot {=a}', 'Ton prénom : {=a}.', 'Les lettres {=a} et {=b}, attachées.', 'La lettre {=a}, accent aigu.', 'La lettre {=a}, accent grave.', 'La lettre {=a}, accent circonflexe.', 'La lettre c, cédille.', 'La lettre e, tréma.'].forEach(function (p) { T[p.replace(/\.$/, '') + '. ' + c] = T[p].replace(/\.$/, '') + '. ' + T[c]; });
   });
   // pour un petit qui ne lit pas encore, la voix dit d'abord le titre de la page
   [['Les liaisons du bas', 'le il un ma ti de'], ['Les liaisons du haut', 'ou on oi ve wa'], ['Les syllabes', 'la mi ro tu che pou'], ['Petits mots', 'lune ami papa chat vélo'], ['Mots plus longs', 'école livre maman forêt garçon']].forEach(function (g) {
