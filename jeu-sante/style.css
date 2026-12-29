@@ -414,4 +414,11 @@ body.fin::after { content: ""; position: fixed; inset: 0; z-index: 30; backgroun
 @media (orientation: portrait) and (max-width: 520px) and (min-height: 700px) {
   .ordre.n5 .carte { flex-basis: calc((100% - 12px) / 2); max-width: 170px; } .ordre.n5 { gap: 10px; }
   body[data-age] .ordre .carte .mot, body[data-age] .option .mot { font-size: 17px; }
+  /* quatre ou cinq étapes à ranger, pour les grands lecteurs : une liste, une étape par ligne ; tout tient sans défiler, même sous une longue bulle */
+  body:not([data-age="4"]) #scene:has(.ordre.n4, .ordre.n5) { grid-template-rows: minmax(0, 1fr); }
+  body:not([data-age="4"]) .ordre:is(.n4, .n5) { display: grid; width: 100%; height: 100%; grid-template-columns: 1fr; grid-auto-rows: minmax(62px, 108px); align-content: center; gap: 9px; }
+  body:not([data-age="4"]) .ordre:is(.n4, .n5) .carte { max-width: none; min-height: 0; flex-direction: row; gap: 12px; padding: 3px 12px 3px 34px; text-align: left; border-radius: 18px; }
+  body:not([data-age="4"]) .ordre:is(.n4, .n5) .carte .img { width: auto; height: 100%; grid-template-rows: minmax(0, 1fr); min-height: 0; flex: none; }
+  body:not([data-age="4"]) .ordre:is(.n4, .n5) .carte .mot { flex: 1; text-align: left; }
+  body:not([data-age="4"]) .ordre:is(.n4, .n5) .rang { left: -8px; top: calc(50% - 20px); }
 }
