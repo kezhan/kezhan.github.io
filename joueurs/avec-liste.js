@@ -11,7 +11,7 @@ window.AVEC_LISTE = {
 "jeu-3d-cubes": {"4":"cote","7":"seul"},
 "jeu-3d-dinos": {"4":"seul","7":"seul"},
 "jeu-3d-egypte": {"4":"cote","7":"cote"},
-"jeu-3d-fusee": {"4":"seul","7":"cote"},
+"jeu-3d-fusee": {"4":"seul","7":"cote","9":"seul"},
 "jeu-3d-globe": {"4":"seul","7":"seul"},
 "jeu-3d-luxembourg": {"4":"ensemble","7":"cote","9":"seul"},
 "jeu-3d-ocean": {"4":"cote","7":"seul"},

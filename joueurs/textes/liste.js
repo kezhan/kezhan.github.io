@@ -10,6 +10,7 @@ window.LANGUES = {
       "jeu-3d-corps/": ["jeu-3d-corps"],
       "jeu-3d-cubes/": ["jeu-3d-cubes"],
       "jeu-3d-fusee/": ["jeu-3d-fusee"],
+      "jeu-3d-fusee/cabine.html": ["cabine","secrets3d"],
       "jeu-3d-globe/": ["jeu-3d-globe"],
       "jeu-3d-tour/": ["jeu-3d-tour","secrets3d"],
       "jeu-aeroport/": ["jeu-aeroport"],
@@ -69,6 +70,7 @@ window.LANGUES = {
     en: [
       "accueil",
       "autre",
+      "cabine",
       "cartes",
       "commun",
       "creuser",
