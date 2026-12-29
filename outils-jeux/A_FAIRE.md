@@ -61,6 +61,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [D24](tickets/D24.md) Self-service cars and the highway code, in the open city
 - [D23](tickets/D23.md) A real square full of shops: Echternach
 - [D22](tickets/D22.md) Real places 7: Notre-Dame de Paris and its island
 - [D14](tickets/D14.md) The island: a real place, one road, a logic
