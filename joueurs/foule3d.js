@@ -2,6 +2,7 @@
  *   const F = foule(lieu, scene, { calme, n: 70, enfants: .3, pigeons: 14, chiens: 3, chats: 0, places: [[x, z, r]…] }) ;
  *   F.temps(t, dt, pos, cam, plan)   each frame ; pos : the hero ; plan : a secret is being shown, nobody stands in front of it
  *   F.proche(pos, r)   the person to talk to, or null ; F.touche(ray)   the person under the finger ; F.parler(i or null)   stops and looks at the hero ; F.etat()
+ * echelle : the size of people, where the place is built smaller ; chasse() : true while the hero drives: people move aside, and nobody is ever hit.
  * Everybody follows the rules of the place (borner, obstacles, sol): where the hero cannot go, nobody goes. People stay around the hero: those left behind come back further on, never in sight.
  * A person = one instance ; the walk is in the vertex shader (attribute « art » : the joint, and what moves it). 14 drawing calls for all. */
 import * as THREE from '../ile-des-jeux/lib/three.module.min.js';
@@ -55,7 +56,7 @@ export const SORTES = [
 const couleur = c => { const k = new THREE.Color(c); return [k.r, k.g, k.b]; };
 
 export function foule(lieu, scene, opt = {}) {
-  const O = Object.assign({ n: 64, enfants: .32, pigeons: 14, chiens: 3, chats: 0, rayon: 40 }, opt), calme = O.calme, mat = matiere(), groupe = new THREE.Group(), q = new THREE.Vector3(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), un = new THREE.Vector3(), base = new THREE.Vector3(), lots = {};
+  const O = Object.assign({ n: 64, enfants: .32, pigeons: 14, chiens: 3, chats: 0, rayon: 40, echelle: 1 }, opt), calme = O.calme, mat = matiere(), groupe = new THREE.Group(), q = new THREE.Vector3(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), un = new THREE.Vector3(), base = new THREE.Vector3(), lots = {};
   const y0 = lieu.depart.y, hauteur = (x, z) => lieu.sol ? lieu.sol(x, z) : y0;
   const signes = Object.values(lieu.signes);
   // is the hero allowed here ? then so are they
@@ -74,9 +75,9 @@ export function foule(lieu, scene, opt = {}) {
 
   /* ---------- who they are ---------- */
   const gens = [], betes = [], vol = []; let vifs = N, ecoute = null, pret = false; const grands = SORTES.filter(s => !s.petit), petits = SORTES.filter(s => s.petit);
-  for (let i = 0; i < N; i++) { const s = alea() < O.enfants ? hasard(petits) : hasard(grands), c = { peau: couleur(hasard(COUL.peau)), poil: couleur(s.vieux ? hasard(COUL.gris) : hasard(COUL.poil)), haut: couleur(hasard(O.habits || COUL.haut)), bas: couleur(hasard(COUL.bas)), plus: couleur(hasard(COUL.plus)) }; gens.push({ i, s, c, h: s.h * (.95 + alea() * .1), x: 0, z: 0, y: 0, a: alea() * 6.28, v: 0, allure: s.vieux ? .75 : s.petit ? 1.5 : 1.1 + alea() * .5, p: alea() * 6, amp: 0, geste: 0, salut: 0, repos: alea() * 9, fait: 0, but: 0, mode: 'va', vu: 1, la: false, avec: null, t: alea() * 9 }); }
+  for (let i = 0; i < N; i++) { const s = alea() < O.enfants ? hasard(petits) : hasard(grands), c = { peau: couleur(hasard(COUL.peau)), poil: couleur(s.vieux ? hasard(COUL.gris) : hasard(COUL.poil)), haut: couleur(hasard(O.habits || COUL.haut)), bas: couleur(hasard(COUL.bas)), plus: couleur(hasard(COUL.plus)) }; gens.push({ i, s, c, h: s.h * O.echelle * (.95 + alea() * .1), x: 0, z: 0, y: 0, a: alea() * 6.28, v: 0, allure: s.vieux ? .75 : s.petit ? 1.5 : 1.1 + alea() * .5, p: alea() * 6, amp: 0, geste: 0, salut: 0, repos: alea() * 9, fait: 0, but: 0, mode: 'va', vu: 1, la: false, avec: null, t: alea() * 9 }); }
   // life together : small groups that chat, a child beside a grown-up, children who chase each other
-  for (let i = 0; i < N; i++) { const p = gens[i], k = i % 10; if (k === 1 || k === 2 && i % 20 < 10) { p.avec = gens[i - k]; p.mode = 'cause'; gens[i - k].mode = 'cause'; } else if (k === 5 && p.s.petit) { p.avec = gens[i - 1]; p.mode = 'suit'; } else if (k === 8) { const a = gens[i - 1]; for (const e of [a, p]) if (!e.s.petit) { e.s = hasard(petits); e.h = e.s.h; } p.mode = 'poursuit'; p.avec = a; a.mode = 'fuit'; a.avec = p; } }
+  for (let i = 0; i < N; i++) { const p = gens[i], k = i % 10; if (k === 1 || k === 2 && i % 20 < 10) { p.avec = gens[i - k]; p.mode = 'cause'; gens[i - k].mode = 'cause'; } else if (k === 5 && p.s.petit) { p.avec = gens[i - 1]; p.mode = 'suit'; } else if (k === 8) { const a = gens[i - 1]; for (const e of [a, p]) if (!e.s.petit) { e.s = hasard(petits); e.h = e.s.h * O.echelle; } p.mode = 'poursuit'; p.avec = a; a.mode = 'fuit'; a.avec = p; } }
   function habiller(b, L, j, c) { for (const { A } of L) { for (const k of ['peau', 'poil', 'haut', 'bas', 'plus']) A[k].setXYZ(j, ...c[k]); } }
   const POILS = { chien: [['#b9824c', '#f1dfc3'], ['#3a2f2b', '#c99a66'], ['#f4efe4', '#8a5a34'], ['#8d8d92', '#e7e3dc']], chat: [['#e0933f', '#f7dcb8'], ['#4a4a52', '#e7e3dc'], ['#f4efe4', '#e8a0a0'], ['#2a2528', '#e8a0a0']] }, blanc = couleur('#ffffff');
   for (const [nom, n] of [['chien', NC], ['chat', NK]]) for (let j = 0; j < n; j++) { const c = POILS[nom][j % 4]; habiller(null, lots[nom], j, { peau: blanc, poil: couleur(c[0]), haut: blanc, bas: blanc, plus: couleur(c[1]) }); betes.push({ nom, j, x: 0, y: 0, z: 0, a: alea() * 6, v: 0, p: 0, amp: 0, la: false, maitre: nom === 'chien' ? gens[(j * 10 + 3) % N] : null, but: 0, repos: alea() * 5 }); }
@@ -92,15 +93,16 @@ export function foule(lieu, scene, opt = {}) {
   function choisir(b, large = 1.1) { let m = 0, A = b.a; for (let k = 0; k < 5; k++) { const a = b.a + (alea() - .5) * 2 * large * (1 + k * .6), l = chemin(b.x, b.z, a, 22); if (l > m) { m = l; A = a; } if (l > 14) break; } b.cap = A; b.but = m > 1.2 ? m * (.6 + alea() * .4) : 0; if (!b.but) b.a += 2; }
 
   function personneVit(b, dt, pos, cam, t) {
-    const dx = pos.x - b.x, dz = pos.z - b.z, d = hypot(dx, dz); let v = 0; b.repos -= dt; b.t += dt; const chef = b.avec && b.avec.la ? b.avec : null;
-    if (ecoute === b.i || d < 2.7 && b.mode !== 'poursuit' && b.mode !== 'fuit') { b.a = tourne(b.a, atan2(dx, dz), dt * 7); if (!b.fait && d < 2.7) { b.fait = 14; b.salut = 1.7; } }
+    const dx = pos.x - b.x, dz = pos.z - b.z, d = hypot(dx, dz); let v = 0; b.repos -= dt; b.t += dt; const fuit = O.chasse && O.chasse() && d < 11 && ecoute !== b.i; const chef = b.avec && b.avec.la ? b.avec : null;
+    if (fuit) { b.serre = (b.serre || 0) + dt; b.a = tourne(b.a, atan2(-dx, -dz) + (b.i % 2 ? .9 : -.9), dt * 9); v = 3.4; if (d < 2.4) { b.la = false; b.serre = 0; } }
+    else if (ecoute === b.i || d < 2.7 && b.mode !== 'poursuit' && b.mode !== 'fuit') { b.a = tourne(b.a, atan2(dx, dz), dt * 7); if (!b.fait && d < 2.7) { b.fait = 14; b.salut = 1.7; } }
     else if (calme) { /* everybody stands still */ }
     else if (b.mode === 'cause') { const c = chef || gens.find(e => e.avec === b && e.la); if (c) { b.a = tourne(b.a, atan2(c.x - b.x, c.z - b.z), dt * 3); if (b.repos < 0) { b.repos = 4 + alea() * 9; if (alea() < .4) b.salut = 1; } } }
     else if (b.mode === 'suit' && chef) { const X = chef.x + cos(chef.a) * .62 - sin(chef.a) * .1, Z = chef.z - sin(chef.a) * .62 - cos(chef.a) * .1, e = hypot(X - b.x, Z - b.z); if (e > .25) { b.a = tourne(b.a, atan2(X - b.x, Z - b.z), dt * 7); v = min(2.4, e * 1.8 + .3); } else b.a = tourne(b.a, chef.a, dt * 4); if (e > 14) b.la = false; }
     else if (b.mode === 'poursuit' && chef) { const e = hypot(chef.x - b.x, chef.z - b.z); b.a = tourne(b.a, atan2(chef.x - b.x, chef.z - b.z), dt * 6); v = e > 1 ? 2.9 : 0; if (e <= 1) { b.mode = 'fuit'; chef.mode = 'poursuit'; b.but = 0; b.salut = .8; } if (e > 20) b.la = false; }
     else if (b.repos > 0 && b.but <= 0) { /* a short stop */ }
     else { if (b.but <= 0) { if (b.mode === 'va' && alea() < .3 && b.repos > -1) b.repos = 1 + alea() * 4; else choisir(b, b.mode === 'fuit' ? 2 : 1.1); } if (b.but > 0) { b.a = tourne(b.a, b.cap, dt * 4); v = b.mode === 'fuit' ? 2.7 : b.allure; b.but -= v * dt; if (b.but <= 0) b.repos = b.mode === 'fuit' ? 0 : alea() < .35 ? 2 + alea() * 5 : 0; } }
-    if (v && !pas(b, v, dt)) { b.but = 0; v = 0; if (b.mode !== 'suit') b.a += 1.2; }
+    if (v && !pas(b, v, dt)) { b.but = 0; v = 0; if (fuit) { for (const k of [.8, -.8, 1.6, -1.6]) { b.a += k; if (pas(b, 3.4, dt)) { v = 3.4; break; } b.a -= k; } } else if (b.mode !== 'suit') b.a += 1.2; }
     // never through one another, never through the hero
     if (d < .75 && d > .01 && ecoute !== b.i) { const x = b.x - dx / d * dt * 1.5, z = b.z - dz / d * dt * 1.5; if (libre(x, z)) { b.x = x; b.z = z; b.y = hauteur(x, z); } }
     if (!calme) { const o = gens[(b.i + 1 + floor(b.t * 60)) % N]; if (o !== b && o.la) { const ex = b.x - o.x, ez = b.z - o.z, e = hypot(ex, ez); if (e < .62 && e > .01) { const x = b.x + ex / e * .06, z = b.z + ez / e * .06; if (libre(x, z)) { b.x = x; b.z = z; } } } }
@@ -124,8 +126,8 @@ export function foule(lieu, scene, opt = {}) {
       const e = hypot(b.x - o.x, b.z - o.z), e3 = hypot(e, b.y + 1 - o.y); if (e < 1.5 && abs(b.y + 1 - o.y) < 2 && ecoute !== i) continue; if (plan && ecoute !== i && (d < 17 || e < 14)) continue; if (ecoute !== null && ecoute !== i && !plan && e < 5 || ecoute !== i && e < 7 && e < oh - .5 && abs((b.x - o.x) * hz - (b.z - o.z) * hx) < e * .62 && ((b.x - o.x) * hx + (b.z - o.z) * hz) > 0) continue;   // nobody between the eye and the hero
       const pr = e3 < 20 ? 0 : 1, L = lots[b.s.id], j = compte[b.s.id][pr]++; poser(b.s.id, pr, j, b, b.h, 0, [b.p, b.amp, b.geste, b.t]); const A = L[pr].A; if (b.lot !== j * 2 + pr || L[pr].qui !== undefined && L[pr].qui[j] !== i) { for (const k of ['peau', 'poil', 'haut', 'bas', 'plus']) { A[k].setXYZ(j, ...b.c[k]); A[k].needsUpdate = true; } } (L[pr].qui = L[pr].qui || [])[j] = i; b.lot = j * 2 + pr;
       M.makeScale(b.h, 1, b.h).setPosition(b.x, b.y + .025, b.z); rond.setMatrixAt(ombres++, M); if (d < 15 && b.mode !== 'fuit' && b.mode !== 'poursuit') visibles.push([d, b]); }
-    for (const b of betes) { if (!b.la) { if (ici) { if (b.maitre) { if (b.maitre.la) pres(b, b.maitre, 1.2); } else placer(b, pos, 10, 32, cam, 2); } continue; } const d = beteVit(b, dt, pos); if (d > 70) { b.la = false; continue; } if (plan && d < 17) continue; poser(b.nom, 0, compte[b.nom][0]++, b, 1, 0, [b.p + (b.v < .1 ? t * 7 : 0), b.v < .1 ? .0 : b.amp, 0, t]); M.makeScale(.6, 1, .6).setPosition(b.x, b.y + .02, b.z); rond.setMatrixAt(ombres++, M); }
-    if (ici) pigeons(dt, pos, cam, t); if (nid.la && !(plan && hypot(nid.x - pos.x, nid.z - pos.z) < 17)) for (const b of vol) poser('pigeon', 0, compte.pigeon[0]++, b, 1.15, b.h, [t * 6 + b.p, b.air ? 0 : b.but % 1.4 < .5 ? .9 : .05, b.air ? 1 : 0, t + b.p]);
+    for (const b of betes) { if (!b.la) { if (ici) { if (b.maitre) { if (b.maitre.la) pres(b, b.maitre, 1.2); } else placer(b, pos, 10, 32, cam, 2); } continue; } const d = beteVit(b, dt, pos); if (d > 70) { b.la = false; continue; } if (plan && d < 17) continue; poser(b.nom, 0, compte[b.nom][0]++, b, O.echelle, 0, [b.p + (b.v < .1 ? t * 7 : 0), b.v < .1 ? .0 : b.amp, 0, t]); M.makeScale(.6, 1, .6).setPosition(b.x, b.y + .02, b.z); rond.setMatrixAt(ombres++, M); }
+    if (ici) pigeons(dt, pos, cam, t); if (nid.la && !(plan && hypot(nid.x - pos.x, nid.z - pos.z) < 17)) for (const b of vol) poser('pigeon', 0, compte.pigeon[0]++, b, 1.15 * O.echelle, b.h, [t * 6 + b.p, b.air ? 0 : b.but % 1.4 < .5 ? .9 : .05, b.air ? 1 : 0, t + b.p]);
     for (const k in lots) lots[k].forEach((L, i) => { L.m.count = compte[k][i]; if (L.m.count) { L.m.instanceMatrix.needsUpdate = true; L.A.vie.needsUpdate = true; } }); rond.count = ombres; rond.instanceMatrix.needsUpdate = true;
     visibles.sort((a, b) => a[0] - b[0]); let n = 0; if (!plan && ecoute === null) for (const [d, b] of visibles) { if (n === 5) break; if (O.dit && !O.dit(b.i)) continue; M.compose(base.set(b.x, b.y + b.h * 1.98 + .25 + (calme ? 0 : .04 * sin(t * 3 + b.i)), b.z), cam.quaternion, un.setScalar(d < 3 ? 1.12 : .9)); bulles.setMatrixAt(n++, M); } bulles.count = n; bulles.instanceMatrix.needsUpdate = true;
   }
@@ -133,5 +135,5 @@ export function foule(lieu, scene, opt = {}) {
   return { lieu: O.lieu, temps, groupe, gens, SORTES, libre, couper: v => { coupe = v; }, moins: () => { vifs = max(18, floor(vifs * .7)); }, parler: i => { ecoute = i; if (i !== null) { gens[i].salut = 1.8; gens[i].but = 0; } }, saluer: i => { gens[i].salut = 1.6; },
     proche: (pos, r = 2.7) => { const l = visibles.find(e => e[0] < r); return l ? l[1].i : null; },
     touche: ray => { let m = 26, r = null; for (const b of gens) { if (!b.la) continue; S0.center.set(b.x, b.y + b.h * .95, b.z); S0.radius = .62 * b.h; const p = ray.intersectSphere(S0, base); if (p) { const d = p.distanceTo(ray.origin); if (d < m) { m = d; r = b.i; } } } return r; },
-    ou: i => gens[i], etat: () => ({ gens: gens.filter(b => b.la).length, montres: rond.count, betes: betes.filter(b => b.la).length, pigeons: nid.la ? NP : 0, marchent: gens.filter(b => b.la && b.v > .2).length }) };
+    ou: i => gens[i], attend: () => ecoute, etat: () => ({ gens: gens.filter(b => b.la).length, montres: rond.count, betes: betes.filter(b => b.la).length, pigeons: nid.la ? NP : 0, marchent: gens.filter(b => b.la && b.v > .2).length }) };
 }
