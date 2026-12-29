@@ -58,6 +58,10 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR57](tickets/GR57.md) Open city as the frame of all the games
+- [GR58](tickets/GR58.md) Real life and the city in step: the plant, reminders, which plant is it
+- [GR59](tickets/GR59.md) Better buildings from the public 3D data
+- [GR60](tickets/GR60.md) Show the real thing, at least on a tap
 - [GR55](tickets/GR55.md) Open city: a real child as the hero, clothes, a purse, gear from the future
 - [GR56](tickets/GR56.md) Open city: a radio, and the styles of music
 - [GR52](tickets/GR52.md) Open city: be driven, the sightseeing tour and a day in somebody's job
