@@ -1,0 +1,27 @@
+{
+ "jeu": "jeu-frigo",
+ "vu": "2026-12-29",
+ "ages": [
+  5,
+  14
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "ensemble",
+  "9": "cote"
+ },
+ "pourquoi": "Les vraies courses de la famille : lire le reçu du magasin, chercher les dates, choisir une recette. Le feu, le four et le couteau demandent un grand.",
+ "parent": "Vous prenez en photo le reçu du magasin, vous relisez les paquets (dates, allergies) et vous cuisinez avec l’enfant.",
+ "ensemble": [
+  "Lire le reçu du magasin",
+  "Cuisiner une recette"
+ ],
+ "defauts": [
+  {
+   "ou": "Mes courses",
+   "quoi": "copier le texte d’une photo dépend du téléphone",
+   "fait": "on peut écrire la liste ou choisir dans les images"
+  }
+ ]
+}

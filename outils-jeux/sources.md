@@ -4101,3 +4101,10 @@ Les diamètres de « Leurs vraies tailles » (`KM` dans `jeu.js`) viennent de co
 - **Les martinets** : dix mois sans se poser ; on ne sait pas encore s'ils dorment en volant : [Nature](https://www.nature.com/news/record-breaking-common-swifts-fly-for-10-months-without-landing-1.20873), [université de Lund](https://www.lunduniversity.lu.se/article/watch-bird-can-stay-ten-months-air-without-landing).
 - **À confirmer** (connaissances générales) : Röntgen et la lettre X (1895), la loi française de 1985, les animaux de la montgolfière de 1783, −6,5 °C par kilomètre, l'histoire des habits.
 - **L'assurance du jeu n'a pas de nom** : aucune marque à l'écran.
+
+## Le gardien du frigo (`jeu-frigo/`)
+
+- **Les deux dates** (« jusqu'au » : santé ; « de préférence avant » : goût) : [economie.gouv.fr](https://www.economie.gouv.fr/particuliers/mes-droits-conso/alimentation/date-limite-de-consommation-dlc-date-de-durabilite), [service-public.fr](https://www.service-public.gouv.fr/particuliers/vosdroits/F10990?lang=en). Extraits lus.
+- **4 °C dans la zone la plus froide, plats maison au froid avant 2 heures et mangés dans les 3 jours** : [Anses](https://www.anses.fr/fr/content/conseils-dhygiene-dans-la-cuisine-dix-gestes-simples-pour-prevenir-les-risques). Extrait lu.
+- **Règle du jeu** : il ne dit jamais « encore bon ». Sans date écrite, il dit d'aller lire le paquet ; après « jusqu'au », de ne pas manger.
+- **À confirmer** (connaissances générales) : quantités et temps des recettes (à relire par quelqu'un qui cuisine), type de date habituel de chaque aliment, réaction de Maillard, amidon, pectine, sens du mot houmous.

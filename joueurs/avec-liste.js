@@ -64,6 +64,7 @@ window.AVEC_LISTE = {
 "jeu-formes": {"4":"seul","7":"seul"},
 "jeu-fractions": {"4":"seul","7":"seul","9":"seul"},
 "jeu-france": {"4":"cote","7":"cote"},
+"jeu-frigo": {"4":"ensemble","7":"ensemble","9":"cote"},
 "jeu-frise": {"4":"ensemble","7":"cote"},
 "jeu-gardiens": {"4":"seul","7":"cote"},
 "jeu-gazette": {"7":"cote","9":"seul"},

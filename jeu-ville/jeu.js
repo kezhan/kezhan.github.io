@@ -296,8 +296,14 @@ function accueil() {
 function plante() {
   if (ouvert || dedans || M.plante === aujourdhui()) return; try {
     const l = JSON.parse(localStorage.getItem('plante-v1-journal')), p = (l && Array.isArray(l.plantes) ? l.plantes : []).map(p => ({ nom: String(p.nom || 'Ma plante').slice(0, 24), n: Math.floor((Date.now() - Math.max(+p.d || +p.id || 0, ...(p.visites || []).map(v => +v.d || 0))) / 864e5) })).filter(p => p.n >= 3).sort((a, b) => b.n - a.n)[0];
-    if (!p) return; M.plante = aujourdhui(); garder(); dire(tr('En vrai, à la maison, {x} t’attend depuis {n} jours. Touche sa terre avec le doigt : si elle est sèche, elle a soif.').replace('{x}', p.nom).replace('{n}', p.n), 9000);
+    if (!p) return frigo(); M.plante = aujourdhui(); garder(); dire(tr('En vrai, à la maison, {x} t’attend depuis {n} jours. Touche sa terre avec le doigt : si elle est sèche, elle a soif.').replace('{x}', p.nom).replace('{n}', p.n), 9000);
   } catch (e) { /* no plant yet */ }
+}
+// and the family's fridge (jeu-frigo): a packet whose « à consommer jusqu’au » date is today or tomorrow
+function frigo() {
+  const l = JSON.parse(localStorage.getItem('frigo-v1-liste')), jour = n => { const d = new Date(Date.now() + n * 864e5); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
+  const n = (Array.isArray(l) ? l : []).filter(x => x && x.t === 'jusqu' && (x.d === jour(0) || x.d === jour(1))).length; if (!n) return;
+  M.plante = aujourdhui(); garder(); dire('En vrai, à la maison, quelque chose doit être mangé avant demain soir. Va voir dans le frigo, avec un grand.', 9000);
 }
 setInterval(plante, 45000);
 async function partir(id) { let suite = false; Son.bruit('porte'); await voile('On lace ses chaussures…', async () => { if (id !== M.ville) await ouvrir(id); await pret; delete M.salle; delete M.dans; ecr('rue'); const la = M.ou && M.ou[id]; if (la && S.ouvert(la.x, la.z)) { poser(la.x, la.z, la.cap || 0, la.y); suite = true; } else poser(ville.v.depart[0], ville.v.depart[1], tourne(0, atan2(donneurs[0] ? donneurs[0].x - ville.v.depart[0] : 1, donneurs[0] ? donneurs[0].z - ville.v.depart[1] : 0), 1)); if (!perso.objet.parent) ville.scene.add(perso.objet); ville.revoirOmbre(); }); if (await revenir()) return; if (suite) dire('Te revoilà, là où tu étais. Pour aller ailleurs, touche le plan.', 5500); else if (!M.appris) { M.appris = 1; garder(); dire(doigt ? 'Touche un endroit pour y aller, ou pousse le rond. Glisse le doigt pour regarder autour de toi.' : 'Clique pour y aller, ou prends les flèches. Glisse la souris pour regarder. Espace pour sauter, V pour la voiture.', 9000); } }
