@@ -178,7 +178,7 @@
   function voixDe(l, s) { var v = s.getVoices().filter(function (x) { return x.lang.replace('_', '-').toLowerCase().indexOf(l.slice(0, 2)) === 0; }); return v.filter(function (x) { return x.lang.replace('_', '-') === l; })[0] || v[0] || null; }
   function mets(t, l) { l.forEach(function (x) { t = t.split(x[0]).join(x[1]); }); return t; }
   var oreille = {};         // ce que la voix dit → ce qui est écrit : un jeu qui lit « km/h » en toutes lettres le signale par Langues.dit(écrit, dit)
-  function dit(ecrit, d) { if (actif) oreille[propre(String(d).replace(/([!?\u2026])\./g, '$1'))] = propre(String(ecrit).replace(/<br ?\/?>|<\/p>/g, ' ').replace(/<[^>]+>/g, '')); return d; }
+  function dit(ecrit, d) { if (actif) oreille[propre(String(d).replace(/([!?\u2026])\./g, '$1'))] = propre(String(ecrit).replace(/<br ?\/?>|<\/p>/g, ' ').replace(/<[^>]+>/g, '').replace(/([!?\u2026])\./g, '$1')); return d; }
   function parole(t) {      // la voix ne dit pas toujours ce qui est écrit : « 3 fois 4 » pour 3 × 4, « Maoui » pour Māui (l'option « entendre »)
     t = String(t).replace(/([!?\u2026])\./g, '$1'); var r = chercher(t), s = t; if (r === null && oreille[propre(t)]) r = chercher(oreille[propre(t)]); if (r === null) { s = mets(propre(t), entendre); if (s !== t) r = chercher(s); }
     if (r === null) { s = s.replace(/ (?:fois|multipliés? par) (?=[\d?])/g, ' × ').replace(/ divisés? par (?=[\d?])/g, ' ÷ ').replace(/ (?:égale?|égalent) (?=[\d?])/g, ' = ').replace(/(\d) moins (?=\d)/g, '$1 − ').replace(/(\d) plus (?=\d)/g, '$1 + '); if (propre(s) !== propre(t)) r = chercher(s); }

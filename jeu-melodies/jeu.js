@@ -92,7 +92,7 @@
     function suite() { if (fini || n !== parole) return; fini = true; if (apres) apres(); }
     if (PRESSE || memo.muet || !window.speechSynthesis || !txt) { if (apres) setTimeout(suite, PRESSE ? 10 : memo.muet && age !== 4 ? 1200 : 700); return; }
     try {
-      u = new SpeechSynthesisUtterance(pourVoix(txt)); u.lang = 'fr-FR'; u.rate = age === 4 ? 0.9 : 0.97; u.pitch = 1.1; u.volume = 0.9; if (voix) u.voice = voix;
+      u = new SpeechSynthesisUtterance(window.Langues && Langues.dit ? Langues.dit(txt, pourVoix(txt)) : pourVoix(txt)); u.lang = 'fr-FR'; u.rate = age === 4 ? 0.9 : 0.97; u.pitch = 1.1; u.volume = 0.9; if (voix) u.voice = voix;
       var parti = false; u.onstart = function () { parti = true; }; u.onend = suite; u.onerror = suite;
       parler.garde = u; speechSynthesis.speak(u);
       setTimeout(function () { if (!parti && !speechSynthesis.speaking) suite(); }, 1500); setTimeout(suite, 2500 + txt.length * 95);
