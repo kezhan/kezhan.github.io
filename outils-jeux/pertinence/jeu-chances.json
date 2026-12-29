@@ -1,0 +1,21 @@
+{
+ "jeu": "jeu-chances",
+ "vu": "2026-12-29",
+ "ages": [
+  12,
+  15
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "cote",
+  "7": "ensemble",
+  "9": "ensemble"
+ },
+ "pourquoi": "Fait pour les grands et les adultes ; les trois portes, le gâteau et la barbe du loto amusent bien plus tôt, à côté d’un grand.",
+ "parent": "Jouez les trois portes avec trois gobelets et une bille : trente parties, et l’on compte.",
+ "ensemble": [
+  "Jouer trente fois aux trois gobelets, en gardant puis en changeant",
+  "Chercher un anniversaire en double dans une équipe ou dans la famille"
+ ],
+ "defauts": []
+}

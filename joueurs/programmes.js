@@ -47,7 +47,7 @@
   var CP = 7, CE1 = 8, CE2 = 9, CM1 = 10, CM2 = 11;
   var MATIERES = [
     { id: 'calcul', nom: 'Calcul', mesure: true,
-      jeux: 'jeu-programme jeu-notions jeu-3d-sentier jeu-calcul jeu-tables jeu-train jeu-fractions jeu-algebre jeu-monnaie jeu-argent jeu-patisserie jeu-hasard jeu-gazette jeu-foire jeu-mesures jeu-marche-noel jeu-tournee-traineau jeu-flocons jeu-formes jeu-pixel jeu-3d-cubes jeu-logique jeu-enquetes jeu-ludotheque jeu-echecs jeu-robot jeu-atelier-robot jeu-codes jeu-ponts'.split(' '),
+      jeux: 'jeu-programme jeu-notions jeu-3d-sentier jeu-calcul jeu-tables jeu-train jeu-fractions jeu-algebre jeu-monnaie jeu-argent jeu-patisserie jeu-hasard jeu-gazette jeu-foire jeu-chances jeu-mesures jeu-marche-noel jeu-tournee-traineau jeu-flocons jeu-formes jeu-pixel jeu-3d-cubes jeu-logique jeu-enquetes jeu-ludotheque jeu-echecs jeu-robot jeu-atelier-robot jeu-codes jeu-ponts'.split(' '),
       notions: [
         n('compter5', 'Compter jusqu’à 5', 'compte5', { F: [4, 'avant 4 ans', 'f1', 'petits nombres, jusqu’à cinq'] }),
         n('compter10', 'Compter jusqu’à 10', 'compte10 apres10', { F: [6, 'maternelle', 'f1', 'dénombrer jusqu’à dix, à partir de 4 ans'] }),
@@ -158,11 +158,11 @@
       g('allemand', 'Allemand', 'jeu-allemand jeu-langues', { L: [8, 'cycle 2', 'l26', 'A1.1 en deuxième langue, si l’alphabétisation est en français'] }),
       g('langues', 'Luxembourgeois, anglais, chinois, espagnol et bonjour du monde', 'jeu-langues jeu-anglais jeu-espagnol jeu-poste') ] },
     { id: 'sciences', nom: 'Sciences et nature', mesure: false, notions: [
-      g('matiere', 'La matière et les états de l’eau', 'jeu-matiere jeu-experiences jeu-meteo jeu-cristaux jeu-chimie', { F: [CE2, 'cycle 2', 'fm', 'reconnaître les trois états et les changements d’état de l’eau'] }),
+      g('matiere', 'La matière et les états de l’eau', 'jeu-matiere jeu-experiences jeu-meteo jeu-cristaux jeu-chimie jeu-saveurs', { F: [CE2, 'cycle 2', 'fm', 'reconnaître les trois états et les changements d’état de l’eau'] }),
       g('vivant', 'Les animaux et les plantes', 'jeu-ferme jeu-potager jeu-plante jeu-foret jeu-3d-abeilles jeu-3d-ocean jeu-microscope jeu-vivant jeu-gardiens', { F: [CE2, 'cycle 2', 'fm', 'le monde vivant, ses interactions, sa diversité, le respecter'] }),
       g('circuits', 'Les circuits électriques', 'jeu-circuits', { F: [CE2, 'cycle 2', 'fm', 'réaliser des circuits simples, sans danger'] }),
       g('objets', 'Les objets et les machines', 'jeu-engrenages jeu-ponts jeu-briques jeu-aeroport jeu-3d-chantier', { F: [12, 'cycle 3', 'fm', 'décrire un objet technique, ses fonctions, ses matériaux'] }),
-      g('corps', 'Le corps et la santé', 'jeu-corps jeu-3d-corps jeu-sante jeu-baignade'),
+      g('corps', 'Le corps et la santé', 'jeu-corps jeu-3d-corps jeu-sante jeu-sommeil jeu-baignade'),
       g('terre', 'La Terre, l’espace et le passé lointain', 'jeu-planetes jeu-3d-fusee jeu-terre jeu-3d-volcan jeu-3d-dinos'),
       g('lumiere', 'La lumière, les couleurs et les idées de sciences', 'jeu-defi jeu-decouvertes jeu-lumiere jeu-couleurs jeu-pomme jeu-quantique cartes'),
       g('internet', 'Internet', 'jeu-internet') ] },
