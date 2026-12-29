@@ -229,6 +229,11 @@ button.plateau:hover { transform: translateY(-2px); border-color: var(--jaune2);
 @container scene (min-aspect-ratio: 13/10) and (max-width: 720px) { .feuille .cat em { display: none; } }
 
 /* ── construire un diagramme en barres, un pictogramme ── */
+/* a short phone held upright: the sheet two by two, with its pictures alone (the same ones stand under the columns), so that each square of the chart is as wide as a finger */
+@container scene (max-aspect-ratio: 13/10) and (max-height: 480px) {
+  .construire.barres .source { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; } .construire.barres .rang { min-height: 42px; } .construire.barres .rang + .rang { border-top: 0; } .construire.barres .rang:nth-child(n + 3) { border-top: 2px dashed var(--bord); }
+  .construire.barres .cat em { display: none; }
+}
 .chart { flex: 1 1 0; min-height: 0; min-width: 0; align-self: stretch; display: flex; justify-content: center; padding: 8px 6px 0 0; background: var(--papier); border-radius: clamp(10px, 3cqmin, 22px); box-shadow: var(--ombre); }
 .axe { display: flex; flex-direction: column; justify-content: space-between; width: 26px; flex: none; padding-bottom: 38px; } .axe span { height: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; font-size: 14px; }
 .colonne { flex: 1; min-width: 44px; max-width: 110px; display: flex; flex-direction: column; align-items: center; }
@@ -238,6 +243,7 @@ button.plateau:hover { transform: translateY(-2px); border-color: var(--jaune2);
 .case.plein { border-color: rgba(43, 51, 88, .25); } .c0 .plein { background: var(--rouge); } .c1 .plein { background: var(--bleu); } .c2 .plein { background: var(--jaune); } .c3 .plein { background: var(--vert); }
 .case.haut { border-top: 4px solid var(--encre); }
 .colonne .pied { height: 32px; width: 32px; margin: 3px 0; }
+@container scene (min-aspect-ratio: 13/10) and (max-height: 330px) { .chart { padding-top: 5px; } .axe { padding-bottom: 24px; } .colonne .pied { height: 22px; width: 22px; margin: 1px 0; } }   /* a phone lying down: the row of pictures gives its height to the squares */
 .pictovue { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; }
 .construire .pictovue { flex: 1 1 0; }
 .ligne { display: flex; align-items: center; gap: 6px; min-height: 46px; } .ligne + .ligne, .legende + .ligne { border-top: 2px dashed var(--bord); }
