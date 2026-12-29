@@ -24,7 +24,7 @@ function semer() {
 const visibles = () => document.body.dataset.ecran === 'jeu' && !secretOuvert && !vuePetit && $('feuille').hidden;
 function placer() {
   const oui = visibles(); boite.hidden = !oui; if (!oui) return; const fond = $('mot').hidden ? innerHeight : $('mot').getBoundingClientRect().top;
-  for (const o of POINTS) { const q = M.ecran(...o.ou), x = o.s ? 30 : 28, v = q.devant && q.x > x && q.x < innerWidth - x && q.y > 92 && q.y < fond - 26; o.b.hidden = !v; if (v) o.b.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`; }
+  for (const o of POINTS) { const q = M.ecran(...o.ou), x = o.s ? 30 : 28, v = q.devant && q.x > x && q.x < innerWidth - x && q.y > (innerWidth <= 560 ? 142 : 92) && q.y < fond - 26; o.b.hidden = !v; if (v) o.b.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`; }
 }
 function marquer() { const v = vus(); for (const o of POINTS) o.b.classList.toggle('vu', o.s ? E.combien(o.s.id) > 0 : !!v[o.p.id]); }
 function petit(p) {

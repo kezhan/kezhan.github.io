@@ -1,0 +1,27 @@
+/* Les secrets des vrais lieux en 3D (joueurs/secrets3d.js) en anglais : la visite, les trois étapes, le carnet. Une page le prend par « avec: ['secrets3d'] ». */
+Langues.textes('en', 'secrets3d', {
+  "Secrets <1>{n}/{n2}</1>": "Secrets <1>{n}/{n2}</1>",
+  "Secrets": "Secrets",
+  "{n} secrets trouvés sur {n2}": "{n} of {n2} secrets found",
+  "{n} sur {n2}": "{n} of {n2}",
+  "Continuer la promenade": "Carry on walking",
+  "Tu as trouvé les {n} secrets. Tu peux aller plus loin dans chacun.": "You’ve found all {n} secrets. Each one goes deeper.",
+  "Tu as trouvé les {x} secrets. Tu peux aller plus loin dans chacun.": "You’ve found all {x} secrets. Each one goes deeper.",
+  "Où veux-tu aller ?": "Where do you want to go?",
+  "Mon carnet": "My notebook",
+  "Mon carnet de formules": "My formula book",
+  "Voici ce que tu as découvert.": "Here is what you’ve discovered.",
+  "Regarde bien autour de toi : une chose n’est pas à sa place.": "Look carefully around you: one thing is out of place.",
+  "Touche le sol pour marcher. Glisse pour regarder autour de toi.": "Touch the ground to walk. Slide to look around you.",
+  "Étape {n}": "Step {n}",
+  "Étape {n}, trouvée": "Step {n}, found",
+  "Tu as trouvé {x} !": "You found {x_}!",
+  "C’est dans ton carnet. {x}": "It’s in your notebook. {x}",
+  "Aller plus loin": "Go further",
+  "OK": "OK",
+  "Secret trouvé": "Secret found",
+  "Y retourner": "Go back there",
+  "{n} secrets sur {n2}": "{n} of {n2} secrets",
+  "Tu as déjà trouvé {n} secret sur {n2}.": "You’ve already found {n} of {n2} secrets.",
+  "Tu as déjà trouvé {n} secrets sur {n2}.": "You’ve already found {n} of {n2} secrets."
+}, { pages: [], sources: ['joueurs/secrets3d.js'], composes: ['secrets? sur'], pareil: ['OK', 'Secrets', 'Secrets <1>{n}/{n2}</1>'], ignore: ['^aria-label', '^. data-focus'] });

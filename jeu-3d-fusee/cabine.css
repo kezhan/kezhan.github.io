@@ -11,6 +11,8 @@ body { background: #1b1a18; }
 .actes { display: grid; gap: 8px; } .actes .gros { width: 100%; min-height: 50px; padding: 5px 12px; font-size: 19px; background: #fff; } .actes .gros.or { background: var(--or); } .actes .gros:disabled { opacity: .45; background: #fff; }
 .cubes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 8px; } .cubes button { height: 58px; padding: 0; border: 3px solid var(--encre); border-radius: 14px; background: #dcefff; cursor: pointer; } .cubes .plein { background: #b98a5c; } .cubes svg { display: block; width: 100%; height: 100%; } .cubes button:disabled { cursor: default; }
 #compte { min-height: 1.2em; margin: 0; font-size: 26px; font-weight: 800; }
+/* téléphone debout : le carnet passe sous la barre, en face de « Se lever » */
+@media (max-width: 560px) { #carnet { position: fixed; left: max(8px, env(safe-area-inset-left)); top: calc(max(10px, env(safe-area-inset-top)) + 58px); } }
 /* le clavier de l'ordinateur : ses vraies touches, à leurs vraies places */
 .ordi { max-width: 430px; margin: 0 auto; padding: 8px; border-radius: 16px; background: #a9a7b4; }
 .ecran { display: flex; justify-content: center; gap: 5px 12px; flex-wrap: wrap; margin-bottom: 7px; padding: 5px 8px; border-radius: 10px; background: #26291c; color: #8dff9b; font-size: 16px; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; } .ecran span { white-space: nowrap; } .ecran b { font-size: 22px; letter-spacing: 1px; } .ecran .r { display: none; } .ecran.plein .r { display: inline; } .ecran.non { background: #5a2323; }
