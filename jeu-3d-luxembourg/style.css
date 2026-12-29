@@ -20,3 +20,9 @@ body[data-ecran="pays"] { overflow: auto; background: linear-gradient(#bfe0f5, #
 #secret:has(#aide:not([hidden])) .croquis { height: 11vh; } @media (orientation: landscape) and (max-height: 560px) { #secret:has(#aide:not([hidden])) .croquis { display: none; } }
 /* le Mullerthal : trois seaux côte à côte */
 .trois { flex-wrap: nowrap; } .trois .gros { flex: 1 1 0; min-width: 0; font-size: 17px; line-height: 1.15; }
+/* le campus : le petit plan de la question, les sources, le plan sans 3D */
+.petitplan { display: flex; justify-content: center; margin-bottom: 8px; } .petitplan svg { height: min(30vh, 260px); border: 3px solid var(--encre); border-radius: 14px; } .sources { grid-column: 1 / -1; font-size: 14px; font-weight: 500; } .dessine svg { height: 38vh; border-radius: 14px; } .dessine .trois { flex-wrap: wrap; margin-top: 8px; } .dessine .gros { flex: 0 0 58px; }
+@media (orientation: landscape) and (max-height: 560px) { .petitplan svg { height: 38vh; } }
+#choix:has(button:nth-child(4)) { grid-template-columns: repeat(4, 1fr); }
+/* cinq lieux : trois par rangée quand c'est large */
+@media (orientation: landscape) { #lieux { grid-template-columns: repeat(3, 1fr); } } .endroit .etapes { flex-wrap: wrap; } @media (orientation: portrait) { .endroit img { height: 12.5dvh; } } @media (orientation: portrait) and (max-width: 560px) { #contour { height: 19dvh; } .endroit img { height: 11dvh; } }

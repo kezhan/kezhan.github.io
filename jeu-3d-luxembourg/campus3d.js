@@ -62,5 +62,5 @@ void main(){ vec2 p = vP.xz, u = (p - cadre.xy) / (cadre.zw - cadre.xy); u.y = 1
   /* ---------- swings: a real pendulum, 2 m of rope ---------- */
   const mVive = vive(), mobiles = {}; T.mobiles.forEach(([nom, x, y, z, a], i) => { const o = new THREE.Mesh(geo('m_' + nom), mVive); o.position.set(x, y, z); o.rotation.order = 'YXZ'; o.rotation.y = a; o.userData = { phase: i * 1.7, ampli: .05 + .03 * (i % 3) }; (mobiles[nom] = mobiles[nom] || []).push(o); objets.push(o); });
   function anime(t, dt, oeil, haut = 0) { commun.loin.value.set(130 + haut * 4, 620 + haut * 6); if (scene.fog) { scene.fog.near = commun.loin.value.x; scene.fog.far = commun.loin.value.y; } temps.value = calme ? 0 : t; trier(oeil.x, oeil.z); for (const k in mobiles) for (const o of mobiles[k]) if (!o.userData.tenu) o.rotation.x = calme ? 0 : o.userData.ampli * sin(t * 2.24 + o.userData.phase); }
-  return { objets, sol, carte, toit, anime, mobiles, geo, mVive, commun, T, trier };
+  return { objets, sol, carte, toit, anime, mobiles, geo, mVive, image: peinture(`uniform sampler2D peint; void main(){ vec3 c = texture2D(peint, vU).rgb; c *= c; ${FIN} }`, { peint: { value: tSol } }) };
 }

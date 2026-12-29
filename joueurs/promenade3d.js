@@ -67,7 +67,7 @@ export async function promenade(cv, joueur, calme, dire, preparer) {
   const infos = () => ({ W, H, libre });
   const rayon = new THREE.Raycaster(), souris = new THREE.Vector2(), plat = new THREE.Plane(V(0, 1, 0), 0), touche = V();
   function vise(x, y) { souris.set(x / W * 2 - 1, 1 - y / H * 2); rayon.setFromCamera(souris, cam); }
-  function pente() { const r = rayon.ray; let a = 0; for (let d = .5; d < 260; d += .25 + d * .02) { r.at(d, touche); if (touche.y < lieu.sol(touche.x, touche.z)) { let b = d; for (let i = 0; i < 8; i++) { const m = (a + b) / 2; r.at(m, touche); if (touche.y < lieu.sol(touche.x, touche.z)) b = m; else a = m; } return true; } a = d; } return false; }      // où le regard touche un sol en pente
+  function pente() { const r = rayon.ray; let a = 0; for (let d = .5; d < 900; d += .25 + d * .02) { r.at(d, touche); if (touche.y < lieu.sol(touche.x, touche.z)) { let b = d; for (let i = 0; i < 8; i++) { const m = (a + b) / 2; r.at(m, touche); if (touche.y < lieu.sol(touche.x, touche.z)) b = m; else a = m; } return true; } a = d; } return false; }      // où le regard touche un sol en pente
   function pointer(x, y) {
     vise(x, y); if (plan) return plan.touche ? plan.touche(rayon.ray, x, y) : null;
     for (const k in lieu.signes) { if (!memeSol(k)) continue; const c = lieu.signes[k].clone(); c.y += .8; if (rayon.ray.distanceSqToPoint(c) < 1.1) { aller(k); return k; } }
