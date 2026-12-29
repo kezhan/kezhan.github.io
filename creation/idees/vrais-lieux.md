@@ -107,7 +107,7 @@ Facts marked ● were read in full in the museum's own notes. Those marked ○ c
 - For real: write four lines with a feather; hop five in a row; go there.
 - Links: `jeu-ecriture`, `jeu-origines`, `jeu-couleurs`, `jeu-rythmes`, `jeu-danse`.
 
-**3. The Parthenon** ([D21](../../outils-jeux/tickets/D21.md)), age 6 to 12
+**3. The Parthenon** ([D21](../../outils-jeux/tickets/D21.md)), age 6 to 12. **Made**: `jeu-3d-parthenon`, eight secrets of three steps, ten small finds
 - First question: « Ce temple a l’air tout droit. Et si presque rien n’était droit ? »
 - Secrets: ○ a floor that swells and columns that lean, and nobody agrees why; ○ traces of blue that only a special light shows; ○ temple, church, mosque, then a powder store that blew up in 1687.
 - For real: paper columns that carry books.
