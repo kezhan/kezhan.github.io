@@ -1,6 +1,6 @@
 /* What one plays, reads and discovers in the street itself: pictures of games on easels and on round columns, panels that tell what happened here, numbers and letters on the ground, five notes to walk on, a ball and its goal, lost visitors.
  *   const R = rue(ville, plan.rue, o) ; R.temps(t, dt) ; R.proche(pos) → { t, f } or null ; R.gene(x, z, r) ; R.points the places of the map ; R.fin()
- * o: { V: the words of jeu.js, jeux(): the games for this age, passant, leger, calme }. Nothing far away is drawn, no picture is loaded before one comes near. */
+ * o: { V: the words of jeu.js, jeux(x, z): the game to show at this spot, with the sentence that leads to it, passant, leger, calme }. Nothing far away is drawn, no picture is loaded before one comes near. */
 import { THREE, toile, V } from '../joueurs/promenade3d.js';
 import { mergeGeometries } from '../ile-des-jeux/lib/BufferGeometryUtils.js';
 import { HEROS } from '../joueurs/heros3d.js';
@@ -18,7 +18,7 @@ export function rue(ville, P, o) {
   const lots = (geo, l, coul, ombre) => { const t = new Map(); l.forEach(p => { const k = floor(p[0] / 170) + ' ' + floor(p[1] / 170); if (!t.has(k)) t.set(k, []); t.get(k).push(p); }); return [...t.values()].map(q => { const m = new THREE.InstancedMesh(geo, uni, q.length); q.forEach((p, i) => { m.setMatrixAt(i, M.compose(V(p[0], h(p[0], p[1]), p[1]), Q.setFromAxisAngle(Y, p[2]), UN)); if (coul) m.setColorAt(i, C0.set(coul(p))); }); m.castShadow = !!ombre; m.computeBoundingSphere(); g.add(m); loins.push(m); return m; }); }, loins = [];
 
   // ---------- the pictures of the games: each one is loaded when somebody comes near, and forgotten afterwards
-  const charge = new THREE.TextureLoader(), choix = o.jeux(), images = new Map(); let nJ = floor(random() * choix.length); const jeu = () => choix[nJ++ % choix.length];
+  const charge = new THREE.TextureLoader(), images = new Map();
   function image(j) { let e = images.get(j.d); if (!e) { e = { n: 0, m: new THREE.MeshBasicMaterial({ color: '#cfd6dd' }) }; images.set(j.d, e); charge.load(j.image, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; e.m.map = t; e.m.color.setScalar(clair); e.m.needsUpdate = true; }); } e.n++; return e; }
   function rendre(j) { const e = images.get(j.d); if (e && --e.n < 1) { if (e.m.map) e.m.map.dispose(); e.m.dispose(); images.delete(j.d); } }
   let clair = 1;
@@ -26,7 +26,7 @@ export function rue(ville, P, o) {
   const colonne = peint([[T(.82, .9, .42, 0, .21, 0, 20), '#2c5a45'], [T(.72, .72, 2.1, 0, 1.45, 0, 24), '#f3ead2'], [T(.86, .76, .2, 0, 2.6, 0, 20), '#2c5a45'], [T(.5, .92, .34, 0, 2.87, 0, 20), '#397053'], [(q => { q.translate(0, 3.02, 0); return q; })(new THREE.SphereGeometry(.52, 18, 8, 0, 7, 0, PI / 2)), '#2c5a45'], [T(.02, .06, .4, 0, 3.7, 0, 8), '#d8b24a']]);
   lots(chevalet, P.jeux, p => VIF[(abs(p[0] * 3 + p[1]) | 0) % 8], true); lots(colonne, P.colonnes, null, true);
   const plan = new THREE.PlaneGeometry(1.7, .956), arc = new THREE.CylinderGeometry(.735, .735, .87, 14, 1, true, -.95, 1.9);
-  const tableaux = [...P.jeux.map(p => ({ x: p[0], z: p[1], a: p[2], l: [jeu()] })), ...P.colonnes.map(p => ({ x: p[0], z: p[1], a: p[2], rond: 1, l: [jeu(), jeu(), jeu()] }))];
+  const tableaux = [...P.jeux.map(p => ({ x: p[0], z: p[1], a: p[2], l: [o.jeux(p[0], p[1])] })), ...P.colonnes.map(p => ({ x: p[0], z: p[1], a: p[2], rond: 1, l: [0, 1, 2].map(() => o.jeux(p[0], p[1])) }))];
   function montrer(t) { const y = h(t.x, t.z); t.o = new THREE.Group(); t.o.position.set(t.x, y, t.z); t.o.rotation.y = t.a; if (t.rond) t.l.forEach((j, i) => { const m = new THREE.Mesh(arc, image(j).m); m.position.y = 1.5; m.rotation.y = i * 2 * PI / 3; t.o.add(m); }); else [0, PI].forEach(a => { const m = new THREE.Mesh(plan, image(t.l[0]).m); m.position.set(sin(a) * .04, 1.62, cos(a) * .04); m.rotation.y = a; t.o.add(m); }); g.add(t.o); }
   function cacher(t) { t.o.removeFromParent(); t.o = null; t.l.forEach(rendre); if (!t.rond) rendre(t.l[0]); }
 

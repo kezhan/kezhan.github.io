@@ -80,6 +80,7 @@
     @media (orientation:portrait) and (max-width:700px){ #accueil{padding-top:62px} #accueil .logo{width:min(560px, 78vw)} }
   </style>
   <a class="moyen gris vers-jeux" href="https://kezhan.github.io/jeux/">← Jeux</a>
+  <script>try { if (sessionStorage.getItem('ville-retour')) document.querySelector('.vers-jeux').href = '../jeu-ville/'; } catch (e) { /* mémoire refusée */ }      // venu de la ville : on y retourne, au même endroit</script>
   <h1 class="logo" aria-label="Académia">
     <svg viewBox="0 0 560 170" aria-hidden="true">
       <defs>
