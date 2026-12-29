@@ -5,7 +5,7 @@ import { THREE, V, borne, toile } from '../joueurs/promenade3d.js?v=7';
 const { sin, cos, min, max, PI, hypot, abs, floor } = Math, ICI = u => new URL('villes/' + u, import.meta.url).href;
 const TYPES = { int16: Int16Array, uint16: Uint16Array, uint8: Uint8Array };
 export async function lire(nom) {
-  const r = await fetch(ICI(nom + '.bin.gz?v=1')); if (!r.ok) throw new Error(nom + ' : ' + r.status);
+  const r = await fetch(ICI(nom + '.bin.gz?v=' + (nom === 'loin' ? 2 : 1))); if (!r.ok) throw new Error(nom + ' : ' + r.status);
   const b = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new DataView(b).getUint32(0, true), T = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n)));
   for (const k in T.tableaux) { const [t, o, l] = T.tableaux[k]; T.tableaux[k] = new TYPES[t](b, 4 + n + o, l); } return T;
 }

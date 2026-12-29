@@ -1,6 +1,6 @@
 /* Les secrets de la tour : on se promène, on remarque une chose étrange, on fait le geste, on trouve.
  * Le lieu en 3D est dans monde.js, les calculs et les textes dans secrets.js, le déroulé commun dans joueurs/secrets3d.js. Ici : les trois gestes et le dessin de la tour coupée. */
-import { ouvrir, large, LIEUX, ARBRE, THREE } from './monde.js?v=7';
+import { ouvrir, large, LIEUX, ARBRE, THREE } from './monde.js?v=8';
 import { NIVEAUX } from './etages.js?v=5';
 import { gestesHaut } from './gestes-haut.js?v=4';
 import { gestesDerniers } from './derniers.js?v=3';

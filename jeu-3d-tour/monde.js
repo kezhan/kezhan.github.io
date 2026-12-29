@@ -2,7 +2,7 @@
  * Vrai : les hauteurs, l'écart des pieds, les arches, les noms et leur place, la course du soleil. Vrai aussi : la place et le contour des immeubles, des arbres, de la Seine et de ses ponts (ville.js). Arrangé : les façades ; pour voir l'ombre entière, les immeubles se couchent. Les étages où l'on monte : etages.js. */
 import { THREE, V, borne, alea, toile, tache, promenade } from '../joueurs/promenade3d.js?v=7';
 import { NIVEAUX, HAUTS, ARRIVEES, RECULS, niveau, rester, gardes, planchers, objets } from './etages.js?v=5';
-import { charger } from './ville.js?v=2';
+import { charger } from './ville.js?v=3';
 import { monuments } from './paris.js?v=2';
 export { THREE };
 const S = window.Secrets, { sin, cos, abs, min, max, PI, hypot } = Math;
