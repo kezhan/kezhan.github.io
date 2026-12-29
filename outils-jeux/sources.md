@@ -3648,6 +3648,26 @@ Les pages web ont été lues par extraits de recherche, pas ouvertes ; à confir
 - **Arrangé** : le Denzelt porte six statues, nous n’en dessinons que deux ; la danse part d’un air inventé, pas de la vraie mélodie.
 - **Non trouvé, donc pas dit** : des mouchoirs blancs, une règle « pied gauche, pied droit », ce qu’il y a dans l’aire de jeux : la page demande d’aller voir. La guerre tient en une phrase, sans image.
 
+## Le Luxembourg en vrai : les boutiques imaginées d’Echternach (jeu-3d-luxembourg, 29 décembre 2026)
+
+**Rien n’a été lu en entier** : tout vient d’extraits de recherche (deux pages essayées ne s’ouvraient pas, les autres n’ont pas été tentées) ; à confirmer un jour. Les adresses complètes manquent quand on n’a gardé que le site.
+
+| Ce que dit le jeu (`boutiques-echternach.js`) | État | Source (extraits) |
+|---|---|---|
+| Pain : 300 g de pâte, 250 g cuits | l’ordre de grandeur : 15 à 20 % de perte (17 % ici), 25 à 30 % pour une baguette | busbysbakery.com, thefreshloaf.com |
+| Fromage : les trous viennent d’un gaz fait par des bactéries | confirmé ; des poussières de foin aident les bulles à naître (non dit dans le jeu) | communiqué d’Agroscope (admin.ch), popsci.com, Wikipedia (Eyes) |
+| 10 à 12 litres de lait pour un kilo de fromage dur | confirmé pour l’emmental et le comté | myswitzerland.com, davidlebovitz.com |
+| Fleurs : l’eau colorée monte jusqu’aux pétales, visible le lendemain ; tige fendue, deux couleurs | confirmé ; des taches après 2 h environ, la fleur entière vers 24 h ; peut rater, le jeu le dit | sciencebuddies.org, scientificamerican.com, stevespangler.com |
+| Horloge : balancier plus court, plus rapide ; environ 1 m pour un battement par seconde ; le poids n’y change presque rien | confirmé (0,994 m) et recalculé | Wikipedia (Seconds pendulum), NPL, theclockdepot ; `verifier.js` |
+| Lames : deux fois plus courte, environ quatre fois plus vite ; xylon et phônê | confirmé pour une lame de même épaisseur | notes de cours (uconn, rochester), merriam-webster.com |
+| Chaussures : trois pointures pour 2 cm, pointure = 1,5 × la longueur intérieure ; environ 1 cm de place | point de Paris confirmé ; place : de 0,5 à 1,25 cm selon la source | wikiwand (Paris point), Société canadienne de pédiatrie (PMC2851382), Decathlon |
+| Un pied gonfle un peu dans la journée | une source | asics.com |
+| Tomate, concombre, citrouille : fruits pour la botanique ; carotte : racine | confirmé | Wikipedia (Fruit), livescience.com |
+
+- **Prix** : des ordres de grandeur, et la page le dit. Pommes à 3 € le kilo : 2,5 à 2,7 € en France en 2026 (combien-coute.net). **Aucune source trouvée** pour le pain, le fromage, le bouquet et les autres : prix choisis par nous.
+- **Imaginé, et annoncé** à l’accueil, sur le plan, sur la liste et dans la note des sources : les neuf boutiques, leurs marchands, la fête. Les maisons sont les vraies ; aucun nom de vrai commerce, aucune marque.
+- **Calculé** : poids, monnaie, parts, battements et pointures sont refaits par `jeu-3d-luxembourg/verifier.js`.
+
 ## Le Luxembourg en vrai : le campus Kinneksbond (jeu-3d-luxembourg, 29 décembre 2026)
 
 Les pages web n’ont été lues qu’en résumé de recherche, pas ouvertes ; à confirmer un jour en entier.
