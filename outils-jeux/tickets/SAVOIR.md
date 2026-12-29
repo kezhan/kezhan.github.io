@@ -54,6 +54,8 @@ Le jeu reste écrit en français, on n'y touche pas. `joueurs/langues.js` rempla
 8. `node outils-jeux/langues.js ecrans jeu-x` : français resté à l'écran, texte qui déborde plus qu'en français. `node outils-jeux/langues.js jouer jeu-x/outils/jouer.js …` : le robot du jeu en anglais ; il compare du français, et finit par la liste des phrases oubliées.
 9. Regarder : `/jeu-x/?langue=en`. Une phrase oubliée se montre en français, entière, jamais une clé ni un blanc.
 10. Une autre langue (allemand, chinois…) : un dossier `joueurs/textes/de/` avec `fiche.json` (nom, drapeau, voix, nombres, heures) et ses fichiers. Aucun code à changer. Le luxembourgeois n'a pas de `voix` dans sa fiche : l'appareil ne parle jamais à sa place.
+11. Pièges : un modèle trop large avale ses voisins (« La lettre {=x} » prenait « La lettre muette » et sa consigne) : écrire alors une clé par cas. Le robot ne le voit pas, les captures oui. Un robot lit par `evaluate` ; `hasText`, `:has-text` et `page.textContent` voient l’anglais. Ce que l’enfant écrit lui-même porte `translate="no"`.
+12. Un message à décoder ou un ordre en Python se traduit aussi : `Langues.t` dans le jeu (jeu-codes, `Py.affiche` de jeu-atelier-robot).
 
 Le choix est gardé par enfant dans `joueurs-langue-ID` ; sans joueur, dans `joueurs-langue`. Une nouvelle page reçoit le drapeau avec `<header data-langue>` ; les jeux l'ont déjà, à l'entrée.
 
