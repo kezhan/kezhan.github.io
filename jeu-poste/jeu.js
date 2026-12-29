@@ -102,18 +102,21 @@
   }
   function taire() { clearTimeout(tVoix); if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } } }
   function muet() { return memo.muet || !window.speechSynthesis || !voixFr; }
-  function parler(txt) {   // dit sans changer ce que « réécouter » répète
+  function traduit(t) { return window.Langues && Langues.active ? Langues.t(t) : t; }   // un texte que le jeu recopie dans la lettre de l'enfant
+  function parler(txt, libre) {   // dit sans changer ce que « réécouter » répète
     taire();
     if (muet() || !txt) return;
     tVoix = setTimeout(function attend() {
       var reste = finSon - Date.now();
-      if (reste > 0) tVoix = setTimeout(attend, reste + 60); else if (!document.hidden) prononcer(txt);
+      if (reste > 0) tVoix = setTimeout(attend, reste + 60); else if (!document.hidden) prononcer(txt, libre);
     }, 20);
   }
-  function prononcer(txt) {
+  function prononcer(txt, libre) {   // « libre » : la lettre de l'enfant, écrite dans la langue choisie
     try {
-      var u = new SpeechSynthesisUtterance(pourVoix(txt));
+      var d = libre ? txt : pourVoix(txt), u = new SpeechSynthesisUtterance(d), autre = window.Langues && Langues.active && Langues.langue !== 'fr';
+      if (autre && !libre) Langues.dit(txt, d);
       u.lang = 'fr-FR'; u.rate = age === 4 ? 0.88 : 0.95; u.pitch = 1.1; if (voix) u.voice = voix;
+      if (autre && libre) { var f = window.LANGUES && LANGUES.langues[Langues.langue]; if (!f || !f.voix) return; u.lang = f.voix; u.voice = null; }
       speechSynthesis.speak(u);
     } catch (e) { /* pas de voix : les images suffisent */ }
   }
@@ -243,10 +246,11 @@
   }
   var MURS = ['#fff3dc', '#fde4e1', '#e6f4e4', '#e3effb', '#f4e9fb'], TOITS = [D.C.rouge, D.C.vert, D.C.violet, D.C.nuit, D.C.orange];
   function points10(n) { var s = '', i; for (i = 0; i < n; i++) s += '<i></i>'; return '<span class="des n' + n + '">' + s + '</span>'; }
+  function brut(t) { return /^[A-Z]{5,7}$/.test(t) ? ' translate="no"' : ''; }   // un mot du courrier secret ne se traduit pas : il est déjà dans la langue choisie
   function optHTML(o, i, st, plus) {
     var faux = st.faux[i];
     return '<button type="button" class="opt' + (faux ? ' faux' : '') + (plus || '') + '" data-i="' + i + '" data-k="o' + i + '"' + (faux ? ' disabled' : '') + (o.txt ? '' : ' aria-label="' + attr(o.dit || (o.env ? o.env.l.join(', ') + (o.env.timbre ? ', avec un timbre' : ', sans timbre') : '')) + '"') + '>' +
-      (o.img ? im(o.img) : '') + (o.txt ? '<span class="t">' + o.txt + '</span>' : '') + (o.env ? env(o.env) : '') + '</button>';
+      (o.img ? im(o.img) : '') + (o.txt ? '<span class="t"' + brut(o.txt) + '>' + o.txt + '</span>' : '') + (o.env ? env(o.env) : '') + '</button>';
   }
   function optsHTML(M, st) {
     var o = M.options, sorte = o[0].env ? 'envs' : o[0].img && o[0].txt ? 'mix' : o[0].img ? 'img' : 'txt';
@@ -300,7 +304,7 @@
     },
     texte: function (M, st) {
       var c = M.carton;
-      return { bas: optsHTML(M, st), scene: function () { return '<div class="carton-lu"><h3>' + c.titre + '</h3>' + c.lignes.map(function (l, i) { return '<p' + (i === c.lignes.length - 1 ? ' class="signe"' : '') + '>' + l + '</p>'; }).join('') + '</div>'; } };
+      return { bas: optsHTML(M, st), scene: function () { return '<div class="carton-lu"><h3>' + c.titre + '</h3>' + c.lignes.map(function (l, i) { return '<p' + (i === c.lignes.length - 1 ? ' class="signe"' : '') + brut(l) + '>' + l + '</p>'; }).join('') + '</div>'; } };
     },
     semaine: function (M, st) { return { bas: optsHTML(M, st), scene: function () { return '<div class="bloc-semaine">' + semaine(M) + '</div>'; } }; },
     histoire: function (M) {
@@ -648,13 +652,13 @@
       },
       clic: function (b) {
         lire();
-        if (b.classList.contains('puce')) { var e = $('#l-' + b.dataset.champ); e.value = b.dataset.x; L[b.dataset.champ] = e.value; e.focus(); try { e.setSelectionRange(e.value.length, e.value.length); } catch (err) { /* rien */ } sons.prend(); return; }
+        if (b.classList.contains('puce')) { var e = $('#l-' + b.dataset.champ); e.value = traduit(b.dataset.x.trim()) + (b.dataset.champ === 'appel' ? ' ' : ''); L[b.dataset.champ] = e.value; e.focus(); try { e.setSelectionRange(e.value.length, e.value.length); } catch (err) { /* rien */ } sons.prend(); return; }
         if (b.classList.contains('papier')) { L.papier = b.dataset.p; $('.feuille', scene).className = 'feuille p-' + L.papier; $$('.papier', bas).forEach(function (x) { var c = x === b; x.classList.toggle('choisi', c); x.setAttribute('aria-pressed', c); }); sons.prend(); return; }
-        if (b.id === 'ecouter') { if (entier()) parler(entier()); else consigne('Ta lettre est encore vide. Écris d’abord ton message.', 'oups'); return; }
+        if (b.id === 'ecouter') { if (entier()) parler(entier(), true); else consigne('Ta lettre est encore vide. Écris d’abord ton message.', 'oups'); return; }
         if (b.id === 'garder') { garder(); sons.pose(); consigne('Ta lettre est gardée dans cet appareil. Tu la retrouveras ici la prochaine fois.', 'joie'); return; }
         if (b.id === 'imprimer') {
           garder();
-          $('#impression').innerHTML = '<div class="feuille p-' + L.papier + '">' + [['appel', L.appel], ['corps', L.corps], ['fin', L.fin], ['signe', L.signe]].map(function (x) { return x[1].trim() ? '<p class="i-' + x[0] + '">' + attr(x[1]).replace(/\n/g, '<br>') + '</p>' : ''; }).join('') + '</div>';
+          $('#impression').innerHTML = '<div translate="no" class="feuille p-' + L.papier + '">' + [['appel', L.appel], ['corps', L.corps], ['fin', L.fin], ['signe', L.signe]].map(function (x) { return x[1].trim() ? '<p class="i-' + x[0] + '">' + attr(x[1]).replace(/\n/g, '<br>') + '</p>' : ''; }).join('') + '</div>';
           try { window.print(); } catch (err) { /* pas d'imprimante */ }
           return;
         }
