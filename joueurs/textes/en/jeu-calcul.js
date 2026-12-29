@@ -559,5 +559,6 @@ Langues.textes('en', 'jeu-calcul', {
   "ans": "years",
   "OK": "OK",
   "Lui dire : C’est faux, recommence Lui donner la réponse. Ouvrir un nid de dix avec lui": "Tell him: “That’s wrong, start again”. Give him the answer. Open a nest of ten with him",
-  "Lui dire : C’est faux, recommence": "Tell him: “That’s wrong, start again”"
+  "Lui dire : C’est faux, recommence": "Tell him: “That’s wrong, start again”",
+  "← Jeux": "← Games"
 }, {"avec":["autre"],"prononcer":{" = ?":" equals what?","? + ":"what plus "," + ?":" plus what"," − ":" minus "," × ":" times "," ÷ ":" divided by "," + ":" plus "," = ":" equals "},"css":"html .zone.part::after { content: \"aside\"; }","pareil":["double de {n} = ?","moitié de {n} = ?","{n} % de {n2} = ?"],"composes":["^Lui dire : ","‑t‑","^Il y a \\{n\\} œufs? dans ","^Touche le nid où il y a le (plus|moins) d’œufs"," là où il y en a le plus","^\\{n\\} œuf rouge","^De 10 à \\{n\\}, tu as ","^Enlève \\{n\\} œufs, donc","^Le calcul est le bon","^Et la dernière unité","^D’abord les (dizaines|centaines)","^Je veux ","^Il a volé ","^\\{n\\} étoiles? sur 3","^Et il y a une ruse pour "," points? : (c’est|cherche)","^Il y a \\{x\\} : cherche"],"ignore":["^main deux$","^(égale combien \\?|combien plus|plus combien)$","^<div class=\"grille un"]});
