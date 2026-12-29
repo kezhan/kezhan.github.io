@@ -15,7 +15,7 @@ Object.keys(V).forEach(function (v) { ok(fs.existsSync(path.join(D, 'images/cabi
 
 // le poids : moins de 4 Mo de modèle et de textures, moins de 5 Mo avec tout le code ; les images de secours moins de 1,5 Mo
 var poids = function (l) { return l.reduce(function (s, f) { return s + fs.statSync(path.join(D, f)).size; }, 0); }, T = fs.readdirSync(path.join(D, 'textures')).filter(function (f) { return /^cabine-/.test(f); }).map(function (f) { return 'textures/' + f; });
-ok(T.length === 5 && T.every(function (f) { return monde.indexOf("'" + f.replace(/^textures\/cabine-|\.webp$/g, '') + "'") > 0; }), 'cinq textures, toutes servies'); var M = poids(T.concat('modeles/cabine.glb.gz')); ok(M < 4e6, 'modèle et textures : ' + M); ok(M + poids(['cabine.html', 'cabine.css', 'cabine.js', 'cabine-secrets.js', 'cabine-monde.js', 'cabine-vues.js', '../jeu-3d-chateau/lib/three-gltf.min.js']) < 5e6, 'tout compris');
+ok(T.length === 5 && T.every(function (f) { return monde.indexOf("'" + f.replace(/^textures\/cabine-|\.webp$/g, '') + "'") > 0; }), 'cinq textures, toutes servies'); var M = poids(T.concat('modeles/cabine/cabine.glb.gz')); ok(M < 4e6, 'modèle et textures : ' + M); ok(M + poids(['cabine.html', 'cabine.css', 'cabine.js', 'cabine-secrets.js', 'cabine-monde.js', 'cabine-vues.js', '../jeu-3d-chateau/lib/three-gltf.min.js']) < 5e6, 'tout compris');
 ok(poids(fs.readdirSync(path.join(D, 'images/cabine')).map(function (f) { return 'images/cabine/' + f; })) < 1.5e6, 'images de secours');
 ok(/Smithsonian/.test(html) && /CC0/.test(html) && /Lumière ajoutée/.test(html), 'le musée, la licence, ce que nous avons ajouté');
 

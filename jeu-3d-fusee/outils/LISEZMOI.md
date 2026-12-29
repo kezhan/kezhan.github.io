@@ -162,3 +162,17 @@ Après chaque export de Blender (et après `alleger-glb.js`), depuis la racine d
 
     node outils-jeux/partager-glb.js jeu-3d-fusee
     node outils-jeux/partager-glb.js --verifier      # tous.js le lance aussi
+
+## La cabine d’Apollo 11 (`../cabine.html`)
+
+Un vrai lieu, dans sa propre page : le scan CC0 du Smithsonian, allégé et éclairé. Sources : `outils-jeux/sources.md`, « La cabine d’Apollo 11 ».
+
+    MESHOPT=…/node_modules/meshoptimizer python3 outils/cabine/cabine.py DOSSIER_DES_SCANS   # le modèle (1,2 Mo) et ses cinq textures (2 Mo) ; les scans se téléchargent seuls et restent hors du dépôt
+    node outils/cabine/images.js                                       # les images de secours, sans WebGL ; à refaire après une vue ou une texture changée
+    node verifier-cabine.js                                            # les faits, les dates, l’ordinateur, le poids
+    node outils/cabine/jouer.js --taille=390x844 --partie=siege        # un robot aux vrais touchers (petits, siege, calendrier, ordinateur) ; --sansgl, --voir=DOSSIER
+
+- `cabine.py` a besoin de numpy, scipy, pillow, DracoPy et d’un compilateur C (`lumiere.c` : la lampe et l’ombre, par sommet, avec et sans le siège du milieu). Le siège du milieu est détaché du scan. Le tableau de bord est refait depuis le scan fin.
+- Le modèle est dans `modeles/cabine/` : `partager-glb.js` efface tout `.glb.gz` qu’il ne connait pas dans `modeles/`.
+- `cabine-vues.js` dit d’où l’on regarde chaque chose ; la 3D, les images de secours et les gestes s’en servent tous.
+- L’image n’est redessinée que si quelque chose bouge. `?essai` ouvre `window.__lieu` ; `?net=.4` fixe la finesse (robots) ; `?sansgl` montre les images.

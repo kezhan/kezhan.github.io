@@ -33,7 +33,7 @@ function petit(p) {
 }
 /* la chose regardée reste au-dessus du bandeau */
 const cadreMot = () => { if (vuePetit) { const t = $('mot').getBoundingClientRect().top; M.cadre({ x: 0, y: 60, w: innerWidth, h: Math.max(120, t - 66) }); } };
-function finPetit() { const p = vuePetit; vuePetit = null; E.ajuster(); libre(); M.regarder(M.plat ? p.id : VUES[p.id].vers); const n = Object.keys(vus()).length, r = S.PETITS.length - n; E.mot(r > 0 ? 'Encore ' + r + (r > 1 ? ' choses' : ' chose') + ' à trouver. Glisse pour regarder partout.' : 'Tu as tout trouvé dans la cabine !'); setTimeout(() => { if (!vuePetit && !secretOuvert && /^(Encore|Tu as tout)/.test($('motTexte').textContent)) E.mot(''); }, 5200); }
+function finPetit() { const p = vuePetit; vuePetit = null; E.ajuster(); libre(); M.regarder(M.plat ? p.id : VUES[p.id].vers); const n = Object.keys(vus()).length, r = S.PETITS.length - n, t = r > 0 ? 'Encore ' + r + (r > 1 ? ' choses' : ' chose') + ' à trouver. Glisse pour regarder partout.' : 'Tu as tout trouvé dans la cabine !'; E.mot(t); E.dire(t); setTimeout(() => { if (!vuePetit && !secretOuvert && /^(Encore|Tu as tout)/.test($('motTexte').textContent)) E.mot(''); }, 5200); }
 /* ---------- assis ou debout : le bouton arrive avec le premier secret ---------- */
 function libre() { const d = M.siege > .5; M.asseoir(d ? 'debout' : 'assis'); M.plan(null); $('debout').hidden = !E.combien('siege'); $('debout').textContent = d ? 'S’asseoir' : 'Se lever'; }
 $('debout').onclick = () => { E.son.touche(); const d = M.siege > .5; $('debout').disabled = true; M.asseoir(d ? 'assis' : 'debout', 0, d ? -.08 : -.22); M.ranger(d ? 0 : 1, 1500, () => { $('debout').disabled = false; libre(); }); };

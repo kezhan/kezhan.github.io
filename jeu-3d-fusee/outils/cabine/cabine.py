@@ -5,7 +5,7 @@
 Quatre scans séparés (la coque, les sièges, le tableau de bord, les écritures) : formes et images viennent des versions à 25 000 triangles ;
 la face du tableau de bord, que l'enfant regarde de près, est repeinte bien droite d'après la version fine (210 000 triangles, image de 4096 points) : on y lit les chiffres du clavier.
 Ce que fait l'atelier : sépare le siège du milieu (des morceaux entiers du scan), calcule la lumière de la lampe et l'ombre des recoins sommet par sommet, avec et sans ce siège
-(lumiere.c), range, écrit modeles/cabine.glb.gz et textures/cabine-*.webp. Repère : centimètres du musée, y vers la pointe, -z vers le coin navigation, +x à droite. Rien n'est inventé ni retouché, sauf la lumière."""
+(lumiere.c), range, écrit modeles/cabine/cabine.glb.gz et textures/cabine-*.webp. Repère : centimètres du musée, y vers la pointe, -z vers le coin navigation, +x à droite. Rien n'est inventé ni retouché, sauf la lumière."""
 import sys, os, json, struct, gzip, subprocess, tempfile, urllib.request, io
 import numpy as np, DracoPy
 from PIL import Image
@@ -78,7 +78,7 @@ for i, k in enumerate(noms):
     j['nodes'].append({'name': k, 'mesh': i, 'translation': [round(float(x), 4) for x in bas], 'scale': [pas] * 3}); j['scenes'][0]['nodes'].append(i)
 j['buffers'].append({'byteLength': len(bin_)}); t = json.dumps(j, separators=(',', ':')).encode(); t += b' ' * (-len(t) % 4)
 glb = struct.pack('<4sIII4s', b'glTF', 2, 28 + len(t) + len(bin_), len(t), b'JSON') + t + struct.pack('<I4s', len(bin_), b'BIN\0') + bin_
-z = gzip.compress(glb, 9, mtime=0); open(os.path.join(JEU, 'modeles/cabine.glb.gz'), 'wb').write(z); total = len(z); print('modeles/cabine.glb.gz', len(z))
+z = gzip.compress(glb, 9, mtime=0); open(os.path.join(JEU, 'modeles/cabine/cabine.glb.gz'), 'wb').write(z); total = len(z); print('modeles/cabine/cabine.glb.gz', len(z))
 for k, (n, cote, q) in IMAGES.items():
     sj, vue = scan(n); im = Image.open(io.BytesIO(vue(sj['images'][0]['bufferView']))).convert('RGB')
     if im.width != cote: im = im.resize((cote, cote), Image.LANCZOS)

@@ -12,6 +12,7 @@ Langues.textes('en', 'cabine', {
   "Les trois étapes du secret": "The three steps of the secret",
   "Secrets <1>{n}/{n2}</1>": "Secrets <1>{n}/{n2}</1>",
   "OK": "OK",
+  "Secrets": "Secrets",
   "Revenir dans la cabine": "Back to the cabin",
   "Se lever": "Stand up",
   "S’asseoir": "Sit down",
@@ -183,4 +184,4 @@ Langues.textes('en', 'cabine', {
   "Dans l’espace, il n’y a ni haut ni bas. Cette boule montre comment le vaisseau est tourné.": "In space there is no up or down. This ball shows which way the ship is turned.",
   "La poignée": "The handle",
   "Pas de volant ici ! Cette poignée fait tourner le vaisseau.": "No steering wheel here! This handle turns the ship."
-}, { pages: ['jeu-3d-fusee/cabine.html'], sources: ['jeu-3d-fusee/cabine.html', 'jeu-3d-fusee/cabine.js', 'jeu-3d-fusee/cabine-secrets.js', 'jeu-3d-fusee/cabine-monde.js', 'jeu-3d-fusee/cabine-plat.js'], avec: ['secrets3d'], composes: ['secrets? sur', '^Encore \\{n\\} chose '], ignore: ['^3D impossible'], pareil: ['Cube {n}', 'OK', 'Secrets <1>{n}/{n2}</1>'] });
+}, { pages: ['jeu-3d-fusee/cabine.html'], sources: ['jeu-3d-fusee/cabine.html', 'jeu-3d-fusee/cabine.js', 'jeu-3d-fusee/cabine-secrets.js', 'jeu-3d-fusee/cabine-monde.js', 'jeu-3d-fusee/cabine-plat.js'], avec: ['secrets3d'], composes: ['secrets? sur', '^Encore \\{n\\} chose '], ignore: ['^3D impossible'], pareil: ['Cube {n}', 'OK', 'Secrets', 'Secrets <1>{n}/{n2}</1>'] });
