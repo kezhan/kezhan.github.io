@@ -1,0 +1,20 @@
+{
+ "jeu": "jeu-ville",
+ "vu": "2026-12-29",
+ "ages": [
+  5,
+  14
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "seul",
+  "9": "seul"
+ },
+ "pourquoi": "Se promener dans une vraie ville plaît à tous. Les défis des passants suivent l’âge choisi à l’entrée, du plus simple aux surprises pour adultes.",
+ "parent": "Vous mettez votre âge à votre tour, et vous répondez aux défis des grands.",
+ "ensemble": [
+  "Chercher en ville un bâtiment vu dans le jeu"
+ ],
+ "defauts": []
+}

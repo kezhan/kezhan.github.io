@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+"""Turns the real data of a city into the two files the page reads: villes/ID.bin.gz (buildings, ground heights, where one can walk, streets, trees, doors) and villes/ID-sol.webp (the ground seen from above).
+
+  pip install --target /tmp/py shapely pyarrow numpy pillow mapbox_earcut scipy rasterio pyproj lxml ; export PYTHONPATH=/tmp/py ; cd FOLDER
+  python3 …/outils-jeux/lieux/extraire.py 6.1215,49.6065,6.1390,49.6148 lux.json          the map (Overture / OpenStreetMap, ODbL)
+  python3 …/jeu-ville/outils/batiments-lux.py ; python3 …/jeu-ville/outils/sol-lux.py             Luxembourg: true buildings (State, CC0) and ground by laser
+  python3 …/outils-jeux/lieux/extraire.py 2.3300,48.8515,2.3540,48.8630 paris.json ; python3 …/jeu-ville/outils/sol-paris.py
+  python3 …/jeu-ville/outils/fabriquer.py luxembourg paris
+
+Metres, x = east, z = south, y = up. A building of Paris whose height nobody wrote gets one by its number of floors, or a common one: never tell it as a fact. villes.json holds the places that open onto games."""
+import sys, os, json, math, gzip, random, struct
+import numpy as np, mapbox_earcut as ec
+from PIL import Image, ImageDraw, ImageFilter
+from shapely.geometry import Polygon, LineString, Point, box
+from shapely.strtree import STRtree
+from scipy import ndimage as nd
+
+ICI = os.path.dirname(os.path.abspath(__file__)); VILLES = json.load(open(ICI + '/villes.json', encoding='utf8'))
+VIEUX, HAUSS, VERRE, PIERRE, ARDOISE, ZINC, PLAT, TUBES, CRISTAL, COMBLE, PONT = range(11)
+LARGE = dict(primary=11, secondary=10, tertiary=8, residential=6.5, unclassified=6.5, living_street=6, service=4, motorway=9, cycleway=2.2, footway=2.6, path=2, steps=3, pedestrian=6, track=2.5, unknown=3)
+VOITURES = {'primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street'}
+PASTEL = [(236, 222, 196), (242, 232, 214), (229, 205, 170), (240, 214, 186), (222, 214, 200), (236, 226, 186), (216, 204, 190), (240, 224, 206), (206, 190, 168), (232, 200, 176)]
+CREME = [(234, 222, 198), (226, 214, 190), (240, 230, 208), (222, 208, 182), (230, 220, 202)]
+
+
+def fabriquer(ident):
+    V = VILLES[ident]; f = V['fichier']; D = json.load(open(f + '.json', encoding='utf8')); W, H = V['demi']; pas = V['pas']; hasard = random.Random(5); lux = ident == 'luxembourg'
+    # ---------- the ground
+    mnt = np.load(f + '-mnt.npy').astype(float); mw, mh = mnt.shape[1], mnt.shape[0]; MW, MH = (700, 520) if lux else (960, 720); px = 2 * MW / mw
+    def alt(x, z):
+        c = (np.asarray(x) + MW) / px - .5; l = (np.asarray(z) + MH) / px - .5; return nd.map_coordinates(mnt, [np.atleast_1d(l), np.atleast_1d(c)], order=1, mode='nearest')
+    nx, nz = 2 * W // pas + 1, 2 * H // pas + 1; gx, gz = np.meshgrid(-W + np.arange(nx) * pas, -H + np.arange(nz) * pas); ht = alt(gx.ravel(), gz.ravel()).reshape(nz, nx); base = float(ht.min())
+    def sol(x, z):      # the same triangles as the page
+        a, b = (x + W) / pas, (z + H) / pas; i, j = min(max(int(a), 0), nx - 2), min(max(int(b), 0), nz - 2); u, v = a - i, b - j; A, B, C, E = ht[j, i], ht[j, i + 1], ht[j + 1, i], ht[j + 1, i + 1]
+        return A + (B - A) * u + (C - A) * v if u + v <= 1 else E + (C - E) * (1 - u) + (B - E) * (1 - v)
+    cadre = box(-W, -H, W, H); dans = lambda p: abs(p[0]) < W - 3 and abs(p[1]) < H - 3
+
+    fleuve = [Polygon(e['p'], e.get('trous')).buffer(0) for e in D['eau'] if e.get('c') == 'river' and not lux]
+    # ---------- the buildings: vertices are (x, y, z, u in bays, v in metres above the foot, style, tint)
+    tuiles = {}; empreintes = []; noms = {}
+    def tuile(x, z): return tuiles.setdefault((int((x + W) // 160), int((z + H) // 160)), dict(v={}, i=[]))
+    def face(T, P, style, teinte):      # P: rows x y z u v
+        ids = []
+        for p in P:
+            k = (round(p[0] * 20), round((p[1] - base) * 20), round(p[2] * 20), round(p[3] * 100), round(p[4] * 50), style, *teinte); ids.append(T['v'].setdefault(k, len(T['v'])))
+        return ids
+    def tri(P2, trous=()):
+        V2 = np.array(P2 + [q for t in trous for q in t], dtype=np.float64); fins = np.cumsum([len(P2)] + [len(t) for t in trous]).astype(np.uint32); return ec.triangulate_float64(V2, fins).reshape(-1, 3)
+    def teinte_de(pal): c = hasard.choice(pal); k = hasard.uniform(.94, 1.04); return tuple(min(255, int(x * k)) for x in c)
+    eglise = lambda n, c: bool((n and any(m in n for m in ('Église', 'Cathédrale', 'Notre-Dame', 'Saint-Michel', 'Sainte-Chapelle', 'Trinité', 'Saint-Alphonse', 'Saint-Jean-Baptiste', 'Temple', 'Kapell', 'Synagogue'))) and 'Hôtel' not in n or c in ('church', 'cathedral', 'chapel', 'synagogue'))
+    over = [(Polygon(b['p'], b.get('trous')).buffer(0), b) for b in D['batiments'] if len(b['p']) > 2]
+    if lux:
+        arbre = STRtree([p for p, _ in over])
+        for F in json.load(open('lux3d.json')):
+            G = [Polygon([(p[0], p[2]) for p in q]).buffer(0) for k, q, _ in F if k == 'G' and len(q) > 2]; E = max(G, key=lambda g: g.area, default=None)
+            if E is None or E.area < 6 or not dans(E.centroid.coords[0]): continue
+            if E.geom_type != 'Polygon': E = max(E.geoms, key=lambda g: g.area)
+            c = E.representative_point(); info = max(((over[i][0].intersection(E).area, over[i][1]) for i in arbre.query(E)), key=lambda x: x[0], default=(0, {})); info = info[1] if info[0] > .3 * E.area else {}
+            pied = min(p[1] for k, q, _ in F for p in q); haut = max(p[1] for k, q, _ in F for p in q) - pied; T = tuile(c.x, c.y); saint = eglise(info.get('n'), info.get('c')); plats = sum(1 for k, q, _ in F if k == 'R' and max(p[1] for p in q) - min(p[1] for p in q) < .15); toits = sum(1 for s in F if s[0] == 'R')
+            mur = PIERRE if saint else VERRE if haut > 13 and plats > .6 * toits else VIEUX; t = teinte_de([(214, 200, 176)] if saint else [(206, 214, 220), (190, 200, 208), (222, 220, 214)] if mur == VERRE else PASTEL); tt = teinte_de([(92, 96, 108), (104, 104, 112), (84, 88, 100), (120, 92, 80)])
+            groupes = {}
+            for k, q, trous in F:
+                if k != 'W' or len(q) < 3: continue
+                n = np.zeros(3)
+                for a, b in zip(q, q[1:] + q[:1]): n += np.cross(a, b)
+                l = math.hypot(n[0], n[2])
+                if l < 1e-3: continue
+                n = (n[0] / l, n[2] / l); a = round(math.degrees(math.atan2(n[1], n[0])) / 4); o = round((q[0][0] * n[0] + q[0][2] * n[1]) / .7); groupes.setdefault((a, o), []).append((q, trous, n))
+            for l in groupes.values():
+                n = l[0][2]; d = (-n[1], n[0]); s = [p[0] * d[0] + p[2] * d[1] for q, _, _ in l for p in q]; s0, L = min(s), max(s) - min(s); b = max(1, round(L / 2.8)); m = b / L if L > 1.7 else 0
+                for q, trous, _ in l:
+                    A = [(p[0], p[1], p[2], (p[0] * d[0] + p[2] * d[1] - s0) * m, p[1] - pied) for r in [q] + trous for p in r]; ids = face(T, A, mur, t)
+                    T['i'] += [ids[i] for i in (tri([(p[0] * d[0] + p[2] * d[1], p[1]) for p in q], [[(p[0] * d[0] + p[2] * d[1], p[1]) for p in r] for r in trous]).ravel())]
+            for k, q, trous in F:
+                if k != 'R' or len(q) < 3: continue
+                plat = max(p[1] for p in q) - min(p[1] for p in q) < .15; ids = face(T, [(p[0], p[1], p[2], 0, 0) for r in [q] + trous for p in r], PLAT if plat else ARDOISE, (176, 172, 166) if plat else tt); T['i'] += [ids[i] for i in tri([(p[0], p[2]) for p in q], [[(p[0], p[2]) for p in r] for r in trous]).ravel()]
+            empreintes.append(E)
+            if info.get('n'): noms.setdefault(info['n'], []).append((E, pied, haut))
+    else:
+        entiers = [(p, b) for p, b in over if not b.get('part')]; morceaux = [(p, b) for p, b in over if b.get('part')]; dedans = STRtree([p for p, _ in morceaux])
+        def bloc(P, b, bas, haut, mur, toit, t, tt, pied, retrait, monte):
+            if P.geom_type != 'Polygon': P = max(P.geoms, key=lambda g: g.area)
+            P = P.simplify(.35)
+            if P.is_empty or P.geom_type != 'Polygon' or P.area < 6: return
+            T = tuile(P.centroid.x, P.centroid.y); rings = [list(P.exterior.coords)[:-1]] + [list(r.coords)[:-1] for r in P.interiors if Polygon(r).area > 9]
+            aire = lambda r: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1])); rings = [r if (aire(r) > 0) == (i == 0) else r[::-1] for i, r in enumerate(rings)]
+            def rentrer(r, d):
+                R = []
+                for i, p in enumerate(r):
+                    a, c = r[i - 1], r[(i + 1) % len(r)]; u = (p[0] - a[0], p[1] - a[1]); v = (c[0] - p[0], c[1] - p[1]); lu, lv = math.hypot(*u) or 1, math.hypot(*v) or 1; n1, n2 = (-u[1] / lu, u[0] / lu), (-v[1] / lv, v[0] / lv); k = 1 + n1[0] * n2[0] + n1[1] * n2[1]; k = min(1 / k if k > .05 else 3, 2.2); R.append((p[0] + (n1[0] + n2[0]) * d * k, p[1] + (n1[1] + n2[1]) * d * k))
+                return R
+            hauts, dd = rings, 0
+            for d in ([retrait, retrait * .6, retrait * .3] if retrait else []):
+                h2 = [rentrer(r, d) for r in rings]; Q = Polygon(h2[0], h2[1:])
+                if Q.is_valid and .02 * P.area < Q.area < P.area: hauts, dd = h2, d; break
+            y0, y1 = pied + bas, pied + haut; y2 = y1 + (monte * dd / retrait if dd else 0)
+            for r, h2 in zip(rings, hauts):
+                for i, p in enumerate(r):
+                    q, a, c = r[(i + 1) % len(r)], h2[i], h2[(i + 1) % len(r)]; L = math.hypot(q[0] - p[0], q[1] - p[1])
+                    if L < .05: continue
+                    m = max(1, round(L / 2.7)) if L > 1.7 else 0; ids = face(T, [(p[0], y0, p[1], 0, bas), (q[0], y0, q[1], m, bas), (q[0], y1, q[1], m, haut), (p[0], y1, p[1], 0, haut)], mur, t); T['i'] += [ids[0], ids[2], ids[1], ids[0], ids[3], ids[2]]
+                    if dd: ids = face(T, [(p[0], y1, p[1], 0, 0), (q[0], y1, q[1], m, 0), (c[0], y2, c[1], m, y2 - y1), (a[0], y2, a[1], 0, y2 - y1)], toit, tt); T['i'] += [ids[0], ids[2], ids[1], ids[0], ids[3], ids[2]]
+            ids = face(T, [(p[0], y2, p[1], 0, 0) for r in hauts for p in r], CRISTAL if mur == CRISTAL else PLAT, tt if toit != PLAT else (188, 184, 176)); T['i'] += [ids[i] for i in tri(hauts[0], hauts[1:]).ravel()]
+        for P, b in entiers:
+            if P.is_empty or P.area < 8 or not dans(P.centroid.coords[0]) or any(e.contains(P.centroid) for e in fleuve): continue      # the boats
+            n = b.get('n'); c = b.get('c'); E = P if P.geom_type == 'Polygon' else max(P.geoms, key=lambda g: g.area); pied = min(sol(*p) for p in list(E.exterior.coords)[::3]) - .3; saint = eglise(n, c); haut = b.get('h') or (b['e'] * 3.2 + 1.2 if b.get('e') else 0)
+            if n == 'Palais du Louvre': haut = 19
+            if n == 'Tour Saint-Jacques': haut = 52
+            if saint and haut < 14: haut = 20
+            if not haut: haut = hasard.uniform(13, 19) if P.area > 90 else hasard.uniform(4, 9)
+            parts = [morceaux[i] for i in dedans.query(E) if morceaux[i][0].intersection(E).area > .6 * morceaux[i][0].area]; total = sum(p.area for p, _ in parts)
+            if n == 'Pyramide du Louvre':
+                r = list(E.minimum_rotated_rectangle.exterior.coords)[:4]; m = E.centroid; T = tuile(m.x, m.y); y0 = sol(m.x, m.y)
+                for a, q in zip(r, r[1:] + r[:1]): ids = face(T, [(a[0], y0, a[1], 0, 0), (q[0], y0, q[1], 12, 0), (m.x, y0 + 21.6, m.y, 6, 21)], CRISTAL, (190, 220, 232)); T['i'] += [ids[0], ids[2], ids[1]]
+            elif n == 'Centre Georges Pompidou': bloc(E, b, 0, 42, TUBES, PLAT, (232, 236, 240), (200, 204, 208), pied, 0, 0)
+            else:
+                mur = PIERRE if saint or n == 'Tour Saint-Jacques' else VERRE if (b.get('e') or 0) > 9 else HAUSS; t = teinte_de([(222, 210, 186)] if saint else CREME); tt = teinte_de([(126, 138, 150), (116, 128, 142), (138, 146, 154)]); petit = P.area < 60
+                r, m = (7, 8) if saint else (0, 0) if petit or mur == VERRE else (2.2, 4.4); corps = haut - (m if haut - m > 6 else 0)
+                bloc(E, b, 0, corps, mur, ARDOISE if saint else COMBLE, t, tt, pied, r, m)
+                for p, q in parts:
+                    h = q.get('h') or (q['e'] * 3.2 + 1.2 if q.get('e') else 0)
+                    if h > corps + 1 and p.area > 6: bloc(p.buffer(-.06), q, q.get('min') or 0, h, mur, ZINC, t, tt, pied, 1.2 if p.area > 60 else 0, 1.6)
+            empreintes.append(E)
+            if n: noms.setdefault(n, []).append((E, pied, haut))
+
+    # ---------- bridges: a deck between two banks, and arches underneath
+    ponts = []; eau = [Polygon(e['p'], e.get('trous')).buffer(0) for e in D['eau'] if len(e['p']) > 2]; riviere = [Polygon(e['p'], e.get('trous')).buffer(0) for e in D['eau'] if e.get('c') == 'river'] if not lux else []; niveau = 26.6
+    for t in D['terrains']:
+        if t.get('c') != 'bridge': continue
+        P = Polygon(t['p']).buffer(0)
+        if P.geom_type != 'Polygon' or P.area < 60 or not cadre.contains(P.centroid): continue
+        r = list(P.minimum_rotated_rectangle.exterior.coords); a, b, c = r[0], r[1], r[2]
+        if math.dist(a, b) < math.dist(b, c): a, b, c = b, c, r[3]
+        L, l = math.dist(a, b), math.dist(b, c); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); m0 = ((a[0] + r[3][0]) / 2, (a[1] + r[3][1]) / 2) if a == r[0] else ((a[0] + r[0][0]) / 2, (a[1] + r[0][1]) / 2); s = lambda x, z: (x - a[0]) * u[0] + (z - a[1]) * u[1]
+        if L < 14: continue
+        bord = list(P.exterior.coords); pres = lambda q: [p for p in bord if (s(*p) < 5 if q == 0 else s(*p) > L - 5)] or [bord[0]]
+        e0, e1 = [np.mean([p for p in pres(k)], axis=0) for k in (0, 1)]; y0 = max(sol(max(-W, min(W, e0[0] - u[0] * k)), max(-H, min(H, e0[1] - u[1] * k))) for k in (1, 4, 8)); y1 = max(sol(max(-W, min(W, e1[0] + u[0] * k)), max(-H, min(H, e1[1] + u[1] * k))) for k in (1, 4, 8))
+        fond = min(sol(max(-W, min(W, e0[0] + (e1[0] - e0[0]) * k / 20)), max(-H, min(H, e0[1] + (e1[1] - e0[1]) * k / 20))) for k in range(21)); sur = any(P.intersects(e) for e in riviere)
+        if sur: fond = niveau - 1
+        if min(y0, y1) - fond < 2.5: continue
+        tablier = lambda q: y0 + (y1 - y0) * min(1, max(0, q / L)) + (.9 * math.sin(math.pi * min(1, max(0, q / L))) if sur else 0); n = 1 if 'Adolphe' in (t.get('n') or '') else max(1, round(L / (26 if sur else 15)))
+        ponts.append(dict(p=[[round(x, 1), round(z, 1)] for x, z in bord[:-1]], a=[round(a[0], 1), round(a[1], 1)], u=[round(u[0], 4), round(u[1], 4)], l=round(L, 1), y=[round(y0 - base, 2), round(y1 - base, 2)], c=.9 if sur else 0, n=t.get('n'), P=P)); T = tuile(P.centroid.x, P.centroid.y); gris = (212, 200, 178)
+        arcs = []
+        if 'Adolphe' in (t.get('n') or ''):
+            for x0, x1, ho in ((L * .235, L * .765, 1), (L * .05, L * .19, .5), (L * .81, L * .95, .5)): arcs.append(Polygon([(x0 + (x1 - x0) * k / 24, tablier(x0) - 4 - (1 - ho) * 3 - (tablier(x0) - 4 - fond + 1) * (1 - (1 - abs(k / 12 - 1) ** 2.2) ** .6) if 0 < k < 24 else fond - 6) for k in range(25)]))
+        else:
+            for k in range(n): x0, x1 = L * k / n + 1.2, L * (k + 1) / n - 1.2; top = tablier((x0 + x1) / 2) - 1.5; ha = min((x1 - x0) / 2, (top - fond) * .8); arcs.append(Polygon([(x0, fond - 6)] + [(x0 + (x1 - x0) * i / 14, top - ha + ha * math.sin(math.pi * i / 14) ** .7) for i in range(15)] + [(x1, fond - 6)]))
+        vide = arcs[0].buffer(0)
+        for q in arcs[1:]: vide = vide.union(q.buffer(0))
+        for p, q in zip(bord, bord[1:]):
+            sp, sq = s(*p), s(*q); d = math.dist(p, q)
+            if d < .1: continue
+            quoi = lambda k: (p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k)
+            def mur(poly):
+                for g in getattr(poly, 'geoms', [poly]):
+                    if g.geom_type != 'Polygon' or g.area < .02: continue
+                    R = [list(g.exterior.coords)[:-1]] + [list(i.coords)[:-1] for i in g.interiors]; ids = face(T, [(*[c for c in (quoi((x - sp) / (sq - sp))[0], y, quoi((x - sp) / (sq - sp))[1])], 0, 1) for r in R for x, y in r], PONT, gris); T['i'] += [ids[i] for i in tri(R[0], R[1:]).ravel()]
+            if abs(sq - sp) > .5 * d:
+                n2 = max(1, int(d / 8)); S = [min(sp, sq) + abs(sq - sp) * i / n2 for i in range(n2 + 1)]; mur(Polygon([(x, tablier(x) + 1) for x in S] + [(S[-1], fond - 2), (S[0], fond - 2)]).difference(vide))
+        R = list(P.segmentize(9).exterior.coords)[:-1]
+        for dy, st in ((.04, PLAT), (-1.2, PONT)): ids = face(T, [(x, tablier(s(x, z)) + dy, z, 0, 1) for x, z in R], st, (176, 174, 170) if dy > 0 else (120, 112, 100)); T['i'] += [ids[i] for i in tri(R).ravel()]
+
+    # ---------- where one can walk (1 m): 0 nothing, 1 on foot, 2 a street for cars, 3 grass
+    gw, gh = 2 * W, 2 * H; gr = Image.new('L', (gw, gh), 1); g = ImageDraw.Draw(gr); pt = lambda p, k=1: ((p[0] + W) * k, (p[1] + H) * k)
+    def poly(dr, P, c, k=1, trou=None):
+        for q in getattr(P, 'geoms', [P]):
+            if q.geom_type == 'Polygon' and q.area > .5: dr.polygon([pt(p, k) for p in q.exterior.coords], fill=c); [dr.polygon([pt(p, k) for p in r.coords], fill=trou) for r in q.interiors if trou is not None]
+    def trait(dr, l, c, larg, k=1):
+        dr.line([pt(p, k) for p in l], fill=c, width=max(1, round(larg * k)), joint='curve'); r = larg * k / 2
+        for p in (l[0], l[-1]) if larg * k > 3 else (): x, y = pt(p, k); dr.ellipse([x - r, y - r, x + r, y + r], fill=c)
+    HERBE = {'grass', 'wood', 'scrub', 'park', 'village_green', 'garden', 'forest', 'flowerbed', 'meadow'}
+    for t in D['terrains']:
+        if t.get('c') in HERBE and len(t['p']) > 2: poly(g, Polygon(t['p'], t.get('trous')).buffer(0), 3, trou=1)
+    bati = STRtree(empreintes); tous = [(c['c'], c['p'], c.get('n')) for c in D['chemins'] if c.get('c')]; rues = []
+    for c, l, n in tous:
+        if c in VOITURES:
+            S = LineString(l); dessous = sum(S.intersection(empreintes[i]).length for i in bati.query(S))
+            if dessous > .12 * S.length + 2: continue
+            surleau = sum(S.intersection(e).length for e in riviere); surpont = sum(S.intersection(p['P'].buffer(2)).length for p in ponts)
+            if surleau > surpont + 3: continue
+            rues.append((c, l, n)); trait(g, l, 2, LARGE[c])
+    for c, l, n in tous:
+        if c not in VOITURES: trait(g, l, 1, max(2, LARGE.get(c, 2.5) - .5))
+    for e in eau: poly(g, e, 0, trou=1)
+    if lux:
+        for c, l, n in tous: trait(g, [p for p in l], 1 if c not in VOITURES else 2, max(3, LARGE.get(c, 2.5))) if any(LineString(l).intersects(e) for e in eau) else None
+    for p in ponts:
+        poly(g, p['P'].buffer(.5), 1)
+        for c, l, n in rues:
+            q = LineString(l).intersection(p['P'].buffer(1))
+            for k in getattr(q, 'geoms', [q]):
+                if k.geom_type == 'LineString' and k.length > 2: trait(g, list(k.coords), 2, LARGE[c])
+    for E in empreintes: poly(g, E.buffer(.35), 0, trou=1)
+    G = np.array(gr); G[:3] = G[-3:] = 0; G[:, :3] = G[:, -3:] = 0
+    # only what can be reached from the start is open
+    pieces, _ = nd.label(G > 0); l0 = np.bincount(pieces[pieces > 0]).argmax(); ouvert = pieces == l0; print(ident, 'open', round(ouvert.mean(), 2), 'closed courts', round(((G > 0) & ~ouvert).mean(), 3)); G[~ouvert] = 0; onde = Image.new('L', (gw, gh), 0); do = ImageDraw.Draw(onde); [poly(do, e, 1, trou=0) for e in eau]; G[(np.array(onde) > 0) & (G == 0)] = 4      # water: closed to feet, open to the eye
+    dist = nd.distance_transform_edt((G > 0) & (G < 4))
+    def recaler(p): r, c = np.nonzero(dist > 4); i = np.argmin((c - p[0] - W) ** 2 + (r - p[1] - H) ** 2); return [int(c[i] - W), int(r[i] - H)]
+    V['depart'], V['portail'] = recaler(V['depart']), recaler(V['portail']); print('   start', V['depart'], 'portal', V['portail'])
+
+    # ---------- the doors
+    lieux = []
+    for ident2, nom, ici in V['lieux']:
+        if nom not in noms: print('  !! no building', nom); continue
+        E, pied, haut = max(noms[nom], key=lambda x: -math.dist(x[0].centroid.coords[0], ici) if ici else x[0].area); o = list(E.exterior.coords); mieux = None; centre = E.centroid
+        for a, b in zip(o, o[1:]):
+            L = math.dist(a, b)
+            if L < 3.4 and nom != 'Tour Saint-Jacques' or L < 1.5: continue
+            for k in ([.5] if L < 9 else [.25, .5, .75]):
+                m = (a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k); n = ((b[1] - a[1]) / L, -(b[0] - a[0]) / L)
+                if E.contains(Point(m[0] + n[0] * .5, m[1] + n[1] * .5)): n = (-n[0], -n[1])
+                d = [m[0] + n[0] * 3, m[1] + n[1] * 3]; c, r = int(d[0] + W), int(d[1] + H)
+                if not (0 <= c < gw and 0 <= r < gh) or dist[r, c] < 1.8: continue
+                loin = [m[0] + n[0] * 9, m[1] + n[1] * 9]; c2, r2 = int(max(0, min(gw - 1, loin[0] + W))), int(max(0, min(gh - 1, loin[1] + H))); pente = abs(sol(*m) - sol(*loin)); rue = min((LineString(l).distance(Point(m)) for c3, l, _ in rues), default=99); place = (0 if G[r2, c2] in (1, 2, 3) else 14)
+                note = min(L, 14) * .8 - min(rue, 45) * .5 - pente * 3 - place - math.dist(m, V['depart']) * .02 - max(0, sol(*m) - pied - 5)
+                if mieux is None or note > mieux[0]: mieux = (note, m, n, L)
+        if not mieux: print('  !! no door', nom); continue
+        _, m, n, L = mieux; y = max(sol(*m), sol(m[0] + n[0] * 2, m[1] + n[1] * 2)); lieux.append(dict(id=ident2, x=round(m[0], 1), z=round(m[1], 1), nx=round(n[0], 3), nz=round(n[1], 3), y=round(y - base, 2), h=round(haut, 1))); print('  ', ident2, nom, [round(c) for c in m], 'height', round(haut, 1))
+
+    # ---------- the ground seen from above
+    k = 2; img = Image.new('RGB', (gw * k, gh * k), (204, 196, 180)); d = ImageDraw.Draw(img); C = dict(grass=(126, 164, 88), wood=(98, 136, 74), forest=(98, 136, 74), scrub=(120, 148, 86), park=(136, 172, 96), village_green=(136, 172, 96), garden=(130, 168, 92), flowerbed=(176, 140, 104), meadow=(140, 172, 98), pedestrian=(220, 210, 190), plaza=(222, 212, 192), parking=(150, 150, 150), bare_rock=(176, 164, 144), pitch=(120, 160, 92), playground=(214, 190, 150))
+    for t in sorted(D['terrains'], key=lambda t: -Polygon(t['p']).area if len(t['p']) > 2 else 0):
+        if t.get('c') in C and len(t['p']) > 2: poly(d, Polygon(t['p'], t.get('trous')).buffer(0), C[t['c']], k)
+    for c, l, n in tous:
+        if c not in VOITURES: trait(d, l, (216, 204, 180) if c in ('path', 'track') else (222, 213, 195) if c != 'cycleway' else (190, 140, 120), LARGE.get(c, 2.5), k)
+    for c, l, n in rues: trait(d, l, (232, 226, 214), LARGE[c] + 3.4, k)
+    for c, l, n in rues: trait(d, l, (118, 120, 126) if c != 'living_street' else (150, 146, 142), LARGE[c], k)
+    for e in eau: poly(d, e, (92, 140, 158), k, trou=(204, 196, 180))
+    if lux:
+        for c, l, n in tous:
+            if any(LineString(l).intersects(e) for e in eau): trait(d, l, (190, 178, 158), max(3, LARGE.get(c, 2.5)), k)
+    A = np.asarray(img).astype(float); M = Image.new('L', img.size, 0); dm = ImageDraw.Draw(M); [poly(dm, E, 255, k, trou=0) for E in empreintes]; O = np.asarray(M.filter(ImageFilter.GaussianBlur(5))).astype(float) / 255; bruit = nd.gaussian_filter(np.random.default_rng(3).normal(size=O.shape), 6); bruit /= np.abs(bruit).max(); A *= (1 - .42 * np.clip(O * 1.5, 0, 1) + .05 * bruit)[..., None]
+    alpha = Image.new('L', img.size, 255); da = ImageDraw.Draw(alpha); [poly(da, e, 0, k, trou=255) for e in riviere]; sortie = Image.fromarray(np.dstack([np.clip(A, 0, 255).astype('uint8'), np.asarray(alpha)]) if riviere else np.clip(A, 0, 255).astype('uint8')); dossier = ICI + '/../villes/'; sortie.save(dossier + ident + '-sol.webp', quality=74, method=6, exact=True)
+
+    # ---------- trees, lamps, crossings, streets
+    arbres = [p['p'] for p in D['points'] if p['c'] == 'tree' and dans(p['p'])]
+    for p in D['points']:
+        if p['c'] == 'tree_row':
+            S = LineString(p['l']); arbres += [list(S.interpolate(q).coords[0]) for q in np.arange(0, S.length, 7)]
+    for t in D['terrains']:
+        if t.get('c') in ('wood', 'forest', 'scrub') and len(t['p']) > 2:
+            P = Polygon(t['p']).buffer(-1.5); x0, y0, x1, y1 = P.bounds if not P.is_empty else (0, 0, 0, 0)
+            for _ in range(int(P.area / 70)):
+                q = (hasard.uniform(x0, x1), hasard.uniform(y0, y1))
+                if P.contains(Point(q)) and dans(q): arbres.append(list(q))
+    def libre(p): c, r = int(p[0] + W), int(p[1] + H); return dans(p) and dist[r, c] > .9 and G[r, c] != 2 or dans(p) and G[r, c] in (0,) and not any(empreintes[i].buffer(1).contains(Point(p)) for i in bati.query(Point(p).buffer(1))) and not any(e.contains(Point(p)) for e in riviere)
+    pris = set(); A2 = []
+    for p in arbres:
+        c = (int(p[0] // 3), int(p[1] // 3))
+        if c in pris or not libre(p) or any(math.dist(p, (l['x'] + l['nx'] * 3, l['z'] + l['nz'] * 3)) < 5 for l in lieux) or any(q['P'].contains(Point(p)) for q in ponts): continue
+        pris.add(c); A2.append((p[0], p[1], sol(*p) - base, hasard.uniform(7.5, 13)))
+    lampes = [(p['p'][0], p['p'][1], sol(*p['p']) - base) for p in D['points'] if p['c'] == 'street_lamp' and dans(p['p']) and libre(p['p'])]
+    if len(lampes) < 300:      # few lamps are on the map: some along the streets
+        for c, l, n in rues:
+            S = LineString(l)
+            for q in np.arange(12, S.length, 28):
+                a, b = S.interpolate(q - .5), S.interpolate(q + .5); o = LARGE[c] / 2 + 1; p = (a.x - (b.y - a.y) * o, a.y + (b.x - a.x) * o)
+                if libre(p): lampes.append((*p, sol(*p) - base))
+    zebres = []; Srues = [(LineString(l), c) for c, l, n in rues]; Tr = STRtree([s for s, _ in Srues])
+    for p in D['points']:
+        if p['c'] != 'crossing' or not dans(p['p']): continue
+        i = Tr.nearest(Point(p['p'])); S, c = Srues[i]
+        if S.distance(Point(p['p'])) > 1.5 or c == 'living_street': continue
+        q = S.project(Point(p['p'])); a, b = S.interpolate(max(0, q - 1)), S.interpolate(min(S.length, q + 1)); zebres.append((*p['p'], math.atan2(b.y - a.y, b.x - a.x), LARGE[c] / 10, sol(*p['p']) - base))
+    rues2 = [dict(n=n, l=LARGE[c], p=[[round(x, 1), round(z, 1)] for x, z in l]) for c, l, n in rues if LineString(l).length > 3]
+
+    # ---------- one file: a heading in JSON, then numbers
+    blocs, tete = [], dict(nom=V['nom'], W=W, H=H, base=round(base, 1), pas=pas, nx=nx, nz=nz, depart=V['depart'], portail=V['portail'], ponts=[{k: v for k, v in p.items() if k != 'P'} for p in ponts], lieux=lieux, rues=rues2, niveau=round(niveau - base, 1) if riviere else None, source=D['source'], tuiles=[]); o = 0
+    def mets(a):
+        nonlocal o; b = a.tobytes(); b += b'\0' * (-len(b) % 4); blocs.append(b); r = o; o += len(b); return r
+    for (i, j), T in sorted(tuiles.items()):
+        K = np.array(list(T['v']), dtype=np.int32); tete['tuiles'].append(dict(n=len(K), i=len(T['i']), p=mets(K[:, :3].astype('<i2')), u=mets(K[:, 3:5].astype('<i2')), s=mets(K[:, 5:9].astype('u1')), x=mets(np.array(T['i'], dtype='<u4' if len(K) > 65535 else '<u2')), g=int(len(K) > 65535)))
+    tete['sol'] = mets(np.round((ht - base) * 50).astype('<u2')); tete['grille'] = mets(G.astype('u1')); f1 = lambda L, n: mets(np.round(np.array(L or [[0] * n]).reshape(-1, n) * 20).astype('<i2'))
+    tete['arbres'] = [len(A2), f1(A2, 4)]; tete['lampes'] = [len(lampes), f1(lampes, 3)]; tete['zebres'] = [len(zebres), mets(np.array(zebres or [[0] * 5], dtype='<f4'))]
+    R = []
+    for e in riviere:
+        for g2 in getattr(e, 'geoms', [e]):
+            for r in [g2.exterior] + list(g2.interiors): R.append([[round(x, 1), round(z, 1)] for x, z in r.simplify(.5).coords])
+    tete['berges'] = R; j = json.dumps(tete, ensure_ascii=False, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4); brut = struct.pack('<I', len(j)) + j + b''.join(blocs); gz = gzip.compress(brut, 9); open(dossier + ident + '.bin.gz', 'wb').write(gz)
+    print('  ', len(empreintes), 'buildings', sum(t['n'] for t in tete['tuiles']), 'vertices', sum(t['i'] for t in tete['tuiles']) // 3, 'triangles', len(A2), 'trees', len(lampes), 'lamps', len(ponts), 'bridges', [p['n'] for p in ponts], round(len(gz) / 1e6, 2), 'MB', round(os.path.getsize(dossier + ident + '-sol.webp') / 1e6, 2), 'MB ground')
+
+
+for v in sys.argv[1:] or VILLES: fabriquer(v)

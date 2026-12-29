@@ -1,0 +1,21 @@
+{
+ "jeu": "jeu-quantique",
+ "vu": "2026-12-29",
+ "ages": [
+  12,
+  15
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "ensemble",
+  "9": "cote"
+ },
+ "pourquoi": "Fait pour les grands et les adultes. Un petit aime lancer les électrons et faire revenir la lumière ; les explications ne sont pas pour lui.",
+ "parent": "Vous pariez chacun de votre côté, puis vous lancez l’expérience ensemble.",
+ "ensemble": [
+  "Regarder un écran avec des lunettes de soleil polarisées, en penchant la tête",
+  "Regarder une lampe lointaine entre deux doigts presque fermés"
+ ],
+ "defauts": []
+}

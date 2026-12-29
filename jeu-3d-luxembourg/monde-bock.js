@@ -1,7 +1,7 @@
 /* Les casemates du Bock, à l'échelle (1 = un mètre). Rien n'est téléchargé : tout est calculé ici, à partir des mesures de secrets-bock.js.
  * Vrai : la grande galerie (110 m sur 7 m), les places de canon (13 au sud, 12 au nord), le puits de 47 m, la vallée tout autour. Arrangé : la place du puits, la hauteur de la voûte, la forme des ouvertures, les canons (presque tous sont partis), les lampes, le village en bas, le petit trou et le couloir noir.
  * La galerie suit x ; le sud est du côté z > 0 ; on marche à la hauteur 0, et la vallée est 38 m plus bas. */
-import { THREE, V, borne, alea, toile, peindre, foret, tache, promenade } from '../joueurs/promenade3d.js?v=5';
+import { THREE, V, borne, alea, toile, peindre, foret, tache, promenade } from '../joueurs/promenade3d.js?v=6';
 export { THREE, V };
 const S = window.Secrets, { sin, cos, abs, min, max, PI, hypot, floor } = Math, lisse = k => { k = borne(k, 0, 1); return k * k * (3 - 2 * k); };
 const DL = S.LONG / 2, DZ = S.LARGE / 2, NAIT = 2.9, FLECHE = 2.3, FOND = 9, LC = 1.5, HC = 2.5, BAS = -38;      // DZ : la moitié de la largeur ; FOND : le mur du dehors ; LC, HC : une chambre de canon

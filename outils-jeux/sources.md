@@ -3580,6 +3580,29 @@ Les pages elles-mêmes sont fermées à cette machine : lues par extraits de rec
 - **Arrangé** : les rues voisines sont un parc, pour voir l’ombre se poser ; le détail des poutres, les immeubles, le palais et l’École militaire sont simplifiés. Le métier de chaque savant est une connaissance courante, à relire.
 - **De jour seulement** : l’éclairage de nuit de la tour est protégé, on ne l’imite pas.
 
+## Paris autour de la tour, et La Défense (jeu-3d-tour, 29 décembre 2026)
+Les plans et les hauteurs viennent de données ouvertes, téléchargées et mesurées ici. Les autres pages ont été lues **par extraits de recherche** seulement, aucune ouverte en entier.
+
+| Fait | État | Source |
+|---|---|---|
+| Le contour et la place des immeubles, des ponts, des chemins, de l’eau | données lues en entier pour les deux lieux | [Overture Maps](https://overturemaps.org/) et [OpenStreetMap](https://www.openstreetmap.org/copyright), licence ODbL |
+| Le relief (la butte de Chaillot, Montmartre) | données lues | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) |
+| La ligne droite : de la Grande Arche à l’Arc de Triomphe 4 809 m, puis 2 121 m jusqu’à l’obélisque, 958 m jusqu’au Carrousel, 7 888 m en tout ; écarts à la ligne : 1,9 m et 0,7 m ; la pyramide du Louvre à 21 m à côté | calculé ici sur les coordonnées ; le jeu arrondit | OpenStreetMap |
+| La Grande Arche : 112 m de long, 106,9 de large, 110,9 de haut ; Notre-Dame tiendrait dans le vide ; tournée d’un peu plus de 6 degrés à cause de la route et des trains (6,33° dans les sources, 6,35° sur le plan) | confirmé ; les sources disent aussi 108 ou 110 m | [Wikipédia](https://fr.wikipedia.org/wiki/Arche_de_la_D%C3%A9fense), [Structurae](https://structurae.net/fr/ouvrages/grande-arche) |
+| Le CNIT : trois appuis, 218 m entre deux, deux peaux de béton de 6 cm, 1958, record du monde | confirmé ; une source dit 225 m ; 213 à 216 m sur le plan | [Structurae](https://structurae.net/fr/ouvrages/cnit), [Paris La Défense](https://parisladefense.com/) |
+| Un étage de tour prend environ 4 m | calculé ici : 3,88 m au milieu de 42 tours dont on connaît la hauteur et les étages | OpenStreetMap |
+| Le mur-rideau ne porte que lui-même | confirmé | [Futura](https://www.futura-sciences.com/), [Universalis](https://www.universalis.fr/) |
+| Règlement de 1859 : façade de 20 m au plus dans les rues d’au moins 20 m de large ; toit sous une pente de 45 degrés | confirmé | [Livraisons d’histoire de l’architecture](https://journals.openedition.org/lha/1036), [techno-science](https://www.techno-science.net/) |
+| Le pont d’Iéna : 155 m, cinq arches | confirmé ; une source dit 140 m | [Structurae](https://structurae.net/fr/ouvrages/pont-d-iena), [techno-science](https://www.techno-science.net/) |
+| L’Arc de Triomphe : 50 m de haut, 45 de large | confirmé, à un mètre près selon les sources | [Wikipédia](https://fr.wikipedia.org/wiki/Arc_de_triomphe_de_l%27%C3%89toile) |
+| La croix du bûcheron : mesurer un arbre avec deux bâtons | confirmé | extraits de l’académie de Rennes et du CAUE 77 |
+| « Plan » vient du latin « planus », plat | confirmé | [CNRTL](https://www.cnrtl.fr/etymologie/plan) |
+| Trois points se posent toujours ; un quatrième pied peut rester en l’air | confirmé | [Futura](https://www.futura-sciences.com/) |
+
+- **Hauteurs des immeubles** : autour de la tour, 237 sont mesurées et 3 250 viennent du nombre d’étages, sur 4 760 ; à La Défense, 279 sont mesurées sur 1 304. Les autres sont estimées d’après les voisins : le jeu n’en dit jamais une comme un fait.
+- **Arrangé** : les façades sont des dessins répétés, pas celles de chaque immeuble ; les monuments (Trocadéro, École militaire, Invalides, Sacré-Cœur, Panthéon, Arc, Grande Arche, CNIT) sont des volumes simples faits par nous. Aucun modèle d’autrui : Wikimedia Commons n’a pas répondu ce jour-là (trop de demandes). Aucune sculpture récente, aucune marque, aucun logo sur les tours. L’heure du jour est arrangée pour les ombres.
+- **De bon sens, sans source cherchée** : le livre posé sur un rouleau de carton, les trois mètres d’un étage de maison.
+
 ## Comprendre l'autre (un moment dans six jeux, et un dans Académia)
 Ticket J2, 28 décembre 2026. Les histoires racontées sont inventées ; les histoires vraies ont été lues **par extraits de recherche** seulement, aucune page ouverte en entier.
 
@@ -3775,3 +3798,25 @@ Lu en extraits de recherche, pas page par page.
 - **Non confirmé** : le nombre de grains dans un épi. Le jeu dit « plein de grains », sans nombre.
 - **Inventé ici** : le village, son plan, le prix de sa miche, la recette simplifiée (trois verres de farine, un d’eau, du sel, un sachet de levure).
 - **Les modèles 3D** sont faits ici, avec Blender (`village/outils/*.py`). Personne d’autre n’en a les droits. Les habitants viennent de `joueurs/heros3d.js` (KayKit, CC0, déjà notés) ; les lettres des enseignes, de Baloo 2 (licence OFL).
+
+## La ville ouverte (`jeu-ville/` ; ticket D18)
+
+- **Les plans de Luxembourg et de Paris** (rues, bâtiments, eau, arbres, ponts) : © les contributeurs d’[OpenStreetMap](https://www.openstreetmap.org/copyright), par Overture Maps, licence ODbL. L’attribution est écrite à l’écran, dans le jeu.
+- **Les bâtiments en 3D et le relief de Luxembourg** : Administration du cadastre et de la topographie (ACT), données ouvertes de l’État, licence CC0.
+- **Le relief de Paris** : tuiles Terrarium (Terrain Tiles, registre de données ouvertes d’AWS). Leurs sources et leur attribution : [tilezen/joerd](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+- **Les gestes** (marcher, courir, sauter, s’asseoir) : KayKit Adventurers 1.0, de Kay Lousberg, licence CC0.
+- **Les nombres des défis** sont calculés, pas recopiés : 23 personnes, 253 paires, 50,7 % ; un centime doublé vaut 5 368 709,12 € le trentième jour ; une feuille de 0,1 mm pliée 42 fois, 439 805 km ; le test médical, 1,96 %.
+- **Simplifié** : les façades sont dessinées d’après la hauteur et l’usage, ce ne sont pas des photos ; les portes des maisons à jeux, les passants et leurs phrases sont inventés. Les savants qui parlent disent des phrases inventées, jamais des citations.
+
+## Le café quantique (`jeu-quantique/` ; ticket K47)
+
+Lu en extraits de recherche, pas page par page. Tous les nombres sont calculés dans `physique.js` et contrôlés par `outils/verifier.js`.
+
+- **Les électrons un par un** : l’expérience de Tonomura et de ses collègues chez Hitachi (1989) montre les points qui s’accumulent en bandes : [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC1257714/), [EPFL](https://documents.epfl.ch/groups/i/ip/ipg/www/2013-2014/Traitement_Quantique_de_l_Information/double-slitexperiment.pdf).
+- **Les trois verres polarisés** : un huitième de la lumière avec le verre à 45 degrés : [UCSB](https://web.physics.ucsb.edu/~lecturedemonstrations/New%20demos/Crossed%20polarizers%20with%20third%20polarizer.htm), [Harvard](https://sciencedemonstrations.fas.harvard.edu/presentations/malus-law).
+- **Le soufflé** est la « bombe » d’Elitzur et Vaidman (1993), essayée en 1995 par Kwiat, Weinfurter, Herzog, Zeilinger et Kasevich : [université de l’Illinois](https://physics.illinois.edu/people/Kwiat/interaction-free-measurements), [arXiv](https://arxiv.org/pdf/quant-ph/9610033).
+- **Les serveurs jumeaux** sont le jeu CHSH : 75 % au mieux avec un plan, environ 85 % avec des particules intriquées. [Prix Nobel de physique 2022](https://www.nobelprize.org/prizes/physics/2022/press-release/Press/).
+- **Le message secret** est le protocole BB84 : un signe comparé sur quatre est faux si un espion lit tout : [arXiv](https://arxiv.org/pdf/2603.27278). La formule 1 − (¾)ⁿ s’en déduit.
+- **L’ordinateur quantique n’essaie pas toutes les réponses pour lire la bonne** : [arXiv, introduction aux algorithmes quantiques](https://arxiv.org/pdf/2212.10734).
+- **Su, non relu en ligne** : l’effet tunnel dans le Soleil et dans les mémoires flash, le spin de l’hydrogène en IRM, les écrans à cristaux liquides, la limite des télescopes. Faits de manuel.
+- **Simplifié** : le mur a une hauteur de 2 électronvolts et l’électron une énergie de 1 ; les échelles de l’écran sont dessinées, pas mesurées ; le contraste des bandes suit S² + N² = 1.

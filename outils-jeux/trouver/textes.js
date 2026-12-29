@@ -45,6 +45,7 @@ module.exports = {
   'jeu-decouvertes': ['histoire des sciences, CM et collège', 'Refaire quatorze grandes découvertes : mesurer la Terre avec une ombre, trier les couleurs avec Newton, protéger un bouillon avec Pasteur.'],
   'jeu-vivant': ['cellule, ADN et évolution, SVT', 'Zoomer de la Terre à l’ADN et mener quinze expériences sur le vivant : la cellule, la sélection naturelle, l’arbre des parentés. Pour réviser la SVT.'],
   'jeu-chimie': ['atomes et molécules, physique-chimie', 'D’un verre de limonade au noyau d’un atome : chauffer des particules, séparer un mélange, attacher des atomes, peser une réaction, lire le tableau périodique.'],
+  'jeu-quantique': ['la physique quantique expliquée simplement', 'Parier, faire l’expérience, comprendre : fentes de Young, effet tunnel, intrication, message secret, et les arnaques « quantiques ». Pour ados et adultes.'],
   'jeu-pomme': ['la gravité expliquée aux enfants', 'Pourquoi la pomme tombe-t-elle ? Dix-sept expériences sur la chute, l’orbite, les marées, l’énergie et l’atome, d’Aristote à aujourd’hui.'],
   'jeu-terre': ['séismes, roches et climat, SVT', 'Pousser deux plaques, trouver d’où vient un séisme, lire une carotte de glace, régler le climat : dix-sept expériences de géologie, dès 9 ans.'],
   'jeu-notes': ['fréquence d’une note de musique', 'Trouver le nombre caché derrière une note, puis fabriquer un do avec une corde, une bouteille ou une paille : le micro écoute, rien n’est enregistré.'],
@@ -137,7 +138,8 @@ module.exports = {
   /* bouger, sortir */
   'jeu-sorties': ['idées de sorties avec les enfants', 'S’exercer avant une vraie sortie (grimper, découvrir des métiers, régler un carrefour), relever un défi sur place, puis garder sa photo.'],
   'jeu-3d-luxembourg': ['pont Adolphe, Bock, Vianden et Mullerthal en 3D', 'Visiter en vraie grandeur le pont Adolphe, les casemates du Bock, le château de Vianden et le Mullerthal, bâtir une arche sans colle, sortir d’un labyrinthe.'],
-  'jeu-3d-tour': ['la tour Eiffel en 3D', 'Visiter la tour Eiffel en vraie grandeur : la mesurer avec un bâton et son ombre, comprendre pourquoi un triangle est solide, monter aux trois étages.'],
+  'jeu-3d-tour': ['la tour Eiffel, Paris et La Défense en 3D', 'Visiter la tour Eiffel au milieu du vrai Paris, puis La Défense et la Grande Arche : mesurer avec une règle ou une ombre, comprendre un triangle, un plan, un mur de verre.'],
+  'jeu-ville': ['une ville en 3D pour apprendre', 'Se promener librement dans le vrai centre de Luxembourg ou de Paris en 3D, entrer dans les bâtiments, y trouver des jeux de son âge et relever des défis.'],
   'jeu-spectacle': ['Casse-Noisette raconté aux enfants', 'Avant ou après un spectacle : Casse-Noisette raconté en huit scènes, la comédie musicale expliquée, et sa propre critique à écrire.'],
   'jeu-sports': ['sports du monde, gestes et histoire', 'Huit sports de huit pays à essayer du doigt : l’équilibre, l’élan, la rotation, la glisse ; d’où ils viennent, et ce que veut dire fair-play.'],
   'jeu-karate': ['karaté pour débuter, avec un adulte', 'Le salut, les positions, les coups dans le vide, les blocages et un premier kata, montrés par un personnage en 3D. À faire avec un adulte tout près.'],
