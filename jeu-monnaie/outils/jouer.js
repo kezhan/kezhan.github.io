@@ -120,7 +120,7 @@ async function mesurer(p, R, ou) {
     if (fr && (m = texte.match(/.{0,12}[a-zéèêàùç]'[a-zéèêàœ].{0,6}/i))) out.push('apostrophe droite : « ' + m[0] + ' »');
     if (fr && (m = texte.match(/.{0,10}\d[.]\d\d? ?€/))) out.push('point décimal : « ' + m[0] + ' »');
     if ((m = texte.match(/.{0,10}(undefined|NaN|null|\[object).{0,10}/))) out.push('texte abîmé : « ' + m[0] + ' »');
-    if ((m = texte.match(/\b1 (centimes|euros|pièces)\b|\b[2-9]\d* (centime|euro|pièce)\b(?!s)/))) out.push('accord : « ' + m[0] + ' »');
+    if (fr && (m = texte.match(/\b1 (centimes|euros|pièces)\b|\b[2-9]\d* (centime|euro|pièce)\b(?!s)/))) out.push('accord : « ' + m[0] + ' »');
     return [...new Set(out)];
   });
   r.forEach(x => R.souci(ou + ' : ' + x));
