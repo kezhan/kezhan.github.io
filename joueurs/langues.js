@@ -132,7 +132,7 @@
   function dernier(n) { for (; n && n !== D.body && n !== D.documentElement; n = n.parentNode) if (n.nextSibling) return false; return !!n; }      // la page arrive encore : ce texte n'est peut-être pas fini
   function traiter(e) {
     if (e.nodeType === 3) { if (e.parentNode && !(e.parentNode.nodeType === 1 && etranger(e.parentNode))) texte(e); return; }
-    if (e.nodeType === 1) { if (etranger(e)) return; attributs(e); var l = phrase(e), els, cle, r; if (l) { if (D.readyState === 'loading' && dernier(e)) return;
+    if (e.nodeType === 1) { if (etranger(e)) { if (e.nodeName === 'TEXTAREA' && !e.hasAttribute('lang') && nLire.call(e, 'translate') !== 'no') attributs(e); return; } attributs(e); var l = phrase(e), els, cle, r; if (l) { if (D.readyState === 'loading' && dernier(e)) return;
       els = []; cle = serie(l, els); r = chercher(cle); if (r !== null && balises(r) === balises(cle)) { poser(e, r, l, els); els.forEach(attributs); return; }
       if (l.some(function (x) { var t = typeof x === 'string' ? x : phrase(x) ? 'aa' : francais(x); return /\S/.test(t) && chercher(t) === null; })) { noter('phrase', cle); revenir(e, l); els.forEach(attributs); return; }
     } }
