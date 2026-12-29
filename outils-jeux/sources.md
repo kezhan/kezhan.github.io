@@ -4010,3 +4010,12 @@ Relevé du 29 décembre 2026. **Rien n’a été lu en entier** : le réseau de 
 - **Dans le jeu** : la voiture-école freine à 7 m/s², soit 3,4 m à 25 km/h et 13,8 m à 50 ; les textes officiels donnent environ 15 m à 50 sur route sèche. La réaction mesurée est celle de l’enfant.
 - **Laissé dehors, faute de source claire** : le nombre de questions du vrai examen (le jeu dit « bien plus »), l’orange et la ceinture arrière au Luxembourg.
 - **Les rues** : limites, sens uniques, parkings, feux : © OpenStreetMap contributors (ODbL), par Overture Maps ; calcul : `jeu-ville/outils/code-route.py` puis `code-route.mjs`. Les panneaux des leçons sont posés pour la leçon, sauf où la carte les donne (feu, passage piéton, zone 30, sens interdit). Le jeu dit que les rues sont vraies et que des panneaux ont été posés.
+
+## Les gens que l’on rencontre dans les vrais lieux (`joueurs/rencontres.js`)
+
+Tous les personnages sont imaginés. Lu le 29 décembre 2026 en extraits de recherche, pas en entier :
+
+- **Victor Hugo à Vianden** : du 8 juin au 22 août 1871, dessins et aquarelle du château : [Michelin](https://www.viamichelin.com/maps/tourist-attractions/poi/vianden-9409-92eb537029d7), [Bridgeman](https://bridgemanimages.com/en-US/noartistknown/title/notechnique/asset/169657). Le château relevé « cent ans plus tard » : déjà dans les sources du Luxembourg.
+- **La procession d’Echternach** : le mardi de la Pentecôte, mouchoirs, même air répété, première trace écrite en 1497, peut-être plus ancienne : [Luxembourg](https://luxembourg.public.lu/en/society-and-culture/festivals-and-traditions/echternach-hopping-procession.html), [UNESCO](https://ich.unesco.org/en/RL/the-echternach-procession-00392). La couleur du mouchoir n’est pas confirmée : elle n’est pas dite.
+- **L’axe de Paris** : la Grande Arche est tournée d’environ 6 degrés, d’où « presque » : [Axe historique](https://en.wikipedia.org/wiki/Axe_historique).
+- **De mémoire, non relu** : les mots de politesse, la tête des pigeons, « shalom » et « salam », la « calligraphie », le ciel bleu.
