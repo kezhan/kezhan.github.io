@@ -310,6 +310,7 @@
     d.voix = texte; return d;
   }
   function hm(min) { return Math.floor(min / 60) ? q(Math.floor(min / 60), 'h') + (min % 60 ? NB + q(min % 60, 'min') : '') : q(min, 'min'); }
+  function montre(min) { return Math.floor(min / 60) + NB + 'h' + (min % 60 ? NB + ('0' + min % 60).slice(-2) : ''); }      // l'heure qu'il est : « 9 h 05 » ; hm, lui, écrit une durée : « 1 h 5 min »
   function fig(genre, o, dit) { o.genre = genre; o.dit = dit || 'Regarde bien le dessin, calcule, puis écris ta réponse.'; return o; }
   function pas(r, p, a, b) { return p * ent(r, Math.ceil(a / p), Math.floor(b / p)); }
   function conversion(r, g, u, base, p, a, b) {      // 2,45 m = … cm
@@ -333,11 +334,11 @@
     if (b % 60 === 0) b += 25; if ((b + e) % 60 >= b % 60) e += 60 - (e % 60) - 5; while ((b + e) % 60 >= b % 60 || e % 60 === 0) e -= 5;
     if (n * k % 60 === 0) k = 35; if (c % 60 === 0) c += 5; if (f % 60 >= t % 60) f -= f % 60 - 5; if (t % 60 === 0) t += 25; if ((f - t) % 60 === 0) f += 5;
     return [
-      pb('Bricole commence à scier à ' + hm(a) + '. Il scie pendant ' + q(d, 'min') + '. À quelle heure a-t-il fini\u00a0?', ['h', 'min'], [Math.floor((a + d) / 60), (a + d) % 60], hm(a) + ' + ' + q(d, 'min') + ' = ' + hm(a + d), 'Va d’abord jusqu’à l’heure juste\u00a0: il faut ' + q(60 - a % 60, 'min') + '. Puis ajoute le reste.', 'chrono'),
+      pb('Bricole commence à scier à ' + montre(a) + '. Il scie pendant ' + q(d, 'min') + '. À quelle heure a-t-il fini\u00a0?', ['h', 'min'], [Math.floor((a + d) / 60), (a + d) % 60], montre(a) + ' + ' + q(d, 'min') + ' = ' + montre(a + d), 'Va d’abord jusqu’à l’heure juste\u00a0: il faut ' + q(60 - a % 60, 'min') + '. Puis ajoute le reste.', 'chrono'),
       pb('Un film sur les castors dure ' + q(c, 'min') + '. Combien cela fait-il d’heures et de minutes\u00a0?', ['h', 'min'], [Math.floor(c / 60), c % 60], q(c, 'min') + ' = ' + hm(c), 'Une heure, c’est ' + q(60, 'min') + '. Enlève des paquets de 60.', 'chrono'),
-      pb('L’atelier ouvre à ' + hm(b) + ' et ferme à ' + hm(b + e) + '. Combien de temps reste-t-il ouvert\u00a0?', ['h', 'min'], [Math.floor(e / 60), e % 60], 'de ' + hm(b) + ' à ' + hm(b + e) + ', il y a ' + hm(e), 'De ' + hm(b) + ' à ' + hm(b + 60 - b % 60) + ', il y a ' + q(60 - b % 60, 'min') + '. Continue jusqu’à ' + hm(b + e) + '.', 'porte'),
+      pb('L’atelier ouvre à ' + montre(b) + ' et ferme à ' + montre(b + e) + '. Combien de temps reste-t-il ouvert\u00a0?', ['h', 'min'], [Math.floor(e / 60), e % 60], 'de ' + montre(b) + ' à ' + montre(b + e) + ', il y a ' + hm(e), 'De ' + montre(b) + ' à ' + montre(b + 60 - b % 60) + ', il y a ' + q(60 - b % 60, 'min') + '. Continue jusqu’à ' + montre(b + e) + '.', 'porte'),
       pb('Bricole passe ' + n + ' couches de vernis. Chaque couche sèche en ' + q(k, 'min') + '. Combien de temps de séchage en tout\u00a0?', ['h', 'min'], [Math.floor(n * k / 60), n * k % 60], n + ' × ' + k + ' = ' + n * k + ', et ' + q(n * k, 'min') + ' = ' + hm(n * k), 'Compte d’abord toutes les minutes\u00a0: ' + n + ' fois ' + k + '. Puis enlève des paquets de 60.', 'peinture'),
-      pb('Le gâteau sort du four à ' + hm(f) + '. Il a cuit pendant ' + hm(t) + '. À quelle heure Bricole l’a-t-il mis au four\u00a0?', ['h', 'min'], [Math.floor((f - t) / 60), (f - t) % 60], hm(f) + ' − ' + hm(t) + ' = ' + hm(f - t), 'Recule\u00a0: enlève d’abord ' + q(Math.floor(t / 60), 'h') + ', puis ' + q(t % 60, 'min') + '.', 'gateau')
+      pb('Le gâteau sort du four à ' + montre(f) + '. Il a cuit pendant ' + hm(t) + '. À quelle heure Bricole l’a-t-il mis au four\u00a0?', ['h', 'min'], [Math.floor((f - t) / 60), (f - t) % 60], montre(f) + ' − ' + hm(t) + ' = ' + montre(f - t), 'Recule\u00a0: enlève d’abord ' + q(Math.floor(t / 60), 'h') + ', puis ' + q(t % 60, 'min') + '.', 'gateau')
     ];
   };
   function deuxCotes(r, a, b, c, d) { var x = ent(r, a, b), y; do { y = ent(r, c, d); } while (y >= x); return [x, y]; }
