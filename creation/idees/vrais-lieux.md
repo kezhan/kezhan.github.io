@@ -6,7 +6,7 @@
 
 ![The renders](vrais-lieux.jpg)
 
-*Raw test renders, with nothing retouched. Outlines: © OpenStreetMap contributors. Luxembourg: Administration du cadastre et de la topographie, CC0. Apollo and Discovery: Smithsonian, CC0.*
+*Raw test renders, with nothing retouched. Outlines: © OpenStreetMap contributors. Luxembourg: Administration du cadastre et de la topographie, CC0. Apollo, Discovery and the Flyer: Smithsonian, CC0.*
 
 ## 1. The invented 3D scenes of the site
 
