@@ -1,6 +1,6 @@
 /* « Avec mes briques » : l'accueil (les modèles, les questions), mes briques (on touche, on compte), un modèle à monter en 3D, ses questions (enigmes.js), et la table libre.
  * Les lois des briques : pieces.js ; les modèles : modeles.js ; la 3D : vue.js, chargée seulement quand on ouvre la table ; les dessins plats : dessins.js.
- * « À essayer sur la vraie table » : les essais de joueurs/briques.js, joués par pile.js, balance.js, maison.js, voute.js, robot.js et essais.js (deviner, comprendre, faire en vrai, comparer). ?essai=pile ouvre le sien tout de suite.
+ * « À essayer sur la vraie table » : les essais de joueurs/briques.js, joués par pile.js, balance.js, maison.js, voute.js, part.js, robot.js et essais.js (deviner, comprendre, faire en vrai, comparer). ?essai=pile ouvre le sien tout de suite.
  * Gardé sur l'appareil : briques-v1 { faits: { chien: 1, mur: 1… } } (joueurs.js en fait des points) ; briques-v1-journal { muet, sac: { b24: 6… }, creation: [pièces], vrai: { chien: 1 }, table: { pile: { … } } } (un essai commencé, qui attend d'être fait sur la vraie table).
  * Tout est ouvert, même sans avoir compté ses briques. Le niveau (Joueurs.difficulte), jamais affiché, choisit les mots, l'ordre des modèles, une pièce à la fois ou plusieurs, et la taille des questions. */
 (function () {
@@ -40,7 +40,7 @@
   // la 3D arrive ; en attendant, ou si l'appareil n'en a pas, le dessin plat de « liste » reste là. suite(vue ou null)
   function table(liste, suite) {
     var ici = tour; platDe(vue ? null : liste); if (vue || plat) return suite(vue);
-    attente = attente || import('./vue.js?v=4').then(function (m) { vue = m.creerVue($('#toile'), CALME); }).catch(function (e) { plat = true; $('#toile').hidden = true; $('#coins').hidden = true; if (window.console && !/WebGL/i.test(String(e))) console.warn(e); });
+    attente = attente || import('./vue.js?v=5').then(function (m) { vue = m.creerVue($('#toile'), CALME); }).catch(function (e) { plat = true; $('#toile').hidden = true; $('#coins').hidden = true; if (window.console && !/WebGL/i.test(String(e))) console.warn(e); });
     attente.then(function () { if (ici !== tour) return; if (vue) platDe(null); suite(vue); });
   }
   function platDe(l) { $('#plat').hidden = !l; if (l) $('#plat').innerHTML = D.iso(l); }
@@ -61,7 +61,7 @@
   function calculer() { FAITS = {}; var n = total(); M.liste.forEach(function (m) { var r = n ? K.adapter(m.l, sac, 260) : null, q = n && !r ? K.manque(m.l, sac) : {}; FAITS[m.id] = { r: r, manque: q, il: Object.keys(q).reduce(function (s, t) { return s + q[t]; }, 0) }; }); return M.liste.filter(function (m) { return FAITS[m.id].r; }).length; }
   var ENTREES = { mur: ['Pourquoi un mur se casse ?', [['b24', 0, 0, 0, 0, 'rouge'], ['b24', 4.3, 0, 0, 0, 'rouge'], ['b24', 0, 0, 3, 0, 'orange'], ['b24', 4.3, 0, 3, 0, 'orange']]], deux: ['Deux briques : combien de façons ?', [['b24', 0, 0, 0, 0, 'rouge'], ['b24', 1, 1, 3, 1, 'jaune']]], pont: ['Quel pont porte une pomme ?', [['b22', 0, 0, 0, 0, 'gris'], ['b22', 6, 0, 0, 0, 'gris'], ['b24', 0, 0, 3, 0, 'bleu'], ['b24', 4, 0, 3, 0, 'bleu'], ['b24', 2, 0, 6, 0, 'jaune']]] };
   function piece(a) { return { t: a[0], x: a[1], z: a[2], y: a[3], r: a[4], c: a[5] }; }
-  // dix essais, c'est trop d'un coup : quatre qui vont à l'âge, ceux qui attendent d'être racontés, et les autres d'un toucher
+  // onze essais, c'est trop d'un coup : quatre qui vont à l'âge, ceux qui attendent d'être racontés, et les autres d'un toucher
   var AGE = [['maison', 'balance', 'pyramide', 'boulier'], ['balance', 'robot', 'pile', 'maison'], ['pile', 'voute', 'balance', 'robot']], tousEssais = false;
   function choisis() { var a = AGE[niv], n = 0, l = ESSAIS.slice().sort(function (x, y) { return place(x) - place(y); }); function place(e) { var k = a.indexOf(e.i); return (enCours[e.i] ? -100 : 0) + (k < 0 ? 20 : k) + (memo.faits['e-' + e.i] ? 40 : 0) + ESSAIS.indexOf(e) / 100; } return tousEssais ? l : l.filter(function (e) { return enCours[e.i] || n++ < 4; }).slice(0, Math.max(4, l.filter(function (e) { return enCours[e.i]; }).length)); }
   function accueil() {

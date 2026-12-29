@@ -91,3 +91,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; 
 #scene.nuit { background: radial-gradient(circle at 50% 50%, #3a3f63, #1c2140 80%); }
 .toits .gros[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--or); }
 .tous { justify-self: center; } .tous .ic { width: 20px; height: 20px; transform: rotate(90deg); }
+/* les morceaux d'une brique */
+.frac { display: inline-grid; vertical-align: middle; text-align: center; font-weight: 800; font-size: 19px; line-height: 1.05; } .frac i { font-style: normal; } .frac i:first-child { border-bottom: 2.5px solid currentColor; padding: 0 5px; } .rangees.parts small { display: grid; place-items: center; min-height: 44px; } .rangees.parts small svg { height: 46px; width: 84px; }
+.somme { width: 100%; color: #fff; text-align: center; font-size: 21px; font-weight: 800; } .somme:empty { display: none; }
+@media (max-height: 460px) { .rangees.parts { flex-direction: column; gap: 6px; } .rangees.parts .rangee { grid-template-columns: 60px 34px 44px 44px; align-items: center; padding: 3px 10px; } .rangees.parts small { grid-column: auto; min-height: 44px; } .rangees.parts small svg { height: 38px; width: 60px; } .rangees.parts b { grid-column: auto; } .frac { font-size: 17px; } }

@@ -45,8 +45,9 @@ export function creerVue(toile, calme) {
   }
   const animer = (s, f, fin, retard = 0) => { anims.push({ t: calme ? 0 : -retard, s: calme ? 0 : s, f, fin }); bouge(); };
   function finir() { const a = anims; anims = []; a.forEach(x => { x.f(1); x.fin && x.fin(); }); }
-  function taille() { const r = toile.parentElement.getBoundingClientRect(), W = max(50, Math.round(r.width)), Y = max(50, Math.round(r.height)); if (W === w && Y === h) return; w = W; h = Y; rendu.setPixelRatio(min(2, window.devicePixelRatio || 1)); rendu.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); bouge(); }
-  const guet = new ResizeObserver(taille); guet.observe(toile.parentElement); taille();
+  function taille() { const r = toile.parentElement.getBoundingClientRect(), W = max(50, Math.round(r.width)), Y = max(50, Math.round(r.height)); if (W === w && Y === h) return; w = W; h = Y; rendu.setPixelRatio(min(2, window.devicePixelRatio || 1)); rendu.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); bouge(); return true; }
+  // changer la taille efface la toile : on redessine tout de suite, sinon les briques disparaissent le temps d'une image
+  const guet = new ResizeObserver(() => { if (taille() && vie) { viser(0); rendu.render(scene, cam); } }); guet.observe(toile.parentElement); taille();
 
   /* ---------- les pièces ---------- */
   function vider() { if (bras) { bras.userData.ids.forEach(i => O[i] && bras.remove(O[i])); bras.userData.ids = []; } anims = []; contours = []; tout.clear(); O = []; l = []; extra.clear(); }

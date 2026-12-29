@@ -77,3 +77,9 @@ Refait par `outils/preuves-voute.js`. Aucune histoire racontée ici non plus, ni
 - Le poids d'une pièce suit son volume (une pièce de toit : 65 %). Les vraies sont creuses : c'est proche, pas exact. Le jeu le dit aux parents.
 - Une pièce qui dépasse de plus de la moitié doit tenir par deux plots au moins. La force d'un plot n'est pas mesurée : ni l'usure des pièces, ni un choc.
 - La pomme pèse comme soixante briques de 2 × 4 (150 g à peu près). Que le pont à la brique jaune la porte en vrai n'a pas été essayé ici.
+
+## Une brique en morceaux (ticket H28, 29 décembre 2026)
+
+- Le mot « fraction » : du bas latin *fractio*, « action de briser », de *frangere*, « briser » ; même famille que fracture et fragile (Dictionnaire de l'Académie française, 9e édition, article A9F1478 ; lu dans l'extrait de la recherche).
+- Les façons de couvrir, les défis et les nombres dits : comptés en les essayant tous, `outils/preuves-part.js`.
+- Pas encore essayé avec un enfant ni de vraies briques.
