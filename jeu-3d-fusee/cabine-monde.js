@@ -11,7 +11,7 @@ const FOND = -185.2, SOUS = V(-62, -62, 6);      // le siège du milieu, rangé 
 
 export async function ouvrir(cv, joueur, calme, dire, avance) {
   const rendu = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, 2, 700); scene.background = new THREE.Color('#15130f');
-  const essai = /[?&]net/.test(location.search); let finesse = essai ? 1 : Math.min(devicePixelRatio || 1, 2); rendu.setPixelRatio(finesse);
+  const net = /[?&]net(=[.\d]+)?/.exec(location.search), essai = !!net; let finesse = essai ? +(net[1] || '=1').slice(1) : Math.min(devicePixelRatio || 1, 2); rendu.setPixelRatio(finesse);
   const u = { sans: { value: 0 }, lueur: { value: 1 } }, img = new THREE.TextureLoader(), part = [0, 0, 0, 0, 0, 0], poids = [34, 17, 18, 8, 13, 10], dit = (i, k) => { part[i] = k; if (avance) avance(part.reduce((s, p, j) => s + p * poids[j], 0) / 100); };
   const image = (n, i) => img.loadAsync('textures/cabine-' + n + '.webp').then(t => { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = Math.min(8, rendu.capabilities.getMaxAnisotropy()); dit(i, 1); return t; });
   const [glb, coque, panneau, mots, sieges, tableau] = await Promise.all([cherche('modeles/cabine.glb.gz', k => dit(0, k)), image('coque', 1), image('panneau', 2), image('mots', 3), image('sieges', 4), image('tableau', 5)]), T = { coque, panneau, mots, sieges, milieu: sieges, tableau };
@@ -29,7 +29,7 @@ export async function ouvrir(cv, joueur, calme, dire, avance) {
   const eN = V(0, -.9571, .2898), eH = V(0, .2898, .9571), plaque = (x0, x1, h0, h1, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, h1 - h0), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(1, 0, 0), eH, eN)); m.position.set((x0 + x1) / 2, 0, 0).addScaledVector(eH, (h0 + h1) / 2).addScaledVector(eN, FOND); m.visible = false; scene.add(m); return { m, t, c: c.getContext('2d'), w, h }; };
   const vert = plaque(-31.3, -25.3, 110.3, 120.9, 288, 508), lampes = plaque(-40, -33.6, 110.3, 120.8, 256, 420);
   function montrer(o) {
-    vert.m.visible = !!o; lampes.m.visible = !!(o && o.lampes); if (!o) return; const c = vert.c; c.clearRect(0, 0, vert.w, vert.h); c.fillStyle = '#7dff8e'; c.shadowColor = '#3dff66'; c.shadowBlur = 10; c.textAlign = 'right'; c.font = '800 58px "Baloo 2", monospace';
+    vue0 = '';    vert.m.visible = !!o; lampes.m.visible = !!(o && o.lampes); if (!o) return; const c = vert.c; c.clearRect(0, 0, vert.w, vert.h); c.fillStyle = '#7dff8e'; c.shadowColor = '#3dff66'; c.shadowBlur = 10; c.textAlign = 'right'; c.font = '800 58px "Baloo 2", monospace';
     c.fillText(o.prog, 268, 92); c.textAlign = 'left'; c.fillText(o.verbe, 24, 206); c.textAlign = 'right'; c.fillText(o.nom, 268, 206); c.font = '800 62px "Baloo 2", monospace'; o.lignes.forEach((l, i) => c.fillText(l, 272, 310 + i * 84)); vert.t.needsUpdate = true;
     if (o.lampes) { const l = lampes.c; l.clearRect(0, 0, 256, 420); for (let y = 0; y < 5; y++) for (let x = 0; x < 2; x++) { l.fillStyle = x ? 'rgba(255, 196, 60, .55)' : 'rgba(255, 244, 200, .55)'; l.fillRect(8 + x * 126, 8 + y * 60, 114, 48); } lampes.t.needsUpdate = true; }
   }
@@ -37,7 +37,7 @@ export async function ouvrir(cv, joueur, calme, dire, avance) {
   /* ---------- le regard ---------- */
   let W = 1, H = 1, zone = null, cap = 0, haut = 0, vc = 0, vh = 0, place = 'assis', plan = null, va = false, doigts = new Map(), pince = 0, zoom = 1, appui = null, tic = 0, geste = null;
   const oeil = PLACES.assis.oeil.clone(), q = new THREE.Quaternion(), qb = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), but = V(), proj = V(), mat = new THREE.Matrix4(), HAUT = V(0, 1, 0), A = V(), B = V(); let champ = 60, glisse = null;
-  function dimensions() { W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight; rendu.setSize(W, H, false); if (!zone) zone = { x: 0, y: 0, w: W, h: H }; cam.aspect = W / H; }
+  function dimensions() { vue0 = ''; W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight; rendu.setSize(W, H, false); if (!zone) zone = { x: 0, y: 0, w: W, h: H }; cam.aspect = W / H; }
   // le champ qui convient à la partie de l'écran que le panneau laisse libre : large (l) et haut (h) en centimètres, à la distance d
   const large = () => zone.w / zone.h < 1 ? 88 : 64;
   function viser(p) { if (!p) { e.set(haut, -cap, 0); q.setFromEuler(e); but.copy(PLACES[place].oeil); return large() / zoom; } A.fromArray(p.oeil); B.fromArray(p.vers); mat.lookAt(A, B, HAUT); q.setFromRotationMatrix(mat); but.copy(A); const d = A.distanceTo(B), r = zone.w / zone.h; return borne(2 * Math.atan(Math.max(p.h, p.l / r) / 2 / d) * 180 / Math.PI, 8, 96); }
@@ -66,8 +66,9 @@ export async function ouvrir(cv, joueur, calme, dire, avance) {
     if (fin) { fin.t += dt * 1000; const k = Math.min(1, fin.t / fin.d); bouger(fin.de + (fin.vers - fin.de) * k); if (k === 1) { const f = fin.apres; fin = null; if (f) f(); } }
     poserCamera(calme ? 1 : 1 - Math.exp(-dt * (plan ? 4.2 : 9))); dessiner(dt);
   }
-  let lent = 0, images = 0; function dessiner(dt) { rendu.render(scene, cam); if (dire.image) dire.image(); images++; if (images > 20 && !essai) { lent = lent * .95 + dt * .05; if (lent > .03 && finesse > 1) { finesse = Math.max(1, finesse - .25); lent = 0; images = 0; rendu.setPixelRatio(finesse); dimensions(); } } }      // un téléphone qui peine : moins de points, jamais moins d'images
-  addEventListener('resize', () => { zone = null; dimensions(); }); document.addEventListener('visibilitychange', () => { tic = performance.now(); });
+  // rien n'a bougé : l'image reste, la batterie aussi
+  let lent = 0, images = 0, vue0 = ''; function dessiner(dt) { const v = [...cam.position, ...cam.quaternion, cam.fov, siege, zone.x, zone.y, zone.w, zone.h].map(x => x.toFixed(4)).join(); if (v === vue0) { images = 0; if (dire.image) dire.image(); return; } vue0 = v; rendu.render(scene, cam); if (dire.image) dire.image(); images++; if (images > 20 && !essai) { lent = lent * .95 + dt * .05; if (lent > .03 && finesse > 1) { finesse = Math.max(1, finesse - .25); lent = 0; images = 0; rendu.setPixelRatio(finesse); dimensions(); } } }      // un téléphone qui peine : moins de points, jamais moins d'images
+  addEventListener('resize', () => { zone = null; dimensions(); }); document.addEventListener('visibilitychange', () => { tic = performance.now(); vue0 = ''; });
   cv.addEventListener('webglcontextlost', ev => ev.preventDefault()); cv.addEventListener('webglcontextrestored', () => location.reload());
 
   /* ce que l'on touche : le premier morceau de la cabine sous le doigt */
@@ -76,5 +77,5 @@ export async function ouvrir(cv, joueur, calme, dire, avance) {
   dimensions(); cap = PLACES.assis.cap; haut = PLACES.assis.haut; poserCamera(1);
   return { heros: seul, scene, cam, P, rendu, sousDoigt, bouger, ranger, get siege() { return siege; }, get place() { return place; }, get plan0() { return plan; }, cadre: z => { zone = z; }, plan: p => { plan = p || null; }, gestes: g => { geste = g; },
     asseoir: (ou, c, h) => { place = ou; if (c !== undefined) { cap = c; haut = h; } zoom = 1; }, regarder: p => { const d = V(...p).sub(PLACES[place].oeil); cap = Math.atan2(d.x, -d.z); haut = Math.atan2(d.y, Math.hypot(d.x, d.z)); vc = vh = 0; }, regard: () => [cap, haut],
-    ecran: (x, y, z) => { proj.set(x, y, z).project(cam); return { x: (proj.x + 1) / 2 * W, y: (1 - proj.y) / 2 * H, devant: proj.z < 1 && proj.z > -1 }; }, sec: () => { poserCamera(1); rendu.render(scene, cam); }, lancer: () => { if (!va) { va = true; tic = performance.now(); requestAnimationFrame(image1); } }, montrer, arret: rien, tourner: rien, memeSol: () => true, lueur: v => { u.lueur.value = v; } };
+    ecran: (x, y, z) => { proj.set(x, y, z).project(cam); return { x: (proj.x + 1) / 2 * W, y: (1 - proj.y) / 2 * H, devant: proj.z < 1 && proj.z > -1 }; }, sec: () => { poserCamera(1); rendu.render(scene, cam); }, lancer: () => { if (!va) { va = true; tic = performance.now(); requestAnimationFrame(image1); } }, montrer, arret: rien, tourner: rien, memeSol: () => true, lueur: v => { u.lueur.value = v; vue0 = ''; } };
 }
