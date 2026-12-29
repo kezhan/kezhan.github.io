@@ -126,10 +126,10 @@ const JOUE = {
   async ordonner(page, o) {
     const n = await page.locator('.reserve .carte').count();
     if (FAUTES) {   // on pose tout dans l'ordre affiché (mélangé, donc faux), on vérifie : aide attendue
-      for (let i = 0; i < n; i++) await o.tap('.reserve .carte');
+      for (let i = 0; i < n; i++) { await o.tap('.reserve .carte'); await page.waitForTimeout(360); }   // le jeu ignore exprès un double toucher au même endroit
       await o.tap('.verifier'); await o.attendreAide(o.lieu + ' ordonner');
     }
-    for (let i = 0; i < n; i++) { if (await page.locator('.reserve .carte[data-rang="' + i + '"]').count()) await o.tap('.reserve .carte[data-rang="' + i + '"]'); }
+    for (let i = 0; i < n; i++) { if (await page.locator('.reserve .carte[data-rang="' + i + '"]').count()) { await o.tap('.reserve .carte[data-rang="' + i + '"]'); await page.waitForTimeout(360); } }
     await o.tap('.verifier');
     await page.waitForSelector('.gros.suite'); await o.audit(o.lieu.split(' ')[1] + '-ordre-juste'); await page.waitForTimeout(500); await o.tap('.gros.suite');
   },
