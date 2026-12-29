@@ -1,13 +1,13 @@
 /* Les étages de la tour : où l'on marche, les planchers, les garde-corps, et cinq des objets étranges (l'escalier, les rivets, les boules, la table d'horizon, le thermomètre).
  * Vrai : la hauteur des planchers, le grand vide au milieu du premier étage et son bord de verre, la hauteur d'une marche. Arrangé : les pavillons, la place des objets, les canevas au-dessus du vide. */
-import { THREE, V, borne, toile, tache } from '../joueurs/promenade3d.js?v=6';
-import { objetsDerniers } from './derniers.js?v=2';
-import { objetsParis } from './paris.js?v=1';
+import { THREE, V, borne, toile, tache } from '../joueurs/promenade3d.js?v=7';
+import { objetsDerniers } from './derniers.js?v=3';
+import { objetsParis } from './paris.js?v=2';
 const S = window.Secrets, { sin, cos, abs, min, max, PI, hypot } = Math;
-export const NIVEAUX = [{ nom: 'Le jardin', court: 'Jardin', y: 0 }, { nom: 'Le premier étage', court: '1er', y: 57.67 }, { nom: 'Le deuxième étage', court: '2e', y: 115.77 }, { nom: 'Le sommet', court: 'Sommet', y: 276.72 }, { nom: 'La terrasse du Trocadéro, de l’autre côté de la Seine', court: 'En face', y: 23.6 }];
+export const NIVEAUX = [{ nom: 'Le jardin', court: 'Jardin', y: 0 }, { nom: 'Le premier étage', court: '1er', haut: '57 m', y: 57.67 }, { nom: 'Le deuxième étage', court: '2e', haut: '115 m', y: 115.77 }, { nom: 'Le sommet', court: 'Sommet', haut: '276 m', y: 276.72 }, { nom: 'La terrasse du Trocadéro, de l’autre côté de la Seine', court: 'En face', y: 23.6 }];
 const Y = NIVEAUX.map(n => n.y);
 export const HAUTS = { escalier: V(-49.8, 0, 69), rivets: V(7, Y[1], 27), chute: V(0, Y[2], 8.1), horizon: V(0, Y[3], 8), grandir: V(0, Y[3], -8), maquette: V(5.4, Y[2], 14), peinture: V(-9, Y[1], 26), germain: V(-.6, Y[1], 20.5), pied: V(0, 0, 0), regle: V(3, Y[4], -660), toits: V(9, Y[1], -26), plan: V(8, Y[3], 0) };
-export const ARRIVEES = [null, { p: V(0, Y[1], 32), lacet: PI, tangage: -.06 }, { p: V(0, Y[2], 18), lacet: PI, tangage: -.12 }, { p: V(-7.2, Y[3], 0), lacet: -PI / 2, tangage: -.1 }, { p: V(-1, Y[4], -668), lacet: PI - .17, tangage: .16 }];
+export const ARRIVEES = [null, { p: V(-3.4, Y[1], 34), lacet: PI, tangage: -.06 }, { p: V(-3.4, Y[2], 19.7), lacet: PI, tangage: -.12 }, { p: V(-7.6, Y[3], 0), lacet: -PI / 2, tangage: -.17 }, { p: V(-1, Y[4], -668), lacet: PI - .17, tangage: .16 }];
 export const RECULS = { escalier: V(3, 0, 5), rivets: V(-3, 0, 4.4), chute: V(-1.6, 0, 5), horizon: V(-1.9, 0, -1.2), grandir: V(1.9, 0, 1.2), maquette: V(-1.2, 0, 3), peinture: V(1.4, 0, 3.8), germain: V(1, 0, 3.4), pied: V(.8, 0, 3.6), regle: V(-2, 0, -5), toits: V(-1, 0, -4), plan: V(-.9, 0, -2.2) };
 export const niveau = y => y > 200 ? 3 : y > 80 ? 2 : y > 30 ? 1 : y > 15 ? 4 : 0;
 

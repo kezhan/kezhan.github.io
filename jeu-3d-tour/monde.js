@@ -1,9 +1,9 @@
 /* La tour et ses alentours, en vraie grandeur (1 = un mètre). La tour n'est pas un modèle téléchargé : elle est calculée ici, barre par barre, à partir de ses mesures.
  * Vrai : les hauteurs, l'écart des pieds, les arches, les noms et leur place, la course du soleil. Vrai aussi : la place et le contour des immeubles, des arbres, de la Seine et de ses ponts (ville.js). Arrangé : les façades ; pour voir l'ombre entière, les immeubles se couchent. Les étages où l'on monte : etages.js. */
-import { THREE, V, borne, alea, toile, tache, promenade } from '../joueurs/promenade3d.js?v=6';
-import { NIVEAUX, HAUTS, ARRIVEES, RECULS, niveau, rester, gardes, planchers, objets } from './etages.js?v=4';
-import { charger } from './ville.js?v=1';
-import { monuments } from './paris.js?v=1';
+import { THREE, V, borne, alea, toile, tache, promenade } from '../joueurs/promenade3d.js?v=7';
+import { NIVEAUX, HAUTS, ARRIVEES, RECULS, niveau, rester, gardes, planchers, objets } from './etages.js?v=5';
+import { charger } from './ville.js?v=2';
+import { monuments } from './paris.js?v=2';
 export { THREE };
 const S = window.Secrets, { sin, cos, abs, min, max, PI, hypot } = Math;
 export const LIEUX = { ...HAUTS, ombre: V(24, 0, 112), triangle: V(-26, 0, 108), noms: V(0, 0, 125) }, ARBRE = V(37, 0, 108), DEPART = V(4, 0, 142);
@@ -28,7 +28,7 @@ function charpente() {
   face.forEach(F => { const r = S.ENTRE / 2, n = 30, pt = (k, R) => { const a = PI * k / n, y = 2 + sin(a) * R; return F(cos(a) * R, y, large(y) - .2); }; for (let k = 0; k < n; k++) { p(pt(k, r), pt(k + 1, r), .8); p(pt(k, r + 3.4), pt(k + 1, r + 3.4), .8); p(pt(k, r), pt(k, r + 3.4), .3); p(pt(k, r), pt(k + 1, r + 3.4), .24); p(pt(k + 1, r), pt(k, r + 3.4), .24); }
     [[43.2, 52.4, 14], [106, 113, 8], [146, 149, 4]].forEach(([y0, y1, n2]) => { const a = large(y0) - .1, b = large(y1) - .1; for (let k = 0; k < n2; k++) { const u = -1 + 2 * k / n2, v = u + 2 / n2; p(F(u * a, y0, a), F(v * a, y0, a), .7); p(F(u * b, y1, b), F(v * b, y1, b), .7); treillis(F(u * a, y0, a), F(v * a, y0, a), F(v * b, y1, b), F(u * b, y1, b), .42, y0 < 100); } });
     // les galeries : des montants fins et une main courante
-    [[58.2, 35.3, 40, 4.2], [116.4, 20.4, 26, 3.6], [276.7, 8.2, 12, 2.8]].forEach(([y, d, n2, h]) => { p(F(-d, y + h, d), F(d, y + h, d), .4); p(F(-d, y + 1.1, d), F(d, y + 1.1, d), .16); for (let k = 0; k <= n2; k++) { const u = -d + 2 * d * k / n2; p(F(u, y, d), F(u, y + h, d), .2); } }); });
+    [[58.2, 35.3, 40, 4.2], [116.4, 20.4, 26, 3.6], [276.7, 8.2, 12, 2.8]].forEach(([y, d, n2, h]) => { const haut = y < 200; if (haut) p(F(-d, y + h, d), F(d, y + h, d), .16); p(F(-d, y + 1.1, d), F(d, y + 1.1, d), .07); p(F(-d, y + .6, d), F(d, y + .6, d), .03); for (let k = 0; k <= n2; k++) { const u = -d + 2 * d * k / n2; p(F(u, y, d), F(u, y + (haut && k % (n2 / 2) === 0 ? h : 1.1), d), .05); } }); });
   gardes(p); return l;
 }
 function mailles(l) {
@@ -76,7 +76,7 @@ export async function ouvrir(cv, joueur, calme, dire) {
   ruban = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).translate(.5, .5, 0), new THREE.MeshBasicMaterial({ color: '#ffd23f' })); ruban.visible = false; scene.add(ruban);
   marques = new THREE.Group(); scene.add(marques); matM = new THREE.MeshBasicMaterial({ color: '#7fe0ff', transparent: true, opacity: .4, depthWrite: false });
     reperes = monuments(cite.vers); reperes.add(parapet());
-    return { signes: LIEUX, depart: DEPART, objets: [cite.groupe, laTour, sapin(), reperes], brume: [1100, 5200], etages: true, premiere: { oeil: V(0, 60, 420), regard: V(0, 130, 0) }, ombre: { cadre: { left: -175, right: 175, top: 190, bottom: -230 }, distance: 700, centre: V(0, 150, 0) }, recul: k => RECULS[k] || V(k === 'triangle' ? 2 : -2, 0, 6),
+    return { signes: LIEUX, depart: DEPART, objets: [cite.groupe, laTour, sapin(), reperes], brume: [1100, 5200], etages: true, direct: true, premiere: { oeil: V(0, 60, 420), regard: V(0, 130, 0) }, ombre: { cadre: { left: -175, right: 175, top: 190, bottom: -230 }, distance: 700, centre: V(0, 150, 0) }, recul: k => RECULS[k] || V(k === 'triangle' ? 2 : -2, 0, 6),
       anime: (t, dt, calme) => { haut.temps(dt); const a = max(0, P ? P.oeil() - 20 : 0); scene.fog.near = 1100 + a * 9; scene.fog.far = 5200 + a * 34; if (P) { cite.temps(t, P.vue()); reperes.userData.noms.visible = libreVue && P.ou().y > 40; } if (!calme) tordre(sin(t * 1.7) * (.6 + .4 * sin(t * .5))); }, borner: p => { if (rester(p)) return; const [x0, z0, x1, z1] = cite.T.pres; p.x = borne(p.x, x0 + 3, x1 - 3); p.z = borne(p.z, z0 + 3, z1 - 3); },
       obstacles: (pos, dx, dz, p) => { if (pos.y > 3) return; if (!cite.marche(pos.x, pos.z)) { const x = pos.x - dx * p, z = pos.z - dz * p; if (cite.marche(x, pos.z)) pos.x = x; else if (cite.marche(pos.x, z)) pos.z = z; else { pos.x = x; pos.z = z; } } if (abs(pos.x + 49.8) < 1.35 && pos.z < 68.3 && pos.z > 64) pos.z = 68.3; for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const x = pos.x - sx * PIED, z = pos.z - sz * PIED, b = 14.4; if (abs(x) < b && abs(z) < b) { if (b - abs(x) < b - abs(z)) { pos.x = sx * PIED + (x < 0 ? -b : b); if (abs(dz) < .5) pos.z += (dz < 0 ? -1 : 1) * p; } else { pos.z = sz * PIED + (z < 0 ? -b : b); if (abs(dx) < .5) pos.x += (dx < 0 ? -1 : 1) * p; } } } } };
   });
