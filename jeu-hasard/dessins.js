@@ -110,7 +110,7 @@
   /* ───────── le sac, la roue, les dés ───────── */
   // un sac de 200 sur 220 ; opts.tire : la boule qui vient de sortir
   function placesSac(k) {
-    var rangs = k <= 4 ? [k] : k <= 6 ? [3, k - 3] : k <= 8 ? [4, k - 4] : [4, 4, k - 8], p = [], y = 182, r = k <= 6 ? 21 : 18;
+    var rangs = k <= 3 ? [k] : k === 4 ? [2, 2] : k <= 6 ? [3, k - 3] : k <= 8 ? [4, k - 4] : [4, 4, k - 8], p = [], y = k <= 6 ? 182 : 180, r = k <= 6 ? 21 : 16.5;
     rangs.forEach(function (q, l) { for (var i = 0; i < q; i++) p.push({ x: 100 + (i - (q - 1) / 2) * (r * 2 + 3) + (l % 2 ? 0 : 0), y: y - l * (r * 2 - 1), r: r }); });
     return p;
   }
