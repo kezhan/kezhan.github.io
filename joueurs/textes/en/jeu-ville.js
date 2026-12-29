@@ -1,6 +1,6 @@
 /* The open city (jeu-ville) in English. */
 Langues.textes('en', 'jeu-ville', {
-  "Luxembourg": "Luxembourg", "Paris": "Paris", "Curiomonde": "Curiomonde", "La ville en 3D": "The city in 3D", "La ville arrive…": "The city is on its way…", "Le plan de la ville": "The map of the city",
+  "Luxembourg": "Luxembourg", "Paris": "Paris", "Curiopolis": "Curiopolis", "La ville en 3D": "The city in 3D", "La ville arrive…": "The city is on its way…", "Le plan de la ville": "The map of the city",
   "Archimède": "Archimedes", "Galilée": "Galileo", "Ahmès": "Ahmes", "Le ninja": "The ninja", "Le pharaon": "The pharaoh",
   "J’ai deux glaces. Tu m’en donnes encore une. Combien de glaces ai-je, avant de tout manger ?": "I have two ice creams. You give me one more. How many do I have, before I eat them all?",
   "Trois ! Il m’en faudrait autant de mains.": "Three! I would need as many hands.",

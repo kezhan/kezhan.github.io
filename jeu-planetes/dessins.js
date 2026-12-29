@@ -93,7 +93,7 @@
 
   // Un astre centré en (0, 0), de rayon r. opt.nu : sans le liseré d'autocollant.
   // la photo : son rayon dans l'image (cadre 400 × 400) est de 190 pour tous, sauf Saturne, montrée avec ses anneaux
-  var DEMI = { saturne: 238 }, PHOTOS = { venus: 1, terre: 1, lune: 1, jupiter: 1, saturne: 1, neptune: 1 };
+  var DEMI = { saturne: 238 }, PHOTOS = { venus: 1, terre: 1, lune: 1, jupiter: 1, saturne: 1, neptune: 1, mercure: 1, uranus: 1 };
   function astre(id, r, opt) {
     opt = opt || {};
     if (PHOTOS[id] && !opt.trait) { var q = DEMI[id] || 100 * 200 / 190;

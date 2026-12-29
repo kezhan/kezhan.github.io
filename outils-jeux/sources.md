@@ -4082,6 +4082,8 @@ Toutes sont dans le domaine public (NASA), prises sur Wikimedia Commons et déto
 | Astre | Fichier |
 |---|---|
 | Vénus | [Venus-real color.jpg](https://commons.wikimedia.org/wiki/File:Venus-real_color.jpg) |
+| Mercure | [Mercury in true color.jpg](https://commons.wikimedia.org/wiki/File:Mercury_in_true_color.jpg) |
+| Uranus | [Uranus2.jpg](https://commons.wikimedia.org/wiki/File:Uranus2.jpg) |
 | Terre | [The Earth seen from Apollo 17.jpg](https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg) |
 | Lune | [Moon nearside LRO.jpg](https://commons.wikimedia.org/wiki/File:Moon_nearside_LRO.jpg) |
 | Jupiter | [Jupiter and its shrunken Great Red Spot.jpg](https://commons.wikimedia.org/wiki/File:Jupiter_and_its_shrunken_Great_Red_Spot.jpg) |

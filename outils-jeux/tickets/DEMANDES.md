@@ -139,3 +139,5 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Share with the GeoVision project the realistic buildings made from the same public data, without overloading the game (29 December) | Ticket: only the public sources, nothing copied from the private project |
 | Synchronise real life and the virtual world: the plant, reminders in the game, photograph a plant and learn which one it is (29 December) | Ticket on the real plant in the city |
 | Shopping: photograph the receipt, know what was bought, remind about what will soon expire; perhaps a photo of the fridge later (29 December) | Ticket on the fridge keeper, category H |
+| A name for the city game that sounds good in every language (29 December) | **Curiopolis**: short, no word of one language only, goes with Curiosîles |
+| Link things: zoom out of the city map to the Earth, a button to see inside it, true volcanoes at their true place, then the solar system and the galaxy; show the existing games in the city; several agents if useful (29 December) | GR48, GR57 |

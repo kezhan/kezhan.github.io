@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Joue « Curiomonde » : marcher, entrer, un défi, la course, la voiture, le plan, le bus, le portail, un jeu et le retour.
+/* Joue « Curiopolis » : marcher, entrer, un défi, la course, la voiture, le plan, le bus, le portail, un jeu et le retour.
  *   python3 -m http.server 8123 &      (depuis la racine du site)
  *   node jeu-ville/outils/jouer.js [--captures dossier] [--url http://localhost:8123/jeu-ville/] [--parties gens,maison,auto,plan,petits,lecons1,lecons2,fautes,location,copilote,boutique,resto,rue,rues,trajet,moi]
  * Les parties ne dépendent pas l'une de l'autre ; elles se jouent deux par deux, une minute et demie environ (en deux fois, avec --parties, dans deux terminaux : une minute). Les règles du code sans navigateur : outils/code.js. Code de sortie 1 au moindre souci. */
