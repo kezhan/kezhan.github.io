@@ -61,8 +61,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
-- [D20](tickets/D20.md) Real places 5: Echternach, the abbey and its writing room
-- [D21](tickets/D21.md) Real places 6: the Parthenon, column by column
+- [D22](tickets/D22.md) Real places 7: Notre-Dame de Paris and its island
 - [D14](tickets/D14.md) The island: a real place, one road, a logic
 - [V6](tickets/V6.md) Fewer deployments: collect in pre-prod, go online twice a day
 - [V5](tickets/V5.md) Drapeaux jumeaux : relire les sources en entier, et de vraies photos

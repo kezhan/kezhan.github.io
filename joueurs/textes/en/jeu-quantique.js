@@ -1,6 +1,6 @@
 /* The quantum café (jeu-quantique) in English. */
 Langues.textes('en', 'jeu-quantique', {
-  "Le café quantique": "The Quantum Cafe", "La carte": "The menu", "La carte du café": "The cafe menu", "Lire à voix haute": "Read aloud", "{n} croissants": "{n} croissants", "Ton pari : {x}": "Your bet: {x}",
+  "Le café quantique": "The Quantum Cafe", "La carte": "The menu", "La carte du café": "The cafe menu", "{n} croissants": "{n} croissants", "Ton pari : {x}": "Your bet: {x}",
   "La physique quantique sans formule et sans peur : parier, faire l’expérience, puis comprendre. Les électrons à deux fentes, l’effet tunnel, l’intrication, le message secret, et comment reconnaître une arnaque « quantique ».": "Quantum physics without formulas and without fear: bet, run the experiment, then understand. Electrons and two slits, tunnelling, entanglement, the secret message, and how to spot a “quantum” scam.",
   "La pluie d’électrons": "The electron rain",
   "Je lance des électrons un par un vers un mur percé de deux fentes. Un seul à la fois : personne ne se bouscule.": "I send electrons one by one towards a wall with two slits. Only one at a time: no pushing in the queue.",

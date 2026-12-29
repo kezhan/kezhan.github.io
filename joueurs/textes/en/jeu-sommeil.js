@@ -137,7 +137,7 @@ Langues.textes('en', 'jeu-sommeil', {
   "je devine": "a guess", "je crois": "I think so", "j’en suis sûr": "I’m sure", "Je parie, on regarde": "I bet, let’s look", "Pourquoi ?": "Why?", "C’est solide ?": "Is it solid?", "À quoi ça sert": "What it is for", "Chez toi": "At home", "Pour les curieux": "For the curious",
   "La suivante": "Next one",
 
-  "L’hôtel du loir": "The Dormouse’s Hotel", "Les chambres du loir": "The dormouse’s rooms", "La carte": "The menu", "Lire à voix haute": "Read aloud", "Ton pari : {x}": "Your bet: {x}", "noisette": "hazelnut", "noisettes": "hazelnuts", 
+  "L’hôtel du loir": "The Dormouse’s Hotel", "Les chambres du loir": "The dormouse’s rooms", "La carte": "The menu", "Ton pari : {x}": "Your bet: {x}", "noisette": "hazelnut", "noisettes": "hazelnuts", 
   "{n} noisettes": "{n} hazelnuts", "+ {n} noisettes": "+ {n} hazelnuts", "+ {n} noisette": "+ {n} hazelnut", "− {n} noisettes": "− {n} hazelnuts", "− {n} noisette": "− {n} hazelnut", "Exact": "True", "Sornette": "Nonsense", 
   "Heure": "Time", "{n} h": "{n} h", "{n} h {n2}": "{n}:{n2}", "Il est {n} h": "It is {n}:00", "Il est {n} h {n2}": "It is {n}:{n2}", "La dame vient de boire son café": "The lady has just had her coffee", "Elle a les yeux bien ouverts": "Her eyes are wide open", 
   "Elle repeint la salle de bains": "She is repainting the bathroom", "La salle de bains est finie": "The bathroom is finished", "30 jours, volets fermés": "30 days, shutters closed", "30 jours, volets ouverts le matin": "30 days, shutters open in the morning", 

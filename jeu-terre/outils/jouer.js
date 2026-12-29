@@ -10,7 +10,8 @@ async function ouvrir(nav, l, h, base, o = {}) {
   await p.addInitScript(() => { window.__dit = []; window.__tu = 0; if (window.speechSynthesis) { speechSynthesis.speak = u => __dit.push(u.text); speechSynthesis.cancel = () => { __tu++; }; } }); if (o.avant) await p.addInitScript(o.avant);
   if (o.joueur) { await p.goto(base + 'joueurs/'); await p.evaluate(a => { Joueurs.choisir(Joueurs.creer({ nom: 'Léo', perso: 'renard', couleur: Joueurs.COULEURS[0], age: String(a) }).id); }, o.joueur); }
   await p.goto(base + 'jeu-terre/?graine=' + (o.graine || l) + (o.lent ? '' : '&presse')); await p.waitForFunction('window.Terre');
-  const A = { p, t, c, clic: s => p.locator(s).first().click(), etat: () => p.evaluate(() => { const e = Terre.etat(); return { id: e.id, k: e.k, n: e.n, i: e.i, verrou: e.verrou, occupe: e.occupe, faits: Object.keys(e.faits), fin: e.fin, e: JSON.parse(JSON.stringify(e.e, (k, v) => k === 'img' ? undefined : v)) }; }) };
+  const A = { p, t, c, clic: s => p.locator(s).first().click(), bulle: () => p.evaluate(() => document.querySelector('#bulle').textContent),
+    /* le français du jeu, quelle que soit la langue montrée */ cherche: async nom => p.locator('#outils button').nth(await p.evaluate(nom => [...document.querySelectorAll('#outils button')].findIndex(b => b.textContent.toLowerCase().includes(nom.toLowerCase())), nom)), etat: () => p.evaluate(() => { const e = Terre.etat(); return { id: e.id, k: e.k, n: e.n, i: e.i, verrou: e.verrou, occupe: e.occupe, faits: Object.keys(e.faits), fin: e.fin, e: JSON.parse(JSON.stringify(e.e, (k, v) => k === 'img' ? undefined : v)) }; }) };
   A.regarder = async nom => {      // rien ne déborde, tout se touche, rien n'est caché, et ce qui est écrit est dit
     await p.waitForTimeout(60); const e = await p.evaluate(() => {
       const vus = [...document.querySelectorAll('button, a, input, #scene [data-g]')].filter(x => x.getClientRects().length && !x.closest('#joueurs-pastille')), F = document.querySelector('#feuille:not([hidden])'), l = F ? vus.filter(x => F.contains(x)) : vus, r = x => x.getBoundingClientRect(), nom = x => x.id || x.getAttribute('aria-label') || x.textContent.slice(0, 20), stand = document.body.className === 'e-stand', S = document.querySelector('#scene').getBoundingClientRect();
@@ -21,7 +22,7 @@ async function ouvrir(nav, l, h, base, o = {}) {
   };
   A.regler = (k, v) => p.evaluate(([k, v]) => { const r = document.querySelector('#outils [data-k="' + k + '"]'); r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); }, [k, v]);
   A.repos = () => p.waitForFunction(() => { const e = Terre.etat(); return !e.occupe; }, null, { timeout: 15000 });
-  A.bouton = async nom => { await p.locator('#outils button', { hasText: nom }).first().click(); await A.repos(); };
+  A.bouton = async nom => { await (await A.cherche(nom)).click(); await A.repos(); };
   A.toucher = async g => { const q = await p.evaluate(g => { const r = document.querySelector('#scene [data-g="' + g + '"]').getBoundingClientRect(), s = document.querySelector('#dessin svg').getBoundingClientRect(), h = Math.max(r.top, s.top), b = Math.min(r.bottom, s.bottom); return [s.left + s.width / 2, g === 'c1' ? h + 14 : (h + b) / 2]; }, g); await p.mouse.click(q[0], q[1]); };
   A.attendre = (k, quoi) => p.waitForFunction(k => { const e = Terre.etat(); return e.k >= k && (!e.verrou || e.k === e.n); }, k, { timeout: 6000 }).catch(() => ok(false, t + quoi + ' : l’étape ' + k + ' n’est pas passée'));
   return A;
@@ -37,10 +38,10 @@ const GESTES = {
   immeuble: [0, suite(R('ts', 1), B('Secouer')), suite(R('ts', 2.5), B('Secouer')), suite(B('Poser'), R('ts', 1), B('Secouer'))],
   goutte: [0, B('évaporer'), B('Neiger'), suite(B('Fondre'), B('Couler')), B('mille')], meteo: [0, suite(B('Un jour'), B('Un jour'), B('Un jour')), B('Trente'), suite(R('plus', 2), B('Trente'))],
   glace: [0, R('q', 100)], serre: [0, B('Attendre'), suite(R('g', 78), encore('Attendre')), suite(R('g', 84), encore('Attendre'))],
-  gestes: [0, async A => { await A.bouton('voiture'); ok((await A.etat()).e.rang === 0 && /petit/.test(await A.p.textContent('#bulle')), A.t + 'gestes : un mauvais choix donne une aide'); for (const g of P.GESTES) await A.bouton(g.nom); }, B('éolienne')],
+  gestes: [0, async A => { await A.bouton('voiture'); ok((await A.etat()).e.rang === 0 && /petit/.test(await A.bulle()), A.t + 'gestes : un mauvais choix donne une aide'); for (const g of P.GESTES) await A.bouton(g.nom); }, B('éolienne')],
   baignoire: [0, B('Voir'), suite(R('but', 50), B('Voir'), R('but', 0), B('Voir'))], carotte: [0, R('ka', 20), R('ka', 130), 0, B('Ajouter')],
   plaques: [0, async A => { await glisser(A, 'g', 150, 150); }, suite(B('Gauche'), R('km', 300)), R('km', -300)],
-  roches: [0, async A => { await A.bouton('Empiler'); ok((await A.etat()).e.r === 'granite' && /grains/.test(await A.p.textContent('#bulle')), A.t + 'roches : un geste impossible donne une aide'); await A.bouton('Pluie'); }, B('Empiler'), B('Enfouir'), suite(B('Chauffer'), B('Refroidir'))],
+  roches: [0, async A => { await A.bouton('Empiler'); ok((await A.etat()).e.r === 'granite' && /grains/.test(await A.bulle()), A.t + 'roches : un geste impossible donne une aide'); await A.bouton('Pluie'); }, B('Empiler'), B('Enfouir'), suite(B('Chauffer'), B('Refroidir'))],
   couches: [0, async A => { await A.toucher('c4'); ok((await A.etat()).e.rang === 0, A.t + 'couches : se tromper ne casse rien'); for (const c of ['c1', 'c2', 'c3', 'c4']) await A.toucher(c); }],
   dater: [0, R('t', 704), 0, R('t', 2112)], annee: [0, R('h', 5.5), R('h', 23.2), B('Agrandir')]
 };
@@ -63,7 +64,7 @@ async function partie(nav, l, h, base) {
 /* en vrai temps : le jeu attend la fin d'un geste, on ne relance pas par-dessus, et partir au milieu ne casse rien */
 async function vrai_temps(nav, base) {
   const A = await ouvrir(nav, 390, 844, base, { nom: 'vrai temps ', lent: true }), { p } = A; await p.evaluate(() => Terre.ouvrir('faille')); await A.clic('.parier'); await A.attendre(1, 'faille');
-  for (let i = 0; i < 12 && !(await A.etat()).e.F.seismes.length; i++) { await p.locator('#outils button', { hasText: 'Cinquante' }).click(); await p.waitForTimeout(80); if (!(await A.etat()).e.F.seismes.length) await A.repos(); }
+  for (let i = 0; i < 12 && !(await A.etat()).e.F.seismes.length; i++) { await (await A.cherche('Cinquante')).click(); await p.waitForTimeout(80); if (!(await A.etat()).e.F.seismes.length) await A.repos(); }
   await p.waitForTimeout(700); let e = await A.etat(); ok(e.occupe && e.k === 1, 'le séisme se voit avant la suite'); await p.locator('#outils button').first().click({ force: true }); ok((await A.etat()).e.F.t === e.e.F.t, 'toucher pendant le séisme ne relance pas'); if (D) await p.screenshot({ path: path.join(D, 'faille-seisme.png') }); await A.attendre(2, 'faille');
   await p.evaluate(() => Terre.ouvrir('serre')); await A.clic('.parier'); await A.attendre(1, 'serre'); await p.locator('#outils button').click(); await p.waitForTimeout(500); await A.clic('#maison'); await p.waitForTimeout(400); ok((await A.etat()).id === null, 'partir au milieu');
   await p.evaluate(() => Terre.ouvrir('temps')); await A.clic('.parier'); await A.regler('i', 5); await p.waitForTimeout(150); await A.regler('i', 9); await p.waitForTimeout(900); ok((await A.etat()).k === 1, 'passer sur la bonne réponse ne suffit pas'); await A.regler('i', 5); await A.attendre(2, 'temps');

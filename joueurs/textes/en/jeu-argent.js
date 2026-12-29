@@ -1,6 +1,6 @@
 /* The magpie's counter (jeu-argent) in English. The words of the engine are those of the quantum cafe. */
 Langues.textes('en', 'jeu-argent', {
-  "Le guichet de la pie": "The Magpie’s Counter", "Les guichets": "The counters", "La carte": "The menu", "Lire à voix haute": "Read aloud", "Ton pari : {x}": "Your bet: {x}",
+  "Le guichet de la pie": "The Magpie’s Counter", "Les guichets": "The counters", "La carte": "The menu", "Ton pari : {x}": "Your bet: {x}",
   "L’argent de la vraie vie, sans leçon de morale : parier, faire le calcul en image, puis comprendre. Les intérêts, les dettes, l’inflation, un prêt pour une maison, les petits frais, et comment reconnaître une arnaque.": "Real-life money, without the lecture: bet, watch the sum come to life, then understand. Interest, debts, inflation, a loan for a house, small fees, and how to spot a scam.",
   "La boule de neige": "The snowball",
   "Tu poses 1 000 € chez moi et tu les oublies pendant 40 ans. Je les fais grossir de 5 % par an. C’est un exemple : personne ne peut te promettre 5 % pendant 40 ans, même pas moi, et pourtant j’ai du bagout.": "You leave €1,000 with me and forget about it for 40 years. I make it grow by 5% a year. It is an example: nobody can promise you 5% for 40 years, not even me, and I am a very good talker.",

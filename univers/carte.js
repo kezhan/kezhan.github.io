@@ -14,6 +14,13 @@ var UNIVERS = {
     portail: { nom: 'Porte des Mondes', guide: 'passeur' }, atelier: { nom: 'Atelier des Inventions', guide: 'cheffe' }, place: { nom: 'Place des Fêtes', guide: 'marchand' }
   },
   lieux: {
+    'jeu-ville': ['portail', 'Une vraie ville et des habitants très bavards. On part par où ?'],
+    'jeu-quantique': ['observatoire', 'Au café du chat, on parie avant de regarder. Et parfois, regarder change tout !'],
+    'jeu-argent': ['dojo', 'La pie adore ce qui brille. Sauras-tu garder tes pièces ?'],
+    'jeu-chances': ['dojo', 'Trois portes, une chèvre… Tu gardes ta porte, ou tu changes ?'],
+    'jeu-persuasion': ['place', 'Le renard annonce ses tours avant de les faire. Même prévenu, tu vas voir !'],
+    'jeu-saveurs': ['bourg', 'Huit bras, une cuisine, et une question : pourquoi ça cuit ?'],
+    'jeu-sommeil': ['bourg', 'Chut, l’hôtel est plein ! Que fait ta tête pendant que tu dors ?'],
     'jeu-gazette': ['observatoire', 'Un nombre, ça se récolte ! Prends ton carnet, on part en reportage.'],
     'jeu-foire': ['dojo', 'Mille lancers d’un coup ? Parie d’abord, on regarde après !'],
     'jeu-enquetes': ['jardin', 'Vrai ou faux ? Une détective ne devine pas : elle prouve !'],
@@ -45,7 +52,7 @@ var UNIVERS = {
     'jeu-allemand': ['germania', 'Dans la montagne, on dit « Guten Tag » !'], 'jeu-moulin': ['germania', 'Mon moulin tourne avec les mots. Aide-moi !'], 'jeu-tour-du-monde': ['portail', 'Le grand voyage commence ici. Prends ton passeport !'],
     'jeu-chinois': ['portail', 'Ce passage mène en Chine. Nǐ hǎo !'], 'jeu-france': ['portail', 'La France entière à visiter. En route !'], 'jeu-3d-globe': ['portail', 'Fais tourner le monde, et choisis où aller !'],
     'jeu-frise': ['portail', 'Tire le fil : le monde entier se déroule !'],
-    'jeu-histoire': ['portail', 'Ce passage remonte le temps. N’aie pas peur !'], 'jeu-mythes': ['portail', 'Le rideau se lève : viens jouer les histoires du monde !'], 'jeu-musee': ['portail', 'Soixante œuvres ont perdu leurs couleurs. Tu les réveilles ?'], 'jeu-3d-egypte': ['portail', 'Sable chaud et pyramides de l’autre côté !'], 'jeu-3d-luxembourg': ['portail', 'Un grand pont, des pierres sans colle… Tu viens voir ?'], 'jeu-3d-tour': ['portail', 'Une tour de fer, un bâton tout seul… Pourquoi ?'], 'jeu-3d-chateau': ['portail', 'Un château t’attend, avec ses chevaliers.'],
+    'jeu-histoire': ['portail', 'Ce passage remonte le temps. N’aie pas peur !'], 'jeu-mythes': ['portail', 'Le rideau se lève : viens jouer les histoires du monde !'], 'jeu-musee': ['portail', 'Soixante œuvres ont perdu leurs couleurs. Tu les réveilles ?'], 'jeu-3d-egypte': ['portail', 'Sable chaud et pyramides de l’autre côté !'], 'jeu-3d-luxembourg': ['portail', 'Un grand pont, des pierres sans colle… Tu viens voir ?'], 'jeu-3d-parthenon': ['portail', 'Un temple tout droit… sauf que rien n’y est droit !'], 'jeu-3d-tour': ['portail', 'Une tour de fer, un bâton tout seul… Pourquoi ?'], 'jeu-3d-chateau': ['portail', 'Un château t’attend, avec ses chevaliers.'],
     'jeu-3d-dinos': ['portail', 'Attention où tu marches : il y a des dinosaures !'], 'jeu-3d-ocean': ['portail', 'Retiens ton souffle, on plonge !'], 'jeu-3d-safari': ['portail', 'Les animaux de la savane sont tout près.'],
     'jeu-3d-volcan': ['portail', 'Ça gronde ! Viens voir le volcan.'], 'jeu-lecture': ['ecole', 'Les mots se sont échappés des livres. Attrape-les !'], 'jeu-lettres': ['ecole', 'Chaque lettre a sa voix. Écoute !'],
     'jeu-ecriture': ['ecole', 'Prends ta plume, et suis le trait.'], 'jeu-orthographe': ['ecole', 'Une Ombre a changé des lettres. Corrige-les !'], 'jeu-grammaire': ['ecole', 'Les phrases sont en morceaux. Recollons-les !'],
