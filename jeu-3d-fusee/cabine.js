@@ -3,7 +3,7 @@
  * Gardé : cabine-v1 { faits }, cabine-v1-journal { muet, vus: { boule: 1 } }. */
 import { jouer } from '../joueurs/secrets3d.js?v=5';
 import { VUES } from './cabine-vues.js';
-const S = window.Secrets, $ = id => document.getElementById(id), CLE = 'cabine-v1'; let M = null, E = null, vuePetit = null, tape = null, secretOuvert = false;
+const S = window.Secrets, $ = id => document.getElementById(id), CLE = 'cabine-v1'; let M = null, E = null, vuePetit = null, tape = null, secretOuvert = false, dernier = '';      // dernier : le secret d'où l'on sort, on continue à regarder de son côté
 const N = '#1d2340', DESSINS = {
   siege: `<path d="M8 8v24h24" fill="none" stroke="${N}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 42h20M36 36l6 6-6 6" fill="none" stroke="${N}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -3)"/>`,
   calendrier: `<path d="M5 13h38v22H5zM5 24h38M12.600 13v22M20.200 13v22M27.800 13v22M35.400 13v22" fill="none" stroke="${N}" stroke-width="2.600"/><path d="M21 14l6 9M27 14l-6 9M29 14l6 9M35 14l-6 9M6 25l6 9M12 25l-6 9" stroke="${N}" stroke-width="2.400"/>`,
@@ -50,7 +50,7 @@ function gestes(e) {
   const cube = k => '<svg viewBox="0 0 60 50" aria-hidden="true">' + ['<path d="M15 8v24h26M41 32v10M17 32v10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>', '<path d="M12 9h36v32H12zM12 25h36M26 17h8M26 33h8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>', '<circle cx="20" cy="17" r="7" fill="#fff"/><path d="M9 43q0-16 11-16t11 16" fill="#fff"/><circle cx="42" cy="17" r="7" fill="#fff"/><path d="M33 43q0-16 9-16t11 16" fill="#fff"/>', '<circle cx="30" cy="16" r="8" fill="#fff"/><path d="M16 44q0-18 14-18t14 18" fill="#fff"/>'][k] + '</svg>';
   /* le doigt vise-t-il cette case du calendrier ? la plus proche, si elle est assez près */
   const caseSous = (x, y) => { let m = -1, d = 1e9; for (let i = 0; i < 14; i++) { const p = M.ecran(...S.caseOu(i)), q = Math.hypot(p.x - x, p.y - y); if (q < d) { d = q; m = i; } } const a = M.ecran(...S.caseOu(0)), b = M.ecran(...S.caseOu(1)); return d < Math.max(24, Math.hypot(a.x - b.x, a.y - b.y) * .8) ? m : -1; };
-  let ronds = []; const rond = (i, t) => { const r = document.createElement('b'); r.className = 'rondCase'; r.textContent = t; document.body.append(r); ronds.push([r, S.caseOu(i)]); };
+  let ronds = []; const rond = (i, t) => { const r = document.createElement('b'); r.className = 'rondCase'; r.textContent = t; document.body.append(r); ronds.push([r, S.caseOu(i)]); E.ronds(); };
   E.ronds = () => { for (const [r, p] of ronds) { const q = M.ecran(...p); r.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`; } }; E.effacer = () => { ronds.forEach(r => r[0].remove()); ronds = []; };
 
   return {
@@ -108,9 +108,9 @@ async function ouvrir(cv, joueur, calme, o) {
   const dire = { image: () => { o.image(); if (!M) return; secretOuvert = !$('secret').hidden; placer(); if (E.ronds) E.ronds(); }, tape: (x, y) => { if (secretOuvert && tape) tape(x, y); }, fige: () => !!vuePetit || secretOuvert && !(E.secret && E.secret.id === 'calendrier' && E.niv === 0) };
   let m = null; if (gl()) { try { m = await (await import('./cabine-monde.js')).ouvrir(cv, joueur, calme, dire, avance); } catch (e) { console.warn('3D impossible, on passe aux images : ' + e.message); const c = cv.cloneNode(false); cv.replaceWith(c); cv = c; } }
   if (!m) m = await (await import('./cabine-plat.js')).ouvrir(cv, joueur, calme, dire, avance);
-  m.aller = id => { secretOuvert = true; o.touche(id); }; m.poser = id => { if (m.regarder) m.regarder(m.plat ? 'siege' : S.LISTE.find(s => s.id === id).ou); setTimeout(() => m.aller(id), 0); }; $('entrer').style.background = ''; return m;
+  m.aller = id => { secretOuvert = true; dernier = id; o.touche(id); }; m.poser = id => { if (m.regarder) m.regarder(m.plat ? 'siege' : S.LISTE.find(s => s.id === id).ou); setTimeout(() => m.aller(id), 0); }; $('entrer').style.background = ''; return m;
 }
 const nettoyer = () => { tape = null; if (E.effacer) E.effacer(); E.touches = null; if (M.montrer) M.montrer(null); M.gestes(null); $('debout').hidden = true; vuePetit = null; boite.hidden = true; };
-jouer({ cle: CLE, S, dessins: DESSINS, planche, ouvrir, gestes, vue: vue('accueil'), pret: m => { M = m; semer(); marquer(); $('entrer').addEventListener('click', () => setTimeout(() => { M.asseoir('assis', 0, -.02); libre(); }, 0)); }, nettoyer, occupe: () => !!vuePetit, repos: () => { secretOuvert = false; marquer(); libre(); },
+jouer({ cle: CLE, S, dessins: DESSINS, planche, ouvrir, gestes, vue: vue('accueil'), pret: m => { M = m; semer(); marquer(); $('entrer').addEventListener('click', () => setTimeout(() => { M.asseoir('assis', 0, -.02); libre(); }, 0)); }, nettoyer, occupe: () => !!vuePetit, repos: () => { secretOuvert = false; marquer(); const s = S.LISTE.find(x => x.id === dernier); libre(); if (s) { M.regarder(M.plat ? (M.siege > .5 ? 'coin' : 'siege') : s.ou); M.plan(null); } },
   enPlus: () => `<p class="petits"><b>Petites choses trouvées : ${Object.keys(vus()).length} sur ${S.PETITS.length}</b><br>Elles brillent dans la cabine. Regarde aussi derrière toi !</p>`,
   mots: { plan: 'Les secrets de la cabine', retour: 'Retour dans la cabine', suite: 'Continuer la visite', carnet: 'Mon carnet de bord', ou: 'Que veux-tu chercher ?', revoila: 'Te revoilà à bord ! Glisse pour regarder partout.', marche: 'Glisse pour regarder partout. Touche ce qui brille !', conseil: 'Regarde bien partout : derrière un point d’interrogation, il y a un secret.', trouves: (n, t) => `Te revoilà ! Déjà ${n} ${n > 1 ? 'secrets' : 'secret'} sur ${t}. Chaque secret va aussi plus loin.`, sans: 'La cabine n’a pas pu s’ouvrir. Vérifie la connexion, puis recharge la page.' } });

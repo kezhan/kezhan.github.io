@@ -16,7 +16,7 @@
 | `jeu-3d-egypte`, the Nile and a pyramid | Giza: Khufu's pyramid is already named. Khafre's has an inside we can draw | Give the site its true plan (our map data has Giza) |
 | `jeu-3d-volcan`, an island volcano | Stromboli or Etna, to be chosen with a relief we may use | Keep the cut-open model (it explains one idea); the island around it could be true |
 | `jeu-3d-dinos`, a museum | The Natural History Museum of Luxembourg, in the Grund (its building is in our data) | Real outside; the rooms stay ours, and we say so |
-| `jeu-3d-fusee`, station and Moon | The real Apollo 11 cabin | **First to do**, D19 |
+| `jeu-3d-fusee`, station and Moon | The real Apollo 11 cabin | **Done**, [D19](../../outils-jeux/tickets/D19.md): `jeu-3d-fusee/cabine.html` |
 | `jeu-3d-ocean`, a slice of sea | None | Stays: from the reef to the abyss in one view exists nowhere |
 | `jeu-3d-safari`, four countries on one ring | Four named parks, one per country | Stays one ring; name each stop once its animals are checked there |
 | `jeu-3d-abeilles`, meadow and hive | None | Stays: seen at the size of a bee |
