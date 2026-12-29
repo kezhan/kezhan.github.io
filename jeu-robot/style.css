@@ -227,6 +227,15 @@ body[data-age="4"] .entete { display: none; }
   #indice, #effacer, body[data-age="4"] #indice, body[data-age="4"] #effacer { width: 54px; }
   #partir { font-size: 1.25rem; }
 }
+/* petit téléphone debout : avec une fonction à remplir, il faut deux feuilles ; l'atelier prend plus de place, la planète un peu moins (sinon « Ma fonction » n'a plus de hauteur et la mission est impossible) */
+@media (max-width: 560px) and (max-height: 760px) and (max-aspect-ratio: 1/1) {
+  #atelier:has(#blocFn:not([hidden])) { max-height: 80%; padding: 6px 8px; gap: 5px; }
+  #atelier:has(#blocFn:not([hidden])) #feuille { flex: none; gap: 3px; }
+  #atelier:has(#blocFn:not([hidden])) .suite.racine { padding-top: 5px; padding-bottom: 7px; } #blocFn:not([hidden]) { gap: 3px; min-height: 0; } #fn, #blocFn:not([hidden]) #fn { min-height: 58px; }
+  #atelier:has(#blocFn:not([hidden])) #prog { max-height: 58px; min-height: 58px; } #atelier:has(#blocFn:not([hidden])) #fn { max-height: 58px; }
+  #atelier:has(#blocFn:not([hidden])) .entete h2 { font-size: 1rem; line-height: 1.1; }
+  #atelier:has(#blocFn:not([hidden])) #actions button { height: 46px; }
+}
 /* écran couché mais bas (téléphone tenu en largeur) : l'atelier s'élargit, la feuille à gauche, les blocs et les boutons à droite */
 @media (min-aspect-ratio: 1/1) and (max-height: 520px) {
   :root { --b: 44px; --p: 44px; --atelier: clamp(400px, 56vw, 520px); }
