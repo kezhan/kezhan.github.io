@@ -12,11 +12,11 @@ async function page(nav, plus) { const c = await nav.newContext({ viewport: { wi
 (async () => {
   const srv = await C.serveur(), base = 'http://127.0.0.1:' + srv.address().port + '/', nav = await chromium.launch();
   async function choix() {
-    const p = await page(nav); await p.goto(base + 'jeux/'); ok(await lang(p) === 'fr' && await h1(p) === 'Jeux', 'le français d’abord'); ok(!(await p.evaluate(() => !!window.Langues)), 'en français, le module n’est pas chargé');
+    const p = await page(nav); await p.goto(base + 'jeux/'); ok(await lang(p) === 'fr' && await h1(p) === 'Curiosîles', 'le français d’abord'); ok(!(await p.evaluate(() => !!window.Langues)), 'en français, le module n’est pas chargé');
     await p.goto(base + 'joueurs/'); const ids = await p.evaluate(() => ['Léa', 'Tom'].map((nom, i) => Joueurs.creer({ nom, perso: 'renard', couleur: Joueurs.COULEURS[i], age: '6' }).id)); await p.evaluate(i => Joueurs.choisir(i), ids[0]);
     await p.goto(base + 'jeux/'); const b = p.getByLabel('Choisir la langue').first(), boite = await b.boundingBox(); ok(boite && boite.width >= 44 && boite.height >= 44, 'le drapeau de l’accueil se touche du doigt'); await b.click();
     const l = p.locator('#joueurs-langues .l'); await l.first().waitFor(); ok(await l.count() >= 2, 'le panneau montre les langues'); await p.locator('#joueurs-langues [lang=en] .v').click(); await p.locator('#joueurs-langues [lang=fr] .v').click(); await Promise.all([p.waitForNavigation(), p.locator('#joueurs-langues [lang=en] .l').click()]);
-    await p.waitForTimeout(600); ok(await lang(p) === 'en' && await h1(p) === 'Games', 'l’accueil en anglais : ' + await h1(p)); ok(await p.title() !== '' && !/jeux/i.test(await p.title()), 'le titre de l’onglet : ' + await p.title());
+    await p.waitForTimeout(600); ok(await lang(p) === 'en' && await h1(p) === 'Curiosîles' && /games/.test(await p.title()), 'l’accueil en anglais : ' + await h1(p)); ok(await p.title() !== '' && !/jeux/i.test(await p.title()), 'le titre de l’onglet : ' + await p.title());
     await p.goto(base + 'jeu-train/'); await p.waitForTimeout(500); ok(await lang(p) === 'en', 'le jeu suit le choix de l’accueil'); ok(await p.getByLabel('Choisir la langue').count() + await p.getByLabel('Choose your language').count() > 0, 'le drapeau est aussi dans le jeu');
     await p.evaluate(i => Joueurs.choisir(i), ids[1]); await p.reload(); ok(await lang(p) === 'fr', 'l’autre enfant garde le français'); await p.evaluate(i => Joueurs.choisir(i), ids[0]); await p.reload(); ok(await lang(p) === 'en', 'le premier retrouve l’anglais');
     await p.context().close();

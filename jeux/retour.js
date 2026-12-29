@@ -15,6 +15,11 @@
   }
   window.RETOUR = {noter: noter, venu: venu};
   if (!/\/jeux\/[^\/]*$/.test(location.pathname)) return;
+  try {      // parti d'une maison de la ville ouverte (jeu-ville) : on y retourne, même si le jeu nous a menés ici autrement que par son lien
+    var d = document.referrer.split(/[?#]/)[0], la = location.href.split(/[?#]/)[0].replace(/jeux\/[^\/]*$/, '');
+    if (sessionStorage.getItem('ville-retour') && d.indexOf(la) === 0 && /^(jeu-(?!ville\/)|cartes\/|joueurs\/)/.test(d.slice(la.length))) { location.replace('../jeu-ville/'); return; }
+    sessionStorage.removeItem('ville-retour'); sessionStorage.removeItem('ville-la');      // venu exprès au sommaire : on a quitté la ville
+  } catch (e) { /* mémoire refusée */ }
   var v = venu();
   if (v && v.de === 'academia') location.replace('../academia/?retour');      // parti à pied d'une île d'Académia, ou de sa carte (academia/js/passages.js)
   if (v && v.de === 'village') location.replace('../ile-des-jeux/village/');      // parti d'une porte du village (ile-des-jeux/village/village.js)

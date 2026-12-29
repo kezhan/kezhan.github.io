@@ -814,8 +814,16 @@
 
   if (S && /\/jeux\/(?:[\w-]+\.html)?$/.test(location.pathname)) document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href*="jeu-"]'); if (a) a.href = adresse(a.href); }, true);
   if (S && JEU && PORTE) entrees();
-  // venu de la ville ouverte (jeu-ville) : « ← Jeux » ramène dans la maison d'où l'on est parti
-  try { if (/\/jeux\/|\/jeu-ville\//.test(location.pathname)) { if (/\/jeux\//.test(location.pathname)) sessionStorage.removeItem('ville-retour'); } else if (sessionStorage.getItem('ville-retour')) window.addEventListener('load', function () { document.querySelectorAll('a[href$="/jeux/"]').forEach(function (a) { a.href = ICI + '../jeu-ville/'; [].forEach.call(a.childNodes, function (n) { if (n.nodeType === 3 && /Jeux|Games/.test(n.data)) n.data = n.data.replace(/(Tous les )?[Jj]eux|(All the )?[Gg]ames/, langue() === 'en' ? 'The city' : 'La ville'); }); }); }); } catch (e) { /* mémoire refusée : le chemin habituel */ }
+  // venu de la ville ouverte (jeu-ville) : toute sortie vers le sommaire ramène dans la ville, là où l'on était. Au toucher, donc aussi pour un lien créé plus tard ; jeux/retour.js rattrape le reste
+  try {
+    if (/\/jeux\//.test(location.pathname)) { if (!/\/jeux\/(index\.html|noel\.html)?$/.test(location.pathname)) { sessionStorage.removeItem('ville-retour'); sessionStorage.removeItem('ville-la'); } }      // les deux sommaires : jeux/retour.js s'en charge, après avoir regardé d'où l'on vient
+    else if (!/\/jeu-ville\//.test(location.pathname) && sessionStorage.getItem('ville-retour')) {
+      var versJeux = function (a) { return a && /\/jeux\/(index\.html|noel\.html)?$/.test(a.pathname || '') && a.origin === location.origin; }, enVille = function (a) { a.href = ICI + '../jeu-ville/'; }, prevu = 0;
+      document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (versJeux(a)) enVille(a); }, true);
+      var nommer = function () { prevu = 0; document.querySelectorAll('a[href]').forEach(function (a) { if (!versJeux(a)) return; enVille(a); if (a.getAttribute('aria-label')) a.setAttribute('aria-label', langue() === 'en' ? 'Back to the city' : 'Retour à la ville'); (function lire(o) { [].forEach.call(o.childNodes, function (n) { if (n.nodeType === 1) lire(n); else if (n.nodeType === 3 && /[Jj]eux|[Gg]ames/.test(n.data)) n.data = n.data.replace(/((Tous )?[Ll]es )?(autres )?[Jj]eux|((All )?[Tt]he )?(other )?[Gg]ames/, langue() === 'en' ? 'The city' : 'La ville'); }); })(a); }); };
+      window.addEventListener('load', function () { nommer(); if (window.MutationObserver) new MutationObserver(function () { if (!prevu) prevu = setTimeout(nommer, 250); }).observe(document.body, { childList: true, subtree: true }); });
+    }
+  } catch (e) { /* mémoire refusée : le chemin habituel */ }
   // un jeu sans porte d'entrée (le dojo, le cahier…) : le visage du joueur se pose à côté du bouton « Jeux »
   if (S && JEU && PORTE) window.addEventListener('load', function () { setTimeout(function () {
     var r = document.getElementById('retour'), j = actif(), b; if (!r || document.querySelector('[data-entree]')) return;
