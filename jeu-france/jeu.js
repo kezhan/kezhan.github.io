@@ -114,7 +114,7 @@
       .replace(/ − /g, ' moins ').replace(/ \+ /g, ' plus ').replace(/ × /g, ' fois ').replace(/ ÷ /g, ' divisé par ').replace(/ = /g, ' égale ');
   }
   function nouvelleParole(texte) {
-    var u = new window.SpeechSynthesisUtterance(oral(texte).replace(/[…\u202f\u00a0«»]/g, ' ')); u.lang = LG === 'en' ? 'en-GB' : 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.92; return u;
+    var u = new window.SpeechSynthesisUtterance(oral(texte).replace(/[…\u202f\u00a0«»]/g, ' ')); u.lang = 'fr-FR'; /* toujours : joueurs/langues.js traduit la phrase et prend la voix de la langue */ if (voix) u.voice = voix; u.rate = 0.92; return u;
   }
   function taire() { parole.u = null; parole.suite = null; parole.finie = true; try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* rien */ } }
 

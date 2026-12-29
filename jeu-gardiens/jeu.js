@@ -60,7 +60,7 @@
   function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* rien */ } }
   function dire(texte, force, ensuite) {   // ensuite : la phrase attend la fin de la précédente au lieu de la couper
     if (memo.muet || document.hidden || !(window.speechSynthesis) || !texte || (age !== '4' && !force)) return;
-    try { if (!ensuite) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texte.replace(/’/g, "'").replace(/\u00a0/g, ' ')); u.lang = LG === 'en' ? 'en-GB' : 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.9; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) { /* rien */ }
+    try { if (!ensuite) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(texte.replace(/’/g, "'").replace(/\u00a0/g, ' ')); u.lang = 'fr-FR'; /* toujours : joueurs/langues.js traduit la phrase et prend la voix de la langue */ if (voix) u.voice = voix; u.rate = 0.9; u.pitch = 1.1; speechSynthesis.speak(u); } catch (e) { /* rien */ }
   }
 
   /* ---------- La fête : des feuilles qui tombent ---------- */

@@ -166,7 +166,7 @@
     try {
       speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(LG === 'fr' ? String(txt).replace(/<[^>]+>/g, '').replace(/[«»]/g, '') : String(txt));
-      u.lang = LG === 'en' ? 'en-GB' : 'fr-FR'; u.rate = 0.92; u.pitch = 1.08; if (voix) u.voice = voix;
+      u.lang = 'fr-FR'; /* toujours : joueurs/langues.js traduit la phrase et prend la voix de la langue */ u.rate = 0.92; u.pitch = 1.08; if (voix) u.voice = voix;
       // la musique attend la vraie fin de la phrase ; si aucune voix ne commence, ou si la fin n'est jamais annoncée, on continue quand même
       u.onstart = function () { parti = true; };
       if (puis) { u.onend = fin; u.onerror = fin; aLHeure(function () { if (!parti) fin(); }, 2000); aLHeure(fin, 3000 + 120 * txt.length); }

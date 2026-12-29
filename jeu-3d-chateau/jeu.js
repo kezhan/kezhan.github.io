@@ -67,7 +67,7 @@ function dire(t, garde = true) {
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(t.replace(/[«»]/g, ''));
-    u.lang = LG === 'en' ? 'en-GB' : 'fr-FR'; u.rate = .95;
+    u.lang = 'fr-FR'; /* toujours : joueurs/langues.js traduit la phrase et prend la voix de la langue */ u.rate = .95;
     const voix = speechSynthesis.getVoices().filter(v => v.lang.slice(0, 2).toLowerCase() === LG), v = (LG === 'en' && voix.find(v => /GB/i.test(v.lang))) || voix[0];
     if (v) u.voice = v;
     speechSynthesis.speak(u);

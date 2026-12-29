@@ -138,7 +138,7 @@
       var t = texte.replace(/[\u00a0\u202f]/g, ' ');      // les signes et les unités en toutes lettres ; dans une autre langue, son fichier de textes s'en charge (prononcer)
       if (LG === 'fr') t = t.replace(/−\s?/g, 'moins ').replace(/÷/g, 'divisé par').replace(/ ?\((°C|mm|hPa)\)/g, '').replace(/°C/g, 'degrés').replace(/(\d) mm(?![\wÀ-ÿ])/g, '$1 millimètres').replace(/(\d) km\/h/g, '$1 kilomètres à l’heure').replace(/km\/h/g, 'kilomètres à l’heure').replace(/(\d) km(?![\wÀ-ÿ])/g, '$1 kilomètres').replace(/hPa/g, 'hectopascals');
       var u = new SpeechSynthesisUtterance(t);
-      u.lang = LG === 'en' ? 'en-GB' : 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.92; speechSynthesis.speak(u);
+      u.lang = 'fr-FR'; /* toujours : joueurs/langues.js traduit la phrase et prend la voix de la langue */ if (voix) u.voice = voix; u.rate = 0.92; speechSynthesis.speak(u);
     } catch (e) {}
   }
   function taire() { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }

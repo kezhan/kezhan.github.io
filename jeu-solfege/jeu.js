@@ -151,7 +151,7 @@ function dire(html, fin) {
   try {
     speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(txt), parti = false;
-    u.lang = LG === 'en' ? 'en-GB' : 'fr-FR'; u.rate = 0.9; u.pitch = 1.08; if (voix) u.voice = voix;
+    u.lang = 'fr-FR'; /* toujours : joueurs/langues.js traduit la phrase et prend la voix de la langue */ u.rate = 0.9; u.pitch = 1.08; if (voix) u.voice = voix;
     u.onstart = function () { parti = true; if (voixEtat !== 'oui') { voixEtat = 'oui'; majVoix(); } };
     u.onend = u.onerror = suite;
     if (sansFrancais) { suite(); return; }                    // pas de voix française : on ne fait pas lire du français par une voix étrangère

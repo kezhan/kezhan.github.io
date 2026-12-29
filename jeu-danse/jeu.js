@@ -11,8 +11,8 @@ const j = JR && JR.possible && JR.actif() || { perso: 'renard', couleur: '#2f8fd
 /* ---------- la voix ; « dernier » : ce que le bouton « Réécouter » redit ---------- */
 let dernier = '', entree = true;
 const liste = l => l.map((x, i) => (i && i === l.length - 1 ? 'Ou : ' : '') + String(x).replace(/[.\s]*$/, '') + (/[?!…]\s*$/.test(x) ? '' : '.')).join(' ');      // des choix écrits, dits à voix haute
-let voix = null; function choisir() { try { voix = speechSynthesis.getVoices().filter(v => /^fr/i.test(v.lang))[0] || null; } catch (e) { /* pas de voix */ } } choisir(); try { speechSynthesis.addEventListener('voiceschanged', choisir); } catch (e) { /* vieux navigateur */ }
-function taire() { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } } function dire(t) { if (t) dernier = t; taire(); if (memo.muet || document.hidden || !window.SpeechSynthesisUtterance || !t) return; try { const u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.96; speechSynthesis.speak(u); } catch (e) { /* on lit */ } }
+const LG = window.Langues && Langues.active ? Langues.langue : 'fr'; let voix = null; function choisir() { try { voix = speechSynthesis.getVoices().filter(v => v.lang.slice(0, 2).toLowerCase() === LG).sort((a, b) => /GB|FR/.test(b.lang) - /GB|FR/.test(a.lang))[0] || null; } catch (e) { /* pas de voix */ } } choisir(); try { speechSynthesis.addEventListener('voiceschanged', choisir); } catch (e) { /* vieux navigateur */ }
+function taire() { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } } function dire(t) { if (t) dernier = t; taire(); if (memo.muet || document.hidden || !window.SpeechSynthesisUtterance || !t) return; try { const u = new SpeechSynthesisUtterance(t); u.lang = 'fr-FR'; /* toujours : joueurs/langues.js traduit la phrase et prend la voix de la langue */ if (voix) u.voice = voix; u.rate = 0.96; speechSynthesis.speak(u); } catch (e) { /* on lit */ } }
 
 /* ---------- la scène : un studio clair, un miroir de fenêtres, une barre ---------- */
 const toile = $('#toile'); let R3, S3, cam, lampe, K, pose = D.DEBOUT, vueA = 0.25, vueV = 0.25, centre = new THREE.Vector3(0, 0.92, 0);

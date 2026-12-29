@@ -69,6 +69,8 @@ const nu = t => t.replace(/^[\s.,:;!?()«»–—-]+|[\s.,:;!?()«»–—-]+$/g
 
 function controler(l, n) {
   const x = lire(l, n), non = [], cles = Object.keys(x.mots).map(propre), P = x.plus, F = fichiersDe(n, P), sansGras = t => P.gras ? t.split(P.gras).join('') : t, tout = code(F).map(o => P.gras ? { f: o.f, t: propre(sansGras(o.t)), vu: o.vu } : o).filter(o => o.t), corps = tout.map(o => o.t).join('\n').toLowerCase() + '\n' + propre(sansGras(F.map(f => fs.readFileSync(path.join(R, f), 'utf8')).join('\n'))).toLowerCase().replace(/\\u00a0|\\u202f/g, ' ').replace(/ +/g, ' ').replace(/\\’/g, '’');
+  // la voix : joueurs/langues.js ne traduit que ce qu'un jeu annonce en français ; « u.lang = en-GB » ferait lire le français par une voix anglaise
+  for (const f of F) if (/\.lang\s*=\s*LG\b/.test(fs.readFileSync(path.join(R, f), 'utf8'))) non.push('la voix reçoit une phrase française et une langue étrangère (laisser u.lang à fr-FR) : ' + f);
   const dejaVu = {}; for (const m of x.src.matchAll(/^\s*("(?:[^"\\]|\\.)*")\s*:/gm)) { const k = propre(JSON.parse(m[1])); if (dejaVu[k]) non.push('écrit deux fois : « ' + k + ' »'); dejaVu[k] = 1; }
   const dites = new Set(cles.filter(k => /<\d/.test(k)).map(k => k.replace(/<\/?\d+\/?>/g, '')));      // la même phrase sans son gras, pour la voix
   for (const k0 of Object.keys(x.mots)) {

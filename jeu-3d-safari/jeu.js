@@ -92,7 +92,7 @@ function dire(t, garde = true) {
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(LG === 'fr' ? t.replace(/[«»]/g, '').replace(/PAS/g, 'pas') : t);
-    u.lang = LG === 'en' ? 'en-GB' : 'fr-FR'; u.rate = .95;
+    u.lang = 'fr-FR'; /* toujours : joueurs/langues.js traduit la phrase et prend la voix de la langue */ u.rate = .95;
     const l = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().indexOf(LG) === 0), v = l.find(v => /GB/.test(v.lang)) || l[0];
     if (v) u.voice = v;
     speechSynthesis.speak(u);
