@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#bcdcf2">
 <link rel="icon" href="data:,">
 <link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <link rel="modulepreload" href="../ile-des-jeux/lib/three.module.min.js">
 <link rel="modulepreload" href="monde.js?v=3">
 </head>
@@ -27,6 +27,7 @@
 </header>
 
 <button type="button" id="mini" aria-label="Le plan de la ville" hidden><canvas id="miniToile" width="280" height="280"></canvas><i></i></button>
+<button type="button" id="rue" aria-label="La rue où je suis" hidden><span id="rueNom" translate="no"></span></button>
 <div id="chrono" hidden><b id="chronoTemps"></b><span id="chronoTexte"></span><button type="button" id="chronoStop" aria-label="Arrêter">×</button></div>
 <div id="manche" hidden aria-hidden="true"><i></i></div>
 <nav id="gestes" hidden>
@@ -76,7 +77,7 @@
 <script src="../ile-des-jeux/jeux.js"></script>
 <script src="../jeux/monde.js"></script>
 <script src="voix.js?v=2"></script>
-<script type="module" src="jeu.js?v=5"></script>
+<script type="module" src="jeu.js?v=6"></script>
 <noscript><p class="panneau">Ce jeu a besoin de JavaScript.</p></noscript>
 </body>
 </html>

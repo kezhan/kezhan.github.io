@@ -109,7 +109,7 @@ window.LANGUES = {
       "jeu-train/": ["jeu-train"],
       "jeu-tresor/": ["jeu-tresor"],
       "jeu-village/": ["jeu-village"],
-      "jeu-ville/": ["jeu-ville","jeux","accueil","rencontres"],
+      "jeu-ville/": ["jeu-ville","jeux","accueil","rencontres","rues-ville"],
       "jeu-vivant/": ["jeu-vivant"],
       "jeux/": ["accueil","jeux","defis"],
       "joueurs/": ["page-joueurs","missions","defis","jeux"],
@@ -236,6 +236,7 @@ window.LANGUES = {
       "page-missions",
       "page-parents",
       "rencontres",
+      "rues-ville",
       "secrets3d"
     ]
   }
