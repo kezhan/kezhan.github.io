@@ -277,7 +277,7 @@ window.ILE_DES_JEUX = {
     {dossier: 'jeu-plante', titre: "Ma plante à moi", quartier: 'sciences',
      texte: "S’occuper d’une vraie plante : regarder ses feuilles, toucher la terre, décider s’il faut l’arroser, la photographier et la voir grandir. Avec un docteur des plantes et quatre essais à faire en vrai.",
      apercu: '../jeux/apercus/jeu-plante.jpg'},
-    {dossier: 'jeu-ville', titre: "La ville ouverte", quartier: 'monde',
+    {dossier: 'jeu-ville', titre: "Curiomonde", quartier: 'monde',
      texte: "Une vraie ville en 3D, à explorer librement, à pied ou en voiture : le centre de Luxembourg, et Paris par le portail. Chaque maison ouvre les jeux de son âge, et les passants lancent des défis, jusqu’à la physique quantique.",
      apercu: '../jeux/apercus/jeu-ville.jpg'},
     {dossier: 'jeu-3d-luxembourg', titre: "Le Luxembourg en vrai", quartier: 'monde',

@@ -28,10 +28,10 @@
     ['s:incertitude', 'j:jeu-quantique', 'Serre la lumière dans une fente très mince : elle s’étale. On ne peut pas fixer à la fois l’endroit et la direction.', ''],
     ['s:polariseurs', 'j:jeu-quantique', 'Deux lunettes croisées, c’est tout noir. Glisse une troisième lunette au milieu : la lumière revient, car chaque verre la tourne.', ''],
     ['f:plan', 'j:jeu-ville', 'Ta chambre vue par un oiseau, c’est un plan. Une ville aussi : à toi de retrouver la rue où tu marches.', ''],
-    ['j:jeu-ville', 'j:jeu-3d-tour', 'Dans la ville ouverte, on cherche son chemin entre les maisons. En haut de la tour, on voit d’un coup comment les rues se rejoignent.', ''],
+    ['j:jeu-ville', 'j:jeu-3d-tour', 'Dans Curiomonde, on cherche son chemin entre les maisons. En haut de la tour, on voit d’un coup comment les rues se rejoignent.', ''],
     ['j:jeu-3d-notredame', 's:paquets', 'Sur la façade, 28 rois se comptent par paquets de sept : quatre fois sept, et personne n’est oublié.', ''],
     ['j:jeu-3d-notredame', 's:aigu', 'Dans la tour, la plus grande cloche tremble lentement : sa voix est la plus grave.', ''],
-    ['j:jeu-ville', 'j:jeu-3d-luxembourg', 'Les rues de la ville ouverte et les lieux du Luxembourg viennent de vraies cartes : tu peux les reconnaître en te promenant.', ''],
+    ['j:jeu-ville', 'j:jeu-3d-luxembourg', 'Les rues de Curiomonde et les lieux du Luxembourg viennent de vraies cartes : tu peux les reconnaître en te promenant.', ''],
     /* ---------- écrire, lire, la musique, la lumière et le vivant (E4) ---------- */
     ['s:vingtsix', 'h:alphabet', 'Une tête de bœuf est devenue un A : le dessin a perdu ses yeux, mais le signe sert encore dans presque tous nos mots.', ''],
     ['s:rebus', 'v:boeuf', 'La scie du rébus ne coupe rien, et le bœuf du A ne laboure plus : tous deux ont laissé leur corps et gardé un son.', ''],
