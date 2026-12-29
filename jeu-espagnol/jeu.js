@@ -59,6 +59,18 @@
     fete: function () { [523, 659, 784, 659, 784, 1047, 1319].forEach(function (f, i) { note(f, i * 0.13, 0.6, 0.2, 'triangle'); }); }
   };
 
+  // ---------- une autre langue que le français (joueurs/textes/) : une phrase où l'espagnol est cité se traduit entière, l'espagnol entre {accolades}, puis se remet en gras ----------
+  function autre() { return !!(window.Langues && Langues.active); }
+  function traduit(t) { return autre() ? Langues.t(String(t)) : String(t); }
+  function tr(h) {
+    if (!autre() || !/«|<b lang="es">/.test(h)) return h;
+    var k = String(h).replace(/«\u00a0<b lang="es">([^<]*)<\/b>\u00a0»|<b lang="es">([^<]*)<\/b>/g, function (x, a, b) { return '{' + (a || b) + '}'; }); if (!Langues.sait(k)) return h;
+    return '<span translate="no">' + Langues.t(k).replace(/\{([^{}]+)\}/g, '“<b lang="es">$1</b>”') + '</span>';
+  }
+  function special(quoi, t) { return autre() ? '<span translate="no">' + Langues.t(quoi + ' : ' + t) + '</span>' : t; }      // un mot qui se traduit autrement ici : le piège d'un faux ami, une durée
+  function sonne(t) { return autre() ? String(t).replace(/[^\s,.!?¡¿…]+/g, function (x) { return Langues.t('son : ' + x); }) : t; }      // la prononciation, mot par mot
+  function langueDite() { var f = window.LANGUES && LANGUES.langues[Langues.langue]; return f && f.voix || 'aucune'; }      // la voix des consignes, dans la langue choisie ; aucune pour une langue que l'appareil dit mal
+
   // ---------- voix : l'espagnol avec une voix espagnole, les consignes avec une voix française ----------
   var synth = null, voixEs = null, voixFr = null, nbVoix = 0, voixSures = false;
   try { synth = (window.speechSynthesis && window.SpeechSynthesisUtterance) ? window.speechSynthesis : null; } catch (e) { }
@@ -66,7 +78,7 @@
   function choisirVoix() {
     var v = []; try { v = (synth && synth.getVoices()) || []; } catch (e) { }
     function trouve(regs) { var i, j; for (i = 0; i < regs.length; i++) for (j = 0; j < v.length; j++) if (regs[i].test(codeLangue(v[j].lang))) return v[j]; return null; }
-    nbVoix = v.length; voixEs = trouve([/^es-ES/i, /^es-(MX|US|419)/i, /^es/i]); voixFr = trouve([/^fr-FR/i, /^fr/i]);
+    nbVoix = v.length; voixEs = trouve([/^es-ES/i, /^es-(MX|US|419)/i, /^es/i]); voixFr = autre() ? trouve([new RegExp('^' + langueDite(), 'i'), new RegExp('^' + Langues.langue, 'i')]) : trouve([/^fr-FR/i, /^fr/i]);
     if (nbVoix) voixSures = true;
     majVoix();
   }
@@ -97,9 +109,9 @@
       parts.forEach(function (q) {
         if (!q || !q.t) return;
         var es = q.l === 'es', voix = es ? voixEs : voixFr;
-        if (!voix && (es || nbVoix > 0)) return;            // pas de voix espagnole connue : le silence (le mot est écrit), jamais une voix française qui lit de l'espagnol
-        var u = new SpeechSynthesisUtterance(q.t);
-        u.lang = voix ? codeLangue(voix.lang) : (es ? 'es-ES' : 'fr-FR'); if (voix) u.voice = voix; u.rate = es ? 0.8 : 0.95; u.pitch = 1.15;
+        if (!voix && (es || nbVoix > 0 || autre() && langueDite() === 'aucune')) return;            // pas de voix espagnole connue : le silence (le mot est écrit), jamais une voix française qui lit de l'espagnol
+        var u = new SpeechSynthesisUtterance(es || q.deja ? q.t : traduit(q.t));
+        u.lang = voix ? codeLangue(voix.lang) : (es ? 'es-ES' : autre() ? langueDite() : 'fr-FR'); if (voix) u.voice = voix; u.rate = es ? 0.8 : 0.95; u.pitch = 1.15;
         reste++; if (q.e) u.onstart = function () { surligne(q.e); };
         u.onend = u.onerror = function () { if (q.e) surligne(null); reste--; if (reste <= 0) parle(false); };
         synth.speak(u);
@@ -139,23 +151,24 @@
   }
   function lisible(el, carteEl) {      // les morceaux à dire d'un bout d'écran, dans l'ordre
     var l = [];
-    function pousse(t, langue) { t = t.replace(/[«»]/g, ' ').replace(/\s+/g, ' ').trim(); if (!/[a-zà-ÿ0-9]/i.test(t)) return; var d = l[l.length - 1]; if (d && d.l === langue && !carteEl) d.t += (langue === 'es' && /[a-zà-ÿ]$/i.test(d.t) ? ', ' : ' ') + t; else l.push({ t: t, l: langue, e: carteEl }); }
-    (function va(n, es, glose) {
+    function pousse(t, langue) { t = t.replace(/[«»“”]/g, ' ').replace(/\s+/g, ' ').trim(); if (!/[a-zà-ÿ0-9]/i.test(t)) return; var d = l[l.length - 1]; if (d && d.l === langue && !carteEl) d.t += (langue === 'es' && /[a-zà-ÿ]$/i.test(d.t) ? ', ' : ' ') + t; else l.push({ t: t, l: langue, e: carteEl, deja: autre() }); }
+    (function va(n, es, glose, deja) {
       if (n.nodeType === 3) {
+        if (autre()) { pousse(es || deja || !/[a-zà-ÿ]/i.test(n.data) ? n.data : traduit(n.data.trim()), es ? 'es' : 'fr'); return; }
         if (es || glose) { pousse(n.data, es ? 'es' : 'fr'); return; }
         n.data.split(/(«[^»]*»)/).forEach(function (x) { var q = /^«\s*([^»]*?)\s*»$/.exec(x); pousse(q ? q[1] : x, q && !francais(q[1].replace(/\u00a0/g, ' ')) ? 'es' : 'fr'); }); return;
       }
       if (n.nodeType !== 1 || /^svg$/i.test(n.tagName) || n.classList.contains('pron')) return;
       if (n.classList.contains('trou')) { pousse2(es); return; }
       var x = n.getAttribute('lang') === 'es' || es && n.tagName !== 'SMALL';
-      [].forEach.call(n.childNodes, function (c) { va(c, x, glose || n.classList.contains('gloss')); });
-    })(el, false, false);
+      [].forEach.call(n.childNodes, function (c) { va(c, x, glose || n.classList.contains('gloss'), deja || n.getAttribute('translate') === 'no'); });
+    })(el, false, false, !!(el.closest && el.closest('[translate=no]')));
     function pousse2(es) { var d = l[l.length - 1]; if (d && d.l === (es ? 'es' : 'fr')) d.t += '…'; else l.push({ t: '…', l: es ? 'es' : 'fr' }); }
     return l.filter(function (x) { return x.t !== '…'; });
   }
   // toute la question : la consigne, ce qu'il faut lire ou écouter, puis chaque réponse, qui s'éclaire quand on la dit
   function lisTout(R) {
-    var l = [FR($('consigne').textContent.replace(/[«»]/g, ''))], s = zone.querySelector('.stim');
+    var l = [FR(autre() ? $('consigne').textContent : $('consigne').textContent.replace(/[«»]/g, ''))], s = zone.querySelector('.stim');
     if (R.t === 'choix' || R.t === 'ordre') {
       if (R.oye) l.push(ES(R.oye)); else if (R.dire && !R.lireStim) l = l.concat(R.dire()); else if (s) l = l.concat(lisible(s));
       [].forEach.call(zone.querySelectorAll(R.t === 'choix' ? '.grille .carte:not([disabled])' : '.tuiles:not(.lettres) .tuile:not(.prise)'), function (c) { l = l.concat(lisible(c, c)); });
@@ -197,8 +210,8 @@
   function aide(h) { var a = $('aide'); a.innerHTML = h || ''; a.hidden = !h; if (h && !CALME) { a.classList.remove('pop'); void a.offsetWidth; a.classList.add('pop'); } if (document.body.dataset.ecran === 'jeu') ajuste(); }
   function img(id, cls) { var m = M[id]; return m ? G.dessin(m.img, m.teinte, cls) : G.dessin(id, null, cls); }
   function es(t, cls) { return '<span class="es ' + (cls || '') + '" lang="es">' + t + '</span>'; }
-  function pron(t) { return '<span class="pron">«\u00a0' + t + '\u00a0»</span>'; }
-  function fr(t) { return '<span class="fr">' + t + '</span>'; }
+  function pron(t) { return autre() ? '<span class="pron" translate="no">“' + sonne(t) + '”</span>' : '<span class="pron">«\u00a0' + t + '\u00a0»</span>'; }
+  function fr(t) { return '<span class="fr">' + tr(t) + '</span>'; }
   function motHtml(id, o) {           // le mot espagnol ; sans voix espagnole, sa prononciation « à la française »
     o = o || {}; var m = M[id], h = '';
     if (o.img && m.img) h += img(id);
@@ -621,7 +634,7 @@
     function montre(muet) {
       var l = C[k];
       $('geste').innerHTML = G.dessin(l.img); $('ligne').textContent = l.es; $('ligneFr').textContent = l.fr; $('mouv').textContent = l.geste;
-      $('lignePron').textContent = '«\u00a0' + l.pron + '\u00a0»'; $('lignePron').hidden = audible();
+      if (autre()) $('lignePron').setAttribute('translate', 'no'); $('lignePron').textContent = autre() ? '“' + sonne(l.pron) + '”' : '«\u00a0' + l.pron + '\u00a0»'; $('lignePron').hidden = audible();
       [].forEach.call($('pas').children, function (x, i) { x.className = i < k ? 'ok' : i === k ? 'ici' : ''; });
       if (!CALME) { $('geste').classList.remove('saute'); void $('geste').offsetWidth; $('geste').classList.add('saute'); }
       SON.air(l.notes);
@@ -701,7 +714,7 @@
     var f = E.FICHAS[R.fiche] || GR.FICHAS[R.fiche], parti = false;
     consigne('Lis la leçon avec Luz, et touche les exemples pour les écouter.');
     zone.innerHTML = '<div class="fiche">' + (f.img ? G.dessin(f.img, f.img === 'farol' ? '#ff8a1f' : null) : '<div class="signes" aria-hidden="true">' + (f.signe ? f.signe : R.fiche === 'signos' ? '¿ ¡' : R.fiche === 'acentos' ? 'á é í ó ú' : 'ser · tener') + '</div>') +
-      '<div class="corps"><h3>' + f.titre + '</h3><p>' + f.texte.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»') + '</p><div class="exemples">' + f.ex.map(function (x) { return '<button type="button" class="hp ex" data-dit="' + echappe(x.replace(/[→=]/g, ',')) + '">' + HP + '<span lang="es">' + x + '</span></button>'; }).join('') + '</div></div></div>' +
+      '<div class="corps"><h3>' + f.titre + '</h3><p>' + tr(f.texte.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»')) + '</p><div class="exemples">' + f.ex.map(function (x) { var e = autre() ? x.split(' = ') : [x]; return '<button type="button" class="hp ex" data-dit="' + echappe(e[0].replace(/[→=]/g, ',')) + '">' + HP + '<span lang="es">' + e[0] + '</span>' + (e[1] ? '<span>= ' + e[1] + '</span>' : '') + '</button>'; }).join('') + '</div></div></div>' +
       '<button type="button" class="gros pret" id="compris">J’ai compris\u00a0!</button>';
     $('redire').hidden = true;
     actif = function (b) { if (b.id !== 'compris' || parti) return; parti = true; S.passe = true; SON.clic(); suivant(); };
@@ -850,13 +863,13 @@
   };
   F.falso = function (q) {
     return { t: 'choix', mot: null, bon: 'v', cls: 'deux', stim: (q.img ? grande(q.img) : '') + '<p class="replique" lang="es">' + q.es + '</p>' + (audible() ? '' : pron(q.pron)), consigne: 'Attention, faux ami\u00a0! Que veut dire ce mot\u00a0?',
-      opts: melange([{ k: 'v', h: q.vrai }, { k: 'p', h: q.piege, texte: 'C’est le piège\u00a0! «\u00a0<b lang="es">' + q.es + '</b>\u00a0» ne veut pas dire «\u00a0' + q.piege + '\u00a0».' }]), dire: function () { return [ES(q.es)]; },
+      opts: melange([{ k: 'v', h: q.vrai }, { k: 'p', h: special('piège', q.piege), texte: 'C’est le piège\u00a0! «\u00a0<b lang="es">' + q.es + '</b>\u00a0» ne veut pas dire «\u00a0' + q.piege + '\u00a0».' }]), dire: function () { return [ES(q.es)]; },
       apres: function () { return es(q.es) + fr('= ' + q.vrai + '. ' + q.note); }, apresDire: function () { return [ES(oui())]; }, retiens: '<b lang="es">' + q.es + '</b> = ' + q.vrai + ' (et pas «\u00a0' + q.piege + '\u00a0»)' };
   };
   F.cultura = function (q) {
     return { t: 'choix', long: true, mot: null, bon: 'a', stim: (q.img ? G.dessin(q.img, q.img === 'farol' ? '#ff8a1f' : q.img === 'flor' ? '#ff8a1f' : null, 'grande moyenne') : '') + '<p class="question">' + q.q + '</p>', consigne: 'Le sais-tu\u00a0? Touche la bonne réponse.',
       opts: melange([{ k: 'a', h: q.bon }].concat(q.x.map(function (x, j) { return { k: 'bc'.charAt(j), h: x, texte: 'Ce n’est pas ça. Relis bien la question.' }; }))),
-      apres: function () { return fr('<b>' + q.bon + '.</b> ' + q.dit); }, retiens: q.dit, attend: true };
+      apres: function () { return '<span class="fr"><b>' + q.bon + '.</b> ' + tr(q.dit) + '</span>'; }, retiens: tr(q.dit), attend: true };
   };
   F.pais = function (p, k) {          // un drapeau et le nom du pays en espagnol
     var faux = melange(E.PAISES.filter(function (x) { return x !== p; })).slice(0, 2), base = { t: 'choix', mot: null, bon: p[0], dire: function () { return [ES(p[1])]; }, apres: function () { return G.dessin(p[0]) + es(p[1]) + (audible() ? '' : pron(p[3])) + fr(p[2]); }, apresDire: function () { return [ES(oui() + ' ' + p[1] + '.')]; } };
@@ -897,7 +910,7 @@
         return entend && audible() ? hautParleur() : (q.hora ? reloj(q.hora[0], q.hora[1], 'grande') : '') + (q.gros ? '<p class="grosNombre">' + q.gros + '</p>' : '') +
           (q.texto ? '<p class="texto" lang="es">' + q.texto + '</p>' : q.es || entend ? '<p class="replique petit" lang="es">' + trou(q.es || entend) + '</p>' : '') + (q.fr && !q.cache ? '<p class="gloss">«\u00a0' + q.fr + '\u00a0»</p>' : '');
       },
-      opts: q.opts.map(function (o) { var h = o.l === 'hora' && o.h.split(':'); return { k: o.h, h: h ? reloj(+h[0], +h[1]) : o.l === 'es' ? etiquette(o.h) : o.h, label: h ? 'Horloge' : '', texte: o.pq }; }),
+      opts: q.opts.map(function (o) { var h = o.l === 'hora' && o.h.split(':'); return { k: o.h, h: h ? reloj(+h[0], +h[1]) : o.l === 'es' ? etiquette(o.h) : q.de ? special('durée', o.h) : o.h, label: h ? 'Horloge' : '', texte: o.pq }; }),
       dire: entend ? function () { return [ES(entend)]; } : null, secours: function () { return q.cache ? fr(q.fr) : this.fautes < 2 ? '' : (entend && audible() && !q.oculto ? es(entend, 'phrase') : '') + (q.trad && !q.suite && !q.calcul ? fr(q.trad) : ''); },
       apres: function () { return '<span class="bilan">' + (q.dit ? es(q.dit, 'phrase') : '') + (q.trad ? fr(q.trad) : '') + (q.regle ? '<span class="regle">' + fr(q.regle) + '</span>' : '') + '</span>'; }, apresDire: function () { return [ES(oui() + ' ' + (q.dit || ''))]; } };
   };
@@ -1033,7 +1046,7 @@
       : age === '4' ? 'Touche tes images pour les réécouter.'
       : (etoiles === 3 ? 'Presque sans faute\u00a0: trois étoiles\u00a0!' : etoiles === 2 ? 'Deux étoiles. Rejoue pour en gagner trois\u00a0!' : lot === '9' ? 'Une étoile. Rejoue\u00a0: les phrases changent à chaque fois\u00a0!' : 'Une étoile. Les mots difficiles reviendront\u00a0: rejoue pour les apprendre\u00a0!') + (lot === '9' ? '' : ' Touche un mot pour le réécouter.') + (S.encore ? ' ' + S.encore : '');
     $('finPhrase').innerHTML = valide && age === '7' && S.retiens ? '<span>À retenir\u00a0:</span> ' + S.retiens : ''; $('finPhrase').hidden = !$('finPhrase').innerHTML;
-    $('finMots').innerHTML = S.mots.map(function (m) { return '<button type="button" class="vignette" data-id="' + m + '" aria-label="' + echappe(M[m].fr) + '">' + img(m) + '<b lang="es">' + M[m].es + '</b>' + (audible() ? '' : '<small>' + M[m].pron + '</small>') + '</button>'; }).join('');
+    $('finMots').innerHTML = S.mots.map(function (m) { return '<button type="button" class="vignette" data-id="' + m + '" aria-label="' + echappe(M[m].fr) + '">' + img(m) + '<b lang="es">' + M[m].es + '</b>' + (audible() ? '' : '<small' + (autre() ? ' translate="no"' : '') + '>' + sonne(M[m].pron) + '</small>') + '</button>'; }).join('');
     $('cadeau').hidden = !adresse; if (adresse) $('cadeau').href = adresse;
     $('continuer').textContent = !valide ? 'Revenir à la place' : np >= l.length ? 'Revoir la place' : 'Continuer la fête';
     $('continuer').className = valide ? 'gros' : 'gros clair'; $('rejouer').className = valide ? 'gros clair' : 'gros';
