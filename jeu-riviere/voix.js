@@ -6,10 +6,13 @@ window.Son = (function () {
   function choisir() { try { var l = speechSynthesis.getVoices().filter(function (v) { return /^fr/i.test(v.lang); }), f = function (z) { return z.filter(function (v) { return /fr[-_]FR/i.test(v.lang); })[0] || z[0] || null; }; voix = f(l); locale = f(l.filter(function (v) { return v.localService === true; })); } catch (e) { /* sans voix */ } }
   choisir(); try { speechSynthesis.addEventListener('voiceschanged', choisir); } catch (e) { /* vieux navigateur */ }
   S.taire = function () { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } if (sortie && ctx) try { sortie.gain.setTargetAtTime(0, ctx.currentTime, 0.02); } catch (e) { /* rien */ } sortie = null; };
-  S.locale = function () { choisir(); return !!locale; };
+  // la page de l'enfant se lit dans la langue du jeu, toujours par une voix de l'appareil
+  function autre() { var L = window.Langues; return L && L.active ? L.langue : ''; }
+  function dIci(l) { try { return speechSynthesis.getVoices().filter(function (v) { return v.localService === true && v.lang.slice(0, 2).toLowerCase() === l.slice(0, 2); })[0] || null; } catch (e) { return null; } }
+  S.locale = function () { choisir(); return !!(autre() ? dIci(autre()) : locale); };
   S.dire = function (t, intime) {
     try { speechSynthesis.cancel(); } catch (e) { return false; } if (S.muet || document.hidden || !window.SpeechSynthesisUtterance) return false; if (intime && !S.locale()) return false;
-    try { var u = new SpeechSynthesisUtterance(t), v = intime ? locale : voix; u.lang = 'fr-FR'; if (v) u.voice = v; u.rate = 0.95; speechSynthesis.speak(u); return true; } catch (e) { return false; }
+    try { var u = new SpeechSynthesisUtterance(t), v = !intime ? voix : autre() ? dIci(autre()) : locale; u.lang = intime && autre() ? v.lang : 'fr-FR'; if (v) u.voice = v; u.rate = 0.95; speechSynthesis.speak(u); return true; } catch (e) { return false; }
   };
   function pret() { if (S.muet || document.hidden) return false; try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); if (!sortie) { sortie = ctx.createGain(); sortie.connect(ctx.destination); } return true; } catch (e) { return false; } }
   function note(f, r, d, a, type, monte) { var t = ctx.currentTime + r, g = ctx.createGain(), o = ctx.createOscillator(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + (monte || 0.008)); g.gain.exponentialRampToValueAtTime(0.0005, t + d); g.connect(sortie); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); o.connect(g); o.start(t); o.stop(t + d + 0.05); return o; }

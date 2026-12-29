@@ -114,7 +114,8 @@
 
   function accueil() { ecran('accueil'); craie('L’école des lettres'); }
   (function titre() {
-    var a = L.recentre(L.mot('des')), b = L.mot('lettres'), wa = L.boite(a).x1 + 70, s = '';
+    var mots = (window.Langues && Langues.active ? Langues.t('des lettres') : 'des lettres').split(' '), s = '';      // le titre s'écrit en attaché dans la langue choisie : un ou deux mots
+    var a = L.recentre(L.mot(mots[0])), b = mots[1] ? L.mot(mots[1]) : [], wa = L.boite(a).x1 + 70;
     b = b.map(function (t) { return t.map(function (p) { return { x: p.x + wa, y: p.y }; }); });
     var tous = a.concat(b), bo = L.boite(tous);
     tous.forEach(function (t) { s += t.length < 2 ? '<circle cx="' + t[0].x + '" cy="' + t[0].y + '" r="8"/>' : '<path pathLength="1" class="' + (t.length < 30 ? 'ap' : '') + '" d="M' + ligne(t) + '"/>'; });
@@ -141,7 +142,7 @@
     L.PAGES[age].forEach(function (p, i) {
       var f = p.vue ? L.fiche('cur', p.vue) : p.prenom ? (etat.prenom ? L.fiche('cap', etat.prenom[0]) : L.fiche('cap', 'A')) : p.fiches[p.id === 'ronds' && age === '4' ? 2 : 0];
       var fait = etat.pages[age][p.id];
-      s += '<button type="button" class="fiche' + (i === suivante ? ' atoi' : '') + '" data-i="' + i + '" style="animation-delay:' + (i * 0.04) + 's">' + mini(f) + '<b>' + p.titre + '</b><span>' + (p.prenom && etat.prenom ? etat.prenom : p.sous) + '</span>' +
+      s += '<button type="button" class="fiche' + (i === suivante ? ' atoi' : '') + '" data-i="' + i + '" style="animation-delay:' + (i * 0.04) + 's">' + mini(f) + '<b>' + p.titre + '</b>' + (p.prenom && etat.prenom ? '<span translate="no">' + etat.prenom : '<span>' + p.sous) + '</span>' +
         (fait ? '<i class="fait" aria-label="Page déjà écrite">✓</i>' : i === suivante ? '<em>à toi !</em>' : '') + '</button>';
     });
     $('fiches').innerHTML = s;

@@ -57,6 +57,8 @@ Le jeu reste écrit en français, on n'y touche pas. `joueurs/langues.js` rempla
 11. Un jeu qui dit autrement qu'il n'écrit (« km/h » lu « kilomètres-heure ») le signale : `Langues.dit(écrit, dit)` dans sa fonction `dire` ; la voix retrouve alors la phrase anglaise. Une phrase en gras lue à voix haute a aussi besoin de sa clé sans balises.
 12. La clé `"{h}": "{h}"` dans le fichier d'un jeu montre ses heures seules à l'anglaise (« 8 h 05 » → « 8:05 ») ; une durée garde sa clé à elle (`"1 h {n}": "1 h {n} min"`). Modèle : `jeu-aeroport.js`.
 13. Dans un robot, `textContent()` de Playwright voit l'anglais ; `evaluate(e => e.textContent)` lit le français attendu.
+14. Pièges : un modèle trop large avale ses voisins (« La lettre {=x} » prenait « La lettre muette » et sa consigne) : écrire alors une clé par cas. Le robot ne le voit pas, les captures oui. Un robot lit par `evaluate` ; `hasText`, `:has-text` et `page.textContent` voient l’anglais. Ce que l’enfant écrit lui-même porte `translate="no"`.
+15. Un message à décoder ou un ordre en Python se traduit aussi : `Langues.t` dans le jeu (jeu-codes, `Py.affiche` de jeu-atelier-robot).
 
 Le choix est gardé par enfant dans `joueurs-langue-ID` ; sans joueur, dans `joueurs-langue`. Une nouvelle page reçoit le drapeau avec `<header data-langue>` ; les jeux l'ont déjà, à l'entrée.
 

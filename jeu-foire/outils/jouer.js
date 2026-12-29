@@ -21,7 +21,9 @@ async function ouvrir(nav, l, h, base, o = {}) {
   };
   A.regler = (k, v) => p.evaluate(([k, v]) => { const r = document.querySelector('#outils [data-k="' + k + '"]'); r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); }, [k, v]);
   A.repos = () => p.waitForFunction(() => { const e = Foire.etat(); return !e.occupe; }, null, { timeout: 15000 });
-  A.bouton = async nom => { await p.locator('#outils button', { hasText: nom }).first().click(); await A.repos(); };
+  // le français de la page se lit par textContent, même quand l’écran est traduit
+  A.lu = s => p.evaluate(s => document.querySelector(s).textContent, s);
+  A.bouton = async nom => { const i = await p.locator('#outils button').evaluateAll((l, nom) => l.findIndex(b => b.textContent.replace(/[\u00a0\u202f]/g, ' ').toLowerCase().includes(nom.toLowerCase())), nom); await p.locator('#outils button').nth(i).click(); await A.repos(); };
   A.toucher = async g => { const q = await p.evaluate(g => { const r = document.querySelector('#scene [data-g="' + g + '"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * 0.7]; }, g); await p.mouse.click(q[0], q[1]); };
   A.attendre = (k, quoi) => p.waitForFunction(k => { const e = Foire.etat(); return e.k >= k && (!e.verrou || e.k === e.n); }, k, { timeout: 6000 }).catch(() => ok(false, t + quoi + ' : l’étape ' + k + ' n’est pas passée'));
   return A;
@@ -30,9 +32,9 @@ async function ouvrir(nav, l, h, base, o = {}) {
 const B = nom => A => A.bouton(nom), R = (k, v) => A => A.regler(k, v), mesurer = async A => A.regler('cm', (await A.etat()).e.h);
 const GESTES = {
   toise: [async A => { const q = await A.p.evaluate(() => { const s = document.querySelector('#scene [data-g="barre"] circle').getBoundingClientRect(), y = document.querySelector('#scene svg').getBoundingClientRect(); return [s.left + 5, s.top + s.height / 2, Math.min(y.width / 360, y.height / 300)]; }); await A.p.mouse.move(q[0], q[1]); await A.p.mouse.down(); await A.p.mouse.move(q[0], q[1] + 20, { steps: 4 }); ok((await A.etat()).e.cm < 140, A.t + 'la planchette se tire au doigt'); await A.p.mouse.up(); await mesurer(A); }, 0, mesurer],
-  colonnes: [async A => { let e = (await A.etat()).e, f = i => Math.floor((e.file[i] - 115) / 5); await A.toucher('c' + (f(0) + 1) % 5); ok(/cherche la colonne/.test(await A.p.textContent('#bulle')) && (await A.etat()).e.places === 0, A.t + 'mauvaise colonne : une aide'); for (let i = 0; i < 5; i++) await A.toucher('c' + f(i)); }, B('les autres'), 0, B('Toute l’école'), R('g', 4), R('g', 2)],
+  colonnes: [async A => { let e = (await A.etat()).e, f = i => Math.floor((e.file[i] - 115) / 5); await A.toucher('c' + (f(0) + 1) % 5); ok(/cherche la colonne/.test(await A.lu('#bulle')) && (await A.etat()).e.places === 0, A.t + 'mauvaise colonne : une aide'); for (let i = 0; i < 5; i++) await A.toucher('c' + f(i)); }, B('les autres'), 0, B('Toute l’école'), R('g', 4), R('g', 2)],
   cubes: [0, async A => { for (let i = 0; i < 20; i++) { const t = (await A.etat()).e.t, a = t.findIndex(v => v > 4), b = t.findIndex(v => v < 4); if (a < 0) return; await A.toucher('t' + a); await A.toucher('t' + b); } }],
-  file: [0, async A => { for (let i = 0; i < 7; i++) { const l = (await A.etat()).e.l, m = l.slice().sort((a, b) => a - b); if (l[i] === m[i]) continue; await A.toucher('f' + i); await A.toucher('f' + l.indexOf(m[i])); } }, async A => { await A.toucher('f1'); ok(/autant d’enfants/.test(await A.p.textContent('#bulle')), A.t + 'pas le milieu : une aide'); await A.toucher('f3'); }],
+  file: [0, async A => { for (let i = 0; i < 7; i++) { const l = (await A.etat()).e.l, m = l.slice().sort((a, b) => a - b); if (l[i] === m[i]) continue; await A.toucher('f' + i); await A.toucher('f' + l.indexOf(m[i])); } }, async A => { await A.toucher('f1'); ok(/autant d’enfants/.test(await A.lu('#bulle')), A.t + 'pas le milieu : une aide'); await A.toucher('f3'); }],
   geant: [0, R('h', 282)], ecart: [0, B('Lever'), R('s', 9), R('s', 0)],
   poignee: [0, async A => { for (let i = 0; i < 3; i++) await A.bouton('Dix billes'); }, async A => { for (let i = 0; i < 3; i++) await A.bouton('Cent billes'); }, async A => { await A.bouton('Cent fois dix'); await A.bouton('Cent fois cent'); }, 0, B('Compter tout')],
   biais: [B('Dix près'), async A => { for (let i = 0; i < 3; i++) await A.bouton('Dix tirés'); }, 0, B('Les 90'), B('Mesurer toute')], de: [0, B('Un lancer'), B('Dix lancers'), 0, B('Mille lancers')], piece: [0, B('Lancer'), B('Mille fois')],

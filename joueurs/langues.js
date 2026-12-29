@@ -8,7 +8,7 @@
   if (W.Langues) return;
   var D = document, L = W.LANGUES || { langues: {}, pages: {}, fichiers: {} }, ICI = D.currentScript ? D.currentScript.src.replace(/langues\.js.*$/, '') : '../joueurs/', J = W.Joueurs;
   var langue = J && J.langue ? J.langue() : 'fr', fiche = L.langues[langue] || null, actif = false, exact = Object.create(null), modeles = [], cache = Object.create(null), taille = 0, attendus = 0, gardes = Object.create(null), charges = {}, entendre = [], prononcer = [];
-  var LETTRES = /[A-Za-z\u00c0-\u024f]{2}|[\u00e0-\u00ff]/, FORMULE = /^[\s\d.,+\u2212\u2013\u00d7\u00f7=%\u20ac()?:<>/-]*(?:km|m|cm|mm|kg|g|mg|l|L|cl|ml|\u00b0C|\u00b0|min|s|h|m\u00b2|cm\u00b2|km\/h|m\/s)?\s*$/;
+  var LETTRES = /[A-Za-z\u00c0-\u024f]{2}|[\u00e0-\u00ff]|\u00c0(?= )/, FORMULE = /^[\s\d.,+\u2212\u2013\u00d7\u00f7=%\u20ac()?:<>/-]*(?:km|m|cm|mm|kg|g|mg|l|L|cl|ml|\u00b0C|\u00b0|min|s|h|m\u00b2|cm\u00b2|km\/h|m\/s)?\s*$/;
   var MOIS = 'janvier février mars avril mai juin juillet août septembre octobre novembre décembre'.split(' '), JOURS = 'dimanche lundi mardi mercredi jeudi vendredi samedi'.split(' ');
   var NOMBRE = '[\u2212-]?\\d+(?: \\d{3})*(?:,\\d+)?', HEURE = '\\d{1,2} ?h(?: ?\\d{2})?', DATE = '(?:(?:' + JOURS.join('|') + ')(?: (?:1er|\\d{1,2}) (?:' + MOIS.join('|') + ')(?: \\d{4})?)?|(?:1er|\\d{1,2}) (?:' + MOIS.join('|') + ')(?: \\d{4})?)', LADATE = new RegExp('^' + DATE + '$', 'i');
 
@@ -134,7 +134,7 @@
   function dernier(n) { for (; n && n !== D.body && n !== D.documentElement; n = n.parentNode) if (n.nextSibling) return false; return !!n; }      // la page arrive encore : ce texte n'est peut-être pas fini
   function traiter(e) {
     if (e.nodeType === 3) { if (e.parentNode && !(e.parentNode.nodeType === 1 && etranger(e.parentNode))) texte(e); return; }
-    if (e.nodeType === 1) { if (etranger(e)) return; attributs(e); var l = phrase(e), els, cle, r; if (l) { if (D.readyState === 'loading' && dernier(e)) return;
+    if (e.nodeType === 1) { if (etranger(e)) { if (e.nodeName === 'TEXTAREA' && !e.hasAttribute('lang') && nLire.call(e, 'translate') !== 'no') attributs(e); return; } attributs(e); var l = phrase(e), els, cle, r; if (l) { if (D.readyState === 'loading' && dernier(e)) return;
       els = []; cle = serie(l, els); r = chercher(cle); if (r !== null && balises(r) === balises(cle)) { poser(e, r, l, els); els.forEach(attributs); return; }
       if (l.some(function (x) { var t = typeof x === 'string' ? x : phrase(x) ? 'aa' : francais(x); return /\S/.test(t) && chercher(t) === null; })) { noter('phrase', cle); revenir(e, l); els.forEach(attributs); return; }
     } }

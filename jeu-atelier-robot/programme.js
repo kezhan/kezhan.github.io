@@ -33,7 +33,7 @@ window.Editeur = (function () {
     outils(); var a = choisi !== null ? blocs[choisi] : z.querySelector('.ajoute.ici'); if (a) voir(a);
   };
   function voir(a) { var z = $('#prog'), q = a.getBoundingClientRect(), r = z.getBoundingClientRect(); if (q.top < r.top + 2) z.scrollTop -= r.top - q.top + 6; else if (q.bottom > r.bottom - 2) z.scrollTop += q.bottom - r.bottom + 6; }
-  function colorer(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"[a-z]+"|\b(while|for|in|if|else|not|pass|True)\b|\b\d+(\.\d+)?\b/g, function (x) { return x[0] === '"' ? '<q>' + x + '</q>' : /\d/.test(x[0]) ? '<em>' + x + '</em>' : '<u>' + x + '</u>'; }); }
+  function colorer(t) { return P.affiche(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"[a-z]+"|\b(while|for|in|if|else|not|pass|True)\b|\b\d+(\.\d+)?\b/g, function (x) { return x[0] === '"' ? '<q>' + x + '</q>' : /\d/.test(x[0]) ? '<em>' + x + '</em>' : '<u>' + x + '</u>'; }); }
 
   /* pendant que le robot roule : la ligne et le bloc en cours, et les boîtes autour */
   E.allumer = function (b, sous) {

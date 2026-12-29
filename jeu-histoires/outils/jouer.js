@@ -155,7 +155,7 @@ async function lancer(parties) {
 /* ───────── les histoires ───────── */
 function net(t) { return String(t).replace(/\s+/g, ' ').replace(/['’]/g, '’').trim(); }
 function dernier(S) { return S.page.evaluate(function () { return window.__dit.slice(-1)[0] || ''; }).then(net); }
-function consigne(S) { return S.page.textContent('#consigne-txt').then(net); }
+function consigne(S) { return S.page.evaluate(function () { return document.querySelector('#consigne-txt').textContent; }).then(net); }     // lu dans la page : Playwright verrait la langue affichée
 function pas(S) { return S.page.evaluate(function () { var p = [].slice.call(document.querySelectorAll('.points i')); return document.querySelector('#fin').hidden ? p.findIndex(function (i) { return i.className === 'ici'; }) : 99; }); }
 // ce que l'enfant comprend de l'écran : quel bouton est juste, d'après l'histoire
 function juste(S, age, id) {
@@ -257,7 +257,7 @@ async function atelier(S, age, ou) {
     if (!await attendre(S, function () { return document.querySelector('#l-apres'); }, 0, ou + ' : l’histoire ne vient pas')) return;
     for (var p = 1; p < 6; p++) if (!await lire(S, ou + ' h' + (h + 1) + ' page ' + p, true)) break;
     await attendre(S, function () { return !document.querySelector('#fin').hidden; }, 0, ou + ' : pas de fin'); await pause(120); if (!h) { await verifier(S, ou + ' garder', { defile: '.fin-carte' }); await photo(S, ou + ' garder'); }
-    await agir(S, '#fin-garder', ou); ok(/rangée/.test(await S.page.textContent('#fin-mot')), ou + ' : histoire non gardée'); await agir(S, '#fin-encore', ou);
+    await agir(S, '#fin-garder', ou); ok(/rangée/.test(await S.page.evaluate(function () { return document.querySelector('#fin-mot').textContent; })), ou + ' : histoire non gardée'); await agir(S, '#fin-encore', ou);
   }
   await S.page.reload(); await agir(S, '.age[data-age="' + age + '"]', ou); await agir(S, '#tuile-biblio', ou); await pause(40); ok(await S.page.locator('.garde').count() === 6, ou + ' : des histoires gardées sont perdues'); await verifier(S, ou + ' bibliothèque', { defile: '.biblio' }); await photo(S, ou + ' biblio');
   await agir(S, '.garde:nth-child(2) .ouvrir', ou); for (var r = 1; r < 6; r++) if (!await lire(S, ou + ' relue ' + r, true)) break;
