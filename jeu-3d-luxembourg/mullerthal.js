@@ -1,6 +1,6 @@
 /* Le Mullerthal : la gorge, la carrière de meules, la cascade. Trois secrets : les couches, le bois qui gonfle, le débit.
  * Le lieu en 3D : monde-mullerthal.js ; les calculs et les textes : secrets-mullerthal.js ; le déroulé commun : joueurs/secrets3d.js. Gardé : comme le pont (luxembourg-v1). */
-import { ouvrir, V } from './monde-mullerthal.js?v=1';
+import { ouvrir, V } from './monde-mullerthal.js?v=2';
 import { surPlace } from './surplace.js?v=1';
 import { jouer } from '../joueurs/secrets3d.js?v=4';
 const S = window.Secrets, CLE = 'luxembourg-v1'; let M = null, E = null;

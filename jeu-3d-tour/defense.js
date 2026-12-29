@@ -13,7 +13,7 @@ const boutons = (l, c = 'trois') => `<div class="actes ${c}">${l.map(([a, t]) =>
 function briques(n, t) {
   const u = 150 / n / 1.75, P = (x, y, z) => [160 + (x - z) * u * .87, 158 + (x + z) * u * .5 - y * u], f = (l, c) => `<path d="M${l.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L')}z" fill="${c}" stroke="#7a4d22" stroke-width="1.500"/>`; let s = ''; const a = (n - t) / 2;
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { s += f([P(i, n, j), P(i + 1, n, j), P(i + 1, n, j + 1), P(i, n, j + 1)], '#e9bf86'); s += f([P(n, i, j), P(n, i + 1, j), P(n, i + 1, j + 1), P(n, i, j + 1)], '#b57b42'); const vide = i >= a && i < a + t && j >= a && j < a + t; s += f([P(i, j, n), P(i + 1, j, n), P(i + 1, j + 1, n), P(i, j + 1, n)], vide ? '#3b2712' : '#d19a5b'); }
-  return `<svg class="croquis haut" viewBox="60 0 200 ${n > 4 ? 236 : 236}" role="img" aria-label="Un cube de ${n} briques de côté, avec un trou de ${t} sur ${t}">${s}</svg>`;
+  return `<svg class="croquis haut" viewBox="60 60 200 188" role="img" aria-label="Un cube de ${n} briques de côté, avec un trou de ${t} sur ${t}">${s}</svg>`;
 }
 function gestesDe(E) {
   const { $, calme, VITE, demander, reussir, aider, minute, etiquette, noter, son, ajuster } = E;
@@ -52,6 +52,6 @@ function gestesDe(E) {
 }
 const asc = document.getElementById('etages'); let vu = -1; const marquer = () => { const i = M.niveau(); if (i !== vu) { vu = i; asc.querySelectorAll('button').forEach(b => { if (+b.dataset.e === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); } requestAnimationFrame(marquer); };
 asc.onclick = e => { const b = e.target.closest('button'); if (b) M.etage(+b.dataset.e); };
-jouer({ cle: 'tour-secrets-v1', S, dessins: DESSINS, planche, ouvrir, vue: { c: V(0, 55, 0), d: V(.45, .14, 1), l: 82, h: 72, f: 45 }, gestes: gestesDe, pret: m => { M = m; asc.innerHTML = m.NIVEAUX.map((n, i) => `<button type="button" data-e="${i}" aria-label="${n.nom}">${n.court}</button>`).reverse().join(''); marquer(); },
+jouer({ cle: 'tour-secrets-v1', S, dessins: DESSINS, planche, ouvrir, vue: { vue: ({ W, H, libre }) => ({ oeil: V(26, 34, 330), vise: V(0, 52, 0), f: Math.min(100, Math.max(Math.atan(.24 / (libre.h / H)), Math.atan(.19 / (libre.w / H))) * 360 / PI) }) }, gestes: gestesDe, pret: m => { M = m; asc.innerHTML = m.NIVEAUX.map((n, i) => `<button type="button" data-e="${i}" aria-label="${n.nom}">${n.court}</button>`).reverse().join(''); marquer(); },
   nettoyer: () => { M.heros.objet.visible = true; M.outil.essais.forEach(e => { e.visible = false; }); M.outil.jalons.forEach(j => { j.visible = false; }); document.getElementById('geste').onclick = document.getElementById('geste').onkeydown = null; }, enPlus: () => '<a class="lieu voyage" href="./"><span class="medaille"><svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><path d="M24 4l3 22 9 18h-7a5 5 0 0 0-10 0h-7l9-18z" fill="#1d2340"/></svg></span><span><b>La tour Eiffel</b>Prendre le métro</span></a>',
   mots: { plan: 'Le plan de La Défense', retour: 'Retour à la promenade', revoila: 'Te revoilà ! L’esplanade est à toi.', sans: 'La Défense ne peut pas se dessiner ici : cet appareil n’affiche pas la 3D, ou le réseau est coupé.' } });

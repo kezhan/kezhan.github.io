@@ -30,7 +30,7 @@ export function jouer(D) {
   $('feuille').addEventListener('click', e => { if (e.target === $('feuille') && !$('page').classList.contains('trouve')) fermer(); });
   addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('feuille').hidden) { if (!$('page').classList.contains('trouve')) fermer(); } else if (secret) quitter(); } });
 
-  const TOUS = ['', '', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze'][S.LISTE.length];
+  const TOUS = ['', '', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze', 'treize', 'quatorze', 'quinze'][S.LISTE.length];
   /* ---------- le plan du lieu et le carnet ; un secret peut avoir un groupe (l'étage) ---------- */
   function carte() {
     feuille(`<h2>${T.plan}</h2><div class="plan">${D.planche()}<div class="lieux${S.LISTE.length > 4 ? ' nombreux' : ''}">${S.LISTE.map((s, i) => `${s.groupe && s.groupe !== (S.LISTE[i - 1] || {}).groupe ? `<h3>${s.groupe}</h3>` : ''}<button type="button" class="lieu" data-lieu="${s.id}">${medaille(s)}<span><b>${combien(s.id) ? s.nom : s.lieu}</b>${combien(s.id) ? etapes(s.id) : insecable(s.signe)}</span></button>`).join('')}${D.enPlus ? D.enPlus() : ''}</div></div><button type="button" class="gros clair" data-fermer data-focus>Continuer la promenade</button>`, T.plan);

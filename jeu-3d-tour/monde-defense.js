@@ -7,7 +7,7 @@ import { charger } from './ville.js?v=1';
 export { THREE, V };
 const { sin, cos, min, max, PI, hypot, abs, pow } = Math;
 export const ARCHE = { l: 106.9, h: 110.9, p: 112, mur: 18.4, angle: -6.33 * PI / 180 }, TOIT = 111.4;
-export const LIEUX = { cube: V(-15, 0, 118), axe: V(0, 0, 205), verre: V(-26, 0, 300), trois: V(48, 0, 205) }, DEPART = V(6, 0, 262);
+export const LIEUX = { cube: V(-15, 0, 118), axe: V(0, 0, 205), verre: V(-26, 0, 300), trois: V(24, 0, 236) }, DEPART = V(6, 0, 262);
 export const NIVEAUX = [{ nom: 'L’esplanade', court: 'En bas', y: 0 }, { nom: 'Le toit de l’Arche', court: 'Le toit', y: TOIT }];
 const niveau = y => y > 50 ? 1 : 0;
 
@@ -54,7 +54,7 @@ export async function ouvrir(cv, joueur, calme, dire) {
     const eiffel = new THREE.Group(), brun = new THREE.MeshLambertMaterial({ color: '#7d6148' }); for (const [a, b, y0, y1] of [[34, 19, 57, 115], [19, 5, 115, 276], [3, .6, 276, 330]]) { const o = new THREE.Mesh(new THREE.CylinderGeometry(b * 1.3, a * 1.3, y1 - y0, 4), brun); o.rotation.y = PI / 4; o.position.y = (y0 + y1) / 2; eiffel.add(o); } for (const x of [-1, 1]) for (const z of [-1, 1]) { const o = new THREE.Mesh(new THREE.CylinderGeometry(9, 13, 62, 4), brun); o.position.set(x * 40, 29, z * 40); o.rotation.set(-z * .42, 0, x * .42); eiffel.add(o); } eiffel.position.copy(loin.tour); eiffel.rotation.y = (45.8 - T.tourne) * PI / 180; scene.add(eiffel);
     // les quatre signes
     const cube = signes.cube = new THREE.Group(), petits = new THREE.InstancedMesh(B(.29, .29, .29), bois, 24), m4 = new THREE.Matrix4(); let k = 0; for (let x = -1; x < 2; x++) for (let y = 0; y < 3; y++) for (let z = -1; z < 2; z++) if (x || y !== 1) petits.setMatrixAt(k++, m4.makeTranslation(x * .3, .5 + y * .3, z * .3)); petits.castShadow = true; petits.frustumCulled = false; cube.add(petits); un(cube, C(.12, .3, .34), acier, 0, .17, 0); cube.rotation.y = .5;
-    const jalon = (x, z, c = scene) => { const g = new THREE.Group(); for (let i = 0; i < 6; i++) un(g, C(.026, .026, .3, 10), i % 2 ? blanc : rouge, 0, .15 + i * .3, 0); g.position.set(x, 0, z); c.add(g); return g; }; signes.axe = new THREE.Group(); jalon(-.55, 0, signes.axe); jalon(0, .5, signes.axe); jalon(.5, -.2, signes.axe); const jal = [jalon(0, 212), jalon(.9, 216), jalon(0, 221)]; jal.forEach(j => { j.visible = false; });
+    const vifs = ['#e5402f', '#ffffff'].map(c => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: .4 })), jalon = (x, z, c = scene) => { const g = new THREE.Group(); for (let i = 0; i < 6; i++) un(g, C(.026, .026, .3, 10), vifs[i % 2], 0, .15 + i * .3, 0); g.position.set(x, 0, z); c.add(g); return g; }; signes.axe = new THREE.Group(); jalon(-.55, 0, signes.axe); jalon(0, .5, signes.axe); jalon(.5, -.2, signes.axe); const jal = [jalon(0, 212), jalon(.9, 216), jalon(0, 221)]; jal.forEach(j => { j.visible = false; });
     const immeuble = signes.verre = new THREE.Group(), vit = new THREE.MeshStandardMaterial({ color: '#9fd0e6', transparent: true, opacity: .45, roughness: .1, metalness: .2 }); un(immeuble, B(.34, 1.7, .34), M('#b9b4aa'), 0, .95, 0); for (let i = 0; i < 6; i++) un(immeuble, B(.96, .04, .96), blanc, 0, .12 + i * .33, 0); for (const [x, z, w, d] of [[0, .5, 1, .02], [.5, 0, .02, 1], [-.5, 0, .02, 1]]) { const o = un(immeuble, B(w, 1.68, d), vit, x, .95, z); o.castShadow = false; }
     const tab = signes.trois = new THREE.Group(); un(tab, C(.42, .42, .09, 30), bois, 0, .82, 0); for (let i = 0; i < 3; i++) { const a = i * 2 * PI / 3, o = un(tab, C(.035, .045, .86, 10), bois, cos(a) * .3, .41, sin(a) * .3); o.rotation.set(-sin(a) * .2, 0, cos(a) * .2); o.rotation.set(sin(a) * .2, 0, -cos(a) * -.2); }
     for (const n in signes) { signes[n].position.copy(LIEUX[n]); scene.add(signes[n]); const t = tache(.9); t.position.copy(LIEUX[n]).setY(.012); scene.add(t); }
@@ -66,7 +66,7 @@ export async function ouvrir(cv, joueur, calme, dire) {
       anime: (t) => { if (P) { cite.temps(t, P.vue()); const h = max(0, P.oeil() - 10); scene.fog.near = 1500 + h * 22; scene.fog.far = 9000 + h * 60; } }, borner: p => { if (passe(p)) { const a = ARCHE.angle, x = p.x * cos(a) - p.z * sin(a), z = p.x * sin(a) + p.z * cos(a), X = borne(x, -ARCHE.l / 2 + 1.2, ARCHE.l / 2 - 1.2), Z = borne(z, -ARCHE.p / 2 + 1.2, ARCHE.p / 2 - 1.2); p.x = X * cos(a) + Z * sin(a); p.z = -X * sin(a) + Z * cos(a); return; } const [x0, , x1, z1] = T.pres; p.x = borne(p.x, x0 + 3, x1 - 3); p.z = borne(p.z, 72, z1 - 3); },
       obstacles: (pos, dx, dz, p) => { if (passe(pos)) return; const libre = (x, z) => cite.marche(x, z) && !sousVoute(x, z); if (!libre(pos.x, pos.z)) { const x = pos.x - dx * p, z = pos.z - dz * p; if (libre(x, pos.z)) pos.x = x; else if (libre(pos.x, z)) pos.z = z; else { pos.x = x; pos.z = z; } } } };
   });
-  P.eclairer(vers); const poserToit = () => P.poser({ p: V(2, TOIT, 44), lacet: PI, tangage: -.02 });
+  P.eclairer(vers); const poserToit = () => P.poser({ p: V(2, TOIT, 49), lacet: PI - .16, tangage: -.05 });
   return Object.assign({}, P, { cite, T, loin, outil, NIVEAUX, niveau: () => niveau(P.ou().y), etage: i => { if (i === niveau(P.ou().y)) return false; if (i) poserToit(); else P.poser(null); return true; } });
 }
 /* le verre des façades arrête la marche */

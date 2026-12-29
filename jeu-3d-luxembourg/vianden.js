@@ -1,6 +1,6 @@
 /* Le château de Vianden : sa terrasse, sa chapelle à dix côtés. Trois secrets : la pente d'un toit, le miroir, partager un cercle.
  * Le lieu en 3D : monde-vianden.js ; les calculs et les textes : secrets-vianden.js ; le déroulé commun : joueurs/secrets3d.js. Gardé : comme le pont (luxembourg-v1). */
-import { ouvrir, V } from './monde-vianden.js?v=1';
+import { ouvrir, V } from './monde-vianden.js?v=2';
 import { surPlace } from './surplace.js?v=1';
 import { jouer } from '../joueurs/secrets3d.js?v=4';
 const S = window.Secrets, CLE = 'luxembourg-v1'; let M = null, E = null;
