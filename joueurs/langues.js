@@ -16,7 +16,7 @@
   function propre(t) { return String(t).replace(/[\s\u00a0\u202f\u2009]+/g, ' ').replace(/[\u2060\u200b\u00ad]/g, '').replace(/'/g, '\u2019').trim(); }
   function nombre(t) {      // « 1 234,5 » à la façon de la langue
     var f = fiche.nombre || [' ', ','];
-    return t.replace(/(\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?!\d)/g, function (m) { return m.replace(/[ \u00a0\u202f]/g, f[0]); }).replace(/(^|[^\d,])(\d[\d.,\u00a0]*\d|\d),(\d+)(?![\d,])/g, function (m, a, b, c) { return a + b + f[1] + c; }).replace(/(\d)[ \u00a0\u202f]%/g, '$1' + (f[2] === undefined ? '\u00a0' : f[2]) + '%');
+    return t.replace(/(^|[^\d,])(\d[\d.,\u00a0]*\d|\d),(\d+)(?![\d,])/g, function (m, a, b, c) { return a + b + f[1] + c; }).replace(/(\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?!\d)/g, function (m) { return m.replace(/[ \u00a0\u202f]/g, f[0]); }).replace(/(\d)[ \u00a0\u202f]%/g, '$1' + (f[2] === undefined ? '\u00a0' : f[2]) + '%');
   }
   function heure(t) { var m = /^(\d+) ?h(?: ?(\d+))?$/.exec(t); return m ? (fiche.heure || '{h}:{m}').replace('{h}', m[1]).replace('{m}', m[2] || '00') : t; }
   function date(t) {

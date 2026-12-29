@@ -11,7 +11,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## D’urgence (demandé le 26 décembre)
 - [B2](tickets/B2.md) English, games 1: falling and flying, music, times tables, food
-- [B3](tickets/B3.md) English, games 2: food, time, what things are made of
 - [B4](tickets/B4.md) English, games 3: matter, stories, talking to machines, writing
 - [B5](tickets/B5.md) English, games 4: writing, other people’s eyes, the past, the city
 - [B6](tickets/B6.md) English, games 5: the city, staying safe, flags, first numbers

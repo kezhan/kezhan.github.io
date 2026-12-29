@@ -147,11 +147,11 @@ async function partie(nav, larg, haut, age) {
       if (X.juste) {
         e = await etat(); if (e.phase !== 'conclure') throw new Souci(tag + ' · ' + X.id + ' · pas de conclusion (phase ' + e.phase + ')');
         await pause(200); await controle(X.id + '-conclure', true);
-        const textes = await page.locator('#choix .choix').allTextContents(), norm = s => s.replace(/\u00a0/g, ' ').trim(), bon = textes.findIndex(t => norm(t) === norm(X.juste));
+        const textes = await page.evaluate(() => [...document.querySelectorAll('#choix .choix')].map(e => e.textContent)), norm = s => s.replace(/\u00a0/g, ' ').trim(), bon = textes.findIndex(t => norm(t) === norm(X.juste));
         if (bon < 0) throw new Souci(tag + ' · ' + X.id + ' · la bonne conclusion n’est pas proposée');
-        const faux = (bon + 1 + i % 2) % textes.length, avant = await page.locator('#bulle').textContent();
+        const faux = (bon + 1 + i % 2) % textes.length, bulle = () => page.evaluate(() => document.querySelector('#bulle').textContent), avant = await bulle();
         await toucherEl('#choix .choix:nth-child(' + (faux + 1) + ')'); await pause(350);
-        const aide = await page.locator('#bulle').textContent();
+        const aide = await bulle();
         if ((await etat()).phase !== 'conclure' || aide === avant || aide.length < 40) throw new Souci(tag + ' · ' + X.id + ' · une conclusion fausse doit être expliquée');
         await controle(X.id + '-conclure-aide', i < 2);
         await toucherEl('#choix .choix:nth-child(' + (bon + 1) + ')'); await pause(450);
@@ -167,7 +167,7 @@ async function partie(nav, larg, haut, age) {
       if (!mem || !mem.faits[age][X.id]) throw new Souci(tag + ' · ' + X.id + ' · la réussite n’est pas gardée');
       if (i < EXP.length - 1) await toucherEl('#suivante');
       else {
-        if ((await page.locator('#bravoSur').textContent()) !== 'Carnet complet\u00a0!' && !/Carnet complet/.test(await page.locator('#bravoSur').textContent())) throw new Souci(tag + ' · fin : pas de « Carnet complet »');
+        if (!/Carnet complet/.test(await page.evaluate(() => document.querySelector('#bravoSur').textContent))) throw new Souci(tag + ' · fin : pas de « Carnet complet »');
         await toucherEl('#versCarnet'); await pause(500); await page.waitForFunction(() => !document.querySelector('#carnet .carton').getAnimations().some(a => a.playState === 'running'), null, { timeout: 8000 }).catch(() => {}); await controle('carnet-complet', true);
         const pages = await page.locator('#pages li.ecrite').count(); if (pages !== EXP.length) throw new Souci(tag + ' · carnet : ' + pages + ' pages écrites sur ' + EXP.length);
         await toucherEl('#fermer'); await pause(250); await controle('menu-complet', true);

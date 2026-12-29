@@ -377,6 +377,7 @@ function hNom(H) { H = mod(H, 24); if (H === 0) return 'minuit'; if (H === 12) r
 function enMots(t) {
   t = mod(Math.round(t), 1440);
   var H = Math.floor(t / 60), m = t % 60;
+  if (m % 5) return enChiffres(t);      // une aiguille en route : 7 h 13
   if (m === 0) return hNom(H);
   if (m === 15) return hNom(H) + ' et quart';
   if (m === 30) return hNom(H) + (H % 12 === 0 ? ' et demi' : ' et demie');
@@ -655,7 +656,7 @@ function titre() {
 
 /* Le plan de la journée (../joueurs/plan.js) : les dix missions d'un coup d'œil, avec leur moment et leur heure. On entre par celle que l'on veut ; celle qui brille est
  * la première pas encore réussie. La journée finit quand les dix sont réussies : s'il en manque, on revient au plan. */
-var PLAN = window.PlanDuJeu, depuis = 0, complete = false, NOMS = { reveil: 'Le réveil', petitdej: 'Le petit-déjeuner', lutin: 'La sortie', neige: 'Dans la neige', train: 'Le train des jouets', midi: 'Le repas de midi', luge: 'La luge', gouter: 'Le goûter', lanterne: 'Les lanternes', sapin: 'Le sapin', reveillon: 'Le réveillon', dodo: 'Au lit', perenoel: 'Le Père Noël' };
+var PLAN = window.PlanDuJeu, depuis = 0, complete = false, NOMS_PLAN = { reveil: 'Le réveil', petitdej: 'Le petit-déjeuner', lutin: 'La sortie', neige: 'Dans la neige', train: 'Le train des jouets', midi: 'Le repas de midi', luge: 'La luge', gouter: 'Le goûter', lanterne: 'Les lanternes', sapin: 'Le sapin', reveillon: 'Le réveillon', dodo: 'Au lit', perenoel: 'Le Père Noël' };
 function serie() { return grand ? 'grands' : String(age); }
 function reussies() { return PLAN ? PLAN.faits('jeu-horloge', serie(), !grand && memo.fini[age] ? 10 : 0) : []; }
 function tirage() { return grand ? HorlogeGrands.tirer(Math.random, enMots, ROUGE) : tirer(age === 4 ? M4 : M7); }
@@ -665,7 +666,7 @@ function voirPlan(a, g, memes) {
   PLAN.ouvrir({ titre: 'La journée du réveillon', phrase: phraseP, fond: 'linear-gradient(#232c5c,#5a4a86)', faits: l, suite: PLAN.manque(l, missions.length),
     series: [[4, false, 'Heures pile'], [7, false, 'Demies et quarts'], [7, true, 'Grands calculs']].map(function (s) { return { nom: s[2], ici: s[0] === age && s[1] === grand, ouvrir: function () { voirPlan(s[0], s[1]); } }; }),
     missions: missions.map(function (m) { return m.type === 'ordre' ? { nom: m.titre, quoi: m.cartes.length + ' images à ranger', image: '<span class="d">' + icone(m.cartes[0]) + icone(m.cartes[m.cartes.length - 1]) + '</span>' }
-      : { nom: NOMS[m.ic] || m.titre, quoi: age === 4 ? m.badge + ' heures' : m.badge, image: icone(m.ic) }; }),
+      : { nom: NOMS_PLAN[m.ic] || m.titre, quoi: age === 4 ? m.badge + ' heures' : m.badge, image: icone(m.ic) }; }),
     choisir: function (i) { commencer(age, grand, i); }, retour: titre });
   if (age === 4) dire(phraseP);
 }
