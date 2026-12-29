@@ -65,6 +65,7 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [H12](tickets/H12.md) Gemini embellit le dessin pris en photo (attend un choix du parent)
 
 ## Nouveaux, à ranger
+- [GR37](tickets/GR37.md) Jeu du hasard: bigger scenes on tall screens
 - [E8](tickets/E8.md) The old star of thick roads in three games: give each link its own drawing
 - [D14](tickets/D14.md) The island: a real place, one road, a logic
 - [H28](tickets/H28.md) Et avec tes briques ? Fractions d’une brique, façade en miroir, plan incliné
