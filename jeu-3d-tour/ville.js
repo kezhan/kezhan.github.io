@@ -1,7 +1,7 @@
 /* Une vraie ville autour d'un lieu : villes/<lieu>.bin.gz (fabriqué par outils/ville.py) donne les contours des immeubles, leurs hauteurs, les arbres, la Seine et la lumière ;
  * ici on construit les murs, les toits de zinc, les fenêtres, le sol et l'eau. Vrai : les contours, les noms, une partie des hauteurs. Arrangé : les façades, les hauteurs manquantes (d'après les voisins).
  * charger(lieu) rend { groupe, sol(x, z), marche(x, z), temps(t, oeil), coucher(k) (0 debout, 1 à plat, comme un plan), ombres(k), T } */
-import { THREE, V, borne, toile } from '../joueurs/promenade3d.js?v=7';
+import { THREE, V, borne, toile } from '../joueurs/promenade3d.js?v=8';
 const { sin, cos, min, max, PI, hypot, abs, floor } = Math, ICI = u => new URL('villes/' + u, import.meta.url).href;
 const TYPES = { int16: Int16Array, uint16: Uint16Array, uint8: Uint8Array };
 export async function lire(nom) {
@@ -15,12 +15,14 @@ const BRUIT = 'float ha(vec2 p){ return fract(sin(dot(p, vec2(12.99, 78.23))) * 
 const CUITE = 'reflectedLight.indirectDiffuse *= mix(1., cuit.x, .85); reflectedLight.directDiffuse *= mix(1., cuit.y, uOmbre);';
 
 /* ---------- les façades : des fenêtres calculées, nettes de près, fondues au loin ---------- */
+/* la ville est claire : la pierre et le zinc se renvoient la lumière, et l'ombre d'un mur de pierre reste blonde (uClair, plus fort à Paris qu'entre les tours de verre) */
+const CLAIRE = 'reflectedLight.indirectDiffuse *= mix(1., cuit.x, .7) * mix(vec3(uClair) * vec3(1.06, 1., .90), vec3(1.), uPlat); reflectedLight.directDiffuse *= mix(1., cuit.y, uOmbre) * .86;';
 function matiereMurs(u) {
   const m = new THREE.MeshLambertMaterial({ color: '#ffffff', side: THREE.DoubleSide }); m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
 attribute vec3 aF; attribute vec4 aB; attribute vec2 aL; attribute float aY; varying vec3 vF; varying vec4 vB; varying vec2 vL; varying vec3 vMonde; uniform float uPlat;`).replace('#include <begin_vertex>', `vec3 transformed = position; transformed.y = mix(position.y, aY + 3. + position.y * .0006, uPlat); vF = aF; vB = aB; vL = aL; vMonde = transformed;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vF; varying vec4 vB; varying vec2 vL; varying vec3 vMonde; uniform float uOmbre, uPlat; vec2 cuit; ${BRUIT}
+varying vec3 vF; varying vec4 vB; varying vec2 vL; varying vec3 vMonde; uniform float uOmbre, uPlat, uClair; vec2 cuit; ${BRUIT}
 float bo(float v, float a, float b){ float w = fwidth(v) * .75 + .0001; return smoothstep(a - w, a + w, v) * (1. - smoothstep(b - w, b + w, v)); }`).replace('#include <color_fragment>', `{
 float u = vF.x, y = vF.y, L = vF.z, H = vB.x, n = vB.y, st = floor(vB.z + .5), te = vB.w; cuit = vL; vec3 c; float loin = max(fwidth(u), fwidth(y)), p1 = 1. - smoothstep(.35, 1.5, loin);
 if (st < .5 || st > 6.5) { // la pierre de Paris : rez-de-chaussée, étages, deux balcons filants, corniche
@@ -38,14 +40,14 @@ else if (st < 3.5) { // une tour : du verre, une ligne par étage
   float e = H / n, k = floor(y / e), fy = y / e - k, nb = max(1., floor(L / (te < .5 ? 1.8 : 3.2))), fx = fract(u / L * nb); vec3 teinte = te < .3 ? vec3(.24,.33,.42) : te < .55 ? vec3(.33,.40,.45) : te < .8 ? vec3(.20,.25,.30) : vec3(.40,.44,.44); vec3 mur = te < .55 ? teinte * 1.45 : mix(vec3(.62,.60,.57), vec3(.80,.79,.76), fract(te * 7.));
   vec3 ciel = mix(vec3(.46,.58,.69), vec3(.78,.87,.94), clamp(y / 160. + br(vec2(u * .03 + te * 40., y * .02)) * .5, 0., 1.)); vec3 verre = mix(teinte, ciel, .68 + .10 * (ha(vec2(floor(u / L * nb), k + te * 5.)) - .5) * p1); float f = bo(fy, te < .55 ? .16 : .30, .97) * mix(1., bo(fx, .06, .94), p1); c = mix(mur, verre, mix(te < .55 ? .82 : .62, f, p1)); }
 else if (st < 4.5) { // le zinc des combles : des joints, des lucarnes
-  c = mix(vec3(.42,.47,.53), vec3(.54,.58,.62), te); float nb = max(1., floor(L / 2.9)), fx = fract(u / L * nb), pas = L / nb, l = bo(fx, .5 - .62 / pas, .5 + .62 / pas) * bo(y, .14, .74) * step(3., L); c *= 1. - .13 * step(.86, fract(u * 1.7)) * (1. - smoothstep(.05, .3, loin)); c = mix(c, vec3(.86,.83,.76), l); c = mix(c, vec3(.17,.20,.24), l * bo(fx, .5 - .40 / pas, .5 + .40 / pas) * bo(y, .20, .64)); }
+  c = mix(vec3(.62,.645,.67), vec3(.72,.735,.75), te); float nb = max(1., floor(L / 2.9)), fx = fract(u / L * nb), pas = L / nb, l = bo(fx, .5 - .62 / pas, .5 + .62 / pas) * bo(y, .14, .74) * step(3., L); c *= 1. - .13 * step(.86, fract(u * 1.7)) * (1. - smoothstep(.05, .3, loin)); c = mix(c, vec3(.86,.83,.76), l); c = mix(c, vec3(.17,.20,.24), l * bo(fx, .5 - .40 / pas, .5 + .40 / pas) * bo(y, .20, .64)); }
 else if (st < 5.5) { // le dessus d'un toit de zinc
-  c = mix(vec3(.50,.54,.58), vec3(.62,.65,.68), te) * (.94 + .1 * br(vMonde.xz * .35)); c *= 1. - .10 * step(.9, fract(vMonde.x * .8)) * (1. - smoothstep(.05, .4, fwidth(vMonde.x))); }
-else { c = mix(vec3(.55,.54,.52), vec3(.70,.69,.66), te) * (.9 + .2 * br(vMonde.xz * .22)); c = mix(c, vec3(.36,.46,.28), step(.9, te) * step(abs(L - 1.), .01) * .7); }      // une terrasse, parfois plantée
-if (st < 1.5 || st > 6.5) c = mix(c, (st < .5 || st > 6.5 ? mix(vec3(.80,.72,.58), vec3(.92,.87,.76), te) : mix(vec3(.74,.70,.64), vec3(.90,.88,.84), te)) * .80, smoothstep(.45, 1.5, loin) * step(st, 1.5) + smoothstep(.3, 1.2, loin) * step(6.5, st)); // au loin : la couleur moyenne, sans grésiller
+  c = mix(vec3(.68,.70,.715), vec3(.78,.785,.785), te) * (.94 + .1 * br(vMonde.xz * .35)); c *= 1. - .10 * step(.9, fract(vMonde.x * .8)) * (1. - smoothstep(.05, .4, fwidth(vMonde.x))); }
+else { c = mix(vec3(.66,.645,.61), vec3(.78,.765,.73), te) * (.9 + .2 * br(vMonde.xz * .22)); c = mix(c, vec3(.36,.46,.28), step(.9, te) * step(abs(L - 1.), .01) * .7); }      // une terrasse, parfois plantée
+if (st < 1.5 || st > 6.5) c = mix(c, (st < .5 || st > 6.5 ? mix(vec3(.80,.72,.58), vec3(.92,.87,.76), te) : mix(vec3(.74,.70,.64), vec3(.90,.88,.84), te)) * .88, smoothstep(.45, 1.5, loin) * step(st, 1.5) + smoothstep(.3, 1.2, loin) * step(6.5, st)); // au loin : la couleur moyenne, sans grésiller
 // couchés sur le plan : la couleur du dessin, un trait au bord
 vec3 plan = st > 3.5 ? mix(vec3(.80,.49,.36), vec3(.87,.58,.43), te) : vec3(.30,.18,.15); c = mix(c, plan, uPlat); cuit = mix(cuit, vec2(1.), uPlat);
-diffuseColor.rgb = pow(c, vec3(1.7)); }`).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + CUITE); }; m.customProgramCacheKey = () => 'murs'; return m;
+diffuseColor.rgb = pow(c, vec3(1.7)); }`).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + CLAIRE); }; m.customProgramCacheKey = () => 'murs'; return m;
 }
 
 /* construire tous les murs et tous les toits, rangés par quartiers pour ne dessiner que ce que l'on voit */
@@ -149,7 +151,7 @@ async function lointain(T, u) {
 
 export async function charger(lieu) {
   const [T, a, b, c, d, pas] = await Promise.all([lire(lieu), image(lieu + '-sol.webp?v=1'), image(lieu + '-pres.webp?v=1'), image(lieu + '-lum.webp?v=1'), image(lieu + '-lumpres.webp?v=1'), new Promise((oui, non) => { const i = new Image(); i.onload = () => oui(i); i.onerror = non; i.src = ICI(lieu + '-pas.png?v=1'); })]);
-  const [N, D] = T.grille, H = T.tableaux.relief, u = { uOmbre: { value: 1 }, uPlat: { value: 0 }, uT: { value: 0 }, uDalle: { value: lieu === 'defense' ? 1 : -1 } }, g = new THREE.Group();
+  const [N, D] = T.grille, H = T.tableaux.relief, u = { uOmbre: { value: 1 }, uClair: { value: lieu === 'defense' ? 1.35 : 2.8 }, uPlat: { value: 0 }, uT: { value: 0 }, uDalle: { value: lieu === 'defense' ? 1 : -1 } }, g = new THREE.Group();
   const sol = (x, z) => { const p = 2 * D / (N - 1), a = borne((x + D) / p, 0, N - 1.001), b = borne((z + D) / p, 0, N - 1.001), i = floor(a), j = floor(b), f = a - i, k = b - j, h = (m, n) => H[n * N + m] / 10; return (h(i, j) * (1 - f) + h(i + 1, j) * f) * (1 - k) + (h(i, j + 1) * (1 - f) + h(i + 1, j + 1) * f) * k; };
   const W = pas.width, K = pas.height, cx = document.createElement('canvas'); cx.width = W; cx.height = K; const X = cx.getContext('2d', { willReadFrequently: true }); X.drawImage(pas, 0, 0); const px = X.getImageData(0, 0, W, K).data, marche = (x, z) => { const i = floor(x - T.pres[0]), j = floor(z - T.pres[1]); return i >= 0 && j >= 0 && i < W && j < K && px[(j * W + i) * 4] > 127; };
   const loin = await lointain(T, u); g.add(loin.groupe); const murs = immeubles(T, u), bois = bosquets(T, sol), meubles = mobilier(T); g.add(terrain(T, [a, b, c, d], u, sol), murs, bois, meubles); g.add(riviere(T, u)); g.matrixAutoUpdate = false;

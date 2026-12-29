@@ -1,7 +1,7 @@
 /* Le pont Adolphe et la vallée de la Pétrusse, à l'échelle (1 = un mètre). Rien n'est téléchargé : tout est calculé ici, à partir des mesures de secrets-pont.js.
  * Vrai : les ouvertures des arches, le vide entre les deux, la longueur, la hauteur, la largeur de la route, la passerelle suspendue, le tram. Arrangé : la courbe exacte de l'arche, l'épaisseur des murs, les pentes, le ruisseau, les maisons et la tour de la banque.
  * La vallée suit z, le pont suit x ; on marche au fond, à la hauteur 0. */
-import { THREE, V, borne, alea, toile, peindre, foret, tache, fondre, promenade } from '../joueurs/promenade3d.js?v=7';
+import { THREE, V, borne, alea, toile, peindre, foret, tache, fondre, promenade } from '../joueurs/promenade3d.js?v=8';
 export { THREE, V };
 const S = window.Secrets, { sin, cos, abs, min, max, pow, PI, hypot } = Math, lisse = k => { k = borne(k, 0, 1); return k * k * (3 - 2 * k); };
 export const LIEUX = { arc: V(11, 0, 70), bois: V(-8, 0, 64), pas: V(-1, 0, 46) }, DEPART = V(4, 0, 88);

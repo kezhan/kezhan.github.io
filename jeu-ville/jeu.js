@@ -5,7 +5,7 @@ import { nouveauRendu } from '../joueurs/perso3d.js';
 import { monde, voiture } from './monde.js?v=1';
 import { salle } from './salle.js?v=1';
 import { passant, moi } from './gens.js?v=1';
-import { MAISONS, jeuxDe } from './maisons.js?v=1';
+import { MAISONS, jeuxDe } from './maisons.js?v=3';
 import { QUESTIONS, NOMS, RUE, ADULTES, COURSE, CHASSE, INDICES, TAXI, TROTTOIR } from './defis.js?v=1';
 const { sin, cos, abs, min, max, floor, hypot, PI, atan2, random, round } = Math, $ = i => document.getElementById(i), J = window.Joueurs, Son = window.Son, tr = t => window.Langues && window.Langues.t ? window.Langues.t(t) : t;
 const CLE = 'ville-journal', lireM = () => { try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { return {}; } }, FAITS = 'ville-v1', M = lireM(); try { M.faits = (JSON.parse(localStorage.getItem(FAITS)) || {}).faits || {}; } catch (e) { M.faits = {}; } const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(Object.assign({}, M, { faits: undefined }))); } catch (e) { /* nothing kept */ } };

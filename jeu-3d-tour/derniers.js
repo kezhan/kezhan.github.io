@@ -1,6 +1,6 @@
 /* Les quatre derniers secrets : les objets (la petite tour et ses cubes, le pot de peinture, la plaque qui chante, le clou du milieu) et leurs gestes.
  * Vrai : une maquette mille fois plus petite mesure 33 cm ; le sable s'arrête là où la plaque ne bouge pas. Arrangé : la place des objets, et les dessins du sable, calculés avec la formule simple cos·cos − cos·cos. */
-import { THREE, V, borne, toile, tache } from '../joueurs/promenade3d.js?v=7';
+import { THREE, V, borne, toile, tache } from '../joueurs/promenade3d.js?v=8';
 const S = window.Secrets, { sin, cos, abs, min, max, PI, random } = Math, C = .13;      // C : le côté d'un petit cube
 
 export function objetsDerniers(P, signes, { M, un, B, C: cyl, nouveau, sombre, or, liste }) {

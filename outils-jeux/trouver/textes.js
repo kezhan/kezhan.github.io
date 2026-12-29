@@ -45,6 +45,8 @@ module.exports = {
   'jeu-decouvertes': ['histoire des sciences, CM et collège', 'Refaire quatorze grandes découvertes : mesurer la Terre avec une ombre, trier les couleurs avec Newton, protéger un bouillon avec Pasteur.'],
   'jeu-vivant': ['cellule, ADN et évolution, SVT', 'Zoomer de la Terre à l’ADN et mener quinze expériences sur le vivant : la cellule, la sélection naturelle, l’arbre des parentés. Pour réviser la SVT.'],
   'jeu-chimie': ['atomes et molécules, physique-chimie', 'D’un verre de limonade au noyau d’un atome : chauffer des particules, séparer un mélange, attacher des atomes, peser une réaction, lire le tableau périodique.'],
+  'jeu-argent': ['apprendre l’argent aux ados', 'Intérêts composés, crédit, inflation, prêt immobilier, frais, vente pyramidale, arnaques : on parie, on voit le calcul en image, on comprend. Pour ados et adultes.'],
+  'jeu-quantique': ['la physique quantique expliquée simplement', 'Parier, faire l’expérience, comprendre : fentes de Young, effet tunnel, intrication, message secret, et les arnaques « quantiques ». Pour ados et adultes.'],
   'jeu-pomme': ['la gravité expliquée aux enfants', 'Pourquoi la pomme tombe-t-elle ? Dix-sept expériences sur la chute, l’orbite, les marées, l’énergie et l’atome, d’Aristote à aujourd’hui.'],
   'jeu-terre': ['séismes, roches et climat, SVT', 'Pousser deux plaques, trouver d’où vient un séisme, lire une carotte de glace, régler le climat : dix-sept expériences de géologie, dès 9 ans.'],
   'jeu-notes': ['fréquence d’une note de musique', 'Trouver le nombre caché derrière une note, puis fabriquer un do avec une corde, une bouteille ou une paille : le micro écoute, rien n’est enregistré.'],
