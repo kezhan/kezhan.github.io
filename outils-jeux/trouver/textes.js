@@ -48,6 +48,7 @@ module.exports = {
   'jeu-argent': ['apprendre l’argent aux ados', 'Intérêts composés, crédit, inflation, prêt immobilier, frais, vente pyramidale, arnaques : on parie, on voit le calcul en image, on comprend. Pour ados et adultes.'],
   'jeu-persuasion': ['biais cognitifs et esprit critique', 'L’ancrage, l’effet leurre, le biais de confirmation, le conformisme, la répétition : on parie, on se fait avoir, on apprend à se défendre. Pour ados et adultes.'],
   'jeu-saveurs': ['la physique et la chimie de la cuisine', 'Ébullition en altitude, sel des pâtes, réaction de Maillard, émulsion, cuisson de l’œuf, glace et sel : on parie, on fait l’essai, on comprend. Pour ados et adultes.'],
+  'jeu-sommeil': ['comprendre le sommeil', 'Caféine, horloge du corps, cycles de la nuit, siestes, sommeil des ados, somnolence au volant : on parie, on voit, on comprend ce que dit la recherche. Pour ados et adultes.'],
   'jeu-chances': ['les paradoxes des probabilités', 'Le problème de Monty Hall, le paradoxe des anniversaires, les faux positifs, l’attente du bus, le paradoxe de Simpson : on parie, on essaie, on comprend. Pour ados et adultes.'],
   'jeu-quantique': ['la physique quantique expliquée simplement', 'Parier, faire l’expérience, comprendre : fentes de Young, effet tunnel, intrication, message secret, et les arnaques « quantiques ». Pour ados et adultes.'],
   'jeu-pomme': ['la gravité expliquée aux enfants', 'Pourquoi la pomme tombe-t-elle ? Dix-sept expériences sur la chute, l’orbite, les marées, l’énergie et l’atome, d’Aristote à aujourd’hui.'],
@@ -141,7 +142,8 @@ module.exports = {
   'jeu-calendrier': ['jours, mois et saisons', 'Se repérer dans le temps : matin, midi et soir, les jours de la semaine, les mois, les saisons, puis le calendrier, avec un petit loir.'],
   /* bouger, sortir */
   'jeu-sorties': ['idées de sorties avec les enfants', 'S’exercer avant une vraie sortie (grimper, découvrir des métiers, régler un carrefour), relever un défi sur place, puis garder sa photo.'],
-  'jeu-3d-luxembourg': ['pont Adolphe, Vianden, Kinneksbond en 3D', 'Visiter en vraie grandeur le pont Adolphe, le Bock, le château de Vianden, le Mullerthal et le campus Kinneksbond à Mamer : secrets, jeux et théâtre.'],
+  'jeu-3d-luxembourg': ['pont Adolphe, Vianden, Echternach en 3D', 'Visiter en vraie grandeur le pont Adolphe, le Bock, Vianden, le Mullerthal, le campus Kinneksbond et la ville d’Echternach : secrets et jeux.'],
+  'jeu-3d-parthenon': ['le vrai Parthénon d’Athènes en 3D', 'Entrer dans le vrai temple d’Athènes, compter ses colonnes, chercher pourquoi il a l’air si droit, et suivre ses vies : temple, église, mosquée, ruine.'],
   'jeu-3d-tour': ['la tour Eiffel, Paris et La Défense en 3D', 'Visiter la tour Eiffel au milieu du vrai Paris, puis La Défense et la Grande Arche : mesurer avec une règle ou une ombre, comprendre un triangle, un plan, un mur de verre.'],
   'jeu-ville': ['une ville en 3D pour apprendre', 'Se promener librement dans le vrai centre de Luxembourg ou de Paris en 3D, entrer dans les bâtiments, y trouver des jeux de son âge et relever des défis.'],
   'jeu-spectacle': ['Casse-Noisette raconté aux enfants', 'Avant ou après un spectacle : Casse-Noisette raconté en huit scènes, la comédie musicale expliquée, et sa propre critique à écrire.'],

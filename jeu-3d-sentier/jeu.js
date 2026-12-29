@@ -13,7 +13,8 @@ const son = { touche: () => note(520, 0, 0.07, 'triangle', 0.08), bon: k => { [5
 const parole = () => { try { return window.speechSynthesis; } catch (e) { return null; } };
 function dire(t, toujours) {
   dernierDit = t; const s = parole(); if (!s || muet || !window.SpeechSynthesisUtterance || !(petit || toujours)) return;
-  try { s.cancel(); const u = new SpeechSynthesisUtterance(C ? C.parler(t) : t), v = s.getVoices().filter(x => /^fr/i.test(x.lang)); u.lang = 'fr-FR'; u.rate = 0.95; if (v[0]) u.voice = v[0]; s.speak(u); } catch (e) { /* pas de voix */ }
+  const lu = C ? C.parler(t) : t; if (window.Langues) window.Langues.dit(t, lu);      // une autre langue part de la phrase écrite
+  try { s.cancel(); const u = new SpeechSynthesisUtterance(lu), v = s.getVoices().filter(x => /^fr/i.test(x.lang)); u.lang = 'fr-FR'; u.rate = 0.95; if (v[0]) u.voice = v[0]; s.speak(u); } catch (e) { /* pas de voix */ }
 }
 function taire() { const s = parole(); if (s) s.cancel(); }
 
@@ -102,7 +103,7 @@ function finir() {
   phase = 'fin'; const r = C.solder(moi.id); gagne = perdu = 0; bourse(); const s = J.compte(moi.id).solde;
   $('finTitre').textContent = justes === SERIE ? 'Sans faute, ' + moi.nom + ' !' : justes >= 7 ? 'Bravo, ' + moi.nom + ' !' : 'Étape finie, ' + moi.nom + ' !';
   $('comptes').innerHTML = '<div><b>' + justes + ' / ' + SERIE + '</b>justes</div><div><b class="gain">+' + r.gagne + '</b>gagnés</div><div><b class="perte">−' + r.perdu + '</b>perdus</div>';
-  const niv = J.niveau(J.compte(moi.id).gagne); $('appris').textContent = (sus.length ? 'Maintenant, tu sais : ' + sus.map(x => x.charAt(0).toLowerCase() + x.slice(1)).join(', ') + '. ' : '') + 'Tu as ' + pts(s) + '.' + (niv.suivant ? ' Encore ' + niv.suivant.reste + ' à gagner pour ' + niv.suivant.nom + '.' : '');
+  const niv = J.niveau(J.compte(moi.id).gagne); $('appris').textContent = (sus.length ? 'Maintenant, tu sais : ' + sus.map(x => x.charAt(0).toLowerCase() + x.slice(1)).join(' · ') + '. ' : '') + 'Tu as ' + pts(s) + '.' + (niv.suivant ? ' Encore ' + niv.suivant.reste + ' à gagner pour ' + niv.suivant.nom + '.' : '');
   ecran('fin'); son.fete(); dire($('finTitre').textContent + ' ' + $('appris').textContent); if (monde) { monde.coffre(true); const p = monde.perso; monde.humeur('joie'); if (justes === SERIE && !calme) { p.mine('surprise', 0.8); p.regarder(0.8, -0.4, 0.8); p.jouer('sursaute', () => p.jouer('danse')); } else p.jouer('danse'); } rhabiller(); $('encore').focus({ preventScroll: true });
 }
 // un habit gagné pendant le jeu se voit tout de suite ; et celui choisi sur la page des joueurs, quand on revient ici

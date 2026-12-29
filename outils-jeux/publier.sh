@@ -22,6 +22,7 @@ for i in 1 2 3; do
 done
 H=$(git rev-parse HEAD); [ -n "$B" ] && [ "$B" != master ] && [ "$B" != pre-prod ] && git push -q origin "HEAD:$B"
 git fetch -q origin pre-prod; [ "$(git rev-parse origin/pre-prod)" = "$H" ] && echo "Dans pre-prod : $H" || { echo "pre-prod n'est pas à jour."; exit 1; }
+for v in "univers/verifier.js" "univers/verifier-reseau.js" "joueurs/outils/liens.js" "outils-jeux/tickets.js verifier"; do node $v >/dev/null 2>&1 || echo "À réparer (un nouveau jeu sans sa place, son lien ou son ticket ?) : node $v"; done    # rapides, et souvent oubliés
 [ "$MODE" = pre-prod ] && { echo "Rien n'est parti en ligne."; exit 0; }
 git push -q origin HEAD:master; git fetch -q origin master
 [ "$(git rev-parse origin/master)" = "$H" ] && echo "Poussé en ligne : $H" || { echo "master n'est pas à jour."; exit 1; }

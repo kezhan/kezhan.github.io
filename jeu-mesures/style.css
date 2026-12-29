@@ -233,3 +233,5 @@ h1 { font-weight: 800; font-size: max(27px, calc(var(--u) * 6)); color: var(--ro
 }
 #versNombres { display: inline-grid; place-items: center; align-self: center; min-height: 52px; padding: 4px 26px; border-radius: 26px; background: #1c5fa8; color: #fff; box-shadow: 0 4px 0 #123f70; font-weight: 800; font-size: 20px; text-decoration: none; }
 @media (max-height: 480px) { #versNombres { min-height: 44px; font-size: 17px; } }
+/* téléphone debout, en plein jeu : avec la pastille du joueur, la maison passait sous les points ; « Jeux » laisse sa place, la flèche reste */
+@media (orientation: portrait) and (max-width: 480px) { [data-ecran="jeu"] #barre a span { display: none; } [data-ecran="jeu"] #barre a { width: var(--barre); padding: 0; } .pts { gap: 4px; padding: 7px 8px; } }

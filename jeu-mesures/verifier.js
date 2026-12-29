@@ -31,6 +31,7 @@ function texte(ou, t) {
 // les nombres suivis d'une unité, lus dans un texte : [{ n, u }]
 function mesures(t) {
   var r = [], re = /(\d[\d\u202f]*(?:,\d+)?)\u00a0(m²|mm|cm|km|kg|dL|cL|min|m|g|L|h|s|t)(?![A-Za-zÀ-ÿ²])/g, x;
+  t = t.replace(/(\d\u00a0h\u00a0\d\d)(?!\d|\u00a0min)/g, '$1\u00a0min');      // « 9 h 05 », l'heure qu'il est
   while ((x = re.exec(t))) r.push({ n: +x[1].replace(/\u202f/g, '').replace(',', '.'), u: x[2] });
   return r;
 }
@@ -73,7 +74,7 @@ function minutes(m, i) { var h = m[i], r = m[i + 1]; if (h.u === 'min') return [
 function heures(m) { var i = 0, t = [], x; while (i < m.length) { x = minutes(m, i); t.push(x[0]); i = x[1]; } return t; }
 function nombres(t) { return (t.replace(/\u202f/g, '').match(/\d+/g) || []).map(Number); }
 var GRANDS = [
-  [/^Bricole commence à scier/, function (m) { var h = /à (\d+)\u00a0h(?:\u00a0(\d+)\u00a0min)?\. Il scie pendant (\d+)/.exec(m.texte); return +h[1] * 60 + +(h[2] || 0) + +h[3]; }],
+  [/^Bricole commence à scier/, function (m) { var h = /à (\d+)\u00a0h(?:\u00a0(\d\d))?\. Il scie pendant (\d+)/.exec(m.texte); return +h[1] * 60 + +(h[2] || 0) + +h[3]; }],
   [/^Un film sur/, function (m) { return m[0].n; }],
   [/^L’atelier ouvre/, function (m) { var h = /à (.*?) et ferme à (.*?)\. /.exec(m.texte); return heures(mesures(h[2]))[0] - heures(mesures(h[1]))[0]; }],
   [/^Bricole passe/, function (m) { var x = nombres(m.texte); return x[0] * x[1]; }],

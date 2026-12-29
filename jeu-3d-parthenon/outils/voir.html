@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>Voir la 3D, sans le jeu</title><style>body{margin:0}canvas{position:fixed;inset:0;width:100%;height:100%}</style><canvas id="t"></canvas>
+<script src="../mesures.js"></script><script src="../secrets.js"></script><script type="module">
+/* only to look at the place: outils/regarder.js drives it */
+import { ouvrir } from '../monde.js?v=1';
+window.M = await ouvrir(document.getElementById('t'), { perso: 'renard', couleur: '#e2543b', tenue: {} }, true, { pres() {}, touche() {}, nom() {}, image() {} });
+</script>

@@ -40,7 +40,7 @@ export const Son = {
 let dernierDit = '';
 function dire(t) {
   if (!Son.actif || !('speechSynthesis' in window)) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[«»()]/g, '')); u.lang = 'fr-FR'; u.rate = .95; const v = speechSynthesis.getVoices().find(v => /^fr/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {}
+  try { speechSynthesis.cancel(); const net = t.replace(/[«»()]/g, ''), u = new SpeechSynthesisUtterance(window.Langues && Langues.dit ? Langues.dit(t, net) : net); u.lang = 'fr-FR'; u.rate = .95; const v = speechSynthesis.getVoices().find(v => /^fr/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) {}
 }
 const tais = () => { try { speechSynthesis.cancel(); } catch (e) {} };
 const typo = t => t.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (\d{3})/g, '$1\u202f$2');

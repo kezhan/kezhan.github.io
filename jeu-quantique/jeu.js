@@ -24,19 +24,19 @@
   function icone(n) { return '<svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONES[n] + '</svg>'; }
 
   function compte(d) { J.n = Math.max(0, J.n + (d || 0)); garder(JOURNAL, J); var c = $('croissants'); c.lastElementChild.textContent = J.n; c.setAttribute('aria-label', J.n + ' ' + SALLE.des); if (d) { c.classList.remove('bouge'); void c.offsetWidth; c.classList.add('bouge'); } }
-  function parle(t) { dernier = t; $('dit').textContent = t; Son.taire(); }
+  function parle(t, puis) { dernier = puis ? t + ' ' + puis : t; $('dit').textContent = t; Son.dire(dernier); }      // puis : ce qui est écrit plus bas, dit avec
 
   function accueil() {
-    jouer = null; $('table').hidden = true; $('accueil').hidden = false; $('carteBouton').hidden = true; $('retour').hidden = false; $('titre').textContent = ''; dernier = hasard(CHAT.accueil); $('mot').textContent = dernier; Son.taire(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); window.scrollTo(0, 0);
+    jouer = null; $('table').hidden = true; $('accueil').hidden = false; $('carteBouton').hidden = true; $('retour').hidden = false; $('titre').textContent = ''; dernier = hasard(CHAT.accueil); $('mot').textContent = dernier; Son.dire(dernier); if (location.hash) history.replaceState(null, '', location.pathname + location.search); window.scrollTo(0, 0);
     var l = $('plats'); l.textContent = ''; PLATS.forEach(function (p) { var li = el('li'), b = el('button', 'plat' + (vus[p.id] ? ' vu' : '')); b.innerHTML = icone(p.icone) + '<span></span>' + (vus[p.id] ? '<svg class="coche" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#ffc94d"/><path d="M6.500 12.500l4 4 7-8" fill="none" stroke="#1b2145" stroke-width="3"/></svg>' : ''); b.querySelector('span').textContent = p.nom; b.onclick = function () { Son.bruit('pose'); table(p); }; li.appendChild(b); l.appendChild(li); });
   }
   function boutons(l) { var d = el('div', 'cote-a-cote'); l.forEach(function (b) { var e = el('button', 'gros' + (b[2] ? ' pale' : ''), b[0]); e.onclick = b[1]; d.appendChild(e); }); return d; }
   function suivant(p) { var i = PLATS.indexOf(p), k, q; for (k = 1; k < PLATS.length; k++) { q = PLATS[(i + k) % PLATS.length]; if (!vus[q.id]) return q; } return PLATS[(i + 1) % PLATS.length]; }
   function table(p) {
     $('accueil').hidden = true; $('table').hidden = false; $('retour').hidden = true; $('carteBouton').hidden = false; $('titre').textContent = p.nom; history.replaceState(null, '', '#' + p.id); window.scrollTo(0, 0);
-    var s = $('suite'); s.textContent = ''; $('cote').scrollTop = 0; $('scene').classList.toggle('plein', !!p.vraiFaux); var ph = $('scene').querySelector('.defile'); if (ph) ph.remove(); parle(p.dit); if (p.vraiFaux) { jouer = null; return arnaques(p); }
+    var s = $('suite'); s.textContent = ''; $('cote').scrollTop = 0; $('scene').classList.toggle('plein', !!p.vraiFaux); var ph = $('scene').querySelector('.defile'); if (ph) ph.remove(); if (p.vraiFaux) { $('dit').textContent = p.dit; jouer = null; return arnaques(p); } parle(p.dit, p.question);
     jouer = { p: p, sc: SCENES[p.id], S: null, etape: 'pari' }; jouer.S = jouer.sc.etat(); jouer.S.reste = 0; taille();
-    if (J.n < 1) { compte(3); parle(CHAT.sec + ' ' + p.dit); }
+    if (J.n < 1) { compte(3); parle(CHAT.sec + ' ' + p.dit, p.question); }
     var choix = null, mise = 1, L = [], M = [], ok; s.appendChild(el('p', 'question', p.question));
     [0, 1, 2].sort(function () { return Math.random() - 0.5; }).forEach(function (i) { var c = p.choix[i], b = el('button', 'choix', c); b.setAttribute('aria-pressed', 'false'); b.onclick = function () { choix = i; L.forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); ok.hidden = false; m.hidden = false; Son.bruit('pose'); }; L.push(b); s.appendChild(b); });
     var m = el('div', 'mises'); m.hidden = true; [[1, 'je devine'], [2, 'je crois'], [3, 'j’en suis sûr']].forEach(function (x) { var b = el('button', ''); b.append(el('b', '', String(x[0])), el('small', '', x[1])); b.disabled = x[0] > J.n; b.setAttribute('aria-pressed', x[0] === 1); b.onclick = function () { mise = x[0]; M.forEach(function (y) { y.setAttribute('aria-pressed', y === b); }); Son.bruit('pose'); }; M.push(b); m.appendChild(b); }); s.appendChild(m);
@@ -59,7 +59,7 @@
   }
   function arnaques(p) {
     var i = 0, bon = 0, s = $('suite'), D = el('div', 'defile'), ph = el('div', 'phrase'), pts = el('div', 'points'); p.vraiFaux.forEach(function () { pts.appendChild(el('i')); }); D.append(ph, pts); $('scene').appendChild(D);
-    function pose() { var x = p.vraiFaux[i]; s.textContent = ''; ph.textContent = x[0]; dernier = x[0]; var b = boutons([[SALLE.vrai || 'C’est vrai', function () { repond(true); }], [SALLE.faux || 'On me fait les poches', function () { repond(false); }, true]]); s.appendChild(b); }
+    function pose() { var x = p.vraiFaux[i]; s.textContent = ''; ph.textContent = x[0]; dernier = i ? x[0] : p.dit + ' ' + x[0]; Son.dire(dernier); dernier = x[0]; var b = boutons([[SALLE.vrai || 'C’est vrai', function () { repond(true); }], [SALLE.faux || 'On me fait les poches', function () { repond(false); }, true]]); s.appendChild(b); }
     function repond(r) { var x = p.vraiFaux[i], ok = r === x[1]; if (ok) bon++; pts.children[i].className = ok ? 'juste' : 'faux'; Son.bruit(ok ? 'bravo' : 'ploc'); parle(x[2]); i++; s.textContent = ''; s.appendChild(boutons([[i < p.vraiFaux.length ? 'La suivante' : 'L’addition', i < p.vraiFaux.length ? pose : fin]])); }
     function fin() { ph.textContent = bon + ' sur ' + p.vraiFaux.length; compte(bon); parle(p.fin); if (bon >= 6 && !vus[p.id]) { vus[p.id] = 1; garder(FAITS, vus); } s.textContent = ''; s.appendChild(el('p', 'faire', '+ ' + pieces(bon))); s.appendChild(boutons([['La carte', accueil], ['Encore une fois', function () { table(p); }, true]])); }
     pose();

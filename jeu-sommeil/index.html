@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L’hôtel du loir</title>
+<script src="../joueurs/joueurs.js"></script>
+<meta name="description" content="Un loir tient un hôtel et te fait parier sur le sommeil : le café de 16 heures, la chambre sans fenêtre, la nuit en escalier, la sieste au chronomètre, six heures par nuit, la voiture qui bâille, l’ado de minuit, la nuit blanche avant l’examen.">
+<meta name="theme-color" content="#241a3d">
+<link rel="icon" href="data:,">
+<link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../jeu-quantique/style.css?v=2">
+<style>:root { --nuit: #241a3d; --table: #3b2b61; --bord: #8a73c4; } body { background: radial-gradient(120% 70% at 50% 0, #54408a, var(--nuit) 70%) fixed; } #scene { background: #1a122e; } .choix[aria-pressed="true"], .mises button[aria-pressed="true"] { background: #5f4a9c; } .inter i { background: #1a122e; } .points i { background: #8a73c4; } .verdict.non { background: #8c2436; }</style>
+</head>
+<body>
+<header>
+  <a id="retour" href="../jeux/" aria-label="Retour aux jeux"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>Jeux</span></a>
+  <button type="button" id="carteBouton" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg><span>La carte</span></button>
+  <b id="titre"></b>
+  <span id="croissants" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10q8-8 16 0-1 3-8 3t-8-3z" fill="#8c5a3c"/><path d="M12 7V3" stroke="#8c5a3c" stroke-width="2.400" stroke-linecap="round"/><path d="M5 11.500q7 3 14 0 0 7-7 10.500-7-3.500-7-10.500z" fill="#d98f4e"/><path d="M9 14q0 3 2 5" stroke="#f3c48c" stroke-width="1.800" fill="none" stroke-linecap="round"/></svg><b></b></span>
+  <button type="button" class="rond" id="lire" aria-label="Réécouter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-8l-5 4v-4H4z"/><path d="M8.500 10.500h.01M12 10.500h.01M15.500 10.500h.01"/></svg></button>
+  <button type="button" class="rond" id="son" aria-pressed="false" aria-label="Couper le son"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/><path class="ondes" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/><path class="croix" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+</header>
+<main id="accueil">
+  <div id="comptoir"><div class="chat"></div><div class="bulle"><h1>L’hôtel du loir</h1><p id="mot"></p></div></div>
+  <ul id="plats" aria-label="Les chambres du loir"></ul>
+</main>
+<main id="table" hidden>
+  <div id="scene"><canvas id="toile" aria-hidden="true"></canvas></div>
+  <section id="cote"><div class="tete"><div class="chat"></div><p id="dit" aria-live="polite"></p></div><div id="suite"></div></section>
+</main>
+<script src="calculs.js?v=1"></script>
+<script src="plats.js?v=1"></script>
+<script src="scenes.js?v=1"></script>
+<script src="salle.js?v=1"></script>
+<script src="../jeu-quantique/voix.js?v=1"></script>
+<script src="../jeu-quantique/jeu.js?v=4"></script>
+</body>
+</html>

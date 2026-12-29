@@ -1,6 +1,6 @@
 # La carte de tous les jeux
 
-Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 140 jeux sur 14 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
+Écrite par `node outils-jeux/carte.js` : ne pas la modifier à la main. 142 jeux sur 14 îlots, plus Académia ; 35 petits jeux dans l’Île aux Mots.
 
 ## Compter
 
@@ -84,6 +84,7 @@
 - `jeu-instruments` (Techniques et numérique) Jouer de huit instruments, et comprendre les cordes du monde. Au-delà du programme.
 - `jeu-son` (Techniques et numérique) Voir et écouter le son : aigu, grave, fort, doux, les gammes. Au-delà du programme.
 - `jeu-grandes-musiques` (Techniques et numérique) Écouter une grande musique, la diriger, la jouer. Au-delà du programme.
+- `jeu-spectacle` (Vivre et grandir) Connaître une œuvre, dire et défendre son avis. Au-delà du programme.
 
 ## Réfléchir
 
@@ -162,14 +163,15 @@
 - `jeu-danse` (Vivre et grandir) Sentir la pulsation, apprendre des pas, composer. Au-delà du programme.
 - `jeu-karate` (Vivre et grandir) Se tenir, se maîtriser, retenir une suite de gestes. Culture, au-delà du programme.
 - `jeu-baignade` (Vivre et grandir) Cinq eaux, une main de réflexes. Ne remplace pas une leçon de natation.
+- `jeu-sommeil` (Nombres et calcul) Caféine, horloge du corps, siestes, nuits trop courtes : bien dormir.
 
 ## Sortir
 
-- `jeu-ville` (Histoire et géographie) Se repérer dans une vraie ville avec un plan, et répondre aux défis des passants. Au-delà du programme.
+- `jeu-ville` (Histoire et géographie) Se repérer dans une vraie ville avec un plan, et répondre aux défis des passants.
 - `jeu-sorties` (Vivre et grandir) Grimper avec ses pieds, régler un carrefour, puis essayer en vrai. Au-delà du programme.
 - `jeu-3d-luxembourg` (Formes et espace) Équilibrer une arche, mesurer sans mètre, partager un cercle, sortir d’un labyrinthe.
 - `jeu-3d-tour` (Formes et espace) Mesurer par l’ombre, étudier une chute, compter des cubes, arrêter la rouille.
-- `jeu-spectacle` (Vivre et grandir) Connaître une œuvre, dire et défendre son avis. Au-delà du programme.
+- `jeu-3d-parthenon` (Histoire et géographie) Un temple grec et ses vies : temple, église, mosquée, ruine.
 - `jeu-persuasion` (Nombres et calcul) Ancre, leurre, groupe, répétition : voir le tour, puis s’en défendre.
 - `jeu-chances` (Nombres et calcul) Trois portes, fausses alertes, séries, moyennes : le hasard qui trompe.
 - `jeu-metiers` (Histoire et géographie) Qui fait quoi, et qui a besoin de qui.
@@ -201,6 +203,7 @@
 - **relier** `jeu-philo`, `jeu-enquetes`, `jeu-emotions`, `jeu-mythes` : Le carrefour pose des questions sans réponse unique et fait entendre plusieurs penseurs ; le bureau des enquêtes apprend à prouver, les émotions à nommer ce que l’on ressent, les mythes à lire un récit. Le carrefour mène aux trois.
 - **relier** `jeu-logique`, `jeu-enquetes`, `jeu-codes` : Le jardin entraîne à déduire sur des grilles, l’agence à coder ; le bureau des enquêtes explique le raisonnement lui-même : et, ou, si… alors, contre-exemple, preuve, mauvais argument. Il mène aux deux autres.
 - **relier** `jeu-decouvertes`, `jeu-experiences`, `jeu-pomme`, `jeu-defi` : Les grandes découvertes fait refaire quatorze expériences célèbres, chacune avec son pari, ses mesures imparfaites et son histoire ; le labo à la maison donne des recettes à faire en vrai, le labo de la pomme suit une seule question d’Aristote à l’atome, et les défis demandent un seul essai par jour. Le jeu mène à tous par ses liens et par la carte du ciel.
+- **relier** `jeu-sommeil`, `jeu-corps`, `jeu-sante` : Les petits docteurs donnent le bon geste : se coucher à l’heure, sans écran. Le corps montre les organes. L’hôtel du loir, pour les grands, dit pourquoi : l’horloge, la caféine, les cycles, et ce que coûte une nuit trop courte.
 - **relier** `jeu-chances`, `jeu-foire`, `jeu-persuasion` : La foire construit les outils : moyenne, échantillon, test ; la chance de la chèvre montre où l’intuition tombe : trois portes, fausses alertes, moyennes qui mentent. Le renard, lui, montre ceux qui s’en servent.
 - **relier** `jeu-saveurs`, `jeu-chimie`, `jeu-patisserie`, `jeu-cuisine` : La petite pâtisserie mesure et partage, les petits chefs suivent une recette, la cuisine du poulpe dit pourquoi cela cuit ; le labo de la matière descend jusqu’aux molécules.
 - **relier** `jeu-persuasion`, `jeu-argent`, `jeu-philo` : Le cabaret du renard montre comment on nous pousse à choisir ; le guichet de la pie, ce que le choix coûte ; les questions de philo prennent le temps qui manque quand on est pressé.
@@ -227,6 +230,7 @@
 - **relier** `jeu-plante`, `jeu-potager` : Le potager est un jardin joué ; la plante est une vraie, chez soi : on la regarde, on la photographie, et les points viennent de la mission « Arroser les plantes ».
 - **relier** `jeu-3d-luxembourg`, `jeu-3d-tour`, `jeu-sorties` : De vrais lieux à l’échelle, avec le même moteur (joueurs/promenade3d.js et secrets3d.js) : un lieu célèbre du monde, et des lieux où l’on peut aller ; le Luxembourg se finit sur place, et la photo va dans le carnet de sorties.
 - **relier** `jeu-ville`, `jeu-3d-luxembourg`, `jeu-3d-tour` : La ville ouverte est une entrée : deux vrais centres-villes où l’on marche et roule, dont les maisons ouvrent les autres jeux selon l’âge. Les deux autres s’arrêtent à un lieu et à ses secrets.
+- **relier** `jeu-3d-parthenon`, `jeu-3d-tour`, `jeu-mythes` : Le Parthénon est un seul vrai lieu à l’échelle, avec le moteur de la tour : on y cherche ce que le bâtiment cache (courbes, rapport, couleurs, usages). Les récits d’Athéna et des autres dieux restent au théâtre des mythes, où il mène.
 - **relier** `jeu-3d-tour`, `jeu-ponts`, `jeu-lumiere` : Les secrets de la tour se passent dans un seul vrai lieu, à l’échelle, où l’on se promène ; chaque secret est un savoir. Les ponts font construire, la lumière étudie les ombres : la tour mène aux deux.
 - **relier** `jeu-habiter`, `jeu-france`, `jeu-village` : Une ville est née ici fait essayer : poser un village, changer une seule chose, laisser passer cent ans. Le tour de France montre où sont les reliefs et les villes, le village fait décider ensemble. Une ville est née ici mène au tour de France et au village.
 - **garder** `jeu-3d-globe`, `jeu-tour-du-monde`, `jeu-france` : La Terre, les pays et leurs fêtes, la France.

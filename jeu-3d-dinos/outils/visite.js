@@ -21,17 +21,18 @@ async function taille(b, port, t) {
   await p.tap('#versVisite'); await p.waitForFunction(() => document.body.dataset.ecran === 'visite');
   const faits = await p.evaluate(async () => (await import('./musee.js')).VITRINES);
   // la caméra arrive en douceur : on attend qu'elle soit posée, le rendu d'essai étant lent
+  const lu = q => p.evaluate(q => document.querySelector(q).textContent, q);      // le français du jeu, même joué dans une autre langue
   const pose = () => p.waitForFunction(() => { const v = __jeu.vue; return Math.abs(v.b.az - v.az) + Math.abs(v.b.dist - v.dist) + v.cible.distanceTo(v.b.cible) < .05; }, null, { timeout: 60000 });
   for (let i = 0; i < faits.length; i++) {
     await p.evaluate(() => { DIT.length = 0; }); await p.tap(`#boutons button:nth-child(${i + 1})`); await pose();
-    ok(net(await p.textContent('#vitrineDit')) === net(faits[i].dit), `${t} ${faits[i].id} : le fait affiché`); ok(await p.evaluate(d => DIT.some(x => x.includes(d.slice(0, 25))), net(faits[i].dit).replace(/[«»]/g, '')), `${t} ${faits[i].id} : le fait dit à voix haute`);
+    ok(net(await lu('#vitrineDit')) === net(faits[i].dit), `${t} ${faits[i].id} : le fait affiché`); ok(await p.evaluate(d => DIT.some(x => x.includes(d.slice(0, 25))), net(faits[i].dit).replace(/[«»]/g, '')), `${t} ${faits[i].id} : le fait dit à voix haute`);
     const v = await p.evaluate(i => { const v = __jeu.vitrines()[i], f = document.getElementById('fichette').getBoundingClientRect(); return { v, cachee: v.x > f.left && v.x < f.right && v.y > f.top && v.y < f.bottom, W: innerWidth, H: innerHeight }; }, i);
     ok(!v.cachee && v.v.x > 20 && v.v.x < v.W - 20 && v.v.y > 30 && v.v.y < v.H - 20, `${t} ${faits[i].id} : visible (${JSON.stringify(v)})`); await tient('visite ' + faits[i].id); await prise('visite-' + faits[i].id);
   }
   // au doigt, dans la salle : depuis une vue qui les montre, on touche chaque vitrine
   for (let i = 0; i < faits.length; i++) {
     const v = await p.evaluate(i => { const V = __jeu.vue, q = __jeu.salle.places[i]; for (const e of ['', 'b']) { const w = e ? V.b : V; w.az = Math.PI / 2 - q.a; w.el = .5; w.dist = 6; w.cible.copy(q.centre); } document.getElementById('vitrineNom').textContent = ''; return new Promise(r => setTimeout(() => r(__jeu.vitrines()[i]), 700)); }, i);      // sans mouvement, le jeu ne redessine que deux fois par seconde
-    await p.touchscreen.tap(v.x, v.y); await p.waitForTimeout(60); ok(net(await p.textContent('#vitrineNom')) === net(faits[i].nom), `${t} ${faits[i].id} : touchée du doigt (${await p.textContent('#vitrineNom')})`);
+    await p.touchscreen.tap(v.x, v.y); await p.waitForTimeout(60); ok(net(await lu('#vitrineNom')) === net(faits[i].nom), `${t} ${faits[i].id} : touchée du doigt (${await lu('#vitrineNom')})`);
   }
   const tu = await p.evaluate(() => TU); await p.tap('#finVisite'); ok(await p.evaluate(t => TU > t && document.body.dataset.ecran === 'accueil', tu), t + ' : le retour coupe la voix et ramène à l’entrée');
   ok(await p.evaluate(() => { const n = TU; window.dispatchEvent(new Event('pagehide')); return TU > n; }), t + ' : quitter la page coupe la voix'); ok(await p.evaluate(() => JSON.stringify(localStorage)) === avant, t + ' : la visite n’a rien noté');
