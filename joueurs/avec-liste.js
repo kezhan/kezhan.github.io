@@ -122,6 +122,7 @@ window.AVEC_LISTE = {
 "jeu-route": {"4":"ensemble","7":"ensemble"},
 "jeu-rythmes": {"4":"seul","7":"seul"},
 "jeu-sante": {"4":"ensemble","7":"ensemble"},
+"jeu-saveurs": {"4":"cote","7":"ensemble","9":"ensemble"},
 "jeu-scene": {"6":"cote","8":"seul"},
 "jeu-solfege": {"4":"cote","7":"cote"},
 "jeu-son": {"4":"cote","7":"seul"},
