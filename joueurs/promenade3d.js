@@ -71,7 +71,7 @@ export async function promenade(cv, joueur, calme, dire, preparer) {
   function pointer(x, y) {
     vise(x, y); if (plan) return plan.touche ? plan.touche(rayon.ray, x, y) : null;
     for (const k in lieu.signes) { if (!memeSol(k)) continue; const c = lieu.signes[k].clone(); c.y += .8; if (rayon.ray.distanceSqToPoint(c) < 1.1) { aller(k); return k; } }
-    plat.constant = -pos.y; if (!rayon.ray.intersectPlane(plat, touche)) return null; const d = hypot(touche.x - pos.x, touche.z - pos.z); if (d > 160) { touche.sub(pos).multiplyScalar(160 / d).add(pos); } marcher(touche); return null;
+    plat.constant = -pos.y; if (!rayon.ray.intersectPlane(plat, touche)) { if (!lieu.direct) return null; touche.copy(rayon.ray.direction).setY(0).normalize().multiplyScalar(18).add(pos); /* au-dessus de l'horizon (la tour, le ciel) : il marche de ce côté-là */ } const d = hypot(touche.x - pos.x, touche.z - pos.z); if (d > 160) { touche.sub(pos).multiplyScalar(160 / d).add(pos); } marcher(touche); return null;
   }
   function marcher(p, fin) { but.set(p.x, pos.y, p.z); lieu.borner(but); arrive = fin || null; va = true; vite = pos.distanceTo(but) > 9 ? 7 : 2.6; rond.position.set(but.x, pos.y + .03, but.z); rond.visible = true; rond.userData.t = 0; bloque = 0; }
   const devant = k => { const l = lieu.signes[k], d = pos.clone().sub(l).setY(0); if (d.length() < .1) d.set(0, 0, 1); return l.clone().add(d.setLength(1.7)); };
