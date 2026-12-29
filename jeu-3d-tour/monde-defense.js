@@ -2,8 +2,8 @@
  * Vrai : la place, le contour et souvent la hauteur des tours ; les dimensions de l'Arche et son écart de 6 degrés avec l'axe ; les trois appuis de la voûte ; Paris au bout de la ligne.
  * Arrangé : l'esplanade est plate (en vrai elle descend vers la Seine), les façades sont simples, aucune œuvre d'art n'est copiée, aucune marque n'est montrée.
  * Repère : l'Arche en (0, 0), +z vers Paris (l'Arc de Triomphe est sur la ligne x = 0), +x vers le nord. */
-import { THREE, V, borne, toile, tache, promenade } from '../joueurs/promenade3d.js?v=6';
-import { charger } from './ville.js?v=1';
+import { THREE, V, borne, toile, tache, promenade } from '../joueurs/promenade3d.js?v=7';
+import { charger } from './ville.js?v=2';
 export { THREE, V };
 const { sin, cos, min, max, PI, hypot, abs, pow } = Math;
 export const ARCHE = { l: 106.9, h: 110.9, p: 112, mur: 18.4, angle: -6.33 * PI / 180 }, TOIT = 111.4;
