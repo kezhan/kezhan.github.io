@@ -4108,3 +4108,9 @@ Les diamètres de « Leurs vraies tailles » (`KM` dans `jeu.js`) viennent de co
 - **4 °C dans la zone la plus froide, plats maison au froid avant 2 heures et mangés dans les 3 jours** : [Anses](https://www.anses.fr/fr/content/conseils-dhygiene-dans-la-cuisine-dix-gestes-simples-pour-prevenir-les-risques). Extrait lu.
 - **Règle du jeu** : il ne dit jamais « encore bon ». Sans date écrite, il dit d'aller lire le paquet ; après « jusqu'au », de ne pas manger.
 - **À confirmer** (connaissances générales) : quantités et temps des recettes (à relire par quelqu'un qui cuisine), type de date habituel de chaque aliment, réaction de Maillard, amidon, pectine, sens du mot houmous.
+
+## Le cahier (`cahier/`) : le style commun et les écoles
+
+- **Polices**, licence libre SIL OFL 1.1 (textes dans `cahier/polices/`) : Andika (SIL), Playwrite France moderne (TypeTogether), Figtree, Source Serif 4 ; Baloo 2 déjà dans le site.
+- **Luxembourg** : cycle 1 dès 3 ans, cycles 2, 3, 4 à 6-7, 8-9, 10-11 ans, puis 7e à 1re : [Eurydice](https://eurydice.eacea.ec.europa.eu/fr/eurypedia/luxembourg/organisation-et-structure-du-systeme-educatif), extrait lu. **France et Chine** : comme `joueurs/programmes.js`. **Angleterre** : connaissances générales, à confirmer.
+- **À confirmer** (connaissances générales) : le signe égyptien pour 2/3, John Wallis et le signe de l'infini en 1655.

@@ -6,6 +6,7 @@
   var memo = { muet: false, sans: [], n: 4, quiz: {} }, liste = [], j = JR && JR.possible ? JR.actif() : null, age = j && j.age || 8, brouillon = '';
   try { var l = JSON.parse(localStorage.getItem(CLE)); if (objet(l)) { memo.muet = !!l.muet; if (Array.isArray(l.sans)) memo.sans = l.sans.filter(function (x) { return F.ALLERGIES.some(function (a) { return a[0] === x; }); }); if (l.n >= 1 && l.n <= 12) memo.n = Math.round(l.n); if (objet(l.quiz)) memo.quiz = l.quiz; } } catch (e) { /* new */ }
   try { l = JSON.parse(localStorage.getItem(CLE + '-liste')); if (Array.isArray(l)) liste = l.filter(function (x) { return objet(x) && A[x.k]; }).map(function (x) { return { k: x.k, j: +x.j || Date.now(), t: x.t === 'jusqu' || x.t === 'avant' ? x.t : '', d: /^\d{4}-\d\d-\d\d$/.test(x.d) ? x.d : '' }; }); } catch (e) { /* new */ }
+  window.Cahier.habiller(document.body, age, 'F', 'vivre');      // the common style: letters, sizes and paper follow the age
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(memo)); localStorage.setItem(CLE + '-liste', JSON.stringify(liste)); } catch (e) { /* never mind */ } }
   function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
   function propre(h) { return h.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); }

@@ -44,6 +44,9 @@ Demande de l'auteur (28 décembre). À prévoir dans chaque jeu créé ou repris
 - **Être efficace.** Montrer le chemin court et pourquoi il marche : 9 × 8, c'est 10 × 8, moins 8. Faire comparer deux méthodes, et laisser choisir. Comprendre un truc vaut mieux que l'apprendre par cœur.
 - **Montrer, puis dire.** Aux plus jeunes, on montre seulement. Plus tard, on le dit de temps en temps, en une phrase (« Tu as regardé l'ensemble avant le détail : fais pareil la prochaine fois »), pour que l'enfant le refasse seul devant un autre problème.
 
+## Le style commun : le cahier
+`cahier/cahier.css` et `cahier/cahier.js` (guide : `cahier/index.html`) : les lettres, les tailles, les papiers, les encres et une couleur par matière, de la maternelle à l'adulte. Tout nouveau jeu en part ; un jeu repris y passe quand on y touche. Contrôle : `node cahier/verifier.js`.
+
 ## La vie privée
 Le site et ce dossier sont publics : rien sur les enfants de l'auteur (prénom, âge, école, club, horaires, photo). On écrit « un enfant qui fait du karaté », jamais de qui il s'agit.
 
