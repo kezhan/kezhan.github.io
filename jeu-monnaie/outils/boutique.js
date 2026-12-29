@@ -94,8 +94,8 @@ async function partie(b, niv, mc) {
     const avant = await points(); await p.evaluate(() => PageBoutique.ouvrir('carte')); for (let t = 0; t < 12; t++) { const e = await E(); if (e.ph === 'fin') break; const q = e.file[0]; await tape(`.boite2[data-z="${e.ph === 'signes' ? q : { e: 'entre', s: 'sort', r: 'reste' }[q[2]]}"]`); await p.waitForTimeout(60); } await fin('refaite', false); await p.waitForTimeout(2500); dit(await points() === avant, `${N} : refaire donne des points (${avant} puis ${await points()})`);
     const f = (await E()).fait; for (let n = 1; n <= 3; n++) dit(Object.keys(f[n]).length === (n <= niv ? 1 : 0), `${N} : niveau ${n}, ${Object.keys(f[n]).length} réussies`);
 
-    /* les huit histoires, la maison, l'accueil plein */
-    await tape('#maison'); await calme(); await mesure('accueil-plein', true); await p.locator('.large').first().tap(); await calme(); await mesure('histoires', true); const ids = await p.$$eval('.tuile', l => l.map(b => b.dataset.id)); dit(ids.length === 8, 'huit histoires');
+    /* les onze histoires, la maison, l'accueil plein */
+    await tape('#maison'); await calme(); await mesure('accueil-plein', true); await p.locator('.large').first().tap(); await calme(); await mesure('histoires', true); const ids = await p.$$eval('.tuile', l => l.map(b => b.dataset.id)); dit(ids.length === 11, 'onze histoires');
     for (const i of ids) { await p.evaluate(i => PageBoutique.histoire(i), i); await calme(); await mesure('h-' + i, niv === 2); await tape('.choix1 [data-bon="1"]'); await calme(); await mesure('h-' + i + '-r', niv !== 1); }
     await p.evaluate(() => PageBoutique.accueil()); await calme(); await p.locator('.large').last().tap(); await calme(); await mesure('maison', true); const muets = await p.evaluate(() => __dits.filter(t => /[€%×=]|undefined|<|\d,\d\d\b/.test(t))); dit(!muets.length, N + ' : mal lu : ' + muets.slice(0, 3).join(' | '));
     /* mémoire abîmée */

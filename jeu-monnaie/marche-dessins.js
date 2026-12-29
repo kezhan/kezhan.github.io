@@ -5,17 +5,20 @@
   var I = window.DessinsBoutique, R = I.brut, E = '#2b2140', T = ' stroke="' + E + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"', T2 = ' stroke="' + E + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"', g = R.g, txt = R.txt;
   var COULEURS = ['#ffc928', '#7fb8ea'], CENTRES = [96, 284];
   // la place de chacun : pas entre deux personnes, hauteur, rangs ; tout tient dans le cadre
-  var GENS = { 6: { h: 84, parRang: 6, pas: 61, file: 318, rangs: [406] }, 10: { h: 70, parRang: 5, pas: 72, file: 304, rangs: [372, 440] }, 12: { h: 66, parRang: 6, pas: 61, file: 300, rangs: [366, 432] } };
+  var GENS = { 6: { h: 84, parRang: 6, pas: 61, file: 318, rangs: [406] }, 10: { h: 65, parRang: 5, pas: 72, file: 302, rangs: [372, 442] }, 12: { h: 62, parRang: 6, pas: 61, file: 300, rangs: [367, 434] } };
+  // un écran haut : les mêmes, plus grands, sur plus de rangs
+  var HAUT = { 6: { h: 116, parRang: 3, pas: 118, file: 352, rangs: [462, 566] }, 10: { h: 80, parRang: 4, pas: 92, file: 320, rangs: [406, 492, 578] }, 12: { h: 80, parRang: 4, pas: 92, file: 320, rangs: [406, 492, 578] } }, LARGE = GENS;
+  function choisir(haut) { GENS = haut ? HAUT : LARGE; }
   function bas(n) { return GENS[n].rangs[GENS[n].rangs.length - 1] + 8; }
   function chezSoi(n, i) { var G = GENS[n]; return [190 + (i % G.parRang - (G.parRang - 1) / 2) * G.pas, G.rangs[Math.floor(i / G.parRang)]]; }
-  function enFile(n, s, k, verres) { var G = GENS[n], pas = Math.min(58, 172 / verres); return [CENTRES[s] + (k - (verres - 1) / 2) * pas, G.file]; }
+  function enFile(n, s, k, verres) { var G = GENS[n], pas = Math.min(n === 6 ? G.h * 0.72 : 62, 184 / verres); return [CENTRES[s] + (k - (verres - 1) / 2) * pas, G.file]; }
   function etal(s, e) {
     var h = '', i, c = COULEURS[s], n = e.verres, nom = s ? 'LE VOISIN' : 'TOI';
     h += '<ellipse cx="0" cy="2" rx="88" ry="7" fill="#a97a3f" opacity=".45"/><path d="M-72 0V-134M72 0V-134" stroke="' + E + '" stroke-width="10"/><path d="M-72 0V-134M72 0V-134" stroke="#c98b4a" stroke-width="5"/>';
     h += '<g class="vendeur">' + I.pose(e.vendeur, -36, -136, 72, 105) + '</g>';
     h += '<path d="M-82-58H82V0H-82Z" fill="#fff6de"' + T + '/>'; for (i = 0; i < 6; i++) h += '<path d="M' + (-80 + i * 28) + '-57h14v56h-14z" fill="' + c + '" opacity=".8"/>';
     h += '<rect x="-88" y="-66" width="176" height="12" rx="5" fill="#d99a4e"' + T + '/>';
-    for (i = 0; i < n; i++) h += '<g' + (i < e.reste ? '' : ' opacity=".28"') + '>' + g((i - (n - 1) / 2) * 32 + (s ? 0 : 0), -66, 1.12, R.verre(i < e.reste)) + '</g>';
+    for (i = 0; i < n; i++) h += '<g' + (i < e.reste ? '' : ' opacity=".28"') + '>' + g([-62, 62, -40, 40, 0][i], -66, 1.12, R.verre(i < e.reste)) + '</g>';
     h += '<rect x="-46" y="-48" width="92" height="42" rx="8" fill="#2f5d50" stroke="#c98b52" stroke-width="4"/><rect x="-49" y="-51" width="98" height="48" rx="10" fill="none" stroke="' + E + '" stroke-width="2.200"/>' + txt(0, -17, e.prix.length > 5 ? 25 : 31, e.prix || '?', '#fff8ea');
     for (i = 0; i < 6; i++) h += '<path d="M' + (-84 + i * 28) + '-146h28v18a14 11 0 0 1-28 0z" fill="' + (i % 2 ? '#fff8ea' : c) + '"' + T2 + '/>';
     h += '<rect x="-56" y="-168" width="112" height="25" rx="8" fill="' + (s ? '#2f5f94' : '#2f5d50') + '"' + T + '/>' + txt(0, -149, 17, nom, '#fff8ea');
@@ -23,8 +26,9 @@
   }
   // un acheteur ; o : { lim (texte), ou }. Son étiquette dit jusqu'où il va.
   function acheteur(n, i, lim) {
-    var h = GENS[n].h, w = h * 0.7, l = lim.length > 4 ? 47 : 38;
-    return '<g class="ach" data-i="' + i + '"><g class="corps"><ellipse cx="0" cy="0" rx="' + w * 0.42 + '" ry="4" fill="#8a6330" opacity=".4"/>' + I.pose(I.client(i), -w / 2, -h, w, h) + '<g class="main2">' + g(w * 0.36, -h * 0.30, 1, R.verre(true)) + '</g></g><g class="limite"><rect x="' + -l / 2 + '" y="-19" width="' + l + '" height="22" rx="8" fill="#fff"' + T2 + '/>' + txt(0, -2.500, 17, lim) + '</g><g class="non2 cher"><circle cx="' + w * 0.36 + '" cy="' + -h * 0.88 + '" r="10" fill="#e8543c"' + T2 + '/><path d="M' + (w * 0.36 - 4) + ' ' + (-h * 0.88 - 4) + 'l8 8m0-8l-8 8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><g class="non2 vide">' + '<circle cx="' + w * 0.36 + '" cy="' + -h * 0.86 + '" r="12" fill="#fff"' + T2 + '/>' + g(w * 0.36, -h * 0.86 + 7, 0.75, R.verre(false)) + '</g></g>';
+    var c = chezSoi(n, i);
+    var h = GENS[n].h, w = h * 0.7, l = lim.length > 4 ? 44 : 38;
+    return '<g class="ach" data-i="' + i + '" style="transform:translate(' + c[0].toFixed(1) + 'px,' + c[1] + 'px)"><g class="corps"><ellipse cx="0" cy="0" rx="' + w * 0.42 + '" ry="4" fill="#8a6330" opacity=".4"/>' + I.pose(I.client(i), -w / 2, -h, w, h) + '<g class="main2">' + g(w * 0.36, -h * 0.30, 1, R.verre(true)) + '</g></g><g class="limite"><rect x="' + -l / 2 + '" y="-19" width="' + l + '" height="22" rx="8" fill="#fff"' + T2 + '/>' + txt(0, -2.500, lim.length > 4 ? 15 : 17, lim) + '</g><g class="non2 cher"><circle cx="' + w * 0.36 + '" cy="' + -h * 0.72 + '" r="10" fill="#e8543c"' + T2 + '/><path d="M' + (w * 0.36 - 4) + ' ' + (-h * 0.72 - 4) + 'l8 8m0-8l-8 8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><g class="non2 vide">' + '<circle cx="' + w * 0.36 + '" cy="' + -h * 0.7 + '" r="12" fill="#fff"' + T2 + '/>' + g(w * 0.36, -h * 0.7 + 7, 0.75, R.verre(false)) + '</g></g>';
   }
   function etals(e) { return etal(0, e[0]) + etal(1, e[1]); }
   function scene(e, limites) { var n = limites.length; return '<svg id="bqScene" viewBox="0 62 380 ' + (bas(n) - 62) + '" aria-hidden="true" focusable="false">' + I.decor() + '<g id="mqEtals">' + etals(e) + '</g><g id="mqGens">' + limites.map(function (l, i) { return acheteur(n, i, l); }).join('') + '</g></svg>'; }
@@ -52,5 +56,5 @@
   });
   ['plage', 'concurrence', 'aluminium'].forEach(function (n) { I.ICO[n + 'Q'] = I.ICO[n]; });
   I.ICO.concurrenceQ = '<path d="M14 28H86V74H50L34 90V74H14Z" fill="#fff8ea"' + T + '/>' + txt(50, 64, 38, '?');
-  window.DessinsMarche = { scene: scene, etals: etals, bas: bas, chezSoi: chezSoi, enFile: enFile, carte: carte, nom: function (c) { return CARTES[c][0]; } };
+  window.DessinsMarche = { choisir: choisir, scene: scene, etals: etals, bas: bas, chezSoi: chezSoi, enFile: enFile, carte: carte, nom: function (c) { return CARTES[c][0]; } };
 })();

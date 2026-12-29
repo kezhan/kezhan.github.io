@@ -21,8 +21,8 @@ window.EcransMarche = function (o) {
   var VOISIN = { perso: 'panda', couleur: '#4a8fd9', tenue: { tete: 'casquette' } };
   function etat(prix, reste) { var x = X(), J = window.Joueurs, v = J && J.dessin ? J.dessin(VOISIN, '', true) : I.client(5); if (!x.vendeur) x.vendeur = I.vendeur(); return [0, 1].map(function (i) { return { prix: eu(prix[i]), verres: x.k, reste: reste[i], vendeur: i ? v : x.vendeur }; }); }
   function planter() {
-    var x = X(), n = N().limites.length; $('scene').className = 'rue marche2'; $('scene').innerHTML = D.scene(etat(x.prix, [x.k, x.k]), N().limites.map(court)); o.cadrer([62, D.bas(n)]);
-    o.$$('.ach').forEach(function (a, i) { placer(a, D.chezSoi(n, i)); });
+    var x = X(), n = N().limites.length; $('scene').className = 'rue marche2'; D.choisir(innerHeight - 330 > 1.15 * innerWidth);      // 330 : ce que prennent, au plus, le titre, la phrase et les boutons
+    $('scene').innerHTML = D.scene(etat(x.prix, [x.k, x.k]), N().limites.map(court)); o.cadrer([62, D.bas(n)]);
   }
   function court(l) { return eu(l); }
   function placer(a, p) { a.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + p[1] + 'px)'; }
@@ -51,7 +51,7 @@ window.EcransMarche = function (o) {
     var x = X(), niv = o.niv(), z, v, ok; if (M.pose(niv, d)) { son.bien(); return x.apres(d); }
     if (!M.envie(niv, d, x.tour)) { x.garde = x.tour; x.tour = 1 - x.tour; } else x.garde = -1; z = met(o.vider(), tableau(d));
     if (x.auto || x.tour) {
-      var i = x.tour, t = change(i, d); x.ph = 'change'; x.prix = x.prix.slice(); x.prix[i] = M.suivant(niv, d, i); x.tour = 1 - i; dit(x.auto ? t : raison(d) + ' ' + t);
+      var i = x.tour, t = change(i, d); x.ph = 'change'; x.prix = x.prix.slice(); x.prix[i] = M.suivant(niv, d, i); x.tour = 1 - i; dit((x.garde === 0 ? 'Tu gardes ton prix. ' : '') + t);
       z.appendChild(fort('Le lendemain', function () { o.arreter(); courir(soir); })); return;
     }
     x.ph = 'choisir'; x.mien = (x.mien || 0) + 1; v = x.prix[0]; ok = fort('J’ouvre !', function () { x.prix = [v, x.prix[1]]; x.tour = 1; courir(soir); });
@@ -68,7 +68,7 @@ window.EcransMarche = function (o) {
       o.note1(!faute); x.ph = 'compte'; son.bien(); b.classList.add('juste'); o.$$('.ach').forEach(function (a, i) { a.classList.toggle('oui', N().limites[i] >= p); });
       o.plusTard(function () { met(o.vider(), o.niv() > 1 ? courbe(x.jours) : null, fort('Continuer', f)); dit(s1(bon, 'acheteur') + ' d’accord, ' + s1(2 * x.k, 'verre') + '. Tout est vendu, personne n’attend : le prix ne bouge plus.'); }, 700);
     }));
-    dit('Plus personne ne change : le prix s’est posé à ' + eu(p) + '. Combien d’acheteurs sont d’accord pour ' + eu(p) + ' ? Regarde leurs étiquettes.');
+    dit('Plus personne ne change : le prix s’est posé à ' + eu(p) + '. Combien d’acheteurs sont d’accord ? Regarde leurs étiquettes.');
   }
   // les deux prix, jour après jour : deux lignes qui se rejoignent
   function courbe(j) {
@@ -102,7 +102,7 @@ window.EcransMarche = function (o) {
       courir(function (d) { x.ph = 'effet'; met(o.vider(), tableau(d), fort('Et demain ?', function () { soir(d); })); dit((d.vide > 1 ? d.vide + ' personnes voulaient' : '1 personne voulait') + ' payer ' + eu(p) + ', et il n’y a plus de verre. Que feras-tu demain ?'); });
     });
     x.apres = function (d) {
-      var q = d.prix[0]; x.ph = 'monte'; met(o.vider(), tableau(d), fort('Et ceux qui n’en ont pas ?', juste));
+      var q = d.prix[0]; x.ph = 'monte'; met(o.vider(), tableau(d), o.niv() === 1 ? fort('Et maintenant ?', function () { compter(d, juste); }) : fort('Et ceux qui n’en ont pas ?', juste));
       dit(verdict(1) + 'Le prix est passé de ' + eu(p) + ' à ' + eu(q) + '. Les citrons sont rares : ' + s1(M.accord(o.niv(), q), 'acheteur') + ' seulement ' + (M.accord(o.niv(), q) > 1 ? 'acceptent' : 'accepte') + ' ce prix.');
     };
   }
@@ -145,7 +145,7 @@ window.EcransMarche = function (o) {
     function cote(nom, dessin, main, cl, k) {
       var c = el('div', 'cote3 ' + cl), z = el('div', 'cartes3'), n = M.images(main), vu = {};
       main.slice().sort().forEach(function (q, i) { var b = x.libre ? el('button', 'prend', D.carte(q)) : el('span', 'prend', D.carte(q)), P = [k, q, i].join(); if (x.libre) { b.type = 'button'; b.setAttribute('aria-label', D.nom(q) + ', ' + nom); b.setAttribute('aria-pressed', String((k < 0 ? x.a : x.de) === P)); b.onclick = function () { if (k < 0) x.a = P; else x.de = P; son.clic(); table(); proposer(); }; } b.dataset.c = q; b.dataset.k = k; if (vu[q]) b.classList.add('double'); vu[q] = 1; z.appendChild(b); });
-      met(c, el('div', 'qui3', dessin + '<b>' + nom + '</b>'), z, el('p', 'nb3' + (gain && gain[k + 1] ? ' ' + (gain[k + 1] > 0 ? 'plus' : 'moins') : ''), '<b>' + n + '</b> ' + (n > 1 ? 'images différentes' : 'image, en double'))); return c;
+      met(c, el('div', 'qui3', dessin + '<b>' + nom + '</b>'), z, el('p', 'nb3' + (gain && gain[k + 1] ? ' ' + (gain[k + 1] > 0 ? 'gagne3' : 'perd3') : ''), '<b>' + n + '</b> ' + (n > 1 ? 'images différentes' : 'image, en double'))); return c;
     }
     t.appendChild(cote('Toi', x.vendeur, x.moi, 'moi', -1)); met(t, el('i', 'fleche3', '<svg viewBox="0 0 60 44" aria-hidden="true"><path d="M6 14H52M42 4L53 14L42 24M54 32H8M18 22L7 32L18 42" fill="none" stroke="#2f7d55" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>'));
     x.gens.forEach(function (g, k) { t.appendChild(cote(g.nom, I.client(g.qui), g.main, 'lui', k)); }); s.appendChild(t);
