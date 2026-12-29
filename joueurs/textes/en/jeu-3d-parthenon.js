@@ -318,7 +318,7 @@ Langues.textes('en', 'jeu-3d-parthenon', {
   "? pas": "? steps",
   "{n} dalles": "{n} slabs",
   "? dalles": "? slabs",
-  "<1>Les petites surprises</1>{n} sur 10. Un chat, un bateau, la mer… Promène-toi !<2></2>": "<1>The little surprises</1>{n} out of 10. A cat, a boat, the sea… Go for a walk!<2></2>",
+  "<1>Les petites surprises</1>{n} sur 10. Un chat, un bateau, la mer… Promène-toi !": "<1>The little surprises</1>{n} out of 10. A cat, a boat, the sea… Go for a walk!",
   "{n} sur 10. Un chat, un bateau, la mer… Promène-toi !": "{n} out of 10. A cat, a boat, the sea… Go for a walk!",
   "Partout": "Everywhere",
   "Compter": "Count",
@@ -333,6 +333,14 @@ Langues.textes('en', 'jeu-3d-parthenon', {
   "Regarder ici": "Look here",
   "Pile ! 4 sur 9.": "Spot on! 4 by 9.",
   "huit": "eight",
+  "OK": "OK",
+  "1 talent = 26 kg": "1 talent = 26 kg",
+  "14 × 10 = 140. 14 × 2 = 28. Ajoute.": "14 × 10 = 140. 14 × 2 = 28. Add them up.",
+  "4 × 26 = 104. Puis fois 10.": "4 × 26 = 104. Then times 10.",
+  "14 fois 10 = 140. 14 fois 2 = 28. Ajoute.": "14 times 10 = 140. 14 times 2 = 28. Add them up.",
+  "4 fois 26 = 104. Puis fois 10.": "4 times 26 = 104. Then times 10.",
+  "hauteur : largeur = 4 : 9, comme largeur : longueur": "height to width = 4 to 9, like width to length",
+  "temps = distance ÷ vitesse": "time = distance ÷ speed",
   "432 avant notre ère : Tout neuf ! C’est la maison d’Athéna, la déesse de la ville.": "432 BC: Brand new! It is the house of Athena, the goddess of the city.",
   "Vers l’an 600 : Le temple est devenu une église.": "Around the year 600: The temple has become a church.",
   "Vers 1500 : Il est maintenant une mosquée, avec une tour : le minaret.": "Around 1500: Now it is a mosque, with a tower: the minaret.",
@@ -361,4 +369,4 @@ Langues.textes('en', 'jeu-3d-parthenon', {
   "On raconte qu’Athéna a offert un olivier à la ville, et que c’est pour cela qu’elle s’appelle Athènes. C’est un mythe. Mais un olivier pousse vraiment sur la colline. Tu as trouvé les dix surprises !": "They say Athena gave an olive tree to the city, and that is why it is called Athens. It’s a myth. But an olive tree really does grow on the hill. You’ve found the ten surprises!",
   "Tout au fond, derrière la ville, ce trait bleu, c’est la mer. Un voyageur ancien raconte que, depuis les bateaux, on voyait briller ici la lance d’une grande Athéna de bronze. Tu as trouvé les dix surprises !": "Far away, behind the city, that blue line is the sea. An ancient traveller tells us that, from the ships, you could see the spear of a great bronze Athena shining here. You’ve found the ten surprises!",
   "Cette salle n’avait pas de porte vers la grande. On y gardait des trésors de la ville. Tu cherches encore une pièce ? Trop tard, 2 400 ans trop tard ! Tu as trouvé les dix surprises !": "This room had no door to the great hall. The city kept treasures here. Still looking for a coin? Too late, 2,400 years too late! You’ve found the ten surprises!"
-}, { avec: ['secrets3d'], pareil: ['OK'], ignore: ['<input ', '" aria-label=', '^actes trois$', '^<svg '], composes: ['^1 colonne$', '^1 enfant$', 'imaginée?[.][)] Tu as trouvé les dix surprises !$'] });
+}, { avec: ['secrets3d'], pareil: ['OK'], ignore: ['<input ', '" aria-label=', '^actes trois$', '^<svg '], composes: ['^[0-9]+ fois [0-9]+ = ', '^1 colonne$', '^1 enfant$', 'imaginée?[.][)] Tu as trouvé les dix surprises !$'] });
