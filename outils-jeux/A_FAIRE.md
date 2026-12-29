@@ -11,7 +11,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 
 ## D’urgence (demandé le 26 décembre)
 - [B5](tickets/B5.md) English, games 4: writing, other people’s eyes, the past, the city
-- [B6](tickets/B6.md) English, games 5: the city, staying safe, flags, first numbers
 - [B7](tickets/B7.md) English, games 6: numbers and thinking
 - [B8](tickets/B8.md) English, games 7: reading and writing (games that teach French)
 - [B9](tickets/B9.md) English, games 8: science, body and nature

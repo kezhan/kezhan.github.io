@@ -77,7 +77,7 @@
     function taire() { parle++; try { speechSynthesis.cancel(); } catch (e) { /* pas de voix */ } }
     function dire(t) {
       dit = t || dit; taire(); if (muet || !dit || !R.speechSynthesis || !R.SpeechSynthesisUtterance) return; var moi = parle;
-      setTimeout(function () { if (moi !== parle) return; try { var u = new SpeechSynthesisUtterance(dit.replace(/[«»]/g, '')), v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); })[0]; u.lang = 'fr-FR'; u.rate = .95; if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { /* pas de voix */ } }, 60);
+      setTimeout(function () { if (moi !== parle) return; try { var u = new SpeechSynthesisUtterance((R.Langues && R.Langues.dit || function (e, d) { return d; })(dit, dit.replace(/[«»]/g, ''))), v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); })[0]; u.lang = 'fr-FR'; u.rate = .95; if (v) u.voice = v; speechSynthesis.speak(u); } catch (e) { /* pas de voix */ } }, 60);
     }
     var ctx = null;
     function note(l) { if (muet) return; try { ctx = ctx || new (R.AudioContext || R.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); l.forEach(function (f, i) { var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + i * .1; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .28); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + .3); }); } catch (e) { /* sans son */ } }

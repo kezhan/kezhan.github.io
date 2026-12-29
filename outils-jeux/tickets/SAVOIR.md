@@ -59,6 +59,10 @@ Le jeu reste écrit en français, on n'y touche pas. `joueurs/langues.js` rempla
 13. Dans un robot, `textContent()` de Playwright voit l'anglais ; `evaluate(e => e.textContent)` lit le français attendu.
 14. Pièges : un modèle trop large avale ses voisins (« La lettre {=x} » prenait « La lettre muette » et sa consigne) : écrire alors une clé par cas. Le robot ne le voit pas, les captures oui. Un robot lit par `evaluate` ; `hasText`, `:has-text` et `page.textContent` voient l’anglais. Ce que l’enfant écrit lui-même porte `translate="no"`.
 15. Un message à décoder ou un ordre en Python se traduit aussi : `Langues.t` dans le jeu (jeu-codes, `Py.affiche` de jeu-atelier-robot).
+16. La clé `"{n} €": "€{n}"` met à l'anglaise tous les prix écrits seuls ou dans un calcul (« 5 € − 2 € » → « €5 − €2 ») ; une phrase avec un prix garde son modèle. Modèle : `jeu-monnaie.js`. Une chaîne sans deux lettres de suite, ou qui a l'air d'une mesure (« 14 h », « 60° O »), ne passe pas par les modèles : il lui faut sa clé exacte (`jeu-3d-globe.js`). Le robot ne signale pas ces chaînes-là quand elles restent en français (« 41° N, 74° O » dans une réponse) : seules les captures le montrent. Après zéro, l'anglais met le pluriel : écrire `{n} {n?coin|coins}`, même pour une clé au singulier.
+17. Un jeu qui a sa page `autre.html` met `avec: ['autre']`. Dans `css`, commencer chaque sélecteur par `html ` : il passe alors devant la feuille du jeu.
+18. Un mot étranger dans une phrase : `<b><span lang="de">…</span></b>`. Si l'élément juste sous la phrase porte `lang`, la phrase n'est plus vue entière. Et `lang` ne se met que sur le mot étranger, pas sur le français qui le suit.
+19. Un jeu qui fabrique ses phrases (jeu-calcul, jeu-monnaie) : les faire toutes sortir de son moteur par un petit script, puis les passer à `Langues.t` dans la page. On relit l'anglais d'un coup, et rien n'échappe au hasard du robot.
 
 Le choix est gardé par enfant dans `joueurs-langue-ID` ; sans joueur, dans `joueurs-langue`. Une nouvelle page reçoit le drapeau avec `<header data-langue>` ; les jeux l'ont déjà, à l'entrée.
 
