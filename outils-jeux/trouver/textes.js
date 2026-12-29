@@ -35,7 +35,7 @@ module.exports = {
   'jeu-engrenages': ['engrenages, leviers et poulies', 'Réparer de drôles de machines pour comprendre les mécanismes : engrenages, bascule, levier, poulies, plan incliné, boîte de vitesses.'],
   'jeu-3d-corps': ['le corps humain en 3D', 'Voyager dans le corps humain en 3D : le cœur qui bat, les poumons, la digestion, les os, les muscles, les sens et les défenses.'],
   'jeu-microscope': ['cellules et microscope', 'Plonger dans une feuille jusqu’à ses cellules, suivre les habitants d’une goutte de mare, comparer les tailles du visible à l’invisible.'],
-  'jeu-3d-fusee': ['décollage et orbite en 3D', 'Assembler une fusée étage par étage, décoller, rejoindre la station spatiale en orbite, puis se poser sur la Lune, en 3D.'],
+  'jeu-3d-fusee': ['décollage et orbite en 3D', 'Assembler une fusée étage par étage, décoller, rejoindre la station spatiale en orbite, se poser sur la Lune, puis visiter la vraie cabine d’Apollo 11 en 3D.'],
   'jeu-sante': ['hygiène, sommeil et premiers secours', 'Se laver les mains, se brosser les dents, bien dormir, bien manger, soigner un bobo, appeler les secours : prendre soin de soi, à deux avec un parent.'],
   'jeu-internet': ['internet expliqué aux enfants', 'Garder ses secrets, repérer un piège, vérifier avant de croire ; puis le réseau, le binaire, les algorithmes et l’IA. À faire avec un parent.'],
   'cartes': ['cartes à jouer : animaux, espace, savants', 'Des cartes à gagner sur les animaux, l’espace et les savants, avec leurs questions, un jeu de paires et un combat à jouer à deux.'],

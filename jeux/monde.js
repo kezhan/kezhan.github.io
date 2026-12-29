@@ -152,7 +152,7 @@ var MONDE = {
     'jeu-matiere': [['jeu-experiences', 'Fais des expériences en vrai']],
     'jeu-experiences': [['jeu-matiere', 'Essaie dans le labo de l’écran'], ['jeu-decouvertes', 'Refais les découvertes des savants']],
     'jeu-planetes': [['jeu-3d-fusee', 'Construis ta fusée'], ['jeu-3d-globe', 'Fais tourner la Terre']],
-    'jeu-3d-fusee': [['jeu-planetes', 'Pars vers les planètes']],
+    'jeu-3d-fusee': [['jeu-planetes', 'Pars vers les planètes'], ['jeu-calendrier', 'Compte les jours d’un voyage']],
     'jeu-robot': [['jeu-atelier-robot', 'Monte ton robot, et lis son vrai code'], ['jeu-codes', 'Perce les codes secrets']],
     'jeu-atelier-robot': [['jeu-engrenages', 'Fais tourner les roues'], ['jeu-circuits', 'Fais passer le courant']],
     'jeu-ponts': [['jeu-3d-chantier', 'Construis une école'], ['jeu-engrenages', 'Fais tourner les roues']],

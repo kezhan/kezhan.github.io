@@ -1,6 +1,6 @@
 {
  "jeu": "jeu-3d-fusee",
- "vu": "2026-12-28",
+ "vu": "2026-12-29",
  "ages": [
   4,
   7
@@ -8,10 +8,15 @@
  "verdict": "bien",
  "avec": {
   "4": "seul",
-  "7": "cote"
+  "7": "cote",
+  "9": "seul"
  },
- "pourquoi": "Le plus gros en bas, le chapeau en haut, puis on compte et on part. À 7 ans, on comprend pourquoi on lâche les étages.",
- "ensemble": [],
+ "pourquoi": "Le plus gros en bas, le chapeau en haut, puis on compte et on part. Dès 6 ans, la vraie cabine d’Apollo 11, scannée par son musée, livre trois secrets.",
+ "ensemble": [
+  "La cabine en ficelle : trois personnes sur 2 m par 1 m 50",
+  "Le pilote et le robot qui ne parlent qu’en nombres",
+  "Le goûter sans assiette et sans miettes"
+ ],
  "defauts": [
   {
    "ou": "La combinaison (7 ans)",
@@ -22,6 +27,27 @@
    "ou": "Pourquoi construit-on une fusée en plusieurs étages ?",
    "quoi": "« Pour faire plus joli » : une mauvaise réponse que personne ne choisit",
    "fait": "rien changé, il en reste deux vraies"
+  },
+  {
+   "ou": "La cabine d’Apollo 11, à 5 ans",
+   "quoi": "les secrets se lisent et comptent des jours ; le clavier demande de lire des mots anglais",
+   "fait": "tout est lu à voix haute, et huit petites choses brillent : on tourne la tête, on touche, on écoute, sans question"
+  },
+  {
+   "ou": "La cabine d’Apollo 11, à 7 ans",
+   "quoi": "l’étape 3 de l’ordinateur parle de latitude et de longitude sans les expliquer",
+   "fait": "on dit aussitôt « en plein océan Pacifique » ; l’enfant n’a pas à s’en servir"
+  },
+  {
+   "ou": "La cabine d’Apollo 11, à 11 ans",
+   "quoi": "les questions à trois réponses sont faciles",
+   "fait": "l’intérêt est dans les faits et dans l’ordinateur ; la fin demande combien d’ordres on peut écrire avec deux chiffres"
+  },
+  {
+   "ou": "Le calendrier",
+   "quoi": "« Pourquoi pas de croix le dernier jour ? » : personne ne le sait vraiment",
+   "fait": "le jeu dit qu’il n’a pas trouvé, et qu’il imagine"
   }
- ]
+ ],
+ "parent": "Vous entrez à deux dans la vraie cabine d’Apollo 11. Puis, avec une ficelle, vous marquez par terre la place de trois personnes."
 }
