@@ -54,6 +54,9 @@ Le jeu reste écrit en français, on n'y touche pas. `joueurs/langues.js` rempla
 8. `node outils-jeux/langues.js ecrans jeu-x` : français resté à l'écran, texte qui déborde plus qu'en français. `node outils-jeux/langues.js jouer jeu-x/outils/jouer.js …` : le robot du jeu en anglais ; il compare du français, et finit par la liste des phrases oubliées.
 9. Regarder : `/jeu-x/?langue=en`. Une phrase oubliée se montre en français, entière, jamais une clé ni un blanc.
 10. Une autre langue (allemand, chinois…) : un dossier `joueurs/textes/de/` avec `fiche.json` (nom, drapeau, voix, nombres, heures) et ses fichiers. Aucun code à changer. Le luxembourgeois n'a pas de `voix` dans sa fiche : l'appareil ne parle jamais à sa place.
+11. Un jeu qui dit autrement qu'il n'écrit (« km/h » lu « kilomètres-heure ») le signale : `Langues.dit(écrit, dit)` dans sa fonction `dire` ; la voix retrouve alors la phrase anglaise. Une phrase en gras lue à voix haute a aussi besoin de sa clé sans balises.
+12. La clé `"{h}": "{h}"` dans le fichier d'un jeu montre ses heures seules à l'anglaise (« 8 h 05 » → « 8:05 ») ; une durée garde sa clé à elle (`"1 h {n}": "1 h {n} min"`). Modèle : `jeu-aeroport.js`.
+13. Dans un robot, `textContent()` de Playwright voit l'anglais ; `evaluate(e => e.textContent)` lit le français attendu.
 
 Le choix est gardé par enfant dans `joueurs-langue-ID` ; sans joueur, dans `joueurs-langue`. Une nouvelle page reçoit le drapeau avec `<header data-langue>` ; les jeux l'ont déjà, à l'entrée.
 

@@ -38,9 +38,10 @@
       var t = v[n]; return t === undefined ? s : casse === '^' ? t.charAt(0).toUpperCase() + t.slice(1) : casse === '_' ? t.charAt(0).toLowerCase() + t.slice(1) : t;
     });
   }
+  var horloges = false, HORLOGE = /^\d{1,2}\sh\s\d\d$/;      // un jeu qui traduit « {h} » tout seul montre ses heures à l'anglaise : « 8 h 05 » → « 8:05 » (jeu-aeroport)
   function direct(t) {      // t est propre ; null si l'on ne sait pas
     if (t in exact) return exact[t];
-    if (!LETTRES.test(t) || FORMULE.test(t)) return nombre(t).replace(/ ([!?:;])/g, '$1');
+    if ((!LETTRES.test(t) || FORMULE.test(t)) && !(horloges && HORLOGE.test(t))) return nombre(t).replace(/([^ ×÷+=\u2212]) ([!?:;])/g, '$1$2');
     if (t in gardes) return t;
     for (var i = 0; i < modeles.length; i++) { var m = modeles[i], r; if (t.lastIndexOf(m.debut, 0) !== 0 || !(r = m.re.exec(t))) continue; if ((r = remplir(m, r)) !== null || m.large && (r = remplir(m, m.large.exec(t))) !== null) return r; }      // deux {x} de suite : coupés au plus tôt, puis au plus tard
     return LADATE.test(t) ? date(t) : null;
@@ -48,12 +49,18 @@
   function seul(t) {      // la phrase, ou la même à une majuscule, un point ou deux points près : « La cuisine. », « Rouge : »
     var r = direct(t), m; if (r !== null) return r;
     if (/^[a-zà-ÿ]/.test(t) && (r = direct(t.charAt(0).toUpperCase() + t.slice(1))) !== null) return /^I\b/.test(r) ? r : r.charAt(0).toLowerCase() + r.slice(1);
+    if (/^[A-ZÀ-Ý][a-zà-ÿ’]/.test(t) && (m = t.charAt(0).toLowerCase() + t.slice(1)) in exact) return exact[m].charAt(0).toUpperCase() + exact[m].slice(1);
     if ((m = /^(.*[^.:!?\s])(\.| [:!?])$/.exec(t)) && (r = seul(m[1])) !== null) return r + (/[.!?\u2026]$/.test(r) ? '' : m[2].trim()); return null;
   }
   function chercher(brut) {
     var t = propre(brut); if (t in cache) return cache[t]; if (++taille > 6000) { cache = Object.create(null); taille = 0; }
     var r = seul(t);
-    return cache[t] = r === null ? morceaux(t) : r;
+    if (r === null && (r = morceaux(t)) === null) r = titre(t); return cache[t] = r;
+  }
+  function titre(t) {      // « Un vol de nuit Un avion part à 17 h… » : un titre dit à la suite de son texte, sans point entre les deux
+    var re = /[a-zà-ÿ0-9] (?=[A-ZÀ-Ý])/g, m, a, b; if (t.length < 25 || t.length > 900) return null;
+    while ((m = re.exec(t))) { a = t.slice(0, m.index + 1); b = t.slice(m.index + 2); if (a.length < 4 || !/ \S+ /.test(b) || (a = seul(a) || morceaux(a)) === null || (b = seul(b) || morceaux(b) || titre(b)) === null) continue; return a + (/[.!?\u2026:]$/.test(a) ? ' ' : '. ') + b; }
+    return null;
   }
   function morceaux(t) {      // plusieurs phrases à la suite, chacune connue
     var l = t.match(/[^.!?\u2026:]+(?:[.!?\u2026:]+[\u00bb\u201d)]*|$)(?=\s|$)|\S+/g), i, k, r, dit = []; if (!l || l.length < 2 || l.length > 60) return null;
@@ -62,13 +69,14 @@
     return dit.join(' ');
   }
   var muet = false; function noter(sorte, t) { if (W.LANGUE_JOURNAL && !muet) W.LANGUE_JOURNAL(sorte, propre(t)); }
+  var entiers = [];      // demandés entiers par Langues.t avant d'être coupés en lignes dans un canvas : leurs morceaux sont déjà traduits
   var sortis = new Map();      // ce que l'on a déjà écrit : un jeu qui recopie son écran le redonne
   function traduire(t, sorte) {      // le texte, ses blancs de bord gardés
     var s = String(t), r; if (!s.trim()) return s; r = chercher(s); if (r === null) { if (!sortis.has(propre(s))) noter(sorte || 'texte', s); return s; } if (sortis.size > 9000) sortis.clear(); sortis.set(propre(r).replace(/<[^>]*>/g, ''), propre(s).replace(/<[^>]*>/g, ''));
     return /^\s*/.exec(s)[0] + r + /\s*$/.exec(s)[0];
   }
   function textes(l, nom, mots, plus) {
-    if (l !== langue) return; Object.keys(mots).forEach(function (k) { var c = propre(k); if (/\{=?[a-z]\w*\}/.test(c)) modeles.push(modele(c, mots[k])); else if (!(c in exact) || nom !== 'commun') exact[c] = mots[k]; });
+    if (l !== langue) return; Object.keys(mots).forEach(function (k) { var c = propre(k); if (c === '{h}') horloges = true; if (/\{=?[a-z]\w*\}/.test(c)) modeles.push(modele(c, mots[k])); else if (!(c in exact) || nom !== 'commun') exact[c] = mots[k]; });
     modeles.sort(function (a, b) { return b.poids - a.poids; }); plus = plus || {}; (plus.garde || []).forEach(function (g) { gardes[propre(g)] = 1; }); cache = Object.create(null); taille = 0; J.liste().forEach(function (j) { exact[propre(j.nom)] = j.nom; });      // un enfant qui s'appelle Rose ne devient pas Pink
     Object.keys(plus.entendre || {}).forEach(function (k) { entendre.push([k, plus.entendre[k]]); }); Object.keys(plus.prononcer || {}).forEach(function (k) { prononcer.push([k, plus.prononcer[k]]); });
     if (plus.css) { var s = D.createElement('style'); s.textContent = plus.css; D.head.appendChild(s); }
@@ -147,7 +155,7 @@
     s.forEach(function (n) { if (n.isConnected) passer(n); });
   }
   var guet = null, REGARDER = { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: NOMS.slice(0, 7) };
-  function utile(v) { return LETTRES.test(v) || /\d,\d|\d[\u00a0\u202f][\d%]/.test(v); }
+  function utile(v) { return LETTRES.test(v) || horloges && HORLOGE.test(String(v).trim()) || /\d,\d|\d[\u00a0\u202f][\d%]/.test(v); }
   function guetter() {
     // un robot (LANGUE_JOURNAL) lit aussi innerText : on lui redonne le français, comme partout ailleurs
     if (W.LANGUE_JOURNAL) { var it = Object.getOwnPropertyDescriptor(W.HTMLElement.prototype, 'innerText'); Object.defineProperty(W.HTMLElement.prototype, 'innerText', { configurable: true, set: it.set, get: function () { return it.get.call(this).split('\n').map(function (l) { return sortis.has(propre(l)) ? sortis.get(propre(l)) : l; }).join('\n'); } }); }
@@ -164,14 +172,16 @@
     E.setAttribute = function (n, v) { nPoser.apply(this, arguments); if (NOMS.indexOf(n) >= 0 && NOMS.indexOf(n) < 7 && !dehors(this)) attribut(this, n); };
     E.getAttribute = function (n) { var v = nLire.apply(this, arguments), a = ATTR.get(this); return a && a[n] && a[n][1] === v ? a[n][0] : v; };
     Object.defineProperty(D, 'title', { configurable: true, get: function () { var t = D.querySelector('title'); return t ? francais(t).trim() : nTitre.get.call(D); }, set: function (v) { nTitre.set.call(D, v); } });
-    var P = W.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; if (P) ['fillText', 'strokeText', 'measureText'].forEach(function (f) { var o = P[f]; P[f] = function (t) { var a = [].slice.call(arguments); if (utile(t)) a[0] = traduire(t, 'dessin'); return o.apply(this, a); }; });
+    var P = W.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; if (P) ['fillText', 'strokeText', 'measureText'].forEach(function (f) { var o = P[f]; P[f] = function (t) { var a = [].slice.call(arguments); if (utile(t) && !entiers.some(function (x) { return x.indexOf(' ' + t + ' ') >= 0; })) a[0] = traduire(t, 'dessin'); return o.apply(this, a); }; });
   }
 
   /* ---------- la voix ---------- */
   function voixDe(l, s) { var v = s.getVoices().filter(function (x) { return x.lang.replace('_', '-').toLowerCase().indexOf(l.slice(0, 2)) === 0; }); return v.filter(function (x) { return x.lang.replace('_', '-') === l; })[0] || v[0] || null; }
   function mets(t, l) { l.forEach(function (x) { t = t.split(x[0]).join(x[1]); }); return t; }
+  var oreille = {};         // ce que la voix dit → ce qui est écrit : un jeu qui lit « km/h » en toutes lettres le signale par Langues.dit(écrit, dit)
+  function dit(ecrit, d) { if (actif) oreille[propre(String(d).replace(/([!?\u2026])\./g, '$1'))] = propre(String(ecrit).replace(/<br ?\/?>|<\/p>/g, ' ').replace(/<[^>]+>/g, '').replace(/([!?\u2026])\./g, '$1')); return d; }
   function parole(t) {      // la voix ne dit pas toujours ce qui est écrit : « 3 fois 4 » pour 3 × 4, « Maoui » pour Māui (l'option « entendre »)
-    t = String(t).replace(/([!?\u2026])\./g, '$1'); var r = chercher(t), s = t; if (r === null) { s = mets(propre(t), entendre); if (s !== t) r = chercher(s); }
+    t = String(t).replace(/([!?\u2026])\./g, '$1'); var r = chercher(t), s = t; if (r === null && oreille[propre(t)]) r = chercher(oreille[propre(t)]); if (r === null) { s = mets(propre(t), entendre); if (s !== t) r = chercher(s); }
     if (r === null) { s = s.replace(/ (?:fois|multipliés? par) (?=[\d?])/g, ' × ').replace(/ divisés? par (?=[\d?])/g, ' ÷ ').replace(/ (?:égale?|égalent) (?=[\d?])/g, ' = ').replace(/(\d) moins (?=\d)/g, '$1 − ').replace(/(\d) plus (?=\d)/g, '$1 + '); if (propre(s) !== propre(t)) r = chercher(s); }
     return r;
   }
@@ -210,7 +220,7 @@
     r.querySelector('.x').onclick = fermer; r.querySelector('.f').onclick = function (e) { if (e.target === this) fermer(); }; D.addEventListener('keydown', touche, true); D.body.appendChild(v); r.querySelector('[aria-pressed=true]').focus();
   }
 
-  W.Langues = { langue: langue, textes: textes, t: function (t) { return actif ? traduire(t) : String(t); }, a: function (n) { return (L.fichiers[langue] || []).indexOf(n) >= 0; }, avec: avec, choisir: choisir, drapeau: drapeau, traduite: function (l, p) { return l === 'fr' || !!(L.pages[l] || {})[p]; }, get active() { return actif; }, affiche: function (n) { return n.nodeType === 3 ? data(n) : nTexte.get.call(n); }, attribut: function (e, n) { return nLire.call(e, n); }, sait: function (t) { return chercher(t) !== null; } };
+  W.Langues = { langue: langue, textes: textes, dit: dit, t: function (t) { if (!actif) return String(t); var r = traduire(t); if (/ /.test(r)) { if (entiers.length > 300) entiers = []; if (entiers.indexOf(' ' + r + ' ') < 0) entiers.push(' ' + r + ' '); } return r; }, a: function (n) { return (L.fichiers[langue] || []).indexOf(n) >= 0; }, avec: avec, choisir: choisir, drapeau: drapeau, traduite: function (l, p) { return l === 'fr' || !!(L.pages[l] || {})[p]; }, get active() { return actif; }, affiche: function (n) { return n.nodeType === 3 ? data(n) : nTexte.get.call(n); }, attribut: function (e, n) { return nLire.call(e, n); }, sait: function (t) { return chercher(t) !== null; } };
   var noms = langue !== 'fr' && fiche && page(); if (!noms) return;
   noms = ['commun'].concat(noms); attendus = noms.length; noms.forEach(function (n) { D.write('<script src="' + demander(n) + '"><\/script>'); });
 })(window);
