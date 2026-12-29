@@ -1,0 +1,38 @@
+{
+ "jeu": "jeu-3d-parthenon",
+ "vu": "2026-12-29",
+ "ages": [
+  5,
+  11
+ ],
+ "verdict": "bien",
+ "avec": {
+  "4": "ensemble",
+  "7": "cote",
+  "9": "seul"
+ },
+ "pourquoi": "Faire rouler une bille, tirer une pierre, réveiller un bleu perdu : la première étape se fait à la main, les suivantes par de vrais calculs.",
+ "parent": "Vous lisez l’énigme et vous cherchez les surprises à deux. Puis posez une bille sur le sol de chaque pièce : lequel est plat ?",
+ "ensemble": [
+  "Le sol de la maison est-il plat ?",
+  "Deux balais et une corde : la force des poulies",
+  "Où mettrais-tu les sculptures ?"
+ ],
+ "defauts": [
+  {
+   "ou": "À 5 ans",
+   "quoi": "les nombres des étapes 2 et 3 (multiplier, diviser) sont trop grands",
+   "fait": "la première étape de chaque secret se fait en touchant, en glissant ou en regardant ; rien n’est fermé, et les dix surprises ne demandent aucun calcul"
+  },
+  {
+   "ou": "Les cinq vies",
+   "quoi": "une guerre, une explosion et des morts",
+   "fait": "dit en deux phrases, sans image de guerre : on voit seulement le toit manquer"
+  },
+  {
+   "ou": "À 11 ans",
+   "quoi": "les premières étapes sont vite faites",
+   "fait": "le nombre d’or mesuré et contredit, l’année zéro, et deux questions que les savants ou les pays discutent encore"
+  }
+ ]
+}
