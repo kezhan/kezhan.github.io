@@ -1,6 +1,6 @@
 {
  "jeu": "jeu-3d-tour",
- "vu": "2026-12-28",
+ "vu": "2026-12-29",
  "ages": [
   5,
   9
@@ -11,17 +11,29 @@
   "7": "cote",
   "9": "seul"
  },
- "pourquoi": "La tour en vraie grandeur, et trois secrets : une ombre, un triangle, des noms. Se promener plaît à tous ; les calculs sont pour 9 ans.",
- "parent": "Vous vous promenez à deux, puis vous construisez le carré de pailles qui se tord.",
+ "pourquoi": "La tour et La Défense dans le vrai Paris. On s’y promène dès 5 ans, les premiers gestes sont sans calcul ; les étapes 2 et 3 vont jusqu’à 12 ans.",
+ "parent": "Vous vous promenez à deux. Puis, dehors, vous tenez une règle à bout de bras devant un arbre.",
  "ensemble": [
   "Mesurer un arbre avec son ombre",
-  "Le carré de pailles qui se tord"
+  "Le carré de pailles qui se tord",
+  "Trois bâtons bien alignés",
+  "Le tabouret : une table bancale et un papier plié"
  ],
  "defauts": [
   {
-   "ou": "Le bâton",
-   "quoi": "« L’ombre mesure 330 mètres » : un petit ne se représente pas ce nombre",
-   "fait": "rien changé : commencer par le cadre qui bouge, sans aucun nombre"
+   "ou": "À 5 ans",
+   "quoi": "les nombres (330 mètres, 7 300 tonnes) ne disent rien, et les étapes 2 et 3 demandent de multiplier",
+   "fait": "la première étape des secrets de la ville se fait à la main : aligner les bâtons, coucher la ville, éloigner la règle, empiler des étages, choisir les pieds du tabouret. L’Arche et la tour sont comparées à des choses connues"
+  },
+  {
+   "ou": "À 8 ans",
+   "quoi": "quinze secrets d’un coup, c’est long",
+   "fait": "rien n’est fermé, le plan les range par étage, et La Défense n’en a que quatre"
+  },
+  {
+   "ou": "À 11 ans",
+   "quoi": "les premières étapes sont faciles",
+   "fait": "la troisième va jusqu’à la taille d’un clocher avec une règle, au cube troué de 5 sur 5, à l’angle d’un rayon et à la durée d’un trajet lue sur un plan"
   },
   {
    "ou": "La longue-vue, troisième question",
