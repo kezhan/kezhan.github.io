@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node jeu-philo/outils/jouer.js [LxH] [--captures=DOSSIER] [--seul=id,id] : un robot explore les vingt questions avec de vrais gestes, change d'avis, se trompe exprès, et regarde chaque écran.
+// node jeu-philo/outils/jouer.js [LxH] [--captures=DOSSIER] [--seul=id,id] : un robot explore les vingt-trois questions avec de vrais gestes, change d'avis, se trompe exprès, et regarde chaque écran.
 // Puis : animations en vrai temps, son coupé, page quittée, clavier, mémoire abîmée, mémoire refusée, points du joueur (jamais pour un avis), et la preuve qu'aucun avis n'est gardé. Les tailles vont ensemble : une minute environ.
 'use strict';
 const path = require('path'), C = require('../../outils-jeux/tous.js'), X = require('../questions.js'), T = require('../penseurs.js'), G = require('./gestes.js'), D = (process.argv.find(a => /^--captures=/.test(a)) || '').slice(11), SEUL = (process.argv.find(a => /^--seul=/.test(a)) || '').slice(7), Q = process.argv.find(a => /^\d+x\d+$/.test(a)), NB = X.liste.length; let n = 0, ko = 0;
