@@ -14,6 +14,10 @@ if [ "$MODE" != pre-prod ]; then
   [ "$MODE" = quand ] && exit 0
   [ "$MODE" = en-ligne ] && [ $M -lt $((ATTENTE * 60)) ] && { echo "Trop tôt : $ATTENTE heures entre deux déploiements. Le travail attend dans pre-prod (bash outils-jeux/publier.sh)."; exit 1; }
 fi
+if [ "$MODE" = en-ligne ]; then    # ce que l'autre compte a ajouté depuis le contrôle ne part pas en ligne sans avoir été regardé
+  git fetch -q origin pre-prod
+  N=$(git log --no-merges --format='  %h %s' HEAD..origin/pre-prod); [ -n "$N" ] && { printf 'pre-prod a reçu du travail que cette branche n’a pas :\n%s\nLe réunir (bash outils-jeux/publier.sh), contrôler les jeux touchés, puis relancer.\n' "$N"; exit 1; }
+fi
 [ -z "$(git status --porcelain)" ] || { echo "Il reste des fichiers non commités."; exit 1; }
 for i in 1 2 3; do
   git fetch -q origin master; git fetch -q origin pre-prod; A=$(git rev-parse origin/master)
