@@ -66,7 +66,6 @@ Un ticket à la fois. Une demande de l’auteur passe devant : l’écrire d’a
 - [D16](tickets/D16.md) Real places 2: Paris, the Eiffel Tower among its buildings, and La Défense
 - [D17](tickets/D17.md) Real places 3: monuments, real ones instead of invented ones
 - [GR38](tickets/GR38.md) Jeu du hasard: finger targets on a 360 px phone
-- [E8](tickets/E8.md) The old star of thick roads in three games: give each link its own drawing
 - [D14](tickets/D14.md) The island: a real place, one road, a logic
 - [V6](tickets/V6.md) Fewer deployments: collect in pre-prod, go online twice a day
 - [V5](tickets/V5.md) Drapeaux jumeaux : relire les sources en entier, et de vraies photos
