@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // node outils/jouer.js [--captures dossier] [--graines n] [--seul activite] [--age 4] [--taille 390x844d,1366x768] [--scenes]
 // Joue vraiment au jeu dans Chromium (Playwright) : toutes les activités, aux deux âges, du premier au dernier défi,
-// à la souris et au doigt, aux quatre tailles d'écran (390x844, 844x390, 1024x768 au doigt, 1366x768 à la souris).
+// à la souris et au doigt, aux cinq tailles d’écran (390x844, 844x390, 1024x768, 820x1180 au doigt, 1366x768 à la souris).
 // Les gestes sont de vrais gestes : on glisse les lots, les tickets ; un défi sur deux se joue en touchant plutôt
 // qu'en glissant. À chaque défi, une erreur volontaire d'abord (Pompon doit aider), puis la bonne réponse.
 // Puis les scènes « comme un enfant » : progression sans ?tout, paquets de cartes, rechargement, clavier.
@@ -16,7 +16,7 @@ var ARG = process.argv.slice(2);
 function option(nom) { var i = ARG.indexOf('--' + nom); return i < 0 ? null : (ARG[i + 1] && ARG[i + 1].slice(0, 2) !== '--' ? ARG[i + 1] : true); }
 var RACINE = path.resolve(path.join(__dirname, '..', '..'));
 var CAPTURES = option('captures'), SEUL = option('seul'), GRAINES = +(option('graines') || 2), AGE = option('age'), SCENES = option('scenes');
-var TAILLES = [[390, 844, true], [844, 390, true], [1024, 768, true], [1366, 768, false]];
+var TAILLES = [[390, 844, true], [844, 390, true], [1024, 768, true], [1366, 768, false], [820, 1180, true]];
 if (SCENES === 'seules') TAILLES = [];
 else if (option('taille')) TAILLES = String(option('taille')).split(',').map(function (x) { var m = /^(\d+)x(\d+)(d?)$/.exec(x); return [+m[1], +m[2], !!m[3]]; });
 var MIN = 44;
