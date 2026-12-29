@@ -29,7 +29,7 @@
   function cleDe(x) { return x.l + (x.g ? '-' + x.g : '') + ':' + x.m; }
   function relus(x) { return RELU[x.l === 'zh' ? 'traits' : x.g ? 'plume' : 'lettres']; }
   function mots() {
-    ecran('mots'); E.x = null; $('choix').innerHTML = B.LANGUES.concat([['art', 'Calligraphie']]).map(function (l) { return '<button type="button" data-l="' + l[0] + '" lang="' + (l[0] === 'art' ? 'fr' : l[0]) + '" aria-pressed="' + (l[0] === tab) + '">' + l[1] + '</button>'; }).join('');
+    ecran('mots'); E.x = null; $('choix').innerHTML = B.LANGUES.concat([['art', 'Calligraphie']]).map(function (l) { return '<button type="button" data-l="' + l[0] + '"' + (l[0] === 'art' ? '' : ' lang="' + l[0] + '"') + ' aria-pressed="' + (l[0] === tab) + '">' + l[1] + '</button>'; }).join('');
     var L = choses(); $('listeMots').innerHTML = L.map(function (x, i) { return '<button type="button" class="carte' + (J.faits[cleDe(x)] ? ' faite' : '') + '" data-i="' + i + '" aria-label="Écrire : ' + ech(x.m) + (x.sens ? ', ' + ech(x.sens) : '') + '"><span class="ecrit" lang="' + x.l + '">' + (x.l === 'zh' ? '<b class="han">' + x.m + '</b>' : modele(x)) + '</span>' + (x.sens ? '<small>' + ech(typo(x.sens)) + '</small>' : '') + '</button>'; }).join('');
     chacun($('choix').children, function (b) { b.onclick = function () { tab = J.tab = b.dataset.l; noter(); mots(); }; }); chacun($('listeMots').children, function (b) { b.onclick = function () { papier(L[+b.dataset.i]); }; });
     parle('Prends une vraie feuille. Que vas-tu écrire ?');

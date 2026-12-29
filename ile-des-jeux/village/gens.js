@@ -1,5 +1,11 @@
 /* The people of the village, each with a reason to be there (heroes of joueurs/heros3d.js). They come one after the other once the village is on the screen, and only move when they can be seen. */
 import { heros } from '../../joueurs/heros3d.js';
+import { foule } from '../../joueurs/foule3d.js?v=1';
+// everybody else: they stroll, chat and play (joueurs/foule3d.js), at the size of the village
+export function promeneurs(m, o) {
+  const signes = {}; window.VILLAGE.lieux.forEach(l => { const s = m.seuil(l.id); if (s) signes[l.id] = { x: s[0], z: s[1] }; }); const F = foule({ depart: { y: 0 }, signes, borner: q => { const s = m.carte.sorte(q.x, q.z); if (s !== 1 && s !== 2) q.x += 1; } }, m.scene, { lieu: 'village', calme: o.calme, n: 60, enfants: .4, pigeons: 12, chiens: 3, chats: 3, echelle: .72, rayon: 34, dit: o.dit });
+  let t0 = 0; m.suivis.push((t, dt) => { F.couper(m.mode() !== 'rue' || o.cache()); F.temps(t0 += dt, dt, m.pos, m.cam, false); }); return F;
+}
 const GENS = [      // name, place, where they look (degrees, 0 = south), gesture they make from time to time
   ['archimede', 24.2, -11.7, -90, 'Waving'],        // the baker, in front of the shop
   ['mei', 14.2, -9.8, 0, 'Interact'],            // keeps the market stall

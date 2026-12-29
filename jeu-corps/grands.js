@@ -240,8 +240,8 @@ function moteurCalcul(m, fin) {
   function ecrire() { var s = T.$('#saisie'), u = T.$('#unite'), t = saisie.replace(/\B(?=(\d{3})+$)/g, ' ') || '?'; s.textContent = t; s.classList.toggle('vide', !saisie); u.textContent = P.unite; }
   function demander() {
     P = liste[i]; err = 0; saisie = ''; bloque = false;
-    var l = couper(P.q, 44), y0 = 62;
-    T.$('#g-pb').innerHTML = (bas ? [] : l).map(function (t, j) { return '<text class="pb-q" x="312" y="' + (y0 + j * 34) + '">' + t + '</text>'; }).join('') +
+    var l = couper(window.Langues && Langues.t ? Langues.t(P.q) : P.q, 44), y0 = 62;      // traduite entière, puis coupée en lignes
+    T.$('#g-pb').innerHTML = (bas ? [] : l).map(function (t, j) { return '<text class="pb-q" translate="no" x="312" y="' + (y0 + j * 34) + '">' + t + '</text>'; }).join('') +
       D.g('translate(152,392) scale(2.1)', P.icone) + P.donnees.map(function (d, j) { var y = 392 + (j - (P.donnees.length - 1) / 2) * 100; return '<g transform="translate(436,' + y + ')"><rect x="-146" y="-43" width="292" height="86" rx="24" fill="#fff"/><text class="pb-v" y="-2">' + d[0] + '</text><text class="pb-n" y="27">' + d[1] + '</text></g>'; }).join('');
     ecrire(); T.consigne(P.q, D.svg(P.icone));
   }

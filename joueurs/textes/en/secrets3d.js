@@ -26,5 +26,6 @@ Langues.textes('en', 'secrets3d', {
   "{n} secrets trouvés sur {n2}": "{n} secrets found out of {n2}",
   "Tu as déjà trouvé {n} secret sur {x}. Chaque secret va aussi plus loin.": "You have already found {n} secret out of {x}. Each secret goes further too.",
   "Tu as déjà trouvé {n} secrets sur {x}. Chaque secret va aussi plus loin.": "You have already found {n} secrets out of {x}. Each secret goes further too.",
+  "Parler": "Talk", "Au revoir !": "Goodbye!", "Ta première rencontre !": "The first person you’ve met!", "{n} histoires entendues ici et là": "{n} stories heard here and there",
   "quatre": "four", "quinze": "fifteen"
 }, { sources: ['joueurs/secrets3d.js'], pages: [], composes: ['.'], ignore: ['divisé par', '^aria-label="Étape$', '^" data-focus>'] });

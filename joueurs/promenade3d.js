@@ -1,11 +1,13 @@
 /* La promenade en 3D, commune à tous les vrais lieux (jeu-3d-tour, jeu-3d-luxembourg) : un personnage qui marche au doigt dans un lieu à l'échelle (1 = un mètre), une caméra qui le suit ou se pose, des signes que l'on approche.
  * promenade(cv, joueur, calme, dire, preparer) ; preparer(outils) rend le lieu :
  *   { signes: { id: Vector3 }, depart, objets: [Object3D], anime(t, dt, calme), borner(p), obstacles(p, dx, dz, pas), recul(id), lacet, tangage, ombre: { cadre: { left… }, distance, centre }, brume: [debut, fin], premiere: { oeil, regard }, jour: [soleil, ciel, couleur du ciel, couleur du sol] (la force des deux lumières), direct (arriver tout de suite près du personnage, sans voler), tenirCamera(o, pos) (pour ne pas traverser un mur) }
+ * foule : { lieu, n, enfants, pigeons, chiens, chats, places } (foule3d.js) : des gens qui se promènent et à qui l'on parle ; sans elle, le lieu est désert.
  * Un plan peut avoir vitesse (3,2 d'ordinaire ; 60 : la caméra colle à ce qui tombe).
  * Un sol en pente : le lieu donne sol(x, z), sa hauteur ; et chemin(de, vers) → [[x, z]…] pour contourner ce qui gêne (jeu-3d-luxembourg/monde-kinneksbond.js). lumieres: false : tout est déjà éclairé dans les images, pas d'ombre à calculer.
  * dire : { pres(id ou null), touche(id), nom(n), image(t) }. Le sol où l'on marche est plat ; il est à la hauteur 0, ou à celle du signe pour un étage (signes et depart ont leur y). On change d'étage avec poser(signe) ou poser({ p, lacet, tangage }). loin : jusqu'où l'on voit. */
 import { THREE, nouveauRendu, studio, tache } from './perso3d.js';
 import { entier } from './entier3d.js';
+import { foule } from './foule3d.js?v=1';
 export { THREE, tache };
 const { sin, cos, tan, abs, min, max, PI, hypot } = Math; export const V = (x, y, z) => new THREE.Vector3(x, y, z), borne = (x, a, b) => max(a, min(b, x)), ECHELLE = .72;
 let g0 = 7; export const alea = () => (g0 = (g0 * 16807) % 2147483647) / 2147483647;
@@ -49,6 +51,7 @@ export async function promenade(cv, joueur, calme, dire, preparer) {
   const dome = ciel(vers), lampe = new THREE.DirectionalLight('#fff1d6', 2.7), doux = new THREE.HemisphereLight('#cfe6ff', '#8c8a62', 1.1); if (lieu.jour) { lampe.intensity = lieu.jour[0]; doux.intensity = lieu.jour[1]; if (lieu.jour[2]) { doux.color.set(lieu.jour[2]); doux.groundColor.set(lieu.jour[3]); } } dome.renderOrder = -2; lampe.castShadow = true; const finesse = min(navigator.maxTouchPoints ? 2048 : 4096, fin); lampe.shadow.mapSize.set(finesse, finesse); lampe.shadow.bias = -.0004; lampe.shadow.normalBias = .1; Object.assign(lampe.shadow.camera, { near: 50, far: 1400 }, lieu.ombre.cadre);
   if (lieu.lumieres === false) lampe.castShadow = rendu.shadowMap.enabled = false; scene.add(dome, ...lieu.objets, doux, lampe, lampe.target, heros.objet); heros.objet.scale.setScalar(ECHELLE); const sousPieds = tache(.55); sousPieds.renderOrder = 1; scene.add(sousPieds);
   const rond = new THREE.Mesh(new THREE.RingGeometry(.32, .45, 32).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, depthWrite: false })); rond.position.y = .03; rond.visible = false; scene.add(rond);
+  const F = lieu.foule ? foule(lieu, scene, Object.assign({ calme }, lieu.foule, navigator.maxTouchPoints ? { n: Math.round((lieu.foule.n || 64) * .7) } : {}, { dit: i => !dire.connu || !dire.connu(i), envol: () => dire.envol && dire.envol() })) : null; let vers1 = null;      // vers1 : la personne que l'on va voir
   // la lumière vient de la direction d ; les ombres sont recalculées une seule fois
   function eclairer(d) { vers.copy(d).normalize(); lampe.target.position.copy(lieu.ombre.centre); lampe.position.copy(vers).multiplyScalar(lieu.ombre.distance).add(lieu.ombre.centre); rendu.shadowMap.needsUpdate = true; }
 
@@ -73,9 +76,13 @@ export async function promenade(cv, joueur, calme, dire, preparer) {
   function pointer(x, y) {
     vise(x, y); if (plan) return plan.touche ? plan.touche(rayon.ray, x, y) : null;
     for (const k in lieu.signes) { if (!memeSol(k)) continue; const c = lieu.signes[k].clone(); c.y += .8; if (rayon.ray.distanceSqToPoint(c) < 1.1) { aller(k); return k; } }
+    if (F && memeEtage()) { const i = F.touche(rayon.ray); if (i !== null) { voir(i); return null; } }
     if (lieu.sol) { if (!pente()) return null; } else { plat.constant = -pos.y; if (!rayon.ray.intersectPlane(plat, touche)) { if (!lieu.direct) return null; touche.copy(rayon.ray.direction).setY(0).normalize().multiplyScalar(18).add(pos); /* au-dessus de l'horizon (la tour, le ciel) : il marche de ce côté-là */ } } const d = hypot(touche.x - pos.x, touche.z - pos.z); if (d > 160) { touche.sub(pos).multiplyScalar(160 / d).add(pos); } marcher(touche); return null;
   }
-  let suite = []; function marcher(p, fin) { but.set(p.x, pos.y, p.z); lieu.borner(but); arrive = fin || null; va = true; vite = hypot(pos.x - but.x, pos.z - but.z) > 9 ? 7 : 2.6; rond.position.set(but.x, (lieu.sol ? lieu.sol(but.x, but.z) : pos.y) + .03, but.z); suite = []; if (lieu.chemin) { const l = lieu.chemin([pos.x, pos.z], [but.x, but.z]); if (l && l.length > 1) { suite = l.slice(1); const q = suite.shift(); but.set(q[0], pos.y, q[1]); } } rond.visible = true; rond.userData.t = 0; bloque = 0; }
+  // aller voir quelqu'un : il s'arrête et attend
+  const memeEtage = () => lieu.sol ? abs(pos.y - lieu.sol(pos.x, pos.z)) < 3 : abs(pos.y - lieu.depart.y) < 3;
+  function voir(i) { const g = F.ou(i), d = hypot(g.x - pos.x, g.z - pos.z); if (d < 2.7) { dire.gens && dire.gens(i); return; } const k = 1.5 / d; marcher({ x: g.x + (pos.x - g.x) * k, z: g.z + (pos.z - g.z) * k }, () => { if (dire.gens && hypot(F.ou(i).x - pos.x, F.ou(i).z - pos.z) < 4) dire.gens(i); else F.parler(null); }); vers1 = i; F.parler(i); }
+  let suite = []; function marcher(p, fin) { if (vers1 !== null) { vers1 = null; F.parler(null); } but.set(p.x, pos.y, p.z); lieu.borner(but); arrive = fin || null; va = true; vite = hypot(pos.x - but.x, pos.z - but.z) > 9 ? 7 : 2.6; rond.position.set(but.x, (lieu.sol ? lieu.sol(but.x, but.z) : pos.y) + .03, but.z); suite = []; if (lieu.chemin) { const l = lieu.chemin([pos.x, pos.z], [but.x, but.z]); if (l && l.length > 1) { suite = l.slice(1); const q = suite.shift(); but.set(q[0], pos.y, q[1]); } } rond.visible = true; rond.userData.t = 0; bloque = 0; }
   const devant = k => { const l = lieu.signes[k], d = pos.clone().sub(l).setY(0); if (d.length() < .1) d.set(0, 0, 1); return l.clone().add(d.setLength(1.7)); };
   function aller(k, fin) { if (!memeSol(k)) { poser(k); return; } if (hypot(pos.x - lieu.signes[k].x, pos.z - lieu.signes[k].z) < 2.4) { if (fin) fin(); dire.touche(k); return; } marcher(devant(k), () => { if (fin) fin(); dire.touche(k); }); }
   function poser(k) { saut = 30; if (k && k.p) { pos.copy(k.p); va = false; rond.visible = false; lacet = k.lacet || 0; tangage = k.tangage || .1; cap = PI - lacet; fixe = true; return; } const p = k ? lieu.signes[k].clone().add(lieu.recul ? lieu.recul(k) : V(-2, 0, 6)) : lieu.depart; pos.copy(p); if (lieu.sol) { lieu.borner(pos); pos.y = lieu.sol(pos.x, pos.z); } va = false; rond.visible = false; lacet = k ? Math.atan2(lieu.signes[k].x - p.x, p.z - lieu.signes[k].z) : lieu.lacet || 0; tangage = k ? .12 : lieu.tangage || .3; cap = PI + -lacet; if (k) lacet -= .32; /* de biais : le personnage ne cache pas la chose */ fixe = true; }
@@ -96,9 +103,9 @@ export async function promenade(cv, joueur, calme, dire, preparer) {
 
   let t = 0, avant = 0, lents = 0, tourne = false, proche = null, images = 0;
   function image(m) {
-    if (document.hidden) { tourne = false; return; } const brut = (m - avant) / 1000, dt = min(.05, brut); avant = m; t += dt; images++;
-    if (brut > .042 && brut < 1) { if (++lents > 40 && net > .75) { net = max(.75, net * .78); rendu.setPixelRatio(net); dimensions(); lents = 0; } } else if (lents) lents -= .5;      // tablette lente : une image moins fine, jamais moins de jeu
-    if (tenu > 0) tenu = max(0, tenu - dt); bouger(dt); heros.temps(dt); if (lieu.anime) lieu.anime(t, dt, calme); if (rond.visible) { rond.userData.t += dt; const k = 1 + .2 * sin(rond.userData.t * 7); rond.scale.set(k, 1, k); }
+    if (document.hidden) { tourne = false; return; } const brut = (m - avant) / 1000, dt = Math.max(0, min(.05, brut)); avant = m; t += dt; images++;
+    if (brut > .042 && brut < 1) { if (++lents > 40 && net > .75) { if (F) F.moins(); net = max(.75, net * .78); rendu.setPixelRatio(net); dimensions(); lents = 0; } } else if (lents) lents -= .5;      // tablette lente : une image moins fine, jamais moins de jeu
+    if (tenu > 0) tenu = max(0, tenu - dt); bouger(dt); heros.temps(dt); if (lieu.anime) lieu.anime(t, dt, calme); if (F) F.temps(t, dt, pos, cam, !!plan && !plan.gens); if (rond.visible) { rond.userData.t += dt; const k = 1 + .2 * sin(rond.userData.t * 7); rond.scale.set(k, 1, k); }
     let p = null; if (!plan) for (const k in lieu.signes) if (memeSol(k) && hypot(pos.x - lieu.signes[k].x, pos.z - lieu.signes[k].z) < 6) p = k; if (p !== proche) { proche = p; dire.pres(p); }
     camera(dt); rendu.render(scene, cam); if (dire.image) dire.image(t); requestAnimationFrame(image);
   }
@@ -117,6 +124,8 @@ export async function promenade(cv, joueur, calme, dire, preparer) {
 
   dimensions(); if (lieu.lumiere) eclairer(lieu.lumiere); oeil.copy(lieu.premiere.oeil); regard.copy(lieu.premiere.regard); poser(); libre = { x: 0, y: 0, w: W, h: H }; camera(1); heros.objet.position.copy(pos);
   const proj = V();
-  return { heros, scene, eclairer, ombrer: () => { rendu.shadowMap.needsUpdate = true; }, aller, marcher, poser, tourner, lancer, pointer, arret: () => { va = false; rond.visible = false; arrive = null; }, cadre: z => { libre = z; }, plan: p => { if (plan && !p) { fixe = true; saut = max(saut, 120); } plan = p; if (p) { va = false; rond.visible = false; } }, sec: () => { camera(1); },
+  // parler à quelqu'un : tous deux se regardent, l'œil se met de côté
+  function causer(i) { if (i === null) { F.parler(null); if (plan && plan.gens) { plan = null; fixe = true; } return; } va = false; rond.visible = false; arrive = null; vers1 = null; F.parler(i); const g = F.ou(i), dx = g.x - pos.x, dz = g.z - pos.z, d = hypot(dx, dz) || 1; cap = Math.atan2(dx, dz); const h = max(1.5, g.h * 1.62), c = V((pos.x + g.x) / 2, pos.y + h * .56, (pos.z + g.z) / 2); let q = null; for (const s of [1, -1, .8, -.8, .45, -.45, .2]) { const e = V(-dz / d * s - dx / d * (1.15 - abs(s)), .2, dx / d * s - dz / d * (1.15 - abs(s))), o = c.clone().addScaledVector(e.normalize(), 5), w = o.clone(); if (lieu.tenirCamera) lieu.tenirCamera(o, pos); if (F.libre(o.x, o.z) && o.distanceTo(w) < .3) { q = e; break; } } plan = { gens: true, vitesse: 5, c, d: q || V(-dx / d * .8 - dz / d * .5, .35, -dz / d * .8 + dx / d * .5), l: d / 2 + .55, h: h * .62, f: 40 }; heros.jouer('salue'); }
+  return { foule: F, voir, causer, heros, scene, eclairer, ombrer: () => { rendu.shadowMap.needsUpdate = true; }, aller, marcher, poser, tourner, lancer, pointer, arret: () => { va = false; rond.visible = false; arrive = null; }, cadre: z => { libre = z; }, plan: p => { if (plan && !p) { fixe = true; saut = max(saut, 120); } plan = p; if (p) { va = false; rond.visible = false; } }, sec: () => { camera(1); },
     memeSol, placer: (x, z, c, y = lieu.sol ? lieu.sol(x, z) : 0) => { pos.set(x, y, z); if (c !== undefined) cap = c; }, guider: v => { guide = v; if (v) { heros.allure(1.5); heros.jouer('marche'); } }, ecran: (x, y, z) => { proj.set(x, y, z).project(cam); return { x: (proj.x + 1) / 2 * W, y: (1 - proj.y) / 2 * H, devant: proj.z < 1 }; }, ou: () => pos.clone(), oeil: () => oeil.y, vue: () => oeil, etat: () => ({ triangles: rendu.info.render.triangles, appels: rendu.info.render.calls, net, images, va, plan: !!plan }) };
 }
