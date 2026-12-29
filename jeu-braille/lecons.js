@@ -7,7 +7,7 @@
  * Les faits d'histoire : outils-jeux/sources.md. On demande d'abord, on explique ensuite. */
 (function (monde) {
   'use strict';
-  var P = monde.Points || require('./points.js');
+  var P = monde.Points || require('./points.js'), T = function (t) { return monde.Langues ? monde.Langues.t(t) : t; };      // un mot à lire en points s'écrit dans la langue de l'enfant
   var CHEMINS = [
     { id: 'poser', nom: 'Poser', dit: 'Pose les points toi-même.', retenir: 'Six points, levés ou non : cela suffit.', suite: ['../jeu-notions/#doubler', 'Doubler, encore et encore'] },
     { id: 'regle', nom: 'La règle', dit: 'Une règle est cachée. Trouve-la.', retenir: 'Dix dessins à retenir. La règle donne tous les autres.', suite: ['../jeu-logique/', 'Cherche d’autres règles cachées'] },
@@ -45,7 +45,7 @@
     ecrire: function () { return [{ t: 'nom', dit: 'Écris ton prénom avec le clavier. Ensuite, tu le poses en points.', oui: 'Voilà ton prénom en braille !' }, { t: 'message', dit: 'Maintenant un message à deviner. Pour qui ?', oui: 'Ton message est prêt. Passe l’écran à quelqu’un, ou envoie-lui le lien.' }]; },
     lire: function (n) {
       var D = n <= 5 ? [['b', 'a', 'c'], ['l', 'a', 'g']] : n <= 8 ? [['c', 'b', 'e'], ['p', 'f', 'l']] : [['h', 'j', 'd'], ['r', 'w', 'p']];
-      var M = n <= 5 ? [['bec', 'cage', 'aide'], ['cage', 'badge', 'bac']] : n <= 8 ? [['lapin', 'sapin', 'melon'], ['robot', 'rabot', 'radis'], ['soleil', 'sommet', 'pomme']] : [['forêt', 'foret', 'forte'], ['wagon', 'jargon', 'raton'], ['garçon', 'glaçon', 'gazon']];
+      var M = n <= 5 ? [['bec', 'cage', 'aide'], ['cage', 'badge', 'bac']] : n <= 8 ? [['lapin', 'sapin', 'melon'], ['robot', 'rabot', 'radis'], ['soleil', 'sommet', 'pomme']] : [['forêt', 'foret', 'forte'], ['wagon', 'jargon', 'raton'], ['garçon', 'glaçon', 'gazon']]; M = M.map(function (m) { return m.map(T); });
       return D.map(function (d, i) { return { t: 'doigt', c: d[0], rep: d, dit: i ? 'Encore une. Glisse ton doigt, puis choisis la lettre.' : 'Les points sont cachés. Glisse ton doigt : chaque point fait un petit bruit. Quelle lettre est-ce ?', oui: 'Oui, c’est ' + P.nom(d[0]) + ' ! Tu l’as lue avec le doigt.' }; })
         .concat(M.map(function (m, i) { return { t: 'choix', vue: ['m', m[0]], dit: i ? 'Et ce mot ?' : 'Lis ce mot. Une ruse : regarde d’abord la première lettre, puis sa longueur.', rep: m.map(function (x) { return [x, x.length !== m[0].length ? 'Compte les lettres : il n’y en a pas autant.' : 'Presque. Compare lettre par lettre.']; }), oui: '« ' + m[0] + ' », c’est lu !' }; }))
         .concat([{ t: 'choix', dit: 'Comment les bons lecteurs de braille vont-ils plus vite ?', rep: [['Avec les deux index', ''], ['En appuyant très fort', 'Au contraire : le doigt glisse, tout léger.'], ['Avec les pouces', 'Le bout de l’index sent mieux les petits points.']], oui: 'Les deux index se partagent la ligne : pendant que l’un la finit, l’autre part déjà chercher la suivante.' }]);
@@ -72,6 +72,6 @@
       ] }]);
     }
   };
-  var L = { CHEMINS: CHEMINS, un: function (id) { return CHEMINS.filter(function (c) { return c.id === id; })[0] || null; }, pas: function (id, n) { return FAIRE[id](n); }, TOUTS_PRETS: ['bravo', 'à ce soir', 'je t’aime'] };
+  var L = { CHEMINS: CHEMINS, un: function (id) { return CHEMINS.filter(function (c) { return c.id === id; })[0] || null; }, pas: function (id, n) { return FAIRE[id](n); }, TOUTS_PRETS: ['bravo', 'à ce soir', 'je t’aime'].map(T) };
   if (typeof module === 'object') module.exports = L; else monde.Lecons = L;
 })(this);

@@ -3331,6 +3331,7 @@ Images : 12 dessins faits ici (`univers/grandes-cartes-images.js`), dont le cara
 - **La langue des signes** : « reconnue comme une langue à part entière », article L. 312-9-1 du code de l’éducation, loi du 11 février 2005 (https://questions.assemblee-nationale.fr/dyn/15/questions/QANR5L15QE41216.pdf) ; sa grammaire, et ce qui change d’un pays à l’autre : https://lejournal.cnrs.fr/print/4012 et un mémoire (https://dumas.ccsd.cnrs.fr/dumas-00506440/document), extraits. Aucun signe n’est dessiné.
 - **Le 114** (`jeu-pompiers`, « Quel numéro ? ») : gratuit, jour et nuit, par SMS, tchat, vidéo ou application, pour les personnes sourdes, sourdaveugles, malentendantes ou aphasiques : https://www.service-public.gouv.fr/particuliers/vosdroits/F33954 et https://www.gendarmerie.interieur.gouv.fr/gendinfo/actualites/2024/journee-mondiale-des-sourds-le-114-est-leur-numero-d-urgence, sites officiels, extraits concordants.
 - Dessins, sons et textes : faits ici. La boîte de médicament est inventée ; son braille dit « sirop ».
+- **In English** : the capital sign (dot 6) and the whole words behind the dots of é, è, ç, à, ù (for, the, and, of, with) are read in the liblouis table for Unified English Braille (npm liblouis-build 3.2.0-rc, `en-ueb-g1.ctb` and `en-ueb-g2.ctb`). Medicine names in braille in Britain: Human Medicines Regulations 2012, regulation 259 (https://www.legislation.gov.uk/uksi/2012/1916/section/259), extract.
 
 ## La petite boutique (`jeu-monnaie/boutique.html`, ticket W7, 28 décembre 2026)
 
