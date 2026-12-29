@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#bcdcf2">
 <link rel="icon" href="data:,">
 <link rel="preload" href="../ile-des-jeux/lib/baloo2-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <link rel="modulepreload" href="../ile-des-jeux/lib/three.module.min.js">
 <link rel="modulepreload" href="monde.js?v=3">
 </head>
@@ -27,6 +27,7 @@
 </header>
 
 <button type="button" id="mini" aria-label="Le plan de la ville" hidden><canvas id="miniToile" width="280" height="280"></canvas><i></i></button>
+<button type="button" id="rue" aria-label="La rue où je suis" hidden><span id="rueNom" translate="no"></span></button>
 <div id="chrono" hidden><b id="chronoTemps"></b><span id="chronoTexte"></span><button type="button" id="chronoStop" aria-label="Arrêter">×</button></div>
 <div id="manche" hidden aria-hidden="true"><i></i></div>
 <nav id="gestes" hidden>
@@ -64,7 +65,7 @@
   <div id="suite" class="rang"></div>
 </section>
 <section id="plan" role="dialog" aria-modal="true" aria-label="Le plan de la ville" hidden>
-  <div class="tete"><h2 id="planTitre"></h2><button type="button" class="croix" id="planFermer" aria-label="Fermer">×</button></div>
+  <div class="tete"><h2 id="planTitre"></h2><svg id="nord" viewBox="0 0 48 48" role="img" aria-label="Le nord est en haut"><path d="M24 14l8 22-8-5-8 5z" fill="#d2232a" stroke="#1d2340" stroke-width="2" stroke-linejoin="round"/><text x="24" y="12" text-anchor="middle">N</text></svg><button type="button" class="croix" id="planFermer" aria-label="Fermer">×</button></div>
   <div id="planCadre"><canvas id="planToile"></canvas><div id="planLieux"></div></div>
   <div id="planListe"></div>
 </section>
@@ -73,7 +74,7 @@
 <script src="../ile-des-jeux/jeux.js"></script>
 <script src="../jeux/monde.js"></script>
 <script src="voix.js?v=1"></script>
-<script type="module" src="jeu.js?v=4"></script>
+<script type="module" src="jeu.js?v=5"></script>
 <noscript><p class="panneau">Ce jeu a besoin de JavaScript.</p></noscript>
 </body>
 </html>

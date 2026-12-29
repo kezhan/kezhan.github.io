@@ -1,6 +1,7 @@
 /* The open city (jeu-ville) in English. */
 Langues.textes('en', 'jeu-ville', {
   "Luxembourg": "Luxembourg", "Paris": "Paris", "La ville ouverte": "The open city", "La ville en 3D": "The city in 3D", "La ville arrive…": "The city is on its way…", "Le plan de la ville": "The map of the city",
+  "Le nord est en haut": "North is at the top",
   "Archimède": "Archimedes", "Galilée": "Galileo", "Ahmès": "Ahmes", "Le ninja": "The ninja", "Le pharaon": "The pharaoh",
   "J’ai deux glaces. Tu m’en donnes encore une. Combien de glaces ai-je, avant de tout manger ?": "I have two ice creams. You give me one more. How many do I have, before I eat them all?",
   "Trois ! Il m’en faudrait autant de mains.": "Three! I would need as many hands.",
@@ -221,4 +222,4 @@ Langues.textes('en', 'jeu-ville', {
   "Le soir : passer à la nuit": "Evening: go to night",
   "La nuit : passer au matin": "Night: go to morning",
   "La vitesse, et les réglages du code de la route": "The speed, and the settings of the highway code"
-}, { avec: ['jeux', 'accueil', 'rencontres'], pareil: ['Agathe', '{n} point', '{n} points', 'Luxembourg', 'Paris', 'Lina', 'Mei', 'Sami', 'Tom', 'Tesla', '© <1>OpenStreetMap contributors</1>, Overture Maps · ACT Luxembourg (CC0)'], ignore: ['OpenStreetMap', 'Code de la route \\(LU\\)', '^Légifrance', '^Sécurité routière', '^calcul ;', '^service-public', '^jeu-quantique jeu-argent'] });
+}, { avec: ['jeux', 'accueil', 'rencontres', 'rues-ville'], pareil: ['Agathe', '{n} point', '{n} points', 'Luxembourg', 'Paris', 'Lina', 'Mei', 'Sami', 'Tom', 'Tesla', '© <1>OpenStreetMap contributors</1>, Overture Maps · ACT Luxembourg (CC0)'], ignore: ['^(Rue|Quai|Place|Pont|Boulevard|Chemin) (de|du|des|au|Gît|Paul)\\b', '^(Rue|Place|Quai|Chemin) de l’', 'OpenStreetMap', 'Code de la route \\(LU\\)', '^Légifrance', '^Sécurité routière', '^calcul ;', '^service-public', '^jeu-quantique jeu-argent'] });

@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /* Joue « La ville ouverte » : marcher, entrer, un défi, la course, la voiture, le plan, le taxi, le portail, un jeu et le retour.
  *   python3 -m http.server 8123 &      (depuis la racine du site)
- *   node jeu-ville/outils/jouer.js [--captures dossier] [--url http://localhost:8123/jeu-ville/] [--parties gens,maison,auto,plan,petits,lecons1,lecons2,fautes,location,copilote]
+ *   node jeu-ville/outils/jouer.js [--captures dossier] [--url http://localhost:8123/jeu-ville/] [--parties gens,maison,auto,plan,petits,lecons1,lecons2,fautes,location,copilote,rues]
  * Les parties ne dépendent pas l'une de l'autre ; elles se jouent deux par deux, une minute et demie environ (en deux fois, avec --parties, dans deux terminaux : une minute). Les règles du code sans navigateur : outils/code.js. Code de sortie 1 au moindre souci. */
 'use strict';
 const { chromium } = require('playwright'), arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i < 0 ? d : process.argv[i + 1]; };
-const URL0 = arg('url', 'http://localhost:8123/jeu-ville/'), CAPT = arg('captures', ''), VOULUES = arg('parties', 'gens,maison,auto,plan,petits,lecons1,lecons2,fautes,location,copilote,foule,regles').split(','), soucis = [];
+const URL0 = arg('url', 'http://localhost:8123/jeu-ville/'), CAPT = arg('captures', ''), VOULUES = arg('parties', 'gens,maison,auto,plan,petits,lecons1,lecons2,fautes,location,copilote,foule,regles,rues').split(','), soucis = [];
 const PARTIES = {
   async foule(o) {      // la foule : on rejoint quelqu'un, on parle, il répond ; puis en voiture, tout le monde s'écarte et personne n'est touché
     const { p, cap, ok } = await o(390, 844, true, 'paris', 30); await p.waitForFunction(() => VILLE.foule && VILLE.foule.etat().gens > 20, null, { timeout: 20000 });
@@ -43,6 +43,17 @@ const PARTIES = {
     await p.keyboard.down('ArrowUp'); await avance(p, 5); await p.waitForTimeout(1500); const b = await E(); ok(Math.hypot(a.x - b.x, a.z - b.z) > 6, 'la voiture n’avance pas'); await cap('roule'); await p.keyboard.up('ArrowUp'); await avance(p, 2);
     await p.keyboard.press('KeyV'); await p.waitForTimeout(800); ok(!(await E()).enAuto, 'on ne descend pas de la voiture');
     const c = await E(); await p.keyboard.down('ArrowDown'); await avance(p, 1.5); await p.keyboard.up('ArrowDown'); const d = await E(); ok(Math.hypot(c.x - d.x, c.z - d.z) > 1, 'les flèches ne font pas marcher');
+  },
+  async rues(o) {      // la boussole : le nord de la petite carte est le vrai nord ; la plaque dit la rue où l'on est ; une rue raconte ; le grand plan porte les noms
+    for (const [ville, rue, w, h] of [['paris', 'Rue Quincampoix', 390, 844], ['luxembourg', 'Place Guillaume II', 844, 390]]) {
+      const { p, cap, ok } = await o(w, h, true, ville, 30); await p.waitForFunction(() => VILLE.rues.toutes.length > 50, null, { timeout: 15000 });
+      const vu = await p.evaluate(n => { const r = VILLE.rues.toutes.find(q => q.n === n), S = VILLE.S(); let b = null; for (let d = 0; d < 20 && !b; d++) for (let a = 0; a < 6.3 && !b; a += .4) { const x = r.x + d * Math.cos(a), z = r.z + d * Math.sin(a), c = S.case_(x, z); if (c > 0 && c < 4) b = [x, z]; } VILLE.poser(b[0], b[1], Math.PI); return b; }, rue);
+      ok(await p.waitForFunction(n => document.getElementById('rueNom').textContent === n, rue, { timeout: 8000 }).catch(() => 0), 'la plaque ne dit pas ' + rue + ' en ' + vu + ' mais ' + await p.textContent('#rueNom')); await p.waitForTimeout(500);
+      const rouge = await p.evaluate(() => { const c = document.getElementById('miniToile'), d = (x, y) => [...c.getContext('2d').getImageData(x, y, 1, 1).data]; return [d(140, 5), d(140, 275)]; }); ok(rouge[0][0] > 190 && rouge[0][1] < 90, 'face au nord, le N n’est pas en haut : ' + JSON.stringify(rouge));
+      await cap('rue-' + ville); await p.click('#rue'); await cap('rue-question-' + ville); for (let i = 0; i < 3 && await p.$('#choix button:not([disabled])'); i++) await p.click('#choix button:not([disabled])');
+      ok(await p.$('#choix .juste'), 'la rue ne donne pas sa réponse'); await p.click('#suite .gros'); await cap('rue-encore-' + ville); ok(/Ici, on va /.test(await p.textContent('#texte')), 'la rue ne dit pas sa direction'); await p.click('#suite .gros');
+      await p.click('#mini'); await p.waitForTimeout(500); await cap('rue-plan-' + ville); ok(await p.locator('#planLieux .conte').count() > 8, 'le grand plan n’a pas les rues qui racontent');
+    }
   },
   async plan(o) {
     const { p, cap, ok, E } = await o(820, 1180, true, 'paris', 45);
