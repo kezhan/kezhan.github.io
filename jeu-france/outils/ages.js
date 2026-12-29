@@ -16,7 +16,7 @@ async function entier(J, nom) {
   J.verifie(!l.length, 'coupé (' + nom + ') : ' + l.join(', ')); await J.controle(nom);
 }
 async function etape(J, m, exacte) {
-  await J.page.locator('.tampon[aria-label*="' + m.titre.replace(/"/g, '') + '"]').first().tap(); await J.pause(700);
+  await J.page.locator('.tampon[data-i="' + [3, 4, 7, 9].map(function (s) { return M[s].indexOf(m); }).filter(function (i) { return i >= 0; })[0] + '"]').tap(); await J.pause(700);
   if (m.observe) { await entier(J, m.id + ' observe'); await J.clic('#pret'); }
   for (var k = 0, faux = 0; k < 60; k++) {
     await J.attendre(function () { var e = window.JeuFrance.etat(); return e.phase === 'quiz' || e.phase === 'fin'; }, null, m.id + ' : une question', 25000);

@@ -4,6 +4,7 @@
 //   JEU_URL=http://localhost:8813/jeu-france/ node jeu-france/outils/jouer.js [dossier des captures]
 //   SEULEMENT=limites node …      ne joue que les parties dont le nom contient ce mot (tailles, repli, police, limites, hasard, repos…)
 //   PARALLELE=3 node …            nombre de parties jouées en même temps (3 par défaut)
+//   TAILLE=360x640 SEULEMENT=tailles node …   une seule taille d'écran, au choix
 // Ce qui est contrôlé :
 //   - cinq tailles (1180x820, 820x1180, 1024x768, 844x390, 390x844), toutes les étapes des deux âges, au doigt (hasTouch, tap) ;
 //   - à chaque écran : rien ne déborde, rien hors de l'écran, pas de texte coupé, boutons d'au moins 44 px, panneau sans défilement,
@@ -569,7 +570,7 @@ async function bulles(nav, taille) {
 (async function () {
   if (DOSSIER) fs.mkdirSync(DOSSIER, { recursive: true });
   var nav = await chromium.launch(), parties = [];
-  TAILLES.forEach(function (t) { parties.push(['tailles ' + nomTaille(t), function () { return toutJouer(nav, t); }]); });
+  (process.env.TAILLE ? [process.env.TAILLE.split('x').map(Number)] : TAILLES).forEach(function (t) { parties.push(['tailles ' + nomTaille(t), function () { return toutJouer(nav, t); }]); });
   [TAILLES[0], TAILLES[4]].forEach(function (t) { parties.push(['police de repli ' + nomTaille(t), function () { return toutJouer(nav, t, { sansPolice: true, prefixe: 'police-de-repli-' }); }]); });
   TAILLES.forEach(function (t) { parties.push(['repli sans cq ' + nomTaille(t), function () { return repli(nav, t); }]); });
   parties.push(['limites double toucher', function () { return doubleToucher(nav); }]);

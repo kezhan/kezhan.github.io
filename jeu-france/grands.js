@@ -86,7 +86,9 @@
   function peu(id, t, liste, bon, aide, plus) { return mots(id, t, liste, bon, aide, copie({ figure: PEUPLE }, plus)); }
 
   // ---------- 9. les coordonnées ----------
-  function place(c) { return c[0] + '° N, ' + Math.abs(c[1]) + '° ' + (c[1] < 0 ? 'O' : 'E'); }
+  // « 4° O » n'a pas de mot à traduire : la lettre de l'ouest se choisit ici
+  var OUEST = typeof window !== 'undefined' && window.Langues && Langues.active && Langues.langue === 'en' ? 'W' : 'O';
+  function place(c) { return c[0] + '° N, ' + Math.abs(c[1]) + '° ' + (c[1] < 0 ? OUEST : 'E'); }
   var AIDE_COOR = 'La latitude se lit sur les lignes couchées, la longitude sur les lignes debout.';
   function trouve(v, c, autres) { return carte('l-' + v, 'Quelle ville est à peu près à ' + place(c) + ' ?', V([v].concat(autres)), 'ville:' + v, AIDE_COOR + ' Cherche ' + c[0] + '° de latitude nord, puis ' + Math.abs(c[1]) + '° de longitude ' + (c[1] < 0 ? 'ouest' : 'est') + ' : c’est ' + nv(v) + '.', { lot: 'l', seules: 1, nomme: 1, coor: c }); }
   function lire(v, c, faux) { return mots('i-' + v, 'Lis la position de ' + nv(v) + ' : quelles sont ses coordonnées ?', [c].concat(faux).map(place), place(c), AIDE_COOR + ' ' + nv(v) + ' est à ' + place(c) + ', environ.', { lot: 'i', seules: 1, depart: v, coor: c, faux: faux }); }

@@ -364,3 +364,24 @@ body[data-mode="sans"][data-serie="9"] #choix.mots { max-width: 640px; } body[da
   body[data-mode="sans"] #vignette, body[data-mode="sans"][data-age="4"] #vignette { width: min(170px, 24vh); }
   body[data-mode="sans"] #choix.scenes.n3 button:nth-child(3) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
 }
+
+/* petits téléphones tenus droits (360 × 640) : la question, les réponses et l'explication tiennent sans défiler */
+@media (max-width: 480px) and (max-height: 700px) and (orientation: portrait) {
+  #barre { padding-top: calc(4px + var(--haut)); padding-bottom: 2px; }
+  main { padding-top: 4px; padding-bottom: calc(6px + var(--bas)); }
+  body[data-mode="carte"] #jeu, body[data-mode="monde"] #jeu { gap: 6px; }
+  body[data-mode="carte"] #carteBoite { width: 88vw; justify-self: center; margin: 0 auto; }
+  body[data-mode="carte"] #panneau, body[data-mode="monde"] #panneau { max-height: calc(100vh - 88vw / 1.096 - 76px); padding: 7px 9px 9px; gap: 5px; }
+  body[data-age] #consigne { font-size: 1rem; line-height: 1.18; } body[data-age="4"] #consigne { font-size: 1.2rem; }
+  #aide { font-size: .86rem; line-height: 1.2; padding: 5px 8px; } #intro { display: none; }
+  #vignette, body[data-age="4"] #vignette { width: 72px; padding: 3px; border-width: 3px; } #vignette b { font-size: .66rem; }
+  #pret, #suite { min-height: 44px; padding-top: 4px; padding-bottom: 4px; font-size: 1.05rem; }
+  #choix.croix { grid-template-areas: "o n s e"; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: none; width: 100%; gap: 6px; } #choix.croix .milieu { display: none; } #choix.croix button { min-height: 46px; padding: 2px; font-size: .95rem; }
+  #choix.om { gap: 4px; } #choix.om button { padding: 2px 1px; } #choix.om svg { max-width: 38px; } #choix.om b { font-size: .56rem; letter-spacing: -.03em; } #consigne { text-wrap: pretty; }
+  #carnet { padding: 8px 10px 10px; } #carnet .ruban { display: none; } h2 { font-size: 1.25rem; } #carnet .histoire { margin: 0 0 4px; font-size: .88rem; }
+  #tampons, body[data-age="7"] #tampons, body[data-age="4"] #tampons { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px 6px; } .rond, body[data-age="4"] .rond { width: min(62px, 100%); } .rond i { width: 24px; height: 24px; font-size: .82rem; } .tampon b { font-size: .76rem; line-height: 1.05; } #carnet .actions { margin-top: 6px; } .actions button, .actions a { min-height: 44px; }
+  .carton { padding: 10px 14px 12px; } #bravoTampon .rond { width: 76px; margin: 0 auto; } #bravoTexte { font-size: .95rem; margin-top: 2px; } #bravoRetiens { font-size: .9rem; margin-top: 6px; padding: 5px 10px; } #paquet { margin-top: 6px; padding: 5px 10px; font-size: .88rem; }
+}
+@media (max-height: 520px) { #carnet { padding: 6px 12px 7px; } #carnet .histoire { margin: 0 0 3px; } }
+#figure td { white-space: nowrap; }
+#panneau.dit #aide { line-height: 1.19; }

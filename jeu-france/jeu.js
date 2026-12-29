@@ -4,6 +4,9 @@
 (function () {
   'use strict';
   var D = window.DONNEES, M = window.MISSIONS, R = M.REPERES, EAUX = window.RIVIERES, G = window.Geo.creer(D, R, EAUX), Des = window.Dessins;
+  var LG = window.Langues && Langues.active ? Langues.langue : 'fr';
+  // un nom écrit sur deux lignes de la carte : traduit entier, puis recoupé (« mer / du Nord », « North / Sea »)
+  function surDeux(l) { if (LG === 'fr') return l; var m = Langues.t(l.filter(Boolean).join(' ')).split(' '); return m.length < 2 ? [m[0], ''] : [m.slice(0, -1).join(' '), m[m.length - 1]]; }
   function $(id) { return document.getElementById(id); }
   var typo = M.typo;                   // espaces insécables de la typographie française, pour les textes écrits ici
   var calme = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
@@ -78,9 +81,9 @@
   };
 
   // ---------- voix ----------
-  var voix = null;
+  var voix = null, PAYS_VOIX = LG === 'en' ? /^en[-_]GB/i : /^fr[-_]FR/i;
   function choisirVoix() {
-    try { var v = window.speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); }); voix = v.filter(function (x) { return /fr[-_]FR/i.test(x.lang); })[0] || v[0] || null; } catch (e) { voix = null; }
+    try { var v = window.speechSynthesis.getVoices().filter(function (x) { return x.lang.slice(0, 2).toLowerCase() === LG; }); voix = v.filter(function (x) { return PAYS_VOIX.test(x.lang); })[0] || v[0] || null; } catch (e) { voix = null; }
   }
   function parle() { return !!(mem.son && window.speechSynthesis && window.SpeechSynthesisUtterance); }
   // On sait quand la voix a fini (ou n'a rien dit du tout : pas de voix installée) : la suite n'attend pas pour rien.
@@ -105,12 +108,13 @@
   }
   // ce que la voix lirait mal : 1 000 en deux nombres, les unités, les signes, les coordonnées
   function oral(t) {
+    if (LG !== 'fr') return t;      // dans une autre langue, son fichier de textes sait dire les unités et les signes (lire)
     return t.replace(/(\d)[\u202f\u00a0 ](\d{3})(?!\d)/g, '$1$2').replace(/−\s?(\d+) °C/g, 'moins $1 degrés').replace(/ °C/g, ' degrés').replace(/(\d+)° N\b/g, '$1 degrés nord').replace(/(\d+)° O\b/g, '$1 degrés ouest').replace(/(\d+)° E\b/g, '$1 degrés est').replace(/(\d)°/g, '$1 degrés')
       .replace(/ (?:par )?km²/g, function (m) { return m.replace('km²', 'kilomètres carrés'); }).replace(/(\d)[\u00a0 ]km\b/g, '$1 kilomètres').replace(/(\d)[\u00a0 ]mm\b/g, '$1 millimètres').replace(/(\d)[\u00a0 ]cm\b/g, '$1 centimètres').replace(/(\d)[\u00a0 ]m(?![\wÀ-ÿ])/g, '$1 mètres').replace(/(\d)[\u00a0 ]h(?![\wÀ-ÿ])/g, '$1 heures')
       .replace(/ − /g, ' moins ').replace(/ \+ /g, ' plus ').replace(/ × /g, ' fois ').replace(/ ÷ /g, ' divisé par ').replace(/ = /g, ' égale ');
   }
   function nouvelleParole(texte) {
-    var u = new window.SpeechSynthesisUtterance(oral(texte).replace(/[…\u202f\u00a0«»]/g, ' ')); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.92; return u;
+    var u = new window.SpeechSynthesisUtterance(oral(texte).replace(/[…\u202f\u00a0«»]/g, ' ')); u.lang = LG === 'en' ? 'en-GB' : 'fr-FR'; if (voix) u.voice = voix; u.rate = 0.92; return u;
   }
   function taire() { parole.u = null; parole.suite = null; parole.finie = true; try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* rien */ } }
 
@@ -187,7 +191,7 @@
   function nom(x, y, lignes, classe, de, ancre) {
     var h = classe.indexOf('n-pays') > -1 ? 30 : 26, y0 = y - (lignes.length - 1) * h / 2, t = '';
     lignes.forEach(function (l, i) { t += '<tspan x="' + x + '" y="' + (y0 + i * h) + '">' + ech(l) + '</tspan>'; });
-    return '<text class="nom ' + classe + '"' + (de ? ' data-de="' + de + '"' : '') + ' text-anchor="' + (ancre || 'middle') + '">' + t + '</text>';
+    return '<text class="nom ' + classe + '"' + (de ? ' data-de="' + de + '"' : '') + (LG !== 'fr' && classe.indexOf('n-mers') > -1 ? ' translate="no"' : '') + ' text-anchor="' + (ancre || 'middle') + '">' + t + '</text>';
   }
   // Sur un petit écran, la carte rétrécit : les points des villes, les épingles et les embouchures grossissent d'autant
   // (--gros, de 1 à 1,7) pour rester bien visibles ; les noms s'écartent du même pas.
@@ -234,7 +238,7 @@
     if (c.grille) {                    // les lignes de latitude et de longitude, chiffrées au bord de la carte
       h += '<g class="grille">';
       for (var gl = 42; gl <= 51; gl++) h += '<path class="' + (gl % 2 ? 'fine' : '') + '" d="M0 ' + G.Y(gl) + 'H' + D.vue[0] + '"/>' + (gl % 2 ? '' : '<text x="12" y="' + (G.Y(gl) - 8) + '">' + gl + '° N</text>');
-      for (var gm = -6; gm <= 10; gm++) h += '<path class="' + (gm === 0 ? 'zero' : gm % 2 ? 'fine' : '') + '" d="M' + G.X(gm).toFixed(1) + ' 0V' + D.vue[1] + '"/>' + (gm % 2 || gm === -6 ? '' : '<text text-anchor="middle" x="' + Math.min(D.vue[0] - 34, G.X(gm)).toFixed(1) + '" y="' + (D.vue[1] - 14) + '">' + (gm === 0 ? '0°' : Math.abs(gm) + '° ' + (gm < 0 ? 'O' : 'E')) + '</text>');
+      for (var gm = -6; gm <= 10; gm++) h += '<path class="' + (gm === 0 ? 'zero' : gm % 2 ? 'fine' : '') + '" d="M' + G.X(gm).toFixed(1) + ' 0V' + D.vue[1] + '"/>' + (gm % 2 || gm === -6 ? '' : '<text text-anchor="middle" x="' + Math.min(D.vue[0] - 34, G.X(gm)).toFixed(1) + '" y="' + (D.vue[1] - 14) + '">' + (gm === 0 ? '0°' : Math.abs(gm) + '° ' + (gm < 0 ? (LG === 'en' ? 'W' : 'O') : 'E')) + '</text>');
       h += '</g>';
     }
     if (c.bouches) h += '<g class="lesBouches">' + Object.keys(R.bouches).map(function (k) { var b = R.bouches[k]; return '<g class="bouche" data-id="bouche:' + k + '" transform="translate(' + b.x + ' ' + b.y + ')"><g class="gros"><circle r="24"/><path d="M-13 2q6.500-7 13 0t13 0"/></g></g>'; }).join('') + '</g>';
@@ -242,8 +246,8 @@
     if (c.lieux) h += '<g class="lesLieux">' + c.lieux.map(function (k) { var l = R.lieux[k]; return '<g class="lieu" data-id="lieu:' + k + '" transform="translate(' + l.x + ' ' + l.y + ')"><g class="gros"><path d="M0 0C-16 -22 -20 -30 -20 -40a20 20 0 0 1 40 0c0 10-4 18-20 40z"/><circle cy="-40" r="8"/></g></g>'; }).join('') + '</g>';
     // les noms : cachés pendant les questions, sauf ceux que l'étape garde (classe « garde »)
     D.pays.forEach(function (p) { var q = NOM_PAYS[p.id]; if (q) n += nom(G.X(q[1]), G.Y(q[0]), [p.nom], 'n-pays' + (p.id === 'lux' || p.id === 'and' || p.id === 'mco' ? ' petit' : '') + (noms.pays ? '' : ' jamais') + (garde.pays ? ' garde' : ''), 'pays:' + p.id); });
-    Object.keys(R.mers).forEach(function (k) { var m = R.mers[k]; n += nom(m.x, m.y, m.mot, 'n-mers' + (noms.mers ? '' : ' jamais') + (garde.mers ? ' garde' : ''), 'mer:' + k); });
-    n += nom(G.X(2.45), G.Y(51.33), ['mer', 'du Nord'], 'n-mers menue' + (noms.mers ? '' : ' jamais') + (garde.mers ? ' garde' : ''), 'mer:nord');
+    Object.keys(R.mers).forEach(function (k) { var m = R.mers[k]; n += nom(m.x, m.y + (LG !== 'fr' && k === 'mediterranee' ? 26 : 0), surDeux(m.mot), 'n-mers' + (noms.mers ? '' : ' jamais') + (garde.mers ? ' garde' : ''), 'mer:' + k); });
+    n += nom(G.X(2.45), G.Y(51.33), surDeux(['mer', 'du Nord']), 'n-mers menue' + (noms.mers ? '' : ' jamais') + (garde.mers ? ' garde' : ''), 'mer:nord');
     D.regions.forEach(function (r) { n += nom(r.centre[0], r.centre[1] + 8, COUPE[r.id] || [r.nom], 'n-regions' + (noms.regions ? '' : ' jamais'), 'region:' + r.id); });
     if (c.massifs) D.massifs.forEach(function (m) { var q = NOM_MASSIF[m.id]; n += nom(G.X(q[1]), G.Y(q[0]), [q[2]], 'n-massifs' + (noms.massifs ? '' : ' jamais'), 'massif:' + m.id); });
     if (c.fleuves) toutesEaux.forEach(function (f) { if (c.fleuves.indexOf(f.id) < 0) return; var q = NOM_FLEUVE[f.id]; n += nom(G.X(q[1]), G.Y(q[0]), [q[2]], 'n-fleuves' + (noms.fleuves ? '' : ' jamais'), 'fleuve:' + f.id); });
@@ -267,8 +271,8 @@
     h += '<rect class="mer" width="' + W.vue[0] + '" height="' + W.vue[1] + '"/><rect class="houle" width="' + W.vue[0] + '" height="' + W.vue[1] + '" fill="url(#vagues)"/>';
     h += '<path class="terre" d="' + W.terres.map(chemin).join('') + '"/><path class="metropole" d="' + W.france.map(chemin).join('') + '"/>';
     if (c && c.equateur) h += '<path class="equateur" d="M0 ' + y(0) + 'H' + W.vue[0] + '"/><text class="equateurMot" x="' + (x(-35)) + '" y="' + (y(0) - 8) + '" text-anchor="middle">équateur</text>';
-    [['Amérique', 'du Nord', 48, -98, 'start'], ['Amérique', 'du Sud', -12, -57, 'middle'], ['Afrique', '', 12, 20, 'middle'], ['Europe', '', 52, 30, 'middle']].forEach(function (c) { h += '<text class="continent" text-anchor="' + c[4] + '"><tspan x="' + (x(c[3]) + (c[4] === 'start' ? 10 : 0)) + '" y="' + y(c[2]) + '">' + c[0] + '</tspan>' + (c[1] ? '<tspan x="' + (x(c[3]) + (c[4] === 'start' ? 10 : 0)) + '" dy="24">' + c[1] + '</tspan>' : '') + '</text>'; });
-    [['océan', 'Atlantique', 30, -42], ['océan', 'Indien', -30, 72]].forEach(function (c) { h += '<text class="ocean" text-anchor="middle"><tspan x="' + x(c[3]) + '" y="' + y(c[2]) + '">' + c[0] + '</tspan><tspan x="' + x(c[3]) + '" dy="24">' + c[1] + '</tspan></text>'; });
+    [['Amérique', 'du Nord', 48, -98, 'start'], ['Amérique', 'du Sud', -12, -57, 'middle'], ['Afrique', '', 12, 20, 'middle'], ['Europe', '', 52, 30, 'middle']].forEach(function (c) { c = surDeux(c.slice(0, 2)).concat(c.slice(2)); h += '<text' + (LG !== 'fr' ? ' translate="no"' : '') + ' class="continent" text-anchor="' + c[4] + '"><tspan x="' + (x(c[3]) + (c[4] === 'start' ? 10 : 0)) + '" y="' + y(c[2]) + '">' + c[0] + '</tspan>' + (c[1] ? '<tspan x="' + (x(c[3]) + (c[4] === 'start' ? 10 : 0)) + '" dy="24">' + c[1] + '</tspan>' : '') + '</text>'; });
+    [['océan', 'Atlantique', 30, -42], ['océan', 'Indien', -30, 72]].forEach(function (c) { c = surDeux(c.slice(0, 2)).concat(c.slice(2)); h += '<text' + (LG !== 'fr' ? ' translate="no"' : '') + ' class="ocean" text-anchor="middle"><tspan x="' + x(c[3]) + '" y="' + y(c[2]) + '">' + c[0] + '</tspan><tspan x="' + x(c[3]) + '" dy="24">' + c[1] + '</tspan></text>'; });
     h += '<text class="laFrance" x="' + (x(2) + 34) + '" y="' + (y(47) - 22) + '">France</text><path class="trait" d="M' + (x(2) + 30) + ' ' + (y(47) - 20) + 'L' + (x(2.5) + 4) + ' ' + (y(47) - 4) + '"/>';
     D.outremer.forEach(function (o) {
       var b = BULLE_OM[o.id];
