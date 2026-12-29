@@ -721,7 +721,8 @@ Langues.textes('en', 'jeu-decouvertes', {
   "Sans pluie, variés, au hasard": "No rain, all sorts, by chance", "Sans pluie, pareils, au hasard": "No rain, all the same, by chance", "Nord": "North", "Ouest": "West", "Est": "East", "{x}, tout près, poids": "{x}, very near, weight", "{x}, loin, poids": "{x}, far, weight", "{x}, très loin, poids": "{x}, very far, weight", "{x}, tout près, poteau": "{x}, very near, pole",
   "{x}, loin, poteau": "{x}, far, pole", "{x}, très loin, poteau": "{x}, very far, pole", "Tiges": "Stems", "Feuilles": "Leaves", "{n} jaunes, {n2} verts": "{n} yellow, {n2} green", "{n} jaunes, {n2} vert": "{n} yellow, {n2} green", "{n} jaune, {n2} verts": "{n} yellow, {n2} green",
   "{=x}, dans la carte du ciel": "{x}, in the star map", "Ada": "Ada", "Babbage": "Babbage", "Prisme": "Prism", "Lancer mille fois": "A thousand throws", "Paris": "Paris", "Londres": "London", "{x}, en {n}. {x2}": "{x}, in {n}. {x2}", "{x}, vers {n}. {x2}": "{x}, around {n}. {x2}", "{x}, vers {n}": "{x}, around {n}",
-  "Observer": "Observe"
+  "Observer": "Observe",
+  "Questions": "Questions"
 }, { css: 'html .pari.avant::after { content: "your guess"; }', pareil: ['Tu Youyou'], composes: ['^1 part$', '^(Ajouter|Enlever) ', 'tout allumé$',
   '^(Lampe|tache|Étoile|Clochette|Verre) ', '^Dans le mille', '^Presque ! La lumière', ' à mesurer !$', '^Le coup numéro', 'ballon trouble sur 20', 'malade sur 100', 'gousse à ouvrir', '^(Ajoute, puis|Avance) \\+'
 ], ignore: ['^un large$', '^et stop$'] });

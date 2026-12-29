@@ -628,5 +628,10 @@ Langues.textes('en', 'jeu-internet', {
   "Vraie photo, autre jour": "Real photo, another day", "canular": "hoax", "photo + graphie": "photo + graphy",
   "Tout est vrai, et pourtant…": "It’s all true, and yet…",
   "{x} Au choix : {x2} ; ou : {x3} ; ou : {x4}": "{x} Choose: {x2}; or: {x3}; or: {x4}", "C’était quand ? {x} ; {x2}.": "When was it? {x}; {x2}.", "Où était l’appareil ? {x} ; {x2} ; {x3}.": "Where was the camera? {x}; {x2}; {x3}.", "Pourquoi me la montre-t-on ? {x} ; {x2}": "Why am I being shown it? {x}; {x2}", "Qui l’a faite, et comment ? {x} ; {x2}.": "Who made it, and how? {x}; {x2}.",
-  "Qu’y a-t-il autour ? {x} ; {x2} ; {x3}": "What’s around it? {x}; {x2}; {x3}"
+  "Qu’y a-t-il autour ? {x} ; {x2} ; {x3}": "What’s around it? {x}; {x2}; {x3}",
+  "Laissez cuire vingt minutes.": "Leave to cook for twenty minutes.",
+  "Repose-toi bien !": "Get well soon!",
+  "Le 3018": "3018", "Le 18": "18", "Le 3000": "3000",
+  "Compte : anti (4), constitution (12), nelle (5), ment (4).": "Count: un (2), character (9), istic (5), ally (4).",
+  "Lou a perdu son doudou. Quel message lui envoyer ? {x} Ou bien : {x2} Ou bien : {x3}": "Lou has lost her teddy. Which message should we send her? {x} Or: {x2} Or: {x3}", "Sam est malade au lit. Quel message lui envoyer ? {x} Ou bien : {x2} Ou bien : {x3}": "Sam is ill in bed. Which message should we send him? {x} Or: {x2} Or: {x3}", "Zoé a fait un beau dessin. Quel message lui envoyer ? {x} Ou bien : {x2} Ou bien : {x3}": "Zoé has done a lovely drawing. Which message should we send her? {x} Or: {x2} Or: {x3}"
 }, { pareil: ['Arsène Lupin'], composes: ['^Il manque (une lettre|un chiffre)', '^Chaque lettre a avancé', '^Ce paquet est pour', ' pour (Lou|Sam)', '^BOULANGERIE', '^C’est l’(automne|hiver) ! La légende', '^La légende dit : « photo de', '^Pour (informer|vendre) ', ' \\?\\.$', '^(Cher papi, j|Ma chatte a|On a planté un|Peux-tu m|Il a neigé toute la nuit, on|Dimanche je|Le match est|Ton vélo est|La lune est|J’ai fini mon|Il reste du gâteau au|Le hérisson est rev)'], ignore: ['aria-label=', '^<div id="lieu"', '^" target='] });

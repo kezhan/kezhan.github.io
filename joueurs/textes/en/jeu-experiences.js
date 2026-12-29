@@ -185,5 +185,6 @@ Langues.textes('en', 'jeu-experiences', {
   "Il te faut : 1 verre d’eau chaude du robinet, Du sel, 1 cuillère, 1 soucoupe de couleur foncée.": "You need: 1 glass of hot tap water, some salt, 1 spoon, 1 dark-coloured saucer.",
   "Il te faut : 1 petite bouteille vide, 1 sachet de levure de boulanger, 1 cuillère à soupe de sucre, 1 verre d’eau tiède, 1 ballon.": "You need: 1 small empty bottle, 1 sachet of baker’s yeast, 1 tablespoon of sugar, 1 glass of warm water, 1 balloon.",
   "Il te faut : 2 pots transparents, Du coton, 6 haricots secs, De l’eau, 1 crayon et 2 étiquettes.": "You need: 2 see-through pots, some cotton wool, 6 dried beans, some water, 1 pencil and 2 labels.",
-  "Il te faut : 1 tranche de pain, 1 sac transparent qui se ferme, Quelques gouttes d’eau, Du ruban adhésif.": "You need: 1 slice of bread, 1 see-through bag that closes, a few drops of water, some sticky tape."
+  "Il te faut : 1 tranche de pain, 1 sac transparent qui se ferme, Quelques gouttes d’eau, Du ruban adhésif.": "You need: 1 slice of bread, 1 see-through bag that closes, a few drops of water, some sticky tape.",
+  "Rien ne change": "Nothing changes", "Presque rien": "Almost nothing"
 }, { composes: ['^À suivre plusieurs', '\\((première|deuxième) variante', '^Il te faut : '], ignore: ['^<div class', '^">'] });
