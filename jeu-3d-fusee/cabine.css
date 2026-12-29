@@ -1,0 +1,24 @@
+/* Ce qui est propre à la cabine d'Apollo 11 ; le reste : joueurs/secrets3d.css */
+body { background: #1b1a18; }
+#accueil h1 { font-size: clamp(25px, 6.6vw, 36px); }
+.credit { margin: 10px 0 0; font-size: 14px; line-height: 1.25; } .credit a { display: inline-block; padding: 12px 2px; color: #1d5c93; }
+#points button { position: fixed; z-index: 1; left: 0; top: 0; width: 52px; height: 52px; margin: -26px 0 0 -26px; padding: 0; border: 0; background: none; cursor: pointer; }
+#points i { display: block; width: 20px; height: 20px; margin: auto; border: 3px solid #fff; border-radius: 50%; background: rgba(246, 200, 95, .92); box-shadow: 0 0 0 2px rgba(20, 28, 60, .7), 0 0 16px 5px rgba(255, 220, 130, .7); animation: bat 2.4s ease-in-out infinite; }
+#points .vu i { background: #6fbf73; animation: none; box-shadow: 0 0 0 2px rgba(20, 28, 60, .7); }
+#points .s i { display: grid; place-items: center; width: 44px; height: 44px; background: var(--or); color: var(--encre); font: 800 27px/1 "Baloo 2", sans-serif; font-style: normal; } #points .s.vu i { background: #6fbf73; }
+@keyframes bat { 50% { transform: scale(1.22); } }
+#debout { position: fixed; z-index: 2; right: max(12px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 58px); }
+.actes { display: grid; gap: 8px; } .actes .gros { width: 100%; min-height: 50px; padding: 5px 12px; font-size: 19px; background: #fff; } .actes .gros.or { background: var(--or); } .actes .gros:disabled { opacity: .45; background: #fff; }
+.cubes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 8px; } .cubes button { height: 58px; padding: 0; border: 3px solid var(--encre); border-radius: 14px; background: #dcefff; cursor: pointer; } .cubes .plein { background: #b98a5c; } .cubes svg { display: block; width: 100%; height: 100%; } .cubes button:disabled { cursor: default; }
+#compte { min-height: 1.2em; margin: 0; font-size: 26px; font-weight: 800; }
+/* le clavier de l'ordinateur : ses vraies touches, à leurs vraies places */
+.ordi { max-width: 430px; margin: 0 auto; padding: 8px; border-radius: 16px; background: #a9a7b4; }
+.ecran { display: flex; justify-content: center; gap: 5px 12px; flex-wrap: wrap; margin-bottom: 7px; padding: 5px 8px; border-radius: 10px; background: #26291c; color: #8dff9b; font-size: 16px; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; } .ecran span { white-space: nowrap; } .ecran b { font-size: 22px; letter-spacing: 1px; } .ecran .r { display: none; } .ecran.plein .r { display: inline; } .ecran.non { background: #5a2323; }
+.touches { display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(6, 1fr); gap: 4px; } .touches button { grid-row: span 2; min-height: 48px; padding: 0; border: 0; border-radius: 8px; background: #24262d; color: #fff; font: 800 21px/1 "Baloo 2", sans-serif; cursor: pointer; } .touches .m { font-size: 13px; } .touches button:active { transform: translateY(2px); background: #4a4e5c; } .touches .montre { background: #b0701a; }
+.table { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; margin: 0 0 8px; padding: 6px 10px; border-radius: 14px; background: #fff; font-size: 15px; line-height: 1.25; text-align: left; } .table b { font-weight: 800; }
+.regle.tire { margin: 6px 0; } .regle.tire input { accent-color: #d8632a; }
+#page .plan > svg { height: auto; } .petits { margin: 0; padding: 10px 12px; border-radius: 16px; background: #fff; } .petits b { font-size: 19px; }
+@media (orientation: landscape) and (max-height: 560px) { .credit { margin-top: 2px; font-size: 13px; } .actes { gap: 5px; } .actes .gros { min-height: 44px; font-size: 16px; } .cubes button { height: 46px; } .cubes { gap: 5px; margin-bottom: 4px; } #compte { font-size: 20px; } .ordi { padding: 5px; } .ecran { margin-bottom: 4px; padding: 1px 6px; font-size: 14px; } .ecran b { font-size: 17px; } .touches { gap: 3px; } .touches button { min-height: 44px; } .table { margin-bottom: 4px; padding: 3px 8px; font-size: 13px; line-height: 1.15; } }
+@media (min-width: 900px) and (min-height: 561px) { .touches button { min-height: 52px; } }
+@media (prefers-reduced-motion: reduce) { #points i { animation: none; } }
+.rondCase { position: fixed; z-index: 1; left: 0; top: 0; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 3px solid var(--encre); border-radius: 50%; background: rgba(246, 200, 95, .94); font-size: 18px; line-height: 28px; text-align: center; pointer-events: none; }

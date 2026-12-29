@@ -7,7 +7,7 @@ export { THREE };
 export const V = (x, y, z) => new THREE.Vector3(x, y, z), borne = (x, a, b) => Math.max(a, Math.min(b, x)), doux = k => k * k * (3 - 2 * k);
 /* d'où l'on regarde : assis au milieu, ou debout au pied du siège une fois qu'il est rangé */
 export const PLACES = { assis: { oeil: V(0, 178, 84), cap: 0, haut: -.08 }, debout: { oeil: V(4, 200, 8), cap: .1, haut: -.22 } };
-const SOUS = V(-62, -62, 6);      // le siège du milieu, rangé sous le gauche
+const FOND = -185.2, SOUS = V(-62, -62, 6);      // le siège du milieu, rangé sous le gauche
 
 export async function ouvrir(cv, joueur, calme, dire, avance) {
   const rendu = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, 2, 700); scene.background = new THREE.Color('#15130f');
@@ -23,13 +23,24 @@ export async function ouvrir(cv, joueur, calme, dire, avance) {
   boite.scene.updateMatrixWorld(true);
   boite.scene.traverse(o => { if (o.isMesh) { const n = o.name || o.parent.name; o.material = matiere(T[n]); P[n] = o; o.userData.repos = o.position.clone(); } }); scene.add(boite.scene);
 
+  /* ce que l'on voit par les ouvertures : des étoiles, ajoutées par nous (le jeu le dit) */
+  { let g = 7; const a = () => (g = g * 16807 % 2147483647) / 2147483647, p = [], c = []; for (let i = 0; i < 900; i++) { const z = 2 * a() - 1, t = 6.2832 * a(), r = Math.sqrt(1 - z * z), k = .35 + .65 * a() * a(); p.push(520 * r * Math.cos(t), 190 + 520 * z, 520 * r * Math.sin(t)); c.push(k, k, k * (.85 + .15 * a())); } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); o.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); scene.add(new THREE.Points(o, new THREE.PointsMaterial({ size: 2.6, sizeAttenuation: false, vertexColors: true }))); scene.background = new THREE.Color('#060913'); }
+  /* les chiffres verts et les lampes, posés sur le vrai écran et sur le vrai panneau de lampes du clavier (cm, dans le plan du tableau de bord) */
+  const eN = V(0, -.9571, .2898), eH = V(0, .2898, .9571), plaque = (x0, x1, h0, h1, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, h1 - h0), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(1, 0, 0), eH, eN)); m.position.set((x0 + x1) / 2, 0, 0).addScaledVector(eH, (h0 + h1) / 2).addScaledVector(eN, FOND); m.visible = false; scene.add(m); return { m, t, c: c.getContext('2d'), w, h }; };
+  const vert = plaque(-31.3, -25.3, 110.3, 120.9, 288, 508), lampes = plaque(-40, -33.6, 110.3, 120.8, 256, 420);
+  function montrer(o) {
+    vert.m.visible = !!o; lampes.m.visible = !!(o && o.lampes); if (!o) return; const c = vert.c; c.clearRect(0, 0, vert.w, vert.h); c.fillStyle = '#7dff8e'; c.shadowColor = '#3dff66'; c.shadowBlur = 10; c.textAlign = 'right'; c.font = '800 58px "Baloo 2", monospace';
+    c.fillText(o.prog, 268, 92); c.textAlign = 'left'; c.fillText(o.verbe, 24, 206); c.textAlign = 'right'; c.fillText(o.nom, 268, 206); c.font = '800 62px "Baloo 2", monospace'; o.lignes.forEach((l, i) => c.fillText(l, 272, 310 + i * 84)); vert.t.needsUpdate = true;
+    if (o.lampes) { const l = lampes.c; l.clearRect(0, 0, 256, 420); for (let y = 0; y < 5; y++) for (let x = 0; x < 2; x++) { l.fillStyle = x ? 'rgba(255, 196, 60, .55)' : 'rgba(255, 244, 200, .55)'; l.fillRect(8 + x * 126, 8 + y * 60, 114, 48); } lampes.t.needsUpdate = true; }
+  }
+
   /* ---------- le regard ---------- */
   let W = 1, H = 1, zone = null, cap = 0, haut = 0, vc = 0, vh = 0, place = 'assis', plan = null, va = false, doigts = new Map(), pince = 0, zoom = 1, appui = null, tic = 0, geste = null;
-  const oeil = PLACES.assis.oeil.clone(), q = new THREE.Quaternion(), qb = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), but = V(), proj = V(), mat = new THREE.Matrix4(), HAUT = V(0, 1, 0); let champ = 60, glisse = null;
+  const oeil = PLACES.assis.oeil.clone(), q = new THREE.Quaternion(), qb = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), but = V(), proj = V(), mat = new THREE.Matrix4(), HAUT = V(0, 1, 0), A = V(), B = V(); let champ = 60, glisse = null;
   function dimensions() { W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight; rendu.setSize(W, H, false); if (!zone) zone = { x: 0, y: 0, w: W, h: H }; cam.aspect = W / H; }
   // le champ qui convient à la partie de l'écran que le panneau laisse libre : large (l) et haut (h) en centimètres, à la distance d
   const large = () => zone.w / zone.h < 1 ? 88 : 64;
-  function viser(p) { if (!p) { e.set(haut, -cap, 0); q.setFromEuler(e); but.copy(PLACES[place].oeil); return large() / zoom; } mat.lookAt(p.oeil, p.vers, HAUT); q.setFromRotationMatrix(mat); but.copy(p.oeil); const d = p.oeil.distanceTo(p.vers), r = zone.w / zone.h; return borne(2 * Math.atan(Math.max(p.h, p.l / r) / 2 / d) * 180 / Math.PI, 8, 96); }
+  function viser(p) { if (!p) { e.set(haut, -cap, 0); q.setFromEuler(e); but.copy(PLACES[place].oeil); return large() / zoom; } A.fromArray(p.oeil); B.fromArray(p.vers); mat.lookAt(A, B, HAUT); q.setFromRotationMatrix(mat); but.copy(A); const d = A.distanceTo(B), r = zone.w / zone.h; return borne(2 * Math.atan(Math.max(p.h, p.l / r) / 2 / d) * 180 / Math.PI, 8, 96); }
   function poserCamera(k) {
     const f = viser(plan); oeil.lerp(but, k); cam.quaternion.slerp(q, plan || k === 1 ? k : Math.max(k, .5)); champ += (f - champ) * k;
     // l'image est centrée dans la zone libre : le reste de l'écran voit plus large
@@ -63,7 +74,7 @@ export async function ouvrir(cv, joueur, calme, dire, avance) {
   const rayon = new THREE.Raycaster(), sol = new THREE.Vector2(), sousDoigt = (x, y) => { sol.set(x / W * 2 - 1, 1 - y / H * 2); rayon.setFromCamera(sol, cam); const r = rayon.intersectObjects(Object.values(P), false)[0]; return r ? { nom: r.object.name || r.object.parent.name, point: r.point } : null; };
   const rien = () => {}, seul = { jouer: rien, mine: rien, temps: rien, allure: rien, geste: () => '', objet: new THREE.Object3D() };      // secrets3d.js fait sauter un personnage : ici, il n'y en a pas
   dimensions(); cap = PLACES.assis.cap; haut = PLACES.assis.haut; poserCamera(1);
-  return { heros: seul, scene, cam, P, rendu, sousDoigt, bouger, ranger, get siege() { return siege; }, get place() { return place; }, get plan0() { return plan; }, cadre: z => { zone = z; }, plan: p => { plan = p || null; if (!plan) geste = null; }, gestes: g => { geste = g; },
-    asseoir: (ou, c, h) => { place = ou; if (c !== undefined) { cap = c; haut = h; } zoom = 1; }, regarder: p => { const d = p.clone().sub(PLACES[place].oeil); cap = Math.atan2(d.x, -d.z); haut = Math.atan2(d.y, Math.hypot(d.x, d.z)); vc = vh = 0; }, regard: () => [cap, haut],
-    ecran: (x, y, z) => { proj.set(x, y, z).project(cam); return { x: (proj.x + 1) / 2 * W, y: (1 - proj.y) / 2 * H, devant: proj.z < 1 && proj.z > -1 }; }, sec: () => { poserCamera(1); rendu.render(scene, cam); }, lancer: () => { if (!va) { va = true; tic = performance.now(); requestAnimationFrame(image1); } }, arret: rien, tourner: rien, memeSol: () => true, lueur: v => { u.lueur.value = v; } };
+  return { heros: seul, scene, cam, P, rendu, sousDoigt, bouger, ranger, get siege() { return siege; }, get place() { return place; }, get plan0() { return plan; }, cadre: z => { zone = z; }, plan: p => { plan = p || null; }, gestes: g => { geste = g; },
+    asseoir: (ou, c, h) => { place = ou; if (c !== undefined) { cap = c; haut = h; } zoom = 1; }, regarder: p => { const d = V(...p).sub(PLACES[place].oeil); cap = Math.atan2(d.x, -d.z); haut = Math.atan2(d.y, Math.hypot(d.x, d.z)); vc = vh = 0; }, regard: () => [cap, haut],
+    ecran: (x, y, z) => { proj.set(x, y, z).project(cam); return { x: (proj.x + 1) / 2 * W, y: (1 - proj.y) / 2 * H, devant: proj.z < 1 && proj.z > -1 }; }, sec: () => { poserCamera(1); rendu.render(scene, cam); }, lancer: () => { if (!va) { va = true; tic = performance.now(); requestAnimationFrame(image1); } }, montrer, arret: rien, tourner: rien, memeSol: () => true, lueur: v => { u.lueur.value = v; } };
 }
