@@ -1,7 +1,7 @@
 /* Dans la vraie cabine d'Apollo 11 : on est assis au milieu, on regarde partout ; trois secrets à trois étapes, huit petites choses à trouver.
  * La 3D : cabine-monde.js ; sans WebGL, des images : cabine-plat.js ; les textes et l'ordinateur : cabine-secrets.js ; les vues : cabine-vues.js ; le déroulé commun : joueurs/secrets3d.js.
  * Gardé : cabine-v1 { faits }, cabine-v1-journal { muet, vus: { boule: 1 } }. */
-import { jouer } from '../joueurs/secrets3d.js?v=5';
+import { jouer } from '../joueurs/secrets3d.js?v=7';
 import { VUES } from './cabine-vues.js';
 const S = window.Secrets, $ = id => document.getElementById(id), CLE = 'cabine-v1'; let M = null, E = null, vuePetit = null, tape = null, secretOuvert = false, dernier = '';      // dernier : le secret d'où l'on sort, on continue à regarder de son côté
 const N = '#1d2340', DESSINS = {

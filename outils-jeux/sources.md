@@ -3619,6 +3619,28 @@ Ticket J2, 28 décembre 2026. Les histoires racontées sont inventées ; les his
 - **De bon sens, sans source cherchée** : ce que « pense » le chien (le jeu dit « peut-être »), et la présentation calme, en laisse, plusieurs matins. Une image médicale faite pendant qu’on bouge est floue.
 - **Académia** (`academia/js/jeu/parler_chef.js`) : le Dragon du Temps est une histoire inventée, sans fait réel.
 
+## Le Luxembourg en vrai : le campus Kinneksbond (jeu-3d-luxembourg, 29 décembre 2026)
+
+Les pages web n’ont été lues qu’en résumé de recherche, pas ouvertes ; à confirmer un jour en entier.
+
+| Ce que dit ou montre le jeu | État | Source |
+|---|---|---|
+| Formes, hauteurs et toits des bâtiments | données officielles de 2023, CC0 | modèle 3D de l’État, par `outils-jeux/lieux/luxembourg3d.py` |
+| Sol, chemins, terrains, peintures de la cour, panneaux solaires, sol jaune | vus sur la photo aérienne de 2025 (10 cm) ; CC0 lu en résumé pour celle de l’été | data.public.lu, orthophotos |
+| Pente du campus (la grande cour presque 9 m plus haut que le devant du théâtre), environ 700 arbres et grands buissons | mesuré et compté par nous dans le relevé laser de 2019 ; un compte automatique, donc « environ » ; CC0 selon la fiche du catalogue de l’État pour le modèle de terrain, et selon sa fiche INSPIRE pour celui de surface (lues par extraits de recherche) | [terrain 2019](https://data.public.lu/en/datasets/lidar-2019-modele-numerique-de-terrain-mnt/), [surface 2019](https://data.public.lu/fr/datasets/inspire-annex-ii-theme-elevation-elevationgridcoverage-dsm-2019/) |
+| Couleurs des murs | mesurées le 29 décembre 2026 sur les photos de murs du modèle : le milieu des murs au soleil, sans les fenêtres, tous éclaircis pareil (× 1,15). École : brique pâle, rosée (174, 159, 150), sa haute aile gris clair ; préscolaire (199, 185, 174) ; cycle 1 (195, 185, 173) ; Maison Relais (196, 182, 169) ; centre sportif gris clair ; théâtre gris ardoise, proue brun-rouge. La façade nord de l’école paraît brune, comme tous les murs à l’ombre : même brique | textures du modèle 3D de l’État |
+| Le bâtiment aux panneaux en rangées, à côté du centre sportif | visible sur la photo de 2025, absent du modèle de 2023. Que ce soit **la piscine** est notre déduction : l’avis de marché décrit une piscine scolaire à cet endroit, au toit planté et aux 70 kWc de panneaux ; aucune carte ne la nomme | photo de 2025, TED |
+| Noms et chemins ; promenade d’environ 260 m | mesurée par nous sur la ligne de la carte | © OpenStreetMap contributors (ODbL), par Overture |
+| Centre culturel ouvert en 2010, 480 places, une scène et une fosse d’orchestre | résumé seulement ; la page n’est pas une source officielle | [Wikipedia](https://en.wikipedia.org/wiki/Kinneksbond) |
+| Une piscine scolaire, 70,40 kWc de panneaux **prévus** sur son toit | résumé d’un avis de marché : le jeu dit « étaient prévus » | TED, avis 634685-2022 et 596009-2023 |
+| Case 64 de l’échiquier : plus de grains que le blé d’une année | calcul : 2⁶³ grains de 0,04 g font environ 370 milliards de tonnes, contre moins d’un milliard récolté par an | calcul |
+| Balançoire : 2 m de corde, 2,8 s ; quatre fois plus long, deux fois plus lent | calcul (2π√(L/g), petits balancements) | calcul, `jeu-3d-luxembourg/verifier.js` |
+
+- **Interprété depuis le ciel, et dit sur la page** : la hauteur et les couleurs des jeux des cours, les fenêtres là où la photo des murs est floue.
+- **Vu sur la photo à 10 cm, jeu par jeu** : dans la cour qui serpente, un bateau en bois pointu avec un mât, un long portique à balançoires avec un siège rond en nid, une tour à toits pointus avec toboggan et rampes, deux petits jeux ; dans la cour sous les arbres, des tours, une balançoire, des tables, et un carré sombre bordé de bois dont personne ici ne sait l’usage : la page demande d’aller voir. Déduit de l’ombre ou inventé : la voile et le drapeau du bateau, les jeux à ressort, les échelles et les filets.
+- **Imaginé, et annoncé** : le renard, l’éléphanteau et sa bascule, le toboggan qui penche, l’intérieur du théâtre, le rangement des places par 20, le décor de 80 kilos.
+- **Non trouvé, donc pas dit** : comment les décors montent et descendent dans cette salle, la date d’ouverture de la piscine. Rien sur les entrées, les horaires ou la surveillance : exprès.
+
 ## Le Luxembourg en vrai : le Mullerthal (jeu-3d-luxembourg, 28 décembre 2026)
 Lu par extraits de recherche.
 
