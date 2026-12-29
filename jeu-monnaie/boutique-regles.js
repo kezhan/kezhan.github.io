@@ -62,7 +62,11 @@
     { id: 'citrons', nom: 'Combien de citrons ?', histoire: 'limonade', retiens: 'Trop de citrons, on en perd. Pas assez, des clients repartent sans rien.' },
     { id: 'malin', nom: 'Calculer malin', histoire: 'benefice', retiens: 'Avant de calculer, cherche le chemin court.' },
     { id: 'but', nom: 'Mettre de côté', histoire: 'banque', retiens: 'Un peu chaque jour, et le but approche.' },
-    { id: 'carte', nom: 'Refaire la carte', histoire: 'salaire', retiens: 'Regarde l’ensemble, puis le détail. Cela marche aussi ailleurs.' }];
+    { id: 'carte', nom: 'Refaire la carte', histoire: 'salaire', retiens: 'Regarde l’ensemble, puis le détail. Cela marche aussi ailleurs.' },
+    // le marché : plusieurs vendeurs. Les règles sont dans marche-regles.js
+    { id: 'troc', groupe: 'marche', nom: 'Un échange', histoire: 'plage', retiens: 'Un bon échange : chacun est content, et chacun a pu dire non.' },
+    { id: 'voisin', groupe: 'marche', nom: 'Un voisin arrive', histoire: 'concurrence', retiens: 'Des verres restent : le prix baisse. Des gens en veulent encore : il monte. Puis il se pose.' },
+    { id: 'rares', groupe: 'marche', nom: 'Citrons rares', histoire: 'aluminium', retiens: 'Moins de verres, autant d’envies : le prix monte.' }];
 
   /* ---------- les petites histoires : la question d'abord. legende : on le dit. ---------- */
   var HISTOIRES = [
@@ -81,7 +85,13 @@
     { id: 'pieces', nom: 'Les premières pièces', date: 'Il y a environ 2 600 ans', q: 'Quel animal voit-on sur de très vieilles pièces de Lydie ?', choix: ['Un lion', 'Un pingouin', 'Une girafe'], bon: 0,
       rep: 'Un lion qui rugit. La Lydie était dans la Turquie d’aujourd’hui.', plus: 'Ces pièces, parmi les plus anciennes connues, sont faites d’or et d’argent mêlés. Qui les a frappées ? On cherche encore.', src: 'https://www.worldhistory.org/image/5877/the-earliest-coins-from-lydia/' },
     { id: 'cent', nom: 'Pour cent', date: 'Italie, années 1400', q: 'D’où vient le signe % ?', choix: ['De « per cento », écrit très vite', 'D’un dessin de lunettes', 'De deux citrons'], bon: 0,
-      rep: 'Les marchands italiens écrivaient « per cento », pour cent. Puis plus court, et encore plus court.', plus: 'Avant 1425, on ne connaît aucun signe pour cela. 20 %, c’est donc 20 pour chaque centaine.', src: 'https://en.wikipedia.org/wiki/Percent_sign' }];
+      rep: 'Les marchands italiens écrivaient « per cento », pour cent. Puis plus court, et encore plus court.', plus: 'Avant 1425, on ne connaît aucun signe pour cela. 20 %, c’est donc 20 pour chaque centaine.', src: 'https://en.wikipedia.org/wiki/Percent_sign' },
+    { id: 'plage', nom: 'Échanger sans parler', date: 'Il y a environ 2 450 ans', q: 'Deux peuples ne parlent pas la même langue. Comment échanger ?', choix: ['On pose tout sur la plage, et on attend', 'On crie plus fort', 'On ne peut pas'], bon: 0,
+      rep: 'Hérodote, un Grec, le raconte. Des marchands posent leurs affaires sur la plage, font de la fumée, et remontent dans leur bateau.', plus: 'Les habitants posent de l’or à côté, puis s’éloignent. Pas assez ? Les marchands attendent. Ils ne prennent l’or que si les deux sont d’accord. Hérodote le tenait des marchands : il ne l’a pas vu.', src: 'https://en.wikipedia.org/wiki/Silent_trade' },
+    { id: 'concurrence', nom: 'Concurrence', date: 'Un mot des années 1300', q: 'Deux vendeurs côte à côte, c’est la « concurrence ». Que dit ce mot en latin ?', choix: ['Courir ensemble', 'Crier fort', 'Fermer la porte'], bon: 0,
+      rep: 'Courir ensemble : concurrere. On y entend « courir », comme dans « concours ».', plus: 'En français, le mot a d’abord voulu dire « se rencontrer ». L’idée de rivaux est venue ensuite.', src: 'https://www.dictionnaire-academie.fr/article/A9C3420' },
+    { id: 'aluminium', nom: 'Un métal rare', date: 'Vers 1855, puis 1886', q: 'Quel métal de la cuisine a coûté aussi cher que l’or ?', choix: ['L’aluminium', 'Le fer', 'Le cuivre'], bon: 0,
+      rep: 'L’aluminium ! Il est partout dans le sol, mais on ne savait presque pas l’en sortir.', plus: 'En 1886, deux inventeurs trouvent chacun de leur côté comment en faire beaucoup. Il n’est plus rare, et son prix tombe. On en fait aujourd’hui des canettes.', src: 'https://www.sciencehistory.org/stories/magazine/aluminum-common-metal-uncommon-past/' }];
 
   var B = { NIVEAUX: NIVEAUX, journee: journee, sort: sort, paiement: paiement, eu: eu, rond: rond, malin: malin, MALIN: MALIN, BUTS: BUTS, jours: jours, CARTES: CARTES, ETAPES: ETAPES, HISTOIRES: HISTOIRES, melange: melange };
   racine.Boutique = B; if (typeof module === 'object' && module.exports) module.exports = B;

@@ -37,8 +37,9 @@
     s += '<g class="ballon">' + g(84, -128, 1, '<path d="M0-52C34-52 46-26 40-6C34 14 14 26 9 36H-9C-14 26-34 14-40-6C-46-26-34-52 0-52Z" fill="#f0553f"/><path d="M0-52C14-52 20-26 17-6C14 14 6 26 4 36H-4C-6 26-14 14-17-6C-20-26-14-52 0-52Z" fill="#ffd447"/><path d="M-8 36L-6 48M8 36L6 48" stroke="' + E + '" stroke-width="1.600"/><path d="M-9 48H9L7 60H-7Z" fill="#b9742f"/>') + '</g>';
     s += '<path d="M230-60q7-8 13 0q7-8 13 0M262-42q5-6 10 0q5-6 10 0M208-34q5-6 10 0q5-6 10 0" fill="none" stroke="#4a6a8a" stroke-width="2.400" stroke-linecap="round"/>';
     function pot(x, y, c) { return g(x, y, 1, '<path d="M-10 0V-20M0 0V-28M10 0V-18" stroke="#4f8f4a" stroke-width="3"/>' + [[-10, -23], [0, -32], [10, -21]].map(function (q) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="7.500" fill="' + c + '"/><circle cx="' + q[0] + '" cy="' + q[1] + '" r="2.800" fill="#ffd447"/>'; }).join('') + '<path d="M-17-4H17L13 20H-13Z" fill="#cf7442"' + T2 + '/>'); }
-    s += pot(30, 330, '#f28ab0') + pot(68, 336, '#fff') + pot(352, 326, '#8f7bd6') + pot(-120, 330, '#fff') + pot(500, 334, '#f28ab0');
+    s += '<g class="devant2">' + pot(30, 330, '#f28ab0') + pot(68, 336, '#fff') + pot(352, 326, '#8f7bd6') + pot(-120, 330, '#fff') + pot(500, 334, '#f28ab0');
     s += g(196, 346, 1, '<path d="M26-6Q46-8 42-28" fill="none" stroke="#5a5470" stroke-width="7" stroke-linecap="round"/><path d="M-26 0Q-30-24-4-25Q26-26 28 0Z" fill="#6d6785"/><path d="M-36-20L-35-37L-26-30H-19L-10-37L-9-20Q-10-9-22-9Q-35-9-36-20Z" fill="#6d6785"/><path d="M-30-20q3 3 6 0M-21-20q3 3 6 0" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>');
+    s += '</g>';
     return s;
   })();
   // les fanions, d'un bord à l'autre
@@ -113,5 +114,5 @@
   ICO.pieces1Q = '<circle cx="50" cy="50" r="42" fill="#e9c65a"' + T + '/><circle cx="50" cy="50" r="33" fill="none" stroke="#c9982f" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/>' + txt(50, 67, 48, '?');
   ICO.centQ = '<circle cx="50" cy="50" r="42" fill="#fff8ea"' + T + '/>' + txt(50, 66, 46, '%', '#c2452f');
   function ico(n) { return carre(ICO[n] || ICO.citron, 'i-' + n); }
-  window.DessinsBoutique = { scene: scene, stand: stand, client: client, vendeur: vendeur, bulle: bulle, pose: pose, ico: ico, citron: carre(ICO.citron), verre: carre(ICO.verre), decor: function () { return DECOR; } };
+  window.DessinsBoutique = { scene: scene, stand: stand, client: client, vendeur: vendeur, bulle: bulle, pose: pose, ico: ico, citron: carre(ICO.citron), verre: carre(ICO.verre), decor: function () { return DECOR; }, ICO: ICO, brut: { g: g, txt: txt, verre: verre, CITRON: CITRON } };
 })();
