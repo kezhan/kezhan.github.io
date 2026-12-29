@@ -10,6 +10,7 @@ window.LANGUES = {
       "jeu-3d-corps/": ["jeu-3d-corps"],
       "jeu-3d-cubes/": ["jeu-3d-cubes"],
       "jeu-3d-fusee/": ["jeu-3d-fusee"],
+      "jeu-3d-tour/": ["jeu-3d-tour","secrets3d"],
       "jeu-aeroport/": ["jeu-aeroport"],
       "jeu-atelier-robot/": ["jeu-atelier-robot"],
       "jeu-calendrier/": ["jeu-calendrier"],
@@ -61,6 +62,7 @@ window.LANGUES = {
       "jeu-3d-corps",
       "jeu-3d-cubes",
       "jeu-3d-fusee",
+      "jeu-3d-tour",
       "jeu-aeroport",
       "jeu-atelier-robot",
       "jeu-calendrier",
@@ -99,7 +101,8 @@ window.LANGUES = {
       "missions",
       "page-joueurs",
       "page-missions",
-      "page-parents"
+      "page-parents",
+      "secrets3d"
     ]
   }
 };

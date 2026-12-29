@@ -1,18 +1,19 @@
 /* Les étages de la tour : où l'on marche, les planchers, les garde-corps, et cinq des objets étranges (l'escalier, les rivets, les boules, la table d'horizon, le thermomètre).
  * Vrai : la hauteur des planchers, le grand vide au milieu du premier étage et son bord de verre, la hauteur d'une marche. Arrangé : les pavillons, la place des objets, les canevas au-dessus du vide. */
-import { THREE, V, borne, toile, tache } from '../joueurs/promenade3d.js?v=5';
+import { THREE, V, borne, toile, tache } from '../joueurs/promenade3d.js?v=6';
 import { objetsDerniers } from './derniers.js?v=2';
+import { objetsParis } from './paris.js?v=1';
 const S = window.Secrets, { sin, cos, abs, min, max, PI, hypot } = Math;
-export const NIVEAUX = [{ nom: 'Le jardin', court: 'Jardin', y: 0 }, { nom: 'Le premier étage', court: '1er', y: 57.67 }, { nom: 'Le deuxième étage', court: '2e', y: 115.77 }, { nom: 'Le sommet', court: 'Sommet', y: 276.72 }];
+export const NIVEAUX = [{ nom: 'Le jardin', court: 'Jardin', y: 0 }, { nom: 'Le premier étage', court: '1er', y: 57.67 }, { nom: 'Le deuxième étage', court: '2e', y: 115.77 }, { nom: 'Le sommet', court: 'Sommet', y: 276.72 }, { nom: 'La terrasse du Trocadéro, de l’autre côté de la Seine', court: 'En face', y: 23.6 }];
 const Y = NIVEAUX.map(n => n.y);
-export const HAUTS = { escalier: V(-49.8, 0, 69), rivets: V(7, Y[1], 27), chute: V(0, Y[2], 8.1), horizon: V(0, Y[3], 8), grandir: V(0, Y[3], -8), maquette: V(5.4, Y[2], 14), peinture: V(-9, Y[1], 26), germain: V(-.6, Y[1], 20.5), pied: V(0, 0, 0) };
-export const ARRIVEES = [null, { p: V(0, Y[1], 32), lacet: PI, tangage: -.06 }, { p: V(0, Y[2], 18), lacet: PI, tangage: -.12 }, { p: V(-7.2, Y[3], 0), lacet: -PI / 2, tangage: -.1 }];
-export const RECULS = { escalier: V(3, 0, 5), rivets: V(-3, 0, 4.4), chute: V(-1.6, 0, 5), horizon: V(-1.9, 0, -1.2), grandir: V(1.9, 0, 1.2), maquette: V(-1.2, 0, 3), peinture: V(1.4, 0, 3.8), germain: V(1, 0, 3.4), pied: V(.8, 0, 3.6) };
-export const niveau = y => y > 200 ? 3 : y > 80 ? 2 : y > 30 ? 1 : 0;
+export const HAUTS = { escalier: V(-49.8, 0, 69), rivets: V(7, Y[1], 27), chute: V(0, Y[2], 8.1), horizon: V(0, Y[3], 8), grandir: V(0, Y[3], -8), maquette: V(5.4, Y[2], 14), peinture: V(-9, Y[1], 26), germain: V(-.6, Y[1], 20.5), pied: V(0, 0, 0), regle: V(3, Y[4], -660), toits: V(9, Y[1], -26), plan: V(8, Y[3], 0) };
+export const ARRIVEES = [null, { p: V(0, Y[1], 32), lacet: PI, tangage: -.06 }, { p: V(0, Y[2], 18), lacet: PI, tangage: -.12 }, { p: V(-7.2, Y[3], 0), lacet: -PI / 2, tangage: -.1 }, { p: V(-1, Y[4], -668), lacet: PI - .17, tangage: .16 }];
+export const RECULS = { escalier: V(3, 0, 5), rivets: V(-3, 0, 4.4), chute: V(-1.6, 0, 5), horizon: V(-1.9, 0, -1.2), grandir: V(1.9, 0, 1.2), maquette: V(-1.2, 0, 3), peinture: V(1.4, 0, 3.8), germain: V(1, 0, 3.4), pied: V(.8, 0, 3.6), regle: V(-2, 0, -5), toits: V(-1, 0, -4), plan: V(-.9, 0, -2.2) };
+export const niveau = y => y > 200 ? 3 : y > 80 ? 2 : y > 30 ? 1 : y > 15 ? 4 : 0;
 
 /* le sol de chaque étage : des rectangles qui se touchent ; on reste au point permis le plus proche */
 const quatre = (a, b, c) => [[-a, a, b, c], [-a, a, -c, -b], [b, c, -a, a], [-c, -b, -a, a]];
-const ZONES = [null, [...quatre(17.4, 14.8, 21.8), [-17.4, 17.4, 14.8, 34.5], [-17.4, 17.4, -34.5, -14.8]], [...quatre(20.1, 18.95, 20.1), [-8.1, 8.1, 7.2, 20.1], [-8.1, 8.1, -20.1, -7.2], [7.2, 9.3, -8.1, 8.1], [-9.3, -7.2, -8.1, 8.1]], quatre(7.75, 6.6, 7.75)];
+const ZONES = [null, [...quatre(17.4, 14.8, 21.8), [-17.4, 17.4, 14.8, 34.5], [-17.4, 17.4, -34.5, -14.8]], [...quatre(20.1, 18.95, 20.1), [-8.1, 8.1, 7.2, 20.1], [-8.1, 8.1, -20.1, -7.2], [7.2, 9.3, -8.1, 8.1], [-9.3, -7.2, -8.1, 8.1]], quatre(7.75, 6.6, 7.75), [[-26, 26, -700, -590]]];
 export function rester(p) { const n = niveau(p.y); if (!n) return false; let m = 1e9, bx = p.x, bz = p.z; for (const [a, b, c, d] of ZONES[n]) { const x = borne(p.x, a, b), z = borne(p.z, c, d), e = hypot(x - p.x, z - p.z); if (e < m) { m = e; bx = x; bz = z; } } p.x = bx; p.z = bz; return true; }
 
 /* les garde-corps du vide, à ajouter aux barres de la tour */
@@ -53,16 +54,16 @@ export function objets(signes, scene, liste) {
   const chauffer = d => { const h = .15 + d / 50 * 1.05; mercure.scale.y = h; mercure.position.y = .5 + h / 2; }; chauffer(18);
   // tout en haut : une tige, et la règle qui ne bouge pas (0 au bout de la tige quand il fait 0 degré)
   const cime = new THREE.Group(); un(cime, C(.022, .03, 1, 18), M('#e2362c', .5, 0), 0, 329.5, 0); scene.add(cime); const H = .28, regle = new THREE.Mesh(new THREE.PlaneGeometry(.14, H), new THREE.MeshBasicMaterial({ map: toile(280, 560, (x, w, h) => { x.fillStyle = '#fffaf0'; x.fillRect(0, 0, w, h); x.fillStyle = x.strokeStyle = '#1d2340'; x.lineWidth = 3; x.strokeRect(1, 1, w - 2, h - 2); x.font = '700 34px "Baloo 2", Arial'; x.textAlign = 'right'; x.textBaseline = 'middle'; for (let k = -3; k <= 20; k++) { const y = h - (k + 4) * h / 28; if (k < 0) continue; x.fillRect(0, y - 1.5, k % 5 ? 46 : 92, 3); if (k % 5 === 0) x.fillText(k + (k ? '' : ' cm'), w - 14, y); } }) })); regle.position.set(.115, 330 + H / 2 - 4 * H / 28, 0); regle.visible = false; scene.add(regle);
-  const D4 = objetsDerniers(HAUTS, signes, { M, un, B, C, nouveau, sombre, or, liste });
+  const D4 = objetsDerniers(HAUTS, signes, { M, un, B, C, nouveau, sombre, or, liste }), D5 = objetsParis(HAUTS, signes, { M, un, B, C, nouveau, sombre }, scene);
   Object.keys(HAUTS).forEach(k => { scene.add(signes[k]); if (k === 'escalier') return; const t = tache(.8); t.position.copy(HAUTS[k]).setY(HAUTS[k].y + .012); scene.add(t); });
 
   /* ---------- les vues et les mouvements pour les gestes ---------- */
   let bouge = null; const Bz = HAUTS.chute.z - 3.75, haut = Y[2] + 1.15, suivi = V();
-  const ranger = () => { bouge = null; vChute.vitesse = vToile.vitesse = 3.2; boules.forEach(b => { b.position.y = haut; b.visible = true; }); caisse.visible = false; regle.visible = false; cime.position.y = 0; chauffer(18); poserRivet(0, true); D4.ranger(); };
+  const ranger = () => { bouge = null; vChute.vitesse = vToile.vitesse = 3.2; boules.forEach(b => { b.position.y = haut; b.visible = true; }); caisse.visible = false; regle.visible = false; cime.position.y = 0; chauffer(18); poserRivet(0, true); D4.ranger(); D5.tenir(0); };
   // on suit la chute de côté ; en bas, la caméra reste au-dessus du sol
   const vueChute = d => ({ vue: ({ W, H }) => { const y = suivi.y; return { oeil: V(d * .34, max(1.2, y + d * .2), Bz - d), vise: V(0, max(.7, y), Bz), f: W < H ? 58 : 42 }; } });
   const vChute = vueChute(3.4), vToile = vueChute(7);
-  return { ...D4, ranger, temps: dt => { if (bouge) bouge(dt); tempsRivet(dt); D4.temps(dt); }, rivet: poserRivet, chauffer, cime: (d, montre) => { cime.position.y = S.grandit(d); regle.visible = montre; },
+  return { ...D4, ...D5, ranger, temps: dt => { if (bouge) bouge(dt); tempsRivet(dt); D4.temps(dt); }, rivet: poserRivet, chauffer, cime: (d, montre) => { cime.position.y = S.grandit(d); regle.visible = montre; },
     vues: { ...D4.vues, escalier: { c: HAUTS.escalier.clone().add(V(0, 1.5, -1.9)), d: V(1, .22, .42), l: 2.75, h: 1.85 }, rivets: { c: HAUTS.rivets.clone().add(V(RIV.x - .06, RIV.y, .1)), d: V(-.55, .22, 1), l: .42, h: .36 }, rivetsLoin: { c: HAUTS.rivets.clone().add(V(0, 1.1, 0)), d: V(-.3, .15, 1), l: 1.35, h: 1.25 }, chute: vChute, toile: vToile, cime: { c: V(.075, 330.09, 0), d: V(-.12, .1, 1), l: .13, h: .15, f: 34 } },
     suivre: y => { suivi.y = y; }, haut,
     lacher: (vite, dire, fini) => { const O = S.BOULES.map(S.boule); vChute.vitesse = 60; bouge = dt => { let n = max(1, Math.round(dt * vite / .004)); while (n--) O.forEach(o => { if (o.h < haut - .3) { S.pasChute(o, .004); if (o.h >= haut - .3) { o.h = haut - .3; dire(o.m, o.t); } } }); O.forEach((o, i) => { boules[i].position.y = haut - o.h; }); suivi.y = haut - max(O[0].h, O[1].h) + .1; if (O.every(o => o.h >= haut - .3)) { bouge = null; fini(); } }; },

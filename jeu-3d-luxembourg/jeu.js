@@ -16,6 +16,6 @@ function carte() {
 }
 async function entrer(l) {
   document.title = l.nom + ' · Le Luxembourg en vrai'; $('retour').href = './'; $('retour').textContent = '← La carte'; $('accueil').querySelector('h1').textContent = l.nom; $('intro').textContent = l.intro; $('entrer').textContent = l.attente; $('sortir').setAttribute('aria-label', l.sortir); $('toile').setAttribute('aria-label', l.toile + ' Touche le sol pour marcher, glisse pour regarder autour.'); $('accueil').hidden = false;
-  try { await new Promise((oui, non) => { const s = document.createElement('script'); s.src = 'secrets-' + l.id + '.js?v=2'; s.onload = oui; s.onerror = non; document.head.append(s); }); await import('./' + l.id + '.js?v=6'); } catch (e) { console.error(e); $('intro').textContent = 'Ce lieu ne veut pas s’ouvrir. Vérifie le réseau, puis recommence.'; $('entrer').hidden = true; }
+  try { await new Promise((oui, non) => { const s = document.createElement('script'); s.src = 'secrets-' + l.id + '.js?v=2'; s.onload = oui; s.onerror = non; document.head.append(s); }); await import('./' + l.id + '.js?v=7'); } catch (e) { console.error(e); $('intro').textContent = 'Ce lieu ne veut pas s’ouvrir. Vérifie le réseau, puis recommence.'; $('entrer').hidden = true; }
 }
 if (choix) entrer(choix); else carte();
