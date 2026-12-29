@@ -154,9 +154,9 @@
   }
   (function titre() {
     var el = $('titre');                 // « d'écriture », écrit avec nos lettres ; l'apostrophe est posée à part
-    var m = M.mot('d'), m2 = M.mot('écriture'), dx = m.l + 34, s = '', k = 0;
+    var m = M.mot('d'), titre = window.Langues ? Langues.t('écriture') : 'écriture', autre = titre !== 'écriture' && /^[a-z]+$/.test(titre), m2 = M.mot(autre ? titre : 'écriture'), dx = autre ? 0 : m.l + 34, s = '', k = 0;      // dans une autre langue : son mot, sans « d’ »
     function pose(mm, ox) { mm.traits.forEach(function (tr) { s += tr.pts.length < 2 ? '<circle cx="' + (tr.pts[0].x + ox) + '" cy="' + tr.pts[0].y + '" r="8" style="animation-delay:' + (2 + k * 0.1) + 's"/>' : '<path pathLength="1" style="animation-delay:' + (0.2 + k * 0.5) + 's" d="M' + ligne(tr.pts.map(function (p) { return { x: p.x + ox, y: p.y }; })) + '"/>'; k++; }); }
-    pose(m, 0); s += '<path pathLength="1" style="animation-delay:.6s" d="M' + (m.l + 16) + ' -212 C' + (m.l + 22) + ' -196 ' + (m.l + 18) + ' -182 ' + (m.l + 8) + ' -170"/>'; pose(m2, dx);
+    if (!autre) { pose(m, 0); s += '<path pathLength="1" style="animation-delay:.6s" d="M' + (m.l + 16) + ' -212 C' + (m.l + 22) + ' -196 ' + (m.l + 18) + ' -182 ' + (m.l + 8) + ' -170"/>'; } pose(m2, dx);
     el.setAttribute('viewBox', '-12 -240 ' + (dx + m2.l + 24) + ' 280'); el.innerHTML = s;
     var l7 = M.mot('le'), s7 = '';
     l7.traits.forEach(function (tr) { s7 += '<path d="M' + ligne(tr.pts) + '" fill="none" stroke="#1f2f9c" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>'; });
