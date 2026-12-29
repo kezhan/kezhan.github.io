@@ -188,6 +188,11 @@ def cuire_coins(vrai, creux=.1):
     seul(ob); bpy.ops.object.bake(type='DIFFUSE'); a = np.empty(len(me.loops) * 4, dtype=np.float32); me.color_attributes['Lum'].data.foreach_get('color', a); bpy.data.objects.remove(ob); return a.reshape(-1, 4)[:, :3]
 
 
+def plancher(l, f):
+    """Shade never goes to black: f is the least light, reached softly, a little cool like the sky."""
+    m = l.max(1 if l.ndim == 2 else 2, keepdims=True); return l + ((m ** 4 + f ** 4) ** .25 - m) * np.array([.94, .97, 1.0], np.float32)
+
+
 def image(a, chemin, echelle, flou=0.6, qualite=82):
     """Writes light as an 8-bit picture: the square root of light / echelle (the page does the reverse)."""
     from PIL import Image, ImageFilter

@@ -228,7 +228,7 @@ def rues():
     en(14.4, -14.6); P.lathe(PIERRE, [(2.25, 0), (2.25, .5), (2.35, .55), (2.35, .66), (2.0, .66), (1.98, .4), (0.02, .4)], n=24, cols=[PIERRE, PIERRE, '#ded4c2', '#ded4c2', PIERRE, '#58b4dc', '#58b4dc']); P.lathe(PIERRE, [(.42, .4), (.26, .6), (.2, 1.3), (.3, 1.42), (.95, 1.62), (1.0, 1.74), (.8, 1.7), (.02, 1.68)], n=16, cols=[PIERRE, PIERRE, PIERRE, PIERRE, '#ded4c2', '#ded4c2', '#58b4dc', '#58b4dc']); P.lathe(PIERRE, [(.12, 1.6), (.09, 2.1), (.2, 2.2), (.06, 2.42)], n=10); DURS.append((14.4, -14.6, 2.7)); K.reperes.append({'nom': 'jet', 'm': T(14.4, 14.6, 2.35), 'r': 1})
     for x, z in ((8.0, -8.4), (8.0, -20.8), (20.2, -23.0)): plante('arbre', x, z, 1.15); en(x, z); P.tore(PIERRE, 0, 0, .06, .95, .1, 16, 5); P.cyl('#8f6a45', 0, 0, 0, .9, .08, 16)
     for x, z, a in ((8.0, -10.9, 0), (10.3, -14.6, 90), (14.4, -18.8, 180), (8.0, -18.5, 180), (-18, -31.6, 0), (0.9, -31.6, 0), (-12.4, 34.6, 0), (-3.2, 34.6, 0), (47.9, -4.6, 180), (21.6, -5.4, 0)): banc(x, z, a)
-    etal(18.6, -10.6, 150); 
+    etal(14.2, -8.4, 176); 
     for i, (x, z) in enumerate(((22.4, -20.2), (22.7, -17.4))):      # the tables of the pizzeria
         en(x, z); P.cyl('#4b6a5e', 0, 0, 0, .06, .78, 6); P.cyl(BLANC, 0, 0, .74, .62, .07, 16); P.cyl('#4b6a5e', 0, 0, .8, .035, 1.7, 6); DURS.append((x, z, 1.0))
         for k in range(8): a0, a1 = k * pi / 4, (k + 1) * pi / 4; P.face([(1.35 * math.cos(a0), 1.35 * math.sin(a0), 2.2), (1.35 * math.cos(a1), 1.35 * math.sin(a1), 2.2), (0, 0, 2.62)], ROUGE if k % 2 else BLANC); P.face([(0, 0, 2.58), (1.35 * math.cos(a1), 1.35 * math.sin(a1), 2.17), (1.35 * math.cos(a0), 1.35 * math.sin(a0), 2.17)], '#a8493c')
@@ -422,11 +422,12 @@ def uv_plan(ob):
 def coins(ob, couche='Col'): a = np.empty(len(ob.data.loops) * 4, dtype=np.float32); ob.data.color_attributes[couche].data.foreach_get('color', a); return a.reshape(-1, 4)[:, :3]
 
 
+OMBRE = .5      # the least light, where the sun gives about 1.2
 SORTIE = os.path.join(ICI, '../modeles'); os.makedirs(SORTIE, exist_ok=True)
 pont = Tas(); [pont.face([(x, -3.4, .04), (x + 1.4, -3.4, .04), (x + 1.4, 3.4, .04), (x, 3.4, .04)], BIT) for x in [32.2 + 1.36 * i for i in range(10)]]; O_PONT = pont.objet('pont', False); uv_plan(O_PONT); O_PONT.hide_render = True
-uv_plan(O_SOL); L, H = (1024, 640) if 'vite' in opt else (2048, 1280); O_BAS.hide_render = True; im, lum0 = A.cuire_image(O_SOL, L, H); O_PONT.hide_render = False; im, _ = A.cuire_image(O_PONT, L, H, 2, lum0); O_PONT.hide_render = True; O_BAS.hide_render = False; A.image(im, os.path.join(SORTIE, 'lumiere-sol.webp'), ECH, .8); dit('light on the ground, middle', np.median(im), 'max', np.percentile(im, 99))
+uv_plan(O_SOL); L, H = (1024, 640) if 'vite' in opt else (2048, 1280); O_BAS.hide_render = True; im, lum0 = A.cuire_image(O_SOL, L, H); O_PONT.hide_render = False; im, _ = A.cuire_image(O_PONT, L, H, 2, lum0); O_PONT.hide_render = True; O_BAS.hide_render = False; A.image(A.plancher(im, .4), os.path.join(SORTIE, 'lumiere-sol.webp'), ECH, .8); dit('light on the ground, middle', np.median(im), 'max', np.percentile(im, 99))
 A.terne(O_SOL); A.terne(O_SURF, .8); O_SURF.hide_render = False; O_MURS.data.uv_layers.new(name='UV'); A.seul(O_MURS); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.lightmap_pack(PREF_CONTEXT='ALL_FACES', PREF_PACK_IN_ONE=True, PREF_NEW_UVLAYER=False, PREF_BOX_DIV=24, PREF_MARGIN_DIV=.25); bpy.ops.object.mode_set(mode='OBJECT')
-n = 1024; im, _ = A.cuire_image(O_MURS, n, n, 8); A.image(im, os.path.join(SORTIE, 'lumiere-murs.webp'), ECH, .7); dit('light on the walls')
+n = 1024; im, _ = A.cuire_image(O_MURS, n, n, 8); A.image(A.plancher(im, OMBRE), os.path.join(SORTIE, 'lumiere-murs.webp'), ECH, .7); dit('light on the walls')
 lum = A.cuire_coins(O_PETITS); lumb = A.cuire_coins(O_BAS); dit('light on the small things', np.median(lum))
 
 # ---------- write ----------
@@ -436,13 +437,13 @@ al = np.empty(len(O_SURF.data.loops), np.float32)
 for p in O_SURF.data.polygons: al[p.loop_start:p.loop_start + p.loop_total] = sorte[p.index] / 255 if len(sorte) == len(O_SURF.data.polygons) else 1
 F.piece('surf', O_SURF.data, racine(coins(O_SURF)), alpha=al)
 uv = np.empty(len(O_MURS.data.loops) * 2, np.float32); O_MURS.data.uv_layers['UV'].data.foreach_get('uv', uv); F.piece('murs', O_MURS.data, racine(coins(O_MURS)), uv=uv.reshape(-1, 2))
-cp = racine(coins(O_PETITS) * lum / ECH); bornes = [-1e9, -46, -21, 3, 25, 47, 68, 1e9]      # in slices from west to east, so that the camera can skip those behind it
+cp = racine(coins(O_PETITS) * A.plancher(lum, OMBRE) / ECH); bornes = [-1e9, -46, -21, 3, 25, 47, 68, 1e9]      # in slices from west to east, so that the camera can skip those behind it
 for i in range(7): F.piece('petits%d' % i, O_PETITS.data, cp, tranche=bornes[i:i + 2], vue=lum.max(1))
-F.piece('bas', O_BAS.data, racine(coins(O_BAS) * lumb / ECH), vue=lumb.max(1))
+F.piece('bas', O_BAS.data, racine(coins(O_BAS) * A.plancher(lumb, OMBRE) / ECH), vue=lumb.max(1))
 FEUILLUS = ('arbre', 'arbre_loin', 'peuplier', 'sapin', 'sapin_loin', 'fruitier', 'buisson')
 def ombre(ob, k=.42, nom=''):      # a soft shade towards the foot of what the page lights itself
-    me = ob.data; lv = np.empty(len(me.loops), dtype=np.int64); me.loops.foreach_get('vertex_index', lv); co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); z = co.reshape(-1, 3)[lv][:, 2]; t = (z - z.min()) / max(z.max() - z.min(), 1e-6); return (1 - k + k * np.clip(t * 1.5, 0, 1))[:, None] * (np.array([.8, .8, .72]) + np.array([.42, .32, .1]) * t[:, None] if nom in FEUILLUS else 1)
-for n, ob in MOD.items(): F.piece('m_' + n, ob.data, racine(coins(ob) * ombre(ob, .15 if n == 'nuage' else .42, n)), normales=True)
+    me = ob.data; lv = np.empty(len(me.loops), dtype=np.int64); me.loops.foreach_get('vertex_index', lv); co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); z = co.reshape(-1, 3)[lv][:, 2]; t = (z - z.min()) / max(z.max() - z.min(), 1e-6); return (1 - k + k * np.clip(t * 1.5, 0, 1))[:, None] * (np.array([.92, .92, .8]) + np.array([.3, .2, .05]) * t[:, None] if nom in FEUILLUS else 1)
+for n, ob in MOD.items(): F.piece('m_' + n, ob.data, racine(coins(ob) * ombre(ob, .15 if n == 'nuage' else .2 if n in FEUILLUS else .42, n)), normales=True)
 for n, ob in MOB.items(): F.piece('m_' + n, ob.data, racine(coins(ob)), normales=True)
 def place(m): p = m.to_translation(); d = m.to_3x3() @ Vector((0, -1, 0)); return [round(p.x, 3), round(p.z, 3), round(-p.y, 3), round(math.atan2(d.x, -d.y), 4)]      # x, y, z, the way it faces in the page
 F.t.update(echelle=ECH, cadre=CADRE, sortes=SORTES, plantes={k: [round(v, 2) for a in l for v in a] for k, l in ARBRES.items()}, mobiles={n: place(m) for n, _, m in K.mobiles}, reperes={r['nom']: place(r['m']) + [r['r']] for r in K.reperes}, passages=PASSAGES, poteaux=[[round(x, 2), round(z, 2)] for x, z, r in DURS if r <= .25])

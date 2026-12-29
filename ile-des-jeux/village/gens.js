@@ -2,7 +2,7 @@
 import { heros } from '../../joueurs/heros3d.js';
 const GENS = [      // name, place, where they look (degrees, 0 = south), gesture they make from time to time
   ['archimede', 24.2, -11.7, -90, 'Waving'],        // the baker, in front of the shop
-  ['mei', 18.1, -11.9, 150, 'Interact'],            // keeps the market stall
+  ['mei', 14.2, -9.8, 0, 'Interact'],            // keeps the market stall
   ['lina', -6.0, -30.9, 200, 'Cheering'],           // in the school yard, by the slide
   ['tom', -4.6, -22.6, -160, 'Waving']              // on his way to school
 ];

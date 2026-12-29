@@ -116,10 +116,11 @@ def vitrine(K, x, w, h=1.7, z=.55, y=0, c=BOIS, garnir=None):
 
 
 def pain(P, x, y, z, i):
-    if i % 3 == 0: P.boule('#c9823c', x, y, z + .13, .17, 1, ey=.7, ez=.75)
+    if i % 3 == 0:      # a round loaf, floury cuts on its crust
+        P.boule('#cf8038', x, y, z + .13, .19, 2, ey=.7, ez=.72); [P.boite('#fbe3b4', x + k * .085, y - (.115 if k == 0 else .09), z + (.13 if k == 0 else .12), .026, .05, .11, ry=.3, rx=-.55) for k in (-1, 0, 1)]
     elif i % 3 == 1:
         for k in (-1, 0, 1): P.boite('#dd9a4a', x + k * .09, y, z, .075, .1, .46, ry=k * .12, rond=.03)
-    else: P.boule('#e3ab58', x, y, z + .1, .13, 1, ex=1.25, ey=.7, ez=.8)
+    else: P.boule('#dc9440', x, y, z + .11, .13, 2, ex=1.6, ey=.8, ez=.85); [P.boite('#fbe3b4', x + k * .1, y - .085, z + .1, .024, .05, .1, ry=.7, rx=-.5) for k in (-1, 0, 1)]
 
 
 def fruit(P, x, y, z, i): P.boule(['#e2492f', '#f39a2c', '#7bb441', '#f2cf3f', '#8f4a9a'][i % 5], x, y, z + .12, .13, 1)

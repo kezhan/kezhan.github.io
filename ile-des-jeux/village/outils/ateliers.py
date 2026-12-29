@@ -191,7 +191,7 @@ for nom, f in (('moulin', moulin), ('fournil', fournil), ('boutique', boutique),
     if opt.get('rendu'):
         s = bpy.context.scene; c = bpy.data.cameras.new('c'); c.lens = 34; o = bpy.data.objects.new('c', c); s.collection.objects.link(o); s.camera = o; V = A.Vector; e, v = {'moulin': ((-3.2, -9.5, 4.0), (-.6, 0, 2.0)), 'table': ((0, -4.6, 3.4), (0, .1, 1.0))}.get(nom, ((-.2, -6, 2.6), (0, .2, 1.35))); o.location = e; o.rotation_euler = (V(v) - V(e)).to_track_quat('-Z', 'Y').to_euler(); s.render.resolution_x, s.render.resolution_y = 900, 675; s.view_settings.view_transform = 'Standard'; s.cycles.use_denoising = True; s.render.filepath = opt['rendu'].replace('.png', '-' + nom + '.png'); bpy.ops.render.render(write_still=True)
     else:
-        lum = A.cuire_coins(ob, .05); print(nom, len(ob.data.polygons), 'light', round(float(np.median(lum)), 3), F.piece(nom, ob.data, racine(coins(ob) * lum / ECH), vue=lum.max(1)))
+        lum = A.cuire_coins(ob, .05); print(nom, len(ob.data.polygons), 'light', round(float(np.median(lum)), 3), F.piece(nom, ob.data, racine(coins(ob) * A.plancher(lum, .3) / ECH), vue=lum.max(1)))
         for n, o, m in obs:
             print('  ', n, F.piece('av_' + n, o.data, racine(coins(o)), normales=True)); p = m.to_translation(); F.t['mobiles'][n] = [round(p.x, 3), round(p.z, 3), round(-p.y, 3)]
     for _, o, _ in obs: bpy.data.objects.remove(o)
