@@ -32,6 +32,7 @@ window.AVEC_LISTE = {
 "jeu-calcul": {"4":"seul","7":"seul","9":"seul"},
 "jeu-calendrier": {"4":"cote","7":"seul"},
 "jeu-carnet-musique": {"7":"cote","9":"seul"},
+"jeu-chances": {"4":"cote","7":"ensemble","9":"ensemble"},
 "jeu-chimie": {"7":"cote","9":"seul"},
 "jeu-chinois": {"4":"cote","7":"seul"},
 "jeu-circuits": {"4":"cote","7":"seul"},

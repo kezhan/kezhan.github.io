@@ -32,6 +32,7 @@ window.AVEC_TEXTES = {
 "jeu-calcul": ["On remplit la boîte de dix, on compare deux ailes : le calcul se voit avant de s’écrire, et le dragon grandit.","",[],1],
 "jeu-calendrier": ["Matin, midi, soir, puis les jours en petit train et les saisons. Hier et demain restent difficiles à 4 ans : en parler le soir aide.","",["Dire ensemble ce qu’on a fait hier, ce qu’on fera demain"],1],
 "jeu-carnet-musique": ["Pour un enfant qui prend des cours : l’instrument à la main, cinq minutes guidées. Un grand règle « Mon cours » la première fois.","",["Je m’accorde (tourner les chevilles)","Mon cours"],1],
+"jeu-chances": ["Fait pour les grands et les adultes ; les trois portes, le gâteau et la barbe du loto amusent bien plus tôt, à côté d’un grand.","Jouez les trois portes avec trois gobelets et une bille : trente parties, et l’on compte.",["Jouer trente fois aux trois gobelets, en gardant puis en changeant","Chercher un anniversaire en double dans une équipe ou dans la famille"],1],
 "jeu-chimie": ["Le zoom, les cuillères et les billes parlent à 7 ans. Dès les atomes, c’est du collège : mieux avec quelqu’un à qui demander.","",[],1],
 "jeu-chinois": ["Tracer au doigt un caractère qui ressemble à ce qu’il veut dire (la montagne, le soleil) : patient et beau, trait après trait.","",["Peindre un caractère au vrai pinceau et à l’eau"],1],
 "jeu-circuits": ["Tourner les fils jusqu’à ce que l’ampoule brille : on voit qu’il faut un chemin fermé. En vrai : une pile, et un adulte.","",["Essayer en vrai, avec une pile"],1],

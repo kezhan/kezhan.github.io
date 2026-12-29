@@ -3911,3 +3911,17 @@ Lu en extraits de recherche, pas page par page. Les nombres calculés sont dans 
 
 - **Simplifié** : dix cubes pleins ou vides à la place de 10,4 et 5,9 m³ ; une seule façon d’écrire un ordre ; l’ordinateur refuse tout ce que le jeu ne demande pas, alors que le vrai connaissait bien d’autres verbes.
 - **Calculé ici** et refait par `node jeu-3d-fusee/verifier-cabine.js` : les jours de juillet 1969, 23 − 16 + 1, 24 − 16, (10 − 4) ÷ 3, cent nombres de deux chiffres.
+
+## La chance de la chèvre (`jeu-chances/` ; ticket K47)
+
+Presque tout se calcule : `calculs.js`, refait et rejoué au hasard par `outils/verifier.js`. Les faits, eux, ont été lus en extraits de recherche, pas page par page.
+
+- **Trois portes** : chronique de 1990, environ 10 000 lettres, près de 1 000 docteurs : [université d’Utah](https://www.usu.edu/math/schneit/STATSHISTORY/ProbabilityPrompts/MontyHall), [Scientific American](https://scientificamerican.com/article/why-almost-everyone-gets-the-monty-hall-probability-puzzle-wrong/).
+- **Le test** : la barbichite est inventée. 160 gynécologues, bonne réponse environ 10 %, réponse la plus fréquente 90 % : [Cochrane](https://abstracts.cochrane.org/2008-freiburg/helping-doctors-understand-screening-tests), [Gigerenzer](https://pure.mpg.de/pubman/item/item_2099208_9/component/file_3562683/Gigerenzer_What_2011_VerlPDF_final_LS.pdf).
+- **Lecture au hasard** : réglage de 2005, phrase de Steve Jobs : [Popular Science](https://www.popsci.com/technology/shuffle-play-history/), [Dennis Kennedy](https://www.denniskennedy.com/blog/2006/10/shuffle-logic/). La phrase est donnée traduite.
+- **Loto** : une sur 139 838 160 : [lottery.co.uk](https://www.lottery.co.uk/euromillions/odds) ; recompté ici. Les 4 500 ans : époque de la grande pyramide, à peu près.
+- **Deux chevreaux** : autant de filles que de garçons, naissances indépendantes : une simplification.
+- **Bus** : 7,8 et 4,4 minutes à Boston : [Allen Downey](https://allendowney.substack.com/p/the-inspection-paradox-is-everywhere) ; règle générale et amis : [arXiv](https://arxiv.org/pdf/2007.05883).
+- **Cliniques** : inventées. Berkeley, 44 % et 35 % : [Wikipédia](https://en.wikipedia.org/wiki/Simpson%27s_paradox), [Bickel et collègues, 1975](https://homepage.stat.uiowa.edu/~mbognar/1030/Bickel-Berkeley.pdf).
+- **Benford** : [Wikipédia](https://en.wikipedia.org/wiki/Benford%27s_law) ; un écart n’est pas une preuve. **Retour à la moyenne** : [Farnam Street](https://fs.blog/regression-to-the-mean/).
+- **Su, non relu en ligne** : les jours où naissent plus de bébés, les accidents près de la maison, les grilles 1-2-3-4-5 très jouées.
