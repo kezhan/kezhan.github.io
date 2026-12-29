@@ -138,3 +138,4 @@ La règle (27/12/2026) : « à chaque fois tu dois tout bien noter avant, ensuit
 | Creatures that fly; bus rather than taxi; show the drawing a question speaks about; no floating or buried buildings; no crowds on the cliffs; reach a map point hidden behind another (29 December) | Done: `jeu-ville` |
 | Share with the GeoVision project the realistic buildings made from the same public data, without overloading the game (29 December) | Ticket: only the public sources, nothing copied from the private project |
 | Synchronise real life and the virtual world: the plant, reminders in the game, photograph a plant and learn which one it is (29 December) | Ticket on the real plant in the city |
+| Shopping: photograph the receipt, know what was bought, remind about what will soon expire; perhaps a photo of the fridge later (29 December) | Ticket on the fridge keeper, category H |
