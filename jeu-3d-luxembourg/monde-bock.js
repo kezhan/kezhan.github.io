@@ -1,7 +1,7 @@
 /* Les casemates du Bock, à l'échelle (1 = un mètre). Rien n'est téléchargé : tout est calculé ici, à partir des mesures de secrets-bock.js.
  * Vrai : la grande galerie (110 m sur 7 m), les places de canon (13 au sud, 12 au nord), le puits de 47 m, la vallée tout autour. Arrangé : la place du puits, la hauteur de la voûte, la forme des ouvertures, les canons (presque tous sont partis), les lampes, le village en bas, le petit trou et le couloir noir.
  * La galerie suit x ; le sud est du côté z > 0 ; on marche à la hauteur 0, et la vallée est 38 m plus bas. */
-import { THREE, V, borne, alea, toile, peindre, foret, tache, promenade } from '../joueurs/promenade3d.js?v=9';
+import { THREE, V, borne, alea, toile, peindre, foret, tache, promenade } from '../joueurs/promenade3d.js?v=10';
 export { THREE, V };
 const S = window.Secrets, { sin, cos, abs, min, max, PI, hypot, floor } = Math, lisse = k => { k = borne(k, 0, 1); return k * k * (3 - 2 * k); };
 const DL = S.LONG / 2, DZ = S.LARGE / 2, NAIT = 2.9, FLECHE = 2.3, FOND = 9, LC = 1.5, HC = 2.5, BAS = -38;      // DZ : la moitié de la largeur ; FOND : le mur du dehors ; LC, HC : une chambre de canon
@@ -104,7 +104,7 @@ export async function ouvrir(cv, joueur, calme, dire) {
     dehors.children.forEach(o => { if (o !== ciels) o.traverse(q => { q.updateMatrix(); q.matrixAutoUpdate = false; }); });
     G.g.traverse(o => { o.updateMatrix(); if (![G.pierre, G.onde].includes(o)) o.matrixAutoUpdate = false; });
     const chambre = q => { const X = q.z > 0 ? SUD : NORD; return X.reduce((a, b) => abs(b - q.x) < abs(a - q.x) ? b : a); };
-    return { signes: LIEUX, depart: DEPART, objets: [G.g, L.g, dehors], brume: [260, 900], jour: [7.5, .7, '#ffe6c4', '#c08a4e'], lumiere: V(.34, .25, .9), lacet: PI / 2, tangage: .06, premiere: { oeil: V(-52, 2.2, 1), regard: V(0, 1.6, 0) }, ombre: { cadre: { left: -60, right: 60, top: 18, bottom: -18 }, distance: 150, centre: V(0, 2, 0) },
+    return { foule: { lieu: 'bock', n: 26, chiens: 0, pigeons: 0, chats: 1 }, signes: LIEUX, depart: DEPART, objets: [G.g, L.g, dehors], brume: [260, 900], jour: [7.5, .7, '#ffe6c4', '#c08a4e'], lumiere: V(.34, .25, .9), lacet: PI / 2, tangage: .06, premiere: { oeil: V(-52, 2.2, 1), regard: V(0, 1.6, 0) }, ombre: { cadre: { left: -60, right: 60, top: 18, bottom: -18 }, distance: 150, centre: V(0, 2, 0) },
       recul: k => k === 'puits' ? V(-5, 0, 1.2) : k === 'trou' ? V(0, 0, -5.8) : V(-1.4, 0, 6.2),
       borner: q => { if (q.z < -500) return; q.x = borne(q.x, -DL + .6, DL - .6); if (abs(q.z) <= DZ - .5) return; const s = q.z > 0 ? 1 : -1, x = chambre(q), fond = s > 0 && x === XT ? 7.7 : s < 0 && x === XM ? 5 : 4.9, dx = abs(q.x - x) - (LC - .45); if (dx > 0 && dx > abs(q.z) - DZ + .5) q.z = s * (DZ - .5); else if (dx > 0) q.x = x + Math.sign(q.x - x) * (LC - .45); q.z = s * min(abs(q.z), fond); },
       obstacles: q => { const x = LIEUX.puits.x, d = hypot(q.x - x, q.z); if (d < 1.62) { q.x = x + (q.x - x) / (d || 1) * 1.62; q.z = q.z / (d || 1) * 1.62 + .01; } },

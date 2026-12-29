@@ -1,5 +1,5 @@
 /* Echternach en 3D : on y marche (echternach3d.js), avec ce qui bouge ou qui est imaginé (objets-echternach.js). ouvrir(…) rend la promenade, les objets des secrets et leurs vues. */
-import { THREE, V, promenade } from '../joueurs/promenade3d.js?v=9';
+import { THREE, V, promenade } from '../joueurs/promenade3d.js?v=10';
 import { SOLEIL } from './campus3d.js?v=2';
 import { repere } from './objets-kinneksbond.js?v=2';
 import { ville } from './echternach3d.js?v=1';
@@ -14,7 +14,7 @@ export async function ouvrir(cv, joueur, calme, dire) {
     const souris = () => O.souris(C.geo('m_souris'), C.mVive); W.cache = souris(); W.rang = [0, 1, 2, 3].map(souris); W.canard = O.canard(); W.canard.g.position.set(152, C.eau, -283); W.canard.g.rotation.y = 1.2; W.piece = O.atelier(C.geo('m_souris'), C.mVive); W.piece.g.position.copy(PIECE); W.piece.g.visible = false;
     for (const k in LIEUX) { const r = reperes[k] = repere(); r.s.position.copy(signes[k]); r.s.position.y += 2.7; r.y = r.s.position.y; }
     const objets = [...C.objets, W.cache, ...W.rang, W.canard.g, W.piece.g, ...Object.values(reperes).map(r => r.s)];
-    return { signes, depart, objets, brume: [130, 620], lumieres: false, lumiere: SOLEIL, jour: [2.4, 1.5], lacet: .06, tangage: .06, premiere: { oeil: V(-150, 95, 190), regard: V(-40, 0, -30) }, ombre: { cadre: {}, distance: 300, centre: V(0, 0, 0) }, sol,
+    return { foule: { lieu: 'echternach', n: 90, pigeons: 16, chiens: 4, chats: 2 }, signes, depart, objets, brume: [130, 620], lumieres: false, lumiere: SOLEIL, jour: [2.4, 1.5], lacet: .06, tangage: .06, premiere: { oeil: V(-150, 95, 190), regard: V(-40, 0, -30) }, ombre: { cadre: {}, distance: 300, centre: V(0, 0, 0) }, sol,
       recul: k => ({ denzelt: V(5, 0, 5), or: V(-5, 0, -2), eglise: V(-5, 0, -4), saute: V(3, 0, 5), saisons: V(2, 0, 6), pavillon: V(-5, 0, 2), riviere: V(-2, 0, 6) })[k],
       chemin: (a, b) => { return C.route(a[0], a[1], b[0], b[1]); }, borner: q => { if (q.y > 200 || libre(q.x, q.z)) return; const p = carte.proche(q.x, q.z); if (p) { q.x = p[0]; q.z = p[1]; } },
       obstacles: (q, dx, dz, p) => { const e = ou ? hypot(q.x - ou[1], q.z - ou[2]) : 9; if (e < 1.1) { const u = e ? (q.x - ou[1]) / e : 1, v = e ? (q.z - ou[2]) / e : 0; if (libre(ou[1] + u * 1.1, ou[2] + v * 1.1)) { q.x = ou[1] + u * 1.1; q.z = ou[2] + v * 1.1; } } /* on ne marche pas sur la souris */ if (libre(q.x, q.z)) return; const x = q.x - dx * p, z = q.z - dz * p; if (libre(q.x, z)) q.z = z; else if (libre(x, q.z)) q.x = x; else { q.x = x; q.z = z; } },

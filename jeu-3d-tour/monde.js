@@ -1,6 +1,6 @@
 /* La tour et ses alentours, en vraie grandeur (1 = un mètre). La tour n'est pas un modèle téléchargé : elle est calculée ici, barre par barre, à partir de ses mesures.
  * Vrai : les hauteurs, l'écart des pieds, les arches, les noms et leur place, la course du soleil. Vrai aussi : la place et le contour des immeubles, des arbres, de la Seine et de ses ponts (ville.js). Arrangé : les façades ; pour voir l'ombre entière, les immeubles se couchent. Les étages où l'on monte : etages.js. */
-import { THREE, V, borne, alea, toile, tache, promenade } from '../joueurs/promenade3d.js?v=9';
+import { THREE, V, borne, alea, toile, tache, promenade } from '../joueurs/promenade3d.js?v=10';
 import { NIVEAUX, HAUTS, ARRIVEES, RECULS, niveau, rester, gardes, planchers, objets } from './etages.js?v=6';
 import { charger } from './ville.js?v=3';
 import { monuments } from './paris.js?v=3';
@@ -76,7 +76,7 @@ export async function ouvrir(cv, joueur, calme, dire) {
   ruban = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).translate(.5, .5, 0), new THREE.MeshBasicMaterial({ color: '#ffd23f' })); ruban.visible = false; scene.add(ruban);
   marques = new THREE.Group(); scene.add(marques); matM = new THREE.MeshBasicMaterial({ color: '#7fe0ff', transparent: true, opacity: .4, depthWrite: false });
     reperes = monuments(cite.vers); reperes.add(parapet());
-    return { signes: LIEUX, depart: DEPART, objets: [cite.groupe, laTour, sapin(), reperes], brume: [1100, 5200], etages: true, direct: true, premiere: { oeil: V(0, 60, 420), regard: V(0, 130, 0) }, ombre: { cadre: { left: -175, right: 175, top: 190, bottom: -230 }, distance: 700, centre: V(0, 150, 0) }, recul: k => RECULS[k] || V(k === 'triangle' ? 2 : -2, 0, 6),
+    return { foule: { lieu: 'paris', n: 90, enfants: .25, pigeons: 18, chiens: 3 }, signes: LIEUX, depart: DEPART, objets: [cite.groupe, laTour, sapin(), reperes], brume: [1100, 5200], etages: true, direct: true, premiere: { oeil: V(0, 60, 420), regard: V(0, 130, 0) }, ombre: { cadre: { left: -175, right: 175, top: 190, bottom: -230 }, distance: 700, centre: V(0, 150, 0) }, recul: k => RECULS[k] || V(k === 'triangle' ? 2 : -2, 0, 6),
       anime: (t, dt, calme) => { haut.temps(dt); const a = max(0, P ? P.oeil() - 20 : 0); scene.fog.near = 1100 + a * 9; scene.fog.far = 5200 + a * 34; if (P) { cite.temps(t, P.vue()); reperes.userData.noms.visible = libreVue && P.ou().y > 40; } if (!calme) tordre(sin(t * 1.7) * (.6 + .4 * sin(t * .5))); }, borner: p => { if (rester(p)) return; const [x0, z0, x1, z1] = cite.T.pres; p.x = borne(p.x, x0 + 3, x1 - 3); p.z = borne(p.z, z0 + 3, z1 - 3); },
       obstacles: (pos, dx, dz, p) => { if (pos.y > 3) return; if (!cite.marche(pos.x, pos.z)) { const x = pos.x - dx * p, z = pos.z - dz * p; if (cite.marche(x, pos.z)) pos.x = x; else if (cite.marche(pos.x, z)) pos.z = z; else { pos.x = x; pos.z = z; } } if (abs(pos.x + 49.8) < 1.35 && pos.z < 68.3 && pos.z > 64) pos.z = 68.3; for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const x = pos.x - sx * PIED, z = pos.z - sz * PIED, b = 14.4; if (abs(x) < b && abs(z) < b) { if (b - abs(x) < b - abs(z)) { pos.x = sx * PIED + (x < 0 ? -b : b); if (abs(dz) < .5) pos.z += (dz < 0 ? -1 : 1) * p; } else { pos.z = sz * PIED + (z < 0 ? -b : b); if (abs(dx) < .5) pos.x += (dx < 0 ? -1 : 1) * p; } } } } };
   });
