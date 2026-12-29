@@ -87,6 +87,7 @@ function reussie(i) {
   $('paquet').hidden = !adresse; if (adresse) $('paquet').href = adresse;
   $('finSuite').textContent = dernier ? 'Revoir les missions' : 'Mission suivante';
   $('finSuite').onclick = () => dernier ? plan() : lance(i + 1);
+  $('finCabine').hidden = !/lune|alunissage/i.test(m.titre);      // après un voyage vers la Lune : la vraie cabine
   $('voile').classList.remove('vu');
   ecranDe('fin');
   Son.bravo();

@@ -154,7 +154,7 @@ async function installer(page) {
   const tourner = async (lat, lon) => {
     for (let k = 0; k < 8; k++) {
       const c = await page.evaluate(([a, b]) => __essai.chemin(a, b), [lat, lon]);
-      if (Math.hypot(c.dx, c.dy) < c.r * 0.09) return;
+      if (Math.hypot(c.dx, c.dy) < Math.max(c.r * 0.09, 20)) return;      // un glissé plus court compterait comme un toucher, donc comme une réponse
       const d = await page.evaluate(() => __essai.depart()); if (!d) { noter('aucun endroit libre du globe où poser le doigt'); return; }
       const f = Math.min(1, c.r * 0.9 / Math.hypot(c.dx, c.dy));
       let x1 = d.x + c.dx * f, y1 = d.y + c.dy * f;

@@ -3619,6 +3619,28 @@ Ticket J2, 28 décembre 2026. Les histoires racontées sont inventées ; les his
 - **De bon sens, sans source cherchée** : ce que « pense » le chien (le jeu dit « peut-être »), et la présentation calme, en laisse, plusieurs matins. Une image médicale faite pendant qu’on bouge est floue.
 - **Académia** (`academia/js/jeu/parler_chef.js`) : le Dragon du Temps est une histoire inventée, sans fait réel.
 
+## Le Luxembourg en vrai : le campus Kinneksbond (jeu-3d-luxembourg, 29 décembre 2026)
+
+Les pages web n’ont été lues qu’en résumé de recherche, pas ouvertes ; à confirmer un jour en entier.
+
+| Ce que dit ou montre le jeu | État | Source |
+|---|---|---|
+| Formes, hauteurs et toits des bâtiments | données officielles de 2023, CC0 | modèle 3D de l’État, par `outils-jeux/lieux/luxembourg3d.py` |
+| Sol, chemins, terrains, peintures de la cour, panneaux solaires, sol jaune | vus sur la photo aérienne de 2025 (10 cm) ; CC0 lu en résumé pour celle de l’été | data.public.lu, orthophotos |
+| Pente du campus (la grande cour presque 9 m plus haut que le devant du théâtre), environ 700 arbres et grands buissons | mesuré et compté par nous dans le relevé laser de 2019 ; un compte automatique, donc « environ » ; CC0 selon la fiche du catalogue de l’État pour le modèle de terrain, et selon sa fiche INSPIRE pour celui de surface (lues par extraits de recherche) | [terrain 2019](https://data.public.lu/en/datasets/lidar-2019-modele-numerique-de-terrain-mnt/), [surface 2019](https://data.public.lu/fr/datasets/inspire-annex-ii-theme-elevation-elevationgridcoverage-dsm-2019/) |
+| Couleurs des murs | mesurées le 29 décembre 2026 sur les photos de murs du modèle : le milieu des murs au soleil, sans les fenêtres, tous éclaircis pareil (× 1,15). École : brique pâle, rosée (174, 159, 150), sa haute aile gris clair ; préscolaire (199, 185, 174) ; cycle 1 (195, 185, 173) ; Maison Relais (196, 182, 169) ; centre sportif gris clair ; théâtre gris ardoise, proue brun-rouge. La façade nord de l’école paraît brune, comme tous les murs à l’ombre : même brique | textures du modèle 3D de l’État |
+| Le bâtiment aux panneaux en rangées, à côté du centre sportif | visible sur la photo de 2025, absent du modèle de 2023. Que ce soit **la piscine** est notre déduction : l’avis de marché décrit une piscine scolaire à cet endroit, au toit planté et aux 70 kWc de panneaux ; aucune carte ne la nomme | photo de 2025, TED |
+| Noms et chemins ; promenade d’environ 260 m | mesurée par nous sur la ligne de la carte | © OpenStreetMap contributors (ODbL), par Overture |
+| Centre culturel ouvert en 2010, 480 places, une scène et une fosse d’orchestre | résumé seulement ; la page n’est pas une source officielle | [Wikipedia](https://en.wikipedia.org/wiki/Kinneksbond) |
+| Une piscine scolaire, 70,40 kWc de panneaux **prévus** sur son toit | résumé d’un avis de marché : le jeu dit « étaient prévus » | TED, avis 634685-2022 et 596009-2023 |
+| Case 64 de l’échiquier : plus de grains que le blé d’une année | calcul : 2⁶³ grains de 0,04 g font environ 370 milliards de tonnes, contre moins d’un milliard récolté par an | calcul |
+| Balançoire : 2 m de corde, 2,8 s ; quatre fois plus long, deux fois plus lent | calcul (2π√(L/g), petits balancements) | calcul, `jeu-3d-luxembourg/verifier.js` |
+
+- **Interprété depuis le ciel, et dit sur la page** : la hauteur et les couleurs des jeux des cours, les fenêtres là où la photo des murs est floue.
+- **Vu sur la photo à 10 cm, jeu par jeu** : dans la cour qui serpente, un bateau en bois pointu avec un mât, un long portique à balançoires avec un siège rond en nid, une tour à toits pointus avec toboggan et rampes, deux petits jeux ; dans la cour sous les arbres, des tours, une balançoire, des tables, et un carré sombre bordé de bois dont personne ici ne sait l’usage : la page demande d’aller voir. Déduit de l’ombre ou inventé : la voile et le drapeau du bateau, les jeux à ressort, les échelles et les filets.
+- **Imaginé, et annoncé** : le renard, l’éléphanteau et sa bascule, le toboggan qui penche, l’intérieur du théâtre, le rangement des places par 20, le décor de 80 kilos.
+- **Non trouvé, donc pas dit** : comment les décors montent et descendent dans cette salle, la date d’ouverture de la piscine. Rien sur les entrées, les horaires ou la surveillance : exprès.
+
 ## Le Luxembourg en vrai : le Mullerthal (jeu-3d-luxembourg, 28 décembre 2026)
 Lu par extraits de recherche.
 
@@ -3859,3 +3881,33 @@ Lu en extraits de recherche, pas page par page. Les nombres calculés sont dans 
 - **Piment et lait** : [université de Pennsylvanie](https://www.psu.edu/news/research/story/proteins-milk-not-just-fat-may-help-reduce-oral-burn-spicy-food).
 - **Sécurité** : riz, froid dans les deux heures : [Anses](https://www.anses.fr/fr/content/qu-est-ce-que-bacillus-cereus-et-comment-s-en-premunir) ; ne pas laver le poulet : [Allô docteurs](https://www.allodocteurs.fr/il-ne-faut-surtout-pas-laver-son-poulet-avant-de-le-cuire-voici-pourquoi-35459.html), qui cite l’agence britannique ; huile en feu : [Ontario](https://www.ontario.ca/fr/document/guide-de-securite-incendie/securite-incendie-et-cuisson), [Que choisir](https://www.quechoisir.org/conseils-logement-bien-reagir-en-cas-d-incendie-n50848/).
 - **Su, non relu en ligne** : glace et sel (− 21 °C, 23 %), micro-ondes, banane et éthylène, couteau aiguisé, précautions pour l’œuf cru.
+
+## La cabine d’Apollo 11 (`jeu-3d-fusee/cabine.html`, ticket D19, 29 décembre 2026)
+
+**Le modèle** : *Command Module Columbia*, intérieur, Smithsonian, National Air and Space Museum. **CC0**, lu dans la fiche du musée ([nasm_A19700102000](https://www.si.edu/object/command-module-apollo-11), « media usage CC0 »). Le fichier de scène posé à côté du modèle dit encore « All rights reserved » : c’est la fiche qui compte. Visite du musée : [3d.si.edu](https://3d.si.edu/object/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125).
+**Ce que nous avons changé**, et la page le dit en partie : la lumière (une lampe là où est la tête de l’enfant), les étoiles, les chiffres verts et les lampes allumées de l’ordinateur, le siège du milieu qui se déplace tout seul. Le reste vient du scan.
+
+« Lu » : note du musée ouverte en entier. « Extrait » : résultat de recherche seulement, les pages de la NASA, du Smithsonian et du MIT étant fermées à la session. À relire un jour en entier.
+
+| Ce que dit le jeu | Vérification | Source |
+|---|---|---|
+| 366 pieds cubes en tout, 210 libres une fois comptés sièges, placards et équipage : 10,4 et 5,9 m³, dits 10 et 6 | confirmé | lu : [Crew compartment](https://smithsonian-open-access.s3-us-west-2.amazonaws.com/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125/articles/crew-compartment.html) |
+| Le siège du milieu se détache et se range sous celui de gauche ; alors on tient debout | confirmé | lu : même note |
+| Le calendrier : dessiné par Collins, sous un placard, chaque jour barré sauf le 24 juillet ; un plastique le protège | confirmé par la note du musée ; en 2016 on n’était pas sûr de l’auteur, d’où « d’après le musée » | lu : [Marking the days](https://smithsonian-open-access.s3-us-west-2.amazonaws.com/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125/articles/marking-the-days.html) ; extrait : [Smithsonian Torch](https://torch.si.edu/2016/02/graffiti-in-space), [NPR](https://www.npr.org/sections/thetwo-way/2016/02/12/466477641/astronaut-graffiti-seen-for-the-first-time-in-decades) |
+| Il fait huit centimètres de large | mesuré sur le scan (7,7 cm pour la grille) | le modèle |
+| Pourquoi le 24 n’est pas barré | **pas trouvé** : le jeu le dit, et annonce qu’il imagine | — |
+| Le message écrit à la main, mot pour mot | confirmé, et lisible sur le scan | lu : [The best ship](https://smithsonian-open-access.s3-us-west-2.amazonaws.com/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125/articles/the-best-ship.html) et la note sur la navigation |
+| « Smelly waste ! » sur un placard, « Emerg Med Kit » | lisible sur le scan (placards B2 et droite) | le modèle ; extrait : Torch, NPR |
+| Le sextant et la lunette ; l’ordinateur en déduit la position | confirmé ; les oculaires manquent | lu : [Guidance and navigation](https://smithsonian-open-access.s3-us-west-2.amazonaws.com/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125/articles/guidance-and-navigation-(g&n).html) |
+| Deux claviers semblables ; pas d’alphabet ; un verbe et un nom à deux chiffres, cent de chaque | confirmé | lu (deux claviers) : [DSKY](https://smithsonian-open-access.s3-us-west-2.amazonaws.com/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125/articles/display-and-keyboard-assembly-(dsky).html) ; extrait : [NASA, Computers in Spaceflight 2-7](https://www.nasa.gov/wp-content/uploads/static/history/computers/Ch2-7.html), [Discover](https://www.discovermagazine.com/how-verbs-and-nouns-got-apollo-to-the-moon-963) |
+| Verbe 35 : essai des lampes ; nom 43 : latitude, longitude, hauteur ; verbe 37 : change de programme | confirmé | extrait : [Digital Apollo, annexe A](https://web.mit.edu/digitalapollo/appendixa.html), NASA 2-7 |
+| Verbe 06, nom 36 : l’horloge du bord ; programme 00 : attendre | confirmé | extrait : [fubsypoly, DSKY](https://fubsypoly-iconic-machines.pages.dev/dsky/vol-9) |
+| La latitude et la longitude affichées : 13,32 et −169,15, soit 13° 19′ N, 169° 9′ O, le lieu du retour dans le Pacifique | le lieu est confirmé, **la réponse de l’ordinateur est imaginée** : le jeu le dit. L’heure affichée est celle de l’appareil | extrait : [NASA, chronologie](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm) |
+| Départ le 16 juillet, Lune le 20, retour le 24 juillet 1969 | confirmé (8 jours 3 heures 18 minutes) | extrait : [NASA, résumé](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11a_Summary.htm) |
+| Dormir dans un sac attaché sous un siège (gauche ou droite) | confirmé | extrait : [Smithsonian](https://www.airandspace.si.edu/collection-objects/sleep-restraint-apollo-11/nasm_A19980082000), [NASA](https://www.nasa.gov/wp-content/uploads/static/history/alsj/CSM09_Crew_Accommodations_pp69-82.pdf) |
+| La soupe : une poudre en sachet, de l’eau chaude, on secoue | confirmé pour la façon de manger, et des soupes sont dans la liste d’Apollo ; le jeu ne dit pas qu’il y en avait à bord d’Apollo 11 | extrait : [NASA, repas](https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-38_Baseline_Apollo_Food_and_Beverages.htm) |
+| Pas de toilettes : des sachets | confirmé ; l’urine, elle, partait par un tuyau, ou dans des sachets : le jeu ne le détaille pas | extrait : [NASA SP-368](https://www.nasa.gov/wp-content/uploads/static/history/SP-368/s6ch2.htm) |
+| Le tunnel vers l’autre vaisseau, son couvercle rond ; la porte absente le jour du scan ; la boule et la poignée | confirmé | lu : [Getting in](https://smithsonian-open-access.s3-us-west-2.amazonaws.com/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125/articles/getting-in.html), [Integrated flight display](https://smithsonian-open-access.s3-us-west-2.amazonaws.com/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125/articles/integrated-flight-display.html), [armrests](https://smithsonian-open-access.s3-us-west-2.amazonaws.com/3d/d8c63e8a-4ebc-11ea-b77f-2e728ce88125/articles/controlling-movement-from-the-armrests.html) |
+
+- **Simplifié** : dix cubes pleins ou vides à la place de 10,4 et 5,9 m³ ; une seule façon d’écrire un ordre ; l’ordinateur refuse tout ce que le jeu ne demande pas, alors que le vrai connaissait bien d’autres verbes.
+- **Calculé ici** et refait par `node jeu-3d-fusee/verifier-cabine.js` : les jours de juillet 1969, 23 − 16 + 1, 24 − 16, (10 − 4) ÷ 3, cent nombres de deux chiffres.

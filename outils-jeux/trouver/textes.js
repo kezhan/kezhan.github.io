@@ -35,7 +35,7 @@ module.exports = {
   'jeu-engrenages': ['engrenages, leviers et poulies', 'Réparer de drôles de machines pour comprendre les mécanismes : engrenages, bascule, levier, poulies, plan incliné, boîte de vitesses.'],
   'jeu-3d-corps': ['le corps humain en 3D', 'Voyager dans le corps humain en 3D : le cœur qui bat, les poumons, la digestion, les os, les muscles, les sens et les défenses.'],
   'jeu-microscope': ['cellules et microscope', 'Plonger dans une feuille jusqu’à ses cellules, suivre les habitants d’une goutte de mare, comparer les tailles du visible à l’invisible.'],
-  'jeu-3d-fusee': ['décollage et orbite en 3D', 'Assembler une fusée étage par étage, décoller, rejoindre la station spatiale en orbite, puis se poser sur la Lune, en 3D.'],
+  'jeu-3d-fusee': ['décollage et orbite en 3D', 'Assembler une fusée étage par étage, décoller, rejoindre la station spatiale en orbite, se poser sur la Lune, puis visiter la vraie cabine d’Apollo 11 en 3D.'],
   'jeu-sante': ['hygiène, sommeil et premiers secours', 'Se laver les mains, se brosser les dents, bien dormir, bien manger, soigner un bobo, appeler les secours : prendre soin de soi, à deux avec un parent.'],
   'jeu-internet': ['internet expliqué aux enfants', 'Garder ses secrets, repérer un piège, vérifier avant de croire ; puis le réseau, le binaire, les algorithmes et l’IA. À faire avec un parent.'],
   'cartes': ['cartes à jouer : animaux, espace, savants', 'Des cartes à gagner sur les animaux, l’espace et les savants, avec leurs questions, un jeu de paires et un combat à jouer à deux.'],
@@ -140,7 +140,7 @@ module.exports = {
   'jeu-calendrier': ['jours, mois et saisons', 'Se repérer dans le temps : matin, midi et soir, les jours de la semaine, les mois, les saisons, puis le calendrier, avec un petit loir.'],
   /* bouger, sortir */
   'jeu-sorties': ['idées de sorties avec les enfants', 'S’exercer avant une vraie sortie (grimper, découvrir des métiers, régler un carrefour), relever un défi sur place, puis garder sa photo.'],
-  'jeu-3d-luxembourg': ['pont Adolphe, Bock, Vianden et Mullerthal en 3D', 'Visiter en vraie grandeur le pont Adolphe, les casemates du Bock, le château de Vianden et le Mullerthal, bâtir une arche sans colle, sortir d’un labyrinthe.'],
+  'jeu-3d-luxembourg': ['pont Adolphe, Vianden, Kinneksbond en 3D', 'Visiter en vraie grandeur le pont Adolphe, le Bock, le château de Vianden, le Mullerthal et le campus Kinneksbond à Mamer : secrets, jeux et théâtre.'],
   'jeu-3d-tour': ['la tour Eiffel, Paris et La Défense en 3D', 'Visiter la tour Eiffel au milieu du vrai Paris, puis La Défense et la Grande Arche : mesurer avec une règle ou une ombre, comprendre un triangle, un plan, un mur de verre.'],
   'jeu-ville': ['une ville en 3D pour apprendre', 'Se promener librement dans le vrai centre de Luxembourg ou de Paris en 3D, entrer dans les bâtiments, y trouver des jeux de son âge et relever des défis.'],
   'jeu-spectacle': ['Casse-Noisette raconté aux enfants', 'Avant ou après un spectacle : Casse-Noisette raconté en huit scènes, la comédie musicale expliquée, et sa propre critique à écrire.'],

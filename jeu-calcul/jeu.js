@@ -60,7 +60,8 @@
     if (!mem.son || !window.speechSynthesis || !texte || document.hidden) return;
     try {
       speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(lisible(texte).replace(/\u2011/g, '-').replace(/−/g, ' moins ').replace(/×/g, ' fois ').replace(/÷/g, ' divisé par ').replace(/%/g, 'pour cent').replace(/\+/g, ' plus ').replace(/=/g, ' égale ').replace(/égale {1,2}\?/g, 'égale combien ?').replace(/\? {1,2}plus/g, 'combien plus').replace(/plus {1,2}\?/g, 'plus combien'));
+      var lu = lisible(texte).replace(/\u2011/g, '-').replace(/−/g, ' moins ').replace(/×/g, ' fois ').replace(/÷/g, ' divisé par ').replace(/%/g, 'pour cent').replace(/\+/g, ' plus ').replace(/=/g, ' égale ').replace(/égale {1,2}\?/g, 'égale combien ?').replace(/\? {1,2}plus/g, 'combien plus').replace(/plus {1,2}\?/g, 'plus combien'), L = window.Langues;
+      var u = new SpeechSynthesisUtterance(L && L.dit ? L.dit(texte, lu) : lu);
       u.lang = 'fr-FR'; u.rate = 0.92; if (voix) u.voice = voix;
       speechSynthesis.speak(u);
     } catch (e) { /* pas de voix : le texte reste à l'écran */ }

@@ -39,6 +39,8 @@ async function ouvrir(nav, t, opts = {}) {
   p.on('pageerror', e => p.erreurs.push('exception : ' + e.message));
   if (opts.sansPaquet) await p.route('**/cartes/paquet.js', r => r.abort());
   await p.route('**/fonts.g*/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));       // pas de réseau extérieur pendant l'essai
+  // le nom français de chaque bouton, gardé à part : le même robot joue ainsi quand l'écran est traduit (joueurs/langues.js)
+  await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const E = Element.prototype, f = E.setAttribute; E.setAttribute = function (n, v) { if (n === 'aria-label') f.call(this, 'data-dit', v); return f.apply(this, arguments); }; }));
   if (opts.avant) await p.addInitScript(opts.avant);
   if (opts.depuis) await p.goto(opts.depuis);
   await p.goto(ADR); await p.waitForSelector('.age');
@@ -121,18 +123,18 @@ async function aide(p, J, quoi) {
 async function info(p, J) { await p.waitForSelector('#voile:not([hidden]) #agent.info', { timeout: 90000 }); await voir(p, J, 'info' + (J.infos = (J.infos || 0) + 1)); await pause(450 / p.rythme + 30); await toucher(p, '#agentOk'); await p.waitForSelector('#voile', { state: 'hidden' }); }
 const garde = p => pause(420 / p.rythme + 40);      // le jeu ignore les touchers juste après l'apparition d'une question (double toucher)
 async function cibles(p, J, bon, mauvais) {
-  bon = typo(bon); await actif(p, '.cible[aria-label="' + bon + '"]'); await p.waitForFunction(() => !Monde.enMouvement()); await voir(p, J, 'cibles-' + (J.nc = (J.nc || 0) + 1)); await garde(p);
-  for (const m of (mauvais || []).map(typo)) if (J.erreur()) { await toucher(p, '.cible[aria-label="' + m + '"]'); await aide(p, J, m); await garde(p); }
-  await toucher(p, '.cible[aria-label="' + bon + '"]');
+  bon = typo(bon); await actif(p, '.cible[data-dit="' + bon + '"]'); await p.waitForFunction(() => !Monde.enMouvement()); await voir(p, J, 'cibles-' + (J.nc = (J.nc || 0) + 1)); await garde(p);
+  for (const m of (mauvais || []).map(typo)) if (J.erreur()) { await toucher(p, '.cible[data-dit="' + m + '"]'); await aide(p, J, m); await garde(p); }
+  await toucher(p, '.cible[data-dit="' + bon + '"]');
 }
 async function choix(p, J, bon, mauvais) {
-  bon = typo(bon); await actif(p, '#actions .act[aria-label="' + bon + '"]'); await voir(p, J, 'choix-' + (J.nq = (J.nq || 0) + 1)); await garde(p);
-  for (const m of (mauvais || []).map(typo)) if (J.erreur()) { await toucher(p, '#actions .act[aria-label="' + m + '"]'); await aide(p, J, m); await garde(p); }
-  await toucher(p, '#actions .act[aria-label="' + bon + '"]');
+  bon = typo(bon); await actif(p, '#actions .act[data-dit="' + bon + '"]'); await voir(p, J, 'choix-' + (J.nq = (J.nq || 0) + 1)); await garde(p);
+  for (const m of (mauvais || []).map(typo)) if (J.erreur()) { await toucher(p, '#actions .act[data-dit="' + m + '"]'); await aide(p, J, m); await garde(p); }
+  await toucher(p, '#actions .act[data-dit="' + bon + '"]');
 }
 async function regards(p, J) {
   await actif(p, '#regG'); await voir(p, J, 'regards'); await garde(p);
-  if (J.erreur()) { await toucher(p, '#regD'); J.fautes++; await pause(200); const t = await p.textContent('#texte'); if (!/gauche/.test(t)) souci(J.ou + ' : regarder d’abord à droite n’est pas expliqué (' + t + ')'); await garde(p); }
+  if (J.erreur()) { await toucher(p, '#regD'); J.fautes++; await pause(200); const t = await p.evaluate(() => document.getElementById('texte').textContent); if (!/gauche/.test(t)) souci(J.ou + ' : regarder d’abord à droite n’est pas expliqué (' + t + ')'); await garde(p); }
   await toucher(p, '#regG'); await p.waitForFunction(() => document.querySelectorAll('.pas-regard i.fait').length === 1);
   await toucher(p, '#regD'); await p.waitForFunction(() => document.querySelectorAll('.pas-regard i.fait').length === 2);
   await voir(p, J, 'regards-2');
@@ -140,22 +142,22 @@ async function regards(p, J) {
 }
 // traverser au feu : z = [i, j, côté] du passage ; se tromper = appuyer quand le bonhomme est rouge
 async function feu(p, J, z) {
-  await actif(p, '#actions .act[aria-label="Traverser"]'); await voir(p, J, 'feu'); await garde(p);
+  await actif(p, '#actions .act[data-dit="Traverser"]'); await voir(p, J, 'feu'); await garde(p);
   const attendre = vert => p.waitForFunction(a => { const z = Monde.C[a[0]][a[1]].zeb[a[2]], v = Monde.bonhomme(z), r = Monde.reste(z.car); return a[3] ? v && r > 3.4 : !v && r > 1.2 && z.car.etat !== (z.sens === 'ns' ? 'v' : 'h'); }, z.concat([vert]), { polling: 'raf', timeout: 90000 });
-  if (J.erreur()) { await attendre(false); await toucher(p, '#actions .act[aria-label="Traverser"]'); await aide(p, J, 'bonhomme rouge'); await garde(p); }
+  if (J.erreur()) { await attendre(false); await toucher(p, '#actions .act[data-dit="Traverser"]'); await aide(p, J, 'bonhomme rouge'); await garde(p); }
   for (let k = 0; k < 4; k++) {
-    await attendre(true); await toucher(p, '#actions .act[aria-label="Traverser"]');
-    const rate = await Promise.race([p.waitForSelector('#voile:not([hidden])', { timeout: 1500 }).then(() => true, () => false), p.waitForFunction(() => !document.querySelector('#actions .act[aria-label="Traverser"]'), null, { timeout: 1500 }).then(() => false, () => false)]);
+    await attendre(true); await toucher(p, '#actions .act[data-dit="Traverser"]');
+    const rate = await Promise.race([p.waitForSelector('#voile:not([hidden])', { timeout: 1500 }).then(() => true, () => false), p.waitForFunction(() => !document.querySelector('#actions .act[data-dit="Traverser"]'), null, { timeout: 1500 }).then(() => false, () => false)]);
     if (!rate) return; J.fautes++; J.rates++; await toucher(p, '#agentOk'); await garde(p);
   }
 }
 // traverser sans feu : z = 'ecole' ou 'sacha' ; se tromper = appuyer quand une voiture roule vers le passage
 async function sansFeu(p, J, z) {
-  await actif(p, '#actions .act[aria-label="Traverser"]'); await voir(p, J, 'sansfeu'); await garde(p);
+  await actif(p, '#actions .act[data-dit="Traverser"]'); await voir(p, J, 'sansfeu'); await garde(p);
   if (J.erreur()) { const danger = await p.waitForFunction(k => !Monde.zebraDegage(Monde.Z[k], 130), z, { polling: 'raf', timeout: 15000 }).then(() => true, () => false);
-    if (danger) { await toucher(p, '#actions .act[aria-label="Traverser"]'); const vu = await p.waitForSelector('#voile:not([hidden])', { timeout: 1500 }).then(() => true, () => false); if (vu) { await aide(p, J, 'une voiture arrive'); await garde(p); } } }
+    if (danger) { await toucher(p, '#actions .act[data-dit="Traverser"]'); const vu = await p.waitForSelector('#voile:not([hidden])', { timeout: 1500 }).then(() => true, () => false); if (vu) { await aide(p, J, 'une voiture arrive'); await garde(p); } } }
   for (let k = 0; k < 4; k++) {
-    await p.waitForFunction(k => Monde.zebraDegage(Monde.Z[k], 300), z, { polling: 'raf', timeout: 90000 }); await toucher(p, '#actions .act[aria-label="Traverser"]');
+    await p.waitForFunction(k => Monde.zebraDegage(Monde.Z[k], 300), z, { polling: 'raf', timeout: 90000 }); await toucher(p, '#actions .act[data-dit="Traverser"]');
     const rate = await p.waitForSelector('#voile:not([hidden])', { timeout: 900 }).then(() => true, () => false);
     if (!rate) return; J.fautes++; J.rates++; await toucher(p, '#agentOk'); await garde(p);
   }
@@ -200,7 +202,7 @@ const MISSIONS = {
     const faits = [];
     for (let t = 0; t < 5; t++) {
       await pipFait(p, t); await actif(p, '#scene .rangee .carte:not(.attente)');
-      const ono = (await p.textContent('#scene .fait')).trim(), bon = BRUITS[Object.keys(BRUITS).find(k => ono.indexOf(k) === 0)];
+      const ono = (await p.evaluate(() => document.querySelector('#scene .fait').textContent)).trim(), bon = BRUITS[Object.keys(BRUITS).find(k => ono.indexOf(k) === 0)];
       if (!bon) { souci(J.ou + ' : bruit inconnu « ' + ono + ' »'); return; }
       if (!(await p.locator('#scene .rangee .carte[data-k="' + bon + '"]').count())) { souci(J.ou + ' : le véhicule du bruit n’est pas proposé'); return; }
       faits.push(bon); if (!t) await voir(p, J, 'bruit'); await garde(p);
@@ -219,10 +221,10 @@ const MISSIONS = {
     await cibles(p, J, 'Là où la vue est dégagée', ['Entre deux véhicules garés', 'Juste devant la dernière voiture garée']);
     await regards(p, J); await adulte(p, J, 'au bord du trottoir');
     await choix(p, J, 'Tout droit, en marchant', ['En biais, c’est plus court', 'En courant très vite']);
-    await actif(p, '#actions .act[aria-label="Je traverse"]'); await voir(p, J, 'traverse'); await garde(p);
+    await actif(p, '#actions .act[data-dit="Je traverse"]'); await voir(p, J, 'traverse'); await garde(p);
     const libre = (marge) => p.waitForFunction(m => { let d = 0; Monde.vehs.forEach(v => { const c = Math.cos(v.a); if (Math.abs(v.y - 980) > 34) return; if (c > .7) { const q = 2230 - (v.x + v.L / 2); if (q > -50 - m && q < Math.max(70, v.v * 2.5) + 30 + m) d = 1; } else if (c < -.7) { const q = (v.x - v.L / 2) - 2230; if (q > -50 - m && q < Math.max(70, v.v * 3.4) + 30 + m) d = 1; } }); return m < 0 ? d : !d; }, marge, { polling: 'raf', timeout: 60000 });
-    if (J.erreur()) { const danger = await libre(-1).then(() => true, () => false); if (danger) { await toucher(p, '#actions .act[aria-label="Je traverse"]'); if (await p.waitForSelector('#voile:not([hidden])', { timeout: 1500 }).then(() => true, () => false)) { await aide(p, J, 'un véhicule arrive'); await garde(p); } } }
-    for (let k = 0; k < 4; k++) { await libre(160); await toucher(p, '#actions .act[aria-label="Je traverse"]'); if (!(await p.waitForSelector('#voile:not([hidden])', { timeout: 900 }).then(() => true, () => false))) break; J.fautes++; J.rates++; await toucher(p, '#agentOk'); await garde(p); }
+    if (J.erreur()) { const danger = await libre(-1).then(() => true, () => false); if (danger) { await toucher(p, '#actions .act[data-dit="Je traverse"]'); if (await p.waitForSelector('#voile:not([hidden])', { timeout: 1500 }).then(() => true, () => false)) { await aide(p, J, 'un véhicule arrive'); await garde(p); } } }
+    for (let k = 0; k < 4; k++) { await libre(160); await toucher(p, '#actions .act[data-dit="Je traverse"]'); if (!(await p.waitForSelector('#voile:not([hidden])', { timeout: 900 }).then(() => true, () => false))) break; J.fautes++; J.rates++; await toucher(p, '#agentOk'); await garde(p); }
     await p.waitForFunction(() => Monde.acteurs.some(a => a.manteau === '#f5b93a' && a.y < 985), null, { timeout: 30000 }); await adulte(p, J, 'pendant la traversée');
   },
   garees: async (p, J) => {
@@ -243,7 +245,7 @@ const MISSIONS = {
       if (!t) { await p.waitForFunction(() => document.querySelector('#scene .fait').textContent.length > 10); await voir(p, J, 'formes-fait'); }
     }
     J.tirage = faits.join(',');
-    await actif(p, '#actions .act[aria-label="J’ai compris"]'); await voir(p, J, 'stop-cedez'); await garde(p); await toucher(p, '#actions .act[aria-label="J’ai compris"]');
+    await actif(p, '#actions .act[data-dit="J’ai compris"]'); await voir(p, J, 'stop-cedez'); await garde(p); await toucher(p, '#actions .act[data-dit="J’ai compris"]');
   },
   panneaux: async (p, J) => {
     const faits = [];
@@ -273,7 +275,7 @@ const MISSIONS = {
   },
   angles: async (p, J) => {
     await zone(p, J, 'derriere', ['cote', 'devant', 'gauche']);
-    await actif(p, '#actions .act[aria-label="J’ai vu"]'); await voir(p, J, 'angles-morts'); await garde(p); await toucher(p, '#actions .act[aria-label="J’ai vu"]');
+    await actif(p, '#actions .act[data-dit="J’ai vu"]'); await voir(p, J, 'angles-morts'); await garde(p); await toucher(p, '#actions .act[data-dit="J’ai vu"]');
     await choix(p, J, 'Il attend derrière que le camion ait tourné', ['Il le double par la droite, vite']);
     await choix(p, J, 'Ils attendent que le bus soit parti', ['Ils traversent devant le bus', 'Ils traversent juste derrière le bus']);
   },
@@ -387,33 +389,33 @@ async function speciaux(nav) {
   p = await ouvrir(nav, T0, { rythme: 1 });
   await double(p, '.age[data-age="7"]'); await p.waitForSelector('body[data-ecran="carte"]');
   await double(p, '.mission[data-i="0"]'); await p.waitForSelector('body[data-ecran="jeu"]');
-  await actif(p, '#actions .act[aria-label="Chemin B"]'); await pause(600);
-  await double(p, '#actions .act[aria-label="Chemin A"]');          // deux touchers rapides sur une mauvaise réponse : une seule aide, qui reste affichée
+  await actif(p, '#actions .act[data-dit="Chemin B"]'); await pause(600);
+  await double(p, '#actions .act[data-dit="Chemin A"]');          // deux touchers rapides sur une mauvaise réponse : une seule aide, qui reste affichée
   await pause(250); dit(await p.locator('#voile').isVisible(), 'double toucher sur une mauvaise réponse : l’aide reste à l’écran (elle n’est pas refermée par le second toucher)');
   await pause(500); await double(p, '#agentOk'); await pause(200);
   dit(!(await p.locator('#voile').isVisible()) && await p.locator('#actions .act').count() === 3, 'double toucher sur « Je réessaie » : l’aide se ferme, la question est toujours là');
   await p.evaluate(() => { Jeu.lancer(2); });                                  // « Entre deux voitures » : trois questions de suite au même endroit
-  await actif(p, '#actions .act[aria-label="Non, il ne le voit pas"]'); await pause(600); await double(p, '#actions .act[aria-label="Non, il ne le voit pas"]');
+  await actif(p, '#actions .act[data-dit="Non, il ne le voit pas"]'); await pause(600); await double(p, '#actions .act[data-dit="Non, il ne le voit pas"]');
   await p.waitForSelector('#voile:not([hidden]) #agent.info'); await pause(600); await toucher(p, '#agentOk');
-  await actif(p, '#actions .act[aria-label="Non"]'); await pause(600); await double(p, '#actions .act[aria-label="Non"]'); await pause(500);
+  await actif(p, '#actions .act[data-dit="Non"]'); await pause(600); await double(p, '#actions .act[data-dit="Non"]'); await pause(500);
   dit(!(await p.locator('#voile').isVisible()) && await p.locator('#actions .act').count() === 3, 'double toucher sur une bonne réponse : la question suivante n’est pas répondue par accident');
   dit(!p.erreurs.length, 'double toucher : aucune erreur' + (p.erreurs[0] ? ' : ' + p.erreurs[0] : ''));
   await p.context().close();
   p = await ouvrir(nav, TAILLES[3], { rythme: 1 });
-  await p.evaluate(() => { Jeu.choisirAge('7'); Jeu.lancer(0); }); await actif(p, '#actions .act[aria-label="Chemin B"]'); await pause(600);
+  await p.evaluate(() => { Jeu.choisirAge('7'); Jeu.lancer(0); }); await actif(p, '#actions .act[data-dit="Chemin B"]'); await pause(600);
   const c = await p.context().newCDPSession(p), bo = async s => { const b = await p.locator(s).boundingBox(); return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }; };
   const deux = async (s1, s2) => { const a = await bo(s1), b = await bo(s2); await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [Object.assign({ id: 1 }, a), Object.assign({ id: 2 }, b)] }); await pause(40); await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await pause(300); };
-  await deux('#actions .act[aria-label="Chemin A"]', '#actions .act[aria-label="Chemin B"]');
+  await deux('#actions .act[data-dit="Chemin A"]', '#actions .act[data-dit="Chemin B"]');
   if (await p.locator('#voile').isVisible()) await toucher(p, '#agentOk');
   const vivant = await p.evaluate(() => document.body.dataset.ecran === 'jeu' && (document.querySelectorAll('#actions .act').length === 3 || document.querySelectorAll('#actions .act').length === 0));
   await deux('#retour', '#son');
   dit(vivant && !p.erreurs.length && /jeu-route/.test(p.url()), 'deux doigts en même temps sur deux réponses, puis sur deux boutons de la barre : le jeu reste jouable, aucune erreur');
   await p.evaluate(() => { Jeu.choisirAge('4'); Jeu.lancer(2); }); await p.evaluate(r => Jeu.rythme && Jeu.rythme(r), 4);
-  await actif(p, '.cible[aria-label="Le passage piéton"]'); await p.waitForFunction(() => !Monde.enMouvement()); await pause(300); await toucher(p, '.cible[aria-label="Le passage piéton"]');
+  await actif(p, '.cible[data-dit="Le passage piéton"]'); await p.waitForFunction(() => !Monde.enMouvement()); await pause(300); await toucher(p, '.cible[data-dit="Le passage piéton"]');
   await actif(p, '#regG'); await pause(500); await deux('#regG', '#regD'); await pause(200);
   const faits = await p.locator('.pas-regard i.fait').count();
   await toucher(p, '#regG'); await pause(150); await toucher(p, '#regD'); await pause(150); await toucher(p, '#regG');
-  dit(faits <= 1 && await p.waitForSelector('#actions .act[aria-label="Traverser"]', { timeout: 8000 }).then(() => true, () => false) && !p.erreurs.length, 'deux doigts sur les deux flèches du regard : au plus un regard compté (' + faits + '), le geste se termine normalement');
+  dit(faits <= 1 && await p.waitForSelector('#actions .act[data-dit="Traverser"]', { timeout: 8000 }).then(() => true, () => false) && !p.erreurs.length, 'deux doigts sur les deux flèches du regard : au plus un regard compté (' + faits + '), le geste se termine normalement');
   await p.context().close();
 
   console.log('sauvegarde abîmée, localStorage interdit');

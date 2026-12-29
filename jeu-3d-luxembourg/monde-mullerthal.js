@@ -1,7 +1,7 @@
 /* Le Mullerthal, la petite Suisse luxembourgeoise (1 = un mètre). Rien n'est téléchargé : tout est calculé ici.
  * Vrai : la gorge du Loup, environ 150 mètres de long sur 10, des parois de 40 à 50 mètres ; la carrière de la Hohllay et les ronds laissés par les meules ; la cascade à trois filets sous son petit pont de pierre ; les couches de grès. Arrangé : ces trois coins sont ici côte à côte (en vrai, il faut marcher longtemps), et leurs formes exactes.
  * Repère : la gorge va de l'ouest (-x, la carrière) à l'est (+x, la cascade) ; ses parois sont du côté -z et +z. */
-import { THREE, V, borne, alea, toile, peindre, foret, tache, fondre, promenade } from '../joueurs/promenade3d.js?v=6';
+import { THREE, V, borne, alea, toile, peindre, foret, tache, fondre, promenade } from '../joueurs/promenade3d.js?v=9';
 export { THREE, V };
 const S = window.Secrets, { sin, cos, abs, min, max, PI, hypot, floor, sqrt } = Math, OUEST = -76, EST = 76, CHUTE = 97, BORD = 3.1;
 export const LIEUX = { couche: V(0, 0, -2.7), meule: V(OUEST + 1.6, 0, 0), eau: V(88.6, 0, 3.6) }, DEPART = V(13, 0, 1.2);

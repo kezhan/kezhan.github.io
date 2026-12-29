@@ -285,3 +285,5 @@ svg.panneau.panneau.panneau { padding: 0; border: 0; outline: 0; border-radius: 
 body.petit:not(.haut) .grosPanneau .panneau { width: 78px; height: 78px; } body.petit:not(.haut) .grosPanneau .poteau { display: none; }
 /* l’entrée du moment « comprendre l’autre » (autre.html) */
 .choix .versAutre { color: var(--encre); text-decoration: none; }
+/* téléphone couché, toutes les missions finies : cinq boutons sous la liste, sur une seule ligne */
+body.petit:not(.haut) #carte .choix { flex-wrap: nowrap; gap: 6px; justify-content: center; } body.petit:not(.haut) #carte .choix > * { font-size: clamp(.74rem, 1.72vw, .9rem); padding: 0 clamp(6px, 1.2vw, 14px); white-space: nowrap; } body.petit:not(.haut) #carte .choix svg { display: none; }
